@@ -27,6 +27,12 @@ import { AI_LEVELS, aiLevelMark, type LobbyMode } from "./lobby-screen";
 export type PlayChoice = LobbyMode | "spire" | "room";
 /** The switch at the top: what you play alone, or with your party. */
 export type PlayTab = "solo" | "party";
+/**
+ * Roulette with a party of two or three (owner, 9 Dec 2026): just the
+ * friends (two play a 1v1, three a Free-for-all of three), or bots in the
+ * seats left for a Free-for-all of four.
+ */
+export type RouletteSeats = "us" | "bots";
 
 export interface PlayModesOptions {
   /** Your fighter, on the cards that show you. */
@@ -41,7 +47,8 @@ export interface PlayModesOptions {
   spireNew?: boolean;
   /** Why a choice can't be picked now ("Lv 5"…), or undefined. */
   blocked(choice: PlayChoice, tab: PlayTab): string | undefined;
-  onPick(choice: PlayChoice, tab: PlayTab): void;
+  /** `seats`: Roulette in a party of two or three, as its leader chose. */
+  onPick(choice: PlayChoice, tab: PlayTab, seats?: RouletteSeats): void;
   /** Alone on Party: the invite list. */
   onInvite(): void;
   /** Alone on Party: open your party to everyone (Rooms, Your party). */
@@ -68,8 +75,12 @@ interface BigCard {
   isNew?: boolean;
 }
 
+/** Roulette asks "Just us, or bots?" first: a party of two or three. */
+export const roulettePicksSeats = (partySize: number) =>
+  partySize === 2 || partySize === 3;
+
 /** The PvP cards, alone or in a party (a party plays rooms, not searches). */
-function bigCards(tab: PlayTab): BigCard[] {
+function bigCards(tab: PlayTab, partySize: number): BigCard[] {
   const party = tab === "party";
   return [
     party
@@ -104,10 +115,16 @@ function bigCards(tab: PlayTab): BigCard[] {
     {
       id: "roulette",
       name: t("hub.modes.roulette"),
-      line: party
-        ? t("hub.modes.roulette.party")
-        : t("hub.modes.roulette.line"),
-      tags: [t("hub.modes.tag.4"), t("hub.modes.tag.random")],
+      line: !party
+        ? t("hub.modes.roulette.line")
+        : partySize >= 4
+          ? t("hub.modes.roulette.party4")
+          : t("hub.modes.roulette.party"),
+      // A party of two or three plays it with or without bots: 2–4.
+      tags: [
+        party && partySize < 4 ? t("hub.modes.tag.2to4") : t("hub.modes.tag.4"),
+        t("hub.modes.tag.random"),
+      ],
       field: "var(--mode-roulette)",
       isNew: true,
     },
@@ -203,8 +220,14 @@ function tabsMarkup(tab: PlayTab, partySize: number) {
     .join("")}</div>`;
 }
 /** A wide panel in the cards' place: one line, one button. */
-const note = (kind: string, title: string, line: string, action: string) =>
-  `<section class="pm-note" data-note="${kind}"><b class="pm-note-title">${esc(title)}</b><p class="pm-note-line">${esc(line)}</p>${action}</section>`;
+const note = (
+  kind: string,
+  title: string,
+  line: string,
+  action: string,
+  kicker = "",
+) =>
+  `<section class="pm-note" data-note="${kind}">${kicker ? `<span class="pm-note-kicker">${esc(kicker)}</span>` : ""}<b class="pm-note-title">${esc(title)}</b><p class="pm-note-line">${esc(line)}</p>${action}</section>`;
 
 /** What one tab lists: the cards, then the row under them. */
 export function playModesBody(o: PlayModesOptions, tab: PlayTab) {
@@ -224,6 +247,7 @@ export function playModesBody(o: PlayModesOptions, tab: PlayTab) {
   const cards = () =>
     `<section class="pm-cards" aria-label="${esc(t("hub.modes.pvp"))}">${bigCards(
       tab,
+      o.partySize,
     )
       .map((c) => bigCard(c, o, tab))
       .join("")}</section>`;
@@ -270,6 +294,26 @@ export function playModesBody(o: PlayModesOptions, tab: PlayTab) {
     spire(t("hub.modes.spire.party")),
     room,
   ])}`;
+}
+
+/**
+ * Roulette in a party of two or three: "Just us, or bots?" in the cards'
+ * place (built as the Party tab's Invite note). Just us is gold, the main
+ * action and the default (what friends ask for); Fill with bots wears the
+ * bots' colour (--mode-bots, as Vs AI's tile). The × closes, as anywhere.
+ */
+export function rouletteSeatsMarkup(partySize: number) {
+  return note(
+    "roulette",
+    t("hub.modes.roulette.ask.title"),
+    t(
+      partySize === 2
+        ? "hub.modes.roulette.ask.two"
+        : "hub.modes.roulette.ask.three",
+    ),
+    `<span class="pm-note-acts"><button type="button" class="pm-note-act is-us" data-play-seats="us">${menuIcon("friends")}<span>${esc(t("hub.modes.roulette.us"))}</span></button><button type="button" class="pm-note-act is-bots" data-play-seats="bots">${menuIcon("bot")}<span>${esc(t("hub.modes.roulette.bots"))}</span></button></span>`,
+    t("hub.modes.roulette"),
+  );
 }
 
 export function playModesMarkup(o: PlayModesOptions, tab: PlayTab) {
@@ -320,6 +364,15 @@ export function openPlayModes(o: PlayModesOptions): PlayModesHandle {
       return o.onFindPlayers();
     }
     if (target.closest("[data-play-leave]")) return o.onLeaveParty();
+    const seats = target.closest<HTMLElement>("[data-play-seats]");
+    if (seats) {
+      close(true);
+      return o.onPick(
+        "roulette",
+        tab,
+        seats.dataset.playSeats as RouletteSeats,
+      );
+    }
     const pick = target.closest<HTMLElement>("[data-play]");
     if (!pick) return;
     const choice = pick.dataset.play as PlayChoice;
@@ -329,6 +382,20 @@ export function openPlayModes(o: PlayModesOptions): PlayModesHandle {
       pick.classList.remove("is-nope");
       void pick.offsetWidth;
       pick.classList.add("is-nope");
+      return;
+    }
+    // Roulette with two or three friends: just them, or bots? Asked in
+    // the cards' place, Just us first under the finger.
+    if (
+      choice === "roulette" &&
+      tab === "party" &&
+      roulettePicksSeats(o.partySize)
+    ) {
+      const body = layer.querySelector<HTMLElement>(".pm-body")!;
+      body.innerHTML = rouletteSeatsMarkup(o.partySize);
+      body
+        .querySelector<HTMLElement>("[data-play-seats='us']")
+        ?.focus({ preventScroll: true });
       return;
     }
     close(true);

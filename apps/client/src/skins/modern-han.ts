@@ -8,7 +8,7 @@ import {
   type Kit,
 } from "./modern-designs";
 import { lanternSpot, malletHead } from "./legend-details";
-import { skullTop, wrapBand, wrapBandLine } from "./head-fit";
+import { hatOn, skullTop, wrapBand, wrapBandLine } from "./head-fit";
 
 /**
  * Arirang (Legendary): Korean heritage. Every figure wears hanbok of its
@@ -158,29 +158,41 @@ const cloudScroll = (k: Kit, x: number, y: number, r: number, c: string) =>
     c,
     0.9,
   );
-/** A gat: the scholar's tall crown and broad brim, above the brow line y. */
-function gat(k: Kit, y: number, w = 40, h = 18, c = BLACK) {
-  const x = hx(k),
-    ww = k.side ? w * 0.85 : w,
-    ry = k.side ? 5 : 8;
-  // The brim of fine horsehair: dark and see-through, its rim catching light.
+/**
+ * A gat: the scholar's tall crown and broad brim of fine horsehair. It is
+ * worn on the crown of the head, over the topknot: its opening is the
+ * head's own width up there (hatOn), so the brim rings the top of the head
+ * and no dome shows above it, in any view. `w` is how far the brim reaches
+ * past the crown, `h` the crown's height.
+ */
+const gatHat = (k: Kit, w = 27, h = 20) =>
+  hatOn(k, {
+    depth: 4.5,
+    rise: h,
+    taper: 0.74,
+    round: 2.5,
+    brim: w,
+    tilt: k.side ? 0.11 : 0.15,
+  });
+function gat(k: Kit, w = 27, h = 20, c = BLACK) {
+  const hat = gatHat(k, w, h);
+  // The brim: dark and see-through, its rim catching light.
   return (
-    `<ellipse cx="${x}" cy="${y}" rx="${ww}" ry="${ry}" fill="${c}" fill-opacity=".62" stroke="${k.ink}" stroke-width="1.1"/>` +
-    `<ellipse cx="${x}" cy="${y}" rx="${ww - 2}" ry="${ry - 1.4}" fill="none" stroke="#8a88a0" stroke-width=".8"/>` +
-    k.path(
-      `M${x - 12} ${y - 1}L${x - 10} ${y - h}Q${x} ${y - h - 3} ${x + 10} ${y - h}L${x + 12} ${y - 1}Z`,
-      c,
-      k.ink,
-      0.9,
+    hat.wrap(
+      `<path d="${hat.brim}" fill="${c}" fill-opacity=".62" stroke="${k.ink}" stroke-width="1.1"/>` +
+        `<path d="${hat.brimAt(0.93)}" fill="none" stroke="#8a88a0" stroke-width=".8"/>` +
+        k.path(hat.crown, c, k.ink, 0.9) +
+        k.line(hat.ring(4, -0.96, 0.96), "#5a5868", 1.6),
     ) +
-    k.line(`M${x - 11} ${y - 5}H${x + 11}`, "#5a5868", 1.6) +
     // The bead string (gatkkeun) under the brim, outside the face.
     (k.back
       ? ""
-      : k.line(
-          `M${x - ww * 0.62} ${y + 3}Q${x - ww * 0.7} ${y + 20} ${x - ww * 0.5} ${y + 34}`,
-          "#e8d0a0",
-          1,
+      : hat.drape(
+          k.line(
+            `M${f(hat.x - hat.brimR * 0.6)} ${f(hat.y + 3)}Q${f(hat.x - hat.brimR * 0.72)} ${f(hat.y + 22)} ${f(hat.x - hat.brimR * 0.52)} ${f(hat.y + 40)}`,
+            "#e8d0a0",
+            1,
+          ),
         ))
   );
 }
@@ -591,7 +603,7 @@ export const HAN: Record<CharacterId, Design> = {
           ),
       );
     }
-    k.put("flame", gat(k, k.ht + 12, k.side ? 44 : 54, 22));
+    k.put("flame", gat(k, 29, 22));
   },
   // Dol Hareubang, the stone grandfather of Jeju: a robe of grey stone
   // speckled with pores, a domed stone hat, both paws resting on a round
@@ -641,32 +653,40 @@ export const HAN: Record<CharacterId, Design> = {
           .join(""),
       );
     }
-    const x = hx(k),
-      y = k.ht + 16,
-      w = k.side ? 30 : 36;
+    // The domed stone hat, worn: its thick rim rings the head, its dome
+    // covers the skull (hatOn).
+    const hat = hatOn(k, {
+      depth: 8.5,
+      rise: 24,
+      taper: 0.7,
+      round: 12,
+      brim: 6,
+    });
     k.put(
       "flame",
-      k.path(
-        `M${x - w - 4} ${y + 2}Q${x} ${y - 6} ${x + w + 4} ${y + 2}L${x + w + 2} ${y + 7}Q${x} ${y} ${x - w - 2} ${y + 7}Z`,
-        STONE_D,
-        k.ink,
-        0.8,
-      ) +
-        k.path(
-          `M${x - w + 4} ${y}Q${x - w} ${k.ht - 16} ${x} ${k.ht - 18}Q${x + w} ${k.ht - 16} ${x + w - 4} ${y}Q${x} ${y - 6} ${x - w + 4} ${y}Z`,
-          STONE,
-          k.ink,
-          0.9,
-        ) +
-        k.circle(x - 10, k.ht - 6, 1.2, STONE_D, "none", 0) +
-        k.circle(x + 8, k.ht - 2, 1.2, STONE_D, "none", 0) +
-        k.circle(x - 2, k.ht - 12, 1.2, STONE_D, "none", 0) +
-        k.lume(
-          "blink",
-          k.circle(x + 12, k.ht - 10, 1.6, "#9ae07a", "none", 0),
-          0,
-          "#9ae07a",
-        ),
+      hat.wrap(
+        `<g transform="translate(0 3.2)">${k.path(hat.brim, STONE_D, k.ink, 0.8)}</g>` +
+          k.path(hat.brim, "#6c6c70", k.ink, 0.8) +
+          k.path(hat.crown, STONE, k.ink, 0.9) +
+          (
+            [
+              [14, -0.45],
+              [9, 0.4],
+              [19, -0.1],
+            ] as const
+          )
+            .map(([h, u]) => {
+              const [px, py] = hat.on(h, u);
+              return k.circle(px, py, 1.2, STONE_D, "none", 0);
+            })
+            .join("") +
+          k.lume(
+            "blink",
+            k.circle(...hat.on(16, 0.55), 1.6, "#9ae07a", "none", 0),
+            0,
+            "#9ae07a",
+          ),
+      ),
     );
   },
   // Dokkaebi, the playful goblin: a horn on its hood, a tiger-striped vest,
@@ -1042,7 +1062,7 @@ export const HAN: Record<CharacterId, Design> = {
             .join(""),
       );
     }
-    k.put("flame", gat(k, k.ht + 14, k.side ? 42 : 50, 20));
+    k.put("flame", gat(k, 27, 20));
   },
   // Kimjang, the kimchi-making day: a headscarf knotted at the front, an
   // apron over a yellow jeogori, red rubber gloves, and a napa cabbage at
@@ -1348,24 +1368,25 @@ export const HAN: Record<CharacterId, Design> = {
       );
     }
     // The battered gat, its brim torn at one side.
-    const x = hx(k),
-      y = k.ht + 14,
-      w = k.side ? 34 : 42;
+    const hat = gatHat(k, 22, 19);
+    const R = hat.brimR,
+      ry = hat.brimRy;
+    const [ax, ay] = hat.onBrim(1, 0.42),
+      [nx, ny] = hat.onBrim(0.45, 0.56),
+      [bx, by] = hat.onBrim(1, 0.7);
     k.put(
       "flame",
-      k.path(
-        `M${x - w} ${y}Q${x} ${y - 10} ${x + w * 0.6} ${y - 3}L${x + w * 0.7} ${y + 4}L${x + w * 0.85} ${y - 2}L${x + w} ${y + 2}Q${x} ${y + 10} ${x - w} ${y}Z`,
-        BLACK,
-        k.ink,
-        0.8,
-      ) +
+      hat.wrap(
         k.path(
-          `M${x - 11} ${y - 2}L${x - 9} ${y - 19}Q${x} ${y - 22} ${x + 9} ${y - 19}L${x + 11} ${y - 2}Z`,
+          `M${f(hat.x - R)} ${hat.y}A${R} ${ry} 0 0 0 ${ax} ${ay}L${nx} ${ny}L${bx} ${by}A${R} ${ry} 0 0 0 ${f(hat.x + R)} ${hat.y}A${R} ${ry} 0 1 0 ${f(hat.x - R)} ${hat.y}Z`,
           BLACK,
           k.ink,
           0.8,
         ) +
-        k.line(`M${x + 2} ${y - 18}l3 6`, "#4a4858", 0.8),
+          k.path(hat.crown, BLACK, k.ink, 0.8) +
+          k.line(hat.ring(4, -0.96, 0.96), "#4a4858", 1.4) +
+          k.line(`M${f(hat.x + 2)} ${f(hat.top + 3)}l3 6`, "#4a4858", 0.8),
+      ),
     );
   },
   // Hanok, the traditional house: a robe with the lattice of paper
@@ -1397,39 +1418,44 @@ export const HAN: Record<CharacterId, Design> = {
             k.line(`M${k.L} ${k.B - 6}H${k.R}`, WOOD_D, 2),
         ),
       );
-    // The roof: a curved band of tiles whose ends sweep up.
-    const x = hx(k),
-      y = k.ht + 12,
-      w = k.side ? 40 : 52;
+    // The roof, worn as a hat: it sits on the leaf crown, its ridge over
+    // the top of the head (hatOn), a curved band of tiles whose ends sweep up.
+    const hat = hatOn(k, {
+      depth: 8,
+      rise: 15,
+      taper: 0.5,
+      round: 6,
+      brim: 14,
+    });
+    const { x, y } = hat,
+      w = hat.brimR,
+      e = y + hat.sag;
     let tiles = "";
     for (let i = -5; i <= 5; i++)
-      tiles += `M${f(x + i * w * 0.17)} ${f(y - 8 + Math.abs(i) * 0.6)}V${f(y + 2 - Math.abs(i) * 0.4)}`;
+      tiles += `M${f(x + i * w * 0.17)} ${f(e - 9 + Math.abs(i) * 0.6)}V${f(e + 1 - Math.abs(i) * 0.4)}`;
     k.put(
       "flame",
-      k.path(
-        `M${x - w - 8} ${y - 16}Q${x - w + 6} ${y + 2} ${x} ${y + 2}Q${x + w - 6} ${y + 2} ${x + w + 8} ${y - 16}L${x + w} ${y - 5}Q${x} ${y - 10} ${x - w} ${y - 5}Z`,
-        "#7a7a86",
-        k.ink,
-        0.9,
-      ) +
-        k.path(
-          `M${x - w * 0.72} ${y - 6}Q${x} ${y - 22} ${x + w * 0.72} ${y - 6}Z`,
-          "#a8a8b4",
-          k.ink,
-          0.8,
-        ) +
-        k.line(tiles, "#5a5a64", 0.9) +
-        k.line(
-          `M${x - w * 0.42} ${y - 15}Q${x} ${y - 19} ${x + w * 0.42} ${y - 15}`,
-          WHITE,
-          2,
-        ) +
-        k.lume(
-          "pulse",
-          k.rect(x - 4, y - 4, 8, 5, 0.6, "#fff0c8", k.ink, 0.4),
-          0,
-          "#ffe08a",
-        ),
+      hat.wrap(
+        k.path(hat.crown, "#a8a8b4", k.ink, 0.8) +
+          k.path(
+            `M${f(x - w - 8)} ${f(e - 17)}Q${f(x - w + 6)} ${f(e + 1)} ${x} ${f(e + 1)}Q${f(x + w - 6)} ${f(e + 1)} ${f(x + w + 8)} ${f(e - 17)}L${f(x + w)} ${f(e - 6)}Q${x} ${f(e - 11)} ${f(x - w)} ${f(e - 6)}Z`,
+            "#7a7a86",
+            k.ink,
+            0.9,
+          ) +
+          k.line(tiles, "#5a5a64", 0.9) +
+          k.line(
+            `M${f(x - hat.r * 0.5)} ${f(hat.top + 4)}Q${x} ${f(hat.top + 0.5)} ${f(x + hat.r * 0.5)} ${f(hat.top + 4)}`,
+            WHITE,
+            2,
+          ) +
+          k.lume(
+            "pulse",
+            k.rect(x - 4, e - 5, 8, 5, 0.6, "#fff0c8", k.ink, 0.4),
+            0,
+            "#ffe08a",
+          ),
+      ),
     );
   },
   // Onggi, the potter of the great fermenting jars: a clay-stained apron, a

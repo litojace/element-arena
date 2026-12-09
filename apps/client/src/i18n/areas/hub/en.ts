@@ -129,7 +129,18 @@ export const hub = {
   "hub.pick.fighters": "Fighters",
   "hub.pick.range.close": "Close range",
   "hub.pick.range.long": "Long range",
-  "hub.modes.roulette.party": "Your party, random fighters · bots fill in",
+  "hub.modes.roulette.party": "Your party, random fighters · bots optional",
+  "hub.modes.roulette.party4": "Your party of four, random fighters",
+  "hub.modes.tag.2to4": "2–4 players",
+  "hub.modes.roulette.ask.title": "Just us, or bots?",
+  "hub.modes.roulette.ask.two":
+    "Just us = a 1v1, new random fighter every round. Bots = two bots crash in for a 4-way brawl.",
+  "hub.modes.roulette.ask.three":
+    "Just us = a 3-way brawl, new random fighter every round. Bots = one bot crashes in to make four.",
+  "hub.modes.roulette.us": "Just us",
+  "hub.modes.roulette.bots": "Fill with bots",
+  "hub.pick.roulette.textUs":
+    "Everyone gets a random fighter each round. No bots: just your crew.",
   "hub.pick.roulette.title": "Random fighters",
   "hub.pick.roulette.text":
     "Everyone gets a random fighter each round. When you're all ready, bots fill the empty seats.",
