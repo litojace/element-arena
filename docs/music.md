@@ -76,6 +76,10 @@ Kept at once: 52 MB always (the Lobby's and the endings) and at most 46 MB more,
 
 ### Why the iPhone played the old tunes
 
+**The cause (found 9 Dec, after the stand-in was gone and the TestFlight build went quiet):** in the iOS app, Capacitor serves the game's own files (`WebViewAssetHandler.swift` in `@capacitor/ios`), and it answers an audio file (`m4a`, `mp3` and other "media" extensions) with a plain `URLResponse`, without an HTTP status, while every other file gets an HTTP 200. WebKit's `fetch` reports such an answer as status 0, `ok` false, though the whole file is there (Safari does the same for a `file://` URL). The game's download took `ok` at its word, so on the iPhone every song failed: the synthesized stand-in played, and once it was gone, nothing. Since then a status-0 answer with bytes counts (`readSong` in `music-files.ts`); only an HTTP error or an empty answer fails. On the web, Render answers with HTTP 200 and the recordings always played.
+
+What was found first, before that cause was known:
+
 The owner heard the synthesized tunes on the TestFlight build on 9 Dec. Checked then: Xcode Cloud's archives since 51de8ca (8 Dec, 10:40 AM PT) carry the recordings; the files are AAC-LC in an M4A container, which iOS decodes; the iOS app has no service worker to serve an old copy. Not reproduced on an iPhone (there is no iOS WebKit in the cloud containers): the cause, from the code, is how the stand-in worked. A theme waited only 0.8 s for its recording, less than a three-minute song's decode can take on a phone, and then played the synthesized tune; one failed decode turned the recordings off and played the synthesized tunes for every scene until the app restarted; a failed load counted as ready, so a match began on the synthesized tune; and a late result kept its synthesized jingle. On the phone, a decode could fail through the 32 kHz context or the four songs a room decoded at once. Since 9 Dec the stand-in is gone, the songs decode one at a time, a failed 32 kHz decode tries the context's own rate, and failures are retried.
 
 ## Volume
