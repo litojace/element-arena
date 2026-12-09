@@ -6930,10 +6930,13 @@ export function openPlaza(options) {
           predict.shift(C.x - bx, C.y - by);
           corrected += Math.hypot(C.x - bx, C.y - by);
         }
-      } else if (srv) {
-        // Before your first stick is answered (you have just come in): to
-        // the server's spot, and onto it to the last decimal, so the two
-        // start every walk from one point.
+      } else if (srv && !predict.awaitingFirst(steps.core)) {
+        // Before you have sent anything (you have just come in): to the
+        // server's spot, and onto it to the last decimal, so the two start
+        // every walk from one point. Not while your first stick or dash is
+        // on its way: the server's spot is from before it, and following
+        // it drew you back toward where you stood (plaza-predict.ts,
+        // awaitingFirst). Its answer comes with the path to compare.
         const err = Math.hypot(srv.x - C.x, srv.y - C.y),
           moving = Math.hypot(dir.x, dir.y) > 0.05 || C.dash > 0;
         if (err > 160 || (!moving && err < 0.05)) {
