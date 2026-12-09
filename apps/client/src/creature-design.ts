@@ -89,6 +89,12 @@ export function skinPieceLayer(
   if (own === "wings" && SPINNING_WINGS.has(id)) return "backpiece";
   return own;
 }
+/**
+ * Marks a piece drawn in the head's layer that is no part of the head's
+ * outline (Pyranda's sweat drop): the head-outline measure leaves it out
+ * (scripts/skins/head-shape-measure.ts).
+ */
+export const HEAD_MARK = 'data-head-mark="1"';
 export const creatureParts: CreaturePart[] = [
   "tail",
   "wings",
@@ -98,8 +104,9 @@ export const creatureParts: CreaturePart[] = [
   "body",
   "armL",
   "armR",
-  "head",
+  // Drawn behind the head in front too: ears that tuck behind it (Pyranda).
   "earFar",
+  "head",
   "ears",
   "eyes",
   "scarf",
@@ -834,19 +841,20 @@ export function creatureLayers(
     // marks, dark legs and belly, a fluffy tail with a flame tip, and a
     // bandolier of glowing chestnuts it lobs as mortars.
     // The ears tuck behind the head (owner, 8 Dec: drawn over it, their
-    // closed bottom sat on the head like a sticker). Their base runs down
-    // under the head, and they are clipped to outside the head's outline,
-    // so the head's line crosses them. A clip rather than a draw order, so
-    // the picture, the Plaza rig and the battle rig all agree.
-    const earClip = `${prefix}-ear-clip`;
+    // closed bottom sat on the head like a sticker). They go in the far
+    // ears' layer, which every view draws behind the head, and their bases
+    // run deep under it, so the head's line crosses them. Behind the head,
+    // not clipped to outside it: the battle rig turns and stretches the
+    // ears on their own, and a clip turned with them, so the cut edge left
+    // the head's line (owner, 9 Dec: a gap at the joint, the ear's bottom
+    // cut with no outline). The bases run in toward the ears' joint (100,
+    // 65), where a sway moves them least, so they stay under the head
+    // through every sway (tests/visual/ear-joint.spec.ts).
     const ear = (dir: number) => {
       const x = (v: number) => 100 + dir * v;
-      return `${path(`M${x(19)} 84L${x(20)} 68Q${x(22)} 36 ${x(42)} 32Q${x(56)} 44 ${x(44)} 72L${x(40)} 86Z`, p.accent)}${path(`M${x(25)} 80L${x(26)} 66Q${x(28)} 44 ${x(41)} 41Q${x(49)} 50 ${x(41)} 68L${x(38)} 80Z`, marks.mark, ' stroke="none"')}`;
+      return `${path(`M${x(8)} 86L${x(20)} 68Q${x(22)} 36 ${x(42)} 32Q${x(56)} 44 ${x(44)} 72L${x(26)} 92Z`, p.accent)}${path(`M${x(14)} 84L${x(26)} 66Q${x(28)} 44 ${x(41)} 41Q${x(49)} 50 ${x(41)} 68L${x(26)} 88Z`, marks.mark, ' stroke="none"')}`;
     };
-    // Outside the head's ellipse and its outline (half the outline's width).
-    // (In the drawing's defs, which every part's picture carries.)
-    defs += `<defs><clipPath id="${earClip}"><path clip-rule="evenodd" d="M0 -20H200V200H0ZM58.1 88A41.9 33.9 0 1 0 141.9 88A41.9 33.9 0 1 0 58.1 88Z"/></clipPath></defs>`;
-    layers.ears = `<g clip-path="url(#${earClip})">${ear(-1)}${ear(1)}</g>`;
+    layers.earFar = ear(-1) + ear(1);
     const shyMouth = stroke(
       "M93.5 111Q96 108.5 98.5 111Q101 113.5 103.5 111Q105.5 109 107 110.5",
     );
@@ -1160,11 +1168,13 @@ export function creatureLayers(
   if (dir === "down" && id !== "duskveil" && id !== "shadopus")
     layers.head += blush;
   // Pyranda's nervous sweat drop (or its skin's glyph: pyranda-sweat.ts), on
-  // its left temple below the ear. It goes in the ears' layer so it draws
-  // over them: in the head's layer the ear covered all but its tip (owner,
-  // 8 Dec).
+  // its left temple below the ear. In the head's layer, over the ears that
+  // tuck behind it (owner, 8 Dec: the ear covered it), so it stays on the
+  // temple while the ears sway (owner, 9 Dec: in the ears' layer it swung
+  // off the head with them). Marked as no part of the head's outline, which
+  // headwear is fitted to (head-shape.ts): it pokes past the head's edge.
   if (dir === "down" && id === "pyranda")
-    layers.ears += pyrandaSweat(142, 82, p, look?.skin);
+    layers.head += `<g ${HEAD_MARK}>${pyrandaSweat(142, 82, p, look?.skin)}</g>`;
   if (dir === "left" || dir === "right" || dir === "up") {
     const painted = creatureProfile(id, dir, {
       palette: p,
@@ -1381,6 +1391,7 @@ export function creatureSvgRenderer(
           .map(group)
           .join("")}<g class="fighter-face">${(
           (faceParts ?? [
+            "earFar",
             "head",
             "ears",
             "eyes",

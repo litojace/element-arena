@@ -1240,17 +1240,20 @@ export function creatureProfile(
     if (back) {
       // From behind, the ears' bases go in and down under the head, so the
       // head's outline crosses them, as in front (owner, 8 Dec: they sat
-      // beside the head with a flat bottom, floating).
+      // beside the head with a flat bottom, floating). The bases run in
+      // toward the ears' joint (100, 65), where a sway moves them least, so
+      // no base corner turns out past the head's edge (owner, 9 Dec;
+      // tests/visual/ear-joint.spec.ts).
       const backEar = (outer: string, inner: string) =>
         path(outer, p.accent) + path(inner, marks.mark, ' stroke="none"');
       profiles.ears =
         backEar(
-          "M66 90L65 72Q56 44 60 30Q84 44 83 72L79 92Z",
-          "M71 80Q63 52 62 40Q77 50 78 68L76 84Z",
+          "M84 96L64 74Q56 44 60 30Q84 44 83 72L96 86Z",
+          "M82 92L69 76Q63 52 62 40Q77 50 78 68L92 84Z",
         ) +
         backEar(
-          "M134 90L135 72Q144 44 140 30Q116 44 117 72L121 92Z",
-          "M129 80Q137 52 138 40Q123 50 122 68L124 84Z",
+          "M116 96L136 74Q144 44 140 30Q116 44 117 72L104 86Z",
+          "M118 92L131 76Q137 52 138 40Q123 50 122 68L108 84Z",
         );
       profiles.head = e(100, 88, 40, 33, face) + shine(76, 71, 22);
       profiles.tail = tail(false);

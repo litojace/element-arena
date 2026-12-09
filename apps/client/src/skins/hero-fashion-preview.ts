@@ -39,6 +39,7 @@ export function heroPreviewSvg(id: CharacterId, dir: Facing) {
           "body",
           "armL",
           "armR",
+          "earFar",
           "head",
           "ears",
           "eyes",
