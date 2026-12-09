@@ -326,10 +326,6 @@ test("every Raids picture and every font load after the lift", async ({
     '600 16px "Barlow Condensed"',
     '700 16px "Barlow Condensed"',
     '800 16px "Barlow Condensed"',
-    '400 16px "DM Sans"',
-    '500 16px "DM Sans"',
-    '600 16px "DM Sans"',
-    '700 16px "DM Sans"',
   ];
   const missing = () =>
     page.evaluate(

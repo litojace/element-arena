@@ -2,6 +2,7 @@
 import { t } from "../i18n";
 import { makeAnimals } from "./gfx-animals";
 import { rim } from "./tree-line";
+import { canvasBody } from "../canvas-fonts";
 /*
  * Procedural art for the hub (the Plaza and its countryside): buildings, trees
  * and props drawn on 2x canvases; the animals are in gfx-animals.ts.
@@ -888,7 +889,7 @@ const GFX = (() => {
         g.font = "800 19px 'Barlow Condensed', sans-serif";
         g.fillText(t("plaza.boba.free"), 0, -67, 48);
         g.fillStyle = "#8fe0ff";
-        g.font = "700 10px 'DM Sans', sans-serif";
+        g.font = `700 10px ${canvasBody()}`;
         g.fillText(t("plaza.boba.speed"), 0, -54, 48);
         // A boba cup in chalk: lid, straw, cup, pearls.
         g.strokeStyle = "#fffbe6";
@@ -1933,7 +1934,7 @@ const GFX = (() => {
         g.font = "800 8px 'Barlow Condensed', sans-serif";
         g.textAlign = "center";
         g.fillText(t("plaza.boba.menu"), 0, -44, 26);
-        g.font = "700 7px 'DM Sans', sans-serif";
+        g.font = `700 7px ${canvasBody()}`;
         g.textAlign = "left";
         [
           ["Volt", "#ffd84a"],

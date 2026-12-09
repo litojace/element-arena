@@ -41,6 +41,7 @@ import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { DENS } from "../../packages/shared/src/lobby-dens";
 import { PETS, PET_POWERS } from "../../packages/shared/src/pets";
 import { WEEKEND_CUP } from "../../packages/shared/src/weekend-cup";
+import { assertNoFontFallback } from "../../tests/visual/font-fallback";
 
 const ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -295,8 +296,13 @@ const LOGO = `<div class="logo"><span><img src="${ICON}">Tussle<b>Tails</b></spa
 const PLAY = `<div class="play"><span>Play free · link in bio</span></div>`;
 
 const BASE = `
-@font-face { font-family: Anton; font-weight: 400; src: url(${url("apps/client/public/assets/fonts/anton-latin-400-normal.woff2")}); }
-@font-face { font-family: Archivo; font-weight: 100 900; src: url(${url("apps/client/public/assets/fonts/archivo-latin-wght-normal.woff2")}); }
+@font-face { font-family: Anton; font-weight: 400; src: url(${url("apps/client/src/themes/poster/fonts/anton-vietnamese-400-normal.woff2")}); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: Anton; font-weight: 400; src: url(${url("apps/client/public/assets/fonts/anton-latin-400-normal.woff2")}); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+/* Anton and Archivo in two halves, as Poster loads them (themes/poster/fonts.css): without
+ * the Vietnamese half, Đ, ồ, ộ fall back to another font (the 20-heritage
+ * post, 8 Dec). */
+@font-face { font-family: Archivo; font-weight: 100 900; src: url(${url("apps/client/src/themes/poster/fonts/archivo-vietnamese-wght-normal.woff2")}); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: Archivo; font-weight: 100 900; src: url(${url("apps/client/public/assets/fonts/archivo-latin-wght-normal.woff2")}); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 * { box-sizing: border-box; }
 :root { --ink: #0d0d0f; --hot: #ff2e4d; font-synthesis: none; }
 html, body { margin: 0; overflow: hidden; background: var(--ink); color: var(--ink); }
@@ -1104,7 +1110,7 @@ function heritageSlides(id) {
         els[i],
         `<div class="chip">${h.of}</div><h1 class="set">${h.set}</h1>`,
         `<div class="one">${figure(h)}<div class="name">${skinName(h.skin)}</div></div>`,
-        `<p><b>${champ(h.champion).name} as ${skinName(h.skin)}:</b> ${h.line}. Its own ${h.moves}.</p>`,
+        `<p><b>${champ(h.champion).name} as ${skinName(h.skin)}:</b> ${h.line}. With ${h.moves}.</p>`,
         `h1 { font-size: 120px; line-height: 1.1; }`,
       ),
     ),
@@ -1207,6 +1213,10 @@ async function shoot(page, html, [w, h], file, type = "jpeg") {
   await page.setViewportSize({ width: w, height: h });
   await page.goto("file://" + sheet, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
+  // Every letter in the post's own fonts, none in a fallback (the
+  // 20-heritage post drew Đ, ồ, ộ in another face, 8 Dec): the bake stops
+  // here rather than write the picture (tests/visual/font-fallback.ts).
+  await assertNoFontFallback(page, path.relative(ROOT, file));
   await page.screenshot({
     path: file,
     type,

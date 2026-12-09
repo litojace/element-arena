@@ -1523,3 +1523,89 @@ four move up without leaving the pack, Lumoth 45.3 → 53.9%, Duskveil
 48.3 → 53.9%, Tidefin 48.8 → 51.2%, Mystowl 44.9 → 46.6%, and Cindrake
 38.0 → 36.5%. The spread is about the same (sd 10.1 → 9.8); Normal's
 outliers are Terradon (74.8%) and Voltkit (65.9%), as before this pass.
+
+## 2v2 and free-for-all after the kit review (2026-12-08)
+
+The kit review and the duel pass (above) changed kits and `DUEL_TUNING`, but
+not the 2v2 or free-for-all tables. Measured on main afterwards, four-player
+free-for-all ran 21.2 – 30.3% (fair is 25%), with Astrabun, Glacelle and
+Shadopus high and Lumoth and Terradon low, and 2v2 ran 45.6 – 56.9% (fair is
+50%), with Pangrove high and Cindrake, Pyranda, Tidefin and Shadopus low.
+This pass moves only `FFA_TUNING` and `TEAM_TUNING`; duels, three-player
+free-for-all, raids and the Spire are unchanged.
+
+**How it was measured.** The method of "Seventh pass: random courts" (above):
+the expert bot without look-ahead (`EXPERT_OFF=lookAhead`) and Hard, random
+PvP courts (`RR_COURTS=1`), with `scripts/balance/measure-ffa.ts`, which now
+takes `--levels expert,hard` and `--mode teams` for 2v2. Each run is 4,000
+matches a level, about 1,700 – 1,850 games a champion over the two levels;
+a champion's figure is the mean of its Expert and Hard rates, and its
+standard error is about ±1.0 point in free-for-all and ±1.2 in 2v2. Factors
+came from `tune-teams.ts` (three rounds of 2,000 matches a level, seeds
+5001 – 5003), keeping only changes over 1% that pointed the same way as the
+measurement on line-up seed 8101. Seed 9301, which played no part in
+choosing them, is the check.
+
+Changed champions, Expert / Hard rates before → after, then the mean and its
+standard error:
+
+#### Free-for-all, four players
+
+| Champion | Factor        | Seed 8101: Expert / Hard → avg                  | Seed 9301: Expert / Hard → avg                  |
+| -------- | ------------- | ----------------------------------------------- | ----------------------------------------------- |
+| Voltkit  | 0.902 → 0.91  | 22.8 / 23.3 → 23.1 / 25.4; **23.1 → 24.3** ±1   | 21.7 / 24.7 → 21.4 / 25.1; **23.2 → 23.3** ±1   |
+| Tidefin  | 0.925 → 0.939 | 23.9 / 25.6 → 25.7 / 24.7; **24.8 → 25.2** ±1   | 20.8 / 25.9 → 25.6 / 27.5; **23.3 → 26.6** ±1.1 |
+| Auralynx | 0.977 → 0.994 | 20.5 / 24.4 → 25.1 / 24.5; **22.4 → 24.8** ±1   | 22.3 / 24.6 → 26.4 / 26.5; **23.4 → 26.4** ±1.1 |
+| Lumoth   | 0.895 → 0.913 | 22.4 / 20.1 → 23.5 / 27.7; **21.2 → 25.6** ±1   | 20.0 / 18.7 → 24.5 / 26.6; **19.4 → 25.5** ±1   |
+| Terradon | 1.04 → 1.054  | 21.3 / 21.8 → 22.4 / 23.7; **21.5 → 23.0** ±1   | 21.4 / 21.3 → 23.0 / 23.4; **21.3 → 23.2** ±1   |
+| Glacelle | 0.968 → 0.955 | 28.6 / 30.6 → 22.9 / 24.2; **29.6 → 23.5** ±1   | 28.0 / 28.2 → 27.4 / 24.0; **28.1 → 25.7** ±1   |
+| Astrabun | 1.072 → 1.056 | 31.6 / 28.9 → 27.4 / 26.0; **30.3 → 26.7** ±1.1 | 32.5 / 30.9 → 25.2 / 25.1; **31.7 → 25.1** ±1   |
+| Shadopus | 1.044 → 1.025 | 28.7 / 28.7 → 27.0 / 25.0; **28.7 → 26.0** ±1   | 30.1 / 27.7 → 25.1 / 28.0; **28.9 → 26.5** ±1   |
+
+| Seed | Range before | Range after  | RMS from 25% | Outside 2 SE |
+| ---- | ------------ | ------------ | ------------ | ------------ |
+| 8101 | 21.2 – 30.3% | 22.5 – 26.7% | 2.6 → 1.2    | 8 → 1        |
+| 9301 | 19.4 – 31.7% | 22.3 – 27.1% | 2.8 → 1.5    | 7 → 2        |
+
+#### 2v2
+
+| Champion | Factor        | Seed 8101: Expert / Hard → avg                  | Seed 9301: Expert / Hard → avg                  |
+| -------- | ------------- | ----------------------------------------------- | ----------------------------------------------- |
+| Cindrake | 0.861 → 0.88  | 49.1 / 42.0 → 53.2 / 48.8; **45.6 → 51.0** ±1.2 | 49.6 / 45.1 → 51.8 / 49.8; **47.3 → 50.8** ±1.2 |
+| Tidefin  | 1.076 → 1.097 | 46.2 / 47.1 → 46.8 / 50.9; **46.6 → 48.8** ±1.2 | 50.2 / 47.5 → 49.7 / 49.9; **48.8 → 49.8** ±1.2 |
+| Auralynx | 0.864 → 0.853 | 52.6 / 53.8 → 51.0 / 51.2; **53.2 → 51.1** ±1.2 | 52.7 / 54.7 → 44.6 / 53.2; **53.7 → 48.9** ±1.2 |
+| Coilemur | 0.884 → 0.872 | 51.5 / 52.8 → 51.6 / 48.3; **52.1 → 50.0** ±1.2 | 52.6 / 52.8 → 50.2 / 52.9; **52.7 → 51.6** ±1.2 |
+| Pyranda  | 1.051 → 1.076 | 41.6 / 49.8 → 41.5 / 52.4; **45.7 → 46.9** ±1.2 | 43.8 / 48.5 → 45.2 / 52.3; **46.1 → 48.7** ±1.2 |
+| Astrabun | 0.931 → 0.914 | 55.7 / 52.9 → 52.5 / 48.7; **54.3 → 50.6** ±1.2 | 54.7 / 52.3 → 52.2 / 48.6; **53.5 → 50.4** ±1.2 |
+| Shadopus | 0.945 → 0.956 | 48.1 / 45.4 → 49.8 / 50.1; **46.7 → 50.0** ±1.2 | 48.9 / 48.2 → 54.1 / 48.5; **48.5 → 51.3** ±1.2 |
+| Pangrove | 0.893 → 0.857 | 58.9 / 54.9 → 52.3 / 51.5; **56.9 → 51.9** ±1.2 | 55.6 / 53.4 → 52.9 / 47.8; **54.5 → 50.3** ±1.2 |
+
+| Seed | Range before | Range after  | RMS from 50% | Outside 2 SE |
+| ---- | ------------ | ------------ | ------------ | ------------ |
+| 8101 | 45.6 – 56.9% | 46.9 – 52.5% | 2.9 → 1.7    | 7 → 3        |
+| 9301 | 44.9 – 54.5% | 45.7 – 52.5% | 2.6 → 1.5    | 8 → 2        |
+
+On the unseen seed, free-for-all's spread from fair roughly halves and
+2v2's falls by about 40%. Still outside two standard errors: in
+free-for-all, Duskveil on both seeds (22.5% and 22.3%) and Pyranda on 9301
+(22.3%; 24.6% on 8101), neither touched here; in 2v2, Duskveil on both
+seeds (52.5% each) and Mossloth on both (47.5% and 45.7%), neither touched,
+and Pyranda on 8101 (46.9%; 48.7% on 9301) after a 2.4% raise. Each is 2 - 3
+points from fair and is left for the kit work that follows. Pyranda's 2v2
+rate is also split by level (Expert 41.5 - 45.2%, Hard 52.3 - 52.4%), as it
+is in duels.
+
+**Three players** (2,000 matches a level, seed 8101) ran 29.7 – 36.4%
+against a fair 33.3%, every champion within about two standard errors
+(±1.8), so `FFA_THREE_TUNING` is unchanged.
+
+**Duels** don't read these tables: a round robin (6 games a pairing, 918
+duels a level, Expert without look-ahead and Hard) on main and on this
+change gave byte-identical results.
+
+**Known gap: the expert bot with look-ahead.** With look-ahead on (Expert
+only, 1,000 four-player matches, ±1.2 – 3.3), free-for-all is far wider:
+Pyranda 3.3%, Duskveil 12.6%, Halcyra 16.7% against Auralynx 36.0%, Mossloth
+34.6% and Pangrove 34.5%. As in the seventh pass, the tables are not tuned
+to it: its look-ahead sidesteps rivals' shots with no reaction time, which no
+player can, and a reaction delay for it is being tried separately.
