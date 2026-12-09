@@ -70,7 +70,11 @@ type Walk = {
   /** How far the browser and the server have you apart at the end (px). */
   apart: number;
   frames: number;
-  /** The longest gap between two frames of the walk (ms). */
+  /**
+   * The longest gap between two frames of the walk (ms), up to the frame
+   * after you let go: the stop goes out in it, and until then the server
+   * walks you on.
+   */
   longest: number;
 };
 /**
@@ -99,7 +103,8 @@ function walkRight(page: Page, ms: number) {
           frames = 0,
           walked = 0;
         let t0 = 0,
-          longest = 0;
+          longest = 0,
+          stopSeen = false;
         key("keydown");
         // (The frame's own time, which the scene walks you by: read in the
         // callback, a busy runner's clock is a few ms on by then.)
@@ -120,9 +125,12 @@ function walkRight(page: Page, ms: number) {
               walked = P.x - x0;
               key("keyup");
             }
-          } else if (!stoppedAt && t - upAt > 400)
+          } else {
+            if (!stopSeen) longest = Math.max(longest, t - upAt);
+            stopSeen = true;
             // Stopped (the stop goes out within a frame or two of letting go).
-            stoppedAt = { t, x: P.x };
+            if (!stoppedAt && t - upAt > 400) stoppedAt = { t, x: P.x };
+          }
           if (!down && t - upAt > 1800) {
             let slowest = Infinity,
               fastest = 0;
@@ -168,6 +176,42 @@ function steady(w: Walk, all: string) {
   expect(w.fastest, all).toBeLessThan(1.25);
   expect(w.after, all).toBeLessThan(4);
   expect(w.apart, all).toBeLessThan(4);
+}
+
+/**
+ * Standing: wait until the browser and the server have you on one point,
+ * with nothing left to ease in. A test puts you back on its starting spot
+ * out of band, and the snapshots still on their way show the new spot at
+ * moments you stood on the old one. From over 200 px the scene goes there
+ * at once; from nearer (after a walk a starved runner cut short) it eases
+ * you off the spot and back, which took over 1.5 s here, and the next walk
+ * then set off 0.016 px from the server's copy and was corrected by 0.1 px.
+ */
+async function linedUp(page: Page) {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          const w = window as any;
+          const now = () => {
+            const b = w.__plazaWorld.bodyOf("local"),
+              C = w.__plaza.C;
+            return {
+              corrected: w.__plaza.corrected() as number,
+              apart: Math.hypot(b.x - C.x, b.y - C.y),
+            };
+          };
+          const a = now();
+          await new Promise((done) => setTimeout(done, 700));
+          const b = now();
+          return a.corrected === b.corrected && b.apart < 1e-6;
+        }),
+      {
+        message: "standing, you and the server never came onto one point",
+        timeout: 30_000,
+      },
+    )
+    .toBe(true);
 }
 
 test("walking off after standing a while is a steady walk", async ({
@@ -278,15 +322,18 @@ test("leaving the tab stops your walker on the server", async ({ page }) => {
 test("rubbing round a lamp post, you and the server come out on one spot", async ({
   page,
 }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(180_000);
   const errors = await openPlaza(page);
   await addLatency(page, 120);
   // A lamp post with clear ground round it (PLAZA_LAMPS[5]), walked into a
   // little off its middle: the slide round it is where the two came apart.
   const LAMP = { x: 1195, y: 652 };
-  const runs: (Walk & { corrected: number; slid: number })[] = [];
-  for (let i = 0; i < 3; i++) {
-    const from = { x: LAMP.x - 90, y: LAMP.y + 2 + i };
+  type Run = Walk & { corrected: number; slid: number };
+  const runs: Run[] = [],
+    skipped: Run[] = [];
+  for (let i = 0; runs.length < 3 && i < 8; i++) {
+    // Three ways in: 2, 3 and 4 px off the post's middle.
+    const from = { x: LAMP.x - 90, y: LAMP.y + 2 + runs.length };
     await page.evaluate((spot) => {
       const w = window as any;
       w.__plazaPosition(spot.x, spot.y);
@@ -294,11 +341,12 @@ test("rubbing round a lamp post, you and the server come out on one spot", async
     }, from);
     // Standing: the two line up on one point before the walk.
     await page.waitForTimeout(1500);
+    await linedUp(page);
     const before = await page.evaluate(() =>
       (window as any).__plaza.corrected(),
     );
     const w = await walkRight(page, 1300);
-    runs.push({
+    const run = {
       ...w,
       ...(await page.evaluate(
         ([before, y0]) => {
@@ -307,9 +355,20 @@ test("rubbing round a lamp post, you and the server come out on one spot", async
         },
         [before, from.y],
       )),
-    });
+    };
+    // A frame over a second walks you one second of it, and the correction
+    // brings what the server walked meanwhile (plaza-step-clock.ts): that
+    // walk is drawn on by design, so another is measured in its place, as
+    // in the first test. (On main's CI, 9 Dec, the first walk after the
+    // Plaza opened had a frame of 1183 ms, and of 1383 ms on the retry, and
+    // was corrected by exactly the 180 and 380 ms past the second: 43.2 and
+    // 91.2 px. The two walks after it, frames of 533-717 ms: 0.)
+    (starved(w) ? skipped : runs).push(run);
   }
-  const all = JSON.stringify(runs);
+  const all = JSON.stringify({ runs, skipped });
+  // On the record when it passes too: how near a second the frames came.
+  console.log(`lamp post walks: ${all}`);
+  expect(runs.length, all).toBe(3);
   for (const r of runs) {
     // It did go round the post (a clear walk keeps its y) …
     expect(Math.abs(r.slid), all).toBeGreaterThan(15);
