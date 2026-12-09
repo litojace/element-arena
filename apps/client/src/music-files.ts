@@ -63,11 +63,23 @@ function isBattleTheme(theme: MusicTheme) {
 }
 /** Downloads a recording; null turns the recordings off (no music). */
 export type MusicFetcher = ((url: string) => Promise<ArrayBuffer>) | null;
-const fetchBytes: MusicFetcher = async (url) => {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`Music ${response.status}`);
-  return response.arrayBuffer();
-};
+const fetchBytes: MusicFetcher = async (url) => readSong(await fetch(url));
+/**
+ * A song's bytes from its response. In the iOS app, Capacitor serves the
+ * game's files itself (WebViewAssetHandler.swift) and answers an audio file
+ * (m4a, mp3...) without an HTTP status, which WebKit's fetch reports as
+ * status 0 and `ok` false although the whole file is there. Taking `ok` at
+ * its word left every song "failed" on the iPhone: it played the old
+ * synthesized tunes instead, then nothing once they were gone (9 Dec). So
+ * status 0 with bytes counts, and only an HTTP error or no bytes fails.
+ */
+export async function readSong(response: Response) {
+  if (!response.ok && response.status !== 0)
+    throw new Error(`Music ${response.status}`);
+  const bytes = await response.arrayBuffer();
+  if (!bytes.byteLength) throw new Error("Music: no bytes");
+  return bytes;
+}
 
 /**
  * The recordings, decoded ahead (audio.ts warm, prepare; owner, 9 Dec: the
@@ -156,7 +168,11 @@ export class MusicLibrary {
       .catch((error) => {
         // Not coming this time: the music stays quiet, nothing waits for
         // it (settled), and the next ask from the hub tries again.
-        if (error !== UNWANTED) this.failed.add(theme);
+        if (error === UNWANTED) return undefined;
+        this.failed.add(theme);
+        // Said in the console (Safari's Web Inspector on an iPhone): which
+        // song, and whether its download or its decode failed.
+        console.warn(`Music: ${theme} not loaded`, error);
         return undefined;
       })
       .finally(() => this.decoding.delete(theme));
@@ -222,7 +238,11 @@ async function decodeSong(context: BaseAudioContext, data: ArrayBuffer) {
   const spare = data.slice(0);
   try {
     return await decode(small, data);
-  } catch {
+  } catch (error) {
+    console.warn(
+      "Music: no decode at 32 kHz, trying the context's rate",
+      error,
+    );
     return decode(context, spare);
   }
 }

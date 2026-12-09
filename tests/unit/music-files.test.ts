@@ -490,3 +490,23 @@ describe("playing the recordings", () => {
     expect(playing(ctx)).toEqual(["lobby"]);
   });
 });
+
+describe("reading a song's response", () => {
+  const response = (status: number, bytes: number) =>
+    ({
+      ok: status >= 200 && status < 300,
+      status,
+      arrayBuffer: async () => new ArrayBuffer(bytes),
+    }) as unknown as Response;
+  it("takes a status-0 answer with bytes: the iOS app's own files (Capacitor serves audio without an HTTP status)", async () => {
+    const { readSong } = await import("../../apps/client/src/music-files");
+    expect((await readSong(response(0, 3000))).byteLength).toBe(3000);
+    expect((await readSong(response(200, 3000))).byteLength).toBe(3000);
+  });
+  it("fails on an HTTP error or an empty answer", async () => {
+    const { readSong } = await import("../../apps/client/src/music-files");
+    await expect(readSong(response(404, 10))).rejects.toThrow("404");
+    await expect(readSong(response(0, 0))).rejects.toThrow("no bytes");
+    await expect(readSong(response(200, 0))).rejects.toThrow("no bytes");
+  });
+});
