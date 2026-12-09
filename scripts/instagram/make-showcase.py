@@ -74,8 +74,9 @@ class Mixed:
 
     def __init__(self, size):
         self.faces = []
-        for sub in ("latin", "vietnamese"):
-            path = OSWALD / f"oswald-{sub}-700-normal.woff2"
+        # Named in full so tests/unit/font-subsets.test.ts sees the pair.
+        for name in ("oswald-latin-700-normal.woff2", "oswald-vietnamese-700-normal.woff2"):
+            path = OSWALD / name
             self.faces.append((set(TTFont(path).getBestCmap()), ImageFont.truetype(str(path), size)))
 
     def face(self, ch):
