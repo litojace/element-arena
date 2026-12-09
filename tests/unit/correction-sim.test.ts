@@ -120,3 +120,40 @@ describe("hits on you as the match report counts them", () => {
     }
   });
 });
+
+// Shots, wind-up rings and zone timers are drawn on your timeline: the
+// snapshot's time plus the drawn lead (LocalTimeline). That moment should be
+// the one your own fighter is drawn at: when the server runs your newest
+// input. Until 8 Dec 2026 it ran 76-84 ms past it on every connection (a
+// spark dart drawn 70 px further along than the server had it against you).
+describe("your timeline as drawn", () => {
+  const ahead = (o: Parameters<typeof simulateCorrections>[0]) =>
+    simulateCorrections({ seconds: 30, ...o }).timelineAhead;
+
+  it("is the moment the server runs your newest input", () => {
+    for (const latency of [20, 33, 60]) {
+      const a = ahead({ latency });
+      // Never past your fighter by more than a frame; behind it by at most
+      // a tick (your fighter itself is drawn 30 ms behind its newest step).
+      expect(a.mean, `${latency} ms`).toBeLessThanOrEqual(8);
+      expect(a.mean, `${latency} ms`).toBeGreaterThan(-25);
+      expect(a.p95, `${latency} ms`).toBeLessThanOrEqual(17);
+    }
+  });
+
+  it("stays there over jitter and held Wi-Fi", () => {
+    const jitter = ahead({ latency: 45, jitter: 20 }),
+      held = ahead({ latency: 33, stallChance: 0.03, stallMs: 120 });
+    for (const a of [jitter, held]) {
+      expect(a.mean).toBeLessThanOrEqual(8);
+      expect(a.mean).toBeGreaterThan(-30);
+      expect(a.p95).toBeLessThanOrEqual(17);
+    }
+  });
+
+  it("the timeline before the fix shows the fault this guards", () => {
+    const a = ahead({ latency: 26, oldLead: true });
+    expect(a.mean).toBeGreaterThan(60);
+    expect(a.p5).toBeGreaterThan(40);
+  });
+});

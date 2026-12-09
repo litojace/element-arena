@@ -222,7 +222,7 @@ const lines: Lines<typeof welcome> = {
     "원소 캐릭터들의 실시간 배틀. 핵심은 여기 다 있어요.",
   "welcome.help.win.title": "매치에서 이기기",
   "welcome.help.win.text":
-    "매치는 {bestOf}판 승부예요: 먼저 {rounds}라운드를 이기는 쪽이 승리. 한 라운드는 최대 {minutes}분이에요.",
+    "1대1과 2v2는 {bestOf}판 승부예요: 먼저 {rounds}라운드를 이기는 쪽이 승리. 개인전은 먼저 {rounds}승 하는 사람이 승리, 몇 라운드가 걸리든 상관없어요. 한 라운드는 최대 {minutes}분이에요.",
   "welcome.help.play.title": "시작 누르기",
   "welcome.help.play.text":
     "시작은 위쪽 바의 모드를 시작해요. 빠른 매치는 다른 플레이어를 찾고, 아무도 없으면 연습 봇을 추천해요.",

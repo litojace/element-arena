@@ -46,6 +46,7 @@ import {
   plazaTrip,
   PLAZA_HURDLE,
   PLAZA_HURDLE_LENIENT,
+  PLAZA_STEP_MS,
   onTrack,
   trackPoint,
   trackPolar,
@@ -93,6 +94,9 @@ interface Visitor {
    * counts inputs as they are played: the last one played by then. */
   past: {
     at: number;
+    /** `t` and `tripping` then. */
+    t: number;
+    tripping: number | null;
     body: PlazaBody;
     dir: { x: number; y: number };
     n: number;
@@ -100,6 +104,16 @@ interface Visitor {
   played: PlazaInput[];
   playedN: number;
   nextN: number;
+  /** The moment the body is stepped to (step ms): whole steps of
+   * PLAZA_STEP_MS from the last input's moment, so at most one step short
+   * of the tick's end (PLAZA_STEP_MS). Null before the first tick. */
+  t: number | null;
+  /** The body at the tick's end, for everyone else's picture: `body` and
+   * the part of a step still to go (stepVisitor). */
+  shown: PlazaBody;
+  /** The browser tripped in the step about to run (a "trip" input on the
+   * grid): seconds of stumbling it had left after that step. */
+  tripping: number | null;
   emote: number;
   emoteUntil: number;
   lastEmote: number;
@@ -145,25 +159,51 @@ const PLAZA_DASH_SLACK = 0.1;
  * screen and tripped the server's copy of you: you halted after a good
  * jump, pulled back to where the server had you stumbling.)
  *
+ * A rewind reaches a second back: a phone's connection that stalls for half
+ * a second (a retransmit, a cell handover) then hands over every input it
+ * held at once, and the server plays each at its moment, so its copy of you
+ * ends where you are. It reached 0.4 s, and the lead rose at once for
+ * anything later: the rest of your walk then played that much late, cut to
+ * `holdMs` after each arrival, so the server's copy ran on a body's length
+ * or more before each turn and the correction drew you after it and back.
+ * An input older still plays at the oldest step kept, and the lead stays.
+ *
  * The lead changes only while you stand still, to the latest arrival in the
  * last `windowMs`: changed while you move, it stretches or squeezes the time
  * between two inputs, so the server walks you further or less far before a
- * jump than your screen did. Only an arrival later than a rewind reaches
- * raises it at once.
+ * jump than your screen did. It covers the link's usual lateness: a packet
+ * held more than `spreadMs` over the quickest arrival lately isn't counted,
+ * it is rewound, not waited for. (Counted, one stalled packet raised the
+ * lead for two seconds and held every input of your next walk up to
+ * `holdMs`; and when the lead fell again while a stick of yours was still
+ * on its way, the walk it started played squeezed, 50 px off.)
+ *
+ * A rewind further back than `lapMs` ends the lap you are running on the
+ * dash track, and the next needs a fresh run-up (LapTimer.lose): the lap
+ * timer reads the clock when it sees you cross the start line, and a rewind
+ * shows it the crossing that much late, so a connection held back on
+ * purpose would shorten the lap by the rewind. (`lapMs` is how far a rewind
+ * reached before; within it, as before.)
  */
 export const PLAZA_INPUT = {
   holdMs: 400,
   queue: 64,
   windowMs: 2000,
-  rewindMs: 400,
+  rewindMs: 1000,
+  spreadMs: 250,
+  lapMs: 400,
 } as const;
+/** Two moments this close (ms) are one: what adding a lead to a stamp rounds. */
+const STEP_EPS = 0.01;
 /** How the browser numbers (`s`) and times (`t`, its own ms clock) an input. */
 export interface PlazaTiming {
   s?: unknown;
   t?: unknown;
 }
 interface PlazaInput {
-  /** A trip is the browser's own (plazaTrip), with seconds left in `x`. */
+  /** A trip is the browser's own, with seconds left in `x`: at its moment
+   * (plazaTrip), or with `y` set, in the step that starts at its moment
+   * (Visitor.tripping). */
   kind: "stick" | "jump" | "dash" | "trip";
   x: number;
   y: number;
@@ -583,6 +623,9 @@ export class PlazaWorld {
       accountId,
       plaza,
       body: plazaBody(spot.x, spot.y),
+      shown: plazaBody(spot.x, spot.y),
+      t: null,
+      tripping: null,
       dir: { x: 0, y: 0 },
       queue: [],
       lead: null,
@@ -780,11 +823,18 @@ export class PlazaWorld {
     return this.receive(key, { kind: "dash", ...plazaStick(dx, dy) }, timing);
   }
   /** The browser tripped you over a hurdle, `left` seconds of stumbling to
-   * go, at timing `t` (only timed: the moment matters, and near a hurdle). */
-  trip(key: string, left: unknown, timing?: PlazaTiming) {
+   * go, at timing `t` (only timed: the moment matters, and near a hurdle).
+   * With `step`, it tripped somewhere in the step that starts at `t`, and
+   * `left` is what it had left after that step: the server runs that step
+   * by the browser's own hurdle rule, so it falls at the same spot. */
+  trip(key: string, left: unknown, timing?: PlazaTiming, step = false) {
     if (typeof left !== "number" || !Number.isFinite(left)) return false;
     if (typeof timing?.t !== "number") return false;
-    return this.receive(key, { kind: "trip", x: left, y: 0 }, timing);
+    return this.receive(
+      key,
+      { kind: "trip", x: left, y: step ? 1 : 0 },
+      timing,
+    );
   }
   /**
    * A stick, jump or dash from the browser. Untimed (no `t`), it applies at
@@ -808,7 +858,7 @@ export class PlazaWorld {
     if (typeof t !== "number" || !Number.isFinite(t)) {
       if (seq > v.ack) {
         v.ack = seq;
-        v.ackAt = this.movedTo ?? 0;
+        v.ackAt = v.t ?? this.movedTo ?? 0;
       }
       return this.apply(v, m);
     }
@@ -817,9 +867,6 @@ export class PlazaWorld {
       lag = arrived - t;
     v.seen.push([arrived, lag]);
     if (v.lead === null) v.lead = lag;
-    // Later than a rewind reaches: the lead rises at once (PLAZA_INPUT).
-    if (lag - v.lead > PLAZA_INPUT.rewindMs)
-      v.lead = lag - PLAZA_INPUT.rewindMs;
     const last = Math.max(
         v.queue.at(-1)?.at ?? -Infinity,
         v.played.at(-1)?.at ?? -Infinity,
@@ -840,20 +887,31 @@ export class PlazaWorld {
   /**
    * Play `input`, whose moment has passed, at its moment: back to the body
    * at the step before it, then the steps since again, with it and the
-   * inputs played since. Without a step that far back, it plays now.
+   * inputs played since. Older than every step kept, it plays at the oldest
+   * (PLAZA_INPUT); with none kept (a drink just taken, boost), now.
    */
   private rewind(v: Visitor, input: PlazaInput) {
     const end = this.movedTo!;
     let i = v.past.length - 1;
     while (i >= 0 && v.past[i].at > input.at) i--;
     if (i < 0) {
-      v.queue.unshift({ ...input, at: end });
-      return true;
+      if (!v.past.length) {
+        v.queue.unshift({ ...input, at: end });
+        return true;
+      }
+      input.at = v.past[0].at;
+      i = 0;
+    }
+    if (end - input.at > PLAZA_INPUT.lapMs) {
+      v.lap.lose();
+      v.run = [];
     }
     const from = v.past[i],
       bounds = [...v.past.slice(i).map((p) => p.at), end];
     Object.assign(v.body, from.body);
     v.dir = { ...from.dir };
+    v.t = from.t;
+    v.tripping = from.tripping;
     const again = v.played.filter((p) => p.n > from.n);
     v.played = v.played.filter((p) => p.n <= from.n);
     v.playedN = from.n;
@@ -863,6 +921,7 @@ export class PlazaWorld {
     );
     for (let k = 0; k + 1 < bounds.length; k++)
       this.advance(v, bounds[k], bounds[k + 1]);
+    this.show(v, end);
     return true;
   }
   private apply(v: Visitor, m: Pick<PlazaInput, "kind" | "x" | "y">) {
@@ -871,12 +930,31 @@ export class PlazaWorld {
       return true;
     }
     if (m.kind === "jump") return plazaJump(v.body);
-    if (m.kind === "trip") return plazaTrip(v.body, m.x);
+    if (m.kind === "trip") {
+      if (!m.y) return plazaTrip(v.body, m.x);
+      v.tripping = m.x;
+      return true;
+    }
     return plazaDash(v.body, m, PLAZA_DASH_SLACK);
+  }
+  /** The body at `end` (the tick's end): `body`, and the part of a step
+   * the grid hasn't run yet, on a copy. Everyone else sees this one, moving
+   * evenly from tick to tick; you are told `body` itself, with its moment. */
+  private show(v: Visitor, end: number) {
+    Object.assign(v.shown, v.body);
+    const rest = end - (v.t ?? end);
+    if (rest > STEP_EPS)
+      plazaStep(v.shown, v.dir, Math.min(100, rest) / 1000, this.hurdleOf(v));
+  }
+  /** A player whose inputs are timed trips only on a hurdle plainly not
+   * jumped; the browser reports its own trips (PLAZA_HURDLE). */
+  private hurdleOf(v: Visitor) {
+    return v.lead !== null ? PLAZA_HURDLE_LENIENT : PLAZA_HURDLE;
   }
   /** Move a visitor from `from` to `end` (ms), playing their timed inputs on time. */
   private stepVisitor(v: Visitor, from: number, end: number) {
     this.advance(v, from, end);
+    this.show(v, end);
     // Keep a little more than a rewind reaches.
     while (v.past.length > 1 && v.past[1].at <= end - PLAZA_INPUT.rewindMs)
       v.past.shift();
@@ -896,42 +974,77 @@ export class PlazaWorld {
       !b.air &&
       b.dash <= 0
     ) {
-      let recent = -Infinity;
-      for (const [, lag] of v.seen) recent = Math.max(recent, lag);
-      v.lead = recent;
+      let quick = Infinity;
+      for (const [, lag] of v.seen) quick = Math.min(quick, lag);
+      // The latest of the link's usual arrivals: one held longer than
+      // `spreadMs` over the quickest isn't counted (PLAZA_INPUT).
+      let late = quick;
+      for (const [, lag] of v.seen)
+        if (lag <= quick + PLAZA_INPUT.spreadMs) late = Math.max(late, lag);
+      v.lead = late;
     }
   }
-  /** Step a visitor from `from` to `end` (ms) with the inputs due by then. */
+  /**
+   * Step a visitor from `from` to `end` (ms) with the inputs due by then, in
+   * whole steps of PLAZA_STEP_MS counted from the last input's moment (`t`):
+   * the browser steps on the same grid of its own clock, and stamps every
+   * input on it, so the two run the same steps. What is left of a step at
+   * `end` waits for the next tick. An input off the grid (an older browser,
+   * a stamp the lead or the hold moved) gets a short step up to its moment,
+   * and the grid starts again there.
+   */
   private advance(v: Visitor, from: number, end: number) {
+    // The grid carries on from the tick before; it starts at `from` on the
+    // first tick and after a gap the server dropped (step, "at most a
+    // second").
+    if (
+      v.t === null ||
+      v.t > from + STEP_EPS ||
+      v.t < from - PLAZA_STEP_MS - STEP_EPS
+    )
+      v.t = from;
     v.past.push({
       at: from,
+      t: v.t,
+      tripping: v.tripping,
       body: { ...v.body },
       dir: { ...v.dir },
       n: v.playedN,
     });
-    // A player whose inputs are timed trips only on a hurdle plainly not
-    // jumped; the browser reports its own trips (PLAZA_HURDLE).
-    const hurdle = v.lead !== null ? PLAZA_HURDLE_LENIENT : PLAZA_HURDLE;
+    const hurdle = this.hurdleOf(v);
     const move = (ms: number) => {
-      // plazaStep takes at most 0.1 s at a time.
-      for (let left = ms; left > 1e-6; left -= 100)
-        plazaStep(v.body, v.dir, Math.min(100, left) / 1000, hurdle);
+      // The step the browser tripped in, by its own rule; should the
+      // server's copy clear the hurdle all the same, it trips as told.
+      const tripping = v.tripping;
+      v.tripping = null;
+      const e = plazaStep(
+        v.body,
+        v.dir,
+        ms / 1000,
+        tripping !== null ? PLAZA_HURDLE : hurdle,
+      );
+      if (tripping !== null && !e.tripped) plazaTrip(v.body, tripping);
+      v.t! += ms;
     };
-    let at = from;
+    /** Whole steps, as many as end by `when`. */
+    const to = (when: number) => {
+      while (v.t! + PLAZA_STEP_MS <= when + STEP_EPS) move(PLAZA_STEP_MS);
+    };
     while (v.queue.length && v.queue[0].at <= end) {
-      const m = v.queue.shift()!,
-        when = Math.max(at, m.at);
-      if (when > at) move(when - at);
-      at = when;
+      const m = v.queue.shift()!;
+      to(m.at);
+      const gap = m.at - v.t!;
+      if (gap > STEP_EPS) move(gap);
+      if (gap > -STEP_EPS) v.t = m.at;
       this.apply(v, m);
       v.played.push(m);
       v.playedN = m.n;
       if (m.seq > v.ack) {
         v.ack = m.seq;
-        v.ackAt = at;
+        v.ackAt = v.t!;
       }
     }
-    if (end > at) move(end - at);
+    to(end);
   }
   /** At most one emote a second. */
   emote(key: string, kind: unknown, now: number) {
@@ -2001,6 +2114,10 @@ export class PlazaWorld {
       emote: number,
       bot: boolean,
       extra = 0,
+      /** Your own spot, to the last decimal: the browser lines its own
+       * path up with it, and a rounded px is enough to send the two round
+       * a lamp post on different sides (PLAZA_STEP_MS). */
+      exact = false,
     ) => {
       const flags =
         (body.dash > 0 ? PLAZA_FLAG.dash : 0) |
@@ -2010,8 +2127,8 @@ export class PlazaWorld {
         extra;
       walkers.push([
         profile.id,
-        Math.round(body.x),
-        Math.round(body.y),
+        exact ? body.x : Math.round(body.x),
+        exact ? body.y : Math.round(body.y),
         Math.round(body.z),
         body.face,
         flags,
@@ -2026,12 +2143,14 @@ export class PlazaWorld {
     for (const v of this.visitors.values())
       if (v.plaza === me.plaza && (v === me || see(v.body)))
         add(
-          v.body,
+          // You: the body as stepped, for `ack`. The others: at the tick's end.
+          v === me ? v.body : v.shown,
           v.profile,
           v.version,
           v.emote,
           false,
           v.pair && v.emote ? PLAZA_FLAG.pair : 0,
+          v === me,
         );
     for (const b of c.bots) if (see(b.body)) add(b.body, b.profile, 1, 0, true);
     for (const f of c.folk)
@@ -2073,10 +2192,11 @@ export class PlazaWorld {
         claps: me.claps,
         ...(me.ack
           ? {
-              ack: [me.ack, Math.round((this.movedTo ?? 0) - me.ackAt)] as [
-                number,
-                number,
-              ],
+              // How long the body (not the tick) has moved with it.
+              ack: [
+                me.ack,
+                Math.round((me.t ?? this.movedTo ?? 0) - me.ackAt),
+              ] as [number, number],
             }
           : {}),
         ...(me.lap.running
