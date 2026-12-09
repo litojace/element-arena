@@ -550,7 +550,10 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   // One screen that never scrolls; but overflow: hidden still lets
   // scrollIntoView move it (a card brought into view), which left the whole
   // Lobby up under the header. Put it back. (overflow: clip would stop it
-  // too, but lazy pictures in a panel then never load.)
+  // too, but lazy pictures in a panel then never load.) This runs a frame
+  // after the scroll, so it is only the net: nothing may reach past the
+  // layer in the first place (the fighter's canvas did: lobby.css,
+  // `contain: layout`; tests/visual/lobby-no-scroll.spec.ts).
   layer.addEventListener(
     "scroll",
     () => {
