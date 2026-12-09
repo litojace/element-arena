@@ -168,7 +168,11 @@ export class MusicLibrary {
       .catch((error) => {
         // Not coming this time: the music stays quiet, nothing waits for
         // it (settled), and the next ask from the hub tries again.
-        if (error !== UNWANTED) this.failed.add(theme);
+        if (error === UNWANTED) return undefined;
+        this.failed.add(theme);
+        // Said in the console (Safari's Web Inspector on an iPhone): which
+        // song, and whether its download or its decode failed.
+        console.warn(`Music: ${theme} not loaded`, error);
         return undefined;
       })
       .finally(() => this.decoding.delete(theme));
@@ -234,7 +238,11 @@ async function decodeSong(context: BaseAudioContext, data: ArrayBuffer) {
   const spare = data.slice(0);
   try {
     return await decode(small, data);
-  } catch {
+  } catch (error) {
+    console.warn(
+      "Music: no decode at 32 kHz, trying the context's rate",
+      error,
+    );
     return decode(context, spare);
   }
 }
