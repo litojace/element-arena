@@ -418,7 +418,11 @@ import {
   waitForServer,
   onServerStartupRetry,
 } from "./server-connection";
-import { startStartupCurtain, type StartupStage } from "./startup-curtain";
+import {
+  curtainWaitsForMusic,
+  startStartupCurtain,
+  type StartupStage,
+} from "./startup-curtain";
 import "./ui/tokens.css";
 import "./style.css";
 import "./ui/components.css";
@@ -640,6 +644,11 @@ import { applyUiTheme } from "./ui-theme";
 void applyUiTheme();
 const audio = new AudioManager();
 audio.start();
+// The Lobby opens to its song: the curtain over it waits for the decode.
+curtainWaitsForMusic(() => audio.prepared(["lobby"]));
+// Which songs are decoded, for the visual tests (startup-curtain.spec.ts).
+(window as unknown as Record<string, unknown>).__arenaMusic = () =>
+  audio.decoded();
 const allAbilities = new Map(
   Object.values(CHARACTERS)
     .flatMap((c) => [c.basic, ...c.skills])
@@ -12093,7 +12102,6 @@ function arenaLoading(s: Snapshot) {
     (scene?.fightersReady(s) && !scene.floorPending.size && matchWarm(s))
   ) {
     arenaWaitSince = 0;
-    musicWaitSince = 0;
     return false;
   }
   const now = performance.now();
@@ -12113,26 +12121,20 @@ function arenaLoading(s: Snapshot) {
  */
 function matchWarm(s: Snapshot) {
   if (!scene) return true;
+  // The match's songs decoded, and none still decoding (one from launch,
+  // audio.ts warm): no decode in the fight.
   const music = matchMusic(s);
-  const tuned = audio.prepared(music);
+  const tuned = audio.prepared(music) && audio.idle;
   // (Asked again each time is one request: a load on its way is shared,
   // and one that failed counts as prepared until the next room.)
   if (!tuned) audio.prepare(music);
-  if (!scene.restyleAhead(s, 0) || !scene.petsReady()) {
-    musicWaitSince = 0;
-    return false;
-  }
-  if (tuned) return true;
-  // Only the music is left: a few seconds for it at most (a slow
-  // connection's song must not hold a match; the synthesized tune stands
-  // in, and the recording takes over when it comes, as before).
-  const now = performance.now();
-  musicWaitSince ||= now;
-  return now - musicWaitSince >= MUSIC_WAIT_MAX_MS;
+  if (!scene.restyleAhead(s, 0) || !scene.petsReady()) return false;
+  // The match's songs are decoded before it starts, so a fight never opens
+  // quiet for a decode still under way (9 Dec). Only arenaLoading's cap
+  // (ARENA_WAIT_MAX_MS) ends the wait; a song that failed to load counts
+  // as ready (that fight is quiet, as on a browser that can't decode AAC).
+  return tuned;
 }
-/** Longest a match's start waits for its music alone. */
-const MUSIC_WAIT_MAX_MS = 4000;
-let musicWaitSince = 0;
 let arenaLoadWatch = 0;
 /**
  * While the arena loads, draw the battle's overlays again a few times a
