@@ -228,7 +228,7 @@ import {
   liveDrawables,
   paintVerge,
 } from "./plaza-surround-art";
-import { canvasBody } from "../canvas-fonts";
+import { canvasBody, canvasDisplay } from "../canvas-fonts";
 
 const esc = (s) =>
   String(s).replace(
@@ -934,7 +934,7 @@ export function openPlaza(options) {
       }
     {
       // Lane numbers just past the start line, and arrows the way you run.
-      g.font = "800 22px 'Barlow Condensed', sans-serif";
+      g.font = `400 22px ${canvasDisplay()}`;
       g.textAlign = "center";
       g.textBaseline = "middle";
       g.fillStyle = "rgba(255,245,234,.85)";
@@ -1007,7 +1007,7 @@ export function openPlaza(options) {
     const trackRoom = fitText(
       g,
       trackWords,
-      (s) => `800 ${s}px 'Barlow Condensed', sans-serif`,
+      (s) => `400 ${s}px ${canvasDisplay()}`,
       50,
       34,
       TRACK.ri[0] * 1.5,
@@ -4198,7 +4198,7 @@ export function openPlaza(options) {
           let size = 46;
           const name = String(best.name).toUpperCase();
           do {
-            q.font = `800 ${size}px 'Barlow Condensed', sans-serif`;
+            q.font = `400 ${size}px ${canvasDisplay()}`;
           } while (q.measureText(name).width > room && --size > 24);
           q.fillText(name, h + 34, 86);
           q.fillStyle = "#ffd65b";
@@ -4229,7 +4229,7 @@ export function openPlaza(options) {
             ),
           );
           q.fillStyle = "#fff";
-          q.font = "800 46px 'Barlow Condensed', sans-serif";
+          q.font = `400 46px ${canvasDisplay()}`;
           q.fillText(String(star.name).toUpperCase(), h + 34, 86);
           q.fillStyle = "#ffd65b";
           q.font = `700 20px ${canvasBody()}`;
@@ -4252,7 +4252,7 @@ export function openPlaza(options) {
             fitText(
               q,
               title,
-              (s) => `800 ${s}px 'Barlow Condensed', sans-serif`,
+              (s) => `400 ${s}px ${canvasDisplay()}`,
               64,
               40,
               w - 40,
@@ -4572,7 +4572,7 @@ export function openPlaza(options) {
       : bestLap()
         ? t("plaza.sign.best", { time: bestLap().toFixed(2) })
         : TOP_DASH;
-    g.font = "800 26px 'Barlow Condensed', sans-serif";
+    g.font = `400 26px ${canvasDisplay()}`;
     g.fillText(words, 0, 9, 172);
     g.restore();
   }
@@ -4746,7 +4746,7 @@ export function openPlaza(options) {
       fitText(
         g,
         TOP_DASH,
-        (s) => `800 ${s}px 'Barlow Condensed', sans-serif`,
+        (s) => `400 ${s}px ${canvasDisplay()}`,
         19,
         14,
         nameRoom,
@@ -5031,7 +5031,7 @@ export function openPlaza(options) {
     const mapRoom = fitText(
       g,
       mapWords,
-      (s) => `800 ${s}px 'Barlow Condensed', sans-serif`,
+      (s) => `400 ${s}px ${canvasDisplay()}`,
       17,
       13,
       120,
@@ -5197,9 +5197,7 @@ export function openPlaza(options) {
       g.globalAlpha = a;
       const by = ny - 26 - lift;
       g.font =
-        b.emote.length > 2
-          ? "800 17px 'Barlow Condensed', sans-serif"
-          : "19px sans-serif";
+        b.emote.length > 2 ? `400 17px ${canvasDisplay()}` : "19px sans-serif";
       // Sized to its text (wrapped past BUBBLE_TEXT_W), so a phrase never
       // runs out of the bubble; worked out once per line said.
       if (b.bubbleFor !== b.emote) {
@@ -6550,8 +6548,8 @@ export function openPlaza(options) {
       const k = f.t / f.life;
       if (f.text) {
         g.font = f.small
-          ? "800 24px 'Barlow Condensed', sans-serif"
-          : "800 72px 'Barlow Condensed', sans-serif";
+          ? `400 24px ${canvasDisplay()}`
+          : `400 72px ${canvasDisplay()}`;
         g.textAlign = "center";
         g.globalAlpha = 1 - Math.max(0, k - 0.6) / 0.4;
         g.lineWidth = f.small ? 4 : 7;

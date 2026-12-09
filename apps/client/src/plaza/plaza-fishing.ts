@@ -40,6 +40,7 @@ import { FISH_TIER_COLOR } from "./fish-tier-color";
 import { buzz } from "../game-feel";
 import { t, type MessageKey } from "../i18n";
 import { fishElement, fishName, fishRarity } from "./plaza-words";
+import { canvasDisplay } from "../canvas-fonts";
 
 /** A line in the player's language (createFishing keeps its own `t`, the
  * phase's clock). */
@@ -632,7 +633,7 @@ export function createFishing(deps: FishingDeps) {
         const k = Math.min(1, t / MISS_SECONDS);
         g.save();
         g.globalAlpha = 1 - k * k;
-        g.font = "800 22px 'Barlow Condensed', sans-serif";
+        g.font = `400 22px ${canvasDisplay()}`;
         g.textAlign = "center";
         g.lineWidth = 4;
         g.strokeStyle = "#0b1020";

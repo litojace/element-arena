@@ -1,5 +1,5 @@
 import { rim } from "./tree-line";
-import { canvasBody } from "../canvas-fonts";
+import { canvasDisplay } from "../canvas-fonts";
 /**
  * The Plaza's animals (owner, 5 Dec 2026: "thêm nhiều chi tiết và chuyên
  * nghiệp hơn"): the corgi and the other dogs, the cat on the bench, the
@@ -1130,7 +1130,7 @@ export function makeAnimals(K: AnimalKit) {
   const catZ = () =>
     memo("cat-z2", () =>
       bake(16, 18, 8, 12, (g) => {
-        g.font = `800 14px 'Barlow Condensed', ${canvasBody()}`;
+        g.font = `400 14px ${canvasDisplay()}`;
         g.textAlign = "center";
         g.lineWidth = 2.6;
         g.strokeStyle = "#3a3060";

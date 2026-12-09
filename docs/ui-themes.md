@@ -382,11 +382,12 @@ game was yellow):
     its Vietnamese half; its short list of exceptions (the legal pages,
     preloads, a developer's preview) may only shrink.
   - **Words on a canvas** (the Plaza's signs, board and LED wall, the
-    battle's floating numbers and words) take Poster's text stack from
-    `canvasBody()` (`canvas-fonts.ts`, the page's `--font-body` in the
-    player's language), never a family named in the drawing. The old
-    look's DM Sans, which had no Vietnamese half, is gone (9 Dec); the
-    Plaza's Barlow Condensed signs load both its halves.
+    battle's floating numbers and words) take Poster's stacks from
+    `canvasBody()` and `canvasDisplay()` (`canvas-fonts.ts`, the page's
+    `--font-body` and `--font-display` in the player's language: Archivo,
+    and Anton or Oswald in Vietnamese, at 400), never a family named in
+    the drawing. The old look's DM Sans and Barlow Condensed are no longer
+    drawn in the game (9 Dec).
   - **When it fails:** load the face's missing half with the same unicode
     range as `fonts.css` (Fontsource's files are in `themes/poster/fonts/`
     and `public/assets/fonts/`), or set the element's `font-family` to the
