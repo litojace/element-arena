@@ -149,14 +149,14 @@ it("a party of two plays 2v2: both on one side, bots take the other once both ar
   expect(arena.phase).not.toBe("lobby");
 });
 
-it("bots fill only a party leader's own unlisted 2v2", async () => {
+it("bots fill only a party leader's own unlisted 2v2 or Free-for-all", async () => {
   const solo = await connect();
   expect(
     await emit(solo, "create", { name: "S", mode: "teams", fill: true }),
   ).toMatchObject({ ok: false });
   const { leader, friend } = await partyOfTwo();
   for (const data of [
-    { name: "L", mode: "ffa", fill: true },
+    { name: "L", mode: "ffa", fill: true, listed: true },
     { name: "L", mode: "duel", fill: true },
     { name: "L", mode: "teams", fill: true, listed: true },
   ])

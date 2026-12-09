@@ -766,18 +766,60 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       y += e.offsetTop;
     return y;
   };
+  const leftOf = (el: HTMLElement) => {
+    let x = 0;
+    for (
+      let e: Element | null = el;
+      e instanceof HTMLElement;
+      e = e.offsetParent
+    )
+      x += e.offsetLeft;
+    return x;
+  };
+  /**
+   * Where the party's bodies stand across the den's box (px from its
+   * left; a fighter's frame less 12% each side), read through offsets like
+   * the feet: the dojo's petals keep clear of them (camera.ts denView).
+   */
+  const partySpan = (denBox: HTMLElement) => {
+    const at = leftOf(denBox);
+    let l = Infinity,
+      r = -Infinity;
+    for (const el of Array.from(
+      layer.querySelectorAll<HTMLElement>(
+        ".lobby-party > :is(.lobby-fighter, .lobby-slot-wrap:not(.lobby-invite)):not([hidden])",
+      ),
+    )) {
+      if (!el.offsetWidth || !el.querySelector(".lobby-floor, .lobby-podium"))
+        continue;
+      const x = leftOf(el) - at;
+      l = Math.min(l, x + el.offsetWidth * 0.12);
+      r = Math.max(r, x + el.offsetWidth * 0.88);
+    }
+    return r > l ? { l, r } : null;
+  };
   const aimCamera = () => {
     cameraFrame = 0;
     const denBox = $("lobby-den");
-    // Alone the den stands as drawn: nothing to measure.
-    if (stageCount < 2) {
-      cameraDue = false;
-      aimDen(denBox, denCamera(0, 0, null, stageCount));
+    // Never a layout read in a battle: the next update after it aims.
+    if (document.body.classList.contains("battle-active")) {
+      cameraDue = true;
       return;
     }
-    if (document.body.classList.contains("battle-active")) return;
+    // The stage's size: what of the den it shows (the dojo's petals start
+    // at its top edge, across its width: camera.ts denView).
     const w = denBox.offsetWidth,
       h = denBox.offsetHeight;
+    // Alone the den stands as drawn: no feet to measure.
+    if (stageCount < 2) {
+      cameraDue = !w || !h;
+      aimDen(
+        denBox,
+        denCamera(0, 0, null, stageCount),
+        cameraDue ? undefined : { w, h, party: partySpan(denBox) },
+      );
+      return;
+    }
     if (!w || !h) return;
     // The middle fighter's shadow: its centre is where the feet stand.
     // Read through offsets, so a glide still running (a transform) counts
@@ -788,7 +830,11 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     if (!floor?.offsetHeight) return;
     const feet = topOf(floor) + floor.offsetHeight / 2 - topOf(denBox);
     cameraDue = false;
-    aimDen(denBox, denCamera(w, h, feet, stageCount));
+    aimDen(denBox, denCamera(w, h, feet, stageCount), {
+      w,
+      h,
+      party: partySpan(denBox),
+    });
   };
   /** Glide everyone from where they stood; a newcomer pops in. */
   const glide = (

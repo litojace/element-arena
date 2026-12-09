@@ -51,6 +51,19 @@ export const SCENE_SETTLE_MS = 2_500;
  */
 export const LOBBY_WAIT_MS = 1_500;
 
+/**
+ * Once the scene is complete, the longest the curtain waits for the
+ * Lobby's song to be decoded (owner, 9 Dec: the music there at once). It
+ * starts decoding at launch, so it is usually in long before.
+ */
+export const MUSIC_WAIT_MS = 6_000;
+/** Whether the Lobby's song is decoded (or not coming), from audio.ts. */
+let musicReady: (() => boolean) | undefined;
+/** The curtain over the Lobby also waits for its song (MUSIC_WAIT_MS). */
+export function curtainWaitsForMusic(ready: () => boolean) {
+  musicReady = ready;
+}
+
 /** What the Lobby's panels still wait for (the latest sign-in's). */
 let lobbyJob: { done: boolean } | undefined;
 /**
@@ -206,6 +219,16 @@ export function startStartupCurtain(
         performance.now() - settledAt < LOBBY_WAIT_MS
       ) {
         curtainStep(0.94, t("front.curtain.lobby"));
+        return;
+      }
+      // The Lobby's song, decoded, so the Lobby opens to its music.
+      if (
+        musicReady &&
+        !musicReady() &&
+        !document.body.classList.contains("battle-active") &&
+        performance.now() - settledAt < MUSIC_WAIT_MS
+      ) {
+        curtainStep(0.96, t("front.curtain.lobby"));
         return;
       }
       if (now === "scene" || performance.now() - sceneSince > COPY_GRACE_MS)
