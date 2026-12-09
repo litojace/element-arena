@@ -1,0 +1,53 @@
+== 1v1: pvp-video/reel/r9-duel-w.mp4
+codec_name=h264
+profile=High
+width=1080
+height=1920
+pix_fmt=yuv420p
+r_frame_rate=30/1
+codec_name=aac
+profile=LC
+sample_rate=48000
+channels=2
+r_frame_rate=0/0
+duration=127.033333
+size=30840530
+bit_rate=1942200
+I:         -14.3 LUFS / Peak:       -1.4 dBFS
+moments (Reel seconds): 1-first 0.3, 2-bottom-wall 37.1, 3-ultimate 17.8, 4-winner-header 121.3, 5-results 123.7
+
+== ffa: pvp-video/reel/r9-ffa-w.mp4
+codec_name=h264
+profile=High
+width=1080
+height=1920
+pix_fmt=yuv420p
+r_frame_rate=30/1
+codec_name=aac
+profile=LC
+sample_rate=48000
+channels=2
+r_frame_rate=0/0
+duration=150.700000
+size=44721337
+bit_rate=2374059
+I:         -14.4 LUFS / Peak:       -5.0 dBFS
+moments (Reel seconds): 1-first 0.3, 2-bottom-wall 139.1, 3-ultimate 13.7, 4-winner-header 145.0, 5-results 147.4
+
+== 2v2: pvp-video/reel/r9-teams-w.mp4
+codec_name=h264
+profile=High
+width=1080
+height=1920
+pix_fmt=yuv420p
+r_frame_rate=30/1
+codec_name=aac
+profile=LC
+sample_rate=48000
+channels=2
+r_frame_rate=0/0
+duration=111.733333
+size=43916021
+bit_rate=3144345
+I:         -14.3 LUFS / Peak:       -1.9 dBFS
+moments (Reel seconds): 1-first 0.3, 2-bottom-wall 54.2, 3-ultimate 27.3, 4-winner-header 106.0, 5-results 108.4
