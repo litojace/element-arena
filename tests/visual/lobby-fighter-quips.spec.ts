@@ -52,16 +52,25 @@ export async function fighterInkTop(page: Page, x0?: number, x1?: number) {
           ? p.width
           : Math.min(p.width, Math.ceil((x1 - left) * dpr));
       for (let y = 0; y < p.height; y++) {
-        let n = 0;
+        const xs: number[] = [];
         for (let x = from; x < to; x++) {
           const i = (y * p.width + x) * 4;
           const d =
             Math.abs(p.data[i] - q.data[i]) +
             Math.abs(p.data[i + 1] - q.data[i + 1]) +
             Math.abs(p.data[i + 2] - q.data[i + 2]);
-          if (d > 90) n++;
+          if (d > 90) xs.push(x);
         }
-        if (n >= 2) return top + y / dpr;
+        if (xs.length >= 2) {
+          // Where on the row the ink is, for a failure's message.
+          (window as any).__inkRow = {
+            y: top + y / dpr,
+            from: left + xs[0] / dpr,
+            to: left + xs[xs.length - 1] / dpr,
+            n: xs.length,
+          };
+          return top + y / dpr;
+        }
       }
       return Infinity;
     },
@@ -407,9 +416,49 @@ test("the bubble sits above each fighter's head, under the top bar", async ({
       const tailTip = at.bottom + 8;
       const clear = tailTip <= head + 1.5;
       const underBar = Math.abs(at.top - at.limit) <= 1;
+      // What the head reading saw, to tell a drawn head from something
+      // else in the fighter's layer (CI read Voltkit 13 px higher than
+      // the game did, 9 Dec, and its pictures can't be fetched).
+      const seen =
+        clear || underBar
+          ? null
+          : await page.evaluate(() => {
+              const row = (window as any).__inkRow;
+              const art = document.querySelector("#lobby-fighter-art")!;
+              const r = (e: Element) => {
+                const b = e.getBoundingClientRect();
+                return [b.left, b.top, b.width, b.height].map(Math.round);
+              };
+              return {
+                row,
+                dpr: devicePixelRatio,
+                parts: Array.from(art.children).map((e) => ({
+                  tag: e.tagName,
+                  cls: e.getAttribute("class"),
+                  box: r(e),
+                  px:
+                    e instanceof HTMLCanvasElement
+                      ? [e.width, e.height]
+                      : undefined,
+                  shown:
+                    getComputedStyle(e).display +
+                    "/" +
+                    getComputedStyle(e).opacity,
+                })),
+                at: row
+                  ? document
+                      .elementsFromPoint((row.from + row.to) / 2, row.y + 1)
+                      .slice(0, 4)
+                      .map(
+                        (e) =>
+                          `${e.tagName}#${e.id}.${e.getAttribute("class") ?? ""}`,
+                      )
+                  : [],
+              };
+            });
       expect(
         clear || underBar,
-        `${champion}: tail ${tailTip.toFixed(1)}, head ${head.toFixed(1)}, top ${at.top.toFixed(1)}, bar ${at.limit.toFixed(1)}`,
+        `${champion}: tail ${tailTip.toFixed(1)}, head ${head.toFixed(1)}, top ${at.top.toFixed(1)}, bar ${at.limit.toFixed(1)}, seen ${JSON.stringify(seen)}`,
       ).toBe(true);
       // Close to the head when there is room: no more than 12 px above it.
       if (!underBar) expect(head - tailTip, champion).toBeLessThanOrEqual(12);
