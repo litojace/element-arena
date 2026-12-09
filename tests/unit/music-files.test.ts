@@ -290,7 +290,14 @@ describe("playing the recordings", () => {
     // Not coming this time: the synthesized tune plays, nothing waits.
     expect(audio.prepared(match)).toBe(true);
     expect(net.fetched("raid")).toBe(1);
-    // The next room asks for it again, and then it is ready.
+    // In the fight, nothing is fetched again (CI's browser can't decode
+    // the files at all: every room in a fight would fetch them).
+    audio.setTheme("raid");
+    audio.prepare(match);
+    vi.advanceTimersByTime(10_000);
+    expect(net.fetched("raid")).toBe(1);
+    // Back in the hub, the next room asks for it again, and then it is ready.
+    audio.setTheme("lobby");
     audio.prepare(match);
     expect(net.fetched("raid")).toBe(2);
     await net.finish("raid");

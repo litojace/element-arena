@@ -116,7 +116,11 @@ export class MusicLibrary {
     }
     return bytes;
   }
-  /** Fetch and decode a recording; undefined when it can't be had now. */
+  /**
+   * Fetch and decode a recording; undefined when it can't be had now. One
+   * whose last load failed isn't tried again until `retryFailed` (back in
+   * the hub), so nothing is fetched in a fight.
+   */
   load(context: BaseAudioContext, theme: MusicTheme) {
     if (isBattleTheme(theme) && this.battle !== theme) {
       // The last battle track goes now, before the new one decodes, so the
@@ -127,7 +131,7 @@ export class MusicLibrary {
     }
     const ready = this.buffers.get(theme);
     if (ready) return Promise.resolve(ready);
-    if (!this.on) return Promise.resolve(undefined);
+    if (!this.on || this.failed.has(theme)) return Promise.resolve(undefined);
     let decoding = this.decoding.get(theme);
     if (decoding) return decoding;
     decoding = this.fetch(theme)
@@ -135,8 +139,13 @@ export class MusicLibrary {
         // Decoding detaches the bytes: a later load fetches them again
         // (from the browser's cache).
         this.bytes.delete(theme);
-        // Each download decodes after the ones that came before it.
-        const decoded = this.queue.then(() => decodeSong(context, data));
+        // Each download decodes after the ones that came before it; a
+        // battle track no longer wanted by then (a raid room asked for the
+        // raid's) isn't decoded at all.
+        const decoded = this.queue.then(() => {
+          if (isBattleTheme(theme) && theme !== this.battle) throw UNWANTED;
+          return decodeSong(context, data);
+        });
         this.queue = decoded.catch(() => undefined);
         return decoded;
       })
@@ -144,10 +153,10 @@ export class MusicLibrary {
         this.keep(theme, buffer);
         return buffer;
       })
-      .catch(() => {
+      .catch((error) => {
         // Not coming this time: the music stays quiet, nothing waits for
-        // it (settled), and the next ask tries again.
-        this.failed.add(theme);
+        // it (settled), and the next ask from the hub tries again.
+        if (error !== UNWANTED) this.failed.add(theme);
         return undefined;
       })
       .finally(() => this.decoding.delete(theme));
@@ -160,6 +169,11 @@ export class MusicLibrary {
    */
   settled(theme: MusicTheme) {
     return this.buffers.has(theme) || !this.on || this.failed.has(theme);
+  }
+  /** Let the songs whose last load failed be tried again (one, or all). */
+  retryFailed(theme?: MusicTheme) {
+    if (theme) this.failed.delete(theme);
+    else this.failed.clear();
   }
   /** A download or decode is under way. */
   get busy() {
@@ -180,6 +194,8 @@ export class MusicLibrary {
     this.buffers.set(theme, buffer);
   }
 }
+/** A battle track skipped because another was asked for since. */
+const UNWANTED = new Error("Another battle track is wanted");
 /**
  * The files are AAC, which cuts what is above about 17 kHz, and what sits
  * between 16 and 17 kHz is about 48 dB under the loudest band: decoded at

@@ -138,8 +138,10 @@ test("the Lobby opens to its song: the curtain waits for its decode", async ({
     page.on("pageerror", (e) => errors.push(String(e)));
     await page.addInitScript(() => {
       localStorage.setItem("ea-hub-scene", "lobby");
-      // The first song decoded at launch (the Lobby's) takes 3 s, as on a
-      // slow phone: longer than the scene takes to settle.
+      // Every song "decodes" to a short silent buffer, the first (the
+      // Lobby's) in 3 s, as on a slow phone: longer than the scene takes to
+      // settle. Not the browser's own decoder: CI's Chromium can't decode
+      // AAC, and the curtain's wait is what is tested here.
       const w = window as any;
       for (const proto of [
         w.BaseAudioContext?.prototype,
@@ -147,21 +149,25 @@ test("the Lobby opens to its song: the curtain waits for its decode", async ({
       ]) {
         if (!proto?.decodeAudioData || proto.__slowed) continue;
         proto.__slowed = true;
-        const decode = proto.decodeAudioData;
         proto.decodeAudioData = function (
-          data: ArrayBuffer,
+          _data: ArrayBuffer,
           ok?: (b: AudioBuffer) => void,
           fail?: (e: unknown) => void,
         ) {
           const first = !w.__decodes;
           w.__decodes = (w.__decodes ?? 0) + 1;
-          const wait = (ms: number) =>
-            new Promise((done) => setTimeout(done, ms));
-          const result = (decode.call(this, data) as Promise<AudioBuffer>).then(
-            async (buffer) => {
-              if (first) await wait(3000);
-              return buffer;
-            },
+          const result = new Promise<AudioBuffer>((done) =>
+            setTimeout(
+              () =>
+                done(
+                  new AudioBuffer({
+                    length: 3200,
+                    numberOfChannels: 2,
+                    sampleRate: 32000,
+                  }),
+                ),
+              first ? 3000 : 50,
+            ),
           );
           result.then(ok, fail);
           return result;

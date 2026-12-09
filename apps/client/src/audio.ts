@@ -34,8 +34,8 @@ export const musicLevel = (slider: number) => slider * slider;
 /** A player who never moved the Music slider: 50%, a quarter's level. */
 export const MUSIC_DEFAULT = 0.5;
 /**
- * A background whose recording failed to load is asked for again after
- * this long, a few times (a flaky download, a decode the phone refused).
+ * The Lobby's song, if it failed to load, is asked for again after this
+ * long, a few times (a flaky download, a decode the phone refused).
  */
 const RETRY_MS = 3000;
 const RETRIES = 3;
@@ -188,13 +188,17 @@ export class AudioManager {
   }
   setTheme(theme: MusicTheme) {
     if (this.theme === theme) return;
+    // Back in the hub: songs that failed to load may be tried again (never
+    // in a fight: nothing is fetched there).
+    if (theme === "lobby") this.tracks.retryFailed();
     this.theme = theme;
     this.begin();
   }
   /**
    * Start the current theme: its recording when decoded, else quiet until
    * it is (the theme being left fades out), then the recording comes in.
-   * A background whose load failed is asked for again a few times; a
+   * The Lobby's song, if its load failed, is asked for again a few times
+   * (a battle's waits for the next room: nothing is fetched in a fight); a
    * result that comes too late for its moment stays quiet.
    */
   private begin(attempt = 0) {
@@ -219,9 +223,13 @@ export class AudioManager {
         else this.play(theme, buffer);
         return;
       }
-      if (isResultTheme(theme) || attempt >= RETRIES) return;
+      // Only the hub's song is asked for again on its own: a battle's
+      // waits for the next room (no fetch in a fight).
+      if (theme !== "lobby" || attempt >= RETRIES) return;
       this.retry = setTimeout(() => {
-        if (generation === this.generation) this.begin(attempt + 1);
+        if (generation !== this.generation) return;
+        this.tracks.retryFailed("lobby");
+        this.begin(attempt + 1);
       }, RETRY_MS);
     });
   }
@@ -264,6 +272,7 @@ export class AudioManager {
    */
   private resumeMusic() {
     if (this.recording || isResultTheme(this.theme)) return;
+    if (this.theme === "lobby") this.tracks.retryFailed();
     this.begin(1);
   }
   /** Backgrounds loop the whole song (the buffer's own loop); results play once. */
