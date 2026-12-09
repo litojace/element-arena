@@ -25,6 +25,10 @@ import type { Mood } from "../../apps/client/src/creature-design";
 import { token } from "../app-store/compose";
 import type { Format } from "./creative-assets";
 import { posedSvg, type Pose } from "./pose";
+import { readFileSync } from "node:fs";
+
+/** The game's own skill effects, captured by skill-fx.spec.ts. */
+const FX_DIR = "scripts/store-art/fx";
 
 const INK = token("ink");
 const PAPER = token("paper");
@@ -125,6 +129,21 @@ export type Fx =
       front?: boolean;
     }
   | { kind: "dust"; at: [number, number]; r: number; front?: boolean }
+  /**
+   * A skill as the game draws it (skill-fx.spec.ts captured it into
+   * scripts/store-art/fx/<file>.png): laid so that its caster's and target's
+   * spots land on `from` and `to`, mirrored when the target is on the left.
+   */
+  | {
+      kind: "game";
+      file: string;
+      from: [number, number];
+      to: [number, number];
+      /** Bigger or smaller than the from-to distance makes it. */
+      size?: number;
+      opacity?: number;
+      front?: boolean;
+    }
   | {
       kind: "splash";
       at: [number, number];
@@ -255,9 +274,35 @@ export function artV6(f: Format, d: Direction, guides = false) {
     <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${f1(S * 0.012)}"/></filter>
     <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${f1(S * 0.004)}"/></filter>
   </defs>`;
+  const gameBack: string[] = [];
+  const gameFront: string[] = [];
   for (const e of d.fx) {
     const out = e.front ? front : back;
     switch (e.kind) {
+      case "game": {
+        const meta = JSON.parse(
+          readFileSync(`${FX_DIR}/${e.file}.json`, "utf8"),
+        ) as {
+          w: number;
+          h: number;
+          from: { x: number; y: number };
+          to: { x: number; y: number };
+        };
+        const png = readFileSync(`${FX_DIR}/${e.file}.png`).toString("base64");
+        const vx = meta.to.x - meta.from.x,
+          vy = meta.to.y - meta.from.y;
+        const Vx = X(e.to[0]) - X(e.from[0]),
+          Vy = Y(e.to[1]) - Y(e.from[1]);
+        const mirror = Vx < 0 !== vx < 0;
+        const scale = (Math.hypot(Vx, Vy) / Math.hypot(vx, vy)) * (e.size ?? 1);
+        const rot =
+          ((Math.atan2(Vy, mirror ? -Vx : Vx) - Math.atan2(vy, vx)) * 180) /
+          Math.PI;
+        (e.front ? gameFront : gameBack).push(
+          `<img src="data:image/png;base64,${png}" style="position:absolute;display:block;left:${f1(X(e.from[0]) - meta.from.x)}px;top:${f1(Y(e.from[1]) - meta.from.y)}px;width:${meta.w}px;height:${meta.h}px;transform-origin:${meta.from.x}px ${meta.from.y}px;transform:scaleX(${mirror ? -1 : 1}) rotate(${f1(rot)}deg) scale(${scale.toFixed(4)});opacity:${e.opacity ?? 1};z-index:${e.front ? 81 : 5}">`,
+        );
+        break;
+      }
       case "shot": {
         // A comet: glowing tapered trail to a ball with a cream core.
         const [x1, y1, x2, y2] = [
@@ -512,6 +557,7 @@ export function artV6(f: Format, d: Direction, guides = false) {
   }
   parts.push(
     `<svg width="${W}" height="${H}" style="position:absolute;inset:0;z-index:4;overflow:visible">${defs}${back.join("")}</svg>`,
+    ...gameBack,
   );
 
   // ---------- champions ----------
@@ -549,6 +595,7 @@ export function artV6(f: Format, d: Direction, guides = false) {
   }
   parts.push(
     `<svg width="${W}" height="${H}" style="position:absolute;inset:0;z-index:80;overflow:visible">${defs}${front.join("")}</svg>`,
+    ...gameFront,
   );
 
   if (guides)

@@ -5,17 +5,22 @@ Key art for the App Store's product page **header** and **search results**
 without them the App Store shows the screenshots
 ([app-store-screenshots.md](../app-store-screenshots.md)) as before.
 
-The owner picked **v4** (8 Dec): Astrabun vs Pangrove on Bamboo Dojo, in
-the header and search sizes. The other options are not kept as files; the
-generator still draws each of them (below).
+The owner's pick is now **v6** (9 Dec): the first idea (v1) raised. It
+keeps Poster's sunburst, the meadow court and Voltkit as the hero, and
+every champion acts out a skill on a rival, drawn by the game itself.
+It comes in the header and search sizes. v4 (8 Dec) stays in the folder
+in case it is already uploaded. The other options are not kept as files,
+but the generator still draws each of them (below).
 
 | File                                                               | Where it goes        |
 | ------------------------------------------------------------------ | -------------------- |
-| [header-3840x1646-v4.png](creative-assets/header-3840x1646-v4.png) | Header (21:9)        |
-| [search-3840x2560-v4.png](creative-assets/search-3840x2560-v4.png) | Search results (3:2) |
+| [header-3840x1646-v6.png](creative-assets/header-3840x1646-v6.png) | Header (21:9)        |
+| [search-3840x2560-v6.png](creative-assets/search-3840x2560-v6.png) | Search results (3:2) |
+| [header-3840x1646-v4.png](creative-assets/header-3840x1646-v4.png) | (the earlier pick)   |
+| [search-3840x2560-v4.png](creative-assets/search-3840x2560-v4.png) | (the earlier pick)   |
 
-There is no universal file for v4, so the two slots each get their own
-file, and "Use header asset in search results" stays unticked.
+There is no universal file for v6 or v4, so the two slots each get their
+own file, and "Use header asset in search results" stays unticked.
 
 ## Apple's specifications (read 8 Dec 2026)
 
@@ -80,6 +85,48 @@ Astrabun also winds its hammer up behind its head. In v4, Pangrove thrusts
 both arms forward to cast (the owner saw the first v4 with its arm lying
 across its face: the lunge's raised arm was made for Tidefin's fin-blade).
 
+## v6: the first idea, raised, with the game's own skills
+
+The owner liked v1's look best (9 Dec: "t thích kiểu header với search m
+làm lúc ban đầu"). They asked for each champion's action to be lively, like
+a drawing of the champions playing off each other, and for the skills to be
+drawn as the game draws them, not by hand ("M ko dùng cách vẽ skills như
+trong game thật được hà").
+
+- **The scene is data** (`scripts/store-art/directions-v6.ts`, drawn by
+  `key-art-v6.ts`): where each champion stands, in stage units of Apple's
+  safe area, with its pose (`pose.ts` turns the arms, legs, tail and head
+  round the match rig's joints), mood, lean and jump, and the effects
+  between them. Two directions were drawn for the owner: A, pairs sparring,
+  and B, everyone jumping Voltkit. They picked A (`V6_PICK`).
+- **The skills are the game's own.** `scripts/store-art/skill-fx.spec.ts`
+  plays each cast in the real battle (the visual harness, on Playwright's
+  clock). At the chosen frame it hides the court, the fighters and every
+  word, and draws the frame on black. The effects are light, so each
+  pixel's brightest channel becomes its cover (`png.ts`, `lightToRgba`).
+  The results are `scripts/store-art/fx/*.png`, with where the caster and
+  target stood. The key art lays each one so that those two spots land on
+  the champions, mirrored when the target is on the left.
+
+| Caster   | Skill (slot)              | On                 |
+| -------- | ------------------------- | ------------------ |
+| Voltkit  | Thunderstorm (ultimate)   | a bolt onto itself |
+| Cindrake | Sunfire Pillar (ultimate) | where Pangrove was |
+| Mystowl  | Third-Eye Ray (1)         | Terradon, Shell Up |
+| Lumoth   | Eyespot Flash (2)         | Duskveil, dazzled  |
+| Tidefin  | Gill Siphon (1)           | Auralynx           |
+
+The dizzy stars, sweat drop, speed lines and dust are reactions (the
+comic marks), not skills. Champions are drawn without v1's extra ink rim,
+so their lines keep the 0.8 outline weight (`art-outline.ts`).
+
+To capture the effects again (after a skill's art changes):
+
+```bash
+PW_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome \
+  npx playwright test --config scripts/store-art/playwright.config.ts --trace off
+```
+
 ## What is in the picture (v1)
 
 Drawn from the game's own art, in vectors, so it is sharp at 5K:
@@ -104,7 +151,9 @@ element from `CHARACTERS`.
 ## Making them again
 
 ```bash
-npx tsx scripts/store-art/creative-assets.ts            # v4, the pick (header and search)
+npx tsx scripts/store-art/creative-assets.ts            # v6, the pick (header and search)
+ART=v6:pileon npx tsx scripts/store-art/creative-assets.ts  # v6's other direction (B)
+ART=v4 npx tsx scripts/store-art/creative-assets.ts     # v4, the earlier pick
 ART=v2 npx tsx scripts/store-art/creative-assets.ts     # v2, all three sizes
 ART=v1 npx tsx scripts/store-art/creative-assets.ts     # v1
 ART=v3,v5 npx tsx scripts/store-art/creative-assets.ts  # the other options
@@ -120,9 +169,9 @@ In a cloud container, add
 App Store Connect → Apps → TussleTails: Live Battles → the iOS version in the sidebar →
 **Product Page Information** → the **Header and Search Results** tab:
 
-1. **Header**: drag `header-3840x1646-v4.png` in (or **Browse Assets**),
+1. **Header**: drag `header-3840x1646-v6.png` in (or **Browse Assets**),
    **Save**. Leave **Use header asset in search results** unticked.
-2. **Search Results**: drag `search-3840x2560-v4.png` in, **Save**.
+2. **Search Results**: drag `search-3840x2560-v6.png` in, **Save**.
 3. **Preview** to see it on iPhone and iPad, then submit with the version.
 
 Or upload them first to **Asset Library** (+ → **Upload Creative Assets**);

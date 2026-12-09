@@ -46,13 +46,17 @@ const BRACE: Pose = {
   armR: 50,
 };
 
+/** The direction the owner picked (9 Dec): A, pairs sparring. */
+export const V6_PICK = "brawl";
+
 export const DIRECTIONS: Record<string, Direction> = {
   /**
-   * A: pairs sparring all round the hero. Front left, Cindrake breathes fire
-   * and Pangrove leaps clean over it, grinning. Behind them, Mystowl's psychic
-   * beam sparks off Terradon's shell guard. Front right, Tidefin's wave
-   * crashes over Auralynx. Behind, Lumoth's flash dazzles Duskveil. Voltkit
-   * leaps up in the middle, crackling.
+   * A: pairs sparring all round the hero, every skill drawn by the game
+   * itself (kind "game"). Front left, Cindrake's Sunfire Pillar crashes down
+   * and Pangrove hops clear, grinning. Behind them, Mystowl's Third-Eye Ray
+   * hits Terradon, gone Shell Up. Front right, Tidefin's Gill Siphon latches
+   * onto Auralynx. Behind, Lumoth's Eyespot Flash dazzles Duskveil. Voltkit
+   * leaps up in the middle, its Thunderstorm bolt crackling.
    */
   brawl: {
     title: "A: pairs sparring",
@@ -132,7 +136,7 @@ export const DIRECTIONS: Record<string, Direction> = {
       },
       {
         id: "pangrove",
-        x: -1.42,
+        x: -1.62,
         y: 0.98,
         h: 0.5,
         facing: "left",
@@ -140,7 +144,7 @@ export const DIRECTIONS: Record<string, Direction> = {
         mood: "happy",
         pose: LEAP,
         rot: -14,
-        lift: 0.24,
+        lift: 0.3,
       },
       {
         id: "tidefin",
@@ -165,54 +169,48 @@ export const DIRECTIONS: Record<string, Direction> = {
       },
     ],
     fx: [
-      // Voltkit's crackle.
-      { kind: "bolt", from: [-0.15, 0.32], to: [-0.48, 0.06], w: 0.022 },
-      { kind: "bolt", from: [0.15, 0.32], to: [0.5, 0.08], w: 0.022 },
-      // Mystowl's beam on Terradon's guard.
+      // The skills as the game draws them (scripts/store-art/fx).
+      // Voltkit's Thunderstorm: a bolt from the sky onto Voltkit.
       {
-        kind: "beam",
-        from: [-1.0, 0.43],
-        to: [-0.67, 0.5],
-        w: 0.03,
-        el: "psychic",
+        kind: "game",
+        file: "voltkit-storm",
+        from: [0, 0.82],
+        to: [0.62, 0.82],
+        size: 2,
       },
-      { kind: "shield", at: [-0.66, 0.5], r: 0.16, el: "earth", front: true },
+      // Cindrake's Sunfire Pillar crashes down where Pangrove just was.
       {
-        kind: "hit",
-        at: [-0.67, 0.5],
-        r: 0.06,
-        fill: "el-psychic",
+        kind: "game",
+        file: "cindrake-pillar",
+        from: [-0.74, 1.02],
+        to: [-1.36, 0.97],
+      },
+      // Mystowl's Third-Eye Ray on Terradon, gone Shell Up.
+      {
+        kind: "game",
+        file: "mystowl-ray",
+        from: [-1.12, 0.29],
+        to: [-0.5, 0.51],
+      },
+      // Lumoth's Eyespot Flash, dazzling Duskveil.
+      {
+        kind: "game",
+        file: "lumoth-flash",
+        from: [1.12, 0.31],
+        to: [0.5, 0.51],
+        size: 0.95,
+      },
+      // Tidefin's Gill Siphon latched onto Auralynx.
+      {
+        kind: "game",
+        file: "tidefin-siphon",
+        from: [0.86, 0.8],
+        to: [1.4, 0.78],
         front: true,
       },
-      // Lumoth's flash on Duskveil.
-      { kind: "flash", at: [0.86, 0.42], r: 0.2, el: "light" },
-      {
-        kind: "beam",
-        from: [1.0, 0.44],
-        to: [0.66, 0.5],
-        w: 0.025,
-        el: "light",
-      },
+      // Their reactions.
       { kind: "dizzy", at: [0.52, 0.27], r: 0.1, front: true },
-      // Cindrake's fire under the leaping Pangrove.
-      {
-        kind: "shot",
-        from: [-0.98, 0.72],
-        to: [-1.62, 0.84],
-        w: 0.12,
-        el: "fire",
-      },
-      { kind: "speed", at: [-1.2, 0.5], len: 0.22, dir: -1, n: 4 },
-      // Tidefin's wave over Auralynx.
-      {
-        kind: "shot",
-        from: [0.98, 0.72],
-        to: [1.36, 0.66],
-        w: 0.12,
-        el: "water",
-        front: true,
-      },
-      { kind: "splash", at: [1.42, 0.66], r: 0.16, el: "water", front: true },
+      { kind: "speed", at: [-1.42, 0.5], len: 0.22, dir: 1, n: 4 },
       { kind: "sweat", at: [1.33, 0.56], r: 0.05, front: true },
       { kind: "dust", at: [1.62, 1.0], r: 0.08 },
     ],

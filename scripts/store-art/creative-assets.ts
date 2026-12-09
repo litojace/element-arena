@@ -13,16 +13,15 @@
  * RGB with no alpha channel, which App Store Connect requires.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
-import { deflateSync } from "node:zlib";
 import { build } from "esbuild";
 import { chromium, type Browser } from "playwright";
 import { artV2, COURT, courtView, useScene } from "./key-art-v2";
 import { artV6 } from "./key-art-v6";
-import { DIRECTIONS } from "./directions-v6";
+import { DIRECTIONS, V6_PICK } from "./directions-v6";
 import type { CharacterId } from "../../packages/shared/src/index";
 import { CHARACTERS } from "../../packages/shared/src/index";
 import { burst, champ, token, type Ctx } from "../app-store/compose";
-import { decodePng } from "../../tests/visual/png";
+import { toRgbPng } from "./png";
 
 export const OUT = "docs/store/creative-assets";
 
@@ -324,57 +323,6 @@ export function art(f: Format, guides = false) {
   </style>${parts.join("")}`;
 }
 
-/* ---------- PNG: RGB, no alpha ---------- */
-
-const CRC = new Int32Array(256).map((_, n) => {
-  let c = n;
-  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-  return c;
-});
-function crc32(buf: Buffer) {
-  let c = -1;
-  for (const b of buf) c = CRC[(c ^ b) & 0xff] ^ (c >>> 8);
-  return (c ^ -1) >>> 0;
-}
-function chunk(type: string, data: Buffer) {
-  const len = Buffer.alloc(4);
-  len.writeUInt32BE(data.length);
-  const td = Buffer.concat([Buffer.from(type, "ascii"), data]);
-  const crc = Buffer.alloc(4);
-  crc.writeUInt32BE(crc32(td));
-  return Buffer.concat([len, td, crc]);
-}
-/** Playwright's screenshot to an 8-bit RGB PNG (colour type 2). */
-export function toRgbPng(shot: Buffer) {
-  const { width, height, data } = decodePng(shot) as {
-    width: number;
-    height: number;
-    data: Uint8Array;
-  };
-  const raw = Buffer.alloc((width * 3 + 1) * height);
-  for (let y = 0; y < height; y++) {
-    raw[y * (width * 3 + 1)] = 0;
-    for (let x = 0; x < width; x++) {
-      const i = (y * width + x) * 4;
-      const o = y * (width * 3 + 1) + 1 + x * 3;
-      raw[o] = data[i];
-      raw[o + 1] = data[i + 1];
-      raw[o + 2] = data[i + 2];
-    }
-  }
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(width, 0);
-  ihdr.writeUInt32BE(height, 4);
-  ihdr[8] = 8; // bit depth
-  ihdr[9] = 2; // RGB
-  return Buffer.concat([
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    chunk("IHDR", ihdr),
-    chunk("IDAT", deflateSync(raw, { level: 9 })),
-    chunk("IEND", Buffer.alloc(0)),
-  ]);
-}
-
 /** Paints the court (court-entry.ts, the game's court art) in a page. */
 async function paintCourt(browser: Browser, scale: number, view: object) {
   const bundle = await build({
@@ -398,7 +346,8 @@ async function paintCourt(browser: Browser, scale: number, view: object) {
 async function main() {
   const only = process.argv.slice(2);
   const guides = !!process.env.GUIDES;
-  // ART=v1 draws the first version (no court); the default is v4, the owner's pick.
+  // ART=v1 draws the first version (no court); the default is v6, the owner's
+  // latest pick (before it, v4).
   const v1 = process.env.ART === "v1";
   const out = process.env.OUT_DIR ?? OUT;
   mkdirSync(out, { recursive: true });
@@ -406,12 +355,18 @@ async function main() {
     executablePath: process.env.PW_CHROMIUM || undefined,
   });
   // ART=v3,v4 draws those options (v3 to v5: header and search only).
-  const arts = v1 ? ["v1"] : (process.env.ART ?? "v4").split(",");
+  const arts = v1 ? ["v1"] : (process.env.ART ?? "v6").split(",");
   for (const a of arts) {
     // ART=v6:brawl draws a v6 direction (directions-v6.ts), header and
     // search only, named <size>-v6-<direction>.png.
-    const v6 = a.startsWith("v6:") ? DIRECTIONS[a.slice(3)] : undefined;
-    if (a.startsWith("v6:") && !v6) throw new Error(`no v6 direction ${a}`);
+    // ART=v6 is the owner's pick (direction A, "brawl"), named -v6.
+    const v6 =
+      a === "v6"
+        ? DIRECTIONS[V6_PICK]
+        : a.startsWith("v6:")
+          ? DIRECTIONS[a.slice(3)]
+          : undefined;
+    if (a.startsWith("v6") && !v6) throw new Error(`no v6 direction ${a}`);
     if (!v1 && !v6) useScene(a);
     for (const f of FORMATS) {
       if (only.length && !only.includes(f.name)) continue;
