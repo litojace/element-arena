@@ -28,6 +28,7 @@ import {
   HOT,
   INK,
   K,
+  LIT,
   MINT,
   PAPER,
   bulbs,
@@ -128,9 +129,14 @@ export default function roof() {
 <g fill="#d9caa6" ${K} stroke-width="2" stroke-opacity=".35"><circle cx="${MX - 14}" cy="${MY - 12}" r="9"/><circle cx="${MX + 16}" cy="${MY + 14}" r="6"/><circle cx="${MX - 20}" cy="${MY + 18}" r="4.5"/><circle cx="${MX + 20}" cy="${MY - 20}" r="3.5"/><circle cx="${MX + 4}" cy="${MY + 2}" r="2.5"/></g>${L(`M${MX - 32} ${MY - 22}a38 38 0 0 1 26-18`, "#fff", 5, 0.8)}`;
 
   // The plane crosses clear sky, above the string lights and the moon
-  // (owner, 8 Dec: "máy bay thì bay cao xíu").
-  const plane = `<g class="den-m den-cross" style="--t:38s;--x:2000px;--d:-12s"><g transform="translate(-130 84)">${P("M0 0h44c8 0 12 3 12 5s-4 5-12 5H6L-4-6h6Z", "#c9c9de", 2)}${P("M18 2l-8 14h7l14-14M20 2 14-6h5l8 8", "#a9a9c6", 2)}<path d="M26 3h3M32 3h3M38 3h3" stroke="${INK}" stroke-width="2"/><circle ${moves("den-blink")} cx="56" cy="5" r="3" fill="${HOT}"/><circle ${moves("den-blink", -0.8)} cx="-3" cy="-5" r="2.5" fill="${MINT}"/></g></g>`;
-  const shoot = `<g class="den-m den-shoot"><path d="M0 0l-160 50" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/><path d="M0 0l-70 22" stroke="${GOLD}" stroke-width="7" stroke-linecap="round" opacity=".5"/><circle r="5" fill="#fff"/></g>`;
+  // (owner, 8 Dec: "máy bay thì bay cao xíu"). It flies to the right, so
+  // we see its right side: the green light on the near wingtip, the red on
+  // the far (left) one, a white one on the tail, all steady; only the red
+  // beacon under its belly blinks.
+  const plane = `<g class="den-m den-cross" style="--t:38s;--x:2000px;--d:-12s"><g transform="translate(-130 84)">${P("M0 0h44c8 0 12 3 12 5s-4 5-12 5H6L-4-6h6Z", "#c9c9de", 2)}${P("M18 2l-8 14h7l14-14M20 2 14-6h5l8 8", "#a9a9c6", 2)}<path d="M26 3h3M32 3h3M38 3h3" stroke="${INK}" stroke-width="2"/><circle ${LIT} cx="15.5" cy="-6" r="1.6" fill="${HOT}"/><circle ${LIT} cx="13.5" cy="16" r="2.4" fill="${MINT}"/><circle ${LIT} cx="-3" cy="-5.5" r="1.6" fill="#fff"/><circle ${moves("den-blink")} cx="30" cy="11" r="2.6" fill="${HOT}"/></g></g>`;
+  // A shooting star falls down to the left, its trail behind it (up and to
+  // the right, where it came from), thinning to nothing.
+  const shoot = `<g class="den-m den-shoot"><path ${LIT} d="M1.1 3.3L152 -48L-1.1 -3.3Z" fill="#fff" opacity=".8"/><path ${LIT} d="M1.6 5L66 -21L-1.6 -5Z" fill="${GOLD}" opacity=".5"/><circle ${LIT} r="5" fill="#fff"/></g>`;
 
   // --- The far skyline: one silhouette, its lights a dot pattern.
   let far = "M-10 460V310";

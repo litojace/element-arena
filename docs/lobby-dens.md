@@ -272,6 +272,16 @@ cho những DEN còn lại"), so the other seven are painted on their own.
   the picture is baked and then taken out; what moves in a view (the
   boat, the waves, the bird, the snow, a planet's clouds) stays drawn over
   it, and drifting clouds are painted cotton inside their moving groups.
+- **See-through light stays drawn** (`LIT` in `kit.ts`, class `den-lit`):
+  a glare on glass, the sun's patch on a floor, frost on a pane, a plane's
+  lights, a comet's tail. Repainted, such a piece takes a prop's shade and
+  turns into a grey blot (9 Dec: a dark bar across the Treehouse's sun, a
+  dark ellipse where its sunlight fell). Put `LIT` on the shape itself.
+- **Light agrees with itself** (owner, 9 Dec: nothing against physics):
+  the sun or moon in a view stands on the side its light falls from in
+  the room (the Clubhouse's sun is upper left, as its floor patch and
+  shadows say); what hangs, hangs plumb from a fixing you can see; what
+  stands, rests on something; a trail lies behind what moves.
 - **The start loads one den's pictures:** `preloadDens(den)` loads every
   den's drawing (small) and the pictures of the den the Lobby opens in
   behind the loading screen. The others download theirs when they are

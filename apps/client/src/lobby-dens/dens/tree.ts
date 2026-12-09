@@ -21,6 +21,7 @@ import {
   HOT,
   INK,
   K,
+  LIT,
   PAPER,
   bulbs,
   floorShade,
@@ -216,7 +217,7 @@ ${fallback(
 <path d="${branchD}" fill="none" ${K} stroke-width="12" stroke-linecap="round"/><path d="${branchD}" fill="none" stroke="#7a5233" stroke-width="7" stroke-linecap="round"/>
 ${leaf(500, 354, 0.55, LEAF[2])}${leaf(458, 376, 0.5, LEAF[1])}${leaf(514, 326, 0.45, LEAF[3])}
 <g><g transform="translate(${n(TREE_PERCH.x - 486)} ${n(TREE_PERCH.y - 326)})">${fallback("bird", `<path d="M466 308c0-14 10-22 22-20 12 2 16 12 14 20-2 8-12 12-24 12-8 0-12-4-12-12Z" fill="#5aa9e6" ${K} stroke-width="3"/><path d="M472 312c4 6 16 8 24 2" fill="${PAPER}" ${K} stroke-width="2"/><path d="M466 304l-8 3 8 3" fill="${GOLD}" ${K} stroke-width="2" stroke-linejoin="round"/><circle cx="474" cy="300" r="2.6" fill="${INK}"/><path d="M496 302c6-2 12 0 14 4" fill="none" ${K} stroke-width="2.5"/><path d="M482 320v6M490 320v6" ${K} stroke-width="2"/>`)}</g>${paintSlot("bird", TREE_BIRD)}</g>
-<path d="M352 230l40-34M368 262l70-60" stroke="#fff" stroke-opacity=".38" stroke-width="8" stroke-linecap="round"/></g>`;
+<path ${LIT} d="M456 270l44-38M480 282l26-23" stroke="#fff" stroke-opacity=".34" stroke-width="7" stroke-linecap="round"/></g>`;
   const bolts = Array.from({ length: 8 }, (_, i) => [
     cx + Math.cos((i / 8) * 6.283 + 0.39) * 117,
     cy + Math.sin((i / 8) * 6.283 + 0.39) * 117,
@@ -313,8 +314,9 @@ ${view}<path d="M${cx} ${cy - 106}V${cy + 106}M${cx - 106} ${cy}H${cx + 106}" ${
 <g ${moves("den-sway-slow", -1.9)}>${leaf(1196, 152, 0.95, LEAF[2])}${leaf(1214, 128, 0.8, LEAF[3])}${leaf(1236, 170, 0.7, LEAF[1])}</g><g ${moves("den-sway-slow", -3.2)}>${leaf(1262, 134, 0.7, LEAF[2])}${leaf(1278, 158, 0.6, LEAF[0])}</g>
 <g ${moves("den-sway-slow", -2.6)}>${stem("M1498 136C1520 142 1540 156 1560 188", BARK)}${leaf(1530, 152, 0.9, LEAF[2])}${leaf(1560, 188, 0.8, LEAF[0])}</g>`;
 
-  // Ivy down the far left corner from the beam.
-  const ivy = `<g ${moves("den-sway-slow", -1.3)}>${stem("M44 124c10 50-10 100 4 150s-6 80 2 110", "#4f9c4b")}${[
+  // Ivy down the far left corner: it comes in over the beam, never out of
+  // the bare planks.
+  const ivy = `<g ${moves("den-sway-slow", -1.3)}>${stem("M36 108c8 4 8 10 8 16c10 50-10 100 4 150s-6 80 2 110", "#4f9c4b")}${[
     [48, 150, 0.6, 2],
     [26, 196, 0.55, 1],
     [54, 236, 0.6, 3],
@@ -394,7 +396,10 @@ ${view}<path d="M${cx} ${cy - 106}V${cy + 106}M${cx - 106} ${cy}H${cx + 106}" ${
       "",
     )}<path d="M${n(800 - 280 * SX)} ${n(600 + 10 * SY)}C${n(800 - 240 * SX)} ${n(600 + 40 * SY)} ${n(800 - 120 * SX)} ${n(600 + 62 * SY)} 800 ${n(600 + 62 * SY)}S${n(800 + 240 * SX)} ${n(600 + 40 * SY)} ${n(800 + 280 * SX)} ${n(600 + 10 * SY)}" fill="none" ${K} stroke-opacity=".2" stroke-width="10"/>`;
   // The window's light falls across the rug.
-  const sun = `<ellipse cx="470" cy="532" rx="112" ry="24" fill="#ffd98a" opacity=".2"/><path d="M470 510V554M362 532H578" stroke="#74472a" stroke-opacity=".35" stroke-width="7"/>`;
+  // The round window's light on the boards, the shadow of its cross in
+  // it. The sun stands left in the window, so its light lands a little to
+  // the right of it, toward us.
+  const sun = `<ellipse ${LIT} cx="500" cy="534" rx="118" ry="25" fill="#ffe9b0" opacity=".3"/><ellipse ${LIT} cx="500" cy="534" rx="96" ry="19" fill="#fff6d8" opacity=".22"/><path ${LIT} d="M500 510V558M384 534H616" stroke="#74472a" stroke-opacity=".3" stroke-width="6"/>`;
   const floor = `<rect class="wo2" ${WIDE} y="460" height="${Y1 - 460}"/><rect ${WIDE} y="460" height="${Y1 - 460}" fill="#fff" opacity=".07"/>
 <path d="${fgrain}" stroke="#fff" stroke-opacity=".13" stroke-width="3" stroke-linecap="round"/><path d="${fseams}" ${K} stroke-opacity=".38" stroke-width="3"/><path d="${joints}" ${K} stroke-opacity=".38" stroke-width="2.5"/><path d="${dots(fnails, 2.2)}" fill="${INK}" opacity=".42"/>
 <path d="M260 548a10 6 0 1 0 20 0a10 6 0 1 0 -20 0M1080 650a14 7 0 1 0 28 0a14 7 0 1 0 -28 0" fill="none" ${K} stroke-opacity=".3" stroke-width="2.5"/>
@@ -454,7 +459,7 @@ ${[
   // treasure map pinned to the left wall, and a pot of trailing ivy hung
   // from the beam on the right.
   const map = `<g transform="rotate(-4 -230 240)"><path d="M-312 186L-148 180L-142 300L-306 308Z" fill="${INK}" opacity=".16" transform="translate(6 7)"/><path d="M-312 186L-148 180L-142 300L-306 308Z" fill="${PAPER}" ${K} stroke-width="3.5" stroke-linejoin="round"/><path d="M-296 214c18-12 36-8 46 4s30 10 40-4M-290 268c20 4 40-10 56-4" fill="none" stroke="#5fae5a" stroke-width="5" stroke-linecap="round"/><path d="M-200 262c16-6 26 4 34 0" fill="none" stroke="#5aa9e6" stroke-width="6" stroke-linecap="round"/><path d="M-284 290C-262 270-236 286-220 262S-186 226-176 214" fill="none" stroke="${HOT}" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/><path d="M-184 204l14 14M-170 204l-14 14" stroke="${HOT}" stroke-width="5" stroke-linecap="round"/><circle cx="-282" cy="292" r="6" fill="${GOLD}" ${K} stroke-width="2"/><circle cx="-308" cy="190" r="5" fill="${HOT}" ${K} stroke-width="2"/><circle cx="-152" cy="186" r="5" fill="${HOT}" ${K} stroke-width="2"/></g>`;
-  const pot = `<path d="M1800 118V196" ${K} stroke-width="3"/><path d="M1800 196L1770 222M1800 196L1830 222" ${K} stroke-width="2.5"/><path d="M1764 222h72l-10 44h-52Z" fill="#c97a3d" ${K} stroke-width="4" stroke-linejoin="round"/><rect x="1758" y="216" width="84" height="12" fill="#c97a3d" ${K} stroke-width="4"/><path d="M1776 234l4 26" stroke="#fff" stroke-opacity=".35" stroke-width="4"/>
+  const pot = `<path d="M1800 112V196" ${K} stroke-width="3"/><circle cx="1800" cy="110" r="3.5" fill="#c9a46a" ${K} stroke-width="2"/><path d="M1800 196L1770 222M1800 196L1830 222" ${K} stroke-width="2.5"/><path d="M1764 222h72l-10 44h-52Z" fill="#c97a3d" ${K} stroke-width="4" stroke-linejoin="round"/><rect x="1758" y="216" width="84" height="12" fill="#c97a3d" ${K} stroke-width="4"/><path d="M1776 234l4 26" stroke="#fff" stroke-opacity=".35" stroke-width="4"/>
 <g ${moves("den-sway-slow", -2.2)}>${stem("M1776 226c-10 40 6 80-6 120", "#4f9c4b")}${stem("M1822 226c12 30 0 60 10 92", "#4f9c4b")}${[
     [1776, 262, 0.55, 2],
     [1764, 300, 0.5, 1],

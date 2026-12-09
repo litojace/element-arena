@@ -43,7 +43,13 @@ function view(c: Ctx) {
   blob(c, 181, 45, 3.5, 3, hex("#c9d2ea"), 0.7);
   blob(c, 191, 53, 3, 2.5, hex("#c9d2ea"), 0.6);
   // Far peaks: jagged, blue, with snow down their upper slopes.
-  const peaks = (base: number, amp: number, seed: number, body: string) => {
+  const peaks = (
+    base: number,
+    amp: number,
+    seed: number,
+    body: string,
+    snow = false,
+  ) => {
     c.beginPath();
     c.moveTo(x, 140);
     for (let px = x; px <= x + w + 2; px += 2)
@@ -55,16 +61,20 @@ function view(c: Ctx) {
     c.closePath();
     c.fillStyle = body;
     c.fill();
+    if (!snow) return;
+    // Snow down the peaks' upper slopes: inside their own outline, never
+    // on the sky behind them (it lay as a white band across the dusk, and
+    // over the lower half of the moon).
+    c.save();
+    c.clip();
+    sky(c, x, base - amp * 1.25, w, amp * 1.5, [
+      [0, "rgba(250,252,255,.95)"],
+      [0.5, "rgba(236,242,255,.6)"],
+      [1, "rgba(236,242,255,0)"],
+    ]);
+    c.restore();
   };
-  peaks(118, 50, 11, "#8c9fcc");
-  c.save();
-  c.globalCompositeOperation = "source-atop";
-  sky(c, x, 50, w, 70, [
-    [0, "rgba(250,252,255,.95)"],
-    [0.55, "rgba(236,242,255,.7)"],
-    [1, "rgba(236,242,255,0)"],
-  ]);
-  c.restore();
+  peaks(118, 50, 11, "#8c9fcc", true);
   peaks(130, 30, 12, "#a7b6dc");
   // The pale slope, its snow in soft shade away from the moon.
   const slope = c.createLinearGradient(0, 110, 0, h);
@@ -107,11 +117,11 @@ function view(c: Ctx) {
   c.fill();
   c.fillStyle = "#5a3a26";
   c.fillRect(174, 106, 5, 9);
-  for (let i = 0; i < 6; i++)
+  for (let i = 0; i < 5; i++)
     blob(
       c,
-      177 + i * 2.5 + Math.sin(i) * 2,
-      102 - i * 6,
+      177 + i * 1.1 + Math.sin(i * 1.3) * 1.6,
+      102 - i * 5,
       3 + i,
       2.5 + i * 0.8,
       hex("#e6ebf6"),
