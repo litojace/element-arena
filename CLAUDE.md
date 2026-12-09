@@ -537,6 +537,15 @@ must stay within what we already ship. Details and measurements:
   ([docs/ultimate-moment.md](docs/ultimate-moment.md), "Raising an
   ultimate's art"). Look at its clip frame by frame (`scripts/ult-video/`)
   and add its row to that doc's table.
+- **Nothing a match needs is made or fetched in the fight** (owner, 8 Dec:
+  "preload everything a match needs, in every mode ... a longer loading
+  screen is fine"). Art, textures, restyled layers, pets and music are made
+  behind the loading screen (`arenaLoading` and `matchWarm` in main.ts;
+  [docs/match-preload.md](docs/match-preload.md) lists what it waits for),
+  never on first use. After adding something a fight draws or plays, run
+  `tests/visual/match-nothing-loads.spec.ts`: it counts the textures made,
+  canvas read-backs, files fetched and audio decoded while a fight runs,
+  and all must be none.
 - **Skill effects draw through the effects engine** (`fx-engine.ts`: `fx.g`,
   `fx.floor`, `fx.glow`, `fx.soft`, `fx.burst`, `fx.trail`, or `shot`),
   never with their own scene objects (`tests/unit/effect-rules.test.ts`).

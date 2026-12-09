@@ -205,6 +205,17 @@ export const originalOf = (key: string) => {
     if (key.startsWith(prefix)) return key.slice(prefix.length);
   return key;
 };
+/**
+ * The texture a layer is drawn with under `skin`: its restyled copy's key,
+ * or the layer's own where the Skin leaves it as drawn. Makes nothing.
+ */
+export function cosmeticLayerKey(key: string, skin: string | null | undefined) {
+  const original = originalOf(key);
+  if (!skin || !prefixes[skin as Skin]) return original;
+  // Faces stay as drawn (readable eyes); only Cragbound tints everything.
+  if (skin !== "cragbound" && /-eyes([-~]|$)/.test(original)) return original;
+  return prefixes[skin as Skin] + original;
+}
 /** Cache restyled layers once; equipping/removing never modifies original art. */
 export function cosmeticLayer(
   scene: Phaser.Scene,
@@ -212,10 +223,8 @@ export function cosmeticLayer(
   skin: Skin | null | undefined,
 ) {
   const original = originalOf(key);
-  if (!skin || !prefixes[skin]) return original;
-  // Faces stay as drawn (readable eyes); only Cragbound tints everything.
-  if (skin !== "cragbound" && /-eyes([-~]|$)/.test(original)) return original;
-  const styled = prefixes[skin] + original;
+  const styled = cosmeticLayerKey(key, skin);
+  if (styled === original || !skin) return original;
   if (!scene.textures.exists(styled)) {
     const source = scene.textures
       .get(original)

@@ -128,6 +128,16 @@ export class AudioManager {
       if (this.context) void this.tracks.load(this.context, theme);
       else void this.tracks.fetch(theme).catch(() => {});
   }
+  /**
+   * Those recordings are decoded (or not coming): a match's loading screen
+   * waits for this, so no song is decoded while the fight runs. True with
+   * the music off, and before any sound may play (no audio yet: nothing to
+   * decode with, and the synthesized tune starts when there is).
+   */
+  prepared(themes: readonly MusicTheme[]) {
+    if (this.music <= 0 || !this.context) return true;
+    return themes.every((theme) => this.tracks.settled(theme));
+  }
   /** Court ambience sits under the effects volume, quieter than the hits. */
   private ambienceLevel() {
     return document.hidden ? 0 : this.effects * 0.9;
