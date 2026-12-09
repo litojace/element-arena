@@ -324,9 +324,44 @@ test("leaving the tab stops your walker on the server", async ({ page }) => {
 });
 
 /**
+ * Stand until the scene draws steadily: five frames in a row under 0.6 s
+ * each (or 20 s, whatever it draws). A runner is at its busiest in the
+ * first seconds after the Plaza opens: main's CI drew frames of 5.6 and
+ * 7.8 s there (9 Dec), and the first thing you do can be done once a visit.
+ */
+function calm(page: Page) {
+  return page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        let t0 = 0,
+          last = 0,
+          steady = 0;
+        const tick = (t: number) => {
+          t0 ||= t;
+          steady = last && t - last < 600 ? steady + 1 : 0;
+          last = t;
+          if (steady >= 5 || t - t0 > 20_000) return done();
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+}
+
+/**
  * Dash (J) as you stand, and watch where you are every frame for `ms`: how
  * far the dash took you, and how far you then slid back toward where you
  * stood (px, every step back added up).
+ *
+ * The key goes down inside a frame, after two this has timed, so `longest`
+ * holds the frame the dash is first stepped in as well: a dash is stamped
+ * when the key goes down, and when that frame runs past a second the
+ * browser steps the dash that much late (plaza-step-clock.ts). The server's
+ * dash is then eased in on top of your own and taken back: with the press
+ * in a frame of 950 ms nothing was corrected here, in one of 1.1 s you slid
+ * back 46 px, of 1.3 s 106 px. Pressed between frames, that frame went
+ * untimed, and main's CI judged such a visit (back by a whole dash, 122 px,
+ * with 883 ms the longest frame it had timed).
  */
 function dashAndWatch(page: Page, ms: number) {
   return page.evaluate(
@@ -342,24 +377,28 @@ function dashAndWatch(page: Page, ms: number) {
           layer = document.querySelector(".plaza-layer")!;
         const from = { x: C.x, y: C.y },
           far = () => Math.hypot(C.x - from.x, C.y - from.y);
-        let t0 = 0,
+        let frames = 0,
+          pressedAt = 0,
           last = 0,
           was = 0,
           furthest = 0,
           back = 0,
           longest = 0;
-        layer.dispatchEvent(
-          new KeyboardEvent("keydown", { key: "j", bubbles: true }),
-        );
         const tick = (t: number) => {
-          t0 ||= t;
           if (last) longest = Math.max(longest, t - last);
           last = t;
+          if (++frames === 3) {
+            pressedAt = t;
+            layer.dispatchEvent(
+              new KeyboardEvent("keydown", { key: "j", bubbles: true }),
+            );
+          }
           const d = far();
           furthest = Math.max(furthest, d);
           if (d < was) back += was - d;
           was = d;
-          if (t - t0 < ms) return requestAnimationFrame(tick);
+          if (!pressedAt || t - pressedAt < ms)
+            return requestAnimationFrame(tick);
           const b = w.__plazaWorld.bodyOf("local");
           done({
             moved: furthest,
@@ -382,7 +421,7 @@ const VISITS = 4;
 test("the first walk after coming in isn't drawn back while its stick is on its way", async ({
   page,
 }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(360_000);
   type First = Walk & { corrected: number };
   const skipped: First[] = [];
   let first: First | undefined, errors: string[] | undefined;
@@ -393,6 +432,7 @@ test("the first walk after coming in isn't drawn back while its stick is on its 
     await addLatency(page, 400);
     await standOnOpenGround(page);
     await page.waitForTimeout(1500);
+    await calm(page);
     await linedUp(page);
     const before = await page.evaluate(() =>
       (window as any).__plaza.corrected(),
@@ -423,7 +463,7 @@ test("the first walk after coming in isn't drawn back while its stick is on its 
 test("a dash as the first thing you do after coming in stays where it took you", async ({
   page,
 }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(360_000);
   type Dash = Awaited<ReturnType<typeof dashAndWatch>> & { corrected: number };
   const skipped: Dash[] = [];
   let first: Dash | undefined, errors: string[] | undefined;
@@ -433,6 +473,7 @@ test("a dash as the first thing you do after coming in stays where it took you",
     await addLatency(page, 120);
     await standOnOpenGround(page);
     await page.waitForTimeout(1500);
+    await calm(page);
     await linedUp(page);
     const before = await page.evaluate(() =>
       (window as any).__plaza.corrected(),
