@@ -398,6 +398,7 @@ import {
   keptSession,
   remembersSession,
 } from "./accounts";
+import { canvasBody } from "./canvas-fonts";
 import { framedAvatar, identityPortrait, portraitAvatar } from "./portraits";
 import {
   calloutX,
@@ -9599,7 +9600,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
           event.y - 45,
           number.text,
           {
-            fontFamily: "DM Sans, sans-serif",
+            fontFamily: canvasBody(),
             fontStyle: "bold",
             fontSize: heal
               ? "26px"
@@ -9721,7 +9722,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         event.y - 75,
         text ?? comboWords(event.abilityId, event.combo!),
         {
-          fontFamily: "system-ui, sans-serif",
+          fontFamily: canvasBody(),
           fontStyle: "900",
           fontSize: "24px",
           color: "#ffe27a",
@@ -9787,7 +9788,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
           ).toUpperCase(),
         }),
         {
-          fontFamily: "system-ui, sans-serif",
+          fontFamily: canvasBody(),
           fontStyle: "900",
           fontSize: "22px",
           color: css,
@@ -9887,7 +9888,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         0,
         name.toUpperCase(),
         {
-          fontFamily: "system-ui, sans-serif",
+          fontFamily: canvasBody(),
           fontStyle: "italic 900",
           fontSize: "26px",
           color: "#ffffff",

@@ -40,8 +40,20 @@ call it done:
    own tab; owner, 5 Dec).
 8. **Six languages** through `t()`, checked at 667×375 in Spanish and
    Vietnamese.
-9. **Screenshots** at 667×375, 844×390, 852×393 and desktop, looked at
-   box by box.
+9. **No font fallback** (owner, 8 Dec: "check kỹ xem có bị lỗi font ko
+   nha, rồi xài font ko bị lỗi xuyên suốt luôn"). Words are drawn only in
+   the fonts the theme names (Anton, Archivo, Oswald in Vietnamese
+   headings), with every subset its languages need: no font is ever
+   loaded Latin-only where Vietnamese can appear. Only CJK, emoji and the
+   few symbols no Poster font has use the phone's fonts. Every screen,
+   picture or video that shows words runs the fallback check
+   (`tests/visual/font-fallback.ts`: the language specs through
+   `expectMarksWhole`, the Instagram, Reel, README, App Store and og.jpg
+   generators before they write a file; `tests/unit/font-subsets.test.ts`
+   for a Latin-only font); a bake that fails it is fixed, never posted
+   ([docs/ui-themes.md](docs/ui-themes.md), "Fonts: no fallback").
+10. **Screenshots** at 667×375, 844×390, 852×393 and desktop, looked at
+    box by box.
 
 Every PR that changes UI has a **Design check** section: how its buttons
 and colours map to rules 2 and 3, which ink boxes it dropped, and which

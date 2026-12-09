@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openHub, snap } from "./helpers";
+import { fontFallbacks, describeFallback } from "./font-fallback";
 
 /**
  * The startup curtain (docs/loading-screens.md): one loading screen covers
@@ -122,6 +123,40 @@ test("the hub is first seen complete: saved fighter, coins and profile", async (
     await context.close();
   }
 });
+
+// The curtain's own words in Vietnamese and Spanish, in Poster's fonts
+// (docs/ui-themes.md, "Fonts: no fallback"): server-connection.css loads
+// only Anton's and Archivo's Latin halves before the theme is on the page,
+// so its Vietnamese marks come from fonts.css's Vietnamese halves.
+for (const lang of ["vi", "es"])
+  test(`the curtain's words in ${lang} fall back to no other font`, async ({
+    browser,
+  }, info) => {
+    const context = await browser.newContext({
+      viewport: { width: 844, height: 390 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      await page.addInitScript((id) => {
+        localStorage.setItem("ea-locale", id);
+        localStorage.setItem("ea-hub-scene", "lobby");
+      }, lang);
+      await page.goto("/");
+      const curtain = page.locator("#server-startup");
+      await expect(curtain).toBeVisible();
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.lang))
+        .toBe(lang);
+      await page.evaluate(() => document.fonts.ready);
+      const found = await fontFallbacks(page, { root: "#server-startup" });
+      expect(found.map(describeFallback)).toEqual([]);
+      await snap(page, info, `startup-curtain-${lang}-844x390`);
+    } finally {
+      await context.close();
+    }
+  });
 
 test("signed out, the curtain lifts to the front door without connecting", async ({
   page,

@@ -64,12 +64,43 @@ CLIP_TOP = 640
 END_SECONDS = 2.5
 
 
+class Checked(ImageFont.FreeTypeFont):
+    """A font that refuses to draw a letter its file lacks (docs/ui-themes.md,
+    "Fonts: no fallback"; owner, 8 Dec). Pillow has no fallback: a missing
+    letter comes out as the font's empty box, so a Vietnamese Đ or ồ in
+    these Latin files would ship as a box. Each letter is drawn alone, one
+    code point at a time (Pillow's basic layout): a letter the file lacks
+    draws the same box as U+FFFF."""
+
+    _basic: dict[str, tuple] = {}
+
+    @staticmethod
+    def _look(font: ImageFont.FreeTypeFont, c: str) -> bytes:
+        img = Image.new("L", (80, 80))
+        ImageDraw.Draw(img).text((10, 10), c, font=font, fill=255)
+        return img.tobytes()
+
+    def getmask2(self, text, *args, **kwargs):
+        path = str(self.path)
+        if path not in Checked._basic:
+            basic = ImageFont.truetype(path, 40, layout_engine=ImageFont.Layout.BASIC)
+            Checked._basic[path] = (basic, Checked._look(basic, "\uffff"), {})
+        basic, box, seen = Checked._basic[path]
+        for c in set(text):
+            if c not in seen:
+                seen[c] = c.isspace() or Checked._look(basic, c) != box
+        lacks = "".join(sorted(c for c in set(text) if not seen[c]))
+        if lacks:
+            raise ValueError(f"{Path(path).name} has no {lacks!r} (in {text!r}): load a font that has it")
+        return super().getmask2(text, *args, **kwargs)
+
+
 def anton(size: int) -> ImageFont.FreeTypeFont:
-    return ImageFont.truetype(str(FONTS / "anton-latin-400-normal.woff2"), size)
+    return Checked(str(FONTS / "anton-latin-400-normal.woff2"), size)
 
 
 def archivo(size: int, weight: int = 800) -> ImageFont.FreeTypeFont:
-    f = ImageFont.truetype(str(FONTS / "archivo-latin-wght-normal.woff2"), size)
+    f = Checked(str(FONTS / "archivo-latin-wght-normal.woff2"), size)
     f.set_variation_by_axes([weight])
     return f
 

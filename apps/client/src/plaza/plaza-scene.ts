@@ -228,6 +228,7 @@ import {
   liveDrawables,
   paintVerge,
 } from "./plaza-surround-art";
+import { canvasBody } from "../canvas-fonts";
 
 const esc = (s) =>
   String(s).replace(
@@ -4186,7 +4187,7 @@ export function openPlaza(options) {
             fitText(
               q,
               heading,
-              (s) => `800 ${s}px 'DM Sans', sans-serif`,
+              (s) => `800 ${s}px ${canvasBody()}`,
               16,
               12,
               room,
@@ -4206,14 +4207,7 @@ export function openPlaza(options) {
             what,
             h + 34,
             118,
-            fitText(
-              q,
-              what,
-              (s) => `700 ${s}px 'DM Sans', sans-serif`,
-              20,
-              15,
-              room,
-            ),
+            fitText(q, what, (s) => `700 ${s}px ${canvasBody()}`, 20, 15, room),
           );
         } else if (star && spr) {
           q.drawImage(spr, 20, 6, h * 0.99, h * 1.0);
@@ -4228,7 +4222,7 @@ export function openPlaza(options) {
             fitText(
               q,
               heading,
-              (s) => `800 ${s}px 'DM Sans', sans-serif`,
+              (s) => `800 ${s}px ${canvasBody()}`,
               16,
               12,
               room,
@@ -4238,7 +4232,7 @@ export function openPlaza(options) {
           q.font = "800 46px 'Barlow Condensed', sans-serif";
           q.fillText(String(star.name).toUpperCase(), h + 34, 86);
           q.fillStyle = "#ffd65b";
-          q.font = "700 20px 'DM Sans', sans-serif";
+          q.font = `700 20px ${canvasBody()}`;
           q.fillText(starSkin(star), h + 34, 118);
           if (star.me) {
             const sw = q.measureText(starSkin(star)).width,
@@ -4272,7 +4266,7 @@ export function openPlaza(options) {
             fitText(
               q,
               sub,
-              (s) => `700 ${s}px 'DM Sans', sans-serif`,
+              (s) => `700 ${s}px ${canvasBody()}`,
               18,
               13,
               w - 40,
@@ -4740,7 +4734,7 @@ export function openPlaza(options) {
     // The week's words first, then the board's name in the room left.
     g.textBaseline = "middle";
     g.textAlign = "right";
-    fitText(g, THIS_WEEK, (s) => `800 ${s}px 'DM Sans', sans-serif`, 10, 8, 70);
+    fitText(g, THIS_WEEK, (s) => `800 ${s}px ${canvasBody()}`, 10, 8, 70);
     const weekW = Math.min(70, g.measureText(THIS_WEEK).width);
     g.fillText(THIS_WEEK, 78, -226, 70);
     g.textAlign = "left";
@@ -4790,28 +4784,14 @@ export function openPlaza(options) {
         none,
         0,
         -176,
-        fitText(
-          g,
-          none,
-          (s) => `700 ${s}px 'DM Sans', sans-serif`,
-          13,
-          10,
-          160,
-        ),
+        fitText(g, none, (s) => `700 ${s}px ${canvasBody()}`, 13, 10, 160),
       );
       g.fillStyle = "#ffd65b";
       g.fillText(
         first,
         0,
         -156,
-        fitText(
-          g,
-          first,
-          (s) => `800 ${s}px 'DM Sans', sans-serif`,
-          13,
-          10,
-          160,
-        ),
+        fitText(g, first, (s) => `800 ${s}px ${canvasBody()}`, 13, 10, 160),
       );
     }
     rows.forEach(([n, t, mine], i) => {
@@ -4832,24 +4812,24 @@ export function openPlaza(options) {
         g.arc(-70, ry, 7.5, 0, 7);
         g.fill();
         g.fillStyle = "rgba(0,0,0,.55)";
-        g.font = "800 10px 'DM Sans', sans-serif";
+        g.font = `800 10px ${canvasBody()}`;
         g.textAlign = "center";
         g.fillText(String(i + 1), -70, ry + 0.5);
       } else {
         g.fillStyle = "#7f8bb0";
-        g.font = "800 11px 'DM Sans', sans-serif";
+        g.font = `800 11px ${canvasBody()}`;
         g.textAlign = "center";
         g.fillText(String(i + 1), -70, ry + 0.5);
       }
       g.textAlign = "left";
       g.fillStyle = mine ? "#ffd65b" : "#e6ecff";
-      g.font = "700 13px 'DM Sans', sans-serif";
+      g.font = `700 13px ${canvasBody()}`;
       let name = String(n);
       while (name.length > 3 && g.measureText(name).width > 100)
         name = name.slice(0, -2) + "…";
       g.fillText(name, -56, ry + 0.5);
       g.textAlign = "right";
-      g.font = "800 13px 'DM Sans', sans-serif";
+      g.font = `800 13px ${canvasBody()}`;
       g.fillText(t.toFixed(2), 78, ry + 0.5);
     });
     // Empty places, so a short week doesn't leave a dark hole: each a dim
@@ -4862,7 +4842,7 @@ export function openPlaza(options) {
           g.fillRect(-84, ry - 10, 168, 20);
         }
         g.fillStyle = "#4a5578";
-        g.font = "800 11px 'DM Sans', sans-serif";
+        g.font = `800 11px ${canvasBody()}`;
         g.textAlign = "center";
         g.fillText(String(i + 1), -70, ry + 0.5);
         g.strokeStyle = "rgba(127,139,176,.35)";
@@ -5176,8 +5156,8 @@ export function openPlaza(options) {
     // Bots (the pitch bots and the townsfolk) wear a quieter, italic name
     // tag, so nobody mistakes them for players.
     g.font = b.bot
-      ? "italic 600 12px 'DM Sans', sans-serif"
-      : "700 13px 'DM Sans', sans-serif";
+      ? `italic 600 12px ${canvasBody()}`
+      : `700 13px ${canvasBody()}`;
     g.textAlign = "center";
     // A thin, even outline: round joins (the default mitre joins left
     // spikes on A, M, N, V and W) and 2.6 px, not 3.5 (owner, 22 Nov).

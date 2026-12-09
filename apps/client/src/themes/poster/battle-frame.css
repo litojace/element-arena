@@ -29,6 +29,15 @@
     2px 2px 0 1.5px var(--ink);
 }
 
+/* A fighter's name over the court (player-nameplate.ts) in Poster's text
+   face, every language's marks with it: style.css drew it in the phone's
+   sans-serif, the only words of a match outside Poster's fonts (the font
+   check, 9 Dec: tests/visual/font-fallback.ts). Weight, size and shadow
+   stay style.css's. */
+:root[data-ui="poster"] .player-name {
+  font-family: var(--font-body);
+}
+
 /* A fighter's title over their name (player-nameplate.ts): every title's
    look (title-tag.ts, plaza.css), outlined for the court, at the plate's
    size. */
