@@ -14,7 +14,7 @@ import {
 } from "./creature-palette";
 import { pyrandaMarks } from "./champion-markings";
 import { pyrandaSweat } from "./skins/pyranda-sweat";
-import { tucked } from "./ear-tuck";
+import { tucked as tuckedPiece } from "./ear-tuck";
 import type { CharacterId } from "@arena/shared";
 import { MENU_GROUND_FLAT, groundDrop, menuFootprint } from "./ground";
 import type { Facing } from "./animation/controller";
@@ -303,6 +303,12 @@ export function creatureLayers(
       .replace('cx="32%"', 'cx="68%"');
   // Tails trail behind: on the right in front/back/left views, on the left facing right.
   const behind = profile && side === 1;
+  /** A piece that tucks under the head (ear-tuck.ts), its gradient in defs. */
+  const tucked = (...args: Parameters<typeof tuckedPiece>) => {
+    const piece = tuckedPiece(...args);
+    defs += piece.defs;
+    return piece.svg;
+  };
   const path = (d: string, fill: string, extra = "") =>
     `<path d="${d}" fill="${fill}"${extra}/>`;
   /** An outline-free line in a colour (veins, markings, glowing cracks). */

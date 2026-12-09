@@ -102,12 +102,13 @@ describe("parts that tuck behind the head", () => {
       "url(#glacelle-down-jewel)",
     );
     // One shape, closed under the head through the tucked points...
-    expect(horn).toContain('d="M76 60L70 34L86 54L94.4 69.6L90.4 72Z"');
+    expect(horn.svg).toContain('d="M76 60L70 34L86 54L94.4 69.6L90.4 72Z"');
     // ...filled with the jewel gradient fitted to the horn as drawn (its box:
     // 70..86 by 34..60).
-    expect(horn).toContain('gradientTransform="matrix(16 0 0 26 70 34)"');
-    expect(horn).toContain('href="#glacelle-down-jewel"');
+    expect(horn.defs).toContain('gradientTransform="matrix(16 0 0 26 70 34)"');
+    expect(horn.defs).toContain('href="#glacelle-down-jewel"');
+    expect(horn.svg).not.toContain("<defs>");
     // A flat fill needs no gradient of its own.
-    expect(tucked("M1 2L3 4", [1, 2], [3, 4], "#fff")).not.toContain("<defs>");
+    expect(tucked("M1 2L3 4", [1, 2], [3, 4], "#fff").defs).toBe("");
   });
 });

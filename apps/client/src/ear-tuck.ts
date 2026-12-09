@@ -65,7 +65,10 @@ function box(d: string) {
  * `last`; the piece closes under the head through the tucked points, one
  * outline round it all. A shared gradient fill keeps the box of the shape
  * as drawn (`outline` closed), so what shows keeps its colours exactly; the
- * root under the head carries on the gradient's end.
+ * root under the head carries on the gradient's end. That gradient comes
+ * back in `defs`, for the drawing's own definitions: in the part it would
+ * be copied with it (a skin's pattern masks the part with a copy of it)
+ * and its id defined twice.
  */
 export function tucked(
   outline: string,
@@ -76,15 +79,16 @@ export function tucked(
 ) {
   const d = `${outline}L${tuck(last[0], last[1])}L${tuck(first[0], first[1])}Z`;
   const shared = fill.match(/^url\(#(.+)-(body|jewel)\)$/);
-  if (!shared) return `<path d="${d}" fill="${fill}"${extra}/>`;
+  if (!shared)
+    return { svg: `<path d="${d}" fill="${fill}"${extra}/>`, defs: "" };
   const [x, y, w, h] = box(outline);
   const [tag, ...units] = BOXED[shared[2]].split(" ");
   const id = `${shared[1]}-${shared[2]}-${first[0]}-${first[1]}`.replace(
     /\./g,
     "_",
   );
-  return (
-    `<defs><${tag} id="${id}" href="#${shared[1]}-${shared[2]}" gradientUnits="userSpaceOnUse" gradientTransform="matrix(${w} 0 0 ${h} ${x} ${y})" ${units.join(" ")}/></defs>` +
-    `<path d="${d}" fill="url(#${id})"${extra}/>`
-  );
+  return {
+    svg: `<path d="${d}" fill="url(#${id})"${extra}/>`,
+    defs: `<defs><${tag} id="${id}" href="#${shared[1]}-${shared[2]}" gradientUnits="userSpaceOnUse" gradientTransform="matrix(${w} 0 0 ${h} ${x} ${y})" ${units.join(" ")}/></defs>`,
+  };
 }

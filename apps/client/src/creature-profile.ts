@@ -4,7 +4,7 @@ import type { CreaturePart, Mood } from "./creature-design";
 import type { Palette } from "./skins/skin-art";
 import { pyrandaMarks } from "./champion-markings";
 import { pyrandaSweat } from "./skins/pyranda-sweat";
-import { tucked } from "./ear-tuck";
+import { tucked as tuckedPiece } from "./ear-tuck";
 export type ArticulatedFacing = "left" | "right" | "up";
 export const PROFILE_HEAD_WIDTH = 1.08;
 export const PROFILE_FACE_PARTS: CreaturePart[] = [
@@ -262,6 +262,13 @@ export function creatureProfile(
    * attacks swing.
    */
   const leftNear = direction === "left";
+  let defs = "";
+  /** A piece that tucks under the head (ear-tuck.ts), its gradient in defs. */
+  const tucked = (...args: Parameters<typeof tuckedPiece>) => {
+    const piece = tuckedPiece(...args);
+    defs += piece.defs;
+    return piece.svg;
+  };
   const body = `url(#${prefix}-body)`,
     face = `url(#${prefix}-face)`,
     pearl = `url(#${prefix}-pearl)`,
@@ -2161,5 +2168,5 @@ export function creatureProfile(
     profiles[part] =
       `<g class="profile-part profile-${part} articulated-part" data-articulated-facing="${direction}">${direction === "right" ? `<g transform="translate(200 0) scale(-1 1)">${canonical}</g>` : canonical}</g>`;
   }
-  return { layers: profiles, defs: "" };
+  return { layers: profiles, defs };
 }
