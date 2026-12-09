@@ -602,7 +602,8 @@ test("a party shows friends beside you, and a party invitation joins it", async 
     expect(party2).toEqual({
       duel: "open",
       teams: "open",
-      ffa: "off: Needs a party of 3–4",
+      // Two friends play Free-for-all with two bots (9 Dec 2026).
+      ffa: "open",
       roulette: "open",
       raid: "open",
       spire: "open",
