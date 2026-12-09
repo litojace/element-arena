@@ -216,7 +216,8 @@ const views = new WeakMap<HTMLElement, DenView>();
 /**
  * Tell the pieces that move across the whole den as seen (the dojo's
  * petals, `.den-petals`) what the stage shows of it: --den-left,
- * --den-width and --den-top, in drawing units (camera.ts denView). Set on
+ * --den-width and --den-top, and where the party stands (--den-lane-l,
+ * --den-lane-r), in drawing units (camera.ts denView). Set on
  * their own group, so only they restyle, never the rest of the drawing.
  */
 function see(box: HTMLElement) {
@@ -226,6 +227,8 @@ function see(box: HTMLElement) {
   g.style.setProperty("--den-left", String(v.left));
   g.style.setProperty("--den-width", String(v.width));
   g.style.setProperty("--den-top", String(v.top));
+  g.style.setProperty("--den-lane-l", String(v.laneLeft));
+  g.style.setProperty("--den-lane-r", String(v.laneRight));
 }
 /**
  * Point the den's camera (camera.ts): the drawing moves there with the
@@ -237,7 +240,7 @@ function see(box: HTMLElement) {
 export function aimDen(
   box: HTMLElement,
   camera: DenCamera,
-  size?: { w: number; h: number },
+  size?: { w: number; h: number; party?: { l: number; r: number } | null },
 ) {
   const was = cameras.get(box) ?? STILL_CAMERA;
   if (was.z !== camera.z || was.dy !== camera.dy) {
@@ -245,13 +248,11 @@ export function aimDen(
     aim(box, camera);
   }
   if (!size) return;
-  const v = denView(size.w, size.h, camera),
+  const v = denView(size.w, size.h, camera, size.party),
     seen = views.get(box);
   if (
     seen &&
-    seen.left === v.left &&
-    seen.width === v.width &&
-    seen.top === v.top
+    (Object.keys(v) as (keyof DenView)[]).every((k) => seen[k] === v[k])
   )
     return;
   views.set(box, v);

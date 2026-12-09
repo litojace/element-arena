@@ -226,12 +226,14 @@
   animation-timing-function: linear;
 }
 :root[data-ui="poster"] .den-art .den-petals {
-  /* What the stage shows of the dojo (drawing units): lobby-dens/index.ts
-     sets it from camera.ts denView; until measured, a phone's alone
-     (PHONE_VIEW). */
+  /* What the stage shows of the dojo, and where the party stands on it
+     (drawing units): lobby-dens/index.ts sets it from camera.ts denView;
+     until measured, a phone's alone (PHONE_VIEW). */
   --den-left: 160;
   --den-width: 1280;
   --den-top: 0;
+  --den-lane-l: 580;
+  --den-lane-r: 980;
 }
 :root[data-ui="poster"] .den-art .den-petal {
   /* Each petal (dens/dojo.ts) starts just above the top edge of the den

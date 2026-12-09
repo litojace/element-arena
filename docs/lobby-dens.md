@@ -364,7 +364,9 @@ the camera dollies back (`lobby-dens/camera.ts`):
   up to y -160, a phone's up to x -176 and 1776). `index.ts` writes it on
   the dojo's `.den-petals` group only (`--den-left`, `--den-width`,
   `--den-top`), so its falling petals start just above the top edge as
-  seen and reach out to both sides, either side of the champion's lane
+  seen and reach out to both sides, either side of the party: `aimCamera`
+  also reads where the fighters' bodies stand (`--den-lane-l`,
+  `--den-lane-r`), so no petal crosses a champion, alone or with four
   (owner, 9 Dec: "rơi từ trên cùng của den xuống ... account for when the
   lobby is extended because of 4 people"). Measured with the camera, alone
   too; until then, a phone's view alone.

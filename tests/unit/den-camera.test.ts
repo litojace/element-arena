@@ -110,5 +110,13 @@ describe("the den's camera", () => {
     expect(wide.left + wide.width).toBeLessThanOrEqual(DEN_BOUNDS.x1);
     expect(wide.top).toBeGreaterThanOrEqual(DEN_BOUNDS.y0);
     expect(denView(0, 0, { z: 1, dy: 0 })).toEqual(PHONE_VIEW);
+    // The party's span, px across the stage, comes back in drawing units:
+    // the middle of the stage is x 800 at any camera.
+    const c = denCamera(852, 393, 251, 4);
+    const v = denView(852, 393, c, { l: 300, r: 552 });
+    const at = project(852, 393, c);
+    expect(Math.abs(at(v.laneLeft, 600).x - 300)).toBeLessThan(1.5);
+    expect(Math.abs(at(v.laneRight, 600).x - 552)).toBeLessThan(1.5);
+    expect(denView(852, 393, c, null).laneLeft).toBe(PHONE_VIEW.laneLeft);
   });
 });

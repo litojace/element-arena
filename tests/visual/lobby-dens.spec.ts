@@ -1003,7 +1003,8 @@ test("the dojo's petals fall from the top of the den as seen, across it, alone a
   // luôn (nhớ account for when the lobby is extended because of 4
   // people)". Each petal starts just above the stage's top edge, wherever
   // the camera stands, and the starts reach out to both sides of what the
-  // stage shows, the champion's lane left clear (owner, 8 Dec).
+  // stage shows, either side of the party, and none crosses a fighter on
+  // its way down (owner, 8 Dec).
   test.setTimeout(240_000);
   const me = "11111111-1111-4111-8111-111111111111",
     lead = "44444444-4444-4444-8444-444444444444";
@@ -1058,38 +1059,67 @@ test("the dojo's petals fall from the top of the den as seen, across it, alone a
             const box = den.getBoundingClientRect();
             const svg = den.querySelector(":scope > svg") as SVGSVGElement;
             const toDrawing = svg.getScreenCTM()!.inverse();
+            // Every fighter's body (its frame less 12% each side, down to
+            // its feet), as the champion test measures one.
+            const bodies = [
+              ...document.querySelectorAll<HTMLElement>(
+                ".lobby-party > :is(.lobby-fighter, .lobby-slot-wrap:not(.lobby-invite)):not([hidden])",
+              ),
+            ]
+              .filter((el) => el.querySelector(".lobby-floor, .lobby-podium"))
+              .map((el) => {
+                const f = el.getBoundingClientRect();
+                const feet = el
+                  .querySelector(".lobby-floor, .lobby-podium")!
+                  .getBoundingClientRect();
+                return {
+                  l: f.left + f.width * 0.12,
+                  r: f.right - f.width * 0.12,
+                  t: f.top,
+                  b: feet.top + feet.height / 2,
+                };
+              });
             for (const a of document.getAnimations()) a.pause();
-            return [...den.querySelectorAll(".den-sakura")].map((g) => {
-              for (const a of g.getAnimations()) {
-                const { delay, duration } = a.effect!.getTiming();
-                // A loop in, so a negative delay never leaves it before its start.
-                a.currentTime = (p + 1) * Number(duration) + Number(delay);
-              }
-              for (const a of g
-                .querySelector(".den-sakura-turn")!
-                .getAnimations()) {
-                const { delay, duration } = a.effect!.getTiming();
-                // A loop in, so a negative delay never leaves it before its start.
-                a.currentTime = (p + 1) * Number(duration) + Number(delay);
-              }
+            const petals = [...den.querySelectorAll(".den-sakura")].map((g) => {
+              for (const el of [g, g.querySelector(".den-sakura-turn")!])
+                for (const a of el.getAnimations()) {
+                  const { delay, duration } = a.effect!.getTiming();
+                  // A loop in, so a negative delay never leaves it before
+                  // its start.
+                  a.currentTime = (p + 1) * Number(duration) + Number(delay);
+                }
               const r = g.querySelector("image")!.getBoundingClientRect();
               const mid = new DOMPoint(
                 r.left + r.width / 2,
                 r.bottom,
               ).matrixTransform(toDrawing);
+              const hits = bodies.some(
+                (b) =>
+                  r.right > b.l &&
+                  r.left < b.r &&
+                  r.bottom > b.t &&
+                  r.top < b.b,
+              );
               return {
                 x: r.left + r.width / 2 - box.left,
                 top: r.top - box.top,
                 bottom: r.bottom - box.top,
                 w: box.width,
                 floor: mid.y,
+                hits,
               };
             });
+            const l = Math.min(...bodies.map((b) => b.l)) - box.left,
+              r = Math.max(...bodies.map((b) => b.r)) - box.left;
+            return { petals, party: { l, r }, count: bodies.length };
           }, p);
-        const start = await at(0),
-          soon = await at(0.06),
-          down = await at(0.56);
         const label = `${size.width}x${size.height}, ${count}`;
+        const first = await at(0),
+          start = first.petals,
+          soon = (await at(0.06)).petals,
+          down = (await at(0.56)).petals,
+          party = first.party;
+        expect(first.count, label).toBe(count);
         expect(start.length, label).toBe(10);
         for (let i = 0; i < start.length; i++) {
           // Just above the top edge as seen, then in through it.
@@ -1105,30 +1135,42 @@ test("the dojo's petals fall from the top of the den as seen, across it, alone a
             soon[i].bottom,
             `${label}: petal ${i} comes in`,
           ).toBeGreaterThan(0);
-          // On the stage, and down to the floor by the wall.
-          expect(start[i].x).toBeGreaterThan(0);
-          expect(start[i].x).toBeLessThan(start[i].w);
+          // Down to the floor by the wall.
           expect(down[i].floor, `${label}: petal ${i} lands`).toBeGreaterThan(
             465,
           );
           expect(down[i].floor, `${label}: petal ${i} lands`).toBeLessThan(575);
         }
-        // Across the whole stage: the outermost start near each edge, and
-        // no gap wider than a fifth of the stage apart from the
-        // champion's lane in the middle.
-        const w = start[0].w,
-          xs = start.map((p) => p.x).sort((a, b) => a - b);
-        expect(xs[0], label).toBeLessThan(w * 0.16);
-        expect(xs[xs.length - 1], label).toBeGreaterThan(w * 0.84);
-        const gaps = xs.slice(1).map((x, i) => ({ from: xs[i], to: x }));
-        const wide = gaps.filter((g) => g.to - g.from > w * 0.2);
-        expect(
-          wide.length,
-          `${label}: ${JSON.stringify(xs)}`,
-        ).toBeLessThanOrEqual(1);
-        for (const g of wide) {
-          expect(g.from, label).toBeLessThan(w / 2);
-          expect(g.to, label).toBeGreaterThan(w / 2);
+        // None crosses a fighter, all the way down (owner, 8 Dec).
+        for (let p = 0; p <= 0.6; p += 0.04)
+          for (const [i, q] of (await at(p)).petals.entries())
+            expect(q.hits, `${label}: petal ${i} at ${p.toFixed(2)}`).toBe(
+              false,
+            );
+        // Across the stage either side of the party: where a side has room,
+        // a start near its edge, and no gap there wider than a fifth.
+        const w = start[0].w;
+        const sides = [
+          {
+            xs: start.filter((q) => q.x < party.l).map((q) => q.x),
+            from: 0,
+            to: party.l,
+          },
+          {
+            xs: start.filter((q) => q.x > party.r).map((q) => q.x),
+            from: party.r,
+            to: w,
+          },
+        ];
+        for (const [k, side] of sides.entries()) {
+          if (side.to - side.from < w * 0.15) continue;
+          const xs = [...side.xs].sort((a, b) => a - b);
+          const msg = `${label}, side ${k}: ${JSON.stringify(xs.map(Math.round))} in ${Math.round(side.from)}..${Math.round(side.to)}`;
+          expect(xs.length, msg).toBeGreaterThanOrEqual(4);
+          if (k === 0) expect(xs[0], msg).toBeLessThan(w * 0.16);
+          else expect(xs[xs.length - 1], msg).toBeGreaterThan(w * 0.84);
+          for (let n = 1; n < xs.length; n++)
+            expect(xs[n] - xs[n - 1], msg).toBeLessThanOrEqual(w * 0.2);
         }
         // Back to running for the picture.
         await page.evaluate(() => {

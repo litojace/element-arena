@@ -119,11 +119,15 @@ export const DOJO_BIRD: PaintRect = {
   h: 20,
 };
 /**
- * The champion's lane (drawing x): no falling petal starts in it, so none
- * crosses the champion as it falls, sways and drifts left (owner, 8 Dec).
- * `edge`: how far inside the den's left edge, as seen, the leftmost start.
+ * How a falling petal keeps clear of the party, whose bodies stand from
+ * --den-lane-l to --den-lane-r across the den (lobby-screen.ts measures
+ * them, camera.ts denView): a petal on the left starts `before` short of
+ * them (its sway and size), one on the right `after` past them (it also
+ * drifts up to 90 left as it falls), so none crosses a champion (owner,
+ * 8 Dec). `edge`: how far inside the den's left edge, as seen, the
+ * leftmost starts (it drifts off it as it falls).
  */
-export const DOJO_PETAL_LANE = { left: 530, right: 1110, edge: 70 } as const;
+export const DOJO_PETAL_LANE = { before: 55, after: 140, edge: 70 } as const;
 /** The garden through the open panel, painted (paint/dojo.ts). */
 export const DOJO_VIEW: PaintRect = { x: 1180, y: 192, w: 106, h: 244 };
 
@@ -397,10 +401,11 @@ ${[
   // party (a party of four pulls the camera back, camera.ts), so a petal
   // starts from what it shows (--den-left, --den-width, --den-top, set on
   // .den-petals by index.ts), not from fixed numbers: --x0 where it starts
-  // across, --fl where it lands. Five fall either side of the champion's
-  // lane (DOJO_PETAL_LANE), out to the den's edges as seen, so none
-  // crosses the champion (owner, 8 Dec); each lands at y 478 to 556, behind
-  // where the fighters stand (their feet at 600). Under Reduce motion, Low
+  // across, --fl where it lands. Five fall either side of the party
+  // (DOJO_PETAL_LANE: where it stands, as the Lobby lays it out), out to
+  // the den's edges as seen, so none crosses a champion (owner, 8 Dec);
+  // each lands at y 478 to 556, behind where the fighters stand (their
+  // feet at 600). Under Reduce motion, Low
   // graphics or in a thumbnail none falls: only those on the floor show.
   let petals = "";
   {
@@ -415,12 +420,14 @@ ${[
         t = 15 + q() * 2,
         s = 1.7 + q() * 0.8,
         d = n(-i * 1.6);
-      // Left of the lane from just inside the den's left edge (a petal
-      // drifts left as it falls), right of it out to the right edge.
+      // Left of the party from just inside the den's left edge, right of
+      // it out to the right edge. Where a side has no room (a party wide
+      // across a phone), its petals fall past the edge, out of sight,
+      // never over a fighter.
       const x0 =
         i % 2 === 0
-          ? `calc(var(--den-left) + ${L.edge} + ${f} * (${L.left - L.edge} - var(--den-left)))`
-          : `calc(${L.right} + ${f} * (var(--den-left) + var(--den-width) - ${L.right + 10}))`;
+          ? `min(calc(var(--den-lane-l) - ${L.before}), calc(var(--den-left) + ${L.edge} + ${f} * (var(--den-lane-l) - ${L.before + L.edge} - var(--den-left))))`
+          : `max(calc(var(--den-lane-r) + ${L.after}), calc(var(--den-lane-r) + ${L.after} + ${f} * (var(--den-left) + var(--den-width) - 10 - ${L.after} - var(--den-lane-r))))`;
       petals += `<g class="den-petal" style="--x0:${x0};--fl:${n(fl)}"><g class="den-m den-sakura" style="--t:${n(t)}s;--d:${d}s;--fx:${n(fx)}px"><g class="den-m den-sakura-turn" style="--t:${n(t)}s;--d:${d}s;--sw:${n(0.6 + q() * 0.8)};--ra:${n(q() * 360)}deg"><g transform="scale(${n(s)})">${petalArt(i % 3 === 0)}</g></g></g></g>`;
     }
   }
