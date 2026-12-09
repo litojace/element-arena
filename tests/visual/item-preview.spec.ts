@@ -152,7 +152,7 @@ for (const size of SIZES)
       if (size.inset) await setInsets(page, size.inset);
 
       // The Journey: a level reward plays large; its tile keeps still.
-      await page.click("#lobby-journey-card");
+      await page.click("#lobby-journey");
       await page.click('[data-ui-jtab="levels"]');
       const tile = page.locator('[data-journey-item="solar-aura"]');
       await tile.click();
@@ -327,7 +327,7 @@ test("with Reduce motion the preview shows one still moment", async ({
     await withRecords(page);
     const errors = await openLobby(page);
     await askReducedMotion(page, true);
-    await page.click("#lobby-journey-card");
+    await page.click("#lobby-journey");
     await page.click('[data-ui-jtab="levels"]');
     await page.click('[data-journey-item="solar-aura"]');
     // Wait for the still drawn at the canvas's final size: a canvas is

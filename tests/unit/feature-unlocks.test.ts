@@ -18,7 +18,6 @@ import { sceneSwitchMarkup } from "../../apps/client/src/hub-scene";
 import {
   ACTION_FEATURE,
   LOBBY_MODES,
-  missionsCard,
   modeHint,
 } from "../../apps/client/src/lobby-screen";
 import { levelThreshold } from "../../packages/shared/src/journey";
@@ -99,11 +98,6 @@ describe("the padlock", () => {
       expect(sceneSwitchMarkup(level)).not.toContain("is-locked");
       expect(sceneSwitchMarkup(level)).not.toContain("feature-lock");
     }
-  });
-  it("the Missions card says when it opens, then shows the missions", () => {
-    expect(missionsCard(undefined, 1)).toContain("Opens at Lv 3");
-    expect(missionsCard(undefined, 3)).toContain("Six a day");
-    expect(missionsCard(undefined, undefined)).toContain("Six a day");
   });
   it("Getting started's boss step shows it in Go's place", () => {
     const v = guideView({ done: {}, started: true });

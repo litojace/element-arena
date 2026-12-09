@@ -509,9 +509,6 @@
 :root[data-ui="poster"] .lobby-layer .lobby-cards {
   right: calc(var(--lobby-gutter-r) + 6px);
 }
-:root[data-ui="poster"] .lobby-layer .lobby-card:nth-child(3) {
-  transform: rotate(-1.5deg);
-}
 :root[data-ui="poster"] .lobby-layer .lobby-card-kicker {
   justify-self: start;
   max-width: 100%;
@@ -535,11 +532,6 @@
    "Clearance"). */
 :root[data-ui="poster"] .lobby-layer .lobby-card > b {
   margin-top: 0.1em;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-card small {
-  color: #333;
-  font-family: var(--font-body);
-  font-weight: 600;
 }
 /* The Today cards, livelier (owner, 27 Nov 2026, "A, the sticker, with the
    motion pack"): each card wears a tilted sticker on its corner with a
@@ -583,112 +575,9 @@
     max-width: 100%;
   }
 }
-/* Journey: a star on gold. */
-:root[data-ui="poster"] .lobby-layer #lobby-journey-card::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230d0d0f'%3E%3Cpath d='m12 2 2.9 6.6 7.1.7-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.3l7.1-.7Z'/%3E%3C/svg%3E");
-}
-:root[data-ui="poster"] .lobby-layer #lobby-journey-card .lobby-card-kicker {
-  background: var(--gold);
-  color: var(--ink);
-}
-/* Getting started, in the Journey's place: a flag. */
-:root[data-ui="poster"] .lobby-layer #lobby-journey-card.is-guide::before {
+/* Getting started, in the Journey star's place: a flag. */
+:root[data-ui="poster"] .lobby-layer #lobby-guide::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230d0d0f'%3E%3Cpath d='M5 2h2.6v20H5zM9 3.5h11l-3.4 4.2L20 12H9Z'/%3E%3C/svg%3E");
-}
-/* Missions: a target on red; a tick once all six are done. */
-:root[data-ui="poster"] .lobby-layer .lobby-missions-card::before {
-  background-color: var(--hot-fill);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Cpath fill-rule='evenodd' d='M12 1.7a10.3 10.3 0 1 0 0 20.6 10.3 10.3 0 0 0 0-20.6Zm0 2.6a7.7 7.7 0 1 1 0 15.4 7.7 7.7 0 0 1 0-15.4Z'/%3E%3Ccircle cx='12' cy='12' r='3.6'/%3E%3C/svg%3E");
-}
-:root[data-ui="poster"] .lobby-layer .lobby-missions-card .lobby-card-kicker {
-  background: var(--hot-fill);
-  color: #fff;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-missions-card.is-complete {
-  background: var(--gold);
-}
-:root[data-ui="poster"] .lobby-layer .lobby-missions-card.is-complete::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Cpath d='M9.9 19.5 3 12.6l2.800-2.800 4.1 4.1 8.3-9.400 3 2.6Z'/%3E%3C/svg%3E");
-}
-:root[data-ui="poster"]
-  .lobby-layer
-  .lobby-missions-card.is-complete
-  .lobby-card-kicker {
-  background: var(--ink);
-  color: var(--paper);
-}
-:root[data-ui="poster"] .lobby-layer .lobby-missions-card.is-complete small {
-  color: var(--ink);
-}
-/* Bars: an ink trough with a gold fill. */
-:root[data-ui="poster"] .lobby-layer .lobby-card progress {
-  height: 9px;
-  border: 2px solid var(--ink);
-  border-radius: 0;
-  background: var(--ink);
-}
-:root[data-ui="poster"]
-  .lobby-layer
-  .lobby-card
-  progress::-webkit-progress-bar {
-  background: var(--ink);
-}
-:root[data-ui="poster"]
-  .lobby-layer
-  .lobby-card
-  progress::-webkit-progress-value {
-  background: var(--gold);
-}
-:root[data-ui="poster"] .lobby-layer .lobby-card progress::-moz-progress-bar {
-  background: var(--gold);
-  border-radius: 0;
-}
-/* Today's six missions: six pips, a done one filled with ink. The bar is
-   cut into sixths by a mask, so the markup stays a progress bar. */
-:root[data-ui="poster"] .lobby-layer .lobby-missions-card progress[max="6"] {
-  border: 0;
-  background: rgba(13, 13, 15, 0.16);
-  -webkit-mask: repeating-linear-gradient(
-    90deg,
-    #000 0 calc(100% / 6 - 4px),
-    transparent calc(100% / 6 - 4px) calc(100% / 6)
-  );
-  mask: repeating-linear-gradient(
-    90deg,
-    #000 0 calc(100% / 6 - 4px),
-    transparent calc(100% / 6 - 4px) calc(100% / 6)
-  );
-}
-:root[data-ui="poster"]
-  .lobby-layer
-  .lobby-missions-card
-  progress[max="6"]::-webkit-progress-bar {
-  background: transparent;
-}
-:root[data-ui="poster"]
-  .lobby-layer
-  .lobby-missions-card
-  progress[max="6"]::-webkit-progress-value {
-  background: var(--ink);
-}
-:root[data-ui="poster"]
-  .lobby-layer
-  .lobby-missions-card
-  progress[max="6"]::-moz-progress-bar {
-  background: var(--ink);
-}
-/* Square ends, as everything here. */
-:root[data-ui="poster"] .lobby-layer .lobby-card progress::-webkit-progress-bar,
-:root[data-ui="poster"]
-  .lobby-layer
-  .lobby-card
-  progress::-webkit-progress-value {
-  border-radius: 0;
-}
-/* A locked card's padlock: ink on the cream card (it took the accent,
-   which is the cream itself since the chrome is fixed). */
-:root[data-ui="poster"] .lobby-layer .lobby-card.is-locked b svg {
-  color: var(--ink);
 }
 /* Getting started's three steps, as pips too. */
 :root[data-ui="poster"] .lobby-layer .lobby-card .guide-dots {
@@ -712,9 +601,163 @@
   background: rgba(13, 13, 15, 0.3);
 }
 /* Pressed: into its shadow. */
-:root[data-ui="poster"] .lobby-layer .lobby-card:active {
+:root[data-ui="poster"] .lobby-layer :is(.lobby-card, .lobby-star):active {
   translate: 4px 4px;
   box-shadow: 2px 2px 0 var(--ink);
+}
+/* The Journey's star (owner, 9 Dec: the Journey card folded into a small
+   button in the top-right corner, so the den behind the stage shows). The
+   card's own look, smaller: a cream block, its gold star sticker, the
+   season tier ("12/20") and a thin bar of the tier's XP, ink on cream as
+   the guide's pips. While today's Daily Spark still doubles XP, "×2" hangs
+   on its corner: an ink tag in the XP blue (--tx-time). The full words
+   (tier, Spark XP left) are its label and title. In a new player's party it
+   is the guide's: a flag and the steps done (lobby-screen.ts). */
+:root[data-ui="poster"] .lobby-layer {
+  --lobby-star-w: 96px;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-star {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 6px 8px;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: var(--lobby-star-w);
+  min-height: 56px;
+  margin: 0;
+  padding: 7px 10px 8px;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  box-shadow: 4px 4px 0 var(--ink);
+  color: var(--ink);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-star:is(:hover, :focus-visible) {
+  translate: -1px -1px;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-star-icon {
+  display: block;
+  width: 26px;
+  height: 26px;
+  box-sizing: border-box;
+  border: 2.5px solid var(--ink);
+  background: var(--gold)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230d0d0f'%3E%3Cpath d='m12 2 2.9 6.6 7.1.7-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.3l7.1-.7Z'/%3E%3C/svg%3E")
+    center / 16px 16px no-repeat;
+  transform: rotate(-8deg);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-star.is-guide .lobby-star-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230d0d0f'%3E%3Cpath d='M5 2h2.6v20H5zM9 3.5h11l-3.4 4.2L20 12H9Z'/%3E%3C/svg%3E");
+}
+/* No season yet (the economy still loading): the star alone, centred. */
+:root[data-ui="poster"] .lobby-layer .lobby-star-icon:only-child {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-star-tier {
+  justify-self: end;
+  font: 400 calc(21px * var(--text-scale, 1)) / 1 var(--font-display);
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-star :is(progress, .guide-dots) {
+  grid-column: 1 / -1;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-star progress {
+  display: block;
+  width: 100%;
+  height: 7px;
+  appearance: none;
+  -webkit-appearance: none;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: rgba(13, 13, 15, 0.16);
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-star
+  progress::-webkit-progress-bar {
+  background: rgba(13, 13, 15, 0.16);
+  border-radius: 0;
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-star
+  progress::-webkit-progress-value {
+  background: var(--ink);
+  border-radius: 0;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-star progress::-moz-progress-bar {
+  background: var(--ink);
+  border-radius: 0;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-star .guide-dots {
+  display: flex;
+  gap: 3px;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-star .guide-dots i {
+  flex: 1;
+  height: 7px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--ink);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-star .guide-dots i.is-done {
+  background: var(--ink);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-star .guide-dots i.is-next {
+  background: rgba(13, 13, 15, 0.3);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-star-spark {
+  position: absolute;
+  top: -13px;
+  right: -7px;
+  padding: 3px 5px 2px;
+  background: var(--ink);
+  color: var(--tx-time);
+  font: 400 calc(14px * var(--text-scale, 1)) / 1 var(--font-display);
+  font-style: normal;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transform: rotate(8deg);
+  pointer-events: none;
+}
+/* A new player's guide card stands in the star's place; in a party the
+   star itself shows the guide (the stage needs the room). */
+:root[data-ui="poster"]
+  .lobby-layer:not(.is-folded)
+  .lobby-cards.has-guide
+  > .lobby-star,
+:root[data-ui="poster"] .lobby-layer.is-folded .lobby-cards > .lobby-card {
+  display: none;
+}
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .lobby-layer {
+    --lobby-star-w: 86px;
+  }
+  :root[data-ui="poster"] .lobby-layer .lobby-star {
+    min-height: 48px;
+    gap: 5px 6px;
+    padding: 5px 8px 6px;
+  }
+  :root[data-ui="poster"] .lobby-layer .lobby-star-icon {
+    width: 22px;
+    height: 22px;
+    background-size: 14px 14px;
+  }
+  :root[data-ui="poster"] .lobby-layer .lobby-star-tier {
+    font-size: calc(18px * var(--text-scale, 1));
+  }
+  :root[data-ui="poster"]
+    .lobby-layer
+    .lobby-star
+    :is(progress, .guide-dots i) {
+    height: 6px;
+  }
 }
 /* The entrance, once when the Lobby arrives: at login, and back from the
    Plaza or a match (each builds the Lobby anew). lobby-screen.ts puts
@@ -724,17 +767,10 @@
    and a CSS animation starts over each time its element comes back (owner,
    2 Dec 2026). :where() keeps the rules' weight, so Reduce motion and Low
    graphics below still stop them. */
-:root[data-ui="poster"] .lobby-layer:where(.lobby-arriving) .lobby-card {
+:root[data-ui="poster"]
+  .lobby-layer:where(.lobby-arriving)
+  :is(.lobby-card, .lobby-star) {
   animation: poster-card-in 0.44s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-card:nth-child(2) {
-  animation-delay: 0.11s;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-card:nth-child(3) {
-  animation-delay: 0.22s;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-card:nth-child(4) {
-  animation-delay: 0.33s;
 }
 @keyframes poster-card-in {
   0% {
@@ -760,18 +796,16 @@
     transform: rotate(16deg) scale(1.22);
   }
 }
-:root[data-ui="poster"] .lobby-layer .lobby-card progress,
-:root[data-ui="poster"] .lobby-layer .lobby-card .guide-dots {
+:root[data-ui="poster"]
+  .lobby-layer
+  :is(.lobby-card, .lobby-star)
+  :is(progress, .guide-dots) {
   transform-origin: left;
 }
 :root[data-ui="poster"]
   .lobby-layer:where(.lobby-arriving)
-  .lobby-card
-  progress,
-:root[data-ui="poster"]
-  .lobby-layer:where(.lobby-arriving)
-  .lobby-card
-  .guide-dots {
+  :is(.lobby-card, .lobby-star)
+  :is(progress, .guide-dots) {
   animation: poster-card-fill 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.48s
     backwards;
 }
@@ -782,13 +816,25 @@
 }
 :root[data-ui="poster"]:where([data-motion="reduced"])
   .lobby-layer
-  :is(.lobby-card, .lobby-card progress, .lobby-card .guide-dots),
+  :is(
+    .lobby-card,
+    .lobby-star,
+    .lobby-star progress,
+    .lobby-star .guide-dots,
+    .lobby-card .guide-dots
+  ),
 :root[data-ui="poster"]:where([data-motion="reduced"])
   .lobby-layer
   .lobby-card::before,
 :root[data-ui="poster"][data-ui-effects="light"]
   .lobby-layer
-  :is(.lobby-card, .lobby-card progress, .lobby-card .guide-dots),
+  :is(
+    .lobby-card,
+    .lobby-star,
+    .lobby-star progress,
+    .lobby-star .guide-dots,
+    .lobby-card .guide-dots
+  ),
 :root[data-ui="poster"][data-ui-effects="light"]
   .lobby-layer
   .lobby-card::before {
@@ -1021,9 +1067,8 @@
   color: var(--ink);
 }
 
-/* Phones held sideways: the cards are narrower (the Lobby's own widths, which
-   the toast above them counts on), so their words are set tighter to read
-   in full. */
+/* Phones held sideways: the guide card is narrower (the Lobby's own widths),
+   so its words are set tighter to read in full. */
 @media (max-height: 500px) {
   /* A kicker in Archivo's capitals is wider than a phone's card
      ("JOURNEY · EMBER FESTIVAL", "GETTING STARTED · 0 OF 3" were cut to
@@ -1033,47 +1078,6 @@
     padding: 2px 5px;
     text-transform: none;
   }
-  :root[data-ui="poster"] .lobby-layer .lobby-card small {
-    letter-spacing: -0.01em;
-  }
-}
-/* A phone held sideways: a card's count and its timer stack when they
-   don't fit side by side. */
-@media (max-height: 500px) {
-  :root[data-ui="poster"] .lobby-layer .lobby-card-row {
-    flex-wrap: wrap;
-    gap: 0 8px;
-  }
-}
-
-/* The Journey card's Daily Spark line (tall screens; phones hide it). The
-   look underneath writes it in pale gold, which vanished on Poster's cream
-   card (owner's screenshot, 28 Nov). Here it is a small ink label with the
-   gold on it, as the rank chip carries its colour; once spent it is quiet
-   ink type. The look underneath sets the colour with !important. */
-:root[data-ui="poster"] .lobby-layer .lobby-card .lobby-spark {
-  justify-self: start;
-  width: fit-content;
-  padding: 2px 6px;
-  background: var(--ink);
-  color: var(--gold) !important;
-  font-weight: 700;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-card .lobby-spark.is-spent {
-  padding: 0;
-  background: none;
-  color: rgba(13, 13, 15, 0.62) !important;
-}
-
-/* Text colour (tokens.css, --tx-*): the Journey card's next reward ("Tier
-   5: Ember Festival frame") reads in the coins' gold, its darker twin for
-   the cream card. The Daily Spark line under it keeps its ink label. */
-:root[data-ui="poster"]
-  .lobby-layer
-  #lobby-journey-card
-  > small:not(.lobby-spark) {
-  color: var(--tx-coin-paper);
-  font-weight: 700;
 }
 /* Lead and Kick on a member's seat (the leader's stage): Lead is the ink
    pill with a gold crown, like the "♛ You" tag under your fighter; the two

@@ -172,33 +172,31 @@ Ink black, cream paper, the game's gold and a hot red; nothing rounded,
 hard offset shadows; Anton capitals and Archivo text (in Vietnamese the
 capitals are Oswald: `fonts.css`, docs/localization.md).
 
-**The Lobby's Today cards** (owner, 27 Nov 2026: "A, the sticker, with the
-motion pack"; `themes/poster/lobby.css`, `tests/visual/poster-today-cards.spec.ts`):
+**The Lobby's top-right corner: the Journey's star** (owner, 9 Dec 2026:
+the Journey card folded into a small button and the Daily missions card
+gone, the rail's Missions with its badge being the one way in; before:
+"the Today cards", 27 Nov; `themes/poster/lobby.css`,
+`tests/visual/poster-today-cards.spec.ts`):
 
-- Each card wears a tilted **sticker** on its top right corner with a
-  picture of its own (a star for the Journey, a flag for Getting started, a
-  target for Missions), drawn in CSS on the card's `::before`, so the
-  markup is unchanged. A kicker takes its card's colour. There is no
-  Friends card: the rail's Friends opens the same screen (owner, 4 Dec).
-- Bars are an ink trough with a gold fill. **Today's six missions are six
-  pips**: the same `<progress>`, cut into sixths by a mask. With all six
-  done the card turns gold with a tick and says "All 6 done" (`.is-complete`;
-  rewards are paid as each mission is done, so there is nothing to claim).
-- **The Spire's card stands apart**: ink with gold words and a Spire-violet
-  edge, the tower larger and breaking out of the frame. Its headline is the
-  next title within reach ("Floor 10 → title", `spireLadder` in
-  `spire-nudge.ts`, from the real title floors in `SPIRE_REWARDS`), with the
-  floors to it as a small ladder and how far it is. While a zone is new the
-  headline is the news, with a red NEW tag and a glint about every 5 s
-  (`glint.ts`, as PLAY's); on an ordinary day nothing on it moves.
-- **Motion, once:** when the Lobby appears the cards slide in one after
-  another, the bars fill and the stickers pop, and a pressed card sinks
-  into its hard shadow. No animation here runs for ever, and none plays
-  with Reduce motion or on Low graphics.
-- On a phone the column keeps two cards above the mode box. Nothing in it
-  ends in "…": once the cards that must step aside have, the mode's hint
-  and then the cards' lines take their two lines back if they fit
-  (`fitCards` in `lobby-screen.ts`: `.lobby-mode-tight`, `.lobby-cards-tight`).
+- Under the coins and the gear, a cream block with the Journey's tilted
+  gold **star sticker**, the season tier ("12/20") in Anton and a thin
+  bar of the tier's XP, ink on cream as progress on cream is. A tap opens
+  the Journey. While today's **Daily Spark** still doubles XP, "×2" hangs
+  on its corner: an ink tag in the XP blue (`--tx-time`); its label and
+  title say the tier and the Spark's XP left in words.
+- A new player's **Getting started** card (its flag sticker, the next step,
+  three pips) stands in the star's place until the guide is done or
+  hidden: it says what to do in words, which a star can't. In a party,
+  where the stage needs the room, the star itself shows the guide: a flag
+  and the steps done ("1/3") over the pips.
+- With the cards gone **the fighter stands in the middle of the screen**,
+  under the top bar's Lobby / Plaza switch (the stage is as far from the
+  right edge as the rail's side is from the left), and a party stands
+  centred as one group, so the den shows on both sides.
+- **Motion, once:** when the Lobby appears the star slides in and its bar
+  fills (the guide card's sticker pops), and a pressed one sinks into its
+  hard shadow. None of it runs for ever or plays with Reduce motion or on
+  Low graphics.
 
 **One chrome for every fighter** (owner, 27 Nov 2026, "direction G"; the
 chrome used to be the Lobby fighter's colour, and with Voltkit the whole
@@ -497,7 +495,7 @@ game was yellow):
     headings, labels and body copy stay cream or ink. Today: every price
     and coin amount on a panel (`kit.css`; a price on a button keeps the
     button's ink, a struck-out price stays grey) are gold, and so is the
-    top bar's balance, in its 2 px ink outline ("Bare icons"); the Journey card's next reward is the gold's twin; countdowns
+    top bar's balance, in its 2 px ink outline ("Bare icons"); the Journey star's "×2" (Daily Spark) is the XP blue; countdowns
     (`.ui-timer`) are blue, red for the Shop's deal of the day and for a
     Journey clock in its last hour (`journey-view.ts` marks it `is-soon`);
     a mission's XP and a match's XP and season XP are blue; Missions' done

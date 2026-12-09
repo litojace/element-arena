@@ -26,9 +26,8 @@ async function boxes(page: Page) {
     add("rail", document.querySelector(".lobby-rail"));
     add("party", document.querySelector(".lobby-party"));
     add("nameplate", document.querySelector(".lobby-nameplate"));
-    document
-      .querySelectorAll(".lobby-card")
-      .forEach((c, i) => add(`card${i}`, c));
+    add("star", document.querySelector("#lobby-journey"));
+    add("guide", document.querySelector("#lobby-guide"));
     add("play", document.querySelector(".lobby-play"));
     add("chat", document.querySelector("#chat-button"));
     return out;

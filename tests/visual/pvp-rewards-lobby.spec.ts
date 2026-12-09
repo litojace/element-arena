@@ -66,16 +66,7 @@ for (const size of SIZES)
           await strip.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
         ).toBe(true);
         const s = await box(page, "#lobby-golden");
-        for (const other of [
-          "#lobby-play",
-          ...(await page
-            .locator(".lobby-cards > .lobby-card:visible")
-            .evaluateAll((els) =>
-              els.map(
-                (_, i) => `.lobby-cards > .lobby-card:visible >> nth=${i}`,
-              ),
-            )),
-        ]) {
+        for (const other of ["#lobby-play", "#lobby-journey"]) {
           const o = await box(page, other);
           expect(overlaps(s, o), other).toBe(false);
         }

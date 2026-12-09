@@ -104,8 +104,7 @@ for (const size of SIZES) {
         await cutOff(page, [
           ".lobby-rail span",
           ".lobby-name h2",
-          ".lobby-card b",
-          ".lobby-card-kicker",
+          ".lobby-star-tier",
           "#lobby-play span",
           ".lobby-slot small",
           ".account-name",
@@ -118,7 +117,7 @@ for (const size of SIZES) {
         width: size.width - (size.inset?.left ?? 0) - (size.inset?.right ?? 0),
         height: size.height - (size.inset?.bottom ?? 0),
       };
-      for (const sel of ["#lobby-play", ".lobby-rail"]) {
+      for (const sel of ["#lobby-play", ".lobby-rail", "#lobby-journey"]) {
         const b = await box(page, sel);
         expect(inside(b, screen), sel).toBe(true);
       }
@@ -132,13 +131,11 @@ for (const size of SIZES) {
       expect(rail).toHaveLength(5);
       for (const r of rail)
         expect(Math.min(r.w, r.h)).toBeGreaterThanOrEqual(44);
-      // The cards don't run under the notice above the stage.
-      const cards = await box(page, ".lobby-cards");
+      // The Journey's star is a finger tall, above PLAY.
+      const star = await box(page, "#lobby-journey");
       const play = await box(page, ".lobby-play");
-      expect(cards.x + cards.width).toBeLessThanOrEqual(
-        size.width - (size.inset?.right ?? 0) + 0.5,
-      );
-      expect(cards.y + cards.height).toBeLessThanOrEqual(play.y + 0.5);
+      expect(Math.min(star.width, star.height)).toBeGreaterThanOrEqual(44);
+      expect(star.y + star.height).toBeLessThanOrEqual(play.y + 0.5);
 
       // PLAY's mode screen: every card's and tile's words read in full,
       // and every choice is a finger tall.

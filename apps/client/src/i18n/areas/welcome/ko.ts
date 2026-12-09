@@ -197,9 +197,9 @@ const lines: Lines<typeof welcome> = {
   "welcome.tour.rail.title": "나머지는 전부 여기",
   "welcome.tour.rail.text":
     "캐릭터(모든 스킬 구성과 스킨), 상점, 일일 미션, 랭크, 친구. 자물쇠는 레벨이 오르면 열려요.",
-  "welcome.tour.cards.title": "오늘의 목표",
+  "welcome.tour.cards.title": "다음 단계",
   "welcome.tour.cards.text":
-    "다음 단계(시작 가이드, 나중엔 시즌 여정)와 오늘의 미션. 카드를 탭하면 열려요.",
+    "시작 가이드가 다음 단계를 알려줘요. 그다음엔 이 별로 시즌 여정을 열어요. ×2가 보이면 오늘 XP 두 배!",
   "welcome.tour.fighter.title": "내 캐릭터",
   "welcome.tour.fighter.text":
     "화살표로 캐릭터를 바꿔요. 캐릭터마다 기본 공격, 스킬 3개, 궁극기가 있어요.",
