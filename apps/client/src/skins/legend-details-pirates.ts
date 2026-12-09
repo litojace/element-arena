@@ -1,7 +1,7 @@
 import { legendDetails, malletHead, lanternSpot, bladeLine, CHESTNUT, type Details } from "./legend-details";
 import type { Kit } from "./modern-designs";
 // Registers the costumes these details are drawn over.
-import { sailorCap } from "./modern-pirates";
+import { KRAKEN_SPOTS, krakenHat, sailorCap } from "./modern-pirates";
 
 /**
  * Sky Pirates: each champion's own headwear and prop, worked up (see
@@ -310,39 +310,35 @@ const DETAILS: Details = {
     const bio = "#5ff0ff",
       skin = "#7a3ac0",
       belly = "#c9a2f0";
-    const x = k.hx + k.side * 3,
-      y = k.ht + 30;
-    const w = k.side ? 30 : 42;
+    const { hat, s, at } = krakenHat(k);
     const sucker = (sx: number, sy: number, r: number, i: number) =>
       k.circle(sx, sy, r, belly, k.ink, 0.5) + k.lume("chase", k.circle(sx, sy, r * 0.5, bio, "none", 0), i, bio);
     const arm = (d: string) => k.line(d, k.ink, 6.6) + k.line(d, skin, 5) + k.line(d, "#9a5ad8", 1.4);
-    let svg: string;
-    if (k.side) {
-      const f = k.side;
-      // Along the brim's near edge, tip curling up at the front.
-      const brim: [P, P, P] = [[x - f * (w + 4), y - 3], [x, y + 9], [x + f * (w + 2), y]];
-      svg = arm(`M${brim[0][0]} ${brim[0][1]}Q${brim[1][0]} ${brim[1][1]} ${brim[2][0]} ${brim[2][1]}Q${x + f * (w + 9)} ${y - 4} ${x + f * (w + 6)} ${y - 9}Q${x + f * (w + 3)} ${y - 11} ${x + f * (w + 2)} ${y - 7}`) +
-        [0.18, 0.4, 0.62, 0.84].map((t, i) => {
-          const [sx, sy] = bez(...brim, t);
-          return sucker(sx, sy + 1.2, 1.7, i);
-        }).join("") +
-        // The crown's tentacle gets suckers on its underside.
-        [0.25, 0.55].map((t, i) => {
-          const [sx, sy] = bez([x - f * 26, y - 2], [x, y - 10], [x + f * 22, y - 18], t);
-          return sucker(sx, sy + 2.2, 1.5, i + 4);
-        }).join("");
-    } else {
-      const brim: [P, P, P] = [[x + w + 4, y - 3], [x, y + 13], [x - w - 2, y]];
-      svg = arm(`M${brim[0][0]} ${brim[0][1]}Q${brim[1][0]} ${brim[1][1]} ${brim[2][0]} ${brim[2][1]}Q${x - w - 9} ${y - 4} ${x - w - 6} ${y - 10}Q${x - w - 2} ${y - 13} ${x - w} ${y - 8}`) +
-        [0.12, 0.3, 0.5, 0.7, 0.88].map((t, i) => {
-          const [sx, sy] = bez(...brim, t);
-          return sucker(sx, sy + 1.3, 1.9, i);
-        }).join("") +
+    // Along the brim's near edge, from one end to the other, its tip curling
+    // up there: at the front in profile, opposite the crown's tentacle from
+    // the front and behind.
+    const e = k.side ? s : -1;
+    const [ex, ey] = hat.onBrim(0.7, e * 0.98);
+    let svg = arm(`${hat.rim(0.7, -e * 0.98, e * 0.98)}Q${ex + e * 6} ${ey - 3} ${ex + e * 4} ${ey - 8}Q${ex + e * 1} ${ey - 11} ${ex - e * 1} ${ey - 7}`) +
+      (k.side ? [-0.62, -0.2, 0.22, 0.64] : [-0.76, -0.4, 0, 0.4, 0.76]).map((u, i) => {
+        const [sx, sy] = hat.onBrim(0.7, u);
+        return sucker(sx, sy + 1.3, k.side ? 1.7 : 1.9, i);
+      }).join("");
+    if (k.side)
+      // The crown's tentacle gets suckers on its underside.
+      svg += [0.3, 0.6].map((t, i) => {
+        const [sx, sy] = at(t);
+        return sucker(sx, sy + 2.2, 1.5, i + 4);
+      }).join("");
+    else {
+      const [lx, ly] = hat.on(15, 0);
+      svg +=
         // Pale rings round the crown tentacle's lit spots.
-        [[x - 26, y - 7], [x - 8, y - 10], [x + 10, y - 9], [x + 30, y - 10], [x + 40, y - 20]].map(([sx, sy]) => `<circle cx="${sx}" cy="${sy}" r="2.5" fill="none" stroke="${belly}" stroke-width="1"/>`).join("") +
-        (k.back ? "" : [-1, 1].map((d) => [0, 1, 2].map((j) => `<ellipse cx="${x + d * (8.5 + j * 1.2)}" cy="${y - 20 + j * 3.4}" rx="1.1" ry="2.2" fill="${GOLD}" stroke="${GOLD_DARK}" stroke-width="0.4" transform="rotate(${d * (25 + j * 20)} ${x + d * (8.5 + j * 1.2)} ${y - 20 + j * 3.4})"/>`).join("")).join(""));
+        KRAKEN_SPOTS.map((t) => `<circle cx="${at(t)[0]}" cy="${at(t)[1]}" r="2.5" fill="none" stroke="${belly}" stroke-width="1"/>`).join("") +
+        // A gold laurel round the star.
+        (k.back ? "" : [-1, 1].map((d) => [0, 1, 2].map((j) => `<ellipse cx="${lx + d * (8.5 + j * 1.2)}" cy="${ly - 2 + j * 3.4}" rx="1.1" ry="2.2" fill="${GOLD}" stroke="${GOLD_DARK}" stroke-width="0.4" transform="rotate(${d * (25 + j * 20)} ${lx + d * (8.5 + j * 1.2)} ${ly - 2 + j * 3.4})"/>`).join("")).join(""));
     }
-    k.put("flame", turn(k, x, svg));
+    k.put("flame", hat.wrap(turn(k, hat.x, svg)));
     if (!k.back) {
       const c = cx(k);
       k.put("body", wire(k, `M${c - 8} ${k.T}Q${c - 3} ${k.T + 6} ${c} ${k.T + 9.5}M${c + 8} ${k.T}Q${c + 3} ${k.T + 6} ${c} ${k.T + 9.5}`, 0.9) +

@@ -105,6 +105,8 @@ const lines: Lines<typeof server> = {
     "Đi cùng tổ đội thì chọn phòng: 1v1, 2v2 hoặc Hỗn chiến nha.",
   "server.room.arcadeMode": "Sự kiện arcade tuần này chơi ở 1v1 hoặc 2v2 nha.",
   "server.room.rouletteFfa": "Phòng Quay tướng chỉ chơi Hỗn chiến thôi nha.",
+  "server.room.rouletteJustUs":
+    "Chỉ phòng Quay tướng riêng mới chơi không bot được nha.",
   "server.room.arcadeChanged": "Sự kiện arcade tuần đã đổi. Mở lại menu nha.",
   "server.room.practiceFighter": "Chỉ đổi tướng được khi đang Tập solo.",
   "server.room.practiceReset": "Chỉ làm lại được khi đang Tập solo.",
