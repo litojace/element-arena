@@ -2638,26 +2638,29 @@ export const DUEL_TUNING: Partial<Record<CharacterId, number>> = {
  * Retuned again for the second round of smarter bots (2026-11-22), and on
  * random PvP courts with the expert bot and Hard averaged (2026-12-05,
  * docs/balance-overhaul.md, "Seventh pass"). Retuned for the longer rounds
- * (PVP_HEALTH, docs/balance-notes.md, "Longer rounds").
+ * (PVP_HEALTH, docs/balance-notes.md, "Longer rounds"). Pangrove, Cindrake,
+ * Pyranda, Tidefin, Shadopus, Astrabun, Auralynx and Coilemur retuned after
+ * the kit review (2026-12-08, docs/balance-overhaul.md, "2v2 and
+ * free-for-all after the kit review").
  */
 export const TEAM_TUNING: Partial<Record<CharacterId, number>> = {
   voltkit: 1.078,
-  cindrake: 0.861,
-  tidefin: 1.076,
-  auralynx: 0.864,
+  cindrake: 0.88,
+  tidefin: 1.097,
+  auralynx: 0.853,
   lumoth: 1.085,
   mystowl: 1.06,
   terradon: 0.786,
   duskveil: 1.077,
-  coilemur: 0.884,
-  pyranda: 1.051,
+  coilemur: 0.872,
+  pyranda: 1.076,
   glacelle: 0.976,
   halcyra: 1.088,
   sunbara: 0.948,
-  astrabun: 0.931,
+  astrabun: 0.914,
   wombolder: 0.919,
-  shadopus: 0.945,
-  pangrove: 0.893,
+  shadopus: 0.956,
+  pangrove: 0.857,
   mossloth: 0.964,
 };
 /**
@@ -2671,25 +2674,28 @@ export const TEAM_TUNING: Partial<Record<CharacterId, number>> = {
  * random PvP courts with the expert bot and Hard averaged (2026-12-05), and
  * for the longer rounds (PVP_HEALTH, docs/balance-notes.md, "Longer rounds").
  * Voltkit, Auralynx and Terradon retuned for the kit review (2026-12-05,
- * docs/balance-overhaul.md, "Kit review").
+ * docs/balance-overhaul.md, "Kit review"). Voltkit, Tidefin, Auralynx,
+ * Lumoth, Terradon, Glacelle, Astrabun and Shadopus retuned after it
+ * (2026-12-08, docs/balance-overhaul.md, "2v2 and free-for-all after the kit
+ * review").
  */
 export const FFA_TUNING: Partial<Record<CharacterId, number>> = {
-  voltkit: 0.902,
+  voltkit: 0.91,
   cindrake: 1.021,
-  tidefin: 0.925,
-  auralynx: 0.977,
-  lumoth: 0.895,
+  tidefin: 0.939,
+  auralynx: 0.994,
+  lumoth: 0.913,
   mystowl: 0.853,
-  terradon: 1.04,
+  terradon: 1.054,
   duskveil: 0.876,
   coilemur: 1.079,
   pyranda: 0.807,
-  glacelle: 0.968,
+  glacelle: 0.955,
   halcyra: 0.845,
   sunbara: 0.799,
-  astrabun: 1.072,
+  astrabun: 1.056,
   wombolder: 1.084,
-  shadopus: 1.044,
+  shadopus: 1.025,
   pangrove: 1.008,
   mossloth: 0.921,
 };
