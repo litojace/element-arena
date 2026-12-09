@@ -8,6 +8,12 @@ import {
   snap,
 } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
+import tree, {
+  TREE_BRANCH,
+  TREE_HOLLOW,
+  TREE_VIEW,
+  branchAt,
+} from "../../apps/client/src/lobby-dens/dens/tree";
 
 // Dens (docs/lobby-dens.md): the room behind the Lobby's stage, the Den
 // button and its picker, buying a den, a guest standing in the leader's den,
@@ -1046,5 +1052,215 @@ test("every den's birds perch still", async ({ browser }) => {
     } finally {
       await context.close();
     }
+  }
+});
+
+test("the Treehouse's bluebird stands on its branch, the owl sits in its hole, and its lights glow", async ({
+  browser,
+}, info) => {
+  // The owner (8 Dec): "ánh đèn đồ đang bị lỗi ánh sáng đen, chim ngoài cửa
+  // sổ ko đậu đúng trên cây. Cú thì ko nằm trong lỗ cây". Checked in the
+  // painted den's own pixels, as a player sees it.
+  test.setTimeout(60_000);
+  const { context, page, errors } = await openAt(browser, SIZES[3], {
+    den: "tree",
+    owned: ["tree"],
+  });
+  try {
+    await expect.poll(() => shownDen(page)).toBe("tree");
+    await expect(
+      page.locator('#lobby-den [data-paint="bird"]'),
+    ).toHaveAttribute("href", /./);
+    // Every animation off, so each piece shows as drawn.
+    await page.evaluate(() =>
+      document.getAnimations().forEach((a) => a.cancel()),
+    );
+
+    /** A picture of the den's, read pixel by pixel in drawing units. */
+    const opaque = (sel: string) =>
+      page.evaluate(async (sel) => {
+        const img = document.querySelector(sel) as SVGImageElement;
+        const pic = new Image();
+        pic.src = img.href.baseVal;
+        await pic.decode();
+        const cv = document.createElement("canvas");
+        cv.width = pic.naturalWidth;
+        cv.height = pic.naturalHeight;
+        const c = cv.getContext("2d")!;
+        c.drawImage(pic, 0, 0);
+        const data = c.getImageData(0, 0, cv.width, cv.height).data;
+        const x = img.x.baseVal.value,
+          y = img.y.baseVal.value,
+          k = img.width.baseVal.value / cv.width;
+        // The lowest opaque row, and where along it the pixels are.
+        for (let row = cv.height - 1; row >= 0; row--) {
+          const xs: number[] = [];
+          for (let col = 0; col < cv.width; col++)
+            if (data[(row * cv.width + col) * 4 + 3] > 60) xs.push(col);
+          if (xs.length)
+            return {
+              bottom: y + (row + 1) * k,
+              x: x + ((xs[0] + xs[xs.length - 1]) / 2 + 0.5) * k,
+            };
+        }
+        return null;
+      }, sel);
+
+    // 1. The bird's feet end on the branch's top half (the painted branch
+    // is about 4 wide), never in the air or down past it.
+    const feet = await opaque('#lobby-den [data-paint="bird"]');
+    expect(feet).not.toBeNull();
+    let lo = 0,
+      hi = 1;
+    for (let i = 0; i < 40; i++) {
+      const mid = (lo + hi) / 2;
+      // x falls from the branch's start to its end.
+      if (branchAt(mid).x > feet!.x) lo = mid;
+      else hi = mid;
+    }
+    const line = branchAt(lo).y;
+    expect(feet!.x).toBeLessThan(TREE_BRANCH[0][0]);
+    expect(feet!.x).toBeGreaterThan(TREE_BRANCH[3][0]);
+    expect(
+      feet!.bottom - line,
+      `feet end at y ${feet!.bottom.toFixed(1)}, the branch's middle at ${line.toFixed(1)}`,
+    ).toBeLessThanOrEqual(1);
+    expect(feet!.bottom - line).toBeGreaterThanOrEqual(-3);
+
+    // 2. The owl inside its hole: just past the hole's edge, all round its
+    // lower half, is the dark rim, never the owl's light feathers.
+    const ring = await page.evaluate(async (H) => {
+      const imgs = [
+        ...document.querySelectorAll<SVGImageElement>("#lobby-den image"),
+      ].filter((img) => {
+        const x = img.x.baseVal.value,
+          y = img.y.baseVal.value;
+        return (
+          !img.closest(".den-m") &&
+          x <= H.cx - H.rx - 9 &&
+          x + img.width.baseVal.value >= H.cx + H.rx + 9 &&
+          y <= H.cy - H.ry - 9 &&
+          y + img.height.baseVal.value >= H.cy + H.ry + 9
+        );
+      });
+      // The last such picture is the one on top: the hollow's.
+      const img = imgs[imgs.length - 1];
+      if (!img) return null;
+      const pic = new Image();
+      pic.src = img.href.baseVal;
+      await pic.decode();
+      const cv = document.createElement("canvas");
+      cv.width = pic.naturalWidth;
+      cv.height = pic.naturalHeight;
+      const c = cv.getContext("2d")!;
+      c.drawImage(pic, 0, 0);
+      const kx = cv.width / img.width.baseVal.value,
+        ky = cv.height / img.height.baseVal.value;
+      const out: { deg: number; lum: number }[] = [];
+      for (let deg = 5; deg <= 175; deg += 5) {
+        const a = (deg * Math.PI) / 180;
+        // Just past the hole's edge, on the rim.
+        const x = H.cx + Math.cos(a) * (H.rx + 2.5),
+          y = H.cy + Math.sin(a) * (H.ry + 2.5);
+        const p = c.getImageData(
+          Math.round((x - img.x.baseVal.value) * kx),
+          Math.round((y - img.y.baseVal.value) * ky),
+          1,
+          1,
+        ).data;
+        out.push({ deg, lum: 0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2] });
+      }
+      return out;
+    }, TREE_HOLLOW);
+    expect(ring, "no picture holds the owl's hollow").not.toBeNull();
+    // The rim is #6b4528 (luminance about 75, shaded either way); the owl is
+    // #a7845f (about 136).
+    for (const p of ring!)
+      expect(p.lum, `the owl past its hole at ${p.deg}°`).toBeLessThan(105);
+
+    // 3. Every string light and firefly jar glows: the wall right round it
+    // is brighter than the wall farther out, never a dark halo.
+    // Only the den shows for this picture (the cards and the bar stand
+    // over some lights).
+    await page.addStyleTag({
+      content:
+        "body * { visibility: hidden !important } #lobby-den, #lobby-den * { visibility: visible !important }",
+    });
+    const shot = await page.screenshot();
+    // Every light the drawing has (a glow circle), wherever painting put it.
+    const lights = [
+      ...tree().matchAll(
+        /<circle[^>]*cx="([\d.]+)" cy="([\d.]+)" r="(\d+)" fill="url\(#den-glow\)"/g,
+      ),
+    ]
+      .map((m) => [Number(m[1]), Number(m[2]), Number(m[3])])
+      // The room's lights, not the sun in the window's view (inside its
+      // frame).
+      .filter(
+        ([x, y, r]) =>
+          r >= 30 &&
+          Math.hypot(
+            x - (TREE_VIEW.x + TREE_VIEW.w / 2),
+            y - (TREE_VIEW.y + TREE_VIEW.h / 2),
+          ) >
+            TREE_VIEW.w / 2 + 24,
+      );
+    expect(lights.length).toBeGreaterThanOrEqual(13);
+    const halos = await page.evaluate(
+      async ({ png, lights }) => {
+        const pic = new Image();
+        pic.src = `data:image/png;base64,${png}`;
+        await pic.decode();
+        const cv = document.createElement("canvas");
+        cv.width = pic.naturalWidth;
+        cv.height = pic.naturalHeight;
+        const c = cv.getContext("2d")!;
+        c.drawImage(pic, 0, 0);
+        const scale = cv.width / innerWidth;
+        const svg = document.querySelector("#lobby-den > svg") as SVGSVGElement;
+        const m = svg.getScreenCTM()!;
+        const lum = (x: number, y: number) => {
+          const p = c.getImageData(
+            Math.round(x * scale),
+            Math.round(y * scale),
+            1,
+            1,
+          ).data;
+          return 0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2];
+        };
+        /** Mean luminance on a ring round a point, in drawing units. */
+        const around = (cx: number, cy: number, r: number) => {
+          let sum = 0,
+            count = 0;
+          for (let deg = 0; deg < 360; deg += 15) {
+            const a = (deg * Math.PI) / 180;
+            const p = new DOMPoint(
+              cx + Math.cos(a) * r,
+              cy + Math.sin(a) * r,
+            ).matrixTransform(m);
+            if (p.x < 0 || p.y < 0 || p.x >= innerWidth || p.y >= innerHeight)
+              return null;
+            sum += lum(p.x, p.y);
+            count++;
+          }
+          return sum / count;
+        };
+        return lights
+          .map(([cx, cy, r]) => ({
+            at: [cx, cy],
+            near: around(cx, cy, r * 0.6),
+            far: around(cx, cy, r * 1.4),
+          }))
+          .filter((h) => h.near !== null && h.far !== null);
+      },
+      { png: shot.toString("base64"), lights },
+    );
+    expect(halos.length, "lights on screen").toBeGreaterThanOrEqual(6);
+    for (const h of halos)
+      expect(h.near!, `the light at ${h.at}`).toBeGreaterThan(h.far!);
+    await snap(page, info, "lobby-den-tree-perch-owl-lights");
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
   }
 });

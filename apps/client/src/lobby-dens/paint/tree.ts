@@ -6,7 +6,7 @@
  * cotton cloud that drifts. The branch, its leaves and the bluebird stay
  * drawn over it (painted with the rest of the den).
  */
-import { TREE_BIRD, TREE_CLOUD, TREE_VIEW } from "../dens/tree";
+import { TREE_BIRD, TREE_BIRD_AT, TREE_CLOUD, TREE_VIEW } from "../dens/tree";
 import type { DenPaint } from "../paint-kit";
 import {
   cumulus,
@@ -80,7 +80,17 @@ const TREE: DenPaint = {
   bird: {
     ...TREE_BIRD,
     dense: 3,
-    paint: (c) => perched(c, 487, 312, 1.1, "#3f86cf", "#f3e8d4", "#f0b640"),
+    // Its feet on the branch: placed from the branch (dens/tree.ts).
+    paint: (c) =>
+      perched(
+        c,
+        TREE_BIRD_AT.x,
+        TREE_BIRD_AT.y,
+        TREE_BIRD_AT.s,
+        "#3f86cf",
+        "#f3e8d4",
+        "#f0b640",
+      ),
   },
 };
 export default TREE;
