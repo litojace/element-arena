@@ -209,6 +209,12 @@ test("pvp round", async ({ browser }) => {
   // The game, for the camera's view each frame (below).
   const game =
     "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
+  // A spectator's result in a duel or a 2v2 is no side's: the game would
+  // head it from "me" ("GG. Good fight.", "Victory!"). The film heads it
+  // with the winner, as the game's free-for-all does ("KAIRO TAKES THE
+  // DUEL"), and hides the scoreline that puts "You" on its left.
+  const result = "// Scoreline: your side on the left, always.";
+  const neutral = `if (window.__promoSpectate && !isFfa()) { const w = state.players.filter((p) => (isTeams() ? p.team === state.winnerTeam : p.id === state.winner)).map((p) => escape(p.name)); heading = w.join(" & ") + (w.length > 1 ? " take the " : " takes the ") + (isTeams() ? "2v2" : "duel"); } ${result}`;
   await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
     const response = await route.fetch();
     const body = await response.text();
@@ -217,6 +223,7 @@ test("pvp round", async ({ browser }) => {
     expect(body.split(fill).length, "the desktop's court camera").toBe(2);
     expect(body.split(count).length, "the free-for-all's label").toBe(2);
     expect(body.split(game).length, "the game's start").toBe(2);
+    expect(body.split(result).length, "the result's scoreline").toBe(2);
     await route.fulfill({
       response,
       body: body
@@ -227,11 +234,14 @@ test("pvp round", async ({ browser }) => {
         )
         .replace(fill, "const fill = !window.__promoWhole && desktopFill(")
         .replace(count, 't("hub.mode.ffa")')
-        .replace(game, `window.__edgeGame = gameInstance; ${game}`),
+        .replace(game, `window.__edgeGame = gameInstance; ${game}`)
+        .replace(result, neutral),
     });
   });
   if (phone || seat)
     await page.addInitScript(() => ((window as any).__promoSeat = true));
+  if (spectate)
+    await page.addInitScript(() => ((window as any).__promoSpectate = true));
   if (!phone)
     await page.addInitScript(() => ((window as any).__promoWhole = true));
   await page.clock.install();
@@ -248,7 +258,8 @@ test("pvp round", async ({ browser }) => {
   // snapshot without "me" is not drawn): its card and rows stay hidden.
   if (spectate)
     await page.addStyleTag({
-      content: ".rv-card.me, tr.me, li.me { display: none !important; }",
+      content:
+        ".rv-card.me, tr.me, li.me, .result-score { display: none !important; }",
     });
   await page.addStyleTag({
     content: phone
