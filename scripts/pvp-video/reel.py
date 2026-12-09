@@ -110,6 +110,12 @@ WHOLE_MASTER = bool(meta.get("whole")) and bool(VIEWS)
 # they are spread, closer as they meet. SPLIT=1 instead cuts two windows
 # side by side when there are two fights far apart.
 SPLIT = WHOLE_MASTER and bool(os.environ.get("SPLIT"))
+# No zoom (owner, 9 Dec: "ko nên zoom vô nữa để nguyên full screen"): the
+# device's whole screen in play too, the game's own score bar and all, in a
+# window of the screen's shape. ZOOM=1 brings back the window that zooms.
+ZOOM = WHOLE_MASTER and bool(os.environ.get("ZOOM"))
+if WHOLE_MASTER and not SPLIT and not ZOOM:
+    WIN_H = round(WIN_W * vp["height"] / vp["width"]) // 2 * 2
 if WHOLE_MASTER:
     PANE_H, PANE_GAP = 500, 12
     DY = 0
@@ -753,6 +759,10 @@ _fade = {"kind": None, "last": None, "from": None, "at": 0}
 def view_whole(img, f):
     """The window at frame f from a whole-court master, crossfading for a
     moment when the layout changes (the cards, one window, two)."""
+    if not ZOOM and not SPLIT:
+        # The whole screen, edge to edge (the court runs under the side
+        # insets, where nothing else is drawn).
+        return img.resize((WIN_W, WIN_H), Image.LANCZOS)
     tile = layout_tile(img, f)
     kind = plan[min(f, len(plan) - 1)][0]
     if _fade["kind"] is not None and kind != _fade["kind"]:

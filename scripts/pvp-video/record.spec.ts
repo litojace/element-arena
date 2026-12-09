@@ -80,6 +80,11 @@ const FILM = `
 `;
 /** An iPhone Pro Max held sideways (points) and its safe areas. */
 const PRO_MAX = { left: 62, right: 62, bottom: 21, top: 0 };
+// IPAD=1 with VIEW=phone: an iPad held sideways (an 11-inch iPad Air,
+// 1180 x 820), touch, its home bar's inset at the bottom (owner, 9 Dec:
+// "thử đổi qua quay trên giao diện ipad").
+const IPAD = !!process.env.IPAD;
+const INSETS = IPAD ? { left: 0, right: 0, bottom: 20, top: 0 } : PRO_MAX;
 
 test("pvp round", async ({ browser }) => {
   test.setTimeout(4 * 3600_000);
@@ -160,7 +165,9 @@ test("pvp round", async ({ browser }) => {
           process.env.VIEWPORT.split("x").map(Number),
         )
       : phone
-        ? { width: 956, height: 440 }
+        ? IPAD
+          ? { width: 1180, height: 820 }
+          : { width: 956, height: 440 }
         : { width: 1600, height: 900 },
     deviceScaleFactor: SCALE,
     isMobile: phone,
@@ -247,7 +254,7 @@ test("pvp round", async ({ browser }) => {
     await page.addInitScript(() => ((window as any).__promoWhole = true));
   await page.clock.install();
   await openHub(page);
-  if (phone) await setInsets(page, PRO_MAX);
+  if (phone) await setInsets(page, INSETS);
   await page.evaluate(
     (mode) => (window as any).__room("pvp", { mode, phase: "playing" }),
     meta.mode ?? "ffa",
@@ -433,7 +440,7 @@ test("pvp round", async ({ browser }) => {
             : seat === undefined
               ? null
               : Number(seat),
-        insets: phone ? PRO_MAX : null,
+        insets: phone ? INSETS : null,
         // A spectator's master (no "YOU"), and one of the whole court with
         // no camera, which reel.py cuts its own windows from.
         spectate,
