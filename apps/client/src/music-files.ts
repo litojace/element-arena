@@ -44,6 +44,20 @@ export const MUSIC_TRACKS: Record<MusicTheme, MusicTrack> = {
   draw: { url: drawUrl, loop: false, gain: 0.343 },
 };
 
+/**
+ * The order the recordings decode in at launch: the Lobby's first (it
+ * plays under the title screen and the Lobby), then a duel's music, the
+ * results, the raid and the Spire.
+ */
+export const WARM_ORDER: readonly MusicTheme[] = [
+  "lobby",
+  "pvp",
+  "victory",
+  "defeat",
+  "draw",
+  "raid",
+  "spire",
+];
 /** Downloads a recording; null turns the recordings off (no music). */
 export type MusicFetcher = ((url: string) => Promise<ArrayBuffer>) | null;
 const fetchBytes: MusicFetcher = async (url) => {
@@ -53,11 +67,10 @@ const fetchBytes: MusicFetcher = async (url) => {
 };
 
 /**
- * The recordings, fetched and decoded when they are about to play. They
- * decode at 32 kHz (DECODE_RATE), where a three-minute song takes about
- * 46 MB, and only the Lobby's, the results' (small) and one other
- * background's are kept: the battle's last track is dropped when another
- * one loads.
+ * The recordings, fetched and decoded at launch, the Lobby's first, and
+ * kept (audio.ts warm; owner, 9 Dec: the new music ready at once). They
+ * decode at 32 kHz (DECODE_RATE): all seven take 188 MB, measured
+ * (docs/music.md, "Loading and memory").
  *
  * One song decodes at a time: iOS's WebKit has failed and crashed decoding
  * several at once (WebKit bug 227636), and a room asks for four. A decode
@@ -133,12 +146,12 @@ export class MusicLibrary {
   settled(theme: MusicTheme) {
     return this.buffers.has(theme) || !this.on || this.failed.has(theme);
   }
+  /** The themes whose recordings are decoded. */
+  decoded() {
+    return [...this.buffers.keys()];
+  }
   private keep(theme: MusicTheme, buffer: AudioBuffer) {
     this.failed.delete(theme);
-    if (theme !== "lobby" && !isResultTheme(theme))
-      for (const other of [...this.buffers.keys()])
-        if (other !== "lobby" && !isResultTheme(other))
-          this.buffers.delete(other);
     this.buffers.set(theme, buffer);
   }
 }

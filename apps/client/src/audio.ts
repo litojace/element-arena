@@ -1,6 +1,7 @@
 import {
   MUSIC_TRACKS,
   MusicLibrary,
+  WARM_ORDER,
   isResultTheme,
   type MusicTheme,
 } from "./music-files";
@@ -106,9 +107,31 @@ export class AudioManager {
     document.addEventListener("visibilitychange", foreground, { signal });
     window.addEventListener("pageshow", foreground, { signal });
     window.addEventListener("focus", foreground, { signal });
-    // The Lobby's recording downloads at once; the rest when about to play.
-    if (this.music > 0) void this.tracks.fetch(this.theme).catch(() => {});
     this.unlock();
+    this.warm();
+  }
+  /**
+   * Every recording, from launch: the Lobby's first, then the rest one at
+   * a time in the background, and kept, so no scene waits for its song
+   * (owner, 9 Dec). Without an audio context yet, they download.
+   */
+  private warm() {
+    if (this.music <= 0) return;
+    const ctx = this.context;
+    if (!ctx) {
+      for (const theme of WARM_ORDER)
+        void this.tracks.fetch(theme).catch(() => {});
+      return;
+    }
+    void this.tracks.load(ctx, "lobby").then(() => {
+      // (A Lobby's song that failed is asked for again by begin.)
+      for (const theme of WARM_ORDER)
+        if (theme !== "lobby") void this.tracks.load(ctx, theme);
+    });
+  }
+  /** The themes whose recordings are decoded (for the visual tests). */
+  decoded() {
+    return this.tracks.decoded();
   }
   /**
    * Fetch and decode recordings a scene is about to play (a match's from
@@ -439,7 +462,10 @@ export class AudioManager {
     localStorage.setItem(`arena-${kind}`, String(value));
     if (kind === "music") {
       this.updateMusicGain();
-      if (value > 0) this.resumeMusic();
+      if (value > 0) {
+        this.warm();
+        this.resumeMusic();
+      }
     } else {
       this.ambience?.setLevel(this.ambienceLevel());
       if (this.sfxBus && this.context)

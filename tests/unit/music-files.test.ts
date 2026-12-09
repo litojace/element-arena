@@ -2,7 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { existsSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { AudioManager } from "../../apps/client/src/audio";
-import { MUSIC_TRACKS, MusicLibrary } from "../../apps/client/src/music-files";
+import {
+  MUSIC_TRACKS,
+  MusicLibrary,
+  WARM_ORDER,
+} from "../../apps/client/src/music-files";
 import { matchMusic } from "../../apps/client/src/battle-music";
 import type { MusicTheme } from "../../apps/client/src/music-files";
 import type { Snapshot } from "@arena/shared";
@@ -341,7 +345,7 @@ describe("playing the recordings", () => {
     expect(most).toBe(1);
     expect(audio.prepared(matchMusic({} as Snapshot))).toBe(true);
   });
-  it("keeps the Lobby's and one battle track decoded", async () => {
+  it("keeps every song decoded", async () => {
     const { net, ctx } = manager();
     const library = new MusicLibrary(net.fetcher);
     for (const theme of ["lobby", "pvp", "raid"] as const) {
@@ -349,9 +353,30 @@ describe("playing the recordings", () => {
       await net.finish(theme);
       await loading;
     }
-    expect(library.ready("lobby")).toBeTruthy();
-    expect(library.ready("pvp")).toBe(undefined);
-    expect(library.ready("raid")).toBeTruthy();
+    for (const theme of ["lobby", "pvp", "raid"] as const)
+      expect(library.ready(theme), theme).toBeTruthy();
+  });
+  it("decodes every song from launch, the Lobby's first, then the rest one at a time", async () => {
+    const { audio, net, ctx } = manager();
+    const order: string[] = [];
+    const decode = ctx.decodeAudioData;
+    ctx.decodeAudioData = (data, resolve, reject) => {
+      order.push(new TextDecoder().decode(data));
+      return decode(data, resolve, reject);
+    };
+    // Only the Lobby's is asked for until it is decoded.
+    expect(net.fetched("lobby")).toBe(1);
+    expect(net.fetched("spire")).toBe(0);
+    await net.finish("lobby");
+    expect(playing(ctx)).toEqual(["lobby"]);
+    for (const theme of WARM_ORDER) expect(net.fetched(theme), theme).toBe(1);
+    for (const theme of WARM_ORDER.slice(1)) await net.finish(theme);
+    expect(order).toEqual([...WARM_ORDER]);
+    expect(audio.decoded().sort()).toEqual([...WARM_ORDER].sort());
+    // A match then waits for nothing, and nothing is fetched again.
+    expect(audio.prepared(matchMusic({} as Snapshot))).toBe(true);
+    audio.prepare(matchMusic({} as Snapshot));
+    for (const theme of WARM_ORDER) expect(net.fetched(theme), theme).toBe(1);
   });
   it("retires the last theme's recording after the crossfade", async () => {
     const { audio, net, ctx } = manager();

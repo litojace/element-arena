@@ -173,6 +173,7 @@ import { raidTargets } from "./raid-targets";
 import { prismatailAim } from "./prismatail-controls";
 import { dreamRuneKey } from "./somnara-controls";
 import { battleMusic, matchMusic } from "./battle-music";
+import { WARM_ORDER } from "./music-files";
 import { closeOnOutsideTap, setDialogContent } from "./dialog";
 import { updateMenuShell } from "./menu-shell";
 import { parse, patch } from "./ui/patch";
@@ -412,7 +413,11 @@ import {
   waitForServer,
   onServerStartupRetry,
 } from "./server-connection";
-import { startStartupCurtain, type StartupStage } from "./startup-curtain";
+import {
+  curtainWaitsForMusic,
+  startStartupCurtain,
+  type StartupStage,
+} from "./startup-curtain";
 import "./ui/tokens.css";
 import "./style.css";
 import "./ui/components.css";
@@ -634,6 +639,11 @@ import { applyUiTheme } from "./ui-theme";
 void applyUiTheme();
 const audio = new AudioManager();
 audio.start();
+// The Lobby opens to its song: the curtain over it waits for the decode.
+curtainWaitsForMusic(() => audio.prepared(["lobby"]));
+// Which songs are decoded, for the visual tests (startup-curtain.spec.ts).
+(window as unknown as Record<string, unknown>).__arenaMusic = () =>
+  audio.decoded();
 const allAbilities = new Map(
   Object.values(CHARACTERS)
     .flatMap((c) => [c.basic, ...c.skills])
@@ -12075,7 +12085,9 @@ function arenaLoading(s: Snapshot) {
  */
 function matchWarm(s: Snapshot) {
   if (!scene) return true;
-  const music = matchMusic(s);
+  // The match's songs, and every other one still decoding from launch
+  // (audio.ts warm): none may decode in the fight.
+  const music = [...new Set([...matchMusic(s), ...WARM_ORDER])];
   const tuned = audio.prepared(music);
   // (Asked again each time is one request: a load on its way is shared,
   // and one that failed counts as prepared until the next room.)

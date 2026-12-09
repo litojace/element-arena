@@ -124,6 +124,91 @@ test("the hub is first seen complete: saved fighter, coins and profile", async (
   }
 });
 
+test("the Lobby opens to its song: the curtain waits for its decode", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(String(e)));
+    await page.addInitScript(() => {
+      localStorage.setItem("ea-hub-scene", "lobby");
+      // The first song decoded at launch (the Lobby's) takes 3 s, as on a
+      // slow phone: longer than the scene takes to settle.
+      const w = window as any;
+      for (const proto of [
+        w.BaseAudioContext?.prototype,
+        w.OfflineAudioContext?.prototype,
+      ]) {
+        if (!proto?.decodeAudioData || proto.__slowed) continue;
+        proto.__slowed = true;
+        const decode = proto.decodeAudioData;
+        proto.decodeAudioData = function (
+          data: ArrayBuffer,
+          ok?: (b: AudioBuffer) => void,
+          fail?: (e: unknown) => void,
+        ) {
+          const first = !w.__decodes;
+          w.__decodes = (w.__decodes ?? 0) + 1;
+          const wait = (ms: number) =>
+            new Promise((done) => setTimeout(done, ms));
+          const result = (decode.call(this, data) as Promise<AudioBuffer>).then(
+            async (buffer) => {
+              if (first) await wait(3000);
+              return buffer;
+            },
+          );
+          result.then(ok, fail);
+          return result;
+        };
+      }
+      // Every uncovered frame of the hub: was the Lobby's song decoded?
+      w.__uncoveredMusic = [];
+      const sample = () => {
+        const curtain = document.getElementById("server-startup");
+        const covered =
+          !!document.getElementById("app-boot") ||
+          (!!curtain && !curtain.classList.contains("is-leaving"));
+        if (
+          !covered &&
+          document.getElementById("lobby-fighter-name") &&
+          !document.body.classList.contains("gate-active")
+        )
+          w.__uncoveredMusic.push(
+            ((w.__arenaMusic?.() ?? []) as string[]).includes("lobby"),
+          );
+        requestAnimationFrame(sample);
+      };
+      requestAnimationFrame(sample);
+    });
+    await page.goto("/");
+    await connectUntilUncovered(page);
+    const seen = (await page.evaluate(
+      () => (window as any).__uncoveredMusic,
+    )) as boolean[];
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen.every(Boolean)).toBe(true);
+    // The rest decode after it, in the background.
+    await expect
+      .poll(
+        () =>
+          page.evaluate(
+            () => ((window as any).__arenaMusic() as string[]).length,
+          ),
+        { timeout: 30_000 },
+      )
+      .toBe(7);
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
 // The curtain's own words in Vietnamese and Spanish, in Poster's fonts
 // (docs/ui-themes.md, "Fonts: no fallback"): server-connection.css loads
 // only Anton's and Archivo's Latin halves before the theme is on the page,
