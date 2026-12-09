@@ -3,8 +3,9 @@
  * with brass nail covers, a carved wave transom over glowing shoji screens
  * (wooden kick plates, bamboo shadows) between dark pillars. In the middle
  * a plaster alcove with a natural post holds a hanging scroll: an ensō
- * circle and a red seal on a gold mount, a vase with a
- * blossom sprig on its raised floor. Red lanterns hang from the lintel; on
+ * circle and a red seal on a gold mount, an ikebana of cherry in a
+ * two-glaze vase on a lacquered board on its raised floor. Red lanterns
+ * hang from the lintel; on
  * the left a floor rack of bokken with two staffs leaning on the pillar, on
  * the right a bonsai on a low stand with an incense burner, and one screen
  * slid open on the garden: a stone lantern with a bird, a blossom tree and
@@ -247,9 +248,33 @@ export default function dojo() {
 <path d="M776 200v28M824 200v28" stroke="#c9b98a" stroke-width="7"/><path d="M772 200v28M780 200v28M820 200v28M828 200v28M772 228h8M820 228h8" ${K} stroke-width="1.5"/>
 ${enso}<rect x="830" y="318" width="10" height="12" fill="${HOT}"/><rect x="832.5" y="320.5" width="5" height="7" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"/>
 <rect x="728" y="192" width="144" height="10" rx="3" class="wo2" ${K} stroke-width="3"/><rect x="730" y="372" width="140" height="12" rx="4" class="wo2" ${K} stroke-width="3"/><path d="M718 370h12v16h-12ZM870 370h12v16h-12Z" fill="${INK}"/><path d="M718 372h12M870 372h12" stroke="${GOLD}" stroke-width="2.5"/>`;
-  const vase = `<g transform="translate(972 426)">${shadow(0, 0, 22, 4)}<path d="M-12 0c-8-8-8-24 0-32 2-4 2-8 0-12h24c-2 4-2 8 0 12 8 8 8 24 0 32Z" fill="#9cc9b4" ${K} stroke-width="3"/><path d="M-6 -6c-4-6-4-16 0-22" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
-<path d="M0 -44c-2-26 6-48 22-70M2 -60c-10-12-24-18-38-18" fill="none" ${K} stroke-width="6" stroke-linecap="round"/><path d="M0 -44c-2-26 6-48 22-70M2 -60c-10-12-24-18-38-18" fill="none" stroke="#5a3a24" stroke-width="3" stroke-linecap="round"/>
-<path d="M10 -84c10-4 18 0 20 8-10 2-16 0-20-8Z" fill="#7cc46a" ${K} stroke-width="2"/>${blossom(22, -114, 0.9)}${blossom(-36, -78, 0.8)}${blossom(12, -94, 0.7)}</g>`;
+  // The alcove's flowers (owner, 9 Dec: "thiết kế chậu hoa đẹp hơn"): an
+  // ikebana of cherry in a two-glaze vase, indigo under a celadon glaze run
+  // down from the lip, a gold kintsugi seam, a stamped blossom; it stands
+  // on a lacquered board. Two branches in the classic asymmetry, one tall
+  // and leaning right, one low and reaching left, with open flowers, buds
+  // and new leaves, and two petals fallen on the board.
+  const bud = (x: number, y: number, a: number) =>
+    `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M0 0c-4-3-4-9 0-12 4 3 4 9 0 12Z" fill="#f7a8bf" ${K} stroke-width="1.5"/><path d="M-2.5-1.5 0 2l2.5-3.5" fill="#7cc46a" ${K} stroke-width="1.2" stroke-linejoin="round"/></g>`;
+  const leafAt = (x: number, y: number, a: number, s = 1) =>
+    `<path transform="translate(${x} ${y}) rotate(${a}) scale(${s})" d="M0 0c5-6 14-7 20-3-5 6-14 7-20 3Z" fill="#8fd07a" ${K} stroke-width="1.6"/>`;
+  const BRANCH =
+    "M0 -64c0-12 4-22 12-32s14-26 14-40M-2 -64c-10-4-22-6-32-4s-20 2-28-4M12 -96c8-2 16-6 20-14";
+  const vase = `<g transform="translate(972 424)">${shadow(0, 2, 34, 4)}
+<path d="M-32 -2c0-5 4-7 9-7h46c5 0 9 2 9 7v2h-64Z" fill="#5b2a1f" ${K} stroke-width="3" stroke-linejoin="round"/><path d="M-26 -6h52" stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-linecap="round"/>
+${petal(-22, -10, 30, 0.75)}${petal(23, -10, 150, 0.7, true)}
+<path d="M-9 -9h18l-1 -4h-16Z" fill="#2b3f66" ${K} stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M-8 -13c-12-4-17-14-16-24 1-8 7-13 14-15 2-3 2-6 0-9l-3-4h26l-3 4c-2 3-2 6 0 9 7 2 13 7 14 15 1 10-4 20-16 24Z" fill="#3a5a92" ${K} stroke-width="3" stroke-linejoin="round"/>
+<path d="M-11 -65h22l-3 4c-2 3-2 6 0 9 6 2 11 5 13 10-4 5-6-1-9 3-3 5-6-3-9 1s-5 6-8 1c-3-4-5 3-9-1-3-3-6 3-10-1 2-6 7-11 13-13 2-3 2-6 0-9Z" fill="#9fd3bd"/>
+<path d="M-11 -65h22l-3 4c-2 3-2 6 0 9 7 2 13 7 14 15 1 10-4 20-16 24h-16c-12-4-17-14-16-24 1-8 7-13 14-15 2-3 2-6 0-9Z" fill="none" ${K} stroke-width="3" stroke-linejoin="round"/>
+<path d="M-12 -66h24" ${K} stroke-width="3" stroke-linecap="round"/>
+<path d="M-17 -40c-2 7 0 15 5 20" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/><path d="M-4 -60v6" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>
+<path d="M12 -45c-3 4 1 7-1 11s2 6 0 11" fill="none" stroke="${GOLD}" stroke-width="1.6" stroke-linecap="round"/>
+<g transform="translate(-2 -30) scale(.55)" opacity=".85">${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-7" rx="4.5" ry="7" fill="#dfe9f7" transform="rotate(${a})"/>`).join("")}<circle r="3" fill="${GOLD}"/></g>
+<path d="${BRANCH}" fill="none" ${K} stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="${BRANCH}" fill="none" stroke="#5a3a24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+${leafAt(6, -78, -40)}${leafAt(-44, -66, 150, 0.85)}${leafAt(26, -124, -70, 0.8)}
+${bud(34, -110, 40)}${bud(-62, -69, -70)}${bud(22, -140, 10)}
+${blossom(24, -138, 0.95)}${blossom(14, -100, 0.8)}${blossom(-36, -70, 0.85)}${blossom(-56, -72, 0.6)}${blossom(4, -66, 0.55)}</g>`;
 
   // Pillars (one natural, by the alcove), the lintel, its brass caps.
   const pillar = (x: number) =>
