@@ -130,7 +130,18 @@ const lines: Lines<typeof hub> = {
   "hub.pick.fighters": "캐릭터",
   "hub.pick.range.close": "근거리 공격",
   "hub.pick.range.long": "원거리 공격",
-  "hub.modes.roulette.party": "내 파티, 랜덤 캐릭터 · 빈자리는 AI",
+  "hub.modes.roulette.party": "내 파티, 랜덤 캐릭터 · AI는 선택",
+  "hub.modes.roulette.party4": "4인 파티, 랜덤 캐릭터",
+  "hub.modes.tag.2to4": "2~4명",
+  "hub.modes.roulette.ask.title": "우리끼리? 봇도 같이?",
+  "hub.modes.roulette.ask.two":
+    "우리끼리 = 1대1, 라운드마다 랜덤 캐릭터. 봇 채우기 = 봇 둘이 들어와 4인 개인전!",
+  "hub.modes.roulette.ask.three":
+    "우리끼리 = 3인 개인전, 라운드마다 랜덤 캐릭터. 봇 채우기 = 봇 하나가 들어와 4명!",
+  "hub.modes.roulette.us": "우리끼리",
+  "hub.modes.roulette.bots": "봇 채우기",
+  "hub.pick.roulette.textUs":
+    "라운드마다 모두 랜덤 캐릭터를 받아요. AI 없이 우리끼리!",
   "hub.pick.roulette.title": "랜덤 캐릭터",
   "hub.pick.roulette.text":
     "라운드마다 모두 랜덤 캐릭터를 받아요. 모두 준비되면 빈자리는 AI가 채워요.",

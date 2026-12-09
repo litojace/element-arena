@@ -68,7 +68,7 @@ The owner asked for these on 5 Dec 2026 (in Vietnamese) and approved them after 
 
 ## Roulette
 
-A free-for-all with the existing `random` rule ("Fighter roulette"). Building on that rule, instead of adding a second mechanism, also meant no balance work of its own: rooms are always filled to 4, so `FFA_TUNING` applies to whoever the roll gives.
+A free-for-all with the existing `random` rule ("Fighter roulette"). Building on that rule, instead of adding a second mechanism, also meant no balance work of its own: a room filled to 4 uses `FFA_TUNING` for whoever the roll gives, and a party's "Just us" room of three or two uses `FFA_THREE_TUNING` or `DUEL_TUNING` (`modeFactor` reads the mode and the fighters seated, whatever the rule).
 
 **What players get.**
 
@@ -82,8 +82,16 @@ A free-for-all with the existing `random` rule ("Fighter roulette"). Building on
 - Bots fill the empty seats after `QUICK_FILL_MS`, as for 2v2 and free-for-all.
 - It starts as soon as the group is seated, with no pick room.
 
-**With a party.** `create {mode: "ffa", random: true}` makes a private room with the rule. Once everyone in it is ready, bots (Hard) take the empty seats, and it counts as a bot match from then on.
+**With a party.** `create {mode: "ffa", random: true}` makes a private room with the rule. Once everyone in it is ready, bots (Hard) take the empty seats, and it counts as a bot match from then on. Its pick room shows "Bot · Joins when you're all ready" in the empty seats (`Snapshot.botsFill`; a listed Roulette room keeps its seats open for whoever comes first).
+
+**Just us, or bots? (owner, 9 Dec 2026).** Friends asked to play Roulette two or three without bots. A party of two or three that taps Roulette on PLAY's Party tab gets one question in the cards' place, built as the Invite note: **Just us** (gold, the main action and the default, focused first) or **Fill with bots** (`--mode-bots`, the bots' colour). The × closes it, as anywhere; a party of four never gets the question (no seat is left).
+
+- Just us sends `create {random: true, fill: false}`: two friends get a **1v1 Roulette** (`mode: "duel"`: best of five, the duel's courts, `DUEL_TUNING`, the HUD's "BO5"), three a **Free-for-all of three** (`FFA_THREE_TUNING`). No bot ever takes a seat (`noBots` in `server.ts`); the line in the room says "No bots: just your crew".
+- Fill with bots sends what it always did (`mode: "ffa"`, no `fill`). Older apps send that too, so they keep today's behaviour.
+- `fill: false` needs `random` and an unlisted room; a Roulette duel needs `fill: false`.
+- **Ranks:** a Just us room is a custom room (`customRooms`): it never moves rank, as Roulette with friends never did (bots always filled it), and friends can't trade wins in it. **Rewards:** no bots, so it pays as any match against people (20 coins a win, 10 a loss, 14 a Free-for-all loss with a round won; 130 / 80 / 100 XP), under the same 15 paid matches a day as every friend room (`arena_pvp_paid_per_day`); Golden Hour, Void Shards and streaks treat it as any match against people. Per minute that is exactly a friend room's pay, never more: the same receipt (`vsPeople`, the mode, the rounds), the same functions, the same cap.
+- **Rematch** keeps the room: same mode, same friends, still no bots. Someone leaving mid-match follows the size's rules: a 1v1 is a forfeit win for the one who stays; in a Free-for-all of three the match goes on until one is left. Back in the lobby, two left in a Free-for-all room wait for a third friend (it needs three to start), never for a bot.
 
 **Why one Roulette card.** Duel and 2v2 have no random variant. Every extra queue splits today's few players, and nobody would find a match.
 
-Tests: `tests/integration/roulette.test.ts` (queues, straight in, the clock, party rooms), `tests/visual/play-modes.spec.ts` and `tests/visual/pick-room.spec.ts`.
+Tests: `tests/integration/roulette.test.ts` (queues, straight in, the clock, party rooms), `tests/integration/roulette-just-us.test.ts` (Just us for two and three, Fill with bots, rematch, pay, ranks), `tests/visual/play-modes.spec.ts`, `tests/visual/roulette-party-room.spec.ts` and `tests/visual/pick-room.spec.ts`.

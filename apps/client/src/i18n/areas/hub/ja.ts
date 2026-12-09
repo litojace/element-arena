@@ -130,7 +130,18 @@ const lines: Lines<typeof hub> = {
   "hub.pick.fighters": "キャラ",
   "hub.pick.range.close": "近距離攻撃",
   "hub.pick.range.long": "遠距離攻撃",
-  "hub.modes.roulette.party": "パーティでランダムキャラ · 空きはAI",
+  "hub.modes.roulette.party": "パーティでランダムキャラ · AIは自由",
+  "hub.modes.roulette.party4": "4人パーティでランダムキャラ",
+  "hub.modes.tag.2to4": "2〜4人",
+  "hub.modes.roulette.ask.title": "仲間だけ？AIも入れる？",
+  "hub.modes.roulette.ask.two":
+    "仲間だけ＝1対1、毎ラウンドランダムキャラ。AIで埋める＝AIが2人入って4人乱戦！",
+  "hub.modes.roulette.ask.three":
+    "仲間だけ＝3人乱戦、毎ラウンドランダムキャラ。AIで埋める＝AIが1人入って4人に！",
+  "hub.modes.roulette.us": "仲間だけ",
+  "hub.modes.roulette.bots": "AIで埋める",
+  "hub.pick.roulette.textUs":
+    "毎ラウンド全員にランダムなキャラ。AIなし、仲間だけ！",
   "hub.pick.roulette.title": "ランダムキャラ",
   "hub.pick.roulette.text":
     "毎ラウンド全員にランダムなキャラ。全員準備OKで空きはAIが入るよ。",
