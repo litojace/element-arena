@@ -324,9 +324,19 @@ and check:
   with the ears or crest where they would really come out. It never looks
   sunk into the middle of the forehead or floating, from front, side or
   back.
+- **Design a hat for the side view first** (owner, 9 Dec: a sombrero sat
+  halfway down the head in profile, bare scalp above its brim: "đâu có
+  thuận với tự nhiên"). A hat's crown is as wide as the head where it sits
+  and covers the skull above its brim; the brim rings the head above the
+  brow, its far half behind the crown. Draw brimmed hats, caps and cone
+  hats with `hatOn` / `coneOn` (`skins/head-fit.ts`), which build them from
+  the champion's measured head outline in each view, never from one centre
+  point and a guessed width. Look at the result with
+  `npx tsx scripts/skins/contact-sheets.ts`;
+  `tests/visual/costume-fit.spec.ts` fails on scalp above a hat's brim.
 
 Details: `docs/fashion-collections.md` ("The Legendary finish",
-"Legendary headwear and props").
+"Legendary headwear and props", "A hat is worn: the side view first").
 
 ## Line weights
 

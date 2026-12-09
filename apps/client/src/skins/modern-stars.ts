@@ -1,5 +1,6 @@
 import type { CharacterId } from "@arena/shared";
 import { BACK_TRAIT, DESIGNS, backUnder, hatShape, onPole, torso, type Design, type Kit } from "./modern-designs";
+import type { HatOptions } from "./head-fit";
 
 /**
  * Stars & Stripes for the rest of the roster: every champion is a figure of
@@ -12,6 +13,19 @@ const RED = "#c8323a",
   CREAM = "#f7f1e1",
   GOLD = "#f2c14e";
 const cx = (k: Kit) => k.C + k.side * 3;
+/**
+ * The brimmed hats of the collection, worn on the head's own outline
+ * (hatOn): legend-details-stars.ts draws their bands and pins from the same.
+ * Duskveil's is threaded on its hood, whose tip comes out through the crown.
+ */
+export const STARS_HATS = {
+  auralynx: { depth: 9, rise: 19, taper: 0.76, round: 6, brim: 15 },
+  duskveil: { y: 41, rise: 19, taper: 0.76, round: 6, brim: 16, through: true },
+  coilemur: { depth: 8.5, rise: 19, taper: 0.8, round: 7, brim: 19 },
+  pangrove: { depth: 8, rise: 18, taper: 0.66, round: 5, brim: 20 },
+  lumoth: { depth: 6.5, rise: 13, taper: 0.72, round: 2.5 },
+} satisfies Partial<Record<CharacterId, HatOptions>>;
+
 function starD(x: number, y: number, r: number, n = 5, inner = 0.45) {
   let d = "";
   for (let i = 0; i < n * 2; i++) {
@@ -57,7 +71,7 @@ export const STARS: Partial<Record<CharacterId, Design>> = {
         k.lume("pulse", k.path(`M${c + s * 4} ${k.B - 8}q${s * 8} -2 ${s * 10} 4q${-s * 4} 4 ${-s * 10} 0Z`, "#ffd84a", k.ink, 0.6), 0, "#ffd84a") +
         [0, 1, 2].map((i) => k.circle(c - s * (6 - i * 3), k.T + 9 + i * 4, 0.9, "#fff3a8", "none", 0)).join(""));
     }
-    k.put("flame", hatShape(k, 30, 16, k.ht + 18, "#2a2a36", "#2a2a36", 1.5) + k.line(`M${k.hx + k.side * 2 - 18} ${k.ht + 13}Q${k.hx} ${k.ht + 10} ${k.hx + k.side * 2 + 18} ${k.ht + 13}`, RED, 2.2));
+    k.put("flame", hatShape(k, STARS_HATS.auralynx, "#2a2a36", "#2a2a36", (hat) => k.line(hat.ring(4, -0.95, 0.95), RED, 2.2)));
   },
   // Neon Diner: a diner cap and apron, and a milkshake whose neon straw glows.
   lumoth(k) {
@@ -74,12 +88,9 @@ export const STARS: Partial<Record<CharacterId, Design>> = {
         k.path(`M${mx - 5.6} ${my}q0 -3.4 3 -3.4q1 -2.6 3 -2.4q2.4 -0.4 2.8 2.2q2.8 0.4 2.4 3.6Z`, "#fff6f0", k.ink, 0.6) + k.circle(mx + 1, my - 6.6, 1.8, RED, k.ink, 0.5) + k.line(`M${mx + 1.4} ${my - 8.2}q0.6 -2 2 -2.6`, "#3f8a4f", 0.7) +
         k.lume("pulse", k.line(`M${mx - 1.6} ${my - 1}l-2.6 -11`, "#59f0ff", 1.6), 0, "#59f0ff"));
     }
-    // A soda fountain's folded paper cap, worn front to back.
-    const x = k.hx + k.side * 2,
-      y = k.ht + 14;
-    k.put("flame", k.side
-      ? k.path(`M${x - 26} ${y + 2}Q${x - 28} ${y - 9} ${x - 16} ${y - 13}L${x + 16} ${y - 13}Q${x + 28} ${y - 9} ${x + 26} ${y + 2}Q${x} ${y - 2} ${x - 26} ${y + 2}Z`, "#ffffff")
-      : k.path(`M${x - 24} ${y + 3}L${x - 19} ${y - 9}Q${x} ${y - 17} ${x + 19} ${y - 9}L${x + 24} ${y + 3}Q${x} ${y - 2} ${x - 24} ${y + 3}Z`, "#ffffff"));
+    // A soda fountain's folded paper cap, worn front to back on the crown
+    // of the head (hatOn): long from the side, narrow from the front.
+    k.put("flame", hatShape(k, STARS_HATS.lumoth, "#ffffff"));
   },
   // Film Noir: a trench coat with its belt and a fedora, and a film reel
   // badge whose sprocket holes light in a run.
@@ -98,7 +109,7 @@ export const STARS: Partial<Record<CharacterId, Design>> = {
           return k.lume("chase", k.circle(rx + Math.cos(a) * 3.4, ry + Math.sin(a) * 3.4, 1, "#fff3c4", "none", 0), i, "#fff3c4");
         }).join(""));
     }
-    k.put("flame", hatShape(k, 32, 21, k.ht + 34, "#3a3a48", "#3a3a48", 1.5) + k.line(`M${k.hx + k.side * 2 - 20} ${k.ht + 30}Q${k.hx} ${k.ht + 27} ${k.hx + k.side * 2 + 20} ${k.ht + 30}`, "#1b1b24", 2));
+    k.put("flame", hatShape(k, STARS_HATS.duskveil, "#3a3a48", "#3a3a48", (hat) => k.line(hat.ring(3.6, -0.95, 0.95), "#1b1b24", 2)));
   },
   // Rodeo Rider: a fringed vest, a competitor's number on the back and a
   // lasso of light coiled at the hip.
@@ -114,7 +125,7 @@ export const STARS: Partial<Record<CharacterId, Design>> = {
         ly = k.B - 8;
       k.put("body", k.lume("pulse", `<ellipse cx="${lx}" cy="${ly}" rx="6" ry="4" fill="none" stroke="#ffe08a" stroke-width="1.6"/><ellipse cx="${lx}" cy="${ly}" rx="4" ry="2.6" fill="none" stroke="#ffe08a" stroke-width="1.2"/>`, 0, "#ffe08a"));
     }
-    k.put("flame", hatShape(k, 30, 20, k.ht + 18, "#e8dcc4", "#d8c8a8", 1.6) + k.line(`M${k.hx + k.side * 2 - 18} ${k.ht + 13}Q${k.hx} ${k.ht + 10} ${k.hx + k.side * 2 + 18} ${k.ht + 13}`, "#6a4220", 2));
+    k.put("flame", hatShape(k, STARS_HATS.coilemur, "#e8dcc4", "#d8c8a8", (hat) => k.line(hat.ring(4, -0.95, 0.95), "#6a4220", 2)));
   },
   // Ace Pitcher: a pinstriped jersey, a ball cap and a baseball in the
   // glove whose seams glow.
@@ -233,10 +244,12 @@ export const STARS: Partial<Record<CharacterId, Design>> = {
         // Binoculars on their strap.
         k.rect(c + 1, k.B - 14, 5, 7, 1.5, "#2a2a36") + k.rect(c + 7, k.B - 14, 5, 7, 1.5, "#2a2a36"));
     }
-    const x = k.hx + k.side * 2,
-      y = k.ht + 18;
-    k.put("flame", k.path(`M${x - 46} ${y}Q${x} ${y + 8} ${x + 46} ${y}Q${x} ${y - 6} ${x - 46} ${y}Z`, "#8a6a3a") +
-      k.path(`M${x - 22} ${y - 2}Q${x - 20} ${y - 22} ${x - 8} ${y - 24}L${x} ${y - 18}L${x + 8} ${y - 24}Q${x + 20} ${y - 22} ${x + 22} ${y - 2}Z`, "#9a7a4a") + k.line(`M${x - 22} ${y - 4}Q${x} ${y - 7} ${x + 22} ${y - 4}`, "#5a3a22", 1.8));
+    // The campaign hat, worn on its leaf crown (hatOn): a Montana-pinched
+    // crown, a flat brim and a dark band.
+    k.put("flame", hatShape(k, STARS_HATS.pangrove, "#9a7a4a", "#8a6a3a", (hat) => {
+      const [l, r] = hat.edges(hat.rise - 6);
+      return k.path(`M${(l + 3).toFixed(1)} ${hat.top + 4}L${hat.x} ${hat.top + 8}L${(r - 3).toFixed(1)} ${hat.top + 4}`, "none", "#7a5a32", 1.2) + k.line(hat.ring(3.4, -0.96, 0.96), "#5a3a22", 1.8);
+    }));
   },
   // Woodstock Folk: a tie-dye shirt, a flower crown whose blooms glow and a
   // guitar on the back.
