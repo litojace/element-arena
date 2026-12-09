@@ -89,6 +89,12 @@ export function skinPieceLayer(
   if (own === "wings" && SPINNING_WINGS.has(id)) return "backpiece";
   return own;
 }
+/**
+ * Marks a piece drawn in the head's layer that is no part of the head's
+ * outline (Pyranda's sweat drop): the head-outline measure leaves it out
+ * (scripts/skins/head-shape-measure.ts).
+ */
+export const HEAD_MARK = 'data-head-mark="1"';
 export const creatureParts: CreaturePart[] = [
   "tail",
   "wings",
@@ -1162,12 +1168,13 @@ export function creatureLayers(
   if (dir === "down" && id !== "duskveil" && id !== "shadopus")
     layers.head += blush;
   // Pyranda's nervous sweat drop (or its skin's glyph: pyranda-sweat.ts), on
-  // its left temple below the ear. It goes in the ears' layer, over the head
-  // and the ears that tuck behind it (owner, 8 Dec: the ear covered it). Not
-  // in the head's: it pokes past the head's edge, and headwear is fitted to
-  // that layer's outline (head-shape.ts).
+  // its left temple below the ear. In the head's layer, over the ears that
+  // tuck behind it (owner, 8 Dec: the ear covered it), so it stays on the
+  // temple while the ears sway (owner, 9 Dec: in the ears' layer it swung
+  // off the head with them). Marked as no part of the head's outline, which
+  // headwear is fitted to (head-shape.ts): it pokes past the head's edge.
   if (dir === "down" && id === "pyranda")
-    layers.ears += pyrandaSweat(142, 82, p, look?.skin);
+    layers.head += `<g ${HEAD_MARK}>${pyrandaSweat(142, 82, p, look?.skin)}</g>`;
   if (dir === "left" || dir === "right" || dir === "up") {
     const painted = creatureProfile(id, dir, {
       palette: p,
