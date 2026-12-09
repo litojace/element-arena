@@ -4,6 +4,7 @@ import type { CreaturePart, Mood } from "./creature-design";
 import type { Palette } from "./skins/skin-art";
 import { pyrandaMarks } from "./champion-markings";
 import { pyrandaSweat } from "./skins/pyranda-sweat";
+import { tucked as tuckedPiece } from "./ear-tuck";
 export type ArticulatedFacing = "left" | "right" | "up";
 export const PROFILE_HEAD_WIDTH = 1.08;
 export const PROFILE_FACE_PARTS: CreaturePart[] = [
@@ -261,6 +262,13 @@ export function creatureProfile(
    * attacks swing.
    */
   const leftNear = direction === "left";
+  let defs = "";
+  /** A piece that tucks under the head (ear-tuck.ts), its gradient in defs. */
+  const tucked = (...args: Parameters<typeof tuckedPiece>) => {
+    const piece = tuckedPiece(...args);
+    defs += piece.defs;
+    return piece.svg;
+  };
   const body = `url(#${prefix}-body)`,
     face = `url(#${prefix}-face)`,
     pearl = `url(#${prefix}-pearl)`,
@@ -360,8 +368,14 @@ export function creatureProfile(
     e(x, y, rx, ry, p.light) +
     e(x, y + 1, rx * 0.58, ry * 0.63, p.glow) +
     e(x, y + 2, rx * 0.28, ry * 0.31, p.dark);
+  // Each stalk starts under the head, toward the ears' joint (owner, 9 Dec:
+  // it stays on the head through every sway; ear-joint.spec.ts).
   const antenna = (x: number, dx: number, top = 19) =>
-    line(`M${x} 62Q${x + dx * 0.2} 31 ${x + dx} ${top}`, p.dark, 2.3) +
+    line(
+      `M${x + (100 - x) / 2} 78L${x} 62Q${x + dx * 0.2} 31 ${x + dx} ${top}`,
+      p.dark,
+      2.3,
+    ).replace("<path", '<path data-stalk="1"') +
     [0, 1, 2, 3]
       .map((i) => {
         const t = (i + 1) / 5,
@@ -810,18 +824,28 @@ export function creatureProfile(
       ? [-1, 1]
           .map(
             (s) =>
-              path(
-                `M${100 + s * 15} 66Q${100 + s * 32} 44 ${100 + s * 47} 24L${100 + s * 33} 62Z`,
+              // The feathers close under the head (ear-tuck.ts; owner,
+              // 9 Dec).
+              tucked(
+                `M${100 + s * 15} 66Q${100 + s * 32} 44 ${100 + s * 47} 24L${100 + s * 33} 62`,
+                [100 + s * 15, 66],
+                [100 + s * 33, 62],
+                body,
               ) +
-              path(
-                `M${100 + s * 28} 67L${100 + s * 65} 40L${100 + s * 49} 69Z`,
+              tucked(
+                `M${100 + s * 28} 67L${100 + s * 65} 40L${100 + s * 49} 69`,
+                [100 + s * 28, 67],
+                [100 + s * 49, 69],
                 p.light,
               ) +
               star(100 + s * 47, 23, 4),
           )
           .join("")
-      : path(
-          "M88 64Q102 37 122 18L111 55Q131 36 145 30L125 63Q143 48 156 48L135 72Z",
+      : tucked(
+          "M88 64Q102 37 122 18L111 55Q131 36 145 30L125 63Q143 48 156 48L135 72",
+          [88, 64],
+          [135, 72],
+          body,
         ) +
         line("M99 58l20-28M116 62l24-23", p.light, 2, 0.8) +
         star(123, 19) +
@@ -1316,14 +1340,24 @@ export function creatureProfile(
     }
   }
   if (id === "glacelle") {
-    const horn = (x: number, tip: number, lean: number) =>
-      path(`M${x - 7} 60L${x + lean} ${tip}L${x + 8} 56Z`, jewel) +
-      line(
-        `M${x + lean * 0.7 - 1} ${tip + 6}L${x + 1} 52`,
-        "#ffffff",
-        1.4,
-        0.8,
+    // Each horn closes under the head (ear-tuck.ts): it tucks behind it and
+    // stays on it through every sway (owner, 9 Dec).
+    const horn = (x: number, tip: number, lean: number) => {
+      return (
+        tucked(
+          `M${x - 7} 60L${x + lean} ${tip}L${x + 8} 56`,
+          [x - 7, 60],
+          [x + 8, 56],
+          jewel,
+        ) +
+        line(
+          `M${x + lean * 0.7 - 1} ${tip + 6}L${x + 1} 52`,
+          "#ffffff",
+          1.4,
+          0.8,
+        )
       );
+    };
     const frost = (x: number, y: number) =>
       line(
         `M${x - 2.4} ${y}H${x + 2.4}M${x} ${y - 2.4}V${y + 2.4}`,
@@ -2134,5 +2168,5 @@ export function creatureProfile(
     profiles[part] =
       `<g class="profile-part profile-${part} articulated-part" data-articulated-facing="${direction}">${direction === "right" ? `<g transform="translate(200 0) scale(-1 1)">${canonical}</g>` : canonical}</g>`;
   }
-  return { layers: profiles, defs: "" };
+  return { layers: profiles, defs };
 }
