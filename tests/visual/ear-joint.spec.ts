@@ -17,7 +17,7 @@ import { profilePartOrder } from "../../apps/client/src/creature-profile";
 // front ears had been clipped to outside the head's outline, a clip baked
 // into the ears' picture, so it turned with them and left the head's line.
 //
-// Here Pyranda's head and ears are put together from the rig's own
+// Here each such champion's head and ears are put together from the rig's own
 // crops and joints (partLayout), the ears turned and stretched as far as
 // the rig sways them (springs, moves: about ±0.3 rad, up to 1.2× tall), in
 // every view, and two things are looked for at the head–ear joint:
@@ -26,10 +26,11 @@ import { profilePartOrder } from "../../apps/client/src/creature-profile";
 //    middle);
 //  - a cut ear: the edge of an ear drawn over the head, lying on the head,
 //    in a colour that is not the outline's (an outlined edge is dark).
-// (Pyranda only: other champions' ears, horns and fronds are shaped so
-// that a line from the head's middle meets them in ways these two looks
-// can't tell from a fault. What made this one, a clip in a part that turns
-// on its own, is kept out of every champion by tests/unit/sway-clip.test.ts.)
+// (Only the champions whose parts tuck behind the head: ears drawn over the
+// head (Voltkit's, Auralynx's) or with gaps of their own (Tidefin's gill
+// fronds) meet a line from the head's middle in ways these two looks can't
+// tell from a fault. A clip in a part that turns on its own, what cut
+// Pyranda's, is kept out of every champion by tests/unit/sway-clip.test.ts.)
 // EAR_JOINT_MEASURE=1 lists every frame's count instead of judging.
 
 const SWAYS = [-0.3, -0.15, -0.04, 0, 0.04, 0.15, 0.3];
@@ -241,23 +242,32 @@ async function faults(page: Page, cases: { name: string; layers: Layer[] }[]) {
   );
 }
 
-test("Pyranda's swaying ears stay joined to the head, outline whole, in every look and view", async ({
-  page,
-}) => {
-  test.setTimeout(600_000);
-  await page.setContent("<!doctype html><title>ears</title>");
-  const looks = [
-    null,
-    ...CHAMPION_SKINS.filter((s) => s.champion === "pyranda").map(
-      (s) => ({ skin: s.id }) as SkinLook,
-    ),
-  ];
-  const cases = looks.flatMap((look) =>
-    DIRS.map((dir) => ({
-      name: `pyranda ${look?.skin ?? "own look"} ${dir}`,
-      layers: layers("pyranda", dir, look),
-    })),
-  );
-  expect(cases.length).toBeGreaterThan(100);
-  expect(await faults(page, cases)).toEqual([]);
-});
+/**
+ * The champions whose ears, horns, tufts or antennae tuck behind the head
+ * (ear-tuck.ts): Pyranda (owner, 9 Dec), then Glacelle, Mystowl and Lumoth,
+ * whose closed bases sat on the head's edge and lifted off it as they
+ * swayed (owner, 9 Dec: "sửa").
+ */
+const TUCKED: CharacterId[] = ["pyranda", "glacelle", "mystowl", "lumoth"];
+
+for (const id of TUCKED)
+  test(`${id}'s swaying ears stay joined to the head, outline whole, in every look and view`, async ({
+    page,
+  }) => {
+    test.setTimeout(600_000);
+    await page.setContent("<!doctype html><title>ears</title>");
+    const looks = [
+      null,
+      ...CHAMPION_SKINS.filter((s) => s.champion === id).map(
+        (s) => ({ skin: s.id }) as SkinLook,
+      ),
+    ];
+    const cases = looks.flatMap((look) =>
+      DIRS.map((dir) => ({
+        name: `${id} ${look?.skin ?? "own look"} ${dir}`,
+        layers: layers(id, dir, look),
+      })),
+    );
+    expect(cases.length).toBeGreaterThan(40);
+    expect(await faults(page, cases)).toEqual([]);
+  });
