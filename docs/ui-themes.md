@@ -361,8 +361,9 @@ game was yellow):
   (Latin and Vietnamese, the unicode ranges of `fonts.css`) wherever it is
   loaded, in the game, on the site and in every generator. The phone's
   fonts draw only what none of them has: Chinese, Japanese and Korean (by
-  design, docs/localization.md, "Fonts"), emoji, and the symbols in
-  `NO_POSTER_GLYPH` (← → ⅓ ∞ ♛ ▾).
+  design, docs/localization.md, "Fonts"), emoji, and symbols (`NO_POSTER_GLYPH`:
+  arrows, checks, shapes, maths, fractions; never a letter, mark, digit or
+  punctuation).
   - **The check:** `tests/visual/font-fallback.ts` asks Chromium which
     fonts drew each element's words (CDP `CSS.getPlatformFontsForNode`)
     and, where a system font drew some, measures each character in the
@@ -390,8 +391,8 @@ game was yellow):
     range as `fonts.css` (Fontsource's files are in `themes/poster/fonts/`
     and `public/assets/fonts/`), or set the element's `font-family` to the
     theme's (`var(--font-body)`, `var(--font-display)`), never a bare
-    `sans-serif`. Add a symbol to `NO_POSTER_GLYPH` only when no Poster font
-    has it, and never a letter.
+    `sans-serif`. Never widen `NO_POSTER_GLYPH` past symbols: a letter,
+    mark, digit or punctuation that falls back is the bug.
 - **Numbers that line up:** Anton has no tabular figures (its 1 is about a
   third narrower than its other digits, with or without `tabular-nums`). So
   numbers in columns or that change in place (`.ui-num`, `.ui-price`, the

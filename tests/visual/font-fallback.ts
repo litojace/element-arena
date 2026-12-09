@@ -28,12 +28,12 @@ import { expect, type Page } from "@playwright/test";
  * Chromium only (the visual suite and the generators all run it).
  */
 
-/** Symbols the game's words use that no Poster font (Anton, Archivo,
- * Oswald) has, so the phone's font draws them: the arrows ← → ("Level 3 →
- * 4", "Settings → Controls"), ⅓, ∞ (Solo test's clock), ♛ (a party's
- * host) and ▾ (a room's more-options caret). Never a letter: a letter
- * here would let through the bug this check exists for. */
-export const NO_POSTER_GLYPH = /[←→⅓∞▾♛]/u;
+/** Symbols, which no Poster font (Anton, Archivo, Oswald) has beyond a
+ * few, so the phone's font draws them: arrows (← → ➜), checks (✓),
+ * shapes (▾), chess pieces (♛), maths (∞) and fractions (⅓). Letters,
+ * their marks, digits and punctuation are never in it: those are the
+ * words this check exists for. */
+export const NO_POSTER_GLYPH = /[\p{So}\p{Sm}\p{No}]/u;
 
 /** Characters the system's fonts may draw: CJK scripts and their
  * punctuation, full-width forms, emoji and their joiners. */
