@@ -141,7 +141,12 @@ import {
   unlockOf,
   type Feature,
 } from "./feature-unlocks";
-import { openPlayModes, playModesOpen, type PlayTab } from "./play-modes";
+import {
+  openPlayModes,
+  playModesOpen,
+  type PlayTab,
+  type RouletteSeats,
+} from "./play-modes";
 import { openRooms, type RoomKind as ListedKind } from "./rooms-browser";
 // The Plaza loads when first wanted (hub-worlds.ts).
 import { worldLoader, type World } from "./hub-worlds";
@@ -4700,7 +4705,7 @@ function playModes(fallback: LobbyMode, tab?: PlayTab) {
         return t("hub.modes.blocked.party", { n: "3–4" });
       return undefined;
     },
-    onPick: (choice, tab) => {
+    onPick: (choice, tab, seats) => {
       if (choice === "room") return showRooms();
       if (choice === "spire")
         return void accountsUI.showRaids(undefined, undefined, "climb", tab);
@@ -4709,7 +4714,7 @@ function playModes(fallback: LobbyMode, tab?: PlayTab) {
         if (tellLocked("raids")) return;
         return void accountsUI.showRaids(undefined, undefined, undefined, tab);
       }
-      void lobbyPlay(choice);
+      void lobbyPlay(choice, seats);
     },
     onInvite: () => void showPartyInvite(),
     onFindPlayers: () => showRooms("party"),
@@ -4740,8 +4745,14 @@ async function leavePartyToPlaySolo() {
 let createRandom = false;
 /** The next room PLAY creates is a party's 2v2 bots complete (fewer than four). */
 let createFill = false;
-/** PLAY: the remembered mode, through the same controls as the Play panel. */
-async function lobbyPlay(chosen: LobbyMode) {
+/** The next Roulette room PLAY creates is "Just us": no bots, ever. */
+let createJustUs = false;
+/**
+ * PLAY: the remembered mode, through the same controls as the Play panel.
+ * `seats`: Roulette in a party of two or three, as its leader chose on
+ * PLAY's mode screen (Just us when it wasn't asked).
+ */
+async function lobbyPlay(chosen: LobbyMode, seats: RouletteSeats = "us") {
   audio.unlock();
   if (!accountsUI.ensurePlayer()) return;
   if (!connected) return toast(t("hub.toast.waitServer"), "warn");
@@ -4762,14 +4773,20 @@ async function lobbyPlay(chosen: LobbyMode) {
   }
   if (mode === "quick") return void quickMatch();
   // Roulette: a Free-for-all search where nobody picks (fighter roulette);
-  // a party gets its own Free-for-all room with the same rule, bots in the
-  // seats left once everyone is ready.
+  // a party gets its own room with the same rule. Two or three friends
+  // choose (owner, 9 Dec 2026): Just us (two play a 1v1, three a
+  // Free-for-all of three, no bots) or bots in the seats left once
+  // everyone is ready, a Free-for-all of four.
   if (mode === "roulette" && size < 2) return void fillMatch("roulette");
   if (mode === "roulette") {
+    const justUs = seats === "us" && size < 4;
     document
-      .querySelector<HTMLButtonElement>('#menu [data-mode="ffa"]')
+      .querySelector<HTMLButtonElement>(
+        `#menu [data-mode="${justUs && size === 2 ? "duel" : "ffa"}"]`,
+      )
       ?.click();
     createRandom = true;
+    createJustUs = justUs;
     return document.getElementById("play-create")?.click();
   }
   // Alone, 2v2 and Free-for-all are searches bots fill; a party makes a room.
@@ -5050,8 +5067,15 @@ function renderMenu(revealSelection = false) {
           ? {
               name,
               mode: roomMode,
-              // Roulette with friends: a Free-for-all room, random fighters.
-              ...(createRandom && roomMode === "ffa" ? { random: true } : {}),
+              // Roulette with friends: random fighters, in a Free-for-all
+              // room, or a duel for two playing "Just us" (no bots).
+              ...(createRandom &&
+              (roomMode === "ffa" || (createJustUs && roomMode === "duel"))
+                ? {
+                    random: true,
+                    ...(createJustUs ? { fill: false } : {}),
+                  }
+                : {}),
               // A party of two or three in 2v2: bots take the seats left.
               ...(createFill && roomMode === "teams" ? { fill: true } : {}),
             }
@@ -5063,6 +5087,7 @@ function renderMenu(revealSelection = false) {
       (button as HTMLButtonElement).disabled = false;
       createRandom = false;
       createFill = false;
+      createJustUs = false;
       identity(reply);
       if (reply.ok) await request("browse", selected);
     };

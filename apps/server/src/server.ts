@@ -197,16 +197,21 @@ const createSchema = identitySchema
     /**
      * Roulette with friends (owner, 5 Dec 2026): a private Free-for-all
      * where everyone gets a random fighter each round. Bots take the empty
-     * seats once everyone in it is ready.
+     * seats once everyone in it is ready, unless `fill` is false.
      */
     random: z.literal(true).optional(),
     /**
-     * A party's own 2v2 with fewer than four (owner, 6 Dec 2026: a party of
-     * two can play 2v2): the party on one side, and once everyone in it is
-     * ready, bots (Hard) take the other side's seats. A bot match from then
-     * on, as a Roulette room with friends is.
+     * true: a party's own 2v2 with fewer than four (owner, 6 Dec 2026: a
+     * party of two can play 2v2): the party on one side, and once everyone
+     * in it is ready, bots (Hard) take the other side's seats. A bot match
+     * from then on, as a Roulette room with friends is.
+     *
+     * false, with `random` ("Just us", owner 9 Dec 2026): Roulette with
+     * friends and no bots. Two play it as a duel, three as a Free-for-all
+     * of three. Unlisted, and it never moves rank (a custom room). Left out,
+     * a Roulette room fills with bots as before, so older apps keep that.
      */
-    fill: z.literal(true).optional(),
+    fill: z.boolean().optional(),
   })
   .strict();
 const teamSchema = z
@@ -808,6 +813,13 @@ export function createArenaServer(
   const customRooms = new WeakSet<Arena>();
   /** A party's own 2v2 that bots complete once everyone is ready ("fill"). */
   const teamFills = new WeakSet<Arena>();
+  /**
+   * Roulette with friends, "Just us" (fill: false, owner 9 Dec 2026): no
+   * bots ever take a seat; the friends play it alone, two as a duel.
+   */
+  const noBots = new WeakSet<Arena>();
+  /** A Roulette room with friends whose empty seats bots take at Ready. */
+  const rouletteFills = (a: Arena) => a.rule("random") && !noBots.has(a);
   /** In a party's own 2v2 with bots to come: the side with room, ours first. */
   const fillSide = (arena: Arena, p: Fighter): 0 | 1 =>
     arena.players.filter((o) => o !== p && o.team === 0).length < 2 ? 0 : 1;
@@ -2096,7 +2108,13 @@ export function createArenaServer(
     // no rank moves, as for any match with a bot in it).
     if (customRooms.has(arena) || teamFills.has(arena))
       snapshot.unranked = true;
-    if (teamFills.has(arena) && arena.phase === "lobby")
+    // Bots take the empty seats at Ready: a party's 2v2, or a Roulette
+    // room with friends that isn't "Just us" (its room says which).
+    if (
+      (teamFills.has(arena) ||
+        (rouletteFills(arena) && !fillLevels.has(arena))) &&
+      arena.phase === "lobby"
+    )
       snapshot.botsFill = true;
     const pickEnd = pickClocks.get(arena);
     if (pickEnd !== undefined && arena.phase === "lobby")
@@ -3291,11 +3309,18 @@ export function createArenaServer(
           !["duel", "teams"].includes(result.data.mode ?? "duel"))
       )
         return fail(cb, "Choose this week’s arcade event in 1v1 or 2v2.");
+      // Roulette "Just us" (fill: false): no bots, so two friends play it
+      // as a duel; with bots, or three or four, it is a Free-for-all.
+      const justUs = !!result.data.random && result.data.fill === false;
       if (
         result.data.random &&
-        (result.data.mode !== "ffa" || result.data.arcade)
+        ((result.data.mode !== "ffa" &&
+          !(justUs && result.data.mode === "duel")) ||
+          result.data.arcade)
       )
         return fail(cb, "Roulette rooms are Free-for-all.");
+      if (result.data.fill === false && (!result.data.random || listed))
+        return fail(cb, "Only a private Roulette room plays without bots.");
       // Bots complete only a party's own 2v2: its leader's, unlisted.
       const leads = parties.of(account()!.id)?.leader === account()!.id;
       if (
@@ -3319,11 +3344,14 @@ export function createArenaServer(
       enableCourts(arena);
       if (result.data.random) arena.mutators.add("random");
       if (result.data.fill) teamFills.add(arena);
+      if (justUs) noBots.add(arena);
       if (listed) listings.set(arena, { lock, removed: new Set() });
       const party = parties.of(account()!.id);
       const partyRoom =
         !!party && party.leader === account()!.id && party.members.length >= 2;
-      if (arena.mode !== "raid" && (listed || !partyRoom))
+      // Roulette with friends never moved rank (bots always filled it);
+      // "Just us" keeps it that way: friends could trade wins there.
+      if (arena.mode !== "raid" && (listed || !partyRoom || justUs))
         customRooms.add(arena);
       rooms.set(code, arena);
       attach(arena, result.data.name, cb);
@@ -3557,7 +3585,8 @@ export function createArenaServer(
         );
         const hostFighter = host && arena.players.find((p) => p.id === host.id);
         const hostAccount = accountSockets(fromId)[0]?.data.account as
-          Account | undefined;
+          | Account
+          | undefined;
         if (!hostFighter || !hostAccount) continue;
         // Nobody joins a party with someone either of them blocked.
         const theirs = parties.of(fromId);
@@ -4137,11 +4166,11 @@ export function createArenaServer(
           seatBots(a);
           if (a.bots.size) quickRooms.set(a, "bot");
         }
-        // A Roulette room with friends, or a party's own 2v2 with fewer than
-        // four ("fill"): once everyone in it is ready, bots
-        // take the empty seats (Hard), and it is a bot match from then on.
+        // A Roulette room with friends (unless "Just us"), or a party's own
+        // 2v2 with fewer than four ("fill"): once everyone in it is ready,
+        // bots take the empty seats (Hard), and it is a bot match from then on.
         if (
-          (a.rule("random") || teamFills.has(a)) &&
+          (rouletteFills(a) || teamFills.has(a)) &&
           !fillLevels.has(a) &&
           a.players.length < MODE_SIZE[a.mode] &&
           a.players.every((o) => o.ready && o.connected)
@@ -4339,10 +4368,7 @@ export function createArenaServer(
         (a, id) => {
           const result = inputSchema.safeParse(data);
           if (result.success)
-            a.enqueue(
-              a.players.find((p) => p.id === id)!,
-              result.data,
-            );
+            a.enqueue(a.players.find((p) => p.id === id)!, result.data);
         },
         false,
       );
@@ -4475,7 +4501,8 @@ export function createArenaServer(
       team?: number,
     ): ChatMember => {
       const live = accountSockets(accountId)[0]?.data.account as
-        Account | undefined;
+        | Account
+        | undefined;
       return {
         accountId,
         name,
@@ -4533,7 +4560,8 @@ export function createArenaServer(
         for (const [id, w] of watchers) {
           if (w.code !== arena.code) continue;
           const viewer = io.sockets.sockets.get(id)?.data.account as
-            Account | undefined;
+            | Account
+            | undefined;
           if (!viewer || members.some((m) => m.accountId === viewer.id))
             continue;
           members.push({ ...chatMember(viewer.id, w.name), watcher: true });
@@ -4695,16 +4723,18 @@ export function createArenaServer(
           friend.accountId,
           CHAT_LIMITS.history,
         );
-        return rows.map((r): ChatLine => ({
-          id: -r.id,
-          channel: "friend",
-          from: { id: r.from, name: names.get(r.from) ?? "" },
-          at: r.at,
-          to: r.from === me ? friend.accountId : me,
-          ...(r.quick
-            ? { quick: r.quick as ChatQuick }
-            : { text: r.text ?? "" }),
-        }));
+        return rows.map(
+          (r): ChatLine => ({
+            id: -r.id,
+            channel: "friend",
+            from: { id: r.from, name: names.get(r.from) ?? "" },
+            at: r.at,
+            to: r.from === me ? friend.accountId : me,
+            ...(r.quick
+              ? { quick: r.quick as ChatQuick }
+              : { text: r.text ?? "" }),
+          }),
+        );
       } catch {
         return chat.history(route.key, me);
       }

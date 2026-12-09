@@ -83,7 +83,10 @@ export interface RoomData {
   listed?: { locked: boolean };
   /** A custom room a player made: its matches don't move rank. */
   unranked?: boolean;
-  /** A party's own 2v2: bots take the other side once everyone is ready. */
+  /**
+   * Bots take the empty seats once everyone is ready: a party's own 2v2,
+   * or a Roulette room with friends that isn't "Just us".
+   */
   botsFill?: boolean;
 }
 

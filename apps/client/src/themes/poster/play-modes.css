@@ -185,6 +185,30 @@
   background: var(--mode-room);
   color: var(--ink);
 }
+/* Roulette in a party of two or three: "Just us, or bots?" (owner, 9 Dec
+   2026). The panel carries Roulette's own colour (--mode-roulette, as its
+   card) on its kicker and top edge; Just us is gold (the main action, the
+   default) and Fill with bots wears the bots' colour, as Vs AI's tile. */
+:root[data-ui="poster"] .pm-note[data-note="roulette"] {
+  border-top: 8px solid var(--mode-roulette);
+}
+:root[data-ui="poster"] .pm-note-kicker {
+  padding: 3px 8px 2px;
+  background: var(--mode-roulette);
+  color: var(--ink);
+  font: 400 calc(13px * var(--text-scale, 1)) / 1.1 var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 3px 3px 0 #000;
+}
+:root[data-ui="poster"] .pm-note-act.is-us {
+  background: var(--gold);
+  color: var(--ink);
+}
+:root[data-ui="poster"] .pm-note-act.is-bots {
+  background: var(--mode-bots);
+  color: var(--ink);
+}
 :root[data-ui="poster"] .pm-note-act.is-leave {
   background: var(--hot-fill);
   color: #fff;

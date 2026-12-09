@@ -487,3 +487,111 @@ for (const lang of ["es", "vi"] as const)
       await context.close();
     }
   });
+
+// Roulette in a party of two or three (owner, 9 Dec 2026: friends want to
+// play it without bots): a tap on Roulette asks "Just us, or bots?" in the
+// cards' place. Just us is gold (the main action, first under the finger),
+// Fill with bots wears the bots' colour; both one size, side by side. Two
+// on Just us play a 1v1 Roulette, three a Free-for-all of three; with bots
+// it is a Free-for-all of four, as before.
+const ROULETTE_CASES = [
+  // [language, party size, the button, what PLAY creates]
+  ["en", 2, "us", { mode: "duel", random: true, fill: false }],
+  ["es", 3, "us", { mode: "ffa", random: true, fill: false }],
+  ["vi", 3, "bots", { mode: "ffa", random: true }],
+] as const;
+for (const size of SIZES)
+  for (const [lang, n, choice, made] of ROULETTE_CASES)
+    test(`Roulette in a party of ${n}: Just us or bots (${lang}, ${size.name})`, async ({
+      browser,
+    }, info) => {
+      const context = await browser.newContext({
+        viewport: { width: size.width, height: size.height },
+        isMobile: size.phone,
+        hasTouch: size.phone,
+      });
+      try {
+        const page = await context.newPage();
+        const errors = await setUp(page, size, lang);
+        const me = "11111111-1111-4111-8111-111111111111";
+        const members = [
+          { id: me, name: "tester", character: "voltkit" },
+          {
+            id: "33333333-3333-4333-8333-333333333333",
+            name: "Pal",
+            character: "tidefin",
+          },
+          {
+            id: "44444444-4444-4444-8444-444444444444",
+            name: "Bea",
+            character: "cindrake",
+          },
+        ].slice(0, n);
+        await page.evaluate(
+          ([me, members]) =>
+            (window as any).__sock.fire("party", {
+              code: "PARTYR",
+              leader: me,
+              members,
+            }),
+          [me, members] as const,
+        );
+        await expect(page.locator("#lobby-party-bar")).toContainText(`${n}/4`);
+        await openPlayModes(page);
+        const roulette = page.locator(
+          '.play-modes .pm-card[data-play="roulette"]',
+        );
+        await expect(roulette).not.toHaveAttribute("aria-disabled", "true");
+        await roulette.click();
+        // The question in the cards' place; nothing created yet.
+        const note = page.locator('.play-modes .pm-note[data-note="roulette"]');
+        await expect(note).toBeVisible();
+        await expect(page.locator(".play-modes .pm-card")).toHaveCount(0);
+        expect(await sent(page, "create")).toEqual([]);
+        const us = note.locator('[data-play-seats="us"]');
+        const bots = note.locator('[data-play-seats="bots"]');
+        await expect(us).toBeFocused();
+        await settle(page);
+        await page.evaluate(() => document.fonts.ready);
+        await snap(
+          page,
+          info,
+          `play-modes-roulette-party${n}-${lang}-${size.name}`,
+        );
+        expect(problems(await measure(page), size)).toEqual([]);
+        // Neighbours one size (rule 5).
+        const [a, b] = [await us.boundingBox(), await bots.boundingBox()];
+        expect(Math.abs(a!.width - b!.width)).toBeLessThan(1);
+        expect(Math.abs(a!.height - b!.height)).toBeLessThan(1);
+        expect(Math.abs(a!.y - b!.y)).toBeLessThan(1);
+        // Gold is the main action; the bots wear their own mode colour.
+        const fill = (el: typeof us) =>
+          el.evaluate((e) => getComputedStyle(e).backgroundColor);
+        const token = (name: string) =>
+          page.evaluate((name) => {
+            const probe = document.createElement("i");
+            probe.style.background = `var(${name})`;
+            document.body.append(probe);
+            const c = getComputedStyle(probe).backgroundColor;
+            probe.remove();
+            return c;
+          }, name);
+        expect(await fill(us)).toBe(await token("--gold"));
+        expect(await fill(bots)).toBe(await token("--mode-bots"));
+        if (lang === "vi") await expectMarksWhole(page, ".play-modes");
+        await (choice === "us" ? us : bots).click();
+        await expect(page.locator(".play-modes")).toHaveCount(0);
+        await expect
+          .poll(async () =>
+            (await sent(page, "create")).map((d: any) => ({
+              mode: d.mode,
+              random: d.random,
+              ...("fill" in d ? { fill: d.fill } : {}),
+            })),
+          )
+          .toEqual([made]);
+        expect(errors).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
