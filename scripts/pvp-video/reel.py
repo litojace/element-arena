@@ -115,7 +115,12 @@ SPLIT = WHOLE_MASTER and bool(os.environ.get("SPLIT"))
 # window of the screen's shape. ZOOM=1 brings back the window that zooms.
 ZOOM = WHOLE_MASTER and bool(os.environ.get("ZOOM"))
 if WHOLE_MASTER and not SPLIT and not ZOOM:
+    _tall = WIN_H  # the zooming window's height, which the layout was set for
     WIN_H = round(WIN_W * vp["height"] / vp["width"]) // 2 * 2
+    # A shorter window: the whole block (badge, score, line, window, rites)
+    # moves down by half the difference, so it sits in the Reel's middle.
+    DY = (_tall - WIN_H) // 2
+    WIN_Y = 560 + DY
 if WHOLE_MASTER:
     PANE_H, PANE_GAP = 500, 12
     DY = 0

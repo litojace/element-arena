@@ -84,7 +84,16 @@ const PRO_MAX = { left: 62, right: 62, bottom: 21, top: 0 };
 // 1180 x 820), touch, its home bar's inset at the bottom (owner, 9 Dec:
 // "thử đổi qua quay trên giao diện ipad").
 const IPAD = !!process.env.IPAD;
-const INSETS = IPAD ? { left: 0, right: 0, bottom: 20, top: 0 } : PRO_MAX;
+// SE=1 with VIEW=phone: a 16:9 phone held sideways (an iPhone SE or 8,
+// 667 x 375, no notch), the court's own shape, so the game fits all of it
+// with nothing cut: a Pro Max (2.2:1) cuts the court's foot, an iPad (1.44:1)
+// its sides (owner, 9 Dec: "bị cắt mất khi tướng chạy ra 2 bên").
+const SE = !!process.env.SE;
+const INSETS = IPAD
+  ? { left: 0, right: 0, bottom: 20, top: 0 }
+  : SE
+    ? { left: 0, right: 0, bottom: 0, top: 0 }
+    : PRO_MAX;
 
 test("pvp round", async ({ browser }) => {
   test.setTimeout(4 * 3600_000);
@@ -167,7 +176,9 @@ test("pvp round", async ({ browser }) => {
       : phone
         ? IPAD
           ? { width: 1180, height: 820 }
-          : { width: 956, height: 440 }
+          : SE
+            ? { width: 667, height: 375 }
+            : { width: 956, height: 440 }
         : { width: 1600, height: 900 },
     deviceScaleFactor: SCALE,
     isMobile: phone,
