@@ -379,7 +379,13 @@ game was yellow):
   - **Before anything is drawn:** `tests/unit/font-subsets.test.ts` fails
     when a file loads a font's Latin half (`<font>-latin-…woff2`) without
     its Vietnamese half; its short list of exceptions (the legal pages,
-    preloads, the old look's DM Sans) may only shrink.
+    preloads, a developer's preview) may only shrink.
+  - **Words on a canvas** (the Plaza's signs, board and LED wall, the
+    battle's floating numbers and words) take Poster's text stack from
+    `canvasBody()` (`canvas-fonts.ts`, the page's `--font-body` in the
+    player's language), never a family named in the drawing. The old
+    look's DM Sans, which had no Vietnamese half, is gone (9 Dec); the
+    Plaza's Barlow Condensed signs load both its halves.
   - **When it fails:** load the face's missing half with the same unicode
     range as `fonts.css` (Fontsource's files are in `themes/poster/fonts/`
     and `public/assets/fonts/`), or set the element's `font-family` to the

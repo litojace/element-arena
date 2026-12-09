@@ -14,12 +14,8 @@ import { describe, expect, it } from "vitest";
 /** Files that may load a Latin half alone, and why. This list may only
  * shrink. */
 const LATIN_ONLY: Record<string, string> = {
-  // The old look's text face, which has no Vietnamese subset: Poster
-  // never draws its HTML in it, only the Plaza's canvas signs and the
-  // battle's numbers still name it (being moved to Archivo).
-  "apps/client/src/style.css": "dm-sans",
   // Preloads for the boot screen; fonts.css declares the Vietnamese halves.
-  "apps/client/index.html": "anton archivo barlow-condensed dm-sans",
+  "apps/client/index.html": "anton archivo barlow-condensed",
   // The startup curtain's faces before the theme is on the page; once it
   // is, fonts.css's Vietnamese halves join the same families
   // (startup-curtain.spec.ts checks its Vietnamese words).
@@ -30,7 +26,7 @@ const LATIN_ONLY: Record<string, string> = {
   // The site is English; a preload only (site.css loads both halves).
   "apps/site/index.html": "anton",
   // A developer's preview page, not shipped to players.
-  "apps/client/boss-animation-preview.html": "barlow-condensed dm-sans",
+  "apps/client/boss-animation-preview.html": "barlow-condensed",
   // Draws only TUSSLE TAILS and CREATURE BATTLES, as paths.
   "scripts/wordmark/build.py": "anton barlow-condensed",
   // Pillow takes one file per font; its Checked font refuses a letter
