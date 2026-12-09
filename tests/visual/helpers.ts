@@ -190,7 +190,7 @@ export const pickRoomMode = (page: Page, mode: string) =>
  */
 export async function hubMenu(page: Page, action: string) {
   if (action === "wardrobe") return openWardrobe(page);
-  if (action === "journey") return page.click("#lobby-journey-card");
+  if (action === "journey") return page.click("#lobby-journey");
   // Raids open from PLAY's tile (no Raids on the rail since 6 Dec 2026).
   if (action === "raids") return openRaidHall(page);
   await page.click(`.lobby-rail [data-lobby-action="${action}"]`);

@@ -169,14 +169,12 @@ for (const size of SIZES) {
       expect(tabPill.x + tabPill.width).toBeLessThanOrEqual(coins.x - 4);
       expect(scenes.x).toBeGreaterThanOrEqual(profile.x + profile.width);
       expect(scenes.x + scenes.width).toBeLessThanOrEqual(coins.x);
-      // The Missions card says when it opens, in full.
-      const card = page.locator("#lobby-missions-card");
-      await expect(card).toContainText("Opens at Lv 3");
-      expect(
-        await card
-          .locator("b")
-          .evaluate((el) => el.scrollWidth - el.clientWidth),
-      ).toBeLessThanOrEqual(1);
+      // Missions has no card of its own (owner, 9 Dec): the rail's button
+      // carries its padlock, and the Lobby shows no second Missions control.
+      await expect(page.locator("#lobby-missions-card")).toHaveCount(0);
+      await expect(rail("missions").locator(".feature-lock")).toHaveText(
+        "Lv 3",
+      );
       await snap(page, info, `locks-lobby-${name}`);
 
       // A tap on a locked button says when it opens, and opens nothing.
@@ -199,7 +197,7 @@ for (const size of SIZES) {
       ).toHaveAttribute("aria-pressed", "true");
 
       // Getting started: the boss step shows the padlock where Go was.
-      await page.locator("#lobby-journey-card").click();
+      await page.locator("#lobby-guide").click();
       const sheet = page.locator("[data-guide]");
       await expect(sheet.locator('[data-guide-go="bot"]')).toBeVisible();
       await expect(sheet.locator('[data-guide-go="raid"]')).toHaveCount(0);

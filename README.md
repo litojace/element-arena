@@ -9,7 +9,7 @@
 Free in your browser, on a phone (best in landscape) or a computer, no download. Your progress carries over through every update. More about the game at [tussletails.com](https://tussletails.com). News and clips: [@tussletails on Instagram](https://www.instagram.com/tussletails/).
 
 <p align="center">
-  <img src="docs/readme/lobby.webp" width="100%" alt="The Lobby on a phone in landscape: Pyranda, a red panda, stands in a soft light ring in the Clubhouse den (pennants, a window, a cork board) with her pet, a leafy Grove Sproutling, beside her on the left and an Invite on her right, the Fighters, Shop, Missions, Ranks and Friends menu on the left, and Journey, Daily missions and a big Play button reading 'Choose a mode' on the right.">
+  <img src="docs/readme/lobby.webp" width="100%" alt="The Lobby on a phone in landscape: Pyranda, a red panda, stands in a soft light ring in the Clubhouse den (pennants, a window, a cork board) with her pet, a leafy Grove Sproutling, beside her on the left and an Invite on her right, the Fighters, Shop, Missions, Ranks and Friends menu on the left, the Journey's star with its season tier in the top-right corner, and a big Play button reading 'Choose a mode' in the bottom right.">
 </p>
 
 ## What's in the game
@@ -89,12 +89,12 @@ A rank road that pays every month, levels 1 to 100, daily missions, titles and r
 </tr>
 <tr>
 <td valign="top">
-<img src="docs/readme/party.webp" alt="A party of four in the Lobby's Space Deck den: Juno's Astrabun, the player's Pyranda with the leader's crown, Mika's Tidefin and Bo's Glacelle in a row on the deck's glowing pad, the camera pulled back to show more of the deck and its portholes onto space, Juno's crowned Quillpup, Pyranda's Sproutling and Mika's Shellkin each standing beside them, with the party chip (its icon, four faces and 4/4) in the bottom-left corner beside the Play button.">
+<img src="docs/readme/party.webp" alt="A party of four in the Lobby's Space Deck den: Juno's Astrabun, the player's Pyranda with the leader's crown, Mika's Tidefin and Bo's Glacelle in a row on the deck's glowing pad, the camera pulled back to show more of the deck and its portholes onto space, Juno's crowned Quillpup, Pyranda's Sproutling and Mika's Shellkin each standing beside them, with the party chip (its icon, four faces and 4/4) in the bottom-left corner, the Play button in the bottom right and the Journey's star in the top-right corner.">
 <br><b>Friends, parties and dens</b><br>
 Party up with three friends in the leader's den, chat, or watch a friend's match live. Eight dens to choose from.
 </td>
 <td valign="top">
-<img src="docs/readme/languages.webp" alt="The Lobby in Japanese: the menu, the Journey and Daily missions cards and the big 対戦 (Battle) button in Japanese, with Pyranda and her Sproutling on the stage.">
+<img src="docs/readme/languages.webp" alt="The Lobby in Japanese: the menu and the big 対戦 (Battle) button in Japanese, the Journey's star in the corner, with Pyranda and her Sproutling on the stage.">
 <br><b>Six languages</b><br>
 English, Vietnamese, Spanish, Simplified Chinese, Japanese and Korean, each written the way its own players talk.
 </td>

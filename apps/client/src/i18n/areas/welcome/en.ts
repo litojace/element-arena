@@ -229,9 +229,9 @@ export const welcome = {
   "welcome.tour.rail.title": "Everything else is here",
   "welcome.tour.rail.text":
     "Fighters (every kit and skin), Shop, daily Missions, Ranks and Friends. A padlock opens as you level up.",
-  "welcome.tour.cards.title": "Your goals for today",
+  "welcome.tour.cards.title": "Your next step",
   "welcome.tour.cards.text":
-    "Your next step (Getting started, later the season Journey) and today's missions. Tap a card to open it.",
+    "Getting started shows your next step. Later this star opens your season Journey; ×2 on it is double XP today.",
   "welcome.tour.fighter.title": "Your fighter",
   "welcome.tour.fighter.text":
     "The arrows switch fighter. Each one has its own basic attack, three skills and an ultimate.",

@@ -143,7 +143,25 @@ const stepOf = (id: GuideStep) => GUIDE_STEPS.find((s) => s.id === id)!;
 const progressDots = (v: GuideView) =>
   `<span class="guide-dots" aria-hidden="true">${GUIDE_STEPS.map((s) => `<i class="${v.done[s.id] ? "is-done" : s.id === v.next ? "is-next" : ""}"></i>`).join("")}</span>`;
 
-/** The Lobby card (in the Journey card's place): the next step. */
+/**
+ * The Lobby's corner button in a party (lobby-screen.ts), in the Journey
+ * star's place: a flag, the steps done ("1/3") and the pips. Its label
+ * names the next step.
+ */
+export function guideStar(v: GuideView) {
+  const next = v.next ? stepOf(v.next) : undefined;
+  const kicker = t("welcome.guide.cardKicker", {
+    count: v.count,
+    total: GUIDE_STEPS.length,
+  });
+  return {
+    html: `<i class="lobby-star-icon" aria-hidden="true"></i><b class="lobby-star-tier">${v.count}/${GUIDE_STEPS.length}</b>${progressDots(v)}`,
+    label: `${kicker} · ${next?.title ?? t("welcome.guide.allDone")}`,
+    spark: 0,
+  };
+}
+
+/** The Lobby card (in the Journey star's place): the next step. */
 export function guideCard(v: GuideView) {
   const next = v.next ? stepOf(v.next) : undefined;
   return `<span class="lobby-card-kicker">${t("welcome.guide.cardKicker", { count: v.count, total: GUIDE_STEPS.length })}</span><b>${esc(next?.title ?? t("welcome.guide.allDone"))}</b>${progressDots(v)}`;

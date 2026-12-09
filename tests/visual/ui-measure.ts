@@ -152,7 +152,20 @@ export async function layoutProblems(
             a.top < b.bottom - 1 &&
             b.top < a.bottom - 1
           )
-            out.push(`${boxes[i][0]} overlaps ${boxes[j][0]}`);
+            out.push(
+              // Where each stands (left,top → right,bottom), and which
+              // panel, so a CI failure can be read without its pictures.
+              `${boxes[i][0]} overlaps ${boxes[j][0]}: ${[a, b]
+                .map(
+                  (r) =>
+                    `${Math.round(r.left)},${Math.round(r.top)} → ${Math.round(r.right)},${Math.round(r.bottom)}`,
+                )
+                .join(" / ")} (${[boxes[i][1], boxes[j][1]]
+                .map((e) =>
+                  `${e.tagName.toLowerCase()}.${e.className}`.slice(0, 80),
+                )
+                .join(" / ")})`,
+            );
         }
 
       // 4. Labels fit their buttons.
