@@ -234,6 +234,27 @@ test("pvp round", async ({ browser }) => {
   // Code, not a comment: the served main.ts has its comments stripped.
   const result = "const still = reducedMotion || lowGraphics();";
   const neutral = `if (window.__promoSpectate && !isFfa()) { const w = state.players.filter((p) => (isTeams() ? p.team === state.winnerTeam : p.id === state.winner)).map((p) => escape(p.name)); heading = w.join(" & ") + (w.length > 1 ? " take the " : " takes the ") + (isTeams() ? "2v2" : "duel"); } ${result}`;
+  // A whole-court spectator film (WHOLE_COURT=1) frames the court as a
+  // computer does: all of it and the stands above, whatever the screen's
+  // shape. A touch screen held sideways covers the screen instead
+  // (arenaViewport), cutting the court's foot on a 16:9 phone (owner,
+  // 9 Dec: "chỉ hụt mép đáy sân"). Recorder-only: the game is unchanged.
+  const viewport = "const base = arenaViewport(width, height, landscape, top);";
+  await page.route(
+    /\/apps\/client\/src\/follow-camera\.ts(?:\?|$)/,
+    async (route) => {
+      const response = await route.fetch();
+      const body = await response.text();
+      expect(body.split(viewport).length, "the camera's fit").toBe(2);
+      await route.fulfill({
+        response,
+        body: body.replace(
+          viewport,
+          "const base = arenaViewport(width, height, landscape && !window.__promoContain, top);",
+        ),
+      });
+    },
+  );
   await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
     const response = await route.fetch();
     const body = await response.text();
@@ -261,6 +282,8 @@ test("pvp round", async ({ browser }) => {
     await page.addInitScript(() => ((window as any).__promoSeat = true));
   if (spectate)
     await page.addInitScript(() => ((window as any).__promoSpectate = true));
+  if (wholeCourt)
+    await page.addInitScript(() => ((window as any).__promoContain = true));
   if (!phone)
     await page.addInitScript(() => ((window as any).__promoWhole = true));
   await page.clock.install();
