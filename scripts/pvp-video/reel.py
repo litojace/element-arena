@@ -104,11 +104,18 @@ WIN_X, WIN_Y = 40, 560 + DY
 # còn 2 tướng đánh nhau thì chuyển về 1 khung").
 SPECTATE = bool(meta.get("spectate"))
 WHOLE_MASTER = bool(meta.get("whole")) and bool(VIEWS)
+# One window that zooms (owner, 9 Dec: "Full screen 4 tướng đập nhau rồi
+# zoom vào khi 2 tướng gặp nhau, ... zoom ra ... nếu hai tướng cuối di
+# chuyển xa ra"): it holds everyone still standing, the whole court when
+# they are spread, closer as they meet. SPLIT=1 instead cuts two windows
+# side by side when there are two fights far apart.
+SPLIT = WHOLE_MASTER and bool(os.environ.get("SPLIT"))
 if WHOLE_MASTER:
     PANE_H, PANE_GAP = 500, 12
-    WIN_H = 2 * PANE_H + PANE_GAP
     DY = 0
-    WIN_X, WIN_Y = 40, 548
+    if SPLIT:
+        WIN_H = 2 * PANE_H + PANE_GAP
+        WIN_X, WIN_Y = 40, 548
 
 # The seat filmed as "me" (record.spec.ts swaps it in) and the sides.
 me_id = SEATS[meta.get("player") or 0]
@@ -645,7 +652,7 @@ def plan_whole():
     groups = None
     fell = {}  # fighter -> the frame it fell, kept in frame a moment after
     rects, vel = [], []
-    omega, dt = 3.5, 1 / FPS
+    omega, dt = 2.6, 1 / FPS  # an unhurried zoom
     for f, fr in enumerate(frames):
         play = fr["phase"] == "playing"
         if not play:
@@ -676,7 +683,7 @@ def plan_whole():
             if groups and sorted(map(sorted, groups)) in [sorted(map(sorted, o)) for o in options] and \
                     score(groups) >= score(best) * 0.8:
                 best = groups  # keep the same pairs while they still hold
-            if score(best) >= GAIN * one:
+            if SPLIT and score(best) >= GAIN * one:
                 want = "two"
             else:
                 best = None
@@ -874,7 +881,7 @@ def compose(img, f, base, tops):
         look.plate(top, 84, 452 + DY, text, look.anton(48), fill, INK if fill != HOT else WHITE,
                    pad=(22, 8), shadow=((8, 8), (0, 0, 0, 120)))
         rounds_row(top, f)
-        if not under and not WHOLE_MASTER:  # no room under two windows
+        if not under and not SPLIT:  # no room under two windows
             rites_row(top, f)
         tops[key] = top
     frame = tops[key].copy()
@@ -884,7 +891,7 @@ def compose(img, f, base, tops):
         if k not in banners:
             banners[k] = rite_banner(picks)
         band = banners[k]
-        at = WIN_Y + WIN_H + 84 if under and not WHOLE_MASTER else WIN_Y + WIN_H - band.height
+        at = WIN_Y + WIN_H + 84 if under and not SPLIT else WIN_Y + WIN_H - band.height
         frame.paste(band, (WIN_X, at), band)
     return frame
 
