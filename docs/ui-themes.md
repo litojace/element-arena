@@ -362,7 +362,7 @@ game was yellow):
   loaded, in the game, on the site and in every generator. The phone's
   fonts draw only what none of them has: Chinese, Japanese and Korean (by
   design, docs/localization.md, "Fonts"), emoji, and the symbols in
-  `NO_POSTER_GLYPH` (← → ⅓ ∞ ♛).
+  `NO_POSTER_GLYPH` (← → ⅓ ∞ ♛ ▾).
   - **The check:** `tests/visual/font-fallback.ts` asks Chromium which
     fonts drew each element's words (CDP `CSS.getPlatformFontsForNode`)
     and, where a system font drew some, measures each character in the
