@@ -61,6 +61,7 @@ const ORDER: readonly CreaturePart[] = [
   "body",
   "armL",
   "armR",
+  "earFar",
   "head",
   "ears",
   "eyes",

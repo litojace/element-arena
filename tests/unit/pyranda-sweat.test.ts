@@ -17,9 +17,13 @@ const DROP_FILL = 'fill="#bfeaff"';
 
 describe("Pyranda's sweat drop", () => {
   it("draws over the ears in front, so the ear never covers it", () => {
+    // The ears tuck behind the head (the far ears' layer, drawn first), the
+    // drop rides the head (owner, 9 Dec: it left the temple when the ears
+    // swayed).
     const { layers } = creatureLayers("pyranda", "down");
-    expect(layers.ears).toContain(DROP_FILL);
-    expect(layers.head).not.toContain(DROP_FILL);
+    expect(layers.head).toContain(DROP_FILL);
+    expect(layers.earFar).not.toContain(DROP_FILL);
+    expect(layers.ears).not.toContain(DROP_FILL);
   });
 
   it("shows on its left temple: in the left view, not the right", () => {
@@ -36,7 +40,7 @@ describe("Pyranda's sweat drop", () => {
     );
     for (const s of SKINS) {
       const front = creatureLayers("pyranda", "down", "normal", look(s.id));
-      expect(front.layers.ears, s.id).not.toContain(DROP_FILL);
+      expect(front.layers.head, s.id).not.toContain(DROP_FILL);
     }
   });
 
@@ -65,10 +69,10 @@ describe("Pyranda's sweat drop", () => {
 
   it("finishes the glyph by rarity: a halo from Epic, a sparkle from Legendary", () => {
     const halo = 'opacity=".28"';
-    const ears = (skin: string) =>
-      creatureLayers("pyranda", "down", "normal", look(skin)).layers.ears;
+    const head = (skin: string) =>
+      creatureLayers("pyranda", "down", "normal", look(skin)).layers.head;
     for (const s of SKINS) {
-      const has = ears(s.id).includes(halo);
+      const has = head(s.id).includes(halo);
       expect(has, s.id).toBe(
         s.rarity === "epic" ||
           s.rarity === "legendary" ||
