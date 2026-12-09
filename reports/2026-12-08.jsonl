@@ -1,1 +1,2 @@
 {"id":"49cd8c74-437b-46a6-8391-6c844eff8a93","at":"2026-12-08T10:19:45.099903817Z","kind":"arena-disconnect","reason":"client namespace disconnect","transport":"websocket","mode":"raid","phase":"briefing","connectedFor":1032}
+{"id":"e9dbe516-ae91-48fc-a493-ad542dcb1eca","at":"2026-12-08T12:20:48.303569837Z","kind":"arena-disconnect","reason":"client namespace disconnect","transport":"websocket","mode":"ffa","phase":"briefing","connectedFor":2161}
