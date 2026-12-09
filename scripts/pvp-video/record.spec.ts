@@ -213,7 +213,8 @@ test("pvp round", async ({ browser }) => {
   // head it from "me" ("GG. Good fight.", "Victory!"). The film heads it
   // with the winner, as the game's free-for-all does ("KAIRO TAKES THE
   // DUEL"), and hides the scoreline that puts "You" on its left.
-  const result = "// Scoreline: your side on the left, always.";
+  // Code, not a comment: the served main.ts has its comments stripped.
+  const result = "const still = reducedMotion || lowGraphics();";
   const neutral = `if (window.__promoSpectate && !isFfa()) { const w = state.players.filter((p) => (isTeams() ? p.team === state.winnerTeam : p.id === state.winner)).map((p) => escape(p.name)); heading = w.join(" & ") + (w.length > 1 ? " take the " : " takes the ") + (isTeams() ? "2v2" : "duel"); } ${result}`;
   await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
     const response = await route.fetch();
