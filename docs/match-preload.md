@@ -49,11 +49,11 @@ The last three were added on 8 Dec 2026:
 - **Music.** A match's four recordings (its background and the three
   endings) were asked for from the room in the Lobby and decoded whenever
   they arrived; a room entered straight into its briefing never asked. The
-  loading screen now asks too, and waits for them: 4 seconds at most once
-  everything else is ready (a slow connection's song must not hold a match:
-  the synthesized tune stands in and the recording takes over when it
-  comes, as before). Not waited for with the music off, where the browser
-  can't decode the recordings, or after a failed download.
+  loading screen now asks too, and waits for them: 8 seconds at most once
+  everything else is ready (the songs decode one at a time; a slow
+  connection's song must not hold a match: the music is quiet until the
+  recording comes). Not waited for with the music off, or after a failed
+  download or decode (asked for again by the next room).
 
 ## What is still made in a fight, on purpose
 

@@ -12086,14 +12086,15 @@ function matchWarm(s: Snapshot) {
   }
   if (tuned) return true;
   // Only the music is left: a few seconds for it at most (a slow
-  // connection's song must not hold a match; the synthesized tune stands
-  // in, and the recording takes over when it comes, as before).
+  // connection's song must not hold a match; the music is quiet until
+  // the recording comes). The songs decode one at a time, so a phone gets
+  // the time a song's decode takes.
   const now = performance.now();
   musicWaitSince ||= now;
   return now - musicWaitSince >= MUSIC_WAIT_MAX_MS;
 }
 /** Longest a match's start waits for its music alone. */
-const MUSIC_WAIT_MAX_MS = 4000;
+const MUSIC_WAIT_MAX_MS = 8000;
 let musicWaitSince = 0;
 let arenaLoadWatch = 0;
 /**

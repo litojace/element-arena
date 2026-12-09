@@ -1,5 +1,5 @@
 import type { Snapshot } from "@arena/shared";
-import type { BackgroundTheme, MusicTheme } from "./music-score";
+import type { BackgroundTheme, MusicTheme } from "./music-files";
 
 /** The Spire climbs to its own tune; raids (every boss) and duels have theirs. */
 function battleTrack(state: Snapshot): BackgroundTheme {
