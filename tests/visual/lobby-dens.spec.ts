@@ -933,7 +933,7 @@ test("the dojo's petals land on the floor, rest, fade, and never cross the champ
       ).toHaveAttribute("href", /./);
       let flying = 0,
         landed = 0;
-      for (let ms = 0; ms < 14_000; ms += 350) {
+      for (let ms = 0; ms < 17_000; ms += 400) {
         const seen = await page.evaluate((ms) => {
           for (const a of document.getAnimations()) {
             a.pause();
@@ -943,9 +943,6 @@ test("the dojo's petals land on the floor, rest, fade, and never cross the champ
             "#lobby-den > svg",
           ) as SVGSVGElement;
           const toDrawing = svg.getScreenCTM()!.inverse();
-          const clipTop = new DOMPoint(0, 140).matrixTransform(
-            svg.getScreenCTM()!,
-          ).y;
           const fighter = document
             .querySelector<HTMLElement>(".lobby-party > .lobby-fighter")!
             .getBoundingClientRect();
@@ -966,10 +963,8 @@ test("the dojo's petals land on the floor, rest, fade, and never cross the champ
               )!;
             const t = anim.effect!.getComputedTiming().progress ?? 0;
             const r = g.querySelector("image")!.getBoundingClientRect();
-            if (
-              r.bottom < clipTop ||
-              Number(getComputedStyle(g).opacity) < 0.05
-            )
+            // Not yet in from the top edge, or faded.
+            if (r.bottom < 0 || Number(getComputedStyle(g).opacity) < 0.05)
               return [];
             const mid = new DOMPoint(
               r.left + r.width / 2,
@@ -987,13 +982,164 @@ test("the dojo's petals land on the floor, rest, fade, and never cross the champ
           expect(p.hits, JSON.stringify({ ms, ...p })).toBe(false);
           // Never below the floor by the wall; lying on it once landed.
           expect(p.y, JSON.stringify({ ms, ...p })).toBeLessThan(568);
-          if (p.t >= 0.5) expect(p.y).toBeGreaterThan(468);
-          if (p.t >= 0.5) landed++;
+          if (p.t >= 0.55) expect(p.y).toBeGreaterThan(468);
+          if (p.t >= 0.55) landed++;
           else flying++;
         }
       }
       expect(flying).toBeGreaterThan(20);
       expect(landed).toBeGreaterThan(20);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test("the dojo's petals fall from the top of the den as seen, across it, alone and with four", async ({
+  browser,
+}, info) => {
+  // The owner (9 Dec): "cho những cánh đào rơi từ trên cùng của den xuống
+  // luôn (nhớ account for when the lobby is extended because of 4
+  // people)". Each petal starts just above the stage's top edge, wherever
+  // the camera stands, and the starts reach out to both sides of what the
+  // stage shows, the champion's lane left clear (owner, 8 Dec).
+  test.setTimeout(240_000);
+  const me = "11111111-1111-4111-8111-111111111111",
+    lead = "44444444-4444-4444-8444-444444444444";
+  const members = [
+    { id: lead, name: "Leader", character: "tidefin", den: "dojo" },
+    { id: me, name: "tester", character: "voltkit" },
+    {
+      id: "33333333-3333-4333-8333-333333333333",
+      name: "Pal",
+      character: "pyranda",
+    },
+    {
+      id: "66666666-6666-4666-8666-666666666666",
+      name: "Bo",
+      character: "lumoth",
+    },
+  ];
+  for (const size of SIZES) {
+    const { context, page, errors } = await openAt(browser, size, {
+      den: "dojo",
+      owned: ["dojo"],
+    });
+    try {
+      await expect.poll(() => shownDen(page)).toBe("dojo");
+      for (const count of [1, 4]) {
+        if (count === 4) {
+          await page.evaluate(() => {
+            (window as any).__reply = () => ({ ok: true });
+          });
+          await page.evaluate(
+            ([members, lead]) =>
+              (window as any).__sock.fire("party", {
+                code: "PARTY9",
+                leader: lead,
+                members,
+                room: null,
+                invites: [],
+              }),
+            [members, lead] as const,
+          );
+          await expect(page.locator("#lobby-party-bar")).toContainText("4/4");
+        }
+        await expect(
+          page.locator('#lobby-den .den-sakura [data-paint="petal"]').first(),
+        ).toHaveAttribute("href", /./);
+        // The camera at rest (its 620 ms move).
+        await page.waitForTimeout(900);
+        await settle(page);
+        const at = async (p: number) =>
+          page.evaluate((p) => {
+            const den = document.getElementById("lobby-den")!;
+            const box = den.getBoundingClientRect();
+            const svg = den.querySelector(":scope > svg") as SVGSVGElement;
+            const toDrawing = svg.getScreenCTM()!.inverse();
+            for (const a of document.getAnimations()) a.pause();
+            return [...den.querySelectorAll(".den-sakura")].map((g) => {
+              for (const a of g.getAnimations()) {
+                const { delay, duration } = a.effect!.getTiming();
+                // A loop in, so a negative delay never leaves it before its start.
+                a.currentTime = (p + 1) * Number(duration) + Number(delay);
+              }
+              for (const a of g
+                .querySelector(".den-sakura-turn")!
+                .getAnimations()) {
+                const { delay, duration } = a.effect!.getTiming();
+                // A loop in, so a negative delay never leaves it before its start.
+                a.currentTime = (p + 1) * Number(duration) + Number(delay);
+              }
+              const r = g.querySelector("image")!.getBoundingClientRect();
+              const mid = new DOMPoint(
+                r.left + r.width / 2,
+                r.bottom,
+              ).matrixTransform(toDrawing);
+              return {
+                x: r.left + r.width / 2 - box.left,
+                top: r.top - box.top,
+                bottom: r.bottom - box.top,
+                w: box.width,
+                floor: mid.y,
+              };
+            });
+          }, p);
+        const start = await at(0),
+          soon = await at(0.06),
+          down = await at(0.56);
+        const label = `${size.width}x${size.height}, ${count}`;
+        expect(start.length, label).toBe(10);
+        for (let i = 0; i < start.length; i++) {
+          // Just above the top edge as seen, then in through it.
+          expect(
+            start[i].bottom,
+            `${label}: petal ${i} starts`,
+          ).toBeLessThanOrEqual(2);
+          expect(
+            start[i].bottom,
+            `${label}: petal ${i} starts`,
+          ).toBeGreaterThan(-40);
+          expect(
+            soon[i].bottom,
+            `${label}: petal ${i} comes in`,
+          ).toBeGreaterThan(0);
+          // On the stage, and down to the floor by the wall.
+          expect(start[i].x).toBeGreaterThan(0);
+          expect(start[i].x).toBeLessThan(start[i].w);
+          expect(down[i].floor, `${label}: petal ${i} lands`).toBeGreaterThan(
+            465,
+          );
+          expect(down[i].floor, `${label}: petal ${i} lands`).toBeLessThan(575);
+        }
+        // Across the whole stage: the outermost start near each edge, and
+        // no gap wider than a fifth of the stage apart from the
+        // champion's lane in the middle.
+        const w = start[0].w,
+          xs = start.map((p) => p.x).sort((a, b) => a - b);
+        expect(xs[0], label).toBeLessThan(w * 0.16);
+        expect(xs[xs.length - 1], label).toBeGreaterThan(w * 0.84);
+        const gaps = xs.slice(1).map((x, i) => ({ from: xs[i], to: x }));
+        const wide = gaps.filter((g) => g.to - g.from > w * 0.2);
+        expect(
+          wide.length,
+          `${label}: ${JSON.stringify(xs)}`,
+        ).toBeLessThanOrEqual(1);
+        for (const g of wide) {
+          expect(g.from, label).toBeLessThan(w / 2);
+          expect(g.to, label).toBeGreaterThan(w / 2);
+        }
+        // Back to running for the picture.
+        await page.evaluate(() => {
+          for (const a of document.getAnimations()) a.play();
+        });
+        await snap(
+          page,
+          info,
+          `lobby-dojo-petals-${count}-${size.width}x${size.height}${size.inset ? "-notch" : ""}`,
+        );
+      }
       expect(errors).toEqual([]);
     } finally {
       await context.close();

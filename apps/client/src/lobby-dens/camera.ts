@@ -61,3 +61,31 @@ export function denCamera(
 /** The camera as the drawing's CSS transform (origin: its bottom middle). */
 export const cameraTransform = (c: DenCamera) =>
   c.z === 1 && c.dy === 0 ? "" : `translateY(${c.dy}px) scale(${c.z})`;
+
+/** What of the drawing a stage shows, in drawing units. */
+export type DenView = { left: number; width: number; top: number };
+/** Alone on a phone (667×375 and alike): the view before it is measured. */
+export const PHONE_VIEW: DenView = { left: 160, width: 1280, top: 0 };
+
+/**
+ * The part of the drawing a stage `w`×`h` (px) shows under `camera`: its
+ * left edge and width, and its top edge, in drawing units, never past what
+ * the den draws (DEN_BOUNDS). Alone the slice shows up to y 0 (a tall
+ * screen) or less (a wide one); with friends the camera pulls back and
+ * shows more of the room, above its ceiling and past its sides. The dojo's
+ * petals start from it (owner, 9 Dec: from the very top of the den, as
+ * seen, across its whole width).
+ */
+export function denView(w: number, h: number, camera: DenCamera): DenView {
+  if (!(w > 0 && h > 0)) return PHONE_VIEW;
+  const s = Math.max(w / 1600, h / 720) * camera.z;
+  const b = DEN_BOUNDS;
+  const left = Math.max(b.x0, 800 - w / 2 / s);
+  const right = Math.min(b.x1, 800 + w / 2 / s);
+  const top = Math.max(b.y0, 720 - (h + camera.dy) / s);
+  return {
+    left: Math.round(left),
+    width: Math.round(right - left),
+    top: Math.round(top),
+  };
+}

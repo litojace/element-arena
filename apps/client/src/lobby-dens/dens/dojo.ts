@@ -11,7 +11,7 @@
  * the veranda, a wind chime in the opening. Tatami underfoot with dark
  * cloth borders; back by the wall on the right (behind the party, owner
  * 4 Dec), a tea set on a cushion and a taiko drum on its stand. More moves than a free den: the lanterns swing and glow, petals
- * drift in from the garden, incense and tea steam curl up, the chime sways,
+ * fall from the top of the den, incense and tea steam curl up, the chime sways,
  * the screens glow as if the sun moved behind them.
  */
 import {
@@ -78,8 +78,53 @@ function shoji(x: number, w: number) {
 <rect x="${x + 4}" y="196" width="${w - 8}" height="236" fill="none" stroke="var(--den-wo)" stroke-width="8"/><rect x="${x}" y="192" width="${w}" height="244" fill="none" ${K} stroke-width="3"/>`;
 }
 
+/**
+ * The stone lantern in the garden: where its foot stands (`x`, `y`) and its
+ * roof, a low gable from eave to eave (`half` either side) rising from y
+ * `eave` to its apex at `apex`, the finial on top (the lantern's own units,
+ * from its foot). The bird stands on the roof and is placed from it, never
+ * by its own numbers (owner, 9 Dec: it stood floating off the lantern), so
+ * it stays on it if the lantern moves.
+ */
+export const DOJO_LANTERN = {
+  x: 1216,
+  y: 400,
+  half: 26,
+  eave: -58,
+  apex: -74,
+} as const;
+/** The roof's line (its ink's middle) at `dx` from the lantern's middle. */
+export function lanternRoofAt(dx: number) {
+  const L = DOJO_LANTERN;
+  return L.apex + ((L.eave - L.apex) * Math.min(L.half, Math.abs(dx))) / L.half;
+}
+/** Where the bird's feet meet the roof: on its right slope, the bird's
+ * beak clear of the finial, its feet on the roof's ink. */
+export const DOJO_PERCH = (() => {
+  const x = 19;
+  return { x, y: n(lanternRoofAt(x) - 0.5) };
+})();
+/** The painted bird (scenery.ts perched): its legs are at x 0 to 3 and end
+ * at y 9 of its own units, so their middle lands on the perch. */
+export const DOJO_BIRD_AT = {
+  s: 0.65,
+  x: n(DOJO_PERCH.x - 1.5 * 0.65),
+  y: n(DOJO_PERCH.y - 9 * 0.65),
+};
+/** The painted bird's picture, in the lantern's units (paint/dojo.ts). */
+export const DOJO_BIRD: PaintRect = {
+  x: Math.floor(DOJO_BIRD_AT.x - 14),
+  y: Math.floor(DOJO_BIRD_AT.y - 11),
+  w: 34,
+  h: 20,
+};
+/**
+ * The champion's lane (drawing x): no falling petal starts in it, so none
+ * crosses the champion as it falls, sways and drifts left (owner, 8 Dec).
+ * `edge`: how far inside the den's left edge, as seen, the leftmost start.
+ */
+export const DOJO_PETAL_LANE = { left: 530, right: 1110, edge: 70 } as const;
 /** The garden through the open panel, painted (paint/dojo.ts). */
-export const DOJO_BIRD: PaintRect = { x: -4, y: -100, w: 36, h: 30 };
 export const DOJO_VIEW: PaintRect = { x: 1180, y: 192, w: 106, h: 244 };
 
 export default function dojo() {
@@ -168,8 +213,8 @@ export default function dojo() {
       3,
     )}" fill="#e07a98"/>`,
   )}
-<g transform="translate(1216 400)">${shadow(0, 2, 30, 5)}<path d="M-8 0V-30H8V0Z" fill="#a9a9a0" ${K} stroke-width="3"/><path d="M-20 -30h40l-4 -8h-32Z" fill="#a9a9a0" ${K} stroke-width="3"/><rect x="-12" y="-58" width="24" height="20" fill="#bdbdb2" ${K} stroke-width="3"/><path d="M-6 -52h12v10h-12Z" fill="${GOLD}" opacity=".8"/><path d="M-26 -58l26-16 26 16Z" fill="#a9a9a0" ${K} stroke-width="3" stroke-linejoin="round"/><circle cx="0" cy="-78" r="4" fill="#a9a9a0" ${K} stroke-width="2"/>
-<g>${fallback("bird", `<path d="M6 -82c0-10 8-14 15-12 7 2 8 9 6 13-2 4-8 6-15 6-4 0-6-3-6-7Z" fill="#7a5a3a" ${K} stroke-width="2.5"/><path d="M10 -78c3 3 9 4 14 0" fill="${PAPER}"/><circle cx="12" cy="-86" r="1.8" fill="${INK}"/><path d="M6 -86l-5 2 5 2" fill="${GOLD}" ${K} stroke-width="1.5"/>`)}${paintSlot("bird", DOJO_BIRD)}</g></g>
+<g transform="translate(${DOJO_LANTERN.x} ${DOJO_LANTERN.y})">${shadow(0, 2, 30, 5)}<path d="M-8 0V-30H8V0Z" fill="#a9a9a0" ${K} stroke-width="3"/><path d="M-20 -30h40l-4 -8h-32Z" fill="#a9a9a0" ${K} stroke-width="3"/><rect x="-12" y="-58" width="24" height="20" fill="#bdbdb2" ${K} stroke-width="3"/><path d="M-6 -52h12v10h-12Z" fill="${GOLD}" opacity=".8"/><path d="M${-DOJO_LANTERN.half} ${DOJO_LANTERN.eave}L0 ${DOJO_LANTERN.apex}L${DOJO_LANTERN.half} ${DOJO_LANTERN.eave}Z" fill="#a9a9a0" ${K} stroke-width="3" stroke-linejoin="round"/><circle cx="0" cy="${DOJO_LANTERN.apex - 4}" r="4" fill="#a9a9a0" ${K} stroke-width="2"/>
+<g>${fallback("bird", `<g transform="translate(${n(DOJO_PERCH.x - 16)} ${n(DOJO_PERCH.y + 75)})"><path d="M6 -82c0-10 8-14 15-12 7 2 8 9 6 13-2 4-8 6-15 6-4 0-6-3-6-7Z" fill="#7a5a3a" ${K} stroke-width="2.5"/><path d="M10 -78c3 3 9 4 14 0" fill="${PAPER}"/><circle cx="12" cy="-86" r="1.8" fill="${INK}"/><path d="M6 -86l-5 2 5 2" fill="${GOLD}" ${K} stroke-width="1.5"/></g>`)}${paintSlot("bird", DOJO_BIRD)}</g></g>
 <path d="M1180 408H1286V436H1180Z" class="wo" ${K} stroke-width="3"/><path d="M1180 416h106M1180 426h106" ${K} stroke-opacity=".3" stroke-width="2"/></g>
 <rect x="1180" y="192" width="106" height="244" fill="none" ${K} stroke-width="3"/>`;
 
@@ -343,30 +388,40 @@ ${[
 <path d="M1406 452l-6 16M1474 452l6 16" ${K} stroke-width="6" stroke-linecap="round"/><rect x="1406" y="346" width="68" height="104" fill="#fff4d6" ${K} stroke-width="4"/><path d="M1406 380h68M1406 414h68M1440 346v104" stroke="var(--den-wo)" stroke-width="3"/><path d="M1406 380h68M1406 414h68M1440 346v104" ${K} stroke-opacity=".35" stroke-width="1.2"/>
 <path d="M1458 350h12v96h-12Z" fill="${INK}" opacity=".1"/><rect x="1400" y="338" width="80" height="10" class="wo2" ${K} stroke-width="3"/><rect x="1400" y="448" width="80" height="10" class="wo2" ${K} stroke-width="3"/><path d="M1420 338v-18h40v18" fill="none" ${K} stroke-width="4"/><path d="M1420 338v-18h40v18" fill="none" stroke="var(--den-wo)" stroke-width="1.5"/>`;
 
-  // Petals fall from under the lintel, fluttering (sway, a slow turn, the
-  // flip of a petal showing its edge), land on the floor by the wall, lie
-  // there about 5 s, fade, and fall again (owner, 8 Dec: "vừa chạm đất, nằm
-  // đó khoảng 5s xong tự biến mất"). Each lands at y 478 to 556, behind
-  // where the fighters stand (their feet at 600: camera.ts), and in two
-  // bands either side of the champion's middle, so none crosses them.
-  // Waiting above the lintel they are clipped away; under Reduce motion
-  // they wait there, and only the petals on the floor show.
+  // Petals fall from the very top of the den as seen, across its width
+  // (owner, 9 Dec: "cho những cánh đào rơi từ trên cùng của den xuống"),
+  // fluttering (sway, a slow turn, the flip of a petal showing its edge),
+  // land on the floor by the wall, lie there about 5 s, fade, and fall
+  // again (owner, 8 Dec: "vừa chạm đất, nằm đó khoảng 5s xong tự biến
+  // mất"). What the stage shows of the den changes with the screen and the
+  // party (a party of four pulls the camera back, camera.ts), so a petal
+  // starts from what it shows (--den-left, --den-width, --den-top, set on
+  // .den-petals by index.ts), not from fixed numbers: --x0 where it starts
+  // across, --fl where it lands. Five fall either side of the champion's
+  // lane (DOJO_PETAL_LANE), out to the den's edges as seen, so none
+  // crosses the champion (owner, 8 Dec); each lands at y 478 to 556, behind
+  // where the fighters stand (their feet at 600). Under Reduce motion, Low
+  // graphics or in a thumbnail none falls: only those on the floor show.
   let petals = "";
   {
     const q = rng(31);
+    const L = DOJO_PETAL_LANE;
+    // Slots across each side, shuffled, so neighbours don't fall in turn.
+    const slots = [2, 0, 4, 1, 3];
     for (let i = 0; i < 10; i++) {
-      // Spread over each band, no two on one spot.
-      const land =
-        (i % 2 === 0
-          ? [250, 430, 190, 370, 310][i / 2]
-          : [1160, 1400, 1080, 1320, 1240][(i - 1) / 2]) +
-        (q() - 0.5) * 30;
-      const fx = -(30 + q() * 60),
-        y0 = 112,
-        fy = 478 + q() * 78 - y0,
-        t = 12 + q() * 2,
-        s = 1.7 + q() * 0.8;
-      petals += `<g class="den-m den-sakura" style="--t:${n(t)}s;--d:${n(-i * 1.33)}s;--fx:${n(fx)}px;--fy:${n(fy)}px"><g transform="translate(${n(land - fx)} ${y0})"><g class="den-m den-sakura-turn" style="--t:${n(t)}s;--d:${n(-i * 1.33)}s;--sw:${n(0.6 + q() * 0.8)};--ra:${n(q() * 360)}deg"><g transform="scale(${n(s)})">${petalArt(i % 3 === 0)}</g></g></g></g>`;
+      const f = Math.round((slots[i >> 1] + 0.2 + q() * 0.6) * 200) / 1000,
+        fx = -(30 + q() * 60),
+        fl = 478 + q() * 78,
+        t = 15 + q() * 2,
+        s = 1.7 + q() * 0.8,
+        d = n(-i * 1.6);
+      // Left of the lane from just inside the den's left edge (a petal
+      // drifts left as it falls), right of it out to the right edge.
+      const x0 =
+        i % 2 === 0
+          ? `calc(var(--den-left) + ${L.edge} + ${f} * (${L.left - L.edge} - var(--den-left)))`
+          : `calc(${L.right} + ${f} * (var(--den-left) + var(--den-width) - ${L.right + 10}))`;
+      petals += `<g class="den-petal" style="--x0:${x0};--fl:${n(fl)}"><g class="den-m den-sakura" style="--t:${n(t)}s;--d:${d}s;--fx:${n(fx)}px"><g class="den-m den-sakura-turn" style="--t:${n(t)}s;--d:${d}s;--sw:${n(0.6 + q() * 0.8)};--ra:${n(q() * 360)}deg"><g transform="scale(${n(s)})">${petalArt(i % 3 === 0)}</g></g></g></g>`;
     }
   }
 
@@ -383,7 +438,7 @@ ${lantern(430, 0)}${lantern(1170, -1.6)}${lantern(-160, -0.8)}${lantern(1750, -2
       ]
         .map(([x, y, a, sz], i) => petal(x, y, a, sz, i % 2 === 1))
         .join("")}`,
-    )}${placed(tansu, [0, 0], [-86, 0])}${placed(andon, [0, 0], [54, 0])}${placed(rack, [0, 0], [-600, 0])}${placed(bonsai, [0, 0], [512, 0])}${placed(tea, [306, 700], [1900, 497], 0.72)}${placed(taiko, [1470, 704], [1760, 497], 0.62)}<clipPath id="den-pc"><rect ${WIDE} y="140" height="${Y1 - 140}"/></clipPath><g clip-path="url(#den-pc)">${petals}</g>`,
+    )}${placed(tansu, [0, 0], [-86, 0])}${placed(andon, [0, 0], [54, 0])}${placed(rack, [0, 0], [-600, 0])}${placed(bonsai, [0, 0], [512, 0])}${placed(tea, [306, 700], [1900, 497], 0.72)}${placed(taiko, [1470, 704], [1760, 497], 0.62)}<g class="den-petals">${petals}</g>`,
     {
       w: "#efe4c8",
       wd: "#7d3a2a",

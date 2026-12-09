@@ -225,15 +225,33 @@
   animation-duration: var(--t, 9s);
   animation-timing-function: linear;
 }
+:root[data-ui="poster"] .den-art .den-petals {
+  /* What the stage shows of the dojo (drawing units): lobby-dens/index.ts
+     sets it from camera.ts denView; until measured, a phone's alone
+     (PHONE_VIEW). */
+  --den-left: 160;
+  --den-width: 1280;
+  --den-top: 0;
+}
+:root[data-ui="poster"] .den-art .den-petal {
+  /* Each petal (dens/dojo.ts) starts just above the top edge of the den
+     as seen, at its place across it (--x0), owner 9 Dec. */
+  transform: translate(
+    calc(var(--x0) * 1px),
+    calc((var(--den-top) - 30) * 1px)
+  );
+}
 :root[data-ui="poster"] .den-art :is(.den-sakura, .den-sakura-turn) {
-  /* The dojo's petals (dens/dojo.ts): each falls in the first half of
-     its loop (--t, 12 to 14 s), lands, lies still ~38% (about 5 s), fades
-     and waits hidden above the lintel to fall again (owner, 8 Dec). The
-     fall and the flutter share the loop, so a landed petal never moves. */
-  animation-duration: var(--t, 13s);
+  /* Each falls in the first 55% of its loop (--t, 15 to 17 s), lands,
+     lies still ~31% (about 5 s), fades, and falls again from the top
+     (owner, 8 Dec). The fall and the flutter share the loop, so a landed
+     petal never moves. */
+  animation-duration: var(--t, 16s);
   animation-timing-function: linear;
 }
 :root[data-ui="poster"] .den-art .den-sakura {
+  /* From above the top edge down to where it lands (--fl). */
+  --fy: calc((var(--fl) - var(--den-top) + 30) * 1px);
   animation-name: den-sakura-fall;
 }
 :root[data-ui="poster"] .den-art .den-sakura-turn {
@@ -323,9 +341,13 @@
   animation: none !important;
 }
 /* A clock's second hand (kit.ts clock(), turned each second by index.ts)
-   hides there too; the hour and minute hands keep the time. */
-:root[data-ui="poster"] .den-art.is-still .den-sec,
-:root[data-ui="poster"]:where([data-motion="reduced"]) .den-art .den-sec {
+   hides there too; the hour and minute hands keep the time. So do the
+   dojo's falling petals, which would hang at the top: only those lying on
+   the floor show. */
+:root[data-ui="poster"] .den-art.is-still :is(.den-sec, .den-petal),
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .den-art
+  :is(.den-sec, .den-petal) {
   display: none;
 }
 
@@ -680,8 +702,8 @@
     transform: translate(0, 0);
     opacity: 1;
   }
-  50%,
-  88% {
+  55%,
+  86% {
     transform: translate(var(--fx), var(--fy));
     opacity: 1;
   }
@@ -692,32 +714,32 @@
   }
 }
 /* Sway side to side, turn, and flip through the edge (scaleX through 0)
-   while falling; flat on the floor (squashed in depth) from 50%. */
+   while falling; flat on the floor (squashed in depth) from 55%. */
 @keyframes den-sakura-turn {
   0% {
     transform: translateX(0) scale(1, 1) rotate(0deg) scaleX(1);
   }
-  9% {
+  10% {
     transform: translateX(calc(var(--sw) * 16px)) scale(1, 1) rotate(50deg)
       scaleX(0.15);
   }
-  18% {
+  20% {
     transform: translateX(calc(var(--sw) * -12px)) scale(1, 1) rotate(110deg)
       scaleX(-0.9);
   }
-  27% {
+  30% {
     transform: translateX(calc(var(--sw) * 14px)) scale(1, 1) rotate(160deg)
       scaleX(-0.2);
   }
-  36% {
+  40% {
     transform: translateX(calc(var(--sw) * -9px)) scale(1, 1) rotate(220deg)
       scaleX(0.9);
   }
-  44% {
+  48% {
     transform: translateX(calc(var(--sw) * 5px)) scale(1, 0.8)
       rotate(calc(var(--ra) * 0.8)) scaleX(0.5);
   }
-  50%,
+  55%,
   100% {
     transform: translateX(0) scale(1, 0.55) rotate(var(--ra)) scaleX(1);
   }

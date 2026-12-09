@@ -769,15 +769,25 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   const aimCamera = () => {
     cameraFrame = 0;
     const denBox = $("lobby-den");
-    // Alone the den stands as drawn: nothing to measure.
-    if (stageCount < 2) {
-      cameraDue = false;
-      aimDen(denBox, denCamera(0, 0, null, stageCount));
+    // Never a layout read in a battle: the next update after it aims.
+    if (document.body.classList.contains("battle-active")) {
+      cameraDue = true;
       return;
     }
-    if (document.body.classList.contains("battle-active")) return;
+    // The stage's size: what of the den it shows (the dojo's petals start
+    // at its top edge, across its width: camera.ts denView).
     const w = denBox.offsetWidth,
       h = denBox.offsetHeight;
+    // Alone the den stands as drawn: no feet to measure.
+    if (stageCount < 2) {
+      cameraDue = !w || !h;
+      aimDen(
+        denBox,
+        denCamera(0, 0, null, stageCount),
+        cameraDue ? undefined : { w, h },
+      );
+      return;
+    }
     if (!w || !h) return;
     // The middle fighter's shadow: its centre is where the feet stand.
     // Read through offsets, so a glide still running (a transform) counts
@@ -788,7 +798,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     if (!floor?.offsetHeight) return;
     const feet = topOf(floor) + floor.offsetHeight / 2 - topOf(denBox);
     cameraDue = false;
-    aimDen(denBox, denCamera(w, h, feet, stageCount));
+    aimDen(denBox, denCamera(w, h, feet, stageCount), { w, h });
   };
   /** Glide everyone from where they stood; a newcomer pops in. */
   const glide = (
