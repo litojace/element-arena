@@ -400,3 +400,79 @@ for (const mode of [
       await context.close();
     }
   });
+
+test("a duel opens only once its song is decoded, even when the decode is slow", async ({
+  browser,
+}) => {
+  test.setTimeout(180_000);
+  const context = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    // Songs "decode" to a short silent buffer (CI's Chromium can't decode
+    // AAC); the duel's takes until 16 s after its room opens: longer than
+    // the 8 s the loading screen used to give the music, shorter than its
+    // 20 s cap.
+    await page.addInitScript(() => {
+      const w = window as any;
+      const urls = new WeakMap<ArrayBuffer, string>();
+      const read = Response.prototype.arrayBuffer;
+      Response.prototype.arrayBuffer = async function (this: Response) {
+        const bytes = await read.call(this);
+        urls.set(bytes, this.url);
+        return bytes;
+      };
+      for (const proto of [
+        w.BaseAudioContext?.prototype,
+        w.OfflineAudioContext?.prototype,
+      ]) {
+        if (!proto?.decodeAudioData || proto.__slowed) continue;
+        proto.__slowed = true;
+        proto.decodeAudioData = function (
+          data: ArrayBuffer,
+          ok?: (b: AudioBuffer) => void,
+          fail?: (e: unknown) => void,
+        ) {
+          const duel = /\/pvp[^/]*\.m4a/.test(urls.get(data) ?? "");
+          const result = new Promise<AudioBuffer>((done) => {
+            const finish = () =>
+              done(
+                new AudioBuffer({
+                  length: 3200,
+                  numberOfChannels: 2,
+                  sampleRate: 32000,
+                }),
+              );
+            if (!duel) return void setTimeout(finish, 50);
+            const wait = setInterval(() => {
+              if (w.__roomAt && performance.now() - w.__roomAt > 16_000) {
+                clearInterval(wait);
+                finish();
+              }
+            }, 100);
+          });
+          result.then(ok, fail);
+          return result;
+        };
+      }
+    });
+    await instrument(page);
+    await openHub(page);
+    await page.evaluate(() => {
+      (window as any).__roomAt = performance.now();
+    });
+    await openMatch(page, "duel");
+    await loaded(page, "duel");
+    const { music, waited } = await page.evaluate(() => ({
+      music: (window as any).__arenaMusic() as string[],
+      waited: performance.now() - (window as any).__roomAt,
+    }));
+    expect(music, "songs decoded as the fight opens").toContain("pvp");
+    expect(waited).toBeGreaterThan(16_000);
+  } finally {
+    await context.close();
+  }
+});

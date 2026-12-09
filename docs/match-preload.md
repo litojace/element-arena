@@ -49,11 +49,12 @@ The last three were added on 8 Dec 2026:
 - **Music.** A match's four recordings (its background and the three
   endings) were asked for from the room in the Lobby and decoded whenever
   they arrived; a room entered straight into its briefing never asked. The
-  loading screen now asks too, and waits for them (and, since 9 Dec, until no song is downloading or decoding): 8 seconds at most once
-  everything else is ready (the songs decode one at a time; a slow
-  connection's song must not hold a match: the music is quiet until the
-  recording comes). Not waited for with the music off, or after a failed
-  download or decode (asked for again by the next room).
+  loading screen now asks too, and waits for them. Since 9 Dec it waits
+  until they are decoded and no other song is downloading or decoding,
+  with no cap of its own (the loading screen's 20 s still ends any wait):
+  a fight never opens quiet for a decode under way. Not waited for with
+  the music off, or after a failed download or decode (that fight is
+  quiet; asked for again from the hub).
 
 ## What is still made in a fight, on purpose
 
