@@ -218,7 +218,7 @@ for (const device of DEVICES.filter(
         );
         await sheet.evaluate(() => document.fonts.ready);
         // The headline, kickers and stickers: every letter in Anton or
-        // Barlow, none in a fallback font (font-fallback.ts).
+        // Archivo (the wordmark's tagline in Barlow), none in a fallback font (font-fallback.ts).
         await assertNoFontFallback(sheet, `${device.name} ${file}`);
         mkdirSync(`${OUT}/${device.name}`, { recursive: true });
         // JPEG: no alpha channel, as App Store Connect asks.
