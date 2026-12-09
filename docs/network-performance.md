@@ -365,7 +365,8 @@ timeline. `LocalTimeline` is how far past the last snapshot your fighter is
 drawn: the unanswered inputs (one tick each) plus the time since the
 snapshot arrived, running smoothly between snapshots and easing over 0.1 s
 when a snapshot changes it, capped at 0.3 s (beyond that it is a stall,
-not latency). Each shot is drawn that far along its straight path, stopped
+not latency). (Until 8 Dec 2026 the drawn lead sat about 90 ms too far on:
+section 24.) Each shot is drawn that far along its straight path, stopped
 by cover and the court's edge the way the server stops it
 (`projectileContact`, now in `packages/shared`), never past its range, and
 slowed inside an opposing time bubble. Boomerangs, which turn back, stay
@@ -1469,6 +1470,92 @@ fault) and `tests/visual/plaza-rubber-band.spec.ts` in the real scene
 (a steady walk after a 3.6 s rest at 120 ms each way; a walk after the
 scene slept behind Settings ends where you stop; leaving the tab stops your
 walker). Each of the three visual tests fails with its fix taken out.
+
+### 24. Your timeline was drawn a tenth of a second too far on (8 Dec 2026)
+
+Section 9 put shots, wind-up rings and zone timers on your own timeline:
+the snapshot's time plus a lead, the unanswered inputs (a tick each) and
+the snapshot's age, "easing over 0.1 s when a snapshot changes it". The
+match reports have carried that drawn lead since, and it never fitted. Of
+the 17 matches in `arena_perf_reports` from 30 Nov to 6 Dec (an iPhone and
+a Windows PC), 16 had a round trip of 37-70 ms, at 55-59 frames a second,
+with the server at 30.0 ticks a second and its ticks 1 ms late: they report
+a lead of 142-176 ms, always the round trip plus about 95 ms, where the
+round trip, the wait for the server's tick and half a snapshot interval
+explain 55-85. (The 17th: a 211 ms round trip, a lead of 288 ms.)
+
+The cause is in the easing, not the network. Each frame the drawn lead ran
+on by the frame's time and eased toward the newest estimate. A new snapshot
+moves the server's clock on by a tick, and the estimate drops by that tick
+(its age starts again), but the drawn lead was left as it was and only eased
+down over `settle` (0.1 s). That happens thirty times a second, so it never
+caught up: it settled where the easing gives back 33 ms every 33 ms, about
+`settle` too high.
+
+Measured with the class itself (a snapshot every tick, a steady number of
+unanswered inputs; the drawn lead less the snapshot's own, averaged):
+
+| Frames a second | 30    | 59    | 60    | 120   |
+| --------------- | ----- | ----- | ----- | ----- |
+| Before          | 84 ms | 92 ms | 92 ms | 96 ms |
+| After           | 0 ms  | 0 ms  | 0 ms  | 0 ms  |
+
+And in a whole duel (`scripts/perf/correction-sim.ts`, the real Arena, its
+input queue, the bot and the client's prediction; 60 s): the moment drawn
+(the snapshot's time plus the drawn lead) against the moment your own
+fighter is drawn at, when the server runs your newest input. `OLD_LEAD=1`
+is the timeline as it was.
+
+| Link, one way         | Drawn past your fighter, before | After              | The lead as drawn |
+| --------------------- | ------------------------------- | ------------------ | ----------------- |
+| 20 ms                 | +84 ms (68 to 100)              | −8 ms (−17 to 0)   | 167 → 75 ms       |
+| 33 ms                 | +82 ms (60 to 100)              | −10 ms (−22 to 0)  | 197 → 105 ms      |
+| 60 ms                 | +84 ms (68 to 100)              | −8 ms (−17 to 0)   | 234 → 142 ms      |
+| 45 ms, jitter ±20     | +78 ms (52 to 98)               | −14 ms (−28 to −1) | 224 → 132 ms      |
+| 33 ms, 3% held 120 ms | +76 ms (29 to 100)              | −16 ms (−67 to 0)  | 197 → 105 ms      |
+
+(The mean, and the 5th to 95th percentile of frames.) What it meant in a
+fight: an opponent's spark dart (860 px/s) was drawn about 70 px, three
+fighter radii, further along than the server had it against you. It looked
+past you while the server still had it coming, and a shot you watched go
+through you had not reached you yet. A wind-up ring closed about 0.08 s
+before its blast. The few ms behind that are left are the estimate's own
+ramp against your inputs' steps; your own fighter is drawn about 30 ms
+behind its newest step (the scene eases it), so the two now sit within a
+frame or two of each other.
+
+The fix: `LocalTimeline.snapshot` is told the snapshot's own time, and
+takes back from the drawn lead what the server's clock moved since the last
+one. The moment drawn then runs on with the clock, without a step at each
+snapshot, and the easing is left with what it was meant for: the number of
+unanswered inputs changing. A new round, or a stream that stalled half a
+second, starts from the snapshot's own estimate.
+
+Nothing in the rules, the server, the prediction or the hit test changed:
+only where the client draws what is on your timeline. `hitsFar` already
+used the un-eased estimate (section 11, 20 Nov: that reading was 66-99 ms
+off for this same reason, and was worked round rather than traced).
+**Match reports from builds before this read `lead` about 90 ms high:**
+compare a build's leads with each other, not across this change.
+
+Also seen in those 17 reports, and left alone: in eight of them the server
+found none of your inputs on 5-19% of its ticks (`heldTicks` 129-530 in
+72-175 s, each made up on the next tick), in the others almost none (1-24).
+The phone's 30 inputs a second and the server's 30 ticks are not in step,
+and a match where they land on each other's edge flips between "just
+before" and "just after" the tick. Your own fighter is predicted through it
+(movement corrections were 0-2.8 a minute in the duels); what it costs is
+that opponents see your fighter step unevenly, eased by their
+interpolation. Steering the phone's input clock to land mid-tick would
+remove it; it needs a measure from the server first, and is not done here.
+
+Tests: `tests/unit/timeline-lead.test.ts` (a steady stream at 30-120 frames
+a second, with jitter, with the unanswered inputs flickering: the drawn lead
+stays within 2-4 ms of the snapshots' own and the moment drawn never steps;
+a new round starts afresh) and `tests/unit/correction-sim.test.ts` (in a
+real duel the timeline is drawn at your own fighter's moment over three
+links, jitter and held Wi-Fi; `oldLead` keeps the old one as a control,
+which still reads +60 ms and more).
 
 ### 25. The Plaza: one grid of steps for the browser and the server (8 Dec 2026)
 
