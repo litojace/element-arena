@@ -188,11 +188,12 @@ export const KIT: Partial<Record<CharacterId, Design>> = {
           k.line(`M${wx} ${wy}V${wy - 2.4}M${wx} ${wy}h1.8`, "#4a1c24", 0.7)));
     }
     // The top hat, with a gear on its band.
-    const y = k.ht + 8;
-    const hx = k.hx + k.side * 2;
-    k.put("flame", hatShape(k, 19, 26, y, "#2a1c24", "#2a1c24", 1.45) +
-      k.rect(hx - (k.side ? 12.5 : 11.5), y - 8, k.side ? 25 : 23, 5, 0, coat, k.ink, 0.6) +
-      (k.back ? "" : k.path(gearD(hx + (k.side ? k.side * 7 : 7), y - 5.5, 4.6, 7), brass, k.ink, 0.6) + k.circle(hx + (k.side ? k.side * 7 : 7), y - 5.5, 1.5, "#2a1c24", "none", 0)));
+    // A small hat: it rides the crown of the head, its opening the head's own width up there.
+    k.put("flame", hatShape(k, { depth: 3.2, rise: 21, taper: 0.9, round: 3, brim: 8 }, "#2a1c24", "#2a1c24", (hat) => {
+      const [gx, gy] = hat.on(5, k.side ? k.side * 0.5 : 0.5);
+      return k.path(hat.band(2.5, 7.5), coat, k.ink, 0.6) +
+        (k.back ? "" : k.path(gearD(gx, gy, 4.6, 7), brass, k.ink, 0.6) + k.circle(gx, gy, 1.5, "#2a1c24", "none", 0));
+    }));
   },
   // Geode: a breastplate split open on a hollow of amethyst crystals that
   // glow, amethyst clusters on the shoulders and, from behind, a geode

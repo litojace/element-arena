@@ -44,6 +44,9 @@ const lines: Lines<typeof hub> = {
   "hub.modes.ffa": "大乱斗",
   "hub.modes.ffa.line": "人人皆是对手 · 人机补位",
   "hub.modes.ffa.party": "你的 3–4 人小队，各自为战",
+  "hub.modes.ffa.party2": "你们两个 + 两个人机，各自为战",
+  "hub.modes.ffa.ask.three":
+    "就我们 = 3 人混战，自己选英雄。人机补位 = 加一个人机，凑满 4 人。",
   "hub.modes.roulette": "英雄轮盘",
   "hub.modes.roulette.line": "不用选：每回合随机一位英雄。直接开打！",
   "hub.modes.tag.1v1": "1v1",
@@ -124,7 +127,17 @@ const lines: Lines<typeof hub> = {
   "hub.pick.fighters": "英雄",
   "hub.pick.range.close": "近战攻击",
   "hub.pick.range.long": "远程攻击",
-  "hub.modes.roulette.party": "你的小队，随机英雄 · 人机补位",
+  "hub.modes.roulette.party": "你的小队，随机英雄 · 人机可选",
+  "hub.modes.roulette.party4": "四人小队，随机英雄",
+  "hub.modes.tag.2to4": "2–4 人",
+  "hub.modes.roulette.ask.title": "就我们，还是加人机？",
+  "hub.modes.roulette.ask.two":
+    "就我们 = 1v1，每回合随机英雄。人机补位 = 加两个人机，变成 4 人混战。",
+  "hub.modes.roulette.ask.three":
+    "就我们 = 3 人混战，每回合随机英雄。人机补位 = 加一个人机，凑满 4 人。",
+  "hub.modes.roulette.us": "就我们",
+  "hub.modes.roulette.bots": "人机补位",
+  "hub.pick.roulette.textUs": "每回合每人随机一位英雄。没有人机，只有自己人。",
   "hub.pick.roulette.title": "随机英雄",
   "hub.pick.roulette.text":
     "每回合每人随机一位英雄。全员准备后，空位由人机补上。",

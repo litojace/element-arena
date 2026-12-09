@@ -62,6 +62,15 @@ export const bake = (name: string, markup: string, dense = 1.25) =>
  */
 export const fallback = (name: string, markup: string) =>
   `<g data-fallback="${name}">${markup}</g><!--/fallback:${name}-->`;
+/**
+ * Light laid over a scene in see-through white or gold: a glare on a
+ * window's glass, the sun's patch on the floor, frost on a pane. The class
+ * keeps the piece drawn as it is (paint-kit.ts autoPaint leaves alone what
+ * carries a class of its own): repainted, a see-through piece takes a
+ * prop's shade right through and turns into a grey blot, a dark bar across
+ * the sun it should be a glint of. Put it on the shape itself, not a group.
+ */
+export const LIT = `class="den-lit"`;
 /** The drifting cloud in the Clubhouse window, painted (paint/club.ts). */
 export const CLOUD_RECT: PaintRect = { x: 270, y: 142, w: 92, h: 44 };
 /** The Clubhouse window's glass, for its painted view (paint/club.ts). */

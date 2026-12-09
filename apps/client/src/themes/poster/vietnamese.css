@@ -112,8 +112,14 @@
 }
 /* Under a kicker, with no room taken: a little more. */
 :root[data-ui="poster"]:lang(vi) .lobby-layer .lobby-card > b,
-:root[data-ui="poster"]:lang(vi) :is(.pm-name, .pr-mode-name) {
+:root[data-ui="poster"]:lang(vi) .pm-name {
   margin-top: 0.2em;
+}
+/* The pick room's mode under its kicker: "HỖN CHIẾN" under "KHÔNG TÍNH
+   HẠNG" touched it by 1.2 px at 0.2em (a party's Free-for-all with bots,
+   9 Dec 2026). */
+:root[data-ui="poster"]:lang(vi) .pr-mode-name {
+  margin-top: 0.28em;
 }
 /* The drawer's title under its line. */
 :root[data-ui="poster"]:lang(vi) .eyebrow + #home-play-title {

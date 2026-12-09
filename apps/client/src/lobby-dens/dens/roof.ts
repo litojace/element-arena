@@ -18,7 +18,7 @@
  *
  * Very lively for its price: stars twinkle, a shooting star crosses now and
  * then, windows light up and go dark, the neon buzzes and the marquee
- * chases, a plane blinks its way across, clouds slide over the moon, the
+ * chases, a plane blinks its way across (no clouds: owner, 9 Dec), the
  * lights breathe, beacons pulse, the air-con fan turns, the vent smokes,
  * the mug steams, the lantern flickers, the cat sleeps, the balloon and the
  * plants sway and fireflies drift over the planter.
@@ -28,6 +28,7 @@ import {
   HOT,
   INK,
   K,
+  LIT,
   MINT,
   PAPER,
   bulbs,
@@ -69,13 +70,11 @@ const IRON = "#2d2b3f",
 
 /** The night sky behind the skyline, painted (paint/roof.ts). */
 export const ROOF_SKY: PaintRect = { x: X0, y: Y0, w: X1 - X0, h: 430 - Y0 };
-/** A cotton cloud, moonlit, that drifts across (paint/roof.ts). */
-export const ROOF_CLOUD: PaintRect = { x: -6, y: -30, w: 170, h: 72 };
 
 export default function roof() {
   const r = rng(5);
 
-  // --- Sky: stars, sparkles, the moon, clouds, a plane, a shooting star.
+  // --- Sky: stars, sparkles, the moon, a plane, a shooting star.
   let stars = "";
   for (let i = 0; i < 64; i++) {
     const star = `cx="${n(r() * 1600)}" cy="${n(r() * 290)}" r="${n(0.9 + r() * 2.2)}" fill="#fff" opacity="${n(0.35 + r() * 0.65)}"`;
@@ -129,18 +128,15 @@ export default function roof() {
 <circle cx="${MX}" cy="${MY}" r="46" fill="${PAPER}" ${K} stroke-width="4"/>${F(`M${MX - 40} ${MY + 22}a46 46 0 0 0 66 18 50 50 0 0 1-66-18Z`, INK, 0.12)}
 <g fill="#d9caa6" ${K} stroke-width="2" stroke-opacity=".35"><circle cx="${MX - 14}" cy="${MY - 12}" r="9"/><circle cx="${MX + 16}" cy="${MY + 14}" r="6"/><circle cx="${MX - 20}" cy="${MY + 18}" r="4.5"/><circle cx="${MX + 20}" cy="${MY - 20}" r="3.5"/><circle cx="${MX + 4}" cy="${MY + 2}" r="2.5"/></g>${L(`M${MX - 32} ${MY - 22}a38 38 0 0 1 26-18`, "#fff", 5, 0.8)}`;
 
-  const CLOUD =
-    "M6 34H150a16 16 0 0 0-6-30 24 24 0 0 0-40-12 30 30 0 0 0-54 4 18 18 0 0 0-30 16 14 14 0 0 0-14 22Z";
-  // Cotton clouds, moonlit grey-white, drifting slowly across and off the
-  // far edge (owner, 8 Dec: "đám mây kiểu bông gòn trắng (hơi tối xíu) ...
-  // bay nhẹ nhàng từ từ"): 2700 px in 180 s, each on its own delay.
-  const cloud = (x: number, y: number, s: number, d: number) =>
-    `<g class="den-m den-cross" style="--t:180s;--x:2700px;--d:${d}s"><g transform="translate(${x} ${y}) scale(${s})">${fallback("cloud", `<path d="${CLOUD}" fill="#9a9abd" ${K} stroke-width="3"/>${L("M60 -2a26 26 0 0 1 38-6M112 0a20 20 0 0 1 26 4", "#fff", 3, 0.6)}${F("M10 34H148c4-6 4-10 2-14-40 10-100 10-140 0-4 4-4 10-2 14Z", "#5d5a8e", 0.35)}`)}${paintSlot("cloud", ROOF_CLOUD)}</g></g>`;
-  const clouds = `${cloud(-620, 120, 1.1, 0)}${cloud(-620, 58, 0.8, -62)}${cloud(-620, 178, 0.9, -124)}`;
   // The plane crosses clear sky, above the string lights and the moon
-  // (owner, 8 Dec: "máy bay thì bay cao xíu").
-  const plane = `<g class="den-m den-cross" style="--t:38s;--x:2000px;--d:-12s"><g transform="translate(-130 84)">${P("M0 0h44c8 0 12 3 12 5s-4 5-12 5H6L-4-6h6Z", "#c9c9de", 2)}${P("M18 2l-8 14h7l14-14M20 2 14-6h5l8 8", "#a9a9c6", 2)}<path d="M26 3h3M32 3h3M38 3h3" stroke="${INK}" stroke-width="2"/><circle ${moves("den-blink")} cx="56" cy="5" r="3" fill="${HOT}"/><circle ${moves("den-blink", -0.8)} cx="-3" cy="-5" r="2.5" fill="${MINT}"/></g></g>`;
-  const shoot = `<g class="den-m den-shoot"><path d="M0 0l-160 50" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/><path d="M0 0l-70 22" stroke="${GOLD}" stroke-width="7" stroke-linecap="round" opacity=".5"/><circle r="5" fill="#fff"/></g>`;
+  // (owner, 8 Dec: "máy bay thì bay cao xíu"). It flies to the right, so
+  // we see its right side: the green light on the near wingtip, the red on
+  // the far (left) one, a white one on the tail, all steady; only the red
+  // beacon under its belly blinks.
+  const plane = `<g class="den-m den-cross" style="--t:38s;--x:2000px;--d:-12s"><g transform="translate(-130 84)">${P("M0 0h44c8 0 12 3 12 5s-4 5-12 5H6L-4-6h6Z", "#c9c9de", 2)}${P("M18 2l-8 14h7l14-14M20 2 14-6h5l8 8", "#a9a9c6", 2)}<path d="M26 3h3M32 3h3M38 3h3" stroke="${INK}" stroke-width="2"/><circle ${LIT} cx="15.5" cy="-6" r="1.6" fill="${HOT}"/><circle ${LIT} cx="13.5" cy="16" r="2.4" fill="${MINT}"/><circle ${LIT} cx="-3" cy="-5.5" r="1.6" fill="#fff"/><circle ${moves("den-blink")} cx="30" cy="11" r="2.6" fill="${HOT}"/></g></g>`;
+  // A shooting star falls down to the left, its trail behind it (up and to
+  // the right, where it came from), thinning to nothing.
+  const shoot = `<g class="den-m den-shoot"><path ${LIT} d="M1.1 3.3L152 -48L-1.1 -3.3Z" fill="#fff" opacity=".8"/><path ${LIT} d="M1.6 5L66 -21L-1.6 -5Z" fill="${GOLD}" opacity=".5"/><circle ${LIT} r="5" fill="#fff"/></g>`;
 
   // --- The far skyline: one silhouette, its lights a dot pattern.
   let far = "M-10 460V310";
@@ -513,7 +509,7 @@ ${L("M40 418c-10-10-12-18-6-22 4-3 8-1 10 3 2-4 6-6 10-3 6 4 4 12-14 22ZM34 420v
   return svg(
     `<defs><pattern id="den-rw" width="22" height="26" patternUnits="userSpaceOnUse"><rect x="6" y="6" width="10" height="13" fill="#141331"/><rect x="6" y="6" width="10" height="3" fill="#fff" fill-opacity=".08"/></pattern><pattern id="den-brick" width="44" height="22" y="410" patternUnits="userSpaceOnUse"><path d="M0 .5H44M0 11.5H44M11 0V11M33 11V22" fill="none" stroke="${INK}" stroke-opacity=".38" stroke-width="2.5"/><path d="M1 2.5H10M23 13.5H32" stroke="#fff" stroke-opacity=".12" stroke-width="2"/></pattern><pattern id="den-rdot" width="17" height="19" patternUnits="userSpaceOnUse"><rect x="4" y="5" width="3" height="4" fill="${GOLD}" fill-opacity=".35"/><rect x="11" y="13" width="3" height="4" fill="${GOLD}" fill-opacity=".18"/></pattern><linearGradient id="den-rnight" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="460"><stop offset="0" stop-color="#14152e"/><stop offset=".7" stop-color="#2c2453"/><stop offset="1" stop-color="#4a3470"/></linearGradient><linearGradient id="den-rhz" gradientUnits="userSpaceOnUse" x1="0" y1="190" x2="0" y2="430"><stop offset="0" stop-color="#ff6fa3" stop-opacity="0"/><stop offset="1" stop-color="#ff9b73" stop-opacity=".42"/></linearGradient><linearGradient id="den-rsp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd98a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></linearGradient></defs>
 <rect ${WIDE} y="${Y0}" height="${460 - Y0}" fill="url(#den-rnight)"/>${fallback("sky", `<rect ${WIDE} y="190" height="240" fill="url(#den-rhz)"/>`)}${paintSlot("sky", ROOF_SKY)}${stars}${shoot}
-${moon}${clouds}${plane}
+${moon}${plane}
 <path d="${far}${farL}" fill="#3a3072"/><path d="${far}${farL}" fill="url(#den-rdot)"/>
 <circle cx="800" cy="430" r="420" fill="url(#den-tint)" opacity=".35"/>
 ${city}${L(rims, "#fff", 3, 0.12)}${tower}${billboard}${catSign}${mast}

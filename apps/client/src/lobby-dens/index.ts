@@ -12,7 +12,13 @@ import {
   type DenId,
 } from "../../../../packages/shared/src/lobby-dens";
 import { handAngles } from "./hand-angles";
-import { cameraTransform, STILL_CAMERA, type DenCamera } from "./camera";
+import {
+  cameraTransform,
+  denView,
+  STILL_CAMERA,
+  type DenCamera,
+  type DenView,
+} from "./camera";
 
 export { denCamera, type DenCamera } from "./camera";
 
@@ -182,6 +188,7 @@ function paintIn(box: HTMLElement, id: DenId, art: string) {
   const fresh = tpl.content.querySelector("svg");
   if (!fresh) return;
   svg.replaceChildren(...Array.from(fresh.childNodes));
+  see(box);
   delete box.dataset.gusts;
   placeGusts(box);
   setClocks(box);
@@ -193,6 +200,7 @@ function put(box: HTMLElement, id: DenId, art: string) {
   box.dataset.den = id;
   // A new drawing stands where the camera already is, without a move.
   aim(box, cameras.get(box) ?? STILL_CAMERA);
+  see(box);
   delete box.dataset.gusts;
   placeGusts(box);
   setClocks(box);
@@ -204,16 +212,51 @@ const aim = (box: HTMLElement, camera: DenCamera) => {
   const svg = box.querySelector<SVGSVGElement>(":scope > svg");
   if (svg) svg.style.transform = cameraTransform(camera);
 };
+const views = new WeakMap<HTMLElement, DenView>();
+/**
+ * Tell the pieces that move across the whole den as seen (the dojo's
+ * petals, `.den-petals`) what the stage shows of it: --den-left,
+ * --den-width and --den-top, and where the party stands (--den-lane-l,
+ * --den-lane-r), in drawing units (camera.ts denView). Set on
+ * their own group, so only they restyle, never the rest of the drawing.
+ */
+function see(box: HTMLElement) {
+  const v = views.get(box);
+  const g = v && box.querySelector<SVGGElement>(":scope > svg .den-petals");
+  if (!v || !g) return;
+  g.style.setProperty("--den-left", String(v.left));
+  g.style.setProperty("--den-width", String(v.width));
+  g.style.setProperty("--den-top", String(v.top));
+  g.style.setProperty("--den-lane-l", String(v.laneLeft));
+  g.style.setProperty("--den-lane-r", String(v.laneRight));
+}
 /**
  * Point the den's camera (camera.ts): the drawing moves there with the
  * stage's glide (its transition in lobby-dens.css; none for Reduce motion).
- * Only the drawing's own transform changes: nothing in it restyles.
+ * Only the drawing's own transform changes: nothing in it restyles but
+ * the petals' group, told what the stage now shows (`size`, the box's
+ * size in px, measured with the camera: see()).
  */
-export function aimDen(box: HTMLElement, camera: DenCamera) {
+export function aimDen(
+  box: HTMLElement,
+  camera: DenCamera,
+  size?: { w: number; h: number; party?: { l: number; r: number } | null },
+) {
   const was = cameras.get(box) ?? STILL_CAMERA;
-  if (was.z === camera.z && was.dy === camera.dy) return;
-  cameras.set(box, camera);
-  aim(box, camera);
+  if (was.z !== camera.z || was.dy !== camera.dy) {
+    cameras.set(box, camera);
+    aim(box, camera);
+  }
+  if (!size) return;
+  const v = denView(size.w, size.h, camera, size.party),
+    seen = views.get(box);
+  if (
+    seen &&
+    (Object.keys(v) as (keyof DenView)[]).every((k) => seen[k] === v[k])
+  )
+    return;
+  views.set(box, v);
+  see(box);
 }
 
 /** What a gust or a stir moves (lobby-dens.css). */

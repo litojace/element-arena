@@ -44,6 +44,9 @@ const lines: Lines<typeof hub> = {
   "hub.modes.ffa": "Todos contra todos",
   "hub.modes.ffa.line": "Todos contra todos · con bots",
   "hub.modes.ffa.party": "Tu grupo de 3–4, cada quien a lo suyo",
+  "hub.modes.ffa.party2": "Vosotros dos + dos bots, cada quien a lo suyo",
+  "hub.modes.ffa.ask.three":
+    "Solo nosotros = un todos contra todos de 3, cada uno elige. Con bots = entra un bot para ser cuatro.",
   "hub.modes.roulette": "Ruleta",
   "hub.modes.roulette.line":
     "Sin elegir: un luchador al azar cada ronda. ¡Directo a jugar!",
@@ -130,7 +133,18 @@ const lines: Lines<typeof hub> = {
   "hub.pick.fighters": "Luchadores",
   "hub.pick.range.close": "Cuerpo a cuerpo",
   "hub.pick.range.long": "A distancia",
-  "hub.modes.roulette.party": "Tu grupo, luchadores al azar · con bots",
+  "hub.modes.roulette.party": "Tu grupo, luchadores al azar · bots opcionales",
+  "hub.modes.roulette.party4": "Tu grupo de cuatro, luchadores al azar",
+  "hub.modes.tag.2to4": "2–4 jugadores",
+  "hub.modes.roulette.ask.title": "¿Solo nosotros o con bots?",
+  "hub.modes.roulette.ask.two":
+    "Solo nosotros = un 1v1, luchador al azar cada ronda. Con bots = entran dos bots para un todos contra todos de 4.",
+  "hub.modes.roulette.ask.three":
+    "Solo nosotros = un todos contra todos de 3, luchador al azar cada ronda. Con bots = entra un bot para ser cuatro.",
+  "hub.modes.roulette.us": "Solo nosotros",
+  "hub.modes.roulette.bots": "Con bots",
+  "hub.pick.roulette.textUs":
+    "Cada ronda todos reciben un luchador al azar. Sin bots: solo vuestra peña.",
   "hub.pick.roulette.title": "Luchadores al azar",
   "hub.pick.roulette.text":
     "Cada ronda todos reciben un luchador al azar. Cuando estén listos, los bots llenan los huecos.",
