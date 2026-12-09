@@ -2,7 +2,7 @@
 // show for the site: the hero art, the game's name and a line, in the
 // game's own look. Run from the repo root after make-images.py:
 //
-//   node apps/site/tools/og.mjs
+//   npx tsx apps/site/tools/og.mjs
 //
 // Uses the repo's Playwright; PW_CHROMIUM points it at a Chromium already
 // on the machine (as in tests/visual).
@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { assertNoFontFallback } from "../../../tests/visual/font-fallback.ts";
 
 const site = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const url = (p) => "file://" + path.join(site, p);
@@ -19,8 +20,10 @@ const url = (p) => "file://" + path.join(site, p);
 // (the game's Lobby) over the hero art, Anton capitals, a yellow block with a
 // hard red shadow.
 const html = `<!doctype html><meta charset="utf-8"><style>
-@font-face { font-family: A; src: url(${url("fonts/anton-latin-400-normal.woff2")}); }
-@font-face { font-family: R; font-weight: 100 900; src: url(${url("fonts/archivo-latin-wght-normal.woff2")}); }
+@font-face { font-family: A; src: url(${url("fonts/anton-vietnamese-400-normal.woff2")}); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: A; src: url(${url("fonts/anton-latin-400-normal.woff2")}); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: R; font-weight: 100 900; src: url(${url("fonts/archivo-vietnamese-wght-normal.woff2")}); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: R; font-weight: 100 900; src: url(${url("fonts/archivo-latin-wght-normal.woff2")}); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #0d0d0f; }
 img.art { position: absolute; left: 360px; top: 0; width: 945px; height: 630px; object-fit: cover; }
 .slab { position: absolute; inset: 0; background: #0d0d0f; clip-path: polygon(0 0, 600px 0, 490px 100%, 0 100%); }
@@ -48,6 +51,9 @@ const sheet = path.join(mkdtempSync(path.join(tmpdir(), "og-")), "og.html");
 writeFileSync(sheet, html);
 await page.goto("file://" + sheet, { waitUntil: "load" });
 await page.evaluate(() => document.fonts.ready);
+// Every letter in the site's fonts, both halves as site.css loads them
+// (docs/ui-themes.md, "Fonts: no fallback").
+await assertNoFontFallback(page, "og.jpg");
 await page.screenshot({
   path: path.join(site, "og.jpg"),
   type: "jpeg",

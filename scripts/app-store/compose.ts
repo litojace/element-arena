@@ -40,12 +40,24 @@ const PAPER = token("paper");
 const GOLD = token("gold");
 
 const b64 = (path: string) => readFileSync(path).toString("base64");
+// Each font in both halves, Latin and Vietnamese, with Poster's unicode
+// ranges (themes/poster/fonts.css; docs/ui-themes.md, "Fonts: no fallback").
 const ANTON = b64(
   "apps/client/public/assets/fonts/anton-latin-400-normal.woff2",
+);
+const ANTON_VI = b64(
+  "apps/client/src/themes/poster/fonts/anton-vietnamese-400-normal.woff2",
 );
 const BARLOW = b64(
   "apps/client/public/assets/fonts/barlow-condensed-latin-800-normal.woff2",
 );
+const BARLOW_VI = b64(
+  "apps/client/public/assets/fonts/barlow-condensed-vietnamese-800-normal.woff2",
+);
+const LATIN_RANGE =
+  "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD";
+const VI_RANGE =
+  "U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB";
 const splash = (id: string) =>
   `data:image/webp;base64,${b64(`apps/client/src/art/raid-splash/${id}-lower.webp`)}`;
 
@@ -1026,8 +1038,10 @@ export const SHOTS: Shot[] = [
 export function page(c: Ctx) {
   const colors = SHOTS.map((s) => s.color);
   return `<!doctype html><meta charset="utf-8"><style>
-    @font-face { font-family: Anton; src: url(data:font/woff2;base64,${ANTON}) format("woff2"); }
-    @font-face { font-family: Barlow; font-weight: 800; src: url(data:font/woff2;base64,${BARLOW}) format("woff2"); }
+    @font-face { font-family: Anton; src: url(data:font/woff2;base64,${ANTON}) format("woff2"); unicode-range: ${LATIN_RANGE}; }
+    @font-face { font-family: Anton; src: url(data:font/woff2;base64,${ANTON_VI}) format("woff2"); unicode-range: ${VI_RANGE}; }
+    @font-face { font-family: Barlow; font-weight: 800; src: url(data:font/woff2;base64,${BARLOW}) format("woff2"); unicode-range: ${LATIN_RANGE}; }
+    @font-face { font-family: Barlow; font-weight: 800; src: url(data:font/woff2;base64,${BARLOW_VI}) format("woff2"); unicode-range: ${VI_RANGE}; }
     html, body { margin: 0; width: ${c.width}px; height: ${c.height}px; overflow: hidden; background: ${INK}; }
     body { position: relative; }
     img { display: block; }

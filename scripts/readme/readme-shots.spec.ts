@@ -14,6 +14,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { openLobby, openPlaza, settle } from "../../tests/visual/helpers";
 import { shopServer } from "../../tests/visual/shop-server";
 import { decodePng } from "../../tests/visual/png";
+import { assertNoFontFallback } from "../../tests/visual/font-fallback";
 import {
   INSET,
   SCENES,
@@ -313,6 +314,9 @@ for (const scene of scenes.filter((s) => !only || only.includes(s.name)))
       expect(
         await page.evaluate(() => document.documentElement.dataset.ui),
       ).toBe("poster");
+      // No word in a fallback font (font-fallback.ts); in the languages
+      // scene (Japanese) only the CJK letters may use the system's fonts.
+      await assertNoFontFallback(page, `readme ${scene.name}`);
       mkdirSync(OUT, { recursive: true });
       if (EYES.has(scene.name))
         writeFileSync(`${OUT}/${scene.name}.png`, await eyesOpenShot(page));

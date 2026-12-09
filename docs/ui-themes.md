@@ -353,6 +353,39 @@ game was yellow):
     just below (its words' letters and its painted boxes, not empty
     padding). Every language spec runs it on each screen through
     `expectMarksWhole` (`marks-cut.ts`), in every language.
+- **Fonts: no fallback** (owner, 8 Dec 2026: "check kỹ xem có bị lỗi font
+  ko nha, rồi xài font ko bị lỗi xuyên suốt luôn", after the 20-heritage
+  post drew Đ, ồ, ộ in another face because its generator loaded only
+  Archivo's Latin half). Words are drawn only in Poster's fonts: Anton,
+  Archivo, and Oswald for Vietnamese headings, each loaded in both halves
+  (Latin and Vietnamese, the unicode ranges of `fonts.css`) wherever it is
+  loaded, in the game, on the site and in every generator. The phone's
+  fonts draw only what none of them has: Chinese, Japanese and Korean (by
+  design, docs/localization.md, "Fonts"), emoji, and the symbols in
+  `NO_POSTER_GLYPH` (← → ⅓ ∞ ♛).
+  - **The check:** `tests/visual/font-fallback.ts` asks Chromium which
+    fonts drew each element's words (CDP `CSS.getPlatformFontsForNode`)
+    and, where a system font drew some, measures each character in the
+    element's own `@font-face` families to name the letters that fell
+    back. The language specs run it on every screen in every language
+    through `expectMarksWhole` (`marks-cut.ts`); the Instagram posts
+    (`make-posts.mjs`), the README's and the App Store's pictures
+    (`assertNoFontFallback`) and `apps/site/tools/og.mjs` stop before
+    writing a picture that fails it. Pillow's pictures (`make-reel.py`'s
+    `Checked` font, which the PvP Reel uses too) refuse to draw a letter
+    the font file lacks, since Pillow would draw an empty box.
+    `tests/visual/font-fallback.spec.ts` proves it sees a Vietnamese line
+    with only the Latin half loaded.
+  - **Before anything is drawn:** `tests/unit/font-subsets.test.ts` fails
+    when a file loads a font's Latin half (`<font>-latin-…woff2`) without
+    its Vietnamese half; its short list of exceptions (the legal pages,
+    preloads, the old look's DM Sans) may only shrink.
+  - **When it fails:** load the face's missing half with the same unicode
+    range as `fonts.css` (Fontsource's files are in `themes/poster/fonts/`
+    and `public/assets/fonts/`), or set the element's `font-family` to the
+    theme's (`var(--font-body)`, `var(--font-display)`), never a bare
+    `sans-serif`. Add a symbol to `NO_POSTER_GLYPH` only when no Poster font
+    has it, and never a letter.
 - **Numbers that line up:** Anton has no tabular figures (its 1 is about a
   third narrower than its other digits, with or without `tabular-nums`). So
   numbers in columns or that change in place (`.ui-num`, `.ui-price`, the

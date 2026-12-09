@@ -99,7 +99,10 @@ auto-phrase`), Korean at spaces (`keep-all`), as their readers expect
   read at 11–15 px. Chinese, Japanese and Korean use the phone's own fonts
   (`themes/poster/fonts.css`), chosen by `lang`, with a heavy cut under
   headings so a CJK title is as bold as an Anton one. Nothing is downloaded
-  for them.
+  for them. Every other letter, in every language, is in Poster's own
+  fonts: the language specs check it on each screen (`expectMarksWhole`
+  runs `tests/visual/font-fallback.ts`; docs/ui-themes.md, "Fonts: no
+  fallback").
 - **Vietnamese marks need room above the line.** A capital with two marks
   reaches about 1.2 em over its baseline, so a one-line box that cuts its
   overflow (for its "…") at a line-height near 1 cuts them off ("CHẶNG KẾ
