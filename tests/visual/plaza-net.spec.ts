@@ -61,7 +61,7 @@ test("the ball you run into moves at once, ahead of you, on an 80 ms network", a
         lock: 0,
       });
       w.__plazaPosition(2120, 1000);
-      Object.assign(w.__plaza.P, { x: 2120, y: 1000 });
+      w.__plaza.place({ x: 2120, y: 1000 });
     });
     await page.waitForTimeout(800);
     await page.locator(".plaza-layer").dispatchEvent("keydown", { key: "d" });

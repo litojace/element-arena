@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PlazaStepClock } from "../../apps/client/src/plaza/plaza-step-clock";
+import { PLAZA_STEP_MS } from "../../packages/shared/src/plaza";
 
 /** A frame at `at` that steps the time since the last one, at most `cap` s. */
 function frame(c: PlazaStepClock, at: number, last: number, cap = 1) {
@@ -68,5 +69,67 @@ describe("the clock Plaza inputs are stamped on", () => {
     expect(c.now).toBe(before);
     expect(c.frame(16.4, 0)).toBe(0);
     expect(c.now).toBe(before);
+  });
+});
+
+describe("the grid your body is stepped on", () => {
+  /** A frame as plaza-scene.ts runs it: the whole steps due, then the clock. */
+  function stepFrame(c: PlazaStepClock, at: number, last: number) {
+    const moveDt = Math.max(0, Math.min(1, (at - last) / 1000));
+    c.frame(at, moveDt);
+    let steps = 0;
+    const until = c.now + moveDt * 1000;
+    while (c.due(until)) {
+      c.stepped();
+      steps++;
+    }
+    c.ran(moveDt);
+    return steps;
+  }
+
+  it("runs whole steps only, one or two a frame at 60 frames a second", () => {
+    const c = new PlazaStepClock();
+    let last = 5000,
+      total = 0;
+    for (let i = 1; i <= 600; i++) {
+      const at = 5000 + (i * 1000) / 60,
+        n = stepFrame(c, at, last);
+      expect(n === 1 || n === 2).toBe(true);
+      total += n;
+      last = at;
+      // Stepped up to the last whole step; the rest of the frame is drawn.
+      expect(c.core % PLAZA_STEP_MS).toBe(0);
+      expect(c.core).toBeLessThanOrEqual(c.now + 1e-6);
+      expect(c.now - c.core).toBeLessThan(PLAZA_STEP_MS);
+      expect(c.rest).toBeCloseTo((c.now - c.core) / 1000, 9);
+    }
+    // Ten seconds: a thousand steps, none lost and none run twice.
+    expect(total).toBe(1000);
+    expect(c.core).toBe(10_000);
+  });
+
+  it("runs none on a 120 Hz frame that ends inside a step, and catches up", () => {
+    const c = new PlazaStepClock();
+    let last = 0;
+    const counts: number[] = [];
+    for (let i = 1; i <= 12; i++) {
+      const at = (i * 1000) / 120;
+      counts.push(stepFrame(c, at, last));
+      last = at;
+    }
+    expect(counts).toContain(0);
+    expect(counts.reduce((a, b) => a + b, 0)).toBe(10);
+  });
+
+  it("carries on from a whole step after the scene slept", () => {
+    const c = new PlazaStepClock();
+    stepFrame(c, 16, 0);
+    stepFrame(c, 33, 16);
+    // Asleep for 20 s and a bit: you stood, and no step is owed for it.
+    const n = stepFrame(c, 20_057, 20_041);
+    expect(n).toBeLessThanOrEqual(2);
+    expect(c.core % PLAZA_STEP_MS).toBe(0);
+    expect(c.now - c.core).toBeLessThan(PLAZA_STEP_MS);
+    expect(c.core).toBeGreaterThan(20_000);
   });
 });

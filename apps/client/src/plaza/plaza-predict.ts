@@ -42,20 +42,29 @@ export const PLAZA_PREDICT = {
   keepMs: 3000,
   /** Disagreements smaller than this are rounding: left alone (px). */
   deadZone: 4,
+  /** … unless you have stood still since the snapshot's moment: nothing
+   * rounds then (the server tells you your own spot to the last decimal),
+   * so all but this much is eased in (px). The two then start the next walk
+   * from one point: a pixel apart, they pass a lamp post on different
+   * sides. */
+  stillZone: 0.01,
   /** Past this, jump straight to the server (teleports, a lost stream). */
   snap: 200,
   /** Ease a disagreement out with this time constant (s). */
   ease: 0.1,
-  /** A snapshot missing an input sent this recently is left alone (ms). */
-  wait: 1000,
+  /** A snapshot missing an input sent this recently is left alone (ms):
+   * the server plays one that comes up to a second late at its moment
+   * (PLAZA_INPUT.rewindMs), and the snapshot takes a trip to get here, a
+   * long one when the connection stalls on its way down too. Within what
+   * the browser remembers of its path (`keepMs`). */
+  wait: 2500,
   /** Sent numbers kept at most, should the server never answer. */
   remember: 512,
   /** A snapshot this far past the browser's last step is still compared
    * (ms: rounding of the two clocks). */
   ahead: 1,
   /** Past a frame's own steps, a snapshot still this far ahead (ms) isn't
-   * waiting for a step: the clocks have parted. (The server's rewind, 0.4 s,
-   * is the furthest ahead a snapshot can honestly show.) */
+   * waiting for a step: the clocks have parted. */
   aheadMax: 600,
   /** Snapshots kept waiting for the browser to step to them, at most. */
   hold: 16,
@@ -81,7 +90,7 @@ export interface PlazaVerdict {
 
 export class PlazaPrediction {
   private seq = 0;
-  private sentAt = new Map<number, number>();
+  private sent = new Map<number, number>();
   /** The newest number the server has answered with (it never goes back). */
   private acked = 0;
   /** Snapshots of moments the browser hasn't stepped to yet, oldest first. */
@@ -93,7 +102,7 @@ export class PlazaPrediction {
   /** Number the next stick or dash sent at `now` (ms, the browser's clock). */
   send(now: number) {
     const s = ++this.seq;
-    this.sentAt.set(s, now);
+    this.sent.set(s, now);
     return s;
   }
 
@@ -119,10 +128,15 @@ export class PlazaPrediction {
    * answer with.) A server that never answers is kept from growing the list.
    */
   private forget() {
-    for (const s of this.sentAt.keys()) {
-      if (s >= this.acked && this.sentAt.size <= PLAZA_PREDICT.remember) break;
-      this.sentAt.delete(s);
+    for (const s of this.sent.keys()) {
+      if (s >= this.acked && this.sent.size <= PLAZA_PREDICT.remember) break;
+      this.sent.delete(s);
     }
+  }
+
+  /** When number `s` was sent (ms), while it is remembered. */
+  sentAt(s: number) {
+    return this.sent.get(s);
   }
 
   /** Where the browser had you at `t` (between frames, in a straight line). */
@@ -179,7 +193,7 @@ export class PlazaPrediction {
     const newest = this.trail.at(-1)?.t;
     if (newest === undefined || !this.held.length) return undefined;
     const ahead = (h: (typeof this.held)[number]) => {
-      const sent = this.sentAt.get(h.ack[0]);
+      const sent = this.sent.get(h.ack[0]);
       return sent === undefined ? -Infinity : sent + h.ack[1] - newest;
     };
     let due: (typeof this.held)[number] | undefined;
@@ -206,9 +220,9 @@ export class PlazaPrediction {
     now = false,
   ): PlazaVerdict {
     if (ack && ack[0] > this.acked) this.acked = ack[0];
-    const sent = ack && this.sentAt.get(ack[0]);
+    const sent = ack && this.sent.get(ack[0]);
     // An input sent by then that the server hasn't played yet: still coming.
-    const next = ack && this.sentAt.get(ack[0] + 1),
+    const next = ack && this.sent.get(ack[0] + 1),
       newest = this.trail.at(-1)?.t;
     const quiet = { err: 0, snap: false, dx: 0, dy: 0, x: srv.x, y: srv.y };
     if (
@@ -239,7 +253,10 @@ export class PlazaPrediction {
       this.owe = { x: 0, y: 0 };
       return { err, snap: true, dx, dy, x: srv.x, y: srv.y };
     }
-    this.owe = err < PLAZA_PREDICT.deadZone ? { x: 0, y: 0 } : { x: dx, y: dy };
+    const last = this.trail.at(-1),
+      still = !!last && then.x === last.x && then.y === last.y,
+      zone = still ? PLAZA_PREDICT.stillZone : PLAZA_PREDICT.deadZone;
+    this.owe = err < zone ? { x: 0, y: 0 } : { x: dx, y: dy };
     return { err, snap: false, dx, dy, x: srv.x, y: srv.y };
   }
 
@@ -250,16 +267,22 @@ export class PlazaPrediction {
    * the snapshot's age). Undefined when that stick is forgotten.
    */
   lag(ack: [number, number] | undefined, now: number) {
-    const sent = ack && this.sentAt.get(ack[0]);
+    const sent = ack && this.sent.get(ack[0]);
     if (sent === undefined) return undefined;
     return Math.max(0, now - (sent + ack![1]));
   }
 
   /** The part of the owed correction to apply this frame (px). */
   ease(dt: number): Point {
-    const k = 1 - Math.exp(-dt / PLAZA_PREDICT.ease),
-      x = this.owe.x * k,
+    const k = 1 - Math.exp(-dt / PLAZA_PREDICT.ease);
+    let x = this.owe.x * k,
       y = this.owe.y * k;
+    // The last of it at once: nothing is owed after (the caller then leaves
+    // you alone, which matters: plaza-scene.ts, the frame loop).
+    if (Math.hypot(this.owe.x - x, this.owe.y - y) < PLAZA_PREDICT.stillZone) {
+      x = this.owe.x;
+      y = this.owe.y;
+    }
     this.owe.x -= x;
     this.owe.y -= y;
     return { x, y };
@@ -278,7 +301,7 @@ export class PlazaPrediction {
   /** A fresh start (joining, a new Plaza copy). */
   reset() {
     this.trail = [];
-    this.sentAt.clear();
+    this.sent.clear();
     // The numbers carry on, and a new server copy starts from none.
     this.acked = 0;
     this.held = [];

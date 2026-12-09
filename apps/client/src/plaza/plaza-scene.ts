@@ -74,10 +74,12 @@ import {
   plazaClear,
   plazaCollide,
   plazaDash,
+  plazaDashWay,
   plazaJump,
   plazaPairOf,
   plazaStep,
   plazaStick,
+  PLAZA_STEP_MS,
   trackPoint,
   segmentDistance,
   trackPolar,
@@ -1454,6 +1456,21 @@ export function openPlaza(options) {
     dance: 0,
     buff: 0,
   });
+  /**
+   * You, as stepped: whole steps of PLAZA_STEP_MS on the grid the server
+   * steps its copy of you on (plaza-step-clock.ts), so both run the very
+   * same steps. Everything that moves you writes here. `P` is this body as
+   * drawn, at the frame's own moment: the part of a step still to come is
+   * stepped on P alone, afresh each frame (showBody), so you glide between
+   * steps. Everything that looks at you reads P.
+   */
+  const C = plazaBody(P.x, P.y);
+  const BODY = Object.keys(C);
+  const showBody = () => {
+    for (const k of BODY) P[k] = C[k];
+    const rest = steps.rest;
+    if (rest > 1e-6) plazaStep(P, plazaStick(sent.x, sent.y), rest);
+  };
   let meId = 0;
   /** Everyone else in view: profile id → body (smoothed toward the server). */
   const others = new Map();
@@ -1523,17 +1540,22 @@ export function openPlaza(options) {
    * you were that long after (plaza-predict.ts). */
   const predict = new PlazaPrediction();
   const steps = new PlazaStepClock();
-  /** Number and time the next stick, jump or dash: from where the next step starts. */
+  /** Number and time the next stick, jump or dash: from where the next
+   * step starts (the grid, PLAZA_STEP_MS: the server plays it from the same
+   * step). */
   const stamp = () => {
-    const t = Math.round(steps.now);
+    const t = steps.core;
     return { s: predict.send(t), t };
   };
+  /** How far the server's corrections have moved you this visit (px, tests). */
+  let corrected = 0;
   /** The server has you too far off to ease there: go to its spot. */
   const goIfFar = (r) => {
     if (!r?.snap) return;
-    predict.shift(r.x - P.x, r.y - P.y);
-    P.x = r.x;
-    P.y = r.y;
+    corrected += Math.hypot(r.x - C.x, r.y - C.y);
+    predict.shift(r.x - C.x, r.y - C.y);
+    C.x = r.x;
+    C.y = r.y;
   };
   /** Server clock: Date.now() + offset. */
   let offset = 0;
@@ -2668,16 +2690,14 @@ export function openPlaza(options) {
 
   /* ---------- actions: predicted here, decided by the server ---------- */
   function jump() {
-    if (plazaJump(P)) socket.emit("plaza-jump", stamp());
+    if (plazaJump(C)) socket.emit("plaza-jump", stamp());
   }
   function dash() {
-    // Send the way you dashed: the server's last stick can be a step old.
-    if (plazaDash(P))
-      socket.emit("plaza-dash", {
-        dx: Math.round(P.dashX * 1000) / 1000,
-        dy: Math.round(P.dashY * 1000) / 1000,
-        ...stamp(),
-      });
+    // Send the way you dash (the server's last stick can be a step old),
+    // and dash the way you send: to the last decimal the server's way.
+    const way = plazaDashWay(C);
+    if (plazaDash(C, plazaStick(way.x, way.y)))
+      socket.emit("plaza-dash", { dx: way.x, dy: way.y, ...stamp() });
   }
   let emoteAt = 0;
   function emote(e) {
@@ -3266,7 +3286,14 @@ export function openPlaza(options) {
       bobaBusy = false;
       if (err) return pzToast(t("plaza.boba.failed"));
       if (!r?.ok) return pzToast(r?.error ?? t("plaza.boba.closed"));
-      P.boost = PLAZA.boba.seconds;
+      // The server's cup is a network trip older than this answer, in your
+      // own timeline (net.lag): yours runs out when its does. Counted from
+      // now, you ran on at Boba speed that much longer than the server's
+      // copy of you, and it drew you back when the drink ended.
+      C.boost = P.boost = Math.max(
+        0,
+        PLAZA.boba.seconds - (net.lag ?? 0) / 1000,
+      );
       burst(P.x, P.y, 60, "⚡", 10, "#ffd84a");
       pzToast(t("plaza.boba.done", { s: PLAZA.boba.seconds }));
     });
@@ -3614,10 +3641,10 @@ export function openPlaza(options) {
       !y &&
       !target &&
       walkGoal &&
-      P.speed < 1 &&
-      (!srv || Math.hypot(srv.x - P.x, srv.y - P.y) < 4)
+      C.speed < 1 &&
+      (!srv || Math.hypot(srv.x - C.x, srv.y - C.y) < 4)
     ) {
-      const far = Math.hypot(P.x - walkGoal.x, P.y - walkGoal.y) > 12;
+      const far = Math.hypot(C.x - walkGoal.x, C.y - walkGoal.y) > 12;
       if (far && walkAgain < 2) {
         walkAgain++;
         walkTo(walkGoal, false, true);
@@ -3638,18 +3665,20 @@ export function openPlaza(options) {
     // same frame: the stick used to be still for the frame that reached a
     // turn, which a slow device held for a second or more (#791).
     for (let hop = 0; hop < 4 && !x && !y && target; hop++) {
-      const dx = target.x - P.x,
-        dy = target.y - P.y,
+      // From where you are stepped to (C): the walk's sticks and its stop
+      // are counted in whole steps from there.
+      const dx = target.x - C.x,
+        dy = target.y - C.y,
         d = Math.hypot(dx, dy);
       // The last stretch: full speed, and a stop stamped for the moment you
       // get there (`arrive`, sent with the stick in the frame loop).
-      const speed = PLAZA.speed * (P.boost > 0 ? PLAZA.boba.speed : 1);
+      const speed = PLAZA.speed * (C.boost > 0 ? PLAZA.boba.speed : 1);
       if (
         !route.length &&
         d >= 0.5 &&
         d <= (speed * ARRIVE_MS) / 1000 &&
         P.stuckT <= 0.12 &&
-        P.dash <= 0
+        C.dash <= 0
       ) {
         approach = { d };
         x = dx / d;
@@ -3664,12 +3693,12 @@ export function openPlaza(options) {
       // Stop where you came to instead.
       const prev = endGap.to === target ? { x: endGap.x, y: endGap.y } : null;
       endGap.to = target;
-      endGap.x = P.x;
-      endGap.y = P.y;
+      endGap.x = C.x;
+      endGap.y = C.y;
       let passed = false;
       if (prev && !route.length && d < 48) {
-        const mx = P.x - prev.x,
-          my = P.y - prev.y;
+        const mx = C.x - prev.x,
+          my = C.y - prev.y;
         passed =
           mx * (target.x - prev.x) + my * (target.y - prev.y) > 0 &&
           mx * dx + my * dy < 0;
@@ -3690,7 +3719,7 @@ export function openPlaza(options) {
         // frames a second or more apart swung you past and back for good
         // (#791). At 60 fps that is the last few px, and unseen.
         const reach =
-            PLAZA.speed * (P.boost > 0 ? PLAZA.boba.speed : 1) * frameDt,
+            PLAZA.speed * (C.boost > 0 ? PLAZA.boba.speed : 1) * frameDt,
           k = 2 * reach > d ? d / (2 * reach) : 1;
         steerK = k;
         x = (dx / d) * k;
@@ -3728,8 +3757,12 @@ export function openPlaza(options) {
     // As far as you walk with it: a stick's length counts up to 1 (run).
     const m = Math.min(1, Math.hypot(sent.x, sent.y));
     if (!approach || !target || m < 0.5) return;
-    const speed = PLAZA.speed * (P.boost > 0 ? PLAZA.boba.speed : 1) * m,
-      at = Math.round(steps.now + (approach.d / speed) * 1000);
+    // In whole steps from the one the stick starts with (PLAZA_STEP_MS).
+    const speed = PLAZA.speed * (C.boost > 0 ? PLAZA.boba.speed : 1) * m,
+      at =
+        steps.core +
+        Math.round(((approach.d / speed) * 1000) / PLAZA_STEP_MS) *
+          PLAZA_STEP_MS;
     arrive = { at, target, next: { x: 0, y: 0 } };
     socket.emit("plaza-input", { dx: 0, dy: 0, s: predict.send(at), t: at });
   }
@@ -3845,9 +3878,9 @@ export function openPlaza(options) {
         stateMeAt = performance.now();
         srv = { x, y, flags };
         // Too far to ease (a new spot on joining, a lost stream): go there.
-        if (s.ack) goIfFar(predict.server(srv, s.ack, P));
+        if (s.ack) goIfFar(predict.server(srv, s.ack, C));
         srv.acked = !!s.ack;
-        if (!(flags & PLAZA_FLAG.boost)) P.boost = 0;
+        if (!(flags & PLAZA_FLAG.boost)) C.boost = 0;
         continue;
       }
       const p = profiles.get(id);
@@ -6808,62 +6841,61 @@ export function openPlaza(options) {
         bounced?: number;
         landed?: boolean;
         tripped?: boolean;
-        /** When you tripped, on the step clock (ms). */
-        tripAt?: number;
       } = {};
+      /** Walk `span` seconds on: the whole steps that end by then
+       *  (PLAZA_STEP_MS; what is left of one is only drawn, showBody). */
       const run = (span) => {
+        const until = steps.now + span * 1000;
         // The stick as the server reads it (plazaStick: a length up to 1).
         // Rounded to hundredths, a diagonal's length comes to 1.007: walked
         // with as sent, you ran 0.7% faster than the server's copy of you,
         // and every few seconds of a long run it drew you back the 4 px.
-        const stick = plazaStick(sent.x, sent.y);
-        for (let left = span, h = 0; left > 1e-6; left -= h) {
-          // A dash ends on a step's edge: it is the one bend in a step's
-          // path, and between two steps the path is taken as straight.
-          h = Math.min(0.05, left, P.dash > 1e-6 ? P.dash : 1);
-          const e = plazaStep(P, stick, h);
-          // The path the server's snapshots are compared with, step by
-          // step: a long frame's dash isn't a straight line.
-          predict.record(steps.now + (span - left + h) * 1000, P.x, P.y);
+        let stick = plazaStick(sent.x, sent.y);
+        while (steps.due(until)) {
+          // The walk's stamped arrival: from this step on you stand (or
+          // walk with what was pressed meanwhile), as the server plays it.
+          if (arrive && steps.core >= arrive.at) {
+            sent = arrive.next;
+            if (target === arrive.target) {
+              target = null;
+              route = [];
+              routeEnd = null;
+              walkGoal = walkEnd;
+            }
+            arrive = null;
+            stick = plazaStick(sent.x, sent.y);
+          }
+          const at = steps.core,
+            e = plazaStep(C, stick, PLAZA_STEP_MS / 1000);
+          steps.stepped();
+          // The path the server's snapshots are compared with, step by step.
+          predict.record(steps.core, C.x, C.y);
           if (e.bounced !== undefined) ev2.bounced = e.bounced;
           if (e.landed) ev2.landed = true;
           if (e.tripped) {
             ev2.tripped = true;
-            // The step ends (span - left + h) s in; the trip was the
-            // stumbling already done before that.
-            ev2.tripAt =
-              steps.now +
-              (span - left + h - (PLAZA.stunSeconds - P.stun)) * 1000;
+            // Tell the server, with the step it happened in and the
+            // stumbling left after it: its own hurdles are lenient
+            // (PLAZA_HURDLE), and it runs that step by your rule, so it
+            // falls where your screen does.
+            socket.emit("plaza-trip", {
+              left: C.stun,
+              s: predict.send(at),
+              t: at,
+              g: 1,
+            });
           }
-          // The ball you run into, step by step with you (plaza-net.ts).
-          net.ball?.step(P, h, performance.now());
         }
         steps.ran(span);
       };
       // The time that passed with no step (asleep behind the Shop, the
       // polaroid, a frame past a second) goes on the clock your inputs are
       // stamped with: it runs with the server's (plaza-step-clock.ts).
-      if (steps.frame(now, moveDt)) predict.record(steps.now, P.x, P.y);
+      if (steps.frame(now, moveDt)) predict.record(steps.core, C.x, C.y);
       // A long frame (under 20 fps): the time that passed beyond one step
       // was walked, on the server, with the stick it already had.
       const catchUp = Math.max(0, moveDt - 0.05);
-      // Up to the walk's stamped arrival, then stopped (or what was pressed
-      // meanwhile), as the server plays it (`arrive`).
-      const runTo = (span) => {
-        if (!arrive || arrive.at >= steps.now + span * 1000) return run(span);
-        const pre = Math.max(0, (arrive.at - steps.now) / 1000);
-        run(pre);
-        sent = arrive.next;
-        if (target === arrive.target) {
-          target = null;
-          route = [];
-          routeEnd = null;
-          walkGoal = walkEnd;
-        }
-        arrive = null;
-        run(span - pre);
-      };
-      runTo(catchUp);
+      run(catchUp);
       let dir = inputDir();
       if (covered()) {
         keys.clear();
@@ -6873,8 +6905,8 @@ export function openPlaza(options) {
       // While an arrival is due, nothing else goes out (inputDir sends what
       // you press, stamped for that moment).
       if (!arrive && sendInput(dir, now)) scheduleArrival();
-      // The frame's own step with the stick as sent now.
-      runTo(moveDt - catchUp);
+      // The frame's own steps with the stick as sent now.
+      run(moveDt - catchUp);
       if (ev2.bounced !== undefined)
         FX.push({
           ring: 1,
@@ -6884,16 +6916,8 @@ export function openPlaza(options) {
           life: 0.5,
           c: "#9fd0ff",
         });
-      if (ev2.landed) FX.push({ dust: 1, x: P.x, y: P.y, t: 0, life: 0.4 });
+      if (ev2.landed) FX.push({ dust: 1, x: C.x, y: C.y, t: 0, life: 0.4 });
       if (ev2.tripped) {
-        // Tell the server, at the moment it happened: its own hurdles are
-        // lenient (PLAZA_HURDLE), so it trips you when your screen does.
-        const at = Math.round(ev2.tripAt ?? steps.now);
-        socket.emit("plaza-trip", {
-          left: PLAZA.stunSeconds,
-          s: predict.send(at),
-          t: at,
-        });
         showEmote(P, "💫");
         pzToast(t("plaza.tripped"));
       }
@@ -6906,35 +6930,63 @@ export function openPlaza(options) {
       // at once and turned the walk aside, off the dock's end (1 of 6 runs
       // of the dock walk at 6x CPU throttle, 0 of 6 on the capped dt).
       P.stuckT =
-        target && P.speed < PLAZA.speed * 0.5 * steerK && P.dash <= 0
+        target && C.speed < PLAZA.speed * 0.5 * steerK && C.dash <= 0
           ? (P.stuckT || 0) + dt
           : Math.max(0, (P.stuckT || 0) - dt * 0.5);
       // A snapshot that showed a moment these steps have now reached (it
       // came during a long frame: plaza-predict.ts).
-      if (srv?.acked) goIfFar(predict.caughtUp(P));
+      if (srv?.acked) goIfFar(predict.caughtUp(C));
       if (srv?.acked) {
-        // Ease in what the server disagreed on (plaza-predict.ts).
-        const bx = P.x,
-          by = P.y,
-          c = predict.ease(moveDt);
-        P.x += c.x;
-        P.y += c.y;
-        plazaCollide(P);
-        predict.shift(P.x - bx, P.y - by);
+        // Ease in what the server disagreed on (plaza-predict.ts). Only
+        // when something is owed: between two things that overlap (a bench
+        // by a tree), plazaCollide moves a body again each time it is
+        // asked, and the server asks once a step. Asked every frame, you
+        // crept out of such a corner while the server's copy stayed.
+        const c = predict.ease(moveDt);
+        if (c.x || c.y) {
+          const bx = C.x,
+            by = C.y;
+          C.x += c.x;
+          C.y += c.y;
+          plazaCollide(C);
+          predict.shift(C.x - bx, C.y - by);
+          corrected += Math.hypot(C.x - bx, C.y - by);
+        }
       } else if (srv) {
-        // A server without numbered inputs: the old gentle pull.
-        const err = Math.hypot(srv.x - P.x, srv.y - P.y),
-          moving = Math.hypot(dir.x, dir.y) > 0.05 || P.dash > 0;
-        if (err > 160) {
-          P.x = srv.x;
-          P.y = srv.y;
-        } else if (moving ? err > 100 : err > 2) {
+        // Before your first stick is answered (you have just come in): to
+        // the server's spot, and onto it to the last decimal, so the two
+        // start every walk from one point.
+        const err = Math.hypot(srv.x - C.x, srv.y - C.y),
+          moving = Math.hypot(dir.x, dir.y) > 0.05 || C.dash > 0;
+        if (err > 160 || (!moving && err < 0.05)) {
+          C.x = srv.x;
+          C.y = srv.y;
+        } else if (moving ? err > 100 : err > 0) {
           const k = 1 - Math.exp(-moveDt / (moving ? 0.8 : 0.15));
-          P.x += (srv.x - P.x) * k;
-          P.y += (srv.y - P.y) * k;
+          C.x += (srv.x - C.x) * k;
+          C.y += (srv.y - C.y) * k;
         }
       }
-      predict.record(steps.now, P.x, P.y);
+      predict.record(steps.core, C.x, C.y);
+      // You as drawn: stepped that far, and the part of a step to now.
+      showBody();
+      // The ball you run into (plaza-net.ts) meets you as drawn, through
+      // the time the frame took: a long frame in steps of the server's
+      // length, along the way you came (unless you were put somewhere
+      // else: a correction's jump doesn't sweep the pitch).
+      if (net.ball) {
+        const n = Math.max(1, Math.ceil(moveDt / 0.05 - 1e-9)),
+          came = Math.hypot(P.x - ox, P.y - oy),
+          walked = came <= PLAZA.dashSpeed * moveDt * 1.5 + 10;
+        for (let i = 1; i <= n; i++) {
+          const k = i / n,
+            at =
+              i === n || !walked
+                ? P
+                : { ...P, x: ox + (P.x - ox) * k, y: oy + (P.y - oy) * k };
+          net.ball.step(at, moveDt / n, performance.now());
+        }
+      }
       P.sp = P.speed;
       P.buff = P.boost;
       if (P.dash > 0 && Math.random() < 0.8)
@@ -7472,6 +7524,15 @@ export function openPlaza(options) {
         todHold = 1e9;
       },
       P,
+      /** You as stepped (P is this body as drawn: showBody). */
+      C,
+      /** Tests: how far the server's corrections have moved you (px). */
+      corrected: () => corrected,
+      /** Tests: put or pose you (x, y, face …), as stepped and as drawn. */
+      place(patch) {
+        Object.assign(C, patch);
+        Object.assign(P, patch);
+      },
       others,
       /** Tests: show an emote, or play a pair emote, on body `b`. */
       showEmote: (b, e) => showEmote(b, e),

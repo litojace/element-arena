@@ -422,7 +422,7 @@ describe("walking off after standing a while", () => {
         p.server({ x: 0, y: 0 }, [numbers.at(-4)!, 0], { x: 0, y: 0 });
     }
     // Twenty seconds of sticks: a handful are remembered, not 400.
-    const kept = (p as unknown as { sentAt: Map<number, number> }).sentAt;
+    const kept = (p as unknown as { sent: Map<number, number> }).sent;
     expect(kept.size).toBeLessThanOrEqual(5);
     expect(kept.has(numbers.at(-4)!)).toBe(true);
     expect(kept.has(numbers.at(-1)!)).toBe(true);
@@ -434,8 +434,62 @@ describe("walking off after standing a while", () => {
       p.send(t);
       p.record(t, 0, 0);
     }
-    const kept = (p as unknown as { sentAt: Map<number, number> }).sentAt;
+    const kept = (p as unknown as { sent: Map<number, number> }).sent;
     expect(kept.size).toBeLessThanOrEqual(PLAZA_PREDICT.remember);
+  });
+});
+
+describe("standing still, you and the server stand on one spot", () => {
+  /** Walked right to x = 240 by t = 1000, the stop sent then, standing since. */
+  const stood = () => {
+    const p = new PlazaPrediction();
+    p.send(0);
+    for (let t = 0; t <= 1000; t += 10) p.record(t, (t * 240) / 1000, 0);
+    const stop = p.send(1000);
+    for (let t = 1010; t <= 1600; t += 10) p.record(t, 240, 0);
+    return { p, stop };
+  };
+
+  it("eases in even a pixel once you have stood since the snapshot's moment", () => {
+    // The server stopped you 1.5 px on: under the 4 px that pass while you
+    // move (PLAZA_PREDICT.deadZone), but nothing rounds standing still.
+    const { p, stop } = stood();
+    const r = p.server({ x: 241.5, y: 0 }, [stop, 300], { x: 240, y: 0 });
+    expect(r.err).toBeCloseTo(1.5, 9);
+    let x = 240;
+    for (let i = 0; i < 120; i++) x += p.ease(1 / 60).x;
+    // All of it, and then nothing more is owed.
+    expect(x).toBeCloseTo(241.5, 9);
+    expect(p.ease(1 / 60)).toEqual({ x: 0, y: 0 });
+  });
+
+  it("still lets that much pass while you walk", () => {
+    const p = new PlazaPrediction();
+    const s = p.send(0);
+    for (let t = 0; t <= 1000; t += 10) p.record(t, (t * 240) / 1000, 0);
+    p.server({ x: 121.5, y: 0 }, [s, 500], { x: 240, y: 0 });
+    expect(p.ease(1 / 60)).toEqual({ x: 0, y: 0 });
+  });
+
+  it("owes nothing when the two agree", () => {
+    const { p, stop } = stood();
+    p.server({ x: 240, y: 0 }, [stop, 300], { x: 240, y: 0 });
+    expect(p.ease(1 / 60)).toEqual({ x: 0, y: 0 });
+  });
+
+  it("finishes a correction instead of owing a little for ever", () => {
+    // What is owed halves and halves; the last hundredth goes at once, so
+    // the frame loop can tell "nothing owed" and leave you alone.
+    const { p, stop } = stood();
+    p.server({ x: 250, y: 0 }, [stop, 300], { x: 240, y: 0 });
+    let frames = 0;
+    for (;;) {
+      const c = p.ease(1 / 60);
+      if (!c.x && !c.y) break;
+      if (++frames > 200) throw new Error("still easing after 200 frames");
+    }
+    expect(frames).toBeGreaterThan(10);
+    expect(frames).toBeLessThan(60);
   });
 });
 

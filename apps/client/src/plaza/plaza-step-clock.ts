@@ -18,9 +18,20 @@
  * too; after a frame over a second, the correction brings what the server
  * walked meanwhile).
  */
+import { PLAZA_STEP_MS } from "../../../../packages/shared/src/plaza";
+
 export class PlazaStepClock {
   /** Ms on the clock: steps run, and the time that passed with none. */
   now = 0;
+  /**
+   * The moment your body is stepped to (ms on the clock): whole steps of
+   * PLAZA_STEP_MS, so up to one step short of `now`. Your inputs are stamped
+   * with it (the next step is the first to feel them), and the server steps
+   * its copy of you on the same grid (PLAZA_STEP_MS). The part of a step
+   * between it and `now` is only drawn (`rest`), from the body as stepped,
+   * afresh each frame.
+   */
+  core = 0;
   /** Real time (ms) the clock started at, once a frame has stepped. */
   private origin: number | null = null;
 
@@ -40,10 +51,23 @@ export class PlazaStepClock {
     // own clock and performance.now() differ by a fraction of a ms.)
     if (skipped < 1) return 0;
     this.now = start;
+    // You stood through it: the grid carries on from the last whole step.
+    this.core = Math.floor(start / PLAZA_STEP_MS) * PLAZA_STEP_MS;
     return skipped;
   }
-  /** The browser stepped you `span` seconds. */
+  /** `span` seconds went by with their steps run (`due`, `stepped`). */
   ran(span: number) {
     this.now += span * 1000;
+  }
+  /** A whole step ends by `until` (ms on the clock): run it, then `stepped`. */
+  due(until: number) {
+    return this.core + PLAZA_STEP_MS <= until + 1e-6;
+  }
+  stepped() {
+    this.core += PLAZA_STEP_MS;
+  }
+  /** The part of a step past `core` (s): drawn, not stepped yet. */
+  get rest() {
+    return Math.max(0, Math.min(PLAZA_STEP_MS, this.now - this.core)) / 1000;
   }
 }

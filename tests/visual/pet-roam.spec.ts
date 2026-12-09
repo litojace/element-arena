@@ -98,7 +98,7 @@ async function standWithPet(page: Page) {
   await page.evaluate(() => {
     const w = window as any;
     w.__plazaPosition(1350, 1560);
-    w.__plaza.P.face = -1;
+    w.__plaza.place({ face: -1 });
     w.__plazaWorld.updateProfile("local", {
       pet: { species: "sproutling", skin: "pet-sproutling-honeybee" },
     });
