@@ -23,7 +23,12 @@ const ROOT = path.resolve(
  * The Lobby's song from where its full band comes back in after the quiet
  * bar (64.0 s; its loudest stretch), as long as the Reel.
  */
-const MUSIC = { theme: "lobby", from: 64, seconds: 28 };
+const MUSIC = {
+  theme: "lobby",
+  from: 64,
+  // A longer Reel asks for more (make-showcase.py: MUSIC_SECONDS=40).
+  seconds: Number(process.env.MUSIC_SECONDS ?? 28),
+};
 
 test("skins reel music", async ({ page }) => {
   await page.goto("/");

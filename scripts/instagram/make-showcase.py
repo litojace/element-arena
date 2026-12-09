@@ -4,9 +4,12 @@
     npx playwright test --config scripts/instagram/playwright.config.ts showcase music
     python3 scripts/instagram/make-showcase.py      # from the repo root
 
-One champion through its skins: each turns front, side, back and round in
-the game's fitting room, then plays its Entrance or Victory; the Mythical
-at Stage III ends on its Ultimate. Framed in Poster's look as make-reel.py
+One skin from each set, on the champion it looks best on (owner, 9 Dec):
+each turns front, side, back and round in the game's fitting room, slowly
+enough to see it, then plays its Entrance or Victory; the Mythical at
+Stage III ends on its Ultimate. Each skin sits on its champion's own colour
+(packages/shared CHARACTERS color, the Lobby's --el), and one skin fades
+into the next. Framed in Poster's look as make-reel.py
 frames post 8 (it borrows that file's plates, chips, logo and ground), with
 each skin's name, rarity and set, and the game's Lobby music under it.
 
@@ -42,22 +45,25 @@ OUT = ROOT / "instagram"
 OSWALD = ROOT / "apps/client/src/themes/poster/fonts"
 NAME = "24-showcase"
 
-# The champion and its colour (packages/shared/src/index.ts, tidefin.color).
-FIGHTER, COLOUR = "TIDEFIN", "#4fd6e6"
-# The skins in Reel order: [skin, name, rarity, set], as packages/shared/src/shop.ts
-# names them (TIDEFIN_* names, COLLECTION_NAMES, RARITY_NAMES).
+# The skins in Reel order: [skin, name, rarity, set, champion, its colour],
+# as packages/shared names them (shop.ts CHAMPION_SKINS, COLLECTION_NAMES;
+# index.ts CHARACTERS name and color). Read from the code, 9 Dec.
 SKINS = [
-    ("tidefin-nova-vanguard", "Riptide Ranger", "legendary", "Nova Vanguard"),
-    ("tidefin-sky-pirates", "Tide Admiral", "legendary", "Sky Pirates"),
-    ("tidefin-hon-viet", "Hoa Đăng", "legendary", "Hồn Việt"),
-    ("tidefin-wa-no-kokoro", "Koinobori", "legendary", "Wa no Kokoro"),
-    ("tidefin-alma-mexicana", "Xochimilco", "legendary", "Alma Mexicana"),
-    ("tidefin-moontide", "Abyssal Reaver", "mythical", "Void Knight"),
+    ("tidefin-nova-vanguard", "Riptide Ranger", "legendary", "Nova Vanguard", "Tidefin", "#4fd6e6"),
+    ("cindrake-sun-dynasty", "Phoenix Prince", "legendary", "Sun Dynasty", "Cindrake", "#ff7a4f"),
+    ("duskveil-sky-pirates", "Ghost Ship Wisp", "legendary", "Sky Pirates", "Duskveil", "#9c6bff"),
+    ("auralynx-alma-mexicana", "Mariachi", "legendary", "Alma Mexicana", "Auralynx", "#7f9cff"),
+    ("lumoth-wa-no-kokoro", "Hotaru", "legendary", "Wa no Kokoro", "Lumoth", "#86f0c0"),
+    ("mystowl-stars-stripes", "Lady Liberty", "legendary", "Stars & Stripes", "Mystowl", "#ff79d2"),
+    ("halcyra-hon-viet", "Chim Lạc Đông Sơn", "legendary", "Hồn Việt", "Halcyra", "#6f8dff"),
+    ("glacelle-polaris", "Rimebane", "mythical", "Void Knight", "Glacelle", "#9fe8ff"),
 ]
+COVER = "halcyra-hon-viet"
+FADE = 8  # frames of each skin fading in over the last one
 # Rarity colours: the game's tokens (apps/client/src/ui/tokens.css --r-*).
 RARITY = {"legendary": ("LEGENDARY", "#ffbf3c"), "mythical": ("MYTHICAL · STAGE III", "#ff9be0")}
 # Seconds of each play kept, from its press.
-PLAY_SECONDS = {"entrance": 1.6, "victory": 1.6, "ultimate": 1.8}
+PLAY_SECONDS = {"entrance": 1.7, "victory": 1.7, "ultimate": 1.8}
 CROP = (0, 280, 1200, 1480)
 CLIP_W, CLIP_TOP = 912, 700
 END_SECONDS = 2.5
@@ -99,8 +105,18 @@ def vietnamese(text):
     return any(ord(c) > 0x7F and c not in "·" for c in text)
 
 
-def name_plate(img, x, y, text, size, fill, ink, pad, shadow):
-    """plate() in Anton, or Oswald when the words carry Vietnamese marks."""
+def name_plate(img, x, y, text, size, fill, ink, pad, shadow, room=880):
+    """plate() in Anton, or Oswald when the words carry Vietnamese marks,
+    smaller until it fits the frame's width (room, with its padding)."""
+    d = ImageDraw.Draw(img)
+    while size > 50:
+        if vietnamese(text):
+            l, _, r, _ = Mixed(round(size * 0.95)).bbox(d, text)
+        else:
+            l, _, r, _ = d.textbbox((0, 0), text, font=anton(size))
+        if r - l + 2 * pad[0] <= room:
+            break
+        size -= 4
     if not vietnamese(text):
         return plate(img, x, y, text, anton(size), fill, ink, pad=pad, shadow=shadow)
     f = Mixed(round(size * 0.95))
@@ -132,13 +148,13 @@ def small_chip(img, x, y, text, size, fill, ink):
 
 
 def card(i, skin):
-    _, name, rarity, collection = skin
-    img = halftone(COLOUR)
+    _, name, rarity, collection, champion, colour = skin
+    img = halftone(colour)
     logo(img, 84, 220)
-    chip(img, 84, 330, f"{FIGHTER} · {i + 1}/{len(SKINS)}", archivo(28), INK, WHITE)
+    chip(img, 84, 330, f"{champion.upper()} · {i + 1}/{len(SKINS)}", archivo(28), INK, WHITE)
     _, bottom = name_plate(img, 84, 400, name.upper(), 100, INK, WHITE, (30, 18), ((10, 10), (0, 0, 0, 90)))
-    word, colour = RARITY[rarity]
-    x, _ = chip(img, 92, bottom + 22, word, archivo(26), colour, INK)
+    word, rcolour = RARITY[rarity]
+    x, _ = chip(img, 92, bottom + 22, word, archivo(26), rcolour, INK)
     small_chip(img, x + 10, bottom + 22, collection.upper(), 26, WHITE, INK)
     top, side = CLIP_TOP, (W - CLIP_W) // 2
     d = ImageDraw.Draw(img, "RGBA")
@@ -175,7 +191,7 @@ def end_card():
     d.polygon([(0, 1170), (W, 1070), (W, 1084), (0, 1184)], fill=WHITE)
     logo(img, 84, 300, size=70, text_size=54)
     y = 470
-    for line in ("ONE TIDEFIN.", "SO MANY FITS."):
+    for line in ("FIND YOUR", "FIT."):
         d.text((84, y), line, font=anton(150), fill=INK)
         y += 160
     y = 1260
@@ -195,26 +211,35 @@ def main():
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir()
     side = (W - CLIP_W) // 2
-    n, cover = 0, None
+    n, cover, last, last_clip = 0, None, None, None
     for i, skin in enumerate(SKINS):
         base = card(i, skin)
-        for label, play, path in frames_of(skin[0]):
+        for k, (label, play, path) in enumerate(frames_of(skin[0])):
             frame = base.copy()
             clip = Image.open(path).convert("RGB").crop(CROP).resize((CLIP_W, CLIP_W), Image.LANCZOS)
             frame.paste(clip, (side, CLIP_TOP))
             if label:
                 ult = label == "ultimate"
                 plate(frame, side + 24, CLIP_TOP + 24, label.upper(), anton(50), INK,
-                      reel_rarity_colour(skin) if ult else WHITE, pad=(26, 10),
+                      RARITY[skin[2]][1] if ult else WHITE, pad=(26, 10),
                       shadow=((10, 8), HOT if ult else (0, 0, 0, 90)))
-            frame.save(work / f"{n:04d}.jpg", quality=93)
+            if skin[0] == COVER and k == 5:
+                cover = frame.copy()  # its front, as it first stands
+            shown = frame
+            if last_clip and k < FADE:
+                # Only the stage fades; the words change at once, never
+                # two names over each other.
+                shown = frame.copy()
+                box = (side, CLIP_TOP, side + CLIP_W, CLIP_TOP + CLIP_W)
+                shown.paste(Image.blend(last_clip, frame.crop(box), (k + 1) / (FADE + 1)), box[:2])
+            shown.save(work / f"{n:04d}.jpg", quality=93)
             n += 1
-        if i == 2:
-            # The cover: Hoa Đăng from the front, its first frame turned to us.
-            cover = Image.open(work / f"{n - len(frames_of(skin[0])) + 5:04d}.jpg")
+        last = frame
+        last_clip = frame.crop((side, CLIP_TOP, side + CLIP_W, CLIP_TOP + CLIP_W))
     end = end_card()
-    for _ in range(round(END_SECONDS * FPS)):
-        end.save(work / f"{n:04d}.jpg", quality=93)
+    for k in range(round(END_SECONDS * FPS)):
+        shown = Image.blend(last, end, (k + 1) / (FADE + 1)) if k < FADE else end
+        shown.save(work / f"{n:04d}.jpg", quality=93)
         n += 1
     cover.save(OUT / f"{NAME}-reel-cover.jpg", quality=92)
     cover.save(OUT / f"{NAME}-story.jpg", quality=92)
@@ -238,10 +263,6 @@ def main():
     shutil.rmtree(work)
     size = (OUT / f"{NAME}-reel.mp4").stat().st_size
     print(f"{NAME}-reel.mp4: {n} frames, {seconds:.1f} s, {size / 1e6:.1f} MB")
-
-
-def reel_rarity_colour(skin):
-    return RARITY[skin[2]][1]
 
 
 if __name__ == "__main__":

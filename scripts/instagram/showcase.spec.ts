@@ -1,6 +1,6 @@
 /**
- * The skin showcase Reel (docs/instagram.md, post 24): one champion through
- * its skins, each tried on in the game's own fitting room, turned front,
+ * The skin showcase Reel (docs/instagram.md, post 24): one skin from each
+ * set, on the champion it looks best on (owner, 9 Dec), each tried on in the game's own fitting room, turned front,
  * side, back and round to the front, then playing its Entrance or Victory;
  * the Mythical at Stage III ends on its Ultimate.
  *
@@ -30,19 +30,23 @@ type Play = "entrance" | "victory" | "ultimate";
  * play with "ultimate" is a Mythical, shown at Stage III. */
 export const SHOWCASE: [skin: string, plays: Play[]][] = [
   ["tidefin-nova-vanguard", ["entrance"]],
-  ["tidefin-sky-pirates", ["victory"]],
-  ["tidefin-hon-viet", ["entrance"]],
-  ["tidefin-wa-no-kokoro", ["victory"]],
-  ["tidefin-alma-mexicana", ["entrance"]],
-  ["tidefin-moontide", ["entrance", "ultimate"]],
+  ["cindrake-sun-dynasty", ["victory"]],
+  ["duskveil-sky-pirates", ["entrance"]],
+  ["auralynx-alma-mexicana", ["victory"]],
+  ["lumoth-wa-no-kokoro", ["entrance"]],
+  ["mystowl-stars-stripes", ["victory"]],
+  ["halcyra-hon-viet", ["entrance"]],
+  ["glacelle-polaris", ["entrance", "ultimate"]],
 ];
 /** The turn: each facing held this long (ms), as the rig's angle. */
+/** Slow enough to see each side (owner, 9 Dec: the first cut turned too
+ * fast to see the skin). */
 const TURN: [angle: number, ms: number][] = [
-  [Math.PI / 2, 600], // front
-  [Math.PI, 450], // side
-  [-Math.PI / 2, 450], // back
-  [0, 450], // the other side
-  [Math.PI / 2, 300], // front again
+  [Math.PI / 2, 900], // front
+  [Math.PI, 700], // side
+  [-Math.PI / 2, 700], // back
+  [0, 600], // the other side
+  [Math.PI / 2, 400], // front again
 ];
 const PLAY_MS = 3600;
 
