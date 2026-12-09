@@ -240,18 +240,28 @@ async function fight(page: Page, mode: Mode) {
                   : -1,
           });
         });
-        if (mode === "spire") {
-          const spire = a.raid.spire;
-          // The blessing cards: everyone takes the first.
-          if (a.phase === "intermission")
-            for (const h of a.heroes())
-              if (spire.offers[h.id]?.[0])
-                a.pickRite(h.id, spire.offers[h.id][0]);
+        const spire = mode === "spire" ? a.raid.spire : undefined;
+        // The blessing cards: everyone takes the first.
+        if (spire && a.phase === "intermission")
+          for (const h of a.heroes())
+            if (spire.offers[h.id]?.[0])
+              a.pickRite(h.id, spire.offers[h.id][0]);
+        const cleared = spire?.clearedAt;
+        a.tick();
+        if (spire) {
           // Between two floors: cleared (the stairs are open) or the cards.
+          // Read after the tick, before its snapshot goes out: the game
+          // paints the next floor on the first frame that has a cleared
+          // floor's snapshot, and this must say "between" by then. (Read
+          // before the tick, it was a step behind: main went red when a
+          // slow runner drew a frame right after the clearing tick, 9 Dec.)
           w.__between = a.phase !== "playing" || spire.clearedAt !== undefined;
           w.__floor = spire.floor;
+          // The clearing tick: its snapshot gets a frame of its own, as on
+          // that runner, every time (no step for 0.4 s).
+          if (cleared === undefined && spire.clearedAt !== undefined)
+            w.__holdUntil = performance.now() + 400;
         }
-        a.tick();
         if (tick % Math.round(tickHz / snapshotHz)) return;
         w.__snap = w.__pack();
         w.__push();
@@ -261,7 +271,7 @@ async function fight(page: Page, mode: Mode) {
       w.__fight = setInterval(() => {
         const due = Math.floor(((performance.now() - from) * tickHz) / 1000);
         if (due - stepped > 10) stepped = due - 10;
-        while (stepped < due) {
+        while (stepped < due && performance.now() >= (w.__holdUntil ?? 0)) {
           stepped++;
           step();
         }
