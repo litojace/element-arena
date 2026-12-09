@@ -368,7 +368,7 @@ export function creatureProfile(
       `M${x + (100 - x) / 2} 78L${x} 62Q${x + dx * 0.2} 31 ${x + dx} ${top}`,
       p.dark,
       2.3,
-    ) +
+    ).replace("<path", '<path data-stalk="1"') +
     [0, 1, 2, 3]
       .map((i) => {
         const t = (i + 1) / 5,

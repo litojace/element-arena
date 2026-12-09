@@ -31,6 +31,9 @@ import { profilePartOrder } from "../../apps/client/src/creature-profile";
 // fronds) meet a line from the head's middle in ways these two looks can't
 // tell from a fault. A clip in a part that turns on its own, what cut
 // Pyranda's, is kept out of every champion by tests/unit/sway-clip.test.ts.)
+// Lumoth's antennae are looked at by their stalks alone (data-stalk): the
+// fronds along them float on purpose. A stalk is too thin for these counts
+// to see it lift, so its root is measured in tests/unit/ear-tuck.test.ts.
 // EAR_JOINT_MEASURE=1 lists every frame's count instead of judging.
 
 const SWAYS = [-0.3, -0.15, -0.04, 0, 0.04, 0.15, 0.3];
@@ -86,7 +89,10 @@ function layers(
   return out;
 }
 
-async function faults(page: Page, cases: { name: string; layers: Layer[] }[]) {
+async function faults(
+  page: Page,
+  cases: { name: string; layers: Layer[]; stalks?: boolean }[],
+) {
   return page.evaluate(
     async ({ cases, SWAYS, STRETCH, K, FRAME, MEASURE }) => {
       const W = FRAME.w * K,
@@ -108,12 +114,27 @@ async function faults(page: Page, cases: { name: string; layers: Layer[] }[]) {
         return g.getImageData(0, 0, W, H).data;
       };
       const out: string[] = [];
-      for (const { name, layers } of cases) {
+      for (const { name, layers, stalks } of cases) {
         const head = layers.find((l) => l.part === "head");
         const ears = layers.filter((l) => l.part !== "head");
         if (!head || !ears.length) continue;
         const images = new Map<string, HTMLImageElement>();
-        for (const l of layers) images.set(l.part, await load(l.svg));
+        // Antennae: only the stalks meet the head (data-stalk); the fronds
+        // along them float on purpose.
+        const only = (svg: string) => {
+          const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
+          for (const el of [
+            ...doc.querySelectorAll("path, circle, ellipse, rect, polygon"),
+          ])
+            if (!el.hasAttribute("data-stalk") && !el.closest("defs"))
+              el.remove();
+          return new XMLSerializer().serializeToString(doc);
+        };
+        for (const l of layers)
+          images.set(
+            l.part,
+            await load(stalks && l.part !== "head" ? only(l.svg) : l.svg),
+          );
         const put = (
           g: CanvasRenderingContext2D,
           l: (typeof layers)[0],
@@ -266,6 +287,7 @@ for (const id of TUCKED)
       DIRS.map((dir) => ({
         name: `${id} ${look?.skin ?? "own look"} ${dir}`,
         layers: layers(id, dir, look),
+        stalks: id === "lumoth",
       })),
     );
     expect(cases.length).toBeGreaterThan(40);

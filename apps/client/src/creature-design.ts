@@ -709,7 +709,7 @@ export function creatureLayers(
     // behind it, so they stay on the head through every sway (owner, 9 Dec;
     // tests/visual/ear-joint.spec.ts).
     const fern = (x0: number, dir: number) =>
-      `${line(`M${x0 - dir * 6} 78L${x0} 60Q${x0 + dir * 10} 34 ${x0 + dir * 28} 16`, p.dark, 2.4)}${[
+      `${line(`M${x0 - dir * 6} 78L${x0} 60Q${x0 + dir * 10} 34 ${x0 + dir * 28} 16`, p.dark, 2.4).replace("<path", '<path data-stalk="1"')}${[
         0, 1, 2, 3, 4,
       ]
         .map((i) => {
