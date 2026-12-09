@@ -1,6 +1,7 @@
 import type { CharacterId } from "@arena/shared";
 import { DESIGNS, backUnder, torso, type Design, type Kit } from "./modern-designs";
 import type { Tint } from "./fashion-art";
+import { curveThrough, hatOn } from "./head-fit";
 
 /**
  * Sky Pirates, redrawn: every champion holds its own post on the ship (an
@@ -15,6 +16,23 @@ const cx = (k: Kit) => k.C + k.side * 3;
 const turn = (k: Kit, x: number, svg: string) => (k.back ? `<g transform="translate(${2 * x} 0) scale(-1 1)">${svg}</g>` : svg);
 /** Drawn once for the right-facing profile, mirrored for the left one. */
 const profile = (k: Kit, x: number, svg: string) => (k.side < 0 ? `<g transform="translate(${2 * x} 0) scale(-1 1)">${svg}</g>` : svg);
+
+/**
+ * The Kraken Captain's hat, worn on Shadopus' dome (hatOn: its opening is
+ * the dome's own width where it sits, in every view), and the tentacle
+ * wound round its crown: from low at one end, rising across the front and
+ * curling up past the other (`at`, t from 0 to 1; toward the face in
+ * profile). legend-details-pirates.ts winds its second tentacle round the
+ * same hat.
+ */
+export function krakenHat(k: Kit) {
+  const hat = hatOn(k, { depth: 13, rise: 25, taper: 0.84, round: 9, brim: 8, tilt: k.side ? 0.1 : 0.13 });
+  const s = k.side || 1;
+  const at = (t: number): [number, number] => hat.on(3 + t * 8, s * (-1 + 2 * t));
+  return { hat, s, at };
+}
+/** Where the crown's tentacle is lit, along it. */
+export const KRAKEN_SPOTS = [0.14, 0.34, 0.54, 0.74, 0.94];
 
 /** A tricorne: three upturned brim points, gold edged. */
 function tricorne(k: Kit, y: number, w: number, felt: string, edge = GOLD, tilt = 0) {
@@ -271,19 +289,15 @@ export const PIRATES: Partial<Record<CharacterId, Design>> = {
         (k.side ? "" : [k.L + 3, k.R - 3].map((x) => `<ellipse cx="${x}" cy="${k.T + 1}" rx="8" ry="4" fill="${GOLD}" stroke="${GOLD_DARK}" stroke-width="0.8"/>`).join("")));
     }
     // The captain's hat: a peaked crown and a tentacle wound around it.
-    const x = k.hx + k.side * 3,
-      y = k.ht + 30;
-    const w = k.side ? 30 : 42;
-    const tent = k.side
-      ? k.line(`M${x - k.side * 26} ${y - 2}Q${x} ${y - 10} ${x + k.side * 22} ${y - 18}Q${x + k.side * 30} ${y - 24} ${x + k.side * 24} ${y - 30}`, "#7a3ac0", 5)
-      : k.line(`M${x - 40} ${y - 2}Q${x - 10} ${y - 12} ${x + 22} ${y - 8}Q${x + 44} ${y - 6} ${x + 40} ${y - 26}Q${x + 36} ${y - 34} ${x + 28} ${y - 30}`, "#7a3ac0", 5);
-    const suckers = k.side ? [] : [[x - 26, y - 7], [x - 8, y - 10], [x + 10, y - 9], [x + 30, y - 10], [x + 40, y - 20]];
-    k.put("flame", turn(k, x,
-      k.path(`M${x - w} ${y}Q${x} ${y + 8} ${x + w} ${y}Q${x + w * 0.7} ${y - 8} ${x} ${y - 7}Q${x - w * 0.7} ${y - 8} ${x - w} ${y}Z`, "#0d1e2c") +
-      k.path(`M${x - w * 0.7} ${y - 3}Q${x - w * 0.8} ${y - 30} ${x} ${y - 32}Q${x + w * 0.8} ${y - 30} ${x + w * 0.7} ${y - 3}Z`, coatC) +
-      k.line(`M${x - w * 0.7} ${y - 6}Q${x} ${y - 2} ${x + w * 0.7} ${y - 6}`, GOLD, 2.4) +
-      (k.back ? "" : k.path(k.star(x, y - 18, 6, 5), GOLD, GOLD_DARK, 0.6)) +
-      tent + suckers.map(([sx, sy], i) => k.lume("chase", k.circle(sx, sy, 1.6, bio, "none", 0), i, bio)).join("")));
+    const { hat, s, at } = krakenHat(k);
+    const tent = k.line(curveThrough([at(0), at(0.25), at(0.5), at(0.75), at(1), [at(1)[0] + s * 6, at(1)[1] - 7], [at(1)[0] + s * 1, at(1)[1] - 13], [at(1)[0] - s * 5, at(1)[1] - 9]]), "#7a3ac0", 5);
+    const [sx, sy] = hat.on(15, k.side ? k.side * 0.3 : 0);
+    k.put("flame", hat.wrap(
+      k.path(hat.brim, "#0d1e2c") +
+      k.path(hat.crown, coatC) +
+      k.line(hat.ring(3.5, -0.97, 0.97), GOLD, 2.4) +
+      (k.back ? "" : k.path(k.star(sx, sy, 6, 5), GOLD, GOLD_DARK, 0.6)) +
+      turn(k, hat.x, tent + (k.side ? "" : KRAKEN_SPOTS.map((t, i) => k.lume("chase", k.circle(...at(t), 1.6, bio, "none", 0), i, bio)).join("")))));
   },
   // Cinder Buccaneer: a black bandana with its own flame bursting out of the
   // top, a leather vest over a striped shirt, and a ship's lantern at the

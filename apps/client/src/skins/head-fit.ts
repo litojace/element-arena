@@ -1,4 +1,5 @@
 import type { Facing } from "../animation/controller";
+import { PROFILE_HEAD_WIDTH } from "../creature-profile";
 import { HEAD_ROW_STEP, HEAD_SHAPE, type HeadOutline } from "./head-shape";
 import type { Kit } from "./modern-designs";
 
@@ -50,6 +51,15 @@ export function headSpan(
 }
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
+/**
+ * In profile the head's layers are drawn 8% wider about x = 100
+ * (PROFILE_HEAD_WIDTH, in creatureLayers), headwear with them, and the
+ * outline is measured after that. So a point of the finished picture is
+ * drawn at this x on a head layer: without it a band's ends land 2 to 4
+ * units outside the head in profile.
+ */
+export const layerX = (k: Pick<Kit, "side">, x: number) =>
+  k.side ? 100 + (x - 100) / PROFILE_HEAD_WIDTH : x;
 /** How far a band's ends rise above its middle: round the skull in front and behind, near level in profile. */
 const sagOf = (k: Pick<Kit, "side">) => (k.side ? 1.5 : 3.5);
 /** How far in from the outline a band ends, so its ends sit on the head's own line. */
@@ -65,8 +75,8 @@ function bandEdge(k: Pick<Kit, "id" | "side" | "back">, y: number, d: number) {
   const mid = y + d,
     end = mid - sag;
   const [a, b] = headSpan(k, end);
-  const x0 = a + INSET,
-    x1 = b - INSET;
+  const x0 = layerX(k, a + INSET),
+    x1 = layerX(k, b - INSET);
   const mx = (x0 + x1) / 2;
   // A quadratic through its middle (mx, mid): control = 2·middle − mean of ends.
   return { x0, x1, end, cx: mx, cy: 2 * mid - end };
@@ -138,3 +148,322 @@ export const skullTop = (k: Pick<Kit, "id" | "side" | "back">) =>
 /** The top of the eyes (from behind, the front's): a brim or band stays above it. */
 export const browLine = (k: Pick<Kit, "id" | "side" | "back">) =>
   headOutline(k).brow;
+
+// ---- Hats.
+//
+// A hat is worn, not laid on the head (owner, 9 Dec: a sombrero sat halfway
+// down the head in profile, its crown a third of the skull's width, bare
+// scalp between crown and brim). Its opening is the head's own span at the
+// height the hat is pulled down to, in that view; its crown rises from that
+// opening and encloses all of the skull above it; its brim is a ring round
+// the opening seen from a little above, the far half behind the crown and the
+// near half across the forehead (the temple in profile, the back of the head
+// from behind), above the brow. A small hat is the same hat pulled down less:
+// it rides the crown of the head and still leaves no scalp above its brim.
+
+/** How a hat's pieces go on a head layer: un-widened in profile (`layerX`), and marked as a worn hat. */
+function hatLayer(k: Pick<Kit, "side">, through: boolean) {
+  const m = 1 / PROFILE_HEAD_WIDTH;
+  const turn = k.side
+    ? ` transform="matrix(${+m.toFixed(5)} 0 0 1 ${+(100 - 100 * m).toFixed(3)} 0)"`
+    : "";
+  return {
+    wrap: (svg: string) =>
+      `<g data-hat="${through ? "through" : "worn"}"${turn}>${svg}</g>`,
+    drape: (svg: string) => (turn ? `<g${turn}>${svg}</g>` : svg),
+  };
+}
+
+export interface HatOptions {
+  /** How far below the skull's top the hat is pulled down: where its opening meets the head's outline. */
+  depth?: number;
+  /** The brim line's own height, for a head the hat is threaded on (Duskveil's hood): overrides `depth`. */
+  y?: number;
+  /** The crown's height above the brim line. */
+  rise: number;
+  /** The crown's width at its top, as a share of its opening. */
+  taper?: number;
+  /** How rounded the crown's top is (units): small for a flat top, large for a dome. */
+  round?: number;
+  /** How far the brim reaches past the opening; 0 for a cap. */
+  brim?: number;
+  /** The opening's and the brim's height as a share of their width: how much from above the hat is seen. */
+  tilt?: number;
+  /** The head comes out through the crown (the tip of Duskveil's hood): the crown need not enclose it. */
+  through?: boolean;
+  /** How far outside the head's outline the opening sits. */
+  fit?: number;
+}
+export interface Hat {
+  /** The centre of the opening, and the height its ends meet the head's outline (the finished picture's units). */
+  x: number;
+  y: number;
+  /** Half the opening's width, and how far its near edge hangs below its ends. */
+  r: number;
+  sag: number;
+  /** The crown's height, and its top's y. */
+  rise: number;
+  top: number;
+  /** Half the brim's width and height. */
+  brimR: number;
+  brimRy: number;
+  /** The crown's outline: closed, its lower edge the opening's near edge. */
+  crown: string;
+  /** The brim's outline (closed): the whole ring; the crown goes over it. */
+  brim: string;
+  /** The whole ring at v (0 the opening, 1 the brim's rim), closed: an inner line or a turned-up lip. */
+  brimAt: (v: number) => string;
+  /** The crown's left and right edge `h` above the brim line. */
+  edges: (h: number) => [number, number];
+  /** A line round the crown's near side `h` above the brim line, from u0 to u1 (-1 its left end, 1 its right; either way round). */
+  ring: (h: number, u0?: number, u1?: number) => string;
+  /** A band round the crown, from h0 to h1 above the brim line (closed). */
+  band: (h0: number, h1: number) => string;
+  /** A point on the crown's ring `h` above the brim line, u from -1 to 1. */
+  on: (h: number, u: number) => [number, number];
+  /** The brim's near edge at v (0 the opening, 1 its rim), from u0 to u1 (either way round). */
+  rim: (v?: number, u0?: number, u1?: number) => string;
+  /** A point on the brim at v (0 the opening, 1 its rim); u from -1 to 1 along the near half, `far` for the far half. */
+  onBrim: (v: number, u: number, far?: boolean) => [number, number];
+  /**
+   * Wraps the hat's pieces, drawn in the finished picture's units, for a
+   * head layer (see `layerX`), and marks them as a worn hat (`data-hat`):
+   * costume-fit.spec.ts checks that no scalp shows above a marked piece.
+   */
+  wrap: (svg: string) => string;
+  /** The same for what hangs from the hat or stands on it (a veil, a bead string, a raindrop, a plume): not marked. */
+  drape: (svg: string) => string;
+}
+
+/** A smooth open line through points, as a path (a tentacle, a ribbon, a plume's spine). */
+export const curveThrough = (points: [number, number][]) =>
+  `M${r1(points[0][0])} ${r1(points[0][1])}` + through(points);
+/** A smooth line through points (quadratics through the midpoints). */
+function through(points: [number, number][]) {
+  if (points.length < 3)
+    return points.map(([x, y]) => `L${r1(x)} ${r1(y)}`).join("");
+  let d = "";
+  for (let i = 1; i < points.length - 1; i++) {
+    const [x, y] = points[i],
+      [nx, ny] = points[i + 1];
+    const last = i === points.length - 2;
+    d += `Q${r1(x)} ${r1(y)} ${r1(last ? nx : (x + nx) / 2)} ${r1(last ? ny : (y + ny) / 2)}`;
+  }
+  return d;
+}
+
+/** How much from above a hat is seen by default: a little more from the front and behind than in profile. */
+const tiltOf = (k: Pick<Kit, "side">) => (k.side ? 0.065 : 0.085);
+
+/**
+ * A hat on this champion's head in this view: its opening is the head's own
+ * span at the brim line, and its crown encloses the skull above it. Every
+ * path and point is in the finished picture's units: put them on a head
+ * layer through `wrap`.
+ */
+export function hatOn(
+  k: Pick<Kit, "id" | "side" | "back">,
+  o: HatOptions,
+): Hat {
+  const o_ = headOutline(k);
+  const fit = o.fit ?? 1,
+    tilt = o.tilt ?? tiltOf(k),
+    brimW = o.brim ?? 0,
+    round = o.round ?? 4,
+    taper = o.taper ?? 0.8;
+  const seat = (y: number) => {
+    const [a, b] = headSpan(k, y);
+    return { x: (a + b) / 2, r: (b - a) / 2 + fit };
+  };
+  // Pulled down as far as asked, but the brim's lowest point stays above the brow.
+  let y = o.y ?? o_.top + (o.depth ?? 8);
+  if (o.y === undefined)
+    for (; y > o_.top + 3; y -= 0.5) {
+      const s = seat(y);
+      if (y + (s.r + brimW) * tilt <= o_.brow - 1.5) break;
+    }
+  const { x, r } = seat(y);
+  const sag = r * tilt;
+  // Tall enough that its rounded top clears the skull.
+  const rise = o.through ? o.rise : Math.max(o.rise, y - o_.top + round + 1.5);
+  const half = (h: number) => r * (1 - (1 - taper) * (h / rise));
+  const edges = (h: number): [number, number] => {
+    const w = half(h);
+    let l = x - w,
+      rr = x + w;
+    if (y - h >= o_.top) {
+      const [a, b] = headSpan(k, y - h);
+      // A hood threaded through the hat: the crown follows its shoulders,
+      // and lets its narrow tip out.
+      if (!o.through || b - a > r * 1.2) {
+        l = Math.min(l, a - fit);
+        rr = Math.max(rr, b + fit);
+      }
+    }
+    return [l, rr];
+  };
+  const on = (h: number, u: number): [number, number] => {
+    const [l, rr] = edges(h);
+    const w = (rr - l) / 2;
+    return [
+      r1((l + rr) / 2 + u * w),
+      r1(y - h + w * tilt * Math.sqrt(Math.max(0, 1 - u * u))),
+    ];
+  };
+  const ring = (h: number, u0 = -1, u1 = 1) => {
+    const [l, rr] = edges(h);
+    const w = (rr - l) / 2;
+    const [ax, ay] = on(h, u0),
+      [bx, by] = on(h, u1);
+    return `M${ax} ${ay}A${r1(w)} ${r1(w * tilt)} 0 0 ${u1 < u0 ? 1 : 0} ${bx} ${by}`;
+  };
+  const band = (h0: number, h1: number) => {
+    const [l, rr] = edges(h1);
+    const w = (rr - l) / 2;
+    const [ax, ay] = on(h1, 1),
+      [bx, by] = on(h1, -1);
+    return `${ring(h0)}L${ax} ${ay}A${r1(w)} ${r1(w * tilt)} 0 0 1 ${bx} ${by}Z`;
+  };
+  // The crown's sides, every 2 units up to where its top rounds over.
+  const H = rise - round;
+  const left: [number, number][] = [],
+    right: [number, number][] = [];
+  for (let h = 0; ; h = Math.min(H, h + 2)) {
+    const [l, rr] = edges(h);
+    left.push([l, y - h]);
+    right.push([rr, y - h]);
+    if (h >= H) break;
+  }
+  const [tl, tr] = [left[left.length - 1], right[right.length - 1]];
+  const lift = y - H - round / 0.75;
+  const crown =
+    `M${r1(left[0][0])} ${r1(left[0][1])}` +
+    through(left) +
+    `C${r1(tl[0])} ${r1(lift)} ${r1(tr[0])} ${r1(lift)} ${r1(tr[0])} ${r1(tr[1])}` +
+    through([...right].reverse()) +
+    `A${r1(r)} ${r1(sag)} 0 0 1 ${r1(x - r)} ${r1(y)}Z`;
+  const brimR = r + brimW,
+    brimRy = brimR * tilt;
+  const brimAt = (v: number) => {
+    const w = r1(r + brimW * v),
+      h = r1((r + brimW * v) * tilt);
+    return `M${r1(x - w)} ${r1(y)}A${w} ${h} 0 1 0 ${r1(x + w)} ${r1(y)}A${w} ${h} 0 1 0 ${r1(x - w)} ${r1(y)}Z`;
+  };
+  const brim = brimW ? brimAt(1) : "";
+  const onBrim = (v: number, u: number, far = false): [number, number] => {
+    const w = r + brimW * v;
+    return [
+      r1(x + u * w),
+      r1(y + (far ? -1 : 1) * w * tilt * Math.sqrt(Math.max(0, 1 - u * u))),
+    ];
+  };
+  const rim = (v = 1, u0 = -1, u1 = 1) => {
+    const w = r + brimW * v;
+    const [ax, ay] = onBrim(v, u0),
+      [bx, by] = onBrim(v, u1);
+    return `M${ax} ${ay}A${r1(w)} ${r1(w * tilt)} 0 0 ${u1 < u0 ? 1 : 0} ${bx} ${by}`;
+  };
+  const { wrap, drape } = hatLayer(k, !!o.through);
+  return {
+    x: r1(x),
+    y: r1(y),
+    r: r1(r),
+    sag: r1(sag),
+    rise,
+    top: r1(y - rise),
+    brimR: r1(brimR),
+    brimRy: r1(brimRy),
+    crown,
+    brim,
+    brimAt,
+    edges,
+    ring,
+    band,
+    on,
+    rim,
+    onBrim,
+    wrap,
+    drape,
+  };
+}
+
+export interface ConeOptions {
+  /** How far below the skull's top the cone's rim meets the head's outline. */
+  depth?: number;
+  /** How far above the skull's top its point stands. */
+  lift?: number;
+  /** How far the rim reaches past the head, at least. */
+  brim?: number;
+  /** The rim's height as a share of its width. */
+  tilt?: number;
+  fit?: number;
+}
+export interface Cone {
+  /** The point, the rim's centre line and half its width (the finished picture's units). */
+  x: number;
+  top: number;
+  y: number;
+  w: number;
+  sag: number;
+  /** The cone's outline: closed, its lower edge the rim's near edge. */
+  outline: string;
+  /** A ring round the cone at v (0 its point, 1 its rim), from u0 to u1. */
+  ring: (v: number, u0?: number, u1?: number) => string;
+  /** A point on the cone at v down from its point, u from -1 to 1 across. */
+  on: (v: number, u: number) => [number, number];
+  /** As a hat's: `wrap` marks the cone as a worn hat, `drape` is for what hangs from it. */
+  wrap: (svg: string) => string;
+  drape: (svg: string) => string;
+}
+/**
+ * A cone hat (a nón lá, a douli, a satgat) on this champion's head in this
+ * view: its point stands over the skull, and its rim is as wide as it takes
+ * for its straight sides to clear the skull all the way up, so no head shows
+ * above the rim.
+ */
+export function coneOn(
+  k: Pick<Kit, "id" | "side" | "back">,
+  o: ConeOptions = {},
+): Cone {
+  const head = headOutline(k);
+  const fit = o.fit ?? 1,
+    tilt = o.tilt ?? tiltOf(k) * 1.6,
+    top = head.top - (o.lift ?? 5);
+  const fitted = (y: number) => {
+    const [a, b] = headSpan(k, y);
+    const x = (a + b) / 2;
+    let w = (b - a) / 2 + fit + (o.brim ?? 8);
+    // Wide enough that each row of the skull above the rim is inside the cone.
+    for (let row = head.top + 0.5; row < y; row += 0.5) {
+      const [l, r] = headSpan(k, row);
+      const reach = Math.max(x - l, r - x) + fit;
+      w = Math.max(w, (reach * (y - top)) / (row - top));
+    }
+    return { x, w };
+  };
+  let y = head.top + (o.depth ?? 10);
+  for (; y > head.top + 3; y -= 0.5)
+    if (y + fitted(y).w * tilt <= head.brow - 1.5) break;
+  const { x, w } = fitted(y);
+  const sag = w * tilt;
+  const on = (v: number, u: number): [number, number] => [
+    r1(x + u * w * v),
+    r1(top + (y - top) * v + w * v * tilt * Math.sqrt(Math.max(0, 1 - u * u))),
+  ];
+  const ring = (v: number, u0 = -1, u1 = 1) => {
+    const [ax, ay] = on(v, u0),
+      [bx, by] = on(v, u1);
+    return `M${ax} ${ay}A${r1(w * v)} ${r1(w * v * tilt)} 0 0 ${u1 < u0 ? 1 : 0} ${bx} ${by}`;
+  };
+  return {
+    x: r1(x),
+    top: r1(top),
+    y: r1(y),
+    w: r1(w),
+    sag: r1(sag),
+    outline: `M${r1(x - w)} ${r1(y)}L${r1(x)} ${r1(top)}L${r1(x + w)} ${r1(y)}A${r1(w)} ${r1(sag)} 0 0 1 ${r1(x - w)} ${r1(y)}Z`,
+    ring,
+    on,
+    ...hatLayer(k, false),
+  };
+}

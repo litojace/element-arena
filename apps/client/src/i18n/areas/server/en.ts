@@ -123,6 +123,8 @@ export const server = {
     "With a party, choose a room: 1v1, 2v2 or Free-for-all.",
   "server.room.arcadeMode": "Choose this week’s arcade event in 1v1 or 2v2.",
   "server.room.rouletteFfa": "Roulette rooms are Free-for-all.",
+  "server.room.rouletteJustUs":
+    "Only a private Roulette room plays without bots.",
   "server.room.arcadeChanged":
     "The weekly arcade event has changed. Reopen the menu.",
   "server.room.practiceFighter":

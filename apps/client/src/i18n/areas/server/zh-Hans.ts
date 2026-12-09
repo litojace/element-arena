@@ -97,6 +97,7 @@ const lines: Lines<typeof server> = {
   "server.room.partyMode": "组队时请选择房间：1v1、2v2 或混战。",
   "server.room.arcadeMode": "本周街机活动请在 1v1 或 2v2 中选择。",
   "server.room.rouletteFfa": "英雄轮盘房间只能是大乱斗。",
+  "server.room.rouletteJustUs": "只有私人英雄轮盘房间可以不加机器人。",
   "server.room.arcadeChanged": "每周街机活动已更换，请重新打开菜单。",
   "server.room.practiceFighter": "只有在单人练习中才能更换英雄。",
   "server.room.practiceReset": "只有在单人练习中才能重置。",

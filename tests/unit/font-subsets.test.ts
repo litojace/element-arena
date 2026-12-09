@@ -15,7 +15,7 @@ import { describe, expect, it } from "vitest";
  * shrink. */
 const LATIN_ONLY: Record<string, string> = {
   // Preloads for the boot screen; fonts.css declares the Vietnamese halves.
-  "apps/client/index.html": "anton archivo barlow-condensed",
+  "apps/client/index.html": "anton archivo",
   // The startup curtain's faces before the theme is on the page; once it
   // is, fonts.css's Vietnamese halves join the same families
   // (startup-curtain.spec.ts checks its Vietnamese words).

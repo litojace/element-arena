@@ -70,9 +70,9 @@
   --rad-lg: 18px;
   --rad-xl: 22px;
   --rad-pill: 999px;
-  /* Type: Barlow Condensed for names, numbers and buttons; Archivo to read
+  /* Type: Anton for names, numbers and buttons; Archivo to read
      (Poster's text face; themes/poster/tokens.css sets the stacks players get). */
-  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-display: "Anton", "Arial Narrow", sans-serif;
   --font-body: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
   /* One knob for every text size in the game: the type scale below and
      every font-size the stylesheets write in px are multiplied by it. 1 is

@@ -1,7 +1,8 @@
 import { legendDetails, malletHead, lanternSpot, CHESTNUT, type Details } from "./legend-details";
-import { onPole, type Kit } from "./modern-designs";
+import { SHERIFF_HAT, onPole, type Kit } from "./modern-designs";
+import { hatOn } from "./head-fit";
 // Registers the costumes these details are drawn over.
-import "./modern-stars";
+import { STARS_HATS } from "./modern-stars";
 
 /**
  * Stars & Stripes: each champion's own headwear and prop, worked up (see
@@ -45,40 +46,36 @@ const DETAILS: Details = {
   // cattleman crown, a rolled brim lip; the badge gets ball tips and an
   // engraved ring.
   terradon(k) {
-    const x = k.hx + k.side * 2,
-      y = k.ht + 16,
-      w = 36,
-      h = 28;
+    const hat = hatOn(k, SHERIFF_HAT);
+    const { x, y, top } = hat,
+      bw = hat.brimR;
     // Crown creases: the long dent down the top and the pinches either side.
+    const [cl, cr] = hat.edges(hat.rise - 8);
     const crease = k.side
-      ? k.line(`M${x - k.side * 16} ${y - h + 4}Q${x} ${y - h + 8} ${x + k.side * 14} ${y - h + 5}`, "#6e4a24", 1.6)
-      : k.line(`M${x - 9} ${y - h + 3}Q${x} ${y - h + 9} ${x + 9} ${y - h + 3}`, "#6e4a24", 1.6) +
-        k.line(`M${x - 15} ${y - h + 8}Q${x - 13} ${y - 14} ${x - 15} ${y - 10}M${x + 15} ${y - h + 8}Q${x + 13} ${y - 14} ${x + 15} ${y - 10}`, "#7e5428", 1.1);
+      ? k.line(`M${f(cl + 5)} ${top + 5}Q${x} ${top + 9} ${f(cr - 5)} ${top + 5}`, "#6e4a24", 1.6)
+      : k.line(`M${x - 9} ${top + 3}Q${x} ${top + 9} ${x + 9} ${top + 3}`, "#6e4a24", 1.6) +
+        k.line(`M${f(cl + 4)} ${top + 9}q2 5 0.5 9M${f(cr - 4)} ${top + 9}q-2 5 -0.5 9`, "#7e5428", 1.1);
     // The brim's front lip catches the light; its ends curl up.
-    const bw = w * 1.7;
-    const lip = k.side
-      ? k.line(`M${x - bw + 4} ${y + 0.5}Q${x} ${y + 5} ${x + bw - 4} ${y - 1.5}`, "#b88550", 1.3)
-      : k.line(`M${x - bw + 4} ${y + 1}Q${x} ${y + 6.5} ${x + bw - 4} ${y + 1}`, "#b88550", 1.3) +
-        k.path(`M${x - bw + 1} ${y}Q${x - bw - 2} ${y - 6} ${x - bw + 6} ${y - 7}Q${x - bw + 6} ${y - 3} ${x - bw + 10} ${y - 1}Z`, "#8a5a2c", k.ink, 0.8) +
-        k.path(`M${x + bw - 1} ${y}Q${x + bw + 2} ${y - 6} ${x + bw - 6} ${y - 7}Q${x + bw - 6} ${y - 3} ${x + bw - 10} ${y - 1}Z`, "#8a5a2c", k.ink, 0.8);
+    const lip = k.line(hat.rim(0.93, -0.94, 0.94), "#b88550", 1.3) +
+      (k.side
+        ? ""
+        : k.path(`M${f(x - bw + 1)} ${y}Q${f(x - bw - 2)} ${y - 6} ${f(x - bw + 6)} ${y - 7}Q${f(x - bw + 6)} ${y - 3} ${f(x - bw + 10)} ${y - 1}Z`, "#8a5a2c", k.ink, 0.8) +
+          k.path(`M${f(x + bw - 1)} ${y}Q${f(x + bw + 2)} ${y - 6} ${f(x + bw - 6)} ${y - 7}Q${f(x + bw - 6)} ${y - 3} ${f(x + bw - 10)} ${y - 1}Z`, "#8a5a2c", k.ink, 0.8));
     // The tooled band: dark leather, a stitched edge and stamped diamonds.
-    const bx0 = x - 22.5,
-      bx1 = x + 22.5;
-    const band = k.path(`M${bx0} ${y - 2}Q${x} ${y - 6} ${bx1} ${y - 2}L${bx1} ${y - 9}Q${x} ${y - 13} ${bx0} ${y - 9}Z`, "#4a2e16", k.ink, 0.8) +
-      [0.12, 0.3, 0.7, 0.88].map((t) => {
-        const [px, py] = qp([bx0, y - 5.5], [x, y - 9.5], [bx1, y - 5.5], t);
+    const band = k.path(hat.band(1.5, 8.5), "#4a2e16", k.ink, 0.8) +
+      [-0.78, -0.4, 0.4, 0.78].map((u) => {
+        const [px, py] = hat.on(5, u);
         return k.path(`M${px} ${py - 2}l1.6 2l-1.6 2l-1.6 -2Z`, "#c8945a", "none", 0);
       }).join("") +
-      k.line(`M${bx0 + 1} ${y - 3.2}Q${x} ${y - 7.2} ${bx1 - 1} ${y - 3.2}`, "#e8c896", 0.5).replace("/>", ' stroke-dasharray="1.2 1.2"/>');
+      k.line(hat.ring(2.6, -0.96, 0.96), "#e8c896", 0.5).replace("/>", ' stroke-dasharray="1.2 1.2"/>');
     // Conchos round the band: three across the front or back, two from the side.
-    const at = k.side ? [-0.3, 0.45] : [0.5, 0.22, 0.78];
-    const conchos = at.map((t, i) => {
-      const tt = k.side ? 0.5 + t : t;
-      const [px, py] = qp([bx0, y - 5.5], [x, y - 9.5], [bx1, y - 5.5], tt);
+    const at = k.side ? [-0.58, 0.58] : [0, -0.58, 0.58];
+    const conchos = at.map((u, i) => {
+      const [px, py] = hat.on(5, u);
       const r = i === 0 && !k.side ? 3.6 : 2.7;
       return concho(k, px, py, r) + (i === 0 && !k.back ? glint(k, px - 1, py - 1.4, 2.2, 0) : "");
     }).join("");
-    k.put("flame", crease + lip + band + conchos);
+    k.put("flame", hat.wrap(crease + lip + band + conchos));
     // The badge: a ball on each point and an engraved ring.
     if (!k.back) {
       const c = k.C + k.side * 3 - (k.side ? 0 : 11),
@@ -93,28 +90,25 @@ const DETAILS: Details = {
   // feather, the brim bound in red; a rope lasso with its honda knot and
   // tail, and a trophy buckle; pins on the back number.
   coilemur(k) {
-    const x = k.hx + k.side * 2,
-      y = k.ht + 18,
-      w = 30,
-      h = 20;
-    const bw = w * 1.6;
+    const hat = hatOn(k, STARS_HATS.coilemur);
+    const { x, top } = hat;
     // Straw weave on the crown and a pinched top.
-    const weave = (k.side ? [-12, -4, 4, 12] : [-14, -7, 0, 7, 14]).map((dx) => k.line(`M${x + dx} ${y - h + 3}Q${x + dx * 1.15} ${y - 10} ${x + dx * 1.1} ${y - 3}`, "#c9b48a", 0.7)).join("") +
-      k.line(k.side ? `M${x - k.side * 12} ${y - h + 3}Q${x} ${y - h + 7} ${x + k.side * 10} ${y - h + 3}` : `M${x - 8} ${y - h + 2}Q${x} ${y - h + 7} ${x + 8} ${y - h + 2}`, "#a8946a", 1.3);
+    const weave = (k.side ? [-0.6, -0.2, 0.2, 0.6] : [-0.7, -0.35, 0, 0.35, 0.7]).map((u) => {
+      const [x0, y0] = hat.on(hat.rise - 5, u * 0.9),
+        [x1, y1] = hat.on(1.5, u);
+      return k.line(`M${x0} ${f(y0 - 1)}Q${f((x0 + x1) / 2 + u * 1.5)} ${f((y0 + y1) / 2)} ${x1} ${y1}`, "#c9b48a", 0.7);
+    }).join("") +
+      k.line(k.side ? `M${x - k.side * 11} ${top + 4}Q${x} ${top + 8} ${x + k.side * 10} ${top + 4}` : `M${x - 8} ${top + 3}Q${x} ${top + 8} ${x + 8} ${top + 3}`, "#a8946a", 1.3);
     // Red binding round the brim's edge.
-    const binding = k.side
-      ? k.line(`M${x - bw} ${y}Q${x} ${y + 6} ${x + bw} ${y - 2}`, RED, 1.6)
-      : k.line(`M${x - bw} ${y}Q${x} ${y + 8} ${x + bw} ${y}`, RED, 1.8);
+    const binding = k.line(hat.rim(0.97), RED, 1.7);
     // The braided band: two strands twisted, brown and cream.
-    const bx0 = x - 18.6,
-      bx1 = x + 18.6;
-    const band = k.path(`M${bx0} ${y - 2}Q${x} ${y - 6} ${bx1} ${y - 2}L${bx1} ${y - 8}Q${x} ${y - 12} ${bx0} ${y - 8}Z`, "#6a4220", k.ink, 0.7) +
-      Array.from({ length: 9 }, (_, i) => {
-        const [px, py] = qp([bx0, y - 5], [x, y - 9], [bx1, y - 5], (i + 0.5) / 9);
-        return k.path(`M${px - 1.8} ${py + 2}L${px + 0.4} ${py - 2.4}L${px + 2} ${py - 2.4}L${px - 0.2} ${py + 2}Z`, i % 2 ? "#f0e2c0" : "#a8742e", "none", 0);
+    const band = k.path(hat.band(1.5, 7.5), "#6a4220", k.ink, 0.7) +
+      Array.from({ length: 11 }, (_, i) => {
+        const [px, py] = hat.on(4.5, -0.9 + (i / 10) * 1.8);
+        return k.path(`M${f(px - 1.8)} ${f(py + 2)}L${f(px + 0.4)} ${f(py - 2.4)}L${f(px + 2)} ${f(py - 2.4)}L${f(px - 0.2)} ${f(py + 2)}Z`, i % 2 ? "#f0e2c0" : "#a8742e", "none", 0);
       }).join("");
     // The feather, tucked in the band on the left, rising back.
-    const fx = onLeft(k, 13);
+    const fx = onLeft(k, 0.5);
     const feather = (bx: number, by: number, s: number) =>
       k.path(`M${bx} ${by}Q${bx - s * 4} ${by - 14} ${bx + s * 10} ${by - 28}Q${bx + s * 12} ${by - 12} ${bx + s * 4} ${by}Z`, "#b0662c", k.ink, 0.8) +
       [0.3, 0.5, 0.7, 0.88].map((t) => {
@@ -122,8 +116,13 @@ const DETAILS: Details = {
         return k.path(`M${px - s * 3} ${py + 1.5}L${px + s * 3.4} ${py - 1}L${px + s * 3.2} ${py + 0.6}L${px - s * 3} ${py + 3}Z`, "#f4e6c8", "none", 0);
       }).join("") + k.line(`M${bx + s * 2} ${by}Q${bx + s * 2} ${by - 14} ${bx + s * 10} ${by - 28}`, "#4a2a12", 0.7) +
       k.path(`M${bx + s * 9} ${by - 28}q${s * 2} -1 ${s * 2.6} -3.6q${-s * 2.6} 0.6 ${-s * 3.2} 2.6Z`, "#2a1a10", "none", 0);
-    const tuck = fx === null ? feather(x - k.side * 10, y - h + 3, -k.side) : feather(x + fx, y - 7, k.side ? -k.side : fx >= 0 ? 1 : -1);
-    k.put("flame", weave + binding + band + tuck);
+    const tuck = (() => {
+      // On the far side in the other profile: its tip shows over the crown.
+      if (fx === null) return feather(x - k.side * 10, top + 5, -k.side);
+      const [bx, by] = hat.on(6, fx);
+      return feather(bx, by, k.side ? -k.side : fx >= 0 ? 1 : -1);
+    })();
+    k.put("flame", hat.wrap(weave + binding + band + tuck));
     if (k.back) {
       // Safety pins at the corners of the back number.
       k.put("scarf", [-8, 8].map((dx) => k.line(`M${k.C + dx - 2} ${k.T + 6}h4`, SILVER_D, 1.2) + k.circle(k.C + dx + 2.4, k.T + 6, 0.9, SILVER, SILVER_D, 0.4)).join(""));
@@ -151,34 +150,28 @@ const DETAILS: Details = {
   // note pin; the sax gets an outlined tube, its keys, a mouthpiece and a
   // bell rim that glints.
   auralynx(k) {
-    const x = k.hx + k.side * 2,
-      y = k.ht + 18,
-      w = 30,
-      h = 16;
+    const hat = hatOn(k, STARS_HATS.auralynx);
+    const { x, top } = hat;
+    const [cl, cr] = hat.edges(hat.rise - 7);
     const pinch = k.side
-      ? k.line(`M${x - k.side * 12} ${y - h + 3}Q${x} ${y - h + 6} ${x + k.side * 13} ${y - h + 4}`, "#6a6a82", 1.5) +
-        k.line(`M${x + k.side * 14} ${y - h + 4}q${k.side * 2} 4 ${k.side * 1} 7`, "#6a6a82", 1.2)
-      : k.line(`M${x - 9} ${y - h + 2}Q${x} ${y - h + 6} ${x + 9} ${y - h + 2}`, "#6a6a82", 1.5) +
-        k.line(`M${x - 8} ${y - h + 4}q-2 4 -1 8M${x + 8} ${y - h + 4}q2 4 1 8`, "#6a6a82", 1.2);
+      ? k.line(`M${f(cl + 5)} ${top + 4}Q${x} ${top + 7} ${f(cr - 5)} ${top + 4.5}`, "#6a6a82", 1.5) +
+        k.line(`M${f(k.side < 0 ? cl + 4 : cr - 4)} ${top + 5}q${k.side * 2} 4 ${k.side * 1} 7`, "#6a6a82", 1.2)
+      : k.line(`M${x - 9} ${top + 2.5}Q${x} ${top + 6.5} ${x + 9} ${top + 2.5}`, "#6a6a82", 1.5) +
+        k.line(`M${f(cl + 5)} ${top + 6}q-2 4 -1 8M${f(cr - 5)} ${top + 6}q2 4 1 8`, "#6a6a82", 1.2);
     // The snap brim's edge.
-    const bw = w * 1.5;
-    const edge = k.side ? k.line(`M${x - bw + 3} ${y + 0.5}Q${x} ${y + 5} ${x + bw - 3} ${y - 1.5}`, "#5a5a70", 1.1) : k.line(`M${x - bw + 3} ${y + 1}Q${x} ${y + 6.5} ${x + bw - 3} ${y + 1}`, "#5a5a70", 1.1);
+    const edge = k.line(hat.rim(0.93, -0.95, 0.95), "#5a5a70", 1.1);
     // The satin band, a bow and the note pin on the left.
-    const bx0 = x - 18.6,
-      bx1 = x + 18.6;
-    const band = k.path(`M${bx0} ${y - 2}Q${x} ${y - 6} ${bx1} ${y - 2}L${bx1} ${y - 7}Q${x} ${y - 11} ${bx0} ${y - 7}Z`, RED, k.ink, 0.7) +
-      k.line(`M${bx0 + 1} ${y - 5.5}Q${x} ${y - 9.3} ${bx1 - 1} ${y - 5.5}`, "#ff8a8a", 0.8);
-    const px = onLeft(k, 12);
+    const band = k.path(hat.band(1.5, 6.8), RED, k.ink, 0.7) + k.line(hat.ring(5, -0.95, 0.95), "#ff8a8a", 0.8);
+    const px = onLeft(k, 0.62);
     let pin = "";
     if (px !== null) {
-      const nx = x + px,
-        ny = y - 6;
+      const [nx, ny] = hat.on(4.6, px);
       pin = k.path(`M${nx - 1} ${ny}l-3.4 -2.2v4.4Z M${nx - 1} ${ny}l-3.4 2.2`, "#8a1c24", k.ink, 0.5) +
         // An eighth note in gold.
         `<ellipse cx="${nx + 1.4}" cy="${ny + 1.2}" rx="1.8" ry="1.3" fill="${GOLD}" stroke="${GOLD_D}" stroke-width="0.5" transform="rotate(-20 ${nx + 1.4} ${ny + 1.2})"/>` +
         k.line(`M${nx + 3} ${ny + 0.8}V${ny - 6}q2 1 3 3.4`, GOLD, 1.1) + glint(k, nx + 3, ny - 6, 1.8, 3);
     }
-    k.put("flame", pinch + edge + band + pin);
+    k.put("flame", hat.wrap(pinch + edge + band + pin));
     if (k.back) return;
     // The saxophone: an outlined tube, keys along it, mouthpiece, bell rim.
     const c = k.C + k.side * 3,
@@ -208,33 +201,27 @@ const DETAILS: Details = {
   // card tucked in; the reel badge gets a chrome rim, spokes and a strip of
   // film running off it; a buckle on the trench belt.
   duskveil(k) {
-    const x = k.hx + k.side * 2,
-      y = k.ht + 34,
-      w = 32,
-      h = 21;
-    const bw = w * 1.5;
-    const pinch = k.side
-      ? k.line(`M${x - k.side * 13} ${y - h + 3}Q${x} ${y - h + 7} ${x + k.side * 14} ${y - h + 4}`, "#62627a", 1.5)
-      : k.line(`M${x - 10} ${y - h + 2}Q${x} ${y - h + 7} ${x + 10} ${y - h + 2}`, "#62627a", 1.5) + k.line(`M${x - 9} ${y - h + 4}q-2 4 -1.2 8M${x + 9} ${y - h + 4}q2 4 1.2 8`, "#62627a", 1.2);
-    const edge = k.side ? k.line(`M${x - bw + 3} ${y + 0.5}Q${x} ${y + 5} ${x + bw - 3} ${y - 1.5}`, "#62627a", 1.1) : k.line(`M${x - bw + 3} ${y + 1}Q${x} ${y + 6.5} ${x + bw - 3} ${y + 1}`, "#62627a", 1.1);
-    const bx0 = x - 19.8,
-      bx1 = x + 19.8;
-    const band = k.path(`M${bx0} ${y - 1.5}Q${x} ${y - 5} ${bx1} ${y - 1.5}L${bx1} ${y - 6}Q${x} ${y - 9.5} ${bx0} ${y - 6}Z`, "#16161e", k.ink, 0.6) +
-      Array.from({ length: 8 }, (_, i) => {
-        const [px, py] = qp([bx0, y - 3.8], [x, y - 7.3], [bx1, y - 3.8], (i + 0.5) / 8);
-        return k.line(`M${px} ${py - 1.6}v3.2`, "#2e2e3c", 0.6);
+    const hat = hatOn(k, STARS_HATS.duskveil);
+    const { top } = hat;
+    const [cl, cr] = hat.edges(hat.rise - 7);
+    // The pinches either side of the crown, where the hood's tip comes through.
+    const pinch = k.line(`M${f(cl + 4)} ${top + 6}q-2 4 -1.2 8M${f(cr - 4)} ${top + 6}q2 4 1.2 8`, "#62627a", 1.2);
+    const edge = k.line(hat.rim(0.93, -0.95, 0.95), "#62627a", 1.1);
+    const band = k.path(hat.band(1.4, 6), "#16161e", k.ink, 0.6) +
+      Array.from({ length: 10 }, (_, i) => {
+        const [px, py] = hat.on(3.7, -0.9 + (i / 9) * 1.8);
+        return k.line(`M${px} ${f(py - 1.6)}v3.2`, "#2e2e3c", 0.6);
       }).join("");
-    const px = onLeft(k, 13);
+    const px = onLeft(k, 0.6);
     let card = "";
     if (px !== null) {
-      const cxp = x + px,
-        cyp = y - 6;
+      const [cxp, cyp] = hat.on(5, px);
       card = `<g transform="rotate(${k.back ? -14 : 14} ${cxp} ${cyp})">` + k.rect(cxp - 4.4, cyp - 11, 8.8, 11.5, 0.6, "#f4ecd2", k.ink, 0.7) +
-        `<text x="${cxp}" y="${cyp - 6.4}" font-family="Arial Black,Arial,sans-serif" font-size="3.1" text-anchor="middle" fill="#1b1b24">PRESS</text>` +
-        k.line(`M${cxp - 3} ${cyp - 4}h6M${cxp - 3} ${cyp - 2.4}h4.2`, "#8a8a96", 0.6) + "</g>" +
+        `<text x="${cxp}" y="${f(cyp - 6.4)}" font-family="Arial Black,Arial,sans-serif" font-size="3.1" text-anchor="middle" fill="#1b1b24">PRESS</text>` +
+        k.line(`M${cxp - 3} ${cyp - 4}h6M${cxp - 3} ${f(cyp - 2.4)}h4.2`, "#8a8a96", 0.6) + "</g>" +
         k.path(`M${cxp - 1} ${cyp - 4}l-3 -2.2v4.4Z`, "#16161e", "#3a3a48", 0.5);
     }
-    k.put("flame", pinch + edge + band + card);
+    k.put("flame", hat.wrap(pinch + edge + band) + hat.drape(card));
     if (k.back) {
       k.put("scarf", k.rect(k.C - 3.5, k.B - 13, 7, 6, 1, "none", "#d8c08a", 1));
       return;
@@ -529,20 +516,19 @@ const DETAILS: Details = {
   // Neon Diner: the folded paper cap gets pink piping, a crease and a neon
   // cherry pin; stripes on the straw and a glint on the glass.
   lumoth(k) {
-    const x = k.hx + k.side * 2,
-      y = k.ht + 14;
-    let cap: string;
-    if (k.side) {
-      cap = k.line(`M${x - 25} ${y + 0.6}Q${x} ${y - 3.4} ${x + 25} ${y + 0.6}`, "#ff6fae", 2) + k.line(`M${x - 16} ${y - 12}H${x + 16}`, "#ff6fae", 1.4) +
-        k.line(`M${x - 22} ${y - 6}Q${x} ${y - 9} ${x + 22} ${y - 6}`, "#e0e8ec", 0.8);
-    } else {
-      cap = k.line(`M${x - 23.4} ${y + 1.6}Q${x} ${y - 3.2} ${x + 23.4} ${y + 1.6}`, "#ff6fae", 2) + k.line(`M${x - 19} ${y - 9}Q${x} ${y - 17} ${x + 19} ${y - 9}`, "#ff6fae", 1.4) +
-        k.line(`M${x} ${y - 13}V${y - 3}`, "#d8e2e8", 0.9);
-    }
+    const hat = hatOn(k, STARS_HATS.lumoth);
+    // Pink piping along the cap's lower edge and its top fold, and a crease.
+    const [tl, tr] = hat.edges(hat.rise - 2.5);
+    const cap = k.line(hat.ring(1.2, -0.96, 0.96), "#ff6fae", 2) +
+      k.line(`M${f(tl + 2)} ${f(hat.top + 1.4)}H${f(tr - 2)}`, "#ff6fae", 1.4) +
+      (k.side ? k.line(hat.ring(6.5, -0.94, 0.94), "#e0e8ec", 0.8) : k.line(`M${hat.x} ${f(hat.top + 2.4)}V${f(hat.y + hat.sag - 2.6)}`, "#d8e2e8", 0.9));
     // The neon cherry pin on the cap's left side.
-    const px = onLeft(k, 12);
-    const pin = px === null ? "" : k.lume("pulse", k.circle(x + px - 1.4, y - 4, 2, "#ff3a5a", k.ink, 0.5) + k.circle(x + px + 2, y - 3.4, 2, "#ff3a5a", k.ink, 0.5) + k.line(`M${x + px - 1.2} ${y - 6}q1.6 -3 3.6 -3.6M${x + px + 2} ${y - 5.4}l0.4 -3.2`, "#5aff7a", 0.9), 2, "#ff3a5a");
-    k.put("flame", cap + pin);
+    const px = onLeft(k, 0.56);
+    const pin = px === null ? "" : (() => {
+      const [cx0, cy0] = hat.on(5, px);
+      return k.lume("pulse", k.circle(cx0 - 1.4, cy0, 2, "#ff3a5a", k.ink, 0.5) + k.circle(cx0 + 2, cy0 + 0.6, 2, "#ff3a5a", k.ink, 0.5) + k.line(`M${f(cx0 - 1.2)} ${cy0 - 2}q1.6 -3 3.6 -3.6M${cx0 + 2} ${f(cy0 - 1.4)}l0.4 -3.2`, "#5aff7a", 0.9), 2, "#ff3a5a");
+    })();
+    k.put("flame", hat.wrap(cap + pin));
     if (k.back) return;
     const c = k.C + k.side * 3;
     const mx = c + (k.side ? k.side * 5 : 11),
@@ -653,28 +639,34 @@ const DETAILS: Details = {
   // to the front, the visor behind, a lit star on its face); headphones
   // with grilles and chrome yokes; a vinyl record at the hip.
   shadopus(k) {
-    const x = k.hx + k.side * 2,
-      y0 = k.ht + 22,
-      t0 = k.ht - 6,
-      cw = k.side ? 30 : 34;
-    const crown = k.path(`M${x - cw} ${y0}Q${x - cw} ${t0} ${x} ${t0}Q${x + cw} ${t0} ${x + cw} ${y0}Q${x} ${y0 - 5} ${x - cw} ${y0}Z`, "#1b1b28") +
-      (k.side ? [-0.5, 0.3] : [-0.5, 0, 0.5]).map((u) => k.line(`M${x} ${t0 + 1}Q${x + u * cw * 0.9} ${t0 + 4} ${x + u * cw} ${y0 - 3}`, "#3a3550", 0.9)).join("") +
+    // A snapback worn backwards, on the dome: its opening is the dome's own
+    // width where it sits, in every view (hatOn).
+    const hat = hatOn(k, { depth: 15, rise: 27, taper: 0.8, round: 13, tilt: k.side ? 0.07 : 0.1 });
+    const { x, y: y0, r: cw, top: t0, sag } = hat;
+    const crown = k.path(hat.crown, "#1b1b28") +
+      (k.side ? [-0.5, 0.3] : [-0.5, 0, 0.5]).map((u) => {
+        const [px, py] = hat.on(2, u * 1.1);
+        return k.line(`M${x} ${f(t0 + 1)}Q${f(x + u * cw * 0.9)} ${f(t0 + 5)} ${px} ${py}`, "#3a3550", 0.9);
+      }).join("") +
       k.circle(x, t0 + 0.6, 1.8, "#ff4fd8", k.ink, 0.5);
     let cap = crown;
+    const e = y0 + sag;
     if (k.back) {
       // Its face, turned to the back: the visor and the lit star.
-      cap += k.path(`M${x - cw + 3} ${y0}Q${x} ${y0 + 11} ${x + cw - 3} ${y0}Q${x} ${y0 + 4} ${x - cw + 3} ${y0}Z`, "#1b1b28") +
-        k.line(`M${x - cw + 4} ${y0 + 1}Q${x} ${y0 + 10.4} ${x + cw - 4} ${y0 + 1}`, "#ff4fd8", 1.2) +
-        k.lume("pulse", k.path(k.star(x, y0 - 9, 5, 5), GOLD, k.ink, 0.5), 0, "#ffd84a");
+      cap += k.path(`M${f(x - cw + 5)} ${f(e - 3)}Q${x} ${f(e + 12)} ${f(x + cw - 5)} ${f(e - 3)}Q${x} ${f(e + 3)} ${f(x - cw + 5)} ${f(e - 3)}Z`, "#1b1b28") +
+        k.line(`M${f(x - cw + 7)} ${f(e - 1.4)}Q${x} ${f(e + 11.2)} ${f(x + cw - 7)} ${f(e - 1.4)}`, "#ff4fd8", 1.2) +
+        k.lume("pulse", k.path(k.star(...hat.on(11, 0), 5, 5), GOLD, k.ink, 0.5), 0, "#ffd84a");
     } else if (k.side) {
-      cap += k.path(`M${x - k.side * cw * 0.6} ${y0 - 1}Q${x - k.side * (cw + 16)} ${y0 - 2} ${x - k.side * (cw + 19)} ${y0 + 3}Q${x - k.side * cw * 0.8} ${y0 + 4} ${x - k.side * cw * 0.5} ${y0 + 2}Z`, "#1b1b28") +
-        k.line(`M${x - k.side * (cw + 18)} ${y0 + 2.6}Q${x - k.side * cw * 0.8} ${y0 + 3.6} ${x - k.side * cw * 0.5} ${y0 + 1.6}`, "#ff4fd8", 1);
+      // The visor, out past the back of the head.
+      const s = -k.side;
+      cap += k.path(`M${f(x + s * cw * 0.55)} ${f(y0 + 1)}Q${f(x + s * (cw + 14))} ${f(y0 - 2)} ${f(x + s * (cw + 18))} ${f(y0 + 3)}Q${f(x + s * cw * 0.8)} ${f(y0 + 5.5)} ${f(x + s * cw * 0.5)} ${f(y0 + 4)}Z`, "#1b1b28") +
+        k.line(`M${f(x + s * (cw + 17))} ${f(y0 + 2.6)}Q${f(x + s * cw * 0.8)} ${f(y0 + 5)} ${f(x + s * cw * 0.5)} ${f(y0 + 3.4)}`, "#ff4fd8", 1);
     } else {
       // The snapback's opening and strap, to the front.
-      cap += k.path(`M${x - 8} ${y0 - 1}Q${x - 8} ${y0 - 10} ${x} ${y0 - 10}Q${x + 8} ${y0 - 10} ${x + 8} ${y0 - 1}`, "none", "#ff4fd8", 1.2) +
-        k.rect(x - 8, y0 - 4.6, 16, 3.4, 1, "#2a2440", k.ink, 0.5) + [-4.6, -1.6, 1.4].map((dx) => k.circle(x + dx, y0 - 2.9, 0.6, SILVER, "none", 0)).join("") + k.rect(x + 3.4, y0 - 5, 3.6, 4.2, 0.6, SILVER, k.ink, 0.4);
+      cap += k.path(`M${x - 8} ${f(e - 0.6)}Q${x - 8} ${f(e - 10)} ${x} ${f(e - 10)}Q${x + 8} ${f(e - 10)} ${x + 8} ${f(e - 0.6)}`, "none", "#ff4fd8", 1.2) +
+        k.rect(x - 8, e - 4.6, 16, 3.4, 1, "#2a2440", k.ink, 0.5) + [-4.6, -1.6, 1.4].map((dx) => k.circle(x + dx, e - 2.9, 0.6, SILVER, "none", 0)).join("") + k.rect(x + 3.4, e - 5, 3.6, 4.2, 0.6, SILVER, k.ink, 0.4);
     }
-    k.put("flame", cap);
+    k.put("flame", hat.wrap(cap));
     if (k.back) return;
     const c = k.C + k.side * 3;
     // Headphones: grilles in the cups, chrome yokes on the band.
@@ -697,21 +689,25 @@ const DETAILS: Details = {
   // the campaign hat, its Montana-pinch creases and a stitched brim; field
   // binoculars with glass that glints; a shield round the badge.
   pangrove(k) {
-    const x = k.hx + k.side * 2,
-      y = k.ht + 18;
-    const creases = k.line(`M${x - 8} ${y - 23}Q${x - 12} ${y - 15} ${x - 14} ${y - 6}M${x + 8} ${y - 23}Q${x + 12} ${y - 15} ${x + 14} ${y - 6}`, "#7a5a32", 1.1) +
-      k.line(`M${x} ${y - 18}V${y - 7}`, "#b8955a", 1);
-    const stitch = k.line(`M${x - 42} ${y + 0.8}Q${x} ${y + 7.6} ${x + 42} ${y + 0.8}`, "#c8a86a", 0.6).replace("/>", ' stroke-dasharray="1.4 1.2"/>');
-    const band = k.path(`M${x - 22} ${y - 2}Q${x} ${y - 5.6} ${x + 22} ${y - 2}L${x + 22} ${y - 6.6}Q${x} ${y - 10.2} ${x - 22} ${y - 6.6}Z`, "#4a2e16", k.ink, 0.6);
-    const bk = onRight(k, 15);
-    const buckle = bk === null ? "" : k.rect(x + bk - 2.4, y - 8.4, 4.8, 5, 0.8, "none", GOLD, 1.1) + k.line(`M${x + bk} ${y - 7.6}v3.4`, GOLD, 0.8);
-    const pin = k.back ? "" : (() => {
-      const px = x + (k.side ? k.side * 6 : 0),
-        py = y - 14;
-      return k.path(`M${px - 4} ${py - 4}H${px + 4}V${py + 1}Q${px + 4} ${py + 4} ${px} ${py + 5.4}Q${px - 4} ${py + 4} ${px - 4} ${py + 1}Z`, GOLD, k.ink, 0.6) +
-        k.path(`M${px} ${py - 3}l2.6 3.4h-1.4l2 2.8h-6.4l2 -2.8h-1.4Z`, "#2f6a3a", "none", 0) + k.line(`M${px} ${py + 2.6}v1.4`, "#5a3a22", 0.8) + glint(k, px + 2.6, py - 3, 1.6, 1);
+    const hat = hatOn(k, STARS_HATS.pangrove);
+    const { x, top } = hat;
+    const [cl, cr] = hat.edges(hat.rise - 6);
+    const [bl, br] = hat.edges(7);
+    const creases = k.line(`M${f(cl + 5)} ${top + 5}Q${f(bl + 6)} ${top + 10} ${f(bl + 4)} ${f(hat.y - 7)}M${f(cr - 5)} ${top + 5}Q${f(br - 6)} ${top + 10} ${f(br - 4)} ${f(hat.y - 7)}`, "#7a5a32", 1.1) +
+      k.line(`M${x} ${top + 7}V${f(hat.y - 6)}`, "#b8955a", 1);
+    const stitch = k.line(hat.rim(0.9, -0.96, 0.96), "#c8a86a", 0.6).replace("/>", ' stroke-dasharray="1.4 1.2"/>');
+    const band = k.path(hat.band(1.4, 6), "#4a2e16", k.ink, 0.6);
+    const bk = onRight(k, 0.66);
+    const buckle = bk === null ? "" : (() => {
+      const [bx, by] = hat.on(3.7, bk);
+      return k.rect(bx - 2.4, by - 2.5, 4.8, 5, 0.8, "none", GOLD, 1.1) + k.line(`M${bx} ${f(by - 1.7)}v3.4`, GOLD, 0.8);
     })();
-    k.put("flame", creases + stitch + band + buckle + pin);
+    const pin = k.back ? "" : (() => {
+      const [px, py] = hat.on(11.5, k.side ? k.side * 0.3 : 0);
+      return k.path(`M${px - 4} ${py - 4}H${px + 4}V${py + 1}Q${px + 4} ${py + 4} ${px} ${f(py + 5.4)}Q${px - 4} ${py + 4} ${px - 4} ${py + 1}Z`, GOLD, k.ink, 0.6) +
+        k.path(`M${px} ${py - 3}l2.6 3.4h-1.4l2 2.8h-6.4l2 -2.8h-1.4Z`, "#2f6a3a", "none", 0) + k.line(`M${px} ${f(py + 2.6)}v1.4`, "#5a3a22", 0.8) + glint(k, px + 2.6, py - 3, 1.6, 1);
+    })();
+    k.put("flame", hat.wrap(creases + stitch + band + buckle + pin));
     if (k.back) return;
     const c = k.C + k.side * 3;
     // Binoculars: two barrels with blue glass on a hinge, on their strap.

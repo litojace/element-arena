@@ -4,8 +4,8 @@
  * from the game's own art (champions from creatureSvg, Poster's tokens), in
  * vectors, so it is sharp at 5K.
  *
- *   npx tsx scripts/store-art/creative-assets.ts            # all three
- *   npx tsx scripts/store-art/creative-assets.ts universal  # one
+ *   npx tsx scripts/store-art/creative-assets.ts            # v7: header and search
+ *   npx tsx scripts/store-art/creative-assets.ts header     # one
  *   GUIDES=1 ...  draws Apple's art safe area over each, to check
  *
  * Sizes and art safe areas are Apple's (developer.apple.com, "Creative
@@ -17,6 +17,8 @@ import { deflateSync } from "node:zlib";
 import { build } from "esbuild";
 import { chromium, type Browser } from "playwright";
 import { artV2, COURT, courtView, useScene } from "./key-art-v2";
+import { doc } from "./v7/kit";
+import { keyArtV7 } from "./v7/key-art";
 import type { CharacterId } from "../../packages/shared/src/index";
 import { CHARACTERS } from "../../packages/shared/src/index";
 import { burst, champ, token, type Ctx } from "../app-store/compose";
@@ -396,17 +398,20 @@ async function paintCourt(browser: Browser, scale: number, view: object) {
 async function main() {
   const only = process.argv.slice(2);
   const guides = !!process.env.GUIDES;
-  // ART=v1 draws the first version (no court); the default is v4, the owner's pick.
+  // ART=v1 draws the first version (no court).
   const v1 = process.env.ART === "v1";
   const out = process.env.OUT_DIR ?? OUT;
   mkdirSync(out, { recursive: true });
   const browser = await chromium.launch({
     executablePath: process.env.PW_CHROMIUM || undefined,
   });
-  // ART=v3,v4 draws those options (v3 to v5: header and search only).
-  const arts = v1 ? ["v1"] : (process.env.ART ?? "v4").split(",");
+  // The default is v7, the sticker squad (owner's pick, 9 Dec); ART=v3,v4
+  // draws the earlier court options (v2 to v5; v3 to v5 header and search
+  // only).
+  const arts = v1 ? ["v1"] : (process.env.ART ?? "v7").split(",");
   for (const a of arts) {
-    if (!v1) useScene(a);
+    const v7 = a === "v7";
+    if (!v1 && !v7) useScene(a);
     for (const f of FORMATS) {
       if (only.length && !only.includes(f.name)) continue;
       if (a !== "v1" && a !== "v2" && f.name === "universal") continue;
@@ -414,8 +419,14 @@ async function main() {
         viewport: { width: f.width, height: f.height },
         deviceScaleFactor: 1,
       });
-      const court = v1 ? "" : await paintCourt(browser, 2, courtView(f));
-      await page.setContent(v1 ? art(f, guides) : artV2(f, court, guides));
+      const court = v1 || v7 ? "" : await paintCourt(browser, 2, courtView(f));
+      await page.setContent(
+        v7
+          ? doc(f.width, f.height, keyArtV7(f, guides))
+          : v1
+            ? art(f, guides)
+            : artV2(f, court, guides),
+      );
       await page.waitForLoadState("load");
       await page.evaluate(() =>
         Promise.all(

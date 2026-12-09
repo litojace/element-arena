@@ -130,7 +130,18 @@ const lines: Lines<typeof hub> = {
   "hub.pick.fighters": "Tướng",
   "hub.pick.range.close": "Đánh gần",
   "hub.pick.range.long": "Đánh xa",
-  "hub.modes.roulette.party": "Party của bạn, tướng ngẫu nhiên · bot lấp chỗ",
+  "hub.modes.roulette.party": "Party của bạn, tướng ngẫu nhiên · bot tuỳ chọn",
+  "hub.modes.roulette.party4": "Party bốn người, tướng ngẫu nhiên",
+  "hub.modes.tag.2to4": "2–4 người",
+  "hub.modes.roulette.ask.title": "Chơi riêng hay thêm bot?",
+  "hub.modes.roulette.ask.two":
+    "Chỉ tụi mình = 1v1, mỗi hiệp một tướng ngẫu nhiên. Thêm bot = hai bot nhảy vào thành Hỗn chiến 4 người.",
+  "hub.modes.roulette.ask.three":
+    "Chỉ tụi mình = Hỗn chiến 3 người, mỗi hiệp một tướng ngẫu nhiên. Thêm bot = một bot nhảy vào cho đủ bốn.",
+  "hub.modes.roulette.us": "Chỉ tụi mình",
+  "hub.modes.roulette.bots": "Thêm bot",
+  "hub.pick.roulette.textUs":
+    "Mỗi hiệp ai cũng nhận một tướng ngẫu nhiên. Không bot: chỉ tụi mình thôi.",
   "hub.pick.roulette.title": "Tướng ngẫu nhiên",
   "hub.pick.roulette.text":
     "Mỗi hiệp ai cũng nhận một tướng ngẫu nhiên. Khi cả nhóm sẵn sàng, bot sẽ lấp chỗ trống.",
