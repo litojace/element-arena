@@ -40,8 +40,20 @@ call it done:
    own tab; owner, 5 Dec).
 8. **Six languages** through `t()`, checked at 667×375 in Spanish and
    Vietnamese.
-9. **Screenshots** at 667×375, 844×390, 852×393 and desktop, looked at
-   box by box.
+9. **No font fallback** (owner, 8 Dec: "check kỹ xem có bị lỗi font ko
+   nha, rồi xài font ko bị lỗi xuyên suốt luôn"). Words are drawn only in
+   the fonts the theme names (Anton, Archivo, Oswald in Vietnamese
+   headings), with every subset its languages need: no font is ever
+   loaded Latin-only where Vietnamese can appear. Only CJK, emoji and the
+   few symbols no Poster font has use the phone's fonts. Every screen,
+   picture or video that shows words runs the fallback check
+   (`tests/visual/font-fallback.ts`: the language specs through
+   `expectMarksWhole`, the Instagram, Reel, README, App Store and og.jpg
+   generators before they write a file; `tests/unit/font-subsets.test.ts`
+   for a Latin-only font); a bake that fails it is fixed, never posted
+   ([docs/ui-themes.md](docs/ui-themes.md), "Fonts: no fallback").
+10. **Screenshots** at 667×375, 844×390, 852×393 and desktop, looked at
+    box by box.
 
 Every PR that changes UI has a **Design check** section: how its buttons
 and colours map to rules 2 and 3, which ink boxes it dropped, and which
@@ -312,9 +324,19 @@ and check:
   with the ears or crest where they would really come out. It never looks
   sunk into the middle of the forehead or floating, from front, side or
   back.
+- **Design a hat for the side view first** (owner, 9 Dec: a sombrero sat
+  halfway down the head in profile, bare scalp above its brim: "đâu có
+  thuận với tự nhiên"). A hat's crown is as wide as the head where it sits
+  and covers the skull above its brim; the brim rings the head above the
+  brow, its far half behind the crown. Draw brimmed hats, caps and cone
+  hats with `hatOn` / `coneOn` (`skins/head-fit.ts`), which build them from
+  the champion's measured head outline in each view, never from one centre
+  point and a guessed width. Look at the result with
+  `npx tsx scripts/skins/contact-sheets.ts`;
+  `tests/visual/costume-fit.spec.ts` fails on scalp above a hat's brim.
 
 Details: `docs/fashion-collections.md` ("The Legendary finish",
-"Legendary headwear and props").
+"Legendary headwear and props", "A hat is worn: the side view first").
 
 ## Line weights
 

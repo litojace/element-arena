@@ -1801,7 +1801,8 @@ test("Nearby chat on the Plaza: the wheel sends quick chat, phrases pop over the
         );
         if (b?.bubbleFor !== "Well played!") return null;
         const g = document.createElement("canvas").getContext("2d")!;
-        g.font = "800 17px 'Barlow Condensed', sans-serif";
+        // The bubble's font (plaza-scene.ts): Poster's display stack.
+        g.font = `400 17px ${getComputedStyle(document.documentElement).getPropertyValue("--font-display")}`;
         const text = Math.max(
           ...b.bubbleLines.map((t: string) => g.measureText(t).width),
         );

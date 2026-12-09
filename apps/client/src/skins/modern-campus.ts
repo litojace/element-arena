@@ -1,5 +1,6 @@
 import type { CharacterId } from "@arena/shared";
 import { DESIGNS, backUnder, hatShape, headStrap, onPole, torso, type Design, type Kit } from "./modern-designs";
+import { hatOn } from "./head-fit";
 
 /**
  * Neon Campus for the rest of the roster: every champion belongs to its own
@@ -198,8 +199,7 @@ export const CAMPUS: Partial<Record<CharacterId, Design>> = {
         k.lume("pulse", k.path(`M${px} ${k.T + 5}q-4 -1 -4 -4q3 0 4 4Z M${px} ${k.T + 5}q4 -1 4 -4q-3 0 -4 4Z`, "#b6ff4f", k.ink, 0.4), 0, "#b6ff4f"));
     }
     // The straw hat sits up on the crown, clear of the brows.
-    const hy = k.ht + 4;
-    k.put("flame", hatShape(k, 30, 16, hy, "#e8c88a", "#e8c88a", 1.7) + k.line(`M${k.hx + k.side * 2 - 18} ${hy - 4}Q${k.hx} ${hy - 7} ${k.hx + k.side * 2 + 18} ${hy - 4}`, "#c8323a", 2));
+    k.put("flame", hatShape(k, { depth: 5.5, rise: 14, taper: 0.8, round: 6, brim: 24 }, "#e8c88a", "#e8c88a", (hat) => k.line(hat.ring(3, -0.95, 0.95), "#c8323a", 2)));
   },
   // Mystery Club: a checked deerstalker and a magnifying glass on a cord
   // whose lens catches the light.
@@ -235,11 +235,18 @@ export const CAMPUS: Partial<Record<CharacterId, Design>> = {
       k.put("body", `<ellipse cx="${c}" cy="${dy}" rx="15" ry="5" fill="#f4f4f8" stroke="${k.ink}" stroke-width="0.8"/>` + k.rect(c - 15, dy, 30, 9, 0, "#2f6fb8", k.ink, 0.8) +
         [0, 1, 2, 3, 4, 5].map((i) => k.lume("chase", k.circle(c - 13 + i * 5.2, dy + 7, 0.9, "#ffd84a", "none", 0), i, "#ffd84a")).join(""));
     }
-    // The shako: a tall cylinder with a peak and a plume.
-    const x = k.hx + k.side * 2,
-      y = k.ht + 14;
-    k.put("flame", k.rect(x - 16, y - 26, 32, 28, 3, "#2a2a36") + k.path(`M${x - 18} ${y}Q${x} ${y + 6} ${x + 18} ${y}L${x + 16} ${y - 3}Q${x} ${y + 2} ${x - 16} ${y - 3}Z`, "#2a2a36") +
-      k.line(`M${x - 16} ${y - 20}H${x + 16}`, "#ffd84a", 2) + k.path(`M${x} ${y - 26}C${x - 6} ${y - 34} ${x - 2} ${y - 44} ${x + 4} ${y - 46}C${x + 2} ${y - 38} ${x + 6} ${y - 32} ${x} ${y - 26}Z`, "#ffffff"));
+    // The shako: a tall cylinder with a peak and a plume, worn on top of the
+    // leaf crown (hatOn: its opening is the crown's own width up there).
+    const hat = hatOn(k, { depth: 5.5, rise: 26, taper: 1.04, round: 2 });
+    const { x, y, r, sag } = hat;
+    const peak = k.back
+      ? ""
+      : k.side
+        ? k.path(`M${x + k.side * r * 0.5} ${y + sag * 0.9}Q${x + k.side * (r + 9)} ${y + 1} ${x + k.side * (r + 10)} ${y + 5}Q${x + k.side * r * 0.8} ${y + 5.5} ${x + k.side * r * 0.3} ${y + sag + 2}Z`, "#2a2a36")
+        : k.path(`M${x - r + 2} ${y + sag * 0.5}Q${x} ${y + sag + 7} ${x + r - 2} ${y + sag * 0.5}Q${x} ${y + sag + 1.5} ${x - r + 2} ${y + sag * 0.5}Z`, "#2a2a36");
+    k.put("flame", hat.wrap(
+      k.path(`M${x} ${hat.top + 1}C${x - 6} ${hat.top - 7} ${x - 2} ${hat.top - 17} ${x + 4} ${hat.top - 19}C${x + 2} ${hat.top - 11} ${x + 6} ${hat.top - 5} ${x} ${hat.top + 1}Z`, "#ffffff") +
+      k.path(hat.crown, "#2a2a36") + peak + k.line(hat.ring(19, -0.97, 0.97), "#ffd84a", 2) + k.line(hat.ring(2.5, -0.97, 0.97), "#ffd84a", 1.2)));
   },
   // Nap Club: pyjamas, a nightcap with a glowing star pom and a sleep mask
   // pushed up on the brow.
@@ -251,13 +258,18 @@ export const CAMPUS: Partial<Record<CharacterId, Design>> = {
       const c = cx(k);
       k.put("body", torso(k, pj, dots(k.L + 2, k.T + 4, k.R - k.L - 4, k.B - k.T - 8) + k.line(`M${c} ${k.T + 2}V${k.B}`, "#7a98c8", 1) + collar(k, c, "#7a98c8", true)));
     }
-    // The nightcap droops to one side, its pom glowing; the mask on the brow.
-    const x = k.hx + k.side * 2,
-      y = k.ht + 14;
-    const tip = x + (k.side ? -k.side * 34 : 36);
-    k.put("flame", k.path(`M${x - 40} ${y + 2}Q${x - 36} ${k.ht - 14} ${x} ${k.ht - 16}Q${x + 26} ${k.ht - 16} ${tip} ${y + 10}L${tip - 4} ${y + 12}Q${x + 20} ${y - 6} ${x + 40} ${y + 2}Q${x} ${y - 6} ${x - 40} ${y + 2}Z`, "#5a7ab8") +
-      k.lume("pulse", k.path(starD(tip, y + 14, 5), "#fff3a8", k.ink, 0.6), 0, "#fff3a8") +
-      (k.back ? "" : band(k, y + 6, k.side ? 40 : 46, "#c9a3e7", 7)));
+    // The nightcap, pulled down over the head (hatOn), its tip flopped over
+    // to one side (behind, in profile) with a glowing pom; the mask on the brow.
+    const hat = hatOn(k, { depth: 21, rise: 31, taper: 0.62, round: 12 });
+    const { x, y, r, top } = hat;
+    const d = k.side ? -k.side : 1;
+    const tx = x + d * (r - 2),
+      ty = y - 7;
+    const flop = k.path(`M${x - d * 8} ${top + 3}Q${x + d * r * 0.62} ${top - 5} ${tx} ${ty}L${tx - d * 4} ${ty + 2.4}Q${x + d * r * 0.5} ${top + 9} ${x + d * 6} ${top + 15}Z`, "#5a7ab8");
+    k.put("flame", hat.wrap(k.path(hat.crown, "#5a7ab8") + flop +
+      k.line(`M${x + d * 3} ${top + 11}Q${x + d * r * 0.45} ${top + 5} ${tx - d * 5} ${ty - 3}`, "#7f9ad0", 1) +
+      k.lume("pulse", k.path(starD(tx, ty + 4, 5), "#fff3a8", k.ink, 0.6), 0, "#fff3a8")) +
+      (k.back ? "" : band(k, k.ht + 20, k.side ? 40 : 46, "#c9a3e7", 7)));
   },
 };
 

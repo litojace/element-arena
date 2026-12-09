@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { expectClearance } from "./clearance";
+import { expectNoFontFallback } from "./font-fallback";
 
 /**
  * Vietnamese marks cut off by their box (owner, 4 Dec 2026: "CHẶNG KẾ TIẾP"
@@ -266,12 +267,16 @@ export async function marksCut(
 
 /**
  * In a Vietnamese game, no mark cut off on this screen (a soft check, so
- * the spec goes on to its other screens). Other languages: nothing.
+ * the spec goes on to its other screens). In every language: headings keep
+ * their clearance and no text falls back to a system font.
  */
 export async function expectMarksWhole(page: Page, name: string) {
   // Every language: a heading's marks and descenders stay clear of the
   // words above and below it (clearance.ts).
   await expectClearance(page, name);
+  // Every language: no word drawn in a font the theme didn't name (a
+  // Vietnamese mark or a Spanish ñ in the system's sans; font-fallback.ts).
+  await expectNoFontFallback(page, name);
   const lang = await page.evaluate(() => document.documentElement.lang);
   if (lang !== "vi") return;
   const { found, seen } = await marksCut(page);

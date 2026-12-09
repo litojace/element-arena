@@ -145,8 +145,11 @@ function design(id: CharacterId): Design {
       }
       case "cap":
         // A team cap: the crown in the suit's colour, a stripe, the bill.
-        k.put("flame", hatShape(k, 39, 27, y, r.suit, r.stripe, 1.25) + k.line(`M${x - 23} ${y - 7}Q${x} ${y - 2} ${x + 23} ${y - 7}`, r.stripe, 2.8) +
-          (k.back ? "" : k.lume("pulse", k.path(k.star(x + (k.side ? k.side * 7 : 0), y - 17, 5, 5), r.glow, k.ink, 0.5), 2, r.glow)));
+        k.put("flame", hatShape(k, { depth: 8, rise: 21, taper: 0.82, round: 9, brim: 13 }, r.suit, r.stripe, (hat) => {
+          const [sx, sy] = hat.on(13, k.side ? k.side * 0.3 : 0);
+          return k.line(hat.ring(4.5, -0.96, 0.96), r.stripe, 2.8) +
+            (k.back ? "" : k.lume("pulse", k.path(k.star(sx, sy - 1.5, 5, 5), r.glow, k.ink, 0.5), 2, r.glow));
+        }));
         break;
       case "headset": {
         // A pit-wall headset: big cups, a band, a boom mic, a lit cup ring.

@@ -5,6 +5,7 @@
  * Light from the top left, as everywhere on the Plaza.
  */
 import { GFX } from "../hub-art/gfx";
+import { canvasDisplay } from "../canvas-fonts";
 
 const { sprite, memo, ball, rnd, srand, mix, rgba } = GFX;
 
@@ -132,7 +133,7 @@ export function flowerArch(span = 70, rise = 112, white = false) {
  */
 export function signWords(text, size = 22, max = 190) {
   const fonts = typeof document !== "undefined" ? document.fonts?.status : "";
-  const font = `800 ${size}px 'Barlow Condensed', sans-serif`;
+  const font = `400 ${size}px ${canvasDisplay()}`;
   return memo(`sign-words:${text}:${size}:${max}:${fonts}`, () => {
     const probe = typeof document !== "undefined" ? document.createElement("canvas").getContext("2d") : null;
     if (probe) probe.font = font;

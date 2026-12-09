@@ -16,6 +16,7 @@ import { test } from "@playwright/test";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { SHOTS, page } from "./compose";
 import { decodePng } from "../../tests/visual/png";
+import { assertNoFontFallback } from "../../tests/visual/font-fallback";
 import {
   DEVICES,
   INSET,
@@ -156,6 +157,8 @@ async function captureScene(browser: any, device: Device, scene: Scene) {
     await page.addStyleTag({
       content: ".beta-tag { display: none !important; }",
     });
+    // No word on the screen in a fallback font (font-fallback.ts).
+    await assertNoFontFallback(page, `${device.name} ${scene.name}`);
     if (!(scene.name in MOMENTS)) return (await page.screenshot()) as Buffer;
     const frames: Buffer[] = [(await page.screenshot()) as Buffer];
     for (let k = 1; k < BURST; k++) {
@@ -214,6 +217,9 @@ for (const device of DEVICES.filter(
           }),
         );
         await sheet.evaluate(() => document.fonts.ready);
+        // The headline, kickers and stickers: every letter in Anton or
+        // Archivo (the wordmark's tagline in Barlow), none in a fallback font (font-fallback.ts).
+        await assertNoFontFallback(sheet, `${device.name} ${file}`);
         mkdirSync(`${OUT}/${device.name}`, { recursive: true });
         // JPEG: no alpha channel, as App Store Connect asks.
         await sheet.screenshot({

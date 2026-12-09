@@ -1278,7 +1278,9 @@
   display: grid;
   justify-items: center;
   gap: 4px;
-  padding: 0 16px;
+  /* Room above the heading's tallest marks (Vietnamese Ư, Ỗ) under the
+     reel: they touched its edge on a phone (tests/visual/clearance.ts). */
+  padding: 6px 16px 0;
   text-align: center;
 }
 :root[data-ui="poster"] .pr-roulette-line {
