@@ -17,6 +17,8 @@ import { deflateSync } from "node:zlib";
 import { build } from "esbuild";
 import { chromium, type Browser } from "playwright";
 import { artV2, COURT, courtView, useScene } from "./key-art-v2";
+import { artV6 } from "./key-art-v6";
+import { DIRECTIONS } from "./directions-v6";
 import type { CharacterId } from "../../packages/shared/src/index";
 import { CHARACTERS } from "../../packages/shared/src/index";
 import { burst, champ, token, type Ctx } from "../app-store/compose";
@@ -406,7 +408,11 @@ async function main() {
   // ART=v3,v4 draws those options (v3 to v5: header and search only).
   const arts = v1 ? ["v1"] : (process.env.ART ?? "v4").split(",");
   for (const a of arts) {
-    if (!v1) useScene(a);
+    // ART=v6:brawl draws a v6 direction (directions-v6.ts), header and
+    // search only, named <size>-v6-<direction>.png.
+    const v6 = a.startsWith("v6:") ? DIRECTIONS[a.slice(3)] : undefined;
+    if (a.startsWith("v6:") && !v6) throw new Error(`no v6 direction ${a}`);
+    if (!v1 && !v6) useScene(a);
     for (const f of FORMATS) {
       if (only.length && !only.includes(f.name)) continue;
       if (a !== "v1" && a !== "v2" && f.name === "universal") continue;
@@ -414,8 +420,14 @@ async function main() {
         viewport: { width: f.width, height: f.height },
         deviceScaleFactor: 1,
       });
-      const court = v1 ? "" : await paintCourt(browser, 2, courtView(f));
-      await page.setContent(v1 ? art(f, guides) : artV2(f, court, guides));
+      const court = v1 || v6 ? "" : await paintCourt(browser, 2, courtView(f));
+      await page.setContent(
+        v6
+          ? artV6(f, v6, guides)
+          : v1
+            ? art(f, guides)
+            : artV2(f, court, guides),
+      );
       await page.waitForLoadState("load");
       await page.evaluate(() =>
         Promise.all(
@@ -423,7 +435,7 @@ async function main() {
         ),
       );
       const shot = await page.screenshot({ type: "png" });
-      const file = `${out}/${f.name}-${f.width}x${f.height}${v1 ? "" : `-${a}`}${guides ? "-guides" : ""}.png`;
+      const file = `${out}/${f.name}-${f.width}x${f.height}${v1 ? "" : `-${a.replace(":", "-")}`}${guides ? "-guides" : ""}.png`;
       writeFileSync(file, toRgbPng(shot));
       console.log(file);
       await page.close();
