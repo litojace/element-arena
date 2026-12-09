@@ -1605,8 +1605,11 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         {
           radius: 100,
           range: 720,
-          duration: 0.65,
-          tickDelay: 0.6,
+          // Lands 0.45 s after its mark (was 0.6, 9 Dec 2026): skilled
+          // players stepped out of nearly every one. Raids and the Spire
+          // keep 0.6 (RAID_ABILITY_KEEP).
+          duration: 0.5,
+          tickDelay: 0.45,
           tickInterval: 1,
           knockback: 70,
           status: "burn",
@@ -3611,11 +3614,12 @@ function ownedAbility(
 ): Ability | undefined {
   const p = s.players.find((q) => q.id === owner);
   const character = p && normalizeCharacterId(p.character);
-  return (
+  const a =
     (character && p.rites?.length
       ? kitAbility(character, p.rites, id)
-      : undefined) ?? abilities[id]
-  );
+      : undefined) ?? abilities[id];
+  // Raids and the Spire play some abilities as they were (RAID_ABILITY_KEEP).
+  return a && s.raid ? raidAbility(a) : a;
 }
 /**
  * Back to a full Snapshot. Compact fighters get their appearance from
@@ -4911,6 +4915,37 @@ export function kitAbility(
 ) {
   const kit = kitOf(character, rites);
   return [kit.basic, ...kit.skills].find((a) => a.id === id);
+}
+/**
+ * Values raids and the Spire keep when a PvP change moves them: their
+ * bosses and floors were tuned around these. Chestnut Mortar landed 0.6 s
+ * after its mark until it was sped up for PvP (9 Dec 2026).
+ */
+export const RAID_ABILITY_KEEP: Readonly<Record<string, Partial<Ability>>> = {
+  "chestnut-mortar": { duration: 0.65, tickDelay: 0.6 },
+};
+const raidAbilities = new WeakMap<Ability, Ability>();
+/** An ability as raids and the Spire play it (RAID_ABILITY_KEEP applied). */
+export function raidAbility(a: Ability): Ability {
+  const keep = RAID_ABILITY_KEEP[a.id];
+  if (!keep) return a;
+  let out = raidAbilities.get(a);
+  if (!out) raidAbilities.set(a, (out = { ...a, ...keep }));
+  return out;
+}
+const raidKits = new WeakMap<Kit, Kit>();
+/** A kit as raids and the Spire play it (RAID_ABILITY_KEEP applied). */
+export function raidKit(kit: Kit): Kit {
+  let out = raidKits.get(kit);
+  if (!out)
+    raidKits.set(
+      kit,
+      (out = {
+        basic: raidAbility(kit.basic),
+        skills: kit.skills.map(raidAbility),
+      }),
+    );
+  return out;
 }
 /**
  * The rites to offer `p` before `round`: three minors, or (from round 3,

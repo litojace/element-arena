@@ -18,6 +18,7 @@ import {
   blocked,
   move,
   normalize,
+  raidKit,
   type Ability,
   type Rect,
   type CharacterId,
@@ -648,6 +649,10 @@ export class RaidArena extends Arena {
       );
     move(ally, d.x * room, d.y * room);
     this.raid.message = `${p.name} lashes ${ally.name} to safety!`;
+  }
+  /** Raids and the Spire keep some abilities as they were (RAID_ABILITY_KEEP). */
+  override kit(p: Fighter) {
+    return raidKit(super.kit(p));
   }
   override cast(p: Fighter, a: Ability, ex = false) {
     super.cast(p, a, ex);
