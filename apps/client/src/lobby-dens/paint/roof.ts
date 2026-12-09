@@ -3,13 +3,12 @@
  * over the city (owner, 8 Dec: paint every den's scenery like the
  * Clubhouse's). Deep blue overhead to a violet, then a warm city glow at
  * the horizon; the Milky Way's soft band across it; the moon's wide halo.
- * Cotton clouds, moonlit and toned down for the night, drift across on
- * their own (owner, 8 Dec). The skyline, its windows, the moon, the
+ * No clouds (owner, 9 Dec: the plane crosses a clear sky). The skyline, its windows, the moon, the
  * twinkling stars, the plane and the shooting star stay drawn.
  */
-import { ROOF_CLOUD, ROOF_SKY } from "../dens/roof";
+import { ROOF_SKY } from "../dens/roof";
 import type { DenPaint } from "../paint-kit";
-import { blob, cumulus, fbm, hex, sky, texture, type Ctx } from "../scenery";
+import { blob, fbm, hex, sky, texture, type Ctx } from "../scenery";
 
 const MX = 1385,
   MY = 170;
@@ -40,15 +39,5 @@ function night(c: Ctx) {
 
 const ROOF: DenPaint = {
   sky: { ...ROOF_SKY, soft: true, paint: night },
-  cloud: {
-    ...ROOF_CLOUD,
-    dense: 1.5,
-    paint: (c) =>
-      cumulus(c, 78, 24, 30, 5, {
-        lit: hex("#aeb0cc"),
-        shade: hex("#75769d"),
-        belly: hex("#3d3a68"),
-      }),
-  },
 };
 export default ROOF;

@@ -272,6 +272,16 @@ cho những DEN còn lại"), so the other seven are painted on their own.
   the picture is baked and then taken out; what moves in a view (the
   boat, the waves, the bird, the snow, a planet's clouds) stays drawn over
   it, and drifting clouds are painted cotton inside their moving groups.
+- **See-through light stays drawn** (`LIT` in `kit.ts`, class `den-lit`):
+  a glare on glass, the sun's patch on a floor, frost on a pane, a plane's
+  lights, a comet's tail. Repainted, such a piece takes a prop's shade and
+  turns into a grey blot (9 Dec: a dark bar across the Treehouse's sun, a
+  dark ellipse where its sunlight fell). Put `LIT` on the shape itself.
+- **Light agrees with itself** (owner, 9 Dec: nothing against physics):
+  the sun or moon in a view stands on the side its light falls from in
+  the room (the Clubhouse's sun is upper left, as its floor patch and
+  shadows say); what hangs, hangs plumb from a fixing you can see; what
+  stands, rests on something; a trail lies behind what moves.
 - **The start loads one den's pictures:** `preloadDens(den)` loads every
   den's drawing (small) and the pictures of the den the Lobby opens in
   behind the loading screen. The others download theirs when they are
@@ -357,7 +367,19 @@ the camera dollies back (`lobby-dens/camera.ts`):
   once when the party changes size or the window does (`aimCamera`,
   through offsets, so a glide still running doesn't count), never per
   frame, never in a battle or while the Lobby is hidden. Nothing in the
-  drawing restyles: only its own transform changes.
+  drawing restyles but the dojo's petals: only its own transform changes.
+- **What the stage shows** (`denView` in `camera.ts`): with the camera,
+  the stage's size gives the part of the drawing it shows, its left edge,
+  width and top edge in drawing units (a party of four on a desktop shows
+  up to y -160, a phone's up to x -176 and 1776). `index.ts` writes it on
+  the dojo's `.den-petals` group only (`--den-left`, `--den-width`,
+  `--den-top`), so its falling petals start just above the top edge as
+  seen and reach out to both sides, either side of the party: `aimCamera`
+  also reads where the fighters' bodies stand (`--den-lane-l`,
+  `--den-lane-r`), so no petal crosses a champion, alone or with four
+  (owner, 9 Dec: "rơi từ trên cùng của den xuống ... account for when the
+  lobby is extended because of 4 people"). Measured with the camera, alone
+  too; until then, a phone's view alone.
 - `tests/unit/den-camera.test.ts` holds the numbers (feet on the floor,
   never past the drawing); `tests/visual/lobby-floor-camera.spec.ts` the
   Lobby at four sizes with one to four friends, and every den with four.
