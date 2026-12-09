@@ -258,7 +258,9 @@ def neutral_line(f):
         how = "THE REVERSE SWEEP." if swept else "–".join(map(str, sorted(sc, reverse=True))) + "."
         return f"{side_name[lead]} {verb(lead, 'WINS', 'WIN')}! {how}", HOT
     if fr["phase"] == "intermission":
-        took = took_round(f) or lead
+        took = took_round(f)
+        if took is None:  # side 0 is a side, not "none"
+            took = lead
         who = side_name[took]
         if MODE == "ffa":
             return f"{who} {verb(took, 'OUTLASTS', 'OUTLAST')} ALL THREE", HOT
