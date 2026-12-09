@@ -659,7 +659,8 @@
 }
 :root[data-ui="poster"] .lobby-layer .lobby-star-tier {
   justify-self: end;
-  font: 400 calc(21px * var(--text-scale, 1)) / 1 var(--font-display);
+  /* Anton stands above a line of 1: room for its capitals (Clearance). */
+  font: 400 calc(21px * var(--text-scale, 1)) / 1.2 var(--font-display);
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

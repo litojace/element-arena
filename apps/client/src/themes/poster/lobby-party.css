@@ -213,6 +213,8 @@
    above the row. */
 :root[data-ui="poster"] .lobby-layer.is-folded .lobby-stage {
   --stage-side: calc(var(--slab-x) + 72px + 14px);
+  /* PLAY stands under the row here, not beside it. */
+  --stage-right-min: 0px;
   bottom: calc(
     var(--lobby-bottom) + var(--fold-play-h, 56px) + 8px +
       var(--golden-room, 0px)

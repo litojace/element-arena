@@ -173,18 +173,15 @@
 /* Stage: your fighter between the party seats, the name and arrows below.
    It is centred on the screen (owner, 9 Dec: the fighter in the middle),
    under the top bar's Lobby / Plaza switch: as far from the right edge as
-   the rail's side is from the left, which clears the Journey's star in
-   the top-right corner and leaves the den behind it in view. It starts
+   the rail's side is from the left (the Journey's star stands above it in
+   the top-right corner), which leaves the den behind it in view. It starts
    under the Lobby toast (#toast in ui/components.css: top 74 px, 38 px tall;
    54 px and 36 px on phones), so a notice never covers the fighter. */
 .lobby-stage {
   --lobby-party-gap: clamp(10px, 1.5vw, 24px);
-  --stage-side: max(
-    calc(var(--lobby-gutter) + var(--lobby-rail) + 16px),
-    calc(var(--lobby-gutter-r) + var(--lobby-star-w, 0px) + 16px)
-  );
+  --stage-side: calc(var(--lobby-gutter) + var(--lobby-rail) + 16px);
   left: var(--stage-side);
-  right: var(--stage-side);
+  right: max(var(--stage-side), var(--stage-right-min, 0px));
   top: max(calc(var(--lobby-top) + 8px), calc(var(--safe-top, 0px) + 118px));
   bottom: calc(var(--lobby-bottom) + 6px);
   display: flex;
@@ -1257,6 +1254,14 @@
 @media (max-width: 760px) {
   .lobby-layer {
     --lobby-cards: 178px;
+  }
+}
+/* The narrowest phones (under 660 px: 640 x 360, 568 x 320): centred, the
+   nameplate under the fighter would run under PLAY. There the stage keeps
+   clear of PLAY's column, as before 9 Dec; from 667 px up it is centred. */
+@media (max-width: 660px) {
+  .lobby-layer {
+    --stage-right-min: calc(var(--lobby-gutter-r) + var(--lobby-cards) + 16px);
   }
 }
 :where(:root[data-motion="reduced"]) .lobby-play-button::after {
