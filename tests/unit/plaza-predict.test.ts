@@ -439,6 +439,53 @@ describe("walking off after standing a while", () => {
   });
 });
 
+describe("your first stick or dash of a visit, still on its way", () => {
+  // Until the server answers it, its spot for you is from before you moved:
+  // the frame loop leaves you alone meanwhile (plaza-scene.ts). Following
+  // that spot drew a first dash back by 38 to 72 px at 120 ms each way,
+  // and a first walk by 60 px at 400 ms, and then on again (9 Dec).
+  it("is awaited from when it is sent until the server answers", () => {
+    const p = new PlazaPrediction();
+    // Nothing sent yet (you have just come in): the server's spot is yours.
+    expect(p.awaitingFirst(1000)).toBe(false);
+    const s = p.send(1000);
+    p.record(1000, 500, 500);
+    expect(p.awaitingFirst(1000)).toBe(true);
+    expect(p.awaitingFirst(1000 + PLAZA_PREDICT.wait - 1)).toBe(true);
+    // The answer: from here on the snapshots are compared with your path.
+    p.server({ x: 500, y: 500 }, [s, 0], { x: 500, y: 500 });
+    expect(p.awaitingFirst(1001)).toBe(false);
+    // … and a later stick is `judge`'s to wait for, not this rule's.
+    p.send(1500);
+    expect(p.awaitingFirst(1500)).toBe(false);
+  });
+
+  it("counts from the first one sent, however many follow", () => {
+    const p = new PlazaPrediction();
+    p.send(1000);
+    p.send(1900);
+    p.send(2800);
+    expect(p.awaitingFirst(1000 + PLAZA_PREDICT.wait - 1)).toBe(true);
+    expect(p.awaitingFirst(1000 + PLAZA_PREDICT.wait)).toBe(false);
+  });
+
+  it("isn't awaited for good when the server never answers", () => {
+    const p = new PlazaPrediction();
+    p.send(1000);
+    expect(p.awaitingFirst(1000 + PLAZA_PREDICT.wait)).toBe(false);
+    expect(p.awaitingFirst(60_000)).toBe(false);
+  });
+
+  it("starts afresh in a new Plaza copy", () => {
+    const p = new PlazaPrediction();
+    p.server({ x: 0, y: 0 }, [p.send(1000), 0], { x: 0, y: 0 });
+    p.reset();
+    expect(p.awaitingFirst(5000)).toBe(false);
+    p.send(5000);
+    expect(p.awaitingFirst(5100)).toBe(true);
+  });
+});
+
 describe("standing still, you and the server stand on one spot", () => {
   /** Walked right to x = 240 by t = 1000, the stop sent then, standing since. */
   const stood = () => {
