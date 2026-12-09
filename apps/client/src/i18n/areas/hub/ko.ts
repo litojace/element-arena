@@ -44,6 +44,9 @@ const lines: Lines<typeof hub> = {
   "hub.modes.ffa": "개인전",
   "hub.modes.ffa.line": "모두가 적 · 빈자리는 AI",
   "hub.modes.ffa.party": "3–4인 파티, 각자도생",
+  "hub.modes.ffa.party2": "우리 둘 + 봇 둘, 각자도생",
+  "hub.modes.ffa.ask.three":
+    "우리끼리 = 3인 개인전, 캐릭터는 직접 골라요. 봇 채우기 = 봇 하나가 들어와 4명!",
   "hub.modes.roulette": "룰렛",
   "hub.modes.roulette.line":
     "고를 필요 없음: 라운드마다 랜덤 캐릭터. 바로 시작!",

@@ -4701,8 +4701,6 @@ function playModes(fallback: LobbyMode, tab?: PlayTab) {
       if (tab === "solo" || size < 2 || choice === "room") return undefined;
       if (choice === "duel" && size !== 2)
         return t("hub.modes.blocked.party", { n: 2 });
-      if (choice === "ffa" && size < 3)
-        return t("hub.modes.blocked.party", { n: "3–4" });
       return undefined;
     },
     onPick: (choice, tab, seats) => {
@@ -4803,8 +4801,12 @@ async function lobbyPlay(chosen: LobbyMode, seats: RouletteSeats = "us") {
     .querySelector<HTMLButtonElement>(`#menu [data-mode="${mode}"]`)
     ?.click();
   // A party of two or three in 2v2: its side together, bots on the other
-  // once everyone is ready (6 Dec 2026).
-  createFill = mode === "teams" && size > 1 && size < 4;
+  // once everyone is ready (6 Dec 2026). Free-for-all (9 Dec 2026): two
+  // friends always with bots (just two is a duel), three with a bot if
+  // they chose it on PLAY's mode screen.
+  createFill =
+    (mode === "teams" && size > 1 && size < 4) ||
+    (mode === "ffa" && (size === 2 || (size === 3 && seats === "bots")));
   document.getElementById("play-create")?.click();
 }
 /** The Lobby's ‹ › arrows: the previous or next fighter on the roster. */
@@ -5076,8 +5078,11 @@ function renderMenu(revealSelection = false) {
                     ...(createJustUs ? { fill: false } : {}),
                   }
                 : {}),
-              // A party of two or three in 2v2: bots take the seats left.
-              ...(createFill && roomMode === "teams" ? { fill: true } : {}),
+              // A party of two or three in 2v2, or a party's Free-for-all
+              // with bots: bots take the seats left.
+              ...(createFill && (roomMode === "teams" || roomMode === "ffa")
+                ? { fill: true }
+                : {}),
             }
           : {
               name,

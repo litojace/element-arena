@@ -204,8 +204,8 @@ const lines: Lines<typeof server> = {
   "server.party.tooBig": "Tu grupo es demasiado grande para eso.",
   "server.party.notOpen": "Este grupo ya no está abierto.",
   "server.party.removed": "El líder te sacó de este grupo.",
-  "server.party.botsFill":
-    "Los bots solo rellenan la sala 2v2 de tu propio grupo.",
+  "server.party.botsFillRoom":
+    "Los bots solo llenan la sala 2v2 o de todos contra todos de tu propio grupo.",
 
   "server.push.off": "Las notificaciones no están disponibles ahora.",
   "server.push.browser": "Este navegador no puede recibir notificaciones.",

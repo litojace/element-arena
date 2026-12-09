@@ -44,6 +44,9 @@ const lines: Lines<typeof hub> = {
   "hub.modes.ffa": "大乱斗",
   "hub.modes.ffa.line": "人人皆是对手 · 人机补位",
   "hub.modes.ffa.party": "你的 3–4 人小队，各自为战",
+  "hub.modes.ffa.party2": "你们两个 + 两个人机，各自为战",
+  "hub.modes.ffa.ask.three":
+    "就我们 = 3 人混战，自己选英雄。人机补位 = 加一个人机，凑满 4 人。",
   "hub.modes.roulette": "英雄轮盘",
   "hub.modes.roulette.line": "不用选：每回合随机一位英雄。直接开打！",
   "hub.modes.tag.1v1": "1v1",

@@ -44,6 +44,9 @@ export const hub = {
   "hub.modes.ffa": "Free-for-all",
   "hub.modes.ffa.line": "Everyone vs everyone · bots fill in",
   "hub.modes.ffa.party": "Your party of 3–4, everyone for themselves",
+  "hub.modes.ffa.party2": "Two of you + two bots, everyone for themselves",
+  "hub.modes.ffa.ask.three":
+    "Just us = a 3-way brawl, you pick your fighters. Bots = one bot crashes in to make four.",
   "hub.modes.roulette": "Roulette",
   "hub.modes.roulette.line":
     "No picking: a random fighter every round. Straight in!",

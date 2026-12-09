@@ -21,16 +21,19 @@ const SIZES = [
   { name: "852x393-island", width: 852, height: 393, phone: true },
   { name: "1440x900", width: 1440, height: 900, phone: false },
 ];
+// random: false is a party's own Free-for-all of two with bots (9 Dec
+// 2026): picks as usual, the bots' seats said in the same words.
 const CASES = [
-  { lang: "en", fill: false },
-  { lang: "es", fill: false },
-  { lang: "vi", fill: false },
-  { lang: "en", fill: true },
+  { lang: "en", fill: false, random: true },
+  { lang: "es", fill: false, random: true },
+  { lang: "vi", fill: false, random: true },
+  { lang: "en", fill: true, random: true },
+  { lang: "vi", fill: true, random: false },
 ] as const;
 
 for (const size of SIZES)
-  for (const { lang, fill } of CASES)
-    test(`a party's Roulette room, ${fill ? "Fill with bots" : "Just us"} (${lang}, ${size.name})`, async ({
+  for (const { lang, fill, random } of CASES)
+    test(`a party's ${random ? "Roulette" : "Free-for-all"} room, ${fill ? "Fill with bots" : "Just us"} (${lang}, ${size.name})`, async ({
       browser,
     }, info) => {
       const context = await browser.newContext({
@@ -49,19 +52,19 @@ for (const size of SIZES)
         const errors = await openHub(page);
         if (size.name.includes("island")) await setInsets(page, ISLAND);
         await page.evaluate(
-          ({ fill }) => {
+          ({ fill, random }) => {
             const w = window as any;
             // Just us with two: a 1v1. With bots: a Free-for-all of four.
             w.__room("pvp", { mode: fill ? "ffa" : "duel", phase: "lobby" });
             w.__snap.players = w.__snap.players.filter((p: any) =>
               ["me", "p2"].includes(p.id),
             );
-            w.__snap.mutators = ["random"];
+            w.__snap.mutators = random ? ["random"] : [];
             // A party's Roulette never moves rank.
             w.__snap.unranked = true;
             if (fill) w.__snap.botsFill = true;
           },
-          { fill },
+          { fill, random },
         );
         await openPlayPanel(page);
         await pickRoomMode(page, fill ? "ffa" : "duel");
@@ -73,7 +76,9 @@ for (const size of SIZES)
           })
           .toBe(1);
         const room = page.locator(".pick-room");
-        await expect(room.locator(".pr-center.is-roulette")).toBeVisible();
+        await expect(room.locator(".pr-center.is-roulette")).toHaveCount(
+          random ? 1 : 0,
+        );
         const bots = room.locator(".room-seat.is-bot");
         if (fill) {
           await expect(bots).toHaveCount(2);
@@ -91,7 +96,7 @@ for (const size of SIZES)
         await snap(
           page,
           info,
-          `roulette-party-${fill ? "bots" : "us"}-${lang}-${size.name}`,
+          `${random ? "roulette" : "ffa"}-party-${fill ? "bots" : "us"}-${lang}-${size.name}`,
         );
         expect(
           await layoutProblems(page, {
