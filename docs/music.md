@@ -15,13 +15,13 @@ Victory, defeat and draw keep their tunes (`adventure-score.ts`): a fanfare with
 
 | Theme   | Plays                                                     | File                | Length                                           | Level in the mix |
 | ------- | --------------------------------------------------------- | ------------------- | ------------------------------------------------ | ---------------- |
-| lobby   | The Lobby, the Plaza and every menu                       | `music/lobby.m4a`   | 178.8 s, the whole song, looped                  | 0.427 (−7.4 dB)  |
-| pvp     | Every PvP match: duels, 2v2, free-for-all, bots, practice | `music/pvp.m4a`     | 178.7 s, the whole song, looped                  | 0.457 (−6.8 dB)  |
-| raid    | All seven raid bosses, the whole fight                    | `music/raid.m4a`    | 176.2 s, the whole song, looped                  | 0.478 (−6.4 dB)  |
-| spire   | Spire floors                                              | `music/spire.m4a`   | 179.6 s, the whole song, looped                  | 0.447 (−7.0 dB)  |
-| victory | A win, once                                               | `music/victory.m4a` | 7.5 s: from the full band's downbeat, 1.5 s fade | 0.442 (−7.1 dB)  |
-| defeat  | A loss, once                                              | `music/defeat.m4a`  | 9.6 s: the slow opening, 2.6 s fade              | 0.313 (−10.1 dB) |
-| draw    | A draw, and the end of a match you watch, once            | `music/draw.m4a`    | 5.4 s: the opening, 1.0 s fade                   | 0.432 (−7.3 dB)  |
+| lobby   | The Lobby, the Plaza and every menu                       | `music/lobby.m4a`   | 178.8 s, the whole song, looped                  | 0.339 (−9.4 dB)  |
+| pvp     | Every PvP match: duels, 2v2, free-for-all, bots, practice | `music/pvp.m4a`     | 178.7 s, the whole song, looped                  | 0.363 (−8.8 dB)  |
+| raid    | All seven raid bosses, the whole fight                    | `music/raid.m4a`    | 176.2 s, the whole song, looped                  | 0.38 (−8.4 dB)   |
+| spire   | Spire floors                                              | `music/spire.m4a`   | 179.6 s, the whole song, looped                  | 0.355 (−9.0 dB)  |
+| victory | A win, once                                               | `music/victory.m4a` | 7.5 s: from the full band's downbeat, 1.5 s fade | 0.351 (−9.1 dB)  |
+| defeat  | A loss, once                                              | `music/defeat.m4a`  | 9.6 s: the slow opening, 2.6 s fade              | 0.249 (−12.1 dB) |
+| draw    | A draw, and the end of a match you watch, once            | `music/draw.m4a`    | 5.4 s: the opening, 1.0 s fade                   | 0.343 (−9.3 dB)  |
 
 The files live in `apps/client/src/music/` and are listed in `music-files.ts`. Spectators get the draw at a match's end, as before (`battle-music.ts`). The raid plays one track for the whole fight: the synthesized raid's extra layers by boss phase are gone (owner, 8 Dec).
 
@@ -33,23 +33,31 @@ All seven are AAC in .m4a at 128 kbps, 44.1 kHz stereo (iPhone and Android play 
 
 ### Level in the game
 
-A recording is much denser than a synthesized tune: at the same LUFS it sits 7 to 10 dB louder through a phone's speaker range. So each carries a gain (`MUSIC_TRACKS`), set by rendering both offline in Chromium through the music bus at the default slider (35%) and its limiter, and measuring through a phone speaker's range (300 Hz to 9 kHz): the backgrounds −31.5 dB over the whole song, as loud as the synthesized Lobby, and the results a little louder, about −30 dB. Against the effects ("Volume" below), the music stays where it was: under every skill.
+A recording is much denser than a synthesized tune: at the same LUFS it sits 7 to 10 dB louder through a phone's speaker range. So each carries a gain (`MUSIC_TRACKS`), set by rendering offline in Chromium through the music bus at the default slider and its limiter, and measuring through a phone speaker's range (300 Hz to 9 kHz), over the whole file. They first matched the synthesized Lobby (−31.5 dB at a 35% slider played straight); the owner found that too loud, even with the slider low (8 Dec), so the gains came down 2 dB and the slider became perceptual ("Volume" below). At the default slider now:
 
-| Theme   | Recording, phone range (dB) | Loudest 50 ms (dB) | Synthesized tune, same method (dB) |
-| ------- | --------------------------- | ------------------ | ---------------------------------- |
-| Lobby   | −31.5                       | −23.4              | −31.0 (loudest 50 ms −24.0)        |
-| PvP     | −31.5                       | −25.2              | −32.5 (−24.7)                      |
-| Raid    | −31.5                       | −24.3              | −33.4 (−26.1)                      |
-| Spire   | −31.5                       | −24.2              | −33.1 (−25.9)                      |
-| Victory | −29.9                       | −25.2              | −31.6 (−26.9)                      |
-| Defeat  | −30.0                       | −24.5              | −33.9 (−29.1)                      |
-| Draw    | −29.8                       | −22.2              | −33.1 (−26.4)                      |
+| Theme   | Recording, phone range (dB) | Loudest 50 ms (dB) | Before 8 Dec's change (dB) | Synthesized tune, then (dB) |
+| ------- | --------------------------- | ------------------ | -------------------------- | --------------------------- |
+| Lobby   | −36.4                       | −28.3              | −31.5 (loudest −23.4)      | −31.0 (loudest 50 ms −24.0) |
+| PvP     | −36.4                       | −30.1              | −31.5 (−25.2)              | −32.5 (−24.7)               |
+| Raid    | −36.4                       | −29.3              | −31.5 (−24.3)              | −33.4 (−26.1)               |
+| Spire   | −36.4                       | −29.1              | −31.5 (−24.2)              | −33.1 (−25.9)               |
+| Victory | −34.8                       | −30.2              | −29.9 (−25.2)              | −31.6 (−26.9)               |
+| Defeat  | −34.9                       | −29.4              | −30.0 (−24.5)              | −33.9 (−29.1)               |
+| Draw    | −34.8                       | −27.2              | −29.8 (−22.2)              | −33.1 (−26.4)               |
 
-Recordings measured over the whole file, the synthesized backgrounds over a minute from 15 s in. A skill's loudest 50 ms at the default sliders is −21 dB and an ultimate's −16 ("Volume"): the music's loudest moments stay under both.
+A skill's loudest 50 ms at the default sliders is −21 dB and an ultimate's −16 ("Volume"): the music's loudest moments now sit 6 to 9 dB under a skill.
 
 ### Starting and stopping
 
 A recorded background starts at full level at its first note: its own soft intro brings it in (owner, 8 Dec), at the first start (once the first tap unlocks the audio on an iPhone), as a match starts and back in the Lobby after a result. The theme being left fades out (a time constant of 0.25 s, 0.08 s into a result), so nothing cuts off. A result comes in within 0.12 s. The synthesized stand-in fades in over 1.1 s, as it did.
+
+### Before the first tap
+
+The audio starts as soon as the browser lets it: `audio.start()` makes and resumes the audio context at launch, and again on the first tap, key or return to the page.
+
+- **On the web** (Safari, Chrome, the installed web app on an iPhone), browsers keep page audio off until the player first touches the page, so the music starts on that first tap. A page can't change that. Chrome on Android lets an installed web app (added to the home screen) play without one.
+- **In the iOS app** the Lobby plays at launch with no tap (owner, on an iPhone with the TestFlight build, 8 Dec). Capacitor 8.6.2 builds its web view with `mediaTypesRequiringUserActionForPlayback = []` (`CAPBridgeViewController.swift`, line 125), which lifts the rule, and nothing in `capacitor.config.ts` or `apps/client/ios` sets it back. WebKit has had reports of a web view's audio context still starting suspended on some iOS versions; the first tap still starts it there.
+- On an iPhone, WebKit plays Web Audio as "ambient" sound: the silent switch mutes it, and it mixes with the player's own music app instead of stopping it.
 
 ### Loading and memory
 
@@ -88,7 +96,7 @@ The music shares the phone with the battle. Each note is a handful of Web Audio 
 
 ## Volume
 
-The music and the effects each have a bus: the Settings slider's level times a gain (`MIX` 1 for music, `SFX_GAIN` 0.52 for effects), then a safety limiter (a compressor at −14 dB for music, −10 dB for effects, ratio 12, 1 ms attack). A player who never moved the sliders hears 35% music and 60% effects. Raid boss cues go through the effects bus too.
+The music and the effects each have a bus: the Settings slider's level times a gain (`MIX` 1 for music, `SFX_GAIN` 0.52 for effects), then a safety limiter (a compressor at −14 dB for music, −10 dB for effects, ratio 12, 1 ms attack). The Music slider plays as its square (`musicLevel`; owner, 8 Dec: low was still loud): 0 is silent and 100% full as before, 50% a quarter (−12 dB), 30% −21 dB, 10% −40 dB; the effects slider is straight. A player who never moved the sliders hears 50% music (a quarter's level: 2.9 dB under the 35% played straight it was) and 60% effects. A saved Music level keeps its place on the slider, so it now plays quieter: 35% by 9 dB, 10% by 20 dB, 100% the same. Raid boss cues go through the effects bus too.
 
 Until 26 Nov 2026 the defaults were 12% music (at a gain of 0.5) and 30% effects (at 0.26), which put the music near −53 dB: too quiet on a phone even with the slider full (owner, 26 Nov). Measured offline in Chromium, with the limiters, after they settle (a compressor starts with its gain still moving, and Web Audio's adds a little makeup gain under its threshold):
 

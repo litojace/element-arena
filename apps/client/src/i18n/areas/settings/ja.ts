@@ -89,10 +89,6 @@ const lines: Lines<typeof settings> = {
   "settings.server.note": "ゲームが自動で再接続中。ちょっと待ってね。",
   "settings.version": "バージョン",
   "settings.version.dev": "開発版",
-  "settings.beta": "オープンβ",
-  "settings.beta.note":
-    "ゲームはまだまだ成長中で、変わることもあるよ。感想を聞かせてね！",
-  "settings.beta.button": "サポート",
   "settings.instagram.note": "@tussletails：最新情報、新キャラ、神クリップ。",
   "settings.credits": "クレジット",
   "settings.credits.note": "このゲームを作った人と、使ったもの。",

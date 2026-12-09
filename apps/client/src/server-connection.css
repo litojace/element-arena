@@ -83,8 +83,7 @@
 .server-startup-brand {
   display: grid;
   justify-items: center;
-  /* The padding the ink block had stays, so the words keep their place
-     (and the web's BETA tag, at this box's corner, keeps its own). */
+  /* The padding the ink block had stays, so the words keep their place. */
   padding: clamp(6px, 1.6vh, 12px) clamp(12px, 2.6vh, 20px)
     clamp(4px, 1.2vh, 9px);
 }
@@ -107,12 +106,13 @@
     -0.035em -0.035em 0 var(--startup-ink),
     0.1em 0.1em 0 var(--startup-ink);
 }
-.server-startup-brand h1 > span {
+/* The wordmark (wordmark.ts), a little taller than the two lines of words
+   were (its letters fill less of its box); the
+   same box as index.html's boot screen, so the hand-over doesn't jump. */
+.server-startup-brand h1 > .wordmark {
   display: block;
-  letter-spacing: 0.03em;
-}
-.server-startup-brand h1 > span:last-child {
-  color: var(--startup-gold);
+  width: calc(2.6em * 545 / 358);
+  height: 2.6em;
 }
 .server-startup-crest {
   display: none;

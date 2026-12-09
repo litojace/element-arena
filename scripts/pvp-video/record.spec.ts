@@ -178,6 +178,9 @@ test("pvp round", async ({ browser }) => {
   const marker = "if (!state || !local) return;";
   const watch = "const spectated = state && pvpSpectator.target(state, myId);";
   const fill = "const fill = desktopFill(";
+  // A free-for-all's label counts its fighters ("Free-for-all · 4
+  // players"); a Reel says the mode only (owner, 8 Dec: "ẩn 4 players").
+  const count = 't("match.mode.ffaPlayers", { n: state.players.length })';
   // The game, for the camera's view each frame (below).
   const game =
     "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
@@ -187,6 +190,7 @@ test("pvp round", async ({ browser }) => {
     expect(body.split(marker).length, "sendInput's guard in main.ts").toBe(2);
     expect(body.split(watch).length, "the camera's watched fighter").toBe(2);
     expect(body.split(fill).length, "the desktop's court camera").toBe(2);
+    expect(body.split(count).length, "the free-for-all's label").toBe(2);
     expect(body.split(game).length, "the game's start").toBe(2);
     await route.fulfill({
       response,
@@ -197,6 +201,7 @@ test("pvp round", async ({ browser }) => {
           "const spectated = state && !window.__promoWhole ? pvpSpectator.target(state, myId) : undefined;",
         )
         .replace(fill, "const fill = !window.__promoWhole && desktopFill(")
+        .replace(count, 't("hub.mode.ffa")')
         .replace(game, `window.__edgeGame = gameInstance; ${game}`),
     });
   });
@@ -221,9 +226,13 @@ test("pvp round", async ({ browser }) => {
         : FILM
       : WIDE,
   });
-  await page.evaluate((snaps) => {
-    (window as any).__promo = snaps;
-  }, snaps);
+  // In chunks: one message of a long free-for-all's snapshots (66 MB for
+  // 138 s) closes the page.
+  await page.evaluate(() => ((window as any).__promo = []));
+  for (let i = 0; i < snaps.length; i += 500)
+    await page.evaluate((part) => {
+      (window as any).__promo.push(...part);
+    }, snaps.slice(i, i + 500));
   const push = (i: number) =>
     page.evaluate((i) => {
       const w = window as any;
@@ -236,6 +245,22 @@ test("pvp round", async ({ browser }) => {
     await page.clock.runFor(1000 / tick);
   }
   await page.waitForTimeout(2000);
+  // The court's art loads on its own time: on a cold server the first
+  // seconds of a free-for-all were filmed on the harness's own court
+  // (8 Dec). Wait (real time) until the match's court is the one shown.
+  const court = (snaps[0] as any).arena as string;
+  const shown = () =>
+    page.evaluate(
+      () =>
+        (window as any).__edgeGame?.scene.getScene("arena")?.activeCourt ??
+        null,
+    );
+  for (let waited = 0; (await shown()) !== court && waited < 40; waited++) {
+    await push(Math.round(from * tick));
+    await page.clock.runFor(1000 / tick);
+    await page.waitForTimeout(500);
+  }
+  console.log(`court ${court}: shown ${await shown()}`);
   if (process.env.PROBE)
     console.log(
       "plates",
@@ -405,7 +430,10 @@ test("pvp round", async ({ browser }) => {
       await page.evaluate((ms) => {
         const w = window as any;
         w.__stepAnimations(ms);
-        const v = w.__edgeGame?.scene.getScene("arena")?.cameras.main.worldView;
+        const scene = w.__edgeGame?.scene.getScene("arena");
+        const v = scene?.cameras.main.worldView;
+        w.__courts = w.__courts ?? [];
+        w.__courts.push(scene?.activeCourt ?? null);
         return v
           ? [v.x, v.y, v.width, v.height].map((n: number) => +n.toFixed(1))
           : [];
@@ -428,5 +456,14 @@ test("pvp round", async ({ browser }) => {
   ffmpeg.stdin.end();
   await done;
   writeFileSync(join(OUT, `${name}-camera.json`), JSON.stringify(views));
+  // Every frame on the match's court, or say which were not.
+  const courts: (string | null)[] = await page.evaluate(
+    () => (window as any).__courts,
+  );
+  const wrong = courts.flatMap((c, f) => (c !== court ? [f] : []));
+  if (wrong.length)
+    console.log(
+      `WRONG COURT in ${wrong.length} frames, ${wrong[0]}–${wrong[wrong.length - 1]} (shown ${courts[wrong[0]]}, the match's ${court})`,
+    );
   await context.close();
 });

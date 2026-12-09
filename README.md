@@ -1,10 +1,12 @@
 # TussleTails
 
+<p align="center"><img src="apps/site/img/wordmark-ribbon.svg" width="360" alt="The TussleTails wordmark: TUSSLE in cream and gold over TAILS in orange and red, thick ink outlines, two yellow stars and a white CREATURE BATTLES ribbon underneath."></p>
+
 **Real-time creature battles with friends: duel, team up, climb the Spire and take down giant raid bosses together.**
 
 ### [▶ Play now at play.tussletails.com](https://play.tussletails.com)
 
-Free in your browser, on a phone (best in landscape) or a computer, in open beta: we're still adding and polishing, and your progress carries over through every update. More about the game at [tussletails.com](https://tussletails.com). News and clips: [@tussletails on Instagram](https://www.instagram.com/tussletails/).
+Free in your browser, on a phone (best in landscape) or a computer, no download. Your progress carries over through every update. More about the game at [tussletails.com](https://tussletails.com). News and clips: [@tussletails on Instagram](https://www.instagram.com/tussletails/).
 
 <p align="center">
   <img src="docs/readme/lobby.webp" width="100%" alt="The Lobby on a phone in landscape: Pyranda, a red panda, stands in a soft light ring in the Clubhouse den (pennants, a window, a cork board) with her pet, a leafy Grove Sproutling, beside her on the left and an Invite on her right, the Fighters, Shop, Missions, Ranks and Friends menu on the left, and Journey, Daily missions and a big Play button reading 'Choose a mode' on the right.">

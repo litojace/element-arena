@@ -47,16 +47,16 @@ footer), slanted tabs (the nav, the element filter), the red rotated badge
 their element's colour, and slanted slab edges (the raid panel, the roster
 cards' art).
 
-## Open beta (owner, 28 Nov)
+## Open beta (owner, 28 Nov; ended 8 Dec 2026)
 
-The hero carries an "Open beta" sticker beside "Free to play" (ink with the
-page's yellow, leaning the other way), and one line under the buttons: the
-game is in open beta, still being added to and polished, and progress
-carries over through every update. That last part is true of the code:
-progress lives on the server, and nothing plans a wipe (the only reset is
-the monthly ranked soft reset, `arena_season_reset()`). The App Store build
-of the game shows no beta mark (Apple's Guideline 2.2); that switch is the
-game's, not this page's.
+The hero carried an "Open beta" sticker beside "Free to play" and a line
+under the buttons while the game was in open beta. The game left beta on
+8 Dec 2026 (docs/open-beta.md): the sticker went, and the line now says the
+game is free in the browser and that progress carries over through every
+update. That last part is true of the code: progress lives on the server,
+and nothing plans a wipe (the only reset is the monthly ranked soft reset,
+`arena_season_reset()`). The iPhone app's TestFlight beta is a separate
+thing and stays ("The iPhone beta", below).
 
 ## Easy to read (owner, 28 Nov: "đảm bảo nội dung text dễ đọc cho khách hàng")
 
@@ -509,7 +509,7 @@ words looked cut off.
   fighters fill the frame with room above their heads and their feet in it;
   all 13 were checked at 390 × 844, 667 × 375, 900 × 700 and 1440 × 900.
   The no-blur rule stands: the zoom stays inside the painting's pixels.
-  "Free to play" and "Open beta" moved off the painting (under it on a phone
+  "Free to play" (and, until 8 Dec, "Open beta") moved off the painting (under it on a phone
   held upright, beside it held sideways, over the frame's top edge on a
   desktop), so no sticker covers a fighter.
 - **900 to 1280 px wide:** checked at 900 × 700, 960 × 600, 1100 × 800,

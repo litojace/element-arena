@@ -1,5 +1,5 @@
 /**
- * The open beta's "found a bug?" post (docs/instagram.md): the game's own
+ * The "found a bug?" post (docs/instagram.md): the game's own
  * way to report one, captured in Poster on a phone held sideways: the Menu
  * (the gear, top right of the Lobby) with Report a problem in it, and the
  * report form it opens.

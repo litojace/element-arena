@@ -24,8 +24,10 @@ describe("instagram plan", () => {
         expect(existsSync(file), f).toBe(true);
         // Meta takes JPEG pictures only, and fetches them over the web.
         if (f !== p.video) expect(f, f).toMatch(/\.jpg$/);
+        // A Reel of a whole match runs 2 to 3 minutes (about 50 to 80 MB at
+        // the 3.5 Mbps it is filmed at): under GitHub's 100 MB per file.
         expect(statSync(file).size, f).toBeLessThan(
-          f === p.video ? 20_000_000 : 8_000_000,
+          f === p.video ? 95_000_000 : 8_000_000,
         );
       }
   });

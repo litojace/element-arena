@@ -76,11 +76,24 @@ test("duel audio", async ({ page }) => {
   // The game's recordings (music-files.ts), at their levels in the game;
   // SYNTH=1 renders the synthesized stand-in instead.
   const synthOnly = process.env.SYNTH === "1";
+  // BG_DB: the background music's level against the game's, in dB (the
+  // owner, 8 Dec: a little under it in a Reel, "nhạc nền hơi to": -3). The
+  // victory, defeat and draw tunes and the effects keep theirs.
+  const backgroundGain = 10 ** ((Number(process.env.BG_DB) || 0) / 20);
   const tail = Number(process.env.TAIL) || 0;
 
   await page.goto("/");
   const wav: string = await page.evaluate(
-    async ({ root, timeline, tick, arena, tail, synthOnly, songFrom }) => {
+    async ({
+      root,
+      timeline,
+      tick,
+      arena,
+      tail,
+      synthOnly,
+      songFrom,
+      backgroundGain,
+    }) => {
       const src = (f: string) => `/@fs${root}/apps/client/src/${f}`;
       const { MUSIC_TRACKS } = await import(src("music-files.ts"));
       const music = synthOnly ? null : MUSIC_TRACKS;
@@ -172,7 +185,7 @@ test("duel audio", async ({ page }) => {
           source.buffer = await ctx.decodeAudioData(data);
           source.loop = track.loop;
           const level = ctx.createGain();
-          level.gain.value = track.gain;
+          level.gain.value = track.gain * (result ? 1 : backgroundGain);
           source.connect(level).connect(bus);
           // The match's music began at its start: part way (FROM), the
           // song is that far in.
@@ -270,7 +283,16 @@ test("duel audio", async ({ page }) => {
         bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
       return btoa(bin);
     },
-    { root: ROOT, timeline, tick, arena, tail, synthOnly, songFrom: from },
+    {
+      root: ROOT,
+      timeline,
+      tick,
+      arena,
+      tail,
+      synthOnly,
+      songFrom: from,
+      backgroundGain,
+    },
   );
   mkdirSync(OUT, { recursive: true });
   writeFileSync(join(OUT, "audio.wav"), Buffer.from(wav, "base64"));

@@ -160,10 +160,15 @@ result's table. `CONTROLS=1` films the controls too.
    frame (a few minutes), heard as the same seat (`PLAYER`, `followSeat` by
    default as the recording). Same `INTRO`, `BEAT`,
    `HOLD`; `TAIL` carries the music (the victory) on under the end
-   card. Then the timeline for the cut, and the rites' icons:
+   card. `BG_DB=-3` sets the background music 3 dB under the game's level
+   against the effects (owner, 8 Dec: a Reel's music a little lower; the
+   victory tune keeps its level), the level the Reels use. A long Reel
+   (the 2:47 duel) takes `LIMIT=0.5` on `reel.py`, its AAC peaking over
+   −1 dBFS at the default ceiling. Then the timeline for the cut, and the
+   rites' icons:
 
    ```bash
-   PW_CHROMIUM=... ROUND=pvp-video/teams.json OUT=pvp-video/teams INTRO=2.5 BEAT=1.2 HOLD=4 TAIL=3.5 \
+   PW_CHROMIUM=... ROUND=pvp-video/teams.json OUT=pvp-video/teams INTRO=2.5 BEAT=1.2 HOLD=4 TAIL=3.5 BG_DB=-3 \
      npx playwright test --config scripts/pvp-video/playwright.config.ts audio.spec.ts
    npx tsx scripts/pvp-video/frames.ts pvp-video/teams.json pvp-video/teams/frames.json 2.5 1.2 4
    PW_CHROMIUM=... FRAMES=pvp-video/teams/frames.json OUT=pvp-video/teams/rite-icons \
@@ -219,6 +224,13 @@ result's table. `CONTROLS=1` films the controls too.
    and `START=<seconds>` on `reel.py` starts the Reel that much later, so
    it opens on a blow, not a countdown. The first Reel (8 Dec): the final
    round of a 3–2 Terradon v Voltkit duel, `FROM=141.4 START=1.2`, 21.7 s.
+
+   The cover (`<reel>-cover.jpg`) is the moment half a second before the
+   last round's deciding blow, so the Reel's score and the game's HUD in it
+   agree (2–2, both on match point) and the winner isn't given away (the
+   frame after the blow already showed the HUD's 3). `COVER=<seconds>` on
+   the master's timeline picks another moment; `COVER_ONLY=1` makes just the
+   cover, without the video, in a few minutes.
 
    `PREVIEW=1,6,20` makes PNGs at those seconds from the stills (and the end
    card) to check the layout, `NAMES=a,b,c,d` the gamer tags by seat,

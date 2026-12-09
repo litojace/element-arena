@@ -138,8 +138,9 @@ it("respects a saved mute and silences sustained music when the app is hidden", 
   );
   page.hidden = false;
   page.dispatchEvent(new Event("visibilitychange"));
+  // The slider's square: 40% plays at 0.16 (owner, 8 Dec).
   expect(contexts[0].gains[0].gain.setTargetAtTime).toHaveBeenLastCalledWith(
-    0.4,
+    0.4 * 0.4,
     0,
     0.08,
   );

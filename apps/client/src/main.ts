@@ -51,6 +51,7 @@ import {
   setHudHidden,
   sweepPercent,
 } from "./hud-dom";
+import { roundLabel } from "./round-label";
 import { viewportHeight, viewportLandscape } from "./viewport-size";
 import { RoomInvites } from "./room-invites";
 import { AnnouncementBanner } from "./announcements";
@@ -215,7 +216,6 @@ import {
   type TourHandle,
 } from "./hub-tour";
 import { buttonIcon, iconLabel, menuIcon, type IconName } from "./menu-icons";
-import { OPEN_BETA } from "./open-beta";
 import type { RaidBossId, RaidSlot } from "../../../packages/shared/src/raid";
 import type { RaidTab } from "./screens/raid-hall-view";
 import type { SpireTab } from "./screens/spire-view";
@@ -5600,7 +5600,11 @@ function renderBattle() {
     $("round-label"),
     state.practice
       ? HUD.practice
-      : `R${state.round} · BO${roundsNeeded(state.mutators, state.introRounds) * 2 - 1}`,
+      : roundLabel(
+          state.mode,
+          state.round,
+          roundsNeeded(state.mutators, state.introRounds),
+        ),
   );
   setHudText(
     $("network"),
@@ -6731,7 +6735,7 @@ followSnapshots(socket, (snapshot: WireSnapshot) => {
   netMeter.snapshot(receivedAt, state.phase === "playing" && !document.hidden);
   const me = state.players.find((p) => p.id === myId);
   if (!me) {
-    timeline.snapshot(0, receivedAt);
+    timeline.snapshot(0, receivedAt, state.time);
     if (!spectator) return;
     for (const event of state.events)
       if (event.id > eventId) {
@@ -6780,7 +6784,11 @@ followSnapshots(socket, (snapshot: WireSnapshot) => {
   owedSteps = me.held ?? 0;
   if (state.phase === "playing" && !document.hidden) netMeter.held(owedSteps);
   const steps = serverSteps(pending, owedSteps);
-  timeline.snapshot(Math.max(0, pending.length - owedSteps), receivedAt);
+  timeline.snapshot(
+    Math.max(0, pending.length - owedSteps),
+    receivedAt,
+    state.time,
+  );
   local = structuredClone(me);
   prepareBattlePrediction();
   carryCurrent(local, state.time);
@@ -7164,8 +7172,8 @@ const syncDialogPrefs = () => syncPrefOutputs($<HTMLDialogElement>("dialog"));
  * - Help: How to play, Controls, Getting started (in the hub) and Report a
  *   problem.
  * - Account (in the hub, signed in): your player card and Log out.
- * - About: the server while it isn't connected, the version, the open beta
- *   (web builds only), Credits and the privacy policy.
+ * - About: the server while it isn't connected, the version, Instagram,
+ *   Credits and the privacy policy.
  *
  * Leaving a room or a match stays in the footer, whatever the tab.
  */
@@ -7242,7 +7250,7 @@ function settingsMarkup(reduced: boolean) {
   const you = account
     ? `<section class="prefs-card st-card st-list" aria-label="${t("settings.tab.account")}">${settingsAction("settings-profile", escape(account.displayName), account.guest ? t("settings.profile.guestNote") : t("settings.profile.note"), "user", t("settings.profile.button"))}${settingsAction("settings-logout", t("settings.logout"), account.guest ? t("settings.logout.guestNote") : t("settings.logout.note"), "leave", t("settings.logout"))}</section>`
     : "";
-  const about = `<section class="prefs-card st-card st-list" aria-label="${t("settings.tab.about")}">${serverRow()}${settingsFact("settings-version", t("settings.version"), BUILD_ID ? escape(BUILD_ID) : t("settings.version.dev"))}${OPEN_BETA ? settingsAction("settings-beta", t("settings.beta"), t("settings.beta.note"), "help", t("settings.beta.button")) : ""}${settingsAction("settings-instagram", "Instagram", t("settings.instagram.note"), { html: INSTAGRAM_ICON }, t("common.open"))}${settingsAction("settings-credits", t("settings.credits"), t("settings.credits.note"), "star", t("common.open"))}${settingsAction("settings-privacy", t("settings.privacy"), t("settings.privacy.note"), "help", t("common.open"))}</section>`;
+  const about = `<section class="prefs-card st-card st-list" aria-label="${t("settings.tab.about")}">${serverRow()}${settingsFact("settings-version", t("settings.version"), BUILD_ID ? escape(BUILD_ID) : t("settings.version.dev"))}${settingsAction("settings-instagram", "Instagram", t("settings.instagram.note"), { html: INSTAGRAM_ICON }, t("common.open"))}${settingsAction("settings-credits", t("settings.credits"), t("settings.credits.note"), "star", t("common.open"))}${settingsAction("settings-privacy", t("settings.privacy"), t("settings.privacy.note"), "help", t("common.open"))}</section>`;
   const panes: Record<SettingsTab, string> = {
     game,
     help,
@@ -7432,7 +7440,6 @@ function showSettings() {
     $<HTMLDialogElement>("dialog").close();
     document.getElementById("account-logout")?.click();
   });
-  on("settings-beta", () => window.open(SUPPORT_URL, "_blank", "noopener"));
   on("settings-instagram", () =>
     window.open(INSTAGRAM_URL, "_blank", "noopener"),
   );
@@ -8696,6 +8703,57 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
   /** Every fighter in this snapshot has its textures (or gave up loading). */
   fightersReady(s: Snapshot) {
     return this.fighters.allReady(this.sceneLooks(s));
+  }
+  /** Looks whose all-fighter Skin is restyled on every layer (restyleAhead). */
+  private restyled = new Set<string>();
+  /**
+   * An all-fighter Skin (a raid clear's colours: Cragbound, Galaxy...) is a
+   * restyled copy of each layer of the wearer's rig, made the first time
+   * the layer is drawn (cosmeticLayer: a canvas read, a pass over its
+   * pixels, a write). Only the facing on screen was ever drawn, so each
+   * fighter's first turn to another side made a dozen copies in that frame
+   * of the fight. Here every facing's layers are restyled ahead, a few ms a
+   * frame (`budgetMs`; 0 only asks), while the battle loads. Returns true
+   * once nothing is left for this snapshot's fighters.
+   */
+  restyleAhead(s: Snapshot, budgetMs: number) {
+    const start = performance.now();
+    let done = true;
+    for (const p of s.players) {
+      const skin = p.raidLook?.skin;
+      // A champion skin wins over an all-fighter Skin (FighterRig.update).
+      if (!skin || p.raidBoss || skinSuffix(p.character, lookOf(p))) continue;
+      const name = this.lookName(p),
+        id = `${name}|${skin}`;
+      if (this.restyled.has(id)) continue;
+      // Its art first (fightersReady); art that gave up has none to restyle.
+      if (!this.fighters.hasArt(name)) {
+        if (!this.fighters.isReady(name)) done = false;
+        continue;
+      }
+      let left = false;
+      for (const key of kit.fighterTextureKeys(
+        p.character,
+        this.fighters.assetsFor(name),
+      )) {
+        if (!this.textures.exists(key)) continue;
+        const styled = kit.cosmeticLayerKey(key, skin);
+        if (styled === key || this.textures.exists(styled)) continue;
+        if (performance.now() - start >= budgetMs) {
+          left = true;
+          break;
+        }
+        kit.restyleLayer(this, key, skin);
+      }
+      if (left) return false;
+      this.restyled.add(id);
+    }
+    return done;
+  }
+  /** Every pet in the battle has its picture and parts (PetFollower.ready). */
+  petsReady() {
+    for (const pet of this.pets.values()) if (!pet.ready) return false;
+    return true;
   }
   /** How many of this snapshot's fighters are ready, of how many. */
   fighterProgress(s: Snapshot) {
@@ -9975,6 +10033,11 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     // A fighter still loading is drawn as a stand-in (readyRig) while its
     // art loads; nothing else waits for it.
     if (state) this.requestFighters(state);
+    // All-fighter Skins restyled for every facing, a few ms a frame, while
+    // the battle loads and between rounds: never while a round is played
+    // (unless this device is still loading it: practice, behind its cover).
+    if (state && (state.phase !== "playing" || arenaWaitSince))
+      this.restyleAhead(state, 4);
     if (!this.loadReported && state && this.fightersReady(state)) {
       this.loadReported = true;
       reportBattleLoad(sceneFighters(state).length);
@@ -11988,9 +12051,10 @@ function arenaProgress(s: Snapshot) {
 function arenaLoading(s: Snapshot) {
   if (
     (!gameInstance && !phaserWaitStarted) ||
-    (scene?.fightersReady(s) && !scene.floorPending.size)
+    (scene?.fightersReady(s) && !scene.floorPending.size && matchWarm(s))
   ) {
     arenaWaitSince = 0;
+    musicWaitSince = 0;
     return false;
   }
   const now = performance.now();
@@ -11999,6 +12063,37 @@ function arenaLoading(s: Snapshot) {
   if (loading) watchArenaLoad();
   return loading;
 }
+/**
+ * The rest of what the fight draws and plays is made too, behind the same
+ * loading screen (owner, 8 Dec: nothing may load in a match; a longer load
+ * is fine): every facing of an all-fighter Skin restyled, each pet's
+ * picture and parts, and the match's music decoded (it is asked for here
+ * as well: a room entered straight into its briefing never showed in the
+ * Lobby, where the music used to be asked for). arenaLoading's cap covers
+ * all of it: none can hold a match back for good.
+ */
+function matchWarm(s: Snapshot) {
+  if (!scene) return true;
+  const music = matchMusic(s);
+  const tuned = audio.prepared(music);
+  // (Asked again each time is one request: a load on its way is shared,
+  // and one that failed counts as prepared until the next room.)
+  if (!tuned) audio.prepare(music);
+  if (!scene.restyleAhead(s, 0) || !scene.petsReady()) {
+    musicWaitSince = 0;
+    return false;
+  }
+  if (tuned) return true;
+  // Only the music is left: a few seconds for it at most (a slow
+  // connection's song must not hold a match; the synthesized tune stands
+  // in, and the recording takes over when it comes, as before).
+  const now = performance.now();
+  musicWaitSince ||= now;
+  return now - musicWaitSince >= MUSIC_WAIT_MAX_MS;
+}
+/** Longest a match's start waits for its music alone. */
+const MUSIC_WAIT_MAX_MS = 4000;
+let musicWaitSince = 0;
 let arenaLoadWatch = 0;
 /**
  * While the arena loads, draw the battle's overlays again a few times a

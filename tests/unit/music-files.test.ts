@@ -245,6 +245,46 @@ describe("playing the recordings", () => {
     await net.finish("lobby");
     expect(playing(ctx)).toEqual(["lobby"]);
   });
+  it("says when a match's music is decoded, so its loading screen can wait for it", async () => {
+    const { audio, net } = manager();
+    await net.finish("lobby");
+    const match = ["pvp", "victory", "defeat", "draw"] as const;
+    expect(audio.prepared(match)).toBe(false);
+    audio.prepare(match);
+    expect(audio.prepared(match)).toBe(false);
+    for (const theme of ["pvp", "victory", "defeat"] as const)
+      await net.finish(theme);
+    // One still to come.
+    expect(audio.prepared(match)).toBe(false);
+    await net.finish("draw");
+    expect(audio.prepared(match)).toBe(true);
+  });
+  it("doesn't wait for a recording that failed to download, and asks again next match", async () => {
+    const { audio, net } = manager();
+    await net.finish("lobby");
+    const match = ["raid", "victory", "defeat", "draw"] as const;
+    audio.prepare(match);
+    await net.finish("raid", false);
+    for (const theme of ["victory", "defeat", "draw"] as const)
+      await net.finish(theme);
+    // Not coming this time: the synthesized tune plays, nothing waits.
+    expect(audio.prepared(match)).toBe(true);
+    expect(net.fetched("raid")).toBe(1);
+    // The next room asks for it again, and then it is ready.
+    audio.prepare(match);
+    expect(net.fetched("raid")).toBe(2);
+    await net.finish("raid");
+    expect(audio.prepared(match)).toBe(true);
+  });
+  it("waits for no music with the music off, or where recordings can't be decoded", async () => {
+    const off = manager();
+    off.audio.set("music", 0);
+    expect(off.audio.prepared(["pvp", "victory"])).toBe(true);
+    decodable = false;
+    const plain = manager();
+    await plain.net.finish("lobby");
+    expect(plain.audio.prepared(["pvp", "victory"])).toBe(true);
+  });
   it("plays the synth at once, and fetches no more, where the browser can't decode them", async () => {
     decodable = false;
     const { audio, net, ctx } = manager();

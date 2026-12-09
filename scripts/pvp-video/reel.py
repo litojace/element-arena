@@ -219,8 +219,12 @@ def line(f):
             (1, 1): "ALL SQUARE.", (2, 2): "ALL SQUARE. ONE ROUND LEFT.",
         }.get((a, b), f"{a}–{b}"), HOT
     if MODE == "ffa":
-        if max(sc) == FIRST_TO - 1:
-            return f"MATCH POINT: {side_name[lead]}", HOT
+        on = [SIDES[k] for k in range(len(sc)) if sc[k] == FIRST_TO - 1]
+        if len(on) == 1:
+            return f"MATCH POINT: {side_name[on[0]]}", HOT
+        if on:
+            # Several a round from the win: name them all, not the first.
+            return f"MATCH POINT x{len(on)}: " + " · ".join(side_name[s_] for s_ in on), HOT
         return f"ROUND {fr['round']} · LAST ONE STANDING", HOT
     if a == 2 and b == 2:
         return "FINAL ROUND", HOT
@@ -408,9 +412,23 @@ def rites_row(img, f):
         return y + ICON + 12
 
     if pairs:
-        for k in range(0, len(held), 2):
-            y = max(fighter_row(pid, rites, WIN_X + j * half, WIN_X + (j + 1) * half - 12, y)
-                    for j, (pid, rites) in enumerate(held[k:k + 2]))
+        # Four fighters: a line each, the rites' icons only (what each
+        # changes is in the break's banner), so a long match's rites stay
+        # on the Reel (owner, 8 Dec: checked frame by frame).
+        small = 64
+        for pid, rites in held:
+            pad = (round(14 + (widest - widths[pid]) / 2), 4)
+            _, t, _, b = d.textbbox((0, 0), name[pid], font=fnt)
+            x, _ = look.plate(img, WIN_X, y + (small - (b - t + 8)) // 2, name[pid], fnt,
+                              colour[pid], INK, pad=pad)
+            x += 16
+            for rid in rites:
+                icon = rite_icon(rid)
+                if icon is not None:
+                    icon = icon.resize((small, small), Image.LANCZOS)
+                    img.paste(icon, (int(x), y), icon)
+                x += small + 8
+            y += small + 10
     else:
         for pid, rites in held:
             y = fighter_row(pid, rites, WIN_X, right, y)
@@ -443,7 +461,7 @@ def end_card():
     roster = data.get("roster", {"fighters": 18, "elements": 9})
     kind = "duels" if MODE == "duel" else "battles"
     for text in (f"Real-time creature {kind}: {roster['fighters']} fighters, {roster['elements']} elements.",
-                 "Free in your browser, in open beta."):
+                 "Free in your browser, no download."):
         d.text((84, y), text, font=look.archivo(38, 600), fill="#d8d8de")
         y += 54
     _, bottom = look.plate(img, 84, y + 60, "PLAY FREE · LINK IN BIO", look.anton(58), GOLD, INK,
@@ -652,7 +670,8 @@ def main():
     total = len(frames) - OFFSET - SKIP + round(END_SECONDS * FPS)
     seconds = total / FPS
     audio = folder / "audio.wav"
-    enc = subprocess.Popen(
+    cover_only = bool(os.environ.get("COVER_ONLY"))
+    enc = None if cover_only else subprocess.Popen(
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
          "-s", f"{W}x{H}", "-framerate", str(FPS), "-i", "-",
          *(["-i", str(audio), "-af", levelled(audio, seconds),
@@ -666,9 +685,21 @@ def main():
     size = MW * MH * 3
     tops = {}
     last = None
-    # The cover: the last round's blow, as play (the beat), or the middle.
-    beats = [f for f in range(len(frames)) if frames[f]["beat"]]
-    cover_at = (beats[-1] - 2 if beats else (OFFSET + len(frames)) // 2)
+    # The cover: half a second before the last round's deciding blow (the
+    # first frame of its beat), so the Reel's score and the game's HUD in it
+    # agree and the winner isn't given away; or the middle. COVER=<seconds>
+    # on the master's timeline picks another moment; COVER_ONLY=1 makes just
+    # the cover, without the video.
+    beats = {f for f in range(len(frames)) if frames[f]["beat"]}
+    if "COVER" in os.environ:
+        cover_at = round(float(os.environ["COVER"]) * FPS)
+    elif beats:
+        cover_at = max(beats)
+        while cover_at - 1 in beats:
+            cover_at -= 1
+        cover_at = max(OFFSET + SKIP, cover_at - FPS // 2)
+    else:
+        cover_at = (OFFSET + len(frames)) // 2
     pops = {}
     for f in range(OFFSET, len(frames)):
         raw = dec.stdout.read(size)
@@ -679,6 +710,12 @@ def main():
         frame = compose(Image.frombytes("RGB", (MW, MH), raw), f, base, tops)
         if f == cover_at:
             frame.save(out.with_name(out.stem + "-cover.jpg"), quality=92)
+            if cover_only:
+                dec.terminate()
+                print(f"{out.stem}-cover.jpg: frame {f}")
+                return
+        if cover_only:
+            continue
         enc.stdin.write(frame.tobytes())
         last = frame
         if f % 300 == 0:
