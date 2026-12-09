@@ -2693,13 +2693,14 @@ export function openPlaza(options) {
   /**
    * A jump or dash asked for since the last frame. It starts in the next
    * frame's own steps, after the catch-up, and is stamped there, as the
-   * stick is (step, `startAsked`). Started and stamped at the key press, it began
-   * on the clock as of the frame before, and when the frame the press fell
-   * in ran past a second the browser stepped it that much late (the time
-   * past a second goes on the clock first, plaza-step-clock.ts): the
-   * server's dash was eased in on top of your own, a second dash length
-   * on, and then taken back (9 Dec: with the press in a 1.3 s frame you
-   * were drawn out to 222 px and slid back to 122).
+   * stick is (step, `startAsked`). Started and stamped at the key press,
+   * it began on the clock as of the frame before, and when the frame the
+   * press fell in ran past a second the browser stepped it that much late
+   * (the time past a second goes on the clock first,
+   * plaza-step-clock.ts): the server's dash was eased in on top of your
+   * own, a second dash length on, and then taken back (9 Dec: with the
+   * press in a 1.3 s frame you were drawn out to 222 px and slid back to
+   * 122).
    */
   const asked = { jump: false, dash: false };
   function jump() {
