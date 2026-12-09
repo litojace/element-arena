@@ -233,7 +233,7 @@ test("pvp round", async ({ browser }) => {
   // DUEL"), and hides the scoreline that puts "You" on its left.
   // Code, not a comment: the served main.ts has its comments stripped.
   const result = "const still = reducedMotion || lowGraphics();";
-  const neutral = `if (window.__promoSpectate && !isFfa()) { const w = state.players.filter((p) => (isTeams() ? p.team === state.winnerTeam : p.id === state.winner)).map((p) => escape(p.name)); heading = w.join(" & ") + (w.length > 1 ? " take the " : " takes the ") + (isTeams() ? "2v2" : "duel"); } ${result}`;
+  const neutral = `if (window.__promoSpectate && !isFfa()) { const w = state.players.filter((p) => p.id !== myId && (isTeams() ? p.team === state.winnerTeam : p.id === state.winner)).map((p) => escape(p.name)); heading = w.join(" & ") + (w.length > 1 ? " take the " : " takes the ") + (isTeams() ? "2v2" : "duel"); } ${result}`;
   // A whole-court spectator film (WHOLE_COURT=1) frames the court as a
   // computer does: all of it and the stands above, whatever the screen's
   // shape. A touch screen held sideways covers the screen instead
