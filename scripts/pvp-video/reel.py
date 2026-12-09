@@ -118,13 +118,16 @@ if WHOLE_MASTER and not SPLIT and not ZOOM:
     _tall = WIN_H  # the zooming window's height, which the layout was set for
     WIN_H = round(WIN_W * vp["height"] / vp["width"]) // 2 * 2
     # A shorter window: the whole block (badge, score, line, window, rites)
-    # moves down by half the difference, so it sits in the Reel's middle.
-    DY = (_tall - WIN_H) // 2
+    # moves down as far as the rites under it allow: their rows (one a
+    # fighter, about 62 px, under the round marks) end above y 1590, clear
+    # of Instagram's buttons, and never more than 200 lower.
+    rows = len(players)
+    DY = max(0, min(200, 1590 - (560 + WIN_H + 120 + 62 * rows)))
     WIN_Y = 560 + DY
 if WHOLE_MASTER:
     PANE_H, PANE_GAP = 500, 12
-    DY = 0
     if SPLIT:
+        DY = 0
         WIN_H = 2 * PANE_H + PANE_GAP
         WIN_X, WIN_Y = 40, 548
 
