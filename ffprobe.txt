@@ -1,53 +1,51 @@
-== 1v1: pvp-video/reel/r9-duel-w.mp4
+== 1v1: pvp-video/reel/r9-duel-v.mp4
 codec_name=h264
-profile=High
 width=1080
 height=1920
-pix_fmt=yuv420p
 r_frame_rate=30/1
 codec_name=aac
-profile=LC
 sample_rate=48000
 channels=2
 r_frame_rate=0/0
 duration=127.033333
-size=30840530
-bit_rate=1942200
+size=30538062
+bit_rate=1923152
 I:         -14.3 LUFS / Peak:       -1.4 dBFS
-moments (Reel seconds): 1-first 0.3, 2-bottom-wall 37.1, 3-ultimate 17.8, 4-winner-header 121.3, 5-results 123.7
+camera: 1 distinct view(s); standard (-85, -96, 1770, 996); frames off standard 0 of 3706
+moments (Reel s): 1-first 0.3, 2-bottom-wall 37.1, 3-ultimate 17.8, 4-winner-header 121.3, 5-results 123.7, 6-break1 22.8, 6-break2 48.6, 6-break3 75.1, 6-break4 100.5
 
-== ffa: pvp-video/reel/r9-ffa-w.mp4
+== ffa: pvp-video/reel/r9-ffa-v.mp4
 codec_name=h264
-profile=High
 width=1080
 height=1920
-pix_fmt=yuv420p
 r_frame_rate=30/1
 codec_name=aac
-profile=LC
 sample_rate=48000
 channels=2
 r_frame_rate=0/0
 duration=150.700000
-size=44721337
-bit_rate=2374059
+size=44831348
+bit_rate=2379899
 I:         -14.4 LUFS / Peak:       -5.0 dBFS
-moments (Reel seconds): 1-first 0.3, 2-bottom-wall 139.1, 3-ultimate 13.7, 4-winner-header 145.0, 5-results 147.4
+camera: 1 distinct view(s); standard (-85, -96, 1770, 996); frames off standard 0 of 4416
+moments (Reel s): 1-first 0.3, 2-bottom-wall 139.1, 3-ultimate 13.7, 4-winner-header 145.0, 5-results 147.4, 6-break1 17.1, 6-break2 38.0, 6-break3 62.9, 6-break4 82.5, 6-break5 105.8, 6-break6 127.2
 
-== 2v2: pvp-video/reel/r9-teams-w.mp4
+== 2v2: pvp-video/reel/r9-teams-v.mp4
 codec_name=h264
-profile=High
 width=1080
 height=1920
-pix_fmt=yuv420p
 r_frame_rate=30/1
 codec_name=aac
-profile=LC
 sample_rate=48000
 channels=2
 r_frame_rate=0/0
 duration=111.733333
-size=43916021
-bit_rate=3144345
+size=28454081
+bit_rate=2037285
 I:         -14.3 LUFS / Peak:       -1.9 dBFS
-moments (Reel seconds): 1-first 0.3, 2-bottom-wall 54.2, 3-ultimate 27.3, 4-winner-header 106.0, 5-results 108.4
+camera: 1 distinct view(s); standard (-85, -96, 1770, 996); frames off standard 0 of 3247
+moments (Reel s): 1-first 0.3, 2-bottom-wall 54.2, 3-ultimate 27.3, 4-winner-header 106.0, 5-results 108.4, 6-break1 21.7, 6-break2 38.6, 6-break3 60.1, 6-break4 89.3
+
+== 2v2 re-cut after the side-0 line fix (reel.py commit 'a round taken by side 0'): size=28446703
+bit_rate=2036756 / I:         -14.3 LUFS / Peak:       -1.9 dBFS
+break lines: 21.7 KAIRO & NOVA DRAW FIRST BLOOD; 38.6 KAIRO & NOVA TAKE THE ROUND; 60.1 WAIT. HOLD UP. (Blue's first, 1-2); 89.3 ALL SQUARE. ONE ROUND LEFT.
