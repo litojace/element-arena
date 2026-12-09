@@ -324,13 +324,45 @@ test("leaving the tab stops your walker on the server", async ({ page }) => {
 });
 
 /**
+ * Stand until the scene draws steadily: five frames in a row under 0.6 s
+ * each (or 20 s, whatever it draws). A runner is at its busiest in the
+ * first seconds after the Plaza opens: main's CI drew frames of 5.6 and
+ * 7.8 s there (9 Dec), and the first thing you do can be done once a visit.
+ */
+function calm(page: Page) {
+  return page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        let t0 = 0,
+          last = 0,
+          steady = 0;
+        const tick = (t: number) => {
+          t0 ||= t;
+          steady = last && t - last < 600 ? steady + 1 : 0;
+          last = t;
+          if (steady >= 5 || t - t0 > 20_000) return done();
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+}
+
+/**
  * Dash (J) as you stand, and watch where you are every frame for `ms`: how
  * far the dash took you, and how far you then slid back toward where you
- * stood (px, every step back added up).
+ * stood (px, every step back added up). With `hitch`, the frame the key
+ * goes down in takes that long (ms).
+ *
+ * `longest` is the longest frame from the one the dash started in: a frame
+ * over a second while it is in flight steps the rest of it that much late
+ * (plaza-step-clock.ts), as it does a walk's. The frame the key goes down
+ * in is not counted: a dash starts, and is stamped, inside the next frame's
+ * own steps (plaza-scene.ts, `startAsked`), however long that frame took.
  */
-function dashAndWatch(page: Page, ms: number) {
+function dashAndWatch(page: Page, ms: number, hitch = 0) {
   return page.evaluate(
-    (ms) =>
+    ([ms, hitch]) =>
       new Promise<{
         moved: number;
         back: number;
@@ -342,24 +374,38 @@ function dashAndWatch(page: Page, ms: number) {
           layer = document.querySelector(".plaza-layer")!;
         const from = { x: C.x, y: C.y },
           far = () => Math.hypot(C.x - from.x, C.y - from.y);
-        let t0 = 0,
+        let frames = 0,
+          pressedAt = 0,
+          startedAt = 0,
           last = 0,
           was = 0,
           furthest = 0,
           back = 0,
           longest = 0;
-        layer.dispatchEvent(
-          new KeyboardEvent("keydown", { key: "j", bubbles: true }),
-        );
         const tick = (t: number) => {
-          t0 ||= t;
-          if (last) longest = Math.max(longest, t - last);
+          if (startedAt) longest = Math.max(longest, t - last);
           last = t;
+          if (++frames === 3) {
+            pressedAt = t;
+            layer.dispatchEvent(
+              new KeyboardEvent("keydown", { key: "j", bubbles: true }),
+            );
+            // The rest of this frame: the page is busy for `hitch` ms.
+            const until = performance.now() + hitch;
+            while (performance.now() < until);
+          }
           const d = far();
+          if (!startedAt && d > 1) startedAt = t;
           furthest = Math.max(furthest, d);
           if (d < was) back += was - d;
           was = d;
-          if (t - t0 < ms) return requestAnimationFrame(tick);
+          if (
+            !pressedAt ||
+            // Never dashed (a page that isn't drawing): give up.
+            (!startedAt && t - pressedAt < 10_000) ||
+            (startedAt && t - startedAt < ms)
+          )
+            return requestAnimationFrame(tick);
           const b = w.__plazaWorld.bodyOf("local");
           done({
             moved: furthest,
@@ -370,7 +416,7 @@ function dashAndWatch(page: Page, ms: number) {
         };
         requestAnimationFrame(tick);
       }),
-    ms,
+    [ms, hitch],
   );
 }
 
@@ -382,7 +428,7 @@ const VISITS = 4;
 test("the first walk after coming in isn't drawn back while its stick is on its way", async ({
   page,
 }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(360_000);
   type First = Walk & { corrected: number };
   const skipped: First[] = [];
   let first: First | undefined, errors: string[] | undefined;
@@ -393,6 +439,7 @@ test("the first walk after coming in isn't drawn back while its stick is on its 
     await addLatency(page, 400);
     await standOnOpenGround(page);
     await page.waitForTimeout(1500);
+    await calm(page);
     await linedUp(page);
     const before = await page.evaluate(() =>
       (window as any).__plaza.corrected(),
@@ -420,49 +467,59 @@ test("the first walk after coming in isn't drawn back while its stick is on its 
   expect(errors).toEqual([]);
 });
 
-test("a dash as the first thing you do after coming in stays where it took you", async ({
-  page,
-}) => {
-  test.setTimeout(240_000);
-  type Dash = Awaited<ReturnType<typeof dashAndWatch>> & { corrected: number };
-  const skipped: Dash[] = [];
-  let first: Dash | undefined, errors: string[] | undefined;
-  for (let visit = 0; !first && visit < VISITS; visit++) {
-    errors = await openPlaza(page);
-    // A phone's mobile data: 120 ms each way.
-    await addLatency(page, 120);
-    await standOnOpenGround(page);
-    await page.waitForTimeout(1500);
-    await linedUp(page);
-    const before = await page.evaluate(() =>
-      (window as any).__plaza.corrected(),
-    );
-    // Long enough for the dash (0.18 s) and for its answer to come.
-    const d = await dashAndWatch(page, 2500);
-    const dash = {
-      ...d,
-      corrected: await page.evaluate(
-        (before) => (window as any).__plaza.corrected() - before,
-        before,
-      ),
+// Pressed in an ordinary frame, and in one that takes 1.3 s (a phone's
+// hitch as you come in).
+for (const hitch of [0, 1300])
+  test(`a dash as the first thing you do after coming in stays where it took you${hitch ? `, pressed in a frame of ${hitch} ms` : ""}`, async ({
+    page,
+  }) => {
+    test.setTimeout(360_000);
+    type Dash = Awaited<ReturnType<typeof dashAndWatch>> & {
+      corrected: number;
     };
-    if (d.longest > 950) skipped.push(dash);
-    else first = dash;
-  }
-  const all = JSON.stringify({ first, skipped });
-  console.log(`first dash: ${all}`);
-  expect(first, all).toBeTruthy();
-  // The dash went its length (122 px) …
-  expect(first!.moved, all).toBeGreaterThan(100);
-  // … and you stayed there. Before: standing 122 px from the server's spot
-  // for you, you slid back toward it until the answer came, then on again:
-  // 38 and 72 px back in two runs here, 11 px at 60 ms each way and 103 px
-  // at 250 ms.
-  expect(first!.back, all).toBeLessThan(1);
-  expect(first!.corrected, all).toBeLessThan(1);
-  expect(first!.apart, all).toBeLessThan(1);
-  expect(errors).toEqual([]);
-});
+    const skipped: Dash[] = [];
+    let first: Dash | undefined, errors: string[] | undefined;
+    for (let visit = 0; !first && visit < VISITS; visit++) {
+      errors = await openPlaza(page);
+      // A phone's mobile data: 120 ms each way.
+      await addLatency(page, 120);
+      await standOnOpenGround(page);
+      await page.waitForTimeout(1500);
+      await calm(page);
+      await linedUp(page);
+      const before = await page.evaluate(() =>
+        (window as any).__plaza.corrected(),
+      );
+      // Long enough for the dash (0.18 s) and for its answer to come.
+      const d = await dashAndWatch(page, 2500, hitch);
+      const dash = {
+        ...d,
+        corrected: await page.evaluate(
+          (before) => (window as any).__plaza.corrected() - before,
+          before,
+        ),
+      };
+      if (d.longest > 950 || d.moved < 1) skipped.push(dash);
+      else first = dash;
+    }
+    const all = JSON.stringify({ first, skipped });
+    console.log(`first dash${hitch ? ` (${hitch} ms frame)` : ""}: ${all}`);
+    expect(first, all).toBeTruthy();
+    // The dash went its length (122 px) …
+    expect(first!.moved, all).toBeGreaterThan(100);
+    // … once, and you stayed there. Before, in an ordinary frame: standing
+    // 122 px from the server's spot for you, you slid back toward it until
+    // the answer came, then on again (38 and 72 px back in two runs here,
+    // 11 px at 60 ms each way, 103 px at 250 ms). And pressed in a frame
+    // over a second, the dash was stepped that much after its stamp: the
+    // server's was eased in on top of it and taken back (out to 222 px and
+    // back to 122 with a 1.3 s frame; on main's CI, 244.8 and 122.4).
+    expect(first!.moved, all).toBeLessThan(130);
+    expect(first!.back, all).toBeLessThan(1);
+    expect(first!.corrected, all).toBeLessThan(1);
+    expect(first!.apart, all).toBeLessThan(1);
+    expect(errors).toEqual([]);
+  });
 
 test("rubbing round a lamp post, you and the server come out on one spot", async ({
   page,

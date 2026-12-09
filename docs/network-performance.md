@@ -1803,6 +1803,31 @@ jumped to as for every later input. A server that never answers (an older
 one) gets the old rule back after those 2.5 s. Every row above reads 0
 slid back and 0 corrected with it.
 
+**A dash or jump pressed in a long frame** (the same day, from main's full
+run on 25c4069: the first-dash test failed on a runner that drew frames of
+5.6 and 7.8 s right after the Plaza opened). A dash was started, and
+stamped, at the key press: on the clock as of the frame before. The next
+frame steps you from there, so that was the same thing, until that frame
+ran past a second. The time past a second goes on the clock first
+(`plaza-step-clock.ts`), so the browser stepped the dash that much after
+its stamp, while the server played it at its stamp: the server's dash was
+eased in on top of your own, and then taken back. The first dash of a
+visit, 120 ms each way, the frame the key went down in forced to a length;
+where you were drawn (px from where you stood):
+
+| Frame at the press | Before #1138                      | With #1138, dash at the press  | Now          |
+| ------------------ | --------------------------------- | ------------------------------ | ------------ |
+| 0.9 s              | back to 0 for 2 s, then eased out | lands at 122                   | lands at 122 |
+| 1.3 s              | out to 105, back to 4, out again  | out to 222, slides back to 122 | lands at 122 |
+| 2.0 s              | out to 120, back to 14            | out to 240, slides back        | not run      |
+
+Now a jump or dash asked for between frames starts in the next frame's own
+steps, after the catch-up, and is stamped there, as the stick always was
+(`plaza-scene.ts`, `startAsked`): the frame the key goes down in can take
+any time. (The simulator already dashed this way; the scene now matches
+it.) Not changed: a frame over a second while a dash, a jump or a walk is
+already under way still steps the rest of it late (sections 23 and 25).
+
 `plaza-roam-sim.ts` did not model the time before the first answer at all,
 which is how sections 23 and 25 missed this. It now follows the frame loop
 there too, with `OLD_FIRST=1` as the control, `FIRST_WALK_AT` and
@@ -1819,8 +1844,9 @@ visit, still on its way"), `tests/unit/plaza-roam-sim.test.ts` ("the first
 walk or dash after coming in": five links, jitter, 20 fps, walking off
 before the first snapshot, and the old rule kept as the control that still
 shows the fault) and `tests/visual/plaza-rubber-band.spec.ts` in the real
-scene (a first walk at 400 ms each way; a first dash at 120 ms; each fails
-with the rule taken out). The lamp post test there also leaves out a walk
+scene (a first walk at 400 ms each way; a first dash at 120 ms, pressed in
+an ordinary frame and in one forced to 1.3 s; each fails with its rule
+taken out). The lamp post test there also leaves out a walk
 with a frame over a second now, as the first test always did.
 
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
