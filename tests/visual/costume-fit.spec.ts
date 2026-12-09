@@ -5,6 +5,10 @@ import {
   headShapeArt,
   measureHeads,
 } from "../../scripts/skins/head-shape-measure";
+import {
+  measureHeadwear,
+  type HeadwearArt,
+} from "../../scripts/skins/headwear-measure";
 
 // Costumes (the modern collections, Nova Vanguard, Sky Pirates) are drawn in
 // play from per-part crops of the art (animation/assets.ts). Two checks:
@@ -14,7 +18,11 @@ import {
 // - headwear sits clear of the eyes: no costume piece drawn over the eyes
 //   (a hat's brim, a helmet, a band, a held prop) covers more than a tenth
 //   of their top third, beyond what the champion itself covers. Eyewear,
-//   worn over the eyes on purpose, is listed in the test.
+//   worn over the eyes on purpose, is listed in the test;
+// - a hat is worn, not laid on the head: above the brim of every hat (the
+//   pieces `hatOn` and `coneOn` mark, skins/head-fit.ts) no scalp shows, in
+//   any view (owner, 9 Dec: a sombrero sat halfway down the head in profile,
+//   bare scalp between its narrow crown and its brim).
 
 async function open(page: Page) {
   await page.route("**/costume-fit-page", (r) =>
@@ -238,4 +246,44 @@ test("the head outline table matches each champion's art", async ({ page }) => {
       if (worst > 1) off.push(`${id} ${v}: ${worst} units off`);
     }
   expect(off).toEqual([]);
+});
+
+// A hat is worn (owner, 9 Dec). Measured from the pictures: the champion's
+// own skull, the hat's marked pieces, and everything else drawn over the
+// skull (ears, a crest). Bare skull above the brow with the hat below it in
+// the same column is scalp showing above the brim; the first 3 units of the
+// skull must be under the hat. A hat threaded on Duskveil's hood lets the
+// hood's tip through: there only the hat's own height is judged.
+test("a worn hat shows no scalp above its brim, in any view", async ({
+  page,
+}) => {
+  test.setTimeout(600_000);
+  await open(page);
+  // tsx names inner functions with a helper the page lacks.
+  await page.evaluate("window.__name = (f) => f");
+  const art: HeadwearArt[] = await page.evaluate(async () => {
+    const { hatArt } = await import("/costume-audit.ts");
+    return hatArt();
+  });
+  // Every hat the designs draw through hatOn or coneOn, in all four views.
+  expect(new Set(art.map((a) => a.key.split("/")[0])).size).toBeGreaterThan(30);
+  expect(art.length % 4).toBe(0);
+  const fit: Awaited<ReturnType<typeof measureHeadwear>> = {};
+  for (let i = 0; i < art.length; i += 24)
+    Object.assign(
+      fit,
+      await page.evaluate(measureHeadwear, art.slice(i, i + 24)),
+    );
+  const bad: string[] = [];
+  for (const a of art) {
+    const f = fit[a.key];
+    const scalp = a.through ? f.scalpIn : f.scalp;
+    if (scalp > 6)
+      bad.push(
+        `${a.key}: ${scalp} units² of scalp above the brim, ${f.scalpWidth} wide at ${f.scalpAt}`,
+      );
+    if (!a.through && f.cap < 0.95)
+      bad.push(`${a.key}: the hat covers only ${f.cap} of the skull's top`);
+  }
+  expect(bad).toEqual([]);
 });

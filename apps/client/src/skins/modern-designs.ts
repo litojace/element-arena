@@ -1,6 +1,7 @@
 import type { CharacterId } from "@arena/shared";
 import type { CreaturePart } from "../creature-design";
 import type { ModernTheme } from "./modern-fashion";
+import { hatOn, type Hat, type HatOptions } from "./head-fit";
 
 /**
  * Per-champion designs for the modern collections: inside one collection,
@@ -210,15 +211,20 @@ export function headStrap(k: Kit, y: number, color: string, sw: number, front: s
       : front;
   return k.line(d, color, sw) + (k.back ? k.rect(k.hx - 3.5, y + 6.5, 7, 5, 1.2, "#8a8f9c", k.ink, 0.6) : "");
 }
-/** A brimmed hat crown + brim, front or side. */
-export function hatShape(k: Kit, w: number, h: number, y: number, crown: string, brim: string, brimW = 1.25) {
-  const x = k.hx + k.side * 2;
-  if (k.side)
-    return k.path(`M${x - w * brimW} ${y}Q${x} ${y + 6} ${x + w * brimW} ${y - 2}Q${x} ${y - 6} ${x - w * brimW} ${y}Z`, brim) +
-      k.path(`M${x - w * 0.7} ${y - 1}Q${x - w * 0.75} ${y - h} ${x} ${y - h}Q${x + w * 0.7} ${y - h} ${x + w * 0.65} ${y - 2}Z`, crown);
-  return k.path(`M${x - w * brimW} ${y}Q${x} ${y + 8} ${x + w * brimW} ${y}Q${x} ${y - 7} ${x - w * brimW} ${y}Z`, brim) +
-    k.path(`M${x - w * 0.62} ${y - 1}Q${x - w * 0.66} ${y - h} ${x} ${y - h}Q${x + w * 0.66} ${y - h} ${x + w * 0.62} ${y - 1}Z`, crown);
+/**
+ * A brimmed hat, worn: its crown and brim sit on the head's own outline in
+ * this view (`hatOn` in head-fit.ts), so the crown covers the skull above the
+ * brim and no scalp shows between them, from the front, the side or behind.
+ * `detail` draws the hat's own pieces (a band, a pin) from the same hat.
+ */
+export function hatShape(k: Kit, o: HatOptions, crown: string, brim = crown, detail?: (hat: Hat) => string, under?: (hat: Hat) => string, hang?: (hat: Hat) => string) {
+  const hat = hatOn(k, o);
+  return hat.wrap((under ? under(hat) : "") + (hat.brim ? k.path(hat.brim, brim) : "") + k.path(hat.crown, crown) + (detail ? detail(hat) : "")) +
+    // What hangs from the hat (a raindrop off its brim) is not the hat.
+    (hang ? hat.drape(hang(hat)) : "");
 }
+/** The Sheriff's cattleman hat (Terradon, Stars & Stripes): its details are drawn from the same hat. */
+export const SHERIFF_HAT: HatOptions = { depth: 9, rise: 25, taper: 0.8, round: 7, brim: 25 };
 
 export type Design = (k: Kit) => void;
 
@@ -547,9 +553,8 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
           [-1, 1].map((s) => k.circle(c + s * 16, k.T + 3, 5.5, "#2b2f3d") + k.lume("pulse", `<circle cx="${c + s * 16}" cy="${k.T + 3}" r="3.4" fill="none" stroke="${neon}" stroke-width="1.2"/>`, 1, neon)).join(""));
       }
       // A bucket hat with a glowing band.
-      const y = k.ht + 14;
-      k.put("flame", hatShape(k, 34, 22, y, "#3a3f52", "#3a3f52", 1.5) +
-        k.lume("chase", k.line(`M${k.hx + k.side * 2 - 20} ${y - 4}Q${k.hx + k.side * 2} ${y - 7} ${k.hx + k.side * 2 + 20} ${y - 4}`, neon, 1.6), 0, neon));
+      k.put("flame", hatShape(k, { depth: 8, rise: 19, taper: 0.84, round: 6, brim: 15 }, "#3a3f52", "#3a3f52", (hat) =>
+        k.lume("chase", k.line(hat.ring(3.5, -0.94, 0.94), neon, 1.6), 0, neon)));
     },
     // Mermaid Pop: a shell tiara with a glowing pearl, a pearl necklace and a sea-foam frill top.
     tidefin(k) {
@@ -776,8 +781,7 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
         // The bandana knotted at the neck.
         k.put("body", k.path(`M${c - 12} ${k.T - 2}Q${c} ${k.T + 6} ${c + 12} ${k.T - 2}L${c} ${k.T + 12}Z`, "#c8323a", k.ink, 0.8) + k.circle(c - 4, k.T + 3, 0.8, "#ffffff", "none", 0) + k.circle(c + 3, k.T + 5, 0.8, "#ffffff", "none", 0));
       }
-      const y = k.ht + 16;
-      k.put("flame", hatShape(k, 36, 28, y, "#a0703c", "#8a5a2c", 1.7) + k.line(`M${k.hx + k.side * 2 - 22} ${y - 4}Q${k.hx + k.side * 2} ${y - 7} ${k.hx + k.side * 2 + 22} ${y - 4}`, "#3a2a1c", 2.2));
+      k.put("flame", hatShape(k, SHERIFF_HAT, "#a0703c", "#8a5a2c", (hat) => k.line(hat.ring(4, -0.95, 0.95), "#3a2a1c", 2.2)));
     },
     // Malibu Surfer: neon shades on the head, a wave-print tank and a surfboard
     // on the back with a glowing stripe.

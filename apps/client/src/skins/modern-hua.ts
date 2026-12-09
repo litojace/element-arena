@@ -8,7 +8,7 @@ import {
   type Kit,
 } from "./modern-designs";
 import { CHESTNUT, bladeLine, lanternSpot } from "./legend-details";
-import { headSpan, skullTop, wrapBand, wrapBandLine } from "./head-fit";
+import { coneOn, headSpan, skullTop, wrapBand, wrapBandLine } from "./head-fit";
 
 /**
  * Hua Yun (Legendary): Chinese heritage. Every figure wears clothes of its
@@ -1143,38 +1143,33 @@ export const HUA: Record<CharacterId, Design> = {
             ),
         ),
       );
-    // The douli: a broad shallow cone of bamboo, its veil hanging behind.
-    const x = hx(k),
-      y = k.ht + 16,
-      w = k.side ? 44 : 52;
+    // The douli: a broad shallow cone of bamboo over the whole dome (coneOn:
+    // its sides clear the head all the way up), its veil hanging behind.
+    const cone = coneOn(k, { depth: 13, lift: 6, brim: 6 });
+    const { x, y, w } = cone;
     const hat =
-      k.path(
-        `M${x - w} ${y + 2}L${x} ${y - 18}L${x + w} ${y + 2}Q${x} ${y + 8} ${x - w} ${y + 2}Z`,
-        "#d8b878",
-        k.ink,
-        0.9,
-      ) +
+      k.path(cone.outline, "#d8b878", k.ink, 0.9) +
       k.line(
-        `M${x - w * 0.5} ${y - 4}L${x} ${y - 18}L${x + w * 0.5} ${y - 4}M${x - w * 0.75} ${y - 1}Q${x} ${y - 6} ${x + w * 0.75} ${y - 1}`,
+        `M${cone.on(0.72, -0.62).join(" ")}L${x} ${cone.top}L${cone.on(0.72, 0.62).join(" ")}${cone.ring(0.78, -0.96, 0.96)}${cone.ring(0.45, -0.96, 0.96)}`,
         "#a8884a",
         0.7,
       );
     const veil = k.back
       ? k.path(
-          `M${x - w + 6} ${y + 4}L${x - w + 4} ${y + 30}Q${x} ${y + 34} ${x + w - 4} ${y + 30}L${x + w - 6} ${y + 4}Z`,
+          `M${f(x - w + 6)} ${f(y + 2)}L${f(x - w + 4)} ${f(y + 30)}Q${x} ${f(y + 34)} ${f(x + w - 4)} ${f(y + 30)}L${f(x + w - 6)} ${f(y + 2)}Z`,
           "#ffffff55",
           "#ffffff99",
           0.6,
         )
       : k.side
         ? k.path(
-            `M${x - k.side * (w - 4)} ${y + 3}L${x - k.side * (w - 6)} ${y + 30}L${x - k.side * 16} ${y + 30}L${x - k.side * 14} ${y + 5}Z`,
+            `M${f(x - k.side * (w - 4))} ${f(y + 1)}L${f(x - k.side * (w - 6))} ${f(y + 30)}L${f(x - k.side * 16)} ${f(y + 30)}L${f(x - k.side * 14)} ${f(y + 5)}Z`,
             "#ffffff44",
             "#ffffff88",
             0.6,
           )
         : "";
-    k.put("flame", veil + hat);
+    k.put("flame", cone.drape(veil) + cone.wrap(hat));
   },
   // Caicha, the tea picker of the terraces: an amber jacket with a green
   // apron, a bamboo basket of fresh leaves on the back whose new shoots
@@ -1250,23 +1245,16 @@ export const HUA: Record<CharacterId, Design> = {
           .join(""),
       );
     }
-    const x = hx(k),
-      y = k.ht + 14,
-      w = k.side ? 38 : 46;
+    // The cone hat over its leaf crown (coneOn: its sides clear the leaves
+    // all the way up), tied with a green ribbon.
+    const cone = coneOn(k, { depth: 11, lift: 6, brim: 5 });
     k.put(
       "flame",
-      k.path(
-        `M${x - w} ${y + 2}L${x} ${y - 20}L${x + w} ${y + 2}Q${x} ${y + 8} ${x - w} ${y + 2}Z`,
-        "#e8d0a0",
-        k.ink,
-        0.9,
-      ) +
-        k.path(
-          `M${x - w * 0.8} ${y + 1}Q${x} ${y - 4} ${x + w * 0.8} ${y + 1}`,
-          "none",
-          "#3a8a4a",
-          2,
-        ),
+      cone.wrap(
+        k.path(cone.outline, "#e8d0a0", k.ink, 0.9) +
+          k.line(cone.ring(0.5, -0.96, 0.96), "#c8a870", 0.7) +
+          k.path(cone.ring(0.84, -0.97, 0.97), "none", "#3a8a4a", 2),
+      ),
     );
   },
   // Penjing, the bonsai master: a moss-green robe over grey, a tiny potted

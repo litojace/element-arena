@@ -42,6 +42,8 @@ export const RAIN: Record<CharacterId, Rain> = {
 };
 
 const cx = (k: Kit) => k.C + k.side * 3;
+/** A rain hat: a soft crown and a short brim, worn on the head's own outline. */
+const RAIN_HAT = { depth: 7, rise: 18, taper: 0.86, round: 6, brim: 11 };
 const hx = (k: Kit) => k.hx + k.side * 2;
 /**
  * Something held up on a pole over a shoulder: an umbrella, a leaf, a
@@ -131,19 +133,39 @@ function design(id: CharacterId): Design {
     switch (look.keep) {
       case "souwester": {
         // The fisherman's hat: a long brim at the back to shed the rain.
-        const tail = k.back ? k.path(`M${x - 34} ${y}Q${x} ${y + 22} ${x + 34} ${y}Q${x} ${y + 6} ${x - 34} ${y}Z`, coat) : k.side ? k.path(`M${x - k.side * 6} ${y + 1}Q${x - k.side * 40} ${y + 4} ${x - k.side * 48} ${y + 14}Q${x - k.side * 30} ${y + 12} ${x - k.side * 8} ${y + 6}Z`, coat) : "";
-        k.put("flame", tail + hatShape(k, 34, 24, y, coat, coat, 1.3) + k.line(`M${x - 21} ${y - 5}Q${x} ${y - 1} ${x + 21} ${y - 5}`, trim, 2.6) + (k.back ? "" : drop(k, x + (k.side ? -k.side * 40 : 46), y + 12)));
+        k.put("flame", hatShape(k, RAIN_HAT, coat, coat,
+          (hat) => k.line(hat.ring(4, -0.95, 0.95), trim, 2.6),
+          // The long brim at the back: down the back of the head from behind, trailing behind in profile.
+          (hat) => {
+            const { x: hx0, y: hy, brimR: w } = hat;
+            return k.back
+              ? k.path(`M${hx0 - w + 4} ${hy}Q${hx0} ${hy + 22} ${hx0 + w - 4} ${hy}Q${hx0} ${hy + 6} ${hx0 - w + 4} ${hy}Z`, coat)
+              : k.side
+                ? // It leaves the brim's own rear edge, so no head shows between them.
+                  k.path(`M${hx0 - k.side * 4} ${hy}L${hx0 - k.side * (w - 1)} ${hy}Q${hx0 - k.side * (w + 6)} ${hy + 5} ${hx0 - k.side * (w + 8)} ${hy + 14}Q${hx0 - k.side * (w - 10)} ${hy + 12} ${hx0 - k.side * 8} ${hy + 6}Z`, coat)
+                : "";
+          },
+          (hat) => (k.back ? "" : drop(k, hat.x + (k.side ? -k.side * (hat.brimR - 2) : hat.brimR + 4), hat.y + 12))));
         break;
       }
       case "bucket":
-        k.put("flame", hatShape(k, 33, 23, y, coat, coat, 1.22) + k.line(`M${x - 20} ${y - 6}Q${x} ${y - 2} ${x + 20} ${y - 6}`, second, 2.4) + k.line(`M${x - 20} ${y - 13}Q${x} ${y - 9} ${x + 20} ${y - 13}`, second, 2.4) + (k.back ? "" : drop(k, x + (k.side ? -k.side * 38 : -44), y + 10)));
+        k.put("flame", hatShape(k, RAIN_HAT, coat, coat,
+          (hat) => k.line(hat.ring(4, -0.95, 0.95), second, 2.4) + k.line(hat.ring(10.5, -0.95, 0.95), second, 2.4),
+          undefined,
+          (hat) => (k.back ? "" : drop(k, hat.x + (k.side ? -k.side * (hat.brimR - 2) : -(hat.brimR + 4)), hat.y + 10))));
         break;
       case "frog": {
         // A frog's face on a rain hat: two eyes on top, a wide smile.
         const frog = "#5fbf5a";
-        const eye = (ex: number, open: boolean) => k.circle(ex, y - 23, 7.4, frog) + (open ? k.circle(ex, y - 24, 4.6, "#ffffff") + k.circle(ex, y - 24, 2.2, "#1f2a1f", "none", 0) : "");
-        k.put("flame", (k.side ? eye(x + k.side * 8, true) : eye(x - 15, !k.back) + eye(x + 15, !k.back)) + hatShape(k, 33, 23, y, frog, frog, 1.22) +
-          (k.back ? "" : k.line(k.side ? `M${x + k.side * 6} ${y - 7}Q${x + k.side * 16} ${y - 3} ${x + k.side * 24} ${y - 8}` : `M${x - 13} ${y - 8}Q${x} ${y - 2} ${x + 13} ${y - 8}`, "#2f6b2f", 1.4) + (k.side ? "" : k.circle(x - 19, y - 8, 2.2, "#ff9ab0", "none", 0) + k.circle(x + 19, y - 8, 2.2, "#ff9ab0", "none", 0))));
+        // Its eyes stand on top of the crown, looking forward; from behind, two green bumps.
+        k.put("flame", hatShape(k, { ...RAIN_HAT, round: 9 }, frog, frog,
+          (hat) => {
+            const { x: fx, y: fy, top } = hat;
+            const eye = (ex: number, open: boolean) => k.circle(ex, top + 0.5, 7, frog) + (open ? k.circle(ex, top - 0.5, 4.4, "#ffffff") + k.circle(ex, top - 0.5, 2.1, "#1f2a1f", "none", 0) : "");
+            return (k.side ? eye(fx + k.side * 9, true) : eye(fx - 13, !k.back) + eye(fx + 13, !k.back)) +
+              (k.back ? "" : k.line(k.side ? `M${fx + k.side * 6} ${fy - 6}Q${fx + k.side * 15} ${fy - 2} ${fx + k.side * 22} ${fy - 7}` : `M${fx - 13} ${fy - 6}Q${fx} ${fy} ${fx + 13} ${fy - 6}`, "#2f6b2f", 1.4) +
+                (k.side ? "" : k.circle(fx - 20, fy - 5, 2.2, "#ff9ab0", "none", 0) + k.circle(fx + 20, fy - 5, 2.2, "#ff9ab0", "none", 0)));
+          }));
         break;
       }
       case "duck": {
