@@ -146,6 +146,8 @@ test("pvp round", async ({ browser }) => {
       statuses: [],
       stats: {},
       rites: [],
+      // Its copy's offer would show the break's "Choose an upgrade" card.
+      riteOffer: undefined,
       x: -4000,
       y: -4000,
     });
@@ -233,6 +235,11 @@ test("pvp round", async ({ browser }) => {
   // DUEL"), and hides the scoreline that puts "You" on its left.
   // Code, not a comment: the served main.ts has its comments stripped.
   const result = "const still = reducedMotion || lowGraphics();";
+  // A knocked-out "me" in a 2v2 follows its living team-mate, zoomed in, and
+  // calls its side "your team": a spectator (sharing the first fighter's
+  // team as its copy) does neither.
+  const partner = "me && (isTeams() || !!state?.raid) && me.hp <= 0";
+  const yourTeam = "state.roundWinnerTeam === teamOf(me)";
   const neutral = `if (window.__promoSpectate && !isFfa()) { const w = state.players.filter((p) => p.id !== myId && (isTeams() ? p.team === state.winnerTeam : p.id === state.winner)).map((p) => escape(p.name)); heading = w.join(" & ") + (w.length > 1 ? " take the " : " takes the ") + (isTeams() ? "2v2" : "duel"); } ${result}`;
   // A whole-court spectator film (WHOLE_COURT=1) frames the court as a
   // computer does: all of it and the stands above, whatever the screen's
@@ -264,6 +271,8 @@ test("pvp round", async ({ browser }) => {
     expect(body.split(count).length, "the free-for-all's label").toBe(2);
     expect(body.split(game).length, "the game's start").toBe(2);
     expect(body.split(result).length, "the result's scoreline").toBe(2);
+    expect(body.split(partner).length, "the 2v2 partner camera").toBe(2);
+    expect(body.split(yourTeam).length, "the round's 'your team'").toBe(2);
     await route.fulfill({
       response,
       body: body
@@ -275,7 +284,9 @@ test("pvp round", async ({ browser }) => {
         .replace(fill, "const fill = !window.__promoWhole && desktopFill(")
         .replace(count, 't("hub.mode.ffa")')
         .replace(game, `window.__edgeGame = gameInstance; ${game}`)
-        .replace(result, neutral),
+        .replace(result, neutral)
+        .replace(partner, `!window.__promoSpectate && ${partner}`)
+        .replace(yourTeam, `!window.__promoSpectate && ${yourTeam}`),
     });
   });
   if (phone || seat)
