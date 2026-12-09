@@ -5,8 +5,7 @@
  * recording, not captured from a speaker:
  *
  * - the battle music (pvp), then the victory tune when the match is won:
- *   the game's recordings (music-files.ts) at their levels in the game
- *   (SYNTH=1 for the synthesized stand-in);
+ *   the game's recordings (music-files.ts) at their levels in the game;
  * - the court's ambience (a duel court has its own: forge, sea, crowd);
  * - every event's sound at the frame it arrives (battle-sounds.ts decides
  *   which, how loud and where, as for the player in seat "me"), with the
@@ -73,9 +72,6 @@ test("duel audio", async ({ page }) => {
     events: s.events.filter((e: any) => e.id > heard),
   }));
   const arena: string = snaps[0].arena;
-  // The game's recordings (music-files.ts), at their levels in the game;
-  // SYNTH=1 renders the synthesized stand-in instead.
-  const synthOnly = process.env.SYNTH === "1";
   // BG_DB: the background music's level against the game's, in dB (the
   // owner, 8 Dec: a little under it in a Reel, "nhạc nền hơi to": -3). The
   // victory, defeat and draw tunes and the effects keep theirs.
@@ -84,27 +80,11 @@ test("duel audio", async ({ page }) => {
 
   await page.goto("/");
   const wav: string = await page.evaluate(
-    async ({
-      root,
-      timeline,
-      tick,
-      arena,
-      tail,
-      synthOnly,
-      songFrom,
-      backgroundGain,
-    }) => {
+    async ({ root, timeline, tick, arena, tail, songFrom, backgroundGain }) => {
       const src = (f: string) => `/@fs${root}/apps/client/src/${f}`;
-      const { MUSIC_TRACKS } = await import(src("music-files.ts"));
-      const music = synthOnly ? null : MUSIC_TRACKS;
-      const { ProSynth } = await import(src("pro-synth.ts"));
-      const {
-        scoreStep,
-        MUSIC_BPM,
-        MUSIC_LOOP_STEPS,
-        isResultTheme,
-        RESULT_MUSIC_STEPS,
-      } = await import(src("music-score.ts"));
+      const { MUSIC_TRACKS, isResultTheme } = await import(
+        src("music-files.ts")
+      );
       const { playRecipe } = await import(src("sfx.ts"));
       const { eventSound, cueCall } = await import(src("battle-sounds.ts"));
       const { CourtAmbience } = await import(src("court-ambience.ts"));
@@ -162,49 +142,31 @@ test("duel audio", async ({ page }) => {
         const until = themes[k + 1]?.[0] ?? seconds;
         const bus = ctx.createGain();
         const result = isResultTheme(theme);
-        const track = music?.[theme];
-        // As audio.ts: a recorded background starts at full level (its own
-        // intro brings it in); a result in 0.12 s; the synth in 1.1 s.
-        if (track && !result) bus.gain.setValueAtTime(1, from);
+        const track = MUSIC_TRACKS[theme];
+        // As audio.ts: a background starts at full level (its own intro
+        // brings it in); a result in 0.12 s.
+        if (!result) bus.gain.setValueAtTime(1, from);
         else {
           bus.gain.setValueAtTime(0, from);
-          bus.gain.linearRampToValueAtTime(
-            1,
-            from + (k ? (result ? 0.12 : 1.1) : 0.05),
-          );
+          bus.gain.linearRampToValueAtTime(1, from + 0.12);
         }
         if (until < seconds)
           bus.gain.setTargetAtTime(0, until, result ? 0.08 : 0.25);
         bus.connect(musicBus);
         // The recorded soundtrack (owner, 8 Dec), each track at its level
         // in the game, a background looping from its top, as audio.ts
-        // plays them; with SYNTH=1, the synthesized tune.
-        if (track) {
-          const data = await (await fetch(track.url)).arrayBuffer();
-          const source = ctx.createBufferSource();
-          source.buffer = await ctx.decodeAudioData(data);
-          source.loop = track.loop;
-          const level = ctx.createGain();
-          level.gain.value = track.gain * (result ? 1 : backgroundGain);
-          source.connect(level).connect(bus);
-          // The match's music began at its start: part way (FROM), the
-          // song is that far in.
-          const into = k ? 0 : songFrom % source.buffer.duration;
-          source.start(from, into);
-          continue;
-        }
-        const synth = new ProSynth(ctx, bus, noise, MUSIC_BPM[theme]);
-        const limit = result ? RESULT_MUSIC_STEPS[theme] : undefined;
-        let step = 0;
-        for (
-          let t = from + 0.04;
-          t < Math.min(seconds, until + 1.5) - 0.05;
-          t += 60 / MUSIC_BPM[theme] / 4
-        ) {
-          if (limit !== undefined && step >= limit) break;
-          for (const note of scoreStep(theme, step)) synth.play(note, t);
-          step = limit === undefined ? (step + 1) % MUSIC_LOOP_STEPS : step + 1;
-        }
+        // plays them.
+        const data = await (await fetch(track.url)).arrayBuffer();
+        const source = ctx.createBufferSource();
+        source.buffer = await ctx.decodeAudioData(data);
+        source.loop = track.loop;
+        const level = ctx.createGain();
+        level.gain.value = track.gain * (result ? 1 : backgroundGain);
+        source.connect(level).connect(bus);
+        // The match's music began at its start: part way (FROM), the
+        // song is that far in.
+        const into = k ? 0 : songFrom % source.buffer.duration;
+        source.start(from, into);
       }
 
       // Effects, with audio.ts's repeat gaps and voice limits.
@@ -289,7 +251,6 @@ test("duel audio", async ({ page }) => {
       tick,
       arena,
       tail,
-      synthOnly,
       songFrom: from,
       backgroundGain,
     },

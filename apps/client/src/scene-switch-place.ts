@@ -106,6 +106,7 @@ const HUD_BLOCKS = [
   ".lobby-party",
   ".lobby-rail",
   ".lobby-card",
+  ".lobby-star",
   ".lobby-play",
   ".lobby-nameplate",
   ".lobby-step",

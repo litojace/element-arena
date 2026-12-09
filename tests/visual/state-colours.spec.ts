@@ -82,13 +82,13 @@ test("new is one violet, a highlight is not news, a friend who is here has a gre
   expect(await rgb(page, "#p-off", "border-left-color")).not.toEqual(online);
 });
 
-test("a Lobby card's progress is ink on its cream, not red", async ({
+test("the Journey star's progress is ink on its cream, not red", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await openLobby(page);
   await skipTour(page).catch(() => {});
-  const bar = page.locator(".lobby-layer .lobby-card progress").first();
+  const bar = page.locator("#lobby-journey progress");
   await expect(bar).toBeVisible();
   // Full, so the whole bar is its fill.
   await bar.evaluate((p: HTMLProgressElement) => (p.value = p.max));

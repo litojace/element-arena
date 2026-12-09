@@ -200,9 +200,9 @@ const lines: Lines<typeof welcome> = {
   "welcome.tour.rail.title": "Mọi thứ khác ở đây",
   "welcome.tour.rail.text":
     "Tướng (đủ bộ chiêu và skin), Shop, Nhiệm vụ mỗi ngày, Xếp hạng và Bạn bè. Ổ khoá sẽ mở khi bạn lên cấp.",
-  "welcome.tour.cards.title": "Mục tiêu hôm nay",
+  "welcome.tour.cards.title": "Bước tiếp theo",
   "welcome.tour.cards.text":
-    "Bước tiếp theo (Hướng dẫn tân thủ, sau đó là Lộ trình mùa) và nhiệm vụ hôm nay. Chạm vào thẻ để mở.",
+    "Hướng dẫn tân thủ chỉ bước tiếp theo. Sau đó ngôi sao này mở Lộ trình mùa; có ×2 là hôm nay XP nhân đôi.",
   "welcome.tour.fighter.title": "Tướng của bạn",
   "welcome.tour.fighter.text":
     "Mũi tên để đổi tướng. Mỗi tướng có đánh thường, ba chiêu và một tuyệt chiêu riêng.",

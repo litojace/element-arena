@@ -2,10 +2,35 @@
 // scripts/skins/measure-heads.ts to write apps/client/src/skins/head-shape.ts,
 // and by tests/visual/costume-fit.spec.ts to check that table against the art.
 import type { CharacterId } from "@arena/shared";
-import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
+import {
+  creatureSvgRenderer,
+  HEAD_MARK,
+} from "../../apps/client/src/creature-design";
 
 export const HEAD_ROWS = { step: 2, count: 44 };
 const VIEWS = ["down", "left", "right", "up"] as const;
+
+/** The head's layer without the pieces marked as no part of its outline. */
+export function withoutMarks(svg: string) {
+  for (;;) {
+    const at = svg.indexOf(`<g ${HEAD_MARK}>`);
+    if (at < 0) return svg;
+    // To the group's own end, past any groups inside it.
+    let depth = 0,
+      i = -1;
+    const tag = /<g[\s>]|<\/g>/g;
+    tag.lastIndex = at;
+    for (let m; (m = tag.exec(svg));) {
+      depth += m[0] === "</g>" ? -1 : 1;
+      if (depth === 0) {
+        i = m.index + 4;
+        break;
+      }
+    }
+    if (i < 0) return svg;
+    svg = svg.slice(0, at) + svg.slice(i);
+  }
+}
 
 /** The head part and the eyes alone, per champion and view, as SVG. */
 export function headShapeArt(ids: CharacterId[]) {
@@ -18,7 +43,7 @@ export function headShapeArt(ids: CharacterId[]) {
       return {
         key: `${id}/${v}`,
         viewBox: vb,
-        head: r("head", vb),
+        head: withoutMarks(r("head", vb)),
         eyes: front("eyes", vb),
         rows: HEAD_ROWS,
       };

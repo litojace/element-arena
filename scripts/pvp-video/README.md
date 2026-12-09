@@ -213,8 +213,8 @@ result's table. `CONTROLS=1` films the controls too.
    ```
 
    The music is the game's recordings (`apps/client/src/music/`, at their
-   levels in `MUSIC_TRACKS`, `music-files.ts`), as the game plays them;
-   `SYNTH=1` renders the synthesized stand-in instead. The background loops
+   levels in `MUSIC_TRACKS`, `music-files.ts`), as the game plays them
+   (the synthesized tunes are gone from the game, 9 Dec). The background loops
    from its top; part way (`FROM`) it starts that far into the song.
 
    A short Reel of the deciding round: record it with `FROM=<seconds>` (the

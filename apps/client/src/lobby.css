@@ -171,13 +171,17 @@
 }
 
 /* Stage: your fighter between the party seats, the name and arrows below.
-   It is centred in the space between the rail and the cards, and starts
+   It is centred on the screen (owner, 9 Dec: the fighter in the middle),
+   under the top bar's Lobby / Plaza switch: as far from the right edge as
+   the rail's side is from the left (the Journey's star stands above it in
+   the top-right corner), which leaves the den behind it in view. It starts
    under the Lobby toast (#toast in ui/components.css: top 74 px, 38 px tall;
    54 px and 36 px on phones), so a notice never covers the fighter. */
 .lobby-stage {
   --lobby-party-gap: clamp(10px, 1.5vw, 24px);
-  left: calc(var(--lobby-gutter) + var(--lobby-rail) + 16px);
-  right: calc(var(--lobby-gutter-r) + var(--lobby-cards) + 16px);
+  --stage-side: calc(var(--lobby-gutter) + var(--lobby-rail) + 16px);
+  left: var(--stage-side);
+  right: max(var(--stage-side), var(--stage-right-min, 0px));
   top: max(calc(var(--lobby-top) + 8px), calc(var(--safe-top, 0px) + 118px));
   bottom: calc(var(--lobby-bottom) + 6px);
   display: flex;
@@ -919,14 +923,18 @@
   opacity: 0.75;
 }
 
-/* Cards on the right. */
+/* The top-right corner, under the coins: the Journey's star, or a new
+   player's Getting started card (lobby-screen.ts). */
 .lobby-cards {
   right: var(--lobby-gutter-r);
   top: var(--lobby-top);
-  width: var(--lobby-cards);
   display: flex;
   flex-direction: column;
+  align-items: flex-end;
   gap: 8px;
+}
+.lobby-cards > .lobby-card {
+  width: var(--lobby-cards);
 }
 .lobby-card {
   display: grid;
@@ -957,51 +965,7 @@
   font: 800 calc(19px * var(--text-scale, 1))/1.1 var(--font-display);
   letter-spacing: 0.02em;
 }
-.lobby-card small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--ui-dim);
-  font-size: calc(12px * var(--text-scale, 1));
-  font-variant-numeric: tabular-nums;
-}
-.lobby-card-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  font-variant-numeric: tabular-nums;
-}
-/* Drawn by us, as the Journey and raid bars are: Safari's own progress bar
-   (only tinted by accent-color) showed a light track with a white cap at
-   each end on iPhone (owner, 17 Nov 2026). */
-.lobby-card progress {
-  display: block;
-  width: 100%;
-  height: 6px;
-  appearance: none;
-  -webkit-appearance: none;
-  overflow: hidden;
-  border: 0;
-  border-radius: 6px;
-  background: rgba(139, 174, 229, 0.22);
-}
-.lobby-card progress::-webkit-progress-bar {
-  background: rgba(139, 174, 229, 0.22);
-  border-radius: 6px;
-}
-.lobby-card progress::-webkit-progress-value {
-  background: #9ff3d8;
-  border-radius: 6px;
-}
-.lobby-card progress::-moz-progress-bar {
-  background: #9ff3d8;
-  border-radius: 6px;
-}
 .lobby-card[hidden] {
-  display: none;
-}
-.lobby-card.is-squeezed {
   display: none;
 }
 @keyframes lobby-badge-ping {
@@ -1016,12 +980,6 @@
 }
 :where(:root[data-motion="reduced"]) .lobby-badge::after {
   animation: none;
-}
-.lobby-spark {
-  color: #ffe39d !important;
-}
-.lobby-spark.is-spent {
-  color: var(--ui-dim) !important;
 }
 
 /* PLAY (bottom right). */
@@ -1240,9 +1198,6 @@
   .lobby-card b {
     font-size: calc(15px * var(--text-scale, 1));
   }
-  .lobby-card small {
-    font-size: calc(10px * var(--text-scale, 1));
-  }
   .lobby-card-kicker {
     font-size: calc(9px * var(--text-scale, 1));
   }
@@ -1295,30 +1250,18 @@
     padding: 0;
   }
 }
-/* Narrow phones: the stage needs the room the side cards take. */
+/* Narrow phones: PLAY (and a new player's guide card) a little narrower. */
 @media (max-width: 760px) {
   .lobby-layer {
     --lobby-cards: 178px;
   }
 }
-/* That 178 px column on a phone held sideways (667 px): a card's own line
-   ("Next: Ember Festival frame at tier 5") was cut to "…". It takes up to
-   two lines here instead. Where that would cost a card (the Spire card
-   shown, a shorter phone), fitCards in lobby-screen.ts sets
-   .lobby-cards-tight and the cards' lines keep one line; it gives them
-   back when they fit again once a card has stepped aside.
-   Every phone held sideways, not only the narrowest: the 196 px column at
-   844 x 390 cuts long lines too (UI audit, 27 Nov 2026). */
-@media (max-height: 500px) {
-  .lobby-layer:not(.lobby-cards-tight) .lobby-card > small {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    white-space: normal;
-    line-height: 1.15;
-    /* Two even lines, not "… at tier" over a lone "5". */
-    text-wrap: balance;
+/* The narrowest phones (under 660 px: 640 x 360, 568 x 320): centred, the
+   nameplate under the fighter would run under PLAY. There the stage keeps
+   clear of PLAY's column, as before 9 Dec; from 667 px up it is centred. */
+@media (max-width: 660px) {
+  .lobby-layer {
+    --stage-right-min: calc(var(--lobby-gutter-r) + var(--lobby-cards) + 16px);
   }
 }
 :where(:root[data-motion="reduced"]) .lobby-play-button::after {

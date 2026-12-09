@@ -214,7 +214,7 @@ export default function club() {
   );
 
   const window_ = `<rect x="238" y="144" width="272" height="178" fill="url(#den-sky)"/>
-<circle cx="452" cy="190" r="40" fill="${GOLD}" opacity=".25"/><circle cx="452" cy="190" r="22" fill="${GOLD}" ${K} stroke-width="3.5"/><path d="M442 182a12 12 0 0 1 10-6" fill="none" stroke="#fff" stroke-width="3" opacity=".7" stroke-linecap="round"/>
+<circle cx="330" cy="172" r="40" fill="${GOLD}" opacity=".25"/><circle cx="330" cy="172" r="22" fill="${GOLD}" ${K} stroke-width="3.5"/><path d="M320 164a12 12 0 0 1 10-6" fill="none" stroke="#fff" stroke-width="3" opacity=".7" stroke-linecap="round"/>
 <path d="M398 166h30a9 9 0 0 0-14-9 11 11 0 0 0-16 9Z" fill="#fff" ${K} stroke-width="2.5"/>
 <path d="M238 258Q300 226 372 248T510 236V322H238Z" fill="#a6d98f" ${K} stroke-width="3"/>
 <path d="M296 252v-22" ${K} stroke-width="5"/><path d="M296 230c-22 2-26-24-8-30 0-16 22-18 26-4 16 0 18 26 2 30-6 6-14 6-20 4Z" fill="#4f9c4b" ${K} stroke-width="3" stroke-linejoin="round"/><path d="M290 206c4-4 10-4 12 0" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2.5" stroke-linecap="round"/>
