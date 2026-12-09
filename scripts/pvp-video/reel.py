@@ -595,7 +595,11 @@ SINGLE = WIN_W / WIN_H if WHOLE_MASTER else 1.0  # a single window's shape
 PANE = WIN_W / PANE_H if WHOLE_MASTER else 2.0  # each of two windows'
 MARGIN_X, MARGIN_UP, MARGIN_DOWN = 150, 170, 110  # round a fight, court px
 SINGLE_MAX = 820  # wider than this, one window would show them too small
-MIN_W = 520  # never closer than this (the master's pixels run out)
+# Never closer than this (owner, 9 Dec: the last two "zoom tầm 1.5-1.7 thôi
+# cho ko bị dí sát"): at most 1.6 Reel pixels to a court pixel (the whole
+# court shows at about 0.65). ZOOM_MAX changes it.
+MAX_ZOOM = float(os.environ.get("ZOOM_MAX", 1.6))
+MIN_W = WIN_W / MAX_ZOOM
 
 
 def fit(points, shape):
