@@ -1,22 +1,19 @@
 # App Store screenshots
 
 Nine landscape screenshots of the real game, at the sizes App Store Connect
-asks for, each laid out as a marketing shot in one frame, **the sticker
-squad** (v7; owner's pick, 9 Dec, with the header and search art:
-[store/creative-assets.md](store/creative-assets.md)): the real game
-screen at its best moment in its device, a big cream headline with a gold
-kicker, and two of the game's champions as die-cut stickers on a gold
-floor, over rays in the shot's own colour. The words' side alternates
-from shot to shot. They are rendered by a script, so they can be made
-again whenever the game changes:
+asks for, each laid out as a marketing shot in the style of the big App
+Store games: one composition per shot (a big headline, a sticker or two,
+the game's own champion art, the real game screen at its best moment) over
+a panorama whose colours, gold ribbon and seam medallions run on from one
+shot into the next, so the row reads as one long strip when swiped. They
+are rendered by a script, so they can be made again whenever the game
+changes:
 
 ```bash
 npx playwright test --config scripts/app-store/playwright.config.ts
 ```
 
-The files land in `app-store-screenshots/` (not committed); the current
-set is kept in [store/screenshots/](store/screenshots/) for the owner to
-upload (`iphone-medium/` and `ipad-13/`, nine each, in order):
+The files land in `app-store-screenshots/` (not committed):
 
 | Folder           | Display in App Store Connect                                    | Size (landscape) |
 | ---------------- | --------------------------------------------------------------- | ---------------- |
@@ -50,28 +47,27 @@ voice (docs/localization.md, "English (en)"); each background takes the
 colour the game already gives that mode or element (`--mode-*`, `--el-*`,
 read from the tokens, never retyped).
 
-| #   | Screen              | Headline                 | Kicker                           | Stickers                                   | Colour       |
-| --- | ------------------- | ------------------------ | -------------------------------- | ------------------------------------------ | ------------ |
-| 1   | A raid on Lumiwick  | SQUAD UP. BOSS DOWN.     | Co-op raids · 1–4 players        | Wombolder, Tidefin                         | `mode-raids` |
-| 2   | A duel              | 1V1 ME, BESTIE           | Real-time duels · best of five   | Cindrake, Glacelle                         | `mode-duel`  |
-| 3   | The Fighters screen | 18 FIGHTERS. 9 ELEMENTS. | Find your main                   | Voltkit, Astrabun                          | `el-psychic` |
-| 4   | A 2v2               | BRING YOUR DUO           | 2v2 team battles                 | Halcyra, Pangrove                          | `mode-teams` |
-| 5   | A free-for-all      | EVERYONE VS. EVERYONE    | Free-for-all · last one standing | Coilemur, Shadopus                         | `mode-ffa`   |
-| 6   | The Spire           | CLIMB 70 FLOORS          | The Spire · up to 4 players      | Sunbara, Duskveil                          | `mode-spire` |
-| 7   | The Plaza           | THE PLAZA IS THE VIBE    | Hang out · play · make friends   | Mossloth, Lumoth                           | `el-nature`  |
-| 8   | The Shop            | FITS FOR DAYS            | Hundreds of skins                | Pyranda in a Mythical and a Legendary skin | `el-fire`    |
-| 9   | Pets                | PETS THAT TAG ALONG      | Sproutling · Quillpup · Shellkin | A Sproutling and a Quillpup                | `el-aura`    |
+| #   | Composition (around a real screen)                                                                         | Headline                 | Colour       |
+| --- | ---------------------------------------------------------------------------------------------------------- | ------------------------ | ------------ |
+| 1   | The wordmark; Lumiwick's raid painting fills half the frame; the squad faces the camera in its danger zone | SQUAD UP. BOSS DOWN.     | `mode-raids` |
+| 2   | A diagonal VS split, Cindrake (fire) against Glacelle (ice), a gold lightning seam                         | 1V1 ME, BESTIE           | `mode-duel`  |
+| 3   | All 18 champions fanned as a hand of cards, every face and name showing                                    | 18 FIGHTERS. 9 ELEMENTS. | `el-psychic` |
+| 4   | The blue duo (Halcyra, Voltkit) and the red duo (Pangrove, Mystowl) back to back                           | BRING YOUR DUO           | `mode-teams` |
+| 5   | Four champions charging in from the corners; the closing ring round the screen                             | EVERYONE VS. EVERYONE    | `mode-ffa`   |
+| 6   | A tower climbing floors 1 to 70 under a gold medal, Astrabun leaping up it                                 | CLIMB 70 FLOORS          | `mode-spire` |
+| 7   | The Plaza edge to edge, chat bubbles, hearts and stars flying out                                          | THE PLAZA IS THE VIBE    | `el-nature`  |
+| 8   | Pyranda in four skins (Rare, Epic, Legendary, Mythical) on spotlights                                      | FITS FOR DAYS            | `el-fire`    |
+| 9   | Pets peeking round the screen, one sitting on the headline                                                 | PETS THAT TAG ALONG      | `el-aura`    |
 
 The fights (1, 2, 4, 5, 6) are captured at their peak: ultimates go off in
 the last ticks (`MOMENTS` in `screenshots.spec.ts`), the battle runs on in
 an 8-frame burst (saved to `raw/<device>/burst/`), and the frame with the
 most effects is kept unless `PICK` names one (`PICK=raid:3`); the picks
-made by eye are in the script. Every real screen is shown whole, at its own aspect, inside a device frame whose bezel keeps the rounded corners off the HUD (owner, 8 Dec). No sticker's face is covered or
+made by eye are in the script. Every real screen is shown whole, at its own aspect, inside a device frame whose bezel keeps the rounded corners off the HUD (owner, 8 Dec). No character's face is covered or
 turned away, and no word sits on busy art.
 
-Every number is checked against the code (18 `FIGHTER_IDS` in 9
-elements, 70 `SPIRE_FLOORS`, `PARTY_SIZE` 4, `RULES.roundsToWin` 3, 486
-skins in `SKIN_ART`; 9 Dec): recheck them
+Every number is checked against the code (18 `FIGHTER_IDS`, 70
+`SPIRE_FLOORS`, seven raid bosses, `RULES.roundsToWin` 3): recheck them
 when the game changes (CLAUDE.md, "What goes out uses the latest
 information"). The store build has no Beta mark, and the script hides
 `.beta-tag` in case a screen shows one.
@@ -85,13 +81,13 @@ inputs, so a run draws the same frames; the store set swaps in other
 champions and holds the raid boss clear of the squad (`MOMENTS`), which the
 README's pictures never see. The browser emulates each device: its size in
 points at its scale, touch, and the safe-area insets. Each capture is then
-laid out by `scripts/store-art/v7/shots.ts` with Poster's Anton (headline
-and kicker), the game's colour tokens and its own art (`creatureSvg`,
-skins, `petSvgById`); no page is written with a letter in a fallback font
-(`assertNoFontFallback`). `STYLE=v4` lays out the set before it instead
-(`scripts/app-store/compose.ts`: a panorama with a composition per shot
-and the wordmark). The App Store rounds the corners, so nothing that matters sits
-in them.
+laid out by `scripts/app-store/compose.ts` with Poster's faces (Anton
+headlines, kickers, tags and stickers; Archivo in the speech bubbles; the
+wordmark keeps its own Barlow tagline), the game's colour
+tokens and its own art (`creatureSvg`, skins, `petSvgById`, the raid splash
+paintings). The App Store rounds the corners, so nothing that matters sits
+in them. The wordmark is `scripts/app-store/wordmark.svg` (owner, 8 Dec):
+swap that file to change it.
 
 The iPad set is the game's own iPad layout, not the phone's shots scaled
 up: the browser is the iPad app's web view (iPadOS says it is a Mac with
@@ -99,7 +95,7 @@ touch, as in `tests/visual/ipad-app-screens.spec.ts`) at the iPad Pro 13"
 size, 1376 × 1032 points at 2x, with only the home bar's inset (an iPad
 has no notch). See [the iOS app, iPad](ios-app.md#ipad).
 
-To change a shot's words, colour or stickers, edit `SHOTS_V7` in `scripts/store-art/v7/shots.ts`; to change the screen, its scene in `scripts/app-store/scenes.ts` (the Spire, Shop and Pets scenes live there too, shared with the README). The README's pictures use the same scenes (`scripts/readme/`, [development](development.md#readme-pictures)).
+To change a shot's words, colour or composition, edit `SHOTS` in `scripts/app-store/compose.ts`; to change the screen, its scene in `scripts/app-store/scenes.ts` (the Spire, Shop and Pets scenes live there too, shared with the README). The README's pictures use the same scenes (`scripts/readme/`, [development](development.md#readme-pictures)).
 `SCENES=duel,ffa` renders only those (by scene name); `RAID_BOSS` and `RAID_ATTACK` try
 another boss.
 

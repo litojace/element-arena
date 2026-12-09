@@ -1,9 +1,8 @@
 /**
- * Shared pieces for the v7 store art (key-art.ts, shots.ts): the
- * game's tokens and fonts, a champion drawn from creatureSvg at any size,
+ * Shared pieces for the v7 store art (key-art.ts): the
+ * game's tokens, a champion drawn from creatureSvg at any size,
  * and Apple's canvases with their art safe areas.
  */
-import { readFileSync } from "node:fs";
 import type { CharacterId } from "../../../packages/shared/src/index";
 import { CHARACTERS } from "../../../packages/shared/src/index";
 import {
@@ -17,7 +16,6 @@ import { posedSvg, type Pose } from "../pose";
 export const INK = token("ink");
 export const PAPER = token("paper");
 export const GOLD = token("gold");
-export const HOT = token("hot");
 export const EL = (e: string) => token(`el-${e.toLowerCase()}`);
 export const el = (id: CharacterId) => EL(CHARACTERS[id].element);
 export const mix = (a: string, pct: number, b: string) =>
@@ -32,21 +30,6 @@ export type Format = {
   /** Apple's art safe area (Creative assets specifications, read 8 Dec 2026). */
   safe: Rect;
 };
-const b64 = (path: string) => readFileSync(path).toString("base64");
-const LATIN_RANGE =
-  "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD";
-const VI_RANGE =
-  "U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB";
-/** Poster's faces, both halves (docs/ui-themes.md, "Fonts: no fallback"). */
-export const FONTS = `
-  @font-face { font-family: Anton; src: url(data:font/woff2;base64,${b64("apps/client/public/assets/fonts/anton-latin-400-normal.woff2")}) format("woff2"); unicode-range: ${LATIN_RANGE}; }
-  @font-face { font-family: Anton; src: url(data:font/woff2;base64,${b64("apps/client/src/themes/poster/fonts/anton-vietnamese-400-normal.woff2")}) format("woff2"); unicode-range: ${VI_RANGE}; }
-  @font-face { font-family: Archivo; font-weight: 100 900; src: url(data:font/woff2;base64,${b64("apps/client/public/assets/fonts/archivo-latin-wght-normal.woff2")}) format("woff2"); unicode-range: ${LATIN_RANGE}; }
-  @font-face { font-family: Archivo; font-weight: 100 900; src: url(data:font/woff2;base64,${b64("apps/client/src/themes/poster/fonts/archivo-vietnamese-wght-normal.woff2")}) format("woff2"); unicode-range: ${VI_RANGE}; }`;
-
-export const webp = (path: string) =>
-  `data:image/webp;base64,${b64(`apps/client/src/art/${path}.webp`)}`;
-
 export type Fig = {
   /** Centre of the feet and height, in px. */
   x: number;
@@ -168,7 +151,7 @@ export function star(
 }
 
 export function doc(W: number, H: number, body: string, bg = INK) {
-  return `<!doctype html><meta charset="utf-8"><style>${FONTS}
+  return `<!doctype html><meta charset="utf-8"><style>
     html, body { margin: 0; width: ${W}px; height: ${H}px; overflow: hidden; background: ${bg}; }
     body { position: relative; }
     img { display: block; }

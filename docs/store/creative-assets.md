@@ -20,7 +20,7 @@ champion, colour and line is the game's own.
 
 There is no universal file for v7, so the two slots each get their own
 file, and "Use header asset in search results" stays unticked. The
-screenshots use the same sticker frame
+screenshots are unchanged
 ([app-store-screenshots.md](../app-store-screenshots.md)).
 
 ## What is in the picture (v7)
