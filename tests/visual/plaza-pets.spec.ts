@@ -167,7 +167,7 @@ for (const size of SIZES) {
       await page.evaluate(() => {
         const w = window as any;
         w.__plazaPosition(2050, 1426);
-        w.__plaza.P.face = -1;
+        w.__plaza.place({ face: -1 });
       });
       await page.waitForTimeout(1200);
       const dock = (await myPet(page))!;
@@ -381,7 +381,7 @@ for (const size of SIZES.filter((s) => s.name !== "852x393-island"))
         w.__plazaPosition(1260, 1000);
         // Facing left: your pet stands on your right (a phone's left half
         // is the joystick's).
-        w.__plaza.P.face = -1;
+        w.__plaza.place({ face: -1 });
         w.__plazaWorld.updateProfile("local", {
           pet: { species: "sproutling", skin: "pet-sproutling-honeybee" },
         });

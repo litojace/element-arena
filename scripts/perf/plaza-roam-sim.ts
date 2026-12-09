@@ -8,7 +8,7 @@
  * browser's own clock: long frames, a scene frozen behind the Shop, a tab
  * left and come back to. The browser's side follows plaza-scene.ts's frame
  * loop step for step (catch-up, the stick as sent at most every 50 ms, the
- * stamped clock, the eased correction).
+ * stamped clock, whole steps on the server's grid, the eased correction).
  *
  *   npx tsx scripts/perf/plaza-roam-sim.ts
  *
@@ -27,12 +27,16 @@
  *   OLD_STICK=1   walk with the stick as sent, not as the server reads it
  *   BEFORE=1      the browser's whole frame loop as before 8 Dec; in a
  *                 checkout of that code it measures the "before"
+ *   OLD_STEPS=1   the browser steps a frame at a time, not on the server's
+ *                 grid (PLAZA_STEP_MS): an older browser with today's server
  *
  * Measured 8 Dec 2026 (180 s, eight seeds, on open ground, rests of
  * 0.3-5 s): the largest pull against your walk was 35 px at 20 ± 10 ms each
- * way, 104 px at 50 ± 20 and 232 px at 120 ± 60 before, and none after. The
- * whole table, and what is left (running into things), is in
- * docs/network-performance.md, section 23.
+ * way, 104 px at 50 ± 20 and 232 px at 120 ± 60 before, and none after
+ * (docs/network-performance.md, section 23). Roaming the whole Plaza, trees
+ * and benches and all, it was 107 to 532 px until the browser and the
+ * server stepped you on one grid (PLAZA_STEP_MS), and none after: `apart`,
+ * the two paths' distance at the same moment, reads 0 (section 25).
  */
 import { PlazaWorld } from "../../apps/server/src/plaza.js";
 import {
@@ -46,8 +50,10 @@ import {
   plazaBody,
   plazaCollide,
   plazaDash,
+  plazaDashWay,
   plazaStep,
   plazaStick,
+  PLAZA_STEP_MS,
   type PlazaState,
 } from "../../packages/shared/src/plaza.js";
 
@@ -87,6 +93,9 @@ export interface RoamOptions {
   open?: boolean;
   /** Print each snapshot the browser disagreed with by 4 px or more. */
   diag?: boolean;
+  /** The browser steps a frame at a time, as before it stepped on the
+   * server's grid (PLAZA_STEP_MS): an older browser against today's server. */
+  oldSteps?: boolean;
 }
 export interface RoamResult {
   frames: number;
@@ -104,6 +113,9 @@ export interface RoamResult {
   maxSnap: number;
   /** How far the browser and the server are apart once both stand still (px, the largest). */
   restGap: number;
+  /** The furthest the browser's path was from the server's at the same
+   * moment (px, unrounded, over every snapshot compared). */
+  apart: number;
 }
 
 export function roam(o: RoamOptions = {}): RoamResult {
@@ -125,6 +137,7 @@ export function roam(o: RoamOptions = {}): RoamResult {
       clock: !!(o.oldClock || o.before),
       stick: !!(o.oldStick || o.before),
       loop: !!o.before,
+      steps: !!(o.oldSteps || o.before),
     },
     turnMax = o.turn ?? 1.2;
   let seed = o.seed ?? 7;
@@ -156,7 +169,11 @@ export function roam(o: RoamOptions = {}): RoamResult {
     dy: number;
     s: number;
     t: number;
+    /** A trip in the step that starts at `t` (plaza-scene.ts). */
+    g?: boolean;
   };
+
+  type Snapshot = PlazaState & { exact: { x: number; y: number } };
 
   const T0 = Date.parse("2026-11-02T21:16:00.000Z");
   let clock = 0;
@@ -197,7 +214,7 @@ export function roam(o: RoamOptions = {}): RoamResult {
   }
   const P = plazaBody(sb.x, sb.y);
   const up = new Link<Up>(),
-    down = new Link<PlazaState>(),
+    down = new Link<Snapshot>(),
     predict = new PlazaPrediction(),
     steps = new PlazaStepClock();
   // The browser's clocks start at an arbitrary moment, like performance.now().
@@ -227,6 +244,7 @@ export function roam(o: RoamOptions = {}): RoamResult {
     snaps: 0,
     maxSnap: 0,
     restGap: 0,
+    apart: 0,
   };
   let run = 0,
     back = 0,
@@ -240,19 +258,27 @@ export function roam(o: RoamOptions = {}): RoamResult {
         for (const m of up.take(next)) {
           const timing = { s: m.s, t: m.t };
           if (m.kind === "input") world.input("me", m.dx, m.dy, timing);
-          else if (m.kind === "trip") world.trip("me", m.dx, timing);
+          else if (m.kind === "trip") world.trip("me", m.dx, timing, m.g);
           else world.dash("me", m.dx, m.dy, timing);
         }
         continue;
       }
       world.step(1 / PLAZA.tick, T0 + nextStep);
-      if (++ticks % 2 === 0) down.send(nextStep, world.view("me")!.state);
+      if (++ticks % 2 === 0) {
+        // With the server's body to the last decimal (a snapshot rounds
+        // it to whole px), to measure how far apart the two really are.
+        const b = world.bodyOf("me")!;
+        down.send(nextStep, {
+          ...world.view("me")!.state,
+          exact: { x: b.x, y: b.y },
+        });
+      }
       nextStep += 1000 / PLAZA.tick;
     }
     clock = t;
   };
   const stamp = () => {
-    const t = Math.round(stepClock());
+    const t = old.steps ? Math.round(stepClock()) : steps.core;
     return { s: predict.send(t), t };
   };
   /** The browser's clock at the last frame (performance.now()). */
@@ -293,14 +319,37 @@ export function roam(o: RoamOptions = {}): RoamResult {
     // --- plaza-scene.ts step() ---
     const moveDt = Math.max(0, Math.min(1, (now - last) / 1000));
     last = now;
-    if (steps.frame(now, moveDt) && !old.clock)
-      predict.record(steps.now, P.x, P.y);
+    // OLD_CLOCK=1 on the grid: the clock counts only the steps run.
+    if ((old.steps || !old.clock) && steps.frame(now, moveDt) && !old.clock)
+      predict.record(old.steps ? steps.now : steps.core, P.x, P.y);
     const ox0 = P.x,
       oy0 = P.y;
     let tripAt: number | undefined;
     const runSteps = (span: number) => {
       // OLD_STICK=1: the stick as sent, not as the server reads it.
       const stick = old.stick ? sent : plazaStick(sent.x, sent.y);
+      if (!old.steps) {
+        // Whole steps on the grid the server steps you on (PLAZA_STEP_MS).
+        const until = steps.now + span * 1000;
+        while (steps.due(until)) {
+          const at = steps.core,
+            tripped = plazaStep(P, stick, PLAZA_STEP_MS / 1000).tripped;
+          steps.stepped();
+          predict.record(steps.core, P.x, P.y);
+          // Your own trip, reported with the step it happened in.
+          if (tripped)
+            up.send(t, {
+              kind: "trip",
+              dx: P.stun,
+              dy: 0,
+              s: predict.send(at),
+              t: at,
+              g: true,
+            });
+        }
+        steps.ran(span);
+        return;
+      }
       for (let left = span, h = 0; left > 1e-6; left -= h) {
         h = Math.min(0.05, left, !old.loop && P.dash > 1e-6 ? P.dash : 1);
         if (plazaStep(P, stick, h).tripped)
@@ -342,13 +391,20 @@ export function roam(o: RoamOptions = {}): RoamResult {
       angle += turn * (frame / 1000);
       dir = { x: Math.cos(angle), y: Math.sin(angle) };
     }
-    if (o.dash !== false && walking && t - dashAt >= 2500 && plazaDash(P)) {
+    // The way the dash goes, as sent (plaza-scene.ts, dash).
+    const way = old.steps ? undefined : plazaDashWay(P);
+    if (
+      o.dash !== false &&
+      walking &&
+      t - dashAt >= 2500 &&
+      plazaDash(P, way && plazaStick(way.x, way.y))
+    ) {
       dashAt = t;
       const st = stamp();
       up.send(t, {
         kind: "dash",
-        dx: Math.round(P.dashX * 1000) / 1000,
-        dy: Math.round(P.dashY * 1000) / 1000,
+        dx: way?.x ?? Math.round(P.dashX * 1000) / 1000,
+        dy: way?.y ?? Math.round(P.dashY * 1000) / 1000,
         ...st,
       });
     }
@@ -386,10 +442,15 @@ export function roam(o: RoamOptions = {}): RoamResult {
       const bx = P.x,
         by = P.y,
         c = predict.ease(moveDt);
-      P.x += c.x;
-      P.y += c.y;
-      plazaCollide(P);
-      predict.shift(P.x - bx, P.y - by);
+      // Only when there is something to ease: between two things that
+      // overlap, plazaCollide moves a body again each time it is asked, and
+      // the server asks once a step.
+      if (old.steps || c.x || c.y) {
+        P.x += c.x;
+        P.y += c.y;
+        plazaCollide(P);
+        predict.shift(P.x - bx, P.y - by);
+      }
       const cx = P.x - bx,
         cy = P.y - by;
       pull = Math.hypot(cx, cy);
@@ -397,7 +458,7 @@ export function roam(o: RoamOptions = {}): RoamResult {
       // Against your walk, or any pull while you stand still.
       against = w < 0.01 ? pull > 0 : cx * wx + cy * wy < 0;
     }
-    predict.record(stepClock(), P.x, P.y);
+    predict.record(old.steps ? stepClock() : steps.core, P.x, P.y);
     // --- measures ---
     r.frames++;
     if (pull > 0.01) {
@@ -431,14 +492,23 @@ export function roam(o: RoamOptions = {}): RoamResult {
     "restGap",
   ] as const)
     r[k] = Math.round(r[k] * 10) / 10;
+  r.apart = Math.round(r.apart * 1e6) / 1e6;
   return r;
 
-  function onState(s: PlazaState) {
+  function onState(s: Snapshot) {
     const w = s.walkers.find((w) => w[0] === s.me)!;
     const srv = { x: w[1], y: w[2] };
     if (!s.ack) return;
     acked = true;
     const res = predict.server(srv, s.ack, P);
+    // The two paths at the snapshot's moment, unrounded.
+    const was = predict.sentAt(s.ack[0]),
+      then = was === undefined ? undefined : predict.at(was + s.ack[1]);
+    if (then && !res.stale)
+      r.apart = Math.max(
+        r.apart,
+        Math.hypot(s.exact.x - then.x, s.exact.y - then.y),
+      );
     if (o.diag && res.err >= 4)
       console.log(
         `t=${Math.round(t)} off ${res.err.toFixed(1)} px (${res.dx.toFixed(1)}, ${res.dy.toFixed(1)}) ack ${s.ack} stick (${sent.x}, ${sent.y}) dash ${P.dash.toFixed(2)} speed ${P.speed.toFixed(0)} you (${P.x.toFixed(0)}, ${P.y.toFixed(0)}) server (${srv.x}, ${srv.y})`,
@@ -480,6 +550,7 @@ if (process.argv[1]?.endsWith("plaza-roam-sim.ts")) {
     turn: n("TURN", 1.2),
     open: !!process.env.OPEN,
     diag: !!process.env.DIAG,
+    oldSteps: !!process.env.OLD_STEPS,
   };
   console.log(JSON.stringify({ ...options, ...roam(options) }));
 }

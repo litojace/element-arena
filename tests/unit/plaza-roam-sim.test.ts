@@ -89,22 +89,73 @@ describe("roaming the Plaza on open ground", { timeout: 60_000 }, () => {
     quiet(each({ spike: 0.03, spikeMs: 300 }));
   });
 
-  it("ends a run where the server ends it", () => {
-    const gap = (oldStick: boolean) =>
-      SEEDS.map(
-        (seed) =>
-          roam({
-            seconds: 120,
-            open: true,
-            dash: false,
-            seed,
-            oldStick,
-          }).restGap,
+  it("runs where the server runs you, and ends there", () => {
+    const run = (oldStick: boolean) =>
+      SEEDS.map((seed) =>
+        roam({ seconds: 120, open: true, dash: false, seed, oldStick }),
       );
-    for (const g of gap(false)) expect(g).toBeLessThan(1.2);
+    for (const r of run(false)) {
+      expect(r.restGap).toBeLessThan(0.01);
+      expect(r.apart).toBeLessThan(1e-4);
+    }
     // (With the stick as sent, a rounded diagonal is up to 0.7% long: the
     // browser outran the server's copy of you. The rule itself is below.)
-    expect(Math.max(...gap(true))).toBeGreaterThan(Math.max(...gap(false)));
+    // (Standing still now lines the two up again, so it no longer adds up
+    // from walk to walk: the most one walk gains.)
+    expect(Math.max(...run(true).map((r) => r.apart))).toBeGreaterThan(0.3);
+  });
+});
+
+/*
+ * The whole Plaza, trees, benches, lamp posts and walls included: what was
+ * left of the rubber band after the open ground was quiet. plazaCollide
+ * slides a body along a thing at a speed that depends on the step, the
+ * browser stepped you a frame at a time and the server a tick at a time,
+ * and a second of rubbing along anything left the two a body's width apart
+ * (107 to 532 px at the worst, three minutes a seed). Now both step you on
+ * one grid (PLAZA_STEP_MS), and their paths are the same to the last
+ * decimal: `apart` is the distance between them at the same moment.
+ */
+describe("roaming the whole Plaza", { timeout: 120_000 }, () => {
+  const whole = (o: RoamOptions) => each({ open: false, ...o });
+  /** One path: nothing to correct at all. */
+  const one = (rows: ReturnType<typeof each>, px = 1e-3) => {
+    quiet(rows);
+    for (const r of rows)
+      expect(r.apart, `${r.link.oneWay} ms, seed ${r.seed}`).toBeLessThan(px);
+  };
+
+  it("walks you into and round things with no pull: one path, to the last decimal", () => {
+    one(whole({ restMin: 300, restMax: 5000 }));
+  });
+
+  it("at a slow phone's frame rate, and through its short dropped frames", () => {
+    one(whole({ fps: 20 }));
+    one(whole({ hitchEvery: 3, hitchMs: 150 }));
+  });
+
+  it("after the scene slept behind the Shop", () => {
+    one(whole({ freezeEvery: 10, freezeMs: 3000 }));
+  });
+
+  it("rides out a connection that stalls for most of a second", () => {
+    // A retransmit, a cell handover: every input it held is played at its
+    // moment (the server rewinds a second). It reached 0.4 s before, and
+    // the lead rose for the rest of the walk: 100 pulls a minute here.
+    const rows = whole({ spike: 0.01, spikeMs: 700 });
+    for (const r of rows) {
+      const where = `${r.link.oneWay} ms, seed ${r.seed}: ${JSON.stringify(r)}`;
+      expect(r.pulled, where).toBe(0);
+      expect(r.maxBack, where).toBeLessThan(6);
+      expect(r.snaps, where).toBe(0);
+    }
+  });
+
+  it("an older browser, a frame at a time, shows the fault this guards", () => {
+    // (And still plays: no worse than it did against the server before.)
+    const rows = whole({ restMin: 300, restMax: 5000, oldSteps: true });
+    expect(Math.max(...rows.map((r) => r.apart))).toBeGreaterThan(40);
+    expect(rows.reduce((n, r) => n + r.pulled, 0)).toBeGreaterThan(20);
   });
 });
 

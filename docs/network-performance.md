@@ -1447,21 +1447,19 @@ links are one-way latency ± jitter.
 The browser and the server now end a walk within 2 px of each other in
 every row (3.5-4.5 px before; 29 px in one).
 
-**What is left: running into things.** Roaming the whole Plaza, trees,
+**What was left: running into things.** Roaming the whole Plaza, trees,
 benches, lamps and walls included, the same change takes the frames pulled
 from 19.5 / 75.6 / 198.5 a minute to 5.2 / 15.9 / 15.5 (the three links),
 but the largest pulls stay (107-530 px in the worst seed, and once the two
-copies of you at rest 127 px apart). They come from one cause, measured
-but not changed here: the browser steps you every frame (16 ms) and the
-server every 50 ms, and a slide round a tree or a dash past a lamp post
-comes out differently at the two step sizes (a dash is 34 px a server step:
-it can pass a post the browser slides round). The fix is to step both on
-one shared time grid; it is the next change.
+copies of you at rest 127 px apart). They come from one cause: the browser
+steps you every frame (16 ms) and the server every 50 ms, and a slide round
+a tree or a dash past a lamp post comes out differently at the two step
+sizes. Section 25 steps both on one shared time grid, and with it a packet
+held longer than the server's rewind (0.4 s then), which still moved you
+here (56-90 px in the sim at 120±80 ms with 3% of packets held 0.5 s).
 
-Not changed: a packet held longer than the server's rewind (0.4 s) still
-moves you (56-90 px in the sim at 120±80 ms with 3% of packets held 0.5 s);
-one held 0.3 s does not. A frame over a second still walks you one second
-of it (the server walked all of it: you are drawn on, not back).
+Not changed: a frame over a second still walks you one second of it (the
+server walked all of it: you are drawn on, not back).
 
 Tests: `tests/unit/plaza-predict.test.ts` (a walk after a long rest is
 compared with where you stood; a snapshot ahead of the browser waits, and
@@ -1558,6 +1556,152 @@ a new round starts afresh) and `tests/unit/correction-sim.test.ts` (in a
 real duel the timeline is drawn at your own fighter's moment over three
 links, jitter and held Wi-Fi; `oldLead` keeps the old one as a control,
 which still reads +60 ms and more).
+
+### 25. The Plaza: one grid of steps for the browser and the server (8 Dec 2026)
+
+Section 23 left the pulls that come with scenery. `plazaStep` moves a body
+and then `plazaCollide` pushes it out of whatever it is in, straight out
+from the thing's middle, so how fast you slide along a tree depends on how
+long the step was. The browser stepped you a frame at a time (16.7 ms, or
+whatever the frame took) and the server a 50 ms tick at a time, each cut
+where an input fell. One lamp post, walked into 2 px off its middle for
+1.2 s: the two come out 11 px apart
+(`tests/unit/plaza-step-grid.test.ts`). The correction then draws you after
+the server's copy, round the other side of the post if need be.
+
+**One grid.** `PLAZA_STEP_MS` (10 ms, `packages/shared/src/plaza.ts`) is one
+step of a player's walk, for both:
+
+- **The browser** (`plaza-scene.ts`, `plaza-step-clock.ts`) steps a body `C`
+  in whole steps on its real-time clock, and stamps every stick, jump and
+  dash with the moment the next step starts (`steps.core`), so it applies
+  from a step's edge. What you see, `P`, is `C` plus the part of a step up
+  to the frame's own moment, stepped afresh from `C` each frame
+  (`showBody`): you glide at any frame rate, and nothing a frame drew feeds
+  the next.
+- **The server** (`apps/server/src/plaza.ts`, `advance`) keeps each
+  visitor's own moment `t` and steps the body in whole steps from the last
+  input's moment. A stamp plus the lead falls on that grid again, so it
+  runs the very steps the browser ran. What is left of a step when the tick
+  ends waits for the next tick: you are told the body as stepped and how
+  long it has moved with your stick (`ack`), everyone else sees you at the
+  tick's end (`shown`, a part step on a copy). An input off the grid (an
+  older browser; a stamp the hold moved) gets a short step to its moment,
+  and the grid starts again there.
+
+With the same steps, three more things had to be the same to the last
+decimal, or a hundredth of a pixel becomes a body's width at the next lamp
+post (near its middle, a slide doubles a gap every tenth of a second):
+
+1. **The dash.** The browser dashed its own way and told the server that
+   way rounded to thousandths: 0.05 px apart after every dash. It now
+   dashes the way it sends (`plazaDashWay`).
+2. **The correction's own collide.** After easing, the frame loop asked
+   `plazaCollide` every frame, owed or not. Between two things that overlap
+   (a bench by a tree), each ask moves a body again, and the server asks
+   once a step: you crept out of such a corner. Now only when something is
+   eased, and `PlazaPrediction.ease` finishes instead of owing a little for
+   ever.
+3. **Where you stand.** A snapshot rounds positions to whole px. Yours now
+   comes unrounded, and once you have stood still since a snapshot's moment
+   the browser eases onto it to a hundredth of a px (`stillZone`), under the
+   4 px that still pass while you move. Every walk starts from one point.
+
+A hurdle you trip over is told with the step it happened in
+(`plaza-trip`, `g: 1`): the server runs that step by the browser's hurdle
+rule and falls at the same spot (its own rule stays the lenient one).
+
+**Stalled connections.** A phone's link that stalls for half a second (a
+retransmit, a cell handover) hands over everything it held at once. The
+server rewound 0.4 s, and for anything later raised the lead at once: the
+rest of your walk then played that late, cut to 0.4 s after each arrival.
+Now (`PLAZA_INPUT`):
+
+- a rewind reaches **1 s** (`rewindMs`), and an input older still plays at
+  the oldest step kept, with the lead left alone;
+- the lead learned while you stand covers the link's usual lateness only:
+  an arrival more than `spreadMs` (250) over the quickest lately isn't
+  counted. Counted, one held packet raised the lead for two seconds, and
+  when it fell again while a stick was still on its way, that walk played
+  squeezed (57 px off, once in 24 minutes of the sim);
+- the browser leaves a snapshot that lacks an input alone for 2.5 s
+  (`PLAZA_PREDICT.wait`, 1 s before): the rewind's second and a stalled
+  trip down;
+- a rewind past 0.4 s ends the lap you are running on the dash track, and
+  the next needs a fresh run-up (`lapMs`, `LapTimer.lose`): the lap timer
+  reads the clock when it sees you cross the start line, and a longer
+  rewind would show it the crossing later. Within 0.4 s it is as before.
+
+Volt Boba: the browser started its 30 s when the server's answer came, a
+network trip after the server started its own, ran on at Boba speed that
+much longer and was drawn back when the drink ended (about 11 px at 150 ms).
+It now starts with the trip taken off (`net.lag`).
+
+Measured with `plaza-roam-sim.ts` roaming the **whole Plaza**, 180 s each,
+eight seeds a row, one-way latency ± jitter: frames a minute in which the
+correction moved you over 2 px; the largest pull against your walk or while
+you stood (px, the median seed and the worst); the largest pull of any kind
+in the worst seed; jumps straight to the server's spot, all seeds. Before is
+`main` at c67a9b7 (after section 23's fixes).
+
+| Whole Plaza               | Link   | Frames pulled a minute | Largest pull back, median (worst) | Largest pull  | Jumps     |
+| ------------------------- | ------ | ---------------------- | --------------------------------- | ------------- | --------- |
+| Walks, rests of 0.3-5 s   | 20±10  | 5.2 → **0**            | 20 (107) → **0 (0)**              | 196 → **0**   | 0 → **0** |
+|                           | 50±20  | 15.9 → **0**           | 62 (394) → **0 (0)**              | 411 → **0**   | 0 → **0** |
+|                           | 120±60 | 15.5 → **0**           | 24 (532) → **0 (0)**              | 619 → **0**   | 0 → **0** |
+| A 150 ms hitch every 3 s  | 20±10  | 30.2 → **0**           | 150 (272) → **0 (0)**             | 340 → **0**   | 1 → **0** |
+|                           | 50±20  | 32.7 → **0**           | 188 (337) → **0 (0)**             | 341 → **0**   | 1 → **0** |
+|                           | 120±60 | 36.5 → **0**           | 122 (516) → **0 (0)**             | 522 → **0**   | 5 → **0** |
+| A 600 ms hitch every 7 s  | 20±10  | 22.8 → **0**           | 152 (161) → **0 (2.3)**           | 232 → **4.9** | 0 → **0** |
+|                           | 50±20  | 19.1 → **0**           | 82 (138) → **0 (2.2)**            | 340 → **4.6** | 3 → **0** |
+|                           | 120±60 | 29.0 → **0**           | 125 (147) → **0 (1.7)**           | 427 → **2.8** | 0 → **0** |
+| 20 frames a second        | 20±10  | 26.0 → **0**           | 103 (220) → **0 (0)**             | 220 → **0**   | 0 → **0** |
+|                           | 50±20  | 24.2 → **0**           | 122 (298) → **0 (0)**             | 298 → **0**   | 0 → **0** |
+|                           | 120±60 | 26.5 → **0**           | 85 (274) → **0 (0)**              | 274 → **0**   | 0 → **0** |
+| Asleep 3 s every 10 s     | 20±10  | 32.7 → **0**           | 179 (561) → **0 (0)**             | 562 → **0**   | 3 → **0** |
+|                           | 50±20  | 47.5 → **0**           | 191 (735) → **0 (0)**             | 758 → **0**   | 3 → **0** |
+|                           | 120±60 | 48.9 → **0**           | 296 (711) → **0 (0)**             | 727 → **0**   | 4 → **0** |
+| 1% of packets held 300 ms | 20±10  | 33.6 → **0**           | 127 (778) → **0 (1.2)**           | 797 → **1.2** | 6 → **0** |
+|                           | 50±20  | 31.8 → **0**           | 129 (188) → **0 (1.1)**           | 323 → **1.1** | 7 → **0** |
+|                           | 120±60 | 41.4 → **0**           | 139 (694) → **0 (0.8)**           | 713 → **0.8** | 6 → **0** |
+| 1% of packets held 700 ms | 20±10  | 99.0 → **0**           | 196 (776) → **0 (1.2)**           | 796 → **1.2** | 6 → **0** |
+|                           | 50±20  | 102.2 → **0**          | 191 (723) → **0 (1.1)**           | 754 → **1.1** | 7 → **0** |
+|                           | 120±60 | 114.5 → **0**          | 171 (677) → **0 (3.3)**           | 913 → **3.3** | 7 → **0** |
+
+In the first row and at 20 fps and asleep, the two paths are the same
+number: `apart`, their distance at the same moment over every snapshot
+compared, reads 0 to a millionth of a px. (The sim runs both sides in one
+JavaScript engine. A phone's own engine may round `Math.hypot` or `sin` a
+last bit differently; that hasn't been measured on a phone. It would be
+13 decimals down, and standing still lines the two up again.)
+
+An older browser (cached, stepping a frame at a time) against this server
+is no better and no worse than before: 6.9 / 18.1 / 18.4 frames pulled a
+minute in the first row (`OLD_STEPS=1`; 5.2 / 15.9 / 15.5 against the old
+server, within what seeds differ by), and a new browser against the old
+server walks as an old one did.
+
+Not changed: a connection stalled for longer than the rewind's second
+still moves you when it comes back (with 0.3% of packets held 1.5 s: one or
+two jumps in three minutes, pulls of 300-560 px), and a frame over a second
+still walks you one second of it.
+
+The server now runs five steps a tick for each visitor where it ran one,
+3.4 µs each on this container (`plazaStep`, standing or walking): a full
+Plaza of 40 players takes 14 ms of every second, 1.4% of one core (0.3%
+before).
+
+Tests: `tests/unit/plaza-step-grid.test.ts` (one lamp post, to the last
+decimal, at three latenesses and through a dash; the fault as it was; the
+part of a step at a tick's end; an older browser's stamps; a trip in its
+step; a packet held 0.7 s; one older than a rewind; the lead and a held
+packet; a lap and a long rewind), `tests/unit/plaza-roam-sim.test.ts`
+("roaming the whole Plaza": the table's rows at zero on three links, with
+the frame-at-a-time browser kept as the control that still shows the
+fault), `tests/unit/plaza-step-clock.test.ts` (whole steps only, none lost
+at 60 and 120 Hz or after a sleep), `tests/unit/plaza-predict.test.ts`
+(standing still, a pixel is eased in and the easing ends) and
+`tests/visual/plaza-rubber-band.spec.ts`.
 
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 

@@ -169,7 +169,7 @@ test("pair emotes: the two step in and reach for each other", async ({
     await page.evaluate((kind) => {
       const p = (window as any).__plaza,
         rin = [...p.others.values()].find((o: any) => o.name === "Rin");
-      p.P.face = rin.x >= p.P.x ? 1 : -1;
+      p.place({ face: rin.x >= p.P.x ? 1 : -1 });
       rin.face = -p.P.face;
       p.startPair(p.P, kind);
       p.startPair(rin, kind);

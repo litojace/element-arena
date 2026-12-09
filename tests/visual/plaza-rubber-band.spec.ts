@@ -17,6 +17,11 @@ import { openPlaza } from "./helpers";
  *   (plaza-step-clock.ts).
  * - A hidden page runs no frames, so the stop never went out: the server
  *   walked you on for as long as the tab was away.
+ * - Rubbing along a tree, a bench or a lamp post, the browser (a frame at a
+ *   time) and the server (a tick at a time) slid you at different speeds:
+ *   a body's width apart within a second, and the correction drew you
+ *   after the server's copy. Both now step you on one grid
+ *   (PLAZA_STEP_MS, docs/network-performance.md section 25).
  *
  * Each test fails with its fix taken out (checked 8 Dec).
  */
@@ -46,7 +51,7 @@ async function standOnOpenGround(page: Page) {
     c.bots.splice(0);
     Object.assign(c.ball, { x: 2500, y: 1100, vx: 0, vy: 0, vz: 0, lock: 0 });
     w.__plazaPosition(spot.x, spot.y);
-    Object.assign(w.__plaza.P, spot);
+    w.__plaza.place(spot);
   }, SPOT);
 }
 
@@ -267,5 +272,51 @@ test("leaving the tab stops your walker on the server", async ({ page }) => {
   const x1 = await at();
   await page.waitForTimeout(600);
   expect(await at()).toBeCloseTo(x1, 0);
+  expect(errors).toEqual([]);
+});
+
+test("rubbing round a lamp post, you and the server come out on one spot", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const errors = await openPlaza(page);
+  await addLatency(page, 120);
+  // A lamp post with clear ground round it (PLAZA_LAMPS[5]), walked into a
+  // little off its middle: the slide round it is where the two came apart.
+  const LAMP = { x: 1195, y: 652 };
+  const runs: (Walk & { corrected: number; slid: number })[] = [];
+  for (let i = 0; i < 3; i++) {
+    const from = { x: LAMP.x - 90, y: LAMP.y + 2 + i };
+    await page.evaluate((spot) => {
+      const w = window as any;
+      w.__plazaPosition(spot.x, spot.y);
+      w.__plaza.place(spot);
+    }, from);
+    // Standing: the two line up on one point before the walk.
+    await page.waitForTimeout(1500);
+    const before = await page.evaluate(() =>
+      (window as any).__plaza.corrected(),
+    );
+    const w = await walkRight(page, 1300);
+    runs.push({
+      ...w,
+      ...(await page.evaluate(
+        ([before, y0]) => {
+          const d = (window as any).__plaza;
+          return { corrected: d.corrected() - before, slid: d.C.y - y0 };
+        },
+        [before, from.y],
+      )),
+    });
+  }
+  const all = JSON.stringify(runs);
+  for (const r of runs) {
+    // It did go round the post (a clear walk keeps its y) …
+    expect(Math.abs(r.slid), all).toBeGreaterThan(15);
+    // … on the server's own path: nothing to correct, on the way or after.
+    expect(r.corrected, all).toBeLessThan(0.05);
+    expect(r.apart, all).toBeLessThan(0.05);
+    expect(r.after, all).toBeLessThan(0.05);
+  }
   expect(errors).toEqual([]);
 });

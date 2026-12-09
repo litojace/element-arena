@@ -943,14 +943,17 @@ async function runningJump(page: Page, skipMs: number, airDur = 1.5) {
         frames: { bob: number; drawn: boolean; seen: boolean }[];
         end: string;
       }>((done) => {
+        // P is you as drawn; B the body the game steps (P is drawn from it
+        // each frame), so the jump goes on B.
         const d = (window as any).__plaza,
           P = d.P,
+          B = d.C,
           out: { bob: number; drawn: boolean; seen: boolean }[] = [],
           t0 = performance.now();
         // Who ends the jump, for the report when no frame was judged.
-        let air = P.air,
+        let air = B.air,
           ended = "";
-        Object.defineProperty(P, "air", {
+        Object.defineProperty(B, "air", {
           configurable: true,
           enumerable: true,
           get: () => air,
@@ -961,7 +964,7 @@ async function runningJump(page: Page, skipMs: number, airDur = 1.5) {
           },
         });
         const finish = () => {
-          Object.defineProperty(P, "air", {
+          Object.defineProperty(B, "air", {
             configurable: true,
             enumerable: true,
             writable: true,
@@ -972,15 +975,15 @@ async function runningJump(page: Page, skipMs: number, airDur = 1.5) {
             end: `${ended || "still in the air"}; x ${Math.round(P.x)} y ${Math.round(P.y)} stun ${P.stun}`,
           });
         };
-        P.air = 1e-4;
-        P.airDur = airDur;
-        P.airH = 42;
+        B.air = 1e-4;
+        B.airDur = airDur;
+        B.airH = 42;
         const loop = (now: number) => {
           // (After this frame's other callbacks, like the judging below.)
           // A slow CI renderer can spend eight wall seconds drawing only
           // the first steps of this jump. Judge the flight through landing;
           // the enclosing test timeout still bounds a stuck simulation.
-          if (!P.air) return setTimeout(finish);
+          if (!B.air) return setTimeout(finish);
           // Judged once every callback of this frame has run: the Plaza's
           // own can be queued after this one, and `drawn` then read the
           // frame before's time on every frame, though the Plaza drew each
@@ -988,7 +991,7 @@ async function runningJump(page: Page, skipMs: number, airDur = 1.5) {
           if (now - t0 > skipMs)
             setTimeout(() => {
               // Landed meanwhile (a next frame came first): not in the air.
-              if (!P.air) return;
+              if (!B.air) return;
               const v = d.view();
               out.push({
                 bob: P.bob || 0,
