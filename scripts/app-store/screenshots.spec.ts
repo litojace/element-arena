@@ -3,7 +3,7 @@
  * the iPhone and iPad sizes App Store Connect asks for, then laid out as a
  * marketing set (docs/app-store-screenshots.md): a big headline, a
  * background in the shot's own colour with rays, the game screen tilted in
- * an ink frame, and a champion breaking out of it.
+ * its device, and two champions as stickers beside it.
  *
  *   npx playwright test --config scripts/app-store/playwright.config.ts
  *
@@ -15,6 +15,7 @@
 import { test } from "@playwright/test";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { SHOTS, page } from "./compose";
+import { SHOTS_V7, pageV7 } from "../store-art/v7/shots";
 import { decodePng } from "../../tests/visual/png";
 import { assertNoFontFallback } from "../../tests/visual/font-fallback";
 import {
@@ -180,6 +181,16 @@ async function captureScene(browser: any, device: Device, scene: Scene) {
   }
 }
 
+/**
+ * The frame round each screen: v7, the sticker squad (owner's pick, 9 Dec;
+ * store-art/v7/shots.ts). STYLE=v4 lays out the earlier panorama set
+ * (compose.ts) instead. Both use the same nine scenes in the same order.
+ */
+const V4 = process.env.STYLE === "v4";
+const layout = V4 ? page : pageV7;
+if (SHOTS.map((s) => s.scene).join() !== SHOTS_V7.map((s) => s.scene).join())
+  throw new Error("the v7 shots must use the same scenes, in order");
+
 const only = process.env.SCENES?.split(",");
 const devices = process.env.DEVICES?.split(",");
 for (const device of DEVICES.filter(
@@ -206,7 +217,7 @@ for (const device of DEVICES.filter(
       try {
         const sheet = await framing.newPage();
         await sheet.setContent(
-          page({
+          layout({
             shot: `data:image/png;base64,${capture.toString("base64")}`,
             width,
             height,
@@ -217,8 +228,9 @@ for (const device of DEVICES.filter(
           }),
         );
         await sheet.evaluate(() => document.fonts.ready);
-        // The headline, kickers and stickers: every letter in Anton or
-        // Archivo (the wordmark's tagline in Barlow), none in a fallback font (font-fallback.ts).
+        // The headline and kicker: every letter in Anton (v4: Archivo
+        // bubbles, the wordmark's tagline in Barlow), none in a fallback
+        // font (font-fallback.ts).
         await assertNoFontFallback(sheet, `${device.name} ${file}`);
         mkdirSync(`${OUT}/${device.name}`, { recursive: true });
         // JPEG: no alpha channel, as App Store Connect asks.

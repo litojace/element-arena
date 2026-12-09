@@ -1,5 +1,5 @@
 /**
- * Shared pieces for the v7 store-art directions (directions.ts): the
+ * Shared pieces for the v7 store art (key-art.ts, shots.ts): the
  * game's tokens and fonts, a champion drawn from creatureSvg at any size,
  * and Apple's canvases with their art safe areas.
  */
@@ -26,27 +26,12 @@ export const px = (v: number) => `${Math.round(v)}px`;
 
 export type Rect = { x: number; y: number; w: number; h: number };
 export type Format = {
-  name: "header" | "search";
+  name: string;
   width: number;
   height: number;
   /** Apple's art safe area (Creative assets specifications, read 8 Dec 2026). */
   safe: Rect;
 };
-export const FORMATS: Format[] = [
-  {
-    name: "header",
-    width: 3840,
-    height: 1646,
-    safe: { x: 1097, y: 493, w: 1646, h: 661 },
-  },
-  {
-    name: "search",
-    width: 3840,
-    height: 2560,
-    safe: { x: 836, y: 765, w: 2168, h: 1030 },
-  },
-];
-
 const b64 = (path: string) => readFileSync(path).toString("base64");
 const LATIN_RANGE =
   "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD";

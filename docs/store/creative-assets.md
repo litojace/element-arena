@@ -5,17 +5,47 @@ Key art for the App Store's product page **header** and **search results**
 without them the App Store shows the screenshots
 ([app-store-screenshots.md](../app-store-screenshots.md)) as before.
 
-The owner picked **v4** (8 Dec): Astrabun vs Pangrove on Bamboo Dojo, in
-the header and search sizes. The other options are not kept as files; the
-generator still draws each of them (below).
+The owner picked **v7, the sticker squad** (9 Dec), after asking for the
+header and search art "in a different way, inspired by famous games": all
+18 champions as die-cut stickers (the game's ink rim, then a cream edge)
+on one bright field, Voltkit in the middle on a gold burst. The lessons
+taken from the big games' store pages are composition only (big
+characters looking at you, one clear hero, a clean graded field); every
+champion, colour and line is the game's own.
 
 | File                                                               | Where it goes        |
 | ------------------------------------------------------------------ | -------------------- |
-| [header-3840x1646-v4.png](creative-assets/header-3840x1646-v4.png) | Header (21:9)        |
-| [search-3840x2560-v4.png](creative-assets/search-3840x2560-v4.png) | Search results (3:2) |
+| [header-3840x1646-v7.png](creative-assets/header-3840x1646-v7.png) | Header (21:9)        |
+| [search-3840x2560-v7.png](creative-assets/search-3840x2560-v7.png) | Search results (3:2) |
 
-There is no universal file for v4, so the two slots each get their own
-file, and "Use header asset in search results" stays unticked.
+There is no universal file for v7, so the two slots each get their own
+file, and "Use header asset in search results" stays unticked. The
+screenshots use the same sticker frame
+([app-store-screenshots.md](../app-store-screenshots.md)).
+
+## What is in the picture (v7)
+
+Drawn in vectors from the game's own art (`scripts/store-art/v7/`:
+`key-art.ts`, `kit.ts`), so it is sharp at 4K: champions from
+`creatureSvg` with their 0.8 outline, colours from the tokens (`--el-aura`
+and `--el-water` for the field, `--gold` for the floor and the burst,
+`--paper` for the sticker edge, `--ink`).
+
+- **In the safe area:** Voltkit (Electric), arms open, on the burst, with
+  Cindrake and Astrabun either side and Tidefin, Mystowl, Lumoth and
+  Auralynx behind.
+- **Round them, in the auxiliary art:** the rest of the roster in rows,
+  bigger towards the front. The header shows all 18 (`FIGHTER_IDS`); the
+  search art, which is narrower, shows 11.
+- **No champion is cut by the canvas:** one whose sticker would cross the
+  edge is left out of that placement. Stars keep clear of the edges too.
+- **No words and no logo:** the App Store lays the app's name, icon and
+  Get button over these slots itself.
+
+The pick before it, **v4** (8 Dec: Astrabun vs Pangrove on Bamboo Dojo),
+stays in the folder. v6 (pairs sparring with the game's own skill effects)
+and two other v7 directions (nine element panels; Lumiwick's raid
+painting) were turned down and are not kept.
 
 ## Apple's specifications (read 8 Dec 2026)
 
@@ -44,7 +74,7 @@ from the best-practices page. Check the art in App Store Connect's
 **Preview** before submitting: it shows each placement on iPhone and iPad
 in both orientations.
 
-## The options the owner looked at
+## The earlier options
 
 - **v1:** Poster backdrop, nine champions in element rings, flat comet shots.
 - **v2 (default):** a clear duel on the real Lily Marsh court
@@ -80,7 +110,7 @@ Astrabun also winds its hammer up behind its head. In v4, Pangrove thrusts
 both arms forward to cast (the owner saw the first v4 with its arm lying
 across its face: the lunge's raised arm was made for Tidefin's fin-blade).
 
-## What is in the picture (v1)
+## What was in the picture (v1)
 
 Drawn from the game's own art, in vectors, so it is sharp at 5K:
 champions from `creatureSvg` (through `scripts/app-store/compose.ts`, the
@@ -104,11 +134,11 @@ element from `CHARACTERS`.
 ## Making them again
 
 ```bash
-npx tsx scripts/store-art/creative-assets.ts            # v4, the pick (header and search)
+npx tsx scripts/store-art/creative-assets.ts            # v7, the pick (header and search)
+npx tsx scripts/store-art/creative-assets.ts header     # one
+ART=v4 npx tsx scripts/store-art/creative-assets.ts     # v4, the pick before
 ART=v2 npx tsx scripts/store-art/creative-assets.ts     # v2, all three sizes
 ART=v1 npx tsx scripts/store-art/creative-assets.ts     # v1
-ART=v3,v5 npx tsx scripts/store-art/creative-assets.ts  # the other options
-npx tsx scripts/store-art/creative-assets.ts header     # one
 GUIDES=1 OUT_DIR=/tmp/ca npx tsx scripts/store-art/creative-assets.ts   # with Apple's safe area drawn on
 ```
 
@@ -120,9 +150,9 @@ In a cloud container, add
 App Store Connect → Apps → TussleTails: Live Battles → the iOS version in the sidebar →
 **Product Page Information** → the **Header and Search Results** tab:
 
-1. **Header**: drag `header-3840x1646-v4.png` in (or **Browse Assets**),
+1. **Header**: drag `header-3840x1646-v7.png` in (or **Browse Assets**),
    **Save**. Leave **Use header asset in search results** unticked.
-2. **Search Results**: drag `search-3840x2560-v4.png` in, **Save**.
+2. **Search Results**: drag `search-3840x2560-v7.png` in, **Save**.
 3. **Preview** to see it on iPhone and iPad, then submit with the version.
 
 Or upload them first to **Asset Library** (+ → **Upload Creative Assets**);
