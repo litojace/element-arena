@@ -28,11 +28,14 @@ export type PlayChoice = LobbyMode | "spire" | "room";
 /** The switch at the top: what you play alone, or with your party. */
 export type PlayTab = "solo" | "party";
 /**
- * Roulette with a party of two or three (owner, 9 Dec 2026): just the
- * friends (two play a 1v1, three a Free-for-all of three), or bots in the
- * seats left for a Free-for-all of four.
+ * Roulette with a party of two or three, or Free-for-all with three (owner,
+ * 9 Dec 2026): just the friends (Roulette: two play a 1v1, three a
+ * Free-for-all of three), or bots in the seats left for a Free-for-all of
+ * four.
  */
 export type RouletteSeats = "us" | "bots";
+/** The modes that ask "Just us, or bots?". */
+type SeatsMode = "roulette" | "ffa";
 
 export interface PlayModesOptions {
   /** Your fighter, on the cards that show you. */
@@ -75,9 +78,15 @@ interface BigCard {
   isNew?: boolean;
 }
 
-/** Roulette asks "Just us, or bots?" first: a party of two or three. */
-export const roulettePicksSeats = (partySize: number) =>
-  partySize === 2 || partySize === 3;
+/**
+ * Whether a tap on this card asks "Just us, or bots?" first: Roulette with
+ * a party of two or three; Free-for-all with three (two can only play it
+ * with bots, so their tap goes straight in: just two is the Duel card).
+ */
+export const asksSeats = (choice: PlayChoice, partySize: number) =>
+  choice === "roulette"
+    ? partySize === 2 || partySize === 3
+    : choice === "ffa" && partySize === 3;
 
 /** The PvP cards, alone or in a party (a party plays rooms, not searches). */
 function bigCards(tab: PlayTab, partySize: number): BigCard[] {
@@ -108,7 +117,11 @@ function bigCards(tab: PlayTab, partySize: number): BigCard[] {
     {
       id: "ffa",
       name: t("hub.modes.ffa"),
-      line: party ? t("hub.modes.ffa.party") : t("hub.modes.ffa.line"),
+      line: !party
+        ? t("hub.modes.ffa.line")
+        : partySize === 2
+          ? t("hub.modes.ffa.party2")
+          : t("hub.modes.ffa.party"),
       tags: [t("hub.modes.tag.4"), t("hub.modes.tag.pick")],
       field: "var(--mode-ffa)",
     },
@@ -226,8 +239,9 @@ const note = (
   line: string,
   action: string,
   kicker = "",
+  field = "",
 ) =>
-  `<section class="pm-note" data-note="${kind}">${kicker ? `<span class="pm-note-kicker">${esc(kicker)}</span>` : ""}<b class="pm-note-title">${esc(title)}</b><p class="pm-note-line">${esc(line)}</p>${action}</section>`;
+  `<section class="pm-note" data-note="${kind}"${field ? ` style="--pm-mode:${field}"` : ""}>${kicker ? `<span class="pm-note-kicker">${esc(kicker)}</span>` : ""}<b class="pm-note-title">${esc(title)}</b><p class="pm-note-line">${esc(line)}</p>${action}</section>`;
 
 /** What one tab lists: the cards, then the row under them. */
 export function playModesBody(o: PlayModesOptions, tab: PlayTab) {
@@ -297,22 +311,27 @@ export function playModesBody(o: PlayModesOptions, tab: PlayTab) {
 }
 
 /**
- * Roulette in a party of two or three: "Just us, or bots?" in the cards'
- * place (built as the Party tab's Invite note). Just us is gold, the main
- * action and the default (what friends ask for); Fill with bots wears the
- * bots' colour (--mode-bots, as Vs AI's tile). The × closes, as anywhere.
+ * "Just us, or bots?" in the cards' place (built as the Party tab's Invite
+ * note), for Roulette with two or three and Free-for-all with three. Just
+ * us is gold, the main action and the default (what friends ask for); Fill
+ * with bots wears the bots' colour (--mode-bots, as Vs AI's tile). The
+ * panel's kicker and top edge carry the mode's own colour. The × closes, as
+ * anywhere.
  */
-export function rouletteSeatsMarkup(partySize: number) {
+export function seatsMarkup(mode: SeatsMode, partySize: number) {
   return note(
-    "roulette",
+    mode,
     t("hub.modes.roulette.ask.title"),
     t(
-      partySize === 2
-        ? "hub.modes.roulette.ask.two"
-        : "hub.modes.roulette.ask.three",
+      mode === "ffa"
+        ? "hub.modes.ffa.ask.three"
+        : partySize === 2
+          ? "hub.modes.roulette.ask.two"
+          : "hub.modes.roulette.ask.three",
     ),
     `<span class="pm-note-acts"><button type="button" class="pm-note-act is-us" data-play-seats="us">${menuIcon("friends")}<span>${esc(t("hub.modes.roulette.us"))}</span></button><button type="button" class="pm-note-act is-bots" data-play-seats="bots">${menuIcon("bot")}<span>${esc(t("hub.modes.roulette.bots"))}</span></button></span>`,
-    t("hub.modes.roulette"),
+    t(mode === "ffa" ? "hub.modes.ffa" : "hub.modes.roulette"),
+    `var(--mode-${mode})`,
   );
 }
 
@@ -367,11 +386,9 @@ export function openPlayModes(o: PlayModesOptions): PlayModesHandle {
     const seats = target.closest<HTMLElement>("[data-play-seats]");
     if (seats) {
       close(true);
-      return o.onPick(
-        "roulette",
-        tab,
-        seats.dataset.playSeats as RouletteSeats,
-      );
+      const mode = seats.closest<HTMLElement>("[data-note]")!.dataset
+        .note as SeatsMode;
+      return o.onPick(mode, tab, seats.dataset.playSeats as RouletteSeats);
     }
     const pick = target.closest<HTMLElement>("[data-play]");
     if (!pick) return;
@@ -384,15 +401,12 @@ export function openPlayModes(o: PlayModesOptions): PlayModesHandle {
       pick.classList.add("is-nope");
       return;
     }
-    // Roulette with two or three friends: just them, or bots? Asked in
-    // the cards' place, Just us first under the finger.
-    if (
-      choice === "roulette" &&
-      tab === "party" &&
-      roulettePicksSeats(o.partySize)
-    ) {
+    // Roulette with two or three friends, Free-for-all with three: just
+    // them, or bots? Asked in the cards' place, Just us first under the
+    // finger.
+    if (tab === "party" && asksSeats(choice, o.partySize)) {
       const body = layer.querySelector<HTMLElement>(".pm-body")!;
-      body.innerHTML = rouletteSeatsMarkup(o.partySize);
+      body.innerHTML = seatsMarkup(choice as SeatsMode, o.partySize);
       body
         .querySelector<HTMLElement>("[data-play-seats='us']")
         ?.focus({ preventScroll: true });

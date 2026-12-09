@@ -327,10 +327,10 @@ function sides(d: RoomData, pick?: PickRoomData) {
   const open = Array.from(
     { length: Math.max(0, max - others.length) },
     (_, k) =>
-      // Roulette with friends and bots: a bot sits here once everyone is
-      // ready ("Just us" has none: the seat waits for a friend, if any). A
-      // listed room keeps its open seats: anyone may take them first.
-      d.random && d.botsFill && !d.listed
+      // Roulette or a party's Free-for-all with bots: a bot sits here once
+      // everyone is ready ("Just us" has none: the seat waits for a friend,
+      // if any). A listed room keeps its open seats: anyone may take them.
+      d.botsFill && !d.listed
         ? botSeat()
         : openSeat(
             d.mode === "duel"

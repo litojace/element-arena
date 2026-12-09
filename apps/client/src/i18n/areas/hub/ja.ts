@@ -44,6 +44,9 @@ const lines: Lines<typeof hub> = {
   "hub.modes.ffa": "乱戦",
   "hub.modes.ffa.line": "全員が敵 · 空きはAI",
   "hub.modes.ffa.party": "3〜4人パーティでバトルロイヤル",
+  "hub.modes.ffa.party2": "2人＋AI2人でバトルロイヤル",
+  "hub.modes.ffa.ask.three":
+    "仲間だけ＝3人乱戦、キャラは自分で選ぶ。AIで埋める＝AIが1人入って4人に！",
   "hub.modes.roulette": "ルーレット",
   "hub.modes.roulette.line":
     "選ばなくてOK：毎ラウンドキャラがランダム。すぐ試合へ！",

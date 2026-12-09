@@ -44,6 +44,9 @@ const lines: Lines<typeof hub> = {
   "hub.modes.ffa": "Hỗn chiến",
   "hub.modes.ffa.line": "Ai cũng là đối thủ · bot lấp chỗ",
   "hub.modes.ffa.party": "Party 3–4 người, mạnh ai nấy đánh",
+  "hub.modes.ffa.party2": "Hai đứa mình + hai bot, mạnh ai nấy đánh",
+  "hub.modes.ffa.ask.three":
+    "Chỉ tụi mình = Hỗn chiến 3 người, tự chọn tướng. Thêm bot = một bot nhảy vào cho đủ bốn.",
   "hub.modes.roulette": "Quay tướng",
   "hub.modes.roulette.line":
     "Khỏi chọn: mỗi hiệp một tướng ngẫu nhiên. Vào trận luôn!",

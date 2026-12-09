@@ -44,6 +44,9 @@ const lines: Lines<typeof hub> = {
   "hub.modes.ffa": "Todos contra todos",
   "hub.modes.ffa.line": "Todos contra todos · con bots",
   "hub.modes.ffa.party": "Tu grupo de 3–4, cada quien a lo suyo",
+  "hub.modes.ffa.party2": "Vosotros dos + dos bots, cada quien a lo suyo",
+  "hub.modes.ffa.ask.three":
+    "Solo nosotros = un todos contra todos de 3, cada uno elige. Con bots = entra un bot para ser cuatro.",
   "hub.modes.roulette": "Ruleta",
   "hub.modes.roulette.line":
     "Sin elegir: un luchador al azar cada ronda. ¡Directo a jugar!",

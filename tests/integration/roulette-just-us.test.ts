@@ -291,3 +291,57 @@ it("Just us is only for a private Roulette room", async () => {
       JSON.stringify(data),
     ).toMatchObject({ ok: false });
 });
+
+// Free-for-all with a party (owner, 9 Dec 2026): two friends play it with
+// two bots (just two is a duel); three choose Just us (today's three) or a
+// bot in the fourth seat. With bots it is a bot match, as any bot-filled
+// Free-for-all: no rank moves, the bot match's pay.
+it("a party of two, Free-for-all: two bots take the empty seats at Ready", async () => {
+  const { code, everyone, states } = await rouletteRoom(2, {
+    mode: "ffa",
+    fill: true,
+  });
+  const arena = server.rooms.get(code)!;
+  await expect
+    .poll(() => states.at(-1))
+    .toMatchObject({ botsFill: true, unranked: true });
+  await emit(everyone[0], "ready");
+  expect(arena.bots.size).toBe(0);
+  await emit(everyone[1], "ready");
+  expect(arena.players).toHaveLength(4);
+  expect(arena.bots.size).toBe(2);
+  expect(arena.mode).toBe("ffa");
+  expect(arena.rule("random")).toBe(false);
+  expect(arena.phase).not.toBe("lobby");
+  // Everyone on their own side (no team set by the 2v2's seating).
+  expect(new Set(arena.players.map((p) => arena.teamOf(p))).size).toBe(4);
+});
+
+it("a party of three, Free-for-all with bots: one bot, and the match pays as a bot match", async () => {
+  const { code, everyone } = await rouletteRoom(3, { mode: "ffa", fill: true });
+  const arena = server.rooms.get(code)!;
+  for (const s of everyone) await emit(s, "ready");
+  expect(arena.players).toHaveLength(4);
+  expect(arena.bots.size).toBe(1);
+  expect(new Set(arena.players.map((p) => arena.teamOf(p))).size).toBe(4);
+  arena.playTime = 60;
+  finish(code);
+  server.broadcast(arena);
+  await expect.poll(() => receipts.length).toBeGreaterThan(0);
+  const match = receipts.find((r) => r.kind === "match");
+  for (const p of match.players) {
+    expect(p.vsPeople).toBe(false);
+    expect(p.botLevel).toBe("hard");
+  }
+});
+
+it("a party of three, Free-for-all, Just us: three players, no bots, as before", async () => {
+  const { code, everyone, states } = await rouletteRoom(3, { mode: "ffa" });
+  const arena = server.rooms.get(code)!;
+  await expect.poll(() => states.length).toBeGreaterThan(0);
+  expect(states.at(-1).botsFill).toBeUndefined();
+  for (const s of everyone) await emit(s, "ready");
+  expect(arena.bots.size).toBe(0);
+  expect(arena.players).toHaveLength(3);
+  expect(arena.phase).not.toBe("lobby");
+});
