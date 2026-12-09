@@ -47,6 +47,7 @@ import { PetRoam, stroll } from "./pet-roam";
 import { PET_FOLLOW_SCALE, PetGait, petLift, trickLift } from "./pet-gait";
 export { preparePets } from "./pet-paint";
 import { addCanvasTexture } from "../canvas-texture";
+import { reducedMotion } from "../reduced-motion";
 
 /**
  * The pet's box in world px (the art's 100 units). The drawn pet fills
@@ -202,6 +203,20 @@ export class PetFollower {
   }
   /** While painting (or a failed paint's pause before trying again). */
   private waiting = false;
+  /** Paints that failed: after two, the battle stops waiting for this pet. */
+  private fails = 0;
+  /**
+   * Nothing more of this pet to make: its picture and its parts are
+   * textures (or their painting kept failing). A match's loading screen
+   * waits for it, so no pet is painted or uploaded in the fight.
+   */
+  get ready() {
+    return (
+      this.fails >= 2 ||
+      (!!this.image && (!this.partsAsked || this.partsSettled))
+    );
+  }
+  private partsSettled = false;
   /**
    * Its picture: at once if the game has it, else once painted. Not tied to
    * the scene having finished starting (a room's first snapshot can come
@@ -215,6 +230,7 @@ export class PetFollower {
     void paintPetViews(this.skin).then((canvases) => {
       if (this.destroyed) return;
       if (!canvases) {
+        this.fails++;
         setTimeout(() => {
           this.waiting = false;
         }, 1000);
@@ -242,6 +258,11 @@ export class PetFollower {
       .image(0, 0, this.keyOf((this.texView = this.view)))
       .setOrigin(0.5, 0.92)
       .setVisible(false);
+    // Its parts with it, while the battle loads: they used to be made on
+    // the first frame the battle had room for them, which on a phone that
+    // starts at Low is the moment Auto steps up, mid-fight. (Never with
+    // Reduce motion: there the one picture is all it is drawn with.)
+    if (!this.partsAsked && !reducedMotion()) this.loadParts();
   }
   hide() {
     this.drawn = false;
@@ -255,6 +276,7 @@ export class PetFollower {
   private loadParts() {
     this.partsAsked = true;
     void paintPetParts(this.skin).then((parts) => {
+      this.partsSettled = true;
       if (this.destroyed || !parts || !this.scene.sys?.game) return;
       // Every view's parts at once: a turn mid-fight loads nothing.
       for (const view of PET_VIEWS)

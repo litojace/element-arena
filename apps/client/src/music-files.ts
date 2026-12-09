@@ -57,6 +57,8 @@ export class MusicLibrary {
   private bytes = new Map<MusicTheme, Promise<ArrayBuffer>>();
   private decoding = new Map<MusicTheme, Promise<AudioBuffer | undefined>>();
   private buffers = new Map<MusicTheme, AudioBuffer>();
+  /** Recordings whose last load failed (tried again next time). */
+  private failed = new Set<MusicTheme>();
   /** Set when the browser can't decode the recordings. */
   private undecodable = false;
   constructor(private fetcher: MusicFetcher = fetchBytes) {}
@@ -101,12 +103,25 @@ export class MusicLibrary {
         this.keep(theme, buffer);
         return buffer;
       })
-      .catch(() => undefined)
+      .catch(() => {
+        // Not coming this time (a failed download): the synthesized tune
+        // plays, and nothing waits for it (settled).
+        this.failed.add(theme);
+        return undefined;
+      })
       .finally(() => this.decoding.delete(theme));
     this.decoding.set(theme, decoding);
     return decoding;
   }
+  /**
+   * Nothing more to wait for: the recording is decoded, or it isn't coming
+   * (recordings off, or its last download or decode failed).
+   */
+  settled(theme: MusicTheme) {
+    return this.buffers.has(theme) || !this.on || this.failed.has(theme);
+  }
   private keep(theme: MusicTheme, buffer: AudioBuffer) {
+    this.failed.delete(theme);
     if (theme !== "lobby" && !isResultTheme(theme))
       for (const other of [...this.buffers.keys()])
         if (other !== "lobby" && !isResultTheme(other))

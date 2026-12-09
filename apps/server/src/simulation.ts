@@ -1089,6 +1089,7 @@ export class Arena {
    * Everyone who lost the round (not on `wonTeam`) gets an extra choice.
    */
   offerRites(wonTeam: Team | null) {
+    let dealt = false;
     for (const p of this.players) {
       if (p.out) continue;
       const extra =
@@ -1103,9 +1104,11 @@ export class Arena {
         extra,
       );
       p.riteOffer = offer.length ? offer : undefined;
+      if (p.riteOffer) dealt = true;
       if (p.riteOffer && this.bots.has(p.id))
         this.pickRite(p.id, this.botRite(p, p.riteOffer));
     }
+    return dealt;
   }
   /** A bot's pick: by difficulty (see chooseRite). */
   botRite(p: Fighter, offer: string[]) {
@@ -4673,7 +4676,11 @@ export class Arena {
       this.deadline = this.time + RULES.intermission;
       if (!this.practice && !this.rule("random")) {
         this.deadline = this.time + RITE_RULES.seconds;
-        this.offerRites(team);
+        // Every rite already taken (a long free-for-all): nothing to wait
+        // for, so the next round comes after a short break (owner, 9 Dec:
+        // "nếu đã hết rites để chọn thì chắc cho chờ 3s").
+        if (!this.offerRites(team))
+          this.deadline = this.time + RITE_RULES.noneLeftSeconds;
       }
     }
   }
