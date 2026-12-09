@@ -107,6 +107,34 @@ describe("rites", () => {
     b.pickRite(q2.id, q2.riteOffer![0]);
     expect(b.deadline - b.time).toBeCloseTo(RITE_RULES.minSeconds);
   });
+  it("moves on after a short break once nobody has a rite left", () => {
+    const { arena, p, q } = duel();
+    // Every minor and one major taken: nothing more is ever offered.
+    for (const f of [p, q])
+      f.rites = RITES.filter(
+        (r) => r.fighter === f.character && r.tier === "minor",
+      )
+        .map((r) => r.id)
+        .concat(
+          RITES.find((r) => r.fighter === f.character && r.tier === "major")!
+            .id,
+        );
+    arena.round = 6;
+    arena.endRound(0);
+    expect(arena.phase).toBe("intermission");
+    expect(p.riteOffer).toBeUndefined();
+    expect(q.riteOffer).toBeUndefined();
+    expect(arena.deadline - arena.time).toBeCloseTo(RITE_RULES.noneLeftSeconds);
+    for (let i = 0; i < 30 * (RITE_RULES.noneLeftSeconds + 0.2); i++)
+      arena.tick();
+    expect(arena.phase).not.toBe("intermission");
+    // While someone still has a choice, the break waits for it as before.
+    const { arena: b, p: p2 } = duel();
+    p2.rites = [];
+    b.round = 6;
+    b.endRound(0);
+    expect(b.deadline - b.time).toBeCloseTo(RITE_RULES.seconds);
+  });
   it("bots choose immediately, and rites reset for a new match", () => {
     const { arena, p, q } = duel();
     arena.bots.set(q.id, new BotBrain(q.id, "normal", 3));

@@ -3981,6 +3981,8 @@ export const RITE_RULES = {
   seconds: 12,
   /** Never shorter than this after a round ends, so the result can be read. */
   minSeconds: 2.5,
+  /** The break when nobody has a rite left to choose (all six taken). */
+  noneLeftSeconds: 3,
   choices: 3,
   /** The side that lost the round sees one extra choice. */
   comebackChoices: 1,
