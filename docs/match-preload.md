@@ -89,12 +89,17 @@ all-fighter Skin, no Shop skin, and a pet. While the fight runs it counts:
 - files fetched,
 - audio decoded,
 
-and all four must be none, in a duel, a 2v2, a free-for-all and a raid
-(Cragmuff, kept in its first chapter). On `main` before the change it
-fails in each PvP mode with the 36 restyled layers. Not in it: the Spire
-and practice (they use the same scene, loading screen and fighters; the
-Spire's own floors have `spire-court.spec.ts`, and practice's cover has
-`battle-cover.spec.ts`).
+and all four must be none, in a duel, a 2v2, a free-for-all, a raid
+(Cragmuff, kept in its first chapter), a practice room and a Spire climb.
+On `main` before the change it fails in each PvP mode with the 36 restyled
+layers.
+
+The Spire's is a climb of two floors (two climbers; the first floor's
+Echoes fall four seconds in, everyone takes a blessing, the second floor
+is fought). The second floor's sky and court are the only textures made,
+and only between the floors, with the first cleared and no fight on.
+Measured 8 Dec, on this container: nothing made, read back, fetched or
+decoded in either floor's fight, nor in practice.
 
 `tests/visual/match-flow-budget.spec.ts` (fighter art, layout reads, the
 scene's size), `battle-preload.spec.ts` and `battle-loading.spec.ts` hold
