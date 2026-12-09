@@ -404,6 +404,7 @@ import {
   remembersSession,
 } from "./accounts";
 import { canvasBody } from "./canvas-fonts";
+import { frameTime } from "./frame-time";
 import { framedAvatar, identityPortrait, portraitAvatar } from "./portraits";
 import {
   calloutX,
@@ -7839,6 +7840,8 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
   aimPoint = { x: 800, y: 450 };
   /** Presentation clock (ms): pauses during hit-stop; rigs and auras use it. */
   feelClock = 0;
+  /** performance.now() at the last frame (frame-time.ts; 0 before the first). */
+  lastFrameAt = 0;
   /** Your own fighter is low on health (low-health.ts), kept between frames. */
   lowHealth = false;
   /** performance.now() until which fighters freeze (hit-stop). */
@@ -10053,7 +10056,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       });
     }
   }
-  update(_time: number, delta: number) {
+  update(_time: number, smoothed: number) {
     // Art found blank goes first, so its fighter is asked for again below.
     this.runArtChecks(performance.now());
     // A fighter still loading is drawn as a stand-in (readyRig) while its
@@ -10069,6 +10072,11 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       reportBattleLoad(sceneFighters(state).length);
     }
     const feelNow = performance.now();
+    // The time this frame really covers, not Phaser's smoothed delta
+    // (frame-time.ts: it reads 16.7 ms for 120 frames after every start,
+    // focus and return, however slow the phone).
+    const delta = frameTime(feelNow, this.lastFrameAt, smoothed);
+    this.lastFrameAt = feelNow;
     this.applyBattleQuality(feelNow);
     const stopped = feelNow < this.stopUntil;
     if (!stopped) this.feelClock += delta;

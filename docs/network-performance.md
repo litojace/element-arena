@@ -1703,6 +1703,59 @@ at 60 and 120 Hz or after a sleep), `tests/unit/plaza-predict.test.ts`
 (standing still, a pixel is eased in and the easing ends) and
 `tests/visual/plaza-rubber-band.spec.ts`.
 
+### 26. Battle frames cover the time that passed (9 Dec 2026)
+
+`court-apron.spec.ts` ("phone camera keeps a corner fighter clear of the
+controls") failed once on a slow CI runner and passed on retry: 20 s after a
+snapshot put the fighter in a corner, the scene still hadn't drawn it there.
+In this container the same step takes 0.15-0.45 s, and 1.3 s with the CPU
+throttled six times, so it was not plain slowness.
+
+The battle scene eased everything by the `delta` Phaser hands `update`: where
+a fighter is drawn (`1 - exp(-delta / 30)` a frame), both cameras, the rigs'
+and pets' animation clock (`feelClock`). That delta is smoothed, and for the
+120 frames after Phaser's loop starts, the window gets focus or the page
+comes back (`TimeStep.resetDelta`, its "cool down"), it is never more than a
+60 fps frame's 16.7 ms, however long the frame took. A page just opened, as
+every test's is, sits inside those 120 frames.
+
+| Frames forced this far apart | Frames until the fighter is drawn at its new spot | Seconds |
+| ---------------------------- | ------------------------------------------------- | ------- |
+| 183 ms                       | 14                                                | 2.4     |
+| 433 ms                       | 15                                                | 6.1     |
+| 1.5 s (a starved CI runner)  | 13                                                | 18.4    |
+
+The number of frames is the same whatever they cost; only the seconds grow,
+up to the spec's 20.
+
+For players it is slow motion on a slow phone. With frames 67-83 ms apart in
+Chromium, Phaser's delta read 16.7 for 120 frames, nine seconds, then 76.7.
+At 30 fps that is the first four seconds of the first battle, and of every
+return to the app, at half speed: your own fighter drawn trailing where it
+is, the camera easing late, walk cycles dragging. At 60 fps nothing changes
+(a frame is 16.7 ms).
+
+**The change.** `ArenaScene.update` takes the time that really passed since
+the frame before (`apps/client/src/frame-time.ts`, at most 250 ms a frame,
+so a loop that slept or a frame that hung doesn't throw an animation clock
+seconds on). Phaser's own tweens and scene timers still run on its delta.
+
+| Twelve frames about 230 ms apart, inside the cool down | Phaser's delta | Real frame time |
+| ------------------------------------------------------ | -------------- | --------------- |
+| Time the animation clock counted, of 2.77 s            | 0.20 s         | all of it       |
+| Frames until a moved fighter is drawn at its spot      | not in 12      | 3 or fewer      |
+
+(`tests/visual/battle-frame-time.spec.ts`, which holds frames 180 ms apart
+whatever the machine; the left column is the control, the scene on Phaser's
+delta again.) With frames a second apart, each corner of the court-apron
+test now ends in about 28 s, the camera's dozen frames included (it eases at
+most 100 ms a frame on purpose, `follow-camera.ts`); before, the first
+corner timed out or was judged with the camera half way. The spec now waits
+for the camera to stand still instead of a fixed 1.5 s.
+
+Not checked: a real phone. Not changed: Phaser's tweens (floating numbers,
+some UI) still slow down in those 120 frames on a slow phone.
+
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 
 All measurements were taken on one Linux container (Intel Xeon 2.8 GHz). The
