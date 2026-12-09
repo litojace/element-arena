@@ -2,7 +2,13 @@ import { expect, test, type Page } from "@playwright/test";
 import { RULES } from "../../packages/shared/src/index";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { PET_SKINS } from "../../packages/shared/src/pets";
-import { openHub, openPlayPanel, pushUntilBattle, createRoom } from "./helpers";
+import {
+  openHub,
+  openPlayPanel,
+  pushUntilBattle,
+  createRoom,
+  startPractice,
+} from "./helpers";
 
 /**
  * Nothing a match needs is made or fetched once its fight has started
@@ -24,8 +30,16 @@ import { openHub, openPlayPanel, pushUntilBattle, createRoom } from "./helpers";
  * game (but a floating label's own canvas), canvas read-backs
  * (getImageData, but the one pixel Phaser reads from each new canvas
  * texture), files fetched, and audio decoded.
+ *
+ * The Spire is a climb: its first floor is fought, cleared, and the second
+ * fought. The next floor's sky and court are painted once a floor is
+ * cleared, while its stairs are open and no fight is on (main.ts,
+ * updateBlocks: every floor of a climb at once would be a hundred MB of
+ * textures). Those two are the only things made, and only then.
  */
 const FIGHT_MS = 12_000;
+/** The Spire: a floor, the stairs, the cards and some of the next floor. */
+const CLIMB_MS = 24_000;
 const SKINS = LOOK_ITEMS.filter((i) => i.slot === "skin").map((i) => i.id);
 const PETS = [0, 13, 27, 44].map((i) => ({
   species: PET_SKINS[i].species,
@@ -85,11 +99,11 @@ async function instrument(page: Page) {
   });
 }
 
-type Mode = "ffa" | "duel" | "teams" | "raid";
+type Mode = "ffa" | "duel" | "teams" | "raid" | "spire" | "practice";
 /**
- * A room of the real Arena in its briefing (a PvP mode, or a raid on
- * Cragmuff), every fighter in an all-fighter Skin with a pet, and no Shop
- * skin.
+ * A room of the real Arena in its briefing (a PvP mode, a raid on Cragmuff,
+ * the Spire's first floor with two climbers) or a practice room, every
+ * fighter in an all-fighter Skin with a pet, and no Shop skin.
  */
 async function openMatch(page: Page, mode: Mode) {
   await page.evaluate(
@@ -97,7 +111,22 @@ async function openMatch(page: Page, mode: Mode) {
       const w = window as any;
       const m = await import("/rooms.ts");
       let a: any;
-      if (mode === "raid") {
+      if (mode === "spire" || mode === "practice") {
+        // The harness's own room (a real SpireArena in its briefing; the
+        // practice room with its target): its arena is the one whose
+        // snapshot the harness takes last.
+        const proto = m.Arena.prototype,
+          snapshot = proto.snapshot;
+        proto.snapshot = function (this: unknown, ...args: unknown[]) {
+          a = this;
+          return snapshot.apply(this, args);
+        };
+        if (mode === "spire")
+          w.__room("spire", { floor: 1, stage: "briefing", seats: 2 });
+        else w.__room("practice", { character: "pyranda" });
+        proto.snapshot = snapshot;
+        if (!a) throw new Error("the harness's arena wasn't found");
+      } else if (mode === "raid") {
         w.__room("raid", { boss: "grumblecrag" });
         a = m.createRaidArena("RAID42", "grumblecrag");
       } else {
@@ -105,9 +134,11 @@ async function openMatch(page: Page, mode: Mode) {
         a = new m.Arena("PVP123", mode);
       }
       const champions =
-        mode === "duel"
-          ? ["voltkit", "cindrake"]
-          : ["pyranda", "sunbara", "mystowl", "coilemur"];
+        mode === "spire" || mode === "practice"
+          ? []
+          : mode === "duel"
+            ? ["voltkit", "cindrake"]
+            : ["pyranda", "sunbara", "mystowl", "coilemur"];
       champions.forEach((c, i) =>
         a.add(i ? `p${i + 1}` : "me", `Player ${i + 1}`, c),
       );
@@ -116,7 +147,7 @@ async function openMatch(page: Page, mode: Mode) {
         p.raidLook = { skin: skins[(i * 2 + 1) % skins.length] };
         p.pet = pets[i % pets.length];
       });
-      a.start();
+      if (champions.length) a.start();
       // The boss stays in its first chapter (a chapter's own art is
       // another matter: the Storm Twins and Tidelotl repaint theirs).
       w.__bossHp = a.players.find((p: any) => p.raidBoss)?.hp;
@@ -127,12 +158,14 @@ async function openMatch(page: Page, mode: Mode) {
     { mode, skins: SKINS, pets: PETS },
   );
   await openPlayPanel(page);
-  await createRoom(page);
+  if (mode === "practice") await startPractice(page);
+  else await createRoom(page);
   await pushUntilBattle(page);
 }
 
-/** The loading screen has let go: "I'm ready" is no longer held. */
-async function loaded(page: Page) {
+/** The loading screen has let go: "I'm ready" is no longer held (a
+ * practice room: its cover is off). */
+async function loaded(page: Page, mode: Mode) {
   await page.evaluate((hz) => {
     const w = window as any;
     w.__brief = setInterval(() => {
@@ -140,6 +173,13 @@ async function loaded(page: Page) {
       w.__push();
     }, 1000 / hz);
   }, RULES.snapshot);
+  if (mode === "practice") {
+    await expect(page.locator("#arena-overlay")).not.toHaveClass(
+      /is-practice-loading/,
+      { timeout: 60_000 },
+    );
+    return;
+  }
   await expect(page.locator(".rv-load.is-loading")).toHaveCount(0, {
     timeout: 60_000,
   });
@@ -149,15 +189,21 @@ async function loaded(page: Page) {
 }
 
 /** Everyone runs in circles, aims round the court and casts everything. */
-async function fight(page: Page) {
+async function fight(page: Page, mode: Mode) {
   await page.evaluate(
-    async ({ tickHz, snapshotHz }) => {
+    async ({ tickHz, snapshotHz, mode }) => {
       const w = window as any;
       clearInterval(w.__brief);
       const m = await import("/rooms.ts");
       const a = w.__arena;
-      a.phase = "playing";
-      a.deadline = a.time + 1e6;
+      if (mode === "spire") {
+        // The climb's own start: everyone ready, the floor's Echoes come.
+        for (const p of a.heroes()) a.acknowledgeInstructions(p.id);
+        for (let i = 0; i < 600 && a.phase !== "playing"; i++) a.tick(1 / 30);
+      } else if (mode !== "practice") {
+        a.phase = "playing";
+        a.deadline = a.time + 1e6;
+      }
       let tick = 0;
       const step = () => {
         tick++;
@@ -166,7 +212,15 @@ async function fight(page: Page) {
             p.hp = w.__bossHp;
             return;
           }
+          // The Spire's first floor falls four seconds in; the next lasts.
+          if (p.echo && tick > 120 && a.raid.spire.floor === 1) {
+            p.hp = 0;
+            return;
+          }
           p.hp = Math.max(p.hp, 60);
+          // The Spire's Echoes fight on their own; so does the practice
+          // target.
+          if (p.echo || p.id.startsWith("target-")) return;
           p.ult = 100;
           // Round and round, one fighter each way: every facing, soon.
           const turn = (tick / 18) * (i % 2 ? -1 : 1) + i;
@@ -186,6 +240,17 @@ async function fight(page: Page) {
                   : -1,
           });
         });
+        if (mode === "spire") {
+          const spire = a.raid.spire;
+          // The blessing cards: everyone takes the first.
+          if (a.phase === "intermission")
+            for (const h of a.heroes())
+              if (spire.offers[h.id]?.[0])
+                a.pickRite(h.id, spire.offers[h.id][0]);
+          // Between two floors: cleared (the stairs are open) or the cards.
+          w.__between = a.phase !== "playing" || spire.clearedAt !== undefined;
+          w.__floor = spire.floor;
+        }
         a.tick();
         if (tick % Math.round(tickHz / snapshotHz)) return;
         w.__snap = w.__pack();
@@ -202,19 +267,19 @@ async function fight(page: Page) {
         }
       }, 1000 / tickHz);
     },
-    { tickHz: RULES.tick, snapshotHz: RULES.snapshot },
+    { tickHz: RULES.tick, snapshotHz: RULES.snapshot, mode },
   );
 }
 
 /** What was made between `fight` taking hold and `ms` later. */
 async function madeDuring(page: Page, ms: number) {
-  await page.evaluate(() => {
+  await page.evaluate((BETWEEN) => {
     const w = window as any;
     w.__perfGame.textures.on("addtexture", (key: string) => {
-      if (w.__live) w.__made.textures.push(key);
+      if (w.__live) w.__made.textures.push(key + (w.__between ? BETWEEN : ""));
     });
     w.__live = true;
-  });
+  }, BETWEEN);
   await page.waitForTimeout(ms);
   return page.evaluate(() => {
     const w = window as any;
@@ -230,6 +295,10 @@ async function madeDuring(page: Page, ms: number) {
         decodes: number;
       },
       // What the fight had ready, for the report.
+      floor: w.__floor as number | undefined,
+      echoes: (w.__arena.players as { echo?: boolean; hp: number }[]).filter(
+        (p) => p.echo && p.hp > 0,
+      ).length,
       restyled: keys.filter((k) => /-colours:/.test(k)).length,
       pets: keys.filter((k) => k.startsWith("pet-")).length,
       facings: [
@@ -244,8 +313,17 @@ async function madeDuring(page: Page, ms: number) {
 }
 /** A floating label's own canvas (Phaser names it with a UUID). */
 const label = (key: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(key);
+/** Marks a texture made between two Spire floors (no fight on). */
+const BETWEEN = " (between floors)";
 
-for (const mode of ["ffa", "duel", "teams", "raid"] as const)
+for (const mode of [
+  "ffa",
+  "duel",
+  "teams",
+  "raid",
+  "spire",
+  "practice",
+] as const)
   test(`nothing is made or fetched once the fight has started (${mode})`, async ({
     browser,
   }) => {
@@ -261,17 +339,18 @@ for (const mode of ["ffa", "duel", "teams", "raid"] as const)
       await instrument(page);
       const errors = await openHub(page);
       await openMatch(page, mode);
-      await loaded(page);
-      await fight(page);
+      await loaded(page, mode);
+      await fight(page, mode);
       // The round starts (its countdown, the camera).
       await page.waitForTimeout(1500);
-      const r = await madeDuring(page, FIGHT_MS);
+      const r = await madeDuring(page, mode === "spire" ? CLIMB_MS : FIGHT_MS);
       console.log(
         "NOTHING_LOADS",
         mode,
         JSON.stringify({
           restyled: r.restyled,
           pets: r.pets,
+          ...(mode === "spire" ? { floor: r.floor, echoes: r.echoes } : {}),
           textures: r.made.textures.filter((k) => !label(k)),
           labels: r.made.textures.filter(label).length,
           reads: r.made.reads.length,
@@ -287,9 +366,19 @@ for (const mode of ["ffa", "duel", "teams", "raid"] as const)
         "labels shown",
       ).toBeGreaterThan(0);
       expect(
-        r.made.textures.filter((k) => !label(k)),
+        r.made.textures.filter((k) => !label(k)).sort(),
         "textures made in the fight",
-      ).toEqual([]);
+      ).toEqual(
+        mode === "spire"
+          ? // The second floor's own, painted while the stairs were open.
+            [`spire-court-1-2${BETWEEN}`, `spire-sky-1-2${BETWEEN}`]
+          : [],
+      );
+      if (mode === "spire") {
+        // It did climb: the second floor's Echoes are out, fighting.
+        expect(r.floor, "the Spire floor reached").toBe(2);
+        expect(r.echoes, "Echoes up on the second floor").toBeGreaterThan(0);
+      }
       expect(r.made.reads, "canvas read-backs in the fight").toEqual([]);
       expect(
         r.made.fetched.filter((u) => !/\/@vite\/|\/__/.test(u)),
