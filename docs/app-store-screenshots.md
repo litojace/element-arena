@@ -82,7 +82,8 @@ champions and holds the raid boss clear of the squad (`MOMENTS`), which the
 README's pictures never see. The browser emulates each device: its size in
 points at its scale, touch, and the safe-area insets. Each capture is then
 laid out by `scripts/app-store/compose.ts` with Poster's faces (Anton
-headlines, a Barlow Condensed kicker on a gold tag), the game's colour
+headlines, kickers, tags and stickers; Archivo in the speech bubbles; the
+wordmark keeps its own Barlow tagline), the game's colour
 tokens and its own art (`creatureSvg`, skins, `petSvgById`, the raid splash
 paintings). The App Store rounds the corners, so nothing that matters sits
 in them. The wordmark is `scripts/app-store/wordmark.svg` (owner, 8 Dec):

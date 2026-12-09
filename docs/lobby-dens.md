@@ -251,7 +251,13 @@ cho những DEN còn lại"), so the other seven are painted on their own.
   painted within it so it still sways. Whatever the Lobby moves or reads
   by its class (`.den-m`, a clock hand, `.den-rug` …) stays drawn; pieces
   too big (a whole wall, a floor) or too small (stars, a lit window) stay
-  drawn too, their ink thinned to the same warm line. Then a soft picture
+  drawn too, their ink thinned to the same warm line. Light stays drawn
+  too (a glow, a fire's warmth, a lamp's beam, a hologram: `url(#den-glow)`,
+  `den-fire`, `den-beam`, `den-holo`): painted, it took a prop's shade
+  inside its soft edge and cast a shadow on the wall, so the Treehouse's
+  string lights wore dark halos (owner, 8 Dec, "ánh sáng đen"). A clip
+  drawn beside the piece it clips goes with it into the picture (the owl
+  stood out of its knot hole when its clip was left behind). Then a soft picture
   on the wall (mottle, the room's falloff, each piece's shadow; none on the
   Rooftop's open sky) and one on the floor (mottle, the wall's foot in
   shade, each standing piece's cast shadow).
@@ -407,6 +413,10 @@ much as a full den.
   the coins or the player card closes its screen.
 - `tests/visual/lobby-dens.spec.ts`: the den behind the stage and the icon
   at four screen sizes. It also covers:
+  - the Treehouse, in its painted pixels: the bluebird's feet on its
+    branch (placed from the branch's curve, `TREE_BRANCH`), the owl inside
+    its hole (`TREE_HOLLOW`, the rim just past its edge is never the owl),
+    and every light brighter right round it than the wall farther out;
   - the sheet's states, choosing and buying;
   - a guest in the leader's den, and the icon folding away on the Plaza;
   - each den drawing and moving, and Reduce motion stopping them (a new

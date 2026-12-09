@@ -374,6 +374,19 @@ const isLive = (e: Element) =>
   (e.getAttribute("class") ?? "")
     .split(/\s+/)
     .some((k) => k && !STILL_CLASS.test(k));
+/**
+ * Light: a glow, a fire's warmth, a lamp's beam, a hologram (a gradient that
+ * fades to nothing). It stays drawn, as it is in ink: painting it gave it a
+ * prop's shade inside its soft edge and a shadow on the wall, so a lamp's
+ * warm glow turned into a dark blot (owner, 8 Dec, the Treehouse's string
+ * lights and firefly jars).
+ */
+const LIGHT = /^url\(#den-(glow|fire|beam|holo)\)$/;
+const isLight = (e: Element): boolean => {
+  if (LIGHT.test(e.getAttribute("fill") ?? "")) return true;
+  if (e.tagName.toLowerCase() !== "g" || !e.children.length) return false;
+  return Array.from(e.children).every(isLight);
+};
 const holdsLive = (e: Element) =>
   isLive(e) ||
   Array.from(e.querySelectorAll("[class], [data-bake]")).some(isLive);
@@ -445,7 +458,7 @@ export async function autoPaint(art: string, key: string, outdoor = false) {
       for (const e of Array.from(parent.children)) {
         const tag = e.tagName.toLowerCase();
         const t = top ?? e;
-        if (SKIP.test(tag)) {
+        if (SKIP.test(tag) || isLight(e)) {
           close();
           continue;
         }
@@ -497,9 +510,17 @@ export async function autoPaint(art: string, key: string, outdoor = false) {
 
     // Each run's shape on the page (for its shadow), then its picture.
     const shapes = runs.map((r) => mapBox(r.box, r.parent));
-    const defs = Array.from(svg.querySelectorAll(":scope > defs"))
-      .map((d) => d.outerHTML)
-      .join("");
+    // The drawing's defs, and every clip or mask drawn beside what it
+    // clips (the owl's knot hole): a piece painted without its clip spills
+    // past it (owner, 8 Dec: the owl stood out of its hole).
+    const defs =
+      Array.from(svg.querySelectorAll(":scope > defs"))
+        .map((d) => d.outerHTML)
+        .join("") +
+      Array.from(svg.querySelectorAll("clipPath, mask"))
+        .filter((e) => !e.closest("defs"))
+        .map((e) => e.outerHTML)
+        .join("");
     const vars = svg.getAttribute("style") ?? "";
     const colour = (k: string) =>
       vars.match(new RegExp(`--den-${k}:([^;]+)`))?.[1] ?? "#888";

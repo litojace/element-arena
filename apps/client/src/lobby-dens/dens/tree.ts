@@ -58,8 +58,57 @@ const dots = (pts: number[][], r: number) =>
 
 /** The round window's view and its drifting cloud, painted (paint/tree.ts). */
 export const TREE_VIEW: PaintRect = { x: 324, y: 194, w: 212, h: 212 };
-export const TREE_BIRD: PaintRect = { x: 450, y: 280, w: 66, h: 52 };
 export const TREE_CLOUD: PaintRect = { x: 404, y: 196, w: 100, h: 52 };
+
+/**
+ * The branch outside the window (a cubic: start, two handles, end), and the
+ * bluebird standing on it. The bird is placed from the branch, never by its
+ * own numbers (owner, 8 Dec: it hung off the branch, its legs down past
+ * it): its feet end on the branch's top, where it is painted thinnest
+ * (the painted pen is about 4 wide), so they grip it in ink and in paint.
+ */
+export const TREE_BRANCH = [
+  [540, 330],
+  [510, 334],
+  [484, 344],
+  [456, 364],
+] as const;
+/** A point on the branch's middle line, t from its start (0) to its end (1). */
+export function branchAt(t: number) {
+  const [a, b, c, d] = TREE_BRANCH,
+    u = 1 - t;
+  const at = (i: 0 | 1) =>
+    u * u * u * a[i] +
+    3 * u * u * t * b[i] +
+    3 * u * t * t * c[i] +
+    t * t * t * d[i];
+  return { x: at(0), y: at(1) };
+}
+/** How far above the branch's middle line the bird's feet end. */
+export const PERCH_LIFT = 1.5;
+/** Where the bird's feet meet the branch. */
+export const TREE_PERCH = (() => {
+  const p = branchAt(0.5);
+  return { x: n(p.x), y: n(p.y - PERCH_LIFT) };
+})();
+/** The painted bird (scenery.ts perched): its anchor and size. Its legs are
+ * at x 0 to 3 and end at y 9 of its own units, so their middle lands on the
+ * perch. */
+export const TREE_BIRD_AT = {
+  s: 1.1,
+  x: n(TREE_PERCH.x - 1.5 * 1.1),
+  y: n(TREE_PERCH.y - 9 * 1.1),
+};
+export const TREE_BIRD: PaintRect = {
+  x: Math.floor(TREE_BIRD_AT.x - 22),
+  y: Math.floor(TREE_BIRD_AT.y - 17),
+  w: 58,
+  h: 30,
+};
+
+/** The owl's knot hole in the trunk: the owl is drawn from its middle and
+ * clipped to it, so it always sits inside the rim. */
+export const TREE_HOLLOW = { cx: 1426, cy: 302, rx: 27, ry: 37 } as const;
 
 export default function tree() {
   const r = rng(3);
@@ -154,6 +203,8 @@ ${rungY.map((y) => `<rect x="156" y="${y}" width="102" height="13" rx="3" class=
   // The round window: a bolted frame, a cross, hills, a cloud and a bird.
   const cx = 430,
     cy = 300;
+  const [b0, b1, b2, b3] = TREE_BRANCH;
+  const branchD = `M${b0}C${b1} ${b2} ${b3}`;
   const view = `<clipPath id="den-tw"><circle cx="${cx}" cy="${cy}" r="104"/></clipPath><g clip-path="url(#den-tw)">
 <rect x="${cx - 106}" y="${cy - 106}" width="212" height="212" fill="url(#den-sky)"/>${paintSlot("view", TREE_VIEW)}${fallback("view", `<circle cx="378" cy="236" r="46" fill="url(#den-glow)"/><circle cx="378" cy="236" r="16" fill="${GOLD}" ${K} stroke-width="3"/>`)}
 <g ${moves("den-drift", -4)}>${fallback("cloud", `<path d="M420 232c-2-14 14-20 22-10 4-14 26-14 30 0 12-4 22 6 16 16h-62c-8 0-10-4-6-6Z" fill="#fff" ${K} stroke-width="3" stroke-linejoin="round"/>`)}${paintSlot("cloud", TREE_CLOUD)}</g>
@@ -162,9 +213,9 @@ ${fallback(
   `<path d="M320 334c34-26 66-24 96-12s62 8 86-6 30-8 40-2V410H320Z" fill="#a9dcb5" ${K} stroke-width="3"/><path d="M340 330c20-10 40-10 60-2" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="3"/>
 <path d="M320 360c10-20 36-22 48-6 12-20 40-20 52-2 12-18 38-18 50 2 12-14 32-12 42 4 8-8 18-8 30-2V410H320Z" fill="#6fb86a" ${K} stroke-width="3"/>`,
 )}
-<path d="M540 330c-30 4-56 14-84 34" fill="none" ${K} stroke-width="12" stroke-linecap="round"/><path d="M540 330c-30 4-56 14-84 34" fill="none" stroke="#7a5233" stroke-width="7" stroke-linecap="round"/>
+<path d="${branchD}" fill="none" ${K} stroke-width="12" stroke-linecap="round"/><path d="${branchD}" fill="none" stroke="#7a5233" stroke-width="7" stroke-linecap="round"/>
 ${leaf(500, 354, 0.55, LEAF[2])}${leaf(458, 376, 0.5, LEAF[1])}${leaf(514, 326, 0.45, LEAF[3])}
-<g><g transform="translate(12 24)">${fallback("bird", `<path d="M466 308c0-14 10-22 22-20 12 2 16 12 14 20-2 8-12 12-24 12-8 0-12-4-12-12Z" fill="#5aa9e6" ${K} stroke-width="3"/><path d="M472 312c4 6 16 8 24 2" fill="${PAPER}" ${K} stroke-width="2"/><path d="M466 304l-8 3 8 3" fill="${GOLD}" ${K} stroke-width="2" stroke-linejoin="round"/><circle cx="474" cy="300" r="2.6" fill="${INK}"/><path d="M496 302c6-2 12 0 14 4" fill="none" ${K} stroke-width="2.5"/><path d="M482 320v6M490 320v6" ${K} stroke-width="2"/>`)}${paintSlot("bird", TREE_BIRD)}</g></g>
+<g><g transform="translate(${n(TREE_PERCH.x - 486)} ${n(TREE_PERCH.y - 326)})">${fallback("bird", `<path d="M466 308c0-14 10-22 22-20 12 2 16 12 14 20-2 8-12 12-24 12-8 0-12-4-12-12Z" fill="#5aa9e6" ${K} stroke-width="3"/><path d="M472 312c4 6 16 8 24 2" fill="${PAPER}" ${K} stroke-width="2"/><path d="M466 304l-8 3 8 3" fill="${GOLD}" ${K} stroke-width="2" stroke-linejoin="round"/><circle cx="474" cy="300" r="2.6" fill="${INK}"/><path d="M496 302c6-2 12 0 14 4" fill="none" ${K} stroke-width="2.5"/><path d="M482 320v6M490 320v6" ${K} stroke-width="2"/>`)}</g>${paintSlot("bird", TREE_BIRD)}</g>
 <path d="M352 230l40-34M368 262l70-60" stroke="#fff" stroke-opacity=".38" stroke-width="8" stroke-linecap="round"/></g>`;
   const bolts = Array.from({ length: 8 }, (_, i) => [
     cx + Math.cos((i / 8) * 6.283 + 0.39) * 117,
@@ -246,15 +297,16 @@ ${view}<path d="M${cx} ${cy - 106}V${cy + 106}M${cx - 106} ${cy}H${cx + 106}" ${
     plates += `M${n(x)} ${n(y)}h${n(8 + r() * 10)}`;
   }
   const trunkD = `M1352 ${Y0}V0C1346 120 1356 300 1348 420C1344 450 1318 474 1262 490C1300 500 1346 496 1380 478C1390 486 1386 494 1378 500C1410 504 1440 498 1452 482C1460 478 1468 476 1476 476C1504 490 1540 494 1584 488C1532 476 1504 456 1502 420C1494 300 1504 120 1498 0V${Y0}Z`;
+  const H = TREE_HOLLOW;
   const trunk = `${shadow(1428, 484, 160, 14)}<path d="${trunkD}" fill="${BARK}" ${K} stroke-width="6" stroke-linejoin="round"/>
 <path d="M1468 ${Y0}V0C1474 120 1466 300 1472 420C1476 452 1500 474 1530 486C1550 490 1570 490 1584 488C1532 476 1504 456 1502 420C1494 300 1504 120 1498 0V${Y0}Z" fill="${INK}" opacity=".22"/><path d="M1368 ${Y0}V0C1364 120 1372 300 1366 430" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="12"/>
 <path d="${fiss}" fill="none" ${K} stroke-opacity=".38" stroke-width="3" stroke-linecap="round"/><path d="${plates}" ${K} stroke-opacity=".3" stroke-width="2.5" stroke-linecap="round"/>
 <path d="M1386 476C1392 462 1398 450 1400 436M1456 480C1468 468 1476 452 1478 436" fill="none" ${K} stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/><path d="M1350 456c-14 14-36 24-66 30M1416 478c-2 8-8 14-16 20" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linecap="round"/><path d="M1344 462c-6-14 8-24 20-16 6-8 20-4 20 6 4 10-4 14-14 14h-22c-2 0-4-2-4-4ZM1478 420c-2-12 10-18 18-12 4 8 2 18-6 20-6 2-12-2-12-8ZM1520 478c2-8 12-10 18-4 6-2 12 4 8 10Z" fill="#6fae5a" ${K} stroke-width="2.5"/>
 <g transform="translate(1546 484)"><path d="M-3 0v-14h6V0Z" fill="${PAPER}" ${K} stroke-width="2"/><path d="M-14 -12c0-10 6-15 14-15s14 5 14 15Z" fill="${HOT}" ${K} stroke-width="2.5"/><circle cx="-4" cy="-19" r="2.4" fill="${PAPER}"/></g><g transform="translate(1566 488)"><path d="M-2 0v-10h5V0Z" fill="${PAPER}" ${K} stroke-width="2"/><path d="M-10 -8c0-8 4-11 10-11s10 3 10 11Z" fill="#e8b27a" ${K} stroke-width="2.5"/></g>
 <path d="M1394 398c-6-10 6-18 12-8 6-10 18-2 12 8l-12 12Z" fill="none" stroke="#c9945f" stroke-width="4" stroke-linejoin="round"/><path d="M1394 398c-6-10 6-18 12-8 6-10 18-2 12 8l-12 12Z" fill="none" ${K} stroke-opacity=".5" stroke-width="1.5" stroke-linejoin="round"/>
-<ellipse cx="1426" cy="300" rx="36" ry="46" fill="#6b4528" ${K} stroke-width="4"/><ellipse cx="1426" cy="302" rx="27" ry="37" fill="#24160d"/>
-<clipPath id="den-th"><ellipse cx="1426" cy="302" rx="27" ry="37"/></clipPath><g clip-path="url(#den-th)"><path d="M1400 340c-2-30 8-48 26-48s28 18 26 48Z" fill="#a7845f" ${K} stroke-width="3"/><path d="M1404 296l4-12 8 8M1448 296l-4-12-8 8" fill="#a7845f" ${K} stroke-width="2.5" stroke-linejoin="round"/>
-<circle cx="1416" cy="308" r="9" fill="${PAPER}" ${K} stroke-width="2"/><circle cx="1436" cy="308" r="9" fill="${PAPER}" ${K} stroke-width="2"/><path d="M1411 309q5 4 10 0M1431 309q5 4 10 0" fill="none" ${K} stroke-width="2.4" stroke-linecap="round"/><path d="M1422 314l4 7 4-7Z" fill="${GOLD}" ${K} stroke-width="1.8" stroke-linejoin="round"/><path d="M1414 330c4 3 8 3 12 0 4 3 8 3 12 0" fill="none" ${K} stroke-opacity=".4" stroke-width="2"/></g>
+<g transform="translate(${H.cx} ${H.cy})"><ellipse cy="-2" rx="${H.rx + 9}" ry="${H.ry + 9}" fill="#6b4528" ${K} stroke-width="4"/><ellipse rx="${H.rx}" ry="${H.ry}" fill="#24160d"/>
+<clipPath id="den-th"><ellipse rx="${H.rx}" ry="${H.ry}"/></clipPath><g clip-path="url(#den-th)"><path d="M-26 38c-2-30 8-48 26-48s28 18 26 48Z" fill="#a7845f" ${K} stroke-width="3"/><path d="M-22 -6l4-12 8 8M22 -6l-4-12-8 8" fill="#a7845f" ${K} stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="-10" cy="6" r="9" fill="${PAPER}" ${K} stroke-width="2"/><circle cx="10" cy="6" r="9" fill="${PAPER}" ${K} stroke-width="2"/><path d="M-15 7q5 4 10 0M5 7q5 4 10 0" fill="none" ${K} stroke-width="2.4" stroke-linecap="round"/><path d="M-4 12l4 7 4-7Z" fill="${GOLD}" ${K} stroke-width="1.8" stroke-linejoin="round"/><path d="M-12 28c4 3 8 3 12 0 4 3 8 3 12 0" fill="none" ${K} stroke-opacity=".4" stroke-width="2"/></g></g>
 <path d="M1398 268a36 46 0 0 1 40-12" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="4" stroke-linecap="round"/>
 <circle cx="1462" cy="262" r="6" fill="#fff" ${K} stroke-width="2"/><circle cx="1476" cy="240" r="4" fill="#fff" ${K} stroke-width="2"/>
 <path d="M1352 196c-40-4-80-22-110-50" fill="none" ${K} stroke-width="20" stroke-linecap="round"/><path d="M1352 196c-40-4-80-22-110-50" fill="none" stroke="${BARK}" stroke-width="13" stroke-linecap="round"/><path d="M1300 182c-10-14-12-26-8-40" fill="none" ${K} stroke-width="11" stroke-linecap="round"/><path d="M1300 182c-10-14-12-26-8-40" fill="none" stroke="${BARK}" stroke-width="5" stroke-linecap="round"/><path d="M1340 186c-30-4-56-16-80-32" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="3"/>
