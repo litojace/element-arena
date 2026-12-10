@@ -326,6 +326,26 @@
   color: var(--bare-hot);
 }
 
+/* Phones: with the stage's right-hand rail up (a Mythical's awakening stages,
+   its Ultimate), Hold to compare keeps clear of it, and a label longer than
+   the room left breaks onto a second line instead of running under the
+   rail: "MANTÉN PARA COMPARAR" went under the I button to read "COMPARA"
+   (667×375, 10 Dec). The rail is 40 px wide, 8 px in. */
+@media (max-height: 500px) {
+  :root[data-ui="poster"]
+    .fit-stage.has-tall-rail
+    .fit-stage-tools
+    [data-preview-compare] {
+    max-width: calc(100% - 48px);
+    height: auto;
+    min-height: var(--h);
+    padding-block: 2px;
+    white-space: normal;
+    text-align: left;
+    line-height: 1.1;
+  }
+}
+
 /* Void Shards (MYTHIC_SHARDS; components.ts shardPrice): what a Mythical
    costs instead of coins. A violet gem where coins have a gold disc, the
    same size, so a price reads the same either way. */
