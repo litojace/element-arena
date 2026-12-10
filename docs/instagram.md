@@ -239,6 +239,18 @@ every day for two weeks:
 | Thu 17 Dec, 5:40 PM | 8. The Shop (Reel)                    |
 | Fri 18 Dec, 5:40 PM | 12. The Plaza                         |
 | Sat 19 Dec, 5:40 PM | 9. The Spire                          |
+| Mon 21 Dec, 5:40 PM | 24. Skin showcase (Reel)              |
+
+**Post 24, the skin showcase Reel** (owner, 9 to 10 Dec): one skin from
+each set on the champion it suits best (Riptide Ranger, Phoenix Prince,
+Ghost Ship Wisp, Mariachi, Hotaru, Lady Liberty, Chim Lạc Đông Sơn and the
+Mythical Rimebane), each turned slowly front, side, back and round in the
+Shop's fitting room, then its Entrance or Victory; Rimebane ends on its
+Ultimate. Recorded by `showcase.spec.ts` (`MUSIC_SECONDS=46` for
+`music.spec.ts`), cut by `make-showcase.py`, which sets Vietnamese words in
+Oswald's latin and vietnamese halves and stops on any missing letter. Before
+it goes out again, look at every skin's side and back frames: a hat must sit
+on the head in every view (CLAUDE.md, "Designing skins").
 
 **Whole matches as Reels, postponed** (8 Dec). Three PvP matches filmed
 start to finish in the phone view (`scripts/pvp-video/`) were scheduled
