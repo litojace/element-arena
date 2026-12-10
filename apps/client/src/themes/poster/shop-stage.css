@@ -178,14 +178,26 @@
     gap: 4px;
     padding-block: 4px;
   }
-  /* Three px of air round the portraits, and the row gives back only those
-     3 px below (ui/phone-fit.css pulls a chip row 9 px both ways, for its
-     own 9 px of padding): at -9 px the slots below rose over the portraits'
-     bottom edge, and a tap on it chose the Skin slot. Each portrait's hit
-     area is then 44 px tall (phone-fit.spec.ts). */
+  /* The portraits' hit areas (40 px drawn, 44 px to a finger): ui/phone-fit.css
+     pulls a chip row 9 px both ways, for its own 9 px of padding, and at
+     -9 px under 3 px of padding the slots below rose over the portraits'
+     bottom edge (a tap there chose the Skin slot). Here the row keeps 4 px
+     above the portraits and 2 px below, gives back 6 px under it, and each
+     hit area reaches up from the portrait's bottom edge instead of round
+     its middle: 44 px tall, every bit inside the row (it clips sideways
+     scrolling), for 3 px of height in all, so the first card row still
+     clears the action bar (fitting-room.spec.ts). */
   :root[data-ui="poster"] .fit-room .fit-fighters {
-    padding-block: 3px;
-    margin-bottom: -3px;
+    padding-block: 4px 2px;
+    margin-bottom: -6px;
+  }
+  /* body:not(#_) always matches: it weighs one id, as ui/phone-fit.css's
+     hit-area list does (its :is() holds #hub-scenes), so this wins. */
+  :root[data-ui="poster"] body:not(#_) .fit-room .fit-fighter::after {
+    top: auto;
+    bottom: -1px;
+    height: 44px;
+    transform: translateX(-50%);
   }
   :root[data-ui="poster"] .fit-room .fit-filters .ui-seg {
     --h: 32px;
