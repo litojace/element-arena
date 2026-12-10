@@ -68,7 +68,7 @@ after another and the saved fighter and avatar were not waited for at all.
    page of matches; Friends; Ranks, both boards; the Raids panel's friends)
    and loads the code of the screens that load on demand (Raids, the Shop,
    the Journey), every den's drawing and painted pictures (`preloadDens`:
-   the den you stand in first, then the other seven, about 3.9 MB the
+   the den you stand in first, then the other seven, about 3.7 MB the
    first time, so a den you switch to shows at once: owner, 9 Dec) and every font the
    game downloads (`font-warm.ts`: the Plaza's Barlow Condensed and DM Sans
    used to swap in a moment after it opened). Once the scene is complete the curtain waits for that too,

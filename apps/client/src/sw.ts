@@ -42,18 +42,14 @@ const OPTIONAL = [
     type: "image/",
     max: 4,
   },
-  // The Lobby dens' painted pictures (lobby-dens/painted/, 21 to 70 a
-  // den, 342 in all on 9 Dec): a cache of their own, so a den never pushes
-  // the raid art out, nor the raid art a den. Every den's pictures are
-  // downloaded behind the loading screen (lobby-dens/index.ts preloadDens),
-  // so it holds all eight twice over: the pictures of the version before a
-  // deploy and of the one after, and no start downloads a den again
-  // (tests/unit/den-painted.test.ts counts them against this).
+  // The Lobby dens' painted pictures (lobby-dens/painted/, up to about 50
+  // a den): a cache of their own, big enough for every den, so a den never
+  // pushes the raid art out, nor the raid art a den.
   {
     cache: "arena-dens-v1",
     test: /^\/assets\/den-[^/]+\.webp$/,
     type: "image/",
-    max: 800,
+    max: 320,
   },
   {
     cache: "arena-art-v1",

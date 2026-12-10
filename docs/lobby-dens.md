@@ -231,13 +231,15 @@ never paints one (8 Dec 2026).
   painted markup and downloads every picture before the den shows, so it
   appears whole. A den whose pictures can't load (offline) shows its ink
   drawing, and asks again the next time it is wanted. The service worker
-  keeps the pictures once used (`sw.ts`, a cache of their own that holds
-  every den twice over: `den-painted.test.ts` counts them against it).
+  keeps the pictures once used (`sw.ts`, a cache of their own, 320
+  pictures: the built game has 171, the smaller ones being inline in the
+  drawings' scripts).
 - **Every den is in before you can tap one** (owner, 9 Dec: "chuyển đổi
   qua lại DEN còn có độ trễ"). `preloadDens` (behind the loading screen,
   `accounts.ts` warmLobby) loads the den the Lobby opens in, decoded, then
-  every other den's pictures, downloaded and held (342 pictures, about
-  3.9 MB on disk, the first time; from the service worker after that).
+  every other den's pictures, downloaded and held (in the built game 171
+  picture files, about 2.8 MB, and the eight painted drawings' scripts,
+  about 0.9 MB, the first time; from the service worker after that).
   They decode as a den is first drawn: all eight decoded at once is more
   memory than an older phone has to spare. The loading screen waits for
   them within its usual caps, never longer.

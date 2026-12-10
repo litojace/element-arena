@@ -130,7 +130,8 @@ export function denArt(id: DenId, whole = true): Promise<string> {
  * 5 Dec: "cho khách đợi chút cũng không sao"; 9 Dec: switching dens had a
  * delay, and a den first shown in ink and was painted seconds later while
  * its pictures came in). Eight small scripts, then every den's pictures:
- * about 3.3 MB the first time, kept by the service worker after that. The
+ * 171 files, about 2.8 MB, and the eight painted drawings' own scripts,
+ * about 0.9 MB, the first time; kept by the service worker after that. The
  * den the Lobby opens in is decoded too; the others are downloaded and
  * decode as they are first drawn (all eight decoded at once is more memory
  * than an older phone has to spare). The loading screen waits for
