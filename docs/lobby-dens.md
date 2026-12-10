@@ -205,6 +205,19 @@ earned in the game, not real money.
     it move, and it read as broken.
 - **A den you look at moves at once** (owner, 5 Dec: a den chosen in the
   picker stood still a while): under the den picker as under any sheet.
+- **The picker's tiles are small pictures, not dens** (owner, 10 Dec:
+  tapping the sofa made the den stutter as the picker opened). Each tile
+  used to hold its den's whole drawing: eight drawings, 2,237 elements
+  and every den's pictures decoded at once, one frame of 301 to 368 ms on
+  every open at a quarter of a desktop's speed (844×390, where a frame at
+  rest is about 55 ms). Now `scripts/den-paint` also makes each den's
+  thumbnail, `painted/<den>/den-<den>-thumb.webp` (640×288, 17 to 31 KB:
+  the den as the Lobby draws it, still), `preloadDens` loads the eight
+  behind the loading screen, and a tile is that one picture
+  (`denThumb` in `lobby-dens/index.ts`; its ink drawing if the picture
+  didn't load). The sheet is 91 elements and its longest frame 88 to
+  150 ms on the same machine. The purchase confirmation shows the same
+  picture.
 - **Every den loads behind the loading screen** (`preloadDens`, called
   from `warmLobby` in `accounts.ts`; owner, 5 Dec: a moment's wait at the
   start is fine). Eight small scripts, about 190 KB before compression, so
