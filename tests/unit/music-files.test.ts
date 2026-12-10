@@ -2,9 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { existsSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { AudioManager } from "../../apps/client/src/audio";
-import { MUSIC_TRACKS, MusicLibrary } from "../../apps/client/src/music-files";
+import {
+  MUSIC_TRACKS,
+  MusicLibrary,
+  WARM_ORDER,
+} from "../../apps/client/src/music-files";
 import { matchMusic } from "../../apps/client/src/battle-music";
-import type { MusicTheme } from "../../apps/client/src/music-score";
+import type { MusicTheme } from "../../apps/client/src/music-files";
 import type { Snapshot } from "@arena/shared";
 
 const BACKGROUNDS = ["lobby", "pvp", "raid", "spire"] as const;
@@ -35,7 +39,7 @@ describe("the recordings", () => {
   });
 });
 
-// A Web Audio stand-in: enough for the music bus, the synth and buffers.
+// A Web Audio stand-in: enough for the music bus and buffers.
 const parameter = () => ({
   value: 1,
   setValueAtTime: vi.fn(),
@@ -130,11 +134,15 @@ function slowFetcher() {
   const finish = async (theme: MusicTheme, ok = true) => {
     pending.get(MUSIC_TRACKS[theme].url)!(ok);
     pending.delete(MUSIC_TRACKS[theme].url);
-    for (let i = 0; i < 10; i++) await Promise.resolve();
+    await flush();
   };
   const fetched = (theme: MusicTheme) =>
     asked.filter((url) => url === MUSIC_TRACKS[theme].url).length;
   return { fetcher, finish, fetched };
+}
+/** Let the promise chains (download, decode queue, decode) run. */
+async function flush() {
+  for (let i = 0; i < 40; i++) await Promise.resolve();
 }
 let page: EventTarget & { hidden: boolean };
 beforeEach(() => {
@@ -159,7 +167,7 @@ function manager() {
   audio.start();
   return { audio, net, ctx: contexts[0] };
 }
-/** Let the synth's look-ahead scheduler run. */
+/** Let time pass, on the clock and the audio context's. */
 function run(ctx: FakeContext, ms: number) {
   for (let t = 0; t < ms; t += 25) {
     ctx.currentTime += 0.025;
@@ -181,22 +189,20 @@ describe("playing the recordings", () => {
     expect(source.loopStart).toBe(undefined);
     expect(source.loopEnd).toBe(undefined);
     expect(source.start).toHaveBeenCalledWith(0);
-    // The recording arrived within its moment: the synth never started.
+    // No synthesized music, ever (owner, 9 Dec).
     run(ctx, 1000);
     expect(ctx.oscillators).toHaveLength(0);
   });
-  it("lets the synth stand in until a late recording, then crossfades to it", async () => {
+  it("is quiet until a late recording arrives, then plays it, with no synthesized tune", async () => {
     const { net, ctx } = manager();
-    run(ctx, 1000);
-    expect(ctx.oscillators.length).toBeGreaterThan(0);
+    run(ctx, 5000);
+    expect(ctx.oscillators).toHaveLength(0);
+    expect(playing(ctx)).toEqual([]);
     await net.finish("lobby");
     expect(playing(ctx)).toEqual(["lobby"]);
-    const notes = ctx.oscillators.length;
-    run(ctx, 2000);
-    // The synth stops scheduling once the recording plays.
-    expect(ctx.oscillators).toHaveLength(notes);
+    expect(ctx.oscillators).toHaveLength(0);
   });
-  it("plays a result once, and keeps the synthesized jingle if its recording is late", async () => {
+  it("plays a result once, a little late too, but not long after its moment", async () => {
     const { audio, net, ctx } = manager();
     await net.finish("lobby");
     audio.prepare(["victory"]);
@@ -205,12 +211,17 @@ describe("playing the recordings", () => {
     const victory = ctx.sources.find((s) => s.buffer?.theme === "victory")!;
     expect(victory.loop).toBe(false);
     expect(victory.start).toHaveBeenCalledWith(ctx.currentTime);
-    audio.setTheme("defeat");
+    // A second late: still its moment.
+    audio.setTheme("draw");
     run(ctx, 1000);
-    const jingle = ctx.oscillators.length;
-    expect(jingle).toBeGreaterThan(0);
+    await net.finish("draw");
+    expect(playing(ctx)).toContain("draw");
+    // Long after: quiet, and never a synthesized jingle.
+    audio.setTheme("defeat");
+    run(ctx, 4000);
     await net.finish("defeat");
     expect(playing(ctx)).not.toContain("defeat");
+    expect(ctx.oscillators).toHaveLength(0);
   });
   it("fetches a match's music from its room, never twice", async () => {
     const { audio, net } = manager();
@@ -234,13 +245,22 @@ describe("playing the recordings", () => {
     await net.finish("lobby");
     expect(playing(ctx)).toEqual(["lobby"]);
   });
-  it("keeps the synth on a failed download and tries again next time", async () => {
+  it("stays quiet on a failed download and tries again next time", async () => {
     const { audio, net, ctx } = manager();
     await net.finish("lobby", false);
     run(ctx, 1000);
-    expect(ctx.oscillators.length).toBeGreaterThan(0);
+    expect(ctx.oscillators).toHaveLength(0);
     audio.setTheme("pvp");
     audio.setTheme("lobby");
+    expect(net.fetched("lobby")).toBe(2);
+    await net.finish("lobby");
+    expect(playing(ctx)).toEqual(["lobby"]);
+  });
+  it("asks again a few seconds after a background's load fails", async () => {
+    const { net, ctx } = manager();
+    await net.finish("lobby", false);
+    expect(net.fetched("lobby")).toBe(1);
+    vi.advanceTimersByTime(3000);
     expect(net.fetched("lobby")).toBe(2);
     await net.finish("lobby");
     expect(playing(ctx)).toEqual(["lobby"]);
@@ -270,42 +290,129 @@ describe("playing the recordings", () => {
     // Not coming this time: the synthesized tune plays, nothing waits.
     expect(audio.prepared(match)).toBe(true);
     expect(net.fetched("raid")).toBe(1);
-    // The next room asks for it again, and then it is ready.
+    // In the fight, nothing is fetched again (CI's browser can't decode
+    // the files at all: every room in a fight would fetch them).
+    audio.setTheme("raid");
+    audio.prepare(match);
+    vi.advanceTimersByTime(10_000);
+    expect(net.fetched("raid")).toBe(1);
+    // Back in the hub, the next room asks for it again, and then it is ready.
+    audio.setTheme("lobby");
     audio.prepare(match);
     expect(net.fetched("raid")).toBe(2);
     await net.finish("raid");
     expect(audio.prepared(match)).toBe(true);
   });
-  it("waits for no music with the music off, or where recordings can't be decoded", async () => {
+  it("waits for no music with the music off, or after a decode failed", async () => {
     const off = manager();
     off.audio.set("music", 0);
     expect(off.audio.prepared(["pvp", "victory"])).toBe(true);
     decodable = false;
     const plain = manager();
+    plain.audio.prepare(["pvp", "victory"]);
     await plain.net.finish("lobby");
+    await plain.net.finish("pvp");
+    await plain.net.finish("victory");
     expect(plain.audio.prepared(["pvp", "victory"])).toBe(true);
   });
-  it("plays the synth at once, and fetches no more, where the browser can't decode them", async () => {
+  it("never turns the recordings off for good after a decode fails", async () => {
     decodable = false;
     const { audio, net, ctx } = manager();
     await net.finish("lobby");
-    audio.setTheme("pvp");
-    run(ctx, 50);
-    expect(ctx.oscillators.length).toBeGreaterThan(0);
-    expect(net.fetched("pvp")).toBe(0);
     expect(playing(ctx)).toEqual([]);
+    decodable = true;
+    audio.setTheme("pvp");
+    expect(net.fetched("pvp")).toBe(1);
+    await net.finish("pvp");
+    expect(playing(ctx)).toEqual(["pvp"]);
+    expect(ctx.oscillators).toHaveLength(0);
   });
-  it("keeps the Lobby's and one battle track decoded", async () => {
+  it("decodes one song at a time", async () => {
+    const { audio, net, ctx } = manager();
+    let decoding = 0,
+      most = 0;
+    const done: (() => void)[] = [];
+    ctx.decodeAudioData = (data, resolve) => {
+      decoding++;
+      most = Math.max(most, decoding);
+      const theme = new TextDecoder().decode(data) as MusicTheme;
+      done.push(() => {
+        decoding--;
+        resolve({ theme });
+      });
+      return undefined;
+    };
+    audio.prepare(matchMusic({} as Snapshot));
+    for (const theme of ["lobby", "pvp", ...RESULTS] as const)
+      await net.finish(theme);
+    while (done.length) {
+      done.shift()!();
+      await flush();
+    }
+    expect(most).toBe(1);
+    expect(audio.prepared(matchMusic({} as Snapshot))).toBe(true);
+  });
+  it("keeps the Lobby's, the endings and one battle track decoded", async () => {
     const { net, ctx } = manager();
     const library = new MusicLibrary(net.fetcher);
-    for (const theme of ["lobby", "pvp", "raid"] as const) {
+    for (const theme of ["lobby", "victory", "pvp", "raid"] as const) {
       const loading = library.load(ctx as unknown as BaseAudioContext, theme);
       await net.finish(theme);
       await loading;
     }
     expect(library.ready("lobby")).toBeTruthy();
+    expect(library.ready("victory")).toBeTruthy();
     expect(library.ready("pvp")).toBe(undefined);
     expect(library.ready("raid")).toBeTruthy();
+  });
+  it("keeps the battle track asked for last, even when an earlier one decodes after it", async () => {
+    const { net, ctx } = manager();
+    const library = new MusicLibrary(net.fetcher);
+    const c = ctx as unknown as BaseAudioContext;
+    // The launch asks for a duel's; then a raid room asks for the raid's.
+    const pvp = library.load(c, "pvp");
+    const raid = library.load(c, "raid");
+    await net.finish("raid");
+    await raid;
+    await net.finish("pvp");
+    await pvp;
+    expect(library.ready("raid")).toBeTruthy();
+    expect(library.ready("pvp")).toBe(undefined);
+    expect(library.settled("raid")).toBe(true);
+  });
+  it("decodes the Lobby's song at launch, then a duel's and the endings, one at a time", async () => {
+    const { audio, net, ctx } = manager();
+    const order: string[] = [];
+    const decode = ctx.decodeAudioData;
+    ctx.decodeAudioData = (data, resolve, reject) => {
+      order.push(new TextDecoder().decode(data));
+      return decode(data, resolve, reject);
+    };
+    // Only the Lobby's is asked for until it is decoded.
+    expect(net.fetched("lobby")).toBe(1);
+    expect(net.fetched("pvp")).toBe(0);
+    await net.finish("lobby");
+    expect(playing(ctx)).toEqual(["lobby"]);
+    for (const theme of WARM_ORDER) expect(net.fetched(theme), theme).toBe(1);
+    // The raid's and the Spire's wait for their rooms.
+    expect(net.fetched("raid")).toBe(0);
+    expect(net.fetched("spire")).toBe(0);
+    expect(audio.idle).toBe(false);
+    for (const theme of WARM_ORDER.slice(1)) await net.finish(theme);
+    expect(order).toEqual([...WARM_ORDER]);
+    expect(audio.decoded().sort()).toEqual([...WARM_ORDER].sort());
+    expect(audio.idle).toBe(true);
+    // A duel then waits for nothing, and nothing is fetched again.
+    expect(audio.prepared(matchMusic({} as Snapshot))).toBe(true);
+    audio.prepare(matchMusic({} as Snapshot));
+    for (const theme of WARM_ORDER) expect(net.fetched(theme), theme).toBe(1);
+    // A raid room decodes its song, which takes the duel's place.
+    const raid = matchMusic({ raid: {} } as unknown as Snapshot);
+    expect(audio.prepared(raid)).toBe(false);
+    audio.prepare(raid);
+    await net.finish("raid");
+    expect(audio.prepared(raid) && audio.idle).toBe(true);
+    expect(audio.decoded()).not.toContain("pvp");
   });
   it("retires the last theme's recording after the crossfade", async () => {
     const { audio, net, ctx } = manager();
@@ -347,6 +454,25 @@ describe("playing the recordings", () => {
     audio.setTheme("lobby");
     expect(ramps()).toHaveLength(1);
   });
+  it("decodes at the context's own rate where the 32 kHz decode fails", async () => {
+    vi.stubGlobal(
+      "OfflineAudioContext",
+      class extends FakeContext {
+        decodeAudioData = (
+          _data: ArrayBuffer,
+          _resolve: (buffer: unknown) => void,
+          reject: (error: Error) => void,
+        ) => {
+          reject(new Error("Not at this rate"));
+          return undefined;
+        };
+      },
+    );
+    const { net } = manager();
+    const ctx = contexts.find((c) => c.constructor === FakeContext)!;
+    await net.finish("lobby");
+    expect(playing(ctx)).toEqual(["lobby"]);
+  });
   it("decodes at 32 kHz where the browser can, to keep memory down", async () => {
     const rates: number[] = [];
     vi.stubGlobal(
@@ -362,5 +488,25 @@ describe("playing the recordings", () => {
     await net.finish("lobby");
     expect(rates).toEqual([32000]);
     expect(playing(ctx)).toEqual(["lobby"]);
+  });
+});
+
+describe("reading a song's response", () => {
+  const response = (status: number, bytes: number) =>
+    ({
+      ok: status >= 200 && status < 300,
+      status,
+      arrayBuffer: async () => new ArrayBuffer(bytes),
+    }) as unknown as Response;
+  it("takes a status-0 answer with bytes: the iOS app's own files (Capacitor serves audio without an HTTP status)", async () => {
+    const { readSong } = await import("../../apps/client/src/music-files");
+    expect((await readSong(response(0, 3000))).byteLength).toBe(3000);
+    expect((await readSong(response(200, 3000))).byteLength).toBe(3000);
+  });
+  it("fails on an HTTP error or an empty answer", async () => {
+    const { readSong } = await import("../../apps/client/src/music-files");
+    await expect(readSong(response(404, 10))).rejects.toThrow("404");
+    await expect(readSong(response(0, 0))).rejects.toThrow("no bytes");
+    await expect(readSong(response(200, 0))).rejects.toThrow("no bytes");
   });
 });

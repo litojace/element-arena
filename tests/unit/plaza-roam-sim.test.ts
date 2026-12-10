@@ -159,6 +159,62 @@ describe("roaming the whole Plaza", { timeout: 120_000 }, () => {
   });
 });
 
+/*
+ * The first thing you do after coming in. Until the server has answered
+ * your first stick or dash, its spot for you is from before you moved. The
+ * browser followed it all the same once you were 100 px away (or stood
+ * still again): a dash as the first thing you did was drawn back by 38 to
+ * 72 px at 120 ms each way in the real scene, a first walk by 60 px at
+ * 400 ms, and then on again when the answer came. Now you are left alone while that
+ * first input is on its way (PlazaPrediction.awaitingFirst).
+ */
+describe("the first walk or dash after coming in", { timeout: 60_000 }, () => {
+  const first = (o: RoamOptions) =>
+    roam({ seconds: 6, open: true, jitter: 0, ...o });
+  /** One path from the first step: nothing pulled, nothing to correct. */
+  const clean = (r: ReturnType<typeof roam>, where: string) => {
+    const all = `${where}: ${JSON.stringify(r)}`;
+    expect(r.pulled, all).toBe(0);
+    expect(r.maxRun, all).toBeLessThan(0.05);
+    expect(r.snaps, all).toBe(0);
+    expect(r.apart, all).toBeLessThan(1e-3);
+    expect(r.restGap, all).toBeLessThan(0.01);
+  };
+  const LINKS_MS = [20, 60, 120, 250, 400];
+  const walk = { dash: false },
+    // A tap of the stick and the dash with it, then standing.
+    dash = { dashAfter: 0, walkMin: 150, walkMax: 150 };
+
+  it("a first walk isn't drawn back toward where you stood, on any link", () => {
+    for (const oneWay of LINKS_MS)
+      clean(first({ ...walk, oneWay }), `${oneWay} ms each way`);
+    // With a real link's jitter, and a phone's frame rate.
+    clean(first({ ...walk, oneWay: 250, jitter: 80 }), "250±80 ms");
+    clean(first({ ...walk, oneWay: 250, fps: 20 }), "250 ms at 20 fps");
+  });
+
+  it("a dash as the first thing you do stays where it took you", () => {
+    for (const oneWay of LINKS_MS)
+      clean(first({ ...dash, oneWay }), `${oneWay} ms each way`);
+    clean(first({ ...dash, oneWay: 120, jitter: 60 }), "120±60 ms");
+    clean(first({ ...dash, oneWay: 120, fps: 20 }), "120 ms at 20 fps");
+  });
+
+  it("walking off the moment you come in, before the first snapshot", () => {
+    for (const oneWay of [60, 250])
+      clean(first({ ...walk, oneWay, firstWalkAt: 0 }), `${oneWay} ms`);
+  });
+
+  it("following the server's spot meanwhile shows the fault this guards", () => {
+    // A walk needs a slow link to get 100 px from where you stood before
+    // the answer comes; a dash is there in 0.18 s on any link.
+    const walked = first({ ...walk, oneWay: 250, oldFirst: true }),
+      dashed = first({ ...dash, oneWay: 60, oldFirst: true });
+    expect(walked.maxBack, JSON.stringify(walked)).toBeGreaterThan(40);
+    expect(dashed.maxBack, JSON.stringify(dashed)).toBeGreaterThan(20);
+  });
+});
+
 describe("the stick you walk with", () => {
   // plaza-scene.ts walks you with plazaStick(sent): the stick as the server
   // reads it. Sent rounded to hundredths, a diagonal is longer than 1.

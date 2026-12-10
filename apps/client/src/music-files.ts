@@ -5,13 +5,21 @@ import spireUrl from "./music/spire.m4a";
 import victoryUrl from "./music/victory.m4a";
 import defeatUrl from "./music/defeat.m4a";
 import drawUrl from "./music/draw.m4a";
-import { isResultTheme, type MusicTheme } from "./music-score";
 
 /**
- * The recorded soundtrack (owner, 8 Dec 2026): one file per theme, played
- * through Web Audio (audio.ts). docs/music.md, "The recordings", has how
- * each was cut and levelled.
+ * The soundtrack: seven recordings (owner, 8 Dec 2026), one file per theme,
+ * played through Web Audio (audio.ts). There is no other music: until a
+ * theme's recording is decoded, the music is quiet (owner, 9 Dec: the
+ * synthesized tunes that stood in are gone). docs/music.md, "The
+ * recordings", has how each was cut and levelled.
  */
+/** The Lobby's song plays across the hub, the Plaza included. */
+export type BackgroundTheme = "lobby" | "pvp" | "raid" | "spire";
+export type ResultTheme = "victory" | "defeat" | "draw";
+export type MusicTheme = BackgroundTheme | ResultTheme;
+export function isResultTheme(theme: MusicTheme): theme is ResultTheme {
+  return theme === "victory" || theme === "defeat" || theme === "draw";
+}
 export interface MusicTrack {
   url: string;
   /**
@@ -19,7 +27,7 @@ export interface MusicTrack {
    * from the top (owner, 8 Dec); a result plays once.
    */
   loop: boolean;
-  /** The file's level in the mix, against the synthesized tune it replaces. */
+  /** The file's level in the mix (docs/music.md, "Level in the game"). */
   gain: number;
 }
 /**
@@ -36,22 +44,58 @@ export const MUSIC_TRACKS: Record<MusicTheme, MusicTrack> = {
   draw: { url: drawUrl, loop: false, gain: 0.343 },
 };
 
-/** Downloads a recording; null turns the recordings off (the synth plays). */
+/**
+ * What decodes at launch, in order: the Lobby's first (it plays under the
+ * title screen and the Lobby), then a duel's music (PLAY goes to a duel
+ * most often) and the three endings. A raid or the Spire decodes its own
+ * behind its loading screen.
+ */
+export const WARM_ORDER: readonly MusicTheme[] = [
+  "lobby",
+  "pvp",
+  "victory",
+  "defeat",
+  "draw",
+];
+/** pvp, raid or spire: one of them is kept decoded at a time. */
+function isBattleTheme(theme: MusicTheme) {
+  return theme !== "lobby" && !isResultTheme(theme);
+}
+/** Downloads a recording; null turns the recordings off (no music). */
 export type MusicFetcher = ((url: string) => Promise<ArrayBuffer>) | null;
-const fetchBytes: MusicFetcher = async (url) => {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`Music ${response.status}`);
-  return response.arrayBuffer();
-};
+const fetchBytes: MusicFetcher = async (url) => readSong(await fetch(url));
+/**
+ * A song's bytes from its response. In the iOS app, Capacitor serves the
+ * game's files itself (WebViewAssetHandler.swift) and answers an audio file
+ * (m4a, mp3...) without an HTTP status, which WebKit's fetch reports as
+ * status 0 and `ok` false although the whole file is there. Taking `ok` at
+ * its word left every song "failed" on the iPhone: it played the old
+ * synthesized tunes instead, then nothing once they were gone (9 Dec). So
+ * status 0 with bytes counts, and only an HTTP error or no bytes fails.
+ */
+export async function readSong(response: Response) {
+  if (!response.ok && response.status !== 0)
+    throw new Error(`Music ${response.status}`);
+  const bytes = await response.arrayBuffer();
+  if (!bytes.byteLength) throw new Error("Music: no bytes");
+  return bytes;
+}
 
 /**
- * The recordings, fetched and decoded when they are about to play. They
- * decode at 32 kHz (DECODE_RATE), where a three-minute song takes about
- * 46 MB, and only the Lobby's, the results' (small) and one other
- * background's are kept: the battle's last track is dropped when another
- * one loads. A failed download leaves the
- * theme to the synthesized tune and is tried again next time; a browser
- * that can't decode one gets the synthesized tunes from then on.
+ * The recordings, decoded ahead (audio.ts warm, prepare; owner, 9 Dec: the
+ * new music ready at once) at 32 kHz (DECODE_RATE). Kept: the Lobby's and
+ * the three endings always (about 52 MB), and one battle track (pvp, raid
+ * or spire, about 46 MB): the one asked for last. A battle track asked for
+ * earlier that finishes decoding later is not kept, and keeping one drops
+ * the last. All seven would take 188 MB, measured: too much for an older
+ * iPhone (docs/music.md, "Loading and memory").
+ *
+ * One song decodes at a time: iOS's WebKit has failed and crashed decoding
+ * several at once (WebKit bug 227636), and a room asks for four. A decode
+ * that fails at 32 kHz is tried again at the audio context's own rate. A
+ * failed download or decode is tried again the next time it is asked for:
+ * nothing turns the recordings off for good (it used to, and the iPhone
+ * app then played the old synthesized tunes, 9 Dec).
  */
 export class MusicLibrary {
   private bytes = new Map<MusicTheme, Promise<ArrayBuffer>>();
@@ -59,12 +103,14 @@ export class MusicLibrary {
   private buffers = new Map<MusicTheme, AudioBuffer>();
   /** Recordings whose last load failed (tried again next time). */
   private failed = new Set<MusicTheme>();
-  /** Set when the browser can't decode the recordings. */
-  private undecodable = false;
+  /** The battle track asked for last: the one kept. */
+  private battle?: MusicTheme;
+  /** The decodes, one after another (the downloads run side by side). */
+  private queue: Promise<unknown> = Promise.resolve();
   constructor(private fetcher: MusicFetcher = fetchBytes) {}
-  /** Whether recordings can play here (else the synth plays at once). */
+  /** Whether recordings can play here (a test turns them off). */
   get on() {
-    return !!this.fetcher && !this.undecodable;
+    return !!this.fetcher;
   }
   /** The decoded recording, if it is ready now. */
   ready(theme: MusicTheme) {
@@ -82,11 +128,22 @@ export class MusicLibrary {
     }
     return bytes;
   }
-  /** Fetch and decode a recording; undefined when it can't be had. */
+  /**
+   * Fetch and decode a recording; undefined when it can't be had now. One
+   * whose last load failed isn't tried again until `retryFailed` (back in
+   * the hub), so nothing is fetched in a fight.
+   */
   load(context: BaseAudioContext, theme: MusicTheme) {
+    if (isBattleTheme(theme) && this.battle !== theme) {
+      // The last battle track goes now, before the new one decodes, so the
+      // two are never held together (the peak stays at about 98 MB).
+      this.battle = theme;
+      for (const other of [...this.buffers.keys()])
+        if (isBattleTheme(other)) this.buffers.delete(other);
+    }
     const ready = this.buffers.get(theme);
     if (ready) return Promise.resolve(ready);
-    if (!this.on) return Promise.resolve(undefined);
+    if (!this.on || this.failed.has(theme)) return Promise.resolve(undefined);
     let decoding = this.decoding.get(theme);
     if (decoding) return decoding;
     decoding = this.fetch(theme)
@@ -94,19 +151,28 @@ export class MusicLibrary {
         // Decoding detaches the bytes: a later load fetches them again
         // (from the browser's cache).
         this.bytes.delete(theme);
-        return decode(decoder(context), data).catch((error) => {
-          this.undecodable = true;
-          throw error;
+        // Each download decodes after the ones that came before it; a
+        // battle track no longer wanted by then (a raid room asked for the
+        // raid's) isn't decoded at all.
+        const decoded = this.queue.then(() => {
+          if (isBattleTheme(theme) && theme !== this.battle) throw UNWANTED;
+          return decodeSong(context, data);
         });
+        this.queue = decoded.catch(() => undefined);
+        return decoded;
       })
       .then((buffer) => {
         this.keep(theme, buffer);
         return buffer;
       })
-      .catch(() => {
-        // Not coming this time (a failed download): the synthesized tune
-        // plays, and nothing waits for it (settled).
+      .catch((error) => {
+        // Not coming this time: the music stays quiet, nothing waits for
+        // it (settled), and the next ask from the hub tries again.
+        if (error === UNWANTED) return undefined;
         this.failed.add(theme);
+        // Said in the console (Safari's Web Inspector on an iPhone): which
+        // song, and whether its download or its decode failed.
+        console.warn(`Music: ${theme} not loaded`, error);
         return undefined;
       })
       .finally(() => this.decoding.delete(theme));
@@ -115,20 +181,37 @@ export class MusicLibrary {
   }
   /**
    * Nothing more to wait for: the recording is decoded, or it isn't coming
-   * (recordings off, or its last download or decode failed).
+   * this time (recordings off, or its last download or decode failed).
    */
   settled(theme: MusicTheme) {
     return this.buffers.has(theme) || !this.on || this.failed.has(theme);
   }
+  /** Let the songs whose last load failed be tried again (one, or all). */
+  retryFailed(theme?: MusicTheme) {
+    if (theme) this.failed.delete(theme);
+    else this.failed.clear();
+  }
+  /** A download or decode is under way. */
+  get busy() {
+    return this.decoding.size > 0;
+  }
+  /** The themes whose recordings are decoded. */
+  decoded() {
+    return [...this.buffers.keys()];
+  }
   private keep(theme: MusicTheme, buffer: AudioBuffer) {
     this.failed.delete(theme);
-    if (theme !== "lobby" && !isResultTheme(theme))
+    if (isBattleTheme(theme)) {
+      // Another battle track was asked for since: this one isn't kept.
+      if (theme !== this.battle) return;
       for (const other of [...this.buffers.keys()])
-        if (other !== "lobby" && !isResultTheme(other))
-          this.buffers.delete(other);
+        if (isBattleTheme(other)) this.buffers.delete(other);
+    }
     this.buffers.set(theme, buffer);
   }
 }
+/** A battle track skipped because another was asked for since. */
+const UNWANTED = new Error("Another battle track is wanted");
 /**
  * The files are AAC, which cuts what is above about 17 kHz, and what sits
  * between 16 and 17 kHz is about 48 dB under the loudest band: decoded at
@@ -144,6 +227,24 @@ function decoder(context: BaseAudioContext): BaseAudioContext {
     /* A browser without that rate decodes at its own. */
   }
   return context;
+}
+/**
+ * Decode at 32 kHz; where that fails, at the context's own rate (a copy of
+ * the bytes is kept for it, since a decode detaches them).
+ */
+async function decodeSong(context: BaseAudioContext, data: ArrayBuffer) {
+  const small = decoder(context);
+  if (small === context) return decode(context, data);
+  const spare = data.slice(0);
+  try {
+    return await decode(small, data);
+  } catch (error) {
+    console.warn(
+      "Music: no decode at 32 kHz, trying the context's rate",
+      error,
+    );
+    return decode(context, spare);
+  }
 }
 /** Older Safari decodes only through the callbacks; newer browsers do both. */
 function decode(context: BaseAudioContext, data: ArrayBuffer) {

@@ -90,7 +90,7 @@ What changed after this run:
   private 1v1 room that waits for a second player.
 - **Getting started** (`apps/client/src/getting-started.ts`): an account
   at level 5 or below sees five steps on the Lobby, in the Journey card's
-  place: play a match against a bot, defeat Cragmuff, wear the first
+  place (since 9 Dec, the Journey's star): play a match against a bot, defeat Cragmuff, wear the first
   reward, visit the Farm, open the Bistro (those two steps went with the
   Farm and the Bistro in Nov 2026). Each has a Go button; the guide
   can be hidden, and Settings → Help → _Getting started_ brings it back. Steps the

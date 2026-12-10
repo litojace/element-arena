@@ -232,7 +232,7 @@ test("Raid Hub, Journey and reward reveal tiles keep still; the chosen one plays
     await page.locator(".rh-room .ui-close").click();
 
     // Journey: still; a picked item plays in its preview.
-    await page.click("#lobby-journey-card");
+    await page.click("#lobby-journey");
     await page.click('[data-ui-jtab="levels"]');
     const item = (id: string) =>
       `.journey-room [data-journey-item="${id}"] .raid-cosmetic-preview`;

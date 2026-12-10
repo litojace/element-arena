@@ -387,7 +387,7 @@ const SCREENS = {
   },
   async journey(page, shot) {
     // Journey opens from its card beside the fighter.
-    await page.click("#lobby-journey-card");
+    await page.click("#lobby-journey");
     await page.waitForTimeout(1500);
     await shot("journey-levels");
     for (const tab of ["season", "arcade"]) {

@@ -179,7 +179,7 @@ for (const size of SIZES)
               document.querySelector("#lobby-invite:not([hidden]) .lobby-slot"),
             ),
             play: r(document.querySelector(".lobby-play")),
-            tabs: r(document.querySelector(".lobby-tabs")),
+            star: r(document.querySelector("#lobby-journey")),
             rail: r(document.querySelector(".lobby-rail")),
             slabTop: cs.getPropertyValue("--slab-top"),
           };
@@ -190,7 +190,7 @@ for (const size of SIZES)
         // Inside the screen and its safe areas.
         expect(m.bar.l).toBeGreaterThanOrEqual(m.safeL - 0.5);
         expect(m.bar.b).toBeLessThanOrEqual(m.vh - m.safeB + 0.5);
-        // Clear of the fighters, their names, the INVITE, PLAY, the tabs
+        // Clear of the fighters, their names, the INVITE, PLAY, the star
         // and the rail's icons.
         for (const f of m.fighters)
           expect(apart(m.bar, f), "a fighter").toBe(true);
@@ -198,7 +198,7 @@ for (const size of SIZES)
         if (m.invite) expect(apart(m.bar, m.invite), "INVITE").toBe(true);
         for (const [what, box] of [
           ["PLAY", m.play],
-          ["the tabs", m.tabs],
+          ["the star", m.star],
           ["the rail", m.rail],
         ] as const)
           if (box) expect(apart(m.bar, box), what).toBe(true);
@@ -224,7 +224,7 @@ for (const size of SIZES)
 
 // Golden Hour's sticker, in a party: the ticket stands beside PLAY on its
 // row, so the sticker sits over PLAY in a band the stage gives up for it,
-// clear of the ticket, the names, PLAY and the tabs.
+// clear of the ticket, the names, PLAY and the star.
 for (const size of SIZES.filter((s) => s.width < 1000))
   test(`Golden Hour's sticker clears the party ticket and the names (${size.width}x${size.height}${size.island ? " island" : ""})`, async ({
     browser,
@@ -269,7 +269,7 @@ for (const size of SIZES.filter((s) => s.width < 1000))
           golden: box(document.querySelector("#lobby-golden")),
           bar: box(document.querySelector("#lobby-party-bar")),
           play: box(document.querySelector(".lobby-play-button")),
-          tabs: box(document.querySelector(".lobby-tabs")),
+          star: box(document.querySelector("#lobby-journey")),
           names: [
             ...document.querySelectorAll(
               ".lobby-party > :not([hidden]) :is(.lobby-member figcaption, .lobby-fighter-tag:not(:empty))",
@@ -281,7 +281,7 @@ for (const size of SIZES.filter((s) => s.width < 1000))
       for (const [what, b] of [
         ["the ticket", r.bar],
         ["PLAY", r.play],
-        ["the tabs", r.tabs],
+        ["the star", r.star],
         ...r.names.map((n) => ["a name", n] as const),
       ] as const)
         expect(apart(r.golden, b), `Golden Hour over ${what}`).toBe(true);

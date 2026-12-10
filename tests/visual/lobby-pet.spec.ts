@@ -153,11 +153,11 @@ for (const size of SIZES)
       // A little behind: its feet above the fighter's shadow, never below
       // the fighter's box.
       expect(ink.b).toBeLessThan(fighter.t + fw * 0.93);
-      // Clear of the rail, the cards, PLAY, the mode button, the nameplate,
+      // Clear of the rail, the star, PLAY, the mode button, the nameplate,
       // the top bar and the screen's edges and safe areas.
       for (const s of [
         ".lobby-rail",
-        ".lobby-cards .lobby-card:not([hidden])",
+        ".lobby-cards > :not([hidden])",
         "#lobby-play",
         "#lobby-mode",
         ".lobby-nameplate",
@@ -299,7 +299,7 @@ for (const size of [SIZES[1], SIZES[3]])
           for (const sel of [
             ".lobby-invite:not([hidden]) .lobby-slot",
             ".lobby-rail",
-            ".lobby-tabs",
+            "#lobby-journey",
             "#lobby-play",
           ])
             for (const r of await rects(page, sel))

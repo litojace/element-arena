@@ -205,9 +205,9 @@ const lines: Lines<typeof welcome> = {
   "welcome.tour.rail.title": "Todo lo demás está aquí",
   "welcome.tour.rail.text":
     "Luchadores (cada kit y skin), Tienda, Misiones diarias, Rangos y Amigos. Los candados se abren al subir de nivel.",
-  "welcome.tour.cards.title": "Tus metas de hoy",
+  "welcome.tour.cards.title": "Tu siguiente paso",
   "welcome.tour.cards.text":
-    "Tu siguiente paso (Primeros pasos, luego la Travesía de la temporada) y las misiones de hoy. Toca una tarjeta para abrirla.",
+    "Primeros pasos te marca el siguiente paso. Luego esta estrella abre tu Travesía; con ×2, hoy tu XP vale doble.",
   "welcome.tour.fighter.title": "Tu luchador",
   "welcome.tour.fighter.text":
     "Las flechas cambian de luchador. Cada uno tiene su ataque básico, tres habilidades y una definitiva.",

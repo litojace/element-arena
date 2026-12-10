@@ -172,7 +172,7 @@ const lines: Lines<typeof server> = {
   "server.party.tooBig": "你的队伍人太多了，玩不了这个。",
   "server.party.notOpen": "这个队伍已经不公开了。",
   "server.party.removed": "队长把你移出了这个队伍。",
-  "server.party.botsFill": "机器人只会补位队伍自己的 2v2 房间。",
+  "server.party.botsFillRoom": "机器人只会补位队伍自己的 2v2 或大乱斗房间。",
 
   "server.push.off": "通知暂时不可用。",
   "server.push.browser": "这个浏览器无法接收通知。",

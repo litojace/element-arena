@@ -50,7 +50,7 @@ const PANELS: Panel[] = [
   },
   {
     name: "journey",
-    open: `document.querySelector('#lobby-journey-card').click()`,
+    open: `document.querySelector('#lobby-journey').click()`,
   },
 ];
 
