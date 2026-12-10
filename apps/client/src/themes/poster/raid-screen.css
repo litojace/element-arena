@@ -55,8 +55,9 @@
   max-width: 1440px;
   margin: 0 auto;
   display: grid;
+  /* Whole pixels (a gap in vh put the page's words on half pixels). */
   grid-template-rows: auto minmax(0, 1fr);
-  gap: clamp(8px, 1.6vh, 16px);
+  gap: 12px;
   /* No board behind the whole page: the masthead stands on the rays, as
      PLAY's does; the list and the tabs' contents have their own. */
   background: none;
@@ -78,7 +79,10 @@
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 12px;
-  min-height: 44px;
+  /* One finger tall, in whole pixels: what is under it starts on a whole
+     pixel (a title sized in vh made it 44.4 px, and the cards' words
+     blurred half a pixel). */
+  height: 44px;
   /* Room for the switch's lean and shadow on the right: they stay inside
      the page, which never scrolls sideways. */
   padding-right: 10px;

@@ -138,27 +138,43 @@ test("a split screen's underline glides to the tab you pick (the Fighters' page)
     const errors = await openHub(page);
     await hubMenu(page, "fighters");
     await page.click("[data-roster-details]");
+    const tabs = page.locator(".roster-room [data-ui-rtab]");
+    await expect(tabs.first()).toBeVisible();
+    // The page opens on the tab you looked at last: go right from it.
+    const ids = await tabs.evaluateAll((list) =>
+      list.map((b) => [
+        (b as HTMLElement).dataset.uiRtab!,
+        b.getAttribute("aria-selected") === "true",
+      ]),
+    );
+    const at = ids.findIndex(([, on]) => on);
+    const from = ids[Math.min(at, ids.length - 2)][0] as string;
+    const to = ids[Math.min(at, ids.length - 2) + 1][0] as string;
     const tab = (id: string) => `.roster-room [data-ui-rtab="${id}"]`;
-    await expect(page.locator(tab("overview"))).toHaveAttribute(
+    if (at !== ids.findIndex(([id]) => id === from)) {
+      await page.click(tab(from));
+      await settle(page);
+    }
+    await expect(page.locator(tab(from))).toHaveAttribute(
       "aria-selected",
       "true",
     );
     await settle(page);
     // To the right: the line starts left of the new tab.
-    const right = await clickAndLook(page, tab("skills"));
+    const right = await clickAndLook(page, tab(to));
     const ink = right.filter((a) => a.pseudo === "::after");
     expect(ink).toHaveLength(1);
-    expect(ink[0].tab).toBe('data-ui-rtab="skills"');
+    expect(ink[0].tab).toBe(`data-ui-rtab="${to}"`);
     expect(ink[0].from).toMatch(/^translateX\(-\d/);
     // A second tap mid-glide retargets: one line, from where it is drawn.
-    const again = await clickAndLook(page, tab("overview"));
+    const again = await clickAndLook(page, tab(from));
     expect(again.filter((a) => a.pseudo === "::after")).toHaveLength(1);
     await settle(page);
     // Settled: the underline sits under the picked tab, nothing left over.
     const line = await page.evaluate((sel) => {
       const after = getComputedStyle(document.querySelector(sel)!, "::after");
       return { transform: after.transform, height: after.height };
-    }, tab("overview"));
+    }, tab(from));
     expect(line).toEqual({ transform: "none", height: "3px" });
     expect(errors).toEqual([]);
   } finally {
