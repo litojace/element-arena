@@ -31,6 +31,17 @@ const loaders = import.meta.glob<{ default: Draw }>("./dens/*.ts");
  * page took seconds of every start (8 Dec).
  */
 const painted = import.meta.glob<{ default: string }>("./painted/*.ts");
+/**
+ * Each den's thumbnail: the whole den, still, as one small picture made
+ * with the painted ones (scripts/den-paint, painted/<den>/
+ * den-<den>-thumb.webp). The den picker's tiles show these, never a den's
+ * whole drawing (denThumb).
+ */
+const thumbs = import.meta.glob<string>("./painted/*/den-*-thumb.webp", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
 const drawn = new Map<DenId, string>();
 /** Each den's ink drawing: shown until its painted one has loaded. */
 const flat = new Map<DenId, string>();
@@ -145,21 +156,32 @@ export async function preloadDens(first?: DenId): Promise<unknown> {
   // Every drawing's code at once (small), so any den can show in ink.
   await Promise.allSettled(DEN_IDS.map(inkOf));
   // The den the Lobby opens in first, whole, so the others' pictures never
-  // hold it back on a slow connection; then theirs, all at once.
+  // hold it back on a slow connection; then theirs, all at once, with the
+  // picker's eight thumbnails (decoded: small, and its sheet opens on them).
   const opens = first ?? DEFAULT_DEN;
   await denArt(opens).catch(() => "");
-  return Promise.allSettled(
-    DEN_IDS.filter((id) => id !== opens).map((id) => denArt(id, false)),
-  );
+  return Promise.allSettled([
+    ...Object.values(thumbs).map((url) => pictureOf(url, true)),
+    ...DEN_IDS.filter((id) => id !== opens).map((id) => denArt(id, false)),
+  ]);
 }
 
 /**
- * A den's picture for a thumbnail: painted once its pictures have loaded,
- * its ink drawing until then (the picker never waits on a download).
+ * A den's thumbnail for the picker's tile and its purchase confirmation: one
+ * small picture (640×288, 17 to 31 KB), in before the Lobby shows
+ * (preloadDens). The picker drew every den whole in every tile, eight
+ * drawings and every den's pictures decoded at once, which held a frame
+ * for 290 to 630 ms at a quarter of a desktop's speed as the sheet opened:
+ * the den behind it stuttered (owner, 10 Dec).
  */
-export async function denPreview(id: DenId): Promise<string> {
-  return drawn.get(id) ?? flat.get(id) ?? denArt(id);
+export function denThumb(id: DenId) {
+  const src = thumbs[`./painted/${id}/den-${id}-thumb.webp`];
+  return src
+    ? `<img src="${src}" alt="" decoding="async" draggable="false" data-den-pic="${id}">`
+    : "";
 }
+/** A den's ink drawing, for a thumbnail whose picture didn't load (offline). */
+export const denInk = (id: DenId) => inkOf(id);
 
 let drawings = 0;
 /**

@@ -34,7 +34,11 @@ describe("the dens' painted pictures", () => {
       ),
     );
     expect(named.size).toBeGreaterThan(5);
-    expect([...named].sort()).toEqual(readdirSync(PAINTED_DIR + id).sort());
+    // …and its thumbnail, made in the same run (the den picker's tiles show
+    // it, never the den's whole drawing: lobby-dens/index.ts denThumb).
+    expect([...named, `den-${id}-thumb.webp`].sort()).toEqual(
+      readdirSync(PAINTED_DIR + id).sort(),
+    );
     // Nothing left that only the painting page could show.
     expect(module).not.toContain("blob:");
     expect(module).not.toContain("data-fallback=");

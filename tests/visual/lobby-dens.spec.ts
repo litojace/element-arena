@@ -158,7 +158,19 @@ for (const size of SIZES) {
       await settle(page);
       const tiles = sheet.locator(".den-tile");
       await expect(tiles).toHaveCount(8);
-      await expect(sheet.locator(".den-thumb > svg")).toHaveCount(8);
+      // Each tile's picture is the den's thumbnail, a small picture made
+      // with the den's paintings, loaded: no tile draws a den whole.
+      await expect(sheet.locator(".den-thumb > img")).toHaveCount(8);
+      await expect(sheet.locator(".den-thumb svg")).toHaveCount(0);
+      expect(
+        await sheet
+          .locator(".den-thumb > img")
+          .evaluateAll((all) =>
+            (all as HTMLImageElement[]).map(
+              (img) => img.complete && img.naturalWidth,
+            ),
+          ),
+      ).toEqual(Array(8).fill(640));
       // The harness player is level 12 with 2,340 coins.
       expect(
         await tiles.evaluateAll((all) =>
@@ -255,7 +267,12 @@ for (const size of SIZES) {
       const confirm = page.locator("[data-ui-confirm] .ui-modal");
       await expect(confirm).toBeVisible();
       await settle(page);
-      await expect(confirm.locator(".den-thumb > svg")).toHaveCount(1);
+      await expect(confirm.locator(".den-thumb > img")).toHaveCount(1);
+      expect(
+        await confirm
+          .locator(".den-thumb > img")
+          .evaluate((img: HTMLImageElement) => img.naturalWidth),
+      ).toBe(640);
       await expect(confirm).toContainText("1,500");
       await expect(confirm).toContainText("840");
       await snap(page, info, `lobby-den-buy-${name}`);
@@ -1584,6 +1601,113 @@ test("a den you tap shows in the same frame, painted, with nothing fetched, befo
       // 5. Nothing was fetched for any of it: every den's pictures came in
       // behind the loading screen.
       expect(await page.evaluate(() => (window as any).__fetched)).toEqual([]);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test("the den picker opens on eight small pictures: nothing drawn whole, nothing fetched, the den behind it never stops", async ({
+  browser,
+}) => {
+  // The owner (10 Dec): tapping the sofa made the den stutter as the picker
+  // opened. Each tile drew its den whole: eight drawings, 2,237 elements
+  // and every den's pictures decoded at once, one frame of 301 to 368 ms
+  // at a quarter of a desktop's speed on every open. Now a tile is one
+  // thumbnail (640×288, made by scripts/den-paint, loaded behind the
+  // loading screen): 91 elements in the sheet, the longest frame 88 to
+  // 150 ms on the same machine, where a frame at rest is about 55 ms.
+  // Counted here, not timed.
+  test.setTimeout(90_000);
+  for (const size of [SIZES[0], SIZES[3]]) {
+    const { context, page, errors } = await openAt(browser, size, {
+      den: "club",
+      owned: ["roof"],
+    });
+    try {
+      await expect.poll(() => shownDen(page)).toBe("club");
+      await expect.poll(() => denMoving(page)).toBeGreaterThan(0);
+      const pieces = await denMoving(page);
+      // The eight thumbnails come in behind the loading screen, which
+      // waits for them within its caps: on a slow runner the last may land
+      // just after it lifts.
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () =>
+              (
+                performance.getEntriesByType(
+                  "resource",
+                ) as PerformanceResourceTiming[]
+              ).filter(
+                (e) =>
+                  e.initiatorType === "img" && /den-[a-z]+-thumb/.test(e.name),
+              ).length,
+          ),
+        )
+        .toBe(8);
+      await page.waitForTimeout(300);
+      await page.evaluate(() => {
+        const w = window as any;
+        w.__fetched = [] as string[];
+        new PerformanceObserver((list) => {
+          for (const e of list.getEntries())
+            if (/lobby-dens\/painted\/|\/den-[^/]+\.webp/.test(e.name))
+              w.__fetched.push(e.name);
+        }).observe({ type: "resource" });
+        w.__denSeen = { min: Infinity, reads: 0 };
+        w.__denWatch = setInterval(() => {
+          const n = document
+            .getAnimations()
+            .filter(
+              (a) =>
+                a.playState === "running" &&
+                (
+                  (a.effect as KeyframeEffect | null)?.target as Element | null
+                )?.classList.contains("den-m"),
+            ).length;
+          w.__denSeen.min = Math.min(w.__denSeen.min, n);
+          w.__denSeen.reads++;
+        }, 50);
+      });
+      // In the tap's own task: the sheet with all eight pictures, loaded.
+      const opened = await page.evaluate(() => {
+        document.getElementById("hub-den")!.click();
+        const sheet = document.getElementById("den-picker");
+        const pictures = [
+          ...(sheet?.querySelectorAll<HTMLImageElement>(".den-thumb > img") ??
+            []),
+        ];
+        return {
+          sheet: !!sheet,
+          pictures: pictures.length,
+          loaded: pictures.filter((p) => p.complete && p.naturalWidth === 640)
+            .length,
+          drawings: sheet?.querySelectorAll(".den-thumb svg").length,
+          elements: sheet?.querySelectorAll("*").length ?? 0,
+        };
+      });
+      expect(opened.sheet).toBe(true);
+      expect(opened.pictures).toBe(8);
+      expect(opened.loaded).toBe(8);
+      expect(opened.drawings).toBe(0);
+      // (2,237 when each tile held a den's whole drawing.)
+      expect(opened.elements).toBeLessThan(200);
+      await expect(page.locator("#den-picker")).toBeVisible();
+      await page.waitForTimeout(800);
+      const seen = await page.evaluate(() => {
+        const w = window as any;
+        clearInterval(w.__denWatch);
+        return { ...w.__denSeen, fetched: w.__fetched } as {
+          min: number;
+          reads: number;
+          fetched: string[];
+        };
+      });
+      expect(seen.reads).toBeGreaterThan(2);
+      expect(seen.min, "den pieces moving as the picker opens").toBe(pieces);
+      expect(seen.fetched).toEqual([]);
       expect(errors).toEqual([]);
     } finally {
       await context.close();
