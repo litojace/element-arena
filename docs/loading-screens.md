@@ -67,12 +67,16 @@ after another and the saved fighter and avatar were not waited for at all.
    way the panel does (the player card's records, name status and first
    page of matches; Friends; Ranks, both boards; the Raids panel's friends)
    and loads the code of the screens that load on demand (Raids, the Shop,
-   the Journey), every den's drawing (`preloadDens`) and every font the
+   the Journey), every den's drawing and painted pictures (`preloadDens`:
+   the den you stand in first, then the other seven, about 3.9 MB the
+   first time, so a den you switch to shows at once: owner, 9 Dec) and every font the
    game downloads (`font-warm.ts`: the Plaza's Barlow Condensed and DM Sans
    used to swap in a moment after it opened). Once the scene is complete the curtain waits for that too,
    at most 1.5 s more (`LOBBY_WAIT_MS`), with "Tidying the Lobby…" on
    the bar while it does; a slow or failed answer never holds it longer,
-   and `CURTAIN_CAP_MS` still caps everything. Small JSON, code and fonts.
+   and `CURTAIN_CAP_MS` still caps everything. Small JSON, code and fonts,
+   and the dens' pictures (what is not in by the cap comes in behind the
+   Lobby).
    Then, without the curtain waiting, every picture Raids shows is
    downloaded, none decoded (owner, 5 Dec: the game is light, load what a
    tap would wait for; `warmRaidPictures`): first the hall's (the Spire's

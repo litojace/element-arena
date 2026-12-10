@@ -455,6 +455,16 @@ export class AccountUI {
    * Undefined until loaded (or before the dens' migration): the default.
    */
   dens: DenState | undefined;
+  /**
+   * The den the server has: `dens.den` moves the moment you choose one
+   * (chooseDen shows it without waiting), this once the server has said
+   * yes. What your party is told follows this one (main.ts syncParty):
+   * the server reads your den from your account.
+   */
+  denSaved: DenId | undefined;
+  /** Den choices on their way to the server, in the order you made them. */
+  private denAsks: Promise<unknown> = Promise.resolve();
+  private denAsked = 0;
   #savedFighter: string | null | undefined = undefined;
   /** The fighter the account has saved (undefined until asked, null: none). */
   private get savedFighter() {
@@ -654,6 +664,7 @@ export class AccountUI {
       this.economy = undefined;
       this.savedFighter = undefined;
       this.dens = undefined;
+      this.denSaved = undefined;
       this.avatar = null;
       this.blocked = [];
       this.fromCopy = false;
@@ -1032,19 +1043,52 @@ export class AccountUI {
       const dens = denStateOf(await this.api("/api/account/dens"));
       if (version !== this.generation) return;
       this.dens = dens;
+      this.denSaved = dens.den;
       this.hooks.onChange();
     } catch {
       // Before the dens' migration: the default den.
     }
   }
-  /** Stand in a den you may use; the server checks and answers with your dens. */
+  /**
+   * Stand in a den you may use. It shows at once (owner, 9 Dec: switching
+   * dens had a delay: the stage waited for the server's answer, a trip to
+   * the server and on to the database); the server checks and answers with
+   * your dens behind it. Refused or unreachable: back to the den the
+   * server has, and the error is yours to show. Quick choices go to the
+   * server in the order you made them, and only the last one's answer
+   * moves the stage.
+   */
   async chooseDen(den: DenId) {
     const account = this.account?.id;
-    const dens = denStateOf(await this.api("/api/account/den", { den }));
-    if (this.account?.id !== account) return dens;
-    this.dens = dens;
-    this.hooks.onChange();
-    return dens;
+    const ask = ++this.denAsked;
+    if (this.dens && this.dens.den !== den) {
+      this.dens = { ...this.dens, den };
+      this.hooks.onChange();
+    }
+    const sent = this.denAsks.then(() => this.api("/api/account/den", { den }));
+    this.denAsks = sent.catch(() => {});
+    try {
+      const dens = denStateOf(await sent);
+      if (this.account?.id !== account) return dens;
+      this.denSaved = dens.den;
+      // A newer choice is on its way: its answer is the one that counts.
+      if (ask === this.denAsked) this.dens = dens;
+      // Also when nothing moved here: your party is told now (syncParty).
+      this.hooks.onChange();
+      return dens;
+    } catch (error) {
+      if (
+        this.account?.id === account &&
+        ask === this.denAsked &&
+        this.dens &&
+        this.denSaved &&
+        this.dens.den !== this.denSaved
+      ) {
+        this.dens = { ...this.dens, den: this.denSaved };
+        this.hooks.onChange();
+      }
+      throw error;
+    }
   }
   /** Buy a den for coins: the server sets the price and checks the balance. */
   async buyDen(den: DenId) {
@@ -1055,6 +1099,7 @@ export class AccountUI {
     const dens = denStateOf(result);
     if (this.account?.id !== account) return dens;
     this.dens = dens;
+    this.denSaved = dens.den;
     if (this.economy && typeof result.balance === "number")
       this.economy = { ...this.economy, balance: result.balance };
     this.renderNav();

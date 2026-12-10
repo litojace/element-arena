@@ -60,4 +60,25 @@ describe("the dens' painted pictures", () => {
       );
     expect(users(DENS_DIR + "..")).toEqual([]);
   });
+
+  it("all fit the service worker's den cache twice over", () => {
+    // Every den's pictures come in behind the loading screen (lobby-dens/
+    // index.ts preloadDens; owner, 9 Dec: switching dens had a delay), so
+    // the cache must hold them all, and the version before a deploy too:
+    // with 342 pictures in a cache of 320, every start would have
+    // downloaded some den again.
+    const pictures = DEN_IDS.reduce(
+      (n, id) => n + readdirSync(PAINTED_DIR + id).length,
+      0,
+    );
+    const sw = readFileSync("apps/client/src/sw.ts", "utf8");
+    const max = Number(
+      sw.match(/cache: "arena-dens-v1",[\s\S]*?max: (\d+),/)?.[1],
+    );
+    expect(max).toBeGreaterThan(0);
+    expect(
+      pictures * 2,
+      `${pictures} den pictures: raise arena-dens-v1's max in sw.ts`,
+    ).toBeLessThanOrEqual(max);
+  });
 });
