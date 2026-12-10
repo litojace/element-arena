@@ -257,23 +257,44 @@
 }
 /* A small phone's footer that splits one row into three equal buttons
    (the Journey's arcade, a fighter's page: 667 px wide, Spanish) has no
-   room for that: its gold button keeps the padding its neighbours have,
-   split so the label still sits in the middle of the gold block. The
-   Journey's neighbours have 14 px a side: 8 px of gold each side of the
-   label (it was 10 and 6). A fighter's page packs its three into 10 px a
-   side: 4 px of gold each side (it was 6 and 2). Wider, the room comes
-   back. */
+   room for a wider gold button alone: neighbours stay one size.
+   - The Journey's: the gold button keeps its neighbours' 28 px of padding,
+     split so the label sits in the middle of the gold block, 8 px of gold
+     each side (it was 10 and 6).
+   - A fighter's page: its three drop their icons (as on the smallest
+     phones, screens.css) and all take one larger padding, 36 px, so the
+     gold one shows 12 px of gold each side of its label (it was 6 and 2).
+     From 601 px: below, the smallest phones' own rule (6 px a side). */
 @media (max-height: 500px) and (max-width: 740px) {
   :root[data-ui="poster"] .journey-room .ui-panel-foot .ui-btn.is-primary {
     padding-left: 12px;
     padding-right: 16px;
   }
+}
+@media (max-height: 500px) and (min-width: 601px) and (max-width: 740px) {
   :root[data-ui="poster"]
     .roster-room[data-roster-mode="detail"]
     .ui-panel-foot
-    .ui-btn.is-primary {
-    padding-left: 8px;
-    padding-right: 12px;
+    .ui-actions
+    > .ui-btn {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  :root[data-ui="poster"]
+    .roster-room[data-roster-mode="detail"]
+    .ui-panel-foot
+    .ui-actions
+    > .ui-btn.is-primary {
+    padding-left: 16px;
+    padding-right: 20px;
+  }
+  :root[data-ui="poster"]
+    .roster-room[data-roster-mode="detail"]
+    .ui-panel-foot
+    .ui-actions
+    > .ui-btn
+    > svg {
+    display: none;
   }
 }
 :root[data-ui="poster"] .ui-btn.is-primary::before {

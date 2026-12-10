@@ -35,7 +35,10 @@ call it done:
    gold on each side of it (about 15 px on a phone, 18 px on a desktop),
    the label on one line in the middle of the gold block. The kit's
    `.ui-btn.is-primary` does this (themes/poster/kit.css); a screen that
-   sizes its own gold button keeps that room.
+   sizes its own gold button keeps that room. Where neighbours share a row
+   in equal parts, give them all the room (a fighter's page at 667 px drops
+   its footer's icons to keep 12 px of gold); a dialog's buttons all take
+   the widest label's width.
 6. **Clearance:** stacked words never touch. A big heading keeps room
    above its tallest mark (Vietnamese Ỗ, Ắ) and below its descenders,
    checked in Vietnamese (`tests/visual/clearance.ts`, run by every
