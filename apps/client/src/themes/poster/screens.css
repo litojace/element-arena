@@ -220,74 +220,9 @@
   body.battle-active
   #battle
   #hud
-  :is(strong[id^="score-"], .hud-team-score) {
+  :is(#score-0, #score-1) {
   font-family: var(--font-display);
   font-weight: 400;
-}
-/* 2v2 and free-for-all (owner, 10 Dec: "Ko tự biết cân đều tên và số lượng
-   người tham gia 2 bên và hiển thị con số sai chỗ"): each side's fighters
-   one under another, a row each, so a side never runs wider than its
-   longest name and no score sits between two names. A 2v2 side is its
-   team's names and the team's rounds once, beside the clock, in the team's
-   colour (as in the pick room); a free-for-all row is a fighter's name and
-   their rounds on the clock's side, the rounds in one column. */
-:root[data-ui="poster"] #hud.hud-badge :is(.hud-rows, .hud-names) {
-  flex-direction: column;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 1px;
-}
-:root[data-ui="poster"] #hud.hud-badge .hud-names {
-  display: flex;
-  min-width: 0;
-}
-:root[data-ui="poster"] #hud.hud-badge :is(.hud-rows.right, .right .hud-names) {
-  align-items: flex-start;
-}
-/* A row's name has room for a long one: the sides are narrow now. */
-:root[data-ui="poster"]
-  #hud.hud-badge
-  :is(.hud-rows, .hud-names)
-  .hud-fighter
-  b {
-  max-width: 220px;
-}
-:root[data-ui="poster"] #hud.hud-badge :is(.hud-rows, .hud-names) .hud-fighter {
-  line-height: 1.1;
-}
-/* The rounds in one column, whatever the digit, no taller than the name
-   (two rows stay within the badge's one-line height). */
-:root[data-ui="poster"] #hud.hud-badge .hud-rows strong[id^="score-"] {
-  min-width: 0.7em;
-  line-height: 1;
-  text-align: right;
-}
-:root[data-ui="poster"] #hud.hud-badge .hud-rows.right strong[id^="score-"] {
-  text-align: left;
-}
-:root[data-ui="poster"] #hud.hud-badge .hud-team.team-0 {
-  --team: var(--team-blue);
-}
-:root[data-ui="poster"] #hud.hud-badge .hud-team.team-1 {
-  --team: var(--team-red);
-}
-:root[data-ui="poster"] #hud.hud-badge .hud-team-score {
-  flex: none;
-  margin: 0;
-  font-size: calc(22px * var(--text-scale, 1));
-  line-height: 1;
-  color: var(--team);
-}
-:root[data-ui="poster"] #hud.hud-badge .hud-team-score:empty {
-  display: none;
-}
-/* Your own name, underlined in your side's colour (a free-for-all: your
-   champion's). */
-:root[data-ui="poster"] #hud.hud-badge .hud-fighter.me b {
-  text-decoration: underline;
-  text-decoration-color: var(--team, var(--element));
-  text-decoration-thickness: 2px;
-  text-underline-offset: 2px;
 }
 /* On a phone a name's ink sat 2 px under the badge's middle beside its
    score's taller digits, on the same baseline: the row rises half a pixel

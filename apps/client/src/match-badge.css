@@ -17,8 +17,8 @@ body.battle-active #battle #hud.hud-badge {
   gap: 10px;
   /* Centred by its margins, as wide as its words up to the screen less the
      corner buttons. (Placed at left 50% and pulled back, it could never be
-     wider than half the screen, so a 2v2's or a free-for-all's long names
-     were cut on a phone.) */
+     wider than half the screen, so a free-for-all's longer names were cut
+     on a phone with room to spare.) */
   left: 0;
   right: 0;
   width: fit-content;
@@ -55,7 +55,8 @@ body.battle-active.touch-mode #battle #hud.hud-badge {
   top: -1px;
   display: flex;
   align-items: baseline;
-  flex: none;
+  /* A name gives way ("…") only once the badge is as wide as it gets. */
+  flex: 0 1 auto;
   gap: 5px;
   min-width: 0;
   font-size: calc(12px * var(--text-scale, 1));
@@ -67,7 +68,9 @@ body.battle-active.touch-mode #battle #hud.hud-badge {
 }
 #hud.hud-badge .hud-fighter b {
   min-width: 0;
-  max-width: 96px;
+  /* A name up to the 20 letters a player can pick, where the screen has
+     room for it. */
+  max-width: 160px;
   overflow: hidden;
   text-overflow: ellipsis;
   font-weight: 600;
@@ -81,6 +84,48 @@ body.battle-active.touch-mode #battle #hud.hud-badge {
 /* A mode without a score (Practice): only the names. */
 #hud.hud-badge .hud-fighter strong[id^="score-"]:empty {
   display: none;
+}
+/* 2v2: blue and red sides, your own name underlined; a free-for-all
+   scores each fighter in their own colour. */
+#hud.hud-badge.hud-teams .hud-fighter {
+  --team: #5ab0ff;
+}
+#hud.hud-badge.hud-teams .hud-fighter.team-1 {
+  --team: #ff5d6c;
+}
+#hud.hud-badge.hud-ffa .hud-fighter {
+  --team: var(--element);
+}
+#hud.hud-badge.hud-teams .hud-fighter.me b {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: var(--team);
+  text-underline-offset: 3px;
+}
+#hud.hud-badge.hud-teams .hud-fighter strong[id^="score-"] {
+  color: var(--team);
+}
+/* 2v2: the team's rounds once, beside the clock. */
+#hud.hud-badge.hud-teams:not(.hud-ffa)
+  .hud-fighter:not(.right):first-child
+  strong[id^="score-"],
+#hud.hud-badge.hud-teams:not(.hud-ffa)
+  .hud-fighter.right:last-child
+  strong[id^="score-"] {
+  /* Kept in the row (out of sight, no width) so every name sits on the
+     same baseline as the ones beside a score. */
+  visibility: hidden;
+  width: 0;
+  margin-left: -5px;
+  overflow: hidden;
+}
+/* On the right the score is before the name: the gap to cancel is on its
+   other side. */
+#hud.hud-badge.hud-teams:not(.hud-ffa)
+  .hud-fighter.right:last-child
+  strong[id^="score-"] {
+  margin-left: 0;
+  margin-right: -5px;
 }
 #hud.hud-badge .timer-wrap {
   position: relative;

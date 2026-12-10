@@ -5519,17 +5519,13 @@ function renderBattle() {
   if (!knockedOut && $("spectate").classList.contains("pvp-spectator"))
     $("spectate").classList.remove("pvp-spectator");
   queueMicrotask(refreshControlLabels);
-  // The match's fighters, as the badge lists them.
-  const seated = state.players;
   const hudOrder = isTeams()
     ? [
-        ...seated.filter((p) => teamOf(p) === teamOf(me)),
-        ...seated.filter((p) => teamOf(p) !== teamOf(me)),
+        ...state.players.filter((p) => teamOf(p) === teamOf(me)),
+        ...state.players.filter((p) => teamOf(p) !== teamOf(me)),
       ]
     : isFfa()
-      ? [me, ...seated.filter((p) => p !== me)].filter((p) =>
-          seated.includes(p),
-        )
+      ? [me, ...state.players.filter((p) => p !== me)]
       : state.raid?.spire
         ? // A climb's Echoes come and go: the names are the climbers'.
           state.players.filter((p) => !p.echo)
@@ -5586,40 +5582,19 @@ function renderBattle() {
       $("practice-reset").onclick = () => void request("practice-reset");
       $("practice-exit").onclick = () => void leave();
     }
-    // Where the badge splits its fighters into two sides around the clock:
-    // a 2v2 by team (yours on the left), a free-for-all in half (an odd
-    // one out goes on the left, with you), a duel one each.
-    const mine = isTeams()
-      ? hudOrder.filter((p) => teamOf(p) === teamOf(me)).length
-      : 0;
-    const split = isTeams()
-      ? mine
-      : isFfa()
-        ? Math.ceil(hudOrder.length / 2)
-        : 1;
+    const split = isTeams() || isFfa() ? 2 : 1;
     $("hud").classList.toggle("hud-teams", isTeams() || isFfa());
     $("hud").classList.toggle("hud-ffa", isFfa());
     const timerWrap =
       '<div class="timer-wrap"><span id="round-label"></span><strong id="timer">03:00</strong><span id="phase-label"></span></div>';
-    // Each fighter's name, and their score where it is theirs alone (a
-    // duel, a free-for-all); a 2v2's score is the team's, once a side.
+    // Each fighter's name and score (empty where the mode keeps none).
     const fighter = (p: Fighter, i: number) =>
-      `<div class="hud-fighter${i >= split ? " right" : ""}${isTeams() ? ` team-${teamOf(p)}` : ""}${p.id === myId && (isTeams() || isFfa()) ? " me" : ""}" style="--element:#${CHARACTERS[p.character].color.toString(16).padStart(6, "0")}"><b>${escape(p.name)}</b>${isTeams() ? "" : `<strong id="score-${i}"></strong>`}</div>`;
+      `<div class="hud-fighter${i >= split ? " right" : ""}${isTeams() ? ` team-${teamOf(p)}${p.id === myId ? " me" : ""}` : isFfa() && p.id === myId ? " me" : ""}" style="--element:#${CHARACTERS[p.character].color.toString(16)}"><b>${escape(p.name)}</b><strong id="score-${i}"></strong></div>`;
     const fighters = hudOrder.map(fighter);
-    const left = fighters.slice(0, split).join("");
-    const right = fighters.slice(split).join("");
-    // A 2v2 side: its fighters' names one under another, and the team's
-    // rounds once, beside the clock. A free-for-all side: a row each, the
-    // score on the clock's side of its name. The badge holds each side in
-    // a group of the same width, so the clock sits in the middle whatever
-    // the names' lengths.
-    const team = (side: 0 | 1) => {
-      const p = hudOrder[side === 0 ? 0 : split];
-      return p === undefined ? 0 : teamOf(p);
-    };
-    $("hud").innerHTML = isTeams()
-      ? `<div class="hud-side hud-team team-${team(0)}"><div class="hud-names">${left}</div><strong class="hud-team-score" id="team-score-0"></strong></div>${timerWrap}<div class="hud-side right hud-team team-${team(1)}"><strong class="hud-team-score" id="team-score-1"></strong><div class="hud-names">${right}</div></div>`
-      : `<div class="hud-side${isFfa() ? " hud-rows" : ""}">${left}</div>${timerWrap}<div class="hud-side right${isFfa() ? " hud-rows" : ""}">${right}</div>`;
+    // The badge holds each side in a group of the same width, so the clock
+    // sits in the middle whatever the names' lengths.
+    $("hud").innerHTML =
+      `<div class="hud-side">${fighters.slice(0, split).join("")}</div>${timerWrap}<div class="hud-side right">${fighters.slice(split).join("")}</div>`;
     battleHudSize.disconnect();
     battleHudSize.observe($("hud"));
     battleHudSize.observe($("phase-label"));
@@ -5632,22 +5607,18 @@ function renderBattle() {
   document.body.classList.toggle("pvp-badge", badge);
   $("hud").classList.toggle("hud-badge", badge);
   // Rounds won; Practice keeps no score.
-  if (isTeams()) {
-    // A team's rounds, once a side.
-    const mine = hudOrder.filter((p) => teamOf(p) === teamOf(me)).length;
-    for (const [side, p] of [hudOrder[0], hudOrder[mine]].entries())
-      if (p)
-        setHudText(
-          $(`team-score-${side}`),
-          state.practice ? "" : String(state.teamScores?.[teamOf(p)] ?? 0),
-        );
-  } else
-    hudOrder.forEach((p, i) =>
-      setHudText(
-        $(`score-${i}`),
-        state!.practice ? "" : String(state!.scores[p.id] ?? 0),
-      ),
-    );
+  hudOrder.forEach((p, i) =>
+    setHudText(
+      $(`score-${i}`),
+      state!.practice
+        ? ""
+        : String(
+            isTeams()
+              ? (state!.teamScores?.[teamOf(p)] ?? 0)
+              : (state!.scores[p.id] ?? 0),
+          ),
+    ),
+  );
   // Blinded by Ink Jet: ink splashes over your view while it lasts.
   document.body.classList.toggle(
     "is-blinded",

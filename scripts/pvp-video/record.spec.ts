@@ -178,11 +178,6 @@ test("pvp round", async ({ browser }) => {
   const marker = "if (!state || !local) return;";
   const watch = "const spectated = state && pvpSpectator.target(state, myId);";
   const fill = "const fill = desktopFill(";
-  // The wide master's "me" is a stand-in out of sight (below), not one of
-  // the match's fighters: the score badge leaves it out. With it in, a
-  // free-for-all's badge read one name against three and a 2v2's showed
-  // a stray score (owner, 10 Dec).
-  const seated = "const seated = state.players;";
   // A free-for-all's label counts its fighters ("Free-for-all · 4
   // players"); a Reel says the mode only (owner, 8 Dec: "ẩn 4 players").
   const count = 't("match.mode.ffaPlayers", { n: state.players.length })';
@@ -197,7 +192,6 @@ test("pvp round", async ({ browser }) => {
     expect(body.split(fill).length, "the desktop's court camera").toBe(2);
     expect(body.split(count).length, "the free-for-all's label").toBe(2);
     expect(body.split(game).length, "the game's start").toBe(2);
-    expect(body.split(seated).length, "the badge's fighters").toBe(2);
     await route.fulfill({
       response,
       body: body
@@ -208,10 +202,6 @@ test("pvp round", async ({ browser }) => {
         )
         .replace(fill, "const fill = !window.__promoWhole && desktopFill(")
         .replace(count, 't("hub.mode.ffa")')
-        .replace(
-          seated,
-          'const seated = window.__promoWhole ? state.players.filter((p) => p.id !== "me") : state.players;',
-        )
         .replace(game, `window.__edgeGame = gameInstance; ${game}`),
     });
   });
@@ -240,12 +230,9 @@ test("pvp round", async ({ browser }) => {
   // 138 s) closes the page.
   await page.evaluate(() => ((window as any).__promo = []));
   for (let i = 0; i < snaps.length; i += 500)
-    await page.evaluate(
-      (part) => {
-        (window as any).__promo.push(...part);
-      },
-      snaps.slice(i, i + 500),
-    );
+    await page.evaluate((part) => {
+      (window as any).__promo.push(...part);
+    }, snaps.slice(i, i + 500));
   const push = (i: number) =>
     page.evaluate((i) => {
       const w = window as any;
