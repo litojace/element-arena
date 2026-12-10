@@ -162,11 +162,11 @@ for (const size of SIZES)
       await settle(page);
       // A screen of its own (raid-screen.css): the red Back in its
       // top-left corner, a finger big, inside the safe area.
-      const back = await box(page, ".rh-room .rs-back");
-      expect([back.width, back.height]).toEqual([44, 44]);
-      expect(back.x).toBeGreaterThanOrEqual((inset?.left ?? 0) + 11.5);
-      expect(back.x).toBeLessThanOrEqual((inset?.left ?? 0) + 12.5);
-      expect(back.y).toBeLessThanOrEqual(12);
+      const exit = await box(page, ".rh-room .rs-back");
+      expect([exit.width, exit.height]).toEqual([44, 44]);
+      expect(exit.x).toBeGreaterThanOrEqual((inset?.left ?? 0) + 11.5);
+      expect(exit.x).toBeLessThanOrEqual((inset?.left ?? 0) + 12.5);
+      expect(exit.y).toBeLessThanOrEqual(12);
       expect(await layoutProblems(page, { inset, phone: size.phone })).toEqual(
         [],
       );
@@ -305,11 +305,11 @@ for (const size of SIZES)
       }
       // A screen of its own (raid-screen.css): the red Back in its
       // top-left corner, a finger big, inside the safe area.
-      const back = await box(page, ".rh-room .rs-back");
-      expect([back.width, back.height]).toEqual([44, 44]);
-      expect(back.x).toBeGreaterThanOrEqual((inset?.left ?? 0) + 11.5);
-      expect(back.x).toBeLessThanOrEqual((inset?.left ?? 0) + 12.5);
-      expect(back.y).toBeLessThanOrEqual(12);
+      const pageBack = await box(page, ".rh-room .rs-back");
+      expect([pageBack.width, pageBack.height]).toEqual([44, 44]);
+      expect(pageBack.x).toBeGreaterThanOrEqual((inset?.left ?? 0) + 11.5);
+      expect(pageBack.x).toBeLessThanOrEqual((inset?.left ?? 0) + 12.5);
+      expect(pageBack.y).toBeLessThanOrEqual(12);
       expect(await layoutProblems(page, { inset, phone: size.phone })).toEqual(
         [],
       );

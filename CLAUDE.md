@@ -29,7 +29,13 @@ call it done:
 4. **Drop the ink box behind words** that are only read; keep it on
    controls and panels.
 5. **Sizes and alignment:** neighbouring buttons one size, centred
-   content, 44 px touch targets, nothing cut or overlapping.
+   content, 44 px touch targets, nothing cut or overlapping. Gold buttons
+   keep generous room round their label (owner, 10 Dec: "nút màu vàng ...
+   dư dã space cho text được rộng rãi ko bị bó hẹp"): at least 1.1em of
+   gold on each side of it (about 15 px on a phone, 18 px on a desktop),
+   the label on one line in the middle of the gold block. The kit's
+   `.ui-btn.is-primary` does this (themes/poster/kit.css); a screen that
+   sizes its own gold button keeps that room.
 6. **Clearance:** stacked words never touch. A big heading keeps room
    above its tallest mark (Vietnamese Ỗ, Ắ) and below its descenders,
    checked in Vietnamese (`tests/visual/clearance.ts`, run by every
