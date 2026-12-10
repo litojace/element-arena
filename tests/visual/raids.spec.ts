@@ -3,13 +3,7 @@ import { box, inside, openLobby, snap, openRaidHall } from "./helpers";
 import { bossFraming } from "./raid-frames";
 import { clippedFrames } from "./ui-checks";
 import { RAID_REWARDS, raidPerksOf } from "../../packages/shared/src/raid";
-import {
-  ISLAND,
-  closeSpot,
-  inkOffset,
-  layoutProblems,
-  setInsets,
-} from "./ui-measure";
+import { ISLAND, inkOffset, layoutProblems, setInsets } from "./ui-measure";
 
 // UI remodel step 5 (docs/ui-remodel/PLAN.md): the boss list and a boss's
 // page, a panel inside the Lobby. Measured at the four review sizes with the
@@ -166,11 +160,17 @@ for (const size of SIZES)
         room.locator('[data-raid-card="tidewyrm"] .ui-tag'),
       ).toHaveText("New");
       await settle(page);
-      expect(await closeSpot(page)).toEqual([
-        size.phone
-          ? { right: 7, top: 7, size: 32 }
-          : { right: 11, top: 11, size: 44 },
-      ]);
+      // A screen of its own (raid-screen.css): the red Back in its
+      // top-left corner, a finger big, inside the safe area.
+      // (A desktop centres the page at 1440 px at most: the corner is the
+      // page's.)
+      const exit = await box(page, ".rh-room .rs-back");
+      const exitPage = await box(page, ".rh-room");
+      expect([exit.width, exit.height]).toEqual([44, 44]);
+      expect(Math.abs(exit.x - exitPage.x)).toBeLessThanOrEqual(0.5);
+      expect(exitPage.x).toBeGreaterThanOrEqual((inset?.left ?? 0) + 11.5);
+      expect(exit.y - exitPage.y).toBeLessThanOrEqual(8);
+      expect(exitPage.y).toBeLessThanOrEqual(10.5);
       expect(await layoutProblems(page, { inset, phone: size.phone })).toEqual(
         [],
       );
@@ -179,7 +179,11 @@ for (const size of SIZES)
         '[data-raid-card="grumblecrag"] .ui-tag',
         "clears tag",
       );
-      await centred(page, '.rh-head .ui-chip[aria-pressed="true"]', "All chip");
+      await centred(
+        page,
+        '.rs-switch .ui-chip[aria-pressed="true"]',
+        "All chip",
+      );
       // A boss's name sits on an ink fade with a hard ink edge, not on navy
       // with a soft glow (themes/poster/raid-list-cards.css).
       expect(
@@ -303,11 +307,17 @@ for (const size of SIZES)
         expect(fill.share).toBeGreaterThan(0.6);
         expect(fill.scrolls, "the whole Party tab in view").toBe(false);
       }
-      expect(await closeSpot(page)).toEqual([
-        size.phone
-          ? { right: 7, top: 7, size: 32 }
-          : { right: 11, top: 11, size: 44 },
-      ]);
+      // A screen of its own (raid-screen.css): the red Back in its
+      // top-left corner, a finger big, inside the safe area.
+      // (A desktop centres the page at 1440 px at most: the corner is the
+      // page's.)
+      const pageBack = await box(page, ".rh-room .rs-back");
+      const pageBackPage = await box(page, ".rh-room");
+      expect([pageBack.width, pageBack.height]).toEqual([44, 44]);
+      expect(Math.abs(pageBack.x - pageBackPage.x)).toBeLessThanOrEqual(0.5);
+      expect(pageBackPage.x).toBeGreaterThanOrEqual((inset?.left ?? 0) + 11.5);
+      expect(pageBack.y - pageBackPage.y).toBeLessThanOrEqual(8);
+      expect(pageBackPage.y).toBeLessThanOrEqual(10.5);
       expect(await layoutProblems(page, { inset, phone: size.phone })).toEqual(
         [],
       );
@@ -442,8 +452,16 @@ for (const size of SIZES)
       await expect(
         room.locator('[data-raid-card="grumblecrag"]'),
       ).toBeFocused();
+      // Escape leaves Raids, back to PLAY's mode screen it was opened
+      // from (on its tab); Escape again, the Lobby.
       await page.keyboard.press("Escape");
       await expect(room).toHaveCount(0);
+      await expect(page.locator(".play-modes")).toBeVisible();
+      await expect(
+        page.locator('.play-modes [data-play-tab="solo"]'),
+      ).toHaveAttribute("aria-pressed", "true");
+      await page.keyboard.press("Escape");
+      await expect(page.locator(".play-modes")).toHaveCount(0);
       await expect(page.locator("#lobby-play")).toBeVisible();
       expect(errors).toEqual([]);
     } finally {

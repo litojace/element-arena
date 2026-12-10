@@ -178,8 +178,26 @@
     gap: 4px;
     padding-block: 4px;
   }
+  /* The portraits' hit areas (40 px drawn, 44 px to a finger): ui/phone-fit.css
+     pulls a chip row 9 px both ways, for its own 9 px of padding, and at
+     -9 px under 3 px of padding the slots below rose over the portraits'
+     bottom edge (a tap there chose the Skin slot). Here the row keeps 4 px
+     above the portraits and 2 px below, gives back 6 px under it, and each
+     hit area reaches up from the portrait's bottom edge instead of round
+     its middle: 44 px tall, every bit inside the row (it clips sideways
+     scrolling), for 3 px of height in all, so the first card row still
+     clears the action bar (fitting-room.spec.ts). */
   :root[data-ui="poster"] .fit-room .fit-fighters {
-    padding-block: 3px;
+    padding-block: 4px 2px;
+    margin-bottom: -6px;
+  }
+  /* body:not(#_) always matches: it weighs one id, as ui/phone-fit.css's
+     hit-area list does (its :is() holds #hub-scenes), so this wins. */
+  :root[data-ui="poster"] body:not(#_) .fit-room .fit-fighter::after {
+    top: auto;
+    bottom: -1px;
+    height: 44px;
+    transform: translateX(-50%);
   }
   :root[data-ui="poster"] .fit-room .fit-filters .ui-seg {
     --h: 32px;
@@ -306,6 +324,26 @@
   ) {
   background: none;
   color: var(--bare-hot);
+}
+
+/* Phones: with the stage's right-hand rail up (a Mythical's awakening stages,
+   its Ultimate), Hold to compare keeps clear of it, and a label longer than
+   the room left breaks onto a second line instead of running under the
+   rail: "MANTÉN PARA COMPARAR" went under the I button to read "COMPARA"
+   (667×375, 10 Dec). The rail is 40 px wide, 8 px in. */
+@media (max-height: 500px) {
+  :root[data-ui="poster"]
+    .fit-stage.has-tall-rail
+    .fit-stage-tools
+    [data-preview-compare] {
+    max-width: calc(100% - 48px);
+    height: auto;
+    min-height: var(--h);
+    padding-block: 2px;
+    white-space: normal;
+    text-align: left;
+    line-height: 1.1;
+  }
 }
 
 /* Void Shards (MYTHIC_SHARDS; components.ts shardPrice): what a Mythical

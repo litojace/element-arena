@@ -31,11 +31,12 @@ export interface MusicTrack {
   gain: number;
 }
 /**
- * Backgrounds: lobby 178.8 s, pvp 178.7 s, raid 176.2 s, spire 179.6 s.
+ * Backgrounds: lobby 191.3 s (Arena Stance, slowed to 92% and warmed;
+ * owner, 10 Dec), pvp 178.7 s, raid 176.2 s, spire 179.6 s.
  * Results: victory 7.5 s, defeat 9.6 s, draw 5.4 s.
  */
 export const MUSIC_TRACKS: Record<MusicTheme, MusicTrack> = {
-  lobby: { url: lobbyUrl, loop: true, gain: 0.339 },
+  lobby: { url: lobbyUrl, loop: true, gain: 0.563 },
   pvp: { url: pvpUrl, loop: true, gain: 0.363 },
   raid: { url: raidUrl, loop: true, gain: 0.38 },
   spire: { url: spireUrl, loop: true, gain: 0.355 },

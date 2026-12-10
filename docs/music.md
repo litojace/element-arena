@@ -8,7 +8,7 @@ The synthesized tunes that came before (the retro set of 26 Nov 2026: Pocket Par
 
 | Theme   | Plays                                                     | File                | Length                                           | Level in the mix |
 | ------- | --------------------------------------------------------- | ------------------- | ------------------------------------------------ | ---------------- |
-| lobby   | The Lobby, the Plaza and every menu                       | `music/lobby.m4a`   | 178.8 s, the whole song, looped                  | 0.339 (−9.4 dB)  |
+| lobby   | The Lobby, the Plaza and every menu                       | `music/lobby.m4a`   | 191.3 s, the whole song, looped                  | 0.563 (−5.0 dB)  |
 | pvp     | Every PvP match: duels, 2v2, free-for-all, bots, practice | `music/pvp.m4a`     | 178.7 s, the whole song, looped                  | 0.363 (−8.8 dB)  |
 | raid    | All seven raid bosses, the whole fight                    | `music/raid.m4a`    | 176.2 s, the whole song, looped                  | 0.38 (−8.4 dB)   |
 | spire   | Spire floors                                              | `music/spire.m4a`   | 179.6 s, the whole song, looped                  | 0.355 (−9.0 dB)  |
@@ -22,21 +22,27 @@ The files live in `apps/client/src/music/` and are listed in `music-files.ts`. S
 
 The owner's Gemini files are three-minute songs with a soft intro and an ending (MP3, 192 kbps, about −12 LUFS, peaks just over 0 dBFS). The backgrounds play whole (owner, 8 Dec: Gemini's intros already bring them in softly): only the digital silence at each end is trimmed (under −60 dBFS: 0.05 to 0.1 s at the start, 0.1 to 2.5 s at the end), with a 5 ms ramp at each end so the jump from the ending back to the intro has no click. They loop as a whole (`AudioBufferSourceNode.loop` over the buffer). The results were cut where the owner asked (8 Dec): the victory from its celebratory climax, the defeat's slow opening, the draw's opening, each with a short fade.
 
-All seven are AAC in .m4a at 128 kbps, 44.1 kHz stereo (iPhone and Android play them; about 3 MB a background, 0.1 to 0.16 MB a result). Loudness, measured with ffmpeg's EBU R128 meter: the backgrounds −16.1 LUFS (true peak −1.4 to −3.5 dBTP; the Lobby through a limiter, as its AAC overshot), the results −15.0 to −15.2 LUFS (true peak −1.5 to −4.3 dBTP; the draw through a limiter).
+**The Lobby's song since 10 Dec** is Arena Stance, which the owner chose (V1 of the versions offered) and listened to at its loop: as it is, no extra fade. From the owner's Gemini file (178.5 s, MP3): the digital silence trimmed (0.08 s to 176.12 s; it ends on a hard stop), slowed to 92% (`atempo=0.92`) and warmed (+2 dB of bass at 150 Hz, −3 dB of treble at 6 kHz, a low-pass at 9 kHz), loudness-normalised (`loudnorm=I=-16:TP=-1.5:LRA=11`, which lands at −15.5 LUFS), with the same 5 ms ramp at each end, then AAC at 124 kbps:
+
+    ffmpeg -ss 0.08 -to 176.12 -i Arena_Stance.mp3 -af "atempo=0.92,bass=g=2:f=150,treble=g=-3:f=6000,lowpass=f=9000,loudnorm=I=-16:TP=-1.5:LRA=11,afade=t=in:d=0.005,areverse,afade=t=in:d=0.005,areverse" -ar 44100 -c:a aac -b:a 124k -movflags +faststart lobby.m4a
+
+Its gain (0.563) puts its average through a phone's range level with the other backgrounds (−36.4 dB, its 3 s median −36.4 and 90th percentile −34.5, as theirs). Warmer and with more contrast than the others, its loudest 50 ms sits higher: −24.1 dB against their −28 to −30, still 3 dB under a skill.
+
+All seven are AAC in .m4a at 44.1 kHz stereo, 128 kbps but the Lobby's 124 kbps (its longer song stays under 3.2 MB), which iPhone and Android play: about 3 to 3.2 MB a background, 0.1 to 0.16 MB a result. Loudness, measured with ffmpeg's EBU R128 meter: pvp, raid and spire −16.1 LUFS (true peak −1.4 to −3.5 dBTP), the Lobby −15.5 LUFS (true peak −1.5 dBTP), the results −15.0 to −15.2 LUFS (true peak −1.5 to −4.3 dBTP; the draw through a limiter).
 
 ### Level in the game
 
 A recording is much denser than a synthesized tune: at the same LUFS it sits 7 to 10 dB louder through a phone's speaker range. So each carries a gain (`MUSIC_TRACKS`), set by rendering offline in Chromium through the music bus at the default slider and its limiter, and measuring through a phone speaker's range (300 Hz to 9 kHz), over the whole file. They first matched the synthesized Lobby (−31.5 dB at a 35% slider played straight); the owner found that too loud, even with the slider low (8 Dec), so the gains came down 2 dB and the slider became perceptual ("Volume" below). At the default slider now:
 
-| Theme   | Recording, phone range (dB) | Loudest 50 ms (dB) | Before 8 Dec's change (dB) | Synthesized tune, then (dB) |
-| ------- | --------------------------- | ------------------ | -------------------------- | --------------------------- |
-| Lobby   | −36.4                       | −28.3              | −31.5 (loudest −23.4)      | −31.0 (loudest 50 ms −24.0) |
-| PvP     | −36.4                       | −30.1              | −31.5 (−25.2)              | −32.5 (−24.7)               |
-| Raid    | −36.4                       | −29.3              | −31.5 (−24.3)              | −33.4 (−26.1)               |
-| Spire   | −36.4                       | −29.1              | −31.5 (−24.2)              | −33.1 (−25.9)               |
-| Victory | −34.8                       | −30.2              | −29.9 (−25.2)              | −31.6 (−26.9)               |
-| Defeat  | −34.9                       | −29.4              | −30.0 (−24.5)              | −33.9 (−29.1)               |
-| Draw    | −34.8                       | −27.2              | −29.8 (−22.2)              | −33.1 (−26.4)               |
+| Theme   | Recording, phone range (dB) | Loudest 50 ms (dB)                 | Before 8 Dec's change (dB) | Synthesized tune, then (dB) |
+| ------- | --------------------------- | ---------------------------------- | -------------------------- | --------------------------- |
+| Lobby   | −36.4                       | −24.1 (since 10 Dec; −28.3 before) | −31.5 (loudest −23.4)      | −31.0 (loudest 50 ms −24.0) |
+| PvP     | −36.4                       | −30.1                              | −31.5 (−25.2)              | −32.5 (−24.7)               |
+| Raid    | −36.4                       | −29.3                              | −31.5 (−24.3)              | −33.4 (−26.1)               |
+| Spire   | −36.4                       | −29.1                              | −31.5 (−24.2)              | −33.1 (−25.9)               |
+| Victory | −34.8                       | −30.2                              | −29.9 (−25.2)              | −31.6 (−26.9)               |
+| Defeat  | −34.9                       | −29.4                              | −30.0 (−24.5)              | −33.9 (−29.1)               |
+| Draw    | −34.8                       | −27.2                              | −29.8 (−22.2)              | −33.1 (−26.4)               |
 
 A skill's loudest 50 ms at the default sliders is −21 dB and an ultimate's −16 ("Volume"): the music's loudest moments now sit 6 to 9 dB under a skill.
 
@@ -54,7 +60,7 @@ The audio starts as soon as the browser lets it: `audio.start()` makes and resum
 
 ### Back from the background (iPhone)
 
-Going Home and coming back through the app switcher could leave every sound gone, music and effects (owner, on TestFlight bb35cd7, 9 Dec). WebKit can hand a page's audio context back dead after the app was in the background: stuck in its own "interrupted" or "suspended" state, with a `resume()` that never settles, or "running" with its clock stopped and nothing coming out (WebKit bugs 243727, 276016, 281566, 291892). Not reproduced here (no iOS WebKit in the cloud containers). What `audio.ts` does since 9 Dec:
+Going Home and coming back through the app switcher could leave every sound gone, music and effects (owner, on TestFlight bb35cd7, 9 Dec). WebKit can hand a page's audio context back dead after the app was in the background: stuck in its own "interrupted" or "suspended" state, with a `resume()` that never settles, or "running" with its clock stopped and nothing coming out (WebKit bugs 243727, 276016, 281566, 291892). Not reproduced in the cloud containers (no iOS WebKit there); confirmed on an iPhone by the owner on TestFlight build 2413302 (10 Dec): back from Home and the app switcher, a lock and unlock, Siri and a call, the music and the effects all come back. What `audio.ts` does since 9 Dec:
 
 - **Going to the background** (the page hidden, `pagehide`): the context is suspended.
 - **Back in front** (the page shown, `focus`, `pageshow`): it is resumed, and 0.6 s later its clock must have moved. If it hasn't, the context is suspended and, 0.25 s later, resumed once more (what brings WebKit's back in bug 276016). Still stopped after that, the context is closed and **a new one is made**: the music and effects buses and the court's ambience again, the scene's song from its start. The decoded songs are kept (a buffer plays in any context), so nothing is fetched or decoded again and the memory stays as it was.
@@ -72,7 +78,7 @@ Kept decoded: the Lobby's and the three endings always, and one battle track (pv
 
 | Song    | Frames    | Decoded | Decode time (cloud container) |
 | ------- | --------- | ------- | ----------------------------- |
-| lobby   | 5,721,311 | 45.8 MB | 628 ms                        |
+| lobby   | 6,122,623 | 49.0 MB | 1,366 ms (10 Dec)             |
 | pvp     | 5,717,215 | 45.7 MB | 638 ms                        |
 | raid    | 5,638,079 | 45.1 MB | 532 ms                        |
 | spire   | 5,746,176 | 46.0 MB | 726 ms                        |
@@ -80,11 +86,11 @@ Kept decoded: the Lobby's and the three endings always, and one battle track (pv
 | defeat  | 307,200   | 2.5 MB  | 45 ms                         |
 | draw    | 172,800   | 1.4 MB  | 26 ms                         |
 
-Kept at once: 52 MB always (the Lobby's and the endings) and at most 46 MB more, about 98 MB, as before 9 Dec. Keeping all seven would take 188 MB (the renderer's resident memory grew by 281 MB decoding them, with the measuring script's own copies of the files): too much next to a battle's textures on an older iPhone, where WebKit ends a page's process under memory pressure (9 Dec). Decoding the backgrounds in mono would halve them, but the songs are mixed in stereo; a lower rate would cut what the files carry above its half. Not measured on an iPhone.
+Kept at once: 55 MB always (the Lobby's 49.0 MB since its longer song of 10 Dec, and the endings 5.8 MB) and at most 46 MB more, about 101 MB (98 MB before the new Lobby song; 98 MB before 9 Dec too). Keeping all seven would take 188 MB (the renderer's resident memory grew by 281 MB decoding them, with the measuring script's own copies of the files): too much next to a battle's textures on an older iPhone, where WebKit ends a page's process under memory pressure (9 Dec). Decoding the backgrounds in mono would halve them, but the songs are mixed in stereo; a lower rate would cut what the files carry above its half. Not measured on an iPhone.
 
 ### Why the iPhone played the old tunes
 
-**The cause (found 9 Dec, after the stand-in was gone and the TestFlight build went quiet):** in the iOS app, Capacitor serves the game's own files (`WebViewAssetHandler.swift` in `@capacitor/ios`), and it answers an audio file (`m4a`, `mp3` and other "media" extensions) with a plain `URLResponse`, without an HTTP status, while every other file gets an HTTP 200. WebKit's `fetch` reports such an answer as status 0, `ok` false, though the whole file is there (Safari does the same for a `file://` URL). The game's download took `ok` at its word, so on the iPhone every song failed: the synthesized stand-in played, and once it was gone, nothing. Since then a status-0 answer with bytes counts (`readSong` in `music-files.ts`); only an HTTP error or an empty answer fails. On the web, Render answers with HTTP 200 and the recordings always played.
+**The cause (found 9 Dec, after the stand-in was gone and the TestFlight build went quiet):** in the iOS app, Capacitor serves the game's own files (`WebViewAssetHandler.swift` in `@capacitor/ios`), and it answers an audio file (`m4a`, `mp3` and other "media" extensions) with a plain `URLResponse`, without an HTTP status, while every other file gets an HTTP 200. WebKit's `fetch` reports such an answer as status 0, `ok` false, though the whole file is there (Safari does the same for a `file://` URL). The game's download took `ok` at its word, so on the iPhone every song failed: the synthesized stand-in played, and once it was gone, nothing. Since then a status-0 answer with bytes counts (`readSong` in `music-files.ts`); only an HTTP error or an empty answer fails. Confirmed on an iPhone by the owner: the music plays on TestFlight build bb35cd7 (9 Dec). On the web, Render answers with HTTP 200 and the recordings always played.
 
 What was found first, before that cause was known:
 

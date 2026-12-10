@@ -29,7 +29,16 @@ call it done:
 4. **Drop the ink box behind words** that are only read; keep it on
    controls and panels.
 5. **Sizes and alignment:** neighbouring buttons one size, centred
-   content, 44 px touch targets, nothing cut or overlapping.
+   content, 44 px touch targets, nothing cut or overlapping. Gold buttons
+   keep generous room round their label (owner, 10 Dec: "nút màu vàng ...
+   dư dã space cho text được rộng rãi ko bị bó hẹp"): at least 1.1em of
+   gold on each side of it (about 15 px on a phone, 18 px on a desktop),
+   the label on one line in the middle of the gold block. The kit's
+   `.ui-btn.is-primary` does this (themes/poster/kit.css); a screen that
+   sizes its own gold button keeps that room. Where neighbours share a row
+   in equal parts, give them all the room (a fighter's page at 667 px drops
+   its footer's icons to keep 12 px of gold); a dialog's buttons all take
+   the widest label's width.
 6. **Clearance:** stacked words never touch. A big heading keeps room
    above its tallest mark (Vietnamese Ỗ, Ắ) and below its descenders,
    checked in Vietnamese (`tests/visual/clearance.ts`, run by every
@@ -111,6 +120,19 @@ decides, merges and coordinates on its own, without waiting to be asked:
   you pass it on. Label every value with what it belongs to (each score
   with its champion, each run with its PR or commit). What you could not
   check, say "not checked", never state it as fact.
+- **Work in the background must not die unseen** (owner, 10 Dec: a
+  session's balance runs died with its container at 4:15 AM PT and nobody
+  noticed for nine hours). A session's container is reclaimed when it sits
+  idle, and every background run and unpushed file goes with it, without a
+  word. So a session waiting on a long run (balance measuring, a video, a
+  long test): pushes each finished part to its branch at once (raw data on
+  a data-only branch, never merged); sets a `send_later` about every 45
+  minutes to check the run is alive and restart it from the last saved
+  part; and says so when it reports. Whoever coordinates checks at each
+  check-in every session with work under way: one that says "running" but
+  hasn't changed in about 45 minutes, or is disconnected, is treated as
+  dead and told to restart now, not when the owner asks. Both accounts
+  work this way.
 - **When the owner must answer, say where** (owner, 27 Nov: they can't tell
   which session is asking). Ask in your own session, and also tell the
   session that started yours, or the coordinator, with your session's link

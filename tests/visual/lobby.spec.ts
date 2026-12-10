@@ -1933,11 +1933,14 @@ test("the Lobby has no Spire card nor Raids on the rail; PLAY's Spire tile carri
     await expect(room).toHaveAttribute("data-raid-mode", "spire");
     // The Spire opened from PLAY's Solo tab: its page starts on Solo.
     await expect(room.locator('[data-raid-how="solo"]')).toBeVisible();
+    // Escape goes back to PLAY's mode screen it came from (raid-masthead.ts),
+    // where the Spire's news is now seen.
     await page.keyboard.press("Escape");
     await expect(room).toHaveCount(0);
-    await openPlayModes(page);
+    await expect(page.locator(".play-modes")).toBeVisible();
     await expect(tile.locator(".pm-new")).toHaveCount(0);
     await page.keyboard.press("Escape");
+    await expect(page.locator(".play-modes")).toHaveCount(0);
     // Seen is kept with the account: a reload doesn't bring the news back.
     await page.reload();
     await page.waitForFunction(() => !!(window as any).__sock);

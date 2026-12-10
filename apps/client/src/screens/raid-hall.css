@@ -6,10 +6,6 @@
    ========================================================================== */
 
 /* ------------------------------------------------------------- hall */
-.rh-head > .ui-chips {
-  margin-left: auto;
-  flex-wrap: nowrap;
-}
 /* Always there (empty when nothing to say), so fresh records patch the
    cards in place instead of rebuilding them. */
 .rh-notes:empty {
@@ -331,23 +327,9 @@
   text-transform: uppercase;
   letter-spacing: 0.02em;
 }
-.rh-head > .ui-btn {
-  flex: none;
-}
-.rh-hint {
-  flex: 1;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 /* A boss's line, at the top of its page under the tabs: in the masthead it
    was cut to one line with "…" (up to 225 letters, "A proud, sparkly
-   snail…"). Here it wraps and reads whole. The masthead keeps the close
-   button on its right edge. */
-.rh-head-gap {
-  flex: 1;
-}
+   snail…"). Here it wraps and reads whole. */
 .rh-lede {
   margin: 0 0 10px;
   max-width: 72ch;
@@ -739,9 +721,6 @@ button.rh-reward:focus-visible {
 
 /* ------------------------------------------------- narrower screens */
 @media (max-width: 1300px) {
-  .rh-head .ui-kicker {
-    display: none;
-  }
   .rh-attacks {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -749,9 +728,6 @@ button.rh-reward:focus-visible {
 
 /* ------------------------------------------------- phones, sideways */
 @media (max-height: 500px) {
-  .rh-head > .ui-chips .ui-chip {
-    padding: 0 8px;
-  }
   /* One balanced row on landscape phones; the next card peeks in to
      invite a swipe. Only this gallery scrolls sideways, not the panel. */
   .rh-room .rh-hall-body {
@@ -844,7 +820,6 @@ button.rh-reward:focus-visible {
     font-size: calc(20px * var(--text-scale, 1));
   }
   .rh-stage-line,
-  .rh-hint,
   .rh-lede {
     display: none;
   }

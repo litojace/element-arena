@@ -30,6 +30,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.card.rewardsOf": "{earned} / {total} premios",
   "raid.card.rewards": "{total} premios",
   "raid.hall.title": "Raids",
+  "raid.screen.toPlay": "Volver a los modos",
   "raid.hall.kicker": "{n} jefes · solo o hasta {seats}",
   "raid.hall.kickerTotals":
     "{n} jefes · solo o hasta {seats} · {rewards} · {clears} victorias",

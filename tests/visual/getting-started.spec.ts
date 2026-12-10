@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openHub, skipTour, snap } from "./helpers";
+import { openHub, skipTour, snap, leaveRaids } from "./helpers";
 
 // Getting started (getting-started.ts): a new account's Lobby shows the
 // guide's card in the Journey star's place (in a party, the star itself
@@ -98,7 +98,7 @@ for (const size of [
         "data-raid-boss",
         "grumblecrag",
       );
-      await page.locator(".rh-room .ui-close").click();
+      await leaveRaids(page);
 
       // Hide: the Journey's star is back.
       await card(page).click();

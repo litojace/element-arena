@@ -47,7 +47,6 @@ import {
   elementTag,
   emptyState,
   esc,
-  iconButton,
   rarityTag,
   segmented,
   tabs,
@@ -57,6 +56,7 @@ import {
 import { cosmeticTier } from "../../../../packages/shared/src/cosmetic-tier";
 import type { SpireProgress } from "../../../../packages/shared/src/spire";
 import { spireCard, spireMarkup, type SpireTab } from "./spire-view";
+import { raidMasthead, type RaidLeave } from "./raid-masthead";
 import { BOSS_FRAMES } from "../boss-frames";
 import { t } from "../i18n";
 import { titleColorOf } from "../title-colors";
@@ -112,6 +112,10 @@ export interface RaidView {
   invited: string[];
   /** The last answer worth telling (an invite refused, …). */
   status: string;
+  /** The boss list was shown on this visit (a page's Back goes there). */
+  hallSeen?: boolean;
+  /** Where leaving the screen goes: PLAY when it was opened from there. */
+  leave?: RaidLeave;
 }
 export interface RaidSeat {
   id: string;
@@ -353,7 +357,12 @@ function hallMarkup(view: RaidView, d: RaidData) {
             attrs: { "data-raid-filter": "all" },
           }),
         );
-  return `<section class="ui-panel rh-room" role="dialog" aria-label="${esc(t("raid.hall.title"))}" data-raid-mode="hall"><header class="ui-panel-head rh-head"><div class="ui-heading"><span class="ui-kicker">${esc(kicker)}</span><h2 class="ui-title">${esc(t("raid.hall.title"))}</h2></div>${filters}${iconButton("cancel", t("lobby.ui.back"), { class: "ui-close", "data-ui-close": true })}</header><div class="ui-panel-body rh-body rh-hall-body" data-raid-region="body"><div class="rh-notes">${notes}</div>${grid}</div></section>`;
+  const head = raidMasthead(view, {
+    title: t("raid.hall.title"),
+    middle: filters,
+    sub: kicker,
+  });
+  return `<section class="ui-panel rh-room" role="dialog" aria-label="${esc(t("raid.hall.title"))}" data-raid-mode="hall" style="--rs:var(--mode-raids)">${head}<div class="ui-panel-body rh-body rh-hall-body" data-raid-region="body"><div class="rh-notes">${notes}</div>${grid}</div></section>`;
 }
 function rewardTotal(p: RaidProgress) {
   const earned = RAID_BOSS_ORDER.reduce(
@@ -614,7 +623,9 @@ function bossMarkup(view: RaidView, d: RaidData) {
       }),
     ),
   );
-  return `<section class="ui-panel is-split rh-room" role="dialog" aria-label="${esc(b.name)}" data-raid-mode="boss" data-raid-boss="${view.boss}" style="--boss:${b.color}">${stage(view.boss)}<div class="ui-split-main"><header class="ui-panel-head rh-head">${button(t("raid.filter.all.label"), { size: "s", icon: "back", attrs: { "data-raid-back": true } })}<span class="rh-head-gap" aria-hidden="true"></span>${iconButton("cancel", t("lobby.ui.back"), { class: "ui-close", "data-ui-close": true })}</header>${tabRow}<div class="ui-panel-body rh-body" data-raid-region="body" data-tab="${view.tab}">${view.tab === "guide" ? "" : `<p class="ui-note rh-lede">${esc(bossBlurb(view.boss))}</p>`}${body}</div>${foot}</div></section>`;
+  // The page's title is the boss's name: a narrow phone has no stage.
+  const head = raidMasthead(view, { title: b.name, middle: tabRow });
+  return `<section class="ui-panel is-split rh-room" role="dialog" aria-label="${esc(b.name)}" data-raid-mode="boss" data-raid-boss="${view.boss}" style="--boss:${b.color};--rs:var(--boss)">${head}${stage(view.boss)}<div class="ui-split-main"><div class="ui-panel-body rh-body" data-raid-region="body" data-tab="${view.tab}">${view.tab === "guide" ? "" : `<p class="ui-note rh-lede">${esc(bossBlurb(view.boss))}</p>`}${body}</div>${foot}</div></section>`;
 }
 
 /** The whole screen: the hall, or one boss's page. */

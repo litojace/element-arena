@@ -12429,6 +12429,14 @@ accountsUI = new AccountUI({
   openDialog: dialog,
   startRaid: (boss, options) => void startRaid(boss, options),
   startSpire: (options) => void startSpire(options),
+  // Back from Raids or the Spire opened from PLAY: PLAY again, unless it
+  // can't open now (a coached first match, a party member who follows).
+  playModes: (tab) => {
+    const g = guide.view();
+    const size = party?.members.length ?? 0;
+    if ((g.active && !g.done.bot) || (size > 1 && !partyLeader())) return;
+    playModes("quick", tab);
+  },
   raidParty: () => {
     const me = accountsUI.account?.id;
     return {

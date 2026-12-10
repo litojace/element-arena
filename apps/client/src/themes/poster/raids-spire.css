@@ -54,6 +54,16 @@
 :root[data-ui="poster"] .sp-milestone.is-next .sp-node-caption {
   color: var(--paper);
 }
+/* Phones: the route's captions (Camp, Elite, Boss, Next) at the 11 px floor
+   every phone word keeps (--fs-micro), not 9 px (phone-fit.spec.ts). */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .sp-node-caption {
+    min-height: 12px;
+    font-size: var(--fs-micro);
+    line-height: 12px;
+    letter-spacing: 0.02em;
+  }
+}
 :root[data-ui="poster"] .sp-milestone.is-boss .sp-node {
   background: var(--ink-3);
 }

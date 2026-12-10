@@ -1552,9 +1552,11 @@ body.hub-active #account-coins > * {
   margin: 6px 0 10px;
 }
 /* One width for Invite, Invited and In party: the buttons end in one
-   column, and a button doesn't change size when you tap it. */
+   column, and a button doesn't change size when you tap it. As wide as
+   the longest with a gold button's room round its label (themes/poster/
+   kit.css .ui-btn.is-primary): "In party" is 100 px there. */
 .party-invite-list .ui-row-acts > .ui-btn {
-  min-width: 96px;
+  min-width: 104px;
   justify-content: center;
 }
 

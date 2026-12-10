@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { openHub, openPlayModes, pushUntilBattle, hubMenu } from "./helpers";
+import {
+  openHub,
+  openPlayModes,
+  pushUntilBattle,
+  hubMenu,
+  leaveRaids,
+} from "./helpers";
 
 // After a raid the hub comes back: closing Raids shows the Lobby, and its
 // buttons work.
@@ -44,7 +50,7 @@ test("the hub comes back after leaving a raid and closing Raids", async ({
     ),
   ).toBeVisible();
   await page.waitForTimeout(1200);
-  await page.click(".rh-room .ui-close");
+  await leaveRaids(page);
   await expect(page.locator(".rh-room")).toHaveCount(0);
   await expect(page.locator("dialog[open]")).toHaveCount(0);
   await expect(page.locator("#lobby-play")).toBeVisible();
