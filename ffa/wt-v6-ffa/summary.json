@@ -1,0 +1,261 @@
+{
+ "mode": "ffa",
+ "players": 4,
+ "matches": 1500,
+ "draws": 0,
+ "fair": 25,
+ "summary": [
+  {
+   "id": "tidefin",
+   "rates": {
+    "expert": 27.8,
+    "hard": 35.9
+   },
+   "avg": 31.9,
+   "se": 1.8,
+   "games": 662,
+   "dps": 9.45,
+   "taken": 9.76,
+   "reach": 98.9,
+   "lasts": 13.1
+  },
+  {
+   "id": "pyranda",
+   "rates": {
+    "expert": 30.4,
+    "hard": 32.7
+   },
+   "avg": 31.6,
+   "se": 1.8,
+   "games": 681,
+   "dps": 7.89,
+   "taken": 8.13,
+   "reach": 99.5,
+   "lasts": 15.7
+  },
+  {
+   "id": "sunbara",
+   "rates": {
+    "expert": 32.3,
+    "hard": 29.4
+   },
+   "avg": 30.8,
+   "se": 1.8,
+   "games": 661,
+   "dps": 7.16,
+   "taken": 12.24,
+   "reach": 99.2,
+   "lasts": 13.2
+  },
+  {
+   "id": "lumoth",
+   "rates": {
+    "expert": 28.2,
+    "hard": 32.9
+   },
+   "avg": 30.5,
+   "se": 1.8,
+   "games": 654,
+   "dps": 10.88,
+   "taken": 9.48,
+   "reach": 99.3,
+   "lasts": 13.6
+  },
+  {
+   "id": "mystowl",
+   "rates": {
+    "expert": 28.3,
+    "hard": 27.8
+   },
+   "avg": 28,
+   "se": 1.8,
+   "games": 617,
+   "dps": 9.71,
+   "taken": 8.22,
+   "reach": 99.3,
+   "lasts": 14.3
+  },
+  {
+   "id": "mossloth",
+   "rates": {
+    "expert": 29.1,
+    "hard": 24.1
+   },
+   "avg": 26.6,
+   "se": 1.7,
+   "games": 667,
+   "dps": 9.14,
+   "taken": 9.23,
+   "reach": 98.7,
+   "lasts": 14.6
+  },
+  {
+   "id": "astrabun",
+   "rates": {
+    "expert": 26.9,
+    "hard": 26.1
+   },
+   "avg": 26.5,
+   "se": 1.7,
+   "games": 702,
+   "dps": 19.33,
+   "taken": 15.51,
+   "reach": 36.1,
+   "lasts": 9
+  },
+  {
+   "id": "glacelle",
+   "rates": {
+    "expert": 26.6,
+    "hard": 25.9
+   },
+   "avg": 26.3,
+   "se": 1.7,
+   "games": 666,
+   "dps": 9.5,
+   "taken": 10.56,
+   "reach": 99.2,
+   "lasts": 14.3
+  },
+  {
+   "id": "voltkit",
+   "rates": {
+    "expert": 24.3,
+    "hard": 27.8
+   },
+   "avg": 26,
+   "se": 1.7,
+   "games": 686,
+   "dps": 10.05,
+   "taken": 9.25,
+   "reach": 99.3,
+   "lasts": 13.3
+  },
+  {
+   "id": "shadopus",
+   "rates": {
+    "expert": 26.8,
+    "hard": 23.1
+   },
+   "avg": 24.9,
+   "se": 1.7,
+   "games": 665,
+   "dps": 18.45,
+   "taken": 15.49,
+   "reach": 40.7,
+   "lasts": 8.7
+  },
+  {
+   "id": "halcyra",
+   "rates": {
+    "expert": 28,
+    "hard": 21.2
+   },
+   "avg": 24.6,
+   "se": 1.6,
+   "games": 687,
+   "dps": 10.29,
+   "taken": 9.86,
+   "reach": 99.4,
+   "lasts": 12.1
+  },
+  {
+   "id": "duskveil",
+   "rates": {
+    "expert": 22.9,
+    "hard": 24
+   },
+   "avg": 23.5,
+   "se": 1.6,
+   "games": 673,
+   "dps": 10.34,
+   "taken": 10.3,
+   "reach": 99,
+   "lasts": 12.6
+  },
+  {
+   "id": "pangrove",
+   "rates": {
+    "expert": 24,
+    "hard": 19.7
+   },
+   "avg": 21.8,
+   "se": 1.6,
+   "games": 699,
+   "dps": 18.74,
+   "taken": 15.3,
+   "reach": 40.7,
+   "lasts": 9
+  },
+  {
+   "id": "cindrake",
+   "rates": {
+    "expert": 18.9,
+    "hard": 24.1
+   },
+   "avg": 21.5,
+   "se": 1.6,
+   "games": 654,
+   "dps": 17.61,
+   "taken": 16,
+   "reach": 41.9,
+   "lasts": 9.6
+  },
+  {
+   "id": "wombolder",
+   "rates": {
+    "expert": 21.2,
+    "hard": 20.4
+   },
+   "avg": 20.8,
+   "se": 1.6,
+   "games": 669,
+   "dps": 16.92,
+   "taken": 18.63,
+   "reach": 42.7,
+   "lasts": 10.1
+  },
+  {
+   "id": "coilemur",
+   "rates": {
+    "expert": 18.3,
+    "hard": 18.9
+   },
+   "avg": 18.6,
+   "se": 1.5,
+   "games": 700,
+   "dps": 18.98,
+   "taken": 18.61,
+   "reach": 43.9,
+   "lasts": 8.7
+  },
+  {
+   "id": "terradon",
+   "rates": {
+    "expert": 18.3,
+    "hard": 17.9
+   },
+   "avg": 18.1,
+   "se": 1.6,
+   "games": 596,
+   "dps": 14.27,
+   "taken": 18.33,
+   "reach": 40.8,
+   "lasts": 10.7
+  },
+  {
+   "id": "auralynx",
+   "rates": {
+    "expert": 17,
+    "hard": 18.9
+   },
+   "avg": 18,
+   "se": 1.5,
+   "games": 661,
+   "dps": 14.17,
+   "taken": 14.81,
+   "reach": 29.9,
+   "lasts": 11.4
+  }
+ ]
+}

@@ -1,0 +1,2 @@
+#!/bin/bash
+for v in abl1 abl2 abl3; do (cd /tmp/claude-0/s/532987454544/scratchpad/$v && RR_COURTS=1 EXPERT_OFF=lookAhead npx tsx scripts/balance/measure-ffa.ts 500 --mode ffa --levels expert,hard --seed 8101 --shards 2 --out /tmp/claude-0/s/532987454544/scratchpad/ffa/$v > /tmp/claude-0/s/532987454544/scratchpad/ffa/$v.txt 2>&1; echo DONE $v >> /tmp/claude-0/s/532987454544/scratchpad/ffa/queue.log) & done; wait
