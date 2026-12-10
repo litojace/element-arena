@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { askReducedMotion, openHub, openRaidHall } from "./helpers";
+import { askReducedMotion, hubMenu, openHub, openRaidHall } from "./helpers";
 
 // Tab switches in hub screens (ui/motion.ts, playTabSwitch, wired once in
 // ui/hub-panel.ts for every screen): like big games' menus, the head and the
@@ -38,7 +38,7 @@ const clickAndLook = (page: Page, selector: string) =>
               ? el.outerHTML.match(/data-ui-[\w-]+="[^"]*"/)?.[0]
               : undefined,
           inHead:
-            !!el.closest(".ui-panel-head, .ui-tabs") &&
+            !!el.closest(".ui-panel-head, .rs-head, .ui-tabs") &&
             el.getAttribute("role") !== "tab",
           inBody: !!el.closest(".ui-panel-body"),
         };
@@ -67,60 +67,44 @@ test("a tab switch glides the underline and slides the new tab in; the head, tab
       "true",
     );
     await settle(page);
-    // Tag the parts that must survive the switch as the same elements.
-    await page.evaluate(() => {
+    // Tag the parts that must survive the switch as the same elements: the
+    // raid screen's masthead (its tabs are PLAY's switch there,
+    // screens/raid-masthead.ts) and the boss's art.
+    const KEPT = [".rs-head", ".ui-tabs", ".rh-stage"];
+    await page.evaluate((kept) => {
       const root = document.querySelector(
         ".ui-panel.rh-room:not([data-ui-leaving])",
       )!;
-      for (const s of [
-        ".ui-panel-head",
-        ".ui-tabs",
-        ".rh-stage, .ui-panel > :first-child",
-      ])
-        (root.querySelector(s) as any).__kept = true;
-    });
+      for (const s of kept) (root.querySelector(s) as any).__kept = true;
+    }, KEPT);
 
-    // To the right: the line starts left of Attacks, the contents from the right.
+    // To the right: the contents come in from the right. (The chosen tab is
+    // PLAY's cream block there, with no underline to glide: the Fighters'
+    // page below glides one.)
     const right = await clickAndLook(page, '[data-ui-raid-tab="attacks"]');
-    const ink = right.filter((a) => a.pseudo === "::after");
-    expect(ink).toHaveLength(1);
-    expect(ink[0].tab).toBe('data-ui-raid-tab="attacks"');
-    expect(ink[0].from).toMatch(/^translateX\(-\d/);
     const body = right.filter((a) => a.inBody);
     expect(body.length).toBeGreaterThan(0);
     expect(body.every((a) => a.from === "translateX(18px)")).toBe(true);
     // The head and the tab row don't move.
     expect(right.filter((a) => a.inHead)).toEqual([]);
     expect(
-      await page.evaluate(() => {
+      await page.evaluate((kept) => {
         const root = document.querySelector(
           ".ui-panel.rh-room:not([data-ui-leaving])",
         )!;
-        return [
-          ".ui-panel-head",
-          ".ui-tabs",
-          ".rh-stage, .ui-panel > :first-child",
-        ].map((s) => !!(root.querySelector(s) as any).__kept);
-      }),
+        return kept.map((s) => !!(root.querySelector(s) as any).__kept);
+      }, KEPT),
     ).toEqual([true, true, true]);
     await expect(room.locator('[data-ui-raid-tab="attacks"]')).toBeFocused();
 
-    // A second tap mid-glide retargets: one line, from where it is drawn.
+    // Back to the left: the contents come in from the left.
     const again = await clickAndLook(page, '[data-ui-raid-tab="party"]');
-    expect(again.filter((a) => a.pseudo === "::after")).toHaveLength(1);
     expect(
       again
         .filter((a) => a.inBody)
         .every((a) => a.from === "translateX(-18px)"),
     ).toBe(true);
     await settle(page);
-    // Settled: the underline sits under the picked tab, nothing left over.
-    const line = await page.evaluate(() => {
-      const tab = document.querySelector('[data-ui-raid-tab="party"]')!;
-      const after = getComputedStyle(tab, "::after");
-      return { transform: after.transform, height: after.height };
-    });
-    expect(line).toEqual({ transform: "none", height: "3px" });
 
     // No motion with reduced motion, or on Low graphics; the tab still switches.
     await askReducedMotion(page, true);
@@ -138,6 +122,44 @@ test("a tab switch glides the underline and slides the new tab in; the head, tab
       "aria-selected",
       "true",
     );
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
+test("a split screen's underline glides to the tab you pick (the Fighters' page)", async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const context = await browser.newContext(phone);
+  try {
+    const page = await context.newPage();
+    const errors = await openHub(page);
+    await hubMenu(page, "fighters");
+    await page.click("[data-roster-details]");
+    const tab = (id: string) => `.roster-room [data-ui-tab="${id}"]`;
+    await expect(page.locator(tab("overview"))).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await settle(page);
+    // To the right: the line starts left of the new tab.
+    const right = await clickAndLook(page, tab("skills"));
+    const ink = right.filter((a) => a.pseudo === "::after");
+    expect(ink).toHaveLength(1);
+    expect(ink[0].tab).toBe('data-ui-tab="skills"');
+    expect(ink[0].from).toMatch(/^translateX\(-\d/);
+    // A second tap mid-glide retargets: one line, from where it is drawn.
+    const again = await clickAndLook(page, tab("overview"));
+    expect(again.filter((a) => a.pseudo === "::after")).toHaveLength(1);
+    await settle(page);
+    // Settled: the underline sits under the picked tab, nothing left over.
+    const line = await page.evaluate((sel) => {
+      const after = getComputedStyle(document.querySelector(sel)!, "::after");
+      return { transform: after.transform, height: after.height };
+    }, tab("overview"));
+    expect(line).toEqual({ transform: "none", height: "3px" });
     expect(errors).toEqual([]);
   } finally {
     await context.close();

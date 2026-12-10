@@ -94,6 +94,13 @@ async function chatOverScreen(page: Page) {
     if (!chat || chat.hidden || chat.dataset.place !== "hub") return [];
     const b = chat.getBoundingClientRect();
     if (!b.width) return [];
+    // Under a screen that covers the whole game (Raids, the Spire: drawn
+    // over the chat button, raid-screen.css), it is out of sight and reach.
+    const top = document.elementFromPoint(
+      b.left + b.width / 2,
+      b.top + b.height / 2,
+    );
+    if (!top || !chat.contains(top)) return [];
     return Array.from(
       document.querySelectorAll<HTMLElement>(
         ".ui-panel-host:not([data-ui-leaving]) > .ui-panel",

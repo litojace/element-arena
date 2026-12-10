@@ -10,9 +10,9 @@ import { esc } from "../ui/components";
  * page's switch in the middle where PLAY has Solo | Party: the boss
  * filters on the list, the tabs on a boss's or the Spire's page.
  *
- * One Back does what the panel's "‹ All bosses" and × did: from a page you
- * reached from the list, back to the list; otherwise out, to PLAY when the
- * screen was opened from there, else to the Lobby.
+ * One Back does what the panel's "‹ All bosses" and × did: from a boss's
+ * page, back to the list; from the list (or the Spire opened on its own),
+ * out: to PLAY when the screen was opened from there, else to the Lobby.
  */
 export type RaidLeave = "play" | "lobby";
 export interface RaidPlace {
@@ -22,9 +22,17 @@ export interface RaidPlace {
   /** Where leaving goes (PLAY when it was opened from PLAY). */
   leave?: RaidLeave;
 }
-/** Where Back goes from this page. */
+/**
+ * Where Back goes from this page. A boss's page always goes to the boss
+ * list, however it was opened (from the list, back from its raid room,
+ * Getting started, a profile's trophy): the list is where bosses are
+ * picked. The Spire's page goes there only when the list was shown on this
+ * visit; opened from PLAY's Spire tile, Back goes back to PLAY.
+ */
 export const raidBackTo = (p: RaidPlace): "hall" | RaidLeave =>
-  p.mode !== "hall" && p.hallSeen ? "hall" : (p.leave ?? "lobby");
+  p.mode === "boss" || (p.mode === "spire" && p.hallSeen)
+    ? "hall"
+    : (p.leave ?? "lobby");
 
 function back(p: RaidPlace) {
   const to = raidBackTo(p);
@@ -37,9 +45,7 @@ function back(p: RaidPlace) {
   // To the list: a step inside the screen (data-raid-back). Out: the
   // screen leaves (data-raid-leave), and the panel with it (data-ui-close).
   const hook =
-    to === "hall"
-      ? "data-raid-back"
-      : `data-raid-leave="${to}" data-ui-close`;
+    to === "hall" ? "data-raid-back" : `data-raid-leave="${to}" data-ui-close`;
   return `<button type="button" class="rs-back is-leave" ${hook} aria-label="${esc(label)}" title="${esc(label)}">${menuIcon("back")}</button>`;
 }
 

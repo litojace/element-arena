@@ -241,6 +241,16 @@
 :root[data-ui="poster"] .ui-btn.is-primary {
   position: relative;
   isolation: isolate;
+  /* Room round the label (owner, 10 Dec 2026: "nút màu vàng ... dư dã
+     space cho text được rộng rãi ko bị bó hẹp"): 1.1em of gold on each side
+     of it, about 15 px at a phone's 14 px label and 18 px at a desktop's
+     16 px (one and a half times its capitals' height). The gold block is
+     drawn 4 px in from the left and 8 px from the right (::before), so the
+     padding is that inset plus the room: the label sits in the middle of
+     the gold, not of the box. It was 14 px each side: 10 px of gold left of
+     the label and 6 px right of it. */
+  padding-left: calc(4px + 1.1em);
+  padding-right: calc(8px + 1.1em);
   background: none;
   color: var(--ink);
   box-shadow: none;

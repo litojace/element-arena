@@ -447,6 +447,9 @@ export function openRaids(
     gone.observe(lobby.parentNode, { childList: true });
   const removeLayer = () => {
     gone?.disconnect();
+    // Leaving from this frame on: the Lobby under it moves again at once
+    // (lobby-screen.ts watches data-ui-leaving), not once it is removed.
+    layer.dataset.uiLeaving = "";
     if (reducedMotion()) return layer.remove();
     layer.classList.add("is-leaving");
     setTimeout(() => layer.remove(), 160);

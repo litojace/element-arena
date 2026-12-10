@@ -142,6 +142,20 @@ export async function playMode(page: Page, mode: string) {
   await pick.click();
   await expect(page.locator(".play-modes")).toHaveCount(0);
 }
+/**
+ * Out of Raids or the Spire (a screen of its own, screens/raid-hall.ts):
+ * its red Back until the screen is gone (a boss's page goes to the list
+ * first), then PLAY's mode screen closed if Back went there. On the Lobby.
+ */
+export async function leaveRaids(page: Page) {
+  const open = page.locator(".raid-screen:not(.is-leaving)");
+  for (let i = 0; i < 3 && (await open.count()); i++)
+    await open.locator(".rs-back").click();
+  await expect(page.locator(".raid-screen")).toHaveCount(0);
+  if (await page.locator(".play-modes:not(.is-leaving)").count())
+    await page.click(".play-modes [data-play-close]");
+  await expect(page.locator(".play-modes")).toHaveCount(0);
+}
 /** Raids (the boss list): PLAY, then its Raids tile (no Raids on the rail). */
 export async function openRaidHall(page: Page) {
   await playMode(page, "raid");

@@ -5,6 +5,7 @@ import {
   settle,
   snap,
   openRaidHall,
+  leaveRaids,
 } from "./helpers";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 
@@ -287,7 +288,7 @@ for (const size of SIZES)
       await snap(page, info, `item-preview-floor-${size.name}`);
       await page.locator("[data-ip-close]").click();
       await closed();
-      await page.keyboard.press("Escape");
+      await leaveRaids(page);
 
       // The Roster's looks: a skin opens the fighter wearing it, with the
       // way to the Shop.

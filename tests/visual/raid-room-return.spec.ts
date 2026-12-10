@@ -7,6 +7,7 @@ import {
   hubMenu,
   pickRoomMode,
   createRoom,
+  leaveRaids,
 } from "./helpers";
 
 async function prepareRaid(page: Page, lobby = false) {
@@ -130,7 +131,7 @@ for (const viewport of [
       );
 
       // A later PvP room must not inherit the previous raid's destination.
-      await page.click(".rh-room .ui-close");
+      await leaveRaids(page);
       await page.evaluate(() =>
         (window as any).__room("pvp", { mode: "duel", phase: "lobby" }),
       );

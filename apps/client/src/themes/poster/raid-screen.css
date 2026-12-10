@@ -79,6 +79,9 @@
   align-items: center;
   gap: 12px;
   min-height: 44px;
+  /* Room for the switch's lean and shadow on the right: they stay inside
+     the page, which never scrolls sideways. */
+  padding-right: 10px;
 }
 :root[data-ui="poster"] .rs-lead {
   grid-column: 1;
@@ -173,7 +176,8 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  min-width: 0;
+  /* A finger wide, the stars' filters too. */
+  min-width: 44px;
   height: 44px;
   min-height: 44px;
   margin: 0;
