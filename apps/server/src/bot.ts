@@ -210,6 +210,28 @@ interface Profile {
   unknownKinds?: readonly string[];
   /** The expert's learned way of playing each champion (expert-style.ts). */
   style?: Partial<Record<CharacterId, Style>>;
+  /**
+   * PvP only: a round's opening, [shortest, longest] seconds (owner, 10 Dec
+   * 2026: bots cast and rushed in the instant the countdown ended). For a
+   * random share of it the bot walks and circles toward a spot just out of
+   * reach, holding its attacks, skills and engage dash; after it, its
+   * skills still wait for a real opening (`engaged` in BotBrain). A rival
+   * closing in, shooting, casting or dashing at it ends the opening at
+   * once. None: it acts from the first tick, as before.
+   */
+  opening?: [number, number];
+  /**
+   * PvP only: how it decides on a healing orb (owner, 10 Dec 2026: even
+   * the expert traded blows to the death with two orbs on the court).
+   * Unset: the old rule (an orb closer to it than to the opponent, re-rolled
+   * every decision). "commit": the old rule, kept for ORB_COMMIT once
+   * chosen. "trade": also weighs the trade (time to knock each other out at
+   * the damage of the last few seconds) and, when losing it, goes for any
+   * orb it can reach and survive the walk to before a rival can take it,
+   * avoiding rivals on the way. "dash": "trade", and dashes to the orb when
+   * the race or its health is tight.
+   */
+  orbs?: "commit" | "trade" | "dash";
 }
 /**
  * The skill revolution (docs/skill-revolution.md) recalibrated the duel daze
@@ -437,6 +459,9 @@ export const BOT_PROFILES: Record<BotDifficulty, Profile> = {
     retreat: 0.22,
     markReaction: 0.88,
     dazeBy: easyDaze(NORMAL_DAZE_BY),
+    // Each level takes its time at the start of a round; the better the
+    // player, the sooner it has read the court.
+    opening: [0.9, 1.2],
   },
   // Normal sits about halfway to the old Hard: quicker hands, more of its
   // skills used, and it looks away from Eyespot Flash.
@@ -458,6 +483,8 @@ export const BOT_PROFILES: Record<BotDifficulty, Profile> = {
     markReaction: 0.72,
     dazeBy: NORMAL_DAZE_BY,
     raidDazeBy: undefined,
+    opening: [0.7, 1.05],
+    orbs: "commit",
   },
   // Hard has the balance expert's hands without its look-ahead: a good
   // player's reaction and aim (0.2 s, 0.12 rad), quick decisions, no
@@ -476,6 +503,8 @@ export const BOT_PROFILES: Record<BotDifficulty, Profile> = {
     // Stands its ground on an opponent's Aftershock, as players should (owner,
     // 5 Dec 2026: Hard walked out of it and lost every melee duel to Terradon).
     expert: { ...RAID_BOT_PROFILES.hard.expert!, standQuakes: true },
+    opening: [0.55, 0.9],
+    orbs: "trade",
   },
 };
 /**
@@ -507,6 +536,8 @@ export const EXPERT_PROFILE: Profile = {
     lookAhead: true,
   },
   style: EXPERT_STYLE,
+  opening: [0.5, 0.8],
+  orbs: "dash",
 };
 /** Every profile a BotBrain can use, the expert's included (balance scripts). */
 export const BALANCE_PROFILES: Record<BotLevel, Profile> = {
@@ -720,6 +751,8 @@ export function waypoint(
   clear: (a: Point, b: Point) => boolean,
   from: Point,
   goal: Point,
+  /** PvP: at a corner already, the next one (never "no detour" while blocked). */
+  onward = false,
 ): Point | null {
   if (clear(from, goal)) return null;
   let best: Point | null = null,
@@ -728,6 +761,7 @@ export function waypoint(
     fallbackCost = Infinity;
   for (const c of cornersNow()) {
     if (blocked(c.x, c.y, RULES.radius) || !clear(from, c)) continue;
+    if (onward && Math.hypot(c.x - from.x, c.y - from.y) <= 20) continue;
     const toGoal = Math.hypot(goal.x - c.x, goal.y - c.y),
       cost = Math.hypot(c.x - from.x, c.y - from.y) + toGoal;
     if (clear(c, goal) && cost < bestCost) {
@@ -745,6 +779,59 @@ export function waypoint(
     : null;
 }
 type Seen = { t: number; x: number; y: number; vx: number; vy: number };
+/**
+ * Room for a fighter to walk the whole way from `a` to `b` (its body, not
+ * just a line of sight). PvP plans its way round cover with this: by line
+ * of sight alone it would aim through a gap too narrow to walk (Classic's
+ * two pillars right of the middle), turn back at it, and try again for the
+ * rest of the round (it did, on main, from 20 of 20 spots tried there).
+ * The room's walls must be in place (any lineClear this tick sets them).
+ */
+export function roomAlong(a: Point, b: Point) {
+  const steps = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 12);
+  for (let i = 1; i < steps; i++)
+    if (
+      blocked(
+        a.x + ((b.x - a.x) * i) / steps,
+        a.y + ((b.y - a.y) * i) / steps,
+        RULES.radius + 2,
+      )
+    )
+      return false;
+  return true;
+}
+/** How far `p` is from the line from `a` to `b`. */
+function segmentDistance(p: Point, a: Point, b: Point) {
+  const ux = b.x - a.x,
+    uy = b.y - a.y,
+    l2 = ux * ux + uy * uy;
+  const k = l2 ? clamp(((p.x - a.x) * ux + (p.y - a.y) * uy) / l2, 0, 1) : 0;
+  return Math.hypot(a.x + ux * k - p.x, a.y + uy * k - p.y);
+}
+/** Seconds into a round a bot may still start an opening (a bot taking a seat later has none). */
+const OPENING_START = 0.25;
+/**
+ * A rival this close during the opening's walk is rushing in: the fight
+ * starts at once (px; the longer basic reach of the two + 60 if shorter).
+ */
+const OPENING_CLOSE = 320;
+/** The walk keeps at least this far off while it circles (px). */
+const OPENING_STANDOFF = 480;
+/** After the walk, skills wait for the first exchange at most this long (s). */
+const OPENING_WAIT = 1.5;
+/** Seconds of damage it weighs when judging a trade. */
+const TRADE_WINDOW = 3;
+/** Seconds it keeps going for a healing orb once it chose to. */
+export const ORB_COMMIT = 1;
+/** Kinds of skill that carry the caster toward its target: not while it runs for an orb. */
+const CARRIES_IN = new Set<AbilityKind>([
+  "rush",
+  "blink",
+  "surf",
+  "leap",
+  "grapple",
+  "tunnel",
+]);
 export class BotBrain {
   /** Its level's PvP profile; in raids and the Spire, RAID_BOT_PROFILES'. */
   profile: Profile;
@@ -782,6 +869,20 @@ export class BotBrain {
     this.difficulty = level === "expert" ? "hard" : level;
     this.random = rng(seed);
   }
+  /**
+   * The round's opening (Profile.opening): undefined until its first look
+   * at the round; `until` ends the walk-and-read; `engaged` once a real
+   * fight has begun (it then plays as it always did).
+   */
+  private openingState?: { until: number; engaged: boolean; hp: number };
+  /** Damage it took and dealt to its target, recently (TRADE_WINDOW). */
+  private hurt: { t: number; hp: number }[] = [];
+  private dealt: { t: number; hp: number }[] = [];
+  private lastHp?: number;
+  private lastFoe?: { id: string; hp: number };
+  private since = 0;
+  /** A healing orb it decided to go for, kept until `until` (ORB_COMMIT). */
+  private orbRun?: { id: number; until: number; dash: boolean };
   /** Forget per-round memory (positions, judged shots) at a new round. */
   reset() {
     this.seen = [];
@@ -790,6 +891,124 @@ export class BotBrain {
     this.cloneDecision = undefined;
     this.wantSkill = -1;
     this.targetId = undefined;
+    this.openingState = undefined;
+    this.hurt = [];
+    this.dealt = [];
+    this.lastHp = undefined;
+    this.lastFoe = undefined;
+    this.orbRun = undefined;
+  }
+  /**
+   * Has the fight begun? Through the opening's walk ("feel") it circles in
+   * and holds everything; after it ("wait") its basic attack may open the
+   * fight, and its skills wait for the first exchange (any shot or zone on
+   * the court, any damage) or OPENING_WAIT. A rival rushing in, shooting,
+   * casting or dashing at it starts the fight at once, whichever phase.
+   * Starts the opening on a round's first look; a bot that takes a seat
+   * mid-round has none.
+   */
+  private opening(
+    arena: Arena,
+    me: Fighter,
+    alarmed: boolean,
+  ): "feel" | "wait" | false {
+    const t = arena.time;
+    const span = this.profile.opening;
+    if (!this.openingState) {
+      const start = arena.arenaTime();
+      this.openingState =
+        span && start >= 0 && start <= OPENING_START
+          ? {
+              until: t + span[0] + this.random() * (span[1] - span[0]),
+              engaged: false,
+              hp: me.hp,
+            }
+          : { until: t, engaged: true, hp: me.hp };
+    }
+    const o = this.openingState;
+    if (o.engaged) return false;
+    if (alarmed || me.hp < o.hp || this.rivalCommits(arena, me)) {
+      o.engaged = true;
+      return false;
+    }
+    if (t < o.until) return "feel";
+    if (
+      t >= o.until + OPENING_WAIT ||
+      this.dealt.length > 0 ||
+      arena.projectiles.some((pr) => this.fighterOwns(arena, pr.owner)) ||
+      arena.zones.some((z) => this.fighterOwns(arena, z.owner))
+    ) {
+      o.engaged = true;
+      return false;
+    }
+    return "wait";
+  }
+  private fighterOwns(arena: Arena, id: string) {
+    return arena.players.some((p) => p.id === id);
+  }
+  /**
+   * Something a rival did that starts the fight at once: closing in
+   * (OPENING_CLOSE), a shot or a zone of its on the court, a wind-up or a
+   * channel, or a dash its way.
+   */
+  private rivalCommits(arena: Arena, me: Fighter) {
+    const t = arena.time;
+    const mine = arena.kit(me).basic.range;
+    for (const p of arena.players) {
+      if (
+        p === me ||
+        p.hp <= 0 ||
+        p.out ||
+        arena.teamOf(p) === arena.teamOf(me)
+      )
+        continue;
+      const dx = me.x - p.x,
+        dy = me.y - p.y,
+        d = Math.hypot(dx, dy);
+      const close = Math.min(
+        OPENING_CLOSE,
+        Math.max(mine, arena.kit(p).basic.range) + 60,
+      );
+      if (d <= close) return true;
+      if (p.charge || p.channel) return true;
+      if (t < p.dashUntil && p.vx * dx + p.vy * dy > 0) return true;
+    }
+    return (
+      arena.projectiles.some(
+        (pr) =>
+          arena.rivals(pr.owner, me.id) && this.fighterOwns(arena, pr.owner),
+      ) ||
+      arena.zones.some(
+        (z) => arena.rivals(z.owner, me.id) && this.fighterOwns(arena, z.owner),
+      )
+    );
+  }
+  /** Not yet in a fight this round (the opening, then waiting for one). */
+  get holding() {
+    return !!this.openingState && !this.openingState.engaged;
+  }
+  /**
+   * Keeps the last TRADE_WINDOW seconds of health it lost and its target
+   * lost, to judge who is winning the trade.
+   */
+  private track(t: number, me: Fighter, foe: Fighter) {
+    if (this.lastHp === undefined) this.since = t;
+    if (this.lastHp !== undefined && me.hp < this.lastHp)
+      this.hurt.push({ t, hp: this.lastHp - me.hp });
+    this.lastHp = me.hp;
+    if (this.lastFoe?.id !== foe.id) this.dealt = [];
+    else if (foe.hp < this.lastFoe.hp)
+      this.dealt.push({ t, hp: this.lastFoe.hp - foe.hp });
+    this.lastFoe = { id: foe.id, hp: foe.hp };
+    while (this.hurt.length && this.hurt[0].t < t - TRADE_WINDOW)
+      this.hurt.shift();
+    while (this.dealt.length && this.dealt[0].t < t - TRADE_WINDOW)
+      this.dealt.shift();
+  }
+  /** Health a second, over what it has seen of the window (at least 1.5 s). */
+  private rate(log: { hp: number }[], t: number) {
+    const span = clamp(t - this.since, 1.5, TRADE_WINDOW);
+    return log.reduce((s, e) => s + e.hp, 0) / span;
   }
   /**
    * Who to fight. With one opponent (a duel, a raid boss) that is them. With
@@ -886,7 +1105,8 @@ export class BotBrain {
     )
       this.profile = RAID_BOT_PROFILES[this.level];
     const input = this.rules(arena, me);
-    if (!this.profile.expert?.lookAhead) return input;
+    // The opening holds its skills: no look-ahead to cast one either.
+    if (!this.profile.expert?.lookAhead || this.holding) return input;
     return this.lookAheadOn(arena, me, input);
   }
   /**
@@ -1065,6 +1285,11 @@ export class BotBrain {
       if (this.dazed && !pvp) return input;
     } else this.dazed = false;
     const lapse = pvp && this.dazed;
+    // ---- The opening (PvP): a moment to read the court before the fight.
+    if (pvp) this.track(t, me, enemy);
+    const opening = pvp
+      ? this.opening(arena, me, !!threat || incoming || !!windup)
+      : false;
     // ---- Tactical decisions on a timer (slower bots decide less often).
     // A shooter facing a brawler keeps it at bay (PvP; raids as tuned).
     const enemyBasic = arena.kit(enemy).basic;
@@ -1096,9 +1321,12 @@ export class BotBrain {
             y: target.y + target.vy * 0.45 * this.profile.lead,
           }
         : target;
+      // The opening's walk: circle in at an angle, no nearer than a
+      // standoff, as a player sizes up the opponent.
       this.plan = this.choosePath(arena, me, chase, melee, hpRatio, {
         kiting,
         retreating,
+        feel: opening === "feel",
       });
       // Closer to a useful orb than the opponent is: go and take it (healing
       // when hurt, energy when the ultimate is still charging). In PvP a
@@ -1123,19 +1351,37 @@ export class BotBrain {
               ? 160
               : 80
           : 80;
+      // A healing orb it already set off for (or, from Hard up, one worth
+      // leaving a losing trade for) comes before the old rule.
+      const run = lapse
+        ? undefined
+        : this.healingOrb(arena, me, enemy, { hpRatio, finishing });
+      let goal: Point | undefined = run;
       if (
+        !goal &&
         orb &&
         !finishing &&
         orb.d < Math.hypot(orb.o.x - enemy.x, orb.o.y - enemy.y) + slack &&
         this.random() < this.profile.skillUse + 0.2
       ) {
-        const goal =
-          waypoint((a, b) => arena.lineClear(a, b), me, orb.o) ?? orb.o;
-        const gd = Math.hypot(goal.x - me.x, goal.y - me.y) || 1;
-        this.plan = { dx: (goal.x - me.x) / gd, dy: (goal.y - me.y) / gd };
+        goal = orb.o;
+        // Normal up: once it sets off for a healing orb it keeps going.
+        if (pvp && this.profile.orbs && orb.o.kind === "heal")
+          this.orbRun = {
+            id: orb.o.id,
+            until: t + ORB_COMMIT,
+            dash: false,
+          };
+      }
+      if (goal) {
+        const way =
+          waypoint(this.wayClear(arena), me, goal, arena.mode !== "raid") ??
+          goal;
+        const gd = Math.hypot(way.x - me.x, way.y - me.y) || 1;
+        this.plan = { dx: (way.x - me.x) / gd, dy: (way.y - me.y) / gd };
       }
       this.wantSkill =
-        lapse || (pvp && hesitating)
+        lapse || (pvp && hesitating) || opening
           ? -1
           : this.chooseSkill(arena, me, enemy, target, {
               dist,
@@ -1144,8 +1390,11 @@ export class BotBrain {
               enemyRatio,
               enemyDisabled,
               threatened: !!threat || incoming || dist < 170,
+              running: !!this.orbRun,
             });
     }
+    // Off to a healing orb: no dashing in at the opponent on the way.
+    const running = pvp && !!this.orbRun;
     // ---- Movement.
     let { dx, dy } = this.plan;
     if (t < this.hesitateUntil) dx = dy = 0;
@@ -1289,9 +1538,29 @@ export class BotBrain {
           dy = (rx / d) * side;
         }
       }
+    // Expert: a dash to the healing orb when the race or its health is tight.
+    if (
+      running &&
+      this.orbRun!.dash &&
+      !lapse &&
+      !threat?.big &&
+      !fleeWindup &&
+      !escaping &&
+      t >= me.dashAt
+    ) {
+      const o = arena.orbs.find((q) => q.id === this.orbRun!.id);
+      const d = o && Math.hypot(o.x - me.x, o.y - me.y);
+      if (o && d! > 120 && arena.lineClear(me, o)) {
+        dx = (o.x - me.x) / d!;
+        dy = (o.y - me.y) / d!;
+        input.dash = true;
+      }
+    }
     // Brawlers close the gap with a dash.
     if (
       !lapse &&
+      !opening &&
+      !running &&
       melee &&
       !threat?.big &&
       // Expert: not while getting out of a mark.
@@ -1478,7 +1747,8 @@ export class BotBrain {
         input.skill = me.burrow.slot;
       return input;
     }
-    if (lapse) return input;
+    // A lapse, or the opening's walk: nothing goes out yet.
+    if (lapse || opening === "feel") return input;
     if (this.wantSkill >= 0 && skillReady(me, this.wantSkill, t)) {
       input.skill = this.wantSkill;
       this.wantSkill = -1;
@@ -1580,6 +1850,15 @@ export class BotBrain {
     }
     return this.resting;
   }
+  /**
+   * How it checks a way round cover: room for its body in PvP (roomAlong),
+   * a line of sight in raids and the Spire (as they were tuned).
+   */
+  private wayClear(arena: Arena) {
+    return arena.mode === "raid"
+      ? (a: Point, b: Point) => arena.lineClear(a, b)
+      : (a: Point, b: Point) => arena.lineClear(a, b) && roomAlong(a, b);
+  }
   /** Sample directions and pick the spot that keeps range, sight and safety. */
   private choosePath(
     arena: Arena,
@@ -1587,7 +1866,7 @@ export class BotBrain {
     target: { x: number; y: number },
     melee: boolean,
     hpRatio: number,
-    pvp: { kiting: number; retreating: boolean } = {
+    pvp: { kiting: number; retreating: boolean; feel?: boolean } = {
       kiting: 0,
       retreating: false,
     },
@@ -1599,6 +1878,9 @@ export class BotBrain {
       : clamp(basic.range * 0.5, 240, 400) * (st.range ?? 1) +
         (hpRatio < 0.35 ? 90 : 0);
     const { kiting, retreating } = pvp;
+    // The opening's walk: no nearer than a standoff.
+    const feel = !!pvp.feel;
+    if (feel) preferred = Math.max(preferred, OPENING_STANDOFF);
     // Low and behind: a shooter backs off further (a brawler can only win
     // up close, so it keeps fighting and goes for healing orbs instead).
     if (retreating && !melee) preferred += 110;
@@ -1606,7 +1888,12 @@ export class BotBrain {
     // spacing, footwork out of corners and the dash (see think).
     const away = !melee && retreating ? 0.6 : 0,
       cornered = melee ? 0 : kiting + away;
-    const via = waypoint((a, b) => arena.lineClear(a, b), me, target);
+    const via = waypoint(
+      this.wayClear(arena),
+      me,
+      target,
+      arena.mode !== "raid",
+    );
     let best = { dx: 0, dy: 0 },
       bestScore = -Infinity;
     for (let i = 0; i < 12; i++) {
@@ -1623,10 +1910,14 @@ export class BotBrain {
       const d = Math.hypot(target.x - x, target.y - y);
       // Brawlers care most about closing in; shooters about range and sight.
       const now = Math.hypot(target.x - me.x, target.y - me.y);
+      // The opening's walk: closing in matters less than circling.
+      const ease = feel ? (melee ? 0.25 : 0.6) : 1;
       let score = via
         ? // Walking around cover: head for the corner.
-          -Math.hypot(via.x - x, via.y - y) / 25
-        : (-Math.abs(d - preferred) / 60) * (melee ? (st.closeIn ?? 2.6) : 1);
+          (-Math.hypot(via.x - x, via.y - y) / 25) * ease
+        : (-Math.abs(d - preferred) / 60) *
+          (melee ? (st.closeIn ?? 2.6) : 1) *
+          ease;
       if (arena.lineClear({ x, y }, target))
         score += (melee ? 1 : 2.2) * (st.sight ?? 1);
       // Circle the opponent instead of running straight at it.
@@ -1639,7 +1930,7 @@ export class BotBrain {
       score +=
         (dx * -ty + dy * tx) *
         this.strafe *
-        (via ? 0.15 : melee && now > 180 ? 0.35 : 0.9) *
+        (feel ? 1.2 : via ? 0.15 : melee && now > 180 ? 0.35 : 0.9) *
         (st.circle ?? 1);
       // Backing off: away from the opponent, and never into a corner where
       // a brawler pins it.
@@ -1699,6 +1990,8 @@ export class BotBrain {
       enemyRatio: number;
       enemyDisabled: boolean;
       threatened: boolean;
+      /** Off to a healing orb: nothing that carries it at the opponent. */
+      running?: boolean;
     },
   ) {
     const t = arena.time;
@@ -1716,6 +2009,7 @@ export class BotBrain {
     skills.forEach((a: Ability, i) => {
       if (!skillReady(me, i, t)) return;
       if (this.profile.unknownKinds?.includes(a.kind)) return;
+      if (s.running && (CARRIES_IN.has(a.kind) || a.lunge)) return;
       let score = 0;
       // An ally skill's fighter (Warm Spring, Sunlink): who it is cast for.
       let who: Fighter | undefined;
@@ -2042,6 +2336,93 @@ export class BotBrain {
       return best;
     }
     return -1;
+  }
+  /**
+   * PvP, Normal up (Profile.orbs): the healing orb it is going for, if any.
+   * It keeps an orb it set off for for ORB_COMMIT (so it doesn't turn back
+   * and forth). From Hard up it also weighs the trade: losing it (it would
+   * be knocked out first at the damage of the last few seconds), or low and
+   * not about to win it, it leaves the fight for the orb it reaches soonest
+   * that it survives the walk to, before any hurt rival could take it, and
+   * not past a rival on the way.
+   */
+  private healingOrb(
+    arena: Arena,
+    me: Fighter,
+    enemy: Fighter,
+    s: { hpRatio: number; finishing: boolean },
+  ): Point | undefined {
+    const mode = arena.mode === "raid" ? undefined : this.profile.orbs;
+    if (!mode) return;
+    const t = arena.time;
+    const full = maxHealth(me.character, arena.mode, arena.players.length);
+    // Kept: until the orb is gone, it is healed enough, or the time is up.
+    const kept =
+      this.orbRun && arena.orbs.find((o) => o.id === this.orbRun!.id);
+    if (kept && t < this.orbRun!.until && me.hp < full) return kept;
+    this.orbRun = undefined;
+    if (mode === "commit" || s.hpRatio >= 0.7) return;
+    const heals = arena.orbs.filter((o) => o.kind === "heal");
+    if (!heals.length) return;
+    // The trade: seconds until each side is out at the recent damage.
+    const hurt = this.rate(this.hurt, t),
+      dealt = this.rate(this.dealt, t);
+    const mine = me.hp / Math.max(hurt, 0.5),
+      theirs = enemy.hp / Math.max(dealt, 0.5);
+    const losing = hurt > 1 && mine < theirs * 0.85;
+    // Low, it also goes when the win isn't near (but not from a trade it is
+    // clearly winning).
+    const low = s.hpRatio < 0.35 && theirs > 2.5 && theirs > mine * 0.6;
+    if (!losing && !low) return;
+    if (s.finishing && theirs < mine) return;
+    const rivals = arena.players.filter(
+      (p) =>
+        p !== me && p.hp > 0 && !p.out && arena.teamOf(p) !== arena.teamOf(me),
+    );
+    const reach = RULES.radius + RULES.orbRadius;
+    const speed =
+      CHARACTERS[me.character].speed * (arena.has(me, "slow") ? 0.55 : 1);
+    const dash = mode === "dash" && t >= me.dashAt;
+    let best:
+      { orb: (typeof heals)[number]; cost: number; tight: boolean } | undefined;
+    for (const orb of heals) {
+      const d = Math.max(0, Math.hypot(orb.x - me.x, orb.y - me.y) - reach);
+      const walk = d / speed;
+      const time = dash
+        ? Math.max(0, d - RULES.dashSpeed * RULES.dashDuration) / speed
+        : walk;
+      // It must live to get there (the damage keeps coming on the way).
+      if (me.hp - hurt * time * 0.9 < full * 0.06) continue;
+      // A hurt rival that gets there first takes it (a full one walks through).
+      let race = Infinity,
+        near = 0;
+      for (const p of rivals) {
+        const rd = Math.max(0, Math.hypot(orb.x - p.x, orb.y - p.y) - reach);
+        if (p.hp < maxHealth(p.character, arena.mode, arena.players.length))
+          race = Math.min(race, rd / CHARACTERS[p.character].speed);
+        // A rival standing on the way (past the first steps, where the one
+        // it is trading with stands anyway) makes it a worse way.
+        const side = segmentDistance(p, me, orb);
+        if (side < 130 && Math.hypot(p.x - me.x, p.y - me.y) > 140)
+          near += (130 - side) / 130;
+      }
+      if (time > race + 0.4) continue;
+      const cost = time + near * 1.5;
+      if (!best || cost < best.cost)
+        best = {
+          orb,
+          cost,
+          // Worth the dash: the race is close, or it may not last the walk.
+          tight: time > race - 0.4 || me.hp - hurt * walk * 1.3 < full * 0.15,
+        };
+    }
+    if (!best) return;
+    this.orbRun = {
+      id: best.orb.id,
+      until: t + ORB_COMMIT,
+      dash: dash && best.tight,
+    };
+    return best.orb;
   }
   /** Health left, as a share of the most this fighter can have. */
   private healthShare(arena: Arena, p: Fighter) {
