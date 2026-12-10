@@ -176,13 +176,10 @@
           system-ui,
           sans-serif;
       }
-      /* Over a painting (server-connection.css .has-art): the star and the
-         name top right in their ink block; along the bottom a bar across
+      /* Over a painting (server-connection.css .has-art): the name alone
+         top right, no star beside it (owner, 10 Dec); along the bottom a bar across
          the whole width and one line under it, placed from the screen's
          edges exactly as the curtain places them. */
-      #app-boot .boot-crest {
-        display: none;
-      }
       .boot-art #app-boot {
         --art-top: max(14px, env(safe-area-inset-top));
         --art-bottom: max(12px, env(safe-area-inset-bottom));
@@ -198,16 +195,6 @@
         position: absolute;
         top: var(--art-top);
         right: var(--art-right);
-        display: flex;
-        align-items: center;
-        gap: clamp(8px, 1.6vh, 14px);
-      }
-      .boot-art #app-boot .boot-crest {
-        display: block;
-        flex: none;
-        width: clamp(34px, 10vh, 76px);
-        height: clamp(34px, 10vh, 76px);
-        filter: drop-shadow(0 0 1.5px #0d0d0f) drop-shadow(4px 4px 0 #0d0d0f);
       }
       .boot-art #app-boot h1 {
         font-size: clamp(24px, 7vh, 54px);
@@ -311,7 +298,7 @@
         grid-row: auto;
         gap: 14px;
       }
-      #app-boot.is-failed :is(.boot-crest, .boot-progress, .boot-status) {
+      #app-boot.is-failed :is(.boot-progress, .boot-status) {
         display: none;
       }
       #app-boot.is-failed h1 {
@@ -493,19 +480,6 @@
     <section id="app-boot" role="status" aria-live="polite">
       <div class="boot-card">
         <header class="boot-brand">
-          <svg class="boot-crest" viewBox="0 0 64 64" aria-hidden="true">
-            <defs>
-              <linearGradient id="boot-crest-gold" x2="0" y2="1">
-                <stop stop-color="#fff1a3" />
-                <stop offset="1" stop-color="#d9a340" />
-              </linearGradient>
-            </defs>
-            <path
-              fill="url(#boot-crest-gold)"
-              fill-rule="evenodd"
-              d="M32 2 42 21 62 32 43 43 32 62 21 43 2 32 21 21Zm0 14L16 32l16 16 16-16Z"
-            />
-          </svg>
           <h1 aria-label="TussleTails">
             <img
               class="wordmark"

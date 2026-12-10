@@ -2690,15 +2690,36 @@ export function openPlaza(options) {
   document.addEventListener("visibilitychange", onHidden);
 
   /* ---------- actions: predicted here, decided by the server ---------- */
+  /**
+   * A jump or dash asked for since the last frame. It starts in the next
+   * frame's own steps, after the catch-up, and is stamped there, as the
+   * stick is (step, `startAsked`). Started and stamped at the key press,
+   * it began on the clock as of the frame before, and when the frame the
+   * press fell in ran past a second the browser stepped it that much late
+   * (the time past a second goes on the clock first,
+   * plaza-step-clock.ts): the server's dash was eased in on top of your
+   * own, a second dash length on, and then taken back (9 Dec: with the
+   * press in a 1.3 s frame you were drawn out to 222 px and slid back to
+   * 122).
+   */
+  const asked = { jump: false, dash: false };
   function jump() {
-    if (plazaJump(C)) socket.emit("plaza-jump", stamp());
+    asked.jump = true;
   }
   function dash() {
-    // Send the way you dash (the server's last stick can be a step old),
-    // and dash the way you send: to the last decimal the server's way.
-    const way = plazaDashWay(C);
-    if (plazaDash(C, plazaStick(way.x, way.y)))
-      socket.emit("plaza-dash", { dx: way.x, dy: way.y, ...stamp() });
+    asked.dash = true;
+  }
+  /** Start what was asked for, at the step the frame has reached. */
+  function startAsked() {
+    if (asked.jump && plazaJump(C)) socket.emit("plaza-jump", stamp());
+    if (asked.dash) {
+      // Send the way you dash (the server's last stick can be a step old),
+      // and dash the way you send: to the last decimal the server's way.
+      const way = plazaDashWay(C);
+      if (plazaDash(C, plazaStick(way.x, way.y)))
+        socket.emit("plaza-dash", { dx: way.x, dy: way.y, ...stamp() });
+    }
+    asked.jump = asked.dash = false;
   }
   let emoteAt = 0;
   function emote(e) {
@@ -6808,6 +6829,8 @@ export function openPlaza(options) {
     if (!ready) return;
     const photo = !$("pz-photo").hidden;
     if (mapOpen() && now - mapDotsAt > 250) renderMapDots();
+    // (Behind the polaroid you stand: nothing asked for starts after it.)
+    if (photo) asked.jump = asked.dash = false;
     if (!photo) {
       if (todHold > 0) todHold -= dt;
       else tod = realTod();
@@ -6874,6 +6897,8 @@ export function openPlaza(options) {
       // was walked, on the server, with the stick it already had.
       const catchUp = Math.max(0, moveDt - 0.05);
       run(catchUp);
+      // A jump or dash asked for since the last frame starts here.
+      startAsked();
       let dir = inputDir();
       if (covered()) {
         keys.clear();
@@ -6930,10 +6955,13 @@ export function openPlaza(options) {
           predict.shift(C.x - bx, C.y - by);
           corrected += Math.hypot(C.x - bx, C.y - by);
         }
-      } else if (srv) {
-        // Before your first stick is answered (you have just come in): to
-        // the server's spot, and onto it to the last decimal, so the two
-        // start every walk from one point.
+      } else if (srv && !predict.awaitingFirst(steps.core)) {
+        // Before you have sent anything (you have just come in): to the
+        // server's spot, and onto it to the last decimal, so the two start
+        // every walk from one point. Not while your first stick or dash is
+        // on its way: the server's spot is from before it, and following
+        // it drew you back toward where you stood (plaza-predict.ts,
+        // awaitingFirst). Its answer comes with the path to compare.
         const err = Math.hypot(srv.x - C.x, srv.y - C.y),
           moving = Math.hypot(dir.x, dir.y) > 0.05 || C.dash > 0;
         if (err > 160 || (!moving && err < 0.05)) {
@@ -7266,6 +7294,8 @@ export function openPlaza(options) {
   let coveredAt,
     frozen = false;
   function freeze() {
+    // Nothing asked for before the sleep starts when it ends.
+    asked.jump = asked.dash = false;
     frozen = true;
     layer.dataset.frozen = "true";
     cancelAnimationFrame(raf);

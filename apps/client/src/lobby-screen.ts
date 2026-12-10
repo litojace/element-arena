@@ -550,7 +550,10 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   // One screen that never scrolls; but overflow: hidden still lets
   // scrollIntoView move it (a card brought into view), which left the whole
   // Lobby up under the header. Put it back. (overflow: clip would stop it
-  // too, but lazy pictures in a panel then never load.)
+  // too, but lazy pictures in a panel then never load.) This runs a frame
+  // after the scroll, so it is only the net: nothing may reach past the
+  // layer in the first place (the fighter's canvas did: lobby.css,
+  // `contain: layout`; tests/visual/lobby-no-scroll.spec.ts).
   layer.addEventListener(
     "scroll",
     () => {
@@ -1069,27 +1072,22 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       "dialog[open], .home-drawer:not([hidden]), .ui-panel:not(.ui-sheet, [data-ui-leaving]), .play-modes, .rooms-screen",
     );
     layer.classList.toggle("is-covered", covered);
-    // A sheet (Missions, Friends) opens over the stage, which keeps moving
-    // under it, den included (owner, 5 Dec): the den rests only through
-    // the sheet's opening (SHEET_SETTLE_MS), and for a few seconds once a
-    // covered Lobby shows again (denSettle). Not for the den picker: that
-    // is where you look at it (owner, 5 Dec: a den chosen there stood
-    // still a while), nor once its purchase confirmation closes over it.
-    const picking = !!document.querySelector(
-      `#${DEN_PICKER}:not([data-ui-leaving])`,
+    // The den (lobby-dens.css): it moves whenever any of it can be seen,
+    // under sheets, panels and dialogs, and while they open and close, and
+    // pauses only where the Lobby is hidden whole, under a full-screen
+    // layer (LOBBY_HIDERS). From the frame that layer starts to leave, it
+    // moves again (owner, 10 Dec: "cứ cho animation chạy nền trừ khi qua
+    // plaza hoặc vô toàn màn hình như mode ... lúc ra khỏi toàn màn hình
+    // thì animation phải được hoạt động tiếp ngay lập tức"). It used to
+    // rest 10 s after every screen and every tap off the stage, which
+    // read as broken.
+    layer.classList.toggle("is-away", !!document.querySelector(AWAY));
+    layer.classList.toggle(
+      "has-panel",
+      !!document.querySelector(
+        `.ui-panel:not([data-ui-leaving], #${DEN_PICKER})`,
+      ),
     );
-    const top = document.querySelector(
-      `.ui-panel:not([data-ui-leaving], #${DEN_PICKER})`,
-    );
-    const panel = !!top;
-    layer.classList.toggle("has-panel", panel);
-    // A sheet that just opened, or took another's place (Missions to
-    // Friends): by its host, which stays the same while it redraws.
-    const sheet = panel && !covered ? top.parentElement : null;
-    if (sheet && sheet !== sheetOpen) denSettle(SHEET_SETTLE_MS);
-    sheetOpen = sheet;
-    if (denAway && !covered && !picking) denSettle();
-    denAway = covered;
     // A screen opened while the corner was still coming in (a tap on
     // the rail right after a match) hides them: their entrance ends there,
     // so it doesn't play out when the screen closes.
@@ -1281,42 +1279,6 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     if (!cameraFrame) cameraFrame = requestAnimationFrame(aimCamera);
   };
   addEventListener("resize", aimSoon);
-  // The den's moving SVG pieces lay out every frame they move (cheap, held
-  // inside the den, but one each frame): three times the layouts of a
-  // screen's opening (missions 5 to 23, panel-open-budget.spec.ts). So the
-  // den moves while you linger and rests while you are busy: from a tap on
-  // a control off the stage (the rail, a card, the top bar), which mostly
-  // opens a screen that loads a moment before syncCovered sees it, and for
-  // DEN_SETTLE_MS once the Lobby shows again, when the next tap often
-  // comes. Taps on the stage (the arrows, the fighter) leave it moving, and
-  // the sofa icon and the den picker's tiles wake it: you came to see the
-  // den, so it moves at once (owner, 5 Dec).
-  let denTimer = 0;
-  let denAway = false;
-  let sheetOpen: Element | null = null;
-  function denSettle(ms = DEN_SETTLE_MS) {
-    layer.classList.add("is-settling");
-    clearTimeout(denTimer);
-    denTimer = window.setTimeout(
-      () => layer.classList.remove("is-settling"),
-      ms,
-    );
-  }
-  function denWake() {
-    clearTimeout(denTimer);
-    layer.classList.remove("is-settling");
-  }
-  const onTapDown = (event: PointerEvent) => {
-    const at = event.target as Element | null;
-    if (!at?.closest?.("button, a, [role='button']")) return;
-    if (at.closest(".lobby-stage")) return;
-    // The sofa, and any tap while the picker is up (its tiles, a purchase's
-    // confirmation over it).
-    if (at.closest("[data-hub-den]") || document.getElementById(DEN_PICKER))
-      return denWake();
-    denSettle();
-  };
-  document.addEventListener("pointerdown", onTapDown, true);
   const coverWatch = new MutationObserver(syncCovered);
   coverWatch.observe(document.body, {
     subtree: true,
@@ -1723,9 +1685,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       clearTimeout(hopTimer);
       clearTimeout(armTimer);
       coverWatch.disconnect();
-      document.removeEventListener("pointerdown", onTapDown, true);
       document.removeEventListener("pointerdown", onPartyOutside, true);
-      clearTimeout(denTimer);
       unwatchGlint();
       setPerfSource("lobby", undefined);
       document.removeEventListener("ea-graphics-change", syncGraphics);
@@ -1738,18 +1698,17 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
 }
 
 /**
- * How long the den rests after a tap off the stage or a screen closing: it
- * moves for a player who lingers in the Lobby (waiting for a party, looking
- * around), not between the taps of one going from screen to screen.
+ * The full-screen layers that hide the Lobby whole (PLAY's mode screen,
+ * Rooms): the den pauses under them and nowhere else while the Lobby is
+ * up. A new full-screen layer adds its selector here, and sets
+ * `data-ui-leaving` on itself in the task it starts to leave in:
+ * syncCovered hears of that attribute, and the den moves from that frame.
  */
-const DEN_SETTLE_MS = 10_000;
-/**
- * How long the den rests as a sheet opens over it: its entrance and first
- * fill (panel-open-budget.spec.ts counts the 1.5 s after the tap), then it
- * moves under the sheet like the fighter.
- */
-const SHEET_SETTLE_MS = 2_000;
-/** The den picker's sheet (lobby-den-picker.ts): the den never rests under it. */
+export const LOBBY_HIDERS = [".play-modes", ".rooms-screen"];
+const AWAY = LOBBY_HIDERS.map(
+  (layer) => `${layer}:not([data-ui-leaving])`,
+).join(", ");
+/** The den picker's sheet (lobby-den-picker.ts): no "has-panel" under it. */
 const DEN_PICKER = "den-picker";
 /** Time left as h:mm (whole minutes, rounded up). */
 export function goldenClock(ms: number) {

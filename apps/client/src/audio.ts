@@ -42,6 +42,10 @@ const RETRIES = 3;
 /** A result that comes later than this after its moment stays quiet. */
 const RESULT_LATE_MS = 3000;
 
+/** After a return to the game, how long its audio clock is given to move. */
+const ALIVE_CHECK_MS = 600;
+/** Between suspending and resuming a context that came back stopped. */
+const ALIVE_KICK_MS = 250;
 /** The effects bus: a recipe peaking near 1 plays at this times the volume. */
 const SFX_GAIN = 0.52;
 /**
@@ -102,11 +106,13 @@ export class AudioManager {
       });
     const foreground = () => {
       this.updateMusicGain();
-      if (!document.hidden) this.unlock();
+      if (document.hidden) this.background();
+      else this.foreground();
     };
     document.addEventListener("visibilitychange", foreground, { signal });
     window.addEventListener("pageshow", foreground, { signal });
     window.addEventListener("focus", foreground, { signal });
+    window.addEventListener("pagehide", () => this.background(), { signal });
     this.unlock();
     this.warm();
   }
@@ -292,9 +298,102 @@ export class AudioManager {
   }
   /** White noise for the effects and court ambience. */
   private noise?: AudioBuffer;
+  /**
+   * The app went to the background since the audio was last seen running.
+   * On an iPhone, WebKit can hand the context back dead (owner, 9 Dec:
+   * Home, then back through the app switcher, and every sound was gone):
+   * stuck "interrupted" or "suspended", a resume() that never settles, or
+   * "running" with its clock stopped and nothing coming out (WebKit bugs
+   * 243727, 276016, 281566, 291892). So after a return the clock is
+   * checked, and a context that doesn't come back is replaced.
+   */
+  private wasHidden = false;
+  private aliveCheck?: ReturnType<typeof setTimeout>;
+  /** Going to the background: stop the context's clock (resumed on return). */
+  private background() {
+    this.wasHidden = true;
+    clearTimeout(this.aliveCheck);
+    const ctx = this.context;
+    if (ctx?.state === "running") void ctx.suspend?.().catch(() => {});
+  }
+  /** Back in front (the page shown again, or the iOS app's resume). */
+  foreground() {
+    if (document.hidden) return;
+    this.unlock();
+    if (this.wasHidden) this.checkAlive();
+  }
+  /**
+   * After a return: the context's clock must move. If it doesn't, suspend
+   * and resume it once (what brings WebKit's back, WebKit bug 276016);
+   * still stopped, the context is replaced (in the iOS app a new one plays
+   * at once; in a browser, from the next tap).
+   */
+  private checkAlive(kicked = false) {
+    const ctx = this.context;
+    if (!ctx) return;
+    clearTimeout(this.aliveCheck);
+    const from = ctx.currentTime;
+    this.aliveCheck = setTimeout(() => {
+      if (ctx !== this.context || document.hidden) return;
+      if (ctx.state === "running" && ctx.currentTime - from > 0.1) {
+        this.wasHidden = false;
+        return;
+      }
+      if (!kicked) {
+        void (async () => {
+          try {
+            await ctx.suspend?.();
+          } catch {
+            /* Already suspended. */
+          }
+          await new Promise((done) => setTimeout(done, ALIVE_KICK_MS));
+          void ctx.resume().catch(() => {});
+          this.checkAlive(true);
+        })();
+        return;
+      }
+      this.rebuild();
+    }, ALIVE_CHECK_MS);
+  }
+  /**
+   * A fresh audio context for one that came back dead: the buses, the
+   * effects and the court's ambience are made again on it, and the scene's
+   * song starts over. The decoded songs are kept (a buffer plays in any
+   * context): nothing is fetched or decoded again.
+   */
+  private rebuild() {
+    const old = this.context;
+    clearTimeout(this.aliveCheck);
+    this.context = undefined;
+    this.musicBus = this.scoreBus = this.sfxBus = undefined;
+    this.recording = undefined;
+    this.noise = undefined;
+    this.sfxVoices = 0;
+    this.sfxLast.clear();
+    this.lastRaidSound.clear();
+    this.ambience?.stop();
+    this.ambience = undefined;
+    this.wasHidden = false;
+    void old?.close?.().catch(() => {});
+    this.unlock();
+  }
   unlock() {
     try {
-      this.context ??= new AudioContext();
+      if (!this.context) {
+        this.context = new AudioContext();
+        const ctx = this.context;
+        // WebKit's own "interrupted" (a call, Siri, another app's audio),
+        // or a suspend it made: resumed while the game is in front.
+        ctx.onstatechange = () => {
+          if (
+            ctx === this.context &&
+            !document.hidden &&
+            ctx.state !== "running" &&
+            ctx.state !== "closed"
+          )
+            void ctx.resume().catch(() => {});
+        };
+      }
     } catch {
       return;
     }

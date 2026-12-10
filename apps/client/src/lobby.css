@@ -340,6 +340,19 @@
    500; the rig writes it on its stage as --pad-x, --pad-top and
    --pad-bottom). The box grows by the same share, so the fighter stays
    where the art stands. */
+/* That room reaches past the screen's bottom edge on a tablet or desktop
+   (33 px at 1280 by 720), and anything that reaches past the Lobby layer
+   gives it that much to scroll: bringing a row of an open panel into view
+   (scrollIntoView, a tap a test makes) then moved the rail and the panel up
+   under the header until the next frame put the layer back
+   (lobby-screen.ts). Layout containment keeps the canvas's overhang as ink
+   only, cut by the layer as before, with nothing to scroll to. Both boxes
+   are positioned with a z-index already, so nothing else about them
+   changes. */
+.lobby-fighter-art,
+.lobby-member-art {
+  contain: layout;
+}
 .lobby-fighter-art > canvas,
 .lobby-member-art > canvas {
   left: calc(-10% - 120% * var(--pad-x, 0) / 480);
@@ -600,8 +613,23 @@
 .lobby-nameplate {
   display: grid;
   grid-template-columns: 44px 252px 44px;
+  /* Two rows: the name with an arrow either side, then the tags under the
+     name alone (.lobby-name spans both as a subgrid). The arrows stood
+     beside the whole block before and the tag row, wider than the middle
+     track, ran under them (owner, 10 Dec). */
+  grid-template-rows: auto auto;
   align-items: center;
-  gap: 10px;
+  column-gap: 10px;
+  row-gap: 4px;
+}
+.lobby-nameplate > .lobby-step {
+  grid-row: 1;
+}
+.lobby-nameplate > .lobby-step[data-lobby-step="-1"] {
+  grid-column: 1;
+}
+.lobby-nameplate > .lobby-step[data-lobby-step="1"] {
+  grid-column: 3;
 }
 .lobby-step {
   display: grid;
@@ -616,8 +644,17 @@
 }
 .lobby-name {
   display: grid;
+  /* One column the nameplate's middle track wide. An "auto" column grew to
+     the tag row's width (element, rank and streak are wider than the 196 px
+     track on a phone) from the track's left edge only, so the name and the
+     tags stood up to 30 px right of the fighter and the ‹ › arrows (owner,
+     10 Dec). Now a wider row overflows the track evenly on both sides. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  grid-template-rows: subgrid;
   justify-items: center;
-  gap: 4px;
+  align-items: center;
   text-align: center;
 }
 .lobby-name h2 {
@@ -1151,7 +1188,7 @@
   }
   .lobby-nameplate {
     grid-template-columns: 32px 196px 32px;
-    gap: 6px;
+    column-gap: 6px;
   }
   .lobby-step {
     width: 32px;

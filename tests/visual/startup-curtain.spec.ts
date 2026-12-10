@@ -579,13 +579,12 @@ for (const art of ["", "duel-storm-vs-forge"] as const)
           return [r.x, r.y, r.width, r.height].map((v) => Math.round(v));
         }, selector);
       // The cover: the name's block and the name, "Opening the arena…",
-      // the bar. A painting: the name's block, the star, the bar and the
-      // one line under it.
+      // the bar. A painting: the name's block (the name alone, no star
+      // beside it: owner, 10 Dec), the bar and the one line under it.
       const boot = art
         ? [
             await at("#app-boot .boot-brand"),
             await at("#app-boot h1"),
-            await at("#app-boot .boot-crest"),
             await at("#app-boot .boot-progress"),
             (await at("#app-boot p")).slice(0, 2),
           ]
@@ -605,6 +604,14 @@ for (const art of ["", "duel-storm-vs-forge"] as const)
         }, brand);
       const bootLettering = await lettering("#app-boot .boot-brand");
       expect(bootLettering.slice(0, 2)).toEqual(["rgba(0, 0, 0, 0)", "none"]);
+      // The name alone: no star beside it on either screen (owner, 10 Dec).
+      expect(
+        await page.evaluate(() =>
+          [...document.querySelectorAll("#app-boot .boot-brand > *")].map(
+            (e) => e.tagName,
+          ),
+        ),
+      ).toEqual(["H1"]);
       expect(bootLettering[2]).toMatch(/rgb\(13, 13, 15\)/);
       release();
       await page.waitForSelector(
@@ -619,7 +626,6 @@ for (const art of ["", "duel-storm-vs-forge"] as const)
           ? [
               await at("#server-startup .server-startup-brand"),
               await at("#server-startup h1"),
-              await at("#server-startup .server-startup-crest"),
               await at("#server-startup .server-startup-progress"),
               // The line's place (each new status slides in over 300 ms,
               // so the line is measured, not the words in it).
@@ -673,9 +679,8 @@ for (const size of [
         curtain.locator(".server-startup-loading p > span:not([aria-hidden])"),
       ).toHaveCount(1);
       const box = async (s: string) => (await page.locator(s).boundingBox())!;
-      const [brand, crest, title, line, bar, runner] = [
+      const [brand, title, line, bar, runner] = [
         await box("#server-startup .server-startup-brand"),
-        await box("#server-startup .server-startup-crest"),
         await box("#server-startup h1"),
         await box(
           "#server-startup .server-startup-loading p > span:not([aria-hidden])",
@@ -685,7 +690,6 @@ for (const size of [
       ];
       for (const [name, r] of Object.entries({
         brand,
-        crest,
         title,
         line,
         bar,
@@ -695,10 +699,16 @@ for (const size of [
         expect(r.x + r.width, name).toBeLessThanOrEqual(size.width);
         expect(r.y + r.height, name).toBeLessThanOrEqual(size.height);
       }
-      // The star and title top right, the star on the title's left.
+      // The title alone top right: no big star beside it (owner, 10 Dec),
+      // the name's block holding nothing but the wordmark.
       expect(title.x + title.width).toBeGreaterThan(size.width * 0.85);
       expect(brand.y).toBeLessThan(size.height * 0.1);
-      expect(crest.x + crest.width).toBeLessThanOrEqual(title.x);
+      await expect(curtain.locator(".server-startup-brand svg")).toHaveCount(0);
+      expect(
+        await curtain
+          .locator(".server-startup-brand > *")
+          .evaluateAll((els) => els.map((e) => e.tagName)),
+      ).toEqual(["H1"]);
       // The bar across the whole width near the bottom, the one status
       // line UNDER it at its left end, the runner standing on it; the top
       // three quarters of the painting carry nothing but the name's block.

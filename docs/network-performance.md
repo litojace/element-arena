@@ -1756,6 +1756,99 @@ for the camera to stand still instead of a fixed 1.5 s.
 Not checked: a real phone. Not changed: Phaser's tweens (floating numbers,
 some UI) still slow down in those 120 frames on a slow phone.
 
+### 27. The first thing you do after coming into the Plaza (9 Dec 2026)
+
+Found while measuring why `plaza-rubber-band.spec.ts` failed on main (the
+lamp post test's first walk; that failure itself was a frame over a second,
+which sections 23 and 25 leave as it is). One more pull was left, and only
+on the first walk or dash of a visit.
+
+The server answers with the newest stick or dash it has applied (`ack`),
+and from then on its spot for you is compared with where the browser had
+you at that moment (section 23). Until your first one is answered there is
+nothing to compare with, and the frame loop follows the server's spot
+directly: onto it while you stand, eased toward it once you are 100 px
+away while you move, straight to it past 160 px. That is right while you
+have sent nothing: you have just come in, and the two should start from
+one point. But it carried on while your first stick or dash was on its
+way, when the server's spot is by definition from before you moved:
+
+- **A dash as the first thing you do** takes you 122 px in 0.18 s, on any
+  link. You then stood 122 px from the server's spot and were eased back
+  toward it (0.15 s time constant) until the answer came, and on again.
+- **A first walk** gets 100 px away after 0.42 s. The answer takes two
+  network trips and up to a snapshot's 0.1 s, so on a link slower than
+  about 190 ms each way the walk was eased back, and drawn on again after.
+  A short first walk (a tap of the stick) ends standing away from the
+  server's spot like a dash, and is eased back on any link.
+
+Measured in the real scene (the visual harness's in-page `PlazaWorld` over
+a delayed link, open ground, 60 frames a second), the first input of a
+visit on `main` at 642dd93:
+
+| First input | Each way | Slid back                  | Corrected in all |
+| ----------- | -------- | -------------------------- | ---------------- |
+| Dash        | 60 ms    | 11 px                      | 28 px            |
+| Dash        | 120 ms   | 38, 72 px (two runs)       | 55, 84 px        |
+| Dash        | 250 ms   | 103 px                     | 114 px           |
+| Walk, 0.9 s | 250 ms   | (slowed)                   | 20 px            |
+| Walk, 0.9 s | 400 ms   | (to 0.34 of walking speed) | 60, 62 px        |
+
+**Now** the frame loop leaves you alone while your first stick, jump or
+dash is on its way (`PlazaPrediction.awaitingFirst`): sent, with no answer
+to any yet, for at most `PLAZA_PREDICT.wait` (2.5 s), the same wait a
+snapshot that lacks a later input already gets. The answer comes with the
+path to compare, and whatever the two really disagree on is eased in or
+jumped to as for every later input. A server that never answers (an older
+one) gets the old rule back after those 2.5 s. Every row above reads 0
+slid back and 0 corrected with it.
+
+**A dash or jump pressed in a long frame** (the same day, from main's full
+run on 25c4069: the first-dash test failed on a runner that drew frames of
+5.6 and 7.8 s right after the Plaza opened). A dash was started, and
+stamped, at the key press: on the clock as of the frame before. The next
+frame steps you from there, so that was the same thing, until that frame
+ran past a second. The time past a second goes on the clock first
+(`plaza-step-clock.ts`), so the browser stepped the dash that much after
+its stamp, while the server played it at its stamp: the server's dash was
+eased in on top of your own, and then taken back. The first dash of a
+visit, 120 ms each way, the frame the key went down in forced to a length;
+where you were drawn (px from where you stood):
+
+| Frame at the press | Before #1138                      | With #1138, dash at the press  | Now          |
+| ------------------ | --------------------------------- | ------------------------------ | ------------ |
+| 0.9 s              | back to 0 for 2 s, then eased out | lands at 122                   | lands at 122 |
+| 1.3 s              | out to 105, back to 4, out again  | out to 222, slides back to 122 | lands at 122 |
+| 2.0 s              | out to 120, back to 14            | out to 240, slides back        | not run      |
+
+Now a jump or dash asked for between frames starts in the next frame's own
+steps, after the catch-up, and is stamped there, as the stick always was
+(`plaza-scene.ts`, `startAsked`): the frame the key goes down in can take
+any time. (The simulator already dashed this way; the scene now matches
+it.) Not changed: a frame over a second while a dash, a jump or a walk is
+already under way still steps the rest of it late (sections 23 and 25).
+
+`plaza-roam-sim.ts` did not model the time before the first answer at all,
+which is how sections 23 and 25 missed this. It now follows the frame loop
+there too, with `OLD_FIRST=1` as the control, `FIRST_WALK_AT` and
+`DASH_AFTER` to place the first walk and dash. Six seconds from coming in,
+no jitter, on open ground: the largest pull against you (px).
+
+| First input                | 20 ms | 60 ms      | 120 ms     | 250 ms      | 400 ms      |
+| -------------------------- | ----- | ---------- | ---------- | ----------- | ----------- |
+| Walk, before → now         | 0 → 0 | 0 → 0      | 0 → 0      | 74 → **0**  | 86 → **0**  |
+| Dash at once, before → now | 0 → 0 | 37 → **0** | 66 → **0** | 112 → **0** | 113 → **0** |
+
+Tests: `tests/unit/plaza-predict.test.ts` ("your first stick or dash of a
+visit, still on its way"), `tests/unit/plaza-roam-sim.test.ts` ("the first
+walk or dash after coming in": five links, jitter, 20 fps, walking off
+before the first snapshot, and the old rule kept as the control that still
+shows the fault) and `tests/visual/plaza-rubber-band.spec.ts` in the real
+scene (a first walk at 400 ms each way; a first dash at 120 ms, pressed in
+an ordinary frame and in one forced to 1.3 s; each fails with its rule
+taken out). The lamp post test there also leaves out a walk
+with a frame over a second now, as the first test always did.
+
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 
 All measurements were taken on one Linux container (Intel Xeon 2.8 GHz). The
