@@ -4,6 +4,7 @@ import { MusicLibrary } from "../../apps/client/src/music-files";
 
 let allowed: boolean, page: EventTarget & { hidden: boolean }, win: EventTarget;
 let contexts: FakeAudioContext[];
+let decodes = 0;
 const parameter = () => ({
   value: 1,
   setValueAtTime: vi.fn(),
@@ -42,6 +43,13 @@ class FakeAudioContext {
     if (!allowed) throw new Error("Gesture needed");
     this.state = "running";
   });
+  suspend = vi.fn(async () => {
+    this.state = "suspended";
+  });
+  close = vi.fn(async () => {
+    this.state = "closed";
+  });
+  onstatechange: (() => void) | null = null;
   createGain = () => {
     const n = node();
     this.gains.push(n);
@@ -63,6 +71,7 @@ class FakeAudioContext {
   };
   createBuffer = () => ({ getChannelData: () => new Float32Array(25) });
   decodeAudioData = (data: ArrayBuffer, resolve: (b: unknown) => void) => {
+    decodes++;
     resolve({ theme: new TextDecoder().decode(data) });
     return undefined;
   };
@@ -225,4 +234,78 @@ it("keeps result music on the music volume control even with sound effects muted
     0.1,
     0.08,
   );
+});
+
+/** Going to the background and back (the iPhone's Home and app switcher). */
+function away() {
+  page.hidden = true;
+  page.dispatchEvent(new Event("visibilitychange"));
+  page.hidden = false;
+  page.dispatchEvent(new Event("visibilitychange"));
+}
+it("suspends the audio going to the background and resumes it on return", async () => {
+  allowed = true;
+  const audio = quiet();
+  audio.start();
+  await flush();
+  page.hidden = true;
+  page.dispatchEvent(new Event("visibilitychange"));
+  expect(contexts[0].suspend).toHaveBeenCalledOnce();
+  await flush();
+  expect(contexts[0].state).toBe("suspended");
+  page.hidden = false;
+  page.dispatchEvent(new Event("visibilitychange"));
+  await flush();
+  expect(contexts[0].state).toBe("running");
+});
+it("keeps a context whose clock moves after a return", async () => {
+  allowed = true;
+  const audio = quiet();
+  audio.start();
+  await flush();
+  away();
+  await flush();
+  contexts[0].currentTime += 0.6;
+  await vi.advanceTimersByTimeAsync(2000);
+  expect(contexts).toHaveLength(1);
+});
+it("replaces a context that comes back silent (running, its clock stopped), keeping the decoded songs", async () => {
+  allowed = true;
+  decodes = 0;
+  const audio = recorded();
+  audio.start();
+  await flush();
+  expect(played(contexts[0])).toEqual(["lobby"]);
+  const decoded = decodes;
+  away();
+  await flush();
+  // "running", but its clock never moves (WebKit after the app switcher).
+  expect(contexts[0].state).toBe("running");
+  await vi.advanceTimersByTimeAsync(600);
+  // First a suspend and resume, as brings WebKit's back...
+  expect(contexts[0].suspend).toHaveBeenCalledTimes(2);
+  await vi.advanceTimersByTimeAsync(250 + 600);
+  // ...and when that doesn't, a fresh context with the song on it.
+  expect(contexts).toHaveLength(2);
+  expect(contexts[0].close).toHaveBeenCalledOnce();
+  await flush();
+  expect(played(contexts[1])).toEqual(["lobby"]);
+  // Nothing decoded again.
+  expect(decodes).toBe(decoded);
+  // Effects play on the new context too.
+  contexts[1].state = "running";
+  const before = contexts[1].gains.length;
+  audio.cue("count");
+  expect(contexts[1].gains.length).toBeGreaterThan(before);
+});
+it("resumes a context WebKit interrupts while the game is in front", async () => {
+  allowed = true;
+  const audio = quiet();
+  audio.start();
+  await flush();
+  const ctx = contexts[0];
+  ctx.state = "interrupted";
+  ctx.onstatechange?.();
+  await flush();
+  expect(ctx.state).toBe("running");
 });
