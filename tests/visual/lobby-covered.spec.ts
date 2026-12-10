@@ -4,11 +4,14 @@ import { openLobby } from "./helpers";
 // The Lobby holds still behind what covers it (lobby.css): under a full hub
 // panel the parts it covers (data-ui-covered) pause whatever moves in them,
 // and behind a dialog the Lobby's own animations pause by name. It moves
-// again once they close. The pause must not cost a restyle of its own: a
-// rule on `.lobby-layer.is-covered > :not(.ui-panel-host) *` restyled every
-// Lobby element a second time on every open and close (900-1,500 of them)
-// and missed pseudo-elements, so PLAY's glow and sweep ran on under a
-// screen (Nov 2026).
+// again once they close. The den alone keeps moving there (owner, 10 Dec
+// 2026: it stopped and looked stuck after every panel; it pauses only under
+// a full-screen layer, lobby-dens.spec.ts). The pause must not cost a
+// restyle of its own: a rule on
+// `.lobby-layer.is-covered > :not(.ui-panel-host) *` restyled every Lobby
+// element a second time on every open and close (900-1,500 of them) and
+// missed pseudo-elements, so PLAY's glow and sweep ran on under a screen
+// (Nov 2026).
 
 /** Every CSS animation in the Lobby outside the open screen, and its state. */
 const lobbyMotion = (page: Page) =>
@@ -38,6 +41,8 @@ const moving = async (page: Page) =>
   (await lobbyMotion(page))
     .filter((m) => m.state === "running")
     .map((m) => m.what);
+/** The den's pieces: the one thing that keeps moving under a panel. */
+const ofDen = (what: string) => what.endsWith(" on .den-m");
 
 /** Every CSS animation in the Lobby that runs for ever. */
 const lobbyLoops = (page: Page) =>
@@ -68,7 +73,7 @@ async function neverRuns(page: Page, what: string, ms = 6000) {
   }
 }
 
-test("nothing in the Lobby moves under a screen or behind a dialog, and it moves again after", async ({
+test("nothing in the Lobby but the den moves under a screen or behind a dialog, and it moves again after", async ({
   page,
 }) => {
   test.setTimeout(90_000);
@@ -95,19 +100,22 @@ test("nothing in the Lobby moves under a screen or behind a dialog, and it moves
   await glints();
   // The den behind the stage is Poster's one loop in the Lobby, by the
   // owner's leave (4 Dec 2026, docs/lobby-dens.md): its pieces are .den-m.
-  // Under a screen it pauses with the rest (the checks below).
+  // Under a panel or a dialog it alone moves on (the checks below).
   const loops = await lobbyLoops(page);
-  expect(loops.some((l) => l.endsWith(" on .den-m"))).toBe(true);
-  expect(loops.filter((l) => !l.endsWith(" on .den-m"))).toEqual([spin]);
+  expect(loops.some(ofDen)).toBe(true);
+  expect(loops.filter((l) => !ofDen(l))).toEqual([spin]);
 
-  // A full panel covers the Lobby: everything under it is paused, and
-  // PLAY does not glint.
+  // A full panel covers the Lobby: everything under it but the den is
+  // paused, and PLAY does not glint.
   await page.click('.lobby-rail [data-lobby-action="fighters"]');
   await expect(
     page.locator(".ui-panel-host:not([data-ui-parked]) .roster-room"),
   ).toBeVisible();
-  await expect.poll(() => moving(page)).toEqual([]);
+  await expect
+    .poll(async () => (await moving(page)).filter((m) => !ofDen(m)))
+    .toEqual([]);
   expect((await lobbyMotion(page)).map((m) => m.what)).toContain(spin);
+  expect((await moving(page)).some(ofDen)).toBe(true);
   await neverRuns(page, glint);
   // Closed: it moves again.
   await page
@@ -123,6 +131,7 @@ test("nothing in the Lobby moves under a screen or behind a dialog, and it moves
     document.querySelector<HTMLDialogElement>("dialog")!.showModal(),
   );
   await expect(page.locator(".lobby-layer")).toHaveClass(/is-covered/);
+  expect((await moving(page)).some(ofDen)).toBe(true);
   await neverRuns(page, glint);
   await page.evaluate(() =>
     document.querySelector<HTMLDialogElement>("dialog")!.close(),
