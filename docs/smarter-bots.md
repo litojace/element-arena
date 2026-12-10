@@ -311,6 +311,59 @@ seed 5000).
 Raids and the Spire keep their bots exactly: seeded raids (three bosses,
 solo and four players) replay byte for byte as on main.
 
+## Fourth round: backing off when low (2026-12-10)
+
+The owner, watching Reels: a bot that is nearly out sometimes keeps
+charging in instead of getting away. Lack of intelligence or a gamble? On
+main it was the rules: only a shooter backed off when low (`retreating`:
+under 35% and 10 points behind its target), and a brawler never did ("a
+brawler can only win up close"). In free-for-all "behind" read only its
+target's health, not the other rivals about.
+
+**Backing off** (PvP, Hard and the expert; `Profile.disengage`,
+`BotBrain.lowPlay`). Under its retreat line (35%), behind (a rival about
+healthier by 10 points, or losing the trade as the orb rule reads it) and
+not winning the trade, it backs off when it has a reason to, brawlers too:
+
+- **"orb"**: a healing orb appears within `ORB_SOON` (4 s) at a spot it
+  reaches at least 40 px before every rival and lives to reach at the
+  damage it is taking. It goes there and waits (an orb already on the court
+  stays the orb rule's). A player learns a court's rhythm, so the bots read
+  the next orb's time and spot (`Arena.orbsComing`, read only).
+- **"crowd"** (2v2, free-for-all): two rivals or more within reach that
+  are a danger to it (no lower than it, or hitting it in the last 2 s). In
+  2v2 it falls back to its teammate.
+- **"wait"** (a brawler): outgunned for now: its damaging skills spent and
+  the rival's ready, or the rival's ready hits would finish it and its own
+  would not finish the rival. Against a shooter only when cover is a few
+  steps off (in the open, running feeds a shooter free shots).
+
+Backing off, it scores each step by getting farther from every rival it
+backs off from, out of their sight, toward its goal (round cover by the
+usual corners), never into a corner. It casts nothing that carries it at a
+rival, dashes clear of a rival closing in and, with the dash spent, sends
+a blink, leap, surf or rush the way it is going (not the ultimate).
+
+**It stays in** to finish a rival within a hit or two (two basic hits or
+its best ready skill), with a damaging ultimate ready (within 500 px), when
+it is not behind, and when it can't get away from a brawler on it: one in
+reach + 120 px that it doesn't outrun by 8%, unless its own dash is ready
+and the brawler's spent. Turning its back there only gave free hits: in a first version without
+this, Expert Wombolder won 0 of 16 duels against Auralynx (8 on main; 16
+games, seed 5000).
+
+**Never for long.** A back-off lasts 0.8 s at least (it doesn't turn back
+at the next hit) and 3 s at most (an orb's, until the orb appears), ends
+when its reason is gone, when it is healed 10 points over its line, or
+when the rival is no longer ahead; the next (not for an orb) waits 4 s.
+
+**Tried and left out: shooters waiting out a brawler too.** Shooters
+already keep their distance when low (`retreating`). Letting them "wait"
+as well sank the slow brawler Wombolder from 51.5 to 41.9% on Expert (16
+games a pairing, seed 5000), mostly against the quicker shooters.
+
+FILL: balance tables, round lengths, low moments, head-to-head.
+
 ## Tools
 
 - `scripts/balance/difficulty-mirror.ts <games> [strong] [weak] [shard shards out.json]`:
@@ -318,3 +371,7 @@ solo and four players) replay byte for byte as on main.
 - `npx vitest run tests/unit/bot-difficulty.test.ts tests/unit/bot-targeting.test.ts tests/unit/bot.test.ts`:
   raid daze unchanged, the PvP lapse, Easy and Hard never dazed, 2v2 focus
   fire, and Normal beating Easy with Pyranda (it failed 2 of 8 before).
+- `scripts/balance/low-health.ts <duel|teams|ffa> <matches> <level>`: what
+  bots do when nearly out: each time a fighter falls under 30%, whether it
+  won the round, was knocked out without getting clear, got clear and came
+  back, or was healed; and the rounds' average length.
