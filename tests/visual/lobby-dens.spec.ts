@@ -840,6 +840,26 @@ test("the den moves whenever it can be seen: under every sheet, panel and dialog
   await page.locator(".rooms-screen [data-rooms-close]").click();
   await expect(page.locator(".rooms-screen")).toHaveCount(0);
   await advances("after Rooms");
+  // Raids too (raid-screen.css): paused under it. Its Back leaves to PLAY's
+  // mode screen it was opened from, marked leaving in the same task (so
+  // the den would move from that frame), the Lobby still hidden under
+  // PLAY; out of PLAY, the den moves.
+  await playMode(page, "raid");
+  await expect(page.locator(".raid-screen")).toBeVisible();
+  await expect.poll(running).toBe(0);
+  expect(
+    await page.evaluate(() => {
+      const screen = document.querySelector<HTMLElement>(".raid-screen")!;
+      screen.querySelector<HTMLElement>(".rs-back")!.click();
+      return screen.hasAttribute("data-ui-leaving");
+    }),
+    "the raid screen is marked leaving as Back is pressed",
+  ).toBe(true);
+  await expect(page.locator(".raid-screen")).toHaveCount(0);
+  await expect(page.locator(".play-modes")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".play-modes")).toHaveCount(0);
+  await advances("after Raids");
 
   // 4. The Plaza and back: nothing of the den runs while the Plaza is up.
   // Each way the cover stands until the scene is whole on screen (the
