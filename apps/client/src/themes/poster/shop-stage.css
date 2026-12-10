@@ -178,8 +178,14 @@
     gap: 4px;
     padding-block: 4px;
   }
+  /* Three px of air round the portraits, and the row gives back only those
+     3 px below (ui/phone-fit.css pulls a chip row 9 px both ways, for its
+     own 9 px of padding): at -9 px the slots below rose over the portraits'
+     bottom edge, and a tap on it chose the Skin slot. Each portrait's hit
+     area is then 44 px tall (phone-fit.spec.ts). */
   :root[data-ui="poster"] .fit-room .fit-fighters {
     padding-block: 3px;
+    margin-bottom: -3px;
   }
   :root[data-ui="poster"] .fit-room .fit-filters .ui-seg {
     --h: 32px;

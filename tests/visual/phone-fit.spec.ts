@@ -1,9 +1,11 @@
+import { resolve } from "node:path";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import {
   hubMenu,
   openHub,
   openPlayModes,
   openPlayPanel,
+  playMode,
   settle,
   snap,
   pickRoomMode,
@@ -235,6 +237,11 @@ async function look(page: Page, inset: number[]) {
       const half = { l: 22, r: 22, t: 22, b: 22 };
       /** Sides whose nearest neighbour is a sibling (a row or a column). */
       const row = { l: false, r: false, t: false, b: false };
+      /** One set: the same parent, or items of one list (each in its li). */
+      const kin = (a: Element, b: Element) =>
+        a.parentElement === b.parentElement ||
+        (a.parentElement?.tagName === "LI" &&
+          a.parentElement.parentElement === b.parentElement?.parentElement);
       const near = (k: keyof typeof half, v: number, j: number) => {
         if (v >= half[k]) return;
         half[k] = v;
@@ -255,7 +262,11 @@ async function look(page: Page, inset: number[]) {
           if (o.left >= r.right - 1)
             near("r", r.width / 2 + (o.left - r.right) / 2, j);
         }
-        if (o.left < r.right && r.left < o.right) {
+        // Up and down, only a control of the same set (a column of rows, a
+        // ladder's steps, a list's items) may stand closer than a finger:
+        // one from another part of the screen (the Wardrobe's slots under
+        // its fighters, 10 Dec) doesn't excuse a hit area under 44 px.
+        if (o.left < r.right && r.left < o.right && kin(otherEls[j], e)) {
           if (o.bottom <= r.top + 1)
             near("t", r.height / 2 + (r.top - o.bottom) / 2, j);
           if (o.top >= r.bottom - 1)
@@ -305,7 +316,7 @@ async function look(page: Page, inset: number[]) {
             return `${side}: ${what(x >= 0 && y >= 0 && x < W && y < H ? document.elementFromPoint(x, y) : null)}`;
           })
           .join(", ");
-      if (across < needX - 2.5 || tall < needY - 2.5) {
+      if (across < needX - 2.5 || tall < needY - 1) {
         const beside = instead();
         out.push(
           `small hit area: ${name(e)} ${across.toFixed(0)}×${tall.toFixed(0)} (needs ${needX.toFixed(0)}×${needY.toFixed(0)})${beside ? `, beside it ${beside}` : ""}`,
@@ -444,6 +455,35 @@ const HUB: [string, (page: Page) => Promise<void>][] = [
       await rail("raids")(page);
       await page.click('[data-raid-card="grumblecrag"]');
       await expect(page.locator("[data-ui-raid-tab]").first()).toBeVisible();
+    },
+  ],
+  [
+    "spire",
+    async (page) => {
+      await playMode(page, "spire");
+      await page.mouse.move(1, 1);
+      await expect(page.locator(".raid-screen .rs-back")).toBeVisible();
+    },
+  ],
+  [
+    // A purchase's question (askConfirm, ui/hub-panel.ts): Cancel and the
+    // gold Buy, each drawn 36 px tall on a phone, a finger tall to the touch.
+    "buy question",
+    async (page) => {
+      await page.evaluate(
+        (url) =>
+          import(/* @vite-ignore */ url).then((m) => {
+            void m.askConfirm({
+              kicker: "Buy",
+              title: "Bubblegum Tidefin",
+              lines: [["Price", "1,200"]],
+              total: ["After", "1,140"],
+              confirm: "Buy",
+            });
+          }),
+        `/@fs${resolve("apps/client/src/ui/hub-panel.ts")}`,
+      );
+      await expect(page.locator("[data-ui-confirm] .ui-modal")).toBeVisible();
     },
   ],
   [
