@@ -23,7 +23,7 @@ before (positions, health and damage of every fighter compared).
 | A shooter facing a brawler keeps out of the corners (`kite`)                                                           | 0.25                  | 0.6                   | 1          |
 | Low and behind on health: a shooter backs off, everyone goes for healing                                               | < 20%                 | < 30%                 | < 35%      |
 | Never leaves an opponent it is about to finish to pick up an orb (Hard: unless it would be knocked out first)          | yes                   | yes                   | yes        |
-| A round's opening walk before the fight (see "Third round")                                                            | 0.9–1.2 s             | 0.7–1.05 s            | 0.55–0.9 s |
+| A moment to read the round when it starts (see "Third round")                                                          | 0.3–0.45 s            | 0.25–0.4 s            | 0.2–0.35 s |
 | Healing orbs: keeps going once it sets off; Hard weighs the trade and goes farther when losing it                      | -                     | keeps going           | both       |
 | Brawlers dash in once the opponent's dash is spent (3× keener)                                                         | yes                   | yes                   | yes        |
 | Skill shots lead by their own speed (at most 0.45 s ahead)                                                             | yes                   | yes                   | yes        |
@@ -230,49 +230,75 @@ factors averaged. Three-player free-for-all stayed inside its range
 | 4-player free-for-all | 21.4% – 29.1% | 20.3% – 34.6%         | 20.4% – 28.9% |
 | 3-player free-for-all | 27.7% – 41.5% | 27.4% – 41.1%         | (unchanged)   |
 
-## Third round: a natural opening, and healing orbs (2026-12-10)
+## Third round: reading the round, healing orbs, unstuck at cover (2026-12-10)
 
 The owner, from Reels and real matches: the moment the countdown ended the
 bots cast and ran into each other, which looked unnatural; and with healing
 orbs on the court even the expert traded blows until it was knocked out,
 where a person would have gone for the orb.
 
-**The opening** (PvP, 2v2 and free-for-all; `Profile.opening`). Each round
-starts with a short walk, a random 0.5 – 0.8 s for the expert, 0.55 – 0.9 s
-for Hard, 0.7 – 1.05 s for Normal and 0.9 – 1.2 s for Easy. The bot circles
-in at an angle toward a standoff of 480 px and holds its attacks, skills
-and engage dash (and the expert's look-ahead). After the walk its basic
-attack may open the fight, and it may ready itself (Ink Cloud's stealth,
-Kindle or Mountain Wake, Ember Curtain: `PREP`), but its other skills wait
-for the first exchange: a shot on the court, a rival's zone, a hit between
-rivals, or 1.5 s. A rival within 320 px (or its reach), a rival's shot,
-zone, wind-up or channel, a dash its way, or a rival's hit on it starts the
-fight at once, so a person who rushes in is answered straight away. Only a
-rival fighter's hit counts: a court hazard or a teammate's effect starts
-nothing. A bot that takes a seat mid-round has no opening.
+**A moment to read the round** (PvP, 2v2 and free-for-all;
+`Profile.opening`). A person needs a beat to take in the court when a
+round starts; the bots used to act on the very first tick (in
+free-for-all the first skill went out a median 0.03 s after the countdown
+ended). Now each takes a random 0.15 – 0.3 s (the expert), 0.2 – 0.35 s
+(Hard), 0.25 – 0.4 s (Normal) or 0.3 – 0.45 s (Easy): it walks as usual
+but sends no attack, skill or dash, and the expert doesn't look ahead. A
+rival within 320 px (or its reach), a rival's shot, zone, wind-up or
+channel, a dash its way, or a rival fighter's hit on it ends the moment at
+once, so a person who rushes in is answered straight away (a court
+hazard's hit or a teammate's effect doesn't count). A bot that takes a
+seat mid-round has none. After that it plays as before: a shooter pokes
+as soon as its rival is in range, a brawler commits when it can land.
+
+**No cast that can't matter.** Every skill the bots cast with no range or
+sight test was checked. Thunderstorm's bolts find the rival nearest the
+aim, Wraith Hunt homes and Riptide Wave is a wall 380 px wide rolling
+1,500 px, so those can hit from anywhere (and are ultimates that Normal
+and up already save for an opening). Ember Curtain raised against a
+shooter whose shots can't reach yet could not matter: in PvP it now goes
+up against shots only within the rival's basic range + 120 px.
+
+**Tried and left out: a long walk before the fight.** The first version
+gave each round a 0.5 – 1.2 s walk, circling in toward a standoff, and
+held skills until the first exchange. Real players don't save their poke:
+a shooter fires as soon as its rival walks into range. It was replaced by
+the short read above.
 
 **Healing orbs** (PvP; `Profile.orbs`). Normal and up keep going for a
 healing orb for a second (`ORB_COMMIT`) once they set off, instead of
-re-deciding every tick. Hard and the expert also weigh the trade: from the
-damage each side took in the last three seconds, the time until each is
-knocked out. Losing it (its own time under 85% of its rival's), or below
-35% with the win not near, it goes for the healing orb it reaches soonest
-that it survives the walk to at the current damage, and that no hurt rival
-reaches 0.4 s sooner (a rival at full health walks through a healing orb,
-so it is no race). A rival standing on the way makes an orb cost more, so
-in 2v2 and free-for-all it takes the safer one. On the way it casts no
-skill that would carry it at its rival (rush, blink, surf, leap, grapple,
-tunnel, a lunge) and doesn't dash in. The expert also dashes toward the
-orb when the race is close or it might not last the walk. Easy keeps the
-old rule (an orb nearer to it than to its rival, re-decided every time).
+re-deciding every tick. Hard and the expert also weigh the trade: from each
+side's health over the last three seconds (damage net of healing, so a
+fighter healing through a trade isn't losing it), the time until each is
+knocked out. Losing a trade where damage flows both ways (its own time
+under 85% of its rival's), or below 35% with the win not near, it goes for
+the healing orb it reaches soonest that it survives the walk to at the
+current damage, and that no hurt rival reaches 0.4 s sooner (a rival at
+full health walks through a healing orb, so it is no race). A rival
+standing on the way makes an orb cost more, so in 2v2 and free-for-all it
+takes the safer one. On the way it casts no skill that would carry it at
+its rival (rush, blink, surf, leap, grapple, tunnel, a lunge) and doesn't
+dash in. The expert also dashes toward the orb when the race is close or
+it might not last the walk. Easy keeps the old rule (an orb nearer to it
+than to its rival, re-decided every time).
 
-**A way round cover** (PvP). Bots planned their way round cover by line of
+A brawler being kited (taking damage, dealing none) keeps chasing until it
+is low. Counting that as a lost trade sent brawlers off to heal whenever
+they were under 70%, undoing the poke a kiter wins by: Hard Pyranda 50.4%
+→ 41.9% (16 games a pairing, seed 5000), back to 50.7% with the rule off.
+
+**Unstuck at cover** (PvP). Bots plan their way round cover by line of
 sight, which passes gaps too narrow to walk: on Classic, a bot just right
 of the two middle pillars aimed through the 50 px gap between them, turned
 back at it and tried again for the rest of the round. On main, a Hard
 Auralynx placed there never reached a still target 800 px away, from 20 of
-20 spots tried; now it does from all 20. PvP waypoints check room for the
-body (`roomAlong`) and move on from a corner already reached.
+20 spots tried; now it does from all 20. A bot with no sight of its target
+that has moved under 60 px in 1.5 s (`UNSTICK`) plans by room for its body
+(`roomAlong`) for 3 s, moving on from a corner it has reached. Planning
+that way all the time was tried first: brawlers then chased kiters round
+cover far better than the champions were balanced for (Hard 42.3 – 57.0%
+became 34.9 – 68.8%: Auralynx 68.8%, Halcyra 34.9%; 16 games a pairing,
+seed 5000).
 
 Raids and the Spire keep their bots exactly: seeded raids (three bosses,
 solo and four players) replay byte for byte as on main.
