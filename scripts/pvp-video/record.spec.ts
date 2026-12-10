@@ -240,6 +240,8 @@ test("pvp round", async ({ browser }) => {
   // team as its copy) does neither.
   const partner = "me && (isTeams() || !!state?.raid) && me.hp <= 0";
   const yourTeam = "state.roundWinnerTeam === teamOf(me)";
+  const hudOrder = "const hudOrder = isTeams()";
+  const badgeLine = "const badge = !state.raid;";
   const neutral = `if (window.__promoSpectate && !isFfa()) { const w = state.players.filter((p) => p.id !== myId && (isTeams() ? p.team === state.winnerTeam : p.id === state.winner)).map((p) => escape(p.name)); heading = w.join(" & ") + (w.length > 1 ? " take the " : " takes the ") + (isTeams() ? "2v2" : "duel"); } ${result}`;
   // A whole-court spectator film (WHOLE_COURT=1) frames the court as a
   // computer does: all of it and the stands above, whatever the screen's
@@ -273,6 +275,8 @@ test("pvp round", async ({ browser }) => {
     expect(body.split(result).length, "the result's scoreline").toBe(2);
     expect(body.split(partner).length, "the 2v2 partner camera").toBe(2);
     expect(body.split(yourTeam).length, "the round's 'your team'").toBe(2);
+    expect(body.split(hudOrder).length, "the score badge's fighters").toBe(2);
+    expect(body.split(badgeLine).length, "the score badge's line").toBe(2);
     await route.fulfill({
       response,
       body: body
@@ -286,7 +290,15 @@ test("pvp round", async ({ browser }) => {
         .replace(game, `window.__edgeGame = gameInstance; ${game}`)
         .replace(result, neutral)
         .replace(partner, `!window.__promoSpectate && ${partner}`)
-        .replace(yourTeam, `!window.__promoSpectate && ${yourTeam}`),
+        .replace(yourTeam, `!window.__promoSpectate && ${yourTeam}`)
+        // The spectator is a fifth, unseen player: kept off the score
+        // badge, which would list it (an empty name and a 0) and put one
+        // fighter on the left and three on the right.
+        .replace(hudOrder, "let hudOrder = isTeams()")
+        .replace(
+          badgeLine,
+          `if (window.__promoSpectate) hudOrder = hudOrder.filter((p) => p.id !== myId); ${badgeLine}`,
+        ),
     });
   });
   if (phone || seat)
