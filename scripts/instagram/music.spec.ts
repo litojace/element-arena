@@ -20,12 +20,14 @@ const ROOT = path.resolve(
   "../..",
 );
 /**
- * The Lobby's song from where its full band comes back in after the quiet
- * bar (64.0 s; its loudest stretch), as long as the Reel.
+ * The Lobby's song, Arena Stance (owner, 10 Dec), from where its full band
+ * comes in after the quiet intro: the hit at 34.78 s, just past the short
+ * silence before it (34.5-34.75 s). From there it runs 70 s before its
+ * quiet break (about 108 s), longer than any Reel. MUSIC_FROM moves it.
  */
 const MUSIC = {
   theme: "lobby",
-  from: 64,
+  from: Number(process.env.MUSIC_FROM ?? 34.76),
   // A longer Reel asks for more (make-showcase.py: MUSIC_SECONDS=40).
   seconds: Number(process.env.MUSIC_SECONDS ?? 28),
 };
