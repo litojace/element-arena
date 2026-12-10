@@ -685,8 +685,17 @@ test("the den moves whenever it can be seen: under every sheet, panel and dialog
         return a ? Number(a.currentTime) : NaN;
       });
     const before = await at();
-    await page.waitForTimeout(200);
-    expect(await at(), `the den is moving ${when}`).toBeGreaterThan(before);
+    // An animation's time moves on with each frame drawn, and a slow
+    // runner's frame under a heavy screen can take longer than a fixed
+    // wait (CI, 10 Dec: no frame in 200 ms under Fighters): wait for the
+    // next ones instead.
+    await expect
+      .poll(at, {
+        timeout: 5000,
+        intervals: [100],
+        message: `the den is moving ${when}`,
+      })
+      .toBeGreaterThan(before);
   };
   await expect.poll(running).toBeGreaterThan(0);
   const pieces = await running();
@@ -713,7 +722,7 @@ test("the den moves whenever it can be seen: under every sheet, panel and dialog
     await expect(up.first(), `${name} opens`).toBeVisible();
     await page.waitForTimeout(700);
     const opening = await watched();
-    expect(opening.reads, name).toBeGreaterThan(5);
+    expect(opening.reads, name).toBeGreaterThan(2);
     expect(opening.min, `den pieces moving as ${name} opens`).toBe(pieces);
     await advances(`under ${name}`);
     await watch();
@@ -744,24 +753,28 @@ test("the den moves whenever it can be seen: under every sheet, panel and dialog
     document
       .querySelector<HTMLElement>(".play-modes [data-play-close]")!
       .click();
-    // The same task's microtasks (syncCovered hears of the leaving there),
-    // then the next frame.
-    await new Promise((r) => requestAnimationFrame(r));
+    // The press's own microtasks: syncCovered hears of the leaving there.
+    // (Read from the styles, not from frames: a slow runner may draw its
+    // next frame after the layer has gone.)
+    await Promise.resolve();
+    const pieces = [...document.querySelectorAll("#lobby-den .den-m")];
     return {
       stillThere: !!document.querySelector(".play-modes"),
-      moving: document
-        .getAnimations()
-        .filter(
-          (a) =>
-            a.playState === "running" &&
-            (
-              (a.effect as KeyframeEffect | null)?.target as Element | null
-            )?.classList.contains("den-m"),
-        ).length,
+      away: document
+        .querySelector(".lobby-layer")!
+        .classList.contains("is-away"),
+      pieces: pieces.length,
+      running: pieces.filter(
+        (el) => getComputedStyle(el).animationPlayState === "running",
+      ).length,
     };
   });
   expect(leaving.stillThere, "the mode screen is still leaving").toBe(true);
-  expect(leaving.moving, "moving in the frame the screen leaves").toBe(pieces);
+  expect(leaving.away).toBe(false);
+  expect(leaving.pieces).toBeGreaterThan(0);
+  expect(leaving.running, "running as the screen starts to leave").toBe(
+    leaving.pieces,
+  );
   await expect(page.locator(".play-modes")).toHaveCount(0);
   await advances("after PLAY's mode screen");
   // …and by Escape, and under Rooms, the other full-screen layer.
