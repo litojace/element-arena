@@ -282,6 +282,14 @@ dash in. The expert also dashes toward the orb when the race is close or
 it might not last the walk. Easy keeps the old rule (an orb nearer to it
 than to its rival, re-decided every time).
 
+In free-for-all, "losing" reads only the exchange with its target (hits
+from the others still count toward surviving the walk), and an orb with two
+rivals or more within 250 px is left alone. With the duel rule as it is,
+free-for-all spread from 20.6 – 29.3% (RMS from 25%: 2.2) to 20.0 – 31.6%
+(2.9; Tidefin, the fastest, 31.6%, won the races); with these two, 21.4 –
+29.8% (2.4), the same as with the rule off (1,500 matches a level, Expert
+and Hard, line-up seed 8101).
+
 A brawler being kited (taking damage, dealing none) keeps chasing until it
 is low. Counting that as a lost trade sent brawlers off to heal whenever
 they were under 70%, undoing the poke a kiter wins by: Hard Pyranda 50.4%

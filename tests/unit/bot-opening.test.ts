@@ -407,4 +407,79 @@ describe("bot path round cover (PvP)", () => {
       expect(closest, `from ${x}, ${y}`).toBeLessThan(200);
     }
   });
+
+  /**
+   * A free-for-all mid-round: B (the bot) at 60% trading with P, its
+   * nearest rival; `from` names who hits it for 1.5 s (P: its own trade,
+   * Q: another fighter); B deals 4 a second to P. Then, with healing orb 7
+   * at (900, 800), the trade rule's own pick (main's older rule aside).
+   */
+  function ffaPick(
+    from: "P" | "Q",
+    spots: Record<string, { x: number; y: number }>,
+  ) {
+    const arena = new Arena("orbs-ffa2", "ffa");
+    for (const [id, c] of [
+      ["B", "voltkit"],
+      ["P", "terradon"],
+      ["Q", "cindrake"],
+      ["R", "lumoth"],
+    ] as const)
+      arena.add(id, id, c);
+    const brain = new BotBrain("B", "hard", 6);
+    arena.bots.set("B", brain);
+    arena.start();
+    arena.phase = "playing";
+    arena.deadline = 999;
+    arena.hazardClock = arena.time - 20;
+    arena.orbs = [];
+    const [b, p] = arena.players;
+    for (const f of arena.players)
+      Object.assign(f, spots[f.id], {
+        vx: 0,
+        vy: 0,
+        hp: maxHealth(f.character, arena.mode, 4),
+      });
+    b.hp *= 0.6;
+    brain.reset();
+    // A 7-damage hit every half second (14 a second), as blows land.
+    for (let i = 0; i < 45; i++) {
+      arena.time += 1 / RULES.tick;
+      if (i % 15 === 0) arena.damage(b, 7, from);
+      p.hp -= 4 / RULES.tick;
+      brain.think(arena, b);
+    }
+    expect(brain.target).toBe("P");
+    arena.orbs = [{ id: 7, x: 900, y: 800, kind: "heal" }];
+    const hpRatio = b.hp / maxHealth(b.character, arena.mode, 4);
+    const pick = (
+      brain as unknown as {
+        healingOrb: (...a: unknown[]) => { id: number } | undefined;
+      }
+    ).healingOrb(arena, b, p, { hpRatio, finishing: false });
+    return pick?.id;
+  }
+  // P well off the orb's way and slower to it; Q and R far away.
+  const open = {
+    B: { x: 300, y: 800 },
+    P: { x: 250, y: 480 },
+    Q: { x: 1350, y: 150 },
+    R: { x: 1450, y: 300 },
+  };
+  it("free-for-all: losing its own trade, it goes for an open orb", () => {
+    expect(ffaPick("P", open)).toBe(7);
+  });
+  it("free-for-all: another fighter's hits are not its trade", () => {
+    expect(ffaPick("Q", open)).toBeUndefined();
+  });
+  it("free-for-all: no orb with two rivals about it", () => {
+    // Q and R (at full health, so no race) stand by the orb.
+    expect(
+      ffaPick("P", {
+        ...open,
+        Q: { x: 760, y: 700 },
+        R: { x: 1040, y: 700 },
+      }),
+    ).toBeUndefined();
+  });
 });
