@@ -7,6 +7,7 @@ import {
   settle,
   snap,
   openRaidHall,
+  leaveRaids,
 } from "./helpers";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 
@@ -173,10 +174,7 @@ for (const s of SIZES)
       await snap(page, info, `spire-checkpoint-page-${s.name}`);
 
       // A climb the server resumed at floor 6: its briefing.
-      await page
-        .locator(".rh-room [data-ui-close]")
-        .click()
-        .catch(() => {});
+      await leaveRaids(page);
       await page.evaluate(() =>
         (window as any).__room("spire", { stage: "playing", floor: 2 }),
       );

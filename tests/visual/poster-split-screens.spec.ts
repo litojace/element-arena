@@ -35,12 +35,15 @@ const tabs = (page: Page, room: string) =>
       });
       return 0.2126 * x + 0.7152 * y + 0.0722 * z;
     };
+    // The tab row: under a split screen's head, or on the raid screen's
+    // masthead (screens/raid-masthead.ts), which has no Close: its row
+    // only has to stay on screen.
     const row = document.querySelector<HTMLElement>(
-      `${room} .ui-split-main > .ui-tabs`,
+      `${room} .ui-split-main > .ui-tabs, ${room} .rs-switch > .ui-tabs`,
     )!;
     const close = document
-      .querySelector(`${room} .ui-close`)!
-      .getBoundingClientRect();
+      .querySelector(`${room} .ui-close`)
+      ?.getBoundingClientRect() ?? { left: innerWidth };
     const list = [...row.children].map((b) => {
       let el: Element | null = b,
         bg = "rgba(0, 0, 0, 0)";

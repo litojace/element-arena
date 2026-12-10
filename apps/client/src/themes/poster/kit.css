@@ -241,9 +241,61 @@
 :root[data-ui="poster"] .ui-btn.is-primary {
   position: relative;
   isolation: isolate;
+  /* Room round the label (owner, 10 Dec 2026: "nút màu vàng ... dư dã
+     space cho text được rộng rãi ko bị bó hẹp"): 1.1em of gold on each side
+     of it, about 15 px at a phone's 14 px label and 18 px at a desktop's
+     16 px (one and a half times its capitals' height). The gold block is
+     drawn 4 px in from the left and 8 px from the right (::before), so the
+     padding is that inset plus the room: the label sits in the middle of
+     the gold, not of the box. It was 14 px each side: 10 px of gold left of
+     the label and 6 px right of it. */
+  padding-left: calc(4px + 1.1em);
+  padding-right: calc(8px + 1.1em);
   background: none;
   color: var(--ink);
   box-shadow: none;
+}
+/* A small phone's footer that splits one row into three equal buttons
+   (the Journey's arcade, a fighter's page: 667 px wide, Spanish) has no
+   room for a wider gold button alone: neighbours stay one size.
+   - The Journey's: the gold button keeps its neighbours' 28 px of padding,
+     split so the label sits in the middle of the gold block, 8 px of gold
+     each side (it was 10 and 6).
+   - A fighter's page: its three drop their icons (as on the smallest
+     phones, screens.css) and all take one larger padding, 36 px, so the
+     gold one shows 12 px of gold each side of its label (it was 6 and 2).
+     From 601 px: below, the smallest phones' own rule (6 px a side). */
+@media (max-height: 500px) and (max-width: 740px) {
+  :root[data-ui="poster"] .journey-room .ui-panel-foot .ui-btn.is-primary {
+    padding-left: 12px;
+    padding-right: 16px;
+  }
+}
+@media (max-height: 500px) and (min-width: 601px) and (max-width: 740px) {
+  :root[data-ui="poster"]
+    .roster-room[data-roster-mode="detail"]
+    .ui-panel-foot
+    .ui-actions
+    > .ui-btn {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  :root[data-ui="poster"]
+    .roster-room[data-roster-mode="detail"]
+    .ui-panel-foot
+    .ui-actions
+    > .ui-btn.is-primary {
+    padding-left: 16px;
+    padding-right: 20px;
+  }
+  :root[data-ui="poster"]
+    .roster-room[data-roster-mode="detail"]
+    .ui-panel-foot
+    .ui-actions
+    > .ui-btn
+    > svg {
+    display: none;
+  }
 }
 :root[data-ui="poster"] .ui-btn.is-primary::before {
   content: "";

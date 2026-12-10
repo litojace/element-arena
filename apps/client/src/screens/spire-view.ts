@@ -34,6 +34,7 @@ import { elementIcon } from "../element-icons";
 import { fighterPortrait } from "../fighter-art";
 import { menuIcon } from "../menu-icons";
 import { SPIRE_COLOR, spireBlessingIcon } from "../spire-art";
+import { raidMasthead } from "./raid-masthead";
 import spirePoster from "../art/spire/tower-portrait.webp";
 import { RAID_PORTRAIT } from "../raid-splash-art";
 import type { ItemPreview } from "../item-preview";
@@ -46,7 +47,6 @@ import {
   button,
   elementName,
   esc,
-  iconButton,
   price,
   segmented,
   tabs,
@@ -501,5 +501,9 @@ export function spireMarkup(
     d.loading && !d.spire
       ? `<p class="ui-note" role="status">${t("spire.page.loading")}</p>`
       : "";
-  return `<section class="ui-panel is-split rh-room sp-room" role="dialog" aria-label="${t("spire.name")}" data-raid-mode="spire" style="--boss:${SPIRE_COLOR}">${stage(model)}<div class="ui-split-main"><header class="ui-panel-head rh-head">${button(t("spire.page.allBosses"), { size: "s", icon: "back", attrs: { "data-raid-back": true } })}<span class="ui-note rh-hint">${t("spire.page.hint")}</span>${iconButton("cancel", t("spire.page.close"), { class: "ui-close", "data-ui-close": true })}</header>${tabRow}<div class="ui-panel-body rh-body sp-body" data-raid-region="body" data-tab="${tab}">${loading}${body}<p class="ui-note rh-status" role="status">${esc(view.status)}</p></div>${foot}</div></section>`;
+  const head = raidMasthead(
+    { mode: "spire", hallSeen: view.hallSeen, leave: view.leave },
+    { title: t("spire.name"), middle: tabRow },
+  );
+  return `<section class="ui-panel is-split rh-room sp-room" role="dialog" aria-label="${t("spire.name")}" data-raid-mode="spire" style="--boss:${SPIRE_COLOR};--rs:var(--mode-spire)">${head}${stage(model)}<div class="ui-split-main"><div class="ui-panel-body rh-body sp-body" data-raid-region="body" data-tab="${tab}">${loading}${body}<p class="ui-note rh-status" role="status">${esc(view.status)}</p></div>${foot}</div></section>`;
 }

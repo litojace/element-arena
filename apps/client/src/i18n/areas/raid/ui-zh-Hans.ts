@@ -30,6 +30,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.card.rewardsOf": "{earned} / {total} 个奖励",
   "raid.card.rewards": "{total} 个奖励",
   "raid.hall.title": "团本",
+  "raid.screen.toPlay": "返回模式选择",
   "raid.hall.kicker": "{n} 个首领 · 单人或最多 {seats} 人",
   "raid.hall.kickerTotals":
     "{n} 个首领 · 单人或最多 {seats} 人 · {rewards} · 通关 {clears} 次",

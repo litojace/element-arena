@@ -30,6 +30,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.card.rewardsOf": "報酬 {earned} / {total}",
   "raid.card.rewards": "報酬 {total}個",
   "raid.hall.title": "レイド",
+  "raid.screen.toPlay": "モード選択に戻る",
   "raid.hall.kicker": "ボス{n}体 · ソロか最大{seats}人",
   "raid.hall.kickerTotals":
     "ボス{n}体 · ソロか最大{seats}人 · {rewards} · {clears}回クリア",
