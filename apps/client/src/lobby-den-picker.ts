@@ -34,7 +34,8 @@ export interface DenPickerHooks {
 
 export const denName = (id: DenId) => t(`hub.den.name.${id}`);
 
-type TileState = "use" | "open" | "level" | "coins";
+const STATES = ["use", "open", "level", "coins"] as const;
+type TileState = (typeof STATES)[number];
 function tileState(
   id: DenId,
   s: ReturnType<DenPickerHooks["state"]>,
@@ -64,25 +65,29 @@ export function denPickerMarkup(s: ReturnType<DenPickerHooks["state"]>) {
   });
 }
 
+/** The drawing each tile's picture shows (ink, then painted: once each). */
+const thumbArt = new WeakMap<HTMLElement, string>();
 /** Fill each tile's picture (loaded once per den, then kept). */
 function paintThumbs(root: HTMLElement) {
   root.querySelectorAll<HTMLElement>("[data-den-thumb]").forEach((box) => {
     if (box.firstElementChild) return;
     const id = box.dataset.denThumb as DenId;
+    const show = (art: string) => {
+      // The same drawing twice (painted from the start, as after the
+      // loading screen) is built once: a den's picture is a few hundred
+      // pieces to style and lay out.
+      if (!box.isConnected || thumbArt.get(box) === art) return;
+      thumbArt.set(box, art);
+      box.innerHTML = ownIds(art);
+    };
     void denPreview(id).then(
       (art) => {
-        if (box.isConnected && !box.firstElementChild)
-          box.innerHTML = ownIds(art);
+        if (!box.firstElementChild) show(art);
       },
       () => {},
     );
     // Its painted picture once its pictures have loaded (index.ts denArt).
-    void denArt(id).then(
-      (art) => {
-        if (box.isConnected) box.innerHTML = ownIds(art);
-      },
-      () => {},
-    );
+    void denArt(id).then(show, () => {});
   });
 }
 
@@ -93,7 +98,29 @@ export function openDenPicker(hooks: DenPickerHooks) {
   const draw = () => denPickerMarkup(hooks.state());
   const refresh = () => {
     if (!open) return;
-    // Keep the pictures already drawn: only the tiles' states change.
+    // Only the tiles' states change: each tile's class and tag in place,
+    // and only where they differ. The sheet drawn again took every den's
+    // picture out of the page and put it back, which the browser styled
+    // and laid out again: most of the wait between a tap and the den
+    // (owner, 9 Dec: switching dens had a delay).
+    const s = hooks.state();
+    const tiles = DEN_IDS.map((id) =>
+      open!.root.querySelector<HTMLElement>(`.den-tile[data-den="${id}"]`),
+    );
+    if (tiles.every((tile) => tile?.querySelector(".den-tile-tag"))) {
+      DEN_IDS.forEach((id, i) => {
+        const tile = tiles[i]!,
+          state = tileState(id, s);
+        if (tile.classList.contains(`is-${state}`)) return;
+        tile.classList.remove(...STATES.map((name) => `is-${name}`));
+        tile.classList.add(`is-${state}`);
+        tile.setAttribute("aria-pressed", String(state === "use"));
+        tile.querySelector(".den-tile-tag")!.innerHTML = tileTag(id, state);
+      });
+      paintThumbs(open.root);
+      return;
+    }
+    // (A sheet still loading, or one another screen replaced: all of it.)
     const kept = new Map<string, Element>();
     open.root
       .querySelectorAll<HTMLElement>("[data-den-thumb]")
@@ -127,6 +154,17 @@ export function openDenPicker(hooks: DenPickerHooks) {
       s.balance < unlock.price
     ) {
       hooks.toast(t("hub.den.needCoins", { n: unlock.price - s.balance }));
+      return;
+    }
+    if (state === "open") {
+      // Yours to stand in: it shows behind the sheet at once, and the
+      // server hears of it behind that (accounts.ts chooseDen), so the next
+      // tap never waits for this one's answer (owner, 9 Dec: switching had
+      // a delay). The sheet is brought up to date by the account's change.
+      hooks.choose(id).catch(() => {
+        hooks.toast(t("hub.den.failed"), "error");
+        refresh();
+      });
       return;
     }
     busy = true;

@@ -234,9 +234,10 @@ for (const size of SIZES) {
       await sheet.locator('[data-den="tree"]').click();
       await expect.poll(() => shownDen(page)).toBe("tree");
       await expect(sheet.locator('[data-den="tree"]')).toHaveClass(/is-use/);
-      expect(await page.evaluate(() => (window as any).__denCalls)).toEqual([
-        "/api/account/den:tree",
-      ]);
+      // (The stage moves at once; the server hears of it behind that.)
+      await expect
+        .poll(() => page.evaluate(() => (window as any).__denCalls))
+        .toEqual(["/api/account/den:tree"]);
       // A level ahead says which; coins short says how many.
       await sheet.locator('[data-den="beach"]').click();
       await expect(page.locator("#toast")).toContainText("15");
@@ -1182,6 +1183,181 @@ test("the dojo's petals fall from the top of the den as seen, across it, alone a
           `lobby-dojo-petals-${count}-${size.width}x${size.height}${size.inset ? "-notch" : ""}`,
         );
       }
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test("a den you tap shows in the same frame, painted, with nothing fetched, before the server answers", async ({
+  browser,
+}) => {
+  // The owner (9 Dec): "chuyển đổi qua lại DEN còn có độ trễ". The stage
+  // waited for the server's answer (a trip to the server and on to the
+  // database), a den first shown came in ink and was painted when its
+  // pictures had downloaded, and the sheet drawn again for each change
+  // held the frame. Now every den's pictures come in behind the loading
+  // screen, the den shows in the tap itself, and the server hears of it
+  // behind that, in the order you tapped.
+  test.setTimeout(120_000);
+  const me = "11111111-1111-4111-8111-111111111111";
+  for (const size of [SIZES[0], SIZES[3]]) {
+    const { context, page, errors } = await openAt(browser, size, {
+      den: "club",
+      owned: ["cabin", "roof", "space"],
+    });
+    try {
+      await expect.poll(() => shownDen(page)).toBe("club");
+      // You lead a party of two: your den is theirs, told once it is saved.
+      await page.evaluate(() => {
+        (window as any).__reply = () => ({ ok: true });
+      });
+      await page.evaluate(
+        (me) =>
+          (window as any).__sock.fire("party", {
+            code: "PARTY2",
+            leader: me,
+            members: [
+              { id: me, name: "tester", character: "voltkit" },
+              {
+                id: "33333333-3333-4333-8333-333333333333",
+                name: "Pal",
+                character: "pyranda",
+              },
+            ],
+            room: null,
+            invites: [],
+          }),
+        me,
+      );
+      await expect(page.locator("#lobby-party-bar")).toContainText("2/4");
+      await page.locator("#hub-den").click();
+      const sheet = page.locator("#den-picker");
+      await expect(sheet).toBeVisible();
+      await settle(page);
+      // From here on: the server's answers wait at a gate (or are refused),
+      // every picture asked for is counted, and so is what the party is told.
+      await page.evaluate(() => {
+        const w = window as any;
+        w.__gate = { open: null as null | (() => void), refuse: false };
+        const held = () =>
+          new Promise<void>((done) => {
+            const before = w.__gate.open;
+            w.__gate.open = () => {
+              before?.();
+              done();
+            };
+          });
+        const inner = window.fetch.bind(window);
+        window.fetch = (async (input: any, init?: any) => {
+          const url = String(input instanceof Request ? input.url : input);
+          if (url.includes("/api/account/den") && init?.method === "POST") {
+            await held();
+            if (w.__gate.refuse)
+              return Response.json({ error: "No" }, { status: 400 });
+          }
+          return inner(input, init);
+        }) as typeof fetch;
+        w.__fetched = [] as string[];
+        new PerformanceObserver((list) => {
+          // A den's picture: lobby-dens/painted/ here, assets/den-… built.
+          for (const e of list.getEntries())
+            if (/lobby-dens\/painted\/|\/den-[^/]+\.webp/.test(e.name))
+              w.__fetched.push(e.name);
+        }).observe({ type: "resource" });
+        w.__told = [] as string[];
+        const emit = w.__emit;
+        w.__emit = (ev: string, data: unknown) => {
+          w.__told.push(ev);
+          emit?.(ev, data);
+        };
+      });
+      /** Tap a tile and read the page before the tap's own task ends. */
+      const tap = (den: string) =>
+        page.evaluate((den) => {
+          const box = document.getElementById("lobby-den")!;
+          const tile = document.querySelector<HTMLElement>(
+            `#den-picker .den-tile[data-den="${den}"]`,
+          )!;
+          tile.click();
+          const pictures = [
+            ...box.querySelectorAll<SVGImageElement>("image.den-paint"),
+          ];
+          return {
+            den: box.dataset.den,
+            drawings: box.querySelectorAll(":scope > svg").length,
+            pictures: pictures.length,
+            painted: pictures.filter((p) => p.getAttribute("href")).length,
+            inUse: tile.classList.contains("is-use"),
+            pressed: tile.getAttribute("aria-pressed"),
+            calls: ((window as any).__denCalls ?? []).length,
+          };
+        }, den);
+      const calls = await page.evaluate(
+        () => ((window as any).__denCalls ?? []).length,
+      );
+      // 1. In the tap itself: the den, whole and painted, its tile in use;
+      // the server hasn't answered (it hasn't even been reached).
+      const roof = await tap("roof");
+      expect(roof.den).toBe("roof");
+      expect(roof.drawings).toBe(1);
+      expect(roof.pictures).toBeGreaterThan(0);
+      expect(roof.painted).toBe(roof.pictures);
+      expect(roof.inUse).toBe(true);
+      expect(roof.pressed).toBe("true");
+      expect(roof.calls).toBe(calls);
+      // 2. The next taps don't wait for that answer: each shows at once.
+      const space = await tap("space");
+      expect(space.den).toBe("space");
+      expect(space.painted).toBe(space.pictures);
+      const cabin = await tap("cabin");
+      expect(cabin.den).toBe("cabin");
+      expect(cabin.painted).toBe(cabin.pictures);
+      await expect(sheet.locator(".den-tile.is-use")).toHaveCount(1);
+      await expect(sheet.locator('[data-den="cabin"]')).toHaveClass(/is-use/);
+      // The party hasn't been told: the server still has the old den.
+      expect(await page.evaluate(() => (window as any).__told)).not.toContain(
+        "party-look",
+      );
+      // 3. The answers come: the server heard them in order, the stage
+      // stays on the last, and the party is told now.
+      await page.evaluate(async () => {
+        const w = window as any;
+        for (let i = 0; i < 3; i++) {
+          w.__gate.open?.();
+          w.__gate.open = null;
+          await new Promise((r) => setTimeout(r, 60));
+        }
+      });
+      await expect
+        .poll(() =>
+          page.evaluate(() => ((window as any).__denCalls ?? []).slice(-3)),
+        )
+        .toEqual([
+          "/api/account/den:roof",
+          "/api/account/den:space",
+          "/api/account/den:cabin",
+        ]);
+      await expect
+        .poll(() => page.evaluate(() => (window as any).__told))
+        .toContain("party-look");
+      expect(await shownDen(page)).toBe("cabin");
+      await expect(sheet.locator('[data-den="cabin"]')).toHaveClass(/is-use/);
+      // 4. Refused: back to the den the server has, and the sheet says so.
+      await page.evaluate(() => ((window as any).__gate.refuse = true));
+      const tree = await tap("tree");
+      expect(tree.den).toBe("tree");
+      await page.evaluate(() => (window as any).__gate.open?.());
+      await expect(page.locator("#toast")).toContainText("Couldn't change");
+      await expect.poll(() => shownDen(page)).toBe("cabin");
+      await expect(sheet.locator('[data-den="cabin"]')).toHaveClass(/is-use/);
+      await expect(sheet.locator('[data-den="tree"]')).not.toHaveClass(
+        /is-use/,
+      );
+      // 5. Nothing was fetched for any of it: every den's pictures came in
+      // behind the loading screen.
+      expect(await page.evaluate(() => (window as any).__fetched)).toEqual([]);
       expect(errors).toEqual([]);
     } finally {
       await context.close();
