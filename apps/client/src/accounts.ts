@@ -333,6 +333,8 @@ type Hooks = {
   ) => void;
   /** Start a Spire climb (from your party's checkpoint, checked by the server). */
   startSpire?: (options: { solo?: boolean; returnTab?: SpireTab }) => void;
+  /** PLAY's mode screen on a tab: Back from Raids opened from there. */
+  playModes?: (tab: "solo" | "party") => void;
   /** Your Lobby party for the raid seats, and whether you can start. */
   raidParty?: () => {
     party: RaidSeat[];
@@ -1635,6 +1637,8 @@ export class AccountUI {
   }
   /** The open Raids panel, if any (UI remodel step 5). */
   private raidScreen?: RaidScreen;
+  /** The PLAY tab Raids was opened from (Back goes to it). */
+  private raidPlayTab: "solo" | "party" = "solo";
   private raidProgress: RaidProgress | null = null;
   private raidProblem = "";
   private raidLoading = false;
@@ -1683,7 +1687,11 @@ export class AccountUI {
     const { openRaids } = this.raidHall ?? (await this.loadRaids());
     if (this.account?.id !== accountId) return;
     if (this.raidScreen?.isOpen) {
-      if (play) this.raidScreen.view.play = play;
+      if (play) {
+        this.raidScreen.view.play = play;
+        this.raidScreen.view.leave = "play";
+        this.raidPlayTab = play;
+      }
       if (spire) this.raidScreen.showSpire(spire);
       else this.raidScreen.show(boss, tab);
     } else {
@@ -1691,6 +1699,7 @@ export class AccountUI {
       // what is old.
       this.raidLoading = !this.raidProgress;
       this.raidProblem = "";
+      this.raidPlayTab = play ?? "solo";
       this.raidScreen = openRaids(
         {
           data: () => {
@@ -1720,9 +1729,13 @@ export class AccountUI {
           friends: () => void this.showFriends(),
           wardrobe: () => void this.showWardrobe(),
           onSpire: () => this.noteSpireSeen(),
+          // Back out of Raids opened from PLAY: PLAY again, on its tab.
+          onLeave: (to) => {
+            if (to === "play") this.hooks.playModes?.(this.raidPlayTab);
+          },
           onClose: () => (this.raidScreen = undefined),
         },
-        { boss, tab, spire, play, instant },
+        { boss, tab, spire, play, instant, leave: play ? "play" : "lobby" },
       );
     }
     const screen = this.raidScreen;
