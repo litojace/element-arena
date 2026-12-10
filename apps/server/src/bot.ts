@@ -927,6 +927,8 @@ export class BotBrain {
   /** Backing off while low (Profile.disengage), and when it may again. */
   private backOff?: BackOff;
   private backOffNext = 0;
+  /** Why lowPlay last decided as it did (for scripts/balance/low-health.ts). */
+  lowWhy = "";
   /** Forget per-round memory (positions, judged shots) at a new round. */
   reset() {
     this.seen = [];
@@ -2655,14 +2657,15 @@ export class BotBrain {
     const t = arena.time;
     const line = this.styleOf(me).retreat ?? this.profile.retreat ?? 0;
     const was = this.backOff;
-    const stop = () => {
+    const stop = (reason: string) => {
+      this.lowWhy = reason;
       if (this.backOff && this.backOff.why !== "orb")
         this.backOffNext = t + BACK_OFF_REST;
       this.backOff = undefined;
       return undefined;
     };
     // Healed (an orb, a heal), or not low.
-    if (s.hpRatio >= line + (was ? 0.1 : 0)) return stop();
+    if (s.hpRatio >= line + (was ? 0.1 : 0)) return stop("not low");
     const share = (p: Fighter) => this.healthShare(arena, p);
     const rivals = arena.players.filter(
       (p) =>
@@ -2684,12 +2687,12 @@ export class BotBrain {
       ),
     );
     if (s.dist <= Math.max(kit.basic.range, 150) + 60 && enemy.hp <= best)
-      return stop();
+      return stop("finish");
     // A damaging ultimate ready: the gamble a player takes (chooseSkill
     // casts it, low as it is).
     const ult = kit.skills[ULT_SLOT];
     if (ult && ult.damage > 0 && skillReady(me, ULT_SLOT, t) && s.dist < 500)
-      return stop();
+      return stop("ultimate");
     // Can't get away: a brawler on it that it doesn't outrun. Turning its
     // back would only give the brawler free hits, unless it is quicker on
     // its feet or can dash clear with the brawler's own dash spent.
@@ -2705,7 +2708,7 @@ export class BotBrain {
         );
       })
     )
-      return stop();
+      return stop("can't get away");
     // A crowd (2v2): two rivals or more about it that are a danger to it
     // (no lower than it, or hitting it lately); it falls back to its
     // teammate. Not in free-for-all, where everyone is a rival: leaving
@@ -2724,13 +2727,14 @@ export class BotBrain {
         was.why === "wait"
           ? !this.outgunned(arena, me, enemy)
           : was.why === "crowd" && !crowd;
-      if (gone && t >= was.since + BACK_OFF_MIN) return stop();
+      if (gone && t >= was.since + BACK_OFF_MIN) return stop("reason gone");
+      this.lowWhy = `back off: ${was.why}`;
       return (this.backOff = {
         ...was,
         from: threats.length ? threats : was.from,
       });
     }
-    if (was) stop();
+    if (was) stop("time up");
     // Behind: on health (against the healthiest rival about), or losing the
     // trade (damage flowing both ways, as healingOrb reads it). Not when
     // winning the trade.
@@ -2741,7 +2745,10 @@ export class BotBrain {
     const top = Math.max(s.enemyRatio, ...threats.map(share));
     const losing = hurt > 1 && dealt > 1 && mine < theirs * 0.85;
     const winning = dealt > 1 && theirs < mine * 0.8;
-    if (!crowd && (winning || !(losing || top > s.hpRatio + 0.1))) return;
+    if (!crowd && (winning || !(losing || top > s.hpRatio + 0.1))) {
+      this.lowWhy = winning ? "winning" : "not behind";
+      return;
+    }
     // Why it backs off, and where to.
     let why: BackOff["why"] | undefined, goal: Point | undefined;
     let until = t + BACK_OFF_MAX;
@@ -2784,7 +2791,10 @@ export class BotBrain {
       // a pairing.)
       else if (s.melee && this.outgunned(arena, me, enemy)) why = "wait";
     }
-    if (!why) return;
+    if (!why) {
+      this.lowWhy = t < this.backOffNext ? "resting" : "no reason";
+      return;
+    }
     // Waiting out a shooter takes cover: in the open it only feeds it
     // free shots.
     if (
@@ -2794,8 +2804,11 @@ export class BotBrain {
         return k !== "melee" && k !== "cone";
       }) &&
       !this.coverNear(arena, me, threats)
-    )
+    ) {
+      this.lowWhy = "no cover";
       return;
+    }
+    this.lowWhy = `back off: ${why}`;
     return (this.backOff = { from: threats, goal, why, since: t, until });
   }
   /**

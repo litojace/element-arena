@@ -27,6 +27,14 @@
  * branch play the same ones. LH_SHARD="i/n" plays every n-th match from i,
  * for running in parallel; summarise the shards with --sum <files...>.
  * EXPERT_OFF switches expert behaviours off, as in round-robin.ts.
+ *
+ * LH_WHY=1 also says why each "charged" fighter stayed in, from what its
+ * low-health rule (BotBrain.lowPlay) said over its last second: a stay it
+ * chose (finishing, its ultimate, can't get away, winning), caught while
+ * backing off (or running for an orb), or no rule fired (not behind, no
+ * reason, resting, no cover). LH_MAIN=1 plays every bot as main does (the
+ * rule switched off) and asks the rule anyway, without letting it act, to
+ * show what it would have said.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import {
@@ -57,6 +65,7 @@ type Tally = Record<Ending, number> & {
   knockouts: number;
   koWithOrb: number;
   melee: Record<Ending, number>;
+  why: Record<string, number>;
 };
 const blank = (): Record<Ending, number> => ({
   won: 0,
@@ -76,6 +85,9 @@ if (process.argv[2] === "--sum") {
       if (k === "melee")
         for (const e of Object.keys(t.melee) as Ending[])
           s.melee[e] += t.melee[e];
+      else if (k === "why")
+        for (const [w, n] of Object.entries(t.why ?? {}))
+          s.why[w] = (s.why[w] ?? 0) + n;
       else (s[k] as number) += t[k] as number;
     }
     return s;
@@ -92,6 +104,7 @@ function newTally(): Tally {
     knockouts: 0,
     koWithOrb: 0,
     melee: blank(),
+    why: {},
   };
 }
 
@@ -110,6 +123,22 @@ function report(t: Tally) {
     console.log(
       `  ${String(e).padEnd(12)} ${pct(v as number, n).padStart(6)}   brawlers ${pct(t.melee[e as Ending], m).padStart(6)}`,
     );
+  const whys = Object.entries(t.why ?? {}).sort((a, b) => b[1] - a[1]);
+  if (!whys.length) return;
+  const total = whys.reduce((a, [, v]) => a + v, 0);
+  const kind = (w: string) =>
+    /^(finish|ultimate|can't get away|winning)$/.test(w)
+      ? "chose to stay"
+      : /^(back off|orb run)/.test(w)
+        ? "caught backing off"
+        : "no rule fired";
+  const byKind: Record<string, number> = {};
+  for (const [w, v] of whys) byKind[kind(w)] = (byKind[kind(w)] ?? 0) + v;
+  console.log(`charged: why it stayed in (its last second), ${total}`);
+  for (const [k, v] of Object.entries(byKind))
+    console.log(`  ${k.padEnd(20)} ${pct(v, total).padStart(6)}`);
+  for (const [w, v] of whys)
+    console.log(`    ${w.padEnd(18)} ${pct(v, total).padStart(6)}`);
 }
 
 const [mode, matches, level, out] = process.argv.slice(2) as [
@@ -125,6 +154,8 @@ for (const flag of process.env.EXPERT_OFF?.split(",").filter(Boolean) ?? []) {
   BALANCE_PROFILES.expert.expert![flag as (typeof EXPERT_FLAGS)[number]] =
     false;
 }
+const why = process.env.LH_WHY === "1";
+const asMain = process.env.LH_MAIN === "1";
 const [shard, shards] = (process.env.LH_SHARD ?? "0/1").split("/").map(Number);
 const size = mode === "duel" ? 2 : 4;
 let seed = +(process.env.LH_SEED ?? 777) + size * 7919;
@@ -135,7 +166,41 @@ type Moment = {
   escaped: boolean;
   dealt: number;
   melee: boolean;
+  /** What its low-health rule said, each tick of its last second. */
+  said: { t: number; w: string }[];
 };
+/**
+ * What its low-health rule says now. Running for a healing orb counts as
+ * backing off. With LH_MAIN the rule is asked without acting: its state is
+ * put back as it was, so the bot plays exactly as main.
+ */
+type Brainy = {
+  target?: string;
+  lowWhy: string;
+  orbRun?: unknown;
+  backOff?: unknown;
+  backOffNext: number;
+  lowPlay: (...a: unknown[]) => unknown;
+};
+function said(arena: Arena, p: Fighter) {
+  const b = arena.bots.get(p.id) as unknown as Brainy;
+  if (b.orbRun) return "orb run";
+  if (!asMain) return b.lowWhy || "none";
+  const enemy = arena.players.find((q) => q.id === b.target);
+  if (!enemy) return "none";
+  const n = arena.players.length;
+  const keep = [b.backOff, b.backOffNext, b.lowWhy] as const;
+  const basic = arena.kit(p).basic;
+  b.lowPlay(arena, p, enemy, {
+    hpRatio: p.hp / maxHealth(p.character, arena.mode, n),
+    enemyRatio: enemy.hp / maxHealth(enemy.character, arena.mode, n),
+    dist: Math.hypot(enemy.x - p.x, enemy.y - p.y),
+    melee: basic.kind === "melee" || basic.kind === "cone",
+  });
+  const w = b.lowWhy;
+  [b.backOff, b.backOffNext, b.lowWhy] = keep;
+  return w;
+}
 const tally = newTally();
 const end = (e: Ending, m: Moment) => {
   tally[e]++;
@@ -151,7 +216,9 @@ for (let g = 0; g < +matches; g++) {
   arena.rotateArenas = true;
   picks.forEach((c, i) => {
     arena.add(`P${i}`, `P${i}`, c);
-    arena.bots.set(`P${i}`, new BotBrain(`P${i}`, level, 3000 + g * 13 + i));
+    const brain = new BotBrain(`P${i}`, level, 3000 + g * 13 + i);
+    if (asMain) brain.profile = { ...brain.profile, disengage: false };
+    arena.bots.set(`P${i}`, brain);
   });
   arena.start();
   arena.acknowledgeInstructions("P0");
@@ -175,6 +242,14 @@ for (let g = 0; g < +matches; g++) {
         tally.knockouts++;
         if (arena.orbs.some((o) => o.kind === "heal")) tally.koWithOrb++;
         if (m) {
+          if (!m.escaped && why) {
+            const count: Record<string, number> = {};
+            for (const { w } of m.said) count[w] = (count[w] ?? 0) + 1;
+            const top =
+              Object.entries(count).sort((a, b) => b[1] - a[1])[0]?.[0] ??
+              "none";
+            tally.why[top] = (tally.why[top] ?? 0) + 1;
+          }
           end(m.escaped ? "escapedDied" : "charged", m);
           moments.delete(p.id);
         }
@@ -186,6 +261,7 @@ for (let g = 0; g < +matches; g++) {
         if (share > HEALED) spent.delete(p.id);
         if (share < LOW && !spent.has(p.id))
           moments.set(p.id, {
+            said: [],
             clearFor: 0,
             escaped: false,
             dealt: 0,
@@ -199,6 +275,11 @@ for (let g = 0; g < +matches; g++) {
         end(m.escaped ? "back" : "healed", m);
         moments.delete(p.id);
         continue;
+      }
+      if (why) {
+        const w = said(arena, p);
+        m.said.push({ t: arena.time, w });
+        while (m.said.length && m.said[0].t < arena.time - 1) m.said.shift();
       }
       // Clear: out of each rival's sight or out of its reach.
       const rivals = arena.enemiesOf(p, true).filter((o) => o.hp > 0);
