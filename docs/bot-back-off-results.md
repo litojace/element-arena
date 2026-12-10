@@ -129,3 +129,20 @@ escape casts are not why Astrabun rose.
 
 Cragmuff, Inkpurr and Storm Twins, solo and four, 2 runs each
 (`raid-sim.ts` JSON): byte for byte as on main (v5; recheck on the final).
+
+## Free-for-all ablations (first 500 matches a level of the same line-ups)
+
+Brawlers' share of FFA wins (Auralynx, Astrabun, Cindrake, Coilemur,
+Pangrove, Shadopus, Terradon, Wombolder) and RMS from 25%:
+
+| Variant | Brawlers | RMS | Range |
+| --- | --- | --- | --- |
+| main | 24.2% | 3.38 | 18.4-31.2% |
+| no back-off in FFA | 24.2% | 3.38 | 18.4-31.2% |
+| crowd: brawlers only | 23.4% | 3.81 | 19.1-31.6% |
+| crowd: shooters only | 22.9% | 3.40 | 18.1-34.7% |
+| v6 (crowd for all) | 21.4% | 4.68 | 18.1-32.9% |
+
+"No back-off in FFA" replays main exactly. The crowd back-off is what moves
+FFA, from both sides. Next: no crowd back-off in FFA (2v2 keeps its fall
+back to the teammate), 1,500 a level.
