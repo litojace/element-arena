@@ -1,0 +1,117 @@
+{
+ "round": 1,
+ "factors": {
+  "voltkit": 0.905,
+  "cindrake": 1.024,
+  "tidefin": 0.978,
+  "auralynx": 1.07,
+  "lumoth": 0.914,
+  "mystowl": 0.896,
+  "terradon": 1.037,
+  "duskveil": 0.909,
+  "coilemur": 1.073,
+  "pyranda": 0.803,
+  "glacelle": 0.955,
+  "halcyra": 0.852,
+  "sunbara": 0.88,
+  "astrabun": 1.062,
+  "wombolder": 1.076,
+  "shadopus": 1.04,
+  "pangrove": 1.013,
+  "mossloth": 0.937
+ },
+ "rates": {
+  "voltkit": {
+   "expert": 17.6,
+   "hard": 30.3
+  },
+  "cindrake": {
+   "expert": 44.1,
+   "hard": 34.9
+  },
+  "tidefin": {
+   "expert": 34.1,
+   "hard": 29.3
+  },
+  "auralynx": {
+   "expert": 20.6,
+   "hard": 29.4
+  },
+  "lumoth": {
+   "expert": 23.5,
+   "hard": 15.4
+  },
+  "mystowl": {
+   "expert": 33.3,
+   "hard": 37.5
+  },
+  "terradon": {
+   "expert": 30.8,
+   "hard": 25
+  },
+  "duskveil": {
+   "expert": 21.1,
+   "hard": 20.5
+  },
+  "coilemur": {
+   "expert": 57.1,
+   "hard": 43.1
+  },
+  "pyranda": {
+   "expert": 31.2,
+   "hard": 39
+  },
+  "glacelle": {
+   "expert": 40.5,
+   "hard": 29.3
+  },
+  "halcyra": {
+   "expert": 28.2,
+   "hard": 20
+  },
+  "sunbara": {
+   "expert": 40,
+   "hard": 34.1
+  },
+  "astrabun": {
+   "expert": 51.4,
+   "hard": 45.7
+  },
+  "wombolder": {
+   "expert": 46.7,
+   "hard": 38.1
+  },
+  "shadopus": {
+   "expert": 40.5,
+   "hard": 44.4
+  },
+  "pangrove": {
+   "expert": 31.1,
+   "hard": 22.6
+  },
+  "mossloth": {
+   "expert": 28.9,
+   "hard": 11.8
+  }
+ },
+ "next": {
+  "voltkit": 0.905,
+  "cindrake": 1.024,
+  "tidefin": 0.978,
+  "auralynx": 1.07,
+  "lumoth": 0.914,
+  "mystowl": 0.896,
+  "terradon": 1.037,
+  "duskveil": 0.909,
+  "coilemur": 1.073,
+  "pyranda": 0.7888,
+  "glacelle": 0.955,
+  "halcyra": 0.852,
+  "sunbara": 0.88,
+  "astrabun": 1.062,
+  "wombolder": 1.076,
+  "shadopus": 1.04,
+  "pangrove": 1.013,
+  "mossloth": 0.937
+ }
+}
