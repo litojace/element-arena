@@ -15,13 +15,17 @@ body.battle-active #battle #hud.hud-badge {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 10px;
-  left: 50%;
-  right: auto;
-  width: auto;
+  /* Centred by its margins, as wide as its words up to the screen less the
+     corner buttons. (Placed at left 50% and pulled back, it could never be
+     wider than half the screen, so a free-for-all's longer names were cut
+     on a phone with room to spare.) */
+  left: 0;
+  right: 0;
+  width: fit-content;
   max-width: calc(100% - 120px);
-  margin: 0;
+  margin: 0 auto;
   padding: 4px 14px;
-  transform: translateX(-50%);
+  transform: none;
   border: 1px solid #ffffff22;
   border-radius: 999px;
   background: #0b1428d9;
@@ -51,7 +55,8 @@ body.battle-active.touch-mode #battle #hud.hud-badge {
   top: -1px;
   display: flex;
   align-items: baseline;
-  flex: none;
+  /* A name gives way ("…") only once the badge is as wide as it gets. */
+  flex: 0 1 auto;
   gap: 5px;
   min-width: 0;
   font-size: calc(12px * var(--text-scale, 1));
@@ -63,7 +68,9 @@ body.battle-active.touch-mode #battle #hud.hud-badge {
 }
 #hud.hud-badge .hud-fighter b {
   min-width: 0;
-  max-width: 96px;
+  /* A name up to the 20 letters a player can pick, where the screen has
+     room for it. */
+  max-width: 160px;
   overflow: hidden;
   text-overflow: ellipsis;
   font-weight: 600;

@@ -23,16 +23,20 @@ async function match(
   mode: string,
   remaining = 95,
   myName?: string,
+  names?: string[],
 ) {
   const errors = await openHub(page);
   await page.evaluate(
-    ([mode, myName]) => {
+    ([mode, myName, names]) => {
       const w = window as any;
       w.__room("pvp", { mode, phase: "playing" });
       // Before the match starts: the HUD is built once, with the names.
       if (myName) w.__snap.players[0].name = myName;
+      names?.forEach((n, i) => {
+        if (w.__snap.players[i]) w.__snap.players[i].name = n;
+      });
     },
-    [mode, myName] as const,
+    [mode, myName, names] as const,
   );
   await openPlayPanel(page);
   await createRoom(page);
@@ -400,6 +404,83 @@ for (const size of SIZES)
           Math.abs(layout.left.gap - layout.right.gap),
         ).toBeLessThanOrEqual(1);
         await snap(page, info, `match-badge-${size.name}-${mode}`);
+        expect(errors).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
+
+// Long names (owner, 10 Dec): the badge was placed at left 50% and pulled
+// back, so it was never wider than half the screen and a free-for-all's
+// 17-letter name read "MaximilianoGa…" at 667x375 with room to spare. Now
+// it grows to the screen less the corner buttons: the names whole, the
+// clock in the middle, clear of the chat and the gear.
+const LONG_SIZES = [
+  { name: "667x375", width: 667, height: 375, phone: true, island: false },
+  { name: "844x390", width: 844, height: 390, phone: true, island: false },
+  {
+    name: "852x393-island",
+    width: 852,
+    height: 393,
+    phone: true,
+    island: true,
+  },
+  { name: "desktop", width: 1440, height: 900, phone: false, island: false },
+];
+// One long name a side: a 2v2's teams are seats 0 and 2, 1 and 3; a
+// free-for-all's sides seats 0 and 1, 2 and 3. (Two long names on one side
+// are wider than a 667 px phone has room for on one line: they still give
+// way, as a 20-letter name does.)
+const LONG_NAMES: Record<string, string[]> = {
+  duel: ["MaximilianoGarcía", "Nguyễn Ánh Ngọc"],
+  teams: ["MaximilianoGarcía", "Nguyễn Ánh Ngọc", "Kairo", "Nova"],
+  ffa: ["MaximilianoGarcía", "Kairo", "Nguyễn Ánh Ngọc", "Nova"],
+};
+for (const size of LONG_SIZES)
+  for (const mode of ["duel", "teams", "ffa"])
+    test(`long names on the badge at ${size.name}, ${mode}`, async ({
+      browser,
+    }, info) => {
+      test.setTimeout(120_000);
+      const context = await browser.newContext({
+        viewport: { width: size.width, height: size.height },
+        isMobile: size.phone,
+        hasTouch: size.phone,
+        reducedMotion: "reduce",
+      });
+      try {
+        const page = await context.newPage();
+        const errors = await match(page, mode, 95, undefined, LONG_NAMES[mode]);
+        if (size.island) await setInsets(page, ISLAND);
+        await page.waitForTimeout(300);
+        const read = await page.evaluate(() => {
+          const r = (s: string) =>
+            document.querySelector(s)?.getBoundingClientRect();
+          const hud = r("#hud")!,
+            clock = r("#timer")!;
+          const overlaps = (o?: DOMRect) =>
+            !!o &&
+            o.width > 0 &&
+            o.left < hud.right &&
+            hud.left < o.right &&
+            o.top < hud.bottom &&
+            hud.top < o.bottom;
+          return {
+            clock: clock.left + clock.width / 2 - innerWidth / 2,
+            cut: Array.from(document.querySelectorAll("#hud .hud-fighter b"))
+              .filter((b) => b.scrollWidth > b.clientWidth + 1)
+              .map((b) => b.textContent),
+            onChat: overlaps(r("#battle-chat")),
+            onGear: overlaps(r("#battle-menu")),
+            onScreen: hud.left >= 0 && hud.right <= innerWidth,
+          };
+        });
+        expect(Math.abs(read.clock), "clock in the middle").toBeLessThan(1.5);
+        expect(read.cut, "names cut").toEqual([]);
+        expect(read.onChat, "over the chat").toBe(false);
+        expect(read.onGear, "over the gear").toBe(false);
+        expect(read.onScreen).toBe(true);
+        await snap(page, info, `match-badge-long-${size.name}-${mode}`);
         expect(errors).toEqual([]);
       } finally {
         await context.close();
