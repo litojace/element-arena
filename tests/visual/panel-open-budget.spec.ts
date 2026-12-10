@@ -660,6 +660,18 @@ test("a screen opened again shows what it had: no new requests, no rebuild, no l
     });
     await page.addInitScript(instrument);
     const errors = await openHub(page);
+    // The Lobby's den stands still for this count. It moves under every
+    // screen now (owner, 10 Dec: lobby-screen.ts LOBBY_HIDERS), one small
+    // layout a frame inside its own box, which would drown the screens'
+    // own layouts counted here: 74 to 106 in an open's 1.5 s against their
+    // 4 to 11 (10 Dec 2026). What the den itself costs is held by
+    // lobby-dens.spec.ts ("the den's motion costs one layout and one
+    // restyle a frame"); with it moving, a repeat open's heaviest frame
+    // measured the same within this container's noise (docs/lobby-dens.md,
+    // "What the motion costs").
+    await page.addStyleTag({
+      content: "#lobby-den .den-m { animation-play-state: paused !important; }",
+    });
     const look = await lookShown(page);
     expect(look, "the look measured").toBe("poster");
     await watchRequests(page);

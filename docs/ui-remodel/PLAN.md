@@ -666,8 +666,9 @@ git history (removed 29 Nov 2026), under `images/step4/`.
   (667×375) covers most of the stage, your fighter included; PLAY and
   the rail stay clear. Only words the sheet's edge would cut rest
   in place while it is open (`data-ui-sheet`): the fighter's nameplate
-  (half of it showed on a desktop) and, on phones, the Today cards, which
-  repeat what the sheet shows. The den rests only through a sheet's
+  (half of it showed on a desktop). (The Today cards rested on phones too,
+  as they repeated the sheet; since 9 Dec the corner holds only the
+  Journey's star, which stays.) The den rests only through a sheet's
   opening (`SHEET_SETTLE_MS`, for `panel-open-budget.spec.ts`), then moves
   on; dialogs and the drawer still pause the Lobby (`is-covered`).
 - **Journey is a panel** with Season · Levels · Weekly arcade as tabs in

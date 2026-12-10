@@ -86,7 +86,8 @@ assert(
   !urls.some((url) => /^assets\/town-/.test(url)),
   "The old town's art must not be precached",
 );
-// The soundtrack is synthesized (pro-score.ts): no instrument recordings.
+// The soundtrack's recordings (assets/*.m4a) are cached when played, not
+// installed; the instrument samples of an older soundtrack are gone.
 assert(
   !urls.some((url) => url.startsWith("assets/music/")),
   "The retired instrument samples must not be precached",

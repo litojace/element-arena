@@ -124,6 +124,103 @@ test("the hub is first seen complete: saved fighter, coins and profile", async (
   }
 });
 
+test("the Lobby opens to its song: the curtain waits for its decode", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(String(e)));
+    await page.addInitScript(() => {
+      localStorage.setItem("ea-hub-scene", "lobby");
+      // Every song "decodes" to a short silent buffer, the first (the
+      // Lobby's) in 3 s, as on a slow phone: longer than the scene takes to
+      // settle. Not the browser's own decoder: CI's Chromium can't decode
+      // AAC, and the curtain's wait is what is tested here.
+      const w = window as any;
+      for (const proto of [
+        w.BaseAudioContext?.prototype,
+        w.OfflineAudioContext?.prototype,
+      ]) {
+        if (!proto?.decodeAudioData || proto.__slowed) continue;
+        proto.__slowed = true;
+        proto.decodeAudioData = function (
+          _data: ArrayBuffer,
+          ok?: (b: AudioBuffer) => void,
+          fail?: (e: unknown) => void,
+        ) {
+          const first = !w.__decodes;
+          w.__decodes = (w.__decodes ?? 0) + 1;
+          const result = new Promise<AudioBuffer>((done) =>
+            setTimeout(
+              () =>
+                done(
+                  new AudioBuffer({
+                    length: 3200,
+                    numberOfChannels: 2,
+                    sampleRate: 32000,
+                  }),
+                ),
+              first ? 3000 : 50,
+            ),
+          );
+          result.then(ok, fail);
+          return result;
+        };
+      }
+      // Every uncovered frame of the hub: was the Lobby's song decoded?
+      w.__uncoveredMusic = [];
+      const sample = () => {
+        const curtain = document.getElementById("server-startup");
+        const covered =
+          !!document.getElementById("app-boot") ||
+          (!!curtain && !curtain.classList.contains("is-leaving"));
+        if (
+          !covered &&
+          document.getElementById("lobby-fighter-name") &&
+          !document.body.classList.contains("gate-active")
+        )
+          w.__uncoveredMusic.push(
+            ((w.__arenaMusic?.() ?? []) as string[]).includes("lobby"),
+          );
+        requestAnimationFrame(sample);
+      };
+      requestAnimationFrame(sample);
+    });
+    await page.goto("/");
+    await connectUntilUncovered(page);
+    const seen = (await page.evaluate(
+      () => (window as any).__uncoveredMusic,
+    )) as boolean[];
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen.every(Boolean)).toBe(true);
+    // A duel's song and the endings decode after it, in the background;
+    // the raid's and the Spire's wait for their rooms.
+    await expect
+      .poll(
+        () =>
+          page.evaluate(
+            () => ((window as any).__arenaMusic() as string[]).length,
+          ),
+        { timeout: 30_000 },
+      )
+      .toBe(5);
+    expect(
+      (
+        (await page.evaluate(() => (window as any).__arenaMusic())) as string[]
+      ).sort(),
+    ).toEqual(["defeat", "draw", "lobby", "pvp", "victory"]);
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
 // The curtain's own words in Vietnamese and Spanish, in Poster's fonts
 // (docs/ui-themes.md, "Fonts: no fallback"): server-connection.css loads
 // only Anton's and Archivo's Latin halves before the theme is on the page,
@@ -482,13 +579,12 @@ for (const art of ["", "duel-storm-vs-forge"] as const)
           return [r.x, r.y, r.width, r.height].map((v) => Math.round(v));
         }, selector);
       // The cover: the name's block and the name, "Opening the arena…",
-      // the bar. A painting: the name's block, the star, the bar and the
-      // one line under it.
+      // the bar. A painting: the name's block (the name alone, no star
+      // beside it: owner, 10 Dec), the bar and the one line under it.
       const boot = art
         ? [
             await at("#app-boot .boot-brand"),
             await at("#app-boot h1"),
-            await at("#app-boot .boot-crest"),
             await at("#app-boot .boot-progress"),
             (await at("#app-boot p")).slice(0, 2),
           ]
@@ -508,6 +604,14 @@ for (const art of ["", "duel-storm-vs-forge"] as const)
         }, brand);
       const bootLettering = await lettering("#app-boot .boot-brand");
       expect(bootLettering.slice(0, 2)).toEqual(["rgba(0, 0, 0, 0)", "none"]);
+      // The name alone: no star beside it on either screen (owner, 10 Dec).
+      expect(
+        await page.evaluate(() =>
+          [...document.querySelectorAll("#app-boot .boot-brand > *")].map(
+            (e) => e.tagName,
+          ),
+        ),
+      ).toEqual(["H1"]);
       expect(bootLettering[2]).toMatch(/rgb\(13, 13, 15\)/);
       release();
       await page.waitForSelector(
@@ -522,7 +626,6 @@ for (const art of ["", "duel-storm-vs-forge"] as const)
           ? [
               await at("#server-startup .server-startup-brand"),
               await at("#server-startup h1"),
-              await at("#server-startup .server-startup-crest"),
               await at("#server-startup .server-startup-progress"),
               // The line's place (each new status slides in over 300 ms,
               // so the line is measured, not the words in it).
@@ -576,9 +679,8 @@ for (const size of [
         curtain.locator(".server-startup-loading p > span:not([aria-hidden])"),
       ).toHaveCount(1);
       const box = async (s: string) => (await page.locator(s).boundingBox())!;
-      const [brand, crest, title, line, bar, runner] = [
+      const [brand, title, line, bar, runner] = [
         await box("#server-startup .server-startup-brand"),
-        await box("#server-startup .server-startup-crest"),
         await box("#server-startup h1"),
         await box(
           "#server-startup .server-startup-loading p > span:not([aria-hidden])",
@@ -588,7 +690,6 @@ for (const size of [
       ];
       for (const [name, r] of Object.entries({
         brand,
-        crest,
         title,
         line,
         bar,
@@ -598,10 +699,16 @@ for (const size of [
         expect(r.x + r.width, name).toBeLessThanOrEqual(size.width);
         expect(r.y + r.height, name).toBeLessThanOrEqual(size.height);
       }
-      // The star and title top right, the star on the title's left.
+      // The title alone top right: no big star beside it (owner, 10 Dec),
+      // the name's block holding nothing but the wordmark.
       expect(title.x + title.width).toBeGreaterThan(size.width * 0.85);
       expect(brand.y).toBeLessThan(size.height * 0.1);
-      expect(crest.x + crest.width).toBeLessThanOrEqual(title.x);
+      await expect(curtain.locator(".server-startup-brand svg")).toHaveCount(0);
+      expect(
+        await curtain
+          .locator(".server-startup-brand > *")
+          .evaluateAll((els) => els.map((e) => e.tagName)),
+      ).toEqual(["H1"]);
       // The bar across the whole width near the bottom, the one status
       // line UNDER it at its left end, the runner standing on it; the top
       // three quarters of the painting carry nothing but the name's block.

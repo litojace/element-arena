@@ -200,9 +200,9 @@ const lines: Lines<typeof welcome> = {
   "welcome.tour.rail.title": "ほかは全部ここ",
   "welcome.tour.rail.text":
     "キャラ（全スキルとスキン）、ショップ、デイリーミッション、ランク、フレンド。鍵はレベルアップで開くよ。",
-  "welcome.tour.cards.title": "今日の目標",
+  "welcome.tour.cards.title": "次のステップ",
   "welcome.tour.cards.text":
-    "次のステップ（はじめてガイド、そのあとシーズンの旅路）と今日のミッション。カードをタップで開くよ。",
+    "はじめてガイドが次のステップを教えてくれるよ。そのあとはこの星でシーズンの旅路へ。×2が付いてたら今日のXPは2倍！",
   "welcome.tour.fighter.title": "あなたのキャラ",
   "welcome.tour.fighter.text":
     "矢印でキャラを切り替え。それぞれ通常攻撃、スキル3つ、必殺技を持ってるよ。",

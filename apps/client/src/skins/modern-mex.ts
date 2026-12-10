@@ -9,6 +9,7 @@ import {
 } from "./modern-designs";
 import { CHESTNUT, lanternSpot, malletHead } from "./legend-details";
 import {
+  hatOn,
   headSpan,
   onWrapBand,
   skullTop,
@@ -128,28 +129,61 @@ function huipil(k: Kit, n = 5) {
 function band(k: Kit, y: number, _w: number, fill: string, h = 6) {
   return wrapBand(k, y - 2.5, h, fill);
 }
-/** A sombrero de charro: a tall crown and a broad upturned brim, embroidered. */
-function charroHat(k: Kit, y: number, w: number, fill: string, trim: string) {
-  const x = hx(k),
-    ww = k.side ? w * 0.85 : w,
-    ry = k.side ? 5 : 9;
-  return (
-    `<ellipse cx="${x}" cy="${y}" rx="${ww}" ry="${ry}" fill="${fill}" stroke="${k.ink}" stroke-width="1"/>` +
-    k.path(
-      `M${x - ww} ${y}Q${x - ww - 2} ${y - 6} ${x - ww + 6} ${y - 5}M${x + ww} ${y}Q${x + ww + 2} ${y - 6} ${x + ww - 6} ${y - 5}`,
-      "none",
-      trim,
+/**
+ * A sombrero de charro, worn: its opening is the head's own width where it
+ * sits (hatOn), in every view, so the tall crown covers the skull and the
+ * broad brim rings the head above the brow, its far half behind the crown.
+ * The brim's edge turns up all round, piped and embroidered in gold; a gold
+ * toquilla with silver studs rounds the crown.
+ */
+function charroHat(k: Kit, fill: string, trim: string) {
+  const hat = hatOn(k, {
+    depth: 9,
+    rise: 32,
+    taper: 0.46,
+    round: 9,
+    brim: 27,
+    tilt: k.side ? 0.14 : 0.18,
+  });
+  const lit = "#463e52";
+  // The brim, its upturned edge (a lighter lip all round) and gold piping.
+  const brim =
+    k.path(hat.brim, fill, k.ink, 1) +
+    k.path(hat.brimAt(0.86), lit, "none", 0) +
+    k.path(hat.brimAt(0.74), fill, "none", 0) +
+    k.line(hat.rim(0.96), trim, 1.4) +
+    // Embroidery round the brim: gold scallops with a dot in each.
+    Array.from({ length: k.side ? 7 : 9 }, (_, i) => {
+      const u = -0.86 + (i / (k.side ? 6 : 8)) * 1.72;
+      const [x, y] = hat.onBrim(0.42, u);
+      return (
+        k.line(`M${f(x - 2.6)} ${f(y - 0.6)}q2.6 2.6 5.2 0`, trim, 0.8) +
+        k.circle(x, y - 1.1, 0.7, trim, "none", 0)
+      );
+    }).join("");
+  // The crown: tall, a soft dent each side of its top, the toquilla round it.
+  const [tl, tr] = hat.edges(hat.rise - 9);
+  const crown =
+    k.path(hat.crown, fill, k.ink, 0.9) +
+    k.line(
+      `M${f(tl + 3)} ${f(hat.top + 7)}Q${f(hat.x)} ${f(hat.top + 3.5)} ${f(tr - 3)} ${f(hat.top + 7)}`,
+      lit,
       1.4,
     ) +
-    `<ellipse cx="${x}" cy="${y}" rx="${ww - 4}" ry="${ry - 2}" fill="none" stroke="${trim}" stroke-width="1"/>` +
-    k.path(
-      `M${x - 13} ${y - 1}Q${x - 12} ${y - 24} ${x} ${y - 25}Q${x + 12} ${y - 24} ${x + 13} ${y - 1}Z`,
-      fill,
-      k.ink,
-      0.9,
-    ) +
-    k.line(`M${x - 13} ${y - 5}Q${x} ${y - 9} ${x + 13} ${y - 5}`, trim, 2)
-  );
+    k.path(hat.band(2, 7.5), trim, k.ink, 0.6) +
+    k.line(hat.ring(4.7, -0.9, 0.9), GOLD_D, 0.6) +
+    [-0.62, -0.22, 0.22, 0.62]
+      .map((u, i) => {
+        const [x, y] = hat.on(4.7, u);
+        return k.lume(
+          "chase",
+          k.circle(x, y, 1.1, "#e8e8f0", k.ink, 0.3),
+          i,
+          "#ffffff",
+        );
+      })
+      .join("");
+  return hat.wrap(brim + crown);
 }
 
 // ---- Held pieces re-forged (their own taken off: SkinArt.heldOff in mex-art.ts).
@@ -432,7 +466,7 @@ export const MEX: Record<CharacterId, Design> = {
         k.path(`M${cx(k)} ${k.T + 2}l-9 -5v10Zm0 0l9 -5v10Z`, RED, k.ink, 0.6),
       );
     }
-    k.put("flame", charroHat(k, k.ht + 14, k.side ? 42 : 52, "#2a2430", GOLD));
+    k.put("flame", charroHat(k, "#2a2430", GOLD));
   },
   // Monarca, the monarch butterfly of Michoacán: orange-and-black wing
   // patterns on its own wings that glow, a huipil, and a crown of little
@@ -632,32 +666,48 @@ export const MEX: Record<CharacterId, Design> = {
           ) + k.line(`M${k.L} ${k.B - 4}H${k.R}`, MARIGOLD, 2),
         ),
       );
-    const x = hx(k),
-      y = k.ht + 30,
-      w = k.side ? 40 : 50;
+    // The Catrina's wide hat, threaded on the hood (hatOn: its crown is as
+    // wide as the hood where it sits, the hood's tip coming out through it),
+    // heaped with marigolds, a plume sweeping back.
+    const hat = hatOn(k, {
+      y: 43,
+      rise: 15,
+      taper: 0.84,
+      round: 6,
+      brim: 21,
+      tilt: k.side ? 0.12 : 0.16,
+      through: true,
+    });
+    const [px, py] = hat.on(9, 0.72);
+    const heap = (
+      [
+        [-0.72, 0.5, 4],
+        [-0.34, 0.2, 5],
+        [0.02, 0.1, 5.4],
+        [0.38, 0.22, 4.6],
+      ] as const
+    )
+      .map(([u, v, r]) => {
+        const [mx, my] = hat.onBrim(v, u);
+        return marigold(k, mx, my - 3.4, r);
+      })
+      .join("");
     k.put(
       "flame",
-      `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${k.side ? 6 : 10}" fill="${BLACK}" stroke="${k.ink}" stroke-width="1"/>` +
-        k.path(
-          `M${x - 16} ${y}Q${x - 14} ${y - 18} ${x} ${y - 18}Q${x + 14} ${y - 18} ${x + 16} ${y}Z`,
-          BLACK,
-          k.ink,
-          0.8,
-        ) +
-        k.path(
-          `M${x + 10} ${y - 16}Q${x + 30} ${y - 40} ${x + 44} ${y - 30}Q${x + 28} ${y - 26} ${x + 14} ${y - 12}Z`,
-          "#e8e0f0",
-          k.ink,
-          0.6,
-        ) +
-        k.lume(
-          "pulse",
-          marigold(k, x - 12, y - 6, 5) +
-            marigold(k, x - 2, y - 10, 5.4) +
-            marigold(k, x + 9, y - 7, 4.6) +
-            marigold(k, x - 22, y - 2, 4),
-          0,
-          "#ffc04a",
+      hat.wrap(
+        k.path(hat.brim, BLACK, k.ink, 1) +
+          k.path(hat.brimAt(0.8), "none", "#4a4460", 0.7) +
+          k.path(hat.crown, BLACK, k.ink, 0.8) +
+          k.line(hat.ring(3.4, -0.96, 0.96), PINK, 1.6),
+      ) +
+        // The plume stands on the hat, the marigolds are heaped on its brim.
+        hat.drape(
+          k.path(
+            `M${px} ${py}Q${f(px + 18)} ${f(py - 24)} ${f(px + 34)} ${f(py - 16)}Q${f(px + 18)} ${f(py - 12)} ${f(px + 5)} ${f(py + 3)}Z`,
+            "#e8e0f0",
+            k.ink,
+            0.6,
+          ) + k.lume("pulse", heap, 0, "#ffc04a"),
         ),
     );
     marigoldBasket(k);
@@ -1212,23 +1262,23 @@ export const MEX: Record<CharacterId, Design> = {
         ).join("") + k.line(`M${c - 16} ${k.B - 4}H${c + 16}`, WOOD_D, 1.4),
       );
     }
-    const x = hx(k),
-      y = k.ht + 16,
-      w = k.side ? 40 : 48;
+    // The straw hat, worn on the dome (hatOn), a red ribbon round its crown.
+    const hat = hatOn(k, {
+      depth: 12.5,
+      rise: 21,
+      taper: 0.78,
+      round: 8,
+      brim: 15,
+      tilt: k.side ? 0.09 : 0.12,
+    });
     k.put(
       "flame",
-      `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${k.side ? 5 : 8}" fill="#e8d0a0" stroke="${k.ink}" stroke-width="1"/>` +
-        k.path(
-          `M${x - 14} ${y}Q${x - 13} ${y - 16} ${x} ${y - 17}Q${x + 13} ${y - 16} ${x + 14} ${y}Z`,
-          "#e8d0a0",
-          k.ink,
-          0.8,
-        ) +
-        k.line(
-          `M${x - 14} ${y - 4}Q${x} ${y - 8} ${x + 14} ${y - 4}`,
-          RED,
-          2.4,
-        ),
+      hat.wrap(
+        k.path(hat.brim, "#e8d0a0", k.ink, 1) +
+          k.path(hat.brimAt(0.72), "none", "#c8a870", 0.6) +
+          k.path(hat.crown, "#e8d0a0", k.ink, 0.8) +
+          k.line(hat.ring(4, -0.96, 0.96), RED, 2.4),
+      ),
     );
   },
   // Nopal, the prickly-pear cactus: a green huipil with spine stitching, a

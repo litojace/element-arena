@@ -139,6 +139,24 @@ export class PlazaPrediction {
     return this.sent.get(s);
   }
 
+  /**
+   * Your first stick, jump or dash of a visit is still on its way at `now`
+   * (ms, the clock it was stamped on): sent, and the server has answered
+   * none yet. Its spot for you is then from before you moved, and the frame
+   * loop leaves you alone (plaza-scene.ts), as `judge` leaves a snapshot
+   * that lacks a later input, and for as long (`wait`). It used to ease you
+   * toward that spot once you were 100 px from it, and go there past
+   * 160 px: a dash as the first thing you did after coming in (122 px in
+   * 0.18 s) was drawn back until the answer came, and then on again, and
+   * so was a first walk on a link slower than about 190 ms each way.
+   * After `wait` with no answer (a server that never answers), no longer.
+   */
+  awaitingFirst(now: number) {
+    if (this.acked) return false;
+    const first = this.sent.values().next();
+    return !first.done && now - first.value < PLAZA_PREDICT.wait;
+  }
+
   /** Where the browser had you at `t` (between frames, in a straight line). */
   at(t: number): Point | undefined {
     const tr = this.trail;

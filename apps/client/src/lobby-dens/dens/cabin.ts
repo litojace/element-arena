@@ -31,6 +31,7 @@ import {
   HOT,
   INK,
   K,
+  LIT,
   MINT,
   PAPER,
   falling,
@@ -266,7 +267,7 @@ ${pine(40, 168, 0.95)}${pine(214, 166, 0.75)}${pine(100, 170, 0.55)}`,
 <path d="M0 186q60-12 120-2t112-6V200H0Z" fill="#fff" ${K} stroke-width="3"/>
 ${falling(small, 200, 15)}${falling(big, 200, 9)}`;
   const frost = (x: number, y: number, sx: number, sy: number) =>
-    `<path transform="translate(${x} ${y}) scale(${sx} ${sy})" d="M0 0h30q-6 6-14 4 4 8-2 14-6-4-6-10-8 6-8 0Z" fill="#fff" opacity=".75"/>`;
+    `<path ${LIT} transform="translate(${x} ${y}) scale(${sx} ${sy})" d="M0 0h30q-6 6-14 4 4 8-2 14-6-4-6-10-8 6-8 0Z" fill="#fff" opacity=".75"/>`;
   return `<rect x="1060" y="148" width="264" height="232" fill="${INK}" opacity=".16"/>
 <g transform="translate(1068 156)"><svg width="232" height="200" overflow="hidden">${view}</svg></g>
 ${frost(1068, 156, 1, 1)}${frost(1300, 156, -1, 1)}${frost(1189, 156, 1, 1)}${frost(1179, 156, -1, 1)}${frost(1068, 261, 1, 1)}${frost(1300, 261, -1, 1)}

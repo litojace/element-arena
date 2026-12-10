@@ -3420,8 +3420,9 @@ export interface Snapshot {
   /** A custom room a player made: its matches don't move rank. */
   unranked?: boolean;
   /**
-   * A party's own 2v2 with fewer than four: bots take the other side's
-   * seats once everyone in it is ready (a bot match from then on).
+   * Bots take the empty seats once everyone in the room is ready (a bot
+   * match from then on): a party's own 2v2 with fewer than four, or a
+   * Roulette room with friends that isn't "Just us".
    */
   botsFill?: boolean;
   activityEligible?: string[];

@@ -290,7 +290,10 @@ for (const size of [
   test(`phone camera keeps a corner fighter clear of the controls at ${size.width}×${size.height}`, async ({
     browser,
   }, info) => {
-    perCourt(40_000);
+    // (Three corners a court. A slow runner draws a frame a second: each
+    // corner then takes a few frames for the fighter and a dozen for the
+    // camera.)
+    perCourt(90_000);
     const context = await browser.newContext({
       viewport: size,
       isMobile: true,
@@ -402,7 +405,32 @@ for (const size of [
               ),
             )
             .toBe(true);
-          await page.waitForTimeout(1500);
+          // The camera at rest: it eases a frame at a time (at most 100 ms
+          // of easing a frame, follow-camera.ts), so on a runner that draws
+          // a frame a second a fixed wait judged it half way there.
+          let seen = { frame: -1, view: "" };
+          await expect
+            .poll(
+              async () => {
+                const now = await page.evaluate(() => {
+                  const g = (window as any).__edgeGame,
+                    v = g.scene.getScene("arena").cameras.main.worldView;
+                  return {
+                    frame: g.loop.frame as number,
+                    view: [v.x, v.y, v.width, v.height]
+                      .map((n: number) => Math.round(n * 4) / 4)
+                      .join(","),
+                  };
+                });
+                // Still over two frames or more.
+                const still =
+                  now.view === seen.view && now.frame >= seen.frame + 2;
+                if (now.view !== seen.view) seen = now;
+                return still;
+              },
+              { timeout: 40_000 },
+            )
+            .toBe(true);
           expect(
             await covered(),
             `${arena} ${name}: the fighter is clear of the controls`,

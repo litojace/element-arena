@@ -782,6 +782,72 @@ the head). The rules learned fixing them:
 - **A small hat rides the crown.** A small cap (the Moonsail Bosun's
   sailor cap) sits on top of the head with its brim well above the brow,
   not pinned across the forehead.
+- **A band's ends in profile.** In profile the head's layers are drawn 8%
+  wider about x = 100 (`PROFILE_HEAD_WIDTH`), headwear with them, and the
+  outline is measured after that. `head-fit.ts` draws through `layerX`, so
+  a band's ends land on the head's line; without it they poked 2 to 4
+  units past it (9 Dec).
+
+## A hat is worn: the side view first
+
+A hat is worn, not laid on the head (owner, 9 Dec: the Mariachi's sombrero
+"lưng chừng giữa đầu và lộ da đầu": in profile it sat halfway down the
+head, its crown a third of the skull's width, bare scalp between crown and
+brim). The audit of every skin found 23 hats like it. They shared one
+cause: a brim ellipse and a crown 26 to 60 units wide, drawn from one
+centre point (`k.hx`, `k.ht`), on heads 90 to 110 wide whose outline, and
+whose centre, differ from the front to the side.
+
+Draw every brimmed hat, cap and cone hat with `hatOn` or `coneOn`
+(`skins/head-fit.ts`), which build it from the champion's measured outline
+in that view:
+
+- **The opening is the head's own width** at the height the hat is pulled
+  down to (`depth` below the skull's top), centred where the head is in
+  that view. A wide head gets a wide hat; Shadopus' dome, deeper in profile
+  than from the front, gets a deeper one.
+- **The crown encloses the skull.** It rises from the opening and follows
+  the outline wherever the skull is wider than its taper, and its top
+  clears the skull's, so nothing of the head shows above the brim.
+- **The brim is one ring round the opening**, seen from a little above: its
+  far half goes behind the crown, its near half crosses the forehead (the
+  temple in profile, the back of the head from behind). It is pulled down
+  only as far as keeps its lowest point above the brow.
+- **A small hat is the same hat pulled down less** (`depth` 3 to 6): it
+  rides the crown of the head, its opening the head's width up there, and
+  still shows no scalp above its brim.
+- **Ears and crests.** The hat is on the head-top layer: ears set on the
+  side of the head (Auralynx, Coilemur, Voltkit) stand outside the crown
+  and the brim passes in front of their roots; a crest on top goes under
+  the crown, or through it where the design says so (Cindrake's flame).
+- **A hood threaded through.** Duskveil's head is a hood with a tall tip:
+  a hat sits at a height of its own (`y`) with `through: true`, as wide as
+  the hood there, its crown following the hood's shoulders and letting the
+  tip out.
+- **A cone hat** (`coneOn`: a douli, a tea picker's hat) is as wide as it
+  takes for its straight sides to clear the skull all the way up.
+- **Details come from the same hat.** A band is `hat.band(h0, h1)`, a line
+  round the crown `hat.ring(h)`, a pin `hat.on(h, u)`, a lip or stitching
+  `hat.rim(v)`. A Legendary's worked-up details call `hatOn` with the
+  costume's own options (`STARS_HATS`, `SHERIFF_HAT`, `krakenHat`), so
+  they never drift from the hat. Pieces go on the layer through
+  `hat.wrap` (which also undoes the profile widening); what hangs from the
+  hat or stands on it (a veil, a bead string, a raindrop, a plume) goes
+  through `hat.drape`.
+
+Look before you ship: `npx tsx scripts/skins/contact-sheets.ts <folder>
+[champions] [skins]` renders skins front, side and back next to each other
+(a head close-up with the fighter at battle size in the corner; `VIEWS`,
+`SIZE`, `COLS`, `ALL=1`), and `npx tsx scripts/skins/headwear-audit.ts`
+ranks every skin by the scalp its headwear leaves bare.
+
+Tests: `tests/unit/head-fit.test.ts` holds `hatOn` and `coneOn` to the
+rules above for every champion and view, and fails on a hat pasted at the
+anchor again. `tests/visual/costume-fit.spec.ts` ("a worn hat shows no
+scalp above its brim") measures the pictures: for every piece `hat.wrap`
+marks (`data-hat`), in all four views, the bare skull above the brow with
+the hat below it in its column must stay under 6 units² (the Mariachi's
+side view measured 197), and the hat covers the skull's top.
 
 ## Headwear over an animated crest
 

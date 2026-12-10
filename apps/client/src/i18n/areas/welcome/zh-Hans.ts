@@ -182,9 +182,9 @@ const lines: Lines<typeof welcome> = {
   "welcome.tour.rail.title": "其他都在这里",
   "welcome.tour.rail.text":
     "英雄（全部技能组和皮肤）、商店、每日任务、段位和好友。锁会随等级提升解开。",
-  "welcome.tour.cards.title": "今日目标",
+  "welcome.tour.cards.title": "下一步",
   "welcome.tour.cards.text":
-    "你的下一步（新手指引，之后是赛季旅程）和今日任务。点卡片就能打开。",
+    "新手指引会告诉你下一步。之后点这颗星星打开赛季旅程；带 ×2 就是今天经验翻倍。",
   "welcome.tour.fighter.title": "你的英雄",
   "welcome.tour.fighter.text":
     "用箭头切换英雄。每位英雄都有自己的普通攻击、三个技能和一个大招。",

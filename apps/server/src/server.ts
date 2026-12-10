@@ -197,16 +197,23 @@ const createSchema = identitySchema
     /**
      * Roulette with friends (owner, 5 Dec 2026): a private Free-for-all
      * where everyone gets a random fighter each round. Bots take the empty
-     * seats once everyone in it is ready.
+     * seats once everyone in it is ready, unless `fill` is false.
      */
     random: z.literal(true).optional(),
     /**
-     * A party's own 2v2 with fewer than four (owner, 6 Dec 2026: a party of
-     * two can play 2v2): the party on one side, and once everyone in it is
-     * ready, bots (Hard) take the other side's seats. A bot match from then
-     * on, as a Roulette room with friends is.
+     * true: a party's own 2v2 with fewer than four (owner, 6 Dec 2026: a
+     * party of two can play 2v2): the party on one side, and once everyone
+     * in it is ready, bots (Hard) take the other side's seats. A bot match
+     * from then on, as a Roulette room with friends is. A party's own
+     * Free-for-all too (owner, 9 Dec 2026): two friends, or three who chose
+     * bots, and bots take the seats left at Ready.
+     *
+     * false, with `random` ("Just us", owner 9 Dec 2026): Roulette with
+     * friends and no bots. Two play it as a duel, three as a Free-for-all
+     * of three. Unlisted, and it never moves rank (a custom room). Left out,
+     * a Roulette room fills with bots as before, so older apps keep that.
      */
-    fill: z.literal(true).optional(),
+    fill: z.boolean().optional(),
   })
   .strict();
 const teamSchema = z
@@ -806,8 +813,18 @@ export function createArenaServer(
    * the party, not listed) stays ranked, as do matchmade rooms.
    */
   const customRooms = new WeakSet<Arena>();
-  /** A party's own 2v2 that bots complete once everyone is ready ("fill"). */
-  const teamFills = new WeakSet<Arena>();
+  /**
+   * A party's own 2v2, or Free-for-all (owner, 9 Dec 2026), that bots
+   * complete once everyone is ready ("fill").
+   */
+  const partyFills = new WeakSet<Arena>();
+  /**
+   * Roulette with friends, "Just us" (fill: false, owner 9 Dec 2026): no
+   * bots ever take a seat; the friends play it alone, two as a duel.
+   */
+  const noBots = new WeakSet<Arena>();
+  /** A Roulette room with friends whose empty seats bots take at Ready. */
+  const rouletteFills = (a: Arena) => a.rule("random") && !noBots.has(a);
   /** In a party's own 2v2 with bots to come: the side with room, ours first. */
   const fillSide = (arena: Arena, p: Fighter): 0 | 1 =>
     arena.players.filter((o) => o !== p && o.team === 0).length < 2 ? 0 : 1;
@@ -837,7 +854,8 @@ export function createArenaServer(
       );
       // A party's own 2v2: the bots take the seats left on the sides, the
       // party's side first (fillSide), so friends stay together.
-      if (teamFills.has(arena)) bot.team = fillSide(arena, bot);
+      if (partyFills.has(arena) && mode === "teams")
+        bot.team = fillSide(arena, bot);
       // One of each fighter a team (pick-rules.ts), and not the fighter a
       // player on its side has on show.
       const mates = arena.players.filter(
@@ -2094,9 +2112,15 @@ export function createArenaServer(
     if (listing) snapshot.listing = { locked: !!listing.lock };
     // A custom room, or a party's 2v2 that bots complete (a bot match:
     // no rank moves, as for any match with a bot in it).
-    if (customRooms.has(arena) || teamFills.has(arena))
+    if (customRooms.has(arena) || partyFills.has(arena))
       snapshot.unranked = true;
-    if (teamFills.has(arena) && arena.phase === "lobby")
+    // Bots take the empty seats at Ready: a party's 2v2, or a Roulette
+    // room with friends that isn't "Just us" (its room says which).
+    if (
+      (partyFills.has(arena) ||
+        (rouletteFills(arena) && !fillLevels.has(arena))) &&
+      arena.phase === "lobby"
+    )
       snapshot.botsFill = true;
     const pickEnd = pickClocks.get(arena);
     if (pickEnd !== undefined && arena.phase === "lobby")
@@ -2592,7 +2616,7 @@ export function createArenaServer(
         token = randomBytes(32).toString("hex");
       arena.add(id, name);
       // A party's own 2v2 with bots to come: the party on one side.
-      if (teamFills.has(arena)) {
+      if (partyFills.has(arena) && arena.mode === "teams") {
         const joined = arena.players.at(-1)!;
         joined.team = fillSide(arena, joined);
       }
@@ -3291,18 +3315,30 @@ export function createArenaServer(
           !["duel", "teams"].includes(result.data.mode ?? "duel"))
       )
         return fail(cb, "Choose this week’s arcade event in 1v1 or 2v2.");
+      // Roulette "Just us" (fill: false): no bots, so two friends play it
+      // as a duel; with bots, or three or four, it is a Free-for-all.
+      const justUs = !!result.data.random && result.data.fill === false;
       if (
         result.data.random &&
-        (result.data.mode !== "ffa" || result.data.arcade)
+        ((result.data.mode !== "ffa" &&
+          !(justUs && result.data.mode === "duel")) ||
+          result.data.arcade)
       )
         return fail(cb, "Roulette rooms are Free-for-all.");
-      // Bots complete only a party's own 2v2: its leader's, unlisted.
+      if (result.data.fill === false && (!result.data.random || listed))
+        return fail(cb, "Only a private Roulette room plays without bots.");
+      // Bots complete only a party's own 2v2 or Free-for-all (a party of
+      // two, or three that chose bots: owner, 9 Dec 2026): its leader's,
+      // unlisted.
       const leads = parties.of(account()!.id)?.leader === account()!.id;
       if (
         result.data.fill &&
-        (result.data.mode !== "teams" || result.data.arcade || listed || !leads)
+        ((result.data.mode !== "teams" && result.data.mode !== "ffa") ||
+          result.data.arcade ||
+          listed ||
+          !leads)
       )
-        return fail(cb, "Bots fill a party's own 2v2 room.");
+        return fail(cb, "Bots fill a party's own 2v2 or Free-for-all room.");
       const arena =
         result.data.mode === "raid"
           ? result.data.spire !== undefined
@@ -3318,12 +3354,15 @@ export function createArenaServer(
             : new Arena(code, result.data.mode ?? "duel");
       enableCourts(arena);
       if (result.data.random) arena.mutators.add("random");
-      if (result.data.fill) teamFills.add(arena);
+      if (result.data.fill) partyFills.add(arena);
+      if (justUs) noBots.add(arena);
       if (listed) listings.set(arena, { lock, removed: new Set() });
       const party = parties.of(account()!.id);
       const partyRoom =
         !!party && party.leader === account()!.id && party.members.length >= 2;
-      if (arena.mode !== "raid" && (listed || !partyRoom))
+      // Roulette with friends never moved rank (bots always filled it);
+      // "Just us" keeps it that way: friends could trade wins there.
+      if (arena.mode !== "raid" && (listed || !partyRoom || justUs))
         customRooms.add(arena);
       rooms.set(code, arena);
       attach(arena, result.data.name, cb);
@@ -4137,11 +4176,11 @@ export function createArenaServer(
           seatBots(a);
           if (a.bots.size) quickRooms.set(a, "bot");
         }
-        // A Roulette room with friends, or a party's own 2v2 with fewer than
-        // four ("fill"): once everyone in it is ready, bots
-        // take the empty seats (Hard), and it is a bot match from then on.
+        // A Roulette room with friends (unless "Just us"), or a party's own
+        // 2v2 with fewer than four ("fill"): once everyone in it is ready,
+        // bots take the empty seats (Hard), and it is a bot match from then on.
         if (
-          (a.rule("random") || teamFills.has(a)) &&
+          (rouletteFills(a) || partyFills.has(a)) &&
           !fillLevels.has(a) &&
           a.players.length < MODE_SIZE[a.mode] &&
           a.players.every((o) => o.ready && o.connected)

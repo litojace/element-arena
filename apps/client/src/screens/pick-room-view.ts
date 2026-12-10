@@ -327,14 +327,19 @@ function sides(d: RoomData, pick?: PickRoomData) {
   const open = Array.from(
     { length: Math.max(0, max - others.length) },
     (_, k) =>
-      openSeat(
-        d.mode === "duel"
-          ? t("hub.room.seat.opponent")
-          : d.seats.length + k < 3
-            ? t("hub.room.seat.needed")
-            : t("hub.room.seat.optional"),
-        { watch: d.watch, first: k === 0 },
-      ),
+      // Roulette or a party's Free-for-all with bots: a bot sits here once
+      // everyone is ready ("Just us" has none: the seat waits for a friend,
+      // if any). A listed room keeps its open seats: anyone may take them.
+      d.botsFill && !d.listed
+        ? botSeat()
+        : openSeat(
+            d.mode === "duel"
+              ? t("hub.room.seat.opponent")
+              : d.seats.length + k < 3
+                ? t("hub.room.seat.needed")
+                : t("hub.room.seat.optional"),
+            { watch: d.watch, first: k === 0 },
+          ),
   ).join("");
   return [
     {
@@ -434,7 +439,7 @@ function roulette(d: PickRoomData) {
   const cta = d.me.ready
     ? `<button type="button" class="pr-cta is-ready" data-pick-change>${menuIcon("check")}<span>${t("hub.pick.ready")}</span></button><button type="button" class="pr-change" data-pick-change>${t("hub.pick.cancel")}</button>`
     : `<button type="button" class="pr-cta" data-pick-ready>${menuIcon("check")}<span>${t("hub.pick.ready")}</span></button>`;
-  return `<div class="pr-roulette"><div class="pr-reel" aria-hidden="true"><span class="pr-reel-run">${reel}${reel}</span><b class="pr-reel-dice">?</b></div><div class="pr-roulette-text"><b class="pr-splash-name">${t("hub.pick.roulette.title")}</b><p class="pr-roulette-line">${t("hub.pick.roulette.text")}</p></div><div class="pr-cta-row">${cta}</div></div>`;
+  return `<div class="pr-roulette"><div class="pr-reel" aria-hidden="true"><span class="pr-reel-run">${reel}${reel}</span><b class="pr-reel-dice">?</b></div><div class="pr-roulette-text"><b class="pr-splash-name">${t("hub.pick.roulette.title")}</b><p class="pr-roulette-line">${t(d.room.botsFill ? "hub.pick.roulette.text" : "hub.pick.roulette.textUs")}</p></div><div class="pr-cta-row">${cta}</div></div>`;
 }
 
 /** Every fighter, small; a tap puts one in the middle. */

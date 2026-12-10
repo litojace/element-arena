@@ -14,6 +14,7 @@ import {
 } from "./creature-palette";
 import { pyrandaMarks } from "./champion-markings";
 import { pyrandaSweat } from "./skins/pyranda-sweat";
+import { tucked as tuckedPiece } from "./ear-tuck";
 import type { CharacterId } from "@arena/shared";
 import { MENU_GROUND_FLAT, groundDrop, menuFootprint } from "./ground";
 import type { Facing } from "./animation/controller";
@@ -89,6 +90,12 @@ export function skinPieceLayer(
   if (own === "wings" && SPINNING_WINGS.has(id)) return "backpiece";
   return own;
 }
+/**
+ * Marks a piece drawn in the head's layer that is no part of the head's
+ * outline (Pyranda's sweat drop): the head-outline measure leaves it out
+ * (scripts/skins/head-shape-measure.ts).
+ */
+export const HEAD_MARK = 'data-head-mark="1"';
 export const creatureParts: CreaturePart[] = [
   "tail",
   "wings",
@@ -98,8 +105,9 @@ export const creatureParts: CreaturePart[] = [
   "body",
   "armL",
   "armR",
-  "head",
+  // Drawn behind the head in front too: ears that tuck behind it (Pyranda).
   "earFar",
+  "head",
   "ears",
   "eyes",
   "scarf",
@@ -295,6 +303,12 @@ export function creatureLayers(
       .replace('cx="32%"', 'cx="68%"');
   // Tails trail behind: on the right in front/back/left views, on the left facing right.
   const behind = profile && side === 1;
+  /** A piece that tucks under the head (ear-tuck.ts), its gradient in defs. */
+  const tucked = (...args: Parameters<typeof tuckedPiece>) => {
+    const piece = tuckedPiece(...args);
+    defs += piece.defs;
+    return piece.svg;
+  };
   const path = (d: string, fill: string, extra = "") =>
     `<path d="${d}" fill="${fill}"${extra}/>`;
   /** An outline-free line in a colour (veins, markings, glowing cracks). */
@@ -697,8 +711,11 @@ export function creatureLayers(
   if (id === "lumoth") {
     // Luna moth: feathered antennae, four-lobed wings with eye-spots and
     // glitter, a cloud ruff and a fluffy forelock.
+    // The stalks start under the head, toward the ears' joint, and tuck
+    // behind it, so they stay on the head through every sway (owner, 9 Dec;
+    // tests/visual/ear-joint.spec.ts).
     const fern = (x0: number, dir: number) =>
-      `${line(`M${x0} 60Q${x0 + dir * 10} 34 ${x0 + dir * 28} 16`, p.dark, 2.4)}${[
+      `${line(`M${x0 - dir * 6} 78L${x0} 60Q${x0 + dir * 10} 34 ${x0 + dir * 28} 16`, p.dark, 2.4).replace("<path", '<path data-stalk="1"')}${[
         0, 1, 2, 3, 4,
       ]
         .map((i) => {
@@ -714,7 +731,7 @@ export function creatureLayers(
         .join(
           "",
         )}<circle cx="${x0 + dir * 28}" cy="16" r="3.5" fill="${p.glow}" stroke="none"/>`;
-    layers.ears = fern(88, -1) + fern(112, 1);
+    layers.earFar = fern(88, -1) + fern(112, 1);
     const wing = (dir: number) => {
       const x = (v: number) => 100 + dir * v;
       return `${path(`M${x(16)} 120Q${x(36)} 50 ${x(80)} 46Q${x(100)} 62 ${x(88)} 96Q${x(66)} 112 ${x(16)} 124Z`, body)}${path(`M${x(18)} 124Q${x(58)} 118 ${x(72)} 132Q${x(76)} 152 ${x(56)} 158Q${x(34)} 154 ${x(18)} 134Z`, body)}${e(x(60), 84, 12, 13, p.light).replace("/>", ' stroke="none"/>')}${e(x(60), 85, 7, 8, p.glow)}${e(x(60), 86, 3, 3.5, p.dark)}${e(x(52), 142, 6, 6, p.light).replace("/>", ' stroke="none"/>')}${e(x(52), 142, 3, 3, p.glow)}${line(`M${x(24)} 116Q${x(50)} 96 ${x(78)} 60`, p.light, 1.6, 0.6)}${sparkle(x(78), 70, 4)}${sparkle(x(40), 98, 3)}${sparkle(x(64), 150, 2.6)}`;
@@ -731,9 +748,11 @@ export function creatureLayers(
     // third eye under a crescent, and a star-lined cloak of wings.
     const tuft = (dir: number) => {
       const x = (v: number) => 100 + dir * v;
-      return `${path(`M${x(18)} 62Q${x(40)} 42 ${x(46)} 18Q${x(30)} 36 ${x(12)} 56Z`, body)}${path(`M${x(26)} 62Q${x(50)} 50 ${x(60)} 30Q${x(40)} 44 ${x(20)} 58Z`, p.mid)}${path(`M${x(30)} 64Q${x(54)} 62 ${x(66)} 46Q${x(46)} 54 ${x(26)} 60Z`, p.light)}${sparkle(x(46), 17, 5, p.glow)}`;
+      // Each feather closes under the head (ear-tuck.ts): the tufts tuck
+      // behind it and stay on it through every sway (owner, 9 Dec).
+      return `${tucked(`M${x(18)} 62Q${x(40)} 42 ${x(46)} 18Q${x(30)} 36 ${x(12)} 56`, [x(18), 62], [x(12), 56], body)}${tucked(`M${x(26)} 62Q${x(50)} 50 ${x(60)} 30Q${x(40)} 44 ${x(20)} 58`, [x(26), 62], [x(20), 58], p.mid)}${tucked(`M${x(30)} 64Q${x(54)} 62 ${x(66)} 46Q${x(46)} 54 ${x(26)} 60`, [x(30), 64], [x(26), 60], p.light)}${sparkle(x(46), 17, 5, p.glow)}`;
     };
-    layers.ears = tuft(-1) + tuft(1);
+    layers.earFar = tuft(-1) + tuft(1);
     layers.head = `${e(100, 88, 41, 34, face)}${path("M100 74Q90 64 76 70Q60 78 64 96Q70 112 100 114Q130 112 136 96Q140 78 124 70Q110 64 100 74Z", p.accent)}${path("M96 100L100 108L104 100Z", p.glow)}${highlight(70, 70, 22)}`;
     layers.flame = `${path("M100 46L108 58L100 70L92 58Z", jewel)}<circle cx="100" cy="58" r="12" fill="${shine}" stroke="none" opacity=".7"/>${path("M92 40Q100 30 110 36Q102 34 98 42Z", p.glow, ' stroke="none"')}${line("M100 72V76M86 52L82 49M114 52L118 49", p.glow, 1.8, 0.8)}`;
     layers.eyes = frontEyes("#c86bff", 10, 11);
@@ -834,19 +853,20 @@ export function creatureLayers(
     // marks, dark legs and belly, a fluffy tail with a flame tip, and a
     // bandolier of glowing chestnuts it lobs as mortars.
     // The ears tuck behind the head (owner, 8 Dec: drawn over it, their
-    // closed bottom sat on the head like a sticker). Their base runs down
-    // under the head, and they are clipped to outside the head's outline,
-    // so the head's line crosses them. A clip rather than a draw order, so
-    // the picture, the Plaza rig and the battle rig all agree.
-    const earClip = `${prefix}-ear-clip`;
+    // closed bottom sat on the head like a sticker). They go in the far
+    // ears' layer, which every view draws behind the head, and their bases
+    // run deep under it, so the head's line crosses them. Behind the head,
+    // not clipped to outside it: the battle rig turns and stretches the
+    // ears on their own, and a clip turned with them, so the cut edge left
+    // the head's line (owner, 9 Dec: a gap at the joint, the ear's bottom
+    // cut with no outline). The bases run in toward the ears' joint (100,
+    // 65), where a sway moves them least, so they stay under the head
+    // through every sway (tests/visual/ear-joint.spec.ts).
     const ear = (dir: number) => {
       const x = (v: number) => 100 + dir * v;
-      return `${path(`M${x(19)} 84L${x(20)} 68Q${x(22)} 36 ${x(42)} 32Q${x(56)} 44 ${x(44)} 72L${x(40)} 86Z`, p.accent)}${path(`M${x(25)} 80L${x(26)} 66Q${x(28)} 44 ${x(41)} 41Q${x(49)} 50 ${x(41)} 68L${x(38)} 80Z`, marks.mark, ' stroke="none"')}`;
+      return `${path(`M${x(8)} 86L${x(20)} 68Q${x(22)} 36 ${x(42)} 32Q${x(56)} 44 ${x(44)} 72L${x(26)} 92Z`, p.accent)}${path(`M${x(14)} 84L${x(26)} 66Q${x(28)} 44 ${x(41)} 41Q${x(49)} 50 ${x(41)} 68L${x(26)} 88Z`, marks.mark, ' stroke="none"')}`;
     };
-    // Outside the head's ellipse and its outline (half the outline's width).
-    // (In the drawing's defs, which every part's picture carries.)
-    defs += `<defs><clipPath id="${earClip}"><path clip-rule="evenodd" d="M0 -20H200V200H0ZM58.1 88A41.9 33.9 0 1 0 141.9 88A41.9 33.9 0 1 0 58.1 88Z"/></clipPath></defs>`;
-    layers.ears = `<g clip-path="url(#${earClip})">${ear(-1)}${ear(1)}</g>`;
+    layers.earFar = ear(-1) + ear(1);
     const shyMouth = stroke(
       "M93.5 111Q96 108.5 98.5 111Q101 113.5 103.5 111Q105.5 109 107 110.5",
     );
@@ -875,7 +895,9 @@ export function creatureLayers(
       art?.solid ? "" : ` fill-opacity="${alpha}"`;
     layers.legL = "";
     layers.legR = "";
-    layers.ears = `${path("M76 60L70 34L86 54Z", jewel)}${path("M124 60L130 34L114 54Z", jewel)}${line("M72 40L78 50M128 40L122 50", "#ffffff", 1.4, 0.8)}`;
+    // Horns that tuck behind the head and close under it (ear-tuck.ts), so
+    // they stay on it through every sway (owner, 9 Dec).
+    layers.earFar = `${tucked("M76 60L70 34L86 54", [76, 60], [86, 54], jewel)}${tucked("M124 60L130 34L114 54", [124, 60], [114, 54], jewel)}${line("M72 40L78 50M128 40L122 50", "#ffffff", 1.4, 0.8)}`;
     const frost = (x: number, y: number) =>
       line(
         `M${x - 2.4} ${y}H${x + 2.4}M${x} ${y - 2.4}V${y + 2.4}`,
@@ -883,7 +905,9 @@ export function creatureLayers(
         1.3,
         0.9,
       );
-    layers.head = `${e(100, 88, 39, 34, face, see(".93"))}${highlight(70, 72, 24)}${stroke("M96.5 109.5Q100 112.6 103.5 109.5")}${frost(66, 103)}${frost(71, 109)}${frost(134, 103)}${frost(129, 109)}`;
+    // Solid, as from the side and behind: the horns' roots tuck behind it
+    // (owner, 9 Dec), and a see-through head showed them.
+    layers.head = `${e(100, 88, 39, 34, face)}${highlight(70, 72, 24)}${stroke("M96.5 109.5Q100 112.6 103.5 109.5")}${frost(66, 103)}${frost(71, 109)}${frost(134, 103)}${frost(129, 109)}`;
     layers.eyes = frontEyes("#43c6ff", 9.5, 11.5);
     layers.body = `${path("M72 120Q100 110 128 120Q134 146 116 166Q106 178 100 186Q94 178 84 166Q66 146 72 120Z", body, see(".9"))}${e(100, 140, 9, 11, `url(#${prefix}-heart)`, ' stroke="none"')}<circle cx="100" cy="140" r="17" fill="url(#${prefix}-heartglow)" stroke="none"/>${line("M86 128Q84 146 92 162M114 128Q116 146 108 162", "#ffffff", 1.6, 0.45)}`;
     const flap = (dir: number) => {
@@ -1160,11 +1184,13 @@ export function creatureLayers(
   if (dir === "down" && id !== "duskveil" && id !== "shadopus")
     layers.head += blush;
   // Pyranda's nervous sweat drop (or its skin's glyph: pyranda-sweat.ts), on
-  // its left temple below the ear. It goes in the ears' layer so it draws
-  // over them: in the head's layer the ear covered all but its tip (owner,
-  // 8 Dec).
+  // its left temple below the ear. In the head's layer, over the ears that
+  // tuck behind it (owner, 8 Dec: the ear covered it), so it stays on the
+  // temple while the ears sway (owner, 9 Dec: in the ears' layer it swung
+  // off the head with them). Marked as no part of the head's outline, which
+  // headwear is fitted to (head-shape.ts): it pokes past the head's edge.
   if (dir === "down" && id === "pyranda")
-    layers.ears += pyrandaSweat(142, 82, p, look?.skin);
+    layers.head += `<g ${HEAD_MARK}>${pyrandaSweat(142, 82, p, look?.skin)}</g>`;
   if (dir === "left" || dir === "right" || dir === "up") {
     const painted = creatureProfile(id, dir, {
       palette: p,
@@ -1381,6 +1407,7 @@ export function creatureSvgRenderer(
           .map(group)
           .join("")}<g class="fighter-face">${(
           (faceParts ?? [
+            "earFar",
             "head",
             "ears",
             "eyes",

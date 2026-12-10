@@ -6,7 +6,7 @@
  * gravel and a low bamboo fence. The stone lantern, its bird, the veranda
  * and the drifting petals stay drawn over it.
  */
-import { DOJO_BIRD, DOJO_PETAL, DOJO_VIEW } from "../dens/dojo";
+import { DOJO_BIRD, DOJO_BIRD_AT, DOJO_PETAL, DOJO_VIEW } from "../dens/dojo";
 import type { DenPaint } from "../paint-kit";
 import {
   blob,
@@ -179,7 +179,17 @@ const DOJO: DenPaint = {
   bird: {
     ...DOJO_BIRD,
     dense: 3,
-    paint: (c) => perched(c, 14, -80, 0.65, "#7a5a3a", "#eadcc4", "#e0a030"),
+    // Its feet on the lantern's roof: placed from it (dens/dojo.ts).
+    paint: (c) =>
+      perched(
+        c,
+        DOJO_BIRD_AT.x,
+        DOJO_BIRD_AT.y,
+        DOJO_BIRD_AT.s,
+        "#7a5a3a",
+        "#eadcc4",
+        "#e0a030",
+      ),
   },
   petal: { ...DOJO_PETAL, dense: 8, paint: petal(false) },
   "petal-pale": { ...DOJO_PETAL, dense: 8, paint: petal(true) },

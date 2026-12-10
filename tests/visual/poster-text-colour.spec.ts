@@ -72,6 +72,25 @@ test("Poster's text colours: AA on ink and, as their twins, on cream; each where
   try {
     const page = await context.newPage();
     await skipTour(page);
+    // The harness's journey, with today's Daily Spark still to use (the
+    // Journey star wears "×2").
+    await page.addInitScript(() => {
+      (window as any).__economyPatch = {
+        journey: {
+          xp: 2600,
+          recent: [],
+          spark: { day: "2026-12-09", used: 100, limit: 500 },
+          season: {
+            id: "2026-10",
+            xp: 0,
+            week: "2026-W43",
+            goals: {},
+            completed: [],
+          },
+          unlocked: [],
+        },
+      };
+    });
     await openHub(page);
     expect(await page.evaluate(() => document.documentElement.dataset.ui)).toBe(
       "poster",
@@ -106,11 +125,9 @@ test("Poster's text colours: AA on ink and, as their twins, on cream; each where
     // The Lobby: the balance stands bare on the always-light element colour,
     // its number the coin's gold in a 2 px ink outline (owner, 4 Dec: "X2";
     // poster-bare-hud.spec.ts, poster-contrast.spec.ts "outlined"). The
-    // Journey card's next reward in the gold's twin for its cream card.
+    // Journey star's "×2" (today's Daily Spark) in the XP blue.
     expect(await colourOf("body.hub-active .coin-chip b")).toEqual(t.coin);
-    expect(
-      await colourOf("#lobby-journey-card > small:not(.lobby-spark)"),
-    ).toEqual(t["coin-paper"]);
+    expect(await colourOf("#lobby-journey .lobby-star-spark")).toEqual(t.time);
 
     // The Shop: prices in gold (the struck-out one stays grey), the deal of
     // the day's clock in the urgent red.

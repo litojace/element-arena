@@ -47,6 +47,8 @@ const WIDTH = X1 - X0;
 
 /** The window (dens/club.ts): its glass, and where its light falls. */
 const GLASS = { x0: 238, x1: 510, top: 144, sill: 322 };
+/** The sun in the window's view: upper left, where the light comes from. */
+const SUN = { x: 300, y: 164 };
 /** Light through the window: glass (u across, v up from the sill) to floor. */
 function sunOnFloor(u: number, v: number): [number, number] {
   const near = [300 + u * 304, 466] as const,
@@ -336,10 +338,14 @@ function view(c: Ctx) {
     [0.55, "#8cc3ea"],
     [1, "#e4f1f4"],
   ]);
-  blob(c, 426, 170, 110, 90, hex("#fff3cf"), 0.55);
-  blob(c, 426, 170, 30, 30, hex("#fffbe8"), 0.9);
+  // The sun stands high on the left, over the oak: the side its light
+  // falls from on the floor (sunOnFloor: the patch runs off to the right)
+  // and the props' shadows point away from (owner, 9 Dec: nothing against
+  // physics; it stood on the right, against its own light).
+  blob(c, SUN.x, SUN.y, 110, 90, hex("#fff3cf"), 0.55);
+  blob(c, SUN.x, SUN.y, 30, 30, hex("#fffbe8"), 0.9);
   c.beginPath();
-  c.arc(426, 170, 11, 0, Math.PI * 2);
+  c.arc(SUN.x, SUN.y, 11, 0, Math.PI * 2);
   c.fillStyle = "#fffdf2";
   c.fill();
   // Thin high streaks, then two cumulus.
@@ -492,9 +498,9 @@ function view(c: Ctx) {
     6,
   );
   const bark = c.createLinearGradient(310, 0, 328, 0);
-  bark.addColorStop(0, "#4a3220");
-  bark.addColorStop(0.6, "#6e4c30");
-  bark.addColorStop(1, "#8a6440");
+  bark.addColorStop(0, "#8a6440");
+  bark.addColorStop(0.4, "#6e4c30");
+  bark.addColorStop(1, "#4a3220");
   c.fillStyle = bark;
   c.beginPath();
   c.moveTo(310, 302);
@@ -519,7 +525,7 @@ function view(c: Ctx) {
         d = Math.sqrt(lr());
       const lx = 319 + Math.cos(a) * d * 40,
         ly = 212 + Math.sin(a) * d * 30;
-      const lit = ((lx - 319) / 40) * 0.5 - ((ly - 212) / 30) * 0.5;
+      const lit = -((lx - 319) / 40) * 0.5 - ((ly - 212) / 30) * 0.5;
       const k = Math.max(0, Math.min(3, Math.round(pass + lit * 1.2)));
       c.fillStyle = greens[k];
       c.beginPath();
@@ -532,7 +538,7 @@ function view(c: Ctx) {
     c.fillStyle = "rgba(190,230,130,.4)";
     c.beginPath();
     c.arc(
-      326 + Math.cos(a) * d * 26,
+      312 + Math.cos(a) * d * 26,
       200 + Math.sin(a) * d * 18,
       2.4,
       0,

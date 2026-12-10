@@ -2,11 +2,7 @@ import { rankChipKey, rankChipMarkup, type RankChip } from "./rank-chip";
 import { hostCrown } from "./host-crown";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
-  JOURNEY_ITEM_BY_ID,
-  playerLevel,
-  seasonReward,
   seasonRules,
-  seasonTheme,
   sparkLeft,
   type Journey,
 } from "../../../packages/shared/src/journey";
@@ -21,7 +17,6 @@ import { wakeGlint, watchGlint } from "./glint";
 import type { ShopPreviewHandle } from "./shop-preview";
 import { QUIP_MOVE_MS, pickQuip } from "./lobby-quips";
 import { elementIcon } from "./element-icons";
-import { picksCountdown } from "./shop-ui";
 import {
   GOLDEN_HOUR,
   goldenHour,
@@ -31,18 +26,16 @@ import { DUR, EASE_OUT, fadeIn, uiMotion } from "./ui/motion";
 import { setInner } from "./ui/patch";
 import { avatarImage } from "./portraits";
 import { openHubPanelNow } from "./ui/hub-panel";
-import { guideCard, type GuideView } from "./getting-started";
+import { guideCard, guideStar, type GuideView } from "./getting-started";
 import { setPerfSource } from "./perf-hud";
-import { setUiElementColour, UI_THEME_EVENT } from "./ui-theme";
+import { setUiElementColour } from "./ui-theme";
 import {
   featureLocked,
   lockBadge,
   lockedLabel,
-  unlockOf,
   type Feature,
 } from "./feature-unlocks";
 import { t } from "./i18n";
-import { rewardName, seasonLook } from "./cosmetic-names";
 import { elementName } from "./ui/components";
 import { aimDen, denCamera, placeGusts, showDen, stirDen } from "./lobby-dens";
 import {
@@ -57,8 +50,8 @@ import type { DenId } from "../../../packages/shared/src/lobby-dens";
  * The Lobby: the one-screen hub after login (hub redesign phase 2). Your
  * fighter stands in the middle, party slots beside it (in a party the
  * leader stands in the middle on everyone's screen, the others beside), PLAY in the bottom
- * right with the mode next to it, the menu rail on the left and a few cards
- * on the right. The walkable world is the Plaza tab; see hub-scene.ts.
+ * right, the menu rail on the left and the Journey's star in the top-right
+ * corner (a new player's Getting started card in its place). The walkable world is the Plaza tab; see hub-scene.ts.
  * Plain DOM over a blurred painting of the plaza: no canvas, light on phones.
  */
 export type LobbyMode =
@@ -264,10 +257,11 @@ export type LobbyAction =
   | "more-play";
 /**
  * Six, so each is a finger (44 pt) tall on every phone. The Wardrobe is the
- * Shop's other tab (the same screen), and the Journey has its card on the
- * Lobby at every size.
+ * Shop's other tab (the same screen), and the Journey has its star in the
+ * Lobby's top-right corner at every size.
  */
-/** The Today cards' entrance, by keyframes name (themes/poster/lobby.css). */
+/** The corner's entrance (the star, the guide card), by keyframes name
+ * (themes/poster/lobby.css). */
 const CARD_ENTRANCE = new Set([
   "poster-card-in",
   "poster-card-pop",
@@ -281,7 +275,7 @@ const RAIL: [LobbyAction, string, Parameters<typeof menuIcon>[0]][] = [
   ["friends", t("hub.rail.friends"), "friends"],
 ];
 
-/** The rail buttons, cards and modes that open by level (feature-unlocks.ts). */
+/** The rail buttons and modes that open by level (feature-unlocks.ts). */
 export const ACTION_FEATURE: Partial<Record<LobbyAction, Feature>> = {
   raids: "raids",
   missions: "missions",
@@ -358,7 +352,7 @@ export interface LobbyView {
   look?: RaidLoadout;
   /** Friend requests waiting for an answer. */
   friendRequests: number;
-  /** Getting started, for a new player: in the Journey card's place. */
+  /** Getting started, for a new player: in the Journey star's place. */
   guide?: GuideView;
   /**
    * Your level, for the features that open by level (feature-unlocks.ts);
@@ -526,39 +520,28 @@ function readyMark(ready: boolean | null | undefined) {
         : ["…", t("hub.ready.waiting"), "is-waiting"];
   return `<b class="lobby-ready ${cls}" role="img" aria-label="${word}">${mark}</b>`;
 }
-/** The Journey card: season tier, the next cosmetic, today's Daily Spark. */
-export function journeyCard(j: Journey | undefined) {
+/**
+ * The Journey's star in the top-right corner (owner, 9 Dec: the Journey
+ * card folded into a small button, so the den shows behind the stage):
+ * the season tier as "12/20" over a thin bar, and "×2" on its corner while
+ * today's Daily Spark still doubles XP. Its label says it all in words.
+ */
+export function journeyStar(j: Journey | undefined) {
   if (!j)
-    return `<span class="lobby-card-kicker">${t("hub.journey")}</span><b>${t("hub.journey.empty")}</b><small>${t("hub.journey.emptyNote")}</small>`;
+    return {
+      html: `<i class="lobby-star-icon" aria-hidden="true"></i>`,
+      label: t("hub.journey"),
+      spark: 0,
+    };
   const rules = seasonRules(j.season),
-    sid = j.season.id,
-    theme = seasonLook(seasonTheme(sid)),
     tier = Math.min(rules.tiers, Math.floor(j.season.xp / rules.tierXp)),
     into = tier >= rules.tiers ? rules.tierXp : j.season.xp % rules.tierXp,
-    next = rules.itemTiers.find((t) => t > tier),
-    item = next ? seasonReward(next, sid, rules).item : null,
     spark = sparkLeft(j);
-  return `<span class="lobby-card-kicker">${t("hub.journey")}<span class="lobby-kicker-more"> · ${escape(theme.name)}</span></span><span class="lobby-card-row"><b>${t("hub.journey.tier", { tier, tiers: rules.tiers })}</b><small>${t("hub.journey.level", { level: playerLevel(j.xp).level })}</small></span><progress max="${rules.tierXp}" value="${into}" aria-label="${t("hub.journey.progress")}"></progress><small>${item ? t("hub.journey.next", { tier: next!, item: escape(JOURNEY_ITEM_BY_ID[item] ? rewardName(JOURNEY_ITEM_BY_ID[item]) : t("hub.journey.reward")) }) : t("hub.journey.allEarned")}</small>${j.spark ? `<small class="lobby-spark${spark ? "" : " is-spent"}">${spark ? t("hub.journey.spark", { xp: spark }) : t("hub.journey.sparkSpent")}</small>` : ""}`;
-}
-/** Every mission of today done (Poster turns the card gold: the day's work
- * is over; rewards were paid as each was done, missions-view.ts). */
-export const missionsComplete = (e: Economy | undefined, level?: number) =>
-  !featureLocked("missions", level) &&
-  !!e?.missions.length &&
-  e.missions.every((m) => m.done);
-/** The Missions card's kicker; "Daily" steps aside on a narrow card. */
-const missionsKicker = () =>
-  `<span class="lobby-card-kicker">${t("hub.missions.kicker", { more: `<span class="lobby-kicker-more">${t("hub.missions.daily")}</span>` })}</span>`;
-/** The Missions card: how many are done and when new ones arrive. */
-export function missionsCard(e: Economy | undefined, level?: number) {
-  // Still locked at this level: when it opens, in the card's own place.
-  if (featureLocked("missions", level))
-    return `${missionsKicker()}<b>${menuIcon("lock")}${t("hub.missions.opensAt", { level: unlockOf("missions").level })}</b><small>${t("hub.missions.lockedNote")}</small>`;
-  if (!e || !e.missions.length)
-    return `${missionsKicker()}<b>${t("hub.missions.empty")}</b><small>${t("hub.missions.emptyNote")}</small>`;
-  const done = e.missions.filter((m) => m.done).length,
-    total = e.missions.length;
-  return `${missionsKicker()}<span class="lobby-card-row"><b>${done === total ? t("hub.missions.allDone", { total }) : t("hub.missions.done", { done, total })}</b><small>${t("hub.missions.newIn", { time: picksCountdown() })}</small></span><progress max="${Math.max(1, total)}" value="${done}" aria-label="${t("hub.missions.progress")}"></progress>`;
+  return {
+    html: `<i class="lobby-star-icon" aria-hidden="true"></i><b class="lobby-star-tier">${tier}/${rules.tiers}</b><progress max="${rules.tierXp}" value="${into}" aria-hidden="true"></progress>${spark ? `<i class="lobby-star-spark" aria-hidden="true">×2</i>` : ""}`,
+    label: `${t("hub.journey")} · ${t("hub.journey.tier", { tier, tiers: rules.tiers })}${spark ? ` · ${t("hub.journey.spark", { xp: spark })}` : ""}`,
+    spark,
+  };
 }
 
 export function openLobby(options: LobbyOptions): LobbyHandle {
@@ -567,7 +550,10 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   // One screen that never scrolls; but overflow: hidden still lets
   // scrollIntoView move it (a card brought into view), which left the whole
   // Lobby up under the header. Put it back. (overflow: clip would stop it
-  // too, but lazy pictures in a panel then never load.)
+  // too, but lazy pictures in a panel then never load.) This runs a frame
+  // after the scroll, so it is only the net: nothing may reach past the
+  // layer in the first place (the fighter's canvas did: lobby.css,
+  // `contain: layout`; tests/visual/lobby-no-scroll.spec.ts).
   layer.addEventListener(
     "scroll",
     () => {
@@ -622,13 +608,9 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   </div>
 </section>
 <aside class="lobby-cards" aria-label="${t("hub.cards.aria")}">
-  <button type="button" class="lobby-card" data-lobby-action="journey" id="lobby-journey-card"></button>
-  <button type="button" class="lobby-card lobby-missions-card" data-lobby-action="missions" id="lobby-missions-card"></button>
+  <button type="button" class="lobby-star" data-lobby-action="journey" id="lobby-journey"></button>
+  <button type="button" class="lobby-card is-guide" data-lobby-action="guide" id="lobby-guide" hidden></button>
 </aside>
-<nav class="lobby-tabs" id="lobby-tabs" aria-label="${t("hub.cards.aria")}">
-  <button type="button" class="is-journey" data-lobby-unfold="cards" aria-label="${t("hub.journey")}">${menuIcon("star")}</button>
-  <button type="button" class="is-missions" data-lobby-unfold="cards" aria-label="${t("hub.rail.missions")}">${menuIcon("target")}</button>
-</nav>
 <button type="button" class="lobby-fold-scrim" id="lobby-fold-scrim" aria-label="${t("hub.fold.close")}" tabindex="-1"></button>
 <div class="lobby-play">
   <p class="lobby-golden" id="lobby-golden" role="status" title="${t("hub.golden.title")}" hidden></p>
@@ -637,10 +619,10 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   document.body.append(layer);
   // Each hub scene (Lobby, Plaza) fades in as you switch to it.
   fadeIn([layer], 260);
-  // The Today cards' entrance (slide in, stickers pop, bars fill:
+  // The corner's entrance (slide in, stickers pop, bars fill:
   // themes/poster/lobby.css) plays as the Lobby arrives: at login, and back
   // from the Plaza or a match, which build it anew. Not again when a screen
-  // that hid the cards closes (a sheet on a phone takes them out of the
+  // that hid the corner closes (a sheet on a phone takes them out of the
   // page, and a CSS animation starts over when its element comes back):
   // .lobby-arriving goes once the entrance has played (owner, 2 Dec 2026).
   layer.classList.add("lobby-arriving");
@@ -660,7 +642,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     if (!playing.length) return layer.classList.remove("lobby-arriving");
     void Promise.allSettled(playing.map((a) => a.finished)).then(cardsArrived);
   };
-  // After the first update has filled the cards in.
+  // After the first update has filled the corner in.
   requestAnimationFrame(cardsArrived);
   document.body.classList.add("hub-screen");
   const $ = <T extends HTMLElement>(id: string) =>
@@ -706,20 +688,13 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         ?.setAttribute("aria-expanded", "false");
     }
   };
-  /** The rail and the cards are folded: a party stands on the stage. */
+  /** The rail is folded: a party stands on the stage. */
   const folded = () =>
     layer.classList.contains("is-folded") &&
     !layer.classList.contains("has-panel");
-  /** Open one folded side panel over the stage, or fold both again. */
-  const unfold = (side: "rail" | "cards" | null) => {
+  /** Open the folded rail over the stage, or fold it again. */
+  const unfold = (side: "rail" | null) => {
     layer.classList.toggle("is-rail-open", side === "rail");
-    layer.classList.toggle("is-cards-open", side === "cards");
-    // The tab that opened the cards hides with them: focus moves to the
-    // first card, so the keyboard (and Escape) stays in the Lobby.
-    if (side === "cards")
-      cardsColumn
-        .querySelector<HTMLElement>(".lobby-card:not([hidden])")
-        ?.focus({ preventScroll: true });
   };
   /** How many stand on the stage (you or your leader, and the others). */
   let stageCount = 0;
@@ -766,18 +741,60 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       y += e.offsetTop;
     return y;
   };
+  const leftOf = (el: HTMLElement) => {
+    let x = 0;
+    for (
+      let e: Element | null = el;
+      e instanceof HTMLElement;
+      e = e.offsetParent
+    )
+      x += e.offsetLeft;
+    return x;
+  };
+  /**
+   * Where the party's bodies stand across the den's box (px from its
+   * left; a fighter's frame less 12% each side), read through offsets like
+   * the feet: the dojo's petals keep clear of them (camera.ts denView).
+   */
+  const partySpan = (denBox: HTMLElement) => {
+    const at = leftOf(denBox);
+    let l = Infinity,
+      r = -Infinity;
+    for (const el of Array.from(
+      layer.querySelectorAll<HTMLElement>(
+        ".lobby-party > :is(.lobby-fighter, .lobby-slot-wrap:not(.lobby-invite)):not([hidden])",
+      ),
+    )) {
+      if (!el.offsetWidth || !el.querySelector(".lobby-floor, .lobby-podium"))
+        continue;
+      const x = leftOf(el) - at;
+      l = Math.min(l, x + el.offsetWidth * 0.12);
+      r = Math.max(r, x + el.offsetWidth * 0.88);
+    }
+    return r > l ? { l, r } : null;
+  };
   const aimCamera = () => {
     cameraFrame = 0;
     const denBox = $("lobby-den");
-    // Alone the den stands as drawn: nothing to measure.
-    if (stageCount < 2) {
-      cameraDue = false;
-      aimDen(denBox, denCamera(0, 0, null, stageCount));
+    // Never a layout read in a battle: the next update after it aims.
+    if (document.body.classList.contains("battle-active")) {
+      cameraDue = true;
       return;
     }
-    if (document.body.classList.contains("battle-active")) return;
+    // The stage's size: what of the den it shows (the dojo's petals start
+    // at its top edge, across its width: camera.ts denView).
     const w = denBox.offsetWidth,
       h = denBox.offsetHeight;
+    // Alone the den stands as drawn: no feet to measure.
+    if (stageCount < 2) {
+      cameraDue = !w || !h;
+      aimDen(
+        denBox,
+        denCamera(0, 0, null, stageCount),
+        cameraDue ? undefined : { w, h, party: partySpan(denBox) },
+      );
+      return;
+    }
     if (!w || !h) return;
     // The middle fighter's shadow: its centre is where the feet stand.
     // Read through offsets, so a glide still running (a transform) counts
@@ -788,7 +805,11 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     if (!floor?.offsetHeight) return;
     const feet = topOf(floor) + floor.offsetHeight / 2 - topOf(denBox);
     cameraDue = false;
-    aimDen(denBox, denCamera(w, h, feet, stageCount));
+    aimDen(denBox, denCamera(w, h, feet, stageCount), {
+      w,
+      h,
+      party: partySpan(denBox),
+    });
   };
   /** Glide everyone from where they stood; a newcomer pops in. */
   const glide = (
@@ -965,18 +986,17 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   document.addEventListener("pointerdown", onPartyOutside, true);
   layer.addEventListener("click", (event) => {
     const target = event.target as Element;
-    // A party on the stage folds the rail and the cards (CSS: is-folded). A
-    // tap on the folded strip opens the whole panel over the stage, with no
-    // slide (owner, 4 Dec); the scrim, or using the panel, folds it again.
+    // A party on the stage folds the rail (CSS: is-folded). A tap on the
+    // folded strip opens the whole rail over the stage, with no slide
+    // (owner, 4 Dec); the scrim, or using the rail, folds it again.
     if (folded()) {
       if (target.closest("#lobby-fold-scrim")) return unfold(null);
-      if (target.closest("[data-lobby-unfold]")) return unfold("cards");
       if (
         target.closest(".lobby-rail") &&
         !layer.classList.contains("is-rail-open")
       )
         return unfold("rail");
-      if (target.closest(".lobby-rail, .lobby-cards")) unfold(null);
+      if (target.closest(".lobby-rail")) unfold(null);
     }
     // The party chip (owner, 6 Dec): a tap unfolds the party's ticket, a
     // second tap folds it; using any part of it folds it too.
@@ -1035,10 +1055,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       setPartyOpen(false);
       return;
     }
-    if (
-      event.key === "Escape" &&
-      layer.matches(".is-rail-open, .is-cards-open")
-    ) {
+    if (event.key === "Escape" && layer.classList.contains("is-rail-open")) {
       event.preventDefault();
       unfold(null);
       return;
@@ -1055,28 +1072,23 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       "dialog[open], .home-drawer:not([hidden]), .ui-panel:not(.ui-sheet, [data-ui-leaving]), .play-modes, .rooms-screen",
     );
     layer.classList.toggle("is-covered", covered);
-    // A sheet (Missions, Friends) opens over the stage, which keeps moving
-    // under it, den included (owner, 5 Dec): the den rests only through
-    // the sheet's opening (SHEET_SETTLE_MS), and for a few seconds once a
-    // covered Lobby shows again (denSettle). Not for the den picker: that
-    // is where you look at it (owner, 5 Dec: a den chosen there stood
-    // still a while), nor once its purchase confirmation closes over it.
-    const picking = !!document.querySelector(
-      `#${DEN_PICKER}:not([data-ui-leaving])`,
+    // The den (lobby-dens.css): it moves whenever any of it can be seen,
+    // under sheets, panels and dialogs, and while they open and close, and
+    // pauses only where the Lobby is hidden whole, under a full-screen
+    // layer (LOBBY_HIDERS). From the frame that layer starts to leave, it
+    // moves again (owner, 10 Dec: "cứ cho animation chạy nền trừ khi qua
+    // plaza hoặc vô toàn màn hình như mode ... lúc ra khỏi toàn màn hình
+    // thì animation phải được hoạt động tiếp ngay lập tức"). It used to
+    // rest 10 s after every screen and every tap off the stage, which
+    // read as broken.
+    layer.classList.toggle("is-away", !!document.querySelector(AWAY));
+    layer.classList.toggle(
+      "has-panel",
+      !!document.querySelector(
+        `.ui-panel:not([data-ui-leaving], #${DEN_PICKER})`,
+      ),
     );
-    const top = document.querySelector(
-      `.ui-panel:not([data-ui-leaving], #${DEN_PICKER})`,
-    );
-    const panel = !!top;
-    layer.classList.toggle("has-panel", panel);
-    // A sheet that just opened, or took another's place (Missions to
-    // Friends): by its host, which stays the same while it redraws.
-    const sheet = panel && !covered ? top.parentElement : null;
-    if (sheet && sheet !== sheetOpen) denSettle(SHEET_SETTLE_MS);
-    sheetOpen = sheet;
-    if (denAway && !covered && !picking) denSettle();
-    denAway = covered;
-    // A screen opened while the Today cards were still coming in (a tap on
+    // A screen opened while the corner was still coming in (a tap on
     // the rail right after a match) hides them: their entrance ends there,
     // so it doesn't play out when the screen closes.
     if (cardsColumn.hasAttribute("data-ui-covered"))
@@ -1261,94 +1273,12 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         mountSeatRig(i);
   };
   document.addEventListener("ea-graphics-change", syncGraphics);
-  /**
-   * The cards' column ends 8px above the mode button. Where the cards don't
-   * all fit (short phones, a safe area), the least urgent one steps
-   * aside: Missions (the rail's badge still counts them). (The Spire's
-   * card left the Lobby on 6 Dec 2026: it opens from PLAY.)
-   * On a narrow phone the cards' lines take two lines
-   * (lobby.css); before any card steps aside they go back to one, cut
-   * with "…" (lobby-cards-tight): a whole line is worth
-   * less than Missions. Once the cards that must step aside have, each
-   * takes its two lines back if they fit.
-   * Measured once after an update or a resize, never per frame.
-   */
-  let fitFrame = 0;
-  const fitCards = () => {
-    fitFrame = 0;
-    if (closed) return;
-    const order = [$("lobby-missions-card")];
-    for (const card of [$("lobby-missions-card"), $("lobby-journey-card")])
-      card.classList.remove("is-squeezed");
-    layer.classList.remove("lobby-cards-tight");
-    // The mode button's height moves PLAY's block, so read it each time.
-    const limit = () =>
-      layer.querySelector(".lobby-play")!.getBoundingClientRect().top - 8;
-    const bottom = () =>
-      Math.max(
-        0,
-        ...Array.from(
-          layer.querySelectorAll<HTMLElement>(".lobby-cards > .lobby-card"),
-          (c) => c.getBoundingClientRect().bottom,
-        ),
-      );
-    const over = () => bottom() > limit();
-    if (over()) layer.classList.add("lobby-cards-tight");
-    for (const card of order) {
-      if (!over()) break;
-      card.classList.add("is-squeezed");
-    }
-    // With a card aside there may be room again for the cards' lines.
-    if (layer.classList.contains("lobby-cards-tight")) {
-      layer.classList.remove("lobby-cards-tight");
-      if (over()) layer.classList.add("lobby-cards-tight");
-    }
-  };
-  const fitSoon = () => {
-    if (!fitFrame) fitFrame = requestAnimationFrame(fitCards);
+  /** A resize aims the den's camera again (measured once, next frame). */
+  const aimSoon = () => {
     cameraDue = true;
     if (!cameraFrame) cameraFrame = requestAnimationFrame(aimCamera);
   };
-  addEventListener("resize", fitSoon);
-  // A look may show or hide cards (the Raid card) and change their heights.
-  document.addEventListener(UI_THEME_EVENT, fitSoon);
-  void document.fonts?.ready.then(fitSoon);
-  // The den's moving SVG pieces lay out every frame they move (cheap, held
-  // inside the den, but one each frame): three times the layouts of a
-  // screen's opening (missions 5 to 23, panel-open-budget.spec.ts). So the
-  // den moves while you linger and rests while you are busy: from a tap on
-  // a control off the stage (the rail, a card, the top bar), which mostly
-  // opens a screen that loads a moment before syncCovered sees it, and for
-  // DEN_SETTLE_MS once the Lobby shows again, when the next tap often
-  // comes. Taps on the stage (the arrows, the fighter) leave it moving, and
-  // the sofa icon and the den picker's tiles wake it: you came to see the
-  // den, so it moves at once (owner, 5 Dec).
-  let denTimer = 0;
-  let denAway = false;
-  let sheetOpen: Element | null = null;
-  function denSettle(ms = DEN_SETTLE_MS) {
-    layer.classList.add("is-settling");
-    clearTimeout(denTimer);
-    denTimer = window.setTimeout(
-      () => layer.classList.remove("is-settling"),
-      ms,
-    );
-  }
-  function denWake() {
-    clearTimeout(denTimer);
-    layer.classList.remove("is-settling");
-  }
-  const onTapDown = (event: PointerEvent) => {
-    const at = event.target as Element | null;
-    if (!at?.closest?.("button, a, [role='button']")) return;
-    if (at.closest(".lobby-stage")) return;
-    // The sofa, and any tap while the picker is up (its tiles, a purchase's
-    // confirmation over it).
-    if (at.closest("[data-hub-den]") || document.getElementById(DEN_PICKER))
-      return denWake();
-    denSettle();
-  };
-  document.addEventListener("pointerdown", onTapDown, true);
+  addEventListener("resize", aimSoon);
   const coverWatch = new MutationObserver(syncCovered);
   coverWatch.observe(document.body, {
     subtree: true,
@@ -1619,7 +1549,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         }
         layer.querySelector<HTMLElement>(".lobby-party")!.dataset.count =
           String(count);
-        // The rail and the cards fold while friends share the stage (and
+        // The rail folds while friends share the stage (and
         // while your party waits in Rooms: below).
         layer.classList.toggle("is-folded", count > 1 || !!view.partyListed);
         if (count < 2 && !view.partyListed) unfold(null);
@@ -1685,29 +1615,28 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       syncPartyChip();
       setInner($("lobby-party-count"), `${view.partySize}/4`);
       // In place (ui/patch.ts): updates come often (friends online, the
-      // economy) and the cards' pictures and progress bars stay as they are.
-      // A new player's guide takes the Journey card's place until it's done
-      // or hidden (getting-started.ts); there is no room for a fourth card.
-      const first = $("lobby-journey-card"),
-        guide = view.guide?.active ? view.guide : undefined;
-      first.dataset.lobbyAction = guide ? "guide" : "journey";
-      first.classList.toggle("is-guide", !!guide);
-      setInner(
-        first,
-        guide ? guideCard(guide) : journeyCard(view.economy?.journey),
-      );
-      setInner(
-        $("lobby-missions-card"),
-        missionsCard(view.economy, view.level),
-      );
-      $("lobby-missions-card").classList.toggle(
-        "is-complete",
-        missionsComplete(view.economy, view.level),
-      );
-      $("lobby-missions-card").classList.toggle(
-        "is-locked",
-        featureLocked("missions", view.level),
-      );
+      // economy) and the corner's bar stays as it is.
+      // A new player's guide (getting-started.ts) takes the Journey's place
+      // until it's done or hidden: a card that says the next step, and in
+      // a party, where the stage needs the room, the corner button with
+      // its flag and steps. The Journey's star otherwise.
+      const guide = view.guide?.active ? view.guide : undefined;
+      const corner = $("lobby-journey");
+      const star = guide
+        ? guideStar(guide)
+        : journeyStar(view.economy?.journey);
+      corner.dataset.lobbyAction = guide ? "guide" : "journey";
+      corner.classList.toggle("is-guide", !!guide);
+      corner.classList.toggle("has-spark", !!star.spark);
+      if (corner.getAttribute("aria-label") !== star.label) {
+        corner.setAttribute("aria-label", star.label);
+        corner.title = star.label;
+      }
+      setInner(corner, star.html);
+      const guideEl = $("lobby-guide");
+      guideEl.hidden = !guide;
+      cardsColumn.classList.toggle("has-guide", !!guide);
+      if (guide) setInner(guideEl, guideCard(guide));
       syncLocks(view);
       const badge = layer.querySelector<HTMLElement>(
         '[data-badge-for="friends"]',
@@ -1726,7 +1655,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         ((!missions.length || !left) && !view.giftWaiting) ||
         featureLocked("missions", view.level);
       missionBadge.classList.add("is-dot");
-      fitSoon();
+      aimSoon();
     },
     close(options = {}) {
       closed = true;
@@ -1756,15 +1685,11 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       clearTimeout(hopTimer);
       clearTimeout(armTimer);
       coverWatch.disconnect();
-      document.removeEventListener("pointerdown", onTapDown, true);
       document.removeEventListener("pointerdown", onPartyOutside, true);
-      clearTimeout(denTimer);
       unwatchGlint();
       setPerfSource("lobby", undefined);
       document.removeEventListener("ea-graphics-change", syncGraphics);
-      document.removeEventListener(UI_THEME_EVENT, fitSoon);
-      cancelAnimationFrame(fitFrame);
-      removeEventListener("resize", fitSoon);
+      removeEventListener("resize", aimSoon);
       layer.removeEventListener("keydown", onKey);
       layer.remove();
       document.body.classList.remove("hub-screen");
@@ -1773,18 +1698,17 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
 }
 
 /**
- * How long the den rests after a tap off the stage or a screen closing: it
- * moves for a player who lingers in the Lobby (waiting for a party, looking
- * around), not between the taps of one going from screen to screen.
+ * The full-screen layers that hide the Lobby whole (PLAY's mode screen,
+ * Rooms): the den pauses under them and nowhere else while the Lobby is
+ * up. A new full-screen layer adds its selector here, and sets
+ * `data-ui-leaving` on itself in the task it starts to leave in:
+ * syncCovered hears of that attribute, and the den moves from that frame.
  */
-const DEN_SETTLE_MS = 10_000;
-/**
- * How long the den rests as a sheet opens over it: its entrance and first
- * fill (panel-open-budget.spec.ts counts the 1.5 s after the tap), then it
- * moves under the sheet like the fighter.
- */
-const SHEET_SETTLE_MS = 2_000;
-/** The den picker's sheet (lobby-den-picker.ts): the den never rests under it. */
+export const LOBBY_HIDERS = [".play-modes", ".rooms-screen"];
+const AWAY = LOBBY_HIDERS.map(
+  (layer) => `${layer}:not([data-ui-leaving])`,
+).join(", ");
+/** The den picker's sheet (lobby-den-picker.ts): no "has-panel" under it. */
 const DEN_PICKER = "den-picker";
 /** Time left as h:mm (whole minutes, rounded up). */
 export function goldenClock(ms: number) {

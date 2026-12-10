@@ -105,12 +105,16 @@ for (const size of SIZES)
       const errors = await openLobby(page);
       const inset = size.island ? ISLAND : undefined;
       if (inset) await setInsets(page, inset);
-      // The Journey card's Daily Spark line reads on the card (tall screens
-      // show it; phones hide it). Its pale gold vanished on Poster's cream
-      // card (owner's screenshot, 28 Nov): it is gold on an ink label now.
+      // The Journey's star (owner, 9 Dec): "×2" on its corner while today's
+      // Daily Spark still doubles XP, an ink tag in the XP blue that reads
+      // at every size, and the XP left in the star's label.
+      await expect(page.locator("#lobby-journey")).toHaveAttribute(
+        "aria-label",
+        /Daily Spark · 380 XP left at ×2/,
+      );
       const spark = await page.evaluate(() => {
         const el = document.querySelector<HTMLElement>(
-          "#lobby-journey-card .lobby-spark",
+          "#lobby-journey .lobby-star-spark",
         );
         if (!el || !el.getClientRects().length) return null;
         const rgb = (c: string) => c.match(/[\d.]+/g)!.map(Number);
@@ -136,9 +140,8 @@ for (const size of SIZES)
         );
         return (hi + 0.05) / (lo + 0.05);
       });
-      if (spark !== null)
-        expect(spark, "Daily Spark against the card").toBeGreaterThan(4.5);
-      await page.click("#lobby-journey-card");
+      expect(spark, "Daily Spark's ×2 against its tag").toBeGreaterThan(4.5);
+      await page.click("#lobby-journey");
       const room = page.locator(".journey-room");
       await expect(room).toHaveAttribute("data-journey-tab", "season");
       // Opened from its card: no rail button stands for it.
@@ -384,7 +387,7 @@ test("Journey rewards equip through the shared appearance route", async ({
       return fetch(input, init);
     };
   });
-  await page.click("#lobby-journey-card");
+  await page.click("#lobby-journey");
   await page.click('[data-ui-jtab="levels"]');
   // A tap opens the reward's large preview (item-preview.ts). Not yours
   // yet: Locked, and no Equip in it; the action bar says Locked too.
@@ -435,7 +438,7 @@ test("Journey rewards equip through the shared appearance route", async ({
 test("the Journey works from the keyboard", async ({ page }) => {
   await withJourney(page);
   const errors = await openLobby(page);
-  await page.focus("#lobby-journey-card");
+  await page.focus("#lobby-journey");
   await page.keyboard.press("Enter");
   await expect(page.locator(".journey-room")).toBeFocused();
   await page.keyboard.press("Tab");
@@ -474,7 +477,7 @@ test("the Journey works from the keyboard", async ({ page }) => {
   ).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.locator(".journey-room")).toHaveCount(0);
-  await expect(page.locator("#lobby-journey-card")).toBeFocused();
+  await expect(page.locator("#lobby-journey")).toBeFocused();
   expect(errors).toEqual([]);
 });
 
@@ -487,7 +490,7 @@ test("the Journey with reduced motion and Low graphics", async ({
     await page.addInitScript(() => localStorage.setItem("ea-graphics", "low"));
     await withJourney(page);
     const errors = await openLobby(page);
-    await page.click("#lobby-journey-card");
+    await page.click("#lobby-journey");
     const room = page.locator(".journey-room");
     await expect(room).toHaveAttribute("data-graphics", "low");
     // Pictures only: no live fighter renderer in the panel.
@@ -522,7 +525,7 @@ for (const size of [SIZES[0], SIZES[3]])
       await withJourney(page);
       const errors = await openLobby(page);
       if (size.island) await setInsets(page, ISLAND);
-      await page.click("#lobby-journey-card");
+      await page.click("#lobby-journey");
       // The Journey's data has arrived (the 30-tier season road).
       await expect(page.locator(".journey-room .journey-tier")).toHaveCount(30);
       const season = await clippedFrames(page, FRAME_BOX);

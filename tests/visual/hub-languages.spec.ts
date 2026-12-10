@@ -199,7 +199,7 @@ for (const lang of LANGS)
         expect(
           await cut(
             page,
-            ".lobby-rail button > span, #lobby-play .lobby-play-label > *, .lobby-mode-text > b, .lobby-card-kicker, .lobby-card b, .lobby-name-tags > *",
+            ".lobby-rail button > span, #lobby-play .lobby-play-label > *, .lobby-mode-text > b, .lobby-card-kicker, .lobby-card b, .lobby-star-tier, .lobby-name-tags > *",
           ),
           "Lobby words cut",
         ).toEqual([]);
@@ -223,7 +223,7 @@ for (const lang of LANGS)
         expect(
           await outside(
             page,
-            ".lobby-rail, .lobby-play, .lobby-cards > .lobby-card",
+            ".lobby-rail, .lobby-play, .lobby-cards > :not([hidden])",
             edges,
           ),
         ).toEqual([]);

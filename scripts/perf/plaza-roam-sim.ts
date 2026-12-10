@@ -29,6 +29,8 @@
  *                 checkout of that code it measures the "before"
  *   OLD_STEPS=1   the browser steps a frame at a time, not on the server's
  *                 grid (PLAZA_STEP_MS): an older browser with today's server
+ *   OLD_FIRST=1   before your first stick is answered, follow the server's
+ *                 spot even while that stick is on its way (as before 9 Dec)
  *
  * Measured 8 Dec 2026 (180 s, eight seeds, on open ground, rests of
  * 0.3-5 s): the largest pull against your walk was 35 px at 20 ± 10 ms each
@@ -96,6 +98,16 @@ export interface RoamOptions {
   /** The browser steps a frame at a time, as before it stepped on the
    * server's grid (PLAZA_STEP_MS): an older browser against today's server. */
   oldSteps?: boolean;
+  /** Before your first stick of the visit is answered, the browser follows
+   * the server's spot even while that stick is on its way, as it did before
+   * 9 Dec (PlazaPrediction.awaitingFirst): the first walk or dash after
+   * coming in was drawn back toward where you stood. */
+  oldFirst?: boolean;
+  /** When the player first walks off (ms; 500 unless given). */
+  firstWalkAt?: number;
+  /** Dash this long after each walk starts (ms), the first walk too; unset,
+   * a dash every 2.5 s of walking, none in the first 2.5 s. */
+  dashAfter?: number;
 }
 export interface RoamResult {
   frames: number;
@@ -223,12 +235,16 @@ export function roam(o: RoamOptions = {}): RoamResult {
   let last = origin,
     oldClock = 0,
     acked = false;
+  /** plaza-scene.ts: `srv`, the server's latest spot for you. */
+  let srv: { x: number; y: number } | null = null;
   const stepClock = () => (old.clock ? oldClock : steps.now);
   let sent = { x: 0, y: 0 },
     sentAt = 0;
   // The player: walks a while with a stick that wanders, then stands.
   let walking = false,
-    until = 500,
+    until = o.firstWalkAt ?? 500,
+    walkFrom = 0,
+    dashed = false,
     angle = 0,
     turn = 0,
     dashAt = 0;
@@ -373,6 +389,8 @@ export function roam(o: RoamOptions = {}): RoamResult {
           ? walkMin + random() * (walkMax - walkMin)
           : restMin + random() * (restMax - restMin));
       if (walking) {
+        walkFrom = t;
+        dashed = false;
         angle = random() * Math.PI * 2;
         turn = (random() - 0.5) * 2 * turnMax;
         if (o.open) {
@@ -396,10 +414,13 @@ export function roam(o: RoamOptions = {}): RoamResult {
     if (
       o.dash !== false &&
       walking &&
-      t - dashAt >= 2500 &&
+      (o.dashAfter === undefined
+        ? t - dashAt >= 2500
+        : !dashed && t - walkFrom >= o.dashAfter) &&
       plazaDash(P, way && plazaStick(way.x, way.y))
     ) {
       dashAt = t;
+      dashed = true;
       const st = stamp();
       up.send(t, {
         kind: "dash",
@@ -457,6 +478,26 @@ export function roam(o: RoamOptions = {}): RoamResult {
       const w = Math.hypot(wx, wy);
       // Against your walk, or any pull while you stand still.
       against = w < 0.01 ? pull > 0 : cx * wx + cy * wy < 0;
+    } else if (srv && (o.oldFirst || !predict.awaitingFirst(steps.core))) {
+      // Before your first stick is answered (plaza-scene.ts): to the
+      // server's spot, but not while that stick is on its way.
+      const bx = P.x,
+        by = P.y,
+        err = Math.hypot(srv.x - P.x, srv.y - P.y),
+        moving = Math.hypot(dir.x, dir.y) > 0.05 || P.dash > 0;
+      if (err > 160 || (!moving && err < 0.05)) {
+        P.x = srv.x;
+        P.y = srv.y;
+      } else if (moving ? err > 100 : err > 0) {
+        const k = 1 - Math.exp(-moveDt / (moving ? 0.8 : 0.15));
+        P.x += (srv.x - P.x) * k;
+        P.y += (srv.y - P.y) * k;
+      }
+      const cx = P.x - bx,
+        cy = P.y - by;
+      pull = Math.hypot(cx, cy);
+      const w = Math.hypot(wx, wy);
+      against = w < 0.01 ? pull > 0 : cx * wx + cy * wy < 0;
     }
     predict.record(old.steps ? stepClock() : steps.core, P.x, P.y);
     // --- measures ---
@@ -497,7 +538,7 @@ export function roam(o: RoamOptions = {}): RoamResult {
 
   function onState(s: Snapshot) {
     const w = s.walkers.find((w) => w[0] === s.me)!;
-    const srv = { x: w[1], y: w[2] };
+    srv = { x: w[1], y: w[2] };
     if (!s.ack) return;
     acked = true;
     const res = predict.server(srv, s.ack, P);
@@ -551,6 +592,11 @@ if (process.argv[1]?.endsWith("plaza-roam-sim.ts")) {
     open: !!process.env.OPEN,
     diag: !!process.env.DIAG,
     oldSteps: !!process.env.OLD_STEPS,
+    oldFirst: !!process.env.OLD_FIRST,
+    firstWalkAt: process.env.FIRST_WALK_AT
+      ? n("FIRST_WALK_AT", 500)
+      : undefined,
+    dashAfter: process.env.DASH_AFTER ? n("DASH_AFTER", 0) : undefined,
   };
   console.log(JSON.stringify({ ...options, ...roam(options) }));
 }

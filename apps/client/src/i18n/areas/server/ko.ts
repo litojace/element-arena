@@ -106,6 +106,7 @@ const lines: Lines<typeof server> = {
   "server.room.arcadeMode":
     "이번 주 아케이드 이벤트는 1v1이나 2v2에서 골라 주세요.",
   "server.room.rouletteFfa": "룰렛 방은 개인전만 돼요.",
+  "server.room.rouletteJustUs": "봇 없이는 비공개 룰렛 방에서만 할 수 있어요.",
   "server.room.arcadeChanged":
     "주간 아케이드 이벤트가 바뀌었어요. 메뉴를 다시 열어 주세요.",
   "server.room.practiceFighter": "캐릭터 변경은 솔로 연습 중에만 할 수 있어요.",
@@ -189,7 +190,8 @@ const lines: Lines<typeof server> = {
   "server.party.tooBig": "그 모드엔 파티 인원이 너무 많아요.",
   "server.party.notOpen": "이 파티는 더 이상 공개 중이 아니에요.",
   "server.party.removed": "파티장이 이 파티에서 내보냈어요.",
-  "server.party.botsFill": "봇은 파티 자신의 2v2 방에서만 자리를 채워요.",
+  "server.party.botsFillRoom":
+    "봇은 파티 자신의 2v2나 개인전 방에서만 자리를 채워요.",
 
   "server.push.off": "지금은 알림을 쓸 수 없어요.",
   "server.push.browser": "이 브라우저는 알림을 받을 수 없어요.",

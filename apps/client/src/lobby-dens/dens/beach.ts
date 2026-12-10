@@ -320,7 +320,12 @@ function board(
   deco: string,
 ) {
   const s = `M${-w * 0.3} 0Q0 10 ${w * 0.3} 0C${w * 0.55} ${-len * 0.22} ${w * 0.5} ${-len * 0.66} 0 ${-len}C${-w * 0.5} ${-len * 0.66} ${-w * 0.55} ${-len * 0.22} ${-w * 0.3} 0Z`;
-  return `${shadow(x + 14, y + 6, w * 0.6, 8)}<g transform="translate(${x} ${y}) rotate(${rot})"><path d="${s}" fill="${INK}" opacity=".16" transform="translate(16 -14)"/><path d="M-8 -6l-10 24h18Z" fill="${INK}"/><path d="${s}" fill="${fill}"/>${deco}<path d="M${-w * 0.22} ${-len * 0.25}C${-w * 0.36} ${-len * 0.5} ${-w * 0.3} ${-len * 0.7} ${-w * 0.1} ${-len * 0.86}" fill="none" stroke="#fff" stroke-width="7" opacity=".4" stroke-linecap="round"/><path d="${s}" fill="none" ${K} stroke-width="5" stroke-linejoin="round"/></g>`;
+  // It leans with its nose on the wall and its tail dug into the sand: the
+  // shadow on the wall starts at the nose and swings out to the right and
+  // down toward the tail, which stands further from the wall (the light is
+  // from the upper left); a little sand is heaped round the tail.
+  const mound = `<path d="M${n(x - w * 0.46)} ${y + 9}q${n(w * 0.1)} -11 ${n(w * 0.26)} -9 ${n(w * 0.14)} -8 ${n(w * 0.34)} -3 ${n(w * 0.18)} -3 ${n(w * 0.3)} 12Z" fill="${SAND}" ${K} stroke-width="3" stroke-linejoin="round"/><path d="M${n(x - w * 0.3)} ${y + 3}q${n(w * 0.12)} -5 ${n(w * 0.24)} -3" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>`;
+  return `${shadow(x + 14, y + 6, w * 0.6, 8)}<g transform="translate(${x} ${y}) rotate(${rot})"><path d="${s}" fill="${INK}" opacity=".16" transform="rotate(-5 0 ${-len}) translate(5 4)"/><path d="${s}" fill="${fill}"/>${deco}<path d="M${-w * 0.22} ${-len * 0.25}C${-w * 0.36} ${-len * 0.5} ${-w * 0.3} ${-len * 0.7} ${-w * 0.1} ${-len * 0.86}" fill="none" stroke="#fff" stroke-width="7" opacity=".4" stroke-linecap="round"/><path d="${s}" fill="none" ${K} stroke-width="5" stroke-linejoin="round"/></g>${mound}`;
 }
 
 function floor() {
@@ -417,7 +422,7 @@ export default function beach() {
     );
   }
   const garland = `<path d="M-270 120Q-160 160 -50 120" fill="none" ${K} stroke-width="5"/><path d="M-270 120Q-160 160 -50 120" fill="none" stroke="${ROPE}" stroke-width="2.5"/>${shells}<circle cx="-270" cy="120" r="4.5" fill="${INK}"/><circle cx="-50" cy="120" r="4.5" fill="${INK}"/>`;
-  const paddle = `<circle cx="1958" cy="138" r="5" fill="${INK}"/><g transform="rotate(10 1958 138)"><path d="M1958 138v14" ${K} stroke-width="3"/><path d="M1952 152h12v170h-12Z" fill="${BARK}" ${K} stroke-width="3.5"/><path d="M1956 158v158" stroke="#fff" stroke-opacity=".3" stroke-width="2.5"/><path d="M1958 314c-24 4-28 30-24 60 2 18 12 26 24 26s22-8 24-26c4-30 0-56-24-60Z" fill="${GOLD}" ${K} stroke-width="4" stroke-linejoin="round"/><path d="M1946 334c-4 14-4 32 0 46" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/><path d="M1958 330v58" ${K} stroke-opacity=".25" stroke-width="3"/></g>
+  const paddle = `<circle cx="1958" cy="138" r="5" fill="${INK}"/><g><path d="M1958 138v14" ${K} stroke-width="3"/><path d="M1952 152h12v170h-12Z" fill="${BARK}" ${K} stroke-width="3.5"/><path d="M1956 158v158" stroke="#fff" stroke-opacity=".3" stroke-width="2.5"/><path d="M1958 314c-24 4-28 30-24 60 2 18 12 26 24 26s22-8 24-26c4-30 0-56-24-60Z" fill="${GOLD}" ${K} stroke-width="4" stroke-linejoin="round"/><path d="M1946 334c-4 14-4 32 0 46" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/><path d="M1958 330v58" ${K} stroke-opacity=".25" stroke-width="3"/></g>
 <circle cx="1880" cy="196" r="5" fill="${INK}"/><path d="M1880 196L1854 232M1880 196L1906 232" ${K} stroke-width="3"/><rect x="1846" y="228" width="68" height="40" rx="18" fill="${HOT}" ${K} stroke-width="4"/><rect x="1854" y="235" width="52" height="26" rx="11" fill="${SKY}" ${K} stroke-width="3"/><path d="M1862 240l10-2" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M1914 238c12 0 14 12 14 40v40" fill="none" ${K} stroke-width="9" stroke-linecap="round"/><path d="M1914 238c12 0 14 12 14 40v40" fill="none" stroke="${GOLD}" stroke-width="5" stroke-linecap="round"/>`;
 
   return svg(

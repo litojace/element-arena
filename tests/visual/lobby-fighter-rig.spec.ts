@@ -138,7 +138,7 @@ for (const size of SIZES)
                 .display,
           ),
           rail: box(".lobby-rail"),
-          cards: box(".lobby-cards"),
+          star: box("#lobby-journey"),
           play: box(".lobby-play"),
           toast:
             (document.getElementById("toast")!.classList.add("show"),
@@ -175,8 +175,18 @@ for (const size of SIZES)
       expect(overlaps(fit.invite, fighter)).toBe(false);
       expect(overlaps(fit.invite, party)).toBe(true);
       expect(fit.invite.r).toBeLessThanOrEqual(party.r + 0.5);
-      for (const other of [fit.rail, fit.cards, fit.play, fit.toast])
+      // The stage stands in the middle of the screen (owner, 9 Dec), clear
+      // of the rail and the toast; the Journey's star stands above it in the
+      // top-right corner and PLAY in its bottom-right one, clear of what
+      // stands on it.
+      expect(
+        Math.abs(mid(fighter) - (await page.evaluate(() => innerWidth)) / 2),
+      ).toBeLessThanOrEqual(2);
+      for (const other of [fit.rail, fit.toast])
         expect(overlaps(stage, other)).toBe(false);
+      for (const mine of [fighter, plate, fit.invite])
+        for (const other of [fit.play, fit.star])
+          expect(overlaps(mine, other)).toBe(false);
       await page.evaluate(() =>
         document.getElementById("toast")!.classList.remove("show"),
       );
