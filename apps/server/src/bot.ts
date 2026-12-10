@@ -832,6 +832,12 @@ const CARRIES_IN = new Set<AbilityKind>([
   "grapple",
   "tunnel",
 ]);
+/**
+ * Skills that ready the caster before contact (stealth on the way in, a
+ * buff, Ember Curtain against shots): allowed once the opening's walk is
+ * over, before the first exchange. Static Glide (an escape) is not.
+ */
+const PREP = new Set<AbilityKind>(["veil", "buff", "screen"]);
 export class BotBrain {
   /** Its level's PvP profile; in raids and the Spire, RAID_BOT_PROFILES'. */
   profile: Profile;
@@ -874,7 +880,9 @@ export class BotBrain {
    * at the round; `until` ends the walk-and-read; `engaged` once a real
    * fight has begun (it then plays as it always did).
    */
-  private openingState?: { until: number; engaged: boolean; hp: number };
+  private openingState?: { until: number; engaged: boolean };
+  /** The last arena event the opening has looked at. */
+  private seenEvent = 0;
   /** Damage it took and dealt to its target, recently (TRADE_WINDOW). */
   private hurt: { t: number; hp: number }[] = [];
   private dealt: { t: number; hp: number }[] = [];
@@ -921,22 +929,39 @@ export class BotBrain {
           ? {
               until: t + span[0] + this.random() * (span[1] - span[0]),
               engaged: false,
-              hp: me.hp,
             }
-          : { until: t, engaged: true, hp: me.hp };
+          : { until: t, engaged: true };
+      this.seenEvent = arena.events.at(-1)?.id ?? 0;
     }
     const o = this.openingState;
     if (o.engaged) return false;
-    if (alarmed || me.hp < o.hp || this.rivalCommits(arena, me)) {
+    // Hits since it last looked, between rival fighters only (a court
+    // hazard or a teammate's effect starts nothing).
+    let hitMe = false,
+      exchange = false;
+    for (const e of arena.events) {
+      if (e.id <= this.seenEvent) continue;
+      this.seenEvent = e.id;
+      if (e.kind !== "hit" || !e.source || !e.target || !e.value) continue;
+      if (!this.fighterOwns(arena, e.source)) continue;
+      if (!arena.rivals(e.source, e.target)) continue;
+      exchange = true;
+      if (e.target === me.id) hitMe = true;
+    }
+    if (alarmed || hitMe || this.rivalCommits(arena, me)) {
       o.engaged = true;
       return false;
     }
     if (t < o.until) return "feel";
+    // After the walk: the first exchange (a shot out, a hit landed, a
+    // rival's zone down), or OPENING_WAIT.
     if (
       t >= o.until + OPENING_WAIT ||
-      this.dealt.length > 0 ||
+      exchange ||
       arena.projectiles.some((pr) => this.fighterOwns(arena, pr.owner)) ||
-      arena.zones.some((z) => this.fighterOwns(arena, z.owner))
+      arena.zones.some(
+        (z) => this.fighterOwns(arena, z.owner) && arena.rivals(z.owner, me.id),
+      )
     ) {
       o.engaged = true;
       return false;
@@ -1381,7 +1406,7 @@ export class BotBrain {
         this.plan = { dx: (way.x - me.x) / gd, dy: (way.y - me.y) / gd };
       }
       this.wantSkill =
-        lapse || (pvp && hesitating) || opening
+        lapse || (pvp && hesitating) || opening === "feel"
           ? -1
           : this.chooseSkill(arena, me, enemy, target, {
               dist,
@@ -1391,6 +1416,7 @@ export class BotBrain {
               enemyDisabled,
               threatened: !!threat || incoming || dist < 170,
               running: !!this.orbRun,
+              prep: opening === "wait",
             });
     }
     // Off to a healing orb: no dashing in at the opponent on the way.
@@ -1992,6 +2018,8 @@ export class BotBrain {
       threatened: boolean;
       /** Off to a healing orb: nothing that carries it at the opponent. */
       running?: boolean;
+      /** The opening, after its walk: only what readies it (PREP). */
+      prep?: boolean;
     },
   ) {
     const t = arena.time;
@@ -2010,6 +2038,7 @@ export class BotBrain {
       if (!skillReady(me, i, t)) return;
       if (this.profile.unknownKinds?.includes(a.kind)) return;
       if (s.running && (CARRIES_IN.has(a.kind) || a.lunge)) return;
+      if (s.prep && !(PREP.has(a.kind) && !a.glide)) return;
       let score = 0;
       // An ally skill's fighter (Warm Spring, Sunlink): who it is cast for.
       let who: Fighter | undefined;

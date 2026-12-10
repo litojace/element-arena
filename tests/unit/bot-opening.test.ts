@@ -88,7 +88,7 @@ describe("bot opening (PvP)", () => {
     expect(attacked).toBeLessThan(5);
   });
 
-  it("answers at once when a person rushes in: no free hits", () => {
+  it("answers at once when a person rushes in at the start: no free hits", () => {
     const { arena, brain, p, b } = duel("hard", "cindrake", "voltkit");
     // The person is suddenly next to it (a dash in, a blink).
     p.x = b.x + 90;
@@ -114,6 +114,54 @@ describe("bot opening (PvP)", () => {
     for (let i = 0; i < 3; i++) arena.tick();
     expect(arena.projectiles.some((pr) => pr.owner === "P")).toBe(true);
     expect(brain.holding).toBe(false);
+  });
+
+  it("only a rival's hit ends it: a court hazard's doesn't", () => {
+    const { arena, brain, b } = duel("hard", "voltkit", "terradon");
+    arena.tick();
+    arena.damage(b, 6, "court");
+    arena.tick();
+    expect(brain.holding).toBe(true);
+    arena.damage(b, 6, "P");
+    arena.tick();
+    expect(brain.holding).toBe(false);
+  });
+
+  it("after its walk, readies itself (stealth, a buff, Ember Curtain) but casts nothing at the rival before the first exchange", () => {
+    const readied = new Set<string>();
+    for (const [bot, prep] of [
+      ["shadopus", "veil"],
+      ["lumoth", "buff"],
+      ["terradon", "buff"],
+      ["pyranda", "screen"],
+      ["voltkit", ""],
+      ["glacelle", ""],
+    ] as const) {
+      for (const rival of ["cindrake", "auralynx", "mystowl"] as const) {
+        const { arena, brain, b } = duel("hard", bot, rival, 5);
+        // Its rival walks in too (a bot as well).
+        arena.bots.set("P", new BotBrain("P", "hard", 9));
+        const kinds = arena.kit(b).skills.map((k) => k.kind);
+        let used = b.stats.skills ?? 0;
+        let before = [...b.cooldowns];
+        // (It takes its first look at the round on the first tick.)
+        arena.tick();
+        expect(brain.holding).toBe(true);
+        for (let i = 0; i < 30 * 4; i++) {
+          arena.tick();
+          // The fight started this tick: what it cast now is fair.
+          if (!brain.holding) break;
+          if ((b.stats.skills ?? 0) > used) {
+            used = b.stats.skills ?? 0;
+            const slot = b.cooldowns.findIndex((c, k) => c !== before[k]);
+            expect(kinds[slot], `${bot} vs ${rival}`).toBe(prep);
+            readied.add(bot);
+            before = [...b.cooldowns];
+          }
+        }
+      }
+    }
+    expect([...readied].sort()).toEqual(["lumoth", "shadopus"]);
   });
 
   it("has no opening when it takes a seat mid-round", () => {
@@ -326,5 +374,31 @@ describe("bot healing orbs (PvP)", () => {
     // The left orb is nearer (450 px against 500), but past Q.
     expect(toward(arena, brain, b, right).dot).toBeGreaterThan(0.8);
     expect(runFor(brain)).toBe(2);
+  });
+});
+
+describe("bot path round cover (PvP)", () => {
+  it("gets round Classic's two right-hand pillars to a person standing still", () => {
+    // On main a Hard brawler placed here aimed through the 50 px gap between
+    // the pillars (line of sight passes, its body doesn't), turned back and
+    // tried again for the rest of the round, from 20 of 20 spots tried.
+    for (const [x, y, seed] of [
+      [1065, 285, 1],
+      [1080, 290, 3],
+      [1040, 280, 2],
+    ] as const) {
+      const { arena, p, b } = duel("hard", "auralynx", "voltkit", seed);
+      expect(arena.arenaId).toBe("classic");
+      for (let i = 0; i < 60; i++) arena.tick();
+      Object.assign(p, { x: 260, y: 450 });
+      Object.assign(b, { x, y });
+      let closest = Infinity;
+      for (let i = 0; i < 30 * 15 && arena.phase === "playing"; i++) {
+        p.lastInput = { ...blankInput(), aimX: b.x, aimY: b.y };
+        arena.tick();
+        closest = Math.min(closest, gap(p, b));
+      }
+      expect(closest, `from ${x}, ${y}`).toBeLessThan(200);
+    }
   });
 });

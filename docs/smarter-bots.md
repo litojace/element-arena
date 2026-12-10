@@ -16,21 +16,23 @@ before (positions, health and damage of every fighter compared).
 
 ## What each level does now
 
-| Behaviour                                                                                                              | Easy                  | Normal                | Hard  |
-| ---------------------------------------------------------------------------------------------------------------------- | --------------------- | --------------------- | ----- |
-| A lapse (see below) keeps it moving and out of hazards; it never freezes                                               | yes                   | yes                   | -     |
-| Hesitating lets a skill chance go by instead of freezing on the spot                                                   | yes                   | yes                   | -     |
-| A shooter facing a brawler keeps out of the corners (`kite`)                                                           | 0.25                  | 0.6                   | 1     |
-| Low and behind on health: a shooter backs off, everyone goes for healing                                               | < 20%                 | < 30%                 | < 35% |
-| Never leaves an opponent it is about to finish to pick up an orb                                                       | yes                   | yes                   | yes   |
-| Brawlers dash in once the opponent's dash is spent (3× keener)                                                         | yes                   | yes                   | yes   |
-| Skill shots lead by their own speed (at most 0.45 s ahead)                                                             | yes                   | yes                   | yes   |
-| Saves its ultimate for an opening (`pvpSmartUltimate`)                                                                 | -                     | yes                   | yes   |
-| 2v2: joins its teammate's target; FFA: finishes the nearly beaten one and picks on fighters already brawling (`focus`) | -                     | yes                   | yes   |
-| Plans its way out of marked blasts (`dodgeMarks`), after `markReaction`                                                | 0.9 s                 | 0.75 s                | 0.6 s |
-| Hops or steps round enemy seedlings (`jumpSeeds`)                                                                      | -                     | yes                   | yes   |
-| Looks away from a ready Eyespot Flash between attacks (`lookAway`)                                                     | -                     | -                     | yes   |
-| Share of seconds lapsed (`dazeBy`)                                                                                     | brawlers only, ≤ 0.21 | 0.20–0.46 by champion | none  |
+| Behaviour                                                                                                              | Easy                  | Normal                | Hard       |
+| ---------------------------------------------------------------------------------------------------------------------- | --------------------- | --------------------- | ---------- |
+| A lapse (see below) keeps it moving and out of hazards; it never freezes                                               | yes                   | yes                   | -          |
+| Hesitating lets a skill chance go by instead of freezing on the spot                                                   | yes                   | yes                   | -          |
+| A shooter facing a brawler keeps out of the corners (`kite`)                                                           | 0.25                  | 0.6                   | 1          |
+| Low and behind on health: a shooter backs off, everyone goes for healing                                               | < 20%                 | < 30%                 | < 35%      |
+| Never leaves an opponent it is about to finish to pick up an orb (Hard: unless it would be knocked out first)          | yes                   | yes                   | yes        |
+| A round's opening walk before the fight (see "Third round")                                                            | 0.9–1.2 s             | 0.7–1.05 s            | 0.55–0.9 s |
+| Healing orbs: keeps going once it sets off; Hard weighs the trade and goes farther when losing it                      | -                     | keeps going           | both       |
+| Brawlers dash in once the opponent's dash is spent (3× keener)                                                         | yes                   | yes                   | yes        |
+| Skill shots lead by their own speed (at most 0.45 s ahead)                                                             | yes                   | yes                   | yes        |
+| Saves its ultimate for an opening (`pvpSmartUltimate`)                                                                 | -                     | yes                   | yes        |
+| 2v2: joins its teammate's target; FFA: finishes the nearly beaten one and picks on fighters already brawling (`focus`) | -                     | yes                   | yes        |
+| Plans its way out of marked blasts (`dodgeMarks`), after `markReaction`                                                | 0.9 s                 | 0.75 s                | 0.6 s      |
+| Hops or steps round enemy seedlings (`jumpSeeds`)                                                                      | -                     | yes                   | yes        |
+| Looks away from a ready Eyespot Flash between attacks (`lookAway`)                                                     | -                     | -                     | yes        |
+| Share of seconds lapsed (`dazeBy`)                                                                                     | brawlers only, ≤ 0.21 | 0.20–0.46 by champion | none       |
 
 The last four rows are the expert balance bot's counterplay
 (`ExpertFlags`, PR #236), reused as it is: each level has some of it, in
@@ -227,6 +229,53 @@ factors averaged. Three-player free-for-all stayed inside its range
 | 2v2                   | 41.9% – 55.8% | 40.9% – 62.0%         | 45.7% – 55.8% |
 | 4-player free-for-all | 21.4% – 29.1% | 20.3% – 34.6%         | 20.4% – 28.9% |
 | 3-player free-for-all | 27.7% – 41.5% | 27.4% – 41.1%         | (unchanged)   |
+
+## Third round: a natural opening, and healing orbs (2026-12-10)
+
+The owner, from Reels and real matches: the moment the countdown ended the
+bots cast and ran into each other, which looked unnatural; and with healing
+orbs on the court even the expert traded blows until it was knocked out,
+where a person would have gone for the orb.
+
+**The opening** (PvP, 2v2 and free-for-all; `Profile.opening`). Each round
+starts with a short walk, a random 0.5 – 0.8 s for the expert, 0.55 – 0.9 s
+for Hard, 0.7 – 1.05 s for Normal and 0.9 – 1.2 s for Easy. The bot circles
+in at an angle toward a standoff of 480 px and holds its attacks, skills
+and engage dash (and the expert's look-ahead). After the walk its basic
+attack may open the fight, and it may ready itself (Ink Cloud's stealth,
+Kindle or Mountain Wake, Ember Curtain: `PREP`), but its other skills wait
+for the first exchange: a shot on the court, a rival's zone, a hit between
+rivals, or 1.5 s. A rival within 320 px (or its reach), a rival's shot,
+zone, wind-up or channel, a dash its way, or a rival's hit on it starts the
+fight at once, so a person who rushes in is answered straight away. Only a
+rival fighter's hit counts: a court hazard or a teammate's effect starts
+nothing. A bot that takes a seat mid-round has no opening.
+
+**Healing orbs** (PvP; `Profile.orbs`). Normal and up keep going for a
+healing orb for a second (`ORB_COMMIT`) once they set off, instead of
+re-deciding every tick. Hard and the expert also weigh the trade: from the
+damage each side took in the last three seconds, the time until each is
+knocked out. Losing it (its own time under 85% of its rival's), or below
+35% with the win not near, it goes for the healing orb it reaches soonest
+that it survives the walk to at the current damage, and that no hurt rival
+reaches 0.4 s sooner (a rival at full health walks through a healing orb,
+so it is no race). A rival standing on the way makes an orb cost more, so
+in 2v2 and free-for-all it takes the safer one. On the way it casts no
+skill that would carry it at its rival (rush, blink, surf, leap, grapple,
+tunnel, a lunge) and doesn't dash in. The expert also dashes toward the
+orb when the race is close or it might not last the walk. Easy keeps the
+old rule (an orb nearer to it than to its rival, re-decided every time).
+
+**A way round cover** (PvP). Bots planned their way round cover by line of
+sight, which passes gaps too narrow to walk: on Classic, a bot just right
+of the two middle pillars aimed through the 50 px gap between them, turned
+back at it and tried again for the rest of the round. On main, a Hard
+Auralynx placed there never reached a still target 800 px away, from 20 of
+20 spots tried; now it does from all 20. PvP waypoints check room for the
+body (`roomAlong`) and move on from a corner already reached.
+
+Raids and the Spire keep their bots exactly: seeded raids (three bosses,
+solo and four players) replay byte for byte as on main.
 
 ## Tools
 
