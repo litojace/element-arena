@@ -114,7 +114,9 @@ export async function openPlaza(page: Page, { giftHint = false } = {}) {
 export async function closeRaids(page: Page) {
   const hall = page.locator(".ui-panel.rh-room:not([data-ui-leaving])");
   await expect(hall).toBeVisible({ timeout: 20_000 });
-  await hall.locator("[data-ui-close]").first().click();
+  // A screen of its own now: out by its Back (a boss's page first goes to
+  // the list), then out of PLAY's mode screen if Back went there.
+  await leaveRaids(page);
   await expect(page.locator(".ui-panel.rh-room")).toHaveCount(0, {
     timeout: 10_000,
   });

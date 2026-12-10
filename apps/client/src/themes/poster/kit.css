@@ -255,6 +255,27 @@
   color: var(--ink);
   box-shadow: none;
 }
+/* A small phone's footer that splits one row into three equal buttons
+   (the Journey's arcade, a fighter's page: 667 px wide, Spanish) has no
+   room for that: its gold button keeps the padding its neighbours have,
+   split so the label still sits in the middle of the gold block. The
+   Journey's neighbours have 14 px a side: 8 px of gold each side of the
+   label (it was 10 and 6). A fighter's page packs its three into 10 px a
+   side: 4 px of gold each side (it was 6 and 2). Wider, the room comes
+   back. */
+@media (max-height: 500px) and (max-width: 740px) {
+  :root[data-ui="poster"] .journey-room .ui-panel-foot .ui-btn.is-primary {
+    padding-left: 12px;
+    padding-right: 16px;
+  }
+  :root[data-ui="poster"]
+    .roster-room[data-roster-mode="detail"]
+    .ui-panel-foot
+    .ui-btn.is-primary {
+    padding-left: 8px;
+    padding-right: 12px;
+  }
+}
 :root[data-ui="poster"] .ui-btn.is-primary::before {
   content: "";
   position: absolute;
