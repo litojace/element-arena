@@ -146,3 +146,13 @@ Pangrove, Shadopus, Terradon, Wombolder) and RMS from 25%:
 "No back-off in FFA" replays main exactly. The crowd back-off is what moves
 FFA, from both sides. Next: no crowd back-off in FFA (2v2 keeps its fall
 back to the teammate), 1,500 a level.
+
+### No crowd back-off in FFA (2v2 keeps it), 1,500 a level
+
+    main-wt-ffa N<1000000000: range 21.4-29.9 RMS 2.41 brawlers 24.0%   coil21 dusk22 volt22 pang23 moss23 astr23 terr23 womb24 aura24 cind26 sunb26 myst26 halc26 tide27 pyra28 shad28 lumo28 glac30
+    abl4 N<1000000000: range 20.3-31.3 RMS 2.78 brawlers 23.8%   volt20 coil20 aura21 pang23 terr23 dusk23 myst25 moss25 astr25 womb25 cind26 halc26 lumo27 sunb27 pyra27 shad27 glac28 tide31
+    wt-v6-ffa N<1000000000: range 18.0-31.7 RMS 4.41 brawlers 21.3%   aura18 terr18 coil19 womb21 cind21 pang22 dusk23 halc25 shad25 volt26 glac26 astr26 moss27 myst28 lumo30 sunb31 pyra32 tide32
+
+Brawlers back to 23.8% (main 24.0%), RMS 2.78 (main 2.41): Tidefin, the
+fastest, 31%: it wins the races to an orb about to appear. Next: FFA
+without the crowd and the coming-orb rules (the brawler "wait" only).
