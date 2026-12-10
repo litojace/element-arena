@@ -129,7 +129,8 @@ after another and the saved fighter and avatar were not waited for at all.
    Mythical Shop skins fighting in the PvP modes
    ([loading-art-prompts.md](loading-art-prompts.md)). With one, the curtain
    takes its painting layout: the painting fills the screen and stays
-   clear; the star and the title stand top right in their ink block; along
+   clear; the title stands top right by itself (the gold star beside it
+   went, owner, 10 Dec: the wordmark alone); along
    the bottom a loading bar across the whole width, the runner on it, and
    one status line UNDER it at its left end (the owner, 27 Nov; before that
    the owner's style K of 20 Nov had the line over the bar and a tip above
