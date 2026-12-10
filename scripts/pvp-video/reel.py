@@ -746,6 +746,126 @@ def plan_whole():
 
 plan = plan_whole() if WHOLE_MASTER else None
 
+# The last two, a little closer (owner, 10 Dec: "góc quay camera lúc chỉ còn
+# 2 tướng cuối ... nên zoom nhẹ vô chứ để xa quá cũng khó tập trung"). The
+# whole screen as LAST2 is off, until only two fighters stand in a round
+# that began with more (in a 2v2, two in all, not two a side): then the
+# window eases in on them, with room round them and their names, at most
+# LAST2_MAX times the whole screen. It eases back out to the whole screen
+# just before the round's card, so "... TAKES THE ROUND" shows whole.
+LAST2 = WHOLE_MASTER and not ZOOM and not SPLIT and bool(os.environ.get("LAST2"))
+LAST2_MAX = float(os.environ.get("LAST2_MAX", 1.6))
+
+
+def plan_last2():
+    """The crop of the master each frame (centre x, centre y, width,
+    height, master px), eased by a critically damped spring that settles in
+    about 0.7 s, so the frame never jumps."""
+    mw, mh = vp["width"] * S, vp["height"] * S
+    whole = [mw / 2, mh / 2, mw, mh]
+    shape = mw / mh
+    sx = cv["width"] / VW * S  # master px to a court px
+    targets, fell, began = [], {}, 0
+    for f, fr in enumerate(frames):
+        if fr["phase"] != "playing":
+            targets.append(whole)
+            fell.clear()
+            began = 0
+            continue
+        standing = [p for p in fr["players"] if p["hp"] > 0 and not p["out"]]
+        began = began or len(fr["players"])
+        for p in fr["players"]:
+            if p not in standing:
+                fell.setdefault(p["id"], f)
+        if began <= 2 or len(standing) > 2:
+            targets.append(whole)
+            continue
+        # The two still standing, and a fighter that just fell, a moment.
+        keep = standing + [p for p in fr["players"] if p not in standing and f - fell[p["id"]] < 40]
+        # Where they are and where they will be over the next 0.5 s (a blink,
+        # a swap, a dash), so the window is already wide enough when they go.
+        ids = {p["id"] for p in keep}
+        pts = [to_px(p["x"], p["y"]) for g in range(f, min(f + round(0.5 * FPS), len(frames)))
+               if frames[g]["phase"] == "playing" for p in frames[g]["players"] if p["id"] in ids]
+        x0 = min(x for x, _ in pts) - MARGIN_X * sx
+        x1 = max(x for x, _ in pts) + MARGIN_X * sx
+        y0 = min(y for _, y in pts) - MARGIN_UP * sx
+        y1 = max(y for _, y in pts) + MARGIN_DOWN * sx
+        w = max(x1 - x0, (y1 - y0) * shape, mw / LAST2_MAX)
+        w = min(w, mw)
+        h = w / shape
+        cx = min(max((x0 + x1) / 2, w / 2), mw - w / 2)
+        cy = min(max((y0 + y1) / 2, h / 2), mh - h / 2)
+        targets.append([cx, cy, w, h])
+    # A stretch of two left too short for a calm zoom in and out (under
+    # LAST2_MIN seconds before the card) stays on the whole screen: a quick
+    # pulse in and out would be the jumpy camera the owner turned down.
+    least = round(float(os.environ.get("LAST2_MIN", 2.2)) * FPS)
+    f = 0
+    while f < len(frames):
+        if targets[f] is whole:
+            f += 1
+            continue
+        g = f
+        while g < len(frames) and targets[g] is not whole:
+            g += 1
+        if g - f < least:
+            for k in range(f, g):
+                targets[k] = whole
+        f = g
+    # Out to the whole screen before each card: the last 0.7 s of play.
+    lead = round(0.7 * FPS)
+    for f in range(len(frames)):
+        if frames[f]["phase"] != "playing":
+            for g in range(max(0, f - lead), f):
+                if frames[g]["phase"] == "playing":
+                    targets[g] = whole
+    rect, vel, out = list(whole), [0.0] * 4, []
+    omega, dt = 7.0, 1 / FPS
+    for t in targets:
+        for j in range(4):
+            acc = omega * omega * (t[j] - rect[j]) - 2 * omega * vel[j]
+            vel[j] += acc * dt
+            rect[j] += vel[j] * dt
+        # Keep the crop's shape and inside the frame however the spring moves.
+        w = min(rect[2], mw)
+        h = w / shape
+        cx = min(max(rect[0], w / 2), mw - w / 2)
+        cy = min(max(rect[1], h / 2), mh - h / 2)
+        out.append((cx, cy, w, h))
+    return out
+
+
+last2 = plan_last2() if LAST2 else None
+if LAST2 and os.environ.get("DRY_LAST2"):
+    # How close it goes, how fast it moves, and whether a fighter standing
+    # (its body, 40 court px round its centre) ever leaves the window.
+    mw = vp["width"] * S
+    sx = cv["width"] / VW * S
+    worst, cut, steps = 1.0, 0, []
+    for f, (r, fr) in enumerate(zip(last2, frames)):
+        worst = max(worst, mw / r[2])
+        if f:
+            steps.append(max(abs(a - b) for a, b in zip(r, last2[f - 1])) / S)
+        if fr["phase"] != "playing" or r[2] >= mw - 1:
+            continue
+        for p in fr["players"]:
+            if p["hp"] > 0 and not p["out"]:
+                x, y = to_px(p["x"], p["y"])
+                m = 40 * sx  # no margin needed where the window meets the screen's edge
+                l, t = r[0] - r[2] / 2, r[1] - r[3] / 2
+                rr, b = r[0] + r[2] / 2, r[1] + r[3] / 2
+                mh = vp["height"] * S
+                if not ((l + (m if l > 1 else 0)) <= x <= (rr - (m if rr < mw - 1 else 0)) and
+                        (t + (m if t > 1 else 0)) <= y <= (b - (m if b < mh - 1 else 0))):
+                    cut += 1
+                    if os.environ.get("DRY_LAST2") == "2":
+                        print(f, round(f / FPS, 1), p["id"], round(x), round(y), [round(v) for v in r], round(mw / r[2], 2))
+    zoomed = sum(1 for r in last2 if r[2] < mw - 1)
+    print(f"closest {worst:.2f}x the whole screen; {zoomed} frames closer than whole; "
+          f"largest step {max(steps):.1f} css px a frame; fighter-frames outside the window: {cut}")
+    sys.exit()
+
 
 def pane(img, rect, w, h):
     """A window of w x h on this court rect, letterboxed where the rect is
@@ -769,6 +889,9 @@ _fade = {"kind": None, "last": None, "from": None, "at": 0}
 def view_whole(img, f):
     """The window at frame f from a whole-court master, crossfading for a
     moment when the layout changes (the cards, one window, two)."""
+    if LAST2:
+        cx, cy, w, h = last2[min(f, len(last2) - 1)]
+        return img.resize((WIN_W, WIN_H), Image.LANCZOS, box=(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2))
     if not ZOOM and not SPLIT:
         # The whole screen, edge to edge (the court runs under the side
         # insets, where nothing else is drawn).
