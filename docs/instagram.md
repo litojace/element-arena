@@ -241,6 +241,8 @@ every day for two weeks:
 | Sat 19 Dec, 5:40 PM | 9. The Spire                          |
 | Sun 20 Dec, 5:40 PM | 25. Duel: Sunbara v Cindrake (Reel)   |
 | Mon 21 Dec, 5:40 PM | 24. Skin showcase (Reel)              |
+| Wed 23 Dec, 5:40 PM | 26. Free-for-all: Lily Marsh (Reel)   |
+| Sat 26 Dec, 5:40 PM | 27. 2v2: Sandstorm Canyon (Reel)      |
 
 **Post 24, the skin showcase Reel** (owner, 9 to 10 Dec): one skin from
 each set on the champion it suits best (Riptide Ranger, Phoenix Prince,
@@ -264,6 +266,20 @@ frames. Its cover (`25-duel-reel-cover.jpg`, also its story) is the two
 champions' selection art and "BET ON THE HEALER?", drawn in Chromium and
 checked for font fallback; it gives the result away no more than the
 caption does.
+
+**Posts 26 and 27, a whole free-for-all and a whole 2v2** (owner, 10 Dec,
+about 2:52 PM PT: "Ok duyệt reel"). Filmed after the bots' new opening and
+orb sense (#1148), as a spectator on a 16:9 phone like post 25, with one
+change the owner asked for: when only two fighters stand (two in all in a
+2v2), the window eases in on them, at most 1.6 times closer, and back out
+before the round's card (`reel.py LAST2=1`; a two-left stretch under 2.2 s
+stays wide). 26: Terradon wins the free-for-all on Lily Marsh 3–2–2–1 after
+no wins in the first four rounds. 27: Shadopus and Mossloth beat Wombolder
+and Astrabun 3–2 on Sandstorm Canyon from 1–2. The recorder keeps its
+unseen spectator off the score badge (it read one name against three
+before). Each cover (`26-ffa-reel-cover.jpg`, `27-teams-reel-cover.jpg`,
+also the stories) shows the four fighters' selection art, no result,
+checked for font fallback.
 
 **Whole matches as Reels, postponed** (8 Dec). Three PvP matches filmed
 start to finish in the phone view (`scripts/pvp-video/`) were scheduled
