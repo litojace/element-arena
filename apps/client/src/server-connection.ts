@@ -7,10 +7,6 @@ import type { SkinLook } from "./creature-design";
 import type { LoadingArt } from "./loading-art";
 import { runnerKey, runnerMarkup } from "./startup-runner";
 
-/** The game's gold star (the front door's and the top bar's), by the title
- *  over a painting. */
-const crest = `<svg class="server-startup-crest" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="startup-crest-gold" x2="0" y2="1"><stop stop-color="#fff1a3"/><stop offset="1" stop-color="#d9a340"/></linearGradient></defs><path fill="url(#startup-crest-gold)" fill-rule="evenodd" d="M32 2 42 21 62 32 43 43 32 62 21 43 2 32 21 21Zm0 14L16 32l16 16 16-16Z"/></svg>`;
-
 let retry: (() => void) | undefined;
 let panel: HTMLElement | undefined;
 let reveal: ReturnType<typeof setTimeout> | undefined;
@@ -226,7 +222,7 @@ function renderStatus() {
     panel.setAttribute("aria-label", t("front.curtain.aria"));
     // The bar carries the runner; the status line follows it (under the
     // bar over a painting, server-connection.css).
-    panel.innerHTML = `<img class="server-startup-painting" alt="" decoding="async" draggable="false" hidden><div class="server-startup-card"><header class="server-startup-brand">${crest}<h1>${wordmark({ small: true })}</h1></header><div class="server-startup-loading"><h2>${t("front.curtain.title")}</h2><div class="server-startup-progress" role="progressbar" aria-label="${t("front.curtain.bar")}" aria-valuemin="0" aria-valuemax="100"><i></i><span class="server-startup-runner" aria-hidden="true"></span></div><p role="status" aria-live="polite"><b class="server-startup-percent" aria-hidden="true"></b></p><button type="button" hidden>${t("front.curtain.retry")}</button></div></div>`;
+    panel.innerHTML = `<img class="server-startup-painting" alt="" decoding="async" draggable="false" hidden><div class="server-startup-card"><header class="server-startup-brand"><h1>${wordmark({ small: true })}</h1></header><div class="server-startup-loading"><h2>${t("front.curtain.title")}</h2><div class="server-startup-progress" role="progressbar" aria-label="${t("front.curtain.bar")}" aria-valuemin="0" aria-valuemax="100"><i></i><span class="server-startup-runner" aria-hidden="true"></span></div><p role="status" aria-live="polite"><b class="server-startup-percent" aria-hidden="true"></b></p><button type="button" hidden>${t("front.curtain.retry")}</button></div></div>`;
     runnerAt = 0;
     drawRunner();
     panel.querySelector("button")!.onclick = () => retry?.();
