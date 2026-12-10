@@ -239,6 +239,7 @@ every day for two weeks:
 | Thu 17 Dec, 5:40 PM | 8. The Shop (Reel)                    |
 | Fri 18 Dec, 5:40 PM | 12. The Plaza                         |
 | Sat 19 Dec, 5:40 PM | 9. The Spire                          |
+| Sun 20 Dec, 5:40 PM | 25. Duel: Sunbara v Cindrake (Reel)   |
 | Mon 21 Dec, 5:40 PM | 24. Skin showcase (Reel)              |
 
 **Post 24, the skin showcase Reel** (owner, 9 to 10 Dec): one skin from
@@ -251,6 +252,18 @@ Ultimate. Recorded by `showcase.spec.ts` (`MUSIC_SECONDS=46` for
 Oswald's latin and vietnamese halves and stops on any missing letter. Before
 it goes out again, look at every skin's side and back frames: a hat must sit
 on the head in every view (CLAUDE.md, "Designing skins").
+
+**Post 25, a whole duel** (owner, 10 Dec: "t thấy trận 1v1 của cindrake hay vì ko ai
+ngờ tướng buff máu thuần lại thắng tướng dame cao như cindrake"; "ok caption với giờ
+đăng"). Sunbara (Light, Support) beats Cindrake (Fire, Burst damage fighter) 3–2 on
+Neon Rooftop after trailing 1–2, filmed start to finish as a spectator on a
+16:9 phone held sideways, the whole court and nothing else in view
+(`scripts/pvp-video/`, `SPECTATE=1 WHOLE_COURT=1 SE=1 VIEWPORT=782x440`): no
+YOU anywhere, neutral breaks and result, one camera view for all 3,706
+frames. Its cover (`25-duel-reel-cover.jpg`, also its story) is the two
+champions' selection art and "BET ON THE HEALER?", drawn in Chromium and
+checked for font fallback; it gives the result away no more than the
+caption does.
 
 **Whole matches as Reels, postponed** (8 Dec). Three PvP matches filmed
 start to finish in the phone view (`scripts/pvp-video/`) were scheduled
