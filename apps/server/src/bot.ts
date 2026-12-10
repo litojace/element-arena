@@ -235,7 +235,7 @@ interface Profile {
    * PvP only (owner, 10 Dec 2026: a bot nearly out kept charging in when it
    * should have got away): low and behind, it backs off the way a skilled
    * player does, brawlers too: to where a healing orb is about to appear,
-   * out of a crowd toward its teammate, or (a brawler) out of reach while
+   * (2v2) out of a crowd toward its teammate, or (a brawler) out of reach while
    * it is outgunned, behind cover from a shooter. It stays in to finish a
    * rival, with a damaging ultimate ready, when it is winning the trade,
    * and when it can't get away. Never for long: a bot that runs all round
@@ -2632,8 +2632,8 @@ export class BotBrain {
    * - "orb": to where a healing orb is about to appear (ORB_SOON), if it
    *   gets there well before its rivals and lives to (an orb already on
    *   the court is healingOrb's);
-   * - "crowd" (2v2, free-for-all): out of a fight with two dangerous
-   *   rivals or more, toward its teammate;
+   * - "crowd" (2v2): out of a fight with two dangerous rivals or more,
+   *   toward its teammate;
    * - "wait" (a brawler): out of reach while it is outgunned (its damaging
    *   skills spent and the rival's ready, or the rival's ready hits would
    *   finish it and its own would not finish the rival). Against a shooter
@@ -2706,13 +2706,15 @@ export class BotBrain {
       })
     )
       return stop();
-    // A crowd (2v2, free-for-all): two rivals or more about it that are a
-    // danger to it (no lower than it, or hitting it lately).
+    // A crowd (2v2): two rivals or more about it that are a danger to it
+    // (no lower than it, or hitting it lately); it falls back to its
+    // teammate. Not in free-for-all, where everyone is a rival: leaving
+    // every crowd there sank the brawlers (24.0 -> 21.3% of the wins).
     const hitBy = new Set(
       this.hitsOn.filter((h) => h.t > t - 2).map((h) => h.src),
     );
     const crowd =
-      arena.mode !== "duel" &&
+      arena.mode === "teams" &&
       threats.filter((p) => share(p) >= s.hpRatio || hitBy.has(p.id)).length >=
         2;
     // A back-off under way runs its course: BACK_OFF_MIN at least, then

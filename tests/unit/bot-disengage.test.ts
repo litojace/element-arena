@@ -206,17 +206,22 @@ describe("bot backs off when low (PvP)", () => {
     expect(decide(arena, brain, b)?.why).toBe("wait");
   });
 
-  it("free-for-all: out of a fight with two healthy rivals, not one nearly out", () => {
+  it("2v2: out of a fight with two healthy rivals, not one nearly out; free-for-all doesn't", () => {
+    // Join order alternates teams: B and M blue, P and Q red.
     const fighters = (r: number): [string, Id, Spot, number?][] => [
       ["B", "voltkit", { x: 800, y: 680 }],
       ["P", "cindrake", { x: 650, y: 700 }],
+      ["M", "terradon", { x: 1450, y: 150 }],
       ["Q", "wombolder", { x: 950, y: 700 }, r],
-      ["R", "lumoth", { x: 1450, y: 150 }],
     ];
-    const two = scene({ mode: "ffa", share: 0.25, fighters: fighters(1) });
+    const two = scene({ mode: "teams", share: 0.25, fighters: fighters(1) });
     expect(decide(two.arena, two.brain, two.b)?.why).toBe("crowd");
-    const one = scene({ mode: "ffa", share: 0.25, fighters: fighters(0.1) });
+    const one = scene({ mode: "teams", share: 0.25, fighters: fighters(0.1) });
     expect(decide(one.arena, one.brain, one.b)?.why).not.toBe("crowd");
+    // Free-for-all: every fighter is a rival, and leaving each crowd sank
+    // the brawlers.
+    const ffa = scene({ mode: "ffa", share: 0.25, fighters: fighters(1) });
+    expect(decide(ffa.arena, ffa.brain, ffa.b)?.why).not.toBe("crowd");
   });
 
   it("2v2: falls back to its teammate", () => {
