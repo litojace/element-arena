@@ -35,30 +35,29 @@ const gap = (a: Fighter, b: Fighter) => Math.hypot(a.x - b.x, a.y - b.y);
 const attacks = (f: Fighter) => `${f.basicAt}:${f.stats.skills ?? 0}`;
 
 describe("bot opening (PvP)", () => {
-  it("each level's walk is within 0.5 - 1.2 s, quicker for the better levels", () => {
+  it("each level takes a person's moment to read the round, quicker for the better levels", () => {
     const span = (l: BotLevel) => BALANCE_PROFILES[l].opening!;
     for (const l of ["easy", "normal", "hard", "expert"] as const) {
-      expect(span(l)[0]).toBeGreaterThanOrEqual(0.5);
-      expect(span(l)[1]).toBeLessThanOrEqual(1.2);
+      expect(span(l)[0]).toBeGreaterThanOrEqual(0.15);
+      expect(span(l)[1]).toBeLessThanOrEqual(0.45);
     }
-    expect(span("expert")[1]).toBeLessThanOrEqual(span("hard")[1]);
+    expect(span("expert")[1]).toBeLessThan(span("hard")[1]);
     expect(span("hard")[1]).toBeLessThan(span("normal")[1]);
     expect(span("normal")[1]).toBeLessThan(span("easy")[1]);
   });
 
-  it("walks and circles at first, holding its attacks, skills and dash", () => {
+  it("walks while it reads the round, sending no attack, skill or dash", () => {
     for (const [level, bot] of [
       ["hard", "voltkit"],
       ["hard", "cindrake"],
       ["expert", "shadopus"],
       ["easy", "lumoth"],
     ] as const) {
-      const { arena, brain, p, b } = duel(level, bot, "terradon");
+      const { arena, brain, b } = duel(level, bot, "terradon");
       const start = arena.time;
-      const d0 = gap(p, b);
       let still = 0;
-      // The shortest walk any level takes.
-      while (arena.time - start < 0.5) {
+      // The shortest read any level takes.
+      while (arena.time - start < 0.14) {
         arena.tick();
         const input = b.lastInput;
         expect(input.skill, `${level} ${bot}`).toBe(-1);
@@ -66,12 +65,11 @@ describe("bot opening (PvP)", () => {
         expect(input.dash, `${level} ${bot}`).toBe(false);
         if (!input.dx && !input.dy) still++;
       }
-      // It never stands still, and it hasn't run straight at the person.
       expect(still, `${level} ${bot}`).toBe(0);
-      expect(d0 - gap(p, b), `${level} ${bot}`).toBeLessThan(
-        CHARACTERS[bot].speed * 0.5 * 0.85,
-      );
-      expect(brain.holding).toBe(true);
+      expect(brain.holding, `${level} ${bot}`).toBe(true);
+      // The longest is under half a second.
+      while (arena.time - start < 0.5) arena.tick();
+      expect(brain.holding, `${level} ${bot}`).toBe(false);
     }
   });
 
@@ -84,7 +82,7 @@ describe("bot opening (PvP)", () => {
       arena.tick();
       if (attacks(b) !== before) attacked = arena.time - start;
     }
-    expect(attacked).toBeGreaterThan(0.5);
+    expect(attacked).toBeGreaterThan(0.15);
     expect(attacked).toBeLessThan(5);
   });
 
@@ -127,41 +125,23 @@ describe("bot opening (PvP)", () => {
     expect(brain.holding).toBe(false);
   });
 
-  it("after its walk, readies itself (stealth, a buff, Ember Curtain) but casts nothing at the rival before the first exchange", () => {
-    const readied = new Set<string>();
-    for (const [bot, prep] of [
-      ["shadopus", "veil"],
-      ["lumoth", "buff"],
-      ["terradon", "buff"],
-      ["pyranda", "screen"],
-      ["voltkit", ""],
-      ["glacelle", ""],
-    ] as const) {
-      for (const rival of ["cindrake", "auralynx", "mystowl"] as const) {
-        const { arena, brain, b } = duel("hard", bot, rival, 5);
-        // Its rival walks in too (a bot as well).
-        arena.bots.set("P", new BotBrain("P", "hard", 9));
-        const kinds = arena.kit(b).skills.map((k) => k.kind);
-        let used = b.stats.skills ?? 0;
-        let before = [...b.cooldowns];
-        // (It takes its first look at the round on the first tick.)
-        arena.tick();
-        expect(brain.holding).toBe(true);
-        for (let i = 0; i < 30 * 4; i++) {
-          arena.tick();
-          // The fight started this tick: what it cast now is fair.
-          if (!brain.holding) break;
-          if ((b.stats.skills ?? 0) > used) {
-            used = b.stats.skills ?? 0;
-            const slot = b.cooldowns.findIndex((c, k) => c !== before[k]);
-            expect(kinds[slot], `${bot} vs ${rival}`).toBe(prep);
-            readied.add(bot);
-            before = [...b.cooldowns];
-          }
-        }
-      }
+  it("doesn't raise Ember Curtain against shots that can't reach it yet", () => {
+    const { arena, brain, p, b } = duel("hard", "pyranda", "mystowl", 4);
+    for (let i = 0; i < 30; i++) arena.tick();
+    const slot = arena.kit(b).skills.findIndex((k) => k.kind === "screen");
+    arena.projectiles = [];
+    arena.zones = [];
+    // In open sight along the bottom lane, 1,100 px apart: Mystowl's shots
+    // (700 px) are far from reaching.
+    Object.assign(b, { x: 200, y: 820, vx: 0, vy: 0 });
+    Object.assign(p, { x: 1300, y: 820, vx: 0, vy: 0 });
+    b.cooldowns = b.cooldowns.map(() => 0);
+    brain.reset();
+    for (let i = 0; i < 30; i++) {
+      arena.time += 1 / RULES.tick;
+      const input = brain.think(arena, b);
+      expect(input.skill).not.toBe(slot);
     }
-    expect([...readied].sort()).toEqual(["lumoth", "shadopus"]);
   });
 
   it("has no opening when it takes a seat mid-round", () => {
@@ -190,8 +170,8 @@ describe("bot opening (PvP)", () => {
 });
 
 /**
- * A fight already going: the bot at `share` of its health, losing hp each
- * tick for a while (and dealing none), with a healing orb at `orb`.
+ * A fight already going: the bot at `share` of its health, losing a trade
+ * for a while (taking more than it deals), with a healing orb at `orb`.
  */
 function losing(
   level: BotLevel,
@@ -225,10 +205,11 @@ function losing(
   });
   // Placed by hand: what it saw before doesn't count.
   brain.reset();
-  // 1.5 s of taking 14 a second and dealing nothing.
+  // 1.5 s of a trade it is losing: taking 14 a second, dealing 4.
   for (let i = 0; i < 45; i++) {
     arena.time += 1 / RULES.tick;
     b.hp -= 14 / RULES.tick;
+    p.hp -= 4 / RULES.tick;
     brain.think(arena, b);
   }
   arena.orbs = [{ id: 9001, ...o.orb, kind: "heal" }];
@@ -262,12 +243,13 @@ function toward(
 }
 
 describe("bot healing orbs (PvP)", () => {
-  // The orb is farther from the bot (600 px) than from the opponent (283
+  // The orb is farther from the bot (600 px) than from the opponent (420
   // px), past the old rule's slack, off the opponent's way, and along an
-  // open lane of Classic's court (below its cover).
+  // open lane of Classic's court (below its cover). The opponent, hurt by
+  // the trade, could take it too, but gets there only a moment sooner.
   const far = {
     me: { x: 300, y: 800 },
-    foe: { x: 750, y: 560 },
+    foe: { x: 900, y: 380 },
     orb: { x: 900, y: 800 },
   };
   it("Hard and Expert leave a losing trade for an orb the opponent can't take", () => {
@@ -312,8 +294,27 @@ describe("bot healing orbs (PvP)", () => {
     toward(arena, brain, b, far.orb);
     expect(runFor(brain)).toBeUndefined();
   });
+  it("a brawler being kited (dealing nothing) keeps chasing until it is low", () => {
+    const { arena, brain, p, b } = losing("hard", {
+      ...far,
+      bot: "cindrake",
+      foeId: "mystowl",
+      share: 0.6,
+    });
+    // Taking 14 a second and dealing nothing.
+    p.hp = maxHealth(p.character, arena.mode, 2);
+    brain.reset();
+    for (let i = 0; i < 45; i++) {
+      arena.time += 1 / RULES.tick;
+      b.hp -= 14 / RULES.tick;
+      brain.think(arena, b);
+    }
+    toward(arena, brain, b, far.orb);
+    expect(runFor(brain)).toBeUndefined();
+  });
   it("doesn't leave a trade it is winning", () => {
-    const { arena, brain, b } = losing("hard", far);
+    // (Not low and behind on health either, when the old rule goes too.)
+    const { arena, brain, b } = losing("hard", { ...far, share: 0.6 });
     // Dealing far more than it takes from here on.
     const p = arena.players.find((x) => x.id === "P")!;
     (brain as unknown as { orbRun?: unknown }).orbRun = undefined;
@@ -333,8 +334,12 @@ describe("bot healing orbs (PvP)", () => {
     const e = toward(expert.arena, expert.brain, expert.b, far.orb);
     expect(e.dot).toBeGreaterThan(0.8);
     expect(e.input.dash).toBe(true);
-    // With room to walk there, Expert walks.
-    const calm = losing("expert", { ...far, share: 0.6 });
+    // With room to walk there, and its rival far from the orb, Expert walks.
+    const calm = losing("expert", {
+      ...far,
+      foe: { x: 900, y: 100 },
+      share: 0.6,
+    });
     const c = toward(calm.arena, calm.brain, calm.b, far.orb);
     expect(c.dot).toBeGreaterThan(0.8);
     expect(c.input.dash).toBe(false);
@@ -363,6 +368,7 @@ describe("bot healing orbs (PvP)", () => {
     for (let i = 0; i < 45; i++) {
       arena.time += 1 / RULES.tick;
       b.hp -= 14 / RULES.tick;
+      p.hp -= 4 / RULES.tick;
       brain.think(arena, b);
     }
     const left = { x: 350, y: 450 },

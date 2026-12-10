@@ -992,12 +992,14 @@ export class BotBrain {
    * lost, to judge who is winning the trade.
    */
   private track(t: number, me: Fighter, foe: Fighter) {
+    // Net of healing: Mossloth's moss, a spring or a drain heal through a
+    // trade, and a trade it heals through isn't lost.
     if (this.lastHp === undefined) this.since = t;
-    if (this.lastHp !== undefined && me.hp < this.lastHp)
+    else if (me.hp !== this.lastHp)
       this.hurt.push({ t, hp: this.lastHp - me.hp });
     this.lastHp = me.hp;
     if (this.lastFoe?.id !== foe.id) this.dealt = [];
-    else if (foe.hp < this.lastFoe.hp)
+    else if (foe.hp !== this.lastFoe.hp)
       this.dealt.push({ t, hp: this.lastFoe.hp - foe.hp });
     this.lastFoe = { id: foe.id, hp: foe.hp };
     while (this.hurt.length && this.hurt[0].t < t - TRADE_WINDOW)
@@ -1005,10 +1007,13 @@ export class BotBrain {
     while (this.dealt.length && this.dealt[0].t < t - TRADE_WINDOW)
       this.dealt.shift();
   }
-  /** Health a second, over what it has seen of the window (at least 1.5 s). */
+  /**
+   * Health a second, net of healing, over what it has seen of the window
+   * (at least 1.5 s).
+   */
   private rate(log: { hp: number }[], t: number) {
     const span = clamp(t - this.since, 1.5, TRADE_WINDOW);
-    return log.reduce((s, e) => s + e.hp, 0) / span;
+    return Math.max(0, log.reduce((s, e) => s + e.hp, 0)) / span;
   }
   /**
    * Who to fight. With one opponent (a duel, a raid boss) that is them. With
@@ -2385,7 +2390,7 @@ export class BotBrain {
       dealt = this.rate(this.dealt, t);
     const mine = me.hp / Math.max(hurt, 0.5),
       theirs = enemy.hp / Math.max(dealt, 0.5);
-    const losing = hurt > 1 && mine < theirs * 0.85;
+    const losing = hurt > 1 && dealt > 1 && mine < theirs * 0.85;
     // Low, it also goes when the win isn't near (but not from a trade it is
     // clearly winning).
     const low = s.hpRatio < 0.35 && theirs > 2.5 && theirs > mine * 0.6;
