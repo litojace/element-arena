@@ -162,11 +162,15 @@ for (const size of SIZES)
       await settle(page);
       // A screen of its own (raid-screen.css): the red Back in its
       // top-left corner, a finger big, inside the safe area.
+      // (A desktop centres the page at 1440 px at most: the corner is the
+      // page's.)
       const exit = await box(page, ".rh-room .rs-back");
+      const exitPage = await box(page, ".rh-room");
       expect([exit.width, exit.height]).toEqual([44, 44]);
-      expect(exit.x).toBeGreaterThanOrEqual((inset?.left ?? 0) + 11.5);
-      expect(exit.x).toBeLessThanOrEqual((inset?.left ?? 0) + 12.5);
-      expect(exit.y).toBeLessThanOrEqual(12);
+      expect(Math.abs(exit.x - exitPage.x)).toBeLessThanOrEqual(0.5);
+      expect(exitPage.x).toBeGreaterThanOrEqual((inset?.left ?? 0) + 11.5);
+      expect(exit.y - exitPage.y).toBeLessThanOrEqual(8);
+      expect(exitPage.y).toBeLessThanOrEqual(10.5);
       expect(await layoutProblems(page, { inset, phone: size.phone })).toEqual(
         [],
       );
@@ -305,11 +309,15 @@ for (const size of SIZES)
       }
       // A screen of its own (raid-screen.css): the red Back in its
       // top-left corner, a finger big, inside the safe area.
+      // (A desktop centres the page at 1440 px at most: the corner is the
+      // page's.)
       const pageBack = await box(page, ".rh-room .rs-back");
+      const pageBackPage = await box(page, ".rh-room");
       expect([pageBack.width, pageBack.height]).toEqual([44, 44]);
-      expect(pageBack.x).toBeGreaterThanOrEqual((inset?.left ?? 0) + 11.5);
-      expect(pageBack.x).toBeLessThanOrEqual((inset?.left ?? 0) + 12.5);
-      expect(pageBack.y).toBeLessThanOrEqual(12);
+      expect(Math.abs(pageBack.x - pageBackPage.x)).toBeLessThanOrEqual(0.5);
+      expect(pageBackPage.x).toBeGreaterThanOrEqual((inset?.left ?? 0) + 11.5);
+      expect(pageBack.y - pageBackPage.y).toBeLessThanOrEqual(8);
+      expect(pageBackPage.y).toBeLessThanOrEqual(10.5);
       expect(await layoutProblems(page, { inset, phone: size.phone })).toEqual(
         [],
       );

@@ -301,7 +301,7 @@ for (const s of SIZES)
         expect(await layoutProblems(page, { inset: s.inset, phone })).toEqual(
           [],
         );
-        await touchTargets(page, ".rh-room .ui-panel-head");
+        await touchTargets(page, ".rh-room .rs-head");
         await touchTargets(page, ".rh-room [role=tablist]");
         await touchTargets(page, ".rh-room .ui-panel-foot");
         await snap(page, info, `spire-safe-${tab}-${s.name}`);

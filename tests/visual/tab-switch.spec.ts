@@ -138,7 +138,7 @@ test("a split screen's underline glides to the tab you pick (the Fighters' page)
     const errors = await openHub(page);
     await hubMenu(page, "fighters");
     await page.click("[data-roster-details]");
-    const tab = (id: string) => `.roster-room [data-ui-tab="${id}"]`;
+    const tab = (id: string) => `.roster-room [data-ui-rtab="${id}"]`;
     await expect(page.locator(tab("overview"))).toHaveAttribute(
       "aria-selected",
       "true",
@@ -148,7 +148,7 @@ test("a split screen's underline glides to the tab you pick (the Fighters' page)
     const right = await clickAndLook(page, tab("skills"));
     const ink = right.filter((a) => a.pseudo === "::after");
     expect(ink).toHaveLength(1);
-    expect(ink[0].tab).toBe('data-ui-tab="skills"');
+    expect(ink[0].tab).toBe('data-ui-rtab="skills"');
     expect(ink[0].from).toMatch(/^translateX\(-\d/);
     // A second tap mid-glide retargets: one line, from where it is drawn.
     const again = await clickAndLook(page, tab("overview"));
