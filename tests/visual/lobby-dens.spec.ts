@@ -680,13 +680,17 @@ test("the den moves whenever it can be seen: under every sheet, panel and dialog
         w.__denSeen.reads++;
       }, 50);
     });
-  const watched = () =>
-    page.evaluate(() => {
+  /** What the watch saw, once it has read at least three times (a slow
+   * runner can hold the page longer than the wait before this). */
+  const watched = async () => {
+    await page.waitForFunction(() => (window as any).__denSeen.reads > 2);
+    return page.evaluate(() => {
       const w = window as any;
       clearInterval(w.__denWatch);
       return w.__denSeen as { min: number; reads: number };
     });
-  /** Really moving: a piece's animation is further on a moment later. */
+  };
+  /** Really moving: a piece's animation is further on once frames are drawn. */
   const advances = async (when: string) => {
     const at = () =>
       page.evaluate(() => {
@@ -702,18 +706,49 @@ test("the den moves whenever it can be seen: under every sheet, panel and dialog
         return a ? Number(a.currentTime) : NaN;
       });
     const before = await at();
-    // An animation's time moves on with each frame drawn, and a slow
-    // runner's frame under a heavy screen can take longer than a fixed
-    // wait (CI, 10 Dec: no frame in 200 ms under Fighters): wait for the
-    // next ones instead.
-    await expect
-      .poll(at, {
-        timeout: 5000,
-        intervals: [100],
-        message: `the den is moving ${when}`,
-      })
-      .toBeGreaterThan(before);
+    // An animation's time moves on with each frame drawn, never between
+    // them, and how long a frame takes is not this test's claim: a slow
+    // runner drew none in 200 ms under Fighters, and none in 5 s after the
+    // Lobby was built again on the way back from the Plaza (CI, 10 Dec).
+    // So no limit of its own here: the next frames, however long they take
+    // (the suite's 20 s). A den that never moves, or is built anew on
+    // every frame, still fails.
+    try {
+      await expect
+        .poll(at, { intervals: [100], message: `the den is moving ${when}` })
+        .toBeGreaterThan(before);
+    } catch (error) {
+      // What the page was doing, for whoever reads the failure.
+      const state = await page.evaluate(() => {
+        const as = document
+          .getAnimations()
+          .filter((a) =>
+            (
+              (a.effect as KeyframeEffect | null)?.target as Element | null
+            )?.classList.contains("den-m"),
+          );
+        const cover = document.getElementById("hub-cover");
+        return {
+          pieces: as.length,
+          running: as.filter((a) => a.playState === "running").length,
+          pending: as.filter((a) => a.pending).length,
+          firstTime: as[0] ? Number(as[0].currentTime) : null,
+          timeline: Number(document.timeline.currentTime),
+          now: performance.now(),
+          cover: !cover ? "none" : cover.hidden ? "down" : cover.className,
+          scene: document.body.dataset.hubScene,
+          layer: document.querySelector(".lobby-layer")?.className,
+        };
+      });
+      (error as Error).message +=
+        `\nbefore: ${before}; the page then: ${JSON.stringify(state)}`;
+      throw error;
+    }
   };
+  /** The cover between the Lobby and the Plaza is down: the scene is whole
+   * on screen (hub-cover.ts; it stays up to 12 s on a slow machine). */
+  const coverDown = () =>
+    expect(page.locator("#hub-cover")).toBeHidden({ timeout: 30_000 });
   await expect.poll(running).toBeGreaterThan(0);
   const pieces = await running();
 
@@ -739,7 +774,6 @@ test("the den moves whenever it can be seen: under every sheet, panel and dialog
     await expect(up.first(), `${name} opens`).toBeVisible();
     await page.waitForTimeout(700);
     const opening = await watched();
-    expect(opening.reads, name).toBeGreaterThan(2);
     expect(opening.min, `den pieces moving as ${name} opens`).toBe(pieces);
     await advances(`under ${name}`);
     await watch();
@@ -765,7 +799,7 @@ test("the den moves whenever it can be seen: under every sheet, panel and dialog
   // while the layer is still in the page.
   await page.locator("#lobby-play").click();
   await expect(page.locator(".play-modes")).toBeVisible();
-  await expect.poll(running, { timeout: 1000 }).toBe(0);
+  await expect.poll(running).toBe(0);
   const leaving = await page.evaluate(async () => {
     document
       .querySelector<HTMLElement>(".play-modes [data-play-close]")!
@@ -802,18 +836,23 @@ test("the den moves whenever it can be seen: under every sheet, panel and dialog
   await advances("after Escape from the mode screen");
   await playMode(page, "room");
   await expect(page.locator(".rooms-screen")).toBeVisible();
-  await expect.poll(running, { timeout: 1000 }).toBe(0);
+  await expect.poll(running).toBe(0);
   await page.locator(".rooms-screen [data-rooms-close]").click();
   await expect(page.locator(".rooms-screen")).toHaveCount(0);
   await advances("after Rooms");
 
   // 4. The Plaza and back: nothing of the den runs while the Plaza is up.
+  // Each way the cover stands until the scene is whole on screen (the
+  // Plaza paints its ground in one go, the Lobby is built anew), so the
+  // den is asked to move once the Lobby can be seen again.
   await page.click('#hub-scenes [data-hub-scene="plaza"]');
   await expect(page.locator(".plaza-layer #pz-cv")).toBeVisible();
-  await expect.poll(running, { timeout: 3000 }).toBe(0);
+  await expect.poll(running).toBe(0);
+  await coverDown();
   await page.click('#hub-scenes [data-hub-scene="lobby"]');
   await expect(page.locator(".lobby-layer")).toBeVisible();
-  await expect.poll(running, { timeout: 3000 }).toBe(pieces);
+  await coverDown();
+  await expect.poll(running).toBe(pieces);
   await advances("back from the Plaza");
 
   // 5. A match and back to the menu: the Lobby is built again, moving.
@@ -837,7 +876,7 @@ test("the den moves whenever it can be seen: under every sheet, panel and dialog
   await expect(page.locator(".action-overlay h2")).toBeVisible();
   await page.locator(".action-overlay #return").click();
   await expect(page.locator(".lobby-layer")).toBeVisible();
-  await expect.poll(running, { timeout: 2500 }).toBeGreaterThan(0);
+  await expect.poll(running).toBeGreaterThan(0);
   await advances("back from a match");
   expect(errors).toEqual([]);
 });
@@ -1696,6 +1735,8 @@ test("the den picker opens on eight small pictures: nothing drawn whole, nothing
       expect(opened.elements).toBeLessThan(200);
       await expect(page.locator("#den-picker")).toBeVisible();
       await page.waitForTimeout(800);
+      // (At least three reads: a slow runner can hold the page that long.)
+      await page.waitForFunction(() => (window as any).__denSeen.reads > 2);
       const seen = await page.evaluate(() => {
         const w = window as any;
         clearInterval(w.__denWatch);
@@ -1705,7 +1746,6 @@ test("the den picker opens on eight small pictures: nothing drawn whole, nothing
           fetched: string[];
         };
       });
-      expect(seen.reads).toBeGreaterThan(2);
       expect(seen.min, "den pieces moving as the picker opens").toBe(pieces);
       expect(seen.fetched).toEqual([]);
       expect(errors).toEqual([]);
