@@ -330,9 +330,9 @@ not winning the trade, it backs off when it has a reason to, brawlers too:
   damage it is taking. It goes there and waits (an orb already on the court
   stays the orb rule's). A player learns a court's rhythm, so the bots read
   the next orb's time and spot (`Arena.orbsComing`, read only).
-- **"crowd"** (2v2, free-for-all): two rivals or more within reach that
-  are a danger to it (no lower than it, or hitting it in the last 2 s). In
-  2v2 it falls back to its teammate.
+- **"crowd"** (2v2): two rivals or more within reach that are a danger to
+  it (no lower than it, or hitting it in the last 2 s): it falls back to
+  its teammate.
 - **"wait"** (a brawler): outgunned for now: its damaging skills spent and
   the rival's ready, or the rival's ready hits would finish it and its own
   would not finish the rival. Against a shooter only when cover is a few
@@ -348,9 +348,9 @@ a blink, leap, surf or rush the way it is going (not the ultimate).
 its best ready skill), with a damaging ultimate ready (within 500 px), when
 it is not behind, and when it can't get away from a brawler on it: one in
 reach + 120 px that it doesn't outrun by 8%, unless its own dash is ready
-and the brawler's spent. Turning its back there only gave free hits: in a first version without
-this, Expert Wombolder won 0 of 16 duels against Auralynx (8 on main; 16
-games, seed 5000).
+and the brawler's spent. Turning its back there only gave free hits: in a
+first version without this, Expert Wombolder won 0 of 16 duels against
+Auralynx (8 on main; 16 games, seed 5000).
 
 **Never for long.** A back-off lasts 0.8 s at least (it doesn't turn back
 at the next hit) and 3 s at most (an orb's, until the orb appears), ends
@@ -362,7 +362,41 @@ already keep their distance when low (`retreating`). Letting them "wait"
 as well sank the slow brawler Wombolder from 51.5 to 41.9% on Expert (16
 games a pairing, seed 5000), mostly against the quicker shooters.
 
-FILL: balance tables, round lengths, low moments, head-to-head.
+**Tried and left out: leaving crowds in free-for-all.** In free-for-all
+every fighter is a rival, and backing out of every fight with two of them
+sank the brawlers: they won 24.0% of the matches on main and 21.3% with it
+(RMS from 25%: 2.4 -> 4.4; 1,500 matches a level, Expert and Hard,
+line-up seed 8101). Shooters leaving cost the brawlers 2.0
+points of that and brawlers leaving 1.5 (500 matches a level). Without it the brawlers
+win 23.7% (main 23.9%) over two line-up seeds (8101 and 8202, 3,000
+matches a level each way).
+
+**Balance** (`round-length.ts`, the same matches as `round-robin.ts`,
+random courts, 48 games a pairing, Expert without look-ahead; main
+measured in a worktree the same way). No match was undecided.
+
+|                                                 | Main                  | Backing off           |
+| ----------------------------------------------- | --------------------- | --------------------- |
+| Expert duels, seed 5000                         | 35.4 – 59.6% (sd 5.5) | 37.1 – 61.5% (sd 5.5) |
+| Expert duels, seed 91000                        | 35.0 – 60.3% (sd 5.6) | 36.0 – 58.7% (sd 5.4) |
+| Hard duels, seed 5000                           | 44.0 – 55.8% (sd 3.6) | 44.5 – 57.2% (sd 3.4) |
+| Hard duels, seed 91000                          | 43.3 – 57.7% (sd 3.7) | 43.4 – 58.6% (sd 3.7) |
+| 2v2 (fair 50%), RMS                             | 45.4 – 53.8%, 2.0     | 46.9 – 53.9%, 2.0     |
+| Free-for-all (fair 25%), RMS, seeds 8101 + 8202 | 21.2 – 30.8%, 2.45    | 20.7 – 30.7%, 2.71    |
+| Round, Expert duels (seeds 5000 / 91000)        | 18.63 / 18.54 s       | 19.02 / 18.93 s       |
+| Round, Hard duels (seeds 5000 / 91000)          | 18.14 / 18.09 s       | 18.50 / 18.42 s       |
+
+Pyranda, lowest on Expert, rises (35.4 -> 37.1%, 35.0 -> 36.0%). Hard
+Astrabun's 58.6% (seed 91000; 57.7% on main) is within noise: with the
+escape casts switched off it is 59.7%. Free-for-all's RMS is 0.26 above
+main pooled (2.41 -> 2.78 on seed 8101, 2.94 -> 2.95 on seed 8202),
+mostly Tidefin (28.3 -> 30.7%).
+
+**Head to head** (Hard, the change on against the same bot with it off,
+8 games a pairing, 1,224 duels): the new bot won 632 (51.6% ±1.4). Not a
+weaker bot; its gain is in looking like a player more than in winning.
+
+LOW: low moments.
 
 ## Tools
 
