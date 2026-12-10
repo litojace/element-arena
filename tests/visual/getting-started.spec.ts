@@ -1,9 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openHub, skipTour, snap } from "./helpers";
+import { openHub, skipTour, snap, leaveRaids } from "./helpers";
 
 // Getting started (getting-started.ts): a new account's Lobby shows the
-// guide in the Journey card's place; the sheet lists the steps; Go does a
-// step; Hide puts the Journey back; Settings → Help brings the guide back.
+// guide's card in the Journey star's place (in a party, the star itself
+// shows the guide); the sheet lists the steps; Go does a step; Hide puts
+// the Journey's star back; Settings → Help brings the guide back.
 // At level 2, as after a first win: the boss step is open (at level 1 it
 // wears its padlock: tests/visual/feature-unlocks.spec.ts).
 async function newPlayer(page: Page) {
@@ -28,7 +29,8 @@ async function newPlayer(page: Page) {
     w.__accountPatch = { title: null, titleColor: null };
   });
 }
-const card = (page: Page) => page.locator("#lobby-journey-card");
+const card = (page: Page) => page.locator("#lobby-guide");
+const star = (page: Page) => page.locator("#lobby-journey");
 const overlaps = (
   a: { x: number; y: number; width: number; height: number },
   b: { x: number; y: number; width: number; height: number },
@@ -57,16 +59,17 @@ for (const size of [
       await expect(card(page)).toHaveAttribute("data-lobby-action", "guide");
       await expect(card(page)).toContainText("Getting started · 0 of 3");
       await expect(card(page)).toContainText("Play your first match");
-      // The guide fits where the Journey card was: on screen, clear of PLAY.
+      // The card stands in the star's place: on screen, clear of PLAY and of
+      // the fighter, and the star waits until the guide is done.
       const play = (await page.locator(".lobby-play").boundingBox())!;
       await expect(card(page)).toBeVisible();
-      for (const c of await page.locator(".lobby-cards .lobby-card").all()) {
-        // A phone hides some cards; the ones shown must fit.
-        const r = await c.boundingBox();
-        if (!r) continue;
-        expect(r.y + r.height).toBeLessThanOrEqual(size.height);
-        expect(overlaps(r, play)).toBe(false);
-      }
+      await expect(star(page)).toBeHidden();
+      const r = (await card(page).boundingBox())!;
+      expect(r.y + r.height).toBeLessThanOrEqual(size.height);
+      expect(overlaps(r, play)).toBe(false);
+      expect(
+        overlaps(r, (await page.locator("#lobby-fighter").boundingBox())!),
+      ).toBe(false);
       await snap(page, info, `guide-card-${size.width}x${size.height}`);
 
       // The sheet: three steps, the first to act on.
@@ -95,12 +98,13 @@ for (const size of [
         "data-raid-boss",
         "grumblecrag",
       );
-      await page.locator(".rh-room .ui-close").click();
+      await leaveRaids(page);
 
-      // Hide: the Journey card is back.
+      // Hide: the Journey's star is back.
       await card(page).click();
       await page.locator("[data-guide-hide]").click();
-      await expect(card(page)).toHaveAttribute("data-lobby-action", "journey");
+      await expect(card(page)).toBeHidden();
+      await expect(star(page)).toHaveAttribute("data-lobby-action", "journey");
       await page.locator("[data-guide] .ui-close").click();
       await expect(page.locator("[data-guide]")).toHaveCount(0);
 
@@ -108,23 +112,64 @@ for (const size of [
       await page.reload();
       await page.waitForFunction(() => !!(window as any).__sock);
       await page.evaluate(() => (window as any).__sock.fire("connect"));
-      await expect(card(page)).toHaveAttribute("data-lobby-action", "journey");
+      await expect(star(page)).toHaveAttribute("data-lobby-action", "journey");
+      await expect(star(page)).toBeVisible();
       // ...and Settings → Help brings it back, nothing done yet.
       await page.click("#home-settings");
       await page.click('[data-settings-tab="help"]');
       await page.click("#settings-guide");
       await expect(page.locator("[data-guide]")).toBeVisible();
       await expect(page.locator(".guide-step.is-done")).toHaveCount(0);
-      await expect(card(page)).toHaveAttribute("data-lobby-action", "guide");
+      await expect(card(page)).toBeVisible();
       expect(errors).toEqual([]);
     } finally {
       await context.close();
     }
   });
 
-test("an older account keeps its Journey card", async ({ page }) => {
+test("an older account keeps its Journey star", async ({ page }) => {
   const errors = await openHub(page);
-  await expect(card(page)).toHaveAttribute("data-lobby-action", "journey");
-  await expect(card(page)).not.toContainText("Getting started");
+  await expect(star(page)).toHaveAttribute("data-lobby-action", "journey");
+  await expect(star(page)).toBeVisible();
+  await expect(card(page)).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+// In a party the stage needs the room: the guide's card steps aside and the
+// corner's star shows the guide instead, its flag and steps, and opens it.
+test("in a party, a new player's guide is the corner's star", async ({
+  page,
+}) => {
+  await newPlayer(page);
+  const errors = await openHub(page);
+  await page.evaluate(() =>
+    (window as any).__sock.fire("party", {
+      code: "PARTY9",
+      leader: "11111111-1111-4111-8111-111111111111",
+      members: [
+        {
+          id: "11111111-1111-4111-8111-111111111111",
+          name: "tester",
+          character: "voltkit",
+        },
+        {
+          id: "33333333-3333-4333-8333-333333333333",
+          name: "Pal",
+          character: "tidefin",
+        },
+      ],
+    }),
+  );
+  await expect(page.locator(".lobby-layer")).toHaveClass(/is-folded/);
+  await expect(card(page)).toBeHidden();
+  await expect(star(page)).toBeVisible();
+  await expect(star(page)).toHaveAttribute("data-lobby-action", "guide");
+  await expect(star(page)).toHaveText("0/3");
+  await expect(star(page)).toHaveAttribute(
+    "aria-label",
+    "Getting started · 0 of 3 · Play your first match",
+  );
+  await star(page).click();
+  await expect(page.locator("[data-guide]")).toBeVisible();
   expect(errors).toEqual([]);
 });

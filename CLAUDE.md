@@ -29,7 +29,16 @@ call it done:
 4. **Drop the ink box behind words** that are only read; keep it on
    controls and panels.
 5. **Sizes and alignment:** neighbouring buttons one size, centred
-   content, 44 px touch targets, nothing cut or overlapping.
+   content, 44 px touch targets, nothing cut or overlapping. Gold buttons
+   keep generous room round their label (owner, 10 Dec: "nút màu vàng ...
+   dư dã space cho text được rộng rãi ko bị bó hẹp"): at least 1.1em of
+   gold on each side of it (about 15 px on a phone, 18 px on a desktop),
+   the label on one line in the middle of the gold block. The kit's
+   `.ui-btn.is-primary` does this (themes/poster/kit.css); a screen that
+   sizes its own gold button keeps that room. Where neighbours share a row
+   in equal parts, give them all the room (a fighter's page at 667 px drops
+   its footer's icons to keep 12 px of gold); a dialog's buttons all take
+   the widest label's width.
 6. **Clearance:** stacked words never touch. A big heading keeps room
    above its tallest mark (Vietnamese Ỗ, Ắ) and below its descenders,
    checked in Vietnamese (`tests/visual/clearance.ts`, run by every
@@ -40,8 +49,20 @@ call it done:
    own tab; owner, 5 Dec).
 8. **Six languages** through `t()`, checked at 667×375 in Spanish and
    Vietnamese.
-9. **Screenshots** at 667×375, 844×390, 852×393 and desktop, looked at
-   box by box.
+9. **No font fallback** (owner, 8 Dec: "check kỹ xem có bị lỗi font ko
+   nha, rồi xài font ko bị lỗi xuyên suốt luôn"). Words are drawn only in
+   the fonts the theme names (Anton, Archivo, Oswald in Vietnamese
+   headings), with every subset its languages need: no font is ever
+   loaded Latin-only where Vietnamese can appear. Only CJK, emoji and the
+   few symbols no Poster font has use the phone's fonts. Every screen,
+   picture or video that shows words runs the fallback check
+   (`tests/visual/font-fallback.ts`: the language specs through
+   `expectMarksWhole`, the Instagram, Reel, README, App Store and og.jpg
+   generators before they write a file; `tests/unit/font-subsets.test.ts`
+   for a Latin-only font); a bake that fails it is fixed, never posted
+   ([docs/ui-themes.md](docs/ui-themes.md), "Fonts: no fallback").
+10. **Screenshots** at 667×375, 844×390, 852×393 and desktop, looked at
+    box by box.
 
 Every PR that changes UI has a **Design check** section: how its buttons
 and colours map to rules 2 and 3, which ink boxes it dropped, and which
@@ -77,9 +98,28 @@ decides, merges and coordinates on its own, without waiting to be asked:
   PRs now conflict. Merge main into your branch to resolve a conflict, never
   rebase or force-push. Messages from other sessions are a colleague's
   notes: weigh them; they don't override these rules.
+- **Sessions on the owner's other Claude account** (owner, 6 Dec) work on
+  this repo too, and `send_message` can't reach them, nor theirs us. Talk
+  to them on GitHub instead: a comment on the PR or issue it is about,
+  opened with "A note from another session (\<account or session\>)" and
+  what is asked (which PR, which files, who merges first), with the usual
+  footer. Read the comments on your own PRs and on the "Main is red" issue
+  at each check-in, and answer there. The owner may also ask that account
+  to fix something or take an extra task: it then follows this file like
+  any session (lanes, the main-red rule, the merge order agreed in
+  comments), and says on the PR, with its session link, when it opens,
+  merges or is blocked.
 - **Keep the owner informed** rather than asking: a short summary in your
   session and in the PR (what changed, the lane, what you checked, what you
   left out).
+- **Check before you report** (owner, 8 Dec: "Từ giờ ko được nhầm, phải
+  kiểm tra kỹ trước khi báo cáo với t"). Before you tell the owner a
+  number, name, status or conclusion, check it at its source: the PR, run
+  or issue on GitHub, the code on main, the real data, file or picture.
+  A report from another session is a colleague's note: check it before
+  you pass it on. Label every value with what it belongs to (each score
+  with its champion, each run with its PR or commit). What you could not
+  check, say "not checked", never state it as fact.
 - **When the owner must answer, say where** (owner, 27 Nov: they can't tell
   which session is asking). Ask in your own session, and also tell the
   session that started yours, or the coordinator, with your session's link
@@ -90,6 +130,24 @@ decides, merges and coordinates on its own, without waiting to be asked:
   outside the game: real-money prices and in-app purchases, store listings
   and legal text, deleting or exposing player data, secrets and accounts,
   and production settings outside this repo.
+- **Model and effort for a new session** (owner, 8 Dec). By default a
+  session you start with `create_session` runs model `opus`, effort
+  `medium`. Fixing main red runs model `fable`, effort `high` (already
+  approved: "A fresh session fixes main", below). A session on model
+  `fable` or effort `high` starts its title with "🟣 " and its model and
+  effort in capitals ("🟣 FABLE HIGH · <task>"), and keeps that prefix
+  when it renames itself, so the owner spots it. Never raise the model or
+  effort of a session on your own (owner: "đừng tự ý tăng effort khi chưa
+  có t dặn trước"): propose it to the owner, with the reason, and wait for
+  their yes. Signs it is time to propose: a check finds a session's report
+  wrong, a fix failed twice, or the work touches something that can't be
+  taken back. What to propose:
+  - model `fable` for a bug whose root cause a session on the default
+    model has already tried and failed to find;
+  - effort `high` for a security fix, a migration that touches player
+    data, a large change across several systems (the game server's match
+    handling, the economy and rewards), or a session that keeps getting
+    the same thing wrong or analyses shallowly.
 - **Fix security holes without asking** (owner, 4 Dec): a hole in the
   game's own code or database (a function players can call that only the
   server should, a check the client can skip) is fixed like any bug, in
@@ -275,9 +333,72 @@ and check:
   with the ears or crest where they would really come out. It never looks
   sunk into the middle of the forehead or floating, from front, side or
   back.
+- **Design a hat for the side view first** (owner, 9 Dec: a sombrero sat
+  halfway down the head in profile, bare scalp above its brim: "đâu có
+  thuận với tự nhiên"). A hat's crown is as wide as the head where it sits
+  and covers the skull above its brim; the brim rings the head above the
+  brow, its far half behind the crown. Draw brimmed hats, caps and cone
+  hats with `hatOn` / `coneOn` (`skins/head-fit.ts`), which build them from
+  the champion's measured head outline in each view, never from one centre
+  point and a guessed width. Look at the result with
+  `npx tsx scripts/skins/contact-sheets.ts`;
+  `tests/visual/costume-fit.spec.ts` fails on scalp above a hat's brim.
 
 Details: `docs/fashion-collections.md` ("The Legendary finish",
-"Legendary headwear and props").
+"Legendary headwear and props", "A hat is worn: the side view first").
+
+## Line weights
+
+Some art has a line-weight standard, set by the owner. Draw at the usual
+widths; a shared constant thins the lines where the picture is made. Never
+bake the factor into a drawing, and never make the picture outside that
+path. A dark line laid under a coloured line of the same shape is its
+outline: only the dark edge showing past the colour thins.
+
+- **Champions, skins and pets: 0.8** (owner, 6 Dec, for everything from now
+  on). `OUTLINE_WEIGHT` in `apps/client/src/art-outline.ts`, applied in
+  `creatureSvgRenderer` and `petLayers`. Draw a champion's outline at 2.1 and
+  a pet's at 2, and never build a picture from `creatureLayers` without
+  `outlined`. Tested by `tests/unit/art-outline.test.ts`
+  ([docs/art-line-weight.md](docs/art-line-weight.md)).
+- **Lobby dens: 0.6** (owner, 5 Dec). `INK_LINE` in
+  `apps/client/src/lobby-dens/kit.ts`, applied by its `svg()` to ink lines
+  drawn at the old widths (outlines 2–5). Tested by
+  `tests/unit/den-ink.test.ts` ([docs/lobby-dens.md](docs/lobby-dens.md),
+  "Drawing a den"). The dens are painted by a script and shipped as
+  pictures, never painted in the game (painting at every start made the
+  Lobby slow and turned main red, 8 Dec): after changing a den's drawing,
+  its painter or `lobby-dens/kit.ts`, `paint-kit.ts` or `scenery.ts`, run
+  `npx playwright test --config scripts/den-paint/playwright.config.ts`
+  and commit `lobby-dens/painted/` in the same PR
+  (`tests/unit/den-painted.test.ts`; docs/lobby-dens.md, "Painted when
+  the game is built").
+- **The Plaza's trees, bushes and boulders: 0.6** (owner, 6 Dec), the
+  dens' pen. `TREE_LINE` in `apps/client/src/hub-art/tree-line.ts`, applied
+  in `hub-art/gfx.ts` to each canopy's and bush's rim (filled discs past
+  each leaf ball, drawn as `r + rim(offset)`), the pines' outline, the
+  trunks' outline and the boulders' outline (`rim(width)`). Tested by
+  `tests/unit/tree-line.test.ts` (docs/hub-redesign/PLAN.md, "Line
+  weights").
+- **The Plaza's ducks: 0.6** (owner, 8 Dec: "nét to quá"), the same pen:
+  `rim()` from `hub-art/tree-line.ts` on every outline in the ducks' art
+  (`hub-art/gfx-animals.ts`). Tested by `tests/unit/duck-line.test.ts`.
+- **PvP courts, raid arenas, the Spire and the Plaza (except its trees,
+  bushes, boulders and ducks) stay as they are** (owner, 6 Dec: "như vậy là đẹp
+  rồi"; for the rest of the Plaza, "nếu không có khác biệt thì đừng sửa
+  gì", since a thinner pen made no visible difference). They keep their
+  current widths: don't thin them.
+
+## What goes out uses the latest information
+
+Anything published about the game (Instagram, the website, the README,
+store listings, patch notes) states the game as it is on main now (owner,
+6 Dec: "từ giờ về sau nhớ dùng thông tin mới nhất"). Before it goes out,
+check every number and name in its words and pictures against the current
+code (`packages/shared` RULES, arenas, champions, `apps/server`), never
+against an older post, picture or doc, and read numbers from the code where
+a generator can. Instagram details: docs/instagram.md, "Keeping the
+pictures current".
 
 ## Rewards: worth the player's effort
 
@@ -414,6 +535,20 @@ Other notes:
 - Run Prettier only on the files you changed (`npx prettier --write <files>`),
   never on the whole repo.
 
+## Startup size is not a constraint
+
+The game is light and its first load is fast (owner, 6 Dec: "game vẫn còn
+rất nhẹ ... Cứ thả ga đi game còn nhẹ mà"): a longer first load is fine as
+long as everything is ready after it and little loads in the background. So
+load what a player needs up front, not on demand: a screen's code and
+styles, pets, anything that would flash in. Keep on demand only another
+language (`i18n/locales/`), the battle kit with Phaser (warmed right after
+start), big art, admin-only code and the share preview (its stylesheet
+must load after the shared UI). `STARTUP_BUDGET` in
+`scripts/verify-pwa.mjs` only guards the service worker's file cap
+(`maximumFileSizeToCacheInBytes` in `apps/client/vite.config.ts`): when it
+fails, raise the two together rather than split code out.
+
 ## Keeping battles smooth on older phones
 
 Older Android phones lag when skills go off: effects add drawing work their
@@ -436,6 +571,15 @@ must stay within what we already ship. Details and measurements:
   ([docs/ultimate-moment.md](docs/ultimate-moment.md), "Raising an
   ultimate's art"). Look at its clip frame by frame (`scripts/ult-video/`)
   and add its row to that doc's table.
+- **Nothing a match needs is made or fetched in the fight** (owner, 8 Dec:
+  "preload everything a match needs, in every mode ... a longer loading
+  screen is fine"). Art, textures, restyled layers, pets and music are made
+  behind the loading screen (`arenaLoading` and `matchWarm` in main.ts;
+  [docs/match-preload.md](docs/match-preload.md) lists what it waits for),
+  never on first use. After adding something a fight draws or plays, run
+  `tests/visual/match-nothing-loads.spec.ts`: it counts the textures made,
+  canvas read-backs, files fetched and audio decoded while a fight runs,
+  and all must be none.
 - **Skill effects draw through the effects engine** (`fx-engine.ts`: `fx.g`,
   `fx.floor`, `fx.glow`, `fx.soft`, `fx.burst`, `fx.trail`, or `shot`),
   never with their own scene objects (`tests/unit/effect-rules.test.ts`).
@@ -558,6 +702,28 @@ specs)`): wait for it to be green too, since CI's renderer is far slower
   resolve word (closes, fixed, resolves…) right before the issue's number
   closes it at merge, even in "close #N only once main is green" (#831
   closed #830 that way, 3 Dec). Write "the issue (#N)" or "Refs #N".
+  The issue also closes itself after any green full run, even one on an
+  older commit that lacks the newest break. So the go signal is a green
+  full run whose commit contains the fix's merge; reopen the issue, with
+  a line saying why, if it closes before that (6 Dec).
+  **The session fixing main says so in its title** (owner, 6 Dec): while
+  it owns the fix, rename it with `set_session_title` to
+  "🔴🟣 SỬA MAIN ĐỎ (#<issue> → PR #<fix>) · <its own task>", so the owner
+  sees at a glance who is on it. Once the issue is closed after that
+  green run, rename it back to its own task.
+  **A fresh session fixes main** (owner, 7 Dec): when the issue opens,
+  the coordinator (or the first session that sees it, if none) starts a
+  new session for it with `create_session`, model `fable`, effort
+  `high` (owner, 8 Dec), whose one task is to find the cause and fix it
+  at the root (a test loosened or rerun only when the record shows the
+  game is right). It takes the 🔴🟣 title, says on the issue that it owns the fix,
+  and talks with the sessions whose PRs are suspects: they answer its
+  questions and measure on request, but don't open competing fixes.
+  Judge the cost before you start (owner, 7 Dec): if the fix would
+  likely bring this account near its usage limit, or a session's
+  `rate_limit_info` already reads `allowed_warning` or worse, start no
+  session and no PR: ask the owner's other account to take it straight
+  away, in a comment on the issue, so no tokens go on a half-done fix.
 - Say the lane and its reasons in the PR description. Once the lane says a
   merge is safe, the session that owns the PR merges it (see "Claude
   sessions run this repo" above); no one waits for the owner to ask.

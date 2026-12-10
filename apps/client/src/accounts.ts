@@ -333,6 +333,8 @@ type Hooks = {
   ) => void;
   /** Start a Spire climb (from your party's checkpoint, checked by the server). */
   startSpire?: (options: { solo?: boolean; returnTab?: SpireTab }) => void;
+  /** PLAY's mode screen on a tab: Back from Raids opened from there. */
+  playModes?: (tab: "solo" | "party") => void;
   /** Your Lobby party for the raid seats, and whether you can start. */
   raidParty?: () => {
     party: RaidSeat[];
@@ -455,6 +457,16 @@ export class AccountUI {
    * Undefined until loaded (or before the dens' migration): the default.
    */
   dens: DenState | undefined;
+  /**
+   * The den the server has: `dens.den` moves the moment you choose one
+   * (chooseDen shows it without waiting), this once the server has said
+   * yes. What your party is told follows this one (main.ts syncParty):
+   * the server reads your den from your account.
+   */
+  denSaved: DenId | undefined;
+  /** Den choices on their way to the server, in the order you made them. */
+  private denAsks: Promise<unknown> = Promise.resolve();
+  private denAsked = 0;
   #savedFighter: string | null | undefined = undefined;
   /** The fighter the account has saved (undefined until asked, null: none). */
   private get savedFighter() {
@@ -654,6 +666,7 @@ export class AccountUI {
       this.economy = undefined;
       this.savedFighter = undefined;
       this.dens = undefined;
+      this.denSaved = undefined;
       this.avatar = null;
       this.blocked = [];
       this.fromCopy = false;
@@ -868,7 +881,7 @@ export class AccountUI {
       this.loadRanks("friends", accountId),
       // Every den's drawing: the Lobby stands in one, and a den chosen in
       // the picker shows and moves at once.
-      preloadDens(),
+      preloadDens(this.dens?.den),
       // Every font, so no screen draws its words in a stand-in first.
       warmFonts(),
       // The screens whose code loads on demand.
@@ -1032,19 +1045,52 @@ export class AccountUI {
       const dens = denStateOf(await this.api("/api/account/dens"));
       if (version !== this.generation) return;
       this.dens = dens;
+      this.denSaved = dens.den;
       this.hooks.onChange();
     } catch {
       // Before the dens' migration: the default den.
     }
   }
-  /** Stand in a den you may use; the server checks and answers with your dens. */
+  /**
+   * Stand in a den you may use. It shows at once (owner, 9 Dec: switching
+   * dens had a delay: the stage waited for the server's answer, a trip to
+   * the server and on to the database); the server checks and answers with
+   * your dens behind it. Refused or unreachable: back to the den the
+   * server has, and the error is yours to show. Quick choices go to the
+   * server in the order you made them, and only the last one's answer
+   * moves the stage.
+   */
   async chooseDen(den: DenId) {
     const account = this.account?.id;
-    const dens = denStateOf(await this.api("/api/account/den", { den }));
-    if (this.account?.id !== account) return dens;
-    this.dens = dens;
-    this.hooks.onChange();
-    return dens;
+    const ask = ++this.denAsked;
+    if (this.dens && this.dens.den !== den) {
+      this.dens = { ...this.dens, den };
+      this.hooks.onChange();
+    }
+    const sent = this.denAsks.then(() => this.api("/api/account/den", { den }));
+    this.denAsks = sent.catch(() => {});
+    try {
+      const dens = denStateOf(await sent);
+      if (this.account?.id !== account) return dens;
+      this.denSaved = dens.den;
+      // A newer choice is on its way: its answer is the one that counts.
+      if (ask === this.denAsked) this.dens = dens;
+      // Also when nothing moved here: your party is told now (syncParty).
+      this.hooks.onChange();
+      return dens;
+    } catch (error) {
+      if (
+        this.account?.id === account &&
+        ask === this.denAsked &&
+        this.dens &&
+        this.denSaved &&
+        this.dens.den !== this.denSaved
+      ) {
+        this.dens = { ...this.dens, den: this.denSaved };
+        this.hooks.onChange();
+      }
+      throw error;
+    }
   }
   /** Buy a den for coins: the server sets the price and checks the balance. */
   async buyDen(den: DenId) {
@@ -1055,6 +1101,7 @@ export class AccountUI {
     const dens = denStateOf(result);
     if (this.account?.id !== account) return dens;
     this.dens = dens;
+    this.denSaved = dens.den;
     if (this.economy && typeof result.balance === "number")
       this.economy = { ...this.economy, balance: result.balance };
     this.renderNav();
@@ -1408,7 +1455,7 @@ export class AccountUI {
     if (host) {
       host.innerHTML = html;
       // The welcome screen's art follows the form's height (themes/poster/
-      // onboarding.css: Voltkit stays clear of the BETA tag above it).
+      // onboarding.css: Voltkit stays clear of the heading above it).
       host.parentElement?.setAttribute("data-auth-mode", mode);
     } else this.hooks.openDialog(html);
     document
@@ -1590,6 +1637,8 @@ export class AccountUI {
   }
   /** The open Raids panel, if any (UI remodel step 5). */
   private raidScreen?: RaidScreen;
+  /** The PLAY tab Raids was opened from (Back goes to it). */
+  private raidPlayTab: "solo" | "party" = "solo";
   private raidProgress: RaidProgress | null = null;
   private raidProblem = "";
   private raidLoading = false;
@@ -1625,6 +1674,8 @@ export class AccountUI {
     boss?: RaidBossId,
     tab?: RaidTab,
     spire?: SpireTab,
+    /** The PLAY tab it came from: the page's Solo | Party starts there. */
+    play?: "solo" | "party",
     instant = false,
   ) {
     if (!this.ensurePlayer()) return;
@@ -1636,6 +1687,11 @@ export class AccountUI {
     const { openRaids } = this.raidHall ?? (await this.loadRaids());
     if (this.account?.id !== accountId) return;
     if (this.raidScreen?.isOpen) {
+      if (play) {
+        this.raidScreen.view.play = play;
+        this.raidScreen.view.leave = "play";
+        this.raidPlayTab = play;
+      }
       if (spire) this.raidScreen.showSpire(spire);
       else this.raidScreen.show(boss, tab);
     } else {
@@ -1643,6 +1699,7 @@ export class AccountUI {
       // what is old.
       this.raidLoading = !this.raidProgress;
       this.raidProblem = "";
+      this.raidPlayTab = play ?? "solo";
       this.raidScreen = openRaids(
         {
           data: () => {
@@ -1669,18 +1726,16 @@ export class AccountUI {
           },
           start: (id, options) => this.hooks.startRaid?.(id, options),
           startSpire: (options) => this.hooks.startSpire?.(options),
-          invite: (id) =>
-            this.hooks.inviteToParty?.(id) ??
-            Promise.resolve({
-              ok: false,
-              error: t("welcome.party.unavailable"),
-            }),
           friends: () => void this.showFriends(),
           wardrobe: () => void this.showWardrobe(),
           onSpire: () => this.noteSpireSeen(),
+          // Back out of Raids opened from PLAY: PLAY again, on its tab.
+          onLeave: (to) => {
+            if (to === "play") this.hooks.playModes?.(this.raidPlayTab);
+          },
           onClose: () => (this.raidScreen = undefined),
         },
-        { boss, tab, spire, instant },
+        { boss, tab, spire, play, instant, leave: play ? "play" : "lobby" },
       );
     }
     const screen = this.raidScreen;

@@ -74,9 +74,12 @@ import {
   plazaClear,
   plazaCollide,
   plazaDash,
+  plazaDashWay,
   plazaJump,
   plazaPairOf,
   plazaStep,
+  plazaStick,
+  PLAZA_STEP_MS,
   trackPoint,
   segmentDistance,
   trackPolar,
@@ -84,11 +87,8 @@ import {
   PLAZA_GIFT,
   plazaThanksCoins,
 } from "../../../../packages/shared/src/plaza";
-import {
-  fountainBasin,
-  fountainTiers,
-  waterOf as fountainWater,
-} from "./plaza-fountain-art";
+import { fountainBasin, fountainTiers } from "./plaza-fountain-art";
+import { drawFountainLive } from "./plaza-fountain-water";
 import { ledGlass, ledRig, ledShade, ledWords } from "./plaza-stage-art";
 import { lilyPad, pondWater } from "./plaza-pond-art";
 import { flowerArch, signWords } from "./plaza-props-art";
@@ -127,8 +127,19 @@ import {
   pictureName,
 } from "./plaza-album";
 import { bakeSprite, bakeView } from "./plaza-sprite";
-import { drawPlazaRig, plazaRig, plazaRigsRunning } from "./plaza-rig";
-import { EMOTE_MOVES, PAIR_STEP, emotePose } from "./plaza-emote-moves";
+import {
+  drawPlazaRig,
+  plazaRig,
+  plazaRigsRunning,
+  plazaRigsWait,
+} from "./plaza-rig";
+import {
+  EMOTE_MOVES,
+  PAIR_STEP,
+  emotePose,
+  restPose,
+} from "./plaza-emote-moves";
+import { gaitPose } from "./plaza-gait";
 import { stepPlazaView } from "./plaza-view";
 import {
   PLAY_OF_DAY,
@@ -167,10 +178,12 @@ import {
   petTrickForPair,
 } from "./plaza-pets";
 import { petBadge, petLine } from "../pets/pet-badge";
+import { PET_MOVES } from "../pets/pet-rig";
 import { createFightView } from "./plaza-fight-view";
 import { plazaPath } from "./plaza-path";
 import { mapFrac, mapPinsHtml, paintPlazaMap } from "./plaza-map";
 import { PlazaPrediction } from "./plaza-predict";
+import { PlazaStepClock } from "./plaza-step-clock";
 import { BallPrediction, ServerClock, SnapTrack } from "./plaza-net";
 import {
   PlazaGifts,
@@ -215,6 +228,7 @@ import {
   liveDrawables,
   paintVerge,
 } from "./plaza-surround-art";
+import { canvasBody, canvasDisplay } from "../canvas-fonts";
 
 const esc = (s) =>
   String(s).replace(
@@ -920,7 +934,7 @@ export function openPlaza(options) {
       }
     {
       // Lane numbers just past the start line, and arrows the way you run.
-      g.font = "800 22px 'Barlow Condensed', sans-serif";
+      g.font = `400 22px ${canvasDisplay()}`;
       g.textAlign = "center";
       g.textBaseline = "middle";
       g.fillStyle = "rgba(255,245,234,.85)";
@@ -993,7 +1007,7 @@ export function openPlaza(options) {
     const trackRoom = fitText(
       g,
       trackWords,
-      (s) => `800 ${s}px 'Barlow Condensed', sans-serif`,
+      (s) => `400 ${s}px ${canvasDisplay()}`,
       50,
       34,
       TRACK.ri[0] * 1.5,
@@ -1443,6 +1457,21 @@ export function openPlaza(options) {
     dance: 0,
     buff: 0,
   });
+  /**
+   * You, as stepped: whole steps of PLAZA_STEP_MS on the grid the server
+   * steps its copy of you on (plaza-step-clock.ts), so both run the very
+   * same steps. Everything that moves you writes here. `P` is this body as
+   * drawn, at the frame's own moment: the part of a step still to come is
+   * stepped on P alone, afresh each frame (showBody), so you glide between
+   * steps. Everything that looks at you reads P.
+   */
+  const C = plazaBody(P.x, P.y);
+  const BODY = Object.keys(C);
+  const showBody = () => {
+    for (const k of BODY) P[k] = C[k];
+    const rest = steps.rest;
+    if (rest > 1e-6) plazaStep(P, plazaStick(sent.x, sent.y), rest);
+  };
   let meId = 0;
   /** Everyone else in view: profile id → body (smoothed toward the server). */
   const others = new Map();
@@ -1454,6 +1483,10 @@ export function openPlaza(options) {
   /** Who draws a skin's ambient particles this frame (pickFullFx). */
   const FULL_FX_NEAREST = 5;
   let fullFx = new Set();
+  /** Who walks and breathes on their rig this frame (gaitMove): you and
+   *  the nearest five, on Low the nearest two; the rest bob as sprites. */
+  const GAIT_NEAREST_LOW = 2;
+  let gaitSet = new Set();
   function pickFullFx() {
     const near = [...others.values()]
       .map((b) => [Math.hypot(b.x - P.x, b.y - P.y), b])
@@ -1461,6 +1494,7 @@ export function openPlaza(options) {
       .slice(0, FULL_FX_NEAREST)
       .map((e) => e[1]);
     fullFx = new Set([P, ...near]);
+    gaitSet = low ? new Set([P, ...near.slice(0, GAIT_NEAREST_LOW)]) : fullFx;
   }
   /**
    * Titles over heads never pile up (owner, 22 Nov: nothing overlaps):
@@ -1502,14 +1536,27 @@ export function openPlaza(options) {
   /** The server's latest position for you, to correct the prediction. */
   let srv = null;
   /** Your sticks, jumps and dashes go out numbered and timed on this clock
-   * (ms of steps run), and the server's position is compared with where
+   * (real ms: the steps run and the time that passed with none,
+   * plaza-step-clock.ts), and the server's position is compared with where
    * you were that long after (plaza-predict.ts). */
   const predict = new PlazaPrediction();
-  let stepClock = 0;
-  /** Number and time the next stick, jump or dash: from where the next step starts. */
+  const steps = new PlazaStepClock();
+  /** Number and time the next stick, jump or dash: from where the next
+   * step starts (the grid, PLAZA_STEP_MS: the server plays it from the same
+   * step). */
   const stamp = () => {
-    const t = Math.round(stepClock);
+    const t = steps.core;
     return { s: predict.send(t), t };
+  };
+  /** How far the server's corrections have moved you this visit (px, tests). */
+  let corrected = 0;
+  /** The server has you too far off to ease there: go to its spot. */
+  const goIfFar = (r) => {
+    if (!r?.snap) return;
+    corrected += Math.hypot(r.x - C.x, r.y - C.y);
+    predict.shift(r.x - C.x, r.y - C.y);
+    C.x = r.x;
+    C.y = r.y;
   };
   /** Server clock: Date.now() + offset. */
   let offset = 0;
@@ -2300,14 +2347,25 @@ export function openPlaza(options) {
           w.y < p.y + 10,
       );
     if (pet) {
-      pet.play(TAP_TRICKS[tapTrick++ % TAP_TRICKS.length]);
+      // Its own species' moves (pets/pet-rig.ts PET_MOVES): a Quillpup
+      // curls into a ball, a Shellkin tucks into its shell.
+      const taps = PET_MOVES[pet.skin.species].tap;
+      pet.play(taps[tapTrick++ % taps.length]);
       pet.tagT = PET_TAG_SECONDS;
       burst(pet.x, pet.y, 46, "✦", low ? 2 : 5, "#ffe27a", 0.5);
       return;
     }
-    const who = [...others.values()].find(
-      (b) => Math.abs(b.x - w.x) < 40 && w.y > b.y - b.z - 84 && w.y < b.y + 12,
-    );
+    // Of those standing close together, the one the tap is nearest (the
+    // middle of their body): it used to be whoever came to the Plaza
+    // first, so a townsperson strolling by took a tap on the player next
+    // to them.
+    const near = (b) => Math.hypot(b.x - w.x, b.y - b.z - 36 - w.y);
+    const who = [...others.values()]
+      .filter(
+        (b) =>
+          Math.abs(b.x - w.x) < 40 && w.y > b.y - b.z - 84 && w.y < b.y + 12,
+      )
+      .sort((a, b) => near(a) - near(b))[0];
     if (who) {
       // A finger's tap opens the card under it, and the browser's click
       // for that tap comes after: it pressed whatever button of the card
@@ -2347,8 +2405,7 @@ export function openPlaza(options) {
     for (const b of list) b.petRig = !near || near.has(b);
     return list;
   }
-  /** What a tapped pet does, in turn. */
-  const TAP_TRICKS = ["hop", "spin", "cheer", "giggle"];
+  /** Taps so far: a tapped pet does its species' tap moves in turn (never a spin). */
   let tapTrick = 0;
   /** The rest of the way after `target`, and where it ends. */
   const MOVE_KEYS = [
@@ -2613,6 +2670,16 @@ export function openPlaza(options) {
     if (document.hidden) {
       joyReset();
       keys.clear();
+      // The stop goes out now: no frame runs while the page is hidden, and
+      // the server walked you on with the stick it had (into a wall, for as
+      // long as the tab was away) and jumped you there when you came back.
+      // (A computer's tab: a phone closes its connection when it leaves,
+      // background-exit.ts.) A Go walk carries on from where you stand.
+      if (!arrive && (sent.x || sent.y)) {
+        socket.emit("plaza-input", { dx: 0, dy: 0, ...stamp() });
+        sent = { x: 0, y: 0 };
+        sentAt = performance.now();
+      }
     }
   };
   addEventListener("pointermove", joyMove, true);
@@ -2623,17 +2690,36 @@ export function openPlaza(options) {
   document.addEventListener("visibilitychange", onHidden);
 
   /* ---------- actions: predicted here, decided by the server ---------- */
+  /**
+   * A jump or dash asked for since the last frame. It starts in the next
+   * frame's own steps, after the catch-up, and is stamped there, as the
+   * stick is (step, `startAsked`). Started and stamped at the key press,
+   * it began on the clock as of the frame before, and when the frame the
+   * press fell in ran past a second the browser stepped it that much late
+   * (the time past a second goes on the clock first,
+   * plaza-step-clock.ts): the server's dash was eased in on top of your
+   * own, a second dash length on, and then taken back (9 Dec: with the
+   * press in a 1.3 s frame you were drawn out to 222 px and slid back to
+   * 122).
+   */
+  const asked = { jump: false, dash: false };
   function jump() {
-    if (plazaJump(P)) socket.emit("plaza-jump", stamp());
+    asked.jump = true;
   }
   function dash() {
-    // Send the way you dashed: the server's last stick can be a step old.
-    if (plazaDash(P))
-      socket.emit("plaza-dash", {
-        dx: Math.round(P.dashX * 1000) / 1000,
-        dy: Math.round(P.dashY * 1000) / 1000,
-        ...stamp(),
-      });
+    asked.dash = true;
+  }
+  /** Start what was asked for, at the step the frame has reached. */
+  function startAsked() {
+    if (asked.jump && plazaJump(C)) socket.emit("plaza-jump", stamp());
+    if (asked.dash) {
+      // Send the way you dash (the server's last stick can be a step old),
+      // and dash the way you send: to the last decimal the server's way.
+      const way = plazaDashWay(C);
+      if (plazaDash(C, plazaStick(way.x, way.y)))
+        socket.emit("plaza-dash", { dx: way.x, dy: way.y, ...stamp() });
+    }
+    asked.jump = asked.dash = false;
   }
   let emoteAt = 0;
   function emote(e) {
@@ -2665,7 +2751,8 @@ export function openPlaza(options) {
     b.emoteT = PLAZA.emoteSeconds;
     // An emote with a move plays on the fighter's parts (plaza-rig.ts),
     // painted the first time this look emotes.
-    if (EMOTE_MOVES[e]) b.rig = plazaRig(b.character, b.skin, b.colour);
+    if (EMOTE_MOVES[e])
+      b.rig = plazaRig(b.character, b.skin, b.colour, "down", true);
     // Their pet joins in (plaza-pets.ts): a hop for a wave, hearts for a
     // heart, a giggle, a dance as long as theirs, a cheer for the rest.
     b.pet?.play(petTrickFor(e), e === "💃" ? PLAZA.emoteSeconds : undefined);
@@ -2683,7 +2770,8 @@ export function openPlaza(options) {
     b.pairKind = pair.id;
     b.pairT = PLAZA_PAIR.playSeconds;
     b.partner = null;
-    if (EMOTE_MOVES[pair.id]) b.rig = plazaRig(b.character, b.skin, b.colour);
+    if (EMOTE_MOVES[pair.id])
+      b.rig = plazaRig(b.character, b.skin, b.colour, "down", true);
     b.emote = pair.icon;
     b.emoteT = PLAZA_PAIR.playSeconds;
     b.dance = pair.id === "dance" ? PLAZA_PAIR.playSeconds : 0;
@@ -2883,8 +2971,9 @@ export function openPlaza(options) {
     hideCard();
     showQuests(false);
     fishing.enter();
-    // Out to the end of the dock (PLAZA_DOCK), as the camera comes in, so
-    // you fish from its planks rather than from wherever you pressed Fish.
+    // Out onto the dock, a little past its middle (PLAZA_DOCK.stand), as
+    // the camera comes in, so you fish from its planks rather than from wherever you
+    // pressed Fish.
     const S = PLAZA_DOCK.stand;
     if (Math.hypot(P.x - S.x, P.y - S.y) > 6) walkTo({ x: S.x, y: S.y });
     toDock = true;
@@ -3219,7 +3308,14 @@ export function openPlaza(options) {
       bobaBusy = false;
       if (err) return pzToast(t("plaza.boba.failed"));
       if (!r?.ok) return pzToast(r?.error ?? t("plaza.boba.closed"));
-      P.boost = PLAZA.boba.seconds;
+      // The server's cup is a network trip older than this answer, in your
+      // own timeline (net.lag): yours runs out when its does. Counted from
+      // now, you ran on at Boba speed that much longer than the server's
+      // copy of you, and it drew you back when the drink ended.
+      C.boost = P.boost = Math.max(
+        0,
+        PLAZA.boba.seconds - (net.lag ?? 0) / 1000,
+      );
       burst(P.x, P.y, 60, "⚡", 10, "#ffd84a");
       pzToast(t("plaza.boba.done", { s: PLAZA.boba.seconds }));
     });
@@ -3495,6 +3591,10 @@ export function openPlaza(options) {
   });
 
   /* ---------- your movement ---------- */
+  /** The walk's last stretch, as time at full speed (ms): its stop is
+   *  stamped ahead (`arrive`), well inside what the server holds an input
+   *  for (PLAZA_INPUT.holdMs, 400) with room for a network's jitter. */
+  const ARRIVE_MS = 250;
   /** How long the last frame really took (s, up to 5): the next is likely
    *  as long, and the stick you send now is played that long, by the
    *  server too (it plays real time; your step is capped at 1 s). */
@@ -3507,7 +3607,26 @@ export function openPlaza(options) {
     x: 0,
     y: 0,
   };
+  /**
+   * The walk's arrival, stamped ahead (#1026): within ARRIVE_MS of the end
+   * of a walk, the stick goes out at full speed with a stop stamped for the
+   * moment you reach the end, and you stop at that moment, as the server
+   * does. A stick sized to arrive within the last frame was held for the
+   * whole next one, by the browser and the server alike, so after a long
+   * frame (CI's renderer, a slow phone) both walked past the end and back:
+   * the dock walk swung 20-60 px off the dock's end. Until that moment no
+   * other stick goes out; what you press meanwhile is sent stamped for it
+   * (`next`), so the server plays it when you do.
+   */
+  let arrive: {
+    at: number;
+    target: unknown;
+    next: { x: number; y: number };
+  } | null = null;
+  /** This frame's walk is on its last stretch (set by inputDir). */
+  let approach: { d: number } | null = null;
   function inputDir() {
+    approach = null;
     let x = 0,
       y = 0;
     if (keys.has("a") || keys.has("arrowleft")) x--;
@@ -3517,6 +3636,22 @@ export function openPlaza(options) {
     if (Number.isFinite(joy.x) && Number.isFinite(joy.y)) {
       x += joy.x;
       y += joy.y;
+    }
+    if (arrive) {
+      // Pressed while the arrival is due: played from that moment.
+      const m = Math.hypot(x, y),
+        nx = Math.round((m > 1 ? x / m : x) * 100) / 100,
+        ny = Math.round((m > 1 ? y / m : y) * 100) / 100;
+      if (nx !== arrive.next.x || ny !== arrive.next.y) {
+        arrive.next = { x: nx, y: ny };
+        socket.emit("plaza-input", {
+          dx: nx,
+          dy: ny,
+          s: predict.send(arrive.at),
+          t: arrive.at,
+        });
+      }
+      return { ...sent };
     }
     if (!target) route = [];
     // A walk that ended away from where it was going (walkGoal): again,
@@ -3528,10 +3663,10 @@ export function openPlaza(options) {
       !y &&
       !target &&
       walkGoal &&
-      P.speed < 1 &&
-      (!srv || Math.hypot(srv.x - P.x, srv.y - P.y) < 4)
+      C.speed < 1 &&
+      (!srv || Math.hypot(srv.x - C.x, srv.y - C.y) < 4)
     ) {
-      const far = Math.hypot(P.x - walkGoal.x, P.y - walkGoal.y) > 12;
+      const far = Math.hypot(C.x - walkGoal.x, C.y - walkGoal.y) > 12;
       if (far && walkAgain < 2) {
         walkAgain++;
         walkTo(walkGoal, false, true);
@@ -3552,9 +3687,26 @@ export function openPlaza(options) {
     // same frame: the stick used to be still for the frame that reached a
     // turn, which a slow device held for a second or more (#791).
     for (let hop = 0; hop < 4 && !x && !y && target; hop++) {
-      const dx = target.x - P.x,
-        dy = target.y - P.y,
+      // From where you are stepped to (C): the walk's sticks and its stop
+      // are counted in whole steps from there.
+      const dx = target.x - C.x,
+        dy = target.y - C.y,
         d = Math.hypot(dx, dy);
+      // The last stretch: full speed, and a stop stamped for the moment you
+      // get there (`arrive`, sent with the stick in the frame loop).
+      const speed = PLAZA.speed * (C.boost > 0 ? PLAZA.boba.speed : 1);
+      if (
+        !route.length &&
+        d >= 0.5 &&
+        d <= (speed * ARRIVE_MS) / 1000 &&
+        P.stuckT <= 0.12 &&
+        C.dash <= 0
+      ) {
+        approach = { d };
+        x = dx / d;
+        y = dy / d;
+        break;
+      }
       // Walked past the end of the way: since last frame you went toward
       // it, and now it is behind you. On a slow device one long frame can
       // carry you past it (the stick is held for the whole frame), and
@@ -3563,12 +3715,12 @@ export function openPlaza(options) {
       // Stop where you came to instead.
       const prev = endGap.to === target ? { x: endGap.x, y: endGap.y } : null;
       endGap.to = target;
-      endGap.x = P.x;
-      endGap.y = P.y;
+      endGap.x = C.x;
+      endGap.y = C.y;
       let passed = false;
       if (prev && !route.length && d < 48) {
-        const mx = P.x - prev.x,
-          my = P.y - prev.y;
+        const mx = C.x - prev.x,
+          my = C.y - prev.y;
         passed =
           mx * (target.x - prev.x) + my * (target.y - prev.y) > 0 &&
           mx * dx + my * dy < 0;
@@ -3589,7 +3741,7 @@ export function openPlaza(options) {
         // frames a second or more apart swung you past and back for good
         // (#791). At 60 fps that is the last few px, and unseen.
         const reach =
-            PLAZA.speed * (P.boost > 0 ? PLAZA.boba.speed : 1) * frameDt,
+            PLAZA.speed * (C.boost > 0 ? PLAZA.boba.speed : 1) * frameDt,
           k = 2 * reach > d ? d / (2 * reach) : 1;
         steerK = k;
         x = (dx / d) * k;
@@ -3609,6 +3761,7 @@ export function openPlaza(options) {
    *  the same sticks at the same moments, walks you the same way. */
   let sent = { x: 0, y: 0 },
     sentAt = 0;
+  /** Returns whether `dir` is the stick in effect (sent now or before). */
   function sendInput(dir, now) {
     const x = Math.round(dir.x * 100) / 100,
       y = Math.round(dir.y * 100) / 100,
@@ -3617,7 +3770,23 @@ export function openPlaza(options) {
       socket.emit("plaza-input", { dx: x, dy: y, ...stamp() });
       sent = { x, y };
       sentAt = now;
+      return true;
     }
+    return !changed;
+  }
+  /** Schedule the walk's stop for when its last stretch ends (`arrive`). */
+  function scheduleArrival() {
+    // As far as you walk with it: a stick's length counts up to 1 (run).
+    const m = Math.min(1, Math.hypot(sent.x, sent.y));
+    if (!approach || !target || m < 0.5) return;
+    // In whole steps from the one the stick starts with (PLAZA_STEP_MS).
+    const speed = PLAZA.speed * (C.boost > 0 ? PLAZA.boba.speed : 1) * m,
+      at =
+        steps.core +
+        Math.round(((approach.d / speed) * 1000) / PLAZA_STEP_MS) *
+          PLAZA_STEP_MS;
+    arrive = { at, target, next: { x: 0, y: 0 } };
+    socket.emit("plaza-input", { dx: 0, dy: 0, s: predict.send(at), t: at });
   }
 
   /** Set markup only when it changed, and then only the part that did
@@ -3684,7 +3853,7 @@ export function openPlaza(options) {
     offset = s.now - Date.now();
     net.clock.sample(s.now, performance.now());
     {
-      const lag = predict.lag(s.ack, stepClock);
+      const lag = predict.lag(s.ack, steps.now);
       if (lag !== undefined && lag < 1500) net.lag = lag;
     }
     score = s.score;
@@ -3730,17 +3899,10 @@ export function openPlaza(options) {
       if (id === s.me) {
         stateMeAt = performance.now();
         srv = { x, y, flags };
-        if (s.ack) {
-          const r = predict.server(srv, s.ack, P);
-          // Too far to ease (a new spot on joining, a lost stream): go there.
-          if (r.snap) {
-            predict.shift(x - P.x, y - P.y);
-            P.x = x;
-            P.y = y;
-          }
-        }
+        // Too far to ease (a new spot on joining, a lost stream): go there.
+        if (s.ack) goIfFar(predict.server(srv, s.ack, C));
         srv.acked = !!s.ack;
-        if (!(flags & PLAZA_FLAG.boost)) P.boost = 0;
+        if (!(flags & PLAZA_FLAG.boost)) C.boost = 0;
         continue;
       }
       const p = profiles.get(id);
@@ -3969,144 +4131,21 @@ export function openPlaza(options) {
   }
   /** A lamp's head above its foot (the lamp sprite, scaled). */
   const LAMP_HEAD = 78 * PLAZA_SCALE.lamp;
-  /** Coins on the fountain's bottom (round its centre, off the column). */
-  const FOUNT_COINS = Array.from({ length: 16 }, (_, k) => {
-    const a = k * 2.399,
-      r = 0.42 + ((k * 37) % 50) / 100;
-    return [Math.cos(a) * 96 * r, 2 + Math.sin(a) * 50 * r, k];
-  });
   function drawFountain(g, time) {
-    // The stonework is baked (plaza-fountain-art.ts); only the water moves.
-    // As big as bodies keep clear of (PLAZA_FOUNTAIN, PLAZA_OBSTACLES).
-    const { x, y } = FOUNT,
-      wr = fountainWater(FOUNT);
+    // The stonework is baked (plaza-fountain-art.ts); the water, the jet
+    // and the gem move round it (plaza-fountain-water.ts). As big as bodies
+    // keep clear of (PLAZA_FOUNTAIN, PLAZA_OBSTACLES).
+    const { x, y } = FOUNT;
     GFX.blit(g, fountainBasin(FOUNT), x, y);
-    g.save();
-    g.beginPath();
-    g.ellipse(x, y + wr.dy, wr.rx, wr.ry, 0, 0, 7);
-    g.clip();
-    // Coins on the bottom, a few catching the light in turn.
-    for (const [cx, cy, k] of FOUNT_COINS) {
-      const tw = low ? 0 : Math.max(0, Math.sin(time * 2.2 + k * 5.3));
-      g.fillStyle = "rgba(160,110,20,.55)";
-      g.beginPath();
-      g.ellipse(x + cx, y + cy, 4.2, 2.4, 0, 0, 7);
-      g.fill();
-      g.fillStyle = `rgba(255,${214 + tw * 30},${91 + tw * 120},${0.55 + tw * 0.45})`;
-      g.beginPath();
-      g.ellipse(x + cx - 0.5, y + cy - 0.6, 3.4, 1.9, 0, 0, 7);
-      g.fill();
-    }
-    g.strokeStyle = "rgba(255,255,255,.35)";
-    g.lineWidth = 1.6;
-    for (let i = 0; i < 9; i++) {
-      const yy = y - 50 + i * 12,
-        ph = time * 1.4 + i;
-      g.beginPath();
-      for (let xx = x - wr.rx; xx < x + wr.rx; xx += 8)
-        g.lineTo(xx, yy + Math.sin(xx * 0.05 + ph) * 2.5);
-      g.stroke();
-    }
-    for (let i = 0; i < 3; i++) {
-      const k = (time * 0.5 + i / 3) % 1;
-      g.strokeStyle = `rgba(255,255,255,${0.6 * (1 - k)})`;
-      g.lineWidth = 2;
-      g.beginPath();
-      g.ellipse(x, y - 2, 30 + k * 80, 18 + k * 50, 0, 0, 7);
-      g.stroke();
-    }
-    if (!low) {
-      // Splashes where the falling water lands, and glints of sun on the
-      // water that come and go.
-      for (let i = -6; i <= 6; i += 2) {
-        const a = Math.PI / 2 + i * 0.2,
-          k = (time * 1.6 + i * 0.37 + 10) % 1,
-          sx = x + Math.cos(a) * 96,
-          sy = y - 56 + Math.sin(a) * 28 + 54;
-        g.strokeStyle = `rgba(255,255,255,${0.55 * (1 - k)})`;
-        g.lineWidth = 1.4;
-        g.beginPath();
-        g.ellipse(sx, sy, 3 + k * 9, 1.5 + k * 4, 0, 0, 7);
-        g.stroke();
-      }
-      g.fillStyle = "#ffffff";
-      for (let i = 0; i < (night() < 0.5 ? 7 : 0); i++) {
-        const tw = Math.sin(time * 3.1 + i * 2.7);
-        if (tw < 0.6) continue;
-        const gx = x - 70 + ((i * 53) % 140),
-          gy = y - 30 + ((i * 29) % 60);
-        g.globalAlpha = (tw - 0.6) * 2.2;
-        g.fillRect(gx - 3, gy - 0.6, 6, 1.2);
-        g.fillRect(gx - 0.6, gy - 2, 1.2, 4);
-      }
-      g.globalAlpha = 1;
-    }
-    g.restore();
-    // The pillars and bowls.
-    GFX.blit(g, fountainTiers(), x, y);
-    // water curtain from middle bowl
-    g.strokeStyle = "rgba(220,250,255,.55)";
-    g.lineWidth = 3;
-    g.setLineDash([10, 8]);
-    g.lineDashOffset = -time * 60;
-    for (let i = -6; i <= 6; i++) {
-      const a = Math.PI / 2 + i * 0.2,
-        px = x + Math.cos(a) * 62,
-        py = y - 56 + Math.sin(a) * 28;
-      g.beginPath();
-      g.moveTo(px, py);
-      g.quadraticCurveTo(
-        px + Math.cos(a) * 26,
-        py + 10,
-        px + Math.cos(a) * 34,
-        py + 54,
-      );
-      g.stroke();
-    }
-    g.setLineDash([]);
-    // jet + floating crystal
-    g.fillStyle = "rgba(220,250,255,.75)";
-    g.beginPath();
-    g.ellipse(x, y - 132 - Math.sin(time * 6) * 3, 5, 22, 0, 0, 7);
-    g.fill();
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2 + time * 0.5,
-        k = (time * 1.3 + i * 0.37) % 1,
-        px = x + Math.cos(a) * (8 + k * 26),
-        py = y - 150 + k * k * 46 - Math.sin(k * Math.PI) * 22;
-      g.fillStyle = `rgba(235,252,255,${1 - k * 0.5})`;
-      g.beginPath();
-      g.arc(px, py, 2.4 * (1 - k * 0.4), 0, 7);
-      g.fill();
-    }
-    const cy = y - 196 + Math.sin(time * 1.6) * 6,
-      hue = (time * 40) % 360;
-    const cg = g.createRadialGradient(x, cy, 2, x, cy, 46);
-    cg.addColorStop(0, `hsla(${hue},90%,75%,.55)`);
-    cg.addColorStop(1, `hsla(${hue},90%,75%,0)`);
-    g.fillStyle = cg;
-    g.beginPath();
-    g.arc(x, cy, 46, 0, 7);
-    g.fill();
-    g.save();
-    g.translate(x, cy);
-    g.scale(Math.cos(time * 1.2), 1);
-    g.beginPath();
-    g.moveTo(0, -24);
-    g.lineTo(13, -4);
-    g.lineTo(0, 22);
-    g.lineTo(-13, -4);
-    g.closePath();
-    const gem = g.createLinearGradient(-13, -24, 13, 22);
-    gem.addColorStop(0, "#ffffff");
-    gem.addColorStop(0.4, `hsl(${hue},85%,70%)`);
-    gem.addColorStop(1, `hsl(${(hue + 60) % 360},80%,45%)`);
-    g.fillStyle = gem;
-    g.fill();
-    g.strokeStyle = "rgba(255,255,255,.8)";
-    g.lineWidth = 1.5;
-    g.stroke();
-    g.restore();
+    drawFountainLive(
+      g,
+      x,
+      y,
+      FOUNT,
+      time,
+      { low, reduced, glints: night() < 0.5 },
+      () => GFX.blit(g, fountainTiers(), x, y),
+    );
   }
   /** The screen's words, painted again only when they change. */
   const ledPic = ledWords(LED.x1 - LED.x0, LED.y1 - LED.y0);
@@ -4169,7 +4208,7 @@ export function openPlaza(options) {
             fitText(
               q,
               heading,
-              (s) => `800 ${s}px 'DM Sans', sans-serif`,
+              (s) => `800 ${s}px ${canvasBody()}`,
               16,
               12,
               room,
@@ -4180,7 +4219,7 @@ export function openPlaza(options) {
           let size = 46;
           const name = String(best.name).toUpperCase();
           do {
-            q.font = `800 ${size}px 'Barlow Condensed', sans-serif`;
+            q.font = `400 ${size}px ${canvasDisplay()}`;
           } while (q.measureText(name).width > room && --size > 24);
           q.fillText(name, h + 34, 86);
           q.fillStyle = "#ffd65b";
@@ -4189,14 +4228,7 @@ export function openPlaza(options) {
             what,
             h + 34,
             118,
-            fitText(
-              q,
-              what,
-              (s) => `700 ${s}px 'DM Sans', sans-serif`,
-              20,
-              15,
-              room,
-            ),
+            fitText(q, what, (s) => `700 ${s}px ${canvasBody()}`, 20, 15, room),
           );
         } else if (star && spr) {
           q.drawImage(spr, 20, 6, h * 0.99, h * 1.0);
@@ -4211,17 +4243,17 @@ export function openPlaza(options) {
             fitText(
               q,
               heading,
-              (s) => `800 ${s}px 'DM Sans', sans-serif`,
+              (s) => `800 ${s}px ${canvasBody()}`,
               16,
               12,
               room,
             ),
           );
           q.fillStyle = "#fff";
-          q.font = "800 46px 'Barlow Condensed', sans-serif";
+          q.font = `400 46px ${canvasDisplay()}`;
           q.fillText(String(star.name).toUpperCase(), h + 34, 86);
           q.fillStyle = "#ffd65b";
-          q.font = "700 20px 'DM Sans', sans-serif";
+          q.font = `700 20px ${canvasBody()}`;
           q.fillText(starSkin(star), h + 34, 118);
           if (star.me) {
             const sw = q.measureText(starSkin(star)).width,
@@ -4241,7 +4273,7 @@ export function openPlaza(options) {
             fitText(
               q,
               title,
-              (s) => `800 ${s}px 'Barlow Condensed', sans-serif`,
+              (s) => `400 ${s}px ${canvasDisplay()}`,
               64,
               40,
               w - 40,
@@ -4255,7 +4287,7 @@ export function openPlaza(options) {
             fitText(
               q,
               sub,
-              (s) => `700 ${s}px 'DM Sans', sans-serif`,
+              (s) => `700 ${s}px ${canvasBody()}`,
               18,
               13,
               w - 40,
@@ -4561,7 +4593,7 @@ export function openPlaza(options) {
       : bestLap()
         ? t("plaza.sign.best", { time: bestLap().toFixed(2) })
         : TOP_DASH;
-    g.font = "800 26px 'Barlow Condensed', sans-serif";
+    g.font = `400 26px ${canvasDisplay()}`;
     g.fillText(words, 0, 9, 172);
     g.restore();
   }
@@ -4723,7 +4755,7 @@ export function openPlaza(options) {
     // The week's words first, then the board's name in the room left.
     g.textBaseline = "middle";
     g.textAlign = "right";
-    fitText(g, THIS_WEEK, (s) => `800 ${s}px 'DM Sans', sans-serif`, 10, 8, 70);
+    fitText(g, THIS_WEEK, (s) => `800 ${s}px ${canvasBody()}`, 10, 8, 70);
     const weekW = Math.min(70, g.measureText(THIS_WEEK).width);
     g.fillText(THIS_WEEK, 78, -226, 70);
     g.textAlign = "left";
@@ -4735,7 +4767,7 @@ export function openPlaza(options) {
       fitText(
         g,
         TOP_DASH,
-        (s) => `800 ${s}px 'Barlow Condensed', sans-serif`,
+        (s) => `400 ${s}px ${canvasDisplay()}`,
         19,
         14,
         nameRoom,
@@ -4773,28 +4805,14 @@ export function openPlaza(options) {
         none,
         0,
         -176,
-        fitText(
-          g,
-          none,
-          (s) => `700 ${s}px 'DM Sans', sans-serif`,
-          13,
-          10,
-          160,
-        ),
+        fitText(g, none, (s) => `700 ${s}px ${canvasBody()}`, 13, 10, 160),
       );
       g.fillStyle = "#ffd65b";
       g.fillText(
         first,
         0,
         -156,
-        fitText(
-          g,
-          first,
-          (s) => `800 ${s}px 'DM Sans', sans-serif`,
-          13,
-          10,
-          160,
-        ),
+        fitText(g, first, (s) => `800 ${s}px ${canvasBody()}`, 13, 10, 160),
       );
     }
     rows.forEach(([n, t, mine], i) => {
@@ -4815,24 +4833,24 @@ export function openPlaza(options) {
         g.arc(-70, ry, 7.5, 0, 7);
         g.fill();
         g.fillStyle = "rgba(0,0,0,.55)";
-        g.font = "800 10px 'DM Sans', sans-serif";
+        g.font = `800 10px ${canvasBody()}`;
         g.textAlign = "center";
         g.fillText(String(i + 1), -70, ry + 0.5);
       } else {
         g.fillStyle = "#7f8bb0";
-        g.font = "800 11px 'DM Sans', sans-serif";
+        g.font = `800 11px ${canvasBody()}`;
         g.textAlign = "center";
         g.fillText(String(i + 1), -70, ry + 0.5);
       }
       g.textAlign = "left";
       g.fillStyle = mine ? "#ffd65b" : "#e6ecff";
-      g.font = "700 13px 'DM Sans', sans-serif";
+      g.font = `700 13px ${canvasBody()}`;
       let name = String(n);
       while (name.length > 3 && g.measureText(name).width > 100)
         name = name.slice(0, -2) + "…";
       g.fillText(name, -56, ry + 0.5);
       g.textAlign = "right";
-      g.font = "800 13px 'DM Sans', sans-serif";
+      g.font = `800 13px ${canvasBody()}`;
       g.fillText(t.toFixed(2), 78, ry + 0.5);
     });
     // Empty places, so a short week doesn't leave a dark hole: each a dim
@@ -4845,7 +4863,7 @@ export function openPlaza(options) {
           g.fillRect(-84, ry - 10, 168, 20);
         }
         g.fillStyle = "#4a5578";
-        g.font = "800 11px 'DM Sans', sans-serif";
+        g.font = `800 11px ${canvasBody()}`;
         g.textAlign = "center";
         g.fillText(String(i + 1), -70, ry + 0.5);
         g.strokeStyle = "rgba(127,139,176,.35)";
@@ -5034,7 +5052,7 @@ export function openPlaza(options) {
     const mapRoom = fitText(
       g,
       mapWords,
-      (s) => `800 ${s}px 'Barlow Condensed', sans-serif`,
+      (s) => `400 ${s}px ${canvasDisplay()}`,
       17,
       13,
       120,
@@ -5117,6 +5135,8 @@ export function openPlaza(options) {
     b.rigged = !!move;
     const { bob, rot, sq } = bodyPose(b, time);
     b.bob = bob;
+    const gait = move ? null : gaitMove(b, time, rot, sq);
+    b.gait = !!gait;
     // What they wear shows here as everywhere: the Aura's ring, the Colors'
     // motif, a skin's own effects, entrances and victories behind, their
     // near half in front (plaza-cosmetics.ts).
@@ -5141,13 +5161,24 @@ export function openPlaza(options) {
         PLAZA_SPRITE_TOP,
         b.face,
       );
-    } else drawSprite(g, sp, b.x, b.y - b.z - bob, s, b.face, rot, sq);
+    } else if (gait)
+      drawPlazaRig(
+        g,
+        gait.rig,
+        gait.pose,
+        b.x,
+        b.y - b.z - bob,
+        s,
+        PLAZA_SPRITE_TOP,
+        b.face,
+      );
+    else drawSprite(g, sp, b.x, b.y - b.z - bob, s, b.face, rot, sq);
     drawWornFront(g, b, worn);
     // Bots (the pitch bots and the townsfolk) wear a quieter, italic name
     // tag, so nobody mistakes them for players.
     g.font = b.bot
-      ? "italic 600 12px 'DM Sans', sans-serif"
-      : "700 13px 'DM Sans', sans-serif";
+      ? `italic 600 12px ${canvasBody()}`
+      : `700 13px ${canvasBody()}`;
     g.textAlign = "center";
     // A thin, even outline: round joins (the default mitre joins left
     // spikes on A, M, N, V and W) and 2.6 px, not 3.5 (owner, 22 Nov).
@@ -5187,9 +5218,7 @@ export function openPlaza(options) {
       g.globalAlpha = a;
       const by = ny - 26 - lift;
       g.font =
-        b.emote.length > 2
-          ? "800 17px 'Barlow Condensed', sans-serif"
-          : "19px sans-serif";
+        b.emote.length > 2 ? `400 17px ${canvasDisplay()}` : "19px sans-serif";
       // Sized to its text (wrapped past BUBBLE_TEXT_W), so a phrase never
       // runs out of the bubble; worked out once per line said.
       if (b.bubbleFor !== b.emote) {
@@ -5312,6 +5341,33 @@ export function openPlaza(options) {
     }
     b.rigStep = step; // (tests)
     return { pose: b.pose, step };
+  }
+  /**
+   * A body walking or standing on its rig this frame (plaza-gait.ts), or
+   * null to draw its sprite: only you and the nearest few (gaitSet), only
+   * once that view's parts are painted, and never while the sprite itself
+   * sways or squashes (a dance, a stun, a hug without a move).
+   */
+  function gaitMove(b, time, rot, sq) {
+    if (rot || sq || !gaitSet.has(b)) return null;
+    const view = b.view ?? "down",
+      // (Yours first: others' parts wait their turn.)
+      rig = plazaRig(b.character, b.skin, b.colour, view, b === P);
+    if (!rig.ready) return null;
+    b.gaitPose = gaitPose(
+      {
+        time,
+        phase: b.breathPh,
+        walk: b.wWalk,
+        ground: b.wGround,
+        view,
+        id: rig.id,
+        calm: reduced,
+        prop: rig.prop,
+      },
+      b.gaitPose ?? restPose(),
+    );
+    return { rig, pose: b.gaitPose };
   }
   // The front art carries its tail, lantern or staff on its right side, so
   // as drawn it reads as walking left: mirror it to walk right (it was
@@ -6513,8 +6569,8 @@ export function openPlaza(options) {
       const k = f.t / f.life;
       if (f.text) {
         g.font = f.small
-          ? "800 24px 'Barlow Condensed', sans-serif"
-          : "800 72px 'Barlow Condensed', sans-serif";
+          ? `400 24px ${canvasDisplay()}`
+          : `400 72px ${canvasDisplay()}`;
         g.textAlign = "center";
         g.globalAlpha = 1 - Math.max(0, k - 0.6) / 0.4;
         g.lineWidth = f.small ? 4 : 7;
@@ -6699,9 +6755,27 @@ export function openPlaza(options) {
   setPerfSource("plaza", () =>
     running ? sceneLines("plaza", drawn, cv, probe) : undefined,
   );
+  /**
+   * Waiting for the Plaza to be whole on screen (the hub's cover between
+   * the Lobby and the Plaza, hub-cover.ts): called once a frame has been
+   * drawn since it opened or came back, with the ground painted and your
+   * own fighter's picture in it.
+   */
+  let readyWaiters: (() => void)[] = [];
+  let drawnAtShow = 0;
   function step(now) {
     raf = requestAnimationFrame(step);
     reach("called");
+    if (
+      readyWaiters.length &&
+      ready &&
+      reached.drawn[0] > drawnAtShow &&
+      P.img?.sprite
+    ) {
+      const waiting = readyWaiters;
+      readyWaiters = [];
+      for (const w of waiting) w();
+    }
     if (low ? now - lastDraw < 30 : !cap.draw(now)) return;
     lastDraw = now;
     reach("drawn");
@@ -6755,6 +6829,8 @@ export function openPlaza(options) {
     if (!ready) return;
     const photo = !$("pz-photo").hidden;
     if (mapOpen() && now - mapDotsAt > 250) renderMapDots();
+    // (Behind the polaroid you stand: nothing asked for starts after it.)
+    if (photo) asked.jump = asked.dash = false;
     if (!photo) {
       if (todHold > 0) todHold -= dt;
       else tod = realTod();
@@ -6766,40 +6842,73 @@ export function openPlaza(options) {
         bounced?: number;
         landed?: boolean;
         tripped?: boolean;
-        /** When you tripped, on stepClock (ms). */
-        tripAt?: number;
       } = {};
+      /** Walk `span` seconds on: the whole steps that end by then
+       *  (PLAZA_STEP_MS; what is left of one is only drawn, showBody). */
       const run = (span) => {
-        for (let left = span; left > 1e-6; left -= 0.05) {
-          const h = Math.min(0.05, left);
-          const e = plazaStep(P, sent, h);
+        const until = steps.now + span * 1000;
+        // The stick as the server reads it (plazaStick: a length up to 1).
+        // Rounded to hundredths, a diagonal's length comes to 1.007: walked
+        // with as sent, you ran 0.7% faster than the server's copy of you,
+        // and every few seconds of a long run it drew you back the 4 px.
+        let stick = plazaStick(sent.x, sent.y);
+        while (steps.due(until)) {
+          // The walk's stamped arrival: from this step on you stand (or
+          // walk with what was pressed meanwhile), as the server plays it.
+          if (arrive && steps.core >= arrive.at) {
+            sent = arrive.next;
+            if (target === arrive.target) {
+              target = null;
+              route = [];
+              routeEnd = null;
+              walkGoal = walkEnd;
+            }
+            arrive = null;
+            stick = plazaStick(sent.x, sent.y);
+          }
+          const at = steps.core,
+            e = plazaStep(C, stick, PLAZA_STEP_MS / 1000);
+          steps.stepped();
+          // The path the server's snapshots are compared with, step by step.
+          predict.record(steps.core, C.x, C.y);
           if (e.bounced !== undefined) ev2.bounced = e.bounced;
           if (e.landed) ev2.landed = true;
           if (e.tripped) {
             ev2.tripped = true;
-            // The step ends (span - left + h) s in; the trip was the
-            // stumbling already done before that.
-            ev2.tripAt =
-              stepClock +
-              (span - left + h - (PLAZA.stunSeconds - P.stun)) * 1000;
+            // Tell the server, with the step it happened in and the
+            // stumbling left after it: its own hurdles are lenient
+            // (PLAZA_HURDLE), and it runs that step by your rule, so it
+            // falls where your screen does.
+            socket.emit("plaza-trip", {
+              left: C.stun,
+              s: predict.send(at),
+              t: at,
+              g: 1,
+            });
           }
-          // The ball you run into, step by step with you (plaza-net.ts).
-          net.ball?.step(P, h, performance.now());
         }
-        stepClock += span * 1000;
+        steps.ran(span);
       };
+      // The time that passed with no step (asleep behind the Shop, the
+      // polaroid, a frame past a second) goes on the clock your inputs are
+      // stamped with: it runs with the server's (plaza-step-clock.ts).
+      if (steps.frame(now, moveDt)) predict.record(steps.core, C.x, C.y);
       // A long frame (under 20 fps): the time that passed beyond one step
       // was walked, on the server, with the stick it already had.
       const catchUp = Math.max(0, moveDt - 0.05);
       run(catchUp);
+      // A jump or dash asked for since the last frame starts here.
+      startAsked();
       let dir = inputDir();
       if (covered()) {
         keys.clear();
         target = null;
         dir = { x: 0, y: 0 };
       }
-      sendInput(dir, now);
-      // The frame's own step with the stick as sent now.
+      // While an arrival is due, nothing else goes out (inputDir sends what
+      // you press, stamped for that moment).
+      if (!arrive && sendInput(dir, now)) scheduleArrival();
+      // The frame's own steps with the stick as sent now.
       run(moveDt - catchUp);
       if (ev2.bounced !== undefined)
         FX.push({
@@ -6810,16 +6919,8 @@ export function openPlaza(options) {
           life: 0.5,
           c: "#9fd0ff",
         });
-      if (ev2.landed) FX.push({ dust: 1, x: P.x, y: P.y, t: 0, life: 0.4 });
+      if (ev2.landed) FX.push({ dust: 1, x: C.x, y: C.y, t: 0, life: 0.4 });
       if (ev2.tripped) {
-        // Tell the server, at the moment it happened: its own hurdles are
-        // lenient (PLAZA_HURDLE), so it trips you when your screen does.
-        const at = Math.round(ev2.tripAt ?? stepClock);
-        socket.emit("plaza-trip", {
-          left: PLAZA.stunSeconds,
-          s: predict.send(at),
-          t: at,
-        });
         showEmote(P, "💫");
         pzToast(t("plaza.tripped"));
       }
@@ -6832,32 +6933,66 @@ export function openPlaza(options) {
       // at once and turned the walk aside, off the dock's end (1 of 6 runs
       // of the dock walk at 6x CPU throttle, 0 of 6 on the capped dt).
       P.stuckT =
-        target && P.speed < PLAZA.speed * 0.5 * steerK && P.dash <= 0
+        target && C.speed < PLAZA.speed * 0.5 * steerK && C.dash <= 0
           ? (P.stuckT || 0) + dt
           : Math.max(0, (P.stuckT || 0) - dt * 0.5);
+      // A snapshot that showed a moment these steps have now reached (it
+      // came during a long frame: plaza-predict.ts).
+      if (srv?.acked) goIfFar(predict.caughtUp(C));
       if (srv?.acked) {
-        // Ease in what the server disagreed on (plaza-predict.ts).
-        const bx = P.x,
-          by = P.y,
-          c = predict.ease(moveDt);
-        P.x += c.x;
-        P.y += c.y;
-        plazaCollide(P);
-        predict.shift(P.x - bx, P.y - by);
-      } else if (srv) {
-        // A server without numbered inputs: the old gentle pull.
-        const err = Math.hypot(srv.x - P.x, srv.y - P.y),
-          moving = Math.hypot(dir.x, dir.y) > 0.05 || P.dash > 0;
-        if (err > 160) {
-          P.x = srv.x;
-          P.y = srv.y;
-        } else if (moving ? err > 100 : err > 2) {
+        // Ease in what the server disagreed on (plaza-predict.ts). Only
+        // when something is owed: between two things that overlap (a bench
+        // by a tree), plazaCollide moves a body again each time it is
+        // asked, and the server asks once a step. Asked every frame, you
+        // crept out of such a corner while the server's copy stayed.
+        const c = predict.ease(moveDt);
+        if (c.x || c.y) {
+          const bx = C.x,
+            by = C.y;
+          C.x += c.x;
+          C.y += c.y;
+          plazaCollide(C);
+          predict.shift(C.x - bx, C.y - by);
+          corrected += Math.hypot(C.x - bx, C.y - by);
+        }
+      } else if (srv && !predict.awaitingFirst(steps.core)) {
+        // Before you have sent anything (you have just come in): to the
+        // server's spot, and onto it to the last decimal, so the two start
+        // every walk from one point. Not while your first stick or dash is
+        // on its way: the server's spot is from before it, and following
+        // it drew you back toward where you stood (plaza-predict.ts,
+        // awaitingFirst). Its answer comes with the path to compare.
+        const err = Math.hypot(srv.x - C.x, srv.y - C.y),
+          moving = Math.hypot(dir.x, dir.y) > 0.05 || C.dash > 0;
+        if (err > 160 || (!moving && err < 0.05)) {
+          C.x = srv.x;
+          C.y = srv.y;
+        } else if (moving ? err > 100 : err > 0) {
           const k = 1 - Math.exp(-moveDt / (moving ? 0.8 : 0.15));
-          P.x += (srv.x - P.x) * k;
-          P.y += (srv.y - P.y) * k;
+          C.x += (srv.x - C.x) * k;
+          C.y += (srv.y - C.y) * k;
         }
       }
-      predict.record(stepClock, P.x, P.y);
+      predict.record(steps.core, C.x, C.y);
+      // You as drawn: stepped that far, and the part of a step to now.
+      showBody();
+      // The ball you run into (plaza-net.ts) meets you as drawn, through
+      // the time the frame took: a long frame in steps of the server's
+      // length, along the way you came (unless you were put somewhere
+      // else: a correction's jump doesn't sweep the pitch).
+      if (net.ball) {
+        const n = Math.max(1, Math.ceil(moveDt / 0.05 - 1e-9)),
+          came = Math.hypot(P.x - ox, P.y - oy),
+          walked = came <= PLAZA.dashSpeed * moveDt * 1.5 + 10;
+        for (let i = 1; i <= n; i++) {
+          const k = i / n,
+            at =
+              i === n || !walked
+                ? P
+                : { ...P, x: ox + (P.x - ox) * k, y: oy + (P.y - oy) * k };
+          net.ball.step(at, moveDt / n, performance.now());
+        }
+      }
       P.sp = P.speed;
       P.buff = P.boost;
       if (P.dash > 0 && Math.random() < 0.8)
@@ -6981,7 +7116,7 @@ export function openPlaza(options) {
       // capped dt, a fight under 20 fps ran slow and a long one timed out.
       fishing.update(moveDt);
       if (toDock && (!fishing.active || !target)) {
-        // At the dock's end: face the water, where the line goes.
+        // On the dock: face the water, where the line goes.
         if (fishing.active) P.face = PLAZA_FISHING.bobber.x >= P.x ? 1 : -1;
         toDock = false;
       }
@@ -7159,6 +7294,8 @@ export function openPlaza(options) {
   let coveredAt,
     frozen = false;
   function freeze() {
+    // Nothing asked for before the sleep starts when it ends.
+    asked.jump = asked.dash = false;
     frozen = true;
     layer.dataset.frozen = "true";
     cancelAnimationFrame(raf);
@@ -7191,8 +7328,18 @@ export function openPlaza(options) {
   screen.focus({ preventScroll: true });
   // Your own fighter's parts, painted when the page is idle, so your first
   // emote already moves its limbs (plaza-rig.ts).
+  // ... once the scene's own pictures are painted: the ground and your
+  // sprite, and for others' rigs every side or back view waiting its turn
+  // (plaza-rig.ts).
+  plazaRigsWait(
+    () => running && (!ready || !P.img?.sprite),
+    () => running && (viewBusy || viewQueue.length > 0),
+  );
   plazaRigsRunning(true);
-  P.rig = plazaRig(P.character, P.skin, P.colour);
+  P.rig = plazaRig(P.character, P.skin, P.colour, "down", true);
+  // ... and the side and back it walks in (plaza-gait.ts).
+  plazaRig(P.character, P.skin, P.colour, "left", true);
+  plazaRig(P.character, P.skin, P.colour, "up", true);
   options
     .loadProgress()
     .then(setProgress)
@@ -7227,6 +7374,7 @@ export function openPlaza(options) {
     show() {
       if (!away) return;
       away = false;
+      drawnAtShow = reached.drawn[0];
       idleRelease?.();
       idleRelease = undefined;
       if (!bg.width) {
@@ -7271,7 +7419,9 @@ export function openPlaza(options) {
       P.victory = victory ?? null;
       P.fx = [];
       P.img = imageFor(character, skin ?? null, colour ?? null);
-      P.rig = plazaRig(character, skin ?? null, colour ?? null);
+      P.rig = plazaRig(character, skin ?? null, colour ?? null, "down", true);
+      for (const view of ["left", "up"])
+        plazaRig(character, skin ?? null, colour ?? null, view, true);
       // Arriving, or changing fighter or outfit: your entrance plays.
       greetWearer(P);
     },
@@ -7315,6 +7465,14 @@ export function openPlaza(options) {
       layer.remove();
       document.dispatchEvent(new Event(HUB_BUSY_EVENT));
       syncHubGraphics();
+    },
+    /** `cb` once the Plaza is whole on screen (see readyWaiters). */
+    whenWhole(cb: () => void) {
+      readyWaiters.push(cb);
+    },
+    /** Whether coming back draws it at once (its ground still painted). */
+    keptPainted() {
+      return bg.width > 0;
     },
     _dbg: {
       /** What the LED wall shows, and the play of the day it has (tests). */
@@ -7374,6 +7532,15 @@ export function openPlaza(options) {
         todHold = 1e9;
       },
       P,
+      /** You as stepped (P is this body as drawn: showBody). */
+      C,
+      /** Tests: how far the server's corrections have moved you (px). */
+      corrected: () => corrected,
+      /** Tests: put or pose you (x, y, face …), as stepped and as drawn. */
+      place(patch) {
+        Object.assign(C, patch);
+        Object.assign(P, patch);
+      },
       others,
       /** Tests: show an emote, or play a pair emote, on body `b`. */
       showEmote: (b, e) => showEmote(b, e),
@@ -7396,17 +7563,19 @@ export function openPlaza(options) {
        * moves whole blocks. Resolves the picture, the blocks that differ
        * and the blocks either paints.
        */
-      rigVsSprite(b, k = 3, age = 0) {
-        // A body, or a fighter by id (its own look).
+      rigVsSprite(b, k = 3, age = 0, view = "down", skin = null) {
+        // A body, or a fighter by id (its own look, or `skin`), in `view`.
         if (typeof b === "string")
           b = {
             face: 1,
-            img: imageFor(b, null, null),
-            rig: plazaRig(b, null, null),
-            view: "down",
+            img: imageFor(b, skin, null),
+            rig: plazaRig(b, skin, null, view),
+            view,
           };
         const sp = spriteOf(b),
           s = PLAZA_SPRITE_PX;
+        // (A side or back view: its own sprite, once painted.)
+        if (b.view !== "down" && !b.img.views.get(b.view)?.sprite) return null;
         if (!sp || !b.rig?.ready) return null;
         const w = s * k,
           h = Math.round(s * 1.1) * k,
@@ -7495,6 +7664,63 @@ export function openPlaza(options) {
         );
         return c.toDataURL();
       },
+      /**
+       * Tests and the owner's review: frames of a fighter walking (`walk`
+       * 1) or standing (0) in `view`, at `times` seconds, drawn `k` times
+       * the Plaza's size, facing right when `face` > 0. Null until that
+       * view's parts are painted (ask again).
+       */
+      gaitStrip(
+        character,
+        view,
+        times,
+        { walk = 1, k = 3, calm = false, skin = null, face = 1 } = {},
+      ) {
+        const rig = plazaRig(character, skin, null, view),
+          s = PLAZA_SPRITE_PX;
+        if (!rig.ready) return null;
+        const cw = s * 1.3,
+          ch = s * 1.25,
+          c = document.createElement("canvas");
+        c.width = cw * k * times.length;
+        c.height = ch * k;
+        const g = c.getContext("2d");
+        g.fillStyle = "#e9dfc9";
+        g.fillRect(0, 0, c.width, c.height);
+        g.scale(k, k);
+        times.forEach((time, i) => {
+          const pose = gaitPose({
+            time,
+            phase: 0,
+            walk,
+            ground: 1,
+            view,
+            id: rig.id,
+            calm,
+            prop: rig.prop,
+          });
+          // The walk's bob, as bodyPose gives it.
+          const bob = calm
+            ? 0
+            : walk
+              ? Math.abs(Math.sin(time * 12)) * 4 * walk
+              : Math.sin(time * 2.4) * 1.2;
+          drawPlazaRig(
+            g,
+            rig,
+            pose,
+            cw * i + cw / 2,
+            ch - 8 - bob,
+            s,
+            PLAZA_SPRITE_TOP,
+            face,
+          );
+        });
+        return c.toDataURL();
+      },
+      /** Tests: whether body `b` walks or breathes on its rig this frame. */
+      gaited: (b) => !!b.gait,
+      gaitSet: () => gaitSet,
       /**
        * Tests: what drawing body `b` costs, ms per fighter, as its sprite
        * and on its rig mid-emote (`n` of each into a Plaza-sized canvas).

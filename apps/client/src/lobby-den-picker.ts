@@ -1,6 +1,7 @@
 /**
  * Your den (docs/lobby-dens.md): a sheet beside the Lobby's stage, so the
- * den you tap shows behind it at once. Each den is a tile with its picture:
+ * den you tap shows behind it at once. Each den is a tile with its picture
+ * (a small thumbnail made with the den's paintings, never its whole drawing):
  * in use, free or yours (tap to stand in it), a level still ahead (tap says
  * which), or a price in coins (tap to buy, after the usual confirm).
  *
@@ -15,7 +16,7 @@ import {
 } from "../../../packages/shared/src/lobby-dens";
 import { esc, panel, price } from "./ui/components";
 import { askConfirm, openHubPanel, type HubPanel } from "./ui/hub-panel";
-import { denArt, ownIds } from "./lobby-dens";
+import { denInk, denThumb, ownIds } from "./lobby-dens";
 import { menuIcon } from "./menu-icons";
 import { t } from "./i18n";
 
@@ -34,7 +35,8 @@ export interface DenPickerHooks {
 
 export const denName = (id: DenId) => t(`hub.den.name.${id}`);
 
-type TileState = "use" | "open" | "level" | "coins";
+const STATES = ["use", "open", "level", "coins"] as const;
+type TileState = (typeof STATES)[number];
 function tileState(
   id: DenId,
   s: ReturnType<DenPickerHooks["state"]>,
@@ -53,7 +55,7 @@ function tileTag(id: DenId, state: TileState) {
   return `<span>${esc(unlock.kind === "coins" ? t("hub.den.owned") : t("hub.den.free"))}</span>`;
 }
 function tile(id: DenId, state: TileState) {
-  return `<button type="button" class="den-tile is-${state}" data-den="${id}" data-ui-item="den-${id}" aria-pressed="${state === "use"}"><span class="den-art is-still den-thumb" data-den-thumb="${id}" aria-hidden="true"></span><span class="den-tile-foot"><b>${esc(denName(id))}</b><span class="den-tile-tag">${tileTag(id, state)}</span></span></button>`;
+  return `<button type="button" class="den-tile is-${state}" data-den="${id}" data-ui-item="den-${id}" aria-pressed="${state === "use"}"><span class="den-art is-still den-thumb" data-den-thumb="${id}" aria-hidden="true">${denThumb(id)}</span><span class="den-tile-foot"><b>${esc(denName(id))}</b><span class="den-tile-tag">${tileTag(id, state)}</span></span></button>`;
 }
 export function denPickerMarkup(s: ReturnType<DenPickerHooks["state"]>) {
   return panel({
@@ -64,19 +66,29 @@ export function denPickerMarkup(s: ReturnType<DenPickerHooks["state"]>) {
   });
 }
 
-/** Fill each tile's picture (loaded once per den, then kept). */
-function paintThumbs(root: HTMLElement) {
-  root.querySelectorAll<HTMLElement>("[data-den-thumb]").forEach((box) => {
-    if (box.firstElementChild) return;
-    const id = box.dataset.denThumb as DenId;
-    void denArt(id).then(
-      (art) => {
-        if (box.isConnected && !box.firstElementChild)
-          box.innerHTML = ownIds(art);
-      },
-      () => {},
-    );
-  });
+/**
+ * Each tile's picture is the den's thumbnail, in the markup from the start
+ * (index.ts denThumb: loaded behind the loading screen). One that didn't
+ * load (offline, a first visit cut short) gives way to the den's ink
+ * drawing.
+ */
+function watchThumbs(root: HTMLElement) {
+  root
+    .querySelectorAll<HTMLImageElement>("img[data-den-pic]")
+    .forEach((img) => {
+      const ink = () => {
+        const box = img.parentElement;
+        if (!box?.isConnected) return;
+        void denInk(img.dataset.denPic as DenId).then(
+          (art) => {
+            if (box.isConnected && img.isConnected) box.innerHTML = ownIds(art);
+          },
+          () => {},
+        );
+      };
+      if (img.complete && !img.naturalWidth) ink();
+      else img.addEventListener("error", ink, { once: true });
+    });
 }
 
 let open: HubPanel | undefined;
@@ -86,22 +98,30 @@ export function openDenPicker(hooks: DenPickerHooks) {
   const draw = () => denPickerMarkup(hooks.state());
   const refresh = () => {
     if (!open) return;
-    // Keep the pictures already drawn: only the tiles' states change.
-    const kept = new Map<string, Element>();
-    open.root
-      .querySelectorAll<HTMLElement>("[data-den-thumb]")
-      .forEach((box) => {
-        if (box.firstElementChild)
-          kept.set(box.dataset.denThumb!, box.firstElementChild);
+    // Only the tiles' states change: each tile's class and tag in place,
+    // and only where they differ. The sheet drawn again took every den's
+    // picture out of the page and put it back, which the browser styled
+    // and laid out again: most of the wait between a tap and the den
+    // (owner, 9 Dec: switching dens had a delay).
+    const s = hooks.state();
+    const tiles = DEN_IDS.map((id) =>
+      open!.root.querySelector<HTMLElement>(`.den-tile[data-den="${id}"]`),
+    );
+    if (tiles.every((tile) => tile?.querySelector(".den-tile-tag"))) {
+      DEN_IDS.forEach((id, i) => {
+        const tile = tiles[i]!,
+          state = tileState(id, s);
+        if (tile.classList.contains(`is-${state}`)) return;
+        tile.classList.remove(...STATES.map((name) => `is-${name}`));
+        tile.classList.add(`is-${state}`);
+        tile.setAttribute("aria-pressed", String(state === "use"));
+        tile.querySelector(".den-tile-tag")!.innerHTML = tileTag(id, state);
       });
+      return;
+    }
+    // (A sheet still loading, or one another screen replaced: all of it.)
     open.update(draw());
-    open.root
-      .querySelectorAll<HTMLElement>("[data-den-thumb]")
-      .forEach((box) => {
-        const svg = kept.get(box.dataset.denThumb!);
-        if (svg) box.replaceChildren(svg);
-      });
-    paintThumbs(open.root);
+    watchThumbs(open.root);
   };
   const press = async (id: DenId) => {
     const s = hooks.state();
@@ -122,16 +142,27 @@ export function openDenPicker(hooks: DenPickerHooks) {
       hooks.toast(t("hub.den.needCoins", { n: unlock.price - s.balance }));
       return;
     }
+    if (state === "open") {
+      // Yours to stand in: it shows behind the sheet at once, and the
+      // server hears of it behind that (accounts.ts chooseDen), so the next
+      // tap never waits for this one's answer (owner, 9 Dec: switching had
+      // a delay). The sheet is brought up to date by the account's change.
+      hooks.choose(id).catch(() => {
+        hooks.toast(t("hub.den.failed"), "error");
+        refresh();
+      });
+      return;
+    }
     busy = true;
     open?.root.classList.add("is-busy");
     try {
       if (state === "coins" && unlock.kind === "coins") {
-        const art = await denArt(id).catch(() => "");
+        const picture = denThumb(id);
         const sure = await askConfirm({
           kicker: t("hub.den.buyKicker"),
           title: denName(id),
-          art: art
-            ? `<span class="den-art is-still den-thumb">${ownIds(art)}</span>`
+          art: picture
+            ? `<span class="den-art is-still den-thumb">${picture}</span>`
             : undefined,
           lines: [[t("hub.den.price"), price(unlock.price)]],
           ...(s.balance !== undefined && !s.unlimited
@@ -176,7 +207,7 @@ export function openDenPicker(hooks: DenPickerHooks) {
       lit(false);
     },
   });
-  paintThumbs(open.root);
+  watchThumbs(open.root);
   // On the panel's frame: update() swaps the sheet inside it.
   open.root.parentElement!.addEventListener("click", (event) => {
     const pressed = (event.target as Element).closest<HTMLButtonElement>(

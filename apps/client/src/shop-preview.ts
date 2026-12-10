@@ -12,9 +12,11 @@ import { loadRigTextures, setRigTextureScale } from "./animation/rig-textures";
 import { SKINS } from "./animation/cosmetics";
 import { DRAWN_ENTRANCES, drawCollectionAura } from "./skins/collection-fx";
 import { auraScale as auraSizeFor } from "./aura-size";
-import { menuShadow } from "./fighter-art";
+import { liftedViewBox, menuShadow, stageLift } from "./fighter-art";
 import {
   MENU_GROUND_FLAT,
+  LOBBY_FLOOR_Y,
+  STAGE_FLOOR_Y,
   groundDrop,
   menuFootprint,
   menuFootprintScale,
@@ -28,6 +30,7 @@ import type { AnimationPose, AnimationState } from "./animation/controller";
 import type { SkinLook } from "./creature-design";
 import {
   SELECTION_PREVIEW,
+  lobbyFraming,
   SHOP_PREVIEW,
   previewZoom,
   shopPreviewCamera,
@@ -38,7 +41,8 @@ import {
   stageSideZoom,
 } from "./shop-preview-layout";
 
-export type PreviewPlacement = "shop" | "selection";
+/** "lobby": the selection framing with room around the fighter (LOBBY_PREVIEW). */
+export type PreviewPlacement = "shop" | "selection" | "lobby";
 export interface ShopPreviewHandle {
   (): void;
   /**
@@ -70,6 +74,25 @@ export interface ShopPreviewHandle {
   };
 }
 
+type Framing = {
+  width: number;
+  height: number;
+  x: number;
+  y: number;
+  scale: number;
+  cameraY: number;
+};
+/** The Lobby's framing fits the entrance the fighter wears (lobbyFraming). */
+const framingFor = (
+  placement: PreviewPlacement,
+  entrance?: string | null,
+): Framing =>
+  placement === "lobby"
+    ? lobbyFraming(entrance)
+    : placement === "selection"
+      ? SELECTION_PREVIEW
+      : SHOP_PREVIEW;
+
 /** Shared idle rig for Shop and Home. Keep decoded textures when browsing. */
 /** The most canvas pixels a preview draws: 1600 × 2500, a big 2× stage. */
 const PIXEL_BUDGET = 4_000_000;
@@ -78,12 +101,24 @@ export function mountShopPreview(
   initialPanel: HTMLElement,
   placement: PreviewPlacement = "shop",
 ): ShopPreviewHandle {
-  let selection = placement === "selection";
-  let framing = selection ? SELECTION_PREVIEW : SHOP_PREVIEW;
+  let selection = placement !== "shop";
+  let framing: Framing = framingFor(placement);
+  /** The Lobby canvas's edges in the rig's world (rig.fadeBounds). */
+  let lobbyBounds: FighterRig["fadeBounds"];
   let suspended = false;
   let panel: HTMLElement;
   let host: HTMLElement;
   let champion: CharacterId;
+  /** How far the fighter is raised onto its stage's floor line (art
+   * units): the Lobby's shadows, or the stage light's rings elsewhere
+   * (ground.ts). Its floor and aura stay on that line. */
+  const raise = () =>
+    champion
+      ? stageLift(
+          champion,
+          placement === "lobby" ? LOBBY_FLOOR_Y : STAGE_FLOOR_Y,
+        )
+      : 0;
   let id: string;
   let worn: SkinLook | null;
   let piece: { slot: string } | undefined;
@@ -232,17 +267,17 @@ export function mountShopPreview(
     }
     // The still fighter and the stage light (stage-light.ts) follow the
     // camera's frame, so the light's disc stays under the rig's feet.
-    if (!selection)
-      for (const part of [
-        ":scope > .stage-light",
-        ".shop-preview-fallback > svg",
-      ])
-        host
-          .querySelector(part)
-          ?.setAttribute(
-            "viewBox",
-            previewViewBox(action, viewportHeight, topBand, sideZoom()),
-          );
+    // The still fighter is raised onto the light's floor as the rig is
+    // (fighter-art.ts stageLift); the light stays.
+    if (!selection) {
+      const frame = previewViewBox(action, viewportHeight, topBand, sideZoom());
+      host
+        .querySelector(":scope > .stage-light")
+        ?.setAttribute("viewBox", frame);
+      host
+        .querySelector(".shop-preview-fallback > svg")
+        ?.setAttribute("viewBox", liftedViewBox(frame, raise()));
+    }
     scene.paintFloor();
     dirty = true;
     syncLoop();
@@ -366,7 +401,7 @@ export function mountShopPreview(
     // rig): only the canvas moves. The rig, its pose and its clock carry on,
     // with no rebuild before the new panel's first frame.
     const nextHost = next.querySelector<HTMLElement>(
-      nextPlacement === "selection" ? ".fighter-rig-stage" : ".shop-live-stage",
+      nextPlacement !== "shop" ? ".fighter-rig-stage" : ".shop-live-stage",
     );
     if (
       keepPose &&
@@ -379,7 +414,14 @@ export function mountShopPreview(
       panel = next;
       observer.disconnect();
       sizeObserver.disconnect();
+      const pad = ["--pad-x", "--pad-top", "--pad-bottom"].map((k) =>
+        host.style.getPropertyValue(k),
+      );
       host = nextHost;
+      // The same look: the same room around the fighter on the new stage.
+      ["--pad-x", "--pad-top", "--pad-bottom"].forEach((k, i) => {
+        if (pad[i]) host.style.setProperty(k, pad[i]);
+      });
       observer.observe(host);
       sizeObserver.observe(host);
       visible = true;
@@ -415,8 +457,8 @@ export function mountShopPreview(
     const previousChampion = champion,
       previousAction = action;
     placement = nextPlacement;
-    selection = placement === "selection";
-    framing = selection ? SELECTION_PREVIEW : SHOP_PREVIEW;
+    selection = placement !== "shop";
+    framing = framingFor(placement);
     revision++;
     cancelSelection();
     panel = next;
@@ -444,6 +486,26 @@ export function mountShopPreview(
           ? { [piece.slot]: id }
           : {};
     action = host.dataset.previewAction!;
+    // The Lobby's canvas makes room for this look's entrance; its box grows
+    // to match (lobby.css reads the pad). The size observer, observing the
+    // new host, resizes the canvas.
+    lobbyBounds = undefined;
+    if (placement === "lobby") {
+      const lobby = lobbyFraming(
+        look.entrance,
+        host.dataset.previewMoves !== undefined,
+      );
+      framing = lobby;
+      lobbyBounds = {
+        x0: lobby.x - lobby.width / 2,
+        x1: lobby.x + lobby.width / 2,
+        y0: lobby.cameraY - lobby.height / 2,
+        y1: lobby.cameraY + lobby.height / 2,
+      };
+      host.style.setProperty("--pad-x", String(lobby.pad.x));
+      host.style.setProperty("--pad-top", String(lobby.pad.top));
+      host.style.setProperty("--pad-bottom", String(lobby.pad.bottom));
+    }
     originalLabel = host.getAttribute("aria-label")!;
     compare = panel.querySelector<HTMLButtonElement>("[data-preview-compare]");
     original = false;
@@ -644,11 +706,14 @@ export function mountShopPreview(
       // an art unit at half the framing's scale.
       const art = framing.scale / 2,
         width = 2 * menuFootprint(champion) * art;
+      // The rig stands raised onto the stage's floor line (stageLift), so
+      // its ground lies there too: the standard feet line, moved only by
+      // how far that line lies from it.
       this.floor
         .fillStyle(0x040d20, 0.4)
         .fillEllipse(
           framing.x,
-          feet + groundDrop(champion) * art,
+          feet + (groundDrop(champion) - raise()) * art,
           width,
           width * MENU_GROUND_FLAT,
         );
@@ -683,7 +748,11 @@ export function mountShopPreview(
         rig.trigger("skill3", clock, 1300);
         ultimateCast = { rig, cycle };
       }
-      const { x, y } = framing;
+      // Raised or lowered onto the stage's floor line (fighter-art.ts
+      // stageLift), as its still art is: the rig draws an art unit at half
+      // the framing's scale.
+      const { x } = framing,
+        y = framing.y - (raise() * framing.scale) / 2;
       const pose: AnimationPose = {
         hp: 100,
         speed: 0,
@@ -716,7 +785,7 @@ export function mountShopPreview(
         // the size is the game's one aura size (aura-size.ts), against this
         // fighter's shadow.
         auraX = (shadow.cx + 20) * 2;
-        auraY = (shadow.cy + 40) * 2;
+        auraY = (shadow.cy - raise() + 40) * 2;
         auraScale = auraSizeFor(2) * menuFootprintScale(champion);
         lift = 0;
       } else {
@@ -740,6 +809,8 @@ export function mountShopPreview(
         );
       // Skin rings (Mythical Awakening) lie on the same floor as the aura.
       rig.groundFlat = flat;
+      // The Lobby's canvas edges: particles fade out before them.
+      rig.fadeBounds = lobbyBounds;
       rig.root.setScale(framing.scale);
       rig.render(pose, x, y, clock, 1, paused && motion.matches);
       if (!drawn) {

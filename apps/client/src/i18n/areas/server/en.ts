@@ -123,6 +123,8 @@ export const server = {
     "With a party, choose a room: 1v1, 2v2 or Free-for-all.",
   "server.room.arcadeMode": "Choose this week’s arcade event in 1v1 or 2v2.",
   "server.room.rouletteFfa": "Roulette rooms are Free-for-all.",
+  "server.room.rouletteJustUs":
+    "Only a private Roulette room plays without bots.",
   "server.room.arcadeChanged":
     "The weekly arcade event has changed. Reopen the menu.",
   "server.room.practiceFighter":
@@ -205,6 +207,12 @@ export const server = {
   "server.party.friendIn": "Your friend is already in your party.",
   "server.party.checkOn": "A ready check is already on.",
   "server.party.checkOver": "The ready check is over.",
+  "server.party.choosePlan": "Choose what you'll play.",
+  "server.party.tooBig": "Your party is too big for that.",
+  "server.party.notOpen": "This party isn't open any more.",
+  "server.party.removed": "The leader removed you from this party.",
+  "server.party.botsFillRoom":
+    "Bots fill a party's own 2v2 or Free-for-all room.",
 
   // Notifications.
   "server.push.off": "Notifications aren't available right now.",

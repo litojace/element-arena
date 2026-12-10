@@ -6,6 +6,8 @@ import {
   pushUntilBattle,
   settle,
   snap,
+  openRaidHall,
+  leaveRaids,
 } from "./helpers";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 
@@ -150,7 +152,7 @@ for (const s of SIZES)
       await setInsets(page, s.inset);
 
       // The Spire page: floor 6 is the checkpoint (its milestone too).
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       const tile = page.locator(".rh-room [data-raid-spire]");
       await tile.scrollIntoViewIfNeeded();
       await tile.click();
@@ -172,10 +174,7 @@ for (const s of SIZES)
       await snap(page, info, `spire-checkpoint-page-${s.name}`);
 
       // A climb the server resumed at floor 6: its briefing.
-      await page
-        .locator(".rh-room [data-ui-close]")
-        .click()
-        .catch(() => {});
+      await leaveRaids(page);
       await page.evaluate(() =>
         (window as any).__room("spire", { stage: "playing", floor: 2 }),
       );

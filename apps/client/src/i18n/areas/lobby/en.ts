@@ -25,6 +25,8 @@ export const lobby = {
   "lobby.party.closed": "Invite only",
   "lobby.party.closed.hint": "Only friends you invite can join.",
   "lobby.party.leaderChooses": "The leader chooses.",
+  "lobby.party.listed": "Open to everyone in Rooms: {plan}.",
+  "lobby.party.unlist": "Hide from Rooms",
   "lobby.party.who": "Who can join",
   "lobby.party.leader": "Leader",
   "lobby.party.member": "Member",
@@ -63,7 +65,7 @@ export const lobby = {
   "lobby.ui.screenActions": "Screen actions",
   "lobby.unlock.raids.name": "Boss Raids",
   "lobby.unlock.raids.text":
-    "Take on a boss solo or with friends. Each boss drops a reward to wear.",
+    "Take on a boss solo or with friends. Each boss drops a reward to wear. Find them under PLAY.",
   "lobby.unlock.raids.locked": "Boss Raids open at Lv {level}",
   "lobby.unlock.missions.name": "Daily Missions",
   "lobby.unlock.missions.text": "Six small goals a day. Each one pays coins.",

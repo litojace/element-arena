@@ -1,8 +1,8 @@
 /**
  * The staged scenes for the App Store screenshots and the README's
  * pictures (scripts/readme/readme-shots.spec.ts). App Store screenshots: the real client, staged into each scene in the
- * visual harness (tests/visual) and captured at the iPhone sizes App Store
- * Connect asks for (docs/app-store-screenshots.md). Battles are the real
+ * visual harness (tests/visual) and captured at the iPhone and iPad sizes
+ * App Store Connect asks for (docs/app-store-screenshots.md). Battles are the real
  * server simulation, stepped tick by tick, so a run draws the same frames.
  *
  *   npx playwright test --config scripts/app-store/playwright.config.ts
@@ -19,7 +19,9 @@ import {
   openPlaza,
   openPlayPanel,
   pushUntilBattle,
+  settle,
 } from "../../tests/visual/helpers";
+import { shopServer } from "../../tests/visual/shop-server";
 
 /** The raid shot's boss, the attack it is winding up, and how far in. */
 const RAID = {
@@ -34,15 +36,53 @@ const RAID = {
  * large display keeps Pro Max screenshots sharp rather than scaled up.
  * Both are 3x screens; insets keep the game clear of the Dynamic Island
  * and the home bar, as on the phone.
+ *
+ * The app runs on iPad too, so App Store Connect also requires the 13" iPad
+ * display. That set is the game's own iPad layout, not the phone's scaled
+ * up: the browser is an iPad in the app (iPadOS's web view says it is a Mac
+ * with five touch points, as tests/visual/ipad-app-screens.spec.ts does), at
+ * the iPad Pro 13" (M4) size, 1376 x 1032 points at 2x. Face ID iPads have
+ * no notch: only the home bar's 20 points at the bottom.
  */
-export const DEVICES = [
+export type Device = {
+  name: string;
+  viewport: { width: number; height: number };
+  scale: 2 | 3;
+  ipad?: boolean;
+  inset: { left: number; right: number; bottom: number; top: number };
+};
+export const DEVICES: readonly Device[] = [
   // iPhone 16 / 17 Pro: 874 x 402 points, 2622 x 1206 pixels.
-  { name: "iphone-medium", viewport: { width: 874, height: 402 } },
+  {
+    name: "iphone-medium",
+    viewport: { width: 874, height: 402 },
+    scale: 3,
+    inset: { left: 62, right: 62, bottom: 20, top: 0 },
+  },
   // iPhone 16 / 17 Pro Max: 956 x 440 points, 2868 x 1320 pixels.
-  { name: "iphone-large", viewport: { width: 956, height: 440 } },
-] as const;
-/** The safe-area insets `phone()` applies (the README's shots set smaller ones). */
-export const INSET = { left: 62, right: 62, bottom: 20, top: 0 };
+  {
+    name: "iphone-large",
+    viewport: { width: 956, height: 440 },
+    scale: 3,
+    inset: { left: 62, right: 62, bottom: 20, top: 0 },
+  },
+  // iPad Pro 13" (M4 and later): 1376 x 1032 points, 2752 x 2064 pixels.
+  {
+    name: "ipad-13",
+    viewport: { width: 1376, height: 1032 },
+    scale: 2,
+    ipad: true,
+    inset: { left: 0, right: 0, bottom: 20, top: 0 },
+  },
+];
+/**
+ * The safe-area insets `phone()` applies: each device's own, set before its
+ * scenes (the README's shots set smaller ones).
+ */
+export const INSET = { ...DEVICES[0].inset };
+/** iPadOS's web view, as Safari on iPad: a Mac that has touch. */
+export const IPAD_AGENT =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
 /** A time zone where it is now about midday (the Plaza lights by the clock). */
 export function middayZone() {
   let offset = (12 - new Date().getUTCHours() + 24) % 24;
@@ -86,14 +126,25 @@ async function startMatch(
   await createRoom(page);
   await pushUntilBattle(page);
 }
-async function play(page: Page, ticks: number) {
+export async function play(page: Page, ticks: number) {
   await page.evaluate(async (ticks) => {
     const w = window as any;
     const { a, m, inputs } = w.__shot;
     for (let t = 0; t < ticks; t++) {
       w.__shot.tick++;
       for (const [i, p] of a.players.entries()) {
-        const input = inputs(p, i, w.__shot.tick);
+        let input = inputs(p, i, w.__shot.tick);
+        // The App Store set's big moment: ultimates at the ticks it asks for.
+        if (
+          input &&
+          w.__shot.final &&
+          (w.__ults ?? []).some(
+            ([j, t]: number[]) => j === i && t === w.__shot.tick,
+          )
+        ) {
+          p.ult = 100;
+          input = { ...input, skill: 3 };
+        }
         if (input) a.submit(p, { ...m.blankInput(), seq: p.ack + 1, ...input });
       }
       w.__shot.keep?.();
@@ -127,12 +178,14 @@ export const SCENES: Scene[] = [
       await page.evaluate(async (boss) => {
         const w = window as any;
         const m = await import("/rooms.ts");
+        // The App Store set can swap the cast (screenshots.spec.ts).
+        const pick = (id: string): string => (w.__cast ?? {})[id] ?? id;
         const a: any = m.createRaidArena("RAID42", boss);
         a.serial = (w.__arena?.serial ?? 0) + 5000;
-        a.add("me", "Blaze", "pyranda");
-        a.add("p2", "Frost", "glacelle");
-        a.add("p3", "Moss", "pangrove");
-        a.add("p4", "Hoot", "mystowl");
+        a.add("me", "Blaze", pick("pyranda"));
+        a.add("p2", "Frost", pick("glacelle"));
+        a.add("p3", "Moss", pick("pangrove"));
+        a.add("p4", "Hoot", pick("mystowl"));
         a.configure(1);
         a.start();
         a.phase = "playing";
@@ -149,15 +202,31 @@ export const SCENES: Scene[] = [
           [1040, 330],
         ];
         for (const [i, h] of heroes.entries()) [h.x, h.y] = spots[i];
+        // The App Store set: spots round the boss (offsets from it), clear
+        // of it, so no name sits on it; keep() holds them there.
+        if (w.__spots) {
+          const b = a.boss();
+          for (const [i, h] of heroes.entries())
+            [h.x, h.y] = [b.x + w.__spots[i][0], b.y + w.__spots[i][1]];
+        }
         const full = heroes.map((h: any) => h.hp);
         w.__arena = a;
         w.__shot = {
           a,
           m,
           tick: 0,
+          pin: null as number[] | null,
           keep() {
             for (const [i, h] of heroes.entries())
               h.hp = Math.max(h.hp, full[i] * (0.55 + 0.1 * i));
+            // The App Store set: the boss holds its spot, clear of the squad.
+            if (w.__spots) {
+              const b = a.boss();
+              this.pin ??= [b.x, b.y];
+              [b.x, b.y] = this.pin;
+              for (const [i, h] of heroes.entries())
+                [h.x, h.y] = [b.x + w.__spots[i][0], b.y + w.__spots[i][1]];
+            }
           },
           inputs(p: any, i: number, tick: number) {
             const boss = a.boss();
@@ -175,6 +244,7 @@ export const SCENES: Scene[] = [
       await page.evaluate((attack) => {
         const w = window as any;
         w.__shot.tick = 0;
+        w.__shot.final = true;
         w.__shot.a.startAttack(attack, w.__shot.a.heroes()[0]);
       }, RAID.attack);
       await play(page, RAID.ticks);
@@ -191,12 +261,14 @@ export const SCENES: Scene[] = [
       await page.evaluate(async () => {
         const w = window as any;
         const m = await import("/rooms.ts");
+        // The App Store set can swap the cast (screenshots.spec.ts).
+        const pick = (id: string): string => (w.__cast ?? {})[id] ?? id;
         const a = new m.Arena("PVP123", "duel");
         // Carry on the event numbering, or the client skips the casts.
         a.serial = (w.__arena?.serial ?? 0) + 5000;
         a.arenaId = "tide-pools";
-        a.add("me", "Blaze", "pyranda");
-        a.add("p2", "Frost", "glacelle");
+        a.add("me", "Blaze", pick("pyranda"));
+        a.add("p2", "Frost", pick("glacelle"));
         a.start();
         a.phase = "playing";
         const [me, foe] = a.players;
@@ -233,7 +305,11 @@ export const SCENES: Scene[] = [
         };
       });
       await play(page, 90); // the fighters' art settles
-      await page.evaluate(() => ((window as any).__shot.tick = 0));
+      await page.evaluate(() => {
+        const shot = (window as any).__shot;
+        shot.tick = 0;
+        shot.final = true;
+      });
       await play(page, 9);
     },
   },
@@ -267,13 +343,15 @@ export const SCENES: Scene[] = [
       await page.evaluate(async () => {
         const w = window as any;
         const m = await import("/rooms.ts");
+        // The App Store set can swap the cast (screenshots.spec.ts).
+        const pick = (id: string): string => (w.__cast ?? {})[id] ?? id;
         const a = new m.Arena("PVP123", "teams");
         a.serial = (w.__arena?.serial ?? 0) + 5000;
         a.arenaId = "shifting-ruins";
-        a.add("me", "Blaze", "pyranda");
-        a.add("p2", "Moss", "pangrove");
-        a.add("p3", "Frost", "glacelle");
-        a.add("p4", "Hoot", "mystowl");
+        a.add("me", "Blaze", pick("pyranda"));
+        a.add("p2", "Moss", pick("pangrove"));
+        a.add("p3", "Frost", pick("glacelle"));
+        a.add("p4", "Hoot", pick("mystowl"));
         a.start();
         a.phase = "playing";
         const ps = a.players;
@@ -307,7 +385,11 @@ export const SCENES: Scene[] = [
         };
       });
       await play(page, 90);
-      await page.evaluate(() => ((window as any).__shot.tick = 0));
+      await page.evaluate(() => {
+        const shot = (window as any).__shot;
+        shot.tick = 0;
+        shot.final = true;
+      });
       await play(page, 12);
     },
   },
@@ -322,13 +404,15 @@ export const SCENES: Scene[] = [
       await page.evaluate(async () => {
         const w = window as any;
         const m = await import("/rooms.ts");
+        // The App Store set can swap the cast (screenshots.spec.ts).
+        const pick = (id: string): string => (w.__cast ?? {})[id] ?? id;
         const a = new m.Arena("PVP123", "ffa");
         a.serial = (w.__arena?.serial ?? 0) + 5000;
         a.arenaId = "ember-forge";
-        a.add("me", "Blaze", "pyranda");
-        a.add("p2", "Zap", "coilemur");
-        a.add("p3", "Ink", "shadopus");
-        a.add("p4", "Sunny", "sunbara");
+        a.add("me", "Blaze", pick("pyranda"));
+        a.add("p2", "Zap", pick("coilemur"));
+        a.add("p3", "Ink", pick("shadopus"));
+        a.add("p4", "Sunny", pick("sunbara"));
         a.start();
         a.phase = "playing";
         const ps = a.players;
@@ -360,7 +444,11 @@ export const SCENES: Scene[] = [
         };
       });
       await play(page, 90);
-      await page.evaluate(() => ((window as any).__shot.tick = 0));
+      await page.evaluate(() => {
+        const shot = (window as any).__shot;
+        shot.tick = 0;
+        shot.final = true;
+      });
       await play(page, 12);
     },
   },
@@ -375,3 +463,106 @@ export const SCENES: Scene[] = [
     },
   },
 ];
+
+/*
+ * Scenes beyond SCENES, shared by the App Store set and the README
+ * (scripts/readme/readme-shots.spec.ts).
+ */
+/**
+ * The Spire: floor 50, the Ascendant Prismell at the top of zone 5 (the Sun
+ * Atrium), a real Spire room run on the page (harness/rooms.ts), a few
+ * seconds into the fight with a teammate.
+ */
+export const spire: Scene = {
+  name: "spire",
+  caption: "",
+  async capture(page) {
+    await openLobby(page);
+    await phone(page);
+    await page.evaluate(
+      (floor) =>
+        (window as any).__room("spire", { stage: "playing", floor, seats: 2 }),
+      Number(process.env.SPIRE_FLOOR ?? 50),
+    );
+    await openPlayPanel(page);
+    await createRoom(page);
+    await pushUntilBattle(page);
+    await page.evaluate(() => {
+      const w = window as any;
+      // The player in every shot (the harness's climber is "tester").
+      w.__spireArena.players.find((p: any) => p.id === "me").name = "Blaze";
+    });
+    for (let i = 0; i < 4; i++)
+      await page.evaluate(() => (window as any).__spireStep(0.4));
+    // The App Store set: every climber's ultimate at the boss.
+    await page.evaluate(async () => {
+      const w = window as any;
+      if (!w.__spireUlts) return;
+      const m = await import("/rooms.ts");
+      const a = w.__spireArena;
+      const boss = a.players.find((p: any) => p.raidBoss);
+      for (const p of a.heroes()) {
+        p.ult = 100;
+        a.submit(p, {
+          ...m.blankInput(),
+          seq: p.ack + 1,
+          aimX: boss?.x ?? p.x,
+          aimY: boss?.y ?? p.y,
+          skill: 3,
+        });
+      }
+      w.__spireStep(0.1);
+    });
+    await page.waitForTimeout(800);
+  },
+};
+/** The Shop: Pyranda's Legendary Cinder Medic on the stage, in a gold halo. */
+export const shop: Scene = {
+  name: "shop",
+  caption: "",
+  async capture(page) {
+    await shopServer(page, { balance: 6240, cost: 500 });
+    await openLobby(page);
+    await phone(page);
+    await page.click('.lobby-rail [data-lobby-action="shop"]');
+    await expect(page.locator(".fit-room")).toBeVisible();
+    await page.click('[data-ui-section="skins"]');
+    await page.click('.fit-room [data-ui-item="pyranda-nova-vanguard"]');
+    await expect(page.locator(".fit-stage .shop-live-stage")).toHaveClass(
+      /is-ready/,
+    );
+    await settle(page);
+    await page.waitForTimeout(1500);
+  },
+};
+/** The Shop's Pets tab: the crowned Quillpup on the stage, its power awake. */
+export const pets: Scene = {
+  name: "pets",
+  caption: "",
+  async capture(page) {
+    await shopServer(page, {
+      balance: 6240,
+      pets: {
+        pets: {
+          quillpup: {
+            adopted: true,
+            trialUsed: true,
+            powerUntil: new Date(Date.now() + 6 * 86_400_000).toISOString(),
+          },
+        },
+        skins: ["pet-quillpup-cometking"],
+        active: "quillpup",
+        wearing: { quillpup: "pet-quillpup-cometking" },
+      },
+    });
+    await openLobby(page);
+    await phone(page);
+    await page.click('.lobby-rail [data-lobby-action="shop"]');
+    await expect(page.locator(".fit-room")).toBeVisible();
+    await page.click('[data-ui-section="pets"]');
+    await page.click('[data-pet-species="quillpup"]');
+    await page.click('.pet-grid [data-pet-skin="pet-quillpup-cometking"]');
+    await settle(page);
+    await page.waitForTimeout(1500);
+  },
+};

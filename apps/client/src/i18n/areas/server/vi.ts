@@ -105,6 +105,8 @@ const lines: Lines<typeof server> = {
     "Đi cùng tổ đội thì chọn phòng: 1v1, 2v2 hoặc Hỗn chiến nha.",
   "server.room.arcadeMode": "Sự kiện arcade tuần này chơi ở 1v1 hoặc 2v2 nha.",
   "server.room.rouletteFfa": "Phòng Quay tướng chỉ chơi Hỗn chiến thôi nha.",
+  "server.room.rouletteJustUs":
+    "Chỉ phòng Quay tướng riêng mới chơi không bot được nha.",
   "server.room.arcadeChanged": "Sự kiện arcade tuần đã đổi. Mở lại menu nha.",
   "server.room.practiceFighter": "Chỉ đổi tướng được khi đang Tập solo.",
   "server.room.practiceReset": "Chỉ làm lại được khi đang Tập solo.",
@@ -178,6 +180,12 @@ const lines: Lines<typeof server> = {
   "server.party.friendIn": "Bạn của bạn đã ở trong tổ đội rồi.",
   "server.party.checkOn": "Đang điểm danh rồi nè.",
   "server.party.checkOver": "Điểm danh kết thúc rồi.",
+  "server.party.choosePlan": "Chọn chơi gì đã nào.",
+  "server.party.tooBig": "Tổ đội bạn đông quá cho chế độ đó.",
+  "server.party.notOpen": "Tổ đội này không còn mở nữa.",
+  "server.party.removed": "Trưởng nhóm đã mời bạn ra khỏi tổ đội này.",
+  "server.party.botsFillRoom":
+    "Bot chỉ lấp chỗ trong phòng 2v2 hoặc Hỗn chiến của chính tổ đội.",
 
   "server.push.off": "Thông báo tạm thời chưa dùng được.",
   "server.push.browser": "Trình duyệt này không nhận được thông báo.",

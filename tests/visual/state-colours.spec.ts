@@ -61,12 +61,12 @@ test("new is one violet, a highlight is not news, a friend who is here has a gre
   expect(ratio(words, news)).toBeGreaterThanOrEqual(4.5);
   // The Lobby rail's news square is the same violet.
   await page.evaluate(() => {
-    const r = document.querySelector<HTMLElement>('[data-badge-for="raids"]')!;
+    const r = document.querySelector<HTMLElement>('[data-badge-for="ranks"]')!;
     r.hidden = false;
     r.classList.add("is-new");
   });
   expect(
-    await rgb(page, '[data-badge-for="raids"]', "background-color"),
+    await rgb(page, '[data-badge-for="ranks"]', "background-color"),
   ).toEqual(news);
   // "You" is a highlight, not news, and its words read on it (cards.css's
   // plain-tag ink block once covered it: ink on ink on the pinned Ranks row).
@@ -82,13 +82,13 @@ test("new is one violet, a highlight is not news, a friend who is here has a gre
   expect(await rgb(page, "#p-off", "border-left-color")).not.toEqual(online);
 });
 
-test("a Lobby card's progress is ink on its cream, not red", async ({
+test("the Journey star's progress is ink on its cream, not red", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await openLobby(page);
   await skipTour(page).catch(() => {});
-  const bar = page.locator(".lobby-layer .lobby-card progress").first();
+  const bar = page.locator("#lobby-journey progress");
   await expect(bar).toBeVisible();
   // Full, so the whole bar is its fill.
   await bar.evaluate((p: HTMLProgressElement) => (p.value = p.max));

@@ -89,10 +89,6 @@ export const settings = {
   "settings.server.note": "The game keeps trying on its own.",
   "settings.version": "Version",
   "settings.version.dev": "Development build",
-  "settings.beta": "Open beta",
-  "settings.beta.note":
-    "Still growing, so things may change. We'd love to hear what you think.",
-  "settings.beta.button": "Support",
   "settings.instagram.note": "@tussletails: news, new fighters and clips.",
   "settings.credits": "Credits",
   "settings.credits.note": "Who and what made the game.",

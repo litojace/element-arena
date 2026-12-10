@@ -63,7 +63,7 @@ Vite development mode deliberately does not register a worker. To test the built
 
 Automated checks cover existing combat, multiplayer, account/database behavior, joystick dead zones, independent pointer state, cancellations, minimum touch target sizes, non-overlap and bounds across responsive layouts, saved setting validation, and update eligibility. The fixed 1600×900 Phaser render buffer avoids scaling GPU cost with phone device-pixel ratio; textures and portrait objects continue to be reused. Pointer movement uses geometry measured once on activation, and resizing is coalesced into animation frames.
 
-Browser emulation and build-artifact inspection can verify layout and configuration but do not replace hardware testing. Android Chrome, iPhone Safari, installed Android/iOS apps, device-to-device multiplayer, offline navigation after worker installation, and real deployment update behavior still require hands-on verification. No real-device pass is claimed. The Phaser bundle remains large; it is precached below the configured 3 MiB file cap, and first install requires downloading it.
+Browser emulation and build-artifact inspection can verify layout and configuration but do not replace hardware testing. Android Chrome, iPhone Safari, installed Android/iOS apps, device-to-device multiplayer, offline navigation after worker installation, and real deployment update behavior still require hands-on verification. No real-device pass is claimed. The Phaser bundle remains large; it is precached below the configured 8 MiB file cap (`maximumFileSizeToCacheInBytes`, guarded by `scripts/verify-pwa.mjs`), and first install requires downloading it.
 
 ## Checks completed for this implementation
 

@@ -57,6 +57,10 @@ export const PLAZA_TITLE_LIFT = 14;
 const TRACK = 0.5;
 /** Room round the lettering for its outlines. */
 const M = 4;
+/** Room above and below: Vietnamese marks stand over the capitals (Ề, Ỗ)
+ *  and their outlines with them, past what `M` leaves. Even above and
+ *  below, so the line's middle stays where it was. */
+const MY = M + 4;
 /** Room at each end for a star (Legendary and Mythical). */
 const STAR = 14;
 
@@ -100,6 +104,38 @@ function star(g: CanvasRenderingContext2D, x: number, y: number, r: number) {
   g.quadraticCurveTo(x, y, x, y + r);
   g.quadraticCurveTo(x, y, x - r, y);
   g.quadraticCurveTo(x, y, x, y - r);
+  g.closePath();
+}
+
+/**
+ * A star's outline: each of its four edges stroked on its own, with round
+ * ends, so every point gets the same round cap. Stroked as one path, its
+ * points are where the line turns right back on itself, and how a browser
+ * joins a line there is its own: the first point (an open path's two square
+ * ends) came out flat even in Chrome, and the owner's iPhone showed both
+ * stars cut at their corners (8 Dec).
+ */
+function starEdge(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+) {
+  g.beginPath();
+  const tips: [number, number][] = [
+    [x, y - r],
+    [x + r, y],
+    [x, y + r],
+    [x - r, y],
+  ];
+  tips.forEach(([ax, ay], i) => {
+    const [bx, by] = tips[(i + 1) % 4];
+    g.moveTo(ax, ay);
+    g.quadraticCurveTo(x, y, bx, by);
+  });
+  g.lineCap = "round";
+  g.stroke();
+  g.lineCap = "butt";
 }
 
 function paint(
@@ -113,14 +149,23 @@ function paint(
   const FONT = font();
   const probe = document.createElement("canvas").getContext("2d")!;
   probe.font = FONT;
-  const tw = Math.ceil(
-    probe.measureText(text).width + TRACK * Math.max(0, text.length - 1),
-  );
+  /** Where each letter goes from the line's start, tracked out a little
+   *  (letter by letter: canvas letterSpacing is not on every phone's
+   *  browser). The line is as wide as these letters, not as the words
+   *  measured whole: kerning makes those narrower, and the last letters ran
+   *  out past the room kept for them. */
+  const steps: [string, number][] = [];
+  let run = 0;
+  for (const ch of text) {
+    steps.push([ch, run]);
+    run += probe.measureText(ch).width + TRACK;
+  }
+  const tw = Math.ceil(Math.max(0, run - TRACK));
   const rank = tierRank(tier);
   const ends = rank >= 3 ? STAR : 0;
   const pw = tw + 2 * ends,
     w = pw + 2 * M,
-    h = H + 2 * M;
+    h = H + 2 * MY;
   const make = () => {
     const c = document.createElement("canvas");
     c.width = Math.ceil(w * res);
@@ -134,18 +179,9 @@ function paint(
     g.miterLimit = 2;
     return [c, g] as const;
   };
-  const y = M + H - 3.2,
+  const y = MY + H - 3.2,
     x0 = M + ends;
-  /** Where each letter goes, tracked out a little (letter by letter: canvas
-   *  letterSpacing is not on every phone's browser). */
-  const at: [string, number][] = [];
-  {
-    let x = x0;
-    for (const ch of text) {
-      at.push([ch, x]);
-      x += probe.measureText(ch).width + TRACK;
-    }
-  }
+  const at = steps.map(([ch, dx]): [string, number] => [ch, x0 + dx]);
   const stroke = (g: CanvasRenderingContext2D, style: string, lw: number) => {
     g.lineWidth = lw;
     g.strokeStyle = style;
@@ -161,7 +197,7 @@ function paint(
   /** Light at the top of the letters, the title's colour from 60% down
    *  (the tag's Rare and Epic). */
   const shaded = (g: CanvasRenderingContext2D) => {
-    const gr = g.createLinearGradient(0, M + 1, 0, M + H - 2);
+    const gr = g.createLinearGradient(0, MY + 1, 0, MY + H - 2);
     gr.addColorStop(0, lighten(color, 0.6));
     gr.addColorStop(0.6, color);
     gr.addColorStop(1, color);
@@ -170,7 +206,7 @@ function paint(
   /** Legendary's gold-lit letters: a pale light at the top, the tier's gold,
    *  the title's colour at the foot (the tag's Legendary). */
   const golden = (g: CanvasRenderingContext2D) => {
-    const gr = g.createLinearGradient(0, M + 1, 0, M + H - 2);
+    const gr = g.createLinearGradient(0, MY + 1, 0, MY + H - 2);
     gr.addColorStop(0, "#fff3c4");
     gr.addColorStop(0.45, TIER_COLORS.legendary);
     gr.addColorStop(1, color);
@@ -207,14 +243,14 @@ function paint(
   );
   if (rank >= 3) {
     // A star at each end, outlined as the letters are.
-    const sy = M + H / 2 + 0.5;
+    const sy = MY + H / 2 + 0.5;
     // Its inner point about 2 px clear of the letters' outline (closer,
     // the two outlines met and the point looked cut; owner, 5 Dec).
     for (const sx of [M + 4.5, M + pw - 4.5]) {
-      star(g, sx, sy, 4.4);
       g.lineWidth = 2;
       g.strokeStyle = INK;
-      g.stroke();
+      starEdge(g, sx, sy, 4.4);
+      star(g, sx, sy, 4.4);
       g.fillStyle = rank >= 4 ? "#fff3c4" : "#ffe08a";
       g.fill();
     }

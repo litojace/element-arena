@@ -1,5 +1,13 @@
 import { test, expect } from "@playwright/test";
-import { box, inside, openHub, snap, hubMenu, settle } from "./helpers";
+import {
+  box,
+  inside,
+  openHub,
+  snap,
+  hubMenu,
+  settle,
+  leaveRaids,
+} from "./helpers";
 import { bossFraming } from "./raid-frames";
 for (const viewport of [
   { width: 1440, height: 900 },
@@ -205,8 +213,10 @@ test("locked bosses keep their navigation and unlock instruction visible", async
       .evaluate((el) => (el.scrollTop = el.scrollHeight));
     await expect(notice).toBeInViewport();
     await snap(page, info, "hub-locked-mobile");
-    await page.click(".rh-room .ui-close");
-    await page.evaluate(() => document.getElementById("home-settings")!.click());
+    await leaveRaids(page);
+    await page.evaluate(() =>
+      document.getElementById("home-settings")!.click(),
+    );
     await expect(page.locator(".settings-screen")).toBeVisible();
     await expect(page.locator(".rh-room")).toHaveCount(0);
     expect(errors).toEqual([]);

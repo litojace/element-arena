@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openHub, snap, hubMenu } from "./helpers";
+import { openHub, snap, hubMenu, leaveRaids } from "./helpers";
 
 for (const viewport of [
   { width: 1440, height: 900 },
@@ -58,7 +58,7 @@ for (const viewport of [
       await expect(page.locator('[data-raid-start="party"]')).toBeVisible();
       await page.click('[data-ui-raid-tab="rewards"]');
       await expect(page.locator(".rh-room")).not.toContainText("Today's board");
-      await page.click(".rh-room .ui-close");
+      await leaveRaids(page);
       await hubMenu(page, "journey");
       await expect(page.locator("[data-ui-jtab]")).toHaveCount(3);
       await expect(page.locator(".journey-room")).not.toContainText(

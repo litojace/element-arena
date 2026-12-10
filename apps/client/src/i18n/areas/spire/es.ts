@@ -22,9 +22,6 @@ const lines: Lines<typeof spire> = {
   "spire.tab.climb": "Escalar",
   "spire.tab.floors": "Pisos",
   "spire.tab.blessings": "Bendiciones",
-  "spire.page.allBosses": "Todos los jefes",
-  "spire.page.hint": "Mira los pisos, enemigos y premios de primera vez.",
-  "spire.page.close": "Volver al Lobby",
   "spire.page.loading": "Cargando tu escalada…",
   "spire.stage.floorsCleared": "Pisos superados",
   "spire.stage.next": "Sigue: piso {floor} · Punto de control {checkpoint}",
@@ -469,5 +466,12 @@ const lines: Lines<typeof spire> = {
   "spire.mechanic.polarity.hint":
     "a todos les toca + o −: ponte junto a un signo contrario (si vas solo, pisa la placa contraria) antes de que descargue",
   "spire.mechanic.polarity.cue": "¡Polaridad, busca el signo contrario!",
+  "spire.how.solo.title": "Tú solo, piso a piso",
+  "spire.how.party.title": "{n} de {seats} escaladores",
+  "spire.how.party.elite":
+    "Un grupo empieza tras un élite solo si todos lo han vencido.",
+  "spire.confirm.kicker": "Escalada en solitario",
+  "spire.confirm.ascendant":
+    "Contra un Ascendido no hay reanimación: caer una vez termina la escalada.",
 };
 export default lines;

@@ -1,50 +1,104 @@
 # Music
 
-The soundtrack is modern retro: each scene's original tune, played by chip-like voices with the mix a shipped game's soundtrack has, and synthesized as it plays. There are no audio files, so nothing downloads and the music starts with the first tap. The owner chose the retro set on 26 Nov 2026 (replacing the recorded orchestra), then the produced hub and PvP themes the same day after a side-by-side listen; the raid, the Spire and the results followed in the same style, which retired the plain chip voices.
+The soundtrack is recorded (owner, 8 Dec 2026): seven tracks the owner made with Gemini, one per scene, cut to loop and levelled here ("The recordings" below). It is the only music in the game. Until a scene's recording is decoded, the music is quiet; there is no stand-in.
 
-| Scene     | Tune                 | Arrangement                                                                                                                                                                                                                                      | Tempo   | Loop |
-| --------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- | ---- |
-| Hub       | Pocket Parade        | A friendly town theme with a wide lead and glides, a counter-line, pad, plucked arpeggios through the delay, a syncopated bass that ducks under the kick, a gentle intro and a riser into the chorus                                             | 112 BPM | 1:43 |
-| PvP       | Hopscotch Heroes     | A fight with a driving ducked bass, four-on-the-floor in the chorus, a harmony line, arpeggio shimmer and tom fills                                                                                                                              | 148 BPM | 1:18 |
-| Boss raid | Big Friendly Trouble | A boss that gets fiercer as it weakens: phase 1 is bass and kick, 2 adds the snare, an alarm of plucked sixteenths and a chord stab, 3 a four-on-the-floor kick, sixteenth hats, a harmony line, a bell an octave up and a riser every four bars | 132 BPM | 1:27 |
-| Spire     | Skyward Steps        | A climb: plucked eighths rising up the chord and over the top through the delay, a bell in the bridge, drums and a shaker that grow with the phase                                                                                               | 132 BPM | 1:27 |
+The synthesized tunes that came before (the retro set of 26 Nov 2026: Pocket Parade, Hopscotch Heroes, Big Friendly Trouble, Skyward Steps and the result jingles, in `adventure-score.ts`, `pro-score.ts`, `music-score.ts` and `pro-synth.ts`) stood in while a recording loaded, and for good once a decode failed. On 9 Dec the owner, on the newest TestFlight build, still heard them on their iPhone, so they were taken out of the game completely ("Why the iPhone played the old tunes" below). The Lobby's song plays across the hub, the Plaza included, so going between them doesn't restart it (owner, 26 Nov 2026). Spire floors play the Spire's song (`battle-music.ts`).
 
-Victory, defeat and draw keep their tunes (`adventure-score.ts`): a fanfare with drums, a crash and a tom fill; a falling farewell with no drums; two short phrases and a bell. The Lobby's tune plays across the hub, the Plaza included, so going between them doesn't restart it (owner, 26 Nov 2026; the Plaza's own Fountain Square was retired). Spire floors play Skyward Steps (`battle-music.ts`).
+## The recordings
 
-## How it is made
+| Theme   | Plays                                                     | File                | Length                                           | Level in the mix |
+| ------- | --------------------------------------------------------- | ------------------- | ------------------------------------------------ | ---------------- |
+| lobby   | The Lobby, the Plaza and every menu                       | `music/lobby.m4a`   | 191.3 s, the whole song, looped                  | 0.563 (−5.0 dB)  |
+| pvp     | Every PvP match: duels, 2v2, free-for-all, bots, practice | `music/pvp.m4a`     | 178.7 s, the whole song, looped                  | 0.363 (−8.8 dB)  |
+| raid    | All seven raid bosses, the whole fight                    | `music/raid.m4a`    | 176.2 s, the whole song, looped                  | 0.38 (−8.4 dB)   |
+| spire   | Spire floors                                              | `music/spire.m4a`   | 179.6 s, the whole song, looped                  | 0.355 (−9.0 dB)  |
+| victory | A win, once                                               | `music/victory.m4a` | 7.5 s: from the full band's downbeat, 1.5 s fade | 0.351 (−9.1 dB)  |
+| defeat  | A loss, once                                              | `music/defeat.m4a`  | 9.6 s: the slow opening, 2.6 s fade              | 0.249 (−12.1 dB) |
+| draw    | A draw, and the end of a match you watch, once            | `music/draw.m4a`    | 5.4 s: the opening, 1.0 s fade                   | 0.343 (−9.3 dB)  |
 
-- **The tunes** (`adventure-score.ts`): 32 bars of melody and chords per scene, played in the form statement, answer, quieter bridge, celebratory chorus, varied answer and homecoming (48 bars); and the results' jingles.
-- **The arrangements** (`pro-score.ts`): each scene's role above, a harmony line of chord tones a third to a sixth under the tune in the big sections (`below()`), a counter-line answering in the tune's rests, grooves that change by section (and in the raid and the Spire by phase), tom fills closing each section, a crash opening the big ones and a riser through the bridge's last bar.
-- **The voices** (`pro-synth.ts`): leads of two pulse waves a few cents apart and spread left and right, with a filter envelope, delayed vibrato and glides into long notes; a pad of three detuned saws; plucked pulses for arpeggios; a bass of a sub sine and a filtered pulse (bite a phone can play); an FM bell; a synthesized kit (kick, snare, hats, shaker, toms, crash) and a noise riser.
-- **The mix**: a plate-like reverb (a 2.2 s impulse made once per audio context), a dotted-eighth ping-pong delay, the pads and bass ducking under each kick (sidechain), and a bus with a low cut, a presence lift at 3 kHz, air above 8 kHz and gentle glue compression. Where a browser lacks a compressor, a convolver or custom waves, that part is left out, not the music (pulse voices fall back to squares).
+The files live in `apps/client/src/music/` and are listed in `music-files.ts`. Spectators get the draw at a match's end, as before (`battle-music.ts`). The raid plays one track for the whole fight (owner, 8 Dec).
 
-The volume, mute, background-page handling and theme crossfades are as before (`audio.ts`).
+### How they were cut
 
-### Levels, measured
+The owner's Gemini files are three-minute songs with a soft intro and an ending (MP3, 192 kbps, about −12 LUFS, peaks just over 0 dBFS). The backgrounds play whole (owner, 8 Dec: Gemini's intros already bring them in softly): only the digital silence at each end is trimmed (under −60 dBFS: 0.05 to 0.1 s at the start, 0.1 to 2.5 s at the end), with a 5 ms ramp at each end so the jump from the ending back to the intro has no click. They loop as a whole (`AudioBufferSourceNode.loop` over the buffer). The results were cut where the owner asked (8 Dec): the victory from its celebratory climax, the defeat's slow opening, the draw's opening, each with a short fade.
 
-Each theme carries a trim (`PRO_GAIN`), set by rendering it offline in Chromium through the game's music bus and limiter at the default slider and measuring it through a phone speaker's range (300 Hz to 9 kHz). The backgrounds are measured over a minute once the limiter has settled, the results over the whole jingle. Each sits within about 1 dB of the chip version it replaced, so no scene got noticeably louder or quieter on a phone:
+**The Lobby's song since 10 Dec** is Arena Stance, which the owner chose (V1 of the versions offered) and listened to at its loop: as it is, no extra fade. From the owner's Gemini file (178.5 s, MP3): the digital silence trimmed (0.08 s to 176.12 s; it ends on a hard stop), slowed to 92% (`atempo=0.92`) and warmed (+2 dB of bass at 150 Hz, −3 dB of treble at 6 kHz, a low-pass at 9 kHz), loudness-normalised (`loudnorm=I=-16:TP=-1.5:LRA=11`, which lands at −15.5 LUFS), with the same 5 ms ramp at each end, then AAC at 124 kbps:
 
-| Theme          | Phone range (dB) | Chip it replaced (dB) | Peak (dBFS) |
-| -------------- | ---------------- | --------------------- | ----------- |
-| Hub            | −33.2            | −34.3                 | −3.8        |
-| PvP            | −34.2            | −33.8                 | −4.5        |
-| Raid, phase 1  | −35.2            | −35.1                 | −5.5        |
-| Raid, phase 3  | −33.9            | −34.4                 | −4.0        |
-| Spire, phase 1 | −34.6            | −35.2                 | −6.5        |
-| Spire, phase 3 | −34.4            | not measured          | −4.3        |
-| Victory        | −33.7            | −34.3                 | −13.3       |
-| Defeat         | −37.3            | −37.2                 | −17.4       |
-| Draw           | −37.0            | −36.9                 | −15.7       |
+    ffmpeg -ss 0.08 -to 176.12 -i Arena_Stance.mp3 -af "atempo=0.92,bass=g=2:f=150,treble=g=-3:f=6000,lowpass=f=9000,loudnorm=I=-16:TP=-1.5:LRA=11,afade=t=in:d=0.005,areverse,afade=t=in:d=0.005,areverse" -ar 44100 -c:a aac -b:a 124k -movflags +faststart lobby.m4a
 
-Against the chip versions the stereo width is up 6 to 11 dB (side against mid), and the energy from 2 to 6 kHz is up from 3–7% to 8–18% in the backgrounds and the victory; the defeat and the draw stay soft (about 2%). How loud it all plays is set in `audio.ts`; see "Volume" below.
+Its gain (0.563) puts its average through a phone's range level with the other backgrounds (−36.4 dB, its 3 s median −36.4 and 90th percentile −34.5, as theirs). Warmer and with more contrast than the others, its loudest 50 ms sits higher: −24.1 dB against their −28 to −30, still 3 dB under a skill.
 
-### Keeping it light on older phones
+All seven are AAC in .m4a at 44.1 kHz stereo, 128 kbps but the Lobby's 124 kbps (its longer song stays under 3.2 MB), which iPhone and Android play: about 3 to 3.2 MB a background, 0.1 to 0.16 MB a result. Loudness, measured with ffmpeg's EBU R128 meter: pvp, raid and spire −16.1 LUFS (true peak −1.4 to −3.5 dBTP), the Lobby −15.5 LUFS (true peak −1.5 dBTP), the results −15.0 to −15.2 LUFS (true peak −1.5 to −4.3 dBTP; the draw through a limiter).
 
-The music shares the phone with the battle. Each note is a handful of Web Audio nodes, released when it ends; the reverb, delay and bus are made once per theme. Counted over each loop: the hub creates about 130 nodes a second, PvP 180 (its busiest bar 290), the raid's phases 1, 2 and 3 about 105, 180 and 240 (busiest bar 270) and the Spire 130 to 180. The raid's third phase moves its plucks from sixteenths to eighths, where the hats already carry the sixteenths, so the busiest phase stays within what the PvP chorus already asks.
+### Level in the game
+
+A recording is much denser than a synthesized tune: at the same LUFS it sits 7 to 10 dB louder through a phone's speaker range. So each carries a gain (`MUSIC_TRACKS`), set by rendering offline in Chromium through the music bus at the default slider and its limiter, and measuring through a phone speaker's range (300 Hz to 9 kHz), over the whole file. They first matched the synthesized Lobby (−31.5 dB at a 35% slider played straight); the owner found that too loud, even with the slider low (8 Dec), so the gains came down 2 dB and the slider became perceptual ("Volume" below). At the default slider now:
+
+| Theme   | Recording, phone range (dB) | Loudest 50 ms (dB)                 | Before 8 Dec's change (dB) | Synthesized tune, then (dB) |
+| ------- | --------------------------- | ---------------------------------- | -------------------------- | --------------------------- |
+| Lobby   | −36.4                       | −24.1 (since 10 Dec; −28.3 before) | −31.5 (loudest −23.4)      | −31.0 (loudest 50 ms −24.0) |
+| PvP     | −36.4                       | −30.1                              | −31.5 (−25.2)              | −32.5 (−24.7)               |
+| Raid    | −36.4                       | −29.3                              | −31.5 (−24.3)              | −33.4 (−26.1)               |
+| Spire   | −36.4                       | −29.1                              | −31.5 (−24.2)              | −33.1 (−25.9)               |
+| Victory | −34.8                       | −30.2                              | −29.9 (−25.2)              | −31.6 (−26.9)               |
+| Defeat  | −34.9                       | −29.4                              | −30.0 (−24.5)              | −33.9 (−29.1)               |
+| Draw    | −34.8                       | −27.2                              | −29.8 (−22.2)              | −33.1 (−26.4)               |
+
+A skill's loudest 50 ms at the default sliders is −21 dB and an ultimate's −16 ("Volume"): the music's loudest moments now sit 6 to 9 dB under a skill.
+
+### Starting and stopping
+
+A recorded background starts at full level at its first note: its own soft intro brings it in (owner, 8 Dec), at the first start (once the first tap unlocks the audio on an iPhone), as a match starts and back in the Lobby after a result. The theme being left fades out (a time constant of 0.25 s, 0.08 s into a result), so nothing cuts off. A result comes in within 0.12 s.
+
+### Before the first tap
+
+The audio starts as soon as the browser lets it: `audio.start()` makes and resumes the audio context at launch, and again on the first tap, key or return to the page.
+
+- **On the web** (Safari, Chrome, the installed web app on an iPhone), browsers keep page audio off until the player first touches the page, so the music starts on that first tap. A page can't change that. Chrome on Android lets an installed web app (added to the home screen) play without one.
+- **In the iOS app** the Lobby plays at launch with no tap (owner, on an iPhone with the TestFlight build, 8 Dec). Capacitor 8.6.2 builds its web view with `mediaTypesRequiringUserActionForPlayback = []` (`CAPBridgeViewController.swift`, line 125), which lifts the rule, and nothing in `capacitor.config.ts` or `apps/client/ios` sets it back. WebKit has had reports of a web view's audio context still starting suspended on some iOS versions; the first tap still starts it there.
+- On an iPhone, WebKit plays Web Audio as "ambient" sound: the silent switch mutes it, and it mixes with the player's own music app instead of stopping it.
+
+### Back from the background (iPhone)
+
+Going Home and coming back through the app switcher could leave every sound gone, music and effects (owner, on TestFlight bb35cd7, 9 Dec). WebKit can hand a page's audio context back dead after the app was in the background: stuck in its own "interrupted" or "suspended" state, with a `resume()` that never settles, or "running" with its clock stopped and nothing coming out (WebKit bugs 243727, 276016, 281566, 291892). Not reproduced in the cloud containers (no iOS WebKit there); confirmed on an iPhone by the owner on TestFlight build 2413302 (10 Dec): back from Home and the app switcher, a lock and unlock, Siri and a call, the music and the effects all come back. What `audio.ts` does since 9 Dec:
+
+- **Going to the background** (the page hidden, `pagehide`): the context is suspended.
+- **Back in front** (the page shown, `focus`, `pageshow`): it is resumed, and 0.6 s later its clock must have moved. If it hasn't, the context is suspended and, 0.25 s later, resumed once more (what brings WebKit's back in bug 276016). Still stopped after that, the context is closed and **a new one is made**: the music and effects buses and the court's ambience again, the scene's song from its start. The decoded songs are kept (a buffer plays in any context), so nothing is fetched or decoded again and the memory stays as it was.
+- **An interruption while the game is in front** (a call, Siri, another app's sound): when the context leaves "running", it is resumed.
+
+### Loading and memory
+
+The music is decoded ahead so it is there at once (owner, 9 Dec: "ráng làm cho nhạc mới có sẵn liền nha"): at launch the Lobby's song first, then a duel's (PLAY most often goes to one) and the three endings, one after another in the background (`audio.ts` `warm`, `WARM_ORDER`). The startup curtain over the Lobby waits for the Lobby's song (`curtainWaitsForMusic`, up to 6 s once the scene is complete; it plays under the title screen too), so the Lobby opens to its music (`startup-curtain.spec.ts`, "the Lobby opens to its song"). A raid's or the Spire's song decodes from its room (`audio.prepare`, `matchMusic`), and a match's loading screen waits until its songs are decoded and no other is downloading or decoding (`audio.idle`), with no cap of its own (only the loading screen's 20 s, docs/match-preload.md), so a fight never opens quiet for a decode still under way and none decodes in a fight (`match-nothing-loads.spec.ts`). Where a song can't be had (its download or decode failed, or a browser that can't decode AAC, as CI's Chromium), that fight is quiet: there is no other music, and it isn't asked for again until the hub. A theme whose recording isn't ready is quiet (the theme being left fades out), and the recording comes in when it is decoded; a result that comes more than 3 s after its moment stays quiet. With the music slider at 0 nothing downloads; turned up, they load and the scene's comes in. The service worker keeps the files once played (`arena-music-v1`), not in the install; their names carry a content hash. (The iOS app has no service worker: its files are in the app.)
+
+Songs decode **one at a time** (`MusicLibrary`; the downloads run side by side): a room asks for four, and iOS's WebKit has failed, even crashed, decoding several at once (WebKit bug 227636). A failed download or decode is tried again, but never in a fight (nothing may be fetched there): the Lobby's song a few times, 3 s apart, and every song once the player is back in the hub and a scene or room asks for it. Nothing turns the recordings off for good. (CI's Chromium can't decode AAC at all: there every decode fails, and nothing is fetched again until the hub.)
+
+The recordings decode at 32 kHz (`DECODE_RATE`, through an `OfflineAudioContext`; a buffer plays in any context): the AAC files carry nothing above about 17 kHz, and what is between 16 and 17 kHz sits about 48 dB under the loudest band. A three-minute song then takes about 46 MB instead of 69 MB at a phone's 48 kHz. Where a browser can't make a 32 kHz context, or the decode at 32 kHz fails, the song decodes at the audio context's own rate.
+
+Kept decoded: the Lobby's and the three endings always, and one battle track (pvp, raid or spire), the one asked for last (`MusicLibrary`). Asking for another battle track drops the last one before the new one decodes, and a battle track asked for earlier that finishes decoding later (the launch's duel song, after a raid room asked for the raid's) is not kept. Measured in Chromium (9 Dec, decoding the files at 32 kHz; frames × 2 channels × 4 bytes):
+
+| Song    | Frames    | Decoded | Decode time (cloud container) |
+| ------- | --------- | ------- | ----------------------------- |
+| lobby   | 6,122,623 | 49.0 MB | 1,366 ms (10 Dec)             |
+| pvp     | 5,717,215 | 45.7 MB | 638 ms                        |
+| raid    | 5,638,079 | 45.1 MB | 532 ms                        |
+| spire   | 5,746,176 | 46.0 MB | 726 ms                        |
+| victory | 240,000   | 1.9 MB  | 36 ms                         |
+| defeat  | 307,200   | 2.5 MB  | 45 ms                         |
+| draw    | 172,800   | 1.4 MB  | 26 ms                         |
+
+Kept at once: 55 MB always (the Lobby's 49.0 MB since its longer song of 10 Dec, and the endings 5.8 MB) and at most 46 MB more, about 101 MB (98 MB before the new Lobby song; 98 MB before 9 Dec too). Keeping all seven would take 188 MB (the renderer's resident memory grew by 281 MB decoding them, with the measuring script's own copies of the files): too much next to a battle's textures on an older iPhone, where WebKit ends a page's process under memory pressure (9 Dec). Decoding the backgrounds in mono would halve them, but the songs are mixed in stereo; a lower rate would cut what the files carry above its half. Not measured on an iPhone.
+
+### Why the iPhone played the old tunes
+
+**The cause (found 9 Dec, after the stand-in was gone and the TestFlight build went quiet):** in the iOS app, Capacitor serves the game's own files (`WebViewAssetHandler.swift` in `@capacitor/ios`), and it answers an audio file (`m4a`, `mp3` and other "media" extensions) with a plain `URLResponse`, without an HTTP status, while every other file gets an HTTP 200. WebKit's `fetch` reports such an answer as status 0, `ok` false, though the whole file is there (Safari does the same for a `file://` URL). The game's download took `ok` at its word, so on the iPhone every song failed: the synthesized stand-in played, and once it was gone, nothing. Since then a status-0 answer with bytes counts (`readSong` in `music-files.ts`); only an HTTP error or an empty answer fails. Confirmed on an iPhone by the owner: the music plays on TestFlight build bb35cd7 (9 Dec). On the web, Render answers with HTTP 200 and the recordings always played.
+
+What was found first, before that cause was known:
+
+The owner heard the synthesized tunes on the TestFlight build on 9 Dec. Checked then: Xcode Cloud's archives since 51de8ca (8 Dec, 10:40 AM PT) carry the recordings; the files are AAC-LC in an M4A container, which iOS decodes; the iOS app has no service worker to serve an old copy. Not reproduced on an iPhone (there is no iOS WebKit in the cloud containers): the cause, from the code, is how the stand-in worked. A theme waited only 0.8 s for its recording, less than a three-minute song's decode can take on a phone, and then played the synthesized tune; one failed decode turned the recordings off and played the synthesized tunes for every scene until the app restarted; a failed load counted as ready, so a match began on the synthesized tune; and a late result kept its synthesized jingle. On the phone, a decode could fail through the 32 kHz context or the four songs a room decoded at once. Since 9 Dec the stand-in is gone, the songs decode one at a time, a failed 32 kHz decode tries the context's own rate, and failures are retried.
 
 ## Volume
 
-The music and the effects each have a bus: the Settings slider's level times a gain (`MIX` 1 for music, `SFX_GAIN` 0.52 for effects), then a safety limiter (a compressor at −14 dB for music, −10 dB for effects, ratio 12, 1 ms attack). A player who never moved the sliders hears 35% music and 60% effects. Raid boss cues go through the effects bus too.
+The music and the effects each have a bus: the Settings slider's level times a gain (`MIX` 1 for music, `SFX_GAIN` 0.52 for effects), then a safety limiter (a compressor at −14 dB for music, −10 dB for effects, ratio 12, 1 ms attack). The Music slider plays as its square (`musicLevel`; owner, 8 Dec: low was still loud): 0 is silent and 100% full as before, 50% a quarter (−12 dB), 30% −21 dB, 10% −40 dB; the effects slider is straight. A player who never moved the sliders hears 50% music (a quarter's level: 2.9 dB under the 35% played straight it was) and 60% effects. A saved Music level keeps its place on the slider, so it now plays quieter: 35% by 9 dB, 10% by 20 dB, 100% the same. Raid boss cues go through the effects bus too.
 
 Until 26 Nov 2026 the defaults were 12% music (at a gain of 0.5) and 30% effects (at 0.26), which put the music near −53 dB: too quiet on a phone even with the slider full (owner, 26 Nov). Measured offline in Chromium, with the limiters, after they settle (a compressor starts with its gain still moving, and Web Audio's adds a little makeup gain under its threshold):
 

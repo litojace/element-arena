@@ -3,15 +3,16 @@
  * with brass nail covers, a carved wave transom over glowing shoji screens
  * (wooden kick plates, bamboo shadows) between dark pillars. In the middle
  * a plaster alcove with a natural post holds a hanging scroll: an ensō
- * circle and a red seal on a gold mount, a vase with a
- * blossom sprig on its raised floor. Red lanterns hang from the lintel; on
+ * circle and a red seal on a gold mount, an ikebana of cherry in a
+ * two-glaze vase on a lacquered board on its raised floor. Red lanterns
+ * hang from the lintel; on
  * the left a floor rack of bokken with two staffs leaning on the pillar, on
  * the right a bonsai on a low stand with an incense burner, and one screen
  * slid open on the garden: a stone lantern with a bird, a blossom tree and
  * the veranda, a wind chime in the opening. Tatami underfoot with dark
  * cloth borders; back by the wall on the right (behind the party, owner
  * 4 Dec), a tea set on a cushion and a taiko drum on its stand. More moves than a free den: the lanterns swing and glow, petals
- * drift in from the garden, incense and tea steam curl up, the chime sways,
+ * fall from the top of the den, incense and tea steam curl up, the chime sways,
  * the screens glow as if the sun moved behind them.
  */
 import {
@@ -29,14 +30,33 @@ import {
   shadow,
   svg,
   wallShade,
+  WIDE,
+  X0,
+  X1,
+  Y0,
+  Y1,
+  paintSlot,
+  fallback,
+  type PaintRect,
 } from "../kit";
 
 const BLOSSOM = "#ffb7c9";
 const PAPER_LIT = "#fbf3df";
 const blossom = (x: number, y: number, s = 1) =>
   `<g transform="translate(${n(x)} ${n(y)}) scale(${s})">${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-8" rx="6" ry="9" fill="${BLOSSOM}" ${K} stroke-width="2" transform="rotate(${a})"/>`).join("")}<circle r="3.5" fill="${GOLD}" ${K} stroke-width="1.5"/></g>`;
-const petal = (x: number, y: number, a: number) =>
-  `<ellipse cx="${n(x)}" cy="${n(y)}" rx="7" ry="10" fill="${BLOSSOM}" ${K} stroke-width="2" transform="rotate(${n(a)} ${n(x)} ${n(y)})"/>`;
+/**
+ * A cherry petal (owner, 8 Dec: one petal, like a real one, everywhere in
+ * the dojo): an oval with the notch at its tip, near white at its base to
+ * the blossom's pink, a fine deeper edge, no ink outline. Drawn about its
+ * middle, painted (paint/dojo.ts), pale or pink.
+ */
+const PETAL = "M0 9C-6.5 5-7.5-3.5-3.2-8.6L0-6 3.2-8.6C7.5-3.5 6.5 5 0 9Z";
+export const DOJO_PETAL: PaintRect = { x: -9, y: -10, w: 18, h: 20 };
+const petalArt = (pale: boolean) =>
+  `${fallback(pale ? "petal-pale" : "petal", `<path d="${PETAL}" fill="${pale ? "#fde3ea" : "#f6b8cb"}" stroke="#e98fae" stroke-width=".8"/><path d="M0 7.5V-3" stroke="#e98fae" stroke-opacity=".5" stroke-width=".7"/>`)}${paintSlot(pale ? "petal-pale" : "petal", DOJO_PETAL)}`;
+/** A petal lying on the floor: flat, so seen foreshortened. */
+const petal = (x: number, y: number, a: number, s = 2, pale = false) =>
+  `<g transform="translate(${n(x)} ${n(y)}) scale(${s} ${n(s * 0.55)}) rotate(${n(a)})">${petalArt(pale)}</g>`;
 /** Many small dots as one path (studs, nail heads). */
 const dots = (pts: number[][], r: number) =>
   pts
@@ -59,22 +79,79 @@ function shoji(x: number, w: number) {
 <rect x="${x + 4}" y="196" width="${w - 8}" height="236" fill="none" stroke="var(--den-wo)" stroke-width="8"/><rect x="${x}" y="192" width="${w}" height="244" fill="none" ${K} stroke-width="3"/>`;
 }
 
-export default function dojo() {
-  const r = rng(41);
+/**
+ * The stone lantern in the garden: where its foot stands (`x`, `y`) and its
+ * roof, a low gable from eave to eave (`half` either side) rising from y
+ * `eave` to its apex at `apex`, the finial on top (the lantern's own units,
+ * from its foot). The bird stands on the roof and is placed from it, never
+ * by its own numbers (owner, 9 Dec: it stood floating off the lantern), so
+ * it stays on it if the lantern moves.
+ */
+export const DOJO_LANTERN = {
+  x: 1216,
+  y: 400,
+  half: 26,
+  eave: -58,
+  apex: -74,
+} as const;
+/** The roof's line (its ink's middle) at `dx` from the lantern's middle. */
+export function lanternRoofAt(dx: number) {
+  const L = DOJO_LANTERN;
+  return L.apex + ((L.eave - L.apex) * Math.min(L.half, Math.abs(dx))) / L.half;
+}
+/** Where the bird's feet meet the roof: on its right slope, the bird's
+ * beak clear of the finial, its feet on the roof's ink. */
+export const DOJO_PERCH = (() => {
+  const x = 19;
+  return { x, y: n(lanternRoofAt(x) - 0.5) };
+})();
+/** The painted bird (scenery.ts perched): its legs are at x 0 to 3 and end
+ * at y 9 of its own units, so their middle lands on the perch. */
+export const DOJO_BIRD_AT = {
+  s: 0.65,
+  x: n(DOJO_PERCH.x - 1.5 * 0.65),
+  y: n(DOJO_PERCH.y - 9 * 0.65),
+};
+/** The painted bird's picture, in the lantern's units (paint/dojo.ts). */
+export const DOJO_BIRD: PaintRect = {
+  x: Math.floor(DOJO_BIRD_AT.x - 14),
+  y: Math.floor(DOJO_BIRD_AT.y - 11),
+  w: 34,
+  h: 20,
+};
+/**
+ * How a falling petal keeps clear of the party, whose bodies stand from
+ * --den-lane-l to --den-lane-r across the den (lobby-screen.ts measures
+ * them, camera.ts denView): a petal on the left starts `before` short of
+ * them (its sway and size), one on the right `after` past them (it also
+ * drifts up to 90 left as it falls), so none crosses a champion (owner,
+ * 8 Dec). `edge`: how far inside the den's left edge, as seen, the
+ * leftmost starts (it drifts off it as it falls).
+ */
+export const DOJO_PETAL_LANE = { before: 55, after: 140, edge: 70 } as const;
+/** The garden through the open panel, painted (paint/dojo.ts). */
+export const DOJO_VIEW: PaintRect = { x: 1180, y: 192, w: 106, h: 244 };
 
+export default function dojo() {
   // Ceiling boards, the transom's carved waves, the shoji rail.
   let boards = "";
   for (let i = -12; i <= 12; i++)
     boards += `M${800 + i * 70} 112L${800 + i * 76} 0`;
+  // The same boards on up to Y0, and more of them to the sides.
+  const up = -Y0 / 112;
+  for (let i = -18; i <= 18; i++) {
+    if (Math.abs(i) > 12) boards += `M${800 + i * 70} 112L${800 + i * 76} 0`;
+    boards += `M${800 + i * 76} 0L${n(800 + i * (76 + 6 * up))} ${Y0}`;
+  }
   let waves = "";
   for (let row = 0; row < 3; row++)
-    for (let x = -30 + (row % 2) * 15; x < 1600; x += 30) {
+    for (let x = -30 - 14 * 30 + (row % 2) * 15; x < X1; x += 30) {
       const y = 184 - row * 15;
       waves += `M${x} ${y}a15 15 0 0 1 30 0M${x + 7} ${y}a8 8 0 0 1 16 0`;
     }
-  const top = `<rect class="wo2" width="1600" height="140"/><rect width="1600" height="112" fill="${INK}" opacity=".16"/><path d="${boards}" ${K} stroke-opacity=".35" stroke-width="3"/>
-<rect y="140" width="1600" height="46" fill="${PAPER_LIT}"/><path d="${waves}" fill="none" ${K} stroke-width="6"/><path d="${waves}" fill="none" stroke="var(--den-wo)" stroke-width="3"/>
-<rect y="184" width="1600" height="10" class="wo2" ${K} stroke-width="3"/>`;
+  const top = `<rect class="wo2" ${WIDE} y="${Y0}" height="${140 - Y0}"/><rect ${WIDE} y="${Y0}" height="${112 - Y0}" fill="${INK}" opacity=".16"/><path d="${boards}" ${K} stroke-opacity=".35" stroke-width="3"/>
+<rect ${WIDE} y="140" height="46" fill="${PAPER_LIT}"/><path d="${waves}" fill="none" ${K} stroke-width="6"/><path d="${waves}" fill="none" stroke="var(--den-wo)" stroke-width="3"/>
+<rect ${WIDE} y="184" height="10" class="wo2" ${K} stroke-width="3"/>`;
 
   // The screens: four bays, one panel slid open on the garden.
   const bays = [
@@ -95,7 +172,18 @@ export default function dojo() {
     }
     screens += shoji(x, half) + shoji(x + half, half);
   });
-  const glow = bays
+  // More bays past the old box's edges (the camera shows them with a
+  // party), between the pillars at -300 and 1900.
+  const sideBays = [
+    [-585, 270],
+    [-285, 270],
+    [1615, 270],
+    [1915, 270],
+  ];
+  sideBays.forEach(
+    ([x, w]) => (screens += shoji(x, w / 2) + shoji(x + w / 2, w / 2)),
+  );
+  const glow = [...bays, ...sideBays]
     .map(
       ([x, w], i) =>
         `<rect ${moves("den-glow", -i * 1.3)} x="${x}" y="192" width="${x === 1055 ? 135 : w}" height="204" fill="url(#den-glow)" opacity=".55"/>`,
@@ -104,7 +192,7 @@ export default function dojo() {
   // Bamboo and a plum twig, their shadows on the paper.
   const bambooAt = (x: number, h: number) =>
     `<path d="M${x} 436V${436 - h}M${x + 26} 436V${436 - h + 40}" stroke="${INK}" stroke-width="9"/><path d="M${x - 6} ${406 - h * 0.3}h12M${x - 6} ${406 - h * 0.6}h12M${x + 20} ${396 - h * 0.45}h12M${x + 20} ${396 - h * 0.75}h12" stroke="${INK}" stroke-width="5"/><path d="M${x} ${436 - h * 0.7}c20-8 34-20 44-36l-30 26ZM${x} ${436 - h * 0.5}c-22-4-38-16-48-30l32 22ZM${x + 26} ${436 - h * 0.85}c18-10 30-24 36-40l-26 32ZM${x + 26} ${436 - h * 0.35}c18-2 34-12 44-26l-32 18Z" fill="${INK}"/>`;
-  const shadows = `<g opacity=".12">${bambooAt(80, 230)}${bambooAt(362, 200)}${bambooAt(1400, 220)}</g><g opacity=".1" ${moves("den-sway-slow", -1.4)}><path d="M1060 210c30 10 50 30 60 60M1090 222c8-12 20-18 30-18M1104 252c14-4 26 0 34 8" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="${dots(
+  const shadows = `<g opacity=".12">${bambooAt(80, 230)}${bambooAt(362, 200)}${bambooAt(1400, 220)}${bambooAt(-200, 210)}${bambooAt(1720, 230)}</g><g opacity=".1" ${moves("den-sway-slow", -1.4)}><path d="M1060 210c30 10 50 30 60 60M1090 222c8-12 20-18 30-18M1104 252c14-4 26 0 34 8" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="${dots(
     [
       [1122, 204],
       [1140, 262],
@@ -115,20 +203,23 @@ export default function dojo() {
 
   // The garden through the open panel.
   const garden = `<clipPath id="den-gd"><rect x="1180" y="192" width="106" height="244"/></clipPath><g clip-path="url(#den-gd)">
-<rect x="1180" y="192" width="106" height="244" fill="url(#den-sky)"/><path d="M1172 324C1196 304 1220 276 1236 262C1252 276 1276 304 1300 324Z" fill="#a9c0dc" ${K} stroke-width="2.5" stroke-linejoin="round"/><path d="M1224 273C1230 268 1233 265 1236 262C1239 265 1243 268 1248 273L1243 279L1238 273L1231 280Z" fill="#fff" ${K} stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="1180" y="192" width="106" height="244" fill="url(#den-sky)"/>${paintSlot("view", DOJO_VIEW)}${fallback(
+    "view",
+    `<path d="M1172 324C1196 304 1220 276 1236 262C1252 276 1276 304 1300 324Z" fill="#a9c0dc" ${K} stroke-width="2.5" stroke-linejoin="round"/><path d="M1224 273C1230 268 1233 265 1236 262C1239 265 1243 268 1248 273L1243 279L1238 273L1231 280Z" fill="#fff" ${K} stroke-width="1.5" stroke-linejoin="round"/>
 <path d="M1180 330c30-10 70-12 106-4V436H1180Z" fill="#7cc46a" ${K} stroke-width="3"/><path d="M1180 350h106M1180 366h106" stroke="#d8c48a" stroke-width="10"/><path d="M1180 350h106M1180 366h106" ${K} stroke-opacity=".3" stroke-width="2"/><path d="M1180 344V376M1196 344V376M1212 344V376M1228 344V376M1244 344V376M1260 344V376M1276 344V376" ${K} stroke-opacity=".35" stroke-width="2"/>
 <path d="M1270 436c4-60-2-120 6-180" fill="none" ${K} stroke-width="14"/><path d="M1270 436c4-60-2-120 6-180" fill="none" stroke="#6b4a2e" stroke-width="9"/>
 <path d="M1230 236c-8-26 20-40 36-24 10-20 44-16 46 8 22 6 18 40-6 40-10 14-40 16-50 2-20 6-36-12-26-26Z" fill="${BLOSSOM}" ${K} stroke-width="3"/><path d="M1246 230c10-8 22-10 34-6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/><path d="${dots(
-    [
-      [1252, 248],
-      [1278, 240],
-      [1294, 256],
-      [1240, 226],
-    ],
-    3,
-  )}" fill="#e07a98"/>
-<g transform="translate(1216 400)">${shadow(0, 2, 30, 5)}<path d="M-8 0V-30H8V0Z" fill="#a9a9a0" ${K} stroke-width="3"/><path d="M-20 -30h40l-4 -8h-32Z" fill="#a9a9a0" ${K} stroke-width="3"/><rect x="-12" y="-58" width="24" height="20" fill="#bdbdb2" ${K} stroke-width="3"/><path d="M-6 -52h12v10h-12Z" fill="${GOLD}" opacity=".8"/><path d="M-26 -58l26-16 26 16Z" fill="#a9a9a0" ${K} stroke-width="3" stroke-linejoin="round"/><circle cx="0" cy="-78" r="4" fill="#a9a9a0" ${K} stroke-width="2"/>
-<g ${moves("den-bob", -0.8)}><path d="M6 -82c0-10 8-14 15-12 7 2 8 9 6 13-2 4-8 6-15 6-4 0-6-3-6-7Z" fill="#7a5a3a" ${K} stroke-width="2.5"/><path d="M10 -78c3 3 9 4 14 0" fill="${PAPER}"/><circle cx="12" cy="-86" r="1.8" fill="${INK}"/><path d="M6 -86l-5 2 5 2" fill="${GOLD}" ${K} stroke-width="1.5"/></g></g>
+      [
+        [1252, 248],
+        [1278, 240],
+        [1294, 256],
+        [1240, 226],
+      ],
+      3,
+    )}" fill="#e07a98"/>`,
+  )}
+<g transform="translate(${DOJO_LANTERN.x} ${DOJO_LANTERN.y})">${shadow(0, 2, 30, 5)}<path d="M-8 0V-30H8V0Z" fill="#a9a9a0" ${K} stroke-width="3"/><path d="M-20 -30h40l-4 -8h-32Z" fill="#a9a9a0" ${K} stroke-width="3"/><rect x="-12" y="-58" width="24" height="20" fill="#bdbdb2" ${K} stroke-width="3"/><path d="M-6 -52h12v10h-12Z" fill="${GOLD}" opacity=".8"/><path d="M${-DOJO_LANTERN.half} ${DOJO_LANTERN.eave}L0 ${DOJO_LANTERN.apex}L${DOJO_LANTERN.half} ${DOJO_LANTERN.eave}Z" fill="#a9a9a0" ${K} stroke-width="3" stroke-linejoin="round"/><circle cx="0" cy="${DOJO_LANTERN.apex - 4}" r="4" fill="#a9a9a0" ${K} stroke-width="2"/>
+<g>${fallback("bird", `<g transform="translate(${n(DOJO_PERCH.x - 16)} ${n(DOJO_PERCH.y + 75)})"><path d="M6 -82c0-10 8-14 15-12 7 2 8 9 6 13-2 4-8 6-15 6-4 0-6-3-6-7Z" fill="#7a5a3a" ${K} stroke-width="2.5"/><path d="M10 -78c3 3 9 4 14 0" fill="${PAPER}"/><circle cx="12" cy="-86" r="1.8" fill="${INK}"/><path d="M6 -86l-5 2 5 2" fill="${GOLD}" ${K} stroke-width="1.5"/></g>`)}${paintSlot("bird", DOJO_BIRD)}</g></g>
 <path d="M1180 408H1286V436H1180Z" class="wo" ${K} stroke-width="3"/><path d="M1180 416h106M1180 426h106" ${K} stroke-opacity=".3" stroke-width="2"/></g>
 <rect x="1180" y="192" width="106" height="244" fill="none" ${K} stroke-width="3"/>`;
 
@@ -157,16 +248,40 @@ export default function dojo() {
 <path d="M776 200v28M824 200v28" stroke="#c9b98a" stroke-width="7"/><path d="M772 200v28M780 200v28M820 200v28M828 200v28M772 228h8M820 228h8" ${K} stroke-width="1.5"/>
 ${enso}<rect x="830" y="318" width="10" height="12" fill="${HOT}"/><rect x="832.5" y="320.5" width="5" height="7" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"/>
 <rect x="728" y="192" width="144" height="10" rx="3" class="wo2" ${K} stroke-width="3"/><rect x="730" y="372" width="140" height="12" rx="4" class="wo2" ${K} stroke-width="3"/><path d="M718 370h12v16h-12ZM870 370h12v16h-12Z" fill="${INK}"/><path d="M718 372h12M870 372h12" stroke="${GOLD}" stroke-width="2.5"/>`;
-  const vase = `<g transform="translate(972 426)">${shadow(0, 0, 22, 4)}<path d="M-12 0c-8-8-8-24 0-32 2-4 2-8 0-12h24c-2 4-2 8 0 12 8 8 8 24 0 32Z" fill="#9cc9b4" ${K} stroke-width="3"/><path d="M-6 -6c-4-6-4-16 0-22" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
-<path d="M0 -44c-2-26 6-48 22-70M2 -60c-10-12-24-18-38-18" fill="none" ${K} stroke-width="6" stroke-linecap="round"/><path d="M0 -44c-2-26 6-48 22-70M2 -60c-10-12-24-18-38-18" fill="none" stroke="#5a3a24" stroke-width="3" stroke-linecap="round"/>
-<path d="M10 -84c10-4 18 0 20 8-10 2-16 0-20-8Z" fill="#7cc46a" ${K} stroke-width="2"/>${blossom(22, -114, 0.9)}${blossom(-36, -78, 0.8)}${blossom(12, -94, 0.7)}</g>`;
+  // The alcove's flowers (owner, 9 Dec: "thiết kế chậu hoa đẹp hơn"): an
+  // ikebana of cherry in a two-glaze vase, indigo under a celadon glaze run
+  // down from the lip, a gold kintsugi seam, a stamped blossom; it stands
+  // on a lacquered board. Two branches in the classic asymmetry, one tall
+  // and leaning right, one low and reaching left, with open flowers, buds
+  // and new leaves, and two petals fallen on the board.
+  const bud = (x: number, y: number, a: number) =>
+    `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M0 0c-4-3-4-9 0-12 4 3 4 9 0 12Z" fill="#f7a8bf" ${K} stroke-width="1.5"/><path d="M-2.5-1.5 0 2l2.5-3.5" fill="#7cc46a" ${K} stroke-width="1.2" stroke-linejoin="round"/></g>`;
+  const leafAt = (x: number, y: number, a: number, s = 1) =>
+    `<path transform="translate(${x} ${y}) rotate(${a}) scale(${s})" d="M0 0c5-6 14-7 20-3-5 6-14 7-20 3Z" fill="#8fd07a" ${K} stroke-width="1.6"/>`;
+  const BRANCH =
+    "M0 -64c0-12 4-22 12-32s14-26 14-40M-2 -64c-10-4-22-6-32-4s-20 2-28-4M12 -96c8-2 16-6 20-14";
+  const vase = `<g transform="translate(972 424)">${shadow(0, 2, 34, 4)}
+<path d="M-32 -2c0-5 4-7 9-7h46c5 0 9 2 9 7v2h-64Z" fill="#5b2a1f" ${K} stroke-width="3" stroke-linejoin="round"/><path d="M-26 -6h52" stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-linecap="round"/>
+${petal(-22, -10, 30, 0.75)}${petal(23, -10, 150, 0.7, true)}
+<path d="M-9 -9h18l-1 -4h-16Z" fill="#2b3f66" ${K} stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M-8 -13c-12-4-17-14-16-24 1-8 7-13 14-15 2-3 2-6 0-9l-3-4h26l-3 4c-2 3-2 6 0 9 7 2 13 7 14 15 1 10-4 20-16 24Z" fill="#3a5a92" ${K} stroke-width="3" stroke-linejoin="round"/>
+<path d="M-11 -65h22l-3 4c-2 3-2 6 0 9 6 2 11 5 13 10-4 5-6-1-9 3-3 5-6-3-9 1s-5 6-8 1c-3-4-5 3-9-1-3-3-6 3-10-1 2-6 7-11 13-13 2-3 2-6 0-9Z" fill="#9fd3bd"/>
+<path d="M-11 -65h22l-3 4c-2 3-2 6 0 9 7 2 13 7 14 15 1 10-4 20-16 24h-16c-12-4-17-14-16-24 1-8 7-13 14-15 2-3 2-6 0-9Z" fill="none" ${K} stroke-width="3" stroke-linejoin="round"/>
+<path d="M-12 -66h24" ${K} stroke-width="3" stroke-linecap="round"/>
+<path d="M-17 -40c-2 7 0 15 5 20" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/><path d="M-4 -60v6" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>
+<path d="M12 -45c-3 4 1 7-1 11s2 6 0 11" fill="none" stroke="${GOLD}" stroke-width="1.6" stroke-linecap="round"/>
+<g transform="translate(-2 -30) scale(.55)" opacity=".85">${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-7" rx="4.5" ry="7" fill="#dfe9f7" transform="rotate(${a})"/>`).join("")}<circle r="3" fill="${GOLD}"/></g>
+<path d="${BRANCH}" fill="none" ${K} stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="${BRANCH}" fill="none" stroke="#5a3a24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+${leafAt(6, -78, -40)}${leafAt(-44, -66, 150, 0.85)}${leafAt(26, -124, -70, 0.8)}
+${bud(34, -110, 40)}${bud(-62, -69, -70)}${bud(22, -140, 10)}
+${blossom(24, -138, 0.95)}${blossom(14, -100, 0.8)}${blossom(-36, -70, 0.85)}${blossom(-56, -72, 0.6)}${blossom(4, -66, 0.55)}</g>`;
 
   // Pillars (one natural, by the alcove), the lintel, its brass caps.
   const pillar = (x: number) =>
     `<rect x="${x - 15}" y="112" width="30" height="348" class="wo2" ${K} stroke-width="4"/><rect x="${x + 4}" y="116" width="6" height="340" fill="#fff" opacity=".18"/><rect x="${x - 11}" y="116" width="8" height="340" fill="${INK}" opacity=".18"/>`;
   const post = `<path d="M1028 112c-4 80 4 170-2 260-2 30 2 60 0 88h32c-2-40 4-70 0-110-4-80 4-160 0-238Z" fill="#b98a5e" ${K} stroke-width="4"/><path d="M1048 120c2 80-4 160 2 250" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="5"/><path d="M1036 190c4-6 10-6 12 2M1034 320c6-4 10-2 12 4M1040 250c-2 10-2 20 0 30" fill="none" ${K} stroke-opacity=".4" stroke-width="2.5"/><path d="M1030 130c-2 60 2 120-2 200" fill="none" ${K} stroke-opacity=".18" stroke-width="5"/>`;
-  const caps = [300, 560, 1040, 1300].map((x) => [x, 126]);
-  const lintel = `<rect y="112" width="1600" height="28" class="wo" ${K} stroke-width="5"/><path d="M0 118H1600" stroke="#fff" stroke-opacity=".25" stroke-width="3"/><path d="M0 128c260 3 520-3 800 0s540 3 800 0" fill="none" ${K} stroke-opacity=".2" stroke-width="2"/><rect y="140" width="1600" height="8" fill="${INK}" opacity=".18"/>
+  const caps = [-300, 300, 560, 1040, 1300, 1900].map((x) => [x, 126]);
+  const lintel = `<rect ${WIDE} y="112" height="28" class="wo" ${K} stroke-width="5"/><path d="M${X0} 118H${X1}" stroke="#fff" stroke-opacity=".25" stroke-width="3"/>${[0, -1600, 1600].map((dx) => `<path${dx ? ` transform="translate(${dx} 0)"` : ""} d="M0 128c260 3 520-3 800 0s540 3 800 0" fill="none" ${K} stroke-opacity=".2" stroke-width="2"/>`).join("")}<rect ${WIDE} y="140" height="8" fill="${INK}" opacity=".18"/>
 <path d="${dots(caps, 8)}" fill="${GOLD}" ${K} stroke-width="2.5"/><path d="${dots(caps, 3)}" fill="#c98a2a"/>`;
 
   // Lanterns on hooks under the lintel; a wind chime in the garden opening.
@@ -206,15 +321,51 @@ ${inked("M1056 340c-4-12 10-20 22-14 6-10 24-10 28 2 10 0 14 12 6 18h-50c-6 0-8-
     heri += `M${n(a0 - 3)} 460L${n(a0 + 3)} 460L${n(a1 + 9)} 720L${n(a1 - 9)} 720Z`;
     trim += `M${n(a0)} 460L${n(a1)} 720`;
   }
+  // The mats on down to Y1 and out to the sides (the camera's view).
+  const wY = 3 + (6 * (Y1 - 460)) / 260;
+  for (let i = -9; i <= 9; i++) {
+    const out = Math.abs(i) > 6,
+      y0 = out ? 460 : 720,
+      a0 = X(i, y0),
+      w0 = out ? 3 : 9,
+      a1 = X(i, Y1);
+    heri += `M${n(a0 - w0)} ${y0}L${n(a0 + w0)} ${y0}L${n(a1 + wY)} ${Y1}L${n(a1 - wY)} ${Y1}Z`;
+    trim += `M${n(a0)} ${y0}L${n(a1)} ${Y1}`;
+  }
+  for (let i = -9; i < 9; i++) {
+    const out = i < -6 || i >= 6;
+    const ys = (i % 2 ? [585, 790, 960] : [532, 650, 860]).filter(
+      (y) => out || y > 720,
+    );
+    ys.forEach((y) => (joints += `M${n(X(i, y))} ${y}L${n(X(i + 1, y))} ${y}`));
+    if (!out) continue;
+    const [y0, y1] = i % 2 ? [585, 790] : [532, 650];
+    sheen += `M${n(X(i, y0))} ${y0}L${n(X(i + 1, y0))} ${y0}L${n(X(i + 1, y1))} ${y1}L${n(X(i, y1))} ${y1}Z`;
+  }
   for (let i = -6; i < 6; i++) {
     const ys = i % 2 ? [585] : [532, 650];
     ys.forEach((y) => (joints += `M${n(X(i, y))} ${y}L${n(X(i + 1, y))} ${y}`));
     const [y0, y1] = i % 2 ? [585, 720] : [532, 650];
     sheen += `M${n(X(i, y0))} ${y0}L${n(X(i + 1, y0))} ${y0}L${n(X(i + 1, y1))} ${y1}L${n(X(i, y1))} ${y1}Z`;
   }
-  for (let y = 468; y < 720; y += 8) weave += `M0 ${y}H1600`;
-  const floor = `<rect y="460" width="1600" height="260" fill="#cfc48a"/><rect y="460" width="1600" height="260" class="w" opacity=".16"/><path d="${weave}" stroke="#8a7a3a" stroke-opacity=".16" stroke-width="1.5"/><path d="${sheen}" fill="#fff" opacity=".1"/>
-<path d="${joints}" ${K} stroke-opacity=".4" stroke-width="3"/><path d="${heri}" fill="#2c3a2c"/><path d="${trim}" stroke="${GOLD}" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="4 6"/>${floorShade}`;
+  // The training mat the party stands on (owner, 6 Dec): fresh tatami
+  // inside an indigo cloth border with a gold trim, from y 505 (clear of
+  // the props at the wall) to 705, x 130 to 1470 at y 600.
+  const mx = (t: number, y: number) =>
+    n(800 + t * (580 + ((y - 505) / 200) * 190));
+  const quad = (t: number, ya: number, yb: number) =>
+    `M${mx(-t, ya)} ${ya}H${mx(t, ya)}L${mx(t, yb)} ${yb}H${mx(-t, yb)}Z`;
+  let mweave = "",
+    mseams = "";
+  for (let y = 530; y < 684; y += 8)
+    mweave += `M${mx(-0.92, y)} ${y}H${mx(0.92, y)}`;
+  for (const t of [-0.46, 0, 0.46])
+    mseams += `M${mx(t, 524)} 524L${mx(t, 686)} 686`;
+  mseams += `M${mx(-0.92, 605)} 605H${mx(0.92, 605)}`;
+  const mat = `<path d="${quad(1, 505, 705)}" fill="${INK}" opacity=".18" transform="translate(6 8)"/><path class="den-rug" d="${quad(1, 505, 705)}" fill="#2f3d6e" ${K} stroke-width="5" stroke-linejoin="round"/><path d="${quad(0.97, 512, 698)}" fill="none" stroke="${GOLD}" stroke-opacity=".7" stroke-width="2" stroke-dasharray="6 6"/><path d="${quad(0.92, 524, 686)}" fill="#d8cf94" ${K} stroke-width="3" stroke-linejoin="round"/><path d="${mweave}" stroke="#8a7a3a" stroke-opacity=".2" stroke-width="1.5"/><path d="${mseams}" ${K} stroke-opacity=".35" stroke-width="3"/><path d="M${mx(-0.9, 528)} 528H${mx(0.9, 528)}" stroke="#fff" stroke-opacity=".4" stroke-width="3"/>`;
+  for (let y = 468; y < Y1; y += 8) weave += `M${X0} ${y}H${X1}`;
+  const floor = `<rect ${WIDE} y="460" height="${Y1 - 460}" fill="#cfc48a"/><rect ${WIDE} y="460" height="${Y1 - 460}" class="w" opacity=".16"/><path d="${weave}" stroke="#8a7a3a" stroke-opacity=".16" stroke-width="1.5"/><path d="${sheen}" fill="#fff" opacity=".1"/>
+<path d="${joints}" ${K} stroke-opacity=".4" stroke-width="3"/><path d="${heri}" fill="#2c3a2c"/><path d="${trim}" stroke="${GOLD}" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="4 6"/>${floorShade}${mat}`;
 
   // Tea on a cushion and the taiko on its stand: drawn at the front, put
   // back by the wall on the right (placed), behind the party.
@@ -254,8 +405,8 @@ ${[322, 350]
 <path d="M92 330c0-12 4-16 14-16h84c10 0 14 4 14 16Z" fill="${PAPER}" ${K} stroke-width="3"/><path d="M98 322h100" ${K} stroke-opacity=".25" stroke-width="2"/><path d="M136 314h14v16h-14Z" fill="${GOLD}" ${K} stroke-width="2.5"/><path d="M138 330l-6 26M148 330l6 22" ${K} stroke-width="7" stroke-linecap="round"/><path d="M138 330l-6 26M148 330l6 22" stroke="${GOLD}" stroke-width="3.5" stroke-linecap="round"/>
 <g transform="translate(228 330)"><path d="M-16 0c-6-8-6-22 0-30 8-10 24-10 32 0 6 8 6 22 0 30Z" fill="${HOT}" ${K} stroke-width="3"/><path d="M-9 -24c0-6 4-8 9-8s9 2 9 8-4 10-9 10-9-4-9-10Z" fill="${PAPER}" ${K} stroke-width="2"/><circle cx="-4" cy="-24" r="2.4" fill="${INK}"/><circle cx="4" cy="-24" r="2.4" fill="none" ${K} stroke-width="1.5"/><path d="M-12 -8c6 4 18 4 24 0" fill="none" stroke="${GOLD}" stroke-width="3" stroke-linecap="round"/><path d="M-12 -18c-2 6-2 10 0 14" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.5" stroke-linecap="round"/></g>
 ${[
-  [124, 500, -8],
-  [168, 506, 6],
+  [124, 490, -8],
+  [168, 496, 6],
 ]
   .map(
     ([x, y, a]) =>
@@ -266,25 +417,60 @@ ${[
 <path d="M1406 452l-6 16M1474 452l6 16" ${K} stroke-width="6" stroke-linecap="round"/><rect x="1406" y="346" width="68" height="104" fill="#fff4d6" ${K} stroke-width="4"/><path d="M1406 380h68M1406 414h68M1440 346v104" stroke="var(--den-wo)" stroke-width="3"/><path d="M1406 380h68M1406 414h68M1440 346v104" ${K} stroke-opacity=".35" stroke-width="1.2"/>
 <path d="M1458 350h12v96h-12Z" fill="${INK}" opacity=".1"/><rect x="1400" y="338" width="80" height="10" class="wo2" ${K} stroke-width="3"/><rect x="1400" y="448" width="80" height="10" class="wo2" ${K} stroke-width="3"/><path d="M1420 338v-18h40v18" fill="none" ${K} stroke-width="4"/><path d="M1420 338v-18h40v18" fill="none" stroke="var(--den-wo)" stroke-width="1.5"/>`;
 
-  // Petals drifting in from the garden, each on its own loop.
+  // Petals fall from the very top of the den as seen, across its width
+  // (owner, 9 Dec: "cho những cánh đào rơi từ trên cùng của den xuống"),
+  // fluttering (sway, a slow turn, the flip of a petal showing its edge),
+  // land on the floor by the wall, lie there about 5 s, fade, and fall
+  // again (owner, 8 Dec: "vừa chạm đất, nằm đó khoảng 5s xong tự biến
+  // mất"). What the stage shows of the den changes with the screen and the
+  // party (a party of four pulls the camera back, camera.ts), so a petal
+  // starts from what it shows (--den-left, --den-width, --den-top, set on
+  // .den-petals by index.ts), not from fixed numbers: --x0 where it starts
+  // across, --fl where it lands. Five fall either side of the party
+  // (DOJO_PETAL_LANE: where it stands, as the Lobby lays it out), out to
+  // the den's edges as seen, so none crosses a champion (owner, 8 Dec);
+  // each lands at y 478 to 556, behind where the fighters stand (their
+  // feet at 600). Under Reduce motion, Low
+  // graphics or in a thumbnail none falls: only those on the floor show.
   let petals = "";
-  for (let i = 0; i < 12; i++)
-    petals += `<g class="den-m den-petal" style="--d:${n(-i * 1.15)}s;--x:${n(-60 - r() * 120)}px">${petal(200 + r() * 1300, -20 - r() * 60, r() * 180)}</g>`;
+  {
+    const q = rng(31);
+    const L = DOJO_PETAL_LANE;
+    // Slots across each side, shuffled, so neighbours don't fall in turn.
+    const slots = [2, 0, 4, 1, 3];
+    for (let i = 0; i < 10; i++) {
+      const f = Math.round((slots[i >> 1] + 0.2 + q() * 0.6) * 200) / 1000,
+        fx = -(30 + q() * 60),
+        fl = 478 + q() * 78,
+        t = 15 + q() * 2,
+        s = 1.7 + q() * 0.8,
+        d = n(-i * 1.6);
+      // Left of the party from just inside the den's left edge, right of
+      // it out to the right edge. Where a side has no room (a party wide
+      // across a phone), its petals fall past the edge, out of sight,
+      // never over a fighter.
+      const x0 =
+        i % 2 === 0
+          ? `min(calc(var(--den-lane-l) - ${L.before}), calc(var(--den-left) + ${L.edge} + ${f} * (var(--den-lane-l) - ${L.before + L.edge} - var(--den-left))))`
+          : `max(calc(var(--den-lane-r) + ${L.after}), calc(var(--den-lane-r) + ${L.after} + ${f} * (var(--den-left) + var(--den-width) - 10 - ${L.after} - var(--den-lane-r))))`;
+      petals += `<g class="den-petal" style="--x0:${x0};--fl:${n(fl)}"><g class="den-m den-sakura" style="--t:${n(t)}s;--d:${d}s;--fx:${n(fx)}px"><g class="den-m den-sakura-turn" style="--t:${n(t)}s;--d:${d}s;--sw:${n(0.6 + q() * 0.8)};--ra:${n(q() * 360)}deg"><g transform="scale(${n(s)})">${petalArt(i % 3 === 0)}</g></g></g></g>`;
+    }
+  }
 
   return svg(
-    `${top}${screens}${glow}${shadows}${garden}${alcove}${scroll}${vase}${[0, 300, 560, 1300, 1600].map(pillar).join("")}${post}${lintel}${wallShade}
-<path d="M-4 436H575V460H-4ZM1025 436H1604V460H1025Z" class="wo" ${K} stroke-width="4"/><path d="M0 441H571M1029 441H1600" stroke="#fff" stroke-opacity=".25" stroke-width="3"/>
-${lantern(430, 0)}${lantern(1170, -1.6)}${chime}${ground(
+    `${top}<rect class="wo2" ${WIDE} y="194" height="266"/>${screens}${glow}${shadows}${garden}${alcove}${scroll}${vase}${[-300, 0, 300, 560, 1300, 1600, 1900].map(pillar).join("")}${post}${lintel}${wallShade}
+<path d="M${X0 - 4} 436H575V460H${X0 - 4}ZM1025 436H${X1 + 4}V460H1025Z" class="wo" ${K} stroke-width="4"/><path d="M${X0} 441H571M1029 441H${X1}" stroke="#fff" stroke-opacity=".25" stroke-width="3"/>
+${lantern(430, 0)}${lantern(1170, -1.6)}${lantern(-160, -0.8)}${lantern(1750, -2.3)}${chime}${ground(
       `${floor}${[
-        [640, 604, 30],
-        [992, 648, 120],
-        [724, 694, 70],
-        [1210, 566, 160],
-        [470, 560, 10],
+        [300, 612, 30, 2.1],
+        [462, 548, 120, 1.8],
+        [1210, 566, 160, 1.9],
+        [1132, 646, 70, 2.3],
+        [1384, 598, 10, 1.9],
       ]
-        .map(([x, y, a]) => petal(x, y, a))
+        .map(([x, y, a, sz], i) => petal(x, y, a, sz, i % 2 === 1))
         .join("")}`,
-    )}${tansu}${andon}${rack}${bonsai}${placed(tea, [306, 700], [1240, 497], 0.72)}${placed(taiko, [1470, 704], [1545, 497], 0.62)}${petals}`,
+    )}${placed(tansu, [0, 0], [-86, 0])}${placed(andon, [0, 0], [54, 0])}${placed(rack, [0, 0], [-600, 0])}${placed(bonsai, [0, 0], [512, 0])}${placed(tea, [306, 700], [1900, 497], 0.72)}${placed(taiko, [1470, 704], [1760, 497], 0.62)}<g class="den-petals">${petals}</g>`,
     {
       w: "#efe4c8",
       wd: "#7d3a2a",

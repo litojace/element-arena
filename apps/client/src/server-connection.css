@@ -83,8 +83,7 @@
 .server-startup-brand {
   display: grid;
   justify-items: center;
-  /* The padding the ink block had stays, so the words keep their place
-     (and the web's BETA tag, at this box's corner, keeps its own). */
+  /* The padding the ink block had stays, so the words keep their place. */
   padding: clamp(6px, 1.6vh, 12px) clamp(12px, 2.6vh, 20px)
     clamp(4px, 1.2vh, 9px);
 }
@@ -107,15 +106,13 @@
     -0.035em -0.035em 0 var(--startup-ink),
     0.1em 0.1em 0 var(--startup-ink);
 }
-.server-startup-brand h1 > span {
+/* The wordmark (wordmark.ts), a little taller than the two lines of words
+   were (its letters fill less of its box); the
+   same box as index.html's boot screen, so the hand-over doesn't jump. */
+.server-startup-brand h1 > .wordmark {
   display: block;
-  letter-spacing: 0.03em;
-}
-.server-startup-brand h1 > span:last-child {
-  color: var(--startup-gold);
-}
-.server-startup-crest {
-  display: none;
+  width: calc(2.6em * 545 / 358);
+  height: 2.6em;
 }
 .server-startup-loading {
   grid-row: 3;
@@ -455,22 +452,11 @@
 .server-startup.has-art .server-startup-loading h2 {
   display: none;
 }
+/* The name alone top right: no star beside it (owner, 10 Dec). */
 .server-startup.has-art .server-startup-brand {
   position: absolute;
   top: var(--art-top);
   right: var(--art-right);
-  display: flex;
-  align-items: center;
-  gap: clamp(8px, 1.6vh, 14px);
-}
-.server-startup.has-art .server-startup-crest {
-  display: block;
-  flex: none;
-  width: clamp(34px, 10vh, 76px);
-  height: clamp(34px, 10vh, 76px);
-  /* The star's own hard shadow, as the words'. */
-  filter: drop-shadow(0 0 1.5px var(--startup-ink))
-    drop-shadow(4px 4px 0 var(--startup-ink));
 }
 .server-startup.has-art .server-startup-brand h1 {
   font-size: clamp(24px, 7vh, 54px);

@@ -227,7 +227,7 @@ const SCREENS: Screen[] = [
     async open(page) {
       await openLobby(page);
       await phone(page);
-      await page.click("#lobby-journey-card");
+      await page.click("#lobby-journey");
       await page.waitForTimeout(1500);
     },
   },

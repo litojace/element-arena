@@ -175,7 +175,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.raid.title": "Cragmuff 물리치기",
   "welcome.guide.raid.hint":
     "첫 보스예요. 솔로도 괜찮아요: 자가 부활이 한 번 있어요.",
-  "welcome.guide.wear.title": "첫 보상 착용하기",
+  "welcome.guide.wear.title": "첫 보상 장착하기",
   "welcome.guide.wear.hint": "Cragmuff가 등장 연출을 줘요. 옷장에서 착용해요.",
   "welcome.guide.lead":
     "몇 분이면 게임을 쭉 둘러볼 수 있어요. 순서는 자유, 건너뛰어도 돼요.",
@@ -193,13 +193,13 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.progressToast": "시작 가이드 · {count}/{total} 완료",
   "welcome.tour.play.title": "시작을 눌러 싸워요",
   "welcome.tour.play.text":
-    "시작 위의 바에서 플레이할 걸 골라요: 빠른 매치, 봇, 비공개 방, 보스 레이드, 연습.",
+    "시작에서 모든 모드를 열어요. 솔로든 파티든: 빠른 매치, 봇, 방, 보스 레이드, Spire, 연습.",
   "welcome.tour.rail.title": "나머지는 전부 여기",
   "welcome.tour.rail.text":
-    "캐릭터(모든 스킬 구성과 스킨), 상점, 레이드, 일일 미션, 랭크, 친구. 자물쇠는 레벨이 오르면 열려요.",
-  "welcome.tour.cards.title": "오늘의 목표",
+    "캐릭터(모든 스킬 구성과 스킨), 상점, 일일 미션, 랭크, 친구. 자물쇠는 레벨이 오르면 열려요.",
+  "welcome.tour.cards.title": "다음 단계",
   "welcome.tour.cards.text":
-    "다음 단계(시작 가이드, 나중엔 시즌 여정)와 오늘의 미션. 카드를 탭하면 열려요.",
+    "시작 가이드가 다음 단계를 알려줘요. 그다음엔 이 별로 시즌 여정을 열어요. ×2가 보이면 오늘 XP 두 배!",
   "welcome.tour.fighter.title": "내 캐릭터",
   "welcome.tour.fighter.text":
     "화살표로 캐릭터를 바꿔요. 캐릭터마다 기본 공격, 스킬 3개, 궁극기가 있어요.",
@@ -222,7 +222,7 @@ const lines: Lines<typeof welcome> = {
     "원소 캐릭터들의 실시간 배틀. 핵심은 여기 다 있어요.",
   "welcome.help.win.title": "매치에서 이기기",
   "welcome.help.win.text":
-    "매치는 {bestOf}판 승부예요: 먼저 {rounds}라운드를 이기는 쪽이 승리. 한 라운드는 최대 {minutes}분이에요.",
+    "1대1과 2v2는 {bestOf}판 승부예요: 먼저 {rounds}라운드를 이기는 쪽이 승리. 개인전은 먼저 {rounds}승 하는 사람이 승리, 몇 라운드가 걸리든 상관없어요. 한 라운드는 최대 {minutes}분이에요.",
   "welcome.help.play.title": "시작 누르기",
   "welcome.help.play.text":
     "시작은 위쪽 바의 모드를 시작해요. 빠른 매치는 다른 플레이어를 찾고, 아무도 없으면 연습 봇을 추천해요.",

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openLobby, settle, snap } from "./helpers";
+import { openLobby, settle, snap, openRaidHall } from "./helpers";
 import { shopServer } from "./shop-server";
 
 // Poster's split screens, a fighter's details and a raid boss's page
@@ -35,12 +35,15 @@ const tabs = (page: Page, room: string) =>
       });
       return 0.2126 * x + 0.7152 * y + 0.0722 * z;
     };
+    // The tab row: under a split screen's head, or on the raid screen's
+    // masthead (screens/raid-masthead.ts), which has no Close: its row
+    // only has to stay on screen.
     const row = document.querySelector<HTMLElement>(
-      `${room} .ui-split-main > .ui-tabs`,
+      `${room} .ui-split-main > .ui-tabs, ${room} .rs-switch > .ui-tabs`,
     )!;
     const close = document
-      .querySelector(`${room} .ui-close`)!
-      .getBoundingClientRect();
+      .querySelector(`${room} .ui-close`)
+      ?.getBoundingClientRect() ?? { left: innerWidth };
     const list = [...row.children].map((b) => {
       let el: Element | null = b,
         bg = "rgba(0, 0, 0, 0)";
@@ -124,7 +127,7 @@ for (const size of SIZES)
       await page.keyboard.press("Escape");
 
       // A raid boss's rewards.
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       await page.click('[data-raid-card="grumblecrag"]');
       await page.click('[data-ui-raid-tab="rewards"]');
       await expect(page.locator(".rh-reward").first()).toBeVisible();

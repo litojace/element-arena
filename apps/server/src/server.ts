@@ -53,6 +53,7 @@ import {
   joinSchema,
   roomPasswordSchema,
   type RoomListing,
+  type PartyListing,
   resumeSchema,
   RULES,
   CHARACTERS,
@@ -139,6 +140,7 @@ import {
   BotBrain,
   BOT_DIFFICULTIES,
   BOT_LABELS,
+  FILL_BOT_LEVEL,
   type BotDifficulty,
 } from "./bot.js";
 import { APP_STORE_URL, appStoreLookup } from "./app-store.js";
@@ -163,8 +165,9 @@ const quickSchema = identitySchema
   })
   .strict();
 /** "Start now": bots take the seats nobody else is searching for. */
+// Older clients still send a difficulty; fill bots are FILL_BOT_LEVEL.
 const quickFillSchema = z
-  .object({ difficulty: z.enum(BOT_DIFFICULTIES) })
+  .object({ difficulty: z.enum(BOT_DIFFICULTIES).optional() })
   .strict();
 const createSchema = identitySchema
   .extend({
@@ -194,9 +197,23 @@ const createSchema = identitySchema
     /**
      * Roulette with friends (owner, 5 Dec 2026): a private Free-for-all
      * where everyone gets a random fighter each round. Bots take the empty
-     * seats once everyone in it is ready.
+     * seats once everyone in it is ready, unless `fill` is false.
      */
     random: z.literal(true).optional(),
+    /**
+     * true: a party's own 2v2 with fewer than four (owner, 6 Dec 2026: a
+     * party of two can play 2v2): the party on one side, and once everyone
+     * in it is ready, bots (Hard) take the other side's seats. A bot match
+     * from then on, as a Roulette room with friends is. A party's own
+     * Free-for-all too (owner, 9 Dec 2026): two friends, or three who chose
+     * bots, and bots take the seats left at Ready.
+     *
+     * false, with `random` ("Just us", owner 9 Dec 2026): Roulette with
+     * friends and no bots. Two play it as a duel, three as a Free-for-all
+     * of three. Unlisted, and it never moves rank (a custom room). Left out,
+     * a Roulette room fills with bots as before, so older apps keep that.
+     */
+    fill: z.boolean().optional(),
   })
   .strict();
 const teamSchema = z
@@ -235,6 +252,8 @@ import {
   roomInviteRequestSchema,
   partyInviteRequestSchema,
   partyAcceptSchema,
+  partyListSchema,
+  partyPlanSeats,
   MASTERY_TIERS,
   progressSchema,
   type Account,
@@ -794,6 +813,21 @@ export function createArenaServer(
    * the party, not listed) stays ranked, as do matchmade rooms.
    */
   const customRooms = new WeakSet<Arena>();
+  /**
+   * A party's own 2v2, or Free-for-all (owner, 9 Dec 2026), that bots
+   * complete once everyone is ready ("fill").
+   */
+  const partyFills = new WeakSet<Arena>();
+  /**
+   * Roulette with friends, "Just us" (fill: false, owner 9 Dec 2026): no
+   * bots ever take a seat; the friends play it alone, two as a duel.
+   */
+  const noBots = new WeakSet<Arena>();
+  /** A Roulette room with friends whose empty seats bots take at Ready. */
+  const rouletteFills = (a: Arena) => a.rule("random") && !noBots.has(a);
+  /** In a party's own 2v2 with bots to come: the side with room, ours first. */
+  const fillSide = (arena: Arena, p: Fighter): 0 | 1 =>
+    arena.players.filter((o) => o !== p && o.team === 0).length < 2 ? 0 : 1;
   /** Password tries per account: five a minute, whichever room. */
   const passwordTries = new WindowLimits(5, 60_000);
   /**
@@ -818,6 +852,10 @@ export function createArenaServer(
         botId,
         `${names[i % Math.max(1, names.length)] ?? "Pip"} (Bot)`,
       );
+      // A party's own 2v2: the bots take the seats left on the sides, the
+      // party's side first (fillSide), so friends stay together.
+      if (partyFills.has(arena) && mode === "teams")
+        bot.team = fillSide(arena, bot);
       // One of each fighter a team (pick-rules.ts), and not the fighter a
       // player on its side has on show.
       const mates = arena.players.filter(
@@ -1110,6 +1148,7 @@ export function createArenaServer(
     room: party.room ?? null,
     invites: parties.pending(party.code, Date.now()),
     privacy: party.privacy ?? "ask",
+    listing: party.listing ? { plan: party.listing.plan } : null,
     ...(party.check
       ? {
           check: {
@@ -2071,7 +2110,18 @@ export function createArenaServer(
     snapshot.watchers = watchersOf(arena.code);
     const listing = listings.get(arena);
     if (listing) snapshot.listing = { locked: !!listing.lock };
-    if (customRooms.has(arena)) snapshot.unranked = true;
+    // A custom room, or a party's 2v2 that bots complete (a bot match:
+    // no rank moves, as for any match with a bot in it).
+    if (customRooms.has(arena) || partyFills.has(arena))
+      snapshot.unranked = true;
+    // Bots take the empty seats at Ready: a party's 2v2, or a Roulette
+    // room with friends that isn't "Just us" (its room says which).
+    if (
+      (partyFills.has(arena) ||
+        (rouletteFills(arena) && !fillLevels.has(arena))) &&
+      arena.phase === "lobby"
+    )
+      snapshot.botsFill = true;
     const pickEnd = pickClocks.get(arena);
     if (pickEnd !== undefined && arena.phase === "lobby")
       snapshot.pickLeft =
@@ -2565,6 +2615,11 @@ export function createArenaServer(
       const id = randomBytes(12).toString("hex"),
         token = randomBytes(32).toString("hex");
       arena.add(id, name);
+      // A party's own 2v2 with bots to come: the party on one side.
+      if (partyFills.has(arena) && arena.mode === "teams") {
+        const joined = arena.players.at(-1)!;
+        joined.team = fillSide(arena, joined);
+      }
       const profile = account()!;
       Object.assign(arena.players.at(-1)!, {
         name: profile.displayName,
@@ -2938,6 +2993,74 @@ export function createArenaServer(
       emitParty(result.party);
       reply(cb, { ok: true });
     });
+    /**
+     * Open your party to everyone (owner, 6 Dec 2026): Rooms lists it with
+     * what you plan to play, and anyone may join. Alone, a party of one is
+     * made for it. Only the leader may; the joins are checked below.
+     */
+    socket.on("party-list", (data: unknown, cb: unknown) => {
+      if (!requirePlayer(cb)) return;
+      if (!allowed(10)) return fail(cb, "Too many requests.");
+      const parsed = partyListSchema.safeParse(data);
+      if (!parsed.success) return fail(cb, "Choose what you'll play.");
+      const character = parsed.data.character;
+      const result = parties.list(
+        memberOf(
+          character && knownCharacter(character) ? character : "voltkit",
+        ),
+        parsed.data.plan,
+      );
+      if (!result.ok) return fail(cb, result.error);
+      emitParty(result.party);
+      if (result.created)
+        void loadPartyAppearance(account()!.id, socket.data.accessToken);
+      reply(cb, { ok: true });
+    });
+    socket.on("party-unlist", (_data: unknown, cb: unknown) => {
+      if (!requirePlayer(cb)) return;
+      if (!allowed(10)) return fail(cb, "Too many requests.");
+      const result = parties.unlist(account()!.id);
+      if (!result.ok) return fail(cb, result.error);
+      if (result.disbanded) emitParty(result.disbanded, true);
+      else emitParty(result.party);
+      reply(cb, { ok: true });
+    });
+    /**
+     * Join a party open to everyone (Rooms). The server decides who may:
+     * it must still be listed, have a seat, and not hold anyone you
+     * blocked or who blocked you, nor have removed you; and you can't be
+     * in a room.
+     */
+    socket.on("party-join", (data: unknown, cb: unknown) => {
+      if (!requirePlayer(cb)) return;
+      if (!allowed(10)) return fail(cb, "Too many requests.");
+      const parsed = partyAcceptSchema.safeParse(data);
+      if (!parsed.success || !knownCharacter(parsed.data.character))
+        return fail(cb, "This party isn't open any more.");
+      if (getSession(socket.id) || inRoom(account()!.id))
+        return fail(cb, "Leave your current room before joining a party.");
+      const me = account()!.id;
+      const party = parties.listed().find((p) => p.code === parsed.data.code);
+      // Someone you blocked, or who blocked you: as if it weren't there.
+      if (
+        !party ||
+        party.members.some(
+          (m) =>
+            m.id !== me && (chat.blocks(m.id, me) || chat.blocks(me, m.id)),
+        )
+      )
+        return fail(cb, "This party isn't open any more.");
+      const result = parties.joinListed(
+        memberOf(parsed.data.character),
+        parsed.data.code,
+      );
+      if (!result.ok) return fail(cb, result.error);
+      if (result.disbanded) emitParty(result.disbanded, true);
+      else if (result.left) emitParty(result.left);
+      emitParty(result.party);
+      void loadPartyAppearance(me, socket.data.accessToken);
+      reply(cb, { ok: true });
+    });
     // A ready check: the leader asks, each member answers Ready / Not ready.
     socket.on("party-ready-check", (_data: unknown, cb: unknown) => {
       if (!requirePlayer(cb)) return;
@@ -3192,11 +3315,30 @@ export function createArenaServer(
           !["duel", "teams"].includes(result.data.mode ?? "duel"))
       )
         return fail(cb, "Choose this week’s arcade event in 1v1 or 2v2.");
+      // Roulette "Just us" (fill: false): no bots, so two friends play it
+      // as a duel; with bots, or three or four, it is a Free-for-all.
+      const justUs = !!result.data.random && result.data.fill === false;
       if (
         result.data.random &&
-        (result.data.mode !== "ffa" || result.data.arcade)
+        ((result.data.mode !== "ffa" &&
+          !(justUs && result.data.mode === "duel")) ||
+          result.data.arcade)
       )
         return fail(cb, "Roulette rooms are Free-for-all.");
+      if (result.data.fill === false && (!result.data.random || listed))
+        return fail(cb, "Only a private Roulette room plays without bots.");
+      // Bots complete only a party's own 2v2 or Free-for-all (a party of
+      // two, or three that chose bots: owner, 9 Dec 2026): its leader's,
+      // unlisted.
+      const leads = parties.of(account()!.id)?.leader === account()!.id;
+      if (
+        result.data.fill &&
+        ((result.data.mode !== "teams" && result.data.mode !== "ffa") ||
+          result.data.arcade ||
+          listed ||
+          !leads)
+      )
+        return fail(cb, "Bots fill a party's own 2v2 or Free-for-all room.");
       const arena =
         result.data.mode === "raid"
           ? result.data.spire !== undefined
@@ -3212,11 +3354,15 @@ export function createArenaServer(
             : new Arena(code, result.data.mode ?? "duel");
       enableCourts(arena);
       if (result.data.random) arena.mutators.add("random");
+      if (result.data.fill) partyFills.add(arena);
+      if (justUs) noBots.add(arena);
       if (listed) listings.set(arena, { lock, removed: new Set() });
       const party = parties.of(account()!.id);
       const partyRoom =
         !!party && party.leader === account()!.id && party.members.length >= 2;
-      if (arena.mode !== "raid" && (listed || !partyRoom))
+      // Roulette with friends never moved rank (bots always filled it);
+      // "Just us" keeps it that way: friends could trade wins there.
+      if (arena.mode !== "raid" && (listed || !partyRoom || justUs))
         customRooms.add(arena);
       rooms.set(code, arena);
       attach(arena, result.data.name, cb);
@@ -3348,7 +3494,38 @@ export function createArenaServer(
           b.players - a.players ||
           a.host.localeCompare(b.host),
       );
-      reply(cb, { ok: true, rooms: list.slice(0, 50) });
+      // Parties open to everyone, with a seat, not in a room right now,
+      // never with someone you blocked or who blocked you, nor one whose
+      // leader removed you; never your own.
+      const open: PartyListing[] = [];
+      for (const party of parties.listed()) {
+        const seats = partyPlanSeats(party.listing!.plan);
+        if (party.room || party.members.length >= seats) continue;
+        if (party.listing!.removed.has(me)) continue;
+        if (party.members.some((m) => m.id === me)) continue;
+        if (
+          party.members.some(
+            (m) => chat.blocks(m.id, me) || chat.blocks(me, m.id),
+          )
+        )
+          continue;
+        const lead = party.members.find((m) => m.id === party.leader);
+        open.push({
+          code: party.code,
+          host: lead?.name ?? party.members[0].name,
+          plan: party.listing!.plan,
+          players: party.members.length,
+          size: seats,
+        });
+      }
+      open.sort(
+        (a, b) => b.players - a.players || a.host.localeCompare(b.host),
+      );
+      reply(cb, {
+        ok: true,
+        rooms: list.slice(0, 50),
+        parties: open.slice(0, 50),
+      });
     });
     /** The host of a listed room removes a player from it (lobby only). */
     socket.on("room-kick", (data: unknown, cb: unknown) =>
@@ -3379,7 +3556,7 @@ export function createArenaServer(
     );
     /**
      * The host of a listed 2v2 or Free-for-all room, everyone in it ready:
-     * bots (Normal) take the empty seats and the match starts. A bot match
+     * bots (Hard) take the empty seats and the match starts. A bot match
      * from then on, as when a search fills with bots.
      */
     socket.on("room-bots", (_data: unknown, cb: unknown) =>
@@ -3392,7 +3569,7 @@ export function createArenaServer(
         if (!a.players.every((p) => p.ready && p.connected))
           return fail(cb, "Everyone in the room must be ready first.");
         if (updating(cb)) return;
-        fillLevels.set(a, "normal");
+        fillLevels.set(a, FILL_BOT_LEVEL);
         seatBots(a);
         if (a.bots.size) quickRooms.set(a, "bot");
         if (canStart(a)) startArena(a);
@@ -3642,7 +3819,10 @@ export function createArenaServer(
       }
       attach(a, result.data.name, cb, false);
       a.players[0].character = result.data.character;
-      const difficulty: BotDifficulty = result.data.difficulty,
+      // Quick Match's stand-in is a fill bot; AI mode plays the level chosen.
+      const difficulty: BotDifficulty = result.data.quick
+          ? FILL_BOT_LEVEL
+          : result.data.difficulty,
         botId = `bot-${code}`,
         character = FIGHTER_IDS[randomInt(FIGHTER_IDS.length)];
       const bot = a.add(
@@ -3716,7 +3896,7 @@ export function createArenaServer(
         });
         reply(cb, { ok: true, queued: true, online: onlineCount() - 1 });
         // After the reply, so "queued" reaches this socket before its room.
-        if (group) openFilledRoom(fill, group, "normal");
+        if (group) openFilledRoom(fill, group, FILL_BOT_LEVEL);
         return;
       }
       // Joins this socket to a room Quick Match made, as if it had created
@@ -3782,7 +3962,7 @@ export function createArenaServer(
         return fail(cb, "The arena is busy. Please try again later.");
       const group = fillQueues[mode].fill(socket.id);
       reply(cb, { ok: true });
-      openFilledRoom(mode, group, result.data.difficulty);
+      openFilledRoom(mode, group, FILL_BOT_LEVEL);
     });
     // Each of these asks the accounts service again, so they get a small
     // allowance of their own (a few menu taps), not the 90 a second of
@@ -3996,15 +4176,16 @@ export function createArenaServer(
           seatBots(a);
           if (a.bots.size) quickRooms.set(a, "bot");
         }
-        // A Roulette room with friends: once everyone in it is ready, bots
-        // take the empty seats (Normal), and it is a bot match from then on.
+        // A Roulette room with friends (unless "Just us"), or a party's own
+        // 2v2 with fewer than four ("fill"): once everyone in it is ready,
+        // bots take the empty seats (Hard), and it is a bot match from then on.
         if (
-          a.rule("random") &&
+          (rouletteFills(a) || partyFills.has(a)) &&
           !fillLevels.has(a) &&
           a.players.length < MODE_SIZE[a.mode] &&
           a.players.every((o) => o.ready && o.connected)
         ) {
-          fillLevels.set(a, "normal");
+          fillLevels.set(a, FILL_BOT_LEVEL);
           seatBots(a);
           if (a.bots.size) quickRooms.set(a, "bot");
         }
@@ -4815,11 +4996,16 @@ export function createArenaServer(
       plaza.dash(socket.id, d?.dx, d?.dy, { s: d?.s, t: d?.t });
     });
     // The browser tripped you over a hurdle (PLAZA_HURDLE): when, and the
-    // stumbling still to go.
+    // stumbling still to go (`g`: in the step that starts then).
     socket.on("plaza-trip", (data: unknown) => {
       if (!allowed(10)) return;
-      const d = data as { left?: unknown; s?: unknown; t?: unknown } | null;
-      plaza.trip(socket.id, d?.left, { s: d?.s, t: d?.t });
+      const d = data as {
+        left?: unknown;
+        s?: unknown;
+        t?: unknown;
+        g?: unknown;
+      } | null;
+      plaza.trip(socket.id, d?.left, { s: d?.s, t: d?.t }, d?.g === 1);
     });
     socket.on("plaza-emote", (data: unknown, cb: unknown) => {
       if (!allowed(10)) return;

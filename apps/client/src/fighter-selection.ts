@@ -5,7 +5,14 @@
  */
 import { fighterPack } from "./animation/pack-config";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
-import { fighterArt, scopeIds, withSoftGround } from "./fighter-art";
+import {
+  fighterArt,
+  liftedViewBox,
+  scopeIds,
+  stageLift,
+  withSoftGround,
+} from "./fighter-art";
+import { STAGE_FLOOR_Y } from "./ground";
 import { CREATURE_VIEWBOX } from "./creature-design";
 import { colourPreview } from "./colour-preview";
 import type { RaidLoadout } from "../../../packages/shared/src/raid";
@@ -53,16 +60,19 @@ function art(
 export const RIG_FRAME = "-20 -40 240 250";
 /** The large fighter art with its worn skin and Colors, for a stage (the
  * Lobby's, the roster's). Each stage needs its own `scope` for its ids.
- * `skin` and `look`: another player's (a party member's); null for none. */
+ * `skin` and `look`: another player's (a party member's); null for none.
+ * `floor`: the art y of the stage's floor (ground.ts): the fighter is
+ * raised or lowered so its feet stand on it. */
 export function fighterStageArt(
   id: CharacterId,
   scope = "lobby",
   skin: WornSkin = worn[id],
   look: RaidLoadout = wornLook,
+  floor: number = STAGE_FLOOR_Y,
 ) {
   return art(id, true, scope, skin, look)
     .split(`viewBox="${CREATURE_VIEWBOX}"`)
-    .join(`viewBox="${RIG_FRAME}"`);
+    .join(`viewBox="${liftedViewBox(RIG_FRAME, stageLift(id, floor))}"`);
 }
 /** The live rig's `data-preview-look`: the equipped shared looks. */
 export const previewLook = (look: RaidLoadout = wornLook) =>

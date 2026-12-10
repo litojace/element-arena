@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openHub, snap, hubMenu } from "./helpers";
+import { openHub, snap, hubMenu, leaveRaids } from "./helpers";
 
 // The boss list (UI remodel step 5) replaced the Raid Hub's boss rail: a
 // lower boss opens from its card, and "‹ All bosses" comes back to that card,
@@ -85,8 +85,10 @@ for (const viewport of [
         `raid-hall-return-${viewport.width}x${viewport.height}`,
       );
       // Another screen replaces Raids; nothing of it stays behind.
-      await page.click(".rh-room .ui-close");
-      await page.evaluate(() => document.getElementById("home-settings")!.click());
+      await leaveRaids(page);
+      await page.evaluate(() =>
+        document.getElementById("home-settings")!.click(),
+      );
       await expect(page.locator(".settings-screen")).toBeVisible();
       await expect(page.locator(".rh-room")).toHaveCount(0);
       expect(errors).toEqual([]);

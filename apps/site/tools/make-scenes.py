@@ -44,7 +44,7 @@ PLACES = {
     "runway": ("place-runway-01", 0.50, 0.42, 0.72),
     "photo": ("place-photo-01", 0.50, 0.50, 0.70),
     "cafe": ("place-cafe-01", 0.56, 0.42, 0.62),
-    "pitch": ("place-pitch-01", 0.50, 0.50, 0.72),
+    "pitch": ("place-pitch-02", 0.50, 0.50, 0.72),
     "track": ("place-track-00", 0.50, 0.55, 0.72),
     "leader": ("place-leader-01", 0.40, 0.46, 0.66),
     "pond": ("bite-clean", 0.40, 0.50, 0.78),
@@ -107,9 +107,11 @@ def plaza():
 # each den, cut 3:2. name: (file, centre x, centre y, share of the width).
 EXTRAS = ROOT / "site-clips/extras"
 PETS = {
-    # The pet alone: clear of the stage's power badge and its name.
-    "sproutling": ("pet-pet-sproutling-worldseed", 0.50, 0.42, 1.0),
-    "quillpup": ("pet-pet-quillpup-cometking", 0.50, 0.42, 1.0),
+    # The pet alone: clear of the stage's power badge and its name, and
+    # its whole height in (7 Dec: the Sproutling's halo and the comet
+    # over Quillpup's crown sit higher than they did).
+    "sproutling": ("pet-pet-sproutling-worldseed", 0.50, 0.335, 1.0),
+    "quillpup": ("pet-pet-quillpup-cometking", 0.50, 0.38, 1.0),
     "shellkin": ("pet-pet-shellkin-leviathan", 0.50, 0.42, 1.0),
 }
 # The den right of the Lobby's rail edge and under its top bar's strip.
@@ -144,11 +146,12 @@ def extras():
 RAIDS = {
     # The boss fighting back, cut close (owner, 4 Dec: "where the boss shows
     # clearly, using a big skill"; the B pictures, picked from a sheet):
-    # scene "boss-<id>" (BOSS_SKILL_SCENES), a frame of its attack.
-    "grumblecrag": ("boss-grumblecrag", 67, 0.60, 0.50, 0.40),
+    # scene "boss-<id>" (BOSS_SKILL_SCENES), a frame of its attack. Frames
+    # picked again on 7 Dec's main (the redesigned courts move the moment).
+    "grumblecrag": ("boss-grumblecrag", 56, 0.60, 0.50, 0.40),
     "tidewyrm": ("boss-tidewyrm", 59, 0.49, 0.47, 0.40),
-    "gloomshade": ("boss-gloomshade", 80, 0.50, 0.58, 0.40),
-    "emberwing": ("boss-emberwing", 56, 0.66, 0.42, 0.40),
+    "gloomshade": ("boss-gloomshade", 59, 0.60, 0.50, 0.40),
+    "emberwing": ("boss-emberwing", 35, 0.66, 0.42, 0.40),
     "storm-twins": ("boss-storm-twins", 55, 0.57, 0.56, 0.40),
     # Snoozaku's and Prismell's own attacks are quiet from above: their
     # pictures stay the 4 climbers' ultimates going off (RAID_SCENES).

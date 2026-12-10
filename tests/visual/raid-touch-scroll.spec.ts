@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openHub } from "./helpers";
+import { openHub, openRaidHall } from "./helpers";
 import { setInsets, ISLAND } from "./ui-measure";
 
 // Every raid window that holds more than fits must scroll under a finger
@@ -132,7 +132,12 @@ async function swipe(page: Page, sel: string, axis: "x" | "y" = "y") {
     );
     const after = await at();
     if (i === 0) first = after - before;
-    if (after - before < 4) stuck.push(`${hit} @${x},${y}`);
+    // Stuck: it moved less than 4 px, or less than what was left to scroll
+    // (3 px from the end, a swipe can only move 3: CI's fonts left a list
+    // 261 of 264 px down after its first swipe, and the next spot read as
+    // stuck though it scrolled to the end).
+    if (after - before < Math.min(4, box.overflow - before))
+      stuck.push(`${hit} @${x},${y}`);
   }
   const end = await at();
   await probe.evaluate((n) => n.removeAttribute("data-swipe-probe"));
@@ -239,7 +244,7 @@ for (const size of SIZES)
       expect(cal.first, "the swipe itself").toBeGreaterThan(10);
       await page.evaluate(() => document.getElementById("probe-box")!.remove());
       // The boss list.
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       await expect(page.locator(".rh-grid")).toBeVisible();
       await page.waitForTimeout(600);
       results.hall = await swipe(page, ".rh-grid > *", size.phone ? "x" : "y");
@@ -257,7 +262,7 @@ for (const size of SIZES)
         results[`boss-${tab}`] = await swipe(page, ".rh-body > :not(.rh-lede)");
         cuts[`boss-${tab}`] = await clipped(page, ".rh-room");
       }
-      // The raid room: the seats and the picker.
+      // The raid room: the pick room.
       await page.evaluate(() => {
         const w = window as any;
         w.__snap.phase = "lobby";
@@ -269,16 +274,13 @@ for (const size of SIZES)
       await expect
         .poll(async () => {
           await page.evaluate(() => (window as any).__push());
-          return page.locator(".room-screen .roster-room").count();
+          return page.locator(".room-screen .pick-room.is-raid").count();
         })
         .toBe(1);
       await page.waitForTimeout(600);
-      results["room-seats"] = await swipe(page, ".room-seats-body > *");
+      // The raid pick room (7 Dec 2026): nothing in it scrolls up and down
+      // but the fighter's words; nothing of it is cut.
       cuts.room = await clipped(page, ".room-screen");
-      results["room-picker"] = await swipe(
-        page,
-        ".roster-room [data-roster-card]",
-      );
       // The briefing and the results, as a touch battle shows them.
       await page.evaluate(() => {
         const w = window as any;
@@ -349,17 +351,15 @@ for (const size of SIZES)
         w.__snap.phase = "lobby";
         w.__push();
       });
-      await expect(page.locator(".room-screen .roster-room")).toHaveCount(1);
+      await expect(page.locator(".room-screen .pick-room.is-raid")).toHaveCount(
+        1,
+      );
       await page.waitForTimeout(600);
       expect(
         await page.evaluate(() =>
           document.documentElement.classList.contains("zoom-locked"),
         ),
       ).toBe(false);
-      results["room-after"] = await swipe(
-        page,
-        ".roster-room [data-roster-card]",
-      );
       // Leaving a raid room goes back to its boss page; its boss list
       // button goes on to the hall.
       await page.click("#leave");

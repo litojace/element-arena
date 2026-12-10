@@ -3,7 +3,7 @@ import type { Lines } from "../../define";
 import type { raidUi } from "./ui-en";
 
 const lines: Lines<typeof raidUi> = {
-  "raid.tab.party": "Grupo",
+  "raid.tab.party": "Resumen",
   "raid.tab.attacks": "Ataques",
   "raid.tab.rewards": "Premios",
   "raid.tab.guide": "Guía",
@@ -30,6 +30,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.card.rewardsOf": "{earned} / {total} premios",
   "raid.card.rewards": "{total} premios",
   "raid.hall.title": "Raids",
+  "raid.screen.toPlay": "Volver a los modos",
   "raid.hall.kicker": "{n} jefes · solo o hasta {seats}",
   "raid.hall.kickerTotals":
     "{n} jefes · solo o hasta {seats} · {rewards} · {clears} victorias",
@@ -757,5 +758,21 @@ const lines: Lines<typeof raidUi> = {
   "raid.score.damage": "Daño",
   "raid.score.damageTitle": "Daño hecho",
   "raid.score.revives": "Rescates",
+  "raid.playHow.solo.title": "Tú solo contra {boss}",
+  "raid.playHow.solo.health": "La vida del jefe se ajusta a una sola persona.",
+  "raid.playHow.solo.revive": "Puedes reanimarte una vez si caes.",
+  "raid.playHow.solo.pause": "Si pierdes la conexión, la partida te espera.",
+  "raid.playHow.party.title": "{n} de {seats} raiders",
+  "raid.playHow.party.leader":
+    "Quien lidera empieza; el resto entra detrás y se prepara.",
+  "raid.playHow.party.revive":
+    "Quien cae se arrastra; quédate cerca para reanimarlo.",
+  "raid.playHow.party.health": "La vida del jefe crece con cada raider.",
+  "raid.brief.soloStart":
+    "Ronda en solitario. Consejos leídos, cargando la arena, ¡vamos!",
+  "raid.brief.starting": "Empezando…",
+  "raid.confirm.kicker": "Raid en solitario",
+  "raid.confirm.title": "¿Enfrentarte a {boss} en solitario?",
+  "raid.confirm.start": "Empezar",
 };
 export default lines;

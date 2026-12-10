@@ -22,9 +22,6 @@ const lines: Lines<typeof spire> = {
   "spire.tab.climb": "등반",
   "spire.tab.floors": "층",
   "spire.tab.blessings": "축복",
-  "spire.page.allBosses": "모든 보스",
-  "spire.page.hint": "층, 적, 첫 클리어 보상을 미리 봐요.",
-  "spire.page.close": "로비로 돌아가기",
   "spire.page.loading": "등반 기록 불러오는 중…",
   "spire.stage.floorsCleared": "클리어한 층",
   "spire.stage.next": "다음: {floor}층 · 체크포인트 {checkpoint}",
@@ -449,5 +446,12 @@ const lines: Lines<typeof spire> = {
   "spire.mechanic.polarity.hint":
     "모두 + 또는 − 표식을 받아요: 방전 전에 반대 표식 옆에 서요 (혼자면 반대 패드를 밟아요)",
   "spire.mechanic.polarity.cue": "극성 — 반대 표식을 찾아요!",
+  "spire.how.solo.title": "혼자서 한 층씩",
+  "spire.how.party.title": "{n}/{seats}명 등반",
+  "spire.how.party.elite":
+    "모두가 엘리트를 이겼을 때만 그 다음 층부터 시작해요.",
+  "spire.confirm.kicker": "솔로 등반",
+  "spire.confirm.ascendant":
+    "각성 보스전에는 자가 부활이 없어요. 한 번 쓰러지면 등반이 끝나요.",
 };
 export default lines;

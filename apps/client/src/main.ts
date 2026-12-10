@@ -51,6 +51,7 @@ import {
   setHudHidden,
   sweepPercent,
 } from "./hud-dom";
+import { roundLabel } from "./round-label";
 import { viewportHeight, viewportLandscape } from "./viewport-size";
 import { RoomInvites } from "./room-invites";
 import { AnnouncementBanner } from "./announcements";
@@ -140,7 +141,12 @@ import {
   unlockOf,
   type Feature,
 } from "./feature-unlocks";
-import { openPlayModes } from "./play-modes";
+import {
+  openPlayModes,
+  playModesOpen,
+  type PlayTab,
+  type RouletteSeats,
+} from "./play-modes";
 import { openRooms, type RoomKind as ListedKind } from "./rooms-browser";
 // The Plaza loads when first wanted (hub-worlds.ts).
 import { worldLoader, type World } from "./hub-worlds";
@@ -153,6 +159,13 @@ import {
 } from "./hub-scene";
 import { plazaOutfitKey } from "./plaza/plaza-outfit";
 import {
+  afterPaint,
+  hubCoverAbort,
+  hubCoverDone,
+  hubCoverUp,
+  showHubCover,
+} from "./hub-cover";
+import {
   bossClears,
   pacificDate,
   isRaider,
@@ -164,11 +177,12 @@ import { stormTarget } from "./storm-twins-controls";
 import { raidTargets } from "./raid-targets";
 import { prismatailAim } from "./prismatail-controls";
 import { dreamRuneKey } from "./somnara-controls";
-import { battleMusic } from "./battle-music";
+import { battleMusic, matchMusic } from "./battle-music";
 import { closeOnOutsideTap, setDialogContent } from "./dialog";
 import { updateMenuShell } from "./menu-shell";
 import { parse, patch } from "./ui/patch";
-import { pickRoomMarkup } from "./screens/pick-room-view";
+import { pickRoomMarkup, type PickPet } from "./screens/pick-room-view";
+import { raidPick } from "./raid-pick";
 import {
   roomKicker,
   roomSeatsMarkup,
@@ -207,7 +221,6 @@ import {
   type TourHandle,
 } from "./hub-tour";
 import { buttonIcon, iconLabel, menuIcon, type IconName } from "./menu-icons";
-import { OPEN_BETA } from "./open-beta";
 import type { RaidBossId, RaidSlot } from "../../../packages/shared/src/raid";
 import type { RaidTab } from "./screens/raid-hall-view";
 import type { SpireTab } from "./screens/spire-view";
@@ -215,6 +228,7 @@ import { LobbySelection, shownPick } from "./lobby-selection";
 import { setupBattleDock } from "./battle-dock";
 import type { FighterVisual } from "./animation/pipeline";
 import type { PetFollower } from "./pets/pet-follow";
+import { petSvgById } from "./pets/pet-art";
 import { rigAssets, skinSuffix } from "./animation/assets";
 import {
   addPrepaintedLayers,
@@ -283,7 +297,7 @@ import { PROFILE_COPY_KEY } from "./profile-copy";
 import { appIconCardHTML, bindAppIconCard } from "./app-icon-setting";
 import { LOCALES, locale, setLocale, t, translated, type Locale } from "./i18n";
 import { serverText } from "./i18n/server-text";
-import { arcadeName, skinName } from "./cosmetic-names";
+import { arcadeName, petSkinName, skinName } from "./cosmetic-names";
 import { abilityIcon } from "./ability-icons";
 import {
   fighterRole,
@@ -325,6 +339,7 @@ import {
   ULT_SLOT,
   PET_POWERS,
   PET_SKIN_BY_ID,
+  PETS,
   ARENAS,
   COMBOS,
   DEBUFFS,
@@ -388,6 +403,8 @@ import {
   keptSession,
   remembersSession,
 } from "./accounts";
+import { canvasBody } from "./canvas-fonts";
+import { frameTime } from "./frame-time";
 import { framedAvatar, identityPortrait, portraitAvatar } from "./portraits";
 import {
   calloutX,
@@ -401,7 +418,11 @@ import {
   waitForServer,
   onServerStartupRetry,
 } from "./server-connection";
-import { startStartupCurtain, type StartupStage } from "./startup-curtain";
+import {
+  curtainWaitsForMusic,
+  startStartupCurtain,
+  type StartupStage,
+} from "./startup-curtain";
 import "./ui/tokens.css";
 import "./style.css";
 import "./ui/components.css";
@@ -446,8 +467,6 @@ import {
   LOSS_STREAK_HINT,
   easierBot,
   recordBotOutcome,
-  recordBotResult,
-  suggestedBotLevel,
   type BotLevelId,
 } from "./bot-ladder";
 import { createCoach } from "./battle-coach";
@@ -625,6 +644,11 @@ import { applyUiTheme } from "./ui-theme";
 void applyUiTheme();
 const audio = new AudioManager();
 audio.start();
+// The Lobby opens to its song: the curtain over it waits for the decode.
+curtainWaitsForMusic(() => audio.prepared(["lobby"]));
+// Which songs are decoded, for the visual tests (startup-curtain.spec.ts).
+(window as unknown as Record<string, unknown>).__arenaMusic = () =>
+  audio.decoded();
 const allAbilities = new Map(
   Object.values(CHARACTERS)
     .flatMap((c) => [c.basic, ...c.skills])
@@ -1074,6 +1098,8 @@ let raidRoomReturn:
   | { code: string; boss: RaidBossId; tab: RaidTab; spire?: SpireTab }
   | undefined;
 let accountShown = "";
+/** Your dens as the Lobby last showed them (accountsUI's onChange). */
+let densShown = "";
 /** Last known "ultimate ready" state, for the ready sound. */
 let ultWasReady = false;
 /** How to play (how-to-play.ts): the topic and device it shows. */
@@ -1628,7 +1654,7 @@ function riteMarkup(me: Fighter, _seconds: number) {
       .filter(Boolean)
       .map(
         (r) =>
-          `<span class="rite-chip ${r.tier}" title="${escape(riteText(r))}">${riteIcon(r, "chip")}${escape(riteName(r))}</span>`,
+          `<span class="rite-chip ${r.tier}" style="--effect:${RITE_EFFECTS[riteEffect(r)].color}" title="${escape(riteText(r))}">${riteIcon(r, "chip")}${escape(riteName(r))}</span>`,
       )
       .join("");
   const offer = me.riteOffer;
@@ -1638,7 +1664,7 @@ function riteMarkup(me: Fighter, _seconds: number) {
       .map((id) => RITE_BY_ID[id])
       .map(
         (r, i) =>
-          `<button class="rite-card ${r.tier}" data-rite="${r.id}"><kbd>${touch.enabled ? i + 1 : escape(keyText(SKILL_ACTIONS[i]))}</kbd><span class="rite-head">${riteIcon(r)}<span class="rite-tier">${r.tier === "major" ? t("match.rite.major") : t("match.rite")}<em style="color:${RITE_EFFECTS[riteEffect(r)].color}">${escape(riteEffectLabel(riteEffect(r)))}</em></span></span><b>${escape(riteName(r))}</b><small>${escape(riteText(r))}</small></button>`,
+          `<button class="rite-card ${r.tier}" data-rite="${r.id}" style="--effect:${RITE_EFFECTS[riteEffect(r)].color}"><kbd>${touch.enabled ? i + 1 : escape(keyText(SKILL_ACTIONS[i]))}</kbd><span class="rite-head">${riteIcon(r)}<span class="rite-tier">${r.tier === "major" ? t("match.rite.major") : t("match.rite")}<em style="color:${RITE_EFFECTS[riteEffect(r)].color}">${escape(riteEffectLabel(riteEffect(r)))}</em></span></span><b>${escape(riteName(r))}</b><small>${escape(riteText(r))}</small></button>`,
       )
       .join("");
     return {
@@ -1839,6 +1865,8 @@ let roomWatchTemplate: HTMLElement | undefined;
 let pickFocus: CharacterId | undefined;
 /** The skill whose words are open in the pick room (a tap on a phone). */
 let pickSkillOpen: import("./skills-window").SkillSlot | "combo" | undefined;
+/** The seat whose pet note is open in the pick room (a tap on its pet). */
+let pickPetOpen: string | undefined;
 let pickRoomCode = "";
 let pickTemplate: HTMLElement | undefined;
 let pickClockEnd: number | undefined;
@@ -1979,6 +2007,7 @@ function roomData(watch: boolean): RoomData {
     menu: roomMenuOpen,
     listed: s.listing,
     unranked: !!s.unranked,
+    botsFill: !!s.botsFill,
   };
 }
 /**
@@ -2020,6 +2049,88 @@ function mateData() {
   }
   return out;
 }
+/**
+ * A raid: what each teammate is playing, on its tile. Never "taken": a raid
+ * party may bring the same fighter twice (the server's pickTakenBy is 2v2's
+ * rule only).
+ */
+function raidMates() {
+  if (!state?.raid || state.phase !== "lobby") return undefined;
+  const out: NonNullable<ReturnType<typeof mateData>> = {};
+  for (const p of state.players)
+    if (p.id !== myId && isRaider(p))
+      out[p.character] = { name: p.name, locked: false };
+  return out;
+}
+/**
+ * The pets your side brings into this PvP match (owner, 6 Dec 2026): yours,
+ * and a 2v2 teammate's, from the room's own snapshot (the server read each
+ * at join: arena_my_pet). Its power works only when no enemy is a person
+ * (Arena.petAwake, docs/pets.md): the empty seats fill with bots when the
+ * match starts, so a side whose enemies are all still empty seats keeps it.
+ * The faces' art loads here, before the match, never during it.
+ */
+function pickPets(): Record<string, PickPet> {
+  const s = state;
+  const me = s?.players.find((p) => p.id === myId);
+  if (!s || !me || s.raid) return {};
+  const out: Record<string, PickPet> = {};
+  const seated = s.players.filter((p) => isRaider(p));
+  for (const p of seated) {
+    if (p.id !== myId && (!isTeams() || p.veiled || teamOf(p) !== teamOf(me)))
+      continue;
+    const skin = p.pet ? PET_SKIN_BY_ID[p.pet.skin] : undefined;
+    if (!p.pet || !skin || skin.species !== p.pet.species) continue;
+    const powered =
+      p.pet.power && (p.pet.until === undefined || Date.now() < p.pet.until);
+    const people = seated.some((o) => o !== p && teamOf(o) !== teamOf(p));
+    const power = PETS[skin.species].power;
+    out[p.id] = {
+      art: pickPetFace(skin.id, p.id),
+      name: petSkinName(skin),
+      species: PETS[skin.species].name,
+      rarity: skin.rarity,
+      power: {
+        name: translated(
+          `progress.pets.power.${power}`,
+          PET_POWERS[power].name,
+        ),
+        text: translated(
+          `progress.pets.power.${power}.text`,
+          PET_POWERS[power].text,
+        ),
+      },
+      state: !powered ? "asleep" : people ? "company" : "on",
+    };
+  }
+  return out;
+}
+/** Where each species' face sits in its art (x y width height of 100). */
+const PET_FACE: Record<string, string> = {
+  sproutling: "16 24.5 68 68",
+  quillpup: "16 14 68 68",
+  shellkin: "22 40 60 60",
+};
+const pickPetFaces = new Map<string, string>();
+/** A pet's face for the pick room (the pets' art is in the startup script). */
+function pickPetFace(skin: string, seat: string) {
+  const key = `${skin}|${seat}`;
+  const known = pickPetFaces.get(key);
+  if (known !== undefined) return known;
+  // Its head fills the ring: the art's square, cut to where each species'
+  // face is (measured on the Classic look; the skins share its shape).
+  const species = PET_SKIN_BY_ID[skin]?.species;
+  const face = petSvgById(skin, {
+    scope: `pick-${pickPetFaces.size}`,
+    shadow: false,
+    className: "pr-pet-art",
+  }).replace(
+    'viewBox="0 0 100 100"',
+    `viewBox="${PET_FACE[species ?? ""] ?? "0 0 100 100"}"`,
+  );
+  pickPetFaces.set(key, face);
+  return face;
+}
 /** Tell your teammate which fighter you're looking at (a short pause first:
  * paging through cards sends only where you stop). */
 let browseTimer = 0;
@@ -2044,6 +2155,7 @@ function renderPickRoom() {
   if (pickRoomCode !== s.code) {
     pickRoomCode = s.code;
     pickFocus = selected;
+    pickPetOpen = undefined;
   }
   // The clock: the server says what is left with each snapshot; between
   // them it runs here, a redraw a second.
@@ -2064,8 +2176,30 @@ function renderPickRoom() {
       refreshRoom();
     }, 1000);
   const me = s.players.find((p) => p.id === myId);
+  const room0 = roomData(false);
+  // A raid or the Spire: the same pick room, your whole party on one side
+  // and the boss on the other (owner, 7 Dec 2026). Every raider's pick is
+  // on show, as their seat's picture, ready when they are.
+  const raiders = s.raid ? s.players.filter(isRaider) : [];
+  if (s.raid)
+    room0.seats = room0.seats.map((seat, i) => {
+      const p = raiders.find((q) => q.id === seat.id);
+      if (!p) return seat;
+      const character = p.id === myId ? selected : p.character;
+      const who = identityOf(p, character);
+      return {
+        ...seat,
+        avatar: identityPortrait(who),
+        pick: {
+          locked: p.ready,
+          character,
+          art: portraitAvatar(who, `room-seat-${i}-pick`),
+        },
+      };
+    });
   const markup = pickRoomMarkup({
-    room: roomData(false),
+    room: room0,
+    raid: s.raid ? raidPick(s, raiders.length) : undefined,
     focus: myLocked() ? selected : (pickFocus ?? selected),
     looks: rosterData().looks,
     me: {
@@ -2073,11 +2207,13 @@ function renderPickRoom() {
       locked: myLocked(),
       saving: !!savingRoomPick,
     },
-    mates: mateData() ?? {},
+    mates: (s.raid ? raidMates() : mateData()) ?? {},
     keys: rosterData().keys,
     look: rosterData().look,
     low: lowGraphics(),
     skillOpen: pickSkillOpen,
+    pets: pickPets(),
+    petOpen: pickPetOpen,
     clock:
       pickClockEnd === undefined
         ? undefined
@@ -2099,6 +2235,14 @@ function renderPickRoom() {
       .querySelector(".pr-tile.is-focus")
       ?.scrollIntoView({ block: "nearest", inline: "nearest" });
     syncPickRig(room);
+    pickCardsFit = "";
+    pickCardsResize?.disconnect();
+    pickCardsResize = new ResizeObserver(() => {
+      pickCardsFit = "";
+      fitPickCards(room!);
+    });
+    pickCardsResize.observe(room);
+    fitPickCards(room);
     return;
   }
   const next = parse(markup);
@@ -2112,6 +2256,38 @@ function renderPickRoom() {
   );
   pickTemplate = next;
   syncPickRig(room);
+  fitPickCards(room);
+}
+/**
+ * A phone's player cards share their column's height and their picks take
+ * what the words under them leave (pick-room.css). A card whose pet's
+ * name or state wraps to a second line would get a smaller pick than its
+ * neighbours: every pick of a column is held to the smallest (--pr-fig).
+ * Measured only when the cards' words change or the room resizes, never
+ * in a match (the pick room is gone by then).
+ */
+let pickCardsFit = "";
+let pickCardsResize: ResizeObserver | undefined;
+function fitPickCards(room: HTMLElement) {
+  const sides = Array.from(room.querySelectorAll<HTMLElement>(".pr-side"));
+  const key = sides
+    .map((side) => side.querySelector(".pr-seats")?.textContent ?? "")
+    .join("|");
+  if (key === pickCardsFit) return;
+  pickCardsFit = key;
+  for (const side of sides) side.style.removeProperty("--pr-fig");
+  const least = sides.map((side) =>
+    Math.min(
+      ...Array.from(
+        side.querySelectorAll<HTMLElement>(".pr-seat-figure"),
+        (f) => f.getBoundingClientRect().height,
+      ),
+    ),
+  );
+  sides.forEach((side, i) => {
+    if (Number.isFinite(least[i]))
+      side.style.setProperty("--pr-fig", `${Math.floor(least[i])}px`);
+  });
 }
 /** The pick room's own buttons: look at a fighter, Lock in, Change, Leave. */
 function onPickClick(event: MouseEvent) {
@@ -2127,6 +2303,12 @@ function onPickClick(event: MouseEvent) {
         : Number(d.pickSkill)
     ) as import("./skills-window").SkillSlot | "combo";
     pickSkillOpen = pickSkillOpen === slot ? undefined : slot;
+    return refreshRoom();
+  }
+  // A pet on your side: its note (what it does in this match) opens
+  // under the seats; a tap on it, or on the pet again, puts it away.
+  if (d.pickPet !== undefined) {
+    pickPetOpen = pickPetOpen === d.pickPet ? undefined : d.pickPet;
     return refreshRoom();
   }
   if (d.pickFocus) {
@@ -2153,7 +2335,7 @@ function onPickClick(event: MouseEvent) {
 function renderRoom(watch: boolean) {
   // A match follows: have the battle renderer ready (phaser-runtime.ts).
   warmPhaser(0);
-  if (!watch && !state?.raid) return renderPickRoom();
+  if (!watch) return renderPickRoom();
   const menu = $("menu");
   const d = roomData(watch);
   const seats = roomSeatsMarkup(d);
@@ -2822,13 +3004,38 @@ async function kickFromRoom(playerId: string) {
  * Rooms (rooms-browser.ts, owner 5 Dec 2026): the rooms players opened for
  * anyone, from PLAY's Rooms tile.
  */
-function showRooms() {
+function showRooms(start?: "party") {
   if (!accountsUI.ensurePlayer()) return;
   openRooms({
+    start,
     list: async () => {
       if (!connected) return undefined;
       const reply = await request("rooms-list", {}, true);
-      return reply.ok ? (reply.rooms ?? []) : undefined;
+      return reply.ok
+        ? { rooms: reply.rooms ?? [], parties: reply.parties ?? [] }
+        : undefined;
+    },
+    // Your party, open to everyone (docs/rooms.md): alone or its leader.
+    party: () => ({
+      canList: !party || partyLeader(),
+      plan: party?.listing?.plan,
+      size: party?.members.length ?? 0,
+    }),
+    listParty: async (plan) => {
+      const reply = await request("party-list", { plan, character: selected });
+      if (reply.ok) {
+        partyCharacterSent = selected;
+        toast(t("hub.rooms.partyListed"), "ok");
+      }
+      return reply;
+    },
+    joinParty: async (code) => {
+      const reply = await request("party-join", { code, character: selected });
+      if (reply.ok) {
+        partyCharacterSent = selected;
+        setHubScene("lobby");
+      }
+      return reply;
     },
     join: (code, password) =>
       enterRoom(
@@ -3078,7 +3285,7 @@ function syncPartyInviteDialog() {
  */
 function showPartySheet() {
   const me = accountsUI.account?.id;
-  if (!party || party.members.length < 2 || !me) return;
+  if (!party || (party.members.length < 2 && !party.listing) || !me) return;
   partySheetShown = partySheetMarkup(party, me);
   dialog(partySheetShown);
   wirePartySheet();
@@ -3094,7 +3301,7 @@ function syncPartySheet() {
   )
     return;
   const me = accountsUI.account?.id;
-  if (!party || party.members.length < 2 || !me) {
+  if (!party || (party.members.length < 2 && !party.listing) || !me) {
     $<HTMLDialogElement>("dialog").close();
     return;
   }
@@ -3122,7 +3329,14 @@ function wirePartySheet() {
     }
     const act = pressed.dataset.partySheet;
     if (act === "invite") void showPartyInvite();
-    else if (act === "ready-check") {
+    else if (act === "unlist") {
+      pressed.disabled = true;
+      const reply = await request("party-unlist");
+      if (!reply.ok) {
+        toast(reply.error ?? t("hub.toast.tryAgain"), "error");
+        pressed.disabled = false;
+      }
+    } else if (act === "ready-check") {
       pressed.disabled = true;
       const reply = await request("party-ready-check");
       if (!reply.ok) {
@@ -3246,7 +3460,9 @@ function syncParty() {
   const look = JSON.stringify([
     accountsUI.economy?.looks ?? null,
     accountsUI.raidLook ?? null,
-    accountsUI.dens?.den ?? null,
+    // The den the server has, not one just tapped and still on its way
+    // (accounts.ts chooseDen): the server reads it from your account.
+    accountsUI.denSaved ?? null,
   ]);
   if (partyLookSeen !== undefined && partyLookSeen !== look)
     socket.emit("party-look");
@@ -3525,12 +3741,16 @@ function warmPhaser(ms: number) {
   }
   phaserWarmNow = !ms;
   phaserWarm = setTimeout(() => {
-    const load = () =>
+    const load = () => {
       void loadPhaser().catch(() => {
         // Offline or a new deploy: a battle asks again when it needs it.
         phaserWarm = undefined;
         phaserWarmNow = false;
       });
+      // The fighter preview (the Lobby's seats, the pick room, the Shop)
+      // comes with it, so its first figure moves at once.
+      void import("./shop-preview").catch(() => undefined);
+    };
     if (ms && typeof requestIdleCallback === "function")
       requestIdleCallback(load, { timeout: 4000 });
     else load();
@@ -3561,6 +3781,13 @@ function renderWorldWait() {
     return;
   }
   const failed = worlds.failed(world);
+  // Loading under the Lobby–Plaza cover: the cover says so (hub-cover.ts).
+  // A failure takes the cover down for this card's Reload.
+  if (failed) hubCoverAbort();
+  else if (hubCoverUp()) {
+    card?.remove();
+    return;
+  }
   const key = `${world}:${failed ? "failed" : "loading"}`;
   if (!card) {
     card = document.createElement("div");
@@ -3606,6 +3833,8 @@ function hubOpen() {
 function syncHub() {
   syncUiEffects();
   const hub = hubOpen();
+  // Out of the hub (a match, logged out): no cover over what comes next.
+  if (!hub) hubCoverAbort();
   // The Plaza this device was last on, at a level it isn't open at yet.
   if (hub && hubScene === "plaza" && featureLocked("plaza", levelNow())) {
     hubScene = "lobby";
@@ -3714,6 +3943,7 @@ function syncPlaza(want: boolean, hub = want) {
   const look = plazaOutfitKey(selected, skin, accountsUI.raidLook);
   if (plaza) {
     plaza.show();
+    coverUntilWhole(plaza);
     if (look !== plazaLook)
       plaza.look(
         selected,
@@ -3726,7 +3956,10 @@ function syncPlaza(want: boolean, hub = want) {
     plazaLook = look;
     return;
   }
-  if (plazaRetry) return;
+  if (plazaRetry) {
+    hubCoverAbort();
+    return;
+  }
   const code = worldCode("plaza");
   if (!code) return;
   plazaLook = look;
@@ -3827,6 +4060,15 @@ function syncPlaza(want: boolean, hub = want) {
       );
     },
   });
+  coverUntilWhole(plaza);
+}
+/** The Lobby–Plaza cover comes down once the Plaza is whole on screen. */
+function coverUntilWhole(screen: PlazaScreen) {
+  if (!hubCoverUp()) return;
+  screen.whenWhole(() => {
+    if (plaza === screen && hubScene === "plaza")
+      hubCoverDone(document.querySelector(".plaza-layer"));
+  });
 }
 async function showRaidBestiary() {
   await accountsUI.showRaids(state?.raid?.boss);
@@ -3869,7 +4111,22 @@ function setHubScene(scene: HubScene) {
   hubScene = scene;
   saveHubScene(scene);
   homeNavigation.close();
-  syncHub();
+  // The cover between the scenes (hub-cover.ts): up, and painted, before
+  // the scene's work starts (the Plaza's first paint freezes the page), and
+  // down once the scene is whole on screen. A Plaza kept painted behind the
+  // Lobby comes back at once, uncovered.
+  if (scene === "plaza" && plaza?.keptPainted()) {
+    syncHub();
+    return;
+  }
+  showHubCover(scene);
+  void afterPaint().then(() => {
+    if (hubScene !== scene) return;
+    syncHub();
+    // The Lobby is built by now: down once its fade has played. (The
+    // Plaza's cover waits for the Plaza itself: syncPlaza.)
+    if (scene === "lobby") hubCoverDone(document.querySelector(".lobby-layer"));
+  });
 }
 async function refreshLobbyFriends() {
   try {
@@ -3928,7 +4185,9 @@ function lobbyView() {
       !partyLeader() &&
       !myId &&
       (party?.members.length ?? 0) > 1,
+    partyRoomMode: party?.room?.mode,
     partySize: party?.members.length ?? 0,
+    partyListed: !!party?.listing,
     // Who is in the party, as themselves (their avatars), on its bar.
     partyFaces: (party?.members ?? []).map((m) => ({
       name: m.name,
@@ -3940,7 +4199,6 @@ function lobbyView() {
     giftWaiting: giftState()?.claimed === false,
     friendRequests: lobbyFriends.requests,
     guide: guide.view(),
-    spire: lobbySpire(),
     level: levelNow(),
     introRounds: introRounds(matchesFinished),
     rank: rankChip(myRating, featureLocked("ranks", levelNow())),
@@ -4186,7 +4444,7 @@ function giftNote() {
     ? t("hub.gift.tomorrow", { gift: giftLabel(tomorrowGift(s)) })
     : t("hub.gift.waiting", { gift: giftLabel(giftOn(s.day, s)) });
 }
-/** The Lobby's Spire card, and the Raids dot while it's new (spire-nudge.ts). */
+/** The Spire's news (spire-nudge.ts): a New mark on PLAY's Spire tile. */
 function lobbySpire() {
   const account = accountsUI?.account?.id;
   if (!account) return null;
@@ -4362,7 +4620,8 @@ async function quickMatch() {
       quickSearch = undefined;
       const room = await request(
         "bot-match",
-        { name, character, difficulty: suggestedBotLevel(), quick: true },
+        // The server plays Quick Match's stand-in at Hard (FILL_BOT_LEVEL).
+        { name, character, difficulty: "hard", quick: true },
         true,
       );
       // Paired with a player at the same moment: that room wins.
@@ -4413,11 +4672,8 @@ async function fillMatch(mode: FillMode) {
       void request("quick-leave", {}, true);
     },
     onFill: async () => {
-      const filled = await request(
-        "quick-fill",
-        { difficulty: suggestedBotLevel() },
-        true,
-      );
+      // Fill bots are Hard; the server decides (FILL_BOT_LEVEL).
+      const filled = await request("quick-fill", {}, true);
       // A full group formed at the same moment: its room is on the way.
       if (!filled.ok && quickSearch?.open) {
         socket.off("quick-found");
@@ -4431,11 +4687,12 @@ async function fillMatch(mode: FillMode) {
 }
 /**
  * PLAY (owner, 5 Dec 2026): the mode screen over the Lobby, every way to
- * play at once (play-modes.ts). A new player's first PLAY still goes
- * straight to the coached Easy bot, and a party member who isn't the
- * leader follows the party's room, as before.
+ * play at once (play-modes.ts), under a Solo | Party switch (6 Dec 2026,
+ * docs/play-modes.md). A new player's first PLAY still goes straight to the
+ * coached Easy bot, and a party member who isn't the leader follows the
+ * party's room, as before. Raids and the Spire open from here only.
  */
-function playModes(fallback: LobbyMode) {
+function playModes(fallback: LobbyMode, tab?: PlayTab) {
   const g = guide.view();
   if (g.active && !g.done.bot) return void lobbyPlay(fallback);
   const size = party?.members.length ?? 0;
@@ -4448,36 +4705,66 @@ function playModes(fallback: LobbyMode) {
   openPlayModes({
     fighter: selected,
     partySize: size,
+    tab,
     last: chosenLobbyMode() ?? undefined,
-    blocked: (choice) => {
+    spireNew: !featureLocked("raids", level) && !!lobbySpire()?.fresh,
+    blocked: (choice, tab) => {
       if (choice === "raid" || choice === "spire") return lockedAt("raids");
-      if (size < 2 || choice === "room") return undefined;
-      if (
-        choice === "quick" ||
-        choice === "practice" ||
-        choice.startsWith("bot-")
-      )
-        return t("hub.modes.blocked.solo");
-      if (choice === "duel" && size > 2)
+      // Solo lists only what you play alone; the party's cards say the
+      // size they need, in their line.
+      if (tab === "solo" || size < 2 || choice === "room") return undefined;
+      if (choice === "duel" && size !== 2)
         return t("hub.modes.blocked.party", { n: 2 });
-      if (choice === "teams" && size !== 4)
-        return t("hub.modes.blocked.party", { n: 4 });
-      if (choice === "ffa" && size < 3)
-        return t("hub.modes.blocked.party", { n: "3–4" });
       return undefined;
     },
-    onPick: (choice) => {
-      if (choice === "spire") return lobbyAction("spire");
+    onPick: (choice, tab, seats) => {
       if (choice === "room") return showRooms();
+      if (choice === "spire")
+        return void accountsUI.showRaids(undefined, undefined, "climb", tab);
       saveLobbyMode(choice);
-      void lobbyPlay(choice);
+      if (choice === "raid") {
+        if (tellLocked("raids")) return;
+        return void accountsUI.showRaids(undefined, undefined, undefined, tab);
+      }
+      void lobbyPlay(choice, seats);
     },
+    onInvite: () => void showPartyInvite(),
+    onFindPlayers: () => showRooms("party"),
+    onLeaveParty: () => void leavePartyToPlaySolo(),
   });
+}
+/**
+ * PLAY's Solo tab in a party: leave it (red, asked first: your friends
+ * stay together without you), then the Solo list.
+ */
+async function leavePartyToPlaySolo() {
+  const sure = await askConfirm({
+    kicker: t("hub.party.kicker"),
+    title: t("hub.modes.leaveAsk.title"),
+    lines: [],
+    extra: `<p class="ui-note">${escape(t("hub.modes.leaveAsk.line"))}</p>`,
+    confirm: t("hub.party.leave"),
+    confirmIcon: "leave",
+    danger: true,
+  });
+  if (!sure) return;
+  const reply = await request("party-leave");
+  if (!reply.ok) return;
+  playModesOpen()?.close();
+  playModes("quick", "solo");
 }
 /** The next room PLAY creates is a Roulette room (a party's Roulette). */
 let createRandom = false;
-/** PLAY: the remembered mode, through the same controls as the Play panel. */
-async function lobbyPlay(chosen: LobbyMode) {
+/** The next room PLAY creates is a party's 2v2 bots complete (fewer than four). */
+let createFill = false;
+/** The next Roulette room PLAY creates is "Just us": no bots, ever. */
+let createJustUs = false;
+/**
+ * PLAY: the remembered mode, through the same controls as the Play panel.
+ * `seats`: Roulette in a party of two or three, as its leader chose on
+ * PLAY's mode screen (Just us when it wasn't asked).
+ */
+async function lobbyPlay(chosen: LobbyMode, seats: RouletteSeats = "us") {
   audio.unlock();
   if (!accountsUI.ensurePlayer()) return;
   if (!connected) return toast(t("hub.toast.waitServer"), "warn");
@@ -4498,14 +4785,20 @@ async function lobbyPlay(chosen: LobbyMode) {
   }
   if (mode === "quick") return void quickMatch();
   // Roulette: a Free-for-all search where nobody picks (fighter roulette);
-  // a party gets its own Free-for-all room with the same rule, bots in the
-  // seats left once everyone is ready.
+  // a party gets its own room with the same rule. Two or three friends
+  // choose (owner, 9 Dec 2026): Just us (two play a 1v1, three a
+  // Free-for-all of three, no bots) or bots in the seats left once
+  // everyone is ready, a Free-for-all of four.
   if (mode === "roulette" && size < 2) return void fillMatch("roulette");
   if (mode === "roulette") {
+    const justUs = seats === "us" && size < 4;
     document
-      .querySelector<HTMLButtonElement>('#menu [data-mode="ffa"]')
+      .querySelector<HTMLButtonElement>(
+        `#menu [data-mode="${justUs && size === 2 ? "duel" : "ffa"}"]`,
+      )
       ?.click();
     createRandom = true;
+    createJustUs = justUs;
     return document.getElementById("play-create")?.click();
   }
   // Alone, 2v2 and Free-for-all are searches bots fill; a party makes a room.
@@ -4521,6 +4814,13 @@ async function lobbyPlay(chosen: LobbyMode) {
   document
     .querySelector<HTMLButtonElement>(`#menu [data-mode="${mode}"]`)
     ?.click();
+  // A party of two or three in 2v2: its side together, bots on the other
+  // once everyone is ready (6 Dec 2026). Free-for-all (9 Dec 2026): two
+  // friends always with bots (just two is a duel), three with a bot if
+  // they chose it on PLAY's mode screen.
+  createFill =
+    (mode === "teams" && size > 1 && size < 4) ||
+    (mode === "ffa" && (size === 2 || (size === 3 && seats === "bots")));
   document.getElementById("play-create")?.click();
 }
 /** The Lobby's ‹ › arrows: the previous or next fighter on the roster. */
@@ -4564,8 +4864,20 @@ async function startRaid(
     tab: options.returnTab ?? "party",
   };
   await request("select", selected);
-  if (options.solo) await request("ready");
+  if (options.solo) {
+    // Solo was confirmed with the boss's tips (raid-hall.ts): its briefing
+    // goes by on its own once the arena is loaded.
+    soloBriefing = reply.code!;
+    await request("ready");
+  }
 }
+/**
+ * A solo start, confirmed with its tips on the Raids page, by room code:
+ * that room's first briefing needs no "I'm ready" (owner, 6 Dec 2026:
+ * straight into the fight). Party starts keep theirs, so nobody is
+ * dragged in unready.
+ */
+let soloBriefing = "";
 /**
  * Rasterize ahead the fighters the next battle will load (fighter-prepaint.ts):
  * everyone in the room, or your own pick in the menus. A battle that is on
@@ -4622,7 +4934,10 @@ async function startSpire(options: {
     spire: options.returnTab ?? "climb",
   };
   await request("select", selected);
-  if (options.solo) await request("ready");
+  if (options.solo) {
+    soloBriefing = reply.code!;
+    await request("ready");
+  }
 }
 function renderMenu(revealSelection = false) {
   coach.stop();
@@ -4639,6 +4954,8 @@ function renderMenu(revealSelection = false) {
   const p = state?.players.find((p) => p.id === myId);
   const isRoom = !!p;
   const watchingRoom = !isRoom && !!watching && state?.code === watching;
+  // A room's match music downloads while it fills, not in the fight.
+  if (state && (isRoom || watchingRoom)) audio.prepare(matchMusic(state));
   // Everyone plays from the shared hub, so the game needs an account.
   // No hub without an account or a connection: the welcome screen instead.
   // Nor before the whole profile is in (skins, saved fighter, avatar): the
@@ -4662,7 +4979,9 @@ function renderMenu(revealSelection = false) {
   const key = `${isRoom ? `room-${state!.mode ?? "duel"}` : watchingRoom ? `watch-${watching}` : "home"}:${(state?.mutators ?? []).join(",")}|${raidChallenge}|${(state?.watchers ?? []).join(",")}:${state?.players
     .map(
       (p) =>
-        `${p.id}${p.id === myId ? "" : p.character}${p.ready}${p.connected}${p.team ?? ""}${p.flair ?? ""}${raidLookList(identityOf(p).raidLook)}${JSON.stringify(identityOf(p).raidClears ?? {})}${Object.values(
+        // The pet too: the server reads it after the player joins, and the
+        // pick room's cards show it (pickPets).
+        `${p.id}${p.id === myId ? "" : p.character}${p.ready}${p.connected}${p.team ?? ""}${p.flair ?? ""}${p.pet ? `${p.pet.skin}${p.pet.power}` : ""}${raidLookList(identityOf(p).raidLook)}${JSON.stringify(identityOf(p).raidClears ?? {})}${Object.values(
           looksOf(p) ?? {},
         )
           .map((l) => `${l?.skin}${l?.stage}`)
@@ -4764,8 +5083,20 @@ function renderMenu(revealSelection = false) {
           ? {
               name,
               mode: roomMode,
-              // Roulette with friends: a Free-for-all room, random fighters.
-              ...(createRandom && roomMode === "ffa" ? { random: true } : {}),
+              // Roulette with friends: random fighters, in a Free-for-all
+              // room, or a duel for two playing "Just us" (no bots).
+              ...(createRandom &&
+              (roomMode === "ffa" || (createJustUs && roomMode === "duel"))
+                ? {
+                    random: true,
+                    ...(createJustUs ? { fill: false } : {}),
+                  }
+                : {}),
+              // A party of two or three in 2v2, or a party's Free-for-all
+              // with bots: bots take the seats left.
+              ...(createFill && (roomMode === "teams" || roomMode === "ffa")
+                ? { fill: true }
+                : {}),
             }
           : {
               name,
@@ -4774,6 +5105,8 @@ function renderMenu(revealSelection = false) {
       );
       (button as HTMLButtonElement).disabled = false;
       createRandom = false;
+      createFill = false;
+      createJustUs = false;
       identity(reply);
       if (reply.ok) await request("browse", selected);
     };
@@ -4938,6 +5271,7 @@ async function leave(returnToHub = true) {
       returnToRaidHub.boss,
       returnToRaidHub.tab,
       returnToRaidHub.spire,
+      undefined,
       true,
     );
 }
@@ -5151,7 +5485,7 @@ function renderBattle() {
   if (!state?.practice) document.body.classList.remove("practice-active");
   syncHubInBattle();
   if (state) {
-    audio.setTheme(battleMusic(state, myId), state.raid?.phase ?? 1);
+    audio.setTheme(battleMusic(state, myId));
     audio.countdown(state.phase, state.remaining);
   }
   if (!document.body.classList.contains("battle-active")) {
@@ -5311,7 +5645,11 @@ function renderBattle() {
     $("round-label"),
     state.practice
       ? HUD.practice
-      : `R${state.round} · BO${roundsNeeded(state.mutators, state.introRounds) * 2 - 1}`,
+      : roundLabel(
+          state.mode,
+          state.round,
+          roundsNeeded(state.mutators, state.introRounds),
+        ),
   );
   setHudText(
     $("network"),
@@ -5509,8 +5847,23 @@ function renderBattle() {
       },
       accountsUI.economy?.journey,
       // The briefing's I'm ready waits for the arena, as the Reveal does.
-      { loading: arenaLoading(state), progress: arenaProgress(state) },
+      {
+        loading: arenaLoading(state),
+        progress: arenaProgress(state),
+        auto: soloBriefing === state.code,
+      },
     );
+    // A confirmed solo start: ready on its own once the arena is in.
+    if (
+      soloBriefing &&
+      soloBriefing === state.code &&
+      state.phase === "briefing" &&
+      !arenaLoading(state)
+    ) {
+      soloBriefing = "";
+      if (!state.instructionsReady.includes(myId))
+        void request("instructions-ready");
+    } else if (soloBriefing && soloBriefing !== state.code) soloBriefing = "";
     const raidHud = document.getElementById("raid-hud");
     if (raidHud && raidHud !== measuredRaidHud) {
       if (measuredRaidHud) battleHudSize.unobserve(measuredRaidHud);
@@ -5852,7 +6205,6 @@ function renderBattle() {
       if (state.vsBot) {
         guide.mark("bot");
         const matchKey = state.matchId ?? `${state.code}:${state.time}`;
-        recordBotResult(matchKey, state.vsBot, won);
         const decided = isTeams()
           ? state.winnerTeam !== null && state.winnerTeam !== undefined
           : !!state.winner;
@@ -6428,7 +6780,7 @@ followSnapshots(socket, (snapshot: WireSnapshot) => {
   netMeter.snapshot(receivedAt, state.phase === "playing" && !document.hidden);
   const me = state.players.find((p) => p.id === myId);
   if (!me) {
-    timeline.snapshot(0, receivedAt);
+    timeline.snapshot(0, receivedAt, state.time);
     if (!spectator) return;
     for (const event of state.events)
       if (event.id > eventId) {
@@ -6477,7 +6829,11 @@ followSnapshots(socket, (snapshot: WireSnapshot) => {
   owedSteps = me.held ?? 0;
   if (state.phase === "playing" && !document.hidden) netMeter.held(owedSteps);
   const steps = serverSteps(pending, owedSteps);
-  timeline.snapshot(Math.max(0, pending.length - owedSteps), receivedAt);
+  timeline.snapshot(
+    Math.max(0, pending.length - owedSteps),
+    receivedAt,
+    state.time,
+  );
   local = structuredClone(me);
   prepareBattlePrediction();
   carryCurrent(local, state.time);
@@ -6748,6 +7104,15 @@ function leaveButton() {
   }
   return `<button id="exit-room" class="secondary btn-secondary leave-button is-costly"><span>${buttonIcon("leave")}${t("settings.leave.match")}</span><small>${t("settings.leave.matchCost")}</small></button>`;
 }
+/**
+ * Settings → Graphics's own three buttons. Only these: the Lobby, the
+ * Plaza, a room and each hub screen carry data-graphics too (their level,
+ * for their CSS), and a bare [data-graphics] gave them this click once
+ * Settings had opened. Every tap on the Lobby then chose a graphics level
+ * (Auto, or Low), and the pet was drawn afresh, a blink per tap (owner,
+ * 8 Dec: "pet bị chớp chớp theo tap").
+ */
+const GRAPHICS_CHOICE = '.prefs-choice > [role="radio"][data-graphics]';
 /** Settings → Graphics: Auto, High or Low for the Plaza (graphics-quality.ts). */
 function graphicsRow() {
   const setting = graphicsSetting();
@@ -6795,7 +7160,7 @@ function bindGraphicsCard() {
       syncPerfHud();
     };
   for (const b of Array.from(
-    document.querySelectorAll<HTMLButtonElement>("[data-graphics]"),
+    document.querySelectorAll<HTMLButtonElement>(GRAPHICS_CHOICE),
   ))
     b.onclick = () => {
       const value = b.dataset.graphics as GraphicsSetting;
@@ -6806,7 +7171,7 @@ function bindGraphicsCard() {
       // Picking Auto again measures battles afresh too.
       if (value === "auto") battleQuality.reset(resetBattleQuality);
       for (const other of Array.from(
-        document.querySelectorAll<HTMLButtonElement>("[data-graphics]"),
+        document.querySelectorAll<HTMLButtonElement>(GRAPHICS_CHOICE),
       ))
         other.setAttribute("aria-checked", String(other === b));
       const note = document.querySelector(".prefs-graphics-note");
@@ -6852,8 +7217,8 @@ const syncDialogPrefs = () => syncPrefOutputs($<HTMLDialogElement>("dialog"));
  * - Help: How to play, Controls, Getting started (in the hub) and Report a
  *   problem.
  * - Account (in the hub, signed in): your player card and Log out.
- * - About: the server while it isn't connected, the version, the open beta
- *   (web builds only), Credits and the privacy policy.
+ * - About: the server while it isn't connected, the version, Instagram,
+ *   Credits and the privacy policy.
  *
  * Leaving a room or a match stays in the footer, whatever the tab.
  */
@@ -6930,7 +7295,7 @@ function settingsMarkup(reduced: boolean) {
   const you = account
     ? `<section class="prefs-card st-card st-list" aria-label="${t("settings.tab.account")}">${settingsAction("settings-profile", escape(account.displayName), account.guest ? t("settings.profile.guestNote") : t("settings.profile.note"), "user", t("settings.profile.button"))}${settingsAction("settings-logout", t("settings.logout"), account.guest ? t("settings.logout.guestNote") : t("settings.logout.note"), "leave", t("settings.logout"))}</section>`
     : "";
-  const about = `<section class="prefs-card st-card st-list" aria-label="${t("settings.tab.about")}">${serverRow()}${settingsFact("settings-version", t("settings.version"), BUILD_ID ? escape(BUILD_ID) : t("settings.version.dev"))}${OPEN_BETA ? settingsAction("settings-beta", t("settings.beta"), t("settings.beta.note"), "help", t("settings.beta.button")) : ""}${settingsAction("settings-instagram", "Instagram", t("settings.instagram.note"), { html: INSTAGRAM_ICON }, t("common.open"))}${settingsAction("settings-credits", t("settings.credits"), t("settings.credits.note"), "star", t("common.open"))}${settingsAction("settings-privacy", t("settings.privacy"), t("settings.privacy.note"), "help", t("common.open"))}</section>`;
+  const about = `<section class="prefs-card st-card st-list" aria-label="${t("settings.tab.about")}">${serverRow()}${settingsFact("settings-version", t("settings.version"), BUILD_ID ? escape(BUILD_ID) : t("settings.version.dev"))}${settingsAction("settings-instagram", "Instagram", t("settings.instagram.note"), { html: INSTAGRAM_ICON }, t("common.open"))}${settingsAction("settings-credits", t("settings.credits"), t("settings.credits.note"), "star", t("common.open"))}${settingsAction("settings-privacy", t("settings.privacy"), t("settings.privacy.note"), "help", t("common.open"))}</section>`;
   const panes: Record<SettingsTab, string> = {
     game,
     help,
@@ -7120,7 +7485,6 @@ function showSettings() {
     $<HTMLDialogElement>("dialog").close();
     document.getElementById("account-logout")?.click();
   });
-  on("settings-beta", () => window.open(SUPPORT_URL, "_blank", "noopener"));
   on("settings-instagram", () =>
     window.open(INSTAGRAM_URL, "_blank", "noopener"),
   );
@@ -7344,7 +7708,9 @@ function helpGo(to: HelpGo) {
   if (to === "plaza") return setHubScene("plaza");
   if (to === "practice") return void lobbyPlay("practice");
   if (hubScene !== "lobby") setHubScene("lobby");
-  // The modes: PLAY's mode screen (play-modes.ts).
+  // The modes: PLAY's mode screen (play-modes.ts). Raids and the Spire
+  // open straight (their cards say "Open Raids"), though the Lobby's only
+  // way to them is PLAY's tiles now (6 Dec 2026).
   if (to === "play") return requestAnimationFrame(() => playModes("quick"));
   if (to === "controls") return showControls();
   lobbyAction(to);
@@ -7492,6 +7858,8 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
   aimPoint = { x: 800, y: 450 };
   /** Presentation clock (ms): pauses during hit-stop; rigs and auras use it. */
   feelClock = 0;
+  /** performance.now() at the last frame (frame-time.ts; 0 before the first). */
+  lastFrameAt = 0;
   /** Your own fighter is low on health (low-health.ts), kept between frames. */
   lowHealth = false;
   /** performance.now() until which fighters freeze (hit-stop). */
@@ -8383,6 +8751,57 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
   fightersReady(s: Snapshot) {
     return this.fighters.allReady(this.sceneLooks(s));
   }
+  /** Looks whose all-fighter Skin is restyled on every layer (restyleAhead). */
+  private restyled = new Set<string>();
+  /**
+   * An all-fighter Skin (a raid clear's colours: Cragbound, Galaxy...) is a
+   * restyled copy of each layer of the wearer's rig, made the first time
+   * the layer is drawn (cosmeticLayer: a canvas read, a pass over its
+   * pixels, a write). Only the facing on screen was ever drawn, so each
+   * fighter's first turn to another side made a dozen copies in that frame
+   * of the fight. Here every facing's layers are restyled ahead, a few ms a
+   * frame (`budgetMs`; 0 only asks), while the battle loads. Returns true
+   * once nothing is left for this snapshot's fighters.
+   */
+  restyleAhead(s: Snapshot, budgetMs: number) {
+    const start = performance.now();
+    let done = true;
+    for (const p of s.players) {
+      const skin = p.raidLook?.skin;
+      // A champion skin wins over an all-fighter Skin (FighterRig.update).
+      if (!skin || p.raidBoss || skinSuffix(p.character, lookOf(p))) continue;
+      const name = this.lookName(p),
+        id = `${name}|${skin}`;
+      if (this.restyled.has(id)) continue;
+      // Its art first (fightersReady); art that gave up has none to restyle.
+      if (!this.fighters.hasArt(name)) {
+        if (!this.fighters.isReady(name)) done = false;
+        continue;
+      }
+      let left = false;
+      for (const key of kit.fighterTextureKeys(
+        p.character,
+        this.fighters.assetsFor(name),
+      )) {
+        if (!this.textures.exists(key)) continue;
+        const styled = kit.cosmeticLayerKey(key, skin);
+        if (styled === key || this.textures.exists(styled)) continue;
+        if (performance.now() - start >= budgetMs) {
+          left = true;
+          break;
+        }
+        kit.restyleLayer(this, key, skin);
+      }
+      if (left) return false;
+      this.restyled.add(id);
+    }
+    return done;
+  }
+  /** Every pet in the battle has its picture and parts (PetFollower.ready). */
+  petsReady() {
+    for (const pet of this.pets.values()) if (!pet.ready) return false;
+    return true;
+  }
   /** How many of this snapshot's fighters are ready, of how many. */
   fighterProgress(s: Snapshot) {
     const ids = this.sceneLooks(s);
@@ -9227,7 +9646,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
           event.y - 45,
           number.text,
           {
-            fontFamily: "DM Sans, sans-serif",
+            fontFamily: canvasBody(),
             fontStyle: "bold",
             fontSize: heal
               ? "26px"
@@ -9349,7 +9768,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         event.y - 75,
         text ?? comboWords(event.abilityId, event.combo!),
         {
-          fontFamily: "system-ui, sans-serif",
+          fontFamily: canvasBody(),
           fontStyle: "900",
           fontSize: "24px",
           color: "#ffe27a",
@@ -9415,7 +9834,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
           ).toUpperCase(),
         }),
         {
-          fontFamily: "system-ui, sans-serif",
+          fontFamily: canvasBody(),
           fontStyle: "900",
           fontSize: "22px",
           color: css,
@@ -9515,7 +9934,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         0,
         name.toUpperCase(),
         {
-          fontFamily: "system-ui, sans-serif",
+          fontFamily: canvasBody(),
           fontStyle: "italic 900",
           fontSize: "26px",
           color: "#ffffff",
@@ -9655,17 +10074,27 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       });
     }
   }
-  update(_time: number, delta: number) {
+  update(_time: number, smoothed: number) {
     // Art found blank goes first, so its fighter is asked for again below.
     this.runArtChecks(performance.now());
     // A fighter still loading is drawn as a stand-in (readyRig) while its
     // art loads; nothing else waits for it.
     if (state) this.requestFighters(state);
+    // All-fighter Skins restyled for every facing, a few ms a frame, while
+    // the battle loads and between rounds: never while a round is played
+    // (unless this device is still loading it: practice, behind its cover).
+    if (state && (state.phase !== "playing" || arenaWaitSince))
+      this.restyleAhead(state, 4);
     if (!this.loadReported && state && this.fightersReady(state)) {
       this.loadReported = true;
       reportBattleLoad(sceneFighters(state).length);
     }
     const feelNow = performance.now();
+    // The time this frame really covers, not Phaser's smoothed delta
+    // (frame-time.ts: it reads 16.7 ms for 120 frames after every start,
+    // focus and return, however slow the phone).
+    const delta = frameTime(feelNow, this.lastFrameAt, smoothed);
+    this.lastFrameAt = feelNow;
     this.applyBattleQuality(feelNow);
     const stopped = feelNow < this.stopUntil;
     if (!stopped) this.feelClock += delta;
@@ -11674,7 +12103,7 @@ function arenaProgress(s: Snapshot) {
 function arenaLoading(s: Snapshot) {
   if (
     (!gameInstance && !phaserWaitStarted) ||
-    (scene?.fightersReady(s) && !scene.floorPending.size)
+    (scene?.fightersReady(s) && !scene.floorPending.size && matchWarm(s))
   ) {
     arenaWaitSince = 0;
     return false;
@@ -11684,6 +12113,31 @@ function arenaLoading(s: Snapshot) {
   const loading = now - arenaWaitSince < ARENA_WAIT_MAX_MS;
   if (loading) watchArenaLoad();
   return loading;
+}
+/**
+ * The rest of what the fight draws and plays is made too, behind the same
+ * loading screen (owner, 8 Dec: nothing may load in a match; a longer load
+ * is fine): every facing of an all-fighter Skin restyled, each pet's
+ * picture and parts, and the match's music decoded (it is asked for here
+ * as well: a room entered straight into its briefing never showed in the
+ * Lobby, where the music used to be asked for). arenaLoading's cap covers
+ * all of it: none can hold a match back for good.
+ */
+function matchWarm(s: Snapshot) {
+  if (!scene) return true;
+  // The match's songs decoded, and none still decoding (one from launch,
+  // audio.ts warm): no decode in the fight.
+  const music = matchMusic(s);
+  const tuned = audio.prepared(music) && audio.idle;
+  // (Asked again each time is one request: a load on its way is shared,
+  // and one that failed counts as prepared until the next room.)
+  if (!tuned) audio.prepare(music);
+  if (!scene.restyleAhead(s, 0) || !scene.petsReady()) return false;
+  // The match's songs are decoded before it starts, so a fight never opens
+  // quiet for a decode still under way (9 Dec). Only arenaLoading's cap
+  // (ARENA_WAIT_MAX_MS) ends the wait; a song that failed to load counts
+  // as ready (that fight is quiet, as on a browser that can't decode AAC).
+  return tuned;
 }
 let arenaLoadWatch = 0;
 /**
@@ -11975,6 +12429,14 @@ accountsUI = new AccountUI({
   openDialog: dialog,
   startRaid: (boss, options) => void startRaid(boss, options),
   startSpire: (options) => void startSpire(options),
+  // Back from Raids or the Spire opened from PLAY: PLAY again, unless it
+  // can't open now (a coached first match, a party member who follows).
+  playModes: (tab) => {
+    const g = guide.view();
+    const size = party?.members.length ?? 0;
+    if ((g.active && !g.done.bot) || (size > 1 && !partyLeader())) return;
+    playModes("quick", tab);
+  },
   raidParty: () => {
     const me = accountsUI.account?.id;
     return {
@@ -12108,13 +12570,26 @@ accountsUI = new AccountUI({
       accountsUI?.economy?.looks ?? null,
       accountsUI?.economy?.journey ?? null,
       accountsUI ? (lobbySpire()?.key ?? null) : null,
-      accountsUI?.dens ?? null,
       // The pet that stands with your fighter (Take along in the Shop).
       accountsUI?.companion ?? null,
     ]);
+    // Your den, and the one the server has (accounts.ts chooseDen): only
+    // the Lobby's stage and what your party is told follow them, so a den
+    // tapped in the picker changes those in place. The whole menu drawn
+    // again for it was most of the wait between the tap and the den
+    // (owner, 9 Dec: switching dens had a delay).
+    const dens = JSON.stringify([
+      accountsUI?.dens ?? null,
+      accountsUI?.denSaved ?? null,
+    ]);
+    const denChanged = dens !== densShown;
+    densShown = dens;
     // An open den sheet shows your new dens, level and coins.
     refreshDenPicker(denHooks);
-    if (shown === accountShown) return;
+    if (shown === accountShown) {
+      if (denChanged && (!state || state.phase === "lobby")) renderMenu();
+      return;
+    }
     accountShown = shown;
     if (!state || state.phase === "lobby") {
       screen = "";

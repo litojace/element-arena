@@ -2,6 +2,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mountShopPreview } from "../../apps/client/src/shop-preview";
 import { setReducedMotion } from "../../apps/client/src/reduced-motion";
 import { CHAMPION_SKIN_BY_ID } from "../../packages/shared/src/shop";
+import { stageLift } from "../../apps/client/src/fighter-art";
+import { STAGE_FLOOR_Y } from "../../apps/client/src/ground";
+import { SHOP_PREVIEW } from "../../apps/client/src/shop-preview-layout";
+
+/** Where the Shop draws Voltkit: SHOP_PREVIEW's centre, raised onto the
+ * stage light's floor line (fighter-art.ts stageLift; an art unit is half
+ * the framing's scale). */
+const VOLTKIT_Y =
+  SHOP_PREVIEW.y -
+  (stageLift("voltkit", STAGE_FLOOR_Y) * SHOP_PREVIEW.scale) / 2;
 
 const mock = vi.hoisted(() => ({
   scene: undefined as any,
@@ -265,7 +275,8 @@ describe("Shop live previews", () => {
     draw();
     expect(mock.resize).toHaveBeenLastCalledWith(400, 600);
     expect(mock.scene.cameras.main.setZoom).toHaveBeenLastCalledWith(1);
-    expect(mock.render.mock.lastCall!.slice(1, 3)).toEqual([200, 154]);
+    expect(mock.render.mock.lastCall![1]).toBe(200);
+    expect(mock.render.mock.lastCall![2]).toBeCloseTo(VOLTKIT_Y, 6);
     dispose();
     mock.resize.mockClear();
     host.getBoundingClientRect.mockReturnValue({ width: 400, height: 300 });
@@ -384,8 +395,8 @@ describe("Shop live previews", () => {
         dash: pose.dash,
         angle: pose.angle,
         x,
-        y,
-      }).toEqual({ speed: 0, dash: false, angle: Math.PI / 2, x: 200, y: 154 });
+      }).toEqual({ speed: 0, dash: false, angle: Math.PI / 2, x: 200 });
+      expect(y).toBeCloseTo(VOLTKIT_Y, 6);
       expect(pose.greet || pose.victory).toBe(false);
     }
     dispose();

@@ -22,7 +22,6 @@ import {
 } from "../../../../packages/shared/src/pets";
 import { PET_VIEWS, colorNumber, petShadowSpan, type PetView } from "./pet-art";
 import {
-  PET_PART_SCALE,
   PET_TEXTURE as TEXTURE,
   paintPetParts,
   paintPetViews,
@@ -32,6 +31,7 @@ import {
 import { bossView, type BossView } from "../boss-facing";
 import { facing } from "../animation/controller";
 import {
+  PET_MOVES,
   PET_TRICK_SECONDS,
   PetAnimator,
   decompose,
@@ -44,9 +44,10 @@ import {
   type PetTrick,
 } from "./pet-rig";
 import { PetRoam, stroll } from "./pet-roam";
-import { PET_FOLLOW_SCALE, PetGait, petLift } from "./pet-gait";
+import { PET_FOLLOW_SCALE, PetGait, petLift, trickLift } from "./pet-gait";
 export { preparePets } from "./pet-paint";
 import { addCanvasTexture } from "../canvas-texture";
+import { reducedMotion } from "../reduced-motion";
 
 /**
  * The pet's box in world px (the art's 100 units). The drawn pet fills
@@ -202,6 +203,20 @@ export class PetFollower {
   }
   /** While painting (or a failed paint's pause before trying again). */
   private waiting = false;
+  /** Paints that failed: after two, the battle stops waiting for this pet. */
+  private fails = 0;
+  /**
+   * Nothing more of this pet to make: its picture and its parts are
+   * textures (or their painting kept failing). A match's loading screen
+   * waits for it, so no pet is painted or uploaded in the fight.
+   */
+  get ready() {
+    return (
+      this.fails >= 2 ||
+      (!!this.image && (!this.partsAsked || this.partsSettled))
+    );
+  }
+  private partsSettled = false;
   /**
    * Its picture: at once if the game has it, else once painted. Not tied to
    * the scene having finished starting (a room's first snapshot can come
@@ -215,6 +230,7 @@ export class PetFollower {
     void paintPetViews(this.skin).then((canvases) => {
       if (this.destroyed) return;
       if (!canvases) {
+        this.fails++;
         setTimeout(() => {
           this.waiting = false;
         }, 1000);
@@ -242,6 +258,11 @@ export class PetFollower {
       .image(0, 0, this.keyOf((this.texView = this.view)))
       .setOrigin(0.5, 0.92)
       .setVisible(false);
+    // Its parts with it, while the battle loads: they used to be made on
+    // the first frame the battle had room for them, which on a phone that
+    // starts at Low is the moment Auto steps up, mid-fight. (Never with
+    // Reduce motion: there the one picture is all it is drawn with.)
+    if (!this.partsAsked && !reducedMotion()) this.loadParts();
   }
   hide() {
     this.drawn = false;
@@ -255,6 +276,7 @@ export class PetFollower {
   private loadParts() {
     this.partsAsked = true;
     void paintPetParts(this.skin).then((parts) => {
+      this.partsSettled = true;
       if (this.destroyed || !parts || !this.scene.sys?.game) return;
       // Every view's parts at once: a turn mid-fight loads nothing.
       for (const view of PET_VIEWS)
@@ -496,14 +518,24 @@ export class PetFollower {
     // A power: a jump and a pulse of its colour.
     const since = f.now - this.procAt;
     const proc = since >= 0 && since < 520 ? 1 - since / 520 : 0;
+    // Its species' power move (pet-rig.ts PET_MOVES): a Sproutling's cheer
+    // jumps; a Quillpup curls into a spiky ball, a Shellkin into its shell.
+    const power = PET_MOVES[this.skin.species].power;
     if (proc && !f.reduced) {
-      lift += Math.sin(proc * Math.PI) * 14;
-      sy *= 1 + Math.sin(proc * Math.PI) * 0.12;
+      if (power === "cheer") {
+        lift += Math.sin(proc * Math.PI) * 14;
+        sy *= 1 + Math.sin(proc * Math.PI) * 0.12;
+      } else {
+        const pose = trickPose(power, 1 - proc, t);
+        tilt += pose.tilt;
+        sx *= pose.sx;
+        sy *= pose.sy;
+      }
     }
     if (trick && !proc) {
       // A trick of its own: the whole pet's hop, spin or wiggle.
       const pose = trickPose(trick, trickP, t);
-      lift += pose.lift;
+      lift += trickLift(this.gait, pose.lift);
       tilt += pose.tilt;
       sx *= pose.sx;
       sy *= pose.sy;
@@ -518,7 +550,8 @@ export class PetFollower {
         flip: this.flip,
         airborne: this.gait.airborne || !!proc || (!!trick && lift > 4),
         air: this.gait.air,
-        trick: proc ? "cheer" : trick,
+        flight: this.gait.flight,
+        trick: proc ? power : trick,
         trickP: proc ? 1 - proc : trickP,
         view,
       });
@@ -540,17 +573,21 @@ export class PetFollower {
     }
     // Its shadow on the ground, smaller as it rises.
     const shade = Math.max(0.4, 1 - lift / 30);
-    // A Shellkin's as wide as its shell and under it in each view
-    // (pet-art.ts, SHELLKIN_SHADOW); the others' as always.
+    // A Shellkin's its shell's on the floor, as in the Lobby (pet-art.ts,
+    // SHELLKIN_SHADOW); the others' as always.
     const span = petShadowSpan(this.skin, parts ? this.anim.view : drawn),
       face = parts ? this.anim.face : (spun?.flip ?? this.flip) ? -1 : 1,
       // (In the art's units, so it grows and shrinks with the pet.)
       sw = ((span ? span.rx * 2 : 59) * PET_SIZE) / 100;
-    const sh = sw * f.flat * 1.6 * shade;
+    // (A Shellkin's its own depth, 4:1, not the ground's: seen from
+    // nearly above, that rose behind its shell, over its top.)
+    const sh = span
+      ? ((span.ry * 2 * PET_SIZE) / 100) * shade
+      : sw * f.flat * 1.6 * shade;
     f.ground.fillStyle(0x081f19, 0.3 * f.alpha * shade).fillEllipse(
       this.x + (span ? (span.cx * face * PET_SIZE) / 100 : 0),
-      // (A Shellkin's under its shell, its feet standing in it.)
-      this.y - (span ? (sh / 2) * span.up : 0),
+      // (A Shellkin's feet stand inside it, its front edge just past them.)
+      this.y + (span ? (span.front * PET_SIZE) / 100 - sh / 2 : 0),
       sw * shade,
       sh,
     );
@@ -667,11 +704,13 @@ export class PetFollower {
     let i = 0;
     for (const part of partsInOrder(parts, this.anim, this.order)) {
       const bone = mats[part.layer];
+      // (Art units per texture px: whatever it was painted at.)
+      const u = part.w / part.image.width;
       const m = mul(bone ? mul(base, bone) : base, [
-        1 / PET_PART_SCALE,
+        u,
         0,
         0,
-        1 / PET_PART_SCALE,
+        u,
         part.x,
         part.y,
       ]);

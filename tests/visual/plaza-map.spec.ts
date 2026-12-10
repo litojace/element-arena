@@ -394,8 +394,22 @@ test("on a phone, moving the joystick takes back a Go walk", async ({
     await ev("pointermove", ox - 40, oy);
     await page.waitForTimeout(150);
     await ev("pointerup", ox - 40, oy);
-    await page.waitForTimeout(500);
-    const c = await at();
+    // Standing still: two looks 300 ms apart agree. Not a fixed half
+    // second: the stick is held for a whole frame, so on a slow device one
+    // long frame after it is let go still carries you once (22 px at 8x CPU
+    // throttle, 1 run in 8; 52 px on CI, #1050), and then you stand.
+    let c = await at();
+    await expect(async () => {
+      const was = c;
+      await page.waitForTimeout(300);
+      c = await at();
+      expect(Math.hypot(c.x - was.x, c.y - was.y)).toBeLessThan(1);
+    }).toPass({ timeout: 10_000, intervals: [0] });
+    // Stopped by the stick, short of the pond: a walk that went on stands
+    // still too, but there (the way is about a second long).
+    const pond = PLAZA_PLACES.find((p) => p.id === "pond")!;
+    expect(Math.hypot(pond.x - c.x, pond.y - c.y)).toBeGreaterThan(30);
+    // And the walk does not start again.
     await page.waitForTimeout(800);
     const d = await at();
     expect(Math.hypot(d.x - c.x, d.y - c.y)).toBeLessThan(6);
@@ -419,7 +433,12 @@ async function settled(
     stillFor = 0,
     still = false;
   const trail: string[] = [];
-  for (let i = 0; i < 280 && !still; i++) {
+  // 70 s by the clock (280 looks 250 ms apart, as it was meant): on a
+  // slowed page each look also waits for the page to answer, so 280 looks
+  // took minutes and the test's own timeout ended it without a word
+  // (#1019). Now a walk that never stands still fails with its trail.
+  const started = Date.now();
+  for (let i = 0; Date.now() - started < 70_000 && !still; i++) {
     await page.waitForTimeout(250);
     const b = await server();
     const frame = await page.evaluate(() => (window as any).__walkFrame ?? 0);
@@ -439,7 +458,11 @@ async function settled(
 test("on a slow device a Go walk stops where it was going", async ({
   page,
 }) => {
-  test.setTimeout(150_000);
+  // Two walks, each up to 30 s to start and 70 s to stand still, after the
+  // frame-rate readings. It ran 54 s to 2.5 min on CI's runners in the
+  // week to 6 Dec, and three runs in seventeen reached the old 150 s on
+  // commits where nothing about the walk had changed (#1019).
+  test.setTimeout(300_000);
   const errors = await openPlaza(page);
   // Slowed to about 10 frames a second, whatever the machine: 4x here (60
   // fps), less on a CI runner that already draws the Plaza slowly. A fixed

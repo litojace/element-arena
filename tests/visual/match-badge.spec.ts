@@ -163,6 +163,86 @@ async function inkByColumns(
   return out;
 }
 
+// The free-for-all's round line ("R7 · FIRST TO 3") in the longest
+// languages, at the small phones and desktop: whole, on the badge, clear of
+// the clock.
+const ROUND_SIZES = [
+  { name: "667x375", width: 667, height: 375, phone: true, island: false },
+  { name: "844x390", width: 844, height: 390, phone: true, island: false },
+  {
+    name: "852x393-island",
+    width: 852,
+    height: 393,
+    phone: true,
+    island: true,
+  },
+  { name: "desktop", width: 1440, height: 900, phone: false, island: false },
+];
+const ROUND_WORDS: Record<string, string> = {
+  en: "R7 · FIRST TO 3",
+  es: "R7 · PRIMERO A 3",
+  vi: "R7 · CHẠM 3",
+};
+for (const size of ROUND_SIZES)
+  for (const [lang, words] of Object.entries(ROUND_WORDS))
+    test(`the free-for-all round line in ${lang} at ${size.name}`, async ({
+      browser,
+    }, info) => {
+      test.setTimeout(120_000);
+      const context = await browser.newContext({
+        viewport: { width: size.width, height: size.height },
+        isMobile: size.phone,
+        hasTouch: size.phone,
+        reducedMotion: "reduce",
+      });
+      try {
+        const page = await context.newPage();
+        await page.addInitScript((id) => {
+          localStorage.setItem("ea-locale", id);
+        }, lang);
+        const errors = await match(page, "ffa");
+        if (size.island) await setInsets(page, ISLAND);
+        await page.evaluate(() => {
+          const w = window as any;
+          w.__snap.round = 7;
+          w.__push();
+        });
+        const label = page.locator("#round-label");
+        await expect(label).toHaveText(words);
+        await page.waitForTimeout(300);
+        const fit = await page.evaluate(() => {
+          const box = (s: string) =>
+            document.querySelector(s)!.getBoundingClientRect();
+          const l = document.querySelector<HTMLElement>("#round-label")!;
+          const r = box("#round-label"),
+            clock = box("#timer"),
+            hud = box("#hud");
+          return {
+            cut: l.scrollWidth - l.clientWidth,
+            inHud:
+              r.left >= hud.left - 0.5 &&
+              r.right <= hud.right + 0.5 &&
+              r.top >= hud.top - 0.5 &&
+              r.bottom <= hud.bottom + 0.5,
+            onClock:
+              r.left < clock.right &&
+              clock.left < r.right &&
+              r.top < clock.bottom &&
+              clock.top < r.bottom,
+            onScreen: r.left >= 0 && r.right <= innerWidth && r.top >= 0,
+          };
+        });
+        expect(fit.cut, "cut off").toBeLessThanOrEqual(1);
+        expect(fit.inHud, "on the badge").toBe(true);
+        expect(fit.onClock, "covers the clock").toBe(false);
+        expect(fit.onScreen, "on screen").toBe(true);
+        await snap(page, info, `round-label-ffa-${lang}-${size.name}`);
+        expect(errors).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
+
 for (const size of SIZES)
   for (const mode of ["duel", "ffa", "teams"])
     test(`the score badge at ${size.name}, ${mode}`, async ({
@@ -184,7 +264,11 @@ for (const size of SIZES)
         const hud = page.locator("#hud");
         await expect(hud).toHaveClass(/hud-badge/);
         // Names, rounds and the clock; no health numbers or ultimates.
-        await expect(page.locator("#round-label")).toHaveText("R1 · BO5");
+        // Two sides play a best-of; a free-for-all is first to 3, which
+        // with four fighters can run to nine rounds (round-label.ts).
+        await expect(page.locator("#round-label")).toHaveText(
+          mode === "ffa" ? "R1 · FIRST TO 3" : "R1 · BO5",
+        );
         await expect(page.locator("#timer")).toHaveText("01:35");
         await expect(hud.locator("[id^=health-], [id^=ult-]")).toHaveCount(0);
         await expect(page.locator("#phase-label")).toBeHidden();

@@ -109,14 +109,13 @@
   background: none;
   color: var(--paper);
 }
-:root[data-ui="poster"] .lobby-layer .lobby-party-bar .lobby-rejoin {
-  background: var(--ink-3);
-  color: var(--paper);
-}
 :root[data-ui="poster"] .lobby-layer .lobby-member figcaption {
+  /* Bare, outlined (lobby-party.css, "A name under every fighter"). */
+  padding: 2px 4px;
   border-radius: 0;
-  background: var(--ink);
+  background: none;
   color: var(--paper);
+  font-weight: 800;
 }
 
 /* The padlock a locked button wears ("Lv 3"). */

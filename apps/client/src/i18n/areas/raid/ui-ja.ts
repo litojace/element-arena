@@ -3,7 +3,7 @@ import type { Lines } from "../../define";
 import type { raidUi } from "./ui-en";
 
 const lines: Lines<typeof raidUi> = {
-  "raid.tab.party": "パーティ",
+  "raid.tab.party": "概要",
   "raid.tab.attacks": "攻撃",
   "raid.tab.rewards": "報酬",
   "raid.tab.guide": "攻略",
@@ -30,6 +30,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.card.rewardsOf": "報酬 {earned} / {total}",
   "raid.card.rewards": "報酬 {total}個",
   "raid.hall.title": "レイド",
+  "raid.screen.toPlay": "モード選択に戻る",
   "raid.hall.kicker": "ボス{n}体 · ソロか最大{seats}人",
   "raid.hall.kickerTotals":
     "ボス{n}体 · ソロか最大{seats}人 · {rewards} · {clears}回クリア",
@@ -692,5 +693,21 @@ const lines: Lines<typeof raidUi> = {
   "raid.score.damage": "ダメージ",
   "raid.score.damageTitle": "与えたダメージ",
   "raid.score.revives": "復活",
+  "raid.playHow.solo.title": "ひとりで{boss}に挑む",
+  "raid.playHow.solo.health": "ボスの体力はひとり用に調整されるよ。",
+  "raid.playHow.solo.revive": "倒されても一度だけ自己復活できるよ。",
+  "raid.playHow.solo.pause": "接続が切れても戦いは待っていてくれるよ。",
+  "raid.playHow.party.title": "{n}/{seats}人",
+  "raid.playHow.party.leader":
+    "リーダーが開始して、みんなついて行って準備するよ。",
+  "raid.playHow.party.revive":
+    "倒れた仲間は這って動く。近くに立つと復活できるよ。",
+  "raid.playHow.party.health": "人数が増えるほどボスの体力も増えるよ。",
+  "raid.brief.soloStart":
+    "ソロ出撃。ヒントは確認済み、アリーナ読み込み中。行くよ！",
+  "raid.brief.starting": "まもなく開始…",
+  "raid.confirm.kicker": "ソロレイド",
+  "raid.confirm.title": "{boss}にソロで挑む？",
+  "raid.confirm.start": "開始",
 };
 export default lines;

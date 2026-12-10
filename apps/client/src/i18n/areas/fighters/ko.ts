@@ -394,8 +394,8 @@ const lines: Lines<typeof fighters> = {
   "fighters.confirm.after": "구매 후",
   "fighters.confirm.setSkins": "아직 없는 스킨 20% 할인.",
   "fighters.confirm.setPieces": "아직 없는 아이템 20% 할인.",
-  "fighters.confirm.wear": "바로 입기",
-  "fighters.confirm.wearLook": "이 룩 바로 입기",
+  "fighters.confirm.wear": "바로 장착",
+  "fighters.confirm.wearLook": "이 룩 바로 장착",
   "fighters.confirm.testing": "테스트 중: 구매해도 코인이 안 줄어요.",
 
   "fighters.toast.failed": "잘 안 됐어요. 다시 해봐요.",

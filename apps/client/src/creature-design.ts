@@ -1,3 +1,4 @@
+import { CHAMPION_LINE_MAX, CHAMPION_OUTLINE, outlined } from "./art-outline";
 import {
   creatureProfile,
   profileViewBox,
@@ -12,6 +13,8 @@ import {
   type Palette as CreaturePalette,
 } from "./creature-palette";
 import { pyrandaMarks } from "./champion-markings";
+import { pyrandaSweat } from "./skins/pyranda-sweat";
+import { tucked as tuckedPiece } from "./ear-tuck";
 import type { CharacterId } from "@arena/shared";
 import { MENU_GROUND_FLAT, groundDrop, menuFootprint } from "./ground";
 import type { Facing } from "./animation/controller";
@@ -49,7 +52,13 @@ export type CreaturePart =
    * yuzu): it rides the head rigidly instead, so a hat or band never
    * flickers, sways or rocks with the crest (see ANIMATED_CRESTS).
    */
-  | "hat";
+  | "hat"
+  /**
+   * A skin's back piece (a cape, a pack, a fan of swords) on a champion whose
+   * own "wings" layer spins (SPINNING_WINGS): it sits behind the body without
+   * turning, so only the champion's ring goes round.
+   */
+  | "backpiece";
 /**
  * Champions whose head-top piece animates on its own in the rig. A skin's
  * pieces on that layer go on the "hat" layer instead, which follows the head
@@ -60,16 +69,45 @@ export const ANIMATED_CRESTS = new Set<CharacterId>([
   "terradon",
   "sunbara",
 ]);
+/**
+ * Champions whose "wings" layer is not wings but a ring the rig and the
+ * portraits spin (Auralynx's aura ring: animation/rig.ts, style.css
+ * fighter-aura-ring). A skin's pieces on that layer go on the "backpiece"
+ * layer instead, behind the body and still, so a cape or a pack never turns
+ * with the ring.
+ */
+export const SPINNING_WINGS = new Set<CharacterId>(["auralynx"]);
+/** The layer a skin's piece drawn for `own` goes on, for this champion. */
+export function skinPieceLayer(
+  id: CharacterId,
+  own: CreaturePart,
+  svg = "",
+): CreaturePart {
+  // Headwear rides the head, not an animated crest; a piece that is the
+  // crest itself (a flame a design redraws) is marked data-crest.
+  if (own === "flame" && ANIMATED_CRESTS.has(id) && !svg.includes("data-crest"))
+    return "hat";
+  if (own === "wings" && SPINNING_WINGS.has(id)) return "backpiece";
+  return own;
+}
+/**
+ * Marks a piece drawn in the head's layer that is no part of the head's
+ * outline (Pyranda's sweat drop): the head-outline measure leaves it out
+ * (scripts/skins/head-shape-measure.ts).
+ */
+export const HEAD_MARK = 'data-head-mark="1"';
 export const creatureParts: CreaturePart[] = [
   "tail",
   "wings",
+  "backpiece",
   "legL",
   "legR",
   "body",
   "armL",
   "armR",
-  "head",
+  // Drawn behind the head in front too: ears that tuck behind it (Pyranda).
   "earFar",
+  "head",
   "ears",
   "eyes",
   "scarf",
@@ -87,6 +125,7 @@ const FACE = { s: 1.17, cx: 100, cy: 118 },
 export const PROPORTIONS: Record<CreaturePart, typeof FACE> = {
   tail: FRAME,
   wings: FRAME,
+  backpiece: FRAME,
   legL: FRAME,
   legR: FRAME,
   body: FRAME,
@@ -264,6 +303,12 @@ export function creatureLayers(
       .replace('cx="32%"', 'cx="68%"');
   // Tails trail behind: on the right in front/back/left views, on the left facing right.
   const behind = profile && side === 1;
+  /** A piece that tucks under the head (ear-tuck.ts), its gradient in defs. */
+  const tucked = (...args: Parameters<typeof tuckedPiece>) => {
+    const piece = tuckedPiece(...args);
+    defs += piece.defs;
+    return piece.svg;
+  };
   const path = (d: string, fill: string, extra = "") =>
     `<path d="${d}" fill="${fill}"${extra}/>`;
   /** An outline-free line in a colour (veins, markings, glowing cracks). */
@@ -498,7 +543,8 @@ export function creatureLayers(
             2,
           )
         : id === "pyranda"
-          ? // Shy: a flush with little lines, and a nervous sweat drop.
+          ? // Shy: a flush with little lines (its sweat drop is drawn over
+            // the ears, below).
             soft(
               `${e(69, 108, 8, 4.5, blushColor)}${e(131, 108, 8, 4.5, blushColor)}`,
             ) +
@@ -507,11 +553,6 @@ export function creatureLayers(
               "#ff6f6f",
               1.6,
               0.8,
-            ) +
-            path(
-              "M140 66Q146 74 143 79Q138 82 135.5 77.5Q135 72 140 66Z",
-              "#bfeaff",
-              ` stroke="${p.dark}" stroke-width="1.2"`,
             )
           : id === "lumoth"
             ? soft(
@@ -523,6 +564,7 @@ export function creatureLayers(
   const layers: Record<CreaturePart, string> = {
     tail: "",
     wings: "",
+    backpiece: "",
     legL: paw(80, 160),
     legR: paw(120, 160),
     body: `${e(100, 138, 30, 28)}${e(100, 143, 18, 19, pearl)}${highlight(80, 124, 18)}`,
@@ -669,8 +711,11 @@ export function creatureLayers(
   if (id === "lumoth") {
     // Luna moth: feathered antennae, four-lobed wings with eye-spots and
     // glitter, a cloud ruff and a fluffy forelock.
+    // The stalks start under the head, toward the ears' joint, and tuck
+    // behind it, so they stay on the head through every sway (owner, 9 Dec;
+    // tests/visual/ear-joint.spec.ts).
     const fern = (x0: number, dir: number) =>
-      `${line(`M${x0} 60Q${x0 + dir * 10} 34 ${x0 + dir * 28} 16`, p.dark, 2.4)}${[
+      `${line(`M${x0 - dir * 6} 78L${x0} 60Q${x0 + dir * 10} 34 ${x0 + dir * 28} 16`, p.dark, 2.4).replace("<path", '<path data-stalk="1"')}${[
         0, 1, 2, 3, 4,
       ]
         .map((i) => {
@@ -686,7 +731,7 @@ export function creatureLayers(
         .join(
           "",
         )}<circle cx="${x0 + dir * 28}" cy="16" r="3.5" fill="${p.glow}" stroke="none"/>`;
-    layers.ears = fern(88, -1) + fern(112, 1);
+    layers.earFar = fern(88, -1) + fern(112, 1);
     const wing = (dir: number) => {
       const x = (v: number) => 100 + dir * v;
       return `${path(`M${x(16)} 120Q${x(36)} 50 ${x(80)} 46Q${x(100)} 62 ${x(88)} 96Q${x(66)} 112 ${x(16)} 124Z`, body)}${path(`M${x(18)} 124Q${x(58)} 118 ${x(72)} 132Q${x(76)} 152 ${x(56)} 158Q${x(34)} 154 ${x(18)} 134Z`, body)}${e(x(60), 84, 12, 13, p.light).replace("/>", ' stroke="none"/>')}${e(x(60), 85, 7, 8, p.glow)}${e(x(60), 86, 3, 3.5, p.dark)}${e(x(52), 142, 6, 6, p.light).replace("/>", ' stroke="none"/>')}${e(x(52), 142, 3, 3, p.glow)}${line(`M${x(24)} 116Q${x(50)} 96 ${x(78)} 60`, p.light, 1.6, 0.6)}${sparkle(x(78), 70, 4)}${sparkle(x(40), 98, 3)}${sparkle(x(64), 150, 2.6)}`;
@@ -703,9 +748,11 @@ export function creatureLayers(
     // third eye under a crescent, and a star-lined cloak of wings.
     const tuft = (dir: number) => {
       const x = (v: number) => 100 + dir * v;
-      return `${path(`M${x(18)} 62Q${x(40)} 42 ${x(46)} 18Q${x(30)} 36 ${x(12)} 56Z`, body)}${path(`M${x(26)} 62Q${x(50)} 50 ${x(60)} 30Q${x(40)} 44 ${x(20)} 58Z`, p.mid)}${path(`M${x(30)} 64Q${x(54)} 62 ${x(66)} 46Q${x(46)} 54 ${x(26)} 60Z`, p.light)}${sparkle(x(46), 17, 5, p.glow)}`;
+      // Each feather closes under the head (ear-tuck.ts): the tufts tuck
+      // behind it and stay on it through every sway (owner, 9 Dec).
+      return `${tucked(`M${x(18)} 62Q${x(40)} 42 ${x(46)} 18Q${x(30)} 36 ${x(12)} 56`, [x(18), 62], [x(12), 56], body)}${tucked(`M${x(26)} 62Q${x(50)} 50 ${x(60)} 30Q${x(40)} 44 ${x(20)} 58`, [x(26), 62], [x(20), 58], p.mid)}${tucked(`M${x(30)} 64Q${x(54)} 62 ${x(66)} 46Q${x(46)} 54 ${x(26)} 60`, [x(30), 64], [x(26), 60], p.light)}${sparkle(x(46), 17, 5, p.glow)}`;
     };
-    layers.ears = tuft(-1) + tuft(1);
+    layers.earFar = tuft(-1) + tuft(1);
     layers.head = `${e(100, 88, 41, 34, face)}${path("M100 74Q90 64 76 70Q60 78 64 96Q70 112 100 114Q130 112 136 96Q140 78 124 70Q110 64 100 74Z", p.accent)}${path("M96 100L100 108L104 100Z", p.glow)}${highlight(70, 70, 22)}`;
     layers.flame = `${path("M100 46L108 58L100 70L92 58Z", jewel)}<circle cx="100" cy="58" r="12" fill="${shine}" stroke="none" opacity=".7"/>${path("M92 40Q100 30 110 36Q102 34 98 42Z", p.glow, ' stroke="none"')}${line("M100 72V76M86 52L82 49M114 52L118 49", p.glow, 1.8, 0.8)}`;
     layers.eyes = frontEyes("#c86bff", 10, 11);
@@ -805,11 +852,21 @@ export function creatureLayers(
     // Red panda, the "fire fox": white-rimmed ears, white brow spots, tear
     // marks, dark legs and belly, a fluffy tail with a flame tip, and a
     // bandolier of glowing chestnuts it lobs as mortars.
+    // The ears tuck behind the head (owner, 8 Dec: drawn over it, their
+    // closed bottom sat on the head like a sticker). They go in the far
+    // ears' layer, which every view draws behind the head, and their bases
+    // run deep under it, so the head's line crosses them. Behind the head,
+    // not clipped to outside it: the battle rig turns and stretches the
+    // ears on their own, and a clip turned with them, so the cut edge left
+    // the head's line (owner, 9 Dec: a gap at the joint, the ear's bottom
+    // cut with no outline). The bases run in toward the ears' joint (100,
+    // 65), where a sway moves them least, so they stay under the head
+    // through every sway (tests/visual/ear-joint.spec.ts).
     const ear = (dir: number) => {
       const x = (v: number) => 100 + dir * v;
-      return `${path(`M${x(20)} 68Q${x(22)} 36 ${x(42)} 32Q${x(56)} 44 ${x(44)} 72Z`, p.accent)}${path(`M${x(26)} 66Q${x(28)} 44 ${x(41)} 41Q${x(49)} 50 ${x(41)} 68Z`, marks.mark, ' stroke="none"')}`;
+      return `${path(`M${x(8)} 86L${x(20)} 68Q${x(22)} 36 ${x(42)} 32Q${x(56)} 44 ${x(44)} 72L${x(26)} 92Z`, p.accent)}${path(`M${x(14)} 84L${x(26)} 66Q${x(28)} 44 ${x(41)} 41Q${x(49)} 50 ${x(41)} 68L${x(26)} 88Z`, marks.mark, ' stroke="none"')}`;
     };
-    layers.ears = ear(-1) + ear(1);
+    layers.earFar = ear(-1) + ear(1);
     const shyMouth = stroke(
       "M93.5 111Q96 108.5 98.5 111Q101 113.5 103.5 111Q105.5 109 107 110.5",
     );
@@ -838,7 +895,9 @@ export function creatureLayers(
       art?.solid ? "" : ` fill-opacity="${alpha}"`;
     layers.legL = "";
     layers.legR = "";
-    layers.ears = `${path("M76 60L70 34L86 54Z", jewel)}${path("M124 60L130 34L114 54Z", jewel)}${line("M72 40L78 50M128 40L122 50", "#ffffff", 1.4, 0.8)}`;
+    // Horns that tuck behind the head and close under it (ear-tuck.ts), so
+    // they stay on it through every sway (owner, 9 Dec).
+    layers.earFar = `${tucked("M76 60L70 34L86 54", [76, 60], [86, 54], jewel)}${tucked("M124 60L130 34L114 54", [124, 60], [114, 54], jewel)}${line("M72 40L78 50M128 40L122 50", "#ffffff", 1.4, 0.8)}`;
     const frost = (x: number, y: number) =>
       line(
         `M${x - 2.4} ${y}H${x + 2.4}M${x} ${y - 2.4}V${y + 2.4}`,
@@ -846,7 +905,9 @@ export function creatureLayers(
         1.3,
         0.9,
       );
-    layers.head = `${e(100, 88, 39, 34, face, see(".93"))}${highlight(70, 72, 24)}${stroke("M96.5 109.5Q100 112.6 103.5 109.5")}${frost(66, 103)}${frost(71, 109)}${frost(134, 103)}${frost(129, 109)}`;
+    // Solid, as from the side and behind: the horns' roots tuck behind it
+    // (owner, 9 Dec), and a see-through head showed them.
+    layers.head = `${e(100, 88, 39, 34, face)}${highlight(70, 72, 24)}${stroke("M96.5 109.5Q100 112.6 103.5 109.5")}${frost(66, 103)}${frost(71, 109)}${frost(134, 103)}${frost(129, 109)}`;
     layers.eyes = frontEyes("#43c6ff", 9.5, 11.5);
     layers.body = `${path("M72 120Q100 110 128 120Q134 146 116 166Q106 178 100 186Q94 178 84 166Q66 146 72 120Z", body, see(".9"))}${e(100, 140, 9, 11, `url(#${prefix}-heart)`, ' stroke="none"')}<circle cx="100" cy="140" r="17" fill="url(#${prefix}-heartglow)" stroke="none"/>${line("M86 128Q84 146 92 162M114 128Q116 146 108 162", "#ffffff", 1.6, 0.45)}`;
     const flap = (dir: number) => {
@@ -956,7 +1017,9 @@ export function creatureLayers(
   }
   if (id === "shadopus") {
     // Midnight octopus: a tall mantle with glowing spots, a bandit ink mask
-    // over glowing eyes, curling tentacle arms and legs with suckers, ink drips.
+    // over glowing eyes, curling tentacle arms and legs with suckers. (Two
+    // ink drips on the floor beside it read as dots beside its shadow, and
+    // went: owner, 6 Dec, only the shadow in the middle.)
     layers.head = `${path("M58 96Q54 48 100 40Q146 48 142 96Q138 120 100 122Q62 120 58 96Z", face)}${e(84, 58, 4, 3, p.glow, ' opacity=".8" stroke="none"')}${e(118, 52, 3, 2.5, p.glow, ' opacity=".8" stroke="none"')}${e(128, 70, 2.5, 2, p.glow, ' opacity=".7" stroke="none"')}${highlight(70, 66, 22)}${path("M60 88Q100 76 140 88L140 102Q100 92 60 102Z", p.accent)}${path("M60 92L50 86L54 96Z", p.accent)}${stroke("M91 108Q99 115 108 106.5", p.light, 2)}${stroke("M108 106.5l2 -1.6", p.light, 1.6)}`;
     layers.eyes = inkEye(82) + inkEye(118);
     layers.body = `${e(100, 136, 26, 22)}${highlight(82, 124, 14)}`;
@@ -969,7 +1032,7 @@ export function creatureLayers(
       tentacle(110, 150, 130, 176, 128, 160) +
       tentacle(104, 154, 108, 182, 100, 170);
     const curl = "M118 140Q160 150 168 116Q172 96 156 92";
-    layers.tail = `${line(curl, p.dark, 15)}${line(curl, body, 11.5)}<circle cx="156" cy="92" r="5.6" fill="${body}"/>${e(160, 170, 7, 4, p.accent, ' opacity=".7" stroke="none"')}${e(40, 172, 5, 3, p.accent, ' opacity=".6" stroke="none"')}`;
+    layers.tail = `${line(curl, p.dark, 15)}${line(curl, body, 11.5)}<circle cx="156" cy="92" r="5.6" fill="${body}"/>`;
   }
   if (id === "pangrove") {
     // Pangolin: a coat of living leaf scales (cap, back mantle and a long
@@ -1120,6 +1183,14 @@ export function creatureLayers(
   }
   if (dir === "down" && id !== "duskveil" && id !== "shadopus")
     layers.head += blush;
+  // Pyranda's nervous sweat drop (or its skin's glyph: pyranda-sweat.ts), on
+  // its left temple below the ear. In the head's layer, over the ears that
+  // tuck behind it (owner, 8 Dec: the ear covered it), so it stays on the
+  // temple while the ears sway (owner, 9 Dec: in the ears' layer it swung
+  // off the head with them). Marked as no part of the head's outline, which
+  // headwear is fitted to (head-shape.ts): it pokes past the head's edge.
+  if (dir === "down" && id === "pyranda")
+    layers.head += `<g ${HEAD_MARK}>${pyrandaSweat(142, 82, p, look?.skin)}</g>`;
   if (dir === "left" || dir === "right" || dir === "up") {
     const painted = creatureProfile(id, dir, {
       palette: p,
@@ -1128,6 +1199,7 @@ export function creatureLayers(
       eye,
       expression: moodEye,
       solid: art?.solid,
+      skin: look?.skin,
     });
     Object.assign(layers, painted.layers);
     defs += painted.defs;
@@ -1238,14 +1310,9 @@ function dressLayers(
   ];
   for (const a of extras)
     for (const [own, svg] of accessorySvg(a, id, dir, p)) {
-      // Headwear rides the head, not an animated crest; a piece that is the
-      // crest itself (a flame a design redraws) is marked data-crest.
-      const part =
-        own === "flame" &&
-        ANIMATED_CRESTS.has(id) &&
-        !svg.includes("data-crest")
-          ? "hat"
-          : own;
+      // Headwear rides the head, not an animated crest; a back piece never
+      // spins with a ring (skinPieceLayer).
+      const part = skinPieceLayer(id, own, svg);
       // A piece marked UNDER (a pack, hanging sleeves) goes behind the part.
       const under = svg.startsWith(UNDER);
       const g = `<g class="skin-accessory skin-${a}">${under ? svg.slice(UNDER.length) : svg}</g>`;
@@ -1253,7 +1320,7 @@ function dressLayers(
     }
   if (art.mythic)
     for (const [own, svg] of awakeningSvg(art.mythic, stage, id, dir, p)) {
-      const part = own === "flame" && ANIMATED_CRESTS.has(id) ? "hat" : own;
+      const part = skinPieceLayer(id, own, own === "flame" ? "" : svg);
       layers[part] += `<g class="skin-awakening">${svg}</g>`;
     }
   for (const [part, keep] of kept) layers[part] += keep;
@@ -1284,7 +1351,14 @@ export function creatureSvgRenderer(
   look?: SkinLook | null,
   flat: Flat = false,
 ) {
-  const { defs, layers } = creatureLayers(id, dir, mood, look, flat);
+  const { defs, layers: drawn } = creatureLayers(id, dir, mood, look, flat);
+  // Lines at the weight the game draws them (art-outline.ts).
+  const layers = Object.fromEntries(
+    Object.entries(drawn).map(([p, svg]) => [
+      p,
+      outlined(svg, CHAMPION_LINE_MAX),
+    ]),
+  ) as typeof drawn;
   const stroke = paletteFor(id, lookFor(id, look)).dark;
   const FACE_PARTS: CreaturePart[] = [
     "head",
@@ -1303,7 +1377,7 @@ export function creatureSvgRenderer(
     [...order].reverse().findIndex((p) => FACE_PARTS.includes(p));
   const lowerParts: CreaturePart[] =
     dir === "down"
-      ? ["tail", "wings", "legL", "legR", "body", "armL", "armR"]
+      ? ["tail", "wings", "backpiece", "legL", "legR", "body", "armL", "armR"]
       : order.slice(0, firstFace).filter((p) => p !== "scarf");
   const faceParts: CreaturePart[] | null =
     dir === "down" ? null : order.slice(firstFace, lastFace + 1);
@@ -1333,6 +1407,7 @@ export function creatureSvgRenderer(
           .map(group)
           .join("")}<g class="fighter-face">${(
           (faceParts ?? [
+            "earFar",
             "head",
             "ears",
             "eyes",
@@ -1348,6 +1423,6 @@ export function creatureSvgRenderer(
           .filter((p) => !omit.includes(p))
           .map(group)
           .join("")}</g>`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${defs}<g stroke="${stroke}" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">${content}</g></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${defs}<g stroke="${stroke}" stroke-width="${CHAMPION_OUTLINE}" stroke-linejoin="round" stroke-linecap="round">${content}</g></svg>`;
   };
 }

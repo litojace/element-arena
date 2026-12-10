@@ -115,10 +115,21 @@ export async function layoutProblems(
 
       // 3. The big boxes: no overlaps, inside the screen and its safe area.
       const boxes: [string, Element][] = [];
+      // A screen of its own covers the whole game (PLAY's mode screen,
+      // Rooms, Raids and the Spire: raid-screen.css): the top bar and the
+      // rail under it aren't in sight, so they overlap nothing.
+      const cover = document.querySelector(
+        ".raid-screen:not(.is-leaving), .play-modes:not(.is-leaving), .rooms-screen:not(.is-leaving)",
+      );
       const add = (label: string, sel: string) =>
         document
           .querySelectorAll(sel)
-          .forEach((e, i) => shown(e) && boxes.push([`${label}${i || ""}`, e]));
+          .forEach(
+            (e, i) =>
+              shown(e) &&
+              (!cover || cover.contains(e)) &&
+              boxes.push([`${label}${i || ""}`, e]),
+          );
       add("profile", "#account-profile");
       add("scenes", "#hub-scenes");
       add("coins", "#account-coins > *");
@@ -152,7 +163,20 @@ export async function layoutProblems(
             a.top < b.bottom - 1 &&
             b.top < a.bottom - 1
           )
-            out.push(`${boxes[i][0]} overlaps ${boxes[j][0]}`);
+            out.push(
+              // Where each stands (left,top → right,bottom), and which
+              // panel, so a CI failure can be read without its pictures.
+              `${boxes[i][0]} overlaps ${boxes[j][0]}: ${[a, b]
+                .map(
+                  (r) =>
+                    `${Math.round(r.left)},${Math.round(r.top)} → ${Math.round(r.right)},${Math.round(r.bottom)}`,
+                )
+                .join(" / ")} (${[boxes[i][1], boxes[j][1]]
+                .map((e) =>
+                  `${e.tagName.toLowerCase()}.${e.className}`.slice(0, 80),
+                )
+                .join(" / ")})`,
+            );
         }
 
       // 4. Labels fit their buttons.

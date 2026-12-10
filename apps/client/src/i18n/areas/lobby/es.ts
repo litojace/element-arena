@@ -22,6 +22,8 @@ const lines: Lines<typeof lobby> = {
   "lobby.party.closed": "Solo invitación",
   "lobby.party.closed.hint": "Solo entran los amigos que invites.",
   "lobby.party.leaderChooses": "Decide el líder.",
+  "lobby.party.listed": "Abierto a todos en Salas: {plan}.",
+  "lobby.party.unlist": "Quitar de Salas",
   "lobby.party.who": "Quién puede unirse",
   "lobby.party.leader": "Líder",
   "lobby.party.member": "Miembro",
@@ -60,7 +62,7 @@ const lines: Lines<typeof lobby> = {
   "lobby.ui.screenActions": "Acciones de pantalla",
   "lobby.unlock.raids.name": "Raids de jefe",
   "lobby.unlock.raids.text":
-    "Pelea contra un jefe solo o con amigos. Cada jefe da un premio para lucir.",
+    "Pelea contra un jefe solo o con amigos. Cada jefe da un premio para lucir. Están en JUGAR.",
   "lobby.unlock.raids.locked": "Raids de jefe desde Nv {level}",
   "lobby.unlock.missions.name": "Misiones diarias",
   "lobby.unlock.missions.text":

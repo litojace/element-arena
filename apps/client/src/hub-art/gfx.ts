@@ -1,6 +1,8 @@
 // @ts-nocheck
 import { t } from "../i18n";
 import { makeAnimals } from "./gfx-animals";
+import { rim } from "./tree-line";
+import { canvasBody, canvasDisplay } from "../canvas-fonts";
 /*
  * Procedural art for the hub (the Plaza and its countryside): buildings, trees
  * and props drawn on 2x canvases; the animals are in gfx-animals.ts.
@@ -175,7 +177,7 @@ const GFX = (() => {
         L.forEach(([x, y, r]) => {
           g.fillStyle = dk(P.d, 0.35);
           g.beginPath();
-          g.arc(x, y, r + 2.6, 0, 7);
+          g.arc(x, y, r + rim(2.6), 0, 7);
           g.fill();
         });
         L.forEach(([x, y, r]) => {
@@ -265,7 +267,7 @@ const GFX = (() => {
         g.fillStyle = hg(g, -10, 10, lt(c, 0.15), d);
         g.fill();
         g.strokeStyle = dk(d, 0.35);
-        g.lineWidth = 1.6;
+        g.lineWidth = rim(1.6);
         g.stroke();
         if (birch) {
           g.fillStyle = "#4a4038";
@@ -315,7 +317,7 @@ const GFX = (() => {
             g.closePath();
           };
           path();
-          g.lineWidth = 5;
+          g.lineWidth = rim(5);
           g.strokeStyle = "#173f2a";
           g.stroke();
           path();
@@ -386,7 +388,7 @@ const GFX = (() => {
         L.forEach(([x, y, r]) => {
           g.fillStyle = dk(P.d, 0.35);
           g.beginPath();
-          g.arc(x, y, r + 2.2, 0, 7);
+          g.arc(x, y, r + rim(2.2), 0, 7);
           g.fill();
         });
         L.forEach(([x, y, r]) => ball(g, x, y, r, P.c, 0.3));
@@ -455,7 +457,7 @@ const GFX = (() => {
         g.fillStyle = vg(g, -w * 0.5, 4, "#d9dde6", "#9aa1b2", "#6e7487");
         g.fill();
         g.strokeStyle = "#4a4f62";
-        g.lineWidth = 2;
+        g.lineWidth = rim(2);
         g.stroke();
         g.save();
         path();
@@ -879,15 +881,15 @@ const GFX = (() => {
         g.textAlign = "center";
         g.textBaseline = "middle";
         g.fillStyle = "#ff9bd2";
-        g.font = "800 12px 'Barlow Condensed', sans-serif";
+        g.font = `400 12px ${canvasDisplay()}`;
         g.fillText("VOLT BOBA", 0, -82);
         // The board's words in the player's language (i18n/areas/plaza/),
         // held to the chalk border (it is baked once).
         g.fillStyle = "#fffbe6";
-        g.font = "800 19px 'Barlow Condensed', sans-serif";
+        g.font = `400 19px ${canvasDisplay()}`;
         g.fillText(t("plaza.boba.free"), 0, -67, 48);
         g.fillStyle = "#8fe0ff";
-        g.font = "700 10px 'DM Sans', sans-serif";
+        g.font = `700 10px ${canvasBody()}`;
         g.fillText(t("plaza.boba.speed"), 0, -54, 48);
         // A boba cup in chalk: lid, straw, cup, pearls.
         g.strokeStyle = "#fffbe6";
@@ -1596,7 +1598,7 @@ const GFX = (() => {
             g.fillStyle = sign.bg || "#2a1f4c";
             g.fill();
             g.fillStyle = sign.fg || "#fff4d6";
-            g.font = "800 17px 'Barlow Condensed', sans-serif";
+            g.font = `400 17px ${canvasDisplay()}`;
             g.textAlign = "center";
             g.fillText(sign.t, 0, top + 22.5);
           }
@@ -1824,7 +1826,7 @@ const GFX = (() => {
         g.fillStyle = "#2a1f4c";
         g.fill();
         g.fillStyle = "#ffd84a";
-        g.font = "800 16px 'Barlow Condensed', sans-serif";
+        g.font = `400 16px ${canvasDisplay()}`;
         g.textAlign = "center";
         g.fillText("VOLT BOBA", 0, -160);
         g.save();
@@ -1929,10 +1931,10 @@ const GFX = (() => {
         g.stroke();
         g.setLineDash([]);
         g.fillStyle = "#ffd65b";
-        g.font = "800 8px 'Barlow Condensed', sans-serif";
+        g.font = `400 8px ${canvasDisplay()}`;
         g.textAlign = "center";
         g.fillText(t("plaza.boba.menu"), 0, -44, 26);
-        g.font = "700 7px 'DM Sans', sans-serif";
+        g.font = `700 7px ${canvasBody()}`;
         g.textAlign = "left";
         [
           ["Volt", "#ffd84a"],

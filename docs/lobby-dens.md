@@ -100,6 +100,16 @@ earned in the game, not real money.
   own outline and shadow, so they read on a light wall and a night sky
   alike. `lobby-dens.spec.ts` lists small pieces above the line; look at
   a new den at 667×375, 844×390 and 915×412 before calling it done.
+- **Drawn past its box** (owner, 6 Dec: with a party the fighters stood on
+  the props). The Lobby's camera pulls back with a party ("The camera",
+  below), so every den is drawn from x −400 to 2000 and from y −300 to 1000
+  (`X0`, `X1`, `Y0`, `Y1` and `WIDE` in `kit.ts`): the wall, its bands and
+  the ceiling up to `Y0`, the floor and its seams down to `Y1`, each side
+  with a piece or two of its own. `woodFloor`, `floorShade` and
+  `wallShade` already are. Inside 0–1600 × 0–720 a den looks as before,
+  and the picker's thumbnails still show only that box. Check a den with
+  `PW_CHROMIUM=<chrome> npx tsx scripts/den-render.mts <folder> <den>`: the whole drawing with
+  its guides, and the camera's views.
 - **Nothing stands on the floor in front of the party** (owner, 4 Dec:
   "hạn chế đặt items ở đằng trước chỗ tướng sẽ đứng … đặt items ở đằng phía
   sau lưng hay hơn"). Four friends fill the stage from x 300 to 1300, their
@@ -108,9 +118,16 @@ earned in the game, not real money.
   floor at 460): behind the party, never in front of it. Draw it where it
   reads best and put it there with `placed(markup, from, to, scale)`
   (`kit.ts`), a little smaller for the distance. What lies flat (planks,
-  tiles, sand, a rug, a mat, light on the floor) goes in `ground()`. Big
-  pieces outside x 300–1300 (an arcade, a pot in the far corner) may stay
-  where they are. `lobby-dens.spec.ts` holds every den to this.
+  tiles, sand, a rug, a mat, light on the floor) goes in `ground()`. The
+  corners too: an arcade or a pot in the far corner stands by the wall
+  like the rest (owner, 5 Dec: the Clubhouse's arcade still stood out on
+  the floor). `lobby-dens.spec.ts` holds every den to this, across the
+  whole drawing. Since the camera (6 Dec), a party of four stands from x
+  180 to 1440 of the pulled-back den, with their feet at y 600, so what
+  stands on the floor (`placed()` with its foot at 470 or lower marks it
+  `.den-prop`) stands wholly left of 180 or right of 1440, the right side
+  first: the left lies under the menu. `lobby-floor-camera.spec.ts` checks
+  that no fighter covers one.
 - **Nothing hangs behind something it should hang in front of** (owner,
   4 Dec: the Clubhouse's flags ran behind its curtains). Look at each den
   alone at full size (1600 wide, the stage hidden) and check that a
@@ -161,16 +178,46 @@ earned in the game, not real money.
 - A free den moves a little, a level den more, a bought den the most.
 - The loop is the one endless CSS animation Poster allows besides the
   title's sunburst (`tests/unit/ui-theme.test.ts`, `docs/ui-themes.md`).
-- **It moves while you linger, and rests while you are busy.** It pauses
-  under a screen (`.lobby-layer.is-covered`) or a sheet (`has-panel`), from
-  a tap on a control off the stage, and for 10 s once the Lobby shows again
-  (`is-settling`, `denSettle` and `DEN_SETTLE_MS` in `lobby-screen.ts`).
-  Taps on the stage (the arrows, the fighter) leave it moving.
+- **It moves whenever any of it can be seen, and pauses only where the
+  Lobby is hidden whole** (owner, 10 Dec: "lúc từ màn hình mode trở về
+  lobby thì DEN sẽ ngưng animation, bấm vô lại nút hình sofa … mới hoạt
+  động trở lại"; "không chỉ mode mà tất cả các panel luôn"; "cứ cho
+  animation chạy nền trừ khi qua plaza hoặc vô toàn màn hình như mode ...
+  lúc ra khỏi toàn màn hình thì animation phải được hoạt động tiếp ngay
+  lập tức").
+  - It moves under every sheet, panel and dialog (Missions, Friends, the
+    Shop, Ranks, Fighters, Profile, the Journey, Settings, the den
+    picker), and while they open and close: a full panel leaves the den
+    showing above and below it. No tap pauses it.
+  - It pauses under a full-screen layer, which hides the Lobby whole:
+    PLAY's mode screen and Rooms (`LOBBY_HIDERS` in `lobby-screen.ts`;
+    the layer gets `is-away`, and `lobby-dens.css` pauses `.den-m` under
+    it). In the Plaza the Lobby is not drawn, and in a match it is gone.
+  - It moves again from the frame that layer starts to leave: the layer
+    sets `data-ui-leaving` on itself as it starts (`play-modes.ts`,
+    `rooms-browser.ts`), which `syncCovered` hears of. A new full-screen
+    layer adds its selector to `LOBBY_HIDERS` and sets that attribute.
+  - Before, it rested 10 s after every screen that covered the Lobby and
+    10 s more after every tap on a control off the stage (so a screen's
+    opening never paid for it), and only the sofa woke it: back from
+    PLAY's mode screen none of its 23 pieces moved for 10 s (measured, the
+    Clubhouse at 844×390). A player going from screen to screen never saw
+    it move, and it read as broken.
 - **A den you look at moves at once** (owner, 5 Dec: a den chosen in the
-  picker stood still a while). The den picker never rests it, the sofa
-  icon and any tap while the picker is up wake a den still resting from
-  the screen before (`denWake`), and closing the picker or a purchase's
-  confirmation over it doesn't start the 10 s.
+  picker stood still a while): under the den picker as under any sheet.
+- **The picker's tiles are small pictures, not dens** (owner, 10 Dec:
+  tapping the sofa made the den stutter as the picker opened). Each tile
+  used to hold its den's whole drawing: eight drawings, 2,237 elements
+  and every den's pictures decoded at once, one frame of 301 to 368 ms on
+  every open at a quarter of a desktop's speed (844×390, where a frame at
+  rest is about 55 ms). Now `scripts/den-paint` also makes each den's
+  thumbnail, `painted/<den>/den-<den>-thumb.webp` (640×288, 17 to 31 KB:
+  the den as the Lobby draws it, still), `preloadDens` loads the eight
+  behind the loading screen, and a tile is that one picture
+  (`denThumb` in `lobby-dens/index.ts`; its ink drawing if the picture
+  didn't load). The sheet is 91 elements and its longest frame 88 to
+  150 ms on the same machine. The purchase confirmation shows the same
+  picture.
 - **Every den loads behind the loading screen** (`preloadDens`, called
   from `warmLobby` in `accounts.ts`; owner, 5 Dec: a moment's wait at the
   start is fine). Eight small scripts, about 190 KB before compression, so
@@ -178,6 +225,233 @@ earned in the game, not real money.
   once.
 - Each drawing's ids are made unique where it is shown (`ownIds()`), as
   the Lobby and the sheet's thumbnails show the same den at once.
+
+## Painted when the game is built
+
+The dens are painted once, by a script, and shipped as pictures. The game
+never paints one (8 Dec 2026).
+
+- **Why:** the first painted dens (#1074, #1081) were painted in the page
+  at every start, and nothing was kept between starts. A den took 1.2 to
+  2.3 s of the page's own time in the cloud container, 3 to 4 s at a
+  phone's density and 6 to 9 s with the CPU four times slower. The loading
+  screen waits 1.5 s at most for the Lobby (`LOBBY_WAIT_MS`), so most of it
+  ran in the Lobby the player was already using. Main's full run went red
+  on it: the suite took 26% longer (725 to 911 runner-minutes), a tap on
+  the Plaza's tab hung for 10 s, and the tests that open all eight dens
+  ran past their 90 s.
+- **How:** `npx playwright test --config scripts/den-paint/playwright.config.ts`
+  (about 30 s; `DENS=club,roof` for some while you work) opens the visual
+  harness's page and runs `lobby-dens/paint-build.ts` there: the same
+  painters as below (`paint-kit.ts`, `paint/<id>.ts`, `scenery.ts`), at one
+  device pixel per drawing unit, what a phone needs. It saves each picture
+  as WebP (quality 0.9) in `lobby-dens/painted/<id>/` and the den's markup
+  in `lobby-dens/painted/<id>.ts`, where Vite fills in each picture's
+  address (the small ones inline). All eight dens come to about 3.6 MB,
+  190 to 800 KB a den.
+- **After changing a den**, its painter or the brushes (`dens/`, `paint/`,
+  `kit.ts`, `paint-kit.ts`, `paint-build.ts`, `scenery.ts`): run the
+  script for every den and commit `lobby-dens/painted/` in the same PR.
+  The script notes a hash of those files in `painted/inputs.json`, and
+  `tests/unit/den-painted.test.ts` fails when they have changed since. The
+  courts' brushes it borrows (`courts/kit.ts`, `world-art/kit.ts`) are not
+  in the hash: after changing `texture`, `shadowLayer` or `blob` there,
+  paint the dens again if they should follow.
+- **In the game** (`lobby-dens/index.ts`): `denArt(id)` loads the den's
+  painted markup and downloads every picture before the den shows, so it
+  appears whole. A den whose pictures can't load (offline) shows its ink
+  drawing, and asks again the next time it is wanted. The service worker
+  keeps the pictures once used (`sw.ts`, a cache of their own, 320
+  pictures: the built game has 179, the picker's eight thumbnails among
+  them, the smaller ones being inline in the drawings' scripts).
+- **Every den is in before you can tap one** (owner, 9 Dec: "chuyển đổi
+  qua lại DEN còn có độ trễ"). `preloadDens` (behind the loading screen,
+  `accounts.ts` warmLobby) loads the den the Lobby opens in, decoded, then
+  every other den's pictures, downloaded and held, with the picker's
+  eight thumbnails (in the built game 179 picture files, about 3 MB, and
+  the eight painted drawings' scripts, about 0.9 MB, the first time; from
+  the service worker after that).
+  They decode as a den is first drawn: all eight decoded at once is more
+  memory than an older phone has to spare. The loading screen waits for
+  them within its usual caps, never longer.
+- **A den you tap shows in the tap itself.** Three things used to stand
+  between the tap and the den:
+  - The stage waited for the server's answer (a trip to the game server
+    and on to the database). Now `AccountUI.chooseDen` moves `dens.den` at
+    once and asks the server behind it. Choices go in the order you made
+    them and only the last answer moves the stage; a refusal puts back
+    the den the server has (`denSaved`) and the sheet says so. Your party
+    is told once the server has it (`main.ts` syncParty reads `denSaved`).
+    A den you buy still waits for the purchase.
+  - A den first shown came in ink and was painted when its pictures had
+    downloaded: up to 8.6 s when tapped as the sheet opened, on a phone's
+    connection (above: now they are in already).
+  - The sheet was drawn again for every change, twice a tap: every den's
+    thumbnail left the page and came back to be styled and laid out again
+    (about 125 ms each time at a quarter of a desktop's speed). Now each
+    tile's class and tag change in place (`lobby-den-picker.ts` refresh),
+    a thumbnail is built once, and a den change no longer draws the whole
+    menu again (`main.ts`, accountsUI's onChange).
+  - Measured at 667×375, CPU at a quarter speed, the server 150 ms away,
+    tap to the den painted: 870 to 960 ms before (8.6 s the first time),
+    100 to 154 ms after, the same whatever the server takes (150 or
+    600 ms), with nothing
+    fetched. `lobby-dens.spec.ts` ("a den you tap shows in the same
+    frame…") holds it: the den, painted, in the tap's own task, before the
+    server is even reached.
+- **The look is the painters'**: before and after this change, all eight
+  dens at 852×393 3× differ by under 1/255 a channel on average.
+
+## Painted layers
+
+The owner asked (8 Dec 2026) for the Lobby to be painted like the new PvP
+courts. Clubhouse was the pilot, painted by hand (below); the owner
+approved it and asked for the rest at once ("quá đẹp luôn, triển khai liền
+cho những DEN còn lại"), so the other seven are painted on their own.
+
+- **Every other den, painted on its own** (`autoPaint` in `paint-kit.ts`,
+  called by `paint-build.ts` for a den with no `bake()` marks):
+  the drawing is laid out once in a hidden box; its still pieces are
+  found and repainted like Clubhouse's props, neighbours together as one
+  picture (no bigger than 760 × 440), the insides of a swaying group
+  painted within it so it still sways. Whatever the Lobby moves or reads
+  by its class (`.den-m`, a clock hand, `.den-rug` …) stays drawn; pieces
+  too big (a whole wall, a floor) or too small (stars, a lit window) stay
+  drawn too, their ink thinned to the same warm line. Light stays drawn
+  too (a glow, a fire's warmth, a lamp's beam, a hologram: `url(#den-glow)`,
+  `den-fire`, `den-beam`, `den-holo`): painted, it took a prop's shade
+  inside its soft edge and cast a shadow on the wall, so the Treehouse's
+  string lights wore dark halos (owner, 8 Dec, "ánh sáng đen"). A clip
+  drawn beside the piece it clips goes with it into the picture (the owl
+  stood out of its knot hole when its clip was left behind). Then a soft picture
+  on the wall (mottle, the room's falloff, each piece's shadow; none on the
+  Rooftop's open sky) and one on the floor (mottle, the wall's foot in
+  shade, each standing piece's cast shadow).
+- **Every window's view, painted** (owner, 8 Dec: like the Clubhouse's):
+  `paint/<den>.ts` paints what each den looks out on with the shared
+  brushes in `lobby-dens/scenery.ts` (sky, sun or moon, cotton clouds,
+  ridges paling with distance, pines, leafy trees): the Treehouse's hills,
+  the Dojo's garden and far peak, the Beach Hut's sea under a low sun, the
+  Snow Cabin's wood at dusk, the Space Deck's nebulae and its two planets,
+  the Rooftop's night sky (the Locker Room has no window). The view's old
+  ink scenery is wrapped in `fallback(name, …)` (`kit.ts`), shown until
+  the picture is baked and then taken out; what moves in a view (the
+  boat, the waves, the bird, the snow, a planet's clouds) stays drawn over
+  it, and drifting clouds are painted cotton inside their moving groups.
+- **See-through light stays drawn** (`LIT` in `kit.ts`, class `den-lit`):
+  a glare on glass, the sun's patch on a floor, frost on a pane, a plane's
+  lights, a comet's tail. Repainted, such a piece takes a prop's shade and
+  turns into a grey blot (9 Dec: a dark bar across the Treehouse's sun, a
+  dark ellipse where its sunlight fell). Put `LIT` on the shape itself.
+- **Light agrees with itself** (owner, 9 Dec: nothing against physics):
+  the sun or moon in a view stands on the side its light falls from in
+  the room (the Clubhouse's sun is upper left, as its floor patch and
+  shadows say); what hangs, hangs plumb from a fixing you can see; what
+  stands, rests on something; a trail lies behind what moves.
+- **The start loads every den's pictures:** behind the loading screen,
+  `preloadDens(den)` loads every den's drawing (small), then the pictures
+  of the den the Lobby opens in, decoded, then every other den's pictures
+  (downloaded and held, decoded when first drawn) and the picker's eight
+  thumbnails ("Every den is in before you can tap one", above). A den
+  shown before its pictures are in (a slow connection, past the loading
+  screen's cap) shows in ink and becomes painted the moment they are; a
+  picker tile whose thumbnail can't load shows the den's ink drawing
+  (`denThumb`, `denInk`).
+
+- **What is painted:** a den's still surfaces, with the courts' brush
+  (`courts/kit.ts` and `world-art/kit.ts`: noise texture, soft light, cast
+  shadows down and to the right, the light from the upper left). Clubhouse
+  paints five pictures (`lobby-dens/paint/club.ts`): `oak`, the wainscot's
+  grain; `wall`, the paper's mottle and the wall's light and shade (the
+  window's spill, the lamp's glow, each prop's soft shadow, the rail's
+  shade); `floor`, oak planks with grain, knots, seams and joints;
+  `light`, over the rug and under the props (the sun through the
+  window's four panes, the lamp's pool, the rug's soft edge, each standing
+  prop's cast shadow); and `view`, the landscape through the window
+  (owner, 8 Dec: more detailed and real), baked at twice the density.
+- **Painted props** (owner, 8 Dec: the props still looked drawn with a
+  thick, stiff pen; paint everything): every still prop is wrapped in
+  `bake(name, markup)` (`kit.ts`). The painting script (above) measures
+  each one in a hidden drawing and
+  `bakeMarkups` (`paint-kit.ts`) repaints it into a picture: the same
+  shapes, their ink thinned to a warm brown hairline, a soft shade inside
+  the edges facing away from the light and a soft light inside those facing
+  it, a gentle fall of light across it and a faint grain. Clubhouse bakes
+  32: the window frame, sill, cactus and mug; each curtain; the rod; the
+  cord and each flag; the clock's face; the cork board and its notes; the
+  shelf; the arcade; the lamp; the skateboard; the frame; the plant's pot
+  and leaves; the beanbag, comic and can; the socket; the wainscot; the
+  rug. The ink markup is what shows until the den's pictures have loaded.
+- **What still moves:** a swaying curtain, flag or leaf is its picture
+  inside its moving group, so it sways as before; the clock's hands, the
+  arcade's blinking screen and coin slot, the dust and the drifting cloud
+  (painted like the window's clouds) stay over the pictures. Never put a
+  moving piece inside `bake()`: it would freeze (`paint-build.ts` skips one that
+  holds a `.den-m`). The rug keeps an empty `.den-rug` ellipse for the
+  camera's tests.
+- **Quiet behind the stage:** the paper and planks vary by a few percent
+  where the party stands, and the light is warm and wide, never a spot on
+  a fighter.
+- **How it is put in:** the den's markup marks each picture's place with
+  `paintSlot(name, rect)` (`kit.ts`; `WALL_RECT` and `FLOOR_RECT` cover the
+  whole drawing the camera can show, `X0`–`X1`, `Y0`–`Y1`). The
+  painting script loads the den's painter (`paint/<id>.ts`) with its
+  drawing, bakes the pictures (`bakePaint` in `paint-kit.ts`) and fills
+  each slot with its picture. The ink drawing, shown until the pictures
+  have loaded, keeps the empty slots and the den's flat colours.
+- **Baked once, at a phone's density:** one device px per drawing unit
+  (`paintScale()`; 844×390 at 3× asks for 1.6, and every edge that has to
+  be sharp stays drawn in the SVG). Soft layers (`soft`) bake at half
+  that, a small close-up one (`dense`) at more. Clubhouse's pictures come
+  to about 3.9 million pixels, layers and props (the props at 1.25 times
+  the den's density; the wainscot and the rug at 0.75). What painting
+  costs, and why it is not done in the game: "Painted when the game is
+  built", above.
+- **In a battle it costs nothing:** the pictures are static images inside
+  the den, which leaves the page during a match; no CSS rule was added.
+- `scripts/den-render.mts` renders a den's ink markup, without its
+  pictures.
+
+## The camera
+
+With friends on the stage the fighters shrink to share it, and the room
+used to stay as it was behind them, so their feet came up to the wall's
+foot: Pal stood on the beanbag and Bo on the wainscot (owner, 6 Dec). Now
+the camera dollies back (`lobby-dens/camera.ts`):
+
+- **Alone** the den is drawn as before (xMidYMax slice).
+- **With friends** the drawing shrinks about the screen's bottom middle,
+  to 0.92, 0.85 and 0.8 for two, three and four, and rises so the
+  fighters' feet stand at y 600, on the rug, 140 in front of the wall and
+  100 in front of what stands at it. The room shrinks less than the
+  fighters (about 0.74 on a phone), so the far wall moves less than the
+  near party, as with a real camera. It never pulls back past what the den
+  draws: where the floor or a side would run out, it zooms out less.
+- **The move** is one CSS transform on the drawing (`lobby-dens.css`), 620
+  ms on the glide's ease-out, while the fighters glide to their places
+  (420 ms): the room settles just after them. Reduce motion and Low
+  graphics snap, as the glide does. Pets and the entrance stand in the
+  fighters' places, so on the same floor.
+- **What it costs:** `lobby-screen.ts` measures the middle fighter's shadow
+  once when the party changes size or the window does (`aimCamera`,
+  through offsets, so a glide still running doesn't count), never per
+  frame, never in a battle or while the Lobby is hidden. Nothing in the
+  drawing restyles but the dojo's petals: only its own transform changes.
+- **What the stage shows** (`denView` in `camera.ts`): with the camera,
+  the stage's size gives the part of the drawing it shows, its left edge,
+  width and top edge in drawing units (a party of four on a desktop shows
+  up to y -160, a phone's up to x -176 and 1776). `index.ts` writes it on
+  the dojo's `.den-petals` group only (`--den-left`, `--den-width`,
+  `--den-top`), so its falling petals start just above the top edge as
+  seen and reach out to both sides, either side of the party: `aimCamera`
+  also reads where the fighters' bodies stand (`--den-lane-l`,
+  `--den-lane-r`), so no petal crosses a champion, alone or with four
+  (owner, 9 Dec: "rơi từ trên cùng của den xuống ... account for when the
+  lobby is extended because of 4 people"). Measured with the camera, alone
+  too; until then, a phone's view alone.
+- `tests/unit/den-camera.test.ts` holds the numbers (feet on the floor,
+  never past the drawing); `tests/visual/lobby-floor-camera.spec.ts` the
+  Lobby at four sizes with one to four friends, and every den with four.
 
 ## What the motion costs
 
@@ -206,10 +480,26 @@ much as a full den.
 - **Opacity-only loops lay nothing out:** the Clubhouse with only those
   running read 2 layouts. Moves (sway, drift, falling) and the Space
   Deck's flowing dashes do.
-- **Why it rests while you are busy:** a moving den tripled the layouts of
-  a screen opening (`panel-open-budget.spec.ts`, missions 5 to 23,
-  friends 6 to 18, profile 5 to 16). It now rests from the tap, so those
-  opens read as they do with the den still.
+- **It no longer rests while a screen opens** (owner, 10 Dec; it rested
+  from the tap, since a moving den tripled the layouts counted in an
+  open: missions 5 to 23). What that costs, measured 10 Dec 2026:
+  - The Clubhouse moving, CPU not slowed, per second: 60 style
+    recalculations (36 ms) and 60 layouts (6 ms), about 0.7 ms a frame; a
+    quarter-speed CPU pays about four times that. Its sways, drifts and
+    motes each lay out once a frame; its blinks and gusts restyle only.
+  - A screen opened again at a quarter of the CPU's speed
+    (`panel-open-budget.spec.ts`, the work in its heaviest frame, two runs
+    each, den still / den moving): Profile 142, 109 / 125, 130 ms; Raids
+    334, 211 / 244, 148; the Spire 348, 176 / 226, 266; the Shop 197,
+    255 / 183, 232; Ranks 137, 91 / 153, 246; Fighters 157, 131 /
+    222, 174 ms. The runs differ more than the two columns do. Missions and
+    Friends (sheets) had no long frame with the den still, and one of 55
+    to 76 ms in three of four opens with it moving; the limit is 450 ms.
+  - Layouts counted in an open's 1.5 s: 4 to 11 with the den still, 74 to
+    106 with it moving, one a frame. So that test stills the den for its
+    count of the screens' own layouts, and `lobby-dens.spec.ts` ("the
+    den's motion costs one layout and one restyle a frame, no more")
+    holds what the den itself may cost.
 - **Players who want the Lobby still** have Reduce motion and Low
   graphics. Nothing of the den runs in a battle.
 
@@ -219,12 +509,21 @@ much as a full den.
   gate, buying and the ledger, isolation, bad ids.
 - `tests/integration/lobby-dens-routes.test.ts`: the routes.
 - `tests/unit/den-ink.test.ts`: the thin pen in every den, outlines kept.
+- `tests/unit/den-painted.test.ts`: the painted pictures are of the
+  drawings as they are now, each den has every picture it names, and the
+  game's own code never loads a painter.
 - `tests/multiplayer/party.test.ts`: the den each member chose reaches the
   party.
+- `tests/unit/den-camera.test.ts`, `tests/visual/lobby-floor-camera.spec.ts`:
+  the camera (above).
 - `tests/visual/top-bar-toggles.spec.ts`: a second tap on the den icon,
   the coins or the player card closes its screen.
 - `tests/visual/lobby-dens.spec.ts`: the den behind the stage and the icon
   at four screen sizes. It also covers:
+  - the Treehouse, in its painted pixels: the bluebird's feet on its
+    branch (placed from the branch's curve, `TREE_BRANCH`), the owl inside
+    its hole (`TREE_HOLLOW`, the rim just past its edge is never the owl),
+    and every light brighter right round it than the wall farther out;
   - the sheet's states, choosing and buying;
   - a guest in the leader's den, and the icon folding away on the Plaza;
   - each den drawing and moving, and Reduce motion stopping them (a new

@@ -1089,6 +1089,7 @@ export class Arena {
    * Everyone who lost the round (not on `wonTeam`) gets an extra choice.
    */
   offerRites(wonTeam: Team | null) {
+    let dealt = false;
     for (const p of this.players) {
       if (p.out) continue;
       const extra =
@@ -1103,9 +1104,11 @@ export class Arena {
         extra,
       );
       p.riteOffer = offer.length ? offer : undefined;
+      if (p.riteOffer) dealt = true;
       if (p.riteOffer && this.bots.has(p.id))
         this.pickRite(p.id, this.botRite(p, p.riteOffer));
     }
+    return dealt;
   }
   /** A bot's pick: by difficulty (see chooseRite). */
   botRite(p: Fighter, offer: string[]) {
@@ -1233,7 +1236,12 @@ export class Arena {
           (s) => !(s.kind === "mark" && s.by === source!.id),
         );
     }
-    if (counter) dealt *= STATUS_RULES.counterReduction;
+    // Facet Guard halves shots and beams; a strike up close loses less.
+    if (counter)
+      dealt *=
+        ability && UNREFRACTED.includes(ability.kind)
+          ? STATUS_RULES.counterStrikeReduction
+          : STATUS_RULES.counterReduction;
     if (this.has(target, "shield")) dealt *= STATUS_RULES.shieldReduction;
     if (this.has(target, "sleep")) dealt *= STATUS_RULES.sleepVulnerability;
     if (this.has(target, "shell")) dealt *= STATUS_RULES.shellReduction;
@@ -1345,7 +1353,7 @@ export class Arena {
           PET_POWERS.mend.heal,
         "pet-mend",
       );
-    // Facet Guard refracts shots and beams; a strike up close is only halved.
+    // Facet Guard refracts shots and beams; a strike up close only loses 30%.
     // A raid boss's attacks (no champion ability) are refracted too.
     if (
       counter &&
@@ -1355,6 +1363,17 @@ export class Arena {
       !(ability && UNREFRACTED.includes(ability.kind))
     )
       this.reflectDamage(source, target, amount);
+    // Shots and beams bounce off Shell Up, some of them back at the shooter
+    // (PvP: raids and the Spire keep the shell as it was tuned).
+    if (
+      this.mode !== "raid" &&
+      this.has(target, "shell") &&
+      source &&
+      source !== target &&
+      source.hp > 0 &&
+      !(ability && UNREFRACTED.includes(ability.kind))
+    )
+      this.reflectDamage(source, target, amount, STATUS_RULES.shellReflection);
     // Setup: mark the target for this fighter's payoff (or the guard for
     // Facet Guard, which primes the one who absorbed the hit).
     if (combo && !combo.self && !combo.anyDebuff && ability?.id === combo.setup)
@@ -1564,11 +1583,13 @@ export class Arena {
   botInput(_bot: Fighter, input: Input) {
     return input;
   }
-  reflectDamage(source: Fighter, target: Fighter, amount: number) {
-    const reflected = Math.min(
-      source.hp,
-      amount * STATUS_RULES.counterReflection,
-    );
+  reflectDamage(
+    source: Fighter,
+    target: Fighter,
+    amount: number,
+    share = STATUS_RULES.counterReflection,
+  ) {
+    const reflected = Math.min(source.hp, amount * share);
     source.hp -= reflected;
     source.stats.received += reflected;
     target.stats.dealt += reflected;
@@ -4655,7 +4676,11 @@ export class Arena {
       this.deadline = this.time + RULES.intermission;
       if (!this.practice && !this.rule("random")) {
         this.deadline = this.time + RITE_RULES.seconds;
-        this.offerRites(team);
+        // Every rite already taken (a long free-for-all): nothing to wait
+        // for, so the next round comes after a short break (owner, 9 Dec:
+        // "nếu đã hết rites để chọn thì chắc cho chờ 3s").
+        if (!this.offerRites(team))
+          this.deadline = this.time + RITE_RULES.noneLeftSeconds;
       }
     }
   }

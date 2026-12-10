@@ -22,9 +22,6 @@ const lines: Lines<typeof spire> = {
   "spire.tab.climb": "登塔",
   "spire.tab.floors": "楼层",
   "spire.tab.blessings": "祝福",
-  "spire.page.allBosses": "全部首领",
-  "spire.page.hint": "预览楼层、敌人和首通奖励。",
-  "spire.page.close": "返回大厅",
   "spire.page.loading": "正在加载你的登塔进度…",
   "spire.stage.floorsCleared": "已通关楼层",
   "spire.stage.next": "下一层：第 {floor} 层 · 检查点 {checkpoint}",
@@ -443,5 +440,11 @@ const lines: Lines<typeof spire> = {
   "spire.mechanic.polarity.hint":
     "每人被标记 + 或 −：放电前站到相反符号的人旁边（单人就踩相反的踏板）",
   "spire.mechanic.polarity.cue": "极性——找相反符号！",
+  "spire.how.solo.title": "一个人，一层一层爬",
+  "spire.how.party.title": "{n}/{seats} 名攀登者",
+  "spire.how.party.elite": "只有全员都打过精英层，队伍才能从它之后开始。",
+  "spire.confirm.kicker": "单人攀登",
+  "spire.confirm.ascendant":
+    "对战升格首领时无法自我复活：被击倒一次就结束攀登。",
 };
 export default lines;

@@ -106,6 +106,7 @@ const HUD_BLOCKS = [
   ".lobby-party",
   ".lobby-rail",
   ".lobby-card",
+  ".lobby-star",
   ".lobby-play",
   ".lobby-nameplate",
   ".lobby-step",
@@ -121,6 +122,19 @@ const safeBottom = () =>
     ),
   ) || 0;
 
+/**
+ * The switch's centre, on <html> so the Plaza's middle column (the time to
+ * the next Orb Shower, its headline, a lap's time: themes/poster/plaza.css)
+ * stands on the same axis as the switch, whatever the safe areas. Written
+ * only when it changes: a style on <html> restyles the whole page.
+ */
+function setSwitchX(x: string | null) {
+  const root = document.documentElement.style;
+  if ((root.getPropertyValue("--hub-scenes-x") || null) === x) return;
+  if (x === null) root.removeProperty("--hub-scenes-x");
+  else root.setProperty("--hub-scenes-x", x);
+}
+
 /** Keeps the switch placed as the screen and the pills change. */
 export function watchSceneSwitch(nav: HTMLElement) {
   let frame = 0;
@@ -134,7 +148,7 @@ export function watchSceneSwitch(nav: HTMLElement) {
       .filter((r): r is DOMRect => !!r && r.width > 0);
     const cardBox = card?.getBoundingClientRect();
     if (!cardBox?.width || !pills.length) {
-      nav.style.removeProperty("--hub-scenes-x");
+      setSwitchX(null);
       nav.classList.remove("is-tight");
       return;
     }
@@ -169,7 +183,7 @@ export function watchSceneSwitch(nav: HTMLElement) {
     }
     const spot = placeSwitch(innerWidth, left, right, width, tightWidth);
     nav.classList.toggle("is-tight", spot.tight);
-    nav.style.setProperty("--hub-scenes-x", `${Math.round(spot.x)}px`);
+    setSwitchX(`${Math.round(spot.x)}px`);
   };
   const schedule = () => {
     if (!frame) frame = requestAnimationFrame(place);

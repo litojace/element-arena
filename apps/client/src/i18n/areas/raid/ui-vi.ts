@@ -3,7 +3,7 @@ import type { Lines } from "../../define";
 import type { raidUi } from "./ui-en";
 
 const lines: Lines<typeof raidUi> = {
-  "raid.tab.party": "Tổ đội",
+  "raid.tab.party": "Tổng quan",
   "raid.tab.attacks": "Đòn đánh",
   "raid.tab.rewards": "Phần thưởng",
   "raid.tab.guide": "Hướng dẫn",
@@ -30,6 +30,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.card.rewardsOf": "{earned} / {total} phần thưởng",
   "raid.card.rewards": "{total} phần thưởng",
   "raid.hall.title": "Raid",
+  "raid.screen.toPlay": "Về chọn chế độ",
   "raid.hall.kicker": "{n} boss · solo hoặc tối đa {seats} người",
   "raid.hall.kickerTotals":
     "{n} boss · solo hoặc tối đa {seats} người · {rewards} · hạ {clears} lần",
@@ -711,5 +712,21 @@ const lines: Lines<typeof raidUi> = {
   "raid.score.damage": "Sát thương",
   "raid.score.damageTitle": "Sát thương gây ra",
   "raid.score.revives": "Hồi sinh",
+  "raid.playHow.solo.title": "Một mình đấu {boss}",
+  "raid.playHow.solo.health": "Máu boss được chỉnh cho một người.",
+  "raid.playHow.solo.revive": "Một lần tự hồi sinh khi bị hạ gục.",
+  "raid.playHow.solo.pause": "Mất kết nối thì trận sẽ chờ bạn.",
+  "raid.playHow.party.title": "{n}/{seats} người",
+  "raid.playHow.party.leader":
+    "Trưởng nhóm bấm bắt đầu, cả đội vào theo và sẵn sàng.",
+  "raid.playHow.party.revive":
+    "Người bị hạ gục sẽ bò; đứng gần để hồi sinh họ.",
+  "raid.playHow.party.health": "Máu boss tăng theo số người.",
+  "raid.brief.soloStart":
+    "Đánh solo. Đã đọc mẹo, đang tải đấu trường, lên nào!",
+  "raid.brief.starting": "Đang bắt đầu…",
+  "raid.confirm.kicker": "Raid solo",
+  "raid.confirm.title": "Một mình đấu {boss}?",
+  "raid.confirm.start": "Bắt đầu",
 };
 export default lines;

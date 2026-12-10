@@ -40,6 +40,7 @@ import { FISH_TIER_COLOR } from "./fish-tier-color";
 import { buzz } from "../game-feel";
 import { t, type MessageKey } from "../i18n";
 import { fishElement, fishName, fishRarity } from "./plaza-words";
+import { canvasDisplay } from "../canvas-fonts";
 
 /** A line in the player's language (createFishing keeps its own `t`, the
  * phase's clock). */
@@ -632,7 +633,7 @@ export function createFishing(deps: FishingDeps) {
         const k = Math.min(1, t / MISS_SECONDS);
         g.save();
         g.globalAlpha = 1 - k * k;
-        g.font = "800 22px 'Barlow Condensed', sans-serif";
+        g.font = `400 22px ${canvasDisplay()}`;
         g.textAlign = "center";
         g.lineWidth = 4;
         g.strokeStyle = "#0b1020";
@@ -780,7 +781,7 @@ function fishImage(f: PlazaFish) {
 /**
  * The fishing dock (PLAZA_DOCK): planks across its length from the bank's
  * stones out over the water, a darker edge facing the viewer and posts
- * into the water under it. Fish walks you out to its end.
+ * into the water under it. Fish walks you out a little past its middle.
  */
 function drawDock(g: CanvasRenderingContext2D) {
   const { x0, x1, y0, y1 } = PLAZA_DOCK,

@@ -49,17 +49,43 @@ export const FOOTPRINT = 32;
 
 /**
  * How far below the standard feet line a champion's art reaches (art
- * units), measured from the rendered rig at rest (28 Nov 2026). Its ground
- * point is that much lower, so tentacle tips and talons stand on the shadow
- * and aura, not through them.
+ * units): its ground point is that much lower, so the lowest point of its
+ * feet (tentacle tips, talons; a floater's lowest tip at rest, which it
+ * hovers above when it moves) stands in the middle of its shadow, not
+ * through it. Measured from the live rig at rest on the
+ * Lobby's stage for every champion (7 Dec 2026, owner: "phải chắc chắn
+ * rằng chân của tướng đứng ngay giữa phần shadow đậm"), and held there by
+ * tests/visual/feet-on-shadow.spec.ts, which prints the value to set for a
+ * new champion. No limit: a champion reaches as low as its art does (owner,
+ * 6 Dec: "mở rộng clearance ra không được có limit gì cả"); it may also be
+ * negative, for feet that end above the line.
  */
 const DROP: Partial<Record<CharacterId, number>> = {
-  shadopus: 12,
-  halcyra: 6,
+  shadopus: 14.5,
+  glacelle: 12.5,
+  halcyra: 7,
   mossloth: 4,
+  wombolder: 4,
   terradon: 3,
-  wombolder: 2,
+  duskveil: 2.5,
+  mystowl: 2.5,
+  sunbara: 2,
+  pangrove: 2,
 };
+/**
+ * The menus' stages keep their floor still: one line for every champion,
+ * and the champion is raised or lowered onto it (fighter-art.ts
+ * stageLift), never the floor moved under it (owner, 6 Dec: "lấy bóng của
+ * MỜI làm chuẩn"; the Shop's rings with Voltkit as the measure).
+ * - STAGE_FLOOR_Y: the stage light's lit disc and rings (stage-light.ts),
+ *   on the Fighters page, the pick room and the Shop.
+ * - LOBBY_FLOOR_Y: the Lobby's shadows (.lobby-floor, each seat's podium,
+ *   the INVITE's spot), 93.07% down the fighter's 200 by 202 art box
+ *   (lobby.css).
+ * Art units, in the fighter's own frame.
+ */
+export const STAGE_FLOOR_Y = 172;
+export const LOBBY_FLOOR_Y = 0.9307 * 202 - 12;
 /** Wider bodies: half the width of what touches the ground (art units). */
 const WIDE: Partial<Record<CharacterId, number>> = {
   wombolder: 38,
@@ -71,6 +97,12 @@ const WIDE: Partial<Record<CharacterId, number>> = {
 
 /** Art units from the standard feet line down to this champion's ground. */
 export const groundDrop = (id: CharacterId) => DROP[id] ?? 0;
+/**
+ * The same in rig units (a rig unit is two art units): what the rig and its
+ * effects add below `WORLD_ART.fighterFeet` to reach the champion's ground,
+ * where its shadow and aura lie.
+ */
+export const rigGroundDrop = (id: CharacterId) => groundDrop(id) / 2;
 /** Half the width of this champion's shadow, in art units. */
 export const footprint = (id: CharacterId) => WIDE[id] ?? FOOTPRINT;
 /** This champion's footprint against the standard one (scales its aura). */

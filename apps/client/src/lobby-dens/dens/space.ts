@@ -10,10 +10,13 @@
  * tower, a graph screen, buttons, sliders and a lever, a mug, a sticky
  * note, a sprout under a glass dome, and a swivel chair pulled up to it. On the
  * right a robot buddy hovering on its jet, a helmet on a hook, two oxygen
- * tanks strapped to the wall and a hologram projector; a cargo case with a
- * toolbox and a wrench in the left corner, plates and a lit grate walkway
- * on the floor. The chair, the cleaning bot and the plush alien stand back
- * by the wall, behind the party (owner, 4 Dec).
+ * tanks strapped to the wall; a little porthole with a moon further right,
+ * a red emergency locker far left. Plates and a lit grate walkway on the
+ * floor, and a glowing hex pad in the middle that the party stands on
+ * (owner, 6 Dec). What stands on the floor waits past its ends, by the wall
+ * (owner, 4 and 6 Dec): the swivel chair by the airlock and a cargo case
+ * with a toolbox and a wrench at the left; the cleaning bot, the hologram
+ * projector and the plush alien at the right.
  *
  * The liveliest den: stars stream past both portholes, the ocean world's
  * clouds turn, a comet crosses, the ringed planet's moon orbits, light
@@ -27,6 +30,7 @@ import {
   HOT,
   INK,
   K,
+  LIT,
   MINT,
   PAPER,
   SKY,
@@ -39,6 +43,14 @@ import {
   shadow,
   svg,
   wallShade,
+  WIDE,
+  X0,
+  X1,
+  Y0,
+  Y1,
+  paintSlot,
+  fallback,
+  type PaintRect,
 } from "../kit";
 
 /** A path with an ink outline. */
@@ -66,24 +78,48 @@ const HULL = "#2c2d42",
   DARK = "#1b1c2c",
   GLASS = "#0b0b1e";
 
+/** The portholes' space and planets, painted (paint/space.ts). */
+export const PORTS = {
+  p1: [420, 262, 96],
+  p2: [1180, 262, 96],
+  p3: [1830, 262, 62],
+} as const;
+export const SKIES: PaintRect = { x: 396, y: 238, w: 148, h: 148 };
+export const WORLD: PaintRect = { x: 394, y: 236, w: 152, h: 152 };
+export const RINGED: PaintRect = { x: 1130, y: 212, w: 112, h: 112 };
+
+/**
+ * The console's graph: a sine wave, 60 px a wave, 7 px either side of the
+ * screen's middle, 360 px long so the 232 px screen is always full. It
+ * scrolls 120 px a loop, two whole waves, so the loop has no seam (owner,
+ * 8 Dec: the old zigzag rose 3 px a loop and jumped back).
+ */
+const GRAPH = `M${Array.from(
+  { length: 181 },
+  (_, i) => `${i * 2} ${n(15 - 7 * Math.sin((i * 2 * Math.PI) / 30))}`,
+).join("L")}`;
+
 export default function space() {
   const r = rng(17);
 
   // --- Ceiling: plain ribs behind the top bar (nothing there it would
   // hide); two pipes on straps.
   let ribs = "";
-  for (let x = 100; x < 1600; x += 220) ribs += `M${x} 0V96`;
-  const ceiling = `<rect width="1600" height="100" fill="#23243a"/>${L(ribs, INK, 6)}${L(
-    ribs.replace(/M(\d+) /g, (_m, x) => `M${+x + 5} `),
+  // On past the old box (the camera shows it with a party), up to Y0.
+  for (let x = 100 - 220 * 2; x < X1; x += 220) ribs += `M${x} ${Y0}V96`;
+  const ceiling = `<rect ${WIDE} y="${Y0}" height="${100 - Y0}" fill="#23243a"/>${L(ribs, INK, 6)}${L(
+    ribs.replace(/M(-?\d+) /g, (_m, x) => `M${+x + 5} `),
     "#fff",
     2,
     0.08,
-  )}
-<rect y="94" width="1600" height="8" fill="${INK}" opacity=".5"/>`;
-  const straps = [150, 560, 1040, 1470];
-  const pipes = `${P("M-10 104H1610V120H-10Z", METAL, 3.5)}${P("M-10 124H1610V134H-10Z", STEEL, 3)}${L("M0 108H1600M0 127H1600", "#fff", 2.5, 0.3)}
-<path class="den-m den-flow" d="M0 112H1600" stroke="${GOLD}" stroke-width="4" stroke-dasharray="18 60" stroke-linecap="round" opacity=".85"/><path class="den-m den-flow" d="M0 129H1600" stroke="${SKY}" stroke-width="3" stroke-dasharray="10 68" stroke-linecap="round" opacity=".7" style="--d:-0.7s"/>
-${[330, 960, 1300].map((x) => P(`M${x} 100h12v38h-12Z`, STEEL, 3)).join("")}
+  )}${L(`M${X0} -150H${X1}`, INK, 10, 0.5)}${L(`M${X0} -144H${X1}`, "#fff", 2, 0.06)}
+<rect ${WIDE} y="94" height="8" fill="${INK}" opacity=".5"/>`;
+  const straps = [150, 560, 1040, 1470, -250, 1790];
+  // The light runs start a whole number of dashes (78) left of 0, so the
+  // dashes inside the old box stay where they were.
+  const pipes = `${P(`M${X0 - 10} 104H${X1 + 10}V120H${X0 - 10}Z`, METAL, 3.5)}${P(`M${X0 - 10} 124H${X1 + 10}V134H${X0 - 10}Z`, STEEL, 3)}${L(`M${X0} 108H${X1}M${X0} 127H${X1}`, "#fff", 2.5, 0.3)}
+<path class="den-m den-flow" d="M-468 112H${X1}" stroke="${GOLD}" stroke-width="4" stroke-dasharray="18 60" stroke-linecap="round" opacity=".85"/><path class="den-m den-flow" d="M-468 129H${X1}" stroke="${SKY}" stroke-width="3" stroke-dasharray="10 68" stroke-linecap="round" opacity=".7" style="--d:-0.7s"/>
+${[330, 960, 1300, -90, 1640].map((x) => P(`M${x} 100h12v38h-12Z`, STEEL, 3)).join("")}
 ${straps.map((x) => `${P(`M${x - 12} 98h24v40h-24Z`, "#6a6c88", 3)}${L(`M${x} 98V92`, INK, 6)}`).join("")}<path d="${dots(
     straps.flatMap((x) => [
       [x, 106],
@@ -98,7 +134,10 @@ ${straps.map((x) => `${P(`M${x - 12} 98h24v40h-24Z`, "#6a6c88", 3)}${L(`M${x} 98
     rivets: number[][] = [],
     glints = "",
     shades = "";
-  const cols = [0, 160, 320, 480, 640, 800, 960, 1120, 1280, 1440, 1600];
+  const cols = [
+    -480, -320, -160, 0, 160, 320, 480, 640, 800, 960, 1120, 1280, 1440, 1600,
+    1760, 1920, 2080,
+  ];
   const rows = [138, 260, 384, 404, 460];
   for (let c = 0; c < cols.length - 1; c++)
     for (let rw = 0; rw < rows.length - 1; rw++) {
@@ -125,7 +164,7 @@ ${straps.map((x) => `${P(`M${x - 12} 98h24v40h-24Z`, "#6a6c88", 3)}${L(`M${x} 98
     [980, 160],
   ])
     for (let i = 0; i < 6; i++) vents += `M${vx} ${vy + i * 12}h${100}`;
-  const wall = `<rect y="100" width="1600" height="360" fill="${HULL}"/><path d="${seams}" fill="${PANEL}" ${K} stroke-width="4"/><rect y="138" width="1600" height="322" fill="url(#den-ht)" opacity=".5"/>${L(glints, "#fff", 2.5, 0.12)}${L(shades, INK, 3, 0.3)}<path d="${dots(rivets, 3)}" fill="#6a6c88" ${K} stroke-width="1.2"/>
+  const wall = `<rect ${WIDE} y="100" height="360" fill="${HULL}"/><path d="${seams}" fill="${PANEL}" ${K} stroke-width="4"/><rect ${WIDE} y="138" height="322" fill="url(#den-ht)" opacity=".5"/>${L(glints, "#fff", 2.5, 0.12)}${L(shades, INK, 3, 0.3)}<path d="${dots(rivets, 3)}" fill="#6a6c88" ${K} stroke-width="1.2"/>
 ${L(vents, INK, 5, 0.75)}${L(
     vents.replace(/M(\d+) (\d+)/g, (_m, x, y) => `M${x} ${+y + 3}`),
     "#fff",
@@ -138,10 +177,10 @@ ${P("M1030 300h50v26h-50Z", "url(#den-haz)", 3)}`;
   // --- The crest high in the middle, the light strip, the skirting.
   const crest = `<g transform="translate(800 206)"><circle r="90" fill="url(#den-tint)" opacity=".35"/>${P("M0 -44 38 -22V22L0 44-38 22V-22Z", METAL, 4)}${P("M0 -34 29 -17V17L0 34-29 17V-17Z", DARK, 2.5)}${P("M-30 4c-26-4-40-14-46-26 14 2 30 4 46 14ZM30 4c26-4 40-14 46-26-14 2-30 4-46 14Z", STEEL, 3)}${L("M-40 -6c-10-2-18-6-24-12M40 -6c10-2 18-6 24-12", INK, 1.5, 0.5)}${P("M0 -20l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2Z", GOLD, 3)}${L("M-4 -10l3-5", "#fff", 2.5, 0.7)}</g>`;
   let skirt = "";
-  for (let x = 40; x < 1600; x += 80)
+  for (let x = 40 - 80 * 5; x < X1; x += 80)
     skirt += `<circle cx="${x}" cy="447" r="3.5"/>`;
-  const strip = `<rect ${moves("den-glow")} y="370" width="1600" height="46" fill="url(#den-tint)" opacity=".4"/><rect y="386" width="1600" height="14" fill="${GOLD}"/><rect y="386" width="1600" height="5" fill="#fff" opacity=".35"/>${L(cols.map((x) => `M${x} 386v14`).join(""), INK, 3, 0.6)}${L("M0 386H1600M0 400H1600", INK, 3)}
-<rect y="434" width="1600" height="26" fill="${DARK}"/>${L("M0 434H1600", INK, 3)}<g fill="${GOLD}" opacity=".8">${skirt}</g>`;
+  const strip = `<rect ${moves("den-glow")} y="370" width="1600" height="46" fill="url(#den-tint)" opacity=".4"/><rect ${WIDE} y="386" height="14" fill="${GOLD}"/><rect ${WIDE} y="386" height="5" fill="#fff" opacity=".35"/>${L(cols.map((x) => `M${x} 386v14`).join(""), INK, 3, 0.6)}${L(`M${X0} 386H${X1}M${X0} 400H${X1}`, INK, 3)}
+<rect ${WIDE} y="434" height="26" fill="${DARK}"/>${L(`M${X0} 434H${X1}`, INK, 3)}<g fill="${GOLD}" opacity=".8">${skirt}</g>`;
 
   // --- Portholes: bolted flange, bevel, glass glare; stars stream by.
   const port = (
@@ -160,17 +199,19 @@ ${P("M1030 300h50v26h-50Z", "url(#den-haz)", 3)}`;
     ]);
     const R = rad + 26;
     return `<circle cx="${cx + 8}" cy="${cy + 10}" r="${R}" fill="${INK}" opacity=".25"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="#4a4c66" ${K} stroke-width="5"/>${L(`M${n(cx - R * 0.8)} ${n(cy - R * 0.45)}A${R - 6} ${R - 6} 0 0 1 ${n(cx + R * 0.3)} ${n(cy - R * 0.88)}`, "#fff", 4, 0.3)}${L(`M${n(cx + R * 0.86)} ${n(cy + R * 0.3)}A${R - 6} ${R - 6} 0 0 1 ${n(cx - R * 0.2)} ${n(cy + R * 0.9)}`, INK, 6, 0.35)}<path d="${dots(bolts, 4.5)}" fill="${STEEL}" ${K} stroke-width="2"/>
-<circle cx="${cx}" cy="${cy}" r="${rad + 6}" fill="#2a2b40" ${K} stroke-width="3"/><clipPath id="den-${id}"><circle cx="${cx}" cy="${cy}" r="${rad}"/></clipPath><g clip-path="url(#den-${id})"><rect x="${cx - rad}" y="${cy - rad}" width="${rad * 2}" height="${rad * 2}" fill="${GLASS}"/><circle cx="${cx - rad * 0.3}" cy="${cy - rad * 0.4}" r="${rad * 0.9}" fill="url(#den-neb)"/><g class="den-m den-stream" style="--x:${rad * 2}px;--t:24s"><g><path d="${field}" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(${-rad * 2} 0)"><path d="${field}" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g></g>${inner}</g>
-<circle cx="${cx}" cy="${cy}" r="${rad}" fill="none" ${K} stroke-width="6"/><circle cx="${cx}" cy="${cy}" r="${rad - 5}" fill="none" stroke="#fff" stroke-width="2" stroke-opacity=".12"/>${L(`M${n(cx - rad * 0.72)} ${n(cy - rad * 0.36)}a${n(rad * 0.85)} ${n(rad * 0.85)} 0 0 1 ${n(rad * 0.5)} ${n(-rad * 0.45)}`, "#fff", 7, 0.32)}${L(`M${n(cx - rad * 0.5)} ${n(cy - rad * 0.08)}l${n(rad * 0.3)} ${n(-rad * 0.3)}`, "#fff", 4, 0.2)}`;
+<circle cx="${cx}" cy="${cy}" r="${rad + 6}" fill="#2a2b40" ${K} stroke-width="3"/><clipPath id="den-${id}"><circle cx="${cx}" cy="${cy}" r="${rad}"/></clipPath><g clip-path="url(#den-${id})"><rect x="${cx - rad}" y="${cy - rad}" width="${rad * 2}" height="${rad * 2}" fill="${GLASS}"/>${paintSlot(`space-${id}`, { x: cx - rad, y: cy - rad, w: rad * 2, h: rad * 2 })}${fallback(`space-${id}`, `<circle cx="${cx - rad * 0.3}" cy="${cy - rad * 0.4}" r="${rad * 0.9}" fill="url(#den-neb)"/>`)}<g class="den-m den-stream" style="--x:${rad * 2}px;--t:24s"><g><path d="${field}" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(${-rad * 2} 0)"><path d="${field}" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g></g>${inner}</g>
+<circle cx="${cx}" cy="${cy}" r="${rad}" fill="none" ${K} stroke-width="6"/><circle cx="${cx}" cy="${cy}" r="${rad - 5}" fill="none" stroke="#fff" stroke-width="2" stroke-opacity=".12"/>${L(`M${n(cx - rad * 0.72)} ${n(cy - rad * 0.36)}a${n(rad * 0.85)} ${n(rad * 0.85)} 0 0 1 ${n(rad * 0.5)} ${n(-rad * 0.45)}`, "#fff", 7, 0.32, LIT)}${L(`M${n(cx - rad * 0.5)} ${n(cy - rad * 0.08)}l${n(rad * 0.3)} ${n(-rad * 0.3)}`, "#fff", 4, 0.2, LIT)}`;
   };
   // The ocean world, low in the left porthole, its clouds turning.
   const WX = 470,
     WY = 312;
-  const world = `<circle cx="${WX}" cy="${WY}" r="74" fill="#3a9fd8" ${K} stroke-width="4"/><clipPath id="den-world"><circle cx="${WX}" cy="${WY}" r="72"/></clipPath><g clip-path="url(#den-world)">${P(`M${WX - 60} ${WY - 30}c20-14 40-6 46 8s30 10 34 26-20 28-44 20-40-8-46-24 0-20 10-30Z`, "#5fae5a", 3)}${P(`M${WX + 20} ${WY - 60}c20 0 40 12 36 26s-20 10-30 4-24-24-6-30Z`, "#7cc46a", 3)}<g class="den-m den-stream" style="--x:-148px;--t:16s">${[0, 148].map((dx) => L(`M${WX - 70 + dx} ${WY - 22}q30-20 60 0t40 10q30-12 60 4M${WX - 50 + dx} ${WY + 18}q24-14 50 0t50 0`, "#f2fbff", 10, 0.8)).join("")}</g>${F(`M${WX - 74} ${WY}a74 74 0 0 0 148 0c-20 50-128 50-148 0Z`, INK, 0.22)}${F(`M${WX - 70} ${WY - 30}a74 74 0 0 1 60-44c-30 14-50 30-60 44Z`, "#fff", 0.3)}</g><circle cx="${WX}" cy="${WY}" r="80" fill="none" stroke="${SKY}" stroke-width="5" stroke-opacity=".35"/>`;
-  const comet = `<g class="den-m den-comet"><path d="M0 0l-90 30" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/><path d="M0 0l-50 24" stroke="${GOLD}" stroke-width="9" stroke-linecap="round" opacity=".5"/><circle r="6" fill="#fff"/></g>`;
+  const world = `<circle cx="${WX}" cy="${WY}" r="74" fill="#3a9fd8" ${K} stroke-width="4"/><clipPath id="den-world"><circle cx="${WX}" cy="${WY}" r="72"/></clipPath><g clip-path="url(#den-world)">${paintSlot("world", WORLD)}${fallback("world", `${P(`M${WX - 60} ${WY - 30}c20-14 40-6 46 8s30 10 34 26-20 28-44 20-40-8-46-24 0-20 10-30Z`, "#5fae5a", 3)}${P(`M${WX + 20} ${WY - 60}c20 0 40 12 36 26s-20 10-30 4-24-24-6-30Z`, "#7cc46a", 3)}`)}<g class="den-m den-stream" style="--x:-148px;--t:16s">${fallback("skies", [0, 148].map((dx) => L(`M${WX - 70 + dx} ${WY - 22}q30-20 60 0t40 10q30-12 60 4M${WX - 50 + dx} ${WY + 18}q24-14 50 0t50 0`, "#f2fbff", 10, 0.8)).join(""))}${paintSlot("skies", SKIES)}<g transform="translate(148 0)">${paintSlot("skies", SKIES)}</g></g>${F(`M${WX - 74} ${WY}a74 74 0 0 0 148 0c-20 50-128 50-148 0Z`, INK, 0.22)}${F(`M${WX - 70} ${WY - 30}a74 74 0 0 1 60-44c-30 14-50 30-60 44Z`, "#fff", 0.3)}</g><circle ${LIT} cx="${WX}" cy="${WY}" r="78" fill="none" stroke="${SKY}" stroke-width="4" stroke-opacity=".35"/>`;
+  // The comet crosses down to the left (lobby-dens.css den-comet), its
+  // tail behind it, thinning to nothing.
+  const comet = `<g class="den-m den-comet"><path ${LIT} d="M1.7 4.7L96 -35L-1.7 -4.7Z" fill="#cfe6ff" opacity=".75"/><path ${LIT} d="M2.2 6.1L50 -18.5L-2.2 -6.1Z" fill="${GOLD}" opacity=".5"/><circle ${LIT} r="6" fill="#fff"/></g>`;
   const ringed = (cx: number, cy: number) =>
     `<path d="M${n(cx - 110.6)} ${n(cy + 27.6)}a114 24 -14 0 1 221.2 -55.2" fill="none" ${K} stroke-width="12"/><path d="M${n(cx - 110.6)} ${n(cy + 27.6)}a114 24 -14 0 1 221.2 -55.2" fill="none" stroke="${PAPER}" stroke-width="7"/>
-<circle cx="${cx}" cy="${cy}" r="56" fill="${GOLD}" ${K} stroke-width="4"/><clipPath id="den-ring"><circle cx="${cx}" cy="${cy}" r="54"/></clipPath><g clip-path="url(#den-ring)">${L(`M${cx - 60} ${cy - 22}q60 14 120 0M${cx - 60} ${cy + 8}q60 16 120 0M${cx - 60} ${cy + 30}q60 12 120 0`, INK, 6, 0.18)}${F(`M${cx - 10} ${cy - 60}a56 56 0 0 1 66 70c-10 40-60 60-90 46 50-10 70-70 24-116Z`, INK, 0.28)}</g>${L(`M${cx - 38} ${cy - 30}a44 44 0 0 1 24-14`, "#fff", 5, 0.6)}
+<circle cx="${cx}" cy="${cy}" r="56" fill="${GOLD}" ${K} stroke-width="4"/><clipPath id="den-ring"><circle cx="${cx}" cy="${cy}" r="54"/></clipPath><g clip-path="url(#den-ring)">${paintSlot("ringed", { x: cx - 56, y: cy - 56, w: 112, h: 112 })}${fallback("ringed", `${L(`M${cx - 60} ${cy - 22}q60 14 120 0M${cx - 60} ${cy + 8}q60 16 120 0M${cx - 60} ${cy + 30}q60 12 120 0`, INK, 6, 0.18)}${F(`M${cx - 10} ${cy - 60}a56 56 0 0 1 66 70c-10 40-60 60-90 46 50-10 70-70 24-116Z`, INK, 0.28)}`)}</g>${L(`M${cx - 38} ${cy - 30}a44 44 0 0 1 24-14`, "#fff", 5, 0.6)}
 <path d="M${n(cx - 110.6)} ${n(cy + 27.6)}a114 24 -14 0 0 221.2 -55.2" fill="none" ${K} stroke-width="12"/><path d="M${n(cx - 110.6)} ${n(cy + 27.6)}a114 24 -14 0 0 221.2 -55.2" fill="none" stroke="${PAPER}" stroke-width="7"/><path d="M${n(cx - 100.9)} ${n(cy + 25.2)}a104 19 -14 0 0 201.8 -50.4" fill="none" stroke="${GOLD}" stroke-width="2" stroke-opacity=".7"/>
 <g class="den-m den-orbit"><circle cx="${cx - 58}" cy="${cy - 58}" r="12" fill="#c3bdb2" ${K} stroke-width="3"/><circle cx="${cx - 62}" cy="${cy - 61}" r="3" fill="${INK}" opacity=".2"/><circle cx="${cx}" cy="${cy}" r="112" fill="none"/></g>`;
 
@@ -197,7 +238,7 @@ ${P("M210 296H238V346H210Z", DARK, 3)}<rect x="214" y="300" width="20" height="1
   const console = `${shadow(420, 476, 190, 10)}
 ${P("M244 330H300V474H244Z", "#3e4058", 5)}${F("M286 334H298V472H286Z", INK, 0.2)}<circle cx="272" cy="364" r="22" fill="#062a24" ${K} stroke-width="3.5"/><circle cx="272" cy="364" r="13" fill="none" stroke="${MINT}" stroke-width="1.5" stroke-opacity=".5"/>${L("M250 364h44M272 342v44", MINT, 1.2, 0.4)}<g class="den-m den-spin"><path d="M272 364L272 344A20 20 0 0 1 288 352Z" fill="${MINT}" opacity=".55"/><path d="M272 364V343" stroke="${MINT}" stroke-width="2.5"/></g><circle cx="280" cy="354" r="2.5" fill="${HOT}"/>
 ${L("M254 400h36M254 412h36M254 424h36", INK, 3, 0.5)}${P("M256 444h32v18h-32Z", METAL, 2.5)}
-${P("M300 384H556V474H300Z", "#3e4058", 5)}${P("M312 392H544V422H312Z", "#062a24", 3.5)}<svg x="312" y="392" width="232" height="30" overflow="hidden"><g class="den-m den-stream" style="--x:-120px;--t:6s"><path d="M0 22l20-12 20 8 20-14 20 10 20-4 20 9 20-12 20 8 20-14 20 10 20-4 20 9 20-12 20 8 20-14 20 10 20-4 20 9" fill="none" stroke="${GOLD}" stroke-width="3.5"/></g></svg>${L("M318 400h220M318 414h220", MINT, 1, 0.25)}
+${P("M300 384H556V474H300Z", "#3e4058", 5)}${P("M312 392H544V422H312Z", "#062a24", 3.5)}<svg x="312" y="392" width="232" height="30" overflow="hidden"><g class="den-m den-stream" style="--x:-120px;--t:6s"><path d="${GRAPH}" fill="none" stroke="${GOLD}" stroke-width="3.5" stroke-linejoin="round"/></g></svg>${L("M318 400h220M318 414h220", MINT, 1, 0.25)}
 ${P("M292 430H564L556 422H300Z", "#4a4c66", 3)}${P("M292 430H564V474H292Z", "#3a3c55", 4)}${F("M292 448H564V474H292Z", INK, 0.15)}
 ${btn(
   [
@@ -257,7 +298,7 @@ ${P("M-46 -6c-14 2-20 10-18 22l8 0c0-6 4-12 10-14Z", STEEL, 3)}${P("M-66 16h12l-
     ],
     2.2,
   )}" fill="${INK}"/>`;
-  const holo = `<g transform="translate(1418 656)">${shadow(0, 6, 90, 12)}<path d="M-56 -10 L-96 -248 H96 L56 -10Z" fill="url(#den-holo)"/>
+  const holo = `<g transform="translate(1430 486) scale(.8)">${shadow(0, 6, 90, 12)}<path d="M-56 -10 L-96 -248 H96 L56 -10Z" fill="url(#den-holo)"/>
 <g class="den-m den-spin"><circle cx="0" cy="-196" r="50" fill="none" stroke="${GOLD}" stroke-width="4" opacity=".9"/><ellipse cx="0" cy="-196" rx="50" ry="16" fill="none" stroke="${GOLD}" stroke-width="3" opacity=".9"/><ellipse cx="0" cy="-196" rx="18" ry="50" fill="none" stroke="${GOLD}" stroke-width="3" opacity=".9"/><circle cx="0" cy="-246" r="5" fill="#fff"/></g><circle cx="0" cy="-196" r="50" fill="${GOLD}" opacity=".12"/>
 ${L("M-88 -150h28M-88 -140h18M-88 -130h24M-84 -228h26M-84 -218h16", GOLD, 3, 0.6)}<path d="M-94 -158h40v36h-40ZM-90 -236h40v26h-40Z" fill="none" stroke="${GOLD}" stroke-width="2" stroke-opacity=".5"/>
 <rect class="den-m den-scan" x="-64" y="-252" width="128" height="5" fill="#fff" opacity=".5"/>
@@ -278,20 +319,26 @@ ${P("M-82 4c0-18 36-24 82-24s82 6 82 24-36 20-82 20-82-2-82-20Z", METAL, 4.5)}${
   const ys = [460, 496, 542, 600, 674, 760];
   let lines = "",
     frv: number[][] = [];
-  for (let i = -11; i <= 11; i++)
-    if (Math.abs(i) > 1) lines += `M${n(fx(i, 460))} 460L${n(fx(i, 720))} 720`;
-  for (const y of ys.slice(1, 5)) lines += `M0 ${y}H1600`;
+  // Plates on past the old box: seams to Y1 at the same slope, more rows
+  // nearer you (760, 870), rivets on the new plates.
+  for (let i = -16; i <= 16; i++)
+    if (Math.abs(i) > 1) lines += `M${n(fx(i, 460))} 460L${n(fx(i, Y1))} ${Y1}`;
+  for (const y of [...ys.slice(1, 5), 760, 870]) lines += `M${X0} ${y}H${X1}`;
+  for (let i = -15; i <= 15; i++)
+    for (const y of [...ys.slice(1, 5), 760, 870])
+      if (Math.abs(i) > 1 && (Math.abs(i) > 9 || y > 700))
+        frv.push([fx(i, y) + (i < 0 ? 10 : -10), y - 7]);
   for (let i = -9; i <= 9; i++)
     for (const y of ys.slice(1, 5))
       if (Math.abs(i) > 1) frv.push([fx(i, y) + (i < 0 ? 10 : -10), y - 7]);
   let grate = "";
   for (let i = -1.5; i <= 1.51; i += 0.5)
-    grate += `M${n(fx(i, 460))} 460L${n(fx(i, 720))} 720`;
-  for (let y = 472; y < 720; y += 10 + (y - 460) * 0.14)
+    grate += `M${n(fx(i, 460))} 460L${n(fx(i, Y1))} ${Y1}`;
+  for (let y = 472; y < Y1; y += 10 + (y - 460) * 0.14)
     grate += `M${n(fx(-1.5, y))} ${n(y)}H${n(fx(1.5, y))}`;
-  const walk = `M${n(fx(-1.5, 460))} 460H${n(fx(1.5, 460))}L${n(fx(1.5, 720))} 720H${n(fx(-1.5, 720))}Z`;
+  const walk = `M${n(fx(-1.5, 460))} 460H${n(fx(1.5, 460))}L${n(fx(1.5, Y1))} ${Y1}H${n(fx(-1.5, Y1))}Z`;
   let guide: number[][] = [];
-  for (const y of [478, 520, 570, 636, 712])
+  for (const y of [478, 520, 570, 636, 712, 820, 950])
     guide.push([fx(-1.62, y), y], [fx(1.62, y), y]);
   let scuffs = "";
   for (let i = 0; i < 14; i++) {
@@ -300,17 +347,21 @@ ${P("M-82 4c0-18 36-24 82-24s82 6 82 24-36 20-82 20-82-2-82-20Z", METAL, 4.5)}${
     if (Math.abs(x - 800) > 240)
       scuffs += `M${n(x)} ${n(y)}l${n(20 + r() * 30)} ${n(r() * 4 - 2)}`;
   }
-  const floor = `<rect y="460" width="1600" height="260" fill="#3a3c55"/><rect y="460" width="1600" height="260" fill="url(#den-dia)"/>${L(lines, INK, 3, 0.5)}${L(
+  // The glowing hex pad the party stands on (owner, 6 Dec), over the
+  // walkway: from y 505 (clear of what stands at the wall) to 695, and
+  // x 120..1480 at its middle.
+  const pad = `<ellipse cx="806" cy="608" rx="684" ry="95" fill="${INK}" opacity=".25"/><ellipse class="den-rug" cx="800" cy="600" rx="680" ry="95" fill="#2e3046" ${K} stroke-width="5"/><ellipse cx="800" cy="600" rx="680" ry="95" fill="url(#den-hex)"/><ellipse cx="800" cy="600" rx="680" ry="95" fill="url(#den-ht)" opacity=".5"/><ellipse ${moves("den-glow", -1.2)} cx="800" cy="600" rx="600" ry="80" fill="url(#den-tint)" opacity=".35"/><ellipse cx="800" cy="600" rx="664" ry="86" fill="none" stroke="${GOLD}" stroke-width="4" stroke-opacity=".8"/><ellipse cx="800" cy="600" rx="640" ry="78" fill="none" ${K} stroke-width="3" stroke-opacity=".5"/><ellipse cx="800" cy="600" rx="380" ry="46" fill="none" stroke="${GOLD}" stroke-width="2.5" stroke-opacity=".45" stroke-dasharray="14 12"/><path d="M128 600h40M1432 600h40M800 509v14M800 677v14" stroke="${GOLD}" stroke-width="5" stroke-linecap="round"/><path d="M200 568c160-40 500-56 760-50" fill="none" stroke="#fff" stroke-width="3" stroke-opacity=".12" stroke-linecap="round"/>`;
+  const floor = `<rect ${WIDE} y="460" height="${Y1 - 460}" fill="#3a3c55"/><rect ${WIDE} y="460" height="${Y1 - 460}" fill="url(#den-dia)"/>${L(lines, INK, 3, 0.5)}${L(
     lines.replace(/M(-?[\d.]+) (\d+)/g, (_m, x, y) => `M${+x + 3} ${+y + 3}`),
     "#fff",
     1.5,
     0.07,
   )}<path d="${dots(frv, 2.5)}" fill="${INK}" opacity=".45"/>${L(scuffs, "#fff", 2, 0.1)}
 <path d="${walk}" fill="#2e3046"/><path d="${walk}" fill="url(#den-ht)"/>${L(grate, "#6a6c88", 2.5, 0.45)}<path d="${walk}" fill="none" ${K} stroke-width="4"/>
-<path ${moves("den-glow", -0.8)} d="${dots(guide, 5)}" fill="${GOLD}"/><ellipse cx="800" cy="476" rx="520" ry="22" fill="url(#den-tint)" opacity=".5"/>${floorShade}`;
+<path ${moves("den-glow", -0.8)} d="${dots(guide, 5)}" fill="${GOLD}"/><ellipse cx="800" cy="476" rx="520" ry="22" fill="url(#den-tint)" opacity=".5"/>${pad}${floorShade}`;
 
   // --- The cargo case with a toolbox and a wrench, front left.
-  const cargo = `<g transform="translate(150 712)">${shadow(0, 0, 130, 10)}${P("M-110 -96H110L120 -114H-96Z", "#5d5f7c", 4.5)}${L("M-100 -105H112", "#fff", 2, 0.2)}${P("M-110 -96H110V0H-110Z", "#4a4c66", 5)}<rect x="-108" y="-94" width="216" height="92" fill="url(#den-ht)" opacity=".6"/>${F("M-108 -94H-88V-2H-108Z", INK, 0.2)}${L("M-100 -60H100M-100 -30H100", INK, 2.5, 0.4)}${L("M-100 -88H100", "#fff", 3, 0.3)}
+  const cargo = `<g transform="translate(128 498) scale(.76)">${shadow(0, 0, 130, 10)}${P("M-110 -96H110L120 -114H-96Z", "#5d5f7c", 4.5)}${L("M-100 -105H112", "#fff", 2, 0.2)}${P("M-110 -96H110V0H-110Z", "#4a4c66", 5)}<rect x="-108" y="-94" width="216" height="92" fill="url(#den-ht)" opacity=".6"/>${F("M-108 -94H-88V-2H-108Z", INK, 0.2)}${L("M-100 -60H100M-100 -30H100", INK, 2.5, 0.4)}${L("M-100 -88H100", "#fff", 3, 0.3)}
 ${P("M-110 -96h28v18h-28ZM82 -96h28v18H82ZM-110 -18h28V0h-28ZM82 -18h28V0H82Z", "url(#den-haz)", 3)}${P("M-24 -66h48v26h-48Z", DARK, 3)}${P("M0 -62l4 8 9 1-6 6 1 9-8-4-8 4 1-9-6-6 9-1Z", GOLD, 1.5)}
 <g transform="translate(0 -8)">${P("M-84 -96v-40h96v40Z", HOT, 4.5)}${F("M-6 -134h18v38h-18Z", INK, 0.18)}${P("M-88 -136h104v-10h-104Z", "#ff5470", 3.5)}${L("M-56 -146v-14h40v14", INK, 5)}${L("M-56 -146v-14h40v14", STEEL, 2)}${P("M-44 -122h20v10h-20Z", STEEL, 2.5)}${L("M-78 -128h20", "#fff", 3, 0.4)}</g>
 <g transform="translate(62 -104) rotate(-6)">${P("M-30 -4h46v8h-46Z", STEEL, 3)}${P("M16 -10c10-4 18 2 18 10s-8 14-18 10l4-6c4 1 6-1 6-4s-2-5-6-4Z", STEEL, 3)}${P("M-40 -7a7 7 0 1 0 12 0 7 7 0 0 0-12 0Z", STEEL, 3)}</g></g>`;
@@ -337,14 +388,33 @@ ${L("M572 136C690 160 910 160 1028 136", INK, 8)}${L("M572 136C690 160 910 160 1
     1.8,
   )}" fill="${INK}"/>`;
   const extraWall = `${L("M272 138V330", INK, 12)}${L("M272 138V330", METAL, 6)}${L("M269 142V326", "#fff", 2, 0.22)}${P("M262 196h20v10h-20ZM262 280h20v10h-20Z", STEEL, 2.5)}${monitor}`;
+  // Past the old box's edges (the camera shows them with a party): a
+  // little porthole on the right wall, an emergency locker on the left.
+  const port3 = port(
+    1830,
+    262,
+    62,
+    `<circle cx="1846" cy="250" r="20" fill="#c3bdb2" ${K} stroke-width="3"/><circle cx="1840" cy="244" r="5" fill="${INK}" opacity=".18"/><circle cx="1852" cy="258" r="3.5" fill="${INK}" opacity=".18"/>${L("M1832 238a18 18 0 0 1 10-6", "#fff", 3, 0.6)}`,
+    "p3",
+  );
+  const locker = `<rect x="-330" y="182" width="104" height="112" fill="${INK}" opacity=".25" transform="translate(6 6)"/>${P("M-330 182h104v112h-104Z", HOT, 4.5)}${P("M-320 192h84v92h-84Z", "#c0102f", 2.5)}${F("M-250 194h12v88h-12Z", INK, 0.18)}${P("M-292 214h12v18h18v12h-18v18h-12v-18h-18v-12h18Z", PAPER, 2.5)}${L("M-322 196h40", "#fff", 3, 0.35)}${P("M-238 228h6v24h-6Z", STEEL, 2)}<g ${moves("den-blink", -0.9)}><circle cx="-278" cy="174" r="6" fill="${GOLD}" ${K} stroke-width="2"/></g>${L("M-278 168v-8", INK, 3)}<path d="${dots(
+    [
+      [-324, 188],
+      [-232, 188],
+      [-324, 288],
+      [-232, 288],
+    ],
+    2,
+  )}" fill="${INK}"/>`;
   return svg(
-    `<defs><pattern id="den-haz" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="18" height="18" fill="${GOLD}"/><rect width="9" height="18" fill="${INK}"/></pattern><pattern id="den-dia" width="26" height="22" patternUnits="userSpaceOnUse"><path d="M4 8l7-4M17 19l7-4" stroke="#fff" stroke-opacity=".12" stroke-width="3" stroke-linecap="round"/><path d="M5 10l7-4M18 21l7-4" stroke="${INK}" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"/></pattern><radialGradient id="den-neb"><stop offset="0" stop-color="#ff6fc8" stop-opacity=".45"/><stop offset=".55" stop-color="#7b5cff" stop-opacity=".22"/><stop offset="1" stop-color="#7b5cff" stop-opacity="0"/></radialGradient></defs>
+    `<defs><pattern id="den-haz" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="18" height="18" fill="${GOLD}"/><rect width="9" height="18" fill="${INK}"/></pattern><pattern id="den-dia" width="26" height="22" patternUnits="userSpaceOnUse"><path d="M4 8l7-4M17 19l7-4" stroke="#fff" stroke-opacity=".12" stroke-width="3" stroke-linecap="round"/><path d="M5 10l7-4M18 21l7-4" stroke="${INK}" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"/></pattern><pattern id="den-hex" width="36" height="20.8" patternUnits="userSpaceOnUse" patternTransform="translate(800 600) scale(1 .6)"><path d="M0 10.4l6-10.4h12l6 10.4-6 10.4H6ZM24 10.4h12" fill="none" stroke="${GOLD}" stroke-opacity=".22" stroke-width="2"/></pattern><radialGradient id="den-neb"><stop offset="0" stop-color="#ff6fc8" stop-opacity=".45"/><stop offset=".55" stop-color="#7b5cff" stop-opacity=".22"/><stop offset="1" stop-color="#7b5cff" stop-opacity="0"/></radialGradient></defs>
 ${wall}${extraWall}${ceiling}${pipes}${wallShade}
 ${conduits}${crest}${strip}
 ${port(420, 262, 96, world + comet, "p1")}
 ${port(1180, 262, 96, ringed(1186, 268), "p2")}
+${port3}${locker}
 ${door}${console}${tanks}${helmet}${robot}
-${ground(floor + lightPools)}${placed(bot, [1150, 637], [1150, 497], 0.85)}${placed(chair, [436, 595], [606, 497], 0.88)}${holo}${cargo}${placed(plush, [296, 706], [236, 497], 0.85)}`,
+${ground(floor + lightPools)}${placed(bot, [1150, 637], [1500, 497], 0.85)}${placed(chair, [436, 595], [-56, 497], 0.88)}${placed(holo, [1430, 492], [1664, 492])}${placed(cargo, [128, 498], [-236, 498])}${placed(plush, [296, 706], [1772, 497], 0.85)}`,
     {
       w: "#2b3150",
       wd: "#151a30",

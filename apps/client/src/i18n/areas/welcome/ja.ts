@@ -196,13 +196,13 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.progressToast": "はじめてガイド · {count}/{total} 完了",
   "welcome.tour.play.title": "「対戦」でバトル開始",
   "welcome.tour.play.text":
-    "「対戦」の上のバーで遊ぶものを選ぶよ：クイック対戦、Bot、プライベート部屋、ボスレイド、練習。",
+    "「対戦」から全モードへ。ソロでもパーティーでも：クイック対戦、Bot、部屋、ボスレイド、Spire、練習。",
   "welcome.tour.rail.title": "ほかは全部ここ",
   "welcome.tour.rail.text":
-    "キャラ（全スキルとスキン）、ショップ、レイド、デイリーミッション、ランク、フレンド。鍵はレベルアップで開くよ。",
-  "welcome.tour.cards.title": "今日の目標",
+    "キャラ（全スキルとスキン）、ショップ、デイリーミッション、ランク、フレンド。鍵はレベルアップで開くよ。",
+  "welcome.tour.cards.title": "次のステップ",
   "welcome.tour.cards.text":
-    "次のステップ（はじめてガイド、そのあとシーズンの旅路）と今日のミッション。カードをタップで開くよ。",
+    "はじめてガイドが次のステップを教えてくれるよ。そのあとはこの星でシーズンの旅路へ。×2が付いてたら今日のXPは2倍！",
   "welcome.tour.fighter.title": "あなたのキャラ",
   "welcome.tour.fighter.text":
     "矢印でキャラを切り替え。それぞれ通常攻撃、スキル3つ、必殺技を持ってるよ。",
@@ -225,7 +225,7 @@ const lines: Lines<typeof welcome> = {
     "属性キャラたちのリアルタイムバトル。まずはここから。",
   "welcome.help.win.title": "試合に勝つ",
   "welcome.help.win.text":
-    "試合は{bestOf}本勝負：先に{rounds}ラウンド取った方の勝ち。1ラウンドは最大{minutes}分。",
+    "1v1と2v2は{bestOf}本勝負：先に{rounds}ラウンド取った方の勝ち。乱戦は先に{rounds}勝した人の勝ち、何ラウンドかかってもOK。1ラウンドは最大{minutes}分。",
   "welcome.help.play.title": "「対戦」を押す",
   "welcome.help.play.text":
     "「対戦」で上のバーのモードが始まるよ。クイック対戦はほかのプレイヤーを探して、誰もいなければ練習Botを用意するよ。",

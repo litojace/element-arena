@@ -2396,8 +2396,26 @@ for (const size of [
         // and white ring. A champion's idle pose moves the share by up to
         // ±0.05 from run to run, so the median of six readings counts.
         // Held at zone 4's level.)
-        expect(pale.glacelle).toBeGreaterThan(0.6);
-        expect(pale.sunbara).toBeGreaterThan(0.5);
+        // Sunbara's floor follows the pen: champions' lines went to 0.8 of
+        // their weight on 6 Dec (art-outline.ts, #1005), and a gold champion
+        // on gold stone reads by those lines. Measured here at 667x375 on
+        // the same court, the same day, by two sessions: 0.516-0.526 with
+        // lines at 1.0, 0.497-0.507 at 0.8 (0.548 and 0.538 at 844x390), so
+        // the old 0.5 sat inside the run-to-run spread and failed about
+        // every other run (#1019). The floor moved by what the pen took
+        // (0.02), no more: it still fails if the court comes any closer to
+        // gold.
+        // Glacelle's floor follows her feet: on 7 Dec every champion was
+        // stood in the middle of its shadow (#1032, ground.ts), which
+        // moved her 12.5 units against her shadow and ring (Sunbara 2).
+        // Those are part of what is measured, and her body now covers
+        // more of them. Same court, same day, the commit before and the
+        // merge: 0.633-0.649 before, 0.587-0.614 after (ten readings; CI
+        // 0.595 and 0.599, #1050), so the old 0.6 sat inside the spread
+        // and failed every other run. The floor moved by what her feet
+        // took (0.04), no more.
+        expect(pale.glacelle).toBeGreaterThan(0.56);
+        expect(pale.sunbara).toBeGreaterThan(0.48);
         expect(cover.cool).toBeGreaterThan(0.04);
         expect(cover.bands).toBeGreaterThanOrEqual(4);
         expect(dark).toBeGreaterThan(0.15);

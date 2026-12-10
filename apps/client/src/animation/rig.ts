@@ -49,6 +49,7 @@ import {
   type RigAsset,
 } from "./assets";
 import { HOVERING, paletteFor, type SkinLook } from "../creature-design";
+import { rigGroundDrop } from "../ground";
 import { hexToNumber, wornArt } from "../skins/skin-art";
 import { drawColorsFx } from "../skins/colors-fx";
 import {
@@ -240,6 +241,19 @@ export class FighterRig {
   /** Height/width of the ground plane skin rings lie on. The fitting room's
    * floor is flatter than the arena's, so its preview sets its own. */
   groundFlat: number = WORLD_ART.groundY;
+  /**
+   * The edges of the canvas this rig draws on, in its world (the Lobby's
+   * stage, shop-preview.ts): particles fade out as they near them instead
+   * of being sliced at the edge (owner, 5 Dec: "lẹm"). Unset in a match,
+   * where the court has room.
+   */
+  fadeBounds?: { x0: number; y0: number; x1: number; y1: number };
+  /** Rig units from the feet line down to this champion's ground (ground.ts):
+   * where its shadow and aura lie, so its floor effects (skin rings, the
+   * ultimate-ready ring, entrance and victory floors) lie there too. */
+  private get drop() {
+    return rigGroundDrop(this.character);
+  }
   /** The given layers by key, and the suffix of their look. */
   private layers = new Map<string, RigAsset>();
   private layersSuffix = "";
@@ -1090,6 +1104,15 @@ export class FighterRig {
       );
       if (image.texture.key !== texture) image.setTexture(texture);
     }
+    // A skin's back piece on a champion whose wings spin (Auralynx's aura
+    // ring: creature-design SPINNING_WINGS) is worn on the body: it moves,
+    // leans and breathes with the torso, on the torso's joint, and never
+    // turns with the ring. (Side and rear views get the lean below.)
+    this.images
+      .get("backpiece")
+      ?.setPosition(body.x, body.y)
+      .setScale(body.scaleX, body.scaleY)
+      .setRotation(dir === "down" ? body.rotation : 0);
     // Seen from behind, a champion whose near paw holds something has its
     // arms mirrored (REAR_ARMS_MIRRORED): mirror their poses too, so a swing
     // or a held prop moves the same way it does from the front.
@@ -1287,7 +1310,7 @@ export class FighterRig {
   private drawPile(x: number, y: number) {
     const g = this.under,
       sc = this.baseX,
-      base = y + FEET * sc,
+      base = y + (FEET + this.drop) * sc,
       h = this.pile * sc,
       w = 30 * sc;
     const stones: [number, number, number, number, number][] = [
@@ -1500,7 +1523,7 @@ export class FighterRig {
         const speed = 90 + Math.random() * 150;
         this.emit({
           x: x + (Math.random() - 0.5) * 30 * sc,
-          y: y + FEET * sc,
+          y: y + (FEET + this.drop) * sc,
           vx: Math.cos(a) * speed,
           vy: Math.sin(a) * speed - 60,
           life: 0.8 + Math.random() * 0.4,
@@ -1647,6 +1670,7 @@ export class FighterRig {
           mount,
           facing: dir,
           flat: this.groundFlat,
+          drop: this.drop,
         },
         art,
         stage,
@@ -1671,19 +1695,21 @@ export class FighterRig {
         pose.look.skin,
       );
     // ---- Shop collection pieces: entrance burst and victory finale.
+    // Their floors (bursts, Rainbow's clouds) stand on the champion's ground.
+    const floor = y + this.drop * sc;
     if (state === "wave" && this.fxState !== "wave" && pose.look?.entrance)
       playCollectionEntrance(
         (p) => this.emit({ ...p, held: true }),
         pose.look.entrance,
         x,
-        y,
+        floor,
         sc,
         // The rig bursts Mountainborn's pebbles itself; add only its flourish.
         pose.look.entrance === "mountainborn",
       );
     // An entrance that draws as well (Rainbow's arch), behind the fighter.
     if (state === "wave" && pose.look?.entrance)
-      drawCollectionEntrance(this.under, pose.look.entrance, x, y, sc, t);
+      drawCollectionEntrance(this.under, pose.look.entrance, x, floor, sc, t);
     if (state === "victory" && pose.look?.victory)
       drawCollectionVictory(
         g,
@@ -1692,7 +1718,7 @@ export class FighterRig {
         (rate, d) => this.chance(rate, d),
         pose.look.victory,
         x,
-        y,
+        floor,
         sc,
         t,
         dt,
@@ -1702,8 +1728,42 @@ export class FighterRig {
     // ---- Update and draw particles.
     for (const p of this.particles) stepParticle(p, dt);
     this.particles = this.particles.filter((p) => p.age < p.life);
-    for (const p of this.particles)
-      drawAnyParticle(p.behind ? this.under : g, p, 1 - p.age / p.life);
+    const bounds = this.fadeBounds;
+    for (const p of this.particles) {
+      let fade = 1 - p.age / p.life;
+      if (bounds) {
+        // Room for the particle itself (grown, and its halo), then 28 units
+        // to fade over.
+        // Effects' particles carry FxParticle's shaping (skins/skin-fx.ts).
+        const fx = p as Particle & { grow?: number; glow?: boolean };
+        // A ring, a shockwave and a puff grow with age, far past their
+        // size (drawFxParticle, skins/skin-fx.ts): Nova's widest ring is
+        // 72 px when it starts and over 470 px near its end, a few pixels
+        // from its canvas's bottom edge while still visible. So their room
+        // is measured from the rim they have reached, a shockwave's flat
+        // one across and down apart.
+        let reachX: number, reachY: number;
+        if (p.shape === "ring") reachX = reachY = p.size * (1 + p.age * 6) + 2;
+        else if (p.shape === "shock") {
+          reachX = p.size * (1 + p.age * 9) * 1.05 + 3;
+          reachY = p.size * (1 + p.age * 9) * 0.4 + 3;
+        } else {
+          reachX = reachY =
+            p.size *
+            Math.max(1, fx.grow ?? 1) *
+            Math.max(fx.glow ? 3 : 1.5, p.shape === "puff" ? 1 + p.age * 2 : 0);
+        }
+        const room = Math.min(
+          p.x - bounds.x0 - reachX,
+          bounds.x1 - p.x - reachX,
+          p.y - bounds.y0 - reachY,
+          bounds.y1 - p.y - reachY,
+        );
+        fade *= Math.max(0, Math.min(1, room / 28));
+        if (fade <= 0) continue;
+      }
+      drawAnyParticle(p.behind ? this.under : g, p, fade);
+    }
     // ---- Duskveil's wisps orbit; dizzy stars circle a fainted head.
     if (this.character === "duskveil" && state !== "defeat")
       for (let i = 0; i < 2; i++) {
@@ -1738,13 +1798,13 @@ export class FighterRig {
       const pulse = (now / 900) % 1;
       g.lineStyle(2.5, color, 0.55 * (1 - pulse)).strokeEllipse(
         x,
-        y + FEET * sc,
+        y + (FEET + this.drop) * sc,
         (44 + pulse * 26) * sc,
         groundHeight((44 + pulse * 26) * sc),
       );
       g.lineStyle(1.5, 0xffffff, 0.35).strokeEllipse(
         x,
-        y + FEET * sc,
+        y + (FEET + this.drop) * sc,
         44 * sc,
         groundHeight(44 * sc),
       );

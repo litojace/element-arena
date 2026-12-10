@@ -234,7 +234,7 @@ for (const lang of LANGS)
         await expect(sheet).toHaveCount(0);
 
         // The Journey: Season, Levels, Weekly arcade.
-        await page.click("#lobby-journey-card");
+        await page.click("#lobby-journey");
         const room = page.locator(".journey-room");
         await expect(room.locator(".ui-title")).toHaveText(
           m["progress.journey.title"],

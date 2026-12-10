@@ -1,5 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
-import { askReducedMotion, openLobby, settle, snap } from "./helpers";
+import {
+  askReducedMotion,
+  openLobby,
+  settle,
+  snap,
+  openRaidHall,
+  leaveRaids,
+} from "./helpers";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 
 // The large preview a tapped reward opens (item-preview.ts; owner, 2 Dec
@@ -146,7 +153,7 @@ for (const size of SIZES)
       if (size.inset) await setInsets(page, size.inset);
 
       // The Journey: a level reward plays large; its tile keeps still.
-      await page.click("#lobby-journey-card");
+      await page.click("#lobby-journey");
       await page.click('[data-ui-jtab="levels"]');
       const tile = page.locator('[data-journey-item="solar-aura"]');
       await tile.click();
@@ -191,7 +198,7 @@ for (const size of SIZES)
       await page.locator(".journey-room .ui-close").click();
 
       // A Raid Hall reward.
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       await page.click('[data-raid-card="grumblecrag"]');
       await page.click('[data-ui-raid-tab="rewards"]');
       await page.click('[data-raid-reward="cragstone"]');
@@ -270,7 +277,7 @@ for (const size of SIZES)
       await page.keyboard.press("Escape");
 
       // The Spire's Floors tab: a row opens that floor.
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       await page.click("[data-raid-spire]");
       await page.locator('[data-ui-spire-tab="floors"]').click();
       await page.locator('[data-spire-floor-open="2"]').click();
@@ -281,7 +288,7 @@ for (const size of SIZES)
       await snap(page, info, `item-preview-floor-${size.name}`);
       await page.locator("[data-ip-close]").click();
       await closed();
-      await page.keyboard.press("Escape");
+      await leaveRaids(page);
 
       // The Roster's looks: a skin opens the fighter wearing it, with the
       // way to the Shop.
@@ -321,7 +328,7 @@ test("with Reduce motion the preview shows one still moment", async ({
     await withRecords(page);
     const errors = await openLobby(page);
     await askReducedMotion(page, true);
-    await page.click("#lobby-journey-card");
+    await page.click("#lobby-journey");
     await page.click('[data-ui-jtab="levels"]');
     await page.click('[data-journey-item="solar-aura"]');
     // Wait for the still drawn at the canvas's final size: a canvas is
@@ -362,7 +369,7 @@ for (const lang of ["en", "es", "vi"] as const)
           localStorage.setItem("ea-locale", l);
         }, lang);
         const errors = await openLobby(page);
-        await page.click('.lobby-rail [data-lobby-action="raids"]');
+        await openRaidHall(page);
         await page.click("[data-raid-spire]");
         await page.locator('[data-ui-spire-tab="floors"]').click();
         const cut: string[] = [];
@@ -429,7 +436,7 @@ for (const lang of ["en", "es", "vi"] as const)
           localStorage.setItem("ea-locale", l);
         }, lang);
         const errors = await openLobby(page);
-        await page.click('.lobby-rail [data-lobby-action="raids"]');
+        await openRaidHall(page);
         const cut: string[] = [];
         let longest = { boss: "", id: "", width: 0 };
         for (const boss of [

@@ -20,6 +20,8 @@ const lines: Lines<typeof lobby> = {
   "lobby.party.closed": "Chỉ mời",
   "lobby.party.closed.hint": "Chỉ bạn bè được mời mới vào được.",
   "lobby.party.leaderChooses": "Trưởng nhóm quyết định.",
+  "lobby.party.listed": "Đang mở cho mọi người ở Phòng: {plan}.",
+  "lobby.party.unlist": "Ẩn khỏi Phòng",
   "lobby.party.who": "Ai được vào",
   "lobby.party.leader": "Trưởng nhóm",
   "lobby.party.member": "Thành viên",
@@ -58,7 +60,7 @@ const lines: Lines<typeof lobby> = {
   "lobby.ui.screenActions": "Thao tác màn hình",
   "lobby.unlock.raids.name": "Raid Boss",
   "lobby.unlock.raids.text":
-    "Đánh boss một mình hoặc với bạn bè. Mỗi boss tặng một món để diện.",
+    "Đánh boss một mình hoặc với bạn bè. Mỗi boss tặng một món để diện. Vào từ nút CHƠI nhé.",
   "lobby.unlock.raids.locked": "Raid Boss mở ở cấp {level}",
   "lobby.unlock.missions.name": "Nhiệm vụ ngày",
   "lobby.unlock.missions.text":

@@ -11,47 +11,177 @@ import {
   isDenId,
   type DenId,
 } from "../../../../packages/shared/src/lobby-dens";
-import { handAngles } from "./kit";
+import { handAngles } from "./hand-angles";
+import {
+  cameraTransform,
+  denView,
+  STILL_CAMERA,
+  type DenCamera,
+  type DenView,
+} from "./camera";
+
+export { denCamera, type DenCamera } from "./camera";
 
 type Draw = () => string;
 const loaders = import.meta.glob<{ default: Draw }>("./dens/*.ts");
+/**
+ * Each den painted (docs/lobby-dens.md, "Painted when the game is built"):
+ * its markup with its pictures' addresses, made by `scripts/den-paint/` and
+ * kept in `painted/`. The game only downloads them: painting a den in the
+ * page took seconds of every start (8 Dec).
+ */
+const painted = import.meta.glob<{ default: string }>("./painted/*.ts");
+/**
+ * Each den's thumbnail: the whole den, still, as one small picture made
+ * with the painted ones (scripts/den-paint, painted/<den>/
+ * den-<den>-thumb.webp). The den picker's tiles show these, never a den's
+ * whole drawing (denThumb).
+ */
+const thumbs = import.meta.glob<string>("./painted/*/den-*-thumb.webp", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
 const drawn = new Map<DenId, string>();
+/** Each den's ink drawing: shown until its painted one has loaded. */
+const flat = new Map<DenId, string>();
 const loading = new Map<DenId, Promise<string>>();
 
-/** A den's drawing, loaded once, then kept. */
-export function denArt(id: DenId): Promise<string> {
+/** A den's ink drawing (its own small script), loaded once. */
+async function inkOf(id: DenId): Promise<string> {
+  const kept = flat.get(id);
+  if (kept) return kept;
+  const loader = loaders[`./dens/${id}.ts`];
+  if (!loader) throw new Error(`No den ${id}`);
+  const ink = (await loader()).default();
+  flat.set(id, ink);
+  return ink;
+}
+
+/** Every picture a drawing shows, by its address (small ones are inline). */
+const picturesOf = (art: string) => [
+  ...new Set(
+    [...art.matchAll(/<image[^>]* href="([^"]+)"/g)]
+      .map((m) => m[1])
+      .filter((url) => !url.startsWith("data:")),
+  ),
+];
+/**
+ * Every picture a den has asked for, kept: downloaded once and held, so a
+ * den shown again never goes back to the network for one.
+ */
+const pictures = new Map<string, HTMLImageElement>();
+/** A picture downloaded (`whole`: and decoded, ready to draw). */
+function pictureOf(url: string, whole: boolean): Promise<unknown> {
+  let picture = pictures.get(url);
+  if (!picture) {
+    picture = new Image();
+    picture.decoding = "async";
+    picture.src = url;
+    pictures.set(url, picture);
+  }
+  const held = picture;
+  const ready = whole
+    ? held.decode()
+    : held.complete && held.naturalWidth
+      ? Promise.resolve()
+      : new Promise<void>((done, failed) => {
+          held.addEventListener("load", () => done(), { once: true });
+          held.addEventListener("error", () => failed(new Error(url)), {
+            once: true,
+          });
+        });
+  // One that failed is asked for again the next time its den is wanted.
+  return ready.catch((error: unknown) => {
+    if (pictures.get(url) === held) pictures.delete(url);
+    throw error;
+  });
+}
+/**
+ * A den's painted drawing with every picture downloaded, so it shows whole
+ * at once, never piece by piece; `whole` also decodes them (the den the
+ * Lobby opens in: its first frame is ready). Fails if one picture does
+ * (offline, a den never visited): the den then keeps its ink drawing.
+ */
+async function paintedOf(id: DenId, whole: boolean): Promise<string> {
+  const load = painted[`./painted/${id}.ts`];
+  if (!load) throw new Error(`No painted den ${id}`);
+  const art = (await load()).default;
+  await Promise.all(picturesOf(art).map((url) => pictureOf(url, whole)));
+  return art;
+}
+
+/**
+ * A den's drawing, loaded once, then kept: painted, or in ink where its
+ * pictures can't load (asked for again the next time the den is wanted).
+ */
+export function denArt(id: DenId, whole = true): Promise<string> {
   const kept = drawn.get(id);
   if (kept) return Promise.resolve(kept);
   let load = loading.get(id);
   if (!load) {
-    const loader = loaders[`./dens/${id}.ts`];
-    load = (loader ? loader() : Promise.reject(new Error(`No den ${id}`))).then(
-      (m) => {
-        const art = m.default();
-        drawn.set(id, art);
-        loading.delete(id);
-        return art;
-      },
-      (error) => {
-        loading.delete(id);
-        throw error;
-      },
-    );
+    load = paintedOf(id, whole)
+      .then(
+        (art) => {
+          drawn.set(id, art);
+          return art;
+        },
+        () => inkOf(id),
+      )
+      .finally(() => loading.delete(id));
     loading.set(id, load);
   }
   return load;
 }
 
 /**
- * Every den's drawing, loaded ahead while the loading screen is up
- * (accounts.ts warmLobby), so the Lobby's den, the picker's pictures and a
- * den you choose all show at once (owner, 5 Dec: "cho khách đợi chút cũng
- * không sao"). Eight small scripts, about 190 KB before compression.
- * Never fails: a den that didn't load loads when it shows.
+ * Every den, loaded ahead while the loading screen is up (accounts.ts
+ * warmLobby), so the Lobby's den, the picker's pictures and a den you
+ * choose all show at once, painted, with nothing left to fetch (owner,
+ * 5 Dec: "cho khách đợi chút cũng không sao"; 9 Dec: switching dens had a
+ * delay, and a den first shown in ink and was painted seconds later while
+ * its pictures came in). Eight small scripts, then every den's pictures:
+ * 171 files, about 2.8 MB, and the eight painted drawings' own scripts,
+ * about 0.9 MB, the first time; kept by the service worker after that. The
+ * den the Lobby opens in is decoded too; the others are downloaded and
+ * decode as they are first drawn (all eight decoded at once is more memory
+ * than an older phone has to spare). The loading screen waits for
+ * all of it as it waits for the Lobby's panels, never past its caps
+ * (startup-curtain.ts): on a slow first visit the rest comes in behind
+ * the Lobby, and a den tapped before its pictures are in shows in ink at
+ * once and painted when they are. Never fails: a den that didn't load
+ * loads when it shows.
  */
-export function preloadDens(): Promise<unknown> {
-  return Promise.allSettled(DEN_IDS.map((id) => denArt(id)));
+export async function preloadDens(first?: DenId): Promise<unknown> {
+  // Every drawing's code at once (small), so any den can show in ink.
+  await Promise.allSettled(DEN_IDS.map(inkOf));
+  // The den the Lobby opens in first, whole, so the others' pictures never
+  // hold it back on a slow connection; then theirs, all at once, with the
+  // picker's eight thumbnails (decoded: small, and its sheet opens on them).
+  const opens = first ?? DEFAULT_DEN;
+  await denArt(opens).catch(() => "");
+  return Promise.allSettled([
+    ...Object.values(thumbs).map((url) => pictureOf(url, true)),
+    ...DEN_IDS.filter((id) => id !== opens).map((id) => denArt(id, false)),
+  ]);
 }
+
+/**
+ * A den's thumbnail for the picker's tile and its purchase confirmation: one
+ * small picture (640×288, 17 to 31 KB), in before the Lobby shows
+ * (preloadDens). The picker drew every den whole in every tile, eight
+ * drawings and every den's pictures decoded at once, which held a frame
+ * for 290 to 630 ms at a quarter of a desktop's speed as the sheet opened:
+ * the den behind it stuttered (owner, 10 Dec).
+ */
+export function denThumb(id: DenId) {
+  const src = thumbs[`./painted/${id}/den-${id}-thumb.webp`];
+  return src
+    ? `<img src="${src}" alt="" decoding="async" draggable="false" data-den-pic="${id}">`
+    : "";
+}
+/** A den's ink drawing, for a thumbnail whose picture didn't load (offline). */
+export const denInk = (id: DenId) => inkOf(id);
 
 let drawings = 0;
 /**
@@ -78,21 +208,116 @@ export async function showDen(
   const id: DenId = isDenId(wanted) ? wanted : DEFAULT_DEN;
   if (box.dataset.den === id && box.firstElementChild) return true;
   box.dataset.denWanted = id;
-  let art: string;
-  try {
-    art = await denArt(id);
-  } catch {
-    if (id === DEFAULT_DEN) return false;
-    return showDen(box, DEFAULT_DEN);
+  // Painted already: show that. Otherwise its ink drawing at once (its own
+  // small script, never waiting on pictures), then the painted one the
+  // moment its pictures are in.
+  let art = drawn.get(id);
+  const painted = art ? undefined : denArt(id);
+  if (!art) {
+    try {
+      art = await inkOf(id);
+    } catch {
+      if (id === DEFAULT_DEN) return false;
+      return showDen(box, DEFAULT_DEN);
+    }
   }
   if (box.dataset.denWanted !== id || !box.isConnected) return false;
+  const ink = art;
+  put(box, id, ink);
+  void painted?.then(
+    (art) => {
+      // (The ink again where its pictures didn't load: leave it be.)
+      if (art !== ink && box.dataset.denWanted === id && box.isConnected)
+        paintIn(box, id, art);
+    },
+    () => {},
+  );
+  return true;
+}
+
+/**
+ * The painted drawing in place of the ink one: the same <svg> element kept
+ * (its camera transform, a glide still running), only what is inside it
+ * changes, so nothing jumps and nothing holding the drawing loses it
+ * (#1085).
+ */
+function paintIn(box: HTMLElement, id: DenId, art: string) {
+  const svg = box.querySelector<SVGSVGElement>(":scope > svg");
+  if (!svg || box.dataset.den !== id) return put(box, id, art);
+  const tpl = document.createElement("template");
+  tpl.innerHTML = ownIds(art);
+  const fresh = tpl.content.querySelector("svg");
+  if (!fresh) return;
+  svg.replaceChildren(...Array.from(fresh.childNodes));
+  see(box);
+  delete box.dataset.gusts;
+  placeGusts(box);
+  setClocks(box);
+}
+
+/** Put a den's drawing in its box, where the camera already stands. */
+function put(box: HTMLElement, id: DenId, art: string) {
   box.innerHTML = ownIds(art);
   box.dataset.den = id;
+  // A new drawing stands where the camera already is, without a move.
+  aim(box, cameras.get(box) ?? STILL_CAMERA);
+  see(box);
   delete box.dataset.gusts;
   placeGusts(box);
   setClocks(box);
   keepClocks();
-  return true;
+}
+
+const cameras = new WeakMap<HTMLElement, DenCamera>();
+const aim = (box: HTMLElement, camera: DenCamera) => {
+  const svg = box.querySelector<SVGSVGElement>(":scope > svg");
+  if (svg) svg.style.transform = cameraTransform(camera);
+};
+const views = new WeakMap<HTMLElement, DenView>();
+/**
+ * Tell the pieces that move across the whole den as seen (the dojo's
+ * petals, `.den-petals`) what the stage shows of it: --den-left,
+ * --den-width and --den-top, and where the party stands (--den-lane-l,
+ * --den-lane-r), in drawing units (camera.ts denView). Set on
+ * their own group, so only they restyle, never the rest of the drawing.
+ */
+function see(box: HTMLElement) {
+  const v = views.get(box);
+  const g = v && box.querySelector<SVGGElement>(":scope > svg .den-petals");
+  if (!v || !g) return;
+  g.style.setProperty("--den-left", String(v.left));
+  g.style.setProperty("--den-width", String(v.width));
+  g.style.setProperty("--den-top", String(v.top));
+  g.style.setProperty("--den-lane-l", String(v.laneLeft));
+  g.style.setProperty("--den-lane-r", String(v.laneRight));
+}
+/**
+ * Point the den's camera (camera.ts): the drawing moves there with the
+ * stage's glide (its transition in lobby-dens.css; none for Reduce motion).
+ * Only the drawing's own transform changes: nothing in it restyles but
+ * the petals' group, told what the stage now shows (`size`, the box's
+ * size in px, measured with the camera: see()).
+ */
+export function aimDen(
+  box: HTMLElement,
+  camera: DenCamera,
+  size?: { w: number; h: number; party?: { l: number; r: number } | null },
+) {
+  const was = cameras.get(box) ?? STILL_CAMERA;
+  if (was.z !== camera.z || was.dy !== camera.dy) {
+    cameras.set(box, camera);
+    aim(box, camera);
+  }
+  if (!size) return;
+  const v = denView(size.w, size.h, camera, size.party),
+    seen = views.get(box);
+  if (
+    seen &&
+    (Object.keys(v) as (keyof DenView)[]).every((k) => seen[k] === v[k])
+  )
+    return;
+  views.set(box, v);
+  see(box);
 }
 
 /** What a gust or a stir moves (lobby-dens.css). */

@@ -21,6 +21,8 @@ const lines: Lines<typeof lobby> = {
   "lobby.party.closed": "招待のみ",
   "lobby.party.closed.hint": "招待したフレンドだけ参加できる。",
   "lobby.party.leaderChooses": "決めるのはリーダー。",
+  "lobby.party.listed": "ルームで誰でも参加OK：{plan}。",
+  "lobby.party.unlist": "ルームから外す",
   "lobby.party.who": "参加できる人",
   "lobby.party.leader": "リーダー",
   "lobby.party.member": "メンバー",
@@ -59,7 +61,7 @@ const lines: Lines<typeof lobby> = {
   "lobby.ui.screenActions": "画面の操作",
   "lobby.unlock.raids.name": "ボスレイド",
   "lobby.unlock.raids.text":
-    "ひとりでもフレンドとでもボスに挑もう。ボスごとに身につけられるごほうびがあるよ。",
+    "ひとりでもフレンドとでもボスに挑もう。ボスごとに身につけられるごほうびがあるよ。「対戦」から遊べるよ。",
   "lobby.unlock.raids.locked": "ボスレイドはLv {level}で解放",
   "lobby.unlock.missions.name": "デイリーミッション",
   "lobby.unlock.missions.text":

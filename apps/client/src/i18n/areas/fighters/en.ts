@@ -405,8 +405,8 @@ export const fighters = {
   "fighters.confirm.after": "After",
   "fighters.confirm.setSkins": "20% off the skins you don't own yet.",
   "fighters.confirm.setPieces": "20% off the pieces you don't own yet.",
-  "fighters.confirm.wear": "Wear it now",
-  "fighters.confirm.wearLook": "Wear this look now",
+  "fighters.confirm.wear": "Equip it now",
+  "fighters.confirm.wearLook": "Equip this look now",
   "fighters.confirm.testing": "Testing: purchases don't spend coins.",
 
   "fighters.toast.failed": "That didn't go through. Try again?",

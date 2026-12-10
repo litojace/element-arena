@@ -177,7 +177,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.raid.title": "Hạ Cragmuff",
   "welcome.guide.raid.hint":
     "Boss đầu tiên của bạn. Đi solo cũng được: có một lần tự hồi sinh.",
-  "welcome.guide.wear.title": "Mặc phần thưởng đầu tiên",
+  "welcome.guide.wear.title": "Trang bị phần thưởng đầu tiên",
   "welcome.guide.wear.hint":
     "Cragmuff tặng bạn một màn xuất hiện. Mặc vào ở Tủ đồ nha.",
   "welcome.guide.lead":
@@ -196,13 +196,13 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.progressToast": "Hướng dẫn tân thủ · xong {count}/{total}",
   "welcome.tour.play.title": "Bấm CHƠI để vào trận",
   "welcome.tour.play.text":
-    "Thanh phía trên nút CHƠI chọn bạn chơi gì: Đấu nhanh, đấu bot, phòng riêng, raid boss hay tập luyện.",
+    "Nút CHƠI mở mọi chế độ, Solo hay cùng Tổ đội: Đấu nhanh, đấu bot, phòng, raid boss, Spire và tập luyện.",
   "welcome.tour.rail.title": "Mọi thứ khác ở đây",
   "welcome.tour.rail.text":
-    "Tướng (đủ bộ chiêu và skin), Shop, Raid, Nhiệm vụ mỗi ngày, Xếp hạng và Bạn bè. Ổ khoá sẽ mở khi bạn lên cấp.",
-  "welcome.tour.cards.title": "Mục tiêu hôm nay",
+    "Tướng (đủ bộ chiêu và skin), Shop, Nhiệm vụ mỗi ngày, Xếp hạng và Bạn bè. Ổ khoá sẽ mở khi bạn lên cấp.",
+  "welcome.tour.cards.title": "Bước tiếp theo",
   "welcome.tour.cards.text":
-    "Bước tiếp theo (Hướng dẫn tân thủ, sau đó là Lộ trình mùa) và nhiệm vụ hôm nay. Chạm vào thẻ để mở.",
+    "Hướng dẫn tân thủ chỉ bước tiếp theo. Sau đó ngôi sao này mở Lộ trình mùa; có ×2 là hôm nay XP nhân đôi.",
   "welcome.tour.fighter.title": "Tướng của bạn",
   "welcome.tour.fighter.text":
     "Mũi tên để đổi tướng. Mỗi tướng có đánh thường, ba chiêu và một tuyệt chiêu riêng.",
@@ -225,7 +225,7 @@ const lines: Lines<typeof welcome> = {
     "Đấu thời gian thực giữa các tướng nguyên tố. Toàn bộ ý tưởng đây nè.",
   "welcome.help.win.title": "Thắng trận",
   "welcome.help.win.text":
-    "Mỗi trận đánh BO{bestOf}: bên nào thắng {rounds} hiệp trước là thắng. Một hiệp dài tối đa {minutes} phút.",
+    "Solo hay 2v2 đánh BO{bestOf}: bên nào thắng {rounds} hiệp trước là thắng. Hỗn chiến thì ai chạm {rounds} hiệp thắng trước là thắng, đánh bao nhiêu hiệp cũng được. Một hiệp dài tối đa {minutes} phút.",
   "welcome.help.play.title": "Bấm CHƠI",
   "welcome.help.play.text":
     "CHƠI mở chế độ trên thanh phía trên nó. Đấu nhanh tìm người chơi khác, hoặc mời bạn đấu bot tập nếu chưa có ai.",

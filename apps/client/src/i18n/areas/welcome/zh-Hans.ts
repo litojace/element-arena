@@ -162,7 +162,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.bot.hint": "和简单人机打一场短局。移动、闪避、放技能。",
   "welcome.guide.raid.title": "击败 Cragmuff",
   "welcome.guide.raid.hint": "你的第一个首领。单刷也行：有一次自我复活。",
-  "welcome.guide.wear.title": "穿上第一份奖励",
+  "welcome.guide.wear.title": "装备第一份奖励",
   "welcome.guide.wear.hint": "Cragmuff 会送你一个登场动画。去衣橱穿上吧。",
   "welcome.guide.lead": "花几分钟看看游戏里都有啥。顺序随意，想跳就跳。",
   "welcome.guide.leadDone": "搞定啦：新手需要的都试过了。玩得开心！",
@@ -178,13 +178,13 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.progressToast": "新手指引 · 已完成 {count}/{total}",
   "welcome.tour.play.title": "点「开打」开始战斗",
   "welcome.tour.play.text":
-    "「开打」上方的栏选择玩什么：快速匹配、人机、私人房间、首领团本或练习。",
+    "「开打」里有全部模式，单人或组队：快速匹配、人机、房间、首领团本、Spire 和练习。",
   "welcome.tour.rail.title": "其他都在这里",
   "welcome.tour.rail.text":
-    "英雄（全部技能组和皮肤）、商店、团本、每日任务、段位和好友。锁会随等级提升解开。",
-  "welcome.tour.cards.title": "今日目标",
+    "英雄（全部技能组和皮肤）、商店、每日任务、段位和好友。锁会随等级提升解开。",
+  "welcome.tour.cards.title": "下一步",
   "welcome.tour.cards.text":
-    "你的下一步（新手指引，之后是赛季旅程）和今日任务。点卡片就能打开。",
+    "新手指引会告诉你下一步。之后点这颗星星打开赛季旅程；带 ×2 就是今天经验翻倍。",
   "welcome.tour.fighter.title": "你的英雄",
   "welcome.tour.fighter.text":
     "用箭头切换英雄。每位英雄都有自己的普通攻击、三个技能和一个大招。",
@@ -206,7 +206,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.help.basics.lead": "元素英雄之间的实时对战。核心玩法都在这里。",
   "welcome.help.win.title": "赢下对战",
   "welcome.help.win.text":
-    "一场对战是 {bestOf} 局制：先赢 {rounds} 局的一方获胜。每局最长 {minutes} 分钟。",
+    "单挑和 2v2 是 {bestOf} 局制：先赢 {rounds} 局的一方获胜。大乱斗是先赢 {rounds} 局者胜，打几局都行。每局最长 {minutes} 分钟。",
   "welcome.help.play.title": "点「开打」",
   "welcome.help.play.text":
     "「开打」会开始上方栏里的模式。快速匹配会帮你找其他玩家，没人时会提供练习人机。",

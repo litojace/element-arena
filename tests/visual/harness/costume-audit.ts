@@ -8,6 +8,11 @@ import { SKIN_ART } from "../../../apps/client/src/skins/skin-art";
 import { profilePartOrder } from "../../../apps/client/src/creature-profile";
 import type { CreaturePart } from "../../../apps/client/src/creature-design";
 import type { Facing } from "../../../apps/client/src/animation/controller";
+import {
+  HEADWEAR_VIEWS,
+  WORN_HATS,
+  headwearArt,
+} from "../../../scripts/skins/headwear-measure";
 
 const DIRS: Facing[] = ["down", "left", "right", "up"];
 /** Skins that dress the champion in a costume reaching past its outline. */
@@ -68,7 +73,13 @@ export function eyeArt(skins = costumeSkins()) {
       const over: CreaturePart[] =
         dir === "down"
           ? ["flame", "hat", "scarf"]
-          : [...new Set([...order.slice(order.indexOf("eyes") + 1), "hat", "scarf"])] as CreaturePart[];
+          : ([
+              ...new Set([
+                ...order.slice(order.indexOf("eyes") + 1),
+                "hat",
+                "scarf",
+              ]),
+            ] as CreaturePart[]);
       return {
         skin,
         dir,
@@ -77,5 +88,19 @@ export function eyeArt(skins = costumeSkins()) {
         wornOver: over.map((p) => worn(p, viewBox)),
       };
     });
+  });
+}
+
+/**
+ * Every skin and view that wears a hat (a piece marked `data-hat`: hatOn and
+ * coneOn in skins/head-fit.ts): the champion's skull, and each part drawn
+ * over it, to measure the scalp left bare above the hat.
+ */
+export function hatArt() {
+  return Object.entries(SKIN_ART).flatMap(([skin, art]) => {
+    const look = { skin, stage: art.stageAccessories?.length ? 3 : 1 };
+    return HEADWEAR_VIEWS.map((dir) =>
+      headwearArt(championOf(skin), look, dir, WORN_HATS),
+    ).filter((a) => a.over.some((o) => o.svg.includes("data-hat=")));
   });
 }

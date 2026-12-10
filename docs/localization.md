@@ -99,7 +99,10 @@ auto-phrase`), Korean at spaces (`keep-all`), as their readers expect
   read at 11–15 px. Chinese, Japanese and Korean use the phone's own fonts
   (`themes/poster/fonts.css`), chosen by `lang`, with a heavy cut under
   headings so a CJK title is as bold as an Anton one. Nothing is downloaded
-  for them.
+  for them. Every other letter, in every language, is in Poster's own
+  fonts: the language specs check it on each screen (`expectMarksWhole`
+  runs `tests/visual/font-fallback.ts`; docs/ui-themes.md, "Fonts: no
+  fallback").
 - **Vietnamese marks need room above the line.** A capital with two marks
   reaches about 1.2 em over its baseline, so a one-line box that cuts its
   overflow (for its "…") at a line-height near 1 cuts them off ("CHẶNG KẾ
@@ -108,7 +111,9 @@ auto-phrase`), Korean at spaces (`keep-all`), as their readers expect
   `themes/poster/vietnamese.css` under `:lang(vi)`). The language specs run
   `expectMarksWhole` (`tests/visual/marks-cut.ts`) on each Vietnamese
   screen: it finds a cut mark by its pixels, which `scrollHeight` never
-  sees.
+  sees. Ink on the edge of a neighbour's letters doesn't count: CI's
+  Chromium can draw a heading's letter one pixel aside while the box under
+  it is lifted (`tests/visual/marks-cut.spec.ts` checks the check).
 - **Room**: Spanish and Vietnamese run about a third longer than English,
   Japanese katakana words long too. Settings' buttons are one width (9.25em):
   a label must fit it. Look at every language at 667×375 before merging
@@ -209,7 +214,7 @@ What English lines must stay word for word (owner, 4 Dec 2026):
 Xưng "bạn", nói về đội ngũ là "tụi mình". Thân thiện, lầy nhẹ, dễ thương:
 _nè, nha, luôn, xíu, hổng, chill, xịn, full topping, cực cháy_. Nút ngắn:
 Mở, Thêm, Đăng xuất. Từ game giữ nguyên khi người chơi Việt quen dùng:
-Game, raid, Open beta, fps. Không viết tắt kiểu chat (k, dc, ko) trong
+Game, raid, fps. Không viết tắt kiểu chat (k, dc, ko) trong
 giao diện.
 
 ### Español (es)

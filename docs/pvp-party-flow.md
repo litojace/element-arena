@@ -65,15 +65,17 @@ Stars): it is the lasting unit and rooms come and go under it.
   state (`room`). Members on the Lobby follow it at once; a member in
   another room follows between matches (lobby or results, never during a
   fight). A member who steps out of the party's room stays in the party
-  and gets **Rejoin room** on the party bar (PLAY does the same) instead of
-  being pulled back in. When the leader leaves the room, the party stays
+  and gets **Rejoin room** in PLAY's place (gold, the room's mode under it)
+  instead of being pulled back in. Before the leader opens a room, a member
+  sees a status card there instead of PLAY: "<leader> is picking a mode"
+  (owner, 6 Dec). When the leader leaves the room, the party stays
   together with no room until the leader opens the next one.
 - **A room invitation makes a party.** Joining a room through a friend's
   invitation puts you in that friend's party, so going back to the Lobby
   keeps you together. Joining by a code alone does not.
 - **Invite buttons tell the truth.** The party state lists its open
   invitations, and the client remembers room invitations for their 90 s;
-  every Invite button (Friends, Invite a friend, Raids, the Plaza) says
+  every Invite button (Friends, Invite a friend, the Plaza) says
   **Invited** until the friend answers or it lapses, and **In party** /
   **In your room** once they are with you. A Decline (party or room)
   reaches the sender, whose button can then be used again.
@@ -84,14 +86,17 @@ Stars): it is the lasting unit and rooms come and go under it.
   each named under their fighter; you are "You" (a tap on your seat opens
   Fighters). One **+ Invite** stands at the open end of the row until the
   party is full; alone, it stands beside your fighter. Anyone in the party
-  may use it. Every fighter stands in a soft light ring round its shadow
-  (owner, 5 Dec), one size for all in a row. Fighters stand apart, each
+  may use it. Every fighter stands on a two-tone shadow with crisp edges, no ring round it
+  (owner, 5 Dec), one size for all in a row; the + Invite's spot has the
+  same shadow, fainter. The party bar sits in the stage's bottom-left
+  corner on PLAY's row, and a friend who joins arrives with their
+  entrance. Fighters stand apart, each
   place 0.92 of its frame (`--place` in `lobby-party.css`), so skins and
   effects don't run into a neighbour's; the row keeps some air at its
   ends, and the fighters grow smaller before it gets crowded.
 - **The menus fold aside for the party.** With friends on the stage the
   rail folds to its icons, its ink slab with it to a narrow strip that
-  hugs them (owner, 5 Dec), the cards to square tabs (Journey, the Spire,
+  hugs them (owner, 5 Dec), the cards to square tabs (Journey,
   Missions), the nameplate goes (each name
   stands under its fighter) and the mode sits beside PLAY. A tap on the
   folded rail or a tab opens the whole panel over the stage at once, with
@@ -161,6 +166,40 @@ No database migration: parties stay in the server's memory. Tests:
 `tests/multiplayer/party.test.ts` (drop and return, the party's room,
 room invitation → party, Decline) and `tests/visual/lobby.spec.ts`
 (member's stage, Rejoin, Invited / In party).
+
+## PLAY follows the party (6 Dec 2026)
+
+The owner approved reordering the way from the Lobby into a match the
+way big team games do it (Brawl Stars, Pokémon Unite): the party lives in
+the Lobby, and PLAY follows it ([play-modes.md](play-modes.md)).
+
+- **PLAY has a Solo | Party switch** and opens on Party while you are in a
+  party, Solo while you are alone. No question first.
+- **Party lists what a party plays:** Duel, 2v2, Free-for-all, Roulette,
+  Raids, the Spire and Rooms. A size a mode can't take says so on its card
+  ("Needs a party of 4"). Alone on Party: a gold **Invite friends** opens the
+  invite list, so building a party starts from PLAY too.
+- **Solo in a party** shows one line and a red **Leave party**, asked first
+  (your friends stay together). No greyed "Solo only" tiles.
+- **Raids and the Spire invite nobody any more.** Their pages lost the
+  friends list and the "+ Invite" seats: a short Solo or Party panel says
+  who plays and the rules that differ (a solo self-revive, none at ★★★ or
+  against an Ascendant; in a party the leader starts and everyone follows,
+  and a fallen raider is revived by standing close). Friends are invited
+  from PLAY's Party tab or the Lobby's + Invite.
+- **A solo start asks once, with the tips.** Start raid or Climb solo opens
+  one confirm holding the boss's (or the Spire's) briefing tips and the
+  revive rule; Start goes straight into the fight: that run's briefing only
+  shows the arena loading and readies itself (`soloBriefing` in `main.ts`).
+  A party start keeps its "I'm ready" step, so nobody is dragged in
+  unready.
+
+- **A party of two (or three) plays 2v2** (phase 2): the leader's 2v2 room
+  is made with `fill: true`, the party stays on one side, and once everyone
+  is ready Hard bots take the other seats. A bot match: unranked, paid as one.
+- **A party open to everyone** (phase 2): the leader lists it in Rooms with
+  its plan; anyone joins it, in the Lobby, and plays when the leader presses
+  PLAY ([rooms.md](rooms.md), "Parties open to everyone").
 
 ## PvP frame-time and jitter changes
 

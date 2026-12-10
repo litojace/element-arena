@@ -170,6 +170,12 @@ export function simulateCorrections(o: {
    */
   hitLead?: "estimate" | "lead";
   /**
+   * The drawn timeline as before 8 Dec 2026: each snapshot left the lead as
+   * it was (it never took back what the server's clock had moved on), so it
+   * sat about 85 ms past your own fighter (`timelineAhead`).
+   */
+  oldLead?: boolean;
+  /**
    * A raid on this boss instead of a duel: you and `humans - 1` more
    * raiders (they stand still) against the boss's own attacks. The boss is
    * held in each chapter for a third of the run, then taken to the next.
@@ -269,6 +275,12 @@ export function simulateCorrections(o: {
   const hitAck = new Map<number, number>();
   const hits: HitGap[] = [];
   let serverEvent = 0;
+  // Your timeline as drawn (LocalTimeline.lead: shots, wind-ups and zone
+  // timers are drawn at the snapshot's time plus it) against where your own
+  // fighter is drawn: at the moment the server runs your newest input.
+  const ranAt = new Map<number, number>();
+  let ranTo = 0;
+  const drawnAt: { seq: number; time: number; lead: number }[] = [];
   const frameMs = 1000 / (o.fps ?? 60);
   for (let now = 0; now < seconds * 1000; now += frameMs) {
     const serverMs = 1000 / (o.serverHz ?? RULES.tick);
@@ -296,6 +308,8 @@ export function simulateCorrections(o: {
       }
       if (o.fullUlt) bot.ult = RULES.ultMax;
       arena.tick();
+      // The moment (on the server's clock) each of your inputs was run.
+      for (; ranTo < me.ack; ranTo++) ranAt.set(ranTo + 1, arena.time);
       for (const e of arena.events)
         if (e.id > serverEvent) {
           serverEvent = e.id;
@@ -325,7 +339,17 @@ export function simulateCorrections(o: {
         state.time,
       );
       held = server.held ?? 0;
-      timeline.snapshot(Math.max(0, pending.length - held), now);
+      // OLD_LEAD=1: the timeline as before 8 Dec 2026 (it was not told the
+      // snapshot's time, and never took back what the server's clock moved).
+      if (o.oldLead)
+        (
+          timeline as unknown as { receivedAt: number; time?: number }
+        ).receivedAt = now;
+      timeline.snapshot(
+        Math.max(0, pending.length - held),
+        now,
+        o.oldLead ? undefined : state.time,
+      );
       for (const { input, tick } of serverSteps(pending, held))
         step(input, state.time + tick / RULES.tick);
       for (const e of state.events) {
@@ -422,8 +446,31 @@ export function simulateCorrections(o: {
     drawnSelf.push({ t: now, x: drawn.x, y: drawn.y });
     if (drawnSelf.length > 150) drawnSelf.splice(0, 30);
     if (!shown.has(seq)) shown.set(seq, { x: drawn.x, y: drawn.y });
-    timeline.lead(now);
+    const drawnLead = timeline.lead(now);
+    if (now > 3000)
+      drawnAt.push({ seq, time: state.time + drawnLead, lead: drawnLead });
   }
+  // How far past your own fighter the timeline is drawn (ms): 0 is "a shot
+  // you see miss you is one the server sees miss you".
+  const ahead = drawnAt
+    .filter((f) => ranAt.has(f.seq))
+    .map((f) => (f.time - ranAt.get(f.seq)!) * 1000)
+    .sort((a, b) => a - b);
+  const at = (q: number) =>
+    ahead.length ? Math.round(ahead[Math.floor((ahead.length - 1) * q)]) : 0;
+  const timelineAhead = {
+    /** The lead as drawn, averaged (what the match reports call `lead`). */
+    drawn: drawnAt.length
+      ? Math.round(
+          (drawnAt.reduce((n, f) => n + f.lead, 0) / drawnAt.length) * 1000,
+        )
+      : 0,
+    mean: ahead.length
+      ? Math.round(ahead.reduce((n, v) => n + v, 0) / ahead.length)
+      : 0,
+    p5: at(0.05),
+    p95: at(0.95),
+  };
   // As the match reports' lead: pending inputs at a snapshot, plus the
   // snapshot's age on average (half a snapshot interval).
   const lead = snapshots
@@ -431,37 +478,39 @@ export function simulateCorrections(o: {
         ((pendingSum / snapshots) * 1000) / RULES.tick + 500 / RULES.snapshot,
       )
     : 0;
-  return { seconds, snapshots, corrections, lead, hits };
+  return { seconds, snapshots, corrections, lead, hits, timelineAhead };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const [secs, lat, mine, theirs] = process.argv.slice(2);
-  const { seconds, snapshots, corrections, lead, hits } = simulateCorrections({
-    seconds: Number(secs ?? 120),
-    latency: Number(lat ?? 33),
-    me: (mine as CharacterId) ?? "tidefin",
-    bot: (theirs as CharacterId) ?? "cindrake",
-    noBot: process.env.NO_BOT === "1",
-    noSkill: process.env.NO_SKILL === "1",
-    noBasic: process.env.NO_BASIC === "1",
-    noCarry: process.env.NO_CARRY === "1",
-    level: (process.env.BOT_LEVEL as BotDifficulty | undefined) ?? "normal",
-    fps: Number(process.env.FPS ?? 60),
-    seed: Number(process.env.SEED ?? 11),
-    jitter: Number(process.env.JITTER ?? 4),
-    stallChance: Number(process.env.STALL_CHANCE ?? 0),
-    stallMs: Number(process.env.STALL_MS ?? 0),
-    mode: process.env.MODE === "ffa" ? "ffa" : "duel",
-    bots: Number(process.env.BOTS ?? 1),
-    arena: (process.env.ARENA as ArenaId | undefined) || undefined,
-    serverHz: Number(process.env.SERVER_HZ ?? RULES.tick),
-    hitLead: process.env.HIT_LEAD === "lead" ? "lead" : "estimate",
-    raid: (process.env.RAID as RaidBossId | undefined) || undefined,
-    variant: (process.env.VARIANT as RaidVariant | undefined) || undefined,
-    humans: Number(process.env.HUMANS ?? 2),
-    rites: process.env.RITES ? process.env.RITES.split(",") : undefined,
-    noRaidCarry: process.env.NO_RAID_CARRY === "1",
-  });
+  const { seconds, snapshots, corrections, lead, hits, timelineAhead } =
+    simulateCorrections({
+      seconds: Number(secs ?? 120),
+      latency: Number(lat ?? 33),
+      me: (mine as CharacterId) ?? "tidefin",
+      bot: (theirs as CharacterId) ?? "cindrake",
+      noBot: process.env.NO_BOT === "1",
+      noSkill: process.env.NO_SKILL === "1",
+      noBasic: process.env.NO_BASIC === "1",
+      noCarry: process.env.NO_CARRY === "1",
+      level: (process.env.BOT_LEVEL as BotDifficulty | undefined) ?? "normal",
+      fps: Number(process.env.FPS ?? 60),
+      seed: Number(process.env.SEED ?? 11),
+      jitter: Number(process.env.JITTER ?? 4),
+      stallChance: Number(process.env.STALL_CHANCE ?? 0),
+      stallMs: Number(process.env.STALL_MS ?? 0),
+      mode: process.env.MODE === "ffa" ? "ffa" : "duel",
+      bots: Number(process.env.BOTS ?? 1),
+      arena: (process.env.ARENA as ArenaId | undefined) || undefined,
+      serverHz: Number(process.env.SERVER_HZ ?? RULES.tick),
+      hitLead: process.env.HIT_LEAD === "lead" ? "lead" : "estimate",
+      oldLead: process.env.OLD_LEAD === "1",
+      raid: (process.env.RAID as RaidBossId | undefined) || undefined,
+      variant: (process.env.VARIANT as RaidVariant | undefined) || undefined,
+      humans: Number(process.env.HUMANS ?? 2),
+      rites: process.env.RITES ? process.env.RITES.split(",") : undefined,
+      noRaidCarry: process.env.NO_RAID_CARRY === "1",
+    });
   const by = new Map<string, Correction[]>();
   for (const c of corrections) {
     const key = `${c.cause}${c.detail ? `: ${c.detail}` : ""}`;
@@ -470,6 +519,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   console.log(
     `${corrections.length} corrections over 4 px in ${seconds} s (${(corrections.length / (seconds / 60)).toFixed(1)}/min), ${snapshots} snapshots, lead ${lead} ms`,
+  );
+  console.log(
+    `your timeline is drawn ${timelineAhead.mean} ms past your own fighter (5th-95th percentile ${timelineAhead.p5} to ${timelineAhead.p95} ms); the lead as drawn averages ${timelineAhead.drawn} ms`,
   );
   for (const [key, list] of [...by].sort((a, b) => b[1].length - a[1].length)) {
     const px = list.map((c) => c.px).sort((a, b) => a - b);

@@ -98,9 +98,10 @@ test("a new player's first PLAY at 956x440 is one tap to an Easy bot, coached fo
     const page = await context.newPage();
     await newPlayer(page);
     const errors = await openHub(page);
-    const guide = (
-      await page.locator("#lobby-journey-card").innerText()
-    ).replace(/\s+/g, " ");
+    const guide = (await page.locator("#lobby-guide").innerText()).replace(
+      /\s+/g,
+      " ",
+    );
     console.log(`[first-match] guide card: "${guide}"`);
     await snap(page, info, "first-match-lobby-956");
     // PLAY, once: the client asks the server for a bot match at Easy.

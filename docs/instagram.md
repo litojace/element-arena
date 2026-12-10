@@ -8,11 +8,13 @@ Rules for everything posted (owner, 27 Nov): only the game's name, TussleTails (
 and the game's own art and characters. Never compare the game with another
 game or company, and never use their names or hashtags.
 
-**The open beta** (owner, 27 Nov): the web game is an open beta, a first
-taste before the App Store and Google Play apps, which will bring more
-champions, skins and features. So the posts:
+**Free in the browser, apps later** (owner, 27 Nov; the game left open
+beta on 8 Dec 2026, `docs/open-beta.md`): the web game is a first taste
+before the App Store and Google Play apps, which will bring more champions,
+skins and features. So the posts:
 
-- say "open beta", and that it's free in the browser now;
+- say it's free in the browser now (no longer "open beta": posts made
+  before 8 Dec said so, and stay as they went out);
 - say the iPhone and Android apps come later, with more, but never give a
   date or promise a particular champion, skin or feature. Since 2 Dec the
   iPhone app is in beta on TestFlight (owner: the public link works, 100
@@ -28,8 +30,8 @@ champions, skins and features. So the posts:
   anyone the beta's 100 places can't take, the game's own steps are under
   the gear (`apps/client/src/fullscreen-help.ts`).
 
-The game itself marks the web version BETA beside its name, never the store
-apps (#645; `docs/open-beta.md`).
+The game marked the web version BETA beside its name until 8 Dec 2026; the
+mark is gone (`docs/open-beta.md`).
 
 **Handoff (28 Nov):** [instagram-handoff.md](instagram-handoff.md) has where things stand and how to carry on from a new Claude account.
 
@@ -78,8 +80,9 @@ The first command records, in Poster:
   frame by frame on the page's own clock
   (about 6 minutes): standing, then each one's Entrance, Victory and
   Ultimate with their effects as the game draws them;
-- `music.spec.ts` renders the game's own hub music (the tune the Shop plays)
-  through the game's synth into `instagram-clips/music.wav`; `report.spec.ts`
+- `music.spec.ts` renders the game's Lobby music (the recording the Shop
+  plays, from its loudest stretch, at its level in the game) into
+  `instagram-clips/music.wav`; `report.spec.ts`
   captures the Menu for post 10.
 
 `make-reel.py`
@@ -109,6 +112,17 @@ shows, retake it, look at it, and ship it before its time. The pictures in
 `apps/site/social/` were last made at the commit that last changed them
 (`git log -1 -- apps/site/social/<file>`).
 
+**Always the latest information** (owner, 6 Dec: "từ giờ về sau nhớ dùng
+thông tin mới nhất"). Every number and name a picture or caption states
+(orb times, percentages, rounds, the ring, arena and champion names, counts)
+is checked against main as it is now (`packages/shared`, `apps/server`),
+never copied from an older picture, caption or this page. Where the game has
+the number, `make-posts.mjs` reads it from there (the How to play orb times
+come from `RULES`), and `tests/unit/instagram-plan.test.ts` checks the How
+to play caption's numbers against the rules. The 6 Dec retake had said the
+first orb comes at 12 s after #979 made it 8 s, and named three arenas by
+their old names.
+
 | Post                                                                 | Shows of the game                                                                                   | Retake with                                                                              |
 | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | 2 Duels, 5 Teams, 7 Free-for-all, 9 Spire, 11's cover and last slide | a real battle, whole screen: court, fighters, effects, HUD and touch controls                       | `battles.spec.ts`, then pick the frame again by eye                                      |
@@ -118,7 +132,6 @@ shows, retake it, look at it, and ship it before its time. The pictures in
 | 17 What's new (carousel and story)                                   | the Lobby in a den, Ranks → Cup, the Pets tab, a heritage figure from each set, the duel's ultimate | `update.spec.ts`, `heritage.spec.ts`, then `POSTS=0 NEWS=1 make-posts.mjs`               |
 | 19 Pets (carousel and story)                                         | the Shop's Pets tab (prices blurred), your pet following you in the Plaza                           | `update.spec.ts` (frame `plaza-pet-1`), then `POSTS=0 PETS=1 make-posts.mjs`             |
 | 20 Heritage sets (carousel and story)                                | one figure per Legendary heritage set in the fitting room, at its victory's peak                    | `heritage.spec.ts` (frames in `HERITAGE_SETS`), then `POSTS=0 HERITAGE=1 make-posts.mjs` |
-| 18 iPhone beta (post and story)                                      | the app icon over the duel                                                                          | `battles.spec.ts`, then `POSTS=0 BETA=1 make-posts.mjs`                                  |
 | 8 Skins (Reel)                                                       | the Shop's fitting room in Poster, the Mythical skins                                               | `skins.spec.ts`, `make-reel.py`                                                          |
 | 10 Found a bug?                                                      | Settings in Poster: the gear, the Help tab and Report a problem                                     | `report.spec.ts`, then `make-posts.mjs`                                                  |
 | 12 Plaza, 13 Friends                                                 | the Plaza (made-up players placed by world coordinates), the Friends sheet (made-up friends)        | `screens.spec.ts`, then pick the frame again by eye                                      |
@@ -181,7 +194,7 @@ hashtags; five works under either rule.
 
 **Post 8**: Post `08-skins-reel.mp4` as a **Reel**, with `08-skins-reel-cover.jpg` as
 its cover: the three skins' Entrance, Victory and Ultimate with their full
-effects, to the game's own hub music. The API can't add Instagram's music
+effects, to the game's Lobby music. The API can't add Instagram's music
 library, so the Reel carries its own sound; posted by hand, a track from
 the library may replace it (a Business account gets its commercially
 licensed part). `08-skins-feed.jpg` (the three at their
@@ -226,12 +239,49 @@ every day for two weeks:
 | Thu 17 Dec, 5:40 PM | 8. The Shop (Reel)                    |
 | Fri 18 Dec, 5:40 PM | 12. The Plaza                         |
 | Sat 19 Dec, 5:40 PM | 9. The Spire                          |
+| Sun 20 Dec, 5:40 PM | 25. Duel: Sunbara v Cindrake (Reel)   |
+| Mon 21 Dec, 5:40 PM | 24. Skin showcase (Reel)              |
+
+**Post 24, the skin showcase Reel** (owner, 9 to 10 Dec): one skin from
+each set on the champion it suits best (Riptide Ranger, Phoenix Prince,
+Ghost Ship Wisp, Mariachi, Hotaru, Lady Liberty, Chim Lạc Đông Sơn and the
+Mythical Rimebane), each turned slowly front, side, back and round in the
+Shop's fitting room, then its Entrance or Victory; Rimebane ends on its
+Ultimate. Recorded by `showcase.spec.ts` (`MUSIC_SECONDS=46` for
+`music.spec.ts`), cut by `make-showcase.py`, which sets Vietnamese words in
+Oswald's latin and vietnamese halves and stops on any missing letter. Before
+it goes out again, look at every skin's side and back frames: a hat must sit
+on the head in every view (CLAUDE.md, "Designing skins").
+
+**Post 25, a whole duel** (owner, 10 Dec: "t thấy trận 1v1 của cindrake hay vì ko ai
+ngờ tướng buff máu thuần lại thắng tướng dame cao như cindrake"; "ok caption với giờ
+đăng"). Sunbara (Light, Support) beats Cindrake (Fire, Burst damage fighter) 3–2 on
+Neon Rooftop after trailing 1–2, filmed start to finish as a spectator on a
+16:9 phone held sideways, the whole court and nothing else in view
+(`scripts/pvp-video/`, `SPECTATE=1 WHOLE_COURT=1 SE=1 VIEWPORT=782x440`): no
+YOU anywhere, neutral breaks and result, one camera view for all 3,706
+frames. Its cover (`25-duel-reel-cover.jpg`, also its story) is the two
+champions' selection art and "BET ON THE HEALER?", drawn in Chromium and
+checked for font fallback; it gives the result away no more than the
+caption does.
+
+**Whole matches as Reels, postponed** (8 Dec). Three PvP matches filmed
+start to finish in the phone view (`scripts/pvp-video/`) were scheduled
+for Wed 9, Sun 13 and Mon 21 Dec (#1101), then held back (the owner, 8 Dec,
+about 2:30 PM PT: "ok làm theo (a), hoãn cả 3 Reel"): the camera followed
+one fighter and missed the others' fights, and the filmed fighter, marked
+YOU, always won. They come back refilmed as a spectator (no YOU, the camera
+on the fights), once the owner approves them; the 05-teams and
+07-free-for-all stills keep their evenings meanwhile. Meta took the
+first cut's files as they were (1:47 to 2:47, 47 to 77 MB, `publish.mjs
+check`), and `publish.mjs` waits up to 20 minutes for a Reel.
 
 Each post's story goes up at 11:40 AM PT the next day. Post 11 (Play it
 like an app) is dropped for good (owner, 4 Dec): the iPhone beta on
-TestFlight (post 18) replaces it. Its code (`HOWTO=1`, `phone-howto.py`,
-`scripts/instagram/phone/`) is left only because post 18 and How to play
-reuse its battle frames.
+TestFlight (post 18) replaces it. Its pictures, its scrubbed iPhone
+crops (`scripts/instagram/phone/`), `phone-howto.py` and the `HOWTO=1` and
+`BETA=1` makers were removed on 6 Dec, after post 18 and its story went out
+(outdated: the old name on the icon).
 
 **The 4 Dec update** (owner via the coordinator, 4 Dec: "update the posts
 so they reflect the game's changes and promote the new features"): post 17
@@ -248,6 +298,23 @@ title Weekend Champion is on main already). Never coin or shard amounts.
 The first plan (30 Nov to 16 Dec, as Element Arena) went out until 2 Dec
 and is archived on the account.
 
+**Reposting with new pictures** (owner, 6 Dec: the six posts then live
+showed the old PLAY button and art from before the thinner outlines;
+"archive them all and post them again with new pictures"). A posted
+picture can't be edited, and the API can't archive (it can delete since
+Dec 2025, but a deletion can't be undone and the owner asked to archive),
+so the owner archives the old copies by hand in the app. In plan.json the
+original keeps its entry with `replacedBy` (never posted again) and its
+repost is a new item with `repostOf`, the same caption (outdated lines cut)
+and the retaken pictures under the same file names. `publish.mjs` holds a
+repost while its original still shows on the account (archived posts drop
+out of the API's media list), so the grid never shows both, then posts it
+at the next run, up to 7 days late. Likes and comments stay on the archived
+copies. The 6 Dec reposts: Mon 7 Dec 5:30 PM PT welcome, duels and How to
+play; Tue 8 Dec 5:30 PM PT What's new (its story moved to 5:35 PM that day,
+after it). The owner kept the roster and iPhone beta posts (6 Dec, 9:35 PM
+PT: "important"), so theirs were cancelled.
+
 Post 17, What's new (owner, 2 Dec: "there are new features"): the 1 Dec
 update (#811 Plaza gift boxes, #813 Void Shards, Golden Hour, win-streak
 bounties and mastery rewards, #809 friendlier townsfolk), at lunchtime on
@@ -258,7 +325,8 @@ Post 16, How to play (owner, 1 Dec: controls, how to use skills, basic
 tactics, where health and energy come from in each mode), goes out at
 lunchtime on 2 Dec, beside the evening's raid post, so the players launch
 week brings find it early. Every number on it is the game's (RULES,
-ORB_SPOTS, RING, EX, TEAMUP, ELEMENT_GIFTS, the arenas' tips).
+ORB_SPOTS, RING, EX, TEAMUP, ELEMENT_GIFTS, the arenas' tips); the orb
+times are read from RULES, since a match's first orb moved to 8 s (#979).
 
 Added 1 Dec (owner: "the game has a few new updates"): 14 and 15 spotlight
 the champions the 30 Nov update changed (Terradon reworked, #787; Sunbara
@@ -269,6 +337,13 @@ Week 4: read Insights (Professional dashboard) for which post reached the
 most people, and make more like it: the next champion spotlights, the other
 six raid bosses (their art is in `apps/client/src/art/raid-splash/`), and
 the first short Reels from the battle captures.
+
+**Match Reels are filmed in the phone view only** (owner, 8 Dec: "ko còn
+quay bằng desktop nữa"): a duel, a 2v2 or a free-for-all is recorded as a
+phone held sideways shows it, the game's own follow camera, without the
+joystick and skill buttons, cut tight round the fight
+(`scripts/pvp-video/README.md`, "Match Reels"). No desktop or wide
+recording goes into a Reel.
 
 ### Scheduling, free
 
@@ -302,8 +377,7 @@ The owner is busy and handed the posting to Claude sessions: "có chứ"
 - **"Dừng" (stop)** from the owner stops all posting and replies at once.
 
 Comments, checked three times a day: thank people, answer the usual
-questions (where to play: the link in bio; free: yes, in the browser, an
-open beta; the phone apps: later, with more champions, skins and features;
+questions (where to play: the link in bio; free: yes, in the browser; the phone apps: later, with more champions, skins and features;
 on iPhone: the TestFlight beta, from the link in bio; on Android: Chrome's
 ⋮ menu, then Install app; fullscreen otherwise: the gear's own steps), and
 hide spam, scams and abuse. Never promise a date, a prize or a feature.

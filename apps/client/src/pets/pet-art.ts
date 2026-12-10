@@ -9,7 +9,9 @@
  * species and sit on its own anchors (the head's top, the neck, the back
  * or the shell).
  */
+import { outlined, PET_LINE_MAX } from "../art-outline";
 import {
+  PETS,
   PET_SKIN_BY_ID,
   type PetAccessory,
   type PetMotif,
@@ -632,6 +634,32 @@ function leafGarland(
   );
 }
 
+/**
+ * One side of a bee's wings (bee-wings), rooted at (x, y) on its upper
+ * back: a big teardrop wing rising up and out, a small one tucked under
+ * it from the same root, see-through in its trim with a vein each. `d`:
+ * -1 its left, 1 its right; `turn`: degrees more (a side view's tilt).
+ */
+function beeWing(p: Paint, x: number, y: number, d: number, turn = 0) {
+  const big = d * 38 + turn,
+    small = d * 72 + turn;
+  const wing = (rx: number, ry: number, r: number, o: number) =>
+    `<g transform="translate(${x} ${y}) rotate(${r})">` +
+    `<path d="M0 0 C ${-ry} ${-rx * 0.5} ${-ry * 0.9} ${-rx * 1.7} 0 ${-rx * 2} C ${ry * 0.9} ${-rx * 1.7} ${ry} ${-rx * 0.5} 0 0 Z" fill="${p.c.trim}" fill-opacity="${o}" stroke="${p.line}" stroke-width="1.2" stroke-linejoin="round"/>` +
+    `<path d="M0 -1.5 Q ${ry * 0.2} ${-rx} 0 ${-rx * 1.75}" stroke="${p.line}" stroke-width=".7" fill="none" opacity=".45"/>` +
+    `</g>`;
+  return wing(7, 6.6, small, 0.62) + wing(11, 8.6, big, 0.74);
+}
+/** A bee's stripes: two thin, soft bands low on its belly, curved to it. */
+function beeStripes(p: Paint, view: "front" | "side") {
+  const ink = mix(p.c.accent, p.c.body, 0.12);
+  const bands =
+    view === "side"
+      ? "M36 74.5 Q 51 78.8 67 73.5 M40 80.6 Q 51 83.8 63 80"
+      : "M35 74 Q 50 78.4 65 74 M39 80.2 Q 50 83.6 61 80.2";
+  return `<path d="${bands}" fill="none" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>`;
+}
+
 const ACCESSORIES: Record<PetAccessory, AccDraw> = {
   /* ---- Sproutling ---- */
   "flower-crown": (p, { head: h }) => {
@@ -684,15 +712,14 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
   }),
   // "Wears the first drop of the day": a dewdrop on its leaf.
   "dew-pendant": (p) => ({ front: dewOnLeaf(p, "front") }),
+  // A bee's pair of wings, set high on its back and rising behind it: on
+  // each side a big wing over a small one, one shape from every view (owner,
+  // 6 Dec: four wings at its four corners looked odd). Its stripes lie low
+  // on its belly, thin, soft and curved to its roundness, clear of its face,
+  // blush, mouth and arms (they crossed them).
   "bee-wings": (p, { back: b }) => ({
-    back: [-1, 1]
-      .map(
-        (d) =>
-          `<ellipse cx="${b.x + d * 26}" cy="${b.y - 10}" rx="13" ry="8.5" fill="${p.c.trim}" opacity=".75" stroke="${p.line}" stroke-width="1.3" transform="rotate(${d * -28} ${b.x + d * 26} ${b.y - 10})"/>` +
-          `<ellipse cx="${b.x + d * 24}" cy="${b.y + 2}" rx="8" ry="5.5" fill="${p.c.trim}" opacity=".6" stroke="${p.line}" stroke-width="1.2" transform="rotate(${d * 20} ${b.x + d * 24} ${b.y + 2})"/>`,
-      )
-      .join(""),
-    front: `<path d="M37.4 76.2 Q 50 79.2 62.6 76.2 M34 68.6 Q 50 72.6 66 68.6" fill="none" stroke="${p.c.accent}" stroke-width="3" stroke-linecap="round" opacity=".85"/>`,
+    back: [-1, 1].map((d) => beeWing(p, b.x + d * 15, b.y - 15, d)).join(""),
+    front: beeStripes(p, "front"),
   }),
   "lotus-crown": (p, { head: h }) => {
     // Petals in its trim round a golden heart; on a dark trim (a brown
@@ -1318,17 +1345,12 @@ const ACC_TURNED: Partial<
 
   /* ---- on the back ---- */
   "bee-wings": {
-    side: (p, { back: b }) => {
-      const wing = (dx: number, dy: number, r: number, k: number) =>
-        `<ellipse cx="${b.x + dx}" cy="${b.y + dy}" rx="${13 * k}" ry="${8 * k}" fill="${p.c.trim}" opacity=".75" stroke="${p.line}" stroke-width="1.3" transform="rotate(${r} ${b.x + dx} ${b.y + dy})"/>`;
-      return {
-        back: wing(10, -17, -58, 0.9) + wing(14, -4, -12, 0.6),
-        front:
-          wing(5, -13, -40, 1) +
-          wing(9, -1, 8, 0.65) +
-          `<path d="M29.8 68.4 Q 50 73.2 71.5 66.8 M33.8 77 Q 50 81.4 69 74.6" fill="none" stroke="${p.c.accent}" stroke-width="3" stroke-linecap="round" opacity=".85"/>`,
-      };
-    },
+    // From the side: the far pair behind its back, the near pair over it,
+    // both rising from its shoulders.
+    side: (p, { back: b }) => ({
+      back: beeWing(p, b.x + 4, b.y - 15, 1, -18),
+      front: beeWing(p, b.x - 1, b.y - 14, 1, 6) + beeStripes(p, "side"),
+    }),
     back: (p, s) => {
       const { back, front } = ACCESSORIES["bee-wings"](p, s);
       return {
@@ -1545,15 +1567,30 @@ function accessoryIn(
  * The skin's particles in the Shop (CSS moves them: pets.css). Each is a
  * small shape around the pet; the battle draws its own (pet-follow.ts).
  */
+/** Where a skin's particles show round it (art units), in turn. */
+export const PET_PARTICLE_SPOTS: readonly (readonly [number, number])[] = [
+  [18, 40],
+  [82, 34],
+  [24, 70],
+  [78, 64],
+  [50, 18],
+];
+/** How many particles a skin with an effect shows. */
+export const petParticleCount = (skin: PetSkin) =>
+  skin.effect ? (skin.rarity === "epic" ? 4 : 5) : 0;
+/**
+ * One particle's picture alone, centred on (0, 0) within ±6 units (pets/
+ * pet-fx.ts paints it for the canvases), or none for a skin without one.
+ */
+export function petParticleSvg(skin: PetSkin, i: number) {
+  if (!skin.effect) return "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 12 12">${particleShape(skin.effect, skin.colors, i)}</svg>`;
+}
 function particle(effect: PetEffect, c: PetColors, i: number) {
-  const spots = [
-    [18, 40],
-    [82, 34],
-    [24, 70],
-    [78, 64],
-    [50, 18],
-  ];
-  const [x, y] = spots[i % spots.length];
+  const [x, y] = PET_PARTICLE_SPOTS[i % PET_PARTICLE_SPOTS.length];
+  return `<g class="pet-particle" style="--i:${i}" transform="translate(${x} ${y})"><g>${particleShape(effect, c, i)}</g></g>`;
+}
+function particleShape(effect: PetEffect, c: PetColors, i: number) {
   const tone = i % 2 ? c.trim : light(c.accent, 0.3);
   const shape = (() => {
     switch (effect) {
@@ -1577,7 +1614,7 @@ function particle(effect: PetEffect, c: PetColors, i: number) {
         return `<path d="M-1 2 V-4 L3 -5 V0" stroke="${tone}" stroke-width="1.4" fill="none"/><circle cx="-2.4" cy="2.2" r="1.8" fill="${tone}"/>`;
     }
   })();
-  return `<g class="pet-particle" style="--i:${i}" transform="translate(${x} ${y})"><g>${shape}</g></g>`;
+  return shape ?? "";
 }
 
 /* ---------------------------------------------------------------- the svg */
@@ -2165,55 +2202,86 @@ export function petLayers(
 ${bodyDefs(c, id)}
 <radialGradient id="${id("glow")}"><stop offset="0" stop-color="${skin.glow ?? c.trim}" stop-opacity=".75"/><stop offset="1" stop-color="${skin.glow ?? c.trim}" stop-opacity="0"/></radialGradient>
 </defs>`;
-  return { defs, layers };
+  // Its feet on the ground (y 92), whatever its drawing's own feet say.
+  const drop = PET_STAND_DROP[skin.species];
+  return {
+    defs,
+    layers: layers.map(([name, svg]) => {
+      // Lines at the weight the game draws them (art-outline.ts).
+      const lined = outlined(svg, PET_LINE_MAX);
+      return [
+        name,
+        drop ? `<g transform="translate(0 ${drop})">${lined}</g>` : lined,
+      ] as (typeof layers)[number];
+    }),
+  };
 }
 
 /**
- * How far above its feet a Shellkin's shadow is centred, as a share of the
- * shadow's depth (owner, 5 Dec: centred on its feet, half of it lay out in
- * front of them, "hơi xa chân", not where a body standing there casts it).
- * Its shell sits over the ground behind its front feet, so the shadow lies
- * under the shell, its feet stand in it and only its rim shows past the
- * toes; the shell hides the rest.
+ * How far each species' drawing is moved down to stand on the ground (art
+ * units; the ground at y 92). Sproutling's drawn feet end at 89.5, so it
+ * stood 2.5 units over its shadow everywhere, a gap the owner saw (6 Dec);
+ * Quillpup's end at 93.25 and Shellkin's at 91.5, on it. Its skeleton
+ * moves with it (pet-rig.ts skeletonFor).
  */
-export const SHELLKIN_SHADOW_UP = 0.7;
+export const PET_STAND_DROP: Record<PetSpecies, number> = {
+  sproutling: 2.5,
+  quillpup: 0,
+  shellkin: 0,
+};
+
 /**
- * A Shellkin's shadow in each view, in the art's units (100 to its box),
- * the art facing its own way (left): as wide as its shell stands, centred
- * under it (owner, 5 Dec 2026: "chỉnh bóng rùa cho hợp lý với kích cỡ của
- * nó"). Measured from its drawings: its shell's foot spans 12.5–87.5 from
- * the front and back, 17–89 three-quarters, and 24.5–97.75 from the side
- * (its head reaches out in front, its shell sits back), where the old
- * shadow, 66 wide and centred, was narrower than the shell and slid out
- * behind it. Each picture keeps its own depth for the shadow (the Plaza's
- * ground is seen more from above than a match's).
+ * A Shellkin's shadow is its shell's on the floor, the same shape in every
+ * place a pet stands (owner, 5 Dec 2026: the Lobby's "B4", then "dùng chung
+ * cho tiện" for the Plaza, the Shop and matches): a little wider than the
+ * shell (90 of its 100 art units from the front, against the shell's foot of
+ * about 78), 4 wide to 1 deep as a low, wide dome casts, its feet inside it
+ * and its front edge a few units in front of them, so the shell reads as
+ * shading the floor round it. Its own depth, not each place's ground depth:
+ * a match's ground is seen nearly from above, and a shadow that deep rose
+ * behind the shell, over its top.
  */
-export const SHELLKIN_SHADOW: Record<
-  PetView,
-  { cx: number; rx: number; up: number }
-> = {
-  front: { cx: 0, rx: 40, up: SHELLKIN_SHADOW_UP },
-  front3q: { cx: 3, rx: 38.5, up: SHELLKIN_SHADOW_UP },
-  side: { cx: 10, rx: 40, up: SHELLKIN_SHADOW_UP },
-  back3q: { cx: 4, rx: 38, up: SHELLKIN_SHADOW_UP },
-  back: { cx: 0, rx: 40, up: SHELLKIN_SHADOW_UP },
+export const SHELLKIN_SHADOW_ASPECT = 4;
+/** How far its shadow reaches in front of its feet (art units, past the ground at 92). */
+export const SHELLKIN_SHADOW_FRONT = 5;
+/**
+ * Its centre's offset from the box's middle (the art facing its own way,
+ * left) and its half width, in each view, by its shell: the shell's foot
+ * spans 12.5–87.5 from the front and back, 17–89 three-quarters and
+ * 24.5–97.75 from the side (its head reaches out in front, its shell sits
+ * back), and the shadow is 1.2 times that, as the Lobby's.
+ */
+export const SHELLKIN_SHADOW: Record<PetView, { cx: number; rx: number }> = {
+  front: { cx: 0, rx: 45 },
+  front3q: { cx: 3, rx: 43.5 },
+  side: { cx: 10, rx: 45 },
+  back3q: { cx: 4, rx: 43 },
+  back: { cx: 0, rx: 45 },
 };
 /**
- * A pet's shadow in a view (art units, its centre's offset from the box's
- * middle with the art facing left, and its half width): a Shellkin's by its
- * shell (SHELLKIN_SHADOW); the others' the size each picture always gave.
+ * A pet's shadow in a view: a Shellkin's by its shell (SHELLKIN_SHADOW,
+ * its half depth and how far it reaches past its feet); null
+ * for the others, whose shadow each picture draws as always.
  */
 export function petShadowSpan(skin: PetSkin, view: PetView = "front") {
-  return skin.species === "shellkin" ? SHELLKIN_SHADOW[view] : null;
+  return skin.species === "shellkin"
+    ? {
+        ...SHELLKIN_SHADOW[view],
+        /** Its half depth (art units). */
+        ry: (SHELLKIN_SHADOW[view].rx * 2) / SHELLKIN_SHADOW_ASPECT / 2,
+        front: SHELLKIN_SHADOW_FRONT,
+      }
+    : null;
 }
 
 /** The svg's shadow under its feet (pets/pet-paint.ts parts have none). */
 function petShadowEllipse(skin: PetSkin, view: PetView) {
   const span = petShadowSpan(skin, view);
   const rx = span?.rx ?? 24;
-  // As deep for its width as the others' (24 wide, 4.5 deep).
-  const ry = span ? Math.round(rx * 0.19 * 10) / 10 : 4.5;
-  const cy = span ? Math.round((92 - ry * span.up) * 10) / 10 : 93;
+  // The others' 24 wide and 4.5 deep; a Shellkin's 4:1, its front edge
+  // just past its feet.
+  const ry = span ? span.ry : 4.5;
+  const cy = span ? Math.round((92 + span.front - ry) * 10) / 10 : 93;
   return `<ellipse class="pet-shadow" cx="${50 + (span?.cx ?? 0)}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#0a0c1c" opacity=".28"/>`;
 }
 
@@ -2230,7 +2298,7 @@ export function petSvg(skin: PetSkin, o: PetSvgOptions) {
   const fx =
     o.fx && skin.effect
       ? `<g class="pet-particles" aria-hidden="true">${Array.from(
-          { length: skin.rarity === "epic" ? 4 : 5 },
+          { length: petParticleCount(skin) },
           (_, i) => particle(skin.effect!, c, i),
         ).join("")}</g>`
       : "";
@@ -2241,6 +2309,7 @@ export function petSvg(skin: PetSkin, o: PetSvgOptions) {
     "pet-art",
     `pet-${skin.species}`,
     `pet-motion-${skin.motion}`,
+    PETS[skin.species]?.flies ? "pet-flies" : "",
     skin.shimmer ? "pet-shimmer" : "",
     o.className ?? "",
   ]

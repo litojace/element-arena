@@ -151,10 +151,14 @@ for (const size of SIZES)
       expect(tb.x + tb.w).toBeLessThanOrEqual(size.width - (inset?.right ?? 0));
       await snap(page, info, `ui-toast-${size.name}`);
 
-      // Countdowns follow the server's clock, not this machine's.
-      await expect(page.locator("#lobby-missions-card")).toContainText(
-        "New in 2 h 30 min",
-      );
+      // Countdowns follow the server's clock, not this machine's: the
+      // Missions sheet's (the Lobby has no Missions card since 9 Dec).
+      await toast.evaluate((el) => el.classList.remove("show"));
+      await page.locator('.lobby-rail [data-lobby-action="missions"]').click();
+      const missions = page.locator(".missions-sheet");
+      await expect(missions).toContainText("new in 2 h 30 min");
+      await page.keyboard.press("Escape");
+      await expect(missions).toHaveCount(0);
 
       // A full panel: inside the Lobby, right of the rail, under the HUD.
       await page.evaluate(async () => {
@@ -174,7 +178,7 @@ for (const size of SIZES)
       expect(
         await page.evaluate(() => {
           const b = document.querySelector<HTMLElement>(
-            '.lobby-rail [data-lobby-action="raids"]',
+            '.lobby-rail [data-lobby-action="friends"]',
           )!;
           const r = b.getBoundingClientRect();
           const hit = document.elementFromPoint(

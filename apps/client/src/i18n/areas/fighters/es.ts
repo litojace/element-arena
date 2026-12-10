@@ -402,8 +402,8 @@ const lines: Lines<typeof fighters> = {
   "fighters.confirm.after": "Después",
   "fighters.confirm.setSkins": "20% menos en las skins que aún no tienes.",
   "fighters.confirm.setPieces": "20% menos en las piezas que aún no tienes.",
-  "fighters.confirm.wear": "Ponérmelo ya",
-  "fighters.confirm.wearLook": "Ponerme este estilo ya",
+  "fighters.confirm.wear": "Equipar ya",
+  "fighters.confirm.wearLook": "Equipar este estilo ya",
   "fighters.confirm.testing": "Pruebas: comprar no gasta monedas.",
 
   "fighters.toast.failed": "Eso no funcionó. Inténtalo otra vez.",

@@ -26,14 +26,34 @@ async function boxes(page: Page) {
     add("rail", document.querySelector(".lobby-rail"));
     add("party", document.querySelector(".lobby-party"));
     add("nameplate", document.querySelector(".lobby-nameplate"));
-    document
-      .querySelectorAll(".lobby-card")
-      .forEach((c, i) => add(`card${i}`, c));
+    add("star", document.querySelector("#lobby-journey"));
+    add("fighterArt", document.querySelector("#lobby-fighter"));
+    add(
+      "inviteSeat",
+      document.querySelector("#lobby-invite:not([hidden]) .lobby-slot"),
+    );
+    add("guide", document.querySelector("#lobby-guide"));
     add("play", document.querySelector(".lobby-play"));
     add("chat", document.querySelector("#chat-button"));
     return out;
   });
 }
+/**
+ * Pairs that may share space: the drawn fighter and INVITE stand inside the
+ * party row, and the row's box reaches up under the Journey's star in the
+ * top-right corner only by its empty top-right cell (owner, 9 Dec: the
+ * fighter in the middle); the fighter and the INVITE themselves are still
+ * checked against the star.
+ */
+const inRow = (a: { name: string }, b: { name: string }) => {
+  const pair = [a.name, b.name].sort().join("|");
+  return [
+    "fighterArt|party",
+    "inviteSeat|party",
+    "fighterArt|inviteSeat",
+    "party|star",
+  ].includes(pair);
+};
 const overlap = (a: Box, b: Box) =>
   a.x < b.x + b.w - 1 &&
   b.x < a.x + a.w - 1 &&
@@ -91,7 +111,7 @@ for (const viewport of [
       const clashes = all.flatMap((a, i) =>
         all
           .slice(i + 1)
-          .filter((b) => overlap(a, b))
+          .filter((b) => overlap(a, b) && !inRow(a, b))
           .map((b) => `${a.name} × ${b.name}`),
       );
       expect(clashes).toEqual([]);
@@ -191,7 +211,7 @@ for (const size of SMALL)
       const clashes = everything.flatMap((a, i) =>
         everything
           .slice(i + 1)
-          .filter((b) => overlap(a, b))
+          .filter((b) => overlap(a, b) && !inRow(a, b))
           .map((b) => `${a.name} × ${b.name}`),
       );
       expect(clashes).toEqual([]);

@@ -81,7 +81,7 @@ const lines: Lines<typeof skills> = {
     "Un zarpazo aplastante: empuje enorme y un aturdimiento breve.",
   "skills.name.facet-guard": "Guardia Facetada",
   "skills.text.facet-guard":
-    "Lánzate hacia donde apuntas. Por 1.6 segundos, recibes la mitad del daño y reflejas el 20% de los disparos.",
+    "Lánzate hacia donde apuntas. Por 1.6 segundos, los disparos te hacen la mitad del daño y reflejas el 35%; los golpes de cerca, un 30% menos.",
   "skills.name.crystal-cage": "Jaula de Cristal",
   "skills.text.crystal-cage":
     "Un anillo de cristal se alza a tu alrededor por 2.5 segundos: nada lo cruza. Los enemigos dentro reciben daño y son atraídos.",
@@ -140,9 +140,9 @@ const lines: Lines<typeof skills> = {
   "skills.name.shell-ricochet": "Caparazón Rebote",
   "skills.text.shell-ricochet":
     "Sal disparado en tu caparazón hacia donde apuntas, rebotando en hasta 2 paredes y apartando enemigos.",
-  "skills.name.shell-up": "A la Concha",
+  "skills.name.shell-up": "Al Caparazón",
   "skills.text.shell-up":
-    "Métete en tu caparazón por 1.5 segundos (no te mueves): recibes 45% menos daño y te curas, luego sales de golpe empujando enemigos.",
+    "Métete en tu caparazón por 1.5 segundos (no te mueves): recibes 45% menos daño, devuelves el 40% de los disparos y te curas, luego sales de golpe empujando enemigos.",
   "skills.name.aftershock": "Réplica",
   "skills.text.aftershock":
     "El suelo a tu alrededor tiembla por 3 segundos: los enemigos que se mueven reciben daño y se ralentizan; un impulso o salto los aturde.",
@@ -508,7 +508,7 @@ const lines: Lines<typeof skills> = {
     "Caparazón Rebote rueda 19 m en vez de 15 m.",
   "skills.rite.terradon-thick-moss": "Musgo Grueso",
   "skills.rite.terradon-thick-moss.text":
-    "A la Concha recupera 27 de vida en vez de 21.",
+    "Al Caparazón recupera 27 de vida en vez de 21.",
   "skills.rite.terradon-wide-quake": "Sismo Amplio",
   "skills.rite.terradon-wide-quake.text": "Réplica llega 20% más lejos.",
   "skills.rite.terradon-heavy-swipe": "Barrido Pesado",

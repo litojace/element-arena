@@ -12,7 +12,10 @@ import {
   rigAnchors,
   rigAssets,
 } from "../../apps/client/src/animation/assets";
-import { ANIMATED_CRESTS } from "../../apps/client/src/creature-design";
+import {
+  ANIMATED_CRESTS,
+  SPINNING_WINGS,
+} from "../../apps/client/src/creature-design";
 import { rosterDetail, rosterGrid } from "./roster-markup";
 describe("cute proportions", () => {
   it("grows the face and shrinks the body while keeping the feet planted", () => {
@@ -59,9 +62,12 @@ describe("cute proportions", () => {
     for (const id of FIGHTER_IDS) {
       const assets = rigAssets(id);
       // 13 complete parts in 4 facings + 12 face expressions; no flattened
-      // frames. Champions with an animated crest add a hat layer (4 more).
+      // frames. Champions with an animated crest add a hat layer, those
+      // whose wings spin a back piece layer (4 more each).
       expect(assets).toHaveLength(partsFor(id).length * 4 + 12);
-      expect(partsFor(id).length).toBe(ANIMATED_CRESTS.has(id) ? 14 : 13);
+      expect(partsFor(id).length).toBe(
+        13 + +ANIMATED_CRESTS.has(id) + +SPINNING_WINGS.has(id),
+      );
       for (const a of assets) {
         expect(a.width, a.key).toBeGreaterThan(0);
         expect(a.height, a.key).toBeGreaterThan(0);

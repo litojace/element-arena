@@ -1,15 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
-import { box, inside, openLobby, snap } from "./helpers";
+import { box, inside, openLobby, snap, openRaidHall } from "./helpers";
 import { bossFraming } from "./raid-frames";
 import { clippedFrames } from "./ui-checks";
 import { RAID_REWARDS, raidPerksOf } from "../../packages/shared/src/raid";
-import {
-  ISLAND,
-  closeSpot,
-  inkOffset,
-  layoutProblems,
-  setInsets,
-} from "./ui-measure";
+import { ISLAND, inkOffset, layoutProblems, setInsets } from "./ui-measure";
 
 // UI remodel step 5 (docs/ui-remodel/PLAN.md): the boss list and a boss's
 // page, a panel inside the Lobby. Measured at the four review sizes with the
@@ -153,12 +147,9 @@ for (const size of SIZES)
       const errors = await openLobby(page);
       const inset = size.island ? ISLAND : undefined;
       if (inset) await setInsets(page, inset);
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       const room = page.locator(".rh-room");
       await expect(room).toHaveAttribute("data-raid-mode", "hall");
-      await expect(
-        page.locator('.lobby-rail [data-lobby-action="raids"]'),
-      ).toHaveAttribute("aria-current", "page");
       // Seven bosses, without an extra practice card; the records came from the server.
       await expect(room.locator("[data-raid-card]")).toHaveCount(7);
       await expect(room.locator("[data-raid-practice-card]")).toHaveCount(0);
@@ -169,11 +160,17 @@ for (const size of SIZES)
         room.locator('[data-raid-card="tidewyrm"] .ui-tag'),
       ).toHaveText("New");
       await settle(page);
-      expect(await closeSpot(page)).toEqual([
-        size.phone
-          ? { right: 7, top: 7, size: 32 }
-          : { right: 11, top: 11, size: 44 },
-      ]);
+      // A screen of its own (raid-screen.css): the red Back in its
+      // top-left corner, a finger big, inside the safe area.
+      // (A desktop centres the page at 1440 px at most: the corner is the
+      // page's.)
+      const exit = await box(page, ".rh-room .rs-back");
+      const exitPage = await box(page, ".rh-room");
+      expect([exit.width, exit.height]).toEqual([44, 44]);
+      expect(Math.abs(exit.x - exitPage.x)).toBeLessThanOrEqual(0.5);
+      expect(exitPage.x).toBeGreaterThanOrEqual((inset?.left ?? 0) + 11.5);
+      expect(exit.y - exitPage.y).toBeLessThanOrEqual(8);
+      expect(exitPage.y).toBeLessThanOrEqual(10.5);
       expect(await layoutProblems(page, { inset, phone: size.phone })).toEqual(
         [],
       );
@@ -182,7 +179,11 @@ for (const size of SIZES)
         '[data-raid-card="grumblecrag"] .ui-tag',
         "clears tag",
       );
-      await centred(page, '.rh-head .ui-chip[aria-pressed="true"]', "All chip");
+      await centred(
+        page,
+        '.rs-switch .ui-chip[aria-pressed="true"]',
+        "All chip",
+      );
       // A boss's name sits on an ink fade with a hard ink edge, not on navy
       // with a soft glow (themes/poster/raid-list-cards.css).
       expect(
@@ -253,15 +254,21 @@ for (const size of SIZES)
       await expect(room.locator("[data-raid-card]")).toHaveCount(3);
       await room.locator('[data-ui-raid-filter="all"]').click();
 
-      // A boss page: the art on the stage, four seats, friends to invite.
+      // A boss page: the art on the stage, then Solo's rules (it opened
+      // from PLAY's Solo tab); no invite list (6 Dec 2026: friends are
+      // invited from PLAY's Party tab).
       await room.locator('[data-raid-card="grumblecrag"]').click();
       await expect(room).toHaveAttribute("data-raid-mode", "boss");
       await expect(room.locator(".rh-stage-name")).toHaveText("Cragmuff");
-      await expect(room.locator(".rh-seat")).toHaveCount(4);
-      await expect(room.locator(".rh-seat.is-open")).toHaveCount(3);
-      await expect(room.locator('[aria-label="Invite Kai"]')).toBeEnabled();
-      await expect(room.locator('[aria-label="Invite Mina"]')).toBeDisabled();
-      await expect(room.locator(".rh-friend")).toHaveCount(3);
+      await expect(room.locator('[data-raid-how="solo"]')).toBeVisible();
+      await expect(room.locator(".rh-friend, [data-raid-invite]")).toHaveCount(
+        0,
+      );
+      // With party: who plays and the party's rules, in the same place.
+      await room.locator('[data-ui-raid-play="party"]').click();
+      await expect(room.locator('[data-raid-how="party"]')).toBeVisible();
+      await expect(room.locator(".rh-seat")).toHaveCount(1);
+      await room.locator('[data-ui-raid-play="solo"]').click();
       // Every fighter with a trick against Grumblecrag.
       await expect(room.locator(".rh-pick")).toHaveCount(
         Object.keys(raidPerksOf("grumblecrag")).length,
@@ -300,11 +307,17 @@ for (const size of SIZES)
         expect(fill.share).toBeGreaterThan(0.6);
         expect(fill.scrolls, "the whole Party tab in view").toBe(false);
       }
-      expect(await closeSpot(page)).toEqual([
-        size.phone
-          ? { right: 7, top: 7, size: 32 }
-          : { right: 11, top: 11, size: 44 },
-      ]);
+      // A screen of its own (raid-screen.css): the red Back in its
+      // top-left corner, a finger big, inside the safe area.
+      // (A desktop centres the page at 1440 px at most: the corner is the
+      // page's.)
+      const pageBack = await box(page, ".rh-room .rs-back");
+      const pageBackPage = await box(page, ".rh-room");
+      expect([pageBack.width, pageBack.height]).toEqual([44, 44]);
+      expect(Math.abs(pageBack.x - pageBackPage.x)).toBeLessThanOrEqual(0.5);
+      expect(pageBackPage.x).toBeGreaterThanOrEqual((inset?.left ?? 0) + 11.5);
+      expect(pageBack.y - pageBackPage.y).toBeLessThanOrEqual(8);
+      expect(pageBackPage.y).toBeLessThanOrEqual(10.5);
       expect(await layoutProblems(page, { inset, phone: size.phone })).toEqual(
         [],
       );
@@ -316,11 +329,13 @@ for (const size of SIZES)
       await centred(page, '.rh-room [data-ui-raid-play="solo"]', "Solo");
       // A gold button's icon is drawn in its label's colour, so icon and
       // label sit centred together (owner's note, 4 Nov).
+      // (The page's Invite buttons left with its friends list, 6 Dec 2026:
+      // Start raid is the gold button measured now.)
       // On a phone's 28 px gold button the measure counts the gradient's
       // light top band as ink (its 3 px rim is too thin to skip it), so
       // only left-right is measured there; at 8x zoom label and icon sit
       // within 0.3 px of the middle both ways.
-      await centred(page, '.rh-room [aria-label="Invite Kai"]', "Invite", {
+      await centred(page, ".rh-room [data-raid-start]", "Start raid", {
         across: size.phone,
       });
       await centred(page, '.rh-room [data-ui-raid-tab="party"]', "Party tab");
@@ -437,8 +452,16 @@ for (const size of SIZES)
       await expect(
         room.locator('[data-raid-card="grumblecrag"]'),
       ).toBeFocused();
+      // Escape leaves Raids, back to PLAY's mode screen it was opened
+      // from (on its tab); Escape again, the Lobby.
       await page.keyboard.press("Escape");
       await expect(room).toHaveCount(0);
+      await expect(page.locator(".play-modes")).toBeVisible();
+      await expect(
+        page.locator('.play-modes [data-play-tab="solo"]'),
+      ).toHaveAttribute("aria-pressed", "true");
+      await page.keyboard.press("Escape");
+      await expect(page.locator(".play-modes")).toHaveCount(0);
       await expect(page.locator("#lobby-play")).toBeVisible();
       expect(errors).toEqual([]);
     } finally {
@@ -446,38 +469,22 @@ for (const size of SIZES)
     }
   });
 
-test("Start raid and Invite go to the game's own calls", async ({ page }) => {
+test("Start raid goes to the game's own calls, solo after its confirm", async ({
+  page,
+}, info) => {
   await withRaids(page);
   const errors = await openLobby(page);
   await page.evaluate(() => {
     const w = window as any;
     w.__events = [];
-    const watched = ["party-invite", "create", "select", "ready"];
+    const watched = ["create", "select", "ready"];
     w.__emit = (ev: string) => watched.includes(ev) && w.__events.push(ev);
-    w.__reply = (ev: string, data: any) =>
-      ev !== "party-invite"
-        ? { ok: false, error: "Offline harness" }
-        : data.playerId === "f1"
-          ? { ok: true }
-          : { ok: false, error: "Rae can't join a party right now." };
+    w.__reply = () => ({ ok: false, error: "Offline harness" });
   });
   const events = () => page.evaluate(() => (window as any).__events);
-  await page.click('.lobby-rail [data-lobby-action="raids"]');
+  await openRaidHall(page);
   const room = page.locator(".rh-room");
   await room.locator('[data-raid-card="grumblecrag"]').click();
-  // Invite: the button says Invited once the server agrees; a refusal is
-  // shown with its reason and the button comes back.
-  await room.locator('[aria-label="Invite Kai"]').click();
-  await expect(room.locator('[aria-label="Invited Kai"]')).toBeDisabled();
-  await room.locator('[aria-label="Invite Rae"]').click();
-  await expect(room.locator(".rh-status")).toHaveText(
-    "Rae can't join a party right now.",
-  );
-  await expect(room.locator('[aria-label="Invite Rae"]')).toBeEnabled();
-  expect(await events()).toEqual(["party-invite", "party-invite"]);
-  // An open seat leads to the invite list.
-  await room.locator("[data-raid-open-seat]").first().click();
-  await expect(room.locator('[aria-label="Invite Rae"]')).toBeFocused();
   // The Party tab's attack strip opens the Attacks tab on that attack.
   await room.locator('[data-ui-raid-tab="party"]').click();
   const strip = room.locator("[data-raid-attack-go]").nth(2);
@@ -499,7 +506,21 @@ test("Start raid and Invite go to the game's own calls", async ({ page }) => {
     (window as any).__room("raid", { boss: "grumblecrag" });
     (window as any).__events = [];
   });
+  // Solo asks once, with the boss's tips and the revive rule; Cancel
+  // starts nothing.
   await room.locator('[data-raid-start="solo"]').click();
+  const ask = page.locator("[data-ui-confirm]");
+  await expect(ask).toBeVisible();
+  await expect(ask.locator('[data-solo-start="raid"] li')).toHaveCount(3);
+  await expect(ask.locator(".solo-start-rule")).toContainText("self-revive");
+  await expect(ask.locator(".ui-btn.is-primary")).toHaveText("Start");
+  await snap(page, info, "raid-solo-confirm-1280x720");
+  await ask.locator("[data-ui-cancel]").click();
+  await expect(ask).toHaveCount(0);
+  await expect(room).toBeVisible();
+  expect(await events()).toEqual([]);
+  await room.locator('[data-raid-start="solo"]').click();
+  await page.locator("[data-ui-confirm-ok]").click();
   await expect(room).toHaveCount(0);
   await expect
     .poll(async () => (await events()).slice(0, 3))
@@ -526,14 +547,13 @@ test("a party's leader raids with it; a member waits for the leader", async ({
       [ME, PAL, leader],
     );
   await party(ME);
-  // A party folds the rail: the first tap opens it over the stage, the
-  // second opens Raids.
-  await page.click('.lobby-rail [data-lobby-action="raids"]');
-  await expect(page.locator(".lobby-layer")).toHaveClass(/is-rail-open/);
-  await page.click('.lobby-rail [data-lobby-action="raids"]');
+  // In a party PLAY opens on Party; its Raids tile opens the page on
+  // Party: the party's seats and rules, Solo off.
+  await openRaidHall(page);
   const room = page.locator(".rh-room");
   await room.locator('[data-raid-card="grumblecrag"]').click();
-  await expect(room.locator(".rh-seat:not(.is-open)")).toHaveCount(2);
+  await expect(room.locator('[data-raid-how="party"]')).toBeVisible();
+  await expect(room.locator(".rh-seat")).toHaveCount(2);
   await expect(room.locator(".rh-seat").nth(1)).toContainText("Pal");
   await expect(room.locator('[data-ui-raid-play="solo"]')).toBeDisabled();
   await expect(room.locator('[data-raid-start="party"]')).toBeEnabled();
@@ -559,7 +579,7 @@ test("Raids by keyboard, with reduced motion and Low graphics", async ({
     await page.addInitScript(() => localStorage.setItem("ea-graphics", "low"));
     await withRaids(page);
     const errors = await openLobby(page);
-    await page.click('.lobby-rail [data-lobby-action="raids"]');
+    await openRaidHall(page);
     const room = page.locator(".rh-room");
     await expect(room).toHaveAttribute("data-graphics", "low");
     // Focus starts on the first card; arrows move across the grid.
@@ -609,7 +629,7 @@ test("phones the size of an iPhone SE keep the boss page's actions in reach", as
     const page = await context.newPage();
     await withRaids(page);
     const errors = await openLobby(page);
-    await page.click('.lobby-rail [data-lobby-action="raids"]');
+    await openRaidHall(page);
     const room = page.locator(".rh-room");
     await room.locator('[data-raid-card="grumblecrag"]').click();
     const main = await box(page, ".rh-room .ui-split-main");
@@ -678,7 +698,7 @@ for (const size of [SIZES[1], SIZES[4]])
         await withRaids(page, raids);
         const errors = await openLobby(page);
         if (size.island) await setInsets(page, ISLAND);
-        await page.click('.lobby-rail [data-lobby-action="raids"]');
+        await openRaidHall(page);
         const room = page.locator(".rh-room");
         await expect(room.locator("[data-raid-card]")).toHaveCount(7);
         const bosses = await room

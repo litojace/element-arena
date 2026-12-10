@@ -32,8 +32,7 @@ import {
 } from "../raid-splash-art";
 import snoozakuMobile from "../art/raid-splash/somnara-mobile.webp";
 import spirePoster from "../art/spire/tower-portrait.webp";
-import { fighterAvatar, fighterPortrait } from "../fighter-art";
-import { friendStatus } from "./friends-view";
+import { fighterPortrait } from "../fighter-art";
 import { itemPicture } from "../shop-ui";
 import { itemFacts, type ItemPreview } from "../item-preview";
 import { menuIcon } from "../menu-icons";
@@ -48,17 +47,17 @@ import {
   elementTag,
   emptyState,
   esc,
-  iconButton,
   rarityTag,
   segmented,
   tabs,
   tag,
-  type Presence,
   type RarityName,
 } from "../ui/components";
 import { cosmeticTier } from "../../../../packages/shared/src/cosmetic-tier";
 import type { SpireProgress } from "../../../../packages/shared/src/spire";
 import { spireCard, spireMarkup, type SpireTab } from "./spire-view";
+import { raidMasthead, type RaidLeave } from "./raid-masthead";
+import { BOSS_FRAMES } from "../boss-frames";
 import { t } from "../i18n";
 import { titleColorOf } from "../title-colors";
 import { titleTag } from "../title-tag";
@@ -113,6 +112,10 @@ export interface RaidView {
   invited: string[];
   /** The last answer worth telling (an invite refused, …). */
   status: string;
+  /** The boss list was shown on this visit (a page's Back goes there). */
+  hallSeen?: boolean;
+  /** Where leaving the screen goes: PLAY when it was opened from there. */
+  leave?: RaidLeave;
 }
 export interface RaidSeat {
   id: string;
@@ -204,12 +207,6 @@ export function raidSeats(d: RaidData): RaidSeat[] {
     ...d.party.filter((s) => !s.me),
   ].slice(0, RAID_SEATS);
 }
-/** A friend you could invite to your party now. */
-export const canInvite = (f: Friend, d: RaidData) =>
-  !!f.online &&
-  f.activity !== "match" &&
-  f.activity !== "practice" &&
-  !d.party.some((s) => s.id === f.id);
 /** What Solo / With party will do, and whether Start raid can go now. */
 export function startState(view: RaidView, d: RaidData) {
   const b = RAID_BOSSES[view.boss];
@@ -250,14 +247,6 @@ const stars = (n: number) =>
 const lockIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>`;
 const fighterChip = (c: CharacterId, size = 26) =>
   avatar(fighterPortrait(c), { element: CHARACTERS[c].element, size });
-const presenceOf = (f: Friend): Presence =>
-  !f.online
-    ? "away"
-    : f.activity === "match" || f.activity === "practice"
-      ? "busy"
-      : f.activity === "town"
-        ? "plaza"
-        : "online";
 
 /** The picture on a boss's card in the hall (Snoozaku's is wider). */
 const cardPicture = (id: RaidBossId) =>
@@ -368,7 +357,12 @@ function hallMarkup(view: RaidView, d: RaidData) {
             attrs: { "data-raid-filter": "all" },
           }),
         );
-  return `<section class="ui-panel rh-room" role="dialog" aria-label="${esc(t("raid.hall.title"))}" data-raid-mode="hall"><header class="ui-panel-head rh-head"><div class="ui-heading"><span class="ui-kicker">${esc(kicker)}</span><h2 class="ui-title">${esc(t("raid.hall.title"))}</h2></div>${filters}${iconButton("cancel", t("lobby.ui.back"), { class: "ui-close", "data-ui-close": true })}</header><div class="ui-panel-body rh-body rh-hall-body" data-raid-region="body"><div class="rh-notes">${notes}</div>${grid}</div></section>`;
+  const head = raidMasthead(view, {
+    title: t("raid.hall.title"),
+    middle: filters,
+    sub: kicker,
+  });
+  return `<section class="ui-panel rh-room" role="dialog" aria-label="${esc(t("raid.hall.title"))}" data-raid-mode="hall" style="--rs:var(--mode-raids)">${head}<div class="ui-panel-body rh-body rh-hall-body" data-raid-region="body"><div class="rh-notes">${notes}</div>${grid}</div></section>`;
 }
 function rewardTotal(p: RaidProgress) {
   const earned = RAID_BOSS_ORDER.reduce(
@@ -381,23 +375,7 @@ function rewardTotal(p: RaidProgress) {
 
 /* -------------------------------------------------------- boss page */
 
-/**
- * Focal points in the wide paintings. Every boss page frames `body`
- * with minimal zoom; `face` keeps the face safely inside the frame.
- * Storm Twins uses the midpoint between the two faces to keep the pair.
- */
-export const BOSS_FRAMES: Record<
-  RaidBossId,
-  { body: [number, number]; face: [number, number]; zoom: number }
-> = {
-  grumblecrag: { body: [0.47, 0.45], face: [0.54, 0.38125], zoom: 1.04 },
-  tidewyrm: { body: [0.62, 0.48], face: [0.65, 0.418594], zoom: 1.04 },
-  gloomshade: { body: [0.54, 0.44], face: [0.62, 0.3625], zoom: 1.04 },
-  somnara: { body: [0.57, 0.4], face: [0.64, 0.3975], zoom: 1.07 },
-  prismatail: { body: [0.475, 0.44], face: [0.675, 0.462969], zoom: 1.04 },
-  emberwing: { body: [0.42, 0.39], face: [0.508, 0.3775], zoom: 1.04 },
-  "storm-twins": { body: [0.487, 0.43], face: [0.552, 0.456875], zoom: 1.04 },
-};
+export { BOSS_FRAMES } from "../boss-frames";
 /**
  * The stage: the boss's painting framed vertically on the boss (a poster),
  * its name and how to win over the foot of it. The face stays safely inside the frame.
@@ -488,42 +466,42 @@ export function raidRewardPreview(
     accent: b.color,
   };
 }
+/**
+ * Solo or Party, as the footer's switch says (it opens on the PLAY tab you
+ * came from): who plays and the rules that differ, true to the server
+ * (docs/boss-raid.md). Friends are invited from PLAY's Party tab or the
+ * Lobby, not here (owner, 6 Dec 2026: one place to build a party).
+ */
+export function playHow(view: RaidView, d: RaidData) {
+  const b = RAID_BOSSES[view.boss];
+  const s = startState(view, d);
+  if (s.play === "solo") {
+    const revive = soloRevives(view.boss);
+    const rules = [
+      `<li>${esc(t("raid.playHow.solo.health"))}</li>`,
+      `<li${revive ? "" : ' class="is-warning"'}>${esc(t(revive ? "raid.playHow.solo.revive" : "raid.solo.noRevive"))}</li>`,
+      `<li>${esc(t("raid.playHow.solo.pause"))}</li>`,
+    ].join("");
+    return `<section class="rh-how is-solo" data-raid-how="solo"><span class="ui-kicker">${esc(t("raid.play.solo"))}</span><b class="rh-how-title">${esc(t("raid.playHow.solo.title", { boss: b.name }))}</b><ul class="rh-how-rules">${rules}</ul></section>`;
+  }
+  const seats = raidSeats(d);
+  const rules = (
+    [
+      "raid.playHow.party.leader",
+      "raid.playHow.party.revive",
+      "raid.playHow.party.health",
+    ] as const
+  )
+    .map((k) => `<li>${esc(t(k))}</li>`)
+    .join("");
+  return `<section class="rh-how is-party" data-raid-how="party"><span class="ui-kicker">${esc(t("raid.play.party"))}</span><b class="rh-how-title">${esc(t("raid.playHow.party.title", { n: seats.length, seats: RAID_SEATS }))}</b><div class="rh-seats" role="group" aria-label="${esc(t("raid.party.label"))}">${seats.map(seat).join("")}</div><ul class="rh-how-rules">${rules}</ul></section>`;
+}
 function partyTab(view: RaidView, d: RaidData) {
   const b = RAID_BOSSES[view.boss];
-  const seats = raidSeats(d);
-  const open = Array.from(
-    { length: RAID_SEATS - seats.length },
-    (_, k) =>
-      `<button type="button" class="rh-seat is-open" data-raid-open-seat="${k}"><span class="rh-plus" aria-hidden="true">+</span><b>${esc(t("raid.seat.invite"))}</b><small class="ui-note">${esc(t("raid.seat.open"))}</small></button>`,
-  ).join("");
-  const friends =
-    d.friends === null
-      ? `<p class="ui-note">${esc(t("raid.party.loadingFriends"))}</p>`
-      : (() => {
-          const list = d.friends
-            .filter((f) => f.online && !d.party.some((s) => s.id === f.id))
-            .slice(0, 6);
-          if (!list.length)
-            return `<p class="ui-note rh-nofriends">${esc(t("raid.party.noFriends"))} ${button(t("raid.party.friends"), { size: "s", icon: "friends", attrs: { "data-raid-friends": true } })}</p>`;
-          return list
-            .map((f) => {
-              const invited =
-                view.invited.includes(f.id) || !!d.invited?.includes(f.id);
-              const can = canInvite(f, d);
-              const c = (
-                f.fighter && Object.hasOwn(CHARACTERS, f.fighter)
-                  ? f.fighter
-                  : "voltkit"
-              ) as CharacterId;
-              return `<div class="ui-row rh-friend">${avatar(fighterAvatar(c, `rh-friend-${f.id}`), { element: CHARACTERS[c].element, status: presenceOf(f), size: 36 })}<span class="ui-row-main"><b>${esc(f.name)}</b><small>${esc(friendStatus(f))}</small></span><span class="ui-row-acts">${button(t(invited ? "raid.party.invited" : "raid.party.invite"), { size: "s", kind: can && !invited ? "primary" : "default", icon: invited ? "check" : "add-friend", disabled: !can || invited, attrs: { "data-raid-invite": f.id, "aria-label": t(invited ? "raid.party.invitedName" : "raid.party.inviteName", { name: f.name }) } })}</span></div>`;
-            })
-            .join("");
-        })();
   // Every fighter with a trick here: a tall screen shows them all; a short
   // one scrolls. The rewards have their own tab (owner, 5 Nov).
   const tricks = bossTricks(view.boss);
-  return `<div class="rh-seats" role="group" aria-label="${esc(t("raid.party.label"))}">${seats.map(seat).join("")}${open}</div>
-<div class="rh-invites" data-raid-invites><span class="ui-kicker">${esc(t("raid.party.invite"))}</span><div class="rh-friends">${friends}</div></div>
+  return `${playHow(view, d)}
 <p class="ui-note rh-status" role="status">${esc(view.status)}</p>
 <div class="rh-section"><h3 class="ui-h">${esc(t("raid.picks.title"))}</h3><small class="ui-note">${esc(t("raid.picks.note", { boss: b.name }))}</small></div>
 <div class="rh-picks">${tricks.map((x) => `<div class="rh-pick">${fighterChip(x.character, 40)}<span><b>${esc(CHARACTERS[x.character].name)}</b><small class="ui-note">${esc(t("raid.picks.line", { skill: x.skill, text: x.text }))}</small></span></div>`).join("")}</div>
@@ -645,7 +623,9 @@ function bossMarkup(view: RaidView, d: RaidData) {
       }),
     ),
   );
-  return `<section class="ui-panel is-split rh-room" role="dialog" aria-label="${esc(b.name)}" data-raid-mode="boss" data-raid-boss="${view.boss}" style="--boss:${b.color}">${stage(view.boss)}<div class="ui-split-main"><header class="ui-panel-head rh-head">${button(t("raid.filter.all.label"), { size: "s", icon: "back", attrs: { "data-raid-back": true } })}<span class="rh-head-gap" aria-hidden="true"></span>${iconButton("cancel", t("lobby.ui.back"), { class: "ui-close", "data-ui-close": true })}</header>${tabRow}<div class="ui-panel-body rh-body" data-raid-region="body" data-tab="${view.tab}">${view.tab === "guide" ? "" : `<p class="ui-note rh-lede">${esc(bossBlurb(view.boss))}</p>`}${body}</div>${foot}</div></section>`;
+  // The page's title is the boss's name: a narrow phone has no stage.
+  const head = raidMasthead(view, { title: b.name, middle: tabRow });
+  return `<section class="ui-panel is-split rh-room" role="dialog" aria-label="${esc(b.name)}" data-raid-mode="boss" data-raid-boss="${view.boss}" style="--boss:${b.color};--rs:var(--boss)">${head}${stage(view.boss)}<div class="ui-split-main"><div class="ui-panel-body rh-body" data-raid-region="body" data-tab="${view.tab}">${view.tab === "guide" ? "" : `<p class="ui-note rh-lede">${esc(bossBlurb(view.boss))}</p>`}${body}</div>${foot}</div></section>`;
 }
 
 /** The whole screen: the hall, or one boss's page. */

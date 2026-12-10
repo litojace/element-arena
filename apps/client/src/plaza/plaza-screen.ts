@@ -83,6 +83,11 @@ export interface PlazaScreen {
   close(): void;
   /** A Nearby chat line: a bubble over the speaker's head. */
   say(accountId: string, text: string): void;
+  /** `cb` once the Plaza is whole on screen: a frame drawn since it opened
+   *  or came back, its ground painted, your fighter in it (hub-cover.ts). */
+  whenWhole(cb: () => void): void;
+  /** Whether coming back draws it at once (its ground kept painted). */
+  keptPainted(): boolean;
 }
 export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
   document.body.classList.add("hub-screen", "hub-plaza");
@@ -99,6 +104,8 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
     hide(): void;
     show(): void;
     close(): void;
+    whenWhole(cb: () => void): void;
+    keptPainted(): boolean;
     _dbg?: unknown;
   };
   scene.look(
@@ -180,6 +187,8 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
       join();
     },
     close: () => finish(false, true),
+    whenWhole: (cb) => scene.whenWhole(cb),
+    keptPainted: () => scene.keptPainted(),
   };
 }
 /** The Plaza's sprite cache (released before a battle). */

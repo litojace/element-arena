@@ -44,6 +44,49 @@ async function addRin(page: Page) {
     )
     .toBe(true);
 }
+test("a tap on a player opens their card, not that of someone who came first and stands beside them", async ({
+  page,
+}) => {
+  await page.setViewportSize(PHONE);
+  const errors = await openPlaza(page);
+  // Kai came first and stands 24 px to Rin's right, close enough that a
+  // tap on Rin is inside his box too (a townsperson strolling past her
+  // took the tap in CI: "Asked Stroller for a high five", #1050).
+  await page.evaluate(() => {
+    const w = window as any,
+      me = w.__plazaWorld.bodyOf("local");
+    w.__plazaWorld.join("kai", "acct-kai", {
+      name: "Kai",
+      title: null,
+      titleColor: null,
+      level: 3,
+      character: "tidefin",
+      skin: null,
+    });
+    Object.assign(w.__plazaWorld.bodyOf("kai"), { x: me.x + 114, y: me.y });
+  });
+  await addRin(page);
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        [...(window as any).__plaza.others.values()].some(
+          (b: any) => b.name === "Kai",
+        ),
+      ),
+    )
+    .toBe(true);
+  const spot = await page.evaluate(() => {
+    const p = (window as any).__plaza,
+      rin = [...p.others.values()].find((b: any) => b.name === "Rin");
+    return p.worldClient(rin.tx, rin.ty - 30);
+  });
+  await page.mouse.click(spot.x, spot.y);
+  const card = page.locator("#pz-card");
+  await expect(card).toBeVisible();
+  await expect(card).toContainText("Rin");
+  await expect(card).not.toContainText("Kai");
+  expect(errors).toEqual([]);
+});
 test("pair emotes: ask from a player's card and accept a request, on a small phone", async ({
   page,
 }, info) => {

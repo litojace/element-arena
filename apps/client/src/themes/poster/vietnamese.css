@@ -46,7 +46,7 @@
 }
 /* Archivo words at their roomier lines: ~0.15 em. */
 :root[data-ui="poster"]:lang(vi)
-  :is(.fit-slot small, .lobby-card small, .room-banner-line, .pf-mini-row > *) {
+  :is(.fit-slot small, .room-banner-line, .pf-mini-row > *) {
   padding-top: 0.2em;
   margin-top: -0.2em;
 }
@@ -92,9 +92,15 @@
    room to stay at least 1 px clear (docs/ui-themes.md, "Clearance";
    tests/visual/clearance.ts finds a touch on every language spec's
    screens). */
-/* Under a band or a kicker: the room taken back from the margin is less. */
+/* Under a band or a kicker: the room taken back from the margin is less.
+   A footer's name under its rarity too: CI's renderer left "MẦM SƯƠNG"
+   in the Pets footer 1.0 px clear at 1440 (6 Dec). */
 :root[data-ui="poster"]:lang(vi)
-  :is(.ui-tile > .ui-tile-name, .fit-stage-info > .fit-stage-name) {
+  :is(
+    .ui-tile > .ui-tile-name,
+    .fit-stage-info > .fit-stage-name,
+    .fit-foot-text > .ui-h
+  ) {
   margin-top: -0.45em;
 }
 /* A panel's title under its kicker: it no longer sits higher (kit.css),
@@ -106,8 +112,14 @@
 }
 /* Under a kicker, with no room taken: a little more. */
 :root[data-ui="poster"]:lang(vi) .lobby-layer .lobby-card > b,
-:root[data-ui="poster"]:lang(vi) :is(.pm-name, .pr-mode-name) {
+:root[data-ui="poster"]:lang(vi) .pm-name {
   margin-top: 0.2em;
+}
+/* The pick room's mode under its kicker: "HỖN CHIẾN" under "KHÔNG TÍNH
+   HẠNG" touched it by 1.2 px at 0.2em (a party's Free-for-all with bots,
+   9 Dec 2026). */
+:root[data-ui="poster"]:lang(vi) .pr-mode-name {
+  margin-top: 0.28em;
 }
 /* The drawer's title under its line. */
 :root[data-ui="poster"]:lang(vi) .eyebrow + #home-play-title {

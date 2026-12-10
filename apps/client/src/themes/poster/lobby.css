@@ -225,6 +225,15 @@
   border-radius: 2px;
   text-transform: uppercase;
 }
+/* Chinese, Japanese and Korean: no tracking. It spaces Anton's capitals;
+   kana and hangul are already square, and the 0.06 em between them ran
+   ロビー and プラザ past their 60 px tab on a phone where the device's CJK
+   font is wide (a container's fallback font, 6 Dec; Hiragino and Noto fit). */
+:root[data-ui="poster"]:lang(zh) .hub-scenes > button,
+:root[data-ui="poster"]:lang(ja) .hub-scenes > button,
+:root[data-ui="poster"]:lang(ko) .hub-scenes > button {
+  letter-spacing: 0;
+}
 :root[data-ui="poster"] .hub-scenes > button[aria-pressed="true"] {
   background: var(--el);
   color: var(--ink);
@@ -302,62 +311,84 @@
   border: 0;
   box-shadow: none;
 }
-/* A soft light ring round every fighter's shadow (owner, 5 Dec: "viền sáng
-   ellipse nhẹ ở chỗ bóng mỗi nhân vật"), so each one reads as standing in
-   its own spot, on a light floor or a dark deck alike: the shadow fades
-   out, a cream band glows at the ellipse's rim, and a faint ink line
-   outside it keeps the band visible on pale wood and sand. Not under the
-   INVITE: nobody stands there yet. */
-:root[data-ui="poster"]
-  .lobby-layer
-  :is(.lobby-floor, .lobby-member .lobby-podium) {
-  background: radial-gradient(
+/* A shadow under every fighter's feet (owner, 5 Dec: the cream ring round it went, "giữ shadow bỏ
+   luôn vòng trắng"; a thin line instead was no better). The INVITE's spot
+   wears the same shadow, fainter, so the seat reads as a place waiting
+   for a friend. Anything else that stands on the stage (a pet beside its
+   fighter) takes the same shadow, --lobby-shadow, on a 5:1 ellipse under
+   its feet (owner, 5 Dec: one kind of shadow for all). */
+:root[data-ui="poster"] .lobby-layer {
+  /* The darker core under the feet, crisp-edged as Poster draws shade
+     (owner, 5 Dec: "kiểu C"). The lighter ellipse that ringed it went
+     (owner, 7 Dec: "bỏ lõi to ở ngoài luôn"): one shadow, in the middle,
+     where the feet stand (fighter-art.ts stageLift). */
+  --lobby-shadow: radial-gradient(
     closest-side,
-    rgba(0, 0, 0, 0.36),
-    rgba(0, 0, 0, 0.14) 64%,
-    rgba(255, 250, 235, 0) 72%,
-    rgba(255, 250, 235, 0.7) 87%,
-    rgba(255, 250, 235, 0.25) 94%,
-    rgba(13, 13, 15, 0.12) 97%,
-    transparent 100%
+    rgba(13, 13, 15, 0.5) 55%,
+    transparent 57%
   );
 }
+:root[data-ui="poster"]
+  .lobby-layer
+  :is(.lobby-floor, .lobby-member .lobby-podium, .lobby-podium.is-open) {
+  background: var(--lobby-shadow);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-podium.is-open {
+  box-shadow: none;
+  opacity: 0.6;
+}
 :root[data-ui="poster"] .lobby-layer .lobby-slot {
-  /* An open seat: a bare plus and word on the stage, no card
+  /* An open seat: a bare plus and word on the stage, no card, no pill
      (docs/ui-themes.md, "Bare icons"; owner, 29 Nov: "do the INVITE
-     tiles"). The tilted card covered the fighter's big name and read as a
-     second panel. The stage stands in a den now (lobby-dens.css), light
-     wood or a dark deck: the plus is ink with a cream edge, and the word
-     sits on an ink pill in cream, as a member's name does under their
-     fighter, so both read on any floor (poster-contrast.spec: ink alone
-     fell to 3.9:1 on a tinted floor). The box stays, a 44 px target where
-     it was; under a finger the seat's dashed outline shows where the
-     friend will stand. */
+     tiles"; 5 Dec: the word needs no ink box, try the gear's style). The
+     plus and the word are drawn as the top bar's gear is: cream with an
+     ink outline and a hard drop (tokens.css, --bare-*), so they read on a
+     light den's wood and a dark deck alike (plain ink vanished on the
+     Space Deck and the night Rooftop), and turn gold under a finger. The
+     box stays, a 44 px target where it was; under a finger the seat's
+     dashed outline shows where the friend will stand. */
   border: 0;
   border-radius: 0;
   background: none;
   box-shadow: none;
-  color: var(--ink);
+  color: var(--bare-ink);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-slot:is(:hover, :focus-visible) {
+  color: var(--bare-hot);
   outline: 3px dashed var(--ink);
   outline-offset: -3px;
 }
+/* The plus is big: a 2 px outline and a deeper drop, the gear's at its
+   size. */
 :root[data-ui="poster"] .lobby-layer .lobby-slot span {
   color: inherit;
   text-shadow:
-    2px 0 0 var(--paper),
-    -2px 0 0 var(--paper),
-    0 2px 0 var(--paper),
-    0 -2px 0 var(--paper);
+    2px 0 0 var(--ink),
+    -2px 0 0 var(--ink),
+    0 2px 0 var(--ink),
+    0 -2px 0 var(--ink),
+    2px 2px 0 var(--ink),
+    -2px -2px 0 var(--ink),
+    2px -2px 0 var(--ink),
+    -2px 2px 0 var(--ink),
+    3px 4px 0 rgba(0, 0, 0, 0.55);
   font: 800 clamp(32px, calc(var(--seat) * 0.46), 46px) / 0.8 var(--font-body);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-slot small {
-  padding: 0 6px;
-  background: var(--ink);
-  color: var(--paper);
+  padding: 0 4px;
+  background: none;
+  color: inherit;
+  /* The balance's 2 px ink outline, then the gear's shadow: the outline is
+     the backdrop its cream is measured on (poster-contrast.spec,
+     "outlined"); the 1 px word edge left 4.48:1 on the Clubhouse's wood. */
+  text-shadow: none;
+  filter: drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink))
+    drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink))
+    drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink))
+    drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink))
+    drop-shadow(1px 2px 0 rgba(0, 0, 0, 0.55));
   font: 400
-    calc(clamp(11px, calc(var(--seat) * 0.16), 15px) * var(--text-scale, 1)) /
+    calc(clamp(12px, calc(var(--seat) * 0.17), 16px) * var(--text-scale, 1)) /
     1.35 var(--font-display);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -373,11 +404,7 @@
   overflow: hidden;
   max-height: clamp(0px, calc((var(--seat) * 0.8 - 51px) * 100), 1.35em);
 }
-/* A party member's name under their fighter: white on its ink pill (it
-   took the seat's ink and could not be read; yours keeps its colour). */
-:root[data-ui="poster"] .lobby-layer .lobby-member:not(.is-you) figcaption {
-  color: var(--paper);
-}
+
 :root[data-ui="poster"] .lobby-layer .lobby-name h2 {
   font: 400 calc(28px * var(--text-scale, 1)) / 1 var(--font-display);
   letter-spacing: 0.06em;
@@ -482,9 +509,6 @@
 :root[data-ui="poster"] .lobby-layer .lobby-cards {
   right: calc(var(--lobby-gutter-r) + 6px);
 }
-:root[data-ui="poster"] .lobby-layer .lobby-card:nth-child(3) {
-  transform: rotate(-1.5deg);
-}
 :root[data-ui="poster"] .lobby-layer .lobby-card-kicker {
   justify-self: start;
   max-width: 100%;
@@ -508,11 +532,6 @@
    "Clearance"). */
 :root[data-ui="poster"] .lobby-layer .lobby-card > b {
   margin-top: 0.1em;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-card small {
-  color: #333;
-  font-family: var(--font-body);
-  font-weight: 600;
 }
 /* The Today cards, livelier (owner, 27 Nov 2026, "A, the sticker, with the
    motion pack"): each card wears a tilted sticker on its corner with a
@@ -556,228 +575,9 @@
     max-width: 100%;
   }
 }
-/* Journey: a star on gold. */
-:root[data-ui="poster"] .lobby-layer #lobby-journey-card::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230d0d0f'%3E%3Cpath d='m12 2 2.9 6.6 7.1.7-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.3l7.1-.7Z'/%3E%3C/svg%3E");
-}
-:root[data-ui="poster"] .lobby-layer #lobby-journey-card .lobby-card-kicker {
-  background: var(--gold);
-  color: var(--ink);
-}
-/* Getting started, in the Journey's place: a flag. */
-:root[data-ui="poster"] .lobby-layer #lobby-journey-card.is-guide::before {
+/* Getting started, in the Journey star's place: a flag. */
+:root[data-ui="poster"] .lobby-layer #lobby-guide::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230d0d0f'%3E%3Cpath d='M5 2h2.6v20H5zM9 3.5h11l-3.4 4.2L20 12H9Z'/%3E%3C/svg%3E");
-}
-/* Missions: a target on red; a tick once all six are done. */
-:root[data-ui="poster"] .lobby-layer .lobby-missions-card::before {
-  background-color: var(--hot-fill);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Cpath fill-rule='evenodd' d='M12 1.7a10.3 10.3 0 1 0 0 20.6 10.3 10.3 0 0 0 0-20.6Zm0 2.6a7.7 7.7 0 1 1 0 15.4 7.7 7.7 0 0 1 0-15.4Z'/%3E%3Ccircle cx='12' cy='12' r='3.6'/%3E%3C/svg%3E");
-}
-:root[data-ui="poster"] .lobby-layer .lobby-missions-card .lobby-card-kicker {
-  background: var(--hot-fill);
-  color: #fff;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-missions-card.is-complete {
-  background: var(--gold);
-}
-:root[data-ui="poster"] .lobby-layer .lobby-missions-card.is-complete::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Cpath d='M9.9 19.5 3 12.6l2.800-2.800 4.1 4.1 8.3-9.400 3 2.6Z'/%3E%3C/svg%3E");
-}
-:root[data-ui="poster"]
-  .lobby-layer
-  .lobby-missions-card.is-complete
-  .lobby-card-kicker {
-  background: var(--ink);
-  color: var(--paper);
-}
-:root[data-ui="poster"] .lobby-layer .lobby-missions-card.is-complete small {
-  color: var(--ink);
-}
-/* The Spire's card stands apart (owner, 27 Nov 2026: it should catch the
-   eye): ink among the cream cards, gold words, a Spire-violet edge and
-   hard shadow, and the tower larger, breaking out of the frame as a
-   cut-out. Under the headline, the floors to the next title as a small
-   ladder (cleared ones filled, the title's floor gold). */
-:root[data-ui="poster"] .lobby-layer .lobby-card.lobby-spire-card {
-  grid-template-columns: minmax(0, 1fr);
-  padding-left: 48px;
-  border-color: var(--mode-spire);
-  background: var(--ink);
-  box-shadow: 6px 6px 0 var(--mode-spire-deep);
-}
-:root[data-ui="poster"] .lobby-layer .lobby-card.lobby-spire-card:active {
-  box-shadow: 2px 2px 0 var(--mode-spire-deep);
-}
-:root[data-ui="poster"] .lobby-layer .lobby-spire-card .lobby-spire-art {
-  position: absolute;
-  left: -9px;
-  bottom: -3px;
-  width: 52px;
-  height: calc(100% + 13px);
-  background: none;
-  pointer-events: none;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-spire-card .lobby-spire-art svg {
-  filter: drop-shadow(2px 2px 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink));
-}
-:root[data-ui="poster"] .lobby-layer .lobby-spire-card .lobby-card-kicker {
-  background: var(--mode-spire);
-  color: var(--ink);
-}
-:root[data-ui="poster"] .lobby-layer .lobby-spire-card b {
-  color: var(--gold);
-  /* The headline clips its overflow (ellipsis): room above the capitals for
-     stacked accents (Vietnamese Ầ, Ế), at the same height. */
-  padding-top: 0.2em;
-  margin-top: -0.2em;
-}
-/* Its caption shows at every size here (the look underneath drops it on
-   short phones), a little larger than the other cards' small print. */
-:root[data-ui="poster"] .lobby-layer .lobby-spire-card .lobby-spire-text small {
-  display: block;
-  color: var(--paper);
-  font-size: calc(11px * var(--text-scale, 1));
-}
-:root[data-ui="poster"] .lobby-layer .lobby-spire-ladder {
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 13px;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-spire-ladder i {
-  flex: 1;
-  min-width: 0;
-  height: calc(4px + 9px * var(--n) / var(--steps, 1));
-  box-sizing: border-box;
-  border: 2px solid var(--paper);
-}
-:root[data-ui="poster"] .lobby-layer .lobby-spire-ladder i.is-done {
-  background: var(--paper);
-}
-:root[data-ui="poster"] .lobby-layer .lobby-spire-ladder i.is-goal {
-  height: 13px;
-  border-color: var(--gold);
-  background: var(--gold);
-}
-/* Where the whole card would cost another card its place (a large phone
-   that fits three), fitCards sets .lobby-spire-tight: the headline and the
-   tower stay, the ladder and the caption step aside. */
-:root[data-ui="poster"]
-  .lobby-layer.lobby-spire-tight
-  .lobby-spire-card
-  :is(.lobby-spire-ladder, .lobby-spire-text small) {
-  display: none;
-}
-/* News (a zone new to climb): a red NEW tag in the sticker's place, and a
-   glint across the card about every 5 s while it is news (glint.ts, as
-   PLAY's: one sweep, then rest). Still on an ordinary day. */
-:root[data-ui="poster"] .lobby-layer .lobby-spire-card::before {
-  display: none;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-spire-card.is-new::before {
-  display: block;
-  content: "NEW";
-  top: -10px;
-  right: -8px;
-  width: auto;
-  height: auto;
-  padding: 3px 7px 2px;
-  background: var(--hot-fill);
-  color: #fff;
-  font: 400 13px/1 var(--font-display);
-  letter-spacing: 0.08em;
-  transform: rotate(7deg);
-}
-:root[data-ui="poster"] .lobby-layer .lobby-spire-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-      105deg,
-      transparent 0 42%,
-      rgba(255, 255, 255, 0.5) 42% 56%,
-      transparent 56%
-    )
-    100% 0 / 300% 100% no-repeat;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-spire-card.is-glinting::after {
-  animation: poster-card-glint 0.7s linear 1;
-}
-@keyframes poster-card-glint {
-  100% {
-    background-position: 0% 0;
-  }
-}
-/* Bars: an ink trough with a gold fill. */
-:root[data-ui="poster"] .lobby-layer .lobby-card progress {
-  height: 9px;
-  border: 2px solid var(--ink);
-  border-radius: 0;
-  background: var(--ink);
-}
-:root[data-ui="poster"]
-  .lobby-layer
-  .lobby-card
-  progress::-webkit-progress-bar {
-  background: var(--ink);
-}
-:root[data-ui="poster"]
-  .lobby-layer
-  .lobby-card
-  progress::-webkit-progress-value {
-  background: var(--gold);
-}
-:root[data-ui="poster"] .lobby-layer .lobby-card progress::-moz-progress-bar {
-  background: var(--gold);
-  border-radius: 0;
-}
-/* Today's six missions: six pips, a done one filled with ink. The bar is
-   cut into sixths by a mask, so the markup stays a progress bar. */
-:root[data-ui="poster"] .lobby-layer .lobby-missions-card progress[max="6"] {
-  border: 0;
-  background: rgba(13, 13, 15, 0.16);
-  -webkit-mask: repeating-linear-gradient(
-    90deg,
-    #000 0 calc(100% / 6 - 4px),
-    transparent calc(100% / 6 - 4px) calc(100% / 6)
-  );
-  mask: repeating-linear-gradient(
-    90deg,
-    #000 0 calc(100% / 6 - 4px),
-    transparent calc(100% / 6 - 4px) calc(100% / 6)
-  );
-}
-:root[data-ui="poster"]
-  .lobby-layer
-  .lobby-missions-card
-  progress[max="6"]::-webkit-progress-bar {
-  background: transparent;
-}
-:root[data-ui="poster"]
-  .lobby-layer
-  .lobby-missions-card
-  progress[max="6"]::-webkit-progress-value {
-  background: var(--ink);
-}
-:root[data-ui="poster"]
-  .lobby-layer
-  .lobby-missions-card
-  progress[max="6"]::-moz-progress-bar {
-  background: var(--ink);
-}
-/* Square ends, as everything here. */
-:root[data-ui="poster"] .lobby-layer .lobby-card progress::-webkit-progress-bar,
-:root[data-ui="poster"]
-  .lobby-layer
-  .lobby-card
-  progress::-webkit-progress-value {
-  border-radius: 0;
-}
-/* A locked card's padlock: ink on the cream card (it took the accent,
-   which is the cream itself since the chrome is fixed). */
-:root[data-ui="poster"] .lobby-layer .lobby-card.is-locked b svg {
-  color: var(--ink);
 }
 /* Getting started's three steps, as pips too. */
 :root[data-ui="poster"] .lobby-layer .lobby-card .guide-dots {
@@ -801,9 +601,164 @@
   background: rgba(13, 13, 15, 0.3);
 }
 /* Pressed: into its shadow. */
-:root[data-ui="poster"] .lobby-layer .lobby-card:active {
+:root[data-ui="poster"] .lobby-layer :is(.lobby-card, .lobby-star):active {
   translate: 4px 4px;
   box-shadow: 2px 2px 0 var(--ink);
+}
+/* The Journey's star (owner, 9 Dec: the Journey card folded into a small
+   button in the top-right corner, so the den behind the stage shows). The
+   card's own look, smaller: a cream block, its gold star sticker, the
+   season tier ("12/20") and a thin bar of the tier's XP, ink on cream as
+   the guide's pips. While today's Daily Spark still doubles XP, "×2" hangs
+   on its corner: an ink tag in the XP blue (--tx-time). The full words
+   (tier, Spark XP left) are its label and title. In a new player's party it
+   is the guide's: a flag and the steps done (lobby-screen.ts). */
+:root[data-ui="poster"] .lobby-layer {
+  --lobby-star-w: 96px;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-star {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 6px 8px;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: var(--lobby-star-w);
+  min-height: 56px;
+  margin: 0;
+  padding: 7px 10px 8px;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  box-shadow: 4px 4px 0 var(--ink);
+  color: var(--ink);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-star:is(:hover, :focus-visible) {
+  translate: -1px -1px;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-star-icon {
+  display: block;
+  width: 26px;
+  height: 26px;
+  box-sizing: border-box;
+  border: 2.5px solid var(--ink);
+  background: var(--gold)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230d0d0f'%3E%3Cpath d='m12 2 2.9 6.6 7.1.7-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.3l7.1-.7Z'/%3E%3C/svg%3E")
+    center / 16px 16px no-repeat;
+  transform: rotate(-8deg);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-star.is-guide .lobby-star-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230d0d0f'%3E%3Cpath d='M5 2h2.6v20H5zM9 3.5h11l-3.4 4.2L20 12H9Z'/%3E%3C/svg%3E");
+}
+/* No season yet (the economy still loading): the star alone, centred. */
+:root[data-ui="poster"] .lobby-layer .lobby-star-icon:only-child {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-star-tier {
+  justify-self: end;
+  /* Anton stands above a line of 1: room for its capitals (Clearance). */
+  font: 400 calc(21px * var(--text-scale, 1)) / 1.2 var(--font-display);
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-star :is(progress, .guide-dots) {
+  grid-column: 1 / -1;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-star progress {
+  display: block;
+  width: 100%;
+  height: 7px;
+  appearance: none;
+  -webkit-appearance: none;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: rgba(13, 13, 15, 0.16);
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-star
+  progress::-webkit-progress-bar {
+  background: rgba(13, 13, 15, 0.16);
+  border-radius: 0;
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-star
+  progress::-webkit-progress-value {
+  background: var(--ink);
+  border-radius: 0;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-star progress::-moz-progress-bar {
+  background: var(--ink);
+  border-radius: 0;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-star .guide-dots {
+  display: flex;
+  gap: 3px;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-star .guide-dots i {
+  flex: 1;
+  height: 7px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--ink);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-star .guide-dots i.is-done {
+  background: var(--ink);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-star .guide-dots i.is-next {
+  background: rgba(13, 13, 15, 0.3);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-star-spark {
+  position: absolute;
+  top: -13px;
+  right: -7px;
+  padding: 3px 5px 2px;
+  background: var(--ink);
+  color: var(--tx-time);
+  font: 400 calc(14px * var(--text-scale, 1)) / 1 var(--font-display);
+  font-style: normal;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transform: rotate(8deg);
+  pointer-events: none;
+}
+/* A new player's guide card stands in the star's place; in a party the
+   star itself shows the guide (the stage needs the room). */
+:root[data-ui="poster"]
+  .lobby-layer:not(.is-folded)
+  .lobby-cards.has-guide
+  > .lobby-star,
+:root[data-ui="poster"] .lobby-layer.is-folded .lobby-cards > .lobby-card {
+  display: none;
+}
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .lobby-layer {
+    --lobby-star-w: 86px;
+  }
+  :root[data-ui="poster"] .lobby-layer .lobby-star {
+    min-height: 48px;
+    gap: 5px 6px;
+    padding: 5px 8px 6px;
+  }
+  :root[data-ui="poster"] .lobby-layer .lobby-star-icon {
+    width: 22px;
+    height: 22px;
+    background-size: 14px 14px;
+  }
+  :root[data-ui="poster"] .lobby-layer .lobby-star-tier {
+    font-size: calc(18px * var(--text-scale, 1));
+  }
+  :root[data-ui="poster"]
+    .lobby-layer
+    .lobby-star
+    :is(progress, .guide-dots i) {
+    height: 6px;
+  }
 }
 /* The entrance, once when the Lobby arrives: at login, and back from the
    Plaza or a match (each builds the Lobby anew). lobby-screen.ts puts
@@ -813,17 +768,10 @@
    and a CSS animation starts over each time its element comes back (owner,
    2 Dec 2026). :where() keeps the rules' weight, so Reduce motion and Low
    graphics below still stop them. */
-:root[data-ui="poster"] .lobby-layer:where(.lobby-arriving) .lobby-card {
+:root[data-ui="poster"]
+  .lobby-layer:where(.lobby-arriving)
+  :is(.lobby-card, .lobby-star) {
   animation: poster-card-in 0.44s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-card:nth-child(2) {
-  animation-delay: 0.11s;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-card:nth-child(3) {
-  animation-delay: 0.22s;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-card:nth-child(4) {
-  animation-delay: 0.33s;
 }
 @keyframes poster-card-in {
   0% {
@@ -849,18 +797,16 @@
     transform: rotate(16deg) scale(1.22);
   }
 }
-:root[data-ui="poster"] .lobby-layer .lobby-card progress,
-:root[data-ui="poster"] .lobby-layer .lobby-card .guide-dots {
+:root[data-ui="poster"]
+  .lobby-layer
+  :is(.lobby-card, .lobby-star)
+  :is(progress, .guide-dots) {
   transform-origin: left;
 }
 :root[data-ui="poster"]
   .lobby-layer:where(.lobby-arriving)
-  .lobby-card
-  progress,
-:root[data-ui="poster"]
-  .lobby-layer:where(.lobby-arriving)
-  .lobby-card
-  .guide-dots {
+  :is(.lobby-card, .lobby-star)
+  :is(progress, .guide-dots) {
   animation: poster-card-fill 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.48s
     backwards;
 }
@@ -871,22 +817,28 @@
 }
 :root[data-ui="poster"]:where([data-motion="reduced"])
   .lobby-layer
-  :is(.lobby-card, .lobby-card progress, .lobby-card .guide-dots),
+  :is(
+    .lobby-card,
+    .lobby-star,
+    .lobby-star progress,
+    .lobby-star .guide-dots,
+    .lobby-card .guide-dots
+  ),
 :root[data-ui="poster"]:where([data-motion="reduced"])
   .lobby-layer
   .lobby-card::before,
 :root[data-ui="poster"][data-ui-effects="light"]
   .lobby-layer
-  :is(.lobby-card, .lobby-card progress, .lobby-card .guide-dots),
+  :is(
+    .lobby-card,
+    .lobby-star,
+    .lobby-star progress,
+    .lobby-star .guide-dots,
+    .lobby-card .guide-dots
+  ),
 :root[data-ui="poster"][data-ui-effects="light"]
   .lobby-layer
-  .lobby-card::before,
-:root[data-ui="poster"]:where([data-motion="reduced"])
-  .lobby-layer
-  .lobby-spire-card::after,
-:root[data-ui="poster"][data-ui-effects="light"]
-  .lobby-layer
-  .lobby-spire-card::after {
+  .lobby-card::before {
   animation: none;
 }
 /* play */
@@ -909,7 +861,7 @@
   bottom: 0;
   left: 0;
   width: 16%;
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.45);
   opacity: 0;
   transform: none;
   animation: none;
@@ -934,16 +886,24 @@
   }
 }
 :root[data-ui="poster"] .lobby-layer .lobby-play-button {
-  background: var(--ink);
-  /* The Lobby's own rule sets PLAY's colour and font with !important.
-     Gold: what to press. */
-  color: var(--gold) !important;
+  /* Gold: what to press (owner, 5 Dec: PLAY gold with black words, a pair
+     with the party's ink ticket beside it, lobby-party-bar.css). An ink
+     edge and an ink drop, so it stands off a light den's wood. The Lobby's
+     own rule sets PLAY's colour and font with !important. */
+  background: var(--gold);
+  color: var(--ink) !important;
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
   font: 400 calc(44px * var(--text-scale, 1)) / 1 var(--font-display) !important;
   border: 0;
   border-radius: 0;
   transform: skewX(-10deg);
-  box-shadow: 6px 6px 0 var(--hot);
+  box-shadow: 6px 6px 0 var(--ink);
   overflow: visible;
+  /* The ▶ a little closer to the word and the letters a little tighter:
+     Spanish JUGAR ran 8 px past the button on a 667 px phone. */
+  gap: 8px;
+  letter-spacing: 0.035em;
   width: calc(100% - 14px);
   margin-left: 4px;
 }
@@ -951,8 +911,125 @@
   transform: skewX(10deg);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-play-button svg {
-  fill: var(--gold);
+  fill: var(--ink);
   transform: skewX(10deg);
+}
+/* PLAY over its "choose a mode" line (rooms.css .lobby-play-label): the
+   word a size down, so both sit inside the gold button's ink edge (at
+   44 px, the word rose over its top edge), and not raised: the ink edge
+   shows where the button ends. */
+:root[data-ui="poster"] .lobby-layer .lobby-play-button .lobby-play-label b {
+  font-size: 0.7em;
+  margin-block: 0 0.2em;
+}
+/* On a phone held sideways PLAY was 50 px tall around a 44 px word and its
+   second line: the word met the ink edge with 1 px to spare (owner, 6 Dec:
+   "Nút play bị sát mép trên quá"). A little taller and its word a little
+   smaller, so both lines sit in the middle with even room over and under
+   them. In a party PLAY keeps the row's height (lobby-party.css). */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .lobby-layer:not(.is-folded) .lobby-play-button {
+    height: 58px;
+    /* Anton's capitals stand above their line box: 2 px over the label
+       puts the ink, not the box, in the middle. */
+    padding-top: 2px;
+    font-size: calc(40px * var(--text-scale, 1)) !important;
+  }
+}
+/* The shortest screens (320 px and under) have no 8 px to spare: the cards
+   over PLAY would lose one. PLAY keeps its 50 px there, and its word
+   shrinks to fit instead. */
+@media (max-height: 340px) {
+  :root[data-ui="poster"] .lobby-layer:not(.is-folded) .lobby-play-button {
+    height: 50px;
+    font-size: calc(32px * var(--text-scale, 1)) !important;
+  }
+}
+:root[data-ui="poster"] .lobby-layer .lobby-play-button[hidden] {
+  display: none;
+}
+/* PLAY's place in someone's party (owner, 6 Dec): it isn't the member's to
+   press. While the leader picks, an ink status card in PLAY's shape says
+   who and what (words cream, the leader's name big); once the leader's room
+   is open, PLAY comes back gold as Rejoin room, the room's mode under it
+   and on its leading edge in the mode's own colour (--mode-*, as on the
+   PLAY mode screen and the rooms list). */
+:root[data-ui="poster"] .lobby-layer .lobby-play-status {
+  box-sizing: border-box;
+  width: calc(100% - 14px);
+  height: var(--fold-play-h, 56px);
+  margin-left: 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 14px 0 16px;
+  background: var(--ink);
+  color: var(--paper);
+  transform: skewX(-10deg);
+  box-shadow: 6px 6px 0 rgba(13, 13, 15, 0.45);
+  overflow: hidden;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-play-status[hidden] {
+  display: none;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-play-status > * {
+  transform: skewX(10deg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-play-status b {
+  font: 400 calc(24px * var(--text-scale, 1)) / 1.1 var(--font-display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-play-status small {
+  font: 700 calc(10px * var(--text-scale, 1)) / 1.2 var(--font-body);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(244, 234, 213, 0.8);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-play-button.is-rejoin {
+  --play-mode: var(--gold);
+  box-shadow:
+    inset 12px 0 0 var(--play-mode),
+    6px 6px 0 var(--ink);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-play-button[data-room-mode="duel"] {
+  --play-mode: var(--mode-duel);
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-play-button[data-room-mode="teams"] {
+  --play-mode: var(--mode-teams);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-play-button[data-room-mode="ffa"] {
+  --play-mode: var(--mode-ffa);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-play-button[data-room-mode="raid"] {
+  --play-mode: var(--mode-raids);
+}
+/* Rejoin room is longer than PLAY: a size down, on one line. */
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-play-button.is-rejoin
+  .lobby-play-label
+  b {
+  font-size: 0.52em;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+/* Its ▶ gives way to the words (the mode's edge marks it), and the mode
+   under it sits a little tighter. */
+:root[data-ui="poster"] .lobby-layer .lobby-play-button.is-rejoin svg {
+  display: none;
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-play-button.is-rejoin
+  .lobby-play-sub {
+  letter-spacing: 0.06em;
 }
 :root[data-ui="poster"] #account-profile .account-name {
   font-family: var(--font-display);
@@ -991,9 +1068,8 @@
   color: var(--ink);
 }
 
-/* Phones held sideways: the cards are narrower (the Lobby's own widths, which
-   the toast above them counts on), so their words are set tighter to read
-   in full. */
+/* Phones held sideways: the guide card is narrower (the Lobby's own widths),
+   so its words are set tighter to read in full. */
 @media (max-height: 500px) {
   /* A kicker in Archivo's capitals is wider than a phone's card
      ("JOURNEY · EMBER FESTIVAL", "GETTING STARTED · 0 OF 3" were cut to
@@ -1003,47 +1079,6 @@
     padding: 2px 5px;
     text-transform: none;
   }
-  :root[data-ui="poster"] .lobby-layer .lobby-card small {
-    letter-spacing: -0.01em;
-  }
-}
-/* A phone held sideways: a card's count and its timer stack when they
-   don't fit side by side. */
-@media (max-height: 500px) {
-  :root[data-ui="poster"] .lobby-layer .lobby-card-row {
-    flex-wrap: wrap;
-    gap: 0 8px;
-  }
-}
-
-/* The Journey card's Daily Spark line (tall screens; phones hide it). The
-   look underneath writes it in pale gold, which vanished on Poster's cream
-   card (owner's screenshot, 28 Nov). Here it is a small ink label with the
-   gold on it, as the rank chip carries its colour; once spent it is quiet
-   ink type. The look underneath sets the colour with !important. */
-:root[data-ui="poster"] .lobby-layer .lobby-card .lobby-spark {
-  justify-self: start;
-  width: fit-content;
-  padding: 2px 6px;
-  background: var(--ink);
-  color: var(--gold) !important;
-  font-weight: 700;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-card .lobby-spark.is-spent {
-  padding: 0;
-  background: none;
-  color: rgba(13, 13, 15, 0.62) !important;
-}
-
-/* Text colour (tokens.css, --tx-*): the Journey card's next reward ("Tier
-   5: Ember Festival frame") reads in the coins' gold, its darker twin for
-   the cream card. The Daily Spark line under it keeps its ink label. */
-:root[data-ui="poster"]
-  .lobby-layer
-  #lobby-journey-card
-  > small:not(.lobby-spark) {
-  color: var(--tx-coin-paper);
-  font-weight: 700;
 }
 /* Lead and Kick on a member's seat (the leader's stage): Lead is the ink
    pill with a gold crown, like the "♛ You" tag under your fighter; the two
@@ -1078,7 +1113,9 @@
   bottom: calc(100% + 6px);
   margin: 0;
   padding: 5px 10px 4px;
-  max-width: 100%;
+  /* Wider than PLAY when it must be: PLAY alone (since #956) is narrower
+     than Japanese "ゴールデンアワーまで0:52". */
+  max-width: 44vw;
   box-sizing: border-box;
   background: var(--ink);
   color: var(--gold);
@@ -1139,4 +1176,13 @@
 :root[data-ui="poster"] .party-sheet > .ui-actions {
   inline-size: fit-content;
   grid-auto-columns: minmax(var(--act-w), 1fr);
+}
+
+/* A party open to everyone (party-sheet.ts, docs/rooms.md): what Rooms
+   lists it with, bare words in the joinable green. The leader's Hide from
+   Rooms is in the buttons' row, one size with Invite. */
+:root[data-ui="poster"] .party-sheet .party-listed {
+  margin: 0 0 10px;
+  color: var(--tx-ok);
+  font-weight: 700;
 }

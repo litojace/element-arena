@@ -357,8 +357,9 @@ test.describe("website", () => {
       expect(screens).toBeLessThanOrEqual(most);
     });
 
-  // Each "New" link opens its tab and brings it into view: pets, dens and
-  // the heritage sets in the Shop, the Weekend Cup in Ways to play.
+  // Each "New" link opens its tab and brings it into view: pets and the
+  // heritage sets in the Shop, Roulette's Free-for-all and the Weekend Cup
+  // in Ways to play.
   for (const [w, h] of [
     [390, 844],
     [844, 390],
@@ -369,7 +370,7 @@ test.describe("website", () => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.setViewportSize({ width: w, height: h });
       await openSite(page);
-      for (const id of ["pets", "dens", "heritage", "cup"]) {
+      for (const id of ["ffa", "pets", "heritage", "cup"]) {
         await page.locator(`.new-list a[href="#${id}"]`).click();
         const panel = page.locator(`#${id}`);
         await expect(panel).toBeVisible();
@@ -562,23 +563,15 @@ test.describe("website", () => {
     }
   });
 
-  // Open beta on the web (owner, 28 Nov), beside "Free to play", with one
-  // plain line on what it means. The App Store build carries no such mark
-  // (Apple, Guideline 2.2); that is the game's flag, not this page's.
-  test("the hero says the game is in open beta", async ({ page }) => {
+  // The game left open beta (owner, 8 Dec 2026): the hero keeps its one
+  // "Free to play" sticker, and the line under it no longer says beta.
+  test("the hero says free to play, no beta", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openSite(page);
     const stickers = page.locator(".hero .stickers .sticker");
-    await expect(stickers).toHaveText(["Free to play", "Open beta"]);
-    await expect(stickers.nth(1)).toBeInViewport();
-    await expect(page.locator(".hero .fine").last()).toContainText("open beta");
-    // Both stickers sit on the painting, side by side, not on each other.
-    const [a, b] = await stickers.evaluateAll((els) =>
-      els.map((el) => el.getBoundingClientRect().toJSON()),
-    );
-    expect(a.right).toBeLessThanOrEqual(b.left);
-    const art = await page.locator(".hero-art").boundingBox();
-    expect(b.right).toBeLessThanOrEqual(art!.x + art!.width);
+    await expect(stickers).toHaveText(["Free to play"]);
+    await expect(stickers.first()).toBeInViewport();
+    await expect(page.locator(".hero .fine").last()).not.toContainText(/beta/i);
   });
 
   // The hero is a gallery of the game's loading paintings (owner, 29 Nov):

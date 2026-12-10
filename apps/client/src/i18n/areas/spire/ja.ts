@@ -22,9 +22,6 @@ const lines: Lines<typeof spire> = {
   "spire.tab.climb": "登頂",
   "spire.tab.floors": "フロア",
   "spire.tab.blessings": "加護",
-  "spire.page.allBosses": "ボス一覧",
-  "spire.page.hint": "フロア、敵、初回クリア報酬をチェックしよう。",
-  "spire.page.close": "ロビーに戻る",
   "spire.page.loading": "登頂データを読み込み中…",
   "spire.stage.floorsCleared": "クリアした階",
   "spire.stage.next": "次：{floor}階 · チェックポイント{checkpoint}",
@@ -452,5 +449,12 @@ const lines: Lines<typeof spire> = {
   "spire.mechanic.polarity.hint":
     "全員に + か − の印：放電前に逆の印の仲間のそばへ（ソロなら逆のパッドへ）",
   "spire.mechanic.polarity.cue": "極性 — 逆の印を探して！",
+  "spire.how.solo.title": "ひとりで、一階ずつ",
+  "spire.how.party.title": "{n}/{seats}人で登る",
+  "spire.how.party.elite":
+    "全員がエリートを倒していれば、その先から始められるよ。",
+  "spire.confirm.kicker": "ソロで登る",
+  "spire.confirm.ascendant":
+    "覚醒ボス戦は自己復活なし。一度倒れたら登頂は終わり。",
 };
 export default lines;

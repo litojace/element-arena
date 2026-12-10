@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openLobby, snap } from "./helpers";
+import { openLobby, snap, leaveRaids } from "./helpers";
 import { exposeAccount, shopServer } from "./shop-server";
 
 // The Shop and Wardrobe catalogue keeps still to spare phones' GPUs: each
@@ -229,10 +229,10 @@ test("Raid Hub, Journey and reward reveal tiles keep still; the chosen one plays
     expect(await keepsStill(page, card("mountain-aura"))).toBe(true);
     await page.locator("[data-ip-close]").click();
     await expect(page.locator("[data-item-preview]")).toHaveCount(0);
-    await page.locator(".rh-room .ui-close").click();
+    await leaveRaids(page);
 
     // Journey: still; a picked item plays in its preview.
-    await page.click("#lobby-journey-card");
+    await page.click("#lobby-journey");
     await page.click('[data-ui-jtab="levels"]');
     const item = (id: string) =>
       `.journey-room [data-journey-item="${id}"] .raid-cosmetic-preview`;

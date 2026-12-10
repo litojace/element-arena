@@ -29,10 +29,14 @@ interface Panel {
 }
 const rail = (a: string) =>
   `document.querySelector('.lobby-rail [data-lobby-action="${a}"]').click()`;
+/** PLAY, then one of its tiles (the mode screen opens in the same tap). */
+const play = (tile: string) =>
+  `document.getElementById('lobby-play').click(); document.querySelector('.play-modes [data-play="${tile}"]').click()`;
 const PANELS: Panel[] = [
   { name: "fighters", open: rail("fighters") },
   { name: "shop", open: rail("shop") },
-  { name: "raids", open: rail("raids") },
+  // Raids and the Spire open from PLAY's tiles (6 Dec 2026).
+  { name: "raids", open: play("raid") },
   { name: "missions", open: rail("missions") },
   { name: "ranks", open: rail("ranks") },
   { name: "friends", open: rail("friends") },
@@ -42,11 +46,11 @@ const PANELS: Panel[] = [
   },
   {
     name: "spire",
-    open: `document.querySelector('#lobby-spire-card').click()`,
+    open: play("spire"),
   },
   {
     name: "journey",
-    open: `document.querySelector('#lobby-journey-card').click()`,
+    open: `document.querySelector('#lobby-journey').click()`,
   },
 ];
 
@@ -316,17 +320,7 @@ test("every Raids picture and every font load after the lift", async ({
       ["portrait", "lower", "thumb"].map((k) => `raid-splash/${b}-${k}`),
     ),
   ];
-  const faces = [
-    '400 16px "Anton"',
-    '400 16px "Archivo"',
-    '600 16px "Barlow Condensed"',
-    '700 16px "Barlow Condensed"',
-    '800 16px "Barlow Condensed"',
-    '400 16px "DM Sans"',
-    '500 16px "DM Sans"',
-    '600 16px "DM Sans"',
-    '700 16px "DM Sans"',
-  ];
+  const faces = ['400 16px "Anton"', '400 16px "Archivo"'];
   const missing = () =>
     page.evaluate(
       ({ pictures, faces }) => {

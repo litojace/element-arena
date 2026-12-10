@@ -57,7 +57,15 @@ const taking = (skin: string): ShopServer => {
 const petInk = (page: Page, selector = "#lobby-fighter > .lobby-pet") =>
   page.evaluate((selector) => {
     const c = document.querySelector<HTMLCanvasElement>(selector)!;
-    const g = c.getContext("2d")!;
+    // Read a copy in memory, never the canvas itself: the first read of a
+    // canvas on the graphics card and the later ones (Chrome then keeps it
+    // in memory) round its soft edge pixels differently, so the same
+    // picture hashed apart between two reads on CI (6 Dec, #1005).
+    const copy = document.createElement("canvas");
+    copy.width = c.width;
+    copy.height = c.height;
+    const g = copy.getContext("2d", { willReadFrequently: true })!;
+    g.drawImage(c, 0, 0);
     const d = g.getImageData(0, 0, c.width, c.height).data;
     let x0 = c.width,
       y0 = c.height,
@@ -83,6 +91,9 @@ const petInk = (page: Page, selector = "#lobby-fighter > .lobby-pet") =>
       r: r.left + (x1 + 1) * k,
       b: r.top + (y1 + 1) * k,
       hash: h,
+      // The canvas's pixels and CSS size, to tell a repaint from a resize.
+      size: `${c.width}x${c.height} at ${r.width.toFixed(1)}px`,
+      png: c.toDataURL(),
     };
   }, selector);
 const rects = (page: Page, selector: string) =>
@@ -142,11 +153,11 @@ for (const size of SIZES)
       // A little behind: its feet above the fighter's shadow, never below
       // the fighter's box.
       expect(ink.b).toBeLessThan(fighter.t + fw * 0.93);
-      // Clear of the rail, the cards, PLAY, the mode button, the nameplate,
+      // Clear of the rail, the star, PLAY, the mode button, the nameplate,
       // the top bar and the screen's edges and safe areas.
       for (const s of [
         ".lobby-rail",
-        ".lobby-cards .lobby-card:not([hidden])",
+        ".lobby-cards > :not([hidden])",
         "#lobby-play",
         "#lobby-mode",
         ".lobby-nameplate",
@@ -288,7 +299,7 @@ for (const size of [SIZES[1], SIZES[3]])
           for (const sel of [
             ".lobby-invite:not([hidden]) .lobby-slot",
             ".lobby-rail",
-            ".lobby-tabs",
+            "#lobby-journey",
             "#lobby-play",
           ])
             for (const r of await rects(page, sel))
@@ -398,7 +409,11 @@ for (const how of ["reduced", "low"] as const)
       const a = await petInk(page);
       await page.waitForTimeout(800);
       const b = await petInk(page);
-      expect(b.hash, "it stands still").toBe(a.hash);
+      // On a miss, both pictures as PNGs, to see what changed between them.
+      expect(
+        b.hash,
+        `it stands still (${a.size} → ${b.size})${b.hash === a.hash ? "" : `\nfirst: ${a.png}\nthen: ${b.png}`}`,
+      ).toBe(a.hash);
       await expect(pet).not.toHaveClass(/is-rigged/);
       await snap(page, info, `lobby-pet-${how}-844x390`);
       expect(errors).toEqual([]);
@@ -406,3 +421,86 @@ for (const how of ["reduced", "low"] as const)
       await context.close();
     }
   });
+
+// Taps on the Lobby after Settings has been open (owner, 8 Dec: "pet bị
+// chớp chớp theo tap"). Settings gave its Graphics click to everything
+// carrying data-graphics, the Lobby's layer too: each tap then chose a
+// graphics level (Auto, overriding High) and drew the pet afresh, fading in.
+// The pet stays the same canvas, and the setting stays the player's.
+test("taps on the Lobby after Settings never redraw the pet or change Graphics", async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const context = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    await page.addInitScript(() => {
+      try {
+        if (!sessionStorage.getItem("graphics-set")) {
+          localStorage.setItem("ea-graphics", "high");
+          sessionStorage.setItem("graphics-set", "1");
+        }
+      } catch {
+        /* No storage. */
+      }
+    });
+    await shopServer(page, taking("pet-quillpup-dragonling"));
+    const errors = await openLobby(page);
+    const pet = page.locator("#lobby-fighter > .lobby-pet");
+    await expect(pet).toHaveClass(/is-rigged/, { timeout: 20_000 });
+    await settle(page);
+    await pet.evaluate((c) => ((window as any).__pet = c));
+
+    await page.locator("#home-settings").tap();
+    await expect(page.locator("dialog[open]")).toBeVisible();
+    await expect(
+      page.locator('.prefs-choice [data-graphics="high"]'),
+    ).toHaveAttribute("aria-checked", "true");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
+    await settle(page);
+
+    // Empty background: the top middle, and right of the fighter.
+    for (const [x, y] of [
+      [420, 60],
+      [560, 150],
+      [420, 60],
+    ]) {
+      await page.touchscreen.tap(x, y);
+      await page.waitForTimeout(150);
+    }
+    expect(
+      await page.evaluate(
+        () =>
+          document.querySelector("#lobby-fighter > .lobby-pet") ===
+          (window as any).__pet,
+      ),
+      "the same pet canvas, never drawn afresh",
+    ).toBe(true);
+    await expect(pet).toHaveCSS("opacity", "1");
+    expect(
+      await page.evaluate(() => localStorage.getItem("ea-graphics")),
+      "Graphics stays High",
+    ).toBe("high");
+
+    // Settings' own Graphics buttons still choose.
+    await page.locator("#home-settings").tap();
+    await page.locator('.prefs-choice [data-graphics="low"]').tap();
+    expect(await page.evaluate(() => localStorage.getItem("ea-graphics"))).toBe(
+      "low",
+    );
+    await expect(
+      page.locator('.prefs-choice [data-graphics="low"]'),
+    ).toHaveAttribute("aria-checked", "true");
+    await expect(
+      page.locator('.prefs-choice [data-graphics="high"]'),
+    ).toHaveAttribute("aria-checked", "false");
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});

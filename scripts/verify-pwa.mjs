@@ -86,7 +86,8 @@ assert(
   !urls.some((url) => /^assets\/town-/.test(url)),
   "The old town's art must not be precached",
 );
-// The soundtrack is synthesized (pro-score.ts): no instrument recordings.
+// The soundtrack's recordings (assets/*.m4a) are cached when played, not
+// installed; the instrument samples of an older soundtrack are gone.
 assert(
   !urls.some((url) => url.startsWith("assets/music/")),
   "The retired instrument samples must not be precached",
@@ -155,12 +156,21 @@ for (const url of urls.filter((url) => /^assets\/[^/]+\.js$/.test(url)))
     );
 // The scripts the game starts with: boot.ts (index-*.js, with English)
 // and the game itself (main-*.js, which the page preloads). The service
-// worker precaches nothing over 3 MiB (vite.config.ts), so a startup
-// script that grows past it leaves installed games without their entry.
-// Battle-only code belongs in the battle kit (apps/client/src/battle-kit.ts),
-// a screen's code in its own import(), another language in i18n/locales/:
-// this fails well before that limit, while there is room.
-const STARTUP_BUDGET = 2_400_000;
+// worker installs nothing over its file cap (vite.config.ts
+// maximumFileSizeToCacheInBytes, 8 MiB): a startup script past it is left
+// out silently, and installed games lose their entry. This check guards
+// that cap, failing 2 MB before it while there is room. The startup size
+// itself is not something to cut (owner, 6 Dec: the game is light, a
+// longer first load is fine if everything is ready after it): load what a
+// player needs up front, and when this fails, raise the cap and this budget
+// together rather than split code out.
+const PRECACHE_CAP = 8 * 1024 * 1024;
+const STARTUP_BUDGET = PRECACHE_CAP - 2_000_000;
+const viteConfig = readFileSync("apps/client/vite.config.ts", "utf8");
+assert(
+  viteConfig.includes("maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,"),
+  "PRECACHE_CAP here must match maximumFileSizeToCacheInBytes in apps/client/vite.config.ts",
+);
 const startupScripts = [
   entry.match(
     /<script type="module"[^>]* src="\/(assets\/index-[\w-]+\.js)"/,
@@ -177,7 +187,7 @@ for (const startup of startupScripts) {
   const startupBytes = readFileSync(root + startup).length;
   assert(
     startupBytes <= STARTUP_BUDGET,
-    `The startup script ${startup} is ${startupBytes} bytes, over its ${STARTUP_BUDGET} budget (the precache limit is 3,145,728): load battle-only code with the battle kit, a screen's code on demand, or another language from i18n/locales/`,
+    `The startup script ${startup} is ${startupBytes} bytes, within 2 MB of the service worker's ${PRECACHE_CAP}-byte file cap (budget ${STARTUP_BUDGET}): raise maximumFileSizeToCacheInBytes in apps/client/vite.config.ts and PRECACHE_CAP here together. Don't split code to fit: the startup size is not a constraint (owner, 6 Dec).`,
   );
 }
 // Another language stays out of the startup scripts (i18n/index.ts).

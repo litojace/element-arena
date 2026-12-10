@@ -182,7 +182,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.raid.title": "Derrota a Cragmuff",
   "welcome.guide.raid.hint":
     "Tu primer jefe. Solito está bien: tienes un auto-revivir.",
-  "welcome.guide.wear.title": "Ponte tu primer premio",
+  "welcome.guide.wear.title": "Equipa tu primer premio",
   "welcome.guide.wear.hint":
     "Cragmuff te da una entrada. Póntela en el Clóset.",
   "welcome.guide.lead":
@@ -201,13 +201,13 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.progressToast": "Primeros pasos · {count} de {total} hechos",
   "welcome.tour.play.title": "Presiona JUGAR para pelear",
   "welcome.tour.play.text":
-    "La barra sobre JUGAR elige qué juegas: Partida rápida, un bot, una sala privada, un raid de jefe o práctica.",
+    "JUGAR abre todos los modos, Solo o con tu Grupo: Partida rápida, bots, salas, raids de jefe, la Spire y práctica.",
   "welcome.tour.rail.title": "Todo lo demás está aquí",
   "welcome.tour.rail.text":
-    "Luchadores (cada kit y skin), Tienda, Raids, Misiones diarias, Rangos y Amigos. Los candados se abren al subir de nivel.",
-  "welcome.tour.cards.title": "Tus metas de hoy",
+    "Luchadores (cada kit y skin), Tienda, Misiones diarias, Rangos y Amigos. Los candados se abren al subir de nivel.",
+  "welcome.tour.cards.title": "Tu siguiente paso",
   "welcome.tour.cards.text":
-    "Tu siguiente paso (Primeros pasos, luego la Travesía de la temporada) y las misiones de hoy. Toca una tarjeta para abrirla.",
+    "Primeros pasos te marca el siguiente paso. Luego esta estrella abre tu Travesía; con ×2, hoy tu XP vale doble.",
   "welcome.tour.fighter.title": "Tu luchador",
   "welcome.tour.fighter.text":
     "Las flechas cambian de luchador. Cada uno tiene su ataque básico, tres habilidades y una definitiva.",
@@ -230,7 +230,7 @@ const lines: Lines<typeof welcome> = {
     "Batallas en tiempo real entre luchadores elementales. Esta es toda la idea.",
   "welcome.help.win.title": "Gana la partida",
   "welcome.help.win.text":
-    "Una partida es al mejor de {bestOf}: el primer lado en ganar {rounds} rondas se la lleva. Una ronda dura hasta {minutes} minutos.",
+    "Un duelo o un 2v2 es al mejor de {bestOf}: el primer lado en ganar {rounds} rondas se la lleva. En el todos contra todos gana quien llegue primero a {rounds} rondas, cueste las rondas que cueste. Una ronda dura hasta {minutes} minutos.",
   "welcome.help.play.title": "Presiona JUGAR",
   "welcome.help.play.text":
     "JUGAR inicia el modo de la barra de arriba. Partida rápida busca a otro jugador, o te ofrece un bot de práctica si no hay nadie.",

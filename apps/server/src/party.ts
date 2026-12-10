@@ -3,6 +3,11 @@ import type { RaidLoadout } from "../../../packages/shared/src/raid.js";
 import type { ChampionLook } from "../../../packages/shared/src/shop.js";
 import type { DenId } from "../../../packages/shared/src/lobby-dens.js";
 import type { PetSpecies } from "../../../packages/shared/src/pets.js";
+import {
+  PARTY_PLANS,
+  partyPlanSeats,
+  type PartyPlan,
+} from "../../../packages/shared/src/accounts.js";
 
 /**
  * Parties before a room (hub redesign phase 2b). Friends gather on the Lobby
@@ -56,6 +61,12 @@ export interface Party {
   privacy?: PartyPrivacy;
   /** A ready check the leader started (League of Legends, Valorant). */
   check?: ReadyCheck;
+  /**
+   * Open to everyone (owner, 6 Dec 2026): listed in Rooms with what the
+   * leader plans to play, so anyone may join. A party of one lives on while
+   * it is listed. `removed`: players the leader removed, who can't come back.
+   */
+  listing?: { plan: PartyPlan; removed: Set<string> };
 }
 export type PartyRoomMode = "duel" | "teams" | "ffa" | "raid";
 export type PartyPrivacy = "open" | "ask" | "closed";
@@ -291,8 +302,99 @@ export class Parties {
       return { ok: false, error: "Only the party leader can remove players." };
     if (memberId === leaderId || !party.members.some((m) => m.id === memberId))
       return { ok: false, error: "That player isn't in your party." };
+    // A listed party: whoever the leader removed can't join it again.
+    party.listing?.removed.add(memberId);
     const result = this.leave(memberId)!;
     return { ok: true, ...result };
+  }
+  /**
+   * Open your party to everyone with a plan (Rooms lists it), creating a
+   * party of one if you have none. Only its leader may. Anyone who joins
+   * joins at once (privacy "open").
+   */
+  list(
+    leader: PartyMember,
+    plan: PartyPlan,
+  ): Result<{ party: Party; created: boolean }> | Failure {
+    if (!PARTY_PLANS.includes(plan))
+      return { ok: false, error: "Choose what you'll play." };
+    let party = this.of(leader.id),
+      created = false;
+    if (party && party.leader !== leader.id)
+      return { ok: false, error: "Only the party leader can do that." };
+    if (!party) {
+      party = {
+        code: this.newCode(),
+        leader: leader.id,
+        members: [{ ...leader }],
+      };
+      this.parties.set(party.code, party);
+      this.byAccount.set(leader.id, party.code);
+      created = true;
+    }
+    if (party.members.length > partyPlanSeats(plan))
+      return { ok: false, error: "Your party is too big for that." };
+    party.listing = { plan, removed: party.listing?.removed ?? new Set() };
+    party.privacy = "open";
+    return { ok: true, party, created };
+  }
+  /** Take your party out of Rooms. A party of one then ends. */
+  unlist(
+    leaderId: string,
+  ): Result<{ party: Party; disbanded?: Party }> | Failure {
+    const party = this.of(leaderId);
+    if (!party || party.leader !== leaderId)
+      return { ok: false, error: "Only the party leader can do that." };
+    delete party.listing;
+    if (party.members.length <= 1) {
+      this.end(party);
+      return { ok: true, party, disbanded: party };
+    }
+    return { ok: true, party };
+  }
+  /** Every party open to everyone (Rooms). */
+  listed() {
+    return [...this.parties.values()].filter((p) => !!p.listing);
+  }
+  /**
+   * Join a party its leader opened to everyone. Callers check blocks and
+   * rooms first; here: still listed, a seat free, not removed by its
+   * leader. Leaves any party you were in.
+   */
+  joinListed(
+    member: PartyMember,
+    code: string,
+  ): Result<{ party: Party; left?: Party; disbanded?: Party }> | Failure {
+    const party = this.parties.get(code);
+    if (!party?.listing)
+      return { ok: false, error: "This party isn't open any more." };
+    if (party.members.some((m) => m.id === member.id))
+      return { ok: true, party };
+    if (party.listing.removed.has(member.id))
+      return { ok: false, error: "The leader removed you from this party." };
+    if (party.members.length >= partyPlanSeats(party.listing.plan))
+      return { ok: false, error: "That party is full." };
+    const previous = this.leave(member.id);
+    party.members.push({ ...member });
+    this.byAccount.set(member.id, code);
+    this.invites.delete(`${code}:${member.id}`);
+    if (party.members.length >= PARTY_SIZE) this.withdraw(code);
+    return {
+      ok: true,
+      party,
+      left: previous?.party,
+      disbanded: previous?.disbanded,
+    };
+  }
+  /** A party ends: its members are in none, its invitations withdrawn. */
+  private end(party: Party) {
+    for (const m of party.members) {
+      this.byAccount.delete(m.id);
+      this.appearances.delete(m.id);
+      this.away.delete(m.id);
+    }
+    this.parties.delete(party.code);
+    this.withdraw(party.code);
   }
   /** The leader opened a room (or closed it: `undefined`). */
   setRoom(accountId: string, room: Party["room"]) {
@@ -400,14 +502,13 @@ export class Parties {
       delete party.room;
     }
     this.settleCheck(party);
-    if (party.members.length <= 1) {
-      for (const m of party.members) {
-        this.byAccount.delete(m.id);
-        this.appearances.delete(m.id);
-        this.away.delete(m.id);
-      }
-      this.parties.delete(party.code);
-      this.withdraw(party.code);
+    // A listed party keeps its last member (its leader now): it stays open
+    // for others to join until they take it out of Rooms.
+    if (
+      party.members.length === 0 ||
+      (party.members.length === 1 && !party.listing)
+    ) {
+      this.end(party);
       return { party, disbanded: party };
     }
     return { party };
@@ -423,6 +524,9 @@ export class Parties {
     if (!PARTY_PRIVACY.includes(privacy))
       return { ok: false, error: "Choose who can join." };
     party.privacy = privacy;
+    // Open to everyone means open: asking first or invite only takes the
+    // party out of Rooms.
+    if (privacy !== "open") delete party.listing;
     return { ok: true, party };
   }
   /** Who can join this player's party (none: not in a party). */

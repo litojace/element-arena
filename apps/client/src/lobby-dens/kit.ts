@@ -13,14 +13,76 @@
  * Low graphics and the picker's thumbnails. No words in any den: it stands
  * behind the player's own UI in every language.
  */
+import { handAngles } from "./hand-angles";
+
+export { handAngles };
 export const INK = "#0d0d0f",
   PAPER = "#f4ead5",
   GOLD = "#ffd65b",
   HOT = "#e0143a",
   MINT = "#57d977",
   SKY = "#a8e1f6";
+/**
+ * How far past its 1600×720 box a den is drawn: the Lobby's camera
+ * (camera.ts DEN_BOUNDS) pulls back with a party and shows this much more
+ * room, floor below and wall to the sides and above. Full-width pieces
+ * (the wall, its bands, the floor) run from X0 to X1 (WIDE), the wall up to
+ * Y0 and the floor down to Y1.
+ */
+export const X0 = -400,
+  X1 = 2000,
+  Y0 = -300,
+  Y1 = 1000;
+/** A full-width shape's x and width, X0 to X1. */
+export const WIDE = `x="${X0}" width="${X1 - X0}"`;
 /** An ink outline. */
 export const K = `stroke="${INK}"`;
+
+/**
+ * A painted picture's place in the drawing (paint-kit.ts, docs/lobby-dens.md
+ * "Painted layers"). The wall runs from the ceiling to its foot at 460, the
+ * floor from there down, each the whole width the camera can show.
+ */
+export type PaintRect = { x: number; y: number; w: number; h: number };
+export const WALL_RECT: PaintRect = { x: X0, y: Y0, w: X1 - X0, h: 460 - Y0 };
+/**
+ * A still prop drawn in ink, to be repainted (paint-kit.ts bakeMarkups,
+ * docs/lobby-dens.md "Painted props"): index.ts measures it, paints it
+ * into a picture with a thin warm line and soft light and shade, and puts
+ * the picture where the markup was. The markup stays as it is where no
+ * canvas can bake it. Never a moving piece (.den-m) inside: it would
+ * freeze. `dense` is its density, times the den's.
+ */
+export const bake = (name: string, markup: string, dense = 1.25) =>
+  `<g data-bake="${name}" data-dense="${dense}">${markup}</g><!--/bake:${name}-->`;
+/**
+ * What a den draws in ink where a painted picture `name` goes (a window's
+ * old scenery): shown until that picture is baked, then taken out
+ * (index.ts withPaint), so the page never draws both.
+ */
+export const fallback = (name: string, markup: string) =>
+  `<g data-fallback="${name}">${markup}</g><!--/fallback:${name}-->`;
+/**
+ * Light laid over a scene in see-through white or gold: a glare on a
+ * window's glass, the sun's patch on the floor, frost on a pane. The class
+ * keeps the piece drawn as it is (paint-kit.ts autoPaint leaves alone what
+ * carries a class of its own): repainted, a see-through piece takes a
+ * prop's shade right through and turns into a grey blot, a dark bar across
+ * the sun it should be a glint of. Put it on the shape itself, not a group.
+ */
+export const LIT = `class="den-lit"`;
+/** The drifting cloud in the Clubhouse window, painted (paint/club.ts). */
+export const CLOUD_RECT: PaintRect = { x: 270, y: 142, w: 92, h: 44 };
+/** The Clubhouse window's glass, for its painted view (paint/club.ts). */
+export const VIEW_RECT: PaintRect = { x: 238, y: 144, w: 272, h: 178 };
+export const FLOOR_RECT: PaintRect = { x: X0, y: 460, w: X1 - X0, h: Y1 - 460 };
+/**
+ * Where a den's painted picture `name` goes, between the pieces drawn
+ * before and after it. Empty (draws nothing) until index.ts fills in the
+ * baked picture's URL; without a canvas the den keeps its flat colours.
+ */
+export const paintSlot = (name: string, r: PaintRect) =>
+  `<image class="den-paint" data-paint="${name}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" preserveAspectRatio="none"/>`;
 
 /** A repeatable pseudo-random run (mulberry32), so windows and stars stay put. */
 export function rng(seed: number) {
@@ -59,9 +121,9 @@ export const moves = (cls: string, delay = 0) =>
 const DEFS = `<defs>
 <pattern id="den-ht" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.7" fill="${INK}" fill-opacity=".16"/></pattern>
 <pattern id="den-htl" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.6" fill="#fff" fill-opacity=".22"/></pattern>
-<linearGradient id="den-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${INK}" stop-opacity=".32"/><stop offset="1" stop-color="${INK}" stop-opacity="0"/></linearGradient>
-<linearGradient id="den-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${INK}" stop-opacity=".28"/><stop offset=".12" stop-color="${INK}" stop-opacity=".04"/><stop offset="1" stop-color="${INK}" stop-opacity=".22"/></linearGradient>
-<radialGradient id="den-vig" cx=".5" cy=".55" r=".75"><stop offset=".55" stop-color="${INK}" stop-opacity="0"/><stop offset="1" stop-color="${INK}" stop-opacity=".3"/></radialGradient>
+<linearGradient id="den-top" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="220"><stop offset="0" stop-color="${INK}" stop-opacity=".32"/><stop offset="1" stop-color="${INK}" stop-opacity="0"/></linearGradient>
+<linearGradient id="den-floor" gradientUnits="userSpaceOnUse" x1="0" y1="460" x2="0" y2="${Y1}"><stop offset="0" stop-color="${INK}" stop-opacity=".28"/><stop offset=".058" stop-color="${INK}" stop-opacity=".04"/><stop offset=".481" stop-color="${INK}" stop-opacity=".22"/><stop offset="1" stop-color="${INK}" stop-opacity=".34"/></linearGradient>
+<radialGradient id="den-vig" gradientUnits="userSpaceOnUse" cx="800" cy="253" r="1200" gradientTransform="matrix(1 0 0 .2875 0 180.3)"><stop offset=".55" stop-color="${INK}" stop-opacity="0"/><stop offset="1" stop-color="${INK}" stop-opacity=".3"/></radialGradient>
 <radialGradient id="den-glow"><stop offset="0" stop-color="#fff6d8" stop-opacity=".75"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient>
 <radialGradient id="den-fire"><stop offset="0" stop-color="#ffb347" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a2f" stop-opacity="0"/></radialGradient>
 <radialGradient id="den-tint"><stop offset="0" stop-color="${GOLD}" stop-opacity=".55"/><stop offset="1" stop-color="${GOLD}" stop-opacity="0"/></radialGradient>
@@ -138,7 +200,7 @@ export const svg = (inner: string, c: Palette) =>
   `<svg viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false" style="--den-w:${c.w};--den-wd:${c.wd};--den-wh:${c.wh};--den-wo:${c.wo};--den-wo2:${c.wo2}">${DEFS}${thinInk(inner)}</svg>`;
 
 /** The ceiling's shadow and the corners. */
-export const wallShade = `<rect width="1600" height="220" fill="url(#den-top)"/><rect width="1600" height="460" fill="url(#den-vig)"/>`;
+export const wallShade = `<rect ${WIDE} y="${Y0}" height="${220 - Y0}" fill="url(#den-top)"/><rect ${WIDE} y="${Y0}" height="${460 - Y0}" fill="url(#den-vig)"/>`;
 /**
  * The floor itself, flat under the party: planks, tiles, sand, a rug, a mat,
  * sunlight on it. Everything else that stands on the floor stands behind
@@ -150,7 +212,10 @@ export const ground = (markup: string) => `<g class="den-ground">${markup}</g>`;
 /**
  * A prop moved back to the wall: its markup, drawn with its foot at `from`,
  * stands with its foot at `to`, `s` times its size (a little smaller, being
- * further away). Its shadow and motion come with it.
+ * further away). Its shadow and motion come with it. One standing on the
+ * floor (its foot at 470 or lower) is a .den-prop: the Lobby's camera keeps
+ * every fighter clear of it (lobby-floor-camera.spec.ts), so it stands at
+ * x < 180 or x > 1440, past where a party of four stands.
  */
 export const placed = (
   markup: string,
@@ -158,10 +223,10 @@ export const placed = (
   to: readonly [number, number],
   s = 1,
 ) =>
-  `<g transform="translate(${n(to[0] - s * from[0])} ${n(to[1] - s * from[1])})${s === 1 ? "" : ` scale(${s})`}">${markup}</g>`;
+  `<g${to[1] >= 470 ? ' class="den-prop"' : ""} transform="translate(${n(to[0] - s * from[0])} ${n(to[1] - s * from[1])})${s === 1 ? "" : ` scale(${s})`}">${markup}</g>`;
 /** The floor's depth and the wall's foot. */
 export const floorShade = ground(
-  `<rect y="460" width="1600" height="260" fill="url(#den-floor)"/><path d="M0 460H1600" ${K} stroke-width="8"/>`,
+  `<rect ${WIDE} y="460" height="${Y1 - 460}" fill="url(#den-floor)"/><path d="M${X0} 460H${X1}" ${K} stroke-width="8"/>`,
 );
 export const shadow = (cx: number, cy: number, rx: number, ry = rx * 0.18) =>
   `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(rx)}" ry="${n(ry)}" fill="${INK}" opacity=".2"/>`;
@@ -226,13 +291,6 @@ export function clock(x: number, y: number, r: number, now = new Date()) {
       `<g class="den-hand${h === "s" ? " den-sec" : ""}" data-hand="${h}" data-c="${x} ${y}" transform="rotate(${n(at[h])} ${x} ${y})">${body}</g>`;
   return `${shadow(x + 6, y + 8, r, r)}<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}"/><circle cx="${x}" cy="${y}" r="${n(r * 0.88)}" fill="${PAPER}"/><circle cx="${x}" cy="${y}" r="${n(r * 0.88)}" fill="url(#den-ht)" opacity=".5"/>${ticks}${hand("h", `<path d="M${x} ${n(y + r * 0.12)}V${n(y - r * 0.44)}" ${K} stroke-width="${n(Math.max(4, r * 0.13))}" stroke-linecap="round"/>`)}${hand("m", `<path d="M${x} ${n(y + r * 0.14)}V${n(y - r * 0.66)}" ${K} stroke-width="${n(Math.max(3, r * 0.08))}" stroke-linecap="round"/>`)}${hand("s", `<path d="M${x} ${n(y + r * 0.2)}V${n(y - r * 0.72)}" stroke="${HOT}" stroke-width="2" stroke-linecap="round"/>`)}<circle cx="${x}" cy="${y}" r="${n(Math.max(3, r * 0.09))}" fill="${HOT}" ${K} stroke-width="1.5"/><path d="M${n(x - r * 0.62)} ${n(y - r * 0.5)} A ${n(r * 0.8)} ${n(r * 0.8)} 0 0 1 ${n(x - r * 0.1)} ${n(y - r * 0.8)}" fill="none" stroke="#fff" stroke-width="${n(Math.max(2, r * 0.08))}" opacity=".7" stroke-linecap="round"/>`;
 }
-/** Each hand's turn from 12 o'clock (degrees) at a time. */
-export function handAngles(now: Date) {
-  const s = now.getSeconds(),
-    m = now.getMinutes() + s / 60,
-    h = (now.getHours() % 12) + m / 60;
-  return { h: h * 30, m: m * 6, s: s * 6 };
-}
 /** A potted plant; its leaves sway a little. */
 export function plant(x: number, y: number, scale = 1, pot = HOT, delay = 0) {
   return `<g transform="translate(${x} ${y}) scale(${scale})">${shadow(0, 0, 50)}<g ${moves("den-sway-slow den-from-foot", delay)}>
@@ -244,9 +302,11 @@ export function plant(x: number, y: number, scale = 1, pot = HOT, delay = 0) {
 /** Planks running away from you, in the den's wood. */
 export function woodFloor(seed: number, base = "wo") {
   const r = rng(seed);
-  let s = `<rect class="${base}" y="460" width="1600" height="260"/>`;
-  for (let i = -13; i <= 13; i++)
-    s += `<path d="M${800 + i * 66} 460 L${800 + i * 236} 720" ${K} stroke-opacity=".22" stroke-width="3"/>`;
+  let s = `<rect class="${base}" ${WIDE} y="460" height="${Y1 - 460}"/>`;
+  // Seams run from the wall straight at you, on past the old box's edge.
+  const wide = (Y1 - 460) / 260;
+  for (let i = -19; i <= 19; i++)
+    s += `<path d="M${800 + i * 66} 460 L${n(800 + i * (66 + 170 * wide))} ${Y1}" ${K} stroke-opacity=".22" stroke-width="3"/>`;
   for (let i = -12; i <= 12; i++) {
     const y = 480 + r() * 200,
       t = (y - 460) / 260,
@@ -254,9 +314,17 @@ export function woodFloor(seed: number, base = "wo") {
       x = 800 + i * w + w * 0.15;
     s += `<path d="M${n(x)} ${n(y)}h${n(w * 0.5)}" stroke="#fff" stroke-opacity=".14" stroke-width="3"/>`;
   }
-  [520, 600, 690].forEach(
+  // Shines on the planks nearer you (drawn after, so the old ones stay put).
+  for (let i = -10; i <= 10; i++) {
+    const y = 730 + r() * (Y1 - 760),
+      t = (y - 460) / 260,
+      w = 66 + 170 * t,
+      x = 800 + i * w + w * 0.15;
+    s += `<path d="M${n(x)} ${n(y)}h${n(w * 0.5)}" stroke="#fff" stroke-opacity=".14" stroke-width="3"/>`;
+  }
+  [520, 600, 690, 800, 930].forEach(
     (y) =>
-      (s += `<path d="M0 ${y}H1600" ${K} stroke-opacity=".12" stroke-width="3"/>`),
+      (s += `<path d="M${X0} ${y}H${X1}" ${K} stroke-opacity=".12" stroke-width="3"/>`),
   );
   return ground(s) + floorShade;
 }

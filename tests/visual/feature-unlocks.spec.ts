@@ -96,7 +96,6 @@ for (const size of SIZES) {
       // The side systems wear the padlock with their level; playing,
       // fighters and friends never do.
       for (const [action, level] of [
-        ["raids", 2],
         ["missions", 3],
         ["shop", 5],
         ["ranks", 6],
@@ -170,20 +169,18 @@ for (const size of SIZES) {
       expect(tabPill.x + tabPill.width).toBeLessThanOrEqual(coins.x - 4);
       expect(scenes.x).toBeGreaterThanOrEqual(profile.x + profile.width);
       expect(scenes.x + scenes.width).toBeLessThanOrEqual(coins.x);
-      // The Missions card says when it opens, in full.
-      const card = page.locator("#lobby-missions-card");
-      await expect(card).toContainText("Opens at Lv 3");
-      expect(
-        await card
-          .locator("b")
-          .evaluate((el) => el.scrollWidth - el.clientWidth),
-      ).toBeLessThanOrEqual(1);
+      // Missions has no card of its own (owner, 9 Dec): the rail's button
+      // carries its padlock, and the Lobby shows no second Missions control.
+      await expect(page.locator("#lobby-missions-card")).toHaveCount(0);
+      await expect(rail("missions").locator(".feature-lock")).toHaveText(
+        "Lv 3",
+      );
       await snap(page, info, `locks-lobby-${name}`);
 
       // A tap on a locked button says when it opens, and opens nothing.
-      await rail("raids").click();
+      await rail("missions").click();
       await expect(page.locator("#toast")).toContainText(
-        "Boss Raids open at Lv 2",
+        "Daily Missions open at Lv 3",
       );
       await expect(page.locator(".ui-panel")).toHaveCount(0);
       await snap(page, info, `locks-toast-${name}`);
@@ -200,7 +197,7 @@ for (const size of SIZES) {
       ).toHaveAttribute("aria-pressed", "true");
 
       // Getting started: the boss step shows the padlock where Go was.
-      await page.locator("#lobby-journey-card").click();
+      await page.locator("#lobby-guide").click();
       const sheet = page.locator("[data-guide]");
       await expect(sheet.locator('[data-guide-go="bot"]')).toBeVisible();
       await expect(sheet.locator('[data-guide-go="raid"]')).toHaveCount(0);
@@ -290,8 +287,10 @@ for (const size of SIZES) {
         await expect(
           page.locator(`.play-modes .pm-card[data-play="${id}"]`),
         ).not.toHaveAttribute("aria-disabled", "true");
-      for (const id of ["practice", "room"])
-        await expect(tile(id)).not.toHaveAttribute("aria-disabled", "true");
+      await expect(tile("practice")).not.toHaveAttribute(
+        "aria-disabled",
+        "true",
+      );
       await expect(page.locator(".play-modes .pm-bots")).not.toHaveAttribute(
         "aria-disabled",
         "true",
@@ -352,10 +351,8 @@ for (const size of SIZES) {
         await sheet.evaluate((el) => el.scrollWidth - el.clientWidth),
       ).toBeLessThanOrEqual(1);
       await snap(page, info, `unlock-sheet-${name}`);
-      // Raids are open now; the next one still wears its padlock.
-      await expect(
-        page.locator('.lobby-rail [data-lobby-action="raids"]'),
-      ).not.toHaveClass(/is-locked/);
+      // Raids are open now (PLAY's tile: no Raids on the rail since 6 Dec
+      // 2026); the next one still wears its padlock.
       await expect(
         page.locator('.lobby-rail [data-lobby-action="missions"]'),
       ).toHaveClass(/is-locked/);

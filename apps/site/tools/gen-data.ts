@@ -129,12 +129,12 @@ const RAID_ART: Record<
   tidewyrm: {
     side: "left",
     face: 50,
-    alt: "Tidelotl leaps out of the water with a wave as the climbers scatter",
+    alt: "Tidelotl leaps from the pool in the middle of the court as its cone of water sweeps toward the climbers",
   },
   gloomshade: {
     side: "right",
     face: 50,
-    alt: "Inkpurr splits into three ink copies among the climbers",
+    alt: "Inkpurr looms over the climbers as ink hands rise from the red-marked tiles",
   },
   somnara: {
     side: "left",
@@ -533,12 +533,11 @@ ${denPicks}
 // The "New" strip under the hero's buttons: what changed lately, each a
 // link to where the page shows it. Only what is merged on main.
 const newItems = [
+  ["#play", "Squad up"],
+  ["#ffa", "Roulette"],
   ["#pets", "Pets"],
-  ["#dens", "Dens"],
   ["#heritage", "Heritage sets"],
   ["#cup", "Weekend Cup"],
-  ["#play", "Ultimates"],
-  [null, "6 languages"],
 ] as const;
 const newList = newItems
   .map(([href, label]) =>

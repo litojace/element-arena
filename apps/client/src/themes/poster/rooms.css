@@ -257,17 +257,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* The Lobby's crown: gold on an ink chip. */
-:root[data-ui="poster"] .rooms-crown {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  background: var(--ink);
-  color: var(--gold);
-  font: normal 14px / 1 var(--font-body);
-}
 :root[data-ui="poster"] .rooms-host small {
   display: flex;
   flex-wrap: nowrap;
@@ -616,6 +605,72 @@
 }
 :root[data-ui="poster"] .rooms-actions button {
   width: 100%;
+}
+
+/* ---- Parties open to everyone (docs/rooms.md) ---- */
+/* A party's row: its plan's colour on the left (a raid's or the Spire's
+   icon where a mode has its tag), joinable in the same green as a room. */
+:root[data-ui="poster"] .rooms-row.is-party .rooms-mode svg {
+  width: 30px;
+  height: 30px;
+}
+:root[data-ui="poster"] .rooms-state.is-party {
+  color: var(--tx-ok-paper);
+}
+/* Create's first question, Your party | A room: built like PLAY's
+   Solo | Party, the chosen one cream on the ink track. */
+:root[data-ui="poster"] .rooms-what {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  flex: none;
+  padding: 4px;
+  background: var(--ink);
+}
+:root[data-ui="poster"] .rooms-what-choice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--paper);
+  font: 400 calc(17px * var(--text-scale, 1)) / 1 var(--font-display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+:root[data-ui="poster"]:lang(ko) .rooms-what-choice {
+  letter-spacing: 0;
+}
+:root[data-ui="poster"] .rooms-what-choice svg {
+  width: 20px;
+  height: 20px;
+}
+:root[data-ui="poster"] .rooms-what-choice[aria-checked="true"] {
+  background: var(--paper);
+  color: var(--ink);
+}
+:root[data-ui="poster"] .rooms-what-choice:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+:root[data-ui="poster"] .rooms-what-choice:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: -3px;
+}
+/* Six plans: three a row, two rows. */
+:root[data-ui="poster"] .rooms-kinds.is-plans {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+:root[data-ui="poster"] .rooms-kind:disabled {
+  cursor: default;
+  filter: grayscale(1);
+  opacity: 0.5;
 }
 
 /* ---- Phones held sideways: tighter rows, the same parts ---- */

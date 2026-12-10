@@ -2,16 +2,15 @@ import { expect, test, type Page } from "@playwright/test";
 import { openHub, skipTour } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 
-// The Lobby's Today cards in Poster (owner, 27 Nov 2026: "A, the sticker,
-// with the motion pack"; themes/poster/lobby.css):
-// - each card but the Spire's wears a sticker on its top right corner, on
-//   screen and clear of the card's words and of the top bar;
-// - today's six missions are six pips, and with all six done the card is
-//   gold and says so (rewards are paid as each is done: nothing to claim);
-// - the cards keep their place: every word reads in full and the column
-//   ends above PLAY at each size;
-// - the entrance, the bars' fill and the stickers' pop play once, and not
-//   at all with Reduce motion or on Low graphics.
+// The Lobby's top-right corner in Poster (owner, 9 Dec: the Journey card
+// folded into a small star button, the Daily missions card gone: the rail
+// has Missions; themes/poster/lobby.css):
+// - the Journey's star wears its gold sticker, its season tier ("12/20")
+//   reads in full over a thin ink bar, and "×2" (today's Daily Spark) hangs
+//   on its corner in the XP blue only while the Spark still doubles XP;
+// - it is a finger tall, on screen and clear of the top bar, above PLAY;
+// - the entrance and the bar's fill play once, and not at all with Reduce
+//   motion or on Low graphics.
 
 const today = new Date().toISOString().slice(0, 10);
 const missions = (done: number) =>
@@ -33,12 +32,31 @@ const missions = (done: number) =>
     coins,
     done: slot < done,
   }));
-const stage = (page: Page, done: number) =>
-  page.addInitScript((list) => {
-    const w = window as any;
-    w.__missions = list;
-    w.__serverTime = Date.parse("2026-10-18T04:30:00Z");
-  }, missions(done));
+const stage = (page: Page, done: number, spark = 120) =>
+  page.addInitScript(
+    ([list, spark]) => {
+      const w = window as any;
+      w.__missions = list;
+      w.__serverTime = Date.parse("2026-10-18T04:30:00Z");
+      // Tier 12 of 20 (4,950 XP at 400 a tier), today's Spark `spark` used.
+      w.__economyPatch = {
+        journey: {
+          xp: 30000,
+          recent: [],
+          spark: { day: "2026-10-18", used: spark, limit: 500 },
+          season: {
+            id: "2026-10",
+            xp: 4950,
+            week: "2026-W42",
+            goals: {},
+            completed: [],
+          },
+          unlocked: [],
+        },
+      };
+    },
+    [missions(done), spark] as const,
+  );
 
 const look = (page: Page) =>
   page.evaluate(() => {
@@ -49,7 +67,9 @@ const look = (page: Page) =>
       bottom: r.bottom,
     });
     const cards = Array.from(
-      document.querySelectorAll<HTMLElement>(".lobby-cards > .lobby-card"),
+      document.querySelectorAll<HTMLElement>(
+        ".lobby-cards > :is(.lobby-card, .lobby-star)",
+      ),
     ).filter((c) => c.getBoundingClientRect().height > 0);
     const bar = Array.from(
       document.querySelectorAll<HTMLElement>(
@@ -72,7 +92,9 @@ const look = (page: Page) =>
         const right = r.right - parseFloat(s.right) - 3;
         const top = r.top + parseFloat(s.top) + 3;
         const words = Array.from(
-          card.querySelectorAll<HTMLElement>("b, small, .lobby-card-kicker"),
+          card.querySelectorAll<HTMLElement>(
+            "b, small, .lobby-card-kicker, .lobby-star-spark",
+          ),
         ).filter((e) => e.getBoundingClientRect().height > 0);
         return {
           id: card.id,
@@ -136,11 +158,11 @@ for (const view of [
   },
   { name: "1440x900", width: 1440, height: 900, phone: false, island: false },
 ])
-  test(`Poster: the Today cards wear their stickers, read in full and end above PLAY (${view.name})`, async ({
+  test(`Poster: the Journey's star wears its sticker, reads in full and stands above PLAY (${view.name})`, async ({
     browser,
   }) => {
     test.setTimeout(90_000);
-    for (const done of [4, 6]) {
+    for (const spark of [120, 500]) {
       const context = await browser.newContext({
         viewport: { width: view.width, height: view.height },
         isMobile: view.phone,
@@ -149,46 +171,57 @@ for (const view of [
       try {
         const page = await context.newPage();
         await skipTour(page);
-        await stage(page, done);
+        await stage(page, 4, spark);
         const errors = await openHub(page);
         if (view.island) await setInsets(page, ISLAND);
-        // Past the entrance (the last card starts 0.33 s in).
+        // Past the entrance.
         await page.waitForTimeout(1_500);
-        const s = await look(page);
-        const journey = s.cards.find((c) => c.id === "lobby-journey-card")!;
-        const day = s.cards.find((c) => c.id === "lobby-missions-card")!;
-        expect(journey, "the Journey card shows").toBeTruthy();
-        expect(day, "the Missions card shows").toBeTruthy();
-        for (const card of s.cards) {
-          const where = `${card.id}, ${done} done`;
-          expect(card.cut, where).toEqual([]);
-          expect(card.box.bottom, where).toBeLessThanOrEqual(s.limit - 8);
-          expect(card.endless, where).toBe(false);
-          if (!card.sticker) continue;
-          expect(card.sticker.picture, where).toBe(true);
-          // On screen (its tilt and hard shadow take 4 px more).
-          expect(card.sticker.right + 4, where).toBeLessThanOrEqual(s.width);
-          expect(card.sticker.top - 2, where).toBeGreaterThanOrEqual(0);
-          // Clear of the card's words and of the top bar's buttons.
-          for (const word of card.words)
-            expect(
-              overlap(card.sticker, word, 2),
-              `${where}: the sticker over "${word.text}"`,
-            ).toBe(false);
-          for (const button of s.bar)
-            expect(overlap(card.sticker, button), where).toBe(false);
-        }
-        // Six missions, six pips.
-        expect(day.pips).toEqual([true]);
-        expect(journey.pips).toEqual([false]);
-        if (done === 6) {
-          expect(day.classes).toContain("is-complete");
-          expect(day.title).toBe("All 6 done!");
-          expect(day.background).not.toBe(journey.background);
+        // The corner holds the star alone: no Missions card (the rail has
+        // Missions), no guide for this player.
+        await expect(page.locator("#lobby-missions-card")).toHaveCount(0);
+        await expect(page.locator("#lobby-guide")).toBeHidden();
+        const star = page.locator("#lobby-journey");
+        await expect(star).toHaveAttribute("data-lobby-action", "journey");
+        await expect(star.locator(".lobby-star-tier")).toHaveText("12/20");
+        // Today's Spark: "×2" while it doubles XP, and the XP left in the
+        // star's label; nothing once it is used up.
+        const tag = star.locator(".lobby-star-spark");
+        if (spark < 500) {
+          await expect(tag).toHaveText("×2");
+          await expect(star).toHaveAttribute(
+            "aria-label",
+            "Journey · Tier 12 / 20 · Daily Spark · 380 XP left at ×2",
+          );
         } else {
-          expect(day.classes).not.toContain("is-complete");
-          expect(day.title).toBe("4 / 6 done");
+          await expect(tag).toHaveCount(0);
+          await expect(star).toHaveAttribute(
+            "aria-label",
+            "Journey · Tier 12 / 20",
+          );
         }
+        const s = await look(page);
+        const [card] = s.cards;
+        expect(s.cards.map((c) => c.id)).toEqual(["lobby-journey"]);
+        const where = `the star, Spark ${spark} used`;
+        expect(card.cut, where).toEqual([]);
+        expect(card.box.bottom, where).toBeLessThanOrEqual(s.limit - 8);
+        expect(card.box.bottom - card.box.top, where).toBeGreaterThanOrEqual(
+          44,
+        );
+        expect(card.endless, where).toBe(false);
+        // On screen and inside the safe area, "×2" too; clear of the top
+        // bar's buttons.
+        const right = view.width - (view.island ? ISLAND.right : 0);
+        for (const w of [card.box, ...card.words]) {
+          expect(w.right, where).toBeLessThanOrEqual(right);
+          expect(w.top, where).toBeGreaterThanOrEqual(0);
+          for (const button of s.bar)
+            expect(overlap(w, button), `${where} under the top bar`).toBe(
+              false,
+            );
+        }
+        // Its bar is a plain bar (no pips: those were the missions').
+        expect(card.pips).toEqual([false]);
         expect(errors).toEqual([]);
       } finally {
         await context.close();
@@ -196,7 +229,7 @@ for (const view of [
     }
   });
 
-test("Poster: the Today cards' entrance plays once, and not with Reduce motion or on Low graphics", async ({
+test("Poster: the corner's entrance plays once, and not with Reduce motion or on Low graphics", async ({
   browser,
 }) => {
   test.setTimeout(90_000);
@@ -256,7 +289,6 @@ test("Poster: the Today cards' entrance plays once, and not with Reduce motion o
       const played = await starts();
       if (name === "normal") {
         expect(played).toContain("poster-card-in");
-        expect(played).toContain("poster-card-pop");
         expect(played).toContain("poster-card-fill");
         // And then they are over: nothing of the cards still runs.
         const running = await page.evaluate(
@@ -272,14 +304,12 @@ test("Poster: the Today cards' entrance plays once, and not with Reduce motion o
               ).length,
         );
         expect(running).toBe(0);
-        // Not again when a screen that hid the cards closes (owner, 2 Dec
-        // 2026: only at login and back from the Plaza or a match). On a
-        // phone a sheet takes the cards out of the page, and a CSS
-        // animation used to start over when they came back.
+        // Not again when a sheet closes (owner, 2 Dec 2026: only at login
+        // and back from the Plaza or a match). The star stays beside it.
         for (const action of ["friends", "missions"]) {
           await page.click(`.lobby-rail [data-lobby-action="${action}"]`);
           await expect(page.locator(".ui-panel.ui-sheet")).toBeVisible();
-          await expect(page.locator(".lobby-cards")).toBeHidden();
+          await expect(page.locator(".lobby-cards")).toBeVisible();
           await page.keyboard.press("Escape");
           await expect(
             page.locator(".ui-panel-host:not([data-ui-parked])"),
@@ -314,183 +344,3 @@ test("Poster: the Today cards' entrance plays once, and not with Reduce motion o
     }
   }
 });
-
-// The Spire's card stands apart (owner, 27 Nov 2026; the coordinator chose
-// "all three" for them on 28 Nov): ink among the cream cards with the tower
-// breaking out of its frame, the next title within reach as its headline
-// with the floors to it as a ladder, and a NEW tag with a glint only while
-// a zone is new. Nothing in the column ends in "…", the mode's hint
-// included, down to 667x375.
-const SPIRE_RAIDS = {
-  clears: 1,
-  highestPeril: 1,
-  bestSeconds: 200,
-  titles: [],
-  cosmetics: [],
-  earned: [],
-  bosses: {
-    grumblecrag: { clears: 1, highestPeril: 1, bestSeconds: 200, runs: 1 },
-  },
-};
-const climb = (highestFloor: number, checkpoint: number) => ({
-  season: 0,
-  highestFloor,
-  checkpoint,
-  attempts: 3,
-  claimed: Array.from({ length: highestFloor }, (_, i) => i + 1),
-  clears: { grumblecrag: 1 },
-});
-for (const view of [
-  { name: "667x375", width: 667, height: 375 },
-  { name: "844x390", width: 844, height: 390 },
-])
-  test(`Poster: the Spire's card is ink with its ladder, NEW and a glint only on news, and nothing is cut (${view.name})`, async ({
-    browser,
-  }) => {
-    test.setTimeout(120_000);
-    for (const news of [false, true]) {
-      const context = await browser.newContext({
-        viewport: { width: view.width, height: view.height },
-        isMobile: true,
-        hasTouch: true,
-      });
-      try {
-        const page = await context.newPage();
-        await skipTour(page);
-        await page.addInitScript(
-          ([raids, spire]) => {
-            const w = window as any;
-            w.__raids = raids;
-            w.__spire = spire;
-          },
-          [SPIRE_RAIDS, news ? climb(10, 11) : climb(9, 6)] as const,
-        );
-        if (!news)
-          await page.addInitScript(() => {
-            const real = Storage.prototype.getItem;
-            Storage.prototype.getItem = function (key: string) {
-              if (key.startsWith("arena-spire-seen:")) return '["s0-z1"]';
-              return real.call(this, key);
-            };
-          });
-        const errors = await openHub(page);
-        await page.waitForTimeout(1_500);
-        const s = await page.evaluate(() => {
-          const card = document.getElementById("lobby-spire-card")!;
-          const journey = document.getElementById("lobby-journey-card")!;
-          const tag = getComputedStyle(card, "::before");
-          const canvas = document.createElement("canvas").getContext("2d")!;
-          const rgb = (colour: string) => {
-            canvas.clearRect(0, 0, 1, 1);
-            canvas.fillStyle = colour;
-            canvas.fillRect(0, 0, 1, 1);
-            return Array.from(canvas.getImageData(0, 0, 1, 1).data.slice(0, 3));
-          };
-          const small = card.querySelector<HTMLElement>("small")!;
-          // PLAY's word under the cards (the mode button beside it is gone:
-          // PLAY opens the mode screen).
-          const play = document.querySelector<HTMLElement>("#lobby-play span")!;
-          const lines = Array.from(
-            document.querySelectorAll<HTMLElement>(
-              ".lobby-cards > .lobby-card b, .lobby-cards > .lobby-card small, .lobby-cards > .lobby-card .lobby-card-kicker",
-            ),
-          ).filter((e) => e.getBoundingClientRect().height > 0);
-          return {
-            shown: card.getBoundingClientRect().height > 0,
-            isNew: card.classList.contains("is-new"),
-            background: rgb(getComputedStyle(card).backgroundColor),
-            journeyBackground: rgb(getComputedStyle(journey).backgroundColor),
-            title: card.querySelector("b")!.textContent,
-            note: small.textContent,
-            noteSize: parseFloat(getComputedStyle(small).fontSize),
-            noteShown: small.getBoundingClientRect().height > 0,
-            // The Spire's card gives up its ladder and note before a card
-            // steps aside (lobby-screen.ts fitCards): with the mode button
-            // gone, Missions fits beside it on a 375 px phone.
-            tight: document
-              .querySelector(".lobby-layer")!
-              .classList.contains("lobby-spire-tight"),
-            missionsShown:
-              document
-                .querySelector<HTMLElement>("#lobby-missions-card")!
-                .getBoundingClientRect().height > 0,
-            steps: Array.from(
-              card.querySelectorAll(".lobby-spire-ladder i"),
-              (i) => i.className,
-            ),
-            tag: tag.display === "none" ? null : tag.content,
-            art: card.querySelector(".lobby-spire-art")!.getBoundingClientRect()
-              .top,
-            top: card.getBoundingClientRect().top,
-            journeyBottom: journey.getBoundingClientRect().bottom,
-            cut: [...lines, play]
-              .filter((e) => e.scrollWidth > e.clientWidth + 1)
-              .map((e) => e.textContent),
-            bottom: card.getBoundingClientRect().bottom,
-            limit: document
-              .querySelector(".lobby-play")!
-              .getBoundingClientRect().top,
-          };
-        });
-        const where = news ? "news" : "an ordinary day";
-        expect(s.shown, where).toBe(true);
-        expect(s.isNew, where).toBe(news);
-        // Ink, where the Journey's card is cream.
-        expect(s.background, where).toEqual([13, 13, 15]);
-        expect(s.journeyBackground, where).toEqual([244, 234, 213]);
-        // The note shows, unless it gave way so Missions could stay.
-        expect(s.noteShown || (s.tight && s.missionsShown), where).toBe(true);
-        expect(s.noteSize, where).toBeGreaterThanOrEqual(11);
-        if (news) {
-          expect(s.title).toBe("Zone 2 is open");
-          expect(s.note).toBe("Floor 20 → new title");
-          expect(s.steps).toEqual([...Array(9).fill(""), "is-goal"]);
-          expect(s.tag).toBe('"NEW"');
-        } else {
-          expect(s.title).toBe("Floor 10 → title");
-          expect(s.note).toBe("1 floor to go · best 9");
-          expect(s.steps).toEqual([
-            "is-done",
-            "is-done",
-            "is-done",
-            "is-done",
-            "is-goal",
-          ]);
-          expect(s.tag).toBeNull();
-        }
-        // The tower breaks out of the card's top, short of the card above.
-        expect(s.art, where).toBeLessThan(s.top - 4);
-        expect(s.art, where).toBeGreaterThanOrEqual(s.journeyBottom);
-        expect(s.cut, where).toEqual([]);
-        expect(s.bottom, where).toBeLessThanOrEqual(s.limit - 8);
-        // The glint: on news it comes within a period; never otherwise.
-        const glinting = () =>
-          page.evaluate(() =>
-            document
-              .getElementById("lobby-spire-card")!
-              .classList.contains("is-glinting"),
-          );
-        if (news)
-          await expect
-            .poll(glinting, { timeout: 8_000, intervals: [50] })
-            .toBe(true);
-        else {
-          await page.evaluate(() => {
-            const card = document.getElementById("lobby-spire-card")!;
-            (window as any).__spireGlints = 0;
-            new MutationObserver(() => {
-              if (card.classList.contains("is-glinting"))
-                (window as any).__spireGlints++;
-            }).observe(card, { attributes: true, attributeFilter: ["class"] });
-          });
-          await page.waitForTimeout(6_500);
-          expect(await page.evaluate(() => (window as any).__spireGlints)).toBe(
-            0,
-          );
-        }
-        expect(errors).toEqual([]);
-      } finally {
-        await context.close();
-      }
-    }
-  });

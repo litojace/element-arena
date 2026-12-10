@@ -247,17 +247,15 @@ for (const size of [
             return page.locator("body").getAttribute("class");
           })
           .toContain("lobby-active");
-        // The room's seats: the same frames in both rooms. A raid seat is
-        // the fighter; a PvP seat (the pick room) is the player's pick with
-        // their portrait and frame badged on its corner, and another side's
-        // pick hidden (docs/hidden-picks.md).
-        const seats = kind === "pvp" ? ".pick-room" : ".room-seats";
+        // The room's seats: the same frames in both rooms. Both are the pick
+        // room (a raid's since 6 Dec 2026): each seat is the player's pick
+        // with their portrait and frame badged on its corner. Another side's
+        // pick is hidden in PvP (docs/hidden-picks.md); a raid party is all
+        // one side, so a teammate's pick shows.
+        const seats = ".pick-room";
         const own = page.locator(`${seats} [data-me] .player-avatar`);
         const others = page.locator(`${seats} .player-avatar`);
-        const ownFighter =
-          kind === "pvp"
-            ? page.locator(".pick-room [data-me] .pr-seat-art")
-            : own;
+        const ownFighter = page.locator(".pick-room [data-me] .pr-seat-art");
         await expect(
           own.locator('[data-portrait-frame="conqueror"]'),
         ).toHaveAttribute("data-frame-stars", "4");
@@ -284,7 +282,7 @@ for (const size of [
           ),
         ).toBe(true);
         await expect(
-          page.locator(`${seats} svg[data-fighter="duskveil"]`),
+          page.locator(`${seats} .pr-seat-art svg[data-fighter="duskveil"]`),
         ).toHaveCount(kind === "pvp" ? 0 : 1);
         if (kind === "pvp")
           await expect(

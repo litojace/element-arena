@@ -378,7 +378,12 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
     head = artPoint(b, 100, 55),
     x = origin.x,
     y = origin.y,
-    ground = y + WORLD_ART.fighterFeet * sc;
+    // The champion's ground (ground.ts), where its shadow and aura lie (its
+    // drop in rig units: Plaza px over the rig's scale).
+    drop = plazaGround(b.character).drop / sc,
+    ground = y + (WORLD_ART.fighterFeet + drop) * sc,
+    // Entrances and finales take the feet as their origin.
+    floor = y + drop * sc;
   const emit = (p: FxParticle) => {
     if (s.particles.length < PLAZA_SKIN_FX_CAP)
       s.particles.push({ ...p, age: 0 });
@@ -430,13 +435,14 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         // where that view has them; artPoint mirrors them with the sprite.
         facing: b.view ?? "down",
         flat: PLAZA_AURA_FLAT,
+        drop,
       },
       art,
       b.skin?.stage ?? 1,
     );
   if (greeting && b.entrance) {
     const rig = rigEntrance(emit, b.entrance, x, ground, sc);
-    playCollectionEntrance(emit, b.entrance, x, y, sc, rig);
+    playCollectionEntrance(emit, b.entrance, x, floor, sc, rig);
     s.greetAt = o.now;
   }
   // An entrance that draws (Rainbow's arch), behind the fighter: like a
@@ -450,7 +456,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         s.back,
         b.entrance,
         x,
-        y,
+        floor,
         sc,
         (o.now - s.greetAt) / 1000,
       )
@@ -468,7 +474,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
       chance,
       b.victory,
       x,
-      y,
+      floor,
       sc,
       t,
       dt,

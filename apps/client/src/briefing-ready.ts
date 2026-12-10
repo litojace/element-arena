@@ -1,8 +1,12 @@
 import { button as uiButton } from "./ui/components";
 import { t } from "./i18n";
 
-/** This device's progress with the arena, for a briefing's ready button. */
-export type ArenaLoad = { loading: boolean; progress: number };
+/**
+ * This device's progress with the arena, for a briefing's ready button.
+ * `auto`: a solo start confirmed with its tips (raid-hall.ts): the briefing
+ * is only the arena loading, and readies itself (main.ts, soloBriefing).
+ */
+export type ArenaLoad = { loading: boolean; progress: number; auto?: boolean };
 /**
  * A raid or Spire briefing's ready button: held while this device still
  * loads the arena (fighters, the boss, the illustrated floor), as the PvP

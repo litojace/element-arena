@@ -320,7 +320,7 @@ about new builds.
      [app-store-screenshots.md](app-store-screenshots.md). App Store Connect
      shows which iPhone sizes it requires. Since the app runs on iPad, it
      also requires **iPad screenshots** (the 13" iPad size, 2752 × 2064 in
-     landscape); the script makes iPhone sizes only for now.
+     landscape): the script makes those too, in the game's iPad layout.
 4. Submit for review.
 
 ## Account deletion and Apple

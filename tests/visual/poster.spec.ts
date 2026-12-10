@@ -104,8 +104,7 @@ for (const size of SIZES) {
         await cutOff(page, [
           ".lobby-rail span",
           ".lobby-name h2",
-          ".lobby-card b",
-          ".lobby-card-kicker",
+          ".lobby-star-tier",
           "#lobby-play span",
           ".lobby-slot small",
           ".account-name",
@@ -118,7 +117,7 @@ for (const size of SIZES) {
         width: size.width - (size.inset?.left ?? 0) - (size.inset?.right ?? 0),
         height: size.height - (size.inset?.bottom ?? 0),
       };
-      for (const sel of ["#lobby-play", ".lobby-rail"]) {
+      for (const sel of ["#lobby-play", ".lobby-rail", "#lobby-journey"]) {
         const b = await box(page, sel);
         expect(inside(b, screen), sel).toBe(true);
       }
@@ -128,16 +127,15 @@ for (const size of SIZES) {
           return { w: r.width, h: r.height };
         }),
       );
-      expect(rail).toHaveLength(6);
+      // Five: Raids opens from PLAY since 6 Dec 2026.
+      expect(rail).toHaveLength(5);
       for (const r of rail)
         expect(Math.min(r.w, r.h)).toBeGreaterThanOrEqual(44);
-      // The cards don't run under the notice above the stage.
-      const cards = await box(page, ".lobby-cards");
+      // The Journey's star is a finger tall, above PLAY.
+      const star = await box(page, "#lobby-journey");
       const play = await box(page, ".lobby-play");
-      expect(cards.x + cards.width).toBeLessThanOrEqual(
-        size.width - (size.inset?.right ?? 0) + 0.5,
-      );
-      expect(cards.y + cards.height).toBeLessThanOrEqual(play.y + 0.5);
+      expect(Math.min(star.width, star.height)).toBeGreaterThanOrEqual(44);
+      expect(star.y + star.height).toBeLessThanOrEqual(play.y + 0.5);
 
       // PLAY's mode screen: every card's and tile's words read in full,
       // and every choice is a finger tall.
@@ -168,9 +166,10 @@ for (const size of SIZES) {
             };
           }),
         );
-      // Four cards, five tiles (Vs AI with its three levels, Practice,
-      // Raids, Spire, Private room: no Plaza, it is its own tab).
-      expect(choices.length).toBeGreaterThanOrEqual(12);
+      // Solo: four cards, four tiles (Vs AI with its three levels,
+      // Practice, Raids, Spire: no Plaza, it is its own tab; Rooms is on
+      // the Party tab).
+      expect(choices.length).toBeGreaterThanOrEqual(11);
       expect(
         choices.filter((c) => Math.min(c.w, c.h) < 44).map((c) => c.what),
       ).toEqual([]);
@@ -413,12 +412,11 @@ for (const size of [
             };
           }),
         );
-      expect(rail).toHaveLength(6);
-      // Shop, Raids, Missions and Ranks open by level; Fighters and Friends
-      // never lock.
+      expect(rail).toHaveLength(5);
+      // Shop, Missions and Ranks open by level; Fighters and Friends never
+      // lock. (Raids open from PLAY since 6 Dec 2026.)
       expect(rail.filter((b) => b.pill).map((b) => b.action)).toEqual([
         "shop",
-        "raids",
         "missions",
         "ranks",
       ]);
@@ -570,9 +568,13 @@ for (const size of [
           };
         });
         expect(party.size, JSON.stringify(party)).toBeGreaterThanOrEqual(44);
-        expect(party.seat.top, JSON.stringify(party)).toBeGreaterThanOrEqual(
-          party.bar.bottom,
-        );
+        // Clear of the party bar, which sits under the stage on PLAY's row.
+        expect(
+          party.seat.bottom <= party.bar.top ||
+            party.seat.right <= party.bar.left ||
+            party.seat.left >= party.bar.right,
+          JSON.stringify(party),
+        ).toBe(true);
         // Past the friend's middle, and above the mode and PLAY.
         expect(party.seat.left, JSON.stringify(party)).toBeGreaterThanOrEqual(
           (party.beside.left + party.beside.right) / 2,
@@ -652,7 +654,8 @@ test("Poster: the fighter's colour stays on the fighter's things", async ({
           accent: rgb(getComputedStyle(root).getPropertyValue("--el").trim()),
           field: css(".lobby-layer", "backgroundColor"),
           plate: css(".lobby-name h2", "color"),
-          play: css(".lobby-play-button", "color"),
+          // PLAY is the gold block, its words ink (owner, 5 Dec).
+          play: css(".lobby-play-button", "background-color"),
           lobbySwitch: css(
             '.hub-scenes > button[aria-pressed="true"]',
             "backgroundColor",

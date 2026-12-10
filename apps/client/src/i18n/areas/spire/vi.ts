@@ -22,9 +22,6 @@ const lines: Lines<typeof spire> = {
   "spire.tab.climb": "Leo",
   "spire.tab.floors": "Các tầng",
   "spire.tab.blessings": "Phước lành",
-  "spire.page.allBosses": "Tất cả boss",
-  "spire.page.hint": "Xem trước các tầng, kẻ địch và thưởng lần đầu qua.",
-  "spire.page.close": "Về sảnh",
   "spire.page.loading": "Đang tải hành trình leo của bạn…",
   "spire.stage.floorsCleared": "Tầng đã qua",
   "spire.stage.next": "Tiếp: tầng {floor} · Mốc {checkpoint}",
@@ -460,5 +457,12 @@ const lines: Lines<typeof spire> = {
   "spire.mechanic.polarity.hint":
     "ai cũng bị đánh dấu + hoặc −: đứng cạnh người mang dấu ngược lại (đi một mình thì bước lên ô dấu ngược) trước khi nó phóng điện",
   "spire.mechanic.polarity.cue": "Phân Cực — tìm dấu ngược lại!",
+  "spire.how.solo.title": "Một mình, từng tầng một",
+  "spire.how.party.title": "{n}/{seats} người leo",
+  "spire.how.party.elite":
+    "Tổ đội chỉ vào qua tầng tinh anh khi ai cũng đã thắng nó.",
+  "spire.confirm.kicker": "Leo solo",
+  "spire.confirm.ascendant":
+    "Đấu Thăng Hoa không có tự hồi sinh: bị hạ gục một lần là hết lượt leo.",
 };
 export default lines;

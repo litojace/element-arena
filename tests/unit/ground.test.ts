@@ -3,7 +3,16 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
 import { creatureSvg } from "../../apps/client/src/creature-design";
-import { menuShadow } from "../../apps/client/src/fighter-art";
+import {
+  liftedViewBox,
+  menuShadow,
+  stageLift,
+  withSoftGround,
+} from "../../apps/client/src/fighter-art";
+import {
+  RIG_FRAME,
+  fighterStageArt,
+} from "../../apps/client/src/fighter-selection";
 import {
   BATTLE_GROUND_FLAT,
   FOOTPRINT,
@@ -11,6 +20,8 @@ import {
   MENU_GROUND_WIDE,
   footprint,
   footprintScale,
+  LOBBY_FLOOR_Y,
+  STAGE_FLOOR_Y,
   groundDrop,
   menuFootprint,
   menuFootprintScale,
@@ -75,10 +86,51 @@ describe("the ground a champion stands on", () => {
   it("sits on one feet line, lower only by a champion's own drop", () => {
     const lines = FIGHTER_IDS.map((id) => menuShadow(id).cy - groundDrop(id));
     expect(Math.max(...lines) - Math.min(...lines)).toBeLessThan(2.5);
+  });
+  it("has no limit on how low a champion's ground lies, and the stage has room for it", () => {
+    // owner, 6 Dec: "mở rộng clearance ra không được có limit gì cả". The
+    // drops are measured (tests/visual/feet-on-shadow.spec.ts), never capped;
+    // the stage's frame shows every champion's whole shadow.
+    const [, y, , h] = RIG_FRAME.split(" ").map(Number);
     for (const id of FIGHTER_IDS) {
-      expect(groundDrop(id)).toBeGreaterThanOrEqual(0);
-      expect(groundDrop(id)).toBeLessThanOrEqual(14);
+      expect(Number.isFinite(groundDrop(id))).toBe(true);
+      const s = menuShadow(id);
+      expect(s.cy + s.ry, id).toBeLessThanOrEqual(y + h);
     }
+    const src = read("ground.ts");
+    expect(src).not.toMatch(/Math\.(min|max)\(|clamp/);
+  });
+  it("keeps each stage's floor still and raises the champion onto it", () => {
+    // owner, 6 Dec: "lấy bóng của MỜI làm chuẩn"; the Shop's rings with
+    // Voltkit the measure. The art moves by stageLift, the floor never.
+    expect(LOBBY_FLOOR_Y).toBeCloseTo(0.9307 * 202 - 12, 6);
+    for (const id of FIGHTER_IDS)
+      for (const line of [LOBBY_FLOOR_Y, STAGE_FLOOR_Y]) {
+        const lift = stageLift(id, line);
+        expect(menuShadow(id).cy - lift, id).toBeCloseTo(line, 2);
+        const art = fighterStageArt(id, "t", null, {}, line);
+        const box = art.match(/viewBox="([^"]+)"/)![1];
+        expect(box, id).toBe(liftedViewBox(RIG_FRAME, lift));
+      }
+    // The stage light's rings lie on the stage's floor line.
+    expect(read("stage-light.ts")).toContain("y: STAGE_FLOOR_Y");
+    // The Lobby's floor is the same for every fighter: no per-fighter shift.
+    for (const css of ["lobby.css", "themes/poster/lobby-party.css"])
+      expect(read(css)).not.toContain("--ground-shift");
+  });
+  it("is one shadow under the feet on the stage art: no spots beside it", () => {
+    for (const id of FIGHTER_IDS) {
+      const svg = withSoftGround(creatureSvg(id, "down"), id);
+      const group = svg.match(
+        /<g class="home-contact-shadow"[^>]*>([\s\S]*?)<\/g>/,
+      );
+      expect(group, id).not.toBeNull();
+      expect(group![1].match(/<ellipse/g), id).toHaveLength(1);
+    }
+    // Shadopus's ink drips on the floor read as two dots beside its shadow.
+    expect(read("creature-design.ts")).not.toContain(
+      "e(160, 170, 7, 4, p.accent",
+    );
   });
   it("is never narrower than the standard footprint, nor much wider", () => {
     for (const id of FIGHTER_IDS) {
@@ -106,8 +158,10 @@ describe("the ground a champion stands on", () => {
     ];
     for (const file of views) {
       const src = read(file);
-      // The menus' stages: the menus' ground, never the battle's.
-      expect(src, file).toContain("MENU_GROUND_FLAT");
+      // The menus' stages: the menus' ground, never the battle's
+      // (fighter-art.ts takes it whole, through menuShadow).
+      if (file !== "fighter-art.ts")
+        expect(src, file).toContain("MENU_GROUND_FLAT");
       expect(src, file).not.toContain("BATTLE_GROUND_FLAT");
       // No view keeps a flatness or a width of its own for a champion's ground.
       expect(src, file).not.toMatch(/\b18 \/ 48\b|\b26 \/ 128\b/);

@@ -185,7 +185,11 @@ export const PLAZA_POND = { x: 2210, y: 1450, rx: 220, ry: 118 } as const;
 /**
  * The fishing dock: planks from the pond's west bank out over the water
  * (drawn by plaza-fishing.ts). Feet may stand on it (`walk`, plazaCollide),
- * and Fish walks you to `stand`, near its end, facing the water.
+ * and Fish walks you to `stand`, facing the water: a little past the middle
+ * of its deck toward the water (owner, 8 Dec: "đứng rìa cầu ok nhưng mà cho
+ * nó lên giữa xíu", then "cho ra mép cầu 1 xíu nữa"), on the deck's middle
+ * line. It was 19 px past the middle and 10 px toward the near edge, and
+ * read as standing off to one side.
  */
 export const PLAZA_DOCK = {
   x0: 1966,
@@ -193,7 +197,7 @@ export const PLAZA_DOCK = {
   y0: 1398,
   y1: 1436,
   walk: { x1: 2056, y0: 1408, y1: 1432 },
-  stand: { x: 2038, y: 1427 },
+  stand: { x: 2028, y: 1417 },
 } as const;
 export const PLAZA_GATE = { x: 1350, y: 1600 } as const;
 export const PLAZA_PADS: readonly (readonly [number, number])[] = [
@@ -894,6 +898,17 @@ export function plazaCollide(b: { x: number; y: number }) {
 }
 
 /* ---------- movement ---------- */
+/**
+ * One step of a player's walk (ms): the browser and the server both move a
+ * player in whole steps of this, at the same moments of the player's own
+ * clock (the browser's input stamps `t`), so both run the very same
+ * plazaStep calls and slide along a tree, a bench or a lamp alike. Stepped
+ * by their own clocks (the browser a frame at a time, the server its tick,
+ * each cut where an input fell), the two slid at different speeds and came
+ * apart by a body's width or more within a second of rubbing along anything:
+ * the pull back near scenery (docs/network-performance.md, section 25).
+ */
+export const PLAZA_STEP_MS = 10;
 /** One body's movement state; the same on the server and in the browser. */
 export interface PlazaBody {
   x: number;
@@ -982,6 +997,22 @@ export function plazaDash(
   b.dashX = m > 0.05 ? b.lastX / m : b.face;
   b.dashY = m > 0.05 ? b.lastY / m : 0;
   return true;
+}
+/**
+ * The way a dash from `b` would go, as the browser sends it (thousandths).
+ * The browser dashes with it too (plazaDash with plazaStick of it), so it
+ * dashes exactly the way the server will: dashed its own way and told the
+ * server a rounded one, it landed a few hundredths of a pixel from the
+ * server's copy after every dash, and that is enough to pass a lamp post
+ * on the other side (PLAZA_STEP_MS).
+ */
+export function plazaDashWay(b: PlazaBody) {
+  const m = Math.hypot(b.lastX, b.lastY),
+    r = (n: number) => Math.round(n * 1000) / 1000;
+  return {
+    x: r(m > 0.05 ? b.lastX / m : b.face),
+    y: r(m > 0.05 ? b.lastY / m : 0),
+  };
 }
 /** A clean stick: finite, at most length 1. */
 export function plazaStick(x: unknown, y: unknown) {
@@ -1234,6 +1265,16 @@ export class LapTimer {
   }
   reset() {
     this.travelled = null;
+  }
+  /**
+   * End the lap and forget where you were: the next one needs a fresh
+   * run-up to the start line. For when the server puts you somewhere else
+   * (a long rewind, apps/server/src/plaza.ts): a start line crossed in that
+   * jump would be timed from now, not from when you crossed it.
+   */
+  lose() {
+    this.travelled = null;
+    this.last = null;
   }
   private cancel(): { cancelled: true } {
     this.travelled = null;

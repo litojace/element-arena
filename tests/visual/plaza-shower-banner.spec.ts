@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { openPlaza, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import { ISLAND, setInsets, type Insets } from "./ui-measure";
+import { CORNER_ROOM } from "../../apps/client/src/notch-insets";
 import { PLAZA_FOUNTAIN } from "../../packages/shared/src/plaza";
 import { PLAZA_SPRITE_PX } from "../../apps/client/src/plaza/plaza-cosmetics";
 
@@ -75,18 +76,83 @@ const SIZES: {
   width: number;
   height: number;
   inset?: Insets;
+  /** In the test's name: which inset. */
+  tag?: string;
   langs: string[];
 }[] = [
   { width: 1440, height: 900, langs: ["en"] },
   { width: 844, height: 390, langs: ["en"] },
-  { width: 852, height: 393, inset: ISLAND, langs: ["en"] },
+  { width: 852, height: 393, inset: ISLAND, tag: "island", langs: ["en"] },
+  // An iPhone in landscape as the game really sets it (notch-insets.ts):
+  // the Dynamic Island's 59 px on its side, 32 on the other. The HUD's
+  // middle is then off the screen's, where the scene switch stands
+  // (owner, 8 Dec: "Mưa Ngọc sau 5:38" 13 px right of SẢNH | PLAZA).
+  {
+    width: 852,
+    height: 393,
+    inset: { ...ISLAND, right: CORNER_ROOM },
+    tag: "island-left",
+    langs: ["vi"],
+  },
+  {
+    width: 932,
+    height: 430,
+    inset: { left: CORNER_ROOM, right: 62, top: 0, bottom: 21 },
+    tag: "island-right",
+    langs: ["en"],
+  },
   // The narrowest phone, and the longest lines (Spanish, Vietnamese).
   { width: 667, height: 375, langs: ["en", "es", "vi"] },
 ];
 
+/**
+ * The scene switch's middle (SẢNH | PLAZA), and the middles of a box in
+ * the HUD's middle column: its box, and its ink, from the first mark to the
+ * last (bare words: a padding, a gap or a hidden part would hide in the
+ * box).
+ */
+async function axes(page: Page, sel: string) {
+  return page.evaluate((sel) => {
+    const sw = document.querySelector("#hub-scenes")!.getBoundingClientRect();
+    const el = document.querySelector(sel)!;
+    let left = Infinity,
+      right = -Infinity;
+    const take = (r: DOMRect) => {
+      if (!r.width || !r.height) return;
+      left = Math.min(left, r.left);
+      right = Math.max(right, r.right);
+    };
+    const walk = (node: Node) => {
+      if (node instanceof Element) {
+        const cs = getComputedStyle(node);
+        if (cs.display === "none" || cs.visibility === "hidden") return;
+        if (node instanceof SVGSVGElement) {
+          take(node.getBoundingClientRect());
+          return;
+        }
+      }
+      if (node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const r of range.getClientRects()) take(r);
+      }
+      node.childNodes.forEach(walk);
+    };
+    walk(el);
+    const box = el.getBoundingClientRect();
+    return {
+      switch: sw.left + sw.width / 2,
+      box: box.left + box.width / 2,
+      ink: (left + right) / 2,
+      left,
+      right,
+    };
+  }, sel);
+}
+
 for (const size of SIZES)
   for (const lang of size.langs) {
-    const label = `${size.width}x${size.height}${size.inset ? "-island" : ""}`;
+    const label = `${size.width}x${size.height}${size.tag ? `-${size.tag}` : ""}`;
     test(`the Orb Shower headline sits above the player's name at ${label} in ${lang}`, async ({
       browser,
     }, info) => {
@@ -223,6 +289,22 @@ for (const size of SIZES)
           banner.box.y + banner.box.h,
           "the headline's bottom over the name tag's top",
         ).toBeLessThanOrEqual(tag.box.y - 2);
+        // Under the scene switch's middle, as the line it replaces.
+        const axis = await axes(page, "#pz-banner");
+        expect(
+          Math.abs(axis.ink - axis.switch),
+          "the headline's middle off the switch's",
+        ).toBeLessThanOrEqual(2);
+        // A wide screen keeps the live shower's pill over it: the pill, a
+        // purple block, on the same axis (a phone's waits for the headline
+        // to go).
+        if (await page.locator("#pz-event").isVisible()) {
+          const pill = await axes(page, "#pz-event:not(.soon)");
+          expect(
+            Math.abs(pill.box - pill.switch),
+            "the live pill's middle off the switch's",
+          ).toBeLessThanOrEqual(2);
+        }
         // Clear of the HUD and inside the safe area.
         for (const b of await hudBoxes(page))
           expect(overlap(banner.box, b), `the headline on ${b.name}`).toBe(
@@ -266,6 +348,12 @@ for (const reduce of [false, true])
     page,
   }) => {
     if (reduce) await page.emulateMedia({ reducedMotion: "reduce" });
+    // A phone's Plaza, not the default desktop one: this steps about a
+    // hundred Plaza frames by the clock, and CI's CPU renderer draws a
+    // 1440×900 Plaza so slowly that the test took 57 to 78 s of its 90 s
+    // on green runs and ran out on a slower runner (8 Dec, #1080's full
+    // run). Which animations play doesn't depend on the screen's size.
+    await page.setViewportSize({ width: 844, height: 390 });
     await page.clock.install({ time: BEFORE });
     const errors = await openPlaza(page);
     await page.clock.runFor(1000);
@@ -299,7 +387,7 @@ for (const reduce of [false, true])
 // second row and clear of the rest of the HUD.
 for (const size of SIZES)
   for (const lang of size.langs) {
-    const label = `${size.width}x${size.height}${size.inset ? "-island" : ""}`;
+    const label = `${size.width}x${size.height}${size.tag ? `-${size.tag}` : ""}`;
     test(`the time to the next Orb Shower is bare words at ${label} in ${lang}`, async ({
       browser,
     }, info) => {
@@ -363,12 +451,15 @@ for (const size of SIZES)
         expect(look.edge).toBeGreaterThanOrEqual(4);
         expect(look.timeColour).not.toBe(look.word);
         expect(look.cut, "a word cut").toBe(false);
-        // Centred in the screen's middle, clear of the rest of the HUD and
-        // inside the safe area.
-        const mid = look.box.x + look.box.w / 2;
+        // Its words and orb centred under the scene switch (SẢNH | PLAZA),
+        // whatever the safe areas; clear of the rest of the HUD and inside
+        // the safe area.
+        const axis = await axes(page, "#pz-event");
+        expect(
+          Math.abs(axis.ink - axis.switch),
+          `the line's middle (${axis.left.toFixed(1)}–${axis.right.toFixed(1)}) off the switch's (${axis.switch.toFixed(1)})`,
+        ).toBeLessThanOrEqual(2);
         const inset = size.inset ?? { left: 0, right: 0, top: 0, bottom: 0 };
-        const centre = inset.left + (size.width - inset.left - inset.right) / 2;
-        expect(Math.abs(mid - centre)).toBeLessThanOrEqual(2);
         for (const b of await hudBoxes(page))
           if (b.name !== "event")
             expect(overlap(look.box, b), `the time on ${b.name}`).toBe(false);

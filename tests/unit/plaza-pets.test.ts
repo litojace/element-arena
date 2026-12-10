@@ -81,7 +81,7 @@ describe("a pet in the Plaza", () => {
     expect(petFor(a, undefined)).toBe(a);
   });
 
-  it("flies after its walking person, lands when they stop; a Shellkin walks", () => {
+  it("a Sproutling hovers by its person and flies higher as they walk; a Shellkin walks", () => {
     const fly = new PlazaPet(PET_SKIN_BY_ID["pet-sproutling-sakura"]);
     const walk = new PlazaPet(PET_SKIN_BY_ID["pet-shellkin-classic"]);
     const me = { x: 1260, y: 1000, face: 1 };
@@ -92,20 +92,23 @@ describe("a pet in the Plaza", () => {
       walk.step(me, 1 / 60, t, false);
     };
     for (let i = 0; i < 30; i++) frame();
-    expect(fly.lift).toBe(0);
-    // Walking right at 160 px/s.
+    // Standing: aloft all the same (owner, 6 Dec).
+    expect(fly.gait.airborne).toBe(true);
+    const hovering = fly.gait.lift(0);
+    expect(hovering).toBeGreaterThan(3);
+    // Walking right at 160 px/s: higher.
     for (let i = 0; i < 60; i++) {
       me.x += 160 / 60;
       frame();
     }
-    expect(fly.gait.airborne).toBe(true);
-    expect(fly.lift).toBeGreaterThan(5);
+    expect(fly.gait.flight).toBeGreaterThan(0.9);
+    expect(fly.gait.lift(0)).toBeGreaterThan(hovering + 1);
     expect(walk.gait.air).toBe(0);
     expect(walk.lift).toBeLessThan(2);
-    // Stopped: down at heel, on the ground.
-    for (let i = 0; i < 90; i++) frame();
-    expect(fly.gait.air).toBe(0);
-    expect(fly.lift).toBeLessThan(0.01);
+    // Stopped: back to its hover, still up.
+    for (let i = 0; i < 150; i++) frame();
+    expect(fly.gait.airborne).toBe(true);
+    expect(fly.gait.lift(0)).toBeCloseTo(hovering, 0);
   });
 
   it("follows a little behind the way its person faces", () => {

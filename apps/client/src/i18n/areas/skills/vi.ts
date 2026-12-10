@@ -81,7 +81,7 @@ const lines: Lines<typeof skills> = {
     "Một cú vả vuốt: đẩy lùi cực mạnh và choáng chốc lát.",
   "skills.name.facet-guard": "Khiên Mặt Ngọc",
   "skills.text.facet-guard":
-    "Bật về hướng ngắm. Trong 1,6 giây, chỉ nhận nửa dame và phản lại 20% phát bắn.",
+    "Bật về hướng ngắm. Trong 1,6 giây, phát bắn chỉ gây nửa dame và bị phản lại 35%; đòn cận chiến gây ít hơn 30%.",
   "skills.name.crystal-cage": "Lồng Pha Lê",
   "skills.text.crystal-cage":
     "Một vòng pha lê mọc lên quanh bạn trong 2,5 giây: không gì vượt qua được. Địch bên trong nhận dame và bị hút vào.",
@@ -142,7 +142,7 @@ const lines: Lines<typeof skills> = {
     "Rụt mai phóng theo hướng ngắm, bật tối đa 2 bức tường và hất văng địch sang bên.",
   "skills.name.shell-up": "Rụt Mai",
   "skills.text.shell-up":
-    "Rụt vào mai 1,5 giây (không đi được): nhận ít hơn 45% dame và hồi máu, rồi bật ra, đẩy văng địch.",
+    "Rụt vào mai 1,5 giây (không đi được): nhận ít hơn 45% dame, dội lại 40% phát bắn và hồi máu, rồi bật ra, đẩy văng địch.",
   "skills.name.aftershock": "Dư Chấn",
   "skills.text.aftershock":
     "Mặt đất quanh bạn rung trong 3 giây: địch nào di chuyển bị đánh và làm chậm; lướt hay nhảy là choáng luôn.",

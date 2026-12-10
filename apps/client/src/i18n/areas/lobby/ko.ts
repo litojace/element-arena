@@ -21,6 +21,8 @@ const lines: Lines<typeof lobby> = {
   "lobby.party.closed": "초대만",
   "lobby.party.closed.hint": "초대한 친구만 들어올 수 있어요.",
   "lobby.party.leaderChooses": "파티장이 정해요.",
+  "lobby.party.listed": "방 목록에 모두에게 공개 중: {plan}.",
+  "lobby.party.unlist": "목록에서 내리기",
   "lobby.party.who": "참가 가능",
   "lobby.party.leader": "파티장",
   "lobby.party.member": "파티원",
@@ -59,7 +61,7 @@ const lines: Lines<typeof lobby> = {
   "lobby.ui.screenActions": "화면 동작",
   "lobby.unlock.raids.name": "보스 레이드",
   "lobby.unlock.raids.text":
-    "혼자 또는 친구와 보스를 잡아요. 보스마다 착용할 보상을 줘요.",
+    "혼자 또는 친구와 보스를 잡아요. 보스마다 착용할 보상을 줘요. 시작에서 찾을 수 있어요.",
   "lobby.unlock.raids.locked": "보스 레이드는 Lv {level}에 열림",
   "lobby.unlock.missions.name": "일일 미션",
   "lobby.unlock.missions.text":

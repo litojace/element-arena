@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { askReducedMotion, openHub } from "./helpers";
+import { askReducedMotion, openHub, openRaidHall } from "./helpers";
 
 test("raid navigation reverses motion, restores the gallery and respects motion settings", async ({
   browser,
@@ -12,7 +12,7 @@ test("raid navigation reverses motion, restores the gallery and respects motion 
   try {
     const page = await context.newPage();
     const errors = await openHub(page);
-    await page.click('.lobby-rail [data-lobby-action="raids"]');
+    await openRaidHall(page);
     const room = page.locator(".rh-room");
     await expect(room.locator("[data-raid-card]")).toHaveCount(7);
     await expect(room.locator("[data-raid-practice-card]")).toHaveCount(0);

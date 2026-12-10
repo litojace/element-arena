@@ -170,9 +170,12 @@ for (const canvas of [false, true])
                 `${r.id} glides above the ground in every direction`,
               ).toBeLessThan(r.anchorY - 3);
             // Champions with an animated crest (ANIMATED_CRESTS in
-            // creature-design.ts) also draw a hat layer for skin headwear.
+            // creature-design.ts) also draw a hat layer for skin headwear,
+            // those whose wings spin (SPINNING_WINGS) a back piece layer.
             expect(r.parts).toHaveLength(
-              ["cindrake", "terradon", "sunbara"].includes(r.id) ? 14 : 13,
+              13 +
+                +["cindrake", "terradon", "sunbara"].includes(r.id) +
+                +(r.id === "auralynx"),
             );
             moved ||=
               JSON.stringify(r.points) !== JSON.stringify(rest[i].points);

@@ -115,6 +115,8 @@ const lines: Lines<typeof server> = {
     "Con un grupo, elige una sala: 1v1, 2v2 o Todos contra todos.",
   "server.room.arcadeMode": "El evento arcade de esta semana es en 1v1 o 2v2.",
   "server.room.rouletteFfa": "Las salas de ruleta son de todos contra todos.",
+  "server.room.rouletteJustUs":
+    "Solo una sala privada de Ruleta se juega sin bots.",
   "server.room.arcadeChanged":
     "El evento arcade de la semana cambió. Vuelve a abrir el menú.",
   "server.room.practiceFighter":
@@ -198,6 +200,12 @@ const lines: Lines<typeof server> = {
   "server.party.friendIn": "Tu amigo ya está en tu grupo.",
   "server.party.checkOn": "Ya hay una ronda de listos en marcha.",
   "server.party.checkOver": "La ronda de listos ya terminó.",
+  "server.party.choosePlan": "Elige qué van a jugar.",
+  "server.party.tooBig": "Tu grupo es demasiado grande para eso.",
+  "server.party.notOpen": "Este grupo ya no está abierto.",
+  "server.party.removed": "El líder te sacó de este grupo.",
+  "server.party.botsFillRoom":
+    "Los bots solo llenan la sala 2v2 o de todos contra todos de tu propio grupo.",
 
   "server.push.off": "Las notificaciones no están disponibles ahora.",
   "server.push.browser": "Este navegador no puede recibir notificaciones.",

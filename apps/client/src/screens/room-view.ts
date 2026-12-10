@@ -10,6 +10,7 @@
  * Markup and rules only (no DOM); main.ts gathers the room's data and wires
  * the clicks (data-room-*, data-team).
  */
+import { hostCrown } from "../host-crown";
 import { SOLO_NO_REVIVE, soloRevives } from "../raid-solo";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
@@ -82,6 +83,11 @@ export interface RoomData {
   listed?: { locked: boolean };
   /** A custom room a player made: its matches don't move rank. */
   unranked?: boolean;
+  /**
+   * Bots take the empty seats once everyone is ready: a party's own 2v2,
+   * or a Roulette room with friends that isn't "Just us".
+   */
+  botsFill?: boolean;
 }
 
 export { firstTo, TEAM_NAMES };
@@ -191,13 +197,13 @@ function seat(s: RoomSeat) {
     s.reportPhoto
       ? `<button type="button" class="room-avatar player-avatar is-reportable" data-room-report-photo="${esc(s.reportPhoto)}" data-room-report-name="${esc(s.name)}" aria-label="${esc(t("hub.room.reportPhoto.aria", { name: s.name }))}" title="${t("hub.room.reportPhoto")}">${s.avatar}</button>`
       : `<span class="room-avatar player-avatar"${s.pick ? "" : ` title="${esc(CHARACTERS[s.character].name)}"`}>${s.avatar}</span>`
-  }<span class="room-seat-text"><b>${s.host ? `<i class="room-crown" role="img" aria-label="${t("hub.room.host")}" title="${t("hub.room.host")}">♛</i>` : ""}${esc(s.name)}${s.me ? ` <small class="ui-note">${t("hub.room.you")}</small>` : ""}</b><small class="ui-note room-seat-fighter">${esc(sub || "\u00a0")}</small></span>${s.pick ? `<span class="room-seat-side">${pickTile(s.pick, s)}${state}</span>` : state}</div>`;
+  }<span class="room-seat-text"><b>${s.host ? hostCrown({ label: t("hub.room.host"), cls: "room-crown" }) : ""}${esc(s.name)}${s.me ? ` <small class="ui-note">${t("hub.room.you")}</small>` : ""}</b><small class="ui-note room-seat-fighter">${esc(sub || "\u00a0")}</small></span>${s.pick ? `<span class="room-seat-side">${pickTile(s.pick, s)}${state}</span>` : state}</div>`;
 }
 export function openSeat(
   label: string,
   o: { team?: 0 | 1; watch?: boolean; first?: boolean } = {},
 ) {
-  const inner = `<span class="room-plus" aria-hidden="true">+</span><span class="room-seat-text"><b>${o.team !== undefined ? JOIN_TEAM[o.team] : t("hub.seat.invite")}</b><small class="ui-note">${esc(label)}</small></span>`;
+  const inner = `<span class="room-plus" aria-hidden="true"></span><span class="room-seat-text"><b>${o.team !== undefined ? JOIN_TEAM[o.team] : t("hub.seat.invite")}</b><small class="ui-note">${esc(label)}</small></span>`;
   if (o.watch) return `<div class="room-seat is-open">${inner}</div>`;
   return o.team !== undefined
     ? `<button type="button" class="room-seat is-open" data-team="${o.team}" aria-label="${JOIN_TEAM_ARIA[o.team]}">${inner}</button>`

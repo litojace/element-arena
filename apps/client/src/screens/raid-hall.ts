@@ -2,7 +2,8 @@ import type {
   RaidAttack,
   RaidBossId,
 } from "../../../../packages/shared/src/raid";
-import { openHubPanel, type HubPanel } from "../ui/hub-panel";
+import { askConfirm, openHubPanel, type HubPanel } from "../ui/hub-panel";
+import { raidSoloConfirm, spireSoloConfirm } from "./solo-start";
 import { parse, patch } from "../ui/patch";
 import { enter, markTabs, playTabSwitch, whenSettled } from "../ui/motion";
 import {
@@ -17,32 +18,37 @@ import {
   type RaidView,
 } from "./raid-hall-view";
 import "./raid-hall.css";
-import { serverText } from "../i18n/server-text";
 import { t as line } from "../i18n";
 import "./spire.css";
 import { spireStartState, type SpireTab } from "./spire-model";
 import { spireFloorPreview } from "./spire-view";
 import { openItemPreview, type ItemPreviewHandle } from "../item-preview";
+import { reducedMotion } from "../reduced-motion";
+import { raidBackTo, type RaidLeave } from "./raid-masthead";
+import { RAID_BOSSES } from "../../../../packages/shared/src/raid";
 
 /**
  * Raids' behaviour (UI remodel step 5). Markup comes from raid-hall-view.ts.
- * It opens inside the Lobby as a panel (openHubPanel): the boss list, and a
- * boss's page with its art on the stage. Start raid goes through the game's
- * own room calls (hooks.start); Invite asks the server to invite
- * a friend to your Lobby party, and the page shows its answer.
+ * A screen of its own over the Lobby, as PLAY's mode screen is (owner, 10
+ * Dec 2026; themes/poster/raid-screen.css): a full-screen layer with the
+ * mode screen's backdrop, the page (a hub panel, openHubPanel) mounted in
+ * it: the boss list, a boss's page with its art on the stage, the Spire's
+ * page. Start raid goes through the game's
+ * own room calls (hooks.start); solo asks first, with the boss's tips
+ * (solo-start.ts). Friends are invited from PLAY's Party tab, not here.
  */
 export interface RaidHooks {
   data(): RaidData;
   start(boss: RaidBossId, o: { solo?: boolean; returnTab: RaidTab }): void;
   /** Start a Spire climb (a raid room the party follows you into). */
   startSpire?(o: { solo?: boolean; returnTab: SpireTab; zone: number }): void;
-  /** Invite a friend to your Lobby party; resolves with the server's answer. */
-  invite(id: string): Promise<{ ok: boolean; error?: string }>;
   /** Friends (to invite from somewhere else), the Wardrobe (to wear rewards). */
   friends(): void;
   wardrobe(): void;
   /** The Spire's page is showing (the Lobby's Spire card is then seen). */
   onSpire?(): void;
+  /** Back out of the screen: to PLAY's mode screen, or the Lobby. */
+  onLeave?(to: RaidLeave): void;
   onClose?(): void;
 }
 export interface RaidScreen {
@@ -66,8 +72,6 @@ const FOCUS_KEYS = [
   "data-ui-raid-tab",
   "data-ui-raid-play",
   "data-raid-attack",
-  "data-raid-invite",
-  "data-raid-open-seat",
   "data-raid-back",
   "data-raid-start",
 ];
@@ -108,14 +112,22 @@ export function openRaids(
     boss?: RaidBossId;
     tab?: RaidTab;
     spire?: SpireTab;
+    /** Solo or Party to start with: the PLAY tab it was opened from. */
+    play?: RaidView["play"];
     /** Back from a fight: already in place, no slide in. */
     instant?: boolean;
+    /** Where leaving goes: PLAY, when the screen was opened from there. */
+    leave?: RaidLeave;
   } = {},
 ): RaidScreen {
+  const mode = o.spire ? "spire" : o.boss ? "boss" : "hall";
   const view = raidView(o.boss ?? "grumblecrag", {
-    mode: o.spire ? "spire" : o.boss ? "boss" : "hall",
+    mode,
     tab: o.tab ?? "party",
     spireTab: o.spire,
+    play: o.play ?? "solo",
+    hallSeen: mode === "hall",
+    leave: o.leave ?? "lobby",
   });
   let template: HTMLElement;
   let panel: HubPanel;
@@ -182,6 +194,7 @@ export function openRaids(
       }
     } else patch(root(), template, next);
     template = next;
+    paint();
     const selectedFloor = q<HTMLElement>('.sp-milestone[aria-pressed="true"]');
     const floor = selectedFloor?.dataset.spirePreview;
     if (selectedFloor && (swap || floor !== shownSpireFloor)) {
@@ -231,6 +244,7 @@ export function openRaids(
   const toHall = () => {
     const from = view.mode === "spire" ? "spire" : view.boss;
     view.mode = "hall";
+    view.hallSeen = true;
     view.status = "";
     render(true, -1);
     q<HTMLElement>(".rh-grid")?.scrollTo({ left: hallScroll });
@@ -241,10 +255,13 @@ export function openRaids(
     card?.scrollIntoView({ block: "nearest" });
     card?.focus({ preventScroll: true });
   };
-  const start = (solo: boolean) => {
+  /** Start: solo asks once, with the tips (solo-start.ts); a party goes. */
+  const start = async (solo: boolean) => {
     if (view.mode === "spire") {
       const s = spireStartState(view, hooks.data());
       if (!s.ok || !hooks.startSpire) return;
+      if (solo && !(await askConfirm(spireSoloConfirm(s.from)))) return;
+      if (closed) return;
       panel.close();
       hooks.startSpire({
         solo,
@@ -255,26 +272,11 @@ export function openRaids(
     }
     const s = startState(view, hooks.data());
     if (!s.ok) return;
+    if (solo && !(await askConfirm(raidSoloConfirm(view.boss)))) return;
+    if (closed) return;
     panel.close();
     hooks.start(view.boss, { solo, returnTab: view.tab });
   };
-  async function invite(id: string) {
-    view.invited = [...view.invited, id];
-    view.status = "";
-    render();
-    const reply = await hooks
-      .invite(id)
-      .catch(() => ({ ok: false, error: line("raid.party.inviteFailed") }));
-    if (closed) return;
-    if (!reply.ok) {
-      view.invited = view.invited.filter((f) => f !== id);
-      view.status = reply.error
-        ? serverText(reply.error)
-        : line("raid.party.inviteFailed");
-    }
-    render();
-  }
-
   const onClick = (event: MouseEvent) => {
     const t = (event.target as Element).closest<HTMLButtonElement>("button");
     if (!t || !root().contains(t) || t.disabled) return;
@@ -324,6 +326,7 @@ export function openRaids(
       view.filter = d.raidFilter as RaidFilter;
       render();
     } else if (d.raidBack !== undefined) toHall();
+    else if (d.raidLeave) leaveTo(d.raidLeave as RaidLeave);
     else if (d.uiRaidTab) {
       view.tab = d.uiRaidTab as RaidTab;
       view.status = "";
@@ -348,16 +351,8 @@ export function openRaids(
     } else if (d.raidAttack) {
       view.attack = d.raidAttack as RaidAttack;
       render();
-    } else if (d.raidStart) start(d.raidStart === "solo");
-    else if (d.raidInvite) void invite(d.raidInvite);
-    else if (d.raidOpenSeat !== undefined) {
-      // An open seat: to the invite list (or Friends, with nobody online).
-      const first = q<HTMLButtonElement>(
-        "[data-raid-invite]:not([disabled]), [data-raid-friends]",
-      );
-      first?.scrollIntoView({ block: "nearest" });
-      first?.focus();
-    } else if (d.raidFriends !== undefined) {
+    } else if (d.raidStart) void start(d.raidStart === "solo");
+    else if (d.raidFriends !== undefined) {
       panel.close();
       hooks.friends();
     } else if (d.raidWardrobe !== undefined) {
@@ -419,15 +414,71 @@ export function openRaids(
     if (next.matches('[role="tab"], [data-raid-attack]')) next.click();
   };
 
+  /** Out of the screen (Back on the list, or on a page opened alone). */
+  const leaveTo = (to: RaidLeave) => {
+    if (closed) return;
+    panel.close();
+    hooks.onLeave?.(to);
+  };
+  /** Back, or Escape: one step, where the masthead's Back says. */
+  const back = () => {
+    const to = raidBackTo(view);
+    if (to === "hall") toHall();
+    else leaveTo(to);
+  };
+
+  // The screen: a layer over the whole game, as PLAY's mode screen.
+  const layer = document.createElement("div");
+  layer.className = "raid-screen";
+  if (o.instant) layer.classList.add("is-instant");
+  const host = document.createElement("div");
+  host.className = "raid-screen-host";
+  layer.append(host);
+  document.body.append(layer);
+  // The Lobby leaves the page (a match, a raid your party starts): the
+  // screen goes with it, as it did when it lived inside the Lobby.
+  const lobby = document.querySelector(".lobby-layer");
+  const gone = lobby?.parentNode
+    ? new MutationObserver(() => {
+        if (!lobby.isConnected) panel.close();
+      })
+    : undefined;
+  if (gone && lobby?.parentNode)
+    gone.observe(lobby.parentNode, { childList: true });
+  const removeLayer = () => {
+    gone?.disconnect();
+    // Leaving from this frame on: the Lobby under it moves again at once
+    // (lobby-screen.ts watches data-ui-leaving), not once it is removed.
+    layer.dataset.uiLeaving = "";
+    if (reducedMotion()) return layer.remove();
+    layer.classList.add("is-leaving");
+    setTimeout(() => layer.remove(), 160);
+  };
+
+  /** The rays take the page's colour: the Raids', a boss's, the Spire's. */
+  function paint() {
+    layer.dataset.raidMode = view.mode;
+    layer.style.setProperty(
+      "--rs",
+      view.mode === "boss"
+        ? RAID_BOSSES[view.boss].color
+        : view.mode === "spire"
+          ? "var(--mode-spire)"
+          : "var(--mode-raids)",
+    );
+  }
+  paint();
   const html = raidMarkup(view, hooks.data());
   template = parse(html);
   panel = openHubPanel(html, {
-    rail: "raids",
+    host,
     instant: o.instant,
+    escape: back,
     onClose: () => {
       closed = true;
       for (const animation of navigation) animation.cancel();
       rewardPreview?.close();
+      removeLayer();
       hooks.onClose?.();
     },
   });

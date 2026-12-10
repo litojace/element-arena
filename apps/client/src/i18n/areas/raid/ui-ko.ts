@@ -3,7 +3,7 @@ import type { Lines } from "../../define";
 import type { raidUi } from "./ui-en";
 
 const lines: Lines<typeof raidUi> = {
-  "raid.tab.party": "파티",
+  "raid.tab.party": "개요",
   "raid.tab.attacks": "공격",
   "raid.tab.rewards": "보상",
   "raid.tab.guide": "공략",
@@ -30,6 +30,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.card.rewardsOf": "보상 {earned} / {total}",
   "raid.card.rewards": "보상 {total}개",
   "raid.hall.title": "레이드",
+  "raid.screen.toPlay": "모드 선택으로",
   "raid.hall.kicker": "보스 {n}명 · 솔로 또는 최대 {seats}명",
   "raid.hall.kickerTotals":
     "보스 {n}명 · 솔로 또는 최대 {seats}명 · {rewards} · {clears}회 클리어",
@@ -693,5 +694,20 @@ const lines: Lines<typeof raidUi> = {
   "raid.score.damage": "피해",
   "raid.score.damageTitle": "준 피해",
   "raid.score.revives": "부활",
+  "raid.playHow.solo.title": "혼자서 {boss}에 도전",
+  "raid.playHow.solo.health": "보스 체력은 한 명에 맞춰져요.",
+  "raid.playHow.solo.revive": "쓰러지면 한 번 스스로 부활해요.",
+  "raid.playHow.solo.pause": "연결이 끊기면 레이드가 기다려 줘요.",
+  "raid.playHow.party.title": "{n}/{seats}명",
+  "raid.playHow.party.leader": "리더가 시작하면 모두 따라 들어가 준비해요.",
+  "raid.playHow.party.revive":
+    "쓰러진 동료는 기어 다녀요. 가까이 서 있으면 부활시켜요.",
+  "raid.playHow.party.health": "인원이 늘수록 보스 체력도 늘어나요.",
+  "raid.brief.soloStart":
+    "솔로 출전. 팁은 확인했고, 아레나를 불러오는 중. 가 보자!",
+  "raid.brief.starting": "곧 시작해요…",
+  "raid.confirm.kicker": "솔로 레이드",
+  "raid.confirm.title": "{boss}에 혼자 도전할까요?",
+  "raid.confirm.start": "시작",
 };
 export default lines;

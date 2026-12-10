@@ -91,6 +91,34 @@ async function problems(page: Page, size: Size) {
         if (r.height > line * 2.5) out.push(`three lines: ${text}`);
       }
     }
+    // The stage's words clear of its right-hand rail (a Mythical's
+    // awakening stages, drawn over them): Spanish's "MANTÉN PARA COMPARAR"
+    // ran under the I button and read "COMPARA" (667×375, 10 Dec).
+    for (const tool of Array.from(
+      document.querySelectorAll<HTMLElement>(
+        ".fit-stage .fit-stage-tools > .ui-btn:not(.fit-awaken *)",
+      ),
+    )) {
+      const r = tool.getBoundingClientRect();
+      if (!r.width) continue;
+      for (const rail of Array.from(
+        document.querySelectorAll(
+          ".fit-stage :is(.fit-awaken, .fit-stage-top)",
+        ),
+      )) {
+        const b = rail.getBoundingClientRect();
+        if (
+          b.width &&
+          r.right > b.left + 1 &&
+          r.left < b.right - 1 &&
+          r.bottom > b.top + 1 &&
+          r.top < b.bottom - 1
+        )
+          out.push(
+            `under the stage's rail: ${(tool.textContent ?? "").trim().slice(0, 40)}`,
+          );
+      }
+    }
     // Tabs and switches whole inside their row (a row that runs out of
     // room hides its last tab under Close or off its edge).
     for (const row of Array.from(
@@ -242,6 +270,11 @@ for (const lang of LANGS)
         await expect(fit).toHaveAttribute("data-fit-mode", "wardrobe");
         await page.click('[data-fit-fighter="voltkit"]');
         await page.click('[data-fit-slot="champion"]');
+        // A Mythical first: its awakening stages stand in the stage's
+        // right-hand rail, beside Hold to compare.
+        await page.click('[data-ui-item="voltkit-stormcrown"]');
+        await expect(page.locator(".fit-stage .fit-awaken")).toBeVisible();
+        await check(page, size, info, at("wardrobe-mythic"));
         await page.click('[data-ui-item="voltkit-midnight"]');
         await check(page, size, info, at("wardrobe"));
         if (size.every) {

@@ -48,9 +48,6 @@ export const spire = {
   "spire.tab.climb": "Climb",
   "spire.tab.floors": "Floors",
   "spire.tab.blessings": "Blessings",
-  "spire.page.allBosses": "All bosses",
-  "spire.page.hint": "Preview floors, enemies and first-clear rewards.",
-  "spire.page.close": "Back to the Lobby",
   "spire.page.loading": "Loading your climb…",
   "spire.stage.floorsCleared": "Floors cleared",
   "spire.stage.next": "Next: floor {floor} · Checkpoint {checkpoint}",
@@ -527,4 +524,11 @@ export const spire = {
   "spire.mechanic.polarity.hint":
     "everyone is marked + or −: stand by an opposite sign (alone, step on the opposite pad) before it discharges",
   "spire.mechanic.polarity.cue": "Polarity — find the opposite sign!",
+  "spire.how.solo.title": "Just you, floor by floor",
+  "spire.how.party.title": "{n} of {seats} climbers",
+  "spire.how.party.elite":
+    "A party starts past an elite only if everyone has beaten it.",
+  "spire.confirm.kicker": "Solo climb",
+  "spire.confirm.ascendant":
+    "No self-revive against an Ascendant: one knockout ends the climb.",
 };

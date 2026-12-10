@@ -20,6 +20,8 @@ const lines: Lines<typeof lobby> = {
   "lobby.party.closed": "仅限邀请",
   "lobby.party.closed.hint": "只有你邀请的好友能加入。",
   "lobby.party.leaderChooses": "由队长决定。",
+  "lobby.party.listed": "已在房间列表对所有人公开：{plan}。",
+  "lobby.party.unlist": "从列表撤下",
   "lobby.party.who": "谁能加入",
   "lobby.party.leader": "队长",
   "lobby.party.member": "队员",
@@ -58,7 +60,7 @@ const lines: Lines<typeof lobby> = {
   "lobby.ui.screenActions": "页面操作",
   "lobby.unlock.raids.name": "首领团本",
   "lobby.unlock.raids.text":
-    "单刷或和好友一起打首领。每个首领都送一件能穿戴的奖励。",
+    "单刷或和好友一起打首领。每个首领都送一件能穿戴的奖励。在「开打」里找到它们。",
   "lobby.unlock.raids.locked": "首领团本 Lv {level} 解锁",
   "lobby.unlock.missions.name": "每日任务",
   "lobby.unlock.missions.text": "每天六个小目标，每完成一个都给金币。",

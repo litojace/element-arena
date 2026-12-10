@@ -15,6 +15,7 @@
  */
 import { GFX } from "../hub-art/gfx";
 import { t } from "../i18n";
+import { canvasDisplay } from "../canvas-fonts";
 
 const BLUE = "#5ab0ff",
   RED = "#ff5d6c";
@@ -45,7 +46,7 @@ export function paintPitch(g, rnd, P) {
     [t("plaza.sign.plazaCup"), "#1f6b5a", "#b8f0dc"],
     [t("plaza.sign.dash"), "#ffd65b", "#3a2406"],
   ];
-  g.font = "800 13px 'Barlow Condensed', sans-serif";
+  g.font = `400 13px ${canvasDisplay()}`;
   g.textAlign = "center";
   g.textBaseline = "middle";
   for (const [y, flip] of [
@@ -244,7 +245,7 @@ export function scoreboardArt(a, b) {
     g.roundRect(-116, -132, 232, 20, 5);
     g.fill();
     g.fillStyle = "#3a2406";
-    g.font = "800 14px 'Barlow Condensed', sans-serif";
+    g.font = `400 14px ${canvasDisplay()}`;
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.fillText(t("plaza.sign.orbBall"), 0, -121.5, 200);
@@ -258,11 +259,11 @@ export function scoreboardArt(a, b) {
       g.roundRect(x - 40, -104, 80, 48, 5);
       g.fill();
       g.fillStyle = c;
-      g.font = "800 40px 'Barlow Condensed', sans-serif";
+      g.font = `400 40px ${canvasDisplay()}`;
       g.fillText(String(v), x, -78);
     }
     g.fillStyle = "#ffffff";
-    g.font = "800 30px 'Barlow Condensed', sans-serif";
+    g.font = `400 30px ${canvasDisplay()}`;
     g.fillText(":", 0, -80);
     // Bulbs along the bottom of the frame, and the screen's sheen.
     for (let x = -108; x <= 108; x += 18) {
