@@ -64,7 +64,10 @@ async function stageThatTurns(page: Page) {
         'rigAssets(champion, skin, ["down", "left", "right", "up"])',
       );
     // Both found, or the stage has changed under this script.
-    if (turned.split("__stageAngle").length !== 2 || !turned.includes('"left", "right", "up"'))
+    if (
+      turned.split("__stageAngle").length !== 2 ||
+      !turned.includes('"left", "right", "up"')
+    )
       throw new Error("shop-preview.ts changed: update showcase.spec.ts");
     await route.fulfill({ response, body: turned });
   });
@@ -141,7 +144,10 @@ for (const [skin, plays] of SHOWCASE.filter(
         await page.locator(`[data-fit-play="${play}"]`).dispatchEvent("click");
         await record(PLAY_MS);
       }
-      writeFileSync(`${dir}/marks.json`, JSON.stringify({ fps: FPS, plays, marks }));
+      writeFileSync(
+        `${dir}/marks.json`,
+        JSON.stringify({ fps: FPS, plays, marks }),
+      );
     } finally {
       await context.close();
     }
