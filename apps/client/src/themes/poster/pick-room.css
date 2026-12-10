@@ -23,8 +23,8 @@
     linear-gradient(90deg, #123a6e 0%, #241d4f 34%, #2b1a4a 66%, #6a1832 100%);
 }
 :root[data-ui="poster"] .pick-room {
-  --blue: #5fb8ff;
-  --red: #ff5268;
+  --blue: var(--team-blue);
+  --red: var(--team-red);
   /* Narrow enough that the middle holds nine 44 px tiles a row on an
      852 px phone with the Dynamic Island's insets. */
   --side-w: clamp(118px, 15vw, 300px);

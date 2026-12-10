@@ -23,16 +23,17 @@ async function match(
   mode: string,
   remaining = 95,
   myName?: string,
+  seats?: number,
 ) {
   const errors = await openHub(page);
   await page.evaluate(
-    ([mode, myName]) => {
+    ([mode, myName, seats]) => {
       const w = window as any;
-      w.__room("pvp", { mode, phase: "playing" });
+      w.__room("pvp", { mode, phase: "playing", seats });
       // Before the match starts: the HUD is built once, with the names.
       if (myName) w.__snap.players[0].name = myName;
     },
-    [mode, myName] as const,
+    [mode, myName, seats] as const,
   );
   await openPlayPanel(page);
   await createRoom(page);
@@ -243,8 +244,10 @@ for (const size of ROUND_SIZES)
       }
     });
 
+// A duel's badge: one line, a name and score each side of the clock. (2v2
+// and free-for-all: the next tests.)
 for (const size of SIZES)
-  for (const mode of ["duel", "ffa", "teams"])
+  for (const mode of ["duel"])
     test(`the score badge at ${size.name}, ${mode}`, async ({
       browser,
     }, info) => {
@@ -400,6 +403,137 @@ for (const size of SIZES)
           Math.abs(layout.left.gap - layout.right.gap),
         ).toBeLessThanOrEqual(1);
         await snap(page, info, `match-badge-${size.name}-${mode}`);
+        expect(errors).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
+
+// 2v2 and free-for-all (owner, 10 Dec: "Ko tự biết cân đều tên và số lượng
+// người tham gia 2 bên và hiển thị con số sai chỗ"): the sides balance (a
+// 2v2 by team, a free-for-all in half, the odd one on the left), a row a
+// fighter; a 2v2's score once a side, beside the clock, in its team's
+// colour; a free-for-all's score on the clock's side of its own name, the
+// scores in one column. Long names whole at 667x375.
+const SIDE_SIZES = [
+  { name: "667x375", width: 667, height: 375, phone: true },
+  { name: "844x390", width: 844, height: 390, phone: true },
+  { name: "desktop", width: 1440, height: 900, phone: false },
+];
+const SIDE_CASES = [
+  { id: "teams", mode: "teams", seats: 4, split: [2, 2] },
+  { id: "ffa-3", mode: "ffa", seats: 3, split: [2, 1] },
+  { id: "ffa-4", mode: "ffa", seats: 4, split: [2, 2] },
+] as const;
+for (const size of SIDE_SIZES)
+  for (const c of SIDE_CASES)
+    test(`the score badge's sides at ${size.name}, ${c.id}`, async ({
+      browser,
+    }, info) => {
+      test.setTimeout(120_000);
+      const context = await browser.newContext({
+        viewport: { width: size.width, height: size.height },
+        isMobile: size.phone,
+        hasTouch: size.phone,
+        reducedMotion: "reduce",
+      });
+      try {
+        const page = await context.newPage();
+        await page.addInitScript(() => localStorage.setItem("ea-locale", "es"));
+        const errors = await match(
+          page,
+          c.mode,
+          95,
+          "MaximilianoGarcía",
+          c.seats,
+        );
+        await page.evaluate(() => {
+          const w = window as any;
+          w.__snap.players.forEach((p: any, i: number) => {
+            w.__snap.scores[p.id] = [2, 0, 1, 3][i];
+          });
+          w.__snap.teamScores = [0, 1];
+          w.__push();
+        });
+        await page.waitForTimeout(300);
+        const hud = page.locator("#hud");
+        const box = (await hud.boundingBox())!;
+        expect(Math.abs(box.x + box.width / 2 - size.width / 2)).toBeLessThan(
+          1.5,
+        );
+        expect(box.height).toBeLessThanOrEqual(44);
+        const read = await page.evaluate(() => {
+          const r = (e: Element) => e.getBoundingClientRect();
+          const sides = Array.from(document.querySelectorAll("#hud .hud-side"));
+          const clock = r(document.querySelector("#hud #timer")!);
+          return {
+            clockMid: clock.left + clock.width / 2 - innerWidth / 2,
+            clock: [clock.left, clock.right],
+            counts: sides.map((s) => s.querySelectorAll(".hud-fighter").length),
+            cut: Array.from(document.querySelectorAll("#hud .hud-fighter b"))
+              .filter((b) => b.scrollWidth > b.clientWidth + 1)
+              .map((b) => b.textContent),
+            fighterScores: Array.from(
+              document.querySelectorAll("#hud .hud-fighter"),
+            ).map((f) => f.querySelectorAll("strong").length),
+            team: Array.from(document.querySelectorAll("#hud .hud-team-score"))
+              .filter((e) => getComputedStyle(e).display !== "none")
+              .map((e) => ({
+                text: e.textContent,
+                box: [r(e).left, r(e).right],
+                color: getComputedStyle(e).color,
+              })),
+            rows: sides.map((s) =>
+              Array.from(s.querySelectorAll(".hud-fighter")).map((f) => {
+                const name = r(f.querySelector("b")!);
+                const score = f.querySelector("strong");
+                return {
+                  name: [name.left, name.right, name.top, name.bottom],
+                  score: score
+                    ? [r(score).left, r(score).right, score.textContent]
+                    : null,
+                };
+              }),
+            ),
+          };
+        });
+        expect(Math.abs(read.clockMid)).toBeLessThan(1.5);
+        expect(read.counts).toEqual([...c.split]);
+        expect(read.cut, "names cut").toEqual([]);
+        for (const side of read.rows)
+          for (let i = 1; i < side.length; i++)
+            expect(
+              side[i].name[2],
+              "rows clear of each other",
+            ).toBeGreaterThanOrEqual(side[i - 1].name[3] - 0.5);
+        if (c.mode === "teams") {
+          // No score on a fighter: the team's, twice in all, one each side
+          // of the clock, blue (team 0, yours) and red.
+          expect(read.fighterScores).toEqual([0, 0, 0, 0]);
+          expect(read.team.map((t) => t.text)).toEqual(["0", "1"]);
+          expect(read.team[0].box[1]).toBeLessThanOrEqual(read.clock[0]);
+          expect(read.team[1].box[0]).toBeGreaterThanOrEqual(read.clock[1]);
+          expect(read.team[0].color).not.toEqual(read.team[1].color);
+        } else {
+          expect(read.team).toEqual([]);
+          expect(read.fighterScores.every((n) => n === 1)).toBe(true);
+          // Each score on the clock's side of its own name, in one column.
+          for (const [s, side] of read.rows.entries()) {
+            for (const row of side)
+              if (s === 0)
+                expect(row.score![0]).toBeGreaterThanOrEqual(row.name[1]);
+              else expect(row.score![1]).toBeLessThanOrEqual(row.name[0]);
+            const edges = side.map((row) =>
+              s === 0 ? (row.score![1] as number) : (row.score![0] as number),
+            );
+            expect(Math.max(...edges) - Math.min(...edges)).toBeLessThan(1);
+          }
+          // Every fighter's own score, by seat order (you first).
+          expect(read.rows.flat().map((row) => row.score![2])).toEqual(
+            ["2", "0", "1", "3"].slice(0, c.seats),
+          );
+        }
+        await snap(page, info, `match-badge-sides-${size.name}-${c.id}`);
         expect(errors).toEqual([]);
       } finally {
         await context.close();

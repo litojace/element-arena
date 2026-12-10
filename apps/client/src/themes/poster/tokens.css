@@ -80,6 +80,10 @@
   --mode-raids: #ff9d4d;
   /* The Lobby's Spire card has been Spire-violet since 27 Nov. */
   --mode-spire: #a98bf0;
+  /* A 2v2's two teams, the same wherever a team shows (the pick room's
+     sides, the battle's score badge): blue is team 0, red team 1. */
+  --team-blue: #5fb8ff;
+  --team-red: #ff5268;
   --mode-spire-deep: #5b3fa0;
   --mode-room: #5eead4;
   --hot-fill: #e0143a;
