@@ -1098,6 +1098,8 @@ let raidRoomReturn:
   | { code: string; boss: RaidBossId; tab: RaidTab; spire?: SpireTab }
   | undefined;
 let accountShown = "";
+/** Your dens as the Lobby last showed them (accountsUI's onChange). */
+let densShown = "";
 /** Last known "ultimate ready" state, for the ready sound. */
 let ultWasReady = false;
 /** How to play (how-to-play.ts): the topic and device it shows. */
@@ -3458,7 +3460,9 @@ function syncParty() {
   const look = JSON.stringify([
     accountsUI.economy?.looks ?? null,
     accountsUI.raidLook ?? null,
-    accountsUI.dens?.den ?? null,
+    // The den the server has, not one just tapped and still on its way
+    // (accounts.ts chooseDen): the server reads it from your account.
+    accountsUI.denSaved ?? null,
   ]);
   if (partyLookSeen !== undefined && partyLookSeen !== look)
     socket.emit("party-look");
@@ -12558,13 +12562,26 @@ accountsUI = new AccountUI({
       accountsUI?.economy?.looks ?? null,
       accountsUI?.economy?.journey ?? null,
       accountsUI ? (lobbySpire()?.key ?? null) : null,
-      accountsUI?.dens ?? null,
       // The pet that stands with your fighter (Take along in the Shop).
       accountsUI?.companion ?? null,
     ]);
+    // Your den, and the one the server has (accounts.ts chooseDen): only
+    // the Lobby's stage and what your party is told follow them, so a den
+    // tapped in the picker changes those in place. The whole menu drawn
+    // again for it was most of the wait between the tap and the den
+    // (owner, 9 Dec: switching dens had a delay).
+    const dens = JSON.stringify([
+      accountsUI?.dens ?? null,
+      accountsUI?.denSaved ?? null,
+    ]);
+    const denChanged = dens !== densShown;
+    densShown = dens;
     // An open den sheet shows your new dens, level and coins.
     refreshDenPicker(denHooks);
-    if (shown === accountShown) return;
+    if (shown === accountShown) {
+      if (denChanged && (!state || state.phase === "lobby")) renderMenu();
+      return;
+    }
     accountShown = shown;
     if (!state || state.phase === "lobby") {
       screen = "";

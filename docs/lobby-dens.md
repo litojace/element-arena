@@ -228,11 +228,46 @@ never paints one (8 Dec 2026).
   in the hash: after changing `texture`, `shadowLayer` or `blob` there,
   paint the dens again if they should follow.
 - **In the game** (`lobby-dens/index.ts`): `denArt(id)` loads the den's
-  painted markup and downloads and decodes every picture before the den
-  shows, so it appears whole. A den whose pictures can't load (offline, a
-  den never visited) shows its ink drawing, and asks again the next time
-  it is wanted. The service worker keeps the pictures once used (`sw.ts`,
-  like the raid art).
+  painted markup and downloads every picture before the den shows, so it
+  appears whole. A den whose pictures can't load (offline) shows its ink
+  drawing, and asks again the next time it is wanted. The service worker
+  keeps the pictures once used (`sw.ts`, a cache of their own, 320
+  pictures: the built game has 171, the smaller ones being inline in the
+  drawings' scripts).
+- **Every den is in before you can tap one** (owner, 9 Dec: "chuyển đổi
+  qua lại DEN còn có độ trễ"). `preloadDens` (behind the loading screen,
+  `accounts.ts` warmLobby) loads the den the Lobby opens in, decoded, then
+  every other den's pictures, downloaded and held (in the built game 171
+  picture files, about 2.8 MB, and the eight painted drawings' scripts,
+  about 0.9 MB, the first time; from the service worker after that).
+  They decode as a den is first drawn: all eight decoded at once is more
+  memory than an older phone has to spare. The loading screen waits for
+  them within its usual caps, never longer.
+- **A den you tap shows in the tap itself.** Three things used to stand
+  between the tap and the den:
+  - The stage waited for the server's answer (a trip to the game server
+    and on to the database). Now `AccountUI.chooseDen` moves `dens.den` at
+    once and asks the server behind it. Choices go in the order you made
+    them and only the last answer moves the stage; a refusal puts back
+    the den the server has (`denSaved`) and the sheet says so. Your party
+    is told once the server has it (`main.ts` syncParty reads `denSaved`).
+    A den you buy still waits for the purchase.
+  - A den first shown came in ink and was painted when its pictures had
+    downloaded: up to 8.6 s when tapped as the sheet opened, on a phone's
+    connection (above: now they are in already).
+  - The sheet was drawn again for every change, twice a tap: every den's
+    thumbnail left the page and came back to be styled and laid out again
+    (about 125 ms each time at a quarter of a desktop's speed). Now each
+    tile's class and tag change in place (`lobby-den-picker.ts` refresh),
+    a thumbnail is built once, and a den change no longer draws the whole
+    menu again (`main.ts`, accountsUI's onChange).
+  - Measured at 667×375, CPU at a quarter speed, the server 150 ms away,
+    tap to the den painted: 870 to 960 ms before (8.6 s the first time),
+    100 to 154 ms after, the same whatever the server takes (150 or
+    600 ms), with nothing
+    fetched. `lobby-dens.spec.ts` ("a den you tap shows in the same
+    frame…") holds it: the den, painted, in the tap's own task, before the
+    server is even reached.
 - **The look is the painters'**: before and after this change, all eight
   dens at 852×393 3× differ by under 1/255 a channel on average.
 
