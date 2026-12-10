@@ -884,6 +884,9 @@ export class BotBrain {
   /** Where it was at each decision lately, and until when it plans by room for its body. */
   private trail: { t: number; x: number; y: number }[] = [];
   private unstickUntil = 0;
+  /** Free-for-all: hits it took lately, and who dealt them. */
+  private hitsOn: { t: number; hp: number; src: string }[] = [];
+  private seenHit = 0;
   /** A healing orb it decided to go for, kept until `until` (ORB_COMMIT). */
   private orbRun?: { id: number; until: number; dash: boolean };
   /** Forget per-round memory (positions, judged shots) at a new round. */
@@ -900,6 +903,7 @@ export class BotBrain {
     this.lastHp = undefined;
     this.lastFoe = undefined;
     this.orbRun = undefined;
+    this.hitsOn = [];
     this.trail = [];
     this.unstickUntil = 0;
   }
@@ -991,7 +995,18 @@ export class BotBrain {
    * Keeps the last TRADE_WINDOW seconds of health it lost and its target
    * lost, to judge who is winning the trade.
    */
-  private track(t: number, me: Fighter, foe: Fighter) {
+  private track(t: number, me: Fighter, foe: Fighter, arena: Arena) {
+    // Free-for-all: who hit it, so a trade reads only its own exchange.
+    if (arena.mode === "ffa") {
+      for (const e of arena.events) {
+        if (e.id <= this.seenHit) continue;
+        this.seenHit = e.id;
+        if (e.kind === "hit" && e.target === me.id && e.source && e.value)
+          this.hitsOn.push({ t, hp: e.value, src: e.source });
+      }
+      while (this.hitsOn.length && this.hitsOn[0].t < t - TRADE_WINDOW)
+        this.hitsOn.shift();
+    }
     // Net of healing: Mossloth's moss, a spring or a drain heal through a
     // trade, and a trade it heals through isn't lost.
     if (this.lastHp === undefined) this.since = t;
@@ -1013,7 +1028,12 @@ export class BotBrain {
    */
   private rate(log: { hp: number }[], t: number) {
     const span = clamp(t - this.since, 1.5, TRADE_WINDOW);
-    return Math.max(0, log.reduce((s, e) => s + e.hp, 0)) / span;
+    return (
+      Math.max(
+        0,
+        log.reduce((s, e) => s + e.hp, 0),
+      ) / span
+    );
   }
   /**
    * Who to fight. With one opponent (a duel, a raid boss) that is them. With
@@ -1291,7 +1311,7 @@ export class BotBrain {
     } else this.dazed = false;
     const lapse = pvp && this.dazed;
     // ---- The opening (PvP): a moment to read the court before the fight.
-    if (pvp) this.track(t, me, enemy);
+    if (pvp) this.track(t, me, enemy, arena);
     const opening = pvp
       ? this.opening(arena, me, !!threat || incoming || !!windup)
       : false;
@@ -2388,9 +2408,18 @@ export class BotBrain {
     // The trade: seconds until each side is out at the recent damage.
     const hurt = this.rate(this.hurt, t),
       dealt = this.rate(this.dealt, t);
-    const mine = me.hp / Math.max(hurt, 0.5),
+    // Free-for-all: the trade with its target only (others hitting it are
+    // not that trade; they still count toward surviving the walk).
+    const ffa = arena.mode === "ffa";
+    const traded = ffa
+      ? this.rate(
+          this.hitsOn.filter((h) => h.src === enemy.id),
+          t,
+        )
+      : hurt;
+    const mine = me.hp / Math.max(traded, 0.5),
       theirs = enemy.hp / Math.max(dealt, 0.5);
-    const losing = hurt > 1 && dealt > 1 && mine < theirs * 0.85;
+    const losing = traded > 1 && dealt > 1 && mine < theirs * 0.85;
     // Low, it also goes when the win isn't near (but not from a trade it is
     // clearly winning).
     const low = s.hpRatio < 0.35 && theirs > 2.5 && theirs > mine * 0.6;
@@ -2407,6 +2436,13 @@ export class BotBrain {
     let best:
       { orb: (typeof heals)[number]; cost: number; tight: boolean } | undefined;
     for (const orb of heals) {
+      // Free-for-all: an orb with two rivals or more about it is a brawl.
+      if (
+        ffa &&
+        rivals.filter((p) => Math.hypot(p.x - orb.x, p.y - orb.y) < 250)
+          .length >= 2
+      )
+        continue;
       const d = Math.max(0, Math.hypot(orb.x - me.x, orb.y - me.y) - reach);
       const walk = d / speed;
       const time = dash
