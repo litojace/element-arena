@@ -3,9 +3,12 @@ import {
   askReducedMotion,
   box,
   openLobby,
+  playMode,
+  pushUntilBattle,
   settle,
   skipTour,
   snap,
+  startPractice,
 } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import tree, {
@@ -623,57 +626,281 @@ for (const lang of ["es", "vi"]) {
   });
 }
 
-test("the den moves while you linger and under a sheet, and rests while you go from screen to screen", async ({
+test("the den moves whenever it can be seen: under every sheet, panel and dialog, as they open and close; it pauses only under a full-screen layer", async ({
   page,
 }) => {
-  // Its moving SVG pieces lay out every frame (panel-open-budget.spec.ts
-  // counts layouts), so it rests from a tap off the stage and through a
-  // sheet's opening, then moves on under the sheet like the fighter (owner,
-  // 5 Dec). Under a full panel it rests, and for 10 s once the Lobby shows
-  // again (lobby-screen.ts denSettle).
-  test.setTimeout(90_000);
+  // The owner (10 Dec): "lúc từ màn hình mode trở về lobby thì DEN sẽ ngưng
+  // animation, bấm vô lại nút hình sofa … thì animation mới hoạt động trở
+  // lại"; "không chỉ mode mà tất cả các panel luôn"; "cứ cho animation chạy
+  // nền trừ khi qua plaza hoặc vô toàn màn hình như mode ... lúc ra khỏi
+  // toàn màn hình thì animation phải được hoạt động tiếp ngay lập tức".
+  // The den used to rest 10 s after every screen that covered the Lobby
+  // and after every tap off the stage. Now it pauses only where the Lobby
+  // is hidden whole (lobby-screen.ts LOBBY_HIDERS), and moves from the
+  // frame that layer starts to leave.
+  test.setTimeout(240_000);
   await page.setViewportSize({ width: 844, height: 390 });
   await skipTour(page);
   const errors = await openLobby(page);
   const running = () => denMoving(page);
+  /** The fewest den pieces moving at any moment from now (read every 50 ms). */
+  const watch = () =>
+    page.evaluate(() => {
+      const w = window as any;
+      clearInterval(w.__denWatch);
+      w.__denSeen = { min: Infinity, reads: 0 };
+      w.__denWatch = setInterval(() => {
+        const n = document
+          .getAnimations()
+          .filter(
+            (a) =>
+              a.playState === "running" &&
+              (
+                (a.effect as KeyframeEffect | null)?.target as Element | null
+              )?.classList.contains("den-m"),
+          ).length;
+        w.__denSeen.min = Math.min(w.__denSeen.min, n);
+        w.__denSeen.reads++;
+      }, 50);
+    });
+  const watched = () =>
+    page.evaluate(() => {
+      const w = window as any;
+      clearInterval(w.__denWatch);
+      return w.__denSeen as { min: number; reads: number };
+    });
+  /** Really moving: a piece's animation is further on a moment later. */
+  const advances = async (when: string) => {
+    const at = () =>
+      page.evaluate(() => {
+        const a = document
+          .getAnimations()
+          .find(
+            (a) =>
+              a.playState === "running" &&
+              (
+                (a.effect as KeyframeEffect | null)?.target as Element | null
+              )?.classList.contains("den-m"),
+          );
+        return a ? Number(a.currentTime) : NaN;
+      });
+    const before = await at();
+    // An animation's time moves on with each frame drawn, and a slow
+    // runner's frame under a heavy screen can take longer than a fixed
+    // wait (CI, 10 Dec: no frame in 200 ms under Fighters): wait for the
+    // next ones instead.
+    await expect
+      .poll(at, {
+        timeout: 5000,
+        intervals: [100],
+        message: `the den is moving ${when}`,
+      })
+      .toBeGreaterThan(before);
+  };
   await expect.poll(running).toBeGreaterThan(0);
-  // A tap on the stage (the next fighter) leaves it moving.
-  await page.click('[data-lobby-step="1"]');
-  await page.waitForTimeout(300);
-  expect(await running()).toBeGreaterThan(0);
-  // A sheet from the rail: it rests from the tap, through the opening…
-  await page.click('.lobby-rail [data-lobby-action="missions"]');
-  expect(await running()).toBe(0);
-  await expect(
-    page.locator(".ui-panel-host:not([data-ui-parked]) .ui-sheet"),
-  ).toBeVisible();
-  expect(await running()).toBe(0);
-  // …then moves under the sheet, well before the 10 s rest,
-  await expect
-    .poll(running, { timeout: 4000, intervals: [250] })
-    .toBeGreaterThan(0);
-  // and keeps moving once the sheet closes.
+  const pieces = await running();
+
+  // 1. Every screen the Lobby opens over itself: the den never stops, from
+  // the tap, through the opening, while it is up, and through its closing.
+  const screens: [string, string][] = [
+    ["Profile", "#account-profile"],
+    ["Fighters", '.lobby-rail [data-lobby-action="fighters"]'],
+    ["the Shop", '.lobby-rail [data-lobby-action="shop"]'],
+    ["Missions", '.lobby-rail [data-lobby-action="missions"]'],
+    ["Ranks", '.lobby-rail [data-lobby-action="ranks"]'],
+    ["Friends", '.lobby-rail [data-lobby-action="friends"]'],
+    ["the Journey", "#lobby-journey"],
+    ["Settings", "#home-settings"],
+    ["the den picker", "#hub-den"],
+  ];
+  const up = page.locator(
+    ".ui-panel-host:not([data-ui-parked]) .ui-panel:not([data-ui-leaving]), dialog[open]",
+  );
+  for (const [name, opener] of screens) {
+    await watch();
+    await page.click(opener);
+    await expect(up.first(), `${name} opens`).toBeVisible();
+    await page.waitForTimeout(700);
+    const opening = await watched();
+    expect(opening.reads, name).toBeGreaterThan(2);
+    expect(opening.min, `den pieces moving as ${name} opens`).toBe(pieces);
+    await advances(`under ${name}`);
+    await watch();
+    await page.keyboard.press("Escape");
+    await expect(up, `${name} closes`).toHaveCount(0);
+    // (Within half a second of the close, and at every read on the way.)
+    await page.waitForTimeout(500);
+    const closing = await watched();
+    expect(closing.min, `den pieces moving as ${name} closes`).toBe(pieces);
+    await advances(`after ${name} closes`);
+  }
+
+  // 2. A tap on a control that opens nothing pauses nothing.
+  await watch();
+  await page
+    .locator('.lobby-rail [data-lobby-action="ranks"]')
+    .dispatchEvent("pointerdown");
+  await page.waitForTimeout(400);
+  expect((await watched()).min, "after a tap that opens nothing").toBe(pieces);
+
+  // 3. A full-screen layer hides the Lobby whole: the den pauses under
+  // PLAY's mode screen, and moves again in the frame it starts to leave,
+  // while the layer is still in the page.
+  await page.locator("#lobby-play").click();
+  await expect(page.locator(".play-modes")).toBeVisible();
+  await expect.poll(running, { timeout: 1000 }).toBe(0);
+  const leaving = await page.evaluate(async () => {
+    document
+      .querySelector<HTMLElement>(".play-modes [data-play-close]")!
+      .click();
+    // The press's own microtasks: syncCovered hears of the leaving there.
+    // (Read from the styles, not from frames: a slow runner may draw its
+    // next frame after the layer has gone.)
+    await Promise.resolve();
+    const pieces = [...document.querySelectorAll("#lobby-den .den-m")];
+    return {
+      stillThere: !!document.querySelector(".play-modes"),
+      away: document
+        .querySelector(".lobby-layer")!
+        .classList.contains("is-away"),
+      pieces: pieces.length,
+      running: pieces.filter(
+        (el) => getComputedStyle(el).animationPlayState === "running",
+      ).length,
+    };
+  });
+  expect(leaving.stillThere, "the mode screen is still leaving").toBe(true);
+  expect(leaving.away).toBe(false);
+  expect(leaving.pieces).toBeGreaterThan(0);
+  expect(leaving.running, "running as the screen starts to leave").toBe(
+    leaving.pieces,
+  );
+  await expect(page.locator(".play-modes")).toHaveCount(0);
+  await advances("after PLAY's mode screen");
+  // …and by Escape, and under Rooms, the other full-screen layer.
+  await page.locator("#lobby-play").click();
+  await expect(page.locator(".play-modes")).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.locator(".lobby-layer")).not.toHaveClass(/has-panel/);
-  await page.waitForTimeout(600);
-  expect(await running()).toBeGreaterThan(0);
-  // A full panel (Ranks) covers the den: it rests, and stays resting a
-  // while after the panel closes.
-  await page.click('.lobby-rail [data-lobby-action="ranks"]');
-  await expect(
-    page.locator(".ui-panel-host:not([data-ui-parked]) .ui-panel"),
-  ).toBeVisible();
-  await page.waitForTimeout(2500);
-  expect(await running()).toBe(0);
-  await page.keyboard.press("Escape");
-  await expect(page.locator(".lobby-layer")).not.toHaveClass(/has-panel/);
-  await page.waitForTimeout(3000);
-  expect(await running()).toBe(0);
-  // Left alone, it moves again.
-  await expect
-    .poll(running, { timeout: 15_000, intervals: [500] })
-    .toBeGreaterThan(0);
+  await expect(page.locator(".play-modes")).toHaveCount(0);
+  await advances("after Escape from the mode screen");
+  await playMode(page, "room");
+  await expect(page.locator(".rooms-screen")).toBeVisible();
+  await expect.poll(running, { timeout: 1000 }).toBe(0);
+  await page.locator(".rooms-screen [data-rooms-close]").click();
+  await expect(page.locator(".rooms-screen")).toHaveCount(0);
+  await advances("after Rooms");
+
+  // 4. The Plaza and back: nothing of the den runs while the Plaza is up.
+  await page.click('#hub-scenes [data-hub-scene="plaza"]');
+  await expect(page.locator(".plaza-layer #pz-cv")).toBeVisible();
+  await expect.poll(running, { timeout: 3000 }).toBe(0);
+  await page.click('#hub-scenes [data-hub-scene="lobby"]');
+  await expect(page.locator(".lobby-layer")).toBeVisible();
+  await expect.poll(running, { timeout: 3000 }).toBe(pieces);
+  await advances("back from the Plaza");
+
+  // 5. A match and back to the menu: the Lobby is built again, moving.
+  await page.evaluate(() => (window as any).__room("practice"));
+  await startPractice(page);
+  await pushUntilBattle(page);
+  await page.evaluate(() => {
+    const w = window as any;
+    delete w.__snap.practice;
+    const rival = w.__snap.players.find((p: any) => p.id !== "me");
+    Object.assign(w.__snap, {
+      phase: "finished",
+      matchId: "den-test",
+      winner: "me",
+      vsBot: "easy",
+      activityStatus: "saved",
+      scores: { me: 3, [rival.id]: 1 },
+    });
+    w.__push();
+  });
+  await expect(page.locator(".action-overlay h2")).toBeVisible();
+  await page.locator(".action-overlay #return").click();
+  await expect(page.locator(".lobby-layer")).toBeVisible();
+  await expect.poll(running, { timeout: 2500 }).toBeGreaterThan(0);
+  await advances("back from a match");
   expect(errors).toEqual([]);
+});
+
+test("the den's motion costs one layout and one restyle a frame, no more", async ({
+  browser,
+}) => {
+  // The den moves under every sheet, panel and dialog now (owner, 10 Dec),
+  // so what it costs is paid while a screen opens too. Its pieces turn by
+  // CSS alone: each frame the browser restyles them once and lays the den
+  // out once, inside its own box (contain: strict), and nothing reads the
+  // page's layout for it. Counted, not timed: a script that drove a piece,
+  // or a read of its box each frame, would show here as more than one a
+  // frame (panel-open-budget.spec.ts counts the screens' own layouts with
+  // the den stilled).
+  test.setTimeout(120_000);
+  for (const den of ["club", "roof"] as const) {
+    const { context, page, errors } = await openAt(browser, SIZES[1], {
+      den,
+      owned: ["roof"],
+    });
+    try {
+      await expect.poll(() => shownDen(page)).toBe(den);
+      await expect.poll(() => denMoving(page)).toBeGreaterThan(0);
+      await page.waitForTimeout(1500);
+      const cdp = await context.newCDPSession(page);
+      await cdp.send("Performance.enable");
+      const counts = async () => {
+        const { metrics } = await cdp.send("Performance.getMetrics");
+        const of = (name: string) =>
+          metrics.find((m) => m.name === name)!.value;
+        return { layouts: of("LayoutCount"), restyles: of("RecalcStyleCount") };
+      };
+      /** Frames, layouts and restyles over two seconds of the Lobby at rest. */
+      const twoSeconds = async () => {
+        await page.evaluate(() => {
+          const w = window as any;
+          w.__frames = 0;
+          const tick = () => {
+            w.__frames++;
+            w.__frameLoop = requestAnimationFrame(tick);
+          };
+          w.__frameLoop = requestAnimationFrame(tick);
+        });
+        const before = await counts();
+        await page.waitForTimeout(2000);
+        const after = await counts();
+        const frames = await page.evaluate(() => {
+          const w = window as any;
+          cancelAnimationFrame(w.__frameLoop);
+          return w.__frames as number;
+        });
+        return {
+          frames,
+          layouts: after.layouts - before.layouts,
+          restyles: after.restyles - before.restyles,
+        };
+      };
+      const moving = await twoSeconds();
+      // Stilled, for what the rest of the Lobby does on its own.
+      await page.addStyleTag({
+        content:
+          "#lobby-den .den-m { animation-play-state: paused !important; }",
+      });
+      await page.waitForTimeout(300);
+      const still = await twoSeconds();
+      const said = `${den}: ${JSON.stringify({ moving, still })}`;
+      expect(moving.frames, said).toBeGreaterThan(10);
+      // One a frame at most (a few frames' slack for the reads' own timing).
+      expect(moving.layouts - still.layouts, said).toBeLessThanOrEqual(
+        moving.frames + 6,
+      );
+      expect(moving.restyles - still.restyles, said).toBeLessThanOrEqual(
+        moving.frames + 6,
+      );
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  }
 });
 
 test("the den moves like a room, not a metronome, and stirs when the stage changes", async ({
@@ -784,23 +1011,22 @@ test("a den you choose moves at once, even right after another screen", async ({
 }) => {
   // The owner (5 Dec): a den chosen in the picker stood still a while
   // before it moved. The picker is where you look at the den, so it never
-  // rests the den, and the sofa icon or a tile wakes a den still resting
-  // from the screen before (lobby-screen.ts denSettle).
+  // pauses the den (nor does any sheet or panel, since 10 Dec).
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 844, height: 390 });
   await skipTour(page);
   const errors = await openLobby(page);
   const running = () => denMoving(page);
   await expect.poll(running).toBeGreaterThan(0);
-  // A screen that covered it just closed: the den rests…
+  // A screen that covered it just closed (the den once rested 10 s here,
+  // and only the sofa woke it)…
   await page.click('.lobby-rail [data-lobby-action="ranks"]');
   await expect(
     page.locator(".ui-panel-host:not([data-ui-parked]) .ui-panel"),
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator(".lobby-layer")).not.toHaveClass(/has-panel/);
-  expect(await running()).toBe(0);
-  // …and the sofa wakes it: it moves behind the picker,
+  // …it moves behind the picker,
   await page.locator("#hub-den").click();
   const sheet = page.locator("#den-picker");
   await expect(sheet).toBeVisible();
