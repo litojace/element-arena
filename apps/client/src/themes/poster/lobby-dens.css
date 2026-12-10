@@ -45,17 +45,14 @@
   fill: var(--den-wo2);
 }
 
-/* Behind a dialog, the drawer or a full panel the Lobby holds still
-   (is-covered, lobby-screen.ts), its den too. Under a sheet (Missions,
-   Friends) the den moves on like the fighter (owner, 5 Dec). It also
-   rests a moment while you are busy (is-settling): from a tap off the
-   stage, through a sheet's opening, and for 10 s once a covered Lobby
-   shows again: its SVG pieces lay out every frame they move, which
-   tripled a screen's layouts as it opened (panel-open-budget.spec.ts,
-   lobby-screen.ts denSettle). Never under the den picker, where you look
-   at it (owner, 5 Dec). Paused, not stopped: it picks up where it was. */
-:root[data-ui="poster"] .lobby-layer.is-covered .den-art .den-m,
-:root[data-ui="poster"] .lobby-layer.is-settling .den-art .den-m {
+/* The den moves whenever any of it can be seen: under a sheet, a panel
+   or a dialog, and while they open and close (owner, 10 Dec). It pauses
+   only where the Lobby is hidden whole, under a full-screen layer (PLAY's
+   mode screen, Rooms: is-away, lobby-screen.ts LOBBY_HIDERS), and moves
+   again from the frame that layer starts to leave. Paused, not stopped:
+   it picks up where it was. (In the Plaza the Lobby is not drawn, and in
+   a match it is gone.) */
+:root[data-ui="poster"] .lobby-layer.is-away .den-art .den-m {
   animation-play-state: paused;
 }
 
@@ -916,6 +913,16 @@
   width: 100%;
   aspect-ratio: 20 / 9;
   border-bottom: 3px solid var(--ink);
+}
+/* A thumbnail is one small picture of the den (lobby-dens/index.ts
+   denThumb), at the box's own 20:9. */
+:root[data-ui="poster"] .den-art.den-thumb > img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 :root[data-ui="poster"] .den-tile.is-level .den-thumb,
 :root[data-ui="poster"] .den-tile.is-coins .den-thumb {

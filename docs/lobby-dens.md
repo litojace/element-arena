@@ -178,16 +178,46 @@ earned in the game, not real money.
 - A free den moves a little, a level den more, a bought den the most.
 - The loop is the one endless CSS animation Poster allows besides the
   title's sunburst (`tests/unit/ui-theme.test.ts`, `docs/ui-themes.md`).
-- **It moves while you linger, and rests while you are busy.** It pauses
-  under a screen (`.lobby-layer.is-covered`) or a sheet (`has-panel`), from
-  a tap on a control off the stage, and for 10 s once the Lobby shows again
-  (`is-settling`, `denSettle` and `DEN_SETTLE_MS` in `lobby-screen.ts`).
-  Taps on the stage (the arrows, the fighter) leave it moving.
+- **It moves whenever any of it can be seen, and pauses only where the
+  Lobby is hidden whole** (owner, 10 Dec: "lúc từ màn hình mode trở về
+  lobby thì DEN sẽ ngưng animation, bấm vô lại nút hình sofa … mới hoạt
+  động trở lại"; "không chỉ mode mà tất cả các panel luôn"; "cứ cho
+  animation chạy nền trừ khi qua plaza hoặc vô toàn màn hình như mode ...
+  lúc ra khỏi toàn màn hình thì animation phải được hoạt động tiếp ngay
+  lập tức").
+  - It moves under every sheet, panel and dialog (Missions, Friends, the
+    Shop, Ranks, Fighters, Profile, the Journey, Settings, the den
+    picker), and while they open and close: a full panel leaves the den
+    showing above and below it. No tap pauses it.
+  - It pauses under a full-screen layer, which hides the Lobby whole:
+    PLAY's mode screen and Rooms (`LOBBY_HIDERS` in `lobby-screen.ts`;
+    the layer gets `is-away`, and `lobby-dens.css` pauses `.den-m` under
+    it). In the Plaza the Lobby is not drawn, and in a match it is gone.
+  - It moves again from the frame that layer starts to leave: the layer
+    sets `data-ui-leaving` on itself as it starts (`play-modes.ts`,
+    `rooms-browser.ts`), which `syncCovered` hears of. A new full-screen
+    layer adds its selector to `LOBBY_HIDERS` and sets that attribute.
+  - Before, it rested 10 s after every screen that covered the Lobby and
+    10 s more after every tap on a control off the stage (so a screen's
+    opening never paid for it), and only the sofa woke it: back from
+    PLAY's mode screen none of its 23 pieces moved for 10 s (measured, the
+    Clubhouse at 844×390). A player going from screen to screen never saw
+    it move, and it read as broken.
 - **A den you look at moves at once** (owner, 5 Dec: a den chosen in the
-  picker stood still a while). The den picker never rests it, the sofa
-  icon and any tap while the picker is up wake a den still resting from
-  the screen before (`denWake`), and closing the picker or a purchase's
-  confirmation over it doesn't start the 10 s.
+  picker stood still a while): under the den picker as under any sheet.
+- **The picker's tiles are small pictures, not dens** (owner, 10 Dec:
+  tapping the sofa made the den stutter as the picker opened). Each tile
+  used to hold its den's whole drawing: eight drawings, 2,237 elements
+  and every den's pictures decoded at once, one frame of 301 to 368 ms on
+  every open at a quarter of a desktop's speed (844×390, where a frame at
+  rest is about 55 ms). Now `scripts/den-paint` also makes each den's
+  thumbnail, `painted/<den>/den-<den>-thumb.webp` (640×288, 17 to 31 KB:
+  the den as the Lobby draws it, still), `preloadDens` loads the eight
+  behind the loading screen, and a tile is that one picture
+  (`denThumb` in `lobby-dens/index.ts`; its ink drawing if the picture
+  didn't load). The sheet is 91 elements and its longest frame 88 to
+  150 ms on the same machine. The purchase confirmation shows the same
+  picture.
 - **Every den loads behind the loading screen** (`preloadDens`, called
   from `warmLobby` in `accounts.ts`; owner, 5 Dec: a moment's wait at the
   start is fine). Eight small scripts, about 190 KB before compression, so
@@ -446,10 +476,26 @@ much as a full den.
 - **Opacity-only loops lay nothing out:** the Clubhouse with only those
   running read 2 layouts. Moves (sway, drift, falling) and the Space
   Deck's flowing dashes do.
-- **Why it rests while you are busy:** a moving den tripled the layouts of
-  a screen opening (`panel-open-budget.spec.ts`, missions 5 to 23,
-  friends 6 to 18, profile 5 to 16). It now rests from the tap, so those
-  opens read as they do with the den still.
+- **It no longer rests while a screen opens** (owner, 10 Dec; it rested
+  from the tap, since a moving den tripled the layouts counted in an
+  open: missions 5 to 23). What that costs, measured 10 Dec 2026:
+  - The Clubhouse moving, CPU not slowed, per second: 60 style
+    recalculations (36 ms) and 60 layouts (6 ms), about 0.7 ms a frame; a
+    quarter-speed CPU pays about four times that. Its sways, drifts and
+    motes each lay out once a frame; its blinks and gusts restyle only.
+  - A screen opened again at a quarter of the CPU's speed
+    (`panel-open-budget.spec.ts`, the work in its heaviest frame, two runs
+    each, den still / den moving): Profile 142, 109 / 125, 130 ms; Raids
+    334, 211 / 244, 148; the Spire 348, 176 / 226, 266; the Shop 197,
+    255 / 183, 232; Ranks 137, 91 / 153, 246; Fighters 157, 131 /
+    222, 174 ms. The runs differ more than the two columns do. Missions and
+    Friends (sheets) had no long frame with the den still, and one of 55
+    to 76 ms in three of four opens with it moving; the limit is 450 ms.
+  - Layouts counted in an open's 1.5 s: 4 to 11 with the den still, 74 to
+    106 with it moving, one a frame. So that test stills the den for its
+    count of the screens' own layouts, and `lobby-dens.spec.ts` ("the
+    den's motion costs one layout and one restyle a frame, no more")
+    holds what the den itself may cost.
 - **Players who want the Lobby still** have Reduce motion and Low
   graphics. Nothing of the den runs in a battle.
 

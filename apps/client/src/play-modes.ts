@@ -360,6 +360,9 @@ export function openPlayModes(o: PlayModesOptions): PlayModesHandle {
     if (reducedMotion()) layer.remove();
     else {
       layer.classList.add("is-leaving");
+      // The Lobby is on its way back: its den moves from this frame
+      // (lobby-screen.ts LOBBY_HIDERS).
+      layer.setAttribute("data-ui-leaving", "");
       setTimeout(() => layer.remove(), 160);
     }
     if (current === handle) current = undefined;
