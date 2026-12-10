@@ -340,14 +340,18 @@ test("pvp round", async ({ browser }) => {
     (window as any).__watch = plan;
   }, watchIds);
   for (let i = 0; i < snaps.length; i += 500)
-    await page.evaluate((part) => {
-      (window as any).__promo.push(...part);
-    }, snaps.slice(i, i + 500));
+    await page.evaluate(
+      (part) => {
+        (window as any).__promo.push(...part);
+      },
+      snaps.slice(i, i + 500),
+    );
   const push = (i: number) =>
     page.evaluate((i) => {
       const w = window as any;
       w.__snap = w.__promo[Math.min(i, w.__promo.length - 1)];
-      if (w.__watch) w.__promoWatch = w.__watch[Math.min(i, w.__watch.length - 1)];
+      if (w.__watch)
+        w.__promoWatch = w.__watch[Math.min(i, w.__watch.length - 1)];
       w.__push();
     }, i);
   // The fighters' art loads (real time, not recorded).
