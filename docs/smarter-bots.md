@@ -396,7 +396,28 @@ mostly Tidefin (28.3 -> 30.7%).
 8 games a pairing, 1,224 duels): the new bot won 632 (51.6% ±1.4). Not a
 weaker bot; its gain is in looking like a player more than in winning.
 
-LOW: low moments.
+**What a low bot does** (`scripts/balance/low-health.ts`, 120 matches of
+each mode and level, the same matches on main and here; Expert with its
+look-ahead, as in the Reels). Each time a fighter falls under 30% it is
+followed until it is knocked out, the round ends or it is healed over 45%:
+"charged" is knocked out without ever getting clear (out of every rival's
+sight or reach for a second), "back" is got clear and then hit a rival
+again or was healed or won.
+
+|                     | Charged: main -> here | Back: main -> here | Brawlers back | Round          |
+| ------------------- | --------------------- | ------------------ | ------------- | -------------- |
+| Hard duel           | 52.2 -> 50.6%         | 10.3 -> 13.4%      | 3.6 -> 8.1%   | 18.4 -> 18.6 s |
+| Hard 2v2            | 73.9 -> 70.8%         | 7.1 -> 8.2%        | 3.2 -> 6.2%   | 21.9 -> 22.1 s |
+| Hard free-for-all   | 70.8 -> 70.3%         | 10.9 -> 11.6%      | 9.9 -> 11.3%  | 20.4 -> 20.4 s |
+| Expert duel         | 50.1 -> 48.0%         | 13.2 -> 16.5%      | 2.8 -> 5.4%   | 29.0 -> 29.3 s |
+| Expert 2v2          | 71.2 -> 66.9%         | 7.5 -> 11.6%       | 4.0 -> 7.5%   | 27.3 -> 30.0 s |
+| Expert free-for-all | 71.1 -> 70.6%         | 11.5 -> 13.0%      | 10.7 -> 12.9% | 26.5 -> 26.9 s |
+
+In a duel without health coming back someone is knocked out every round,
+so "charged" can't fall far: the change is in how the loser goes out.
+Brawlers that get clear and come back about double in duels and 2v2. In
+free-for-all it barely moves, as the crowd rule had to go. Expert 2v2
+rounds run 10% longer (falling back to the teammate); the others 0 – 2%.
 
 ## Tools
 
