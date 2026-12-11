@@ -182,6 +182,14 @@ import { closeOnOutsideTap, setDialogContent } from "./dialog";
 import { updateMenuShell } from "./menu-shell";
 import { parse, patch } from "./ui/patch";
 import { pickRoomMarkup, type PickPet } from "./screens/pick-room-view";
+import {
+  pickLocked,
+  pickMates,
+  pickPetSeats,
+  raidPickMates,
+  seatPickOf,
+  seatTeam,
+} from "./room/pick-room-data";
 import { raidPick } from "./raid-pick";
 import {
   roomKicker,
@@ -474,7 +482,6 @@ import { createCoach } from "./battle-coach";
 import { playerLevel } from "../../../packages/shared/src/journey";
 import { xpAward } from "./adventure-ui";
 import { openRoster, type RosterScreen } from "./screens/roster";
-import type { RosterData } from "./screens/roster-view";
 import { showRewardReveal, takeNewRewards } from "./reward-reveal";
 import {
   SKILL_ACTIONS,
@@ -2015,76 +2022,31 @@ function roomData(watch: boolean): RoomData {
  * A seat's pick in a PvP lobby: what you may see of it. Your own and your
  * teammate's fighter (looking at, or locked in); another side's is hidden.
  */
+// The pick room's rules live in room/pick-room-data.ts (pure, tested);
+// these pass in this page's room, seat and fighter.
 function seatPick(p: Fighter, scope: string): RoomSeat["pick"] {
-  if (p.veiled) return { hidden: true, locked: !!p.locked };
-  const mine = p.id === myId;
-  const shown = mine
-    ? pickShown()
-    : p.locked
-      ? p.character
-      : (p.browse ?? undefined);
-  const locked = mine ? myLocked() : !!p.locked;
-  if (!shown) return { locked };
-  return {
-    locked,
-    character: shown,
-    // In the skin (or Colors) they wear, as their fighter will be.
-    art: portraitAvatar(identityOf(p, shown), `${scope}-pick`),
-  };
+  return seatPickOf(p, myId, { shown: pickShown(), locked: myLocked() }, (c) =>
+    portraitAvatar(identityOf(p, c), `${scope}-pick`),
+  );
 }
-/** Your pick in this PvP room is locked in (the server's word). */
 function myLocked() {
-  const me = state?.players.find((p) => p.id === myId);
-  return !!me?.locked && me.character === selected;
+  return pickLocked(state, myId, selected);
 }
-/** 2v2: your teammate's fighter (looking at, or locked in) for the picker. */
 function mateData() {
-  if (!isTeams() || state?.phase !== "lobby") return undefined;
-  const me = state.players.find((p) => p.id === myId);
-  if (!me) return undefined;
-  const out: NonNullable<NonNullable<RosterData["room"]>["mates"]> = {};
-  for (const p of state.players) {
-    if (p.id === myId || p.veiled || teamOf(p) !== teamOf(me)) continue;
-    const c = p.locked ? p.character : p.browse;
-    if (c) out[c] = { name: p.name, locked: !!p.locked };
-  }
-  return out;
+  return pickMates(state, myId);
 }
-/**
- * A raid: what each teammate is playing, on its tile. Never "taken": a raid
- * party may bring the same fighter twice (the server's pickTakenBy is 2v2's
- * rule only).
- */
 function raidMates() {
-  if (!state?.raid || state.phase !== "lobby") return undefined;
-  const out: NonNullable<ReturnType<typeof mateData>> = {};
-  for (const p of state.players)
-    if (p.id !== myId && isRaider(p))
-      out[p.character] = { name: p.name, locked: false };
-  return out;
+  return raidPickMates(state, myId);
 }
-/**
- * The pets your side brings into this PvP match (owner, 6 Dec 2026): yours,
- * and a 2v2 teammate's, from the room's own snapshot (the server read each
- * at join: arena_my_pet). Its power works only when no enemy is a person
- * (Arena.petAwake, docs/pets.md): the empty seats fill with bots when the
- * match starts, so a side whose enemies are all still empty seats keeps it.
- * The faces' art loads here, before the match, never during it.
- */
+/** The pets your side brings (pickPetSeats); their faces' art loads here,
+ * before the match, never during it. */
 function pickPets(): Record<string, PickPet> {
-  const s = state;
-  const me = s?.players.find((p) => p.id === myId);
-  if (!s || !me || s.raid) return {};
   const out: Record<string, PickPet> = {};
-  const seated = s.players.filter((p) => isRaider(p));
-  for (const p of seated) {
-    if (p.id !== myId && (!isTeams() || p.veiled || teamOf(p) !== teamOf(me)))
-      continue;
-    const skin = p.pet ? PET_SKIN_BY_ID[p.pet.skin] : undefined;
-    if (!p.pet || !skin || skin.species !== p.pet.species) continue;
-    const powered =
-      p.pet.power && (p.pet.until === undefined || Date.now() < p.pet.until);
-    const people = seated.some((o) => o !== p && teamOf(o) !== teamOf(p));
+  for (const { seat: p, skin, state: petState } of pickPetSeats(
+    state,
+    myId,
+    Date.now(),
+  )) {
     const power = PETS[skin.species].power;
     out[p.id] = {
       art: pickPetFace(skin.id, p.id),
@@ -2101,7 +2063,7 @@ function pickPets(): Record<string, PickPet> {
           PET_POWERS[power].text,
         ),
       },
-      state: !powered ? "asleep" : people ? "company" : "on",
+      state: petState,
     };
   }
   return out;
@@ -2700,13 +2662,7 @@ function syncHomePresentation() {
   homeNavigation.refresh();
 }
 /** Blue = 0, Red = 1. Older snapshots without teams fall back to seat order. */
-const teamOf = (p: Fighter) =>
-  p.team ??
-  (state?.mode === "ffa"
-    ? (state?.players.indexOf(p) ?? 0)
-    : (state?.players.indexOf(p) ?? 0) % 2 === 0
-      ? 0
-      : 1);
+const teamOf = (p: Fighter) => seatTeam(state, p);
 /** A team's name ("Blue team"), and the line when it takes a round. */
 const teamName = (team: number) =>
   team === 1 ? t("hub.room.team.red") : t("hub.room.team.blue");
