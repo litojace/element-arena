@@ -241,6 +241,25 @@ describe("bot backs off when low (PvP)", () => {
     expect(off?.goal).toMatchObject({ x: 1300, y: 700 });
   });
 
+  it("2v2: falls back to its teammate again without the rest", () => {
+    const { arena, brain, b } = scene({
+      mode: "teams",
+      share: 0.25,
+      fighters: [
+        ["B", "voltkit", { x: 800, y: 680 }],
+        ["P", "cindrake", { x: 650, y: 700 }],
+        ["M", "terradon", { x: 1300, y: 700 }],
+        ["Q", "wombolder", { x: 950, y: 700 }],
+      ],
+    });
+    const first = decide(arena, brain, b)!;
+    expect(first.why).toBe("crowd");
+    // Its time is up; still in a crowd, it goes again at once.
+    arena.time = first.until + 0.01;
+    decide(arena, brain, b);
+    expect(decide(arena, brain, b)?.why).toBe("crowd");
+  });
+
   it("with the dash spent, a skill that carries it (Astrabun's blink) goes the way it backs off", () => {
     const { arena, brain, b, p } = scene({
       share: 0.2,
