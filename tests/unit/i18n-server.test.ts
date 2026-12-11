@@ -28,12 +28,11 @@ function messages(): { at: string; text: string }[] {
     .map(String)
     .filter((f) => {
       const name = f.split("/").pop()!;
-      return (
-        f.endsWith(".ts") &&
-        !name.includes(".test.") &&
-        !name.startsWith("raid") &&
-        !name.startsWith("spire")
-      );
+      // The raids' and the Spire's call-outs: their own files at the top.
+      // A handler module (handlers/raid.ts) answers players: it is read.
+      const callOuts =
+        f === name && (name.startsWith("raid") || name.startsWith("spire"));
+      return f.endsWith(".ts") && !name.includes(".test.") && !callOuts;
     })
     .map((f) => `apps/server/src/${f}`)
     .concat([
