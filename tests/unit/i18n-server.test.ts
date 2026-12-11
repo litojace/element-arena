@@ -22,14 +22,19 @@ const root = join(__dirname, "../..");
  * chat rules the server answers with are read too.
  */
 function messages(): { at: string; text: string }[] {
-  const files = readdirSync(join(root, "apps/server/src"))
-    .filter(
-      (f) =>
+  // Subfolders too: handlers move out of server.ts into handlers/
+  // (code-health plan, step S7), and their messages with them.
+  const files = readdirSync(join(root, "apps/server/src"), { recursive: true })
+    .map(String)
+    .filter((f) => {
+      const name = f.split("/").pop()!;
+      return (
         f.endsWith(".ts") &&
-        !f.includes(".test.") &&
-        !f.startsWith("raid") &&
-        !f.startsWith("spire"),
-    )
+        !name.includes(".test.") &&
+        !name.startsWith("raid") &&
+        !name.startsWith("spire")
+      );
+    })
     .map((f) => `apps/server/src/${f}`)
     .concat([
       "packages/shared/src/chat.ts",
