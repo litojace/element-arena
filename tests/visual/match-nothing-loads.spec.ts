@@ -178,6 +178,31 @@ async function openMatch(page: Page, mode: Mode) {
   await pushUntilBattle(page);
 }
 
+/**
+ * A new renderer looks at every fighter's art 0.7 s and 3 s after it is
+ * made, one fighter a frame, reading a 16 px copy of each layer back
+ * (rig-health.ts: a fighter drawn as nothing is found and loaded again).
+ * In a match both looks are over before the fight: the renderer is made
+ * for the briefing, and after "I'm ready" comes a 3 s countdown. Here the
+ * fight starts the moment the loading screen lets go, so after a quick
+ * load the second look fell in it: 16 and 8 read-backs of 16x16 from
+ * sourceLooksBlank on CI once the loading itself was quick (10 Dec), and
+ * the same when a look is asked for just before the fight. So the fight
+ * starts once they are over, as it does in a match.
+ */
+async function artLooksOver(page: Page) {
+  await page.waitForFunction(
+    () => {
+      const scene = (window as any).__perfGame?.scene.getScene("arena");
+      return (
+        !!scene && scene.artChecks.length === 0 && scene.artQueue.length === 0
+      );
+    },
+    null,
+    { timeout: 30_000 },
+  );
+}
+
 /** The loading screen has let go: "I'm ready" is no longer held (a
  * practice room: its cover is off). */
 async function loaded(page: Page, mode: Mode) {
@@ -423,6 +448,7 @@ for (const [mode, slow] of [
       let layersAtLoad = -1;
       await openMatch(page, mode);
       await loaded(page, mode);
+      await artLooksOver(page);
       if (slow) {
         // The fight itself runs at the machine's own pace.
         const load = await page.evaluate(() => {

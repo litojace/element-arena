@@ -106,6 +106,15 @@ Now (`apps/client/src/arena-wait.ts`):
 - **Fighter roulette** gives each fighter a new champion each round: its
   rig loads in the break between rounds, and a stand-in is drawn until it
   has. The break does not wait for it.
+- **A look at the fighters' art** (`rig-health.ts`): a 16 px copy of each
+  layer read back, one fighter a frame, 0.7 s and 3 s after a moment that
+  can lose a canvas's pixels (the page shown again, a resumed connection,
+  a restored WebGL context, a new renderer). A match's renderer is made
+  for its briefing, and a 3 s countdown follows "I'm ready", so its own
+  two looks are over before the fight; one after a return to the app or a
+  reconnect mid-fight is meant to run then. The test starts its fight the
+  moment the loading screen lets go, so it waits for the renderer's looks
+  to be over first.
 - **A fighter who was not in the briefing** (a seat filled late, a renderer
   rebuilt after a reconnect) loads when it appears.
 
