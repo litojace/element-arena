@@ -1,0 +1,20 @@
+teams with 4 players, 2000 matches per difficulty (0 unfinished), fair win rate 50.0%
+champion    win%   ±SE  (expert / hard)  games
+duskveil    52.6 ±1.7  (50.8 / 54.3)    882
+wombolder   51.5 ±1.7  (51.6 / 51.4)    897
+auralynx    51.3 ±1.7  (50.5 / 52.2)    863
+pyranda     51.1 ±1.6  (45.9 / 56.4)    936
+coilemur    50.9 ±1.6  (47.9 / 53.9)    937
+terradon    50.8 ±1.7  (50.6 / 51.0)    870
+astrabun    50.8 ±1.7  (53.2 / 48.5)    898
+tidefin     50.7 ±1.6  (52.6 / 48.8)    942
+pangrove    50.6 ±1.7  (52.5 / 48.7)    898
+lumoth      50.1 ±1.7  (49.5 / 50.7)    909
+mystowl     49.9 ±1.7  (50.2 / 49.6)    827
+sunbara     49.7 ±1.7  (51.8 / 47.6)    866
+voltkit     49.4 ±1.7  (46.3 / 52.5)    849
+cindrake    48.9 ±1.7  (50.1 / 47.8)    909
+shadopus    48.4 ±1.7  (49.0 / 47.7)    860
+glacelle    48.1 ±1.6  (48.4 / 47.7)    930
+halcyra     48.0 ±1.7  (48.6 / 47.3)    852
+mossloth    46.6 ±1.7  (50.2 / 42.9)    875
