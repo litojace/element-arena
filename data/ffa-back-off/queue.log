@@ -6,3 +6,5 @@ RESTART queue3 (documented method) 12:56
 RESTART after container restart 13:37, N=250 chunks
 DONE ffa4-main-wt-8101 13:45
 DONE ffa4-wt-ffa-p3-8101 13:46
+DONE ffa4-main-wt-8102 13:53
+DONE ffa4-wt-ffa-p3-8102 13:54
