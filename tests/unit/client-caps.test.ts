@@ -1,8 +1,8 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { COURTS_VERSION } from "@arena/shared";
 import { socketAuth } from "../../apps/client/src/networking/client-caps";
 import { SNAPSHOT_AUTH } from "../../apps/client/src/networking/snapshot-stream";
+import { mainSourceText } from "./source-files";
 
 /*
  * The connection's auth carries what this build can read (client-caps.ts).
@@ -21,10 +21,8 @@ describe("the connection's auth", () => {
   });
 
   it("is only ever built by socketAuth in the client", () => {
-    const main = readFileSync(
-      new URL("../../apps/client/src/main.ts", import.meta.url),
-      "utf8",
-    );
+    // main.ts and the folders its code moves to (source-files.ts).
+    const main = mainSourceText();
     const sets = [...main.matchAll(/socket\.auth\s*=\s*([^;]+);/g)].map((m) =>
       m[1].trim(),
     );

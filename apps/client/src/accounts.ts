@@ -544,6 +544,8 @@ export class AccountUI {
   private fighterTimer: ReturnType<typeof setTimeout> | undefined;
   private confirmedGuestLogout = false;
   generation = 0;
+  /** The latest loadEconomy, by number. */
+  private economyAsk = 0;
   private sessionLoad:
     { accountId: string | null; promise: Promise<void> } | undefined;
   client = supabaseAuth(
@@ -1809,11 +1811,14 @@ export class AccountUI {
   async loadEconomy() {
     if (!this.account) return;
     const version = this.generation;
+    // Only the latest ask counts: an older answer arriving after it (asked
+    // before a match was saved) would put the old XP back.
+    const ask = ++this.economyAsk;
     // A match, a raid or a purchase changed records, ranks and raids too.
     this.forgetCopies();
     try {
       const economy = (await this.fetchCopy("/api/economy")) as Economy;
-      if (version !== this.generation) return;
+      if (version !== this.generation || ask !== this.economyAsk) return;
       const before = this.economy;
       this.economy = economy;
       this.renderNav();

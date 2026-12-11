@@ -404,7 +404,8 @@ import {
   remembersSession,
 } from "./accounts";
 import { canvasBody } from "./canvas-fonts";
-import { frameTime } from "./frame-time";
+import { FRAME_MS_MAX, frameTime } from "./frame-time";
+import { ArenaWait, restyleBudget } from "./arena-wait";
 import { framedAvatar, identityPortrait, portraitAvatar } from "./portraits";
 import {
   calloutX,
@@ -6198,6 +6199,7 @@ function renderBattle() {
           rating: !rated,
           addFriend: !stranger,
         });
+      chaseMatchXp();
       if (state.arcade)
         details += `<p class="arcade-rating-note">${t("match.result.arcade")}</p>`;
       // A finished match against a bot: Getting started's first step.
@@ -6981,6 +6983,43 @@ const matchRecords = new Map<string, RecordState>();
  * ("Couldn't save this match to your records", 25 Nov 2026). HTTP is the
  * fallback (not connected, or a server without the event).
  */
+/**
+ * The result's XP, asked for again while it says "Updating your XP…" after
+ * the server saved the match. Its only word was one "economy-changed", and
+ * a game that wasn't connected at that moment (an iPhone back from the
+ * background on a new connection) never heard it: the line stayed for good
+ * (owner, 10 Dec 2026). Asked a few times, further apart, then left.
+ */
+const XP_CHASE_MS = [1500, 4000, 8000, 15000, 30000];
+let xpChase: { match: string; tries: number } | undefined;
+function xpWaiting(s: Snapshot | undefined, match: string) {
+  const journey = accountsUI.economy?.journey;
+  return (
+    !!s &&
+    !!accountsUI.account &&
+    !!journey &&
+    s.phase === "finished" &&
+    s.matchId === match &&
+    s.activityStatus === "saved" &&
+    (s.activityEligible?.includes(myId) ?? true) &&
+    !xpAward(journey, `match:${match}`)
+  );
+}
+function chaseMatchXp() {
+  const match = state?.matchId;
+  if (!match || xpChase?.match === match || !xpWaiting(state, match)) return;
+  const chase = { match, tries: 0 };
+  xpChase = chase;
+  const next = () => {
+    const wait = XP_CHASE_MS[chase.tries++];
+    if (wait === undefined) return;
+    setTimeout(() => {
+      if (xpChase !== chase || !xpWaiting(state, match)) return;
+      void accountsUI.loadEconomy().finally(next);
+    }, wait);
+  };
+  next();
+}
 async function sendMatchReport(matchId: string): Promise<unknown> {
   const reply = await request("match-report", { matchId }, true);
   if (reply.ok && reply.report !== undefined) return reply.report;
@@ -8752,15 +8791,17 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
   }
   /** Looks whose all-fighter Skin is restyled on every layer (restyleAhead). */
   private restyled = new Set<string>();
+  /** Layers restyleAhead has made: how far it is (loadMark). */
+  restyledLayers = 0;
   /**
    * An all-fighter Skin (a raid clear's colours: Cragbound, Galaxy...) is a
    * restyled copy of each layer of the wearer's rig, made the first time
    * the layer is drawn (cosmeticLayer: a canvas read, a pass over its
    * pixels, a write). Only the facing on screen was ever drawn, so each
    * fighter's first turn to another side made a dozen copies in that frame
-   * of the fight. Here every facing's layers are restyled ahead, a few ms a
-   * frame (`budgetMs`; 0 only asks), while the battle loads. Returns true
-   * once nothing is left for this snapshot's fighters.
+   * of the fight. Here every facing's layers are restyled ahead, a share of
+   * each frame (`budgetMs`, restyleBudget; 0 only asks), while the battle
+   * loads. Returns true once nothing is left for this snapshot's fighters.
    */
   restyleAhead(s: Snapshot, budgetMs: number) {
     const start = performance.now();
@@ -8790,6 +8831,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
           break;
         }
         kit.restyleLayer(this, key, skin);
+        this.restyledLayers++;
       }
       if (left) return false;
       this.restyled.add(id);
@@ -8800,6 +8842,25 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
   petsReady() {
     for (const pet of this.pets.values()) if (!pet.ready) return false;
     return true;
+  }
+  /**
+   * How far this scene's load is, as text that changes whenever something
+   * more is in (the loading screen's wait counts from the last change:
+   * arena-wait.ts): fighters ready, files loaded, the floor, Skin layers
+   * restyled, pets ready.
+   */
+  loadMark(s: Snapshot) {
+    const { ready, total } = this.fighterProgress(s);
+    let pets = 0;
+    for (const pet of this.pets.values()) if (pet.ready) pets++;
+    return [
+      ready,
+      total,
+      this.load.totalComplete + this.load.totalFailed,
+      this.floorPending.size,
+      this.restyledLayers,
+      pets,
+    ].join(" ");
   }
   /** How many of this snapshot's fighters are ready, of how many. */
   fighterProgress(s: Snapshot) {
@@ -10078,11 +10139,20 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     // A fighter still loading is drawn as a stand-in (readyRig) while its
     // art loads; nothing else waits for it.
     if (state) this.requestFighters(state);
-    // All-fighter Skins restyled for every facing, a few ms a frame, while
-    // the battle loads and between rounds: never while a round is played
-    // (unless this device is still loading it: practice, behind its cover).
-    if (state && (state.phase !== "playing" || arenaWaitSince))
-      this.restyleAhead(state, 4);
+    // All-fighter Skins restyled for every facing, a share of each frame,
+    // while the battle loads and between rounds: never while a round is
+    // played (unless this device is still loading it: practice, behind its
+    // cover).
+    if (state && (state.phase !== "playing" || arenaWait.waiting)) {
+      // A share of the time the frame before really took (arena-wait.ts).
+      const at = performance.now();
+      this.restyleAhead(
+        state,
+        restyleBudget(
+          this.lastFrameAt ? Math.min(FRAME_MS_MAX, at - this.lastFrameAt) : 0,
+        ),
+      );
+    }
     if (!this.loadReported && state && this.fightersReady(state)) {
       this.loadReported = true;
       reportBattleLoad(sceneFighters(state).length);
@@ -12072,15 +12142,11 @@ let battleLoadStarted = 0;
 let phaserWaitStarted = 0;
 /** When this renderer's scene reached preload() and create() (reportBattleLoad). */
 const battleLoadMarks = { preload: 0, create: 0 };
-/** Longest the briefing holds "I'm ready" back while the arena loads. */
-const ARENA_WAIT_MAX_MS = 20_000;
-let arenaWaitSince = 0;
 /**
- * The battle renderer is still loading these fighters (or Phaser itself,
- * which loads after the first screen). Never blocks for good: no renderer
- * (nothing to wait for) or a load past ARENA_WAIT_MAX_MS lets the player
- * confirm anyway.
+ * How long the briefing holds "I'm ready" back while the arena loads:
+ * until nothing new has loaded for ARENA_WAIT_MAX_MS (arena-wait.ts).
  */
+const arenaWait = new ArenaWait();
 /**
  * How far this device is with the arena, 0 to 1, for the Reveal's bar: the
  * engine first, then each fighter on the court. 1 once arenaLoading is done.
@@ -12093,17 +12159,28 @@ function arenaProgress(s: Snapshot) {
   const floor = scene.floorPending.size ? 1 : 0;
   return 0.2 + (0.75 * ready) / Math.max(1, total + floor);
 }
+/**
+ * The battle renderer is still loading these fighters (or Phaser itself,
+ * which loads after the first screen), or the rest a fight needs
+ * (matchWarm). Never blocks for good: no renderer (nothing to wait for),
+ * or nothing new loaded for ARENA_WAIT_MAX_MS, lets the player confirm
+ * anyway (arena-wait.ts).
+ */
 function arenaLoading(s: Snapshot) {
   if (
     (!gameInstance && !phaserWaitStarted) ||
     (scene?.fightersReady(s) && !scene.floorPending.size && matchWarm(s))
   ) {
-    arenaWaitSince = 0;
+    arenaWait.done();
     return false;
   }
-  const now = performance.now();
-  if (!arenaWaitSince) arenaWaitSince = now;
-  const loading = now - arenaWaitSince < ARENA_WAIT_MAX_MS;
+  // How far the load is: the engine, then the scene's own, then the music.
+  const mark = !scene
+    ? gameInstance
+      ? "engine"
+      : "kit"
+    : `${scene.loadMark(s)} ${audio.prepared(matchMusic(s))} ${audio.idle}`;
+  const loading = arenaWait.holds(performance.now(), mark);
   if (loading) watchArenaLoad();
   return loading;
 }
@@ -12128,8 +12205,9 @@ function matchWarm(s: Snapshot) {
   if (!scene.restyleAhead(s, 0) || !scene.petsReady()) return false;
   // The match's songs are decoded before it starts, so a fight never opens
   // quiet for a decode still under way (9 Dec). Only arenaLoading's cap
-  // (ARENA_WAIT_MAX_MS) ends the wait; a song that failed to load counts
-  // as ready (that fight is quiet, as on a browser that can't decode AAC).
+  // (ARENA_WAIT_MAX_MS with nothing new loaded) ends the wait; a song that
+  // failed to load counts as ready (that fight is quiet, as on a browser
+  // that can't decode AAC).
   return tuned;
 }
 let arenaLoadWatch = 0;
@@ -12295,6 +12373,11 @@ function ensureBattleRenderer() {
     // pointers, so a court tap to lock a target needs another
     // (tests/visual/tap-target.spec.ts fails with one).
     input: { activePointers: 4 },
+    // No Phaser sound: every sound plays through audio.ts. Left on, each
+    // battle made a second AudioContext, which on an iPhone suspended and
+    // resumed itself on every return from the background (Phaser's own iOS
+    // fix) and threw once the battle had closed it (11 Dec).
+    audio: { noAudio: true },
     // A 120 Hz phone draws the battle at about 60 frames a second, like
     // every other screen (frame-cap.ts): half the drawing for no visible
     // loss, so its graphics chip stays cool and the battle does not stutter.

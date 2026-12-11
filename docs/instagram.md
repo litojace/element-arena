@@ -445,15 +445,24 @@ gets accounts locked).
 - **Comments**: `publish.mjs comments` lists the last two weeks' comments
   the account hasn't answered or hidden (JSON lines with each comment's id);
   `reply <comment-id> <text>` answers one, `hide <comment-id>` hides one.
-- **The scheduled task** "Element Arena Instagram" (on the owner's account,
-  in the ELEMENT_ARENA cloud environment) starts a fresh session at 9:47 AM,
-  11:47 AM and 5:47 PM PT every day. Each runs `due`, then goes through
-  `comments` by the rules above, and ends with a short report in
-  Vietnamese, pushed to the owner's phone when something happened or needs
-  them. On Sundays the 5:47 PM run adds the week's report, and a run says
-  so when fewer than five days of the plan are left. To stop it: "dừng" to
-  any session (it sets `paused` in plan.json, or turns the task off), or
-  turn the task off in the Claude app's scheduled tasks.
+- **The scheduled task** "TussleTails Instagram" (on the owner's account,
+  in the ELEMENT_ARENA cloud environment) starts a fresh session at 9:52 AM,
+  11:52 AM and 5:52 PM PT every day (its schedule:
+  `CRON_TZ=America/Los_Angeles 52 9,11,17 * * *`). Each runs `due`, then
+  goes through `comments` by the rules above, and ends with a short report
+  in Vietnamese, pushed to the owner's phone when something happened or
+  needs them. On Sundays the 5:52 PM run adds the week's report, and a run
+  says so when fewer than five days of the plan are left. To stop it:
+  "dừng" to any session (it sets `paused` in plan.json, or turns the task
+  off), or turn the task off in the Claude app's scheduled tasks.
+- **A post goes out at the first run after its time**, not at the time
+  itself. An item set between runs waits for the next one: the story at
+  2:40 PM on 11 Dec goes out at 5:52 PM, and anything after 5:52 PM waits
+  overnight, until 9:52 AM. A Reel, post or carousel may still go out up to
+  48 hours late and a story up to 20 hours (`publish.mjs`, `LATE`), so it
+  isn't lost, only late. To post on time, set the item a few minutes before
+  a run, or add a one-off run of the same task at that time (10 Dec: a
+  7:47 PM PT run for the Showcase set at 7:40 PM).
 - **The pictures** are in `apps/site/social/`, served by the website at
   `https://tussletails.com/social/` (until 4 Dec 2026,
   `https://elementarenausa.com/social/`), where Meta fetches them; a new
