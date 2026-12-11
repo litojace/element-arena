@@ -309,3 +309,29 @@ it("resumes a context WebKit interrupts while the game is in front", async () =>
   await flush();
   expect(ctx.state).toBe("running");
 });
+it("doesn't fight WebKit in a loop when a resumed context keeps falling back to interrupted", async () => {
+  allowed = true;
+  const audio = quiet();
+  audio.start();
+  await flush();
+  const ctx = contexts[0];
+  // WebKit while iOS gives the audio back (after the app switcher): each
+  // resume runs a moment, then the context is interrupted again.
+  ctx.resume.mockImplementation(async () => {
+    ctx.state = "running";
+    setTimeout(() => {
+      ctx.state = "interrupted";
+      ctx.onstatechange?.();
+    }, 5);
+  });
+  ctx.state = "interrupted";
+  ctx.onstatechange?.();
+  await vi.advanceTimersByTimeAsync(10_000);
+  // A few tries, not one every few milliseconds (each is audio-session
+  // work on WebKit's main thread: the game all but froze, owner 10 Dec).
+  expect(ctx.resume.mock.calls.length).toBeLessThanOrEqual(6);
+  // A tap still brings it back.
+  const before = ctx.resume.mock.calls.length;
+  page.dispatchEvent(new Event("pointerdown"));
+  expect(ctx.resume.mock.calls.length).toBeGreaterThan(before);
+});
