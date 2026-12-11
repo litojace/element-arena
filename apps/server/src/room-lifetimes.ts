@@ -61,14 +61,13 @@ export const FIGHTER_LIFETIME: Record<keyof Fighter, Lifetime> = {
   /** The input sequence answered: only grows. */
   ack: "seat",
   /**
-   * Follows `character`: cleared when the fighter changes, set when the
-   * client asks. Not cleared on the way back to the pick (suspected bug F1,
-   * plan section 4; not this refactor's to fix).
+   * The ring `character` has earned: `Arena.wear()` sets it from `flairs`
+   * whenever the fighter changes (#1179).
    */
-  flair: "seat",
+  flair: "derived",
   /**
-   * Read once per room when the client asks (suspected bug F2: stale after
-   * a match in the same room; not this refactor's to fix).
+   * Read from the database when the client asks and again after each
+   * match in the room (server.ts readStreak/readStreaks, #1178).
    */
   streak: "seat",
   character: "pick",
@@ -144,6 +143,8 @@ export const ARENA_LIFETIME: Record<DataKeys<Arena>, Lifetime> = {
   lockSerial: "room",
   /** The phase itself: what room-phases.ts (S4) will own. */
   phase: "room",
+  /** Each player's verified mastery rings, by fighter (#1179). */
+  flairs: "seat",
   /** First picks, kept for rematches; `restoreChosen()` clears them. */
   chosen: "pick",
   lockOrder: "pick",
