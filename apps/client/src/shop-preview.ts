@@ -21,6 +21,7 @@ import {
   menuFootprint,
   menuFootprintScale,
 } from "./ground";
+import { previewFrameTime } from "./frame-time";
 import { lowGraphics } from "./graphics-quality";
 import { reducedMotionQuery } from "./reduced-motion";
 import { previewDensity } from "./render-budget";
@@ -226,6 +227,8 @@ export function mountShopPreview(
   let settling = false,
     refreshScale = false,
     settleFrame = 0;
+  /** The loop slept until the frame now being drawn (previewFrameTime). */
+  let woke = false;
   const resizeStage = () => {
     // Scene.create has a ready scale manager/renderer, but Game.start has
     // not set isRunning yet. WebKit can deliver its only initial resize
@@ -323,8 +326,11 @@ export function mountShopPreview(
       ) &&
       (!paused || dirty || !drawn);
     host.dataset.rendering = String(running);
-    if (running && !game.loop.running) game.loop.wake();
-    else if (!running && game.loop.running) game.loop.sleep();
+    if (running && !game.loop.running) {
+      // Phaser's wake steps at once, with the time slept as that frame's.
+      woke = true;
+      game.loop.wake();
+    } else if (!running && game.loop.running) game.loop.sleep();
   };
   const reset = () => {
     clock = 0;
@@ -730,7 +736,10 @@ export function mountShopPreview(
         (paused && !dirty)
       )
         return;
-      clock += paused ? 0 : Math.min(delta, 50);
+      // What really passed since the frame before (frame-time.ts): a slow
+      // phone plays a greeting or a move in its own time, not slowed.
+      clock += paused ? 0 : previewFrameTime(delta, woke);
+      woke = false;
       const nextCycle = action === "idle" ? 0 : Math.floor(clock / 4400);
       if (nextCycle !== cycle) {
         rig.controller.reset();

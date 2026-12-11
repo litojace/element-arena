@@ -1110,28 +1110,37 @@ for (const size of [
       await snap(page, info, `chat-poster-lines-${size.name}`);
 
       // The settings, with both switches shown (a phone that can notify).
+      // Opening them asks whether this device can notify, and the answer
+      // (here: it can't) hides the switches again whenever it comes. So
+      // they are shown and measured in one step: shown in one and measured
+      // in the next, the answer came between the two on a slow runner and
+      // the switch measured 0 px tall (flaky in main's full run, 10 Dec).
       await drawer.locator(".chat-gear").click();
-      await drawer.evaluate((d) => {
+      const showSwitches = (d: HTMLElement) => {
         for (const s of [".chat-push", ".chat-news-toggle"])
           d.querySelector<HTMLElement>(s)!.hidden = false;
+      };
+      const rows = await drawer.evaluate((d) => {
+        for (const s of [".chat-push", ".chat-news-toggle"])
+          d.querySelector<HTMLElement>(s)!.hidden = false;
+        return [
+          ".chat-push-toggle",
+          ".chat-news-toggle",
+          ".chat-modes button",
+        ].map((s) => {
+          const e = d.querySelector<HTMLElement>(s)!;
+          const r = e.getBoundingClientRect();
+          const c = getComputedStyle(e);
+          return {
+            s,
+            x: Math.round(r.x),
+            w: Math.round(r.width),
+            h: Math.round(r.height),
+            radius: c.borderTopLeftRadius,
+            knob: getComputedStyle(e, "::before").borderTopLeftRadius,
+          };
+        });
       });
-      const rows = await drawer.evaluate((d) =>
-        [".chat-push-toggle", ".chat-news-toggle", ".chat-modes button"].map(
-          (s) => {
-            const e = d.querySelector<HTMLElement>(s)!;
-            const r = e.getBoundingClientRect();
-            const c = getComputedStyle(e);
-            return {
-              s,
-              x: Math.round(r.x),
-              w: Math.round(r.width),
-              h: Math.round(r.height),
-              radius: c.borderTopLeftRadius,
-              knob: getComputedStyle(e, "::before").borderTopLeftRadius,
-            };
-          },
-        ),
-      );
       const [push, news, mode] = rows;
       for (const row of rows) {
         expect(row.h, row.s).toBeGreaterThanOrEqual(44);
@@ -1141,6 +1150,7 @@ for (const size of [
       expect(news.knob).toBe("0px");
       expect([push.x, push.w]).toEqual([news.x, news.w]);
       expect(mode.x).toBe(push.x);
+      await drawer.evaluate(showSwitches);
       await snap(page, info, `chat-poster-settings-${size.name}`);
       expect(errors).toEqual([]);
     } finally {

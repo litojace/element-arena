@@ -243,14 +243,19 @@ for (const size of [
             )
             .toBe(true);
           // Advance the actual rig to the end, then the same click must replay
-          // immediately while retaining its canvas and loaded textures.
-          await page.evaluate(() => {
+          // immediately while retaining its canvas and loaded textures. Step
+          // until the flourish ends: it plays the first 3.5 s of a 4.4 s
+          // cycle, and since frames count real time (frame-time.ts) the clock
+          // can already be well into the cycle here, so a fixed 3.75 s of
+          // steps could land in the next cycle's flourish (CI, 11 Dec).
+          await page.evaluate((f) => {
             const w = window as any;
             w.__heldCanvas = document.querySelector(
               ".fit-stage .shop-live-stage > canvas",
             );
-            for (let i = 0; i < 75; i++) w.__reviewScene.update(0, 50);
-          });
+            for (let i = 0; i < 100 && w.__reviewPose.pose[f]; i++)
+              w.__reviewScene.update(0, 50);
+          }, flag);
           expect(
             await page.evaluate(
               (f) => (window as any).__reviewPose.pose[f],
