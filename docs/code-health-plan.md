@@ -2,9 +2,9 @@
 
 A plan only: nothing here has been changed yet. LEAD reviews it before any
 refactor starts. Every number below was measured on `origin/main` at
-`263e6843` (10 Dec 2026, 8:50 PM PT; the last merge was #1166), with the commands in
-[How to check these numbers](#9-how-to-check-these-numbers). Line numbers
-point at that commit and will drift as PRs merge.
+`263e6843` (10 Dec 2026, 8:50 PM PT; the last merge was #1166), with the
+commands in [How to check these numbers](#9-how-to-check-these-numbers).
+Line numbers point at that commit and will drift as PRs merge.
 
 ## Tóm tắt cho chủ game
 
@@ -33,13 +33,13 @@ lung tung không, về lâu dài có kiểu "vá lỗi này thì lỗi khác hi�
   thêm **2 lỗi nhỏ cùng loại** (chưa sửa, chỉ ghi lại): vòng màu thông thạo
   tướng biến mất sau một trận Quay tướng, và ngọn lửa chuỗi thắng không cập
   nhật khi đánh tiếp trong cùng phòng.
-- **Cách sửa:** không viết lại từ đầu (rất rủi ro). Làm khoảng **25 bước
+- **Cách sửa:** không viết lại từ đầu (rất rủi ro). Làm khoảng **35 bước
   nhỏ**, mỗi bước là một PR giữ nguyên cách game chạy, có bài kiểm tra đi
   kèm: trước hết dựng hàng rào (công cụ bắt lỗi, giới hạn độ dài file), rồi
   gom việc đổi giai đoạn phòng ở server về một chỗ (nơi sinh ra lỗi hôm
-  nay), rồi tách dần `main.ts` thành các file theo việc. Ước tính 3–4 tuần
-  nếu một session làm song song với việc thường ngày; người chơi không thấy
-  gì thay đổi.
+  nay), rồi tách dần `main.ts` thành các file theo việc. Ước tính khoảng
+  một tháng, làm song song với việc thường ngày; người chơi không thấy gì
+  thay đổi. Chưa bắt đầu: LEAD xem kế hoạch trước.
 
 ## 1. What was measured, and how
 
@@ -65,7 +65,7 @@ lung tung không, về lâu dài có kiểu "vá lỗi này thì lỗi khác hi�
 | `@ts-ignore` / `@ts-expect-error`                       | 0                                                                                                |
 | explicit `any` (ESLint, client + server + shared)       | 9                                                                                                |
 | ESLint                                                  | none; Prettier only                                                                              |
-| tests                                                   | 425 unit, 98 integration, 302 visual spec files                                                  |
+| tests                                                   | 425 unit, 98 integration, 21 multiplayer, 302 visual spec files                                  |
 | non-merge commits touching `main.ts` since 11 Nov       | 307 of 2,853                                                                                     |
 | … `server.ts` / `index.ts` / `plaza-scene.ts`           | 111 / 135 / 141                                                                                  |
 
@@ -87,8 +87,8 @@ in the game's code.
   without a red test. This is unusually good.
 - **Many tests, at three levels.** 50 test files (29 integration, 21 in
   `tests/multiplayer`) start a real game server (`createArenaServer`) and
-  play through it; the visual suite
-  runs the real client in Chromium in 30 shards.
+  play through it; the visual suite runs the real client in Chromium in 30
+  shards.
 - **The server is the authority.** Input is validated with `zod` schemas
   (top of `server.ts`); coins, missions and XP are computed on the server
   and in the database, never taken from a phone. A room whose tick throws is
@@ -162,9 +162,10 @@ and nothing but memory says which.
 
 ## 3. `main.ts` mapped by job
 
-Lines at `263e6843`. "Uses" counts the module variables a region reads or
-writes directly (closures included, calls through other functions not);
-"from elsewhere" is how many of those are declared in another region.
+Lines at `263e6843`. "Variables used" counts the module variables a region
+reads or writes directly (closures included, calls through other functions
+not); "from elsewhere" is how many of those are declared in another
+region.
 
 | Lines       | Size  | Job                                                                        | Functions | Variables used (from elsewhere) | Writes other jobs' variables                                                                             |
 | ----------- | ----- | -------------------------------------------------------------------------- | --------- | ------------------------------- | -------------------------------------------------------------------------------------------------------- |
@@ -263,7 +264,8 @@ happened: two places, two subsets.
      out: "match",
      hp: "round",
      cooldowns: "round",
-     statuses: "round" /* … every key */,
+     statuses: "round",
+     // … and every other key of Fighter
    };
    ```
 
@@ -496,13 +498,15 @@ is the risk: it keeps passing on the file the code left.
 
 ## 7. Costs and risks
 
-- **About 30 PRs**: 3 guard rails, 10 server, 14 client (C8, C11 in more
-  than one), 3–7 shared and type-check. About 25 are FULL.
+- **36 to 38 PRs**: 3 guard rails, 12 server (two of them the F1 and F2
+  fixes), 15 client, 6–8 shared and type-check. About 30 are FULL.
 - **FULL waits.** PR full runs (verify and 30 visual shards) that finished
   between 9 Dec, 8:50 PM and 10 Dec, 7:20 PM PT took 39 to 83 minutes from
-  start to end (10 runs); 9 more were cancelled by a newer push. With one open PR per hub file,
-  that is one or two `main.ts` steps a day: about a week for the server
-  steps and two to three for `main.ts`, alongside normal work.
+  start to end (10 runs); 9 more were cancelled by a newer push. With one
+  open PR per hub file, that is about one step a day on each of `server.ts`
+  and `main.ts`: about two weeks for the server steps and three for
+  `main.ts`, side by side since they touch different files, so about a
+  month in all, alongside normal work.
 - **Visual suite.** Moves change no pixels and add no screenshots; each
   FULL PR runs the 30 shards once. Battle steps (C3–C5) also run the timing
   specs locally on one worker, by themselves, as CLAUDE.md asks.
@@ -511,9 +515,9 @@ is the risk: it keeps passing on the file the code left.
   the file is open, merge it the same day, and tell the sessions whose PRs
   then conflict.
 - **A move that changes behaviour by accident.** Load order (top-level
-  statements), a closure that captured a variable now copied, an `export
-let` read as a stale copy (use the C1 getters). Typecheck, the unit and
-  integration suites and the full visual run catch most; the
+  statements), a closure that captured a variable now copied, an
+  `export let` read as a stale copy (use the C1 getters). Typecheck, the
+  unit and integration suites and the full visual run catch most; the
   `--color-moved` review catches the rest.
 - **Token cost.** Each step is a medium session; S6 (rewards) and C11
   (iPhone lifecycle) are where effort `high` may be worth proposing to the
