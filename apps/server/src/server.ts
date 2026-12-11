@@ -2401,9 +2401,10 @@ export function createArenaServer(
     if (session.socketId) socketSessions.delete(session.socketId);
     if (!arena) return;
     // Nobody is left to send the room to: it closes after this. A match
-    // this forfeits is then not saved, as before S6, when saving rode on a
-    // send the closed room never got (leaving by the button still saves it:
-    // detach()). Saving it too is a separate decision.
+    // this forfeits is then not saved, on purpose (LEAD, 11 Dec): its only
+    // player timed out, mostly by accident (the app in the background, no
+    // signal), and nobody else is owed a result. Leaving by the button is a
+    // choice, and is saved (detach()). docs/code-health-plan.md, S6.
     const closing = ![...sessions.values()].some((s) => s.code === arena.code);
     const save = closing ? null : saveResults;
     const other = arena.players.find((p) => p.id !== session.id);

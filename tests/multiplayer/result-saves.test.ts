@@ -253,11 +253,12 @@ it("files a bot match the player leaves once, though its room closes", async () 
   expect(recordActivity).toHaveBeenCalledTimes(1);
 });
 
-it("files nothing for a bot match whose only player timed out (today: its room closes unsent)", async () => {
-  // Today's behaviour, kept by S6 on purpose: the forfeit closes the room
-  // before it is ever sent, and the save rode on that send. Leaving by
-  // the button (above) does file it. Whether a timed-out bot match should
-  // be filed is a separate decision, with its own change.
+it("files nothing for a bot match whose only player timed out (decided: not a quit)", async () => {
+  // Kept on purpose (LEAD, 11 Dec; docs/code-health-plan.md, S6): timing
+  // out is mostly an accident (the app in the background, lost signal),
+  // so it adds no abandoned loss, streak or mission effect, and in a bot
+  // match nobody else is owed a result. Leaving by the button (above) is a
+  // choice, and is filed. Don't "fix" this without a new decision.
   const { connect, recordActivity, filed } = await setup();
   const { a, me } = await botDuel(connect);
   me.socket.disconnect();
