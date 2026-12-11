@@ -637,20 +637,43 @@ must stay within what we already ship. Details and measurements:
   `?perf=1` shows the same numbers over the battle, for a player to
   screenshot.
 
-## Balancing champions and skills: measure with the Expert bot
+## Balancing champions and skills: measure with Expert and the human-like bot
 
-The owner's players are skilled (owner, 30 Nov): balance a new champion, a
-new or changed skill, or a stat change with the **Expert** bot (the
-balance-only `expert` level, `EXPERT_PROFILE` in `apps/server/src/bot.ts`),
-not Hard or Normal alone. Run Expert first, then Hard as a check (Hard is
-what players meet in bot matches), and compare against `origin/main`
-measured the same way (a worktree of main), so the change is what moves.
-Targets (docs/balance-overhaul.md, "Sixth pass"): Expert within about
-35–65% and Hard within about 42–58% in duels; in 2v2 and free-for-all,
-near the fair rate. Tools: `scripts/balance/round-robin.ts` (`expert` level,
-`RR_ONLY=<id>` for one champion's pairings), `scripts/balance/tune.ts`,
-`scripts/balance/tune-teams.ts`. Put the Expert and Hard numbers, before and
-after, in the PR.
+The owner's players are skilled (owner, 30 Nov). Balance a new champion, a
+new or changed skill, or a stat change with **both** balance-only bots in
+`apps/server/src/bot.ts`, plus **Hard** as the check (Hard is what players
+meet in bot matches), each compared against `origin/main` measured the same
+way (a worktree of main), so the change is what moves (owner, 10 Dec: "Ok
+làm cả hai đi"):
+
+- **Expert** (`expert` level, `EXPERT_PROFILE`): a skilled player's hands
+  and every counterplay, but it dodges 90 – 95% of what is fired at it, even
+  from range, which no person does.
+- **The human-like bot** (`human` level, `HUMAN_PROFILE`): Expert's hands
+  without its look-ahead, but it takes in shots and marks as people do: a
+  moment's reaction, and fewer far shots noticed, fewer still while it is
+  busy (`HUMAN_PERCEIVE`). Calibrated against real duels of people against
+  Hard with `scripts/balance/human-calibrate.ts` (`HUMAN_PERCEIVE` env to
+  try other numbers; the duels it replays: `docs/balance-runs/human-vs-hard-duels.json`).
+
+Run Expert first, then the human-like bot, then Hard. Tools:
+`scripts/balance/round-robin.ts` (`expert`, `human` or `hard`;
+`RR_ONLY=<id>` for one champion's pairings, `RR_COURTS=1` for the courts
+players get, `EXPERT_OFF=lookAhead` as the passes measured it),
+`scripts/balance/tune.ts`, `scripts/balance/tune-teams.ts`. Targets
+(docs/balance-overhaul.md, "Sixth pass"): Expert within about 35–65% and
+Hard within about 42–58% in duels; in 2v2 and free-for-all, near the fair
+rate. Put the Expert, human-like and Hard numbers, before and after, in the
+PR.
+
+**When Expert and the human-like bot disagree, real matches decide.** Read
+the duels of people against people in Supabase: read only, aggregates only
+(`arena_matches` and `arena_match_players`, `vs_bot` false), never a
+player's name or id. Pyranda shows why (kit proposal, 11 Dec): Expert rated
+her a hard counter for Coilemur, Shadopus and Astrabun (0 – 1 wins in 48)
+only because it dodged nearly every Ember Lob and mortar from range, while
+people won 14 of 14 duels with her against them. Say in the PR which
+numbers decided and why.
 
 ## Database migrations reach production on their own
 

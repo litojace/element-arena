@@ -549,9 +549,9 @@ export const BOT_PROFILES: Record<BotDifficulty, Profile> = {
  */
 /** The human-like measuring bot's perception (calibrated: HUMAN_PROFILE). */
 export const HUMAN_PERCEIVE = {
-  react: 0.3,
-  near: 0.95,
-  far: 0.55,
+  react: 0.25,
+  near: 1,
+  far: 0.85,
   range: 700,
   busy: 0.8,
 };

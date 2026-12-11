@@ -849,8 +849,12 @@ wider spread on Expert is expected; what matters is who moved and why.
   touching Voltkit.
 - Auralynx against divers: a shorter Shatter Paw stun when primed
   (0.8 s) would soften those 80–94% matchups.
-- Measure each change on Expert and on Hard: Hard is what Normal's
-  `dazeBy`, `RAID_DAZE_BY` and the Spire were calibrated against.
+- Measure each change on Expert, on the human-like bot (`human`,
+  `HUMAN_PROFILE`: it dodges as people do, not 90 – 95% of shots from range)
+  and on Hard: Hard is what Normal's `dazeBy`, `RAID_DAZE_BY` and the Spire
+  were calibrated against. Where Expert and the human-like bot disagree,
+  real duels of people against people decide (read only, aggregates, no
+  names or ids; CLAUDE.md, "Balancing champions and skills").
 
 ### A sharper expert
 
