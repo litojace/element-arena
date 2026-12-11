@@ -27,11 +27,8 @@ import {
 } from "../../../packages/shared/src/shop.js";
 import type { RaidDreamView } from "../../../packages/shared/src/raid-somnara.js";
 import {
-  DREAM_RUNES,
-  RAID_PINGS,
   raidLookOf,
   pacificDate,
-  RAID,
   RAID_BOSSES,
   RAID_BOSS_ORDER,
   type RaidBossId,
@@ -46,6 +43,8 @@ import { registerChatHandlers } from "./handlers/chat.js";
 import { registerPushHandlers } from "./handlers/push.js";
 import { registerPlazaHandlers } from "./handlers/plaza.js";
 import { registerPartyHandlers } from "./handlers/party.js";
+import { registerRaidHandlers } from "./handlers/raid.js";
+import { registerPracticeHandlers } from "./handlers/practice.js";
 import {
   enterLobby,
   forfeitMatch,
@@ -80,7 +79,6 @@ import {
   type Phase,
   type WireSnapshot,
   type WireSnapshotDelta,
-  practiceOptionsSchema,
   FIGHTER_IDS,
   type Fighter,
   type Reply,
@@ -3317,48 +3315,24 @@ export function createArenaServer(
         },
         rateLimited,
       );
-    socket.on("practice", async (data: unknown, cb: unknown) => {
-      if (!ownsConnection(socket)) return;
-      stopWatching();
-      if (!allowed(15)) return fail(cb, "Too many requests.");
-      try {
-        socket.data.account = await authorize(
-          accounts,
-          socket.data.accessToken,
-          false,
-        );
-      } catch (error) {
-        return fail(
-          cb,
-          error instanceof Error ? error.message : "Sign in required.",
-        );
-      }
-      if (!requirePlayer(cb)) return;
-      const result = identitySchema
-        .extend({ character: characterSchema })
-        .safeParse(data);
-      if (!result.success)
-        return fail(cb, "Choose a valid character and display name.");
-      if (getSession(socket.id))
-        return fail(cb, "Leave your current room first.");
-      if (updating(cb)) return;
-      releaseDisconnected();
-      if ([...sessions.values()].some((s) => s.accountId === account()!.id))
-        return fail(cb, "This account already has a room.");
-      if (rooms.size >= 500)
-        return fail(cb, "The arena is busy. Please try again later.");
-      let code: string;
-      do {
-        code = randomBytes(12).toString("hex");
-      } while (rooms.has(code));
-      const a = new Arena(code);
-      a.practice = { unlimitedCooldowns: false, targetAttacks: false };
-      rooms.set(code, a);
-      attach(a, result.data.name, cb, false);
-      a.players[0].character = result.data.character;
-      a.add(`target-${code}`, "Training target");
-      a.resetPractice();
-      broadcast(a);
+    registerPracticeHandlers(socket, {
+      ownsConnection,
+      stopWatching,
+      requirePlayer,
+      allowed,
+      account,
+      reply,
+      fail,
+      getSession,
+      updating,
+      releaseDisconnected,
+      attach,
+      withRoom,
+      withRoomIn,
+      broadcast,
+      accounts,
+      rooms,
+      sessions,
     });
     /**
      * The matches this account has finished, for a new player's short first
@@ -3581,77 +3555,6 @@ export function createArenaServer(
       reply(cb, { ok: true });
       openFilledRoom(mode, group, FILL_BOT_LEVEL);
     });
-    // Each of these asks the accounts service again, so they get a small
-    // allowance of their own (a few menu taps), not the 90 a second of
-    // commands that cost nothing.
-    const practiceChecks = new WindowLimits(10, 10000);
-    const withPracticeRoom = async (
-      cb: unknown,
-      action: (a: Arena, id: string) => void,
-      event?: RoomEvent,
-    ) => {
-      if (!allowed() || !practiceChecks.take(""))
-        return fail(cb, "Too many requests.");
-      try {
-        socket.data.account = await authorize(
-          accounts,
-          socket.data.accessToken,
-          false,
-        );
-        if (event) withRoomIn(event, cb, action, false);
-        else withRoom(cb, action, false);
-      } catch (error) {
-        fail(cb, error instanceof Error ? error.message : "Sign in required.");
-      }
-    };
-    socket.on("practice-character", (data: unknown, cb: unknown) =>
-      withPracticeRoom(
-        cb,
-        (a, id) => {
-          const result = characterSchema.safeParse(data);
-          if (!a.practice || !result.success)
-            return fail(
-              cb,
-              "Character changes are available only in active solo practice.",
-            );
-          a.players.find((p) => p.id === id)!.character = result.data;
-          a.resetPractice();
-          reply(cb, { ok: true });
-          broadcast(a);
-        },
-        "practice-character",
-      ),
-    );
-    socket.on("practice-reset", (_data: unknown, cb: unknown) =>
-      withPracticeRoom(
-        cb,
-        (a) => {
-          if (!a.practice)
-            return fail(cb, "Reset is available only in active solo practice.");
-          a.resetPractice();
-          reply(cb, { ok: true });
-          broadcast(a);
-        },
-        "practice-reset",
-      ),
-    );
-    socket.on("practice-options", (data: unknown, cb: unknown) =>
-      withPracticeRoom(cb, (a) => {
-        const result = practiceOptionsSchema.safeParse(data);
-        if (!a.practice || !result.success)
-          return fail(cb, "Invalid practice options.");
-        a.practice = result.data;
-        a.nextPracticeZone = a.time + 1;
-        if (!a.practice.targetAttacks) {
-          const target = a.players[1];
-          target.lastInput = blankInput();
-          a.projectiles = a.projectiles.filter((p) => p.owner !== target.id);
-          a.zones = a.zones.filter((z) => z.owner !== target.id);
-        }
-        reply(cb, { ok: true });
-        broadcast(a);
-      }),
-    );
     socket.on("select", (data: unknown, cb: unknown) =>
       withRoomIn("select", cb, (a, id) => {
         const result = characterSchema.safeParse(data);
@@ -3695,83 +3598,16 @@ export function createArenaServer(
         broadcast(a);
       }),
     );
-    socket.on("raid-config", async (data: unknown, cb: unknown) => {
-      if (!requirePlayer(cb) || !allowed(10)) return;
-      const s = getSession(socket.id),
-        a = s && rooms.get(s.code);
-      if (
-        !(a instanceof RaidArena) ||
-        a.phase !== "lobby" ||
-        a.players[0]?.id !== s?.id
-      )
-        return fail(
-          cb,
-          "Only the raid host can change the challenge in the lobby.",
-        );
-      // Raids have one difficulty now (Peril 3); old clients may still ask,
-      // and send `daily: false` (Raid of the Day is retired: true is refused).
-      const result = z
-        .object({
-          peril: z.number().int().min(1).max(3),
-          daily: z.literal(false).optional(),
-        })
-        .strict()
-        .safeParse(data);
-      if (!result.success) return fail(cb, "Choose a valid raid challenge.");
-      a.configure(RAID.maxPeril);
-      for (const p of a.players) p.ready = false;
-      reply(cb, { ok: true });
-      broadcast(a);
+    registerRaidHandlers(socket, {
+      requirePlayer,
+      allowed,
+      reply,
+      fail,
+      getSession,
+      withRoom,
+      broadcast,
+      rooms,
     });
-    socket.on("raid-ping", (data: unknown, cb: unknown) =>
-      withRoom(
-        cb,
-        (a, id) => {
-          const kind = z
-            .object({
-              kind: z.enum(
-                Object.keys(RAID_PINGS) as ["stack", "revive", "bait"],
-              ),
-            })
-            .strict()
-            .safeParse(data);
-          if (!(a instanceof RaidArena) || !kind.success)
-            return fail(cb, "Pings are for raids.");
-          if (!a.ping(id, kind.data.kind))
-            return fail(cb, "Wait a moment before pinging again.");
-          reply(cb, { ok: true });
-          broadcast(a);
-        },
-        false,
-      ),
-    );
-    socket.on("raid-rune", (data: unknown, cb: unknown) =>
-      withRoom(
-        cb,
-        (a, id) => {
-          const result = z
-            .object({ rune: z.enum(DREAM_RUNES) })
-            .strict()
-            .safeParse(data);
-          if (
-            !(a instanceof RaidArena) ||
-            !result.success ||
-            !a.callRune(id, result.data.rune)
-          )
-            return fail(
-              cb,
-              "Only the awake Dreamer can call a rune. Wait a moment between calls.",
-            );
-          reply(cb, { ok: true });
-          broadcast(a);
-        },
-        false,
-      ),
-    );
-    // Boss practice was removed; an old cached client may still ask for it.
-    socket.on("raid-drill", (_data: unknown, cb: unknown) =>
-      fail(cb, "Boss practice is no longer available. Refresh the game."),
-    );
     socket.on("ready", (_data: unknown, cb: unknown) =>
       withRoomIn("ready", cb, (a, id) => {
         const p = a.players.find((p) => p.id === id)!;
