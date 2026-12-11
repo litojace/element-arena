@@ -101,7 +101,17 @@ describe("mergeLane", () => {
     // A pet in battle: drawn every frame beside its champion.
     ["apps/client/src/pets/pet-follow.ts", "battle"],
     ["apps/client/src/networking/client.ts", "battle"],
+    // Code moved out of main.ts keeps its lane (code-health plan, G1).
+    ["apps/client/src/battle/arena-scene.ts", "battle"],
+    ["apps/client/src/raid/raid-hud.ts", "battle"],
+    ["apps/client/src/spire/spire-floor.ts", "battle"],
+    ["apps/client/src/input/joystick.ts", "battle"],
+    ["apps/client/src/net/session-events.ts", "battle"],
     ["apps/server/src/simulation.ts", "game server"],
+    // And out of server.ts.
+    ["apps/server/src/room-phases.ts", "game server"],
+    ["apps/server/src/room-lifetimes.ts", "game server"],
+    ["apps/server/src/handlers/chat.ts", "game server"],
     ["packages/shared/src/index.ts", "shared rules"],
   ])("%s takes the full lane", (file, why) => {
     const r = mergeLane([file, "apps/client/src/screens/profile.ts"]);

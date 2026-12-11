@@ -1678,6 +1678,38 @@ export function createArenaServer(
   const raidSaves = new WeakMap<RaidArena, string>();
   /** The Shop skin a fighter is wearing for the champion in play. */
   const lookFor = (p: Fighter) => p.championLooks?.[p.character]?.skin ?? null;
+  /**
+   * Your win streak's flame (BOUNTY), read from the database for the room
+   * your connection sits in. Guests have none.
+   */
+  async function readStreak(socket: import("socket.io").Socket) {
+    const s = getSession(socket.id);
+    const arena = s && rooms.get(s.code);
+    const p = arena?.players.find((q) => q.id === s!.id);
+    if (!arena || !p || !socket.data.account || socket.data.account.guest)
+      return;
+    const n = Number(
+      await accounts.rpc(socket.data.accessToken, "arena_my_pvp_streak", {}),
+    );
+    if (getSession(socket.id) !== s) return;
+    const shown = Number.isFinite(n) && n >= BOUNTY.from ? n : undefined;
+    if (p.streak !== shown) {
+      p.streak = shown;
+      broadcast(arena);
+    }
+  }
+  /**
+   * A match in this room was saved: each player's streak moved with it. The
+   * client asks once a room, so a rematch in the same room kept the flame
+   * from before (a three-win streak that just lost still burned).
+   */
+  function readStreaks(arena: Arena) {
+    for (const session of sessions.values()) {
+      if (session.code !== arena.code || !session.socketId) continue;
+      const socket = io.sockets.sockets.get(session.socketId);
+      if (socket) void readStreak(socket).catch(() => {});
+    }
+  }
   function recordActivity(
     receipt: ActivityReceipt,
     done?: (saved: boolean) => void,
@@ -2094,6 +2126,7 @@ export function createArenaServer(
           if (arena.matchId !== matchId) return;
           arena.activityStatus = saved ? "saved" : "unavailable";
           broadcast(arena);
+          if (saved) readStreaks(arena);
         },
         arena,
       );
@@ -4237,24 +4270,8 @@ export function createArenaServer(
       const arena = s && rooms.get(s.code);
       const p = arena?.players.find((q) => q.id === s!.id);
       if (!arena || !p) return fail(cb, "Join a room first.");
-      if (!socket.data.account || socket.data.account.guest) {
-        reply(cb, { ok: true });
-        return;
-      }
       try {
-        const n = Number(
-          await accounts.rpc(
-            socket.data.accessToken,
-            "arena_my_pvp_streak",
-            {},
-          ),
-        );
-        if (getSession(socket.id) !== s) return;
-        const shown = Number.isFinite(n) && n >= BOUNTY.from ? n : undefined;
-        if (p.streak !== shown) {
-          p.streak = shown;
-          broadcast(arena);
-        }
+        await readStreak(socket);
         reply(cb, { ok: true });
       } catch {
         fail(cb, "Your streak couldn't be checked right now.");
@@ -4456,10 +4473,16 @@ export function createArenaServer(
             (s) => s.code === a.code && s.id === p.id,
           ),
         );
+        // A new pick: every seat chooses again. The last match's lock
+        // stayed on and the pick room showed you Locked with your old
+        // fighter, every other tile dead (owner, 10 Dec 2026).
         for (const p of a.players) {
           p.ready = false;
           p.out = false;
+          p.locked = undefined;
+          p.browse = undefined;
         }
+        a.lockOrder.clear();
         reply(cb, { ok: true });
         broadcast(a);
       }),

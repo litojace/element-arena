@@ -65,7 +65,14 @@ function over existing tables:
 - `arena_match_players` (migration 004): whose matches they are, the team
   and fighter, won or not.
 - `arena_matches`: the summary every player reported (rounds, everyone's
-  damage, knock-outs and combos).
+  damage, knock-outs and combos). Since 11 Dec 2026 each player also has
+  `skills`: `{ "<ability id>": [casts, hits] }`, a hit being any damage
+  that ability did to an enemy (a zone that ticks counts each tick). It is
+  for comparing people's hit rates with the bots' (`scripts/balance/`),
+  not shown in the game. Older matches have no `skills`, and the server
+  leaves it out of a summary that would pass `SUMMARY_BUDGET` (5,500 of the
+  database's 6,000 characters, as `jsonb` text: `jsonbLength` in
+  `apps/server/src/match-summary.ts`); a long Roulette can come near it.
 - `arena_rating_changes` (006): the rating before and after.
 - `arena_profiles`: everyone's current name and avatar. A deleted account
   (migration 109) is gone from there and shows as "Deleted player".

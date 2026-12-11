@@ -155,8 +155,8 @@ result's table. `CONTROLS=1` films the controls too.
    effects at once; to mend a broken master, record from a break before the
    gap and splice where the two agree frame for frame.
 
-3. **Sound** (`audio.spec.ts`): the game's music (its recordings), court ambience and
-   effects, played by the game's code into an OfflineAudioContext frame for
+3. **Sound** (`audio.spec.ts`): the game's music (its recordings) and its
+   effects (courts have no background sound, owner 10 Dec), played by the game's code into an OfflineAudioContext frame for
    frame (a few minutes), heard as the same seat (`PLAYER`, `followSeat` by
    default as the recording). Same `INTRO`, `BEAT`,
    `HOLD`; `TAIL` carries the music (the victory) on under the end

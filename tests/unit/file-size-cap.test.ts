@@ -1,0 +1,103 @@
+import { execSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+/*
+ * A cap on file growth (docs/code-health-plan.md, step G2 and section 6,
+ * "A cap on file growth"). The hub files may not grow past their ceiling:
+ * each is its size on main at #1173 (ef58afe9, 11 Dec), plus 200 lines so
+ * a bug fix is never blocked. A feature that needs room in one of them
+ * puts its code in a module and calls it. Each refactor step that moves
+ * code out lowers the ceiling by what it took out, in the same PR.
+ */
+const CAPS: Record<string, number> = {
+  "apps/client/src/main.ts": 12_886,
+  "apps/server/src/server.ts": 5_907,
+  "packages/shared/src/index.ts": 5_757,
+  "apps/server/src/simulation.ts": 5_005,
+  "apps/client/src/plaza/plaza-scene.ts": 8_032,
+};
+
+/**
+ * Flat `.ts` files directly in `apps/client/src`: new code goes in a folder
+ * (section 6, "Where new code goes"). This count may only fall: lower it
+ * when a file moves into a folder or goes.
+ */
+const FLAT_CLIENT_FILES = 314;
+
+/** A new file stays under this, unless it is art (below). */
+const NEW_FILE_LINES = 1_500;
+
+/**
+ * Pictures drawn in code (courts, skins, bosses' paint, effects): long by
+ * nature, one drawing per file, so the line limit doesn't apply.
+ */
+const isArt = (file: string) =>
+  /\/(courts|world-art|hub-art|skins|pets|art|animation|lobby-dens|frames)\//.test(
+    file,
+  ) ||
+  /(-art|-paint|-parts|-fx|-rig)\.ts$/.test(file) ||
+  /\/(boss-|skill-fx-)[^/]*$/.test(file);
+
+/**
+ * Code files already over the limit on 11 Dec (besides the capped hubs).
+ * This list may only shrink: a file that falls under the limit leaves it.
+ */
+const ALREADY_LONG = new Set([
+  "apps/client/src/accounts.ts",
+  "apps/client/src/creature-profile.ts",
+  "apps/client/src/lobby-screen.ts",
+  "apps/client/src/raid-emberwing-terrace.ts",
+  "apps/client/src/raid-grumble-pillars.ts",
+  "apps/client/src/raid-prismatail-atrium.ts",
+  "apps/client/src/screens/fitting-room-view.ts",
+  "apps/server/src/accounts.ts",
+  "apps/server/src/bot.ts",
+  "apps/server/src/plaza.ts",
+  "apps/server/src/raid.ts",
+  "apps/server/src/spire.ts",
+  "packages/shared/src/plaza.ts",
+  "packages/shared/src/raid.ts",
+  "packages/shared/src/shop.ts",
+  "packages/shared/src/spire.ts",
+]);
+
+const lines = (file: string) =>
+  readFileSync(file, "utf8").replace(/\n$/, "").split("\n").length;
+
+const sources = execSync("git ls-files 'apps/*.ts' 'packages/*.ts'", {
+  encoding: "utf8",
+})
+  .split("\n")
+  .filter((f) => f && !f.endsWith(".d.ts"));
+
+describe("file growth", () => {
+  it.each(Object.entries(CAPS))("%s stays under %i lines", (file, cap) => {
+    expect(lines(file)).toBeLessThanOrEqual(cap);
+  });
+
+  it("adds no flat files to apps/client/src", () => {
+    const flat = sources.filter((f) =>
+      /^apps\/client\/src\/[^/]+\.ts$/.test(f),
+    );
+    expect(flat.length).toBeLessThanOrEqual(FLAT_CLIENT_FILES);
+  });
+
+  it(`keeps new code files under ${NEW_FILE_LINES} lines`, () => {
+    const long = sources.filter(
+      (f) =>
+        !(f in CAPS) &&
+        !ALREADY_LONG.has(f) &&
+        !isArt(f) &&
+        lines(f) > NEW_FILE_LINES,
+    );
+    expect(long).toEqual([]);
+  });
+
+  it("lists only files that are still long", () => {
+    const short = [...ALREADY_LONG].filter(
+      (f) => !sources.includes(f) || lines(f) <= NEW_FILE_LINES,
+    );
+    expect(short).toEqual([]);
+  });
+});
