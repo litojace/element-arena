@@ -27,7 +27,12 @@ import { pathToFileURL } from "node:url";
 /** More files than this is too much to check by hand: FULL. */
 export const MAX_FAST_FILES = 25;
 
-/** Paths that need the full run, and why. First match names the reason. */
+/**
+ * Paths that need the full run, and why. First match names the reason.
+ * The folders code moves to out of main.ts and server.ts (battle/, raid/,
+ * spire/, input/, net/; the server's room-*.ts and handlers/) keep the lane
+ * the code had (docs/code-health-plan.md, step G1).
+ */
 export const FULL_RULES = [
   [
     /^supabase\/migrations\//,
@@ -56,11 +61,11 @@ export const FULL_RULES = [
     "the shared UI changes (every screen uses it)",
   ],
   [
-    /^apps\/client\/src\/(fx-|skill-|battle-|arena-|boss-|raid-|spire-battle|spire-court|stadium|graphics-|render-|renderer-|phaser-|networking\/|predict-|cast-prediction|follow-camera|touch-controls|controls|mobile-input|hud-dom|frame-cap|game-feel|champion-|creature-|fighter-art|fighter-prepaint|animation\/|art\/|pets\/pet-follow\.ts$|[^/]*-rig\.ts$|[^/]*attack-fx\.ts$|[^/]*-controls\.ts$)/,
+    /^apps\/client\/src\/(fx-|skill-|battle-|arena-|boss-|raid-|spire-battle|spire-court|stadium|graphics-|render-|renderer-|phaser-|networking\/|battle\/|raid\/|spire\/|input\/|net\/|predict-|cast-prediction|follow-camera|touch-controls|controls|mobile-input|hud-dom|frame-cap|game-feel|champion-|creature-|fighter-art|fighter-prepaint|animation\/|art\/|pets\/pet-follow\.ts$|[^/]*-rig\.ts$|[^/]*attack-fx\.ts$|[^/]*-controls\.ts$)/,
     "the battle changes (frame rate on older phones)",
   ],
   [
-    /^apps\/server\/src\/(simulation|server|tick-clock|bot|bot-lookahead|projectile-collision|raid|matchmaking|party|drain|spire)/,
+    /^apps\/server\/src\/(simulation|server|tick-clock|bot|bot-lookahead|projectile-collision|raid|matchmaking|party|drain|spire|room-|handlers\/)/,
     "the game server's battle or rooms change",
   ],
   [

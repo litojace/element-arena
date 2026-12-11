@@ -284,3 +284,41 @@ it("team chat: none in a 1v1, and a team change clears what was said", async () 
   const after = await emit(blue1, "chat-history", { channel: "team" });
   expect(JSON.stringify(after)).not.toMatch(/secret plan/);
 });
+
+it("back to the room after a match: both seats choose again, nobody is still locked", async () => {
+  const {
+    players: [a, b],
+    ids: [aId, bId],
+    arena,
+  } = await room("duel", 2);
+  expect((await emit(a, "select", "cindrake")).ok).toBe(true);
+  expect((await emit(b, "select", "tidefin")).ok).toBe(true);
+  await emit(a, "ready");
+  await emit(b, "ready");
+  expect(arena.phase).toBe("briefing");
+  // The match ends; the host takes the room back to its pick.
+  arena.phase = "finished";
+  expect((await emit(a, "lobby")).ok).toBe(true);
+  await settle();
+  expect(arena.phase).toBe("lobby");
+  for (const p of arena.players) {
+    expect(p.ready).toBe(false);
+    expect(p.locked).toBeFalsy();
+  }
+  expect(arena.lockOrder.size).toBe(0);
+  // What each side is sent: its own seat Choosing, the other's too.
+  for (const s of [a, b])
+    for (const id of [aId, bId]) {
+      expect(seat(s, id).locked).toBeFalsy();
+      expect(seat(s, id).ready).toBe(false);
+    }
+  // A new pick locks in as before, and the match starts again.
+  expect((await emit(a, "select", "mystowl")).ok).toBe(true);
+  await settle();
+  expect(seat(a, aId)).toMatchObject({ character: "mystowl", locked: true });
+  expect(seat(b, aId)).toMatchObject({ locked: true, veiled: true });
+  await emit(a, "ready");
+  await emit(b, "ready");
+  expect(arena.phase).toBe("briefing");
+  expect(arena.players.find((p) => p.id === aId)!.character).toBe("mystowl");
+});

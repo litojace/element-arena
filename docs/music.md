@@ -64,7 +64,7 @@ Going Home and coming back through the app switcher could leave every sound gone
 
 - **Going to the background** (the page hidden, `pagehide`): the context is suspended.
 - **Back in front** (the page shown, `focus`, `pageshow`): it is resumed, and 0.6 s later its clock must have moved. If it hasn't, the context is suspended and, 0.25 s later, resumed once more (what brings WebKit's back in bug 276016). Still stopped after that, the context is closed and **a new one is made**: the music and effects buses and the court's ambience again, the scene's song from its start. The decoded songs are kept (a buffer plays in any context), so nothing is fetched or decoded again and the memory stays as it was.
-- **An interruption while the game is in front** (a call, Siri, another app's sound): when the context leaves "running", it is resumed.
+- **An interruption while the game is in front** (a call, Siri, another app's sound): when the context leaves "running", it is resumed, but at most three times, 2 s apart, until the game is next shown; a tap or key always asks again. Answering every state change made thousands of resumes a second when WebKit kept bouncing a resumed context back to "interrupted" after the app switcher, each one audio-session work on its main thread, and the game all but froze (owner, 10 Dec, TestFlight e16e0fc; `audio-startup.test.ts` counted 2,002 resumes in 10 s before, 6 at most now).
 
 ### Loading and memory
 

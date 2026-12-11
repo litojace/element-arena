@@ -46,6 +46,10 @@ const RESULT_LATE_MS = 3000;
 const ALIVE_CHECK_MS = 600;
 /** Between suspending and resuming a context that came back stopped. */
 const ALIVE_KICK_MS = 250;
+/** Resumes a state change may ask for, after each return to the game. */
+const AUTO_RESUMES = 3;
+/** Between resumes asked by a state change. */
+const AUTO_RESUME_GAP_MS = 2000;
 /** The effects bus: a recipe peaking near 1 plays at this times the volume. */
 const SFX_GAIN = 0.52;
 /**
@@ -319,6 +323,7 @@ export class AudioManager {
   /** Back in front (the page shown again, or the iOS app's resume). */
   foreground() {
     if (document.hidden) return;
+    this.autoResumes = 0;
     this.unlock();
     if (this.wasHidden) this.checkAlive();
   }
@@ -347,7 +352,7 @@ export class AudioManager {
             /* Already suspended. */
           }
           await new Promise((done) => setTimeout(done, ALIVE_KICK_MS));
-          void ctx.resume().catch(() => {});
+          this.resumeContext(ctx, true);
           this.checkAlive(true);
         })();
         return;
@@ -377,6 +382,33 @@ export class AudioManager {
     void old?.close?.().catch(() => {});
     this.unlock();
   }
+  /** When a state change last asked the context to resume. */
+  private lastAutoResume = -Infinity;
+  /** Resumes asked on its own (a state change) since the game came back. */
+  private autoResumes = 0;
+  /**
+   * Ask the context to resume, a few times and spaced out. Each resume is
+   * audio-session work on WebKit's main thread, and an iPhone giving its
+   * audio back after the app switcher can bounce a resumed context straight
+   * back to "interrupted": answering every state change with a resume made
+   * thousands a second, and the game all but froze (owner, 10 Dec,
+   * TestFlight e16e0fc). A tap, a key or the game coming back asks every
+   * time (a browser lets audio start only in one, and they come at a
+   * player's pace); a state change asks at most AUTO_RESUMES times,
+   * AUTO_RESUME_GAP_MS apart, until the game is next shown.
+   */
+  private resumeContext(ctx: AudioContext, byPlayer: boolean) {
+    if (!byPlayer) {
+      const now = performance.now();
+      if (this.autoResumes >= AUTO_RESUMES) return;
+      if (now - this.lastAutoResume < AUTO_RESUME_GAP_MS) return;
+      this.autoResumes++;
+      this.lastAutoResume = now;
+    }
+    void ctx.resume().catch(() => {
+      /* Retry on a trusted gesture if autoplay is blocked. */
+    });
+  }
   unlock() {
     try {
       if (!this.context) {
@@ -391,16 +423,14 @@ export class AudioManager {
             ctx.state !== "running" &&
             ctx.state !== "closed"
           )
-            void ctx.resume().catch(() => {});
+            this.resumeContext(ctx, false);
         };
       }
     } catch {
       return;
     }
     if (this.context.state !== "running")
-      void this.context.resume().catch(() => {
-        /* Retry on a trusted gesture if autoplay is blocked. */
-      });
+      this.resumeContext(this.context, true);
     if (!this.musicBus) {
       this.musicBus = this.context.createGain();
       this.musicBus.gain.value = musicLevel(this.music) * MIX;

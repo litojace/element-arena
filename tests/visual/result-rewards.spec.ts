@@ -718,3 +718,27 @@ for (const [lang, width, height, words] of [
       await context.close();
     }
   });
+
+// The server saved the match, but its "economy-changed" never reached this
+// game (an iPhone that went to the background just then and came back on a
+// new connection). The result asks for the XP itself instead of saying
+// "Updating your XP…" for good (owner, 10 Dec 2026).
+test("saved, but the economy-changed was missed: the XP still arrives", async ({
+  browser,
+}) => {
+  const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
+  await prepare(page);
+  await openHub(page);
+  await finish(page, { won: true, rated: true });
+  // The server has the XP; no event says so.
+  await page.evaluate(() => {
+    const w = window as any;
+    w.__economyPatch = w.__after;
+  });
+  await expect(page.locator(".rw-pending")).toBeVisible();
+  await expect(page.locator('.rw-tile[data-rw="xp"]')).toBeVisible({
+    timeout: 12_000,
+  });
+  await expect(page.locator(".rw-pending")).toHaveCount(0);
+  await page.close();
+});
