@@ -118,8 +118,9 @@ export const PHASES_COMPLETE: [
 
 /**
  * Where each room handler may act, and what it says elsewhere (step S5).
- * `withRoom` checks this before the handler runs, so a handler no longer
- * writes its own phase guard. Each refusal is the handler's own words: the
+ * `withRoomIn` (server.ts) checks this before the handler runs, so a
+ * handler no longer writes its own phase guard. Each refusal is the
+ * handler's own words: the
  * other conditions it checks (a listed room, a 2v2 room, a valid fighter)
  * give the same message, so the order of the checks changes nothing a
  * player sees. `rematch` and `raid-config` keep their own checks (the
