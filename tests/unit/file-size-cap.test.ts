@@ -12,7 +12,7 @@ import { describe, expect, it } from "vitest";
  */
 const CAPS: Record<string, number> = {
   "apps/client/src/main.ts": 12_886,
-  "apps/server/src/server.ts": 5_351, // 5,907 less S4 (34), S7a (243), S7b (279)
+  "apps/server/src/server.ts": 4_952, // 5,907 less S4 (34), S7a (243), S7b (279), S7c (399)
   "packages/shared/src/index.ts": 5_757,
   "apps/server/src/simulation.ts": 5_005,
   "apps/client/src/plaza/plaza-scene.ts": 8_032,
