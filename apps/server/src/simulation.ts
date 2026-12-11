@@ -442,9 +442,22 @@ export class Arena {
   restoreChosen() {
     for (const p of this.players) {
       const picked = this.chosen.get(p.id);
-      if (picked) p.character = picked;
+      if (picked) this.wear(p, picked);
     }
     this.chosen.clear();
+  }
+  /**
+   * The mastery rings each player's records were checked for in this room,
+   * by fighter (server.ts "flair"). A ring belongs to its fighter: it comes
+   * off with another and back with that one. The game asks for a ring only
+   * when its own key changes, so a ring dropped here and never put back
+   * stayed off (after Roulette, or a look at a fighter with no tier).
+   */
+  flairs = new Map<string, Map<CharacterId, NonNullable<Fighter["flair"]>>>();
+  /** A player's fighter changes: with the ring that fighter has earned. */
+  wear(p: Fighter, character: CharacterId) {
+    p.character = character;
+    p.flair = this.flairs.get(p.id)?.get(character);
   }
   /** Party rules the host switched on (lobby only). */
   mutators = new Set<MutatorId>();
@@ -716,10 +729,11 @@ export class Arena {
     // Fighter roulette: a fresh random fighter for everyone each round.
     if (this.rule("random") && !this.practice)
       for (const p of this.players) {
-        p.character =
-          FIGHTER_IDS[Math.floor(this.random() * FIGHTER_IDS.length)];
+        this.wear(
+          p,
+          FIGHTER_IDS[Math.floor(this.random() * FIGHTER_IDS.length)],
+        );
         p.rites = [];
-        p.flair = undefined;
       }
     this.projectiles = [];
     this.zones = [];
