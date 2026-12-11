@@ -230,8 +230,8 @@ it("a Just us match pays as a match against people (no bots in it)", async () =>
   for (const s of everyone) await emit(s, "ready");
   arena.playTime = 60;
   finish(code);
-  // The receipt is filed when the finished state goes out.
-  server.broadcast(arena);
+  // The server's next tick files the receipt.
+  server.step();
   await expect.poll(() => receipts.length).toBeGreaterThan(0);
   const match = receipts.find((r) => r.kind === "match");
   expect(match.players).toHaveLength(2);
@@ -326,7 +326,7 @@ it("a party of three, Free-for-all with bots: one bot, and the match pays as a b
   expect(new Set(arena.players.map((p) => arena.teamOf(p))).size).toBe(4);
   arena.playTime = 60;
   finish(code);
-  server.broadcast(arena);
+  server.step();
   await expect.poll(() => receipts.length).toBeGreaterThan(0);
   const match = receipts.find((r) => r.kind === "match");
   for (const p of match.players) {

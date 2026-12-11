@@ -340,6 +340,16 @@ and lobby → briefing (`start()` and `resetRound()`):
   room; I found no sequence where your teammate sees the wrong fighter
   (they fall back to your locked fighter), but it should be cleared with
   the room's pick state on the client too.
+- **Known behaviour, decided (LEAD, 11 Dec): a bot match whose only player
+  timed out is not filed.** Found by S6: the forfeit closes the room, and
+  `expire()` saves nothing for it (`save = null`); leaving by the button is
+  filed once, `abandoned` (`detach()`). Timing out is mostly an accident
+  (the app in the background, lost signal: #1169, #1172), so it adds no
+  abandoned loss, streak or mission effect to a player who didn't choose to
+  quit, and in a bot match nobody else is owed a result (in PvP the dropped
+  seat's forfeit is filed: the other player is owed it). Pinned by
+  `tests/multiplayer/result-saves.test.ts`; don't change it without a new
+  decision.
 
 ## 5. The refactor sequence
 

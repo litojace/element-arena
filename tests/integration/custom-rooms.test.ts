@@ -402,7 +402,7 @@ it("custom rooms are unranked: their summary says so; a party's room and its mat
   const finish = async (code: string) => {
     const arena = server.rooms.get(code)!;
     arena.forfeit(arena.players[1].id);
-    server.broadcast(arena);
+    server.step();
     expect(arena.matchId).toBeTruthy();
     const owner = [...server.sessions.values()].find((x) => x.code === code)!;
     return server.ledger.forPlayer(arena.matchId!, owner.accountId)!;

@@ -41,21 +41,42 @@ export function startMatch(a: Arena) {
 }
 
 /**
+ * Saves what a room has reached, each result once: server.ts's
+ * `saveResults` (a finished match's summary, coins and missions; a raid
+ * clear; the Spire's floors). Passed in, since saving needs the server.
+ */
+export type SaveResults = (a: Arena) => void;
+
+/**
  * The match just ended. How it ended decides who is ready for a rematch,
  * and the two differ on purpose today (plan section 8, decision 2):
  * - `"played"` (the tick saw it end): bots are ready, people are not;
  * - `"forfeit"` (a seat expired and the other side won): nobody is.
  * Unifying them is a separate change, with its own test and reason.
+ *
+ * Then its result is saved (step S6), before the state that shows it is
+ * sent, so the first finished state already carries the match's id.
+ * `save` is null only where today nothing is saved: a forfeit that closes
+ * its room as it happens (server.ts, expire()).
  */
-export function onFinished(a: Arena, how: "played" | "forfeit") {
+export function enterFinished(
+  a: Arena,
+  how: "played" | "forfeit",
+  save: SaveResults | null,
+) {
   if (how === "played") for (const p of a.players) p.ready = a.bots.has(p.id);
   else for (const p of a.players) p.ready = false;
+  save?.(a);
 }
 
 /** A seat left for good and `winnerId`'s side takes the match. */
-export function forfeitMatch(a: Arena, winnerId: string) {
+export function forfeitMatch(
+  a: Arena,
+  winnerId: string,
+  save: SaveResults | null,
+) {
   a.forfeit(winnerId);
-  onFinished(a, "forfeit");
+  enterFinished(a, "forfeit", save);
 }
 
 /**
