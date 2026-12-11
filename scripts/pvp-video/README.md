@@ -237,3 +237,45 @@ result's table. `CONTROLS=1` films the controls too.
    `MUX=1` puts the sound on again and keeps the picture (after a new
    `audio.wav`). Instagram's own buttons cover the bottom ~320 px and the
    right edge: keep words between y 200 and 1600.
+
+## Spectator Reels: the whole court, no YOU (Reels 25 to 27)
+
+The Reels since 10 Dec are filmed as nobody (owner, 8 Dec: the camera
+followed one fighter, missed the others' fights, and the fighter marked
+YOU always won). The client plays a fifth, unseen player, knocked out and
+off the court (id `me`, the real `me` swapped to `p1`), so no fighter is
+YOU, and the recorder keeps it out of everything a viewer reads: the score
+badge (`hudOrder`), the "YOUR TEAM" and partner camera of a 2v2, the rite
+offer at a break, and the result's heading ("Kairo & Nova take the 2v2").
+Every patch to the served `main.ts` matches its code exactly and fails the
+recording when the code moves, never silently.
+
+```bash
+PW_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome \
+  ROUND=pvp-video/ffa.json OUT=pvp-video/ffa VIEW=phone SE=1 VIEWPORT=782x440 \
+  SPECTATE=1 WHOLE_COURT=1 INTRO=2.5 BEAT=1.2 HOLD=4 FPS=30 SCALE=2 STILLS=1 \
+  npx playwright test --config scripts/pvp-video/playwright.config.ts record.spec.ts --trace off
+LAST2=1 python3 scripts/pvp-video/reel.py pvp-video/ffa pvp-video/reel/ffa.mp4
+```
+
+- `SPECTATE=1`: the spectator above. `WHOLE_COURT=1` with it: no camera,
+  the whole court in view on every frame (the game's touch camera covers
+  the screen and cuts the court's foot; the recorder fits it whole
+  instead, `__promoContain`).
+- `SE=1 VIEWPORT=782x440`: a 16:9 phone held sideways with no insets. An
+  iPad cuts the court's sides and a Pro Max its foot; 16:9 shows it all.
+- `LAST2=1` on `reel.py` (owner, 10 Dec: "lúc chỉ còn 2 tướng cuối ... nên
+  zoom nhẹ vô"): the whole screen, until only two fighters stand in a
+  round that began with more (two in all in a 2v2). Then the window eases
+  in on them (a spring that settles in about 0.7 s, at most `LAST2_MAX`
+  1.6 times the whole screen, looking 0.5 s ahead so a blink or a dash
+  stays in), and back out over the last 0.7 s of play, so the round's card
+  shows whole. A two-left stretch under `LAST2_MIN` (2.2 s) stays wide.
+  `DRY_LAST2=1` prints how close it goes, its largest step and any
+  standing fighter outside the window (0 for Reels 26 and 27).
+- Cast with `cast-match.ts` as above. Reels 26 and 27: 200 matches a mode
+  (`CAST_SEED=101..104`), the best of each on a court the other doesn't
+  use.
+- Check before it goes out: every break and the result frame by frame,
+  the score badge through the whole match (two a side, no name cut), the
+  loudness (−14 LUFS), and the cover's font fallback.
