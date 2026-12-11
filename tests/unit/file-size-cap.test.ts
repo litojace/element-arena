@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 /*
  * A cap on file growth (docs/code-health-plan.md, step G2 and section 6,
  * "A cap on file growth"). The hub files may not grow past their ceiling:
- * each is its size once the PRs queued on 11 Dec merged, plus 200 lines so
+ * each is its size on main at #1173 (ef58afe9, 11 Dec), plus 200 lines so
  * a bug fix is never blocked. A feature that needs room in one of them
  * puts its code in a module and calls it. Each refactor step that moves
  * code out lowers the ceiling by what it took out, in the same PR.
@@ -23,7 +23,7 @@ const CAPS: Record<string, number> = {
  * (section 6, "Where new code goes"). This count may only fall: lower it
  * when a file moves into a folder or goes.
  */
-const FLAT_CLIENT_FILES = 315;
+const FLAT_CLIENT_FILES = 314;
 
 /** A new file stays under this, unless it is art (below). */
 const NEW_FILE_LINES = 1_500;
