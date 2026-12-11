@@ -4,6 +4,9 @@
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
+  // Built output (git-ignored, but ESLint doesn't read .gitignore): its
+  // copied disable comments name rules only the sources load.
+  { ignores: ["**/dist/**"] },
   {
     files: [
       "apps/client/src/**/*.ts",
