@@ -46,10 +46,10 @@ import { registerChatHandlers } from "./handlers/chat.js";
 import { registerPushHandlers } from "./handlers/push.js";
 import { registerPlazaHandlers } from "./handlers/plaza.js";
 import {
+  enterFinished,
   enterLobby,
   forfeitMatch,
   lockPick,
-  onFinished,
   pause,
   phaseRefusal,
   resume,
@@ -1899,12 +1899,17 @@ export function createArenaServer(
     }
   }
   /**
-   * Send a room to everyone in it. `periodic` is the tick's own send (step):
-   * in a room nobody is fighting in, it is skipped while nothing has changed
-   * (quietRoom). Every other caller has just changed something and sends.
+   * Save what a room has reached, each result once (docs/code-health-plan.md,
+   * step S6): the Spire's cleared floors, a raid's clear, and a finished
+   * match's summary with its coins and missions. Called where a result
+   * appears, before the state that shows it is sent: on entering finished
+   * (enterFinished, from the tick or a forfeit) and as the tick's result
+   * step (a Spire floor cleared mid-climb). It used to run inside
+   * broadcast(), so a send that never happened skipped a save. Each keeps
+   * its own guard against saving twice: `spire.pending` is emptied as it is
+   * saved, `raidSaves` holds the run saved, `matchId` the match filed.
    */
-  function broadcast(arena: Arena, periodic = false) {
-    const started = diagnostics.now();
+  function saveResults(arena: Arena) {
     // Wins and real attempts (not instant quits) are saved:
     // losses still count towards titles and tell us which attacks are unfair.
     if (isSpireArena(arena) && arena.spire.pending.length)
@@ -2108,6 +2113,14 @@ export function createArenaServer(
         arena,
       );
     }
+  }
+  /**
+   * Send a room to everyone in it. `periodic` is the tick's own send (step):
+   * in a room nobody is fighting in, it is skipped while nothing has changed
+   * (quietRoom). Every other caller has just changed something and sends.
+   */
+  function broadcast(arena: Arena, periodic = false) {
+    const started = diagnostics.now();
     let remaining = 0;
     if (arena.phase === "paused") {
       const deadlines = [...sessions.values()]
@@ -2369,7 +2382,12 @@ export function createArenaServer(
       arena.standIn(p.id);
     if (!standIn && !["lobby", "finished", "paused"].includes(arena.phase))
       pause(arena);
-    if (permanent) expire(session);
+    if (permanent) {
+      expire(session);
+      // Left by the button: a match the leave forfeited is saved even when
+      // its room closed with it (expire() leaves that to this).
+      saveResults(arena);
+    }
     broadcast(arena);
   }
   function expire(session: Session) {
@@ -2382,6 +2400,12 @@ export function createArenaServer(
     sessions.delete(session.token);
     if (session.socketId) socketSessions.delete(session.socketId);
     if (!arena) return;
+    // Nobody is left to send the room to: it closes after this. A match
+    // this forfeits is then not saved, as before S6, when saving rode on a
+    // send the closed room never got (leaving by the button still saves it:
+    // detach()). Saving it too is a separate decision.
+    const closing = ![...sessions.values()].some((s) => s.code === arena.code);
+    const save = closing ? null : saveResults;
     const other = arena.players.find((p) => p.id !== session.id);
     const leaver = arena.players.find((p) => p.id === session.id);
     if (
@@ -2407,13 +2431,13 @@ export function createArenaServer(
         arena.mode === "ffa"
           ? opponents.length <= 1
           : !partners.length && opponents.length > 0;
-      if (over && opponents.length) forfeitMatch(arena, opponents[0].id);
+      if (over && opponents.length) forfeitMatch(arena, opponents[0].id, save);
       else resume(arena);
-    } else if (arena.phase === "paused" && other) forfeitMatch(arena, other.id);
+    } else if (arena.phase === "paused" && other)
+      forfeitMatch(arena, other.id, save);
     else if (arena.phase === "lobby")
       arena.players = arena.players.filter((p) => p.id !== session.id);
-    if (![...sessions.values()].some((s) => s.code === arena.code))
-      dropRoom(arena);
+    if (closing) dropRoom(arena);
     else broadcast(arena);
   }
   /** Forget a room nobody is seated in; anyone watching is told why. */
@@ -4903,7 +4927,10 @@ export function createArenaServer(
         a.tick();
         if (before !== a.phase && a.phase === "finished")
           // Bots are always up for a rematch.
-          onFinished(a, "played");
+          enterFinished(a, "played", saveResults);
+        // The result step: a Spire floor cleared this tick (the climb goes
+        // on), saved before it is sent. Saves nothing already saved.
+        saveResults(a);
         if (before !== a.phase || castThisTick(a, serial)) broadcast(a);
         else if (ticks % Math.round(RULES.tick / RULES.snapshot) === 0)
           broadcast(a, true);

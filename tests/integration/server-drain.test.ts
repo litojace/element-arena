@@ -127,7 +127,7 @@ it("waits for the rewards of a match that just ended to save", async () => {
     .then((r) => ((drained = true), r));
   arena.winnerTeam = arena.teamOf(arena.players[0]);
   arena.phase = "finished";
-  server.broadcast(arena);
+  server.step();
   expect(receipts).toHaveLength(1);
   await new Promise((r) => setTimeout(r, 30));
   expect(drained).toBe(false);

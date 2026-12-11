@@ -50,7 +50,7 @@ function finish(code: string) {
   const arena = server.rooms.get(code)!;
   const me = arena.players.find((p) => !arena.bots.has(p.id))!;
   arena.forfeit(me.id);
-  server.broadcast(arena);
+  server.step();
   return arena;
 }
 beforeEach(async () => {

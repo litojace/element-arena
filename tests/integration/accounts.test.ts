@@ -883,7 +883,7 @@ it("files a finished match and reports the server's own summary for each player"
   arena.start();
   arena.phase = "playing";
   arena.forfeit(arena.players[0].id);
-  server.broadcast(arena);
+  server.step();
   const matchId = arena.snapshot().matchId!;
   expect(matchId).toMatch(/^[0-9a-f-]{36}$/);
   const calls: {
