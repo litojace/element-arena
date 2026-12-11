@@ -112,6 +112,10 @@ Until 26 Nov 2026 the defaults were 12% music (at a gain of 0.5) and 30% effects
 
 The music sits under the skills, as it did, but much less far under. The worst case found, a knockout you take every half second over the raid's busiest phase with both sliders full, peaks at −0.5 dBFS; at the default sliders, −2 dBFS.
 
+## Courts have no background sound
+
+No court has an ambience: no crowd, sea, forge or wind under a match, and no drum on a knockout (owner, 10 Dec, after hearing "a strange background sound" in matches: "bỏ hết mấy cái tiếng đó đi. Xoá luôn đừng bao giờ thêm lại nếu có design sân mới"). A match plays its recorded song and the effects, nothing under them. The synthesized ambience (`court-ambience.ts`, `audio.setAmbience`, `audio.cheer`) was deleted, and `tests/unit/no-court-ambience.test.ts` fails if it, or any sound keyed to the court, comes back. A new court is designed without one.
+
 ## Sound effects
 
 Effects are synthesized, not recorded (`sfx.ts`): a recipe is up to eight short layers, each a tone or filtered noise with its own pitch and filter sweep, and nothing downloads. Each sound costs a handful of Web Audio nodes, released when it ends.

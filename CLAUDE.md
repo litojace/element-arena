@@ -360,6 +360,15 @@ and check:
 Details: `docs/fashion-collections.md` ("The Legendary finish",
 "Legendary headwear and props", "A hat is worn: the side view first").
 
+## Courts have no background ambience
+
+Courts have no background sound (owner, 10 Dec: "bỏ hết mấy cái tiếng
+đó đi. Xoá luôn đừng bao giờ thêm lại nếu có design sân mới"): no crowd,
+sea, forge or wind bed and no knockout drum, on any court, new courts
+included. A match plays its recorded song and the sound effects only.
+`tests/unit/no-court-ambience.test.ts` fails if one comes back
+([docs/music.md](docs/music.md), "Courts have no background sound").
+
 ## Line weights
 
 Some art has a line-weight standard, set by the owner. Draw at the usual

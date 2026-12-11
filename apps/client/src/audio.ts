@@ -5,8 +5,6 @@ import {
   isResultTheme,
   type MusicTheme,
 } from "./music-files";
-import { CourtAmbience } from "./court-ambience";
-import type { CourtId } from "./arena-courts";
 import type { GameEvent } from "@arena/shared";
 import { playRecipe } from "./sfx";
 import type { CueId } from "./sfx-recipes";
@@ -93,9 +91,6 @@ export class AudioManager {
   private retry?: ReturnType<typeof setTimeout>;
   private autoStarted = false;
   private startupListeners?: AbortController;
-  private ambience?: CourtAmbience;
-  /** The court whose ambience should play (kept until audio can start). */
-  private wantAmbience: CourtId | null = null;
   start() {
     if (this.autoStarted) return;
     this.autoStarted = true;
@@ -167,28 +162,11 @@ export class AudioManager {
   get idle() {
     return this.music <= 0 || !this.context || !this.tracks.busy;
   }
-  /** Court ambience sits under the effects volume, quieter than the hits. */
-  private ambienceLevel() {
-    return document.hidden ? 0 : this.effects * 0.9;
-  }
-  /** Play a duel court's background sound, or none. */
-  setAmbience(id: CourtId | null) {
-    this.wantAmbience = id;
-    if (!this.context || !this.noise) return;
-    if (!id && !this.ambience) return;
-    this.ambience ??= new CourtAmbience(
-      this.context,
-      this.noise,
-      this.context.destination,
-    );
-    this.ambience.play(id, this.ambienceLevel());
-  }
-  /** A knockout on the Bamboo Dojo: its drum beats (court-ambience.ts). */
-  cheer() {
-    this.ambience?.cheer();
-  }
+  // Courts have no background sound (owner, 10 Dec: "bỏ hết mấy cái tiếng
+  // đó đi. Xoá luôn đừng bao giờ thêm lại nếu có design sân mới"): a match
+  // plays its recorded song and the effects, nothing under them
+  // (tests/unit/no-court-ambience.test.ts).
   private updateMusicGain() {
-    this.ambience?.setLevel(this.ambienceLevel());
     if (!this.context || !this.musicBus) return;
     this.musicBus.gain.setTargetAtTime(
       document.hidden ? 0 : musicLevel(this.music) * MIX,
@@ -300,7 +278,7 @@ export class AudioManager {
     source.start(t);
     return source;
   }
-  /** White noise for the effects and court ambience. */
+  /** White noise for the effects (sfx-recipes.ts) and the raid's cues. */
   private noise?: AudioBuffer;
   /**
    * The app went to the background since the audio was last seen running.
@@ -361,8 +339,8 @@ export class AudioManager {
     }, ALIVE_CHECK_MS);
   }
   /**
-   * A fresh audio context for one that came back dead: the buses, the
-   * effects and the court's ambience are made again on it, and the scene's
+   * A fresh audio context for one that came back dead: the buses and the
+   * effects are made again on it, and the scene's
    * song starts over. The decoded songs are kept (a buffer plays in any
    * context): nothing is fetched or decoded again.
    */
@@ -376,8 +354,6 @@ export class AudioManager {
     this.sfxVoices = 0;
     this.sfxLast.clear();
     this.lastRaidSound.clear();
-    this.ambience?.stop();
-    this.ambience = undefined;
     this.wasHidden = false;
     void old?.close?.().catch(() => {});
     this.unlock();
@@ -448,8 +424,6 @@ export class AudioManager {
       this.begin();
     }
     this.updateMusicGain();
-    if (this.wantAmbience && this.ambience?.id !== this.wantAmbience)
-      this.setAmbience(this.wantAmbience);
   }
   /** Sound effects: one bus on the effects volume, with a limiter. */
   private sfxBus?: GainNode;
@@ -610,7 +584,6 @@ export class AudioManager {
         this.resumeMusic();
       }
     } else {
-      this.ambience?.setLevel(this.ambienceLevel());
       if (this.sfxBus && this.context)
         this.sfxBus.gain.setTargetAtTime(
           value * SFX_GAIN,
