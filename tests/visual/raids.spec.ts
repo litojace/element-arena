@@ -1,5 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
-import { box, inside, openLobby, snap, openRaidHall } from "./helpers";
+import {
+  box,
+  inside,
+  openLobby,
+  snap,
+  openRaidHall,
+  settle as settleMotion,
+} from "./helpers";
 import { bossFraming } from "./raid-frames";
 import { clippedFrames } from "./ui-checks";
 import { RAID_REWARDS, raidPerksOf } from "../../packages/shared/src/raid";
@@ -409,6 +416,9 @@ for (const size of SIZES)
             .map((t) => t.textContent),
         ),
       ).toEqual([]);
+      // Measured where the opening ends: CI's slow renderer can still be
+      // scaling it in (the ✕ read 43.98 px on #1162's shard 30).
+      await settleMotion(page);
       const pb = (await preview.boundingBox())!;
       const left = inset?.left ?? 0,
         right = inset?.right ?? 0;

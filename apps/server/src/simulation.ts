@@ -484,6 +484,22 @@ export class Arena {
   get orbInterval() {
     return RULES.orbInterval / (this.rule("orbs") ? MUTATOR_RULES.orbsRate : 1);
   }
+  /**
+   * The next orbs: when they appear, which kind and where (read only; the
+   * bots plan by it, as players learn a court's rhythm). A spot that still
+   * holds an orb gets no new one.
+   */
+  orbsComing(): { at: number; kind: "heal" | "energy"; spots: Vec[] } {
+    const all = this.orbSpots();
+    return {
+      at: this.nextOrb,
+      kind: this.orbWave % 2 === 0 ? "heal" : "energy",
+      spots: (this.mode !== "duel"
+        ? [...all]
+        : [all[this.orbTurn % all.length]]
+      ).filter((s) => !this.orbs.some((o) => o.x === s.x && o.y === s.y)),
+    };
+  }
   /** Most players this room holds: 2 for a duel, 4 for 2v2 or free-for-all. */
   get size() {
     return MODE_SIZE[this.mode];

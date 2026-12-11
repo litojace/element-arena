@@ -6,6 +6,7 @@ import {
   blocked,
   currentObstacles,
   skillReady,
+  ULT_SLOT,
   COMBOS,
   hazardIn,
   inHazard,
@@ -230,6 +231,17 @@ interface Profile {
    * the race or its health is tight.
    */
   orbs?: "commit" | "trade" | "dash";
+  /**
+   * PvP only (owner, 10 Dec 2026: a bot nearly out kept charging in when it
+   * should have got away): low and behind, it backs off the way a skilled
+   * player does, brawlers too: to where a healing orb is about to appear,
+   * (2v2) out of a crowd toward its teammate, or (a brawler) out of reach while
+   * it is outgunned, behind cover from a shooter. It stays in to finish a
+   * rival, with a damaging ultimate ready, when it is winning the trade,
+   * and when it can't get away. Never for long: a bot that runs all round
+   * is worse than one that gambles (BotBrain.lowPlay).
+   */
+  disengage?: boolean;
 }
 /**
  * The skill revolution (docs/skill-revolution.md) recalibrated the duel daze
@@ -503,6 +515,7 @@ export const BOT_PROFILES: Record<BotDifficulty, Profile> = {
     expert: { ...RAID_BOT_PROFILES.hard.expert!, standQuakes: true },
     opening: [0.2, 0.35],
     orbs: "trade",
+    disengage: true,
   },
 };
 /**
@@ -536,6 +549,7 @@ export const EXPERT_PROFILE: Profile = {
   style: EXPERT_STYLE,
   opening: [0.15, 0.3],
   orbs: "dash",
+  disengage: true,
 };
 /** Every profile a BotBrain can use, the expert's included (balance scripts). */
 export const BALANCE_PROFILES: Record<BotLevel, Profile> = {
@@ -821,6 +835,27 @@ const OPENING_CLOSE = 320;
 const TRADE_WINDOW = 3;
 /** Seconds it keeps going for a healing orb once it chose to. */
 export const ORB_COMMIT = 1;
+/**
+ * Seconds before a healing orb appears that a low bot backs off to its spot
+ * (Profile.disengage): about as far ahead as a player watching the clock.
+ */
+const ORB_SOON = 4;
+/** Longest it backs off in one go to let its skills come back, or out of a crowd. */
+const BACK_OFF_MAX = 3;
+/** Shortest: once it turns away it doesn't turn back at the next hit. */
+const BACK_OFF_MIN = 0.8;
+/** Seconds after a back-off before the next (not for an orb): no running all round. */
+const BACK_OFF_REST = 4;
+/** A rival this close, and in sight, threatens it (px past its basic reach). */
+const THREAT_REACH = 220;
+/** A back-off: who it keeps away from, where it heads, why, and until when. */
+type BackOff = {
+  from: Fighter[];
+  goal?: Point;
+  why: "orb" | "wait" | "crowd";
+  since: number;
+  until: number;
+};
 /** Kinds of skill that carry the caster toward its target: not while it runs for an orb. */
 const CARRIES_IN = new Set<AbilityKind>([
   "rush",
@@ -889,6 +924,11 @@ export class BotBrain {
   private seenHit = 0;
   /** A healing orb it decided to go for, kept until `until` (ORB_COMMIT). */
   private orbRun?: { id: number; until: number; dash: boolean };
+  /** Backing off while low (Profile.disengage), and when it may again. */
+  private backOff?: BackOff;
+  private backOffNext = 0;
+  /** Why lowPlay last decided as it did (for scripts/balance/low-health.ts). */
+  lowWhy = "";
   /** Forget per-round memory (positions, judged shots) at a new round. */
   reset() {
     this.seen = [];
@@ -906,6 +946,8 @@ export class BotBrain {
     this.hitsOn = [];
     this.trail = [];
     this.unstickUntil = 0;
+    this.backOff = undefined;
+    this.backOffNext = 0;
   }
   /**
    * Still taking in the round ("read")? A person needs a moment to read the
@@ -1347,9 +1389,15 @@ export class BotBrain {
           }
         : target;
       if (pvp) this.checkStuck(arena, me, sight);
+      // Low and losing (Hard up): back off, brawlers too (lowPlay).
+      const backOff =
+        pvp && this.profile.disengage && !lapse
+          ? this.lowPlay(arena, me, enemy, { hpRatio, enemyRatio, dist, melee })
+          : undefined;
       this.plan = this.choosePath(arena, me, chase, melee, hpRatio, {
         kiting,
         retreating,
+        backOff,
       });
       // Closer to a useful orb than the opponent is: go and take it (healing
       // when hurt, energy when the ultimate is still charging). In PvP a
@@ -1361,7 +1409,7 @@ export class BotBrain {
         : arena.orbs
             .filter((o) =>
               o.kind === "energy"
-                ? (me.ult ?? 0) < RULES.ultMax * 0.7 && !retreating
+                ? (me.ult ?? 0) < RULES.ultMax * 0.7 && !retreating && !backOff
                 : hpRatio < 0.7,
             )
             .map((o) => ({ o, d: Math.hypot(o.x - me.x, o.y - me.y) }))
@@ -1411,11 +1459,12 @@ export class BotBrain {
               enemyRatio,
               enemyDisabled,
               threatened: !!threat || incoming || dist < 170,
-              running: !!this.orbRun,
+              running: !!this.orbRun || !!backOff,
             });
     }
-    // Off to a healing orb: no dashing in at the opponent on the way.
-    const running = pvp && !!this.orbRun;
+    // Off to a healing orb, or backing off: no dashing in at the opponent.
+    const backing = pvp && !this.orbRun ? this.backOff : undefined;
+    const running = pvp && (!!this.orbRun || !!backing);
     // ---- Movement.
     let { dx, dy } = this.plan;
     if (t < this.hesitateUntil) dx = dy = 0;
@@ -1561,8 +1610,8 @@ export class BotBrain {
       }
     // Expert: a dash to the healing orb when the race or its health is tight.
     if (
-      running &&
-      this.orbRun!.dash &&
+      pvp &&
+      this.orbRun?.dash &&
       !lapse &&
       !threat?.big &&
       !fleeWindup &&
@@ -1577,6 +1626,25 @@ export class BotBrain {
         input.dash = true;
       }
     }
+    // Backing off: dash clear of a rival closing in on it (or, with the
+    // dash spent, take a skill that moves it: see the attack below).
+    const closing =
+      !!backing &&
+      !lapse &&
+      !opening &&
+      !escaping &&
+      !fleeWindup &&
+      !threat?.big &&
+      backing.from.some((p) => {
+        const rx = me.x - p.x,
+          ry = me.y - p.y,
+          d = Math.hypot(rx, ry) || 1;
+        return (
+          d < arena.kit(p).basic.range + RULES.radius + 90 &&
+          (p.vx * rx + p.vy * ry) / d > 60
+        );
+      });
+    if (closing && t >= me.dashAt) input.dash = true;
     // Brawlers close the gap with a dash.
     if (
       !lapse &&
@@ -1770,6 +1838,29 @@ export class BotBrain {
     }
     // A lapse, or the opening's walk: nothing goes out yet.
     if (lapse || opening) return input;
+    // Backing off with a rival on it and the dash spent: a skill that
+    // carries it (blink, leap, surf, rush) goes the way it is backing off.
+    if (closing && !input.dash) {
+      const kit = arena.kit(me);
+      const slot = kit.skills.findIndex(
+        (a, i) =>
+          i < ULT_SLOT &&
+          skillReady(me, i, t) &&
+          (a.kind === "blink" ||
+            a.kind === "leap" ||
+            a.kind === "surf" ||
+            (a.kind === "rush" && !arena.has(me, "root"))),
+      );
+      const l = Math.hypot(input.dx, input.dy);
+      if (slot >= 0 && l > 0.5 && !me.charge && t >= me.recoveryUntil) {
+        const far = kit.skills[slot].range;
+        input.aimX = clamp(me.x + (input.dx / l) * far, 0, RULES.width);
+        input.aimY = clamp(me.y + (input.dy / l) * far, 0, RULES.height);
+        input.skill = slot;
+        this.wantSkill = -1;
+        return input;
+      }
+    }
     if (this.wantSkill >= 0 && skillReady(me, this.wantSkill, t)) {
       input.skill = this.wantSkill;
       this.wantSkill = -1;
@@ -1914,7 +2005,7 @@ export class BotBrain {
     target: { x: number; y: number },
     melee: boolean,
     hpRatio: number,
-    pvp: { kiting: number; retreating: boolean } = {
+    pvp: { kiting: number; retreating: boolean; backOff?: BackOff } = {
       kiting: 0,
       retreating: false,
     },
@@ -1931,9 +2022,19 @@ export class BotBrain {
     if (retreating && !melee) preferred += 110;
     // Backing straight off only when low; a brawler in reach is held off by
     // spacing, footwork out of corners and the dash (see think).
-    const away = !melee && retreating ? 0.6 : 0,
-      cornered = melee ? 0 : kiting + away;
-    const via = this.wayFor(arena, me, target);
+    const away = !melee && retreating ? 0.6 : 0;
+    // Backing off (lowPlay): away from its rivals and out of their sight,
+    // toward its goal if it has one, and never into a corner.
+    const backOff = pvp.backOff;
+    const goal =
+      backOff?.goal &&
+      Math.hypot(backOff.goal.x - me.x, backOff.goal.y - me.y) > 90
+        ? backOff.goal
+        : undefined;
+    const cornered = backOff ? 1 : melee ? 0 : kiting + away;
+    const via = backOff
+      ? goal && this.wayFor(arena, me, goal)
+      : this.wayFor(arena, me, target);
     let best = { dx: 0, dy: 0 },
       bestScore = -Infinity;
     for (let i = 0; i < 12; i++) {
@@ -1947,30 +2048,41 @@ export class BotBrain {
         blocked(me.x + dx * 30, me.y + dy * 30, RULES.radius)
       )
         continue;
-      const d = Math.hypot(target.x - x, target.y - y);
-      // Brawlers care most about closing in; shooters about range and sight.
-      const now = Math.hypot(target.x - me.x, target.y - me.y);
-      let score = via
-        ? // Walking around cover: head for the corner.
-          -Math.hypot(via.x - x, via.y - y) / 25
-        : (-Math.abs(d - preferred) / 60) * (melee ? (st.closeIn ?? 2.6) : 1);
-      if (arena.lineClear({ x, y }, target))
-        score += (melee ? 1 : 2.2) * (st.sight ?? 1);
-      // Circle the opponent instead of running straight at it.
-      const tx =
-          (target.x - me.x) /
-          (Math.hypot(target.x - me.x, target.y - me.y) || 1),
-        ty =
-          (target.y - me.y) /
-          (Math.hypot(target.x - me.x, target.y - me.y) || 1);
-      score +=
-        (dx * -ty + dy * tx) *
-        this.strafe *
-        (via ? 0.15 : melee && now > 180 ? 0.35 : 0.9) *
-        (st.circle ?? 1);
-      // Backing off: away from the opponent, and never into a corner where
-      // a brawler pins it.
-      if (away && now < preferred) score += away * 1.2 * (-dx * tx - dy * ty);
+      let score: number;
+      if (backOff)
+        score = this.backOffScore(
+          arena,
+          me,
+          { x, y },
+          backOff,
+          via ?? undefined,
+        );
+      else {
+        const d = Math.hypot(target.x - x, target.y - y);
+        // Brawlers care most about closing in; shooters about range and sight.
+        const now = Math.hypot(target.x - me.x, target.y - me.y);
+        score = via
+          ? // Walking around cover: head for the corner.
+            -Math.hypot(via.x - x, via.y - y) / 25
+          : (-Math.abs(d - preferred) / 60) * (melee ? (st.closeIn ?? 2.6) : 1);
+        if (arena.lineClear({ x, y }, target))
+          score += (melee ? 1 : 2.2) * (st.sight ?? 1);
+        // Circle the opponent instead of running straight at it.
+        const tx =
+            (target.x - me.x) /
+            (Math.hypot(target.x - me.x, target.y - me.y) || 1),
+          ty =
+            (target.y - me.y) /
+            (Math.hypot(target.x - me.x, target.y - me.y) || 1);
+        score +=
+          (dx * -ty + dy * tx) *
+          this.strafe *
+          (via ? 0.15 : melee && now > 180 ? 0.35 : 0.9) *
+          (st.circle ?? 1);
+        // Backing off: away from the opponent, and never into a corner where
+        // a brawler pins it.
+        if (away && now < preferred) score += away * 1.2 * (-dx * tx - dy * ty);
+      }
       if (cornered) {
         const cx = Math.min(x, RULES.width - x),
           cy = Math.min(y, RULES.height - y);
@@ -2012,6 +2124,39 @@ export class BotBrain {
       }
     }
     return best;
+  }
+  /**
+   * Backing off (lowPlay): how good a spot one step away is. Farther from
+   * each rival it backs off from, out of their sight, and nearer its goal
+   * (by the corner on its way round cover, if any).
+   */
+  private backOffScore(
+    arena: Arena,
+    me: Fighter,
+    spot: Point,
+    backOff: BackOff,
+    via: Point | undefined,
+  ) {
+    let score = 0;
+    for (const p of backOff.from) {
+      const now = Math.hypot(p.x - me.x, p.y - me.y);
+      score +=
+        clamp(Math.hypot(p.x - spot.x, p.y - spot.y) - now, -70, 70) / 35;
+      if (!arena.lineClear(p, spot)) score += 1.5;
+    }
+    const goal =
+      via ??
+      (backOff.goal &&
+      Math.hypot(backOff.goal.x - me.x, backOff.goal.y - me.y) > 90
+        ? backOff.goal
+        : undefined);
+    if (goal)
+      score +=
+        ((Math.hypot(goal.x - me.x, goal.y - me.y) -
+          Math.hypot(goal.x - spot.x, goal.y - spot.y)) /
+          35) *
+        1.5;
+    return score;
   }
   /** Returns a skill slot worth casting now, or -1. */
   private chooseSkill(
@@ -2480,6 +2625,247 @@ export class BotBrain {
       dash: dash && best.tight,
     };
     return best.orb;
+  }
+  /**
+   * PvP, Hard up (Profile.disengage): low on health, does it back off, and
+   * where to? A skilled player who is low and behind doesn't walk into the
+   * hit that ends the round. With a reason to, it backs off:
+   *
+   * - "orb": to where a healing orb is about to appear (ORB_SOON), if it
+   *   gets there well before its rivals and lives to (an orb already on
+   *   the court is healingOrb's);
+   * - "crowd" (2v2): out of a fight with two dangerous rivals or more,
+   *   toward its teammate;
+   * - "wait" (a brawler): out of reach while it is outgunned (its damaging
+   *   skills spent and the rival's ready, or the rival's ready hits would
+   *   finish it and its own would not finish the rival). Against a shooter
+   *   only to cover: in the open it would feed it free shots.
+   *
+   * It stays in to finish a rival within a hit or two, with a damaging
+   * ultimate ready, when it is not behind (on health, or in the trade), and
+   * when it can't get away from a brawler on it (turning its back would
+   * only give free hits). A back-off lasts BACK_OFF_MIN at least and
+   * BACK_OFF_MAX at most (an orb's, until it appears), and the next waits
+   * BACK_OFF_REST.
+   */
+  private lowPlay(
+    arena: Arena,
+    me: Fighter,
+    enemy: Fighter,
+    s: { hpRatio: number; enemyRatio: number; dist: number; melee: boolean },
+  ): BackOff | undefined {
+    const t = arena.time;
+    const line = this.styleOf(me).retreat ?? this.profile.retreat ?? 0;
+    const was = this.backOff;
+    const stop = (reason: string) => {
+      this.lowWhy = reason;
+      if (this.backOff && this.backOff.why !== "orb")
+        this.backOffNext = t + BACK_OFF_REST;
+      this.backOff = undefined;
+      return undefined;
+    };
+    // Healed (an orb, a heal), or not low.
+    if (s.hpRatio >= line + (was ? 0.1 : 0)) return stop("not low");
+    const share = (p: Fighter) => this.healthShare(arena, p);
+    const rivals = arena.players.filter(
+      (p) =>
+        p !== me && p.hp > 0 && !p.out && arena.teamOf(p) !== arena.teamOf(me),
+    );
+    const threats = rivals.filter((p) => {
+      const d = Math.hypot(p.x - me.x, p.y - me.y);
+      return (
+        d < Math.max(arena.kit(p).basic.range, 150) + THREAT_REACH &&
+        (d < 260 || arena.lineClear(p, me))
+      );
+    });
+    const kit = arena.kit(me);
+    // One or two hits finish its target: it stays in.
+    const best = Math.max(
+      kit.basic.damage * 2,
+      ...kit.skills.map((a, i) =>
+        i < ULT_SLOT && skillReady(me, i, t) ? a.damage * (a.count ?? 1) : 0,
+      ),
+    );
+    if (s.dist <= Math.max(kit.basic.range, 150) + 60 && enemy.hp <= best)
+      return stop("finish");
+    // A damaging ultimate ready: the gamble a player takes (chooseSkill
+    // casts it, low as it is).
+    const ult = kit.skills[ULT_SLOT];
+    if (ult && ult.damage > 0 && skillReady(me, ULT_SLOT, t) && s.dist < 500)
+      return stop("ultimate");
+    // Can't get away: a brawler on it that it doesn't outrun. Turning its
+    // back would only give the brawler free hits, unless it is quicker on
+    // its feet or can dash clear with the brawler's own dash spent.
+    if (
+      threats.some((p) => {
+        const b = arena.kit(p).basic;
+        return (
+          (b.kind === "melee" || b.kind === "cone") &&
+          Math.hypot(p.x - me.x, p.y - me.y) < b.range + RULES.radius + 120 &&
+          CHARACTERS[me.character].speed <
+            CHARACTERS[p.character].speed * 1.08 &&
+          !(t >= me.dashAt && t < p.dashAt - 0.5)
+        );
+      })
+    )
+      return stop("can't get away");
+    // A crowd (2v2): two rivals or more about it that are a danger to it
+    // (no lower than it, or hitting it lately); it falls back to its
+    // teammate. Not in free-for-all, where everyone is a rival: leaving
+    // every crowd there sank the brawlers (24.0 -> 21.3% of the wins).
+    const hitBy = new Set(
+      this.hitsOn.filter((h) => h.t > t - 2).map((h) => h.src),
+    );
+    const crowd =
+      arena.mode === "teams" &&
+      threats.filter((p) => share(p) >= s.hpRatio || hitBy.has(p.id)).length >=
+        2;
+    // A back-off under way runs its course: BACK_OFF_MIN at least, then
+    // until its time is up or its reason is gone.
+    if (was && t < was.until) {
+      const gone =
+        was.why === "wait"
+          ? !this.outgunned(arena, me, enemy)
+          : was.why === "crowd" && !crowd;
+      if (gone && t >= was.since + BACK_OFF_MIN) return stop("reason gone");
+      this.lowWhy = `back off: ${was.why}`;
+      return (this.backOff = {
+        ...was,
+        from: threats.length ? threats : was.from,
+      });
+    }
+    if (was) stop("time up");
+    // Behind: on health (against the healthiest rival about), or losing the
+    // trade (damage flowing both ways, as healingOrb reads it). Not when
+    // winning the trade.
+    const hurt = this.rate(this.hurt, t),
+      dealt = this.rate(this.dealt, t);
+    const mine = me.hp / Math.max(hurt, 0.5),
+      theirs = enemy.hp / Math.max(dealt, 0.5);
+    const top = Math.max(s.enemyRatio, ...threats.map(share));
+    const losing = hurt > 1 && dealt > 1 && mine < theirs * 0.85;
+    const winning = dealt > 1 && theirs < mine * 0.8;
+    if (!crowd && (winning || !(losing || top > s.hpRatio + 0.1))) {
+      this.lowWhy = winning ? "winning" : "not behind";
+      return;
+    }
+    // Why it backs off, and where to.
+    let why: BackOff["why"] | undefined, goal: Point | undefined;
+    let until = t + BACK_OFF_MAX;
+    // A healing orb about to appear, at a spot it reaches well before its
+    // rivals and lives to reach at the damage it is taking.
+    const soon = arena.orbsComing();
+    const full = maxHealth(me.character, arena.mode, arena.players.length);
+    if (soon.kind === "heal" && soon.at - t < ORB_SOON)
+      for (const spot of soon.spots) {
+        const d = Math.hypot(spot.x - me.x, spot.y - me.y);
+        const walk = Math.max(d / CHARACTERS[me.character].speed, soon.at - t);
+        if (
+          rivals.every(
+            (p) => Math.hypot(spot.x - p.x, spot.y - p.y) > d + 40,
+          ) &&
+          me.hp - hurt * walk * 0.9 > full * 0.06 &&
+          (!goal || d < Math.hypot(goal.x - me.x, goal.y - me.y))
+        ) {
+          why = "orb";
+          goal = spot;
+          until = soon.at + 0.5;
+        }
+      }
+    // A crowd in 2v2 needs no rest: falling back to the teammate again is
+    // never running all round (the rest left 17% of the bots knocked out
+    // while low waiting it out).
+    if (
+      !why &&
+      threats.length &&
+      (t >= this.backOffNext || (crowd && arena.mode === "teams"))
+    ) {
+      if (crowd) {
+        why = "crowd";
+        // 2v2: back to its teammate.
+        const mate = arena.players.find(
+          (p) =>
+            p !== me &&
+            p.hp > 0 &&
+            !p.out &&
+            arena.teamOf(p) === arena.teamOf(me),
+        );
+        if (mate) goal = mate;
+      }
+      // A brawler outgunned for now: away until that changes. (A shooter
+      // already keeps its distance when low: `retreating`. Waiting out a
+      // slow brawler as well sank Wombolder 51.5 -> 41.9% on Expert, 16 games
+      // a pairing.)
+      else if (s.melee && this.outgunned(arena, me, enemy)) why = "wait";
+    }
+    if (!why) {
+      this.lowWhy = t < this.backOffNext ? "resting" : "no reason";
+      return;
+    }
+    // Waiting out a shooter takes cover: in the open it only feeds it
+    // free shots.
+    if (
+      why === "wait" &&
+      threats.some((p) => {
+        const k = arena.kit(p).basic.kind;
+        return k !== "melee" && k !== "cone";
+      }) &&
+      !this.coverNear(arena, me, threats)
+    ) {
+      this.lowWhy = "no cover";
+      return;
+    }
+    this.lowWhy = `back off: ${why}`;
+    return (this.backOff = { from: threats, goal, why, since: t, until });
+  }
+  /**
+   * Outgunned for the moment: its damaging skills are all spent and the
+   * rival has one ready (each basic hit it lands brings them back sooner),
+   * or the rival's hits ready now would finish it and its own would not
+   * finish the rival. A player steps out of reach until that changes.
+   */
+  private outgunned(arena: Arena, me: Fighter, enemy: Fighter) {
+    if (this.waiting(arena, me) && !this.waiting(arena, enemy)) return true;
+    const t = arena.time;
+    const burst = (p: Fighter) => {
+      const kit = arena.kit(p);
+      let best = 0;
+      kit.skills.forEach((a, i) => {
+        if (i < ULT_SLOT && skillReady(p, i, t))
+          best = Math.max(best, a.damage * (a.count ?? 1));
+      });
+      const ult = kit.skills[ULT_SLOT];
+      return (
+        kit.basic.damage * 2 +
+        best +
+        (ult && skillReady(p, ULT_SLOT, t) ? ult.damage * (ult.count ?? 1) : 0)
+      );
+    };
+    return burst(enemy) >= me.hp && burst(me) < enemy.hp;
+  }
+  /** No damaging skill ready (the ultimate aside). */
+  private waiting(arena: Arena, p: Fighter) {
+    return !arena
+      .kit(p)
+      .skills.some(
+        (a, i) => i < ULT_SLOT && a.damage > 0 && skillReady(p, i, arena.time),
+      );
+  }
+  /** A spot a short walk away that none of `from` can see. */
+  private coverNear(arena: Arena, me: Fighter, from: Fighter[]) {
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      for (const r of [110, 190]) {
+        const spot = { x: me.x + Math.cos(a) * r, y: me.y + Math.sin(a) * r };
+        if (
+          !blocked(spot.x, spot.y, RULES.radius) &&
+          arena.lineClear(me, spot) &&
+          from.every((p) => !arena.lineClear(p, spot))
+        )
+          return true;
+      }
+    }
+    return false;
   }
   /** Health left, as a share of the most this fighter can have. */
   private healthShare(arena: Arena, p: Fighter) {
