@@ -48,7 +48,9 @@ import {
   lockPick,
   onFinished,
   pause,
+  phaseRefusal,
   resume,
+  type RoomEvent,
   startMatch,
   unlockClashes,
 } from "./room-phases.js";
@@ -3539,13 +3541,13 @@ export function createArenaServer(
     });
     /** The host of a listed room removes a player from it (lobby only). */
     socket.on("room-kick", (data: unknown, cb: unknown) =>
-      withRoom(cb, (a, id) => {
+      withRoomIn("room-kick", cb, (a, id) => {
         const target =
           data && typeof data === "object"
             ? (data as { playerId?: unknown }).playerId
             : undefined;
         const listing = listings.get(a);
-        if (!listing || a.phase !== "lobby")
+        if (!listing)
           return fail(cb, "Players can only be removed before the match.");
         if (a.players[0]?.id !== id)
           return fail(cb, "Only the room host can remove players.");
@@ -3570,8 +3572,8 @@ export function createArenaServer(
      * from then on, as when a search fills with bots.
      */
     socket.on("room-bots", (_data: unknown, cb: unknown) =>
-      withRoom(cb, (a, id) => {
-        if (!listings.has(a) || a.phase !== "lobby" || a.mode === "duel")
+      withRoomIn("room-bots", cb, (a, id) => {
+        if (!listings.has(a) || a.mode === "duel")
           return fail(cb, "Bots can fill a listed 2v2 or Free-for-all room.");
         if (a.players[0]?.id !== id)
           return fail(cb, "Only the room host can add bots.");
@@ -3710,6 +3712,26 @@ export function createArenaServer(
       if (!s || !a) return fail(cb, "Join a room first.");
       action(a, s.id);
     };
+    /**
+     * A room handler that acts only in the phases room-phases.ts allows it
+     * (HANDLER_PHASES): anywhere else it is refused, in its own words,
+     * before it runs.
+     */
+    const withRoomIn = (
+      event: RoomEvent,
+      cb: unknown,
+      action: (arena: Arena, id: string) => void,
+      rateLimited = true,
+    ) =>
+      withRoom(
+        cb,
+        (a, id) => {
+          const refused = phaseRefusal(a, event);
+          if (refused) return fail(cb, refused);
+          action(a, id);
+        },
+        rateLimited,
+      );
     socket.on("practice", async (data: unknown, cb: unknown) => {
       if (!ownsConnection(socket)) return;
       stopWatching();
@@ -3981,6 +4003,7 @@ export function createArenaServer(
     const withPracticeRoom = async (
       cb: unknown,
       action: (a: Arena, id: string) => void,
+      event?: RoomEvent,
     ) => {
       if (!allowed() || !practiceChecks.take(""))
         return fail(cb, "Too many requests.");
@@ -3990,33 +4013,42 @@ export function createArenaServer(
           socket.data.accessToken,
           false,
         );
-        withRoom(cb, action, false);
+        if (event) withRoomIn(event, cb, action, false);
+        else withRoom(cb, action, false);
       } catch (error) {
         fail(cb, error instanceof Error ? error.message : "Sign in required.");
       }
     };
     socket.on("practice-character", (data: unknown, cb: unknown) =>
-      withPracticeRoom(cb, (a, id) => {
-        const result = characterSchema.safeParse(data);
-        if (!a.practice || !result.success || a.phase === "paused")
-          return fail(
-            cb,
-            "Character changes are available only in active solo practice.",
-          );
-        a.players.find((p) => p.id === id)!.character = result.data;
-        a.resetPractice();
-        reply(cb, { ok: true });
-        broadcast(a);
-      }),
+      withPracticeRoom(
+        cb,
+        (a, id) => {
+          const result = characterSchema.safeParse(data);
+          if (!a.practice || !result.success)
+            return fail(
+              cb,
+              "Character changes are available only in active solo practice.",
+            );
+          a.players.find((p) => p.id === id)!.character = result.data;
+          a.resetPractice();
+          reply(cb, { ok: true });
+          broadcast(a);
+        },
+        "practice-character",
+      ),
     );
     socket.on("practice-reset", (_data: unknown, cb: unknown) =>
-      withPracticeRoom(cb, (a) => {
-        if (!a.practice || a.phase === "paused")
-          return fail(cb, "Reset is available only in active solo practice.");
-        a.resetPractice();
-        reply(cb, { ok: true });
-        broadcast(a);
-      }),
+      withPracticeRoom(
+        cb,
+        (a) => {
+          if (!a.practice)
+            return fail(cb, "Reset is available only in active solo practice.");
+          a.resetPractice();
+          reply(cb, { ok: true });
+          broadcast(a);
+        },
+        "practice-reset",
+      ),
     );
     socket.on("practice-options", (data: unknown, cb: unknown) =>
       withPracticeRoom(cb, (a) => {
@@ -4036,9 +4068,9 @@ export function createArenaServer(
       }),
     );
     socket.on("select", (data: unknown, cb: unknown) =>
-      withRoom(cb, (a, id) => {
+      withRoomIn("select", cb, (a, id) => {
         const result = characterSchema.safeParse(data);
-        if (a.phase !== "lobby" || !result.success)
+        if (!result.success)
           return fail(cb, "Character selection is unavailable.");
         const p = a.players.find((p) => p.id === id)!;
         const taken = takenBy(a, p, result.data);
@@ -4062,9 +4094,9 @@ export function createArenaServer(
     // PvP lobby: the fighter you're looking at, for your teammate (enemies
     // never get it). Elsewhere (a raid room) it is the pick itself.
     socket.on("browse", (data: unknown, cb: unknown) =>
-      withRoom(cb, (a, id) => {
+      withRoomIn("browse", cb, (a, id) => {
         const result = characterSchema.safeParse(data);
-        if (a.phase !== "lobby" || !result.success)
+        if (!result.success)
           return fail(cb, "Character selection is unavailable.");
         const p = a.players.find((p) => p.id === id)!;
         if (!picksHidden(a)) {
@@ -4156,9 +4188,7 @@ export function createArenaServer(
       fail(cb, "Boss practice is no longer available. Refresh the game."),
     );
     socket.on("ready", (_data: unknown, cb: unknown) =>
-      withRoom(cb, (a, id) => {
-        if (a.phase !== "lobby")
-          return fail(cb, "The match has already started.");
+      withRoomIn("ready", cb, (a, id) => {
         const p = a.players.find((p) => p.id === id)!;
         if (!p.ready && updating(cb)) return;
         // Ready locks in the fighter on show (a pick that was never locked).
@@ -4203,9 +4233,9 @@ export function createArenaServer(
     );
     // 2v2 lobby: move to the other team when it has a free slot.
     socket.on("team", (data: unknown, cb: unknown) =>
-      withRoom(cb, (a, id) => {
+      withRoomIn("team", cb, (a, id) => {
         const result = teamSchema.safeParse(data);
-        if (a.mode !== "teams" || a.phase !== "lobby" || !result.success)
+        if (a.mode !== "teams" || !result.success)
           return fail(cb, "Teams can only be changed in a 2v2 lobby.");
         const team = result.data.team;
         const p = a.players.find((p) => p.id === id)!;
@@ -4224,8 +4254,8 @@ export function createArenaServer(
     );
     // The host (first player in the room) can deal random, even teams.
     socket.on("shuffle", (_data: unknown, cb: unknown) =>
-      withRoom(cb, (a, id) => {
-        if (a.mode !== "teams" || a.phase !== "lobby")
+      withRoomIn("shuffle", cb, (a, id) => {
+        if (a.mode !== "teams")
           return fail(cb, "Teams can only be shuffled in a 2v2 lobby.");
         if (a.players[0]?.id !== id)
           return fail(cb, "Only the room host can shuffle teams.");
@@ -4438,8 +4468,7 @@ export function createArenaServer(
       }),
     );
     socket.on("lobby", (_data: unknown, cb: unknown) =>
-      withRoom(cb, (a) => {
-        if (a.phase !== "finished") return fail(cb, "Finish the match first.");
+      withRoomIn("lobby", cb, (a) => {
         // Raid stand-ins hand back their seats in the lobby.
         if (a instanceof RaidArena)
           for (const id of [...(a.raid.standIns ?? [])]) a.release(id);

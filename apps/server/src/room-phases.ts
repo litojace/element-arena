@@ -99,3 +99,65 @@ export function unlockClashes(a: Arena) {
     a.lockOrder.delete(p.id);
   }
 }
+
+/** Every phase, in order. Fails to compile if `Phase` gains one missing here. */
+export const PHASES = [
+  "lobby",
+  "briefing",
+  "countdown",
+  "playing",
+  "intermission",
+  "paused",
+  "finished",
+] as const satisfies readonly Phase[];
+export const PHASES_COMPLETE: [
+  Exclude<Phase, (typeof PHASES)[number]>,
+] extends [never]
+  ? true
+  : never = true;
+
+/**
+ * Where each room handler may act, and what it says elsewhere (step S5).
+ * `withRoom` checks this before the handler runs, so a handler no longer
+ * writes its own phase guard. Each refusal is the handler's own words: the
+ * other conditions it checks (a listed room, a 2v2 room, a valid fighter)
+ * give the same message, so the order of the checks changes nothing a
+ * player sees. `rematch` and `raid-config` keep their own checks (the
+ * first answers by room type, after other checks; the second doesn't go
+ * through `withRoom`).
+ */
+export const HANDLER_PHASES = {
+  "room-kick": {
+    in: ["lobby"],
+    message: "Players can only be removed before the match.",
+  },
+  "room-bots": {
+    in: ["lobby"],
+    message: "Bots can fill a listed 2v2 or Free-for-all room.",
+  },
+  select: { in: ["lobby"], message: "Character selection is unavailable." },
+  browse: { in: ["lobby"], message: "Character selection is unavailable." },
+  ready: { in: ["lobby"], message: "The match has already started." },
+  team: { in: ["lobby"], message: "Teams can only be changed in a 2v2 lobby." },
+  shuffle: {
+    in: ["lobby"],
+    message: "Teams can only be shuffled in a 2v2 lobby.",
+  },
+  lobby: { in: ["finished"], message: "Finish the match first." },
+  "practice-character": {
+    in: PHASES.filter((p) => p !== "paused"),
+    message: "Character changes are available only in active solo practice.",
+  },
+  "practice-reset": {
+    in: PHASES.filter((p) => p !== "paused"),
+    message: "Reset is available only in active solo practice.",
+  },
+} satisfies Record<string, { in: readonly Phase[]; message: string }>;
+
+export type RoomEvent = keyof typeof HANDLER_PHASES;
+
+/** Why `event` is refused in `a`'s phase, or undefined when it may act. */
+export function phaseRefusal(a: Arena, event: RoomEvent): string | undefined {
+  const rule: { in: readonly Phase[]; message: string } = HANDLER_PHASES[event];
+  return rule.in.includes(a.phase) ? undefined : rule.message;
+}

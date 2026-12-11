@@ -7,6 +7,9 @@ import {
   type Lifetime,
 } from "../../apps/server/src/room-lifetimes";
 import {
+  HANDLER_PHASES,
+  PHASES,
+  phaseRefusal,
   enterLobby,
   forfeitMatch,
   lockPick,
@@ -215,5 +218,26 @@ describe("room phases", () => {
       ),
     ];
     expect(left).toEqual([]);
+  });
+
+  it("refuses a handler outside its phases with its own words (the handler table)", () => {
+    const a = room();
+    a.phase = "playing";
+    expect(phaseRefusal(a, "ready")).toBe("The match has already started.");
+    a.phase = "lobby";
+    expect(phaseRefusal(a, "ready")).toBeUndefined();
+    expect(phaseRefusal(a, "lobby")).toBe("Finish the match first.");
+    a.phase = "paused";
+    expect(phaseRefusal(a, "practice-reset")).toBe(
+      "Reset is available only in active solo practice.",
+    );
+    // Every rule names real phases and has words to refuse with.
+    for (const rule of Object.values(HANDLER_PHASES)) {
+      expect(rule.in.length).toBeGreaterThan(0);
+      expect(
+        rule.in.every((p) => (PHASES as readonly string[]).includes(p)),
+      ).toBe(true);
+      expect(rule.message.length).toBeGreaterThan(10);
+    }
   });
 });
