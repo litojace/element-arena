@@ -356,6 +356,9 @@ Auralynx (8 on main; 16 games, seed 5000).
 at the next hit) and 3 s at most (an orb's, until the orb appears), ends
 when its reason is gone, when it is healed 10 points over its line, or
 when the rival is no longer ahead; the next (not for an orb) waits 4 s.
+In 2v2, falling back to the teammate again needs no wait: the rest left
+17% of the bots knocked out while low waiting it out, and without it
+Hard 2v2's "charged" (below) fell 70.8 -> 67.9%.
 
 **Tried and left out: shooters waiting out a brawler too.** Shooters
 already keep their distance when low (`retreating`). Letting them "wait"
@@ -381,7 +384,7 @@ measured in a worktree the same way). No match was undecided.
 | Expert duels, seed 91000                        | 35.0 – 60.3% (sd 5.6) | 36.0 – 58.7% (sd 5.4) |
 | Hard duels, seed 5000                           | 44.0 – 55.8% (sd 3.6) | 44.5 – 57.2% (sd 3.4) |
 | Hard duels, seed 91000                          | 43.3 – 57.7% (sd 3.7) | 43.4 – 58.6% (sd 3.7) |
-| 2v2 (fair 50%), RMS                             | 45.4 – 53.8%, 2.0     | 46.9 – 53.9%, 2.0     |
+| 2v2 (fair 50%), RMS                             | 45.4 – 53.8%, 2.0     | 46.9 – 54.4%, 1.9     |
 | Free-for-all (fair 25%), RMS, seeds 8101 + 8202 | 21.2 – 30.8%, 2.45    | 20.7 – 30.7%, 2.71    |
 | Round, Expert duels (seeds 5000 / 91000)        | 18.63 / 18.54 s       | 19.02 / 18.93 s       |
 | Round, Hard duels (seeds 5000 / 91000)          | 18.14 / 18.09 s       | 18.50 / 18.42 s       |
@@ -407,17 +410,34 @@ again or was healed or won.
 |                     | Charged: main -> here | Back: main -> here | Brawlers back | Round          |
 | ------------------- | --------------------- | ------------------ | ------------- | -------------- |
 | Hard duel           | 52.2 -> 50.6%         | 10.3 -> 13.4%      | 3.6 -> 8.1%   | 18.4 -> 18.6 s |
-| Hard 2v2            | 73.9 -> 70.8%         | 7.1 -> 8.2%        | 3.2 -> 6.2%   | 21.9 -> 22.1 s |
+| Hard 2v2            | 73.9 -> 67.9%         | 7.1 -> 10.5%       | 3.2 -> 6.9%   | 21.9 -> 22.7 s |
 | Hard free-for-all   | 70.8 -> 70.3%         | 10.9 -> 11.6%      | 9.9 -> 11.3%  | 20.4 -> 20.4 s |
 | Expert duel         | 50.1 -> 48.0%         | 13.2 -> 16.5%      | 2.8 -> 5.4%   | 29.0 -> 29.3 s |
-| Expert 2v2          | 71.2 -> 66.9%         | 7.5 -> 11.6%       | 4.0 -> 7.5%   | 27.3 -> 30.0 s |
+| Expert 2v2          | 71.2 -> 67.4%         | 7.5 -> 11.1%       | 4.0 -> 7.3%   | 27.3 -> 28.1 s |
 | Expert free-for-all | 71.1 -> 70.6%         | 11.5 -> 13.0%      | 10.7 -> 12.9% | 26.5 -> 26.9 s |
 
 In a duel without health coming back someone is knocked out every round,
 so "charged" can't fall far: the change is in how the loser goes out.
 Brawlers that get clear and come back about double in duels and 2v2. In
-free-for-all it barely moves, as the crowd rule had to go. Expert 2v2
-rounds run 10% longer (falling back to the teammate); the others 0 – 2%.
+free-for-all it barely moves, as the crowd rule had to go. Rounds run 0
+– 4% longer.
+
+**Why a bot still goes down without getting clear** (`LH_WHY=1`: what its
+rule said in its last second; for main, `LH_MAIN=1` asks the rule without
+letting it act). About a third chose to stay (mostly "can't get away"
+from a brawler on it). The largest group is "no reason": low and behind,
+with no orb coming, no crowd and (a shooter) no "wait". That is 33 – 40%
+in duels and free-for-all.
+
+**Tried and left out: backing off from any healthier rival.** In
+free-for-all, with a 4 s rest and brawlers only to cover, Hard "charged"
+fell 70.8 -> 67.0% and "back" rose 10.9 -> 16.7%, with rounds 12% longer.
+But the brawlers' share of the wins fell 24.2 -> 19.3% (RMS 3.4 -> 5.9;
+500 matches a level), as low shooters got away from them. Without the
+rest, rounds ran 51% longer. In duels it moved "charged" only 0.7 points
+(Hard) and 2.4 (Expert) more, and the kiters rose: Expert Mossloth 66.2%
+and Mystowl +11.8 (16 games a pairing). Free-for-all backing off needs
+`FFA_TUNING` re-tuned with it; that is its own change.
 
 ## Tools
 
