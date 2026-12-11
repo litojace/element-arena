@@ -16,6 +16,7 @@ import {
 } from "../../packages/shared/src/cosmetic-tier";
 import { isColors } from "../../apps/client/src/skins/colors-fx";
 import { framePortrait } from "../../apps/client/src/portraits";
+import { mainSourceText } from "./source-files";
 import { levelBar, resultXp } from "../../apps/client/src/adventure-ui";
 import {
   journeyMarkup,
@@ -318,9 +319,7 @@ it("gives Starlit colors a midnight palette of its own, with its motif and tier 
 
 it("frames the portrait with each new frame's own artwork", () => {
   const css = readFileSync("apps/client/src/journey-frames.css", "utf8");
-  expect(readFileSync("apps/client/src/main.ts", "utf8")).toContain(
-    'import "./journey-frames.css";',
-  );
+  expect(mainSourceText()).toContain('import "./journey-frames.css";');
   for (const id of [
     "prism-frame",
     "prismatic-laurel",
