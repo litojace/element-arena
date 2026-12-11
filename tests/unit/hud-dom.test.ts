@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { readMainSources } from "./source-files";
 import {
   setHudDisabled,
   setHudHidden,
@@ -128,9 +129,10 @@ describe("the battle's per-frame code", () => {
   it("never reads the window's size itself (viewport-size.ts keeps it)", () => {
     // A read forces the page's styles and layout up to date: in the scene's
     // update it cost a style recalculation in the middle of every frame.
-    const lines = read("main.ts")
-      .split("\n")
-      .filter((line) => /\binner(Width|Height)\b/.test(line));
+    // main.ts and the folders its code moves to (source-files.ts).
+    const lines = readMainSources().flatMap(({ text }) =>
+      text.split("\n").filter((line) => /\binner(Width|Height)\b/.test(line)),
+    );
     // The one read left: the device line of a problem report.
     expect(lines.map((line) => line.trim().slice(0, 8))).toEqual(["device: "]);
   });

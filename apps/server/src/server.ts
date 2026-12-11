@@ -4476,10 +4476,16 @@ export function createArenaServer(
             (s) => s.code === a.code && s.id === p.id,
           ),
         );
+        // A new pick: every seat chooses again. The last match's lock
+        // stayed on and the pick room showed you Locked with your old
+        // fighter, every other tile dead (owner, 10 Dec 2026).
         for (const p of a.players) {
           p.ready = false;
           p.out = false;
+          p.locked = undefined;
+          p.browse = undefined;
         }
+        a.lockOrder.clear();
         reply(cb, { ok: true });
         broadcast(a);
       }),
