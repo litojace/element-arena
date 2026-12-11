@@ -1,7 +1,7 @@
 # Code health plan (10 Dec 2026)
 
-A plan only: nothing here has been changed yet. LEAD reviews it before any
-refactor starts. Every number below was measured on `origin/main` at
+A plan only: nothing here has been changed yet. LEAD reviewed it (section
+8); the refactor starts only once the owner approves. Every number below was measured on `origin/main` at
 `263e6843` (10 Dec 2026, 8:50 PM PT; the last merge was #1166), with the
 commands in [How to check these numbers](#9-how-to-check-these-numbers).
 Line numbers point at that commit and will drift as PRs merge.
@@ -39,7 +39,8 @@ lung tung không, về lâu dài có kiểu "vá lỗi này thì lỗi khác hi�
   gom việc đổi giai đoạn phòng ở server về một chỗ (nơi sinh ra lỗi hôm
   nay), rồi tách dần `main.ts` thành các file theo việc. Ước tính khoảng
   một tháng, làm song song với việc thường ngày; người chơi không thấy gì
-  thay đổi. Chưa bắt đầu: LEAD xem kế hoạch trước.
+  thay đổi. Chưa bắt đầu: LEAD đã duyệt kế hoạch (mục 8), chỉ bắt đầu
+  khi anh/chị đồng ý.
 
 ## 1. What was measured, and how
 
