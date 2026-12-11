@@ -944,8 +944,7 @@ export function createArenaServer(
           const free = FIGHTER_IDS.filter((f) => !takenBy(arena, p, f));
           pick = free[randomInt(free.length)] ?? pick;
         }
-        if (p.character !== pick) p.flair = undefined;
-        p.character = pick;
+        if (p.character !== pick) arena.wear(p, pick);
         lockPick(arena, p);
       }
       p.ready = true;
@@ -1679,6 +1678,38 @@ export function createArenaServer(
   const raidSaves = new WeakMap<RaidArena, string>();
   /** The Shop skin a fighter is wearing for the champion in play. */
   const lookFor = (p: Fighter) => p.championLooks?.[p.character]?.skin ?? null;
+  /**
+   * Your win streak's flame (BOUNTY), read from the database for the room
+   * your connection sits in. Guests have none.
+   */
+  async function readStreak(socket: import("socket.io").Socket) {
+    const s = getSession(socket.id);
+    const arena = s && rooms.get(s.code);
+    const p = arena?.players.find((q) => q.id === s!.id);
+    if (!arena || !p || !socket.data.account || socket.data.account.guest)
+      return;
+    const n = Number(
+      await accounts.rpc(socket.data.accessToken, "arena_my_pvp_streak", {}),
+    );
+    if (getSession(socket.id) !== s) return;
+    const shown = Number.isFinite(n) && n >= BOUNTY.from ? n : undefined;
+    if (p.streak !== shown) {
+      p.streak = shown;
+      broadcast(arena);
+    }
+  }
+  /**
+   * A match in this room was saved: each player's streak moved with it. The
+   * client asks once a room, so a rematch in the same room kept the flame
+   * from before (a three-win streak that just lost still burned).
+   */
+  function readStreaks(arena: Arena) {
+    for (const session of sessions.values()) {
+      if (session.code !== arena.code || !session.socketId) continue;
+      const socket = io.sockets.sockets.get(session.socketId);
+      if (socket) void readStreak(socket).catch(() => {});
+    }
+  }
   function recordActivity(
     receipt: ActivityReceipt,
     done?: (saved: boolean) => void,
@@ -2095,6 +2126,7 @@ export function createArenaServer(
           if (arena.matchId !== matchId) return;
           arena.activityStatus = saved ? "saved" : "unavailable";
           broadcast(arena);
+          if (saved) readStreaks(arena);
         },
         arena,
       );
@@ -4033,8 +4065,7 @@ export function createArenaServer(
         const p = a.players.find((p) => p.id === id)!;
         const taken = takenBy(a, p, result.data);
         if (taken) return fail(cb, takenMessage(taken, result.data));
-        if (p.character !== result.data) p.flair = undefined;
-        p.character = result.data;
+        if (p.character !== result.data) a.wear(p, result.data);
         lockPick(a, p);
         // A PvP pick is secret until the match starts: the friends' portrait
         // is saved then (savePicks), so a friend can't read it here.
@@ -4060,8 +4091,7 @@ export function createArenaServer(
         const p = a.players.find((p) => p.id === id)!;
         if (!picksHidden(a)) {
           if (p.character !== result.data) {
-            p.flair = undefined;
-            p.character = result.data;
+            a.wear(p, result.data);
             p.ready = false;
           }
         } else if (p.browse === result.data) return reply(cb, { ok: true });
@@ -4158,8 +4188,7 @@ export function createArenaServer(
           const pick = p.browse ?? p.character;
           const taken = takenBy(a, p, pick);
           if (taken) return fail(cb, takenMessage(taken, pick));
-          if (p.character !== pick) p.flair = undefined;
-          p.character = pick;
+          if (p.character !== pick) a.wear(p, pick);
           lockPick(a, p);
         }
         p.ready = !p.ready;
@@ -4241,24 +4270,8 @@ export function createArenaServer(
       const arena = s && rooms.get(s.code);
       const p = arena?.players.find((q) => q.id === s!.id);
       if (!arena || !p) return fail(cb, "Join a room first.");
-      if (!socket.data.account || socket.data.account.guest) {
-        reply(cb, { ok: true });
-        return;
-      }
       try {
-        const n = Number(
-          await accounts.rpc(
-            socket.data.accessToken,
-            "arena_my_pvp_streak",
-            {},
-          ),
-        );
-        if (getSession(socket.id) !== s) return;
-        const shown = Number.isFinite(n) && n >= BOUNTY.from ? n : undefined;
-        if (p.streak !== shown) {
-          p.streak = shown;
-          broadcast(arena);
-        }
+        await readStreak(socket);
         reply(cb, { ok: true });
       } catch {
         fail(cb, "Your streak couldn't be checked right now.");
@@ -4279,6 +4292,7 @@ export function createArenaServer(
       if (!arena || !p) return fail(cb, "Join a room first.");
       if (!wanted) {
         p.flair = undefined;
+        arena.flairs.get(p.id)?.delete(p.character);
         reply(cb, { ok: true });
         return broadcast(arena);
       }
@@ -4292,6 +4306,9 @@ export function createArenaServer(
         if (played < wanted.matches)
           return fail(cb, "That mastery tier isn't unlocked for this fighter.");
         p.flair = wanted.name;
+        let rings = arena.flairs.get(p.id);
+        if (!rings) arena.flairs.set(p.id, (rings = new Map()));
+        rings.set(p.character, wanted.name);
         reply(cb, { ok: true });
         broadcast(arena);
       } catch {
@@ -4431,10 +4448,7 @@ export function createArenaServer(
               : "Both players must be connected for a rematch.",
           );
         const p = a.players.find((p) => p.id === id)!;
-        if (fighter && fighter !== p.character) {
-          p.flair = undefined;
-          p.character = fighter;
-        }
+        if (fighter && fighter !== p.character) a.wear(p, fighter);
         p.ready = true;
         if (a.players.every((p) => p.ready)) {
           // A new player's rematch is their next match: two rounds, then full.
@@ -4459,10 +4473,16 @@ export function createArenaServer(
             (s) => s.code === a.code && s.id === p.id,
           ),
         );
+        // A new pick: every seat chooses again. The last match's lock
+        // stayed on and the pick room showed you Locked with your old
+        // fighter, every other tile dead (owner, 10 Dec 2026).
         for (const p of a.players) {
           p.ready = false;
           p.out = false;
+          p.locked = undefined;
+          p.browse = undefined;
         }
+        a.lockOrder.clear();
         reply(cb, { ok: true });
         broadcast(a);
       }),

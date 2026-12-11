@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { readMainSources } from "./source-files";
 
 // Phaser loads after the first screen (apps/client/src/phaser-runtime.ts):
 // a module that imports it as a value would put all of it back into the
@@ -29,14 +30,23 @@ describe("startup bundle", () => {
     // import of one of its modules in main.ts puts that module, and all it
     // imports, back into the script the game starts with.
     const kit = readFileSync(join(SRC, "battle-kit.ts"), "utf8");
-    const modules = [...kit.matchAll(/from\s+"(\.\/[^"]+)"/g)].map((m) => m[1]);
+    const modules = [...kit.matchAll(/from\s+"(\.\/[^"]+)"/g)].map((m) =>
+      join(SRC, m[1]),
+    );
     expect(modules.length).toBeGreaterThan(30);
-    const main = readFileSync(join(SRC, "main.ts"), "utf8");
-    const direct = [
-      ...main.matchAll(/^import\s+(?!type\b)[^;]*?from\s+"([^"]+)";/gm),
-    ]
-      .map((m) => m[1])
-      .filter((spec) => modules.includes(spec));
+    // main.ts and the folders its code moves to (source-files.ts), each
+    // import resolved from its own file; a kit module itself is not startup.
+    const direct = readMainSources()
+      .filter(
+        ({ file }) => !modules.includes(join(SRC, file.replace(/\.ts$/, ""))),
+      )
+      .flatMap(({ file, text }) =>
+        [...text.matchAll(/^import\s+(?!type\b)[^;]*?from\s+"([^"]+)";/gm)]
+          .map((m) => m[1])
+          .filter((spec) => spec.startsWith("."))
+          .filter((spec) => modules.includes(join(SRC, dirname(file), spec)))
+          .map((spec) => `${file}: ${spec}`),
+      );
     expect(direct).toEqual([]);
     // The kit itself is only ever loaded on demand, with Phaser.
     const importers = files(SRC).filter((f) =>

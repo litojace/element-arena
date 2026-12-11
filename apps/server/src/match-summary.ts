@@ -13,7 +13,7 @@ export function matchSummary(
   if (arena.mode === "raid")
     throw new Error("Raids never enter the PvP match ledger.");
   const bot = [...arena.bots.values()][0]?.difficulty ?? null;
-  return {
+  const summary: MatchSummary = {
     v: 1,
     mode: arena.mode,
     arena: arena.arenaId,
@@ -28,8 +28,36 @@ export function matchSummary(
       dealt: Math.round(p.stats.dealt),
       kos: p.stats.kos ?? 0,
       combos: p.stats.combos ?? 0,
+      skills: { ...arena.skillLog.get(p.id) },
     })),
   };
+  // The database turns away a summary over 6,000 characters, and the match
+  // would not be saved at all: a long Roulette can use many skills, so the
+  // skill counts go first when it would come near that.
+  if (jsonbLength(summary) > SUMMARY_BUDGET)
+    for (const p of summary.players) delete p.skills;
+  return summary;
+}
+
+/** Characters the summary may take as jsonb text (the database's limit is 6,000). */
+export const SUMMARY_BUDGET = 5500;
+/**
+ * Its length as Postgres prints jsonb (`char_length(summary::text)`): JSON
+ * with a space after every key's colon and every comma between items.
+ */
+export function jsonbLength(value: unknown) {
+  const json = JSON.stringify(value);
+  let extra = 0,
+    quoted = false;
+  for (let i = 0; i < json.length; i++) {
+    const c = json[i];
+    if (quoted) {
+      if (c === "\\") i++;
+      else if (c === '"') quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === ":" || c === ",") extra++;
+  }
+  return json.length + extra;
 }
 
 /** Finished matches waiting for their players to report them. */
