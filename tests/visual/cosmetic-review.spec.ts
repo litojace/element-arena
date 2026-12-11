@@ -13,7 +13,7 @@ async function fixtures(page: Page) {
       response,
       body: (await response.text()).replace(
         'window.dispatchEvent(new Event("arena:ready"));',
-        'window.__account=accountsUI;window.__chooseReview=(id)=>{selected=id;syncHomePresentation();};window.dispatchEvent(new Event("arena:ready"));',
+        'window.__account=accountsUI;window.__chooseReview=(id)=>{setSelected(id);syncHomePresentation();};window.dispatchEvent(new Event("arena:ready"));',
       ),
     });
   });
