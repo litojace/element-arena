@@ -3080,6 +3080,7 @@ function faded(g: G, a: number): G {
   if (a >= 1) return g;
   const p: G = new Proxy(g, {
     get(t, k) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- a Proxy over the canvas context reads any of its members
       const v = (t as any)[k];
       if (typeof v !== "function") return v;
       if (k === "fillStyle") return (c: number, al = 1) => (t.fillStyle(c, al * a), p);

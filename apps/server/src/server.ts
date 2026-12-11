@@ -694,7 +694,7 @@ export function createArenaServer(
   };
   /** Join the room's broadcast channel and send it everyone's appearance. */
   const joinChannel = (socket: import("socket.io").Socket, arena: Arena) => {
-    socket.join(arena.code);
+    void socket.join(arena.code);
     metaWanted.add(arena);
     // Whatever it held of this room before, it starts from a whole snapshot.
     deltaRooms.get(arena)?.synced.delete(socket.id);
@@ -1407,7 +1407,7 @@ export function createArenaServer(
       });
       const session = getSession(socket.id);
       if (session) {
-        socket.leave(session.code);
+        void socket.leave(session.code);
         detach(session, true);
       }
       socket.disconnect(true);
@@ -2461,7 +2461,7 @@ export function createArenaServer(
       if (w.code === arena.code) {
         watchers.delete(id);
         const viewer = io.sockets.sockets.get(id);
-        viewer?.leave(arena.code);
+        void viewer?.leave(arena.code);
         viewer?.emit("watch-ended", { reason });
       }
   }
@@ -2505,7 +2505,7 @@ export function createArenaServer(
       if (!session.socketId) continue;
       socketSessions.delete(session.socketId);
       const socket = io.sockets.sockets.get(session.socketId);
-      socket?.leave(arena.code);
+      void socket?.leave(arena.code);
       socket?.emit("access-revoked", { error: ROOM_FAULT_MESSAGE });
     }
     read(() => dropRoom(arena, ROOM_FAULT_MESSAGE));
@@ -2707,7 +2707,7 @@ export function createArenaServer(
       const w = watchers.get(socket.id);
       if (!w) return;
       watchers.delete(socket.id);
-      socket.leave(w.code);
+      void socket.leave(w.code);
       const arena = rooms.get(w.code);
       if (arena) broadcast(arena);
     };
@@ -3579,7 +3579,7 @@ export function createArenaServer(
         if (!seat) return fail(cb, "That player has already left.");
         listing.removed.add(seat.accountId);
         for (const s of accountSockets(seat.accountId)) {
-          if (seat.socketId === s.id) s.leave(a.code);
+          if (seat.socketId === s.id) void s.leave(a.code);
           s.emit("room-kicked", { code: a.code });
         }
         detach(seat, true);
@@ -4502,7 +4502,7 @@ export function createArenaServer(
         s = reserved;
       }
       if (s) {
-        socket.leave(s.code);
+        void socket.leave(s.code);
         detach(s, true);
       }
       reply(cb, { ok: true });

@@ -21,8 +21,8 @@ export interface QuickSearchOptions {
   online: number;
   /** Cancel: leave the queue. */
   onCancel(): void;
-  /** Take the sparring bot (pressed, or the offer ran out). */
-  onBot(): void;
+  /** Take the sparring bot (pressed, or the offer ran out); may be async. */
+  onBot(): Promise<void> | void;
   /** For tests: the waits, in ms. */
   fallbackMs?: number;
   offerMs?: number;
@@ -58,8 +58,8 @@ export interface FillSearchOptions {
   mode: FillMode;
   online: number;
   onCancel(): void;
-  /** Start with bots in the empty seats (pressed, or the wait ran out). */
-  onFill(): void;
+  /** Start with bots in the empty seats (pressed, or the wait ran out); may be async. */
+  onFill(): Promise<void> | void;
   /** For tests: the wait, in ms. */
   fillMs?: number;
 }
@@ -100,7 +100,7 @@ export function openFillSearch(o: FillSearchOptions): QuickSearchHandle {
     sheet
       .querySelectorAll<HTMLButtonElement>("button")
       .forEach((b) => (b.disabled = true));
-    o.onFill();
+    void o.onFill();
   };
   sheet.querySelector<HTMLButtonElement>("[data-quick-fill]")!.onclick = fill;
   sheet.querySelector<HTMLButtonElement>("[data-quick-cancel]")!.onclick =
@@ -167,7 +167,7 @@ export function openQuickSearch(o: QuickSearchOptions): QuickSearchHandle {
   };
   const takeBot = () => {
     close();
-    o.onBot();
+    void o.onBot();
   };
   const tick = () => {
     const now = Date.now();

@@ -63,8 +63,10 @@ export class PresenceHistory {
   }
   /** Await final disconnect writes when the server shuts down cleanly. */
   async flush() {
-    while ([...this.entries.values()].some((e) => e.pending))
-      await Promise.all([...this.entries.values()].map((e) => e.pending));
+    while ([...this.entries.values()].some((e) => e.pending !== undefined))
+      await Promise.all(
+        [...this.entries.values()].flatMap((e) => e.pending ?? []),
+      );
   }
   private prune() {
     if (this.entries.size <= 5000) return;

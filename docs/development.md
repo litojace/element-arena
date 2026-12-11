@@ -30,11 +30,14 @@ Every creature is an original articulated shaded-vector rig with authored front,
 
 ```
 npm run typecheck
+npm run lint
 npm test
 npm run build
 node scripts/verify-pwa.mjs
 npx tsx scripts/export-fighters.ts
 ```
+
+`npm run lint` is ESLint with a few typed rules (`eslint.config.mjs`): no floating promises (write `void` when one is fire-and-forget), no async callback where a plain one is expected, no `any` without a reason in a disable comment, and on the server every case of a union switch handled or a default. It takes about a minute and runs in CI's verify job.
 
 Visual checks run the real client in Chromium with no server (`tests/visual/harness` stands in for the network, account API and Plaza). They check what you'd notice by eye (one fighter on the select screen even with a skin on, each court filling its frame, Settings fitting a phone) and attach a screenshot of every screen to the report:
 
