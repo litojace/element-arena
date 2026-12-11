@@ -389,7 +389,7 @@ gives for the files the step changes (any `main.ts`, `server.ts`,
 | S3   | Fix F2 (streak refreshed after a match in the room)                                                                                                                                                                                                                                                                       | FULL                       | low                                                                                | ~20             | integration                                                                                                                                                         |
 | S4   | `room-phases.ts`: `enterLobby`, `startMatch`, `enterFinished`, `pause`, `resume`, `setPhase`; the `lobby` handler, the tick, `expire()`, `startArena()`, `restoreChosen`, `lockPick`, `unlockClashes` call them. Keeps today's behaviour exactly, including the bots-ready difference (pinned by a test, then a decision) | FULL                       | medium                                                                             | ~250            | `hidden-picks`, rematch, party, raid and Spire integration tests; new `room-phases.test.ts` checks every lifetime is reset by its transition                        |
 | S5   | Phase table for handlers (`allowedIn`), checked in `withRoom`                                                                                                                                                                                                                                                             | FULL                       | low                                                                                | ~120            | an integration test per phase that a handler outside it is refused                                                                                                  |
-| S6   | Saving out of `broadcast()` into `enterFinished` and the raid/Spire result step; sentinels kept                                                                                                                                                                                                                           | FULL                       | **high** (rewards)                                                                 | ~250            | the rewards, ledger, raid-save and Spire-save integration tests; propose effort `high` to the owner first (CLAUDE.md: economy)                                      |
+| S6   | Saving out of `broadcast()` into `enterFinished` and the raid/Spire result step; sentinels kept                                                                                                                                                                                                                           | FULL                       | **high** (rewards)                                                                 | ~250            | the rewards, ledger, raid-save and Spire-save integration tests; effort `high`, only with the owner's yes (section 8)                                               |
 | S7a  | Handlers to modules, least coupled first: `handlers/push.ts`, `handlers/chat.ts` (11 handlers), each `register(socket, ctx)`                                                                                                                                                                                              | FULL                       | low                                                                                | ~230            | chat and push integration tests                                                                                                                                     |
 | S7b  | `handlers/plaza.ts` (13)                                                                                                                                                                                                                                                                                                  | FULL                       | low                                                                                | ~280            | Plaza integration tests                                                                                                                                             |
 | S7c  | `handlers/party.ts` (17)                                                                                                                                                                                                                                                                                                  | FULL                       | low–medium                                                                         | ~390            | party integration tests                                                                                                                                             |
@@ -541,14 +541,21 @@ is the risk: it keeps passing on the file the code left.
 - **No big-bang rewrite, no framework change**: each step is a move or a
   check, one at a time.
 
-## 8. What LEAD should decide
+## 8. Decisions (LEAD, 10 Dec, 9 PM PT)
 
-1. The order: guard rails, then server, then `main.ts` (my recommendation),
-   or `main.ts` first because it changes most often.
-2. Whether S4 unifies "a match just finished" (bots ready or not after a
-   forfeit) or pins today's difference.
-3. Who fixes F1 and F2 (small, cosmetic), and when.
-4. The cap's headroom (200 lines) and the folder names.
+1. **Order:** guard rails (G1–G3), then the server (S1–S8), then `main.ts`
+   (C0–C11), as recommended.
+2. **S4 pins today's behaviour** with a test, the bots-ready difference
+   after a forfeit included. Unifying it is a separate small PR later, with
+   its own test and reason.
+3. **F1 and F2** are fixed in small separate PRs by the session that owns
+   #1170 and #1171 (`session_01DkYiJprzPKfZXPjYVm4akT`), once those have
+   merged. They are not part of the refactor (S2 and S3 above go to it).
+4. **The cap's headroom (200 lines) and the folder names** stand.
+5. **S6 (saving out of `broadcast()`, rewards)** runs at effort `high`, and
+   only with the owner's yes when it comes up.
+6. **The owner still has to approve starting the refactor.** Until then
+   this is a plan only.
 
 ## 9. How to check these numbers
 
