@@ -95,6 +95,7 @@ export interface GiftDrawable {
 }
 export interface GiftHost {
   /** The scene's effect list (rings, glyph bursts, texts, confetti). */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the Plaza's scene (@ts-nocheck) owns these shapes; typed in T3
   fx: any[];
   /** Your profile id, the server's clock (ms), and the graphics settings. */
   me: () => number | null;
@@ -726,6 +727,7 @@ function roundRect(
 }
 
 /** Move a confetti card (or the lid) on: it falls, flutters, lands. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the Plaza's scene (@ts-nocheck) owns these shapes; typed in T3
 export function stepConfetti(f: any, dt: number) {
   f.x += f.vx * dt;
   f.y += f.vy * dt;
@@ -745,6 +747,7 @@ export function stepConfetti(f: any, dt: number) {
 }
 
 /** Draw a confetti card, a ribbon, or the lid. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the Plaza's scene (@ts-nocheck) owns these shapes; typed in T3
 export function drawConfetti(g: CanvasRenderingContext2D, f: any) {
   const k = f.t / f.life;
   g.save();
@@ -764,6 +767,7 @@ export function drawConfetti(g: CanvasRenderingContext2D, f: any) {
 }
 
 /** The flash as a box bursts open: a soft disc of light, swelling and fading. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the Plaza's scene (@ts-nocheck) owns these shapes; typed in T3
 export function drawFlash(g: CanvasRenderingContext2D, f: any) {
   const k = f.t / f.life,
     r = f.r * (0.45 + 0.7 * k),

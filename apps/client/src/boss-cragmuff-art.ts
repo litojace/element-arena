@@ -205,6 +205,7 @@ function grainCanvas() {
 // own local frame (origin = the part's pivot, units = rig px). It is given a
 // soft darker outline and paper grain, trimmed to its pixels and shelf-packed
 // into atlas pages. At runtime a piece is one drawImage.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- ported art code (@ts-nocheck), typed when T3 checks it
 let ATLAS: any = { pages: [], pieces: {}, stats: { pieces: 0, px: 0 } };
 const PAGE_W = 2048;
 let packX = 0,
@@ -212,7 +213,9 @@ let packX = 0,
   shelfH = 0,
   curPage = null,
   curCtx = null;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- ported art code (@ts-nocheck), typed when T3 checks it
 let pageBuf: any[] = [];
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- ported art code (@ts-nocheck), typed when T3 checks it
 const PENDING: any[] = [];
 function newPage() {
   curPage = document.createElement("canvas");

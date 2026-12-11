@@ -115,6 +115,7 @@ export function fishingFrame(w: number, h: number) {
   };
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the server's replies differ per event; typed with the Plaza in T3
 type Ack = (err: unknown, r?: any) => void;
 export interface FishingSocket {
   timeout(ms: number): {

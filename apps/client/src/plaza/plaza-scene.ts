@@ -2228,7 +2228,7 @@ export function openPlaza(options) {
   });
   $("pz-album-btn").onclick = () => {
     start();
-    showAlbum();
+    void showAlbum();
   };
   // The Emote button, beside the gift box: one tap opens the wheel by the
   // button, one more sends the emote (owner, 2 Dec: it came back, since a
@@ -3587,7 +3587,7 @@ export function openPlaza(options) {
     const act = b.dataset.al;
     if (act === "close") hideAlbum();
     else if (act === "back") albumBack();
-    else if (act === "delete") deleteShot(b);
+    else if (act === "delete") void deleteShot(b);
   });
 
   /* ---------- your movement ---------- */

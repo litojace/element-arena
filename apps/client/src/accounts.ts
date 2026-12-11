@@ -2374,7 +2374,7 @@ export class AccountUI {
         history: (q) => this.matchHistory(q),
         playBot: this.hooks.playBot,
         isFriend: (id) => this.isFriend(id),
-        friendCard: (id) => this.showFriendCard(id, false),
+        friendCard: (id) => void this.showFriendCard(id, false),
         onClose: () => (this.profileScreen = undefined),
       });
       // Which players in your matches are friends (their names open cards).
@@ -2541,7 +2541,7 @@ export class AccountUI {
       },
       unblock: (id) => this.unblock(id),
       message: (id, name) => this.hooks.messageFriend?.(id, name),
-      card: (id) => this.showFriendCard(id, true),
+      card: (id) => void this.showFriendCard(id, true),
       inviteToParty: async (id) => ok(await this.hooks.inviteToParty?.(id)),
       askToJoin: async (id) => ok(await this.hooks.askToJoin?.(id)),
       inviteToRoom: async (id) => ok(await this.hooks.inviteFriend?.(id)),
