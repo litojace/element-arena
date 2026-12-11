@@ -114,7 +114,9 @@ export async function openPlaza(page: Page, { giftHint = false } = {}) {
 export async function closeRaids(page: Page) {
   const hall = page.locator(".ui-panel.rh-room:not([data-ui-leaving])");
   await expect(hall).toBeVisible({ timeout: 20_000 });
-  await hall.locator("[data-ui-close]").first().click();
+  // A screen of its own now: out by its Back (a boss's page first goes to
+  // the list), then out of PLAY's mode screen if Back went there.
+  await leaveRaids(page);
   await expect(page.locator(".ui-panel.rh-room")).toHaveCount(0, {
     timeout: 10_000,
   });
@@ -140,6 +142,20 @@ export async function playMode(page: Page, mode: string) {
   if (!(await pick.count()))
     await page.click('.play-modes [data-play-tab][aria-pressed="false"]');
   await pick.click();
+  await expect(page.locator(".play-modes")).toHaveCount(0);
+}
+/**
+ * Out of Raids or the Spire (a screen of its own, screens/raid-hall.ts):
+ * its red Back until the screen is gone (a boss's page goes to the list
+ * first), then PLAY's mode screen closed if Back went there. On the Lobby.
+ */
+export async function leaveRaids(page: Page) {
+  const open = page.locator(".raid-screen:not(.is-leaving)");
+  for (let i = 0; i < 3 && (await open.count()); i++)
+    await open.locator(".rs-back").click();
+  await expect(page.locator(".raid-screen")).toHaveCount(0);
+  if (await page.locator(".play-modes:not(.is-leaving)").count())
+    await page.click(".play-modes [data-play-close]");
   await expect(page.locator(".play-modes")).toHaveCount(0);
 }
 /** Raids (the boss list): PLAY, then its Raids tile (no Raids on the rail). */

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { hubMenu, openHub, skipTour } from "./helpers";
+import { hubMenu, openHub, skipTour, leaveRaids } from "./helpers";
 
 // Poster's chrome is fixed (cream, ink, gold and red), and the Lobby's field,
 // name plate and seats take the Lobby fighter's element colour (--fighter).
@@ -250,7 +250,9 @@ test("Poster: words keep AA contrast in every element colour", async ({
       failures.push(...(await measure(page, `${name} ${action}`)));
       if (shots)
         await page.screenshot({ path: `${shots}/${name}-${action}.png` });
-      await panel.locator(".ui-close").click();
+      // Raids are a screen of their own: out by its Back (raid-masthead.ts).
+      if (action === "raids") await leaveRaids(page);
+      else await panel.locator(".ui-close").click();
       await expect(panel).toBeHidden();
     }
     await page.evaluate(() =>

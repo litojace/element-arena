@@ -23,6 +23,8 @@ The owner asked for these on 5 Dec 2026 (in Vietnamese) and approved them after 
 
 **Raids and the Spire start here** (6 Dec 2026). The Lobby lost its Raids rail button and its Spire card: PLAY's Raids and Spire tiles are the way in. The page they open starts its Solo | With party switch on the PLAY tab you came from. Getting started's raid step and How to play's "Open Raids" / "Open the Spire" still open them directly.
 
+**Raids and the Spire are screens of their own** (owner, 10 Dec 2026: "t muốn raid và spire đều vô toàn màn hình như mode mới"). They used to open as a panel inside the Lobby, its top bar, rail and den around them, so picking them on PLAY seemed to drop you back in the Lobby. Now they cover the game as PLAY does, built the same way (`screens/raid-hall.ts`, `screens/raid-masthead.ts`, `themes/poster/raid-screen.css`): PLAY's burst of rays, in the page's own colour (the Raids' `--mode-raids` on the boss list, the boss's roster colour on its page, the Spire's `--mode-spire`), and PLAY's masthead: a red Back on the left, PLAY's gold kicker and the title (Raids, the boss's name, The Spire), and the page's switch in the middle where PLAY has Solo | Party (the boss filters on the list, the tabs on a boss's or the Spire's page). One Back replaced the page's "‹ All bosses" and ×: from a page you reached from the list it goes back to the list; otherwise out, to PLAY on the tab you came from when you came from PLAY, else to the Lobby. Escape does the same.
+
 **Taps.** A bot match: PLAY → Easy (2). A solo raid: PLAY → Raids → the boss → Start raid → Start in the confirm (5). The Spire: PLAY → Spire → Climb → Start (4).
 
 **What it replaced.** The old mode button and its dropdown beside PLAY are gone, because two controls did one job.

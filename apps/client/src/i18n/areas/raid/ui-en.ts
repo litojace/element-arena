@@ -36,6 +36,7 @@ export const raidUi = {
   "raid.card.rewardsOf": "{earned} / {total} rewards",
   "raid.card.rewards": "{total} rewards",
   "raid.hall.title": "Raids",
+  "raid.screen.toPlay": "Back to the modes",
   "raid.hall.kicker": "{n} bosses · solo or up to {seats}",
   "raid.hall.kickerTotals":
     "{n} bosses · solo or up to {seats} · {rewards} · {clears} clears",

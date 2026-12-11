@@ -137,3 +137,69 @@ export function promoTimeline(
   }
   return out;
 }
+
+/**
+ * Whom a spectator recording's camera follows, frame by frame (owner, 8 Dec:
+ * a camera on one fighter missed the others' fights, and the filmed fighter
+ * always won). Each frame looks `lead` seconds ahead and scores every
+ * fighter still standing by the damage it deals and takes there, so the
+ * camera is on a fight as it starts. It moves to another fighter only once
+ * it has held the current one `hold` seconds and the other's fight is
+ * clearly bigger, or at once when the current one falls. Between rounds it
+ * stays where it was.
+ */
+export function watchPlan(
+  frames: Snap[],
+  tick: number,
+  { lead = 2, hold = 2.5 }: { lead?: number; hold?: number } = {},
+): (string | null)[] {
+  const seen = new Set<number>();
+  // Each hit once, on the frame it first shows.
+  const action = frames.map((s) => {
+    const by: Record<string, number> = {};
+    for (const e of s.events ?? []) {
+      if (e.kind !== "hit" || seen.has(e.id)) continue;
+      seen.add(e.id);
+      // A knockout weighs as a big exchange, so the camera is there for it.
+      const v = (Number(e.value) || 0) + (e.ko ? 80 : 0);
+      if (e.source) by[e.source] = (by[e.source] ?? 0) + v;
+      if (e.target) by[e.target] = (by[e.target] ?? 0) + v;
+    }
+    return by;
+  });
+  const ahead = Math.round(lead * tick);
+  const window = (f: number, id: string) => {
+    let sum = 0;
+    for (let k = f; k < Math.min(frames.length, f + ahead); k++)
+      sum += action[k][id] ?? 0;
+    return sum;
+  };
+  const plan: (string | null)[] = [];
+  let current: string | null = null;
+  let since = 0;
+  for (let f = 0; f < frames.length; f++) {
+    const s = frames[f];
+    const standing = (s.players ?? []).filter(
+      (p: Snap) => p.hp > 0 && !p.out && p.x > -1000,
+    );
+    if (s.phase === "playing" && !s.beat && standing.length) {
+      const scored = standing
+        .map((p: Snap) => ({ id: p.id as string, score: window(f, p.id) }))
+        .sort((a: Snap, b: Snap) => b.score - a.score);
+      const mine = scored.find((x: Snap) => x.id === current);
+      if (!mine) {
+        current = scored[0].id;
+        since = f;
+      } else if (
+        f - since >= hold * tick &&
+        scored[0].id !== current &&
+        scored[0].score > mine.score * 1.5 + 10
+      ) {
+        current = scored[0].id;
+        since = f;
+      }
+    }
+    plan.push(current);
+  }
+  return plan;
+}

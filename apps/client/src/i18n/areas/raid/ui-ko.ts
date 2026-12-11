@@ -30,6 +30,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.card.rewardsOf": "보상 {earned} / {total}",
   "raid.card.rewards": "보상 {total}개",
   "raid.hall.title": "레이드",
+  "raid.screen.toPlay": "모드 선택으로",
   "raid.hall.kicker": "보스 {n}명 · 솔로 또는 최대 {seats}명",
   "raid.hall.kickerTotals":
     "보스 {n}명 · 솔로 또는 최대 {seats}명 · {rewards} · {clears}회 클리어",

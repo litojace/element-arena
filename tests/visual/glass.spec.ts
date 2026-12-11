@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { box, hubMenu, openLobby, snap } from "./helpers";
+import { box, hubMenu, openLobby, snap, leaveRaids } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 
 // What stayed of the glass look's checks once the look the game had before
@@ -72,31 +72,33 @@ test.describe("the hub on a phone", () => {
     await setInsets(page, ISLAND);
     await hubMenu(page, "raids");
     await page.click('[data-raid-card="grumblecrag"]');
+    // The raid screen (screens/raid-masthead.ts): Back, the boss's name
+    // and the tabs on the masthead's one row, as PLAY's Solo | Party.
     await expect(page.locator("[data-raid-back]")).toBeVisible();
     const back = await box(page, "[data-raid-back]");
-    const tabs = await box(page, ".rh-room .ui-split-main > .ui-tabs");
-    const close = await box(page, ".rh-room .ui-close");
+    const tabs = await box(page, ".rh-room .rs-switch > .ui-tabs");
     const body = await box(page, ".rh-room .rh-body");
-    // One row: the tabs sit between Back and Close, at the same height.
     expect(tabs.x).toBeGreaterThanOrEqual(back.x + back.width);
     expect(tabs.y).toBeLessThan(back.y + back.height);
     expect(back.y).toBeLessThan(tabs.y + tabs.height);
-    // The last tab ends clear of Close.
+    // The last tab ends inside the safe area.
     const last = await page
       .locator(".rh-room .ui-tabs > button")
       .last()
       .boundingBox();
-    expect(last!.x + last!.width).toBeLessThanOrEqual(close.x);
+    expect(last!.x + last!.width).toBeLessThanOrEqual(
+      PHONE.width - ISLAND.right,
+    );
     // And the list starts under that one row.
     expect(body.y).toBeGreaterThanOrEqual(tabs.y + tabs.height - 1);
-    expect(body.y - back.y).toBeLessThan(60);
+    expect(body.y - back.y).toBeLessThan(70);
     // Every tab still works.
     await page.click('[data-ui-raid-tab="attacks"]');
     await expect(page.locator('.rh-body[data-tab="attacks"]')).toBeVisible();
     await snap(page, info, "glass-raid-tabs");
 
-    // The fighter page does the same.
-    await page.click("[data-ui-close]");
+    // The fighter page puts its tabs beside Back too.
+    await leaveRaids(page);
     await hubMenu(page, "fighters");
     await page.click("[data-roster-details]");
     const rback = await box(page, "[data-roster-back]");

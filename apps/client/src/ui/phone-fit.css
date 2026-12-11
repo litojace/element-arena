@@ -158,9 +158,6 @@
     padding: 9px 6px 9px 12px;
     margin: -9px -6px -9px -12px;
   }
-  :root body .rh-head > .ui-chips {
-    margin-left: auto;
-  }
   :root body .ui-chip::after {
     content: "";
     position: absolute;

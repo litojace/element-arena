@@ -1699,12 +1699,12 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
 
 /**
  * The full-screen layers that hide the Lobby whole (PLAY's mode screen,
- * Rooms): the den pauses under them and nowhere else while the Lobby is
+ * Rooms, Raids and the Spire): the den pauses under them and nowhere else while the Lobby is
  * up. A new full-screen layer adds its selector here, and sets
  * `data-ui-leaving` on itself in the task it starts to leave in:
  * syncCovered hears of that attribute, and the den moves from that frame.
  */
-export const LOBBY_HIDERS = [".play-modes", ".rooms-screen"];
+export const LOBBY_HIDERS = [".play-modes", ".rooms-screen", ".raid-screen"];
 const AWAY = LOBBY_HIDERS.map(
   (layer) => `${layer}:not([data-ui-leaving])`,
 ).join(", ");

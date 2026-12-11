@@ -86,6 +86,10 @@ export interface SpireView {
   spireZone?: number;
   play: "solo" | "party";
   status: string;
+  /** The boss list was shown on this visit (Back goes there). */
+  hallSeen?: boolean;
+  /** Where leaving the screen goes (raid-masthead.ts). */
+  leave?: "play" | "lobby";
 }
 
 /** The Spire opens with any Cragmuff clear. */

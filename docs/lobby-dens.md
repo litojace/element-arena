@@ -262,14 +262,15 @@ never paints one (8 Dec 2026).
   appears whole. A den whose pictures can't load (offline) shows its ink
   drawing, and asks again the next time it is wanted. The service worker
   keeps the pictures once used (`sw.ts`, a cache of their own, 320
-  pictures: the built game has 171, the smaller ones being inline in the
-  drawings' scripts).
+  pictures: the built game has 179, the picker's eight thumbnails among
+  them, the smaller ones being inline in the drawings' scripts).
 - **Every den is in before you can tap one** (owner, 9 Dec: "chuyển đổi
   qua lại DEN còn có độ trễ"). `preloadDens` (behind the loading screen,
   `accounts.ts` warmLobby) loads the den the Lobby opens in, decoded, then
-  every other den's pictures, downloaded and held (in the built game 171
-  picture files, about 2.8 MB, and the eight painted drawings' scripts,
-  about 0.9 MB, the first time; from the service worker after that).
+  every other den's pictures, downloaded and held, with the picker's
+  eight thumbnails (in the built game 179 picture files, about 3 MB, and
+  the eight painted drawings' scripts, about 0.9 MB, the first time; from
+  the service worker after that).
   They decode as a den is first drawn: all eight decoded at once is more
   memory than an older phone has to spare. The loading screen waits for
   them within its usual caps, never longer.
@@ -347,12 +348,15 @@ cho những DEN còn lại"), so the other seven are painted on their own.
   the room (the Clubhouse's sun is upper left, as its floor patch and
   shadows say); what hangs, hangs plumb from a fixing you can see; what
   stands, rests on something; a trail lies behind what moves.
-- **The start loads one den's pictures:** `preloadDens(den)` loads every
-  den's drawing (small) and the pictures of the den the Lobby opens in
-  behind the loading screen. The others download theirs when they are
-  wanted: a den shown before they are in shows in ink and becomes painted
-  the moment they are, and the picker's tiles show ink, then paint
-  (`denPreview`).
+- **The start loads every den's pictures:** behind the loading screen,
+  `preloadDens(den)` loads every den's drawing (small), then the pictures
+  of the den the Lobby opens in, decoded, then every other den's pictures
+  (downloaded and held, decoded when first drawn) and the picker's eight
+  thumbnails ("Every den is in before you can tap one", above). A den
+  shown before its pictures are in (a slow connection, past the loading
+  screen's cap) shows in ink and becomes painted the moment they are; a
+  picker tile whose thumbnail can't load shows the den's ink drawing
+  (`denThumb`, `denInk`).
 
 - **What is painted:** a den's still surfaces, with the courts' brush
   (`courts/kit.ts` and `world-art/kit.ts`: noise texture, soft light, cast
