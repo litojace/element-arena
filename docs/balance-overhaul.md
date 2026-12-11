@@ -1609,3 +1609,90 @@ Pyranda 3.3%, Duskveil 12.6%, Halcyra 16.7% against Auralynx 36.0%, Mossloth
 34.6% and Pangrove 34.5%. As in the seventh pass, the tables are not tuned
 to it: its look-ahead sidesteps rivals' shots with no reaction time, which no
 player can, and a reaction delay for it is being tried separately.
+
+## Pyranda's Chestnut Mortar lands faster (2026-12-10)
+
+**Why.** Skilled players step out of aimed skills, and the Expert bot's
+look-ahead showed which kits lose most to that. It dodges every rival shot
+from the moment it is fired, which no person does, so each champion was
+also measured with the look-ahead seeing shots only after 0.2 s
+(`scripts/balance/skill-hits-ffa.ts`, `SHOT_REACTION=0.2`, a measurement
+knob in `bot-lookahead.ts`'s `LOOK_TUNING`; 0 is the game as shipped).
+Halcyra, low against the zero-reaction look-ahead, is among the highest
+with a 0.2 s reaction, and Lumoth and Sunbara sit within about 1.5
+standard errors of fair, so their kits are not the problem. Pyranda is
+fair against a bot that doesn't look ahead but falls to about 6% against
+one that does, at either reaction: in the look-ahead runs its Chestnut
+Mortar landed 13% of the time, because its 0.6 s fall left time to walk
+out of a 100 px blast. Duskveil is low here too, but in the larger runs
+without look-ahead (1,500 – 2,000 matches a level) it is only a little
+low in free-for-all (21.0 ±1.4%) and fair in 2v2 (53.3 ±1.7%), so it is
+left to its mode factors.
+
+Four-player free-for-all, 600 matches, line-up seed 4242, on main of 8 Dec
+(`31b76017`, before #1113 and #1148), win rate ±SE (games); fair is 25%:
+
+| Champion  | Look-ahead off  | Look-ahead, 0 s | Look-ahead, 0.2 s |
+| --------- | --------------- | --------------- | ----------------- |
+| Pangrove  | 39.5 ±4.3 (129) | 41.9 ±4.3 (129) | 38.0 ±4.3 (129)   |
+| Halcyra   | 29.7 ±3.9 (138) | 20.4 ±3.4 (137) | 34.1 ±4.0 (138)   |
+| Terradon  | 23.5 ±3.9 (119) | 26.9 ±4.1 (119) | 32.8 ±4.3 (119)   |
+| Wombolder | 30.4 ±4.0 (135) | 33.3 ±4.1 (135) | 32.6 ±4.0 (135)   |
+| Mossloth  | 23.8 ±3.7 (130) | 29.2 ±4.0 (130) | 32.3 ±4.1 (130)   |
+| Auralynx  | 26.7 ±3.8 (135) | 38.5 ±4.2 (135) | 31.1 ±4.0 (135)   |
+| Coilemur  | 24.8 ±3.6 (141) | 24.8 ±3.6 (141) | 29.8 ±3.9 (141)   |
+| Voltkit   | 24.6 ±3.8 (130) | 30.0 ±4.0 (130) | 28.5 ±4.0 (130)   |
+| Shadopus  | 23.2 ±3.5 (142) | 31.0 ±3.9 (142) | 28.2 ±3.8 (142)   |
+| Astrabun  | 26.3 ±3.8 (137) | 32.1 ±4.0 (137) | 25.5 ±3.7 (137)   |
+| Lumoth    | 11.6 ±2.8 (129) | 20.9 ±3.6 (129) | 22.5 ±3.7 (129)   |
+| Cindrake  | 24.8 ±3.9 (121) | 26.4 ±4.0 (121) | 21.5 ±3.7 (121)   |
+| Sunbara   | 30.3 ±4.0 (132) | 23.7 ±3.7 (131) | 19.7 ±3.5 (132)   |
+| Mystowl   | 19.0 ±3.3 (142) | 19.0 ±3.3 (142) | 19.7 ±3.3 (142)   |
+| Tidefin   | 22.1 ±3.4 (145) | 22.8 ±3.5 (145) | 19.3 ±3.3 (145)   |
+| Glacelle  | 27.0 ±3.8 (137) | 16.2 ±3.2 (136) | 16.1 ±3.1 (137)   |
+| Duskveil  | 18.6 ±3.4 (129) | 6.2 ±2.1 (129)  | 12.4 ±2.9 (129)   |
+| Pyranda   | 24.0 ±3.8 (129) | 6.3 ±2.1 (128)  | 6.2 ±2.1 (129)    |
+
+**The change.** In PvP, Chestnut Mortar lands 0.45 s after its mark (was
+0.6 s), and the mark shows for 0.5 s (was 0.65 s). Its damage, radius,
+cooldown and art are unchanged; the art reads its timing from the ability,
+and its gold ring and falling chestnut still read clearly from 0.12 s.
+Raids and the Spire keep 0.6 s: their bosses and floors were tuned around
+it (`RAID_ABILITY_KEEP` in `packages/shared`, applied by `RaidArena.kit`
+and, on screen, by `unpackSnapshot` when the snapshot carries `raid`;
+`tests/unit/raid-ability-keep.test.ts`). A bigger first draft (faster
+mortar and Ember Lob for Pyranda; faster Ghostfire, wider Shade Crawl and
+faster Lantern Wisp for Duskveil) put Pyranda's Hard duels at 70%, and was
+dropped.
+
+**How it was measured.** On the bots of #1148. Before is main `739859e7`
+(no change in `apps/server`, `packages/shared` or `scripts/balance` since),
+after is this change. Expert without look-ahead (`EXPERT_OFF=lookAhead`)
+and Hard, random PvP courts (`RR_COURTS=1`). Duels: `round-robin.ts`,
+`RR_ONLY=pyranda`, 48 games a pairing (816 duels a level per seed); duel
+factors unchanged. 2v2 and free-for-all: `measure-ffa.ts`, 2,000 matches a
+level; Pyranda's factors re-tuned with `tune-teams.ts --only pyranda
+--fresh` (three rounds of 2,000 a level, seeds 5001–5003) and checked on
+line-up seeds 8101 and 9301. Every run's raw rows and each tuning round
+are on the branch `claude/kit-proposal-dec8-data`
+(`docs/balance-runs/pyranda-mortar/`).
+
+Pyranda, before → after, win rate ±SE (Expert / Hard):
+
+| Mode, seed         | Before                  | After                   | Target  |
+| ------------------ | ----------------------- | ----------------------- | ------- |
+| Duel Expert, 5000  | 35.4 ±1.7               | 44.2 ±1.7               | 35 – 65 |
+| Duel Expert, 91000 | 35.0 ±1.7               | 42.0 ±1.7               | 35 – 65 |
+| Duel Hard, 5000    | 46.4 ±1.7               | 49.6 ±1.8               | 42 – 58 |
+| Duel Hard, 91000   | 44.2 ±1.7               | 50.6 ±1.8               | 42 – 58 |
+| 2v2, 8101          | 46.6 ±1.6 (41.7 / 51.5) | 49.4 ±1.6 (46.9 / 51.9) | 50      |
+| 2v2, 9301          | 47.2 ±1.6 (40.7 / 53.6) | 51.1 ±1.6 (45.9 / 56.4) | 50      |
+| Free-for-all, 8101 | 26.2 ±1.5 (27.2 / 25.3) | 25.0 ±1.4 (24.3 / 25.8) | 25      |
+| Free-for-all, 9301 | 28.6 ±1.5 (26.1 / 31.2) | 23.2 ±1.4 (23.4 / 23.1) | 25      |
+| Three-player, 8101 | 35.4 ±1.8 (33.4 / 37.5) | 34.9 ±1.8 (29.8 / 40.1) | 33.3    |
+| Three-player, 9301 | 34.4 ±1.8 (33.8 / 35.0) | 33.2 ±1.8 (30.3 / 36.2) | 33.3    |
+
+Factors: `TEAM_TUNING` 1.076 → 1.05, `FFA_TUNING` 0.807 → 0.777,
+`FFA_THREE_TUNING` 0.822 → 0.797; Pyranda has no duel factor. The Expert
+duels move from the bottom edge of their band to its middle; Hard ends
+near 50% everywhere.
