@@ -1,0 +1,275 @@
+import type { Fighter } from "../../../packages/shared/src/index.js";
+import type { Arena } from "./simulation.js";
+
+/*
+ * When each piece of a room's state is reset (docs/code-health-plan.md,
+ * section 4, and step S1). Every field of `Fighter`, every field of
+ * `Arena` and every per-room side table in server.ts has a lifetime here,
+ * so "who resets this?" has an answer. `Record<keyof …>` fails to compile
+ * when a field is added without one; the private fields and the side
+ * tables are checked against the source text by
+ * tests/unit/room-lifetimes.test.ts.
+ *
+ * This records what the code does today, not what it should do. Where the
+ * two may differ, the note says so; changing that is a separate PR with a
+ * failing test first. Step S4 (room-phases.ts) resets fields by these
+ * lifetimes, and its test checks every one.
+ */
+export type Lifetime =
+  /** As long as the room: its settings, counters that only grow. */
+  | "room"
+  /** As long as a player holds the seat: who they are and what they wear. */
+  | "seat"
+  /**
+   * Until the way back to the pick (finished → lobby, the `lobby`
+   * handler): the pick itself, and what a match leaves on a seat until then.
+   */
+  | "pick"
+  /** Reset when a match starts (`Arena.start()`, `startArena()`). */
+  | "match"
+  /** Reset when a round starts (`Arena.resetRound()`). */
+  | "round"
+  /**
+   * Never reset on its own: rewritten every tick or snapshot, read only
+   * while its own timer or another field says it is live, or bookkeeping
+   * that empties itself.
+   */
+  | "derived";
+
+/** The data fields of a type (its methods and function-valued fields left out). */
+type DataKeys<T> = {
+  [K in keyof T]-?: T[K] extends (...args: never[]) => unknown ? never : K;
+}[keyof T];
+
+export const FIGHTER_LIFETIME: Record<keyof Fighter, Lifetime> = {
+  id: "seat",
+  name: "seat",
+  connected: "seat",
+  title: "seat",
+  titleColor: "seat",
+  avatar: "seat",
+  pet: "seat",
+  raidLook: "seat",
+  championLooks: "seat",
+  raidClears: "seat",
+  /** A raid boss, a Spire Echo or elite: what the seat is, from its creation. */
+  raidBoss: "seat",
+  echo: "seat",
+  elite: "seat",
+  /** Kept across matches (2v2 sides stay); Free-for-all reassigns it at start. */
+  team: "seat",
+  /** The input sequence answered: only grows. */
+  ack: "seat",
+  /**
+   * Follows `character`: cleared when the fighter changes, set when the
+   * client asks. Not cleared on the way back to the pick (suspected bug F1,
+   * plan section 4; not this refactor's to fix).
+   */
+  flair: "seat",
+  /**
+   * Read once per room when the client asks (suspected bug F2: stale after
+   * a match in the same room; not this refactor's to fix).
+   */
+  streak: "seat",
+  character: "pick",
+  locked: "pick",
+  browse: "pick",
+  ready: "pick",
+  /** Left the match for good: out until the way back to the pick. */
+  out: "pick",
+  ult: "match",
+  stats: "match",
+  rites: "match",
+  riteOffer: "match",
+  /** The Spire's Fleet blessing, set when a blessing is picked. */
+  dashCd: "match",
+  x: "round",
+  y: "round",
+  hp: "round",
+  vx: "round",
+  vy: "round",
+  angle: "round",
+  cooldowns: "round",
+  gems: "round",
+  basicAt: "round",
+  dashAt: "round",
+  jumpAt: "round",
+  dashUntil: "round",
+  jumpUntil: "round",
+  statuses: "round",
+  immuneUntil: "round",
+  recoveryUntil: "round",
+  charge: "round",
+  channel: "round",
+  clone: "round",
+  plates: "round",
+  plateAt: "round",
+  moss: "round",
+  mossAt: "round",
+  mossStill: "round",
+  burrow: "round",
+  cyclone: "round",
+  tether: "round",
+  pound: "round",
+  grab: "round",
+  lastInput: "round",
+  /** Read only while `dashUntil` runs. */
+  dashX: "derived",
+  dashY: "derived",
+  /** Carries its own `until` (the end of its dash); not reset by resetRound. */
+  ricochet: "derived",
+  /** Written per snapshot for one viewer, never kept. */
+  veiled: "derived",
+  /** Ticks waiting on held inputs; dropped with the input queue. */
+  held: "derived",
+};
+
+/** `Arena`'s public data fields. */
+export const ARENA_LIFETIME: Record<DataKeys<Arena>, Lifetime> = {
+  code: "room",
+  mode: "room",
+  practice: "room",
+  bots: "room",
+  mutators: "room",
+  rotateArenas: "room",
+  botPets: "room",
+  arcade: "room",
+  introPlayed: "room",
+  petSeed: "room",
+  /** The seats themselves. */
+  players: "room",
+  /** The room's clock and event counters: only grow. */
+  time: "room",
+  serial: "room",
+  lockSerial: "room",
+  /** The phase itself: what room-phases.ts (S4) will own. */
+  phase: "room",
+  /** First picks, kept for rematches; `restoreChosen()` clears them. */
+  chosen: "pick",
+  lockOrder: "pick",
+  round: "match",
+  scores: "match",
+  winner: "match",
+  roundWinner: "match",
+  teamScores: "match",
+  winnerTeam: "match",
+  roundWinnerTeam: "match",
+  roundLog: "match",
+  playTime: "match",
+  matchId: "match",
+  matchTag: "match",
+  activityStatus: "match",
+  activityEligible: "match",
+  engaged: "match",
+  arenaId: "match",
+  legacyCourts: "match",
+  instructionsReady: "match",
+  overtime: "round",
+  crown: "round",
+  gems: "round",
+  banked: "round",
+  courtGoals: "round",
+  projectiles: "round",
+  zones: "round",
+  orbs: "round",
+  nextOrb: "round",
+  petReady: "round",
+  petReflects: "round",
+  /** Set by each phase change and pause. */
+  previousPhase: "derived",
+  deadline: "derived",
+  roundEndedAt: "derived",
+  hazardClock: "derived",
+  nextPracticeZone: "derived",
+  /** The last 80 events, a ring. */
+  events: "derived",
+  /** Getters: computed from the fields above. */
+  crownZone: "derived",
+  introRounds: "derived",
+  roundsToWin: "derived",
+  orbInterval: "derived",
+  size: "derived",
+  minPlayers: "derived",
+  sides: "derived",
+};
+
+/**
+ * `Arena`'s fields that hold a function (the type above can't tell them from
+ * methods): the room's seeded dice and each seat's courts version, set
+ * when the room is made.
+ */
+export const ARENA_HOOK_LIFETIME: Record<"random" | "courtsVersion", Lifetime> =
+  {
+    random: "room",
+    courtsVersion: "room",
+  };
+
+/**
+ * `Arena`'s private fields, by name (`keyof` can't see them): the test
+ * checks this list against simulation.ts.
+ */
+export const ARENA_PRIVATE_LIFETIME: Record<string, Lifetime> = {
+  lastCourt: "room",
+  botPetGiven: "seat",
+  inputTally: "match",
+  courtSent: "match",
+  bufferedSkills: "round",
+  heldNow: "round",
+  lateSteps: "round",
+  inputQueues: "round",
+  rushes: "round",
+  ambushes: "round",
+  cycloneHits: "round",
+  zips: "round",
+  trail: "round",
+  rayHits: "round",
+  surfs: "round",
+  leaps: "round",
+  carried: "round",
+  waveFollowed: "round",
+  coneStreak: "round",
+  restBursts: "round",
+  nextGem: "round",
+  orbTurn: "round",
+  orbWave: "round",
+  nextDrain: "round",
+  /**
+   * Keyed by zone ids and times that only grow, so old entries are never
+   * read; resetRound doesn't clear them (a small leak for a room's life,
+   * plan section 4).
+   */
+  quakes: "derived",
+  rodHits: "derived",
+  trampled: "derived",
+  /** Guards against a reflection reflecting. */
+  petReflecting: "derived",
+};
+
+/**
+ * The per-room side tables in server.ts (`WeakMap`/`WeakSet` keyed by the
+ * room), by name: the test checks this list against server.ts. S8 makes
+ * them one record per room.
+ */
+export const SIDE_TABLE_LIFETIME: Record<string, Lifetime> = {
+  quickRooms: "room",
+  fillLevels: "room",
+  listings: "room",
+  customRooms: "room",
+  partyFills: "room",
+  noBots: "room",
+  /** Which account holds each seat. */
+  fighterAccounts: "seat",
+  /** Only the first pick after matchmaking runs on it; cleared at start. */
+  pickClocks: "match",
+  /** The result last saved (a sentinel against saving twice). */
+  raidSaves: "match",
+  /** What each room's snapshots last sent. */
+  eventCursors: "derived",
+  metaTrackers: "derived",
+  idleSent: "derived",
+  deltaRooms: "derived",
+  fullWanted: "derived",
+  metaWanted: "derived",
+  /** A climb being checked against storage. */
+  spireChecks: "derived",
+};
