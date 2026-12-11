@@ -2772,7 +2772,14 @@ export class BotBrain {
           until = soon.at + 0.5;
         }
       }
-    if (!why && threats.length && t >= this.backOffNext) {
+    // A crowd in 2v2 needs no rest: falling back to the teammate again is
+    // never running all round (the rest left 17% of the bots knocked out
+    // while low waiting it out).
+    if (
+      !why &&
+      threats.length &&
+      (t >= this.backOffNext || (crowd && arena.mode === "teams"))
+    ) {
       if (crowd) {
         why = "crowd";
         // 2v2: back to its teammate.
