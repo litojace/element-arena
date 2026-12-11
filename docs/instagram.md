@@ -230,17 +230,17 @@ every day for two weeks:
 | Tue 8 Dec, 5:40 PM  | 20. Heritage sets                     |
 | Wed 9 Dec, 5:40 PM  | 5. 2v2 teams                          |
 | Thu 10 Dec, 5:40 PM | 19. Pets                              |
+| Thu 10 Dec, 7:40 PM | 24. Skin showcase (Reel)              |
 | Fri 11 Dec, 5:40 PM | 14. Terradon                          |
-| Sat 12 Dec, 5:40 PM | 13. Bring your friends                |
-| Sun 13 Dec, 5:40 PM | 7. Free-for-all                       |
-| Mon 14 Dec, 5:40 PM | 15. Sunbara                           |
-| Tue 15 Dec, 5:40 PM | 10. Found a bug? Tell us              |
-| Wed 16 Dec, 5:40 PM | 6. Pyranda                            |
-| Thu 17 Dec, 5:40 PM | 8. The Shop (Reel)                    |
-| Fri 18 Dec, 5:40 PM | 12. The Plaza                         |
-| Sat 19 Dec, 5:40 PM | 9. The Spire                          |
-| Sun 20 Dec, 5:40 PM | 25. Duel: Sunbara v Cindrake (Reel)   |
-| Mon 21 Dec, 5:40 PM | 24. Skin showcase (Reel)              |
+| Sat 12 Dec, 5:40 PM | 25. Duel: Sunbara v Cindrake (Reel)   |
+| Sun 13 Dec, 5:40 PM | 13. Bring your friends                |
+| Mon 14 Dec, 5:40 PM | 7. Free-for-all                       |
+| Tue 15 Dec, 5:40 PM | 8. The Shop (Reel)                    |
+| Wed 16 Dec, 5:40 PM | 15. Sunbara                           |
+| Thu 17 Dec, 5:40 PM | 10. Found a bug? Tell us              |
+| Fri 18 Dec, 5:40 PM | 6. Pyranda                            |
+| Sat 19 Dec, 5:40 PM | 12. The Plaza                         |
+| Sun 20 Dec, 5:40 PM | 9. The Spire                          |
 | Wed 23 Dec, 5:40 PM | 26. Free-for-all: Lily Marsh (Reel)   |
 | Sat 26 Dec, 5:40 PM | 27. 2v2: Sandstorm Canyon (Reel)      |
 
@@ -291,6 +291,8 @@ on the fights), once the owner approves them; the 05-teams and
 07-free-for-all stills keep their evenings meanwhile. Meta took the
 first cut's files as they were (1:47 to 2:47, 47 to 77 MB, `publish.mjs
 check`), and `publish.mjs` waits up to 20 minutes for a Reel.
+
+**New schedule and new music** (owner, 10 Dec, about 3:25 PM PT: "Ok đổi lịch và thay nhạc Arena Stance luôn"). The Showcase goes out that evening at 7:40 PM, its story Fri 11 Dec at 2:40 PM (11:40 AM is the pets' story); the duel Reel moves to Sat 12 Dec, the Shop Reel to Tue 15 Dec, and the stills after them a day each; Mon 21 Dec is left empty. The Showcase and the Shop Reel carry the Lobby's new song, Arena Stance (#1155): `music.spec.ts` now starts it at 34.76 s, where the full band comes in after the quiet intro, and only their sound was re-made, levelled to −14 LUFS with a 2 s fade (the picture is the same stream, copied).
 
 Each post's story goes up at 11:40 AM PT the next day. Post 11 (Play it
 like an app) is dropped for good (owner, 4 Dec): the iPhone beta on
