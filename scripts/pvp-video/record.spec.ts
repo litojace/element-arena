@@ -34,7 +34,13 @@ import {
 } from "../../tests/visual/helpers";
 import { setInsets } from "../../tests/visual/ui-measure";
 import { CLEAN } from "../site-clips/scenes";
-import { asSeat, promoTimeline, swapIds, followSeat } from "./timeline";
+import {
+  asSeat,
+  promoTimeline,
+  swapIds,
+  followSeat,
+  watchPlan,
+} from "./timeline";
 
 const ROUND = resolve(process.env.ROUND ?? "pvp-video/round.json");
 const OUT = resolve(process.env.OUT ?? "pvp-video");
@@ -74,6 +80,20 @@ const FILM = `
 `;
 /** An iPhone Pro Max held sideways (points) and its safe areas. */
 const PRO_MAX = { left: 62, right: 62, bottom: 21, top: 0 };
+// IPAD=1 with VIEW=phone: an iPad held sideways (an 11-inch iPad Air,
+// 1180 x 820), touch, its home bar's inset at the bottom (owner, 9 Dec:
+// "thử đổi qua quay trên giao diện ipad").
+const IPAD = !!process.env.IPAD;
+// SE=1 with VIEW=phone: a 16:9 phone held sideways (an iPhone SE or 8,
+// 667 x 375, no notch), the court's own shape, so the game fits all of it
+// with nothing cut: a Pro Max (2.2:1) cuts the court's foot, an iPad (1.44:1)
+// its sides (owner, 9 Dec: "bị cắt mất khi tướng chạy ra 2 bên").
+const SE = !!process.env.SE;
+const INSETS = IPAD
+  ? { left: 0, right: 0, bottom: 20, top: 0 }
+  : SE
+    ? { left: 0, right: 0, bottom: 0, top: 0 }
+    : PRO_MAX;
 
 test("pvp round", async ({ browser }) => {
   test.setTimeout(4 * 3600_000);
@@ -89,6 +109,7 @@ test("pvp round", async ({ browser }) => {
   // SEAT=<0-3>: the wide view plays as that fighter instead of as nobody
   // (its rite cards between rounds, its own result at the end).
   const seat = process.env.SEAT;
+  const spectate = phone && !!process.env.SPECTATE;
   const tick: number = dump.tick;
   // INTRO, BEAT and HOLD seconds (timeline.ts), the same for audio.spec.ts.
   const intro = Number(process.env.INTRO) || 0;
@@ -110,21 +131,41 @@ test("pvp round", async ({ browser }) => {
         name: NAMES[i],
       })),
     };
-    if (phone || seat) return asSeat(raw, phone ? player : Number(seat));
+    if ((phone && !spectate) || seat)
+      return asSeat(raw, phone ? player : Number(seat));
     const s = swapIds(raw, "me", "p1") as any;
     s.players.push({
       ...s.players[0],
       id: "me",
       name: "",
-      // Standing, whatever the fighter copied for its shape is doing.
-      hp: 100,
-      out: false,
+      // Standing, whatever the fighter copied for its shape is doing. A
+      // spectator (SPECTATE=1) is knocked out instead, so the phone's own
+      // camera follows the fighter it watches.
+      hp: spectate ? 0 : 100,
+      out: spectate,
       statuses: [],
+      stats: {},
+      rites: [],
+      // Its copy's offer would show the break's "Choose an upgrade" card.
+      riteOffer: undefined,
       x: -4000,
       y: -4000,
     });
     return s;
   });
+  // SPECTATE=1: the phone view as nobody (no "YOU", no fighter's own
+  // result), its camera on the fights (watchPlan, timeline.ts) rather than
+  // on one fighter (owner, 8 Dec: the camera missed the others' fights, and
+  // the filmed fighter always won).
+  // WHOLE_COURT=1 with it: no camera at all, the whole court always, as the
+  // phone shows it in a countdown (owner, 8 Dec: a camera can still cut both
+  // sides of a fight out).
+  const wholeCourt = spectate && !!process.env.WHOLE_COURT;
+  const watchIds = !spectate
+    ? null
+    : wholeCourt
+      ? snaps.map(() => "*")
+      : watchPlan(snaps as any[], tick);
   const from = Number(process.env.FROM) || 0;
   const to = Number(process.env.TO) || snaps.length / tick;
   const context = await browser.newContext({
@@ -135,7 +176,11 @@ test("pvp round", async ({ browser }) => {
           process.env.VIEWPORT.split("x").map(Number),
         )
       : phone
-        ? { width: 956, height: 440 }
+        ? IPAD
+          ? { width: 1180, height: 820 }
+          : SE
+            ? { width: 667, height: 375 }
+            : { width: 956, height: 440 }
         : { width: 1600, height: 900 },
     deviceScaleFactor: SCALE,
     isMobile: phone,
@@ -184,6 +229,41 @@ test("pvp round", async ({ browser }) => {
   // The game, for the camera's view each frame (below).
   const game =
     "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
+  // A spectator's result in a duel or a 2v2 is no side's: the game would
+  // head it from "me" ("GG. Good fight.", "Victory!"). The film heads it
+  // with the winner, as the game's free-for-all does ("KAIRO TAKES THE
+  // DUEL"), and hides the scoreline that puts "You" on its left.
+  // Code, not a comment: the served main.ts has its comments stripped.
+  const result = "const still = reducedMotion || lowGraphics();";
+  // A knocked-out "me" in a 2v2 follows its living team-mate, zoomed in, and
+  // calls its side "your team": a spectator (sharing the first fighter's
+  // team as its copy) does neither.
+  const partner = "me && (isTeams() || !!state?.raid) && me.hp <= 0";
+  const yourTeam = "state.roundWinnerTeam === teamOf(me)";
+  const hudOrder = "const hudOrder = isTeams()";
+  const badgeLine = "const badge = !state.raid;";
+  const neutral = `if (window.__promoSpectate && !isFfa()) { const w = state.players.filter((p) => p.id !== myId && (isTeams() ? p.team === state.winnerTeam : p.id === state.winner)).map((p) => escape(p.name)); heading = w.join(" & ") + (w.length > 1 ? " take the " : " takes the ") + (isTeams() ? "2v2" : "duel"); } ${result}`;
+  // A whole-court spectator film (WHOLE_COURT=1) frames the court as a
+  // computer does: all of it and the stands above, whatever the screen's
+  // shape. A touch screen held sideways covers the screen instead
+  // (arenaViewport), cutting the court's foot on a 16:9 phone (owner,
+  // 9 Dec: "chỉ hụt mép đáy sân"). Recorder-only: the game is unchanged.
+  const viewport = "const base = arenaViewport(width, height, landscape, top);";
+  await page.route(
+    /\/apps\/client\/src\/follow-camera\.ts(?:\?|$)/,
+    async (route) => {
+      const response = await route.fetch();
+      const body = await response.text();
+      expect(body.split(viewport).length, "the camera's fit").toBe(2);
+      await route.fulfill({
+        response,
+        body: body.replace(
+          viewport,
+          "const base = arenaViewport(width, height, landscape && !window.__promoContain, top);",
+        ),
+      });
+    },
+  );
   await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
     const response = await route.fetch();
     const body = await response.text();
@@ -192,26 +272,46 @@ test("pvp round", async ({ browser }) => {
     expect(body.split(fill).length, "the desktop's court camera").toBe(2);
     expect(body.split(count).length, "the free-for-all's label").toBe(2);
     expect(body.split(game).length, "the game's start").toBe(2);
+    expect(body.split(result).length, "the result's scoreline").toBe(2);
+    expect(body.split(partner).length, "the 2v2 partner camera").toBe(2);
+    expect(body.split(yourTeam).length, "the round's 'your team'").toBe(2);
+    expect(body.split(hudOrder).length, "the score badge's fighters").toBe(2);
+    expect(body.split(badgeLine).length, "the score badge's line").toBe(2);
     await route.fulfill({
       response,
       body: body
         .replace(marker, "if (!state || !local || window.__promoSeat) return;")
         .replace(
           watch,
-          "const spectated = state && !window.__promoWhole ? pvpSpectator.target(state, myId) : undefined;",
+          "const spectated = state && !window.__promoWhole ? (window.__promoWatch ? (window.__promoWatch === '*' ? undefined : state.players.find((p) => p.id === window.__promoWatch)) : pvpSpectator.target(state, myId)) : undefined;",
         )
         .replace(fill, "const fill = !window.__promoWhole && desktopFill(")
         .replace(count, 't("hub.mode.ffa")')
-        .replace(game, `window.__edgeGame = gameInstance; ${game}`),
+        .replace(game, `window.__edgeGame = gameInstance; ${game}`)
+        .replace(result, neutral)
+        .replace(partner, `!window.__promoSpectate && ${partner}`)
+        .replace(yourTeam, `!window.__promoSpectate && ${yourTeam}`)
+        // The spectator is a fifth, unseen player: kept off the score
+        // badge, which would list it (an empty name and a 0) and put one
+        // fighter on the left and three on the right.
+        .replace(hudOrder, "let hudOrder = isTeams()")
+        .replace(
+          badgeLine,
+          `if (window.__promoSpectate) hudOrder = hudOrder.filter((p) => p.id !== myId); ${badgeLine}`,
+        ),
     });
   });
   if (phone || seat)
     await page.addInitScript(() => ((window as any).__promoSeat = true));
+  if (spectate)
+    await page.addInitScript(() => ((window as any).__promoSpectate = true));
+  if (wholeCourt)
+    await page.addInitScript(() => ((window as any).__promoContain = true));
   if (!phone)
     await page.addInitScript(() => ((window as any).__promoWhole = true));
   await page.clock.install();
   await openHub(page);
-  if (phone) await setInsets(page, PRO_MAX);
+  if (phone) await setInsets(page, INSETS);
   await page.evaluate(
     (mode) => (window as any).__room("pvp", { mode, phase: "playing" }),
     meta.mode ?? "ffa",
@@ -219,6 +319,13 @@ test("pvp round", async ({ browser }) => {
   await openPlayPanel(page);
   await createRoom(page);
   await pushUntilBattle(page);
+  // The Reveal and the result list every player, the spectator too (a
+  // snapshot without "me" is not drawn): its card and rows stay hidden.
+  if (spectate)
+    await page.addStyleTag({
+      content:
+        ".rv-card.me, tr.me, li.me, .result-score { display: none !important; }",
+    });
   await page.addStyleTag({
     content: phone
       ? process.env.CONTROLS
@@ -228,15 +335,23 @@ test("pvp round", async ({ browser }) => {
   });
   // In chunks: one message of a long free-for-all's snapshots (66 MB for
   // 138 s) closes the page.
-  await page.evaluate(() => ((window as any).__promo = []));
+  await page.evaluate((plan) => {
+    (window as any).__promo = [];
+    (window as any).__watch = plan;
+  }, watchIds);
   for (let i = 0; i < snaps.length; i += 500)
-    await page.evaluate((part) => {
-      (window as any).__promo.push(...part);
-    }, snaps.slice(i, i + 500));
+    await page.evaluate(
+      (part) => {
+        (window as any).__promo.push(...part);
+      },
+      snaps.slice(i, i + 500),
+    );
   const push = (i: number) =>
     page.evaluate((i) => {
       const w = window as any;
       w.__snap = w.__promo[Math.min(i, w.__promo.length - 1)];
+      if (w.__watch)
+        w.__promoWatch = w.__watch[Math.min(i, w.__watch.length - 1)];
       w.__push();
     }, i);
   // The fighters' art loads (real time, not recorded).
@@ -379,8 +494,18 @@ test("pvp round", async ({ browser }) => {
         intro,
         view: VIEW,
         // The seat filmed as "me", and the phone's safe areas (CSS px).
-        player: phone ? player : seat === undefined ? null : Number(seat),
-        insets: phone ? PRO_MAX : null,
+        player: spectate
+          ? null
+          : phone
+            ? player
+            : seat === undefined
+              ? null
+              : Number(seat),
+        insets: phone ? INSETS : null,
+        // A spectator's master (no "YOU"), and one of the whole court with
+        // no camera, which reel.py cuts its own windows from.
+        spectate,
+        whole: wholeCourt,
       }),
     );
   const stills = join(OUT, `${name}-stills`);

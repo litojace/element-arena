@@ -104,6 +104,92 @@ test("a friend who joins arrives with their entrance, once", async ({
   }
 });
 
+// The greeting lasts its 3.5 s on a slow phone too. A stage's frame once
+// counted 50 ms at most, so under 20 frames a second everything it plays
+// ran slowed: 70 frames for a greeting, however long each was. On CI's
+// renderer that was 7 to 10 s and then over the 10 s the test above waits
+// (main red, 10 Dec). Here no frame comes sooner than 120 ms after the one
+// before, whatever the machine, and the greeting's length is counted from
+// the frames themselves: each up to the 250 ms a frame may cover
+// (frame-time.ts), so a machine slower still is not judged for it.
+const SLOW_FRAME_MS = 120;
+const GREET_MS = 3500;
+const FRAME_MS_MAX = 250;
+
+test("at eight frames a second the greeting still lasts its 3.5 s", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    const errors = await openLobby(page);
+    await expect(page.locator("#lobby-fighter-art")).toHaveClass(/is-ready/, {
+      timeout: 30_000,
+    });
+    // Each frame's time and what seat 0's rig plays in it.
+    await page.evaluate((ms) => {
+      const frames: { at: number; state: string }[] = [];
+      (window as any).__greetFrames = frames;
+      const tick = (at: number) => {
+        frames.push({
+          at,
+          state:
+            document.querySelector<HTMLElement>(
+              "#lobby-slot-0 .lobby-member-art",
+            )?.dataset.rigState ?? "none",
+        });
+        while (performance.now() - at < ms);
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }, SLOW_FRAME_MS);
+    await fireParty(page, [pal]);
+    const greeting = () =>
+      page.evaluate(() => {
+        const frames: { at: number; state: string }[] = (window as any)
+          .__greetFrames;
+        const from = frames.findIndex((f) => f.state === "wave");
+        const to =
+          from < 0
+            ? -1
+            : frames.findIndex((f, i) => i > from && f.state !== "wave");
+        return { from, to, frames: to < 0 ? [] : frames.slice(from, to + 1) };
+      });
+    await expect
+      .poll(async () => (await greeting()).to, {
+        timeout: 60_000,
+        intervals: [250],
+      })
+      .toBeGreaterThan(0);
+    const { frames } = await greeting();
+    expect(frames.at(-1)!.state).toBe("idle");
+    const gaps = frames.slice(1).map((f, i) => f.at - frames[i].at);
+    const real = frames.at(-1)!.at - frames[0].at;
+    // What those frames may count: each whole, up to FRAME_MS_MAX.
+    const counted = gaps.reduce((sum, g) => sum + Math.min(g, FRAME_MS_MAX), 0);
+    const all = JSON.stringify({
+      frames: gaps.length,
+      real: Math.round(real),
+      counted: Math.round(counted),
+      slowest: Math.round(Math.max(...gaps)),
+    });
+    console.log("GREETING_FRAMES", all);
+    // The premise: slow frames, each longer than the old 50 ms.
+    expect(real / gaps.length, all).toBeGreaterThanOrEqual(SLOW_FRAME_MS - 1);
+    // The greeting took its 3.5 s of them, a frame or two either way (at
+    // 50 ms a frame it took 70 frames: 8.4 s at this pace).
+    expect(counted, all).toBeGreaterThan(GREET_MS - 2 * FRAME_MS_MAX);
+    expect(counted, all).toBeLessThan(GREET_MS + 2 * FRAME_MS_MAX);
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
 test("with Reduce motion a friend who joins just stands there", async ({
   browser,
 }) => {

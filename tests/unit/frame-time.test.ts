@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { FRAME_MS_MAX, frameTime } from "../../apps/client/src/frame-time";
+import {
+  FRAME_MS_MAX,
+  WAKE_FRAME_MS_MAX,
+  frameTime,
+  previewFrameTime,
+} from "../../apps/client/src/frame-time";
+import { ARRIVAL_GREET_MS } from "../../apps/client/src/lobby-screen";
 
 describe("the time a battle frame covers", () => {
   it("is the time that really passed, whatever Phaser's smoothed delta says", () => {
@@ -33,5 +39,37 @@ describe("the time a battle frame covers", () => {
     expect(frameTime(1234, 0, 9999)).toBe(FRAME_MS_MAX);
     // (Two clocks a fraction of a ms apart.)
     expect(frameTime(999.8, 1000, 16.7)).toBe(0);
+  });
+});
+
+describe("the time a menu fighter's frame covers", () => {
+  it("is the time that really passed, on a slow phone too", () => {
+    expect(previewFrameTime(16.7, false)).toBeCloseTo(16.7, 6);
+    // 15 and 7 frames a second: once 50 ms each, so half and a third speed.
+    expect(previewFrameTime(66.7, false)).toBeCloseTo(66.7, 6);
+    expect(previewFrameTime(143, false)).toBe(143);
+    expect(previewFrameTime(-1, false)).toBe(0);
+  });
+
+  it("plays a friend's greeting in its 3.5 s at seven frames a second", () => {
+    // CI's software renderer draws the Lobby about this fast; at 50 ms a
+    // frame the greeting took 70 frames, 10 s (the main-red of 10 Dec).
+    let clock = 0,
+      real = 0;
+    while (clock < ARRIVAL_GREET_MS) {
+      clock += previewFrameTime(143, false);
+      real += 143;
+    }
+    expect(real).toBeLessThan(ARRIVAL_GREET_MS + 143);
+  });
+
+  it("counts a frame that hung as the battle's cap", () => {
+    expect(previewFrameTime(900, false)).toBe(FRAME_MS_MAX);
+  });
+
+  it("counts the frame its loop wakes on as one short frame, not the sleep", () => {
+    expect(previewFrameTime(42_000, true)).toBe(WAKE_FRAME_MS_MAX);
+    expect(previewFrameTime(16.7, true)).toBeCloseTo(16.7, 6);
+    expect(WAKE_FRAME_MS_MAX).toBeLessThanOrEqual(50);
   });
 });
