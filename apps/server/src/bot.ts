@@ -56,7 +56,7 @@ export const FILL_BOT_LEVEL: BotDifficulty = "hard";
  * can never pick it: rooms take a BotDifficulty (BOT_DIFFICULTIES, checked
  * by the server's schema), and an expert brain reports itself as Hard.
  */
-export type BotLevel = BotDifficulty | "expert";
+export type BotLevel = BotDifficulty | "expert" | "human";
 /**
  * Counterplay a decent player knows, each switchable for measuring what it
  * changes (docs/balance-overhaul.md, "An expert bot for measuring").
@@ -242,6 +242,23 @@ interface Profile {
    * is worse than one that gambles (BotBrain.lowPlay).
    */
   disengage?: boolean;
+  /**
+   * Balance only (the "human" measuring level, HUMAN_PROFILE): how a person
+   * takes in a shot or a mark on the ground. It reacts only `react` seconds
+   * after one appears, and notices it at all (and so dodges it, at most
+   * `dodge` of the time) with a chance that falls from `near` to `far` as
+   * the one who cast it is farther off (up to `range` px), times `busy`
+   * while it is attacking, casting or recovering. A mark it doesn't notice
+   * it doesn't step out of. Unset: shots are judged at once with `dodge`,
+   * marks read after `markReaction`, as always.
+   */
+  perceive?: {
+    react: number;
+    near: number;
+    far: number;
+    range: number;
+    busy: number;
+  };
 }
 /**
  * The skill revolution (docs/skill-revolution.md) recalibrated the duel daze
@@ -530,6 +547,14 @@ export const BOT_PROFILES: Record<BotDifficulty, Profile> = {
  * and 60%, and it still beats Hard in 89% of duels (docs/balance-overhaul.md,
  * "A good player's hands").
  */
+/** The human-like measuring bot's perception (calibrated: HUMAN_PROFILE). */
+export const HUMAN_PERCEIVE = {
+  react: 0.25,
+  near: 1,
+  far: 0.85,
+  range: 700,
+  busy: 0.8,
+};
 export const EXPERT_PROFILE: Profile = {
   ...RAID_BOT_PROFILES.hard,
   // It reads marks in MARK_REACTION, not in Hard's markReaction.
@@ -551,10 +576,26 @@ export const EXPERT_PROFILE: Profile = {
   orbs: "dash",
   disengage: true,
 };
+/**
+ * The human-like measuring bot, for balance only (never offered to players;
+ * docs/balance-overhaul.md, "A human-like measuring bot"): the expert's
+ * hands and counterplay without its look-ahead, but it takes in shots and
+ * marks as people do (Profile.perceive). The expert dodges 90 - 95% of what
+ * is fired at it from range, which no person does: it rated Pyranda at 0 - 1
+ * duels in 48 against Coilemur, Shadopus and Astrabun, while people won
+ * 14 of 14 with her (kit session, 11 Dec 2026). Calibrated against real
+ * duels of people against the Hard bot (scripts/balance/human-calibrate.ts).
+ */
+export const HUMAN_PROFILE: Profile = {
+  ...EXPERT_PROFILE,
+  expert: { ...EXPERT_PROFILE.expert!, lookAhead: false },
+  perceive: HUMAN_PERCEIVE,
+};
 /** Every profile a BotBrain can use, the expert's included (balance scripts). */
 export const BALANCE_PROFILES: Record<BotLevel, Profile> = {
   ...BOT_PROFILES,
   expert: EXPERT_PROFILE,
+  human: HUMAN_PROFILE,
 };
 export const BOT_LABELS: Record<BotDifficulty, string> = {
   easy: "Easy",
@@ -899,7 +940,7 @@ export class BotBrain {
     seed = 1,
   ) {
     this.profile = BALANCE_PROFILES[level];
-    this.difficulty = level === "expert" ? "hard" : level;
+    this.difficulty = level === "expert" || level === "human" ? "hard" : level;
     this.random = rng(seed);
   }
   /**
@@ -1168,7 +1209,8 @@ export class BotBrain {
     if (
       arena.mode === "raid" &&
       this.profile === BALANCE_PROFILES[this.level] &&
-      this.level !== "expert"
+      this.level !== "expert" &&
+      this.level !== "human"
     )
       this.profile = RAID_BOT_PROFILES[this.level];
     const input = this.rules(arena, me);
@@ -1292,8 +1334,15 @@ export class BotBrain {
         my = pr.y + pr.vy * eta - me.y;
       if (Math.hypot(mx, my) > pr.ability.radius + RULES.radius + 8) continue;
       if (this.profile.seeShots) incoming = true;
+      const per = this.profile.perceive;
+      // A person reacts a moment after a shot goes out (human level).
+      if (per && t - this.firstSeen(pr.id, t) < per.react) continue;
       if (!this.judged.has(pr.id))
-        this.judged.set(pr.id, this.random() < this.profile.dodge);
+        this.judged.set(
+          pr.id,
+          this.random() <
+            this.profile.dodge * (per ? this.notice(arena, me, pr.owner) : 1),
+        );
       if (!this.judged.get(pr.id)) continue;
       if (!threat || eta < threat.eta) {
         // Step sideways relative to the shot.
@@ -1513,6 +1562,9 @@ export class BotBrain {
           markOf(zone) &&
           (this.profile.reaction <= MARK_REACTION || this.seesMark(arena, zone))
         ) &&
+        // The human level steps out of a mark only if it noticed it (its
+        // plan out of marks, below, reads seesMark).
+        !(this.profile.perceive && markOf(zone)) &&
         Math.hypot(zoneArea(zone).x - me.x, zoneArea(zone).y - me.y) <
           zoneArea(zone).radius + RULES.radius
       ) {
@@ -1948,11 +2000,54 @@ export class BotBrain {
    * the expert ignores it, as it was measured.
    */
   private seesMark(arena: Arena, z: Zone) {
+    const per = this.profile.perceive;
+    if (per) {
+      if (arena.time - (z.born ?? 0) < per.react) return false;
+      // Noticed or not, decided once per mark.
+      const key = 2e9 + z.id;
+      if (!this.judged.has(key))
+        this.judged.set(
+          key,
+          this.random() <
+            this.notice(
+              arena,
+              arena.players.find((p) => p.id === this.id)!,
+              z.owner,
+            ),
+        );
+      return this.judged.get(key)!;
+    }
     const react = Math.max(
       MARK_REACTION,
       this.profile.markReaction ?? this.profile.reaction,
     );
     return arena.time - (z.born ?? 0) >= react;
+  }
+  /** When it first saw shot `id` (human level), pruned as shots go. */
+  private seenShots = new Map<number, number>();
+  private firstSeen(id: number, t: number) {
+    let at = this.seenShots.get(id);
+    if (at === undefined) {
+      this.seenShots.set(id, (at = t));
+      if (this.seenShots.size > 200)
+        for (const k of [...this.seenShots.keys()].slice(0, 100))
+          this.seenShots.delete(k);
+    }
+    return at;
+  }
+  /**
+   * Human level: the chance it notices a shot or mark from `owner`, lower
+   * the farther off the caster is and while it is busy itself.
+   */
+  private notice(arena: Arena, me: Fighter, owner: string) {
+    const per = this.profile.perceive!;
+    const src = arena.players.find((p) => p.id === owner);
+    const d = src ? Math.hypot(src.x - me.x, src.y - me.y) : per.range;
+    const k = clamp(d / per.range, 0, 1);
+    const t = arena.time;
+    const busy =
+      !!me.charge || !!me.channel || t < me.recoveryUntil || me.basicAt > t;
+    return (per.near + (per.far - per.near) * k) * (busy ? per.busy : 1);
   }
   /** Re-rolled once a second: a resting bot holds its basic attack. */
   private restingAt(t: number) {
