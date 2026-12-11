@@ -1,0 +1,19 @@
+{
+ "astrabun": {
+  "games": 48,
+  "pyrWins": 0,
+  "rounds": 152,
+  "sec": 3088.666666664515,
+  "oppReach": 558.1666666668164,
+  "near": 1290.0666666661507,
+  "pyrDealt": 15996.6,
+  "oppDealt": 36260,
+  "lobCasts": 6213,
+  "lobCastsNear": 2800,
+  "lobHits": 1337,
+  "lobHitsNear": 987,
+  "mortarCasts": 543,
+  "mortarHits": 28,
+  "curtainCasts": 356
+ }
+}

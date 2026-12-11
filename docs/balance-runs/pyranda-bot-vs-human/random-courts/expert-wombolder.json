@@ -1,0 +1,19 @@
+{
+ "wombolder": {
+  "games": 48,
+  "pyrWins": 0,
+  "rounds": 157,
+  "sec": 4011.9999999970087,
+  "oppReach": 803.8333333332596,
+  "near": 1604.0333333325318,
+  "pyrDealt": 24176,
+  "oppDealt": 36380.600000000006,
+  "lobCasts": 8094,
+  "lobCastsNear": 3401,
+  "lobHits": 1961,
+  "lobHitsNear": 1524,
+  "mortarCasts": 699,
+  "mortarHits": 55,
+  "curtainCasts": 432
+ }
+}

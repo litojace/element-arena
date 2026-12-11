@@ -1,0 +1,19 @@
+{
+ "shadopus": {
+  "games": 48,
+  "pyrWins": 18,
+  "rounds": 191,
+  "sec": 3476.299999997496,
+  "oppReach": 635.3666666667461,
+  "near": 1423.4999999993627,
+  "pyrDealt": 31927.199999999997,
+  "oppDealt": 35088.09999999999,
+  "lobCasts": 7036,
+  "lobCastsNear": 3073,
+  "lobHits": 2489,
+  "lobHitsNear": 1369,
+  "mortarCasts": 668,
+  "mortarHits": 73,
+  "curtainCasts": 357
+ }
+}

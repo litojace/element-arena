@@ -18,3 +18,18 @@ Human figures: arena_match_players / arena_matches, human-vs-human duels, aggreg
 | Astrabun | humans | 2/2 | 188 | 146 | not logged | not logged |
 
 Spacing (range x1.5) and a curtain-against-brawlers rule moved Hard results only within noise.
+
+## Divers on random courts (RR_COURTS=1, main 263e6843, 48 duels a pair, seeds 7000+)
+
+| Pyranda vs | level | Pyranda wins | dealt/round (Pyranda / opp) | within 260 px | Ember Lob near / far | Mortar |
+|---|---|---|---|---|---|---|
+| Astrabun | Hard | 12/48 (25% ±6) | 153 / 202 | 42% | 43% / 31% | 13% |
+| Astrabun | Expert | 0/48 | 105 / 239 | 42% | 35% / 10% | 5% |
+| Coilemur | Hard | 19/48 (40% ±7) | 184 / 194 | 46% | 47% / 32% | 13% |
+| Coilemur | Expert | 2/48 (4% ±3) | 141 / 224 | 38% | 43% / 8% | 8% |
+| Wombolder | Hard | 7/48 (15% ±5) | 197 / 206 | 48% | 53% / 33% | 18% |
+| Wombolder | Expert | 0/48 | 154 / 232 | 40% | 45% / 9% | 8% |
+| Pangrove | Hard | 18/48 (38% ±7) | 162 / 189 | 44% | 45% / 31% | 13% |
+| Pangrove | Expert | 0/48 | 119 / 228 | 41% | 42% / 10% | 9% |
+| Shadopus | Hard | 18/48 (38% ±7) | 167 / 184 | 41% | 45% / 28% | 11% |
+| Shadopus | Expert | 1/48 (2% ±2) | 124 / 228 | 30% | 34% / 7% | 7% |

@@ -1,0 +1,19 @@
+{
+ "pangrove": {
+  "games": 48,
+  "pyrWins": 0,
+  "rounds": 155,
+  "sec": 3570.1999999974105,
+  "oppReach": 734.6333333333225,
+  "near": 1451.9999999993368,
+  "pyrDealt": 18462.64,
+  "oppDealt": 35331.8,
+  "lobCasts": 7301,
+  "lobCastsNear": 3223,
+  "lobHits": 1764,
+  "lobHitsNear": 1352,
+  "mortarCasts": 632,
+  "mortarHits": 58,
+  "curtainCasts": 402
+ }
+}

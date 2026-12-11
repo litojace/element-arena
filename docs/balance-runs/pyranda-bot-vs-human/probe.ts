@@ -21,6 +21,7 @@ for (const opp of opps) {
   for (let g = 0; g < games; g++) {
     const seed = 7000 + g;
     const a = new Arena(`probe${seed}`);
+    if (process.env.RR_COURTS === "1") a.rotateArenas = true;
     const [first, second] = g % 2 ? [opp, "pyranda"] : ["pyranda", opp];
     a.add("A", "A", first as any); a.add("B", "B", second as any);
     a.bots.set("A", new BotBrain("A", level, seed)); a.bots.set("B", new BotBrain("B", level, seed * 7 + 3));
