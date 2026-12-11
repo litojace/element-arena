@@ -352,6 +352,13 @@ export class Arena {
   lockSerial = 0;
   /** Round winners in order (null = draw). */
   roundLog: (Team | null)[] = [];
+  /**
+   * Each fighter's abilities this match: [casts, hits that damaged an
+   * enemy], by ability id. Goes into the match summary (match-summary.ts),
+   * so people's hit rates can be compared with the bots'. Kept off the
+   * fighter, so snapshots don't carry it.
+   */
+  skillLog = new Map<string, Record<string, [number, number]>>();
   /** Seconds spent in active play this match (for "mostly idle" checks). */
   playTime = 0;
   /** Id of the last finished real match (players report it for records). */
@@ -476,6 +483,22 @@ export class Arena {
   /** Seconds between orbs (Orb rain halves it). */
   get orbInterval() {
     return RULES.orbInterval / (this.rule("orbs") ? MUTATOR_RULES.orbsRate : 1);
+  }
+  /**
+   * The next orbs: when they appear, which kind and where (read only; the
+   * bots plan by it, as players learn a court's rhythm). A spot that still
+   * holds an orb gets no new one.
+   */
+  orbsComing(): { at: number; kind: "heal" | "energy"; spots: Vec[] } {
+    const all = this.orbSpots();
+    return {
+      at: this.nextOrb,
+      kind: this.orbWave % 2 === 0 ? "heal" : "energy",
+      spots: (this.mode !== "duel"
+        ? [...all]
+        : [all[this.orbTurn % all.length]]
+      ).filter((s) => !this.orbs.some((o) => o.x === s.x && o.y === s.y)),
+    };
   }
   /** Most players this room holds: 2 for a duel, 4 for 2v2 or free-for-all. */
   get size() {
@@ -669,6 +692,7 @@ export class Arena {
     this.winnerTeam = null;
     this.roundWinnerTeam = null;
     this.roundLog = [];
+    this.skillLog.clear();
     this.matchId = null;
     this.matchTag = Math.random().toString(36).slice(2, 8);
     this.playTime = 0;
@@ -1302,6 +1326,13 @@ export class Arena {
       this.teamOf(source) !== this.teamOf(target)
     )
       source.stats.kos = (source.stats.kos ?? 0) + 1;
+    if (
+      source &&
+      ability &&
+      dealt > 0 &&
+      this.teamOf(source) !== this.teamOf(target)
+    )
+      this.logSkill(source.id, ability.id, 1);
     // Orb Rush: a knockout drops everything carried; a big hit drops one.
     if (this.rule("rush") && (target.gems ?? 0) > 0)
       if (target.hp <= 0) this.dropGems(target, target.gems ?? 0);
@@ -1715,8 +1746,15 @@ export class Arena {
       )
         this.damage(enemy, hit.damage, zone.owner, hit);
   }
+  /** Count a cast (0) or a hit (1) in skillLog. */
+  private logSkill(id: string, ability: string, k: 0 | 1) {
+    let log = this.skillLog.get(id);
+    if (!log) this.skillLog.set(id, (log = {}));
+    (log[ability] ??= [0, 0])[k]++;
+  }
   cast(p: Fighter, a: Ability, ex = false) {
     if (p.hp <= 0 || p.out) return;
+    if (this.phase === "playing") this.logSkill(p.id, a.id, 0);
     this.walls();
     // Another skill from underground (the ultimate) surfaces first.
     if (p.burrow && a.kind !== "tunnel") this.unburrow(p);

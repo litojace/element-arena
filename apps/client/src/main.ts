@@ -5023,7 +5023,6 @@ function renderMenu(revealSelection = false) {
     "raid-downed",
     "pvp-knocked-out",
   );
-  audio.setAmbience(null);
   const home = !isRoom && !watchingRoom;
   document.body.classList.toggle("home-active", home);
   document.body.classList.toggle("lobby-active", !home);
@@ -10114,7 +10113,6 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       this.stopUntil = Math.max(this.stopUntil, now + feel.stopMs);
     if (feel.shakeMs) this.cameras.main.shake(feel.shakeMs, feel.shake, false);
     rumble(feel.rumbleMs, feel.rumble);
-    if (event.ko) audio.cheer();
     if (event.ko && !reducedMotion && state?.phase !== "playing") {
       // Knockout: hold the moment and push the camera in, then ease back.
       this.koUntil = now + KO_FEEL.holdMs;
@@ -10488,7 +10486,6 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       this.rigs.forEach((rig) => rig.setVisible(false));
       this.pets.forEach((pet) => pet.hide());
       this.labels.forEach((label) => (label.hidden = true));
-      audio.setAmbience(null);
       return;
     }
     prepareBattlePrediction();
@@ -10497,10 +10494,6 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       !!state.raid,
       kit.spireCourtView(state.raid),
       layoutOf(state),
-    );
-    // Duel courts have their own background sound (crowd, sea, forge, wind).
-    audio.setAmbience(
-      this.activeCourt && !this.courtRaid ? this.activeCourt : null,
     );
     this.updateBlocks(arenaClock(), state.raid?.pillars);
     const g = this.graphics;
@@ -12380,6 +12373,11 @@ function ensureBattleRenderer() {
     // pointers, so a court tap to lock a target needs another
     // (tests/visual/tap-target.spec.ts fails with one).
     input: { activePointers: 4 },
+    // No Phaser sound: every sound plays through audio.ts. Left on, each
+    // battle made a second AudioContext, which on an iPhone suspended and
+    // resumed itself on every return from the background (Phaser's own iOS
+    // fix) and threw once the battle had closed it (11 Dec).
+    audio: { noAudio: true },
     // A 120 Hz phone draws the battle at about 60 frames a second, like
     // every other screen (frame-cap.ts): half the drawing for no visible
     // loss, so its graphics chip stays cool and the battle does not stutter.

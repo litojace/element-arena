@@ -27,6 +27,7 @@ import {
   menuFootprintScale,
 } from "../../apps/client/src/ground";
 import { PLAZA_AURA_FLAT } from "../../apps/client/src/plaza/plaza-cosmetics";
+import { mainSourceText } from "./source-files";
 
 /**
  * One ground rule for every view (ground.ts; owner, 27 and 28 Nov 2026): a
@@ -173,7 +174,8 @@ describe("the ground a champion stands on", () => {
     expect(preview).toContain("menuFootprintScale(champion)");
     expect(preview).not.toMatch(/flat = shadow\.ry \/ shadow\.rx/);
     expect(preview).toContain("groundDrop(champion)");
-    const battle = read("main.ts");
+    // main.ts and the folders its code moves to (source-files.ts).
+    const battle = mainSourceText();
     expect(battle).toContain("groundDrop(p.character)");
     expect(battle).toContain("footprintScale(p.character)");
     // Battle (PvP, raids, the Spire) keeps the court's shape and size.
