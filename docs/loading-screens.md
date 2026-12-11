@@ -178,8 +178,9 @@ together, and no cover ever traps them.
 - **Raid and Spire briefings.** _I'm ready_ reads "Loading the arena · N%"
   and waits, as the PvP Reveal does, until the battle engine, every
   fighter's art and the boss's illustrated floor are in (`briefing-ready.ts`,
-  `arenaLoading` in main.ts, `scene.floorPending`); capped by
-  `ARENA_WAIT_MAX_MS`.
+  `arenaLoading` in main.ts, `scene.floorPending`); it ends once nothing
+  new has loaded for `ARENA_WAIT_MAX_MS` (`arena-wait.ts`,
+  [match-preload.md](match-preload.md), "A slow device").
 - **Solo test mode.** It has no briefing, so a full-screen cover with the
   same progress line stays over the court until the arena has loaded
   (`#arena-overlay.is-practice-loading`).
