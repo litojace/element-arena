@@ -45,6 +45,7 @@ import { registerPlazaHandlers } from "./handlers/plaza.js";
 import { registerPartyHandlers } from "./handlers/party.js";
 import { registerRaidHandlers } from "./handlers/raid.js";
 import { registerPracticeHandlers } from "./handlers/practice.js";
+import { registerMatchHandlers } from "./handlers/match.js";
 import {
   enterLobby,
   forfeitMatch,
@@ -64,7 +65,6 @@ import {
   ABILITY_IDS,
   characterSchema,
   identitySchema,
-  inputSchema,
   joinSchema,
   roomPasswordSchema,
   type RoomListing,
@@ -101,12 +101,7 @@ import { DRAIN_MESSAGE, busyRoom, trackWrites, waitForDrain } from "./drain.js";
 import { MOVE_MESSAGE, supersededBy } from "./drain.js";
 /** Every champion's basic attack: spammed, so it never forces a snapshot. */
 const BASIC_IDS = new Set(Object.values(CHARACTERS).map((c) => c.basic.id));
-import {
-  battleArtSchema,
-  battleLoadSchema,
-  battlePerfSchema,
-  connectionReportSchema,
-} from "../../../packages/shared/src/connection.js";
+import { battlePerfSchema } from "../../../packages/shared/src/connection.js";
 import { PlazaWorld, type PlazaEvent } from "./plaza.js";
 import { PLAZA, type PlazaRecord } from "../../../packages/shared/src/plaza.js";
 import { goldenHour } from "../../../packages/shared/src/golden-hour.js";
@@ -212,7 +207,6 @@ const createSchema = identitySchema
 const teamSchema = z
   .object({ team: z.union([z.literal(0), z.literal(1)]) })
   .strict();
-const riteSchema = z.object({ id: z.string().min(1).max(64) }).strict();
 const BOT_NAMES = [
   "Pip",
   "Nova",
@@ -235,7 +229,6 @@ import {
   createAccountProvider,
   authorize,
   installAccountRoutes,
-  reportFinishedMatch,
   AccountError,
   type AccountProvider,
 } from "./accounts.js";
@@ -3744,93 +3737,25 @@ export function createArenaServer(
         fail(cb, "Mastery couldn't be checked right now.");
       }
     });
-    socket.on("instructions-ready", (_data: unknown, cb: unknown) =>
-      withRoom(cb, (a, id) => {
-        if (!a.acknowledgeInstructions(id))
-          return fail(cb, "Instructions are not awaiting confirmation.");
-        reply(cb, { ok: true });
-        broadcast(a);
-      }),
-    );
-    socket.on("rite", (data: unknown, cb: unknown) =>
-      withRoom(cb, (a, id) => {
-        const result = riteSchema.safeParse(data);
-        if (!result.success || !a.pickRite(id, result.data.id))
-          return fail(cb, "That upgrade is not on offer.");
-        reply(cb, { ok: true });
-        broadcast(a);
-      }),
-    );
-    // A client whose appearance cache missed a revision asks for it again.
-    socket.on("snapshot-meta", (_data: unknown, cb: unknown) => {
-      if (typeof cb !== "function") return;
-      if (!allowed(30)) return fail(cb, "Too many requests.");
-      const code = getSession(socket.id)?.code ?? watchers.get(socket.id)?.code;
-      const arena = code ? rooms.get(code) : undefined;
-      if (!arena || !socket.rooms.has(arena.code))
-        return fail(cb, "Join a room first.");
-      const tracker = metaTracker(arena);
-      cb({ ok: true, code: arena.code, meta: tracker.meta(arena.players) });
-    });
-    // A client whose delta did not follow what it holds asks for the whole
-    // snapshot; it shows nothing new until then (snapshot-delta.ts).
-    socket.on("state-full", (data: unknown) => {
-      if (!allowed(30)) return;
-      const code =
-        typeof (data as { code?: unknown } | null)?.code === "string"
-          ? (data as { code: string }).code
-          : undefined;
-      const arena = code ? rooms.get(code) : undefined;
-      if (!arena || !socket.rooms.has(arena.code)) return;
-      deltaRooms.get(arena)?.synced.delete(socket.id);
-      // A quiet room sends on its next tick rather than its next beat.
-      fullWanted.add(arena);
-    });
-    // Round-trip check for the in-battle ping badge: answer at once.
-    socket.on("rtt", (_data: unknown, cb: unknown) => {
-      if (typeof cb === "function") cb();
-    });
-    // File a finished match in your records, on the server that ran it
-    // (reportFinishedMatch). Over HTTP the request may reach another server
-    // during a deploy, which never saw the match.
-    socket.on("match-report", async (data: unknown, cb: unknown) => {
-      if (!requirePlayer(cb)) return;
-      if (!allowed(10)) return fail(cb, "Too many requests.");
-      try {
-        const report = await reportFinishedMatch(
-          accounts,
-          socket.data.accessToken,
-          account()!.id,
-          data,
-          fileMatch,
-          playerChanged,
-        );
-        reply(cb, { ok: true, report });
-      } catch (error) {
-        fail(
-          cb,
-          error instanceof AccountError
-            ? error.message
-            : error instanceof ZodError
-              ? "Invalid match."
-              : "Couldn't save this match to your records.",
-        );
-      }
-    });
-    socket.on("input", (data: unknown) => {
-      if (!allowedStream("input", 90)) return;
-      withRoom(
-        undefined,
-        (a, id) => {
-          const result = inputSchema.safeParse(data);
-          if (result.success)
-            a.enqueue(
-              a.players.find((p) => p.id === id)!,
-              result.data,
-            );
-        },
-        false,
-      );
+    registerMatchHandlers(socket, {
+      requirePlayer,
+      allowed,
+      allowedStream,
+      account,
+      reply,
+      fail,
+      getSession,
+      withRoom,
+      broadcast,
+      metaTracker,
+      fileMatch,
+      playerChanged,
+      connectionLog,
+      accounts,
+      rooms,
+      watchers,
+      deltaRooms,
+      fullWanted,
     });
     socket.on("rematch", (data: unknown, cb: unknown) =>
       withRoom(cb, (a, id) => {
@@ -4137,52 +4062,6 @@ export function createArenaServer(
       chat,
       accounts,
     });
-    socket.on("connection-report", (data: unknown) => {
-      // One report per connection, from a signed-in player.
-      const who = account();
-      if (!who || socket.data.connectionReported) return;
-      const result = connectionReportSchema.safeParse(data);
-      if (!result.success) return;
-      socket.data.connectionReported = true;
-      connectionLog("arena-client-drop", { ...result.data, account: who.id });
-    });
-    socket.on("battle-loaded", (data: unknown) =>
-      withRoom(undefined, (a, id) => {
-        // One per battle renderer; a cap keeps a looping client quiet.
-        const sent = (socket.data.loadReports ?? 0) as number;
-        if (sent >= 20) return;
-        const result = battleLoadSchema.safeParse(data);
-        if (!result.success) return;
-        socket.data.loadReports = sent + 1;
-        connectionLog("arena-load", {
-          ...result.data,
-          account: account()?.id,
-          room: a.code,
-          mode: a.mode,
-          phase: a.phase,
-          character: a.players.find((p) => p.id === id)?.character,
-        });
-      }),
-    );
-    socket.on("battle-art", (data: unknown) =>
-      withRoom(undefined, (a) => {
-        // A fighter's art found blank and loaded again (rig-health.ts in the
-        // client); a cap keeps a looping client quiet.
-        const sent = (socket.data.artReports ?? 0) as number;
-        if (sent >= 10) return;
-        const result = battleArtSchema.safeParse(data);
-        if (!result.success) return;
-        socket.data.artReports = sent + 1;
-        connectionLog("arena-art-blank", {
-          ...result.data,
-          account: account()?.id,
-          room: a.code,
-          mode: a.mode,
-          phase: a.phase,
-          ...(a instanceof RaidArena ? { boss: a.raid.boss } : {}),
-        });
-      }),
-    );
     socket.on("battle-perf", (data: unknown) =>
       withRoom(undefined, (a, id) => {
         // One per match; a cap keeps a looping client quiet. Technical
