@@ -311,6 +311,134 @@ seed 5000).
 Raids and the Spire keep their bots exactly: seeded raids (three bosses,
 solo and four players) replay byte for byte as on main.
 
+## Fourth round: backing off when low (2026-12-10)
+
+The owner, watching Reels: a bot that is nearly out sometimes keeps
+charging in instead of getting away. Lack of intelligence or a gamble? On
+main it was the rules: only a shooter backed off when low (`retreating`:
+under 35% and 10 points behind its target), and a brawler never did ("a
+brawler can only win up close"). In free-for-all "behind" read only its
+target's health, not the other rivals about.
+
+**Backing off** (PvP, Hard and the expert; `Profile.disengage`,
+`BotBrain.lowPlay`). Under its retreat line (35%), behind (a rival about
+healthier by 10 points, or losing the trade as the orb rule reads it) and
+not winning the trade, it backs off when it has a reason to, brawlers too:
+
+- **"orb"**: a healing orb appears within `ORB_SOON` (4 s) at a spot it
+  reaches at least 40 px before every rival and lives to reach at the
+  damage it is taking. It goes there and waits (an orb already on the court
+  stays the orb rule's). A player learns a court's rhythm, so the bots read
+  the next orb's time and spot (`Arena.orbsComing`, read only).
+- **"crowd"** (2v2): two rivals or more within reach that are a danger to
+  it (no lower than it, or hitting it in the last 2 s): it falls back to
+  its teammate.
+- **"wait"** (a brawler): outgunned for now: its damaging skills spent and
+  the rival's ready, or the rival's ready hits would finish it and its own
+  would not finish the rival. Against a shooter only when cover is a few
+  steps off (in the open, running feeds a shooter free shots).
+
+Backing off, it scores each step by getting farther from every rival it
+backs off from, out of their sight, toward its goal (round cover by the
+usual corners), never into a corner. It casts nothing that carries it at a
+rival, dashes clear of a rival closing in and, with the dash spent, sends
+a blink, leap, surf or rush the way it is going (not the ultimate).
+
+**It stays in** to finish a rival within a hit or two (two basic hits or
+its best ready skill), with a damaging ultimate ready (within 500 px), when
+it is not behind, and when it can't get away from a brawler on it: one in
+reach + 120 px that it doesn't outrun by 8%, unless its own dash is ready
+and the brawler's spent. Turning its back there only gave free hits: in a
+first version without this, Expert Wombolder won 0 of 16 duels against
+Auralynx (8 on main; 16 games, seed 5000).
+
+**Never for long.** A back-off lasts 0.8 s at least (it doesn't turn back
+at the next hit) and 3 s at most (an orb's, until the orb appears), ends
+when its reason is gone, when it is healed 10 points over its line, or
+when the rival is no longer ahead; the next (not for an orb) waits 4 s.
+In 2v2, falling back to the teammate again needs no wait: the rest left
+17% of the bots knocked out while low waiting it out, and without it
+Hard 2v2's "charged" (below) fell 70.8 -> 67.9%.
+
+**Tried and left out: shooters waiting out a brawler too.** Shooters
+already keep their distance when low (`retreating`). Letting them "wait"
+as well sank the slow brawler Wombolder from 51.5 to 41.9% on Expert (16
+games a pairing, seed 5000), mostly against the quicker shooters.
+
+**Tried and left out: leaving crowds in free-for-all.** In free-for-all
+every fighter is a rival, and backing out of every fight with two of them
+sank the brawlers: they won 24.0% of the matches on main and 21.3% with it
+(RMS from 25%: 2.4 -> 4.4; 1,500 matches a level, Expert and Hard,
+line-up seed 8101). Shooters leaving cost the brawlers 2.0
+points of that and brawlers leaving 1.5 (500 matches a level). Without it the brawlers
+win 23.7% (main 23.9%) over two line-up seeds (8101 and 8202, 3,000
+matches a level each way).
+
+**Balance** (`round-length.ts`, the same matches as `round-robin.ts`,
+random courts, 48 games a pairing, Expert without look-ahead; main
+measured in a worktree the same way). No match was undecided.
+
+|                                                 | Main                  | Backing off           |
+| ----------------------------------------------- | --------------------- | --------------------- |
+| Expert duels, seed 5000                         | 35.4 – 59.6% (sd 5.5) | 37.1 – 61.5% (sd 5.5) |
+| Expert duels, seed 91000                        | 35.0 – 60.3% (sd 5.6) | 36.0 – 58.7% (sd 5.4) |
+| Hard duels, seed 5000                           | 44.0 – 55.8% (sd 3.6) | 44.5 – 57.2% (sd 3.4) |
+| Hard duels, seed 91000                          | 43.3 – 57.7% (sd 3.7) | 43.4 – 58.6% (sd 3.7) |
+| 2v2 (fair 50%), RMS                             | 45.4 – 53.8%, 2.0     | 46.9 – 54.4%, 1.9     |
+| Free-for-all (fair 25%), RMS, seeds 8101 + 8202 | 21.2 – 30.8%, 2.45    | 20.7 – 30.7%, 2.71    |
+| Round, Expert duels (seeds 5000 / 91000)        | 18.63 / 18.54 s       | 19.02 / 18.93 s       |
+| Round, Hard duels (seeds 5000 / 91000)          | 18.14 / 18.09 s       | 18.50 / 18.42 s       |
+
+Pyranda, lowest on Expert, rises (35.4 -> 37.1%, 35.0 -> 36.0%). Hard
+Astrabun's 58.6% (seed 91000; 57.7% on main) is within noise: with the
+escape casts switched off it is 59.7%. Free-for-all's RMS is 0.26 above
+main pooled (2.41 -> 2.78 on seed 8101, 2.94 -> 2.95 on seed 8202),
+mostly Tidefin (28.3 -> 30.7%).
+
+**Head to head** (Hard, the change on against the same bot with it off,
+8 games a pairing, 1,224 duels): the new bot won 632 (51.6% ±1.4). Not a
+weaker bot; its gain is in looking like a player more than in winning.
+
+**What a low bot does** (`scripts/balance/low-health.ts`, 120 matches of
+each mode and level, the same matches on main and here; Expert with its
+look-ahead, as in the Reels). Each time a fighter falls under 30% it is
+followed until it is knocked out, the round ends or it is healed over 45%:
+"charged" is knocked out without ever getting clear (out of every rival's
+sight or reach for a second), "back" is got clear and then hit a rival
+again or was healed or won.
+
+|                     | Charged: main -> here | Back: main -> here | Brawlers back | Round          |
+| ------------------- | --------------------- | ------------------ | ------------- | -------------- |
+| Hard duel           | 52.2 -> 50.6%         | 10.3 -> 13.4%      | 3.6 -> 8.1%   | 18.4 -> 18.6 s |
+| Hard 2v2            | 73.9 -> 67.9%         | 7.1 -> 10.5%       | 3.2 -> 6.9%   | 21.9 -> 22.7 s |
+| Hard free-for-all   | 70.8 -> 70.3%         | 10.9 -> 11.6%      | 9.9 -> 11.3%  | 20.4 -> 20.4 s |
+| Expert duel         | 50.1 -> 48.0%         | 13.2 -> 16.5%      | 2.8 -> 5.4%   | 29.0 -> 29.3 s |
+| Expert 2v2          | 71.2 -> 67.4%         | 7.5 -> 11.1%       | 4.0 -> 7.3%   | 27.3 -> 28.1 s |
+| Expert free-for-all | 71.1 -> 70.6%         | 11.5 -> 13.0%      | 10.7 -> 12.9% | 26.5 -> 26.9 s |
+
+In a duel without health coming back someone is knocked out every round,
+so "charged" can't fall far: the change is in how the loser goes out.
+Brawlers that get clear and come back about double in duels and 2v2. In
+free-for-all it barely moves, as the crowd rule had to go. Rounds run 0
+– 4% longer.
+
+**Why a bot still goes down without getting clear** (`LH_WHY=1`: what its
+rule said in its last second; for main, `LH_MAIN=1` asks the rule without
+letting it act). About a third chose to stay (mostly "can't get away"
+from a brawler on it). The largest group is "no reason": low and behind,
+with no orb coming, no crowd and (a shooter) no "wait". That is 33 – 40%
+in duels and free-for-all.
+
+**Tried and left out: backing off from any healthier rival.** In
+free-for-all, with a 4 s rest and brawlers only to cover, Hard "charged"
+fell 70.8 -> 67.0% and "back" rose 10.9 -> 16.7%, with rounds 12% longer.
+But the brawlers' share of the wins fell 24.2 -> 19.3% (RMS 3.4 -> 5.9;
+500 matches a level), as low shooters got away from them. Without the
+rest, rounds ran 51% longer. In duels it moved "charged" only 0.7 points
+(Hard) and 2.4 (Expert) more, and the kiters rose: Expert Mossloth 66.2%
+and Mystowl +11.8 (16 games a pairing). Free-for-all backing off needs
+`FFA_TUNING` re-tuned with it; that is its own change.
+
 ## Tools
 
 - `scripts/balance/difficulty-mirror.ts <games> [strong] [weak] [shard shards out.json]`:
@@ -318,3 +446,7 @@ solo and four players) replay byte for byte as on main.
 - `npx vitest run tests/unit/bot-difficulty.test.ts tests/unit/bot-targeting.test.ts tests/unit/bot.test.ts`:
   raid daze unchanged, the PvP lapse, Easy and Hard never dazed, 2v2 focus
   fire, and Normal beating Easy with Pyranda (it failed 2 of 8 before).
+- `scripts/balance/low-health.ts <duel|teams|ffa> <matches> <level>`: what
+  bots do when nearly out: each time a fighter falls under 30%, whether it
+  won the round, was knocked out without getting clear, got clear and came
+  back, or was healed; and the rounds' average length.
