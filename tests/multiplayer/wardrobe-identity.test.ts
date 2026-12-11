@@ -142,7 +142,7 @@ it("keeps saved wardrobe appearance identical in snapshots, parties and live fri
   raid.raid.result = "victory";
   raid.raid.resultId = "22222222-2222-4222-8222-222222222222";
   raid.raid.elapsed = 40;
-  server.broadcast(raid);
+  server.step();
   await expect
     .poll(
       () =>

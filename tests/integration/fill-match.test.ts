@@ -271,7 +271,7 @@ it("a match with bots is told to the database as a bot match: no rating, the bot
   const arena = server.rooms.get(reply.code!)!;
   const me = humans(reply.code!)[0];
   arena.forfeit(me.id);
-  server.broadcast(arena);
+  server.step();
   await expect.poll(() => receipts.length).toBe(1);
   expect(receipts[0].players).toHaveLength(1);
   expect(receipts[0].players[0]).toMatchObject({
