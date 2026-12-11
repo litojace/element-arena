@@ -28,7 +28,7 @@ for (const size of [
             response,
             body: (await response.text()).replace(
               'window.dispatchEvent(new Event("arena:ready"));',
-              'window.__account=accountsUI;window.__chooseShop=(id)=>{selected=id;syncHomePresentation();};window.dispatchEvent(new Event("arena:ready"));',
+              'window.__account=accountsUI;window.__chooseShop=(id)=>{setSelected(id);syncHomePresentation();};window.dispatchEvent(new Event("arena:ready"));',
             ),
           });
         },

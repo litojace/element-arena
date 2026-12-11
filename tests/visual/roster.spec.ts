@@ -679,7 +679,7 @@ test("a Fighters screen kept between opens shows what a new one would", async ({
       response,
       body: body.replace(
         marker,
-        "window.__account=accountsUI;window.__choose=(id)=>{selected=id;syncHomePresentation();};window.__mastery=()=>loadMastery(true);" +
+        "window.__account=accountsUI;window.__choose=(id)=>{setSelected(id);syncHomePresentation();};window.__mastery=()=>loadMastery(true);" +
           marker,
       ),
     });

@@ -168,7 +168,7 @@ export async function exposeAccount(page: Page) {
       response,
       body: body.replace(
         marker,
-        "window.__account=accountsUI;window.__choose=(id)=>{selected=id;syncHomePresentation();};" +
+        "window.__account=accountsUI;window.__choose=(id)=>{setSelected(id);syncHomePresentation();};" +
           marker,
       ),
     });
