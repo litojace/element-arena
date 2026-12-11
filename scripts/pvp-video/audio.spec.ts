@@ -6,7 +6,6 @@
  *
  * - the battle music (pvp), then the victory tune when the match is won:
  *   the game's recordings (music-files.ts) at their levels in the game;
- * - the court's ambience (a duel court has its own: forge, sea, crowd);
  * - every event's sound at the frame it arrives (battle-sounds.ts decides
  *   which, how loud and where, as for the player in seat "me"), with the
  *   same repeat gaps and voice limits as audio.ts;
@@ -71,7 +70,6 @@ test("duel audio", async ({ page }) => {
     ...s,
     events: s.events.filter((e: any) => e.id > heard),
   }));
-  const arena: string = snaps[0].arena;
   // BG_DB: the background music's level against the game's, in dB (the
   // owner, 8 Dec: a little under it in a Reel, "nhạc nền hơi to": -3). The
   // victory, defeat and draw tunes and the effects keep theirs.
@@ -80,15 +78,13 @@ test("duel audio", async ({ page }) => {
 
   await page.goto("/");
   const wav: string = await page.evaluate(
-    async ({ root, timeline, tick, arena, tail, songFrom, backgroundGain }) => {
+    async ({ root, timeline, tick, tail, songFrom, backgroundGain }) => {
       const src = (f: string) => `/@fs${root}/apps/client/src/${f}`;
       const { MUSIC_TRACKS, isResultTheme } = await import(
         src("music-files.ts")
       );
       const { playRecipe } = await import(src("sfx.ts"));
       const { eventSound, cueCall } = await import(src("battle-sounds.ts"));
-      const { CourtAmbience } = await import(src("court-ambience.ts"));
-      const { isCourt } = await import(src("arena-courts.ts"));
       const { RULES } = await import(
         `/@fs${root}/packages/shared/src/index.ts`
       );
@@ -125,12 +121,6 @@ test("duel audio", async ({ page }) => {
         return seed / 4294967296;
       };
       for (let i = 0; i < rate; i++) data[i] = random() * 2 - 1;
-
-      // The court's ambience, under the effects volume (audio.ts).
-      const ambience = isCourt(arena)
-        ? new CourtAmbience(ctx, noise, ctx.destination)
-        : null;
-      ambience?.play(arena, EFFECTS * 0.9);
 
       // Music: a theme from its first step until the next takes over
       // (audio.ts setTheme: the old fades out, the new fades in).
@@ -203,7 +193,6 @@ test("duel audio", async ({ page }) => {
           if (e.id > seen) {
             seen = e.id;
             play(eventSound(e, { me: "me", x: s.me.x, y: s.me.y }), t);
-            if (e.ko) ambience?.cheer();
           }
         const full = s.me.ult >= RULES.ultMax;
         if (full && !ultReady && s.phase === "playing")
@@ -249,7 +238,6 @@ test("duel audio", async ({ page }) => {
       root: ROOT,
       timeline,
       tick,
-      arena,
       tail,
       songFrom: from,
       backgroundGain,
