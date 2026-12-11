@@ -58,6 +58,8 @@ export const FIGHTER_LIFETIME: Record<keyof Fighter, Lifetime> = {
   elite: "seat",
   /** Kept across matches (2v2 sides stay); Free-for-all reassigns it at start. */
   team: "seat",
+  /** The Spire's Fleet blessing: set when a blessing is picked, kept for the climb. */
+  dashCd: "seat",
   /** The input sequence answered: only grows. */
   ack: "seat",
   /**
@@ -80,8 +82,6 @@ export const FIGHTER_LIFETIME: Record<keyof Fighter, Lifetime> = {
   stats: "match",
   rites: "match",
   riteOffer: "match",
-  /** The Spire's Fleet blessing, set when a blessing is picked. */
-  dashCd: "match",
   x: "round",
   y: "round",
   hp: "round",
@@ -127,6 +127,8 @@ export const FIGHTER_LIFETIME: Record<keyof Fighter, Lifetime> = {
 export const ARENA_LIFETIME: Record<DataKeys<Arena>, Lifetime> = {
   code: "room",
   mode: "room",
+  /** Set with the room; a rotating room draws a new one at each start. */
+  arenaId: "room",
   practice: "room",
   bots: "room",
   mutators: "room",
@@ -164,7 +166,6 @@ export const ARENA_LIFETIME: Record<DataKeys<Arena>, Lifetime> = {
   engaged: "match",
   /** Casts and hits per ability, for the match summary. */
   skillLog: "match",
-  arenaId: "match",
   legacyCourts: "match",
   instructionsReady: "match",
   overtime: "round",

@@ -42,6 +42,16 @@ import express from "express";
 import { createServer } from "node:http";
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import { lockWith, opens, type RoomListingState } from "./room-lock.js";
+import {
+  enterLobby,
+  forfeitMatch,
+  lockPick,
+  onFinished,
+  pause,
+  resume,
+  startMatch,
+  unlockClashes,
+} from "./room-phases.js";
 import path from "node:path";
 import { Server } from "socket.io";
 import {
@@ -72,7 +82,6 @@ import {
   isAvatar,
   isDenId,
   pickTakenBy,
-  pickClashes,
   veilPlayers,
   INTRO_ROUNDS,
   introRounds,
@@ -1005,7 +1014,7 @@ export function createArenaServer(
       rooms.delete(code);
       return;
     }
-    if (startNow) arena.start();
+    if (startNow) startMatch(arena);
     else startPickClock(arena);
     broadcast(arena);
   }
@@ -1760,7 +1769,7 @@ export function createArenaServer(
     pickClocks.delete(a);
     if (isSpireArena(a)) return void startSpire(a);
     const secret = picksHidden(a);
-    a.start();
+    startMatch(a);
     if (secret) savePicks(a);
   }
   /**
@@ -1795,24 +1804,6 @@ export function createArenaServer(
   }
   const takenMessage = (by: Fighter, character: Fighter["character"]) =>
     `${by.name} already picked ${CHARACTERS[character].name}. Pick another fighter.`;
-  function lockPick(a: Arena, p: Fighter) {
-    p.locked = true;
-    p.browse = undefined;
-    a.lockOrder.set(p.id, ++a.lockSerial);
-  }
-  /** After a team change: teammates on the same fighter, the later lock gives way. */
-  function unlockClashes(a: Arena) {
-    for (const p of pickClashes(
-      a.mode,
-      a.players,
-      (o) => a.teamOf(o),
-      (o) => a.lockOrder.get(o.id) ?? 0,
-    )) {
-      p.locked = false;
-      p.ready = false;
-      a.lockOrder.delete(p.id);
-    }
-  }
   /** Climbs being checked against storage (one at a time per room). */
   const spireChecks = new WeakSet<SpireRoom>();
   /**
@@ -1859,7 +1850,7 @@ export function createArenaServer(
       return broadcast(a);
     }
     a.configureSpire(plan);
-    a.start();
+    startMatch(a);
     broadcast(a);
   }
   /** Save each floor a climb cleared, at once (the climb may still fail). */
@@ -2364,13 +2355,6 @@ export function createArenaServer(
     idleSent.set(arena, { key, tick: ticks });
     return false;
   }
-  function resume(arena: Arena) {
-    if (
-      arena.phase === "paused" &&
-      arena.players.every((p) => p.out || p.connected)
-    )
-      arena.phase = arena.previousPhase;
-  }
   function detach(session: Session, permanent = false) {
     const arena = rooms.get(session.code);
     const p = arena?.players.find((p) => p.id === session.id);
@@ -2397,10 +2381,8 @@ export function createArenaServer(
             !arena.raid.standIns?.includes(h.id),
         ) &&
       arena.standIn(p.id);
-    if (!standIn && !["lobby", "finished", "paused"].includes(arena.phase)) {
-      arena.previousPhase = arena.phase;
-      arena.phase = "paused";
-    }
+    if (!standIn && !["lobby", "finished", "paused"].includes(arena.phase))
+      pause(arena);
     if (permanent) expire(session);
     broadcast(arena);
   }
@@ -2439,14 +2421,10 @@ export function createArenaServer(
         arena.mode === "ffa"
           ? opponents.length <= 1
           : !partners.length && opponents.length > 0;
-      if (over && opponents.length) {
-        arena.forfeit(opponents[0].id);
-        for (const p of arena.players) p.ready = false;
-      } else resume(arena);
-    } else if (arena.phase === "paused" && other) {
-      arena.forfeit(other.id);
-      for (const p of arena.players) p.ready = false;
-    } else if (arena.phase === "lobby")
+      if (over && opponents.length) forfeitMatch(arena, opponents[0].id);
+      else resume(arena);
+    } else if (arena.phase === "paused" && other) forfeitMatch(arena, other.id);
+    else if (arena.phase === "lobby")
       arena.players = arena.players.filter((p) => p.id !== session.id);
     if (![...sessions.values()].some((s) => s.code === arena.code))
       dropRoom(arena);
@@ -3869,7 +3847,7 @@ export function createArenaServer(
         locked: true,
       });
       a.bots.set(botId, new BotBrain(botId, difficulty, randomInt(1, 2 ** 31)));
-      a.start();
+      startMatch(a);
       broadcast(a);
     });
     /**
@@ -4453,7 +4431,7 @@ export function createArenaServer(
         if (a.players.every((p) => p.ready)) {
           // A new player's rematch is their next match: two rounds, then full.
           a.nextIntro();
-          a.start();
+          startMatch(a);
         }
         reply(cb, { ok: true });
         broadcast(a);
@@ -4466,23 +4444,11 @@ export function createArenaServer(
         if (a instanceof RaidArena)
           for (const id of [...(a.raid.standIns ?? [])]) a.release(id);
         if (a.bots.size) return fail(cb, "Leave to return to the menu.");
-        a.phase = "lobby";
-        a.restoreChosen();
-        a.players = a.players.filter((p) =>
+        enterLobby(a, (p) =>
           [...sessions.values()].some(
             (s) => s.code === a.code && s.id === p.id,
           ),
         );
-        // A new pick: every seat chooses again. The last match's lock
-        // stayed on and the pick room showed you Locked with your old
-        // fighter, every other tile dead (owner, 10 Dec 2026).
-        for (const p of a.players) {
-          p.ready = false;
-          p.out = false;
-          p.locked = undefined;
-          p.browse = undefined;
-        }
-        a.lockOrder.clear();
         reply(cb, { ok: true });
         broadcast(a);
       }),
@@ -5430,7 +5396,7 @@ export function createArenaServer(
         a.tick();
         if (before !== a.phase && a.phase === "finished")
           // Bots are always up for a rematch.
-          for (const p of a.players) p.ready = a.bots.has(p.id);
+          onFinished(a, "played");
         if (before !== a.phase || castThisTick(a, serial)) broadcast(a);
         else if (ticks % Math.round(RULES.tick / RULES.snapshot) === 0)
           broadcast(a, true);
