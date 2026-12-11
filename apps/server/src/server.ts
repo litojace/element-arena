@@ -944,8 +944,7 @@ export function createArenaServer(
           const free = FIGHTER_IDS.filter((f) => !takenBy(arena, p, f));
           pick = free[randomInt(free.length)] ?? pick;
         }
-        if (p.character !== pick) p.flair = undefined;
-        p.character = pick;
+        if (p.character !== pick) arena.wear(p, pick);
         lockPick(arena, p);
       }
       p.ready = true;
@@ -4066,8 +4065,7 @@ export function createArenaServer(
         const p = a.players.find((p) => p.id === id)!;
         const taken = takenBy(a, p, result.data);
         if (taken) return fail(cb, takenMessage(taken, result.data));
-        if (p.character !== result.data) p.flair = undefined;
-        p.character = result.data;
+        if (p.character !== result.data) a.wear(p, result.data);
         lockPick(a, p);
         // A PvP pick is secret until the match starts: the friends' portrait
         // is saved then (savePicks), so a friend can't read it here.
@@ -4093,8 +4091,7 @@ export function createArenaServer(
         const p = a.players.find((p) => p.id === id)!;
         if (!picksHidden(a)) {
           if (p.character !== result.data) {
-            p.flair = undefined;
-            p.character = result.data;
+            a.wear(p, result.data);
             p.ready = false;
           }
         } else if (p.browse === result.data) return reply(cb, { ok: true });
@@ -4191,8 +4188,7 @@ export function createArenaServer(
           const pick = p.browse ?? p.character;
           const taken = takenBy(a, p, pick);
           if (taken) return fail(cb, takenMessage(taken, pick));
-          if (p.character !== pick) p.flair = undefined;
-          p.character = pick;
+          if (p.character !== pick) a.wear(p, pick);
           lockPick(a, p);
         }
         p.ready = !p.ready;
@@ -4296,6 +4292,7 @@ export function createArenaServer(
       if (!arena || !p) return fail(cb, "Join a room first.");
       if (!wanted) {
         p.flair = undefined;
+        arena.flairs.get(p.id)?.delete(p.character);
         reply(cb, { ok: true });
         return broadcast(arena);
       }
@@ -4309,6 +4306,9 @@ export function createArenaServer(
         if (played < wanted.matches)
           return fail(cb, "That mastery tier isn't unlocked for this fighter.");
         p.flair = wanted.name;
+        let rings = arena.flairs.get(p.id);
+        if (!rings) arena.flairs.set(p.id, (rings = new Map()));
+        rings.set(p.character, wanted.name);
         reply(cb, { ok: true });
         broadcast(arena);
       } catch {
@@ -4448,10 +4448,7 @@ export function createArenaServer(
               : "Both players must be connected for a rematch.",
           );
         const p = a.players.find((p) => p.id === id)!;
-        if (fighter && fighter !== p.character) {
-          p.flair = undefined;
-          p.character = fighter;
-        }
+        if (fighter && fighter !== p.character) a.wear(p, fighter);
         p.ready = true;
         if (a.players.every((p) => p.ready)) {
           // A new player's rematch is their next match: two rounds, then full.

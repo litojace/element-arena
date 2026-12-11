@@ -1121,6 +1121,47 @@ it("lets a player wear only the mastery flair their records unlock", async () =>
   expect((await emit(socket, "flair", { tier: null })).ok).toBe(true);
 });
 
+it("the mastery ring comes back with its fighter: after another fighter, and after a Roulette match", async () => {
+  const a = accounts.add(false),
+    b = accounts.add(false);
+  const sa = await connect(a.token),
+    sb = await connect(b.token);
+  const host = await emit(sa, "create", { name: "Ring", mode: "duel" });
+  expect((await emit(sb, "join", { name: "B", code: host.code })).ok).toBe(
+    true,
+  );
+  const arena = server.rooms.get(host.code!)!;
+  const me = arena.players[0];
+  accounts.provider.rpc = async (_token, name) => {
+    if (name !== "arena_my_progress") throw new Error("unexpected " + name);
+    return {
+      matches: 20,
+      wins: 9,
+      achievements: [],
+      fighters: { voltkit: { matches: 16, wins: 7 } },
+      season: { id: "2026-10", matches: 4, wins: 2 },
+    };
+  };
+  expect((await emit(sa, "select", "voltkit")).ok).toBe(true);
+  expect((await emit(sa, "flair", { tier: "Silver" })).ok).toBe(true);
+  expect(me.flair).toBe("Silver");
+  // Another fighter takes it off; back on Voltkit it is worn again. The
+  // game asks only when its own key changes, so it never asks here.
+  expect((await emit(sa, "select", "tidefin")).ok).toBe(true);
+  expect(me.flair).toBeUndefined();
+  expect((await emit(sa, "select", "voltkit")).ok).toBe(true);
+  expect(me.flair).toBe("Silver");
+  // Fighter Roulette: random fighters for the match, then back in the room
+  // on Voltkit with its ring.
+  arena.mutators.add("random");
+  for (const s of [sa, sb]) expect((await emit(s, "ready")).ok).toBe(true);
+  expect(arena.phase).not.toBe("lobby");
+  arena.phase = "finished";
+  expect((await emit(sa, "lobby")).ok).toBe(true);
+  expect(me.character).toBe("voltkit");
+  expect(me.flair).toBe("Silver");
+});
+
 it("honors the others of a finished match when a player says GG", async () => {
   const a = accounts.add(false),
     b = accounts.add(false);
