@@ -1,0 +1,691 @@
+{
+ "voltkit": {
+  "hard": {
+   "games": 48,
+   "wins": 31,
+   "seconds": 6497.233333333086,
+   "dealt": 42716,
+   "taken": 33107,
+   "gap": 2555193.1539718574,
+   "reach": 6287.799999999767,
+   "abilities": {
+    "static-glide": {
+     "casts": 746,
+     "hits": 32,
+     "damage": 256
+    },
+    "spark-dart": {
+     "casts": 18705,
+     "hits": 3453,
+     "damage": 20909
+    },
+    "static-lance": {
+     "casts": 983,
+     "hits": 97,
+     "damage": 1976
+    },
+    "lightning-rod": {
+     "casts": 763,
+     "hits": 1530,
+     "damage": 15115
+    },
+    "thunderstorm": {
+     "casts": 217,
+     "hits": 325,
+     "damage": 4460
+    }
+   }
+  }
+ },
+ "pyranda": {
+  "hard": {
+   "games": 816,
+   "wins": 399,
+   "seconds": 99883.26666666368,
+   "dealt": 678833.8199999995,
+   "taken": 668487.3951298236,
+   "gap": 37701830.48410387,
+   "reach": 97235.66666666354,
+   "abilities": {
+    "chestnut-mortar": {
+     "casts": 17981,
+     "hits": 2860,
+     "damage": 61913.52999999985
+    },
+    "ember-lob": {
+     "casts": 192320,
+     "hits": 50507,
+     "damage": 485843.4900000003
+    },
+    "ember-curtain": {
+     "casts": 10913,
+     "hits": 1260,
+     "damage": 8493.7
+    },
+    "hot-coals": {
+     "casts": 10424,
+     "hits": 5681,
+     "damage": 32910.48
+    },
+    "chestnut-storm": {
+     "casts": 3316,
+     "hits": 2018,
+     "damage": 48421.58
+    }
+   }
+  }
+ },
+ "cindrake": {
+  "hard": {
+   "games": 48,
+   "wins": 29,
+   "seconds": 4088.566666666558,
+   "dealt": 42264.6,
+   "taken": 37325.59999999999,
+   "gap": 1476282.4179455703,
+   "reach": 764.933333333334,
+   "abilities": {
+    "magma-leap": {
+     "casts": 393,
+     "hits": 192,
+     "damage": 3120.7999999999993
+    },
+    "crest-flare": {
+     "casts": 470,
+     "hits": 2512,
+     "damage": 9998.199999999999
+    },
+    "cinder-snap": {
+     "casts": 1796,
+     "hits": 1377,
+     "damage": 19360.4
+    },
+    "heat-cracks": {
+     "casts": 256,
+     "hits": 253,
+     "damage": 1508.4
+    },
+    "sunfire-pillar": {
+     "casts": 191,
+     "hits": 557,
+     "damage": 3327.4
+    }
+   }
+  }
+ },
+ "tidefin": {
+  "hard": {
+   "games": 48,
+   "wins": 25,
+   "seconds": 7087.066666666387,
+   "dealt": 42597.80000000001,
+   "taken": 40882.799999999996,
+   "gap": 2697824.82754803,
+   "reach": 6839.933333333068,
+   "abilities": {
+    "tide-needle": {
+     "casts": 23332,
+     "hits": 4327,
+     "damage": 21497.4
+    },
+    "gill-siphon": {
+     "casts": 731,
+     "hits": 2883,
+     "damage": 8637.800000000001
+    },
+    "river-dash": {
+     "casts": 796,
+     "hits": 355,
+     "damage": 8013.600000000002
+    },
+    "tide-double": {
+     "casts": 392,
+     "hits": 0,
+     "damage": 0
+    },
+    "riptide-wave": {
+     "casts": 207,
+     "hits": 291,
+     "damage": 4449.000000000001
+    }
+   }
+  }
+ },
+ "auralynx": {
+  "hard": {
+   "games": 48,
+   "wins": 15,
+   "seconds": 4487.666666666536,
+   "dealt": 35774.35000000001,
+   "taken": 40455.4,
+   "gap": 1471928.1466446149,
+   "reach": 506.133333333332,
+   "abilities": {
+    "prism-shot": {
+     "casts": 804,
+     "hits": 89,
+     "damage": 2385.9999999999995
+    },
+    "facet-guard": {
+     "casts": 375,
+     "hits": 0,
+     "damage": 0
+    },
+    "prism-jab": {
+     "casts": 2470,
+     "hits": 1592,
+     "damage": 19230
+    },
+    "shatter-paw": {
+     "casts": 398,
+     "hits": 289,
+     "damage": 9581.049999999997
+    },
+    "crystal-cage": {
+     "casts": 156,
+     "hits": 52,
+     "damage": 1267.35
+    }
+   }
+  }
+ },
+ "lumoth": {
+  "hard": {
+   "games": 48,
+   "wins": 14,
+   "seconds": 7184.633333333049,
+   "dealt": 39173.5,
+   "taken": 37649,
+   "gap": 2854334.2342624264,
+   "reach": 7004.166666666391,
+   "abilities": {
+    "glint": {
+     "casts": 23387,
+     "hits": 4021,
+     "damage": 28181.25
+    },
+    "wing-dust": {
+     "casts": 1030,
+     "hits": 847,
+     "damage": 7016.25
+    },
+    "kindle": {
+     "casts": 672,
+     "hits": 0,
+     "damage": 0
+    },
+    "eyespot-flash": {
+     "casts": 234,
+     "hits": 222,
+     "damage": 1994.25
+    },
+    "radiant-flare": {
+     "casts": 211,
+     "hits": 77,
+     "damage": 1981.75
+    }
+   }
+  }
+ },
+ "mystowl": {
+  "hard": {
+   "games": 48,
+   "wins": 17,
+   "seconds": 7573.966666666359,
+   "dealt": 38287.59999999999,
+   "taken": 37046.119999999995,
+   "gap": 3023635.106335193,
+   "reach": 7381.766666666372,
+   "abilities": {
+    "third-eye-ray": {
+     "casts": 1058,
+     "hits": 415,
+     "damage": 6123.4
+    },
+    "mind-dart": {
+     "casts": 16472,
+     "hits": 2750,
+     "damage": 25351
+    },
+    "wing-cloak": {
+     "casts": 575,
+     "hits": 0,
+     "damage": 0
+    },
+    "hush": {
+     "casts": 281,
+     "hits": 241,
+     "damage": 2410
+    },
+    "mind-maze": {
+     "casts": 211,
+     "hits": 179,
+     "damage": 4403.2
+    }
+   }
+  }
+ },
+ "terradon": {
+  "hard": {
+   "games": 48,
+   "wins": 26,
+   "seconds": 5189.833333333163,
+   "dealt": 39038.600000000006,
+   "taken": 55554.80999999999,
+   "gap": 1755742.550498177,
+   "reach": 850.5333333333368,
+   "abilities": {
+    "shell-ricochet": {
+     "casts": 701,
+     "hits": 227,
+     "damage": 3710.400000000001
+    },
+    "aftershock": {
+     "casts": 437,
+     "hits": 424,
+     "damage": 2945.6
+    },
+    "boulder-swipe": {
+     "casts": 2105,
+     "hits": 1607,
+     "damage": 26621.60000000001
+    },
+    "shell-up": {
+     "casts": 214,
+     "hits": 0,
+     "damage": 0
+    },
+    "mountain-wake": {
+     "casts": 202,
+     "hits": 158,
+     "damage": 2718.2000000000003
+    }
+   }
+  }
+ },
+ "duskveil": {
+  "hard": {
+   "games": 48,
+   "wins": 22,
+   "seconds": 7121.833333333055,
+   "dealt": 40820.5,
+   "taken": 39662.99999999999,
+   "gap": 2903308.8204840263,
+   "reach": 6909.499999999732,
+   "abilities": {
+    "lantern-wisp": {
+     "casts": 17119,
+     "hits": 2645,
+     "damage": 23608.5
+    },
+    "shade-crawl": {
+     "casts": 981,
+     "hits": 207,
+     "damage": 2911
+    },
+    "haunted-lantern": {
+     "casts": 575,
+     "hits": 0,
+     "damage": 0
+    },
+    "haunted-lantern-shot": {
+     "casts": 0,
+     "hits": 1372,
+     "damage": 8185
+    },
+    "ghostfire": {
+     "casts": 682,
+     "hits": 416,
+     "damage": 2487.5
+    },
+    "wraith-hunt": {
+     "casts": 217,
+     "hits": 84,
+     "damage": 550.5
+    }
+   }
+  }
+ },
+ "coilemur": {
+  "hard": {
+   "games": 48,
+   "wins": 33,
+   "seconds": 3437.0666666665943,
+   "dealt": 38367.2,
+   "taken": 33868.2,
+   "gap": 1116208.8897653695,
+   "reach": 736.2333333333341,
+   "abilities": {
+    "magnet-lash": {
+     "casts": 411,
+     "hits": 76,
+     "damage": 1032
+    },
+    "live-wire": {
+     "casts": 353,
+     "hits": 715,
+     "damage": 2846
+    },
+    "coil-swipe": {
+     "casts": 2625,
+     "hits": 1960,
+     "damage": 23444.2
+    },
+    "static-clamp": {
+     "casts": 333,
+     "hits": 238,
+     "damage": 7368.6
+    },
+    "electromagnet": {
+     "casts": 164,
+     "hits": 536,
+     "damage": 3676.4
+    }
+   }
+  }
+ },
+ "glacelle": {
+  "hard": {
+   "games": 48,
+   "wins": 23,
+   "seconds": 7485.9999999997,
+   "dealt": 41384.99999999999,
+   "taken": 41180.59999999999,
+   "gap": 3012298.688842017,
+   "reach": 7217.1999999997115,
+   "abilities": {
+    "rime-shard": {
+     "casts": 16724,
+     "hits": 2865,
+     "damage": 22696.19999999999
+    },
+    "black-ice": {
+     "casts": 686,
+     "hits": 1045,
+     "damage": 3129.8
+    },
+    "frost-bloom": {
+     "casts": 721,
+     "hits": 395,
+     "damage": 6117.200000000002
+    },
+    "frost-breath": {
+     "casts": 314,
+     "hits": 1109,
+     "damage": 4429.6
+    },
+    "whiteout": {
+     "casts": 231,
+     "hits": 839,
+     "damage": 5012.200000000001
+    }
+   }
+  }
+ },
+ "halcyra": {
+  "hard": {
+   "games": 48,
+   "wins": 19,
+   "seconds": 6290.1333333330995,
+   "dealt": 36402.0951298234,
+   "taken": 35641.84000000001,
+   "gap": 2543940.930559284,
+   "reach": 6149.933333333107,
+   "abilities": {
+    "focus-shot": {
+     "casts": 645,
+     "hits": 255,
+     "damage": 7437.163074571804
+    },
+    "aura-quill": {
+     "casts": 13564,
+     "hits": 2438,
+     "damage": 23731.959838181745
+    },
+    "pinning-quill": {
+     "casts": 858,
+     "hits": 203,
+     "damage": 2428.5606966627934
+    },
+    "halcyon-rewind": {
+     "casts": 307,
+     "hits": 0,
+     "damage": 0
+    },
+    "skyline-lance": {
+     "casts": 176,
+     "hits": 74,
+     "damage": 2804.4115204070577
+    }
+   }
+  }
+ },
+ "sunbara": {
+  "hard": {
+   "games": 48,
+   "wins": 18,
+   "seconds": 11268.866666666647,
+   "dealt": 43632,
+   "taken": 75561.65000000002,
+   "gap": 4342889.29133235,
+   "reach": 10978.733333333243,
+   "abilities": {
+    "sunseed": {
+     "casts": 28274,
+     "hits": 4843,
+     "damage": 33678
+    },
+    "yuzu-toss": {
+     "casts": 1769,
+     "hits": 605,
+     "damage": 8332
+    },
+    "daybreak": {
+     "casts": 191,
+     "hits": 157,
+     "damage": 1622
+    },
+    "warm-spring": {
+     "casts": 868,
+     "hits": 0,
+     "damage": 0
+    },
+    "sunlink": {
+     "casts": 328,
+     "hits": 0,
+     "damage": 0
+    }
+   }
+  }
+ },
+ "astrabun": {
+  "hard": {
+   "games": 48,
+   "wins": 34,
+   "seconds": 3550.6666666665897,
+   "dealt": 40630.75,
+   "taken": 32522.2,
+   "gap": 1194352.576451067,
+   "reach": 617.1666666666655,
+   "abilities": {
+    "sticky-mochi": {
+     "casts": 366,
+     "hits": 40,
+     "damage": 315.45
+    },
+    "moon-hop": {
+     "casts": 511,
+     "hits": 388,
+     "damage": 4591.9
+    },
+    "mallet-bop": {
+     "casts": 2346,
+     "hits": 1629,
+     "damage": 22430.2
+    },
+    "mochi-pound": {
+     "casts": 775,
+     "hits": 558,
+     "damage": 7767.200000000002
+    },
+    "full-moon": {
+     "casts": 168,
+     "hits": 162,
+     "damage": 5526
+    }
+   }
+  }
+ },
+ "wombolder": {
+  "hard": {
+   "games": 48,
+   "wins": 43,
+   "seconds": 3462.0666666665925,
+   "dealt": 39629,
+   "taken": 34204,
+   "gap": 1095144.4872006793,
+   "reach": 840.2333333333363,
+   "abilities": {
+    "burrow-rush": {
+     "casts": 472,
+     "hits": 179,
+     "damage": 3553.6
+    },
+    "rump-bump": {
+     "casts": 2158,
+     "hits": 1680,
+     "damage": 26471.600000000002
+    },
+    "grudge-thump": {
+     "casts": 330,
+     "hits": 319,
+     "damage": 2526
+    },
+    "bush-boomerang": {
+     "casts": 483,
+     "hits": 260,
+     "damage": 3218.2
+    },
+    "landslide": {
+     "casts": 181,
+     "hits": 123,
+     "damage": 3859.5999999999995
+    }
+   }
+  }
+ },
+ "shadopus": {
+  "hard": {
+   "games": 48,
+   "wins": 26,
+   "seconds": 3913.333333333235,
+   "dealt": 37071.6,
+   "taken": 33774.2,
+   "gap": 1317831.1657349726,
+   "reach": 682.0333333333327,
+   "abilities": {
+    "ink-cloud": {
+     "casts": 424,
+     "hits": 0,
+     "damage": 0
+    },
+    "ink-jet": {
+     "casts": 428,
+     "hits": 70,
+     "damage": 638.4999999999999
+    },
+    "tentacle-lash": {
+     "casts": 3046,
+     "hits": 2252,
+     "damage": 24851.199999999993
+    },
+    "ink-strike": {
+     "casts": 363,
+     "hits": 268,
+     "damage": 7076.299999999998
+    },
+    "kraken-grasp": {
+     "casts": 160,
+     "hits": 120,
+     "damage": 4505.599999999999
+    }
+   }
+  }
+ },
+ "pangrove": {
+  "hard": {
+   "games": 48,
+   "wins": 34,
+   "seconds": 3864.7333333332376,
+   "dealt": 39579.399999999994,
+   "taken": 32208.639999999992,
+   "gap": 1258999.8235516842,
+   "reach": 784.2000000000025,
+   "abilities": {
+    "tongue-grapple": {
+     "casts": 515,
+     "hits": 176,
+     "damage": 2389.75
+    },
+    "tunnel": {
+     "casts": 356,
+     "hits": 140,
+     "damage": 1657.75
+    },
+    "scale-shrapnel": {
+     "casts": 361,
+     "hits": 637,
+     "damage": 4975.799999999999
+    },
+    "scale-swipe": {
+     "casts": 2531,
+     "hits": 1849,
+     "damage": 27410.999999999996
+    },
+    "leaf-storm": {
+     "casts": 166,
+     "hits": 569,
+     "damage": 3145.1000000000004
+    }
+   }
+  }
+ },
+ "mossloth": {
+  "hard": {
+   "games": 48,
+   "wins": 8,
+   "seconds": 7379.599999999704,
+   "dealt": 31117.40000000001,
+   "taken": 38188.76000000007,
+   "gap": 3081915.3729765695,
+   "reach": 7119.466666666388,
+   "abilities": {
+    "seedling": {
+     "casts": 1619,
+     "hits": 158,
+     "damage": 4528.799999999997
+    },
+    "seed-spit": {
+     "casts": 18015,
+     "hits": 2675,
+     "damage": 23972.999999999993
+    },
+    "sloth-time": {
+     "casts": 849,
+     "hits": 0,
+     "damage": 0
+    },
+    "lazy-swap": {
+     "casts": 588,
+     "hits": 0,
+     "damage": 0
+    },
+    "overgrowth": {
+     "casts": 181,
+     "hits": 401,
+     "damage": 2615.6
+    }
+   }
+  }
+ }
+}

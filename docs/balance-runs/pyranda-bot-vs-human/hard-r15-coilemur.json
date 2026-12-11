@@ -1,0 +1,19 @@
+{
+ "coilemur": {
+  "games": 48,
+  "pyrWins": 13,
+  "rounds": 196,
+  "sec": 3698.399999997294,
+  "oppReach": 773.8333333332869,
+  "near": 1524.6666666659373,
+  "pyrDealt": 33204,
+  "oppDealt": 40306.99999999999,
+  "lobCasts": 7021,
+  "lobCastsNear": 3372,
+  "lobHits": 2458,
+  "lobHitsNear": 1659,
+  "mortarCasts": 706,
+  "mortarHits": 117,
+  "curtainCasts": 373
+ }
+}
