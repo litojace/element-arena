@@ -292,6 +292,12 @@ export interface MatchSummary {
     dealt: number;
     kos: number;
     combos: number;
+    /**
+     * Each ability used: [casts, hits that damaged an enemy] (a zone that
+     * ticks counts each tick). Left out of a summary that would be too long
+     * for the database, and missing from matches before 11 Dec 2026.
+     */
+    skills?: Record<string, [number, number]>;
   }[];
   /**
    * A custom room a player made (Rooms, or a code room outside a party):
