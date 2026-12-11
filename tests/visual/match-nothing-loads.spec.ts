@@ -74,6 +74,21 @@ async function instrument(page: Page) {
       // (Not the one pixel Phaser reads from every new canvas texture, a
       // floating label's own among them: CanvasTexture's constructor.)
       const [, , width, height] = args;
+      // A device slow to restyle (SLOW below): a Skin layer's read-back
+      // (cosmeticLayer) takes this much longer.
+      const slow = w.__slowRestyle;
+      if (
+        slow?.left > 0 &&
+        width * height > 4 &&
+        /cosmetics/.test(new Error().stack ?? "")
+      ) {
+        if (slow.skip > 0) slow.skip--;
+        else {
+          slow.left--;
+          const from = performance.now();
+          while (performance.now() - from < slow.ms);
+        }
+      }
       if (w.__live && width * height > 4)
         w.__made.reads.push(
           `${width}x${height} ` +
@@ -163,6 +178,31 @@ async function openMatch(page: Page, mode: Mode) {
   await pushUntilBattle(page);
 }
 
+/**
+ * A new renderer looks at every fighter's art 0.7 s and 3 s after it is
+ * made, one fighter a frame, reading a 16 px copy of each layer back
+ * (rig-health.ts: a fighter drawn as nothing is found and loaded again).
+ * In a match both looks are over before the fight: the renderer is made
+ * for the briefing, and after "I'm ready" comes a 3 s countdown. Here the
+ * fight starts the moment the loading screen lets go, so after a quick
+ * load the second look fell in it: 16 and 8 read-backs of 16x16 from
+ * sourceLooksBlank on CI once the loading itself was quick (10 Dec), and
+ * the same when a look is asked for just before the fight. So the fight
+ * starts once they are over, as it does in a match.
+ */
+async function artLooksOver(page: Page) {
+  await page.waitForFunction(
+    () => {
+      const scene = (window as any).__perfGame?.scene.getScene("arena");
+      return (
+        !!scene && scene.artChecks.length === 0 && scene.artQueue.length === 0
+      );
+    },
+    null,
+    { timeout: 30_000 },
+  );
+}
+
 /** The loading screen has let go: "I'm ready" is no longer held (a
  * practice room: its cover is off). */
 async function loaded(page: Page, mode: Mode) {
@@ -180,12 +220,14 @@ async function loaded(page: Page, mode: Mode) {
     );
     return;
   }
+  // (The loading screen holds while things keep coming in, a minute at
+  // most: arena-wait.ts.)
   await expect(page.locator(".rv-load.is-loading")).toHaveCount(0, {
-    timeout: 60_000,
+    timeout: 70_000,
   });
   await expect(
     page.locator("#instructions-ready, #raid-instructions").first(),
-  ).toBeEnabled({ timeout: 30_000 });
+  ).toBeEnabled({ timeout: 70_000 });
 }
 
 /** Everyone runs in circles, aims round the court and casts everything. */
@@ -326,15 +368,40 @@ const label = (key: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(key);
 /** Marks a texture made between two Spire floors (no fight on). */
 const BETWEEN = " (between floors)";
 
-for (const mode of [
-  "ffa",
-  "duel",
-  "teams",
-  "raid",
-  "spire",
-  "practice",
-] as const)
-  test(`nothing is made or fetched once the fight has started (${mode})`, async ({
+/**
+ * A slow device while the match loads (arena-wait.ts). The loading screen
+ * once let go 20 s after it began, whatever was still coming in, and
+ * restyled Skins in 4 ms of each frame, however long the frame: on CI's
+ * renderer a Spire climb's hundred layers were not done in time and 27
+ * were made in the fight (main red, 10 Dec). Two such devices, made the
+ * same on any machine:
+ *
+ * - "restyle": slow at the restyling itself. Fifty layers take half a
+ *   second each, 25 s in all, a frame at a time (after the thirty the
+ *   fighters' first drawing makes at once): the loading screen holds while
+ *   they keep coming, past the old 20 s, until every layer is made.
+ * - "frames": four frames a second, and a layer takes 5 ms (so the old
+ *   4 ms a frame fitted one: a hundred frames, 25 s). A frame now gives
+ *   its share of the time it really takes, a dozen layers each.
+ */
+const SLOW = {
+  restyle: { skip: 30, left: 50, ms: 500, frameMs: 0 },
+  frames: { skip: 0, left: 1e6, ms: 5, frameMs: 250 },
+} as const;
+/** Frames from the first restyled layer to the last, on SLOW.frames. */
+const RESTYLE_FRAMES_MAX = 40;
+
+for (const [mode, slow] of [
+  ["ffa"],
+  ["duel"],
+  ["duel", "restyle"],
+  ["duel", "frames"],
+  ["teams"],
+  ["raid"],
+  ["spire"],
+  ["practice"],
+] as [Mode, (keyof typeof SLOW)?][])
+  test(`nothing is made or fetched once the fight has started (${mode}${slow ? `, loaded on a device with slow ${slow}` : ""})`, async ({
     browser,
   }) => {
     test.setTimeout(180_000);
@@ -348,8 +415,69 @@ for (const mode of [
       const page = await context.newPage();
       await instrument(page);
       const errors = await openHub(page);
+      if (slow)
+        await page.evaluate((slow) => {
+          const w = window as any;
+          w.__slowRestyle = { skip: slow.skip, left: slow.left, ms: slow.ms };
+          // Each frame: how many restyled layers the game has, and no
+          // frame sooner than frameMs after the one before.
+          const load = (w.__slowLoad = {
+            on: true,
+            frames: 0,
+            first: -1,
+            last: -1,
+            layers: 0,
+          });
+          const tick = (at: number) => {
+            if (!load.on) return;
+            load.frames++;
+            const list = w.__perfGame?.textures.list ?? {};
+            let layers = 0;
+            for (const key in list) if (key.includes("-colours:")) layers++;
+            if (layers !== load.layers) {
+              if (load.first < 0) load.first = load.frames;
+              load.last = load.frames;
+              load.layers = layers;
+            }
+            while (performance.now() - at < slow.frameMs);
+            requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }, SLOW[slow]);
+      const loadFrom = Date.now();
+      let layersAtLoad = -1;
       await openMatch(page, mode);
       await loaded(page, mode);
+      await artLooksOver(page);
+      if (slow) {
+        // The fight itself runs at the machine's own pace.
+        const load = await page.evaluate(() => {
+          const w = window as any;
+          w.__slowLoad.on = false;
+          w.__slowRestyle.left = 0;
+          return w.__slowLoad as {
+            frames: number;
+            first: number;
+            last: number;
+            layers: number;
+          };
+        });
+        const ms = Date.now() - loadFrom;
+        layersAtLoad = load.layers;
+        console.log("SLOW_LOAD", mode, slow, JSON.stringify({ ...load, ms }));
+        if (slow === "restyle")
+          // The premise: longer than the loading screen once waited.
+          expect(ms, "ms the match took to load").toBeGreaterThan(20_000);
+        else {
+          expect(ms / load.frames, "ms a frame").toBeGreaterThanOrEqual(
+            SLOW.frames.frameMs - 1,
+          );
+          expect(
+            load.last - load.first,
+            "frames the restyling took",
+          ).toBeLessThanOrEqual(RESTYLE_FRAMES_MAX);
+        }
+      }
       await fight(page, mode);
       // The round starts (its countdown, the camera).
       await page.waitForTimeout(1500);
@@ -370,6 +498,12 @@ for (const mode of [
       );
       // The scenario is what it says: Skins restyled and pets in the game.
       expect(r.restyled, "restyled layers in the game").toBeGreaterThan(20);
+      // A slow device's loading screen held until every one was made.
+      if (slow)
+        expect(
+          layersAtLoad,
+          "restyled layers when the loading screen let go",
+        ).toBe(r.restyled);
       expect(r.pets, "pet textures in the game").toBeGreaterThan(4);
       expect(
         r.made.textures.filter(label).length,
