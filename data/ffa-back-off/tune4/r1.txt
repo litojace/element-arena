@@ -1,0 +1,41 @@
+round 1: FFA (4 players) win rates 16.6–32.9%
+  tidefin    32.9%  (expert 33.5, hard 32.3)  factor 0.939 -> 0.865
+  lumoth     32.3%  (expert 34, hard 30.6)  factor 0.913 -> 0.846
+  glacelle   31.5%  (expert 30.8, hard 32.3)  factor 0.955 -> 0.892
+  mystowl    31.5%  (expert 30.6, hard 32.4)  factor 0.853 -> 0.798
+  pyranda    30.1%  (expert 27.5, hard 32.7)  factor 0.807 -> 0.766
+  sunbara    29.8%  (expert 30.4, hard 29.2)  factor 0.799 -> 0.761
+  halcyra    27.6%  (expert 27.8, hard 27.5)  factor 0.845 -> 0.823
+  duskveil   26.8%  (expert 24.6, hard 28.9)  factor 0.876 -> 0.861
+  mossloth   26.4%  (expert 28, hard 24.8)  factor 0.921 -> 0.908
+  voltkit    25.0%  (expert 23.7, hard 26.4)  factor 0.910 -> 0.909
+  wombolder  22.3%  (expert 21.6, hard 23)  factor 1.084 -> 1.113
+  cindrake   21.1%  (expert 22.3, hard 19.8)  factor 1.021 -> 1.061
+  pangrove   19.9%  (expert 22.6, hard 17.1)  factor 1.008 -> 1.060
+  astrabun   19.4%  (expert 18.2, hard 20.7)  factor 1.056 -> 1.115
+  terradon   19.1%  (expert 18.6, hard 19.7)  factor 1.054 -> 1.116
+  shadopus   19.1%  (expert 20.7, hard 17.6)  factor 1.025 -> 1.085
+  auralynx   18.4%  (expert 17, hard 19.9)  factor 0.994 -> 1.059
+  coilemur   16.6%  (expert 17.3, hard 15.9)  factor 1.079 -> 1.170
+
+FFA (4 players) factors averaged over the last 1 rounds:
+{
+ "voltkit": 0.91,
+ "cindrake": 1.021,
+ "tidefin": 0.939,
+ "auralynx": 0.994,
+ "lumoth": 0.913,
+ "mystowl": 0.853,
+ "terradon": 1.054,
+ "duskveil": 0.876,
+ "coilemur": 1.079,
+ "pyranda": 0.807,
+ "glacelle": 0.955,
+ "halcyra": 0.845,
+ "sunbara": 0.799,
+ "astrabun": 1.056,
+ "wombolder": 1.084,
+ "shadopus": 1.025,
+ "pangrove": 1.008,
+ "mossloth": 0.921
+}
