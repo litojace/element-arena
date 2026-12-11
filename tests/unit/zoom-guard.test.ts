@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { mainSourceText } from "./source-files";
 import {
   INTERACTIVE,
   LOCKED_VIEWPORT_EXTRA,
@@ -32,8 +33,8 @@ describe("iPhone app zoom lock", () => {
     expect(added.every(([, o]) => o?.passive === false)).toBe(true);
   });
   it("main.ts turns it on only in the app", () => {
-    const main = readFileSync("apps/client/src/main.ts", "utf8");
-    expect(main).toMatch(/if \(isNativeApp\(\)\) lockAppZoom\(\);/);
+    // main.ts and the folders its code moves to (source-files.ts).
+    expect(mainSourceText()).toMatch(/if \(isNativeApp\(\)\) lockAppZoom\(\);/);
   });
 });
 
