@@ -11,9 +11,9 @@ import {
   PHASES,
   phaseRefusal,
   enterLobby,
+  enterFinished,
   forfeitMatch,
   lockPick,
-  onFinished,
   pause,
   resume,
   startMatch,
@@ -94,7 +94,7 @@ describe("room phases", () => {
     // Two copies of "a match just finished" disagree today, on purpose
     // until a separate change unifies them (plan section 8, decision 2).
     const played = room(true);
-    onFinished(played, "played");
+    enterFinished(played, "played", null);
     expect(played.players.map((p) => [p.id, p.ready])).toEqual([
       ["p1", false],
       ["p2", false],
@@ -102,10 +102,29 @@ describe("room phases", () => {
     ]);
     const forfeited = room(true);
     for (const p of forfeited.players) p.ready = true;
-    forfeitMatch(forfeited, "p2");
+    forfeitMatch(forfeited, "p2", null);
     expect(forfeited.phase).toBe("finished");
     expect(forfeited.winner).toBe("p2");
     expect(forfeited.players.every((p) => !p.ready)).toBe(true);
+  });
+
+  it("saves a finished match's result once, after its seats are set for a rematch (S6)", () => {
+    const played = room(true);
+    const seen: (boolean | undefined)[][] = [];
+    const save = vi.fn((a: Arena) => {
+      seen.push(a.players.map((p) => p.ready));
+    });
+    enterFinished(played, "played", save);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenCalledWith(played);
+    expect(seen).toEqual([[false, false, true]]);
+    const forfeited = room(true);
+    forfeitMatch(forfeited, "p2", save);
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(save.mock.calls[1][0].phase).toBe("finished");
+    // A forfeit that closes its room saves nothing (server.ts, expire()).
+    forfeitMatch(room(true), "p2", null);
+    expect(save).toHaveBeenCalledTimes(2);
   });
 
   it("pauses where it was and resumes only when every seat still in play is back", () => {

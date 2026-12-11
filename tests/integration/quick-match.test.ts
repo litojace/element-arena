@@ -111,8 +111,10 @@ it("a lone player who takes the sparring bot gets a labelled bot, logged as a qu
   // Finish the match: one arena-match line, marked as a Quick Match bot.
   arena.winnerTeam = arena.teamOf(arena.players[0]);
   arena.phase = "finished";
+  server.step();
+  // Sending it again files nothing more.
   server.broadcast(arena);
-  server.broadcast(arena);
+  server.step();
   const lines = queued("arena-match");
   expect(lines).toHaveLength(1);
   expect(lines[0].details).toMatchObject({
