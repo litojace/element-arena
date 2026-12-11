@@ -6200,6 +6200,7 @@ function renderBattle() {
           rating: !rated,
           addFriend: !stranger,
         });
+      chaseMatchXp();
       if (state.arcade)
         details += `<p class="arcade-rating-note">${t("match.result.arcade")}</p>`;
       // A finished match against a bot: Getting started's first step.
@@ -6983,6 +6984,43 @@ const matchRecords = new Map<string, RecordState>();
  * ("Couldn't save this match to your records", 25 Nov 2026). HTTP is the
  * fallback (not connected, or a server without the event).
  */
+/**
+ * The result's XP, asked for again while it says "Updating your XP…" after
+ * the server saved the match. Its only word was one "economy-changed", and
+ * a game that wasn't connected at that moment (an iPhone back from the
+ * background on a new connection) never heard it: the line stayed for good
+ * (owner, 10 Dec 2026). Asked a few times, further apart, then left.
+ */
+const XP_CHASE_MS = [1500, 4000, 8000, 15000, 30000];
+let xpChase: { match: string; tries: number } | undefined;
+function xpWaiting(s: Snapshot | undefined, match: string) {
+  const journey = accountsUI.economy?.journey;
+  return (
+    !!s &&
+    !!accountsUI.account &&
+    !!journey &&
+    s.phase === "finished" &&
+    s.matchId === match &&
+    s.activityStatus === "saved" &&
+    (s.activityEligible?.includes(myId) ?? true) &&
+    !xpAward(journey, `match:${match}`)
+  );
+}
+function chaseMatchXp() {
+  const match = state?.matchId;
+  if (!match || xpChase?.match === match || !xpWaiting(state, match)) return;
+  const chase = { match, tries: 0 };
+  xpChase = chase;
+  const next = () => {
+    const wait = XP_CHASE_MS[chase.tries++];
+    if (wait === undefined) return;
+    setTimeout(() => {
+      if (xpChase !== chase || !xpWaiting(state, match)) return;
+      void accountsUI.loadEconomy().finally(next);
+    }, wait);
+  };
+  next();
+}
 async function sendMatchReport(matchId: string): Promise<unknown> {
   const reply = await request("match-report", { matchId }, true);
   if (reply.ok && reply.report !== undefined) return reply.report;
