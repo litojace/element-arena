@@ -161,6 +161,8 @@ export const ARENA_LIFETIME: Record<DataKeys<Arena>, Lifetime> = {
   activityStatus: "match",
   activityEligible: "match",
   engaged: "match",
+  /** Casts and hits per ability, for the match summary. */
+  skillLog: "match",
   arenaId: "match",
   legacyCourts: "match",
   instructionsReady: "match",
