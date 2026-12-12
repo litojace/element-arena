@@ -6,6 +6,7 @@ import {
   MASTERY_RULE,
   MASTERY_TIERS,
 } from "../../packages/shared/src/accounts";
+import { MYTHIC_SHARDS } from "../../packages/shared/src/shop";
 import { titleTier } from "../../packages/shared/src/title-tier";
 
 // Fighter mastery pays once per fighter and tier as it is reached
@@ -209,11 +210,11 @@ it("pays a tier's shards as coins when its fighter's Mythical is owned", async (
 
 it("pays only the shards that don't fit as coins", async () => {
   await db.query(
-    "insert into public.arena_mythic_shards(player_id, champion, shards) values ($1, 'cindrake', 296)",
-    [ana],
+    "insert into public.arena_mythic_shards(player_id, champion, shards) values ($1, 'cindrake', $2)",
+    [ana, MYTHIC_SHARDS.need - 4],
   );
   await play("cindrake", 15);
-  expect(await shards("cindrake")).toBe(300);
+  expect(await shards("cindrake")).toBe(MYTHIC_SHARDS.need);
   const extra = (
     await db.query<{ amount: number }>(
       "select amount from public.arena_coin_ledger where player_id=$1 and reason='mastery-shards'",

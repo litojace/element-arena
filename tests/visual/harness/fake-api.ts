@@ -1,5 +1,6 @@
 // Canned answers for the account REST API (see apps/server/src/accounts.ts).
 import { rankAt } from "../../../packages/shared/src/accounts";
+import { MYTHIC_SHARDS } from "../../../packages/shared/src/shop";
 const U = "11111111-1111-4111-8111-111111111111";
 const today = new Date().toISOString().slice(0, 10);
 const title = (n: number, name: string, color: string) => ({
@@ -64,7 +65,7 @@ const API: Record<string, unknown> = {
     },
     trialWins: { voltkit: 30 },
     // Void Shards (MYTHIC_SHARDS): Lumoth ready to unlock, Cindrake on the way.
-    shards: { lumoth: 300, cindrake: 120 },
+    shards: { lumoth: MYTHIC_SHARDS.need, cindrake: 120 },
     shardsToday: { raid: 18, pvp: 4 },
     awakening: { "voltkit-stormcrown": { wins: 31, peril3: false, stage: 2 } },
     // A skin is worn on purpose: the fighter select must still show one fighter.

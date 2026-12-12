@@ -501,6 +501,7 @@ import {
   outsideView,
   type CameraView,
 } from "./follow-camera";
+import { PredictedDraw } from "./battle/predicted-draw";
 import { updateNameplate, updateNameplateHealth } from "./player-nameplate";
 import { fighterPack } from "./animation/pack-config";
 import { fullscreenLandscape } from "./orientation";
@@ -8136,7 +8137,10 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     pending.push(input);
     if (pending.length > 90) pending.shift();
     const next = newestStep(pending, owedSteps);
-    if (next) predict(local, next.input, state.time + next.tick / RULES.tick);
+    if (next) {
+      predict(local, next.input, state.time + next.tick / RULES.tick);
+      this.selfDraw.step(local.x, local.y, this.inputClock.stepDue);
+    }
   }
   actions = { skill: -1, dash: false, jump: false, basic: false };
   /**
@@ -8508,6 +8512,8 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
   private animationLive = false;
   private needsHydration = true;
   private followCamera = new FollowCamera();
+  /** Your own fighter drawn between its prediction steps (battle/predicted-draw.ts). */
+  private selfDraw = new PredictedDraw(1000 / RULES.tick);
   private raidCamera = new RaidCamera();
   private allyBearings = new AllyBearings(
     () => document.getElementById("game")?.parentElement ?? null,
@@ -10475,6 +10481,9 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         .map((q) => q.id),
     );
     const sampledAt = performance.now();
+    // Out of play (a new round, the results), your fighter is drawn where
+    // it is, and its first step in play starts from there.
+    if (state.phase !== "playing" || !local) this.selfDraw.reset();
     for (const serverPlayer of state.players) {
       const p = serverPlayer.id === myId && local ? local : serverPlayer;
       let pos = this.positions.get(p.id);
@@ -10484,12 +10493,19 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         p.id !== myId && state.phase === "playing"
           ? remoteFrames.sample(p.id, sampledAt)
           : undefined;
+      const predicted =
+        p === local && state.phase === "playing"
+          ? this.selfDraw.sample(sampledAt)
+          : undefined;
       if (stopped) {
         // Hit-stop: hold everyone in place for a few frames.
       } else if (interpolated) {
         pos.x = interpolated.x;
         pos.y = interpolated.y;
         p.angle = interpolated.angle;
+      } else if (predicted) {
+        pos.x = predicted.x;
+        pos.y = predicted.y;
       } else {
         pos.x += (p.x - pos.x) * factor;
         pos.y += (p.y - pos.y) * factor;

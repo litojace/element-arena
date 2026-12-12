@@ -1,5 +1,6 @@
 import { PGlite } from "@electric-sql/pglite";
 import { readFile, readdir } from "node:fs/promises";
+import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from "vitest";
 import {
   BOUNTY,
@@ -15,7 +16,7 @@ import {
 // Mythicals unlock with Void Shards (migration 20261202090000,
 // docs/mythic-shards.md): a champion collects them from raids (by the
 // boss's stars, more in a party), first Spire floor clears and matches
-// against people, within daily caps, up to 300, which unlock its Mythical
+// against people, within daily caps, up to MYTHIC_SHARDS.need, which unlock its Mythical
 // without coins.
 let db: PGlite;
 const ana = "00000000-0000-4000-8000-000000001301";
@@ -220,7 +221,7 @@ it("a raid lost after a minute pays a little; a quick loss, an idle seat or a le
   expect(await shards()).toBe(MYTHIC_SHARDS.raidTry);
 });
 
-it("raids pay at most 50 a day", async () => {
+it("raids pay at most their daily cap", async () => {
   for (let i = 0; i < 9; i++)
     await record(await raid([raider(ana, {}, { boss: "emberwing" })]));
   expect(await shards()).toBe(MYTHIC_SHARDS.raidPerDay);
@@ -231,7 +232,7 @@ it("raids pay at most 50 a day", async () => {
   });
 });
 
-it("matches against people pay a win 3 and a loss 1, up to 15 a day; bots nothing", async () => {
+it("matches against people pay a win and a loss, up to their daily cap; bots nothing", async () => {
   await goldenHour(false);
   await record(await duel(true));
   await record(await duel(false));
@@ -283,14 +284,14 @@ it("the Spire pays each floor once, a zone boss's floor more", async () => {
   );
 });
 
-it("300 shards unlock the Mythical without coins; short of them it says so", async () => {
+it("enough shards unlock the Mythical without coins; short of them it says so", async () => {
   const before = (await economy()).balance;
   // (In a savepoint: the refusal would end the test's transaction.)
   await as(ana);
   await db.exec("savepoint short");
   await expect(
     db.query("select public.arena_buy_item($1)", [VOLT_MYTHIC]),
-  ).rejects.toThrow(/Collect 300 Void Shards/);
+  ).rejects.toThrow(new RegExp(`Collect ${MYTHIC_SHARDS.need} Void Shards`));
   await db.exec("rollback to savepoint short");
   await db.exec(
     `reset role;insert into public.arena_mythic_shards(player_id,champion,shards) values ('${ana}','voltkit',${MYTHIC_SHARDS.need})`,
@@ -309,12 +310,113 @@ it("300 shards unlock the Mythical without coins; short of them it says so", asy
   expect(await shards(ana, "cindrake")).toBe(MYTHIC_SHARDS.raid[0]);
 });
 
-it("a champion stops collecting at 300", async () => {
+it("a champion stops collecting at what a Mythical needs", async () => {
   await db.exec(
     `reset role;insert into public.arena_mythic_shards(player_id,champion,shards) values ('${ana}','voltkit',${MYTHIC_SHARDS.need - 3})`,
   );
   await record(await raid([raider(ana, {}, { boss: "emberwing" })]));
   expect(await shards()).toBe(MYTHIC_SHARDS.need);
+});
+
+// Two Mythicals per champion (migration 20261212120000; Goldmend,
+// docs/goldmend/PROPOSAL.md): a champion collects while it has an active
+// Mythical you don't own, and either one unlocks with MYTHIC_SHARDS.need.
+const secondMythic = () =>
+  db.exec(
+    "reset role;insert into public.arena_shop_items(id,kind,champion,name,rarity,collection,price,active) values ('voltkit-second-test','champion','voltkit','Second','mythical','goldmend',8000,true) on conflict (id) do nothing",
+  );
+const unlock = async (item: string) => {
+  await db.exec(
+    `reset role;insert into public.arena_mythic_shards(player_id,champion,shards) values ('${ana}','voltkit',${MYTHIC_SHARDS.need}) on conflict (player_id,champion) do update set shards = excluded.shards`,
+  );
+  await as(ana);
+  await db.query("select public.arena_buy_item($1)", [item]);
+  await db.exec("reset role");
+};
+
+it("keeps collecting after one Mythical while the champion has another you don't own", async () => {
+  await secondMythic();
+  // The one whose id sorts first: the old rule looked at that one only
+  // (`limit 1`) and stopped once it was owned.
+  await unlock("voltkit-second-test");
+  expect(await shards()).toBe(0);
+  await record(await raid([raider(ana)]));
+  expect(await shards()).toBe(MYTHIC_SHARDS.raid[0]);
+  // The bar still stops at one Mythical's worth: nothing banked past it.
+  await db.exec(
+    `reset role;update public.arena_mythic_shards set shards=${MYTHIC_SHARDS.need - 1} where player_id='${ana}' and champion='voltkit'`,
+  );
+  await record(await raid([raider(ana)]));
+  expect(await shards()).toBe(MYTHIC_SHARDS.need);
+});
+
+it("unlocks either Mythical first, each for what one needs, and stops collecting once it owns both", async () => {
+  await secondMythic();
+  await unlock("voltkit-second-test");
+  await unlock(VOLT_MYTHIC);
+  const e = await economy();
+  expect(e.owned).toEqual(
+    expect.arrayContaining([VOLT_MYTHIC, "voltkit-second-test"]),
+  );
+  expect(e.shards.voltkit ?? 0).toBe(0);
+  // Both spends are on the record, apart.
+  const spent = (
+    await db.query<{ ref: string; amount: number }>(
+      "select ref, amount from public.arena_mythic_shard_ledger where player_id=$1 and reason='unlock' order by ref",
+      [ana],
+    )
+  ).rows;
+  expect(spent).toEqual([
+    { ref: "voltkit-second-test", amount: -MYTHIC_SHARDS.need },
+    { ref: VOLT_MYTHIC, amount: -MYTHIC_SHARDS.need },
+  ]);
+  await record(await raid([raider(ana)]));
+  expect(await shards()).toBe(0);
+});
+
+it("a Mythical taken out of the Shop doesn't keep its champion collecting", async () => {
+  await secondMythic();
+  await db.exec(
+    "reset role;update public.arena_shop_items set active=false where id='voltkit-second-test'",
+  );
+  await unlock(VOLT_MYTHIC);
+  await record(await raid([raider(ana)]));
+  expect(await shards()).toBe(0);
+});
+
+it("tops a bar at the old 300 up to the new need, once, and leaves the rest", async () => {
+  // Migration 20261212120000: nobody who had enough under the old rule
+  // loses the unlock. Its top-up runs again here on rows made for the test.
+  const sql = await readFile(
+    join(
+      __dirname,
+      "../../supabase/migrations/20261212120000_mythic_pace_two_mythicals.sql",
+    ),
+    "utf8",
+  );
+  const topUp = sql.slice(
+    sql.indexOf("with topped as"),
+    sql.lastIndexOf("commit;"),
+  );
+  await db.exec(
+    `reset role;insert into public.arena_mythic_shards(player_id,champion,shards) values ('${ana}','voltkit',320),('${ana}','cindrake',299),('${bo}','voltkit',300)`,
+  );
+  await db.exec(topUp);
+  expect(await shards(ana)).toBe(MYTHIC_SHARDS.need);
+  expect(await shards(bo)).toBe(MYTHIC_SHARDS.need);
+  expect(await shards(ana, "cindrake")).toBe(299);
+  // Once: a second run finds the record and gives nothing more.
+  await db.exec(
+    `reset role;update public.arena_mythic_shards set shards=400 where player_id='${ana}' and champion='voltkit'`,
+  );
+  await db.exec(topUp);
+  expect(await shards(ana)).toBe(400);
+  const rows = (
+    await db.query<{ n: number }>(
+      "select count(*)::int n from public.arena_mythic_shard_ledger where reason='migration' and ref='need-750'",
+    )
+  ).rows[0].n;
+  expect(rows).toBe(2);
 });
 
 it("turned trial wins into shards once: 10 a win, a finished trial in full", async () => {
@@ -390,7 +492,7 @@ it("in Golden Hour a match against people pays twice the coins and shards", asyn
     { reason: "golden", amount: 20 },
     { reason: "pvp", amount: 20 },
   ]);
-  // Golden Hour's own shard cap: 30 more than the usual 15.
+  // Golden Hour's own shard cap, on top of the usual one.
   for (let i = 0; i < 12; i++) await record(await duel(true));
   expect(await shards()).toBe(
     MYTHIC_SHARDS.pvpPerDay + GOLDEN_HOUR.shardsPerDay,
