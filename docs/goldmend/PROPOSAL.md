@@ -19,15 +19,15 @@
 
 **"The Void cracked them. Gold mended them."** The Void Knights are what the
 dark made of each champion. Goldmend is the same champion after: armour of
-glazed porcelain, cracked in battle and mended with gold, its element's light
-pouring out through every seam, and the element's halo floating over its head.
+glazed porcelain over its own colours, cracked in battle and mended, its
+element's light pouring out through every seam, and the element's halo floating over its head.
 Mending broken porcelain with gold is a craft, not anyone's property; the set
 borrows the idea, not a look, and no piece is a figure of any culture (that is
 what the Heritage Legendaries are).
 
 |                      | Void Knight (now)                                                             | Goldmend (new)                                                                                                                |
 | -------------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Material             | Black steel                                                                   | White glazed porcelain                                                                                                        |
+| Material             | Black steel                                                                   | The champion's own colours under a porcelain glaze, white porcelain armour                                                    |
 | Light                | Runes etched in the champion's colour                                         | The element's light in gold-mended cracks                                                                                     |
 | Head                 | A crown of blades, horns, an eclipse                                          | A gold circlet worn on the head, the element's gem at the brow; the element's halo floating over it                           |
 | Stage II             | Spiked pauldrons and a tattered cape                                          | Mended wings: porcelain plates fanning from the shoulder blades                                                               |
@@ -64,8 +64,15 @@ How it stays apart from what exists:
   that element (`--el-*` in `tokens.css`), kept in one table
   (`ELEMENT_LIGHT`, `goldmend-look.ts`; Earth's tan is lifted a step so it
   reads as light). A unit test will hold the two together.
-- **The body glaze takes a breath of the element** (cream for Electric, warm
-  bisque for Earth, lilac-white for Shadow).
+- **The champion keeps its own colours**, lifted under a porcelain glaze
+  (`GLAZE_MIX`), never erased: its markings, face, eyes and glows stay its
+  own (the palette's `dark`, `accent` and `glow` are untouched, because
+  champions draw anatomy with them: Duskveil's face, Terradon's shell moss).
+  The **armour carries the element**: the seams, the garment's edge and the
+  halo. So 18 champions never read as one white set.
+- **The seams are lit cracks with dark edges**, so they read at battle size on
+  any body. Where a champion's colour is its element's (Voltkit's yellow fur,
+  Electric's yellow), the element reads mostly through the halo's bolts.
 - **The ultimate is the element's strike**, drawn by element (9 kinds, shared
   by each element's two champions, as the Void Knights share theirs by crest).
 
@@ -97,8 +104,11 @@ wings. Each adds its own signature piece:
 | Pangrove  | Nature   | Bloomglaze       | Its leaf crown as porcelain leaves with gold veins                                                               | Wreath   | A porcelain lotus blooms on the ground                            |
 | Mossloth  | Nature   | Lotus Relic      | Its moss a porcelain cushion with a lotus bud (measured from `skullTop`: its anchor sits low)                    | Wreath   | Lotus petals open round it                                        |
 
-Silhouette at battle size: a white figure with a lit ring over its head and,
-from Stage II, plates fanning beside it. Void Knights read black and spiked,
+Silhouette at battle size: the champion in its own glazed colours, in white
+armour with lit cracks, a lit ring over its head and, from Stage II, ceramic
+plates fanning beside it like a porcelain fan (broad round tiles with a
+fired edge: meant as porcelain, not feathers; they do echo wings, with the
+halo, and that celestial note is intended). Void Knights read black and spiked,
 Legendaries read by costume and gold rim; Goldmend reads by the halo.
 
 ### Awakening stages

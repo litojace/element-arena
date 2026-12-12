@@ -44,10 +44,12 @@ function seeded(key: string) {
 }
 
 /**
- * Gold-mended seams across a box: cracks that start at its edge and wander
- * in, each a soft line of the element's light under a gold core.
+ * Mended seams across a box: cracks that start at its edge and wander in,
+ * each a wide line of the element's light round a white-hot core between
+ * dark edges (the element, not gold, so it reads at battle size on any
+ * body; gold is the garment's edges, the circlet and the halo's bevel).
  */
-function seams(k: Kit, light: string, box: { x0: number; y0: number; x1: number; y1: number }, n: number) {
+function seams(k: Kit, light: string, hot: string, box: { x0: number; y0: number; x1: number; y1: number }, n: number) {
   const r = seeded(`${k.id}:${k.side}:${k.back}:${box.x0}`);
   let glow = "",
     gold = "";
@@ -62,8 +64,8 @@ function seams(k: Kit, light: string, box: { x0: number; y0: number; x1: number;
       y += (r() - 0.5) * 9;
       d += `L${r1(x)} ${r1(y)}`;
     }
-    glow += `<path d="${d}" fill="none" stroke="${light}" stroke-width="3.4" stroke-opacity=".55" stroke-linecap="round" stroke-linejoin="round"/>`;
-    gold += `<path d="${d}" fill="none" stroke="${GLAZE.gilt}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    glow += `<path d="${d}" fill="none" stroke="#000000" stroke-width="5.8" stroke-opacity=".38" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${light}" stroke-width="4.4" stroke-opacity=".9" stroke-linecap="round" stroke-linejoin="round"/>`;
+    gold += `<path d="${d}" fill="none" stroke="${hot}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>`;
   }
   return k.lume("pulse", glow, 2, light) + gold;
 }
@@ -126,7 +128,7 @@ function ring(k: Kit, x: number, y: number, rx: number, light: string, hot: stri
         ? `M${r1(x + rx)} ${r1(y)}A${r1(rx)} ${r1(ry)} 0 0 1 ${r1(x - rx)} ${r1(y)}`
         : `M${r1(x - rx)} ${r1(y)}A${r1(rx)} ${r1(ry)} 0 1 1 ${r1(x + rx)} ${r1(y)}A${r1(rx)} ${r1(ry)} 0 1 1 ${r1(x - rx)} ${r1(y)}Z`;
   return (
-    `<path d="${d}" fill="none" stroke="${light}" stroke-width="6.5" stroke-opacity=".4" stroke-linecap="round"/>` +
+    `<path d="${d}" fill="none" stroke="${light}" stroke-width="8" stroke-opacity=".55" stroke-linecap="round"/>` +
     `<path d="${d}" fill="none" stroke="${GLAZE.giltDark}" stroke-width="3.6" stroke-linecap="round"/>` +
     `<path d="${d}" fill="none" stroke="${light}" stroke-width="2.4" stroke-linecap="round"/>` +
     `<path d="${d}" fill="none" stroke="${hot}" stroke-width="0.9" stroke-linecap="round"/>`
@@ -143,11 +145,11 @@ function haloMarks(kind: HaloKind, x: number, y: number, rx: number, light: stri
     // Spread over the visible ring, upper half a little denser.
     const a = Math.PI + (i / (n - 1)) * Math.PI * 1 - 0 + (i % 2 ? 0 : 0);
     const [px, py] = at(a + (kind === "stones" ? 0 : 0));
-    const s = 4;
+    const s = 5;
     switch (kind) {
       case "bolts":
         out.push(
-          `<path d="M${r1(px + 0.6)} ${r1(py - 0.5)}L${r1(px - 1.8)} ${r1(py - s * 1.3)}L${r1(px + 0.2)} ${r1(py - s * 1.3)}L${r1(px - 1.2)} ${r1(py - s * 2.6)}L${r1(px + 2.4)} ${r1(py - s)}L${r1(px + 0.4)} ${r1(py - s)}Z" fill="${hot}" stroke="${light}" stroke-width="0.8" stroke-linejoin="round"/>`,
+          `<path d="M${r1(px + 0.6)} ${r1(py - 0.5)}L${r1(px - 1.8)} ${r1(py - s * 1.3)}L${r1(px + 0.2)} ${r1(py - s * 1.3)}L${r1(px - 1.2)} ${r1(py - s * 2.6)}L${r1(px + 2.4)} ${r1(py - s)}L${r1(px + 0.4)} ${r1(py - s)}Z" fill="${light}" stroke="${ink}" stroke-width="0.9" stroke-linejoin="round"/>`,
         );
         break;
       case "rays":
@@ -208,8 +210,8 @@ function goldmendDesign(id: CharacterId): Design {
     if (!look) return;
     const { light, hot } = ELEMENT_LIGHT[look.element];
     const box = { x0: k.L, y0: k.T, x1: k.R, y1: k.B };
-    if (k.back) backUnder(k, GLAZE.white, sheen(k) + seams(k, light, box, 4));
-    else k.put("body", torso(k, GLAZE.white, sheen(k) + seams(k, light, box, 3)) + heartSeal(k, light, hot));
+    if (k.back) backUnder(k, GLAZE.white, sheen(k) + seams(k, light, hot, box, 4));
+    else k.put("body", torso(k, GLAZE.white, sheen(k) + seams(k, light, hot, box, 3)) + heartSeal(k, light, hot));
     const head = (id === "terradon" ? porcelainSprout(k, light, hot) : "") + circlet(k, light, hot);
     k.put("flame", head);
   };
@@ -218,10 +220,11 @@ function goldmendDesign(id: CharacterId): Design {
 Object.assign((DESIGNS.goldmend ??= {}), Object.fromEntries((Object.keys(GOLDMEND_LOOK) as CharacterId[]).map((id) => [id, goldmendDesign(id)])));
 
 /**
- * Mended wings: porcelain plates fanning from the shoulder blades, each
- * edged in gold with the element's light along its seam (Stage II: three a
- * side; Stage III: five, longer, their tips lit). Soft plates, never blades:
- * the Void Knights' Stage III is a fan of swords.
+ * Mended wings: ceramic plates fanning from the shoulder blades like a
+ * porcelain fan, each edged in gold with the element's light along its seam
+ * (Stage II: three a side; Stage III: five, longer, their tips lit). Broad
+ * round tiles, never blades (the Void Knights' Stage III is a fan of swords)
+ * and never feathers.
  */
 function wings(k: Kit, light: string, hot: string, stage: number) {
   const n = stage >= 3 ? 5 : 3,
@@ -230,24 +233,25 @@ function wings(k: Kit, light: string, hot: string, stage: number) {
     const a = (deg * Math.PI) / 180;
     const dx = Math.cos(a) * s,
       dy = -Math.sin(a);
-    const tx = bx + dx * l,
-      ty = by + dy * l;
     // Perpendicular, for the plate's width.
     const px = -dy * s,
       py = dx * s;
-    const w = 12;
-    // A soft feather plate: wide near its root, a round tip, never a blade.
-    const d =
-      `M${r1(bx - px * 2)} ${r1(by - py * 2)}` +
-      `C${r1(bx + dx * l * 0.35 - px * w)} ${r1(by + dy * l * 0.35 - py * w)} ${r1(tx - dx * 6 - px * w * 0.9)} ${r1(ty - dy * 6 - py * w * 0.9)} ${r1(tx)} ${r1(ty)}` +
-      `C${r1(tx - dx * 6 + px * w * 0.7)} ${r1(ty - dy * 6 + py * w * 0.7)} ${r1(bx + dx * l * 0.4 + px * w * 0.5)} ${r1(by + dy * l * 0.4 + py * w * 0.5)} ${r1(bx + px * 2)} ${r1(by + py * 2)}Z`;
-    const seam = `M${r1(bx + dx * 4)} ${r1(by + dy * 4)}L${r1(bx + dx * l * 0.55 + px * 1.5)} ${r1(by + dy * l * 0.55 + py * 1.5)}L${r1(tx - dx * 4)} ${r1(ty - dy * 4)}`;
+    const w = 9;
+    // A ceramic plate: a broad tile with a round tip, its glazed face, its
+    // fired thickness showing as a darker band along the lower edge, a gold
+    // rim and the element's light down its seam. Never a feather or a blade.
+    const P = (u: number, v: number) => `${r1(bx + dx * u + px * v)} ${r1(by + dy * u + py * v)}`;
+    const d = `M${P(0, -w * 0.5)}L${P(l - w, -w)}A${r1(w)} ${r1(w)} 0 0 ${s > 0 ? 1 : 0} ${P(l - w, w)}L${P(0, w * 0.5)}Z`;
+    const edge = `M${P(2, w * 0.25)}L${P(l - w, w * 0.62)}A${r1(w * 0.62)} ${r1(w * 0.62)} 0 0 ${s > 0 ? 1 : 0} ${P(l - w * 0.6, w * 0.1)}`;
+    const seam = `M${P(5, 0)}L${P(l * 0.5, -1.5)}L${P(l - w * 0.6, 0.5)}`;
     return (
-      k.path(d, GLAZE.white, k.ink, 1.1) +
-      k.path(d, "none", GLAZE.gilt, 0.8).replace("<path", `<path transform="translate(0 0)"`) +
-      `<path d="${seam}" fill="none" stroke="${light}" stroke-width="3" stroke-opacity=".55" stroke-linecap="round"/>` +
-      `<path d="${seam}" fill="none" stroke="${GLAZE.gilt}" stroke-width="1.1" stroke-linecap="round"/>` +
-      (stage >= 3 ? k.lume("twinkle", k.circle(tx - dx * 3, ty - dy * 3, 1.3, hot, "none", 0), i, light) : "")
+      k.path(d, GLAZE.white, k.ink, 1.2) +
+      `<path d="${edge}" fill="none" stroke="${GLAZE.shade}" stroke-width="3.2" stroke-linecap="round"/>` +
+      `<path d="${d}" fill="none" stroke="${GLAZE.gilt}" stroke-width="1" transform="translate(0 0)"/>` +
+      `<path d="${seam}" fill="none" stroke="#000000" stroke-width="5" stroke-opacity=".38" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path d="${seam}" fill="none" stroke="${light}" stroke-width="3.6" stroke-opacity=".9" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path d="${seam}" fill="none" stroke="${hot}" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>` +
+      (stage >= 3 ? k.lume("twinkle", k.circle(bx + dx * (l - w) , by + dy * (l - w), 1.6, hot, "none", 0), i, light) : "")
     );
   };
   const fan = (bx: number, by: number, s: number, from: number, to: number) => {

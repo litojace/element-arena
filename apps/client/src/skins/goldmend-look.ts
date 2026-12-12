@@ -44,6 +44,12 @@ export const GLAZE = {
   giltDark: "#a8823a",
 } as const;
 
+/**
+ * How far a champion's own colours are lifted toward porcelain: a glaze,
+ * not a repaint, so 18 champions never read as one white set.
+ */
+export const GLAZE_MIX = { light: 0.45, mid: 0.5 } as const;
+
 export type HaloKind =
   | "bolts"
   | "flames"
@@ -70,8 +76,6 @@ export const HALO_OF: Record<GoldmendElement, HaloKind> = {
 
 export interface GoldmendLook {
   element: GoldmendElement;
-  /** The body's glaze: porcelain with a breath of the element in it. */
-  body: { light: string; mid: string };
   /**
    * Where the halo floats: the height of its ring (final art units) and its
    * half-width. A champion whose head ends in a tall tip (Duskveil's hood)
@@ -84,17 +88,14 @@ export interface GoldmendLook {
 export const GOLDMEND_LOOK: Partial<Record<CharacterId, GoldmendLook>> = {
   voltkit: {
     element: "electric",
-    body: { light: "#ffffff", mid: "#f4eedb" },
   },
   terradon: {
     element: "earth",
-    body: { light: "#ffffff", mid: "#efe7da" },
     // Threaded on its porcelain sapling, as Duskveil's is on its hood's tip.
     halo: { y: 36, r: 19, through: true },
   },
   duskveil: {
     element: "shadow",
-    body: { light: "#ffffff", mid: "#e9e6f4" },
     halo: { y: 16, r: 17, through: true },
   },
 };

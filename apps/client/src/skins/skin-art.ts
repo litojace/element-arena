@@ -1156,9 +1156,11 @@ export function patternSvg(kind: PatternKind, color: string, color2 = color, see
       }
       break;
     case "kintsugi":
-      // Porcelain cracked and mended with gold (the Goldmend Mythicals):
-      // wandering cracks, each a soft line of the element's light (color2)
-      // under a gold core (color), with a few hairline branches.
+      // Porcelain cracked and mended (the Goldmend Mythicals): wandering
+      // cracks, each a wide line of the element's light (color2) round its
+      // white-hot core (color), between dark edges, with a few hairline
+      // branches. The light, not gold, and the dark edges, so the element
+      // reads at battle size on any body (Electric's yellow on Voltkit's).
       for (let i = 0; i < 11; i++) {
         let x = 10 + r() * 180,
           y = -4 + r() * 186;
@@ -1169,7 +1171,7 @@ export function patternSvg(kind: PatternKind, color: string, color2 = color, see
           d += `L${n(x)} ${n(y)}`;
           if (r() < 0.3) d += `M${n(x)} ${n(y)}l${n((r() - 0.5) * 10)} ${n(3 + r() * 4)}M${n(x)} ${n(y)}`;
         }
-        out.push(`<path d="${d}" stroke="${color2}" stroke-width="3.6" stroke-opacity=".5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${d}" stroke="${color}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`);
+        out.push(`<path d="${d}" stroke="#000000" stroke-width="5.8" stroke-opacity=".38" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${d}" stroke="${color2}" stroke-width="4.4" stroke-opacity=".9" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${d}" stroke="${color}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`);
       }
       break;
     case "circuit":
