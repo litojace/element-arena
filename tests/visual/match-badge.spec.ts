@@ -84,6 +84,20 @@ function inkSpan(on: Pixels, off: Pixels) {
   return y1 < 0 ? null : { x0, x1, y0, y1 };
 }
 
+/**
+ * The battle canvas hidden while a measurement takes its photos. The badge
+ * is see-through, so the arena shows behind it, and the arena keeps
+ * drawing (idle rigs, effects) between two photos: whatever changed there
+ * read as ink, and on CI's slow renderer moved the clock's middle by
+ * 6–8 px (match-badge:620, #1217). Hidden, the backdrop is the same in
+ * both photos; the badge's own layout doesn't change. Returns the tag to
+ * remove when the photos are taken.
+ */
+const holdArenaStill = (page: Page) =>
+  page.addStyleTag({
+    content: "#game canvas { visibility: hidden !important; }",
+  });
+
 /** A photo of the whole badge: its CSS box, the clip and the pixels. */
 async function badgeShot(page: Page) {
   const box = (await page.locator("#hud").boundingBox())!;
@@ -127,6 +141,7 @@ async function inkByColumns(
   page: Page,
   ranges: Record<string, readonly [number, number]>,
 ) {
+  const still = await holdArenaStill(page);
   const shown = await badgeShot(page);
   const tag = await page.addStyleTag({
     content:
@@ -136,6 +151,7 @@ async function inkByColumns(
     await page.screenshot({ clip: shown.clip, animations: "disabled" }),
   );
   await tag.evaluate((e) => e.remove());
+  await still.evaluate((e) => e.remove());
   const { box, pixels: on } = shown;
   const scale = on.height / (box.height + 4);
   const out: Record<string, { mid: number; bottom: number } | null> = {};
@@ -606,8 +622,10 @@ for (const size of [
 
 /** Where an element's ink is across (CSS px), like ink() for height. */
 async function inkAcross(page: Page, hide: string) {
+  const still = await holdArenaStill(page);
   const shown = await badgeShot(page);
   const span = (await without(page, hide, shown))!;
+  await still.evaluate((e) => e.remove());
   const { box } = shown;
   const scale = shown.pixels.width / (box.width + 4);
   return box.x - 2 + (span.x0 + span.x1 + 1) / 2 / scale;
