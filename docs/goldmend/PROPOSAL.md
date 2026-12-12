@@ -1,8 +1,8 @@
 # Goldmend: the second Mythical set (proposal, 12 Dec 2026)
 
 > **Tóm tắt cho chủ game.** Bộ Mythical thứ hai tên **Goldmend**: mỗi tướng
-> khoác giáp **sứ trắng bị nứt rồi hàn lại bằng vàng**, ánh sáng nguyên tố của
-> tướng toả ra qua từng vết nứt, một **vầng hào quang** mang hình nguyên tố
+> khoác giáp **sứ trắng bị nứt rồi hàn lại bằng vàng**, tướng **giữ màu riêng**
+> dưới lớp men sứ, ánh sáng nguyên tố của tướng toả ra qua từng vết nứt, một **vầng hào quang** mang hình nguyên tố
 > lơ lửng trên đầu. Ngược hẳn Void Knight (thép đen, rune, vương miện lưỡi
 > kiếm). Đủ **18 tướng**, làm theo 3 đợt 6 tướng. **Cách sở hữu:** dùng chính
 > Void Shards của tướng đó, **300 mảnh, 0 xu**, người chơi **chọn mở bộ nào
