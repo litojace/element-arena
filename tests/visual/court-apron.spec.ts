@@ -6,6 +6,7 @@ import {
   openPlayPanel,
   createRoom,
   settle,
+  exposeBattleGame,
 } from "./helpers";
 
 // Every PvP court, each visited in one page: switching courts is part of what
@@ -41,19 +42,7 @@ for (const size of [
     });
     try {
       const page = await context.newPage();
-      await page.route(
-        /\/apps\/client\/src\/main\.ts(?:\?|$)/,
-        async (route) => {
-          const response = await route.fetch();
-          await route.fulfill({
-            response,
-            body: (await response.text()).replace(
-              "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-              "window.__edgeGame=gameInstance;gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-            ),
-          });
-        },
-      );
+      await exposeBattleGame(page, "__edgeGame");
       const errors = await openHub(page);
       await page.evaluate(() =>
         (window as any).__room("pvp", {
@@ -165,19 +154,7 @@ for (const size of [
     });
     try {
       const page = await context.newPage();
-      await page.route(
-        /\/apps\/client\/src\/main\.ts(?:\?|$)/,
-        async (route) => {
-          const response = await route.fetch();
-          await route.fulfill({
-            response,
-            body: (await response.text()).replace(
-              "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-              "window.__edgeGame=gameInstance;gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-            ),
-          });
-        },
-      );
+      await exposeBattleGame(page, "__edgeGame");
       const errors = await openHub(page);
       await page.evaluate(() =>
         (window as any).__room("pvp", {
@@ -302,19 +279,7 @@ for (const size of [
     });
     try {
       const page = await context.newPage();
-      await page.route(
-        /\/apps\/client\/src\/main\.ts(?:\?|$)/,
-        async (route) => {
-          const response = await route.fetch();
-          await route.fulfill({
-            response,
-            body: (await response.text()).replace(
-              "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-              "window.__edgeGame=gameInstance;gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-            ),
-          });
-        },
-      );
+      await exposeBattleGame(page, "__edgeGame");
       const errors = await openHub(page);
       await page.evaluate(() =>
         (window as any).__room("pvp", {

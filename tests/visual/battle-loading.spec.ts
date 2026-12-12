@@ -1,21 +1,17 @@
 import { expect, test } from "@playwright/test";
-import { openHub, openPlayPanel, createRoom } from "./helpers";
+import {
+  openHub,
+  openPlayPanel,
+  createRoom,
+  exposeBattleGame,
+} from "./helpers";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
 
 test("the briefing holds I'm ready until the arena has loaded, and loads only the room's fighters", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 844, height: 390 });
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch();
-    await route.fulfill({
-      response,
-      body: (await response.text()).replace(
-        "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-        "window.__loadGame=gameInstance;gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-      ),
-    });
-  });
+  await exposeBattleGame(page, "__loadGame");
   const errors = await openHub(page);
   await page.evaluate(() => {
     const w = window as any;

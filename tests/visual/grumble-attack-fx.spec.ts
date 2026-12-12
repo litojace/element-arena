@@ -5,6 +5,7 @@ import {
   pushUntilBattle,
   snap,
   createRoom,
+  exposeBattleGame,
 } from "./helpers";
 
 // Cragmuff's attacks in the real raid scene use the vector boss demo's
@@ -14,17 +15,7 @@ import {
 // (boss-combat-demo.ts); each 1/30 s server step waits for a drawn frame,
 // so every hit is seen as it lands.
 async function raid(page: Page) {
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch(),
-      body = await response.text();
-    const marker =
-      "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
-    expect(body).toContain(marker);
-    await route.fulfill({
-      response,
-      body: body.replace(marker, "window.__battle=gameInstance;" + marker),
-    });
-  });
+  await exposeBattleGame(page, "__battle");
   const errors = await openHub(page);
   await page.evaluate(() =>
     (window as any).__room("raid", {

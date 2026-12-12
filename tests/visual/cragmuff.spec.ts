@@ -5,6 +5,7 @@ import {
   pushUntilBattle,
   snap,
   createRoom,
+  exposeBattleGame,
 } from "./helpers";
 
 // Cragmuff, the crystal-horned mountain ram (the "grumblecrag" raid), in the
@@ -12,17 +13,7 @@ import {
 // each frame only places images from it (boss-cragmuff-rig.ts). The server's
 // own combat runs in the page (boss-combat-demo.ts).
 async function raid(page: Page) {
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch(),
-      body = await response.text();
-    const marker =
-      "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
-    expect(body).toContain(marker);
-    await route.fulfill({
-      response,
-      body: body.replace(marker, "window.__battle=gameInstance;" + marker),
-    });
-  });
+  await exposeBattleGame(page, "__battle");
   const errors = await openHub(page);
   await page.evaluate(() =>
     (window as any).__room("raid", {

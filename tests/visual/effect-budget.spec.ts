@@ -1,6 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { CHARACTERS, type CharacterId } from "../../packages/shared/src/index";
-import { openHub, openPlayPanel, pushUntilBattle, createRoom } from "./helpers";
+import {
+  openHub,
+  openPlayPanel,
+  pushUntilBattle,
+  createRoom,
+  exposeBattleGame,
+} from "./helpers";
 
 /**
  * Effect budget: no champion's skills may ask the GPU for much more than
@@ -71,17 +77,7 @@ async function effectWait(page: Page, ms: number) {
 }
 
 async function instrument(page: Page) {
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch(),
-      body = await response.text();
-    const marker =
-      "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
-    expect(body).toContain(marker);
-    await route.fulfill({
-      response,
-      body: body.replace(marker, "window.__perfGame=gameInstance;" + marker),
-    });
-  });
+  await exposeBattleGame(page, "__perfGame");
   await page.addInitScript(() => {
     localStorage.setItem("ea-perf", "1");
     // The same particles every run (mulberry32).

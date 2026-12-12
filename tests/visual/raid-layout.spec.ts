@@ -9,6 +9,7 @@ import {
   snap,
   openPlayPanel,
   createRoom,
+  exposeBattleGame,
 } from "./helpers";
 
 /** Peril · NAME · Phase in one centred row, the bar below, the callout under it. */
@@ -136,23 +137,7 @@ for (const size of [
     try {
       const page = await context.newPage();
       // Inspect the actual renderer's camera, without adding production hooks.
-      await page.route(
-        /\/apps\/client\/src\/main\.ts(?:\?|$)/,
-        async (route) => {
-          const response = await route.fetch(),
-            body = await response.text();
-          const marker =
-            "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
-          expect(body).toContain(marker);
-          await route.fulfill({
-            response,
-            body: body.replace(
-              marker,
-              "window.__raidLayoutGame=gameInstance;" + marker,
-            ),
-          });
-        },
-      );
+      await exposeBattleGame(page, "__raidLayoutGame");
       const errors = await openHub(page);
       await page.evaluate(() =>
         (window as any).__room("raid", { boss: "grumblecrag" }),

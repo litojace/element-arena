@@ -5,6 +5,7 @@ import {
   openPlayPanel,
   pushUntilBattle,
   snap,
+  exposeBattleGame,
 } from "./helpers";
 
 // Ascendant Tidelotl (the Spire's twentieth floor, Tidewyrm's id) in the
@@ -16,17 +17,7 @@ import {
 const MAIN = "lotl-main-ascendant",
   SKIN = "lotl-skin-ascendant";
 async function raid(page: Page) {
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch(),
-      body = await response.text();
-    const marker =
-      "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
-    expect(body).toContain(marker);
-    await route.fulfill({
-      response,
-      body: body.replace(marker, "window.__battle=gameInstance;" + marker),
-    });
-  });
+  await exposeBattleGame(page, "__battle");
   const errors = await openHub(page);
   await page.evaluate(() =>
     (window as any).__room("raid", {

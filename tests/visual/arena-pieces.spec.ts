@@ -5,6 +5,7 @@ import {
   pushUntilBattle,
   snap,
   createRoom,
+  exposeBattleGame,
 } from "./helpers";
 
 // Gloomshade's Lantern Yard and the Storm Twins' conductor ring draw their
@@ -17,15 +18,7 @@ import {
 const MARKER = "if (state?.raid) kit.prewarmRaidArena(this, state.raid);";
 /** Open a raid on `boss`, exposing the game and what was ready at create. */
 async function openRaid(page: Page, boss: string) {
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch();
-    let body = await response.text();
-    body = body.replace(
-      "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-      "window.__arenaGame=gameInstance;gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-    );
-    await route.fulfill({ response, body });
-  });
+  await exposeBattleGame(page, "__arenaGame");
   // Right after the arena's atlas is prepared: which atlases exist now
   // (the scene's own module, battle/arena-scene.ts).
   await page.route(

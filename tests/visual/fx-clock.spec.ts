@@ -5,6 +5,7 @@ import {
   openPlayPanel,
   pushUntilBattle,
   snap,
+  exposeBattleGame,
 } from "./helpers";
 
 test("Low expires cosmetic particles by elapsed time and shows a fresh burst after a hitch", async ({
@@ -22,17 +23,7 @@ test("Low expires cosmetic particles by elapsed time and shows a fresh burst aft
   try {
     const page = await context.newPage();
     await page.addInitScript(() => localStorage.setItem("ea-graphics", "low"));
-    await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-      const response = await route.fetch(),
-        body = await response.text();
-      const marker =
-        "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
-      expect(body).toContain(marker);
-      await route.fulfill({
-        response,
-        body: body.replace(marker, "window.__fxGame=gameInstance;" + marker),
-      });
-    });
+    await exposeBattleGame(page, "__fxGame");
     const errors = await openHub(page);
     await page.evaluate(() =>
       (window as any).__room("pvp", { mode: "ffa", phase: "playing" }),

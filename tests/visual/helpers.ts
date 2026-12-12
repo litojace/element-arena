@@ -4,6 +4,41 @@ import { expect, type Page, type TestInfo } from "@playwright/test";
  * Load the client signed in and wait for the hub. The hub opens on the Lobby
  * (the screen after login); the Plaza is its other tab.
  */
+/**
+ * The file that starts the battle's Phaser game, as the harness serves it,
+ * and the line where it does: specs reach the game through it
+ * (exposeBattleGame). Code-health step C4 moves the battle renderer out of
+ * main.ts; then only this pattern changes.
+ */
+export const BATTLE_GAME_FILE = /\/apps\/client\/src\/main\.ts(?:\?|$)/;
+export const BATTLE_LOOP =
+  "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
+
+/**
+ * Exposes the battle's Phaser game as `window[name]` once it is made, by
+ * adding `window.<name>=gameInstance;` (and `also`, more statements in the
+ * same place) just before BATTLE_LOOP in the served file. Fails loudly,
+ * naming the line and the file, when the line isn't there: a move of the
+ * code must not silently stop exposing the game.
+ */
+export async function exposeBattleGame(page: Page, name: string, also = "") {
+  await page.route(BATTLE_GAME_FILE, async (route) => {
+    const response = await route.fetch(),
+      body = await response.text();
+    expect(
+      body,
+      `exposeBattleGame: "${BATTLE_LOOP}" not found in ${route.request().url()}`,
+    ).toContain(BATTLE_LOOP);
+    await route.fulfill({
+      response,
+      body: body.replace(
+        BATTLE_LOOP,
+        `window.${name}=gameInstance;${also}${BATTLE_LOOP}`,
+      ),
+    });
+  });
+}
+
 export async function openHub(page: Page) {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(String(e)));

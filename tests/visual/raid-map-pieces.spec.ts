@@ -5,6 +5,7 @@ import {
   snap,
   openPlayPanel,
   createRoom,
+  exposeBattleGame,
 } from "./helpers";
 
 // Tidewyrm's Lagoon Court and Somnara's Cloud Deck draw their arena pieces
@@ -14,17 +15,7 @@ import {
 // pieces the arena's image layers show.
 
 async function raid(page: Page, boss: string, setup = "") {
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch(),
-      body = await response.text();
-    const marker =
-      "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
-    expect(body).toContain(marker);
-    await route.fulfill({
-      response,
-      body: body.replace(marker, "window.__mapGame=gameInstance;" + marker),
-    });
-  });
+  await exposeBattleGame(page, "__mapGame");
   const errors = await openHub(page);
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text());
