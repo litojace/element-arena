@@ -1,0 +1,3 @@
+Data only, never merged. Per-frame battle camera and fighter traces (Reduce motion off) from camera-measure.spec.ts (copy into tests/visual/ to run): a live Arena in the page at RULES.tick/RULES.snapshot fed the client's own inputs; run right 2.2 s, turn 1.5 s, stop 1.5 s.
+Fields: d frame delta ms; sx/sy camera scroll; z zoom; px/py this.positions (drawn fighter); fx/fy/fvx/fvy focus fed to FollowCamera; scrX/scrY fighter on screen (game px). The container renders on the CPU: desktop runs ~37 fps, phones ~60.
+Finding: the drawn fighter steps 5.7/3.3 world px on alternate frames at 60 fps (local prediction moves at 30 Hz, eased at tau 30 ms); the camera scroll is smooth.
