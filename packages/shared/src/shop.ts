@@ -29,27 +29,30 @@ export const SKIN_PRICES: Record<Rarity, number> = {
 export const MYTHIC_TRIAL_WINS = 30;
 /**
  * Void Shards (owner, 1 Dec 2026; docs/mythic-shards.md): each champion
- * collects them as you play it, mostly by fighting bosses and climbing the
- * Spire, and `need` of them unlock its Mythical (no coins). Kept equal to
- * the database's arena_mythic_shard_rule (tests/integration/mythic-shards.test.ts).
+ * collects them as you play it, from raids, the Spire and matches against
+ * people, and `need` of them unlock one of its Mythicals (no coins). It
+ * collects while it has a Mythical you don't own (migration 20261212120000).
+ * The pace (owner, 12 Dec 2026): about 10 days a Mythical for a regular
+ * player, raiding or not (docs/mythic-shards.md, §11). Kept equal to the
+ * database's arena_mythic_shard_rule (tests/integration/mythic-shards.test.ts).
  */
 export const MYTHIC_SHARDS = {
-  /** Shards that unlock a champion's Mythical; it stops collecting there. */
+  /** Shards that unlock one Mythical; the bar stops there until you spend them. */
   need: 300,
   /** A raid clear by the boss's stars (1, 2, 3), and more in a party of 2+. */
-  raid: [6, 8, 10],
+  raid: [8, 10, 12],
   party: 2,
   /** A raid without a clear that lasted a minute. */
   raidTry: 2,
   /** A match against people: a win, a loss. Bots give none. */
-  pvpWin: 3,
-  pvpLoss: 1,
+  pvpWin: 5,
+  pvpLoss: 2,
   /** A Spire floor the first time you clear it; a zone boss's floor. */
   spireFloor: 2,
   spireBoss: 8,
   /** Most a Pacific day: from raids, from matches. */
-  raidPerDay: 50,
-  pvpPerDay: 15,
+  raidPerDay: 60,
+  pvpPerDay: 30,
   /** Each old trial win became this many shards. */
   trialWin: 10,
 } as const;

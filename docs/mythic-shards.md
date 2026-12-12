@@ -1,6 +1,6 @@
 # Mảnh Hư Không (Void Shards): cách mới để có Mythical (2/12/2026)
 
-> **Tóm tắt:** Mythical (bộ Void Knight, mỗi tướng một bộ) giờ **mở khoá bằng
+> **Tóm tắt:** (Số mảnh và nhịp đổi ngày 12/12: xem §11.) Mythical (bộ Void Knight, mỗi tướng một bộ) giờ **mở khoá bằng
 > 300 Void Shards của chính tướng đó**, không cần xu và không cần Mythic Trial.
 > Tướng gom mảnh khi được chơi: **raid là nguồn chính**, rồi Spire, rồi trận PvP.
 > Chủ game muốn đổi Mythical sang mảnh ghép kiếm từ boss và Spire để người chơi
@@ -28,21 +28,25 @@ lý do để quay lại sau khi lấy hết phần thưởng của boss.
 
 ## 2. Các điểm đã chốt, và vì sao
 
-| Câu hỏi                      | Chốt                                                                        | Vì sao                                                                                                                                      |
-| ---------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Còn mua Mythical bằng xu?    | **Không.** 300 mảnh của tướng đó, 0 xu.                                     | Không ai mua được bằng xu (0 lần mua, ví ~300). Một đường duy nhất dễ hiểu hơn; xu vẫn còn chỗ tiêu (Common đến Legendary, Look).           |
-| Còn Mythic Trial?            | **Không, mảnh thay cho Trial.** Mảnh là của riêng từng tướng.               | Ý của Trial ("phải chơi giỏi tướng đó") vẫn còn: chỉ chơi tướng đó mới có mảnh của nó. Hai bức tường chồng nhau thì nản.                    |
-| PvP có rơi mảnh?             | **Có, ít, có trần:** thắng 3, thua 1, tối đa 15/ngày. Bot không có.         | Raid là đường chính như chủ game muốn; người thích PvP vẫn tiến lên, nhưng chậm hơn hẳn (15 so với 50).                                     |
-| Mảnh rơi ngẫu nhiên?         | **Không.** Số cố định, ghi rõ trên màn hình.                                | Rơi ngẫu nhiên dễ nản. Nếu sau này bán mảnh bằng tiền thật thì dính luật "loot box" của App Store và Google Play (phải hỏi chủ game trước). |
-| Raid tính theo gì?           | **Số sao của boss:** 1★ 6, 2★ 8, 3★ 10; **+2 khi đánh nhóm** (2+ người).    | Mọi raid đều Peril 3, độ khó thật nằm ở số sao. Thưởng nhóm kéo bạn bè vào game.                                                            |
-| Thua raid?                   | **2 mảnh** nếu đánh được ít nhất 60 giây.                                   | Thua boss khó vẫn có chút tiến độ, ít nản; 60 giây để không "vào rồi thoát".                                                                |
-| Spire?                       | **Lần đầu qua mỗi tầng:** 2, tầng boss (10, 20…) 8. Không trần.             | Spire chỉ trả một lần mỗi tầng, nên không cần trần; 70 tầng cho tổng 182 mảnh, một phần thưởng lớn cho người leo xa.                        |
-| Trần mỗi ngày (giờ Pacific)? | **50 từ raid, 15 từ PvP.**                                                  | Không ai "cày" ra Mythical trong một tối; vẫn đủ rộng cho người chơi nhiều.                                                                 |
-| Đủ 300 rồi, hoặc đã có?      | Tướng đó **ngừng gom** (thanh dừng ở 300; đã có Mythical thì không có nữa). | Đẩy người chơi sang tướng khác; không có mảnh "vô dụng" nằm đó.                                                                             |
-| Người đã cày Trial?          | **10 mảnh mỗi trận thắng Trial** (30 trận = đủ 300).                        | Không ai mất công sức đã bỏ ra.                                                                                                             |
-| Thức tỉnh?                   | **Giữ nguyên:** 25 và 75 trận thắng khi mặc (kể cả PvP), + 1 raid clear.    | Có Mythical từ boss, rồi muốn mặc nó đi PvP để thức tỉnh: nối PvE sang PvP.                                                                 |
+| Câu hỏi                      | Chốt                                                                                                                                    | Vì sao                                                                                                                                      |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Còn mua Mythical bằng xu?    | **Không.** 300 mảnh của tướng đó, 0 xu.                                                                                                 | Không ai mua được bằng xu (0 lần mua, ví ~300). Một đường duy nhất dễ hiểu hơn; xu vẫn còn chỗ tiêu (Common đến Legendary, Look).           |
+| Còn Mythic Trial?            | **Không, mảnh thay cho Trial.** Mảnh là của riêng từng tướng.                                                                           | Ý của Trial ("phải chơi giỏi tướng đó") vẫn còn: chỉ chơi tướng đó mới có mảnh của nó. Hai bức tường chồng nhau thì nản.                    |
+| PvP có rơi mảnh?             | **Có, ít, có trần:** thắng 3, thua 1, tối đa 15/ngày. Bot không có.                                                                     | Raid là đường chính như chủ game muốn; người thích PvP vẫn tiến lên, nhưng chậm hơn hẳn (15 so với 50).                                     |
+| Mảnh rơi ngẫu nhiên?         | **Không.** Số cố định, ghi rõ trên màn hình.                                                                                            | Rơi ngẫu nhiên dễ nản. Nếu sau này bán mảnh bằng tiền thật thì dính luật "loot box" của App Store và Google Play (phải hỏi chủ game trước). |
+| Raid tính theo gì?           | **Số sao của boss:** 1★ 6, 2★ 8, 3★ 10; **+2 khi đánh nhóm** (2+ người).                                                                | Mọi raid đều Peril 3, độ khó thật nằm ở số sao. Thưởng nhóm kéo bạn bè vào game.                                                            |
+| Thua raid?                   | **2 mảnh** nếu đánh được ít nhất 60 giây.                                                                                               | Thua boss khó vẫn có chút tiến độ, ít nản; 60 giây để không "vào rồi thoát".                                                                |
+| Spire?                       | **Lần đầu qua mỗi tầng:** 2, tầng boss (10, 20…) 8. Không trần.                                                                         | Spire chỉ trả một lần mỗi tầng, nên không cần trần; 70 tầng cho tổng 182 mảnh, một phần thưởng lớn cho người leo xa.                        |
+| Trần mỗi ngày (giờ Pacific)? | **50 từ raid, 15 từ PvP.**                                                                                                              | Không ai "cày" ra Mythical trong một tối; vẫn đủ rộng cho người chơi nhiều.                                                                 |
+| Đủ 300 rồi, hoặc đã có?      | Tướng đó **ngừng gom** (thanh dừng ở 300; đã có Mythical thì không có nữa). Từ 12/12: tướng **còn gom** khi còn Mythical chưa có (§11). | Đẩy người chơi sang tướng khác; không có mảnh "vô dụng" nằm đó.                                                                             |
+| Người đã cày Trial?          | **10 mảnh mỗi trận thắng Trial** (30 trận = đủ 300).                                                                                    | Không ai mất công sức đã bỏ ra.                                                                                                             |
+| Thức tỉnh?                   | **Giữ nguyên:** 25 và 75 trận thắng khi mặc (kể cả PvP), + 1 raid clear.                                                                | Có Mythical từ boss, rồi muốn mặc nó đi PvP để thức tỉnh: nối PvE sang PvP.                                                                 |
 
 ## 3. Nhịp độ dự kiến
+
+> **Đã đổi ngày 12/12** (chủ game muốn người chơi đều đặn mất khoảng 10 ngày
+> cho một Mythical): số mảnh mới và nhịp mới ở §11. Bảng dưới là nhịp của
+> ngày 2/12.
 
 300 mảnh cho một Mythical:
 
@@ -203,3 +207,86 @@ Làm ngày 1/12, theo yêu cầu "làm luôn những việc tiếp theo".
 2. Đối thủ truyền kiếp (đã làm, `20261202150000`), pha hay nhất ngày trên màn
    LED ở Plaza (đã làm, `20261202160000`), giải đấu mini cuối tuần (đã làm
    4/12: bảng điểm trong Golden Hour, [docs/weekend-cup.md](weekend-cup.md)).
+
+## 11. Nhịp mới: khoảng 10 ngày một Mythical (12/12/2026)
+
+Chủ game (12/12): "giờ t muốn ng chơi thường xuyên mất tầm 10 ngày để có 1
+skin", áp dụng cho mọi Mythical (Void Knight và bộ thứ hai, Goldmend, dùng
+chung luật mảnh). Cùng lúc chủ game duyệt cách sở hữu bộ thứ hai: cùng Void
+Shards, 300 mỗi bộ, mở bộ nào trước cũng được, tướng **còn gom mảnh khi còn
+Mythical chưa có** ([goldmend/PROPOSAL.md](goldmend/PROPOSAL.md)).
+Migration `20261212120000_mythic_pace_two_mythicals.sql`; con số chung ở
+`MYTHIC_SHARDS` (`packages/shared/src/shop.ts`), test so hai bên.
+
+### Người chơi đều đặn là ai
+
+Chơi mỗi ngày **khoảng nửa tiếng** cho mảnh, theo một trong ba cách:
+
+- **Chỉ raid (chơi một mình được):** 3 lượt qua boss 2★. Một lượt đánh
+  khoảng 90 giây (trung vị thật, 28 ngày tới 1/12), cộng sảnh và màn kết quả
+  thì khoảng 3 phút: **~10 phút**.
+- **Chỉ PvP:** 9 trận với người, thắng một nửa. Một trận khoảng 3 phút kể cả
+  chọn tướng ([pvp-rewards.md](pvp-rewards.md)): **~27 phút**.
+- **Trộn:** 2 lượt qua boss và 3 trận PvP: **~15 phút**.
+
+Số liệu thật (chỉ đọc, tổng hợp, không tính tài khoản admin, 28 ngày tới
+12/12): 13 người chơi, 37 ngày có chơi; một ngày có chơi trung vị **4 trận**
+(2 với bot), chỉ 14/37 ngày có trận với người; **không ai raid từ 2/12**.
+Nên nhịp phải đúng cho cả người không raid, và người chỉ đánh bot thì vẫn
+chỉ có mảnh từ Thông thạo (bot không cho mảnh, như trước: dễ cày).
+
+### Số mảnh: trước và sau
+
+| Luật                         | Trước (2/12)   | Sau (12/12)     |
+| ---------------------------- | -------------- | --------------- |
+| Qua boss 1★ / 2★ / 3★        | 6 / 8 / 10     | **8 / 10 / 12** |
+| Đánh nhóm (2+ người)         | +2             | +2              |
+| Thua raid sau 60 giây        | 2              | 2               |
+| Trần raid mỗi ngày           | 50             | **60**          |
+| Trận với người: thắng / thua | 3 / 1          | **5 / 2**       |
+| Trần PvP mỗi ngày            | 15             | **30**          |
+| Giờ Vàng (trần riêng)        | 30             | 30              |
+| Truy nã (trần ngày)          | 15             | 15              |
+| Spire (lần đầu mỗi tầng)     | 2, tầng boss 8 | 2, tầng boss 8  |
+| Mảnh cần cho một Mythical    | 300            | 300             |
+
+`need` giữ 300: người đã mở và hai tướng đang quá nửa đường không bị đổi
+thanh tiến độ.
+
+### Nhịp: trước và sau
+
+| Người chơi                               | Trước: mảnh/ngày → ngày | Sau: mảnh/ngày → ngày  |
+| ---------------------------------------- | ----------------------- | ---------------------- |
+| Đều đặn, chỉ raid (3 lượt qua boss 2★)   | 24 → 12,5               | **30 → 10**            |
+| Đều đặn, chỉ PvP (9 trận, thắng một nửa) | 15 (trần) → 20          | **30 → 10**            |
+| Đều đặn, trộn (2 lượt + 3 trận)          | 22 → 13,6               | **30,5 → ~10**         |
+| Chơi nhiều (raid tới trần, PvP tới trần) | 65 → 4,6                | **90 → 3,3**           |
+| Ít (1 lượt qua boss, hoặc 3 trận)        | 8 hoặc 6 → 38–50        | **10 hoặc 10,5 → ~29** |
+
+Người chỉ PvP mà chơi cả Giờ Vàng (thứ 6, 7, CN, 6–9 giờ tối) có thêm tới 30
+mảnh mỗi tối đó: khoảng 8 ngày thay vì 10. Thông thạo (10/20/30 mỗi tướng),
+truy nã và Spire lần đầu làm nhanh thêm. Người chơi nhiều vẫn nhanh hơn rõ
+(3,3 ngày so với 10).
+
+### Thưởng có đáng công không (CLAUDE.md, "Rewards")
+
+- **Cùng thời gian đó trả gì:** mảnh đến cùng với xu, không thay xu. Nửa tiếng
+  PvP (9 trận, thắng một nửa) trả khoảng 135 xu; 3 lượt qua boss trả 180 xu
+  - 50 xu lượt đầu ngày ([economy-review.md](economy-review.md)). Mười ngày
+    như vậy là 1.350–2.300 xu **và** một Mythical; một skin Legendary giá
+    5.500 xu.
+- **Cày bằng hai tài khoản:** hai tài khoản đánh nhau, mỗi bên tối đa 30
+  mảnh/ngày (trước 15), tức một Mythical trong khoảng 10 ngày, bằng đúng một
+  người chơi đều đặn thật; vẫn cần trận đủ 20 giây, có tham gia, không bỏ
+  trận; bot vẫn không cho mảnh; trần truy nã 15 giữ nguyên. Chấp nhận được:
+  không nhanh hơn người chơi thật.
+- **Người mới thấy gì:** thanh mảnh đầy nhanh gấp đôi khi đánh với người; số
+  trên màn hình đọc từ `MYTHIC_SHARDS`, nên app mới tự hiện số mới. App cũ
+  vẫn hiện số cũ trong phần hướng dẫn cho tới khi cập nhật (server quyết số
+  thật).
+
+### Đo lại
+
+Như §3: khi có khoảng 50 người chơi mỗi tuần trong 4 tuần, đo số ngày thật
+từ lần đầu chơi một tướng tới khi mở Mythical của nó. Muốn chỉnh thì đổi
+`arena_mythic_shard_rule` bằng migration mới **và** `MYTHIC_SHARDS` cùng lúc.
