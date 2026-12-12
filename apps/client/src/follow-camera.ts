@@ -37,6 +37,11 @@ export class FollowCamera {
     focus: CameraFocus | undefined,
     key: string,
     delta: number,
+    /** Settings → Reduce motion: the camera still follows (a phone's
+     * court is bigger than its screen), but with no look-ahead swing and no
+     * eased zoom. It used to hold a fixed overview, which on a phone cut
+     * the court's top and bottom: your fighter walked off the screen or
+     * under the touch controls (owner, 12 Dec 2026). */
     reduced: boolean,
     /** World the view may show above the court (y < 0), e.g. its stands. */
     top = 0,
@@ -61,7 +66,7 @@ export class FollowCamera {
     const snap = key !== this.identity;
     this.identity = key;
     const blend = 1 - Math.exp(-clamp(delta, 0, 100) / 180);
-    const targetZoom = focus && !reduced ? focusZoom : 1;
+    const targetZoom = focus ? focusZoom : 1;
     this.zoom =
       snap || reduced
         ? targetZoom
@@ -73,20 +78,22 @@ export class FollowCamera {
       450 + (top + bottom) / 2,
       Math.max(1, height) / zoomY / 2,
     );
-    const aheadX = focus
-      ? clamp(focus.vx * 0.16, -65, 65) +
-        (focus.attacking ? Math.cos(focus.angle) * 45 : 0)
-      : 0;
-    const aheadY = focus
-      ? clamp(focus.vy * 0.16, -65, 65) +
-        (focus.attacking ? Math.sin(focus.angle) * 45 : 0)
-      : 0;
+    const aheadX =
+      focus && !reduced
+        ? clamp(focus.vx * 0.16, -65, 65) +
+          (focus.attacking ? Math.cos(focus.angle) * 45 : 0)
+        : 0;
+    const aheadY =
+      focus && !reduced
+        ? clamp(focus.vy * 0.16, -65, 65) +
+          (focus.attacking ? Math.sin(focus.angle) * 45 : 0)
+        : 0;
     const apron = sides ? apronFor(sides, zoomX) : { left: 0, right: 0 };
     const over = sides ? RAID_OVERSCROLL : 0;
     const xLo = halfW - apron.left / zoomX - over,
       xHi = 1600 - halfW + apron.right / zoomX + over;
-    let wantX = focus && !reduced ? focus.x + aheadX : 800;
-    if (sides && focus && !reduced) {
+    let wantX = focus ? focus.x + aheadX : 800;
+    if (sides && focus) {
       const [lo, hi] = clearBand(focus.x, zoomX, width, sides);
       if (lo <= hi) wantX = clamp(wantX, lo, hi);
     }
@@ -94,13 +101,11 @@ export class FollowCamera {
     const maxY = 900 + bottom - halfH + over;
     const minY =
       halfH - top - Math.min(coveredLimit, Math.max(0, coveredTop) / zoomY);
-    const ty = clamp(
-      focus && !reduced ? focus.y + aheadY : 450 - top / 2,
-      minY,
-      maxY,
-    );
-    this.x = snap || reduced ? tx : this.x + (tx - this.x) * blend;
-    this.y = snap || reduced ? ty : this.y + (ty - this.y) * blend;
+    const ty = clamp(focus ? focus.y + aheadY : 450 - top / 2, minY, maxY);
+    // Eased either way: a camera locked to the fighter jerks with every
+    // step of a network snapshot.
+    this.x = snap ? tx : this.x + (tx - this.x) * blend;
+    this.y = snap ? ty : this.y + (ty - this.y) * blend;
     this.x = xLo <= xHi ? clamp(this.x, xLo, xHi) : 800;
     this.y = clamp(this.y, minY, maxY);
     return {
