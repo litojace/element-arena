@@ -62,13 +62,16 @@ is the worn head piece, every stage.
 behind it, as the Void Knights' seal does: from the front it is behind the
 fighter, whole; in profile, an edge-on ellipse behind the back; from behind
 it floats nearer the camera than the back and the wings (from the front it
-is behind both), so it is drawn over them, and its back shows: a plain gold
-band with the fleurons' plain backs, at half strength, no glow, no inner
-ring, spokes or gems. So it frames the back and the wings' roots instead of
-caging them (lead's review of draft 4: drawn whole from behind, the rings
-and beads over the wings read as a cage). Drawing it behind the fighter
+is behind both), so it is drawn over them, and its back shows: the unlit
+back of the same polished ring, solid gold a shade darker than the front
+(`GLAZE.giltBack`) with a thin bright rim, and the fleurons' plain backs
+(no gems, no glow, no inner ring or spokes). Over the head the band thins,
+so the head reads through the ring's opening. Drawing it behind the fighter
 from behind would contradict the front view, where it is behind the body
-and the wings.
+and the wings. Two reviews shaped it: drawn whole from behind, its rings
+and beads over the wings read as a cage (draft 4); at half strength it read
+as a grey-brown smudge, not gold (draft 4b). From behind it costs 197 draw
+calls a frame at rest, against 245 from the front and the Void Knight's 232.
 
 **The wings from behind root at the shoulder blades** (lead's review of
 draft 4: the leading edges dropped to the waist and read as two arms

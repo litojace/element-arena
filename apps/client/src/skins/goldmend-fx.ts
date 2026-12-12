@@ -53,6 +53,7 @@ const MOMENTS = new WeakMap<
 
 const hex = (c: string) => Number.parseInt(c.slice(1), 16);
 const GILT = hex(GLAZE.gilt),
+  GILT_BACK = hex(GLAZE.giltBack),
   GILT_DARK = hex(GLAZE.giltDark),
   WHITE = hex(GLAZE.white),
   INK = hex(GLAZE.ink),
@@ -162,18 +163,42 @@ function backHalo(
   );
   // From behind it floats nearer the camera than the back (from the front
   // it is behind the body and the wings), so it is drawn over the fighter,
-  // but its back shows: a plain band with the lobes' plain backs, faint, so
-  // it frames the back and the wings' roots instead of caging them (lead's
-  // review, 12 Dec). (Each style is set once a ring: the rig's Graphics
-  // keeps it, and every call costs a phone.)
+  // and its back shows: the unlit back of the same polished ring, solid gold
+  // a shade darker than the front with a thin bright rim, and the fleurons'
+  // plain backs (no gems, no glow, no inner ring). Where the band crosses
+  // the head it thins, so the head reads through the ring's opening (lead's
+  // review of 4b, 12 Dec: faint, it read as a smudge, not gold). (Each style
+  // is set once a ring: the rig's Graphics keeps it, and every call costs a
+  // phone.)
   if (facingAway) {
-    const a = alpha * 0.5;
-    ctx.g
-      .lineStyle(4.4 * sc, GILT_DARK, a)
-      .strokeEllipse(cx, cy, r * 2 * kx, r * 2);
-    ctx.g.lineStyle(2.2 * sc, GILT, a).strokeEllipse(cx, cy, r * 2 * kx, r * 2);
-    ctx.g.fillStyle(GILT, a * 0.85);
-    for (const ang of angles) ctx.g.fillPoints(lobe(ang), true);
+    const g = ctx.g,
+      a = alpha;
+    /** The band's half width at angle `ang`: thinner across the head. */
+    const half = (ang: number) => {
+      const k = Math.min(1, Math.max(0, (-Math.sin(ang) - 0.1) / 0.35));
+      return (2.6 - 1.5 * k) * sc;
+    };
+    const steps = 48;
+    const ring = Array.from(
+      { length: steps },
+      (_, i) => (i / steps) * Math.PI * 2,
+    );
+    const outer = ring.map((ang) => at(ang, r + half(ang)));
+    const inner = ring.map((ang) => at(ang, r - half(ang)));
+    const band = [...outer, outer[0], inner[0], ...inner.slice().reverse()];
+    g.fillStyle(GILT_BACK, a).fillPoints(band, true);
+    g.lineStyle(1 * sc, GILT_DARK, a).strokePoints(inner, true);
+    g.fillStyle(GILT_BACK, a);
+    for (const ang of angles)
+      for (const k of fleuron(ang)) g.fillPoints(k, true);
+    g.lineStyle(1 * sc, GILT_DARK, a);
+    for (const ang of angles) g.strokePoints(lobe(ang), true);
+    g.strokePoints(outer, true);
+    // The polished rim: a thin bright line just inside the outer edge.
+    g.lineStyle(0.8 * sc, GILT, a).strokePoints(
+      ring.map((ang) => at(ang, r + half(ang) - 0.9 * sc)),
+      true,
+    );
     return;
   }
   const layer = ctx.under,

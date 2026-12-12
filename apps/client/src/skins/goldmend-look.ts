@@ -42,6 +42,8 @@ export const GLAZE = {
   shade: "#d9dde6",
   ink: "#29324a",
   gilt: "#f0d68a",
+  /** The unlit back of a gold piece (the halo seen from behind). */
+  giltBack: "#d3ae5a",
   giltDark: "#a8823a",
 } as const;
 
