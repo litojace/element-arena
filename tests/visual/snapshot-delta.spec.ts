@@ -16,22 +16,25 @@ import {
  * without showing anything else.
  */
 
-/** Record every snapshot the game is handed, as text. */
+/** Record every snapshot the game is handed, as text (net/snapshot-intake.ts). */
 async function tapSnapshots(page: Page) {
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch(),
-      body = await response.text();
-    const marker = /followSnapshots\(socket, \(snapshot\) => \{/;
-    expect(body).toMatch(marker);
-    await route.fulfill({
-      response,
-      body: body.replace(
-        marker,
-        (found) =>
-          `${found} if (snapshot.n !== undefined) (window.__got ??= []).push(JSON.stringify(snapshot));`,
-      ),
-    });
-  });
+  await page.route(
+    /\/apps\/client\/src\/net\/snapshot-intake\.ts(?:\?|$)/,
+    async (route) => {
+      const response = await route.fetch(),
+        body = await response.text();
+      const marker = /followSnapshots\(socket, \(snapshot\) => \{/;
+      expect(body).toMatch(marker);
+      await route.fulfill({
+        response,
+        body: body.replace(
+          marker,
+          (found) =>
+            `${found} if (snapshot.n !== undefined) (window.__got ??= []).push(JSON.stringify(snapshot));`,
+        ),
+      });
+    },
+  );
 }
 /** A free-for-all in play, stepped by the spec. */
 async function fight(page: Page) {
