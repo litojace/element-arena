@@ -106,3 +106,32 @@ export const setSavingRoomPick = (key: string) => {
 export let lockAttempt = 0;
 /** The next lock attempt's number. */
 export const nextLockAttempt = () => ++lockAttempt;
+
+/** Room code being watched (no seat), or "". */
+export let watching = "";
+/** Sets the room watched, and gives it back (for `setMyId(setWatching(""))`). */
+export const setWatching = (code: string) => (watching = code);
+
+/**
+ * This account plays on another device now: the game stays paused, across
+ * reloads too, until the player takes it back (main.ts reads the stored
+ * value at start). Only an explicit button press may reclaim the game.
+ */
+export let replacedAccount: string | null = null;
+/** Sets it, and gives it back (typed as given: a string stays a string). */
+export const setReplacedAccount = <T extends string | null>(account: T): T => {
+  replacedAccount = account;
+  return account;
+};
+
+/** Whether this connection's input session is set up (a room's inputs). */
+export let inputSessionReady = false;
+export const setInputSessionReady = (ready: boolean) => {
+  inputSessionReady = ready;
+};
+
+/** Quick Match stopped when the game went to the background. */
+export let quickSearchStopped = false;
+export const setQuickSearchStopped = (stopped: boolean) => {
+  quickSearchStopped = stopped;
+};
