@@ -8,6 +8,7 @@ import {
   openRaidHall,
 } from "./helpers";
 import { shopServer } from "./shop-server";
+import { setGoldenClock } from "./golden-clock";
 
 // Hub redesign phase 2: the Lobby is the first screen after login. The UI
 // rules from the handoff: HUD boxes keep a fixed size, text is centred in its
@@ -506,6 +507,10 @@ test("a party shows friends beside you, and a party invitation joins it", async 
   });
   try {
     const page = await context.newPage();
+    // The stage is measured against the star below: no Golden Hour band,
+    // whatever the day (golden-clock.ts; with the band,
+    // lobby-party-corner.spec.ts).
+    await setGoldenClock(page, "off");
     const errors = await openLobby(page);
     const me = "11111111-1111-4111-8111-111111111111",
       pal = "33333333-3333-4333-8333-333333333333",
@@ -923,158 +928,174 @@ for (const [width, height] of [
   [844, 390],
   [932, 430],
 ] as const)
-  test(`the party stage grows into the room a ${width}x${height} phone has, leaving the Plaza around it`, async ({
-    browser,
-  }, info) => {
-    const context = await browser.newContext({
-      viewport: { width, height },
-      isMobile: true,
-      hasTouch: true,
-    });
-    try {
-      const page = await context.newPage();
-      const errors = await openLobby(page);
-      const me = "11111111-1111-4111-8111-111111111111",
-        lead = "44444444-4444-4444-8444-444444444444";
-      await page.evaluate(() => {
-        const w = window as any;
-        w.__reply = () => ({ ok: false, error: "Room not found." });
+  // With and without Golden Hour's sticker, by a fixed clock (golden-clock.ts):
+  // in a party the sticker takes a band over PLAY, and the stage gives it up.
+  for (const golden of ["off", "on"] as const)
+    test(`the party stage grows into the room a ${width}x${height} phone has, leaving the Plaza around it${golden === "on" ? ", Golden Hour's sticker over PLAY" : ""}`, async ({
+      browser,
+    }, info) => {
+      const context = await browser.newContext({
+        viewport: { width, height },
+        isMobile: true,
+        hasTouch: true,
       });
-      // A member's stage at its widest: leader, you, two more, and Rejoin
-      // on the party bar.
-      await page.evaluate(
-        ([me, lead]) =>
-          (window as any).__sock.fire("party", {
-            code: "PARTY5",
-            leader: lead,
-            members: [
-              { id: lead, name: "Leader", character: "tidefin" },
-              { id: me, name: "tester", character: "voltkit" },
-              {
-                id: "66666666-6666-4666-8666-666666666666",
-                name: "Bo",
-                character: "lumoth",
-              },
-              {
-                id: "77777777-7777-4777-8777-777777777777",
-                name: "Rae",
-                character: "cindrake",
-              },
-            ],
-            room: { code: "ROOM77", mode: "ffa" },
-          }),
-        [me, lead] as const,
-      );
-      await page.locator("#lobby-party-chip").click();
-      await expect(page.locator("#lobby-play")).toHaveClass(/is-rejoin/);
-      await settle(page);
-      const box = (s: string) =>
-        page.locator(s).evaluate((e) => {
-          const b = e.getBoundingClientRect();
-          return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width };
+      try {
+        const page = await context.newPage();
+        await setGoldenClock(page, golden);
+        const errors = await openLobby(page);
+        const me = "11111111-1111-4111-8111-111111111111",
+          lead = "44444444-4444-4444-8444-444444444444";
+        await page.evaluate(() => {
+          const w = window as any;
+          w.__reply = () => ({ ok: false, error: "Room not found." });
         });
-      const [bar, fighter, row, s0, s1, s2, star, play, rail] =
-        await Promise.all(
-          [
-            "#lobby-party-bar",
-            "#lobby-fighter",
-            ".lobby-party",
-            "#lobby-slot-0 .lobby-member-art",
-            "#lobby-slot-1 .lobby-member-art",
-            "#lobby-slot-2 .lobby-member-art",
-            "#lobby-journey",
-            ".lobby-play",
-            ".lobby-rail",
-          ].map(box),
+        // A member's stage at its widest: leader, you, two more, and Rejoin
+        // on the party bar.
+        await page.evaluate(
+          ([me, lead]) =>
+            (window as any).__sock.fire("party", {
+              code: "PARTY5",
+              leader: lead,
+              members: [
+                { id: lead, name: "Leader", character: "tidefin" },
+                { id: me, name: "tester", character: "voltkit" },
+                {
+                  id: "66666666-6666-4666-8666-666666666666",
+                  name: "Bo",
+                  character: "lumoth",
+                },
+                {
+                  id: "77777777-7777-4777-8777-777777777777",
+                  name: "Rae",
+                  character: "cindrake",
+                },
+              ],
+              room: { code: "ROOM77", mode: "ffa" },
+            }),
+          [me, lead] as const,
         );
-      // One row, everyone the same size (owner, 4 Dec): the leader in the
-      // middle, a full party of four, so no INVITE.
-      await expect(page.locator("#lobby-invite")).toBeHidden();
-      for (const seat of [s0, s1, s2])
-        expect(Math.abs(seat.w - fighter.w)).toBeLessThanOrEqual(1);
-      // The row grew into the room the folded panels gave: wider than the
-      // seats beside a big fighter used to be (a seat was 36-45% of it).
-      expect(fighter.w).toBeGreaterThan(width > 568 ? 120 : 90);
-      // Left to right: Bo, the leader, you, Rae; each one's middle clear of
-      // the next one's frame.
-      const line = [s1, fighter, s0, s2];
-      for (let i = 1; i < line.length; i++)
-        expect((line[i].l + line[i].r) / 2).toBeGreaterThan(line[i - 1].r - 1);
-      // The bar sits under the row, on PLAY's row (lobby-party-bar.css).
-      for (const m of line) {
-        expect(bar.t).toBeGreaterThanOrEqual(row.b - 1);
-        expect(m.l).toBeGreaterThanOrEqual(row.l - m.w * 0.1 - 1);
-        expect(m.r).toBeLessThanOrEqual(row.r + m.w * 0.1 + 1);
+        await page.locator("#lobby-party-chip").click();
+        await expect(page.locator("#lobby-play")).toHaveClass(/is-rejoin/);
+        if (golden === "on")
+          await expect(page.locator("#lobby-golden")).toBeVisible();
+        else await expect(page.locator("#lobby-golden")).toBeHidden();
+        await settle(page);
+        const box = (s: string) =>
+          page.locator(s).evaluate((e) => {
+            const b = e.getBoundingClientRect();
+            return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width };
+          });
+        const [bar, fighter, row, s0, s1, s2, star, play, rail] =
+          await Promise.all(
+            [
+              "#lobby-party-bar",
+              "#lobby-fighter",
+              ".lobby-party",
+              "#lobby-slot-0 .lobby-member-art",
+              "#lobby-slot-1 .lobby-member-art",
+              "#lobby-slot-2 .lobby-member-art",
+              "#lobby-journey",
+              ".lobby-play",
+              ".lobby-rail",
+            ].map(box),
+          );
+        // One row, everyone the same size (owner, 4 Dec): the leader in the
+        // middle, a full party of four, so no INVITE.
+        await expect(page.locator("#lobby-invite")).toBeHidden();
+        for (const seat of [s0, s1, s2])
+          expect(Math.abs(seat.w - fighter.w)).toBeLessThanOrEqual(1);
+        // The row grew into the room the folded panels gave: wider than the
+        // seats beside a big fighter used to be (a seat was 36-45% of it).
+        expect(fighter.w).toBeGreaterThan(width > 568 ? 120 : 90);
+        // Left to right: Bo, the leader, you, Rae; each one's middle clear of
+        // the next one's frame.
+        const line = [s1, fighter, s0, s2];
+        for (let i = 1; i < line.length; i++)
+          expect((line[i].l + line[i].r) / 2).toBeGreaterThan(
+            line[i - 1].r - 1,
+          );
+        // The bar sits under the row, on PLAY's row (lobby-party-bar.css).
+        for (const m of line) {
+          expect(bar.t).toBeGreaterThanOrEqual(row.b - 1);
+          expect(m.l).toBeGreaterThanOrEqual(row.l - m.w * 0.1 - 1);
+          expect(m.r).toBeLessThanOrEqual(row.r + m.w * 0.1 + 1);
+        }
+        // The stage clears the folded rail and PLAY, and no one's drawing
+        // reaches the Journey's star (beside it, or under it below the
+        // frame's empty top band, 11%).
+        const apart = (a: typeof bar, b: typeof bar) =>
+          a.r <= b.l + 1 || b.r <= a.l + 1 || a.b <= b.t + 1 || b.b <= a.t + 1;
+        for (const other of [play, rail]) expect(apart(row, other)).toBe(true);
+        for (const m of line)
+          expect(
+            m.r <= star.l ||
+              m.l >= star.r ||
+              m.t + (m.b - m.t) * 0.11 >= star.b,
+          ).toBe(true);
+        // Every member's name reads on its ink outline (WCAG AA, 4.5:1).
+        const names = await page.evaluate(() => {
+          // Any CSS colour (rgb(), oklch(), …) as [r, g, b, alpha 0–1], drawn on a
+          // canvas: computed styles keep oklch() as oklch().
+          const rgba = (c: string) => {
+            const cx = document.createElement("canvas").getContext("2d")!;
+            cx.fillStyle = c;
+            cx.fillRect(0, 0, 1, 1);
+            const d = cx.getImageData(0, 0, 1, 1).data;
+            return [d[0], d[1], d[2], d[3] / 255];
+          };
+          const rgb = (c: string) =>
+            rgba(c)
+              .slice(0, 3)
+              .map((v) => {
+                const x = v / 255;
+                return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+              });
+          const lum = (c: string) => {
+            const [r, g, b] = rgb(c);
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          };
+          return [...document.querySelectorAll(".lobby-member figcaption")].map(
+            (f) => {
+              const cs = getComputedStyle(f);
+              // A bare name (owner, 5 Dec) wears a 2 px ink outline, eight
+              // opaque ink drop-shadows: its letters' backdrop is the ink
+              // (as poster-contrast.spec reads it). With no outline, the pill.
+              const ink = (
+                cs.filter.match(/drop-shadow\((rgba?\([^)]*\)|#[0-9a-f]+)/gi) ??
+                []
+              ).filter((d) => {
+                const c = rgba(d.slice("drop-shadow(".length));
+                return c[3] === 1 && c[0] < 24 && c[1] < 24 && c[2] < 24;
+              }).length;
+              const back = ink >= 8 ? "rgb(13, 13, 15)" : cs.backgroundColor;
+              const [a, b] = [lum(cs.color), lum(back)].sort((x, y) => y - x);
+              return {
+                name: f.textContent!.trim(),
+                outlined: ink >= 8,
+                contrast: Math.round(((a + 0.05) / (b + 0.05)) * 10) / 10,
+              };
+            },
+          );
+        });
+        expect(names.length).toBe(3);
+        for (const n of names) {
+          expect(n.outlined, `${n.name}'s name is outlined`).toBe(true);
+          expect(
+            n.contrast,
+            `${n.name}'s name on its outline`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+        if (width === 844)
+          await snap(
+            page,
+            info,
+            `lobby-party-grown-844x390${golden === "on" ? "-golden" : ""}`,
+          );
+        expect(errors.filter((e) => !/Room not found/.test(e))).toEqual([]);
+      } finally {
+        await context.close();
       }
-      // The stage clears the folded rail and PLAY, and no one's drawing
-      // reaches the Journey's star (beside it, or under it below the
-      // frame's empty top band, 11%).
-      const apart = (a: typeof bar, b: typeof bar) =>
-        a.r <= b.l + 1 || b.r <= a.l + 1 || a.b <= b.t + 1 || b.b <= a.t + 1;
-      for (const other of [play, rail]) expect(apart(row, other)).toBe(true);
-      for (const m of line)
-        expect(
-          m.r <= star.l || m.l >= star.r || m.t + (m.b - m.t) * 0.11 >= star.b,
-        ).toBe(true);
-      // Every member's name reads on its ink outline (WCAG AA, 4.5:1).
-      const names = await page.evaluate(() => {
-        // Any CSS colour (rgb(), oklch(), …) as [r, g, b, alpha 0–1], drawn on a
-        // canvas: computed styles keep oklch() as oklch().
-        const rgba = (c: string) => {
-          const cx = document.createElement("canvas").getContext("2d")!;
-          cx.fillStyle = c;
-          cx.fillRect(0, 0, 1, 1);
-          const d = cx.getImageData(0, 0, 1, 1).data;
-          return [d[0], d[1], d[2], d[3] / 255];
-        };
-        const rgb = (c: string) =>
-          rgba(c)
-            .slice(0, 3)
-            .map((v) => {
-              const x = v / 255;
-              return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
-            });
-        const lum = (c: string) => {
-          const [r, g, b] = rgb(c);
-          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-        };
-        return [...document.querySelectorAll(".lobby-member figcaption")].map(
-          (f) => {
-            const cs = getComputedStyle(f);
-            // A bare name (owner, 5 Dec) wears a 2 px ink outline, eight
-            // opaque ink drop-shadows: its letters' backdrop is the ink
-            // (as poster-contrast.spec reads it). With no outline, the pill.
-            const ink = (
-              cs.filter.match(/drop-shadow\((rgba?\([^)]*\)|#[0-9a-f]+)/gi) ??
-              []
-            ).filter((d) => {
-              const c = rgba(d.slice("drop-shadow(".length));
-              return c[3] === 1 && c[0] < 24 && c[1] < 24 && c[2] < 24;
-            }).length;
-            const back = ink >= 8 ? "rgb(13, 13, 15)" : cs.backgroundColor;
-            const [a, b] = [lum(cs.color), lum(back)].sort((x, y) => y - x);
-            return {
-              name: f.textContent!.trim(),
-              outlined: ink >= 8,
-              contrast: Math.round(((a + 0.05) / (b + 0.05)) * 10) / 10,
-            };
-          },
-        );
-      });
-      expect(names.length).toBe(3);
-      for (const n of names) {
-        expect(n.outlined, `${n.name}'s name is outlined`).toBe(true);
-        expect(
-          n.contrast,
-          `${n.name}'s name on its outline`,
-        ).toBeGreaterThanOrEqual(4.5);
-      }
-      if (width === 844) await snap(page, info, "lobby-party-grown-844x390");
-      expect(errors.filter((e) => !/Room not found/.test(e))).toEqual([]);
-    } finally {
-      await context.close();
-    }
-  });
+    });
 
 test("a member's stage wears everyone's own skin, Awakening stage and look", async ({
   browser,
