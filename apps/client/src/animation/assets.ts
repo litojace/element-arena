@@ -104,8 +104,29 @@ const COSTUMES = /^(modern-|vanguard$|sky-pirates$)/;
 const wearsCostume = (look: SkinLook | null) =>
   !!look &&
   (SKIN_ART[look.skin]?.accessories ?? []).some((a) => COSTUMES.test(a));
+/**
+ * A Goldmend Mythical's angel wings spread past any costume's back piece
+ * (skins/goldmend-wings.ts): its back layer crops a wider box, only for it.
+ */
+const GOLDMEND_BOUNDS: Partial<Record<Part, number[]>> = {
+  ...COSTUME_BOUNDS,
+  wings: [-70, -60, 340, 250],
+  backpiece: [-70, -60, 340, 250],
+};
+/** The wider crops a look's parts take, if any. */
+const lookBounds = (look: SkinLook | null) =>
+  look && SKIN_ART[look.skin]?.goldmend
+    ? GOLDMEND_BOUNDS
+    : wearsCostume(look)
+      ? COSTUME_BOUNDS
+      : undefined;
 /** A part's crop box once its proportion transform is applied. */
-function box(id: CharacterId, part: Part, dir: Facing, costume = false) {
+function box(
+  id: CharacterId,
+  part: Part,
+  dir: Facing,
+  bounds?: Partial<Record<Part, number[]>>,
+) {
   const profile = dir === "left" || dir === "right";
   // Side headbands trail behind the gills; keep their ribbons in the crop.
   const [sourceX, y, w, h] =
@@ -120,7 +141,7 @@ function box(id: CharacterId, part: Part, dir: Facing, costume = false) {
     dir !== "down"
       ? profilePartBounds(id, dir, part)
       : frontPartBounds(id, part);
-  const wide = costume ? COSTUME_BOUNDS[part] : undefined;
+  const wide = bounds?.[part];
   const extra =
     own && wide
       ? (() => {
@@ -157,7 +178,7 @@ export function partLayout(
   dir: Facing = "down",
   look: SkinLook | null = null,
 ) {
-  const b = box(id, part, dir, wearsCostume(look));
+  const b = box(id, part, dir, lookBounds(look));
   const joint =
     dir === "down"
       ? definitions[part].pivot

@@ -42,6 +42,8 @@ interface Pose {
   outer: number;
   primaries: number;
 }
+// Inside the rig's crop for the back layer, which a Goldmend widens for them
+// (GOLDMEND_BOUNDS in animation/assets.ts; tests/unit/goldmend-art.test.ts).
 const POSES: Record<1 | 2 | 3, Pose> = {
   // Folded: the tip hangs down behind the shoulder.
   1: {

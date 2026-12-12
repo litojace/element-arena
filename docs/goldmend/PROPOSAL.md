@@ -25,17 +25,16 @@ Mending broken porcelain with gold is a craft, not anyone's property; the set
 borrows the idea, not a look, and no piece is a figure of any culture (that is
 what the Heritage Legendaries are).
 
-|                      | Void Knight (now)                                                             | Goldmend (new)                                                                                                                |
-| -------------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Material             | Black steel                                                                   | The champion's own colours under a porcelain glaze, white porcelain armour                                                    |
-| Light                | Runes etched in the champion's colour                                         | The element's light in gold-mended cracks                                                                                     |
-| Head                 | A crown of blades, horns, an eclipse                                          | A gold circlet worn on the head, the element's gem at the brow; the element's halo floating over it                           |
-| Stage II             | Spiked pauldrons and a tattered cape                                          | Mended wings: porcelain plates fanning from the shoulder blades                                                               |
-| Stage III            | A fan of rune swords                                                          | Five plates a side, lit tips, a second halo ring                                                                              |
-| At rest              | Black smoke curling off, a rune circle (II), a seal and orbiting shards (III) | Motes of the element's light rising (I), a ring of gold on the floor (II), porcelain shards orbiting and catching light (III) |
-| Entrance             | A void gate opens and seals                                                   | Porcelain shards fly in and assemble into the champion, its seams flash, the halo drops into place with a chime ring          |
-| Victory              | A rune sword falls and plants itself                                          | The halo lifts, spins and flares; gold flakes fall like petals                                                                |
-| Ultimate (Stage III) | The crest's strike (sword, bolts, black fire...)                              | The element's strike (table below)                                                                                            |
+|                      | Void Knight (now)                                                                        | Goldmend (new)                                                                                                                |
+| -------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Material             | Black steel                                                                              | The champion's own colours under a porcelain glaze, white porcelain armour                                                    |
+| Light                | Runes etched in the champion's colour                                                    | The element's light in gold-mended cracks                                                                                     |
+| Head                 | A crown of blades, horns, an eclipse                                                     | The element's halo at the crown, in perspective: its far half behind the head, its near half in front                         |
+| Stage I to III       | I: crest and gorget. II: spiked pauldrons and a tattered cape. III: a fan of rune swords | Feathered angel wings that grow: folded (I), half spread (II), fully spread with lit primaries and a second halo ring (III)   |
+| At rest              | Black smoke curling off, a rune circle (II), a seal and orbiting shards (III)            | Motes of the element's light rising (I), a ring of gold on the floor (II), porcelain shards orbiting and catching light (III) |
+| Entrance             | A void gate opens and seals                                                              | Porcelain shards fly in and assemble into the champion, its seams flash, the halo drops into place with a chime ring          |
+| Victory              | A rune sword falls and plants itself                                                     | The halo lifts, spins and flares; gold flakes fall like petals                                                                |
+| Ultimate (Stage III) | The crest's strike (sword, bolts, black fire...)                                         | The element's strike (table below)                                                                                            |
 
 How it stays apart from what exists:
 
@@ -80,8 +79,7 @@ How it stays apart from what exists:
 
 All share the kit: porcelain body with the `kintsugi` pattern, the cuirass
 (`garment`, back through `backUnder`, so the back is the same garment), the
-heart seal, the gold circlet (`wrapBand`), the element's halo and the stage
-wings. Each adds its own signature piece:
+heart seal, the element's halo at the crown and the angel wings. Each adds its own signature piece:
 
 | Champion  | Element  | Name             | Signature piece (headwear, prop)                                                                                 | Halo     | Ultimate strike                                                   |
 | --------- | -------- | ---------------- | ---------------------------------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------- |
@@ -105,27 +103,70 @@ wings. Each adds its own signature piece:
 | Mossloth  | Nature   | Lotus Relic      | Its moss a porcelain cushion with a lotus bud (measured from `skullTop`: its anchor sits low)                    | Wreath   | Lotus petals open round it                                        |
 
 Silhouette at battle size: the champion in its own glazed colours, in white
-armour with lit cracks, a lit ring over its head and, from Stage II, ceramic
-plates fanning beside it like a porcelain fan (broad round tiles with a
-fired edge: meant as porcelain, not feathers; they do echo wings, with the
-halo, and that celestial note is intended). Void Knights read black and spiked,
-Legendaries read by costume and gold rim; Goldmend reads by the halo.
+armour with lit cracks, a halo at its crown and porcelain angel wings that
+grow with each stage. Void Knights read black and spiked,
+Legendaries read by costume and gold rim; Goldmend reads by its halo and
+wings.
 
 ### Awakening stages
 
 The same rule as the Void Knights, so players learn it once (the database
 already counts it for any owned Mythical: `arena_skin_progress`, `arena_awakening`):
 
-| Stage        | Earned by                        | Looks                                                                                      |
-| ------------ | -------------------------------- | ------------------------------------------------------------------------------------------ |
-| I, Cracked   | Unlocking it                     | Cuirass, heart seal, circlet, halo; light motes rise at rest                               |
-| II, Mended   | 25 wins wearing it (PvP counts)  | Mended wings (three plates a side); a gold ring on the floor                               |
-| III, Radiant | 75 wins and a Peril 3 raid clear | Five plates a side with lit tips, a second halo ring, orbiting shards; its ultimate strike |
+| Stage        | Earned by                        | Looks                                                                                       |
+| ------------ | -------------------------------- | ------------------------------------------------------------------------------------------- |
+| I, Cracked   | Unlocking it                     | Cuirass, heart seal, halo, folded wings; light motes rise at rest                           |
+| II, Mended   | 25 wins wearing it (PvP counts)  | Wings half spread; a gold ring on the floor                                                 |
+| III, Radiant | 75 wins and a Peril 3 raid clear | Wings fully spread, primaries lit, a second halo ring, orbiting shards; its ultimate strike |
 
 Entrance and victory play at every stage; the ultimate's strike from Stage III,
 as now.
 
-### Effects (draft 2: drawn and filmed for Voltkit, Terradon, Duskveil)
+### Draft 3 (12 Dec): angel wings, a halo in perspective
+
+The owner on draft 2: "chưa giống thiên thần, đôi cánh quá xấu. vầng hào
+quang trên đầu cho theo perspective ... chưa đủ đẹp và thuyết phục như bộ
+cũ". Close-ups: [wings-closeup.webp](wings-closeup.webp) (every stage, three
+views, battle size beside each) and [halo-closeup.webp](halo-closeup.webp).
+
+- **Wings** (`goldmend-wings.ts`) are built the way a bird's wing is: a top
+  edge arching from the shoulder blade out to the tip, and three rows of
+  feathers hanging from it, the primaries making the point, then the
+  secondaries and the coverts over their roots. Each is a feather shape
+  (narrow at the quill, widest past halfway, a soft point) in porcelain
+  glaze, with an ink outline, a quill, a gold rim and one lit crack running
+  across the rows. They grow with the stages (folded, half spread, fully
+  spread with lit primaries), behind the body from the front and in profile
+  as every back piece is, and over the back from behind. Two drafts were
+  thrown away on the way: a radial fan read as a peacock or a lion's mane,
+  and rounded strips read as organ pipes.
+- **Halo** (`goldmend-halo.ts`) sits at the crown, seen from a little above.
+  Its far half is on the `earFar` layer, which every view draws before the
+  head, so the head and the ears hide it where they are in front; its near
+  half crosses in front of the top of the head, above the brow. Duskveil's
+  hood tip and Terradon's sapling rise through it. The circlet is gone: the
+  halo is the head piece now.
+- **Room for the wings in play.** The rig draws each part from a crop box,
+  and the back layer's (x 12 to 188 on screen) cut the first spread wings
+  off in the clips. A Goldmend's back layer now crops a wider box
+  (`GOLDMEND_BOUNDS` in `animation/assets.ts`, about x −48 to 248), only for
+  Goldmend looks: one wider wings texture per Goldmend fighter, to measure
+  in the build (`match-nothing-loads`, the battle performance specs).
+  `tests/unit/goldmend-art.test.ts` holds the halo and the wings inside the
+  rig's crops in every view and stage (it fails on the first wings), and
+  every view and stage to well-formed SVG.
+
+**What makes the Void Knights convincing, and how Goldmend matches it:**
+
+| Void Knight                                                                 | Goldmend                                                                                                             |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| One bold head silhouette that reads at battle size (a crown of blades)      | The element's halo at the crown, with the element's marks on it                                                      |
+| Strong contrast: black steel against glowing runes                          | Ink outlines and dark-edged lit cracks on light porcelain, and gold edges (contrast by line, since the set is light) |
+| One material everywhere (steel plates, gorget, cape, swords)                | One material everywhere: porcelain mended with gold on the cuirass, the feathers and the halo's bevel                |
+| The silhouette grows with each stage (pauldrons and cape, then a sword fan) | The wings grow with each stage (folded, half spread, grand), and the halo doubles                                    |
+| A signature effect per piece (gate, planted sword, crest strike)            | Shards assembling, the halo flaring, the element's strike                                                            |
+
+### Effects (drawn and filmed for Voltkit, Terradon, Duskveil)
 
 Clips, at a close size and at battle size (the same frames at half size, the
 fighter about 65 px tall as on an 844×390 court), 30 frames a second of game
@@ -339,19 +380,21 @@ this branch: `skins/goldmend-look.ts` (data), `skins/modern-goldmend.ts`
 `kintsugi` pattern in `skin-art.ts`, and the sheet script
 `scripts/skins/mythic-proposal-sheet.ts`. Not done yet: the signature
 pieces, the other 15 champions, the effects for the other six elements, the costume-fit and budget
-specs, the Shop. Unit tests on this branch: 4,933 pass, 2 fail as
+specs, the Shop. Unit tests on this branch: 4,936 pass, 2 fail as
 expected for a first pass (`skin-art.test.ts`: art only for catalog skins;
 `lume-layers.test.ts`: every champion of a collection has its design, and
 only 3 of 18 exist); PR 2 adds the skins to the catalog. Not merged; this branch is the
 proposal.
 
+## Owner's answers so far
+
+- 12 Dec: **ownership option A approved**, with **about 10 days a Mythical for
+  a regular player** (PR #1214: the pace and the two-Mythicals rule).
+- 12 Dec: **the name Goldmend, the 18 names and the Twice Mythic title kept.**
+- 12 Dec: **the art not yet approved** (draft 2): not angelic enough, the
+  wings too ugly, the halo not in perspective. Draft 3 above answers it.
+
 ## Needs the owner
 
-1. **The look:** white porcelain mended with gold, the element's halo. Go,
-   or adjust?
-2. **The halo floats over the head by design** (a ring of light, never
-   touching it; the gold circlet below it is what is worn). Fine?
-3. **Ownership:** the same Void Shards, 300 each, the player picks which
-   first, shards keep coming after the first (option A)?
-4. **The title "Twice Mythic"** for owning both of one champion: yes?
-5. **The name "Goldmend"** and the 18 piece names in the table.
+1. **Draft 3's look:** the angel wings and the halo in perspective. Go, or
+   adjust?
