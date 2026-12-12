@@ -356,6 +356,16 @@ and check:
   point and a guessed width. Look at the result with
   `npx tsx scripts/skins/contact-sheets.ts`;
   `tests/visual/costume-fit.spec.ts` fails on scalp above a hat's brim.
+- **Layer each piece by where it really is in each view** (owner, 12 Dec:
+  a back view drew angel wings behind the head and body, so the body hid
+  them: "góc sau lưng cánh phải che những gì cần che"). Work out what is
+  nearer the camera in front, side and back, and draw that on top. Wings,
+  capes and back pieces that grow from the back sit behind the body from
+  the front, in front of it from the back (over the shoulders, upper back
+  and the garment's back, the head showing above), and near side in
+  front, far side behind, in profile. A halo or ring round the head has
+  its near arc in front of the head and its far arc behind it, from every
+  side. Check the three views side by side before calling it done.
 
 Details: `docs/fashion-collections.md` ("The Legendary finish",
 "Legendary headwear and props", "A hat is worn: the side view first").
