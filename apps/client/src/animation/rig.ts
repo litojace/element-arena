@@ -1104,10 +1104,10 @@ export class FighterRig {
       );
       if (image.texture.key !== texture) image.setTexture(texture);
     }
-    // A skin's back piece on a champion whose wings spin (Auralynx's aura
-    // ring: creature-design SPINNING_WINGS) is worn on the body: it moves,
-    // leans and breathes with the torso, on the torso's joint, and never
-    // turns with the ring. (Side and rear views get the lean below.)
+    // A skin's back piece on a champion whose own wings aren't a back layer
+    // (Auralynx's spinning ring, Mystowl's folded wing: creature-design
+    // BACK_PIECE_LAYER) is worn on the body: it moves, leans and breathes
+    // with the torso, on the torso's joint, and never turns with a ring. (Side and rear views get the lean below.)
     this.images
       .get("backpiece")
       ?.setPosition(body.x, body.y)

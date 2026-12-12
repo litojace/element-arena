@@ -81,8 +81,8 @@ export function profilePartOrder(
     return [
       "tail",
       ...(id === "mystowl" ? [] : (["wings"] as CreaturePart[])),
-      // A skin's back piece on a spinning ring (SPINNING_WINGS): behind the
-      // body, in front of the ring.
+      // A skin's back piece where the wings layer isn't a back layer
+      // (BACK_PIECE_LAYER): behind the body, in front of a spinning ring.
       "backpiece",
       "armL",
       "legL",
@@ -113,7 +113,11 @@ export function profilePartOrder(
   // over the body, the wings and, where it curls up beside it, the head.
   // A back piece on a spinning ring (SPINNING_WINGS) is worn on the back,
   // nearer than the ring floating behind it: it goes under the ring.
-  return [...lower, "backpiece", "wings", ...face, "hat", "scarf", "tail"];
+  // Mystowl's wings fold against its back, and a pack or a cape is strapped
+  // on over them (BACK_PIECE_LAYER): the back piece goes on top of them.
+  const back: CreaturePart[] =
+    id === "mystowl" ? ["wings", "backpiece"] : ["backpiece", "wings"];
+  return [...lower, ...back, ...face, "hat", "scarf", "tail"];
 }
 interface ProfileDrawing {
   palette: Palette;

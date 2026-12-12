@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import {
+  BACK_PIECE_LAYER,
   SPINNING_WINGS,
   creatureLayers,
 } from "../../apps/client/src/creature-design";
@@ -71,8 +72,10 @@ describe("a champion whose wings spin wears its back pieces still", () => {
   it("gives the still layer only to the champions that need it", () => {
     for (const id of Object.keys(CHARACTERS) as CharacterId[])
       expect(partsFor(id).includes("backpiece"), id).toBe(
-        SPINNING_WINGS.has(id),
+        BACK_PIECE_LAYER.has(id),
       );
+    for (const id of SPINNING_WINGS)
+      expect(BACK_PIECE_LAYER.has(id), id).toBe(true);
     // Champions without a spinning ring keep their back pieces on "wings".
     const { layers } = creatureLayers("voltkit", "up", "normal", {
       skin: Object.keys(SKIN_ART).find(

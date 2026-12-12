@@ -55,8 +55,8 @@ export type CreaturePart =
   | "hat"
   /**
    * A skin's back piece (a cape, a pack, a fan of swords) on a champion whose
-   * own "wings" layer spins (SPINNING_WINGS): it sits behind the body without
-   * turning, so only the champion's ring goes round.
+   * own "wings" layer is not a back layer (BACK_PIECE_LAYER): it sits behind
+   * the body, still, moving with the torso.
    */
   | "backpiece";
 /**
@@ -77,6 +77,17 @@ export const ANIMATED_CRESTS = new Set<CharacterId>([
  * with the ring.
  */
 export const SPINNING_WINGS = new Set<CharacterId>(["auralynx"]);
+/**
+ * Champions whose own "wings" layer is not a back layer, so a skin's back
+ * pieces (a cape, a pack, a fan of swords) go on "backpiece", still and
+ * behind the body from the front and the side: a ring that spins
+ * (SPINNING_WINGS), or Mystowl's folded near wing, which its profile draws
+ * over the body (creature-profile.ts), so a pack on it showed over the chest.
+ */
+export const BACK_PIECE_LAYER = new Set<CharacterId>([
+  ...SPINNING_WINGS,
+  "mystowl",
+]);
 /** The layer a skin's piece drawn for `own` goes on, for this champion. */
 export function skinPieceLayer(
   id: CharacterId,
@@ -87,7 +98,7 @@ export function skinPieceLayer(
   // crest itself (a flame a design redraws) is marked data-crest.
   if (own === "flame" && ANIMATED_CRESTS.has(id) && !svg.includes("data-crest"))
     return "hat";
-  if (own === "wings" && SPINNING_WINGS.has(id)) return "backpiece";
+  if (own === "wings" && BACK_PIECE_LAYER.has(id)) return "backpiece";
   return own;
 }
 /**

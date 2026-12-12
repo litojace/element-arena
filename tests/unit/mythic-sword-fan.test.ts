@@ -22,13 +22,6 @@ import { svgReach } from "./svg-reach";
 const KNIGHTS = CHAMPION_SKINS.filter((s) => SKIN_ART[s.id]?.mythic);
 const FAN = /<g data-piece="sword-fan">[\s\S]*?<\/g><\/g>/;
 const DIRS = ["down", "left", "right", "up"] as const;
-/**
- * Mystowl's "wings" layer is its folded near wing, over the body in profile,
- * and its rig has no other layer behind the body but the tail (which wags):
- * its fan still shows over the body from the side. A follow-up, not this
- * fix (the back view).
- */
-const FAN_OVER_BODY_IN_PROFILE = new Set<CharacterId>(["mystowl"]);
 
 /** The layer a look's sword fan is drawn on, in a view (none: ""). */
 function fanLayer(
@@ -63,7 +56,7 @@ describe("a Void Knight's sword fan", () => {
           for (const p of ["body", "head", "hat"] as CreaturePart[])
             if (o.includes(p))
               expect(at, `${skin} up: over ${p}`).toBeGreaterThan(o.indexOf(p));
-        } else if (dir === "down" || !FAN_OVER_BODY_IN_PROFILE.has(champ))
+        } else
           expect(at, `${skin} ${dir}: behind the body`).toBeLessThan(
             o.indexOf("body"),
           );
