@@ -20,7 +20,7 @@ async function frameFixtures(page: Page) {
       response,
       body: body.replace(
         marker,
-        "window.__account=accountsUI;window.__choosePortrait=(id)=>{selected=id;syncHomePresentation();};" +
+        "window.__account=accountsUI;window.__choosePortrait=(id)=>{setSelected(id);syncHomePresentation();};" +
           marker,
       ),
     });
