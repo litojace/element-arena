@@ -13,7 +13,8 @@ import { Arena } from "../../apps/server/src/simulation";
  * Every piece of a room's state says when it is reset
  * (apps/server/src/room-lifetimes.ts, code-health plan step S1). The
  * compiler checks Fighter's and Arena's public fields; this checks what it
- * can't see: Arena's private fields and server.ts's per-room side tables.
+ * can't see: Arena's private fields, and that server.ts keeps no per-room
+ * table outside the room record (room-record.ts).
  */
 const read = (file: string) =>
   readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
@@ -40,15 +41,26 @@ describe("room lifetimes", () => {
     );
   });
 
-  it("names every per-room side table in server.ts", () => {
-    const tables = [
-      ...read("apps/server/src/server.ts").matchAll(
-        /\bconst (\w+) = new Weak(?:Map|Set)<\s*(?:Arena|RaidArena|SpireRoom)\b/g,
+  it("keeps every per-room table in the room record", () => {
+    // A new table keyed by the room goes in RoomRecord (room-record.ts),
+    // so it gets a lifetime, rather than beside it in server.ts.
+    const server = read("apps/server/src/server.ts");
+    expect(
+      [
+        ...server.matchAll(
+          /\bnew Weak(?:Map|Set)<\s*(?:Arena|RaidArena|SpireRoom)\b/g,
+        ),
+      ].length,
+    ).toBe(0);
+    // Each view is named after its field, as the table was.
+    const views = [
+      ...server.matchAll(
+        /\bconst (\w+) = records\.(?:map|set)(?:<[^>]*>)?\(\s*"(\w+)"\s*\)/g,
       ),
-    ].map((m) => m[1]);
-    expect(tables.length).toBeGreaterThan(10);
-    expect(Object.keys(SIDE_TABLE_LIFETIME).sort()).toEqual(
-      [...new Set(tables)].sort(),
+    ];
+    expect(views.filter((m) => m[1] !== m[2]).map((m) => m[1])).toEqual([]);
+    expect(views.map((m) => m[2]).sort()).toEqual(
+      Object.keys(SIDE_TABLE_LIFETIME).sort(),
     );
   });
 

@@ -25,7 +25,7 @@ import {
 import express from "express";
 import { createServer } from "node:http";
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
-import type { RoomListingState } from "./room-lock.js";
+import { RoomRecords } from "./room-record.js";
 import { registerChatHandlers } from "./handlers/chat.js";
 import { registerPushHandlers } from "./handlers/push.js";
 import { registerPlazaHandlers } from "./handlers/plaza.js";
@@ -501,9 +501,11 @@ export function createArenaServer(
   const grace =
     options.reconnectMs ??
     Number(process.env.RECONNECT_MS ?? RULES.reconnectMs);
-  const eventCursors = new WeakMap<Arena, number>();
+  /** What the server keeps about each room beside it (room-record.ts). */
+  const records = new RoomRecords();
+  const eventCursors = records.map("eventCursors");
   /** Per room: which appearance revision fighters wear (snapshot-meta.ts). */
-  const metaTrackers = new WeakMap<Arena, MetaTracker>();
+  const metaTrackers = records.map("metaTrackers");
   /** Congested sockets: their room and the last event they received. */
   const laggingSockets = new Map<string, { code: string; from: number }>();
   /**
@@ -526,7 +528,7 @@ export function createArenaServer(
     );
   };
   /** What each quiet room was last sent, and at which tick (quietRoom). */
-  const idleSent = new WeakMap<Arena, { key: string; tick: number }>();
+  const idleSent = records.map("idleSent");
   /**
    * Snapshots as changes (snapshot-delta.ts; network-performance.md section
    * 21). Per room: its count of snapshots, the last one sent (inside the
@@ -535,10 +537,7 @@ export function createArenaServer(
    */
   const snapshotDelta =
     options.snapshotDelta ?? process.env.SNAPSHOT_DELTA !== "off";
-  const deltaRooms = new WeakMap<
-    Arena,
-    { n: number; encoder: SnapshotDeltaEncoder; synced: Set<string> }
-  >();
+  const deltaRooms = records.map("deltaRooms");
   const deltaRoom = (arena: Arena) => {
     let room = deltaRooms.get(arena);
     if (!room)
@@ -553,9 +552,9 @@ export function createArenaServer(
     return room;
   };
   /** Rooms where a client asked for a whole snapshot (`state-full`). */
-  const fullWanted = new WeakSet<Arena>();
+  const fullWanted = records.set("fullWanted");
   /** Rooms where a socket just joined/resumed/started watching. */
-  const metaWanted = new WeakSet<Arena>();
+  const metaWanted = records.set("metaWanted");
   const metaTracker = (arena: Arena) => {
     let tracker = metaTrackers.get(arena);
     if (!tracker) metaTrackers.set(arena, (tracker = new MetaTracker()));
@@ -569,7 +568,7 @@ export function createArenaServer(
     deltaRooms.get(arena)?.synced.delete(socket.id);
   };
   /** Which account plays each fighter (kept after a player leaves). */
-  const fighterAccounts = new WeakMap<Arena, Map<string, string>>();
+  const fighterAccounts = records.map("fighterAccounts");
   const ledger = new MatchLedger();
   const reportGraceMs = options.reportGraceMs ?? REPORT_GRACE_MS;
   /**
@@ -650,15 +649,15 @@ export function createArenaServer(
     ),
   };
   /** Rooms Quick Match made: "human" (two searchers) or "bot" (fallback). */
-  const quickRooms = new WeakMap<Arena, "human" | "bot">();
+  const quickRooms = records.map("quickRooms");
   /** A searched room's bot level, for the seats bots take (seatBots). */
-  const fillLevels = new WeakMap<Arena, BotDifficulty>();
+  const fillLevels = records.map("fillLevels");
   /**
    * Rooms their host listed (Rooms: "rooms-list"), with the password's hash
    * and the players the host removed. Memory only: a room lives on one
    * server, and nothing here outlives it.
    */
-  const listings = new WeakMap<Arena, RoomListingState>();
+  const listings = records.map("listings");
   /**
    * Custom rooms (owner, 5 Dec 2026): rooms a player made for themselves,
    * listed in Rooms or shared by code, outside a party. Their matches pay
@@ -666,17 +665,17 @@ export function createArenaServer(
    * could trade wins there. A party's room (its leader's, two or more in
    * the party, not listed) stays ranked, as do matchmade rooms.
    */
-  const customRooms = new WeakSet<Arena>();
+  const customRooms = records.set("customRooms");
   /**
    * A party's own 2v2, or Free-for-all (owner, 9 Dec 2026), that bots
    * complete once everyone is ready ("fill").
    */
-  const partyFills = new WeakSet<Arena>();
+  const partyFills = records.set("partyFills");
   /**
    * Roulette with friends, "Just us" (fill: false, owner 9 Dec 2026): no
    * bots ever take a seat; the friends play it alone, two as a duel.
    */
-  const noBots = new WeakSet<Arena>();
+  const noBots = records.set("noBots");
   /** A Roulette room with friends whose empty seats bots take at Ready. */
   const rouletteFills = (a: Arena) => a.rule("random") && !noBots.has(a);
   /** In a party's own 2v2 with bots to come: the side with room, ours first. */
@@ -767,7 +766,7 @@ export function createArenaServer(
    * whoever stopped choosing. Private rooms have none: friends wait for
    * each other. Only the first pick after matchmaking runs on it.
    */
-  const pickClocks = new WeakMap<Arena, number>();
+  const pickClocks = records.map("pickClocks");
   const pickMs = options.pickMs ?? PICK_SECONDS * 1000;
   function startPickClock(arena: Arena) {
     pickClocks.set(arena, Date.now() + pickMs);
@@ -1529,7 +1528,7 @@ export function createArenaServer(
   function getSession(socketId: string) {
     return socketSessions.get(socketId);
   }
-  const raidSaves = new WeakMap<RaidArena, string>();
+  const raidSaves = records.map<"raidSaves", RaidArena>("raidSaves");
   /** The Shop skin a fighter is wearing for the champion in play. */
   const lookFor = (p: Fighter) => p.championLooks?.[p.character]?.skin ?? null;
   /**
@@ -1650,7 +1649,7 @@ export function createArenaServer(
   const takenMessage = (by: Fighter, character: Fighter["character"]) =>
     `${by.name} already picked ${CHARACTERS[character].name}. Pick another fighter.`;
   /** Climbs being checked against storage (one at a time per room). */
-  const spireChecks = new WeakSet<SpireRoom>();
+  const spireChecks = records.set<"spireChecks", SpireRoom>("spireChecks");
   /**
    * A climb starts at the first floor of the room's zone, if every member
    * has earned that checkpoint, below the lowest boss floor someone hasn't

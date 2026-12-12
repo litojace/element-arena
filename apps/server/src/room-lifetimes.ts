@@ -1,4 +1,5 @@
 import type { Fighter } from "../../../packages/shared/src/index.js";
+import type { RoomRecord } from "./room-record.js";
 import type { Arena } from "./simulation.js";
 
 /*
@@ -6,8 +7,8 @@ import type { Arena } from "./simulation.js";
  * section 4, and step S1). Every field of `Fighter`, every field of
  * `Arena` and every per-room side table in server.ts has a lifetime here,
  * so "who resets this?" has an answer. `Record<keyof …>` fails to compile
- * when a field is added without one; the private fields and the side
- * tables are checked against the source text by
+ * when a field is added without one; the private fields, and that no side
+ * table lives outside the room record, are checked against the source text by
  * tests/unit/room-lifetimes.test.ts.
  *
  * This records what the code does today, not what it should do. Where the
@@ -250,11 +251,11 @@ export const ARENA_PRIVATE_LIFETIME: Record<string, Lifetime> = {
 };
 
 /**
- * The per-room side tables in server.ts (`WeakMap`/`WeakSet` keyed by the
- * room), by name: the test checks this list against server.ts. S8 makes
- * them one record per room.
+ * What server.ts keeps about a room beside it: the fields of its
+ * `RoomRecord` (room-record.ts, step S8), once 16 side tables. The
+ * compiler checks every field has a lifetime here.
  */
-export const SIDE_TABLE_LIFETIME: Record<string, Lifetime> = {
+export const SIDE_TABLE_LIFETIME: Record<keyof RoomRecord, Lifetime> = {
   quickRooms: "room",
   fillLevels: "room",
   listings: "room",
