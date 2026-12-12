@@ -1,9 +1,12 @@
 import { randomUUID } from "node:crypto";
 import type { Server, Socket } from "socket.io";
-import type {
-  PartyListing,
-  Reply,
-  RoomListing,
+import {
+  joinSchema,
+  picksHidden,
+  type Fighter,
+  type PartyListing,
+  type Reply,
+  type RoomListing,
 } from "../../../../packages/shared/src/index.js";
 import {
   friendsSchema,
@@ -11,21 +14,24 @@ import {
   roomInviteRequestSchema,
   type Account,
 } from "../../../../packages/shared/src/accounts.js";
+import type { WindowLimits } from "../abuse-limits.js";
 import type { AccountProvider } from "../accounts.js";
 import { FILL_BOT_LEVEL, type BotDifficulty } from "../bot.js";
 import type { ChatHub } from "../chat.js";
-import type { Parties } from "../party.js";
+import type { Parties, Party } from "../party.js";
 import type { RoomEvent } from "../room-phases.js";
-import type { RoomListingState } from "../room-lock.js";
+import { opens, type RoomListingState } from "../room-lock.js";
 import type { Session } from "../server.js";
 import type { Arena } from "../simulation.js";
 
 /*
  * Rooms you're not playing in yet: watching a friend's room, inviting a
  * friend into yours (and turning an invite down), the public rooms list,
- * and a listed room's host tools (remove a player, fill with bots). The
- * connection's handlers, moved out of server.ts as they were
- * (docs/code-health-plan.md, step S7d).
+ * joining a room by its code, and a listed room's host tools (remove a
+ * player, fill with bots). The connection's handlers, moved out of
+ * server.ts as they were (docs/code-health-plan.md, step S7d). Whether
+ * this server is closing (a deploy) is read through `closing`, as the
+ * flags live in server.ts for the whole process.
  */
 const MAX_WATCHERS = 6;
 
@@ -68,6 +74,13 @@ export interface RoomsContext {
   roomInviteCooldowns: Map<string, number>;
   roomInvitesPending: Set<string>;
   roomInvitesOut: Map<string, { code: string; expiresAt: number }>;
+  releaseDisconnected: () => void;
+  attach: (arena: Arena, name: string, cb: unknown, publish?: boolean) => void;
+  emitParty: (party: Party, ended?: boolean) => void;
+  loadPartyAppearance: (accountId: string, token: string) => Promise<unknown>;
+  passwordTries: WindowLimits;
+  /** A deploy is replacing this server, or a newer one answers (server.ts). */
+  closing: () => boolean;
 }
 
 export function registerRoomsHandlers(
@@ -105,6 +118,12 @@ export function registerRoomsHandlers(
     roomInviteCooldowns,
     roomInvitesPending,
     roomInvitesOut,
+    releaseDisconnected,
+    attach,
+    emitParty,
+    loadPartyAppearance,
+    passwordTries,
+    closing,
   }: RoomsContext,
 ) {
   // Watch a friend's room: live view only, no seat and no inputs.
@@ -352,4 +371,139 @@ export function registerRoomsHandlers(
       broadcast(a);
     }),
   );
+  socket.on("join", async (data: unknown, cb: unknown) => {
+    if (!requirePlayer(cb)) return;
+    stopWatching();
+    if (!allowed(15)) return fail(cb, "Too many requests.");
+    const result = joinSchema.safeParse(data);
+    if (!result.success)
+      return fail(cb, "Enter your name and a six-character room code.");
+    /** Why this room can't be joined now, or undefined. */
+    const refusal = (arena: Arena | undefined) => {
+      if (getSession(socket.id)) return "Leave your current room first.";
+      if (closing()) return "";
+      releaseDisconnected();
+      if ([...sessions.values()].some((s) => s.accountId === account()!.id))
+        return "This account already has a room.";
+      if (!arena || rooms.get(arena.code) !== arena)
+        return "Room not found. Check the code with your friend.";
+      if (arena.practice) return "Solo practice sessions cannot be joined.";
+      if (arena.bots.size) return "Bot matches cannot be joined.";
+      if (arena.players.length >= arena.size) return "This room is full.";
+      if (arena.phase !== "lobby") return "This match has already started.";
+      const listing = listings.get(arena);
+      if (listing?.removed.has(account()!.id))
+        return "The host removed you from this room.";
+      // A listed room is found by anyone: never with someone you blocked
+      // or who blocked you, even by its code (it reads as not there).
+      if (listing) {
+        const me = account()!.id;
+        const ids = fighterAccounts.get(arena);
+        if (
+          arena.players.some((p) => {
+            const id = ids?.get(p.id);
+            return !!id && chat.blocks(id, me);
+          })
+        )
+          return "Room not found. Check the code with your friend.";
+      }
+      return undefined;
+    };
+    const arena = rooms.get(result.data.code);
+    const before = refusal(arena);
+    if (before === "") return void updating(cb);
+    if (before !== undefined) return fail(cb, before);
+    // A locked room asks for its password, except from a player the host
+    // invited or whose party leader is in it.
+    const lock = listings.get(arena!)?.lock;
+    if (lock && !welcomeIn(arena!.code)) {
+      if (!result.data.password)
+        return reply(cb, {
+          ok: false,
+          error: "This room needs a password.",
+          password: true,
+        });
+      if (!passwordTries.take(account()!.id))
+        return fail(cb, "Too many attempts. Try again shortly.");
+      if (!(await opens(lock, result.data.password)))
+        return reply(cb, {
+          ok: false,
+          error: "Wrong password. Try again.",
+          password: true,
+        });
+      // The room may have filled or started while the hash was checked.
+      const after = refusal(arena);
+      if (after === "") return void updating(cb);
+      if (after !== undefined) return fail(cb, after);
+    }
+    attach(arena!, result.data.name, cb);
+    joinedByInvite(arena!);
+  });
+  /**
+   * Joined a room a friend invited you to: you join their party as well
+   * (party.ts link), so the two of you stay together back on the Lobby
+   * and follow the leader into the next room, as in most team games.
+   */
+  const joinedByInvite = (arena: Arena) => {
+    const me = account()!;
+    if (getSession(socket.id)?.code !== arena.code) return;
+    const now = Date.now();
+    for (const [key, out] of roomInvitesOut) {
+      const [fromId, toId] = key.split(":");
+      if (toId !== me.id) continue;
+      if (out.expiresAt <= now || out.code !== arena.code) continue;
+      roomInvitesOut.delete(key);
+      const host = [...sessions.values()].find(
+        (s) => s.accountId === fromId && s.code === arena.code,
+      );
+      const hostFighter = host && arena.players.find((p) => p.id === host.id);
+      const hostAccount = accountSockets(fromId)[0]?.data.account as
+        Account | undefined;
+      if (!hostFighter || !hostAccount) continue;
+      // Nobody joins a party with someone either of them blocked.
+      const theirs = parties.of(fromId);
+      if (
+        (theirs?.members ?? [{ id: fromId }]).some((m) =>
+          chat.blocks(m.id, me.id),
+        )
+      )
+        continue;
+      // A PvP lobby pick is secret: the party (which may include the
+      // other side) gets the fighter it already knew, not the pick.
+      const shown = (accountId: string, p: Fighter | undefined) =>
+        (picksHidden(arena)
+          ? parties.of(accountId)?.members.find((m) => m.id === accountId)
+              ?.character
+          : p?.character) ?? "voltkit";
+      const result = parties.link(
+        {
+          id: fromId,
+          name: hostAccount.displayName,
+          character: shown(fromId, hostFighter),
+        },
+        {
+          id: me.id,
+          name: me.displayName,
+          character: shown(
+            me.id,
+            arena.players.find((p) => p.id === getSession(socket.id)?.id),
+          ),
+        },
+      );
+      if (!result.ok) continue;
+      if (result.disbanded) emitParty(result.disbanded, true);
+      else if (result.left) emitParty(result.left);
+      // An inviter who leads (a party made now, say): its room is this one.
+      if (result.party.leader === fromId)
+        parties.setRoom(fromId, { code: arena.code, mode: arena.mode });
+      emitParty(result.party);
+      void loadPartyAppearance(me.id, socket.data.accessToken);
+      if (!parties.appearanceOf(fromId))
+        void loadPartyAppearance(
+          fromId,
+          accountSockets(fromId)[0]!.data.accessToken,
+        );
+      break;
+    }
+  };
 }

@@ -96,6 +96,10 @@ it("lets a running match finish, refuses new ones, and tells every player", asyn
     (await emit(late, "quick-join", { name: "Late", character: "tidefin" }))
       .error,
   ).toBe(DRAIN_MESSAGE);
+  // Nor does a room that is still open take a player in by its code.
+  expect(
+    (await emit(late, "join", { name: "Late", code: lobby.code })).error,
+  ).toBe(DRAIN_MESSAGE);
   await new Promise((r) => setTimeout(r, 30));
   expect(drained).toBe(false);
   expect(server.rooms.get(match.code!)).toBe(arena);
@@ -197,6 +201,9 @@ it("moves its players to a newer server, keeps a match going, refuses new ones",
     difficulty: "easy",
   });
   expect(match.ok).toBe(true);
+  const host = await connect();
+  const lobby = await emit(host, "create", { name: "Host", mode: "duel" });
+  expect(lobby.ok).toBe(true);
 
   // Its own reply, one with no id (an older build), or none: nothing moves.
   for (const reply of [{ ok: true, server: server.serverId }, { ok: true }]) {
@@ -227,6 +234,9 @@ it("moves its players to a newer server, keeps a match going, refuses new ones",
     error: MOVE_MESSAGE,
   });
   expect(await again).toEqual({ reconnect: true });
+  expect(
+    (await emit(idle, "join", { name: "Late", code: lobby.code })).error,
+  ).toBe(MOVE_MESSAGE);
 
   // Render then asks it to stop: the countdown starts from the drain.
   const counted = new Promise((resolve) =>
