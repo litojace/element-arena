@@ -115,9 +115,11 @@ html {
   scroll-padding-top: calc(var(--bar-h) + env(safe-area-inset-top, 0px));
   background: var(--ink);
 }
+/* The body has no background of its own: html's ink shows through, with
+   the drifting element glyphs (backdrop.js) on top of it and behind every
+   band. */
 body {
   margin: 0;
-  background: var(--ink);
   color: var(--paper);
   font: 400 1rem/1.6 var(--body);
   -webkit-font-smoothing: antialiased;
@@ -998,7 +1000,9 @@ a.btn-play:focus-visible::before {
   padding-block: clamp(40px, 6vw, 76px);
 }
 .band.alt {
-  background: var(--ink-1);
+  /* --ink-1 as a lift over the ink (rgb 21 21 21 against 21 21 24), so the
+     backdrop's glyphs show through this band too. */
+  background: rgb(255 255 255 / 0.033);
 }
 .head {
   position: relative;
@@ -2303,9 +2307,8 @@ a.btn-play:focus-visible::before {
 
 /* ---------- Mobile apps ---------- */
 .app {
-  background:
-    linear-gradient(var(--ink-1), var(--ink-1)) padding-box,
-    var(--ink-1);
+  /* --ink-1's tone as a lift, as .band.alt, so the glyphs show through. */
+  background: rgb(255 255 255 / 0.033);
   overflow: hidden;
 }
 /* A yellow slab behind the phone, never behind the words: under them on a
@@ -2491,7 +2494,6 @@ a.btn-play:focus-visible::before {
   overflow: hidden;
   border-top: 4px solid var(--brand);
   padding-block: 28px calc(28px + env(safe-area-inset-bottom, 0px));
-  background: var(--ink);
 }
 .foot-word {
   font: 400 clamp(2.6rem, 9vw, 6rem) / 0.85 var(--display);
