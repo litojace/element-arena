@@ -116,8 +116,8 @@ html {
   background: var(--ink);
 }
 /* The body has no background of its own: html's ink shows through, with
-   the drifting element glyphs (site.js, "The backdrop") on top of it and
-   behind every band. */
+   the drifting element glyphs (backdrop.js) on top of it and behind every
+   band. */
 body {
   margin: 0;
   color: var(--paper);
@@ -424,13 +424,16 @@ body::before {
   box-shadow: 3px 3px 0 var(--ink);
 }
 
-/* ---------- Hero: the painting framed on the page's colour ---------- */
+/* ---------- Hero: the painting framed on its element's colour ----------
+   A colour field (backdrop.css): each painting brings its element
+   (index.html, data-el on each slide; site.js sets --field as it turns),
+   in place of one flat yellow (owner, 12 Dec). Ink words on every one. */
 .hero {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   padding-top: calc(var(--bar-h) + env(safe-area-inset-top, 0px));
-  background: var(--brand);
+  background-color: var(--field, var(--brand));
   color: var(--ink);
   border-bottom: 4px solid var(--ink);
 }
@@ -445,6 +448,11 @@ body::before {
   -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 62%);
   mask-image: linear-gradient(to bottom, #000 30%, transparent 62%);
   pointer-events: none;
+}
+/* The field's ink glyphs (backdrop.js) fade out with the halftone. */
+.hero > .drift {
+  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 62%);
+  mask-image: linear-gradient(to bottom, #000 30%, transparent 62%);
 }
 .hero-frame {
   position: relative;
@@ -529,7 +537,7 @@ body::before {
   padding: 0.03em 0.14em 0;
   margin: 0.04em 0 0.04em -0.04em;
   background: var(--ink);
-  color: var(--brand);
+  color: var(--field, var(--brand));
   transform: skewX(-8deg);
 }
 .hero h1 .hi > span {
@@ -548,16 +556,17 @@ body::before {
   gap: 14px 16px;
   margin-top: 4px;
 }
+/* Play keeps its gold on every field: gold is what to press. */
 .hero .btn-play {
   --btn-bg: var(--ink);
-  --btn-ink: var(--brand);
+  --btn-ink: var(--el-electric);
 }
 .hero .btn-ghost {
   --btn-ink: var(--ink);
 }
 .hero .btn-ghost:hover {
   --btn-bg: var(--ink);
-  --btn-ink: var(--brand);
+  --btn-ink: var(--field, var(--brand));
   box-shadow: inset 0 0 0 2px var(--ink);
 }
 .fine {
@@ -845,7 +854,7 @@ body::before {
   z-index: 3;
   left: 12px;
   bottom: 12px;
-  box-shadow: 3px 3px 0 var(--brand);
+  box-shadow: 3px 3px 0 var(--field, var(--brand));
 }
 /* Previous, where it is (with the time to the next as a bar), next. */
 .hero-nav {
@@ -858,7 +867,7 @@ body::before {
   height: 44px;
   background: var(--ink);
   color: var(--paper);
-  box-shadow: 3px 3px 0 var(--brand);
+  box-shadow: 3px 3px 0 var(--field, var(--brand));
 }
 .hero-step {
   display: grid;
@@ -876,7 +885,7 @@ body::before {
 }
 .hero-step:hover,
 .hero-step:focus-visible {
-  background: var(--brand);
+  background: var(--field, var(--brand));
   color: var(--ink);
 }
 .hero-count {
@@ -899,7 +908,7 @@ body::before {
   right: 6px;
   bottom: 6px;
   height: 3px;
-  background: var(--brand);
+  background: var(--field, var(--brand));
   transform: scaleX(0);
   transform-origin: 0 50%;
 }
@@ -1003,75 +1012,6 @@ a.btn-play:focus-visible::before {
   /* --ink-1 as a lift over the ink (rgb 21 21 21 against 21 21 24), so the
      backdrop's glyphs show through this band too. */
   background: rgb(255 255 255 / 0.033);
-}
-/* The backdrop (site.js, "The backdrop"): the element glyphs, fixed behind
-   the page and never in the way. Each rises over --rise seconds, started
-   part-way by --at so they are spread from the first frame, swaying and
-   turning as it goes (two mirror paths, so they don't all lean together).
-   One transform animation each, on the compositor. Paused, they hold still
-   where they are: the still version. */
-.drift {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-}
-.drift i {
-  position: absolute;
-  left: var(--x);
-  top: 0;
-  width: var(--s);
-  height: var(--s);
-  opacity: var(--a);
-  animation: drift-rise var(--rise) linear var(--at) infinite;
-  will-change: transform;
-}
-.drift i:nth-child(even) {
-  animation-name: drift-rise-2;
-}
-.drift svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-:root[data-motion="paused"] .drift i,
-.drift.is-asleep i {
-  animation-play-state: paused;
-}
-@keyframes drift-rise {
-  0% {
-    transform: translate(0, calc(100vh + 40px)) rotate(0deg);
-  }
-  25% {
-    transform: translate(14px, calc(75vh + 20px)) rotate(35deg);
-  }
-  50% {
-    transform: translate(0, 50vh) rotate(0deg);
-  }
-  75% {
-    transform: translate(-14px, calc(25vh - 20px)) rotate(-35deg);
-  }
-  100% {
-    transform: translate(0, -40px) rotate(0deg);
-  }
-}
-@keyframes drift-rise-2 {
-  0% {
-    transform: translate(0, calc(100vh + 40px)) rotate(0deg);
-  }
-  25% {
-    transform: translate(-10px, calc(75vh + 20px)) rotate(-50deg);
-  }
-  50% {
-    transform: translate(0, 50vh) rotate(0deg);
-  }
-  75% {
-    transform: translate(10px, calc(25vh - 20px)) rotate(50deg);
-  }
-  100% {
-    transform: translate(0, -40px) rotate(0deg);
-  }
 }
 .head {
   position: relative;
@@ -2376,24 +2316,25 @@ a.btn-play:focus-visible::before {
 
 /* ---------- Mobile apps ---------- */
 .app {
-  background:
-    linear-gradient(var(--ink-1), var(--ink-1)) padding-box,
-    var(--ink-1);
+  /* --ink-1's tone as a lift, as .band.alt, so the glyphs show through. */
+  background: rgb(255 255 255 / 0.033);
   overflow: hidden;
 }
-/* A yellow slab behind the phone, never behind the words: under them on a
-   narrow screen, beside them on a wide one. */
-.app::before {
-  content: "";
+/* A slab behind the phone, never behind the words: under them on a narrow
+   screen, beside them on a wide one. A colour field (backdrop.css) that
+   turns through the elements, with ink glyphs rising on it, in place of
+   one flat yellow (owner, 12 Dec). */
+.app-slab {
   position: absolute;
+  isolation: isolate;
   inset: auto 0 0;
   height: min(52%, 620px);
-  background: var(--dots), var(--brand);
+  background-image: var(--dots);
   clip-path: polygon(0 16%, 100% 0, 100% 100%, 0 100%);
   pointer-events: none;
 }
 @media (min-width: 900px) {
-  .app::before {
+  .app-slab {
     inset: 0 0 auto auto;
     width: min(58vw, 760px);
     height: 100%;

@@ -63,7 +63,9 @@
       crossorigin
     />
     <link rel="stylesheet" href="site.css" />
+    <link rel="stylesheet" href="backdrop.css" />
     <script src="site.js" defer></script>
+    <script src="backdrop.js" defer></script>
     <script src="/config.js" defer></script>
     <script src="/visit.js" defer></script>
     <script type="application/ld+json">
@@ -119,7 +121,12 @@
     </header>
 
     <main id="main">
-      <section class="hero" id="top" aria-labelledby="hero-title">
+      <section
+        class="hero"
+        id="top"
+        aria-labelledby="hero-title"
+        data-field="gallery"
+      >
         <div class="hero-frame">
           <!-- The hero's gallery: the game's loading paintings, one after
                another (site.js, "Hero gallery"). Only the first is in the
@@ -132,6 +139,7 @@
           >
             <picture
               class="hero-slide hero-slide-first is-on"
+              data-el="psychic"
               style="--fx: 0.653; --fy: 0.189; --z: 1.15"
             >
               <source
@@ -162,6 +170,7 @@
             </picture>
             <picture
               class="hero-slide"
+              data-el="water"
               aria-hidden="true"
               style="--fx: 0.462; --fy: 0.109; --z: 1.15"
             >
@@ -182,6 +191,7 @@
             </picture>
             <picture
               class="hero-slide"
+              data-el="aura"
               aria-hidden="true"
               style="--fx: 0; --fy: 0.108; --z: 1.043"
             >
@@ -202,6 +212,7 @@
             </picture>
             <picture
               class="hero-slide"
+              data-el="fire"
               aria-hidden="true"
               style="--fx: 0.5; --fy: 0; --z: 1"
             >
@@ -222,6 +233,7 @@
             </picture>
             <picture
               class="hero-slide"
+              data-el="light"
               aria-hidden="true"
               style="--fx: 0.5; --fy: 0.207; --z: 1"
             >
@@ -242,6 +254,7 @@
             </picture>
             <picture
               class="hero-slide"
+              data-el="water"
               aria-hidden="true"
               style="--fx: 0.5; --fy: 0; --z: 1.067"
             >
@@ -262,6 +275,7 @@
             </picture>
             <picture
               class="hero-slide"
+              data-el="shadow"
               aria-hidden="true"
               style="--fx: 0; --fy: 0; --z: 1.043"
             >
@@ -282,6 +296,7 @@
             </picture>
             <picture
               class="hero-slide"
+              data-el="earth"
               aria-hidden="true"
               style="--fx: 0.98; --fy: 0; --z: 1.021"
             >
@@ -302,6 +317,7 @@
             </picture>
             <picture
               class="hero-slide"
+              data-el="nature"
               aria-hidden="true"
               style="--fx: 0.5; --fy: 0.112; --z: 1"
             >
@@ -322,6 +338,7 @@
             </picture>
             <picture
               class="hero-slide"
+              data-el="shadow"
               aria-hidden="true"
               style="--fx: 0; --fy: 0.062; --z: 1.15"
             >
@@ -342,6 +359,7 @@
             </picture>
             <picture
               class="hero-slide"
+              data-el="psychic"
               aria-hidden="true"
               style="--fx: 0; --fy: 0.333; --z: 1.15"
             >
@@ -362,6 +380,7 @@
             </picture>
             <picture
               class="hero-slide"
+              data-el="earth"
               aria-hidden="true"
               style="--fx: 0; --fy: 0.636; --z: 1.15"
             >
@@ -382,6 +401,7 @@
             </picture>
             <picture
               class="hero-slide"
+              data-el="nature"
               aria-hidden="true"
               style="--fx: 0; --fy: 0.572; --z: 1.15"
             >
@@ -4074,6 +4094,7 @@
       </section>
 
       <section class="band app" id="mobile" aria-labelledby="mobile-title">
+        <div class="app-slab" data-field="cycle" aria-hidden="true"></div>
         <div class="wrap app-in">
           <div class="app-tx">
             <header class="head" data-n="04">

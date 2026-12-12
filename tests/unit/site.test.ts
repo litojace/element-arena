@@ -450,9 +450,9 @@ describe("website", () => {
     expect(data).not.toMatch(/price|coin/i);
   });
 
-  it("its backdrop draws the game's own element glyphs (site.js, The backdrop)", async () => {
+  it("its backdrop draws the game's own element glyphs, in the game's colours (backdrop.js)", async () => {
     const { elementIcon } = await import("../../apps/client/src/element-icons");
-    const js = readFileSync(path.join(SITE, "site.js"), "utf8");
+    const js = readFileSync(path.join(SITE, "backdrop.js"), "utf8");
     const block = js.slice(js.indexOf("const GLYPHS = {"));
     const shapes = (svg: string) =>
       [...svg.matchAll(/\b(d|cx|cy|r)="([^"]+)"/g)].map((m) => m.join(""));
@@ -467,14 +467,71 @@ describe("website", () => {
       "shadow",
       "nature",
     ];
+    const backdropCss = readFileSync(path.join(SITE, "backdrop.css"), "utf8");
+    const token = (sheet: string, el: string) =>
+      sheet.match(new RegExp(`--el-${el}:\\s*([^;]+);`))?.[1];
     for (const el of ELEMENTS) {
       const own = block.match(new RegExp(`\\b${el}:\\s*'([^']+)'`))?.[1];
       expect(own, el).toBeTruthy();
       expect(shapes(own!), el).toEqual(shapes(elementIcon(el)));
-      // In the element's own colour, from the page's tokens.
-      expect(css, el).toContain(`--el-${el}:`);
+      // One colour per element: backdrop.css repeats site.css's tokens for
+      // the pages that don't load site.css.
+      expect(token(css, el), el).toBeTruthy();
+      expect(token(backdropCss, el), el).toBe(token(css, el));
+      // Every cycling field turns through every element.
+      expect(js, el).toMatch(new RegExp(`"${el}",`));
     }
-    expect(js).toContain("color:var(--el-${el})");
+    expect(js).toContain(";color:var(--el-${el})");
+  });
+
+  it("ink words read at AA on every element's colour field, and each colour on ink", () => {
+    // The heroes and the Mobile slab turn through all nine (backdrop.css).
+    const lum = (hex: string) => {
+      const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+      const f = (v: number) =>
+        v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+      return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+    };
+    const ink = css.match(/--ink:\s*(#[0-9a-f]{6});/i)![1];
+    const backdropCss = readFileSync(path.join(SITE, "backdrop.css"), "utf8");
+    const fields = [...backdropCss.matchAll(/--el-(\w+):\s*(#[0-9a-f]{6});/gi)];
+    expect(fields).toHaveLength(9);
+    for (const [, el, hex] of fields) {
+      const ratio = (lum(hex) + 0.05) / (lum(ink) + 0.05);
+      expect(ratio, el).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("every page has the backdrop, and the hero's paintings bring their element", () => {
+    for (const page of [
+      "index.html",
+      "account/index.html",
+      "stats/index.html",
+      "iphone/index.html",
+      "support/index.html",
+      "privacy/index.html",
+    ]) {
+      const text = readFileSync(path.join(SITE, page), "utf8");
+      expect(text, page).toMatch(
+        /<link rel="stylesheet" href="\/?backdrop\.css" \/>/,
+      );
+      expect(text, page).toMatch(
+        /<script src="\/?backdrop\.js" defer><\/script>/,
+      );
+    }
+    // Text to read stays clear of moving glyphs on Privacy and Account.
+    for (const page of ["privacy/index.html", "account/index.html"])
+      expect(readFileSync(path.join(SITE, page), "utf8"), page).toContain(
+        'data-drift="edges"',
+      );
+    // No flat yellow field left: the heroes and the Mobile slab are fields.
+    expect(html).toContain('data-field="gallery"');
+    expect(html).toContain('class="app-slab" data-field="cycle"');
+    const slides = [
+      ...html.matchAll(/class="hero-slide[^"]*" data-el="(\w+)"/g),
+    ];
+    expect(slides.length).toBeGreaterThan(1);
+    for (const [, el] of slides) expect(css).toContain(`--el-${el}:`);
   });
 
   it("every long page of the game has the back-to-top button (to-top.js)", () => {

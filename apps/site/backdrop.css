@@ -1,0 +1,164 @@
+/* TussleTails website: the backdrop every page shares (backdrop.js;
+   docs/website.md, "The backdrop"). Linked by every page after its own
+   stylesheet: the home page, Account, Stats and the iPhone link after
+   site.css; Support and Privacy after legal.css (tools/legal-pages.mjs adds
+   it to the website's copies only; the game's own pages stay as they are).
+   Motion is transform only, on the compositor, and holds still with
+   html[data-motion="paused"]. */
+
+/* The game's element colours, as site.css has them (tests/unit/site.test.ts
+   keeps the two the same): legal.css has no element tokens of its own. */
+:root {
+  --el-electric: #ffd84a;
+  --el-fire: #ff7a45;
+  --el-water: #4fb3ff;
+  --el-aura: #7fe7ff;
+  --el-light: #fff1a8;
+  --el-psychic: #c47dff;
+  --el-earth: #c8955a;
+  --el-shadow: #8a6bff;
+  --el-nature: #7fcf6a;
+}
+
+/* Ink words read at AA on every element's colour (Shadow, the darkest,
+   5.2:1; tests/unit/site.test.ts). */
+/* The page's ink lives on html; the body is clear, so the glyphs show. */
+.has-drift {
+  background: var(--ink);
+}
+.has-drift body {
+  background: transparent;
+}
+
+/* ---------- The glyphs ---------- */
+/* Behind the page: fixed, under everything, never in the way. */
+.drift {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+}
+/* On a colour field: inside it, behind its words. */
+.drift.is-ink {
+  position: absolute;
+  color: var(--ink);
+}
+/* Clear of a column of text (Privacy, Account): the glyphs only in the
+   margins either side of it, none at all on a phone. */
+.drift.is-edges {
+  --gap: max(0px, calc((100% - var(--column, 1120px)) / 2 - 16px));
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 calc(var(--gap) - 40px),
+    transparent var(--gap),
+    transparent calc(100% - var(--gap)),
+    #000 calc(100% - var(--gap) + 40px)
+  );
+  mask-image: linear-gradient(
+    to right,
+    #000 calc(var(--gap) - 40px),
+    transparent var(--gap),
+    transparent calc(100% - var(--gap)),
+    #000 calc(100% - var(--gap) + 40px)
+  );
+}
+.acct-page .drift.is-edges {
+  --column: 900px;
+}
+/* Each rises over --rise seconds, started part-way by --at so they are
+   spread from the first frame, swaying and turning as it goes (two mirror
+   paths, so they don't all lean together). */
+.drift i {
+  position: absolute;
+  left: var(--x);
+  top: 0;
+  width: var(--s);
+  height: var(--s);
+  opacity: var(--a);
+  animation: drift-rise var(--rise) linear var(--at) infinite;
+  will-change: transform;
+}
+.drift i:nth-child(even) {
+  animation-name: drift-rise-2;
+}
+.drift svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+:root[data-motion="paused"] .drift i,
+.drift.is-asleep i {
+  animation-play-state: paused;
+}
+@keyframes drift-rise {
+  0% {
+    transform: translate(0, calc(100cqh + 40px)) rotate(0deg);
+  }
+  25% {
+    transform: translate(14px, calc(75cqh + 20px)) rotate(35deg);
+  }
+  50% {
+    transform: translate(0, 50cqh) rotate(0deg);
+  }
+  75% {
+    transform: translate(-14px, calc(25cqh - 20px)) rotate(-35deg);
+  }
+  100% {
+    transform: translate(0, -40px) rotate(0deg);
+  }
+}
+@keyframes drift-rise-2 {
+  0% {
+    transform: translate(0, calc(100cqh + 40px)) rotate(0deg);
+  }
+  25% {
+    transform: translate(-10px, calc(75cqh + 20px)) rotate(-50deg);
+  }
+  50% {
+    transform: translate(0, 50cqh) rotate(0deg);
+  }
+  75% {
+    transform: translate(10px, calc(25cqh - 20px)) rotate(50deg);
+  }
+  100% {
+    transform: translate(0, -40px) rotate(0deg);
+  }
+}
+
+/* ---------- Colour fields ---------- */
+/* An element's colour in place of the one flat yellow (owner, 12 Dec).
+   The field's own colour crossfades while it changes (.is-fading, set by
+   backdrop.js for that second only; at once when motion is paused); the
+   small accents that read --field (a key word, a shadow) switch at once.
+   --field is a plain custom property on purpose: registered with
+   @property, or with a transition left on, it doubled the page's style
+   work in every frame (measured, 12 Dec). */
+[data-field] {
+  --field: var(--el-psychic);
+  background-color: var(--field);
+}
+:root:not([data-motion="paused"]) [data-field].is-fading {
+  transition: background-color 0.9s ease;
+}
+
+/* Support and Privacy (legal.css): the hero is a colour field. Its sticker
+   and key word take the field's colour on their ink blocks; the main action
+   keeps its gold (CLAUDE.md: gold is what to press). The glyphs stay on the
+   side away from the words, where the halftone is. */
+.hero[data-field] {
+  background-color: var(--field);
+}
+.hero[data-field] .eyebrow,
+.hero[data-field] h1 em,
+.hero[data-field] .btn-ghost:hover {
+  color: var(--field);
+}
+.hero[data-field] .btn-gold {
+  color: var(--el-electric);
+}
+body > .hero[data-field] > .drift {
+  -webkit-mask-image: linear-gradient(to left, #000 15%, transparent 60%);
+  mask-image: linear-gradient(to left, #000 15%, transparent 60%);
+}

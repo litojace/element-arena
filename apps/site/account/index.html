@@ -18,11 +18,13 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/backdrop.css" />
+    <script src="/backdrop.js" defer></script>
     <script src="/config.js"></script>
     <script src="/account/account.js" defer></script>
     <script src="/visit.js" defer></script>
   </head>
-  <body class="acct-page">
+  <body class="acct-page" data-drift="edges">
     <a class="skip" href="#main">Skip to content</a>
     <header class="bar">
       <div class="bar-in">
@@ -52,10 +54,7 @@
           Accounts aren't available on this copy of the site. Manage your
           account from your player card in the game.
         </p>
-        <a
-          class="btn btn-play"
-          href="https://play.tussletails.com/"
-          data-game
+        <a class="btn btn-play" href="https://play.tussletails.com/" data-game
           >Open the game</a
         >
       </section>

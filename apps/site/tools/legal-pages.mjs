@@ -38,10 +38,20 @@ export function sitePage(html) {
       .replaceAll("/icons/arena-192.png", "/icon-192.png")
       .replaceAll("/icons/apple-touch-icon.png", "/apple-touch-icon.png")
       // The website counts its page views (visit.js); the game's copies don't.
+      // Its backdrop (backdrop.js, docs/website.md "The backdrop") is the
+      // website's too: the hero a colour field turning through the
+      // elements, with the element glyphs behind the page.
       .replace(
         "</head>",
-        '  <script src="/config.js" defer></script>\n    <script src="/visit.js" defer></script>\n  </head>',
+        '  <link rel="stylesheet" href="/backdrop.css" />\n    <script src="/backdrop.js" defer></script>\n    <script src="/config.js" defer></script>\n    <script src="/visit.js" defer></script>\n  </head>',
       )
+      // Privacy is legal text: its glyphs stay in the margins. Support has
+      // them behind the whole page.
+      .replace(
+        "<body>",
+        /<h1>Privacy\b/.test(html) ? '<body data-drift="edges">' : "<body>",
+      )
+      .replace('<div class="hero">', '<div class="hero" data-field="cycle">')
   );
 }
 /** The website's copy of the pages' stylesheet: the same, with this site's paths. */

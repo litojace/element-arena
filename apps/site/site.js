@@ -100,72 +100,6 @@
   document.addEventListener("visibilitychange", syncVideos);
   showMotion();
 
-  /* ---------- The backdrop: element glyphs drifting up (owner, 12 Dec) ----------
-     The dark bands' backdrop: the game's nine element glyphs
-     (apps/client/src/element-icons.ts; tests/unit/site.test.ts keeps them
-     the same), each in its own --el-* colour, small, faint and hard-edged
-     as Poster draws (no glow, no blur), rising slowly behind the words.
-     Built once here; site.css moves them with transform alone, on the
-     compositor, so no script runs per frame. They hold still with the
-     pause switch (or the device's Reduce Motion), and sleep while the tab
-     is hidden or the yellow hero fills the screen. */
-  const GLYPHS = {
-    earth:
-      '<path d="M3 19 8 8l4 5 3-6 6 12Z"/><path d="m8 8 2 6m5-7 1 6" stroke="var(--ink)" stroke-width="1.2" fill="none"/>',
-    electric: '<path d="M13 1 4 13h6l-2 10 10-13h-6l3-9Z"/>',
-    fire: '<path d="M12 1c1 5 6 7 6 13a6 6 0 0 1-12 0c0-3 2-5 3-7 0 3 1 4 3 4-1-4 0-7 0-10Z"/>',
-    water: '<path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13Z"/>',
-    aura: '<path d="M6 10V7a2 2 0 0 1 4 0V6a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v8a6 6 0 0 1-6 6H9a5 5 0 0 1-5-5v-3a2 2 0 0 1 2-2Z"/>',
-    light: '<path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/>',
-    psychic:
-      '<path d="M12 4a8 8 0 1 0 8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M12 8a4 4 0 1 0 4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="1.6"/>',
-    shadow:
-      '<path d="M5 22V11a7 7 0 0 1 14 0v11l-3-2-2 2-2-2-2 2-2-2Z"/><circle cx="9.5" cy="11" r="1.5" fill="var(--ink)"/><circle cx="14.5" cy="11" r="1.5" fill="var(--ink)"/>',
-    nature:
-      '<path d="M20 3C9 3 4 9 4 16c0 2 .5 3.5 1 5 1.5-5 5-9 10-11-4 3-7 7-8 12 9 1 13-6 13-19Z"/>',
-  };
-  (function drift() {
-    const page = $("main .band");
-    if (!page) return;
-    const layer = document.createElement("div");
-    layer.className = "drift";
-    layer.setAttribute("aria-hidden", "true");
-    // About one glyph per 28,000 px² of the screen: 14 on a phone, 40 on a
-    // desktop. Fixed at load: a resize keeps them, spread by percentages.
-    const n = Math.max(
-      14,
-      Math.min(40, Math.round((innerWidth * innerHeight) / 28000)),
-    );
-    const names = Object.keys(GLYPHS);
-    const rnd = (a, b) => a + Math.random() * (b - a);
-    let html = "";
-    for (let i = 0; i < n; i++) {
-      const el = names[i % names.length];
-      const rise = rnd(30, 60); // seconds to cross the screen
-      html +=
-        `<i style="--x:${rnd(2, 98).toFixed(1)}%;--s:${rnd(18, 36).toFixed(0)}px;` +
-        `--a:${rnd(0.14, 0.26).toFixed(2)};--rise:${rise.toFixed(0)}s;` +
-        `--at:-${rnd(0, rise).toFixed(1)}s;` +
-        `color:var(--el-${el})"><svg viewBox="0 0 24 24" fill="currentColor">${GLYPHS[el]}</svg></i>`;
-    }
-    layer.innerHTML = html;
-    document.body.prepend(layer);
-    // Asleep while the hero covers the screen, or the tab is hidden.
-    let covered = false;
-    const sleep = () =>
-      layer.classList.toggle("is-asleep", covered || document.hidden);
-    if ("IntersectionObserver" in window)
-      new IntersectionObserver(
-        ([e]) => {
-          const view = e.rootBounds ? e.rootBounds.height : innerHeight;
-          covered = e.intersectionRect.height >= view - 4;
-          sleep();
-        },
-        { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
-      ).observe($(".hero") || page);
-    document.addEventListener("visibilitychange", sleep);
-  })();
-
   /* ---------- Panel transitions ---------- */
   // document.startViewTransition where the browser has it (Chrome, Edge,
   // Safari 18, Firefox 144): the old and new look are captured and site.css
@@ -657,6 +591,10 @@
         into.removeAttribute("aria-hidden");
         void into.offsetWidth; // start its fade and drift afresh
         into.classList.add("is-on");
+        // The hero's field takes this painting's element (backdrop.js).
+        const hero = heroArt.closest(".hero");
+        if (hero && window.paintField) window.paintField(hero, into.dataset.el);
+        else hero?.style.setProperty("--field", `var(--el-${into.dataset.el})`);
         at = next;
         atLabel.textContent = String(at + 1);
         // The next one downloads while this one is on show.
