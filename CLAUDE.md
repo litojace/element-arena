@@ -411,6 +411,33 @@ outline: only the dark edge showing past the colour thins.
   gì", since a thinner pen made no visible difference). They keep their
   current widths: don't thin them.
 
+## Code stays tidy, easy to debug and easy to change
+
+Every change leaves the code at least as tidy as it found it (owner, 12 Dec:
+"sắp xếp code gọn gàng ngăn nắp dễ debug và update cho tương lai", the way
+[docs/code-health-plan.md](docs/code-health-plan.md) is cleaning up
+`server.ts` and `main.ts`). Hold yourself to it from the first draft:
+
+- **One job per file and per function.** New code goes in the module that
+  owns its job (`handlers/`, `net/`, `app/`, a screen's own folder). It
+  doesn't go at the bottom of `main.ts` or `server.ts`, which the size caps
+  in `tests/unit/file-size-cap.test.ts` hold down. A file that keeps
+  growing gets split along its jobs. Don't add another section to it.
+- **State in one place, changed one way.** Shared state lives in one
+  module with named setters (`app/app-state.ts`, `RoomRecord`). It is not a
+  new module-level `let` written from several places. A value that is read
+  later is read live, not copied.
+- **Names and shapes say what things are.** Clear names, typed data and
+  schemas at the edges. The same thing is never two near-copies: reuse or
+  extract the shared part.
+- **Easy to debug.** Errors say what failed and with which input. Logs
+  carry the room, match or step, never player data. A fix comes with a
+  test that fails without it.
+- **Easy to change later.** Content comes from shared data, not from
+  branches for one champion, floor or screen. A pure move is its own PR,
+  apart from behaviour changes, so each can be checked and reverted alone.
+  The PR says what moved and what changed.
+
 ## What goes out uses the latest information
 
 Anything published about the game (Instagram, the website, the README,
