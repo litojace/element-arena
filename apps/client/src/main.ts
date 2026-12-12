@@ -190,6 +190,29 @@ import {
   seatPickOf,
   seatTeam,
 } from "./room/pick-room-data";
+import {
+  connected,
+  local,
+  menuOpen,
+  myId,
+  nextSeq,
+  pending,
+  screen,
+  selected,
+  seq,
+  setConnected,
+  setLocal,
+  setMenuOpen,
+  setMyId,
+  setPending,
+  setScreen,
+  setSelected,
+  setSeq,
+  setSettingsOpen,
+  setState,
+  settingsOpen,
+  state,
+} from "./app/app-state";
 import { raidPick } from "./raid-pick";
 import {
   roomKicker,
@@ -815,7 +838,7 @@ const appOutdated = new AppOutdated({
     if (notice.kind !== "store") return;
     const close = () => {
       $<HTMLDialogElement>("dialog").close();
-      menuOpen = false;
+      setMenuOpen(false);
     };
     // The game's App Store page opens in the App Store app.
     $("app-update-store").onclick = () => {
@@ -841,7 +864,7 @@ const iphoneBeta = new IphoneBeta({
     answer();
     const close = () => {
       $<HTMLDialogElement>("dialog").close();
-      menuOpen = false;
+      setMenuOpen(false);
     };
     // The website's short link counts the visit and opens TestFlight.
     $("iphone-beta-join").onclick = () => {
@@ -1091,13 +1114,10 @@ function keepControlSides() {
   raidControlSides =
     !touch.enabled || (sides.left > 0 && sides.right > 0) ? sides : undefined;
 }
-let state: Snapshot | undefined,
-  myId = "",
-  selected: CharacterId = lastHomeFighter(),
-  seq = 0,
-  local: Fighter | undefined,
-  pending: Input[] = [],
-  scene: ArenaScene | undefined;
+// The shared core lives in app/app-state.ts; your fighter starts as the
+// one this device last chose, set here, where it always was.
+setSelected(lastHomeFighter());
+let scene: ArenaScene | undefined;
 /** What ran a fighter-art check (rig-health.ts, "battle-art"). */
 type ArtTrigger = "visible" | "resume" | "renderer" | "context";
 /** Ticks the server held for your late inputs (Fighter.held). */
@@ -1127,12 +1147,7 @@ const practiceExOn = () => practiceEx && !!state?.practice;
 let practiceDamage = practiceMeter();
 /** An invite is waiting for sign-in: say so once. */
 let inviteHinted = true;
-/** Render key for menu, lobby and battle state changes. */
-let screen = "",
-  eventId = 0,
-  settingsOpen = false,
-  menuOpen = false,
-  connected = false,
+let eventId = 0,
   inputSessionReady = false;
 // Settings → Reduce motion (reduced-motion.ts): the player's own choice, off
 // by default, never the device's setting. It can change in a match.
@@ -1403,16 +1418,16 @@ function prepareBattlePrediction() {
 function identity(reply: Reply) {
   if (!reply.ok) return;
   lobbySelection.reset();
-  myId = reply.id!;
-  seq = 0;
-  pending = [];
+  setMyId(reply.id!);
+  setSeq(0);
+  setPending([]);
   owedSteps = 0;
   eventId = 0;
   scene?.hydrateNextSnapshot();
   // A resumed connection (often after the page was in the background):
   // check the fighters' art is still there (rig-health.ts).
   scene?.checkArtSoon("resume");
-  local = undefined;
+  setLocal(undefined);
   inputSessionReady = true;
   stopControls();
   remoteFrames.clear();
@@ -2566,7 +2581,7 @@ async function lockIn(choice: CharacterId) {
   }
   const attempt = ++lockAttempt;
   savingRoomPick = `${roomCode}:${choice}`;
-  selected = choice;
+  setSelected(choice);
   rememberHomeFighter(choice);
   const revision = lobbySelection.choose(choice);
   renderMenu(true);
@@ -2600,7 +2615,7 @@ async function lockIn(choice: CharacterId) {
     lobbySelection.reject(revision) &&
     mine
   ) {
-    selected = mine.character;
+    setSelected(mine.character);
     renderMenu();
   }
   return ok;
@@ -2936,8 +2951,8 @@ async function enterRoom(
     // Show your Lobby fighter in the room; Lock in (or Ready) picks it.
     await request("browse", selected);
     $<HTMLDialogElement>("dialog").close();
-    menuOpen = false;
-    settingsOpen = false;
+    setMenuOpen(false);
+    setSettingsOpen(false);
   }
   return reply;
 }
@@ -3445,19 +3460,19 @@ async function watchRoom(raw: string) {
     return false;
   }
   watching = code;
-  screen = "";
+  setScreen("");
   toast(t("hub.watch.started", { code }));
   return true;
 }
 async function stopWatching(notice?: string) {
   if (watching) await request("unwatch");
   watching = "";
-  state = undefined;
-  screen = "";
+  setState(undefined);
+  setScreen("");
   document.body.classList.remove("spectating");
   renderMenu();
   $<HTMLDialogElement>("dialog").close();
-  menuOpen = false;
+  setMenuOpen(false);
   if (notice) toast(notice);
 }
 /** The side panel while watching a room's lobby. */
@@ -3495,8 +3510,8 @@ async function startAdventure(mode: string) {
   if (watching) await stopWatching();
   audio.unlock();
   $<HTMLDialogElement>("dialog").close();
-  settingsOpen = false;
-  menuOpen = false;
+  setSettingsOpen(false);
+  setMenuOpen(false);
   const name = accountsUI.account?.displayName ?? "Player";
   if (mode === "arcade-bot") {
     identity(
@@ -3543,7 +3558,7 @@ function titleWanted() {
 function leaveTitle() {
   audio.unlock();
   passTitle();
-  screen = "";
+  setScreen("");
   startStartupCurtain(startupStage, undefined, true);
   renderMenu();
 }
@@ -3610,7 +3625,7 @@ function renderGate() {
       : undefined;
   const key = `gate:${status}:${invite ?? ""}:${title ?? ""}`;
   if (screen === key) return;
-  screen = key;
+  setScreen(key);
   audio.setTheme("lobby");
   pwa.sync();
   touch.reset();
@@ -3650,7 +3665,7 @@ function renderGate() {
         replacedAccount = null;
         sessionStorage.removeItem("arena-session-replaced");
         socket.connect();
-        screen = "";
+        setScreen("");
         renderMenu();
       } else void accountsUI.refresh();
     };
@@ -4496,7 +4511,7 @@ function openRosterScreen() {
     },
     choose: (id) => {
       if (id === selected) return;
-      selected = id;
+      setSelected(id);
       rememberHomeFighter(id);
       renderMenu();
       syncHub();
@@ -4505,7 +4520,7 @@ function openRosterScreen() {
     // Test skills: this fighter becomes yours, then Solo test starts with it.
     practice: (id) => {
       if (id !== selected) {
-        selected = id;
+        setSelected(id);
         rememberHomeFighter(id);
         renderMenu();
         syncHub();
@@ -4786,7 +4801,7 @@ function stepHomeFighter(direction: -1 | 1) {
   const ids = Object.keys(CHARACTERS) as CharacterId[];
   const next =
     ids[(ids.indexOf(selected) + direction + ids.length) % ids.length];
-  selected = next;
+  setSelected(next);
   rememberHomeFighter(next);
   renderMenu();
   syncHub();
@@ -4802,8 +4817,8 @@ async function startRaid(
   if (watching) await stopWatching();
   audio.unlock();
   $<HTMLDialogElement>("dialog").close();
-  settingsOpen = false;
-  menuOpen = false;
+  setSettingsOpen(false);
+  setMenuOpen(false);
   roomMode = "raid";
   const reply = await request("create", {
     name:
@@ -4871,8 +4886,8 @@ async function startSpire(options: {
   if (watching) await stopWatching();
   audio.unlock();
   $<HTMLDialogElement>("dialog").close();
-  settingsOpen = false;
-  menuOpen = false;
+  setSettingsOpen(false);
+  setMenuOpen(false);
   roomMode = "raid";
   const reply = await request("create", {
     name:
@@ -4955,7 +4970,7 @@ function renderMenu(revealSelection = false) {
   }:${selected}`;
   if (screen === key) return;
   const previous = screen;
-  screen = key;
+  setScreen(key);
   // Only the fighter changed (a tap on a card): update in place so the page
   // under the player's finger is never torn down and the scroll stays put.
   if (
@@ -5213,15 +5228,15 @@ async function leave(returnToHub = true) {
   lobbySelection.reset();
   savingRoomPick = "";
   lockAttempt++;
-  state = undefined;
-  myId = "";
-  local = undefined;
-  pending = [];
+  setState(undefined);
+  setMyId("");
+  setLocal(undefined);
+  setPending([]);
   owedSteps = 0;
-  screen = "";
+  setScreen("");
   renderMenu();
   $<HTMLDialogElement>("dialog").close();
-  menuOpen = false;
+  setMenuOpen(false);
   if (returnToRaidHub)
     await accountsUI.showRaids(
       returnToRaidHub.boss,
@@ -5492,7 +5507,7 @@ function renderBattle() {
   const badge = !state.raid;
   const key = `battle:${me.character}:${!!state.practice}:${badge}:${state.mode ?? "duel"}:${hudOrder.map((p) => p.id + p.character).join(",")}`;
   if (screen !== key) {
-    screen = key;
+    setScreen(key);
     $("menu").hidden = true;
     $("battle").hidden = false;
     ensureBattleRenderer();
@@ -6290,7 +6305,7 @@ socket.on("connect", () => {
     socket.disconnect();
     return;
   }
-  connected = true;
+  setConnected(true);
   inputSessionReady = false;
   // A fresh connection lands on the server that takes new ones now; if a
   // deploy is replacing that one too, it says so again (server-update).
@@ -6311,11 +6326,11 @@ socket.on("connect", () => {
     });
   // Invite link opened before the connection was up: try joining now.
   if (pendingInvite() && !myId && !sessionStorage.getItem("arena-token")) {
-    screen = "";
+    setScreen("");
     renderMenu();
   }
   if (!myId && !watching && !state) {
-    screen = "";
+    setScreen("");
     renderMenu();
   }
   syncHub();
@@ -6332,9 +6347,9 @@ socket.on("connect", () => {
         if (note) toast(note);
         sessionStorage.removeItem("arena-token");
         lobbySelection.reset();
-        state = undefined;
-        myId = "";
-        screen = "";
+        setState(undefined);
+        setMyId("");
+        setScreen("");
         renderMenu();
       }
     });
@@ -6349,12 +6364,12 @@ socket.on("disconnect", (reason: string) => {
     report: reason !== "io client disconnect" && !replacedAccount && !!myId,
   });
   lobbySelection.reset();
-  connected = false;
+  setConnected(false);
   inputSessionReady = false;
-  local = undefined;
+  setLocal(undefined);
   stopControls();
   if (!myId && !watching && !state) {
-    screen = "";
+    setScreen("");
     renderMenu();
   }
   setConnection(
@@ -6362,7 +6377,7 @@ socket.on("disconnect", (reason: string) => {
       ? t("hub.connection.paused")
       : t("hub.connection.reconnecting"),
   );
-  pending = [];
+  setPending([]);
   owedSteps = 0;
   const message = dropMessage(drop);
   if (message && !replacedAccount) toast(message);
@@ -6378,10 +6393,10 @@ socket.on("session-replaced", () => {
   lobbySelection.reset();
   savingRoomPick = "";
   lockAttempt++;
-  state = undefined;
-  myId = watching = "";
-  local = undefined;
-  pending = [];
+  setState(undefined);
+  setMyId((watching = ""));
+  setLocal(undefined);
+  setPending([]);
   owedSteps = 0;
   remoteFrames.clear();
   timeline.clear();
@@ -6391,7 +6406,7 @@ socket.on("session-replaced", () => {
   document
     .querySelectorAll<HTMLDialogElement>("dialog[open]")
     .forEach((panel) => panel.close());
-  screen = "";
+  setScreen("");
   renderMenu();
 });
 socket.on(
@@ -6682,12 +6697,12 @@ socket.on("access-revoked", ({ error }: { error: string }) => {
   lobbySelection.reset();
   savingRoomPick = "";
   lockAttempt++;
-  state = undefined;
-  myId = "";
-  local = undefined;
-  pending = [];
+  setState(undefined);
+  setMyId("");
+  setLocal(undefined);
+  setPending([]);
   owedSteps = 0;
-  screen = "";
+  setScreen("");
   renderMenu();
   toast(error);
   // Reconnects too (onSession); a refused expired token is then renewed.
@@ -6724,7 +6739,10 @@ followSnapshots(socket, (snapshot: WireSnapshot) => {
     savingRoomPick = "";
     lockAttempt++;
   }
-  state = unpackSnapshot(snapshot, snapshotMeta);
+  setState(unpackSnapshot(snapshot, snapshotMeta));
+  // Never true (unpackSnapshot always gives one): it tells TypeScript the
+  // shared state, now an import, is set from here on.
+  if (!state) return;
   if (
     snapshot.metaRev !== undefined &&
     !snapshotMeta.current(snapshot.code, snapshot.metaRev)
@@ -6748,23 +6766,25 @@ followSnapshots(socket, (snapshot: WireSnapshot) => {
     else renderBattle();
     return;
   }
-  selected = lobbySelection.reconcile(
-    shownPick(state, me, selected),
-    state.phase === "lobby",
+  setSelected(
+    lobbySelection.reconcile(
+      shownPick(state, me, selected),
+      state.phase === "lobby",
+    ),
   );
   if (state.phase === "lobby") {
     syncFlair(me);
     syncStreak();
   }
-  seq = Math.max(seq, me.ack);
-  pending = pending.filter((i) => i.seq > me.ack);
+  setSeq(Math.max(seq, me.ack));
+  setPending(pending.filter((i) => i.seq > me.ack));
   // Outside play the server drops inputs without answering them (Arena.
   // submit): the ones sent as a round ended would be replayed on your
   // fighter at every snapshot, and it ran on the spot through the round's
   // end and the next countdown (owner, 20 Nov 2026).
-  if (state.phase !== "playing") pending = [];
+  if (state.phase !== "playing") setPending([]);
   if (me.hp <= 0 || me.out) {
-    pending = [];
+    setPending([]);
     owedSteps = 0;
     if (previous?.players.some((p) => p.id === myId && p.hp > 0 && !p.out)) {
       stopControls();
@@ -6791,7 +6811,8 @@ followSnapshots(socket, (snapshot: WireSnapshot) => {
     receivedAt,
     state.time,
   );
-  local = structuredClone(me);
+  setLocal(structuredClone(me));
+  if (!local) return; // never: a copy of your seat (narrows the import)
   prepareBattlePrediction();
   carryCurrent(local, state.time);
   // Tidelotl's Undertow, Bubble Prison and roots move you before your input
@@ -6918,7 +6939,7 @@ function loadMastery(force = false) {
       const me = state?.players.find((p) => p.id === myId);
       if (me && state?.phase === "lobby") syncFlair(me);
       if (!state || state.phase === "lobby") {
-        screen = "";
+        setScreen("");
         renderMenu();
       } else if (state.phase === "finished") renderBattle();
     })
@@ -7043,7 +7064,7 @@ function predict(p: Fighter, input: Input, time: number) {
 }
 
 function dialog(html: string) {
-  menuOpen = true;
+  setMenuOpen(true);
   // Pin the page before showModal moves focus, rather than after its mutation.
   setScrollLock(true);
   setDialogContent($<HTMLDialogElement>("dialog"), html);
@@ -7052,8 +7073,8 @@ function dialog(html: string) {
     $<HTMLDialogElement>("dialog").showModal();
   $("close-dialog").onclick = () => {
     $<HTMLDialogElement>("dialog").close();
-    settingsOpen = false;
-    menuOpen = false;
+    setSettingsOpen(false);
+    setMenuOpen(false);
   };
 }
 /** Result screen → Change fighter: a pick is the rematch, with that fighter. */
@@ -7067,12 +7088,12 @@ function showFighterPicker() {
     b.onclick = async () => {
       const id = b.dataset.fpPick as CharacterId;
       $<HTMLDialogElement>("dialog").close();
-      menuOpen = false;
+      setMenuOpen(false);
       const reply = await request("rematch", { character: id });
       if (!reply.ok)
         return toast(reply.error ?? t("hub.toast.tryAgain"), "error");
       // It is your fighter from now on, in the Lobby too.
-      selected = id;
+      setSelected(id);
       rememberHomeFighter(id);
     };
 }
@@ -7420,7 +7441,7 @@ function bindMotionRow() {
   };
 }
 function showSettings() {
-  settingsOpen = true;
+  setSettingsOpen(true);
   dialog(settingsMarkup(reducedMotion));
   bindGraphicsCard();
   void bindAppIconCard(toast);
@@ -7436,7 +7457,7 @@ function showSettings() {
   if (practice)
     practice.onclick = () => {
       $<HTMLDialogElement>("dialog").close();
-      settingsOpen = false;
+      setSettingsOpen(false);
       ($("practice-settings") as HTMLDetailsElement).open = true;
     };
   bindDisplayCard();
@@ -7569,7 +7590,7 @@ function showCredits() {
 }
 /** Settings → Controls (see controls-screen.ts). */
 function showControls() {
-  settingsOpen = true;
+  setSettingsOpen(true);
   showControlsScreen({
     open: dialog,
     box: $<HTMLDialogElement>("dialog"),
@@ -7673,7 +7694,7 @@ $<HTMLDialogElement>("dialog").addEventListener("click", (event) => {
   }
   if (t.dataset.htpGo === "controls") return showControls();
   $<HTMLDialogElement>("dialog").close();
-  menuOpen = false;
+  setMenuOpen(false);
   if (t.dataset.htpGo) helpGo(t.dataset.htpGo as HelpGo);
   else if (t.hasAttribute("data-htp-tour")) startTour(true);
   else openGuide();
@@ -7794,8 +7815,8 @@ function maybeStartTour() {
   startTour();
 }
 $<HTMLDialogElement>("dialog").addEventListener("close", () => {
-  settingsOpen = false;
-  menuOpen = false;
+  setSettingsOpen(false);
+  setMenuOpen(false);
 });
 /** A tap outside the dialog closes it, as its × does (dialog.ts). */
 closeOnOutsideTap($<HTMLDialogElement>("dialog"));
@@ -8465,7 +8486,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     };
     this.aimPoint = aimAt;
     const input: Input = {
-      seq: ++seq,
+      seq: nextSeq(),
       dx: active ? (touch.enabled ? touch.dx : keyX || (pad?.dx ?? 0)) : 0,
       dy: active ? (touch.enabled ? touch.dy : keyY || (pad?.dy ?? 0)) : 0,
       aimX: aimAt.x,
@@ -12439,7 +12460,7 @@ accountsUI = new AccountUI({
   playBot: (level) => void lobbyPlay(`bot-${level}`),
   chooseFighter: (id) => {
     if (id === selected) return;
-    selected = id;
+    setSelected(id);
     rememberHomeFighter(id);
     renderMenu();
     syncHub();
@@ -12447,7 +12468,7 @@ accountsUI = new AccountUI({
   // Logged in on another device: its last pick, unless a room holds yours.
   restoreFighter: (id) => {
     if (id === selected || state) return;
-    selected = id;
+    setSelected(id);
     rememberHomeFighter(id);
     renderMenu();
     syncHub();
@@ -12624,7 +12645,7 @@ accountsUI = new AccountUI({
     }
     accountShown = shown;
     if (!state || state.phase === "lobby") {
-      screen = "";
+      setScreen("");
       renderMenu();
     } else renderBattle();
   },
