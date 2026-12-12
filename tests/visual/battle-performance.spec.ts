@@ -11,6 +11,7 @@ import {
   openPlayPanel,
   createRoom,
   snap,
+  exposeBattleGame,
 } from "./helpers";
 
 /**
@@ -82,19 +83,15 @@ async function instrument(page: Page) {
     },
     { gpu: GPU, quality: QUALITY },
   );
+  await exposeBattleGame(page, "__perfGame");
   await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
     const response = await route.fetch();
     await route.fulfill({
       response,
-      body: (await response.text())
-        .replace(
-          "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-          "window.__perfGame=gameInstance;gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-        )
-        .replace(
-          'window.dispatchEvent(new Event("arena:ready"));',
-          'window.__account=accountsUI;window.dispatchEvent(new Event("arena:ready"));',
-        ),
+      body: (await response.text()).replace(
+        'window.dispatchEvent(new Event("arena:ready"));',
+        'window.__account=accountsUI;window.dispatchEvent(new Event("arena:ready"));',
+      ),
     });
   });
 }

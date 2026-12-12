@@ -139,3 +139,7 @@ export const setQuickSearchStopped = (stopped: boolean) => {
 /** Settings → Reduce motion, as last read (reduced-motion.ts); main.ts sets it at start and on change. */
 export let reducedMotion = false;
 export const noteReducedMotion = (on: boolean) => (reducedMotion = on);
+
+/** The last round trip to the server (ms), for the match's report. */
+export let lastPing: number | undefined;
+export const setLastPing = (ms: number | undefined) => (lastPing = ms);

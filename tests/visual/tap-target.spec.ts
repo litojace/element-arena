@@ -5,6 +5,7 @@ import {
   snap,
   openPlayPanel,
   createRoom,
+  exposeBattleGame,
 } from "./helpers";
 import { decodePng } from "./png";
 import { RETICLE_RX, RETICLE_RY } from "../../apps/client/src/target-lock";
@@ -18,21 +19,18 @@ const PHONES = [
   { width: 667, height: 375 },
 ];
 
-/** Expose the battle's game and the tap lock (main.ts, through the route). */
+/** Expose the battle's game (exposeBattleGame) and the tap lock (main.ts,
+ * through the route). */
 async function hook(page: Page) {
+  await exposeBattleGame(page, "__targetGame");
   await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
     const response = await route.fetch(),
       body = await response.text();
-    const game =
-      "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
     const lock = "const targetLock = new TargetLock();";
-    expect(body).toContain(game);
     expect(body).toContain(lock);
     await route.fulfill({
       response,
-      body: body
-        .replace(game, "window.__targetGame=gameInstance;" + game)
-        .replace(lock, lock + "window.__targetLock=targetLock;"),
+      body: body.replace(lock, lock + "window.__targetLock=targetLock;"),
     });
   });
 }
