@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
   CHAMPION_SKINS,
+  MYTHIC_SHARDS,
   SHOP_BUNDLES,
   type Economy,
 } from "../../packages/shared/src/shop";
@@ -45,7 +46,7 @@ const economy = (extra: Partial<Economy> = {}): Economy => ({
   },
   trialWins: { voltkit: 30, lumoth: 4 },
   // Void Shards (MYTHIC_SHARDS): what unlocks a Mythical now.
-  shards: { voltkit: 300, lumoth: 40 },
+  shards: { voltkit: MYTHIC_SHARDS.need, lumoth: 40 },
   awakening: {},
   looks: {},
   missions: [
@@ -196,8 +197,10 @@ describe("Mythic Trials and awakening", () => {
   it("locks a Mythical behind its Void Shards, with Play as instead of Unlock", () => {
     const view = shop({ selected: "lumoth-starweaver" });
     const parts = fittingRoomParts(view, data(economy({ balance: 0 })));
-    expect(parts.body).toContain("40/300");
-    expect(parts.foot).toContain("40/300 Void Shards as Lumoth");
+    expect(parts.body).toContain(`40/${MYTHIC_SHARDS.need}`);
+    expect(parts.foot).toContain(
+      `40/${MYTHIC_SHARDS.need} Void Shards as Lumoth`,
+    );
     expect(parts.foot).toContain('data-fit-play-as="lumoth"');
     expect(parts.foot).not.toContain("data-fit-buy");
     expect(parts.foot).not.toContain("data-fit-missions");
@@ -221,7 +224,7 @@ describe("Mythic Trials and awakening", () => {
     expect(parts.foot).toContain('data-fit-buy="auralynx-celestial-sage"');
     expect(parts.stage).toContain("All stages unlocked for testing.");
     expect(parts.stage).not.toContain('data-locked="true"');
-    expect(parts.body).not.toContain("0/300");
+    expect(parts.body).not.toContain(`0/${MYTHIC_SHARDS.need}`);
     // Unlimited coins alone don't skip the trial.
     expect(
       purchase(
@@ -307,7 +310,9 @@ describe("fixes from review", () => {
     });
     const body = fittingRoomParts(shop(), data(e)).body;
     expect(body).toMatch(
-      /fit-deal-price"><span class="ui-tile-foot is-trial"><span class="ui-price is-shards">.*?40\/300/,
+      new RegExp(
+        `fit-deal-price"><span class="ui-tile-foot is-trial"><span class="ui-price is-shards">.*?40/${MYTHIC_SHARDS.need}`,
+      ),
     );
   });
 });
