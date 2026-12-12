@@ -59,22 +59,31 @@ async function battle(page: Page) {
   await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
     const response = await route.fetch(),
       body = await response.text();
-    expect(body).toContain(MARKER);
     await route.fulfill({
       response,
-      body: body
-        .replace(
-          "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-          "window.__atriumGame=gameInstance;gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-        )
-        // what the scene holds the moment it is created
-        .replace(
+      body: body.replace(
+        "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
+        "window.__atriumGame=gameInstance;gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
+      ),
+    });
+  });
+  // what the scene holds the moment it is created (battle/arena-scene.ts)
+  await page.route(
+    /\/apps\/client\/src\/battle\/arena-scene\.ts(?:\?|$)/,
+    async (route) => {
+      const response = await route.fetch(),
+        body = await response.text();
+      expect(body).toContain(MARKER);
+      await route.fulfill({
+        response,
+        body: body.replace(
           MARKER,
           MARKER +
             " window.__atriumAtCreate = this.textures.exists('atrium-prisma-atlas');",
         ),
-    });
-  });
+      });
+    },
+  );
   const consoleErrors: string[] = [];
   page.on("console", (m) => {
     if (m.type() === "error") consoleErrors.push(m.text());

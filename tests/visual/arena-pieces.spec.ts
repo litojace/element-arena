@@ -24,14 +24,22 @@ async function openRaid(page: Page, boss: string) {
       "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
       "window.__arenaGame=gameInstance;gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
     );
-    // Right after the arena's atlas is prepared: which atlases exist now.
-    body = body.replace(
-      MARKER,
-      MARKER +
-        " window.__arenaAtCreate = this.textures.getTextureKeys().filter((k) => /^(yard|ring)-atlas/.test(k));",
-    );
     await route.fulfill({ response, body });
   });
+  // Right after the arena's atlas is prepared: which atlases exist now
+  // (the scene's own module, battle/arena-scene.ts).
+  await page.route(
+    /\/apps\/client\/src\/battle\/arena-scene\.ts(?:\?|$)/,
+    async (route) => {
+      const response = await route.fetch();
+      const body = (await response.text()).replace(
+        MARKER,
+        MARKER +
+          " window.__arenaAtCreate = this.textures.getTextureKeys().filter((k) => /^(yard|ring)-atlas/.test(k));",
+      );
+      await route.fulfill({ response, body });
+    },
+  );
   const errors = await openHub(page);
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text());
