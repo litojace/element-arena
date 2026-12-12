@@ -25,17 +25,17 @@ wings at Stage II; at Stage III a gilded halo turning behind its back.
 Mending broken porcelain with gold is a craft, not anyone's property; the
 set borrows the idea, not a look, and no piece is a figure of any culture.
 
-|                      | Void Knight (now)                                             | Goldmend (new)                                                                                                                                                           |
-| -------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Material             | Black steel                                                   | The champion's own colours under a porcelain glaze, white porcelain armour                                                                                               |
-| Light                | Runes etched in the champion's colour                         | The element's light in mended cracks with dark edges                                                                                                                     |
-| Head                 | A crown of blades, horns, an eclipse                          | A gold circlet worn on the head, the element's gem at the brow                                                                                                           |
-| Stage I              | Crest and gorget                                              | Cuirass, heart seal, circlet; no wings                                                                                                                                   |
-| Stage II             | Spiked pauldrons and a tattered cape                          | Feathered angel wings                                                                                                                                                    |
-| Stage III            | A rune seal turning behind the back, and a fan of rune swords | The wings' primaries lit, and a gilded halo turning behind the back (three rings at their own speeds, gold filigree, porcelain beads, the element's light in its spokes) |
-| Entrance             | A void gate opens and seals                                   | Porcelain shards fly in and fit onto the body, the seams flash, the halo blooms behind the back                                                                          |
-| Victory              | A rune sword falls and plants itself                          | The halo behind the back flares and spins up, with rays and a column of light; gold flakes fall                                                                          |
-| Ultimate (Stage III) | The crest's strike                                            | The element's strike                                                                                                                                                     |
+|                      | Void Knight (now)                                             | Goldmend (new)                                                                                                                                                                      |
+| -------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Material             | Black steel                                                   | The champion's own colours under a porcelain glaze, white porcelain armour                                                                                                          |
+| Light                | Runes etched in the champion's colour                         | The element's light in mended cracks with dark edges                                                                                                                                |
+| Head                 | A crown of blades, horns, an eclipse                          | A gold circlet worn on the head, the element's gem at the brow                                                                                                                      |
+| Stage I              | Crest and gorget                                              | Cuirass, heart seal, circlet; no wings                                                                                                                                              |
+| Stage II             | Spiked pauldrons and a tattered cape                          | Feathered angel wings                                                                                                                                                               |
+| Stage III            | A rune seal turning behind the back, and a fan of rune swords | The wings' primaries lit, and a gilded halo turning behind the back (six gold fleurons with element gems, a clean inner band with gold diamonds, the element's light in its spokes) |
+| Entrance             | A void gate opens and seals                                   | Porcelain shards fly in and fit onto the body, the seams flash, the halo blooms behind the back                                                                                     |
+| Victory              | A rune sword falls and plants itself                          | The halo behind the back flares and spins up, with rays and a column of light; gold flakes fall                                                                                     |
+| Ultimate (Stage III) | The crest's strike                                            | The element's strike                                                                                                                                                                |
 
 It stays apart from what exists: light against dark, feathers against
 blades, rising light against curling smoke; no figure or costume and no
@@ -46,12 +46,12 @@ but the Spire's evolved bosses are "Ascendant Cragmuff".
 
 ### The owner's notes, and what each changed
 
-| Note (12 Dec)                                                                              | Change                                                                                                                                                                                                                                                                                                                                                                                                  |
-| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Not angelic enough, the wings too ugly                                                     | Feathered wings built on a bird's wing: a top edge arching out to the tip, three rows of true feather shapes (primaries, secondaries, coverts) in glaze with gold rims and a lit crack (`goldmend-wings.ts`). Two drafts were thrown away: a radial fan (a peacock), rounded strips (organ pipes)                                                                                                       |
-| No element shapes on the halo                                                              | The halo is clean rings of gold and light; the element shows in the seams, the garment edge, the spokes' light and the ultimate                                                                                                                                                                                                                                                                         |
-| Stage I no wings, Stage II wings, Stage III a halo turning behind the back, more luxurious | Exactly that. The halo is the Void Knights' seal's place, plane and turning (`runeSeal`), dressed up: a gilded outer band with filigree lobes, a ring of porcelain beads turning the other way, the element's light in an inner ring and spokes                                                                                                                                                         |
-| The back view true to life; the wings must cover what they cover from behind               | Each piece on the layer where it really is: the wings behind the body from the front (`wings`), in front of the back, the shoulders and the garment's back from behind (`scarf`, after the body and the head), the near wing in front of the body and the far wing behind in profile. `tests/unit/goldmend-art.test.ts` fails if a wing is behind the body from behind or in front of it from the front |
+| Note (12 Dec)                                                                              | Change                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Not angelic enough, the wings too ugly                                                     | Feathered wings built on a bird's wing: a top edge arching out to the tip, three rows of true feather shapes (primaries, secondaries, coverts) in glaze with gold rims and a lit crack (`goldmend-wings.ts`). Two drafts were thrown away: a radial fan (a peacock), rounded strips (organ pipes)                                                                                                                                             |
+| No element shapes on the halo                                                              | The halo is clean rings of gold and light; the element shows in the seams, the garment edge, the spokes' light and the ultimate                                                                                                                                                                                                                                                                                                               |
+| Stage I no wings, Stage II wings, Stage III a halo turning behind the back, more luxurious | Exactly that. The halo is the Void Knights' seal's place, plane and turning (`runeSeal`), dressed up: a gilded outer band with six large fleurons (a tall petal between two small ones, a bright spine, an element gem cut as a diamond at its root), a clean inner band with small gold diamonds turning the other way, the element's light in an inner ring and spokes. No round beads: at battle size they read as bubbles (lead's review) |
+| The back view true to life; the wings must cover what they cover from behind               | Each piece on the layer where it really is: the wings behind the body from the front (`wings`), in front of the back, the shoulders and the garment's back from behind (`scarf`, after the body and the head), the near wing in front of the body and the far wing behind in profile. `tests/unit/goldmend-art.test.ts` fails if a wing is behind the body from behind or in front of it from the front                                       |
 
 **The head halo is dropped** (my call, as the lead allowed): with the big halo
 turning behind the back at Stage III, a ring on the head as well would
@@ -61,9 +61,23 @@ is the worn head piece, every stage.
 **The back halo's perspective.** It lies in the plane of the back, a little
 behind it, as the Void Knights' seal does: from the front it is behind the
 fighter, whole; in profile, an edge-on ellipse behind the back; from behind
-it is between the camera and the back, so it is drawn in front, lighter (as
-the seal is) and without its inner ring and spokes, so the back, the head
-and the wings' roots read through its open middle.
+it floats nearer the camera than the back and the wings (from the front it
+is behind both), so it is drawn over them, and its back shows: a plain gold
+band with the fleurons' plain backs, at half strength, no glow, no inner
+ring, spokes or gems. So it frames the back and the wings' roots instead of
+caging them (lead's review of draft 4: drawn whole from behind, the rings
+and beads over the wings read as a cage). Drawing it behind the fighter
+from behind would contradict the front view, where it is behind the body
+and the wings.
+
+**The wings from behind root at the shoulder blades** (lead's review of
+draft 4: the leading edges dropped to the waist and read as two arms
+hanging from the hips). From behind they have their own pose
+(`BACK_POSE`): the roots close together on the upper spine just under the
+head, the edge leaving them outward and a little up in an arch, the
+innermost feathers starting further out and pointing down and out, so the
+lower back and the tail show below the roots. Front and profile keep their
+pose.
 
 **Room in play.** The rig crops each part; a Goldmend's `wings` and `scarf`
 layers crop a wider box (`GOLDMEND_BOUNDS`, `animation/assets.ts`), only for
@@ -176,15 +190,15 @@ Rules they follow:
 
 | Moment                    | Goldmend peak / mean | Void Knight peak / mean | Goldmend particles/s | Void Knight particles/s |
 | ------------------------- | -------------------- | ----------------------- | -------------------- | ----------------------- |
-| Idle (with the back halo) | 244 / 244            | 232 / 232               | 5–7                  | 16–19                   |
-| Entrance                  | 248 / 217            | 250 / 246               | 12–14                | 47–52                   |
-| Victory                   | 274 / 268            | 248 / 244               | 17–19                | 27–31                   |
-| Ultimate, Voltkit         | 382 / 336            | 392 / 346               | 15                   | 37                      |
-| Ultimate, Terradon        | 414 / 407            | 420 / 374               | 14                   | 34                      |
-| Ultimate, Duskveil        | 429 / 418            | 394 / 354               | 4                    | 36                      |
+| Idle (with the back halo) | 245 / 245            | 232 / 232               | 5–6                  | 12–14                   |
+| Entrance                  | 249 / 218            | 250 / 246               | 10–13                | 44–45                   |
+| Victory                   | 275 / 269            | 248 / 244               | 16–22                | 27–35                   |
+| Ultimate, Voltkit         | 383 / 337            | 392 / 346               | 15                   | 37                      |
+| Ultimate, Terradon        | 415 / 408            | 420 / 374               | 16                   | 37                      |
+| Ultimate, Duskveil        | 430 / 419            | 394 / 354               | 12                   | 44                      |
 
-Peaks are within 10% of the Void Knights' (Duskveil's ultimate +9%, the
-victory +10%), and the particles 2 to 5 times fewer; Duskveil's ultimate
+Peaks are within 11% of the Void Knights' (Duskveil's ultimate +9%, the
+victory +11%), and the particles 1.5 to 4 times fewer; Duskveil's ultimate
 averages 18% over its Void Knight's, to trim in the build. Raw numbers:
 `fx/budget.txt` (one run; particle counts vary a little, they are random).
 
@@ -356,8 +370,8 @@ proposal.
 ## Owner's answers so far
 
 - 12 Dec: **ownership option A approved.** Pace: first "about 10 days", then
-  corrected to **30 days for a regular player** (PR #1214 is being redone to
-  that; it is on hold).
+  corrected to **30 days for a regular player** (PR #1214 carries it: need
+  750, PvP 4 / 2 with a cap of 25; it merges once its full run is green).
 - 12 Dec: **the name Goldmend, the 18 names and the Twice Mythic title kept.**
 - 12 Dec: **the art not yet approved.** Draft 2: not angelic enough, the
   wings too ugly, the halo not in perspective; no element shapes on the

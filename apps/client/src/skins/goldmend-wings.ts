@@ -38,6 +38,8 @@ interface Pose {
   inner: number;
   outer: number;
   primaries: number;
+  /** Where each row starts along the edge (primaries, secondaries, coverts). */
+  starts: [number, number, number];
 }
 // Inside the rig's crop for the back layer, which a Goldmend widens for them
 // (GOLDMEND_BOUNDS in animation/assets.ts; tests/unit/goldmend-art.test.ts).
@@ -48,6 +50,24 @@ const POSE: Pose = {
   inner: -102,
   outer: -44,
   primaries: 11,
+  starts: [0.1, 0.05, 0.03],
+};
+/**
+ * From behind (lead's review, 12 Dec: the roots read as arms hanging from
+ * the hips): the wings root at the shoulder blades, just under the head, and
+ * spread outward and a little up from the spine, the edge leaving the root
+ * low and wide rather than climbing beside the spine; the innermost feathers
+ * start further out and point down and out, so the lower back and the tail
+ * show below the roots.
+ */
+const BACK_POSE: Pose = {
+  span: 80,
+  arch: [0.4, 0.9],
+  tip: [1, 0.86],
+  inner: -78,
+  outer: -40,
+  primaries: 11,
+  starts: [0.24, 0.16, 0.08],
 };
 const SHADE_1 = "#eef0f5",
   SHADE_2 = "#dfe4ee";
@@ -66,8 +86,8 @@ function wing(
   hot: string,
   scale = 1,
   dim = false,
+  p: Pose = POSE,
 ) {
-  const p = POSE;
   const L = p.span * scale;
   const toArt = ([u, v]: Pt): Pt => [x0 + s * u * L, y0 - v * L];
   /** The top edge at t (0 the shoulder, 1 the tip). */
@@ -148,7 +168,7 @@ function wing(
   return (
     row(
       p.primaries,
-      0.1,
+      p.starts[0],
       1,
       (t) => 0.4 + 0.36 * t,
       0.24,
@@ -158,7 +178,7 @@ function wing(
     ) +
     row(
       p.primaries - 2,
-      0.05,
+      p.starts[1],
       0.84,
       (t) => 0.27 + 0.22 * t,
       0.24,
@@ -168,7 +188,7 @@ function wing(
     ) +
     row(
       p.primaries - 3,
-      0.03,
+      p.starts[2],
       0.74,
       (t) => 0.16 + 0.12 * t,
       0.24,
@@ -254,12 +274,15 @@ export function angelWings(
       ],
     ];
   }
-  const root = k.back ? 8 : k.W * 0.5,
-    y = k.T - (k.back ? 1 : 4);
+  // From behind the roots sit close together on the upper spine at the
+  // shoulder blades, just under the head (the cut's top, T, is the nape).
+  const root = k.back ? 6 : k.W * 0.5,
+    y = k.T - (k.back ? 7 : 4),
+    pose = k.back ? BACK_POSE : POSE;
   const pair = mark(
     "both",
-    wing(k, k.C - root, y, -1, lit, light, hot) +
-      wing(k, k.C + root, y, 1, lit, light, hot),
+    wing(k, k.C - root, y, -1, lit, light, hot, 1, false, pose) +
+      wing(k, k.C + root, y, 1, lit, light, hot, 1, false, pose),
   );
   return [[k.back ? "scarf" : "wings", pair]];
 }

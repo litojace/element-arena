@@ -112,9 +112,10 @@ function shards(
 }
 
 /**
- * The halo behind the back: three gilded rings turning at their own speeds,
- * gold filigree lobes round the outside, porcelain beads on the middle ring
- * and the element's light in its spokes. `scale` and `spin` let the
+ * The halo behind the back: a gilded band with six filigree lobes and
+ * their element gems turning round the outside, a clean inner band with
+ * small gold diamonds turning the other way, and the element's light in its
+ * inner ring and spokes. `scale` and `spin` let the
  * entrance bloom it and the victory spin it up.
  */
 function backHalo(
@@ -131,17 +132,52 @@ function backHalo(
     fy = Math.sin(ctx.angle);
   const kx = Math.max(0.3, Math.abs(fy));
   const facingAway = fy < -0.2;
-  // From behind it is between the camera and the back: in front, lighter
-  // (as the Void Knights' seal) and without its inner ring and spokes, so
-  // the back, the head and the wings' roots read through its open middle.
-  const layer = facingAway ? ctx.g : ctx.under;
-  const a = alpha * (facingAway ? 0.6 : 1);
-  if (a <= 0.01) return;
+  if (alpha <= 0.01) return;
   const cx = ctx.headX - fx * 26 * sc,
     cy = ctx.headY + 18 * sc,
     r = 40 * sc * scale;
-  const at = (u: number, v: number) => ({ x: cx + u * kx, y: cy + v });
   const t = (now / 1000) * spin;
+  /** A point at radius `rad`, `off` across it, on a ray at angle `ang`. */
+  const at = (ang: number, rad: number, off = 0) => {
+    const c = Math.cos(ang),
+      s = Math.sin(ang);
+    return { x: cx + (c * rad - s * off) * kx, y: cy + s * rad + c * off };
+  };
+  /** A filigree petal: a kite pointing outward from the band, `k` its size. */
+  const lobe = (ang: number, k = 1) => [
+    at(ang, r - 3 * sc * k),
+    at(ang, r + 4.5 * sc * k, 5.2 * sc * k),
+    at(ang, r + 14 * sc * k),
+    at(ang, r + 4.5 * sc * k, -5.2 * sc * k),
+  ];
+  /** A fleuron: the tall petal and a small one leaning out on each side. */
+  const fleuron = (ang: number) => [
+    lobe(ang - 0.2, 0.55),
+    lobe(ang + 0.2, 0.55),
+    lobe(ang),
+  ];
+  const angles = Array.from(
+    { length: 6 },
+    (_, i) => t * 0.25 + (i / 6) * Math.PI * 2,
+  );
+  // From behind it floats nearer the camera than the back (from the front
+  // it is behind the body and the wings), so it is drawn over the fighter,
+  // but its back shows: a plain band with the lobes' plain backs, faint, so
+  // it frames the back and the wings' roots instead of caging them (lead's
+  // review, 12 Dec). (Each style is set once a ring: the rig's Graphics
+  // keeps it, and every call costs a phone.)
+  if (facingAway) {
+    const a = alpha * 0.5;
+    ctx.g
+      .lineStyle(4.4 * sc, GILT_DARK, a)
+      .strokeEllipse(cx, cy, r * 2 * kx, r * 2);
+    ctx.g.lineStyle(2.2 * sc, GILT, a).strokeEllipse(cx, cy, r * 2 * kx, r * 2);
+    ctx.g.fillStyle(GILT, a * 0.85);
+    for (const ang of angles) ctx.g.fillPoints(lobe(ang), true);
+    return;
+  }
+  const layer = ctx.under,
+    a = alpha;
   // A soft light behind it, in the element's colour.
   layer.fillStyle(color, 0.16 * a).fillEllipse(cx, cy, r * 2.3 * kx, r * 2.3);
   // The outer gilded band: a dark bevel, the gold, a bright edge.
@@ -152,34 +188,45 @@ function backHalo(
   layer
     .lineStyle(1.1 * sc, WHITE, 0.9 * a)
     .strokeEllipse(cx, cy, (r - 1.2 * sc) * 2 * kx, (r - 1.2 * sc) * 2);
-  // Filigree: twelve gold lobes round the outside, turning slowly; every
-  // third holds a bead of the element's light. (Each style is set once a
-  // ring: the rig's Graphics keeps it, and every call costs a phone.)
-  const lobes = Array.from({ length: 12 }, (_, i) => {
-    const ang = t * 0.25 + (i / 12) * Math.PI * 2;
-    return at(Math.cos(ang) * (r + 4.5 * sc), Math.sin(ang) * (r + 4.5 * sc));
-  });
-  layer.lineStyle(1.6 * sc, GILT, a);
-  for (const p of lobes)
-    layer.strokeCircle(p.x, p.y, 3.2 * sc * (0.7 + 0.3 * kx));
-  layer.fillStyle(color, 0.9 * a);
-  for (let i = 0; i < 12; i += 3)
-    layer.fillCircle(lobes[i].x, lobes[i].y, 1.4 * sc);
-  // The middle ring of porcelain beads, turning the other way.
-  const rm = r * 0.74;
+  // Goldwork: six large fleurons round the outside, turning slowly, each
+  // a tall petal between two small ones, with a bright spine and an element gem cut as a diamond at its
+  // root (lead's review, 12 Dec: round beads read as bubbles).
+  const lobes = angles.flatMap(fleuron);
+  layer.fillStyle(GILT, a);
+  for (const k of lobes) layer.fillPoints(k, true);
+  // Only the tall petals take an outline: the small ones read as gold
+  // against the band, and every call costs a phone.
+  layer.lineStyle(1.3 * sc, GILT_DARK, a);
+  for (const ang of angles) layer.strokePoints(lobe(ang), true);
+  layer.lineStyle(0.9 * sc, WHITE, 0.85 * a);
+  for (const ang of angles) {
+    const p0 = at(ang, r + 1.5 * sc),
+      p1 = at(ang, r + 11 * sc);
+    layer.lineBetween(p0.x, p0.y, p1.x, p1.y);
+  }
+  const gem = (ang: number, rad: number, size: number) => [
+    at(ang, rad - size),
+    at(ang, rad, size * 0.7),
+    at(ang, rad + size),
+    at(ang, rad, -size * 0.7),
+  ];
+  layer.fillStyle(color, 0.95 * a);
+  for (const ang of angles) layer.fillPoints(gem(ang, r, 3 * sc), true);
+  // A clean inner band, six small gold diamonds on it turning the other way.
+  const rm = r * 0.76;
   layer
-    .lineStyle(1.4 * sc, GILT, 0.85 * a)
+    .lineStyle(2.6 * sc, GILT_DARK, 0.9 * a)
     .strokeEllipse(cx, cy, rm * 2 * kx, rm * 2);
-  const beads = Array.from({ length: 14 }, (_, i) => {
-    const ang = -t * 0.4 + (i / 14) * Math.PI * 2;
-    return at(Math.cos(ang) * rm, Math.sin(ang) * rm);
-  });
-  layer.fillStyle(WHITE, a);
-  for (const p of beads) layer.fillCircle(p.x, p.y, 2.1 * sc);
-  layer.lineStyle(0.9 * sc, GILT_DARK, a);
-  for (const p of beads) layer.strokeCircle(p.x, p.y, 2.1 * sc);
+  layer
+    .lineStyle(1.4 * sc, GILT, 0.95 * a)
+    .strokeEllipse(cx, cy, rm * 2 * kx, rm * 2);
+  layer.fillStyle(GILT, a);
+  for (let i = 0; i < 6; i++)
+    layer.fillPoints(
+      gem(-t * 0.4 + ((i + 0.5) / 6) * Math.PI * 2, rm, 2.4 * sc),
+      true,
+    );
   // The inner ring of the element's light, and its spokes, turning faster.
-  if (facingAway) return;
   const ri = r * 0.5;
   layer
     .lineStyle(3 * sc, color, 0.55 * a)
@@ -189,10 +236,7 @@ function backHalo(
     .strokeEllipse(cx, cy, ri * 2 * kx, ri * 2);
   const spokes = Array.from({ length: 8 }, (_, i) => {
     const ang = t * 0.7 + (i / 8) * Math.PI * 2;
-    return [
-      at(Math.cos(ang) * ri, Math.sin(ang) * ri),
-      at(Math.cos(ang) * (rm - 3 * sc), Math.sin(ang) * (rm - 3 * sc)),
-    ];
+    return [at(ang, ri), at(ang, rm - 3 * sc)];
   });
   layer.lineStyle(2.4 * sc, color, 0.5 * a);
   for (const [p0, p1] of spokes) layer.lineBetween(p0.x, p0.y, p1.x, p1.y);
