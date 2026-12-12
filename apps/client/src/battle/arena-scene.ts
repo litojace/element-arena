@@ -53,7 +53,7 @@ import {
   neededLooks,
 } from "../animation/fighter-loading";
 import { fighterPack } from "../animation/pack-config";
-import { type FighterVisual } from "../animation/pipeline";
+import type { FighterVisual } from "../animation/pipeline";
 import {
   connected,
   exArmedUntil,
@@ -70,7 +70,7 @@ import {
   state,
   watching,
 } from "../app/app-state";
-import { type CourtId } from "../arena-courts";
+import type { CourtId } from "../arena-courts";
 import { restyleBudget } from "../arena-wait";
 import { BattleInputClock } from "../battle-input-clock";
 import { battleNumber } from "../battle-numbers";
@@ -132,17 +132,17 @@ import {
   zoneClock,
 } from "../networking/timeline-lead";
 import { PerfOverlay } from "../perf-overlay";
-import { type PetFollower } from "../pets/pet-follow";
+import type { PetFollower } from "../pets/pet-follow";
 import { kit, whenPhaser } from "../phaser-runtime";
 import { updateNameplate, updateNameplateHealth } from "../player-nameplate";
 import { newestStep } from "../predict-fighter";
 import { prismatailAim } from "../prismatail-controls";
-import { type IllustratedRaidFloor } from "../raid-arena-art";
+import type { IllustratedRaidFloor } from "../raid-arena-art";
 import { RaidCamera, raidFrame, underControls } from "../raid-camera";
-import { type PillarRig } from "../raid-grumble-pillars-rig";
-import { type LayerAt } from "../raid-layers";
+import type { PillarRig } from "../raid-grumble-pillars-rig";
+import type { LayerAt } from "../raid-layers";
 import { raidTargets } from "../raid-targets";
-import { type ArtNode } from "../rig-health";
+import type { ArtNode } from "../rig-health";
 import { battleAuraScale } from "../shop-preview-layout";
 import { skillName } from "../skill-words";
 import { drawCollectionAura } from "../skins/collection-fx";
@@ -153,7 +153,7 @@ import {
   echoShown,
   spireEchoTint,
 } from "../spire-art";
-import { type SpireCourtRig, type SpireCourtView } from "../spire-court-rig";
+import type { SpireCourtRig, SpireCourtView } from "../spire-court-rig";
 import { stormTarget } from "../storm-twins-controls";
 import { drawTargetReticle, type Targetable } from "../target-lock";
 import {
@@ -163,7 +163,7 @@ import {
   pickNear,
   SKILL_INPUT_BUFFER,
 } from "../touch-aim";
-import { type TouchControls } from "../touch-controls";
+import type { TouchControls } from "../touch-controls";
 import {
   calloutX,
   ultimateFeel,
@@ -172,7 +172,7 @@ import {
   ultimateZoomAt,
 } from "../ultimate-moment";
 import { viewportHeight, viewportLandscape } from "../viewport-size";
-import Phaser from "phaser";
+import type Phaser from "phaser";
 import type { ArenaSceneDeps as Deps } from "../main";
 
 /*
