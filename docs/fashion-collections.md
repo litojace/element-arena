@@ -4,24 +4,24 @@ Six collections add 108 champion skins: three Rare and three Epic for each of th
 18 champions. Each champion now has 14 skins (3 Common, 5 Rare, 5 Epic and
 1 Mythical). Common and Mythical designs and ownership are unchanged.
 
-| Collection | Rarity / base coins | Clothing and effects |
-| --- | --- | --- |
-| Wayfarer | Rare / 1,500 | A trail pack whose bedroll shows either side of the head, a short field jacket with cross strap and belt, a red neckerchief, a hip satchel; a short dash leaf trail |
-| Moonlit Tea | Rare / 1,500 | A wrapped kimono with long furisode sleeves, a wide obi whose butterfly bow fills the back, a kanzashi hairpin with dangling blossoms; a short petal dash trail |
-| Astral Court | Rare / 1,500 | A long gold-trimmed velvet robe, a starry scalloped shoulder mantle with gold epaulettes, a floating star circlet; a short star trail, no idle effect |
-| Abyssal Expedition | Epic / 3,500 | Independent pressure-suit construction, glass helmets, gauges, tanks and individual dive equipment; a small glass glint and bubble dash trail |
-| Nova Vanguard | Legendary / 5,500 | Original hero suits, individual emblems and joint-mounted equipment; a signature effect, its own hero landing and victory, and a short movement trail |
-| Stars & Stripes | Legendary / 5,500 | An American figure per champion in full costume with glowing pieces; a Walk-of-Fame landing, a fireworks victory, a motif per champion and a star trail |
-| Neon Campus | Epic / 3,500 | A school club per champion with its kit; something on it lights up, a confetti dash trail |
-| Hero Squad | Epic / 3,500 | An original hero per champion with its own powers on show; a glowing chest emblem, lit gear, a star dash trail |
-| Hồn Việt | Legendary / 5,500 | A figure of Vietnamese heritage per champion in full costume with props of its story; glowing embroidery and lanterns, a drum landing, a lantern victory, a motif per champion and a petal trail |
-| Wa no Kokoro | Legendary / 5,500 | A figure of Japanese heritage per champion in full costume with props of its story; glowing lanterns, bells and embroidery, a lantern-ring landing, a hanabi victory, a motif per champion and a sakura trail |
-| Arirang | Legendary / 5,500 | A figure of Korean heritage per champion in hanbok with props of its story; a glowing norigae, lanterns and props, a bojagi landing, a sangmo-ribbon victory, a motif per champion and a five-colour trail |
-| Hua Yun | Legendary / 5,500 | A figure of Chinese heritage per champion in full costume with props of its story; a glowing Chinese knot, lanterns and props, a paper-cut landing, a silk-dragon victory, a motif per champion and a red-and-gold trail |
-| Alma Mexicana | Legendary / 5,500 | A figure of Mexican heritage per champion in full costume with props of its story; glowing embroidery, papel picado and marigolds, a marigold landing, a papel-picado victory, a motif per champion and a marigold trail |
-| Rainy Day | Rare / 1,500 | A raincoat per champion and its own way of keeping dry (sou'wester, bucket hat, frog hat, duck cap, an umbrella worn as a hat or resting on the shoulder, a lotus leaf, a toadstool); nothing lit, a raindrop dash trail |
-| Grand Prix | Epic / 3,500 | A driver per champion in its team's racing suit (a stripe, a checkered shoulder band) with a number board whose digits light up, and its own headwear (open-face helmet with the visor up, aviator goggles, a team cap, a pit-wall headset); the champion keeps its own colours; a tyre-smoke dash trail |
-| Starlight Idol | Epic / 3,500 | A stage act per champion (rock frontman, disco dancer, crystal soprano, DJ...) in sequins and rhinestones; brooches, marquee bulbs, a mirror ball and stage lights glow, a pink and gold star dash trail |
+| Collection         | Rarity / base coins | Clothing and effects                                                                                                                                                                                                                                                                                     |
+| ------------------ | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Wayfarer           | Rare / 1,500        | A trail pack whose bedroll shows either side of the head, a short field jacket with cross strap and belt, a red neckerchief, a hip satchel; a short dash leaf trail                                                                                                                                      |
+| Moonlit Tea        | Rare / 1,500        | A wrapped kimono with long furisode sleeves, a wide obi whose butterfly bow fills the back, a kanzashi hairpin with dangling blossoms; a short petal dash trail                                                                                                                                          |
+| Astral Court       | Rare / 1,500        | A long gold-trimmed velvet robe, a starry scalloped shoulder mantle with gold epaulettes, a floating star circlet; a short star trail, no idle effect                                                                                                                                                    |
+| Abyssal Expedition | Epic / 3,500        | Independent pressure-suit construction, glass helmets, gauges, tanks and individual dive equipment; a small glass glint and bubble dash trail                                                                                                                                                            |
+| Nova Vanguard      | Legendary / 5,500   | Original hero suits, individual emblems and joint-mounted equipment; a signature effect, its own hero landing and victory, and a short movement trail                                                                                                                                                    |
+| Stars & Stripes    | Legendary / 5,500   | An American figure per champion in full costume with glowing pieces; a Walk-of-Fame landing, a fireworks victory, a motif per champion and a star trail                                                                                                                                                  |
+| Neon Campus        | Epic / 3,500        | A school club per champion with its kit; something on it lights up, a confetti dash trail                                                                                                                                                                                                                |
+| Hero Squad         | Epic / 3,500        | An original hero per champion with its own powers on show; a glowing chest emblem, lit gear, a star dash trail                                                                                                                                                                                           |
+| Hồn Việt           | Legendary / 5,500   | A figure of Vietnamese heritage per champion in full costume with props of its story; glowing embroidery and lanterns, a drum landing, a lantern victory, a motif per champion and a petal trail                                                                                                         |
+| Wa no Kokoro       | Legendary / 5,500   | A figure of Japanese heritage per champion in full costume with props of its story; glowing lanterns, bells and embroidery, a lantern-ring landing, a hanabi victory, a motif per champion and a sakura trail                                                                                            |
+| Arirang            | Legendary / 5,500   | A figure of Korean heritage per champion in hanbok with props of its story; a glowing norigae, lanterns and props, a bojagi landing, a sangmo-ribbon victory, a motif per champion and a five-colour trail                                                                                               |
+| Hua Yun            | Legendary / 5,500   | A figure of Chinese heritage per champion in full costume with props of its story; a glowing Chinese knot, lanterns and props, a paper-cut landing, a silk-dragon victory, a motif per champion and a red-and-gold trail                                                                                 |
+| Alma Mexicana      | Legendary / 5,500   | A figure of Mexican heritage per champion in full costume with props of its story; glowing embroidery, papel picado and marigolds, a marigold landing, a papel-picado victory, a motif per champion and a marigold trail                                                                                 |
+| Rainy Day          | Rare / 1,500        | A raincoat per champion and its own way of keeping dry (sou'wester, bucket hat, frog hat, duck cap, an umbrella worn as a hat or resting on the shoulder, a lotus leaf, a toadstool); nothing lit, a raindrop dash trail                                                                                 |
+| Grand Prix         | Epic / 3,500        | A driver per champion in its team's racing suit (a stripe, a checkered shoulder band) with a number board whose digits light up, and its own headwear (open-face helmet with the visor up, aviator goggles, a team cap, a pit-wall headset); the champion keeps its own colours; a tyre-smoke dash trail |
+| Starlight Idol     | Epic / 3,500        | A stage act per champion (rock frontman, disco dancer, crystal soprano, DJ...) in sequins and rhinestones; brooches, marquee bulbs, a mirror ball and stage lights glow, a pink and gold star dash trail                                                                                                 |
 
 ## Line weight
 
@@ -38,11 +38,11 @@ light (Duskveil's void face, Shadopus's visor, Pyranda's mask, Coilemur's
 white face). Never set `accent` or `dark` to an unrelated pastel: champions
 draw anatomy with them.
 
-| Collection | Body | Costume fabric |
-| --- | --- | --- |
-| Wayfarer | Honey and russet | Field green, cream |
-| Moonlit Tea | Blossom pink | Indigo silk (matcha on bulky champions) |
-| Astral Court | Midnight indigo | Near-black velvet, gold trim, pale-blue glow |
+| Collection         | Body                                        | Costume fabric                                    |
+| ------------------ | ------------------------------------------- | ------------------------------------------------- |
+| Wayfarer           | Honey and russet                            | Field green, cream                                |
+| Moonlit Tea        | Blossom pink                                | Indigo silk (matcha on bulky champions)           |
+| Astral Court       | Midnight indigo                             | Near-black velvet, gold trim, pale-blue glow      |
 | Abyssal Expedition | A deep-water hue per diver (`ABYSSAL_TEAM`) | Pressure suit, aqua glow, the diver's team colour |
 
 Rare coats replace the default scarf or towel, as Epic suits do.
@@ -122,26 +122,26 @@ champion itself; the tier shows at the feet (the aura below).
 
 The Abyssal Expedition Epics keep the small glint every Epic has.
 
-| Champion | Nova Vanguard motif |
-| --- | --- |
-| Voltkit | Pulse chevrons climbing above |
-| Cindrake | Solar halo behind the head |
-| Tidefin | Riptide crescent |
-| Auralynx | Prism hex panels |
-| Lumoth | Lumen beacon orbs |
-| Mystowl | Living star chart |
-| Terradon | Hex bulwark ring |
-| Duskveil | Echo waves |
-| Coilemur | Flux rings |
-| Pyranda | Medic cross |
-| Glacelle | Frost lattice |
-| Halcyra | Gale vortex |
-| Sunbara | Rising dawn |
-| Astrabun | Comet |
-| Wombolder | Quake pulse |
-| Shadopus | Oracle eye |
-| Pangrove | Briar circle |
-| Mossloth | Cloud cushions |
+| Champion  | Nova Vanguard motif           |
+| --------- | ----------------------------- |
+| Voltkit   | Pulse chevrons climbing above |
+| Cindrake  | Solar halo behind the head    |
+| Tidefin   | Riptide crescent              |
+| Auralynx  | Prism hex panels              |
+| Lumoth    | Lumen beacon orbs             |
+| Mystowl   | Living star chart             |
+| Terradon  | Hex bulwark ring              |
+| Duskveil  | Echo waves                    |
+| Coilemur  | Flux rings                    |
+| Pyranda   | Medic cross                   |
+| Glacelle  | Frost lattice                 |
+| Halcyra   | Gale vortex                   |
+| Sunbara   | Rising dawn                   |
+| Astrabun  | Comet                         |
+| Wombolder | Quake pulse                   |
+| Shadopus  | Oracle eye                    |
+| Pangrove  | Briar circle                  |
+| Mossloth  | Cloud cushions                |
 
 They draw on the rig's two Graphics layers, beside, behind, above the head or
 on the ground, never over the face. Sizes come from the rig's head top and
@@ -193,26 +193,26 @@ Each captain has its own motif, summoned by its ultimate, and all of them land w
 anchor that drops beside them and bites the ground, and win with a treasure
 chest that springs open behind them, doubloons flying up off the face.
 
-| Champion | Captain | Signature |
-| --- | --- | --- |
-| Voltkit | Storm Corsair | Storm compass, needle crackling |
-| Cindrake | Cinder Buccaneer | Swinging ship lantern |
-| Tidefin | Tide Admiral | Ship's wheel turning behind |
-| Auralynx | Prism Navigator | Spyglass catching the light |
-| Lumoth | Lantern Lookout | Glowing message in a bottle |
-| Mystowl | Chart Quartermaster | Treasure map with a pulsing X |
-| Terradon | Ironhull Captain | Swinging anchor |
-| Duskveil | Ghost Ship Wisp | Rippling ghost flag |
-| Coilemur | Rigging Runner | Rope lasso overhead |
-| Pyranda | Spice Raider | Doubloons |
-| Glacelle | Frost Privateer | Billowing sail |
-| Halcyra | Crow's Nest Ace | Seagull wingman |
-| Sunbara | Sunset Skipper | Shoulder parrot |
-| Astrabun | Moonsail Bosun | Tiny moon galleon |
-| Wombolder | Anchor Warden | Deck cannon smoke |
-| Shadopus | Kraken Captain | Kraken tentacle |
-| Pangrove | Jungle Corsair | Ringing ship's bell |
-| Mossloth | Hammock Pirate | Swaying hammock |
+| Champion  | Captain             | Signature                       |
+| --------- | ------------------- | ------------------------------- |
+| Voltkit   | Storm Corsair       | Storm compass, needle crackling |
+| Cindrake  | Cinder Buccaneer    | Swinging ship lantern           |
+| Tidefin   | Tide Admiral        | Ship's wheel turning behind     |
+| Auralynx  | Prism Navigator     | Spyglass catching the light     |
+| Lumoth    | Lantern Lookout     | Glowing message in a bottle     |
+| Mystowl   | Chart Quartermaster | Treasure map with a pulsing X   |
+| Terradon  | Ironhull Captain    | Swinging anchor                 |
+| Duskveil  | Ghost Ship Wisp     | Rippling ghost flag             |
+| Coilemur  | Rigging Runner      | Rope lasso overhead             |
+| Pyranda   | Spice Raider        | Doubloons                       |
+| Glacelle  | Frost Privateer     | Billowing sail                  |
+| Halcyra   | Crow's Nest Ace     | Seagull wingman                 |
+| Sunbara   | Sunset Skipper      | Shoulder parrot                 |
+| Astrabun  | Moonsail Bosun      | Tiny moon galleon               |
+| Wombolder | Anchor Warden       | Deck cannon smoke               |
+| Shadopus  | Kraken Captain      | Kraken tentacle                 |
+| Pangrove  | Jungle Corsair      | Ringing ship's bell             |
+| Mossloth  | Hammock Pirate      | Swaying hammock                 |
 
 Migration `20261118120000_sky_pirates.sql` adds the 18 skins and their set.
 
@@ -224,26 +224,26 @@ with its own costume and accessories (`modern-designs.ts` for five of them,
 `modern-viet.ts` for the rest), and a body colour of its own (see Body
 colours below).
 
-| Champion | Skin | Figure and what glows |
-| --- | --- | --- |
-| Voltkit | Đèn Ông Sao | Trung Thu: áo bà ba, a star lantern on a pole (candle glow) |
-| Cindrake | Thánh Gióng | Iron armour scales, its flame crest kept, a golden bamboo stalk with lit nodes |
-| Tidefin | Hoa Đăng | Áo dài with carp-scale embroidery, nón lá crowned by a lotus lamp |
-| Auralynx | Võ Sư Vovinam | Blue võ phục, glowing belt knot and tails, red headband |
-| Lumoth | Đèn Lồng Hội An | Yellow áo dài with lantern embroidery, a silk lantern on each antenna |
-| Mystowl | Liền Chị Quan Họ | Nón quai thao with shimmering tassels, yếm with gold embroidery, áo tứ thân |
-| Terradon | Kim Quy | Áo dài for men with a Đông Sơn drum sun, khăn đóng, the returned sword glowing |
-| Duskveil | Đèn Kéo Quân | Áo the of dark gauze, a revolving lantern whose panes light in turn |
-| Coilemur | Nghệ Nhân Đàn Bầu | Brown áo the, the monochord on the back with a humming lit string |
-| Pyranda | Hạt Dẻ Phố Cổ | Khăn mỏ quạ, a shoulder pole with baskets of chestnuts glowing like embers |
-| Glacelle | Sương Sa Pa | Indigo H'Mông blouse with embroidered bands, a silver neck ring that shines |
-| Halcyra | Chim Lạc Đông Sơn | A crown of Lạc-bird feathers lit at the tips, a bronze drum-sun breastplate |
-| Sunbara | Xuân Hoa Mai | Red áo dài with twinkling hoa mai, khăn vấn, the yuzu kept as a Tết quất |
-| Astrabun | Thỏ Ngọc Cung Trăng | White áo dài with moon and clouds, a full moon glowing behind the head, a mooncake |
-| Wombolder | Mùa Lúa Chín | Áo nâu, a gùi of ripe rice whose grains twinkle |
-| Shadopus | Tướng Hát Bội | Pheasant plumes, four command flags with lit borders |
-| Pangrove | Đầm Sen Đồng Tháp | Pink áo bà ba, a lotus leaf worn as a hat with a glowing bud |
-| Mossloth | Ông Đồ | Black áo the, round spectacles, a calligraphy scroll whose ink glows |
+| Champion  | Skin                | Figure and what glows                                                              |
+| --------- | ------------------- | ---------------------------------------------------------------------------------- |
+| Voltkit   | Đèn Ông Sao         | Trung Thu: áo bà ba, a star lantern on a pole (candle glow)                        |
+| Cindrake  | Thánh Gióng         | Iron armour scales, its flame crest kept, a golden bamboo stalk with lit nodes     |
+| Tidefin   | Hoa Đăng            | Áo dài with carp-scale embroidery, nón lá crowned by a lotus lamp                  |
+| Auralynx  | Võ Sư Vovinam       | Blue võ phục, glowing belt knot and tails, red headband                            |
+| Lumoth    | Đèn Lồng Hội An     | Yellow áo dài with lantern embroidery, a silk lantern on each antenna              |
+| Mystowl   | Liền Chị Quan Họ    | Nón quai thao with shimmering tassels, yếm with gold embroidery, áo tứ thân        |
+| Terradon  | Kim Quy             | Áo dài for men with a Đông Sơn drum sun, khăn đóng, the returned sword glowing     |
+| Duskveil  | Đèn Kéo Quân        | Áo the of dark gauze, a revolving lantern whose panes light in turn                |
+| Coilemur  | Nghệ Nhân Đàn Bầu   | Brown áo the, the monochord on the back with a humming lit string                  |
+| Pyranda   | Hạt Dẻ Phố Cổ       | Khăn mỏ quạ, a shoulder pole with baskets of chestnuts glowing like embers         |
+| Glacelle  | Sương Sa Pa         | Indigo H'Mông blouse with embroidered bands, a silver neck ring that shines        |
+| Halcyra   | Chim Lạc Đông Sơn   | A crown of Lạc-bird feathers lit at the tips, a bronze drum-sun breastplate        |
+| Sunbara   | Xuân Hoa Mai        | Red áo dài with twinkling hoa mai, khăn vấn, the yuzu kept as a Tết quất           |
+| Astrabun  | Thỏ Ngọc Cung Trăng | White áo dài with moon and clouds, a full moon glowing behind the head, a mooncake |
+| Wombolder | Mùa Lúa Chín        | Áo nâu, a gùi of ripe rice whose grains twinkle                                    |
+| Shadopus  | Tướng Hát Bội       | Pheasant plumes, four command flags with lit borders                               |
+| Pangrove  | Đầm Sen Đồng Tháp   | Pink áo bà ba, a lotus leaf worn as a hat with a glowing bud                       |
+| Mossloth  | Ông Đồ              | Black áo the, round spectacles, a calligraphy scroll whose ink glows               |
 
 As a Legendary some champions trade their own prop for one of their story (`modern-viet-legend.ts`): Astrabun's mallet becomes a Trung Thu
 rabbit lantern on a bamboo rod (its head repainted, a lantern drawn over it),
@@ -269,10 +269,10 @@ pieces below). The signature effects (`epic-signature-fx.ts`, table `viet`):
   ripe rice, the general's flags, a lotus pond, a calligraphy stroke).
 - Moving: a trail of petals at the feet; idle, a soft gold glint at the
   collar and, with the ambient budget, a petal now and then. Names are
-Vietnamese: the display face loads its Vietnamese letters
-(`barlow-condensed-vietnamese-*.woff2`), and one-line names leave room in
-their clip for marks above and below. Migration
-`20261118140000_hon_viet.sql` adds the skins and their set.
+  Vietnamese: the display face loads its Vietnamese letters
+  (`barlow-condensed-vietnamese-*.woff2`), and one-line names leave room in
+  their clip for marks above and below. Migration
+  `20261118140000_hon_viet.sql` adds the skins and their set.
 
 ## Legendary: Wa no Kokoro
 
@@ -289,26 +289,26 @@ carry Latin letters (and Vietnamese) but no kana or kanji, which would fall
 back to the phone's own font, with Chinese letter forms on a device set to
 English. Romaji reads in Poster's own type in every language.
 
-| Champion | Skin | Figure and what glows |
-| --- | --- | --- |
-| Voltkit | Raiju | The thunder beast of folklore: storm-indigo haori with a running lightning fret, a storm-cloud headband with a bolt, a thunder-orb on its cord |
-| Cindrake | Wadaiko | Taiko drummer: indigo happi coat with a vermilion front band and wave hem, white hachimaki, its flame crest kept, a shime-daiko at the hip whose skin glows, bachi crossed on the back |
-| Tidefin | Koinobori | A carp streamer worn as a hat (gold mouth ring, a lit eye, scales, a fluttering tail), a koi-scale apron, a pinwheel (yaguruma) on a pole |
-| Auralynx | Maneki Neko | The beckoning lucky cat: a red bib, a gold bell under the collar's plum blossom, a gold koban coin, a red ribbon bow |
-| Lumoth | Hotaru | A summer night: navy yukata with blinking fireflies and reeds, an uchiwa fan over the shoulder, a firefly kanzashi |
-| Mystowl | Tanabata | The star festival: a kimono with the Milky Way lit in a run, a bamboo branch of wish strips (tanzaku), a star kanzashi with dangling beads |
-| Terradon | Yoroi Musha | Lamellar armour laced in vermilion, shoulder plates, a kabuto with a gold crescent crest, the agemaki knot on the back |
-| Duskveil | Chochin Obake | The friendly lantern ghost: paper ribs on its hood, a haori with flickering ghost-fire wisps, its lantern a red chochin with a wink and a tongue |
-| Coilemur | Karakuri | An Edo automaton: bamboo-green haori over a striped hakama, gear buttons lit in a run, a gear cap, a glowing wind-up key in the back |
-| Pyranda | Taiyaki | The festival-stall cook: a knotted tenugui, an indigo apron with a taiyaki on it, a fresh steaming taiyaki in hand for its chestnut |
-| Glacelle | Yukihime | The snow princess: a white furisode with twinkling snow rings (yukiwa), an ice-blue obi bow, camellia kanzashi with silver drops |
-| Halcyra | Kyudoka | Kyudo archer: white top, indigo hakama, black chest guard, the tall asymmetric yumi with a lit string, a quiver of fletched arrows |
-| Sunbara | Yuzu Onsen | A hot-spring soak: a folded towel with a glowing yuzu on top, a striped bath yukata, a wooden pail steaming in light |
-| Astrabun | Tsukimi Usagi | Moon viewing: a susuki-print kimono, the harvest moon glowing behind the ears, moon-viewing dango, its mallet a wooden kine for mochi |
-| Wombolder | Daruma | The lucky roly-poly: a round crimson hood framing the face, gold cloud swirls on the chest lit from within |
-| Shadopus | Shinobi | A ninja: dusk-indigo garb, a hood with a steel brow plate, a shuriken at the belt whose points flash |
-| Pangrove | Hanami | A cherry-blossom picnic: a sakura kimono with twinkling petals, a blossoming branch kanzashi, a red wagasa parasol |
-| Mossloth | Matcha Sensei | A tea master: moss-green haori over a hemp-leaf hakama, a chawan of frothy matcha steaming in light, a bamboo whisk at the obi |
+| Champion  | Skin          | Figure and what glows                                                                                                                                                                  |
+| --------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Voltkit   | Raiju         | The thunder beast of folklore: storm-indigo haori with a running lightning fret, a storm-cloud headband with a bolt, a thunder-orb on its cord                                         |
+| Cindrake  | Wadaiko       | Taiko drummer: indigo happi coat with a vermilion front band and wave hem, white hachimaki, its flame crest kept, a shime-daiko at the hip whose skin glows, bachi crossed on the back |
+| Tidefin   | Koinobori     | A carp streamer worn as a hat (gold mouth ring, a lit eye, scales, a fluttering tail), a koi-scale apron, a pinwheel (yaguruma) on a pole                                              |
+| Auralynx  | Maneki Neko   | The beckoning lucky cat: a red bib, a gold bell under the collar's plum blossom, a gold koban coin, a red ribbon bow                                                                   |
+| Lumoth    | Hotaru        | A summer night: navy yukata with blinking fireflies and reeds, an uchiwa fan over the shoulder, a firefly kanzashi                                                                     |
+| Mystowl   | Tanabata      | The star festival: a kimono with the Milky Way lit in a run, a bamboo branch of wish strips (tanzaku), a star kanzashi with dangling beads                                             |
+| Terradon  | Yoroi Musha   | Lamellar armour laced in vermilion, shoulder plates, a kabuto with a gold crescent crest, the agemaki knot on the back                                                                 |
+| Duskveil  | Chochin Obake | The friendly lantern ghost: paper ribs on its hood, a haori with flickering ghost-fire wisps, its lantern a red chochin with a wink and a tongue                                       |
+| Coilemur  | Karakuri      | An Edo automaton: bamboo-green haori over a striped hakama, gear buttons lit in a run, a gear cap, a glowing wind-up key in the back                                                   |
+| Pyranda   | Taiyaki       | The festival-stall cook: a knotted tenugui, an indigo apron with a taiyaki on it, a fresh steaming taiyaki in hand for its chestnut                                                    |
+| Glacelle  | Yukihime      | The snow princess: a white furisode with twinkling snow rings (yukiwa), an ice-blue obi bow, camellia kanzashi with silver drops                                                       |
+| Halcyra   | Kyudoka       | Kyudo archer: white top, indigo hakama, black chest guard, the tall asymmetric yumi with a lit string, a quiver of fletched arrows                                                     |
+| Sunbara   | Yuzu Onsen    | A hot-spring soak: a folded towel with a glowing yuzu on top, a striped bath yukata, a wooden pail steaming in light                                                                   |
+| Astrabun  | Tsukimi Usagi | Moon viewing: a susuki-print kimono, the harvest moon glowing behind the ears, moon-viewing dango, its mallet a wooden kine for mochi                                                  |
+| Wombolder | Daruma        | The lucky roly-poly: a round crimson hood framing the face, gold cloud swirls on the chest lit from within                                                                             |
+| Shadopus  | Shinobi       | A ninja: dusk-indigo garb, a hood with a steel brow plate, a shuriken at the belt whose points flash                                                                                   |
+| Pangrove  | Hanami        | A cherry-blossom picnic: a sakura kimono with twinkling petals, a blossoming branch kanzashi, a red wagasa parasol                                                                     |
+| Mossloth  | Matcha Sensei | A tea master: moss-green haori over a hemp-leaf hakama, a chawan of frothy matcha steaming in light, a bamboo whisk at the obi                                                         |
 
 Kimono close left over right, as they are worn by the living. No flags, no
 rising-sun rays, no house crests (mon), no shrine or temple objects and no
@@ -343,26 +343,26 @@ figure of its own in `modern-han.ts`, with a body colour of its own
 are in Revised Romanization, which has no diacritics, so Poster's own faces
 draw them in every language; hangul would fall back to the phone's font.
 
-| Champion | Skin | Figure and what glows |
-| --- | --- | --- |
-| Voltkit | Sangmo | A farmers' band dancer: white hanbok with crossed sashes in red, blue and yellow, a gong at the hip, the sangmo hat whose ribbon whirls in a loop of light |
-| Cindrake | Hwarang | A flower youth of Silla: crimson durumagi over jade, a gold belt with leaf dangles that flicker, a flower in the hair; its flame crest kept |
-| Tidefin | Haenyeo | A Jeju sea diver: black diving suit with white trim, goggles pushed up, an orange float (tewak) and net on a pole, a shell that glows |
-| Auralynx | Taekwondo | White dobok with a black V collar, a black belt whose knot glows, a red headband with flying tails |
-| Lumoth | Cheongsa Chorong | Blue-and-red silk lanterns lit on its antennae, a jade jeogori over a blue chima, gold cloud scrolls |
-| Mystowl | Seonbi | A Joseon scholar: jade dopo, a black gat with its bead string, a scroll whose ink line glows |
-| Terradon | Dol Hareubang | Jeju's stone grandfather: a robe of porous stone, a domed stone hat, moss that glows faintly |
-| Duskveil | Dokkaebi | The playful goblin: a horn on the hood, a striped vest, a studded club, its lantern turned to blue dokkaebi fire |
-| Coilemur | Talchum | A mask dancer: a smiling wooden mask pushed up on the head, long white dancing sleeves, a fringed red sash, wrist bells |
-| Pyranda | Gunbam | A winter roasted-chestnut seller: quilted vest, fluffy earmuffs, a paper bag of chestnuts glowing warm, its own chestnut kept |
-| Glacelle | Seollal | New year: saekdong rainbow sleeves, a pink chima, a jobawi cap, a lucky pouch that glows |
-| Halcyra | Pansori | The storytelling singer: pale-blue durumagi, a black gat, a plum-painted fan, the buk drum on the back |
-| Sunbara | Kimjang | The kimchi-making day: a headscarf, an apron, red rubber gloves, a napa cabbage whose leaves glow |
-| Astrabun | Buchaechum | The fan dancer: jade-and-red dangui, a floral crown with trembling jewels, its mallet a great peony fan |
-| Wombolder | Ssireum | The sand wrestler: shorts, red and blue satba sashes, a towel round the neck, a golden trophy charm |
-| Shadopus | Amhaengeosa | The secret royal inspector: a shabby scholar's robe, a battered gat, the brass horse token (mapae) flashing at the belt |
-| Pangrove | Hanok | The traditional house: a roof of tiles with upturned eaves as a hat, a robe with a paper lattice window glowing |
-| Mossloth | Onggi | The potter of fermenting jars: a clay-stained apron, a headband, an onggi jar on the back whose lid glows |
+| Champion  | Skin             | Figure and what glows                                                                                                                                      |
+| --------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Voltkit   | Sangmo           | A farmers' band dancer: white hanbok with crossed sashes in red, blue and yellow, a gong at the hip, the sangmo hat whose ribbon whirls in a loop of light |
+| Cindrake  | Hwarang          | A flower youth of Silla: crimson durumagi over jade, a gold belt with leaf dangles that flicker, a flower in the hair; its flame crest kept                |
+| Tidefin   | Haenyeo          | A Jeju sea diver: black diving suit with white trim, goggles pushed up, an orange float (tewak) and net on a pole, a shell that glows                      |
+| Auralynx  | Taekwondo        | White dobok with a black V collar, a black belt whose knot glows, a red headband with flying tails                                                         |
+| Lumoth    | Cheongsa Chorong | Blue-and-red silk lanterns lit on its antennae, a jade jeogori over a blue chima, gold cloud scrolls                                                       |
+| Mystowl   | Seonbi           | A Joseon scholar: jade dopo, a black gat with its bead string, a scroll whose ink line glows                                                               |
+| Terradon  | Dol Hareubang    | Jeju's stone grandfather: a robe of porous stone, a domed stone hat, moss that glows faintly                                                               |
+| Duskveil  | Dokkaebi         | The playful goblin: a horn on the hood, a striped vest, a studded club, its lantern turned to blue dokkaebi fire                                           |
+| Coilemur  | Talchum          | A mask dancer: a smiling wooden mask pushed up on the head, long white dancing sleeves, a fringed red sash, wrist bells                                    |
+| Pyranda   | Gunbam           | A winter roasted-chestnut seller: quilted vest, fluffy earmuffs, a paper bag of chestnuts glowing warm, its own chestnut kept                              |
+| Glacelle  | Seollal          | New year: saekdong rainbow sleeves, a pink chima, a jobawi cap, a lucky pouch that glows                                                                   |
+| Halcyra   | Pansori          | The storytelling singer: pale-blue durumagi, a black gat, a plum-painted fan, the buk drum on the back                                                     |
+| Sunbara   | Kimjang          | The kimchi-making day: a headscarf, an apron, red rubber gloves, a napa cabbage whose leaves glow                                                          |
+| Astrabun  | Buchaechum       | The fan dancer: jade-and-red dangui, a floral crown with trembling jewels, its mallet a great peony fan                                                    |
+| Wombolder | Ssireum          | The sand wrestler: shorts, red and blue satba sashes, a towel round the neck, a golden trophy charm                                                        |
+| Shadopus  | Amhaengeosa      | The secret royal inspector: a shabby scholar's robe, a battered gat, the brass horse token (mapae) flashing at the belt                                    |
+| Pangrove  | Hanok            | The traditional house: a roof of tiles with upturned eaves as a hat, a robe with a paper lattice window glowing                                            |
+| Mossloth  | Onggi            | The potter of fermenting jars: a clay-stained apron, a headband, an onggi jar on the back whose lid glows                                                  |
 
 No flags, national emblems, national flower or written words, and nothing
 from shamanist shrines: every mark is a pattern (saekdong, cloud scrolls,
@@ -390,26 +390,26 @@ its own (`HUA_YUN_TINTS`, at least 26 ΔE from the champion's other
 bodies). Names are in pinyin without tone marks, so Poster's own faces draw
 them in every language.
 
-| Champion | Skin | Figure and what glows |
-| --- | --- | --- |
-| Voltkit | Bianpao | New-year firecrackers: a red jacket with gold coins, a string of firecrackers in its paw whose fuses spark in a run, a cap with a sparking fuse |
-| Cindrake | Wu Long | A dragon dancer: a gold tunic in dragon scales with a red sash, the dragon's pearl on a pole that glows; its flame crest kept |
-| Tidefin | Longzhou | A dragon-boat paddler: a river-blue vest with a wave hem, a red headband, its fin-blade turned into a paddle with a painted dragon eye |
-| Auralynx | Taiji | A tai chi master: white silk with ink cuffs and frog knots, a red fan, a hairpin whose light-and-dark disc glows |
-| Lumoth | Yuanxiao | The Lantern Festival: an orange jacket with plum blossoms, a red lantern lit on each antenna, a bowl of tangyuan |
-| Mystowl | Jingju | A Peking opera heroine: a crimson robe with white water sleeves, a phoenix crown with trembling jewelled pom-poms, two pheasant plumes |
-| Terradon | Bingmayong | A terracotta warrior: clay armour of small plates whose old paint glows, a topknot tied with a band |
-| Duskveil | Piying | A shadow puppeteer: an indigo jacket, a leather puppet lit through its cut-outs, its lantern turned into the oil lamp behind the screen |
-| Coilemur | Xingshi | A lion dancer: a gold tunic with fur trim, the lion's head on the head-top with blinking eyes and a horn, an embroidered ball |
-| Pyranda | Tanghulu | A candied-hawthorn seller: a padded jacket, a straw stand of skewers on a pole, a glazed skewer in hand for its chestnut |
-| Glacelle | Bingdeng | A Harbin ice lantern: panels like cut ice lit in soft colours, a fur collar, a crown of icicles |
-| Halcyra | Fengzheng | A kite flyer: a spring-green jacket, a swallow kite on its line with glowing wing tips |
-| Sunbara | Hongbao | A lucky new-year visitor: a red silk jacket with gold coins, its orange kept as a lucky tangerine, a red envelope whose gold seal glints |
-| Astrabun | Tuer Ye | Lord Rabbit, the Beijing moon-festival clay figure: gold armour on a red robe, a helmet with a red plume, its mallet a clay-red pestle |
-| Wombolder | Cuju | An ancient football player: a magenta court jacket, a headscarf, the feathered leather ball in its paw with lit stitches |
-| Shadopus | Xiake | A wandering swordsman of the wuxia tales: an ink-blue robe, a wide bamboo douli with a veil, a sword on the back with a jade tassel |
-| Pangrove | Caicha | A tea picker of the terraces: an amber jacket with a green apron, a basket of glowing new shoots, a cone hat |
-| Mossloth | Penjing | A bonsai master: a moss-green robe, a tiny potted pine whose needles glow, a soft scholar's cap |
+| Champion  | Skin       | Figure and what glows                                                                                                                           |
+| --------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Voltkit   | Bianpao    | New-year firecrackers: a red jacket with gold coins, a string of firecrackers in its paw whose fuses spark in a run, a cap with a sparking fuse |
+| Cindrake  | Wu Long    | A dragon dancer: a gold tunic in dragon scales with a red sash, the dragon's pearl on a pole that glows; its flame crest kept                   |
+| Tidefin   | Longzhou   | A dragon-boat paddler: a river-blue vest with a wave hem, a red headband, its fin-blade turned into a paddle with a painted dragon eye          |
+| Auralynx  | Taiji      | A tai chi master: white silk with ink cuffs and frog knots, a red fan, a hairpin whose light-and-dark disc glows                                |
+| Lumoth    | Yuanxiao   | The Lantern Festival: an orange jacket with plum blossoms, a red lantern lit on each antenna, a bowl of tangyuan                                |
+| Mystowl   | Jingju     | A Peking opera heroine: a crimson robe with white water sleeves, a phoenix crown with trembling jewelled pom-poms, two pheasant plumes          |
+| Terradon  | Bingmayong | A terracotta warrior: clay armour of small plates whose old paint glows, a topknot tied with a band                                             |
+| Duskveil  | Piying     | A shadow puppeteer: an indigo jacket, a leather puppet lit through its cut-outs, its lantern turned into the oil lamp behind the screen         |
+| Coilemur  | Xingshi    | A lion dancer: a gold tunic with fur trim, the lion's head on the head-top with blinking eyes and a horn, an embroidered ball                   |
+| Pyranda   | Tanghulu   | A candied-hawthorn seller: a padded jacket, a straw stand of skewers on a pole, a glazed skewer in hand for its chestnut                        |
+| Glacelle  | Bingdeng   | A Harbin ice lantern: panels like cut ice lit in soft colours, a fur collar, a crown of icicles                                                 |
+| Halcyra   | Fengzheng  | A kite flyer: a spring-green jacket, a swallow kite on its line with glowing wing tips                                                          |
+| Sunbara   | Hongbao    | A lucky new-year visitor: a red silk jacket with gold coins, its orange kept as a lucky tangerine, a red envelope whose gold seal glints        |
+| Astrabun  | Tuer Ye    | Lord Rabbit, the Beijing moon-festival clay figure: gold armour on a red robe, a helmet with a red plume, its mallet a clay-red pestle          |
+| Wombolder | Cuju       | An ancient football player: a magenta court jacket, a headscarf, the feathered leather ball in its paw with lit stitches                        |
+| Shadopus  | Xiake      | A wandering swordsman of the wuxia tales: an ink-blue robe, a wide bamboo douli with a veil, a sword on the back with a jade tassel             |
+| Pangrove  | Caicha     | A tea picker of the terraces: an amber jacket with a green apron, a basket of glowing new shoots, a cone hat                                    |
+| Mossloth  | Penjing    | A bonsai master: a moss-green robe, a tiny potted pine whose needles glow, a soft scholar's cap                                                 |
 
 No flags, state emblems, political figures or symbols, nothing about
 borders, no religious figures or objects, and no written characters: every
@@ -437,26 +437,26 @@ the champion's other bodies; Pangrove's nopal is prickly-pear purple, as
 every green was already one of its bodies). Names are in Spanish; Anton and
 Archivo carry its accents (Lotería, Folklórico, Piñata).
 
-| Champion | Skin | Figure and what glows |
-| --- | --- | --- |
-| Voltkit | Cohetero | A fiesta fireworks maker: a striped shirt, a bandana, a castillo pinwheel on a pole throwing sparks |
-| Cindrake | Alebrije | The painted spirit creature of Oaxaca: dots and zigzags in every colour lit in turn; its flame crest kept |
-| Tidefin | Xochimilco | The axolotl of the canals: an embroidered huipil, a crown of flowers like a trajinera's arch |
-| Auralynx | Mariachi | A black charro suit with silver buttons glinting in a run, a red bow, a violin on the back, an embroidered sombrero de charro |
-| Lumoth | Monarca | The monarch butterfly of Michoacán: monarchs that flutter in the hair, glowing spots on its wings, a huipil |
-| Mystowl | Lotería | The card-game caller: a rebozo with a fringe, a fan of picture cards that glow, papel picado in the hair |
-| Terradon | Talavera | A Puebla potter: blue-and-white tiles that light in a run, a painted plate on the chest, a head scarf |
-| Duskveil | Catrina | The elegant lady of the Day of the Dead parade: a gown with a lace collar, a wide hat heaped with glowing marigolds and a plume, its lantern a basket of marigolds |
-| Coilemur | Luchador | A masked wrestler: a sparkly cape, a championship belt that glows, a mask with flames round its edge worn above the eyes |
-| Pyranda | Elotero | A street-corn seller: a checked shirt and apron, a cart bell, a cap, an elote dusted with chile for its chestnut |
-| Glacelle | Paletero | An ice-pop seller: a white jacket, a striped cap, a fan of paletas in every flavour on a pole |
-| Halcyra | Folklórico | A folk dancer: a blouse with embroidered flowers, a wide skirt in bands of colour with lit hem ribbons, a crown of flowers and ribbons |
-| Sunbara | Panadero | A baker of pan dulce: a baker's jacket and apron, a concha on the head for its orange, a tray of bread on the back |
-| Astrabun | Piñata | A party shirt in tissue-paper frills, a star piñata on the head, its mallet a striped piñata stick with ribbons |
-| Wombolder | Olmeca | A colossal Olmec head: a basalt helmet with carved bands and ear spools of glowing jade |
-| Shadopus | Marimba | A marimba player: a guayabera, marimba bars that light as if struck, a straw hat with a red ribbon |
-| Pangrove | Nopal | The prickly-pear cactus: a green huipil with spine stitching, a crown of pads with glowing pink tunas and a flower |
-| Mossloth | Chinampa | A gardener of the floating gardens: a basket of flowers on the back, marigolds in the hair, seedlings that glow as they grow |
+| Champion  | Skin       | Figure and what glows                                                                                                                                              |
+| --------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Voltkit   | Cohetero   | A fiesta fireworks maker: a striped shirt, a bandana, a castillo pinwheel on a pole throwing sparks                                                                |
+| Cindrake  | Alebrije   | The painted spirit creature of Oaxaca: dots and zigzags in every colour lit in turn; its flame crest kept                                                          |
+| Tidefin   | Xochimilco | The axolotl of the canals: an embroidered huipil, a crown of flowers like a trajinera's arch                                                                       |
+| Auralynx  | Mariachi   | A black charro suit with silver buttons glinting in a run, a red bow, a violin on the back, an embroidered sombrero de charro                                      |
+| Lumoth    | Monarca    | The monarch butterfly of Michoacán: monarchs that flutter in the hair, glowing spots on its wings, a huipil                                                        |
+| Mystowl   | Lotería    | The card-game caller: a rebozo with a fringe, a fan of picture cards that glow, papel picado in the hair                                                           |
+| Terradon  | Talavera   | A Puebla potter: blue-and-white tiles that light in a run, a painted plate on the chest, a head scarf                                                              |
+| Duskveil  | Catrina    | The elegant lady of the Day of the Dead parade: a gown with a lace collar, a wide hat heaped with glowing marigolds and a plume, its lantern a basket of marigolds |
+| Coilemur  | Luchador   | A masked wrestler: a sparkly cape, a championship belt that glows, a mask with flames round its edge worn above the eyes                                           |
+| Pyranda   | Elotero    | A street-corn seller: a checked shirt and apron, a cart bell, a cap, an elote dusted with chile for its chestnut                                                   |
+| Glacelle  | Paletero   | An ice-pop seller: a white jacket, a striped cap, a fan of paletas in every flavour on a pole                                                                      |
+| Halcyra   | Folklórico | A folk dancer: a blouse with embroidered flowers, a wide skirt in bands of colour with lit hem ribbons, a crown of flowers and ribbons                             |
+| Sunbara   | Panadero   | A baker of pan dulce: a baker's jacket and apron, a concha on the head for its orange, a tray of bread on the back                                                 |
+| Astrabun  | Piñata     | A party shirt in tissue-paper frills, a star piñata on the head, its mallet a striped piñata stick with ribbons                                                    |
+| Wombolder | Olmeca     | A colossal Olmec head: a basalt helmet with carved bands and ear spools of glowing jade                                                                            |
+| Shadopus  | Marimba    | A marimba player: a guayabera, marimba bars that light as if struck, a straw hat with a red ribbon                                                                 |
+| Pangrove  | Nopal      | The prickly-pear cactus: a green huipil with spine stitching, a crown of pads with glowing pink tunas and a flower                                                 |
+| Mossloth  | Chinampa   | A gardener of the floating gardens: a basket of flowers on the back, marigolds in the hair, seedlings that glow as they grow                                       |
 
 No flags, no eagle-and-serpent emblem, no religious images, no skulls
 painted on faces and no written words. No "sleepy man under a sombrero":
@@ -480,26 +480,26 @@ emblem on a white diamond plate and a lit belt buckle. Each hero shows its
 own power (`modern-designs.ts` for five of them, `modern-hero.ts` for the
 rest). Every name and mark is original; nothing borrows a published hero's.
 
-| Champion | Hero | Its own power, and what glows |
-| --- | --- | --- |
-| Voltkit | Volt Streak | A winged visor; a lightning bolt running down the suit |
-| Cindrake | Blaze Breaker | A vented collar with magma lit in a run; its flame crest kept as the hero's hair |
-| Tidefin | Tide Guardian | A fin-crested helm lit along its edge, a trident emblem, a belt of wave lights |
-| Auralynx | Prism Fist | Crystal pauldrons, a gem emblem and a crystal on the brow |
-| Lumoth | Lumina | A lantern-core emblem, a glittering sash, a star tiara between the antennae |
-| Mystowl | Third Eye | A star-lined high collar cape, a rune amulet, a circlet with a gem |
-| Terradon | Iron Bulwark | Stone pauldrons and chest plate with lava in the cracks, a horned helm |
-| Duskveil | Duskwatch | A dark cape lit along its edge, a crescent emblem |
-| Coilemur | Magnetail | A magnet emblem, coil stripes lit in a run, arc earpieces |
-| Pyranda | Chestnut Comet | Aviator goggles with lit lenses, a launcher on the back with an ember at its mouth |
-| Glacelle | Frost Sentinel | An ice crown whose spikes light in turn, a snowflake emblem, a frosted cape |
-| Halcyra | Skysight | A targeting lens with a lit crosshair, a wing emblem, a streaming scarf |
-| Sunbara | Solar Flare | The yuzu as a solar core ringed with running rays, a sun emblem, a short cape |
-| Astrabun | Moon Blink | A crescent moon between the ears, a belt of moon phases lit in turn |
-| Wombolder | Bulldozer | A hard-hat helmet with a headlamp, a belt of hazard stripes running in light |
-| Shadopus | Inkshade | An ink-drop emblem, a ninja headband with streaming tails, smoke pellets |
-| Pangrove | Leaf Ranger | Leaf armour, a crown of leaves with lit veins |
-| Mossloth | Chrono Keeper | A clock emblem whose hand sweeps in light, a pocket-watch chain, a gear halo |
+| Champion  | Hero           | Its own power, and what glows                                                      |
+| --------- | -------------- | ---------------------------------------------------------------------------------- |
+| Voltkit   | Volt Streak    | A winged visor; a lightning bolt running down the suit                             |
+| Cindrake  | Blaze Breaker  | A vented collar with magma lit in a run; its flame crest kept as the hero's hair   |
+| Tidefin   | Tide Guardian  | A fin-crested helm lit along its edge, a trident emblem, a belt of wave lights     |
+| Auralynx  | Prism Fist     | Crystal pauldrons, a gem emblem and a crystal on the brow                          |
+| Lumoth    | Lumina         | A lantern-core emblem, a glittering sash, a star tiara between the antennae        |
+| Mystowl   | Third Eye      | A star-lined high collar cape, a rune amulet, a circlet with a gem                 |
+| Terradon  | Iron Bulwark   | Stone pauldrons and chest plate with lava in the cracks, a horned helm             |
+| Duskveil  | Duskwatch      | A dark cape lit along its edge, a crescent emblem                                  |
+| Coilemur  | Magnetail      | A magnet emblem, coil stripes lit in a run, arc earpieces                          |
+| Pyranda   | Chestnut Comet | Aviator goggles with lit lenses, a launcher on the back with an ember at its mouth |
+| Glacelle  | Frost Sentinel | An ice crown whose spikes light in turn, a snowflake emblem, a frosted cape        |
+| Halcyra   | Skysight       | A targeting lens with a lit crosshair, a wing emblem, a streaming scarf            |
+| Sunbara   | Solar Flare    | The yuzu as a solar core ringed with running rays, a sun emblem, a short cape      |
+| Astrabun  | Moon Blink     | A crescent moon between the ears, a belt of moon phases lit in turn                |
+| Wombolder | Bulldozer      | A hard-hat helmet with a headlamp, a belt of hazard stripes running in light       |
+| Shadopus  | Inkshade       | An ink-drop emblem, a ninja headband with streaming tails, smoke pellets           |
+| Pangrove  | Leaf Ranger    | Leaf armour, a crown of leaves with lit veins                                      |
+| Mossloth  | Chrono Keeper  | A clock emblem whose hand sweeps in light, a pocket-watch chain, a gear halo       |
 
 A short star trail on a dash. Migration `20261118160000_hero_squad.sql` adds
 the skins and their set.
@@ -511,26 +511,26 @@ American popular culture at 5,500 coins (`STARS_STRIPES_SKINS` in
 is a figure of its own (`modern-designs.ts` for five of them,
 `modern-stars.ts` for the rest), with glowing pieces (lume layers):
 
-| Champion | Skin | Its motif on the ultimate |
-| --- | --- | --- |
-| Voltkit | Space Ranger | A rocket climbing behind |
-| Cindrake | Hot-Rod Racer | A checkered flag |
-| Tidefin | Malibu Surfer | A curling wave |
-| Auralynx | Jazz Cat | Notes rising from the saxophone |
-| Lumoth | Neon Diner | A neon milkshake sign |
-| Mystowl | Lady Liberty | The torch raised high |
-| Terradon | Sheriff | A sheriff's star turning on the ground |
-| Duskveil | Film Noir | A film reel |
-| Coilemur | Rodeo Rider | A lasso loop overhead |
-| Pyranda | Ace Pitcher | A fastball streaking round |
-| Glacelle | Aurora Alaska | Northern lights |
-| Halcyra | Barnstormer | A biplane looping with a smoke trail |
-| Sunbara | Fourth of July | A sparkler fountain |
-| Astrabun | Stage Magician | A fan of playing cards |
-| Wombolder | Linebacker | A spiral pass |
-| Shadopus | Times Square DJ | Equalizer bars |
-| Pangrove | Park Ranger | A ridge of pines round a campfire glow |
-| Mossloth | Woodstock Folk | A ring of flowers |
+| Champion  | Skin            | Its motif on the ultimate              |
+| --------- | --------------- | -------------------------------------- |
+| Voltkit   | Space Ranger    | A rocket climbing behind               |
+| Cindrake  | Hot-Rod Racer   | A checkered flag                       |
+| Tidefin   | Malibu Surfer   | A curling wave                         |
+| Auralynx  | Jazz Cat        | Notes rising from the saxophone        |
+| Lumoth    | Neon Diner      | A neon milkshake sign                  |
+| Mystowl   | Lady Liberty    | The torch raised high                  |
+| Terradon  | Sheriff         | A sheriff's star turning on the ground |
+| Duskveil  | Film Noir       | A film reel                            |
+| Coilemur  | Rodeo Rider     | A lasso loop overhead                  |
+| Pyranda   | Ace Pitcher     | A fastball streaking round             |
+| Glacelle  | Aurora Alaska   | Northern lights                        |
+| Halcyra   | Barnstormer     | A biplane looping with a smoke trail   |
+| Sunbara   | Fourth of July  | A sparkler fountain                    |
+| Astrabun  | Stage Magician  | A fan of playing cards                 |
+| Wombolder | Linebacker      | A spiral pass                          |
+| Shadopus  | Times Square DJ | Equalizer bars                         |
+| Pangrove  | Park Ranger     | A ridge of pines round a campfire glow |
+| Mossloth  | Woodstock Folk  | A ring of flowers                      |
 
 Landing: a pink terrazzo star with a gold rim lights up under the feet like
 one on the Walk of Fame while two spotlights sweep behind. Victory: three
@@ -545,26 +545,26 @@ One school at 3,500 coins (`NEON_CAMPUS_SKINS` in `shop.ts`,
 something that lights up (`modern-designs.ts` for five of them,
 `modern-campus.ts` for the rest).
 
-| Champion | Skin | Club, and what glows |
-| --- | --- | --- |
-| Voltkit | Game Club Ace | A hoodie with circuit traces lit in a run, a cat-ear LED headset |
-| Cindrake | Lab Prodigy | A lab coat, safety goggles, a bubbling flask; its flame crest kept |
-| Tidefin | Swim Team Star | A swim cap with goggles whose lenses glow, a track jacket and towel |
-| Auralynx | Council President | A blazer, an armband and a glowing council badge, a ribbon |
-| Lumoth | Photo Club Snap | A cardigan, a camera whose flash blinks |
-| Mystowl | Library Prefect | Round glasses that catch the light, an argyle vest, a prefect pin |
-| Terradon | Team Captain | A jersey with a lit number, a sweatband with a glowing stripe, a whistle |
-| Duskveil | Drama Club Lead | A velvet cape, a lit brooch of the two theatre masks, a beret |
-| Coilemur | Robotics Whiz | Overalls with a tool belt, a robot badge with blinking eyes, an antenna light |
-| Pyranda | Bake Club Chef | An apron and toque, a cupcake with a lit candle |
-| Glacelle | Choir Soloist | A choir robe and stole with music notes that twinkle |
-| Halcyra | Archery Ace | A chest guard, a quiver whose arrow tips glow, a sweatband |
-| Sunbara | Art Club Painter | A beret in place of the yuzu, a smock with glow-in-the-dark paint |
-| Astrabun | Stargazer | A navy pinafore with constellation pins lit in turn, a telescope |
-| Wombolder | Garden Club Keeper | Overalls, a straw hat, a seedling whose first leaves glow |
-| Shadopus | Mystery Club Sleuth | A deerstalker, a magnifying glass whose lens glints |
-| Pangrove | Band Drummer | A shako with a plume, a drum whose rim lights run round |
-| Mossloth | Nap Club Captain | Pyjamas, a nightcap with a glowing star pom, a sleep mask |
+| Champion  | Skin                | Club, and what glows                                                          |
+| --------- | ------------------- | ----------------------------------------------------------------------------- |
+| Voltkit   | Game Club Ace       | A hoodie with circuit traces lit in a run, a cat-ear LED headset              |
+| Cindrake  | Lab Prodigy         | A lab coat, safety goggles, a bubbling flask; its flame crest kept            |
+| Tidefin   | Swim Team Star      | A swim cap with goggles whose lenses glow, a track jacket and towel           |
+| Auralynx  | Council President   | A blazer, an armband and a glowing council badge, a ribbon                    |
+| Lumoth    | Photo Club Snap     | A cardigan, a camera whose flash blinks                                       |
+| Mystowl   | Library Prefect     | Round glasses that catch the light, an argyle vest, a prefect pin             |
+| Terradon  | Team Captain        | A jersey with a lit number, a sweatband with a glowing stripe, a whistle      |
+| Duskveil  | Drama Club Lead     | A velvet cape, a lit brooch of the two theatre masks, a beret                 |
+| Coilemur  | Robotics Whiz       | Overalls with a tool belt, a robot badge with blinking eyes, an antenna light |
+| Pyranda   | Bake Club Chef      | An apron and toque, a cupcake with a lit candle                               |
+| Glacelle  | Choir Soloist       | A choir robe and stole with music notes that twinkle                          |
+| Halcyra   | Archery Ace         | A chest guard, a quiver whose arrow tips glow, a sweatband                    |
+| Sunbara   | Art Club Painter    | A beret in place of the yuzu, a smock with glow-in-the-dark paint             |
+| Astrabun  | Stargazer           | A navy pinafore with constellation pins lit in turn, a telescope              |
+| Wombolder | Garden Club Keeper  | Overalls, a straw hat, a seedling whose first leaves glow                     |
+| Shadopus  | Mystery Club Sleuth | A deerstalker, a magnifying glass whose lens glints                           |
+| Pangrove  | Band Drummer        | A shako with a plume, a drum whose rim lights run round                       |
+| Mossloth  | Nap Club Captain    | Pyjamas, a nightcap with a glowing star pom, a sleep mask                     |
 
 A short confetti trail on a dash. Migration `20261118180000_neon_campus.sql`
 adds the skins and their set.
@@ -595,19 +595,19 @@ the gold rim and clasp, a two-tone body, a summoned motif).
   a palette and a pattern now wear a costume of their theme (`modern-kit.ts`,
   accessory `modern-kit`), keeping their colours, pattern, trail and detail:
 
-| Champion | Epic | Costume, and what lights up |
-| --- | --- | --- |
-| Voltkit | Neon Arcade | A synthwave bomber jacket with a ribbed neon collar; cyan piping and a pixel heart; a striped sunset over a neon grid on the back; its goggles kept |
-| Tidefin | Glacier | A faceted ice breastplate and crystal pauldrons; a tiara of three ice spikes whose points glint |
-| Auralynx | Stained Glass | A tabard of leaded glass round a rose window lit from behind; a pointed-arch window on the back; a rose medallion between the ears |
-| Lumoth | Aurora | A night-blue robe with curtains of northern light rippling across it, a shawl collar; a crescent hairpin with a twinkling star |
-| Mystowl | Clockwork | A burgundy waistcoat with gear buttons, shirt and cravat, a pocket watch whose face is lit; a little top hat with a brass gear |
-| Terradon | Geode | A stone breastplate split open on glowing amethyst, amethyst on the shoulders, a geode bursting from the shell; its sprout kept |
-| Duskveil | Candlelight | A sealing-wax capelet dripping cream wax, a brass brooch and a candle burning on the shoulder |
-| Coilemur | Tesla Coil | A gunmetal harness with circuit traces lit in a run and a coil node; a copper-wound tesla coil on the back whose crown glows and sparks |
-| Pyranda | Fireside Knit | A chunky cream and cocoa scarf with fringed tails, a knitted beanie with a pompom |
-| Glacelle | Deep Glow | A frilled jelly collar and a bell cape trailing tendrils, dotted with twinkling lights; a jellyfish hairpin |
-| Halcyra | Paper Crane | A crimson origami tabard with a paper obi and a crane folded on its back; a paper crane at the side of the head |
+| Champion | Epic          | Costume, and what lights up                                                                                                                         |
+| -------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Voltkit  | Neon Arcade   | A synthwave bomber jacket with a ribbed neon collar; cyan piping and a pixel heart; a striped sunset over a neon grid on the back; its goggles kept |
+| Tidefin  | Glacier       | A faceted ice breastplate and crystal pauldrons; a tiara of three ice spikes whose points glint                                                     |
+| Auralynx | Stained Glass | A tabard of leaded glass round a rose window lit from behind; a pointed-arch window on the back; a rose medallion between the ears                  |
+| Lumoth   | Aurora        | A night-blue robe with curtains of northern light rippling across it, a shawl collar; a crescent hairpin with a twinkling star                      |
+| Mystowl  | Clockwork     | A burgundy waistcoat with gear buttons, shirt and cravat, a pocket watch whose face is lit; a little top hat with a brass gear                      |
+| Terradon | Geode         | A stone breastplate split open on glowing amethyst, amethyst on the shoulders, a geode bursting from the shell; its sprout kept                     |
+| Duskveil | Candlelight   | A sealing-wax capelet dripping cream wax, a brass brooch and a candle burning on the shoulder                                                       |
+| Coilemur | Tesla Coil    | A gunmetal harness with circuit traces lit in a run and a coil node; a copper-wound tesla coil on the back whose crown glows and sparks             |
+| Pyranda  | Fireside Knit | A chunky cream and cocoa scarf with fringed tails, a knitted beanie with a pompom                                                                   |
+| Glacelle | Deep Glow     | A frilled jelly collar and a bell cape trailing tendrils, dotted with twinkling lights; a jellyfish hairpin                                         |
+| Halcyra  | Paper Crane   | A crimson origami tabard with a paper obi and a crane folded on its back; a paper crane at the side of the head                                     |
 
 - **A signature prop per Hero Squad and Neon Campus skin** (`epic-props.ts`),
   big enough to read at battle size and changing the outline, its lit part
@@ -616,26 +616,26 @@ the gold rim and clasp, a two-tone body, a summoned motif).
   the line of the back in profile (`onBack`),
   or on a shaft across the back with the head beside the face (`slung`):
 
-| Champion | Hero Squad prop | Neon Campus prop |
-| --- | --- | --- |
-| Voltkit | Lightning-bolt fins off the visor | An RGB gaming backpack, lit straps and side pockets |
-| Cindrake | A molten greatsword on the back | A great bubbling flask |
-| Tidefin | A golden trident, prongs lit | A striped swim ring round the waist |
-| Auralynx | Prism crystals rising off the back, beside the arms from the front | The school banner on a staff |
-| Lumoth | A lantern staff, a cold white flame in an iron frame | A big camera with a long lens, flash blinking |
-| Mystowl | A seer's staff with a crescent and star | A stack of books |
-| Terradon | A stone tower shield with lava cracks | The game ball |
-| Duskveil | Tattered night wings off the cape | A stage-red velvet cape with tassels |
-| Coilemur | A horseshoe magnet on the back, sparking | A robot buddy clipped at its side |
-| Pyranda | Twin chestnut boosters, nozzles burning | A strawberry layer cake, candle lit |
-| Glacelle | Wings of ice shards, fanning backward in profile | Its choir robe flaring into a bell |
-| Halcyra | A long red scarf streaming in the wind | A longbow on the back |
-| Sunbara | Tongues of fire at the cape's hem | A paint palette and brush, paint glowing |
-| Astrabun | A moon staff in place of its mallet | A brass telescope in place of its mallet (the club kit's pole telescope removed) |
-| Wombolder | A giant spanner on the back | A watering can |
-| Shadopus | A katana on the back | A giant magnifying glass |
-| Pangrove | Two great lit-veined leaves off the back | Drumsticks crossed on the back |
-| Mossloth | A great clock on the back, hands lit | A big striped pillow |
+| Champion  | Hero Squad prop                                                    | Neon Campus prop                                                                 |
+| --------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| Voltkit   | Lightning-bolt fins off the visor                                  | An RGB gaming backpack, lit straps and side pockets                              |
+| Cindrake  | A molten greatsword on the back                                    | A great bubbling flask                                                           |
+| Tidefin   | A golden trident, prongs lit                                       | A striped swim ring round the waist                                              |
+| Auralynx  | Prism crystals rising off the back, beside the arms from the front | The school banner on a staff                                                     |
+| Lumoth    | A lantern staff, a cold white flame in an iron frame               | A big camera with a long lens, flash blinking                                    |
+| Mystowl   | A seer's staff with a crescent and star                            | A stack of books                                                                 |
+| Terradon  | A stone tower shield with lava cracks                              | The game ball                                                                    |
+| Duskveil  | Tattered night wings off the cape                                  | A stage-red velvet cape with tassels                                             |
+| Coilemur  | A horseshoe magnet on the back, sparking                           | A robot buddy clipped at its side                                                |
+| Pyranda   | Twin chestnut boosters, nozzles burning                            | A strawberry layer cake, candle lit                                              |
+| Glacelle  | Wings of ice shards, fanning backward in profile                   | Its choir robe flaring into a bell                                               |
+| Halcyra   | A long red scarf streaming in the wind                             | A longbow on the back                                                            |
+| Sunbara   | Tongues of fire at the cape's hem                                  | A paint palette and brush, paint glowing                                         |
+| Astrabun  | A moon staff in place of its mallet                                | A brass telescope in place of its mallet (the club kit's pole telescope removed) |
+| Wombolder | A giant spanner on the back                                        | A watering can                                                                   |
+| Shadopus  | A katana on the back                                               | A giant magnifying glass                                                         |
+| Pangrove  | Two great lit-veined leaves off the back                           | Drumsticks crossed on the back                                                   |
+| Mossloth  | A great clock on the back, hands lit                               | A big striped pillow                                                             |
 
 Props are built like objects, not cut paper: each solid shape takes light at
 its top left and shade at its bottom right (`shadeProp`), and the props carry
@@ -730,11 +730,11 @@ marks the piece `data-held` (front and profile), and `SkinArt.heldOff`
 takes it off so the design can hand over its own (`bladeLine`,
 `CHESTNUT`, `lanternSpot` in `legend-details.ts`):
 
-| Champion | Nova Vanguard | Sky Pirates | Hồn Việt | Stars & Stripes |
-| --- | --- | --- | --- | --- |
-| Tidefin (fin-blade) | a riptide blade of hard light | a cutlass with a gold basket hilt | the lotus lamp (drawn over it) | none: its surfboard is what it carries |
-| Pyranda (chestnut, front) | an ember flask with a medic's cross | a round bomb with a lit fuse | its own chestnut (the figure is a chestnut seller) | a fastball on fire |
-| Duskveil (lantern body; its glow stays) | a signal beacon in a hex cage | a brass ship's lantern, ghost-green flame | a red silk lồng đèn | an art-deco lamp in black and chrome |
+| Champion                                | Nova Vanguard                       | Sky Pirates                               | Hồn Việt                                           | Stars & Stripes                        |
+| --------------------------------------- | ----------------------------------- | ----------------------------------------- | -------------------------------------------------- | -------------------------------------- |
+| Tidefin (fin-blade)                     | a riptide blade of hard light       | a cutlass with a gold basket hilt         | the lotus lamp (drawn over it)                     | none: its surfboard is what it carries |
+| Pyranda (chestnut, front)               | an ember flask with a medic's cross | a round bomb with a lit fuse              | its own chestnut (the figure is a chestnut seller) | a fastball on fire                     |
+| Duskveil (lantern body; its glow stays) | a signal beacon in a hex cage       | a brass ship's lantern, ghost-green flame | a red silk lồng đèn                                | an art-deco lamp in black and chrome   |
 
 The other champions hold nothing but their own paws, claws, wings or
 tentacles, so there is nothing of theirs to re-forge.
@@ -755,7 +755,7 @@ the head). The rules learned fixing them:
   height, in every view, and curves round the skull the way a ring round a
   ball does seen from a little above: its middle lower than its ends from
   the front and from behind, near level in profile. The old pasted strip
-  (an arc arched *up* in the middle, its ends stopping wherever a guessed
+  (an arc arched _up_ in the middle, its ends stopping wherever a guessed
   width left them, inside the head) read as a sticker on the forehead.
   Draw bands with `wrapBand` / `wrapBandPath` / `wrapBandLine` /
   `onWrapBand` / `bandFront` (`skins/head-fit.ts`), and put jewels, dots,
@@ -884,6 +884,31 @@ back piece texture (`partsFor`). `tests/unit/spinning-wings.test.ts` and
 `wings` layer starts spinning joins `SPINNING_WINGS` (the unit test
 fails until it does).
 
+## Back pieces from behind: the nearest layer
+
+From behind, the `wings` layer is drawn over the body but under the head
+(`profilePartOrder`): right for a cape, which hangs below the head, wrong
+for a piece that rises past it from the back. The Void Knight's Stage III
+sword fan sat on `wings` in every view, so from behind the head hid its two
+inner blades (owner, 12 Dec: what is nearer the camera covers the rest). A
+piece worn on the back that reaches up beside the head goes on `scarf`
+from behind (`v.back ? "scarf" : "wings"` in `skins/mythic-art.ts`), over
+the back, the shoulders and the head, the tail still over it.
+
+`scarf`'s own crop is a collar's (x 35–185, y 90–174), and the rig, the
+Lobby and the Plaza draw each layer from its crop: a piece past it is cut
+off in play though the composed SVG shows it whole. So the look widens
+that layer's crop in that view only (`lookBounds` in
+`animation/assets.ts`: `FAN_FROM_BEHIND`, the wings' box, for a Void
+Knight at `FAN_STAGE` from behind; the texture grows from 133×76 to
+176×129 art units). `tests/unit/mythic-sword-fan.test.ts` checks the
+layer in every view and the blades against `partLayout`'s crop
+(`tests/unit/svg-reach.ts`); `scripts/skins/mythic-back-sheet.ts` draws
+the 18 Void Knights from the front, the side and behind. Mystowl's fan
+still shows over its body in profile: its `wings` layer is its near wing,
+over the body, and its rig has no other layer behind the body but its
+tail (a follow-up).
+
 ## Body colours
 
 Every Legendary and modern Epic collection (Nova Vanguard, Sky Pirates,
@@ -955,23 +980,23 @@ skin renderer; the review wrapper calls that same renderer.
 preview (follow the body and limb joints, at most 32 drawing calls). In the
 Shop and in battle, the signature effect above replaces them.
 
-| Champion | Costume | Signature equipment |
-| --- | --- | --- |
-| Voltkit | Pulse Courier | Conductive ear coils, pulse vest and tail clasp |
-| Cindrake | Solar Forger | Asymmetric forge mantle, vented gauntlet and furnace clasp |
-| Tidefin | Riptide Ranger | Hydrofoil cape, gill fittings and a replacement fin tool |
-| Auralynx | Prism Sentinel | Split prism browpiece and articulated hexagonal bracers |
-| Lumoth | Lumen Warden | Wing lanterns, ribbed light pod and antenna neck fittings |
-| Mystowl | Night Cartographer | Folded flight cape, rear constellation map and wrist folio |
-| Terradon | Bulwark Grove | Hexagonal seed shield on the shell and root bracers |
-| Duskveil | Echo Beacon | Acoustic hood hardware and a cage on its actual tail lantern |
-| Coilemur | Flux Runner | Twin induction spools, ear coils and speed greaves |
-| Pyranda | Cinder Medic | Petal rescue emblem, supply pack and healing pod |
-| Glacelle | Frost Weaver | Lattice ice mantle, woven panels and ribbon combs |
-| Halcyra | Gale Captain | Navigation crest, wing-tip fins and directional flight harness |
-| Sunbara | Dawn Defender | Folded solar canopy, sunrise tabard and asymmetric poncho |
-| Astrabun | Comet Strider | Forked comet baton replacing the mallet and glide boots |
-| Wombolder | Quake Marshal | Compression gauntlets, reinforced brow and rear impact core |
-| Shadopus | Deepwatch Oracle | Shell sensory crown, pearl cuffs and an oracle pod |
-| Pangrove | Briar Bastion | Layered leaf shield, sprout comb and angular forearm bucklers |
-| Mossloth | Cloud Keeper | Cushioned cloud cape, soft mitts and a folded cap |
+| Champion  | Costume            | Signature equipment                                            |
+| --------- | ------------------ | -------------------------------------------------------------- |
+| Voltkit   | Pulse Courier      | Conductive ear coils, pulse vest and tail clasp                |
+| Cindrake  | Solar Forger       | Asymmetric forge mantle, vented gauntlet and furnace clasp     |
+| Tidefin   | Riptide Ranger     | Hydrofoil cape, gill fittings and a replacement fin tool       |
+| Auralynx  | Prism Sentinel     | Split prism browpiece and articulated hexagonal bracers        |
+| Lumoth    | Lumen Warden       | Wing lanterns, ribbed light pod and antenna neck fittings      |
+| Mystowl   | Night Cartographer | Folded flight cape, rear constellation map and wrist folio     |
+| Terradon  | Bulwark Grove      | Hexagonal seed shield on the shell and root bracers            |
+| Duskveil  | Echo Beacon        | Acoustic hood hardware and a cage on its actual tail lantern   |
+| Coilemur  | Flux Runner        | Twin induction spools, ear coils and speed greaves             |
+| Pyranda   | Cinder Medic       | Petal rescue emblem, supply pack and healing pod               |
+| Glacelle  | Frost Weaver       | Lattice ice mantle, woven panels and ribbon combs              |
+| Halcyra   | Gale Captain       | Navigation crest, wing-tip fins and directional flight harness |
+| Sunbara   | Dawn Defender      | Folded solar canopy, sunrise tabard and asymmetric poncho      |
+| Astrabun  | Comet Strider      | Forked comet baton replacing the mallet and glide boots        |
+| Wombolder | Quake Marshal      | Compression gauntlets, reinforced brow and rear impact core    |
+| Shadopus  | Deepwatch Oracle   | Shell sensory crown, pearl cuffs and an oracle pod             |
+| Pangrove  | Briar Bastion      | Layered leaf shield, sprout comb and angular forearm bucklers  |
+| Mossloth  | Cloud Keeper       | Cushioned cloud cape, soft mitts and a folded cap              |

@@ -11,6 +11,7 @@ import {
   type Mood,
   type SkinLook,
 } from "../creature-design";
+import { FAN_STAGE } from "../skins/mythic-art";
 import { SKIN_ART } from "../skins/skin-art";
 import {
   frontPartBounds,
@@ -104,8 +105,31 @@ const COSTUMES = /^(modern-|vanguard$|sky-pirates$)/;
 const wearsCostume = (look: SkinLook | null) =>
   !!look &&
   (SKIN_ART[look.skin]?.accessories ?? []).some((a) => COSTUMES.test(a));
+/**
+ * From behind, a Void Knight's sword fan is the nearest piece and goes on
+ * `scarf` (skins/mythic-art.ts, FAN_STAGE): that layer crops the wings' box
+ * then, so the blades aren't cut off.
+ */
+const FAN_FROM_BEHIND: Partial<Record<Part, number[]>> = {
+  scarf: definitions.wings.bounds,
+};
+/** The wider crops a look's parts take in a view, if any. */
+function lookBounds(look: SkinLook | null, dir: Facing) {
+  if (wearsCostume(look)) return COSTUME_BOUNDS;
+  const fan =
+    !!look &&
+    dir === "up" &&
+    !!SKIN_ART[look.skin]?.mythic &&
+    (look.stage ?? 1) >= FAN_STAGE;
+  return fan ? FAN_FROM_BEHIND : undefined;
+}
 /** A part's crop box once its proportion transform is applied. */
-function box(id: CharacterId, part: Part, dir: Facing, costume = false) {
+function box(
+  id: CharacterId,
+  part: Part,
+  dir: Facing,
+  bounds?: Partial<Record<Part, number[]>>,
+) {
   const profile = dir === "left" || dir === "right";
   // Side headbands trail behind the gills; keep their ribbons in the crop.
   const [sourceX, y, w, h] =
@@ -120,7 +144,7 @@ function box(id: CharacterId, part: Part, dir: Facing, costume = false) {
     dir !== "down"
       ? profilePartBounds(id, dir, part)
       : frontPartBounds(id, part);
-  const wide = costume ? COSTUME_BOUNDS[part] : undefined;
+  const wide = bounds?.[part];
   const extra =
     own && wide
       ? (() => {
@@ -157,7 +181,7 @@ export function partLayout(
   dir: Facing = "down",
   look: SkinLook | null = null,
 ) {
-  const b = box(id, part, dir, wearsCostume(look));
+  const b = box(id, part, dir, lookBounds(look, dir));
   const joint =
     dir === "down"
       ? definitions[part].pivot
