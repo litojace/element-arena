@@ -302,6 +302,48 @@ follows the device until the reader presses play. `tests/unit/reduced-motion.tes
 covers `apps/client` only. When Low Power Mode refuses to start a loop
 (`NotAllowedError`), the switch shows play, and a tap starts it.
 
+### The backdrop: element glyphs drifting up (owner, 12 Dec)
+
+"The black background looks rather dull: decorate it with a cool animation
+running behind." The dark bands' backdrop is the game's nine element glyphs
+(`apps/client/src/element-icons.ts`, the badges on the PLAY screen and
+Lobby), each in its own `--el-*` colour, 18 to 36 px, at 14 to 26 %
+opacity, rising slowly (30 to 60 s across the screen) with a sway and a
+turn. Hard-edged, as Poster draws: no glow, no blur, and Earth's ridges and
+Shadow's eyes in ink as in the game. Chosen over a parallax of the arena or
+Plaza art (a second picture fighting the real screenshots in every band),
+floating champion silhouettes (the roster and Shop already show the
+champions, and big shapes behind the words compete with them) and a
+gradient field of the element colours (soft glows, which Poster doesn't
+use).
+
+- **Built once, moved by CSS.** `site.js` ("The backdrop") writes about one
+  glyph per 28,000 px² of the screen (14 on a phone, 40 on a desktop) into
+  one `div.drift`, fixed behind the page (`z-index: -1`; the body has no
+  background of its own, so html's ink shows under it). `site.css` moves
+  each with one transform animation on the compositor; no script runs per
+  frame. A negative delay spreads them from the first frame.
+- **Where it shows:** the home page only, behind the plain bands, the
+  `.alt` bands (now a white lift of 3.3 % over the ink, the same tone as
+  `--ink-1`) and the footer. Cards, stages, panels, the bar and the yellow
+  hero are opaque and cover it. Support, Privacy, Account and Stats keep
+  their plain backdrop (Privacy and Support are the game's copies, and
+  legal text stays plain).
+- **Still:** the pause switch, and the device's Reduce Motion until the
+  reader presses play (as every loop here), hold the glyphs where they are:
+  the still version. They also sleep while the tab is hidden or the yellow
+  hero fills the screen.
+- **Cost** (12 Dec, headless Chromium, CPU slowed 4×, scrolled into the
+  bands, main-thread time over 5 s, three runs each): at 390 × 844 (3×)
+  the page spends 331–356 ms a second before and 352–444 after; at
+  1440 × 900, 311–378 before and 412–592 after. That is about 0.15–0.4 ms
+  a frame on a phone and 0.3–1 ms on a desktop at full speed. Paused, it
+  costs nothing (about 1 ms a second, before and after). A canvas version
+  was tried first and cost about 12 ms a frame more (slowed 4×, software
+  raster), so it went.
+- `tests/unit/site.test.ts` ("its backdrop draws the game's own element
+  glyphs") fails when a glyph no longer matches the game's.
+
 ### The Plaza (owner, 29 Nov)
 
 "Instead of only fishing, introduce all of the Plaza's small features; no

@@ -450,6 +450,33 @@ describe("website", () => {
     expect(data).not.toMatch(/price|coin/i);
   });
 
+  it("its backdrop draws the game's own element glyphs (site.js, The backdrop)", async () => {
+    const { elementIcon } = await import("../../apps/client/src/element-icons");
+    const js = readFileSync(path.join(SITE, "site.js"), "utf8");
+    const block = js.slice(js.indexOf("const GLYPHS = {"));
+    const shapes = (svg: string) =>
+      [...svg.matchAll(/\b(d|cx|cy|r)="([^"]+)"/g)].map((m) => m.join(""));
+    const ELEMENTS = [
+      "earth",
+      "electric",
+      "fire",
+      "water",
+      "aura",
+      "light",
+      "psychic",
+      "shadow",
+      "nature",
+    ];
+    for (const el of ELEMENTS) {
+      const own = block.match(new RegExp(`\\b${el}:\\s*'([^']+)'`))?.[1];
+      expect(own, el).toBeTruthy();
+      expect(shapes(own!), el).toEqual(shapes(elementIcon(el)));
+      // In the element's own colour, from the page's tokens.
+      expect(css, el).toContain(`--el-${el}:`);
+    }
+    expect(js).toContain("color:var(--el-${el})");
+  });
+
   it("every long page of the game has the back-to-top button (to-top.js)", () => {
     const PUBLIC = path.resolve(__dirname, "../../apps/client/public");
     // One script, the same on both sites.
