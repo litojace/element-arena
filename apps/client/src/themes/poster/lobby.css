@@ -507,7 +507,7 @@
   box-shadow: 6px 6px 0 var(--ink);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-cards {
-  right: calc(var(--lobby-gutter-r) + 6px);
+  right: var(--lobby-cards-r);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-card-kicker {
   justify-self: start;
@@ -614,7 +614,14 @@
    (tier, Spark XP left) are its label and title. In a new player's party it
    is the guide's: a flag and the steps done (lobby-screen.ts). */
 :root[data-ui="poster"] .lobby-layer {
+  /* The star's corner and size, for the party row, which keeps clear of
+     it (lobby-party.css, "The Journey's star"): how far the column stands
+     from the right edge, and the star's least width and usual height. Its
+     real size, once drawn, is --star-w and --star-h (lobby-screen.ts
+     watchStar: its width follows the tier's digits and the text size). */
+  --lobby-cards-r: calc(var(--lobby-gutter-r) + 6px);
   --lobby-star-w: 96px;
+  --lobby-star-h: 60px;
 }
 :root[data-ui="poster"] .lobby-layer .lobby-star {
   position: relative;
@@ -739,6 +746,7 @@
 @media (max-height: 500px) {
   :root[data-ui="poster"] .lobby-layer {
     --lobby-star-w: 86px;
+    --lobby-star-h: 50px;
   }
   :root[data-ui="poster"] .lobby-layer .lobby-star {
     min-height: 48px;

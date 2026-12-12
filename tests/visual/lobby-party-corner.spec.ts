@@ -1,6 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openLobby, settle, snap } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
+import { setGoldenClock } from "./golden-clock";
+import { expectMarksWhole } from "./marks-cut";
+import { MESSAGES } from "../../apps/client/src/i18n/all";
+import { GOLDEN_HOUR } from "../../packages/shared/src/golden-hour";
 
 // The party bar sits in the stage's bottom-left corner, along the folded
 // slab's slanted edge (owner, 5 Dec: "dời party bar xuống góc trái dưới,
@@ -237,7 +241,7 @@ for (const size of SIZES.filter((s) => s.width < 1000))
     try {
       const page = await context.newPage();
       // Friday 7:10 PM Pacific: Golden Hour is on.
-      await page.clock.setFixedTime(new Date("2026-12-05T03:10:00Z"));
+      await setGoldenClock(page, "on");
       const errors = await openLobby(page);
       await page.evaluate(() => {
         (window as any).__reply = () => ({
@@ -291,6 +295,192 @@ for (const size of SIZES.filter((s) => s.width < 1000))
       await context.close();
     }
   });
+
+// The same corner in the two longest languages (docs/localization.md), on
+// the smallest phone the game is checked on: the sticker's words whole,
+// before Golden Hour and during it, clear of the ticket, PLAY, the star
+// and the names, and no fighter behind the star.
+for (const lang of ["es", "vi"] as const)
+  for (const golden of ["soon", "on"] as const)
+    test(`Golden Hour's sticker in a party reads whole in ${lang} (${golden}, 667x375)`, async ({
+      browser,
+    }, info) => {
+      const context = await browser.newContext({
+        viewport: { width: 667, height: 375 },
+        isMobile: true,
+        hasTouch: true,
+      });
+      try {
+        const page = await context.newPage();
+        await page.addInitScript(
+          (id) => localStorage.setItem("ea-locale", id),
+          lang,
+        );
+        await setGoldenClock(page, golden);
+        const errors = await openLobby(page);
+        await page.evaluate(() => {
+          (window as any).__reply = () => ({
+            ok: false,
+            error: "Room not found.",
+          });
+        });
+        await party(page, 4, false);
+        await page.locator("#lobby-party-chip").click();
+        const sticker = page.locator("#lobby-golden");
+        await expect(sticker).toBeVisible();
+        await expect(sticker).toHaveText(
+          MESSAGES[lang][golden === "on" ? "hub.golden.on" : "hub.golden.soon"]
+            .replace("{times}", String(GOLDEN_HOUR.coins))
+            .replace("{time}", golden === "on" ? "1:50" : "1:30"),
+        );
+        await page.evaluate(() =>
+          document.getElementById("toast")?.classList.remove("show"),
+        );
+        await settle(page);
+        // No "…": the words fit their strip.
+        expect(
+          await sticker.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+        ).toBe(true);
+        const r = await page.evaluate(() => {
+          const box = (e: Element | null) => {
+            const b = e!.getBoundingClientRect();
+            return { l: b.left, t: b.top, r: b.right, b: b.bottom };
+          };
+          const all = (sel: string) =>
+            [...document.querySelectorAll(sel)].map(box);
+          return {
+            golden: box(document.querySelector("#lobby-golden")),
+            bar: box(document.querySelector("#lobby-party-bar")),
+            play: box(document.querySelector(".lobby-play-button")),
+            star: box(document.querySelector("#lobby-journey")),
+            names: all(
+              ".lobby-party > :not([hidden]) :is(.lobby-member figcaption, .lobby-fighter-tag:not(:empty))",
+            ),
+            frames: all(
+              ".lobby-party > .lobby-fighter, .lobby-party > .lobby-slot-wrap:not(.lobby-invite):not([hidden]) .lobby-member-art",
+            ),
+            vw: innerWidth,
+          };
+        });
+        for (const [what, b] of [
+          ["the ticket", r.bar],
+          ["PLAY", r.play],
+          ["the star", r.star],
+          ...r.names.map((n) => ["a name", n] as const),
+        ] as const)
+          expect(apart(r.golden, b), `Golden Hour over ${what}`).toBe(true);
+        expect(r.golden.r).toBeLessThanOrEqual(r.vw);
+        expect(apart(r.bar, r.play), "the ticket and PLAY").toBe(true);
+        expect(r.frames.length).toBe(4);
+        for (const m of r.frames)
+          expect(
+            m.r <= r.star.l ||
+              m.l >= r.star.r ||
+              m.t + (m.b - m.t) * 0.11 >= r.star.b,
+            "a fighter's drawing reaches the star",
+          ).toBe(true);
+        const name = `party-corner-golden-${golden}-${lang}-667x375`;
+        await expectMarksWhole(page, name);
+        await snap(page, info, name);
+        expect(errors.filter((e) => !/Room not found/.test(e))).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
+
+// The Journey's star stands in the top-right corner, over the stage's right
+// end. No one's drawing reaches it, whatever the party's size and with or
+// without Golden Hour's band (which lifts the row 30 px): a fighter stands
+// beside the star, or under it below the frame's empty top band (11%), and
+// the INVITE keeps clear of it (lobby-party.css, "The Journey's star").
+// The clock is fixed: the sticker follows the real one (golden-clock.ts).
+const STAR_SIZES = [
+  { width: 568, height: 320, island: false },
+  { width: 667, height: 375, island: false },
+  { width: 736, height: 414, island: false },
+  { width: 812, height: 375, island: false },
+  { width: 844, height: 390, island: false },
+  { width: 852, height: 393, island: true },
+  { width: 932, height: 430, island: false },
+  { width: 1440, height: 900, island: false },
+];
+for (const size of STAR_SIZES)
+  for (const golden of ["off", "on"] as const)
+    test(`no one in a party reaches the Journey's star (${size.width}x${size.height}${size.island ? " island" : ""}, Golden Hour ${golden})`, async ({
+      browser,
+    }, info) => {
+      const phone = size.width < 1000;
+      const context = await browser.newContext({
+        viewport: { width: size.width, height: size.height },
+        isMobile: phone,
+        hasTouch: phone,
+      });
+      try {
+        const page = await context.newPage();
+        await setGoldenClock(page, golden);
+        const errors = await openLobby(page);
+        if (size.island) await setInsets(page, ISLAND);
+        for (const count of [2, 3, 4]) {
+          await party(page, count, true);
+          await expect(page.locator(".lobby-party")).toHaveAttribute(
+            "data-count",
+            String(count),
+          );
+          if (golden === "on")
+            await expect(page.locator("#lobby-golden")).toBeVisible();
+          else await expect(page.locator("#lobby-golden")).toBeHidden();
+          await settle(page);
+          const r = await page.evaluate(() => {
+            const box = (e: Element) => {
+              const b = e.getBoundingClientRect();
+              return { l: b.left, t: b.top, r: b.right, b: b.bottom };
+            };
+            const shown = (sel: string) =>
+              [...document.querySelectorAll(sel)]
+                .map(box)
+                .filter((b) => b.r > b.l && b.b > b.t);
+            const row = box(document.querySelector(".lobby-party")!);
+            return {
+              star: box(document.querySelector("#lobby-journey")!),
+              // Each fighter's frame: yours and the seats'.
+              frames: shown(
+                ".lobby-party > .lobby-fighter, .lobby-party > .lobby-slot-wrap:not(.lobby-invite):not([hidden]) .lobby-member-art",
+              ),
+              invite: shown(
+                ".lobby-party > #lobby-invite:not([hidden]) .lobby-slot",
+              ),
+              middle: (row.l + row.r) / 2,
+              vw: innerWidth,
+            };
+          });
+          const where = `${count} in the party`;
+          expect(r.frames.length, where).toBe(count);
+          expect(r.invite.length, where).toBe(count < 4 ? 1 : 0);
+          // The row still stands in the screen's middle (owner, 9 Dec).
+          expect(Math.abs(r.middle - r.vw / 2), where).toBeLessThanOrEqual(1);
+          for (const m of r.frames)
+            expect(
+              m.r <= r.star.l ||
+                m.l >= r.star.r ||
+                m.t + (m.b - m.t) * 0.11 >= r.star.b,
+              `${where}: a fighter's drawing (frame ${Math.round(m.l)} to ${Math.round(m.r)}, drawn from ${Math.round(m.t + (m.b - m.t) * 0.11)}) reaches the star (from ${Math.round(r.star.l)}, down to ${Math.round(r.star.b)})`,
+            ).toBe(true);
+          for (const b of r.invite)
+            expect(apart(b, r.star), `${where}: INVITE over the star`).toBe(
+              true,
+            );
+          if (count === 4 || size.width === 667)
+            await snap(
+              page,
+              info,
+              `party-star-${count}-${golden}-${size.width}x${size.height}${size.island ? "-island" : ""}`,
+            );
+        }
+        expect(errors).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
 
 // The chip unfolds on a tap and folds on a second one, a tap elsewhere,
 // Esc, or using the ticket (owner, 6 Dec).
