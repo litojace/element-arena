@@ -14,21 +14,31 @@ test("worn skins and the boss's atlas are ready before the battle's first frame"
   await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
     const response = await route.fetch(),
       body = await response.text();
-    expect(body).toContain(marker);
     await route.fulfill({
       response,
-      body: body
-        .replace(
-          "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-          "window.__game=gameInstance;gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-        )
-        .replace(
+      body: body.replace(
+        "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
+        "window.__game=gameInstance;gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
+      ),
+    });
+  });
+  // The scene's own module (battle/arena-scene.ts): what it holds at create.
+  await page.route(
+    /\/apps\/client\/src\/battle\/arena-scene\.ts(?:\?|$)/,
+    async (route) => {
+      const response = await route.fetch(),
+        body = await response.text();
+      expect(body).toContain(marker);
+      await route.fulfill({
+        response,
+        body: body.replace(
           marker,
           marker +
             " window.__atCreate = { skins: this.textures.getTextureKeys().filter((k) => k.includes('~')).length, atlas: this.textures.exists('lumiwick-atlas') };",
         ),
-    });
-  });
+      });
+    },
+  );
   const errors = await openHub(page);
   // A raid whose four fighters all wear Shop skins (Awakened ones included).
   await page.evaluate(async () => {
@@ -78,19 +88,23 @@ test("Cragmuff's atlas is painted before the battle's first frame", async ({
   page,
 }) => {
   const marker = "if (state?.raid) kit.prewarmRaidArena(this, state.raid);";
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch(),
-      body = await response.text();
-    expect(body).toContain(marker);
-    await route.fulfill({
-      response,
-      body: body.replace(
-        marker,
-        marker +
-          " window.__atCreate = { atlas: this.textures.exists('cragmuff-atlas') };",
-      ),
-    });
-  });
+  // The scene's own module (battle/arena-scene.ts): what it holds at create.
+  await page.route(
+    /\/apps\/client\/src\/battle\/arena-scene\.ts(?:\?|$)/,
+    async (route) => {
+      const response = await route.fetch(),
+        body = await response.text();
+      expect(body).toContain(marker);
+      await route.fulfill({
+        response,
+        body: body.replace(
+          marker,
+          marker +
+            " window.__atCreate = { atlas: this.textures.exists('cragmuff-atlas') };",
+        ),
+      });
+    },
+  );
   const errors = await openHub(page);
   await page.evaluate(() =>
     (window as any).__room("raid", { boss: "grumblecrag" }),
