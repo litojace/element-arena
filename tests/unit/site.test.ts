@@ -450,6 +450,72 @@ describe("website", () => {
     expect(data).not.toMatch(/price|coin/i);
   });
 
+  it("its backdrop draws the game's own element glyphs, in the game's colours (backdrop.js)", async () => {
+    const { elementIcon } = await import("../../apps/client/src/element-icons");
+    const js = readFileSync(path.join(SITE, "backdrop.js"), "utf8");
+    const block = js.slice(js.indexOf("const GLYPHS = {"));
+    const shapes = (svg: string) =>
+      [...svg.matchAll(/\b(d|cx|cy|r)="([^"]+)"/g)].map((m) => m.join(""));
+    const ELEMENTS = [
+      "earth",
+      "electric",
+      "fire",
+      "water",
+      "aura",
+      "light",
+      "psychic",
+      "shadow",
+      "nature",
+    ];
+    const backdropCss = readFileSync(path.join(SITE, "backdrop.css"), "utf8");
+    const token = (sheet: string, el: string) =>
+      sheet.match(new RegExp(`--el-${el}:\\s*([^;]+);`))?.[1];
+    for (const el of ELEMENTS) {
+      const own = block.match(new RegExp(`\\b${el}:\\s*'([^']+)'`))?.[1];
+      expect(own, el).toBeTruthy();
+      expect(shapes(own!), el).toEqual(shapes(elementIcon(el)));
+      // One colour per element: backdrop.css repeats site.css's tokens for
+      // the pages that don't load site.css.
+      expect(token(css, el), el).toBeTruthy();
+      expect(token(backdropCss, el), el).toBe(token(css, el));
+    }
+    expect(js).toContain("color:var(--el-${el})");
+  });
+
+  it("every page has the backdrop, its glyphs clear of every word", () => {
+    for (const page of [
+      "index.html",
+      "account/index.html",
+      "stats/index.html",
+      "iphone/index.html",
+      "support/index.html",
+      "privacy/index.html",
+    ]) {
+      const text = readFileSync(path.join(SITE, page), "utf8");
+      expect(text, page).toMatch(
+        /<link rel="stylesheet" href="\/?backdrop\.css" \/>/,
+      );
+      expect(text, page).toMatch(
+        /<script src="\/?backdrop\.js" defer><\/script>/,
+      );
+    }
+    // The glyphs behind the page stay in the margins, clear of every word:
+    // backdrop.js's column is site.css's content width (.wrap less its
+    // padding), and backdrop.css masks the same column.
+    const js = readFileSync(path.join(SITE, "backdrop.js"), "utf8");
+    const column = Number(js.match(/const COLUMN = (\d+);/)![1]);
+    const wrap = css.match(/\.wrap \{\s*max-width: (\d+)px;/)!;
+    expect(column).toBe(Number(wrap[1]) - 2 * 20);
+    expect(readFileSync(path.join(SITE, "backdrop.css"), "utf8")).toContain(
+      `calc((100% - ${column}px) / 2 - 16px)`,
+    );
+    expect(js).toContain('"drift is-edges"');
+    // On narrower screens the home page's bands mask every block of words
+    // and every control out of their glyphs.
+    expect(js).toContain('"drift in-band"');
+    expect(js).toMatch(/maskComposite = \["subtract"/);
+  });
+
   it("every long page of the game has the back-to-top button (to-top.js)", () => {
     const PUBLIC = path.resolve(__dirname, "../../apps/client/public");
     // One script, the same on both sites.

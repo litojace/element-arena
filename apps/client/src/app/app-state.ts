@@ -135,3 +135,7 @@ export let quickSearchStopped = false;
 export const setQuickSearchStopped = (stopped: boolean) => {
   quickSearchStopped = stopped;
 };
+
+/** Settings → Reduce motion, as last read (reduced-motion.ts); main.ts sets it at start and on change. */
+export let reducedMotion = false;
+export const noteReducedMotion = (on: boolean) => (reducedMotion = on);

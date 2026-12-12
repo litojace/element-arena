@@ -17,7 +17,6 @@ import {
   underControls,
   controlSidesRetry,
   type ControlSides,
-  type ScreenRect,
 } from "./raid-camera";
 import { AllyBearings } from "./ally-bearings";
 import { BattleQualityGovernor, resetBattleQuality } from "./battle-quality";
@@ -67,7 +66,6 @@ import {
   drawAimGuide,
   pickNear,
   SKILL_INPUT_BUFFER,
-  type AimSpec,
 } from "./touch-aim";
 import {
   CastPredictor,
@@ -218,7 +216,32 @@ import {
   setReplacedAccount,
   setWatching,
   watching,
+  noteReducedMotion,
+  reducedMotion,
 } from "./app/app-state";
+import {
+  aimSpecs,
+  badgeClear,
+  battleDensity,
+  battleStill,
+  countMatchError,
+  frameWork,
+  matchErrors,
+  raidCameraHudBottom,
+  raidControlBoxes,
+  raidControlSides,
+  setAimSpecs,
+  setBadgeClear,
+  setBattleDensity,
+  setBattleStill,
+  setFrameWork,
+  setMatchErrors,
+  setRaidCameraHudBottom,
+  setRaidControlBoxes,
+  setRaidControlSides,
+  setUsingPad,
+  usingPad,
+} from "./battle/battle-state";
 import { followRoomSnapshots } from "./net/snapshot-intake";
 import { registerSessionEvents } from "./net/session-events";
 import { raidPick } from "./raid-pick";
@@ -729,10 +752,8 @@ function measureHitGap(
       timed: event.at !== undefined,
     });
 }
-/** Script errors during the match, for its battle-perf report. */
-let matchErrors = 0;
-addEventListener("error", () => matchErrors++);
-addEventListener("unhandledrejection", () => matchErrors++);
+addEventListener("error", () => countMatchError());
+addEventListener("unhandledrejection", () => countMatchError());
 /** The lead over a match, for its battle-perf report. */
 const leadSeen = { sum: 0, frames: 0 };
 /** The last round trip the ping badge measured (ms), for battle-perf. */
@@ -751,17 +772,8 @@ function moundChurn(id: string, speed: number, heading: number) {
 }
 /** Adapts optional battle decoration to the device (Settings → Graphics). */
 const battleQuality = new BattleQualityGovernor();
-let battleStill: boolean | undefined;
-/** The canvas density the battle quality allowed last frame. */
-let battleDensity: number | undefined;
 /** How smoothly this match runs on this device (battle-perf.ts). */
 const battlePerf = new BattlePerfMeter();
-/**
- * Our own work in the last frame (ms): Phaser's step from its start to the
- * end of rendering (createGame). In a long frame, short work means the
- * graphics chip set the pace (battle-perf FrameSample.work).
- */
-let frameWork: number | undefined;
 /** The raid's warned attacks as one key, worked out once per snapshot. */
 let attackKey: { warnings?: readonly { kind: string }[]; key: string } = {
   key: "",
@@ -1042,15 +1054,6 @@ const backgroundExit = watchBackgroundExit({
 setReplacedAccount(sessionStorage.getItem("arena-session-replaced"));
 let gameInstance: Phaser.Game | undefined;
 let battleResizeObserver: ResizeObserver | undefined;
-let raidCameraHudBottom = 0;
-/** Phones: how far the joystick and the skill buttons reach in from each side
- * of the arena (game px). Measured when the battle is laid out
- * (keepControlSides, from fitRenderer and the touch layout), never in a frame
- * once the controls show. */
-let raidControlSides: ControlSides | undefined;
-/** Phones: each touch control's box over the arena (game px), measured with
- * raidControlSides: a court-wide moment's warnings stay clear of them. */
-let raidControlBoxes: ScreenRect[] = [];
 function measureRaidControls(): ControlSides {
   const frame = $("game").parentElement!.getBoundingClientRect(),
     dpr = renderScale();
@@ -1062,14 +1065,16 @@ function measureRaidControls(): ControlSides {
       ".touch-buttons > button, .touch-buttons > .touch-context",
     ),
   ).filter((b) => b.offsetWidth);
-  raidControlBoxes = [...buttons, ...(joystick?.offsetWidth ? [joystick] : [])]
-    .map((e) => e.getBoundingClientRect())
-    .map((r) => ({
-      x0: (r.left - frame.left) * dpr,
-      y0: (r.top - frame.top) * dpr,
-      x1: (r.right - frame.left) * dpr,
-      y1: (r.bottom - frame.top) * dpr,
-    }));
+  setRaidControlBoxes(
+    [...buttons, ...(joystick?.offsetWidth ? [joystick] : [])]
+      .map((e) => e.getBoundingClientRect())
+      .map((r) => ({
+        x0: (r.left - frame.left) * dpr,
+        y0: (r.top - frame.top) * dpr,
+        x1: (r.right - frame.left) * dpr,
+        y1: (r.bottom - frame.top) * dpr,
+      })),
+  );
   return {
     left: joystick?.offsetWidth
       ? Math.max(0, joystick.getBoundingClientRect().right - frame.left) * dpr
@@ -1087,9 +1092,8 @@ function measureRaidControls(): ControlSides {
  * before they show (the first frames of a match) is not kept, or a court's
  * camera would leave your fighter under them all match; until then it is
  * taken again every quarter second, not every frame. */
-const retryControlSides = controlSidesRetry(
-  measureRaidControls,
-  (sides) => (raidControlSides = sides),
+const retryControlSides = controlSidesRetry(measureRaidControls, (sides) =>
+  setRaidControlSides(sides),
 );
 /**
  * A court match on a computer, played (not watched): the court fills the
@@ -1113,8 +1117,9 @@ function controlSidesNow(): ControlSides {
  */
 function keepControlSides() {
   const sides = measureRaidControls();
-  raidControlSides =
-    !touch.enabled || (sides.left > 0 && sides.right > 0) ? sides : undefined;
+  setRaidControlSides(
+    !touch.enabled || (sides.left > 0 && sides.right > 0) ? sides : undefined,
+  );
 }
 // The shared core lives in app/app-state.ts; your fighter starts as the
 // one this device last chose, set here, where it always was.
@@ -1147,9 +1152,9 @@ let practiceDamage = practiceMeter();
 let inviteHinted = true;
 // Settings → Reduce motion (reduced-motion.ts): the player's own choice, off
 // by default, never the device's setting. It can change in a match.
-let reducedMotion = reducedMotionChoice();
+noteReducedMotion(reducedMotionChoice());
 reducedMotionQuery.addEventListener("change", () => {
-  reducedMotion = reducedMotionChoice();
+  noteReducedMotion(reducedMotionChoice());
 });
 const $ = <T extends HTMLElement>(id: string) =>
   document.getElementById(id) as T;
@@ -1194,17 +1199,15 @@ function scheduleBattleLayout() {
         callout && callout.height > 0 && !$("phase-label").hidden
           ? callout
           : panel;
-      badgeClear = {
+      setBadgeClear({
         left: Math.min(panel.left, note.left) - frame.left,
         right: Math.max(panel.right, note.right) - frame.left,
         bottom: Math.max(panel.bottom, note.bottom) - frame.top + 4,
-      };
-    } else badgeClear = null;
+      });
+    } else setBadgeClear(null);
     fitRenderer();
   });
 }
-/** The arena area under the PvP badge (scheduleBattleLayout keeps it). */
-let badgeClear: { left: number; right: number; bottom: number } | null = null;
 /** A nameplate's size, measured again only when its title changes (the
  * labels move every frame by transform alone). A hidden plate is never
  * measured: it reads as 0, is not cached, and each read forces a layout. */
@@ -1432,8 +1435,6 @@ function identity(reply: Reply) {
   impacts.clear();
   sessionStorage.setItem("arena-token", reply.token!);
 }
-/** The local fighter's skills' drag-to-aim specs (touch-aim.ts), by slot. */
-let aimSpecs: AimSpec[] = [];
 let aimSpecsKey = "";
 const touch: TouchControls = new TouchControls(
   $("mobile-controls"),
@@ -1541,8 +1542,6 @@ function castDuration(c: (typeof CHARACTERS)[CharacterId], slot: number) {
     : 220;
 }
 let padHeld = new Set<PadAction>();
-/** The controller was used last (aim from the right stick, pad labels). */
-let usingPad = false;
 const typingIn = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable ||
@@ -1609,7 +1608,7 @@ document.addEventListener(
     const live = matchKeys();
     if (live) e.preventDefault(); // Space, arrows and friends must not scroll or click.
     if (e.repeat) return;
-    usingPad = false;
+    setUsingPad(false);
     // Held keys are tracked in every phase, so movement held through the countdown works at "Fight".
     // A fresh press moves the key to the end: the latest press wins (heldAxis).
     held.delete(e.code);
@@ -1723,7 +1722,7 @@ $("game").addEventListener("mousedown", (e) => {
   audio.unlock();
   if (touch.enabled) return;
   const code = `Mouse${e.button}`;
-  usingPad = false;
+  setUsingPad(false);
   if (e.button === 1) e.preventDefault(); // No middle-click autoscroll.
   held.add(code);
   const action = actionFor(controlPrefs().bindings, code);
@@ -1736,7 +1735,7 @@ window.addEventListener("mouseup", (e) => {
   const action = actionFor(controlPrefs().bindings, code);
   if (action) releaseAction(action, e.timeStamp, handled);
 });
-$("game").addEventListener("mousemove", () => (usingPad = false));
+$("game").addEventListener("mousemove", () => setUsingPad(false));
 window.addEventListener("blur", () => {
   held.clear();
   caster.cancel();
@@ -1766,7 +1765,7 @@ function pollPad() {
   }
   const frame = readPad(pad, padHeld);
   padHeld = frame.held;
-  if (frame.active) usingPad = true;
+  if (frame.active) setUsingPad(true);
   for (const action of frame.pressed) {
     if (action === "menu") {
       const open = $<HTMLDialogElement>("dialog");
@@ -5758,7 +5757,7 @@ function renderBattle() {
   const aimKey = `${me.character}|${(me.rites ?? []).join(",")}`;
   if (aimKey !== aimSpecsKey) {
     aimSpecsKey = aimKey;
-    aimSpecs = kitOf(me.character, me.rites).skills.map((a) => aimSpec(a));
+    setAimSpecs(kitOf(me.character, me.rites).skills.map((a) => aimSpec(a)));
     touch.setAims(aimSpecs.map((a) => a.kind));
   }
   touch.update(
@@ -8667,14 +8666,14 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       fx.stats,
     );
     if (battleStill !== knobs.stillBackground) {
-      battleStill = knobs.stillBackground;
+      setBattleStill(knobs.stillBackground);
       document.body.classList.toggle("battle-still", battleStill);
     }
     // Low draws fewer pixels: resize the canvas on the next frame (the
     // floor keeps the density it was baked at, see floorScale).
     if (battleDensity !== knobs.density) {
       if (battleDensity !== undefined) scheduleBattleLayout();
-      battleDensity = knobs.density;
+      setBattleDensity(knobs.density);
     }
   }
   /** Make, keep or drop each player's pet to match the snapshot. */
@@ -8795,7 +8794,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     battlePerf.reset();
     netMeter.reset();
     leadSeen.sum = leadSeen.frames = 0;
-    matchErrors = 0;
+    setMatchErrors(0);
     drawnSelf.length = 0;
     // Read at each match: Settings → Graphics can turn it on or off.
     if (perfMode()) {
@@ -9844,7 +9843,9 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
           delta,
           feelNow / 1000,
           reducedMotion,
-          raidFollow ? (raidControlSides ??= measureRaidControls()) : undefined,
+          raidFollow
+            ? (raidControlSides ?? setRaidControlSides(measureRaidControls()))
+            : undefined,
           raidFollow ? raidControlBoxes : undefined,
         )
       : this.followCamera.update(
@@ -11699,11 +11700,12 @@ function fitRenderer() {
   const frame = parent.parentElement!.getBoundingClientRect();
   const battle = $("battle").getBoundingClientRect();
   const raidHud = document.getElementById("raid-hud");
-  raidCameraHudBottom =
+  setRaidCameraHudBottom(
     state?.raid && raidHud && !raidHud.hidden
       ? Math.max(0, raidHud.getBoundingClientRect().bottom - frame.top + 6) *
-        dpr
-      : 0;
+          dpr
+      : 0,
+  );
   // Measured now, with the page just laid out (the reads above), so no
   // frame has to.
   keepControlSides();
@@ -11842,7 +11844,7 @@ function reportBattlePerf() {
     : undefined;
   leadSeen.sum = leadSeen.frames = 0;
   const errors = matchErrors;
-  matchErrors = 0;
+  setMatchErrors(0);
   drawnSelf.length = 0;
   if (summary.seconds < PERF_MIN_SECONDS || !myId || !connected) return;
   const nav = navigator as Navigator & { deviceMemory?: number };
@@ -12004,7 +12006,7 @@ function ensureBattleRenderer() {
     stepStart = performance.now();
   });
   gameInstance.events.on(Phaser.Core.Events.POST_RENDER, () => {
-    if (stepStart) frameWork = performance.now() - stepStart;
+    if (stepStart) setFrameWork(performance.now() - stepStart);
   });
   // A player can return home while the first texture load is still finishing.
   gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);
