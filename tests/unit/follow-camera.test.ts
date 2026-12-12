@@ -94,21 +94,82 @@ describe("fighter follow camera", () => {
     expect(outsideView(0, 0, 800, 450, view)).toBe(true);
     expect(outsideView(view.x, view.y, 800, 450, view)).toBe(false);
   });
-  it("uses a steady overview without a live fighter or with reduced motion", () => {
-    for (const reduced of [false, true]) {
-      const view = new FollowCamera().update(
-        800,
-        450,
-        false,
-        reduced ? focus(1200) : undefined,
-        "a",
+  it("uses a steady overview without a live fighter", () => {
+    const view = new FollowCamera().update(
+      800,
+      450,
+      false,
+      undefined,
+      "a",
+      16,
+      false,
+    );
+    expect(view.x).toBe(800);
+    expect(view.y).toBe(450);
+    expect(view.zoomX).toBe(0.5);
+  });
+  // Settings → Reduce motion held the overview too, which on a 19.5:9
+  // phone cut the court's top and bottom: your fighter walked off the
+  // screen (owner, 12 Dec 2026). It follows now, with less motion.
+  it("still follows your fighter on a phone with reduced motion, without the look-ahead or an eased zoom", () => {
+    const [w, h] = [844, 390];
+    const camera = new FollowCamera();
+    const at = (x: number, y: number, key = "a:1") =>
+      camera.update(w, h, true, focus(x, y), key, 16, true, 0, 1.2);
+    // Same zoom as with full motion, from the first frame.
+    const full = new FollowCamera().update(
+      w,
+      h,
+      true,
+      focus(120, 870),
+      "a:1",
+      16,
+      false,
+      0,
+      1.2,
+    );
+    const corner = at(120, 870);
+    expect(corner.zoomX).toBeCloseTo(full.zoomX);
+    // The fighter in the court's corners is framed as with full motion:
+    // on the screen, not off its bottom.
+    for (const [x, y] of [
+      [120, 870],
+      [1500, 30],
+    ]) {
+      const key = `corner:${x}`;
+      const view = at(x, y, key);
+      const moving = new FollowCamera().update(
+        w,
+        h,
+        true,
+        { ...focus(x, y), vx: 0 },
+        key,
         16,
-        reduced,
+        false,
+        0,
+        1.2,
       );
-      expect(view.x).toBe(800);
-      expect(view.y).toBe(450);
-      expect(view.zoomX).toBe(0.5);
+      expect(view.y).toBeCloseTo(moving.y);
+      expect(view.x).toBeCloseTo(moving.x);
+      const sy = (y - view.y) * view.zoomY + h / 2;
+      expect(sy).toBeGreaterThan(0);
+      expect(sy).toBeLessThan(h);
     }
+    // No look-ahead: a fighter running right is framed where it stands.
+    const still = at(800, 450, "run");
+    expect(still.x).toBeCloseTo(800);
+    const running = camera.update(
+      w,
+      h,
+      true,
+      { ...focus(800, 450), attacking: true },
+      "run",
+      16,
+      true,
+      0,
+      1.2,
+    );
+    expect(running.x).toBeCloseTo(800);
   });
 });
 

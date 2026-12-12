@@ -15,6 +15,7 @@ import {
   nextLockAttempt,
   owedSteps,
   pending,
+  replacedAccount,
   selected,
   seq,
   setEventId,
@@ -28,6 +29,7 @@ import {
   setSeq,
   setState,
   state,
+  watching,
 } from "../app/app-state";
 import type { NetMeter } from "../battle-perf";
 import { t } from "../i18n";
@@ -49,9 +51,9 @@ import type { setupPWA } from "../pwa";
  * snapshots): the room's state, your seat, your fighter replayed over the
  * inputs the server hasn't answered, and the room's events played once.
  * Moved out of main.ts as it was (docs/code-health-plan.md, step C2); what
- * it needs from main.ts comes in the context, and the lets main.ts writes
- * (the scene, the room you watch, a replaced session) are read through
- * getters, so each read sees the value of that moment, as before.
+ * it needs from main.ts comes in the context. The scene, which main.ts
+ * still owns until step C3, is read through a getter, so each read sees
+ * the scene of that moment, as before.
  */
 
 /** What this needs of the battle scene (ArenaScene in main.ts). */
@@ -88,8 +90,6 @@ export interface SnapshotIntakeContext {
   timeline: LocalTimeline;
   toast: (message: string) => void;
   scene: () => SceneHooks | undefined;
-  watching: () => string;
-  replacedAccount: () => string | null;
 }
 
 export function followRoomSnapshots(
@@ -116,15 +116,13 @@ export function followRoomSnapshots(
     timeline,
     toast,
     scene,
-    watching,
-    replacedAccount,
   }: SnapshotIntakeContext,
 ) {
   followSnapshots(socket, (snapshot: WireSnapshot) => {
-    if (replacedAccount()) return;
-    const spectator = !myId && !!watching();
+    if (replacedAccount) return;
+    const spectator = !myId && !!watching;
     // A stale room (we left it) can still send a last snapshot: ignore it.
-    if (spectator && snapshot.code !== watching()) return;
+    if (spectator && snapshot.code !== watching) return;
     if (state?.phase !== snapshot.phase || state?.round !== snapshot.round) {
       scene()?.clearActions();
       scene()?.stopInputClock();

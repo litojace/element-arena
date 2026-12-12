@@ -1,0 +1,123 @@
+/* TussleTails website: the backdrop every page shares (backdrop.js;
+   docs/website.md, "The backdrop"). Linked by every page after its own
+   stylesheet: the home page, Account, Stats and the iPhone link after
+   site.css; Support and Privacy after legal.css (tools/legal-pages.mjs adds
+   it to the website's copies only; the game's own pages stay as they are).
+   Motion is transform only, on the compositor, and holds still with
+   html[data-motion="paused"]. */
+
+/* The game's element colours, as site.css has them (tests/unit/site.test.ts
+   keeps the two the same): legal.css has no element tokens of its own. */
+:root {
+  --el-electric: #ffd84a;
+  --el-fire: #ff7a45;
+  --el-water: #4fb3ff;
+  --el-aura: #7fe7ff;
+  --el-light: #fff1a8;
+  --el-psychic: #c47dff;
+  --el-earth: #c8955a;
+  --el-shadow: #8a6bff;
+  --el-nature: #7fcf6a;
+}
+
+/* The page's ink lives on html; the body is clear, so the glyphs show. */
+.has-drift {
+  background: var(--ink);
+}
+.has-drift body {
+  background: transparent;
+}
+
+/* ---------- The glyphs ---------- */
+/* Behind the page: fixed, under everything, never in the way. */
+.drift {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+}
+/* Inside a band of the home page on a narrower screen (backdrop.js masks
+   every block of words and every control out of it). */
+.drift.in-band {
+  position: absolute;
+}
+/* Clear of the content column (backdrop.js COLUMN, site.css .wrap): the
+   glyphs only in the margins either side of it, never across a word. */
+.drift.is-edges {
+  --gap: max(0px, calc((100% - 1140px) / 2 - 16px));
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 calc(var(--gap) - 40px),
+    transparent var(--gap),
+    transparent calc(100% - var(--gap)),
+    #000 calc(100% - var(--gap) + 40px)
+  );
+  mask-image: linear-gradient(
+    to right,
+    #000 calc(var(--gap) - 40px),
+    transparent var(--gap),
+    transparent calc(100% - var(--gap)),
+    #000 calc(100% - var(--gap) + 40px)
+  );
+}
+/* Each rises over --rise seconds, started part-way by --at so they are
+   spread from the first frame, swaying and turning as it goes (two mirror
+   paths, so they don't all lean together). */
+.drift i {
+  position: absolute;
+  left: var(--x);
+  top: 0;
+  width: var(--s);
+  height: var(--s);
+  opacity: var(--a);
+  animation: drift-rise var(--rise) linear var(--at) infinite;
+  will-change: transform;
+}
+.drift i:nth-child(even) {
+  animation-name: drift-rise-2;
+}
+.drift svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+:root[data-motion="paused"] .drift i,
+.drift.is-asleep i {
+  animation-play-state: paused;
+}
+@keyframes drift-rise {
+  0% {
+    transform: translate(0, calc(100cqh + 40px)) rotate(0deg);
+  }
+  25% {
+    transform: translate(14px, calc(75cqh + 20px)) rotate(35deg);
+  }
+  50% {
+    transform: translate(0, 50cqh) rotate(0deg);
+  }
+  75% {
+    transform: translate(-14px, calc(25cqh - 20px)) rotate(-35deg);
+  }
+  100% {
+    transform: translate(0, -40px) rotate(0deg);
+  }
+}
+@keyframes drift-rise-2 {
+  0% {
+    transform: translate(0, calc(100cqh + 40px)) rotate(0deg);
+  }
+  25% {
+    transform: translate(-10px, calc(75cqh + 20px)) rotate(-50deg);
+  }
+  50% {
+    transform: translate(0, 50cqh) rotate(0deg);
+  }
+  75% {
+    transform: translate(10px, calc(25cqh - 20px)) rotate(50deg);
+  }
+  100% {
+    transform: translate(0, -40px) rotate(0deg);
+  }
+}

@@ -210,6 +210,9 @@ const STEEL = "#252a37",
 const n = (v: number) => +v.toFixed(1);
 const pt = (x: number, y: number) => `${n(x)} ${n(y)}`;
 
+/** The Awakening stage that adds the sword fan behind the shoulders. */
+export const FAN_STAGE = 3;
+
 /** The pieces a Void Knight wears at an Awakening stage, by rig part. */
 export function awakeningSvg(
   mythic: Mythic,
@@ -245,7 +248,10 @@ export function awakeningSvg(
   );
   add("scarf", gorget(v));
   if (stage >= 2) add("wings", cape(v) + shellSpikes(v));
-  if (stage >= 3) add("wings", swordFan(v));
+  // The fan is worn on the back: behind the body and head from the front and
+  // the side, the nearest piece from behind, over the back, the shoulders and
+  // the head (CLAUDE.md, "Layer each piece by where it really is").
+  if (stage >= FAN_STAGE) add(v.back ? "scarf" : "wings", swordFan(v));
   return out;
 }
 
@@ -759,7 +765,7 @@ function swordFan(v: View) {
     py = (k.neck ?? 124) + 14;
   const r0 = 24,
     r1 = 78;
-  return [-78, -48, 48, 78]
+  const blades = [-78, -48, 48, 78]
     .map((deg) => {
       const a = (deg * Math.PI) / 180;
       const ux = Math.sin(a) * sx,
@@ -781,4 +787,5 @@ function swordFan(v: View) {
       );
     })
     .join("");
+  return `<g data-piece="sword-fan">${blades}</g>`;
 }

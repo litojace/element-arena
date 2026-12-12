@@ -1,7 +1,7 @@
 import type { CharacterId } from "@arena/shared";
 import {
   ANIMATED_CRESTS,
-  SPINNING_WINGS,
+  BACK_PIECE_LAYER,
   creatureSvgRenderer,
   creatureParts,
   proportioned,
@@ -11,6 +11,7 @@ import {
   type Mood,
   type SkinLook,
 } from "../creature-design";
+import { FAN_STAGE } from "../skins/mythic-art";
 import { SKIN_ART } from "../skins/skin-art";
 import {
   frontPartBounds,
@@ -24,14 +25,15 @@ export const parts = creatureParts;
 /**
  * The parts a champion's rig draws: the hat layer only exists for the
  * champions whose crest animates on its own (ANIMATED_CRESTS), the back
- * piece layer only for those whose wings spin (SPINNING_WINGS), so the rest
+ * piece layer only for those whose own wings aren't a back layer
+ * (BACK_PIECE_LAYER), so the rest
  * load no extra textures.
  */
 export const partsFor = (id: CharacterId): Part[] =>
   creatureParts.filter(
     (p) =>
       (p !== "hat" || ANIMATED_CRESTS.has(id)) &&
-      (p !== "backpiece" || SPINNING_WINGS.has(id)),
+      (p !== "backpiece" || BACK_PIECE_LAYER.has(id)),
   );
 export interface RigAsset {
   key: string;
@@ -116,13 +118,25 @@ const GOLDMEND_BOUNDS: Partial<Record<Part, number[]>> = {
   backpiece: [-70, -60, 340, 250],
   scarf: [-70, -60, 340, 270],
 };
-/** The wider crops a look's parts take, if any. */
-const lookBounds = (look: SkinLook | null) =>
-  look && SKIN_ART[look.skin]?.goldmend
-    ? GOLDMEND_BOUNDS
-    : wearsCostume(look)
-      ? COSTUME_BOUNDS
-      : undefined;
+/**
+ * From behind, a Void Knight's sword fan is the nearest piece and goes on
+ * `scarf` (skins/mythic-art.ts, FAN_STAGE): that layer crops the wings' box
+ * then, so the blades aren't cut off.
+ */
+const FAN_FROM_BEHIND: Partial<Record<Part, number[]>> = {
+  scarf: definitions.wings.bounds,
+};
+/** The wider crops a look's parts take in a view, if any. */
+function lookBounds(look: SkinLook | null, dir: Facing) {
+  if (look && SKIN_ART[look.skin]?.goldmend) return GOLDMEND_BOUNDS;
+  if (wearsCostume(look)) return COSTUME_BOUNDS;
+  const fan =
+    !!look &&
+    dir === "up" &&
+    !!SKIN_ART[look.skin]?.mythic &&
+    (look.stage ?? 1) >= FAN_STAGE;
+  return fan ? FAN_FROM_BEHIND : undefined;
+}
 /** A part's crop box once its proportion transform is applied. */
 function box(
   id: CharacterId,
@@ -181,7 +195,7 @@ export function partLayout(
   dir: Facing = "down",
   look: SkinLook | null = null,
 ) {
-  const b = box(id, part, dir, lookBounds(look));
+  const b = box(id, part, dir, lookBounds(look, dir));
   const joint =
     dir === "down"
       ? definitions[part].pivot

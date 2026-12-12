@@ -576,7 +576,7 @@ export function drawPlazaRig(
       const lift =
         p.part === "legL" ? pose.liftL : p.part === "legR" ? pose.liftR : 0;
       g.translate(tx(p.jx), ty(p.jy) - lift * R);
-      // A back piece (creature-design SPINNING_WINGS) turns with the body,
+      // A back piece (creature-design BACK_PIECE_LAYER) turns with the body,
       // on the body's joint.
       let turn =
         p.part === "scarf"

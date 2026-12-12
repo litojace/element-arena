@@ -1,5 +1,4 @@
 // First: before any schema parses (zod-jitless.ts).
-import { windChevrons } from "./wind-band";
 import { arenaName, arenaTip } from "./court-names";
 import "./zod-jitless";
 import {
@@ -17,7 +16,6 @@ import {
   underControls,
   controlSidesRetry,
   type ControlSides,
-  type ScreenRect,
 } from "./raid-camera";
 import { AllyBearings } from "./ally-bearings";
 import { BattleQualityGovernor, resetBattleQuality } from "./battle-quality";
@@ -67,7 +65,6 @@ import {
   drawAimGuide,
   pickNear,
   SKILL_INPUT_BUFFER,
-  type AimSpec,
 } from "./touch-aim";
 import {
   CastPredictor,
@@ -190,7 +187,6 @@ import {
   pending,
   screen,
   selected,
-  setConnected,
   setLocal,
   setMenuOpen,
   setMyId,
@@ -212,8 +208,53 @@ import {
   setExArmedUntil,
   setOwedSteps,
   setSavingRoomPick,
+  inputSessionReady,
+  replacedAccount,
+  setInputSessionReady,
+  setQuickSearchStopped,
+  setReplacedAccount,
+  setWatching,
+  watching,
+  noteReducedMotion,
+  reducedMotion,
 } from "./app/app-state";
+import {
+  aimSpecs,
+  badgeClear,
+  battleDensity,
+  battleStill,
+  countMatchError,
+  frameWork,
+  matchErrors,
+  raidCameraHudBottom,
+  raidControlBoxes,
+  raidControlSides,
+  setAimSpecs,
+  setBadgeClear,
+  setBattleDensity,
+  setBattleStill,
+  setFrameWork,
+  setMatchErrors,
+  setRaidCameraHudBottom,
+  setRaidControlBoxes,
+  setRaidControlSides,
+  setUsingPad,
+  usingPad,
+} from "./battle/battle-state";
+import {
+  sceneFighters,
+  type LookedFighter,
+  lookOf,
+  sceneLooks,
+  skillColorOf,
+  fighterDepth,
+  ARENA_BACKGROUND,
+  arenaClock,
+  drawArenaLive,
+  drawComboMark,
+} from "./battle/scene-draw";
 import { followRoomSnapshots } from "./net/snapshot-intake";
+import { registerSessionEvents } from "./net/session-events";
 import { raidPick } from "./raid-pick";
 import {
   roomKicker,
@@ -272,7 +313,6 @@ import type { ArtNode } from "./rig-health";
 import type { PillarRig } from "./raid-grumble-pillars-rig";
 import {
   FighterLoading,
-  neededFighters,
   neededLooks,
   type FighterLook,
 } from "./animation/fighter-loading";
@@ -375,16 +415,12 @@ import {
   ARENAS,
   COMBOS,
   DEBUFFS,
-  hazardIn,
   inHazard,
-  windBlowing,
-  type Hazard,
   wallsAt,
   layoutOf,
   arenaInfo,
   type CourtLayout,
   ABILITY_IDS,
-  shiftingRisesIn,
   shiftingUp,
   currentObstacles,
   blocked,
@@ -471,6 +507,7 @@ import {
   outsideView,
   type CameraView,
 } from "./follow-camera";
+import { PredictedDraw } from "./battle/predicted-draw";
 import { updateNameplate, updateNameplateHealth } from "./player-nameplate";
 import { fighterPack } from "./animation/pack-config";
 import { fullscreenLandscape } from "./orientation";
@@ -539,7 +576,6 @@ import { captureInvite, clearInvite, pendingInvite } from "./invite";
 import { lockScrollWhileOpen, setScrollLock } from "./scroll-lock";
 import { watchMenuMotion } from "./menu-motion";
 import {
-  HONOR_REWARDS,
   MASTERY_TIERS,
   masteryTier,
   progressSchema,
@@ -603,7 +639,7 @@ import {
   riteEffectLabel,
   riteIcon,
 } from "./rite-icons";
-import { ConnectionWatch, dropMessage } from "./connection-loss";
+import { ConnectionWatch } from "./connection-loss";
 import { freezesWhenHidden, watchBackgroundExit } from "./background-exit";
 import { watchSceneSwitch } from "./scene-switch-place";
 import { mountChat, type ChatFriend, type ChatPlace } from "./chat/chat-ui";
@@ -723,10 +759,8 @@ function measureHitGap(
       timed: event.at !== undefined,
     });
 }
-/** Script errors during the match, for its battle-perf report. */
-let matchErrors = 0;
-addEventListener("error", () => matchErrors++);
-addEventListener("unhandledrejection", () => matchErrors++);
+addEventListener("error", () => countMatchError());
+addEventListener("unhandledrejection", () => countMatchError());
 /** The lead over a match, for its battle-perf report. */
 const leadSeen = { sum: 0, frames: 0 };
 /** The last round trip the ping badge measured (ms), for battle-perf. */
@@ -745,17 +779,8 @@ function moundChurn(id: string, speed: number, heading: number) {
 }
 /** Adapts optional battle decoration to the device (Settings → Graphics). */
 const battleQuality = new BattleQualityGovernor();
-let battleStill: boolean | undefined;
-/** The canvas density the battle quality allowed last frame. */
-let battleDensity: number | undefined;
 /** How smoothly this match runs on this device (battle-perf.ts). */
 const battlePerf = new BattlePerfMeter();
-/**
- * Our own work in the last frame (ms): Phaser's step from its start to the
- * end of rendering (createGame). In a long frame, short work means the
- * graphics chip set the pace (battle-perf FrameSample.work).
- */
-let frameWork: number | undefined;
 /** The raid's warned attacks as one key, worked out once per snapshot. */
 let attackKey: { warnings?: readonly { kind: string }[]; key: string } = {
   key: "",
@@ -1027,26 +1052,15 @@ const backgroundExit = watchBackgroundExit({
       socket.off("quick-found");
       quickSearch.close();
       quickSearch = undefined;
-      quickSearchStopped = true;
+      setQuickSearchStopped(true);
     }
   },
 });
-/** Quick Match stopped when the game went to the background. */
-let quickSearchStopped = false;
 // Keep a displaced tab paused across reloads. Only an explicit button press
 // may reclaim the game; token refresh/focus must not kick the other device.
-let replacedAccount = sessionStorage.getItem("arena-session-replaced");
+setReplacedAccount(sessionStorage.getItem("arena-session-replaced"));
 let gameInstance: Phaser.Game | undefined;
 let battleResizeObserver: ResizeObserver | undefined;
-let raidCameraHudBottom = 0;
-/** Phones: how far the joystick and the skill buttons reach in from each side
- * of the arena (game px). Measured when the battle is laid out
- * (keepControlSides, from fitRenderer and the touch layout), never in a frame
- * once the controls show. */
-let raidControlSides: ControlSides | undefined;
-/** Phones: each touch control's box over the arena (game px), measured with
- * raidControlSides: a court-wide moment's warnings stay clear of them. */
-let raidControlBoxes: ScreenRect[] = [];
 function measureRaidControls(): ControlSides {
   const frame = $("game").parentElement!.getBoundingClientRect(),
     dpr = renderScale();
@@ -1058,14 +1072,16 @@ function measureRaidControls(): ControlSides {
       ".touch-buttons > button, .touch-buttons > .touch-context",
     ),
   ).filter((b) => b.offsetWidth);
-  raidControlBoxes = [...buttons, ...(joystick?.offsetWidth ? [joystick] : [])]
-    .map((e) => e.getBoundingClientRect())
-    .map((r) => ({
-      x0: (r.left - frame.left) * dpr,
-      y0: (r.top - frame.top) * dpr,
-      x1: (r.right - frame.left) * dpr,
-      y1: (r.bottom - frame.top) * dpr,
-    }));
+  setRaidControlBoxes(
+    [...buttons, ...(joystick?.offsetWidth ? [joystick] : [])]
+      .map((e) => e.getBoundingClientRect())
+      .map((r) => ({
+        x0: (r.left - frame.left) * dpr,
+        y0: (r.top - frame.top) * dpr,
+        x1: (r.right - frame.left) * dpr,
+        y1: (r.bottom - frame.top) * dpr,
+      })),
+  );
   return {
     left: joystick?.offsetWidth
       ? Math.max(0, joystick.getBoundingClientRect().right - frame.left) * dpr
@@ -1083,9 +1099,8 @@ function measureRaidControls(): ControlSides {
  * before they show (the first frames of a match) is not kept, or a court's
  * camera would leave your fighter under them all match; until then it is
  * taken again every quarter second, not every frame. */
-const retryControlSides = controlSidesRetry(
-  measureRaidControls,
-  (sides) => (raidControlSides = sides),
+const retryControlSides = controlSidesRetry(measureRaidControls, (sides) =>
+  setRaidControlSides(sides),
 );
 /**
  * A court match on a computer, played (not watched): the court fills the
@@ -1109,8 +1124,9 @@ function controlSidesNow(): ControlSides {
  */
 function keepControlSides() {
   const sides = measureRaidControls();
-  raidControlSides =
-    !touch.enabled || (sides.left > 0 && sides.right > 0) ? sides : undefined;
+  setRaidControlSides(
+    !touch.enabled || (sides.left > 0 && sides.right > 0) ? sides : undefined,
+  );
 }
 // The shared core lives in app/app-state.ts; your fighter starts as the
 // one this device last chose, set here, where it always was.
@@ -1141,12 +1157,11 @@ const practiceExOn = () => practiceEx && !!state?.practice;
 let practiceDamage = practiceMeter();
 /** An invite is waiting for sign-in: say so once. */
 let inviteHinted = true;
-let inputSessionReady = false;
 // Settings → Reduce motion (reduced-motion.ts): the player's own choice, off
 // by default, never the device's setting. It can change in a match.
-let reducedMotion = reducedMotionChoice();
+noteReducedMotion(reducedMotionChoice());
 reducedMotionQuery.addEventListener("change", () => {
-  reducedMotion = reducedMotionChoice();
+  noteReducedMotion(reducedMotionChoice());
 });
 const $ = <T extends HTMLElement>(id: string) =>
   document.getElementById(id) as T;
@@ -1191,17 +1206,15 @@ function scheduleBattleLayout() {
         callout && callout.height > 0 && !$("phase-label").hidden
           ? callout
           : panel;
-      badgeClear = {
+      setBadgeClear({
         left: Math.min(panel.left, note.left) - frame.left,
         right: Math.max(panel.right, note.right) - frame.left,
         bottom: Math.max(panel.bottom, note.bottom) - frame.top + 4,
-      };
-    } else badgeClear = null;
+      });
+    } else setBadgeClear(null);
     fitRenderer();
   });
 }
-/** The arena area under the PvP badge (scheduleBattleLayout keeps it). */
-let badgeClear: { left: number; right: number; bottom: number } | null = null;
 /** A nameplate's size, measured again only when its title changes (the
  * labels move every frame by transform alone). A hidden plate is never
  * measured: it reads as 0, is not cached, and each read forces a layout. */
@@ -1421,7 +1434,7 @@ function identity(reply: Reply) {
   // check the fighters' art is still there (rig-health.ts).
   scene?.checkArtSoon("resume");
   setLocal(undefined);
-  inputSessionReady = true;
+  setInputSessionReady(true);
   stopControls();
   remoteFrames.clear();
   timeline.clear();
@@ -1429,8 +1442,6 @@ function identity(reply: Reply) {
   impacts.clear();
   sessionStorage.setItem("arena-token", reply.token!);
 }
-/** The local fighter's skills' drag-to-aim specs (touch-aim.ts), by slot. */
-let aimSpecs: AimSpec[] = [];
 let aimSpecsKey = "";
 const touch: TouchControls = new TouchControls(
   $("mobile-controls"),
@@ -1538,8 +1549,6 @@ function castDuration(c: (typeof CHARACTERS)[CharacterId], slot: number) {
     : 220;
 }
 let padHeld = new Set<PadAction>();
-/** The controller was used last (aim from the right stick, pad labels). */
-let usingPad = false;
 const typingIn = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable ||
@@ -1606,7 +1615,7 @@ document.addEventListener(
     const live = matchKeys();
     if (live) e.preventDefault(); // Space, arrows and friends must not scroll or click.
     if (e.repeat) return;
-    usingPad = false;
+    setUsingPad(false);
     // Held keys are tracked in every phase, so movement held through the countdown works at "Fight".
     // A fresh press moves the key to the end: the latest press wins (heldAxis).
     held.delete(e.code);
@@ -1720,7 +1729,7 @@ $("game").addEventListener("mousedown", (e) => {
   audio.unlock();
   if (touch.enabled) return;
   const code = `Mouse${e.button}`;
-  usingPad = false;
+  setUsingPad(false);
   if (e.button === 1) e.preventDefault(); // No middle-click autoscroll.
   held.add(code);
   const action = actionFor(controlPrefs().bindings, code);
@@ -1733,7 +1742,7 @@ window.addEventListener("mouseup", (e) => {
   const action = actionFor(controlPrefs().bindings, code);
   if (action) releaseAction(action, e.timeStamp, handled);
 });
-$("game").addEventListener("mousemove", () => (usingPad = false));
+$("game").addEventListener("mousemove", () => setUsingPad(false));
 window.addEventListener("blur", () => {
   held.clear();
   caster.cancel();
@@ -1763,7 +1772,7 @@ function pollPad() {
   }
   const frame = readPad(pad, padHeld);
   padHeld = frame.held;
-  if (frame.active) usingPad = true;
+  if (frame.active) setUsingPad(true);
   for (const action of frame.pressed) {
     if (action === "menu") {
       const open = $<HTMLDialogElement>("dialog");
@@ -3026,8 +3035,6 @@ function showRooms(start?: "party") {
   });
 }
 
-/** Room code being watched (no seat), or "". */
-let watching = "";
 const pvpSpectator = new PvpSpectator();
 /** Announcements from the admins, as a banner (announcements.ts). */
 const announcements = new AnnouncementBanner();
@@ -3450,14 +3457,14 @@ async function watchRoom(raw: string) {
     toast(reply.error ?? t("hub.watch.failed"), "error");
     return false;
   }
-  watching = code;
+  setWatching(code);
   setScreen("");
   toast(t("hub.watch.started", { code }));
   return true;
 }
 async function stopWatching(notice?: string) {
   if (watching) await request("unwatch");
-  watching = "";
+  setWatching("");
   setState(undefined);
   setScreen("");
   document.body.classList.remove("spectating");
@@ -3653,7 +3660,7 @@ function renderGate() {
   if (retry)
     retry.onclick = () => {
       if (replacedAccount) {
-        replacedAccount = null;
+        setReplacedAccount(null);
         sessionStorage.removeItem("arena-session-replaced");
         socket.connect();
         setScreen("");
@@ -5179,7 +5186,7 @@ async function leave(returnToHub = true) {
   const inputBeforeLeave = inputSessionReady;
   const leavingConnection = socket.id;
   const leavingPlayer = myId;
-  inputSessionReady = false;
+  setInputSessionReady(false);
   stopControls();
   const returnToRaidHub = returnToHub
     ? state?.raid
@@ -5205,7 +5212,7 @@ async function leave(returnToHub = true) {
   await raidHall;
   if (!reply.ok) {
     if (socket.id === leavingConnection && myId === leavingPlayer)
-      inputSessionReady = inputBeforeLeave;
+      setInputSessionReady(inputBeforeLeave);
     scene?.syncInputClock();
     toast(t("hub.toast.leaveFailed"), "error");
     return;
@@ -5757,7 +5764,7 @@ function renderBattle() {
   const aimKey = `${me.character}|${(me.rites ?? []).join(",")}`;
   if (aimKey !== aimSpecsKey) {
     aimSpecsKey = aimKey;
-    aimSpecs = kitOf(me.character, me.rites).skills.map((a) => aimSpec(a));
+    setAimSpecs(kitOf(me.character, me.rites).skills.map((a) => aimSpec(a)));
     touch.setAims(aimSpecs.map((a) => a.kind));
   }
   touch.update(
@@ -6291,230 +6298,28 @@ function renderBattle() {
     }
   }
 }
-socket.on("connect", () => {
-  if (replacedAccount) {
-    socket.disconnect();
-    return;
-  }
-  setConnected(true);
-  inputSessionReady = false;
-  // A fresh connection lands on the server that takes new ones now; if a
-  // deploy is replacing that one too, it says so again (server-update).
-  moveToNewServer = updateSaid.moving = updateSaid.draining = false;
-  clearTimeout(restartReminder);
-  if (quickSearchStopped) {
-    quickSearchStopped = false;
-    toast(t("hub.quick.stopped"));
-  }
-  // Tell the server what this browser saw when it last dropped (once).
-  const dropReport = connectionWatch.reconnected();
-  if (dropReport) socket.emit("connection-report", dropReport);
-  // Reconnected while watching: take the ringside seat again.
-  if (watching && !myId)
-    void request("watch", { code: watching }).then((reply) => {
-      if (!reply.ok)
-        void stopWatching(reply.error ?? t("hub.toast.roomClosed"));
-    });
-  // Invite link opened before the connection was up: try joining now.
-  if (pendingInvite() && !myId && !sessionStorage.getItem("arena-token")) {
-    setScreen("");
-    renderMenu();
-  }
-  if (!myId && !watching && !state) {
-    setScreen("");
-    renderMenu();
-  }
-  syncHub();
-  setConnection(t("hub.connection.connected"), true);
-  const token = sessionStorage.getItem("arena-token");
-  // After a move to a new server (server-update): its own words, not the
-  // resume's "Room expired." (the room stayed on the old server).
-  const note = resumeNote;
-  resumeNote = undefined;
-  if (token)
-    void request("resume", { token }, note !== undefined).then((reply) => {
-      if (reply.ok) identity(reply);
-      else {
-        if (note) toast(note);
-        sessionStorage.removeItem("arena-token");
-        lobbySelection.reset();
-        setState(undefined);
-        setMyId("");
-        setScreen("");
-        renderMenu();
-      }
-    });
-});
-socket.on("disconnect", (reason: string) => {
-  const drop = connectionWatch.dropped({
-    reason,
-    transport: socket.io.engine?.transport?.name ?? "unknown",
-    hiddenNow: document.hidden,
-    offlineNow: !navigator.onLine,
-    // Only drops from inside a room are worth reporting to the server.
-    report: reason !== "io client disconnect" && !replacedAccount && !!myId,
-  });
-  lobbySelection.reset();
-  setConnected(false);
-  inputSessionReady = false;
-  setLocal(undefined);
-  stopControls();
-  if (!myId && !watching && !state) {
-    setScreen("");
-    renderMenu();
-  }
-  setConnection(
-    replacedAccount
-      ? t("hub.connection.paused")
-      : t("hub.connection.reconnecting"),
-  );
-  setPending([]);
-  setOwedSteps(0);
-  const message = dropMessage(drop);
-  if (message && !replacedAccount) toast(message);
-});
-socket.on("session-replaced", () => {
-  replacedAccount =
-    accountsUI.session?.user.id ?? accountsUI.account?.id ?? "paused";
-  sessionStorage.setItem("arena-session-replaced", replacedAccount);
-  // Stop inputs, stale snapshots, room reservations and automatic rejoining.
-  socket.disconnect();
-  sessionStorage.removeItem("arena-token");
-  roomInvites.clear();
-  lobbySelection.reset();
-  setSavingRoomPick("");
-  nextLockAttempt();
-  setState(undefined);
-  setMyId((watching = ""));
-  setLocal(undefined);
-  setPending([]);
-  setOwedSteps(0);
-  remoteFrames.clear();
-  timeline.clear();
-  shotTimeline.clear();
-  impacts.clear();
-  touch.reset();
-  document
-    .querySelectorAll<HTMLDialogElement>("dialog[open]")
-    .forEach((panel) => panel.close());
-  setScreen("");
-  renderMenu();
-});
-socket.on(
-  "connect_error",
-  (error: Error & { data?: { code?: string; status?: number } }) => {
-    if (replacedAccount) return;
-    setConnection();
-    if (error.data?.code === "ACCOUNT_ERROR") {
-      // An expired login: get a fresh token (onToken connects with it). Only
-      // a second refusal soon after says something is really wrong.
-      if (error.data.status === 401 && renewLogin()) return;
-      toast(error.message);
-      setConnection(
-        error.data.status === 401
-          ? t("hub.connection.login")
-          : t("hub.connection.unavailable"),
-      );
-    } else {
-      // Socket.IO retries temporary transport failures. During sign-in these
-      // are not evidence that the account login failed.
-      setConnection(t("hub.connection.reconnecting"));
-    }
-  },
-);
-socket.on("account-changed", () => void accountsUI.refresh());
-// Announcements from the admins (announcements.ts): at once to every open game.
-socket.on("announcement", (data: unknown) => announcements.receive(data));
-socket.on("announcement-ended", (data: unknown) => announcements.end(data));
-// A deploy is replacing the server (docs/server-updates.md). A newer server
-// already takes new connections: this one moves there as soon as it is out
-// of a room (a match, its results, a watched one), so every new match starts
-// on the new server. A match in progress plays on here, and once Render asks
-// this server to stop, the player reads how long it still has.
-let moveToNewServer = false;
-/** What was already said about this update (each said once). */
-const updateSaid = { moving: false, draining: false };
-let restartReminder: ReturnType<typeof setTimeout> | undefined;
-/** Said instead of a failed resume's own error after a move (connect). */
-let resumeNote: string | undefined;
-/** In a room: a match, its results, or watching one. */
-const inRoom = () => !!state || !!watching;
-function moveToNewServerNow() {
-  moveToNewServer = false;
-  clearTimeout(restartReminder);
-  if (!socket.connected) return;
-  // A room lobby can't start here any more (the server refuses Ready); on
-  // the new server it no longer exists.
-  if (state?.phase === "lobby") resumeNote = t("misc.moved.room");
-  socket.disconnect().connect();
-}
-// Out of the match (back in the Lobby, or in the room's lobby, where nothing
-// can start on this server any more): move now. Results stay up until left.
-setInterval(() => {
-  if (
-    moveToNewServer &&
-    socket.connected &&
-    (!inRoom() || state?.phase === "lobby")
-  )
-    moveToNewServerNow();
-}, 2000);
-socket.on("server-update", (data: unknown) => {
-  pwa.serverUpdating();
-  const notice = (data ?? {}) as {
-    reconnect?: boolean;
-    draining?: boolean;
-    left?: number;
-    closing?: boolean;
-  };
-  if (notice.closing) {
-    // The time ran out with this match still going: the connection drops
-    // next, and the room isn't on the new server.
-    toast(t("hub.update.restarted"));
-    resumeNote = ""; // said already: the failed resume adds nothing
-    return;
-  }
-  if (notice.reconnect || notice.draining) moveToNewServer = true;
-  if (!inRoom() || state?.phase === "lobby") return moveToNewServerNow();
-  if (notice.draining && !updateSaid.draining) {
-    updateSaid.draining = updateSaid.moving = true;
-    const left = Math.max(0, notice.left ?? 0);
-    toast(
-      t("hub.update.soon", {
-        minutes: Math.max(1, Math.round(left / 60000)),
-      }),
-      "warn",
-    );
-    clearTimeout(restartReminder);
-    if (left > 75_000)
-      restartReminder = setTimeout(() => {
-        if (state && state.phase !== "finished")
-          toast(t("hub.update.minute"), "warn");
-      }, left - 60_000);
-  } else if (!updateSaid.moving) {
-    updateSaid.moving = true;
-    toast(t("hub.update.ready"));
-  }
-});
-// Coins, missions or Awakening changed after a match or raid.
-socket.on("economy-changed", () => void accountsUI.loadEconomy());
-// Someone said GG after your match (migration 20261202130000).
-socket.on("honored", (m: { from?: unknown; count?: unknown }) => {
-  const from =
-    typeof m?.from === "string" ? m.from.slice(0, 40) : t("hub.honor.someone");
-  const n = typeof m?.count === "number" ? m.count : 0;
-  const next = HONOR_REWARDS.find((r) => r.at > n);
-  toast(
-    next
-      ? t("hub.honor.next", {
-          from,
-          n,
-          left: next.at - n,
-          coins: next.coins,
-        })
-      : t("hub.honor", { from, n }),
-    "ok",
-  );
-  if (HONOR_REWARDS.some((r) => r.at === n)) void accountsUI.loadEconomy();
+// The connection itself and what the server says to everyone
+// (net/session-events.ts).
+registerSessionEvents(socket, {
+  accountsUI: () => accountsUI,
+  announcements,
+  connectionWatch,
+  identity,
+  impacts,
+  lobbySelection,
+  pwa,
+  remoteFrames,
+  renderMenu,
+  request,
+  roomInvites,
+  setConnection,
+  shotTimeline,
+  stopControls,
+  stopWatching,
+  syncHub,
+  timeline,
+  toast,
+  touch,
 });
 socket.on("room-invite", (data: unknown) => roomInvites.receive(data));
 socket.on("party", (data: unknown) => {
@@ -6655,50 +6460,6 @@ socket.on("friends-changed", () => {
       if (list) friendIds = new Set(list.friends.map((f) => f.id));
     });
 });
-socket.on("watch-ended", ({ reason }: { reason?: string }) => {
-  if (watching) void stopWatching(reason ?? t("hub.toast.roomClosed"));
-});
-socket.on("token-expired", () => {
-  // The server's copy of our login expired: send the current one, refreshing
-  // it first if the browser's copy has also run out.
-  const token = accountsUI.session?.access_token;
-  const expires = accountsUI.session?.expires_at ?? 0;
-  if (token && expires * 1000 > Date.now() + 30_000)
-    socket.emit("token", { token });
-  else void accountsUI.client?.auth.refreshSession();
-});
-/**
- * Ask Supabase for a fresh token after the server refused an expired one;
- * its refresh reaches onToken, which reconnects. At most once in 30 s, so a
- * login that can't be renewed is reported instead of retried forever.
- */
-let loginRenewedAt = 0;
-function renewLogin() {
-  const auth = accountsUI.client?.auth;
-  if (!auth || !accountsUI.session || Date.now() - loginRenewedAt < 30_000)
-    return false;
-  loginRenewedAt = Date.now();
-  void auth.refreshSession().catch(() => {
-    /* Signed out: the gate asks for a login. */
-  });
-  return true;
-}
-socket.on("access-revoked", ({ error }: { error: string }) => {
-  sessionStorage.removeItem("arena-token");
-  lobbySelection.reset();
-  setSavingRoomPick("");
-  nextLockAttempt();
-  setState(undefined);
-  setMyId("");
-  setLocal(undefined);
-  setPending([]);
-  setOwedSteps(0);
-  setScreen("");
-  renderMenu();
-  toast(error);
-  // Reconnects too (onSession); a refused expired token is then renewed.
-  void accountsUI.refresh();
-});
 // Whole snapshots and deltas alike arrive here as whole snapshots
 // (net/snapshot-intake.ts).
 followRoomSnapshots(socket, {
@@ -6723,8 +6484,6 @@ followRoomSnapshots(socket, {
   timeline,
   toast,
   scene: () => scene,
-  watching: () => watching,
-  replacedAccount: () => replacedAccount,
 });
 // A raid that began before the battle kit arrived (phaser-runtime.ts) had
 // no boss painted ahead and no raid HUD: both now.
@@ -8384,7 +8143,10 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     pending.push(input);
     if (pending.length > 90) pending.shift();
     const next = newestStep(pending, owedSteps);
-    if (next) predict(local, next.input, state.time + next.tick / RULES.tick);
+    if (next) {
+      predict(local, next.input, state.time + next.tick / RULES.tick);
+      this.selfDraw.step(local.x, local.y, this.inputClock.stepDue);
+    }
   }
   actions = { skill: -1, dash: false, jump: false, basic: false };
   /**
@@ -8756,6 +8518,8 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
   private animationLive = false;
   private needsHydration = true;
   private followCamera = new FollowCamera();
+  /** Your own fighter drawn between its prediction steps (battle/predicted-draw.ts). */
+  private selfDraw = new PredictedDraw(1000 / RULES.tick);
   private raidCamera = new RaidCamera();
   private allyBearings = new AllyBearings(
     () => document.getElementById("game")?.parentElement ?? null,
@@ -8914,14 +8678,14 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       fx.stats,
     );
     if (battleStill !== knobs.stillBackground) {
-      battleStill = knobs.stillBackground;
+      setBattleStill(knobs.stillBackground);
       document.body.classList.toggle("battle-still", battleStill);
     }
     // Low draws fewer pixels: resize the canvas on the next frame (the
     // floor keeps the density it was baked at, see floorScale).
     if (battleDensity !== knobs.density) {
       if (battleDensity !== undefined) scheduleBattleLayout();
-      battleDensity = knobs.density;
+      setBattleDensity(knobs.density);
     }
   }
   /** Make, keep or drop each player's pet to match the snapshot. */
@@ -9042,7 +8806,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     battlePerf.reset();
     netMeter.reset();
     leadSeen.sum = leadSeen.frames = 0;
-    matchErrors = 0;
+    setMatchErrors(0);
     drawnSelf.length = 0;
     // Read at each match: Settings → Graphics can turn it on or off.
     if (perfMode()) {
@@ -10091,7 +9855,9 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
           delta,
           feelNow / 1000,
           reducedMotion,
-          raidFollow ? (raidControlSides ??= measureRaidControls()) : undefined,
+          raidFollow
+            ? (raidControlSides ?? setRaidControlSides(measureRaidControls()))
+            : undefined,
           raidFollow ? raidControlBoxes : undefined,
         )
       : this.followCamera.update(
@@ -10721,6 +10487,9 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         .map((q) => q.id),
     );
     const sampledAt = performance.now();
+    // Out of play (a new round, the results), your fighter is drawn where
+    // it is, and its first step in play starts from there.
+    if (state.phase !== "playing" || !local) this.selfDraw.reset();
     for (const serverPlayer of state.players) {
       const p = serverPlayer.id === myId && local ? local : serverPlayer;
       let pos = this.positions.get(p.id);
@@ -10730,12 +10499,19 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         p.id !== myId && state.phase === "playing"
           ? remoteFrames.sample(p.id, sampledAt)
           : undefined;
+      const predicted =
+        p === local && state.phase === "playing"
+          ? this.selfDraw.sample(sampledAt)
+          : undefined;
       if (stopped) {
         // Hit-stop: hold everyone in place for a few frames.
       } else if (interpolated) {
         pos.x = interpolated.x;
         pos.y = interpolated.y;
         p.angle = interpolated.angle;
+      } else if (predicted) {
+        pos.x = predicted.x;
+        pos.y = predicted.y;
       } else {
         pos.x += (p.x - pos.x) * factor;
         pos.y += (p.y - pos.y) * factor;
@@ -11641,269 +11417,8 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     g.lineBetween(aim.x + 6, aim.y, aim.x + 15, aim.y);
   }
 }
-/**
- * The champions a battle needs loaded: those on the court, and a Spire
- * climb's whole roster (its Echoes appear mid-fight, their art must not).
- */
-function sceneFighters(s: Snapshot) {
-  return neededFighters([
-    ...s.players,
-    ...(s.raid?.spire?.roster ?? []).map((character) => ({ character })),
-  ]);
-}
-/** A fighter whose rig the battle draws. */
-type LookedFighter = Pick<
-  Fighter,
-  "id" | "character" | "championLooks" | "raidBoss"
->;
-/** The Shop skin a fighter's rig wears (as its pose does), or none. */
-function lookOf(p: Pick<Fighter, "character" | "championLooks">) {
-  return p.championLooks?.[p.character] ?? null;
-}
-/**
- * The looks a battle draws: sceneFighters, each in its skin. Not a raid
- * boss's seat: the boss is drawn from its own art (a seat on "terradon",
- * apps/server/src/raid.ts), and its rig was 68 textures, 4.2 MB, in every
- * raid that nothing showed (26 Nov 2026).
- */
-function sceneLooks(s: Snapshot): FighterLook[] {
-  return [
-    ...s.players
-      .filter((p) => !p.raidBoss)
-      .map((p) => ({ character: p.character, look: lookOf(p) })),
-    // A Spire climb's Echoes appear mid-fight, in the champion's own look.
-    ...(s.raid?.spire?.roster ?? []).map((character) => ({
-      character,
-      look: null,
-    })),
-  ];
-}
-/** A fighter's skill colour: a worn skin's, or the Echoes' violet. */
-function skillColorOf(p: Fighter) {
-  return p.echo ? ECHO_SKILL_COLOR : fighterSkillColor(p);
-}
-/** Floors are baked at 2x on dense screens so they stay sharp when zoomed. */
-/**
- * Depth for things standing on the court: a narrow band around the rigs'
- * usual depth (2), ordered by ground y, so effects drawn above (3+) and
- * floor marks below (<1) keep their places.
- */
-function fighterDepth(y: number) {
-  return 2 + y / 10000;
-}
-/**
- * Floor (and court block) pixels per world pixel: the battle canvas's own
- * density, in quarter steps. A phone's camera zooms in at most 1.65× on a
- * screen at most ~930 CSS px wide, so the court never needs more texels than
- * that; a flat 2× cost an iPhone two 23 MB copies of a 3200×1800 floor.
- */
-/** The battle canvas's background, where nothing is painted (the scene sets it at create). */
-const ARENA_BACKGROUND = "#142746";
 function floorBake() {
   return Math.min(2, Math.max(1, Math.round(renderScale() * 4) / 4));
-}
-/** Seconds into the live round on the server's clock (-1 when not live). */
-function arenaClock() {
-  return state?.phase === "playing"
-    ? state.time - (state.hazardClock ?? 0)
-    : -1;
-}
-/** The moving parts of an arena: the shifting block and hazard telegraphs. */
-/**
- * A sand band: dust gathers in its strip with arrows the way it will blow,
- * then streaks of sand race along it while it blows.
- */
-function drawWind(
-  g: Phaser.GameObjects.Graphics,
-  h: Hazard,
-  t: number,
-  time: number,
-) {
-  const r = h.rect;
-  if (!r || !h.push) return;
-  const dir = Math.sign(h.push.x) || 1;
-  const sand = 0xe0a060,
-    light = 0xf6dcae;
-  const chevrons = (alpha: number, shift: number) => {
-    g.lineStyle(4, light, alpha);
-    const cy = r.y + r.h / 2;
-    for (const cx of windChevrons(r, shift)) {
-      g.beginPath();
-      g.moveTo(cx - dir * 14, cy - 16);
-      g.lineTo(cx + dir * 6, cy);
-      g.lineTo(cx - dir * 14, cy + 16);
-      g.strokePath();
-    }
-  };
-  if (windBlowing(h, t)) {
-    const since = (t - h.offset) % h.period,
-      fade = Math.max(
-        0,
-        Math.min(1, since / 0.25, ((h.blow ?? 0) - since) / 0.4),
-      );
-    // Blowing reads at least as clearly as the warning did: the strip stays
-    // filled and edged while it carries anyone in it.
-    g.fillStyle(sand, 0.3 * fade).fillRect(r.x, r.y, r.w, r.h);
-    g.lineStyle(2, light, 0.55 * fade).strokeRect(r.x, r.y, r.w, r.h);
-    const speed = Math.abs(h.push.x) * 2.2;
-    for (let i = 0; i < 26; i++) {
-      const lane = r.y + 8 + ((i * 37) % (r.h - 16)),
-        len = 40 + ((i * 53) % 60);
-      const off = reducedMotion
-        ? (i * 151) % r.w
-        : (i * 151 + (time / 1000) * speed * (0.7 + (i % 3) * 0.2)) % r.w;
-      const head = dir > 0 ? r.x + off : r.x + r.w - off;
-      const tail = Math.max(r.x, Math.min(r.x + r.w, head - dir * len));
-      g.lineStyle(2 + (i % 2), light, 0.75 * fade).lineBetween(
-        head,
-        lane,
-        tail,
-        lane,
-      );
-    }
-    chevrons(
-      0.55 * fade,
-      reducedMotion ? 0 : ((time / 1000) * speed * dir + r.w * 4) % (r.w - 60),
-    );
-    return;
-  }
-  const next = hazardIn(h, t);
-  if (next > h.warn) return;
-  // Dust rising: the strip fills and its arrows show which way it will blow.
-  const k = 1 - next / h.warn;
-  const flicker = reducedMotion
-    ? 1
-    : 0.8 + 0.2 * Math.sin(time / (90 - 50 * k));
-  g.fillStyle(sand, (0.08 + 0.16 * k) * flicker).fillRect(r.x, r.y, r.w, r.h);
-  g.lineStyle(2, light, 0.3 + 0.5 * k).strokeRect(r.x, r.y, r.w, r.h);
-  chevrons(0.25 + 0.6 * k, 0);
-}
-
-function drawArenaLive(
-  g: Phaser.GameObjects.Graphics,
-  /** The court being played (the state's own, see layoutOf). */
-  arena: CourtLayout,
-  t: number,
-  time: number,
-  /** On a painted court the risen block is its own picture (see updateBlocks). */
-  painted = false,
-) {
-  const wobble = reducedMotion ? 0 : Math.sin(time / 40) * 2;
-  if (arena.shifting) {
-    const r = arena.shifting.rect;
-    if (shiftingUp(arena, t)) {
-      if (painted) {
-        // Nothing to draw: the block picture stands in its pit.
-      } else {
-        g.fillStyle(0x10170f, 0.35).fillEllipse(
-          r.x + r.w / 2 + 10,
-          r.y + r.h + 6,
-          r.w + 40,
-          34,
-        );
-        g.fillStyle(0x7f6f55).fillRoundedRect(r.x, r.y, r.w, r.h, 12);
-        g.fillStyle(0x968566).fillRoundedRect(
-          r.x + 5,
-          r.y + 5,
-          r.w - 10,
-          r.h - 22,
-          9,
-        );
-        g.fillStyle(0xc9b892).fillRoundedRect(
-          r.x + 6,
-          r.y + 4,
-          r.w - 12,
-          22,
-          8,
-        );
-        g.lineStyle(2, 0x5e523d, 0.8)
-          .lineBetween(r.x + 20, r.y + 40, r.x + 34, r.y + 66)
-          .lineBetween(r.x + 34, r.y + 66, r.x + 26, r.y + 86);
-      }
-    } else {
-      const rising = shiftingRisesIn(arena, t);
-      if (t >= 0 && rising <= arena.shifting.warn) {
-        // About to rise: rumbling outline and dust.
-        const a = 0.5 + 0.4 * Math.sin(time / 60);
-        g.lineStyle(4, 0xffd65b, a).strokeRoundedRect(
-          r.x + wobble,
-          r.y,
-          r.w,
-          r.h,
-          12,
-        );
-        g.fillStyle(0xc9b892, 0.25).fillRoundedRect(r.x, r.y, r.w, r.h, 12);
-      }
-    }
-  }
-  if (t < 0) return;
-  for (const h of arena.hazards) {
-    if (h.kind === "wind") {
-      drawWind(g, h, t, time);
-      continue;
-    }
-    const next = hazardIn(h, t);
-    if (next > h.warn) continue;
-    const k = 1 - next / h.warn; // 0 → 1 as it fires
-    const strip = h.rect;
-    if (strip) {
-      // A rail about to zap: its strip charges up, flickering faster.
-      const flicker = reducedMotion
-        ? 1
-        : 0.75 + 0.25 * Math.sin(time / (70 - 40 * k));
-      g.fillStyle(0x7df9ff, (0.14 + 0.3 * k) * flicker).fillRect(
-        strip.x - 6,
-        strip.y - 6,
-        strip.w + 12,
-        strip.h + 12,
-      );
-      g.lineStyle(3, 0x7df9ff, 0.55 + 0.45 * k).strokeRect(
-        strip.x - 6,
-        strip.y - 6,
-        strip.w + 12,
-        strip.h + 12,
-      );
-      g.lineStyle(2, 0xffffff, 0.35 + 0.5 * k).strokeRect(
-        strip.x,
-        strip.y,
-        strip.w,
-        strip.h,
-      );
-      continue;
-    }
-    const color = h.kind === "vent" ? 0xff7a3d : 0x9fefff;
-    g.fillStyle(color, 0.12 + 0.25 * k).fillCircle(h.x, h.y, h.radius);
-    g.lineStyle(3, color, 0.5 + 0.5 * k).strokeCircle(
-      h.x,
-      h.y,
-      h.radius * (0.4 + 0.6 * k),
-    );
-    g.lineStyle(2, 0xffffff, 0.35 + 0.4 * k).strokeCircle(h.x, h.y, h.radius);
-  }
-}
-/** A small spinning target: "this fighter is primed for a combo". */
-function drawComboMark(
-  g: Phaser.GameObjects.Graphics,
-  x: number,
-  y: number,
-  color: number,
-  time: number,
-  mine: boolean,
-) {
-  const spin = reducedMotion ? 0 : time / 380;
-  const r = mine ? 11 : 9;
-  const alpha = mine ? 0.95 : 0.6;
-  g.lineStyle(2.5, color, alpha).strokeCircle(x, y, r);
-  g.fillStyle(0xffffff, alpha).fillCircle(x, y, 2.5);
-  for (let k = 0; k < 4; k++) {
-    const a = spin + (k * Math.PI) / 2;
-    g.lineBetween(
-      x + Math.cos(a) * (r - 3),
-      y + Math.sin(a) * (r - 3),
-      x + Math.cos(a) * (r + 5),
-      y + Math.sin(a) * (r + 5),
-    );
-  }
 }
 /** Paint a fighter solid white for this frame (the rig resets tint each render). */
 function flashWhite(root: Phaser.GameObjects.Container) {
@@ -11946,11 +11461,12 @@ function fitRenderer() {
   const frame = parent.parentElement!.getBoundingClientRect();
   const battle = $("battle").getBoundingClientRect();
   const raidHud = document.getElementById("raid-hud");
-  raidCameraHudBottom =
+  setRaidCameraHudBottom(
     state?.raid && raidHud && !raidHud.hidden
       ? Math.max(0, raidHud.getBoundingClientRect().bottom - frame.top + 6) *
-        dpr
-      : 0;
+          dpr
+      : 0,
+  );
   // Measured now, with the page just laid out (the reads above), so no
   // frame has to.
   keepControlSides();
@@ -12089,7 +11605,7 @@ function reportBattlePerf() {
     : undefined;
   leadSeen.sum = leadSeen.frames = 0;
   const errors = matchErrors;
-  matchErrors = 0;
+  setMatchErrors(0);
   drawnSelf.length = 0;
   if (summary.seconds < PERF_MIN_SECONDS || !myId || !connected) return;
   const nav = navigator as Navigator & { deviceMemory?: number };
@@ -12251,7 +11767,7 @@ function ensureBattleRenderer() {
     stepStart = performance.now();
   });
   gameInstance.events.on(Phaser.Core.Events.POST_RENDER, () => {
-    if (stepStart) frameWork = performance.now() - stepStart;
+    if (stepStart) setFrameWork(performance.now() - stepStart);
   });
   // A player can return home while the first texture load is still finishing.
   gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);
@@ -12435,7 +11951,7 @@ accountsUI = new AccountUI({
     // Signed out: this device stops getting the last player's notifications.
     if (!token) void turnPushOff();
     if (!token || (accountId && accountId !== replacedAccount)) {
-      replacedAccount = null;
+      setReplacedAccount(null);
       sessionStorage.removeItem("arena-session-replaced");
     }
     const previous = (

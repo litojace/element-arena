@@ -14,7 +14,7 @@ import {
 } from "../../apps/client/src/animation/assets";
 import {
   ANIMATED_CRESTS,
-  SPINNING_WINGS,
+  BACK_PIECE_LAYER,
 } from "../../apps/client/src/creature-design";
 import { rosterDetail, rosterGrid } from "./roster-markup";
 describe("cute proportions", () => {
@@ -63,10 +63,10 @@ describe("cute proportions", () => {
       const assets = rigAssets(id);
       // 13 complete parts in 4 facings + 12 face expressions; no flattened
       // frames. Champions with an animated crest add a hat layer, those
-      // whose wings spin a back piece layer (4 more each).
+      // whose own wings aren't a back layer a back piece layer (4 more each).
       expect(assets).toHaveLength(partsFor(id).length * 4 + 12);
       expect(partsFor(id).length).toBe(
-        13 + +ANIMATED_CRESTS.has(id) + +SPINNING_WINGS.has(id),
+        13 + +ANIMATED_CRESTS.has(id) + +BACK_PIECE_LAYER.has(id),
       );
       for (const a of assets) {
         expect(a.width, a.key).toBeGreaterThan(0);
