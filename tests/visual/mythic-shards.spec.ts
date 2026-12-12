@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { box, openLobby, settle, snap } from "./helpers";
 import { shopServer } from "./shop-server";
+import { MYTHIC_SHARDS } from "../../packages/shared/src/shop";
 
 /*
  * Mythicals unlock with Void Shards, not coins (MYTHIC_SHARDS; migration
- * 20261202090000). The harness's economy has Cindrake on the way (120/300)
- * and Lumoth ready (300/300).
+ * 20261202090000, 20261212120000). The harness's economy has Cindrake on the
+ * way (120 of MYTHIC_SHARDS.need) and Lumoth ready (all of them).
  */
 for (const size of [
   { name: "667x375", width: 667, height: 375 },
@@ -45,7 +46,7 @@ for (const size of [
     await expect(guide).toContainText("How to earn them");
     await expect(guide).toContainText("Raid clear");
     await expect(guide).toContainText("Golden Hour");
-    await expect(guide).toContainText("Raids 18/50");
+    await expect(guide).toContainText(`Raids 18/${MYTHIC_SHARDS.raidPerDay}`);
     await settle(page);
     await snap(page, info, `mythic-shards-guide-${size.name}`);
     await guide.locator("[data-ui-cancel]").click();
@@ -53,13 +54,13 @@ for (const size of [
     // On the way: its shards, and Play as, not Unlock or a coin price.
     await choose("cindrake", "cindrake-sunforged");
     const body = page.locator("[data-fit-region=body]");
-    await expect(body).toContainText("120/300");
+    await expect(body).toContainText(`120/${MYTHIC_SHARDS.need}`);
     await expect(page.locator('[data-fit-play-as="cindrake"]')).toBeVisible();
     await expect(
       page.locator('[data-fit-buy="cindrake-sunforged"]'),
     ).toHaveCount(0);
     await snap(page, info, `mythic-shards-cindrake-${size.name}`);
-    // Ready: Unlock for 300 shards.
+    // Ready: Unlock for its shards.
     await choose("lumoth", "lumoth-starweaver");
     const unlock = page.locator('[data-fit-buy="lumoth-starweaver"]').first();
     await expect(unlock).toContainText("Unlock");

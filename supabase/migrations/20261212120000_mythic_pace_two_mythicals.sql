@@ -1,18 +1,23 @@
--- Void Shards: about 10 days a Mythical for a regular player, and a
+-- Void Shards: about 30 days a Mythical for a regular player, and a
 -- champion keeps collecting while it has a Mythical you don't own
 -- (owner, 12 Dec 2026; docs/mythic-shards.md §11). Safe to run again.
 --
--- 1. The pace. A regular player (about half an hour a day) took 12 to 20
---    days: 3 clears of a 2-star boss paid 24, nine matches against people
---    stopped at 15. Now a raid clear pays 8/10/12 by the boss's stars (was
---    6/8/10) up to 60 a day (was 50), and a match against people 5 for a win
---    and 2 for a loss (was 3 and 1) up to 30 a day (was 15): three clears,
---    or nine matches, or two clears and three matches make about 30 a day,
---    300 in 10 days. The Spire, bounties, Golden Hour's own cap (30), the
---    old trial's conversion and `need` (300) are unchanged.
+-- 1. The pace. A regular player (about half an hour a day) took 12.5 to 20
+--    days: three clears of a 2-star boss paid 24 a day, nine matches against
+--    people stopped at 15. The owner wants about 30. A Mythical now needs
+--    750 shards (was 300) and a match against people pays 4 for a win and 2
+--    for a loss (was 3 and 1), up to 25 a day (was 15): three clears (24),
+--    nine matches (25) or two clears and three matches (25) take about 30
+--    days; both caps (75 a day), about 10. Raids, the Spire, bounties, Golden
+--    Hour's own cap and the old trial's conversion are unchanged.
 --    MYTHIC_SHARDS in packages/shared/src/shop.ts holds the same numbers.
 --
--- 2. Two Mythicals per champion (Goldmend, docs/goldmend/PROPOSAL.md):
+-- 2. No unlock taken away: a champion already holding 300 or more shards
+--    (enough under the old rule) is topped up to 750 once, on the record
+--    (reason 'migration', one row per player and champion). None did when
+--    this was written (production, 12 Dec: no bar at 300, the highest 240).
+--
+-- 3. Two Mythicals per champion (Goldmend, docs/goldmend/PROPOSAL.md):
 --    arena_grant_shards picked "the" champion's Mythical with `limit 1` and
 --    gave nothing once that one was owned. Now it gives nothing only when
 --    the champion has no active Mythical you don't own. With one Mythical
@@ -23,16 +28,16 @@ begin;
 create or replace function public.arena_mythic_shard_rule(p_key text) returns integer
 language sql immutable as $$
   select case p_key
-    when 'need' then 300
-    when 'raid1' then 8
-    when 'raid2' then 10
-    when 'raid3' then 12
+    when 'need' then 750
+    when 'raid1' then 6
+    when 'raid2' then 8
+    when 'raid3' then 10
     when 'raidTry' then 2
     when 'party' then 2
-    when 'raidPerDay' then 60
-    when 'pvpWin' then 5
+    when 'raidPerDay' then 50
+    when 'pvpWin' then 4
     when 'pvpLoss' then 2
-    when 'pvpPerDay' then 30
+    when 'pvpPerDay' then 25
     when 'spireFloor' then 2
     when 'spireBoss' then 8
     when 'trialWin' then 10
@@ -87,5 +92,17 @@ begin
 end; $$;
 revoke all on function public.arena_grant_shards(uuid, text, integer, text, text, date, integer)
   from public, anon, authenticated, service_role;
+
+-- A bar at the old 300 or more is topped up to the new 750, once.
+with topped as (
+  insert into public.arena_mythic_shard_ledger(player_id, champion, amount, reason, ref, day)
+  select player_id, champion, 750 - shards, 'migration', 'need-750', public.arena_today()
+    from public.arena_mythic_shards
+   where shards >= 300 and shards < 750
+  on conflict do nothing
+  returning player_id, champion
+)
+update public.arena_mythic_shards m set shards = 750
+  from topped t where m.player_id = t.player_id and m.champion = t.champion;
 
 commit;

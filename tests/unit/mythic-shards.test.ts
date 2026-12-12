@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   BOUNTY,
   MYTHIC_SHARDS,
+  MYTHIC_TRIAL_WINS,
   bountyFor,
   type Economy,
 } from "../../packages/shared/src/shop";
@@ -34,7 +35,7 @@ const economy = (over: Partial<Economy> = {}): Economy =>
 const VOLT = "voltkit-stormcrown";
 
 describe("Void Shards in the Shop", () => {
-  it("lock a Mythical until its fighter has 300, and cost no coins", () => {
+  it("lock a Mythical until its fighter has enough shards, and cost no coins", () => {
     const short = economy({ shards: { voltkit: 120 } });
     expect(shardsOf(short, "voltkit")).toBe(120);
     expect(shardLocked(VOLT, short)).toBe(true);
@@ -61,7 +62,7 @@ describe("Void Shards in the Shop", () => {
         economy({ shards: undefined, trialWins: { voltkit: 99 } }),
         "voltkit",
       ),
-    ).toBe(MYTHIC_SHARDS.need);
+    ).toBe(MYTHIC_TRIAL_WINS * MYTHIC_SHARDS.trialWin);
   });
 
   it("say what a raid or a match collected, and nothing on a first load", () => {
@@ -69,14 +70,16 @@ describe("Void Shards in the Shop", () => {
     expect(
       shardsGained(before, economy({ shards: { voltkit: 30, cindrake: 3 } })),
     ).toBe(
-      "+10 Void Shards · Voltkit 30/300 · +3 Void Shards · Cindrake 3/300",
+      `+10 Void Shards · Voltkit 30/${MYTHIC_SHARDS.need} · +3 Void Shards · Cindrake 3/${MYTHIC_SHARDS.need}`,
     );
     expect(
       shardsGained(
-        economy({ shards: { voltkit: 295 } }),
-        economy({ shards: { voltkit: 300 } }),
+        economy({ shards: { voltkit: MYTHIC_SHARDS.need - 5 } }),
+        economy({ shards: { voltkit: MYTHIC_SHARDS.need } }),
       ),
-    ).toBe("+5 Void Shards · Voltkit 300/300: Mythical ready to unlock");
+    ).toBe(
+      `+5 Void Shards · Voltkit ${MYTHIC_SHARDS.need}/${MYTHIC_SHARDS.need}: Mythical ready to unlock`,
+    );
     expect(shardsGained(undefined, before)).toBeNull();
     expect(shardsGained(before, before)).toBeNull();
     // Spending them on the unlock is not news.
