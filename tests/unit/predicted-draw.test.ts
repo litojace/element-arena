@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PredictedDraw } from "../../apps/client/src/predicted-draw";
+import { PredictedDraw } from "../../apps/client/src/battle/predicted-draw";
 
 const STEP = 1000 / 30;
 /**

@@ -501,7 +501,7 @@ import {
   outsideView,
   type CameraView,
 } from "./follow-camera";
-import { PredictedDraw } from "./predicted-draw";
+import { PredictedDraw } from "./battle/predicted-draw";
 import { updateNameplate, updateNameplateHealth } from "./player-nameplate";
 import { fighterPack } from "./animation/pack-config";
 import { fullscreenLandscape } from "./orientation";
@@ -8512,7 +8512,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
   private animationLive = false;
   private needsHydration = true;
   private followCamera = new FollowCamera();
-  /** Your own fighter drawn between its prediction steps (predicted-draw.ts). */
+  /** Your own fighter drawn between its prediction steps (battle/predicted-draw.ts). */
   private selfDraw = new PredictedDraw(1000 / RULES.tick);
   private raidCamera = new RaidCamera();
   private allyBearings = new AllyBearings(

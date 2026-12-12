@@ -88,7 +88,7 @@ export class BattleInputClock {
   /**
    * The deadline (the timers' clock, performance.now in the browser) of the
    * step being sent, read inside `send`: steps a wake sends late or together
-   * keep their even times (predicted-draw.ts draws your fighter by them).
+   * keep their even times (battle/predicted-draw.ts draws your fighter by them).
    */
   get stepDue() {
     return this.sendingDue;

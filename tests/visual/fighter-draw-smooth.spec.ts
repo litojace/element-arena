@@ -7,7 +7,7 @@ import { createRoom, openHub, openPlayPanel, pushUntilBattle } from "./helpers";
 // champion runs?"). Prediction steps at the server's tick (30 a second);
 // drawing it by easing toward the newest step made it move 5.7 then 3.3
 // world px on alternate frames at 60 fps while the camera scrolled evenly,
-// a judder of a pixel or two on screen (predicted-draw.ts). A live arena
+// a judder of a pixel or two on screen (battle/predicted-draw.ts). A live arena
 // runs in the page, fed the game's own inputs, as on a server.
 
 /** The Phaser game, to read the drawn fighter (as court-apron.spec.ts does). */
