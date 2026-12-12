@@ -22,17 +22,27 @@ async function enter(page: Page) {
       loop =
         "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
     expect(body).toContain(loop);
-    expect(body).toContain(MARKER);
     await route.fulfill({
       response,
-      body: body
-        .replace(loop, "window.__terraceGame=gameInstance;" + loop)
-        .replace(
+      body: body.replace(loop, "window.__terraceGame=gameInstance;" + loop),
+    });
+  });
+  // The scene's own module (battle/arena-scene.ts).
+  await page.route(
+    /\/apps\/client\/src\/battle\/arena-scene\.ts(?:\?|$)/,
+    async (route) => {
+      const response = await route.fetch(),
+        body = await response.text();
+      expect(body).toContain(MARKER);
+      await route.fulfill({
+        response,
+        body: body.replace(
           MARKER,
           MARKER + "window.__atCreate=this.textures.getTextureKeys();",
         ),
-    });
-  });
+      });
+    },
+  );
   const errors = await openHub(page);
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text());
