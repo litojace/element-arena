@@ -1240,7 +1240,11 @@ test.describe("website", () => {
           { intervals: [150], timeout: 30_000 },
         )
         .toBe(0);
-      await page.waitForTimeout(800);
+      // Then wait for those fades to end (0.6 s after a stagger of up to
+      // 0.3 s), not a guessed time: on CI's slow renderer the last ones
+      // start late, and 800 ms left two or three still fading at the top
+      // (#1221's run, shard 9). settle() skips the never-ending loops.
+      await settle(page);
       await still(page);
     });
 
