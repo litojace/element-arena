@@ -1,3 +1,4 @@
+import type { CreaturePart } from "../creature-design";
 import { GLAZE } from "./goldmend-look";
 import { r1 } from "./goldmend-kit";
 import type { Kit } from "./modern-designs";
@@ -15,13 +16,9 @@ import type { Kit } from "./modern-designs";
  * side, and the lower rows a shade darker so the layers read apart; one
  * gold-mended crack of the element's light runs across the feathers.
  *
- * Every stage is angelic, and the wings grow as the skin awakens:
- *  - Stage I: folded wings, the tips hanging down behind the shoulders;
- *  - Stage II: half spread;
- *  - Stage III: fully spread and raised, more primaries, their tips lit.
- *
- * On the art's `wings` layer: behind the body from the front and in
- * profile (as every back piece is), over the back from behind.
+ * The owner's stages (12 Dec): no wings at Stage I, the wings at Stage II,
+ * their primaries lit at Stage III (with the halo turning behind the back,
+ * goldmend-fx.ts).
  */
 type Pt = [number, number];
 /**
@@ -44,32 +41,13 @@ interface Pose {
 }
 // Inside the rig's crop for the back layer, which a Goldmend widens for them
 // (GOLDMEND_BOUNDS in animation/assets.ts; tests/unit/goldmend-art.test.ts).
-const POSES: Record<1 | 2 | 3, Pose> = {
-  // Folded: the tip hangs down behind the shoulder.
-  1: {
-    span: 52,
-    arch: [0.4, 0.62],
-    tip: [0.62, -0.3],
-    inner: -100,
-    outer: -80,
-    primaries: 6,
-  },
-  2: {
-    span: 70,
-    arch: [0.26, 0.95],
-    tip: [0.96, 0.62],
-    inner: -100,
-    outer: -52,
-    primaries: 9,
-  },
-  3: {
-    span: 82,
-    arch: [0.24, 1.1],
-    tip: [0.98, 0.84],
-    inner: -102,
-    outer: -44,
-    primaries: 11,
-  },
+const POSE: Pose = {
+  span: 82,
+  arch: [0.24, 1.1],
+  tip: [0.98, 0.84],
+  inner: -102,
+  outer: -44,
+  primaries: 11,
 };
 const SHADE_1 = "#eef0f5",
   SHADE_2 = "#dfe4ee";
@@ -83,13 +61,13 @@ function wing(
   x0: number,
   y0: number,
   s: number,
-  stage: 1 | 2 | 3,
+  lit: boolean,
   light: string,
   hot: string,
   scale = 1,
   dim = false,
 ) {
-  const p = POSES[stage];
+  const p = POSE;
   const L = p.span * scale;
   const toArt = ([u, v]: Pt): Pt => [x0 + s * u * L, y0 - v * L];
   /** The top edge at t (0 the shoulder, 1 the tip). */
@@ -176,7 +154,7 @@ function wing(
       0.24,
       dim ? SHADE_2 : SHADE_1,
       0,
-      stage >= 3,
+      lit,
     ) +
     row(
       p.primaries - 2,
@@ -226,33 +204,62 @@ function crack(
   );
 }
 
-/** Both wings for this view and stage. */
-export function angelWings(k: Kit, light: string, hot: string, stage: number) {
-  const st = Math.min(3, Math.max(1, stage)) as 1 | 2 | 3;
+/**
+ * The wings for this view, each on the layer where it really is (CLAUDE.md,
+ * "Layer each piece by where it really is in each view"; owner, 12 Dec):
+ *  - from the front, behind the body (`wings`, drawn first);
+ *  - from behind, in front of the back, the shoulders and the garment's back
+ *    (`scarf`, drawn after the body and the head there): they grow from the
+ *    shoulder blades toward the camera, the head rising above their roots;
+ *  - in profile, the near wing in front of the body (`scarf`) and the far
+ *    wing behind it (`wings`), higher, smaller and in shade.
+ * Each piece is marked `data-wing="near|far|both"` for the layering test.
+ * Stage II spreads them; Stage III lights their primaries.
+ */
+export function angelWings(
+  k: Kit,
+  light: string,
+  hot: string,
+  stage: number,
+): [CreaturePart, string][] {
+  const lit = stage >= 3;
+  const mark = (which: string, svg: string) =>
+    `<g data-wing="${which}">${svg}</g>`;
   if (k.side) {
-    // In profile both wings sweep back: the far one higher, smaller and in
-    // shade behind the near one.
     const back = -k.side;
-    return (
-      wing(
-        k,
-        k.C - k.side * k.W * 0.1,
-        k.T - 6,
-        back,
-        st,
-        light,
-        hot,
-        0.85,
-        true,
-      ) + wing(k, k.C - k.side * k.W * 0.45, k.T - 1, back, st, light, hot)
-    );
+    return [
+      [
+        "wings",
+        mark(
+          "far",
+          wing(
+            k,
+            k.C - k.side * k.W * 0.1,
+            k.T - 6,
+            back,
+            lit,
+            light,
+            hot,
+            0.85,
+            true,
+          ),
+        ),
+      ],
+      [
+        "scarf",
+        mark(
+          "near",
+          wing(k, k.C - k.side * k.W * 0.45, k.T - 1, back, lit, light, hot),
+        ),
+      ],
+    ];
   }
-  // From the front the roots sit behind the shoulders (the body hides them);
-  // from behind, on the shoulder blades either side of the spine.
   const root = k.back ? 8 : k.W * 0.5,
     y = k.T - (k.back ? 1 : 4);
-  return (
-    wing(k, k.C - root, y, -1, st, light, hot) +
-    wing(k, k.C + root, y, 1, st, light, hot)
+  const pair = mark(
+    "both",
+    wing(k, k.C - root, y, -1, lit, light, hot) +
+      wing(k, k.C + root, y, 1, lit, light, hot),
   );
+  return [[k.back ? "scarf" : "wings", pair]];
 }

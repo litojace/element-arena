@@ -3,7 +3,13 @@ import type { Facing } from "../animation/controller";
 import type { CreaturePart } from "../creature-design";
 import { GOLDMEND_LOOK, ELEMENT_LIGHT, GLAZE } from "./goldmend-look";
 import { r1, seeded, stageKit } from "./goldmend-kit";
-import { haloSvg } from "./goldmend-halo";
+import {
+  bandFront,
+  browLine,
+  skullTop,
+  wrapBand,
+  wrapBandLine,
+} from "./head-fit";
 import { angelWings } from "./goldmend-wings";
 import {
   DESIGNS,
@@ -14,18 +20,19 @@ import {
 } from "./modern-designs";
 
 /**
- * Goldmend (Mythical, proposal, draft 3): an angel in glazed porcelain over
+ * Goldmend (Mythical, proposal, draft 4): an angel in glazed porcelain over
  * the champion's own colours, cracked in battle and mended, the element's
- * light in every seam.
+ * light in every seam. The owner's stages (12 Dec):
  *
- *  - The costume (this file): a porcelain cuirass with lit, gold-edged
+ *  - Stage I, Cracked (this file): a porcelain cuirass with lit, gold-edged
  *    seams and the element's heart seal at the collar, its back the same
- *    garment (`backUnder`); Terradon's sapling re-fired in porcelain.
- *  - The halo (goldmend-halo.ts): a ring of the element's light at the
- *    crown, in perspective, its far half behind the head.
- *  - The wings (goldmend-wings.ts): feathered angel wings, folded at Stage I
- *    (Cracked), half spread at Stage II (Mended), fully spread with lit
- *    primaries at Stage III (Radiant), when the halo also doubles.
+ *    garment (`backUnder`); a gold circlet worn on the head with the
+ *    element's gem at the brow; Terradon's sapling re-fired in porcelain.
+ *  - Stage II, Mended: feathered angel wings (goldmend-wings.ts), each on
+ *    the layer where it really is in each view.
+ *  - Stage III, Radiant: their primaries lit, and a gilded halo turning
+ *    behind the back (an effect, as the Void Knights' seal is:
+ *    goldmend-fx.ts).
  */
 /**
  * Mended seams across a box: cracks that start at its edge and wander in,
@@ -91,6 +98,28 @@ function heartSeal(k: Kit, light: string, hot: string) {
     k.lume("pulse", k.circle(x, y, 2.6, light, GLAZE.giltDark, 0.5), 1, light) +
     k.lume("twinkle", k.circle(x - 0.9, y - 1, 0.8, hot, "none", 0), 7, hot)
   );
+}
+
+/** The porcelain circlet, worn on the head round its widest band, its gem at the brow. */
+function circlet(k: Kit, light: string, hot: string) {
+  const top = skullTop(k),
+    brow = browLine(k);
+  const y = top + (brow - top) * 0.42,
+    h = 4.2;
+  const band =
+    wrapBand(k, y, h, GLAZE.gilt, k.ink, 0.8) +
+    k.path(wrapBandLine(k, y, h, 0.5, 1.5), "none", GLAZE.white, 1.4) +
+    k.path(wrapBandLine(k, y, h, 0.85, 1.5), "none", GLAZE.giltDark, 0.7);
+  if (k.back) return band;
+  const [gx, gy] = bandFront(k, y, h);
+  const gem =
+    k.path(
+      `M${gx} ${gy - 4.6}L${gx + 3.2} ${gy}L${gx} ${gy + 3.4}L${gx - 3.2} ${gy}Z`,
+      light,
+      GLAZE.giltDark,
+      0.7,
+    ) + k.circle(gx - 0.8, gy - 1.4, 0.7, hot, "none", 0);
+  return band + k.lume("pulse", gem, 3, light);
 }
 
 /** Terradon's sprout, re-fired in porcelain: a gold-mended stem, two leaves and a lit bud. */
@@ -159,7 +188,11 @@ function goldmendDesign(id: CharacterId): Design {
         torso(k, GLAZE.white, sheen(k) + seams(k, light, hot, box, 3)) +
           heartSeal(k, light, hot),
       );
-    if (id === "terradon") k.put("flame", porcelainSprout(k, light, hot));
+    k.put(
+      "flame",
+      (id === "terradon" ? porcelainSprout(k, light, hot) : "") +
+        circlet(k, light, hot),
+    );
   };
 }
 
@@ -173,7 +206,7 @@ Object.assign(
   ),
 );
 
-/** The pieces a Goldmend wears at an Awakening stage, by rig part: the halo and the wings. */
+/** The pieces a Goldmend wears at an Awakening stage, by rig part: its wings from Stage II. */
 export function goldmendStageSvg(
   id: CharacterId,
   stage: number,
@@ -185,7 +218,6 @@ export function goldmendStageSvg(
   const out: [CreaturePart, string][] = [];
   const k = stageKit(id, dir, head, out);
   const { light, hot } = ELEMENT_LIGHT[look.element];
-  out.push(...haloSvg(k, look, stage, dir));
-  out.push(["wings", angelWings(k, light, hot, stage)]);
+  if (stage >= 2) out.push(...angelWings(k, light, hot, stage));
   return out;
 }

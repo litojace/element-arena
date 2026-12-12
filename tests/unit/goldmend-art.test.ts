@@ -8,6 +8,8 @@ import { GOLDMEND_LOOK } from "../../apps/client/src/skins/goldmend-look";
 import { goldmendStageSvg } from "../../apps/client/src/skins/modern-goldmend";
 import { HEAD } from "../../apps/client/src/skins/skin-art";
 import { partLayout } from "../../apps/client/src/animation/assets";
+import { creatureParts } from "../../apps/client/src/creature-design";
+import { profilePartOrder } from "../../apps/client/src/creature-profile";
 
 /**
  * The Goldmend Mythicals' art (first pass): every view at every Awakening
@@ -96,7 +98,7 @@ describe("Goldmend art", () => {
 
   // The rig draws each part from its crop box: a piece past it is cut off
   // in play (the first wings ran to x -37..239; the box is 12..188).
-  it.each(IDS)("keeps %s's halo and wings inside the rig's crops", (id) => {
+  it.each(IDS)("keeps %s's wings inside the rig's crops", (id) => {
     for (const dir of VIEWS)
       for (const stage of [1, 2, 3])
         for (const [part, svg] of goldmendStageSvg(
@@ -105,7 +107,7 @@ describe("Goldmend art", () => {
           dir,
           HEAD[id][dir],
         )) {
-          if (part !== "wings" && part !== "earFar") continue;
+          if (part !== "wings" && part !== "scarf") continue;
           const pts = reach(svg);
           const [x, y, w, h] = partLayout(id, part, dir, {
             skin: `${id}-goldmend`,
@@ -130,5 +132,46 @@ describe("Goldmend art", () => {
             `${id} ${dir} ${stage} ${part} bottom`,
           ).toBeLessThanOrEqual(y + h);
         }
+  });
+
+  // CLAUDE.md, "Layer each piece by where it really is in each view" (owner,
+  // 12 Dec: the back view drew the wings behind the head and body). From the
+  // front the wings are behind the body; from behind, in front of the body
+  // and the head (their roots over the shoulders); in profile the near wing
+  // in front of the body, the far one behind it.
+  it.each(IDS)("layers %s's wings where they really are in each view", (id) => {
+    const order = (dir: (typeof VIEWS)[number]) =>
+      dir === "down" ? creatureParts : profilePartOrder(dir, id);
+    for (const dir of VIEWS)
+      for (const stage of [2, 3]) {
+        const pieces = goldmendStageSvg(id, stage, dir, HEAD[id][dir]).filter(
+          ([, svg]) => svg.includes("data-wing="),
+        );
+        expect(pieces.length, `${id} ${dir} ${stage}`).toBeGreaterThan(0);
+        const o = order(dir);
+        for (const [part, svg] of pieces) {
+          const which = /data-wing="(\w+)"/.exec(svg)![1];
+          const at = o.indexOf(part),
+            body = o.indexOf("body"),
+            head = o.indexOf("head");
+          const where = `${id} ${dir} ${stage} ${which} wing on ${part}`;
+          if (dir === "down") expect(at, where).toBeLessThan(body);
+          else if (dir === "up") {
+            expect(at, where).toBeGreaterThan(body);
+            expect(at, where).toBeGreaterThan(head);
+          } else if (which === "near") expect(at, where).toBeGreaterThan(body);
+          else expect(at, where).toBeLessThan(body);
+        }
+      }
+  });
+
+  it("has no wings at Stage I", () => {
+    for (const id of IDS)
+      for (const dir of VIEWS)
+        expect(
+          goldmendStageSvg(id, 1, dir, HEAD[id][dir]).filter(([, svg]) =>
+            svg.includes("data-wing="),
+          ),
+        ).toEqual([]);
   });
 });

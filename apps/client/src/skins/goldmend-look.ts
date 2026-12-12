@@ -5,8 +5,9 @@ import type { CharacterId } from "@arena/shared";
  * porcelain, cracked in battle and mended with gold, its element's light
  * pouring out through every seam. The data every piece reads, in one place:
  * the element's light (the UI's `--el-*` colours, so an element keeps one
- * colour everywhere; Earth's is lifted a step so it reads as light), the glaze its body takes, and the
- * shape of its halo. Drawing: modern-goldmend.ts.
+ * colour everywhere; Earth's is lifted a step so it reads as light) and its
+ * ultimate's strike. Drawing: modern-goldmend.ts, goldmend-wings.ts,
+ * goldmend-fx.ts.
  */
 export type GoldmendElement =
   | "electric"
@@ -50,7 +51,7 @@ export const GLAZE = {
  */
 export const GLAZE_MIX = { light: 0.45, mid: 0.5 } as const;
 
-export type HaloKind =
+export type StrikeKind =
   | "bolts"
   | "flames"
   | "tide"
@@ -61,8 +62,8 @@ export type HaloKind =
   | "crescent"
   | "wreath";
 
-/** One halo shape per element: the element is what shows. */
-export const HALO_OF: Record<GoldmendElement, HaloKind> = {
+/** One ultimate strike per element: the element is what shows. */
+export const STRIKE_OF: Record<GoldmendElement, StrikeKind> = {
   electric: "bolts",
   fire: "flames",
   water: "tide",
@@ -76,12 +77,6 @@ export const HALO_OF: Record<GoldmendElement, HaloKind> = {
 
 export interface GoldmendLook {
   element: GoldmendElement;
-  /**
-   * Where the halo is, for a head that ends in a tall tip (Duskveil's hood):
-   * the height of its ring (final art units) round the tip, and its
-   * half-width. Others wear it at the crown (goldmend-halo.ts).
-   */
-  halo?: { y: number; r: number };
 }
 
 /** First pass: three champions, one per head shape (ears, shell, hood). */
@@ -91,11 +86,8 @@ export const GOLDMEND_LOOK: Partial<Record<CharacterId, GoldmendLook>> = {
   },
   terradon: {
     element: "earth",
-    // At the crown like the others: its porcelain sapling rises through the
-    // ring's middle, the far half behind it.
   },
   duskveil: {
     element: "shadow",
-    halo: { y: 16, r: 17 },
   },
 };

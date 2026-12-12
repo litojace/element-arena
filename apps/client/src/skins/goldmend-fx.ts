@@ -1,41 +1,51 @@
 import type Phaser from "phaser";
 import type { CharacterId } from "@arena/shared";
-import { fxGroundY, groundFlat, groundRing, orbit } from "./fx-ground";
+import { fxGroundY, groundFlat, groundRing } from "./fx-ground";
 import {
   ELEMENT_LIGHT,
   GLAZE,
   GOLDMEND_LOOK,
-  HALO_OF,
-  type HaloKind,
+  STRIKE_OF,
+  type StrikeKind,
 } from "./goldmend-look";
 import type { FxContext } from "./skin-fx";
-import { haloAnchor } from "./goldmend-halo";
-import { HEAD } from "./skin-art";
 
 /**
- * The Goldmend Mythicals' effects (first pass, proposal), drawn like the Void
+ * The Goldmend Mythicals' effects (proposal, draft 4), drawn like the Void
  * Knights' (skin-fx.ts): on the rig's two Graphics layers (`g` in front,
- * `under` behind the fighter), never over the face, with particles only
- * within the ambient budget (`ctx.ambient`: one or two fighters, none on
- * Low), so the core of every moment draws on every level and the extras
- * only where the budget allows (the skills' `fx.essential` / `fx.lavish`
- * split, in the rig's terms).
+ * `under` behind the fighter), never over the face, particles only within
+ * the ambient budget (`ctx.ambient`: one or two fighters, none on Low). The
+ * core of every moment draws on every level, the particles only where the
+ * budget allows (the skills' `fx.essential` / `fx.lavish` split, in the
+ * rig's terms). One bold idea a moment (the lead's review, 12 Dec): thick,
+ * bright shapes, a strong mark on the floor and a clear peak frame.
  *
- *  - At rest. Stage I: motes of the element's light rise off the cracks.
- *    Stage II: a ring of gold on the floor, studded with the element's
- *    light, turning slowly. Stage III: four porcelain shards orbit at chest
- *    height, catching the light.
- *  - Entrance (every stage): shards fly in from a ring and fit together on
- *    the body, the seams flash, the halo drops into place and chimes.
- *  - Victory (every stage): the halo lifts, spins and flares; gold flakes
- *    fall behind the fighter.
- *  - Ultimate (Stage III): the element's strike round the fighter (bolts,
- *    monoliths, a crescent sweep...), over a flash of the element on the
- *    floor.
+ *  - The halo behind the back (Stage III, the owner's "vầng hào quang xoay
+ *    sau lưng như bộ kia nhưng kiểu sang chảnh hơn"): where the Void
+ *    Knights' rune seal turns (skin-fx.ts `runeSeal`: the same place and
+ *    plane), a gilded halo of three rings turning at their own speeds, a
+ *    filigree of gold lobes, porcelain beads and the element's light in its
+ *    spokes. It lies in the plane of the back, so it turns with the
+ *    fighter: whole and behind them from the front, an edge-on ellipse
+ *    behind the back in profile, and in front of the back when they face
+ *    away (between the camera and the back, as from behind it truly is; its
+ *    middle is open, so the back and head show through it).
+ *  - At rest: motes of the element's light rise off the cracks (Stage I
+ *    and up), a gold ring turns on the floor (Stage II and up).
+ *  - Entrance (every stage): porcelain shards fly in and fit onto the body,
+ *    the seams flash with a shock ring on the floor, and the halo blooms
+ *    behind the back (staying there at Stage III).
+ *  - Victory (every stage): the halo flares behind the back, spinning up
+ *    with rays and a column of light; gold flakes fall behind the fighter.
+ *    The fighter stays solid.
+ *  - Ultimate (Stage III): a flash of the element on the floor and its
+ *    strike: Electric six thick bolts in two waves, Earth porcelain
+ *    monoliths rising in a ring, Shadow a crescent blade sweeping round
+ *    under an eclipse.
  */
-const ENTRANCE_MS = 1100,
-  VICTORY_MS = 1400,
-  ULTIMATE_MS = 950;
+const ENTRANCE_MS = 1200,
+  VICTORY_MS = 1500,
+  ULTIMATE_MS = 1000;
 const MOMENTS = new WeakMap<
   object,
   { entrance?: number; victory?: number; ultimate?: number }
@@ -43,6 +53,7 @@ const MOMENTS = new WeakMap<
 
 const hex = (c: string) => Number.parseInt(c.slice(1), 16);
 const GILT = hex(GLAZE.gilt),
+  GILT_DARK = hex(GLAZE.giltDark),
   WHITE = hex(GLAZE.white),
   INK = hex(GLAZE.ink),
   SHADE = hex(GLAZE.shade);
@@ -50,68 +61,9 @@ const ease = (k: number) => 1 - (1 - k) * (1 - k);
 const clamp01 = (k: number) => Math.max(0, Math.min(1, k));
 /** 0 → 1 over [a, b] of a moment's progress. */
 const span = (k: number, a: number, b: number) => clamp01((k - a) / (b - a));
-
-/** A porcelain shard: a white triangle with a gold edge and a lit crack. */
-function shard(
-  g: Phaser.GameObjects.Graphics,
-  x: number,
-  y: number,
-  s: number,
-  a: number,
-  color: number,
-  alpha: number,
-) {
-  const p = (r: number, t: number) => ({
-    x: x + Math.cos(a + t) * r * s,
-    y: y + Math.sin(a + t) * r * s,
-  });
-  const pts = [p(1.5, 0), p(1, 2.3), p(1.2, 4)];
-  g.fillStyle(color, 0.25 * alpha).fillCircle(x, y, 2.4 * s);
-  g.fillStyle(WHITE, alpha).fillTriangle(
-    pts[0].x,
-    pts[0].y,
-    pts[1].x,
-    pts[1].y,
-    pts[2].x,
-    pts[2].y,
-  );
-  g.lineStyle(0.9 * s, GILT, alpha).strokeTriangle(
-    pts[0].x,
-    pts[0].y,
-    pts[1].x,
-    pts[1].y,
-    pts[2].x,
-    pts[2].y,
-  );
-  g.lineStyle(0.8 * s, color, alpha).lineBetween(pts[0].x, pts[0].y, x, y);
-}
-
-/** The worn halo on screen (the rig's `mount`): its centre and half-width. */
-function wornHalo(ctx: FxContext, id: CharacterId) {
-  const dir = ctx.facing ?? "down";
-  const a = haloAnchor(id, dir, HEAD[id][dir]);
-  const p = a && ctx.mount?.("flame", a.x, a.y);
-  // The rig draws an art unit at half its scale.
-  return p && a
-    ? { x: p.x, y: p.y, r: a.r * 0.5 * ctx.sc }
-    : { x: ctx.headX, y: ctx.headY - 12 * ctx.sc, r: 11 * ctx.sc };
-}
-
-/** A ring of light only (no gold, no marks), so it never reads as a second halo. */
-function lightRing(
-  g: Phaser.GameObjects.Graphics,
-  x: number,
-  y: number,
-  r: number,
-  sc: number,
-  color: number,
-  hot: number,
-  alpha: number,
-) {
-  if (alpha <= 0.01) return;
-  g.lineStyle(5 * sc, color, 0.4 * alpha).strokeEllipse(x, y, r * 2, r * 0.6);
-  g.lineStyle(1.2 * sc, hot, alpha).strokeEllipse(x, y, r * 2, r * 0.6);
-}
+/** 0 → 1 → 0 over [a, b]. */
+const bump = (k: number, a: number, b: number) =>
+  Math.sin(span(k, a, b) * Math.PI);
 
 /** A ground ring, skipped once it has faded out (no draw calls for nothing). */
 const fadingRing = (
@@ -123,7 +75,6 @@ const fadingRing = (
 ) => {
   if (alpha > 0.01) groundRing(ctx, width, color, alpha, lineWidth);
 };
-
 /** A ground ellipse's point at angle a, r wide (screen pixels). */
 const onGround = (ctx: FxContext, a: number, r: number) => ({
   x: ctx.x + Math.cos(a) * r,
@@ -131,10 +82,128 @@ const onGround = (ctx: FxContext, a: number, r: number) => ({
   front: Math.sin(a) > 0,
 });
 
+/**
+ * Porcelain shards, each a white piece with a gold edge and a lit crack,
+ * all drawn together so each style is set once (fewer calls on a phone).
+ * Each shard: [x, y, angle].
+ */
+function shards(
+  g: Phaser.GameObjects.Graphics,
+  list: [number, number, number][],
+  s: number,
+  color: number,
+  alpha: number,
+) {
+  const pieces = list.map(([x, y, a]) => {
+    const p = (r: number, t: number) => ({
+      x: x + Math.cos(a + t) * r * s,
+      y: y + Math.sin(a + t) * r * s,
+    });
+    return { x, y, pts: [p(1.6, 0), p(1.1, 1.9), p(1.3, 3.3), p(0.9, 4.6)] };
+  });
+  g.fillStyle(color, 0.3 * alpha);
+  for (const q of pieces) g.fillCircle(q.x, q.y, 2.2 * s);
+  g.fillStyle(WHITE, alpha);
+  for (const q of pieces) g.fillPoints(q.pts, true);
+  g.lineStyle(0.7 * s, GILT, alpha);
+  for (const q of pieces) g.strokePoints(q.pts, true);
+  g.lineStyle(0.6 * s, color, alpha);
+  for (const q of pieces) g.lineBetween(q.pts[0].x, q.pts[0].y, q.x, q.y);
+}
+
+/**
+ * The halo behind the back: three gilded rings turning at their own speeds,
+ * gold filigree lobes round the outside, porcelain beads on the middle ring
+ * and the element's light in its spokes. `scale` and `spin` let the
+ * entrance bloom it and the victory spin it up.
+ */
+function backHalo(
+  ctx: FxContext,
+  color: number,
+  hot: number,
+  alpha: number,
+  scale = 1,
+  spin = 1,
+) {
+  const { sc, now } = ctx;
+  // Facing: x across the screen, y toward the camera (as runeSeal).
+  const fx = Math.cos(ctx.angle),
+    fy = Math.sin(ctx.angle);
+  const kx = Math.max(0.3, Math.abs(fy));
+  const facingAway = fy < -0.2;
+  // From behind it is between the camera and the back: in front, lighter
+  // (as the Void Knights' seal) and without its inner ring and spokes, so
+  // the back, the head and the wings' roots read through its open middle.
+  const layer = facingAway ? ctx.g : ctx.under;
+  const a = alpha * (facingAway ? 0.6 : 1);
+  if (a <= 0.01) return;
+  const cx = ctx.headX - fx * 26 * sc,
+    cy = ctx.headY + 18 * sc,
+    r = 40 * sc * scale;
+  const at = (u: number, v: number) => ({ x: cx + u * kx, y: cy + v });
+  const t = (now / 1000) * spin;
+  // A soft light behind it, in the element's colour.
+  layer.fillStyle(color, 0.16 * a).fillEllipse(cx, cy, r * 2.3 * kx, r * 2.3);
+  // The outer gilded band: a dark bevel, the gold, a bright edge.
+  layer
+    .lineStyle(5.6 * sc, GILT_DARK, a)
+    .strokeEllipse(cx, cy, r * 2 * kx, r * 2);
+  layer.lineStyle(3.6 * sc, GILT, a).strokeEllipse(cx, cy, r * 2 * kx, r * 2);
+  layer
+    .lineStyle(1.1 * sc, WHITE, 0.9 * a)
+    .strokeEllipse(cx, cy, (r - 1.2 * sc) * 2 * kx, (r - 1.2 * sc) * 2);
+  // Filigree: twelve gold lobes round the outside, turning slowly; every
+  // third holds a bead of the element's light. (Each style is set once a
+  // ring: the rig's Graphics keeps it, and every call costs a phone.)
+  const lobes = Array.from({ length: 12 }, (_, i) => {
+    const ang = t * 0.25 + (i / 12) * Math.PI * 2;
+    return at(Math.cos(ang) * (r + 4.5 * sc), Math.sin(ang) * (r + 4.5 * sc));
+  });
+  layer.lineStyle(1.6 * sc, GILT, a);
+  for (const p of lobes)
+    layer.strokeCircle(p.x, p.y, 3.2 * sc * (0.7 + 0.3 * kx));
+  layer.fillStyle(color, 0.9 * a);
+  for (let i = 0; i < 12; i += 3)
+    layer.fillCircle(lobes[i].x, lobes[i].y, 1.4 * sc);
+  // The middle ring of porcelain beads, turning the other way.
+  const rm = r * 0.74;
+  layer
+    .lineStyle(1.4 * sc, GILT, 0.85 * a)
+    .strokeEllipse(cx, cy, rm * 2 * kx, rm * 2);
+  const beads = Array.from({ length: 14 }, (_, i) => {
+    const ang = -t * 0.4 + (i / 14) * Math.PI * 2;
+    return at(Math.cos(ang) * rm, Math.sin(ang) * rm);
+  });
+  layer.fillStyle(WHITE, a);
+  for (const p of beads) layer.fillCircle(p.x, p.y, 2.1 * sc);
+  layer.lineStyle(0.9 * sc, GILT_DARK, a);
+  for (const p of beads) layer.strokeCircle(p.x, p.y, 2.1 * sc);
+  // The inner ring of the element's light, and its spokes, turning faster.
+  if (facingAway) return;
+  const ri = r * 0.5;
+  layer
+    .lineStyle(3 * sc, color, 0.55 * a)
+    .strokeEllipse(cx, cy, ri * 2 * kx, ri * 2);
+  layer
+    .lineStyle(1.1 * sc, hot, 0.95 * a)
+    .strokeEllipse(cx, cy, ri * 2 * kx, ri * 2);
+  const spokes = Array.from({ length: 8 }, (_, i) => {
+    const ang = t * 0.7 + (i / 8) * Math.PI * 2;
+    return [
+      at(Math.cos(ang) * ri, Math.sin(ang) * ri),
+      at(Math.cos(ang) * (rm - 3 * sc), Math.sin(ang) * (rm - 3 * sc)),
+    ];
+  });
+  layer.lineStyle(2.4 * sc, color, 0.5 * a);
+  for (const [p0, p1] of spokes) layer.lineBetween(p0.x, p0.y, p1.x, p1.y);
+  layer.lineStyle(0.9 * sc, hot, 0.9 * a);
+  for (const [p0, p1] of spokes) layer.lineBetween(p0.x, p0.y, p1.x, p1.y);
+}
+
 function idle(ctx: FxContext, color: number, hot: number, stage: number) {
   const { x, y, sc, now } = ctx;
-  // Stage I and up: motes of light rise off the cracks (budgeted).
-  if (ctx.ambient && ctx.chance(stage >= 3 ? 7 : 4, ctx.dt))
+  // Motes of light rise off the cracks (budgeted).
+  if (ctx.ambient && ctx.chance(stage >= 3 ? 6 : 4, ctx.dt))
     ctx.emit({
       x: x + (Math.random() - 0.5) * 30 * sc,
       y: y - (4 + Math.random() * 26) * sc,
@@ -150,31 +219,17 @@ function idle(ctx: FxContext, color: number, hot: number, stage: number) {
     });
   if (stage >= 2) {
     // A ring of gold on the floor, the element's light in its studs.
-    const w = 54 * sc;
+    const w = 56 * sc;
     const k = 0.5 + Math.sin(now / 700) * 0.5;
-    groundRing(ctx, w, GILT, 0.55 + k * 0.2, 1.6 * sc);
-    groundRing(ctx, w * 0.82, color, 0.25 + k * 0.2, 1 * sc);
+    groundRing(ctx, w, GILT, 0.6 + k * 0.2, 2 * sc);
+    groundRing(ctx, w * 0.82, color, 0.3 + k * 0.2, 1.2 * sc);
     for (let i = 0; i < 8; i++) {
       const p = onGround(ctx, now / 3200 + (i / 8) * Math.PI * 2, w * 0.455);
       (p.front ? ctx.g : ctx.under)
-        .fillStyle(i % 2 ? color : hot, 0.65 + k * 0.3)
-        .fillCircle(p.x, p.y, 1.5 * sc);
+        .fillStyle(i % 2 ? color : hot, 0.7 + k * 0.3)
+        .fillCircle(p.x, p.y, 1.7 * sc);
     }
   }
-  if (stage >= 3)
-    // Four porcelain shards orbit at chest height, in front and behind.
-    for (let i = 0; i < 4; i++) {
-      const o = orbit(ctx, i, 4, 1300, 30, 9, -16);
-      shard(
-        o.front ? ctx.g : ctx.under,
-        o.x,
-        o.y,
-        2.3 * sc,
-        now / 400 + i,
-        color,
-        o.front ? 1 : 0.75,
-      );
-    }
 }
 
 function entrance(
@@ -182,89 +237,67 @@ function entrance(
   k: number,
   color: number,
   hot: number,
-  halo: ReturnType<typeof wornHalo>,
+  stage: number,
 ) {
-  const { x, y, sc, under, g } = ctx;
-  // 0–0.6: eight shards fly in from a ring and fit onto the body (behind it:
-  // they arrive at its outline, never over the face).
-  const fly = span(k, 0, 0.6);
+  const { x, y, sc, under } = ctx;
+  // 0–0.55: eight porcelain shards fly in and fit onto the body (behind it).
+  const fly = span(k, 0, 0.55);
   if (fly < 1)
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2 + 0.3;
-      const r = (1 - ease(fly)) * 64 * sc + 12 * sc;
-      shard(
-        under,
-        x + Math.cos(a) * r,
-        y - 14 * sc + Math.sin(a) * r * 0.8,
-        2.6 * sc,
-        a + fly * 6,
-        color,
-        0.4 + 0.6 * fly,
-      );
-    }
-  // 0.55–0.8: the seams flash: a burst of the element's light behind the body.
-  const flash = span(k, 0.55, 0.8);
-  // One shock ring across the floor as the seams flash (as the Void Knights'
-  // gate seals): a single particle, not a ring drawn line by line.
-  if (k >= 0.55 && k - (ctx.dt * 1000) / ENTRANCE_MS < 0.55)
+    shards(
+      under,
+      Array.from({ length: 8 }, (_, i) => {
+        const a = (i / 8) * Math.PI * 2 + 0.3;
+        const r = (1 - ease(fly)) * 70 * sc + 10 * sc;
+        return [
+          x + Math.cos(a) * r,
+          y - 16 * sc + Math.sin(a) * r * 0.8,
+          a + fly * 5,
+        ];
+      }),
+      5 * sc,
+      color,
+      0.5 + 0.5 * fly,
+    );
+  // 0.5–0.8: the seams flash, and one shock ring runs across the floor.
+  const flash = bump(k, 0.5, 0.8);
+  if (flash > 0) {
+    under
+      .fillStyle(color, 0.4 * flash)
+      .fillEllipse(x, y - 14 * sc, 76 * sc, 82 * sc);
+    under
+      .fillStyle(hot, 0.35 * flash)
+      .fillEllipse(x, y - 14 * sc, 42 * sc, 48 * sc);
+  }
+  if (k >= 0.5 && k - (ctx.dt * 1000) / ENTRANCE_MS < 0.5)
     ctx.emit({
       x,
       y: fxGroundY(ctx),
       vx: 0,
       vy: 0,
       life: 0.6,
-      size: 12 * sc,
+      size: 14 * sc,
       color,
       shape: "shock",
     });
-  if (flash > 0 && flash < 1) {
-    const a = Math.sin(flash * Math.PI);
-    under
-      .fillStyle(color, 0.35 * a)
-      .fillEllipse(x, y - 14 * sc, 70 * sc, 76 * sc);
-    under.fillStyle(hot, 0.3 * a).fillEllipse(x, y - 14 * sc, 40 * sc, 46 * sc);
-  }
-  // 0.55–0.85: light comes down into the halo it wears, narrowing onto it;
-  // 0.85–1: the halo chimes, a ring of light widening off it.
-  const fall = span(k, 0.55, 0.85);
-  if (fall > 0 && fall < 1)
-    lightRing(
-      g,
-      halo.x,
-      halo.y - (1 - ease(fall)) * 44 * sc,
-      halo.r * (1.8 - 0.8 * ease(fall)),
-      sc,
+  // 0.6–1: the halo blooms behind the back (Stage III keeps it after).
+  const bloom = span(k, 0.6, 0.9);
+  if (bloom > 0)
+    backHalo(
+      ctx,
       color,
       hot,
-      0.3 + 0.7 * fall,
+      stage >= 3 ? 1 : 1 - span(k, 0.9, 1),
+      0.5 + 0.5 * ease(bloom),
+      3 - 2 * bloom,
     );
-  const chime = span(k, 0.85, 1);
-  if (chime > 0) {
-    g.lineStyle(3 * sc, hot, 0.9 * (1 - chime)).strokeEllipse(
-      halo.x,
-      halo.y,
-      halo.r * 2,
-      halo.r * 0.6,
-    );
-    lightRing(
-      g,
-      halo.x,
-      halo.y,
-      halo.r * (1 + chime * 1.6),
-      sc,
-      color,
-      hot,
-      1 - chime,
-    );
-  }
-  if (ctx.ambient && k > 0.55 && k < 0.65 && ctx.chance(50, ctx.dt))
+  if (ctx.ambient && k > 0.5 && k < 0.6 && ctx.chance(50, ctx.dt))
     ctx.emit({
       x: x + (Math.random() - 0.5) * 40 * sc,
       y: y - 16 * sc,
       vx: (Math.random() - 0.5) * 120,
       vy: -60 - Math.random() * 80,
       life: 0.7,
-      size: 1.8 * sc,
+      size: 2 * sc,
       color: hot,
       shape: "star",
       drag: 2,
@@ -272,74 +305,46 @@ function entrance(
     });
 }
 
-function victory(
-  ctx: FxContext,
-  k: number,
-  color: number,
-  hot: number,
-  halo: ReturnType<typeof wornHalo>,
-) {
-  const { x, y, sc, g, under } = ctx;
-  // The halo it wears flares: a glow behind the head, rays fanning from the
-  // ring, and its light lifting off it in two rings that rise and widen.
-  const flare = Math.sin(span(k, 0.05, 0.75) * Math.PI);
+function victory(ctx: FxContext, k: number, color: number, hot: number) {
+  const { x, y, sc, headX, headY, under } = ctx;
+  // The halo behind the back flares: bigger, spinning up, with rays.
+  const flare = bump(k, 0.05, 0.85);
+  const cx = headX - Math.cos(ctx.angle) * 26 * sc,
+    cy = headY + 18 * sc;
   if (flare > 0) {
+    // A column of light behind the fighter.
     under
-      .fillStyle(color, 0.3 * flare)
-      .fillEllipse(halo.x, halo.y, halo.r * 4, halo.r * 2.4);
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2 + k * 1.5;
-      const c = Math.cos(a),
-        s0 = Math.sin(a);
-      const r0 = halo.r * 1.1,
-        r1 = halo.r * (1.5 + (i % 2) * 0.7) * flare;
-      under
-        .lineStyle(2.4 * sc, color, 0.5 * flare)
-        .lineBetween(
-          halo.x + c * r0,
-          halo.y + s0 * r0 * 0.45,
-          halo.x + c * (r0 + r1),
-          halo.y + s0 * (r0 + r1) * 0.45,
-        );
-      under
-        .lineStyle(0.9 * sc, hot, 0.9 * flare)
-        .lineBetween(
-          halo.x + c * r0,
-          halo.y + s0 * r0 * 0.45,
-          halo.x + c * (r0 + r1 * 0.8),
-          halo.y + s0 * (r0 + r1 * 0.8) * 0.45,
-        );
-    }
-    g.lineStyle(2.6 * sc, hot, 0.8 * flare).strokeEllipse(
-      halo.x,
-      halo.y,
-      halo.r * 2,
-      halo.r * 0.6,
-    );
+      .fillStyle(color, 0.22 * flare)
+      .fillRect(x - 16 * sc, cy - 90 * sc, 32 * sc, 90 * sc + (y - cy));
+    under
+      .fillStyle(hot, 0.2 * flare)
+      .fillRect(x - 6 * sc, cy - 90 * sc, 12 * sc, 90 * sc + (y - cy));
+    const rays = Array.from({ length: 12 }, (_, i) => {
+      const a = (i / 12) * Math.PI * 2 + k * 2;
+      const r0 = 46 * sc,
+        r1 = (r0 + (18 + (i % 2) * 14) * sc) * (0.7 + 0.3 * flare);
+      return [
+        cx + Math.cos(a) * r0,
+        cy + Math.sin(a) * r0,
+        cx + Math.cos(a) * r1,
+        cy + Math.sin(a) * r1,
+      ];
+    });
+    under.lineStyle(3.4 * sc, color, 0.55 * flare);
+    for (const [x0, y0, x1, y1] of rays) under.lineBetween(x0, y0, x1, y1);
+    under.lineStyle(1.2 * sc, hot, 0.95 * flare);
+    for (const [x0, y0, x1, y1] of rays) under.lineBetween(x0, y0, x1, y1);
   }
-  for (const delay of [0, 0.25]) {
-    const lift = span(k, 0.1 + delay, 0.75 + delay);
-    if (lift > 0 && lift < 1)
-      lightRing(
-        g,
-        halo.x,
-        halo.y - ease(lift) * 34 * sc,
-        halo.r * (1 + lift * 0.9),
-        sc,
-        color,
-        hot,
-        1 - lift,
-      );
-  }
+  backHalo(ctx, color, hot, flare > 0 ? 1 : 0, 1 + 0.18 * flare, 1 + 5 * flare);
   // Gold flakes fall behind the fighter (budgeted).
-  if (ctx.ambient && k > 0.3 && k < 0.85 && ctx.chance(26, ctx.dt))
+  if (ctx.ambient && k > 0.25 && k < 0.85 && ctx.chance(26, ctx.dt))
     ctx.emit({
       x: x + (Math.random() - 0.5) * 70 * sc,
-      y: y - 70 * sc,
+      y: y - 76 * sc,
       vx: (Math.random() - 0.5) * 10,
       vy: 30 + Math.random() * 20,
       life: 1.2,
-      size: 2 * sc,
+      size: 2.2 * sc,
       color: Math.random() < 0.6 ? GILT : hot,
       shape: "confetti",
       spin: 6,
@@ -349,7 +354,7 @@ function victory(
     });
 }
 
-/** A jagged bolt from the sky to (x, y1). */
+/** A thick jagged bolt from the sky to (x, y1). */
 function bolt(
   g: Phaser.GameObjects.Graphics,
   x: number,
@@ -364,10 +369,11 @@ function bolt(
   const pts: { x: number; y: number }[] = [];
   for (let i = 0; i <= 6; i++)
     pts.push({
-      x: x + (i && i < 6 ? Math.sin(seed * 13 + i * 2.7) * 6 * sc : 0),
+      x: x + (i && i < 6 ? Math.sin(seed * 13 + i * 2.7) * 8 * sc : 0),
       y: y0 + ((y1 - y0) * i) / 6,
     });
-  g.lineStyle(5 * sc, color, 0.35 * alpha).strokePoints(pts);
+  g.lineStyle(9 * sc, color, 0.35 * alpha).strokePoints(pts);
+  g.lineStyle(4 * sc, color, alpha).strokePoints(pts);
   g.lineStyle(1.8 * sc, hot, alpha).strokePoints(pts);
 }
 
@@ -380,19 +386,16 @@ function monolith(
   h: number,
   sc: number,
   color: number,
-  alpha: number,
 ) {
-  g.fillStyle(WHITE, alpha).fillPoints(
-    [
-      { x: x - w, y },
-      { x: x - w * 0.7, y: y - h },
-      { x, y: y - h - w * 0.6 },
-      { x: x + w * 0.7, y: y - h },
-      { x: x + w, y },
-    ],
-    true,
-  );
-  g.fillStyle(SHADE, alpha).fillPoints(
+  const outline = [
+    { x: x - w, y },
+    { x: x - w * 0.7, y: y - h },
+    { x, y: y - h - w * 0.6 },
+    { x: x + w * 0.7, y: y - h },
+    { x: x + w, y },
+  ];
+  g.fillStyle(WHITE, 1).fillPoints(outline, true);
+  g.fillStyle(SHADE, 1).fillPoints(
     [
       { x, y },
       { x: x + w, y },
@@ -401,67 +404,77 @@ function monolith(
     ],
     true,
   );
-  g.lineStyle(1 * sc, INK, alpha).strokePoints([
-    { x: x - w, y },
-    { x: x - w * 0.7, y: y - h },
-    { x, y: y - h - w * 0.6 },
-    { x: x + w * 0.7, y: y - h },
-    { x: x + w, y },
-  ]);
-  g.lineStyle(2.6 * sc, color, 0.6 * alpha).lineBetween(
+  g.lineStyle(1.4 * sc, INK, 1).strokePoints(outline, true);
+  g.lineStyle(4 * sc, color, 0.7).lineBetween(
     x - w * 0.2,
-    y - h * 0.15,
+    y - h * 0.1,
     x + w * 0.15,
-    y - h * 0.75,
+    y - h * 0.8,
   );
-  g.lineStyle(0.9 * sc, GILT, alpha).lineBetween(
+  g.lineStyle(1.4 * sc, GILT, 1).lineBetween(
     x - w * 0.2,
-    y - h * 0.15,
+    y - h * 0.1,
     x + w * 0.15,
-    y - h * 0.75,
+    y - h * 0.8,
   );
 }
 
-/** The element's strike, by its halo's kind: the three of the first pass. */
+/** The element's strike: the three of the first pass, bold. */
 function ultimate(
   ctx: FxContext,
   k: number,
-  kind: HaloKind,
+  kind: StrikeKind,
   color: number,
   hot: number,
 ) {
   const { x, sc } = ctx;
   const feet = fxGroundY(ctx);
-  // Every strike: a flash of the element on the floor and a widening ring.
-  const ring = ease(span(k, 0, 0.5));
+  const flat = groundFlat(ctx);
+  // Every strike: a flash of the element on the floor (its peak about a
+  // third in) and a thick ring widening off it.
+  const peak = bump(k, 0.1, 0.55);
+  if (peak > 0) {
+    ctx.under
+      .fillStyle(color, 0.35 * peak)
+      .fillEllipse(x, feet, 120 * sc, 120 * sc * flat);
+    ctx.under
+      .fillStyle(hot, 0.3 * peak)
+      .fillEllipse(x, feet, 60 * sc, 60 * sc * flat);
+  }
+  const ring = ease(span(k, 0.05, 0.6));
   fadingRing(
     ctx,
-    (24 + ring * 96) * sc,
+    (30 + ring * 100) * sc,
     color,
-    0.85 * (1 - span(k, 0.3, 1)),
-    3 * sc,
+    0.95 * (1 - span(k, 0.35, 1)),
+    5 * sc,
   );
-  const R = 46 * sc;
+  const R = 48 * sc;
   switch (kind) {
     case "bolts": {
-      // Six bolts strike the floor round the fighter, one after another.
+      // Two waves of three thick bolts round the fighter: the peak frame has
+      // the first wave's three standing.
       for (let i = 0; i < 6; i++) {
-        const t = span(k, 0.08 + i * 0.07, 0.3 + i * 0.07);
+        const start = i < 3 ? 0.12 : 0.34;
+        const t = span(k, start, start + 0.26);
         if (t <= 0 || t >= 1) continue;
         const p = onGround(ctx, (i / 6) * Math.PI * 2 + 0.4, R);
         const layer = p.front ? ctx.g : ctx.under;
-        bolt(layer, p.x, p.y - 120 * sc, p.y, sc, color, hot, 1 - t, i);
+        bolt(layer, p.x, p.y - 130 * sc, p.y, sc, color, hot, 1 - t * t, i);
         layer
-          .fillStyle(color, 0.45 * (1 - t))
-          .fillEllipse(p.x, p.y, 16 * sc, 16 * sc * groundFlat(ctx));
+          .fillStyle(color, 0.5 * (1 - t))
+          .fillEllipse(p.x, p.y, 26 * sc, 26 * sc * flat);
+        layer
+          .fillStyle(hot, 0.7 * (1 - t))
+          .fillEllipse(p.x, p.y, 10 * sc, 10 * sc * flat);
         if (ctx.ambient && t < 0.2 && ctx.chance(40, ctx.dt))
           ctx.emit({
             x: p.x,
             y: p.y,
-            vx: (Math.random() - 0.5) * 90,
-            vy: -80 - Math.random() * 60,
-            life: 0.4,
-            size: 1.6 * sc,
+            vx: (Math.random() - 0.5) * 100,
+            vy: -90 - Math.random() * 60,
+            life: 0.45,
+            size: 2 * sc,
             color: hot,
             shape: "spark",
           });
@@ -469,74 +482,84 @@ function ultimate(
       break;
     }
     case "stones": {
-      // Six porcelain monoliths rise in a ring, cracked with light, and sink.
-      const rise = ease(span(k, 0.05, 0.4)) * (1 - span(k, 0.75, 1));
+      // Six porcelain monoliths burst up in a ring, cracked with light, and
+      // sink; thick gold cracks run out across the floor.
+      const rise = ease(span(k, 0.05, 0.3)) * (1 - span(k, 0.75, 1));
       for (let i = 0; i < 6; i++) {
         const p = onGround(ctx, (i / 6) * Math.PI * 2 + 0.5, R * 1.05);
-        monolith(
-          p.front ? ctx.g : ctx.under,
-          p.x,
-          p.y,
-          6 * sc,
-          (18 + (i % 2) * 8) * sc * rise,
-          sc,
-          color,
-          rise > 0.02 ? 1 : 0,
-        );
+        if (rise > 0.02)
+          monolith(
+            p.front ? ctx.g : ctx.under,
+            p.x,
+            p.y,
+            9 * sc,
+            (30 + (i % 2) * 12) * sc * rise,
+            sc,
+            color,
+          );
       }
-      // Gold cracks run out across the floor.
-      const run = span(k, 0.05, 0.45);
+      const run = span(k, 0.05, 0.4);
+      const fade = 1 - span(k, 0.6, 1);
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2 + 0.2;
-        const a0 = onGround(ctx, a, 8 * sc),
-          a1 = onGround(ctx, a, (8 + run * 56) * sc);
+        const a0 = onGround(ctx, a, 10 * sc),
+          a1 = onGround(ctx, a, (10 + run * 62) * sc);
         ctx.under
-          .lineStyle(2.6 * sc, color, 0.6 * (1 - span(k, 0.6, 1)))
+          .lineStyle(5 * sc, color, 0.6 * fade)
           .lineBetween(a0.x, a0.y, a1.x, a1.y);
         ctx.under
-          .lineStyle(1 * sc, GILT, 0.9 * (1 - span(k, 0.6, 1)))
+          .lineStyle(2 * sc, GILT, 0.95 * fade)
           .lineBetween(a0.x, a0.y, a1.x, a1.y);
       }
       if (ctx.ambient && k < 0.2 && ctx.chance(50, ctx.dt))
         ctx.emit({
-          x: x + (Math.random() - 0.5) * 80 * sc,
+          x: x + (Math.random() - 0.5) * 90 * sc,
           y: feet,
-          vx: (Math.random() - 0.5) * 70,
-          vy: -120 - Math.random() * 60,
+          vx: (Math.random() - 0.5) * 80,
+          vy: -140 - Math.random() * 60,
           life: 0.6,
-          size: 2.2 * sc,
+          size: 2.6 * sc,
           color: WHITE,
           shape: "pebble",
         });
       break;
     }
     case "crescent": {
-      // A crescent of light sweeps once round the fighter on the floor,
-      // leaving a ring of night light; an eclipse with a gold corona flares
-      // behind it.
-      const sweep = ease(span(k, 0, 0.7));
+      // A crescent blade of light sweeps once round the floor, leaving a
+      // ring of night light; an eclipse with a gold corona flares behind.
+      const sweep = ease(span(k, 0.05, 0.6));
       const a = -Math.PI / 2 + sweep * Math.PI * 2;
-      for (let j = 0; j < 10; j++) {
-        const aj = a - j * 0.12;
+      const fade = 1 - span(k, 0.6, 1);
+      for (let j = 0; j < 7; j++) {
+        const aj = a - j * 0.16;
         if (aj < -Math.PI / 2) break;
-        const p = onGround(ctx, aj, R);
-        (p.front ? ctx.g : ctx.under)
-          .fillStyle(j ? color : hot, (1 - j / 10) * (1 - span(k, 0.7, 1)))
-          .fillCircle(p.x, p.y, (4 - j * 0.3) * sc);
+        const p = onGround(ctx, aj, R),
+          q = onGround(ctx, aj, R * 0.7);
+        const layer = p.front ? ctx.g : ctx.under;
+        layer
+          .lineStyle((9 - j) * sc, j ? color : hot, (1 - j / 7) * fade)
+          .lineBetween(q.x, q.y, p.x, p.y);
       }
-      const trail = span(k, 0.05, 1);
-      fadingRing(ctx, R * 2, color, 0.6 * Math.sin(trail * Math.PI), 2.2 * sc);
-      const e = Math.sin(span(k, 0.15, 0.9) * Math.PI);
+      fadingRing(ctx, R * 2, color, 0.8 * bump(k, 0.05, 1), 4 * sc);
+      const e = bump(k, 0.1, 0.9);
       if (e > 0) {
-        const cy = ctx.y - 34 * sc;
-        ctx.under.fillStyle(GILT, 0.35 * e).fillCircle(x, cy, 34 * sc);
-        ctx.under.fillStyle(color, 0.45 * e).fillCircle(x, cy, 29 * sc);
+        const cy = ctx.y - 38 * sc;
+        ctx.under.lineStyle(2.6 * sc, GILT, 0.7 * e);
+        for (let i = 0; i < 12; i++) {
+          const ang = (i / 12) * Math.PI * 2;
+          const r1 = (44 + (i % 2) * 8) * sc;
+          ctx.under.lineBetween(
+            x + Math.cos(ang) * 34 * sc,
+            cy + Math.sin(ang) * 34 * sc,
+            x + Math.cos(ang) * r1,
+            cy + Math.sin(ang) * r1,
+          );
+        }
+        ctx.under.fillStyle(color, 0.55 * e).fillCircle(x, cy, 33 * sc);
         ctx.under
-          .fillStyle(0x140c2a, 0.9 * e)
-          .fillCircle(x + 6 * sc, cy - 3 * sc, 25 * sc);
-        ctx.under
-          .lineStyle(1.4 * sc, hot, 0.9 * e)
-          .strokeCircle(x, cy, 29 * sc);
+          .fillStyle(0x140c2a, 0.92 * e)
+          .fillCircle(x + 7 * sc, cy - 3 * sc, 29 * sc);
+        ctx.under.lineStyle(2.4 * sc, hot, e).strokeCircle(x, cy, 33 * sc);
       }
       break;
     }
@@ -558,7 +581,6 @@ export function drawGoldmendFx(ctx: FxContext, id: CharacterId, stage: number) {
   if (ctx.celebrating) m.victory = ctx.now;
   if (ctx.ultimate && stage >= 3) m.ultimate = ctx.now;
   if (ctx.defeated) return;
-  idle(ctx, color, hot, stage);
   const progress = (start: number | undefined, ms: number) =>
     start === undefined ? -1 : (ctx.now - start) / ms;
   const playing = (k: number) => k >= 0 && k <= 1;
@@ -568,9 +590,11 @@ export function drawGoldmendFx(ctx: FxContext, id: CharacterId, stage: number) {
   if (!playing(e)) m.entrance = undefined;
   if (!playing(v)) m.victory = undefined;
   if (!playing(u)) m.ultimate = undefined;
-  // The worn halo's place, only on frames a moment lights it.
-  const halo = playing(e) || playing(v) ? wornHalo(ctx, id) : undefined;
-  if (halo && playing(e)) entrance(ctx, e, color, hot, halo);
-  if (halo && playing(v)) victory(ctx, v, color, hot, halo);
-  if (playing(u)) ultimate(ctx, u, HALO_OF[look.element], color, hot);
+  idle(ctx, color, hot, stage);
+  // The halo behind the back: always at Stage III, unless a moment is
+  // drawing it its own way this frame.
+  if (stage >= 3 && !playing(e) && !playing(v)) backHalo(ctx, color, hot, 1);
+  if (playing(e)) entrance(ctx, e, color, hot, stage);
+  if (playing(v)) victory(ctx, v, color, hot);
+  if (playing(u)) ultimate(ctx, u, STRIKE_OF[look.element], color, hot);
 }

@@ -1,36 +1,36 @@
-voltkit-goldmend   idle I    budget  Goldmend peak   0 mean   0 p/s     4  | Void Knight peak   0 mean   0 p/s   7.5
+voltkit-goldmend   idle I    budget  Goldmend peak   0 mean   0 p/s     4  | Void Knight peak   0 mean   0 p/s   9.5
 voltkit-goldmend   idle I    no-bud  Goldmend peak   0 mean   0 p/s     0  | Void Knight peak   0 mean   0 p/s     0
-voltkit-goldmend   idle II   budget  Goldmend peak 164 mean 164 p/s   5.5  | Void Knight peak 164 mean 164 p/s  14.5
+voltkit-goldmend   idle II   budget  Goldmend peak 164 mean 164 p/s   3.5  | Void Knight peak 164 mean 164 p/s  11.5
 voltkit-goldmend   idle II   no-bud  Goldmend peak 164 mean 164 p/s     0  | Void Knight peak 164 mean 164 p/s     0
-voltkit-goldmend   idle III  budget  Goldmend peak 196 mean 196 p/s   7.5  | Void Knight peak 232 mean 232 p/s  13.5
-voltkit-goldmend   idle III  no-bud  Goldmend peak 196 mean 196 p/s     0  | Void Knight peak 232 mean 232 p/s     0
-voltkit-goldmend   entrance  budget  Goldmend peak 268 mean 234 p/s    10  | Void Knight peak 250 mean 246 p/s  53.3
-voltkit-goldmend   entrance  no-bud  Goldmend peak 268 mean 234 p/s   0.8  | Void Knight peak 250 mean 246 p/s  27.5
-voltkit-goldmend   victory   budget  Goldmend peak 256 mean 247 p/s    18  | Void Knight peak 248 mean 244 p/s  28.7
-voltkit-goldmend   victory   no-bud  Goldmend peak 256 mean 247 p/s     0  | Void Knight peak 248 mean 244 p/s  14.7
-voltkit-goldmend   ultimate  budget  Goldmend peak 294 mean 273 p/s    14  | Void Knight peak 392 mean 346 p/s    36
-voltkit-goldmend   ultimate  no-bud  Goldmend peak 294 mean 273 p/s     0  | Void Knight peak 392 mean 346 p/s    20
-terradon-goldmend  idle I    budget  Goldmend peak   0 mean   0 p/s     5  | Void Knight peak   0 mean   0 p/s     4
+voltkit-goldmend   idle III  budget  Goldmend peak 244 mean 244 p/s   6.5  | Void Knight peak 232 mean 232 p/s  17.5
+voltkit-goldmend   idle III  no-bud  Goldmend peak 244 mean 244 p/s     0  | Void Knight peak 232 mean 232 p/s     0
+voltkit-goldmend   entrance  budget  Goldmend peak 248 mean 217 p/s  14.2  | Void Knight peak 250 mean 246 p/s  47.5
+voltkit-goldmend   entrance  no-bud  Goldmend peak 248 mean 217 p/s   1.7  | Void Knight peak 250 mean 246 p/s  29.2
+voltkit-goldmend   victory   budget  Goldmend peak 274 mean 268 p/s  19.3  | Void Knight peak 248 mean 244 p/s  26.7
+voltkit-goldmend   victory   no-bud  Goldmend peak 274 mean 268 p/s     0  | Void Knight peak 248 mean 244 p/s  14.7
+voltkit-goldmend   ultimate  budget  Goldmend peak 382 mean 336 p/s    15  | Void Knight peak 392 mean 346 p/s    37
+voltkit-goldmend   ultimate  no-bud  Goldmend peak 382 mean 336 p/s     0  | Void Knight peak 392 mean 346 p/s    20
+terradon-goldmend  idle I    budget  Goldmend peak   0 mean   0 p/s     6  | Void Knight peak   0 mean   0 p/s    11
 terradon-goldmend  idle I    no-bud  Goldmend peak   0 mean   0 p/s     0  | Void Knight peak   0 mean   0 p/s     0
-terradon-goldmend  idle II   budget  Goldmend peak 164 mean 164 p/s   4.5  | Void Knight peak 164 mean 164 p/s    12
+terradon-goldmend  idle II   budget  Goldmend peak 164 mean 164 p/s     3  | Void Knight peak 164 mean 164 p/s    10
 terradon-goldmend  idle II   no-bud  Goldmend peak 164 mean 164 p/s     0  | Void Knight peak 164 mean 164 p/s     0
-terradon-goldmend  idle III  budget  Goldmend peak 196 mean 196 p/s   8.5  | Void Knight peak 232 mean 232 p/s  17.5
-terradon-goldmend  idle III  no-bud  Goldmend peak 196 mean 196 p/s     0  | Void Knight peak 232 mean 232 p/s     0
-terradon-goldmend  entrance  budget  Goldmend peak 268 mean 234 p/s  13.3  | Void Knight peak 250 mean 246 p/s  54.2
-terradon-goldmend  entrance  no-bud  Goldmend peak 268 mean 234 p/s   0.8  | Void Knight peak 250 mean 246 p/s  28.3
-terradon-goldmend  victory   budget  Goldmend peak 256 mean 247 p/s    18  | Void Knight peak 248 mean 244 p/s    30
-terradon-goldmend  victory   no-bud  Goldmend peak 256 mean 247 p/s     0  | Void Knight peak 248 mean 244 p/s  14.7
-terradon-goldmend  ultimate  budget  Goldmend peak 362 mean 353 p/s    15  | Void Knight peak 420 mean 374 p/s    37
-terradon-goldmend  ultimate  no-bud  Goldmend peak 362 mean 353 p/s     0  | Void Knight peak 420 mean 374 p/s    20
-duskveil-goldmend  idle I    budget  Goldmend peak   0 mean   0 p/s     5  | Void Knight peak   0 mean   0 p/s     8
+terradon-goldmend  idle III  budget  Goldmend peak 244 mean 244 p/s   5.5  | Void Knight peak 232 mean 232 p/s    19
+terradon-goldmend  idle III  no-bud  Goldmend peak 244 mean 244 p/s     0  | Void Knight peak 232 mean 232 p/s     0
+terradon-goldmend  entrance  budget  Goldmend peak 248 mean 217 p/s  12.5  | Void Knight peak 250 mean 246 p/s  47.5
+terradon-goldmend  entrance  no-bud  Goldmend peak 248 mean 217 p/s   1.7  | Void Knight peak 250 mean 246 p/s  30.8
+terradon-goldmend  victory   budget  Goldmend peak 274 mean 268 p/s    18  | Void Knight peak 248 mean 244 p/s  31.3
+terradon-goldmend  victory   no-bud  Goldmend peak 274 mean 268 p/s     0  | Void Knight peak 248 mean 244 p/s  14.7
+terradon-goldmend  ultimate  budget  Goldmend peak 414 mean 407 p/s    14  | Void Knight peak 420 mean 374 p/s    34
+terradon-goldmend  ultimate  no-bud  Goldmend peak 414 mean 407 p/s     0  | Void Knight peak 420 mean 374 p/s    20
+duskveil-goldmend  idle I    budget  Goldmend peak   0 mean   0 p/s     2  | Void Knight peak   0 mean   0 p/s     6
 duskveil-goldmend  idle I    no-bud  Goldmend peak   0 mean   0 p/s     0  | Void Knight peak   0 mean   0 p/s     0
-duskveil-goldmend  idle II   budget  Goldmend peak 164 mean 164 p/s     3  | Void Knight peak 164 mean 164 p/s   9.5
+duskveil-goldmend  idle II   budget  Goldmend peak 164 mean 164 p/s   3.5  | Void Knight peak 164 mean 164 p/s    13
 duskveil-goldmend  idle II   no-bud  Goldmend peak 164 mean 164 p/s     0  | Void Knight peak 164 mean 164 p/s     0
-duskveil-goldmend  idle III  budget  Goldmend peak 196 mean 196 p/s   5.5  | Void Knight peak 232 mean 232 p/s    17
-duskveil-goldmend  idle III  no-bud  Goldmend peak 196 mean 196 p/s     0  | Void Knight peak 232 mean 232 p/s     0
-duskveil-goldmend  entrance  budget  Goldmend peak 268 mean 234 p/s  10.8  | Void Knight peak 250 mean 246 p/s  44.2
-duskveil-goldmend  entrance  no-bud  Goldmend peak 268 mean 234 p/s   0.8  | Void Knight peak 250 mean 246 p/s  31.7
-duskveil-goldmend  victory   budget  Goldmend peak 256 mean 247 p/s  23.3  | Void Knight peak 248 mean 244 p/s  25.3
-duskveil-goldmend  victory   no-bud  Goldmend peak 256 mean 247 p/s     0  | Void Knight peak 248 mean 244 p/s  14.7
-duskveil-goldmend  ultimate  budget  Goldmend peak 372 mean 354 p/s     3  | Void Knight peak 394 mean 354 p/s    27
-duskveil-goldmend  ultimate  no-bud  Goldmend peak 372 mean 354 p/s     0  | Void Knight peak 394 mean 354 p/s    20
+duskveil-goldmend  idle III  budget  Goldmend peak 244 mean 244 p/s     7  | Void Knight peak 232 mean 232 p/s    16
+duskveil-goldmend  idle III  no-bud  Goldmend peak 244 mean 244 p/s     0  | Void Knight peak 232 mean 232 p/s     0
+duskveil-goldmend  entrance  budget  Goldmend peak 248 mean 217 p/s  12.5  | Void Knight peak 250 mean 246 p/s  51.7
+duskveil-goldmend  entrance  no-bud  Goldmend peak 248 mean 217 p/s   1.7  | Void Knight peak 250 mean 246 p/s    25
+duskveil-goldmend  victory   budget  Goldmend peak 274 mean 268 p/s  16.7  | Void Knight peak 248 mean 244 p/s  28.7
+duskveil-goldmend  victory   no-bud  Goldmend peak 274 mean 268 p/s     0  | Void Knight peak 248 mean 244 p/s  14.7
+duskveil-goldmend  ultimate  budget  Goldmend peak 429 mean 418 p/s     4  | Void Knight peak 394 mean 354 p/s    36
+duskveil-goldmend  ultimate  no-bud  Goldmend peak 429 mean 418 p/s     0  | Void Knight peak 394 mean 354 p/s    20

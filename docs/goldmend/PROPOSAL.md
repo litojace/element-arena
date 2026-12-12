@@ -1,229 +1,196 @@
 # Goldmend: the second Mythical set (proposal, 12 Dec 2026)
 
-> **Tóm tắt cho chủ game.** Bộ Mythical thứ hai tên **Goldmend**: mỗi tướng
-> khoác giáp **sứ trắng bị nứt rồi hàn lại bằng vàng**, tướng **giữ màu riêng**
-> dưới lớp men sứ, ánh sáng nguyên tố của tướng toả ra qua từng vết nứt, một **vầng hào quang** mang hình nguyên tố
-> lơ lửng trên đầu. Ngược hẳn Void Knight (thép đen, rune, vương miện lưỡi
-> kiếm). Đủ **18 tướng**, làm theo 3 đợt 6 tướng. **Cách sở hữu:** dùng chính
-> Void Shards của tướng đó, **300 mảnh, 0 xu**, người chơi **chọn mở bộ nào
-> trước**; mở xong một bộ thì tướng **tiếp tục gom mảnh** cho bộ còn lại (hiện
-> giờ tướng ngừng gom sau khi mở Mythical). Không tiền thật, không rơi ngẫu
-> nhiên. Có cả hai bộ của một tướng thì nhận danh hiệu **Twice Mythic**.
-> Hình phác thảo đầu tiên (3 tướng, trước/nghiêng/sau, 3 giai đoạn):
-> [first-pass.webp](first-pass.webp). Cần chủ game trả lời: xem "Needs the
-> owner" ở cuối.
+> **Tóm tắt cho chủ game (bản 4).** Bộ Mythical thứ hai tên **Goldmend**:
+> thiên thần bằng sứ. Mỗi tướng khoác giáp **sứ trắng nứt rồi hàn lại bằng
+> vàng**, tướng **giữ màu riêng** dưới lớp men, ánh sáng nguyên tố toả ra qua
+> từng vết nứt. Theo chủ game: **giai đoạn 1 không cánh** (giáp, vành vàng
+> trên đầu), **giai đoạn 2 có đôi cánh thiên thần**, **giai đoạn 3 thêm vầng
+> hào quang mạ vàng xoay sau lưng** (cùng chỗ với ấn rune của Void Knight,
+> sang hơn). Không có hình nguyên tố trên hào quang. Mọi góc nhìn đúng phối
+> cảnh: nhìn từ sau thì cánh che lưng và vai, đầu ló lên trên. Đủ **18
+> tướng**, làm theo 3 đợt. Sở hữu: cùng Void Shards, chọn mở bộ nào trước
+> (đã duyệt); nhịp 30 ngày đang làm ở PR #1214. Hình:
+> [first-pass.webp](first-pass.webp) (3 tướng, 3 giai đoạn, trước/nghiêng/sau,
+> vẽ bằng chính rig của game).
 
-![First pass: Voltkit, Terradon and Duskveil, next to their Void Knight](first-pass.webp)
+![Draft 4: Voltkit, Terradon and Duskveil, Stages I to III, front, side and back, drawn by the game's rig](first-pass.webp)
 
 ## 1. The theme
 
 **"The Void cracked them. Gold mended them."** The Void Knights are what the
-dark made of each champion. Goldmend is the same champion after: armour of
-glazed porcelain over its own colours, cracked in battle and mended, its
-element's light pouring out through every seam, and the element's halo floating over its head.
-Mending broken porcelain with gold is a craft, not anyone's property; the set
-borrows the idea, not a look, and no piece is a figure of any culture (that is
-what the Heritage Legendaries are).
+dark made of each champion. Goldmend is the same champion after, as an
+angel: armour of glazed porcelain over its own colours, cracked in battle
+and mended, its element's light pouring out through every seam; angel
+wings at Stage II; at Stage III a gilded halo turning behind its back.
+Mending broken porcelain with gold is a craft, not anyone's property; the
+set borrows the idea, not a look, and no piece is a figure of any culture.
 
-|                      | Void Knight (now)                                                                        | Goldmend (new)                                                                                                                |
-| -------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Material             | Black steel                                                                              | The champion's own colours under a porcelain glaze, white porcelain armour                                                    |
-| Light                | Runes etched in the champion's colour                                                    | The element's light in gold-mended cracks                                                                                     |
-| Head                 | A crown of blades, horns, an eclipse                                                     | The element's halo at the crown, in perspective: its far half behind the head, its near half in front                         |
-| Stage I to III       | I: crest and gorget. II: spiked pauldrons and a tattered cape. III: a fan of rune swords | Feathered angel wings that grow: folded (I), half spread (II), fully spread with lit primaries and a second halo ring (III)   |
-| At rest              | Black smoke curling off, a rune circle (II), a seal and orbiting shards (III)            | Motes of the element's light rising (I), a ring of gold on the floor (II), porcelain shards orbiting and catching light (III) |
-| Entrance             | A void gate opens and seals                                                              | Porcelain shards fly in and assemble into the champion, its seams flash, the halo drops into place with a chime ring          |
-| Victory              | A rune sword falls and plants itself                                                     | The halo lifts, spins and flares; gold flakes fall like petals                                                                |
-| Ultimate (Stage III) | The crest's strike (sword, bolts, black fire...)                                         | The element's strike (table below)                                                                                            |
+|                      | Void Knight (now)                                             | Goldmend (new)                                                                                                                                                           |
+| -------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Material             | Black steel                                                   | The champion's own colours under a porcelain glaze, white porcelain armour                                                                                               |
+| Light                | Runes etched in the champion's colour                         | The element's light in mended cracks with dark edges                                                                                                                     |
+| Head                 | A crown of blades, horns, an eclipse                          | A gold circlet worn on the head, the element's gem at the brow                                                                                                           |
+| Stage I              | Crest and gorget                                              | Cuirass, heart seal, circlet; no wings                                                                                                                                   |
+| Stage II             | Spiked pauldrons and a tattered cape                          | Feathered angel wings                                                                                                                                                    |
+| Stage III            | A rune seal turning behind the back, and a fan of rune swords | The wings' primaries lit, and a gilded halo turning behind the back (three rings at their own speeds, gold filigree, porcelain beads, the element's light in its spokes) |
+| Entrance             | A void gate opens and seals                                   | Porcelain shards fly in and fit onto the body, the seams flash, the halo blooms behind the back                                                                          |
+| Victory              | A rune sword falls and plants itself                          | The halo behind the back flares and spins up, with rays and a column of light; gold flakes fall                                                                          |
+| Ultimate (Stage III) | The crest's strike                                            | The element's strike                                                                                                                                                     |
 
-How it stays apart from what exists:
+It stays apart from what exists: light against dark, feathers against
+blades, rising light against curling smoke; no figure or costume and no
+Legendary gold rim (its garment edge glows in the element's light, gold
+sits only in the mending); no stars or velvet. "Goldmend" is used nowhere
+in the code or the six languages (checked); "Ascendant" was the first idea,
+but the Spire's evolved bosses are "Ascendant Cragmuff".
 
-- **Not Void Knight:** light against dark, soft plates against blades, rising
-  light against curling smoke, assembling against a gate.
-- **Not a Legendary:** a Legendary is a costume of a figure, edged in gold,
-  with a gold clasp and a two-tone body. Goldmend is armour with no figure;
-  its garment edge glows in the **element's** light (gold bevel inside), its
-  clasp is a porcelain heart seal round the element's gem, and its tier marks
-  stay the Mythical ones (prismatic rings, Awakening). Gold sits only in the
-  mending, so it never reads as a Legendary rim.
-- **Not Astral Court or Galaxy:** no stars, no velvet.
-- **Name:** "Ascendant" was the first idea, but the Spire's evolved bosses are
-  already "Ascendant Cragmuff": one name, one thing. "Goldmend" is used
-  nowhere in the code or the six languages (checked). Stage III is "Radiant"
-  for the same reason.
+### The owner's notes, and what each changed
 
-### Every champion's element shows
+| Note (12 Dec)                                                                              | Change                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Not angelic enough, the wings too ugly                                                     | Feathered wings built on a bird's wing: a top edge arching out to the tip, three rows of true feather shapes (primaries, secondaries, coverts) in glaze with gold rims and a lit crack (`goldmend-wings.ts`). Two drafts were thrown away: a radial fan (a peacock), rounded strips (organ pipes)                                                                                                       |
+| No element shapes on the halo                                                              | The halo is clean rings of gold and light; the element shows in the seams, the garment edge, the spokes' light and the ultimate                                                                                                                                                                                                                                                                         |
+| Stage I no wings, Stage II wings, Stage III a halo turning behind the back, more luxurious | Exactly that. The halo is the Void Knights' seal's place, plane and turning (`runeSeal`), dressed up: a gilded outer band with filigree lobes, a ring of porcelain beads turning the other way, the element's light in an inner ring and spokes                                                                                                                                                         |
+| The back view true to life; the wings must cover what they cover from behind               | Each piece on the layer where it really is: the wings behind the body from the front (`wings`), in front of the back, the shoulders and the garment's back from behind (`scarf`, after the body and the head), the near wing in front of the body and the far wing behind in profile. `tests/unit/goldmend-art.test.ts` fails if a wing is behind the body from behind or in front of it from the front |
 
-- **The halo is the element:** one shape per element, so each pair of
-  champions shares it: Electric a ring of bolts, Fire tongues of flame, Water
-  a curling tide, Aura prism facets, Light long rays, Psychic an orbit with a
-  bead, Earth floating chunks of lit stone, Shadow crescent moons, Nature a
-  leaf wreath.
-- **The seams glow in the element's colour**, the same colour the UI gives
-  that element (`--el-*` in `tokens.css`), kept in one table
-  (`ELEMENT_LIGHT`, `goldmend-look.ts`; Earth's tan is lifted a step so it
-  reads as light). A unit test will hold the two together.
-- **The champion keeps its own colours**, lifted under a porcelain glaze
-  (`GLAZE_MIX`), never erased: its markings, face, eyes and glows stay its
-  own (the palette's `dark`, `accent` and `glow` are untouched, because
-  champions draw anatomy with them: Duskveil's face, Terradon's shell moss).
-  The **armour carries the element**: the seams, the garment's edge and the
-  halo. So 18 champions never read as one white set.
-- **The seams are lit cracks with dark edges**, so they read at battle size on
-  any body. Where a champion's colour is its element's (Voltkit's yellow fur,
-  Electric's yellow), the element reads mostly through the halo's bolts.
-- **The ultimate is the element's strike**, drawn by element (9 kinds, shared
-  by each element's two champions, as the Void Knights share theirs by crest).
+**The head halo is dropped** (my call, as the lead allowed): with the big halo
+turning behind the back at Stage III, a ring on the head as well would
+compete with it, and the back halo is the halo statement. The gold circlet
+is the worn head piece, every stage.
 
-### The 18 pieces
+**The back halo's perspective.** It lies in the plane of the back, a little
+behind it, as the Void Knights' seal does: from the front it is behind the
+fighter, whole; in profile, an edge-on ellipse behind the back; from behind
+it is between the camera and the back, so it is drawn in front, lighter (as
+the seal is) and without its inner ring and spokes, so the back, the head
+and the wings' roots read through its open middle.
 
-All share the kit: porcelain body with the `kintsugi` pattern, the cuirass
-(`garment`, back through `backUnder`, so the back is the same garment), the
-heart seal, the element's halo at the crown and the angel wings. Each adds its own signature piece:
-
-| Champion  | Element  | Name             | Signature piece (headwear, prop)                                                                                 | Halo     | Ultimate strike                                                   |
-| --------- | -------- | ---------------- | ---------------------------------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------- |
-| Voltkit   | Electric | Thunderglaze     | Porcelain ear guards; its tail tip a gold-mended bolt charm                                                      | Bolts    | The halo of bolts swells and six bolts strike the ground round it |
-| Coilemur  | Electric | Arcglaze         | Porcelain coil spools on the ears; gilded tail rings                                                             | Bolts    | Bolts arc between six porcelain pylons that rise round it         |
-| Cindrake  | Fire     | Kilnheart        | Its flame crest glazed at the edges, kiln-fired porcelain horn caps                                              | Flames   | A ring of fire petals bursts up and folds into its halo           |
-| Pyranda   | Fire     | Emberkiln        | Its chestnut re-forged as a little glazed ember kiln (`heldOff`)                                                 | Flames   | An ember fountain pours out of the kiln                           |
-| Tidefin   | Water    | Celadon Tide     | Sea-green glaze; its fin-blade re-forged in porcelain with a gold seam (`heldOff`)                               | Tide     | A glazed wave rolls out in a ring                                 |
-| Glacelle  | Water    | Frostglaze       | Glazed frills with ice-blue seams; drawn `solid`                                                                 | Tide     | The wave freezes into a ring of porcelain ice                     |
-| Auralynx  | Aura     | Prism Reliquary  | Its forehead gem set in a gold reliquary; porcelain crystal ear tips (back pieces go on `backpiece`, never spin) | Prism    | Hex prism panels unfold round it and flash                        |
-| Halcyra   | Aura     | Halo Herald      | Porcelain crest plumes; its beak styled for the figure (`halcyra-beaks`)                                         | Prism    | Prism panels fan out like a tail                                  |
-| Lumoth    | Light    | Lumen Relic      | Antennae tipped with porcelain lamp beads; its own wings mended                                                  | Rays     | A column of light with a sunburst                                 |
-| Sunbara   | Light    | Dawnglaze        | Its yuzu a porcelain sun orb with gold rays (animated crest: on the `hat` layer)                                 | Rays     | A sunburst rises from the orb                                     |
-| Mystowl   | Psychic  | Oracle Porcelain | Porcelain ear tufts edged in gold; a gilded eye sigil on the chest                                               | Orbit    | An eye sigil opens over it and blinks light out                   |
-| Astrabun  | Psychic  | Starlit Relic    | Its mallet re-forged in porcelain with a star inlay (`weapon`, `malletHead`)                                     | Orbit    | Rings of light orbit out from the mallet's strike                 |
-| Terradon  | Earth    | Mended Mountain  | Its sapling fired in porcelain with a lit bud; the halo threaded on it                                           | Stones   | Porcelain monoliths rise in a ring                                |
-| Wombolder | Earth    | Bedrock Relic    | A porcelain brow plate; its back boulder glazed and mended                                                       | Stones   | The ground cracks gold and monoliths rise                         |
-| Duskveil  | Shadow   | Crescent Vessel  | Its hood glazed like a vase's neck, the halo round the tip; its lantern a porcelain moon lantern (its glow kept) | Crescent | A crescent sweeps round it, leaving a ring of night light         |
-| Shadopus  | Shadow   | Inkglaze         | Its dome glazed, violet ink in the seams, gilded tentacle tips                                                   | Crescent | Ink-dark eclipse ring with a gold corona                          |
-| Pangrove  | Nature   | Bloomglaze       | Its leaf crown as porcelain leaves with gold veins                                                               | Wreath   | A porcelain lotus blooms on the ground                            |
-| Mossloth  | Nature   | Lotus Relic      | Its moss a porcelain cushion with a lotus bud (measured from `skullTop`: its anchor sits low)                    | Wreath   | Lotus petals open round it                                        |
-
-Silhouette at battle size: the champion in its own glazed colours, in white
-armour with lit cracks, a halo at its crown and porcelain angel wings that
-grow with each stage. Void Knights read black and spiked,
-Legendaries read by costume and gold rim; Goldmend reads by its halo and
-wings.
-
-### Awakening stages
-
-The same rule as the Void Knights, so players learn it once (the database
-already counts it for any owned Mythical: `arena_skin_progress`, `arena_awakening`):
-
-| Stage        | Earned by                        | Looks                                                                                       |
-| ------------ | -------------------------------- | ------------------------------------------------------------------------------------------- |
-| I, Cracked   | Unlocking it                     | Cuirass, heart seal, halo, folded wings; light motes rise at rest                           |
-| II, Mended   | 25 wins wearing it (PvP counts)  | Wings half spread; a gold ring on the floor                                                 |
-| III, Radiant | 75 wins and a Peril 3 raid clear | Wings fully spread, primaries lit, a second halo ring, orbiting shards; its ultimate strike |
-
-Entrance and victory play at every stage; the ultimate's strike from Stage III,
-as now.
-
-### Draft 3 (12 Dec): angel wings, a halo in perspective
-
-The owner on draft 2: "chưa giống thiên thần, đôi cánh quá xấu. vầng hào
-quang trên đầu cho theo perspective ... chưa đủ đẹp và thuyết phục như bộ
-cũ". Close-ups: [wings-closeup.webp](wings-closeup.webp) (every stage, three
-views, battle size beside each) and [halo-closeup.webp](halo-closeup.webp).
-
-- **Wings** (`goldmend-wings.ts`) are built the way a bird's wing is: a top
-  edge arching from the shoulder blade out to the tip, and three rows of
-  feathers hanging from it, the primaries making the point, then the
-  secondaries and the coverts over their roots. Each is a feather shape
-  (narrow at the quill, widest past halfway, a soft point) in porcelain
-  glaze, with an ink outline, a quill, a gold rim and one lit crack running
-  across the rows. They grow with the stages (folded, half spread, fully
-  spread with lit primaries), behind the body from the front and in profile
-  as every back piece is, and over the back from behind. Two drafts were
-  thrown away on the way: a radial fan read as a peacock or a lion's mane,
-  and rounded strips read as organ pipes.
-- **Halo** (`goldmend-halo.ts`) sits at the crown, seen from a little above.
-  Its far half is on the `earFar` layer, which every view draws before the
-  head, so the head and the ears hide it where they are in front; its near
-  half crosses in front of the top of the head, above the brow. Duskveil's
-  hood tip and Terradon's sapling rise through it. The circlet is gone: the
-  halo is the head piece now.
-- **Room for the wings in play.** The rig draws each part from a crop box,
-  and the back layer's (x 12 to 188 on screen) cut the first spread wings
-  off in the clips. A Goldmend's back layer now crops a wider box
-  (`GOLDMEND_BOUNDS` in `animation/assets.ts`, about x −48 to 248), only for
-  Goldmend looks: one wider wings texture per Goldmend fighter, to measure
-  in the build (`match-nothing-loads`, the battle performance specs).
-  `tests/unit/goldmend-art.test.ts` holds the halo and the wings inside the
-  rig's crops in every view and stage (it fails on the first wings), and
-  every view and stage to well-formed SVG.
+**Room in play.** The rig crops each part; a Goldmend's `wings` and `scarf`
+layers crop a wider box (`GOLDMEND_BOUNDS`, `animation/assets.ts`), only for
+Goldmend looks, so the spread wings are not cut off (the first clips cut
+them). The test holds the wings inside the crops in every view and stage.
 
 **What makes the Void Knights convincing, and how Goldmend matches it:**
 
-| Void Knight                                                                 | Goldmend                                                                                                             |
-| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| One bold head silhouette that reads at battle size (a crown of blades)      | The element's halo at the crown, with the element's marks on it                                                      |
-| Strong contrast: black steel against glowing runes                          | Ink outlines and dark-edged lit cracks on light porcelain, and gold edges (contrast by line, since the set is light) |
-| One material everywhere (steel plates, gorget, cape, swords)                | One material everywhere: porcelain mended with gold on the cuirass, the feathers and the halo's bevel                |
-| The silhouette grows with each stage (pauldrons and cape, then a sword fan) | The wings grow with each stage (folded, half spread, grand), and the halo doubles                                    |
-| A signature effect per piece (gate, planted sword, crest strike)            | Shards assembling, the halo flaring, the element's strike                                                            |
+| Void Knight                                                       | Goldmend                                                               |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| One bold silhouette that reads at battle size (a crown of blades) | Angel wings (Stage II) and the gilded halo behind the back (Stage III) |
+| Strong contrast: black steel against glowing runes                | Ink outlines and dark-edged lit cracks on light porcelain, gold edges  |
+| One material everywhere                                           | Porcelain mended with gold on the cuirass, the feathers, the halo      |
+| The silhouette grows with each stage                              | No wings, then wings, then the halo                                    |
+| A signature effect per piece                                      | Shards assembling, the halo flaring, the element's strike              |
+
+### Every champion's element shows
+
+- **The seams glow in the element's colour** (the UI's `--el-*`, one table:
+  `ELEMENT_LIGHT` in `goldmend-look.ts`; Earth's tan lifted a step). They
+  are lit cracks with dark edges, so they read on any body; where a
+  champion's own colour is its element's (Voltkit's yellow), the element
+  reads in the ultimate and the halo's spokes.
+- **The champion keeps its own colours** under the glaze (`GLAZE_MIX`): its
+  `dark`, `accent` and `glow` are untouched (anatomy: Duskveil's face and
+  eyes, Terradon's shell moss); `goldmend-art.test.ts` checks it.
+- **The halo's inner ring and spokes** turn in the element's light.
+- **The ultimate is the element's strike** (9 kinds, one per element).
+
+### The 18 pieces
+
+All share the kit: the glaze and the `kintsugi` pattern, the cuirass (its
+back the same garment, `backUnder`), the heart seal, the circlet, the wings
+(Stage II) and the back halo (Stage III). Each adds its own piece:
+
+| Champion  | Element  | Name             | Signature piece (headwear, prop)                                                                                    | Ultimate strike                                           |
+| --------- | -------- | ---------------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Voltkit   | Electric | Thunderglaze     | Porcelain ear guards; its tail tip a gold-mended bolt charm                                                         | Six thick bolts strike the floor round it in two waves    |
+| Coilemur  | Electric | Arcglaze         | Porcelain coil spools on the ears; gilded tail rings                                                                | Bolts arc between six porcelain pylons that rise round it |
+| Cindrake  | Fire     | Kilnheart        | Its flame crest glazed at the edges, kiln-fired porcelain horn caps                                                 | A ring of fire petals bursts up round it                  |
+| Pyranda   | Fire     | Emberkiln        | Its chestnut re-forged as a little glazed ember kiln (`heldOff`)                                                    | An ember fountain pours out of the kiln                   |
+| Tidefin   | Water    | Celadon Tide     | Sea-green glaze; its fin-blade re-forged in porcelain with a gold seam (`heldOff`)                                  | A glazed wave rolls out in a ring                         |
+| Glacelle  | Water    | Frostglaze       | Glazed frills with ice-blue seams; drawn `solid`                                                                    | The wave freezes into a ring of porcelain ice             |
+| Auralynx  | Aura     | Prism Reliquary  | Its forehead gem set in a gold reliquary; porcelain crystal ear tips (back pieces go on `backpiece`, never spin)    | Hex prism panels unfold round it and flash                |
+| Halcyra   | Aura     | Halo Herald      | Porcelain crest plumes; its beak styled for the figure (`halcyra-beaks`)                                            | Prism panels fan out like a tail                          |
+| Lumoth    | Light    | Lumen Relic      | Antennae tipped with porcelain lamp beads; its own wings mended                                                     | A column of light with a sunburst                         |
+| Sunbara   | Light    | Dawnglaze        | Its yuzu a porcelain sun orb with gold rays (animated crest: on the `hat` layer)                                    | A sunburst rises from the orb                             |
+| Mystowl   | Psychic  | Oracle Porcelain | Porcelain ear tufts edged in gold; a gilded eye sigil on the chest                                                  | An eye sigil opens over it and blinks light out           |
+| Astrabun  | Psychic  | Starlit Relic    | Its mallet re-forged in porcelain with a star inlay (`weapon`, `malletHead`)                                        | Rings of light orbit out from the mallet's strike         |
+| Terradon  | Earth    | Mended Mountain  | Its sapling fired in porcelain with a lit bud; its sapling rising from the circlet                                  | Porcelain monoliths rise in a ring                        |
+| Wombolder | Earth    | Bedrock Relic    | A porcelain brow plate; its back boulder glazed and mended                                                          | The ground cracks gold and monoliths rise                 |
+| Duskveil  | Shadow   | Crescent Vessel  | Its hood glazed like a vase's neck, the circlet below the tip; its lantern a porcelain moon lantern (its glow kept) | A crescent sweeps round it, leaving a ring of night light |
+| Shadopus  | Shadow   | Inkglaze         | Its dome glazed, violet ink in the seams, gilded tentacle tips                                                      | Ink-dark eclipse ring with a gold corona                  |
+| Pangrove  | Nature   | Bloomglaze       | Its leaf crown as porcelain leaves with gold veins                                                                  | A porcelain lotus blooms on the ground                    |
+| Mossloth  | Nature   | Lotus Relic      | Its moss a porcelain cushion with a lotus bud (measured from `skullTop`: its anchor sits low)                       | Lotus petals open round it                                |
+
+### Awakening stages
+
+The same rule as the Void Knights (the database counts it for any owned
+Mythical: `arena_skin_progress`, `arena_awakening`):
+
+| Stage        | Earned by                        | Looks                                                                       |
+| ------------ | -------------------------------- | --------------------------------------------------------------------------- |
+| I, Cracked   | Unlocking it                     | Cuirass, heart seal, circlet; light motes rise at rest                      |
+| II, Mended   | 25 wins wearing it (PvP counts)  | Angel wings; a gold ring on the floor                                       |
+| III, Radiant | 75 wins and a Peril 3 raid clear | Lit primaries; the gilded halo turning behind the back; its ultimate strike |
 
 ### Effects (drawn and filmed for Voltkit, Terradon, Duskveil)
 
-Clips, at a close size and at battle size (the same frames at half size, the
-fighter about 65 px tall as on an 844×390 court), 30 frames a second of game
-time, in `docs/goldmend/fx/` (`<champion>-goldmend-<moment>.mp4` and
-`…-battle.mp4`), with a still strip of each in `<champion>-moments.webp`
-(rows: entrance, victory, Stage III idle, ultimate):
+Filmed from the game's own rig, 30 frames a second of game time, in
+`docs/goldmend/`:
 
-| Moment                 | What plays                                                                                                                                                                                                                                                                                                                              |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| At rest                | Stage I: motes of the element's light rise off the cracks. Stage II: a ring of gold on the floor with the element's light in its studs, turning. Stage III: four porcelain shards orbit at chest height, in front and behind; the worn halo has its second ring                                                                         |
-| Entrance (every stage) | Eight shards fly in and fit onto the body; the seams flash in the element's light with one shock ring across the floor; light comes down into the halo the fighter wears, narrows onto it, and the halo chimes (a ring of light widening off it)                                                                                        |
-| Victory (every stage)  | The worn halo flares: a glow behind the head, rays fanning off the ring, its light lifting off in two rings that rise and widen; gold flakes fall behind the fighter                                                                                                                                                                    |
-| Ultimate (Stage III)   | A flash of the element on the floor, then the element's strike: Electric six bolts round the fighter one after another; Earth six porcelain monoliths rise in a ring, cracked with light, with gold cracks running out; Shadow a crescent sweeps once round on the floor leaving a ring of night light, an eclipse with a corona behind |
+- `views/<champion>-goldmend-stage<1|2|3>-views.mp4` and
+  `stages-<champion>.webp`: the rig from the front, the side and behind, at
+  each stage (`scripts/mythic-fx-video/mythic-views.spec.ts`: it builds the
+  battle rig in its own canvas, because the Shop's preview only faces the
+  camera);
+- `back-<champion>.webp`: the back view large, Stage II and III;
+- `wings-alone.webp`: the wings alone, front, side and behind, on the layers
+  they sit on (`scripts/skins/mythic-wings-alone.ts`);
+- `fx/<champion>-goldmend-<entrance|victory|idle|ultimate>.mp4` (close) and
+  `…-battle.mp4` (half size, the fighter about 65 px tall as on an 844×390
+  court), with `fx/<champion>-moments.webp` (rows: entrance, victory,
+  Stage III idle, ultimate), through the Shop's live preview.
+
+| Moment                 | What plays                                                                                                                                                                                                                                                                                                               |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| At rest                | Stage I: motes of the element's light rise off the cracks. Stage II: a gold ring with the element's studs turns on the floor. Stage III: the gilded halo turns behind the back                                                                                                                                           |
+| Entrance (every stage) | Eight porcelain shards with gold edges fly in and fit onto the body; the seams flash with one shock ring across the floor; the halo blooms behind the back (and stays at Stage III)                                                                                                                                      |
+| Victory (every stage)  | The halo behind the back flares, spinning up, with rays and a column of light; gold flakes fall behind the fighter. The fighter stays solid                                                                                                                                                                              |
+| Ultimate (Stage III)   | A flash of the element on the floor and a thick ring, then the element's strike: Electric six thick bolts in two waves (the peak frame has three standing); Earth six porcelain monoliths bursting up with gold cracks running out; Shadow a crescent blade sweeping round the floor under an eclipse with a gold corona |
 
 Rules they follow:
 
 - **Where they draw.** Skin effects draw on the fighter rig's two layers
-  (`g` in front, `under` behind), through the same context the Void
-  Knights' moments use (`skin-fx.ts`), in their own file (`goldmend-fx.ts`),
-  never over the face. The effects engine (`fx-engine.ts`, `fx.lavish`,
-  `fx.essential`) is the skills' path: `effect-rules.test.ts` holds the
-  `skill-fx-*` and boss attack files to it, and no skin effect is drawn
-  there (checked). The same split exists in the rig's terms: the core of
-  each moment (the shards, the flash, the strike) draws on every level;
-  particles (motes, flakes, sparks, pebbles) only within the ambient budget
-  (`ctx.ambient`: one or two fighters, none on Low), as Void Knights do. No
-  new scene objects.
-- **The halo they light is the one it wears.** The moments find the worn
-  halo through the rig's `mount` (`haloAnchor` in `modern-goldmend.ts`), so
-  there is never a second halo on screen.
-- **Cost, measured.** `effect-budget.spec` (`EFFECT_BUDGET_MEASURE=1`)
-  measures the skills' engine only, so it cannot see skin effects. Measured
-  instead as the skin budget tests do (`skin-effects-budget.test.ts`): draw
-  calls on the two layers per frame and particles a second, with the
-  ambient budget on, next to the same champion's Void Knight:
+  (`g` in front, `under` behind) through the context the Void Knights'
+  moments use (`skin-fx.ts`), in their own file (`goldmend-fx.ts`). The
+  effects engine (`fx-engine.ts`, `fx.lavish`, `fx.essential`) is the
+  skills' path: `effect-rules.test.ts` holds the `skill-fx-*` and boss
+  attack files to it, and no skin effect draws there (checked). The same
+  split exists in the rig's terms: the core of each moment draws on every
+  level; particles only within the ambient budget (none on Low). No new
+  scene objects.
+- **Cost, measured** as the skin budget tests do
+  (`skin-effects-budget.test.ts`): draw calls on the two layers per frame
+  and particles a second, ambient budget on, Stage III, next to the same
+  champion's Void Knight (`effect-budget.spec` measures the skills' engine
+  only, so it cannot see skin effects). Each style is set once a ring
+  (Phaser keeps it), which halved the halo's calls:
 
-| Moment (Stage III) | Goldmend draw calls, peak / mean | Void Knight peak / mean | Goldmend particles/s | Void Knight particles/s |
-| ------------------ | -------------------------------- | ----------------------- | -------------------- | ----------------------- |
-| Idle               | 196 / 196                        | 232 / 232               | 5–9                  | 13–18                   |
-| Entrance           | 268 / 234                        | 250 / 246               | 10–14                | 44–54                   |
-| Victory            | 256 / 247                        | 248 / 244               | 18–23                | 25–30                   |
-| Ultimate, Voltkit  | 294 / 273                        | 392 / 346               | 14                   | 36                      |
-| Ultimate, Terradon | 362 / 353                        | 420 / 374               | 15                   | 37                      |
-| Ultimate, Duskveil | 372 / 354                        | 394 / 354               | 3                    | 27                      |
+| Moment                    | Goldmend peak / mean | Void Knight peak / mean | Goldmend particles/s | Void Knight particles/s |
+| ------------------------- | -------------------- | ----------------------- | -------------------- | ----------------------- |
+| Idle (with the back halo) | 244 / 244            | 232 / 232               | 5–7                  | 16–19                   |
+| Entrance                  | 248 / 217            | 250 / 246               | 12–14                | 47–52                   |
+| Victory                   | 274 / 268            | 248 / 244               | 17–19                | 27–31                   |
+| Ultimate, Voltkit         | 382 / 336            | 392 / 346               | 15                   | 37                      |
+| Ultimate, Terradon        | 414 / 407            | 420 / 374               | 14                   | 34                      |
+| Ultimate, Duskveil        | 429 / 418            | 394 / 354               | 4                    | 36                      |
 
-Every peak is within 8% of its Void Knight's (the entrance, +7%), every mean at or under it,
-and the particles are 2 to 5 times fewer. Most draw calls are the line
-segments of the floor rings, which are cheap. Raw numbers (one run;
-particle counts vary a little between runs, they are random):
-`fx/budget.txt`. The first version's ultimates were up to 13% over and
-its entrance 43% over; a duplicate gold ring was dropped and the entrance's
-floor ring became one shock particle, as the Void Knights' gate does.
+Peaks are within 10% of the Void Knights' (Duskveil's ultimate +9%, the
+victory +10%), and the particles 2 to 5 times fewer; Duskveil's ultimate
+averages 18% over its Void Knight's, to trim in the build. Raw numbers:
+`fx/budget.txt` (one run; particle counts vary a little, they are random).
 
 - Still to run in the build: `battle-style-budget.spec`,
-  `match-nothing-loads.spec` (the stage pieces are baked into the rig's
-  textures behind the loading screen, as the Void Knights' are) and a
-  look at Low and Reduce motion.
+  `match-nothing-loads.spec`, a look at Low and Reduce motion, and the
+  wider wings texture's memory.
 - No court ambience, no sound bed (CLAUDE.md).
 
 ## 2. How players own it
@@ -380,7 +347,7 @@ this branch: `skins/goldmend-look.ts` (data), `skins/modern-goldmend.ts`
 `kintsugi` pattern in `skin-art.ts`, and the sheet script
 `scripts/skins/mythic-proposal-sheet.ts`. Not done yet: the signature
 pieces, the other 15 champions, the effects for the other six elements, the costume-fit and budget
-specs, the Shop. Unit tests on this branch: 4,936 pass, 2 fail as
+specs, the Shop. Unit tests on this branch: 4,940 pass, 2 fail as
 expected for a first pass (`skin-art.test.ts`: art only for catalog skins;
 `lume-layers.test.ts`: every champion of a collection has its design, and
 only 3 of 18 exist); PR 2 adds the skins to the catalog. Not merged; this branch is the
@@ -388,13 +355,17 @@ proposal.
 
 ## Owner's answers so far
 
-- 12 Dec: **ownership option A approved**, with **about 10 days a Mythical for
-  a regular player** (PR #1214: the pace and the two-Mythicals rule).
+- 12 Dec: **ownership option A approved.** Pace: first "about 10 days", then
+  corrected to **30 days for a regular player** (PR #1214 is being redone to
+  that; it is on hold).
 - 12 Dec: **the name Goldmend, the 18 names and the Twice Mythic title kept.**
-- 12 Dec: **the art not yet approved** (draft 2): not angelic enough, the
-  wings too ugly, the halo not in perspective. Draft 3 above answers it.
+- 12 Dec: **the art not yet approved.** Draft 2: not angelic enough, the
+  wings too ugly, the halo not in perspective; no element shapes on the
+  halo; the back view true to life (the wings must cover what they cover
+  from behind); and the stages restructured (I no wings, II wings, III a
+  luxurious halo turning behind the back). Draft 4 above answers all of it.
 
 ## Needs the owner
 
-1. **Draft 3's look:** the angel wings and the halo in perspective. Go, or
-   adjust?
+1. **Draft 4's look:** the angel wings, the halo behind the back, the
+   stages, the back view. Go, or adjust?

@@ -106,12 +106,15 @@ const wearsCostume = (look: SkinLook | null) =>
   (SKIN_ART[look.skin]?.accessories ?? []).some((a) => COSTUMES.test(a));
 /**
  * A Goldmend Mythical's angel wings spread past any costume's back piece
- * (skins/goldmend-wings.ts): its back layer crops a wider box, only for it.
+ * (skins/goldmend-wings.ts): the layers they go on crop a wider box, only
+ * for it (`wings` behind the body; `scarf` in front of it from behind and
+ * for the near wing in profile).
  */
 const GOLDMEND_BOUNDS: Partial<Record<Part, number[]>> = {
   ...COSTUME_BOUNDS,
   wings: [-70, -60, 340, 250],
   backpiece: [-70, -60, 340, 250],
+  scarf: [-70, -60, 340, 270],
 };
 /** The wider crops a look's parts take, if any. */
 const lookBounds = (look: SkinLook | null) =>
