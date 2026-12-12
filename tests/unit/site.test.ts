@@ -519,11 +519,17 @@ describe("website", () => {
         /<script src="\/?backdrop\.js" defer><\/script>/,
       );
     }
-    // Text to read stays clear of moving glyphs on Privacy and Account.
-    for (const page of ["privacy/index.html", "account/index.html"])
-      expect(readFileSync(path.join(SITE, page), "utf8"), page).toContain(
-        'data-drift="edges"',
-      );
+    // The glyphs behind the page stay in the margins, clear of every word:
+    // backdrop.js's column is site.css's content width (.wrap less its
+    // padding), and backdrop.css masks the same column.
+    const js = readFileSync(path.join(SITE, "backdrop.js"), "utf8");
+    const column = Number(js.match(/const COLUMN = (\d+);/)![1]);
+    const wrap = css.match(/\.wrap \{\s*max-width: (\d+)px;/)!;
+    expect(column).toBe(Number(wrap[1]) - 2 * 20);
+    expect(readFileSync(path.join(SITE, "backdrop.css"), "utf8")).toContain(
+      `calc((100% - ${column}px) / 2 - 16px)`,
+    );
+    expect(js).toContain('"drift is-edges"');
     // No flat yellow field left: the heroes and the Mobile slab are fields.
     expect(html).toContain('data-field="gallery"');
     expect(html).toContain('class="app-slab" data-field="cycle"');

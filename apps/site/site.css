@@ -449,10 +449,11 @@ body::before {
   mask-image: linear-gradient(to bottom, #000 30%, transparent 62%);
   pointer-events: none;
 }
-/* The field's ink glyphs (backdrop.js) fade out with the halftone. */
+/* No ink glyphs on the hero: here they would pass behind its words
+   (owner, 12 Dec: glyphs never cross a word). Its colour turns with the
+   paintings instead. Hidden, they don't run. */
 .hero > .drift {
-  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 62%);
-  mask-image: linear-gradient(to bottom, #000 30%, transparent 62%);
+  display: none;
 }
 .hero-frame {
   position: relative;

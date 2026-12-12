@@ -4,8 +4,8 @@
 // - Behind the page: the game's nine element glyphs
 //   (apps/client/src/element-icons.ts; tests/unit/site.test.ts keeps them
 //   the same), each in its own --el-* colour, small, faint and hard-edged as
-//   Poster draws (no glow, no blur), rising slowly. <body data-drift="edges">
-//   keeps them to the sides, clear of a column of text (Privacy, Account).
+//   Poster draws (no glow, no blur), rising slowly in the page's margins,
+//   never across its words.
 // - Colour fields ([data-field]: the heroes, the Mobile slab) take an
 //   element's colour instead of one flat yellow, with ink glyphs rising on
 //   them. data-field="cycle" turns through the elements on its own while on
@@ -75,8 +75,9 @@
   /* ---------- The glyphs ---------- */
   const rnd = (a, b) => a + Math.random() * (b - a);
   const names = Object.keys(GLYPHS);
-  /** A layer of `n` rising glyphs, `ink` for one on a colour field. */
-  function glyphs(n, cls, ink) {
+  /** A layer of `n` rising glyphs, `ink` for one on a colour field; `xAt`
+   *  picks each one's place across it (a share of its width). */
+  function glyphs(n, cls, ink, xAt = () => rnd(0.02, 0.98)) {
     const layer = document.createElement("div");
     layer.className = cls;
     layer.setAttribute("aria-hidden", "true");
@@ -86,7 +87,7 @@
       const rise = rnd(30, 60); // seconds to cross
       const a = ink ? rnd(0.09, 0.15) : rnd(0.14, 0.26);
       html +=
-        `<i style="--x:${rnd(2, 98).toFixed(1)}%;--s:${rnd(18, 36).toFixed(0)}px;` +
+        `<i style="--x:${(xAt() * 100).toFixed(1)}%;--s:${rnd(18, 36).toFixed(0)}px;` +
         `--a:${a.toFixed(2)};--rise:${rise.toFixed(0)}s;--at:-${rnd(0, rise).toFixed(1)}s` +
         (ink ? "" : `;color:var(--el-${el})`) +
         `"><svg viewBox="0 0 24 24" fill="currentColor">${GLYPHS[el]}</svg></i>`;
@@ -108,23 +109,36 @@
     document.addEventListener("visibilitychange", sync);
   }
 
-  // Behind the page: about one glyph per 36,000 px² of the screen, 14 on a
-  // phone and 30 on a desktop, fixed at load.
-  const page = glyphs(
-    clamp((innerWidth * innerHeight) / 36000, 14, 30),
-    body.dataset.drift === "edges" ? "drift is-edges" : "drift",
-    false,
-  );
-  body.prepend(page);
+  // Behind the page, in the margins only: the glyphs never cross a word
+  // (owner, 12 Dec). The page's content column is COLUMN wide (site.css
+  // .wrap; legal.css .layout is narrower); a margin under 40 px (phones,
+  // small tablets) gets none, and the colour fields carry the colour there.
+  // About one glyph per 20,000 px² of margin, 4 to 20, fixed at load;
+  // backdrop.css masks the column too, should the window widen.
+  const COLUMN = 1140;
+  const gap = (innerWidth - COLUMN) / 2 - 16;
+  if (gap >= 40) {
+    const share = gap / innerWidth;
+    const page = glyphs(
+      clamp((2 * gap * innerHeight) / 20000, 4, 20),
+      "drift is-edges",
+      false,
+      () => {
+        const x = rnd(0.01, share - 0.01);
+        return Math.random() < 0.5 ? x : 1 - x;
+      },
+    );
+    body.prepend(page);
+    // Asleep while the hero's colour field fills the screen: nothing
+    // behind it shows.
+    const hero = document.querySelector("main .hero, body > .hero");
+    if (hero)
+      sleepWhenAway(page, hero, (e) => {
+        const view = e.rootBounds ? e.rootBounds.height : innerHeight;
+        return e.intersectionRect.height < view - 4;
+      });
+  }
   root.classList.add("has-drift");
-  // Asleep while the hero's colour field fills the screen: nothing behind
-  // it shows.
-  const hero = document.querySelector("main .hero, body > .hero");
-  if (hero)
-    sleepWhenAway(page, hero, (e) => {
-      const view = e.rootBounds ? e.rootBounds.height : innerHeight;
-      return e.intersectionRect.height < view - 4;
-    });
 
   /* ---------- Colour fields ---------- */
   for (const field of document.querySelectorAll("[data-field]")) {

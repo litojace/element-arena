@@ -45,10 +45,10 @@
   position: absolute;
   color: var(--ink);
 }
-/* Clear of a column of text (Privacy, Account): the glyphs only in the
-   margins either side of it, none at all on a phone. */
+/* Clear of the content column (backdrop.js COLUMN, site.css .wrap): the
+   glyphs only in the margins either side of it, never across a word. */
 .drift.is-edges {
-  --gap: max(0px, calc((100% - var(--column, 1120px)) / 2 - 16px));
+  --gap: max(0px, calc((100% - 1140px) / 2 - 16px));
   -webkit-mask-image: linear-gradient(
     to right,
     #000 calc(var(--gap) - 40px),
@@ -63,9 +63,6 @@
     transparent calc(100% - var(--gap)),
     #000 calc(100% - var(--gap) + 40px)
   );
-}
-.acct-page .drift.is-edges {
-  --column: 900px;
 }
 /* Each rises over --rise seconds, started part-way by --at so they are
    spread from the first frame, swaying and turning as it goes (two mirror
@@ -145,8 +142,7 @@
 
 /* Support and Privacy (legal.css): the hero is a colour field. Its sticker
    and key word take the field's colour on their ink blocks; the main action
-   keeps its gold (CLAUDE.md: gold is what to press). The glyphs stay on the
-   side away from the words, where the halftone is. */
+   keeps its gold (CLAUDE.md: gold is what to press). */
 .hero[data-field] {
   background-color: var(--field);
 }
@@ -158,7 +154,15 @@
 .hero[data-field] .btn-gold {
   color: var(--el-electric);
 }
+/* Their ink glyphs only in the empty right of a wide header, clear of the
+   words; none where the words span the header (phones). */
 body > .hero[data-field] > .drift {
-  -webkit-mask-image: linear-gradient(to left, #000 15%, transparent 60%);
-  mask-image: linear-gradient(to left, #000 15%, transparent 60%);
+  display: none;
+}
+@media (min-width: 1000px) {
+  body > .hero[data-field] > .drift {
+    display: block;
+    -webkit-mask-image: linear-gradient(to left, #000 28%, transparent 38%);
+    mask-image: linear-gradient(to left, #000 28%, transparent 38%);
+  }
 }
