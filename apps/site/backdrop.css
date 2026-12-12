@@ -20,8 +20,6 @@
   --el-nature: #7fcf6a;
 }
 
-/* Ink words read at AA on every element's colour (Shadow, the darkest,
-   5.2:1; tests/unit/site.test.ts). */
 /* The page's ink lives on html; the body is clear, so the glyphs show. */
 .has-drift {
   background: var(--ink);
@@ -40,10 +38,10 @@
   pointer-events: none;
   container-type: size;
 }
-/* On a colour field: inside it, behind its words. */
-.drift.is-ink {
+/* Inside a band of the home page on a narrower screen (backdrop.js masks
+   every block of words and every control out of it). */
+.drift.in-band {
   position: absolute;
-  color: var(--ink);
 }
 /* Clear of the content column (backdrop.js COLUMN, site.css .wrap): the
    glyphs only in the margins either side of it, never across a word. */
@@ -121,48 +119,5 @@
   }
   100% {
     transform: translate(0, -40px) rotate(0deg);
-  }
-}
-
-/* ---------- Colour fields ---------- */
-/* An element's colour in place of the one flat yellow (owner, 12 Dec).
-   The field's own colour crossfades while it changes (.is-fading, set by
-   backdrop.js for that second only; at once when motion is paused); the
-   small accents that read --field (a key word, a shadow) switch at once.
-   --field is a plain custom property on purpose: registered with
-   @property, or with a transition left on, it doubled the page's style
-   work in every frame (measured, 12 Dec). */
-[data-field] {
-  --field: var(--el-psychic);
-  background-color: var(--field);
-}
-:root:not([data-motion="paused"]) [data-field].is-fading {
-  transition: background-color 0.9s ease;
-}
-
-/* Support and Privacy (legal.css): the hero is a colour field. Its sticker
-   and key word take the field's colour on their ink blocks; the main action
-   keeps its gold (CLAUDE.md: gold is what to press). */
-.hero[data-field] {
-  background-color: var(--field);
-}
-.hero[data-field] .eyebrow,
-.hero[data-field] h1 em,
-.hero[data-field] .btn-ghost:hover {
-  color: var(--field);
-}
-.hero[data-field] .btn-gold {
-  color: var(--el-electric);
-}
-/* Their ink glyphs only in the empty right of a wide header, clear of the
-   words; none where the words span the header (phones). */
-body > .hero[data-field] > .drift {
-  display: none;
-}
-@media (min-width: 1000px) {
-  body > .hero[data-field] > .drift {
-    display: block;
-    -webkit-mask-image: linear-gradient(to left, #000 28%, transparent 38%);
-    mask-image: linear-gradient(to left, #000 28%, transparent 38%);
   }
 }

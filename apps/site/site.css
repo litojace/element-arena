@@ -424,16 +424,13 @@ body::before {
   box-shadow: 3px 3px 0 var(--ink);
 }
 
-/* ---------- Hero: the painting framed on its element's colour ----------
-   A colour field (backdrop.css): each painting brings its element
-   (index.html, data-el on each slide; site.js sets --field as it turns),
-   in place of one flat yellow (owner, 12 Dec). Ink words on every one. */
+/* ---------- Hero: the painting framed on the page's colour ---------- */
 .hero {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   padding-top: calc(var(--bar-h) + env(safe-area-inset-top, 0px));
-  background-color: var(--field, var(--brand));
+  background: var(--brand);
   color: var(--ink);
   border-bottom: 4px solid var(--ink);
 }
@@ -448,12 +445,6 @@ body::before {
   -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 62%);
   mask-image: linear-gradient(to bottom, #000 30%, transparent 62%);
   pointer-events: none;
-}
-/* No ink glyphs on the hero: here they would pass behind its words
-   (owner, 12 Dec: glyphs never cross a word). Its colour turns with the
-   paintings instead. Hidden, they don't run. */
-.hero > .drift {
-  display: none;
 }
 .hero-frame {
   position: relative;
@@ -538,7 +529,7 @@ body::before {
   padding: 0.03em 0.14em 0;
   margin: 0.04em 0 0.04em -0.04em;
   background: var(--ink);
-  color: var(--field, var(--brand));
+  color: var(--brand);
   transform: skewX(-8deg);
 }
 .hero h1 .hi > span {
@@ -557,17 +548,16 @@ body::before {
   gap: 14px 16px;
   margin-top: 4px;
 }
-/* Play keeps its gold on every field: gold is what to press. */
 .hero .btn-play {
   --btn-bg: var(--ink);
-  --btn-ink: var(--el-electric);
+  --btn-ink: var(--brand);
 }
 .hero .btn-ghost {
   --btn-ink: var(--ink);
 }
 .hero .btn-ghost:hover {
   --btn-bg: var(--ink);
-  --btn-ink: var(--field, var(--brand));
+  --btn-ink: var(--brand);
   box-shadow: inset 0 0 0 2px var(--ink);
 }
 .fine {
@@ -855,7 +845,7 @@ body::before {
   z-index: 3;
   left: 12px;
   bottom: 12px;
-  box-shadow: 3px 3px 0 var(--field, var(--brand));
+  box-shadow: 3px 3px 0 var(--brand);
 }
 /* Previous, where it is (with the time to the next as a bar), next. */
 .hero-nav {
@@ -868,7 +858,7 @@ body::before {
   height: 44px;
   background: var(--ink);
   color: var(--paper);
-  box-shadow: 3px 3px 0 var(--field, var(--brand));
+  box-shadow: 3px 3px 0 var(--brand);
 }
 .hero-step {
   display: grid;
@@ -886,7 +876,7 @@ body::before {
 }
 .hero-step:hover,
 .hero-step:focus-visible {
-  background: var(--field, var(--brand));
+  background: var(--brand);
   color: var(--ink);
 }
 .hero-count {
@@ -909,7 +899,7 @@ body::before {
   right: 6px;
   bottom: 6px;
   height: 3px;
-  background: var(--field, var(--brand));
+  background: var(--brand);
   transform: scaleX(0);
   transform-origin: 0 50%;
 }
@@ -2321,21 +2311,19 @@ a.btn-play:focus-visible::before {
   background: rgb(255 255 255 / 0.033);
   overflow: hidden;
 }
-/* A slab behind the phone, never behind the words: under them on a narrow
-   screen, beside them on a wide one. A colour field (backdrop.css) that
-   turns through the elements, with ink glyphs rising on it, in place of
-   one flat yellow (owner, 12 Dec). */
-.app-slab {
+/* A yellow slab behind the phone, never behind the words: under them on a
+   narrow screen, beside them on a wide one. */
+.app::before {
+  content: "";
   position: absolute;
-  isolation: isolate;
   inset: auto 0 0;
   height: min(52%, 620px);
-  background-image: var(--dots);
+  background: var(--dots), var(--brand);
   clip-path: polygon(0 16%, 100% 0, 100% 100%, 0 100%);
   pointer-events: none;
 }
 @media (min-width: 900px) {
-  .app-slab {
+  .app::before {
     inset: 0 0 auto auto;
     width: min(58vw, 760px);
     height: 100%;

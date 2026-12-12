@@ -1,20 +1,23 @@
 // TussleTails website: the backdrop every page shares (docs/website.md,
 // "The backdrop"). No libraries; everything reads without it.
 //
-// - Behind the page: the game's nine element glyphs
-//   (apps/client/src/element-icons.ts; tests/unit/site.test.ts keeps them
-//   the same), each in its own --el-* colour, small, faint and hard-edged as
-//   Poster draws (no glow, no blur), rising slowly in the page's margins,
-//   never across its words.
-// - Colour fields ([data-field]: the heroes, the Mobile slab) take an
-//   element's colour instead of one flat yellow, with ink glyphs rising on
-//   them. data-field="cycle" turns through the elements on its own while on
-//   screen; the home page's hero follows its paintings (site.js).
+// The game's nine element glyphs (apps/client/src/element-icons.ts;
+// tests/unit/site.test.ts keeps them the same), each in its own --el-*
+// colour, small, faint and hard-edged as Poster draws (no glow, no blur),
+// rising slowly behind the page, and never across a word or a control
+// (owner, 12 Dec):
+// - where the page has margins beside its content column (desktops), in
+//   those margins, on every page;
+// - on narrower screens, on the home page only, inside each dark band, with
+//   every block of words and every control masked out, so they drift only
+//   through the gaps. The other pages (Support, Privacy, Account) have
+//   none there: their text fills the screen.
 //
-// Built once here; backdrop.css moves the glyphs with transform alone, on
-// the compositor, so no script runs per frame. The pause switch (site.js,
-// on the home page) or the reader's kept choice, else the device's Reduce
-// Motion, holds everything still: the still version.
+// Built once here (and re-measured when the layout changes); backdrop.css
+// moves the glyphs with transform alone, on the compositor, so no script
+// runs per frame. The pause switch (site.js, on the home page) or the
+// reader's kept choice, else the device's Reduce Motion, holds everything
+// still: the still version.
 (() => {
   const root = document.documentElement;
   const body = document.body;
@@ -34,20 +37,6 @@
     nature:
       '<path d="M20 3C9 3 4 9 4 16c0 2 .5 3.5 1 5 1.5-5 5-9 10-11-4 3-7 7-8 12 9 1 13-6 13-19Z"/>',
   };
-  // The order a cycling field turns in: neighbours far apart on the wheel,
-  // and Electric's yellow last, so a first look is never the old flat page.
-  const CYCLE = [
-    "psychic",
-    "water",
-    "fire",
-    "nature",
-    "shadow",
-    "aura",
-    "earth",
-    "light",
-    "electric",
-  ];
-  const HOLD = 7000; // ms on each colour
 
   /* ---------- Motion ---------- */
   // The home page's pause switch (site.js) sets html[data-motion]. Pages
@@ -75,29 +64,27 @@
   /* ---------- The glyphs ---------- */
   const rnd = (a, b) => a + Math.random() * (b - a);
   const names = Object.keys(GLYPHS);
-  /** A layer of `n` rising glyphs, `ink` for one on a colour field; `xAt`
-   *  picks each one's place across it (a share of its width). */
-  function glyphs(n, cls, ink, xAt = () => rnd(0.02, 0.98)) {
+  /** A layer of `n` rising glyphs. `xAt` picks each one's place across it
+   *  (a share of its width); `rise` its seconds to cross. */
+  function glyphs(n, cls, xAt, rise) {
     const layer = document.createElement("div");
     layer.className = cls;
     layer.setAttribute("aria-hidden", "true");
     let html = "";
     for (let i = 0; i < n; i++) {
       const el = names[i % names.length];
-      const rise = rnd(30, 60); // seconds to cross
-      const a = ink ? rnd(0.09, 0.15) : rnd(0.14, 0.26);
+      const t = rise();
       html +=
         `<i style="--x:${(xAt() * 100).toFixed(1)}%;--s:${rnd(18, 36).toFixed(0)}px;` +
-        `--a:${a.toFixed(2)};--rise:${rise.toFixed(0)}s;--at:-${rnd(0, rise).toFixed(1)}s` +
-        (ink ? "" : `;color:var(--el-${el})`) +
-        `"><svg viewBox="0 0 24 24" fill="currentColor">${GLYPHS[el]}</svg></i>`;
+        `--a:${rnd(0.14, 0.26).toFixed(2)};--rise:${t.toFixed(0)}s;--at:-${rnd(0, t).toFixed(1)}s;` +
+        `color:var(--el-${el})"><svg viewBox="0 0 24 24" fill="currentColor">${GLYPHS[el]}</svg></i>`;
     }
     layer.innerHTML = html;
     return layer;
   }
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(v)));
-  /** Asleep (held where it is) while off screen or the tab is hidden. */
-  function sleepWhenAway(layer, target, awake) {
+  /** Asleep (held where it is) while `awake` says no or the tab is hidden. */
+  function sleepWhenAway(layer, target, awake, options) {
     let on = true;
     const sync = () =>
       layer.classList.toggle("is-asleep", !on || document.hidden);
@@ -105,16 +92,16 @@
       new IntersectionObserver(([e]) => {
         on = awake(e);
         sync();
-      }).observe(target);
+      }, options).observe(target);
     document.addEventListener("visibilitychange", sync);
   }
+  root.classList.add("has-drift");
 
-  // Behind the page, in the margins only: the glyphs never cross a word
-  // (owner, 12 Dec). The page's content column is COLUMN wide (site.css
-  // .wrap; legal.css .layout is narrower); a margin under 40 px (phones,
-  // small tablets) gets none, and the colour fields carry the colour there.
-  // About one glyph per 20,000 px² of margin, 4 to 20, fixed at load;
-  // backdrop.css masks the column too, should the window widen.
+  /* ---------- Desktops: in the margins ---------- */
+  // The content column is COLUMN wide (site.css .wrap inside its padding;
+  // legal.css .layout is narrower). About one glyph per 20,000 px² of
+  // margin, 4 to 20, fixed at load; backdrop.css masks the column too,
+  // should the window widen.
   const COLUMN = 1140;
   const gap = (innerWidth - COLUMN) / 2 - 16;
   if (gap >= 40) {
@@ -122,74 +109,136 @@
     const page = glyphs(
       clamp((2 * gap * innerHeight) / 20000, 4, 20),
       "drift is-edges",
-      false,
       () => {
         const x = rnd(0.01, share - 0.01);
         return Math.random() < 0.5 ? x : 1 - x;
       },
+      () => rnd(30, 60),
     );
     body.prepend(page);
-    // Asleep while the hero's colour field fills the screen: nothing
-    // behind it shows.
+    // Asleep while the yellow hero fills the screen: nothing behind it
+    // shows.
     const hero = document.querySelector("main .hero, body > .hero");
     if (hero)
-      sleepWhenAway(page, hero, (e) => {
-        const view = e.rootBounds ? e.rootBounds.height : innerHeight;
-        return e.intersectionRect.height < view - 4;
-      });
-  }
-  root.classList.add("has-drift");
-
-  /* ---------- Colour fields ---------- */
-  for (const field of document.querySelectorAll("[data-field]")) {
-    // One read of its size, at load: about one glyph per 40,000 px².
-    const n = clamp((field.offsetWidth * field.offsetHeight) / 40000, 4, 12);
-    const layer = glyphs(n, "drift is-ink", true);
-    field.prepend(layer);
-    sleepWhenAway(layer, field, (e) => e.isIntersecting);
-    if (field.dataset.field === "cycle") cycle(field);
+      sleepWhenAway(
+        page,
+        hero,
+        (e) => {
+          const view = e.rootBounds ? e.rootBounds.height : innerHeight;
+          return e.intersectionRect.height < view - 4;
+        },
+        { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
+      );
+    return;
   }
 
-  /** Give a field an element's colour, crossfading (backdrop.css). The
-   *  home page's hero calls it too, as its paintings turn (site.js). */
-  function paintField(field, el) {
-    field.classList.add("is-fading");
-    field.style.setProperty("--field", `var(--el-${el})`);
-    clearTimeout(field.fadeTimer);
-    field.fadeTimer = setTimeout(
-      () => field.classList.remove("is-fading"),
-      1000,
+  /* ---------- Narrower screens: in the home page's bands' gaps ---------- */
+  const bands = [...document.querySelectorAll("main > .band, body > .foot")];
+  if (!document.querySelector("main > .band")) return;
+  // What a glyph must never cross: every element with words of its own,
+  // every control and every picture, measured by layout (offsets, so a
+  // scroll entrance caught half-way doesn't move the hole), with room round.
+  const SOLID =
+    "button, a, input, select, textarea, img, video, canvas, picture, [role=tab], .btn";
+  const PAD = 16;
+  function holes(band) {
+    const out = [];
+    for (const el of band.querySelectorAll("*")) {
+      if (el.closest(".drift") || el instanceof SVGElement) continue;
+      if (!el.offsetParent && getComputedStyle(el).position !== "fixed")
+        continue; // hidden
+      let words = el.matches(SOLID);
+      if (!words)
+        for (const n of el.childNodes)
+          if (n.nodeType === 3 && n.nodeValue.trim()) {
+            words = true;
+            break;
+          }
+      if (!words) continue;
+      let x = 0;
+      let y = 0;
+      let at = el;
+      while (at && at !== band) {
+        x += at.offsetLeft;
+        y += at.offsetTop;
+        at = at.offsetParent;
+      }
+      if (at !== band) {
+        // Positioned against something outside the band: by its box.
+        const r = el.getBoundingClientRect();
+        const b = band.getBoundingClientRect();
+        x = r.left - b.left;
+        y = r.top - b.top;
+      }
+      const w = el.offsetWidth;
+      const h = el.offsetHeight;
+      if (!w || !h) continue;
+      out.push([x - PAD, y - PAD, w + 2 * PAD, h + 2 * PAD]);
+    }
+    // Drop holes inside other holes.
+    return out.filter(
+      (a, i) =>
+        !out.some(
+          (b, j) =>
+            j !== i &&
+            b[0] <= a[0] &&
+            b[1] <= a[1] &&
+            b[0] + b[2] >= a[0] + a[2] &&
+            b[1] + b[3] >= a[1] + a[3] &&
+            (b[2] * b[3] > a[2] * a[3] || j < i),
+        ),
     );
   }
-  window.paintField = paintField;
-
-  /** Turn a field through the elements, one every HOLD ms, while it is on
-   *  screen, the tab in view and motion on. */
-  function cycle(field) {
-    let at = Math.max(0, CYCLE.indexOf(field.dataset.fieldStart));
-    let seen = false;
-    let timer = 0;
-    const paint = () => paintField(field, CYCLE[at]);
-    const wait = () => {
-      clearTimeout(timer);
-      timer = 0;
-      if (!seen || document.hidden || still()) return;
-      timer = setTimeout(() => {
-        at = (at + 1) % CYCLE.length;
-        paint();
-        wait();
-      }, HOLD);
-    };
-    paint();
-    if ("IntersectionObserver" in window)
-      new IntersectionObserver(([e]) => {
-        seen = e.isIntersecting;
-        wait();
-      }).observe(field);
-    document.addEventListener("visibilitychange", wait);
-    new MutationObserver(wait).observe(root, {
-      attributes: true,
-      attributeFilter: ["data-motion"],
-    });
+  /** Mask the band's glyphs: the whole band, less every hole. */
+  function mask(band, layer) {
+    const list = holes(band);
+    const fill = "linear-gradient(#000,#000)";
+    const images = [fill, ...list.map(() => fill)].join(",");
+    const sizes = ["100% 100%", ...list.map((r) => `${r[2]}px ${r[3]}px`)];
+    const places = ["0 0", ...list.map((r) => `${r[0]}px ${r[1]}px`)];
+    const st = layer.style;
+    for (const p of ["mask", "webkitMask"]) {
+      st[`${p}Image`] = images;
+      st[`${p}Size`] = sizes.join(",");
+      st[`${p}Position`] = places.join(",");
+      st[`${p}Repeat`] = "no-repeat";
+    }
+    // The whole band (top layer) minus the holes added together below it.
+    st.maskComposite = ["subtract", ...list.map(() => "add")].join(",");
+    st.webkitMaskComposite = [
+      "source-out",
+      ...list.map(() => "source-over"),
+    ].join(",");
   }
+  for (const band of bands) {
+    const h = band.offsetHeight;
+    // About one glyph per 25,000 px² of band, 4 to 16 (the holes hide
+    // many); each rises at 14 to 28 px a second, so a tall band isn't
+    // crossed in a rush.
+    const layer = glyphs(
+      clamp((band.offsetWidth * h) / 25000, 4, 16),
+      "drift in-band",
+      () => rnd(0.03, 0.97),
+      () => Math.max(20, h / rnd(14, 28)),
+    );
+    band.append(layer);
+    sleepWhenAway(layer, band, (e) => e.isIntersecting);
+    let timer = 0;
+    const again = (ms = 250) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => mask(band, layer), ms);
+    };
+    mask(band, layer);
+    if ("ResizeObserver" in window)
+      new ResizeObserver(() => again()).observe(band);
+    // A tab or a pick changes what is shown: measure once it has settled.
+    band.addEventListener("click", () => again(600));
+  }
+  // Fonts change every word's size: measure again once they are in.
+  document.fonts?.ready.then(() =>
+    bands.forEach((band) => {
+      const layer = band.querySelector(":scope > .drift");
+      if (layer) mask(band, layer);
+    }),
+  );
 })();

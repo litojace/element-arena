@@ -591,10 +591,6 @@
         into.removeAttribute("aria-hidden");
         void into.offsetWidth; // start its fade and drift afresh
         into.classList.add("is-on");
-        // The hero's field takes this painting's element (backdrop.js).
-        const hero = heroArt.closest(".hero");
-        if (hero && window.paintField) window.paintField(hero, into.dataset.el);
-        else hero?.style.setProperty("--field", `var(--el-${into.dataset.el})`);
         at = next;
         atLabel.textContent = String(at + 1);
         // The next one downloads while this one is on show.

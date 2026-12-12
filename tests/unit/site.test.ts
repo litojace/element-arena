@@ -478,31 +478,11 @@ describe("website", () => {
       // the pages that don't load site.css.
       expect(token(css, el), el).toBeTruthy();
       expect(token(backdropCss, el), el).toBe(token(css, el));
-      // Every cycling field turns through every element.
-      expect(js, el).toMatch(new RegExp(`"${el}",`));
     }
-    expect(js).toContain(";color:var(--el-${el})");
+    expect(js).toContain("color:var(--el-${el})");
   });
 
-  it("ink words read at AA on every element's colour field, and each colour on ink", () => {
-    // The heroes and the Mobile slab turn through all nine (backdrop.css).
-    const lum = (hex: string) => {
-      const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-      const f = (v: number) =>
-        v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-      return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
-    };
-    const ink = css.match(/--ink:\s*(#[0-9a-f]{6});/i)![1];
-    const backdropCss = readFileSync(path.join(SITE, "backdrop.css"), "utf8");
-    const fields = [...backdropCss.matchAll(/--el-(\w+):\s*(#[0-9a-f]{6});/gi)];
-    expect(fields).toHaveLength(9);
-    for (const [, el, hex] of fields) {
-      const ratio = (lum(hex) + 0.05) / (lum(ink) + 0.05);
-      expect(ratio, el).toBeGreaterThanOrEqual(4.5);
-    }
-  });
-
-  it("every page has the backdrop, and the hero's paintings bring their element", () => {
+  it("every page has the backdrop, its glyphs clear of every word", () => {
     for (const page of [
       "index.html",
       "account/index.html",
@@ -530,14 +510,10 @@ describe("website", () => {
       `calc((100% - ${column}px) / 2 - 16px)`,
     );
     expect(js).toContain('"drift is-edges"');
-    // No flat yellow field left: the heroes and the Mobile slab are fields.
-    expect(html).toContain('data-field="gallery"');
-    expect(html).toContain('class="app-slab" data-field="cycle"');
-    const slides = [
-      ...html.matchAll(/class="hero-slide[^"]*" data-el="(\w+)"/g),
-    ];
-    expect(slides.length).toBeGreaterThan(1);
-    for (const [, el] of slides) expect(css).toContain(`--el-${el}:`);
+    // On narrower screens the home page's bands mask every block of words
+    // and every control out of their glyphs.
+    expect(js).toContain('"drift in-band"');
+    expect(js).toMatch(/maskComposite = \["subtract"/);
   });
 
   it("every long page of the game has the back-to-top button (to-top.js)", () => {

@@ -302,71 +302,59 @@ follows the device until the reader presses play. `tests/unit/reduced-motion.tes
 covers `apps/client` only. When Low Power Mode refuses to start a loop
 (`NotAllowedError`), the switch shows play, and a tap starts it.
 
-### The backdrop and colour fields (owner, 12 Dec)
+### The backdrop: element glyphs, never across a word (owner, 12 Dec)
 
 "The black background looks rather dull: decorate it with a cool animation
-running behind"; then "instead of the whole glaring yellow block on each
-page, what could replace it that's livelier?", and "the privacy and support
-pages and the rest too". The owner approved the direction ("Ok hướng đó
-được, làm tiếp đi") and asked, through the lead, that no glyph cross a
-word. One component for every page, `backdrop.js` and `backdrop.css`:
+running behind." The owner approved drifting element glyphs ("Ok hướng đó
+được, làm tiếp đi"), asked through the lead that no glyph cross a word or a
+control, and kept the yellow ("thôi giữ màu vàng đi": colour fields in
+place of the hero's and the Mobile slab's yellow were tried and dropped).
+One component for every page, `backdrop.js` and `backdrop.css`:
 
-- **Element glyphs in the page's margins, never across a word.** The game's
-  nine element glyphs (`apps/client/src/element-icons.ts`, the badges on
-  the PLAY screen and Lobby), each in its own `--el-*` colour, 18 to 36 px,
-  at 14 to 26 % opacity, rising slowly (30 to 60 s across) with a sway and
-  a turn. Hard-edged, as Poster draws: no glow, no blur, Earth's ridges and
-  Shadow's eyes in ink as in the game. They sit only in the margins beside
-  the content column (`COLUMN` in backdrop.js, 1140 px, the width of
-  site.css's `.wrap` inside its padding; backdrop.css masks the same
-  column), about one per 20,000 px² of margin, 4 to 20. Where the margin is
-  under 40 px (phones, small tablets) there are none, and the colour fields
-  carry the colour. One `div.drift` fixed behind the page (`z-index: -1`;
-  html carries the ink, the body is clear). The `.alt` bands and the Mobile
-  band are a 3.3 % white lift over the ink (the tone of `--ink-1`).
-- **Colour fields in place of the flat yellow** (`[data-field]`): the home
-  page's hero, the Mobile band's slab, and the Support and Privacy heroes.
-  A field is one element's colour (`--field`) and keeps the halftone. Ink
-  glyphs rise on it only where it has no words: the Mobile slab, and the
-  empty right of the Support and Privacy headers at 1000 px and wider; none
-  on the home hero or on a phone's header. The home hero takes the element
-  of the painting on show (`data-el` on each slide, picked by eye: the dusk
-  arena Psychic, Ember Forge Fire, the tide pools Water, the moonlit ruins
-  Shadow and so on; `site.js` calls `paintField` as it turns). The others
-  (`data-field="cycle"`) turn through the nine every 7 s while on screen,
-  Psychic first and Electric's yellow last. The field's colour crossfades
-  in 0.9 s. The key word's ink block (OUTPLAY, HELP?, POLICY) and the
-  gallery's accents take the field's colour; the main actions keep their
-  gold (PLAY NOW, Email support), since gold is what to press. Ink words
-  read at AA on all nine (Shadow, the darkest, 5.2:1; `site.test.ts` checks
-  every one), so no field needs cream words.
-- **Every page,** the same way: the home page, Support, Privacy, Account,
-  Stats and the iPhone link. Privacy and Account's text sits on its solid
-  panel as before, with glyphs only beside it. The legal wording is
-  untouched: `tools/legal-pages.mjs` adds the backdrop to the website's
-  copies only (a stylesheet, a script, one attribute on the hero), so the
-  game's own Support and Privacy stay as they are.
+- **The glyphs.** The game's nine element glyphs
+  (`apps/client/src/element-icons.ts`, the badges on the PLAY screen and
+  Lobby), each in its own `--el-*` colour, 18 to 36 px, at 14 to 26 %
+  opacity, rising slowly with a sway and a turn. Hard-edged, as Poster
+  draws: no glow, no blur, Earth's ridges and Shadow's eyes in ink as in the
+  game. html carries the ink and the body is clear; the `.alt` bands and the
+  Mobile band are a 3.3 % white lift over the ink (the tone of `--ink-1`),
+  so the glyphs show through them. The yellow hero, the Mobile slab and the
+  Support and Privacy heroes are as before.
+- **Desktops, every page: in the margins.** Where the margin beside the
+  content column is 40 px or more (`COLUMN` in backdrop.js, 1140 px, the
+  width of site.css's `.wrap` inside its padding; backdrop.css masks the
+  same column), one fixed layer behind the page with glyphs only in the
+  margins, about one per 20,000 px² of margin, 4 to 20, crossing the screen
+  in 30 to 60 s.
+- **Narrower screens, the home page: in the bands' gaps.** Each dark band
+  (and the footer) has its own layer of glyphs, about one per 25,000 px², 4
+  to 16, rising at 14 to 28 px a second, masked (`mask-composite`, no
+  visible box) everywhere a block of words, a control or a picture sits,
+  with 16 px round it. The holes are measured by layout offsets, so a
+  scroll entrance caught half-way doesn't move them, and measured again when
+  the band changes size, after a tab or pick, and once the fonts are in.
+  Support, Privacy, Account and Stats have no glyphs on narrower screens:
+  their text fills them.
+- **Checked by pixels** (12 Dec): each screenful of the home page, Support,
+  Privacy and Account at 390 × 844, 844 × 390 and 1440 × 900, motion held,
+  shot with and without the glyphs; no changed pixel fell inside any word's,
+  control's or picture's box (100 screens). With the masks off, the same
+  check finds glyphs on words, so it can fail. In motion the holes stay
+  still: only a word moving through its own scroll entrance (up to 56 px, at
+  the screen's top or bottom edge) can pass a glyph for a moment.
 - **Still:** the home page's pause switch, and elsewhere the reader's kept
   choice from it, else the device's Reduce Motion, hold every glyph where it
-  is and stop the fields turning. Glyphs sleep off screen, while the tab is
-  hidden, and (behind the page) while the hero fills the screen.
-- **Cost** (12 Dec, headless Chromium, CPU slowed 4×, main-thread time a
-  second over 5 s; before → after): at 390 × 844 (3×), within the noise at
-  the hero, the Mobile band and the dark bands (about 290–325 ms before,
-  300–335 after); at 1440 × 900, 290–305 → 385–420. About 0.4–0.5 ms a
-  frame on a desktop at full speed; paused, nothing. Moving the glyphs is
-  the compositor's work, but Chromium still updates each running
-  animation's style when the page draws a frame for something else, so the
-  counts are kept low and glyphs nobody can see don't run. Two things
-  measured worse and went: a canvas (about 12 ms a frame more, software
-  raster), and `--field` registered with `@property` to crossfade, or any
-  transition left on a field (about double the style work at the hero); the
-  field's own `background-color` crossfades instead, only while
-  `.is-fading` is set.
-- `tests/unit/site.test.ts`: the glyphs are the game's, backdrop.css's
-  tokens are site.css's, ink reads at AA on every field, every page links
-  the backdrop, its column is site.css's content width, and every painting
-  names an element.
+  is. Glyphs sleep off screen, while the tab is hidden, and (behind the
+  page) while the hero fills the screen.
+- **Cost:** moving the glyphs is the compositor's work, but Chromium still
+  updates each running animation's style when the page draws a frame for
+  something else, so the counts are kept low and glyphs nobody can see
+  don't run. Two things measured worse and went: a canvas (about 12 ms a
+  frame more, slowed 4×, software raster), and the colour fields' crossfade
+  on a registered property.
+- `tests/unit/site.test.ts`: the glyphs are the game's and in backdrop.css's
+  copies of site.css's tokens, every page links the backdrop, the column is
+  site.css's content width, and the bands mask their glyphs.
 
 ### The Plaza (owner, 29 Nov)
 

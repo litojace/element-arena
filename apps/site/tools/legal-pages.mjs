@@ -39,13 +39,11 @@ export function sitePage(html) {
       .replaceAll("/icons/apple-touch-icon.png", "/apple-touch-icon.png")
       // The website counts its page views (visit.js); the game's copies don't.
       // Its backdrop (backdrop.js, docs/website.md "The backdrop") is the
-      // website's too: the hero a colour field turning through the
-      // elements, and the element glyphs in the margins, clear of the text.
+      // website's too: the element glyphs in the margins, clear of the text.
       .replace(
         "</head>",
         '  <link rel="stylesheet" href="/backdrop.css" />\n    <script src="/backdrop.js" defer></script>\n    <script src="/config.js" defer></script>\n    <script src="/visit.js" defer></script>\n  </head>',
       )
-      .replace('<div class="hero">', '<div class="hero" data-field="cycle">')
   );
 }
 /** The website's copy of the pages' stylesheet: the same, with this site's paths. */
