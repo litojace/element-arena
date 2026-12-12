@@ -6,6 +6,7 @@ import type { Facing } from "../animation/controller";
 import type Phaser from "phaser";
 import { hexToNumber, type SkinArt, type Trail } from "./skin-art";
 import { VOID_KNIGHTS } from "./mythic-art";
+import { drawGoldmendFx } from "./goldmend-fx";
 
 /**
  * In-game extras for Shop skins, drawn by the rig each frame: dash trails
@@ -578,6 +579,9 @@ export function drawSkinFx(ctx: FxContext, art: SkinArt | undefined, stage: numb
   if (!art) return;
   trail(ctx, art);
   moments(ctx, art, stage);
+  // The Goldmend Mythicals' effects (goldmend-fx.ts): they note a moment
+  // even on a defeated frame, and draw nothing then.
+  if (art.goldmend) drawGoldmendFx(ctx, art.goldmend, stage);
   if (ctx.defeated) return;
   if (art.signature) drawEpicSignature(ctx, art.signature);
   else if (art.vanguard) drawVanguardFx(ctx, art.vanguard);
