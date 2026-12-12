@@ -69,3 +69,22 @@ export const setRaidControlBoxes = (value: ScreenRect[]) =>
 export let raidControlSides: ControlSides | undefined = undefined;
 export const setRaidControlSides = (value: ControlSides | undefined) =>
   (raidControlSides = value);
+
+/** Solo test mode: skills 1-3 cast as their EX version (free with No skill
+ * cooldowns, a third of the meter otherwise). This device only. */
+export let practiceEx = false;
+export const setPracticeEx = (on: boolean) => (practiceEx = on);
+
+/**
+ * A solo start, confirmed with its tips on the Raids page, by room code:
+ * that room's first briefing needs no "I'm ready" (owner, 6 Dec 2026:
+ * straight into the fight). Party starts keep theirs, so nobody is
+ * dragged in unready.
+ */
+export let soloBriefing = "";
+export const setSoloBriefing = (code: string) => (soloBriefing = code);
+
+/** Counts results shown: each one's celebration is timed from its own start. */
+export let resultSerial = 0;
+/** One more result shown: its number. */
+export const nextResultSerial = () => ++resultSerial;

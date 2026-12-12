@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
  * code out lowers the ceiling by what it took out, in the same PR.
  */
 const CAPS: Record<string, number> = {
-  "apps/client/src/main.ts": 7_776, // 12,886 less C0 (44), C2a (135), C2b (247), C3b (255), C3c (4,038), C4b (391)
+  "apps/client/src/main.ts": 7_772, // 12,886 less C0 (44), C2a (135), C2b (247), C3b (255), C3c (4,038), C4b (391), C5a (4)
   // ArenaScene, moved out of main.ts whole (C3c): capped like the hubs, at
   // its size then plus 200, until later steps split it along its jobs.
   "apps/client/src/battle/arena-scene.ts": 4_486,

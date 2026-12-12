@@ -143,3 +143,16 @@ export const noteReducedMotion = (on: boolean) => (reducedMotion = on);
 /** The last round trip to the server (ms), for the match's report. */
 export let lastPing: number | undefined;
 export const setLastPing = (ms: number | undefined) => (lastPing = ms);
+
+/** Your friends' account ids (to skip "Add friend" on the result card). */
+export let friendIds = new Set<string>();
+export const setFriendIds = (ids: Set<string>) => (friendIds = ids);
+
+/**
+ * The match your records now count (the result's mastery tile shows the
+ * count with that match in it); main.ts's masteryWaits is the one they
+ * were last read for.
+ */
+export let masteryCounts: string | undefined;
+export const setMasteryCounts = (counts: string | undefined) =>
+  (masteryCounts = counts);

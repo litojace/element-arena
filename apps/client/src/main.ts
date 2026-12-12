@@ -165,6 +165,10 @@ import {
   noteReducedMotion,
   reducedMotion,
   setLastPing,
+  friendIds,
+  masteryCounts,
+  setFriendIds,
+  setMasteryCounts,
 } from "./app/app-state";
 import {
   aimSpecs,
@@ -177,6 +181,12 @@ import {
   setRaidControlSides,
   setUsingPad,
   usingPad,
+  nextResultSerial,
+  practiceEx,
+  resultSerial,
+  setPracticeEx,
+  setSoloBriefing,
+  soloBriefing,
 } from "./battle/battle-state";
 import { arenaClock } from "./battle/scene-draw";
 import { bindArenaScene, scene, type PlateBox } from "./battle/arena-scene";
@@ -997,9 +1007,6 @@ let tour: TourHandle | undefined;
 let tourTimer: ReturnType<typeof setTimeout> | undefined;
 /** What the account said about its tour (asked once per account). */
 let tourAsked: { account: string; answered: boolean } | undefined;
-/** Solo test mode: skills 1-3 cast as their EX version (free with No skill
- * cooldowns, a third of the meter otherwise). This device only. */
-let practiceEx = false;
 const practiceExOn = () => practiceEx && !!state?.practice;
 /** Solo test mode's last hit and damage per second. */
 let practiceDamage = practiceMeter();
@@ -4678,17 +4685,10 @@ async function startRaid(
   if (options.solo) {
     // Solo was confirmed with the boss's tips (raid-hall.ts): its briefing
     // goes by on its own once the arena is loaded.
-    soloBriefing = reply.code!;
+    setSoloBriefing(reply.code!);
     await request("ready");
   }
 }
-/**
- * A solo start, confirmed with its tips on the Raids page, by room code:
- * that room's first briefing needs no "I'm ready" (owner, 6 Dec 2026:
- * straight into the fight). Party starts keep theirs, so nobody is
- * dragged in unready.
- */
-let soloBriefing = "";
 /**
  * Rasterize ahead the fighters the next battle will load (fighter-prepaint.ts):
  * everyone in the room, or your own pick in the menus. A battle that is on
@@ -4746,7 +4746,7 @@ async function startSpire(options: {
   };
   await request("select", selected);
   if (options.solo) {
-    soloBriefing = reply.code!;
+    setSoloBriefing(reply.code!);
     await request("ready");
   }
 }
@@ -5005,7 +5005,7 @@ function renderMenu(revealSelection = false) {
         const name = $<HTMLInputElement>("name").value.trim() || "Trainer";
         // A new Solo test starts with the switches you left on last time.
         const prefs = loadPracticePrefs();
-        practiceEx = prefs.ex;
+        setPracticeEx(prefs.ex);
         const reply = await request("practice", { name, character: selected });
         identity(reply);
         if (reply.ok && (prefs.unlimitedCooldowns || prefs.targetAttacks))
@@ -5138,8 +5138,6 @@ const coach = createCoach({
  * match, its missions and any level it reached.
  */
 let coinsAtStart: { key: string; balance: number } | undefined;
-/** Counts results shown: each one's celebration is timed from its own start. */
-let resultSerial = 0;
 let resultShowing = false;
 /**
  * Cosmetics a result reached (a level milestone, a season tier's piece)
@@ -5170,7 +5168,7 @@ function revealWon(champion: CharacterId) {
 function markMatchStart() {
   if (!state || !myId) return;
   const finished = state.phase === "finished";
-  if (finished && !resultShowing) resultSerial++;
+  if (finished && !resultShowing) nextResultSerial();
   resultShowing = finished;
   // Once per match, while it is being played (a rematch is a new one).
   const balance = accountsUI.economy?.balance,
@@ -5384,7 +5382,7 @@ function renderBattle() {
       };
       practiceDamage = practiceMeter();
       $("practice-ex").onchange = () => {
-        practiceEx = $<HTMLInputElement>("practice-ex").checked;
+        setPracticeEx($<HTMLInputElement>("practice-ex").checked);
         remember();
       };
       $("practice-unlimited").onchange = options;
@@ -5670,10 +5668,10 @@ function renderBattle() {
       state.phase === "briefing" &&
       !arenaLoading(state)
     ) {
-      soloBriefing = "";
+      setSoloBriefing("");
       if (!state.instructionsReady.includes(myId))
         void request("instructions-ready");
-    } else if (soloBriefing && soloBriefing !== state.code) soloBriefing = "";
+    } else if (soloBriefing && soloBriefing !== state.code) setSoloBriefing("");
     const raidHud = document.getElementById("raid-hud");
     if (raidHud && raidHud !== measuredRaidHud) {
       if (measuredRaidHud) battleHudSize.unobserve(measuredRaidHud);
@@ -6298,7 +6296,7 @@ socket.on("friends-changed", () => {
   if (accountsUI.friendsOpen) void accountsUI.loadFriends();
   else
     void accountsUI.checkFriendRequests().then((list) => {
-      if (list) friendIds = new Set(list.friends.map((f) => f.id));
+      if (list) setFriendIds(new Set(list.friends.map((f) => f.id)));
     });
 });
 // Whole snapshots and deltas alike arrive here as whole snapshots
@@ -6351,8 +6349,6 @@ function syncFlair(me: Fighter) {
   flairSent = key;
   void request("flair", { tier });
 }
-/** Your friends' account ids (to skip "Add friend" on the result card). */
-let friendIds = new Set<string>();
 /** Fighter mastery badges on the roster: matches you've played with each. */
 let masteryFor = "";
 /** Matches this account has finished (undefined until its records load). */
@@ -6363,11 +6359,11 @@ let matchesFinished: number | undefined;
  */
 let myRating: Rating | undefined;
 /**
- * The match your records were last read for, and the one they now count
- * (the result's mastery tile shows the count with that match in it).
+ * The match your records were last read for; masteryCounts (app-state.ts)
+ * is the one they now count (the result's mastery tile shows the count
+ * with that match in it).
  */
 let masteryWaits: string | undefined;
-let masteryCounts: string | undefined;
 function loadMastery(force = false) {
   const id = accountsUI?.account?.id ?? "";
   if (!id) {
@@ -6383,7 +6379,7 @@ function loadMastery(force = false) {
   if (id !== masteryFor) myRating = undefined;
   if (id !== masteryFor)
     void accountsUI.checkFriendRequests().then((list) => {
-      if (list) friendIds = new Set(list.friends.map((f) => f.id));
+      if (list) setFriendIds(new Set(list.friends.map((f) => f.id)));
     });
   masteryFor = id;
   const waited = masteryWaits;
@@ -6392,7 +6388,7 @@ function loadMastery(force = false) {
     .then((value) => {
       const progress = progressSchema.parse(value);
       setMastery(progress.fighters);
-      if (waited) masteryCounts = waited;
+      if (waited) setMasteryCounts(waited);
       // A new player's short first matches (INTRO_ROUNDS): the Lobby says so.
       const rankMoved =
         rankChipKey(rankChip(progress.rating, false)) !==
