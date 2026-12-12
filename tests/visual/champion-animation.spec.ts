@@ -2,6 +2,10 @@ import { expect, test } from "@playwright/test";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
 import { REAR_ARMS_MIRRORED } from "../../apps/client/src/creature-profile";
+import {
+  ANIMATED_CRESTS,
+  BACK_PIECE_LAYER,
+} from "../../apps/client/src/creature-design";
 /**
  * A prop that stands up from the near paw (Astrabun's mallet, Tidefin's
  * blade) is painted on that arm: raised overhead or turned inward, it would
@@ -171,11 +175,10 @@ for (const canvas of [false, true])
               ).toBeLessThan(r.anchorY - 3);
             // Champions with an animated crest (ANIMATED_CRESTS in
             // creature-design.ts) also draw a hat layer for skin headwear,
-            // those whose wings spin (SPINNING_WINGS) a back piece layer.
+            // those whose own wings aren't a back layer (BACK_PIECE_LAYER) a
+            // back piece layer.
             expect(r.parts).toHaveLength(
-              13 +
-                +["cindrake", "terradon", "sunbara"].includes(r.id) +
-                +(r.id === "auralynx"),
+              13 + +ANIMATED_CRESTS.has(r.id) + +BACK_PIECE_LAYER.has(r.id),
             );
             moved ||=
               JSON.stringify(r.points) !== JSON.stringify(rest[i].points);

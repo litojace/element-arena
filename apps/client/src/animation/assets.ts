@@ -1,7 +1,7 @@
 import type { CharacterId } from "@arena/shared";
 import {
   ANIMATED_CRESTS,
-  SPINNING_WINGS,
+  BACK_PIECE_LAYER,
   creatureSvgRenderer,
   creatureParts,
   proportioned,
@@ -25,14 +25,15 @@ export const parts = creatureParts;
 /**
  * The parts a champion's rig draws: the hat layer only exists for the
  * champions whose crest animates on its own (ANIMATED_CRESTS), the back
- * piece layer only for those whose wings spin (SPINNING_WINGS), so the rest
+ * piece layer only for those whose own wings aren't a back layer
+ * (BACK_PIECE_LAYER), so the rest
  * load no extra textures.
  */
 export const partsFor = (id: CharacterId): Part[] =>
   creatureParts.filter(
     (p) =>
       (p !== "hat" || ANIMATED_CRESTS.has(id)) &&
-      (p !== "backpiece" || SPINNING_WINGS.has(id)),
+      (p !== "backpiece" || BACK_PIECE_LAYER.has(id)),
   );
 export interface RigAsset {
   key: string;
