@@ -653,6 +653,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   // it starts to its end, with the time left. Text only, a few times a
   // minute.
   const goldenEl = $("lobby-golden");
+  /** Whether the sticker shows (unknown until the first look). */
+  let goldenShown: boolean | undefined;
   const showGolden = () => {
     const now = Date.now(),
       g = goldenHour(now),
@@ -662,6 +664,9 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     // In a party the sticker takes a band of its own over PLAY (the
     // folded row has the party ticket beside PLAY: lobby-party.css).
     layer.classList.toggle("has-golden", show);
+    // The band moves the party's row: the den's camera follows the feet.
+    if (goldenShown !== undefined && goldenShown !== show) aimSoon();
+    goldenShown = show;
     goldenEl.classList.toggle("is-on", g.on);
     if (!show) return;
     const text = g.on
@@ -1279,6 +1284,31 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     if (!cameraFrame) cameraFrame = requestAnimationFrame(aimCamera);
   };
   addEventListener("resize", aimSoon);
+  // The Journey's star at its real size, for the party's row, which stands
+  // beside the star or under it (themes/poster/lobby-party.css, "The
+  // Journey's star"): its width follows the tier's digits and the text
+  // size, so the stylesheet's own figures are only where it starts. Told
+  // when the star's box changes, never measured per frame. A star out of
+  // the page (a sheet over the Lobby on a phone) keeps its last size, so
+  // the row doesn't move under the sheet.
+  let starW = 0,
+    starH = 0;
+  const watchStar =
+    typeof ResizeObserver === "function"
+      ? new ResizeObserver(([entry]) => {
+          const box = entry?.borderBoxSize?.[0];
+          const w = Math.ceil(box?.inlineSize ?? 0),
+            h = Math.ceil(box?.blockSize ?? 0);
+          if (!w || !h || (w === starW && h === starH)) return;
+          starW = w;
+          starH = h;
+          layer.style.setProperty("--star-w", `${w}px`);
+          layer.style.setProperty("--star-h", `${h}px`);
+          // The row may stand elsewhere now: the camera follows the feet.
+          aimSoon();
+        })
+      : undefined;
+  watchStar?.observe($("lobby-journey"));
   const coverWatch = new MutationObserver(syncCovered);
   coverWatch.observe(document.body, {
     subtree: true,
@@ -1685,6 +1715,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       clearTimeout(hopTimer);
       clearTimeout(armTimer);
       coverWatch.disconnect();
+      watchStar?.disconnect();
       document.removeEventListener("pointerdown", onPartyOutside, true);
       unwatchGlint();
       setPerfSource("lobby", undefined);

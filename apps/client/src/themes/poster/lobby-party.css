@@ -38,25 +38,61 @@
   --units: calc(2 * var(--place) + 0.75);
   /* Room under the floor for the names. */
   --tag-room: 22px;
+  /* How far right of the row's middle the last fighter's frame ends, in
+     fighters (lobby-screen.ts lineup(): INVITE, the leader, a friend). */
+  --star-reach: calc(var(--place) / 2 + 0.775);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-party[data-count="3"] {
   --units: calc(3 * var(--place) + 0.75);
+  /* A friend, the leader, a friend, INVITE: the INVITE stands at chest
+     height, under the star. */
+  --star-reach: calc(var(--place) + 0.225);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-party[data-count="4"] {
   --units: calc(4 * var(--place) + 0.2);
+  --star-reach: calc(1.5 * var(--place) + 0.5);
 }
 :root[data-ui="poster"]
   .lobby-layer
   .lobby-party:is([data-count="2"], [data-count="3"], [data-count="4"])
   > * {
+  /* The Journey's star stands in the top-right corner, over the stage's
+     right end, and no one's drawing reaches it: the row's last fighter
+     stands beside the star or under it, whichever lets everyone be larger.
+     Beside it: the frame ends 1 px short of the star's left edge (the row
+     stands in the screen's middle, half the row and --stage-side from the
+     right edge; the star, its width and --lobby-cards-r from it). Under
+     it: the drawing, which starts 11.2% down its frame (the frame's empty
+     top band), starts under the star and its 4 px drop. So a party of two
+     on a wide phone keeps the height it had, and a row of four that
+     Golden Hour's band lifts (below) gets a little smaller, not a head
+     behind the star. */
+  --beside-star: calc(
+    (
+        50cqw + var(--stage-side) - var(--lobby-cards-r) -
+          var(--star-w, var(--lobby-star-w)) - 1px
+      ) /
+      var(--star-reach)
+  );
+  --under-star: calc(
+    (
+        100cqh - var(--tag-room) -
+          (
+            var(--lobby-top) + var(--star-h, var(--lobby-star-h)) + 4px -
+              var(--stage-top)
+          )
+      ) /
+      0.888
+  );
   /* One size for all: as tall as the row over the names (the party bar
-     sits under the stage, lobby-party-bar.css), as wide as the row shares out, never past what the rig draws
-     sharply. */
+     sits under the stage, lobby-party-bar.css), as wide as the row shares
+     out, clear of the star, never past what the rig draws sharply. */
   --member: max(
     72px,
     min(
       calc((100cqh - var(--tag-room)) / 0.888),
       calc(100cqw / var(--units)),
+      max(var(--beside-star), var(--under-star)),
       400px
     )
   );
@@ -222,7 +258,9 @@
 }
 /* Golden Hour's sticker, in a party: the party ticket stands beside PLAY
    on its row, so the sticker sits over PLAY, right-aligned, and the stage
-   gives up a band for it (the fighters a little smaller while it shows). */
+   gives up a band for it. The row stands 30 px higher while it shows, and
+   the fighters a little smaller where that would lift one into the
+   Journey's star (--under-star, above). */
 :root[data-ui="poster"] .lobby-layer.is-folded.has-golden {
   --golden-room: 30px;
 }

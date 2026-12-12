@@ -180,9 +180,15 @@
 .lobby-stage {
   --lobby-party-gap: clamp(10px, 1.5vw, 24px);
   --stage-side: calc(var(--lobby-gutter) + var(--lobby-rail) + 16px);
+  /* Where the stage starts: a variable, so the party row can tell how far
+     the Journey's star reaches down over it (themes/poster/lobby-party.css). */
+  --stage-top: max(
+    calc(var(--lobby-top) + 8px),
+    calc(var(--safe-top, 0px) + 118px)
+  );
   left: var(--stage-side);
   right: max(var(--stage-side), var(--stage-right-min, 0px));
-  top: max(calc(var(--lobby-top) + 8px), calc(var(--safe-top, 0px) + 118px));
+  top: var(--stage-top);
   bottom: calc(var(--lobby-bottom) + 6px);
   display: flex;
   flex-direction: column;
@@ -1224,7 +1230,10 @@
     row-gap: 4px;
   }
   .lobby-stage {
-    top: max(calc(var(--lobby-top) + 8px), calc(var(--safe-top, 0px) + 94px));
+    --stage-top: max(
+      calc(var(--lobby-top) + 8px),
+      calc(var(--safe-top, 0px) + 94px)
+    );
     gap: 4px;
   }
   .lobby-card {
