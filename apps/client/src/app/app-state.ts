@@ -1,4 +1,5 @@
 import type { CharacterId, Fighter, Input, Snapshot } from "@arena/shared";
+import type { RaidCarry } from "../predict-fighter";
 
 /*
  * The client's shared core (docs/code-health-plan.md, step C1): the room
@@ -70,3 +71,38 @@ export let connected = false;
 export const setConnected = (on: boolean) => {
   connected = on;
 };
+
+/** Ticks the server held for your late inputs (Fighter.held). */
+export let owedSteps = 0;
+export const setOwedSteps = (n: number) => {
+  owedSteps = n;
+};
+
+/** The last room event played (its id): each event plays once. */
+export let eventId = 0;
+export const setEventId = (id: number) => {
+  eventId = id;
+};
+
+/** EX skills: armed until this time (ms), 0 when not armed. */
+export let exArmedUntil = 0;
+export const setExArmedUntil = (until: number) => {
+  exArmedUntil = until;
+};
+
+/** What Tidelotl does to your fighter between snapshots (predict-fighter.ts). */
+export let raidCarryNow: RaidCarry | undefined;
+export const setRaidCarryNow = (carry: RaidCarry | undefined) => {
+  raidCarryNow = carry;
+};
+
+/** The room pick being saved ("code:fighter"), "" when none. */
+export let savingRoomPick = "";
+export const setSavingRoomPick = (key: string) => {
+  savingRoomPick = key;
+};
+
+/** Counts lock attempts, so an answer to an older one is ignored. */
+export let lockAttempt = 0;
+/** The next lock attempt's number. */
+export const nextLockAttempt = () => ++lockAttempt;

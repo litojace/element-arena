@@ -40,7 +40,6 @@ import {
   setPerfMode,
 } from "./battle-perf";
 import { BattleInputClock } from "./battle-input-clock";
-import { correctionCause } from "./networking/correction-cause";
 import { PerfOverlay } from "./perf-overlay";
 import { syncPerfHud } from "./perf-hud";
 import { addCanvasTexture } from "./canvas-texture";
@@ -58,15 +57,7 @@ import { AnnouncementBanner } from "./announcements";
 import { moveTo, newAddress } from "./domain-move";
 import { serverNow } from "./server-clock";
 import { PvpSpectator } from "./pvp-spectator";
-import {
-  carryCurrent,
-  newestStep,
-  predictFighter,
-  raidCarry,
-  serverSteps,
-  stepRaidCarry,
-  type RaidCarry,
-} from "./predict-fighter";
+import { newestStep, predictFighter, stepRaidCarry } from "./predict-fighter";
 import { startPingBadge } from "./ping-badge";
 import { TargetLock, drawTargetReticle, type Targetable } from "./target-lock";
 import {
@@ -199,7 +190,6 @@ import {
   pending,
   screen,
   selected,
-  seq,
   setConnected,
   setLocal,
   setMenuOpen,
@@ -212,7 +202,18 @@ import {
   setState,
   settingsOpen,
   state,
+  exArmedUntil,
+  lockAttempt,
+  nextLockAttempt,
+  owedSteps,
+  raidCarryNow,
+  savingRoomPick,
+  setEventId,
+  setExArmedUntil,
+  setOwedSteps,
+  setSavingRoomPick,
 } from "./app/app-state";
+import { followRoomSnapshots } from "./net/snapshot-intake";
 import { raidPick } from "./raid-pick";
 import {
   roomKicker,
@@ -255,7 +256,7 @@ import { buttonIcon, iconLabel, menuIcon, type IconName } from "./menu-icons";
 import type { RaidBossId, RaidSlot } from "../../../packages/shared/src/raid";
 import type { RaidTab } from "./screens/raid-hall-view";
 import type { SpireTab } from "./screens/spire-view";
-import { LobbySelection, shownPick } from "./lobby-selection";
+import { LobbySelection } from "./lobby-selection";
 import { setupBattleDock } from "./battle-dock";
 import type { FighterVisual } from "./animation/pipeline";
 import type { PetFollower } from "./pets/pet-follow";
@@ -396,10 +397,8 @@ import {
   allySkill,
   cycloneBlades,
   skillReady,
-  unpackSnapshot,
   MetaCache,
   type SnapshotMeta,
-  type WireSnapshot,
   type Ability,
   type AbilityKind,
   type CharacterId,
@@ -417,7 +416,6 @@ import {
 } from "../../../packages/shared/src/index";
 import { AudioManager } from "./audio";
 import { InterpolationBuffer } from "./networking/interpolation";
-import { followSnapshots } from "./networking/snapshot-stream";
 import { socketAuth } from "./networking/client-caps";
 import {
   LocalTimeline,
@@ -1120,8 +1118,6 @@ setSelected(lastHomeFighter());
 let scene: ArenaScene | undefined;
 /** What ran a fighter-art check (rig-health.ts, "battle-art"). */
 type ArtTrigger = "visible" | "resume" | "renderer" | "context";
-/** Ticks the server held for your late inputs (Fighter.held). */
-let owedSteps = 0;
 let raidRoomReturn:
   | { code: string; boss: RaidBossId; tab: RaidTab; spire?: SpireTab }
   | undefined;
@@ -1137,8 +1133,6 @@ let tour: TourHandle | undefined;
 let tourTimer: ReturnType<typeof setTimeout> | undefined;
 /** What the account said about its tour (asked once per account). */
 let tourAsked: { account: string; answered: boolean } | undefined;
-/** EX skills: armed until this time (ms), 0 when not armed. */
-let exArmedUntil = 0;
 /** Solo test mode: skills 1-3 cast as their EX version (free with No skill
  * cooldowns, a third of the meter otherwise). This device only. */
 let practiceEx = false;
@@ -1147,8 +1141,7 @@ const practiceExOn = () => practiceEx && !!state?.practice;
 let practiceDamage = practiceMeter();
 /** An invite is waiting for sign-in: say so once. */
 let inviteHinted = true;
-let eventId = 0,
-  inputSessionReady = false;
+let inputSessionReady = false;
 // Settings → Reduce motion (reduced-motion.ts): the player's own choice, off
 // by default, never the device's setting. It can change in a match.
 let reducedMotion = reducedMotionChoice();
@@ -1421,8 +1414,8 @@ function identity(reply: Reply) {
   setMyId(reply.id!);
   setSeq(0);
   setPending([]);
-  owedSteps = 0;
-  eventId = 0;
+  setOwedSteps(0);
+  setEventId(0);
   scene?.hydrateNextSnapshot();
   // A resumed connection (often after the page was in the background):
   // check the fighters' art is still there (rig-health.ts).
@@ -1870,8 +1863,6 @@ void setupNativeShell(() => {
 watchCosmeticPreviews();
 // Remember a room from an invite link (?room=ABC123) before the first render.
 if (captureInvite()) inviteHinted = false;
-let savingRoomPick = "";
-let lockAttempt = 0;
 /**
  * The room screen (UI remodel step 5): the seats column beside the roster,
  * which is the room's fighter picker (Lock in, Ready, the corner leaves).
@@ -2579,8 +2570,8 @@ async function lockIn(choice: CharacterId) {
     refreshRoom();
     return true;
   }
-  const attempt = ++lockAttempt;
-  savingRoomPick = `${roomCode}:${choice}`;
+  const attempt = nextLockAttempt();
+  setSavingRoomPick(`${roomCode}:${choice}`);
   setSelected(choice);
   rememberHomeFighter(choice);
   const revision = lobbySelection.choose(choice);
@@ -2593,7 +2584,7 @@ async function lockIn(choice: CharacterId) {
   const mine = state?.players.find((p) => p.id === myId);
   let ok = false;
   if (attempt === lockAttempt) {
-    savingRoomPick = "";
+    setSavingRoomPick("");
     if (
       reply.ok &&
       state &&
@@ -5226,13 +5217,13 @@ async function leave(returnToHub = true) {
   raidRoomReturn = undefined;
   sessionStorage.removeItem("arena-token");
   lobbySelection.reset();
-  savingRoomPick = "";
-  lockAttempt++;
+  setSavingRoomPick("");
+  nextLockAttempt();
   setState(undefined);
   setMyId("");
   setLocal(undefined);
   setPending([]);
-  owedSteps = 0;
+  setOwedSteps(0);
   setScreen("");
   renderMenu();
   $<HTMLDialogElement>("dialog").close();
@@ -6378,7 +6369,7 @@ socket.on("disconnect", (reason: string) => {
       : t("hub.connection.reconnecting"),
   );
   setPending([]);
-  owedSteps = 0;
+  setOwedSteps(0);
   const message = dropMessage(drop);
   if (message && !replacedAccount) toast(message);
 });
@@ -6391,13 +6382,13 @@ socket.on("session-replaced", () => {
   sessionStorage.removeItem("arena-token");
   roomInvites.clear();
   lobbySelection.reset();
-  savingRoomPick = "";
-  lockAttempt++;
+  setSavingRoomPick("");
+  nextLockAttempt();
   setState(undefined);
   setMyId((watching = ""));
   setLocal(undefined);
   setPending([]);
-  owedSteps = 0;
+  setOwedSteps(0);
   remoteFrames.clear();
   timeline.clear();
   shotTimeline.clear();
@@ -6695,169 +6686,45 @@ function renewLogin() {
 socket.on("access-revoked", ({ error }: { error: string }) => {
   sessionStorage.removeItem("arena-token");
   lobbySelection.reset();
-  savingRoomPick = "";
-  lockAttempt++;
+  setSavingRoomPick("");
+  nextLockAttempt();
   setState(undefined);
   setMyId("");
   setLocal(undefined);
   setPending([]);
-  owedSteps = 0;
+  setOwedSteps(0);
   setScreen("");
   renderMenu();
   toast(error);
   // Reconnects too (onSession); a refused expired token is then renewed.
   void accountsUI.refresh();
 });
-// Whole snapshots and deltas alike arrive here as whole snapshots.
-followSnapshots(socket, (snapshot: WireSnapshot) => {
-  if (replacedAccount) return;
-  const spectator = !myId && !!watching;
-  // A stale room (we left it) can still send a last snapshot: ignore it.
-  if (spectator && snapshot.code !== watching) return;
-  if (state?.phase !== snapshot.phase || state?.round !== snapshot.round) {
-    scene?.clearActions();
-    scene?.stopInputClock();
-    remoteFrames.clear();
-    timeline.clear();
-    shotTimeline.clear();
-    impacts.clear();
-  }
-  const previous = state;
-  // No rite choice mid-fight: at each new chapter the rites grow a step.
-  if (
-    snapshot.raid &&
-    previous?.raid &&
-    previous.code === snapshot.code &&
-    snapshot.raid.phase > previous.raid.phase &&
-    (snapshot.raid.rites[myId ?? ""] ?? []).length
-  )
-    toast(t("match.raid.chapter", { n: snapshot.raid.phase }));
-  if (
-    snapshot.phase === "lobby" &&
-    (previous?.phase !== "lobby" || previous.code !== snapshot.code)
-  ) {
-    savingRoomPick = "";
-    lockAttempt++;
-  }
-  setState(unpackSnapshot(snapshot, snapshotMeta));
-  // Never true (unpackSnapshot always gives one): it tells TypeScript the
-  // shared state, now an import, is set from here on.
-  if (!state) return;
-  if (
-    snapshot.metaRev !== undefined &&
-    !snapshotMeta.current(snapshot.code, snapshot.metaRev)
-  )
-    recoverSnapshotMeta(snapshot.code, snapshot.metaRev);
-  scene?.observeSnapshot(state, previous);
-  pwa.sync();
-  const receivedAt = performance.now();
-  remoteFrames.add(state, receivedAt);
-  netMeter.snapshot(receivedAt, state.phase === "playing" && !document.hidden);
-  const me = state.players.find((p) => p.id === myId);
-  if (!me) {
-    timeline.snapshot(0, receivedAt, state.time);
-    if (!spectator) return;
-    for (const event of state.events)
-      if (event.id > eventId) {
-        if (scene && state.phase !== "lobby") scene.effect(event);
-        eventId = Math.max(eventId, event.id);
-      }
-    if (state.phase === "lobby") renderMenu();
-    else renderBattle();
-    return;
-  }
-  setSelected(
-    lobbySelection.reconcile(
-      shownPick(state, me, selected),
-      state.phase === "lobby",
-    ),
-  );
-  if (state.phase === "lobby") {
-    syncFlair(me);
-    syncStreak();
-  }
-  setSeq(Math.max(seq, me.ack));
-  setPending(pending.filter((i) => i.seq > me.ack));
-  // Outside play the server drops inputs without answering them (Arena.
-  // submit): the ones sent as a round ended would be replayed on your
-  // fighter at every snapshot, and it ran on the spot through the round's
-  // end and the next countdown (owner, 20 Nov 2026).
-  if (state.phase !== "playing") setPending([]);
-  if (me.hp <= 0 || me.out) {
-    setPending([]);
-    owedSteps = 0;
-    if (previous?.players.some((p) => p.id === myId && p.hp > 0 && !p.out)) {
-      stopControls();
-      exArmedUntil = 0;
-    }
-  }
-  // Where your fighter was predicted to be, to measure how far this
-  // snapshot moves it (a correction you see as a jerk).
-  const predicted =
-    local &&
-    previous?.code === state.code &&
-    previous.round === state.round &&
-    state.phase === "playing" &&
-    me.hp > 0
-      ? { x: local.x, y: local.y }
-      : undefined;
-  // Every unanswered input is a step; late ones for ticks the server held
-  // step at those ticks' times (serverSteps, Fighter.held).
-  owedSteps = me.held ?? 0;
-  if (state.phase === "playing" && !document.hidden) netMeter.held(owedSteps);
-  const steps = serverSteps(pending, owedSteps);
-  timeline.snapshot(
-    Math.max(0, pending.length - owedSteps),
-    receivedAt,
-    state.time,
-  );
-  setLocal(structuredClone(me));
-  if (!local) return; // never: a copy of your seat (narrows the import)
-  prepareBattlePrediction();
-  carryCurrent(local, state.time);
-  // Tidelotl's Undertow, Bubble Prison and roots move you before your input
-  // does: predicted from this snapshot on (stepRaidCarry in predict()).
-  raidCarryNow = raidCarry(
-    me,
-    state.raid,
-    state.players.find((p) => p.raidBoss),
-    state.time,
-  );
-  for (const { input, tick } of steps)
-    predict(local, input, state.time + tick / RULES.tick);
-  if (predicted)
-    netMeter.correction(
-      Math.hypot(local.x - predicted.x, local.y - predicted.y),
-      correctionCause(
-        me,
-        previous?.players.find((p) => p.id === myId),
-        state.events.filter((e) => e.id > eventId),
-        state.time,
-      ).cause,
-    );
-  for (const event of state.events)
-    if (event.id > eventId) {
-      if (scene && state.phase !== "lobby") scene.effect(event);
-      if (
-        event.kind === "hit" &&
-        event.target === myId &&
-        state.phase === "playing"
-      )
-        measureHitGap(event, state.time);
-      eventId = Math.max(eventId, event.id);
-    }
-  if (
-    state.phase === "finished" &&
-    state.matchId &&
-    !state.practice &&
-    !state.arcade
-  )
-    void reportMatch(state.matchId);
-  scene?.syncInputClock();
-  if (phaser()) kit.syncBossPrepaint(state);
-  syncFighterArt();
-  if (state.phase === "lobby") renderMenu();
-  else renderBattle();
+// Whole snapshots and deltas alike arrive here as whole snapshots
+// (net/snapshot-intake.ts).
+followRoomSnapshots(socket, {
+  impacts,
+  lobbySelection,
+  measureHitGap,
+  netMeter,
+  predict,
+  prepareBattlePrediction,
+  pwa,
+  recoverSnapshotMeta,
+  remoteFrames,
+  renderBattle,
+  renderMenu,
+  reportMatch,
+  shotTimeline,
+  snapshotMeta,
+  stopControls,
+  syncFighterArt,
+  syncFlair,
+  syncStreak,
+  timeline,
+  toast,
+  scene: () => scene,
+  watching: () => watching,
+  replacedAccount: () => replacedAccount,
 });
 // A raid that began before the battle kit arrived (phaser-runtime.ts) had
 // no boss painted ahead and no raid HUD: both now.
@@ -7056,8 +6923,6 @@ async function reportMatch(matchId: string, attempt = 0) {
   }
   if (state?.phase === "finished") renderBattle();
 }
-/** What Tidelotl does to your fighter between snapshots (predict-fighter.ts). */
-let raidCarryNow: RaidCarry | undefined;
 function predict(p: Fighter, input: Input, time: number) {
   const run = p === local ? stepRaidCarry(p, raidCarryNow, input, time) : input;
   predictFighter(p, run, time, !!state?.raid);
@@ -8430,17 +8295,17 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       !state.practice?.unlimitedCooldowns
     ) {
       if (meter >= EX.cost) {
-        exArmedUntil = exArmedUntil
-          ? 0
-          : performance.now() + EX.armSeconds * 1000;
+        setExArmedUntil(
+          exArmedUntil ? 0 : performance.now() + EX.armSeconds * 1000,
+        );
         if (exArmedUntil) audio.cue("ex-armed");
       }
       skill = -1;
     } else if (skill >= 0 && skill < ULT_SLOT && exArmedUntil) {
       if (performance.now() < exArmedUntil && meter >= EX.cost) ex = true;
-      exArmedUntil = 0;
+      setExArmedUntil(0);
     } else if (skill >= 0 && skill < ULT_SLOT && practiceExOn()) ex = true;
-    if (exArmedUntil && performance.now() >= exArmedUntil) exArmedUntil = 0;
+    if (exArmedUntil && performance.now() >= exArmedUntil) setExArmedUntil(0);
     const keyX = heldAxis("left", "right"),
       keyY = heldAxis("up", "down");
     // Aim: touch and an idle right stick follow the nearest opponent;
