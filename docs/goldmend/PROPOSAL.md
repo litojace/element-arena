@@ -125,19 +125,65 @@ already counts it for any owned Mythical: `arena_skin_progress`, `arena_awakenin
 Entrance and victory play at every stage; the ultimate's strike from Stage III,
 as now.
 
-### Effects: rules they follow
+### Effects (draft 2: drawn and filmed for Voltkit, Terradon, Duskveil)
 
-- Drawn like the Void Knights' moments (`skin-fx.ts` context: the rig's two
-  Graphics layers, the ambient budget, a compact version on Low and outside
-  the budget), in their own file (`goldmend-fx.ts`), never over the face.
-- The ultimate's art follows docs/ultimate-moment.md: lines and fills before
-  glow; the extra layers (petals, second rings, rays) only where the ambient
-  budget allows; the core (the strike and its ring) always.
-- No court ambience, no sound bed (CLAUDE.md).
-- Budgets checked: `effect-budget.spec`, `battle-style-budget.spec`,
+Clips, at a close size and at battle size (the same frames at half size, the
+fighter about 65 px tall as on an 844×390 court), 30 frames a second of game
+time, in `docs/goldmend/fx/` (`<champion>-goldmend-<moment>.mp4` and
+`…-battle.mp4`), with a still strip of each in `<champion>-moments.webp`
+(rows: entrance, victory, Stage III idle, ultimate):
+
+| Moment                 | What plays                                                                                                                                                                                                                                                                                                                              |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| At rest                | Stage I: motes of the element's light rise off the cracks. Stage II: a ring of gold on the floor with the element's light in its studs, turning. Stage III: four porcelain shards orbit at chest height, in front and behind; the worn halo has its second ring                                                                         |
+| Entrance (every stage) | Eight shards fly in and fit onto the body; the seams flash in the element's light with one shock ring across the floor; light comes down into the halo the fighter wears, narrows onto it, and the halo chimes (a ring of light widening off it)                                                                                        |
+| Victory (every stage)  | The worn halo flares: a glow behind the head, rays fanning off the ring, its light lifting off in two rings that rise and widen; gold flakes fall behind the fighter                                                                                                                                                                    |
+| Ultimate (Stage III)   | A flash of the element on the floor, then the element's strike: Electric six bolts round the fighter one after another; Earth six porcelain monoliths rise in a ring, cracked with light, with gold cracks running out; Shadow a crescent sweeps once round on the floor leaving a ring of night light, an eclipse with a corona behind |
+
+Rules they follow:
+
+- **Where they draw.** Skin effects draw on the fighter rig's two layers
+  (`g` in front, `under` behind), through the same context the Void
+  Knights' moments use (`skin-fx.ts`), in their own file (`goldmend-fx.ts`),
+  never over the face. The effects engine (`fx-engine.ts`, `fx.lavish`,
+  `fx.essential`) is the skills' path: `effect-rules.test.ts` holds the
+  `skill-fx-*` and boss attack files to it, and no skin effect is drawn
+  there (checked). The same split exists in the rig's terms: the core of
+  each moment (the shards, the flash, the strike) draws on every level;
+  particles (motes, flakes, sparks, pebbles) only within the ambient budget
+  (`ctx.ambient`: one or two fighters, none on Low), as Void Knights do. No
+  new scene objects.
+- **The halo they light is the one it wears.** The moments find the worn
+  halo through the rig's `mount` (`haloAnchor` in `modern-goldmend.ts`), so
+  there is never a second halo on screen.
+- **Cost, measured.** `effect-budget.spec` (`EFFECT_BUDGET_MEASURE=1`)
+  measures the skills' engine only, so it cannot see skin effects. Measured
+  instead as the skin budget tests do (`skin-effects-budget.test.ts`): draw
+  calls on the two layers per frame and particles a second, with the
+  ambient budget on, next to the same champion's Void Knight:
+
+| Moment (Stage III) | Goldmend draw calls, peak / mean | Void Knight peak / mean | Goldmend particles/s | Void Knight particles/s |
+| ------------------ | -------------------------------- | ----------------------- | -------------------- | ----------------------- |
+| Idle               | 196 / 196                        | 232 / 232               | 5–9                  | 13–18                   |
+| Entrance           | 268 / 234                        | 250 / 246               | 10–14                | 44–54                   |
+| Victory            | 256 / 247                        | 248 / 244               | 18–23                | 25–30                   |
+| Ultimate, Voltkit  | 294 / 273                        | 392 / 346               | 14                   | 36                      |
+| Ultimate, Terradon | 362 / 353                        | 420 / 374               | 15                   | 37                      |
+| Ultimate, Duskveil | 372 / 354                        | 394 / 354               | 3                    | 27                      |
+
+Every peak is within 8% of its Void Knight's (the entrance, +7%), every mean at or under it,
+and the particles are 2 to 5 times fewer. Most draw calls are the line
+segments of the floor rings, which are cheap. Raw numbers (one run;
+particle counts vary a little between runs, they are random):
+`fx/budget.txt`. The first version's ultimates were up to 13% over and
+its entrance 43% over; a duplicate gold ring was dropped and the entrance's
+floor ring became one shock particle, as the Void Knights' gate does.
+
+- Still to run in the build: `battle-style-budget.spec`,
   `match-nothing-loads.spec` (the stage pieces are baked into the rig's
-  textures behind the loading screen, as the Void Knights' are) and the
-  skin effects budget unit test, with numbers in each art PR.
+  textures behind the loading screen, as the Void Knights' are) and a
+  look at Low and Reduce motion.
+- No court ambience, no sound bed (CLAUDE.md).
 
 ## 2. How players own it
 
@@ -292,8 +338,8 @@ this branch: `skins/goldmend-look.ts` (data), `skins/modern-goldmend.ts`
 (costume and stage pieces), `skins/goldmend-art.ts` (skin data), the
 `kintsugi` pattern in `skin-art.ts`, and the sheet script
 `scripts/skins/mythic-proposal-sheet.ts`. Not done yet: the signature
-pieces, the other 15 champions, the effects, the costume-fit and budget
-specs, the Shop. Unit tests on this branch: 4,926 pass, 2 fail as
+pieces, the other 15 champions, the effects for the other six elements, the costume-fit and budget
+specs, the Shop. Unit tests on this branch: 4,933 pass, 2 fail as
 expected for a first pass (`skin-art.test.ts`: art only for catalog skins;
 `lume-layers.test.ts`: every champion of a collection has its design, and
 only 3 of 18 exist); PR 2 adds the skins to the catalog. Not merged; this branch is the
