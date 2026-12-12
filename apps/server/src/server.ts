@@ -25,7 +25,7 @@ import {
 import express from "express";
 import { createServer } from "node:http";
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
-import { opens, type RoomListingState } from "./room-lock.js";
+import type { RoomListingState } from "./room-lock.js";
 import { registerChatHandlers } from "./handlers/chat.js";
 import { registerPushHandlers } from "./handlers/push.js";
 import { registerPlazaHandlers } from "./handlers/plaza.js";
@@ -54,7 +54,6 @@ import { Server } from "socket.io";
 import {
   COURTS_VERSION,
   ABILITY_IDS,
-  joinSchema,
   resumeSchema,
   RULES,
   CHARACTERS,
@@ -83,7 +82,6 @@ import { DRAIN_MESSAGE, busyRoom, trackWrites, waitForDrain } from "./drain.js";
 import { MOVE_MESSAGE, supersededBy } from "./drain.js";
 /** Every champion's basic attack: spammed, so it never forces a snapshot. */
 const BASIC_IDS = new Set(Object.values(CHARACTERS).map((c) => c.basic.id));
-import { battlePerfSchema } from "../../../packages/shared/src/connection.js";
 import { PlazaWorld, type PlazaEvent } from "./plaza.js";
 import { PLAZA, type PlazaRecord } from "../../../packages/shared/src/plaza.js";
 import { goldenHour } from "../../../packages/shared/src/golden-hour.js";
@@ -303,7 +301,7 @@ export function createArenaServer(
     inflight,
   );
   /** A performance report couldn't be kept: said once per process. */
-  let perfStoreWarned = false;
+  const perfStore = { warned: false };
   /**
    * A deploy is replacing this server (drain, below): matches already running
    * play on to the end, and no new ones start here.
@@ -2638,74 +2636,6 @@ export function createArenaServer(
         fail(cb, error instanceof Error ? error.message : "Login required.");
       }
     });
-    socket.on("join", async (data: unknown, cb: unknown) => {
-      if (!requirePlayer(cb)) return;
-      stopWatching();
-      if (!allowed(15)) return fail(cb, "Too many requests.");
-      const result = joinSchema.safeParse(data);
-      if (!result.success)
-        return fail(cb, "Enter your name and a six-character room code.");
-      /** Why this room can't be joined now, or undefined. */
-      const refusal = (arena: Arena | undefined) => {
-        if (getSession(socket.id)) return "Leave your current room first.";
-        if (draining || superseded) return "";
-        releaseDisconnected();
-        if ([...sessions.values()].some((s) => s.accountId === account()!.id))
-          return "This account already has a room.";
-        if (!arena || rooms.get(arena.code) !== arena)
-          return "Room not found. Check the code with your friend.";
-        if (arena.practice) return "Solo practice sessions cannot be joined.";
-        if (arena.bots.size) return "Bot matches cannot be joined.";
-        if (arena.players.length >= arena.size) return "This room is full.";
-        if (arena.phase !== "lobby") return "This match has already started.";
-        const listing = listings.get(arena);
-        if (listing?.removed.has(account()!.id))
-          return "The host removed you from this room.";
-        // A listed room is found by anyone: never with someone you blocked
-        // or who blocked you, even by its code (it reads as not there).
-        if (listing) {
-          const me = account()!.id;
-          const ids = fighterAccounts.get(arena);
-          if (
-            arena.players.some((p) => {
-              const id = ids?.get(p.id);
-              return !!id && chat.blocks(id, me);
-            })
-          )
-            return "Room not found. Check the code with your friend.";
-        }
-        return undefined;
-      };
-      const arena = rooms.get(result.data.code);
-      const before = refusal(arena);
-      if (before === "") return void updating(cb);
-      if (before !== undefined) return fail(cb, before);
-      // A locked room asks for its password, except from a player the host
-      // invited or whose party leader is in it.
-      const lock = listings.get(arena!)?.lock;
-      if (lock && !welcomeIn(arena!.code)) {
-        if (!result.data.password)
-          return reply(cb, {
-            ok: false,
-            error: "This room needs a password.",
-            password: true,
-          });
-        if (!passwordTries.take(account()!.id))
-          return fail(cb, "Too many attempts. Try again shortly.");
-        if (!(await opens(lock, result.data.password)))
-          return reply(cb, {
-            ok: false,
-            error: "Wrong password. Try again.",
-            password: true,
-          });
-        // The room may have filled or started while the hash was checked.
-        const after = refusal(arena);
-        if (after === "") return void updating(cb);
-        if (after !== undefined) return fail(cb, after);
-      }
-      attach(arena!, result.data.name, cb);
-      joinedByInvite(arena!);
-    });
     /** You were invited into this room, or your party's leader is in it. */
     const welcomeIn = (code: string) => {
       const me = account()!.id;
@@ -2715,73 +2645,6 @@ export function createArenaServer(
         if (key.endsWith(`:${me}`) && out.code === code && out.expiresAt > now)
           return true;
       return false;
-    };
-    /**
-     * Joined a room a friend invited you to: you join their party as well
-     * (party.ts link), so the two of you stay together back on the Lobby
-     * and follow the leader into the next room, as in most team games.
-     */
-    const joinedByInvite = (arena: Arena) => {
-      const me = account()!;
-      if (getSession(socket.id)?.code !== arena.code) return;
-      const now = Date.now();
-      for (const [key, out] of roomInvitesOut) {
-        const [fromId, toId] = key.split(":");
-        if (toId !== me.id) continue;
-        if (out.expiresAt <= now || out.code !== arena.code) continue;
-        roomInvitesOut.delete(key);
-        const host = [...sessions.values()].find(
-          (s) => s.accountId === fromId && s.code === arena.code,
-        );
-        const hostFighter = host && arena.players.find((p) => p.id === host.id);
-        const hostAccount = accountSockets(fromId)[0]?.data.account as
-          Account | undefined;
-        if (!hostFighter || !hostAccount) continue;
-        // Nobody joins a party with someone either of them blocked.
-        const theirs = parties.of(fromId);
-        if (
-          (theirs?.members ?? [{ id: fromId }]).some((m) =>
-            chat.blocks(m.id, me.id),
-          )
-        )
-          continue;
-        // A PvP lobby pick is secret: the party (which may include the
-        // other side) gets the fighter it already knew, not the pick.
-        const shown = (accountId: string, p: Fighter | undefined) =>
-          (picksHidden(arena)
-            ? parties.of(accountId)?.members.find((m) => m.id === accountId)
-                ?.character
-            : p?.character) ?? "voltkit";
-        const result = parties.link(
-          {
-            id: fromId,
-            name: hostAccount.displayName,
-            character: shown(fromId, hostFighter),
-          },
-          {
-            id: me.id,
-            name: me.displayName,
-            character: shown(
-              me.id,
-              arena.players.find((p) => p.id === getSession(socket.id)?.id),
-            ),
-          },
-        );
-        if (!result.ok) continue;
-        if (result.disbanded) emitParty(result.disbanded, true);
-        else if (result.left) emitParty(result.left);
-        // An inviter who leads (a party made now, say): its room is this one.
-        if (result.party.leader === fromId)
-          parties.setRoom(fromId, { code: arena.code, mode: arena.mode });
-        emitParty(result.party);
-        void loadPartyAppearance(me.id, socket.data.accessToken);
-        if (!parties.appearanceOf(fromId))
-          void loadPartyAppearance(
-            fromId,
-            accountSockets(fromId)[0]!.data.accessToken,
-          );
-        break;
-      }
     };
     socket.on("resume", async (data: unknown, cb: unknown) => {
       if (!requirePlayer(cb)) return;
@@ -2892,6 +2755,12 @@ export function createArenaServer(
       roomInviteCooldowns,
       roomInvitesPending,
       roomInvitesOut,
+      releaseDisconnected,
+      attach,
+      emitParty,
+      loadPartyAppearance,
+      passwordTries,
+      closing: () => draining || superseded,
     });
     registerPracticeHandlers(socket, {
       ownsConnection,
@@ -3002,6 +2871,8 @@ export function createArenaServer(
       watchers,
       deltaRooms,
       fullWanted,
+      tickStats: () => timer?.stats(),
+      perfStore,
     });
     socket.on("leave", (data: unknown, cb: unknown) => {
       let s = getSession(socket.id);
@@ -3237,52 +3108,6 @@ export function createArenaServer(
       chat,
       accounts,
     });
-    socket.on("battle-perf", (data: unknown) =>
-      withRoom(undefined, (a, id) => {
-        // One per match; a cap keeps a looping client quiet. Technical
-        // numbers only: no account (battle-perf.ts in the client).
-        const sent = (socket.data.perfReports ?? 0) as number;
-        if (sent >= 20) return;
-        const result = battlePerfSchema.safeParse(data);
-        if (!result.success) return;
-        socket.data.perfReports = sent + 1;
-        const bot = [...a.bots.values()][0];
-        const report = {
-          ...result.data,
-          mode: a.mode,
-          players: a.players.length,
-          bots: a.bots.size,
-          ...(bot ? { botLevel: bot.difficulty } : {}),
-          ...(a instanceof RaidArena ? { boss: a.raid.boss } : {}),
-          ...(isSpireArena(a) ? { spire: a.spire.state.floor } : {}),
-          character: a.players.find((p) => p.id === id)?.character,
-          // Who you fought (champions only), and a tag shared by every
-          // player's report of this match, to read both sides together.
-          opponents: a.players
-            .filter((p) => p.id !== id && !p.raidBoss)
-            .map((p) => p.character)
-            .slice(0, 8),
-          ...(a.matchTag ? { match: a.matchTag } : {}),
-          // The combat loop's last minute: its real rate (30 is right), how
-          // late its ticks ran and how long they took (tick-clock.ts).
-          ...(timer?.stats() ?? {}),
-          // The court, and this player's input queue over the match
-          // (Arena.inputStats: held ticks, late and burst steps, folds).
-          arena: a.arenaId,
-          ...(a.inputStats(id) ?? {}),
-        };
-        connectionLog("arena-perf", report);
-        // Kept for 180 days as well (Render keeps the log about a week).
-        // Never waited for; a failure (the table not made yet) is said once.
-        accounts.recordPerf?.(report).catch((error: unknown) => {
-          if (perfStoreWarned) return;
-          perfStoreWarned = true;
-          connectionLog("arena-perf-store-failed", {
-            error: String((error as Error)?.message ?? error).slice(0, 200),
-          });
-        });
-      }),
-    );
     socket.on("disconnect", (reason: string) => {
       leaveQuick("disconnect");
       // Record why a player in a room dropped: the opponent only sees

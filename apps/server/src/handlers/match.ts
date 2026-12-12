@@ -10,6 +10,7 @@ import type { Account } from "../../../../packages/shared/src/accounts.js";
 import {
   battleArtSchema,
   battleLoadSchema,
+  battlePerfSchema,
   connectionReportSchema,
 } from "../../../../packages/shared/src/connection.js";
 import {
@@ -20,15 +21,18 @@ import {
 import type { MatchLedger } from "../match-summary.js";
 import { RaidArena } from "../raid.js";
 import type { Session } from "../server.js";
+import { isSpireArena } from "../spire.js";
+import type { TickClock } from "../tick-clock.js";
 import type { Arena } from "../simulation.js";
 
 /*
  * In a match: the briefing's OK, a rite's pick, the snapshot catch-ups, the
  * ping badge, filing a finished match, the player's inputs, and the
- * client's connection, loading and art reports. The connection's
- * handlers, moved out of server.ts as they were (docs/code-health-plan.md,
- * step S7d). The frame-rate report (battle-perf) stays in server.ts: it
- * keeps a flag for the whole process.
+ * client's connection, loading, art and frame-rate reports. The
+ * connection's handlers, moved out of server.ts as they were
+ * (docs/code-health-plan.md, step S7d). The frame-rate report reads the
+ * combat loop's clock and a flag for the whole process through the
+ * context (tickStats, perfStore), as both live in server.ts.
  */
 const riteSchema = z.object({ id: z.string().min(1).max(64) }).strict();
 
@@ -58,6 +62,10 @@ export interface MatchContext {
     { n: number; encoder: SnapshotDeltaEncoder; synced: Set<string> }
   >;
   fullWanted: WeakSet<Arena>;
+  /** The combat loop's last minute (tick-clock.ts), when it runs. */
+  tickStats: () => ReturnType<TickClock["stats"]> | undefined;
+  /** A performance report couldn't be kept: said once per process. */
+  perfStore: { warned: boolean };
 }
 
 export function registerMatchHandlers(
@@ -81,6 +89,8 @@ export function registerMatchHandlers(
     watchers,
     deltaRooms,
     fullWanted,
+    tickStats,
+    perfStore,
   }: MatchContext,
 ) {
   socket.on("instructions-ready", (_data: unknown, cb: unknown) =>
@@ -214,6 +224,52 @@ export function registerMatchHandlers(
         mode: a.mode,
         phase: a.phase,
         ...(a instanceof RaidArena ? { boss: a.raid.boss } : {}),
+      });
+    }),
+  );
+  socket.on("battle-perf", (data: unknown) =>
+    withRoom(undefined, (a, id) => {
+      // One per match; a cap keeps a looping client quiet. Technical
+      // numbers only: no account (battle-perf.ts in the client).
+      const sent = (socket.data.perfReports ?? 0) as number;
+      if (sent >= 20) return;
+      const result = battlePerfSchema.safeParse(data);
+      if (!result.success) return;
+      socket.data.perfReports = sent + 1;
+      const bot = [...a.bots.values()][0];
+      const report = {
+        ...result.data,
+        mode: a.mode,
+        players: a.players.length,
+        bots: a.bots.size,
+        ...(bot ? { botLevel: bot.difficulty } : {}),
+        ...(a instanceof RaidArena ? { boss: a.raid.boss } : {}),
+        ...(isSpireArena(a) ? { spire: a.spire.state.floor } : {}),
+        character: a.players.find((p) => p.id === id)?.character,
+        // Who you fought (champions only), and a tag shared by every
+        // player's report of this match, to read both sides together.
+        opponents: a.players
+          .filter((p) => p.id !== id && !p.raidBoss)
+          .map((p) => p.character)
+          .slice(0, 8),
+        ...(a.matchTag ? { match: a.matchTag } : {}),
+        // The combat loop's last minute: its real rate (30 is right), how
+        // late its ticks ran and how long they took (tick-clock.ts).
+        ...(tickStats() ?? {}),
+        // The court, and this player's input queue over the match
+        // (Arena.inputStats: held ticks, late and burst steps, folds).
+        arena: a.arenaId,
+        ...(a.inputStats(id) ?? {}),
+      };
+      connectionLog("arena-perf", report);
+      // Kept for 180 days as well (Render keeps the log about a week).
+      // Never waited for; a failure (the table not made yet) is said once.
+      accounts.recordPerf?.(report).catch((error: unknown) => {
+        if (perfStore.warned) return;
+        perfStore.warned = true;
+        connectionLog("arena-perf-store-failed", {
+          error: String((error as Error)?.message ?? error).slice(0, 200),
+        });
       });
     }),
   );
