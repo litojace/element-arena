@@ -13,6 +13,7 @@ import { IDOL_ART } from "./idol-art";
 import { BIRTHSTONE_ART } from "./birthstone-art";
 import { RAIN_ART } from "./rain-art";
 import { RACING_ART } from "./racing-art";
+import { GOLDMEND_ART } from "./goldmend-art";
 import { pirateOutfit } from "./pirate-fashion";
 import { modernOutfit, type ModernTheme } from "./modern-fashion";
 import { vanguardOutfit } from "./vanguard-equipment";
@@ -58,6 +59,7 @@ export type PatternKind =
   | "circuit"
   | "knit"
   | "runes"
+  | "kintsugi"
   | "plating";
 export type Accessory =
   | FashionAccessory
@@ -141,6 +143,8 @@ export interface SkinArt {
   /** Epic and up: a small animated detail on the rig. */
   detail?: "pulse" | "glint" | "flicker" | "shimmer" | "gears" | "frost" | "scan";
   mythic?: Mythic;
+  /** A Goldmend Mythical (modern-goldmend.ts): its stage pieces. */
+  goldmend?: CharacterId;
   /** Individual, budgeted Nova Vanguard idle ornament. */
   vanguard?: CharacterId;
   /** A new-collection Epic's own signature effect (epic-signature-fx.ts),
@@ -191,6 +195,7 @@ export const SKIN_ART: Record<string, SkinArt> = {
   ...BIRTHSTONE_ART,
   ...RAIN_ART,
   ...RACING_ART,
+  ...GOLDMEND_ART,
   // ---------------------------------------------------------------- Voltkit
   "voltkit-midnight": { palette: { light: "#c9d6ff", mid: "#3a4f9a", dark: "#141b3d", glow: "#5ff6ff", accent: "#5ff6ff" } },
   "voltkit-peach-fizz": { palette: { light: "#fff0e6", mid: "#ffb08f", dark: "#7a3a2e", glow: "#ff8fc8", accent: "#ff6fa8" } },
@@ -1148,6 +1153,23 @@ export function patternSvg(kind: PatternKind, color: string, color2 = color, see
           .filter(() => r() < 0.7)
           .join("");
         out.push(`<path d="M${n(x)} ${n(y - h * 0.5)}V${n(y + h * 0.5)}${branches}" stroke="${color}" stroke-width="1.7" stroke-linecap="round" fill="none"/>`);
+      }
+      break;
+    case "kintsugi":
+      // Porcelain cracked and mended with gold (the Goldmend Mythicals):
+      // wandering cracks, each a soft line of the element's light (color2)
+      // under a gold core (color), with a few hairline branches.
+      for (let i = 0; i < 11; i++) {
+        let x = 10 + r() * 180,
+          y = -4 + r() * 186;
+        let d = `M${n(x)} ${n(y)}`;
+        for (let k = 0; k < 4; k++) {
+          x += (r() - 0.5) * 20;
+          y += 4 + r() * 9;
+          d += `L${n(x)} ${n(y)}`;
+          if (r() < 0.3) d += `M${n(x)} ${n(y)}l${n((r() - 0.5) * 10)} ${n(3 + r() * 4)}M${n(x)} ${n(y)}`;
+        }
+        out.push(`<path d="${d}" stroke="${color2}" stroke-width="3.6" stroke-opacity=".5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${d}" stroke="${color}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`);
       }
       break;
     case "circuit":

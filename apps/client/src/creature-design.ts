@@ -19,8 +19,10 @@ import type { CharacterId } from "@arena/shared";
 import { MENU_GROUND_FLAT, groundDrop, menuFootprint } from "./ground";
 import type { Facing } from "./animation/controller";
 import { awakeningSvg } from "./skins/mythic-art";
+import { goldmendStageSvg } from "./skins/modern-goldmend";
 import { UNDER } from "./skins/rare-fashion";
 import {
+  HEAD,
   PATTERN_PARTS,
   SKIN_ART,
   accessorySvg,
@@ -1320,6 +1322,11 @@ function dressLayers(
     }
   if (art.mythic)
     for (const [own, svg] of awakeningSvg(art.mythic, stage, id, dir, p)) {
+      const part = skinPieceLayer(id, own, own === "flame" ? "" : svg);
+      layers[part] += `<g class="skin-awakening">${svg}</g>`;
+    }
+  if (art.goldmend)
+    for (const [own, svg] of goldmendStageSvg(art.goldmend, stage, dir, HEAD[id][dir])) {
       const part = skinPieceLayer(id, own, own === "flame" ? "" : svg);
       layers[part] += `<g class="skin-awakening">${svg}</g>`;
     }
