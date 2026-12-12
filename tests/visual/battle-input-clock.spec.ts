@@ -1,7 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { RULES } from "../../packages/shared/src/index";
 import { INPUT_CLOCK } from "../../apps/client/src/battle-input-clock";
-import { openHub, openPlayPanel, createRoom, pushUntilBattle } from "./helpers";
+import {
+  openHub,
+  openPlayPanel,
+  createRoom,
+  pushUntilBattle,
+  exposeBattleGame,
+} from "./helpers";
 
 test("input deadlines survive stopped rendering, quick taps and battle lifecycle changes", async ({
   browser,
@@ -14,12 +20,10 @@ test("input deadlines survive stopped rendering, quick taps and battle lifecycle
   });
   try {
     const page = await context.newPage();
+    await exposeBattleGame(page, "__inputGame");
     await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
       const response = await route.fetch();
       const body = await response.text();
-      const marker =
-        "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
-      expect(body).toContain(marker);
       const predict = "function predict(p, input, time) {";
       expect(body).toContain(predict);
       await route.fulfill({
@@ -29,7 +33,6 @@ test("input deadlines survive stopped rendering, quick taps and battle lifecycle
             predict,
             predict + "window.__predictedInputs.push(input.seq);",
           )
-          .replace(marker, "window.__inputGame=gameInstance;" + marker)
           .replace(
             "const netMeter = new NetMeter();",
             "const netMeter = new NetMeter();window.__inputMeter=netMeter;",

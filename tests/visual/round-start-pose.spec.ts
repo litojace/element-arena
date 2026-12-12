@@ -1,5 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
-import { createRoom, openLobby, openPlayPanel } from "./helpers";
+import {
+  createRoom,
+  openLobby,
+  openPlayPanel,
+  exposeBattleGame,
+} from "./helpers";
 
 // Between rounds nobody moves: the countdown before a round shows each
 // fighter's greeting, never a run on the spot (owner, 20 Nov 2026: your
@@ -9,20 +14,7 @@ import { createRoom, openLobby, openPlayPanel } from "./helpers";
 //   them on your fighter at every snapshot;
 // - a velocity the server left in the snapshot (it stops a round's
 //   movement, it doesn't clear it), drawn as a run.
-const MARKER =
-  "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
-
-async function exposeGame(page: Page) {
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch(),
-      body = await response.text();
-    expect(body).toContain(MARKER);
-    await route.fulfill({
-      response,
-      body: body.replace(MARKER, "window.__g=gameInstance;" + MARKER),
-    });
-  });
-}
+const exposeGame = (page: Page) => exposeBattleGame(page, "__g");
 /** Each fighter's animation state on the court ("me:wave p2:run"). */
 const poses = (page: Page) =>
   page.evaluate(() => {

@@ -7,10 +7,11 @@ import { expect, type Page, type TestInfo } from "@playwright/test";
 /**
  * The file that starts the battle's Phaser game, as the harness serves it,
  * and the line where it does: specs reach the game through it
- * (exposeBattleGame). Code-health step C4 moves the battle renderer out of
- * main.ts; then only this pattern changes.
+ * (exposeBattleGame). The battle renderer moved out of main.ts in
+ * code-health step C4b; a later move changes only this pattern.
  */
-export const BATTLE_GAME_FILE = /\/apps\/client\/src\/main\.ts(?:\?|$)/;
+export const BATTLE_GAME_FILE =
+  /\/apps\/client\/src\/battle\/battle-renderer\.ts(?:\?|$)/;
 export const BATTLE_LOOP =
   "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
 
