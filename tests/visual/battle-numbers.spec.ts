@@ -5,6 +5,7 @@ import {
   openPlayPanel,
   pushUntilBattle,
   snap,
+  exposeBattleGame,
 } from "./helpers";
 
 /**
@@ -24,16 +25,7 @@ for (const size of SIZES)
     page,
   }, info) => {
     await page.setViewportSize({ width: size.width, height: size.height });
-    await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-      const response = await route.fetch();
-      await route.fulfill({
-        response,
-        body: (await response.text()).replace(
-          "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-          "window.__numbersGame=gameInstance;gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-        ),
-      });
-    });
+    await exposeBattleGame(page, "__numbersGame");
     const errors = await openHub(page);
     await page.evaluate(() =>
       (window as any).__room("pvp", { mode: "duel", phase: "playing" }),

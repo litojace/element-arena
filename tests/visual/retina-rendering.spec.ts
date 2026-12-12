@@ -4,6 +4,7 @@ import {
   openPlayPanel,
   pushUntilBattle,
   startPractice,
+  exposeBattleGame,
 } from "./helpers";
 
 for (const mobile of [false, true])
@@ -30,23 +31,7 @@ for (const mobile of [false, true])
         await page.addInitScript(() =>
           Object.defineProperty(navigator, "standalone", { value: true }),
         );
-      await page.route(
-        /\/apps\/client\/src\/main\.ts(?:\?|$)/,
-        async (route) => {
-          const response = await route.fetch(),
-            body = await response.text();
-          const marker =
-            "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
-          expect(body).toContain(marker);
-          await route.fulfill({
-            response,
-            body: body.replace(
-              marker,
-              "window.__densityBattle=gameInstance;" + marker,
-            ),
-          });
-        },
-      );
+      await exposeBattleGame(page, "__densityBattle");
       const errors = await openHub(page);
       const audit = async () =>
         page.evaluate(async () => {

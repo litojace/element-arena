@@ -8,6 +8,7 @@ import {
   pushUntilBattle,
   createRoom,
   startPractice,
+  exposeBattleGame,
 } from "./helpers";
 
 /**
@@ -48,17 +49,7 @@ const PETS = [0, 13, 27, 44].map((i) => ({
 }));
 
 async function instrument(page: Page) {
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch(),
-      body = await response.text();
-    const marker =
-      "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
-    expect(body).toContain(marker);
-    await route.fulfill({
-      response,
-      body: body.replace(marker, "window.__perfGame=gameInstance;" + marker),
-    });
-  });
+  await exposeBattleGame(page, "__perfGame");
   await page.addInitScript(() => {
     const w = window as any;
     w.__made = {

@@ -8,6 +8,7 @@ import {
   pushUntilBattle,
   snap,
   createRoom,
+  exposeBattleGame,
 } from "./helpers";
 
 /**
@@ -40,17 +41,7 @@ const BRIEFING_MS = 6000;
 const FIGHT_MS = 16_000;
 
 async function instrument(page: Page) {
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch(),
-      body = await response.text();
-    const marker =
-      "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
-    expect(body).toContain(marker);
-    await route.fulfill({
-      response,
-      body: body.replace(marker, "window.__perfGame=gameInstance;" + marker),
-    });
-  });
+  await exposeBattleGame(page, "__perfGame");
   await page.addInitScript(() => {
     const w = window as any;
     localStorage.setItem("ea-perf", "1");

@@ -5,6 +5,7 @@ import {
   snap,
   openPlayPanel,
   createRoom,
+  exposeBattleGame,
 } from "./helpers";
 const floors = {
   grumblecrag: "raid-coliseum",
@@ -30,23 +31,7 @@ for (const viewport of [
     });
     try {
       const page = await context.newPage();
-      await page.route(
-        /\/apps\/client\/src\/main\.ts(?:\?|$)/,
-        async (route) => {
-          const response = await route.fetch(),
-            body = await response.text(),
-            marker =
-              "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
-          expect(body).toContain(marker);
-          await route.fulfill({
-            response,
-            body: body.replace(
-              marker,
-              "window.__raidArtGame=gameInstance;" + marker,
-            ),
-          });
-        },
-      );
+      await exposeBattleGame(page, "__raidArtGame");
       // The arenas are painted in code (world-art/): no picture is fetched.
       const requests: string[] = [];
       page.on("request", (r) => {

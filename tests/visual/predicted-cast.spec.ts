@@ -4,6 +4,7 @@ import {
   pushUntilBattle,
   openPlayPanel,
   startPractice,
+  exposeBattleGame,
 } from "./helpers";
 
 // Predicted casts: your own skill starts on the key press, not one network
@@ -11,17 +12,7 @@ import {
 // echo unless a test pushes one, so whatever moves the fighter here was the
 // client's own prediction.
 async function practice(page: Page, character = "voltkit") {
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch(),
-      body = await response.text();
-    const marker =
-      "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
-    expect(body).toContain(marker);
-    await route.fulfill({
-      response,
-      body: body.replace(marker, "window.__castGame=gameInstance;" + marker),
-    });
-  });
+  await exposeBattleGame(page, "__castGame");
   await openHub(page);
   await page.evaluate(() => {
     const w = window as any;

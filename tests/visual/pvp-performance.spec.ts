@@ -1,6 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { RULES } from "../../packages/shared/src/index";
-import { openHub, pushUntilBattle, openPlayPanel, createRoom } from "./helpers";
+import {
+  openHub,
+  pushUntilBattle,
+  openPlayPanel,
+  createRoom,
+  exposeBattleGame,
+} from "./helpers";
 
 test("profiles a four-player PvP snapshot/render stream", async ({
   browser,
@@ -18,17 +24,7 @@ test("profiles a four-player PvP snapshot/render stream", async ({
   });
   try {
     const page = await context.newPage();
-    await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-      const response = await route.fetch(),
-        body = await response.text();
-      await route.fulfill({
-        response,
-        body: body.replace(
-          "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-          "window.__perfGame=gameInstance;gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-        ),
-      });
-    });
+    await exposeBattleGame(page, "__perfGame");
     const errors = await openHub(page);
     await page.evaluate(() =>
       (window as any).__room("pvp", { mode: "ffa", phase: "playing" }),

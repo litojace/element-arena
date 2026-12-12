@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { openHub, openPlayPanel, pushUntilBattle, createRoom } from "./helpers";
+import {
+  openHub,
+  openPlayPanel,
+  pushUntilBattle,
+  createRoom,
+  exposeBattleGame,
+} from "./helpers";
 
 // What a battle needs is ready behind the loading screen, not on its first
 // frames: the Shop skins the fighters wear (a rig used to ask for them on
@@ -11,17 +17,7 @@ test("worn skins and the boss's atlas are ready before the battle's first frame"
   // Read what the arena scene holds the moment it is created, right after it
   // has prepared the boss's atlas.
   const marker = "if (state?.raid) kit.prewarmRaidArena(this, state.raid);";
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch(),
-      body = await response.text();
-    await route.fulfill({
-      response,
-      body: body.replace(
-        "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-        "window.__game=gameInstance;gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-      ),
-    });
-  });
+  await exposeBattleGame(page, "__game");
   // The scene's own module (battle/arena-scene.ts): what it holds at create.
   await page.route(
     /\/apps\/client\/src\/battle\/arena-scene\.ts(?:\?|$)/,

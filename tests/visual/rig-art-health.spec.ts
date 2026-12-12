@@ -5,6 +5,7 @@ import {
   openPlayPanel,
   pushUntilBattle,
   snap,
+  exposeBattleGame,
 } from "./helpers";
 
 // LomDom's own Astrabun vanished mid-raid on an iPhone Home Screen app
@@ -29,14 +30,7 @@ const ALLIES = [
 
 async function openRaid(page: Page) {
   // The game, for its arena scene.
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch();
-    const body = (await response.text()).replace(
-      "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-      "window.__arenaGame=gameInstance;gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-    );
-    await route.fulfill({ response, body });
-  });
+  await exposeBattleGame(page, "__arenaGame");
   const errors = await openHub(page);
   await page.evaluate((allies) => {
     const w = window as any;

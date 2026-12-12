@@ -5,6 +5,7 @@ import {
   pushUntilBattle,
   snap,
   startPractice,
+  exposeBattleGame,
 } from "./helpers";
 
 // A pet in battle (docs/pets.md, pets/pet-follow.ts): it trots after its
@@ -12,17 +13,7 @@ import {
 // over it; an ultimate's name sweeps in over the caster. None of it blocks
 // the fight: the popups are gone again within about a second and a half.
 async function practice(page: Page) {
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch(),
-      body = await response.text();
-    const marker =
-      "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
-    expect(body).toContain(marker);
-    await route.fulfill({
-      response,
-      body: body.replace(marker, "window.__petGame=gameInstance;" + marker),
-    });
-  });
+  await exposeBattleGame(page, "__petGame");
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await openHub(page);

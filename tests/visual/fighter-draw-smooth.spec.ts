@@ -1,6 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { RULES } from "../../packages/shared/src/index";
-import { createRoom, openHub, openPlayPanel, pushUntilBattle } from "./helpers";
+import {
+  createRoom,
+  openHub,
+  openPlayPanel,
+  pushUntilBattle,
+  exposeBattleGame,
+} from "./helpers";
 
 // Your own fighter, running straight, moves the same distance for the same
 // time on every frame (owner, 12 Dec 2026: "does the camera jerk while the
@@ -12,19 +18,7 @@ import { createRoom, openHub, openPlayPanel, pushUntilBattle } from "./helpers";
 
 /** The Phaser game, to read the drawn fighter (as court-apron.spec.ts does). */
 async function exposeGame(page: Page) {
-  await page.route(
-    (url) => url.pathname.endsWith("/main.ts"),
-    async (route) => {
-      const response = await route.fetch();
-      await route.fulfill({
-        response,
-        body: (await response.text()).replace(
-          "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-          "window.__smoothGame=gameInstance;gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-        ),
-      });
-    },
-  );
+  await exposeBattleGame(page, "__smoothGame");
 }
 
 /** A server in the page: inputs in, a snapshot out every RULES.snapshot. */

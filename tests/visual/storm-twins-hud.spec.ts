@@ -5,6 +5,7 @@ import {
   snap,
   openPlayPanel,
   createRoom,
+  exposeBattleGame,
 } from "./helpers";
 
 for (const viewport of [
@@ -144,20 +145,7 @@ for (const viewport of [
     });
     try {
       const page = await context.newPage();
-      const loop =
-        "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
-      await page.route(
-        /\/apps\/client\/src\/main\.ts(?:\?|$)/,
-        async (route) => {
-          const response = await route.fetch();
-          const body = await response.text();
-          expect(body).toContain(loop);
-          await route.fulfill({
-            response,
-            body: body.replace(loop, "window.__twinsGame=gameInstance;" + loop),
-          });
-        },
-      );
+      await exposeBattleGame(page, "__twinsGame");
       const errors = await openHub(page);
       await page.evaluate(() => {
         const w = window as any;

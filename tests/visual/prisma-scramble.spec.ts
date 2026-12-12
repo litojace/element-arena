@@ -5,6 +5,7 @@ import {
   snap,
   openPlayPanel,
   createRoom,
+  exposeBattleGame,
 } from "./helpers";
 import { decodePng } from "./png";
 
@@ -51,20 +52,7 @@ test("a mirror about to scramble flashes and shows where it will point", async (
   page,
 }, info) => {
   test.setTimeout(120000);
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch(),
-      body = await response.text(),
-      marker =
-        "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
-    expect(body).toContain(marker);
-    await route.fulfill({
-      response,
-      body: body.replace(
-        marker,
-        "window.__scrambleGame=gameInstance;" + marker,
-      ),
-    });
-  });
+  await exposeBattleGame(page, "__scrambleGame");
   const errors = await openHub(page);
   await page.evaluate(() =>
     (window as any).__room("raid", {

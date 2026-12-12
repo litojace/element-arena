@@ -5,6 +5,7 @@ import {
   snap,
   openPlayPanel,
   createRoom,
+  exposeBattleGame,
 } from "./helpers";
 
 for (const viewport of [
@@ -22,23 +23,7 @@ for (const viewport of [
     });
     try {
       const page = await context.newPage();
-      await page.route(
-        /\/apps\/client\/src\/main\.ts(?:\?|$)/,
-        async (route) => {
-          const response = await route.fetch(),
-            body = await response.text();
-          const marker =
-            "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
-          expect(body).toContain(marker);
-          await route.fulfill({
-            response,
-            body: body.replace(
-              marker,
-              "window.__healthGame=gameInstance;" + marker,
-            ),
-          });
-        },
-      );
+      await exposeBattleGame(page, "__healthGame");
       const errors = await openHub(page);
       await page.evaluate(() => {
         const w = window as any;

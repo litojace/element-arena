@@ -5,6 +5,7 @@ import {
   pushUntilBattle,
   snap,
   createRoom,
+  exposeBattleGame,
 } from "./helpers";
 
 // Emberwing's Sky Terrace is drawn like the painted lava terrace
@@ -16,17 +17,7 @@ test.use({ viewport: { width: 1440, height: 900 } });
 
 const MARKER = 'this.cameras.main.setBackgroundColor("#142746");';
 async function enter(page: Page) {
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch(),
-      body = await response.text(),
-      loop =
-        "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
-    expect(body).toContain(loop);
-    await route.fulfill({
-      response,
-      body: body.replace(loop, "window.__terraceGame=gameInstance;" + loop),
-    });
-  });
+  await exposeBattleGame(page, "__terraceGame");
   // The scene's own module (battle/arena-scene.ts).
   await page.route(
     /\/apps\/client\/src\/battle\/arena-scene\.ts(?:\?|$)/,

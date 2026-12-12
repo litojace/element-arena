@@ -1,20 +1,17 @@
 import { expect, test } from "@playwright/test";
-import { openHub, pushUntilBattle, openPlayPanel, createRoom } from "./helpers";
+import {
+  openHub,
+  pushUntilBattle,
+  openPlayPanel,
+  createRoom,
+  exposeBattleGame,
+} from "./helpers";
 
 test("live PvP hits do not freeze everyone and unchanged nameplates keep their text nodes", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 844, height: 390 });
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch();
-    await route.fulfill({
-      response,
-      body: (await response.text()).replace(
-        "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-        "window.__motionGame=gameInstance;gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-      ),
-    });
-  });
+  await exposeBattleGame(page, "__motionGame");
   const errors = await openHub(page);
   await page.evaluate(() =>
     (window as any).__room("pvp", { mode: "ffa", phase: "playing" }),

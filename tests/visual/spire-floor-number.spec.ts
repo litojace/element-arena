@@ -6,6 +6,7 @@ import {
   openPlayPanel,
   pushUntilBattle,
   snap,
+  exposeBattleGame,
 } from "./helpers";
 import { SPIRE_RING } from "../../packages/shared/src/spire-court";
 
@@ -134,17 +135,7 @@ for (const font of FONTS)
 
 /** Expose the battle's game (after the arena prewarm line in main.ts). */
 async function hookGame(page: Page) {
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch(),
-      body = await response.text(),
-      marker =
-        "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
-    expect(body).toContain(marker);
-    await route.fulfill({
-      response,
-      body: body.replace(marker, "window.__spireGame=gameInstance;" + marker),
-    });
-  });
+  await exposeBattleGame(page, "__spireGame");
 }
 /** Show every pushed snapshot `by` floors higher (zone 2's look for 11–19, …). */
 async function raiseFloors(page: Page, by: number) {
