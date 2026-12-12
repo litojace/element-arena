@@ -77,11 +77,11 @@ export const HALO_OF: Record<GoldmendElement, HaloKind> = {
 export interface GoldmendLook {
   element: GoldmendElement;
   /**
-   * Where the halo floats: the height of its ring (final art units) and its
-   * half-width. A champion whose head ends in a tall tip (Duskveil's hood)
-   * wears it round the tip, `through` it.
+   * Where the halo is, for a head that ends in a tall tip (Duskveil's hood):
+   * the height of its ring (final art units) round the tip, and its
+   * half-width. Others wear it at the crown (goldmend-halo.ts).
    */
-  halo?: { y: number; r: number; through?: boolean };
+  halo?: { y: number; r: number };
 }
 
 /** First pass: three champions, one per head shape (ears, shell, hood). */
@@ -91,11 +91,11 @@ export const GOLDMEND_LOOK: Partial<Record<CharacterId, GoldmendLook>> = {
   },
   terradon: {
     element: "earth",
-    // Threaded on its porcelain sapling, as Duskveil's is on its hood's tip.
-    halo: { y: 36, r: 19, through: true },
+    // At the crown like the others: its porcelain sapling rises through the
+    // ring's middle, the far half behind it.
   },
   duskveil: {
     element: "shadow",
-    halo: { y: 16, r: 17, through: true },
+    halo: { y: 16, r: 17 },
   },
 };

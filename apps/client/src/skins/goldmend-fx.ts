@@ -9,7 +9,7 @@ import {
   type HaloKind,
 } from "./goldmend-look";
 import type { FxContext } from "./skin-fx";
-import { haloAnchor } from "./modern-goldmend";
+import { haloAnchor } from "./goldmend-halo";
 import { HEAD } from "./skin-art";
 
 /**
