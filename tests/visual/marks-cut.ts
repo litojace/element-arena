@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { expectClearance } from "./clearance";
 import { expectNoFontFallback } from "./font-fallback";
+import { STRIP_HEIGHT, marksClip } from "./marks-clip";
 
 /**
  * Vietnamese marks cut off by their box (owner, 4 Dec 2026: "CHẶNG KẾ TIẾP"
@@ -15,17 +16,19 @@ import { expectNoFontFallback } from "./font-fallback";
  * is, lifted (twice), lifted with those boxes' words made clear, and as it
  * is again (a strip that changes on its own, something moving such as the
  * Lobby fighter's canvas, is skipped). Ink in
- * the 7 px strip above a box that shows once lifted and goes once its
+ * the 7 px strip (STRIP_HEIGHT) above a box that shows once lifted and goes once its
  * words clear is what the cut took, unless it is on the edge of ink that
  * was there all along (a neighbour's letter, drawn a pixel aside). Five
- * screenshots a screen, however
- * many boxes (CI's renderer is slow). Returns "box: words" for each cut,
+ * screenshots a screen, however many boxes (CI's renderer is slow), each
+ * clipped to the one rectangle round every strip and the pixels judged
+ * next to it (`marksClip`): the rest of the screen is never looked at, so
+ * it isn't encoded, sent or decoded. Returns "box: words" for each cut,
  * and the pictures it judged.
  */
 export async function marksCut(
   page: Page,
 ): Promise<{ found: string[]; seen: string[] }> {
-  const strips = await page.evaluate(() => {
+  const strips = await page.evaluate((strip) => {
     const MARKED = /[ÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝàáâãèéêìíòóôõùúýĂăĐđĨĩŨũƠơƯưẠ-ỹ]/;
     const walker = document.createTreeWalker(
       document.body,
@@ -80,15 +83,19 @@ export async function marksCut(
       b.dataset.marksBox = "";
       out.push({
         x,
-        y: Math.round(r.top) - 7,
+        y: Math.round(r.top) - strip,
         w,
         box: [r.left, r.top, r.right, r.bottom],
         words: `${b.tagName.toLowerCase()}.${String(b.className).trim().replace(/\s+/g, ".")}: ${(b.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 40)}`,
       });
     }
     return out;
-  });
+  }, STRIP_HEIGHT);
   if (!strips.length) return { found: [], seen: [] };
+  const clip = marksClip(
+    strips,
+    await page.evaluate(() => ({ width: innerWidth, height: innerHeight })),
+  );
   const lifted = "[data-marks-lift]";
   const clear = `:root[data-marks-clear] ${lifted}`;
   const style = await page.addStyleTag({
@@ -96,7 +103,9 @@ export async function marksCut(
       ${clear}, ${clear} *, ${clear}::before, ${clear}::after, ${clear} *::before, ${clear} *::after { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; }`,
   });
   const shot = async () =>
-    (await page.screenshot({ animations: "disabled" })).toString("base64");
+    (await page.screenshot({ animations: "disabled", clip })).toString(
+      "base64",
+    );
   const lift = (on: boolean) =>
     page.evaluate((on) => {
       for (const e of document.querySelectorAll<HTMLElement>(
@@ -121,7 +130,7 @@ export async function marksCut(
   );
   await style.evaluate((e) => e.remove());
   return page.evaluate(
-    async ({ shots, strips }) => {
+    async ({ shots, strips, clip, strip }) => {
       const pixels = async (src: string) => {
         const img = new Image();
         img.src = `data:image/png;base64,${src}`;
@@ -135,7 +144,8 @@ export async function marksCut(
           canvas: c,
           data: g.getImageData(0, 0, c.width, c.height).data,
           w: c.width,
-          scale: img.width / innerWidth,
+          h: c.height,
+          scale: img.width / clip.width,
         };
       };
       const [cut, inked, inkedAgain, cleared, cutAgain] = await Promise.all(
@@ -155,6 +165,14 @@ export async function marksCut(
           Math.abs(p[i + 2] - q[j + 2]),
         ) > 64;
       const k = cut.scale;
+      // Screen pixels (at its scale) to the clipped pictures' index, or -1
+      // outside them.
+      const [ox, oy] = [Math.round(clip.x * k), Math.round(clip.y * k)];
+      const at = (x: number, y: number) => {
+        const [cx, cy] = [x - ox, y - oy];
+        if (cx < 0 || cy < 0 || cx >= cut.w || cy >= cut.h) return -1;
+        return (cy * cut.w + cx) * 4;
+      };
       const found: string[] = [];
       const seen: string[] = [];
       // A box's own words, shown all along (ink that clearing the words
@@ -175,9 +193,8 @@ export async function marksCut(
         for (let dy = -reach; dy <= reach; dy++)
           for (let dx = -reach; dx <= reach; dx++) {
             const [nx, ny] = [x + dx, y + dy];
-            if (nx < 0 || ny < 0 || nx >= cut.w) continue;
-            const j = (ny * cut.w + nx) * 4;
-            if (j >= cut.data.length) continue;
+            const j = at(nx, ny);
+            if (j < 0) continue;
             if (shown(j) && inOther(nx, ny, own)) return true;
           }
         return false;
@@ -191,13 +208,12 @@ export async function marksCut(
       // #1050), which changes only pixels on that letter's edge. A mark
       // the cut took shows over what was flat.
       const onEdge = (x: number, y: number) => {
-        const i = (y * cut.w + x) * 4;
+        const i = at(x, y);
         for (let dy = -1; dy <= 1; dy++)
           for (let dx = -1; dx <= 1; dx++) {
             const [nx, ny] = [x + dx, y + dy];
-            if (nx < 0 || ny < 0 || nx >= cut.w) continue;
-            const j = (ny * cut.w + nx) * 4;
-            if (j >= cut.data.length) continue;
+            const j = at(nx, ny);
+            if (j < 0) continue;
             if (apart(cut.data, cut.data.subarray(j, j + 4), i, 0)) return true;
           }
         return false;
@@ -208,11 +224,11 @@ export async function marksCut(
         const [x0, x1] = [Math.round(s.x * k), Math.round((s.x + s.w) * k)];
         const [y0, y1] = [
           Math.round(Math.max(0, s.y) * k),
-          Math.round((s.y + 7) * k),
+          Math.round((s.y + strip) * k),
         ];
         for (let y = y0; y < y1; y++)
           for (let x = x0; x < x1; x++) {
-            const i = (y * cut.w + x) * 4;
+            const i = at(x, y);
             if (
               apart(cut.data, cutAgain.data, i) ||
               apart(inked.data, inkedAgain.data, i)
@@ -233,7 +249,7 @@ export async function marksCut(
               ink++;
           }
         if (moving || ink < 2 * k * k) continue;
-        found.push(`${s.words} (${ink} px of ink over ${s.w}x7)`);
+        found.push(`${s.words} (${ink} px of ink over ${s.w}x${strip})`);
         seen.push(
           [cut, inked, cleared]
             .map(({ canvas }) => {
@@ -245,8 +261,8 @@ export async function marksCut(
                 .getContext("2d")!
                 .drawImage(
                   canvas,
-                  x0 - 4,
-                  y0 - 4,
+                  x0 - 4 - ox,
+                  y0 - 4 - oy,
                   out.width,
                   out.height,
                   0,
@@ -261,7 +277,12 @@ export async function marksCut(
       }
       return { found, seen };
     },
-    { shots: [cut, inked, inkedAgain, cleared, cutAgain], strips },
+    {
+      shots: [cut, inked, inkedAgain, cleared, cutAgain],
+      strips,
+      clip,
+      strip: STRIP_HEIGHT,
+    },
   );
 }
 
