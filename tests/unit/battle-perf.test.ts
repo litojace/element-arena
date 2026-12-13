@@ -217,6 +217,29 @@ describe("the report's detail", () => {
   });
 });
 
+describe("late echoes from the meter", () => {
+  it("counts them, of skills, the longest wait, and goes in the report", async () => {
+    const { NetMeter } = await import("../../apps/client/src/battle-perf");
+    const m = new NetMeter();
+    expect(m.summary().lateEchoes).toBeUndefined();
+    m.lateEcho(420, true);
+    m.lateEcho(910.6, false);
+    m.lateEcho(Number.NaN, true);
+    const s = m.summary();
+    expect([s.lateEchoes, s.lateEchoSkill, s.lateEchoMax]).toEqual([2, 1, 911]);
+    const report = {
+      ...new BattlePerfMeter().summary(),
+      ...s,
+      quality: "high" as const,
+      setting: "auto" as const,
+      density: 1.5,
+    };
+    expect(battlePerfSchema.safeParse(report).error?.issues ?? []).toEqual([]);
+    m.reset();
+    expect(m.summary().lateEchoes).toBeUndefined();
+  });
+});
+
 describe("late echoes in the report", () => {
   // The schema takes the late-echo counts before any client sends them
   // (the server ships first: a .strict() schema drops a whole report with

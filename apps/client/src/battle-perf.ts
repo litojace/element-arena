@@ -357,6 +357,13 @@ export interface NetSummary {
   confirmP50: number;
   confirmP95?: number;
   confirmP99?: number;
+  /**
+   * Predicted casts whose echo came after the window and so played again:
+   * of every action, of skills, and the longest wait (ms). Only when some.
+   */
+  lateEchoes?: number;
+  lateEchoSkill?: number;
+  lateEchoMax?: number;
   /** DOM action event to the emit carrying it (ms); excludes RTT/confirm. */
   pressSamples?: number;
   pressToSendP50?: number;
@@ -485,6 +492,7 @@ export class NetMeter {
   private causes = { hit: 0, status: 0, move: 0, other: 0 };
   private gaps2: number[] = [];
   private waits: number[] = [];
+  private late = { all: 0, skill: 0, max: 0 };
   private lastSnap: number | undefined;
   private liveMs = 0;
   private holdCount = 0;
@@ -618,6 +626,13 @@ export class NetMeter {
   confirmed(ms: number) {
     if (Number.isFinite(ms) && ms >= 0) this.push(this.waits, ms);
   }
+  /** A predicted cast's echo came `ms` after the press, past the window. */
+  lateEcho(ms: number, skill: boolean) {
+    if (!Number.isFinite(ms) || ms < 0) return;
+    this.late.all++;
+    if (skill) this.late.skill++;
+    this.late.max = Math.max(this.late.max, ms);
+  }
   summary(): NetSummary {
     const q = (v: number[], f: number) => {
       if (!v.length) return 0;
@@ -652,6 +667,13 @@ export class NetMeter {
       confirmP50: q(this.waits, 0.5),
       ...(this.waits.length
         ? { confirmP95: q(this.waits, 0.95), confirmP99: q(this.waits, 0.99) }
+        : {}),
+      ...(this.late.all
+        ? {
+            lateEchoes: this.late.all,
+            lateEchoSkill: this.late.skill,
+            lateEchoMax: Math.round(this.late.max),
+          }
         : {}),
       ...(this.presses.length
         ? {
@@ -702,6 +724,7 @@ export class NetMeter {
     this.gaps = [];
     this.fixes = [];
     this.waits = [];
+    this.late = { all: 0, skill: 0, max: 0 };
     this.causes = { hit: 0, status: 0, move: 0, other: 0 };
     this.gaps2 = [];
     this.frames = [];
