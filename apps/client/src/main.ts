@@ -452,6 +452,11 @@ import "./screens/friends-view";
 import "./party-sheet";
 import { refreshDenPicker } from "./lobby-den-picker";
 import { applyUiTheme } from "./ui-theme";
+// The modules that moved out of main.ts last (the battle HUD, the match
+// results, then the hub): their imports are main.ts's own, above, and the
+// modules only they use stay above as bare imports, so every module, and the
+// stylesheet it brings, loads in the order it did before they moved (a
+// later stylesheet wins the cascade; tests/unit/css-order.test.ts).
 import { bindBattleHud, renderBattle } from "./battle/battle-hud";
 import {
   bindMatchResults,
@@ -463,8 +468,6 @@ import {
   reportMatch,
   revealWon,
 } from "./results/match-results";
-// The hub (lobby/hub.ts) last: its imports are main.ts's own, above, so every
-// module, and the stylesheet it brings, still loads in the order it always did.
 import {
   bindHub,
   denHooks,
