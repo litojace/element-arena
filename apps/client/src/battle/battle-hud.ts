@@ -130,7 +130,7 @@ export function bindBattleHud(deps: Deps) {
     hudTitle,
     accountsUI,
   } = deps);
-  bindMatchOverlays(deps);
+  bindMatchOverlays(deps, renderBattle);
 }
 
 /** Last known "ultimate ready" state, for the ready sound. */

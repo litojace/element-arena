@@ -58,7 +58,6 @@ import { avatar, elementName } from "../ui/components";
 import { arenaLoading, arenaProgress } from "./battle-renderer";
 import { resultSerial } from "./battle-state";
 import type { BattleHudDeps as Deps } from "../main";
-import { renderBattle } from "./battle-hud";
 
 /*
  * The match's overlays (docs/code-health-plan.md, step C5): what covers the
@@ -71,7 +70,10 @@ import { renderBattle } from "./battle-hud";
  * under the names it always used.
  */
 
-// main.ts's part, bound once through bindBattleHud.
+// main.ts's part, bound once through bindBattleHud, and renderBattle
+// itself (battle-hud.ts hands it over, so the two files never import
+// each other): the Reveal draws itself again once its pictures decode.
+let renderBattle!: () => void;
 let $!: Deps["$"],
   escape!: Deps["escape"],
   touch!: Deps["touch"],
@@ -104,7 +106,8 @@ let $!: Deps["$"],
   chaseMatchXp!: Deps["chaseMatchXp"],
   showFighterPicker!: Deps["showFighterPicker"],
   accountsUI!: Deps["accountsUI"];
-export function bindMatchOverlays(deps: Deps) {
+export function bindMatchOverlays(deps: Deps, redraw: () => void) {
+  renderBattle = redraw;
   ({
     $,
     escape,
