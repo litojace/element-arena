@@ -230,14 +230,30 @@ import {
 } from "./plaza-surround-art";
 import { canvasBody, canvasDisplay } from "../canvas-fonts";
 import { canvas2d } from "../app/canvas2d";
+import type { PlazaScreenOptions } from "./plaza-screen";
 
-const esc = (s) =>
+/** A point on the Plaza, in world pixels. */
+type Pt = { x: number; y: number };
+/** A stretch of stone path already laid (the cobbles skip it). */
+interface PavedSegment {
+  a: Pt;
+  b: Pt;
+  w: number;
+}
+
+const esc = (s: unknown) =>
   String(s).replace(
     /[&<>"']/g,
     (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ],
+      (
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        }) as Record<string, string>
+      )[c],
   );
 const EMOTE_KEYS = PLAZA_EMOTES;
 /** Each Plaza emote's quick-chat id (chat.ts). */
@@ -315,7 +331,7 @@ const PLAZA_HTML = `<div class="pz" id="pz">
   </div>
 </div>`;
 
-export function openPlaza(options) {
+export function openPlaza(options: PlazaScreenOptions) {
   const layer = document.createElement("div");
   layer.className = "plaza-layer";
   layer.tabIndex = -1;
@@ -324,14 +340,15 @@ export function openPlaza(options) {
   // Each hub scene (Lobby, Plaza) fades in as you switch to it.
   fadeIn([layer], 260);
   const screen = layer;
-  const $ = (id) => layer.querySelector(`#${id}`);
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
+    layer.querySelector<T>(`#${id}`);
   /**
    * An element the Plaza's own markup always has, where the code uses it
    * straight away: a clear error naming it if it is missing (it used to be
    * a TypeError at its first use). Lookups that allow for absence keep $().
    */
-  const need = (id) => {
-    const found = $(id);
+  const need = <T extends HTMLElement = HTMLElement>(id: string): T => {
+    const found = $<T>(id);
     if (!found) throw new Error(`the Plaza has no #${id}`);
     return found;
   };
@@ -362,13 +379,14 @@ export function openPlaza(options) {
       return true;
     }
   })();
-  const pzToast = (m) => options.toast(m);
+  const pzToast = (m: string) => options.toast(m);
   // Signs' words (painted once; the board and the gantry repaint often).
   const TOP_DASH = t("plaza.sign.topDash"),
     THIS_WEEK = t("plaza.sign.thisWeek"),
     LAP = t("plaza.lap.lap");
-  const lapBest = (best) => t("plaza.lap.best", { time: best.toFixed(2) });
-  const lapRun = (run) =>
+  const lapBest = (best: number) =>
+    t("plaza.lap.best", { time: best.toFixed(2) });
+  const lapRun = (run: { lap: number; t: number }) =>
     t("plaza.lap.run", {
       n: run.lap,
       max: PLAZA_LAP_RUN.laps,
@@ -402,9 +420,9 @@ export function openPlaza(options) {
   const ell = trackPolar,
     trackPt = trackPoint,
     clear = plazaClear;
-  const inRunway = (p) => onRunway(p.x, p.y);
+  const inRunway = (p: Pt) => onRunway(p.x, p.y);
 
-  const cv = need("pz-cv"),
+  const cv = need<HTMLCanvasElement>("pz-cv"),
     ctx = canvas2d(cv, "the Plaza");
   let NW = 1280,
     NH = 800,
@@ -419,7 +437,8 @@ export function openPlaza(options) {
     T = 0;
   let seed = 7;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const pick = <T>(a: readonly T[]): T =>
+    a[Math.floor(Math.random() * a.length)];
 
   /* ---------- scenery sprites (positions from the shared layout) ---------- */
   // Houses sized to the fighters: a door about as tall as one (PLAZA_SCALE).
@@ -449,15 +468,15 @@ export function openPlaza(options) {
     spr: GFX.rock(b.seed, b.size),
   }));
   const LAMPS = PLAZA_LAMPS,
-    BEDS = [],
+    BEDS: never[] = [],
     BENCHES = PLAZA_BENCHES,
     FLOOD = PLAZA_FLOODLIGHTS;
 
   /* ---------- background prerender ---------- */
   const bg = document.createElement("canvas");
   /** Cancels the hidden Plaza's pending ground release (hide/show). */
-  let idleRelease;
-  const requestIdle = (run) => {
+  let idleRelease: (() => void) | undefined;
+  const requestIdle = (run: () => void) => {
     if (typeof requestIdleCallback === "function") {
       const id = requestIdleCallback(run, { timeout: 3000 });
       return () => cancelIdleCallback(id);
@@ -473,8 +492,8 @@ export function openPlaza(options) {
    */
   /** The stage front's bulbs (none across the catwalk's mouth) and the
    * catwalk's (starting below the stage's front band and its steps). */
-  const STAGE_BULBS = [],
-    WALK_BULBS = [];
+  const STAGE_BULBS: [number, number][] = [],
+    WALK_BULBS: [number, number][] = [];
   for (let x = STAGE.x0 + 14; x < STAGE.x1; x += 26)
     if (x < WALK.x0 - 8 || x > WALK.x1 + 8) STAGE_BULBS.push([x, STAGE.y1 + 9]);
   // (The first pair sits level with the stage front's bulbs, filling the
@@ -533,7 +552,7 @@ export function openPlaza(options) {
     // meet they run into each other instead of one's edge lying on another.
     // One stroke over every path at a width: the canvas paints their union,
     // so overlapping paths don't darken or edge each other where they meet.
-    const strokeAll = (extra, style) => {
+    const strokeAll = (extra: number, style: string) => {
       g.lineCap = "round";
       g.lineJoin = "round";
       for (const w of new Set(PLAZA_PATHS.map((p) => p.w))) {
@@ -547,7 +566,7 @@ export function openPlaza(options) {
       }
     };
     // Landings (where paths arrive) are part of the same bed and sand.
-    const landings = (grow, style) => {
+    const landings = (grow: number, style: string) => {
       g.fillStyle = style;
       g.beginPath();
       for (const l of PLAZA_LANDINGS) {
@@ -562,7 +581,7 @@ export function openPlaza(options) {
     landings(3, "#d9c9a3");
     // Grit in the sand: the joints between the stones show it.
     {
-      const onSand = (x, y) => plazaPathGap(x, y).gap < -2;
+      const onSand = (x: number, y: number) => plazaPathGap(x, y).gap < -2;
       for (const { pts, w } of PLAZA_PATHS) {
         const xs = pts.map((p) => p[0]),
           ys = pts.map((p) => p[1]),
@@ -575,9 +594,9 @@ export function openPlaza(options) {
     }
     // A worn stone (plaza-ground-art.ts). Stones lie wider than tall
     // whichever way the path runs: the ground is seen at a slant.
-    const cobble = (x, y) => pathCobble(g, rnd, x, y);
+    const cobble = (x: number, y: number) => pathCobble(g, rnd, x, y);
     // A landing's stones first, in rows; the paths' stones stop at its edge.
-    const inLanding = (x, y, inset) =>
+    const inLanding = (x: number, y: number, inset: number) =>
       PLAZA_LANDINGS.some(
         (l) =>
           ((x - l.x) / (l.rx - inset)) ** 2 +
@@ -596,12 +615,12 @@ export function openPlaza(options) {
             cobble(sx, sy);
         }
     /** Segments already paved: a stone that would land on one is left out. */
-    const paved = [];
-    const onPaved = (x, y) =>
+    const paved: PavedSegment[] = [];
+    const onPaved = (x: number, y: number) =>
       inLanding(x, y, 2) ||
       paved.some((s) => segmentDistance(x, y, s.a, s.b) < s.w / 2 - 10);
     for (const { pts, w } of PLAZA_PATHS) {
-      const mine = [];
+      const mine: PavedSegment[] = [];
       for (let i = 0; i < pts.length - 1; i++) {
         const [x0, y0] = pts[i],
           [x1, y1] = pts[i + 1],
@@ -638,7 +657,7 @@ export function openPlaza(options) {
     // Grass grown up to the paths' edges, leaning over the sand (not where
     // a path meets another, the square or a landing).
     {
-      const edgeAt = (x, y) => {
+      const edgeAt = (x: number, y: number) => {
         const gap = plazaPathGap(x, y).gap;
         return (
           gap > -7 &&
@@ -687,7 +706,7 @@ export function openPlaza(options) {
           c = edge
             ? GFX.mix("#d2c2a2", "#c4b391", rnd() * 0.6)
             : tones[Math.floor(rnd() * tones.length)];
-        const paver = (i0, i1) => {
+        const paver = (i0: number, i1: number) => {
           g.beginPath();
           g.arc(0, 0, r1 - i1, a0 + 0.008, a1 - 0.008);
           g.arc(0, 0, r0 + i0, a1 - 0.008, a0 + 0.008, true);
@@ -1138,7 +1157,7 @@ export function openPlaza(options) {
       g.beginPath();
       g.arc(0, 0, 80, 0, 7);
       g.stroke();
-      const star = (r0, r1) => {
+      const star = (r0: number, r1: number) => {
         g.beginPath();
         for (let i = 0; i < 10; i++) {
           const a = -Math.PI / 2 + (i * Math.PI) / 5,
@@ -1193,7 +1212,7 @@ export function openPlaza(options) {
     // Bulbs: warm white along the stage's front, pink down the catwalk.
     // The two rows used to meet where the catwalk joins the stage, white
     // and pink mixed (STAGE_BULBS, WALK_BULBS keep them apart).
-    const bulb = (x, y, r, c) => {
+    const bulb = (x: number, y: number, r: number, c: string) => {
       g.fillStyle = "#15102a";
       g.beginPath();
       g.arc(x, y + 0.6, r + 1.6, 0, 7);
