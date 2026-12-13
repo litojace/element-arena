@@ -9,6 +9,7 @@ import {
   skipTour,
   snap,
   startPractice,
+  waitHubCoverGone,
 } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import tree, {
@@ -747,8 +748,7 @@ test("the den moves whenever it can be seen: under every sheet, panel and dialog
   };
   /** The cover between the Lobby and the Plaza is down: the scene is whole
    * on screen (hub-cover.ts; it stays up to 12 s on a slow machine). */
-  const coverDown = () =>
-    expect(page.locator("#hub-cover")).toBeHidden({ timeout: 30_000 });
+  const coverDown = () => waitHubCoverGone(page);
   await expect.poll(running).toBeGreaterThan(0);
   const pieces = await running();
 

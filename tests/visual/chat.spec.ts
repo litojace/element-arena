@@ -6,6 +6,7 @@ import {
   pickRoomMode,
   createRoom,
   inside,
+  waitHubCoverGone,
 } from "./helpers";
 
 /**
@@ -63,7 +64,7 @@ async function scene(page: Page, name: string) {
         .click(),
     name,
   );
-  await expect(page.locator("#hub-cover")).toBeHidden({ timeout: 30_000 });
+  await waitHubCoverGone(page);
 }
 async function checkButton(page: Page, card: string) {
   await expect(page.locator("#chat-button")).toBeVisible();
