@@ -22,13 +22,16 @@ import {
 } from "./battle-perf";
 import { syncPerfHud } from "./perf-hud";
 import { setHudHidden } from "./hud-dom";
+import "./round-label";
 import { RoomInvites } from "./room-invites";
 import { AnnouncementBanner } from "./announcements";
 import { moveTo, newAddress } from "./domain-move";
+import "./server-clock";
 import { PvpSpectator } from "./pvp-spectator";
 import { predictFighter, stepRaidCarry } from "./predict-fighter";
 import { startPingBadge } from "./ping-badge";
 import { TargetLock } from "./target-lock";
+import "./touch-aim";
 import { CastPredictor } from "./cast-prediction";
 import { isIOSDevice } from "./render-budget";
 import {
@@ -147,7 +150,6 @@ import {
 } from "./battle/battle-state";
 import { arenaClock } from "./battle/scene-draw";
 import { bindArenaScene, scene, type PlateBox } from "./battle/arena-scene";
-import { bindBattleHud, renderBattle } from "./battle/battle-hud";
 import {
   acceptParty,
   askToJoinParty,
@@ -167,16 +169,6 @@ import {
   stopWatching,
   watchRoom,
 } from "./party/party";
-import {
-  bindMatchResults,
-  chaseMatchXp,
-  loadMastery,
-  markMatchStart,
-  matchCoins,
-  matchRecords,
-  reportMatch,
-  revealWon,
-} from "./results/match-results";
 import {
   arenaWait,
   battleLoadMarks,
@@ -356,6 +348,7 @@ import "./boss-frames.css";
 import "./signature-frames.css";
 import "./mobile-panels.css";
 import "./match-badge.css";
+import "./orientation";
 import { wireRotateGate } from "./rotate-gate";
 import { watchRotation } from "./orientation-settle";
 import { watchNotchInsets } from "./notch-insets";
@@ -366,8 +359,10 @@ import { askConfirm, openHubPanelNow, PANEL_EVENT } from "./ui/hub-panel";
 import { photoIdOf } from "../../../packages/shared/src/avatars";
 import { createGuide } from "./getting-started-screen";
 import { openFillSearch, openQuickSearch } from "./quick-match";
+import "./bot-ladder";
 import { createCoach } from "./battle-coach";
 import { playerLevel } from "../../../packages/shared/src/journey";
+import "./adventure-ui";
 import { openRoster, type RosterScreen } from "./screens/roster";
 import "./reward-reveal";
 import {
@@ -397,6 +392,8 @@ import { lockScrollWhileOpen, setScrollLock } from "./scroll-lock";
 import { watchMenuMotion } from "./menu-motion";
 import { masteryTier } from "../../../packages/shared/src/accounts";
 import { recapMarkup, standingsMarkup } from "./match-recap";
+import "./result-rewards";
+import "./ui/components";
 import {
   partyRoomSchema,
   inviteWithdrawnSchema,
@@ -404,6 +401,7 @@ import {
   partyKickedSchema,
 } from "../../../packages/shared/src/accounts";
 import { masteryMatches, setWornLook, setWornSkins } from "./fighter-selection";
+import "./share-card";
 import "./plaza/plaza-screen";
 import "./plaza/plaza.css";
 import {
@@ -444,16 +442,32 @@ import "./chat/chat.css";
 import "./ui/aero.css";
 import "./ui/light-effects.css";
 import { syncUiEffects } from "./ui/ui-effects";
+import "./practice-meter";
 import { loadPracticePrefs } from "./practice-panel";
 import "./ui/phone-fit.css";
 import "./settings-screen.css";
 import { fighterPickerMarkup } from "./fighter-picker";
 import "./result-extras.css";
+import "./screens/friends-view";
 import "./party-sheet";
 import { refreshDenPicker } from "./lobby-den-picker";
 import { applyUiTheme } from "./ui-theme";
-// The hub (lobby/hub.ts) last: its imports are main.ts's own, above, so every
-// module, and the stylesheet it brings, still loads in the order it always did.
+// The modules that moved out of main.ts last (the battle HUD, the match
+// results, then the hub): their imports are main.ts's own, above, and the
+// modules only they use stay above as bare imports, so every module, and the
+// stylesheet it brings, loads in the order it did before they moved (a
+// later stylesheet wins the cascade; tests/unit/css-order.test.ts).
+import { bindBattleHud, renderBattle } from "./battle/battle-hud";
+import {
+  bindMatchResults,
+  chaseMatchXp,
+  loadMastery,
+  markMatchStart,
+  matchCoins,
+  matchRecords,
+  reportMatch,
+  revealWon,
+} from "./results/match-results";
 import {
   bindHub,
   denHooks,
