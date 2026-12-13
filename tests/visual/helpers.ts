@@ -122,6 +122,32 @@ export async function openLobby(page: Page) {
 }
 
 /** The hub's Plaza tab (the harness runs the real PlazaWorld in the page). */
+/**
+ * The cover between the Lobby and the Plaza (hub-cover.ts) no longer holds
+ * or hides anything: down, or leaving with its fade played out. A leaving
+ * cover lets taps through (`.is-leaving`, pointer-events: none) and fades
+ * on the CSS clock; a timer then hides it. That timer runs on the page's
+ * clock, which a spec that installs Playwright's (page.clock.install)
+ * fakes: on a slow runner its fake time moves one Plaza frame at a time,
+ * and the cover stood faded out but not hidden for the whole 30 s (main's
+ * full runs 48948122242, 49074331921 and 49093859188, twice). Only the
+ * scene being whole starts the fade, so it is the ready signal.
+ */
+export async function waitHubCoverGone(page: Page) {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const cover = document.getElementById("hub-cover");
+          if (!cover || cover.hidden) return "gone";
+          if (!cover.classList.contains("is-leaving")) return "up";
+          return getComputedStyle(cover).opacity === "0" ? "gone" : "fading";
+        }),
+      { timeout: 30_000, message: "the Lobby–Plaza cover never went" },
+    )
+    .toBe("gone");
+}
+
 export async function openPlaza(page: Page, { giftHint = false } = {}) {
   const errors = await openLobby(page);
   await page.evaluate((giftHint) => {
@@ -136,7 +162,7 @@ export async function openPlaza(page: Page, { giftHint = false } = {}) {
     .toBe(1);
   // The loading cover (hub-cover.ts) holds taps until the Plaza is whole:
   // wait for it to go, or a tap lands on the cover, not the scene.
-  await expect(page.locator("#hub-cover")).toBeHidden({ timeout: 30_000 });
+  await waitHubCoverGone(page);
   // Midday, whatever the clock says (night lighting is slow on a CPU renderer).
   await page.evaluate(() => (window as any).__plaza.setTod(0.42));
   return errors;
