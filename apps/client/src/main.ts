@@ -153,7 +153,6 @@ import {
   reducedMotion,
   setLastPing,
   setFriendIds,
-  setMasteryCounts,
 } from "./app/app-state";
 import {
   badgeClear,
@@ -164,15 +163,25 @@ import {
   setRaidControlSides,
   setUsingPad,
   usingPad,
-  nextResultSerial,
   practiceEx,
-  resultSerial,
   setPracticeEx,
   setSoloBriefing,
 } from "./battle/battle-state";
 import { arenaClock } from "./battle/scene-draw";
 import { bindArenaScene, scene, type PlateBox } from "./battle/arena-scene";
 import { bindBattleHud, renderBattle } from "./battle/battle-hud";
+import {
+  bindMatchResults,
+  chaseMatchXp,
+  loadMastery,
+  markMatchStart,
+  matchCoins,
+  matchesFinished,
+  matchRecords,
+  myRating,
+  reportMatch,
+  revealWon,
+} from "./results/match-results";
 import {
   arenaWait,
   battleLoadMarks,
@@ -333,7 +342,7 @@ import {
   ShotTimeline,
   ImpactPrediction,
 } from "./networking/timeline-lead";
-import { rankChip, rankChipKey, rankNews } from "./rank-chip";
+import { rankChip } from "./rank-chip";
 import {
   AccountUI,
   forgetKeptSession,
@@ -384,7 +393,6 @@ import {
 } from "./quick-match";
 import { createCoach } from "./battle-coach";
 import { playerLevel } from "../../../packages/shared/src/journey";
-import { xpAward } from "./adventure-ui";
 import { openRoster, type RosterScreen } from "./screens/roster";
 import { showRewardReveal } from "./reward-reveal";
 import {
@@ -412,15 +420,9 @@ import {
 import { captureInvite, clearInvite, pendingInvite } from "./invite";
 import { lockScrollWhileOpen, setScrollLock } from "./scroll-lock";
 import { watchMenuMotion } from "./menu-motion";
+import { masteryTier } from "../../../packages/shared/src/accounts";
+import { recapMarkup, standingsMarkup } from "./match-recap";
 import {
-  masteryTier,
-  progressSchema,
-  type Rating,
-} from "../../../packages/shared/src/accounts";
-import { recapMarkup, standingsMarkup, type RecordState } from "./match-recap";
-import { wonReveal } from "./result-rewards";
-import {
-  matchReportReplySchema,
   partyRoomSchema,
   partyStateSchema,
   inviteWithdrawnSchema,
@@ -428,12 +430,7 @@ import {
   partyKickedSchema,
   type PartyState,
 } from "../../../packages/shared/src/accounts";
-import {
-  masteryMatches,
-  setMastery,
-  setWornLook,
-  setWornSkins,
-} from "./fighter-selection";
+import { masteryMatches, setWornLook, setWornSkins } from "./fighter-selection";
 import type { PlazaScreen } from "./plaza/plaza-screen";
 import "./plaza/plaza.css";
 import type { PlazaProgress } from "../../../packages/shared/src/plaza";
@@ -5065,66 +5062,6 @@ const coach = createCoach({
     rounds: roundsNeeded(state?.mutators, state?.introRounds),
   }),
 });
-/**
- * Your coins as a match began, to show what it paid on the result sheet
- * (result-rewards.ts): the balance moves once the server has saved the
- * match, its missions and any level it reached.
- */
-let coinsAtStart: { key: string; balance: number } | undefined;
-let resultShowing = false;
-/**
- * Cosmetics a result reached (a level milestone, a season tier's piece)
- * are handed over on the reward reveal, once per result (result-rewards.ts
- * wonReveal, reward-reveal.ts): the key of the result already shown.
- */
-let revealedFor = "";
-function revealWon(champion: CharacterId) {
-  if (!state?.matchId || state.arcade || !accountsUI.account) return;
-  const key = `${state.code}:${resultSerial}`;
-  if (revealedFor === key) return;
-  const journey = accountsUI.economy?.journey;
-  const award = xpAward(journey, `match:${state.matchId}`);
-  // The XP isn't saved yet: a later drawing of the sheet tries again.
-  if (!journey || !award) return;
-  revealedFor = key;
-  const items = wonReveal(journey, award);
-  // Let the result sheet land first, as after a raid clear.
-  if (items.length)
-    setTimeout(
-      () =>
-        void showRewardReveal(items, champion, document.body, (r) =>
-          accountsUI.wearLook(r.slot as RaidSlot, r.id),
-        ),
-      1800,
-    );
-}
-function markMatchStart() {
-  if (!state || !myId) return;
-  const finished = state.phase === "finished";
-  if (finished && !resultShowing) nextResultSerial();
-  resultShowing = finished;
-  // Once per match, while it is being played (a rematch is a new one).
-  const balance = accountsUI.economy?.balance,
-    key = `${state.code}:${resultSerial}`;
-  if (
-    !finished &&
-    state.phase !== "lobby" &&
-    balance !== undefined &&
-    coinsAtStart?.key !== key
-  )
-    coinsAtStart = { key, balance };
-}
-/** Coins the match just finished in this room has paid (undefined: not known). */
-function matchCoins() {
-  const balance = accountsUI.economy?.balance;
-  if (
-    !state ||
-    balance === undefined ||
-    coinsAtStart?.key !== `${state.code}:${resultSerial - 1}`
-  )
-    return undefined;
-  return Math.max(0, balance - coinsAtStart.balance);
-}
 /** The room the coach was last decided for (once per room). */
 let coachRoom = "";
 /**
@@ -5431,176 +5368,6 @@ function syncFlair(me: Fighter) {
   if ((me.flair ?? null) === tier || flairSent === key) return;
   flairSent = key;
   void request("flair", { tier });
-}
-/** Fighter mastery badges on the roster: matches you've played with each. */
-let masteryFor = "";
-/** Matches this account has finished (undefined until its records load). */
-let matchesFinished: number | undefined;
-/**
- * Your rating and rank, for the Lobby's rank chip (rank-chip.ts): from your
- * records, then from each match's report.
- */
-let myRating: Rating | undefined;
-/**
- * The match your records were last read for; masteryCounts (app-state.ts)
- * is the one they now count (the result's mastery tile shows the count
- * with that match in it).
- */
-let masteryWaits: string | undefined;
-function loadMastery(force = false) {
-  const id = accountsUI?.account?.id ?? "";
-  if (!id) {
-    if (masteryFor) setMastery({});
-    masteryFor = "";
-    matchesFinished = undefined;
-    myRating = undefined;
-    return;
-  }
-  if (id === masteryFor && !force) return;
-  // First load for this account: mention any waiting friend requests.
-  if (id !== masteryFor) matchesFinished = undefined;
-  if (id !== masteryFor) myRating = undefined;
-  if (id !== masteryFor)
-    void accountsUI.checkFriendRequests().then((list) => {
-      if (list) setFriendIds(new Set(list.friends.map((f) => f.id)));
-    });
-  masteryFor = id;
-  const waited = masteryWaits;
-  void accountsUI
-    .api("/api/progress")
-    .then((value) => {
-      const progress = progressSchema.parse(value);
-      setMastery(progress.fighters);
-      if (waited) setMasteryCounts(waited);
-      // A new player's short first matches (INTRO_ROUNDS): the Lobby says so.
-      const rankMoved =
-        rankChipKey(rankChip(progress.rating, false)) !==
-        rankChipKey(rankChip(myRating, false));
-      myRating = progress.rating;
-      if (matchesFinished !== progress.matches || rankMoved) {
-        matchesFinished = progress.matches;
-        syncLobby(!!lobby);
-      }
-      rosterScreen?.refresh();
-      const me = state?.players.find((p) => p.id === myId);
-      if (me && state?.phase === "lobby") syncFlair(me);
-      if (!state || state.phase === "lobby") {
-        setScreen("");
-        renderMenu();
-      } else if (state.phase === "finished") renderBattle();
-    })
-    .catch(() => {
-      // Records not set up yet (migration 004): no badges.
-    });
-}
-/** Records for finished matches, by match id (reported once each). */
-const matchRecords = new Map<string, RecordState>();
-/**
- * Save a finished match to your records. A match counts once every player's
- * game has saved it, so if ours was first, check again shortly.
- */
-/**
- * Ask the server that ran the match to file it. Over the game connection
- * first: during a deploy it stays with that server until the results are
- * left, while HTTP already reaches the new one, which never saw the match
- * ("Couldn't save this match to your records", 25 Nov 2026). HTTP is the
- * fallback (not connected, or a server without the event).
- */
-/**
- * The result's XP, asked for again while it says "Updating your XP…" after
- * the server saved the match. Its only word was one "economy-changed", and
- * a game that wasn't connected at that moment (an iPhone back from the
- * background on a new connection) never heard it: the line stayed for good
- * (owner, 10 Dec 2026). Asked a few times, further apart, then left.
- */
-const XP_CHASE_MS = [1500, 4000, 8000, 15000, 30000];
-let xpChase: { match: string; tries: number } | undefined;
-function xpWaiting(s: Snapshot | undefined, match: string) {
-  const journey = accountsUI.economy?.journey;
-  return (
-    !!s &&
-    !!accountsUI.account &&
-    !!journey &&
-    s.phase === "finished" &&
-    s.matchId === match &&
-    s.activityStatus === "saved" &&
-    (s.activityEligible?.includes(myId) ?? true) &&
-    !xpAward(journey, `match:${match}`)
-  );
-}
-function chaseMatchXp() {
-  const match = state?.matchId;
-  if (!match || xpChase?.match === match || !xpWaiting(state, match)) return;
-  const chase = { match, tries: 0 };
-  xpChase = chase;
-  const next = () => {
-    const wait = XP_CHASE_MS[chase.tries++];
-    if (wait === undefined) return;
-    setTimeout(() => {
-      if (xpChase !== chase || !xpWaiting(state, match)) return;
-      void accountsUI.loadEconomy().finally(next);
-    }, wait);
-  };
-  next();
-}
-async function sendMatchReport(matchId: string): Promise<unknown> {
-  const reply = await request("match-report", { matchId }, true);
-  if (reply.ok && reply.report !== undefined) return reply.report;
-  return accountsUI.api("/api/matches/report", { matchId });
-}
-async function reportMatch(matchId: string, attempt = 0) {
-  if (!accountsUI.account) return;
-  if (attempt === 0) {
-    if (matchRecords.has(matchId)) return;
-    matchRecords.set(matchId, { status: "pending" });
-  }
-  try {
-    const reply = matchReportReplySchema.parse(await sendMatchReport(matchId));
-    const before = matchRecords.get(matchId);
-    const seen =
-      before?.status === "done" ? before.reply.achievements : ([] as string[]);
-    matchRecords.set(matchId, { status: "done", reply });
-    if (
-      reply.confirmed &&
-      !(before?.status === "done" && before.reply.confirmed)
-    ) {
-      // Your records now have this match: the result's mastery tile shows
-      // once they are read again (result-rewards.ts).
-      masteryWaits = matchId;
-      loadMastery(true);
-    }
-    for (const name of reply.achievements)
-      if (!seen.includes(name)) toast(t("hub.achievement", { name }), "ok");
-    // Rank up: say so once, when the rating change first arrives.
-    const rating = reply.rating;
-    const wasRated =
-      before?.status === "done" && before.reply.rating?.before !== undefined;
-    if (rating) myRating = rating;
-    const news =
-      rating?.before !== undefined && !wasRated ? rankNews(rating) : "";
-    if (news) toast(news);
-    if (!reply.confirmed && attempt < 3)
-      setTimeout(
-        () => {
-          if (state?.matchId === matchId)
-            void reportMatch(matchId, attempt + 1);
-        },
-        3000 + attempt * 3000,
-      );
-  } catch (error) {
-    // A later check (has the other player filed it too?) that failed: the
-    // match is saved, so keep what the first report said. After a deploy the
-    // server that ran it may be gone, and the new one never saw it.
-    if (attempt > 0 && matchRecords.get(matchId)?.status === "done") return;
-    matchRecords.set(matchId, {
-      status: "unavailable",
-      message:
-        error instanceof Error && /database needs an update/.test(error.message)
-          ? "Match records switch on once the database update (migration 004) has been run."
-          : t("misc.records.failed"),
-    });
-  }
-  if (state?.phase === "finished") renderBattle();
 }
 function predict(p: Fighter, input: Input, time: number) {
   const run = p === local ? stepRaidCarry(p, raidCarryNow, input, time) : input;
@@ -6526,6 +6293,23 @@ const battleHudDeps = {
 };
 export type BattleHudDeps = typeof battleHudDeps;
 bindBattleHud(battleHudDeps);
+/**
+ * What a match's results (results/match-results.ts) use of main.ts, handed
+ * over once, here, before the account (whose onChange loads mastery) is
+ * made.
+ */
+const matchResultsDeps = {
+  toast,
+  request,
+  syncLobby,
+  renderMenu,
+  syncFlair,
+  accountsUI: () => accountsUI,
+  lobby: () => lobby,
+  rosterScreen: () => rosterScreen,
+};
+export type MatchResultsDeps = typeof matchResultsDeps;
+bindMatchResults(matchResultsDeps);
 // The startup curtain (docs/loading-screens.md): one loading screen from
 // the first frame until the first screen is complete underneath.
 function startupStage(): StartupStage {
