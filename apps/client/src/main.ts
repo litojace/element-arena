@@ -151,6 +151,25 @@ import {
   reducedMotion,
   setLastPing,
   setFriendIds,
+  friendToOpen,
+  raidRoomReturn,
+  tour,
+  tourTimer,
+  inviteHinted,
+  lastWornKey,
+  roomMode,
+  wantedPlazaClosed,
+  quickSearch,
+  setFriendToOpen,
+  setRaidRoomReturn,
+  setTour,
+  setTourTimer,
+  setInviteHinted,
+  setLastWornKey,
+  setRoomMode,
+  setWantedPlazaClosed,
+  setQuickSearch,
+  type RoomMode,
 } from "./app/app-state";
 import {
   badgeClear,
@@ -251,7 +270,6 @@ import {
   tourDue,
   tourFromServer,
   type TourEnd,
-  type TourHandle,
 } from "./hub-tour";
 import { buttonIcon, iconLabel, menuIcon, type IconName } from "./menu-icons";
 import type { RaidBossId, RaidSlot } from "../../../packages/shared/src/raid";
@@ -406,11 +424,7 @@ import {
 } from "./ui/hub-panel";
 import { photoIdOf } from "../../../packages/shared/src/avatars";
 import { createGuide } from "./getting-started-screen";
-import {
-  openFillSearch,
-  openQuickSearch,
-  type QuickSearchHandle,
-} from "./quick-match";
+import { openFillSearch, openQuickSearch } from "./quick-match";
 import { createCoach } from "./battle-coach";
 import { playerLevel } from "../../../packages/shared/src/journey";
 import { openRoster, type RosterScreen } from "./screens/roster";
@@ -719,21 +733,23 @@ let accountsUI: AccountUI;
 /** The server's key for notifications (null: it sends none). */
 let pushKey: string | null = null;
 /** A friend to open from a tapped notification (sw.ts), once signed in. */
-let friendToOpen: { id: string; name: string } | null = (() => {
-  const q = new URLSearchParams(location.search);
-  const id = q.get("friend");
-  if (!id) return null;
-  q.delete("friend");
-  const name = q.get("name") ?? "";
-  q.delete("name");
-  const rest = q.toString();
-  history.replaceState(
-    history.state,
-    "",
-    location.pathname + (rest ? `?${rest}` : "") + location.hash,
-  );
-  return { id, name };
-})();
+setFriendToOpen(
+  (() => {
+    const q = new URLSearchParams(location.search);
+    const id = q.get("friend");
+    if (!id) return null;
+    q.delete("friend");
+    const name = q.get("name") ?? "";
+    q.delete("name");
+    const rest = q.toString();
+    history.replaceState(
+      history.state,
+      "",
+      location.pathname + (rest ? `?${rest}` : "") + location.hash,
+    );
+    return { id, name };
+  })(),
+);
 navigator.serviceWorker?.addEventListener("message", (event) => {
   const friend =
     (event.data as { type?: string; friend?: unknown } | null)?.type ===
@@ -741,7 +757,7 @@ navigator.serviceWorker?.addEventListener("message", (event) => {
       ? (event.data.friend as { id?: unknown; name?: unknown })
       : null;
   if (typeof friend?.id !== "string") return;
-  friendToOpen = { id: friend.id, name: String(friend.name ?? "") };
+  setFriendToOpen({ id: friend.id, name: String(friend.name ?? "") });
   syncHub();
 });
 const chat = mountChat({
@@ -869,7 +885,7 @@ const backgroundExit = watchBackgroundExit({
     if (quickSearch?.open) {
       socket.off("quick-found");
       quickSearch.close();
-      quickSearch = undefined;
+      setQuickSearch(undefined);
       setQuickSearchStopped(true);
     }
   },
@@ -947,22 +963,14 @@ function keepControlSides() {
 // The shared core lives in app/app-state.ts; your fighter starts as the
 // one this device last chose, set here, where it always was.
 setSelected(lastHomeFighter());
-let raidRoomReturn:
-  | { code: string; boss: RaidBossId; tab: RaidTab; spire?: SpireTab }
-  | undefined;
 let accountShown = "";
 /** Your dens as the Lobby last showed them (accountsUI's onChange). */
 let densShown = "";
 /** How to play (how-to-play.ts): the topic and device it shows. */
 let helpState: HelpState | undefined;
-/** The Lobby tour (hub-tour.ts): a new account's first look around. */
-let tour: TourHandle | undefined;
-let tourTimer: ReturnType<typeof setTimeout> | undefined;
 /** What the account said about its tour (asked once per account). */
 let tourAsked: { account: string; answered: boolean } | undefined;
 const practiceExOn = () => practiceEx && !!state?.practice;
-/** An invite is waiting for sign-in: say so once. */
-let inviteHinted = true;
 // Settings → Reduce motion (reduced-motion.ts): the player's own choice, off
 // by default, never the device's setting. It can change in a match.
 noteReducedMotion(reducedMotionChoice());
@@ -1667,7 +1675,7 @@ void setupNativeShell(() => {
 });
 watchCosmeticPreviews();
 // Remember a room from an invite link (?room=ABC123) before the first render.
-if (captureInvite()) inviteHinted = false;
+if (captureInvite()) setInviteHinted(false);
 /**
  * The room screen (UI remodel step 5): the seats column beside the roster,
  * which is the room's fighter picker (Lock in, Ready, the corner leaves).
@@ -2460,7 +2468,6 @@ function identityOf(p: Fighter, character = p.character): Fighter {
       }
     : { ...p, character };
 }
-let lastWornKey = "{}";
 /** Your fighter's colour on the page (the room, the hub). */
 function syncMenuCosmetic() {
   document.body.style.setProperty(
@@ -2538,17 +2545,18 @@ function allyToHeal(me: Fighter, reach: number): Fighter {
   }
   return best;
 }
-type RoomMode = "duel" | "teams" | "ffa" | "raid";
-let roomMode: RoomMode = (() => {
-  try {
-    const saved = localStorage.getItem("arena-room-mode");
-    return saved === "teams" || saved === "ffa" || saved === "raid"
-      ? saved
-      : "duel";
-  } catch {
-    return "duel";
-  }
-})();
+setRoomMode(
+  (() => {
+    try {
+      const saved = localStorage.getItem("arena-room-mode");
+      return saved === "teams" || saved === "ffa" || saved === "raid"
+        ? saved
+        : "duel";
+    } catch {
+      return "duel";
+    }
+  })(),
+);
 /** Lobby panel: a duel list, or Blue/Red columns for 2v2. */
 /** A side's name for a watcher: Blue/Red in 2v2, else its fighter's name. */
 function sideName(team: number) {
@@ -2933,7 +2941,7 @@ async function startAdventure(mode: string) {
     return;
   }
   if (!["arcade-duel", "arcade-teams"].includes(mode)) return;
-  roomMode = mode === "arcade-teams" ? "teams" : "duel";
+  setRoomMode(mode === "arcade-teams" ? "teams" : "duel");
   const reply = await request("create", {
     name,
     mode: roomMode,
@@ -3192,7 +3200,6 @@ let plaza: PlazaScreen | undefined;
 let plazaLook = "";
 let plazaLow = false;
 let plazaRetry: ReturnType<typeof setTimeout> | undefined;
-let wantedPlazaClosed = false;
 /**
  * The hub (Lobby, Plaza): open whenever a signed-in, connected player
  * is not in a room (and not about to resume or join one); closed otherwise.
@@ -3290,7 +3297,7 @@ function syncChat(hub: boolean) {
   // A tapped notification waits for the sign-in, then opens that friend.
   if (friendToOpen && accountsUI?.account && !accountsUI.account.guest) {
     const { id, name } = friendToOpen;
-    friendToOpen = null;
+    setFriendToOpen(null);
     chat.openFriend(id, name);
   }
   // Either chat button is up in the screen's top-left corner: the raid's
@@ -3313,9 +3320,9 @@ function syncPlaza(want: boolean, hub = want) {
     // off it on the server, which keeps your spot); out of the hub it closes.
     if (plaza && hub) plaza.hide();
     else if (plaza) {
-      wantedPlazaClosed = true;
+      setWantedPlazaClosed(true);
       plaza.close();
-      wantedPlazaClosed = false;
+      setWantedPlazaClosed(false);
     }
     return;
   }
@@ -3863,10 +3870,10 @@ function syncLobby(want: boolean, park = false) {
     // The tour points at the Lobby: it goes with it (shown again next time).
     if (tour?.open) {
       tour.close();
-      tour = undefined;
+      setTour(undefined);
     }
     clearTimeout(tourTimer);
-    tourTimer = undefined;
+    setTourTimer(undefined);
     if (lobby) {
       lobby.close({ park });
       lobby = undefined;
@@ -3962,8 +3969,6 @@ function lobbyAction(action: LobbyAction) {
   else if (action === "party-room") void followPartyRoom(undefined, true);
   else void accountsUI.showFriends();
 }
-/** Quick Match's search sheet, while searching (quick-match.ts). */
-let quickSearch: QuickSearchHandle | undefined;
 /**
  * Quick Match (docs/pvp-plan.md, item 1): queue; meet a searching player
  * now or later ("quick-found"), or take a labelled bot after the wait.
@@ -3979,7 +3984,7 @@ async function quickMatch() {
   const enter = async (reply: Reply) => {
     paired ||= reply.ok;
     quickSearch?.close();
-    quickSearch = undefined;
+    setQuickSearch(undefined);
     if (!reply.ok) return;
     identity(reply);
     await request("browse", selected);
@@ -3989,28 +3994,31 @@ async function quickMatch() {
   if (!reply.queued) return void enter(reply);
   socket.off("quick-found");
   socket.once("quick-found", (found: Reply) => void enter(found));
-  quickSearch = openQuickSearch({
-    online: reply.online ?? 0,
-    onCancel: () => {
-      socket.off("quick-found");
-      quickSearch = undefined;
-      void request("quick-leave", {}, true);
-    },
-    onBot: async () => {
-      quickSearch = undefined;
-      const room = await request(
-        "bot-match",
-        // The server plays Quick Match's stand-in at Hard (FILL_BOT_LEVEL).
-        { name, character, difficulty: "hard", quick: true },
-        true,
-      );
-      // Paired with a player at the same moment: that room wins.
-      if (room.ok) {
+  setQuickSearch(
+    openQuickSearch({
+      online: reply.online ?? 0,
+      onCancel: () => {
         socket.off("quick-found");
-        identity(room);
-      } else if (!paired) toast(room.error ?? t("hub.toast.tryAgain"), "error");
-    },
-  });
+        setQuickSearch(undefined);
+        void request("quick-leave", {}, true);
+      },
+      onBot: async () => {
+        setQuickSearch(undefined);
+        const room = await request(
+          "bot-match",
+          // The server plays Quick Match's stand-in at Hard (FILL_BOT_LEVEL).
+          { name, character, difficulty: "hard", quick: true },
+          true,
+        );
+        // Paired with a player at the same moment: that room wins.
+        if (room.ok) {
+          socket.off("quick-found");
+          identity(room);
+        } else if (!paired)
+          toast(room.error ?? t("hub.toast.tryAgain"), "error");
+      },
+    }),
+  );
 }
 /**
  * 2v2 or Free-for-all on your own (docs/pvp-plan.md, "Bots fill in"):
@@ -4030,7 +4038,7 @@ async function fillMatch(mode: FillMode) {
   socket.once("quick-found", (found: Reply) => {
     arrived = true;
     quickSearch?.close();
-    quickSearch = undefined;
+    setQuickSearch(undefined);
     if (!found.ok) return;
     identity(found);
     // A room with other players: your pick, shown to you only.
@@ -4043,27 +4051,29 @@ async function fillMatch(mode: FillMode) {
   });
   if (!reply.ok) return void socket.off("quick-found");
   if (arrived) return;
-  quickSearch = openFillSearch({
-    mode,
-    online: reply.online ?? 0,
-    onCancel: () => {
-      socket.off("quick-found");
-      quickSearch = undefined;
-      void request("quick-leave", {}, true);
-    },
-    onFill: async () => {
-      // Fill bots are Hard; the server decides (FILL_BOT_LEVEL).
-      const filled = await request("quick-fill", {}, true);
-      // A full group formed at the same moment: its room is on the way.
-      if (!filled.ok && quickSearch?.open) {
+  setQuickSearch(
+    openFillSearch({
+      mode,
+      online: reply.online ?? 0,
+      onCancel: () => {
         socket.off("quick-found");
-        quickSearch.close();
-        quickSearch = undefined;
+        setQuickSearch(undefined);
         void request("quick-leave", {}, true);
-        toast(filled.error ?? t("hub.toast.tryAgain"), "error");
-      }
-    },
-  });
+      },
+      onFill: async () => {
+        // Fill bots are Hard; the server decides (FILL_BOT_LEVEL).
+        const filled = await request("quick-fill", {}, true);
+        // A full group formed at the same moment: its room is on the way.
+        if (!filled.ok && quickSearch?.open) {
+          socket.off("quick-found");
+          quickSearch.close();
+          setQuickSearch(undefined);
+          void request("quick-leave", {}, true);
+          toast(filled.error ?? t("hub.toast.tryAgain"), "error");
+        }
+      },
+    }),
+  );
 }
 /**
  * PLAY (owner, 5 Dec 2026): the mode screen over the Lobby, every way to
@@ -4227,7 +4237,7 @@ async function startRaid(
   $<HTMLDialogElement>("dialog").close();
   setSettingsOpen(false);
   setMenuOpen(false);
-  roomMode = "raid";
+  setRoomMode("raid");
   const reply = await request("create", {
     name:
       accountsUI.account?.displayName ??
@@ -4238,11 +4248,11 @@ async function startRaid(
   });
   identity(reply);
   if (!reply.ok) return;
-  raidRoomReturn = {
+  setRaidRoomReturn({
     code: reply.code!,
     boss,
     tab: options.returnTab ?? "party",
-  };
+  });
   await request("select", selected);
   if (options.solo) {
     // Solo was confirmed with the boss's tips (raid-hall.ts): its briefing
@@ -4289,7 +4299,7 @@ async function startSpire(options: {
   $<HTMLDialogElement>("dialog").close();
   setSettingsOpen(false);
   setMenuOpen(false);
-  roomMode = "raid";
+  setRoomMode("raid");
   const reply = await request("create", {
     name:
       accountsUI.account?.displayName ??
@@ -4300,12 +4310,12 @@ async function startSpire(options: {
   });
   identity(reply);
   if (!reply.ok) return;
-  raidRoomReturn = {
+  setRaidRoomReturn({
     code: reply.code!,
     boss: SPIRE_ZONES[zone].boss,
     tab: "party",
     spire: options.returnTab ?? "climb",
-  };
+  });
   await request("select", selected);
   if (options.solo) {
     setSoloBriefing(reply.code!);
@@ -4413,7 +4423,7 @@ function renderMenu(revealSelection = false) {
     accountsUI?.raidLook ?? {},
   ]);
   const wornChanged = wornKey !== lastWornKey;
-  lastWornKey = wornKey;
+  setLastWornKey(wornKey);
   // A room (or a room you watch): the seats beside the roster picker.
   if (!home) {
     renderRoom(watchingRoom);
@@ -4500,7 +4510,7 @@ function renderMenu(revealSelection = false) {
         clearInvite();
         void play("join");
       } else if (!inviteHinted && accountsUI && !accountsUI.account) {
-        inviteHinted = true;
+        setInviteHinted(true);
         toast(t("hub.drawer.inviteLogIn", { code: invite }));
       }
     }
@@ -4526,7 +4536,7 @@ function renderMenu(revealSelection = false) {
     document.querySelectorAll<HTMLButtonElement>("[data-mode]").forEach(
       (button) =>
         (button.onclick = () => {
-          roomMode = button.dataset.mode as RoomMode;
+          setRoomMode(button.dataset.mode as RoomMode);
           try {
             localStorage.setItem("arena-room-mode", roomMode);
           } catch {
@@ -4624,7 +4634,7 @@ async function leave(returnToHub = true) {
   // Lobby offers Rejoin instead of pulling you straight back in.
   if (leftCode && party?.room?.code === leftCode && !partyLeader())
     setPartyRoomLeft(leftCode);
-  raidRoomReturn = undefined;
+  setRaidRoomReturn(undefined);
   sessionStorage.removeItem("arena-token");
   lobbySelection.reset();
   setSavingRoomPick("");
@@ -5111,9 +5121,9 @@ function bindGraphicsCard() {
       if (note) note.innerHTML = graphicsNote(value);
       // The Plaza behind the dialog reloads at the new quality.
       if (plaza && plazaLow !== lowGraphics()) {
-        wantedPlazaClosed = true;
+        setWantedPlazaClosed(true);
         plaza.close();
-        wantedPlazaClosed = false;
+        setWantedPlazaClosed(false);
         syncHub();
       }
     };
@@ -5655,40 +5665,44 @@ function startTour(replay = false) {
   if (hubScene !== "lobby") setHubScene("lobby");
   // The Lobby lays itself out first (and glides in); then the tour.
   clearTimeout(tourTimer);
-  tourTimer = setTimeout(
-    () => {
-      tourTimer = undefined;
-      // A new guest answers their guest pass warning first; the tour
-      // follows (owner, 22 Nov 2026: it opened over the warning).
-      if (
-        !lobby ||
-        myId ||
-        $<HTMLDialogElement>("dialog").open ||
-        screenInFront() ||
-        document.querySelector("[data-ui-confirm]") ||
-        accountsUI?.guestWarningPending
-      )
-        return;
-      tour = runTour({
-        reduced: reducedMotion,
-        onEnd: (result, reached) => {
-          tour = undefined;
-          saveTour(account, result);
-          // Kept with the account too (another device won't show it), and
-          // counted for the new-player funnel (docs/player-funnel.md).
-          const end: TourEnd = {
-            result,
-            reached,
-            steps: TOUR_STEPS.length,
-            replay,
-          };
-          accountsUI.api("/api/account/tour", end).catch(() => {
-            /* Kept on this device; the account learns next time. */
-          });
-        },
-      });
-    },
-    replay ? 250 : 900,
+  setTourTimer(
+    setTimeout(
+      () => {
+        setTourTimer(undefined);
+        // A new guest answers their guest pass warning first; the tour
+        // follows (owner, 22 Nov 2026: it opened over the warning).
+        if (
+          !lobby ||
+          myId ||
+          $<HTMLDialogElement>("dialog").open ||
+          screenInFront() ||
+          document.querySelector("[data-ui-confirm]") ||
+          accountsUI?.guestWarningPending
+        )
+          return;
+        setTour(
+          runTour({
+            reduced: reducedMotion,
+            onEnd: (result, reached) => {
+              setTour(undefined);
+              saveTour(account, result);
+              // Kept with the account too (another device won't show it), and
+              // counted for the new-player funnel (docs/player-funnel.md).
+              const end: TourEnd = {
+                result,
+                reached,
+                steps: TOUR_STEPS.length,
+                replay,
+              };
+              accountsUI.api("/api/account/tour", end).catch(() => {
+                /* Kept on this device; the account learns next time. */
+              });
+            },
+          }),
+        );
+      },
+      replay ? 250 : 900,
+    ),
   );
 }
 // The guest warning answered (Got it, or Save account and its card closed):
@@ -6038,9 +6052,9 @@ accountsUI = new AccountUI({
   beforeSignOut: async () => {
     roomInvites.clear();
     if (plaza) {
-      wantedPlazaClosed = true;
+      setWantedPlazaClosed(true);
       plaza.close();
-      wantedPlazaClosed = false;
+      setWantedPlazaClosed(false);
     }
     if (myId) await leave(false);
   },
