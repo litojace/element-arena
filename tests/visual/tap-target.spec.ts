@@ -19,20 +19,23 @@ const PHONES = [
   { width: 667, height: 375 },
 ];
 
-/** Expose the battle's game (exposeBattleGame) and the tap lock (main.ts,
- * through the route). */
+/** Expose the battle's game (exposeBattleGame) and the tap lock
+ * (input/controls.ts, through the route). */
 async function hook(page: Page) {
   await exposeBattleGame(page, "__targetGame");
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch(),
-      body = await response.text();
-    const lock = "const targetLock = new TargetLock();";
-    expect(body).toContain(lock);
-    await route.fulfill({
-      response,
-      body: body.replace(lock, lock + "window.__targetLock=targetLock;"),
-    });
-  });
+  await page.route(
+    /\/apps\/client\/src\/input\/controls\.ts(?:\?|$)/,
+    async (route) => {
+      const response = await route.fetch(),
+        body = await response.text();
+      const lock = "export const targetLock = new TargetLock();";
+      expect(body).toContain(lock);
+      await route.fulfill({
+        response,
+        body: body.replace(lock, lock + "window.__targetLock=targetLock;"),
+      });
+    },
+  );
 }
 const lockedId = (page: Page) =>
   page.evaluate(() => (window as any).__targetLock.id as string | undefined);
