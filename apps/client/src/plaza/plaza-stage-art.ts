@@ -10,7 +10,7 @@
  * Light from the top left: tubes are lit on their upper edge, cones on
  * their upper left.
  */
-import { GFX } from "../hub-art/gfx";
+import { GFX, type Sprite } from "../hub-art/gfx";
 
 const { sprite, memo } = GFX;
 
@@ -206,7 +206,7 @@ export function ledShade(w: number, h: number) {
  */
 export function ledWords(w: number, h: number) {
   let key: string | null = null,
-    pic: HTMLCanvasElement | null = null;
+    pic: Sprite | null = null;
   return (want: string, draw: (g: CanvasRenderingContext2D) => void) => {
     if (want !== key || !pic) {
       key = want;

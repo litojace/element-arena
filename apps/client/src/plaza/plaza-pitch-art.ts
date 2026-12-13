@@ -12,7 +12,7 @@
  * Light from the top left, as everywhere on the Plaza. No dark shadows on
  * the grass (owner, 22 Nov): shade is a deeper green.
  */
-import { GFX } from "../hub-art/gfx";
+import { GFX, type Sprite } from "../hub-art/gfx";
 import { t } from "../i18n";
 import { canvasDisplay } from "../canvas-fonts";
 
@@ -230,7 +230,7 @@ export function paintPitch(
  * drawn with fonts every frame). Anchored at its feet's middle.
  */
 let sbKey: string | null = null,
-  sbPic: HTMLCanvasElement | null = null;
+  sbPic: Sprite | null = null;
 export function scoreboardArt(a: number, b: number) {
   const key = `${a}:${b}:${typeof document !== "undefined" ? document.fonts?.status : ""}`;
   if (sbPic && key === sbKey) return sbPic;
