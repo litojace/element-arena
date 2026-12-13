@@ -217,6 +217,43 @@ describe("the report's detail", () => {
   });
 });
 
+describe("late echoes in the report", () => {
+  // The schema takes the late-echo counts before any client sends them
+  // (the server ships first: a .strict() schema drops a whole report with
+  // a key it does not know).
+  const base = () => ({
+    ...new BattlePerfMeter().summary(),
+    quality: "high" as const,
+    setting: "auto" as const,
+    density: 1.5,
+  });
+  it("accepts the counts and the longest wait", () => {
+    const r = { ...base(), lateEchoes: 3, lateEchoSkill: 2, lateEchoMax: 940 };
+    expect(battlePerfSchema.safeParse(r).error?.issues ?? []).toEqual([]);
+  });
+  it("still works without them, as older clients send it", () => {
+    expect(battlePerfSchema.safeParse(base()).success).toBe(true);
+  });
+  it("keeps them bounded and whole", () => {
+    for (const bad of [
+      { lateEchoes: -1 },
+      { lateEchoes: 1.5 },
+      { lateEchoSkill: 100_001 },
+      { lateEchoMax: 60_001 },
+      { lateEchoMax: -1 },
+    ])
+      expect(battlePerfSchema.safeParse({ ...base(), ...bad }).success).toBe(
+        false,
+      );
+  });
+  it("still turns away keys it does not know", () => {
+    expect(
+      battlePerfSchema.safeParse({ ...base(), lateEchoes: 1, lateEcho: 1 })
+        .success,
+    ).toBe(false);
+  });
+});
+
 describe("perf mode", () => {
   it("turns on with ?perf=1 only", () => {
     expect(perfMode("?perf=1")).toBe(true);
