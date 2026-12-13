@@ -109,7 +109,7 @@ export interface PlazaFx {
   vy?: number;
   vz?: number;
   /** Colour (a flash's is "r,g,b"), and a lid's second one. */
-  c?: string;
+  c?: string | null;
   c2?: string;
   ring?: 1;
   dust?: 1;
