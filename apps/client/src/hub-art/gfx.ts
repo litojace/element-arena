@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { t } from "../i18n";
 import { makeAnimals } from "./gfx-animals";
 import { rim } from "./tree-line";
@@ -8,8 +7,45 @@ import { canvasBody, canvasDisplay } from "../canvas-fonts";
  * and props drawn on 2x canvases; the animals are in gfx-animals.ts.
  * Ported from the approved hub prototype
  * (docs/hub-redesign/prototype/app/art.js), keeping only what the Plaza
- * draws; the exports at the end are new. Pure drawing code, so it is not type-checked line by line.
+ * draws; the exports at the end are new.
  */
+/** A baked picture: its 2x canvas, its size and anchor in 1x units, and
+ * whatever its drawing returned (a house's windows and lamp, a sign's glow). */
+type Sprite = {
+  c: HTMLCanvasElement;
+  w: number;
+  h: number;
+  ax: number;
+  ay: number;
+} & SpriteMeta;
+/** What a sprite's drawing may hand back with it. */
+type SpriteMeta = {
+  win?: [number, number, number, number][];
+  lamp?: [number, number];
+  chimney?: [number, number] | null;
+  glow?: [number, number];
+};
+/** A house's look (house()): everything has a default. */
+type HouseOptions = {
+  w?: number;
+  wall?: string;
+  roof?: string;
+  hgt?: number;
+  roofH?: number;
+  door?: string;
+  sd?: number;
+  chimney?: boolean;
+  sign?: { t: string; bg?: string; fg?: string } | null;
+  windows?: number;
+  shutters?: string;
+  depth?: number;
+  flowers?: boolean;
+  doorH?: number;
+};
+/** A tree as tree() builds it: a pine, or a canopy on a trunk. */
+type Tree =
+  | { pine: Sprite; h: number; canopy?: undefined; trunk?: undefined }
+  | { pine?: undefined; canopy: Sprite; trunk: Sprite; h: number };
 /* ======================================================================
    ART: new procedural art for the Plaza (no legacy atlases).
    Soft toy-like shapes, light from the top left, gentle dark outlines.
@@ -17,13 +53,13 @@ import { canvasBody, canvasDisplay } from "../canvas-fonts";
    ====================================================================== */
 const GFX = (() => {
   const R = 2;
-  const h2r = (h) => {
+  const h2r = (h: string) => {
     h = h.replace("#", "");
     if (h.length === 3) h = [...h].map((c) => c + c).join("");
     const n = parseInt(h.slice(0, 6), 16);
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   };
-  const mix = (a, b, t) => {
+  const mix = (a: string, b: string, t: number) => {
     const A = h2r(a),
       B = h2r(b);
     return (
@@ -35,23 +71,30 @@ const GFX = (() => {
       ).join("")
     );
   };
-  const lt = (c, t) => mix(c, "#ffffff", t),
-    dk = (c, t) => mix(c, "#1c1630", t);
-  const rgba = (c, a) => {
+  const lt = (c: string, t: number) => mix(c, "#ffffff", t),
+    dk = (c: string, t: number) => mix(c, "#1c1630", t);
+  const rgba = (c: string, a: number) => {
     const [r, g, b] = h2r(c);
     return `rgba(${r},${g},${b},${a})`;
   };
   let seed = 1;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const srand = (s) => {
+  const srand = (s: number) => {
     seed = Math.max(1, Math.floor(s) % 2147483646);
   };
-  const cache = new Map();
-  const memo = (k, fn) => {
+  const cache = new Map<string, unknown>();
+  /** Build once per key. Each key is made by one builder, so what comes back is what it built. */
+  const memo = <T>(k: string, fn: () => T): T => {
     if (!cache.has(k)) cache.set(k, fn());
-    return cache.get(k);
+    return cache.get(k) as T;
   };
-  function sprite(w, h, ax, ay, fn) {
+  function sprite(
+    w: number,
+    h: number,
+    ax: number,
+    ay: number,
+    fn: (g: CanvasRenderingContext2D) => SpriteMeta | void,
+  ): Sprite {
     const c = document.createElement("canvas");
     c.width = Math.ceil(w * R);
     c.height = Math.ceil(h * R);
@@ -69,7 +112,16 @@ const GFX = (() => {
     const meta = fn(g) || {};
     return { c, w, h, ax, ay, ...meta };
   }
-  function blit(g, s, x, y, k = 1, flip = false, alpha = 1, rot = 0) {
+  function blit(
+    g: CanvasRenderingContext2D,
+    s: Sprite,
+    x: number,
+    y: number,
+    k = 1,
+    flip = false,
+    alpha = 1,
+    rot = 0,
+  ) {
     g.save();
     g.translate(x, y);
     if (rot) g.rotate(rot);
@@ -80,8 +132,15 @@ const GFX = (() => {
   }
   // Soft ground shadows are drawn many times a frame (every tree, prop and
   // animal): each size is painted once and then stamped (phase 6, phones).
-  const shadows = new Map();
-  function shadow(g, x, y, rx, ry, a = 0.28) {
+  const shadows = new Map<string, Sprite>();
+  function shadow(
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    rx: number,
+    ry: number,
+    a = 0.28,
+  ) {
     const RX = Math.max(1, Math.round(rx)),
       RY = Math.max(1, Math.round(ry)),
       A = Math.round(a * 100) / 100,
@@ -89,7 +148,7 @@ const GFX = (() => {
     let s = shadows.get(key);
     if (!s) {
       if (shadows.size > 800) shadows.clear();
-      s = sprite(RX * 2, RY * 2, RX, RY, (c) => {
+      s = sprite(RX * 2, RY * 2, RX, RY, (c: CanvasRenderingContext2D) => {
         c.scale(1, RY / RX);
         const gr = c.createRadialGradient(0, 0, 0, 0, 0, RX);
         // A contact shadow: darkest where the thing meets the ground,
@@ -109,7 +168,14 @@ const GFX = (() => {
     }
     g.drawImage(s.c, x - RX, y - RY, RX * 2, RY * 2);
   }
-  function ball(g, x, y, r, c, hl = 0.42) {
+  function ball(
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    r: number,
+    c: string,
+    hl = 0.42,
+  ) {
     const gr = g.createRadialGradient(
       x - r * 0.38,
       y - r * 0.42,
@@ -126,7 +192,14 @@ const GFX = (() => {
     g.arc(x, y, r, 0, 7);
     g.fill();
   }
-  const vg = (g, y0, y1, c0, c1, c2) => {
+  const vg = (
+    g: CanvasRenderingContext2D,
+    y0: number,
+    y1: number,
+    c0: string,
+    c1: string,
+    c2?: string,
+  ) => {
     const gr = g.createLinearGradient(0, y0, 0, y1);
     gr.addColorStop(0, c0);
     if (c2) {
@@ -135,22 +208,42 @@ const GFX = (() => {
     } else gr.addColorStop(1, c1);
     return gr;
   };
-  const hg = (g, x0, x1, c0, c1) => {
+  const hg = (
+    g: CanvasRenderingContext2D,
+    x0: number,
+    x1: number,
+    c0: string,
+    c1: string,
+  ) => {
     const gr = g.createLinearGradient(x0, 0, x1, 0);
     gr.addColorStop(0, c0);
     gr.addColorStop(1, c1);
     return gr;
   };
-  const rr = (g, x, y, w, h, r) => {
+  const rr = (
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    r: number,
+  ) => {
     g.beginPath();
     g.roundRect(x, y, w, h, r);
   };
-  const ell = (g, x, y, rx, ry, rot = 0) => {
+  const ell = (
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    rx: number,
+    ry: number,
+    rot = 0,
+  ) => {
     g.beginPath();
     g.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), rot, 0, Math.PI * 2);
   };
   /* ---------------- vegetation ---------------- */
-  const PALS = {
+  const PALS: Record<string, { c: string; d: string; h: string }> = {
     green: { c: "#5fbf4f", d: "#2e7d3a", h: "#c9f27a" },
     mint: { c: "#45c49a", d: "#1f7a63", h: "#b8f5d8" },
     deep: { c: "#3f9d4a", d: "#205a2e", h: "#9fe07a" },
@@ -158,109 +251,122 @@ const GFX = (() => {
     cherry: { c: "#ffb3cf", d: "#d86a99", h: "#fff0f6" },
     lime: { c: "#9fd84a", d: "#4f8f24", h: "#eaffa0" },
   };
-  function canopy(pal, w, sd, fruit) {
+  function canopy(pal: string, w: number, sd: number, fruit?: string) {
     const P = PALS[pal],
       H = w * 0.88;
     return memo(`can:${pal}:${w}:${sd}:${fruit}`, () =>
-      sprite(w + 24, H + 24, (w + 24) / 2, H + 12, (g) => {
-        srand(sd);
-        const L = [
-          [0, -0.5, 0.34],
-          [-0.29, -0.36, 0.25],
-          [0.29, -0.38, 0.25],
-          [-0.09, -0.72, 0.27],
-          [0.16, -0.67, 0.23],
-          [-0.2, -0.17, 0.22],
-          [0.21, -0.19, 0.22],
-          [0, -0.15, 0.25],
-          [-0.33, -0.58, 0.17],
-          [0.34, -0.6, 0.16],
-        ].map(([x, y, r]) => [
-          x * w + (rnd() - 0.5) * w * 0.05,
-          y * H + (rnd() - 0.5) * H * 0.05,
-          r * w * (0.92 + rnd() * 0.16),
-        ]);
-        L.forEach(([x, y, r]) => {
-          g.fillStyle = dk(P.d, 0.35);
-          g.beginPath();
-          g.arc(x, y, r + rim(2.6), 0, 7);
-          g.fill();
-        });
-        L.forEach(([x, y, r]) => {
-          g.fillStyle = P.d;
-          g.beginPath();
-          g.arc(x, y, r, 0, 7);
-          g.fill();
-        });
-        L.forEach(([x, y, r]) => {
-          const gr = g.createRadialGradient(
-            x - r * 0.4,
-            y - r * 0.5,
-            r * 0.1,
-            x - r * 0.1,
-            y - r * 0.12,
-            r * 0.95,
-          );
-          gr.addColorStop(0, lt(P.c, 0.28));
-          gr.addColorStop(0.7, P.c);
-          gr.addColorStop(1, rgba(P.c, 0));
-          g.fillStyle = gr;
-          g.beginPath();
-          g.arc(x - r * 0.08, y - r * 0.12, r * 0.9, 0, 7);
-          g.fill();
-        });
-        // leaf scallops
-        g.globalCompositeOperation = "source-atop";
-        for (let i = 0; i < 70; i++) {
-          const [x, y, r] = L[Math.floor(rnd() * L.length)],
-            a = rnd() * Math.PI * 2,
-            d = rnd() * r * 0.85,
-            px = x + Math.cos(a) * d,
-            py = y + Math.sin(a) * d;
-          g.strokeStyle = rgba(P.d, 0.35);
-          g.lineWidth = 1.4;
-          g.beginPath();
-          g.arc(px, py, 4 + rnd() * 3, Math.PI * 0.1, Math.PI * 0.9);
-          g.stroke();
-        }
-        for (let i = 0; i < 26; i++) {
-          const [x, y, r] = L[Math.floor(rnd() * 5)],
-            px = x - r * 0.3 + (rnd() - 0.5) * r * 0.7,
-            py = y - r * 0.35 + (rnd() - 0.5) * r * 0.5;
-          g.fillStyle = rgba(P.h, 0.55);
-          g.beginPath();
-          g.ellipse(px, py, 3.5 + rnd() * 3, 2.2 + rnd() * 1.8, -0.5, 0, 7);
-          g.fill();
-        }
-        const ao = g.createLinearGradient(0, -H * 0.1, 0, 6);
-        ao.addColorStop(0, "rgba(10,30,20,0)");
-        ao.addColorStop(1, "rgba(10,30,20,.35)");
-        g.fillStyle = ao;
-        g.fillRect(-w, -H * 0.1, w * 2, H * 0.3);
-        g.globalCompositeOperation = "source-over";
-        if (fruit)
-          for (let i = 0; i < 11; i++) {
+      sprite(
+        w + 24,
+        H + 24,
+        (w + 24) / 2,
+        H + 12,
+        (g: CanvasRenderingContext2D) => {
+          srand(sd);
+          const L = [
+            [0, -0.5, 0.34],
+            [-0.29, -0.36, 0.25],
+            [0.29, -0.38, 0.25],
+            [-0.09, -0.72, 0.27],
+            [0.16, -0.67, 0.23],
+            [-0.2, -0.17, 0.22],
+            [0.21, -0.19, 0.22],
+            [0, -0.15, 0.25],
+            [-0.33, -0.58, 0.17],
+            [0.34, -0.6, 0.16],
+          ].map(([x, y, r]) => [
+            x * w + (rnd() - 0.5) * w * 0.05,
+            y * H + (rnd() - 0.5) * H * 0.05,
+            r * w * (0.92 + rnd() * 0.16),
+          ]);
+          L.forEach(([x, y, r]) => {
+            g.fillStyle = dk(P.d, 0.35);
+            g.beginPath();
+            g.arc(x, y, r + rim(2.6), 0, 7);
+            g.fill();
+          });
+          L.forEach(([x, y, r]) => {
+            g.fillStyle = P.d;
+            g.beginPath();
+            g.arc(x, y, r, 0, 7);
+            g.fill();
+          });
+          L.forEach(([x, y, r]) => {
+            const gr = g.createRadialGradient(
+              x - r * 0.4,
+              y - r * 0.5,
+              r * 0.1,
+              x - r * 0.1,
+              y - r * 0.12,
+              r * 0.95,
+            );
+            gr.addColorStop(0, lt(P.c, 0.28));
+            gr.addColorStop(0.7, P.c);
+            gr.addColorStop(1, rgba(P.c, 0));
+            g.fillStyle = gr;
+            g.beginPath();
+            g.arc(x - r * 0.08, y - r * 0.12, r * 0.9, 0, 7);
+            g.fill();
+          });
+          // leaf scallops
+          g.globalCompositeOperation = "source-atop";
+          for (let i = 0; i < 70; i++) {
             const [x, y, r] = L[Math.floor(rnd() * L.length)],
               a = rnd() * Math.PI * 2,
-              d = rnd() * r * 0.7;
-            ball(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 5.2, fruit, 0.55);
-          }
-        if (pal === "cherry")
-          for (let i = 0; i < 40; i++) {
-            const [x, y, r] = L[Math.floor(rnd() * L.length)],
-              a = rnd() * 7,
-              d = rnd() * r;
-            g.fillStyle = rnd() < 0.5 ? "#ffffff" : "#ff8fbd";
+              d = rnd() * r * 0.85,
+              px = x + Math.cos(a) * d,
+              py = y + Math.sin(a) * d;
+            g.strokeStyle = rgba(P.d, 0.35);
+            g.lineWidth = 1.4;
             g.beginPath();
-            g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 1.8, 0, 7);
+            g.arc(px, py, 4 + rnd() * 3, Math.PI * 0.1, Math.PI * 0.9);
+            g.stroke();
+          }
+          for (let i = 0; i < 26; i++) {
+            const [x, y, r] = L[Math.floor(rnd() * 5)],
+              px = x - r * 0.3 + (rnd() - 0.5) * r * 0.7,
+              py = y - r * 0.35 + (rnd() - 0.5) * r * 0.5;
+            g.fillStyle = rgba(P.h, 0.55);
+            g.beginPath();
+            g.ellipse(px, py, 3.5 + rnd() * 3, 2.2 + rnd() * 1.8, -0.5, 0, 7);
             g.fill();
           }
-      }),
+          const ao = g.createLinearGradient(0, -H * 0.1, 0, 6);
+          ao.addColorStop(0, "rgba(10,30,20,0)");
+          ao.addColorStop(1, "rgba(10,30,20,.35)");
+          g.fillStyle = ao;
+          g.fillRect(-w, -H * 0.1, w * 2, H * 0.3);
+          g.globalCompositeOperation = "source-over";
+          if (fruit)
+            for (let i = 0; i < 11; i++) {
+              const [x, y, r] = L[Math.floor(rnd() * L.length)],
+                a = rnd() * Math.PI * 2,
+                d = rnd() * r * 0.7;
+              ball(
+                g,
+                x + Math.cos(a) * d,
+                y + Math.sin(a) * d,
+                5.2,
+                fruit,
+                0.55,
+              );
+            }
+          if (pal === "cherry")
+            for (let i = 0; i < 40; i++) {
+              const [x, y, r] = L[Math.floor(rnd() * L.length)],
+                a = rnd() * 7,
+                d = rnd() * r;
+              g.fillStyle = rnd() < 0.5 ? "#ffffff" : "#ff8fbd";
+              g.beginPath();
+              g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 1.8, 0, 7);
+              g.fill();
+            }
+        },
+      ),
     );
   }
-  function trunk(h, birch) {
+  function trunk(h: number, birch: number) {
     return memo(`trunk:${h}:${birch}`, () =>
-      sprite(60, h + 16, 30, h + 6, (g) => {
+      sprite(60, h + 16, 30, h + 6, (g: CanvasRenderingContext2D) => {
         const c = birch ? "#efe9dc" : "#9a6436",
           d = birch ? "#b9b0a0" : "#5e3a1f";
         g.beginPath();
@@ -299,54 +405,60 @@ const GFX = (() => {
       }),
     );
   }
-  function pine(w, sd) {
+  function pine(w: number, sd: number) {
     const H = w * 1.55;
     return memo(`pine:${w}:${sd}`, () =>
-      sprite(w + 20, H + 26, (w + 20) / 2, H + 12, (g) => {
-        srand(sd);
-        g.fillStyle = "#6b4527";
-        rr(g, -5, -18, 10, 22, 3);
-        g.fill();
-        const tiers = 4;
-        for (let i = 0; i < tiers; i++) {
-          const k = i / tiers,
-            tw = (w * (1 - k * 0.62)) / 2,
-            by = -12 - H * k * 0.78,
-            ty = by - H * 0.38;
-          const path = () => {
-            g.beginPath();
-            g.moveTo(0, ty);
-            g.quadraticCurveTo(tw * 0.4, ty + (by - ty) * 0.4, tw, by - 4);
-            g.quadraticCurveTo(tw * 0.5, by + 6, 0, by + 3);
-            g.quadraticCurveTo(-tw * 0.5, by + 6, -tw, by - 4);
-            g.quadraticCurveTo(-tw * 0.4, ty + (by - ty) * 0.4, 0, ty);
-            g.closePath();
-          };
-          path();
-          g.lineWidth = rim(5);
-          g.strokeStyle = "#173f2a";
-          g.stroke();
-          path();
-          const gr = g.createLinearGradient(-tw, ty, tw, by);
-          gr.addColorStop(0, "#5fcf7c");
-          gr.addColorStop(0.5, "#2f9a5a");
-          gr.addColorStop(1, "#1d6a43");
-          g.fillStyle = gr;
+      sprite(
+        w + 20,
+        H + 26,
+        (w + 20) / 2,
+        H + 12,
+        (g: CanvasRenderingContext2D) => {
+          srand(sd);
+          g.fillStyle = "#6b4527";
+          rr(g, -5, -18, 10, 22, 3);
           g.fill();
-          g.strokeStyle = "rgba(200,255,200,.35)";
-          g.lineWidth = 1.5;
-          g.beginPath();
-          g.moveTo(-tw * 0.55, by - 6);
-          g.quadraticCurveTo(-tw * 0.2, by - 2, 0, by - 4);
-          g.stroke();
-        }
-      }),
+          const tiers = 4;
+          for (let i = 0; i < tiers; i++) {
+            const k = i / tiers,
+              tw = (w * (1 - k * 0.62)) / 2,
+              by = -12 - H * k * 0.78,
+              ty = by - H * 0.38;
+            const path = () => {
+              g.beginPath();
+              g.moveTo(0, ty);
+              g.quadraticCurveTo(tw * 0.4, ty + (by - ty) * 0.4, tw, by - 4);
+              g.quadraticCurveTo(tw * 0.5, by + 6, 0, by + 3);
+              g.quadraticCurveTo(-tw * 0.5, by + 6, -tw, by - 4);
+              g.quadraticCurveTo(-tw * 0.4, ty + (by - ty) * 0.4, 0, ty);
+              g.closePath();
+            };
+            path();
+            g.lineWidth = rim(5);
+            g.strokeStyle = "#173f2a";
+            g.stroke();
+            path();
+            const gr = g.createLinearGradient(-tw, ty, tw, by);
+            gr.addColorStop(0, "#5fcf7c");
+            gr.addColorStop(0.5, "#2f9a5a");
+            gr.addColorStop(1, "#1d6a43");
+            g.fillStyle = gr;
+            g.fill();
+            g.strokeStyle = "rgba(200,255,200,.35)";
+            g.lineWidth = 1.5;
+            g.beginPath();
+            g.moveTo(-tw * 0.55, by - 6);
+            g.quadraticCurveTo(-tw * 0.2, by - 2, 0, by - 4);
+            g.stroke();
+          }
+        },
+      ),
     );
   }
-  function tree(kind, sd, size = 1) {
+  function tree(kind: string, sd: number, size = 1): Tree {
     if (kind === "pine") return { pine: pine(Math.round(96 * size), sd), h: 0 };
     // Each kind's palette, whether its trunk is a birch's, and its fruit.
-    const looks = {
+    const looks: Record<string, [string, number, string?]> = {
       round: ["green", 0],
       mint: ["mint", 0],
       autumn: ["autumn", 0],
@@ -362,7 +474,15 @@ const GFX = (() => {
       h = Math.round(58 * size);
     return { canopy: canopy(m[0], w, sd, m[2]), trunk: trunk(h, m[1]), h };
   }
-  function drawTree(g, t, x, y, time, ph = 0, shadowK = 1) {
+  function drawTree(
+    g: CanvasRenderingContext2D,
+    t: Tree,
+    x: number,
+    y: number,
+    time: number,
+    ph = 0,
+    shadowK = 1,
+  ) {
     shadow(g, x + 14, y + 2, 64 * shadowK * (t.pine ? 0.7 : 1), 18 * shadowK);
     if (t.pine) {
       blit(g, t.pine, x, y + 4);
@@ -380,157 +500,169 @@ const GFX = (() => {
       Math.sin(time * 1.2 + ph) * 0.018,
     );
   }
-  function bush(kind, sd, w = 70) {
+  function bush(kind: string, sd: number, w = 70) {
     return memo(`bush:${kind}:${sd}:${w}`, () =>
-      sprite(w + 16, w * 0.75 + 14, (w + 16) / 2, w * 0.75 + 6, (g) => {
-        srand(sd);
-        const P =
-            PALS[kind === "flower" || kind === "rose" ? "deep" : kind] ||
-            PALS.green,
-          H = w * 0.66;
-        const L = [
-          [0, -0.45, 0.34],
-          [-0.3, -0.3, 0.26],
-          [0.3, -0.32, 0.26],
-          [-0.12, -0.62, 0.24],
-          [0.16, -0.6, 0.22],
-        ].map(([x, y, r]) => [x * w, y * H + 3, r * w]);
-        L.forEach(([x, y, r]) => {
-          g.fillStyle = dk(P.d, 0.35);
-          g.beginPath();
-          g.arc(x, y, r + rim(2.2), 0, 7);
-          g.fill();
-        });
-        L.forEach(([x, y, r]) => ball(g, x, y, r, P.c, 0.3));
-        g.globalCompositeOperation = "source-atop";
-        const ao = g.createLinearGradient(0, -H * 0.2, 0, 4);
-        ao.addColorStop(0, "rgba(0,30,10,0)");
-        ao.addColorStop(1, "rgba(0,30,10,.35)");
-        g.fillStyle = ao;
-        g.fillRect(-w, -H * 0.2, w * 2, H);
-        g.globalCompositeOperation = "source-over";
-        if (kind === "flower" || kind === "rose") {
-          const cols =
-            kind === "rose"
-              ? ["#ff5d7d", "#ff8fa8"]
-              : ["#ffffff", "#ffd65b", "#ff9bd2", "#c9a3ff"];
-          for (let i = 0; i < 14; i++) {
-            const [x, y, r] = L[Math.floor(rnd() * L.length)],
-              a = rnd() * 7,
-              d = rnd() * r * 0.75,
-              px = x + Math.cos(a) * d,
-              py = y + Math.sin(a) * d * 0.8,
-              c = cols[i % cols.length];
-            for (let k = 0; k < 5; k++) {
-              g.fillStyle = c;
+      sprite(
+        w + 16,
+        w * 0.75 + 14,
+        (w + 16) / 2,
+        w * 0.75 + 6,
+        (g: CanvasRenderingContext2D) => {
+          srand(sd);
+          const P =
+              PALS[kind === "flower" || kind === "rose" ? "deep" : kind] ||
+              PALS.green,
+            H = w * 0.66;
+          const L = [
+            [0, -0.45, 0.34],
+            [-0.3, -0.3, 0.26],
+            [0.3, -0.32, 0.26],
+            [-0.12, -0.62, 0.24],
+            [0.16, -0.6, 0.22],
+          ].map(([x, y, r]) => [x * w, y * H + 3, r * w]);
+          L.forEach(([x, y, r]) => {
+            g.fillStyle = dk(P.d, 0.35);
+            g.beginPath();
+            g.arc(x, y, r + rim(2.2), 0, 7);
+            g.fill();
+          });
+          L.forEach(([x, y, r]) => ball(g, x, y, r, P.c, 0.3));
+          g.globalCompositeOperation = "source-atop";
+          const ao = g.createLinearGradient(0, -H * 0.2, 0, 4);
+          ao.addColorStop(0, "rgba(0,30,10,0)");
+          ao.addColorStop(1, "rgba(0,30,10,.35)");
+          g.fillStyle = ao;
+          g.fillRect(-w, -H * 0.2, w * 2, H);
+          g.globalCompositeOperation = "source-over";
+          if (kind === "flower" || kind === "rose") {
+            const cols =
+              kind === "rose"
+                ? ["#ff5d7d", "#ff8fa8"]
+                : ["#ffffff", "#ffd65b", "#ff9bd2", "#c9a3ff"];
+            for (let i = 0; i < 14; i++) {
+              const [x, y, r] = L[Math.floor(rnd() * L.length)],
+                a = rnd() * 7,
+                d = rnd() * r * 0.75,
+                px = x + Math.cos(a) * d,
+                py = y + Math.sin(a) * d * 0.8,
+                c = cols[i % cols.length];
+              for (let k = 0; k < 5; k++) {
+                g.fillStyle = c;
+                g.beginPath();
+                g.arc(
+                  px + Math.cos(k * 1.256) * 2.6,
+                  py + Math.sin(k * 1.256) * 2.6,
+                  2.3,
+                  0,
+                  7,
+                );
+                g.fill();
+              }
+              g.fillStyle = "#ffcf3a";
               g.beginPath();
-              g.arc(
-                px + Math.cos(k * 1.256) * 2.6,
-                py + Math.sin(k * 1.256) * 2.6,
-                2.3,
-                0,
-                7,
-              );
+              g.arc(px, py, 1.5, 0, 7);
               g.fill();
             }
-            g.fillStyle = "#ffcf3a";
-            g.beginPath();
-            g.arc(px, py, 1.5, 0, 7);
-            g.fill();
           }
-        }
-      }),
+        },
+      ),
     );
   }
-  function rock(sd, w = 46) {
+  function rock(sd: number, w = 46) {
     return memo(`rock:${sd}:${w}`, () =>
-      sprite(w + 10, w * 0.8, (w + 10) / 2, w * 0.7, (g) => {
-        srand(sd);
-        const pts = [];
-        for (let i = 0; i < 9; i++) {
-          const a = Math.PI + (i / 8) * Math.PI,
-            r = (w / 2) * (0.8 + rnd() * 0.25);
-          pts.push([
-            Math.cos(a) * r,
-            Math.sin(a) * r * (0.95 + rnd() * 0.2) - 2,
-          ]);
-        }
-        const path = () => {
-          g.beginPath();
-          g.moveTo(-w / 2, 0);
-          pts.forEach(([x, y]) => g.lineTo(x, y));
-          g.lineTo(w / 2, 0);
-          g.quadraticCurveTo(0, 6, -w / 2, 0);
-          g.closePath();
-        };
-        path();
-        g.fillStyle = vg(g, -w * 0.5, 4, "#d9dde6", "#9aa1b2", "#6e7487");
-        g.fill();
-        g.strokeStyle = "#4a4f62";
-        g.lineWidth = rim(2);
-        g.stroke();
-        g.save();
-        path();
-        g.clip();
-        // A facet: the right of the stone turned away from the light.
-        g.fillStyle = "rgba(40,46,70,.18)";
-        g.beginPath();
-        g.moveTo(w * 0.08, -w * 0.5);
-        g.lineTo(w * 0.2, -w * 0.12);
-        g.lineTo(w * 0.05, 4);
-        g.lineTo(w, 4);
-        g.lineTo(w, -w);
-        g.closePath();
-        g.fill();
-        g.strokeStyle = "rgba(60,64,84,.45)";
-        g.lineWidth = 1;
-        g.beginPath();
-        g.moveTo(w * 0.08, -w * 0.5);
-        g.lineTo(w * 0.2, -w * 0.12);
-        g.lineTo(w * 0.05, 2);
-        g.stroke();
-        // A crack, and speckles of lichen and grit.
-        g.beginPath();
-        g.moveTo(-w * 0.3, -w * 0.18);
-        g.lineTo(-w * 0.18, -w * 0.08);
-        g.lineTo(-w * 0.22, 0);
-        g.stroke();
-        for (let i = 0; i < 10; i++) {
-          g.fillStyle = i % 3 ? "rgba(70,74,92,.3)" : "rgba(230,224,170,.55)";
-          g.beginPath();
-          g.arc(
-            (rnd() - 0.5) * w * 0.8,
-            -rnd() * w * 0.4,
-            0.6 + rnd() * 0.8,
-            0,
-            7,
-          );
+      sprite(
+        w + 10,
+        w * 0.8,
+        (w + 10) / 2,
+        w * 0.7,
+        (g: CanvasRenderingContext2D) => {
+          srand(sd);
+          const pts: [number, number][] = [];
+          for (let i = 0; i < 9; i++) {
+            const a = Math.PI + (i / 8) * Math.PI,
+              r = (w / 2) * (0.8 + rnd() * 0.25);
+            pts.push([
+              Math.cos(a) * r,
+              Math.sin(a) * r * (0.95 + rnd() * 0.2) - 2,
+            ]);
+          }
+          const path = () => {
+            g.beginPath();
+            g.moveTo(-w / 2, 0);
+            pts.forEach(([x, y]) => g.lineTo(x, y));
+            g.lineTo(w / 2, 0);
+            g.quadraticCurveTo(0, 6, -w / 2, 0);
+            g.closePath();
+          };
+          path();
+          g.fillStyle = vg(g, -w * 0.5, 4, "#d9dde6", "#9aa1b2", "#6e7487");
           g.fill();
-        }
-        g.fillStyle = "rgba(255,255,255,.35)";
-        ell(g, -w * 0.14, -w * 0.34, w * 0.22, w * 0.1, -0.3);
-        g.fill();
-        g.fillStyle = "#6fbf54";
-        ell(g, w * 0.12, -w * 0.36, w * 0.16, w * 0.07);
-        g.fill();
-        g.fillStyle = "rgba(200,240,150,.6)";
-        ell(g, w * 0.09, -w * 0.39, w * 0.08, w * 0.03);
-        g.fill();
-        g.restore();
-        // Grass grown up round its foot.
-        g.lineCap = "round";
-        for (let i = 0; i < 7; i++) {
-          const x = -w * 0.55 + (i / 6) * w * 1.1 + (rnd() - 0.5) * 4;
-          g.strokeStyle = i % 2 ? "#4c9a3c" : "#7cc65a";
-          g.lineWidth = 1.4;
-          g.beginPath();
-          g.moveTo(x, 3);
-          g.lineTo(x - 2, -4 - rnd() * 3);
-          g.moveTo(x + 2, 3);
-          g.lineTo(x + 3, -3 - rnd() * 3);
+          g.strokeStyle = "#4a4f62";
+          g.lineWidth = rim(2);
           g.stroke();
-        }
-      }),
+          g.save();
+          path();
+          g.clip();
+          // A facet: the right of the stone turned away from the light.
+          g.fillStyle = "rgba(40,46,70,.18)";
+          g.beginPath();
+          g.moveTo(w * 0.08, -w * 0.5);
+          g.lineTo(w * 0.2, -w * 0.12);
+          g.lineTo(w * 0.05, 4);
+          g.lineTo(w, 4);
+          g.lineTo(w, -w);
+          g.closePath();
+          g.fill();
+          g.strokeStyle = "rgba(60,64,84,.45)";
+          g.lineWidth = 1;
+          g.beginPath();
+          g.moveTo(w * 0.08, -w * 0.5);
+          g.lineTo(w * 0.2, -w * 0.12);
+          g.lineTo(w * 0.05, 2);
+          g.stroke();
+          // A crack, and speckles of lichen and grit.
+          g.beginPath();
+          g.moveTo(-w * 0.3, -w * 0.18);
+          g.lineTo(-w * 0.18, -w * 0.08);
+          g.lineTo(-w * 0.22, 0);
+          g.stroke();
+          for (let i = 0; i < 10; i++) {
+            g.fillStyle = i % 3 ? "rgba(70,74,92,.3)" : "rgba(230,224,170,.55)";
+            g.beginPath();
+            g.arc(
+              (rnd() - 0.5) * w * 0.8,
+              -rnd() * w * 0.4,
+              0.6 + rnd() * 0.8,
+              0,
+              7,
+            );
+            g.fill();
+          }
+          g.fillStyle = "rgba(255,255,255,.35)";
+          ell(g, -w * 0.14, -w * 0.34, w * 0.22, w * 0.1, -0.3);
+          g.fill();
+          g.fillStyle = "#6fbf54";
+          ell(g, w * 0.12, -w * 0.36, w * 0.16, w * 0.07);
+          g.fill();
+          g.fillStyle = "rgba(200,240,150,.6)";
+          ell(g, w * 0.09, -w * 0.39, w * 0.08, w * 0.03);
+          g.fill();
+          g.restore();
+          // Grass grown up round its foot.
+          g.lineCap = "round";
+          for (let i = 0; i < 7; i++) {
+            const x = -w * 0.55 + (i / 6) * w * 1.1 + (rnd() - 0.5) * 4;
+            g.strokeStyle = i % 2 ? "#4c9a3c" : "#7cc65a";
+            g.lineWidth = 1.4;
+            g.beginPath();
+            g.moveTo(x, 3);
+            g.lineTo(x - 2, -4 - rnd() * 3);
+            g.moveTo(x + 2, 3);
+            g.lineTo(x + 3, -3 - rnd() * 3);
+            g.stroke();
+          }
+        },
+      ),
     );
   }
   /* ---------------- props ---------------- */
@@ -542,7 +674,7 @@ const GFX = (() => {
    */
   const lamp = () =>
     memo("lamp", () =>
-      sprite(40, 126, 20, 119, (g) => {
+      sprite(40, 126, 20, 119, (g: CanvasRenderingContext2D) => {
         const IRON = "#2a3150",
           IRON_D = "#171c30",
           IRON_L = "#56628c";
@@ -658,7 +790,7 @@ const GFX = (() => {
    */
   const bench = () =>
     memo("bench", () =>
-      sprite(92, 56, 46, 50, (g) => {
+      sprite(92, 56, 46, 50, (g: CanvasRenderingContext2D) => {
         const IRON = "#2c3348",
           IRON_L = "#56628c";
         // The far legs and the back's uprights, behind the slats.
@@ -731,7 +863,7 @@ const GFX = (() => {
   /** A rack of fishing rods: an A-frame with three rods leaning on it. */
   const rodRack = () =>
     memo("rodrack", () =>
-      sprite(80, 96, 40, 90, (g) => {
+      sprite(80, 96, 40, 90, (g: CanvasRenderingContext2D) => {
         g.strokeStyle = "#7a5230";
         g.lineWidth = 5;
         g.beginPath();
@@ -744,11 +876,13 @@ const GFX = (() => {
         g.fillStyle = vg(g, -52, -44, "#c48a4a", "#8a5a30");
         g.fill();
         // The rods: thin, bending out at the tips, a reel on each.
-        [
-          [-16, "#3a6fd0"],
-          [0, "#d0503a"],
-          [16, "#3a9a5a"],
-        ].forEach(([x, c]) => {
+        (
+          [
+            [-16, "#3a6fd0"],
+            [0, "#d0503a"],
+            [16, "#3a9a5a"],
+          ] as const
+        ).forEach(([x, c]) => {
           g.strokeStyle = "#5a3a1e";
           g.lineWidth = 2.5;
           g.beginPath();
@@ -771,7 +905,7 @@ const GFX = (() => {
   /** A wooden bucket, a fish's tail sticking out. */
   const bucket = () =>
     memo("bucket", () =>
-      sprite(44, 50, 22, 44, (g) => {
+      sprite(44, 50, 22, 44, (g: CanvasRenderingContext2D) => {
         g.beginPath();
         g.moveTo(-14, -26);
         g.lineTo(14, -26);
@@ -809,7 +943,7 @@ const GFX = (() => {
   /** A tackle box, lid open, lures in its trays. */
   const tackleBox = () =>
     memo("tacklebox", () =>
-      sprite(56, 44, 28, 38, (g) => {
+      sprite(56, 44, 28, 38, (g: CanvasRenderingContext2D) => {
         rr(g, -22, -18, 44, 18, 3);
         g.fillStyle = vg(g, -18, 0, "#3fae5c", "#227a3c");
         g.fill();
@@ -847,7 +981,7 @@ const GFX = (() => {
     memo(
       `chalkboard:${typeof document !== "undefined" ? document.fonts?.status : ""}`,
       () =>
-        sprite(92, 112, 46, 104, (g) => {
+        sprite(92, 112, 46, 104, (g: CanvasRenderingContext2D) => {
           // Back legs, then the front frame's legs.
           g.strokeStyle = "#4e321c";
           g.lineWidth = 3.4;
@@ -963,7 +1097,7 @@ const GFX = (() => {
   /** A café table under a striped parasol, with two stools and a cup. */
   const parasol = () =>
     memo("parasol", () =>
-      sprite(120, 130, 60, 118, (g) => {
+      sprite(120, 130, 60, 118, (g: CanvasRenderingContext2D) => {
         // Stools.
         for (const x of [-30, 30]) {
           g.fillStyle = "#2c3348";
@@ -1034,7 +1168,7 @@ const GFX = (() => {
   /** A terracotta pot of flowers (by a house's door). */
   const flowerPot = (seed = 0) =>
     memo(`pot:${seed % 4}`, () =>
-      sprite(44, 50, 22, 44, (g) => {
+      sprite(44, 50, 22, 44, (g: CanvasRenderingContext2D) => {
         const C = ["#ff6f9a", "#ffd65b", "#c47dff", "#ffffff"][seed % 4];
         g.fillStyle = "#4f9a3c";
         for (const [x, y, r] of [
@@ -1089,7 +1223,7 @@ const GFX = (() => {
     );
   const rowboat = () =>
     memo("rowboat", () =>
-      sprite(130, 70, 65, 60, (g) => {
+      sprite(130, 70, 65, 60, (g: CanvasRenderingContext2D) => {
         // The hull, keel up: an almond of planks.
         const hull = () => {
           g.beginPath();
@@ -1150,7 +1284,7 @@ const GFX = (() => {
   /** Reeds and cattails at the water's edge. */
   const reeds = (seed = 1) =>
     memo(`reeds:${seed}`, () =>
-      sprite(70, 80, 35, 74, (g) => {
+      sprite(70, 80, 35, 74, (g: CanvasRenderingContext2D) => {
         srand(seed * 97);
         for (let i = 0; i < 9; i++) {
           const x = -24 + i * 6 + (rnd() - 0.5) * 4,
@@ -1172,7 +1306,7 @@ const GFX = (() => {
     );
 
   /* ---------------- buildings ---------------- */
-  function house(o) {
+  function house(o: HouseOptions) {
     const {
       w = 150,
       wall = "#ffe9c8",
@@ -1196,7 +1330,7 @@ const GFX = (() => {
         hgt + roofH + 70,
         (w + 40) / 2,
         hgt + roofH + 46,
-        (g) => {
+        (g: CanvasRenderingContext2D) => {
           srand(sd);
           const x0 = -w / 2,
             x1 = w / 2,
@@ -1383,7 +1517,7 @@ const GFX = (() => {
           rr(g, lx - 3, ly + 2.5, 6, 1.6, 0.8);
           g.fill();
           // windows
-          const win = [],
+          const win: [number, number, number, number][] = [],
             wy = top + hgt * 0.22,
             ww = Math.min(30, w * 0.2),
             wh = ww * 1.05;
@@ -1662,7 +1796,7 @@ const GFX = (() => {
   }
   const foodTruck = () =>
     memo("truck", () =>
-      sprite(320, 200, 165, 180, (g) => {
+      sprite(320, 200, 165, 180, (g: CanvasRenderingContext2D) => {
         shadow(g, 0, -2, 120, 16, 0.3);
         // body
         rr(g, -116, -138, 232, 118, 22);
@@ -1795,12 +1929,14 @@ const GFX = (() => {
         g.arc(0.2, -18.6, 1.6, 0.2, Math.PI - 0.2);
         g.stroke();
         g.restore();
-        [
-          ["#c9a36a", -70],
-          ["#ff9bd2", -40],
-          ["#8fd0ff", -10],
-          ["#c47dff", 20],
-        ].forEach(([c, x]) => {
+        (
+          [
+            ["#c9a36a", -70],
+            ["#ff9bd2", -40],
+            ["#8fd0ff", -10],
+            ["#c47dff", 20],
+          ] as const
+        ).forEach(([c, x]) => {
           g.fillStyle = "rgba(255,255,255,.85)";
           rr(g, x - 7, -104, 14, 26, 3);
           g.fill();
@@ -2056,3 +2192,4 @@ const GFX = (() => {
 })();
 
 export { GFX };
+export type { Sprite };
