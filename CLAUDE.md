@@ -591,6 +591,14 @@ Other notes:
   (`tests/visual/helpers.ts`; `box()` and `layoutProblems` call it). Their
   open animations scale them, and CI's slow renderer can still be at the
   first frame, so a 44 px control reads short (#703, #715, #719).
+- A visual test's time budget is the suite's 90 s or more
+  (`tests/visual/playwright.config.ts`). Write `test.setTimeout` only to
+  give a long test more room, about twice its slowest time on CI: CI runs a
+  test one and a half to two and a half times slower than the cloud
+  container, and one runner can be half again slower than the next.
+  `tests/unit/visual-budget-floor.test.ts` fails on a budget under the
+  suite's (the issue #1234, 13 Dec: a 60 s budget written before the
+  language checks came to its screens turned main red on a slow runner).
 - Run Prettier only on the files you changed (`npx prettier --write <files>`),
   never on the whole repo.
 
