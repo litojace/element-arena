@@ -345,7 +345,8 @@ const GFX = (() => {
   }
   function tree(kind, sd, size = 1) {
     if (kind === "pine") return { pine: pine(Math.round(96 * size), sd), h: 0 };
-    const m = {
+    // Each kind's palette, whether its trunk is a birch's, and its fruit.
+    const looks = {
       round: ["green", 0],
       mint: ["mint", 0],
       autumn: ["autumn", 0],
@@ -353,7 +354,10 @@ const GFX = (() => {
       apple: ["green", 0, "#e8413a"],
       orange: ["deep", 0, "#ffa31a"],
       lime: ["lime", 1],
-    }[kind];
+    };
+    const m = looks[kind];
+    // An unknown kind used to fail at m[0] with a TypeError; say which kind.
+    if (!m) throw new Error(`tree: no tree kind "${kind}"`);
     const w = Math.round(150 * size),
       h = Math.round(58 * size);
     return { canopy: canopy(m[0], w, sd, m[2]), trunk: trunk(h, m[1]), h };
