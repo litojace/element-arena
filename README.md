@@ -1,18 +1,21 @@
 # Match reports
 
-Newest report: 2026-12-11 02:04 UTC. From the game server's log (`scripts/perf/export-perf-reports.mjs` on `main`). One row per player's device per match; times are UTC. No accounts or names are kept.
+Newest report: 2026-12-12 17:36 UTC. From the game server's log (`scripts/perf/export-perf-reports.mjs` on `main`). One row per player's device per match; times are UTC. No accounts or names are kept.
 
 ## Needs attention
 
+- **2026-12-12 17:36**, voltkit against lumoth (bot, hard) (match `6ztiq3`):
+  - slow connection: ping 275 ms, slowest 5% 324 ms. The player's network: compare other players at the same time before changing the game.
+  - drawing slow: 25.6 fps, 78.0% stutter at low graphics. Reproduce with tests/visual/effect-budget.spec.ts; ?perf=1 shows it live.
+  - 9 hit(s) landed while you were drawn over 24 px away (largest 67 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
+  - Wi-Fi held the phone's inputs 38.5 times a minute (up to 4 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 - **2026-12-11 02:04**, pyranda against astrabun (match `0xqml5`):
   - Wi-Fi held the phone's inputs 31 times a minute (up to 4 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-  - old build 263e684 (the newest is e16e0fc): the phone still runs a cached game. Close it fully and open it again.
 - **2026-12-11 02:04**, astrabun against pyranda (match `0xqml5`):
   - 8 hit(s) landed while you were drawn over 24 px away (largest 86 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
   - Wi-Fi held the phone's inputs 27.7 times a minute (up to 2 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 - **2026-12-11 02:02**, pyranda against astrabun (match `xh26pa`):
   - 1 hit(s) landed while you were drawn over 24 px away (largest 24 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
-  - old build 263e684 (the newest is e16e0fc): the phone still runs a cached game. Close it fully and open it again.
 - **2026-12-11 02:02**, astrabun against pyranda (match `xh26pa`):
   - 2 hit(s) landed while you were drawn over 24 px away (largest 239 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
 - **2026-12-11 01:59**, pyranda against shadopus (match `ort82o`):
@@ -21,17 +24,14 @@ Newest report: 2026-12-11 02:04 UTC. From the game server's log (`scripts/perf/e
 - **2026-12-11 01:59**, shadopus against pyranda (match `ort82o`):
   - 2 hit(s) landed while you were drawn over 24 px away (largest 69 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
   - Wi-Fi held the phone's inputs 26.2 times a minute (up to 4 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-  - old build 263e684 (the newest is e16e0fc): the phone still runs a cached game. Close it fully and open it again.
 - **2026-12-11 01:57**, shadopus against pyranda (match `h1xnwv`):
   - 3 hit(s) landed while you were drawn over 24 px away (largest 94 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
-  - old build 263e684 (the newest is e16e0fc): the phone still runs a cached game. Close it fully and open it again.
 - **2026-12-11 01:57**, pyranda against shadopus (match `h1xnwv`):
   - 19.5 unexplained jumps a minute: the phone's prediction disagrees with the server for no reason. Reproduce with `npx tsx scripts/perf/correction-sim.ts 120 27 pyranda shadopus`.
   - 2 hit(s) landed while you were drawn over 24 px away (largest 397 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
   - Wi-Fi held the phone's inputs 13.7 times a minute (up to 3 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 - **2026-12-11 01:54**, shadopus against pyranda (match `q4u8oa`):
   - 3 hit(s) landed while you were drawn over 24 px away (largest 153 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
-  - old build 263e684 (the newest is e16e0fc): the phone still runs a cached game. Close it fully and open it again.
 - **2026-12-11 01:54**, pyranda against shadopus (match `q4u8oa`):
   - 15.6 unexplained jumps a minute: the phone's prediction disagrees with the server for no reason. Reproduce with `npx tsx scripts/perf/correction-sim.ts 120 27 pyranda shadopus`.
   - 2 hit(s) landed while you were drawn over 24 px away (largest 389 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
@@ -39,13 +39,11 @@ Newest report: 2026-12-11 02:04 UTC. From the game server's log (`scripts/perf/e
 - **2026-12-11 01:51**, shadopus against pyranda (match `a8tejn`):
   - 1 hit(s) landed while you were drawn over 24 px away (largest 24 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
   - Wi-Fi held the phone's inputs 15.2 times a minute (up to 3 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-  - old build 263e684 (the newest is e16e0fc): the phone still runs a cached game. Close it fully and open it again.
 - **2026-12-11 01:51**, pyranda against shadopus (match `a8tejn`):
   - 9.1 unexplained jumps a minute: the phone's prediction disagrees with the server for no reason. Reproduce with `npx tsx scripts/perf/correction-sim.ts 120 26 pyranda shadopus`.
   - 1 hit(s) landed while you were drawn over 24 px away (largest 392 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
 - **2026-12-11 01:49**, shadopus against pyranda (match `xbwsqf`):
   - 5 hit(s) landed while you were drawn over 24 px away (largest 155 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
-  - old build 263e684 (the newest is e16e0fc): the phone still runs a cached game. Close it fully and open it again.
 - **2026-12-11 01:49**, pyranda against shadopus (match `xbwsqf`):
   - 7 unexplained jumps a minute: the phone's prediction disagrees with the server for no reason. Reproduce with `npx tsx scripts/perf/correction-sim.ts 120 27 pyranda shadopus`.
   - 1 hit(s) landed while you were drawn over 24 px away (largest 410 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
@@ -53,10 +51,8 @@ Newest report: 2026-12-11 02:04 UTC. From the game server's log (`scripts/perf/e
   - Wi-Fi held the phone's inputs 20.8 times a minute (up to 3 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 - **2026-12-11 01:47**, mossloth against pyranda (match `jndvqq`):
   - Wi-Fi held the phone's inputs 14.4 times a minute (up to 1 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-  - old build 263e684 (the newest is e16e0fc): the phone still runs a cached game. Close it fully and open it again.
 - **2026-12-11 01:44**, coilemur against pyranda (match `kupiif`):
   - 5 hit(s) landed while you were drawn over 24 px away (largest 145 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
-  - old build 263e684 (the newest is e16e0fc): the phone still runs a cached game. Close it fully and open it again.
 - **2026-12-11 01:44**, pyranda against coilemur (match `kupiif`):
   - slow connection: ping 75 ms, slowest 5% 178 ms. The player's network: compare other players at the same time before changing the game.
   - 4.1 unexplained jumps a minute: the phone's prediction disagrees with the server for no reason. Reproduce with `npx tsx scripts/perf/correction-sim.ts 120 38 pyranda coilemur`.
@@ -68,22 +64,18 @@ Newest report: 2026-12-11 02:04 UTC. From the game server's log (`scripts/perf/e
 - **2026-12-11 01:42**, coilemur against pyranda (match `out2wo`):
   - 5 hit(s) landed while you were drawn over 24 px away (largest 62 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
   - Wi-Fi held the phone's inputs 148.3 times a minute (up to 2 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-  - old build 263e684 (the newest is e16e0fc): the phone still runs a cached game. Close it fully and open it again.
 - **2026-12-11 01:40**, pyranda against coilemur (match `rcvrid`):
   - 3.8 unexplained jumps a minute: the phone's prediction disagrees with the server for no reason. Reproduce with `npx tsx scripts/perf/correction-sim.ts 120 27 pyranda coilemur`.
   - 1 hit(s) landed while you were drawn over 24 px away (largest 27 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
 - **2026-12-11 01:40**, coilemur against pyranda (match `rcvrid`):
   - 2 hit(s) landed while you were drawn over 24 px away (largest 61 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
-  - old build 263e684 (the newest is e16e0fc): the phone still runs a cached game. Close it fully and open it again.
 - **2026-12-11 01:38**, coilemur against pyranda (match `s2tfju`):
   - 1 hit(s) landed while you were drawn over 24 px away (largest 32 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
-  - old build 263e684 (the newest is e16e0fc): the phone still runs a cached game. Close it fully and open it again.
 - **2026-12-11 01:38**, pyranda against coilemur (match `s2tfju`):
   - 5 hit(s) landed while you were drawn over 24 px away (largest 128 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
   - Wi-Fi held the phone's inputs 176.5 times a minute (up to 2 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 - **2026-12-11 01:36**, coilemur against pyranda (match `dmbq7t`):
   - 5 hit(s) landed while you were drawn over 24 px away (largest 60 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
-  - old build 263e684 (the newest is e16e0fc): the phone still runs a cached game. Close it fully and open it again.
 - **2026-12-11 01:36**, pyranda against coilemur (match `dmbq7t`):
   - 3.2 unexplained jumps a minute: the phone's prediction disagrees with the server for no reason. Reproduce with `npx tsx scripts/perf/correction-sim.ts 120 27 pyranda coilemur`.
   - 3 hit(s) landed while you were drawn over 24 px away (largest 229 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
@@ -157,13 +149,12 @@ Newest report: 2026-12-11 02:04 UTC. From the game server's log (`scripts/perf/e
   - Wi-Fi held the phone's inputs 10.9 times a minute (up to 1 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 - **2026-12-01 08:20**, terradon against glacelle (bot, easy) (match `31ujj1`):
   - Wi-Fi held the phone's inputs 67.5 times a minute (up to 4 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-- **2026-12-01 07:44**, tidefin against cindrake (match `nbozlg`):
-  - Wi-Fi held the phone's inputs 178.7 times a minute (up to 5 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 
 ## Latest matches
 
 | Time (UTC) | Match | Mode | You | Against | Ping (slowest 5%) | Lead | Late updates | Jumps | Hits off-screen | Skill confirm | FPS | Stutter | Graphics | Device | Build |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-12 17:36 | `6ztiq3` | duel vs bot | voltkit | lumoth (bot, hard) | 275 ms 🔴 (324) | 284 ms | 0.7% | 77/min (max 90 px) | ⚠️ 9 (max 67 px) | 294 ms | 25.6 | 78.0% | low (auto) | android, 8 cores, 8 GB, 30 Hz | 473ca20 |
 | 2026-12-11 02:04 | `0xqml5` | duel | pyranda | astrabun | 47 ms 🟢 (61) | 52 ms | 0.6% | 29.9/min (max 150 px) | 0 | 64 ms | 59.9 | 0.0% | medium (auto) | android, 8 cores, 8 GB, 120 Hz | 263e684 |
 | 2026-12-11 02:04 | `0xqml5` | duel | astrabun | pyranda | 48 ms 🟢 (70) | 51 ms | 0.1% | 47.6/min (max 300 px) | ⚠️ 8 (max 86 px) | 63 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | e16e0fc |
 | 2026-12-11 02:02 | `xh26pa` | duel | pyranda | astrabun | 46 ms 🟢 (49) | 52 ms | 0.0% | 29.2/min (max 150 px) | ⚠️ 1 (max 24 px) | 65 ms | 59.9 | 0.1% | medium (auto) | android, 8 cores, 8 GB, 120 Hz | 263e684 |
@@ -213,12 +204,12 @@ Newest report: 2026-12-11 02:04 UTC. From the game server's log (`scripts/perf/e
 | 2026-12-01 08:22 | `t2dsax` | duel vs bot | terradon | shadopus (bot, easy) | 70 ms 🟢 (81) | 172 ms | 0.0% | 18.4/min (max 10 px) | 0 | 97 ms | 58.8 | 0.0% | high (auto) | ios app, 4 cores, 59 Hz | 2d0cdc2 |
 | 2026-12-01 08:22 | `85zhsj` | duel vs bot | terradon | shadopus (bot, easy) | 69 ms 🟢 (81) | 176 ms | 0.0% | 56.2/min (max 143 px), ⚠️ 29 unexplained | ⚠️ 1 (max 155 px) | 95 ms | 58.8 | 0.0% | high (auto) | ios app, 4 cores, 59 Hz | 2d0cdc2 |
 | 2026-12-01 08:20 | `31ujj1` | duel vs bot | terradon | glacelle (bot, easy) | 66 ms 🟢 (74) | 176 ms | 0.0% | 24.9/min (max 21 px) | 0 | 97 ms | 58.8 | 0.0% | high (auto) | ios app, 4 cores, 59 Hz | 2d0cdc2 |
-| 2026-12-01 07:44 | `nbozlg` | duel | tidefin | cindrake | 60 ms 🟢 (67) | 151 ms | 0.0% | 6.7/min (max 80 px) | 0 | 66 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | 1432599 |
 
 ## By day
 
 | Day (UTC) | Reports | Needs attention | Ping, median | Ping, worst 10% | Lead, median | Jumps/min, median | Skill confirm, median | FPS, median | Stutter, median | Dropped connections |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-12 | 1 | 1 | 275 ms | 275 ms | 284 ms | 77 | 294 ms | 25.6 | 78.0% | 1 client namespace disconnect |
 | 2026-12-11 | 28 | 28 | 48 ms | 59 ms | 53 ms | 31.8 | 65 ms | 58.8 | 0.0% | 3 client namespace disconnect |
 | 2026-12-10 | 2 | 2 | 43 ms | 43 ms | 52 ms | 19.7 | 60 ms | 58.8 | 0.0% | 0 |
 | 2026-12-09 | 8 | 8 | 53 ms | 60 ms | 60 ms | 39.8 | 65 ms | 58.8 | 0.1% | 2 client namespace disconnect |
