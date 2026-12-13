@@ -130,6 +130,15 @@ export const battlePerfSchema = z
     confirmP50: z.number().min(0).max(60_000).optional(),
     confirmP95: z.number().min(0).max(60_000).optional(),
     confirmP99: z.number().min(0).max(60_000).optional(),
+    /**
+     * Predicted casts whose server echo came after the prediction window
+     * (cast-prediction.ts) and so played again: how many, of every action,
+     * how many of them skills, and the longest wait (ms). Older clients omit
+     * them.
+     */
+    lateEchoes: z.number().int().min(0).max(100_000).optional(),
+    lateEchoSkill: z.number().int().min(0).max(100_000).optional(),
+    lateEchoMax: z.number().min(0).max(60_000).optional(),
     hitTraceVersion: z.literal(1).optional(),
     slowInputs: z
       .array(
