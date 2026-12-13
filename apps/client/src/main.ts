@@ -50,6 +50,7 @@ import {
   type AiLevel,
   ACTION_FEATURE,
 } from "./lobby-screen";
+import "./daily-gift";
 import { featureLocked, unlockOf, type Feature } from "./feature-unlocks";
 import {
   openPlayModes,
@@ -61,6 +62,8 @@ import { openRooms, type RoomKind as ListedKind } from "./rooms-browser";
 // The Plaza loads when first wanted (hub-worlds.ts).
 import { worldLoader, type World } from "./hub-worlds";
 import { type HubScene } from "./hub-scene";
+import "./plaza/plaza-outfit";
+import "./hub-cover";
 import { pacificDate, isRaider } from "../../../packages/shared/src/raid";
 import { raidBossTitle, raidPing } from "./raid-words";
 import { arcadeWeek, ARCADE_EVENTS } from "../../../packages/shared/src/arcade";
@@ -165,35 +168,6 @@ import {
   watchRoom,
 } from "./party/party";
 import {
-  bindHub,
-  denHooks,
-  giftNote,
-  giftState,
-  hubScene,
-  leaveTitle,
-  levelNow,
-  loadHubScene,
-  lobby,
-  lobbySpire,
-  maybeShowGift,
-  maybeShowUnlocks,
-  openDen,
-  openRosterScreen,
-  plaza,
-  plazaLow,
-  renderGate,
-  rosterScreen,
-  screenInFront,
-  setHubScene,
-  showGift,
-  showRaidBestiary,
-  syncHub,
-  syncLobby,
-  tellLocked,
-  titleWanted,
-  warmPhaser,
-} from "./lobby/hub";
-import {
   bindMatchResults,
   chaseMatchXp,
   loadMastery,
@@ -270,6 +244,8 @@ import {
   fillLiveCountdown,
 } from "./overlay";
 import { fighterArt, scopeIds } from "./fighter-art";
+import "./skins/skin-art";
+import "./colour-preview";
 import { stadiumCrowd } from "./stadium";
 import {
   installAvailable,
@@ -289,6 +265,8 @@ import {
   setupNativeShell,
 } from "./native";
 import { BUILD_ID } from "./title-screen";
+import "./glint";
+import "./profile-copy";
 import { appIconCardHTML, bindAppIconCard } from "./app-icon-setting";
 import { LOCALES, locale, setLocale, t, translated, type Locale } from "./i18n";
 import { serverText } from "./i18n/server-text";
@@ -348,6 +326,7 @@ import {
   ShotTimeline,
   ImpactPrediction,
 } from "./networking/timeline-lead";
+import "./rank-chip";
 import {
   AccountUI,
   forgetKeptSession,
@@ -390,6 +369,7 @@ import { openFillSearch, openQuickSearch } from "./quick-match";
 import { createCoach } from "./battle-coach";
 import { playerLevel } from "../../../packages/shared/src/journey";
 import { openRoster, type RosterScreen } from "./screens/roster";
+import "./reward-reveal";
 import {
   SKILL_ACTIONS,
   SkillCaster,
@@ -424,12 +404,14 @@ import {
   partyKickedSchema,
 } from "../../../packages/shared/src/accounts";
 import { masteryMatches, setWornLook, setWornSkins } from "./fighter-selection";
+import "./plaza/plaza-screen";
 import "./plaza/plaza.css";
 import {
   SPIRE_ZONES,
   spireZoneStart,
 } from "../../../packages/shared/src/spire";
 import { spireCourtWalls } from "../../../packages/shared/src/spire-court";
+import "./spire-nudge";
 import {
   RITE_EFFECTS,
   riteEffect,
@@ -438,6 +420,7 @@ import {
 } from "./rite-icons";
 import { ConnectionWatch } from "./connection-loss";
 import { freezesWhenHidden, watchBackgroundExit } from "./background-exit";
+import "./scene-switch-place";
 import { mountChat, type ChatFriend } from "./chat/chat-ui";
 import {
   pushNews,
@@ -466,8 +449,40 @@ import "./ui/phone-fit.css";
 import "./settings-screen.css";
 import { fighterPickerMarkup } from "./fighter-picker";
 import "./result-extras.css";
+import "./party-sheet";
 import { refreshDenPicker } from "./lobby-den-picker";
 import { applyUiTheme } from "./ui-theme";
+// The hub (lobby/hub.ts) last: its imports are main.ts's own, above, so every
+// module, and the stylesheet it brings, still loads in the order it always did.
+import {
+  bindHub,
+  denHooks,
+  giftNote,
+  giftState,
+  hubScene,
+  leaveTitle,
+  levelNow,
+  loadHubScene,
+  lobby,
+  lobbySpire,
+  maybeShowGift,
+  maybeShowUnlocks,
+  openDen,
+  openRosterScreen,
+  plaza,
+  plazaLow,
+  renderGate,
+  rosterScreen,
+  screenInFront,
+  setHubScene,
+  showGift,
+  showRaidBestiary,
+  syncHub,
+  syncLobby,
+  tellLocked,
+  titleWanted,
+  warmPhaser,
+} from "./lobby/hub";
 // On the game's old address: go to the new one, signed in (domain-move.ts).
 // This runs first, before anything reads the address (an invite's ?room=)
 // or the account loads, so the page leaves with all of it untouched.
