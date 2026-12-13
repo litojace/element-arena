@@ -229,6 +229,7 @@ import {
   paintVerge,
 } from "./plaza-surround-art";
 import { canvasBody, canvasDisplay } from "../canvas-fonts";
+import { canvas2d } from "../app/canvas2d";
 
 const esc = (s) =>
   String(s).replace(
@@ -324,6 +325,16 @@ export function openPlaza(options) {
   fadeIn([layer], 260);
   const screen = layer;
   const $ = (id) => layer.querySelector(`#${id}`);
+  /**
+   * An element the Plaza's own markup always has, where the code uses it
+   * straight away: a clear error naming it if it is missing (it used to be
+   * a TypeError at its first use). Lookups that allow for absence keep $().
+   */
+  const need = (id) => {
+    const found = $(id);
+    if (!found) throw new Error(`the Plaza has no #${id}`);
+    return found;
+  };
   const socket = options.socket;
   const reduced = options.reduced;
   /** Low graphics (slow phones): no ambient animals or night glow, 30 fps. */
@@ -393,8 +404,8 @@ export function openPlaza(options) {
     clear = plazaClear;
   const inRunway = (p) => onRunway(p.x, p.y);
 
-  const cv = $("pz-cv"),
-    ctx = cv.getContext("2d");
+  const cv = need("pz-cv"),
+    ctx = canvas2d(cv, "the Plaza");
   let NW = 1280,
     NH = 800,
     PS = 1,
@@ -476,7 +487,7 @@ export function openPlaza(options) {
   bg.width = GW;
   bg.height = GH;
   function paintBg() {
-    const g = bg.getContext("2d");
+    const g = canvas2d(bg, "the Plaza's ground");
     g.setTransform(1, 0, 0, 1, GM, GM);
     seed = 11;
     // grass: soft gradient, painterly dabs, tufts, clover, little flowers,
@@ -1768,7 +1779,7 @@ export function openPlaza(options) {
    */
   let questsOpen = false;
   function renderQuests() {
-    const box = $("pz-quests");
+    const box = need("pz-quests");
     const q = progress?.quests;
     const total = PLAZA_QUESTS.length;
     const done = q ? PLAZA_QUESTS.filter((x) => q[x.id]?.done).length : 0;
@@ -1803,7 +1814,8 @@ export function openPlaza(options) {
     renderQuests();
     if (on) toggleWheel(false);
   }
-  $("pz-quests").addEventListener("click", (e) => {
+  need("pz-quests").addEventListener("click", (e) => {
+    if (!(e.target instanceof Element)) return;
     if (e.target.closest("[data-qopen]")) showQuests();
     else if (e.target.closest("[data-qclose]")) showQuests(false);
     const go = e.target.closest("[data-go]");
@@ -1899,7 +1911,7 @@ export function openPlaza(options) {
     if (paid) options.onCoins?.();
     renderQuests();
     if (fishing.active) renderFishHud();
-    if (!$("pz-fishbook").hidden) renderFishBook();
+    if (!need("pz-fishbook").hidden) renderFishBook();
   }
   socket.on("plaza-progress", setProgress);
   const bestLap = () =>
@@ -1910,7 +1922,7 @@ export function openPlaza(options) {
 
   /* ---------- feed / banner ---------- */
   function feed(id, html) {
-    const box = $("pz-feed"),
+    const box = need("pz-feed"),
       d = document.createElement("div");
     const im = id == null ? P.img : imgOf(id);
     d.innerHTML = `<img src="${im?.src ?? ""}" alt=""><span>${html}</span>`;
@@ -1922,7 +1934,7 @@ export function openPlaza(options) {
   /** An event's headline for a moment: its name between two glowing orbs,
    * popping in, and its line rising under it (themes/poster/plaza.css). */
   function banner(name, sub, color) {
-    const b = $("pz-banner");
+    const b = need("pz-banner");
     b.style.setProperty("--zc", color);
     const orb = `<span class="pz-banner-orb" aria-hidden="true"></span>`;
     b.innerHTML = `<span class="pz-banner-row">${orb}<b>${name}</b>${orb}</span><i></i><span class="pz-banner-sub">${sub}</span>`;
@@ -2070,17 +2082,24 @@ export function openPlaza(options) {
     target = null;
   function onKey(e) {
     if (!running) return;
-    if (e.target.closest && e.target.closest("input, textarea, select")) return;
+    if (
+      e.target instanceof Element &&
+      e.target.closest("input, textarea, select")
+    )
+      return;
     // A hub screen over the Plaza (your card) keeps its keys: Space presses
     // its buttons, Escape closes it.
-    if (e.target.closest && e.target.closest(".ui-panel-host")) return;
+    if (e.target instanceof Element && e.target.closest(".ui-panel-host"))
+      return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key.toLowerCase();
-    const albumOpen = !$("pz-album").hidden,
-      photoOpen = !$("pz-photo").hidden;
+    const albumOpen = !need("pz-album").hidden,
+      photoOpen = !need("pz-photo").hidden;
     // Over the album or a polaroid, Space and Enter press the focused button.
     const onButton =
-      (albumOpen || photoOpen) && e.target.closest?.("button, a[href]");
+      (albumOpen || photoOpen) &&
+      e.target instanceof Element &&
+      e.target.closest("button, a[href]");
     if (
       !onButton &&
       [
@@ -2107,12 +2126,12 @@ export function openPlaza(options) {
       showQuests(false);
       return;
     }
-    if (!$("pz-fishbook").hidden) {
+    if (!need("pz-fishbook").hidden) {
       if (k === "escape") hideFishBook();
       else if (k === "tab") {
         // Its only button: Tab stays on it, not on the HUD behind.
         e.preventDefault();
-        $("pz-fishbook").querySelector('[data-fb="close"]').focus();
+        need("pz-fishbook").querySelector('[data-fb="close"]').focus();
       }
       return;
     }
@@ -2187,9 +2206,9 @@ export function openPlaza(options) {
   });
   screen.addEventListener("blur", () => keys.clear());
   function start() {
-    $("pz-start").hidden = true;
+    need("pz-start").hidden = true;
   }
-  $("pz-start").onclick = () => {
+  need("pz-start").onclick = () => {
     start();
     screen.focus({ preventScroll: true });
   };
@@ -2210,39 +2229,40 @@ export function openPlaza(options) {
       if (e.detail === 0) act();
     });
   }
-  onPress($("pz-jump"), () => {
+  onPress(need("pz-jump"), () => {
     start();
     jump();
     screen.focus({ preventScroll: true });
   });
-  onPress($("pz-dash"), () => {
+  onPress(need("pz-dash"), () => {
     start();
     dash();
     screen.focus({ preventScroll: true });
   });
-  onPress($("pz-interact"), () => {
+  onPress(need("pz-interact"), () => {
     interact();
     screen.focus({ preventScroll: true });
   });
-  onPress($("pz-treat"), () => {
+  onPress(need("pz-treat"), () => {
     start();
     tossGift();
     screen.focus({ preventScroll: true });
   });
-  $("pz-album-btn").onclick = () => {
+  need("pz-album-btn").onclick = () => {
     start();
     void showAlbum();
   };
   // The Emote button, beside the gift box: one tap opens the wheel by the
   // button, one more sends the emote (owner, 2 Dec: it came back, since a
   // phone had no quick way to wave at the players and townsfolk nearby).
-  $("pz-emote-btn").onclick = (e) => {
+  need("pz-emote-btn").onclick = (e) => {
     start();
     toggleWheel(undefined, e.currentTarget);
   };
   // The Fish book opens from fishing's Book (or with B): the map's and
   // the HUD's buttons went, to keep the screens short (owner, 22 Nov).
-  $("pz-wheel").addEventListener("click", (e) => {
+  need("pz-wheel").addEventListener("click", (e) => {
+    if (!(e.target instanceof Element)) return;
     const b = e.target.closest("[data-emote]");
     if (b) {
       emote(b.dataset.emote);
@@ -2258,7 +2278,7 @@ export function openPlaza(options) {
    * emotes.
    */
   function toggleWheel(on, from) {
-    const w = $("pz-wheel"),
+    const w = need("pz-wheel"),
       show = on ?? w.hidden,
       // The wheel's radius as drawn (phones draw it smaller: plaza.css),
       // read while it is closed: its opening animation scales it.
@@ -2266,9 +2286,9 @@ export function openPlaza(options) {
       rad = (parseFloat(ws.width) / 2) * (parseFloat(ws.scale) || 1);
     w.hidden = !show;
     // The Emote button lights up while its wheel is open (plaza.css).
-    $("pz-emote-btn").setAttribute("aria-expanded", String(show));
+    need("pz-emote-btn").setAttribute("aria-expanded", String(show));
     if (!show) return;
-    const sr = $("pz").querySelector(".pz-hud").getBoundingClientRect(),
+    const sr = need("pz").querySelector(".pz-hud").getBoundingClientRect(),
       // Under the header's row (the player card, the coins), above the
       // screen's bottom edge, inside its sides.
       top =
@@ -2307,10 +2327,12 @@ export function openPlaza(options) {
   layer.addEventListener(
     "pointerdown",
     (e) => {
+      if (!(e.target instanceof Element)) return;
       const t = e.target,
         quests = questsOpen && !t.closest("#pz-quests"),
-        wheel = !$("pz-wheel").hidden && !t.closest("#pz-wheel, #pz-emote-btn"),
-        card = !$("pz-card").hidden && !t.closest("#pz-card");
+        wheel =
+          !need("pz-wheel").hidden && !t.closest("#pz-wheel, #pz-emote-btn"),
+        card = !need("pz-card").hidden && !t.closest("#pz-card");
       if (quests) showQuests(false);
       if (wheel) toggleWheel(false);
       if (card) hideCard();
@@ -2321,7 +2343,7 @@ export function openPlaza(options) {
     },
     true,
   );
-  $("pz-clock").onclick = (e) => {
+  need("pz-clock").onclick = (e) => {
     e.stopPropagation();
     tod = tod > 0.3 && tod < 0.7 ? 0.86 : 0.42;
     todHold = 120;
@@ -2552,7 +2574,7 @@ export function openPlaza(options) {
     const p = profiles.get(b.id);
     if (!p?.accountId) return;
     cardFor = p;
-    const card = $("pz-card");
+    const card = need("pz-card");
     // Who they are: their avatar (docs/hidden-picks.md, "Avatars").
     const photo = photoIdOf(p.avatar);
     card.innerHTML = `<div class="pc-h"><img class="pc-avatar" src="${avatarSrc(p.avatar)}" alt=""><div><b>${esc(p.name)}</b><small>${p.level ? t("players.card.lv", { level: p.level }) : ""}${cardPetLine(p, !!p.level)}</small></div><button type="button" class="x" data-pc="close" aria-label="${t("plaza.card.close")}">✕</button></div>${p.title ? titleTag(p.title, p.titleColor) : ""}${cardPet(p)}${pairButtons()}<div class="pc-acts"><button type="button" data-pc="friend">${iconLabel("add-friend", t("plaza.card.addFriend"))}</button><button type="button" data-pc="party">${iconLabel("friends", t("plaza.card.invite"))}</button></div><div class="pc-acts pc-safety">${photo ? `<button type="button" data-pc="report-photo">${iconLabel("report", t("plaza.card.reportPicture"))}</button>` : ""}<button type="button" data-pc="report">${iconLabel("report", t("plaza.card.report"))}</button><button type="button" data-pc="block" class="pc-block">${iconLabel("block", t("plaza.card.block"))}</button></div>`;
@@ -2576,17 +2598,17 @@ export function openPlaza(options) {
     const p = profiles.get(b.id);
     if (!p) return;
     cardFor = p;
-    const card = $("pz-card");
+    const card = need("pz-card");
     card.innerHTML = `<div class="pc-h"><img class="pc-folk" src="${b.img?.src ?? ""}" alt=""><div><b>${esc(p.name)}</b><small>${t("plaza.card.local")}${cardPetLine(p, true)}</small></div><button type="button" class="x" data-pc="close" aria-label="${t("plaza.card.close")}">✕</button></div>${cardPet(p)}${pairButtons()}`;
     card.hidden = false;
   }
   function hideCard() {
     cardFor = null;
-    $("pz-card").hidden = true;
+    need("pz-card").hidden = true;
   }
   /** The tap that opened the card (its click is not a press on the card). */
   let openTap = null;
-  $("pz-card").addEventListener("click", async (e) => {
+  need("pz-card").addEventListener("click", async (e) => {
     const tap = openTap;
     openTap = null;
     if (
@@ -2595,6 +2617,7 @@ export function openPlaza(options) {
       Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 16
     )
       return;
+    if (!(e.target instanceof Element)) return;
     const b = e.target.closest("[data-pc]");
     if (!b) return;
     if (b.dataset.pc === "close" || !cardFor) return hideCard();
@@ -2619,9 +2642,9 @@ export function openPlaza(options) {
     if (close) hideCard();
     screen.focus({ preventScroll: true });
   });
-  const joyEl = $("pz-joy"),
-    ring = $("pz-ring"),
-    knob = $("pz-knob");
+  const joyEl = need("pz-joy"),
+    ring = need("pz-ring"),
+    knob = need("pz-knob");
   // Joystick that can't get stuck: the origin is set before pointer capture (which some browsers refuse),
   // moves/releases are also heard at the window, and lost focus / hidden page / rotation reset it.
   joyEl.addEventListener("pointerdown", (e) => {
@@ -2799,7 +2822,7 @@ export function openPlaza(options) {
   function hideAsk() {
     askFrom = null;
     clearTimeout(askTimer);
-    $("pz-ask").hidden = true;
+    need("pz-ask").hidden = true;
   }
   const onPairAsk = (a) => {
     const pair = PLAZA_PAIR_EMOTES.find((e) => e.id === a?.kind);
@@ -2807,13 +2830,14 @@ export function openPlaza(options) {
     const acc = profiles.get(a.from)?.accountId;
     if (acc && options.isBlocked?.(acc)) return;
     askFrom = a.from;
-    const el = $("pz-ask");
+    const el = need("pz-ask");
     el.innerHTML = `<span class="pa-emo" aria-hidden="true">${pair.icon}</span><p>${t(`plaza.pair.wants.${pair.id}`, { name: `<b>${esc(a.name)}</b>` })}</p><button type="button" data-pa="yes">${t("plaza.pair.accept")}</button><button type="button" class="x" data-pa="no" aria-label="${t("plaza.pair.noThanks")}">✕</button>`;
     el.hidden = false;
     clearTimeout(askTimer);
     askTimer = setTimeout(hideAsk, Math.max(1000, Math.min(a.ms || 0, 10_000)));
   };
-  $("pz-ask").addEventListener("click", (e) => {
+  need("pz-ask").addEventListener("click", (e) => {
+    if (!(e.target instanceof Element)) return;
     const b = e.target.closest("[data-pa]");
     if (!b || askFrom == null) return;
     const yes = b.dataset.pa === "yes";
@@ -2948,7 +2972,7 @@ export function openPlaza(options) {
           f.color,
         );
       // The fish itself, drawn in full, for a moment over the Plaza.
-      const card = $("pz-catch");
+      const card = need("pz-catch");
       // New to the book: its first-catch coins (the server pays them).
       card.innerHTML = catchCard(f, first);
       card.hidden = false;
@@ -3000,11 +3024,11 @@ export function openPlaza(options) {
     // A lap being timed (on a phone its time takes the event chip's place:
     // plaza.css). Here, because this runs on each change of
     // a `hidden` in the layer, not per frame.
-    layer.classList.toggle("lap-timing", !$("pz-timer").hidden);
+    layer.classList.toggle("lap-timing", !need("pz-timer").hidden);
     const busy =
       fishing.active ||
       !!layer.querySelector(BUSY_OPEN) ||
-      !$("pz-timer").hidden;
+      !need("pz-timer").hidden;
     if (layer.hasAttribute(HUB_BUSY_ATTR) === busy) return;
     layer.toggleAttribute(HUB_BUSY_ATTR, busy);
     document.dispatchEvent(new Event(HUB_BUSY_EVENT));
@@ -3020,19 +3044,19 @@ export function openPlaza(options) {
     const on = fishing.active;
     syncBusy();
     layer.classList.toggle("fishing", on);
-    $("pz-fishhud").hidden = !on;
+    need("pz-fishhud").hidden = !on;
     if (!on) return;
     // A new cast puts the last catch's card away (it would hide the "!").
     if (fishing.phase === "cast") {
       clearTimeout(catchTimer);
-      $("pz-catch").hidden = true;
+      need("pz-catch").hidden = true;
     }
     const b = fishing.button(),
-      act = $("pz-fish-act");
-    $("pz-fishhud").dataset.phase = fishing.phase;
+      act = need("pz-fish-act");
+    need("pz-fishhud").dataset.phase = fishing.phase;
     if (fishing.phase === "fight" && act.dataset.kind !== "fight") {
       fightView.reset();
-      const r = $("pz-fish-exit").getBoundingClientRect(),
+      const r = need("pz-fish-exit").getBoundingClientRect(),
         l = layer.getBoundingClientRect(),
         top = r.top - l.top;
       fightRoom = {
@@ -3045,23 +3069,23 @@ export function openPlaza(options) {
     act.dataset.kind = b.kind;
     act.querySelector("b").textContent = b.label;
     act.disabled = b.kind === "busy";
-    $("pz-fish-hint").textContent = fishing.hint();
-    $("pz-fish-hint").dataset.kind = fishing.phase;
+    need("pz-fish-hint").textContent = fishing.hint();
+    need("pz-fish-hint").dataset.kind = fishing.phase;
     const caught = Math.min(progress?.fishToday ?? 0, PLAZA_FISHING.perDay),
       today = `${caught}/${PLAZA_FISHING.perDay}`;
-    if ($("pz-fish-today").dataset.n !== today) {
-      $("pz-fish-today").dataset.n = today;
-      $("pz-fish-today").innerHTML =
+    if (need("pz-fish-today").dataset.n !== today) {
+      need("pz-fish-today").dataset.n = today;
+      need("pz-fish-today").innerHTML =
         `<b>${caught}<i>/${PLAZA_FISHING.perDay}</i></b><small>${t("plaza.fish.today")}</small>`;
     }
   }
-  onPress($("pz-fish-act"), () => {
+  onPress(need("pz-fish-act"), () => {
     if (fishing.phase !== "fight") fishing.act();
   });
   // In a fight the button is held: down reels, up (or the finger sliding
   // off, or the page losing it) gives line.
   {
-    const act = $("pz-fish-act");
+    const act = need("pz-fish-act");
     act.addEventListener("pointerdown", (e) => {
       if (fishing.phase !== "fight" || e.button !== 0) return;
       act.setPointerCapture?.(e.pointerId);
@@ -3076,15 +3100,15 @@ export function openPlaza(options) {
       act.addEventListener(ev, up);
     act.addEventListener("contextmenu", (e) => e.preventDefault());
   }
-  $("pz-fish-exit").onclick = exitFishing;
-  $("pz-fish-book2").onclick = () => showFishBook();
+  need("pz-fish-exit").onclick = exitFishing;
+  need("pz-fish-book2").onclick = () => showFishBook();
   const onFish = (note) => fishing.onNote(note);
   socket.on("plaza-fish", onFish);
   function renderFishBook() {
     const b = fishBook(progress?.fishBook);
-    $("pz-fishbook-count").textContent = `${b.caught} / ${b.total}`;
-    setInner($("pz-fishbook-list"), b.html);
-    $("pz-fishbook-note").textContent = t(
+    need("pz-fishbook-count").textContent = `${b.caught} / ${b.total}`;
+    setInner(need("pz-fishbook-list"), b.html);
+    need("pz-fishbook-note").textContent = t(
       progress?.fishTitle ? "plaza.fish.noteEarned" : "plaza.fish.noteGoal",
       {
         title: fishTitle(),
@@ -3097,20 +3121,20 @@ export function openPlaza(options) {
   function showFishBook() {
     toggleWheel(false);
     hideCard();
-    $("pz-fishbook").hidden = false;
+    need("pz-fishbook").hidden = false;
     renderFishBook();
-    $("pz-fishbook").querySelector('[data-fb="close"]').focus();
+    need("pz-fishbook").querySelector('[data-fb="close"]').focus();
   }
   function hideFishBook() {
-    $("pz-fishbook").hidden = true;
+    need("pz-fishbook").hidden = true;
     screen.focus({ preventScroll: true });
   }
-  $("pz-fishbook").querySelector('[data-fb="close"]').onclick = hideFishBook;
+  need("pz-fishbook").querySelector('[data-fb="close"]').onclick = hideFishBook;
 
   /* ---------- the Plaza map (plaza-map.ts): every place, and Go ---------- */
   let mapPic = null,
     mapDotsAt = 0;
-  const mapOpen = () => !$("pz-map").hidden;
+  const mapOpen = () => !need("pz-map").hidden;
   /** Today's unfinished quests done at a place. */
   const questsAt = (place) =>
     PLAZA_QUESTS.filter(
@@ -3118,18 +3142,18 @@ export function openPlaza(options) {
     );
   function renderMap() {
     if (!mapPic) mapPic = paintPlazaMap(bg, GM, 900);
-    const cvm = $("pz-map-cv");
+    const cvm = need("pz-map-cv");
     if (cvm.width !== mapPic.width) {
       cvm.width = mapPic.width;
       cvm.height = mapPic.height;
-      cvm.getContext("2d").drawImage(mapPic, 0, 0);
+      canvas2d(cvm, "the Plaza map").drawImage(mapPic, 0, 0);
     }
     setInner(
-      $("pz-map-pins"),
+      need("pz-map-pins"),
       mapPinsHtml(PLAZA_PLACES, I, (p) => questsAt(p).length > 0),
     );
     setInner(
-      $("pz-map-list"),
+      need("pz-map-list"),
       PLAZA_PLACES.map((p) => {
         const q = questsAt(p)[0];
         const line = q
@@ -3149,18 +3173,18 @@ export function openPlaza(options) {
     };
     let html = "";
     for (const b of others.values()) if (!b.bot) html += dot(b, "pl");
-    $("pz-map-dots").innerHTML = html + dot(P, "me");
+    need("pz-map-dots").innerHTML = html + dot(P, "me");
   }
   function showMap() {
     toggleWheel(false);
     hideCard();
     standStill();
-    $("pz-map").hidden = false;
+    need("pz-map").hidden = false;
     renderMap();
-    $("pz-map").querySelector('[data-map="close"]').focus();
+    need("pz-map").querySelector('[data-map="close"]').focus();
   }
   function hideMap() {
-    $("pz-map").hidden = true;
+    need("pz-map").hidden = true;
     screen.focus({ preventScroll: true });
   }
   /** Walk to a place on the map (round whatever is in the way). */
@@ -3173,12 +3197,13 @@ export function openPlaza(options) {
     walkTo({ x: p.x, y: p.y }, true);
     pzToast(t("plaza.map.walking", { place: placeName(p) }));
   }
-  $("pz-map").querySelector('[data-map="close"]').onclick = hideMap;
-  $("pz-map").addEventListener("click", (e) => {
+  need("pz-map").querySelector('[data-map="close"]').onclick = hideMap;
+  need("pz-map").addEventListener("click", (e) => {
+    if (!(e.target instanceof Element)) return;
     const b = e.target.closest("[data-place]");
     if (b) goToPlace(b.dataset.place);
   });
-  $("pz-map-btn").onclick = () => {
+  need("pz-map-btn").onclick = () => {
     start();
     showMap();
   };
@@ -3192,8 +3217,8 @@ export function openPlaza(options) {
     giftBusy = false;
   function setGifts(n) {
     giftsLeft = Math.max(0, n | 0);
-    $("pz-treats").textContent = giftsLeft > 99 ? "99+" : String(giftsLeft);
-    $("pz-treat").classList.toggle("empty", giftsLeft < 1);
+    need("pz-treats").textContent = giftsLeft > 99 ? "99+" : String(giftsLeft);
+    need("pz-treat").classList.toggle("empty", giftsLeft < 1);
     if (giftsLeft > 0) giftHint();
   }
   /** Once per device, with boxes to toss: what they are for (How to play,
@@ -3344,14 +3369,14 @@ export function openPlaza(options) {
     standStill();
     const fl = document.createElement("div");
     fl.className = "flash";
-    $("pz").append(fl);
+    need("pz").append(fl);
     setTimeout(() => fl.remove(), 600);
     const o = document.createElement("canvas"),
       w = 640,
       h = 420;
     o.width = w;
     o.height = h;
-    const g = o.getContext("2d"),
+    const g = canvas2d(o, "a Plaza photo"),
       z = 1.15;
     g.translate(w / 2, h / 2);
     g.scale(z, z);
@@ -3379,7 +3404,7 @@ export function openPlaza(options) {
     const mine = { canvas: o, caption, place, at };
     setTimeout(() => {
       shot = mine;
-      const box = $("pz-photo");
+      const box = need("pz-photo");
       box.hidden = false;
       box.innerHTML = `<div class="polaroid"><div class="print"><img src="${url}" alt="${t("plaza.photo.alt")}"><p title="${esc(caption)}">${esc(caption)}</p><small>${esc(place)}</small></div><div class="acts"><button type="button" class="pz-main" data-ph="album">${iconLabel("save", t("plaza.photo.save"))}</button><a data-ph="keep" href="${url}" download="${pictureName(at)}">${t("plaza.photo.keep")}</a><button type="button" data-ph="close">${iconLabel("cancel", t("plaza.photo.close"))}</button></div></div>`;
       box.querySelector('[data-ph="album"]').onclick = (e) =>
@@ -3402,13 +3427,13 @@ export function openPlaza(options) {
   }
   function closePhoto() {
     shot = null;
-    $("pz-photo").hidden = true;
+    need("pz-photo").hidden = true;
     screen.focus({ preventScroll: true });
   }
   // A tap on the dimmed background around the polaroid puts it away.
-  onBackdrop($("pz-photo"), (t) => t.id === "pz-photo", closePhoto);
-  onBackdrop($("pz-fishbook"), (t) => t.id === "pz-fishbook", hideFishBook);
-  onBackdrop($("pz-map"), (t) => t.id === "pz-map", hideMap);
+  onBackdrop(need("pz-photo"), (t) => t.id === "pz-photo", closePhoto);
+  onBackdrop(need("pz-fishbook"), (t) => t.id === "pz-fishbook", hideFishBook);
+  onBackdrop(need("pz-map"), (t) => t.id === "pz-map", hideMap);
 
   /* the photo album: on this device only (plaza-album.ts, PLAN.md) */
   const album = openAlbum();
@@ -3447,12 +3472,12 @@ export function openPlaza(options) {
   async function showAlbum() {
     toggleWheel(false);
     hideCard();
-    const box = $("pz-album");
+    const box = need("pz-album");
     box.hidden = false;
     closeShot();
     albumState = "loading";
     renderAlbum();
-    $("pz-album").querySelector('[data-al="close"]').focus();
+    need("pz-album").querySelector('[data-al="close"]').focus();
     const token = ++albumLoad;
     try {
       const list = await album.list();
@@ -3469,7 +3494,7 @@ export function openPlaza(options) {
   function hideAlbum() {
     albumLoad++;
     closeShot();
-    $("pz-album").hidden = true;
+    need("pz-album").hidden = true;
     for (const url of thumbUrls.values()) URL.revokeObjectURL(url);
     thumbUrls.clear();
     albumPhotos = [];
@@ -3477,9 +3502,9 @@ export function openPlaza(options) {
   }
   /** Tab goes round the album's buttons, not to the HUD behind it. */
   function keepTabInAlbum(e) {
-    const all = [...$("pz-album").querySelectorAll("button, a[href]")].filter(
-      (el) => el.offsetParent !== null && !el.disabled,
-    );
+    const all = [
+      ...need("pz-album").querySelectorAll("button, a[href]"),
+    ].filter((el) => el.offsetParent !== null && !el.disabled);
     if (!all.length) return;
     const i = all.indexOf(document.activeElement),
       last = all.length - 1;
@@ -3493,12 +3518,12 @@ export function openPlaza(options) {
     if (viewing) {
       const id = viewing.photo.id;
       closeShot();
-      $("pz-album-grid").querySelector(`[data-id="${id}"]`)?.focus();
+      need("pz-album-grid").querySelector(`[data-id="${id}"]`)?.focus();
     } else hideAlbum();
   }
   function renderAlbum() {
     const n = albumPhotos.length;
-    $("pz-album-count").textContent = `${n} / ${ALBUM_LIMIT}`;
+    need("pz-album-count").textContent = `${n} / ${ALBUM_LIMIT}`;
     // Thumbnails: keep the URLs of photos still here, let go of the rest.
     const keep = new Set(albumPhotos.map((p) => p.id));
     for (const [id, url] of thumbUrls)
@@ -3521,7 +3546,7 @@ export function openPlaza(options) {
       html += `<div class="pz-album-empty" role="status">${I("camera")}<b>${t("plaza.album.emptyTitle")}</b><span>${t("plaza.album.emptyText")}</span></div>`;
     else if (albumState === "error")
       html += `<div class="pz-album-empty" role="status">${I("camera")}<b>${t("plaza.album.errorTitle")}</b><span>${t("plaza.album.errorText")}</span></div>`;
-    $("pz-album-grid").innerHTML = html;
+    need("pz-album-grid").innerHTML = html;
   }
   function openShot(id) {
     const photo = albumPhotos.find((p) => p.id === id);
@@ -3529,9 +3554,9 @@ export function openPlaza(options) {
     closeShot();
     const url = URL.createObjectURL(photo.image);
     viewing = { photo, url };
-    const view = $("pz-album-view");
+    const view = need("pz-album-view");
     view.innerHTML = `<div class="polaroid"><div class="print"><img src="${url}" alt="${esc(photo.caption)}"><p title="${esc(photo.caption)}">${esc(photo.caption)}</p><small>${esc(photo.place)} · ${photoDay(photo.at)}</small></div><div class="acts"><a class="pz-main" data-al="save" href="${url}" download="${pictureName(photo.at)}">${t("plaza.photo.keep")}</a><button type="button" class="pz-delete" data-al="delete">${t("plaza.album.delete")}</button><button type="button" data-al="back">${t("plaza.album.back")}</button></div></div>`;
-    $("pz-album-panel").hidden = true;
+    need("pz-album-panel").hidden = true;
     view.hidden = false;
     view.querySelector('[data-al="back"]').focus();
   }
@@ -3539,10 +3564,10 @@ export function openPlaza(options) {
     clearTimeout(sureT);
     if (viewing) URL.revokeObjectURL(viewing.url);
     viewing = null;
-    const view = $("pz-album-view");
+    const view = need("pz-album-view");
     view.hidden = true;
     view.innerHTML = "";
-    $("pz-album-panel").hidden = false;
+    need("pz-album-panel").hidden = false;
   }
   async function deleteShot(btn) {
     if (!viewing || btn.disabled) return;
@@ -3568,22 +3593,23 @@ export function openPlaza(options) {
     }
     // The grid and the count change in place (the count is read out), so no
     // toast covers the album.
-    if ($("pz-album").hidden) return;
+    if (need("pz-album").hidden) return;
     albumPhotos = albumPhotos.filter((p) => p.id !== id);
     if (viewing?.photo.id === id) {
       closeShot();
-      $("pz-album").querySelector('[data-al="close"]').focus();
+      need("pz-album").querySelector('[data-al="close"]').focus();
     }
     renderAlbum();
   }
   // A tap on the dimmed background, outside the album or the photo, goes
   // back: from a photo to the grid, from the grid out of the album.
   onBackdrop(
-    $("pz-album"),
+    need("pz-album"),
     (t) => t.id === "pz-album" || t.id === "pz-album-view",
     albumBack,
   );
-  $("pz-album").addEventListener("click", (e) => {
+  need("pz-album").addEventListener("click", (e) => {
+    if (!(e.target instanceof Element)) return;
     const b = e.target.closest("[data-al], [data-id]");
     if (!b) return;
     if (b.dataset.id) return openShot(Number(b.dataset.id));
@@ -3978,7 +4004,7 @@ export function openPlaza(options) {
      * screen at once, before the server's word arrives a trip later. */
     lapLeft = null;
   function updateRun() {
-    const el = $("pz-timer"),
+    const el = need("pz-timer"),
       best = bestLap();
     if (lapShown && performance.now() < lapShown.until) {
       el.hidden = false;
@@ -4015,7 +4041,7 @@ export function openPlaza(options) {
   }
   function updateRunway() {
     const on = inRunway(P),
-      rc = $("pz-runcard");
+      rc = need("pz-runcard");
     if (on !== runwayOn) {
       runwayOn = on;
       if (on) {
@@ -4031,7 +4057,7 @@ export function openPlaza(options) {
     }
   }
   function updateEvent() {
-    const el = $("pz-event"),
+    const el = need("pz-event"),
       s = orbShower(serverNow()),
       now = serverNow();
     if (!s.on) {
@@ -4096,7 +4122,7 @@ export function openPlaza(options) {
     if (!d) {
       d = document.createElement("canvas");
       d.width = d.height = 64;
-      const q = d.getContext("2d"),
+      const q = canvas2d(d, "a glow disc"),
         gr = q.createRadialGradient(32, 32, 0, 32, 32, 32);
       gr.addColorStop(0, `rgba(${c},1)`);
       gr.addColorStop(1, `rgba(${c},0)`);
@@ -4625,7 +4651,7 @@ export function openPlaza(options) {
       const c = document.createElement("canvas");
       c.width = Math.ceil((x1 - x0) * k);
       c.height = Math.ceil((y1 - y0) * k);
-      const cg = c.getContext("2d");
+      const cg = canvas2d(c, "a hurdle");
       cg.setTransform(k, 0, 0, k, -x0 * k, -y0 * k);
       paintHurdle(cg, seg);
       pic = { c, x0, y0, w: x1 - x0, h: y1 - y0 };
@@ -4685,7 +4711,7 @@ export function openPlaza(options) {
     const c = document.createElement("canvas");
     c.width = w * R;
     c.height = h * R;
-    const g = c.getContext("2d");
+    const g = canvas2d(c, "the leaderboard");
     g.scale(R, R);
     g.translate(ax, ay);
     // Stone footings, a cross brace between the legs, then the legs.
@@ -4974,7 +5000,7 @@ export function openPlaza(options) {
     const c = document.createElement("canvas");
     c.width = w * R;
     c.height = h * R;
-    const g = c.getContext("2d");
+    const g = canvas2d(c, "the map board");
     g.scale(R, R);
     g.translate(ax, ay);
     // Posts.
@@ -5893,7 +5919,7 @@ export function openPlaza(options) {
   const HALO = BULB.map((c) => {
     const s = document.createElement("canvas");
     s.width = s.height = 64;
-    const hg = s.getContext("2d"),
+    const hg = canvas2d(s, "a string-light halo"),
       gr = hg.createRadialGradient(32, 32, 0, 32, 32, 32);
     gr.addColorStop(0, c + "ff");
     gr.addColorStop(0.22, c + "8c");
@@ -6830,7 +6856,7 @@ export function openPlaza(options) {
     last = now;
     T = now / 1000;
     if (!ready) return;
-    const photo = !$("pz-photo").hidden;
+    const photo = !need("pz-photo").hidden;
     if (mapOpen() && now - mapDotsAt > 250) renderMapDots();
     // (Behind the polaroid you stand: nothing asked for starts after it.)
     if (photo) asked.jump = asked.dash = false;
@@ -7113,7 +7139,7 @@ export function openPlaza(options) {
         SPOTS.find((s) => Math.hypot(P.x - s.x, (P.y - s.y) * 1.3) < s.r) ||
         null;
       reach("spotted");
-      const ib = $("pz-interact");
+      const ib = need("pz-interact");
       // The fight steps at the server's pace (PLAZA_FIGHT.tickMs), and the
       // server lets a hooked fish go after maxTicks of real time: with the
       // capped dt, a fight under 20 fps ran slow and a long one timed out.
@@ -7133,7 +7159,7 @@ export function openPlaza(options) {
         ib.hidden = true;
         ib.dataset.id = "";
       }
-      const dcd = $("pz-dash");
+      const dcd = need("pz-dash");
       dcd.classList.toggle("cd", P.dashCd > 0);
       const cd = String(
         Math.round(Math.max(0, (1 - P.dashCd / DASH_EVERY) * 100)),
@@ -7165,7 +7191,7 @@ export function openPlaza(options) {
       cam.y += (want.y - cam.y) * camK(5);
       {
         const nt = night() > 0.5,
-          ck = $("pz-clock");
+          ck = need("pz-clock");
         if (ck.dataset.k !== `${nt}${clockText()}`) {
           ck.dataset.k = `${nt}${clockText()}`;
           ck.innerHTML = `${I(nt ? "moon" : "sun")}<span>${clockText()}</span>`;
@@ -7247,7 +7273,7 @@ export function openPlaza(options) {
       localStorage.getItem("ea-plaza-help") !== "1" &&
       !matchMedia("(pointer: coarse)").matches
     ) {
-      $("pz-start").hidden = false;
+      need("pz-start").hidden = false;
       localStorage.setItem("ea-plaza-help", "1");
     }
   } catch {
@@ -7491,9 +7517,12 @@ export function openPlaza(options) {
       /** The painted ground's colour at a world point (tests). */
       groundAt(x, y) {
         return [
-          ...bg
-            .getContext("2d")
-            .getImageData(Math.round(x) + GM, Math.round(y) + GM, 1, 1).data,
+          ...canvas2d(bg, "the Plaza's ground").getImageData(
+            Math.round(x) + GM,
+            Math.round(y) + GM,
+            1,
+            1,
+          ).data,
         ];
       },
       /** Where a world point is on the page (tests). */
@@ -7652,7 +7681,7 @@ export function openPlaza(options) {
           c = document.createElement("canvas");
         c.width = cw * k * ages.length;
         c.height = ch * k;
-        const g = c.getContext("2d");
+        const g = canvas2d(c, "a rig strip");
         g.fillStyle = "#e9dfc9";
         g.fillRect(0, 0, c.width, c.height);
         g.scale(k, k);
@@ -7690,7 +7719,7 @@ export function openPlaza(options) {
           c = document.createElement("canvas");
         c.width = cw * k * times.length;
         c.height = ch * k;
-        const g = c.getContext("2d");
+        const g = canvas2d(c, "a rig strip");
         g.fillStyle = "#e9dfc9";
         g.fillRect(0, 0, c.width, c.height);
         g.scale(k, k);
@@ -7737,7 +7766,7 @@ export function openPlaza(options) {
         const c = document.createElement("canvas");
         c.width = cv.width;
         c.height = cv.height;
-        const g = c.getContext("2d"),
+        const g = canvas2d(c, "a rig cost probe"),
           s = PLAZA_SPRITE_PX,
           pose = emotePose(EMOTE_MOVES["💃"], 0.6, 1, false, b.rig.prop),
           at = (i) => [
@@ -7778,7 +7807,7 @@ export function openPlaza(options) {
       /** Sparkling from a rainbow box (profile id; tests). */
       sparkling: (id) => gifts.sparkling(id),
       /** The feed's lines, newest first (tests). */
-      feed: () => [...$("pz-feed").children].map((d) => d.textContent),
+      feed: () => [...need("pz-feed").children].map((d) => d.textContent),
       /** Why the Plaza might not be moving on (tests' failure reports):
        * asleep, covered, how long since a snapshot, and you as drawn. */
       health: () => ({
@@ -7801,7 +7830,7 @@ export function openPlaza(options) {
         ),
         srv: srv && { x: srv.x, y: srv.y, acked: !!srv.acked },
         low,
-        photo: !$("pz-photo").hidden,
+        photo: !need("pz-photo").hidden,
         hidden: document.hidden,
         visibility: document.visibilityState,
       }),

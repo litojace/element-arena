@@ -2,6 +2,7 @@ import { t } from "../i18n";
 import { makeAnimals } from "./gfx-animals";
 import { rim } from "./tree-line";
 import { canvasBody, canvasDisplay } from "../canvas-fonts";
+import { canvas2d } from "../app/canvas2d";
 /*
  * Procedural art for the hub (the Plaza and its countryside): buildings, trees
  * and props drawn on 2x canvases; the animals are in gfx-animals.ts.
@@ -98,13 +99,7 @@ const GFX = (() => {
     const c = document.createElement("canvas");
     c.width = Math.ceil(w * R);
     c.height = Math.ceil(h * R);
-    const g = c.getContext("2d");
-    // A canvas with no 2D context (the browser out of canvas memory) used
-    // to fail at g.scale with a TypeError; say what failed instead.
-    if (!g)
-      throw new Error(
-        `sprite: no 2D context for a ${c.width}x${c.height} canvas`,
-      );
+    const g = canvas2d(c, "sprite");
     g.scale(R, R);
     g.translate(ax, ay);
     g.lineJoin = "round";
