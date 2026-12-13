@@ -1350,6 +1350,9 @@ export function openPlaza(options) {
   function prep() {
     paintBg();
     boardPic = paintPlazaMap(bg, GM, 264);
+    // The animals' now-and-then poses (a duck's dabble, a flock's
+    // wingbeat), so none is baked mid-visit the first time it comes.
+    GFX.warmAnimalPoses();
     ready = true;
   }
 
@@ -7386,6 +7389,9 @@ export function openPlaza(options) {
         paintBg();
         seed = kept;
       }
+      // Already baked unless a battle let the Plaza's art go
+      // (releaseHubArt): then baked again now, not mid-visit.
+      GFX.warmAnimalPoses();
       layer.style.display = "";
       running = true;
       // Views that waited while the Plaza was hidden.

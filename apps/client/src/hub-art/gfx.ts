@@ -2003,6 +2003,7 @@ const GFX = (() => {
     butterfly: ANIMALS.butterfly,
     fish: ANIMALS.fish,
     dragonfly: ANIMALS.dragonfly,
+    warmAnimalPoses: ANIMALS.warmPoses,
     BREEDS: ANIMALS.BREEDS,
   };
 })();
