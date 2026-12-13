@@ -16,7 +16,10 @@ const CAPS: Record<string, number> = {
   // its size then plus 200, until later steps split it along its jobs.
   "apps/client/src/battle/arena-scene.ts": 4_486,
   "apps/server/src/server.ts": 3_522, // 5,907 less S4 (34), S7a (243), S7b (279), S7c (399), S7d-1 (164), S7d-2 (121), S7d-3 (230), S7d-4a (219), S7d-4b (401), S7d-5 (175), S7d-6 (120)
-  "packages/shared/src/index.ts": 5_757,
+  "packages/shared/src/index.ts": 4_208, // 5,757 less T1 (1,549)
+  // The champions' table, moved out of index.ts whole (T1): one data table,
+  // capped like the hubs, at its size then plus 200.
+  "packages/shared/src/characters.ts": 1_762,
   "apps/server/src/simulation.ts": 5_005,
   "apps/client/src/plaza/plaza-scene.ts": 8_032,
 };

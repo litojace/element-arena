@@ -4,7 +4,7 @@
  * the fair rate (50% in 2v2, 1 / players in a free-for-all), repeat. The
  * factors are for that mode only (TEAM_TUNING, FFA_TUNING or, with
  * --players 3, FFA_THREE_TUNING in
- * packages/shared/src/index.ts): health × f and basic interval ÷ √f, duels
+ * packages/shared/src/characters.ts): health × f and basic interval ÷ √f, duels
  * untouched.
  *
  *   npx tsx scripts/balance/tune-teams.ts <rounds> <matchesPerDifficulty> [options]
