@@ -113,6 +113,8 @@ describe("mergeLane", () => {
     ["apps/server/src/room-lifetimes.ts", "game server"],
     ["apps/server/src/handlers/chat.ts", "game server"],
     ["packages/shared/src/index.ts", "shared rules"],
+    // The champions moved out of index.ts (T1): still the shared rules.
+    ["packages/shared/src/characters.ts", "shared rules"],
   ])("%s takes the full lane", (file, why) => {
     const r = mergeLane([file, "apps/client/src/screens/profile.ts"]);
     expect(r.lane).toBe("FULL");

@@ -69,7 +69,7 @@ export const FULL_RULES = [
     "the game server's battle or rooms change",
   ],
   [
-    /^packages\/shared\/src\/(index|connection|snapshot-meta|projectile-collision|units|raid|spire)/,
+    /^packages\/shared\/src\/(index|characters|connection|snapshot-meta|projectile-collision|units|raid|spire)/,
     "the game's shared rules or wire format change",
   ],
 ];

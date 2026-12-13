@@ -157,7 +157,7 @@ function laurelCrest() {
 // ── Element Master frame (Lv 100): a prismatic band set with the eight
 // fighters' element gems, gold sun points and a crown.
 // Electric, Fire, Water, Aura, Light, Psychic, Earth, Shadow (the fighters'
-// own colours in packages/shared/src/index.ts).
+// own colours in packages/shared/src/characters.ts).
 const ELEMENTS = [
   "#ffd65b",
   "#ff7a4f",
