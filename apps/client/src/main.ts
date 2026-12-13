@@ -37,46 +37,21 @@ import {
   onHomeFighterRemembered,
   rememberHomeFighter,
   startRoomSection,
-  welcomeGate,
-  type GateStatus,
 } from "./home-screen";
 import { setupHomeNavigation } from "./home-navigation";
 import {
-  openLobby,
-  releaseParkedLobbyRig,
   partyLobbyMode,
   saveLobbyMode,
   chosenLobbyMode,
   type LobbyAction,
-  type LobbyHandle,
   type LobbyMode,
   AI_LEVELS,
   aiLevelMark,
   type AiLevel,
   ACTION_FEATURE,
 } from "./lobby-screen";
-import {
-  openGiftDialog,
-  tomorrowGift,
-  giftLabel,
-  type GiftDialog,
-} from "./daily-gift";
-import {
-  dailyGiftClaimSchema,
-  dailyGiftStateSchema,
-  giftOn,
-  type DailyGiftState,
-} from "../../../packages/shared/src/daily-gifts";
-import {
-  featureLocked,
-  loadSeenLevel,
-  lockedMessage,
-  saveSeenLevel,
-  unlockDialog,
-  unlocksDue,
-  unlockOf,
-  type Feature,
-} from "./feature-unlocks";
+import "./daily-gift";
+import { featureLocked, unlockOf, type Feature } from "./feature-unlocks";
 import {
   openPlayModes,
   playModesOpen,
@@ -86,21 +61,9 @@ import {
 import { openRooms, type RoomKind as ListedKind } from "./rooms-browser";
 // The Plaza loads when first wanted (hub-worlds.ts).
 import { worldLoader, type World } from "./hub-worlds";
-import {
-  saveHubScene,
-  savedHubScene,
-  sceneSwitchMarkup,
-  markHubScene,
-  type HubScene,
-} from "./hub-scene";
-import { plazaOutfitKey } from "./plaza/plaza-outfit";
-import {
-  afterPaint,
-  hubCoverAbort,
-  hubCoverDone,
-  hubCoverUp,
-  showHubCover,
-} from "./hub-cover";
+import { type HubScene } from "./hub-scene";
+import "./plaza/plaza-outfit";
+import "./hub-cover";
 import { pacificDate, isRaider } from "../../../packages/shared/src/raid";
 import { raidBossTitle, raidPing } from "./raid-words";
 import { arcadeWeek, ARCADE_EVENTS } from "../../../packages/shared/src/arcade";
@@ -151,14 +114,12 @@ import {
   reducedMotion,
   setLastPing,
   setFriendIds,
-  friendToOpen,
   raidRoomReturn,
   tour,
   tourTimer,
   inviteHinted,
   lastWornKey,
   roomMode,
-  wantedPlazaClosed,
   quickSearch,
   setFriendToOpen,
   setRaidRoomReturn,
@@ -195,18 +156,15 @@ import {
   invitedFriends,
   invitesChanged,
   inviteStands,
-  kickFromParty,
   noteInviteSent,
   party,
   partyLeader,
-  promoteInParty,
   roomInvitesSent,
   setPartyCharacterSent,
   setPartyRoomLeft,
   showPartyInvite,
   showPartySheet,
   stopWatching,
-  syncParty,
   watchRoom,
 } from "./party/party";
 import {
@@ -215,9 +173,7 @@ import {
   loadMastery,
   markMatchStart,
   matchCoins,
-  matchesFinished,
   matchRecords,
-  myRating,
   reportMatch,
   revealWon,
 } from "./results/match-results";
@@ -272,7 +228,7 @@ import {
   type TourEnd,
 } from "./hub-tour";
 import { buttonIcon, iconLabel, menuIcon, type IconName } from "./menu-icons";
-import type { RaidBossId, RaidSlot } from "../../../packages/shared/src/raid";
+import type { RaidBossId } from "../../../packages/shared/src/raid";
 import type { RaidTab } from "./screens/raid-hall-view";
 import type { SpireTab } from "./screens/spire-view";
 import { LobbySelection } from "./lobby-selection";
@@ -288,8 +244,8 @@ import {
   fillLiveCountdown,
 } from "./overlay";
 import { fighterArt, scopeIds } from "./fighter-art";
-import { wornArt } from "./skins/skin-art";
-import { colourPreview } from "./colour-preview";
+import "./skins/skin-art";
+import "./colour-preview";
 import { stadiumCrowd } from "./stadium";
 import {
   installAvailable,
@@ -302,28 +258,19 @@ import { IPHONE_BETA, IphoneBeta } from "./iphone-beta";
 import {
   INSTAGRAM_URL,
   PRIVACY_URL,
-  SUPPORT_URL,
   isNativeApp,
   loadDeviceInfo,
   nativePlatform,
   installedAppVersion,
   setupNativeShell,
 } from "./native";
-import {
-  BUILD_ID,
-  passTitle,
-  quickBar,
-  repairGame,
-  titleScreen,
-  titleDue,
-  type QuickAction,
-} from "./title-screen";
-import { watchGlint } from "./glint";
-import { PROFILE_COPY_KEY } from "./profile-copy";
+import { BUILD_ID } from "./title-screen";
+import "./glint";
+import "./profile-copy";
 import { appIconCardHTML, bindAppIconCard } from "./app-icon-setting";
 import { LOCALES, locale, setLocale, t, translated, type Locale } from "./i18n";
 import { serverText } from "./i18n/server-text";
-import { arcadeName, petSkinName, skinName } from "./cosmetic-names";
+import { arcadeName, petSkinName } from "./cosmetic-names";
 import { abilityIcon } from "./ability-icons";
 import {
   riteName,
@@ -335,7 +282,7 @@ import {
   skillTitle,
 } from "./skill-words";
 import { TouchControls } from "./touch-controls";
-import { afterPhaser, kit, loadPhaser, phaser } from "./phaser-runtime";
+import { afterPhaser, kit, phaser } from "./phaser-runtime";
 import { io } from "socket.io-client";
 import {
   CHARACTERS,
@@ -347,7 +294,6 @@ import {
   MUTATORS,
   MUTATOR_RULES,
   roundsNeeded,
-  introRounds,
   ULT_SLOT,
   PET_POWERS,
   PET_SKIN_BY_ID,
@@ -380,7 +326,7 @@ import {
   ShotTimeline,
   ImpactPrediction,
 } from "./networking/timeline-lead";
-import { rankChip } from "./rank-chip";
+import "./rank-chip";
 import {
   AccountUI,
   forgetKeptSession,
@@ -416,19 +362,14 @@ import { watchNotchInsets } from "./notch-insets";
 import { watchScrollRows } from "./ui/scroll-rows";
 import { watchScreenPin } from "./screen-pin";
 import { watchCosmeticPreviews } from "./cosmetic-fx-preview";
-import {
-  askConfirm,
-  openHubPanelNow,
-  PANEL_EVENT,
-  PARKED,
-} from "./ui/hub-panel";
+import { askConfirm, openHubPanelNow, PANEL_EVENT } from "./ui/hub-panel";
 import { photoIdOf } from "../../../packages/shared/src/avatars";
 import { createGuide } from "./getting-started-screen";
 import { openFillSearch, openQuickSearch } from "./quick-match";
 import { createCoach } from "./battle-coach";
 import { playerLevel } from "../../../packages/shared/src/journey";
 import { openRoster, type RosterScreen } from "./screens/roster";
-import { showRewardReveal } from "./reward-reveal";
+import "./reward-reveal";
 import {
   SKILL_ACTIONS,
   SkillCaster,
@@ -461,19 +402,16 @@ import {
   inviteWithdrawnSchema,
   inviteDeclinedSchema,
   partyKickedSchema,
-  type PartyState,
 } from "../../../packages/shared/src/accounts";
 import { masteryMatches, setWornLook, setWornSkins } from "./fighter-selection";
-import type { PlazaScreen } from "./plaza/plaza-screen";
+import "./plaza/plaza-screen";
 import "./plaza/plaza.css";
-import type { PlazaProgress } from "../../../packages/shared/src/plaza";
-import { CHAMPION_SKIN_BY_ID } from "../../../packages/shared/src/shop";
 import {
   SPIRE_ZONES,
   spireZoneStart,
 } from "../../../packages/shared/src/spire";
 import { spireCourtWalls } from "../../../packages/shared/src/spire-court";
-import { loadSpireSeen, spireLobbyCard } from "./spire-nudge";
+import "./spire-nudge";
 import {
   RITE_EFFECTS,
   riteEffect,
@@ -482,8 +420,8 @@ import {
 } from "./rite-icons";
 import { ConnectionWatch } from "./connection-loss";
 import { freezesWhenHidden, watchBackgroundExit } from "./background-exit";
-import { watchSceneSwitch } from "./scene-switch-place";
-import { mountChat, type ChatFriend, type ChatPlace } from "./chat/chat-ui";
+import "./scene-switch-place";
+import { mountChat, type ChatFriend } from "./chat/chat-ui";
 import {
   pushNews,
   pushState,
@@ -499,7 +437,6 @@ import {
   quickText,
   type ChatMode,
   type ChatLine,
-  type ChatQuick,
 } from "../../../packages/shared/src/chat";
 import { PLAZA_EMOTES } from "../../../packages/shared/src/plaza";
 import "./chat/chat.css";
@@ -512,16 +449,40 @@ import "./ui/phone-fit.css";
 import "./settings-screen.css";
 import { fighterPickerMarkup } from "./fighter-picker";
 import "./result-extras.css";
-import { readyOf } from "./party-sheet";
-import {
-  closeDenPicker,
-  denPickerOpen,
-  openDenPicker,
-  refreshDenPicker,
-  type DenPickerHooks,
-} from "./lobby-den-picker";
-import { DEFAULT_DEN } from "../../../packages/shared/src/lobby-dens";
+import "./party-sheet";
+import { refreshDenPicker } from "./lobby-den-picker";
 import { applyUiTheme } from "./ui-theme";
+// The hub (lobby/hub.ts) last: its imports are main.ts's own, above, so every
+// module, and the stylesheet it brings, still loads in the order it always did.
+import {
+  bindHub,
+  denHooks,
+  giftNote,
+  giftState,
+  hubScene,
+  leaveTitle,
+  levelNow,
+  loadHubScene,
+  lobby,
+  lobbySpire,
+  maybeShowGift,
+  maybeShowUnlocks,
+  openDen,
+  openRosterScreen,
+  plaza,
+  plazaLow,
+  renderGate,
+  rosterScreen,
+  screenInFront,
+  setHubScene,
+  showGift,
+  showRaidBestiary,
+  syncHub,
+  syncLobby,
+  tellLocked,
+  titleWanted,
+  warmPhaser,
+} from "./lobby/hub";
 // On the game's old address: go to the new one, signed in (domain-move.ts).
 // This runs first, before anything reads the address (an invite's ?room=)
 // or the account loads, so the page leaves with all of it untouched.
@@ -2951,33 +2912,6 @@ async function startAdventure(mode: string) {
   if (!reply.ok) return;
   await request("browse", selected);
 }
-/**
- * The title screen (title-screen.ts) is due: once per launch, for a
- * signed-in player with nowhere else to go. A room to rejoin, an invite
- * link or a friend's notification goes straight there instead.
- */
-function titleWanted() {
-  if (!titleDue()) return false;
-  if (
-    replacedAccount ||
-    watching ||
-    friendToOpen ||
-    pendingInvite() ||
-    sessionStorage.getItem("arena-token")
-  ) {
-    passTitle();
-    return false;
-  }
-  return true;
-}
-/** Start on the title screen: in, under the loading curtain. */
-function leaveTitle() {
-  audio.unlock();
-  passTitle();
-  setScreen("");
-  startStartupCurtain(startupStage, undefined, true);
-  renderMenu();
-}
 // Enter starts from the title screen, wherever the focus is (a computer's
 // "press Enter"); not while a dialog (Settings, Help) is open over it.
 document.addEventListener("keydown", (event) => {
@@ -2990,123 +2924,6 @@ document.addEventListener("keydown", (event) => {
   event.preventDefault();
   leaveTitle();
 });
-/** The front door's quick buttons (title-screen.ts). */
-function quickAction(action: QuickAction) {
-  if (action === "settings") return showSettings();
-  if (action === "language") return showLanguages("menu");
-  if (action === "help") return showHowToPlay();
-  if (action === "support")
-    return void window.open(SUPPORT_URL, "_blank", "noopener");
-  dialog(
-    `<div class="repair-screen"><h2>${t("hub.repair.title")}</h2><p>${t("hub.repair.text")}</p><p>${t("hub.repair.keep")}</p><div class="dialog-actions"><button type="button" class="primary" id="repair-go">${iconLabel("again", t("hub.repair.go"))}</button></div></div>`,
-  );
-  $("repair-go").onclick = () => {
-    $("repair-go").setAttribute("disabled", "");
-    void repairGame({ forget: [PROFILE_COPY_KEY] });
-  };
-}
-/**
- * The welcome screen: shown when signed out (with the sign-up / log-in
- * panel in it), while the account loads, as the title screen once per
- * launch, and while a signed-in player is (re)connecting to the hub.
- */
-function renderGate() {
-  syncHub();
-  const status: GateStatus = replacedAccount
-    ? "session-replaced"
-    : !accountsUI?.checked
-      ? "loading"
-      : accountsUI.account
-        ? titleWanted()
-          ? "title"
-          : "connecting"
-        : accountsUI.session
-          ? "error"
-          : !accountsUI.client
-            ? "unavailable"
-            : "signed-out";
-  const invite = pendingInvite();
-  const title =
-    status === "title" && accountsUI.account
-      ? titleScreen(
-          {
-            name: accountsUI.account.displayName,
-            level: accountsUI.level,
-            method: accountsUI.signInMethod,
-            picture: accountsUI.identityPicture(),
-            ready: connected,
-          },
-          BUILD_ID,
-        )
-      : undefined;
-  const key = `gate:${status}:${invite ?? ""}:${title ?? ""}`;
-  if (screen === key) return;
-  setScreen(key);
-  audio.setTheme("lobby");
-  pwa.sync();
-  touch.reset();
-  document.body.classList.remove(
-    "battle-active",
-    "battle-raid",
-    "raid-downed",
-    "lobby-active",
-  );
-  document.body.classList.add("home-active", "gate-active");
-  $("battle").hidden = true;
-  syncBattleLoop();
-  $("menu").hidden = false;
-  $("menu").innerHTML =
-    title ?? welcomeGate(status, invite, { quick: quickBar(BUILD_ID) });
-  document
-    .querySelectorAll<HTMLElement>("[data-gate-quick]")
-    .forEach((button) => {
-      button.onclick = () =>
-        quickAction(button.dataset.gateQuick as QuickAction);
-    });
-  const start = document.getElementById("title-start");
-  if (start) start.onclick = leaveTitle;
-  // "Tap to start" glints while the title waits for the tap (glint.ts);
-  // a title drawn again is a new element, and the old one is forgotten.
-  const prompt = start?.querySelector<HTMLElement>(".title-prompt");
-  if (prompt && !(start as HTMLButtonElement).disabled)
-    watchGlint(prompt, () => !prompt.closest("[hidden]"));
-  const change = document.getElementById("title-switch");
-  if (change) change.onclick = () => void accountsUI.logOut();
-  const login = document.getElementById("gate-login"),
-    retry = document.getElementById("gate-retry");
-  if (login) login.onclick = () => accountsUI.showAuth("login");
-  if (retry)
-    retry.onclick = () => {
-      if (replacedAccount) {
-        setReplacedAccount(null);
-        sessionStorage.removeItem("arena-session-replaced");
-        socket.connect();
-        setScreen("");
-        renderMenu();
-      } else void accountsUI.refresh();
-    };
-  // Signed out: the panel is right there. Returning players see Log in,
-  // new ones Create account.
-  if (status === "signed-out") {
-    // Signing in here is the way in: no title screen after it.
-    passTitle();
-    let returning = false;
-    try {
-      returning = localStorage.getItem("arena-has-account") === "yes";
-    } catch {
-      /* optional */
-    }
-    accountsUI.showAuth(invite || returning ? "login" : "signup");
-  }
-  // Signed in from the front door (or as another account), or the hub's
-  // connection dropped (the app back from the background, say): the
-  // loading curtain covers the way in, as at startup, instead of the front
-  // door showing and the Lobby then appearing in front of the player
-  // (docs/loading-screens.md). It lifts at once if a front-door screen
-  // needs the player, and never stays past its cap.
-  if (status === "connecting" || status === "loading")
-    startStartupCurtain(startupStage, undefined, true);
-}
 
 const WORLD_NAMES: Record<World, string> = {
   plaza: t("hub.world.plaza"),
@@ -3114,733 +2931,7 @@ const WORLD_NAMES: Record<World, string> = {
 // Light or full menus from the first screen on (ui/ui-effects.ts).
 syncUiEffects();
 const worlds = worldLoader();
-let phaserWarm: ReturnType<typeof setTimeout> | undefined;
-let phaserWarmNow = false;
-/**
- * Load Phaser and the battle kit `ms` from now, while the page is idle
- * (phaser-runtime.ts). At once (0) overtakes a wait the hub began: a room
- * has a battle coming, and a raid room paints its boss ahead with the kit.
- */
-function warmPhaser(ms: number) {
-  if (phaser()) return;
-  if (phaserWarm !== undefined) {
-    if (ms || phaserWarmNow) return;
-    clearTimeout(phaserWarm);
-  }
-  phaserWarmNow = !ms;
-  phaserWarm = setTimeout(() => {
-    const load = () => {
-      void loadPhaser().catch(() => {
-        // Offline or a new deploy: a battle asks again when it needs it.
-        phaserWarm = undefined;
-        phaserWarmNow = false;
-      });
-      // The fighter preview (the Lobby's seats, the pick room, the Shop)
-      // comes with it, so its first figure moves at once.
-      void import("./shop-preview").catch(() => undefined);
-    };
-    if (ms && typeof requestIdleCallback === "function")
-      requestIdleCallback(load, { timeout: 4000 });
-    else load();
-  }, ms);
-}
-/** The hub world wanted on screen whose code is still on the way (or failed). */
-let worldWait: World | null = null;
-/**
- * A world's code, or undefined while it loads: then the hub shows a loading
- * card, and syncHub runs again when the code arrives, deciding afresh
- * whether that world is still wanted (nothing opens after you moved on).
- */
-function worldCode<W extends World>(world: W) {
-  // Joins a load already on the way (the idle warm-up's too). A failed load
-  // shows its card until the page reloads (hub-worlds.ts).
-  const code = worlds.want(world, (loaded) =>
-    loaded ? syncHub() : renderWorldWait(),
-  );
-  if (!code) worldWait = world;
-  return code;
-}
-/** The card shown while a hub world's code loads, or after it failed. */
-function renderWorldWait() {
-  let card = document.getElementById("hub-world-wait");
-  const world = worldWait;
-  if (!world) {
-    card?.remove();
-    return;
-  }
-  const failed = worlds.failed(world);
-  // Loading under the Lobby–Plaza cover: the cover says so (hub-cover.ts).
-  // A failure takes the cover down for this card's Reload.
-  if (failed) hubCoverAbort();
-  else if (hubCoverUp()) {
-    card?.remove();
-    return;
-  }
-  const key = `${world}:${failed ? "failed" : "loading"}`;
-  if (!card) {
-    card = document.createElement("div");
-    card.id = "hub-world-wait";
-    card.className = "hub-world-wait";
-    card.setAttribute("role", "status");
-    document.body.append(card);
-  }
-  if (card.dataset.key === key) return;
-  card.dataset.key = key;
-  const name = WORLD_NAMES[world];
-  // A browser won't fetch a failed import again, so trying again is a
-  // reload; the hub reopens on this tab (and gets a newer release, if any).
-  card.innerHTML = failed
-    ? `<p>${t("hub.world.failed", { name })}</p><button type="button" class="primary" id="hub-world-retry">${t("hub.world.reload")}</button>`
-    : `<p><span class="hub-world-spinner" aria-hidden="true"></span>${t("hub.world.loading", { name })}</p>`;
-  card
-    .querySelector("#hub-world-retry")
-    ?.addEventListener("click", () => location.reload());
-}
-let plaza: PlazaScreen | undefined;
-let plazaLook = "";
-let plazaLow = false;
-let plazaRetry: ReturnType<typeof setTimeout> | undefined;
-/**
- * The hub (Lobby, Plaza): open whenever a signed-in, connected player
- * is not in a room (and not about to resume or join one); closed otherwise.
- */
-function hubOpen() {
-  return (
-    !!accountsUI?.account &&
-    connected &&
-    !myId &&
-    !watching &&
-    !state &&
-    !sessionStorage.getItem("arena-token") &&
-    !pendingInvite() &&
-    // The title screen first, once per launch (title-screen.ts).
-    !titleWanted()
-  );
-}
-function syncHub() {
-  syncUiEffects();
-  const hub = hubOpen();
-  // Out of the hub (a match, logged out): no cover over what comes next.
-  if (!hub) hubCoverAbort();
-  // The Plaza this device was last on, at a level it isn't open at yet.
-  if (hub && hubScene === "plaza" && featureLocked("plaza", levelNow())) {
-    hubScene = "lobby";
-    saveHubScene("lobby");
-  }
-  syncHubScenes(hub);
-  // Which hub scene is showing (styles such as the toast's place follow it).
-  if (hub) document.body.dataset.hubScene = hubScene;
-  else delete document.body.dataset.hubScene;
-  syncParty();
-  // Off to the Plaza (the hub stays up), your fighter's rig waits for the
-  // way back; out of the hub (a battle), it goes.
-  syncLobby(hub && hubScene === "lobby", hub && hubScene === "plaza");
-  if (!hub) releaseParkedLobbyRig();
-  worldWait = null;
-  syncPlaza(hub && hubScene === "plaza", hub);
-  renderWorldWait();
-  // While the hub is idle, fetch the other worlds' code so they open at once
-  // (not in a match, and not when the browser asks to save data).
-  const saveData = (navigator as { connection?: { saveData?: boolean } })
-    .connection?.saveData;
-  if (hub && !saveData) worlds.warm();
-  else worlds.stopWarming();
-  // The battle renderer too, a moment after the hub shows.
-  if (hub) warmPhaser(1500);
-  // A scene hiding after the next one showed may have taken the hub's top
-  // bar style away (each checks only some of the others): in the hub it is on.
-  if (hub) document.body.classList.add("hub-screen");
-  syncChat(hub);
-}
-/** The chat button's place and channels (chat/chat-ui.ts). */
-function syncChat(hub: boolean) {
-  // Watching a room counts as being in it: watchers chat with its players
-  // (docs/chat-plan.md, "Watchers").
-  const watcher = !myId && !!watching && state?.code === watching;
-  const inRoom = (!!myId || watcher) && !!state;
-  const fighting =
-    inRoom && state!.phase !== "lobby" && state!.phase !== "finished";
-  // The Reveal (a PvP briefing) is a few seconds' loading screen: no chat
-  // button on it, neither the room's nor quick chat (owner, 18 Nov).
-  const reveal = inRoom && state!.phase === "briefing" && !state!.raid;
-  const place: ChatPlace = hub
-    ? "hub"
-    : inRoom && !fighting && !state!.practice
-      ? "room"
-      : "none";
-  // Quick chat in a battle with other people in it (not practice, not a
-  // bot match, not a raid alone).
-  battleChat.sync(
-    chatMode() !== "off" &&
-      fighting &&
-      !reveal &&
-      !state!.practice &&
-      !state!.vsBot &&
-      // Someone to talk to: another fighter, a raid party, or a watcher.
-      (watcher ||
-        (state!.watchers?.length ?? 0) > 0 ||
-        (state!.players.length > 1 &&
-          (!state!.raid || state!.raid.partySize > 1))),
-    !!state?.raid,
-    watcher,
-  );
-  chat.sync(place, {
-    party: !!party,
-    room: inRoom && !state!.practice,
-    // A 2v2 room's own side (docs/hidden-picks.md); a watcher has none.
-    team: inRoom && !watcher && !state!.practice && state!.mode === "teams",
-    // Nearby: the Plaza's copy.
-    place: hub && hubScene === "plaza",
-    // Friends: anyone signed in with an account (guests have no friends).
-    friend: !!accountsUI?.account && !accountsUI.account.guest,
-  });
-  // A tapped notification waits for the sign-in, then opens that friend.
-  if (friendToOpen && accountsUI?.account && !accountsUI.account.guest) {
-    const { id, name } = friendToOpen;
-    setFriendToOpen(null);
-    chat.openFriend(id, name);
-  }
-  // Either chat button is up in the screen's top-left corner: the raid's
-  // briefing and results cards keep clear of it on phones (raid-cards.css).
-  document.body.classList.toggle(
-    "chat-corner",
-    ["battle-chat", "chat-button"].some(
-      (id) => document.getElementById(id)?.hidden === false,
-    ),
-  );
-  placeSceneSwitch?.();
-}
-/** The new Plaza (hub redesign phase 3): the server moves everyone in it. */
-function syncPlaza(want: boolean, hub = want) {
-  if (!want) {
-    // A screen opened over the Plaza (your card) goes with it.
-    if (openHubPanelNow()?.root.closest(".plaza-layer"))
-      openHubPanelNow()?.close();
-    // Behind the Lobby the Plaza waits, drawn and kept (you are
-    // off it on the server, which keeps your spot); out of the hub it closes.
-    if (plaza && hub) plaza.hide();
-    else if (plaza) {
-      setWantedPlazaClosed(true);
-      plaza.close();
-      setWantedPlazaClosed(false);
-    }
-    return;
-  }
-  const skin = accountsUI.economy?.looks[selected] ?? null;
-  const look = plazaOutfitKey(selected, skin, accountsUI.raidLook);
-  if (plaza) {
-    plaza.show();
-    coverUntilWhole(plaza);
-    if (look !== plazaLook)
-      plaza.look(
-        selected,
-        skin,
-        accountsUI.raidLook?.skin ?? null,
-        accountsUI.raidLook?.aura ?? null,
-        accountsUI.raidLook?.entrance ?? null,
-        accountsUI.raidLook?.victory ?? null,
-      );
-    plazaLook = look;
-    return;
-  }
-  if (plazaRetry) {
-    hubCoverAbort();
-    return;
-  }
-  const code = worldCode("plaza");
-  if (!code) return;
-  plazaLook = look;
-  plazaLow = lowGraphics();
-  plaza = code.openPlazaScreen({
-    socket,
-    character: selected,
-    skin,
-    colour: accountsUI.raidLook?.skin ?? null,
-    aura: accountsUI.raidLook?.aura ?? null,
-    entrance: accountsUI.raidLook?.entrance ?? null,
-    victory: accountsUI.raidLook?.victory ?? null,
-    reduced: reducedMotion,
-    low: plazaLow,
-    art: (character, worn, flat, colour, view) => {
-      const id = (
-        Object.hasOwn(CHARACTERS, character) ? character : "voltkit"
-      ) as CharacterId;
-      const svg = fighterArt(id, undefined, worn, flat, view);
-      // The Skin slot's palette shows unless a champion skin is worn, the
-      // same rule as battle and portraits (portraits.ts).
-      return (
-        "data:image/svg+xml;charset=utf-8," +
-        encodeURIComponent(
-          colour && !wornArt(id, worn) ? colourPreview(svg, colour) : svg,
-        )
-      );
-    },
-    skinName: (id) =>
-      CHAMPION_SKIN_BY_ID[id] ? skinName(CHAMPION_SKIN_BY_ID[id]) : null,
-    fighterName: (id) => CHARACTERS[id as CharacterId]?.name ?? "Fighter",
-    playerName: () => accountsUI.account?.displayName ?? t("hub.seat.you"),
-    loadProgress: async () =>
-      (await accountsUI.api("/api/plaza")) as PlazaProgress,
-    isBlocked: (accountId) => accountsUI.isBlocked(accountId),
-    // Emotes go through chat's Nearby channel (docs/chat-plan.md).
-    quickChat: (quick: ChatQuick) =>
-      void request("chat-send", { channel: "place", quick }).then((r) => {
-        if (!r.ok && r.error) toast(r.error, "error");
-      }),
-    myAccountId: () => accountsUI.account?.id,
-    onPlayer: async (action, playerId, name, avatar) => {
-      if (action === "report-photo") {
-        const photo = photoIdOf(avatar);
-        if (photo) await reportPhoto(photo, name);
-        return true;
-      }
-      if (action === "friend") {
-        await accountsUI.friendRequest({ playerId });
-        return;
-      }
-      if (action === "report") {
-        accountsUI.showReport(
-          { ...reportContext(), player: playerId, playerName: name },
-          "player",
-        );
-        return true;
-      }
-      if (action === "block") {
-        try {
-          const done = await accountsUI.block(playerId, name);
-          if (done) toast(t("hub.toast.blocked", { name }), "ok");
-          return done;
-        } catch (error) {
-          toast(
-            error instanceof Error ? error.message : t("hub.toast.blockFailed"),
-            "error",
-          );
-          return false;
-        }
-      }
-      const reply = await request("party-invite", {
-        playerId,
-        character: selected,
-      });
-      if (reply.ok) setPartyCharacterSent(selected);
-      if (inviteStands(reply)) noteInviteSent(playerId, false);
-      toast(
-        reply.ok
-          ? t("hub.party.inviteSent")
-          : (reply.error ?? t("hub.toast.inviteFailed")),
-        reply.ok ? "ok" : "error",
-      );
-    },
-    toast,
-    onCoins: () => void accountsUI.loadEconomy(),
-    onClose: (failed) => {
-      plaza = undefined;
-      if (wantedPlazaClosed) return;
-      // Closed by the server or refused: back in when possible (and not in a
-      // tight loop if the server keeps refusing).
-      plazaRetry = setTimeout(
-        () => {
-          plazaRetry = undefined;
-          syncHub();
-        },
-        failed ? 15000 : 1500,
-      );
-    },
-  });
-  coverUntilWhole(plaza);
-}
-/** The Lobby–Plaza cover comes down once the Plaza is whole on screen. */
-function coverUntilWhole(screen: PlazaScreen) {
-  if (!hubCoverUp()) return;
-  screen.whenWhole(() => {
-    if (plaza === screen && hubScene === "plaza")
-      hubCoverDone(document.querySelector(".plaza-layer"));
-  });
-}
-async function showRaidBestiary() {
-  await accountsUI.showRaids(state?.raid?.boss);
-}
-/** The hub's scenes (Lobby, Plaza), switched from the top bar. */
-let hubScene: HubScene = savedHubScene();
-let lobby: LobbyHandle | undefined;
-/** Friend requests waiting, for the rail's Friends badge. */
-let lobbyFriends = { requests: 0 };
-let lobbyFriendsTimer: ReturnType<typeof setInterval> | undefined;
-function syncHubScenes(hub: boolean) {
-  const nav = $("hub-scenes");
-  nav.hidden = !hub;
-  document.body.classList.toggle("hub-active", hub);
-  if (!hub) return;
-  appOutdated.sync();
-  iphoneBeta.sync();
-  // Against the markup last written, not innerHTML: the browser writes the
-  // den icon's SVG back differently (<path/> as <path></path>), so the
-  // switch was redrawn on every sync and a tap between its pointerdown and
-  // click was lost.
-  // The scene is marked on the buttons, not drawn into them: a scene
-  // change keeps the switch, so the den icon folds away on the Plaza and
-  // comes back on the Lobby (lobby-dens.css).
-  const markup = sceneSwitchMarkup(levelNow());
-  if (sceneSwitchShown !== markup || !nav.firstElementChild) {
-    nav.innerHTML = markup;
-    sceneSwitchShown = markup;
-  }
-  markHubScene(nav, hubScene);
-  // Centred, or between the player card and the pills on narrow phones.
-  placeSceneSwitch ??= watchSceneSwitch(nav);
-  placeSceneSwitch();
-}
-let placeSceneSwitch: (() => void) | undefined;
-let sceneSwitchShown = "";
-function setHubScene(scene: HubScene) {
-  if (scene === hubScene) return;
-  if (scene === "plaza" && tellLocked("plaza")) return;
-  hubScene = scene;
-  saveHubScene(scene);
-  homeNavigation.close();
-  // The cover between the scenes (hub-cover.ts): up, and painted, before
-  // the scene's work starts (the Plaza's first paint freezes the page), and
-  // down once the scene is whole on screen. A Plaza kept painted behind the
-  // Lobby comes back at once, uncovered.
-  if (scene === "plaza" && plaza?.keptPainted()) {
-    syncHub();
-    return;
-  }
-  showHubCover(scene);
-  void afterPaint().then(() => {
-    if (hubScene !== scene) return;
-    syncHub();
-    // The Lobby is built by now: down once its fade has played. (The
-    // Plaza's cover waits for the Plaza itself: syncPlaza.)
-    if (scene === "lobby") hubCoverDone(document.querySelector(".lobby-layer"));
-  });
-}
-async function refreshLobbyFriends() {
-  try {
-    const list = await accountsUI.nearbyFriends();
-    lobbyFriends = { requests: list.incoming.length };
-  } catch {
-    /* Friends are optional on the Lobby. */
-  }
-  syncLobby(!!lobby);
-}
-function lobbyView() {
-  const me = accountsUI.account?.id;
-  const seat = (m: NonNullable<PartyState>["members"][number]) => ({
-    id: m.id,
-    kickable: partyLeader() && m.id !== me,
-    name: m.name,
-    character: (Object.hasOwn(CHARACTERS, m.character)
-      ? m.character
-      : "voltkit") as CharacterId,
-    leader: m.id === party!.leader,
-    skin: m.skin ?? null,
-    look: m.look ?? {},
-    ...(m.away ? { away: true } : {}),
-    ...(party?.check ? { ready: readyOf(party, m.id) } : {}),
-    // The pet they take along stands beside them (lobby-pet.ts).
-    pet: m.pet ?? null,
-  });
-  // In someone else's party the leader stands in the middle, as on every
-  // member's screen, and you stand beside them (your seat first).
-  const lead =
-    party && party.members.length > 1 && party.leader !== me
-      ? party.members.find((m) => m.id === party!.leader)
-      : undefined;
-  const others = (party?.members ?? []).filter(
-    (m) => m.id !== me && m.id !== lead?.id,
-  );
-  const mine = {
-    name: accountsUI.account?.displayName ?? t("hub.seat.you"),
-    character: selected,
-    leader: false,
-    skin: accountsUI.economy?.looks?.[selected] ?? null,
-    look: accountsUI.raidLook ?? {},
-    you: true,
-    pet: accountsUI.companion,
-    ...(party?.check && me ? { ready: readyOf(party, me) } : {}),
-  };
-  return {
-    character: selected,
-    host: lead ? seat(lead) : undefined,
-    party: lead
-      ? [mine, ...others.map(seat)].slice(0, 3)
-      : others.slice(0, 3).map(seat),
-    leading: (party?.members.length ?? 0) > 1 && partyLeader(),
-    partyRoom:
-      !!party?.room &&
-      !partyLeader() &&
-      !myId &&
-      (party?.members.length ?? 0) > 1,
-    partyRoomMode: party?.room?.mode,
-    partySize: party?.members.length ?? 0,
-    partyListed: !!party?.listing,
-    // Who is in the party, as themselves (their avatars), on its bar.
-    partyFaces: (party?.members ?? []).map((m) => ({
-      name: m.name,
-      avatar: m.id === me ? accountsUI.avatar : (m.avatar ?? null),
-      leader: m.id === party!.leader,
-    })),
-    look: accountsUI.raidLook ?? {},
-    economy: accountsUI.economy ?? undefined,
-    giftWaiting: giftState()?.claimed === false,
-    friendRequests: lobbyFriends.requests,
-    guide: guide.view(),
-    level: levelNow(),
-    introRounds: introRounds(matchesFinished),
-    rank: rankChip(myRating, featureLocked("ranks", levelNow())),
-    // The den behind the party (lobby-dens.ts): the leader's when you're
-    // in someone else's party, else yours.
-    den: lead
-      ? (lead.den ?? DEFAULT_DEN)
-      : (accountsUI.dens?.den ?? DEFAULT_DEN),
-    // The pet of whoever stands in the middle (lobby-pet.ts): yours, or
-    // your party's leader's (yours then stands by your seat).
-    pet: lead ? (lead.pet ?? null) : accountsUI.companion,
-  };
-}
-/**
- * The den icon beside the Lobby's tab (only on the Lobby): the picker over
- * the Lobby, or, open, a second tap closes it, as the rail's icons close
- * their screens. In someone else's party the den is theirs, and the icon
- * says so.
- */
-function openDen() {
-  if (denPickerOpen()) {
-    closeDenPicker();
-    return;
-  }
-  if (
-    party &&
-    party.members.length > 1 &&
-    party.leader !== accountsUI.account?.id
-  ) {
-    toast(t("hub.den.guest"));
-    return;
-  }
-  if (hubScene === "lobby") openDenPicker(denHooks);
-}
-/** The den sheet's view of your account (lobby-den-picker.ts). */
-const denHooks: DenPickerHooks = {
-  state: () => ({
-    dens: accountsUI.dens ?? { den: DEFAULT_DEN, owned: [] },
-    level: levelNow(),
-    balance: accountsUI.economy?.balance,
-    unlimited: !!accountsUI.economy?.unlimitedCoins,
-  }),
-  choose: (id) => accountsUI.chooseDen(id),
-  buy: (id) => accountsUI.buyDen(id),
-  toast: (message, kind) => toast(message, kind),
-};
-/** Your level, or undefined while the account loads. */
-function levelNow() {
-  const journey = accountsUI?.economy?.journey;
-  return journey ? playerLevel(journey.xp).level : undefined;
-}
-/**
- * A feature that opens by level (feature-unlocks.ts) and is still locked at
- * yours: says when it opens, and returns true (the caller stops).
- */
-function tellLocked(feature: Feature | undefined) {
-  if (!feature || !featureLocked(feature, levelNow())) return false;
-  toast(lockedMessage(feature));
-  return true;
-}
-/** Where a feature lives, for the "Unlocked" sheet's Open. */
-function openFeature(feature: Feature) {
-  if (feature === "plaza") return setHubScene("plaza");
-  if (hubScene !== "lobby") setHubScene("lobby");
-  lobbyAction(feature);
-}
-/**
- * A hub screen in front of the Lobby: open, or still leaving. Not one kept
- * hidden for its next open (ui/hub-panel.ts park: the Shop, the Fighters),
- * which held back the unlock sheet, today's gift and the tour for as long
- * as it was kept, up to a minute after it closed.
- */
-function screenInFront() {
-  return document.querySelector(`.ui-panel-host:not([${PARKED}]) .ui-panel`);
-}
-/** The "Unlocked" dialog is up (one at a time). */
-let unlockShowing = false;
-/**
- * A level that opened something since this browser last looked: the
- * "Unlocked" dialog, once, on the Lobby, when nothing else is in front (the
- * tour, a dialog, another screen, a reward being revealed). Otherwise it
- * waits for the next time the Lobby is free.
- */
-function maybeShowUnlocks() {
-  const account = accountsUI?.account?.id,
-    level = levelNow();
-  if (!account || level === undefined || !lobby || myId || unlockShowing)
-    return;
-  const seen = loadSeenLevel(account);
-  const due = unlocksDue(seen, level);
-  if (!due.show.length) {
-    if (seen !== due.seen) saveSeenLevel(account, due.seen);
-    return;
-  }
-  if (
-    tour?.open ||
-    tourTimer !== undefined ||
-    $<HTMLDialogElement>("dialog").open ||
-    screenInFront() ||
-    document.querySelector("[data-ui-confirm]") ||
-    document.getElementById("reward-reveal") ||
-    accountsUI?.guestWarningPending
-  )
-    return;
-  saveSeenLevel(account, due.seen);
-  unlockShowing = true;
-  const first = due.show[0].id;
-  void askConfirm(unlockDialog(level, due.show)).then((open) => {
-    unlockShowing = false;
-    // Still on the hub (a room invite may have been taken meanwhile).
-    if (open && !myId && hubOpen()) openFeature(first);
-    else maybeShowGift();
-  });
-}
-/**
- * The daily gift (daily-gift.ts): where this account is in its calendar,
- * read when the Lobby opens (again on a new Pacific day).
- */
-let gift: { account: string; state: DailyGiftState } | undefined;
-let giftLoading = "";
-let giftDialog: GiftDialog | undefined;
-const giftLaterKey = (account: string) => `arena-gift-later:${account}`;
-function loadGift() {
-  const account = accountsUI?.account?.id;
-  if (!account) return;
-  if (gift?.account === account && gift.state.today === pacificDate()) return;
-  const key = `${account}:${pacificDate()}`;
-  if (giftLoading === key) return;
-  giftLoading = key;
-  accountsUI
-    .api("/api/gift")
-    .then((value) => {
-      if (accountsUI.account?.id !== account) return;
-      gift = { account, state: dailyGiftStateSchema.parse(value) };
-      giftChanged();
-      maybeShowGift();
-      if (state?.phase === "finished") renderBattle();
-    })
-    .catch(() => {
-      // Not set up yet (migration 20261126150000), or offline: no gift
-      // dialog; the next Lobby asks again.
-      giftLoading = "";
-    });
-}
-/** The gift's state changed: Missions' card and its rail dot follow. */
-function giftChanged() {
-  accountsUI?.refreshMissions();
-  if (lobby) lobby.update(lobbyView());
-}
-/** This account's calendar, once loaded (Missions' card). */
-function giftState() {
-  const account = accountsUI?.account?.id;
-  return account && gift?.account === account ? gift.state : null;
-}
-/**
- * Open the calendar: to claim, or to look at it. On its own once a day on
- * the Lobby (maybeShowGift), and from the card on top of Missions, whose
- * Claim takes it as the calendar opens.
- */
-function showGift(claimNow = false) {
-  const account = accountsUI?.account?.id;
-  if (!account || giftDialog?.open) return;
-  if (gift?.account !== account) {
-    loadGift();
-    return toast(t("hub.gift.loading"));
-  }
-  giftDialog = openGiftDialog({
-    state: gift.state,
-    claimNow: claimNow && !gift.state.claimed,
-    // Equip now on a cosmetic just taken (the shared appearance route).
-    // Day 7's cosmetic: the reward card, with Equip now (reward-reveal.ts).
-    reveal: (item) =>
-      showRewardReveal([item], selected, document.body, (r) =>
-        accountsUI.wearLook(r.slot as RaidSlot, r.id),
-      ),
-    claim: async () => {
-      try {
-        const claim = dailyGiftClaimSchema.parse(
-          await accountsUI.api("/api/gift/claim", {}),
-        );
-        gift = { account, state: claim };
-        giftChanged();
-        // Coins, XP and the cosmetic are in the account now.
-        void accountsUI.loadEconomy();
-        return claim;
-      } catch (error) {
-        // Taken on another device meanwhile: show the calendar as it is.
-        giftLoading = "";
-        gift = undefined;
-        loadGift();
-        return error instanceof Error ? error.message : t("hub.gift.failed");
-      }
-    },
-    onClose: (after) => {
-      giftDialog = undefined;
-      // Later: not again this visit (Missions still opens it).
-      if (!after.claimed)
-        try {
-          sessionStorage.setItem(giftLaterKey(account), after.today);
-        } catch {
-          /* No storage: it may show once more. */
-        }
-      maybeShowUnlocks();
-    },
-  });
-}
-/**
- * Today's gift, waiting: its dialog on the Lobby, when nothing else is in
- * front. A brand-new player plays first (docs/onboarding.md): the gift
- * shows once they have finished a match or reached level 2.
- */
-function maybeShowGift() {
-  const account = accountsUI?.account?.id,
-    level = levelNow();
-  if (!account || !lobby || myId || giftDialog?.open || unlockShowing) return;
-  if (gift?.account !== account || gift.state.claimed) return;
-  if (level === undefined || !((matchesFinished ?? 0) >= 1 || level >= 2))
-    return;
-  try {
-    if (sessionStorage.getItem(giftLaterKey(account)) === gift.state.today)
-      return;
-  } catch {
-    /* No storage. */
-  }
-  if (
-    tour?.open ||
-    tourTimer !== undefined ||
-    $<HTMLDialogElement>("dialog").open ||
-    screenInFront() ||
-    document.querySelector("[data-ui-confirm]") ||
-    document.getElementById("reward-reveal") ||
-    accountsUI?.guestWarningPending
-  )
-    return;
-  showGift();
-}
-/** What the result sheet says about the gift (result-rewards.ts). */
-function giftNote() {
-  const account = accountsUI?.account?.id;
-  if (!account || gift?.account !== account) return undefined;
-  const s = gift.state;
-  return s.claimed
-    ? t("hub.gift.tomorrow", { gift: giftLabel(tomorrowGift(s)) })
-    : t("hub.gift.waiting", { gift: giftLabel(giftOn(s.day, s)) });
-}
-/** The Spire's news (spire-nudge.ts): a New mark on PLAY's Spire tile. */
-function lobbySpire() {
-  const account = accountsUI?.account?.id;
-  if (!account) return null;
-  return spireLobbyCard({
-    spire: accountsUI.spire,
-    clears: accountsUI.raidClears,
-    seen: loadSpireSeen(account),
-  });
-}
+loadHubScene();
 /** Getting started (getting-started.ts): a new player's first steps. */
 const guide = createGuide({
   account: () => accountsUI.account?.id,
@@ -3865,86 +2956,45 @@ const guide = createGuide({
   toast: (text) => toast(text),
   locks: () => (featureLocked("raids", levelNow()) ? { raid: "raids" } : {}),
 });
-function syncLobby(want: boolean, park = false) {
-  if (!want) {
-    // The tour points at the Lobby: it goes with it (shown again next time).
-    if (tour?.open) {
-      tour.close();
-      setTour(undefined);
-    }
-    clearTimeout(tourTimer);
-    setTourTimer(undefined);
-    if (lobby) {
-      lobby.close({ park });
-      lobby = undefined;
-      clearInterval(lobbyFriendsTimer);
-    }
-    return;
-  }
-  if (!lobby) {
-    lobby = openLobby({
-      reduced: reducedMotion,
-      onAction: lobbyAction,
-      onPlay: (mode) => playModes(mode),
-      onStep: stepHomeFighter,
-      onKick: (id) => void kickFromParty(id),
-      onPromote: (id) => void promoteInParty(id),
-      onLocked: (feature) => void tellLocked(feature),
-      firstMatchDone: (() => {
-        const g = guide.view();
-        return !(g.active && !g.done.bot);
-      })(),
-    });
-    void refreshLobbyFriends();
-    lobbyFriendsTimer = setInterval(() => void refreshLobbyFriends(), 60000);
-  }
-  lobby.update(lobbyView());
-  maybeStartTour();
-  maybeShowUnlocks();
-  loadGift();
-  maybeShowGift();
-}
-/** The roster (UI remodel step 3): every fighter, and a fighter's detail. */
-let rosterScreen: RosterScreen | undefined;
-function openRosterScreen() {
-  rosterScreen = openRoster({
-    data: () => {
-      const bindings = controlPrefs().bindings;
-      return {
-        playing: selected,
-        matches: masteryMatches,
-        owned: accountsUI.economy?.owned ?? [],
-        looks: accountsUI.economy?.looks ?? {},
-        look: accountsUI.raidLook ?? {},
-        keys: {
-          skills: skillLabels(bindings),
-          basic: actionLabel(bindings, "basic"),
-          dash: actionLabel(bindings, "dash"),
-          jump: actionLabel(bindings, "jump"),
-        },
-      };
-    },
-    choose: (id) => {
-      if (id === selected) return;
-      setSelected(id);
-      rememberHomeFighter(id);
-      renderMenu();
-      syncHub();
-    },
-    skins: (id) => void accountsUI.showShop("skins", id),
-    // Test skills: this fighter becomes yours, then Solo test starts with it.
-    practice: (id) => {
-      if (id !== selected) {
-        setSelected(id);
-        rememberHomeFighter(id);
-        renderMenu();
-        syncHub();
-      }
-      void lobbyPlay("practice");
-    },
-    onClose: () => (rosterScreen = undefined),
-  });
-}
+/**
+ * What the hub (lobby/hub.ts) uses of main.ts, handed over once, here:
+ * after the last of them is made (guide, just above) and before any of
+ * its functions can run (every call into it is in a callback).
+ */
+const hubDeps = {
+  audio,
+  socket,
+  appOutdated,
+  iphoneBeta,
+  chat,
+  chatMode,
+  battleChat,
+  $,
+  homeNavigation,
+  toast,
+  request,
+  touch,
+  pwa,
+  reportPhoto,
+  WORLD_NAMES,
+  worlds,
+  guide,
+  lobbyAction,
+  playModes,
+  lobbyPlay,
+  stepHomeFighter,
+  renderMenu,
+  dialog,
+  showLanguages,
+  showSettings,
+  reportContext,
+  showHowToPlay,
+  maybeStartTour,
+  startupStage,
+  accountsUI: () => accountsUI,
+};
+export type HubDeps = typeof hubDeps;
+bindHub(hubDeps);
 /** Menu, cards and party slots on the Lobby. */
 function lobbyAction(action: LobbyAction) {
   audio.unlock();
