@@ -35,45 +35,28 @@ import "./touch-aim";
 import { CastPredictor } from "./cast-prediction";
 import { isIOSDevice } from "./render-budget";
 import {
-  homeShell,
   lastHomeFighter,
   onHomeFighterRemembered,
   rememberHomeFighter,
-  startRoomSection,
 } from "./home-screen";
 import { setupHomeNavigation } from "./home-navigation";
-import {
-  partyLobbyMode,
-  saveLobbyMode,
-  chosenLobbyMode,
-  type LobbyAction,
-  type LobbyMode,
-  AI_LEVELS,
-  aiLevelMark,
-  type AiLevel,
-  ACTION_FEATURE,
-} from "./lobby-screen";
+import { saveLobbyMode } from "./lobby-screen";
 import "./daily-gift";
-import { featureLocked, unlockOf, type Feature } from "./feature-unlocks";
-import {
-  openPlayModes,
-  playModesOpen,
-  type PlayTab,
-  type RouletteSeats,
-} from "./play-modes";
+import { featureLocked } from "./feature-unlocks";
+import "./play-modes";
 import { openRooms, type RoomKind as ListedKind } from "./rooms-browser";
 // The Plaza loads when first wanted (hub-worlds.ts).
 import { worldLoader, type World } from "./hub-worlds";
 import { type HubScene } from "./hub-scene";
 import "./plaza/plaza-outfit";
 import "./hub-cover";
-import { pacificDate, isRaider } from "../../../packages/shared/src/raid";
+import { isRaider } from "../../../packages/shared/src/raid";
 import { raidBossTitle, raidPing } from "./raid-words";
-import { arcadeWeek, ARCADE_EVENTS } from "../../../packages/shared/src/arcade";
+import { ARCADE_EVENTS } from "../../../packages/shared/src/arcade";
 import { dreamRuneKey } from "./somnara-controls";
-import { matchMusic } from "./battle-music";
+import "./battle-music";
 import { closeOnOutsideTap, setDialogContent } from "./dialog";
-import { updateMenuShell } from "./menu-shell";
+import "./menu-shell";
 import { parse, patch } from "./ui/patch";
 import { pickRoomMarkup, type PickPet } from "./screens/pick-room-view";
 import {
@@ -120,20 +103,15 @@ import {
   raidRoomReturn,
   tour,
   tourTimer,
-  inviteHinted,
-  lastWornKey,
-  roomMode,
   quickSearch,
   setFriendToOpen,
   setRaidRoomReturn,
   setTour,
   setTourTimer,
   setInviteHinted,
-  setLastWornKey,
   setRoomMode,
   setWantedPlazaClosed,
   setQuickSearch,
-  type RoomMode,
 } from "./app/app-state";
 import {
   badgeClear,
@@ -145,8 +123,6 @@ import {
   setUsingPad,
   usingPad,
   practiceEx,
-  setPracticeEx,
-  setSoloBriefing,
 } from "./battle/battle-state";
 import { arenaClock } from "./battle/scene-draw";
 import { bindArenaScene, scene, type PlateBox } from "./battle/arena-scene";
@@ -164,8 +140,6 @@ import {
   roomInvitesSent,
   setPartyCharacterSent,
   setPartyRoomLeft,
-  showPartyInvite,
-  showPartySheet,
   stopWatching,
   watchRoom,
 } from "./party/party";
@@ -178,7 +152,6 @@ import {
   renderScale,
   reportBattleLoad,
   reportBattlePerf,
-  syncBattleLoop,
 } from "./battle/battle-renderer";
 import { followRoomSnapshots } from "./net/snapshot-intake";
 import { registerSessionEvents } from "./net/session-events";
@@ -200,7 +173,7 @@ import "./screens/raid-cards.css";
 import "./screens/raid-rites.css";
 import "./screens/raid-party.css";
 import "./spire-battle.css";
-import { raidLookList } from "./raid-look-list";
+import "./raid-look-list";
 import {
   howToPlayMarkup,
   helpTopicMarkup,
@@ -220,14 +193,11 @@ import {
   type TourEnd,
 } from "./hub-tour";
 import { buttonIcon, iconLabel, menuIcon, type IconName } from "./menu-icons";
-import type { RaidBossId } from "../../../packages/shared/src/raid";
-import type { RaidTab } from "./screens/raid-hall-view";
-import type { SpireTab } from "./screens/spire-view";
 import { LobbySelection } from "./lobby-selection";
 import { setupBattleDock } from "./battle-dock";
 import type { FighterVisual } from "./animation/pipeline";
 import { petSvgById } from "./pets/pet-art";
-import { holdFighterPrepaint, syncFighterPrepaint } from "./fighter-prepaint";
+import "./fighter-prepaint";
 import {
   setOverlayMarkup,
   LIVE_SECONDS,
@@ -274,7 +244,7 @@ import {
   skillTitle,
 } from "./skill-words";
 import { TouchControls } from "./touch-controls";
-import { afterPhaser, kit, phaser } from "./phaser-runtime";
+import { afterPhaser, kit } from "./phaser-runtime";
 import { io } from "socket.io-client";
 import {
   CHARACTERS,
@@ -306,7 +276,6 @@ import {
   type Fighter,
   type Input,
   type Reply,
-  type FillMode,
   type Snapshot,
   maxHealth,
 } from "../../../packages/shared/src/index";
@@ -355,10 +324,10 @@ import { watchNotchInsets } from "./notch-insets";
 import { watchScrollRows } from "./ui/scroll-rows";
 import { watchScreenPin } from "./screen-pin";
 import { watchCosmeticPreviews } from "./cosmetic-fx-preview";
-import { askConfirm, openHubPanelNow, PANEL_EVENT } from "./ui/hub-panel";
+import { askConfirm, PANEL_EVENT } from "./ui/hub-panel";
 import { photoIdOf } from "../../../packages/shared/src/avatars";
 import { createGuide } from "./getting-started-screen";
-import { openFillSearch, openQuickSearch } from "./quick-match";
+import "./quick-match";
 import "./bot-ladder";
 import { createCoach } from "./battle-coach";
 import { playerLevel } from "../../../packages/shared/src/journey";
@@ -387,7 +356,7 @@ import {
   reducedMotionQuery,
   setReducedMotion,
 } from "./reduced-motion";
-import { captureInvite, clearInvite, pendingInvite } from "./invite";
+import { captureInvite } from "./invite";
 import { lockScrollWhileOpen, setScrollLock } from "./scroll-lock";
 import { watchMenuMotion } from "./menu-motion";
 import { masteryTier } from "../../../packages/shared/src/accounts";
@@ -400,14 +369,11 @@ import {
   inviteDeclinedSchema,
   partyKickedSchema,
 } from "../../../packages/shared/src/accounts";
-import { masteryMatches, setWornLook, setWornSkins } from "./fighter-selection";
+import { masteryMatches } from "./fighter-selection";
 import "./share-card";
 import "./plaza/plaza-screen";
 import "./plaza/plaza.css";
-import {
-  SPIRE_ZONES,
-  spireZoneStart,
-} from "../../../packages/shared/src/spire";
+import "../../../packages/shared/src/spire";
 import { spireCourtWalls } from "../../../packages/shared/src/spire-court";
 import "./spire-nudge";
 import {
@@ -443,7 +409,7 @@ import "./ui/aero.css";
 import "./ui/light-effects.css";
 import { syncUiEffects } from "./ui/ui-effects";
 import "./practice-meter";
-import { loadPracticePrefs } from "./practice-panel";
+import "./practice-panel";
 import "./ui/phone-fit.css";
 import "./settings-screen.css";
 import { fighterPickerMarkup } from "./fighter-picker";
@@ -453,7 +419,7 @@ import "./party-sheet";
 import { refreshDenPicker } from "./lobby-den-picker";
 import { applyUiTheme } from "./ui-theme";
 // The modules that moved out of main.ts last (the battle HUD, the match
-// results, then the hub): their imports are main.ts's own, above, and the
+// results, the menu, then the hub): their imports are main.ts's own, above, and the
 // modules only they use stay above as bare imports, so every module, and the
 // stylesheet it brings, loads in the order it did before they moved (a
 // later stylesheet wins the cascade; tests/unit/css-order.test.ts).
@@ -469,6 +435,18 @@ import {
   revealWon,
 } from "./results/match-results";
 import {
+  bindMenu,
+  lobbyAction,
+  lobbyPlay,
+  playModes,
+  renderMenu,
+  startAdventure,
+  startRaid,
+  startSpire,
+  stepHomeFighter,
+  syncFighterArt,
+} from "./lobby/menu";
+import {
   bindHub,
   denHooks,
   giftNote,
@@ -482,19 +460,15 @@ import {
   maybeShowGift,
   maybeShowUnlocks,
   openDen,
-  openRosterScreen,
   plaza,
   plazaLow,
-  renderGate,
   rosterScreen,
   screenInFront,
   setHubScene,
   showGift,
-  showRaidBestiary,
   syncHub,
   syncLobby,
   tellLocked,
-  titleWanted,
   warmPhaser,
 } from "./lobby/hub";
 // On the game's old address: go to the new one, signed in (domain-move.ts).
@@ -2878,54 +2852,6 @@ function partyRulesNote() {
     ? `<p class="party-note"><b>${t("match.eventRules")}</b> ${on.map((m) => escape(MUTATORS[m].name)).join(" · ")}</p>`
     : "";
 }
-type BotLevel = AiLevel;
-const BOT_LEVELS: [BotLevel, string, string][] = AI_LEVELS.map((l) => [
-  l.id,
-  aiLevelMark(l.id),
-  l.hint,
-]);
-let botLevel: BotLevel = (() => {
-  try {
-    const saved = localStorage.getItem("arena-bot-level");
-    return BOT_LEVELS.some(([id]) => id === saved)
-      ? (saved as BotLevel)
-      : "normal";
-  } catch {
-    return "normal";
-  }
-})();
-async function startAdventure(mode: string) {
-  if (!accountsUI.ensurePlayer()) return;
-  if (myId) return toast(t("hub.toast.leaveRoomFirst"), "warn");
-  if (!connected) return toast(t("hub.toast.waitServer"), "warn");
-  if (watching) await stopWatching();
-  audio.unlock();
-  $<HTMLDialogElement>("dialog").close();
-  setSettingsOpen(false);
-  setMenuOpen(false);
-  const name = accountsUI.account?.displayName ?? "Player";
-  if (mode === "arcade-bot") {
-    identity(
-      await request("bot-match", {
-        name,
-        character: selected,
-        difficulty: botLevel,
-        arcade: arcadeWeek(pacificDate()).id,
-      }),
-    );
-    return;
-  }
-  if (!["arcade-duel", "arcade-teams"].includes(mode)) return;
-  setRoomMode(mode === "arcade-teams" ? "teams" : "duel");
-  const reply = await request("create", {
-    name,
-    mode: roomMode,
-    arcade: arcadeWeek(pacificDate()).id,
-  });
-  identity(reply);
-  if (!reply.ok) return;
-  await request("browse", selected);
-}
 // Enter starts from the title screen, wherever the focus is (a computer's
 // "press Enter"); not while a dialog (Settings, Help) is open over it.
 document.addEventListener("keydown", (event) => {
@@ -3009,650 +2935,6 @@ const hubDeps = {
 };
 export type HubDeps = typeof hubDeps;
 bindHub(hubDeps);
-/** Menu, cards and party slots on the Lobby. */
-function lobbyAction(action: LobbyAction) {
-  audio.unlock();
-  if (tellLocked(ACTION_FEATURE[action])) return;
-  // A screen opened from the rail replaces the one that is open (the Shop
-  // and the Wardrobe are one screen and switch in place).
-  if (action !== "shop" && action !== "wardrobe") openHubPanelNow()?.close();
-  if (action === "fighters") openRosterScreen();
-  else if (action === "more-play") homeNavigation.open("play");
-  else if (action === "guide") guide.open();
-  else if (action === "wardrobe") void accountsUI.showWardrobe();
-  else if (action === "shop") void accountsUI.showShop();
-  else if (action === "raids") void showRaidBestiary();
-  else if (action === "spire")
-    void accountsUI.showRaids(undefined, undefined, "climb");
-  else if (action === "journey") void accountsUI.showJourney();
-  else if (action === "missions") void accountsUI.showMissions();
-  else if (action === "ranks") openRanks();
-  else if (action === "invite") void showPartyInvite();
-  else if (action === "leave-party") void request("party-leave");
-  else if (action === "party") showPartySheet();
-  else if (action === "party-room") void followPartyRoom(undefined, true);
-  else void accountsUI.showFriends();
-}
-/**
- * Quick Match (docs/pvp-plan.md, item 1): queue; meet a searching player
- * now or later ("quick-found"), or take a labelled bot after the wait.
- */
-async function quickMatch() {
-  if (quickSearch?.open) return;
-  const name =
-    document.querySelector<HTMLInputElement>("#name")?.value.trim() ||
-    accountsUI.account?.displayName ||
-    "Trainer";
-  const character = selected;
-  let paired = false;
-  const enter = async (reply: Reply) => {
-    paired ||= reply.ok;
-    quickSearch?.close();
-    setQuickSearch(undefined);
-    if (!reply.ok) return;
-    identity(reply);
-    await request("browse", selected);
-  };
-  const reply = await request("quick-join", { name, character });
-  if (!reply.ok) return;
-  if (!reply.queued) return void enter(reply);
-  socket.off("quick-found");
-  socket.once("quick-found", (found: Reply) => void enter(found));
-  setQuickSearch(
-    openQuickSearch({
-      online: reply.online ?? 0,
-      onCancel: () => {
-        socket.off("quick-found");
-        setQuickSearch(undefined);
-        void request("quick-leave", {}, true);
-      },
-      onBot: async () => {
-        setQuickSearch(undefined);
-        const room = await request(
-          "bot-match",
-          // The server plays Quick Match's stand-in at Hard (FILL_BOT_LEVEL).
-          { name, character, difficulty: "hard", quick: true },
-          true,
-        );
-        // Paired with a player at the same moment: that room wins.
-        if (room.ok) {
-          socket.off("quick-found");
-          identity(room);
-        } else if (!paired)
-          toast(room.error ?? t("hub.toast.tryAgain"), "error");
-      },
-    }),
-  );
-}
-/**
- * 2v2 or Free-for-all on your own (docs/pvp-plan.md, "Bots fill in"):
- * search for players; after QUICK_FILL_MS, or at Start, bots take the
- * empty seats. The room arrives as "quick-found" either way.
- */
-async function fillMatch(mode: FillMode) {
-  if (quickSearch?.open) return;
-  const name =
-    document.querySelector<HTMLInputElement>("#name")?.value.trim() ||
-    accountsUI.account?.displayName ||
-    "Trainer";
-  // Listening before asking: when this search completes a group of four,
-  // the room follows the reply at once.
-  let arrived = false;
-  socket.off("quick-found");
-  socket.once("quick-found", (found: Reply) => {
-    arrived = true;
-    quickSearch?.close();
-    setQuickSearch(undefined);
-    if (!found.ok) return;
-    identity(found);
-    // A room with other players: your pick, shown to you only.
-    if (!found.started) void request("browse", selected);
-  });
-  const reply = await request("quick-join", {
-    name,
-    character: selected,
-    mode,
-  });
-  if (!reply.ok) return void socket.off("quick-found");
-  if (arrived) return;
-  setQuickSearch(
-    openFillSearch({
-      mode,
-      online: reply.online ?? 0,
-      onCancel: () => {
-        socket.off("quick-found");
-        setQuickSearch(undefined);
-        void request("quick-leave", {}, true);
-      },
-      onFill: async () => {
-        // Fill bots are Hard; the server decides (FILL_BOT_LEVEL).
-        const filled = await request("quick-fill", {}, true);
-        // A full group formed at the same moment: its room is on the way.
-        if (!filled.ok && quickSearch?.open) {
-          socket.off("quick-found");
-          quickSearch.close();
-          setQuickSearch(undefined);
-          void request("quick-leave", {}, true);
-          toast(filled.error ?? t("hub.toast.tryAgain"), "error");
-        }
-      },
-    }),
-  );
-}
-/**
- * PLAY (owner, 5 Dec 2026): the mode screen over the Lobby, every way to
- * play at once (play-modes.ts), under a Solo | Party switch (6 Dec 2026,
- * docs/play-modes.md). A new player's first PLAY still goes straight to the
- * coached Easy bot, and a party member who isn't the leader follows the
- * party's room, as before. Raids and the Spire open from here only.
- */
-function playModes(fallback: LobbyMode, tab?: PlayTab) {
-  const g = guide.view();
-  if (g.active && !g.done.bot) return void lobbyPlay(fallback);
-  const size = party?.members.length ?? 0;
-  if (size > 1 && !partyLeader()) return void lobbyPlay(fallback);
-  const level = levelNow();
-  const lockedAt = (f: Feature) =>
-    featureLocked(f, level)
-      ? t("hub.modes.blocked.level", { n: unlockOf(f).level })
-      : undefined;
-  openPlayModes({
-    fighter: selected,
-    partySize: size,
-    tab,
-    last: chosenLobbyMode() ?? undefined,
-    spireNew: !featureLocked("raids", level) && !!lobbySpire()?.fresh,
-    blocked: (choice, tab) => {
-      if (choice === "raid" || choice === "spire") return lockedAt("raids");
-      // Solo lists only what you play alone; the party's cards say the
-      // size they need, in their line.
-      if (tab === "solo" || size < 2 || choice === "room") return undefined;
-      if (choice === "duel" && size !== 2)
-        return t("hub.modes.blocked.party", { n: 2 });
-      return undefined;
-    },
-    onPick: (choice, tab, seats) => {
-      if (choice === "room") return showRooms();
-      if (choice === "spire")
-        return void accountsUI.showRaids(undefined, undefined, "climb", tab);
-      saveLobbyMode(choice);
-      if (choice === "raid") {
-        if (tellLocked("raids")) return;
-        return void accountsUI.showRaids(undefined, undefined, undefined, tab);
-      }
-      void lobbyPlay(choice, seats);
-    },
-    onInvite: () => void showPartyInvite(),
-    onFindPlayers: () => showRooms("party"),
-    onLeaveParty: () => void leavePartyToPlaySolo(),
-  });
-}
-/**
- * PLAY's Solo tab in a party: leave it (red, asked first: your friends
- * stay together without you), then the Solo list.
- */
-async function leavePartyToPlaySolo() {
-  const sure = await askConfirm({
-    kicker: t("hub.party.kicker"),
-    title: t("hub.modes.leaveAsk.title"),
-    lines: [],
-    extra: `<p class="ui-note">${escape(t("hub.modes.leaveAsk.line"))}</p>`,
-    confirm: t("hub.party.leave"),
-    confirmIcon: "leave",
-    danger: true,
-  });
-  if (!sure) return;
-  const reply = await request("party-leave");
-  if (!reply.ok) return;
-  playModesOpen()?.close();
-  playModes("quick", "solo");
-}
-/** The next room PLAY creates is a Roulette room (a party's Roulette). */
-let createRandom = false;
-/** The next room PLAY creates is a party's 2v2 bots complete (fewer than four). */
-let createFill = false;
-/** The next Roulette room PLAY creates is "Just us": no bots, ever. */
-let createJustUs = false;
-/**
- * PLAY: the remembered mode, through the same controls as the Play panel.
- * `seats`: Roulette in a party of two or three, as its leader chose on
- * PLAY's mode screen (Just us when it wasn't asked).
- */
-async function lobbyPlay(chosen: LobbyMode, seats: RouletteSeats = "us") {
-  audio.unlock();
-  if (!accountsUI.ensurePlayer()) return;
-  if (!connected) return toast(t("hub.toast.waitServer"), "warn");
-  const size = party?.members.length ?? 0;
-  const mode = partyLobbyMode(chosen, size);
-  if (size > 1) {
-    if (!partyLeader() && party?.room)
-      return void followPartyRoom(undefined, true);
-    if (!partyLeader()) return toast(t("hub.play.leaderStarts"));
-    if (mode.startsWith("bot-") || mode === "practice" || mode === "quick")
-      return toast(t("hub.play.partyRoom"));
-    if ((mode === "duel" && size > 2) || (mode === "teams" && size > 4))
-      return toast(t("hub.play.partyBig", { n: size }));
-  }
-  if (mode === "raid") {
-    if (tellLocked("raids")) return;
-    return void accountsUI.showRaids();
-  }
-  if (mode === "quick") return void quickMatch();
-  // Roulette: a Free-for-all search where nobody picks (fighter roulette);
-  // a party gets its own room with the same rule. Two or three friends
-  // choose (owner, 9 Dec 2026): Just us (two play a 1v1, three a
-  // Free-for-all of three, no bots) or bots in the seats left once
-  // everyone is ready, a Free-for-all of four.
-  if (mode === "roulette" && size < 2) return void fillMatch("roulette");
-  if (mode === "roulette") {
-    const justUs = seats === "us" && size < 4;
-    document
-      .querySelector<HTMLButtonElement>(
-        `#menu [data-mode="${justUs && size === 2 ? "duel" : "ffa"}"]`,
-      )
-      ?.click();
-    createRandom = true;
-    createJustUs = justUs;
-    return document.getElementById("play-create")?.click();
-  }
-  // Alone, 2v2 and Free-for-all are searches bots fill; a party makes a room.
-  if ((mode === "teams" || mode === "ffa") && size < 2)
-    return void fillMatch(mode);
-  if (mode === "practice") return document.getElementById("practice")?.click();
-  if (mode.startsWith("bot-")) {
-    document
-      .querySelector<HTMLButtonElement>(`#menu [data-bot="${mode.slice(4)}"]`)
-      ?.click();
-    return document.getElementById("bot-match")?.click();
-  }
-  document
-    .querySelector<HTMLButtonElement>(`#menu [data-mode="${mode}"]`)
-    ?.click();
-  // A party of two or three in 2v2: its side together, bots on the other
-  // once everyone is ready (6 Dec 2026). Free-for-all (9 Dec 2026): two
-  // friends always with bots (just two is a duel), three with a bot if
-  // they chose it on PLAY's mode screen.
-  createFill =
-    (mode === "teams" && size > 1 && size < 4) ||
-    (mode === "ffa" && (size === 2 || (size === 3 && seats === "bots")));
-  document.getElementById("play-create")?.click();
-}
-/** The Lobby's ‹ › arrows: the previous or next fighter on the roster. */
-function stepHomeFighter(direction: -1 | 1) {
-  audio.unlock();
-  const ids = Object.keys(CHARACTERS) as CharacterId[];
-  const next =
-    ids[(ids.indexOf(selected) + direction + ids.length) % ids.length];
-  setSelected(next);
-  rememberHomeFighter(next);
-  renderMenu();
-  syncHub();
-}
-/** Start a raid from the Raid Hub. */
-async function startRaid(
-  boss: RaidBossId,
-  options: { solo?: boolean; returnTab?: RaidTab },
-) {
-  if (!accountsUI.ensurePlayer()) return;
-  if (myId) return toast(t("hub.toast.leaveRoomFirst"), "warn");
-  if (!connected) return toast(t("hub.toast.waitServer"), "warn");
-  if (watching) await stopWatching();
-  audio.unlock();
-  $<HTMLDialogElement>("dialog").close();
-  setSettingsOpen(false);
-  setMenuOpen(false);
-  setRoomMode("raid");
-  const reply = await request("create", {
-    name:
-      accountsUI.account?.displayName ??
-      localStorage.getItem("arena-name") ??
-      "Player",
-    mode: "raid",
-    boss,
-  });
-  identity(reply);
-  if (!reply.ok) return;
-  setRaidRoomReturn({
-    code: reply.code!,
-    boss,
-    tab: options.returnTab ?? "party",
-  });
-  await request("select", selected);
-  if (options.solo) {
-    // Solo was confirmed with the boss's tips (raid-hall.ts): its briefing
-    // goes by on its own once the arena is loaded.
-    setSoloBriefing(reply.code!);
-    await request("ready");
-  }
-}
-/**
- * Rasterize ahead the fighters the next battle will load (fighter-prepaint.ts):
- * everyone in the room, or your own pick in the menus. A battle that is on
- * stops it and takes what was painted.
- */
-function syncFighterArt() {
-  if (state && state.phase !== "lobby") return holdFighterPrepaint();
-  // Hidden picks are not known yet: they load at the briefing.
-  const room = (state?.players ?? [])
-    .filter((p) => !p.raidBoss && !p.veiled)
-    .map((p) => ({
-      character: p.character,
-      look: p.championLooks?.[p.character] ?? null,
-    }));
-  syncFighterPrepaint([
-    ...room,
-    {
-      character: selected,
-      look: accountsUI?.economy?.looks?.[selected] ?? null,
-    },
-  ]);
-}
-/** Start a Spire climb from the Raid Hub (a raid room; the server checks where it starts). */
-async function startSpire(options: {
-  solo?: boolean;
-  returnTab?: SpireTab;
-  /** The zone to climb (the server checks every climber has earned it). */
-  zone?: number;
-}) {
-  const zone = SPIRE_ZONES[options.zone ?? 1] ? (options.zone ?? 1) : 1;
-  if (!accountsUI.ensurePlayer()) return;
-  if (myId) return toast(t("hub.toast.leaveRoomFirst"), "warn");
-  if (!connected) return toast(t("hub.toast.waitServer"), "warn");
-  if (watching) await stopWatching();
-  audio.unlock();
-  $<HTMLDialogElement>("dialog").close();
-  setSettingsOpen(false);
-  setMenuOpen(false);
-  setRoomMode("raid");
-  const reply = await request("create", {
-    name:
-      accountsUI.account?.displayName ??
-      localStorage.getItem("arena-name") ??
-      "Player",
-    mode: "raid",
-    spire: spireZoneStart(zone),
-  });
-  identity(reply);
-  if (!reply.ok) return;
-  setRaidRoomReturn({
-    code: reply.code!,
-    boss: SPIRE_ZONES[zone].boss,
-    tab: "party",
-    spire: options.returnTab ?? "climb",
-  });
-  await request("select", selected);
-  if (options.solo) {
-    setSoloBriefing(reply.code!);
-    await request("ready");
-  }
-}
-function renderMenu(revealSelection = false) {
-  coach.stop();
-  // The pick room has gone: its live fighter goes with it.
-  if (pickRigHost && !pickRigHost.isConnected) dropPickRig();
-  // In a raid room, the boss's atlas is painted ahead (boss-prepaint.ts).
-  if (phaser()) kit.syncBossPrepaint(state);
-  syncFighterArt();
-  document.body.classList.remove("practice-active");
-  // One tune for the whole hub: going between the Lobby and the Plaza
-  // doesn't restart it (owner, 26 Nov 2026).
-  audio.setTheme("lobby");
-  pwa.sync();
-  const p = state?.players.find((p) => p.id === myId);
-  const isRoom = !!p;
-  const watchingRoom = !isRoom && !!watching && state?.code === watching;
-  // A room's match music downloads while it fills, not in the fight.
-  if (state && (isRoom || watchingRoom)) audio.prepare(matchMusic(state));
-  // Everyone plays from the shared hub, so the game needs an account.
-  // No hub without an account or a connection: the welcome screen instead.
-  // Nor before the whole profile is in (skins, saved fighter, avatar): the
-  // hub opens complete instead of changing in front of the player.
-  if (
-    !isRoom &&
-    !watchingRoom &&
-    (!accountsUI?.account || !accountsUI.checked || !connected || titleWanted())
-  )
-    return renderGate();
-  document.body.classList.remove("gate-active");
-  // Your skins and looks first: the Lobby's stage (syncHub) draws your
-  // fighter from them. Set after it, an account that answered once the
-  // Lobby was up left the fighter undressed until the next visit.
-  setWornSkins(accountsUI?.economy?.looks);
-  setWornLook(accountsUI?.raidLook);
-  syncHub();
-  const raidChallenge = state?.raid
-    ? `${state.raid.boss}/${state.raid.peril}`
-    : "";
-  const key = `${isRoom ? `room-${state!.mode ?? "duel"}` : watchingRoom ? `watch-${watching}` : "home"}:${(state?.mutators ?? []).join(",")}|${raidChallenge}|${(state?.watchers ?? []).join(",")}:${state?.players
-    .map(
-      (p) =>
-        // The pet too: the server reads it after the player joins, and the
-        // pick room's cards show it (pickPets).
-        `${p.id}${p.id === myId ? "" : p.character}${p.ready}${p.connected}${p.team ?? ""}${p.flair ?? ""}${p.pet ? `${p.pet.skin}${p.pet.power}` : ""}${raidLookList(identityOf(p).raidLook)}${JSON.stringify(identityOf(p).raidClears ?? {})}${Object.values(
-          looksOf(p) ?? {},
-        )
-          .map((l) => `${l?.skin}${l?.stage}`)
-          .join(",")}`,
-    )
-    .join(":")}:${
-    accountsUI?.economy
-      ? `${accountsUI.economy.journey?.xp ?? ""}/${accountsUI.economy.journey?.season.xp ?? ""}/${accountsUI.economy.balance}/${accountsUI.economy.missions.map((m) => m.progress).join(",")}/${Object.values(
-          accountsUI.economy.looks,
-        )
-          .map((l) => `${l?.skin}${l?.stage}`)
-          .join(",")}`
-      : ""
-  }:${selected}`;
-  if (screen === key) return;
-  const previous = screen;
-  setScreen(key);
-  // Only the fighter changed (a tap on a card): update in place so the page
-  // under the player's finger is never torn down and the scroll stays put.
-  if (
-    previous &&
-    !$("menu").hidden &&
-    previous.slice(0, previous.lastIndexOf(":")) ===
-      key.slice(0, key.lastIndexOf(":")) &&
-    $("menu").querySelector(":scope > .room-screen")
-  ) {
-    refreshRoom();
-    syncMenuCosmetic();
-    syncHomePresentation();
-    return;
-  }
-  // Keep the reader's place when the menu re-renders while already visible.
-  const keepScroll = !$("menu").hidden ? scrollY : null;
-  touch.reset();
-  document.body.classList.remove(
-    "battle-active",
-    "battle-raid",
-    "raid-downed",
-    "pvp-knocked-out",
-  );
-  const home = !isRoom && !watchingRoom;
-  document.body.classList.toggle("home-active", home);
-  document.body.classList.toggle("lobby-active", !home);
-  // Home and lobby share a mounted shell; only returning from battle fades in.
-  const arriving = $("menu").hidden;
-  $("battle").hidden = true;
-  syncBattleLoop();
-  $("menu").hidden = false;
-  $("menu").classList.remove("screen-enter");
-  if (arriving) {
-    void $("menu").offsetWidth;
-    $("menu").classList.add("screen-enter");
-  }
-  const wornKey = JSON.stringify([
-    accountsUI?.economy?.looks ?? {},
-    accountsUI?.raidLook ?? {},
-  ]);
-  const wornChanged = wornKey !== lastWornKey;
-  setLastWornKey(wornKey);
-  // A room (or a room you watch): the seats beside the roster picker.
-  if (!home) {
-    renderRoom(watchingRoom);
-    syncMenuCosmetic();
-    syncHomePresentation();
-    return;
-  }
-  // The drawer ("Join or watch" in the Lobby's mode menu) shows only what
-  // the mode menu doesn't: a room code to join or watch, and your name. The
-  // room types, bot levels and the practice room are the mode menu's; their
-  // buttons stay here, hidden, because PLAY starts a match through them
-  // (lobbyPlay) and they keep one code path for every way in.
-  const panelMarkup = `<label for="name">${t("hub.drawer.name")}</label><input id="name" maxlength="20" placeholder="${t("hub.drawer.namePlaceholder")}" value="${escape(accountsUI?.account?.displayName ?? localStorage.getItem("arena-name") ?? "")}" autocomplete="nickname"><div class="home-play-options"><section><label for="code">${t("hub.drawer.code")}</label><div class="join-row"><input id="code" maxlength="6" placeholder="ABC123" aria-label="${t("hub.drawer.code")}"><button id="join" class="secondary btn-secondary">${iconLabel("enter", t("hub.drawer.join"))}</button></div><button id="watch" class="quiet full">${iconLabel("watch", t("hub.drawer.watch"))}</button></section>${startRoomSection(roomMode)}</div><div class="play-engine" hidden><div class="bot-picker" role="radiogroup" aria-label="${t("hub.drawer.botLevel")}">${BOT_LEVELS.map(([id, label, hint]) => `<button type="button" role="radio" class="bot-level${botLevel === id ? " active" : ""}" data-bot="${id}" aria-checked="${botLevel === id}"><b>${label}</b><small>${hint}</small></button>`).join("")}</div><button class="secondary btn-secondary full" id="bot-match">${iconLabel("bot", t("hub.drawer.bot"))}</button>${accountsUI?.account ? '<button class="quiet full" id="practice">' + iconLabel("target", t("hub.drawer.practice")) + "</button>" : ""}</div>`;
-  updateMenuShell(
-    $("menu"),
-    panelMarkup,
-    () => homeShell(panelMarkup),
-    keepScroll !== null &&
-      !wornChanged &&
-      !!$("menu").querySelector(".home-screen"),
-  );
-  syncMenuCosmetic();
-  syncHomePresentation();
-  if (keepScroll !== null && Math.abs(scrollY - keepScroll) > 1)
-    scrollTo(0, keepScroll);
-  if (accountsUI?.account) $<HTMLInputElement>("name").readOnly = true;
-  {
-    const play = async (event: "create" | "join") => {
-      if (!accountsUI.ensurePlayer()) return;
-      if (!connected) return toast(t("hub.toast.waitServer"), "warn");
-      audio.unlock();
-      const name = $<HTMLInputElement>("name").value.trim();
-      localStorage.setItem("arena-name", name);
-      const button = $(event === "create" ? "play-create" : event);
-      (button as HTMLButtonElement).disabled = true;
-      const reply = await request(
-        event,
-        event === "create"
-          ? {
-              name,
-              mode: roomMode,
-              // Roulette with friends: random fighters, in a Free-for-all
-              // room, or a duel for two playing "Just us" (no bots).
-              ...(createRandom &&
-              (roomMode === "ffa" || (createJustUs && roomMode === "duel"))
-                ? {
-                    random: true,
-                    ...(createJustUs ? { fill: false } : {}),
-                  }
-                : {}),
-              // A party of two or three in 2v2, or a party's Free-for-all
-              // with bots: bots take the seats left.
-              ...(createFill && (roomMode === "teams" || roomMode === "ffa")
-                ? { fill: true }
-                : {}),
-            }
-          : {
-              name,
-              code: $<HTMLInputElement>("code").value.trim().toUpperCase(),
-            },
-      );
-      (button as HTMLButtonElement).disabled = false;
-      createRandom = false;
-      createFill = false;
-      createJustUs = false;
-      identity(reply);
-      if (reply.ok) await request("browse", selected);
-    };
-    // Boss Raid goes through the Raid Hub, where the boss is chosen.
-    $("play-create").onclick = () => {
-      homeNavigation.close();
-      if (roomMode === "raid") void accountsUI.showRaids();
-      else void play("create");
-    };
-    $("join").onclick = () => void play("join");
-    $("watch").onclick = () =>
-      void watchRoom($<HTMLInputElement>("code").value);
-    // Opened from an invite link: join as soon as we're signed in and online.
-    const invite = pendingInvite();
-    if (invite) {
-      $<HTMLInputElement>("code").value = invite;
-      homeNavigation.open("play");
-      if (connected && accountsUI?.account) {
-        clearInvite();
-        void play("join");
-      } else if (!inviteHinted && accountsUI && !accountsUI.account) {
-        setInviteHinted(true);
-        toast(t("hub.drawer.inviteLogIn", { code: invite }));
-      }
-    }
-    document.querySelectorAll<HTMLButtonElement>("[data-bot]").forEach(
-      (button) =>
-        (button.onclick = () => {
-          botLevel = button.dataset.bot as BotLevel;
-          try {
-            localStorage.setItem("arena-bot-level", botLevel);
-          } catch {
-            /* optional */
-          }
-          // Update in place: no re-render, so the page keeps its scroll.
-          document
-            .querySelectorAll<HTMLButtonElement>("[data-bot]")
-            .forEach((b) => {
-              const on = b === button;
-              b.classList.toggle("active", on);
-              b.setAttribute("aria-checked", String(on));
-            });
-        }),
-    );
-    document.querySelectorAll<HTMLButtonElement>("[data-mode]").forEach(
-      (button) =>
-        (button.onclick = () => {
-          setRoomMode(button.dataset.mode as RoomMode);
-          try {
-            localStorage.setItem("arena-room-mode", roomMode);
-          } catch {
-            /* optional */
-          }
-          // The same choice can appear in more than one list: match by value.
-          document
-            .querySelectorAll<HTMLButtonElement>("[data-mode]")
-            .forEach((b) => {
-              const on = b.dataset.mode === roomMode;
-              b.classList.toggle("active", on);
-              b.setAttribute("aria-checked", String(on));
-            });
-        }),
-    );
-    $("bot-match").onclick = async () => {
-      if (!accountsUI.ensurePlayer()) return;
-      if (!connected) return toast(t("hub.toast.waitServer"), "warn");
-      audio.unlock();
-      const button = $<HTMLButtonElement>("bot-match");
-      button.disabled = true;
-      const name = $<HTMLInputElement>("name").value.trim() || "Trainer";
-      identity(
-        await request("bot-match", {
-          name,
-          character: selected,
-          difficulty: botLevel,
-        }),
-      );
-      button.disabled = false;
-    };
-    if ($("practice"))
-      $("practice").onclick = async () => {
-        if (!accountsUI.ensurePlayer()) return;
-        if (!connected) return toast(t("hub.toast.waitServer"), "warn");
-        const button = $<HTMLButtonElement>("practice");
-        button.disabled = true;
-        const name = $<HTMLInputElement>("name").value.trim() || "Trainer";
-        // A new Solo test starts with the switches you left on last time.
-        const prefs = loadPracticePrefs();
-        setPracticeEx(prefs.ex);
-        const reply = await request("practice", { name, character: selected });
-        identity(reply);
-        if (reply.ok && (prefs.unlimitedCooldowns || prefs.targetAttacks))
-          void request("practice-options", {
-            unlimitedCooldowns: prefs.unlimitedCooldowns,
-            targetAttacks: prefs.targetAttacks,
-          });
-        button.disabled = false;
-      };
-  }
-}
 async function leave(returnToHub = true) {
   if (watching && !myId) {
     await stopWatching();
@@ -3768,6 +3050,38 @@ const coach = createCoach({
     rounds: roundsNeeded(state?.mutators, state?.introRounds),
   }),
 });
+/**
+ * What the menu (lobby/menu.ts) uses of main.ts, handed over once, here:
+ * after the last of them is made (coach, just above) and before main.ts
+ * first draws the menu (renderMenu(), below).
+ */
+const menuDeps = {
+  audio,
+  socket,
+  $,
+  escape,
+  homeNavigation,
+  toast,
+  request,
+  identity,
+  touch,
+  pwa,
+  dropPickRig,
+  renderRoom,
+  refreshRoom,
+  looksOf,
+  identityOf,
+  syncMenuCosmetic,
+  syncHomePresentation,
+  showRooms,
+  guide,
+  coach,
+  openRanks,
+  accountsUI: () => accountsUI,
+  pickRigHost: () => pickRigHost,
+};
+export type MenuDeps = typeof menuDeps;
+bindMenu(menuDeps);
 /** The room the coach was last decided for (once per room). */
 let coachRoom = "";
 /**
