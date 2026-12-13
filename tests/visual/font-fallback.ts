@@ -136,22 +136,39 @@ export async function fontFallbacks(
       nodeId: root.nodeId,
       selector: `[${MARK}]`,
     });
-    for (const nodeId of nodeIds) {
-      const { attributes } = await cdp.send("DOM.getAttributes", { nodeId });
-      const i = Number(attributes[attributes.indexOf(MARK) + 1]);
-      const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", {
-        nodeId,
-      });
-      if (fonts.every((f) => f.isCustomFont)) continue;
+    // Each node's mark, in the order DOM.querySelectorAll lists them
+    // (document order, the same as the page's own querySelectorAll), so
+    // no round trip per node reads it back.
+    const order = await page.evaluate(
+      (mark) =>
+        Array.from(document.querySelectorAll(`[${mark}]`), (e) =>
+          Number(e.getAttribute(mark)),
+        ),
+      MARK,
+    );
+    if (order.length !== nodeIds.length)
+      throw new Error(
+        `fontFallbacks: ${nodeIds.length} marked nodes over CDP but ${order.length} in the page`,
+      );
+    // Every node's fonts asked at once: CDP answers them in turn, but the
+    // round trips overlap instead of adding up (one a node, a few ms each
+    // on CI, the whole Lobby behind a modal: about 2 s a screen).
+    const used = await Promise.all(
+      nodeIds.map((nodeId) =>
+        cdp.send("CSS.getPlatformFontsForNode", { nodeId }),
+      ),
+    );
+    used.forEach(({ fonts }, k) => {
+      if (fonts.every((f) => f.isCustomFont)) return;
       suspects.push({
-        i,
+        i: order[k],
         fonts: fonts.map((f) => ({
           family: f.familyName,
           glyphs: f.glyphCount,
           custom: f.isCustomFont,
         })),
       });
-    }
+    });
     // Which characters of each suspect its own @font-face families lack.
     const allow = opts.allow ?? NO_POSTER_GLYPH;
     const probed = await page.evaluate(
