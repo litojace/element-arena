@@ -1875,7 +1875,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** Is this server event the echo of a cast or dash already shown? */
   predictedEcho(event: Snapshot["events"][number]) {
     const now = performance.now();
-    if (event.kind === "dash") return castPredictor.confirm("dash", now);
+    if (event.kind === "dash") {
+      const shown = castPredictor.confirm("dash", now);
+      this.noteLateEcho(false);
+      return shown;
+    }
     if (event.kind !== "cast" || !event.abilityId) return false;
     const me = state?.players.find((p) => p.id === myId);
     if (!me) return false;
@@ -1889,7 +1893,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // How long a skill press waited for the server (basics aside).
     if (shown && slot >= 0 && castPredictor.lastWait !== undefined)
       netMeter.confirmed(castPredictor.lastWait);
+    this.noteLateEcho(slot >= 0);
     return shown;
+  }
+  /** An echo after the window played the cast again: count it (battle-perf). */
+  private noteLateEcho(skill: boolean) {
+    if (castPredictor.lastLate !== undefined)
+      netMeter.lateEcho(castPredictor.lastLate, skill);
   }
   effect(event: Snapshot["events"][number]) {
     // Effects pose only fighters whose art has loaded (readyRig); sounds,
