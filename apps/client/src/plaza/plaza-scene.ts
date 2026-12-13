@@ -106,6 +106,7 @@ import {
   tuft,
 } from "./plaza-ground-art";
 import { GFX } from "../hub-art/gfx";
+import type { Sprite } from "../hub-art/gfx";
 import {
   drawPlazaTitle,
   plazaTitleArt,
@@ -129,6 +130,7 @@ import {
   pictureName,
 } from "./plaza-album";
 import { bakeSprite, bakeView } from "./plaza-sprite";
+import type { BakedSprite } from "./plaza-sprite";
 import {
   drawPlazaRig,
   plazaRig,
@@ -146,6 +148,8 @@ import { stepPlazaView } from "./plaza-view";
 import type { PlazaView, PlazaViewState } from "./plaza-view";
 import type { PlazaRig } from "./plaza-rig";
 import type { Wearer } from "./plaza-cosmetics";
+import type { EmoteMove, EmotePose } from "./plaza-emote-moves";
+import type { PlazaTitleArt } from "./plaza-title-art";
 import type { PlazaFx } from "./plaza-gifts";
 import type { Flat, SkinLook } from "../creature-design";
 import type {
@@ -274,6 +278,17 @@ interface AlbumShot {
   place: string;
   at: number;
 }
+/** An animal that walks to a spot, waits, and picks another (`st`: what
+ * it is doing; `tx`/`ty`: where it is going, none while it waits). */
+interface Wanderer {
+  x: number;
+  y: number;
+  face: number;
+  st: string;
+  tx: number | null;
+  ty: number | null;
+  wait: number;
+}
 /** A pair emote (PLAZA_PAIR_EMOTES). */
 type PairEmote = (typeof PLAZA_PAIR_EMOTES)[number];
 /** The touch stick: at rest, or held by one finger from where it went down
@@ -298,8 +313,8 @@ interface PavedSegment {
 /** A fighter's picture: the <img> (its src shows in cards and the feed),
  * the bitmap the canvas draws once painted, and its other views. */
 interface FighterImage extends HTMLImageElement {
-  sprite: CanvasImageSource | null;
-  views: Map<PlazaView, { sprite: CanvasImageSource | null }>;
+  sprite: BakedSprite | null;
+  views: Map<PlazaView, { sprite: BakedSprite | null }>;
   look: [string, SkinLook | null, string | null];
 }
 /** A dash trail's ghost. */
@@ -362,6 +377,24 @@ interface Figure extends PlazaViewState, Wearer {
   flags?: number;
   /** You: seconds pushing into something without moving. */
   stuckT?: number;
+  /** Drawing state, kept between frames (drawBody, bodyPose, gaitMove). */
+  rigged?: boolean;
+  gait?: boolean;
+  pose?: EmotePose;
+  gaitPose?: EmotePose;
+  rigStep?: number;
+  bobT?: number;
+  breathPh?: number;
+  wWalk?: number;
+  wGround?: number;
+  titleTier?: PlazaTitleArt["tier"] | null;
+  titleMoving?: boolean;
+  titleY?: number | null;
+  titleW?: number;
+  /** The speech bubble: the emote it was laid out for, its lines, width. */
+  bubbleFor?: string | null;
+  bubbleLines?: string[];
+  bubbleW?: number;
 }
 
 const esc = (s: unknown) =>
@@ -1546,7 +1579,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   // the fishing fight's slow-frame test and the Photo Spot's ran out of
   // time on CI after #809.
   const viewQueue: {
-    v: { sprite: CanvasImageSource | null };
+    v: { sprite: BakedSprite | null };
     art: (flat: Flat) => string;
   }[] = [];
   let viewBusy = false;
@@ -1789,39 +1822,61 @@ export function openPlaza(options: PlazaScreenOptions) {
     face: 1,
     dab: 0,
   }));
-  const FISH = [0, 1, 2].map((i) => ({
-    a: i * 2,
-    x: POND.x,
-    y: POND.y,
-    s: 0.3 + i * 0.1,
-    jump: 0,
-    c: ["#ff8a3d", "#ffffff", "#ffd65b"][i],
-  }));
-  const PIGEONS = Array.from({ length: 9 }, (_, i) => {
-    const a = i * 0.7 + 1,
-      r = 0.35 + (i % 3) * 0.18,
-      x = SQ.x + Math.cos(a) * SQ.rx * r;
-    let y = SQ.y + Math.sin(a) * SQ.ry * r + 30;
-    // Never placed in the fountain's basin (one of the nine was, and only
-    // stepped out on its first update: on a slow first frame it stood in
-    // the water). The same ellipse as inFount, with a margin.
-    const fy = FOUNT.y + FOUNT.wall / 2,
-      fry = FOUNT.ry + FOUNT.wall / 2 + 16;
-    if (((x - FOUNT.x) / (FOUNT.rx + 16)) ** 2 + ((y - fy) / fry) ** 2 < 1)
-      y = FOUNT.y + FOUNT.wall + FOUNT.ry + 24;
-    return {
-      x,
-      y,
-      z: 0,
-      st: "idle",
-      face: i % 2 ? 1 : -1,
-      tx: null,
-      ty: null,
-      wait: Math.random() * 3,
-      fly: 0,
-      kind: i === 4 ? "sparrow" : "pigeon",
-    };
-  });
+  const FISH = [0, 1, 2].map(
+    (
+      i,
+    ): {
+      a: number;
+      x: number;
+      y: number;
+      s: number;
+      jump: number;
+      c: string;
+      ang?: number;
+    } => ({
+      a: i * 2,
+      x: POND.x,
+      y: POND.y,
+      s: 0.3 + i * 0.1,
+      jump: 0,
+      c: ["#ff8a3d", "#ffffff", "#ffd65b"][i],
+    }),
+  );
+  const PIGEONS = Array.from(
+    { length: 9 },
+    (
+      _,
+      i,
+    ): Wanderer & {
+      z: number;
+      fly: number;
+      kind: string;
+    } => {
+      const a = i * 0.7 + 1,
+        r = 0.35 + (i % 3) * 0.18,
+        x = SQ.x + Math.cos(a) * SQ.rx * r;
+      let y = SQ.y + Math.sin(a) * SQ.ry * r + 30;
+      // Never placed in the fountain's basin (one of the nine was, and only
+      // stepped out on its first update: on a slow first frame it stood in
+      // the water). The same ellipse as inFount, with a margin.
+      const fy = FOUNT.y + FOUNT.wall / 2,
+        fry = FOUNT.ry + FOUNT.wall / 2 + 16;
+      if (((x - FOUNT.x) / (FOUNT.rx + 16)) ** 2 + ((y - fy) / fry) ** 2 < 1)
+        y = FOUNT.y + FOUNT.wall + FOUNT.ry + 24;
+      return {
+        x,
+        y,
+        z: 0,
+        st: "idle",
+        face: i % 2 ? 1 : -1,
+        tx: null,
+        ty: null,
+        wait: Math.random() * 3,
+        fly: 0,
+        kind: i === 4 ? "sparrow" : "pigeon",
+      };
+    },
+  );
   const BUTTER = Array.from({ length: 7 }, (_, i) => {
     const h = [...BEDS, ...BUSHES][(i * 2) % (BEDS.length + BUSHES.length)];
     return {
@@ -1844,7 +1899,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   let flock: { birds: { x: number; y: number; o: number }[] } | null = null;
   const CAT = { b: BENCHES[2], awake: 0 };
   // The corgi has no owner here: it trots between spots round the square.
-  const PET = {
+  const PET: Wanderer & { breed: string; bark: number } = {
     x: SQ.x,
     y: SQ.y + 100,
     face: 1,
@@ -4356,7 +4411,7 @@ export function openPlaza(options: PlazaScreenOptions) {
    */
   /** A soft disc of one colour for the night's glows, made once. */
   const GLOW_DISCS = new Map();
-  function glowDisc(c) {
+  function glowDisc(c: string) {
     let d = GLOW_DISCS.get(c);
     if (!d) {
       d = document.createElement("canvas");
@@ -4371,10 +4426,17 @@ export function openPlaza(options: PlazaScreenOptions) {
     }
     return d;
   }
-  function drawNightMap(g, n, vx0, vy0, vx1, vy1) {
+  function drawNightMap(
+    g: CanvasRenderingContext2D,
+    n: number,
+    vx0: number,
+    vy0: number,
+    vx1: number,
+    vy1: number,
+  ) {
     nightLight.begin(g, [255 - 150 * n, 255 - 132 * n, 255 - 62 * n]);
     nightLight.follow(g);
-    const L = (x, y, r, k, flat) => {
+    const L = (x: number, y: number, r: number, k: number, flat: number) => {
       if (x + r < vx0 || x - r > vx1 || y + r < vy0 || y - r > vy1) return;
       nightLight.light(x, y, r, k * n, flat);
     };
@@ -4393,13 +4455,13 @@ export function openPlaza(options: PlazaScreenOptions) {
     for (const o of ev.orbs) L(o.x, o.y - 10, 90, 0.5, 0.8);
     nightLight.end(g);
   }
-  function drawLamp(g, l) {
+  function drawLamp(g: CanvasRenderingContext2D, l: (typeof LAMPS)[number]) {
     GFX.shadow(g, l.x + 6, l.y + 2, 18, 6);
     GFX.blit(g, GFX.lamp(), l.x, l.y + 4, PLAZA_SCALE.lamp);
   }
   /** A lamp's head above its foot (the lamp sprite, scaled). */
   const LAMP_HEAD = 78 * PLAZA_SCALE.lamp;
-  function drawFountain(g, time) {
+  function drawFountain(g: CanvasRenderingContext2D, time: number) {
     // The stonework is baked (plaza-fountain-art.ts); the water, the jet
     // and the gem move round it (plaza-fountain-water.ts). As big as bodies
     // keep clear of (PLAZA_FOUNTAIN, PLAZA_OBSTACLES).
@@ -4419,7 +4481,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   const ledPic = ledWords(LED.x1 - LED.x0, LED.y1 - LED.y0);
   /** What the wall shows: "star", "best" (the play of the day) or "idle". */
   let ledShown = "idle";
-  function drawLED(g, time) {
+  function drawLED(g: CanvasRenderingContext2D, time: number) {
     const { x0, x1, y0, y1 } = LED,
       w = x1 - x0,
       h = y1 - y0;
@@ -4574,7 +4636,11 @@ export function openPlaza(options: PlazaScreenOptions) {
    * its near one, the crossbar passing in front of or behind them.
    */
   const GOAL_SLICES = 6;
-  function goalDrawables(g, x, left) {
+  function goalDrawables(
+    g: CanvasRenderingContext2D,
+    x: number,
+    left: boolean,
+  ) {
     const y0 = PITCH.gy0,
       y1 = PITCH.gy1,
       d = left ? -46 : 46,
@@ -4636,7 +4702,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           [6, "#b9c2cc", 0.8],
           [4.6, "#ffffff", 0],
           [1.4, "#ffffff", -1.4],
-        ]) {
+        ] as const) {
           g.strokeStyle = c;
           g.lineWidth = w;
           g.beginPath();
@@ -4664,7 +4730,13 @@ export function openPlaza(options: PlazaScreenOptions) {
   }
   /** A corner flag: a white pole and a pennant in the side's colour,
    * rippling in the breeze (a still pennant on Low graphics). */
-  function drawCornerFlag(g, x, y, i, time) {
+  function drawCornerFlag(
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    i: number,
+    time: number,
+  ) {
     GFX.shadow(g, x + 2, y + 1, 6, 2);
     g.fillStyle = "#f6f6f6";
     g.fillRect(x - 1.5, y - 44, 3, 44);
@@ -4688,14 +4760,16 @@ export function openPlaza(options: PlazaScreenOptions) {
     g.fill();
   }
   /** Dragonflies over the pond: they hover, then dart to a new spot. */
-  const DRAGONFLIES = [0, 1, 2].map((i) => ({
-    x: POND.x - 80 + i * 70,
-    y: POND.y - 30 + i * 18,
-    tx: POND.x,
-    ty: POND.y,
-    wait: i * 0.7,
-    c: ["#4fd0ff", "#ff7fb8", "#8fe36a"][i],
-  }));
+  const DRAGONFLIES = [0, 1, 2].map(
+    (i): Pt & { tx: number; ty: number; wait: number; c: string } => ({
+      x: POND.x - 80 + i * 70,
+      y: POND.y - 30 + i * 18,
+      tx: POND.x,
+      ty: POND.y,
+      wait: i * 0.7,
+      c: ["#4fd0ff", "#ff7fb8", "#8fe36a"][i],
+    }),
+  );
   let dragonT = 0;
   /**
    * Petals drifting down from the cherry trees and leaves from the autumn
@@ -4703,7 +4777,14 @@ export function openPlaza(options: PlazaScreenOptions) {
    * swaying as they fall and fading as they land.
    */
   const SHEDDERS = TREES.filter((t) => t.k === "cherry" || t.k === "autumn");
-  function drawFalling(g, time, vx0, vy0, vx1, vy1) {
+  function drawFalling(
+    g: CanvasRenderingContext2D,
+    time: number,
+    vx0: number,
+    vy0: number,
+    vx1: number,
+    vy1: number,
+  ) {
     for (const t of SHEDDERS) {
       if (
         t.x + 160 < vx0 ||
@@ -4740,7 +4821,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     }
     g.globalAlpha = 1;
   }
-  function drawDragonflies(g, time) {
+  function drawDragonflies(g: CanvasRenderingContext2D, time: number) {
     const dt = Math.min(0.05, Math.max(0, time - dragonT));
     dragonT = time;
     for (const d of DRAGONFLIES) {
@@ -4770,7 +4851,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     bucket: { spr: () => GFX.bucket(), foot: 14, h: 50, shadow: [14, 5] },
     tackle: { spr: () => GFX.tackleBox(), foot: 14, h: 50, shadow: [14, 5] },
     rowboat: { spr: () => GFX.rowboat(), foot: 56, h: 50, shadow: [58, 9] },
-    reeds: { spr: (seed) => GFX.reeds(seed), foot: 14, h: 70 },
+    reeds: { spr: (seed: number) => GFX.reeds(seed), foot: 14, h: 70 },
     chalkboard: {
       spr: () => GFX.chalkboard(),
       foot: 30,
@@ -4785,18 +4866,22 @@ export function openPlaza(options: PlazaScreenOptions) {
       sw: 56,
     },
     pot: {
-      spr: (seed) => GFX.flowerPot(seed),
+      spr: (seed: number) => GFX.flowerPot(seed),
       foot: 12,
       h: 44,
       shadow: [11, 4],
     },
   };
-  function drawFlood(g, f, n) {
+  function drawFlood(
+    g: CanvasRenderingContext2D,
+    f: (typeof FLOOD)[number],
+    n: number,
+  ) {
     GFX.shadow(g, f.x + 10, f.y + 2, 18, 6);
     // Baked mast, lit at night (plaza-pitch-art.ts).
     GFX.blit(g, floodMast(n > 0.3), f.x, f.y);
   }
-  function drawScoreboard(g) {
+  function drawScoreboard(g: CanvasRenderingContext2D) {
     // Baked, painted again only when the score changes (plaza-pitch-art.ts).
     GFX.blit(
       g,
@@ -4818,7 +4903,7 @@ export function openPlaza(options: PlazaScreenOptions) {
    * reach the near post's foot; `always`, because its foot (the far edge)
    * can be above the view while the near post is in it.
    */
-  function gantryDrawables(g) {
+  function gantryDrawables(g: CanvasRenderingContext2D) {
     const x = TRACK.cx,
       ya = TRACK.cy - TRACK.ro[1] - 4,
       yb = TRACK.cy - TRACK.ri[1] + 4;
@@ -4837,7 +4922,12 @@ export function openPlaza(options: PlazaScreenOptions) {
       },
     ];
   }
-  function drawGantry(g, x, ya, yb) {
+  function drawGantry(
+    g: CanvasRenderingContext2D,
+    x: number,
+    ya: number,
+    yb: number,
+  ) {
     g.fillStyle = "#2a2f42";
     g.fillRect(x - 6, ya - 150, 12, 152);
     // The beam, seen from above: a strip from its far end to its near one.
@@ -4847,7 +4937,12 @@ export function openPlaza(options: PlazaScreenOptions) {
     g.fillRect(x - 6, yb - 150, 12, 152);
     drawGantrySign(g, x, ya, yb);
   }
-  function drawGantrySign(g, x, ya, yb) {
+  function drawGantrySign(
+    g: CanvasRenderingContext2D,
+    x: number,
+    ya: number,
+    yb: number,
+  ) {
     g.save();
     g.translate(x, (ya + yb) / 2 - 160);
     g.fillStyle = "#0b0d16";
@@ -4875,8 +4970,11 @@ export function openPlaza(options: PlazaScreenOptions) {
    * start on an iPhone, about 120 a second at 60 fps, never let go;
    * 19 Nov 2026).
    */
-  const hurdlePics = new Map();
-  function drawHurdle(g, i) {
+  const hurdlePics = new Map<
+    number,
+    { c: HTMLCanvasElement; x0: number; y0: number; w: number; h: number }
+  >();
+  function drawHurdle(g: CanvasRenderingContext2D, i: number) {
     const seg = HSEG[i];
     const [p0, p1] = seg;
     let pic = hurdlePics.get(i);
@@ -4898,7 +4996,10 @@ export function openPlaza(options: PlazaScreenOptions) {
     }
     g.drawImage(pic.c, pic.x0, pic.y0, pic.w, pic.h);
   }
-  function paintHurdle(g, [p0, p1]) {
+  function paintHurdle(
+    g: CanvasRenderingContext2D,
+    [p0, p1]: readonly [Pt, Pt],
+  ) {
     g.strokeStyle = "rgba(0,0,0,.3)";
     g.lineWidth = 8;
     g.beginPath();
@@ -4929,9 +5030,9 @@ export function openPlaza(options: PlazaScreenOptions) {
    * top. Painted into a sprite whenever the week's rows change (not every
    * frame); the bulbs twinkle live.
    */
-  let leaderSpr = null,
+  let leaderSpr: Sprite | null = null,
     leaderKey = "",
-    leaderTry = null,
+    leaderTry: Sprite | null = null,
     leaderAt = 0;
   function leaderSprite() {
     const rows = boardRows().slice(0, 5);
@@ -5150,7 +5251,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     else leaderSpr = null;
     return (leaderTry = spr);
   }
-  function drawLeader(g, time) {
+  function drawLeader(g: CanvasRenderingContext2D, time: number) {
     const { x, y } = LEADER;
     GFX.shadow(g, x + 10, y + 3, 92, 14, 0.25);
     GFX.blit(g, leaderSprite(), x, y);
@@ -5166,7 +5267,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   }
   /** The Photo Spot's camera, seen from behind: it stands in front of the
    * arch on its own feet (not against a post) and points at the spot. */
-  function drawCamera(g) {
+  function drawCamera(g: CanvasRenderingContext2D) {
     const { x: cx, y: cy } = PLAZA_PHOTO_CAMERA;
     g.save();
     g.fillStyle = "rgba(0,0,0,.18)";
@@ -5206,7 +5307,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     g.fill();
     g.restore();
   }
-  function drawPhoto(g, time) {
+  function drawPhoto(g: CanvasRenderingContext2D, time: number) {
     const { x, y } = PHOTO;
     // The two bushes stand together west of the arch, clear of its posts,
     // the tripod, the stage and the lane in front (they used to sit on both
@@ -5215,7 +5316,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     GFX.blit(g, flowerArch(80, 150, true), x, y);
     GFX.blit(g, signWords(t("plaza.sign.photo"), 22), x, y - 246);
   }
-  function drawCafe(g) {
+  function drawCafe(g: CanvasRenderingContext2D) {
     GFX.blit(g, GFX.foodTruck(), CAFE.x, CAFE.y + 4);
   }
   /**
@@ -5223,8 +5324,8 @@ export function openPlaza(options: PlazaScreenOptions) {
    * dialog, framed on two posts under a little roof, with a red pin where
    * the board stands. Painted once, the first time it is drawn.
    */
-  let boardSpr = null,
-    boardTry = null,
+  let boardSpr: Sprite | null = null,
+    boardTry: Sprite | null = null,
     boardTryAt = 0;
   function mapBoard() {
     if (boardSpr) return boardSpr;
@@ -5338,16 +5439,20 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (done) boardSpr = spr;
     return (boardTry = spr);
   }
-  function drawBoard(g) {
+  function drawBoard(g: CanvasRenderingContext2D) {
     GFX.shadow(g, BOARD.x + 8, BOARD.y + 2, 76, 14);
     GFX.blit(g, mapBoard(), BOARD.x, BOARD.y + 4);
   }
-  function drawGate(g) {
+  function drawGate(g: CanvasRenderingContext2D) {
     // The flower arch, baked (plaza-props-art.ts).
     GFX.blit(g, flowerArch(70, 112), GATE.x, GATE.y);
   }
   const HK = PLAZA_SCALE.house;
-  function drawHouse(g, h, n) {
+  function drawHouse(
+    g: CanvasRenderingContext2D,
+    h: (typeof HOUSES)[number],
+    n: number,
+  ) {
     GFX.shadow(g, h.x + 30 * HK, h.y + 4, 110 * HK, 22 * HK);
     GFX.blit(g, h.spr, h.x, h.y, HK);
     if (n > 0.05 && h.spr.win)
@@ -5366,7 +5471,12 @@ export function openPlaza(options: PlazaScreenOptions) {
       g.fill();
     }
   }
-  function drawBody(g, b, time, photo) {
+  function drawBody(
+    g: CanvasRenderingContext2D,
+    b: Figure,
+    time: number,
+    photo: boolean,
+  ) {
     const s = PLAZA_SPRITE_PX,
       im = b.img;
     const sh = 1 - Math.min(0.6, b.z / 220);
@@ -5523,7 +5633,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     }
   }
   /** How a body bobs, sways and squashes this frame (walk, dance, stun). */
-  function bodyPose(b, time) {
+  function bodyPose(b: Figure, time: number) {
     // Each body breathes on its own phase, fixed once. (It was `b.x`: in a
     // running jump x moves ~4 px a frame, so the phase leapt and the body
     // shook ±1.2 px every frame in the air, owner 23 Nov.)
@@ -5570,11 +5680,11 @@ export function openPlaza(options: PlazaScreenOptions) {
    * parts painted, seen from the front. On Low graphics only you and the
    * nearest few get it (the others bob as before).
    */
-  function rigMove(b) {
+  function rigMove(b: Figure) {
     const rig = b.rig;
     if (!rig?.ready || b.view !== "down" || (low && !fullFx.has(b)))
       return null;
-    let m, age, left;
+    let m: EmoteMove, age: number, left: number;
     if (b.pairT > 0 && EMOTE_MOVES[b.pairKind]) {
       m = EMOTE_MOVES[b.pairKind];
       age = PLAZA_PAIR.playSeconds - b.pairT;
@@ -5588,11 +5698,11 @@ export function openPlaza(options: PlazaScreenOptions) {
     let step = 0;
     if (m.meet && b.pairT > 0) {
       // The partner: the nearest body playing the same pair emote.
-      if (!b.partner || !(b.partner.pairT > 0)) {
+      if (!b.partner || !((b.partner.pairT as number) > 0)) {
         let best = PLAZA_PAIR.reach + PLAZA_PAIR.slack + 40;
         b.partner = null;
         for (const o of BODIES())
-          if (o !== b && o.pairT > 0 && o.pairKind === b.pairKind) {
+          if (o !== b && (o.pairT as number) > 0 && o.pairKind === b.pairKind) {
             const d = Math.hypot(o.x - b.x, o.y - b.y);
             if (d < best) [best, b.partner] = [d, o];
           }
@@ -5616,7 +5726,7 @@ export function openPlaza(options: PlazaScreenOptions) {
    * once that view's parts are painted, and never while the sprite itself
    * sways or squashes (a dance, a stun, a hug without a move).
    */
-  function gaitMove(b, time, rot, sq) {
+  function gaitMove(b: Figure, time: number, rot: number, sq: number) {
     if (rot || sq || !gaitSet.has(b)) return null;
     const view = b.view ?? "down",
       // (Yours first: others' parts wait their turn.)
@@ -5640,7 +5750,16 @@ export function openPlaza(options: PlazaScreenOptions) {
   // The front art carries its tail, lantern or staff on its right side, so
   // as drawn it reads as walking left: mirror it to walk right (it was
   // mirrored to walk left, and everyone seemed to walk backwards).
-  function drawSprite(g, im, x, y, s, face, rot, sq) {
+  function drawSprite(
+    g: CanvasRenderingContext2D,
+    im: CanvasImageSource,
+    x: number,
+    y: number,
+    s: number,
+    face: number,
+    rot: number,
+    sq: number,
+  ) {
     g.save();
     g.translate(x, y);
     if (rot) g.rotate(rot);
@@ -5648,7 +5767,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     g.drawImage(im, -s / 2, -s * PLAZA_SPRITE_TOP, s, s * PLAZA_SPRITE_TALL);
     g.restore();
   }
-  function drawBall(g) {
+  function drawBall(g: CanvasRenderingContext2D) {
     if (ball.lock > 0 && ball.lock < 1.3) return;
     g.fillStyle = "rgba(0,0,0,.3)";
     g.beginPath();
@@ -5695,7 +5814,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     [-130, 20],
     [120, 60],
   ];
-  function drawPond(g, time) {
+  function drawPond(g: CanvasRenderingContext2D, time: number) {
     const { x, y, rx, ry } = POND;
     // What lies under the water and the light on it (baked).
     GFX.blit(g, pondWater(rx, ry), x, y);
@@ -5706,7 +5825,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     // Fish under the water: half seen, and a little blue with the depth.
     g.globalAlpha = 0.82;
     FISH.forEach((f) => {
-      if (!f.jump) GFX.fish(g, time, f.x, f.y, f.ang, f.c);
+      if (!f.jump) GFX.fish(g, time, f.x, f.y, f.ang as number, f.c);
     });
     g.globalAlpha = 1;
     if (!low) {
@@ -5777,7 +5896,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           time,
           f.x,
           f.y,
-          f.ang,
+          f.ang as number,
           f.c,
           Math.sin(f.jump * Math.PI) * 50,
         );
@@ -5809,20 +5928,26 @@ export function openPlaza(options: PlazaScreenOptions) {
    * keep out of it as bodies do (PLAZA_OBSTACLES). They used to check only
    * where they were going, so a straight walk crossed the basin (owner).
    */
-  const inFount = (x, y, pad = 14) =>
+  const inFount = (x: number, y: number, pad = 14) =>
     ((x - FOUNT.x) / (FOUNT.rx + pad)) ** 2 +
       ((y - (FOUNT.y + FOUNT.wall / 2)) / (FOUNT.ry + FOUNT.wall / 2 + pad)) **
         2 <
     1;
   /** A straight walk from a to b that keeps clear of the basin. */
-  const clearWalk = (ax, ay, bx, by, pad) => {
+  const clearWalk = (
+    ax: number,
+    ay: number,
+    bx: number,
+    by: number,
+    pad: number,
+  ) => {
     for (let k = 0; k <= 12; k++) {
       const t = k / 12;
       if (inFount(ax + (bx - ax) * t, ay + (by - ay) * t, pad)) return false;
     }
     return true;
   };
-  function updateAnimals(dt) {
+  function updateAnimals(dt: number) {
     // The first duck leads; the other keeps half a turn behind it.
     const lead = DUCKS[0];
     lead.a += lead.s * dt * (DUCKS.some((d) => d.dab > 0) ? 0.2 : 1);
@@ -5875,8 +6000,8 @@ export function openPlaza(options: PlazaScreenOptions) {
         ) || Math.hypot(PET.x - b.x, PET.y - b.y) < 70;
       if (b.fly > 0) {
         b.fly -= dt;
-        const dx = b.tx - b.x,
-          dy = b.ty - b.y,
+        const dx = (b.tx as number) - b.x,
+          dy = (b.ty as number) - b.y,
           d = Math.hypot(dx, dy) || 1;
         b.x += (dx / d) * Math.min(d, 260 * dt);
         b.y += (dy / d) * Math.min(d, 260 * dt);
@@ -5901,7 +6026,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           b.ty = SQ.y + Math.sin(a) * SQ.ry * r;
           if (!inFount(b.tx, b.ty, 10)) break;
         }
-        if (inFount(b.tx, b.ty, 10))
+        if (inFount(b.tx as number, b.ty as number, 10))
           b.ty = FOUNT.y + FOUNT.wall + FOUNT.ry + 40;
         b.fly = 2.2;
         return;
@@ -5935,8 +6060,8 @@ export function openPlaza(options: PlazaScreenOptions) {
         }
         b.st = "walk";
       }
-      const dx = b.tx - b.x,
-        dy = b.ty - b.y,
+      const dx = (b.tx as number) - b.x,
+        dy = (b.ty as number) - b.y,
         d = Math.hypot(dx, dy);
       if (d < 3) {
         b.tx = null;
@@ -6002,7 +6127,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       }
       if (PET.tx != null) {
         const dx = PET.tx - PET.x,
-          dy = PET.ty - PET.y,
+          dy = (PET.ty as number) - PET.y,
           d = Math.hypot(dx, dy);
         if (d < 6) {
           PET.tx = null;
@@ -6034,7 +6159,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   }
   /** Where the runway's spotlights hang and what they follow: whoever is
    *  on the runway, or two slow idle sweeps of the stage. */
-  function spotRig(time) {
+  function spotRig(time: number) {
     const stars = BODIES().filter((b) => inRunway(b));
     const heads = [LED.x0 + 40, (LED.x0 + LED.x1) / 2, LED.x1 - 40],
       hy = LED.y0 - 14;
@@ -6046,12 +6171,20 @@ export function openPlaza(options: PlazaScreenOptions) {
           z: 0,
           on: 0.55,
         }));
-    const headOf = (k) =>
+    const headOf = (k: number) =>
       heads[stars.length ? (k === 0 ? 1 : k % 2 ? 0 : 2) : k ? 2 : 0];
     return { stars, heads, hy, targets, headOf };
   }
   /** A cone of light from (hx, hy) to a pool around t. */
-  function spotCone(g, hx, hy, t, w, a0, a1) {
+  function spotCone(
+    g: CanvasRenderingContext2D,
+    hx: number,
+    hy: number,
+    t: Pt & { on: number },
+    w: number,
+    a0: number,
+    a1: number,
+  ) {
     const gr = g.createLinearGradient(hx, hy, t.x, t.y);
     gr.addColorStop(0, `rgba(255,246,210,${a0})`);
     gr.addColorStop(1, `rgba(255,246,210,${a1})`);
@@ -6069,7 +6202,11 @@ export function openPlaza(options: PlazaScreenOptions) {
    *  everything else and darkened with it), and whoever stands in one is
    *  lit — their sprite again over the darkened one, part way to daylight,
    *  so they read clearly without glaring. */
-  function drawSpotlightsNight(g, time, n) {
+  function drawSpotlightsNight(
+    g: CanvasRenderingContext2D,
+    time: number,
+    n: number,
+  ) {
     const { stars, hy, targets, headOf } = spotRig(time);
     g.save();
     g.globalCompositeOperation = "lighter";
@@ -6099,7 +6236,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     }
     g.restore();
   }
-  function drawSpotlights(g, time) {
+  function drawSpotlights(g: CanvasRenderingContext2D, time: number) {
     const { heads, hy, targets, headOf } = spotRig(time);
     // The moving heads hang under the truss bar, in front of the screen.
     heads.forEach((hx) => {
