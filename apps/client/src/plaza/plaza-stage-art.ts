@@ -1,4 +1,3 @@
-// @ts-nocheck
 /*
  * The runway's big screen and its rig, baked: the truss (a lattice of
  * tubes), its two towers, the light cans' housings, the screen's bezel and
@@ -16,12 +15,18 @@ import { GFX } from "../hub-art/gfx";
 const { sprite, memo } = GFX;
 
 /** The rig round a screen at (x0, y0)–(x1, y1) whose feet stand at floorY. */
-export function ledRig(x0, y0, x1, y1, floorY) {
+export function ledRig(
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  floorY: number,
+) {
   const w = x1 - x0;
   return memo(`led-rig:${x0}:${y0}:${x1}:${y1}:${floorY}`, () =>
     // Anchored at the screen's top-left corner.
-    sprite(w + 160, floorY - y0 + 44, 80, 40, (g) => {
-      const tube = (ax, ay, bx, by, r = 2) => {
+    sprite(w + 160, floorY - y0 + 44, 80, 40, (g: CanvasRenderingContext2D) => {
+      const tube = (ax: number, ay: number, bx: number, by: number, r = 2) => {
         g.strokeStyle = "#11111a";
         g.lineWidth = r * 2 + 1.5;
         g.beginPath();
@@ -107,7 +112,14 @@ export function ledRig(x0, y0, x1, y1, floorY) {
         g.fillStyle = "#0c0c14";
         g.fillRect(sx + 4, sy + 58, 32, 2);
         for (const cy of [sy + 24, sy + 74]) {
-          const cg = g.createRadialGradient(sx + 16, cy - 4, 1, sx + 20, cy, 15);
+          const cg = g.createRadialGradient(
+            sx + 16,
+            cy - 4,
+            1,
+            sx + 20,
+            cy,
+            15,
+          );
           cg.addColorStop(0, "#4a4a5e");
           cg.addColorStop(0.7, "#22222e");
           cg.addColorStop(1, "#0a0a12");
@@ -142,9 +154,9 @@ export function ledRig(x0, y0, x1, y1, floorY) {
 }
 
 /** Scanlines and a soft sheen over a screen w × h (top-left anchored). */
-export function ledGlass(w, h) {
+export function ledGlass(w: number, h: number) {
   return memo(`led-glass:${w}:${h}`, () =>
-    sprite(w, h, 0, 0, (g) => {
+    sprite(w, h, 0, 0, (g: CanvasRenderingContext2D) => {
       g.fillStyle = "rgba(0,0,0,.18)";
       for (let y = 0; y < h; y += 4) g.fillRect(0, y, w, 1.5);
       const sh = g.createLinearGradient(0, 0, w * 0.6, h);
@@ -153,7 +165,14 @@ export function ledGlass(w, h) {
       g.fillStyle = sh;
       g.fillRect(0, 0, w, h);
       // Darker toward the edges, as a lit panel is.
-      const v = g.createRadialGradient(w / 2, h / 2, h * 0.3, w / 2, h / 2, w * 0.6);
+      const v = g.createRadialGradient(
+        w / 2,
+        h / 2,
+        h * 0.3,
+        w / 2,
+        h / 2,
+        w * 0.6,
+      );
       v.addColorStop(0, "rgba(0,0,0,0)");
       v.addColorStop(1, "rgba(0,0,0,.25)");
       g.fillStyle = v;
@@ -164,9 +183,9 @@ export function ledGlass(w, h) {
 
 /** Under the words: the screen's colour deepening toward its bottom and
  * a cool cast to its right, as the old gradient gave. */
-export function ledShade(w, h) {
+export function ledShade(w: number, h: number) {
   return memo(`led-shade:${w}:${h}`, () =>
-    sprite(w, h, 0, 0, (g) => {
+    sprite(w, h, 0, 0, (g: CanvasRenderingContext2D) => {
       const v = g.createLinearGradient(0, 0, w * 0.35, h);
       v.addColorStop(0, "rgba(0,0,0,0)");
       v.addColorStop(1, "rgba(10,10,60,.42)");
@@ -185,10 +204,10 @@ export function ledShade(w, h) {
  * The screen's words and picture, kept until what they say changes. draw
  * paints them at the screen's top-left (0, 0) in screen px.
  */
-export function ledWords(w, h) {
-  let key = null,
-    pic = null;
-  return (want, draw) => {
+export function ledWords(w: number, h: number) {
+  let key: string | null = null,
+    pic: HTMLCanvasElement | null = null;
+  return (want: string, draw: (g: CanvasRenderingContext2D) => void) => {
     if (want !== key || !pic) {
       key = want;
       pic = sprite(w, h, 0, 0, draw);

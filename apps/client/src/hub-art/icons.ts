@@ -1,4 +1,3 @@
-// @ts-nocheck
 /*
  * The hub icon set: 24×24 duotone icons, each outline a deeper shade of its own fill.
  * Ported unchanged from the approved hub prototype
@@ -12,10 +11,10 @@
    ====================================================================== */
 import { COIN_ART } from "../menu-icons";
 
-const ICON_SRC = (() => {
+const ICON_SRC: Record<string, string> = (() => {
   // No dark ink outline: every shape is outlined in a deeper shade of its own
   // colour, so icons read on the navy UI and on the grass without a white rim.
-  const shade = (f) => {
+  const shade = (f: string) => {
     let h = f.slice(1);
     if (h.length === 3) h = [...h].map((x) => x + x).join("");
     const n = parseInt(h.slice(0, 6), 16),
@@ -32,18 +31,25 @@ const ICON_SRC = (() => {
         .join("")
     );
   };
-  const O = (f) =>
+  const O = (f: string) =>
     /^#[0-9a-f]{3,8}$/i.test(f)
       ? `stroke="${shade(f)}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"`
       : 'stroke="none"';
-  const p = (d, f) => `<path d="${d}" fill="${f}" ${O(f)}/>`;
-  const c = (x, y, r, f) =>
+  const p = (d: string, f: string) => `<path d="${d}" fill="${f}" ${O(f)}/>`;
+  const c = (x: number, y: number, r: number, f: string) =>
     `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${O(f)}/>`;
-  const r = (x, y, w, h, rx, f) =>
+  const r = (
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    rx: number,
+    f: string,
+  ) =>
     `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${O(f)}/>`;
-  const l = (d, w = 1.5, col = "#6a5238") =>
+  const l = (d: string, w = 1.5, col = "#6a5238") =>
     `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const hl = (d) =>
+  const hl = (d: string) =>
     `<path d="${d}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.3" stroke-linecap="round"/>`;
   return {
     // The game's one coin (menu-icons.ts), not a duotone of its own, so
@@ -166,12 +172,12 @@ const ICON_SRC = (() => {
     ),
   };
 })();
-const I = (name, cls = "") =>
+const I = (name: string, cls = "") =>
   ICON_SRC[name]
     ? `<svg class="ico${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true">${ICON_SRC[name]}</svg>`
     : "";
-const ICON_IMGS = {};
-function ICON_IMG(name) {
+const ICON_IMGS: Record<string, HTMLImageElement> = {};
+function ICON_IMG(name: string) {
   if (!ICON_SRC[name]) return null;
   if (!ICON_IMGS[name]) {
     const im = new Image();
@@ -186,7 +192,15 @@ function ICON_IMG(name) {
 }
 if (typeof Image !== "undefined") Object.keys(ICON_SRC).forEach(ICON_IMG);
 /** Draw "text + icon" centred on (x, y) on a canvas, with the icon sized to the text. */
-function textWithIcon(g, text, icon, x, y, size, stroke) {
+function textWithIcon(
+  g: CanvasRenderingContext2D,
+  text: string,
+  icon: string,
+  x: number,
+  y: number,
+  size: number,
+  stroke: boolean,
+) {
   const im = ICON_IMG(icon),
     w = g.measureText(text).width,
     iw = size * 1.15,
