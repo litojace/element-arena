@@ -12,6 +12,8 @@
  */
 import { BATTLE_GROUND_FLAT } from "../ground";
 import { CHAT_EMOTES } from "../../../../packages/shared/src/chat";
+import type { ChatQuick } from "../../../../packages/shared/src/chat";
+import type { Reply } from "@arena/shared";
 import { photoIdOf } from "../../../../packages/shared/src/avatars";
 import { avatarSrc } from "../portraits";
 import { bubbleLines } from "../chat/bubble-text";
@@ -140,18 +142,22 @@ import {
 } from "./plaza-emote-moves";
 import { gaitPose } from "./plaza-gait";
 import { stepPlazaView } from "./plaza-view";
-import type { PlazaView, PlazaViewState } from "./plaza-view";
-import type { PlazaRig } from "./plaza-rig";
-import type { Wearer } from "./plaza-cosmetics";
 import type { PlazaFx } from "./plaza-gifts";
 import type { Flat, SkinLook } from "../creature-design";
 import type {
   PlazaBody,
   PlazaNews,
   PlazaOrbs,
+  PlazaPairAsk,
+  PlazaGift,
+  PlazaGiftGone,
+  PlazaPairStart,
   PlazaProfile,
   PlazaProgress,
+  PlazaState,
 } from "../../../../packages/shared/src/plaza";
+import type { PlayOfDay } from "../../../../packages/shared/src/play-of-day";
+import type { AlbumPhoto } from "./plaza-album";
 import {
   PLAY_OF_DAY,
   playOfDaySchema,
@@ -244,96 +250,16 @@ import { canvasBody, canvasDisplay } from "../canvas-fonts";
 import { canvas2d } from "../app/canvas2d";
 import type { PlazaScreenOptions } from "./plaza-screen";
 
-/** A point on the Plaza, in world pixels. */
-type Pt = { x: number; y: number };
-/** A stretch of stone path already laid (the cobbles skip it). */
-/** The touch stick: at rest, or held by one finger from where it went down
- * (`k`: the screen's scale, `max`: the ring's radius). */
-type Joystick =
-  | { x: number; y: number; id: null }
-  | {
-      x: number;
-      y: number;
-      id: number;
-      ox: number;
-      oy: number;
-      k: number;
-      max?: number;
-    };
-interface PavedSegment {
-  a: Pt;
-  b: Pt;
-  w: number;
-}
-
-/** A fighter's picture: the <img> (its src shows in cards and the feed),
- * the bitmap the canvas draws once painted, and its other views. */
-interface FighterImage extends HTMLImageElement {
-  sprite: CanvasImageSource | null;
-  views: Map<PlazaView, { sprite: CanvasImageSource | null }>;
-  look: [string, SkinLook | null, string | null];
-}
-/** A dash trail's ghost. */
-interface TrailMark {
-  x: number;
-  y: number;
-  z: number;
-  t: number;
-}
-/**
- * Someone drawn on the Plaza: you (`P`, a whole PlazaBody) or another
- * player or bot (`others`, the fields decorate() gives). The optional
- * fields are written as they are first needed.
- */
-interface Figure extends PlazaViewState, Wearer {
-  x: number;
-  y: number;
-  z: number;
-  vx: number;
-  vy: number;
-  air: number;
-  dash: number;
-  stun: number;
-  face: 1 | -1;
-  id?: number;
-  me?: boolean;
-  name: string;
-  title?: string | null;
-  titleColor?: string | null;
-  bot?: boolean;
-  character: string;
-  skin: SkinLook | null;
-  colour: string | null;
-  aura?: string | null;
-  entrance?: string | null;
-  victory?: string | null;
-  arrived?: number;
-  img: FighterImage;
-  pet?: ReturnType<typeof petFor>;
-  emote: string | null;
-  emoteT: number;
-  emoteIdx?: number;
-  sp: number;
-  trail: TrailMark[];
-  dance: number;
-  buff: number;
-  view?: PlazaView;
-  rig?: PlazaRig;
-  greeted?: boolean;
-  titleShown?: boolean;
-  /** A pair emote playing (PLAZA_PAIR_EMOTES), and who shares it. */
-  pairKind?: string;
-  pairT?: number;
-  partner?: Figure | null;
-  petRig?: boolean;
-  /** The server's latest spot and flags for another player. */
-  tx?: number | null;
-  ty?: number;
-  tz?: number;
-  flags?: number;
-  /** You: seconds pushing into something without moving. */
-  stuckT?: number;
-}
+import type {
+  Pt,
+  Spot,
+  AlbumShot,
+  PairEmote,
+  Joystick,
+  PavedSegment,
+  FighterImage,
+  Figure,
+} from "./plaza-scene-types";
 
 const esc = (s: unknown) =>
   String(s).replace(
@@ -352,7 +278,7 @@ const esc = (s: unknown) =>
 /** Each Plaza emote's quick-chat id (chat.ts). */
 const CHAT_EMOTE_OF = Object.fromEntries(
   Object.entries(CHAT_EMOTES).map(([id, e]) => [e, id]),
-);
+) as Record<string, ChatQuick | undefined>;
 
 export function openPlaza(options: PlazaScreenOptions) {
   const layer = document.createElement("div");
@@ -1633,7 +1559,17 @@ export function openPlaza(options: PlazaScreenOptions) {
   /** Server clock: Date.now() + offset. */
   let offset = 0;
   const serverNow = () => Date.now() + offset;
-  const ball = {
+  const ball: {
+    x: number;
+    y: number;
+    z: number;
+    tx: number | null;
+    ty: number | null;
+    tz: number;
+    r: number;
+    spin: number;
+    lock: number;
+  } = {
     x: (PITCH.x0 + PITCH.x1) / 2,
     y: (PITCH.y0 + PITCH.y1) / 2,
     z: 0,
@@ -1645,7 +1581,12 @@ export function openPlaza(options: PlazaScreenOptions) {
     lock: 0,
   };
   /** Smooth others and a ball you can kick at once (plaza-net.ts). */
-  const net = {
+  const net: {
+    clock: ServerClock;
+    tracks: Map<number, SnapTrack>;
+    ball: BallPrediction | null;
+    lag: number;
+  } = {
     clock: new ServerClock(),
     tracks: new Map(),
     ball: null,
@@ -1989,7 +1930,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     progress?.bestLapMs ? progress.bestLapMs / 1000 : null;
   /** TOP DASH rows for the board: [name, seconds, me]. */
   const boardRows = () =>
-    (progress?.board ?? []).map((r) => [r.name, r.ms / 1000, !!r.me]);
+    (progress?.board ?? []).map((r) => [r.name, r.ms / 1000, !!r.me] as const);
 
   /* ---------- feed / banner ---------- */
   function feed(id: number | null | undefined, html: string) {
@@ -2822,7 +2763,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     asked.jump = asked.dash = false;
   }
   let emoteAt = 0;
-  function emote(e) {
+  function emote(e: string) {
     const now = performance.now();
     if (now - emoteAt < 1000) return;
     emoteAt = now;
@@ -2838,7 +2779,7 @@ export function openPlaza(options: PlazaScreenOptions) {
    * comes back from the server after the Emote button has already shown it
    * (emote()): the same bubble, still fresh, isn't started again.
    */
-  function say(accountId, text) {
+  function say(accountId: string, text: string) {
     if (accountId === options.myAccountId?.()) {
       if (P.emote === text && P.emoteT > PLAZA.emoteSeconds - 1.5) return;
       return showEmote(P, text);
@@ -2846,7 +2787,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     for (const [id, b] of others)
       if (profiles.get(id)?.accountId === accountId) return showEmote(b, text);
   }
-  function showEmote(b, e) {
+  function showEmote(b: Figure, e: string) {
     b.emote = e;
     b.emoteT = PLAZA.emoteSeconds;
     // An emote with a move plays on the fighter's parts (plaza-rig.ts),
@@ -2865,8 +2806,8 @@ export function openPlaza(options: PlazaScreenOptions) {
   }
   /* ---------- pair emotes (asked from a player's card) ---------- */
   /** Play pair emote `pair` (PLAZA_PAIR_EMOTES) on body `b`. */
-  function startPair(b, pair) {
-    if (b.pairT > 0 && b.pairKind === pair.id) return;
+  function startPair(b: Figure, pair: PairEmote) {
+    if ((b.pairT as number) > 0 && b.pairKind === pair.id) return;
     b.pairKind = pair.id;
     b.pairT = PLAZA_PAIR.playSeconds;
     b.partner = null;
@@ -2881,24 +2822,26 @@ export function openPlaza(options: PlazaScreenOptions) {
     );
     burst(b.x + b.face * 22, b.y, 70, pair.icon, low ? 2 : 4, null, 0.5);
   }
-  function askPair(to, kind) {
+  function askPair(to: number, kind: string | undefined) {
     const pair = PLAZA_PAIR_EMOTES.find((e) => e.id === kind);
     if (!pair) return;
-    socket.timeout(5000).emit("plaza-pair-ask", { to, kind }, (err, r) => {
-      if (err) return pzToast(t("plaza.pair.failed"));
-      if (!r?.ok) return pzToast(r?.error ?? t("plaza.pair.cantAsk"));
-      pzToast(t(`plaza.pair.asked.${pair.id}`, { name: nameOf(to) }));
-    });
+    socket
+      .timeout(5000)
+      .emit("plaza-pair-ask", { to, kind }, (err: Error | null, r?: Reply) => {
+        if (err) return pzToast(t("plaza.pair.failed"));
+        if (!r?.ok) return pzToast(r?.error ?? t("plaza.pair.cantAsk"));
+        pzToast(t(`plaza.pair.asked.${pair.id}`, { name: nameOf(to) }));
+      });
   }
   /** A request to you: a small prompt, open for its few seconds. */
-  let askFrom = null,
+  let askFrom: number | null = null,
     askTimer = 0;
   function hideAsk() {
     askFrom = null;
     clearTimeout(askTimer);
     need("pz-ask").hidden = true;
   }
-  const onPairAsk = (a) => {
+  const onPairAsk = (a: PlazaPairAsk) => {
     const pair = PLAZA_PAIR_EMOTES.find((e) => e.id === a?.kind);
     if (!pair || typeof a.from !== "number") return;
     const acc = profiles.get(a.from)?.accountId;
@@ -2912,37 +2855,42 @@ export function openPlaza(options: PlazaScreenOptions) {
   };
   need("pz-ask").addEventListener("click", (e) => {
     if (!(e.target instanceof Element)) return;
-    const b = e.target.closest("[data-pa]");
+    const b = e.target.closest<HTMLElement>("[data-pa]");
     if (!b || askFrom == null) return;
     const yes = b.dataset.pa === "yes";
     socket
       .timeout(5000)
-      .emit("plaza-pair-answer", { from: askFrom, yes }, (err, r) => {
-        if (yes && (err || !r?.ok))
-          pzToast(
-            err
-              ? t("plaza.pair.failedShort")
-              : (r?.error ?? t("plaza.pair.ended")),
-          );
-      });
+      .emit(
+        "plaza-pair-answer",
+        { from: askFrom, yes },
+        (err: Error | null, r?: Reply) => {
+          if (yes && (err || !r?.ok))
+            pzToast(
+              err
+                ? t("plaza.pair.failedShort")
+                : (r?.error ?? t("plaza.pair.ended")),
+            );
+        },
+      );
     hideAsk();
     screen.focus({ preventScroll: true });
   });
   /** Both players: face each other and play it now (others see it in the next snapshot). */
-  const onPair = (m) => {
+  const onPair = (m: PlazaPairStart) => {
     const pair = PLAZA_PAIR_EMOTES.find((e) => e.id === m?.kind);
     if (!pair) return;
-    const body = (id) => (id === meId ? P : others.get(id));
+    const body = (id: number): Figure | undefined =>
+      id === meId ? P : others.get(id);
     const a = body(m.a),
       b = body(m.b);
     if (a && b) {
       a.face = b.x >= a.x ? 1 : -1;
-      b.face = -a.face;
+      b.face = -a.face as 1 | -1;
     }
     if (a) startPair(a, pair);
     if (b) startPair(b, pair);
   };
-  const onPairNo = (m) =>
+  const onPairNo = (m: { name?: string } | undefined) =>
     pzToast(
       m?.name
         ? t("plaza.pair.later", { name: m.name })
@@ -2951,7 +2899,15 @@ export function openPlaza(options: PlazaScreenOptions) {
   socket.on("plaza-pair-ask", onPairAsk);
   socket.on("plaza-pair", onPair);
   socket.on("plaza-pair-no", onPairNo);
-  function burst(x, y, z, glyph, n = 12, color, spd = 1) {
+  function burst(
+    x: number,
+    y: number,
+    z: number,
+    glyph: string,
+    n = 12,
+    color?: string | null,
+    spd = 1,
+  ) {
     if (reduced) n = Math.ceil(n / 3);
     for (let i = 0; i < n; i++) {
       const a = (Math.PI * 2 * i) / n + Math.random() * 0.4;
@@ -2971,7 +2927,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   }
 
   /* interactables */
-  const SPOTS = [
+  const SPOTS: Spot[] = [
     {
       id: "photo",
       x: PHOTO.x,
@@ -3126,7 +3082,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       need("pz-catch").hidden = true;
     }
     const b = fishing.button(),
-      act = need("pz-fish-act");
+      act = need<HTMLButtonElement>("pz-fish-act");
     need("pz-fishhud").dataset.phase = fishing.phase;
     if (fishing.phase === "fight" && act.dataset.kind !== "fight") {
       fightView.reset();
@@ -3159,7 +3115,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   // In a fight the button is held: down reels, up (or the finger sliding
   // off, or the page losing it) gives line.
   {
-    const act = need("pz-fish-act");
+    const act = need<HTMLButtonElement>("pz-fish-act");
     act.addEventListener("pointerdown", (e) => {
       if (fishing.phase !== "fight" || e.button !== 0) return;
       act.setPointerCapture?.(e.pointerId);
@@ -3176,7 +3132,8 @@ export function openPlaza(options: PlazaScreenOptions) {
   }
   need("pz-fish-exit").onclick = exitFishing;
   need("pz-fish-book2").onclick = () => showFishBook();
-  const onFish = (note) => fishing.onNote(note);
+  const onFish = (note: Parameters<typeof fishing.onNote>[0]) =>
+    fishing.onNote(note);
   socket.on("plaza-fish", onFish);
   function renderFishBook() {
     const b = fishBook(progress?.fishBook);
@@ -3203,20 +3160,21 @@ export function openPlaza(options: PlazaScreenOptions) {
     need("pz-fishbook").hidden = true;
     screen.focus({ preventScroll: true });
   }
-  need("pz-fishbook").querySelector('[data-fb="close"]').onclick = hideFishBook;
+  need("pz-fishbook").querySelector<HTMLElement>('[data-fb="close"]').onclick =
+    hideFishBook;
 
   /* ---------- the Plaza map (plaza-map.ts): every place, and Go ---------- */
-  let mapPic = null,
+  let mapPic: ReturnType<typeof paintPlazaMap> | null = null,
     mapDotsAt = 0;
   const mapOpen = () => !need("pz-map").hidden;
   /** Today's unfinished quests done at a place. */
-  const questsAt = (place) =>
+  const questsAt = (place: (typeof PLAZA_PLACES)[number]) =>
     PLAZA_QUESTS.filter(
       (x) => place.quests.includes(x.id) && !progress?.quests?.[x.id]?.done,
     );
   function renderMap() {
     if (!mapPic) mapPic = paintPlazaMap(bg, GM, 900);
-    const cvm = need("pz-map-cv");
+    const cvm = need<HTMLCanvasElement>("pz-map-cv");
     if (cvm.width !== mapPic.width) {
       cvm.width = mapPic.width;
       cvm.height = mapPic.height;
@@ -3241,7 +3199,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   /** You and the other players on the map (every quarter second while open). */
   function renderMapDots() {
     mapDotsAt = performance.now();
-    const dot = (b, cls) => {
+    const dot = (b: Pt, cls: string) => {
       const { fx, fy } = mapFrac(b.x, b.y);
       return `<i class="${cls}" style="left:${(fx * 100).toFixed(2)}%;top:${(fy * 100).toFixed(2)}%"></i>`;
     };
@@ -3255,14 +3213,14 @@ export function openPlaza(options: PlazaScreenOptions) {
     standStill();
     need("pz-map").hidden = false;
     renderMap();
-    need("pz-map").querySelector('[data-map="close"]').focus();
+    need("pz-map").querySelector<HTMLElement>('[data-map="close"]').focus();
   }
   function hideMap() {
     need("pz-map").hidden = true;
     screen.focus({ preventScroll: true });
   }
   /** Walk to a place on the map (round whatever is in the way). */
-  function goToPlace(id) {
+  function goToPlace(id: string | undefined) {
     const p = PLAZA_PLACES.find((x) => x.id === id);
     if (!p) return;
     start();
@@ -3271,17 +3229,18 @@ export function openPlaza(options: PlazaScreenOptions) {
     walkTo({ x: p.x, y: p.y }, true);
     pzToast(t("plaza.map.walking", { place: placeName(p) }));
   }
-  need("pz-map").querySelector('[data-map="close"]').onclick = hideMap;
+  need("pz-map").querySelector<HTMLElement>('[data-map="close"]').onclick =
+    hideMap;
   need("pz-map").addEventListener("click", (e) => {
     if (!(e.target instanceof Element)) return;
-    const b = e.target.closest("[data-place]");
+    const b = e.target.closest<HTMLElement>("[data-place]");
     if (b) goToPlace(b.dataset.place);
   });
   need("pz-map-btn").onclick = () => {
     start();
     showMap();
   };
-  let near = null;
+  let near: Spot | null = null;
   function interact() {
     if (near) near.act();
   }
@@ -3289,7 +3248,7 @@ export function openPlaza(options: PlazaScreenOptions) {
      orbs are for everyone else nearby (plaza-gifts.ts) */
   let giftsLeft = 0,
     giftBusy = false;
-  function setGifts(n) {
+  function setGifts(n: number) {
     giftsLeft = Math.max(0, n | 0);
     need("pz-treats").textContent = giftsLeft > 99 ? "99+" : String(giftsLeft);
     need("pz-treat").classList.toggle("empty", giftsLeft < 1);
@@ -3321,21 +3280,27 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (giftBusy) return;
     if (giftsLeft < 1) return pzToast(t("plaza.gift.none"));
     giftBusy = true;
-    socket.timeout(5000).emit("plaza-gift", {}, (err, r) => {
-      giftBusy = false;
-      if (err) return pzToast(t("plaza.gift.failed"));
-      if (typeof r?.gifts === "number") setGifts(r.gifts);
-      if (!r?.ok) return pzToast(r?.error ?? t("plaza.gift.cant"));
-      pzToast(
-        t(
-          r.rainbow
-            ? "plaza.gift.rainbow"
-            : r.golden
-              ? "plaza.gift.golden"
-              : "plaza.gift.tossed",
-        ),
+    socket
+      .timeout(5000)
+      .emit(
+        "plaza-gift",
+        {},
+        (err: Error | null, r?: Reply & { gifts?: number }) => {
+          giftBusy = false;
+          if (err) return pzToast(t("plaza.gift.failed"));
+          if (typeof r?.gifts === "number") setGifts(r.gifts);
+          if (!r?.ok) return pzToast(r?.error ?? t("plaza.gift.cant"));
+          pzToast(
+            t(
+              r.rainbow
+                ? "plaza.gift.rainbow"
+                : r.golden
+                  ? "plaza.gift.golden"
+                  : "plaza.gift.tossed",
+            ),
+          );
+        },
       );
-    });
   }
   const gifts = new PlazaGifts({
     fx: FX,
@@ -3379,24 +3344,24 @@ export function openPlaza(options: PlazaScreenOptions) {
       if (!toastedGifts.has(gift)) {
         toastedGifts.add(gift);
         if (toastedGifts.size > 20)
-          toastedGifts.delete(toastedGifts.values().next().value);
+          toastedGifts.delete(toastedGifts.values().next().value as number);
         pzToast(t("plaza.gift.caught", { name: nameOf(who) }));
       }
     },
   });
-  const toastedGifts = new Set();
-  const onGift = (g) => gifts.add(g);
-  const onGiftList = (list) => {
+  const toastedGifts = new Set<number>();
+  const onGift = (g: PlazaGift) => gifts.add(g);
+  const onGiftList = (list: unknown) => {
     if (Array.isArray(list)) for (const g of list) gifts.add(g);
   };
-  const onGiftGone = (list) => gifts.gone(list);
+  const onGiftGone = (list: PlazaGiftGone) => gifts.gone(list);
   socket.on("plaza-gift", onGift);
   socket.on("plaza-gifts", onGiftList);
   socket.on("plaza-gift-gone", onGiftGone);
   // The LED wall's play of the day (migration 20261202160000): sent as you
   // arrive and whenever it changes; null takes it down.
-  let potd = null;
-  const onPotd = (p) => {
+  let potd: PlayOfDay | null = null;
+  const onPotd = (p: unknown) => {
     const r = playOfDaySchema.safeParse(p);
     potd = r.success ? r.data : null;
   };
@@ -3406,26 +3371,28 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (P.boost > 0) return pzToast(t("plaza.boba.active"));
     if (bobaBusy) return;
     bobaBusy = true;
-    socket.timeout(5000).emit("plaza-act", { spot: "cafe" }, (err, r) => {
-      bobaBusy = false;
-      if (err) return pzToast(t("plaza.boba.failed"));
-      if (!r?.ok) return pzToast(r?.error ?? t("plaza.boba.closed"));
-      // The server's cup is a network trip older than this answer, in your
-      // own timeline (net.lag): yours runs out when its does. Counted from
-      // now, you ran on at Boba speed that much longer than the server's
-      // copy of you, and it drew you back when the drink ended.
-      C.boost = P.boost = Math.max(
-        0,
-        PLAZA.boba.seconds - (net.lag ?? 0) / 1000,
-      );
-      burst(P.x, P.y, 60, "⚡", 10, "#ffd84a");
-      pzToast(t("plaza.boba.done", { s: PLAZA.boba.seconds }));
-    });
+    socket
+      .timeout(5000)
+      .emit("plaza-act", { spot: "cafe" }, (err: Error | null, r?: Reply) => {
+        bobaBusy = false;
+        if (err) return pzToast(t("plaza.boba.failed"));
+        if (!r?.ok) return pzToast(r?.error ?? t("plaza.boba.closed"));
+        // The server's cup is a network trip older than this answer, in your
+        // own timeline (net.lag): yours runs out when its does. Counted from
+        // now, you ran on at Boba speed that much longer than the server's
+        // copy of you, and it drew you back when the drink ended.
+        C.boost = P.boost = Math.max(
+          0,
+          PLAZA.boba.seconds - (net.lag ?? 0) / 1000,
+        );
+        burst(P.x, P.y, 60, "⚡", 10, "#ffd84a");
+        pzToast(t("plaza.boba.done", { s: PLAZA.boba.seconds }));
+      });
   }
 
   /* photo mode */
   /** The polaroid on screen: its canvas and words, for Save to album. */
-  let shot = null;
+  let shot: AlbumShot | null = null;
   /** Stop walking on the server too (the scene pauses behind the polaroid). */
   function standStill() {
     keys.clear();
@@ -3481,22 +3448,29 @@ export function openPlaza(options: PlazaScreenOptions) {
       const box = need("pz-photo");
       box.hidden = false;
       box.innerHTML = `<div class="polaroid"><div class="print"><img src="${url}" alt="${t("plaza.photo.alt")}"><p title="${esc(caption)}">${esc(caption)}</p><small>${esc(place)}</small></div><div class="acts"><button type="button" class="pz-main" data-ph="album">${iconLabel("save", t("plaza.photo.save"))}</button><a data-ph="keep" href="${url}" download="${pictureName(at)}">${t("plaza.photo.keep")}</a><button type="button" data-ph="close">${iconLabel("cancel", t("plaza.photo.close"))}</button></div></div>`;
-      box.querySelector('[data-ph="album"]').onclick = (e) =>
-        keepInAlbum(mine, e.currentTarget);
-      box.querySelector('[data-ph="keep"]').onclick = () =>
+      box.querySelector<HTMLElement>('[data-ph="album"]').onclick = (e) =>
+        keepInAlbum(mine, e.currentTarget as HTMLButtonElement);
+      box.querySelector<HTMLElement>('[data-ph="keep"]').onclick = () =>
         setTimeout(closePhoto, 100);
-      box.querySelector('[data-ph="close"]').onclick = closePhoto;
+      box.querySelector<HTMLElement>('[data-ph="close"]').onclick = closePhoto;
     }, 160);
   }
   /** A tap on an overlay's dimmed background (pressed and let go there, not
    * a drag out of its card) calls `back`. */
-  function onBackdrop(el, isBackdrop, back) {
+  function onBackdrop(
+    el: HTMLElement,
+    isBackdrop: (t: Element) => boolean,
+    back: () => void,
+  ) {
     let pressed = false;
-    el.addEventListener("pointerdown", (e) => (pressed = isBackdrop(e.target)));
+    el.addEventListener(
+      "pointerdown",
+      (e) => (pressed = isBackdrop(e.target as Element)),
+    );
     el.addEventListener("click", (e) => {
       const was = pressed;
       pressed = false;
-      if (was && isBackdrop(e.target)) back();
+      if (was && isBackdrop(e.target as Element)) back();
     });
   }
   function closePhoto() {
@@ -3511,14 +3485,14 @@ export function openPlaza(options: PlazaScreenOptions) {
 
   /* the photo album: on this device only (plaza-album.ts, PLAN.md) */
   const album = openAlbum();
-  let albumPhotos = [],
+  let albumPhotos: AlbumPhoto[] = [],
     albumState = "loading",
     albumLoad = 0,
-    viewing = null,
+    viewing: { photo: AlbumPhoto; url: string } | null = null,
     sureT = 0;
   /** Object URLs of the grid's thumbnails, by photo id. */
-  const thumbUrls = new Map();
-  async function keepInAlbum(mine, btn) {
+  const thumbUrls = new Map<number, string>();
+  async function keepInAlbum(mine: AlbumShot, btn: HTMLButtonElement) {
     if (btn.disabled) return;
     btn.disabled = true;
     btn.textContent = t("plaza.photo.saving");
@@ -3551,7 +3525,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     closeShot();
     albumState = "loading";
     renderAlbum();
-    need("pz-album").querySelector('[data-al="close"]').focus();
+    need("pz-album").querySelector<HTMLElement>('[data-al="close"]').focus();
     const token = ++albumLoad;
     try {
       const list = await album.list();
@@ -3575,9 +3549,11 @@ export function openPlaza(options: PlazaScreenOptions) {
     screen.focus({ preventScroll: true });
   }
   /** Tab goes round the album's buttons, not to the HUD behind it. */
-  function keepTabInAlbum(e) {
+  function keepTabInAlbum(e: KeyboardEvent) {
     const all = [
-      ...need("pz-album").querySelectorAll("button, a[href]"),
+      ...need("pz-album").querySelectorAll<HTMLButtonElement>(
+        "button, a[href]",
+      ),
     ].filter((el) => el.offsetParent !== null && !el.disabled);
     if (!all.length) return;
     const i = all.indexOf(document.activeElement),
@@ -3592,7 +3568,9 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (viewing) {
       const id = viewing.photo.id;
       closeShot();
-      need("pz-album-grid").querySelector(`[data-id="${id}"]`)?.focus();
+      need("pz-album-grid")
+        .querySelector<HTMLElement>(`[data-id="${id}"]`)
+        ?.focus();
     } else hideAlbum();
   }
   function renderAlbum() {
@@ -3622,7 +3600,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       html += `<div class="pz-album-empty" role="status">${I("camera")}<b>${t("plaza.album.errorTitle")}</b><span>${t("plaza.album.errorText")}</span></div>`;
     need("pz-album-grid").innerHTML = html;
   }
-  function openShot(id) {
+  function openShot(id: number) {
     const photo = albumPhotos.find((p) => p.id === id);
     if (!photo) return;
     closeShot();
@@ -3632,7 +3610,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     view.innerHTML = `<div class="polaroid"><div class="print"><img src="${url}" alt="${esc(photo.caption)}"><p title="${esc(photo.caption)}">${esc(photo.caption)}</p><small>${esc(photo.place)} · ${photoDay(photo.at)}</small></div><div class="acts"><a class="pz-main" data-al="save" href="${url}" download="${pictureName(photo.at)}">${t("plaza.photo.keep")}</a><button type="button" class="pz-delete" data-al="delete">${t("plaza.album.delete")}</button><button type="button" data-al="back">${t("plaza.album.back")}</button></div></div>`;
     need("pz-album-panel").hidden = true;
     view.hidden = false;
-    view.querySelector('[data-al="back"]').focus();
+    view.querySelector<HTMLElement>('[data-al="back"]').focus();
   }
   function closeShot() {
     clearTimeout(sureT);
@@ -3643,7 +3621,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     view.innerHTML = "";
     need("pz-album-panel").hidden = false;
   }
-  async function deleteShot(btn) {
+  async function deleteShot(btn: HTMLButtonElement) {
     if (!viewing || btn.disabled) return;
     // First press asks; a second within 3 s deletes.
     if (btn.dataset.sure !== "1") {
@@ -3671,7 +3649,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     albumPhotos = albumPhotos.filter((p) => p.id !== id);
     if (viewing?.photo.id === id) {
       closeShot();
-      need("pz-album").querySelector('[data-al="close"]').focus();
+      need("pz-album").querySelector<HTMLElement>('[data-al="close"]').focus();
     }
     renderAlbum();
   }
@@ -3684,7 +3662,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   );
   need("pz-album").addEventListener("click", (e) => {
     if (!(e.target instanceof Element)) return;
-    const b = e.target.closest("[data-al], [data-id]");
+    const b = e.target.closest<HTMLButtonElement>("[data-al], [data-id]");
     if (!b) return;
     if (b.dataset.id) return openShot(Number(b.dataset.id));
     const act = b.dataset.al;
@@ -3782,7 +3760,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       !y &&
       target &&
       routeEnd &&
-      P.stuckT > 0.5 &&
+      (P.stuckT as number) > 0.5 &&
       performance.now() - replannedAt > 1000
     )
       walkTo(routeEnd);
@@ -3802,7 +3780,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         !route.length &&
         d >= 0.5 &&
         d <= (speed * ARRIVE_MS) / 1000 &&
-        P.stuckT <= 0.12 &&
+        (P.stuckT as number) <= 0.12 &&
         C.dash <= 0
       ) {
         approach = { d };
@@ -3849,7 +3827,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         steerK = k;
         x = (dx / d) * k;
         y = (dy / d) * k;
-        if (P.stuckT > 0.12) {
+        if ((P.stuckT as number) > 0.12) {
           const c = Math.cos(1.2),
             s = Math.sin(1.2);
           [x, y] = [x * c - y * s, x * s + y * c];
@@ -3865,7 +3843,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   let sent = { x: 0, y: 0 },
     sentAt = 0;
   /** Returns whether `dir` is the stick in effect (sent now or before). */
-  function sendInput(dir, now) {
+  function sendInput(dir: Pt, now: number) {
     const x = Math.round(dir.x * 100) / 100,
       y = Math.round(dir.y * 100) / 100,
       changed = x !== sent.x || y !== sent.y;
@@ -3894,13 +3872,13 @@ export function openPlaza(options: PlazaScreenOptions) {
 
   /** Set markup only when it changed, and then only the part that did
    *  (no relayout every frame; ui/patch.ts). */
-  const setHtml = (el, html) => setInner(el, html);
-  const setClass = (el, cls) => {
+  const setHtml = (el: HTMLElement, html: string) => setInner(el, html);
+  const setClass = (el: Element, cls: string) => {
     if (el.className !== cls) el.className = cls;
   };
   /* ---------- the server's view ---------- */
   socket.on("plaza-profiles", onProfiles);
-  function onProfiles(list) {
+  function onProfiles(list: PlazaProfile[]) {
     for (const p of list) {
       // Townsfolk and pitch bots are named for their role: in your language.
       if (p.bot) p.name = folkName(p.name);
@@ -3940,7 +3918,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   let stateAt = 0,
     /** …and when one last had you in it (tests). */
     stateMeAt = 0;
-  function onState(s) {
+  function onState(s: PlazaState) {
     stateAt = performance.now();
     meId = s.me;
     {
@@ -3978,7 +3956,15 @@ export function openPlaza(options: PlazaScreenOptions) {
     lapState = s.lap ?? null;
     if (s.ball && s.ball.length >= 7) {
       // Velocity and the post-goal wait too: run it in your timeline.
-      const [x, y, z, vx, vy, vz, lock] = s.ball;
+      const [x, y, z, vx, vy, vz, lock] = s.ball as [
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+      ];
       const srvBall = { x, y, z, vx, vy, vz, lock };
       if (!net.ball) net.ball = new BallPrediction(srvBall);
       net.ball.server(srvBall, net.lag, performance.now());
@@ -4072,11 +4058,11 @@ export function openPlaza(options: PlazaScreenOptions) {
         net.tracks.delete(id);
       }
   }
-  let lapState = null,
-    lapShown = null,
+  let lapState: PlazaState["lap"] | null = null,
+    lapShown: { t: number; until: number } | null = null,
     /** The lap (its start time) you ran off the lane in: gone from the
      * screen at once, before the server's word arrives a trip later. */
-    lapLeft = null;
+    lapLeft: number | null = null;
   function updateRun() {
     const el = need("pz-timer"),
       best = bestLap();
@@ -4100,8 +4086,13 @@ export function openPlaza(options: PlazaScreenOptions) {
     const run =
       lapState.length >= 4 && progress?.quests && !progress.quests.lap?.done
         ? {
-            lap: lapState[3],
-            t: Math.max(0, (serverNow() - lapState[2]) / 1000),
+            lap: (lapState as [number, number, number, number])[3],
+            t: Math.max(
+              0,
+              (serverNow() -
+                (lapState as [number, number, number, number])[2]) /
+                1000,
+            ),
           }
         : null;
     const over = !!run && run.t * 1000 >= PLAZA_LAP_RUN.ms;
