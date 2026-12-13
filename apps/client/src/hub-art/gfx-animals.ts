@@ -2089,6 +2089,10 @@ export function makeAnimals(K: AnimalKit) {
       ((Math.max(WING_LO, Math.min(1, k)) - WING_LO) / (1 - WING_LO)) *
         (WING_FRAMES - 1),
     );
+    return wingFrameAt(kind, i, far);
+  }
+  /** The wingbeat's frame `i` (0: fully down, WING_FRAMES - 1: fully up). */
+  function wingFrameAt(kind: string, i: number, far: boolean) {
     return memo(`bird-wing:${kind}:${far}:${i}`, () => {
       const kk = WING_LO + (i / (WING_FRAMES - 1)) * (1 - WING_LO);
       return bake(24, 48, 12, 24, (g) => flyWing(g, birdC(kind), kk, far));
@@ -2529,5 +2533,44 @@ export function makeAnimals(K: AnimalKit) {
     g.restore();
   }
 
-  return { dog, cat, duck, bird, butterfly, fish, dragonfly, BREEDS };
+  /**
+   * Every pose an animal takes only now and then, baked now: a dog's blink,
+   * the cat waking up, a duck upending, a bird's walk and peck, a flock's
+   * flight and each frame of its wingbeat. Baked on first use, they landed
+   * whenever that moment first came, long after the Plaza opened (a duck's
+   * first dabble and a flock's first wingbeats, five canvases in one frame
+   * on a return visit: main's full run 49104500856). Called while the Plaza
+   * opens (plaza-scene.ts prep), with the ground. The parts every frame
+   * draws (a swimming duck, a sleeping cat and its "z", whose font must
+   * have loaded, a butterfly's wing in its scene colour) are baked by their
+   * first frame anyway.
+   */
+  function warmPoses() {
+    for (const breed of Object.keys(BREEDS))
+      for (const blink of [false, true]) dogHead(breed, blink);
+    for (const awake of [false, true]) catHead(awake);
+    for (const drake of [false, true]) {
+      duckArt(drake);
+      duckDabble(drake);
+    }
+    for (const kind of Object.keys(BIRD_C)) {
+      birdBody(kind);
+      birdHead(kind);
+      birdFlyBody(kind);
+      for (const far of [false, true])
+        for (let i = 0; i < WING_FRAMES; i++) wingFrameAt(kind, i, far);
+    }
+  }
+
+  return {
+    dog,
+    cat,
+    duck,
+    bird,
+    butterfly,
+    fish,
+    dragonfly,
+    warmPoses,
+    BREEDS,
+  };
 }
