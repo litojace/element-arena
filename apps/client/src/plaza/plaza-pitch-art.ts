@@ -1,4 +1,3 @@
-// @ts-nocheck
 /*
  * The Orb Ball pitch, painted once into the ground (paintBg), and its
  * scoreboard, baked and painted again only when the score changes.
@@ -20,7 +19,18 @@ import { canvasDisplay } from "../canvas-fonts";
 const BLUE = "#5ab0ff",
   RED = "#ff5d6c";
 
-export function paintPitch(g, rnd, P) {
+export function paintPitch(
+  g: CanvasRenderingContext2D,
+  rnd: () => number,
+  P: {
+    x0: number;
+    x1: number;
+    y0: number;
+    y1: number;
+    gy0: number;
+    gy1: number;
+  },
+) {
   const W = P.x1 - P.x0,
     H = P.y1 - P.y0,
     cx = (P.x0 + P.x1) / 2,
@@ -117,7 +127,7 @@ export function paintPitch(g, rnd, P) {
   }
   g.restore();
   // The lines: a soft shadow, then crisp white.
-  const lines = (dx, dy, style, lw) => {
+  const lines = (dx: number, dy: number, style: string, lw: number) => {
     g.save();
     g.translate(dx, dy);
     g.strokeStyle = style;
@@ -173,12 +183,27 @@ export function paintPitch(g, rnd, P) {
   g.save();
   g.translate(cx, cy);
   g.scale(1, 0.66);
-  const EL = ["#ffd84a", "#ff7a45", "#4fb3ff", "#7fe7ff", "#fff1a8", "#c47dff", "#c8955a", "#8a6bff"];
+  const EL = [
+    "#ffd84a",
+    "#ff7a45",
+    "#4fb3ff",
+    "#7fe7ff",
+    "#fff1a8",
+    "#c47dff",
+    "#c8955a",
+    "#8a6bff",
+  ];
   for (let i = 0; i < 8; i++) {
     g.strokeStyle = GFX.rgba(EL[i], 0.4);
     g.lineWidth = 6;
     g.beginPath();
-    g.arc(0, 0, 40, (i / 8) * Math.PI * 2 + 0.05, ((i + 1) / 8) * Math.PI * 2 - 0.05);
+    g.arc(
+      0,
+      0,
+      40,
+      (i / 8) * Math.PI * 2 + 0.05,
+      ((i + 1) / 8) * Math.PI * 2 - 0.05,
+    );
     g.stroke();
   }
   g.fillStyle = "rgba(255,255,255,.22)";
@@ -204,13 +229,13 @@ export function paintPitch(g, rnd, P) {
  * and a row of bulbs. Painted again only when the score changes (it was
  * drawn with fonts every frame). Anchored at its feet's middle.
  */
-let sbKey = null,
-  sbPic = null;
-export function scoreboardArt(a, b) {
+let sbKey: string | null = null,
+  sbPic: HTMLCanvasElement | null = null;
+export function scoreboardArt(a: number, b: number) {
   const key = `${a}:${b}:${typeof document !== "undefined" ? document.fonts?.status : ""}`;
   if (sbPic && key === sbKey) return sbPic;
   sbKey = key;
-  sbPic = GFX.sprite(260, 150, 130, 140, (g) => {
+  sbPic = GFX.sprite(260, 150, 130, 140, (g: CanvasRenderingContext2D) => {
     // Legs.
     for (const lx of [-70, 62]) {
       const lg = g.createLinearGradient(lx, 0, lx + 8, 0);
@@ -253,7 +278,7 @@ export function scoreboardArt(a, b) {
     for (const [x, c, v] of [
       [-56, BLUE, a],
       [56, RED, b],
-    ]) {
+    ] as const) {
       g.fillStyle = GFX.rgba(c, 0.16);
       g.beginPath();
       g.roundRect(x - 40, -104, 80, 48, 5);
@@ -304,9 +329,9 @@ export function scoreboardArt(a, b) {
  * bracing, a ladder, a platform and a head of six lamps in a frame, lit
  * on its left. Anchored at its foot; the head's middle is 240 px up.
  */
-export function floodMast(lit) {
+export function floodMast(lit: boolean) {
   return GFX.memo(`flood-mast:${lit}`, () =>
-    GFX.sprite(76, 268, 38, 262, (g) => {
+    GFX.sprite(76, 268, 38, 262, (g: CanvasRenderingContext2D) => {
       // Base plate.
       g.fillStyle = "#1c2030";
       g.beginPath();
@@ -364,7 +389,14 @@ export function floodMast(lit) {
           g.roundRect(lx, ly, 15, 11, 2);
           g.fill();
           if (lit) {
-            const lg = g.createRadialGradient(lx + 6, ly + 4, 1, lx + 7.5, ly + 5.5, 9);
+            const lg = g.createRadialGradient(
+              lx + 6,
+              ly + 4,
+              1,
+              lx + 7.5,
+              ly + 5.5,
+              9,
+            );
             lg.addColorStop(0, "#ffffff");
             lg.addColorStop(0.6, "#fff8d8");
             lg.addColorStop(1, "#ffe08a");
