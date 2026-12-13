@@ -501,7 +501,7 @@ for (const lang of LANGS)
       // Three screens, each with the language checks (expectMarksWhole: in
       // Vietnamese the font check and five screenshots, whole at
       // 1440x900). On CI the Vietnamese desktop one passed in 39 to 59.6 s
-      // in 21 of 22 full runs of main (11 to 13 Dec), by how fast its
+      // in 21 of 22 full runs of main (10 to 13 Dec), by how fast its
       // runner was, and ran out of the 60 s it had on three tries (the
       // issue #1234). So: twice the slowest it has passed in.
       test.setTimeout(120_000);

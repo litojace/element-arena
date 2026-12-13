@@ -15,8 +15,8 @@ import visualConfig from "../visual/playwright.config";
  * (tests/visual/marks-cut.ts) then came to all three of its screens, and
  * grew for every language spec at once: the marks' screenshots (f916dc80,
  * 4 Dec; now five a screen), headings' clearance (#999, 5 Dec), the font
- * check (551d6617, 8 Dec). From 11 Dec the test took 39 to 60 s on CI, by
- * how fast the runner was: one timeout that day, passed on the retry in
+ * check (551d6617, 8 Dec). By 10 Dec the test took 39 to 60 s on CI, by
+ * how fast the runner was: one timeout on 11 Dec, passed on the retry in
  * 59.6 s (run 48750295128), then both tries on 13 Dec's slowest runner
  * (run 49093859188). Nobody had touched the budget.
  *
