@@ -101,6 +101,14 @@ import {
   setQuickSearch,
 } from "./app/app-state";
 import {
+  onOffline,
+  onOnline,
+  onPageHide,
+  onPageShow,
+  onVisibilityChange,
+  onWindowBlur,
+} from "./app/lifecycle";
+import {
   badgeClear,
   countMatchError,
   raidControlSides,
@@ -798,13 +806,13 @@ const battleChat = mountBattleChat({
 });
 let authConnectionAttempt = 0;
 const connectionWatch = new ConnectionWatch();
-document.addEventListener("visibilitychange", () => {
+onVisibilityChange(() => {
   connectionWatch.visibility();
   // Shown again: Safari may have let the fighters' canvases go meanwhile.
   if (!document.hidden) scene?.checkArtSoon("visible");
 });
-window.addEventListener("offline", () => connectionWatch.network());
-window.addEventListener("online", () => connectionWatch.network());
+onOffline(() => connectionWatch.network());
+onOnline(() => connectionWatch.network());
 /**
  * Switching away from the game, or closing it, signs the player out of the
  * live game at once (background-exit.ts): friends see them offline, the
@@ -1325,7 +1333,7 @@ window.addEventListener("mouseup", (e) => {
   if (action) releaseAction(action, e.timeStamp, handled);
 });
 $("game").addEventListener("mousemove", () => setUsingPad(false));
-window.addEventListener("blur", () => {
+onWindowBlur(() => {
   held.clear();
   caster.cancel();
 });
@@ -1336,10 +1344,10 @@ onControlPrefs(() => {
   setLabelState("");
   refreshControlLabels();
 });
-window.addEventListener("blur", stopControls);
-window.addEventListener("pagehide", stopControls);
-window.addEventListener("pageshow", stopControls);
-document.addEventListener("visibilitychange", stopControls);
+onWindowBlur(stopControls);
+onPageHide(stopControls);
+onPageShow(stopControls);
+onVisibilityChange(stopControls);
 const pwa = setupPWA(() => state?.phase, dialog, toast);
 socket.on("game-content", (data: unknown) => appOutdated.heard(data));
 socket.on("app-store", (data: unknown) => appOutdated.heardStore(data));
