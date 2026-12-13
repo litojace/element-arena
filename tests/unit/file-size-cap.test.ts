@@ -21,7 +21,7 @@ const CAPS: Record<string, number> = {
   // capped like the hubs, at its size then plus 200.
   "packages/shared/src/characters.ts": 1_762,
   "apps/server/src/simulation.ts": 5_005,
-  "apps/client/src/plaza/plaza-scene.ts": 8_032,
+  "apps/client/src/plaza/plaza-scene.ts": 7_960, // 8,032 less M1 (72)
 };
 
 /**
