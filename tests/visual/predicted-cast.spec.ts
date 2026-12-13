@@ -64,9 +64,16 @@ test("a ready skill starts on the press, before the server answers", async ({
   // answers on its own clock, 100 ms after the cast starts: answered after
   // the test runner's own round trips instead, a busy machine took 470 ms
   // and the echo, out of the window, counted as a new cast.
+  // The animation after the echo is read on the page's clock too, one frame
+  // after the echo: the cast lasts 360 ms, and read after the runner's round
+  // trips a slow renderer was already past its end (the rig back to idle,
+  // which restarts its clock), so the check failed with no replay at all.
   const echoed = page.evaluate(
     () =>
-      new Promise<{ state: string; started: number } | null>((resolve) => {
+      new Promise<{
+        before: { state: string; started: number };
+        after: { state: string; started: number };
+      } | null>((resolve) => {
         const w = window as any,
           from = performance.now();
         const watch = () => {
@@ -94,7 +101,18 @@ test("a ready skill starts on the press, before the server answers", async ({
               me.cooldowns = [w.__snap.time + 8, 0, 0, 0];
               w.__push();
               w.__snap.events = [];
-              resolve(before);
+              requestAnimationFrame(() => {
+                const now = w.__castGame.scene
+                  .getScene("arena")
+                  .rigs.get("me").controller;
+                resolve({
+                  before,
+                  after: {
+                    state: now.state as string,
+                    started: now.started as number,
+                  },
+                });
+              });
             }, 100);
           } else if (performance.now() - from > 2000) resolve(null);
           else requestAnimationFrame(watch);
@@ -104,8 +122,8 @@ test("a ready skill starts on the press, before the server answers", async ({
   );
   await page.keyboard.press("KeyQ");
   // The cast started on the press (before any echo).
-  const before = await echoed;
-  expect(before?.state).toBe("skill0");
+  const sampled = await echoed;
+  expect(sampled?.before.state).toBe("skill0");
   // The button answered at once and its cooldown runs.
   await expect(page.locator("#ability-0")).toHaveClass(/cooling/);
   // The press was sent to the server too.
@@ -118,8 +136,9 @@ test("a ready skill starts on the press, before the server answers", async ({
       ),
     )
     .toBe(true);
-  await page.waitForTimeout(100);
-  expect((await rig(page)).started).toBe(before!.started);
+  // The echo did not restart the cast: one frame after it, the same cast.
+  expect(sampled!.after.state).toBe("skill0");
+  expect(sampled!.after.started).toBe(sampled!.before.started);
   // The server's cooldown has taken over from the guess.
   await expect(page.locator("#ability-0")).toHaveClass(/cooling/);
 });
