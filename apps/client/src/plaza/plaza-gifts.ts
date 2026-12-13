@@ -93,10 +93,49 @@ export interface GiftDrawable {
   name: string;
   draw: (g: CanvasRenderingContext2D, time: number) => void;
 }
+/**
+ * One effect in the Plaza's list: a ring, dust, a flash, a glyph or a
+ * word floating up, a heart flying to someone, a confetti card or the
+ * lid. The flags say which; the scene draws and steps them all.
+ */
+export interface PlazaFx {
+  x: number;
+  y: number;
+  z?: number;
+  /** Seconds since it began (below 0: still to come), and its lifetime. */
+  t: number;
+  life: number;
+  vx?: number;
+  vy?: number;
+  vz?: number;
+  /** Colour (a flash's is "r,g,b"), and a lid's second one. */
+  c?: string;
+  c2?: string;
+  ring?: 1;
+  dust?: 1;
+  flash?: 1;
+  heart?: 1;
+  cf?: 1;
+  lid?: 1;
+  small?: 1;
+  /** A flash's radius. */
+  r?: number;
+  text?: string;
+  icon?: string;
+  /** A burst's glyph. */
+  g?: string;
+  /** Where a heart flies to. */
+  tx?: number;
+  ty?: number;
+  /** A confetti card's or the lid's turn, spin and size. */
+  rot?: number;
+  vr?: number;
+  w?: number;
+  h?: number;
+}
 export interface GiftHost {
   /** The scene's effect list (rings, glyph bursts, texts, confetti). */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the Plaza's scene (@ts-nocheck) owns these shapes; typed in T3
-  fx: any[];
+  fx: PlazaFx[];
   /** Your profile id, the server's clock (ms), and the graphics settings. */
   me: () => number | null;
   now: () => number;

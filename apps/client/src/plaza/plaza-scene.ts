@@ -141,6 +141,18 @@ import {
 } from "./plaza-emote-moves";
 import { gaitPose } from "./plaza-gait";
 import { stepPlazaView } from "./plaza-view";
+import type { PlazaView, PlazaViewState } from "./plaza-view";
+import type { PlazaRig } from "./plaza-rig";
+import type { Wearer } from "./plaza-cosmetics";
+import type { PlazaFx } from "./plaza-gifts";
+import type { Flat, SkinLook } from "../creature-design";
+import type {
+  PlazaBody,
+  PlazaNews,
+  PlazaOrbs,
+  PlazaProfile,
+  PlazaProgress,
+} from "../../../../packages/shared/src/plaza";
 import {
   PLAY_OF_DAY,
   playOfDaySchema,
@@ -183,6 +195,7 @@ import { createFightView } from "./plaza-fight-view";
 import { plazaPath } from "./plaza-path";
 import { mapFrac, mapPinsHtml, paintPlazaMap } from "./plaza-map";
 import { PlazaPrediction } from "./plaza-predict";
+import type { PlazaVerdict, Point } from "./plaza-predict";
 import { PlazaStepClock } from "./plaza-step-clock";
 import { BallPrediction, ServerClock, SnapTrack } from "./plaza-net";
 import {
@@ -235,10 +248,92 @@ import type { PlazaScreenOptions } from "./plaza-screen";
 /** A point on the Plaza, in world pixels. */
 type Pt = { x: number; y: number };
 /** A stretch of stone path already laid (the cobbles skip it). */
+/** The touch stick: at rest, or held by one finger from where it went down
+ * (`k`: the screen's scale, `max`: the ring's radius). */
+type Joystick =
+  | { x: number; y: number; id: null }
+  | {
+      x: number;
+      y: number;
+      id: number;
+      ox: number;
+      oy: number;
+      k: number;
+      max?: number;
+    };
 interface PavedSegment {
   a: Pt;
   b: Pt;
   w: number;
+}
+
+/** A fighter's picture: the <img> (its src shows in cards and the feed),
+ * the bitmap the canvas draws once painted, and its other views. */
+interface FighterImage extends HTMLImageElement {
+  sprite: CanvasImageSource | null;
+  views: Map<PlazaView, { sprite: CanvasImageSource | null }>;
+  look: [string, SkinLook | null, string | null];
+}
+/** A dash trail's ghost. */
+interface TrailMark {
+  x: number;
+  y: number;
+  z: number;
+  t: number;
+}
+/**
+ * Someone drawn on the Plaza: you (`P`, a whole PlazaBody) or another
+ * player or bot (`others`, the fields decorate() gives). The optional
+ * fields are written as they are first needed.
+ */
+interface Figure extends PlazaViewState, Wearer {
+  x: number;
+  y: number;
+  z: number;
+  vx: number;
+  vy: number;
+  air: number;
+  dash: number;
+  stun: number;
+  face: 1 | -1;
+  id?: number;
+  me?: boolean;
+  name: string;
+  title?: string | null;
+  titleColor?: string | null;
+  bot?: boolean;
+  character: string;
+  skin: SkinLook | null;
+  colour: string | null;
+  aura?: string | null;
+  entrance?: string | null;
+  victory?: string | null;
+  arrived?: number;
+  img: FighterImage;
+  pet?: ReturnType<typeof petFor>;
+  emote: string | null;
+  emoteT: number;
+  emoteIdx?: number;
+  sp: number;
+  trail: TrailMark[];
+  dance: number;
+  buff: number;
+  view?: PlazaView;
+  rig?: PlazaRig;
+  greeted?: boolean;
+  titleShown?: boolean;
+  /** A pair emote playing (PLAZA_PAIR_EMOTES), and who shares it. */
+  pairKind?: string;
+  pairT?: number;
+  partner?: Figure | null;
+  petRig?: boolean;
+  /** The server's latest spot and flags for another player. */
+  tx?: number | null;
+  ty?: number;
+  tz?: number;
+  flags?: number;
+  /** You: seconds pushing into something without moving. */
+  stuckT?: number;
 }
 
 const esc = (s: unknown) =>
@@ -428,7 +523,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     NH = 800,
     PS = 1,
     Z = 1,
-    cam = { x: SQ.x, y: SQ.y + 120 };
+    cam: Pt = { x: SQ.x, y: SQ.y + 120 };
   let running = false,
     started = true,
     ready = false,
@@ -1376,7 +1471,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   /** The map board's small picture of the Plaza: made once, with the
    * ground, while the Plaza opens (scaling the whole ground down is the
    * costly part, too slow to do mid-frame on a slow phone). */
-  let boardPic = null;
+  let boardPic: ReturnType<typeof paintPlazaMap> | null = null;
   function prep() {
     paintBg();
     boardPic = paintPlazaMap(bg, GM, 264);
@@ -1387,21 +1482,25 @@ export function openPlaza(options: PlazaScreenOptions) {
   }
 
   /* ---------- people: you (predicted) and everyone the server shows ---------- */
-  const art = new Map();
+  const art = new Map<string, FighterImage>();
   // The <img> (its src shows in cards and the feed) carries `sprite`, the
   // bitmap the canvas draws once it is painted (see plaza-sprite.ts).
   // `colour`: the all-fighter Skin slot (a palette such as candy-colours),
   // shown when no champion skin is worn, as in battle and on portraits.
-  const imageFor = (character, skin, colour = null) => {
+  const imageFor = (
+    character: string,
+    skin: SkinLook | null,
+    colour: string | null = null,
+  ) => {
     const key = `${character}:${skin?.skin ?? ""}:${skin?.stage ?? 1}:${colour ?? ""}`;
     let im = art.get(key);
     if (!im) {
-      im = new Image();
+      im = new Image() as FighterImage;
       im.decoding = "async";
       im.src = options.art(character, skin, false, colour);
       im.sprite = null;
       bakeSprite(im, options.art(character, skin, true, colour)).then(
-        (sprite) => (im.sprite = sprite),
+        (sprite) => ((im as FighterImage).sprite = sprite),
         () => {},
       );
       // The back and side views, painted the first time someone shows them
@@ -1418,9 +1517,12 @@ export function openPlaza(options: PlazaScreenOptions) {
   // back to back, frames a CPU-drawn canvas (CI, an old phone) can't spare:
   // the fishing fight's slow-frame test and the Photo Spot's ran out of
   // time on CI after #809.
-  const viewQueue = [];
+  const viewQueue: {
+    v: { sprite: CanvasImageSource | null };
+    art: (flat: Flat) => string;
+  }[] = [];
   let viewBusy = false;
-  const whenIdle = (fn) =>
+  const whenIdle = (fn: () => void) =>
     typeof requestIdleCallback === "function"
       ? requestIdleCallback(fn, { timeout: 1500 })
       : setTimeout(fn, 60);
@@ -1443,7 +1545,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   };
   /** What to draw for a body this frame: its view's sprite, or the front
    *  until that one is painted (also when the view can't be painted). */
-  const spriteOf = (b) => {
+  const spriteOf = (b: Figure) => {
     const im = b.img;
     if (!im?.sprite || !b.view || b.view === "down") return im?.sprite;
     let v = im.views.get(b.view);
@@ -1454,13 +1556,13 @@ export function openPlaza(options: PlazaScreenOptions) {
         view = b.view;
       viewQueue.push({
         v,
-        art: (flat) => options.art(character, skin, flat, colour, view),
+        art: (flat: Flat) => options.art(character, skin, flat, colour, view),
       });
       paintNextView();
     }
     return v.sprite ?? im.sprite;
   };
-  const decorate = (b) =>
+  const decorate = <B extends object>(b: B) =>
     Object.assign(b, {
       vx: 0,
       vy: 0,
@@ -1468,7 +1570,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       air: 0,
       dash: 0,
       stun: 0,
-      face: 1,
+      face: 1 as const,
       emote: null,
       emoteT: 0,
       sp: 0,
@@ -1476,20 +1578,23 @@ export function openPlaza(options: PlazaScreenOptions) {
       dance: 0,
       buff: 0,
     });
-  const P = Object.assign(plazaBody(PLAZA_SPAWN.x, PLAZA_SPAWN.y), {
-    me: true,
-    name: options.playerName(),
-    character: options.character,
-    skin: null,
-    colour: null,
-    img: imageFor(options.character, null),
-    emote: null,
-    emoteT: 0,
-    sp: 0,
-    trail: [],
-    dance: 0,
-    buff: 0,
-  });
+  const P: PlazaBody & Figure = Object.assign(
+    plazaBody(PLAZA_SPAWN.x, PLAZA_SPAWN.y),
+    {
+      me: true,
+      name: options.playerName(),
+      character: options.character,
+      skin: null,
+      colour: null,
+      img: imageFor(options.character, null),
+      emote: null,
+      emoteT: 0,
+      sp: 0,
+      trail: [],
+      dance: 0,
+      buff: 0,
+    },
+  );
   /**
    * You, as stepped: whole steps of PLAZA_STEP_MS on the grid the server
    * steps its copy of you on (plaza-step-clock.ts), so both run the very
@@ -1499,30 +1604,31 @@ export function openPlaza(options: PlazaScreenOptions) {
    * steps. Everything that looks at you reads P.
    */
   const C = plazaBody(P.x, P.y);
-  const BODY = Object.keys(C);
+  const BODY = Object.keys(C) as (keyof PlazaBody)[];
   const showBody = () => {
-    for (const k of BODY) P[k] = C[k];
+    for (const k of BODY) P[k] = C[k] as never;
     const rest = steps.rest;
     if (rest > 1e-6) plazaStep(P, plazaStick(sent.x, sent.y), rest);
   };
   let meId = 0;
   /** Everyone else in view: profile id → body (smoothed toward the server). */
-  const others = new Map();
-  const profiles = new Map();
-  const nameOf = (id) =>
+  const others = new Map<number, Figure & { id: number }>();
+  const profiles = new Map<number, PlazaProfile>();
+  const nameOf = (id: number) =>
     id === meId ? P.name : (profiles.get(id)?.name ?? t("plaza.someone"));
-  const imgOf = (id) => (id === meId ? P.img : (others.get(id)?.img ?? P.img));
+  const imgOf = (id: number) =>
+    id === meId ? P.img : (others.get(id)?.img ?? P.img);
   const BODIES = () => [P, ...others.values()];
   /** Who draws a skin's ambient particles this frame (pickFullFx). */
   const FULL_FX_NEAREST = 5;
-  let fullFx = new Set();
+  let fullFx = new Set<Figure>();
   /** Who walks and breathes on their rig this frame (gaitMove): you and
    *  the nearest five, on Low the nearest two; the rest bob as sprites. */
   const GAIT_NEAREST_LOW = 2;
-  let gaitSet = new Set();
+  let gaitSet = new Set<Figure>();
   function pickFullFx() {
     const near = [...others.values()]
-      .map((b) => [Math.hypot(b.x - P.x, b.y - P.y), b])
+      .map((b) => [Math.hypot(b.x - P.x, b.y - P.y), b] as const)
       .sort((a, b) => a[0] - b[0])
       .slice(0, FULL_FX_NEAREST)
       .map((e) => e[1]);
@@ -1537,14 +1643,18 @@ export function openPlaza(options: PlazaScreenOptions) {
    * where its player stands now, as drawBody places it, so the first frame
    * a crowd is drawn is already right.
    */
-  function pickTitles(photo) {
-    const shown = [];
+  function pickTitles(photo: boolean) {
+    const shown: number[][] = [];
     const titled = BODIES()
       .filter((b) => b.title)
-      .map((b) => [b === P ? -1 : Math.hypot(b.x - P.x, b.y - P.y), b])
+      .map((b) => [b === P ? -1 : Math.hypot(b.x - P.x, b.y - P.y), b] as const)
       .sort((a, b) => a[0] - b[0]);
     for (const [, b] of titled) {
-      const w = plazaTitleArt(b.title, b.titleColor, photo ? 2 : PS * Z).pw,
+      const w = plazaTitleArt(
+          b.title as string,
+          b.titleColor,
+          photo ? 2 : PS * Z,
+        ).pw,
         y = titleCentreY(b);
       const r = [b.x - w / 2 - 2, y - 7, b.x + w / 2 + 2, y + 7];
       const free = !shown.some(
@@ -1555,19 +1665,20 @@ export function openPlaza(options: PlazaScreenOptions) {
     }
   }
   /** Where a title's middle sits over its player (drawBody). */
-  const titleCentreY = (b) => b.y - b.z - PLAZA_SPRITE_PX * 0.92 - 6 - 16;
+  const titleCentreY = (b: Figure) =>
+    b.y - b.z - PLAZA_SPRITE_PX * 0.92 - 6 - 16;
   /** Entrances play for who arrives while you're here, not for everyone
    *  already in the Plaza when you join (a burst for the whole crowd). */
   const enteredAt = performance.now();
   const ARRIVAL_MS = 4000;
-  function greetArrival(b) {
+  function greetArrival(b: Figure) {
     if (b.greeted || performance.now() > (b.arrived ?? 0) + ARRIVAL_MS) return;
     if (!b.entrance && !b.skin?.skin) return;
     b.greeted = true;
     greetWearer(b);
   }
   /** The server's latest position for you, to correct the prediction. */
-  let srv = null;
+  let srv: (Point & { flags: number; acked?: boolean }) | null = null;
   /** Your sticks, jumps and dashes go out numbered and timed on this clock
    * (real ms: the steps run and the time that passed with none,
    * plaza-step-clock.ts), and the server's position is compared with where
@@ -1584,7 +1695,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   /** How far the server's corrections have moved you this visit (px, tests). */
   let corrected = 0;
   /** The server has you too far off to ease there: go to its spot. */
-  const goIfFar = (r) => {
+  const goIfFar = (r: PlazaVerdict | undefined) => {
     if (!r?.snap) return;
     corrected += Math.hypot(r.x - C.x, r.y - C.y);
     predict.shift(r.x - C.x, r.y - C.y);
@@ -1614,7 +1725,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     lag: 150,
   };
   let score = [0, 0];
-  const FX = [];
+  const FX: PlazaFx[] = [];
   /** The fishing line's run (rod tip to bobber), and how far east of the
    * bobber the ducks' paths end (a duck's half width and the ripples). */
   const LINE_ZONE = fishingLineZone(),
@@ -1687,7 +1798,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       ][i],
     };
   });
-  let flock = null;
+  let flock: { birds: { x: number; y: number; o: number }[] } | null = null;
   const CAT = { b: BENCHES[2], awake: 0 };
   // The corgi has no owner here: it trots between spots round the square.
   const PET = {
@@ -1701,7 +1812,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     ty: null,
     wait: 2,
   };
-  const SMOKE = [];
+  const SMOKE: { x: number; y: number; vx: number; t: number; life: number }[] =
+    [];
   let sized = false;
   /** Low graphics: the ambient animals go; the people, ball and orbs stay. */
   function goLow() {
@@ -1734,8 +1846,20 @@ export function openPlaza(options: PlazaScreenOptions) {
     "#c47dff",
     "#8a6bff",
   ];
-  const orbs = new Map();
-  let shower = null,
+  /** The Orb Shower's orbs in play: dropping (`z` above the ground) or landed. */
+  const orbs = new Map<
+    number,
+    {
+      id: number;
+      x: number;
+      y: number;
+      at: number;
+      z: number;
+      c: string;
+      landed: boolean;
+    }
+  >();
+  let shower: string | null = null,
     caughtThisShower = 0;
   const ev = {
     get on() {
@@ -1746,7 +1870,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     },
   };
   socket.on("plaza-orbs", onOrbs);
-  function onOrbs(o) {
+  function onOrbs(o: PlazaOrbs) {
     if (o.reset || o.shower !== shower) {
       if (o.shower !== shower) caughtThisShower = 0;
       shower = o.shower;
@@ -1787,7 +1911,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   }
 
   /* ---------- Plaza today (quests) and TOP DASH, from the server ---------- */
-  let progress = null;
+  let progress: PlazaProgress | null = null;
   /**
    * Plaza today: a round button, as the Lobby rail's Missions, with the
    * quests still to do on a blue badge and the day's progress as a ring
@@ -1837,13 +1961,13 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (!(e.target instanceof Element)) return;
     if (e.target.closest("[data-qopen]")) showQuests();
     else if (e.target.closest("[data-qclose]")) showQuests(false);
-    const go = e.target.closest("[data-go]");
+    const go = e.target.closest<HTMLElement>("[data-go]");
     if (go) {
       showQuests(false);
       goToPlace(go.dataset.go);
     }
   });
-  function setProgress(p) {
+  function setProgress(p: PlazaProgress | null) {
     if (!p?.quests) return;
     const before = progress;
     progress = p;
@@ -1940,7 +2064,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     (progress?.board ?? []).map((r) => [r.name, r.ms / 1000, !!r.me]);
 
   /* ---------- feed / banner ---------- */
-  function feed(id, html) {
+  function feed(id: number | null | undefined, html: string) {
     const box = need("pz-feed"),
       d = document.createElement("div");
     const im = id == null ? P.img : imgOf(id);
@@ -1952,7 +2076,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   }
   /** An event's headline for a moment: its name between two glowing orbs,
    * popping in, and its line rising under it (themes/poster/plaza.css). */
-  function banner(name, sub, color) {
+  function banner(name: string, sub: string, color: string) {
     const b = need("pz-banner");
     b.style.setProperty("--zc", color);
     const orb = `<span class="pz-banner-orb" aria-hidden="true"></span>`;
@@ -1962,7 +2086,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     bannerT = setTimeout(() => b.classList.remove("on"), 2800);
   }
   socket.on("plaza-news", onNews);
-  function onNews(n) {
+  function onNews(n: PlazaNews) {
     const bot = profiles.get(n.id);
     const who = `<b>${esc(bot?.bot ? bot.name : n.name)}</b>`;
     // Scoring and finishing a lap play the Victory slot (and the skin's
@@ -2029,7 +2153,7 @@ export function openPlaza(options: PlazaScreenOptions) {
    *  before is left in storage but not used there. */
   const zoomable = () =>
     plazaZoomable(matchMedia("(pointer: coarse)").matches, NW, NH);
-  function setZoom(f, keep = true) {
+  function setZoom(f: number, keep = true) {
     if (!zoomable()) {
       // Fishing's frame stays on top (fz), so turning a phone mid-fishing
       // keeps the fishing zoom.
@@ -2055,7 +2179,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         /* no storage */
       }
   }
-  const onWheel = (e) => {
+  const onWheel = (e: WheelEvent) => {
     e.preventDefault();
     start();
     setZoom(
@@ -2064,7 +2188,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   };
   cv.addEventListener("wheel", onWheel, { passive: false });
   /** Two fingers on the playground: pinch to zoom. */
-  const fingers = new Map();
+  const fingers = new Map<number, Pt>();
   let pinchFrom = 0,
     pinchF = 1;
   const spread = () => {
@@ -2079,7 +2203,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       pinchF = zoomF;
     }
   });
-  const pinchMove = (e) => {
+  const pinchMove = (e: PointerEvent) => {
     const f = fingers.get(e.pointerId);
     if (!f) return;
     f.x = e.clientX;
@@ -2087,7 +2211,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (fingers.size === 2 && pinchFrom > 20)
       setZoom(pinchF * (spread() / pinchFrom));
   };
-  const pinchEnd = (e) => {
+  const pinchEnd = (e: PointerEvent) => {
     fingers.delete(e.pointerId);
     if (fingers.size < 2) pinchFrom = 0;
   };
@@ -2096,10 +2220,10 @@ export function openPlaza(options: PlazaScreenOptions) {
   addEventListener("pointercancel", pinchEnd, true);
 
   /* ---------- input ---------- */
-  const keys = new Set();
-  let joy = { x: 0, y: 0, id: null },
-    target = null;
-  function onKey(e) {
+  const keys = new Set<string>();
+  let joy: Joystick = { x: 0, y: 0, id: null },
+    target: Pt | null = null;
+  function onKey(e: KeyboardEvent) {
     if (!running) return;
     if (
       e.target instanceof Element &&
@@ -2150,7 +2274,9 @@ export function openPlaza(options: PlazaScreenOptions) {
       else if (k === "tab") {
         // Its only button: Tab stays on it, not on the HUD behind.
         e.preventDefault();
-        need("pz-fishbook").querySelector('[data-fb="close"]').focus();
+        need("pz-fishbook")
+          .querySelector<HTMLElement>('[data-fb="close"]')
+          .focus();
       }
       return;
     }
@@ -2238,7 +2364,7 @@ export function openPlaza(options: PlazaScreenOptions) {
    * Space on the focused button still clicks (a click with no pointer
    * press, detail 0); a pointer press has already acted on its own click.
    */
-  function onPress(el, act) {
+  function onPress(el: HTMLElement, act: () => void) {
     el.addEventListener("pointerdown", (e) => {
       if (e.button !== 0) return;
       e.preventDefault();
@@ -2276,13 +2402,13 @@ export function openPlaza(options: PlazaScreenOptions) {
   // phone had no quick way to wave at the players and townsfolk nearby).
   need("pz-emote-btn").onclick = (e) => {
     start();
-    toggleWheel(undefined, e.currentTarget);
+    toggleWheel(undefined, e.currentTarget as HTMLElement);
   };
   // The Fish book opens from fishing's Book (or with B): the map's and
   // the HUD's buttons went, to keep the screens short (owner, 22 Nov).
   need("pz-wheel").addEventListener("click", (e) => {
     if (!(e.target instanceof Element)) return;
-    const b = e.target.closest("[data-emote]");
+    const b = e.target.closest<HTMLElement>("[data-emote]");
     if (b) {
       emote(b.dataset.emote);
       toggleWheel(false);
@@ -2296,7 +2422,7 @@ export function openPlaza(options: PlazaScreenOptions) {
    * and inside the screen. The Chat button's quick chips send the same
    * emotes.
    */
-  function toggleWheel(on, from) {
+  function toggleWheel(on?: boolean, from?: HTMLElement) {
     const w = need("pz-wheel"),
       show = on ?? w.hidden,
       // The wheel's radius as drawn (phones draw it smaller: plaza.css),
@@ -2315,7 +2441,8 @@ export function openPlaza(options: PlazaScreenOptions) {
           .bottom ?? sr.top + 52) -
         sr.top +
         8,
-      clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      clamp = (v: number, lo: number, hi: number) =>
+        Math.max(lo, Math.min(hi, v));
     let x = sr.width / 2,
       y = sr.height / 2 - 70;
     if (from) {
@@ -2367,7 +2494,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     tod = tod > 0.3 && tod < 0.7 ? 0.86 : 0.42;
     todHold = 120;
   };
-  function toWorld(cx, cy) {
+  function toWorld(cx: number, cy: number) {
     const r = cv.getBoundingClientRect();
     const vx = ((cx - r.left) / r.width) * NW,
       vy = ((cy - r.top) / r.height) * NH;
@@ -2403,7 +2530,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     // middle of their body): it used to be whoever came to the Plaza
     // first, so a townsperson strolling by took a tap on the player next
     // to them.
-    const near = (b) => Math.hypot(b.x - w.x, b.y - b.z - 36 - w.y);
+    const near = (b: Figure) => Math.hypot(b.x - w.x, b.y - b.z - 36 - w.y);
     const who = [...others.values()]
       .filter(
         (b) =>
@@ -2470,8 +2597,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     walkGoal = null;
     if (clickMark?.ok) clickMark = null;
   }
-  let route = [],
-    routeEnd = null,
+  let route: Pt[] = [],
+    routeEnd: Pt | null = null,
     replannedAt = 0;
   /**
    * Where the last walk was going (its way's last point), kept once it
@@ -2483,10 +2610,10 @@ export function openPlaza(options: PlazaScreenOptions) {
    * walk goes again, twice at most (inputDir). The keys, the stick or
    * another walk forget it.
    */
-  let walkGoal = null,
-    walkEnd = null,
+  let walkGoal: Pt | null = null,
+    walkEnd: Pt | null = null,
     walkAgain = 0;
-  function walkTo(w, click = false, again = false) {
+  function walkTo(w: Pt, click = false, again = false) {
     routeEnd = w;
     route = plazaPath(P, w);
     const end = route[route.length - 1];
@@ -2503,9 +2630,9 @@ export function openPlaza(options: PlazaScreenOptions) {
         : { x: w.x, y: w.y, t: 0, ok: false };
   }
   /** The click marker: where a click sent you (drawn on the ground). */
-  let clickMark = null;
+  let clickMark: (Pt & { t: number; ok: boolean }) | null = null;
   const MARK_BURST = 0.45;
-  function drawClickMark(g, time) {
+  function drawClickMark(g: CanvasRenderingContext2D, time: number) {
     const m = clickMark;
     if (!m) return;
     m.t = m.t ? m.t : time;
@@ -2542,7 +2669,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       ease = 1 - (1 - k) ** 3;
     // Gold with a dark edge and a white core, so it stands out on the
     // grass, the stones and the track alike (pale blue sank into them).
-    const line = (a, w = 1) => {
+    const line = (a: number, w = 1) => {
       g.strokeStyle = `rgba(28,18,8,${0.75 * a})`;
       g.lineWidth = 8 * w;
       g.stroke();
@@ -2588,8 +2715,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     g.restore();
   }
   /** The player card: name, level, title; add friend, invite to party. */
-  let cardFor = null;
-  function showCard(b) {
+  let cardFor: PlazaProfile | null = null;
+  function showCard(b: Figure & { id: number }) {
     const p = profiles.get(b.id);
     if (!p?.accountId) return;
     cardFor = p;
@@ -2602,9 +2729,9 @@ export function openPlaza(options: PlazaScreenOptions) {
   /** The pet that follows them (pets/pet-badge.ts), on its own row; on a
    *  phone held sideways, in one line beside their level instead (no room
    *  for the row: themes/poster/pets.css). */
-  const cardPet = (p) =>
+  const cardPet = (p: PlazaProfile) =>
     p.pet ? `<div class="pc-pet">${petBadge(p.pet, "pz-card")}</div>` : "";
-  const cardPetLine = (p, after) =>
+  const cardPetLine = (p: PlazaProfile, after: boolean) =>
     p.pet
       ? `<span class="pc-pet-line">${after ? '<span aria-hidden="true"> · </span>' : ""}${petLine(p.pet, "pz-card")}</span>`
       : "";
@@ -2613,7 +2740,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   /** A townsperson's card: who they are (their fighter, not an account)
    *  and the pair emotes, which they take (apps/server/src/plaza.ts,
    *  FOLK_SOCIAL). No friend, party, report or block: nobody plays them. */
-  function showBotCard(b) {
+  function showBotCard(b: Figure & { id: number }) {
     const p = profiles.get(b.id);
     if (!p) return;
     cardFor = p;
@@ -2626,7 +2753,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     need("pz-card").hidden = true;
   }
   /** The tap that opened the card (its click is not a press on the card). */
-  let openTap = null;
+  let openTap: (Pt & { t: number }) | null = null;
   need("pz-card").addEventListener("click", async (e) => {
     const tap = openTap;
     openTap = null;
@@ -2637,7 +2764,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     )
       return;
     if (!(e.target instanceof Element)) return;
-    const b = e.target.closest("[data-pc]");
+    const b = e.target.closest<HTMLButtonElement>("[data-pc]");
     if (!b) return;
     if (b.dataset.pc === "close" || !cardFor) return hideCard();
     if (b.dataset.pc === "pair") {
@@ -2650,8 +2777,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     let close = false;
     try {
       close = !!(await options.onPlayer(
-        b.dataset.pc,
-        cardFor.accountId,
+        b.dataset.pc as Parameters<PlazaScreenOptions["onPlayer"]>[0],
+        cardFor.accountId as string,
         cardFor.name,
         cardFor.avatar,
       ));
@@ -2684,7 +2811,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       /* window listeners below still track this finger */
     }
   });
-  const joyMove = (e) => {
+  const joyMove = (e: PointerEvent) => {
     if (joy.id == null || e.pointerId !== joy.id) return;
     const dx = (e.clientX - joy.ox) / joy.k,
       dy = (e.clientY - joy.oy) / joy.k,
@@ -2708,7 +2835,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     joy = { x: 0, y: 0, id: null };
     ring.style.display = "none";
   };
-  const joyEnd = (e) => {
+  const joyEnd = (e: PointerEvent) => {
     if (joy.id != null && e.pointerId === joy.id) joyReset();
   };
   const onHidden = () => {
@@ -3142,7 +3269,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     hideCard();
     need("pz-fishbook").hidden = false;
     renderFishBook();
-    need("pz-fishbook").querySelector('[data-fb="close"]').focus();
+    need("pz-fishbook").querySelector<HTMLElement>('[data-fb="close"]').focus();
   }
   function hideFishBook() {
     need("pz-fishbook").hidden = true;
