@@ -100,6 +100,43 @@ export async function fighterInkTop(page: Page, x0?: number, x1?: number) {
 const art = "#lobby-fighter-art";
 const tap = "#lobby-fighter-tap";
 const bubble = "#lobby-emote-bubble";
+/** A move the Lobby fighter's rig plays on a tap (lobby-quips.ts). */
+const MOVE = /^(wave|victory|jump|hurt|basic|skill[0-3])$/;
+/**
+ * Records what the fighter shows from now on: each move its rig plays
+ * (data-rig-state, only when it is one of MOVE) and each hop of the still
+ * artwork ("hop", when the art gains is-hopping). Both last well under a
+ * second (a basic, hurt, jump or skill move 450-700 ms, a hop 600 ms), and
+ * a poll's checks spread out to a second apart: on CI's renderer at
+ * 1440x900 a tap's move began about 2 s after it and played between two
+ * checks, so the test saw "idle" although the move had played. Recording
+ * each change sees it however short it is. Read it with `shown`.
+ */
+async function recordShown(page: Page) {
+  await page.evaluate(
+    ({ s, move }) => {
+      const el = document.querySelector<HTMLElement>(s)!;
+      const shown: string[] = [];
+      (window as unknown as { __shown: string[] }).__shown = shown;
+      const moveState = new RegExp(move);
+      let hopping = el.classList.contains("is-hopping");
+      new MutationObserver(() => {
+        const state = el.dataset.rigState ?? "";
+        if (moveState.test(state) && shown.at(-1) !== state) shown.push(state);
+        const hop = el.classList.contains("is-hopping");
+        if (hop && !hopping) shown.push("hop");
+        hopping = hop;
+      }).observe(el, {
+        attributes: true,
+        attributeFilter: ["data-rig-state", "class"],
+      });
+    },
+    { s: art, move: MOVE.source },
+  );
+}
+/** What recordShown has seen so far, oldest first. */
+const shown = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __shown: string[] }).__shown);
 
 /** The bubble inside the screen's safe area, clear of the rail, the cards and the top bar. */
 async function bubbleFits(page: Page) {
@@ -175,6 +212,7 @@ for (const size of [
         timeout: 30_000,
       });
       await expect(page.locator(bubble)).toBeHidden();
+      await recordShown(page);
       const seen = new Set<string>();
       let last = "";
       for (let i = 0; i < 3; i++) {
@@ -190,10 +228,10 @@ for (const size of [
         if (i === 0)
           // The rig plays the line's move.
           await expect
-            .poll(() => page.locator(art).getAttribute("data-rig-state"), {
+            .poll(async () => (await shown(page)).some((m) => MOVE.test(m)), {
               timeout: 5_000,
             })
-            .toMatch(/^(wave|victory|jump|hurt|basic|skill[0-3])$/);
+            .toBe(true);
         // Measured at its full size, once the pop has ended.
         await settle(page);
         const fit = await bubbleFits(page);
@@ -288,10 +326,11 @@ test("the Lobby fighter answers the keyboard, and Low graphics hops the artwork"
   const errors = await openLobby(page);
   await expect(page.locator(art)).not.toHaveClass(/is-ready/);
   await page.locator(tap).focus();
+  await recordShown(page);
   await page.keyboard.press("Enter");
   await expect(page.locator(bubble)).toBeVisible();
   await expect(page.locator(bubble)).toHaveClass(/is-line/);
-  await expect(page.locator(art)).toHaveClass(/is-hopping/);
+  await expect.poll(async () => (await shown(page)).includes("hop")).toBe(true);
   // Many quick taps: it notices.
   const first = await page.locator(bubble).textContent();
   for (let i = 0; i < 4; i++) await page.keyboard.press("Enter");
