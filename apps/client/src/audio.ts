@@ -6,12 +6,6 @@ import {
   type MusicTheme,
 } from "./music-files";
 import type { GameEvent } from "@arena/shared";
-import {
-  onPageHide,
-  onPageShow,
-  onVisibilityChange,
-  onWindowFocus,
-} from "./app/lifecycle";
 import { playRecipe } from "./sfx";
 import type { CueId } from "./sfx-recipes";
 import {
@@ -114,10 +108,10 @@ export class AudioManager {
       if (document.hidden) this.background();
       else this.foreground();
     };
-    onVisibilityChange(foreground, { signal });
-    onPageShow(foreground, { signal });
-    onWindowFocus(foreground, { signal });
-    onPageHide(() => this.background(), { signal });
+    document.addEventListener("visibilitychange", foreground, { signal });
+    window.addEventListener("pageshow", foreground, { signal });
+    window.addEventListener("focus", foreground, { signal });
+    window.addEventListener("pagehide", () => this.background(), { signal });
     this.unlock();
     this.warm();
   }
