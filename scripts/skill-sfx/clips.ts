@@ -85,6 +85,8 @@ for (const champion of process.argv.slice(2)) {
       "-shortest",
       out,
     ]);
-    console.log(`${out}: ${heard.map((h) => `${h.id}@${h.at.toFixed(2)}s`).join(", ")}`);
+    console.log(
+      `${out}: ${heard.map((h) => `${h.id}@${h.at.toFixed(2)}s`).join(", ")}`,
+    );
   }
 }
