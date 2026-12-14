@@ -178,7 +178,6 @@ import "./hub-tour";
 import { buttonIcon, iconLabel, menuIcon } from "./menu-icons";
 import { LobbySelection } from "./lobby-selection";
 import { setupBattleDock } from "./battle-dock";
-import type { FighterVisual } from "./animation/pipeline";
 import { petSvgById } from "./pets/pet-art";
 import "./fighter-prepaint";
 import {
@@ -3318,11 +3317,6 @@ document.addEventListener("keydown", (e) => {
 });
 renderMenu();
 
-/** A fighter's rig mid-attack (a basic or skill pose); no rig, no attack. */
-const attacking = (rig: FighterVisual | undefined) =>
-  !!rig &&
-  (rig.controller.state === "basic" ||
-    rig.controller.state.startsWith("skill"));
 /**
  * What the battle renderer (battle/battle-renderer.ts) uses of main.ts,
  * handed over once, here, where its code was.
@@ -3378,7 +3372,6 @@ const arenaSceneDeps = {
   BEARING_LIFT,
   pvpSpectator,
   coach,
-  attacking,
   battleLoadMarks,
   arenaWait,
   moundChurn,
