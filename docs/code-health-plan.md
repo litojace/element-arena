@@ -428,6 +428,26 @@ tests; check with `node scripts/merge-lane.mjs` when it is written.
 When C0–C10 are done, `main.ts` is boot and wiring: about 1,500 lines, from
 12,610.
 
+**C11 as built (14 Dec).** `app/lifecycle.ts` has one hook per event
+(`onVisibilityChange`, `onPageHide`, `onPageShow`, `onWindowBlur`,
+`onWindowFocus`, `onOnline`, `onOffline`) and two filters, `onHidden` and
+`onShown`. Each adds its own native listener when it is called, so
+handlers keep the order they were added in. Every lifecycle listener on the
+page goes through it: main.ts's (C11a, #1243), the app services' (C11b-1,
+#1262), the screens' and controls' (C11b-2, #1265), and the filters
+(C11c). `tests/unit/lifecycle.test.ts` fails on a new raw listener, and
+`scripts/lifecycle-probe` prints the order to diff against main. Three
+parts of the plan were left out:
+
+- **One "ordered" dispatcher per event.** It would run our handlers before
+  Phaser's own VisibilityHandler, which is not their order today. It would
+  also let one throwing handler stop the rest.
+- **A "frozen" hook.** No code listens to `freeze`. MDN lists the Page
+  Lifecycle `freeze` event as Chromium only, not Safari (not checked on a
+  device).
+- **Merging audio's or the PWA's several listeners into one "shown".** That
+  changes how often they run.
+
 ### Open PRs and sessions to plan around (10 Dec, 8:50 PM PT)
 
 | PR    | Files                                                                     | Session (by its PR link or title)                                                                           | Blocks                            |
