@@ -1,4 +1,3 @@
-// @ts-nocheck -- canvas painters, checked by eye (the face sheet) and by tests/unit/boss-snoozaku*.test.ts
 /**
  * Snoozaku, the dream-eating baku (Somnara's raid), drawn in code: the part
  * painters `(ctx, k)` for its five drawn views, and the atlas they are
@@ -21,6 +20,7 @@
  * so the atlas is packed first and painted straight into place: no pixel is
  * ever read back.
  */
+import { canvas2d } from "./app/canvas2d";
 
 // ── types (painting only) ──
 /** A point in body- or head-local space, or on screen with its depth z. */
@@ -161,7 +161,6 @@ type CapPart =
 
 const TAU = Math.PI * 2,
   DEG = Math.PI / 180;
-const clamp = (v: number, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const norm3 = (x: number, y: number, z: number) => {
   const l = Math.hypot(x, y, z) || 1;
@@ -248,7 +247,7 @@ function innerGlow(
     FRAME.width = Math.max(FRAME.width, W);
     FRAME.height = Math.max(FRAME.height, H);
   }
-  const f = FRAME.getContext("2d");
+  const f = canvas2d(FRAME, "the Snoozaku glow frame");
   f.setTransform(1, 0, 0, 1, 0, 0);
   f.globalCompositeOperation = "source-over";
   f.clearRect(0, 0, FRAME.width, FRAME.height);
@@ -285,10 +284,6 @@ function spot(
   ctx.arc(x, y, r, 0, TAU);
   ctx.fill();
 }
-const rgba = (hex: string, a: number) => {
-  const n = parseInt(hex.slice(1), 16);
-  return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
-};
 /**
  * The painted look on a filled shape: a soft light from the top left, the
  * shade rolling round the bottom right, a thin rim of light.
@@ -2140,7 +2135,7 @@ function grainCanvas() {
   if (GRAIN) return GRAIN;
   const c = document.createElement("canvas");
   c.width = c.height = 64;
-  const g = c.getContext("2d");
+  const g = canvas2d(c, "the Snoozaku grain");
   let s = 1234567;
   const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 420; i++) {
@@ -2164,7 +2159,7 @@ function buildAtlas(qScale = 1) {
   const page = document.createElement("canvas");
   page.width = PAGE_W;
   page.height = Math.max(1, height);
-  const ctx = page.getContext("2d");
+  const ctx = canvas2d(page, "the Snoozaku atlas");
   const pieces: Record<string, AtlasPiece> = {};
   const tmp = document.createElement("canvas"),
     tmp2 = document.createElement("canvas");
@@ -2172,7 +2167,7 @@ function buildAtlas(qScale = 1) {
     const { s } = p;
     tmp.width = p.w;
     tmp.height = p.h;
-    const g = tmp.getContext("2d");
+    const g = canvas2d(tmp, "a Snoozaku piece");
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, p.w, p.h);
     PQ = s.q;
@@ -2184,7 +2179,7 @@ function buildAtlas(qScale = 1) {
     if (s.opt.outline !== false || s.opt.grain !== false) {
       tmp2.width = p.w;
       tmp2.height = p.h;
-      const d = tmp2.getContext("2d");
+      const d = canvas2d(tmp2, "a Snoozaku piece's overlay");
       d.setTransform(1, 0, 0, 1, 0, 0);
       d.clearRect(0, 0, p.w, p.h);
       if (s.opt.outline !== false) {
@@ -2199,7 +2194,7 @@ function buildAtlas(qScale = 1) {
       d.drawImage(tmp, 0, 0);
       if (s.opt.grain !== false) {
         d.globalCompositeOperation = "source-atop";
-        d.fillStyle = d.createPattern(grainCanvas(), "repeat");
+        d.fillStyle = d.createPattern(grainCanvas(), "repeat") as CanvasPattern;
         d.fillRect(0, 0, p.w, p.h);
         d.globalCompositeOperation = "source-over";
       }
