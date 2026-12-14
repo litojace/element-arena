@@ -450,32 +450,20 @@ Stage III).
 
 ## Champions with a back of their own (14 Dec)
 
-The owner: "Có vài tướng có mai phía sau lưng hoặc cánh. Thì m thấy sao vì
-gắn thêm cánh thiên thần thì ko hợp". Angel wings are for a bare back. Each
-champion has a back kind in data (`goldmend-backs.ts`, `GOLDMEND_BACK`; the
-measured backs in `BACK_TRAIT`), with no branch for one champion in the
-drawing:
-
-| Kind      | Champions                                  | Stage II                                                                    | Stage III                                                                                                |
-| --------- | ------------------------------------------ | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Shell     | Terradon, Wombolder, Pangrove, Mossloth    | The shell gilded: a gold wash and gold feather scallops over its own shape  | Denser gold feather reliefs, and soft light wings floating clear behind it (option 1, "gild")            |
-| Own wings | Lumoth, Mystowl, Cindrake, Halcyra         | Their own wings washed white, edged with gold feathers, the shape unchanged | Whiter, denser gold feathers, and one small pair of angel wings (style A) below them: one pair, then two |
-| Angel     | Everyone else (Voltkit, Auralynx included) | Draft 8: one young pair                                                     | Draft 8: two pairs                                                                                       |
-
-Option 2 for shells ("tucked"): small feathered wings tucked out from under
-the shell's rim, under it in every view, from Stage II. The gilding is laid
-over the champion's own back layer, masked to its shape (`overShape` in
-creature-design.ts, which a skin's pattern uses too). Mossloth's moss garden
-counts as a shell; Voltkit's glider membranes are at its sides, so it keeps
-the angel wings; Auralynx's back layer is its ring, not wings. Not done yet:
-the small gold feather crest along a shell's top edge at Stage II, and
-making a champion's own wings larger at Stage III (they keep their size).
-
-Pictures, from the game's rig:
-[backs/backs.webp](backs/backs.webp) (the four shells with option 1, the
-three winged, Voltkit; Stage II next to III; front, side, back; a
-battle-size row) and [backs/shell-tucked.webp](backs/shell-tucked.webp)
-(the four shells with option 2).
+The owner: "Có vài tướng có mai phía sau lưng hoặc cánh ... gắn thêm cánh
+thiên thần thì ko hợp", then "Có thay bộ phận nào của tướng được thì thay".
+A first try gilded the shells with a mask and washed own wings white
+(`backs/backs.webp`, `backs/shell-tucked.webp`); it is replaced by **pass
+1** of the audit below: the champion's own back or wings are removed and a
+Goldmend piece drawn in their place from their own outlines in every view
+(`goldmend-remake.ts`: fills repainted porcelain to gold by lightness, side
+and back gradients in the piece's own gold, detail lines gold, the dark
+outline kept, feather relief, a gold rim), listed per champion in
+`GOLDMEND_REMADE` (`goldmend-backs.ts`). Stage III: a richer relief and a
+small pair of angel wings high behind the shoulders. Pass 1 sheet:
+[remade/pass1.webp](remade/pass1.webp) (Terradon, Wombolder, Pangrove,
+Mossloth, Lumoth, Mystowl, Cindrake, Halcyra; Stage II next to III; front,
+side, back; a battle-size row).
 
 ## Each champion's own parts: replace, keep or trim (audit, 14 Dec)
 

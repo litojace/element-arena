@@ -103,4 +103,5 @@ export const GOLDMEND_LOOK: Partial<Record<CharacterId, GoldmendLook>> = {
   lumoth: { element: "light" },
   mystowl: { element: "psychic" },
   cindrake: { element: "fire" },
+  halcyra: { element: "aura" },
 };

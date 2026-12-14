@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { CharacterId } from "@arena/shared";
 import { DOMParser } from "@xmldom/xmldom";
-import { creatureSvg } from "../../apps/client/src/creature-design";
+import {
+  creatureLayers,
+  creatureSvg,
+} from "../../apps/client/src/creature-design";
 import { creaturePalette } from "../../apps/client/src/creature-palette";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { GOLDMEND_LOOK } from "../../apps/client/src/skins/goldmend-look";
@@ -9,10 +12,9 @@ import { goldmendStageSvg } from "../../apps/client/src/skins/modern-goldmend";
 import { HEAD } from "../../apps/client/src/skins/skin-art";
 import { partLayout } from "../../apps/client/src/animation/assets";
 import {
+  GOLDMEND_REMADE,
   backKind,
-  selectShellWings,
 } from "../../apps/client/src/skins/goldmend-backs";
-import { UNDER } from "../../apps/client/src/skins/rare-fashion";
 import { svgReach } from "./svg-reach";
 import { creatureParts } from "../../apps/client/src/creature-design";
 import { profilePartOrder } from "../../apps/client/src/creature-profile";
@@ -143,29 +145,34 @@ describe("Goldmend art", () => {
       }
   });
 
-  // The other way a shell takes wings: small ones tucked out from under its
-  // rim, drawn under the shell in every view, from Stage II.
-  it("tucks a shell champion's wings under its shell when chosen", () => {
-    selectShellWings("tucked");
-    try {
-      for (const id of IDS.filter((c) => backKind(c) === "shell"))
+  // A champion's own back or wings are replaced, not painted over (owner,
+  // 14 Dec): at Stage II and III the part holds only Goldmend paints.
+  it("replaces a remade champion's own parts with Goldmend pieces", () => {
+    const PAINTS = new Set(
+      ["#fbfaf6", "#f1e6c8", "#f0d68a", "#c9a24e", "#a8823a"].map((c) =>
+        c.toLowerCase(),
+      ),
+    );
+    for (const id of IDS)
+      for (const part of GOLDMEND_REMADE[id] ?? [])
         for (const dir of VIEWS)
           for (const stage of [2, 3]) {
-            const pieces = goldmendStageSvg(id, stage, dir, HEAD[id][dir]);
-            const wings = pieces.filter(([, svg]) =>
-              svg.includes("data-wing="),
+            const { layers } = creatureLayers(id, dir, "normal", {
+              skin: `${id}-goldmend`,
+              stage,
+            });
+            const own = layers[part].split('<g class="skin-awakening">')[0];
+            const fills = [...own.matchAll(/fill="(#[0-9a-fA-F]{6})"/g)].map(
+              (m) => m[1].toLowerCase(),
             );
-            expect(wings.length, `${id} ${dir} ${stage}`).toBeGreaterThan(0);
-            for (const [part, svg] of wings) {
-              expect(part, `${id} ${dir} ${stage}`).toBe("wings");
-              expect(svg.startsWith(UNDER), `${id} ${dir} ${stage} under`).toBe(
+            for (const f of fills)
+              expect(PAINTS.has(f), `${id} ${dir} ${stage} ${part}: ${f}`).toBe(
                 true,
               );
-            }
+            // Gradient fills (side and back views) take the piece's own gold.
+            for (const [, ref] of own.matchAll(/fill="url\(#([^)]+)\)"/g))
+              expect(ref, `${id} ${dir} ${stage} ${part}`).toMatch(/-gm-gold-/);
           }
-    } finally {
-      selectShellWings("gild");
-    }
   });
 
   it("has no wings at Stage I", () => {

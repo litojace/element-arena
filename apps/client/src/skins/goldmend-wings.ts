@@ -1,15 +1,9 @@
 import type { CreaturePart } from "../creature-design";
 import { GLAZE } from "./goldmend-look";
 import { headBottom, headOutline, headSpan } from "./head-fit";
-import { WING_STYLES, wingStyle, type WingStyle } from "./goldmend-wing-styles";
-import {
-  backKind,
-  shellOption,
-  type GoldmendBack,
-  type ShellWings,
-} from "./goldmend-backs";
+import { wingStyle, type WingStyle } from "./goldmend-wing-styles";
+import { backKind, type GoldmendBack } from "./goldmend-backs";
 import { r1 } from "./goldmend-kit";
-import { UNDER } from "./rare-fashion";
 import type { Kit } from "./modern-designs";
 
 /**
@@ -180,10 +174,6 @@ export interface WingPlacement {
   scale: number;
   dim: boolean;
   pose: Pose;
-  /** Drawn in another style than the wings' own (a shell's floating light wings). */
-  look?: WingStyle;
-  /** Drawn under the layer's own art (wings tucked out from under a shell). */
-  under?: boolean;
 }
 
 /** True when no point of the wing's top edge is inside the head's outline. */
@@ -227,7 +217,6 @@ export function wingLayout(
   stage = 3,
   style: WingStyle = wingStyle(),
   back: GoldmendBack = backKind(k.id),
-  shell: ShellWings = shellOption(),
 ): WingPlacement[] {
   /** The style's pose at this stage: a fledgling's at Stage II, grown after. */
   const aged = (p: Pose) =>
@@ -246,32 +235,12 @@ export function wingLayout(
         pose: lowerPair(pl.pose),
       }),
     );
-  if (back === "own")
-    // Its own wings turn angelic (goldmend-backs.ts); at Stage III one small
-    // pair below them keeps the one-pair-then-two story.
-    return stage >= 3 ? lowerOf(layoutOnePair(k, style.shape), 0.6) : [];
-  if (back === "shell" && shell === "tucked")
-    // Small feathered wings tucked out from under the shell's rim, under it.
-    return visible(layoutOnePair(k, aged)).map((pl) =>
-      fitToHead(k, {
-        ...pl,
-        x: k.side ? pl.x : k.C + pl.s * k.W * 0.85,
-        y: Math.min(pl.y + 10, mid),
-        layer: "wings",
-        scale: 0.55,
-        under: true,
-      }),
-    );
-  if (back === "shell")
-    // The shell is gilded; at Stage III soft light wings float clear behind it.
+  if (back === "remade")
+    // Its own back or wings are remade (goldmend-backs.ts); at Stage III a
+    // small pair high behind the shoulders keeps one set, then two.
     return stage >= 3
-      ? layoutOnePair(k, style.shape).map((pl) =>
-          fitToHead(k, {
-            ...pl,
-            x: pl.x + pl.s * (k.W * 0.55 + 6),
-            scale: pl.scale * 0.8,
-            look: WING_STYLES.E,
-          }),
+      ? visible(layoutOnePair(k, style.shape)).map((pl) =>
+          fitToHead(k, { ...pl, scale: 0.55 }),
         )
       : [];
   const placed = layoutOnePair(k, aged);
@@ -550,11 +519,10 @@ export function angelWings(
 ): [CreaturePart, string][] {
   const lit = stage >= 3;
   const out: [CreaturePart, string][] = [];
-  // One group a layer and kind (the pair from the front or behind is one);
-  // wings tucked under a layer's own art are marked UNDER.
+  // One group a layer and kind (the pair from the front or behind is one).
   for (const pl of wingLayout(k, stage, style)) {
-    const svg = wing(k, pl, lit, light, hot, pl.look ?? style);
-    const tag = `${pl.under ? UNDER : ""}<g data-wing="${pl.which}">`;
+    const svg = wing(k, pl, lit, light, hot, style);
+    const tag = `<g data-wing="${pl.which}">`;
     const last = out[out.length - 1];
     if (last && last[0] === pl.layer && last[1].startsWith(tag))
       last[1] = last[1].slice(0, -4) + svg + "</g>";

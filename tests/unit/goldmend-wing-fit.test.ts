@@ -25,12 +25,7 @@ import { HEAD } from "../../apps/client/src/skins/skin-art";
 // wing style the owner is choosing from (goldmend-wing-styles.ts).
 const VIEWS = ["down", "left", "right", "up"] as const;
 /** Every way a back takes wings (goldmend-backs.ts), on every champion. */
-const BACKS = [
-  ["angel", "gild"],
-  ["shell", "gild"],
-  ["shell", "tucked"],
-  ["own", "gild"],
-] as const;
+const BACKS = [["angel"], ["remade"]] as const;
 const kitFor = (id: CharacterId, dir: (typeof VIEWS)[number]) =>
   stageKit(id, dir, HEAD[id][dir], []);
 
@@ -135,29 +130,22 @@ describe("Goldmend wings grow from the back", () => {
       }
   });
 
-  // A shell or wings of its own (owner, 14 Dec: angel wings bolted on don't
-  // fit): no extra wings at Stage II but tucked ones under a shell, one
-  // small pair at Stage III (floating light wings for a gilded shell).
-  it("gives shells and own wings their own way of taking wings", () => {
+  // A back or wings of its own are remade (owner, 14 Dec): no extra wings
+  // at Stage II, one small pair high behind the shoulders at Stage III.
+  it("gives a remade back no extra wings at Stage II, a small pair at III", () => {
     const count = (
       id: CharacterId,
       dir: (typeof VIEWS)[number],
       stage: number,
-      back: (typeof BACKS)[number],
     ) =>
-      wingLayout(kitFor(id, dir), stage, WING_STYLES.AF, ...back).filter(
+      wingLayout(kitFor(id, dir), stage, WING_STYLES.AF, "remade").filter(
         (pl) => pl.which !== "far",
       ).length;
     for (const id of FIGHTER_IDS)
       for (const dir of VIEWS) {
         const pair = dir === "left" || dir === "right" ? 1 : 2;
-        expect(count(id, dir, 2, ["own", "gild"]), `${id} ${dir}`).toBe(0);
-        expect(count(id, dir, 3, ["own", "gild"]), `${id} ${dir}`).toBe(pair);
-        expect(count(id, dir, 2, ["shell", "gild"]), `${id} ${dir}`).toBe(0);
-        expect(count(id, dir, 3, ["shell", "gild"]), `${id} ${dir}`).toBe(pair);
-        expect(count(id, dir, 2, ["shell", "tucked"]), `${id} ${dir}`).toBe(
-          pair,
-        );
+        expect(count(id, dir, 2), `${id} ${dir}`).toBe(0);
+        expect(count(id, dir, 3), `${id} ${dir}`).toBe(pair);
       }
   });
 });

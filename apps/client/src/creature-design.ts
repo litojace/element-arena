@@ -20,7 +20,12 @@ import { MENU_GROUND_FLAT, groundDrop, menuFootprint } from "./ground";
 import type { Facing } from "./animation/controller";
 import { awakeningSvg } from "./skins/mythic-art";
 import { goldmendStageSvg } from "./skins/modern-goldmend";
-import { backDress, backKind } from "./skins/goldmend-backs";
+import { GOLDMEND_REMADE } from "./skins/goldmend-backs";
+import {
+  remakePaint,
+  remakeRelief,
+  remakeRim,
+} from "./skins/goldmend-remake";
 import { UNDER } from "./skins/rare-fashion";
 import {
   HEAD,
@@ -1339,17 +1344,20 @@ function dressLayers(
       layers[part] += `<g class="skin-awakening">${svg}</g>`;
     }
   if (art.goldmend) {
-    // A shell gilded, or the champion's own wings made angelic, over its own
-    // back piece (skins/goldmend-backs.ts).
-    const dress = flat ? "" : backDress(backKind(art.goldmend), stage);
-    if (dress && layers.wings)
-      layers.wings += overShape(layers.wings, `${prefix}-m-gmback`, dress, 1);
+    // The champion's own back or wings replaced by Goldmend pieces in their
+    // own silhouette (skins/goldmend-backs.ts, goldmend-remake.ts).
+    if (stage >= 2 && !flat)
+      for (const part of GOLDMEND_REMADE[art.goldmend] ?? []) {
+        if (!layers[part]) continue;
+        const paint = remakePaint(layers[part], `${prefix}-gm-gold-${part}`);
+        layers[part] =
+          paint +
+          overShape(paint, `${prefix}-m-gm-${part}`, remakeRelief(stage), 1) +
+          remakeRim(layers[part], stage);
+      }
     for (const [own, svg] of goldmendStageSvg(art.goldmend, stage, dir, HEAD[id][dir])) {
       const part = skinPieceLayer(id, own, own === "flame" ? "" : svg);
-      // Wings tucked out from under a shell go under the layer's own art.
-      layers[part] = svg.startsWith(UNDER)
-        ? `<g class="skin-awakening">${svg.slice(UNDER.length)}</g>${layers[part]}`
-        : `${layers[part]}<g class="skin-awakening">${svg}</g>`;
+      layers[part] += `<g class="skin-awakening">${svg}</g>`;
     }
   }
   for (const [part, keep] of kept) layers[part] += keep;
