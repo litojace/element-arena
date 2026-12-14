@@ -148,6 +148,19 @@ export const skullTop = (k: Pick<Kit, "id" | "side" | "back">) =>
 /** The top of the eyes (from behind, the front's): a brim or band stays above it. */
 export const browLine = (k: Pick<Kit, "id" | "side" | "back">) =>
   headOutline(k).brow;
+/**
+ * The head's lowest point in the kit's view (the last measured row): what
+ * grows from the back (a Goldmend's wings) roots below it.
+ */
+export function headBottom(k: Pick<Kit, "id" | "side" | "back">) {
+  const o = headOutline(k);
+  const rows = rowsOf(o);
+  let last = 0;
+  rows.forEach(([a, b], i) => {
+    if (a || b) last = i;
+  });
+  return o.top + last * HEAD_ROW_STEP;
+}
 
 // ---- Hats.
 //

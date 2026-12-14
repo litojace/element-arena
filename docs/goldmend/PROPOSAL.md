@@ -1,6 +1,6 @@
 # Goldmend: the second Mythical set (proposal, 12 Dec 2026)
 
-> **Tóm tắt cho chủ game (bản 5).** Bộ Mythical thứ hai tên **Goldmend**:
+> **Tóm tắt cho chủ game (bản 6).** Bộ Mythical thứ hai tên **Goldmend**:
 > thiên thần bằng sứ. Mỗi tướng khoác giáp **sứ trắng nứt rồi hàn lại bằng
 > vàng**, tướng **giữ màu riêng** dưới lớp men, ánh sáng nguyên tố toả ra qua
 > từng vết nứt. Theo chủ game: **giai đoạn 1 không cánh** (giáp, vành vàng
@@ -10,13 +10,18 @@
 > cảnh: nhìn từ sau thì cánh che lưng và vai, đầu ló lên trên. **Bản 5
 > (14/12)** theo góp ý: góc ngang cánh mọc từ bả vai sau lưng, không còn ép
 > vào vai; cánh thu hẹp lại khoảng 15% ở mọi góc
-> ([side-shoulder.webp](side-shoulder.webp): trước bên trái, sau bên phải). Đủ **18
+> ([side-shoulder.webp](side-shoulder.webp): trước bên trái, sau bên phải).
+> **Bản 6 (14/12)**: cánh mọc từ lưng, không từ đầu, ở cả 3 góc và cả 18
+> tướng: gốc cánh luôn nằm dưới điểm thấp nhất của đầu (đo theo đầu từng
+> tướng), tướng đầu to thì cánh chạy ngang dưới đầu rồi mới vươn lên, đầu
+> không bị che ([back-closeup.webp](back-closeup.webp),
+> [wings-all.webp](wings-all.webp)). Đủ **18
 > tướng**, làm theo 3 đợt. Sở hữu: cùng Void Shards, chọn mở bộ nào trước
 > (đã duyệt); nhịp 30 ngày đã lên game (PR #1214). Hình:
 > [first-pass.webp](first-pass.webp) (3 tướng, 3 giai đoạn, trước/nghiêng/sau,
 > vẽ bằng chính rig của game).
 
-![Draft 5: Voltkit, Terradon and Duskveil, Stages I to III, front, side and back, drawn by the game's rig](first-pass.webp)
+![Draft 6: Voltkit, Terradon and Duskveil, Stages I to III, front, side and back, drawn by the game's rig](first-pass.webp)
 
 ## 1. The theme
 
@@ -49,13 +54,14 @@ but the Spire's evolved bosses are "Ascendant Cragmuff".
 
 ### The owner's notes, and what each changed
 
-| Note (12 Dec)                                                                              | Change                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Not angelic enough, the wings too ugly                                                     | Feathered wings built on a bird's wing: a top edge arching out to the tip, three rows of true feather shapes (primaries, secondaries, coverts) in glaze with gold rims and a lit crack (`goldmend-wings.ts`). Two drafts were thrown away: a radial fan (a peacock), rounded strips (organ pipes)                                                                                                                                                  |
-| No element shapes on the halo                                                              | The halo is clean rings of gold and light; the element shows in the seams, the garment edge, the spokes' light and the ultimate                                                                                                                                                                                                                                                                                                                    |
-| Stage I no wings, Stage II wings, Stage III a halo turning behind the back, more luxurious | Exactly that. The halo is the Void Knights' seal's place, plane and turning (`runeSeal`), dressed up: a gilded outer band with six large fleurons (a tall petal between two small ones, a bright spine, an element gem cut as a diamond at its root), a clean inner band with small gold diamonds turning the other way, the element's light in an inner ring and spokes. No round beads: at battle size they read as bubbles (lead's review)      |
-| The back view true to life; the wings must cover what they cover from behind               | Each piece on the layer where it really is: the wings behind the body from the front (`wings`), in front of the back, the shoulders and the garment's back from behind (`scarf`, after the body and the head), the near wing in front of the body and the far wing behind in profile. `tests/unit/goldmend-art.test.ts` fails if a wing is behind the body from behind or in front of it from the front                                            |
-| (14 Dec) The side view: the wing presses into the shoulder; the wings spread too wide      | In profile the wing grows from the shoulder blade on the back's outline, behind the shoulder, and reaches back and a little up (`PROFILE_POSE`): its innermost feathers start further out and point down and back, so the arm and the shoulder's outline show. The far wing roots higher, as it is farther. Every pose is about 15% narrower (front 82 → 70, back 80 → 68, profile 64). Before and after: [side-shoulder.webp](side-shoulder.webp) |
+| Note (12 Dec)                                                                              | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Not angelic enough, the wings too ugly                                                     | Feathered wings built on a bird's wing: a top edge arching out to the tip, three rows of true feather shapes (primaries, secondaries, coverts) in glaze with gold rims and a lit crack (`goldmend-wings.ts`). Two drafts were thrown away: a radial fan (a peacock), rounded strips (organ pipes)                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| No element shapes on the halo                                                              | The halo is clean rings of gold and light; the element shows in the seams, the garment edge, the spokes' light and the ultimate                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Stage I no wings, Stage II wings, Stage III a halo turning behind the back, more luxurious | Exactly that. The halo is the Void Knights' seal's place, plane and turning (`runeSeal`), dressed up: a gilded outer band with six large fleurons (a tall petal between two small ones, a bright spine, an element gem cut as a diamond at its root), a clean inner band with small gold diamonds turning the other way, the element's light in an inner ring and spokes. No round beads: at battle size they read as bubbles (lead's review)                                                                                                                                                                                                                                                                          |
+| The back view true to life; the wings must cover what they cover from behind               | Each piece on the layer where it really is: the wings behind the body from the front (`wings`), in front of the back, the shoulders and the garment's back from behind (`scarf`, after the body and the head), the near wing in front of the body and the far wing behind in profile. `tests/unit/goldmend-art.test.ts` fails if a wing is behind the body from behind or in front of it from the front                                                                                                                                                                                                                                                                                                                |
+| (14 Dec) The side view: the wing presses into the shoulder; the wings spread too wide      | In profile the wing grows from the shoulder blade on the back's outline, behind the shoulder, and reaches back and a little up (`PROFILE_POSE`): its innermost feathers start further out and point down and back, so the arm and the shoulder's outline show. The far wing roots higher, as it is farther. Every pose is about 15% narrower (front 82 → 70, back 80 → 68, profile 64). Before and after: [side-shoulder.webp](side-shoulder.webp)                                                                                                                                                                                                                                                                     |
+| (14 Dec) The wings must grow out of the back, not the head                                 | Every root a viewer sees sits on the upper back, below the head's lowest point in that view (or the torso's top, if the head ends above it), measured from each champion's own head outline (`headBottom`, `head-fit.ts`). Where the head is wider than the back, the wing's arm runs level along the shoulders under the head (coverts along it) and arches up only once clear of the head's sides, shorter the longer it runs, so the spread stays tucked in (`wingLayout`, `fitToHead`). `tests/unit/goldmend-wing-fit.test.ts` checks all 18 champions in every view; draft 5's placement fails it. All 18 with the wings: [wings-all.webp](wings-all.webp); behind, close: [back-closeup.webp](back-closeup.webp) |
 
 **The head halo is dropped** (my call, as the lead allowed): with the big halo
 turning behind the back at Stage III, a ring on the head as well would
@@ -391,9 +397,13 @@ proposal.
   quá. Với cánh vương ra rộng quá thu lại xíu." The side view's wing pressed
   into the shoulder, and the wings spread too wide. Draft 5 answers both;
   the rest was not rejected. The art is still not approved.
+- 14 Dec, on draft 5: "Phần cánh sau lưng tướng phải chắc chắn rằng đc mọc
+  ra từ sau lưng chứ ko phải từ phần đầu nha." Draft 6 roots the wings
+  below the head in every view, for all 18 champions.
 
 ## Needs the owner
 
-1. **Draft 5's look:** the wing out of the back behind the shoulder in
-   profile, and the narrower spread (with the halo, the stages and the back
-   view as in 4c). Go, or adjust?
+1. **Draft 6's look:** the wings growing from the back below the head in
+   every view (all 18 champions), the wing out of the back behind the
+   shoulder in profile, the narrower spread, and the halo and stages as in
+   4c. Go, or adjust?

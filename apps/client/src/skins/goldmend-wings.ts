@@ -1,5 +1,6 @@
 import type { CreaturePart } from "../creature-design";
 import { GLAZE } from "./goldmend-look";
+import { headBottom, headOutline, headSpan } from "./head-fit";
 import { r1 } from "./goldmend-kit";
 import type { Kit } from "./modern-designs";
 
@@ -21,6 +22,10 @@ import type { Kit } from "./modern-designs";
  * goldmend-fx.ts).
  */
 type Pt = [number, number];
+/** How far below the head's lowest point a wing's root sits (art units). */
+const ROOT_BELOW_HEAD = 2;
+/** The longest level run a wing may take to clear a head (art units). */
+const MAX_RUN = 60;
 /**
  * A wing hangs from its top edge, as a bird's does from its arm: the edge
  * arches from the shoulder blade up and out to the wing's tip (a quadratic
@@ -30,7 +35,7 @@ type Pt = [number, number];
  * the secondaries, the coverts over their roots. In wing units: u outward,
  * v up, one unit `span` art units.
  */
-interface Pose {
+export interface Pose {
   span: number;
   arch: Pt;
   tip: Pt;
@@ -46,10 +51,10 @@ interface Pose {
 // The spread is tucked in (owner, 14 Dec: "cánh vương ra rộng quá thu lại
 // xíu"): about 15% narrower than draft 4 in every view.
 const POSE: Pose = {
-  span: 70,
-  arch: [0.24, 1.1],
-  tip: [0.98, 0.84],
-  inner: -102,
+  span: 62,
+  arch: [0.45, 0.72],
+  tip: [0.98, 0.9],
+  inner: -96,
   outer: -44,
   primaries: 11,
   starts: [0.1, 0.05, 0.03],
@@ -63,8 +68,8 @@ const POSE: Pose = {
  * show below the roots.
  */
 const BACK_POSE: Pose = {
-  span: 68,
-  arch: [0.4, 0.9],
+  span: 60,
+  arch: [0.45, 0.72],
   tip: [1, 0.86],
   inner: -78,
   outer: -40,
@@ -90,32 +95,158 @@ const PROFILE_POSE: Pose = {
 const SHADE_1 = "#eef0f5",
   SHADE_2 = "#dfe4ee";
 
+/** A pose's top edge at t (0 the root, 1 the tip), in wing units. */
+function edgeUV(p: Pose, t: number): Pt {
+  const m = 1 - t;
+  return [
+    2 * m * t * p.arch[0] + t * t * p.tip[0],
+    2 * m * t * p.arch[1] + t * t * p.tip[1],
+  ];
+}
+/** Wing units to art units, for one placed wing. */
+const placeOf =
+  (pl: WingPlacement) =>
+  ([u, v]: Pt): Pt => {
+    const L = pl.pose.span * pl.scale;
+    return [pl.x + pl.s * (pl.run + u * L), pl.y - v * L];
+  };
+
+/**
+ * Where one wing goes in a view: its root (art units), the way it points
+ * on screen (`s`, +1 right), its size, its pose and the layer it is on.
+ * `which` is near, far or both (a pair, front and back).
+ */
+export interface WingPlacement {
+  which: "near" | "far" | "both";
+  layer: CreaturePart;
+  x: number;
+  y: number;
+  s: number;
+  /**
+   * How far the wing's arm runs level from the root, along the shoulders
+   * and under the head, before it arches up (art units): enough for the
+   * arch to clear the head's sides (`clearOfHead`).
+   */
+  run: number;
+  scale: number;
+  dim: boolean;
+  pose: Pose;
+}
+
+/** True when no point of the wing's top edge is inside the head's outline. */
+export function clearOfHead(k: Kit, pl: WingPlacement): boolean {
+  const o = headOutline(k),
+    bottom = headBottom(k);
+  return wingEdge(pl, 40).every(([x, y]) => {
+    if (y < o.top || y > bottom) return true;
+    const [l, r] = headSpan(k, y);
+    return x < l || x > r;
+  });
+}
+
+/**
+ * The shortest level run (2-unit steps) that takes the arch clear of the
+ * head, and the wing a little smaller the longer it runs, so a wide head
+ * doesn't make the spread wider (owner, 14 Dec: tucked in).
+ */
+function fitToHead(k: Kit, pl: WingPlacement): WingPlacement {
+  for (let run = 0; run <= MAX_RUN; run += 2) {
+    const scale = Math.max(0.7, 1 - run / (2 * pl.pose.span));
+    const fitted = { ...pl, run, scale: pl.scale * scale };
+    if (clearOfHead(k, fitted)) return fitted;
+  }
+  throw new Error(
+    `Goldmend wings: no run up to ${MAX_RUN} clears ${k.id}'s head (${k.back ? "up" : k.side ? "side" : "down"})`,
+  );
+}
+
+/**
+ * The wings' placements in the kit's view. They grow from the back, never
+ * the head (owner, 14 Dec: "phải chắc chắn rằng đc mọc ra từ sau lưng chứ ko
+ * phải từ phần đầu"): every root a viewer can see sits on the upper back
+ * just below the head's lowest point in that view, measured from the
+ * champion's own head outline (head-fit.ts `headBottom`), so a big head
+ * never has wings coming out of it. Layers by where each wing really is
+ * (CLAUDE.md, "Layer each piece by where it really is in each view").
+ */
+export function wingLayout(k: Kit): WingPlacement[] {
+  // Below the head and on the torso: some heads end above it (Duskveil's
+  // hood), most overhang it.
+  const neck = Math.max(headBottom(k), k.T) + ROOT_BELOW_HEAD;
+  if (k.side) {
+    const back = -k.side;
+    return [
+      // The far wing: from the far shoulder blade, behind the body and the
+      // head, higher on screen (it is farther), so its edge shows above.
+      {
+        which: "far",
+        layer: "wings",
+        x: k.C - k.side * k.W * 0.62,
+        y: neck - 8,
+        s: back,
+        run: 0,
+        scale: 0.85,
+        dim: true,
+        pose: PROFILE_POSE,
+      },
+      // The near wing: from the shoulder blade on the back's outline, behind
+      // the shoulder (owner, 14 Dec: not pressed into the shoulder).
+      fitToHead(k, {
+        which: "near",
+        layer: "scarf",
+        x: k.C - k.side * k.W * 0.88,
+        y: neck,
+        s: back,
+        run: 0,
+        scale: 1,
+        dim: false,
+        pose: PROFILE_POSE,
+      }),
+    ];
+  }
+  // From behind the roots sit close together on the upper spine; from the
+  // front they are behind the torso, and the wings show past its sides.
+  const root = k.back ? 6 : k.W * 0.5,
+    pose = k.back ? BACK_POSE : POSE,
+    layer: CreaturePart = k.back ? "scarf" : "wings";
+  return [-1, 1].map((s) =>
+    fitToHead(k, {
+      which: "both",
+      layer,
+      x: k.C + s * root,
+      y: neck,
+      s,
+      run: 0,
+      scale: 1,
+      dim: false,
+      pose,
+    }),
+  );
+}
+
+/** A placed wing's top edge, `steps` + 1 points from root to tip (art units). */
+export function wingEdge(pl: WingPlacement, steps = 20): Pt[] {
+  const toArt = placeOf(pl);
+  return Array.from({ length: steps + 1 }, (_, i) =>
+    toArt(edgeUV(pl.pose, i / steps)),
+  );
+}
+
 /**
  * One wing from root (x0, y0), pointing `s` (+1 right, -1 left on screen),
  * `scale` of its stage's size; `dim` for the far wing in profile.
  */
 function wing(
   k: Kit,
-  x0: number,
-  y0: number,
-  s: number,
+  pl: WingPlacement,
   lit: boolean,
   light: string,
   hot: string,
-  scale = 1,
-  dim = false,
-  p: Pose = POSE,
 ) {
-  const L = p.span * scale;
-  const toArt = ([u, v]: Pt): Pt => [x0 + s * u * L, y0 - v * L];
-  /** The top edge at t (0 the shoulder, 1 the tip). */
-  const edge = (t: number): Pt => {
-    const m = 1 - t;
-    return [
-      2 * m * t * p.arch[0] + t * t * p.tip[0],
-      2 * m * t * p.arch[1] + t * t * p.tip[1],
-    ];
-  };
+  const { s, dim, pose: p } = pl;
+  const L = p.span * pl.scale;
+  const toArt = placeOf(pl);
+  const edge = (t: number): Pt => edgeUV(p, t);
   /** A feather from art point b along `deg`, `len` long, `w` wide, a round tip. */
   const feather = (
     b: Pt,
@@ -178,10 +309,25 @@ function wing(
     }
     return out;
   };
-  // The top edge, a glazed ridge with a gold line, drawn over the roots.
-  const pts = Array.from({ length: 11 }, (_, i) =>
-    toArt(edge((i / 10) * 0.86)),
-  );
+  // The top edge, a glazed ridge with a gold line, drawn over the roots,
+  // from the root along the level run and up the arch.
+  const pts = [
+    ...(pl.run ? [[pl.x, pl.y] as Pt] : []),
+    ...Array.from({ length: 11 }, (_, i) => toArt(edge((i / 10) * 0.86))),
+  ];
+  // Small coverts along the run, so the arm reads as wing, not a rod.
+  let run = "";
+  const coverts = Math.floor(pl.run / 6);
+  for (let i = 0; i < coverts; i++)
+    run += feather(
+      [pl.x + (s * (pl.run * (i + 0.5))) / coverts, pl.y],
+      p.inner,
+      L * 0.15,
+      L * 0.2,
+      GLAZE.white,
+      60 + i,
+      false,
+    );
   const ridge = `M${pts.map((q) => q.map(r1).join(" ")).join("L")}`;
   return (
     row(
@@ -214,6 +360,7 @@ function wing(
       40,
       false,
     ) +
+    run +
     `<path d="${ridge}" fill="none" stroke="${k.ink}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>` +
     `<path d="${ridge}" fill="none" stroke="${GLAZE.white}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>` +
     `<path d="${ridge}" fill="none" stroke="${GLAZE.gilt}" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>` +
@@ -261,62 +408,15 @@ export function angelWings(
   stage: number,
 ): [CreaturePart, string][] {
   const lit = stage >= 3;
-  const mark = (which: string, svg: string) =>
-    `<g data-wing="${which}">${svg}</g>`;
-  if (k.side) {
-    const back = -k.side;
-    return [
-      [
-        "wings",
-        mark(
-          "far",
-          wing(
-            k,
-            // The far wing: from the far shoulder blade, higher on screen
-            // (it is farther), so its upper edge shows above the near one.
-            k.C - k.side * k.W * 0.62,
-            k.T - 13,
-            back,
-            lit,
-            light,
-            hot,
-            0.85,
-            true,
-            PROFILE_POSE,
-          ),
-        ),
-      ],
-      [
-        "scarf",
-        mark(
-          "near",
-          // Rooted at the shoulder blade, on the back's outline behind the
-          // shoulder.
-          wing(
-            k,
-            k.C - k.side * k.W * 0.88,
-            k.T - 2,
-            back,
-            lit,
-            light,
-            hot,
-            1,
-            false,
-            PROFILE_POSE,
-          ),
-        ),
-      ],
-    ];
+  const out: [CreaturePart, string][] = [];
+  // One group a layer and kind (the pair from the front or behind is one).
+  for (const pl of wingLayout(k)) {
+    const svg = wing(k, pl, lit, light, hot);
+    const last = out[out.length - 1];
+    const tag = `<g data-wing="${pl.which}">`;
+    if (last && last[0] === pl.layer && last[1].startsWith(tag))
+      last[1] = last[1].slice(0, -4) + svg + "</g>";
+    else out.push([pl.layer, `${tag}${svg}</g>`]);
   }
-  // From behind the roots sit close together on the upper spine at the
-  // shoulder blades, just under the head (the cut's top, T, is the nape).
-  const root = k.back ? 6 : k.W * 0.5,
-    y = k.T - (k.back ? 7 : 4),
-    pose = k.back ? BACK_POSE : POSE;
-  const pair = mark(
-    "both",
-    wing(k, k.C - root, y, -1, lit, light, hot, 1, false, pose) +
-      wing(k, k.C + root, y, 1, lit, light, hot, 1, false, pose),
-  );
-  return [[k.back ? "scarf" : "wings", pair]];
+  return out;
 }
