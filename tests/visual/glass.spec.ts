@@ -161,24 +161,33 @@ test.describe("phone: less scrolling", () => {
     await page.click('[data-ui-section="mythic"]');
     const body = page.locator('[data-fit-region=body][data-section="mythic"]');
     await expect(body.locator(".fit-fighters")).toBeVisible();
-    // One Mythical, the chosen fighter's, with Stage I, II and III.
-    await expect(body.locator(".fit-mythic-one .ui-tile")).toHaveCount(1);
+    // The chosen fighter's Mythicals (its Void Knight and its Goldmend),
+    // each with Stage I, II and III.
+    const cards = body.locator(".fit-mythic-one .ui-tile");
+    await expect(cards).toHaveCount(2);
+    const stages = [/^Stage I(?!I)/, /^Stage II(?!I)/, /^Stage III/];
     await expect(body.locator(".fit-mythic-stages li")).toHaveText([
-      /^Stage I(?!I)/,
-      /^Stage II(?!I)/,
-      /^Stage III/,
+      ...stages,
+      ...stages,
     ]);
-    // The whole hall fits in about a screen and a half.
+    // The whole hall fits in about a screen and a half for one Mythical;
+    // each more Mythical card (the fighter's cards stacked, #1273) adds
+    // about two-thirds of a screen: 2.5 for two (lead's review, 14 Dec).
     const m = await page
       .locator(".fit-body")
       .evaluate((el) => el.scrollHeight / el.clientHeight);
-    expect(m).toBeLessThan(1.8);
+    expect(m).toBeLessThan(1.8 + 0.7 * ((await cards.count()) - 1));
     await snap(page, info, "phone-mythic-pick");
-    // Another fighter: its own Mythical, which tries on as before.
+    // Another fighter: its own Mythicals, which try on as before.
     await body.locator("[data-fit-fighter=cindrake]").click();
-    const tile = body.locator(".fit-mythic-one .ui-tile");
-    await expect(tile).toHaveAttribute("data-ui-item", "cindrake-sunforged");
-    await tile.click();
+    const tiles = body.locator(".fit-mythic-one .ui-tile");
+    await expect(tiles).toHaveCount(2);
+    expect(
+      await tiles.evaluateAll((els) =>
+        els.map((el) => el.getAttribute("data-ui-item")),
+      ),
+    ).toEqual(["cindrake-sunforged", "cindrake-goldmend"]);
+    await tiles.first().click();
     await expect(page.locator(".fit-room .ui-panel-foot")).toBeVisible();
     // Desktop keeps the grid of all of them.
     await page.setViewportSize({ width: 1440, height: 900 });

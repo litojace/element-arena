@@ -1,13 +1,12 @@
 import { drawVanguardFx } from "./vanguard-fx";
-import { fxGroundY } from "./fx-ground";
+import { fxGroundY as groundY, groundFlat, groundRing, orbit } from "./fx-ground";
 import { drawEpicSignature } from "./epic-signature-fx";
 import type { CreaturePart } from "../creature-design";
 import type { Facing } from "../animation/controller";
-import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import type Phaser from "phaser";
 import { hexToNumber, type SkinArt, type Trail } from "./skin-art";
 import { VOID_KNIGHTS } from "./mythic-art";
-import { groundHalfRing } from "./ground-arc";
+import { drawGoldmendFx } from "./goldmend-fx";
 
 /**
  * In-game extras for Shop skins, drawn by the rig each frame: dash trails
@@ -257,45 +256,6 @@ function detail(ctx: FxContext, art: SkinArt) {
           shape: "flake",
         });
       break;
-  }
-}
-
-/** Points around an ellipse, for orbiting motes. */
-const orbit = (ctx: FxContext, i: number, n: number, speed: number, rx: number, ry: number, dy = -10) => {
-  const a = ctx.now / speed + (i / n) * Math.PI * 2;
-  return {
-    x: ctx.x + Math.cos(a) * rx * ctx.sc,
-    y: ctx.y + dy * ctx.sc + Math.sin(a) * ry * ctx.sc,
-    front: Math.sin(a) > 0,
-  };
-};
-
-/** Skin rings lie where the shadow and auras do: centred on the champion's
- * ground point (the feet line, lower by its `drop`), on the same ground
- * plane, so they stay on and parallel with them. */
-const groundFlat = (ctx: FxContext) => ctx.flat ?? WORLD_ART.groundY;
-const groundY = fxGroundY;
-
-/** Split a ground ring at its side points so its far arc is occluded. */
-function groundRing(
-  ctx: FxContext,
-  width: number,
-  color: number,
-  alpha: number,
-  lineWidth: number,
-) {
-  const { x, g, under } = ctx;
-  const cy = groundY(ctx),
-    rx = width / 2,
-    ry = (width * groundFlat(ctx)) / 2;
-  // Near half in front, far half behind, closed up at the sides.
-  for (const near of [true, false]) {
-    const layer = near ? g : under;
-    layer.lineStyle(lineWidth, color, alpha).beginPath();
-    groundHalfRing(x, cy, rx, ry, near, 32).forEach((p, i) =>
-      i ? layer.lineTo(p.x, p.y) : layer.moveTo(p.x, p.y),
-    );
-    layer.strokePath();
   }
 }
 
@@ -619,6 +579,9 @@ export function drawSkinFx(ctx: FxContext, art: SkinArt | undefined, stage: numb
   if (!art) return;
   trail(ctx, art);
   moments(ctx, art, stage);
+  // The Goldmend Mythicals' effects (goldmend-fx.ts): they note a moment
+  // even on a defeated frame, and draw nothing then.
+  if (art.goldmend) drawGoldmendFx(ctx, art.goldmend, stage);
   if (ctx.defeated) return;
   if (art.signature) drawEpicSignature(ctx, art.signature);
   else if (art.vanguard) drawVanguardFx(ctx, art.vanguard);
