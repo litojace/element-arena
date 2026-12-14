@@ -12,12 +12,14 @@
  * A sprite is `back` (behind the pet: the far side of an orbit), `front` (in
  * front of it) or `top` (riding its ornament: drawn under the ornament's
  * bone, so it moves with it). For a Mythical they take the place of the
- * generic rising particles: at most AURA_MAX + HEAD_MAX a frame.
+ * generic rising particles: at most AURA_MAX + HEAD_MAX a frame, and during
+ * its signature move SIGN_MAX more (pets/mythic-signature.ts).
  */
 import type { PetSkin } from "../../../../packages/shared/src/pets";
-import type { PetView } from "./pet-art";
+import { petFaceBox, type PetView } from "./pet-art";
 import { light } from "./pet-colour";
-import { topMoveOf, topPivot } from "./pet-rig";
+import { topMoveOf, topPivot, type PetTrick } from "./pet-rig";
+import { isSignature, signatureSprites } from "./mythic-signature";
 
 export type MythicSpriteKind =
   | "streak"
@@ -29,7 +31,10 @@ export type MythicSpriteKind =
   | "fish"
   | "ray"
   | "seed"
-  | "planet";
+  | "planet"
+  | "ring"
+  /** A ring's near half (its bottom), drawn in front of what it goes round. */
+  | "arc";
 export interface MythicSprite {
   kind: MythicSpriteKind;
   layer: "back" | "front" | "top";
@@ -37,7 +42,10 @@ export interface MythicSprite {
   y: number;
   /** Its size (art units): a radius, or a streak's length. */
   r: number;
-  /** Its heading (radians): a streak's, a comet's or a fish's way. */
+  /**
+   * Its heading (radians): a streak's, a comet's or a fish's way. A ring's
+   * height to its width instead (1 a circle, less a ring on the ground).
+   */
   a: number;
   alpha: number;
   /** One of the skin's colours, or white. */
@@ -59,6 +67,20 @@ const lightAccent = (skin: PetSkin): string => {
   if (!tint) tints.set(skin.id, (tint = light(skin.colors.accent, 0.45)));
   return tint;
 };
+/**
+ * A fish drawn at (x, y), `k` its size (mythic-fx-canvas.ts: its body 8
+ * long, its tail 3 more, 6 tall, either way round), touching a box.
+ */
+export function fishOver(
+  b: { x0: number; x1: number; y0: number; y1: number },
+  x: number,
+  y: number,
+  k: number,
+) {
+  return (
+    x + 7 * k > b.x0 && x - 7 * k < b.x1 && y + 3 * k > b.y0 && y - 3 * k < b.y1
+  );
+}
 /** 0 → 1 → 0 over q in 0–1. */
 const hump = (q: number) => Math.sin(Math.PI * q);
 const frac = (v: number) => v - Math.floor(v);
@@ -67,7 +89,13 @@ const frac = (v: number) => v - Math.floor(v);
 export function mythicSprites(
   skin: PetSkin,
   t: number,
-  o: { view: PetView; moving: boolean },
+  o: {
+    view: PetView;
+    moving: boolean;
+    /** A trick under way and how far through it (0–1): its signature's sprites. */
+    trick?: PetTrick | null;
+    trickP?: number;
+  },
   out: MythicSprite[],
 ): MythicSprite[] {
   let n = 0;
@@ -261,15 +289,21 @@ export function mythicSprites(
     }
     case "orbit-fish": {
       // Three fish round its shell.
+      // Never over its face: a near fish that would cross it swims behind
+      // its head instead (owner's rule via LEAD, 14 Dec: its eyes and mouth
+      // always show).
       const cols = [c.trim, "#ff7aa8", c.accent];
+      const face = petFaceBox(skin.species, o.view);
       for (let i = 0; i < 3; i++) {
         const a = t * 1.3 + (i * TAU) / 3;
-        const near = Math.sin(a) >= 0;
+        const x = 50 + Math.cos(a) * (o.view === "side" ? 40 : 45),
+          y = 62 + Math.sin(a) * 11;
+        const near = Math.sin(a) >= 0 && !(face && fishOver(face, x, y, 1.6));
         put(
           "fish",
           near ? "front" : "back",
-          50 + Math.cos(a) * (o.view === "side" ? 40 : 45),
-          62 + Math.sin(a) * 11,
+          x,
+          y,
           near ? 1.6 : 1.2,
           -Math.sin(a) >= 0 ? Math.PI : 0,
           near ? 1 : 0.75,
@@ -287,7 +321,9 @@ export function mythicSprites(
         34,
         1,
         0,
-        0.75 + 0.2 * Math.sin(t * 1.7),
+        // Brighter as its bloom opens (its signature).
+        (0.75 + 0.2 * Math.sin(t * 1.7)) *
+          (o.trick === "bloom" ? 1 + 0.5 * hump(o.trickP ?? 0) : 1),
         lightAccent(skin),
       );
       break;
@@ -350,6 +386,18 @@ export function mythicSprites(
       break;
     }
   }
+
+  // ---- its signature move ----
+  if (isSignature(o.trick ?? null) && o.trick === m.signature)
+    signatureSprites(
+      skin,
+      m.signature,
+      o.trickP ?? 0,
+      t,
+      o.view,
+      [px, py],
+      put,
+    );
   out.length = n;
   return out;
 }
