@@ -180,7 +180,11 @@ export function voidMane(p: FormPaint, view: PetView): FormPieces {
   return {
     quills: { over: shards },
     ...(far ? { accBack: { under: far } } : {}),
-    accFront: { over: near },
+    // From behind its horns go under its quills, with its head (only their
+    // tips rising past them); from the front, over its head.
+    ...(view === "back" || view === "back3q"
+      ? { head: { over: near } }
+      : { accFront: { over: near } }),
     accTop: { over: moon(p, VOID_MOON[view]) },
   };
 }
