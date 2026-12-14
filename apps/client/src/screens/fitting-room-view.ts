@@ -795,7 +795,11 @@ function stageMarkup(view: FitView, d: FitData) {
   // A Mythical also shows its Stage III ultimate.
   const mythicShown =
     !!outfit.skin &&
-    CHAMPION_SKIN_BY_ID[outfit.skin.skin]?.rarity === "mythical";
+    // A Legendary shows the
+    // champion's own motif its ultimate summons, too.
+    ["mythical", "legendary"].includes(
+      CHAMPION_SKIN_BY_ID[outfit.skin.skin]?.rarity ?? "",
+    );
   const animations =
     !frameView && !d.low
       ? `${button(t("fighters.slot.entrance"), { size: "s", icon: "enter", attrs: { "data-fit-play": "entrance", "aria-pressed": String(view.action === "entrance"), title: t("fighters.slot.entrance") } })}${button(t("fighters.slot.victory"), { size: "s", icon: "sparkle", attrs: { "data-fit-play": "victory", "aria-pressed": String(view.action === "victory"), title: t("fighters.slot.victory") } })}${mythicShown ? button(t("fighters.when.ultimate"), { size: "s", icon: "battle", attrs: { "data-fit-play": "ultimate", "aria-pressed": String(view.action === "ultimate"), title: t("fighters.play.ultimateTitle") } }) : ""}`
