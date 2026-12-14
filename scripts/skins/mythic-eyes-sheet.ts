@@ -3,7 +3,7 @@
 // Awakening stage, with the fighter at battle size beside them.
 //
 //   npx tsx scripts/skins/mythic-eyes-sheet.ts compare <set> <out.png> [champions]
-//   npx tsx scripts/skins/mythic-eyes-sheet.ts detail <set> <finish[+finish]> <out.png> [champions]
+//   npx tsx scripts/skins/mythic-eyes-sheet.ts detail <set> <ring|edge|lower|none> <out.png> [champions]
 //
 // <set> is void or goldmend. `compare` puts every finish of the set in rows
 // (Now first) for a few champions; `detail` shows one finish on each
@@ -13,31 +13,19 @@ import type { CharacterId } from "@arena/shared";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { creatureSvg } from "../../apps/client/src/creature-design";
 import {
-  setMythicEyeFinish,
-  type EyeFinish,
+  setRimVariant,
+  type RimVariant,
 } from "../../apps/client/src/skins/mythic-eyes";
 
 type Set = "void" | "goldmend";
-const FINISHES: Record<Set, { id: EyeFinish[]; label: string }[]> = {
-  void: [
-    { id: [], label: "Now (no finish)" },
-    { id: ["rune-lit"], label: "A · Rune-lit iris" },
-    { id: ["knight-liner"], label: "B · Knight's liner" },
-    { id: ["void-star"], label: "C · Void star pupil" },
-    { id: ["lit-rim"], label: "A+ · Rune rim (own iris)" },
-    { id: ["two-tone"], label: "Two-tone · own → rune" },
-  ],
-  goldmend: [
-    { id: [], label: "Now (no finish)" },
-    { id: ["gilt-iris"], label: "A · Gilt iris" },
-    { id: ["gold-lashes"], label: "B · Gold lashes" },
-    { id: ["halo-glint"], label: "C · Halo glint" },
-    { id: ["lit-rim"], label: "A+ · Gold rim (own iris)" },
-    { id: ["lit-rim-slim"], label: "A+ slim · thin gold rim" },
-    { id: ["two-tone"], label: "Two-tone · own → gold (slim rim)" },
-  ],
-};
-const SAMPLE = "voltkit,terradon,mystowl,duskveil,sunbara,wombolder";
+const ROWS: { id: RimVariant; label: string }[] = [
+  { id: "off", label: "Now (no finish)" },
+  { id: "ring", label: "Pick as built (lit ring)" },
+  { id: "edge", label: "R1 · glowing iris edge" },
+  { id: "lower", label: "R2 · lower arc of light" },
+  { id: "none", label: "R3 · no rim" },
+];
+const SAMPLE = "voltkit,terradon,pangrove,mystowl,duskveil,wombolder";
 const ALL = [
   ...new Set(CHAMPION_SKINS.map((s) => s.champion)),
 ] as CharacterId[];
@@ -66,21 +54,21 @@ if (mode === "compare") {
   const [out, list = SAMPLE] = rest;
   const ids = list.split(",") as CharacterId[];
   html += `<div class="row head"><div class="lab"></div>${ids.map((id) => `<div class="h2">${id} · I</div><div class="h2">${id} · III</div><div class="h3">battle</div>`).join("")}</div>`;
-  for (const f of FINISHES[set]) {
-    setMythicEyeFinish(set, f.id);
+  for (const f of ROWS) {
+    setRimVariant(f.id);
     html += `<div class="row"><div class="lab">${f.label}</div>${ids.map((id) => close(id, "down", 1) + close(id, "down", 3) + battle(id, "down", 3)).join("")}</div>`;
   }
   // Battle size at 2× (a phone's pixels): Stage I and III, front and side.
   html += `<div class="title">Battle size at 2×: Stage I front, side · Stage III front, side</div>`;
-  for (const f of FINISHES[set]) {
-    setMythicEyeFinish(set, f.id);
+  for (const f of ROWS) {
+    setRimVariant(f.id);
     html += `<div class="row"><div class="lab">${f.label}</div>${ids.map((id) => `<div class="st">${[1, 3].map((st) => ["down", "left"].map((d) => battle(id, d, st).replace('class="b"', 'class="b2"')).join("")).join("")}</div>`).join("")}</div>`;
   }
   await shoot(out);
 } else {
   const [finish, out, list = SAMPLE] = rest;
   const ids = (list === "all" ? ALL : list.split(",")) as CharacterId[];
-  setMythicEyeFinish(set, finish.split("+") as EyeFinish[]);
+  setRimVariant(finish as RimVariant);
   const label = finish;
   html += `<div class="title">${set} · ${label} · close-ups front, side, behind at Stage I, II, III; battle size at the end</div>`;
   for (const id of ids) {

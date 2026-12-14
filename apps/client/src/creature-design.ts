@@ -502,35 +502,24 @@ export function creatureLayers(
   };
   // A Mythical's eyes: its set's iris and finish (skins/mythic-eyes.ts).
   const eyeInk = mythicEyeInk(id, art, look?.stage ?? 1);
-  /** An open eye in its Mythical finish, if one is worn. */
-  const finished = (
-    open: string,
+  /** A Mythical's finish over one open eye ("" when none is worn). */
+  const finish = (
     x: number,
     y: number,
     w: number,
     h: number,
     shape: EyeStyle | "glow",
-  ) => {
-    if (!eyeInk) return open;
-    const f = eyeFinish(
-      { x, y, w, h, toNose: toNose(x), profile, style: shape },
-      eyeInk,
-    );
-    return f.under + open + f.over;
-  };
+  ) =>
+    eyeFinish({ x, y, w, h, toNose: toNose(x), profile, style: shape }, eyeInk);
   const eye = (x: number, ring = p.glow, w0 = 9, h0 = 11) => {
     const w = w0 * 1.3,
       h = h0 * 1.22,
       y = 93;
     if (mood !== "normal" && mood !== "focus") return moodEye(x, w, h);
-    const open = styledEye(x, y, w, h, eyeInk?.iris ?? ring);
-    return finished(
-      mood === "focus" ? open + brow(x, w, h) : open,
-      x,
-      y,
-      w,
-      h,
-      style,
+    const open = styledEye(x, y, w, h, ring);
+    return (
+      (mood === "focus" ? open + brow(x, w, h) : open) +
+      finish(x, y, w, h, style)
     );
   };
   const frontEyes = (ring = p.glow, w = 9, h = 11) =>
@@ -650,14 +639,7 @@ export function creatureLayers(
     if (mood !== "normal" && mood !== "focus")
       return halo(12, 0.55) + moodEye(x, 8, 9, p.glow);
     const lid = `${path(`M${x - 9} 94Q${x} 85 ${x + 9} 94L${x + 9} 84H${x - 9}Z`, p.accent, ' stroke="none"')}${stroke(`M${x - 8.5} 93.5Q${x} 86 ${x + 8.5} 93.5`, p.glow, 1.4)}`;
-    return finished(
-      `${halo(13, 0.75)}${e(x, 94, 7.5, 8.5, p.glow)}${e(x - 2.5, 93, 3, 2.6, "#ffffff")}${lid}${mood === "focus" ? brow(x, 7.5, 9.5, p.glow) : ""}`,
-      x,
-      94,
-      7.5,
-      8.5,
-      "glow",
-    );
+    return `${halo(13, 0.75)}${e(x, 94, 7.5, 8.5, p.glow)}${e(x - 2.5, 93, 3, 2.6, "#ffffff")}${lid}${mood === "focus" ? brow(x, 7.5, 9.5, p.glow) : ""}${finish(x, 94, 7.5, 8.5, "glow")}`;
   };
   // Per-creature anatomy (evolved forms). Each block only replaces the parts
   // that make the creature distinct.
@@ -849,14 +831,7 @@ export function creatureLayers(
       if (mood !== "normal" && mood !== "focus")
         return `<circle cx="${x}" cy="93" r="12" fill="${shine}" stroke="none" opacity=".55"/>${moodEye(x, 8, 9, p.glow)}`;
       const squint = mood === "focus";
-      return finished(
-        `<circle cx="${x}" cy="93" r="14" fill="${shine}" stroke="none" opacity=".7"/>${e(x, squint ? 95 : 93, 7.5, squint ? 6 : 9.5, p.glow)}${e(x - 2.5, squint ? 93 : 89.5, 3, squint ? 2 : 3.4, "#ffffff")}${squint ? brow(x, 7.5, 9.5, p.glow) : ""}`,
-        x,
-        93,
-        7.5,
-        9.5,
-        "glow",
-      );
+      return `<circle cx="${x}" cy="93" r="14" fill="${shine}" stroke="none" opacity=".7"/>${e(x, squint ? 95 : 93, 7.5, squint ? 6 : 9.5, p.glow)}${e(x - 2.5, squint ? 93 : 89.5, 3, squint ? 2 : 3.4, "#ffffff")}${squint ? brow(x, 7.5, 9.5, p.glow) : ""}${finish(x, 93, 7.5, 9.5, "glow")}`;
     };
     layers.eyes =
       glowEye(85) +
@@ -1250,7 +1225,7 @@ export function creatureLayers(
       prefix,
       mood,
       eye,
-      glowEye: (open, x, y) => finished(open, x, y, 7.5, 9.5, "glow"),
+      eyeFinish: (x, y) => finish(x, y, 7.5, 9.5, "glow"),
       expression: moodEye,
       solid: art?.solid,
       skin: look?.skin,
