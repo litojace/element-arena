@@ -489,6 +489,12 @@ const inkMark = (k: HeadCtx["k"]) => (x: number, y: number) =>
     0.8,
   );
 
+/**
+ * Astrabun's halo sits between its tall ears: a ring as wide as the head
+ * crossed both ears and read as pasted on (lead's review, 14 Dec).
+ */
+const ASTRABUN_HALO = 12;
+
 const HEADS: Record<CharacterId, HeadDesign> = {
   voltkit: goggles,
   cindrake: flameFeathers,
@@ -505,7 +511,10 @@ const HEADS: Record<CharacterId, HeadDesign> = {
   halcyra: goldVisor,
   sunbara: gildedYuzu,
   // Its moon mark is anatomy: kept, with a halo of crescents.
-  astrabun: (h) => ({ flame: own(h), ...halo(h, moonMark(h.k)) }),
+  astrabun: (h) => ({
+    flame: own(h),
+    ...halo(h, moonMark(h.k), ASTRABUN_HALO),
+  }),
   // Its pebble is anatomy: kept, with a halo of gold pebbles.
   wombolder: (h) => ({ flame: own(h), ...halo(h, pebbleMark(h.k)) }),
   shadopus: (h) => halo(h, inkMark(h.k)),
