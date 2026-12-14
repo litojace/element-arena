@@ -1666,7 +1666,6 @@ export class FighterRig {
           celebrating: state === "victory" && this.fxState !== "victory",
           knockedOut: state === "defeat" && this.fxState !== "defeat",
           ultimate: skill === 3 && this.lastProgress < 0.3 && progress >= 0.3,
-          cast: skill >= 0 && skill < 3 && this.lastProgress < 0.3 && progress >= 0.3,
           ambient: pose.ambient !== false,
           mount,
           facing: dir,

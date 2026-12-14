@@ -110,8 +110,6 @@ export interface FxContext {
   knockedOut: boolean;
   /** An ultimate just went off. */
   ultimate: boolean;
-  /** PROTOTYPE: a skill (1–3) just went off (docs/skins/legendary-fx-proposal). */
-  cast?: boolean;
   /** Extra ambient particles are within the on-screen budget; ornaments always draw. */
   ambient: boolean;
   /** Height/width of the ground plane (the fighter's shadow and auras). */

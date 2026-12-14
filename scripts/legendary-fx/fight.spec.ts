@@ -29,7 +29,10 @@ const GRAPHICS = process.env.GRAPHICS ?? "high";
 const REDUCED = process.env.MOTION === "reduced";
 const STAGE = Number(process.env.STAGE) || 3;
 const FPS = 30;
-const VIEW = { width: 844, height: 390 };
+const VIEW = {
+  width: Number(process.env.WIDTH) || 844,
+  height: Number(process.env.HEIGHT) || 390,
+};
 /** Beats of the clip, in seconds: what the fighter does from then on. */
 const BEATS = [
   { at: 0, name: "idle" },
@@ -191,32 +194,35 @@ for (const look of LOOKS)
     // The camera follows the dummy; the skinned fighter stands at the same
     // spot on screen in every clip. At 2× device pixels the 1688×780 frame
     // is cut to a 560×420 box round it, then shown at 840×630 (3× CSS).
-    const crop = "crop=560:420:380:270,scale=840:630:flags=lanczos";
-    ff(
-      "-framerate",
-      String(FPS),
-      "-i",
-      join(dir, "%04d.png"),
-      "-vf",
-      crop,
-      ...enc,
-      join(OUT, `${look}-zoom.mp4`),
-    );
-    const picks = STRIP_AT.map((s) =>
-      join(dir, `${String(at(s)).padStart(4, "0")}.png`),
-    );
-    execFileSync("convert", [
-      ...picks.flatMap((p) => [
-        "(",
-        p,
-        "-crop",
-        "560x420+380+270",
-        "+repage",
-        ")",
-      ]),
-      "+append",
-      join(OUT, `${look}-strip.png`),
-    ]);
+    // The zoomed box was placed for 844×390; other sizes keep the screen.
+    if (VIEW.width === 844 && VIEW.height === 390) {
+      const crop = "crop=560:420:380:270,scale=840:630:flags=lanczos";
+      ff(
+        "-framerate",
+        String(FPS),
+        "-i",
+        join(dir, "%04d.png"),
+        "-vf",
+        crop,
+        ...enc,
+        join(OUT, `${look}-zoom.mp4`),
+      );
+      const picks = STRIP_AT.map((s) =>
+        join(dir, `${String(at(s)).padStart(4, "0")}.png`),
+      );
+      execFileSync("convert", [
+        ...picks.flatMap((p) => [
+          "(",
+          p,
+          "-crop",
+          "560x420+380+270",
+          "+repage",
+          ")",
+        ]),
+        "+append",
+        join(OUT, `${look}-strip.png`),
+      ]);
+    }
     writeFileSync(
       join(OUT, `${look}.json`),
       JSON.stringify({

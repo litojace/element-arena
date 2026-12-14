@@ -5,7 +5,7 @@ import { fxGroundY } from "./fx-ground";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import { groundHalfRing } from "./ground-arc";
 import { auraTurn } from "./aura-turn";
-import { castFlourish, legendTouchOf } from "./legend-touch";
+import { drawLegendProp } from "./legend-props";
 
 /**
  * Signature effects for the Legendary skins: each Nova Vanguard suit and
@@ -3051,6 +3051,9 @@ export const EPIC_SIGNATURES: Record<string, Signature> = Object.fromEntries(
 
 /** How long a champion's own motif stays out once summoned. */
 const FLOURISH_MS = 1900;
+/** PROTOTYPE: how long after an ultimate goes off its motif comes out (the
+ * ultimate moment's flash is 180–220 ms; a caster's own burst a little more). */
+const ULT_MOTIF_DELAY_MS = 350;
 /** When each fighter's motif was last summoned (ultimate, landing, win). */
 const FLOURISHES = new WeakMap<object, number>();
 const isPirate = (skin: string) => skin.endsWith("-sky-pirates");
@@ -3434,7 +3437,10 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
   // The motif answers the ultimate; Nova also shows it on landing and win
   // (Sky Pirates, Hồn Việt, Stars & Stripes and Sun Dynasty have moments
   // of their own there).
-  if (ctx.ultimate || (!pirate && !vn && !us && !sunCourt && !heritage && (ctx.greeting || ctx.celebrating))) FLOURISHES.set(ctx.g, ctx.now);
+  // PROTOTYPE (docs/skins/legendary-fx-proposal): on an ultimate the motif
+  // comes out once the ultimate's own flash has passed, so it is seen.
+  if (ctx.ultimate) FLOURISHES.set(ctx.g, ctx.now + ULT_MOTIF_DELAY_MS);
+  else if (!pirate && !vn && !us && !sunCourt && !heritage && (ctx.greeting || ctx.celebrating)) FLOURISHES.set(ctx.g, ctx.now);
   if (heritage && (ctx.greeting || ctx.celebrating)) {
     // A heritage set's own landing or victory, drawn over the next frames.
     let m = HERITAGE_MOMENTS.get(ctx.g);
@@ -3499,10 +3505,6 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
       ctx.emit({ x: ctx.x, y: ctx.headY + 6 * sc, vx: Math.cos(a) * 130, vy: Math.sin(a) * 160, life: 1.1, size: 2.8 * sc, color: 0xfff3c4, to: sig.c, shape: "star", glow: true, behind: true, drag: 2.2, fadeIn: 0.1, grow: 0.5 });
     }
   }
-  // PROTOTYPE (docs/skins/legendary-fx-proposal): a skill's cast throws the
-  // collection's own particles out of the fighter's front.
-  const touch = ctx.cast ? legendTouchOf(skin) : undefined;
-  if (touch) castFlourish(ctx, touch, [sig.c, sig.h]);
   if (ctx.ultimate) {
     // One burst in the motif's own shape, plus a ring on the ground.
     const n = ctx.ambient ? 11 : 6;
@@ -3564,6 +3566,8 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
   else if (us) starsSuit(frame);
   else if (sunCourt) sunSuit(frame);
   else novaSuit(frame);
+  // PROTOTYPE (docs/skins/legendary-fx-proposal): a living prop.
+  drawLegendProp(ctx, skin);
   // The champion's own motif, summoned: it pops in with a little overshoot
   // as it fades up, holds, then eases back as it fades out.
   if (since >= 0 && since < FLOURISH_MS) {
