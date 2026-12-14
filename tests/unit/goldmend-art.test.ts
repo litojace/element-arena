@@ -13,9 +13,9 @@ import { goldmendStageSvg } from "../../apps/client/src/skins/modern-goldmend";
 import { HEAD } from "../../apps/client/src/skins/skin-art";
 import { partLayout } from "../../apps/client/src/animation/assets";
 import {
-  goldmendParts,
-  backKind,
-} from "../../apps/client/src/skins/goldmend-backs";
+  GOLDMEND_CONCEPTS,
+  conceptFor,
+} from "../../apps/client/src/skins/goldmend-concepts";
 import { svgReach } from "./svg-reach";
 import { creatureParts } from "../../apps/client/src/creature-design";
 import { profilePartOrder } from "../../apps/client/src/creature-profile";
@@ -74,7 +74,7 @@ describe("Goldmend art", () => {
 
   // The rig draws each part from its crop box: a piece past it is cut off
   // in play (the first wings ran to x -37..239; the box is 12..188).
-  it.each(IDS)("keeps %s's wings inside the rig's crops", (id) => {
+  it.each(IDS)("keeps %s's stage pieces inside the rig's crops", (id) => {
     for (const dir of VIEWS)
       for (const stage of [1, 2, 3])
         for (const [part, svg] of goldmendStageSvg(
@@ -110,56 +110,78 @@ describe("Goldmend art", () => {
         }
   });
 
-  // CLAUDE.md, "Layer each piece by where it really is in each view" (owner,
-  // 12 Dec: the back view drew the wings behind the head and body). From the
-  // front the wings are behind the body; from behind, in front of the body
-  // and the head (their roots over the shoulders); in profile the near wing
-  // in front of the body, the far one behind it.
-  it.each(IDS)("layers %s's wings where they really are in each view", (id) => {
-    const order = (dir: (typeof VIEWS)[number]) =>
-      dir === "down" ? creatureParts : profilePartOrder(dir, id);
-    // A bare back wears wings from Stage II; a shell or own wings only gain
-    // their extra pair at Stage III (goldmend-backs.ts).
-    const winged = backKind(id) === "angel" ? [2, 3] : [3];
-    for (const dir of VIEWS)
-      for (const stage of [2, 3]) {
-        const pieces = goldmendStageSvg(id, stage, dir, HEAD[id][dir]).filter(
-          ([, svg]) => svg.includes("data-wing="),
-        );
-        if (!winged.includes(stage)) {
-          expect(pieces, `${id} ${dir} ${stage}: no extra wings`).toEqual([]);
-          continue;
-        }
-        expect(pieces.length, `${id} ${dir} ${stage}`).toBeGreaterThan(0);
-        const o = order(dir);
-        for (const [part, svg] of pieces) {
-          const which = /data-wing="(\w+)"/.exec(svg)![1];
-          const at = o.indexOf(part),
-            body = o.indexOf("body"),
-            head = o.indexOf("head");
-          const where = `${id} ${dir} ${stage} ${which} wing on ${part}`;
-          if (dir === "down") expect(at, where).toBeLessThan(body);
-          else if (dir === "up") {
-            expect(at, where).toBeGreaterThan(body);
-            expect(at, where).toBeGreaterThan(head);
-          } else if (which === "near") {
-            // Over the back (on the body, after its own art), but under the
-            // near arm, its hand and what it holds (owner, 14 Dec: "đặt tay
-            // phía trên lớp layer của cánh mới đúng chứ").
-            expect(at, where).toBeGreaterThanOrEqual(body);
-            expect(at, `${where}: under the near arm`).toBeLessThan(
-              o.indexOf("armR"),
-            );
-          } else expect(at, where).toBeLessThan(body);
-        }
+  // Owner, 14 Dec: no angel wings glued on every champion, and a champion's
+  // own wings, shell or back are never taken off: they are restyled
+  // (goldmend-concepts.ts). So no part a champion draws as itself is empty
+  // in its Goldmend, at any stage, and nothing draws the old angel wings.
+  it.each(IDS)("keeps %s's own wings and back, and adds no wings", (id) => {
+    for (const dir of VIEWS) {
+      const own = creatureLayers(id, dir).layers;
+      for (const stage of [1, 2, 3]) {
+        const { layers } = creatureLayers(id, dir, "normal", {
+          skin: `${id}-goldmend`,
+          stage,
+        });
+        const all = Object.values(layers).join("");
+        expect(all, `${id} ${dir} ${stage}`).not.toContain("data-wing=");
+        for (const part of ["wings", "tail", "backpiece"] as CreaturePart[])
+          if (own[part])
+            expect(layers[part], `${id} ${dir} ${stage} ${part}`).not.toBe("");
       }
+    }
   });
 
-  // A champion's own back, wings or arms are replaced by a new piece, never
-  // its old outline repainted (owner, 14 Dec: "Chữ m ko thay đổi hẳn bộ phận
-  // của tướng à?"), or taken off for angel wings: from Stage II the part
-  // holds only the Goldmend piece, in Goldmend paints, none of its own art.
-  it("replaces a champion's own parts with new Goldmend pieces", () => {
+  // What a Goldmend draws of its angel, from one side: the restyle steps
+  // (`data-gm`) and the pieces in place of a limb, a piece seen from behind
+  // under the name of the piece it is from the front (Halcyra's arms aren't
+  // drawn from behind: its folded wings take its wing-arms' place).
+  const SAME_FROM_BEHIND: Record<string, string> = {
+    "folded-wing-arms": "wing-arm",
+  };
+  const shows = (
+    id: CharacterId,
+    dir: (typeof VIEWS)[number],
+    stage: number,
+  ) => {
+    const { layers } = creatureLayers(id, dir, "normal", {
+      skin: `${id}-goldmend`,
+      stage,
+    });
+    const all = Object.values(layers).join("");
+    return new Set(
+      [
+        ...all.matchAll(/data-gm="([\w-]+)"/g),
+        ...all.matchAll(/data-goldmend-piece="([\w-]+)"/g),
+      ].map(([, k]) => SAME_FROM_BEHIND[k] ?? k),
+    );
+  };
+
+  // Owner, 14 Dec: "chú ý kỹ view phía sau lưng để ko bị mất chi tiết hoặc
+  // bộ phận nha, so sánh view trước và sau". Every step of a champion's angel
+  // drawn from the front is drawn from behind and from the side too (the
+  // first draft lost Halcyra's wings from behind, and drew Pangrove's olive
+  // sprig off its tail there).
+  it.each(Object.keys(GOLDMEND_CONCEPTS) as CharacterId[])(
+    "draws %s's angel from behind and the side as from the front",
+    (id) => {
+      for (const stage of [2, 3]) {
+        const front = [...shows(id, "down", stage)].sort();
+        expect(front.length, `${id} ${stage}: its angel shows`).toBeGreaterThan(
+          0,
+        );
+        for (const dir of ["up", "left", "right"] as const)
+          expect(
+            [...shows(id, dir, stage)].sort(),
+            `${id} ${dir} ${stage}`,
+          ).toEqual(front);
+      }
+    },
+  );
+
+  // A wing-limb is replaced by its Goldmend piece from Stage II (Halcyra's
+  // wing-arms, Glacelle's flaps): the part holds only the piece, in
+  // Goldmend paints, none of its own art.
+  it("puts Goldmend pieces in place of wing-limbs", () => {
     const PAINTS = new Set([
       "#fbfaf6",
       "#f1e6c8",
@@ -172,7 +194,7 @@ describe("Goldmend art", () => {
     for (const id of IDS)
       for (const dir of VIEWS)
         for (const [part, swap] of Object.entries(
-          goldmendParts(id, dir === "up"),
+          conceptFor(id, dir === "up").swap,
         ))
           for (const stage of [1, 2, 3]) {
             const { layers } = creatureLayers(id, dir, "normal", {
@@ -188,12 +210,8 @@ describe("Goldmend art", () => {
               expect(own, where).not.toContain("data-goldmend-piece");
               continue;
             }
-            if (swap === "remove") {
-              expect(own, where).toBe("");
-              continue;
-            }
             if (!own) continue; // A part this view doesn't draw.
-            for (const piece of swap)
+            for (const piece of swap ?? [])
               expect(own, where).toContain(`data-goldmend-piece="${piece}"`);
             expect(own, `${where}: none of its own gradients`).not.toMatch(
               /fill="url\(#/,

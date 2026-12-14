@@ -12,7 +12,6 @@
  * Frames are stepped as in mythic-fx.spec.ts (requestAnimationFrame and
  * performance.now taken over): exactly 1/30 s of game time each. Options:
  * STAGES=1,2,3; SECONDS (default 2) for each stage's clip; ZOOM (default 2);
- * STYLE=A..F, a Goldmend wing style (goldmend-wing-styles.ts).
  */
 import { test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
@@ -26,8 +25,6 @@ const STAGES = (process.env.STAGES ?? "1,2,3").split(",").map(Number);
 const SECONDS = Number(process.env.SECONDS) || 2;
 const ZOOM = Number(process.env.ZOOM) || 2;
 const OUT = resolve(process.env.OUT ?? "mythic-views");
-/** A Goldmend wing style to draw (goldmend-wing-styles.ts), for comparing them. */
-const STYLE = process.env.STYLE ?? "";
 const FPS = 30;
 const FFMPEG = process.env.FFMPEG ?? "ffmpeg";
 /** Front, side, behind: the angles the rig turns to (x across, y toward the camera). */
@@ -85,7 +82,7 @@ test("mythic rig views", async ({ browser }) => {
     const champion = skin.split("-")[0];
     for (const stage of STAGES) {
       await page.evaluate(
-        async ({ root, skin, champion, stage, views, zoom, style }) => {
+        async ({ root, skin, champion, stage, views, zoom }) => {
           const w = window as any;
           w.__fxAuto();
           w.__views?.destroy(true);
@@ -106,12 +103,6 @@ test("mythic rig views", async ({ browser }) => {
               rarity: "mythical",
               description: "",
             };
-          if (style)
-            (
-              await import(
-                `/@fs${root}/apps/client/src/skins/goldmend-wing-styles.ts`
-              )
-            ).selectWingStyle(style);
           const Phaser = (await import("/@id/phaser")).default;
           const { rigAssets } = await import(
             `/@fs${root}/apps/client/src/animation/assets.ts`
@@ -182,7 +173,6 @@ test("mythic rig views", async ({ browser }) => {
           stage,
           views: VIEWS,
           zoom: ZOOM,
-          style: STYLE,
         },
       );
       await page.waitForTimeout(1500);

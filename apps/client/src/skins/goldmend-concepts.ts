@@ -1,0 +1,81 @@
+import type { CharacterId } from "@arena/shared";
+import type { CreaturePart } from "../creature-design";
+import type { GoldmendPiece } from "./goldmend-pieces";
+import type { RestyleKind } from "./goldmend-restyle";
+
+/**
+ * Each Goldmend's own angel (owner, 14 Dec: "suy nghĩ kĩ tính cách và đặc
+ * điểm riêng của từng nhân vật mà thiết kế phong cách thiên thần riêng cho
+ * từng tướng"): never one pair of angel wings for all, never wings glued on
+ * a champion that has none, never a champion's own wings, shell or back
+ * piece taken off. A champion with wings keeps them, restyled; one with a
+ * shell or a thing on its back has its angel made of that thing. The brief
+ * behind each: docs/goldmend/PROPOSAL.md, "Each champion's angel".
+ *
+ * From Stage II, by rig part:
+ *  - `swap`: new Goldmend pieces in place of a limb that is a wing (Halcyra's
+ *    wing-arms, Glacelle's fins as feather flaps: the owner liked both);
+ *  - `restyle`: steps on the part's own marked shapes (goldmend-restyle.ts),
+ *    each knowing what it adds at Stage II and at Stage III.
+ * `back` overrides a part from behind, where it is drawn differently.
+ */
+export interface GoldmendConcept {
+  swap?: Partial<Record<CreaturePart, readonly GoldmendPiece[]>>;
+  restyle?: Partial<Record<CreaturePart, readonly RestyleKind[]>>;
+  back?: Partial<Record<CreaturePart, readonly RestyleKind[]>>;
+}
+
+export const GOLDMEND_CONCEPTS: Partial<Record<CharacterId, GoldmendConcept>> =
+  {
+    // The porch-light seraph: its own luna-moth wings rimmed in gold, their
+    // eye-spots gilded eyes that light at III.
+    lumoth: { restyle: { wings: ["gild-lobes", "gild-spots"] } },
+    // The oracle: its own cloak wings rimmed in gold, a constellation of gold
+    // stars on each, joined at III.
+    mystowl: { restyle: { wings: ["gild-lobes", "constellation"] } },
+    // The snow angel: its fins as feathered flaps (owner: "thích cái cánh mà
+    // m thay 2 cái vây 1 bên"), nothing more.
+    glacelle: { swap: { armL: ["feather-flap"], armR: ["feather-flap"] } },
+    // The herald: its drooping wing-arms (owner: "đôi cánh rũ xuống ... khá
+    // đẹp"), and from behind, its folded wings the same wing-arms.
+    halcyra: {
+      swap: { armL: ["wing-arm"], armR: ["wing-arm"] },
+      back: { wings: ["folded-wing-arms"] },
+    },
+    // The sleeping guardian: its shell's scutes mended in gold, a rose
+    // window in the shell at III.
+    terradon: {
+      restyle: { wings: ["gild-lobes", "gild-seams", "rose-window"] },
+    },
+    // The stone rolled away: its boulder's cracks mended in gold, a gold sun
+    // inlaid in it at III.
+    wombolder: { restyle: { wings: ["gild-seams", "sun-stone"] } },
+    // The olive branch: its leaf scales edged and ribbed in gold, on its
+    // cap, chest, mantle and tail alike (so its back reads as its front),
+    // an olive sprig at the tail's tip at III.
+    pangrove: {
+      restyle: {
+        head: ["gild-scales"],
+        body: ["gild-scales"],
+        wings: ["gild-scales"],
+        tail: ["gild-scales", "olives"],
+      },
+      // From behind its tail curls up inside the mantle's layer.
+      back: { wings: ["gild-scales", "olives"] },
+    },
+    // The lily garden: its moss garden's blooms white lilies, tall lilies
+    // rising from it at III.
+    mossloth: { restyle: { wings: ["lily-blooms", "lily-stems"] } },
+    // Not redesigned yet (second batch): Auralynx keeps its ring of feathers
+    // from the first proposal until then.
+    auralynx: { swap: { wings: ["feather-ring"] } },
+  };
+
+/** A champion's concept for a part in a view. */
+export function conceptFor(id: CharacterId, back: boolean) {
+  const c = GOLDMEND_CONCEPTS[id] ?? {};
+  return {
+    swap: c.swap ?? {},
+    restyle: { ...c.restyle, ...(back ? c.back : {}) },
+  };
+}

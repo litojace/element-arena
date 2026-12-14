@@ -1,0 +1,318 @@
+import {
+  drawBesideMark,
+  findMarks,
+  markGroup,
+  restyleMarks,
+  type Marked,
+} from "../art-marks";
+import { GLAZE } from "./goldmend-look";
+import { r1 } from "./goldmend-kit";
+import { INK, P, boxOf, path, rim, type Box } from "./goldmend-piece-kit";
+import { wingArm } from "./goldmend-pieces-limbs";
+import { svgPoints } from "./svg-points";
+import {
+  goldStar,
+  lily,
+  lilyStem,
+  oliveSprig,
+  roseWindow,
+  sunStone,
+} from "./goldmend-emblems";
+import type { Kit } from "./modern-designs";
+
+/**
+ * A Goldmend restyles the champion's own wings, shell, scales and blooms,
+ * found by their marks (art-marks.ts), in the place and outline they have in
+ * each view (owner, 14 Dec: keep each champion's own wings and back, never
+ * one pair of angel wings for all; docs/goldmend/PROPOSAL.md). Each restyle
+ * is a step one or more champions use (goldmend-concepts.ts): from Stage II
+ * the gilding, at Stage III the emblem of its own angel.
+ */
+export interface RestyleCtx {
+  k: Kit;
+  stage: number;
+  light: string;
+  hot: string;
+  /** Unique per drawing, for clip ids. */
+  id: string;
+}
+export type Restyle = (layer: string, c: RestyleCtx) => string;
+/** The steps (`RESTYLES`), by name. */
+export type RestyleKind =
+  | "gild-lobes"
+  | "gild-seams"
+  | "gild-spots"
+  | "gild-scales"
+  | "lily-blooms"
+  | "constellation"
+  | "rose-window"
+  | "sun-stone"
+  | "olives"
+  | "lily-stems"
+  | "folded-wing-arms";
+
+/** A shape's own transform (a scale turned on its spot), for what's drawn over it. */
+const transformOf = (svg: string) => / transform="([^"]*)"/.exec(svg)?.[1];
+/**
+ * What a step adds, tagged with the step (`data-gm`), so a test can tell
+ * which steps a view draws (tests/unit/goldmend-art.test.ts: what the front
+ * shows, the back shows too).
+ */
+const tag = (kind: RestyleKind, art: string) =>
+  art ? `<g data-gm="${kind}">${art}</g>` : "";
+const over = (m: Marked, art: string, kind: RestyleKind) => {
+  const t = transformOf(m.svg);
+  return m.svg + tag(kind, t ? `<g transform="${t}">${art}</g>` : art);
+};
+const boxOfShape = (m: Marked) => boxOf(svgPoints(m.svg));
+
+/** A gold rim along each lobe's outline: a wing's edge, a shell's or stone's rim. */
+const gildLobes: Restyle = (layer, c) =>
+  restyleMarks(layer, "lobe", (m) =>
+    over(m, rim(m.d ?? "", c.stage >= 3), "gild-lobes"),
+  );
+
+/** Each seam line mended in gold (a shell's scutes, a stone's cracks). */
+const gildSeams: Restyle = (layer) =>
+  restyleMarks(layer, "seam", (m) =>
+    over(
+      m,
+      path(m.d ?? "", "none", INK, 4) +
+        path(m.d ?? "", "none", GLAZE.gilt, 2.4) +
+        path(m.d ?? "", "none", GLAZE.white, 0.6, ' opacity=".7"'),
+      "gild-seams",
+    ),
+  );
+
+/**
+ * Each eye-spot ringed in gold (Lumoth's wings "have eyes": a seraph's
+ * wings full of eyes); at Stage III each eye lit with the element's light.
+ */
+const gildSpots: Restyle = (layer, c) => {
+  const lit: string[] = [];
+  const out = restyleMarks(layer, "spot", (m) => {
+    const e = m.ellipse;
+    if (!e) return m.svg;
+    const ring = (sw: number, color: string) =>
+      `<ellipse cx="${e.cx}" cy="${e.cy}" rx="${r1(e.rx + 0.8)}" ry="${r1(e.ry + 0.8)}" fill="none" stroke="${color}" stroke-width="${sw}"/>`;
+    // Lit over the eye's own iris and pupil, which follow its outer ring.
+    if (c.stage >= 3)
+      lit.push(
+        c.k.lume(
+          "pulse",
+          `<ellipse cx="${e.cx}" cy="${r1(e.cy + 1)}" rx="${r1(e.rx * 0.62)}" ry="${r1(e.ry * 0.66)}" fill="${c.light}" stroke="${GLAZE.giltDark}" stroke-width=".8"/>` +
+            `<ellipse cx="${e.cx}" cy="${r1(e.cy + 1)}" rx="${r1(e.rx * 0.3)}" ry="${r1(e.ry * 0.32)}" fill="${c.hot}" stroke="none"/>`,
+          3,
+          c.light,
+        ),
+      );
+    return over(m, ring(3.6, INK) + ring(2.2, GLAZE.gilt), "gild-spots");
+  });
+  return drawBesideMark(out, "spot", tag("gild-spots", lit.join("")));
+};
+
+/** Each leaf scale edged and ribbed in gold. */
+const gildScales: Restyle = (layer) =>
+  restyleMarks(layer, "scale", (m) => {
+    const [x, y, , h] = m.at ?? [];
+    const rib =
+      x === undefined
+        ? ""
+        : path(
+            `M${P(x, y - h * 0.7)}L${P(x, y + h * 0.75)}`,
+            "none",
+            GLAZE.gilt,
+            1.1,
+          );
+    return over(
+      m,
+      path(m.d ?? "", "none", GLAZE.gilt, 1.4, ' stroke-opacity=".95"') + rib,
+      "gild-scales",
+    );
+  });
+
+/** Each bloom a white lily (the herald's flower). */
+const lilyBlooms: Restyle = (layer, c) =>
+  restyleMarks(layer, "bloom", (m) => {
+    const [x, y, r] = m.at ?? [];
+    // Still marked: the Stage III stems rise from where the blooms are.
+    return x === undefined
+      ? m.svg
+      : markGroup(tag("lily-blooms", lily(x, y, r * 2.6, c.light)), "bloom", [
+          x,
+          y,
+          r,
+        ]);
+  });
+
+/**
+ * Mystowl's star-lined wings as a constellation: its stars in gold, and
+ * stars added inside each wing so the back reads as rich as the front; at
+ * Stage III the stars of each wing joined by a fine gold line.
+ */
+const NIGHT = "#2c2457";
+const constellation: Restyle = (layer, c) => {
+  const lobes = findMarks(layer, "lobe");
+  const own = findMarks(layer, "star").map((m) => m.at ?? []);
+  const out = restyleMarks(layer, "star", (m) => {
+    const [x, y, r] = m.at ?? [];
+    return x === undefined
+      ? m.svg
+      : tag("constellation", goldStar(x, y, r * 1.7));
+  });
+  const added = lobes.map((lobe, i) => {
+    const b = boxOfShape(lobe);
+    const inside = own.filter(
+      ([x, y]) => x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1,
+    );
+    const w = b.x1 - b.x0,
+      h = b.y1 - b.y0,
+      mid = (b.x0 + b.x1) / 2;
+    // Toward the wing's outer side, where its feathers are widest.
+    const outer = mid >= 100 ? 1 : -1;
+    const extra: number[][] = [
+      [mid + outer * w * 0.05, b.y0 + h * 0.3, 3.6],
+      [mid + outer * w * 0.18, b.y0 + h * 0.62, 3],
+    ].filter(
+      ([x, y]) => !inside.some(([sx, sy]) => Math.hypot(sx - x, sy - y) < 9),
+    );
+    const stars = [
+      ...inside.map(([x, y, r]) => [x, y, r * 1.7]),
+      ...extra,
+    ].sort((p, q) => p[1] - q[1]);
+    if (c.stage < 3)
+      return extra.map(([x, y, r]) => goldStar(x, y, r)).join("");
+    // Stage III: the wing lined with the night sky inside a porcelain
+    // border, its stars joined.
+    const d = lobe.d ?? "";
+    const clip = `${c.id}-sky${i}`;
+    const sky =
+      `<clipPath id="${clip}"><path d="${d}"/></clipPath>` +
+      `<g clip-path="url(#${clip})">${path(d, NIGHT, GLAZE.white, 9)}</g>` +
+      rim(d, true);
+    const joined =
+      stars.length > 1
+        ? path(
+            `M${stars.map(([x, y]) => P(x, y)).join("L")}`,
+            "none",
+            GLAZE.gilt,
+            1.3,
+          )
+        : "";
+    return sky + joined + stars.map(([x, y, r]) => goldStar(x, y, r)).join("");
+  });
+  return drawBesideMark(out, "lobe", tag("constellation", added.join("")));
+};
+
+/** A round emblem set in the middle of the lobe (a shell, a stone). */
+const centred =
+  (
+    kind: RestyleKind,
+    draw: (
+      cx: number,
+      cy: number,
+      r: number,
+      squash: number,
+      light: string,
+    ) => string,
+    size: number,
+    lift: number,
+  ): Restyle =>
+  (layer, c) => {
+    const lobe = findMarks(layer, "lobe")[0];
+    if (!lobe || c.stage < 3) return layer;
+    const b = boxOfShape(lobe);
+    const w = b.x1 - b.x0,
+      h = b.y1 - b.y0;
+    const squash = c.k.side ? 0.62 : 1;
+    const r = Math.min(w / squash, h) * size;
+    return drawBesideMark(
+      layer,
+      "lobe",
+      tag(kind, draw((b.x0 + b.x1) / 2, b.y0 + h * lift, r, squash, c.light)),
+    );
+  };
+
+/**
+ * An olive sprig at the tip of the tail: the scale highest and farthest out
+ * from the body (a scale high in the middle sits under the head from
+ * behind), where it shows from the front, the side and behind.
+ */
+const olives: Restyle = (layer, c) => {
+  if (c.stage < 3) return layer;
+  const reach = ([x, y]: number[]) => y - Math.abs(x - 100);
+  const tip = findMarks(layer, "scale")
+    .map((m) => m.at ?? [])
+    .filter((a) => a.length)
+    .sort((a, b) => reach(a) - reach(b))[0];
+  if (!tip) return layer;
+  const [x, y, , h] = tip;
+  const out = x >= 100 ? 1 : -1;
+  return drawBesideMark(
+    layer,
+    "scale",
+    tag("olives", oliveSprig(x, y - h * 0.5, -Math.PI / 2 + out * 0.55, 30)),
+    (m) => m.at?.[0] === x && m.at?.[1] === y,
+  );
+};
+
+/**
+ * Tall lilies rising from the garden's two sides, leaning out so their
+ * blooms clear the head (from the front the garden is behind it).
+ */
+const lilyStems: Restyle = (layer, c) => {
+  const lobe = findMarks(layer, "bloom");
+  if (c.stage < 3 || !lobe.length) return layer;
+  const pts = lobe.map((m) => m.at ?? []).filter((a) => a.length);
+  const xs = pts.map((p) => p[0]),
+    ys = pts.map((p) => p[1]);
+  const x0 = Math.min(...xs),
+    x1 = Math.max(...xs),
+    y0 = Math.min(...ys);
+  // Their blooms clear the head (about 41 wide either side of the middle)
+  // from the front and from behind alike.
+  const left = Math.min(x0 - 16, 44),
+    right = Math.max(x1 + 16, 156);
+  const stems = c.k.side
+    ? [lilyStem(x1 - 2, y0 + 6, y0 - 30, 12, c.light)]
+    : [
+        lilyStem(x0 + 2, y0 + 6, y0 - 22, left - x0 - 2, c.light),
+        lilyStem(x1 - 2, y0 + 6, y0 - 26, right - x1 + 2, c.light),
+      ];
+  return drawBesideMark(layer, "bloom", tag("lily-stems", stems.join("")));
+};
+
+/**
+ * Halcyra's folded wings, seen from behind, as the drooping wing-arms it
+ * wears in front (its arms aren't drawn from behind: they are these wings),
+ * so its wings don't vanish when it turns.
+ */
+const foldedWingArms: Restyle = (layer, c) => {
+  const lobes = findMarks(layer, "lobe");
+  if (!lobes.length) return layer;
+  const wrap = /^<g transform="[^"]*">/.exec(layer)?.[0];
+  const art = lobes
+    .map((m) => {
+      const pts = svgPoints(m.svg);
+      const b = boxOf(pts);
+      const box: Box = { ...b, all: b, start: pts[0] };
+      return wingArm({ box, k: c.k, id: c.id, grown: c.stage >= 3 });
+    })
+    .join("");
+  const tagged = tag("folded-wing-arms", art);
+  return wrap ? `${wrap}${tagged}</g>` : tagged;
+};
+
+export const RESTYLES: Record<RestyleKind, Restyle> = {
+  "gild-lobes": gildLobes,
+  "gild-seams": gildSeams,
+  "gild-spots": gildSpots,
+  "gild-scales": gildScales,
+  "lily-blooms": lilyBlooms,
+  constellation,
+  "rose-window": centred("rose-window", roseWindow, 0.3, 0.5),
+  "sun-stone": centred("sun-stone", sunStone, 0.2, 0.45),
+  olives,
+  "lily-stems": lilyStems,
+  "folded-wing-arms": foldedWingArms,
+};

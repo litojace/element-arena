@@ -8,6 +8,7 @@ import {
   GLAZE_MIX,
 } from "./goldmend-look";
 import { holdsGoldmend } from "./goldmend-held";
+import { GOLDMEND_CONCEPTS } from "./goldmend-concepts";
 
 /**
  * The Goldmend Mythicals' skin data (first pass, proposal): the champion's
@@ -57,7 +58,11 @@ export const GOLDMEND_ART: Record<string, SkinArt> = Object.fromEntries(
           color: ELEMENT_LIGHT[look.element].hot,
           color2: light,
           opacity: 0.95,
-          parts: ["body", "tail", "armL", "armR", "legL", "legR", "wings"],
+          // Not on wings, a shell or a back its concept gilds: there the gold
+          // rims and mended seams are its cracks (goldmend-concepts.ts).
+          parts: (
+            ["body", "tail", "armL", "armR", "legL", "legR", "wings"] as const
+          ).filter((part) => !GOLDMEND_CONCEPTS[id]?.restyle?.[part]),
         },
         accessories: ["modern-goldmend"],
         // Its own head-top piece is re-made, or kept under a halo, by the

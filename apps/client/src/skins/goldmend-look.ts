@@ -6,7 +6,7 @@ import type { CharacterId } from "@arena/shared";
  * pouring out through every seam. The data every piece reads, in one place:
  * the element's light (the UI's `--el-*` colours, so an element keeps one
  * colour everywhere; Earth's is lifted a step so it reads as light) and its
- * ultimate's strike. Drawing: modern-goldmend.ts, goldmend-wings.ts,
+ * ultimate's strike. Drawing: modern-goldmend.ts, goldmend-concepts.ts,
  * goldmend-fx.ts.
  */
 export type GoldmendElement =
@@ -102,7 +102,7 @@ export const GOLDMEND_LOOK: Partial<Record<CharacterId, GoldmendLook>> = {
   shadopus: {
     element: "shadow",
   },
-  // Backs of their own (goldmend-backs.ts): shells and plates, own wings.
+  // Backs and wings of their own (goldmend-concepts.ts).
   wombolder: { element: "earth" },
   pangrove: { element: "nature" },
   mossloth: { element: "nature" },

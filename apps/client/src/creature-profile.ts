@@ -5,6 +5,7 @@ import type { Palette } from "./skins/skin-art";
 import { pyrandaMarks } from "./champion-markings";
 import { pyrandaSweat } from "./skins/pyranda-sweat";
 import { tucked as tuckedPiece } from "./ear-tuck";
+import { mark, markGroup } from "./art-marks";
 export type ArticulatedFacing = "left" | "right" | "up";
 export const PROFILE_HEAD_WIDTH = 1.08;
 export const PROFILE_FACE_PARTS: CreaturePart[] = [
@@ -369,7 +370,7 @@ export function creatureProfile(
     hat: "",
   };
   const wingSpot = (x: number, y: number, rx = 9, ry = 11) =>
-    e(x, y, rx, ry, p.light) +
+    mark(e(x, y, rx, ry, p.light), "spot") +
     e(x, y + 1, rx * 0.58, ry * 0.63, p.glow) +
     e(x, y + 2, rx * 0.28, ry * 0.31, p.dark);
   // Each stalk starts under the head, toward the ears' joint (owner, 9 Dec:
@@ -787,11 +788,17 @@ export function creatureProfile(
       ? [-1, 1]
           .map(
             (sign) =>
-              path(
-                `M${100 + sign * 10} 119Q${100 + sign * 30} 62 ${100 + sign * 74} 57Q${100 + sign * 91} 76 ${100 + sign * 74} 106L${100 + sign * 15} 132Z`,
+              mark(
+                path(
+                  `M${100 + sign * 10} 119Q${100 + sign * 30} 62 ${100 + sign * 74} 57Q${100 + sign * 91} 76 ${100 + sign * 74} 106L${100 + sign * 15} 132Z`,
+                ),
+                "lobe",
               ) +
-              path(
-                `M${100 + sign * 13} 128Q${100 + sign * 62} 111 ${100 + sign * 68} 138Q${100 + sign * 65} 164 ${100 + sign * 38} 158Z`,
+              mark(
+                path(
+                  `M${100 + sign * 13} 128Q${100 + sign * 62} 111 ${100 + sign * 68} 138Q${100 + sign * 65} 164 ${100 + sign * 38} 158Z`,
+                ),
+                "lobe",
               ) +
               wingSpot(100 + sign * 57, 87) +
               wingSpot(100 + sign * 50, 143, 6, 6) +
@@ -803,8 +810,14 @@ export function creatureProfile(
               ),
           )
           .join("")
-      : path("M111 123Q121 72 155 66Q180 78 163 105Q147 121 114 132Z") +
-        path("M114 127Q157 114 171 136Q175 158 148 162Q123 157 112 138Z") +
+      : mark(
+          path("M111 123Q121 72 155 66Q180 78 163 105Q147 121 114 132Z"),
+          "lobe",
+        ) +
+        mark(
+          path("M114 127Q157 114 171 136Q175 158 148 162Q123 157 112 138Z"),
+          "lobe",
+        ) +
         wingSpot(148, 91) +
         wingSpot(149, 142, 7, 7) +
         line("M115 126Q134 103 156 76", p.light, 1.5, 0.6) +
@@ -880,8 +893,11 @@ export function creatureProfile(
       ? [-1, 1]
           .map(
             (s) =>
-              path(
-                `M${100 + s * 20} 115Q${100 + s * 56} 120 ${100 + s * 58} 162L${100 + s * 42} 157L${100 + s * 34} 165L${100 + s * 20} 153Z`,
+              mark(
+                path(
+                  `M${100 + s * 20} 115Q${100 + s * 56} 120 ${100 + s * 58} 162L${100 + s * 42} 157L${100 + s * 34} 165L${100 + s * 20} 153Z`,
+                ),
+                "lobe",
               ) +
               line(
                 `M${100 + s * 31} 127q${s * 13} 16 ${s * 13} 29`,
@@ -889,16 +905,19 @@ export function creatureProfile(
                 2,
                 0.5,
               ) +
-              star(100 + s * 40, 143, 3),
+              mark(star(100 + s * 40, 143, 3), "star", [100 + s * 40, 143, 3]),
           )
           .join("")
-      : path(
-          "M110 117Q137 117 153 145L171 153Q156 166 141 161L132 168Q117 160 109 144Z",
+      : mark(
+          path(
+            "M110 117Q137 117 153 145L171 153Q156 166 141 161L132 168Q117 160 109 144Z",
+          ),
+          "lobe",
         ) +
         path("M119 125Q136 132 145 150L160 153Q137 159 123 145Z", p.mid) +
         line("M121 130l22 21", p.light, 2, 0.7) +
-        star(136, 143, 3.5) +
-        star(148, 155, 2.5, "#ffffff");
+        mark(star(136, 143, 3.5), "star", [136, 143, 3.5]) +
+        mark(star(148, 155, 2.5, "#ffffff"), "star", [148, 155, 2.5]);
     profiles.armL = profiles.armR = "";
     profiles.legL = line(
       back
@@ -959,20 +978,26 @@ export function creatureProfile(
     // The shell: on its back (a dome behind the torso in profile, covering
     // the back from behind), with moss, flowers and the crystal cluster.
     profiles.wings =
-      (back
-        ? path(
-            "M60 152Q52 122 66 104Q82 90 100 90Q118 90 134 104Q148 122 140 152Q132 164 100 164Q68 164 60 152Z",
-          )
-        : path(
-            "M106 100Q116 72 136 76Q156 82 160 112Q164 146 150 166Q138 176 124 170Q108 160 110 138Q112 120 106 100Z",
-          )) +
-      line(
+      mark(
         back
-          ? "M100 92V163M74 108Q100 116 126 108M64 130Q100 140 136 130M64 150Q100 158 136 150"
-          : "M120 80Q150 98 152 166M114 104Q134 102 158 112M112 132Q134 132 162 140M116 156Q134 160 152 164",
-        p.dark,
-        2.4,
-        0.6,
+          ? path(
+              "M60 152Q52 122 66 104Q82 90 100 90Q118 90 134 104Q148 122 140 152Q132 164 100 164Q68 164 60 152Z",
+            )
+          : path(
+              "M106 100Q116 72 136 76Q156 82 160 112Q164 146 150 166Q138 176 124 170Q108 160 110 138Q112 120 106 100Z",
+            ),
+        "lobe",
+      ) +
+      mark(
+        line(
+          back
+            ? "M100 92V163M74 108Q100 116 126 108M64 130Q100 140 136 130M64 150Q100 158 136 150"
+            : "M120 80Q150 98 152 166M114 104Q134 102 158 112M112 132Q134 132 162 140M116 156Q134 160 152 164",
+          p.dark,
+          2.4,
+          0.6,
+        ),
+        "seam",
       ) +
       line(
         back ? "M62 154Q100 170 138 154" : "M110 140Q114 164 132 170",
@@ -1474,8 +1499,11 @@ export function creatureProfile(
       profiles.wings = [-1, 1]
         .map(
           (s) =>
-            path(
-              `M${100 + s * 6} 118Q${100 + s * 40} 118 ${100 + s * 40} 148Q${100 + s * 38} 164 ${100 + s * 26} 170Q${100 + s * 26} 160 ${100 + s * 18} 162Q${100 + s * 16} 152 ${100 + s * 8} 152Q${100 + s * 2} 134 ${100 + s * 6} 118Z`,
+            mark(
+              path(
+                `M${100 + s * 6} 118Q${100 + s * 40} 118 ${100 + s * 40} 148Q${100 + s * 38} 164 ${100 + s * 26} 170Q${100 + s * 26} 160 ${100 + s * 18} 162Q${100 + s * 16} 152 ${100 + s * 8} 152Q${100 + s * 2} 134 ${100 + s * 6} 118Z`,
+              ),
+              "lobe",
             ) +
             line(
               `M${100 + s * 14} 128Q${100 + s * 28} 140 ${100 + s * 26} 158`,
@@ -1708,15 +1736,21 @@ export function creatureProfile(
       // The boulder-hard rump plate covers its whole back, and its top
       // edge the nape (it's drawn over the head: profilePartOrder).
       profiles.wings =
-        path(
-          "M50 156Q40 124 58 112Q76 104 100 104Q124 104 142 112Q160 124 150 156Q130 172 100 172Q70 172 50 156Z",
-          stone,
+        mark(
+          path(
+            "M50 156Q40 124 58 112Q76 104 100 104Q124 104 142 112Q160 124 150 156Q130 172 100 172Q70 172 50 156Z",
+            stone,
+          ),
+          "lobe",
         ) +
-        line(
-          "M70 118L82 130L76 142M134 116L122 128L128 140M64 152L76 158M100 108V118",
-          p.dark,
-          1.8,
-          0.45,
+        mark(
+          line(
+            "M70 118L82 130L76 142M134 116L122 128L128 140M64 152L76 158M100 108V118",
+            p.dark,
+            1.8,
+            0.45,
+          ),
+          "seam",
         ) +
         path("M58 118Q72 106 88 108Q80 114 62 120Z", p.glow, ' opacity=".9"') +
         path(
@@ -1742,15 +1776,21 @@ export function creatureProfile(
       profiles.eyes = eyes(82, p.glow, 6, 8.4);
       // The rump plate: a stone dome over its back end.
       profiles.wings =
-        path(
-          "M104 102Q120 80 144 86Q166 96 166 128Q166 158 148 170Q128 178 112 166Q104 150 106 128Z",
-          stone,
+        mark(
+          path(
+            "M104 102Q120 80 144 86Q166 96 166 128Q166 158 148 170Q128 178 112 166Q104 150 106 128Z",
+            stone,
+          ),
+          "lobe",
         ) +
-        line(
-          "M128 92L136 108L130 120M150 132L158 146M120 150l8 6",
-          p.dark,
-          1.8,
-          0.45,
+        mark(
+          line(
+            "M128 92L136 108L130 120M150 132L158 146M120 150l8 6",
+            p.dark,
+            1.8,
+            0.45,
+          ),
+          "seam",
         ) +
         path("M112 98Q124 82 140 86Q128 94 116 104Z", p.glow, ' opacity=".9"');
       profiles.body =
@@ -1865,10 +1905,14 @@ export function creatureProfile(
     ) => {
       const t = a ? ` transform="rotate(${a} ${x} ${y})"` : "";
       return (
-        path(
-          `M${x} ${y - h}Q${x + w} ${y - h * 0.1} ${x} ${y + h}Q${x - w} ${y - h * 0.1} ${x} ${y - h}Z`,
-          fill,
-          t,
+        mark(
+          path(
+            `M${x} ${y - h}Q${x + w} ${y - h * 0.1} ${x} ${y + h}Q${x - w} ${y - h * 0.1} ${x} ${y - h}Z`,
+            fill,
+            t,
+          ),
+          "scale",
+          [x, y, w, h, a],
         ) +
         path(
           `M${x} ${y - h * 0.7}V${y + h * 0.75}`,
@@ -2027,18 +2071,22 @@ export function creatureProfile(
   if (id === "mossloth") {
     const moss = `url(#${prefix}-moss)`;
     const bloom = (x: number, y: number, r = 3, colour = p.accent) =>
-      [0, 1, 2, 3, 4]
-        .map((i) =>
-          e(
-            +(x + Math.cos((i * Math.PI * 2) / 5) * r).toFixed(2),
-            +(y + Math.sin((i * Math.PI * 2) / 5) * r).toFixed(2),
-            r * 0.9,
-            r * 0.9,
-            colour,
-            ' stroke="none"',
-          ),
-        )
-        .join("") + e(x, y, r * 0.6, r * 0.6, "#fff2a0", ' stroke="none"');
+      markGroup(
+        [0, 1, 2, 3, 4]
+          .map((i) =>
+            e(
+              +(x + Math.cos((i * Math.PI * 2) / 5) * r).toFixed(2),
+              +(y + Math.sin((i * Math.PI * 2) / 5) * r).toFixed(2),
+              r * 0.9,
+              r * 0.9,
+              colour,
+              ' stroke="none"',
+            ),
+          )
+          .join("") + e(x, y, r * 0.6, r * 0.6, "#fff2a0", ' stroke="none"'),
+        "bloom",
+        [x, y, r],
+      );
     const shag = (d: string) => line(d, p.dark, 1.4, 0.35);
     const crown = (x: number) =>
       path(

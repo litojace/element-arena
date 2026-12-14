@@ -167,17 +167,23 @@ function backHalo(
   // a shade darker than the front with a thin bright rim, and the fleurons'
   // plain backs (no gems, no glow, no inner ring). Where the band crosses
   // the head it thins, so the head reads through the ring's opening (lead's
-  // review of 4b, 12 Dec: faint, it read as a smudge, not gold). (Each style
+  // review of 4b, 12 Dec: faint, it read as a smudge, not gold); where it
+  // crosses the back, it thins too and its fleurons there fade, so the
+  // champion's own back shows through (owner, 14 Dec: "chú ý kỹ view phía
+  // sau lưng để ko bị mất chi tiết": Terradon's rose window, Wombolder's sun
+  // stone, goldmend-concepts.ts). (Each style
   // is set once a ring: the rig's Graphics keeps it, and every call costs a
   // phone.)
   if (facingAway) {
     const g = ctx.g,
       a = alpha;
-    /** The band's half width at angle `ang`: thinner across the head. */
-    const half = (ang: number) => {
-      const k = Math.min(1, Math.max(0, (-Math.sin(ang) - 0.1) / 0.35));
-      return (2.6 - 1.5 * k) * sc;
-    };
+    /** How far `ang` is over the head (up) or the back (down), 0 to 1. */
+    const across = (ang: number) =>
+      Math.min(1, Math.max(0, (Math.abs(Math.sin(ang)) - 0.1) / 0.35));
+    /** The band's half width at angle `ang`: thinner across the head and back. */
+    const half = (ang: number) => (2.6 - 1.5 * across(ang)) * sc;
+    /** Fleurons over the back fade; up by the head they stay outside it. */
+    const overBack = (ang: number) => Math.sin(ang) > 0.35;
     const steps = 48;
     const ring = Array.from(
       { length: steps },
@@ -188,11 +194,18 @@ function backHalo(
     const band = [...outer, outer[0], inner[0], ...inner.slice().reverse()];
     g.fillStyle(GILT_BACK, a).fillPoints(band, true);
     g.lineStyle(1 * sc, GILT_DARK, a).strokePoints(inner, true);
-    g.fillStyle(GILT_BACK, a);
-    for (const ang of angles)
-      for (const k of fleuron(ang)) g.fillPoints(k, true);
-    g.lineStyle(1 * sc, GILT_DARK, a);
-    for (const ang of angles) g.strokePoints(lobe(ang), true);
+    for (const [faded, alphaOf] of [
+      [false, a],
+      [true, a * 0.35],
+    ] as const) {
+      const set = angles.filter((ang) => overBack(ang) === faded);
+      if (!set.length) continue;
+      g.fillStyle(GILT_BACK, alphaOf);
+      for (const ang of set)
+        for (const k of fleuron(ang)) g.fillPoints(k, true);
+      g.lineStyle(1 * sc, GILT_DARK, alphaOf);
+      for (const ang of set) g.strokePoints(lobe(ang), true);
+    }
     g.strokePoints(outer, true);
     // The polished rim: a thin bright line just inside the outer edge.
     g.lineStyle(0.8 * sc, GILT, a).strokePoints(

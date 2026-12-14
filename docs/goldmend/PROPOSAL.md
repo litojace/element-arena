@@ -57,6 +57,155 @@
 
 ![Draft 8: Voltkit, Terradon and Duskveil, Stages I to III, front, side and back, drawn by the game's rig](first-pass.webp)
 
+## Redesign (14 Dec): each champion's own angel
+
+> **Tóm tắt cho chủ game (bản làm lại).** Bỏ hết cánh thiên thần chung, bỏ
+> cánh phát sáng, bỏ lưng lông vũ thay mai. Mỗi tướng là **một kiểu thiên
+> thần riêng** theo tính cách và đặc điểm của nó: tướng có cánh **giữ đúng
+> cánh gốc** (dáng, đốm, màu) và được mạ viền vàng; tướng có mai hoặc vật
+> sau lưng thì **thiên thần nằm ngay trên vật đó** (mai rùa thành ô cửa
+> kính hoa hồng, tảng đá có mặt trời vàng khảm, vảy lá viền vàng có cành ô
+> liu, vườn rêu nở hoa huệ trắng). Glacelle giữ đúng đôi vây lông chủ game
+> thích; Halcyra giữ đôi cánh rũ, nhìn từ sau lưng cũng là đôi cánh đó.
+> Mặt sau được so với mặt trước cho từng tướng, từng giai đoạn: thứ gì
+> thấy ở mặt trước thì mặt sau cũng có (có test kiểm tra). Đợt đầu 8
+> tướng: [before-after.webp](redesign/before-after.webp) (trước/sau),
+> hình phóng to từng tướng trong [redesign/](redesign/), cỡ trận đấu
+> [battle-size.webp](redesign/battle-size.webp).
+
+The owner's review of the build (14 Dec, ~1:45 AM PT), in short: Mystowl
+and Lumoth losing their own wings for angel wings looked strange; Glacelle
+with angel wings added was cluttered (the owner liked its fins remade as
+feathered flaps); Halcyra's drooping wing-arms were good, the angel pair on
+its back cluttered them; the shells and back pieces redrawn as feathers
+looked unnatural from every side; the glowing wings looked out of place.
+"Hãy suy nghĩ kĩ tính cách và đặc điểm riêng của từng nhân vật mà thiết kế
+phong cách thiên thần riêng cho từng tướng." And (owner, 14 Dec): "chú ý kỹ
+view phía sau lưng để ko bị mất chi tiết hoặc bộ phận nha, so sánh view
+trước và sau để cho chắc ăn."
+
+This replaces the wing sections below ("Wing styles", "Champions with a
+back of their own", "Each champion's own parts", the wings of passes 2 and
+3): the angel wings, the light wings and the feathered backs are gone from
+the code. What stays: the porcelain glaze and lit cracks (Stage I), the
+head pieces and halos (pass 3), the held pieces, the effects.
+
+### The rules
+
+1. **Wings are a privilege of champions that have them**: in the base art,
+   Lumoth, Mystowl, Glacelle (its fins), Halcyra (its wing-arms), Cindrake
+   (small ember wings) and Voltkit (glider membranes); checked in the code
+   (`creature-design.ts`, each champion's `wings` layer). Their own wings keep their shape and
+   character and are restyled; never replaced, never a second pair.
+2. **A shell or a thing on the back is the angel** (Terradon, Wombolder,
+   Pangrove, Mossloth): no feathered back, no wings; the motif is made of
+   the shell or the thing itself.
+3. **No glowing or see-through wings.**
+4. **Each champion its own concept**, from its personality and kit (the
+   briefs below), not one template.
+5. **The back shows what the front shows**: every step drawn from the
+   front is drawn from behind and from the side
+   (`tests/unit/goldmend-art.test.ts`).
+
+### How it is built
+
+The champion's own art marks the shapes a skin may restyle (a wing's lobe,
+an eye-spot, a shell's seam, a leaf scale, a bloom, a star:
+`apps/client/src/art-marks.ts`; the marks change no pixel of the base
+art). The Goldmend finds them in every view and restyles them in place
+(`skins/goldmend-restyle.ts`), so it follows the champion's own outline
+front, side and back instead of guessing it; each champion's steps are data
+(`skins/goldmend-concepts.ts`); the Stage III emblems are drawn in
+`skins/goldmend-emblems.ts`. Stage II gilds; Stage III adds the emblem.
+
+### Each champion's angel (briefs)
+
+First batch (drawn, sheets in [redesign/](redesign/)):
+
+- **Lumoth, the porch-light seraph.** A luna moth who can't resist a lamp,
+  glows when happy and calls itself a night light; its wings "have eyes"
+  (Eyespot Flash). Seraphs are the angels whose wings are full of eyes, so
+  its own four-lobed wings stay, rimmed in gold; at II its eye-spots become
+  gilded eyes, at III they light with its element's glow.
+- **Mystowl, the oracle.** A three-eyed owl that foresees everything and
+  keeps library rules. Its own cloak wings stay, rimmed in gold, with a
+  constellation of gold stars at II (stars added behind so its back is as
+  rich as its front); at III each wing is lined with the night sky inside a
+  porcelain border and its stars are joined, a star chart it reads.
+- **Glacelle, the snow angel.** A floating sea angel ("floating counts as
+  flying"). Its two fins each side are its feathered flaps, as the owner
+  liked; nothing is added (III: the flaps grow).
+- **Halcyra, the herald.** A kingfisher marksman, glass bones and diamond
+  aim, always fixing its feathers. Its drooping wing-arms stay; from behind,
+  its folded wings are drawn as the same wing-arms (they vanished there in
+  the first draft, where its arms aren't drawn).
+- **Terradon, the sleeping guardian.** A sleepy tortoise, slow and steady,
+  "Shell Up". The shell is its sanctuary: at II its scutes are mended in
+  gold (a tortoise shell is already a mosaic of plates), at III a rose
+  window of the element's glass is set in the shell, seen from behind and
+  the side.
+- **Wombolder, the stone rolled away.** A bulldozing wombat whose boulder
+  rump is its armour. The boulder stays a boulder: at II its cracks are
+  mended in gold, at III a gold sun is inlaid in it.
+- **Pangrove, the olive branch.** A pangolin of leaf scales who says "leaf
+  me alone", a peace-offering waiting to happen. Its scales (cap, chest,
+  mantle, tail) are edged and ribbed in gold at II; at III an olive sprig
+  grows from the tip of its tail, in every view.
+- **Mossloth, the lily garden.** A sloth whose patience grows the best
+  gardens, on its own back. At II its garden's blooms are white lilies, the
+  herald's flower; at III tall lilies rise from it, leaning out past its
+  head so they show from the front and from behind.
+
+Second batch (briefs only, to draw after the owner judges the direction):
+
+- **Voltkit, the messenger.** The fastest in the arena, goggles on, glider
+  membranes ("it's basically flying"). The swift messenger angel: its own
+  membranes stay, edged in gold with lightning-seam veins; goggles gilded;
+  at III a spark runs along the membrane's edge.
+- **Cindrake, the seraph of fire.** A newt whose crest is fire ("my hair is
+  literally fire"). Seraphim are the burning ones: its own small ember
+  wings stay, rimmed in gold with lit veins, and its flame crest becomes a
+  crown of gold-edged flame feathers.
+- **Tidefin, the font.** An axolotl that regrows and wants everyone
+  hydrated. The angel of the font: its gill fronds glazed like porcelain
+  coral, edged in gold; its tail fin with a gold edge; at III a ring of
+  water drops round the gills.
+- **Auralynx, the meditating saint.** A crystal lynx monk, calm mind, sharp
+  claws. Its orbiting shard ring becomes a mandorla of crystal (the almond
+  of light round a saint), not feathers.
+- **Duskveil, the night watch.** A hooded lantern wraith, "not haunted,
+  just hooded". The angel who guides travellers by night: its lantern a
+  porcelain lamp with a gold cage, its hood hemmed in gold, a crescent
+  clasp.
+- **Coilemur, the clinging cherub.** A magnetic ring-tailed lemur, clingy,
+  surprise hugs with sparks. Its tail rings become a row of little gold
+  halos; a tiny bell at the tail tip.
+- **Pyranda, the votive.** A shy red panda, "I was brave! Did you see?",
+  roasted chestnuts for friends. Its burning tail tip becomes a votive
+  candle flame in a gold cup; its chestnuts gilded.
+- **Sunbara, the host.** A capybara who befriends everyone, warm spring,
+  yuzu. Its yuzu becomes a small sun disc over its head, its bath towel a
+  gold-edged stole.
+- **Astrabun, the moon herald.** The moon rabbit who pounds mochi. Its
+  crescent mark gilded, its mallet a porcelain mallet ringed in gold, at
+  III a crescent moon behind its ears.
+- **Shadopus, the scribe.** An octopus who inks, eight arms and a mask. The
+  angel scribe: its arm tips dipped in gold ink, a quill in one arm, gold
+  ink flourishes on the mantle.
+
+### Open question: the Stage III ring
+
+The gilded ring turning behind the back at Stage III (draft 4, kept from
+the first proposal) was designed to sit behind angel wings. Without them it
+dominates every champion at battle size
+([battle-size.webp](redesign/battle-size.webp), the right-hand column),
+more than the champion's own angel. From behind it is drawn nearer the
+camera than the back (where it really is); its band now thins and its
+points fade where it crosses the back, as they already did across the head,
+so the rose window and the sun stone show through. Recommendation: make it
+smaller and lighter (a thin gold ring, no large points), or drop it and let
+each champion's Stage III emblem be the step up. Owner's call.
+
 ## 1. The theme
 
 **"The Void cracked them. Gold mended them."** The Void Knights are what the

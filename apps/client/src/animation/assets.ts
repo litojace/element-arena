@@ -107,10 +107,10 @@ const wearsCostume = (look: SkinLook | null) =>
   !!look &&
   (SKIN_ART[look.skin]?.accessories ?? []).some((a) => COSTUMES.test(a));
 /**
- * A Goldmend Mythical's angel wings spread past any costume's back piece
- * (skins/goldmend-wings.ts): the layers they go on crop a wider box, only
- * for it (`wings` behind the body; `scarf` in front of it from behind;
- * `body` for the near wing in profile, under the near arm).
+ * A Goldmend Mythical's pieces reach past a costume's back piece (its
+ * restyled wings and back: Halcyra's wing-arms from behind, Mossloth's
+ * lilies, skins/goldmend-concepts.ts): the layers they go on crop a wider
+ * box, only for it.
  */
 const GOLDMEND_BOUNDS: Partial<Record<Part, number[]>> = {
   ...COSTUME_BOUNDS,

@@ -20,11 +20,10 @@ import { MENU_GROUND_FLAT, groundDrop, menuFootprint } from "./ground";
 import type { Facing } from "./animation/controller";
 import { awakeningSvg } from "./skins/mythic-art";
 import { goldmendStageSvg } from "./skins/modern-goldmend";
-import { goldmendParts, type PartSwap } from "./skins/goldmend-backs";
-import { goldmendPieces } from "./skins/goldmend-pieces";
+import { wearGoldmendAngel } from "./skins/goldmend-angel";
 import { goldmendHead } from "./skins/goldmend-heads";
-import { stageKit } from "./skins/goldmend-kit";
 import { UNDER } from "./skins/rare-fashion";
+import { mark, markGroup } from "./art-marks";
 import {
   HEAD,
   PATTERN_PARTS,
@@ -751,7 +750,7 @@ export function creatureLayers(
     layers.earFar = fern(88, -1) + fern(112, 1);
     const wing = (dir: number) => {
       const x = (v: number) => 100 + dir * v;
-      return `${path(`M${x(16)} 120Q${x(36)} 50 ${x(80)} 46Q${x(100)} 62 ${x(88)} 96Q${x(66)} 112 ${x(16)} 124Z`, body)}${path(`M${x(18)} 124Q${x(58)} 118 ${x(72)} 132Q${x(76)} 152 ${x(56)} 158Q${x(34)} 154 ${x(18)} 134Z`, body)}${e(x(60), 84, 12, 13, p.light).replace("/>", ' stroke="none"/>')}${e(x(60), 85, 7, 8, p.glow)}${e(x(60), 86, 3, 3.5, p.dark)}${e(x(52), 142, 6, 6, p.light).replace("/>", ' stroke="none"/>')}${e(x(52), 142, 3, 3, p.glow)}${line(`M${x(24)} 116Q${x(50)} 96 ${x(78)} 60`, p.light, 1.6, 0.6)}${sparkle(x(78), 70, 4)}${sparkle(x(40), 98, 3)}${sparkle(x(64), 150, 2.6)}`;
+      return `${mark(path(`M${x(16)} 120Q${x(36)} 50 ${x(80)} 46Q${x(100)} 62 ${x(88)} 96Q${x(66)} 112 ${x(16)} 124Z`, body), "lobe")}${mark(path(`M${x(18)} 124Q${x(58)} 118 ${x(72)} 132Q${x(76)} 152 ${x(56)} 158Q${x(34)} 154 ${x(18)} 134Z`, body), "lobe")}${mark(e(x(60), 84, 12, 13, p.light).replace("/>", ' stroke="none"/>'), "spot")}${e(x(60), 85, 7, 8, p.glow)}${e(x(60), 86, 3, 3.5, p.dark)}${mark(e(x(52), 142, 6, 6, p.light).replace("/>", ' stroke="none"/>'), "spot")}${e(x(52), 142, 3, 3, p.glow)}${line(`M${x(24)} 116Q${x(50)} 96 ${x(78)} 60`, p.light, 1.6, 0.6)}${sparkle(x(78), 70, 4)}${sparkle(x(40), 98, 3)}${sparkle(x(64), 150, 2.6)}`;
     };
     layers.wings = wing(-1) + wing(1);
     layers.head = `${e(100, 88, 38, 32, face)}${highlight(72, 72, 22)}${mouth}`;
@@ -775,7 +774,7 @@ export function creatureLayers(
     layers.eyes = frontEyes("#c86bff", 10, 11);
     const cloak = (dir: number) => {
       const x = (v: number) => 100 + dir * v;
-      return `${path(`M${x(28)} 114Q${x(62)} 118 ${x(60)} 166Q${x(48)} 160 ${x(40)} 166Q${x(34)} 158 ${x(24)} 160Z`, body)}${path(`M${x(30)} 122Q${x(50)} 128 ${x(50)} 156Q${x(42)} 152 ${x(32)} 154Z`, p.dark, ' stroke="none" opacity=".55"')}${sparkle(x(42), 136, 3.5, p.glow)}${sparkle(x(46), 150, 2.5, "#ffffff")}<circle cx="${x(38)}" cy="146" r="1.4" fill="#ffffff" stroke="none"/>`;
+      return `${mark(path(`M${x(28)} 114Q${x(62)} 118 ${x(60)} 166Q${x(48)} 160 ${x(40)} 166Q${x(34)} 158 ${x(24)} 160Z`, body), "lobe")}${path(`M${x(30)} 122Q${x(50)} 128 ${x(50)} 156Q${x(42)} 152 ${x(32)} 154Z`, p.dark, ' stroke="none" opacity=".55"')}${mark(sparkle(x(42), 136, 3.5, p.glow), "star", [x(42), 136, 3.5])}${mark(sparkle(x(46), 150, 2.5, "#ffffff"), "star", [x(46), 150, 2.5])}<circle cx="${x(38)}" cy="146" r="1.4" fill="#ffffff" stroke="none"/>`;
     };
     layers.wings = cloak(-1) + cloak(1);
     layers.body = `${e(100, 138, 29, 28)}${path("M100 120L86 134L100 162L114 134Z", p.accent)}${line("M90 138L100 146L110 138M92 150L100 156L108 150", p.mid, 2)}`;
@@ -795,7 +794,7 @@ export function creatureLayers(
     const flower = (x: number, y: number, c = "#ffb3d1", r = 3.4) =>
       `${[0, 1, 2, 3, 4].map((i) => e(+(x + Math.cos((i * 2 * Math.PI) / 5) * r).toFixed(1), +(y + Math.sin((i * 2 * Math.PI) / 5) * r).toFixed(1), r * 0.85, r * 0.85, c).replace("/>", ' stroke="none"/>')).join("")}<circle cx="${x}" cy="${y}" r="${(r * 0.6).toFixed(1)}" fill="#fff3a0" stroke="none"/>`;
     // The shell, worn upright on its back: round, with moss along the top.
-    layers.wings = `${path("M56 150Q48 116 64 98Q82 80 100 80Q118 80 136 98Q152 116 144 150Q136 166 100 166Q64 166 56 150Z", body)}${line("M100 82V164M72 104Q100 112 128 104M62 132Q100 142 138 132", p.dark, 2.2, 0.45)}${path("M64 100Q72 84 88 84Q100 76 112 84Q128 84 136 100Q124 94 112 96Q100 88 88 96Q76 94 64 100Z", p.glow)}${flower(64, 108)}${flower(138, 112, "#ffffff")}${path("M140 98L144 76L151 90L157 72L160 96L148 104Z", "#bfe9ff")}${line("M145 82L147 94M156 78L155 92", "#ffffff", 1.4, 0.8)}`;
+    layers.wings = `${mark(path("M56 150Q48 116 64 98Q82 80 100 80Q118 80 136 98Q152 116 144 150Q136 166 100 166Q64 166 56 150Z", body), "lobe")}${mark(line("M100 82V164M72 104Q100 112 128 104M62 132Q100 142 138 132", p.dark, 2.2, 0.45), "seam")}${path("M64 100Q72 84 88 84Q100 76 112 84Q128 84 136 100Q124 94 112 96Q100 88 88 96Q76 94 64 100Z", p.glow)}${flower(64, 108)}${flower(138, 112, "#ffffff")}${path("M140 98L144 76L151 90L157 72L160 96L148 104Z", "#bfe9ff")}${line("M145 82L147 94M156 78L155 92", "#ffffff", 1.4, 0.8)}`;
     // Match the other champions' horizontal oval face and simple smile, with
     // the same soft brow arcs as the side view (creature-profile.ts).
     layers.head = `${e(100, 88, 40, 33, face)}${highlight(72, 70, 26)}${line("M68 75Q79 71.5 90 75.5M132 75Q121 71.5 110 75.5", p.dark, 1.8, 0.48)}${mouth}`;
@@ -1018,7 +1017,7 @@ export function creatureLayers(
     // Wombat: a wide, squat body, small round ears, a big broad nose, the
     // boulder-hard rump plate it blocks with (on its back), mossy patches,
     // digging claws and a pebble pouch.
-    layers.wings = `${path("M46 158Q34 118 54 100Q74 86 100 86Q126 86 146 100Q166 118 154 158Q132 172 100 172Q68 172 46 158Z", `url(#${prefix}-stone)`)}${line("M58 114L70 126L64 140M142 110L132 124L140 136M52 146L62 152", p.dark, 1.8, 0.45)}${path("M52 106Q68 92 84 96Q76 104 60 110Z", p.glow, ' opacity=".9"')}${path("M128 96Q144 96 150 110Q140 106 126 102Z", p.glow, ' opacity=".9"')}`;
+    layers.wings = `${mark(path("M46 158Q34 118 54 100Q74 86 100 86Q126 86 146 100Q166 118 154 158Q132 172 100 172Q68 172 46 158Z", `url(#${prefix}-stone)`), "lobe")}${mark(line("M58 114L70 126L64 140M142 110L132 124L140 136M52 146L62 152", p.dark, 1.8, 0.45), "seam")}${path("M52 106Q68 92 84 96Q76 104 60 110Z", p.glow, ' opacity=".9"')}${path("M128 96Q144 96 150 110Q140 106 126 102Z", p.glow, ' opacity=".9"')}`;
     layers.ears = `${e(64, 62, 10, 10)}${e(64, 63, 5, 5, p.dark, ' opacity=".45" stroke="none"')}${e(136, 62, 10, 10)}${e(136, 63, 5, 5, p.dark, ' opacity=".45" stroke="none"')}`;
     layers.head = `${e(100, 90, 44, 32, face)}${path("M88 98Q88 91 100 91Q112 91 112 98Q112 106 100 106Q88 106 88 98Z", "#3a2a22")}${e(95, 95, 3, 2, "#ffffff", ' opacity=".5" stroke="none"')}${stroke("M95 113Q100 115 105 113", p.dark, 2.2)}${highlight(66, 72, 26)}`;
     layers.eyes = eye(76, p.glow, 6, 8.4) + eye(124, p.glow, 6, 8.4);
@@ -1063,7 +1062,7 @@ export function creatureLayers(
       a = 0,
       fill = body,
     ) =>
-      `<path d="M${x} ${y - h}Q${x + w} ${y - h * 0.1} ${x} ${y + h}Q${x - w} ${y - h * 0.1} ${x} ${y - h}Z" fill="${fill}"${a ? ` transform="rotate(${a} ${x} ${y})"` : ""}/>${line(`M${x} ${y - h * 0.7}V${y + h * 0.75}`, p.dark, 1.1, 0.35).replace("/>", a ? ` transform="rotate(${a} ${x} ${y})"/>` : "/>")}`;
+      `${mark(`<path d="M${x} ${y - h}Q${x + w} ${y - h * 0.1} ${x} ${y + h}Q${x - w} ${y - h * 0.1} ${x} ${y - h}Z" fill="${fill}"${a ? ` transform="rotate(${a} ${x} ${y})"` : ""}/>`, "scale", [x, y, w, h, a])}${line(`M${x} ${y - h * 0.7}V${y + h * 0.75}`, p.dark, 1.1, 0.35).replace("/>", a ? ` transform="rotate(${a} ${x} ${y})"/>` : "/>")}`;
     const leaves = `url(#${prefix}-leaves)`;
     layers.tail =
       tailPath(
@@ -1136,18 +1135,22 @@ export function creatureLayers(
     // sprout), long arms ending in three hooked claws.
     const moss = `url(#${prefix}-moss)`;
     const bloom = (x: number, y: number, r = 3, colour = p.accent) =>
-      [0, 1, 2, 3, 4]
-        .map((i) =>
-          e(
-            +(x + Math.cos((i * Math.PI * 2) / 5) * r).toFixed(2),
-            +(y + Math.sin((i * Math.PI * 2) / 5) * r).toFixed(2),
-            r * 0.9,
-            r * 0.9,
-            colour,
-            ' stroke="none"',
-          ),
-        )
-        .join("") + e(x, y, r * 0.6, r * 0.6, "#fff2a0", ' stroke="none"');
+      markGroup(
+        [0, 1, 2, 3, 4]
+          .map((i) =>
+            e(
+              +(x + Math.cos((i * Math.PI * 2) / 5) * r).toFixed(2),
+              +(y + Math.sin((i * Math.PI * 2) / 5) * r).toFixed(2),
+              r * 0.9,
+              r * 0.9,
+              colour,
+              ' stroke="none"',
+            ),
+          )
+          .join("") + e(x, y, r * 0.6, r * 0.6, "#fff2a0", ' stroke="none"'),
+        "bloom",
+        [x, y, r],
+      );
     const shag = (d: string) => line(d, p.dark, 1.4, 0.35);
     layers.wings =
       path(
@@ -1342,24 +1345,17 @@ function dressLayers(
       layers[part] += `<g class="skin-awakening">${svg}</g>`;
     }
   if (art.goldmend) {
-    // The champion's own back, wings or arms replaced by new Goldmend pieces
-    // from Stage II, or taken off for angel wings (skins/goldmend-backs.ts).
-    if (stage >= 2 && !flat) {
-      const k = stageKit(id, dir, HEAD[id][dir], []);
-      const swaps = Object.entries(goldmendParts(art.goldmend, dir === "up"));
-      for (const [part, swap] of swaps as [CreaturePart, PartSwap][])
-        if (layers[part])
-          layers[part] =
-            swap === "remove"
-              ? ""
-              : goldmendPieces(
-                  swap,
-                  layers[part],
-                  k,
-                  `${prefix}-gm-${part}`,
-                  stage,
-                );
-    }
+    // Its own angel from Stage II (skins/goldmend-angel.ts).
+    if (!flat)
+      wearGoldmendAngel(
+        layers,
+        id,
+        art.goldmend,
+        dir,
+        HEAD[id][dir],
+        stage,
+        prefix,
+      );
     // Its head piece in place of its own head-top piece, or over it
     // (skins/goldmend-heads.ts), at every stage.
     const headPiece = goldmendHead(id, dir, HEAD[id][dir], layers.flame);
