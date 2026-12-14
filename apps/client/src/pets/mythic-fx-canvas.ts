@@ -142,6 +142,15 @@ function sprite(g: CanvasRenderingContext2D, s: MythicSprite, t: number) {
       }
       break;
     }
+    case "ring": {
+      // A ring of water or light: an outline (`a` its height to its width).
+      g.strokeStyle = s.color;
+      g.lineWidth = 1.2;
+      g.beginPath();
+      g.ellipse(s.x, s.y, s.r, s.r * s.a, 0, 0, Math.PI * 2);
+      g.stroke();
+      break;
+    }
     case "planet": {
       g.fillStyle = s.color;
       g.strokeStyle = INK;

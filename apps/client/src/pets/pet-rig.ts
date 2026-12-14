@@ -39,6 +39,13 @@ import type {
 import { VOID_MOON } from "./mythic/void-mane";
 import { SHELL_CROWN } from "./pet-bodies";
 import {
+  SIGNATURE_SECONDS,
+  isSignature,
+  signatureBody,
+  signatureParts,
+  type PetSignature,
+} from "./mythic-signature";
+import {
   PET_STAND_DROP,
   PET_VIEWS,
   type PetLayerName,
@@ -482,9 +489,11 @@ const BONE_ORDER: readonly PetBone[] = [
 /**
  * Something a pet does for a moment: a tap on it, its person's emote or
  * pair emote, a catch, another pet met on the way, a power in a match; or
- * on its own, a sniff at the ground round its person (pet-roam.ts).
+ * on its own, a sniff at the ground round its person (pet-roam.ts); or a
+ * Mythical's signature move (pets/mythic-signature.ts).
  */
 export type PetTrick =
+  | PetSignature
   | "hop"
   | "spin"
   | "dance"
@@ -507,6 +516,7 @@ export const PET_TRICK_SECONDS: Record<PetTrick, number> = {
   curl: 1.6,
   shake: 0.9,
   tuck: 1.8,
+  ...SIGNATURE_SECONDS,
 };
 
 /**
@@ -571,6 +581,31 @@ export const PET_MOVES: Record<
     greet: "love",
   },
 };
+
+type PetMoves = (typeof PET_MOVES)[PetSpecies];
+const mythicMoves = new Map<string, PetMoves>();
+/**
+ * A pet's moves: its species', and a Mythical's signature move besides
+ * (pets/mythic-signature.ts), first in its taps, among what it does while
+ * it waits, and its hello on the stage.
+ */
+export function petMoves(skin: PetSkin): PetMoves {
+  const own = PET_MOVES[skin.species];
+  const sig = skin.mythic?.signature;
+  if (!sig) return own;
+  let moves = mythicMoves.get(skin.id);
+  if (!moves)
+    mythicMoves.set(
+      skin.id,
+      (moves = {
+        ...own,
+        tap: [sig, ...own.tap],
+        show: [sig, ...own.show],
+        greet: sig,
+      }),
+    );
+  return moves;
+}
 /**
  * Its sides on a turntable, an eighth of a turn each: face, three-quarters
  * left, its left, its back three-quarters left, its back, and the same on
@@ -765,6 +800,8 @@ export function trickPose(trick: PetTrick, p: number, t: number) {
       const c = holdIn(q);
       return { lift: 0, tilt: 0, sx: 1 + c * 0.03, sy: 1 - c * 0.06 };
     }
+    default:
+      return signatureBody(trick, q, t);
   }
 }
 /** 0 → 1 over its first quarter, held, → 0 over its last quarter. */
@@ -1405,6 +1442,9 @@ export class PetAnimator {
     } else if (top === "fan") {
       P.accTop.r = Math.sin(t * 1.3) * 0.09 + Math.sin(t * 2.9) * 0.03;
     }
+
+    // ---- a Mythical's signature move, over what it wears ----
+    if (isSignature(trick)) signatureParts(P, trick, q, t, view);
 
     // ---- a spin: what trails (ears, tail, the sprout) lags the turn ----
     if (spin) {

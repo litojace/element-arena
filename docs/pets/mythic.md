@@ -13,7 +13,7 @@ kinds, each drawn once for any skin that names it, in that skin's colours:
 | --- | --- | --- | --- |
 | `form` | its own body parts, on the layer they grow from, so the rig moves them with that bone | `pets/pet-mythic-forms.ts`, merged by `petLayers` (`pets/pet-art.ts`) | step 2 |
 | `aura` | a shaped effect round it, behind it on the far side and in front on the near side | `pets/mythic-fx.ts` (what), drawn by `mythic-fx-canvas.ts` (Lobby, Plaza, Shop) and `mythic-fx-battle.ts` (fights) | step 4 |
-| `signature` | its own move, now and then when idle and on a tap | | step 5 |
+| `signature` | its own move, now and then when idle and on a tap | `pets/mythic-signature.ts`, a trick of the rig (`pets/pet-rig.ts` `petMoves`) | step 5 |
 | `entrance` | how it arrives in the Lobby and on the Shop's stage | | step 6 |
 
 ## Forms
@@ -133,6 +133,36 @@ Pictures, 8 frames 0.3 s apart: [Lobby](mythic/aura/lobby.webp),
 [Plaza](mythic/aura/plaza.webp), [a fight](mythic/aura/battle.webp),
 [the Shop](mythic/aura/shop.webp) (`scripts/pets/places.spec.ts`,
 `places-strips.py`).
+
+## Signature moves
+
+Each Mythical has a move of its own, a trick of the rig
+(`pets/mythic-signature.ts`): first among its taps, among what it does now
+and then while it waits in the Lobby, and its hello when it is picked on
+the Shop's stage (`petMoves` in `pets/pet-rig.ts` adds it to its species'
+moves). A fight plays only a pet's power, so never a signature.
+
+| Skin | Signature | What it does |
+| --- | --- | --- |
+| Comet King | `stargaze` | up on its toes, it looks up as its comet lifts, whirls and flashes, sparks spiralling round it |
+| Aurora Bloom | `bloom` | a crouch, then up as its bloom opens wide, arms out, eyes shut happy; petals burst out and its curtain brightens |
+| Ancient Leviathan | `tide-call` | head up and out, it rises on rings of water spreading under it, bubbles rising |
+| World Seed | `seed-shower` | its canopy shakes; seeds fall round it and each sprouts a star where it lands |
+| Void Howler | `howl` | head back, eyes shut, ears back; its moon flares full and rings of light ripple out from it |
+| Nebula Shell | `starmap` | it looks up as a constellation draws itself over its shell, star by star |
+
+Each is data: its length (`SIGNATURE_SECONDS`), the whole pet's pose
+(`signatureBody`), its parts' pose laid over the rig's after its ornament
+moves (`signatureParts`), and its sprites, at most `SIGN_MAX` (10) beside
+its aura's (`signatureSprites`, drawn with the aura). They draw where the
+aura does; Reduce motion stills them as it stills every trick.
+
+`tests/unit/mythic-signature.test.ts` checks that each Mythical has its
+own, where it plays (taps, waiting, its hello; its power stays its
+species'), that no other rarity has one, that it starts and ends at rest
+in every view, and that its sprites stay within the budget.
+
+Pictures: [each on the Shop's stage, picked](mythic/signature/shop.webp), 8 frames 0.3 s apart.
 
 ## Cost
 

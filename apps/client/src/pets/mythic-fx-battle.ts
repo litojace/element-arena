@@ -123,6 +123,12 @@ export function drawMythicInFight(
       case "planet":
         solid.fillStyle(color, s.alpha).fillCircle(x, y, r);
         break;
+      case "ring":
+        // (A signature's: none plays in a fight, drawn here for whole.)
+        light
+          .lineStyle(Math.max(1, k * 1.2), color, s.alpha)
+          .strokeEllipse(x, y, r * 2, r * 2 * s.a);
+        break;
     }
   }
 }
