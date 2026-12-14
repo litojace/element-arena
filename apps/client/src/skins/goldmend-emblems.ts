@@ -171,6 +171,6 @@ export function lilyStem(
     path(stem, "none", INK, 4.2) +
     path(stem, "none", "#5aa64a", 2.6) +
     path(leaf, "#7fcf6a", INK, 0.9) +
-    lily(tx, top, 11, light)
+    lily(tx, top, 13, light)
   );
 }

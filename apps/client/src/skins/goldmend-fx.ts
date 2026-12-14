@@ -20,23 +20,17 @@ import type { FxContext } from "./skin-fx";
  * rig's terms). One bold idea a moment (the lead's review, 12 Dec): thick,
  * bright shapes, a strong mark on the floor and a clear peak frame.
  *
- *  - The halo behind the back (Stage III, the owner's "vầng hào quang xoay
- *    sau lưng như bộ kia nhưng kiểu sang chảnh hơn"): where the Void
- *    Knights' rune seal turns (skin-fx.ts `runeSeal`: the same place and
- *    plane), a gilded halo of three rings turning at their own speeds, a
- *    filigree of gold lobes, porcelain beads and the element's light in its
- *    spokes. It lies in the plane of the back, so it turns with the
- *    fighter: whole and behind them from the front, an edge-on ellipse
- *    behind the back in profile, and in front of the back when they face
- *    away (between the camera and the back, as from behind it truly is; its
- *    middle is open, so the back and head show through it).
+ *  - No ring behind the back (lead's review of the redesign, 14 Dec: with
+ *    the angel wings gone, the gilded ring that turned behind the back at
+ *    Stage III dominated every champion at battle size, a big gold sun and
+ *    not the champion's own angel): each champion's own Stage III emblem is
+ *    the step up (goldmend-concepts.ts).
  *  - At rest: motes of the element's light rise off the cracks (Stage I
  *    and up), a gold ring turns on the floor (Stage II and up).
  *  - Entrance (every stage): porcelain shards fly in and fit onto the body,
- *    the seams flash with a shock ring on the floor, and the halo blooms
- *    behind the back (staying there at Stage III).
- *  - Victory (every stage): the halo flares behind the back, spinning up
- *    with rays and a column of light; gold flakes fall behind the fighter.
+ *    the seams flash with a shock ring on the floor.
+ *  - Victory (every stage): rays and a column of light behind the fighter;
+ *    gold flakes fall behind it.
  *    The fighter stays solid.
  *  - Ultimate (Stage III): a flash of the element on the floor and its
  *    strike: Electric six thick bolts in two waves, Earth porcelain
@@ -53,8 +47,6 @@ const MOMENTS = new WeakMap<
 
 const hex = (c: string) => Number.parseInt(c.slice(1), 16);
 const GILT = hex(GLAZE.gilt),
-  GILT_BACK = hex(GLAZE.giltBack),
-  GILT_DARK = hex(GLAZE.giltDark),
   WHITE = hex(GLAZE.white),
   INK = hex(GLAZE.ink),
   SHADE = hex(GLAZE.shade);
@@ -110,176 +102,6 @@ function shards(
   for (const q of pieces) g.strokePoints(q.pts, true);
   g.lineStyle(0.6 * s, color, alpha);
   for (const q of pieces) g.lineBetween(q.pts[0].x, q.pts[0].y, q.x, q.y);
-}
-
-/**
- * The halo behind the back: a gilded band with six filigree lobes and
- * their element gems turning round the outside, a clean inner band with
- * small gold diamonds turning the other way, and the element's light in its
- * inner ring and spokes. `scale` and `spin` let the
- * entrance bloom it and the victory spin it up.
- */
-function backHalo(
-  ctx: FxContext,
-  color: number,
-  hot: number,
-  alpha: number,
-  scale = 1,
-  spin = 1,
-) {
-  const { sc, now } = ctx;
-  // Facing: x across the screen, y toward the camera (as runeSeal).
-  const fx = Math.cos(ctx.angle),
-    fy = Math.sin(ctx.angle);
-  const kx = Math.max(0.3, Math.abs(fy));
-  const facingAway = fy < -0.2;
-  if (alpha <= 0.01) return;
-  const cx = ctx.headX - fx * 26 * sc,
-    cy = ctx.headY + 18 * sc,
-    r = 40 * sc * scale;
-  const t = (now / 1000) * spin;
-  /** A point at radius `rad`, `off` across it, on a ray at angle `ang`. */
-  const at = (ang: number, rad: number, off = 0) => {
-    const c = Math.cos(ang),
-      s = Math.sin(ang);
-    return { x: cx + (c * rad - s * off) * kx, y: cy + s * rad + c * off };
-  };
-  /** A filigree petal: a kite pointing outward from the band, `k` its size. */
-  const lobe = (ang: number, k = 1) => [
-    at(ang, r - 3 * sc * k),
-    at(ang, r + 4.5 * sc * k, 5.2 * sc * k),
-    at(ang, r + 14 * sc * k),
-    at(ang, r + 4.5 * sc * k, -5.2 * sc * k),
-  ];
-  /** A fleuron: the tall petal and a small one leaning out on each side. */
-  const fleuron = (ang: number) => [
-    lobe(ang - 0.2, 0.55),
-    lobe(ang + 0.2, 0.55),
-    lobe(ang),
-  ];
-  const angles = Array.from(
-    { length: 6 },
-    (_, i) => t * 0.25 + (i / 6) * Math.PI * 2,
-  );
-  // From behind it floats nearer the camera than the back (from the front
-  // it is behind the body and the wings), so it is drawn over the fighter,
-  // and its back shows: the unlit back of the same polished ring, solid gold
-  // a shade darker than the front with a thin bright rim, and the fleurons'
-  // plain backs (no gems, no glow, no inner ring). Where the band crosses
-  // the head it thins, so the head reads through the ring's opening (lead's
-  // review of 4b, 12 Dec: faint, it read as a smudge, not gold); where it
-  // crosses the back, it thins too and its fleurons there fade, so the
-  // champion's own back shows through (owner, 14 Dec: "chú ý kỹ view phía
-  // sau lưng để ko bị mất chi tiết": Terradon's rose window, Wombolder's sun
-  // stone, goldmend-concepts.ts). (Each style
-  // is set once a ring: the rig's Graphics keeps it, and every call costs a
-  // phone.)
-  if (facingAway) {
-    const g = ctx.g,
-      a = alpha;
-    /** How far `ang` is over the head (up) or the back (down), 0 to 1. */
-    const across = (ang: number) =>
-      Math.min(1, Math.max(0, (Math.abs(Math.sin(ang)) - 0.1) / 0.35));
-    /** The band's half width at angle `ang`: thinner across the head and back. */
-    const half = (ang: number) => (2.6 - 1.5 * across(ang)) * sc;
-    /** Fleurons over the back fade; up by the head they stay outside it. */
-    const overBack = (ang: number) => Math.sin(ang) > 0.35;
-    const steps = 48;
-    const ring = Array.from(
-      { length: steps },
-      (_, i) => (i / steps) * Math.PI * 2,
-    );
-    const outer = ring.map((ang) => at(ang, r + half(ang)));
-    const inner = ring.map((ang) => at(ang, r - half(ang)));
-    const band = [...outer, outer[0], inner[0], ...inner.slice().reverse()];
-    g.fillStyle(GILT_BACK, a).fillPoints(band, true);
-    g.lineStyle(1 * sc, GILT_DARK, a).strokePoints(inner, true);
-    for (const [faded, alphaOf] of [
-      [false, a],
-      [true, a * 0.35],
-    ] as const) {
-      const set = angles.filter((ang) => overBack(ang) === faded);
-      if (!set.length) continue;
-      g.fillStyle(GILT_BACK, alphaOf);
-      for (const ang of set)
-        for (const k of fleuron(ang)) g.fillPoints(k, true);
-      g.lineStyle(1 * sc, GILT_DARK, alphaOf);
-      for (const ang of set) g.strokePoints(lobe(ang), true);
-    }
-    g.strokePoints(outer, true);
-    // The polished rim: a thin bright line just inside the outer edge.
-    g.lineStyle(0.8 * sc, GILT, a).strokePoints(
-      ring.map((ang) => at(ang, r + half(ang) - 0.9 * sc)),
-      true,
-    );
-    return;
-  }
-  const layer = ctx.under,
-    a = alpha;
-  // A soft light behind it, in the element's colour.
-  layer.fillStyle(color, 0.16 * a).fillEllipse(cx, cy, r * 2.3 * kx, r * 2.3);
-  // The outer gilded band: a dark bevel, the gold, a bright edge.
-  layer
-    .lineStyle(5.6 * sc, GILT_DARK, a)
-    .strokeEllipse(cx, cy, r * 2 * kx, r * 2);
-  layer.lineStyle(3.6 * sc, GILT, a).strokeEllipse(cx, cy, r * 2 * kx, r * 2);
-  layer
-    .lineStyle(1.1 * sc, WHITE, 0.9 * a)
-    .strokeEllipse(cx, cy, (r - 1.2 * sc) * 2 * kx, (r - 1.2 * sc) * 2);
-  // Goldwork: six large fleurons round the outside, turning slowly, each
-  // a tall petal between two small ones, with a bright spine and an element gem cut as a diamond at its
-  // root (lead's review, 12 Dec: round beads read as bubbles).
-  const lobes = angles.flatMap(fleuron);
-  layer.fillStyle(GILT, a);
-  for (const k of lobes) layer.fillPoints(k, true);
-  // Only the tall petals take an outline: the small ones read as gold
-  // against the band, and every call costs a phone.
-  layer.lineStyle(1.3 * sc, GILT_DARK, a);
-  for (const ang of angles) layer.strokePoints(lobe(ang), true);
-  layer.lineStyle(0.9 * sc, WHITE, 0.85 * a);
-  for (const ang of angles) {
-    const p0 = at(ang, r + 1.5 * sc),
-      p1 = at(ang, r + 11 * sc);
-    layer.lineBetween(p0.x, p0.y, p1.x, p1.y);
-  }
-  const gem = (ang: number, rad: number, size: number) => [
-    at(ang, rad - size),
-    at(ang, rad, size * 0.7),
-    at(ang, rad + size),
-    at(ang, rad, -size * 0.7),
-  ];
-  layer.fillStyle(color, 0.95 * a);
-  for (const ang of angles) layer.fillPoints(gem(ang, r, 3 * sc), true);
-  // A clean inner band, six small gold diamonds on it turning the other way.
-  const rm = r * 0.76;
-  layer
-    .lineStyle(2.6 * sc, GILT_DARK, 0.9 * a)
-    .strokeEllipse(cx, cy, rm * 2 * kx, rm * 2);
-  layer
-    .lineStyle(1.4 * sc, GILT, 0.95 * a)
-    .strokeEllipse(cx, cy, rm * 2 * kx, rm * 2);
-  layer.fillStyle(GILT, a);
-  for (let i = 0; i < 6; i++)
-    layer.fillPoints(
-      gem(-t * 0.4 + ((i + 0.5) / 6) * Math.PI * 2, rm, 2.4 * sc),
-      true,
-    );
-  // The inner ring of the element's light, and its spokes, turning faster.
-  const ri = r * 0.5;
-  layer
-    .lineStyle(3 * sc, color, 0.55 * a)
-    .strokeEllipse(cx, cy, ri * 2 * kx, ri * 2);
-  layer
-    .lineStyle(1.1 * sc, hot, 0.95 * a)
-    .strokeEllipse(cx, cy, ri * 2 * kx, ri * 2);
-  const spokes = Array.from({ length: 8 }, (_, i) => {
-    const ang = t * 0.7 + (i / 8) * Math.PI * 2;
-    return [at(ang, ri), at(ang, rm - 3 * sc)];
-  });
-  layer.lineStyle(2.4 * sc, color, 0.5 * a);
-  for (const [p0, p1] of spokes) layer.lineBetween(p0.x, p0.y, p1.x, p1.y);
-  layer.lineStyle(0.9 * sc, hot, 0.9 * a);
-  for (const [p0, p1] of spokes) layer.lineBetween(p0.x, p0.y, p1.x, p1.y);
 }
 
 function idle(ctx: FxContext, color: number, hot: number, stage: number) {
@@ -361,17 +183,6 @@ function entrance(
       color,
       shape: "shock",
     });
-  // 0.6–1: the halo blooms behind the back (Stage III keeps it after).
-  const bloom = span(k, 0.6, 0.9);
-  if (bloom > 0)
-    backHalo(
-      ctx,
-      color,
-      hot,
-      stage >= 3 ? 1 : 1 - span(k, 0.9, 1),
-      0.5 + 0.5 * ease(bloom),
-      3 - 2 * bloom,
-    );
   if (ctx.ambient && k > 0.5 && k < 0.6 && ctx.chance(50, ctx.dt))
     ctx.emit({
       x: x + (Math.random() - 0.5) * 40 * sc,
@@ -389,7 +200,7 @@ function entrance(
 
 function victory(ctx: FxContext, k: number, color: number, hot: number) {
   const { x, y, sc, headX, headY, under } = ctx;
-  // The halo behind the back flares: bigger, spinning up, with rays.
+  // Rays flare behind the fighter.
   const flare = bump(k, 0.05, 0.85);
   const cx = headX - Math.cos(ctx.angle) * 26 * sc,
     cy = headY + 18 * sc;
@@ -417,7 +228,6 @@ function victory(ctx: FxContext, k: number, color: number, hot: number) {
     under.lineStyle(1.2 * sc, hot, 0.95 * flare);
     for (const [x0, y0, x1, y1] of rays) under.lineBetween(x0, y0, x1, y1);
   }
-  backHalo(ctx, color, hot, flare > 0 ? 1 : 0, 1 + 0.18 * flare, 1 + 5 * flare);
   // Gold flakes fall behind the fighter (budgeted).
   if (ctx.ambient && k > 0.25 && k < 0.85 && ctx.chance(26, ctx.dt))
     ctx.emit({
@@ -673,9 +483,6 @@ export function drawGoldmendFx(ctx: FxContext, id: CharacterId, stage: number) {
   if (!playing(v)) m.victory = undefined;
   if (!playing(u)) m.ultimate = undefined;
   idle(ctx, color, hot, stage);
-  // The halo behind the back: always at Stage III, unless a moment is
-  // drawing it its own way this frame.
-  if (stage >= 3 && !playing(e) && !playing(v)) backHalo(ctx, color, hot, 1);
   if (playing(e)) entrance(ctx, e, color, hot, stage);
   if (playing(v)) victory(ctx, v, color, hot);
   if (playing(u)) ultimate(ctx, u, STRIKE_OF[look.element], color, hot);

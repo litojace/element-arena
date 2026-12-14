@@ -226,10 +226,20 @@ const centred =
       h = b.y1 - b.y0;
     const squash = c.k.side ? 0.62 : 1;
     const r = Math.min(w / squash, h) * size;
+    const cx = (b.x0 + b.x1) / 2,
+      cy = b.y0 + h * lift;
+    // Its heart lit with the element, pulsing, so the Stage III step reads
+    // at battle size.
+    const heart = c.k.lume(
+      "pulse",
+      `<ellipse cx="${r1(cx)}" cy="${r1(cy)}" rx="${r1(r * 0.2 * squash)}" ry="${r1(r * 0.2)}" fill="${c.hot}" stroke="none"/>`,
+      3,
+      c.light,
+    );
     return drawBesideMark(
       layer,
       "lobe",
-      tag(kind, draw((b.x0 + b.x1) / 2, b.y0 + h * lift, r, squash, c.light)),
+      tag(kind, draw(cx, cy, r, squash, c.light) + heart),
     );
   };
 
@@ -251,7 +261,7 @@ const olives: Restyle = (layer, c) => {
   return drawBesideMark(
     layer,
     "scale",
-    tag("olives", oliveSprig(x, y - h * 0.5, -Math.PI / 2 + out * 0.55, 30)),
+    tag("olives", oliveSprig(x, y - h * 0.5, -Math.PI / 2 + out * 0.55, 36)),
     (m) => m.at?.[0] === x && m.at?.[1] === y,
   );
 };
@@ -310,8 +320,8 @@ export const RESTYLES: Record<RestyleKind, Restyle> = {
   "gild-scales": gildScales,
   "lily-blooms": lilyBlooms,
   constellation,
-  "rose-window": centred("rose-window", roseWindow, 0.3, 0.5),
-  "sun-stone": centred("sun-stone", sunStone, 0.2, 0.45),
+  "rose-window": centred("rose-window", roseWindow, 0.34, 0.5),
+  "sun-stone": centred("sun-stone", sunStone, 0.25, 0.45),
   olives,
   "lily-stems": lilyStems,
   "folded-wing-arms": foldedWingArms,

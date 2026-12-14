@@ -143,7 +143,10 @@ First batch (drawn, sheets in [redesign/](redesign/)):
   "Shell Up". The shell is its sanctuary: at II its scutes are mended in
   gold (a tortoise shell is already a mosaic of plates), at III a rose
   window of the element's glass is set in the shell, seen from behind and
-  the side.
+  the side. Its sprout is its head piece in the set's way (pass 3:
+  each champion's own head piece re-fired in porcelain and gold where it
+  sat): the sapling in porcelain with a gold-mended stem, its pink flower
+  now a bud lit with its element, so the guardian's sprout is mended too.
 - **Wombolder, the stone rolled away.** A bulldozing wombat whose boulder
   rump is its armour. The boulder stays a boulder: at II its cracks are
   mended in gold, at III a gold sun is inlaid in it.
@@ -193,18 +196,18 @@ Second batch (briefs only, to draw after the owner judges the direction):
   angel scribe: its arm tips dipped in gold ink, a quill in one arm, gold
   ink flourishes on the mantle.
 
-### Open question: the Stage III ring
+### The Stage III ring: dropped
 
-The gilded ring turning behind the back at Stage III (draft 4, kept from
-the first proposal) was designed to sit behind angel wings. Without them it
-dominates every champion at battle size
-([battle-size.webp](redesign/battle-size.webp), the right-hand column),
-more than the champion's own angel. From behind it is drawn nearer the
-camera than the back (where it really is); its band now thins and its
-points fade where it crosses the back, as they already did across the head,
-so the rose window and the sun stone show through. Recommendation: make it
-smaller and lighter (a thin gold ring, no large points), or drop it and let
-each champion's Stage III emblem be the step up. Owner's call.
+The gilded ring that turned behind the back at Stage III (draft 4, kept
+from the first proposal) was designed to sit behind angel wings. Without
+them it dominated every champion at battle size, a big gold sun rather than
+the champion's own angel. Lead's review (14 Dec): drop it; each champion's
+own Stage III emblem is the step up (the lit eyes, the night-sky lining,
+the rose window, the sun stone, the olive sprig, the lilies). The entrance
+and victory keep their shards, light column, rays and gold flakes, without
+the ring. The small gold ring on the floor at Stages II and III stays: at
+battle size it reads as a quiet mark of a Mythical under the fighter, not
+as part of the champion.
 
 ## 1. The theme
 
