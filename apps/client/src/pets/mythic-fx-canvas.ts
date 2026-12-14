@@ -24,6 +24,8 @@ function star4(g: CanvasRenderingContext2D, x: number, y: number, r: number) {
   g.fill();
 }
 const INK = "#1d1440";
+/** A curtain ray's light, its foot to its tip. */
+const RAY_FADE = [0.5, 0.32, 0.17, 0.06] as const;
 
 function sprite(g: CanvasRenderingContext2D, s: MythicSprite, t: number) {
   if (s.alpha <= 0.02 || s.r <= 0.05) return;
@@ -115,24 +117,28 @@ function sprite(g: CanvasRenderingContext2D, s: MythicSprite, t: number) {
       break;
     }
     case "ray": {
-      // A curtain of light: rays from a waving hem, fading upward, soft
-      // (a wide faint stroke under a narrow one).
-      g.lineCap = "round";
+      // A curtain of light: rays from a waving hem, fading upward in four
+      // steps (no gradient made a frame), soft: a wide faint stroke under a
+      // narrow one, in a light tint of its colour.
+      g.lineCap = "butt"; // flat ends: the steps meet without beads
+      g.strokeStyle = s.color;
       for (let i = 0; i < CURTAIN_RAYS; i++) {
         const x = 12 + (76 * i) / (CURTAIN_RAYS - 1);
         const hem = s.y + 4 * Math.sin(x / 11 + t * 1.7);
         const h = 13 + 6 * Math.sin(x / 7 + t * 2.1);
         const edge = 1 - Math.abs(x - 50) / 60;
-        g.strokeStyle = s.color;
-        g.globalAlpha = s.alpha * 0.25 * edge;
-        g.lineWidth = 6;
-        g.beginPath();
-        g.moveTo(x, hem);
-        g.lineTo(x, hem - h);
-        g.stroke();
-        g.globalAlpha = s.alpha * 0.5 * edge;
-        g.lineWidth = 2;
-        g.stroke();
+        for (let k = 0; k < RAY_FADE.length; k++) {
+          const fade = RAY_FADE[k]! * edge * s.alpha;
+          g.beginPath();
+          g.moveTo(x, hem - (h * k) / RAY_FADE.length);
+          g.lineTo(x, hem - (h * (k + 1)) / RAY_FADE.length);
+          g.globalAlpha = fade * 0.3;
+          g.lineWidth = 4.5;
+          g.stroke();
+          g.globalAlpha = fade;
+          g.lineWidth = 1.8;
+          g.stroke();
+        }
       }
       break;
     }

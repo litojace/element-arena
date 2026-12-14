@@ -12,6 +12,9 @@ import { CURTAIN_RAYS, type MythicSprite } from "./mythic-fx";
 import { colorNumber } from "./pet-colour";
 import { mul, type Mat } from "./pet-rig";
 
+/** A curtain ray's light, its foot to its tip (as on the canvases). */
+const RAY_FADE = [0.5, 0.32, 0.17, 0.06] as const;
+
 /** Draw a frame's sprites: `base` takes the art's units to the world; `accTop` is its ornament's bone. */
 export function drawMythicInFight(
   fx: Fx,
@@ -91,22 +94,29 @@ export function drawMythicInFight(
         break;
       }
       case "ray": {
-        // The curtain of light: its rays, faint, from a waving hem.
+        // The curtain of light: its rays from a waving hem, fading upward
+        // in four steps (as on the canvases).
         for (let i = 0; i < CURTAIN_RAYS; i++) {
           const ax = 12 + (76 * i) / (CURTAIN_RAYS - 1);
           const hem = s.y + 4 * Math.sin(ax / 11 + t * 1.7),
             h = 13 + 6 * Math.sin(ax / 7 + t * 2.1);
-          const x0 = m[0] * ax + m[2] * hem + m[4],
-            y0 = m[1] * ax + m[3] * hem + m[5];
-          const x1 = x0 + m[2] * -h,
-            y1 = y0 + m[3] * -h;
-          light
-            .lineStyle(
-              Math.max(1, k * 2),
-              color,
-              s.alpha * 0.4 * (1 - Math.abs(ax - 50) / 60),
-            )
-            .lineBetween(x0, y0, x1, y1);
+          const edge = 1 - Math.abs(ax - 50) / 60;
+          for (let q = 0; q < RAY_FADE.length; q++) {
+            const ay0 = hem - (h * q) / RAY_FADE.length,
+              ay1 = hem - (h * (q + 1)) / RAY_FADE.length;
+            light
+              .lineStyle(
+                Math.max(1, k * 2),
+                color,
+                s.alpha * RAY_FADE[q]! * edge,
+              )
+              .lineBetween(
+                m[0] * ax + m[2] * ay0 + m[4],
+                m[1] * ax + m[3] * ay0 + m[5],
+                m[0] * ax + m[2] * ay1 + m[4],
+                m[1] * ax + m[3] * ay1 + m[5],
+              );
+          }
         }
         break;
       }

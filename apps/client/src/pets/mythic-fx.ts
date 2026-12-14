@@ -16,6 +16,7 @@
  */
 import type { PetSkin } from "../../../../packages/shared/src/pets";
 import type { PetView } from "./pet-art";
+import { light } from "./pet-colour";
 import { topMoveOf, topPivot } from "./pet-rig";
 
 export type MythicSpriteKind =
@@ -51,6 +52,14 @@ export const HEAD_MAX = 5;
 export const CURTAIN_RAYS = 9;
 
 const TAU = Math.PI * 2;
+
+/** A light tint of a skin's accent, made once per skin (a curtain's light). */
+const tints = new Map<string, string>();
+const lightAccent = (skin: PetSkin): string => {
+  let tint = tints.get(skin.id);
+  if (!tint) tints.set(skin.id, (tint = light(skin.colors.accent, 0.45)));
+  return tint;
+};
 /** 0 → 1 → 0 over q in 0–1. */
 const hump = (q: number) => Math.sin(Math.PI * q);
 const frac = (v: number) => v - Math.floor(v);
@@ -279,8 +288,8 @@ export function mythicSprites(
         34,
         1,
         0,
-        0.5 + 0.15 * Math.sin(t * 1.7),
-        c.accent,
+        0.75 + 0.2 * Math.sin(t * 1.7),
+        lightAccent(skin),
       );
       break;
     }
