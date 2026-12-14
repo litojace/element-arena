@@ -13,13 +13,15 @@
  * front of it) or `top` (riding its ornament: drawn under the ornament's
  * bone, so it moves with it). For a Mythical they take the place of the
  * generic rising particles: at most AURA_MAX + HEAD_MAX a frame, and during
- * its signature move SIGN_MAX more (pets/mythic-signature.ts).
+ * its signature move SIGN_MAX more (pets/mythic-signature.ts), and during
+ * its entrance ENTER_MAX more (pets/mythic-entrance.ts).
  */
 import type { PetSkin } from "../../../../packages/shared/src/pets";
 import type { PetView } from "./pet-art";
 import { light } from "./pet-colour";
 import { topMoveOf, topPivot, type PetTrick } from "./pet-rig";
 import { isSignature, signatureSprites } from "./mythic-signature";
+import { ENTRANCE_SECONDS, entranceSprites } from "./mythic-entrance";
 
 export type MythicSpriteKind =
   | "streak"
@@ -79,6 +81,8 @@ export function mythicSprites(
     /** A trick under way and how far through it (0–1): its signature's sprites. */
     trick?: PetTrick | null;
     trickP?: number;
+    /** Seconds since its entrance began, if it is arriving (its sprites). */
+    entranceT?: number | null;
   },
   out: MythicSprite[],
 ): MythicSprite[] {
@@ -376,6 +380,11 @@ export function mythicSprites(
       [px, py],
       put,
     );
+
+  // ---- its entrance ----
+  const e = o.entranceT;
+  if (e != null && e >= 0 && e < ENTRANCE_SECONDS)
+    entranceSprites(skin, m.entrance, e, [px, py], put);
   out.length = n;
   return out;
 }

@@ -14,7 +14,7 @@ kinds, each drawn once for any skin that names it, in that skin's colours:
 | `form` | its own body parts, on the layer they grow from, so the rig moves them with that bone | `pets/pet-mythic-forms.ts`, merged by `petLayers` (`pets/pet-art.ts`) | step 2 |
 | `aura` | a shaped effect round it, behind it on the far side and in front on the near side | `pets/mythic-fx.ts` (what), drawn by `mythic-fx-canvas.ts` (Lobby, Plaza, Shop) and `mythic-fx-battle.ts` (fights) | step 4 |
 | `signature` | its own move, now and then when idle and on a tap | `pets/mythic-signature.ts`, a trick of the rig (`pets/pet-rig.ts` `petMoves`) | step 5 |
-| `entrance` | how it arrives in the Lobby and on the Shop's stage | | step 6 |
+| `entrance` | how it arrives in the Lobby and on the Shop's stage | `pets/mythic-entrance.ts`, played by `lobby-pet-rig.ts` and `screens/pet-stage-rig.ts` | step 6 |
 
 ## Forms
 
@@ -163,6 +163,36 @@ species'), that no other rarity has one, that it starts and ends at rest
 in every view, and that its sprites stay within the budget.
 
 Pictures: [each on the Shop's stage, picked](mythic/signature/shop.webp), 8 frames 0.3 s apart; [Aurora Bloom, Comet King, World Seed and Nebula Shell, zoomed](mythic/signature/zoom.webp).
+
+## Entrances
+
+Each Mythical arrives its own way, once a showing, in the Lobby and on the
+Shop's stage (`pets/mythic-entrance.ts`), as its moving parts take over
+from its still picture; on the stage its hello (its signature) follows.
+Never in a fight: a fight starts behind the loading screen.
+
+It starts and ends at rest, so the pet is there from the first frame. An
+entrance from out of sight (falling in from the sky, as first proposed)
+would show the still picture, hide it, then bring the pet in, because the
+parts paint a moment after the picture.
+
+| Skin | Entrance | What it does (1.4 s) |
+| --- | --- | --- |
+| Comet King | `starfall` | a shooting star falls onto its head: a squash, a ring of starlight on the ground, sparks, a hop |
+| Aurora Bloom | `aurora-rise` | its curtain sweeps up from the ground and motes rise as it rises tall |
+| Ancient Leviathan | `tide-rise` | it dips into a ripple and rises out of it, bubbles coming up |
+| World Seed | `sprout-up` | a seed glints on the ground; it squashes small and springs up as sparkles sprout |
+| Void Howler | `eclipse` | a ring of its light closes in round it, then its moon flares |
+| Nebula Shell | `warp` | warp lines rush in from both sides, it stretches wide and snaps back, stars glint |
+
+Each is its whole-pet pose (`entrancePose`, laid over a trick's by
+`withEntrance`) and at most `ENTER_MAX` (10) sprites (`entranceSprites`,
+drawn with its aura). `tests/unit/mythic-entrance.test.ts` checks that each
+Mythical has its own, that it starts and ends at rest and stays near its
+size, the budget, and that only the Lobby and the stage play it.
+
+Pictures: [each picked on the Shop's stage](mythic/entrance/shop.webp),
+8 frames 0.3 s apart: its entrance, then its signature.
 
 ## Cost
 
