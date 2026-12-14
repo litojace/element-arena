@@ -155,6 +155,7 @@ import {
 } from "../spire-art";
 import type { SpireCourtRig, SpireCourtView } from "../spire-court-rig";
 import { stormTarget } from "../storm-twins-controls";
+import { escapeAim } from "../touch-escape-aim";
 import { drawTargetReticle, type Targetable } from "../target-lock";
 import {
   calloutX,
@@ -323,6 +324,13 @@ whenPhaser((lib) => {
   Object.setPrototypeOf(ArenaScene, lib.Scene);
   Object.setPrototypeOf(ArenaScene.prototype, lib.Scene.prototype);
 });
+/**
+ * Until when (performance.now ms) a skill pressed `now` can still read the
+ * aim: the server's press buffer, its wind-up, and a tick's slack.
+ */
+const aimReadUntil = (a: { cast: number }, now: number) =>
+  now + (SKILL_INPUT_BUFFER + a.cast + 0.15) * 1000;
+
 export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
   graphics!: Phaser.GameObjects.Graphics;
   /** A raid boss, sorted with the fighters by where it stands. */
@@ -935,6 +943,12 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // go to a teammate, not the enemy, for as long as the cast reads the aim.
     const healAim = this.healAim(local, skill, touch.enabled || usingPad);
     if (healAim) aimAt = healAim;
+    // A dash, leap, blink or Lazy Swap pressed on a phone with the stick
+    // pushed away from the enemy escapes that way (touch-escape-aim.ts).
+    const escape = touch.enabled
+      ? this.touchEscape(local, skill, target)
+      : undefined;
+    if (escape) aimAt = escape;
     const stormAim = state ? stormTarget(state, local.id) : undefined;
     if (stormAim) aimAt = stormAim;
     const prismAim = state ? prismatailAim(state, local) : undefined;
@@ -1016,7 +1030,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           ? {
               slot: skill,
               for: allyToHeal(me, a.range).id,
-              until: now + (SKILL_INPUT_BUFFER + a.cast + 0.15) * 1000,
+              until: aimReadUntil(a, now),
             }
           : undefined;
     }
@@ -1027,6 +1041,44 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     }
     const who = state?.players.find((p) => p.id === hold.for);
     return who && who.hp > 0 ? { x: who.x, y: who.y } : undefined;
+  }
+  /** An escape pressed on a phone: where, and until when (ms). */
+  private escapeHold?: { at: { x: number; y: number }; until: number };
+  /**
+   * The aim of a skill pressed on a phone with the stick pushed away from
+   * the enemy (touch-escape-aim.ts): picked at the press, kept while the
+   * cast can still read it. Undefined: the automatic aim.
+   */
+  private touchEscape(
+    me: Fighter,
+    skill: number,
+    target: { x: number; y: number } | undefined,
+  ) {
+    const now = performance.now();
+    if (skill >= 0) {
+      const a = kitOf(me.character, me.rites).skills[skill];
+      const seedlings =
+        a?.kind === "swap"
+          ? (state?.zones ?? []).filter(
+              (z) =>
+                z.owner === me.id &&
+                z.ability.kind === "seedling" &&
+                z.until > (state?.time ?? 0),
+            )
+          : [];
+      const at = escapeAim(
+        a,
+        me,
+        { x: touch.dx, y: touch.dy },
+        target,
+        seedlings,
+      );
+      this.escapeHold =
+        at && a ? { at, until: aimReadUntil(a, now) } : undefined;
+    }
+    if (this.escapeHold && now > this.escapeHold.until)
+      this.escapeHold = undefined;
+    return this.escapeHold?.at;
   }
   /** Reused each frame for the enemies' places on the screen (setCovered). */
   private coverXs: number[] = [];

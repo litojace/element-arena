@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
 import {
   openHub,
   openPlayPanel,
@@ -166,101 +166,117 @@ const PHONES = [
   { name: "844x390", width: 844, height: 390, inset: [47, 47, 21] },
   { name: "852x393-island", width: 852, height: 393, inset: [59, 59, 21] },
 ];
+type Phone = (typeof PHONES)[number];
+type Spot = { x: number; y: number };
+
+/**
+ * A free-for-all on `phone`, mid-round, recording the inputs it sends;
+ * `character` swaps your fighter in. CDP touches: `touch` with the points
+ * down (ids 1, 2… in order).
+ */
+async function openBattle(browser: Browser, phone: Phone, character?: string) {
+  const context = await browser.newContext({
+    viewport: { width: phone.width, height: phone.height },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 2,
+  });
+  const page = await context.newPage();
+  await page.addInitScript(([left, right, bottom]) => {
+    const w = window as any;
+    w.__inputs = [];
+    w.__emit = (event: string, input: any) => {
+      if (event === "input")
+        w.__inputs.push({ ...input, at: performance.now() });
+    };
+    const set = () => {
+      for (const [k, v] of Object.entries({ left, right, bottom, top: 0 }))
+        document.documentElement.style.setProperty(`--safe-${k}`, `${v}px`);
+    };
+    if (document.documentElement) set();
+    document.addEventListener("DOMContentLoaded", set);
+  }, phone.inset);
+  const errors = await openHub(page);
+  await page.evaluate(() =>
+    (window as any).__room("pvp", { mode: "ffa", phase: "playing" }),
+  );
+  await openPlayPanel(page);
+  await createRoom(page);
+  await pushUntilBattle(page);
+  // Mid-round: the round must not end while the test presses.
+  await page.evaluate((character) => {
+    const w = window as any;
+    w.__snap.remaining = 95;
+    if (character)
+      w.__snap.players.find((q: any) => q.id === "me").character = character;
+    w.__push();
+  }, character);
+  await page.waitForTimeout(200);
+  const me: Spot = await page.evaluate(() => {
+    const p = (window as any).__snap.players.find((q: any) => q.id === "me");
+    return { x: p.x, y: p.y };
+  });
+  const enemy: Spot = await page.evaluate(
+    ([x, y]) =>
+      (window as any).__snap.players
+        .filter((q: any) => q.id !== "me" && q.hp > 0)
+        .map((q: any) => ({ x: q.x, y: q.y, d: Math.hypot(q.x - x, q.y - y) }))
+        .sort((a: any, b: any) => a.d - b.d)[0],
+    [me.x, me.y],
+  );
+  const cdp = await context.newCDPSession(page);
+  const touch = (type: string, points: Spot[]) =>
+    cdp.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: points.map((p, i) => ({
+        x: p.x,
+        y: p.y,
+        id: i + 1,
+        radiusX: 4,
+        radiusY: 4,
+        force: 1,
+      })),
+    });
+  const casts = (slot: number) =>
+    page.evaluate(
+      (slot) => (window as any).__inputs.filter((i: any) => i.skill === slot),
+      slot,
+    );
+  /** Wait for skill `slot` to be ready, then forget the inputs so far. */
+  const ready = async (slot: number) => {
+    // The round's start can leave it off for a moment.
+    await expect(
+      page.locator(`#mobile-controls [data-skill="${slot}"]`),
+    ).toBeEnabled();
+    await page.evaluate(() => ((window as any).__inputs = []));
+  };
+  /** Cast before any finger lifts: a slow page sends its inputs late. */
+  const castOnce = async (slot: number) => {
+    await expect
+      .poll(async () => (await casts(slot)).length, { timeout: 5000 })
+      .toBe(1);
+    return (await casts(slot))[0];
+  };
+  return { context, page, errors, me, enemy, touch, casts, ready, castOnce };
+}
 
 for (const phone of PHONES)
   test(`a skill pressed in a battle casts at once, at the nearest enemy, at ${phone.name}`, async ({
     browser,
   }, info) => {
     test.setTimeout(120_000);
-    const context = await browser.newContext({
-      viewport: { width: phone.width, height: phone.height },
-      isMobile: true,
-      hasTouch: true,
-      deviceScaleFactor: 2,
-    });
+    const b = await openBattle(browser, phone);
     try {
-      const page = await context.newPage();
-      await page.addInitScript(([left, right, bottom]) => {
-        const w = window as any;
-        w.__inputs = [];
-        w.__emit = (event: string, input: any) => {
-          if (event === "input")
-            w.__inputs.push({ ...input, at: performance.now() });
-        };
-        const set = () => {
-          for (const [k, v] of Object.entries({ left, right, bottom, top: 0 }))
-            document.documentElement.style.setProperty(`--safe-${k}`, `${v}px`);
-        };
-        if (document.documentElement) set();
-        document.addEventListener("DOMContentLoaded", set);
-      }, phone.inset);
-      const errors = await openHub(page);
-      await page.evaluate(() =>
-        (window as any).__room("pvp", { mode: "ffa", phase: "playing" }),
-      );
-      await openPlayPanel(page);
-      await createRoom(page);
-      await pushUntilBattle(page);
-      // Mid-round: the round must not end while the test presses.
-      await page.evaluate(() => {
-        const w = window as any;
-        w.__snap.remaining = 95;
-        w.__push();
-      });
-      await page.waitForTimeout(200);
+      const { page, me, enemy, touch, casts } = b;
       await snap(page, info, `touch-skill-rest-${phone.name}`);
-      const me = await page.evaluate(() => {
-        const p = (window as any).__snap.players.find(
-          (q: any) => q.id === "me",
-        );
-        return { x: p.x, y: p.y };
-      });
-      const nearest = await page.evaluate(
-        ([x, y]) =>
-          (window as any).__snap.players
-            .filter((q: any) => q.id !== "me" && q.hp > 0)
-            .map((q: any) => Math.hypot(q.x - x, q.y - y))
-            .sort((a: number, b: number) => a - b)[0],
-        [me.x, me.y],
-      );
-      const cdp = await context.newCDPSession(page);
-      const touch = (type: string, points: { x: number; y: number }[]) =>
-        cdp.send("Input.dispatchTouchEvent", {
-          type,
-          touchPoints: points.map((p, i) => ({
-            x: p.x,
-            y: p.y,
-            id: i + 1,
-            radiusX: 4,
-            radiusY: 4,
-            force: 1,
-          })),
-        });
-      const casts = () =>
-        page.evaluate(() =>
-          (window as any).__inputs.filter((i: any) => i.skill === 0),
-        );
       // Static Lance, a shot that reads the aim: down, and held there.
       const lance = await centre(page, '#mobile-controls [data-skill="0"]');
-      // Ready (the round's start can leave it off for a moment).
-      await expect(
-        page.locator('#mobile-controls [data-skill="0"]'),
-      ).toBeEnabled();
-      await page.evaluate(() => ((window as any).__inputs = []));
+      await b.ready(0);
       await touch("touchStart", [lance]);
-      // Cast while the finger is still down (no touchEnd yet), at the
-      // nearest enemy. A slow page sends its inputs late: wait for it.
-      await expect
-        .poll(async () => (await casts()).length, {
-          timeout: 5000,
-        })
-        .toBe(1);
-      const cast = await casts();
-      expect(cast).toHaveLength(1);
+      const cast = await b.castOnce(0);
       expect(
-        Math.abs(
-          Math.hypot(cast[0].aimX - me.x, cast[0].aimY - me.y) - nearest,
-        ),
+        Math.hypot(cast.aimX - enemy.x, cast.aimY - enemy.y),
+        `aim ${cast.aimX},${cast.aimY}; me ${me.x},${me.y}`,
       ).toBeLessThan(40);
       await snap(page, info, `touch-skill-pressed-${phone.name}`);
       // Sliding the finger and lifting it casts nothing more.
@@ -268,14 +284,58 @@ for (const phone of PHONES)
         await touch("touchMove", [{ x: lance.x - i * 10, y: lance.y }]);
       await touch("touchEnd", []);
       await page.waitForTimeout(1000);
-      expect(await casts()).toHaveLength(1);
+      expect(await casts(0)).toHaveLength(1);
       await expect(
         page.locator(
           "#mobile-controls .touch-aim-wheel, #mobile-controls .touch-cancel",
         ),
       ).toHaveCount(0);
-      expect(errors).toEqual([]);
+      expect(b.errors).toEqual([]);
     } finally {
-      await context.close();
+      await b.context.close();
     }
   });
+
+test("Moon Hop with the stick pushed away from the enemy escapes that way", async ({
+  browser,
+}, info) => {
+  test.setTimeout(120_000);
+  const phone = PHONES[1];
+  const b = await openBattle(browser, phone, "astrabun");
+  try {
+    const { page, me, enemy, touch } = b;
+    // Away from the nearest enemy, on the screen (the court's axes).
+    const away = { x: me.x - enemy.x, y: me.y - enemy.y };
+    const len = Math.hypot(away.x, away.y);
+    const stickFrom = { x: phone.width * 0.22, y: phone.height * 0.6 };
+    const stickTo = {
+      x: stickFrom.x + (away.x / len) * 55,
+      y: stickFrom.y + (away.y / len) * 55,
+    };
+    const hop = await centre(page, '#mobile-controls [data-skill="0"]');
+    await b.ready(0);
+    await touch("touchStart", [stickFrom]);
+    for (let i = 1; i <= 4; i++)
+      await touch("touchMove", [
+        {
+          x: stickFrom.x + ((stickTo.x - stickFrom.x) * i) / 4,
+          y: stickFrom.y + ((stickTo.y - stickFrom.y) * i) / 4,
+        },
+      ]);
+    await touch("touchStart", [stickTo, hop]);
+    const cast = await b.castOnce(0);
+    await snap(page, info, `touch-skill-escape-${phone.name}`);
+    // Away from the enemy, not at it.
+    const dot =
+      (cast.aimX - me.x) * (enemy.x - me.x) +
+      (cast.aimY - me.y) * (enemy.y - me.y);
+    expect(
+      dot,
+      `aim ${cast.aimX},${cast.aimY}; me ${me.x},${me.y}`,
+    ).toBeLessThan(0);
+    await touch("touchEnd", []);
+    expect(b.errors).toEqual([]);
+  } finally {
+    await b.context.close();
+  }
+});

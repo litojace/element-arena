@@ -41,6 +41,16 @@ button. Now:
   it (the server stops a spot at the skill's range), and a storm, wire or
   swap picks it. Warm Spring and Sunlink go to the teammate who needs them
   (`healAim`).
+- **Escapes follow the stick** (`touch-escape-aim.ts`, LEAD for the owner,
+  14 Dec): a skill that moves its caster (River Dash, Shell Ricochet, Moon
+  Hop, Full Moon, Magma Leap, Burrow Rush, Landslide, Facet Guard's vault:
+  the kinds `surf`, `rush`, `blink`, `leap` and a `counter` with a lunge)
+  pressed while the joystick is pushed more than 90° away from the target
+  goes the stick's way, as far as it reaches. Lazy Swap then takes your own
+  seedling within 60° of the stick (none there: the enemy, as usual). With
+  the stick at rest, toward or across the enemy, they keep the automatic
+  aim, so engages still hit. The choice is made at the press and kept while
+  the cast can read it (the press buffer and the wind-up).
 - Below a full meter the ultimate button still arms EX on the press.
 - The desktop's "Aim preview" setting (Settings → Controls, hold a key to
   see where it lands) is keys and controller only; it never applied to
@@ -59,8 +69,10 @@ button. Now:
 ## Checks
 
 `tests/unit/combat-layout.test.ts` (corner geometry at four phones and
-three button sizes), `tests/visual/touch-skill-press.spec.ts` (a skill
-casts on the press, moving or lifting adds nothing, held stick and basic,
-the inputs a battle sends, screenshots at 667×375, 844×390 and 852×393),
+three button sizes), `tests/unit/touch-escape-aim.test.ts` (which skills
+follow the stick, and where), `tests/visual/touch-skill-press.spec.ts` (a
+skill casts on the press, moving or lifting adds nothing, held stick and
+basic, the inputs a battle sends, Moon Hop escaping with the stick away,
+screenshots at 667×375, 844×390 and 852×393),
 `tests/visual/mobile-combat-layout.spec.ts` and
 `tests/visual/touch-target.spec.ts`.
