@@ -11,10 +11,16 @@ import type { PetView } from "../pet-art";
 import type { FormPaint, FormPieces } from "../mythic/kit";
 import { blossomPin } from "./blossom-pin";
 import { fortressTurret } from "./fortress-turret";
+import { lureCrown } from "./lure-crown";
+import { moonStaff } from "./moon-staff";
+import { sunflowerCrown } from "./sunflower-crown";
 import { wingedHelm, type HeadAnchor } from "./winged-helm";
 
 export { BLOSSOM_PIN } from "./blossom-pin";
 export { TURRET_POLE_TOP } from "./fortress-turret";
+export { LURE_BAND } from "./lure-crown";
+export { STAFF_TOP } from "./moon-staff";
+export { SUNFLOWER } from "./sunflower-crown";
 
 const PIECES: Record<
   PetLegendPiece,
@@ -23,6 +29,9 @@ const PIECES: Record<
   "blossom-pin": (p, view) => blossomPin(p, view),
   "winged-helm": wingedHelm,
   "fortress-turret": (p, view) => fortressTurret(p, view),
+  "moon-staff": (p, view) => moonStaff(p, view),
+  "lure-crown": lureCrown,
+  "sunflower-crown": (p, view) => sunflowerCrown(p, view),
 };
 
 /** A Legendary piece's parts in a view, on the layers they go on. */

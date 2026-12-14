@@ -74,22 +74,20 @@ describe("a piece on a Shellkin's shell", () => {
       ).toBeLessThan(TOLERANCE);
     },
   );
-  it.each(
-    PET_VIEWS.flatMap((v) => [
-      ["pet-shellkin-lantern", v],
-      ["pet-shellkin-moontide", v],
-    ]),
-  )("%s's lantern stands on the centre scute (%s)", (id, view) => {
-    const scute = centreScuteX(layer(id, view as PetView, "body"));
-    const svg = petLayers(PET_SKIN_BY_ID[id]!, "t", view as PetView)
-      .layers.map(([, s]) => s)
-      .join("");
-    const pole = lanternX(svg);
-    expect(
-      Math.abs(pole - scute),
-      `${view}: lantern ${pole}, scute ${scute}`,
-    ).toBeLessThan(TOLERANCE);
-  });
+  it.each(PET_VIEWS.flatMap((v) => [["pet-shellkin-lantern", v]]))(
+    "%s's lantern stands on the centre scute (%s)",
+    (id, view) => {
+      const scute = centreScuteX(layer(id, view as PetView, "body"));
+      const svg = petLayers(PET_SKIN_BY_ID[id]!, "t", view as PetView)
+        .layers.map(([, s]) => s)
+        .join("");
+      const pole = lanternX(svg);
+      expect(
+        Math.abs(pole - scute),
+        `${view}: lantern ${pole}, scute ${scute}`,
+      ).toBeLessThan(TOLERANCE);
+    },
+  );
 
   it.each(PET_VIEWS.flatMap((v) => [["pet-shellkin-treasure", v]]))(
     "%s's big gem sits over the centre scute (%s)",
@@ -106,6 +104,24 @@ describe("a piece on a Shellkin's shell", () => {
     },
   );
 
+  it.each(PET_VIEWS)(
+    "Moon Tide's staff stands on the centre scute (%s)",
+    (view) => {
+      // (Its own piece, a Legendary's: pets/legend/moon-staff.ts.)
+      const id = "pet-shellkin-moontide";
+      const body = layer(id, view, "body");
+      const scute = centreScuteX(body);
+      const collar = body.match(
+        /<ellipse cx="([\d.]+)" cy="[\d.]+" rx="3.4" ry="1.6"/,
+      );
+      expect(collar, view).not.toBeNull();
+      const x = Number(collar![1]);
+      expect(
+        Math.abs(x - scute),
+        `${view}: staff ${x}, scute ${scute}`,
+      ).toBeLessThan(TOLERANCE);
+    },
+  );
   it.each(PET_VIEWS)(
     "Golden Fortress's turret and pennant pole stand on the centre scute (%s)",
     (view) => {

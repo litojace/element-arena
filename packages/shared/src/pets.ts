@@ -270,7 +270,13 @@ export interface PetSkin {
   legend?: { piece: PetLegendPiece };
 }
 /** A Legendary's own piece (pets/legend/ draws them). */
-export type PetLegendPiece = "blossom-pin" | "winged-helm" | "fortress-turret";
+export type PetLegendPiece =
+  | "blossom-pin"
+  | "winged-helm"
+  | "fortress-turret"
+  | "moon-staff"
+  | "lure-crown"
+  | "sunflower-crown";
 /** A Mythical's own body parts (pets/pet-mythic-forms.ts draws them). */
 export type PetMythicForm =
   | "comet-tail"
@@ -618,21 +624,26 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
         accessory: undefined,
         legend: { piece: "blossom-pin" },
       },
-      L(
-        "Sunflower Sovereign",
-        "sunflower",
-        "Turns to face you like the sun.",
-        {
-          body: "#ffc533",
-          body2: "#ff8f1f",
-          belly: "#fff3c4",
-          accent: "#6b8e23",
-          trim: "#7a4a12",
-        },
-        "lotus-crown",
-        "sparkle",
-        "#ffd24d",
-      ),
+      {
+        ...L(
+          "Sunflower Sovereign",
+          "sunflower",
+          "Turns to face you like the sun.",
+          {
+            body: "#ffc533",
+            body2: "#ff8f1f",
+            belly: "#fff3c4",
+            accent: "#6b8e23",
+            trim: "#7a4a12",
+          },
+          "lotus-crown",
+          "sparkle",
+          "#ffd24d",
+        ),
+        // Its crown was Lotus Dream's lotus (an Epic): its own sunflower.
+        accessory: undefined,
+        legend: { piece: "sunflower-crown" },
+      },
       {
         ...M(
           "World Seed",
@@ -1136,22 +1147,27 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
         "gem-shell",
         "sparkle",
       ),
-      L(
-        "Abyssal Emperor",
-        "abyssal",
-        "Rose from the deep with a crown of glowing coral.",
-        {
-          body: "#14213d",
-          body2: "#1b998b",
-          belly: "#cfe8ef",
-          accent: "#0b1320",
-          trim: "#2ef2e0",
-          eye: "#2ef2e0",
-        },
-        "coral-crown",
-        "bubbles",
-        "#2ef2e0",
-      ),
+      {
+        ...L(
+          "Abyssal Emperor",
+          "abyssal",
+          "Rose from the deep, lit by a crown of anglerfish lures.",
+          {
+            body: "#14213d",
+            body2: "#1b998b",
+            belly: "#cfe8ef",
+            accent: "#0b1320",
+            trim: "#2ef2e0",
+            eye: "#2ef2e0",
+          },
+          "coral-crown",
+          "bubbles",
+          "#2ef2e0",
+        ),
+        // Its crown was Reef Royal's coral (an Epic): its own lures.
+        accessory: undefined,
+        legend: { piece: "lure-crown" },
+      },
       {
         ...L(
           "Golden Fortress",
@@ -1176,7 +1192,7 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
         ...L(
           "Moon Tide",
           "moontide",
-          "Its lantern pulls the tide in and out.",
+          "Its moon staff pulls the tide in and out.",
           {
             body: "#5a6fd6",
             body2: "#b8c4ff",
@@ -1189,6 +1205,9 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
           "#b8c4ff",
         ),
         motif: "moon",
+        // Its lantern was Lantern Keeper's (an Epic): its own moon staff.
+        accessory: undefined,
+        legend: { piece: "moon-staff" },
       },
       {
         ...M(

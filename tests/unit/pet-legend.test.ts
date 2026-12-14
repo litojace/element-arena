@@ -23,11 +23,7 @@ const pieced = legendaries.filter((s) => s.legend);
  * own piece is built (docs/pets/legendary.md, "Still to build"). This list
  * may only shrink.
  */
-const STILL_SHARED = new Set([
-  "pet-sproutling-sunflower", // Lotus Dream's lotus crown (Epic)
-  "pet-shellkin-abyssal", // Reef Royal's coral crown (Epic)
-  "pet-shellkin-moontide", // Lantern Keeper's lantern (Epic)
-]);
+const STILL_SHARED = new Set<string>([]);
 
 describe("a Legendary's own piece", () => {
   it("is worn by no lower rarity, nor is its accessory", () => {
@@ -57,6 +53,14 @@ describe("a Legendary's own piece", () => {
   it("is drawn in every view, its moving part on its own layer", () => {
     for (const s of pieced)
       for (const view of PET_VIEWS) {
+        // From behind a Shellkin's head is under its shell, and what it
+        // wears on its head with it.
+        if (
+          s.species === "shellkin" &&
+          s.legend!.piece === "lure-crown" &&
+          (view === "back" || view === "back3q")
+        )
+          continue;
         const top = petLayers(s, "t", view)
           .layers.filter(([n]) => n === "accTop")
           .map(([, svg]) => svg)

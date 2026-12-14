@@ -37,7 +37,13 @@ import type {
   PetSkin,
   PetSpecies,
 } from "../../../../packages/shared/src/pets";
-import { BLOSSOM_PIN, TURRET_POLE_TOP } from "./legend";
+import {
+  BLOSSOM_PIN,
+  LURE_BAND,
+  STAFF_TOP,
+  SUNFLOWER,
+  TURRET_POLE_TOP,
+} from "./legend";
 import { VOID_MOON } from "./mythic/void-mane";
 import { SHELL_CROWN } from "./pet-bodies";
 import {
@@ -50,6 +56,7 @@ import {
 import {
   PET_STAND_DROP,
   PET_VIEWS,
+  petHead,
   type PetLayerName,
   type PetView,
 } from "./pet-art";
@@ -371,7 +378,10 @@ export type TopMove =
   | "twinkle"
   | "sway"
   | "flutter"
-  | "flag";
+  | "flag"
+  | "rock"
+  | "lure"
+  | "sunturn";
 const TOP_BY_FORM: Partial<Record<PetMythicForm, TopMove>> = {
   "aurora-veil": "bloom",
   "reef-crest": "fan",
@@ -382,7 +392,14 @@ const TOP_BY_LEGEND: Record<PetLegendPiece, TopMove> = {
   "blossom-pin": "sway",
   "winged-helm": "flutter",
   "fortress-turret": "flag",
+  "moon-staff": "rock",
+  "lure-crown": "lure",
+  "sunflower-crown": "sunturn",
 };
+/** Legendary pieces worn on the head (the rest ride what their skin wears, or the body). */
+const LEGEND_ON_HEAD: ReadonlySet<PetLegendPiece> = new Set<PetLegendPiece>([
+  "lure-crown",
+]);
 const TOP_BY_ACC: Partial<Record<PetAccessory, TopMove>> = {
   "comet-crown": "comet",
   "nebula-crown": "twinkle",
@@ -424,6 +441,17 @@ const TOP_PIVOT: Record<
   flutter: { front: [50, 35], side: [51, 35.5], front3q: [50.5, 35] },
   // Golden Fortress's pole top, over the turret on its centre scute.
   flag: crownPivots(-(TURRET_POLE_TOP - 2.5)),
+  // Moon Tide's staff top, on its centre scute: its moon rocks there.
+  rock: crownPivots(-STAFF_TOP),
+  // Abyssal Emperor's crown band on its head (legend/lure-crown.ts).
+  lure: Object.fromEntries(
+    PET_VIEWS.map((v) => {
+      const h = petHead("shellkin", v);
+      return [v, [h.x, h.y + LURE_BAND]];
+    }),
+  ) as Record<PetView, [number, number]>,
+  // Sunflower Sovereign's flower's middle (legend/sunflower-crown.ts).
+  sunturn: SUNFLOWER,
 };
 export function topMoveOf(skin: PetSkin): TopMove | undefined {
   return (
@@ -490,7 +518,14 @@ export function skeletonFor(skin: PetSkin, view: PetView = "front"): Skeleton {
     ...base,
     accBack: { pivot: accPivot, parent: carrier },
     accFront: { pivot: accPivot, parent: carrier },
-    accTop: { pivot: topPivot(skin, view, accPivot), parent: carrier },
+    accTop: {
+      pivot: topPivot(skin, view, accPivot),
+      // A Legendary piece worn on the head rides it, whatever it wears.
+      parent:
+        skin.legend && LEGEND_ON_HEAD.has(skin.legend.piece) && base.head
+          ? "head"
+          : carrier,
+    },
   };
 }
 /** Parents before children: the order to work out each bone's matrix. */
@@ -1484,6 +1519,18 @@ export class PetAnimator {
       P.accTop.sx = 1 + Math.sin(t * 6) * 0.08;
       P.accTop.sy = 1 + Math.sin(t * 6 + 1.3) * 0.06;
       P.accTop.r = Math.sin(t * 3) * 0.06;
+    } else if (top === "rock") {
+      // Moon Tide's moon rocks on its staff, a boat on the tide.
+      P.accTop.r = Math.sin(t * 1.6) * 0.14;
+    } else if (top === "lure") {
+      // Abyssal Emperor's lures bob.
+      P.accTop.y = Math.sin(t * 2.2) * 1;
+      P.accTop.r = Math.sin(t * 1.5 + 0.5) * 0.05;
+    } else if (top === "sunturn") {
+      // Sunflower Sovereign's flower slowly turns, its petals breathing.
+      P.accTop.sx = 1 - 0.14 * (0.5 + 0.5 * Math.sin(t * 0.7));
+      P.accTop.sy = 1 + Math.sin(t * 2.2) * 0.03;
+      P.accTop.r = Math.sin(t * 0.9) * 0.05;
     }
 
     // ---- a Mythical's signature move, over what it wears ----

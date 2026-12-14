@@ -25,6 +25,9 @@ in `pets/pet-rig.ts`).
 | Spring Festival | `blossom-pin`: three large blossoms on a gold pin at the side of its head, three strands of small blossoms and gold beads hanging beside its face (mirrored from behind); it drops Fairy Ring's flower crown | the pin and strands sway, more on the move | yes |
 | Sky Paladin | `winged-helm`: feathered wings at its helm's sides and a tall sky-white plume, over its own helm (`paladin-helm`: no crest, a brow pointed between its eyes, a sun on it), which no Rare or Epic knight wears | the wings and plume flutter, faster on the move | yes |
 | Golden Fortress | `fortress-turret`: a castle turret on its centre scute (battlements, a gate, a gem, a gold band); it drops Treasure Shell's gems | the red pennant on its pole waves | yes |
+| Sunflower Sovereign | `sunflower-crown`: a round sunflower at the foot of its sprout, a ring of golden petals round a seeded disc, its green back from behind; it drops Lotus Dream's lotus | it slowly turns as if to the light, its petals breathing | yes |
+| Abyssal Emperor | `lure-crown`: a dark crown on its head with three anglerfish lures arching up, glowing in its cyan (forward over its brow in profile, above its eyes); hidden with its head from behind; it drops Reef Royal's coral crown | the lures bob | yes |
+| Moon Tide | `moon-staff`: a staff on its centre scute with a crescent moon and a hanging star; it drops Lantern Keeper's lantern | the moon rocks, a boat on the tide | yes |
 
 Layered by depth in each view (CLAUDE.md, "Designing skins"): Sky
 Paladin's far wing is behind its head three-quarters on, and from behind
@@ -35,11 +38,8 @@ its wings and plume are behind its quills, only their tips past them.
 | Legendary | Its own piece, and what moves |
 | --- | --- |
 | Ancient Grove | its vine cape gains a moss-and-mushroom hood; the cape's leaves ripple |
-| Sunflower Sovereign | a sunflower crown (not Lotus Dream's lotus) that turns to face the light, its petals breathing |
 | Inferno Mane | its flame mane flickers on its own layer; embers lift off its tips |
 | Dragonling | its horns (its own, unlike Void Howler's crescents) and small dragon wings on its back that beat |
-| Abyssal Emperor | a crown of glowing anglerfish lures (not Reef Royal's coral) that bob |
-| Moon Tide | a moon on a staff over its shell (not Lantern Keeper's lantern), the moon rocking |
 
 Then the Plaza draws a Legendary's trail, and each gets one idle move of
 its own.
@@ -47,10 +47,9 @@ its own.
 ## Tests
 
 `tests/unit/pet-legend.test.ts`: a Legendary's accessory is worn by no
-lower rarity (the three still sharing one are listed, a list that may only
-shrink), each piece is one Legendary's, drawn in every view on its own
+lower rarity (none still shares one), each piece is one Legendary's, drawn in every view on its own
 layer, moved by the rig, and Sky Paladin's wings sit by depth.
 `tests/unit/pet-shell-mount.test.ts`: the turret and its pole stand on the
 centre scute in every view.
 
-Pictures: [Spring Festival, Sky Paladin and Golden Fortress in five views](legendary/views-2x.webp); [the three helmed Quillpups (Sky Paladin, Little Knight, Frost Knight)](legendary/helms.webp): under a helm a Quillpup's spiky hairline is hidden (pet-bodies.ts `quillCap`), so the helm meets its fur with a smooth edge.
+Pictures: [Moon Tide, Abyssal Emperor and Sunflower Sovereign in five views](legendary/views-part2.webp); [Spring Festival, Sky Paladin and Golden Fortress in five views](legendary/views-2x.webp); [the three helmed Quillpups (Sky Paladin, Little Knight, Frost Knight)](legendary/helms.webp): under a helm a Quillpup's spiky hairline is hidden (pet-bodies.ts `quillCap`), so the helm meets its fur with a smooth edge.

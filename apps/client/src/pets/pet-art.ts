@@ -2341,6 +2341,11 @@ export const SHELLKIN_SHADOW: Record<PetView, { cx: number; rx: number }> = {
  * its half depth and how far it reaches past its feet); null
  * for the others, whose shadow each picture draws as always.
  */
+/** Its head's anchor in a view (drawing units: its crown's middle, and width). */
+export function petHead(species: PetSpecies, view: PetView) {
+  return SHAPES[species][view].head;
+}
+
 /**
  * Its face in a view (art units, standing on the ground): a box round its
  * eyes and mouth, from its eyes' anchor. Nothing that drifts round it

@@ -234,10 +234,14 @@ describe("what it wears", () => {
       // A plain shell paints none of it.
       expect(body("pet-shellkin-sandy", view)).not.toContain(SKY);
     }
-    // The moon in Moon Tide's lantern, not a flame; other lanterns keep theirs.
-    const lantern = (id: string) => layer(id, "front", "accFront");
-    expect(lantern("pet-shellkin-moontide")).toContain(" A 3.9 3.9 ");
-    expect(lantern("pet-shellkin-lantern")).not.toContain(" A 3.9 3.9 ");
+    // Moon Tide's moon is on its own staff now (a Legendary piece), its
+    // crescent the part that rocks; Lantern Keeper's lantern keeps its flame.
+    expect(layer("pet-shellkin-moontide", "front", "accTop")).toContain(
+      " A 7.2 7.2 ",
+    );
+    expect(layer("pet-shellkin-lantern", "front", "accFront")).not.toContain(
+      " A 3.9 3.9 ",
+    );
   });
 
   it("grows moss on Moss Stone and Mossy, as their names say, in every view", () => {
@@ -322,15 +326,14 @@ describe("what it wears", () => {
     expect((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255).toBeGreaterThan(0.55);
   });
 
-  it("opens Sunflower's crown as a sunflower: golden petals, not brown", () => {
+  it("gives Sunflower its own sunflower (a Legendary piece), golden, not Lotus Dream's lotus", () => {
     const sun = skin("pet-sproutling-sunflower");
-    const crown = layer(sun.id, "front", "accFront");
-    const petals = [...crown.matchAll(/<path [^>]*fill="(#[0-9a-f]{6})"/g)];
-    expect(petals.length).toBe(7);
-    for (const [, fill] of petals) expect(fill).not.toBe(sun.colors.trim);
-    // Its seeded heart is in the trim.
-    expect(crown).toContain(`r="5.2" fill="${sun.colors.trim}"`);
-    // A light trim keeps the lotus: petals in the trim.
+    expect(sun.accessory).toBeUndefined();
+    const flower = layer(sun.id, "front", "accTop");
+    // A ring of 14 golden petals round a brown disc of seeds.
+    expect(flower.match(/fill="#ffd23f"|fill="#f4a722"/g)?.length).toBe(14);
+    expect(flower).toContain(`fill="#6b3f1d"`);
+    // Lotus Dream keeps its lotus: petals in its trim.
     const lotus = skin("pet-sproutling-lotus");
     expect(layer(lotus.id, "front", "accFront")).toContain(
       `fill="${lotus.colors.trim}"`,

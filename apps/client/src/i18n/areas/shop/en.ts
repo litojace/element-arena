@@ -1190,13 +1190,13 @@ export const shop = {
     "Gems grew on its shell. Pirates are jealous.",
   "shop.pet.pet-shellkin-abyssal": "Abyssal Emperor",
   "shop.pet.pet-shellkin-abyssal.text":
-    "Rose from the deep with a crown of glowing coral.",
+    "Rose from the deep, lit by a crown of anglerfish lures.",
   "shop.pet.pet-shellkin-fortress": "Golden Fortress",
   "shop.pet.pet-shellkin-fortress.text":
     "A shell of solid gold, set with gems. Iconic.",
   "shop.pet.pet-shellkin-moontide": "Moon Tide",
   "shop.pet.pet-shellkin-moontide.text":
-    "Its lantern pulls the tide in and out.",
+    "Its moon staff pulls the tide in and out.",
   "shop.pet.pet-shellkin-nebula": "Nebula Shell",
   "shop.pet.pet-shellkin-nebula.text":
     "Carries a galaxy on its back, and a crown of stars.",
