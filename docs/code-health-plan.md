@@ -444,27 +444,7 @@ When C0–C10 are done, `main.ts` is boot and wiring: about 1,500 lines, from
     - #1260 (B2): `boss-snoozaku-art.ts`;
     - #1261 (B3): `boss-cragmuff-art.ts`.
   - **The last `any`s** that pointed at T3 (in `plaza-gifts.ts`) go in #1263.
-- **C11: done** with C11c: C11a (#1243), C11b-1 (#1262), C11b-2 (#1265) and C11c, by session `session_01DkYiJrTusS6h6xQe6kerqi`. What was built and what was left out: "C11 as built", below.
-
-**C11 as built (14 Dec).** `app/lifecycle.ts` has one hook per event
-(`onVisibilityChange`, `onPageHide`, `onPageShow`, `onWindowBlur`,
-`onWindowFocus`, `onOnline`, `onOffline`) and two filters, `onHidden` and
-`onShown`. Each adds its own native listener when it is called, so
-handlers keep the order they were added in. Every lifecycle listener on the
-page goes through it: main.ts's (C11a, #1243), the app services' (C11b-1,
-#1262), the screens' and controls' (C11b-2, #1265), and the filters
-(C11c). `tests/unit/lifecycle.test.ts` fails on a new raw listener, and
-`scripts/lifecycle-probe` prints the order to diff against main. Three
-parts of the plan were left out:
-
-- **One "ordered" dispatcher per event.** It would run our handlers before
-  Phaser's own VisibilityHandler, which is not their order today. It would
-  also let one throwing handler stop the rest.
-- **A "frozen" hook.** No code listens to `freeze`. MDN lists the Page
-  Lifecycle `freeze` event as Chromium only, not Safari (not checked on a
-  device).
-- **Merging audio's or the PWA's several listeners into one "shown".** That
-  changes how often they run.
+- **C11: under way.** C11a (#1243, `app/lifecycle.ts` and `main.ts`'s own listeners) is done. C11b and C11c are with session `session_01DkYiJrTusS6h6xQe6kerqi`.
 
 ### Open PRs and sessions to plan around (10 Dec, 8:50 PM PT)
 
