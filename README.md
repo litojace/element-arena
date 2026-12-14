@@ -1,9 +1,15 @@
 # Match reports
 
-Newest report: 2026-12-12 17:36 UTC. From the game server's log (`scripts/perf/export-perf-reports.mjs` on `main`). One row per player's device per match; times are UTC. No accounts or names are kept.
+Newest report: 2026-12-14 09:57 UTC. From the game server's log (`scripts/perf/export-perf-reports.mjs` on `main`). One row per player's device per match; times are UTC. No accounts or names are kept.
 
 ## Needs attention
 
+- **2026-12-14 09:57**, voltkit against duskveil (bot, hard) (match `519vys`):
+  - Wi-Fi held the phone's inputs 12.7 times a minute (up to 2 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
+- **2026-12-14 09:03**, voltkit against wombolder (bot, hard) (match `zcij3w`):
+  - 16.7 unexplained jumps a minute: the phone's prediction disagrees with the server for no reason. Reproduce with `npx tsx scripts/perf/correction-sim.ts 120 31 voltkit wombolder`.
+  - 1 hit(s) landed while you were drawn over 24 px away (largest 25 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
+  - Wi-Fi held the phone's inputs 131.3 times a minute (up to 1 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 - **2026-12-12 17:36**, voltkit against lumoth (bot, hard) (match `6ztiq3`):
   - slow connection: ping 275 ms, slowest 5% 324 ms. The player's network: compare other players at the same time before changing the game.
   - drawing slow: 25.6 fps, 78.0% stutter at low graphics. Reproduce with tests/visual/effect-budget.spec.ts; ?perf=1 shows it live.
@@ -143,17 +149,13 @@ Newest report: 2026-12-12 17:36 UTC. From the game server's log (`scripts/perf/e
   - 3.3 unexplained jumps a minute: the phone's prediction disagrees with the server for no reason. Reproduce with `npx tsx scripts/perf/correction-sim.ts 120 35 terradon pyranda`.
   - 3 hit(s) landed while you were drawn over 24 px away (largest 157 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
   - Wi-Fi held the phone's inputs 219.7 times a minute (up to 4 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-- **2026-12-01 08:22**, terradon against shadopus (bot, easy) (match `85zhsj`):
-  - 29 unexplained jumps a minute: the phone's prediction disagrees with the server for no reason. Reproduce with `npx tsx scripts/perf/correction-sim.ts 120 35 terradon shadopus`.
-  - 1 hit(s) landed while you were drawn over 24 px away (largest 155 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
-  - Wi-Fi held the phone's inputs 10.9 times a minute (up to 1 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-- **2026-12-01 08:20**, terradon against glacelle (bot, easy) (match `31ujj1`):
-  - Wi-Fi held the phone's inputs 67.5 times a minute (up to 4 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 
 ## Latest matches
 
 | Time (UTC) | Match | Mode | You | Against | Ping (slowest 5%) | Lead | Late updates | Jumps | Hits off-screen | Skill confirm | FPS | Stutter | Graphics | Device | Build |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-14 09:57 | `519vys` | duel vs bot | voltkit | duskveil (bot, hard) | 51 ms 🟢 (54) | 53 ms | 0.0% | 32.1/min (max 65 px) | 0 | 65 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | e0e853d |
+| 2026-12-14 09:03 | `zcij3w` | duel vs bot | voltkit | wombolder (bot, hard) | 61 ms 🟢 (72) | 65 ms | 0.0% | 88.3/min (max 180 px), ⚠️ 16.7 unexplained | ⚠️ 1 (max 25 px) | 0 ms | 58.8 | 0.3% | high (auto) | ios, 4 cores, 59 Hz | e0e853d |
 | 2026-12-12 17:36 | `6ztiq3` | duel vs bot | voltkit | lumoth (bot, hard) | 275 ms 🔴 (324) | 284 ms | 0.7% | 77/min (max 90 px) | ⚠️ 9 (max 67 px) | 294 ms | 25.6 | 78.0% | low (auto) | android, 8 cores, 8 GB, 30 Hz | 473ca20 |
 | 2026-12-11 02:04 | `0xqml5` | duel | pyranda | astrabun | 47 ms 🟢 (61) | 52 ms | 0.6% | 29.9/min (max 150 px) | 0 | 64 ms | 59.9 | 0.0% | medium (auto) | android, 8 cores, 8 GB, 120 Hz | 263e684 |
 | 2026-12-11 02:04 | `0xqml5` | duel | astrabun | pyranda | 48 ms 🟢 (70) | 51 ms | 0.1% | 47.6/min (max 300 px) | ⚠️ 8 (max 86 px) | 63 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | e16e0fc |
@@ -202,13 +204,12 @@ Newest report: 2026-12-12 17:36 UTC. From the game server's log (`scripts/perf/e
 | 2026-12-01 21:19 | `a4lfhp` | raid | terradon | grumblecrag (raid boss) | 44 ms 🟢 (120) | 149 ms | 0.5% | 16.2/min (max 237 px), ⚠️ 0.6 unexplained | ⚠️ 2 (max 33 px) | 62 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | d2cd04d |
 | 2026-12-01 09:23 | `ubxds0` | duel vs bot | terradon | pyranda (bot, easy) | 69 ms 🟢 (84) | 172 ms | 0.0% | 35/min (max 150 px), ⚠️ 3.3 unexplained | ⚠️ 3 (max 157 px) | 107 ms | 58.8 | 0.4% | high (auto) | ios, 4 cores, 59 Hz | 6a6cbf8 |
 | 2026-12-01 08:22 | `t2dsax` | duel vs bot | terradon | shadopus (bot, easy) | 70 ms 🟢 (81) | 172 ms | 0.0% | 18.4/min (max 10 px) | 0 | 97 ms | 58.8 | 0.0% | high (auto) | ios app, 4 cores, 59 Hz | 2d0cdc2 |
-| 2026-12-01 08:22 | `85zhsj` | duel vs bot | terradon | shadopus (bot, easy) | 69 ms 🟢 (81) | 176 ms | 0.0% | 56.2/min (max 143 px), ⚠️ 29 unexplained | ⚠️ 1 (max 155 px) | 95 ms | 58.8 | 0.0% | high (auto) | ios app, 4 cores, 59 Hz | 2d0cdc2 |
-| 2026-12-01 08:20 | `31ujj1` | duel vs bot | terradon | glacelle (bot, easy) | 66 ms 🟢 (74) | 176 ms | 0.0% | 24.9/min (max 21 px) | 0 | 97 ms | 58.8 | 0.0% | high (auto) | ios app, 4 cores, 59 Hz | 2d0cdc2 |
 
 ## By day
 
 | Day (UTC) | Reports | Needs attention | Ping, median | Ping, worst 10% | Lead, median | Jumps/min, median | Skill confirm, median | FPS, median | Stutter, median | Dropped connections |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-14 | 2 | 2 | 51 ms | 61 ms | 53 ms | 32.1 | 0 ms | 58.8 | 0.0% | 0 |
 | 2026-12-12 | 1 | 1 | 275 ms | 275 ms | 284 ms | 77 | 294 ms | 25.6 | 78.0% | 1 client namespace disconnect |
 | 2026-12-11 | 28 | 28 | 48 ms | 59 ms | 53 ms | 31.8 | 65 ms | 58.8 | 0.0% | 3 client namespace disconnect |
 | 2026-12-10 | 2 | 2 | 43 ms | 43 ms | 52 ms | 19.7 | 60 ms | 58.8 | 0.0% | 0 |
