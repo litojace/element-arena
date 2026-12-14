@@ -93,9 +93,10 @@ export function mythicEyeInk(
  * throw; Nova Vanguard's, none named, is the skin's skill colour).
  *  - L1: a smaller star catchlight, no arc;
  *  - L2: a fainter, thinner arc, the round catchlight kept;
- *  - L3: a smaller star and a very faint arc in the accent.
+ *  - L3: a smaller star and a very faint arc in the accent;
+ *  - L4: Mythic R2 at about 70%: arc, star and rising light, in the accent.
  */
-export type LegendVariant = "off" | "L1" | "L2" | "L3";
+export type LegendVariant = "off" | "L1" | "L2" | "L3" | "L4";
 let legendVariant: LegendVariant = "L3";
 /** Proposal sheets: draw Legendary eyes another way. */
 export function setLegendVariant(v: LegendVariant) {
@@ -105,6 +106,8 @@ const LEGEND_EYES: Record<Exclude<LegendVariant, "off">, SetEyes> = {
   L1: { arc: 0, arcFade: 0, star: 0.6, welling: false },
   L2: { arc: 1.1, arcFade: 0.5, star: 0, welling: false },
   L3: { arc: 1.1, arcFade: 0.35, star: 0.6, welling: false },
+  // L4: Mythic R2's family at about 70% (its arc 2.2 wide).
+  L4: { arc: 1.55, arcFade: 0.7, star: 0.75, welling: true },
 };
 const hex6 = (c: number) => `#${c.toString(16).padStart(6, "0")}`;
 

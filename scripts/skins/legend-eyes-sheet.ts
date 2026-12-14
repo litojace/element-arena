@@ -31,6 +31,7 @@ const ROWS: { v: LegendVariant | "mythic"; label: string }[] = [
   { v: "L1", label: "L1 · small star, no arc" },
   { v: "L2", label: "L2 · faint thin arc, round glint" },
   { v: "L3", label: "L3 · small star + very faint arc" },
+  { v: "L4", label: "L4 · Mythic R2 at ~70%" },
 ];
 let html = "";
 if (mode === "compare") {
