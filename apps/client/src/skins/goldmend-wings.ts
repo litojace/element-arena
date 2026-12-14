@@ -398,7 +398,9 @@ function wing(
       accent.mark && primary && i % 3 === 1
         ? accent.mark === "eyespot"
           ? eyespot(markAt(len * 0.64), w * 0.46)
-          : star(markAt(len * 0.6), w * 0.55)
+          : accent.mark === "star"
+            ? star(markAt(len * 0.6), w * 0.55)
+            : snowflake(markAt(len * 0.6), w * 0.5)
         : "";
     return (
       glow +
@@ -525,6 +527,18 @@ function star([x, y]: Pt, r: number) {
     return `${r1(x + Math.cos(a) * q)} ${r1(y + Math.sin(a) * q)}`;
   });
   return `<path d="M${pts.join("L")}Z" fill="${GLAZE.gilt}" stroke="${GLAZE.giltDark}" stroke-width="0.6" stroke-linejoin="round"/>`;
+}
+
+/** Glacelle's frost as a mark on a feather: a small six-armed snowflake in ice blue. */
+function snowflake([x, y]: Pt, r: number) {
+  const arms = Array.from({ length: 3 }, (_, i) => {
+    const a = (i * Math.PI) / 3 + Math.PI / 2;
+    return `M${r1(x + Math.cos(a) * r)} ${r1(y + Math.sin(a) * r)}L${r1(x - Math.cos(a) * r)} ${r1(y - Math.sin(a) * r)}`;
+  }).join("");
+  return (
+    `<path d="${arms}" fill="none" stroke="${GLAZE.ink}" stroke-width="2.2" stroke-linecap="round"/>` +
+    `<path d="${arms}" fill="none" stroke="#9fd8ff" stroke-width="1.1" stroke-linecap="round"/>`
+  );
 }
 
 /** A gold-mended crack of light running down across the rows. */

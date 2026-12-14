@@ -9,11 +9,13 @@ import type { GoldmendPiece } from "./goldmend-pieces";
  * piece designed for the set, never its old outline repainted. The audit
  * behind each entry: docs/goldmend/PROPOSAL.md, "Each champion's own parts".
  *
- *  - Wings of their own (Lumoth, Mystowl, Cindrake) go, and real angel
- *    wings (goldmend-wings.ts) take their place: one pair at Stage II, two
- *    at Stage III, with one detail of the champion on the feathers
- *    (`WING_ACCENT`). Halcyra's arms are its wings: they become feathered
- *    wing-arms, and its folded back wings go for the angel pair.
+ *  - Wings of their own (Lumoth, Mystowl, Cindrake, Voltkit's glider
+ *    membranes) go, and real angel wings (goldmend-wings.ts) take their
+ *    place: one pair at Stage II, two at Stage III, with one detail of the
+ *    champion on the feathers (`WING_ACCENT`). Halcyra's arms are its
+ *    wings: they become feathered wing-arms, and its folded back wings go
+ *    for the angel pair. Glacelle's flaps become feathered flaps.
+ *  - Auralynx's turning shard ring becomes a ring of feathers.
  *  - A shell, a plate, leaf scales or a moss garden becomes a new Goldmend
  *    piece (goldmend-pieces.ts); at Stage III soft light wings float clear
  *    behind it, since angel wings don't grow out of a shell.
@@ -35,6 +37,10 @@ export const GOLDMEND_PARTS: Partial<
   mystowl: { wings: "remove" },
   cindrake: { wings: "remove" },
   halcyra: { armL: ["wing-arm"], armR: ["wing-arm"], wings: "remove" },
+  // Pass 2: the wing-like parts of the other ten.
+  voltkit: { wings: "remove" },
+  auralynx: { wings: ["feather-ring"] },
+  glacelle: { armL: ["feather-flap"], armR: ["feather-flap"] },
 };
 /**
  * From behind, where a part is drawn in another part's layer: Pangrove's
@@ -68,11 +74,12 @@ export const backKind = (id: CharacterId): GoldmendBack =>
 
 /**
  * One detail of the champion kept on its angel wings: Lumoth's eye-spots as
- * gold marks, Cindrake's ember glow at the feather tips, Mystowl's star
- * lining, Halcyra's blue as a faint inner tint.
+ * gold marks, Cindrake's ember glow and Voltkit's spark at the feather
+ * tips, Mystowl's star lining, Halcyra's blue and Glacelle's ice as a faint
+ * inner tint, Glacelle's frost as snowflakes.
  */
 export interface WingAccent {
-  mark?: "eyespot" | "star";
+  mark?: "eyespot" | "star" | "snowflake";
   tip?: string;
   tint?: string;
 }
@@ -81,6 +88,8 @@ export const WING_ACCENT: Partial<Record<CharacterId, WingAccent>> = {
   cindrake: { tip: "#ff9a3c" },
   mystowl: { mark: "star" },
   halcyra: { tint: "#dce8ff" },
+  glacelle: { tint: "#e3f4ff", mark: "snowflake" },
+  voltkit: { tip: "#ffd84a" },
 };
 
 /**

@@ -104,4 +104,12 @@ export const GOLDMEND_LOOK: Partial<Record<CharacterId, GoldmendLook>> = {
   mystowl: { element: "psychic" },
   cindrake: { element: "fire" },
   halcyra: { element: "aura" },
+  // Pass 2 (docs/goldmend/PROPOSAL.md): the rest of the 18.
+  tidefin: { element: "water" },
+  auralynx: { element: "aura" },
+  coilemur: { element: "electric" },
+  pyranda: { element: "fire" },
+  glacelle: { element: "water" },
+  sunbara: { element: "light" },
+  astrabun: { element: "psychic" },
 };
