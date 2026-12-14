@@ -4,7 +4,7 @@ import type { Kit } from "./modern-designs";
 
 /**
  * A saint's mandorla of crystal (Auralynx, the meditating saint): a tall
- * almond of light round the whole figure, its rim gold, set with crystals,
+ * almond round the whole figure, a gold rim set with crystals and no fill,
  * on the back piece's layer: behind the fighter from the front and the
  * side, over its back (and head) from behind, as every back piece is. It
  * rises clear of the ears and their crystals, so no head part is ever
@@ -59,15 +59,12 @@ export function mandorla(k: Kit, light: string, stage: number): string {
     x = 100 - k.side * BEHIND;
   const pts = outline(x, w);
   const d = smooth(pts);
-  const inner = smooth(
-    outline(x, w * 0.9).map(([px, py]) => [px, py * 0.94 + 6]),
-  );
+  // A rim only, no fill (lead's review, 14 Dec: a tinted almond read as a
+  // glass case, worst from behind where it lies over the whole figure).
   const rim =
-    k.path(d, light, "none", 0).replace("/>", ' opacity=".14"/>') +
     k.path(d, "none", k.ink, 4.4) +
     k.path(d, "none", GLAZE.gilt, 2.6) +
-    k.path(d, "none", GLAZE.white, 0.7).replace("/>", ' opacity=".8"/>') +
-    k.path(inner, "none", GLAZE.gilt, 0.9).replace("/>", ' opacity=".7"/>');
+    k.path(d, "none", GLAZE.white, 0.7).replace("/>", ' opacity=".8"/>');
   // Crystals on the rim: its top and foot, and its widest points (only the
   // near one from the side).
   const top = pts[0],

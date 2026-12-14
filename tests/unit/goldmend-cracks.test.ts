@@ -39,7 +39,7 @@ const golds = (layer: string) =>
   ].map((m) => m[1]);
 
 describe("Goldmend cracks", () => {
-  it.each(IDS)("shares 5, 8 and 11 cracks over %s's front", (id) => {
+  it.each(IDS)("shares at most 5, 8 and 11 cracks over %s's front", (id) => {
     for (const stage of [1, 2, 3]) {
       const layers = front(id, stage);
       const share = crackShare(
@@ -47,12 +47,7 @@ describe("Goldmend cracks", () => {
         stage,
       );
       const total = [...share.values()].reduce((a, b) => a + b, 0);
-      // All of them, but on a champion whose large parts are gilded
-      // instead: then one a limb, never more.
-      const capped = parts(id).every((p) => /^(head|arm|leg)/.test(p));
-      if (capped)
-        expect(total, `${id} ${stage}`).toBeLessThanOrEqual(CRACKS_AT[stage]);
-      else expect(total, `${id} ${stage}`).toBe(CRACKS_AT[stage]);
+      expect(total, `${id} ${stage}`).toBeLessThanOrEqual(CRACKS_AT[stage]);
       for (const p of ["head", "armL", "armR", "legL", "legR"] as const)
         expect(share.get(p) ?? 0, `${id} ${stage} ${p}`).toBeLessThanOrEqual(1);
       for (const [part, n] of share)
@@ -60,6 +55,34 @@ describe("Goldmend cracks", () => {
           expect(layers[part], `${id} ${stage} ${part}`).toContain(
             `data-crack="${part}"`,
           );
+    }
+  });
+
+  // Lumoth's wing cracks, its wings gilded instead, went onto its lap: six
+  // bunched there at Stage III (lead's review, 14 Dec).
+  it("never passes a part's share on to the parts left", () => {
+    const all = [
+      "head",
+      "body",
+      "armL",
+      "armR",
+      "legL",
+      "legR",
+      "tail",
+    ] as const;
+    for (const stage of [1, 2, 3]) {
+      const full = crackShare(all, stage);
+      for (const left of [
+        ["body", "head"],
+        ["body"],
+        ["body", "armL", "armR"],
+      ] as const) {
+        const share = crackShare(left, stage);
+        for (const p of left)
+          expect(share.get(p) ?? 0, `${left} ${stage} ${p}`).toBe(
+            full.get(p) ?? 0,
+          );
+      }
     }
   });
 
@@ -108,13 +131,17 @@ describe("Goldmend cracks", () => {
   });
 
   it("branches about half the cracks", () => {
-    const lines = IDS.flatMap((id) => {
-      const layers = front(id, 3);
-      return parts(id).map((p) => golds(layers[p]).length);
-    }).reduce((a, b) => a + b, 0);
-    const cracks = IDS.length * CRACKS_AT[3];
-    // Arms and legs never branch: a little under half of all.
-    expect(lines).toBeGreaterThan(cracks * 1.15);
+    const count = (re: RegExp) =>
+      IDS.flatMap((id) => {
+        const layers = front(id, 3);
+        return parts(id).map((p) => (layers[p].match(re) ?? []).length);
+      }).reduce((a, b) => a + b, 0);
+    // Every gold line, and every crack's light core (one a crack).
+    const lines = count(new RegExp(`fill="${GLAZE.amber}" stroke="none"`, "g"));
+    const cracks = count(/fill="#fff2c4" stroke="none"/g);
+    expect(cracks).toBeGreaterThan(IDS.length * CRACKS_AT[1]);
+    // Arms, legs and heads never branch: under half of all.
+    expect(lines).toBeGreaterThan(cracks * 1.1);
     expect(lines).toBeLessThan(cracks * 1.75);
   });
 

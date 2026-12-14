@@ -48,21 +48,13 @@ const ORDER: readonly CreaturePart[] = [
   "body",
 ];
 
-/** The most cracks a small part carries: one on a head, an arm or a leg. */
-const CAP: Partial<Record<CreaturePart, number>> = {
-  head: 1,
-  armL: 1,
-  armR: 1,
-  legL: 1,
-  legR: 1,
-};
-
 /**
- * How many cracks each part carries at a stage, of the parts covered: in
- * ORDER, a part at its CAP passing its turn on to the larger ones (body,
- * tail). A CAP is never passed: a champion whose large parts its concept
- * gilds instead (Pangrove's scales) carries fewer cracks, one a limb (lead's
- * review, 14 Dec: three bunched on one arm read as a scribble).
+ * How many cracks each part carries at a stage, of the parts covered: its
+ * own turns in ORDER, never another's. A part a champion's concept gilds
+ * instead passes its turns on to no one, so that champion carries fewer
+ * cracks (lead's review, 14 Dec: Lumoth's wing cracks pushed onto its small
+ * lap read as a scribble, as Pangrove's did on its arms). One at most on a
+ * head, an arm or a leg: ORDER gives each one turn.
  */
 export function crackShare(
   covered: readonly CreaturePart[],
@@ -70,19 +62,8 @@ export function crackShare(
 ): Map<CreaturePart, number> {
   const out = new Map<CreaturePart, number>();
   const n = CRACKS_AT[Math.max(1, Math.min(3, stage))];
-  const room = (p: CreaturePart) => (out.get(p) ?? 0) < (CAP[p] ?? Infinity);
-  const order = ORDER.filter((p) => covered.includes(p));
-  const rest = covered.filter((p) => !(p in CAP));
-  for (let i = 0, k = 0; i < n && covered.length; i++) {
-    let part: CreaturePart | undefined;
-    for (let tries = 0; tries < order.length && !part; tries++, k++) {
-      const p = order[k % order.length];
-      if (room(p)) part = p;
-    }
-    part ??= rest.length ? rest[i % rest.length] : undefined;
-    if (!part) break;
-    out.set(part, (out.get(part) ?? 0) + 1);
-  }
+  for (const part of ORDER.slice(0, n))
+    if (covered.includes(part)) out.set(part, (out.get(part) ?? 0) + 1);
   return out;
 }
 
@@ -324,14 +305,35 @@ function placed(
     b.cx + (random() - 0.5) * b.rx * 0.8 - start[0],
   );
   const span = 2 * Math.hypot(b.rx * Math.cos(aim), b.ry * Math.sin(aim));
-  return { start, angle: aim, len: span * (0.4 + random() * 0.2) };
+  // The first runs well across; later ones are shorter cracks in from the
+  // rim, so they keep CRACK_GAP from it and from each other.
+  const reach = k === 0 ? 0.36 + random() * 0.14 : 0.22 + random() * 0.08;
+  return { start, angle: aim, len: span * reach };
 }
 
 /** Shorter than this, a crack is drawn finer. */
 const SHORT = 30;
 
-/** Clear room between two cracks, edge to edge (8 px at twice the size). */
+/** Clear room between two cracks, edge to edge, at the least (8 px at 2×). */
 const SPACING = 4;
+/**
+ * Clear room between two cracks on a part, edge to edge, as a share of the
+ * shorter one's length (lead's review, 14 Dec: "about one crack's length").
+ * A crack that finds no such room is left out: calm veins beat the count.
+ */
+export const CRACK_GAP = 0.85;
+/** Shorter than this a crack reads as a gold dot, not a vein: left out. */
+const MIN_LENGTH = 11;
+/** Tries at placing a crack before it is left out. */
+const TRIES = 24;
+/** A line's length. */
+const lengthOf = (pts: Pt[]) =>
+  pts
+    .slice(1)
+    .reduce(
+      (sum, p, i) => sum + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]),
+      0,
+    );
 
 /** A crack's main line and its branch, in the part's own units. */
 export interface CrackLine {
@@ -341,9 +343,10 @@ export interface CrackLine {
 
 /**
  * The lines of a part's cracks, in its own units: spread round the part,
- * each a golden angle on from the last, the best of a few tries kept,
- * furthest from those already drawn. The same `seed` draws the same first
- * cracks whatever the count.
+ * each a golden angle on from the last, the first of a few tries that
+ * keeps CRACK_GAP from those already drawn (branches included); none
+ * that does, and the crack is left out. The same `seed` draws the same
+ * first cracks whatever the count.
  */
 export function crackLines(
   part: CreaturePart,
@@ -362,26 +365,34 @@ export function crackLines(
     part.startsWith("arm") ||
     part.startsWith("leg")
   );
+  // Measured on the lines as drawn (their corners cut: tapered).
+  const lines = (c: CrackLine) =>
+    along(rounded(c.main)).concat(c.branch ? along(rounded(c.branch)) : []);
   for (let i = 0; i < count; i++) {
-    let best: CrackLine | null = null,
-      room = -1;
-    for (let tryAt = 0; tryAt < 8; tryAt++) {
+    for (let tryAt = 0; tryAt < TRIES; tryAt++) {
       // The golden angle on from the last: spread round the part whatever
       // the count, so a stage's new cracks leave the earlier ones be.
       const a = turn + i * 2.39996 + (random() - 0.5) * 0.5;
       const p = placed(random, part, shape, a, i, side);
       const c = crack(random, p.start, p.angle, p.len, twig);
-      const pts = along(c.main);
-      const gap = drawn.length
-        ? Math.min(...drawn.map((d) => apart(pts, along(d.main))))
-        : Infinity;
-      if (gap > room) {
-        best = c;
-        room = gap;
+      const pts = lines(c),
+        len = lengthOf(rounded(c.main));
+      const clear =
+        len >= MIN_LENGTH &&
+        drawn.every(
+          (d) =>
+            apart(pts, lines(d)) >=
+            CRACK.edge +
+              Math.max(
+                SPACING,
+                CRACK_GAP * Math.min(len, lengthOf(rounded(d.main))),
+              ),
+        );
+      if (clear) {
+        drawn.push(c);
+        break;
       }
-      if (gap >= CRACK.edge + SPACING) break;
     }
-    if (best) drawn.push(best);
   }
   return drawn;
 }
