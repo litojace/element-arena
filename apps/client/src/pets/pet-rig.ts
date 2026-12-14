@@ -36,7 +36,15 @@ import type {
   PetSkin,
   PetSpecies,
 } from "../../../../packages/shared/src/pets";
+import { VOID_MOON } from "./mythic/void-mane";
 import { SHELL_CROWN } from "./pet-bodies";
+import {
+  SIGNATURE_SECONDS,
+  isSignature,
+  signatureBody,
+  signatureParts,
+  type PetSignature,
+} from "./mythic-signature";
 import {
   PET_STAND_DROP,
   PET_VIEWS,
@@ -350,13 +358,16 @@ const ACC_PIVOT_SIDE: Partial<Record<PetAccessory, [number, number]>> = {
  * its own and where it turns, by view (art units, before PET_STAND_DROP).
  * By its form, else by what it wears (docs/pets/mythic.md).
  */
-export type TopMove = "comet" | "bloom" | "fan";
+export type TopMove = "comet" | "bloom" | "fan" | "halo" | "moon" | "twinkle";
 const TOP_BY_FORM: Partial<Record<PetMythicForm, TopMove>> = {
   "aurora-veil": "bloom",
   "reef-crest": "fan",
+  "world-canopy": "halo",
+  "void-mane": "moon",
 };
 const TOP_BY_ACC: Partial<Record<PetAccessory, TopMove>> = {
   "comet-crown": "comet",
+  "nebula-crown": "twinkle",
 };
 const TOP_PIVOT: Record<
   TopMove,
@@ -366,6 +377,19 @@ const TOP_PIVOT: Record<
   comet: { front: [50, 20], side: [51, 20.5], front3q: [50.5, 20.3] },
   // The bloom's base, on its crown.
   bloom: { front: [50, 37], side: [51.5, 37], front3q: [50.5, 37] },
+  // World Seed's halo over its canopy (it only bobs: no turn).
+  halo: { front: [50, 17] },
+  // Void Howler's moon (pet-mythic forms: mythic/void-mane.ts).
+  moon: VOID_MOON,
+  // The star over a nebula crown, its crown grown 1.25 on a Shellkin's
+  // small head (pet-art.ts): its head's anchor less 11.2 × 1.25.
+  twinkle: {
+    front: [50, 37.4],
+    front3q: [31, 38.8],
+    side: [14.4, 30.9],
+    back3q: [31, 38.8],
+    back: [50, 37.4],
+  },
   // The sea fan's foot: where a piece stands on the shell.
   fan: Object.fromEntries(
     Object.entries(SHELL_CROWN).map(([v, { x, y }]) => [v, [x, y]]),
@@ -465,9 +489,11 @@ const BONE_ORDER: readonly PetBone[] = [
 /**
  * Something a pet does for a moment: a tap on it, its person's emote or
  * pair emote, a catch, another pet met on the way, a power in a match; or
- * on its own, a sniff at the ground round its person (pet-roam.ts).
+ * on its own, a sniff at the ground round its person (pet-roam.ts); or a
+ * Mythical's signature move (pets/mythic-signature.ts).
  */
 export type PetTrick =
+  | PetSignature
   | "hop"
   | "spin"
   | "dance"
@@ -490,6 +516,7 @@ export const PET_TRICK_SECONDS: Record<PetTrick, number> = {
   curl: 1.6,
   shake: 0.9,
   tuck: 1.8,
+  ...SIGNATURE_SECONDS,
 };
 
 /**
@@ -554,6 +581,31 @@ export const PET_MOVES: Record<
     greet: "love",
   },
 };
+
+type PetMoves = (typeof PET_MOVES)[PetSpecies];
+const mythicMoves = new Map<string, PetMoves>();
+/**
+ * A pet's moves: its species', and a Mythical's signature move besides
+ * (pets/mythic-signature.ts), first in its taps, among what it does while
+ * it waits, and its hello on the stage.
+ */
+export function petMoves(skin: PetSkin): PetMoves {
+  const own = PET_MOVES[skin.species];
+  const sig = skin.mythic?.signature;
+  if (!sig) return own;
+  let moves = mythicMoves.get(skin.id);
+  if (!moves)
+    mythicMoves.set(
+      skin.id,
+      (moves = {
+        ...own,
+        tap: [sig, ...own.tap],
+        show: [sig, ...own.show],
+        greet: sig,
+      }),
+    );
+  return moves;
+}
 /**
  * Its sides on a turntable, an eighth of a turn each: face, three-quarters
  * left, its left, its back three-quarters left, its back, and the same on
@@ -748,6 +800,8 @@ export function trickPose(trick: PetTrick, p: number, t: number) {
       const c = holdIn(q);
       return { lift: 0, tilt: 0, sx: 1 + c * 0.03, sy: 1 - c * 0.06 };
     }
+    default:
+      return signatureBody(trick, q, t);
   }
 }
 /** 0 → 1 over its first quarter, held, → 0 over its last quarter. */
@@ -1372,9 +1426,25 @@ export class PetAnimator {
     } else if (top === "bloom") {
       P.accTop.r = Math.sin(t * 1.7) * 0.07;
       P.accTop.sx = P.accTop.sy = 1 + Math.sin(t * 2.4) * 0.035;
+    } else if (top === "halo") {
+      // World Seed's halo: both its halves (far on accBack, near on accTop).
+      const h = Math.sin(t * 2.2) * 1.2;
+      P.accBack.y = h;
+      P.accTop.y = h;
+    } else if (top === "moon") {
+      // Void Howler's moon rocks and bobs over its head.
+      P.accTop.r = Math.sin(t * 1.4) * 0.1;
+      P.accTop.y = Math.sin(t * 2) * 1.3;
+    } else if (top === "twinkle") {
+      // The star over Nebula Shell's crown flares now and then, turning.
+      P.accTop.sx = P.accTop.sy = 1 + 0.2 * Math.max(0, Math.sin(t * 3));
+      P.accTop.r = Math.sin(t * 0.8) * 0.15;
     } else if (top === "fan") {
       P.accTop.r = Math.sin(t * 1.3) * 0.09 + Math.sin(t * 2.9) * 0.03;
     }
+
+    // ---- a Mythical's signature move, over what it wears ----
+    if (isSignature(trick)) signatureParts(P, trick, q, t, view);
 
     // ---- a spin: what trails (ears, tail, the sprout) lags the turn ----
     if (spin) {

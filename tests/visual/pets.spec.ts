@@ -283,8 +283,12 @@ test("the stage's pet fidgets once at a time, never for ever", async ({
           )
           .map((a) => a.effect!.getTiming().iterations),
       );
-    // A picked skin moves at once: its motion, glow, shimmer and particles.
-    await expect.poll(async () => (await running()).length).toBeGreaterThan(3);
+    // A picked skin moves at once: its motion, glow and shimmer. (A
+    // Mythical's particles are its own sprites on the canvas, not CSS:
+    // pets/mythic-fx.ts.)
+    await expect
+      .poll(async () => (await running()).length)
+      .toBeGreaterThanOrEqual(3);
     expect((await running()).every((n) => Number.isFinite(n))).toBe(true);
     // Then it rests until the next fidget.
     await expect

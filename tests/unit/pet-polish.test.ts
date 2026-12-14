@@ -1,12 +1,16 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { PET_SKIN_BY_ID } from "../../packages/shared/src/pets";
+import { PET_SKIN_BY_ID, PET_SKINS } from "../../packages/shared/src/pets";
 import {
   PET_PAINT_RES,
   petPaintRes,
 } from "../../apps/client/src/pets/pet-paint";
 import { PET_STAND_DROP, petSvg } from "../../apps/client/src/pets/pet-art";
-import { PET_MOVES, skeletonFor } from "../../apps/client/src/pets/pet-rig";
+import {
+  PET_MOVES,
+  petMoves,
+  skeletonFor,
+} from "../../apps/client/src/pets/pet-rig";
 import { stageGreeting } from "../../apps/client/src/screens/pet-stage-rig";
 import {
   drawPetParticles,
@@ -61,8 +65,13 @@ describe("a tapped pet hops, never turns round", () => {
       expect(PET_MOVES[species].tap.length).toBeGreaterThan(0);
       expect(PET_MOVES[species].tap).not.toContain("spin");
     }
+    // Every skin's taps (a Mythical's signature first: pet-rig.ts petMoves).
+    for (const skin of PET_SKINS) {
+      expect(petMoves(skin).tap.length).toBeGreaterThan(0);
+      expect(petMoves(skin).tap).not.toContain("spin");
+    }
     const src = readFileSync("apps/client/src/plaza/plaza-scene.ts", "utf8");
-    expect(src).toContain("PET_MOVES[pet.skin.species].tap");
+    expect(src).toContain("petMoves(pet.skin).tap");
   });
 });
 

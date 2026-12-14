@@ -17,7 +17,6 @@ import { PvpSpectator } from "./pvp-spectator";
 import { predictFighter, stepRaidCarry } from "./predict-fighter";
 import { startPingBadge } from "./ping-badge";
 import "./target-lock";
-import "./touch-aim";
 import "./cast-prediction";
 import { isIOSDevice } from "./render-budget";
 import {

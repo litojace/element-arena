@@ -1,5 +1,4 @@
 import type { ControlSides, ScreenRect } from "../raid-camera";
-import type { AimSpec } from "../touch-aim";
 
 /*
  * What the battle keeps between frames and layouts that several of
@@ -46,10 +45,6 @@ export let badgeClear: { left: number; right: number; bottom: number } | null =
 export const setBadgeClear = (
   value: { left: number; right: number; bottom: number } | null,
 ) => (badgeClear = value);
-
-/** The local fighter's skills' drag-to-aim specs (touch-aim.ts), by slot. */
-export let aimSpecs: AimSpec[] = [];
-export const setAimSpecs = (value: AimSpec[]) => (aimSpecs = value);
 
 /** Phones in a raid: where the raid HUD ends, for the camera (game px). */
 export let raidCameraHudBottom: number = 0;

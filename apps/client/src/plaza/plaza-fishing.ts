@@ -184,7 +184,11 @@ export function createFishing(deps: FishingDeps) {
     landing = false,
     /** How the fight is going, for the hint: in the band, too slack, or
      * straining (the HUD changes only when this does). */
-    fightMood: "ok" | "slack" | "strain" = "ok";
+    fightMood: "ok" | "slack" | "strain" = "ok",
+    /** Tests only (the Plaza's development-build debug hooks): a fight
+     * that is over waits to land, so a test can judge its clock past the
+     * fish's escape. The clock runs as ever. */
+    landingHeld = false;
   const B = PLAZA_FISHING.bobber;
   /** Floats over the angler after a miss (worded once, drawn per frame). */
   const MISSED = words("plaza.fish.missed");
@@ -359,6 +363,10 @@ export function createFishing(deps: FishingDeps) {
       busy = false;
       deps.changed();
     },
+    /** Tests only: hold a finished fight from landing (see landingHeld). */
+    holdLanding(on: boolean) {
+      landingHeld = on;
+    },
     /** Holding the action button (or its key) down, in a fight: reels. */
     hold(on: boolean) {
       if (phase !== "fight" || !fight || fight.result !== "going") return;
@@ -425,7 +433,7 @@ export function createFishing(deps: FishingDeps) {
           fightMood = mood;
           deps.changed();
         }
-        if (fight.result !== "going" && !landing) land();
+        if (fight.result !== "going" && !landing && !landingHeld) land();
         return;
       }
       if (phase === "cast" && t >= WIND_SECONDS + FLY_SECONDS) set("wait");
@@ -448,6 +456,7 @@ export function createFishing(deps: FishingDeps) {
     /** Leaving the Plaza. */
     reset() {
       active = false;
+      landingHeld = false;
       phase = "idle";
       busy = false;
       leapFish = null;
