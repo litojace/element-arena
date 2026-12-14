@@ -32,10 +32,20 @@
  */
 import type {
   PetAccessory,
+  PetLegendPiece,
   PetMythicForm,
   PetSkin,
   PetSpecies,
 } from "../../../../packages/shared/src/pets";
+import {
+  BLOSSOM_PIN,
+  LURE_BAND,
+  STAFF_TOP,
+  MOSS,
+  SUNFLOWER,
+  TURRET_POLE_TOP,
+  WING_ROOT,
+} from "./legend";
 import { VOID_MOON } from "./mythic/void-mane";
 import { SHELL_CROWN } from "./pet-bodies";
 import {
@@ -48,6 +58,7 @@ import {
 import {
   PET_STAND_DROP,
   PET_VIEWS,
+  petHead,
   type PetLayerName,
   type PetView,
 } from "./pet-art";
@@ -314,6 +325,7 @@ const WORN_ON_HEAD: ReadonlySet<PetAccessory> = new Set<PetAccessory>([
   "bandana",
   "goggles",
   "knight-helm",
+  "paladin-helm",
   "headphones",
   "flame-mane",
   "dragon-horns",
@@ -354,21 +366,70 @@ const ACC_PIVOT_SIDE: Partial<Record<PetAccessory, [number, number]>> = {
 };
 
 /**
- * A Mythical's ornament (the `accTop` layer, pet-art.ts): how it moves on
- * its own and where it turns, by view (art units, before PET_STAND_DROP).
- * By its form, else by what it wears (docs/pets/mythic.md).
+ * A Mythical's ornament or a Legendary's piece (the `accTop` layer,
+ * pet-art.ts): how it moves on its own and where it turns, by view (art
+ * units, before PET_STAND_DROP). By its form or its Legendary piece, else
+ * by what it wears (docs/pets/mythic.md, docs/pets/legendary.md).
  */
-export type TopMove = "comet" | "bloom" | "fan" | "halo" | "moon" | "twinkle";
+export type TopMove =
+  | "comet"
+  | "bloom"
+  | "fan"
+  | "halo"
+  | "moon"
+  | "twinkle"
+  | "sway"
+  | "flutter"
+  | "flag"
+  | "rock"
+  | "lure"
+  | "sunturn"
+  | "wobble"
+  | "flicker"
+  | "beat";
 const TOP_BY_FORM: Partial<Record<PetMythicForm, TopMove>> = {
   "aurora-veil": "bloom",
   "reef-crest": "fan",
   "world-canopy": "halo",
   "void-mane": "moon",
 };
+const TOP_BY_LEGEND: Record<PetLegendPiece, TopMove> = {
+  "blossom-pin": "sway",
+  "winged-helm": "flutter",
+  "fortress-turret": "flag",
+  "moon-staff": "rock",
+  "lure-crown": "lure",
+  "sunflower-crown": "sunturn",
+  "moss-crown": "wobble",
+  "flame-crest": "flicker",
+  "dragon-wings": "beat",
+};
+/**
+ * What carries a Legendary piece, where it isn't what its skin wears: a
+ * crown on the head, wings on the back (the rest ride what their skin
+ * wears, or the body).
+ */
+const LEGEND_CARRIER: Partial<Record<PetLegendPiece, "head" | "body">> = {
+  "lure-crown": "head",
+  "dragon-wings": "body",
+};
 const TOP_BY_ACC: Partial<Record<PetAccessory, TopMove>> = {
   "comet-crown": "comet",
   "nebula-crown": "twinkle",
 };
+/** Over its shell's centre scute (pet-bodies.ts SHELL_CROWN), `dy` down. */
+function crownPivots(dy: number) {
+  return Object.fromEntries(
+    Object.entries(SHELL_CROWN).map(([v, { x, y }]) => [v, [x, y + dy]]),
+  ) as Record<PetView, [number, number]>;
+}
+function legendCarrier(
+  skin: PetSkin,
+  base: Skeleton,
+): "head" | "body" | undefined {
+  const want = skin.legend && LEGEND_CARRIER[skin.legend.piece];
+  return want && base[want] ? want : undefined;
+}
 const TOP_PIVOT: Record<
   TopMove,
   { front: [number, number] } & Partial<Record<PetView, [number, number]>>
@@ -391,13 +452,42 @@ const TOP_PIVOT: Record<
     back: [50, 37.4],
   },
   // The sea fan's foot: where a piece stands on the shell.
-  fan: Object.fromEntries(
-    Object.entries(SHELL_CROWN).map(([v, { x, y }]) => [v, [x, y]]),
+  fan: crownPivots(0),
+  // Spring Festival's blossom pin, on its crown (legend/blossom-pin.ts).
+  sway: Object.fromEntries(
+    Object.entries(BLOSSOM_PIN).map(([v, { x, y }]) => [v, [x, y]]),
   ) as Record<PetView, [number, number]>,
+  // Sky Paladin's helm's middle: its wings and plume flutter from there.
+  flutter: { front: [50, 35], side: [51, 35.5], front3q: [50.5, 35] },
+  // Golden Fortress's pole top, over the turret on its centre scute.
+  flag: crownPivots(-(TURRET_POLE_TOP - 2.5)),
+  // Moon Tide's staff top, on its centre scute: its moon rocks there.
+  rock: crownPivots(-STAFF_TOP),
+  // Abyssal Emperor's crown band on its head (legend/lure-crown.ts).
+  lure: Object.fromEntries(
+    PET_VIEWS.map((v) => {
+      const h = petHead("shellkin", v);
+      return [v, [h.x, h.y + LURE_BAND]];
+    }),
+  ) as Record<PetView, [number, number]>,
+  // Sunflower Sovereign's flower's middle (legend/sunflower-crown.ts).
+  sunturn: SUNFLOWER,
+  // Ancient Grove's mossy mound (legend/moss-crown.ts).
+  wobble: MOSS,
+  // Inferno Mane's flames' foot on its crown (legend/flame-crest.ts).
+  flicker: Object.fromEntries(
+    PET_VIEWS.map((v) => {
+      const h = petHead("quillpup", v);
+      return [v, [h.x, h.y + 2]];
+    }),
+  ) as Record<PetView, [number, number]>,
+  // Dragonling's wings' roots on its back (legend/dragon-wings.ts).
+  beat: WING_ROOT,
 };
 export function topMoveOf(skin: PetSkin): TopMove | undefined {
   return (
     (skin.mythic && TOP_BY_FORM[skin.mythic.form]) ||
+    (skin.legend && TOP_BY_LEGEND[skin.legend.piece]) ||
     (skin.accessory && TOP_BY_ACC[skin.accessory]) ||
     undefined
   );
@@ -459,7 +549,11 @@ export function skeletonFor(skin: PetSkin, view: PetView = "front"): Skeleton {
     ...base,
     accBack: { pivot: accPivot, parent: carrier },
     accFront: { pivot: accPivot, parent: carrier },
-    accTop: { pivot: topPivot(skin, view, accPivot), parent: carrier },
+    accTop: {
+      pivot: topPivot(skin, view, accPivot),
+      // A Legendary piece worn on the head rides it, whatever it wears.
+      parent: legendCarrier(skin, base) ?? carrier,
+    },
   };
 }
 /** Parents before children: the order to work out each bone's matrix. */
@@ -503,7 +597,9 @@ export type PetTrick =
   | "sniff"
   | "curl"
   | "shake"
-  | "tuck";
+  | "tuck"
+  /** A Legendary showing off its own piece (docs/pets/legendary.md). */
+  | "flaunt";
 /** How long each trick lasts (s); a dance lasts as long as its person's. */
 export const PET_TRICK_SECONDS: Record<PetTrick, number> = {
   hop: 0.9,
@@ -516,6 +612,7 @@ export const PET_TRICK_SECONDS: Record<PetTrick, number> = {
   curl: 1.6,
   shake: 0.9,
   tuck: 1.8,
+  flaunt: 1.2,
   ...SIGNATURE_SECONDS,
 };
 
@@ -583,25 +680,28 @@ export const PET_MOVES: Record<
 };
 
 type PetMoves = (typeof PET_MOVES)[PetSpecies];
-const mythicMoves = new Map<string, PetMoves>();
+const ownMoves = new Map<string, PetMoves>();
 /**
- * A pet's moves: its species', and a Mythical's signature move besides
- * (pets/mythic-signature.ts), first in its taps, among what it does while
- * it waits, and its hello on the stage.
+ * A pet's moves: its species', and besides them a Mythical's signature
+ * move (pets/mythic-signature.ts) or a Legendary's flaunt of its own piece:
+ * first in its taps, among what it does while it waits, and (a Mythical's)
+ * its hello on the stage.
  */
 export function petMoves(skin: PetSkin): PetMoves {
   const own = PET_MOVES[skin.species];
-  const sig = skin.mythic?.signature;
+  // A Legendary's own move: it flaunts its piece.
+  const sig = skin.mythic?.signature ?? (skin.legend ? "flaunt" : undefined);
   if (!sig) return own;
-  let moves = mythicMoves.get(skin.id);
+  let moves = ownMoves.get(skin.id);
   if (!moves)
-    mythicMoves.set(
+    ownMoves.set(
       skin.id,
       (moves = {
         ...own,
         tap: [sig, ...own.tap],
         show: [sig, ...own.show],
-        greet: sig,
+        // (A Legendary's hello stays its species'.)
+        greet: skin.mythic ? sig : own.greet,
       }),
     );
   return moves;
@@ -799,6 +899,11 @@ export function trickPose(trick: PetTrick, p: number, t: number) {
       // Down a little as it pulls in.
       const c = holdIn(q);
       return { lift: 0, tilt: 0, sx: 1 + c * 0.03, sy: 1 - c * 0.06 };
+    }
+    case "flaunt": {
+      // Up proud as its piece shows off.
+      const on = holdIn(q);
+      return { lift: 2 * on, tilt: 0, sx: 1 - 0.02 * on, sy: 1 + 0.05 * on };
     }
     default:
       return signatureBody(trick, q, t);
@@ -1441,6 +1546,55 @@ export class PetAnimator {
       P.accTop.r = Math.sin(t * 0.8) * 0.15;
     } else if (top === "fan") {
       P.accTop.r = Math.sin(t * 1.3) * 0.09 + Math.sin(t * 2.9) * 0.03;
+    } else if (top === "sway") {
+      // Spring Festival's blossom pin and strands sway, more on the move.
+      P.accTop.r = Math.sin(t * 2.1) * (moving ? 0.09 : 0.05);
+    } else if (top === "flutter") {
+      // Sky Paladin's wings and plume flutter, faster on the move.
+      P.accTop.sy = 1 + Math.sin(t * (moving ? 14 : 5)) * 0.05;
+      P.accTop.r = Math.sin(t * 1.9) * 0.03;
+    } else if (top === "flag") {
+      // Golden Fortress's pennant waves in the wind.
+      P.accTop.sx = 1 + Math.sin(t * 6) * 0.08;
+      P.accTop.sy = 1 + Math.sin(t * 6 + 1.3) * 0.06;
+      P.accTop.r = Math.sin(t * 3) * 0.06;
+    } else if (top === "rock") {
+      // Moon Tide's moon rocks on its staff, a boat on the tide.
+      P.accTop.r = Math.sin(t * 1.6) * 0.14;
+    } else if (top === "lure") {
+      // Abyssal Emperor's lures bob.
+      P.accTop.y = Math.sin(t * 2.2) * 1;
+      P.accTop.r = Math.sin(t * 1.5 + 0.5) * 0.05;
+    } else if (top === "sunturn") {
+      // Sunflower Sovereign's flower slowly turns, its petals breathing.
+      P.accTop.sx = 1 - 0.14 * (0.5 + 0.5 * Math.sin(t * 0.7));
+      P.accTop.sy = 1 + Math.sin(t * 2.2) * 0.03;
+      P.accTop.r = Math.sin(t * 0.9) * 0.05;
+    } else if (top === "wobble") {
+      // Ancient Grove's mushrooms wobble in their moss.
+      P.accTop.r = Math.sin(t * 2.6) * 0.08;
+      P.accTop.sy = 1 + Math.sin(t * 3.1) * 0.03;
+    } else if (top === "flicker") {
+      // Inferno Mane's crest of flames flickers.
+      P.accTop.sy = 1 + 0.1 * Math.sin(t * 11) + 0.05 * Math.sin(t * 17);
+      P.accTop.sx = 1 - 0.04 * Math.sin(t * 13);
+      P.accTop.r = Math.sin(t * 5) * 0.04;
+    } else if (top === "beat") {
+      // Dragonling's wings beat, faster on the move.
+      const k = moving ? 0.3 : 0.18;
+      P.accTop.sx = 1 - k * (0.5 + 0.5 * Math.sin(t * (moving ? 12 : 6)));
+    }
+
+    // ---- a Legendary flaunting its piece: its own move, bigger ----
+    if (trick === "flaunt") {
+      const on = holdIn(q),
+        k = 1 + 2.5 * on;
+      P.accTop.r *= k;
+      P.accTop.y *= k;
+      P.accTop.sx = 1 + (P.accTop.sx - 1) * k;
+      P.accTop.sy = 1 + (P.accTop.sy - 1) * k;
+      P.head.r += 0.1 * on;
+      P.eyes.sy *= 1 - 0.4 * on;
     }
 
     // ---- a Mythical's signature move, over what it wears ----

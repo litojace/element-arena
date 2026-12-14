@@ -83,6 +83,41 @@ export function fishOver(
     x + 7 * k > b.x0 && x - 7 * k < b.x1 && y + 3 * k > b.y0 && y - 3 * k < b.y1
   );
 }
+/**
+ * A sprite as drawn touching a box (mythic-fx-canvas.ts: a mote's or
+ * seed's glow is 2.2 its size, a comet's star 2 its size). A ring, arc or
+ * curtain is an outline round it or a backdrop behind it: never.
+ */
+export function spriteOver(
+  b: { x0: number; x1: number; y0: number; y1: number },
+  s: MythicSprite,
+) {
+  switch (s.kind) {
+    case "ring":
+    case "arc":
+    case "ray":
+      return false;
+    case "fish":
+      return fishOver(b, s.x, s.y, s.r);
+    case "streak": {
+      const x2 = s.x + Math.cos(s.a) * s.r,
+        y2 = s.y + Math.sin(s.a) * s.r;
+      return (
+        Math.max(s.x, x2) + 1 > b.x0 &&
+        Math.min(s.x, x2) - 1 < b.x1 &&
+        Math.max(s.y, y2) + 1 > b.y0 &&
+        Math.min(s.y, y2) - 1 < b.y1
+      );
+    }
+  }
+  const r =
+    s.kind === "mote" || s.kind === "seed"
+      ? s.r * 2.2
+      : s.kind === "comet"
+        ? s.r * 2
+        : s.r;
+  return s.x + r > b.x0 && s.x - r < b.x1 && s.y + r > b.y0 && s.y - r < b.y1;
+}
 /** 0 → 1 → 0 over q in 0–1. */
 const hump = (q: number) => Math.sin(Math.PI * q);
 const frac = (v: number) => v - Math.floor(v);
@@ -407,6 +442,14 @@ export function mythicSprites(
   const e = o.entranceT;
   if (e != null && e >= 0 && e < ENTRANCE_SECONDS)
     entranceSprites(skin, m.entrance, e, [px, py], put);
+
+  // ---- never over its face: what would cross it goes behind ----
+  const face = petFaceBox(skin.species, o.view);
+  if (face)
+    for (let i = 0; i < n; i++) {
+      const s = out[i]!;
+      if (s.layer !== "back" && spriteOver(face, s)) s.layer = "back";
+    }
   out.length = n;
   return out;
 }

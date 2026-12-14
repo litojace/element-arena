@@ -50,9 +50,12 @@ describe("the catalogue", () => {
       const rank = ["common", "rare", "epic", "legendary", "mythical"].indexOf(
         s.rarity,
       );
-      // A Mythical with its own body parts may wear them instead
-      // (docs/pets/mythic.md).
-      expect(!!s.accessory || !!s.mythic, `${s.id} accessory`).toBe(rank >= 1);
+      // A Mythical with its own body parts, or a Legendary with its own
+      // piece, may wear them instead (docs/pets/mythic.md, legendary.md).
+      expect(
+        !!s.accessory || !!s.mythic || !!s.legend,
+        `${s.id} accessory`,
+      ).toBe(rank >= 1);
       expect(!!s.effect, `${s.id} effect`).toBe(rank >= 2);
       expect(!!s.glow && !!s.trail, `${s.id} glow and trail`).toBe(rank >= 3);
       expect(!!s.shimmer, `${s.id} shimmer`).toBe(rank >= 4);
