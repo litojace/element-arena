@@ -22,7 +22,7 @@ export const LUMOTH: Record<string, SfxRecipe> = {
   },
   // A wing flap and five motes sparkling out.
   "wing-dust": {
-    gain: 3.05,
+    gain: 2.98,
     layers: [
       noise("bandpass", 1200, 2500, 0.3, 0.5, {
         flutter: { rate: 28, depth: 0.8 },
@@ -63,7 +63,7 @@ export const LUMOTH: Record<string, SfxRecipe> = {
   },
   // Ultimate: a glow pulses and draws in, rising to the motif.
   "radiant-flare": {
-    gain: 3.13,
+    gain: 3.09,
     layers: [
       tone("sine", 600, 1400, 0.9, 0.35, {
         attack: 0.3,

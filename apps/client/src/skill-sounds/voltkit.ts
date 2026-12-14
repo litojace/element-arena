@@ -24,7 +24,7 @@ export const VOLTKIT: Record<string, SfxRecipe> = {
   },
   // "TZEW!" then the motif as the paralysis locks.
   "static-lance": {
-    gain: 1.19,
+    gain: 1.18,
     layers: [
       tone("square", 2000, 420, 0.2, 0.45, {
         wobble: { rate: 38, depth: 0.1 },
@@ -79,7 +79,7 @@ export const VOLTKIT: Record<string, SfxRecipe> = {
   },
   // Ultimate: static charges up, a thunder crack, a rolling boom, the motif on top.
   thunderstorm: {
-    gain: 2.39,
+    gain: 2.34,
     layers: [
       tone("square", 180, 1400, 0.42, 0.4, {
         attack: 0.05,

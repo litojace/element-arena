@@ -31,7 +31,7 @@ export const AURALYNX: Record<string, SfxRecipe> = {
   },
   // A heavy paw smash: a crack, and shards ringing out.
   "shatter-paw": {
-    gain: 1.21,
+    gain: 1.22,
     layers: [
       thump(320, 60, 0, 0.25, 0.35),
       crack(0, 0.08, 0.6, 3000),

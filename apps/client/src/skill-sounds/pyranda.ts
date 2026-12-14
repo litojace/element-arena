@@ -9,7 +9,7 @@ import { noise, thump, tone } from "./instruments";
 export const PYRANDA: Record<string, SfxRecipe> = {
   // A soft "fwump" and a crackle.
   "ember-lob": {
-    gain: 1.06,
+    gain: 1.07,
     layers: [
       thump(320, 150, 0, 0.11, 0.45),
       noise("bandpass", 1600, 900, 0.1, 0.3, {
@@ -20,7 +20,7 @@ export const PYRANDA: Record<string, SfxRecipe> = {
   },
   // "THOOMP" out of the tube, then a falling whistle as it arcs over walls.
   "chestnut-mortar": {
-    gain: 1.97,
+    gain: 2.14,
     layers: [
       thump(300, 60, 0, 0.2, 0.35),
       noise("lowpass", 2000, 400, 0.14, 0.55),
@@ -37,7 +37,7 @@ export const PYRANDA: Record<string, SfxRecipe> = {
   },
   // A toss, then coals popping like popcorn on a sizzle.
   "hot-coals": {
-    gain: 2.46,
+    gain: 2.4,
     layers: [
       thump(260, 120, 0, 0.08, 0.3),
       tone("triangle", 1300, 700, 0.04, 0.25),
@@ -54,7 +54,7 @@ export const PYRANDA: Record<string, SfxRecipe> = {
   },
   // "FWOOM": a wall of flame rises and holds.
   "ember-curtain": {
-    gain: 2.23,
+    gain: 2.28,
     layers: [
       thump(180, 70, 0, 0.15, 0.35),
       noise("bandpass", 350, 2600, 0.55, 0.45, {
@@ -76,7 +76,7 @@ export const PYRANDA: Record<string, SfxRecipe> = {
   },
   // Ultimate: the launcher loads, three big "pomf"s, whistles and a roar.
   "chestnut-storm": {
-    gain: 2.79,
+    gain: 2.85,
     layers: [
       noise("lowpass", 600, 2200, 0.28, 0.2, { attack: 0.1 }),
       thump(320, 60, 0.26, 0.22, 0.3),

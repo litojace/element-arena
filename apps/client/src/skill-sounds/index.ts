@@ -6,6 +6,9 @@
  */
 import type { CharacterId } from "@arena/shared";
 import type { SfxRecipe } from "../sfx";
+import { HALCYRA } from "./halcyra";
+import { COILEMUR } from "./coilemur";
+import { DUSKVEIL } from "./duskveil";
 import { AURALYNX } from "./auralynx";
 import { CINDRAKE } from "./cindrake";
 import { GLACELLE } from "./glacelle";
@@ -21,6 +24,9 @@ export type SkillSheet = Record<string, SfxRecipe>;
 
 /** Each champion's sheet. A champion missing here sounds by the shared recipe. */
 export const SKILL_SHEETS: Partial<Record<CharacterId, SkillSheet>> = {
+  halcyra: HALCYRA,
+  coilemur: COILEMUR,
+  duskveil: DUSKVEIL,
   voltkit: VOLTKIT,
   cindrake: CINDRAKE,
   tidefin: TIDEFIN,

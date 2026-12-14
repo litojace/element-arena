@@ -70,7 +70,7 @@ export const GLACELLE: Record<string, SfxRecipe> = {
   },
   // Ultimate: the first gust freezes (crack), the blizzard howls, the motif rings.
   whiteout: {
-    gain: 2.44,
+    gain: 2.47,
     layers: [
       crack(0.05, 0.08, 0.35, 4000),
       thump(240, 50, 0.05, 0.6, 0.15),

@@ -64,7 +64,7 @@ export const TIDEFIN: Record<string, SfxRecipe> = {
   },
   // Ultimate: the wave swells, bubbles rise in it, then it crashes.
   "riptide-wave": {
-    gain: 1.76,
+    gain: 1.74,
     layers: [
       noise("lowpass", 400, 3000, 0.6, 0.85, { attack: 0.35 }),
       tone("sine", 300, 520, 0.6, 0.3, { attack: 0.3 }),
