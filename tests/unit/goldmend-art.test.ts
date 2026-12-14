@@ -4,6 +4,7 @@ import { DOMParser } from "@xmldom/xmldom";
 import {
   creatureLayers,
   creatureSvg,
+  type CreaturePart,
 } from "../../apps/client/src/creature-design";
 import { creaturePalette } from "../../apps/client/src/creature-palette";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
@@ -12,7 +13,7 @@ import { goldmendStageSvg } from "../../apps/client/src/skins/modern-goldmend";
 import { HEAD } from "../../apps/client/src/skins/skin-art";
 import { partLayout } from "../../apps/client/src/animation/assets";
 import {
-  GOLDMEND_REMADE,
+  goldmendParts,
   backKind,
 } from "../../apps/client/src/skins/goldmend-backs";
 import { svgReach } from "./svg-reach";
@@ -145,33 +146,51 @@ describe("Goldmend art", () => {
       }
   });
 
-  // A champion's own back or wings are replaced, not painted over (owner,
-  // 14 Dec): at Stage II and III the part holds only Goldmend paints.
-  it("replaces a remade champion's own parts with Goldmend pieces", () => {
-    const PAINTS = new Set(
-      ["#fbfaf6", "#f1e6c8", "#f0d68a", "#c9a24e", "#a8823a"].map((c) =>
-        c.toLowerCase(),
-      ),
-    );
+  // A champion's own back, wings or arms are replaced by a new piece, never
+  // its old outline repainted (owner, 14 Dec: "Chữ m ko thay đổi hẳn bộ phận
+  // của tướng à?"), or taken off for angel wings: from Stage II the part
+  // holds only the Goldmend piece, in Goldmend paints, none of its own art.
+  it("replaces a champion's own parts with new Goldmend pieces", () => {
+    const PAINTS = new Set([
+      "#fbfaf6",
+      "#f1e6c8",
+      "#f0d68a",
+      "#c9a24e",
+      "#a8823a",
+      "#29324a",
+      "#eef0f5",
+    ]);
     for (const id of IDS)
-      for (const part of GOLDMEND_REMADE[id] ?? [])
-        for (const dir of VIEWS)
-          for (const stage of [2, 3]) {
+      for (const dir of VIEWS)
+        for (const [part, swap] of Object.entries(
+          goldmendParts(id, dir === "up"),
+        ))
+          for (const stage of [1, 2, 3]) {
             const { layers } = creatureLayers(id, dir, "normal", {
               skin: `${id}-goldmend`,
               stage,
             });
-            const own = layers[part].split('<g class="skin-awakening">')[0];
-            const fills = [...own.matchAll(/fill="(#[0-9a-fA-F]{6})"/g)].map(
-              (m) => m[1].toLowerCase(),
+            const own = layers[part as CreaturePart].split(
+              '<g class="skin-awakening">',
+            )[0];
+            const where = `${id} ${dir} ${stage} ${part}`;
+            if (stage === 1) {
+              // Stage I is the champion as it is.
+              expect(own, where).not.toContain("data-goldmend-piece");
+              continue;
+            }
+            if (swap === "remove") {
+              expect(own, where).toBe("");
+              continue;
+            }
+            if (!own) continue; // A part this view doesn't draw.
+            for (const piece of swap)
+              expect(own, where).toContain(`data-goldmend-piece="${piece}"`);
+            expect(own, `${where}: none of its own gradients`).not.toMatch(
+              /fill="url\(#/,
             );
-            for (const f of fills)
-              expect(PAINTS.has(f), `${id} ${dir} ${stage} ${part}: ${f}`).toBe(
-                true,
-              );
-            // Gradient fills (side and back views) take the piece's own gold.
-            for (const [, ref] of own.matchAll(/fill="url\(#([^)]+)\)"/g))
-              expect(ref, `${id} ${dir} ${stage} ${part}`).toMatch(/-gm-gold-/);
+            for (const [, f] of own.matchAll(/fill="(#[0-9a-fA-F]{6})"/g))
+              expect(PAINTS.has(f.toLowerCase()), `${where}: ${f}`).toBe(true);
           }
   });
 

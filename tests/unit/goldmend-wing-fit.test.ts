@@ -25,7 +25,7 @@ import { HEAD } from "../../apps/client/src/skins/skin-art";
 // wing style the owner is choosing from (goldmend-wing-styles.ts).
 const VIEWS = ["down", "left", "right", "up"] as const;
 /** Every way a back takes wings (goldmend-backs.ts), on every champion. */
-const BACKS = [["angel"], ["remade"]] as const;
+const BACKS = [["angel"], ["shell"]] as const;
 const kitFor = (id: CharacterId, dir: (typeof VIEWS)[number]) =>
   stageKit(id, dir, HEAD[id][dir], []);
 
@@ -130,22 +130,30 @@ describe("Goldmend wings grow from the back", () => {
       }
   });
 
-  // A back or wings of its own are remade (owner, 14 Dec): no extra wings
-  // at Stage II, one small pair high behind the shoulders at Stage III.
-  it("gives a remade back no extra wings at Stage II, a small pair at III", () => {
-    const count = (
-      id: CharacterId,
-      dir: (typeof VIEWS)[number],
-      stage: number,
-    ) =>
-      wingLayout(kitFor(id, dir), stage, WING_STYLES.AF, "remade").filter(
-        (pl) => pl.which !== "far",
-      ).length;
+  // A shell grows no angel wings (owner, 14 Dec: "gắn thêm cánh thiên thần
+  // thì ko hợp"): none at Stage II, one pair of light floating clear of it
+  // at Stage III, its roots off the body's side.
+  it("gives a shell no wings at Stage II and floating light wings at III", () => {
     for (const id of FIGHTER_IDS)
       for (const dir of VIEWS) {
+        const k = kitFor(id, dir);
+        const at = (stage: number) =>
+          wingLayout(k, stage, WING_STYLES.AF, "shell").filter(
+            (pl) => pl.which !== "far",
+          );
         const pair = dir === "left" || dir === "right" ? 1 : 2;
-        expect(count(id, dir, 2), `${id} ${dir}`).toBe(0);
-        expect(count(id, dir, 3), `${id} ${dir}`).toBe(pair);
+        expect(at(2), `${id} ${dir} II`).toEqual([]);
+        expect(at(3).length, `${id} ${dir} III`).toBe(pair);
+        for (const pl of at(3)) {
+          expect(pl.floating, `${id} ${dir}`).toBe(true);
+          // Clear of the body: past the angel wing's root by a gap.
+          const rooted = wingLayout(k, 3, WING_STYLES.AF, "angel").find(
+            (a) => a.which === pl.which && a.s === pl.s,
+          )!;
+          expect((pl.x - rooted.x) * pl.s, `${id} ${dir} gap`).toBeGreaterThan(
+            5,
+          );
+        }
       }
   });
 });

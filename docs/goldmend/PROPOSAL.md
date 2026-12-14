@@ -27,7 +27,16 @@
 > một đôi ở giai đoạn 2 và hai đôi ở giai đoạn 3; cánh giai đoạn 2 **không
 > nhỏ nữa** (khoảng 85% cánh trưởng thành, vẫn hơi mềm hơn)
 > ([draft8/draft8.webp](draft8/draft8.webp),
-> [draft8/stage2-vs-grown.webp](draft8/stage2-vs-grown.webp)). Đủ **18
+> [draft8/stage2-vs-grown.webp](draft8/stage2-vs-grown.webp)). **Đợt 1b
+> (14/12)**: thay hẳn bộ phận, không tô lại viền cũ: Lumoth, Mystowl,
+> Cindrake bỏ cánh riêng, mang cánh thiên thần (giữ dấu riêng trên lông:
+> đốm mắt vàng, sao vàng, đầu lông ánh than hồng); Halcyra tay thành cánh
+> lông thiên thần; Terradon mai vòm vàng xếp lông có viền và mào lông,
+> Wombolder tấm giáp hai cánh xếp, Pangrove áo choàng vảy lông vàng và đuôi
+> xoè quạt lông, Mossloth vườn hoa trắng vàng; giai đoạn 3 các tướng có mai
+> thêm đôi cánh ánh sáng bay lơ lửng sau lưng
+> ([pass1b/shells.webp](pass1b/shells.webp),
+> [pass1b/wings.webp](pass1b/wings.webp)). Đủ **18
 > tướng**, làm theo 3 đợt. Sở hữu: cùng Void Shards, chọn mở bộ nào trước
 > (đã duyệt); nhịp 30 ngày đã lên game (PR #1214). Hình:
 > [first-pass.webp](first-pass.webp) (3 tướng, 3 giai đoạn, trước/nghiêng/sau,
@@ -451,19 +460,50 @@ Stage III).
 ## Champions with a back of their own (14 Dec)
 
 The owner: "Có vài tướng có mai phía sau lưng hoặc cánh ... gắn thêm cánh
-thiên thần thì ko hợp", then "Có thay bộ phận nào của tướng được thì thay".
-A first try gilded the shells with a mask and washed own wings white
-(`backs/backs.webp`, `backs/shell-tucked.webp`); it is replaced by **pass
-1** of the audit below: the champion's own back or wings are removed and a
-Goldmend piece drawn in their place from their own outlines in every view
-(`goldmend-remake.ts`: fills repainted porcelain to gold by lightness, side
-and back gradients in the piece's own gold, detail lines gold, the dark
-outline kept, feather relief, a gold rim), listed per champion in
-`GOLDMEND_REMADE` (`goldmend-backs.ts`). Stage III: a richer relief and a
-small pair of angel wings high behind the shoulders. Pass 1 sheet:
-[remade/pass1.webp](remade/pass1.webp) (Terradon, Wombolder, Pangrove,
-Mossloth, Lumoth, Mystowl, Cindrake, Halcyra; Stage II next to III; front,
-side, back; a battle-size row).
+thiên thần thì ko hợp", then "Có thay bộ phận nào của tướng được thì thay",
+and on pass 1 (which repainted the old outlines gold): "Vậy là m vẫn giữ
+cánh cho những nhân vật có cánh rồi hả? Chữ m ko thay đổi hẳn bộ phận của
+tướng à?" So **pass 1b** replaces the parts for real: a replaced part is a
+new design, never the old outline repainted. From Stage II
+(`GOLDMEND_PARTS`, `goldmend-backs.ts`; the pieces in `goldmend-pieces.ts`):
+
+- **Own wings go, angel wings take their place.** Lumoth, Mystowl and
+  Cindrake lose their own wings for the set's angel wings (style A, one
+  pair at II, two at III, rooted on the back below the head like every
+  other champion's), with one detail of the champion kept on the feathers
+  (`WING_ACCENT`): Lumoth's eye-spots as gold rings, Cindrake's ember glow
+  on the primaries' tips, Mystowl's stars in gold, Halcyra's blue as a faint
+  tint on the inner rows. Halcyra's arms become feathered angel wing-arms
+  (long primaries off the arm), and its folded back wings give way to the
+  angel pair.
+- **Shells get new pieces** (placed by the old part's box in each view,
+  feathers drawn as scalloped tiers clipped to the piece, which read as
+  plumage at battle size):
+  - Terradon: a golden dome sculpted of overlapping feathers, a ruff of
+    feather tips round its edge, a raised gold rim, a crest of feathers along
+    its top, a gold-mended crack.
+  - Wombolder: an ivory-and-gold plate of two wings folded over its back,
+    meeting down the spine, their primaries' points low and in.
+  - Pangrove: a mantle of gold feather-scales with a leaf's point over its
+    back, and its tail remade as overlapping scales opening into a feather
+    fan (from behind the tail is drawn in the `wings` layer, so the fan goes
+    there: `FROM_BEHIND`).
+  - Mossloth: a garden of white-gold blossoms on an ivory mound, small gold
+    and white feathers rising behind them.
+  - Stage III adds a pair of **light wings floating clear behind the
+    shell** (style E, see-through gold in the element's light, rooted a gap
+    out from the body), the pick over wings under the rim: a shell grows no
+    wings, and light that floats reads as Awakening.
+
+Sheets: [pass1b/shells.webp](pass1b/shells.webp) and
+[pass1b/wings.webp](pass1b/wings.webp) (each champion's own part before
+and after, Stage II and III in front, side and back, and Stage III at
+battle size from the game's rig). Tested: `goldmend-art.test.ts` (from
+Stage II each part holds only its Goldmend piece, in Goldmend paints, none
+of its own art; removed parts are empty; Stage I unchanged; layering per
+view), `goldmend-wing-fit.test.ts` (a shell's light wings: none at II, one
+pair at III, floating clear of the body, head clear from behind). Pass 1's
+repaint (`goldmend-remake.ts`, `remade/pass1.webp`) is gone.
 
 ## Each champion's own parts: replace, keep or trim (audit, 14 Dec)
 
@@ -484,25 +524,25 @@ feather relief; Stage III grander. **Trim** = kept, with gold at its
 edges or tip. **Keep** = untouched (faces, eyes, the anatomy that is the
 champion).
 
-| Champion  | Head piece (`flame`)                              | Ears / horns                  | Back / own wings (`wings`)                                                                                  | Tail                        | Arms / props                          | Why                                                                   |
-| --------- | ------------------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------- | ------------------------------------- | --------------------------------------------------------------------- |
-| Voltkit   | Goggles → gold-rimmed porcelain goggles           | Keep, gold inner glow         | Glider membranes → feathered membranes in their shape                                                       | Bolt tip → gold bolt        | Keep                                  | A glider: the membranes are its "wings"; angel pair stays behind them |
-| Cindrake  | Three-tongue crest → gold flame-feather crest     | Curled horns: trim, gold tips | Ember wings → gold feathered drake wings in their shape                                                     | Fire tip → white-gold flame | Bracer → gold bracer                  | Its own wings exist: replace them, no extra pair at II                |
-| Tidefin   | Bandana → porcelain bandana, gold shell knot      | Gill fronds: trim, gold edges | Bare: angel wings (draft 8)                                                                                 | Fin tail: trim, gold spots  | Coral fin-blade → gold blade          | Fronds are its face; the blade is its prop                            |
-| Auralynx  | Forehead gem → Goldmend gem                       | Crystal tips → gold tips      | Shard ring → a ring of gold feathers (it spins: still layer kept)                                           | Keep                        | Crystal gauntlets → porcelain         | The ring is its halo already; make it the feather halo                |
-| Lumoth    | Forelock: keep                                    | Antennae: trim, gold tips     | Moth wings → angelic feathered wings in its four-lobed silhouette                                           | —                           | Keep                                  | The four lobes are Lumoth; feather them, keep the outline             |
-| Mystowl   | Horn tufts → gold feather tufts                   | —                             | Wing-cloak → a cloak of white-gold feathers                                                                 | Keep                        | Keep                                  | The cloak is its wings (near wing over the body in profile)           |
-| Terradon  | Sprout → porcelain sprout (done)                  | —                             | Shell → a golden feathered shell in its own shape                                                           | Keep                        | Keep                                  | The shell is Terradon; no wings out of it                             |
-| Duskveil  | Hood: keep (it is the head), star stitch → gold   | —                             | Bare: angel wings (draft 8)                                                                                 | Robe tail: trim, gold hem   | Lantern → gold lantern                | A ghost: keeps its fade (owner, 14 Dec)                               |
-| Coilemur  | Horseshoe clip → gold clip                        | Keep                          | Bare: angel wings                                                                                           | Copper bands → gold bands   | Coil bracers → gold coils             | Its signature is the banded tail                                      |
-| Glacelle  | Ice horns → gold horns                            | —                             | Wing-flaps → feathered flaps in their shape                                                                 | —                           | Keep                                  | Its flaps are its wings; the heart keeps its glow                     |
-| Halcyra   | Swept crest → gold crest (beak kept, `data-keep`) | Visor: trim, gold ring        | Its arms are its wings; from behind they fold on its back (`wings`, back view only): replaced with the arms | Keep                        | Wing-arms → white-gold feathered arms | A bird: its arms are its wings, replaced, no extra pair at II         |
-| Sunbara   | Yuzu → gold yuzu with a porcelain leaf            | Keep                          | Bare: angel wings                                                                                           | —                           | Keep                                  | The towel already goes with the collar                                |
-| Astrabun  | Moon mark: keep                                   | Tall ears: trim, gold inner   | Bare: angel wings                                                                                           | Cotton tail: gold-dusted    | Mochi mallet → gold-and-ivory mallet  | The mallet is its prop                                                |
-| Wombolder | Keep                                              | Keep                          | Rump plate → a gold-and-ivory plate with feather relief                                                     | —                           | Claws: keep                           | The plate is its block; no wings out of it                            |
-| Shadopus  | —                                                 | —                             | Bare: angel wings                                                                                           | Tentacles: trim, gold tips  | Tentacle arms: trim                   | The mantle's spots turn gold; the mask stays                          |
-| Pangrove  | Leaf cap → gold feather-scale cap                 | Keep                          | Leaf-scale mantle → gold feather-scales                                                                     | Leaf tail → gold scales     | Claws: keep                           | The scales are Pangrove: all three become feather-scales              |
-| Mossloth  | Moss crown → gold and white blossoms              | Keep                          | Moss garden → a garden of gold and white blossoms and feathers                                              | —                           | Claws: keep                           | The garden is on its back and crown                                   |
+| Champion  | Head piece (`flame`)                              | Ears / horns                  | Back / own wings (`wings`)                                                | Tail                                                    | Arms / props                                    | Why                                                                   |
+| --------- | ------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------- |
+| Voltkit   | Goggles → gold-rimmed porcelain goggles           | Keep, gold inner glow         | Glider membranes → feathered membranes in their shape                     | Bolt tip → gold bolt                                    | Keep                                            | A glider: the membranes are its "wings"; angel pair stays behind them |
+| Cindrake  | Three-tongue crest → gold flame-feather crest     | Curled horns: trim, gold tips | Ember wings → removed; angel wings with ember-glow tips (pass 1b)         | Fire tip → white-gold flame                             | Bracer → gold bracer                            | Its own wings exist: replace them, no extra pair at II                |
+| Tidefin   | Bandana → porcelain bandana, gold shell knot      | Gill fronds: trim, gold edges | Bare: angel wings (draft 8)                                               | Fin tail: trim, gold spots                              | Coral fin-blade → gold blade                    | Fronds are its face; the blade is its prop                            |
+| Auralynx  | Forehead gem → Goldmend gem                       | Crystal tips → gold tips      | Shard ring → a ring of gold feathers (it spins: still layer kept)         | Keep                                                    | Crystal gauntlets → porcelain                   | The ring is its halo already; make it the feather halo                |
+| Lumoth    | Forelock: keep                                    | Antennae: trim, gold tips     | Moth wings → removed; angel wings with gold eye-spots (pass 1b)           | —                                                       | Keep                                            | The four lobes are Lumoth; feather them, keep the outline             |
+| Mystowl   | Horn tufts → gold feather tufts                   | —                             | Wing-cloak → removed; angel wings with gold stars (pass 1b)               | Keep                                                    | Keep                                            | The cloak is its wings (near wing over the body in profile)           |
+| Terradon  | Sprout → porcelain sprout (done)                  | —                             | Shell → golden dome of feathers, rim, crest (pass 1b)                     | Keep                                                    | Keep                                            | The shell is Terradon; no wings out of it                             |
+| Duskveil  | Hood: keep (it is the head), star stitch → gold   | —                             | Bare: angel wings (draft 8)                                               | Robe tail: trim, gold hem                               | Lantern → gold lantern                          | A ghost: keeps its fade (owner, 14 Dec)                               |
+| Coilemur  | Horseshoe clip → gold clip                        | Keep                          | Bare: angel wings                                                         | Copper bands → gold bands                               | Coil bracers → gold coils                       | Its signature is the banded tail                                      |
+| Glacelle  | Ice horns → gold horns                            | —                             | Wing-flaps → feathered flaps in their shape                               | —                                                       | Keep                                            | Its flaps are its wings; the heart keeps its glow                     |
+| Halcyra   | Swept crest → gold crest (beak kept, `data-keep`) | Visor: trim, gold ring        | Folded back wings → removed; angel wings, faint blue inner tint (pass 1b) | Keep                                                    | Wing-arms → feathered angel wing-arms (pass 1b) | A bird: its arms are its wings, replaced, no extra pair at II         |
+| Sunbara   | Yuzu → gold yuzu with a porcelain leaf            | Keep                          | Bare: angel wings                                                         | —                                                       | Keep                                            | The towel already goes with the collar                                |
+| Astrabun  | Moon mark: keep                                   | Tall ears: trim, gold inner   | Bare: angel wings                                                         | Cotton tail: gold-dusted                                | Mochi mallet → gold-and-ivory mallet            | The mallet is its prop                                                |
+| Wombolder | Keep                                              | Keep                          | Rump plate → ivory-and-gold plate of folded wings (pass 1b)               | —                                                       | Claws: keep                                     | The plate is its block; no wings out of it                            |
+| Shadopus  | —                                                 | —                             | Bare: angel wings                                                         | Tentacles: trim, gold tips                              | Tentacle arms: trim                             | The mantle's spots turn gold; the mask stays                          |
+| Pangrove  | Leaf cap → gold feather-scale cap                 | Keep                          | Leaf-scale mantle → gold feather-scale mantle (pass 1b)                   | Leaf tail → scales opening into a feather fan (pass 1b) | Claws: keep                                     | The scales are Pangrove: all three become feather-scales              |
+| Mossloth  | Moss crown → gold and white blossoms              | Keep                          | Moss garden → white-gold blossoms and rising feathers (pass 1b)           | —                                                       | Claws: keep                                     | The garden is on its back and crown                                   |
 
 Growth stays: Stage II one set, Stage III two. A replaced back or wing is
 grander at Stage III, with a small second set only where the anatomy has
@@ -514,8 +554,10 @@ Mystowl, Cindrake, Halcyra); pass 2, the other ten's parts (membranes,
 ring, flaps, tails, props); pass 3, a head piece designed for each
 champion in place of the shared circlet; pass 4, all 18 in every view and
 stage checked box by box, with the fit tests. Each pass is pushed with its
-sheets; the shell gilding and wing washing of the last commit are replaced
-by pass 1.
+sheets. Pass 1 repainted the old outlines; the owner asked for real
+replacements, so pass 1b replaces it (above), and passes 2 and 3 follow
+the same rule: a replaced part is a new design, never the old outline
+repainted.
 
 ## Owner's answers so far
 
@@ -552,9 +594,12 @@ by pass 1.
 
 ## Needs the owner
 
-1. **Backs of their own:** shells gilded with floating light wings (option
-   1. or small wings tucked under the shell (option 2); own wings made
-      angelic with one small pair below at Stage III.
+1. **Pass 1b, the eight with a back or wings of their own**
+   ([pass1b/shells.webp](pass1b/shells.webp),
+   [pass1b/wings.webp](pass1b/wings.webp)): own wings removed for angel
+   wings with each champion's detail; Halcyra's arms feathered; new shell
+   pieces for Terradon, Wombolder, Pangrove and Mossloth, with light wings
+   floating behind them at Stage III. Go on to pass 2, or adjust?
 2. **Draft 8's look**, then go for the build: A's layered white feathers;
    Stage II one young pair about 85% of the grown size, Stage III two
    pairs (the lower smaller and flatter); both growing from the back below

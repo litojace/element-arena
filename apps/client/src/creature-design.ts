@@ -20,12 +20,9 @@ import { MENU_GROUND_FLAT, groundDrop, menuFootprint } from "./ground";
 import type { Facing } from "./animation/controller";
 import { awakeningSvg } from "./skins/mythic-art";
 import { goldmendStageSvg } from "./skins/modern-goldmend";
-import { GOLDMEND_REMADE } from "./skins/goldmend-backs";
-import {
-  remakePaint,
-  remakeRelief,
-  remakeRim,
-} from "./skins/goldmend-remake";
+import { goldmendParts, type PartSwap } from "./skins/goldmend-backs";
+import { goldmendPieces } from "./skins/goldmend-pieces";
+import { stageKit } from "./skins/goldmend-kit";
 import { UNDER } from "./skins/rare-fashion";
 import {
   HEAD,
@@ -1344,18 +1341,30 @@ function dressLayers(
       layers[part] += `<g class="skin-awakening">${svg}</g>`;
     }
   if (art.goldmend) {
-    // The champion's own back or wings replaced by Goldmend pieces in their
-    // own silhouette (skins/goldmend-backs.ts, goldmend-remake.ts).
-    if (stage >= 2 && !flat)
-      for (const part of GOLDMEND_REMADE[art.goldmend] ?? []) {
-        if (!layers[part]) continue;
-        const paint = remakePaint(layers[part], `${prefix}-gm-gold-${part}`);
-        layers[part] =
-          paint +
-          overShape(paint, `${prefix}-m-gm-${part}`, remakeRelief(stage), 1) +
-          remakeRim(layers[part], stage);
-      }
-    for (const [own, svg] of goldmendStageSvg(art.goldmend, stage, dir, HEAD[id][dir])) {
+    // The champion's own back, wings or arms replaced by new Goldmend pieces
+    // from Stage II, or taken off for angel wings (skins/goldmend-backs.ts).
+    if (stage >= 2 && !flat) {
+      const k = stageKit(id, dir, HEAD[id][dir], []);
+      const swaps = Object.entries(goldmendParts(art.goldmend, dir === "up"));
+      for (const [part, swap] of swaps as [CreaturePart, PartSwap][])
+        if (layers[part])
+          layers[part] =
+            swap === "remove"
+              ? ""
+              : goldmendPieces(
+                  swap,
+                  layers[part],
+                  k,
+                  `${prefix}-gm-${part}`,
+                  stage,
+                );
+    }
+    for (const [own, svg] of goldmendStageSvg(
+      art.goldmend,
+      stage,
+      dir,
+      HEAD[id][dir],
+    )) {
       const part = skinPieceLayer(id, own, own === "flame" ? "" : svg);
       layers[part] += `<g class="skin-awakening">${svg}</g>`;
     }

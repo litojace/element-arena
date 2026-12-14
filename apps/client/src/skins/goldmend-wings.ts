@@ -1,8 +1,14 @@
 import type { CreaturePart } from "../creature-design";
 import { GLAZE } from "./goldmend-look";
 import { headBottom, headOutline, headSpan } from "./head-fit";
-import { wingStyle, type WingStyle } from "./goldmend-wing-styles";
-import { backKind, type GoldmendBack } from "./goldmend-backs";
+import { WING_STYLES, wingStyle, type WingStyle } from "./goldmend-wing-styles";
+import {
+  FAR_WING_LAYER,
+  WING_ACCENT,
+  backKind,
+  type GoldmendBack,
+  type WingAccent,
+} from "./goldmend-backs";
 import { r1 } from "./goldmend-kit";
 import type { Kit } from "./modern-designs";
 
@@ -30,6 +36,9 @@ const ROOT_BELOW_HEAD = 2;
 const MAX_RUN = 60;
 /** How far below the first pair's roots a second pair roots (art units). */
 const LOWER_PAIR_DROP = 13;
+/** A shell's light wings (style E), floating this share of the body's width out. */
+const FLOATING = WING_STYLES.E;
+const FLOAT_GAP = 0.6;
 /**
  * A wing hangs from its top edge, as a bird's does from its arm: the edge
  * arches from the shoulder blade up and out to the wing's tip (a quadratic
@@ -174,6 +183,8 @@ export interface WingPlacement {
   scale: number;
   dim: boolean;
   pose: Pose;
+  /** Light wings floating clear of a shell, not rooted on the back. */
+  floating?: boolean;
 }
 
 /** True when no point of the wing's top edge is inside the head's outline. */
@@ -235,12 +246,18 @@ export function wingLayout(
         pose: lowerPair(pl.pose),
       }),
     );
-  if (back === "remade")
-    // Its own back or wings are remade (goldmend-backs.ts); at Stage III a
-    // small pair high behind the shoulders keeps one set, then two.
+  if (back === "shell")
+    // A shell grows no wings (goldmend-backs.ts): at Stage III a pair of
+    // light floats clear behind it, a gap between the shell and their roots.
     return stage >= 3
-      ? visible(layoutOnePair(k, style.shape)).map((pl) =>
-          fitToHead(k, { ...pl, scale: 0.55 }),
+      ? visible(layoutOnePair(k, FLOATING.shape)).map((pl) =>
+          fitToHead(k, {
+            ...pl,
+            x: pl.x + pl.s * (k.W * FLOAT_GAP + 6),
+            run: 0,
+            scale: pl.scale * 0.8,
+            floating: true,
+          }),
         )
       : [];
   const placed = layoutOnePair(k, aged);
@@ -266,7 +283,7 @@ function layoutOnePair(k: Kit, aged: (p: Pose) => Pose): WingPlacement[] {
       // head, higher on screen (it is farther), so its edge shows above.
       {
         which: "far",
-        layer: "wings",
+        layer: FAR_WING_LAYER[k.id] ?? "wings",
         x: k.C - k.side * k.W * 0.62,
         y: neck - 8,
         s: back,
@@ -329,6 +346,7 @@ function wing(
   light: string,
   hot: string,
   st: WingStyle,
+  accent: WingAccent = {},
 ) {
   const { s, dim, pose: p } = pl;
   const L = p.span * pl.scale;
@@ -366,10 +384,28 @@ function wing(
     const body = st.light
       ? `<path d="${outline}" fill="${fill}" fill-opacity="${st.light.fillOpacity}" stroke="${st.outline.color}" stroke-width="${st.outline.width}" stroke-opacity="${st.outline.opacity}" stroke-linejoin="round" stroke-linecap="round"/>`
       : k.path(outline, fill, st.outline.color, st.outline.width);
+    const primary = i < 20;
+    // The champion's own detail on its primaries (goldmend-backs.ts WING_ACCENT).
+    const ember =
+      accent.tip && primary
+        ? `<path d="${cap}" fill="${accent.tip}" fill-opacity=".85" stroke="none"/>`
+        : "";
+    const markAt = (along: number): Pt => [
+      b[0] + d[0] * along,
+      b[1] + d[1] * along,
+    ];
+    const mark =
+      accent.mark && primary && i % 3 === 1
+        ? accent.mark === "eyespot"
+          ? eyespot(markAt(len * 0.64), w * 0.46)
+          : star(markAt(len * 0.6), w * 0.55)
+        : "";
     return (
       glow +
       body +
       (st.goldTip ? k.path(cap, GLAZE.gilt, GLAZE.giltDark, 0.7) : "") +
+      ember +
+      mark +
       (p.downy || st.light
         ? ""
         : `<path d="${quill}" fill="none" stroke="${GLAZE.shade}" stroke-width="0.9" stroke-linecap="round"/>`) +
@@ -455,7 +491,7 @@ function wing(
       0.84,
       (t) => 0.27 + 0.22 * t,
       p.featherWidth,
-      dim ? st.dimFills[1] : st.fills[1],
+      dim ? st.dimFills[1] : (accent.tint ?? st.fills[1]),
       20,
       false,
     ) +
@@ -465,7 +501,7 @@ function wing(
       0.74,
       (t) => 0.16 + 0.12 * t,
       p.featherWidth,
-      st.fills[2],
+      accent.tint ?? st.fills[2],
       40,
       false,
     ) +
@@ -475,6 +511,20 @@ function wing(
     `<path d="${ridge}" fill="none" stroke="${GLAZE.gilt}" stroke-width="${st.goldTip ? 1.6 : 1.1}" stroke-linecap="round" stroke-linejoin="round"/>` +
     crack(toArt, edge, p, light, hot)
   );
+}
+
+/** Lumoth's eye-spot as a gold mark on a feather: a gilt ring round an ink pupil. */
+const eyespot = ([x, y]: Pt, r: number) =>
+  `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}" fill="${GLAZE.gilt}" stroke="${GLAZE.giltDark}" stroke-width="0.7"/>` +
+  `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r * 0.42)}" fill="${GLAZE.ink}"/>`;
+/** Mystowl's star lining: a small four-point gold star on a feather. */
+function star([x, y]: Pt, r: number) {
+  const pts = Array.from({ length: 8 }, (_, i) => {
+    const a = (i * Math.PI) / 4 - Math.PI / 2,
+      q = i % 2 ? r * 0.38 : r;
+    return `${r1(x + Math.cos(a) * q)} ${r1(y + Math.sin(a) * q)}`;
+  });
+  return `<path d="M${pts.join("L")}Z" fill="${GLAZE.gilt}" stroke="${GLAZE.giltDark}" stroke-width="0.6" stroke-linejoin="round"/>`;
 }
 
 /** A gold-mended crack of light running down across the rows. */
@@ -520,8 +570,11 @@ export function angelWings(
   const lit = stage >= 3;
   const out: [CreaturePart, string][] = [];
   // One group a layer and kind (the pair from the front or behind is one).
+  const accent = WING_ACCENT[k.id];
   for (const pl of wingLayout(k, stage, style)) {
-    const svg = wing(k, pl, lit, light, hot, style);
+    const svg = pl.floating
+      ? wing(k, pl, lit, light, hot, FLOATING)
+      : wing(k, pl, lit, light, hot, style, accent);
     const tag = `<g data-wing="${pl.which}">`;
     const last = out[out.length - 1];
     if (last && last[0] === pl.layer && last[1].startsWith(tag))

@@ -1,40 +1,93 @@
 import type { CharacterId } from "@arena/shared";
 import type { CreaturePart } from "../creature-design";
+import type { GoldmendPiece } from "./goldmend-pieces";
 
 /**
- * What a Goldmend does with a champion's own back (owner, 14 Dec: "Có vài
- * tướng có mai phía sau lưng hoặc cánh ... gắn thêm cánh thiên thần thì ko
- * hợp"; then: "Có thay bộ phận nào của tướng được thì thay"): angel wings
- * are for a bare back. A champion whose back or wings are its own (a shell, a
- * plate, leaf scales, a moss garden, moth wings, a wing-cloak, drake wings,
- * wing-arms) has those parts replaced by Goldmend pieces in their own
- * silhouette (goldmend-remake.ts), and at Stage III a small pair of angel
- * wings high behind its shoulders: one set, then two. The audit behind each
- * entry: docs/goldmend/PROPOSAL.md, "Each champion's own parts".
+ * What a Goldmend does with a champion's own back and wings (owner, 14 Dec:
+ * "Có thay bộ phận nào của tướng được thì thay"; "Chữ m ko thay đổi hẳn bộ
+ * phận của tướng à?"): a part that can be replaced is replaced by a new
+ * piece designed for the set, never its old outline repainted. The audit
+ * behind each entry: docs/goldmend/PROPOSAL.md, "Each champion's own parts".
  *
- *  - "angel": the angel wings (goldmend-wings.ts), one pair at Stage II, two
- *    at Stage III;
- *  - "remade": its own back or wings remade (`GOLDMEND_REMADE` lists the
- *    parts), the small high pair at Stage III.
+ *  - Wings of their own (Lumoth, Mystowl, Cindrake) go, and real angel
+ *    wings (goldmend-wings.ts) take their place: one pair at Stage II, two
+ *    at Stage III, with one detail of the champion on the feathers
+ *    (`WING_ACCENT`). Halcyra's arms are its wings: they become feathered
+ *    wing-arms, and its folded back wings go for the angel pair.
+ *  - A shell, a plate, leaf scales or a moss garden becomes a new Goldmend
+ *    piece (goldmend-pieces.ts); at Stage III soft light wings float clear
+ *    behind it, since angel wings don't grow out of a shell.
  */
-export type GoldmendBack = "angel" | "remade";
+export type GoldmendBack = "angel" | "shell";
 
-/** The parts each champion with a back or wings of its own has remade. */
-export const GOLDMEND_REMADE: Partial<Record<CharacterId, CreaturePart[]>> = {
-  // A shell, a boulder plate, a moss garden (BACK_TRAIT).
-  terradon: ["wings"],
-  wombolder: ["wings"],
-  mossloth: ["wings"],
-  // Leaf scales: the back mantle and the curling tail.
-  pangrove: ["wings", "tail"],
-  // Wings of their own.
-  lumoth: ["wings"],
-  mystowl: ["wings"],
-  cindrake: ["wings"],
-  // A bird: its arms are its wings, folded on its back from behind.
-  halcyra: ["armL", "armR", "wings"],
+/** What takes a part's place: new pieces, or nothing ("remove": angel wings instead). */
+export type PartSwap = readonly GoldmendPiece[] | "remove";
+
+/** Each champion's own parts and what takes their place. */
+export const GOLDMEND_PARTS: Partial<
+  Record<CharacterId, Partial<Record<CreaturePart, PartSwap>>>
+> = {
+  terradon: { wings: ["feather-shell"] },
+  wombolder: { wings: ["folded-plate"] },
+  pangrove: { wings: ["plumage"], tail: ["fan-tail"] },
+  mossloth: { wings: ["garden"] },
+  lumoth: { wings: "remove" },
+  mystowl: { wings: "remove" },
+  cindrake: { wings: "remove" },
+  halcyra: { armL: ["wing-arm"], armR: ["wing-arm"], wings: "remove" },
+};
+/**
+ * From behind, where a part is drawn in another part's layer: Pangrove's
+ * tail curls up its back inside the `wings` layer (its first shape), so the
+ * fan tail goes there over the mantle.
+ */
+const FROM_BEHIND: Partial<
+  Record<CharacterId, Partial<Record<CreaturePart, PartSwap>>>
+> = {
+  pangrove: { wings: ["plumage", "fan-tail"] },
+};
+/** What takes each part's place in a view. */
+export const goldmendParts = (
+  id: CharacterId,
+  back: boolean,
+): Partial<Record<CreaturePart, PartSwap>> => ({
+  ...GOLDMEND_PARTS[id],
+  ...(back ? FROM_BEHIND[id] : {}),
+});
+
+/** Champions whose back is a shell or plate: no angel wings out of it. */
+const SHELLS = new Set<CharacterId>([
+  "terradon",
+  "wombolder",
+  "pangrove",
+  "mossloth",
+]);
+/** A champion's back kind. */
+export const backKind = (id: CharacterId): GoldmendBack =>
+  SHELLS.has(id) ? "shell" : "angel";
+
+/**
+ * One detail of the champion kept on its angel wings: Lumoth's eye-spots as
+ * gold marks, Cindrake's ember glow at the feather tips, Mystowl's star
+ * lining, Halcyra's blue as a faint inner tint.
+ */
+export interface WingAccent {
+  mark?: "eyespot" | "star";
+  tip?: string;
+  tint?: string;
+}
+export const WING_ACCENT: Partial<Record<CharacterId, WingAccent>> = {
+  lumoth: { mark: "eyespot" },
+  cindrake: { tip: "#ff9a3c" },
+  mystowl: { mark: "star" },
+  halcyra: { tint: "#dce8ff" },
 };
 
-/** A champion's back kind (a bare back takes the angel wings). */
-export const backKind = (id: CharacterId): GoldmendBack =>
-  GOLDMEND_REMADE[id] ? "remade" : "angel";
+/**
+ * The layer behind the body for the far wing in profile, where the `wings`
+ * layer isn't behind it: Mystowl's folded wing is its near wing, drawn over
+ * the body in profile (creature-profile.ts `profilePartOrder`).
+ */
+export const FAR_WING_LAYER: Partial<Record<CharacterId, CreaturePart>> = {
+  mystowl: "backpiece",
+};
