@@ -12,6 +12,8 @@
  * effects engine (fx-engine.ts), so the graphics levels thin them out
  * like any effect; Low and reduced motion draw none.
  */
+import { mythicSprites, type MythicSprite } from "./mythic-fx";
+import { drawMythicInFight } from "./mythic-fx-battle";
 import type Phaser from "phaser";
 import type { Fx, ParticleKind } from "../fx-engine";
 import {
@@ -172,6 +174,10 @@ export class PetFollower {
   private partsAsked = false;
   private readonly anim: PetAnimator;
   private mats: Partial<Record<PetBone, Mat>> = {};
+  /** A Mythical's sprites this frame (mythic-fx.ts), reused. */
+  private sprites: MythicSprite[] = [];
+  /** Whether it went anywhere this frame. */
+  private going = false;
   private order: PetPart[] = [];
   /** The parts drawn last frame (one view's). */
   private shown?: readonly PetPart[];
@@ -428,6 +434,7 @@ export class PetFollower {
     this.trickT = trick ? Math.max(0, this.trickT - sec) : 0;
     if (this.trickT === 0) this.trick = null;
     const moving = Math.hypot(dx, dy) / Math.max(1, f.delta) > 0.02;
+    this.going = moving;
     // Its pace in its own lengths a second (its feet step to it).
     const pace = moving
       ? ((Math.hypot(dx, dy) / Math.max(1, f.delta)) * 1000) / PET_SIZE
@@ -607,7 +614,8 @@ export class PetFollower {
         : colorNumber(this.skin.glow);
       f.fx.glow(this.x, this.y - lift - 6, 21, color, 0.32 * pulse, true);
     }
-    const effect = this.skin.effect;
+    // (A Mythical's head sprites take the place of its particles.)
+    const effect = this.skin.mythic ? undefined : this.skin.effect;
     if (effect) {
       const look = PARTICLES[effect];
       f.fx.trail(
@@ -725,6 +733,23 @@ export class PetFollower {
         .setDepth(f.depth + i++ * 1e-7);
       if (tint) image.setTint(tint);
       else image.clearTint();
+    }
+    // A Mythical's aura and head sprites (mythic-fx.ts), on High and
+    // Medium, where the battle has room for its skin's effects.
+    if (
+      this.skin.mythic &&
+      !f.reduced &&
+      f.ambient &&
+      f.alpha >= 1 &&
+      f.fx.lavish
+    ) {
+      mythicSprites(
+        this.skin,
+        f.fx.time,
+        { view: this.anim.view, moving: this.going },
+        this.sprites,
+      );
+      drawMythicInFight(f.fx, this.sprites, f.fx.time, base, mats.accTop);
     }
   }
   destroy() {

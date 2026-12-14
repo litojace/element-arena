@@ -740,8 +740,14 @@ test("at a frame every 0.5 s the fight keeps to real time", async ({
   // slack, the fish swims off at about 1.9 s of its clock, and a CI runner
   // could spend most of that between the hook and a later switch (judged
   // on 0.72 s, 29 Nov, #769).
+  // The fight is judged on its clock, not on the fish: a fish left slack
+  // gets away at about 1.9 s of that clock, and on a busy runner the first
+  // slowed frame came 0.9 s or more into the fight, leaving under 1 s to
+  // judge (#1276's shard 28: 0.63 s, then 1.0 s). Held, a fight that is
+  // over waits to land, its clock still running, until the test has judged.
   await page.evaluate(() => {
     const w = window as any;
+    w.__plaza.holdFishLanding(true);
     w.__fightFrames = [];
     w.__slowFrames = true;
   });
@@ -769,33 +775,52 @@ test("at a frame every 0.5 s the fight keeps to real time", async ({
   // Watch until the stepped frames cover 1.5 s, or the fight is over. A
   // fixed 3 s was too short on a starved CI runner, which stepped only two
   // frames in it (judged on 1 s and 0.88 s, 29 Nov, #769).
-  let frames: Frame[] = [];
+  let frames: Frame[] = [],
+    ended = "going";
   await expect
     .poll(
       async () => {
         const seen = await page.evaluate(() => {
-          const w = window as any;
-          return { log: w.__fightFrames, on: !!w.__plaza?.fishingMode?.fight };
+          const w = window as any,
+            fight = w.__plaza?.fishingMode?.fight;
+          return { log: w.__fightFrames, on: !!fight, result: fight?.result };
         });
+        ended = seen.on ? (seen.result ?? "going") : "landed";
         frames = stepped(seen.log);
         return realOf(frames) >= 1.5 || !seen.on;
       },
       { timeout: 30_000, intervals: [250] },
     )
     .toBe(true);
-  expect(frames.length, "the fight was on when frames slowed").toBeGreaterThan(
-    1,
-  );
+  // What a failure says: how the fight stood, and each stepped frame's
+  // time and clock (s), so the next one explains itself.
+  const said = () =>
+    `fight ${ended}; frames (at, clock): ${frames
+      .map((f) => `${f.at.toFixed(2)}, ${f.t.toFixed(2)}`)
+      .join(" | ")}`;
+  expect(
+    frames.length,
+    `the fight was on when frames slowed (${said()})`,
+  ).toBeGreaterThan(1);
   let real = 0,
     clock = 0;
   for (let i = 1; i < frames.length; i++) {
     real += Math.min(1, frames[i].at - frames[i - 1].at);
     clock += frames[i].t - frames[i - 1].t;
   }
-  expect(real, "the fight lasted long enough to judge").toBeGreaterThan(1);
-  expect(clock).toBeGreaterThan(real - 0.1);
-  expect(clock).toBeLessThan(real + 0.1);
-  await page.evaluate(() => ((window as any).__slowFrames = false));
+  expect(
+    real,
+    `the fight lasted long enough to judge (${said()})`,
+  ).toBeGreaterThan(1);
+  expect(clock, `the clock kept up (${said()})`).toBeGreaterThan(real - 0.1);
+  expect(clock, `the clock didn't run ahead (${said()})`).toBeLessThan(
+    real + 0.1,
+  );
+  await page.evaluate(() => {
+    const w = window as any;
+    w.__slowFrames = false;
+    w.__plaza.holdFishLanding(false);
+  });
   expect(errors).toEqual([]);
 });
 

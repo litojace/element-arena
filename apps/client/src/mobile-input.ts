@@ -116,8 +116,8 @@ export interface TouchTarget {
  * - "ring": one even ring round the basic attack, Dash and Jump on its
  *   right (the layout approved on 16 Nov 2026).
  *
- * The owner asked to play with "corner" for a while (26 Nov 2026), with
- * drag-to-aim. Going back is this one line.
+ * The owner asked to play with "corner" for a while (26 Nov 2026). Going
+ * back is this one line.
  */
 export type CombatLayoutStyle = "corner" | "ring";
 export const COMBAT_LAYOUT: CombatLayoutStyle = "corner";
