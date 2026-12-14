@@ -1112,11 +1112,11 @@ const lines: Lines<typeof shop> = {
     "등딱지에 보석이 자랐어요. 해적들이 부러워해요.",
   "shop.pet.pet-shellkin-abyssal": "심연의 황제",
   "shop.pet.pet-shellkin-abyssal.text":
-    "빛나는 산호 왕관을 쓰고 심해에서 올라왔어요.",
+    "빛나는 아귀 미끼 왕관을 쓰고 심해에서 올라왔어요.",
   "shop.pet.pet-shellkin-fortress": "황금 요새",
   "shop.pet.pet-shellkin-fortress.text": "보석 박힌 순금 등딱지.",
   "shop.pet.pet-shellkin-moontide": "달의 조수",
-  "shop.pet.pet-shellkin-moontide.text": "그 랜턴이 밀물과 썰물을 불러요.",
+  "shop.pet.pet-shellkin-moontide.text": "그 달 지팡이가 밀물과 썰물을 불러요.",
   "shop.pet.pet-shellkin-nebula": "성운 등딱지",
   "shop.pet.pet-shellkin-nebula.text": "등에 은하 하나, 그리고 별 왕관.",
   "shop.pet.pet-shellkin-leviathan": "태고의 리바이어선",

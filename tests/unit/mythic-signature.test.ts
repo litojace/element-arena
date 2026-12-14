@@ -67,8 +67,10 @@ describe("a Mythical's signature move", () => {
     }
   });
 
-  it("no other rarity has one", () => {
-    for (const skin of PET_SKINS.filter((s) => s.rarity !== "mythical"))
+  it("no other rarity has one (a Legendary flaunts its piece instead)", () => {
+    for (const skin of PET_SKINS.filter(
+      (s) => s.rarity !== "mythical" && s.rarity !== "legendary",
+    ))
       expect(petMoves(skin)).toBe(PET_MOVES[skin.species]);
   });
 

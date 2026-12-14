@@ -168,12 +168,14 @@ export function drawPetParticles(
   t: number,
   still: boolean,
   lift = 0,
+  /** Its spots in the view it shows, off its face (pet-art.ts petParticleSpots). */
+  spots: readonly (readonly [number, number])[] = PET_PARTICLE_SPOTS,
 ) {
   const n = fx?.particles.length ?? 0;
   if (!n) return;
   const prev = g.globalAlpha;
   for (let i = 0; i < n; i++) {
-    const [x, y] = PET_PARTICLE_SPOTS[i % PET_PARTICLE_SPOTS.length]!;
+    const [x, y] = spots[i % spots.length]!;
     // (A little larger than the Shop's: over a lit floor, not a dark
     // stage, they read smaller.)
     let dy = 0,
