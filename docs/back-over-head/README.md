@@ -13,3 +13,5 @@ the left, the fix on the right, back view, the head and upper back.
 
 Front and side views are unchanged: every look's front and side SVG is
 identical on main and on the fix (1,620 compared).
+
+- `5-astrabun-moon.webp`: Astrabun Wa no Kokoro and Hồn Việt, main left, the moon fix right (branch `claude/astrabun-moon-profile`): side and front.
