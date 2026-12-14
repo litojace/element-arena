@@ -16,7 +16,6 @@ import "./server-clock";
 import { PvpSpectator } from "./pvp-spectator";
 import { startPingBadge } from "./ping-badge";
 import "./target-lock";
-import "./touch-aim";
 import "./cast-prediction";
 import { isIOSDevice } from "./render-budget";
 import {

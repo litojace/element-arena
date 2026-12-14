@@ -199,7 +199,7 @@ import {
   petTrickForPair,
 } from "./plaza-pets";
 import { petBadge, petLine } from "../pets/pet-badge";
-import { PET_MOVES } from "../pets/pet-rig";
+import { petMoves } from "../pets/pet-rig";
 import { createFightView } from "./plaza-fight-view";
 import { plazaPath } from "./plaza-path";
 import { mapFrac, mapPinsHtml, paintPlazaMap } from "./plaza-map";
@@ -2427,9 +2427,9 @@ export function openPlaza(options: PlazaScreenOptions) {
           w.y < p.y + 10,
       );
     if (pet) {
-      // Its own species' moves (pets/pet-rig.ts PET_MOVES): a Quillpup
+      // Its own moves (pets/pet-rig.ts petMoves): a Mythical's signature, a Quillpup
       // curls into a ball, a Shellkin tucks into its shell.
-      const taps = PET_MOVES[pet.skin.species].tap;
+      const taps = petMoves(pet.skin).tap;
       pet.play(taps[tapTrick++ % taps.length]);
       pet.tagT = PET_TAG_SECONDS;
       burst(pet.x, pet.y, 46, "✦", low ? 2 : 5, "#ffe27a", 0.5);
@@ -8090,6 +8090,9 @@ export function openPlaza(options: PlazaScreenOptions) {
        * and the fishing line's run (tests). */
       ducks: () => DUCKS,
       lineZone: LINE_ZONE,
+      /** A fight that is over waits to land while held (tests judge its
+       * clock past the fish's escape: plaza-fishing.spec.ts). */
+      holdFishLanding: (on: boolean) => fishing.holdLanding(on),
       get fishingMode() {
         return {
           active: fishing.active,

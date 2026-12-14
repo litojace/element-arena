@@ -15,38 +15,24 @@
  * Lines are drawn at the usual widths (2 for an outline): petLayers thins
  * them with the rest of the pet (art-outline.ts).
  */
-import type {
-  PetColors,
-  PetMythicForm,
-} from "../../../../packages/shared/src/pets";
+import type { PetMythicForm } from "../../../../packages/shared/src/pets";
 import type { PetLayerName, PetView } from "./pet-art";
 import { SHELL_CROWN } from "./pet-bodies";
+import { nebulaRings } from "./mythic/nebula-rings";
+import { voidMane } from "./mythic/void-mane";
+import { worldCanopy } from "./mythic/world-canopy";
 import { light, mix } from "./pet-colour";
 
-/** What a form adds to one layer: under or over what is there, or instead. */
-export interface FormPiece {
-  under?: string;
-  over?: string;
-  replace?: string;
-  /** The layer's own drawing, wrapped (a glow round it, painted once). */
-  wrap?: (svg: string) => string;
-}
-export type FormPieces = Partial<Record<PetLayerName, FormPiece>>;
+import {
+  f,
+  star4,
+  type FormPaint,
+  type FormPiece,
+  type FormPieces,
+  type Pt,
+} from "./mythic/kit";
 
-interface FormPaint {
-  id: (name: string) => string;
-  c: PetColors;
-  line: string;
-}
-
-const f = (n: number) => +n.toFixed(2);
-type Pt = [number, number];
-
-/** A four-point star (a glint). */
-function star4(x: number, y: number, r: number, fill: string, op = 1) {
-  const k = r * 0.28;
-  return `<path d="M${x} ${f(y - r)} L ${f(x + k)} ${f(y - k)} L ${f(x + r)} ${y} L ${f(x + k)} ${f(y + k)} L ${x} ${f(y + r)} L ${f(x - k)} ${f(y + k)} L ${f(x - r)} ${y} L ${f(x - k)} ${f(y - k)} Z" fill="${fill}" opacity="${op}"/>`;
-}
+export type { FormPiece, FormPieces } from "./mythic/kit";
 
 /* ------------------------------------------------------------ comet tail */
 
@@ -624,12 +610,16 @@ function reefCrest(p: FormPaint, view: PetView): FormPieces {
 
 /* ----------------------------------------------------------------- entry */
 
-const FORMS: Partial<
-  Record<PetMythicForm, (p: FormPaint, view: PetView) => FormPieces>
+const FORMS: Record<
+  PetMythicForm,
+  (p: FormPaint, view: PetView) => FormPieces
 > = {
   "comet-tail": cometTail,
   "aurora-veil": auroraVeil,
   "reef-crest": reefCrest,
+  "world-canopy": worldCanopy,
+  "void-mane": voidMane,
+  "nebula-rings": nebulaRings,
 };
 
 /** A form's pieces in a view (none for a form not drawn yet). */
@@ -638,7 +628,7 @@ export function mythicFormPieces(
   p: FormPaint,
   view: PetView,
 ): FormPieces {
-  return FORMS[form]?.(p, view) ?? {};
+  return FORMS[form](p, view);
 }
 
 /**
