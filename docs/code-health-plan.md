@@ -726,4 +726,6 @@ D1 to D9 move about 2,300 lines, and add perhaps 150 of imports and
 
 - **D1–D9:** not started (14 Dec).
 - **The bots-ready difference after a forfeit** (section 8, decision 2):
-  its own small server PR, apart from D1–D9.
+  unified in its own small server PR, apart from D1–D9: bots are ready for
+  a rematch however the match ended, people are not (`enterFinished`,
+  `tests/unit/room-phases.test.ts`).

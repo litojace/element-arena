@@ -77,7 +77,7 @@ Hundreds of skins in five rarities, all for coins you earn by playing. Try anyth
 </tr>
 <tr>
 <td valign="top">
-<img src="docs/readme/pets.webp" alt="The Shop's Pets tab: the Quillpup in its Mythical Comet King skin, a crown and a comet over its head, on the stage with its power Thorns awake for 5 days, beside the Quillpup skins grid.">
+<img src="docs/readme/pets.webp" alt="The Shop's Pets tab: the Quillpup in its Mythical Comet King skin, a circlet of starlight and a comet over its head and a comet for a tail, on the stage with its power Thorns awake for 5 days, beside the Quillpup skins grid.">
 <br><b>Pets</b><br>
 A Sproutling, Quillpup or Shellkin follows you everywhere (adopt and buy skins in the Shop, then renew and dress it up in My Pets, right beside the Wardrobe): the Sproutling hovers on fluttering leaves, the Quillpup scurries and curls into a spiky ball when you tap it, the Shellkin plods along and tucks into its shell, and in the Lobby it hangs out next to your fighter. Its power helps against bots, raids and the Spire; against people it's just company. In the pick room it has a row on your player card, with a green dot when its power works that match.
 </td>
