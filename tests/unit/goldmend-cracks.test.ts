@@ -106,7 +106,8 @@ describe("Goldmend cracks", () => {
       return parts(id).map((p) => golds(layers[p]).length);
     }).reduce((a, b) => a + b, 0);
     const cracks = IDS.length * CRACKS_AT[3];
-    expect(lines).toBeGreaterThan(cracks * 1.25);
+    // Arms and legs never branch: a little under half of all.
+    expect(lines).toBeGreaterThan(cracks * 1.15);
     expect(lines).toBeLessThan(cracks * 1.75);
   });
 
@@ -168,8 +169,16 @@ describe("Goldmend head cracks", () => {
     },
   );
 
+  it("puts one crack at most on a head, at every stage", () => {
+    for (const id of IDS)
+      for (const stage of [1, 2, 3])
+        expect(
+          crackShare(parts(id), stage).get("head") ?? 0,
+        ).toBeLessThanOrEqual(1);
+  });
+
   it.each(heads)("never mirrors two of $key's", ({ key, shape }) => {
-    const lines = crackLines("head", shape, 3, `${key}-goldmend`).map(
+    const lines = crackLines("head", shape, 2, `${key}-goldmend`).map(
       (l) => l.main,
     );
     for (let i = 0; i < lines.length; i++)

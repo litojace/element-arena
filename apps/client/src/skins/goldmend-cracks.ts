@@ -40,24 +40,45 @@ const ORDER: readonly CreaturePart[] = [
   "legR",
   "body",
   "tail",
-  // Stage III: 11. One crack at most on an arm or a leg: two side by side
-  // on so small a part read as a scribble.
-  "head",
+  // Stage III: 11. One crack at most on an arm, a leg or the head: two
+  // side by side on so small a part read as a scribble, or as a pair of
+  // gold eyebrows over the eyes.
   "body",
   "tail",
+  "body",
 ];
 
-/** How many cracks each part carries at a stage, of the parts covered. */
+/** The most cracks a small part carries: one on a head, an arm or a leg. */
+const CAP: Partial<Record<CreaturePart, number>> = {
+  head: 1,
+  armL: 1,
+  armR: 1,
+  legL: 1,
+  legR: 1,
+};
+
+/**
+ * How many cracks each part carries at a stage, of the parts covered: in
+ * ORDER, a part at its CAP passing its turn on; when every covered part is
+ * at its cap, the larger ones (body, tail) take the rest.
+ */
 export function crackShare(
   covered: readonly CreaturePart[],
   stage: number,
 ): Map<CreaturePart, number> {
-  const order = ORDER.filter((p) => covered.includes(p));
-  const seq = order.length ? order : covered.filter((p) => !ORDER.includes(p));
   const out = new Map<CreaturePart, number>();
   const n = CRACKS_AT[Math.max(1, Math.min(3, stage))];
-  for (let i = 0; i < n && seq.length; i++) {
-    const part = seq[i % seq.length];
+  const room = (p: CreaturePart) => (out.get(p) ?? 0) < (CAP[p] ?? Infinity);
+  const order = ORDER.filter((p) => covered.includes(p));
+  const rest = covered.filter((p) => !(p in CAP));
+  const fallback = rest.length ? rest : covered;
+  for (let i = 0, k = 0; i < n && covered.length; i++) {
+    let part: CreaturePart | undefined;
+    for (let tries = 0; tries < order.length && !part; tries++, k++) {
+      const p = order[k % order.length];
+      if (room(p)) part = p;
+    }
+    part ??= fallback[i % fallback.length];
     out.set(part, (out.get(part) ?? 0) + 1);
   }
   return out;
@@ -231,25 +252,32 @@ const along = (pts: Pt[]) =>
 
 /**
  * A crack on the head (lead's review, 14 Dec: a level pair over the eyes
- * read as gold eyebrows): from the side of the crown, above the brow band,
- * up and over it at 30 to 70 degrees from level. The k-th crack on a head
- * takes the other side from the last, higher, steeper and shorter, so two
- * never mirror each other.
+ * read as gold eyebrows): one, from the crown's edge in over the crown at
+ * 34 to 42 degrees from level, ending above the brow band. A chibi's crown
+ * above the brow is too small for two that don't read as a pair, so a head
+ * takes one (crackShare); a second would start from the other side, nearer
+ * the top, steeper and shorter, never mirroring the first.
  */
 function overCrown(random: () => number, b: Oval, k: number, side0: number) {
   const odd = k % 2 === 1,
     side = odd ? -side0 : side0;
   // Where it starts, as an angle from the top of the head.
-  const from = odd ? 0.42 + random() * 0.12 : 0.74 + random() * 0.12;
+  const from = odd ? 0.15 + random() * 0.1 : 0.38 + random() * 0.17;
+  // On the head's edge: a crack runs in from it.
   const start: Pt = [
-    b.cx + side * Math.sin(from) * b.rx * 0.97,
-    b.cy - Math.cos(from) * b.ry * 0.97,
+    b.cx - side * Math.sin(from) * b.rx,
+    b.cy - Math.cos(from) * b.ry,
   ];
-  const slope = ((odd ? 56 : 40) + random() * 10) * (Math.PI / 180);
+  const slope = ((odd ? 50 : 34) + random() * 8) * (Math.PI / 180);
+  // Its end stays above the brow band (0.6 of the head's half-height up).
+  const room = b.cy - b.ry * 0.6 - start[1];
   return {
     start,
-    angle: Math.atan2(-Math.sin(slope), -side * Math.cos(slope)),
-    len: b.rx * (odd ? 0.42 : 0.66) * (0.9 + random() * 0.2),
+    angle: Math.atan2(Math.sin(slope), side * Math.cos(slope)),
+    len: Math.min(
+      b.rx * (odd ? 0.35 : 0.6) * (0.9 + random() * 0.2),
+      room / Math.sin(slope),
+    ),
   };
 }
 
@@ -322,7 +350,13 @@ export function crackLines(
   const drawn: CrackLine[] = [];
   const turn = random() * Math.PI * 2;
   const side = random() < 0.5 ? -1 : 1;
-  const limb = part.startsWith("arm") || part.startsWith("leg");
+  // No branch on a small part: beside its crack it reads as a second line,
+  // or with it as a little cross on a crown.
+  const twig = !(
+    part === "head" ||
+    part.startsWith("arm") ||
+    part.startsWith("leg")
+  );
   for (let i = 0; i < count; i++) {
     let best: CrackLine | null = null,
       room = -1;
@@ -331,7 +365,7 @@ export function crackLines(
       // the count, so a stage's new cracks leave the earlier ones be.
       const a = turn + i * 2.39996 + (random() - 0.5) * 0.5;
       const p = placed(random, part, shape, a, i, side);
-      const c = crack(random, p.start, p.angle, p.len, !limb);
+      const c = crack(random, p.start, p.angle, p.len, twig);
       const pts = along(c.main);
       const gap = drawn.length
         ? Math.min(...drawn.map((d) => apart(pts, along(d.main))))
