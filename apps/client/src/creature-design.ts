@@ -24,7 +24,7 @@ import { goldmendStageSvg } from "./skins/modern-goldmend";
 import { wearGoldmendAngel } from "./skins/goldmend-angel";
 import { goldmendHead } from "./skins/goldmend-heads";
 import { UNDER } from "./skins/rare-fashion";
-import { mark, markGroup } from "./art-marks";
+import { mark, markGroup } from "./art/marks";
 import {
   HEAD,
   PATTERN_PARTS,

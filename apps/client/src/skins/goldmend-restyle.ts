@@ -4,7 +4,7 @@ import {
   markGroup,
   restyleMarks,
   type Marked,
-} from "../art-marks";
+} from "../art/marks";
 import { GLAZE } from "./goldmend-look";
 import { r1 } from "./goldmend-kit";
 import { INK, P, boxOf, path, rim, type Box } from "./goldmend-piece-kit";
@@ -22,7 +22,7 @@ import type { Kit } from "./modern-designs";
 
 /**
  * A Goldmend restyles the champion's own wings, shell, scales and blooms,
- * found by their marks (art-marks.ts), in the place and outline they have in
+ * found by their marks (art/marks.ts), in the place and outline they have in
  * each view (owner, 14 Dec: keep each champion's own wings and back, never
  * one pair of angel wings for all; docs/goldmend/PROPOSAL.md). Each restyle
  * is a step one or more champions use (goldmend-concepts.ts): from Stage II

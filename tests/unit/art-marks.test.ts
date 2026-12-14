@@ -5,11 +5,11 @@ import {
   mark,
   markGroup,
   restyleMarks,
-} from "../../apps/client/src/art-marks";
+} from "../../apps/client/src/art/marks";
 
 /**
  * Marks name shapes in a champion's drawing that a skin restyles in place
- * (apps/client/src/art-marks.ts). They change nothing about how the shape
+ * (apps/client/src/art/marks.ts). They change nothing about how the shape
  * looks, and what a skin adds lands in the marked shape's own coordinates.
  */
 describe("art marks", () => {

@@ -111,7 +111,7 @@ head pieces and halos (pass 3), the held pieces, the effects.
 
 The champion's own art marks the shapes a skin may restyle (a wing's lobe,
 an eye-spot, a shell's seam, a leaf scale, a bloom, a star:
-`apps/client/src/art-marks.ts`; the marks change no pixel of the base
+`apps/client/src/art/marks.ts`; the marks change no pixel of the base
 art). The Goldmend finds them in every view and restyles them in place
 (`skins/goldmend-restyle.ts`), so it follows the champion's own outline
 front, side and back instead of guessing it; each champion's steps are data

@@ -5,7 +5,7 @@ import type { Palette } from "./skins/skin-art";
 import { pyrandaMarks } from "./champion-markings";
 import { pyrandaSweat } from "./skins/pyranda-sweat";
 import { tucked as tuckedPiece } from "./ear-tuck";
-import { mark, markGroup } from "./art-marks";
+import { mark, markGroup } from "./art/marks";
 export type ArticulatedFacing = "left" | "right" | "up";
 export const PROFILE_HEAD_WIDTH = 1.08;
 export const PROFILE_FACE_PARTS: CreaturePart[] = [
