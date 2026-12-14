@@ -13,7 +13,7 @@ import { outlined, PET_LINE_MAX } from "../art-outline";
 import { dark, hex, light, mix } from "./pet-colour";
 // The battle reads it from here (pet-follow.ts).
 export { colorNumber } from "./pet-colour";
-import { legendPieces } from "./legend";
+import { legendBox, legendPieces } from "./legend";
 import { mythicFormPieces, withFormPieces } from "./pet-mythic-forms";
 import {
   PETS,
@@ -1623,6 +1623,80 @@ export const PET_PARTICLE_SPOTS: readonly (readonly [number, number])[] = [
   [78, 64],
   [50, 18],
 ];
+/** How far a particle rises (art units: 6 below its spot to 16 above) and its widest half. */
+export const PARTICLE_RISE = { below: 6, above: 16, half: 7.8 } as const;
+const spotsBy = new Map<string, readonly (readonly [number, number])[]>();
+/**
+ * What a skin's particles keep clear of in a view (art units): its face
+ * (petFaceBox), and a Legendary's own piece standing out round it
+ * (legend/index.ts legendBox).
+ */
+export function petKeepClear(skin: PetSkin, view: PetView) {
+  const boxes: { x0: number; x1: number; y0: number; y1: number }[] = [];
+  const face = petFaceBox(skin.species, view);
+  if (face) boxes.push(face);
+  const drop = PET_STAND_DROP[skin.species];
+  const piece =
+    skin.legend &&
+    legendBox(skin.legend.piece, view, SHAPES[skin.species][view].head);
+  if (piece) boxes.push({ ...piece, y0: piece.y0 + drop, y1: piece.y1 + drop });
+  return boxes;
+}
+/**
+ * Its particles' spots in a view, kept clear (petKeepClear): a spot whose
+ * rising path (PARTICLE_RISE) would cross its face or its Legendary piece
+ * moves out to the side, away from it (LEAD's review, 14 Dec: bubbles over
+ * eyes and over Moon Tide's moon).
+ */
+export function petParticleSpots(
+  skin: PetSkin,
+  view: PetView,
+  /** Drawn facing the other way (its picture mirrored, its particles not). */
+  mirrored = false,
+): readonly (readonly [number, number])[] {
+  const key = `${skin.id}:${view}`;
+  if (mirrored) {
+    let m = spotsBy.get(`${key}:m`);
+    if (!m)
+      spotsBy.set(
+        `${key}:m`,
+        (m = petParticleSpots(skin, view).map(
+          ([x, y]) => [100 - x, y] as const,
+        )),
+      );
+    return m;
+  }
+  let spots = spotsBy.get(key);
+  if (spots) return spots;
+  const boxes = petKeepClear(skin, view);
+  const { below, above, half } = PARTICLE_RISE;
+  const crossing = (x: number, y: number) =>
+    boxes.find(
+      (b) =>
+        x + half > b.x0 &&
+        x - half < b.x1 &&
+        y + below + half > b.y0 &&
+        y - above - half < b.y1,
+    );
+  // The nearest clear spot to each (searched once per skin and view, on a
+  // grid of whole units inside its box).
+  spots = PET_PARTICLE_SPOTS.map(([x0, y0]) => {
+    if (!crossing(x0, y0)) return [x0, y0] as const;
+    let best: readonly [number, number] = [x0, y0],
+      d = Infinity;
+    for (let y = 22; y <= 80; y++)
+      for (let x = 6; x <= 94; x++) {
+        const dd = (x - x0) ** 2 + (y - y0) ** 2;
+        if (dd < d && !crossing(x, y)) {
+          d = dd;
+          best = [x, y];
+        }
+      }
+    return best;
+  });
+  spotsBy.set(key, spots);
+  return spots;
+}
 /** How many particles a skin with an effect shows. */
 export const petParticleCount = (skin: PetSkin) =>
   // A Mythical's head sprites take their place (pets/mythic-fx.ts).
@@ -1635,8 +1709,13 @@ export function petParticleSvg(skin: PetSkin, i: number) {
   if (!skin.effect) return "";
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 12 12">${particleShape(skin.effect, skin.colors, i)}</svg>`;
 }
-function particle(effect: PetEffect, c: PetColors, i: number) {
-  const [x, y] = PET_PARTICLE_SPOTS[i % PET_PARTICLE_SPOTS.length];
+function particle(
+  effect: PetEffect,
+  c: PetColors,
+  i: number,
+  spots: readonly (readonly [number, number])[],
+) {
+  const [x, y] = spots[i % spots.length]!;
   return `<g class="pet-particle" style="--i:${i}" transform="translate(${x} ${y})"><g>${particleShape(effect, c, i)}</g></g>`;
 }
 function particleShape(effect: PetEffect, c: PetColors, i: number) {
@@ -2399,7 +2478,7 @@ export function petSvg(skin: PetSkin, o: PetSvgOptions) {
     o.fx && skin.effect
       ? `<g class="pet-particles" aria-hidden="true">${Array.from(
           { length: petParticleCount(skin) },
-          (_, i) => particle(skin.effect!, c, i),
+          (_, i) => particle(skin.effect!, c, i, petParticleSpots(skin, view)),
         ).join("")}</g>`
       : "";
   const label = o.label

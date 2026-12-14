@@ -25,7 +25,9 @@ const TURN: Record<PetView, number> = {
   back: 1,
 };
 /** How far its pole's top stands over the scute's top (the moon turns there). */
-export const STAFF_TOP = 16;
+export const STAFF_TOP = 10;
+/** Its moon and star, drawn this much larger than their lines (they read at fight size). */
+const MOON_GROW = 1.5;
 /** Its foot: on the centre scute, a little into the dome (as the turret's). */
 const foot = (view: PetView): [number, number] => [
   SHELL_CROWN[view].x,
@@ -38,8 +40,10 @@ export function moonStaff(p: FormPaint, view: PetView): FormPieces {
   const top = y - 2.5 - STAFF_TOP;
   const k = TURN[view];
   const pole =
-    `<path d="M${x} ${y} L ${x} ${top}" stroke="${line}" stroke-width="3.2" stroke-linecap="round"/>` +
-    `<path d="M${x} ${y} L ${x} ${top}" stroke="${light(c.trim, 0.25)}" stroke-width="1.6" stroke-linecap="round"/>` +
+    // A real staff: a thick shaft, its ink edge, a light along it.
+    `<path d="M${x} ${y} L ${x} ${top}" stroke="${line}" stroke-width="4.8" stroke-linecap="round"/>` +
+    `<path d="M${x} ${y} L ${x} ${top}" stroke="${light(c.accent, 0.35)}" stroke-width="2.8" stroke-linecap="round"/>` +
+    `<path d="M${f(x - 0.5)} ${f(y - 2)} L ${f(x - 0.5)} ${f(top + 1)}" stroke="#fff" stroke-width=".7" stroke-linecap="round" opacity=".6"/>` +
     // A collar where it stands, and one under the moon.
     `<ellipse cx="${x}" cy="${f(y - 1)}" rx="3.4" ry="1.6" fill="${c.accent}" stroke="${line}" stroke-width="1"/>` +
     `<ellipse cx="${x}" cy="${f(top + 2)}" rx="2.2" ry="1.1" fill="${c.accent}" stroke="${line}" stroke-width=".9"/>`;
@@ -51,9 +55,10 @@ export function moonStaff(p: FormPaint, view: PetView): FormPieces {
     `<path d="M${f(mx - 4.6)} ${f(my + 2.4)} Q ${f(mx - 3)} ${f(my + 5.6)} ${f(mx + 0.6)} ${f(my + 5.8)}" fill="none" stroke="#fff" stroke-width=".9" stroke-linecap="round" opacity=".7"/>` +
     // A small star on a thread from its lower tip.
     `<path d="M${f(mx + 5.2)} ${f(my + 3.8)} L ${f(mx + 5.2)} ${f(my + 8.4)}" stroke="${dark(c.trim, 0.3)}" stroke-width=".6"/>` +
-    star4(f(mx + 5.2), f(my + 10), 2.2, "#fff6c2");
+    star4(f(mx + 5.2), f(my + 10.6), 3, "#fff6c2");
+  const grown = `<g transform="translate(${x} ${top}) scale(${MOON_GROW}) translate(${-x} ${-top})">${moon}</g>`;
   return {
     body: { over: turned(pole, x, k) },
-    accTop: { over: turned(moon, x, k) },
+    accTop: { over: turned(grown, x, k) },
   };
 }

@@ -30,7 +30,7 @@ import {
   type PetPart,
   type PetParts,
 } from "./pet-paint";
-import type { PetView } from "./pet-art";
+import { petParticleSpots, type PetView } from "./pet-art";
 import { PET_UNITS_PER_PX, PetGait, petFlies, trickLift } from "./pet-gait";
 import {
   drawPetGlow,
@@ -208,7 +208,14 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
     }
     c.restore();
     // ...and its particles round it, in front.
-    drawPetParticles(c, fx, clock, !live, lift);
+    drawPetParticles(
+      c,
+      fx,
+      clock,
+      !live,
+      lift,
+      petParticleSpots(skin, anim?.view ?? "front", (anim?.face ?? 1) < 0),
+    );
   }
 
   function tick(now: number) {

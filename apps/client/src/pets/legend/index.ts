@@ -16,6 +16,10 @@ import { moonStaff } from "./moon-staff";
 import { sunflowerCrown } from "./sunflower-crown";
 import { wingedHelm, type HeadAnchor } from "./winged-helm";
 
+import { SHELL_CROWN } from "../pet-bodies";
+import { BLOSSOM_PIN } from "./blossom-pin";
+import { STAFF_TOP } from "./moon-staff";
+import { SUNFLOWER } from "./sunflower-crown";
 export { BLOSSOM_PIN } from "./blossom-pin";
 export { TURRET_POLE_TOP } from "./fortress-turret";
 export { LURE_BAND } from "./lure-crown";
@@ -33,6 +37,55 @@ const PIECES: Record<
   "lure-crown": lureCrown,
   "sunflower-crown": (p, view) => sunflowerCrown(p, view),
 };
+
+/** A box (drawing units). */
+export interface Box {
+  x0: number;
+  x1: number;
+  y0: number;
+  y1: number;
+}
+/**
+ * Where a piece's moving part stands out round the pet in a view (drawing
+ * units), for what drifts round it to keep clear of (pet-art.ts
+ * petParticleSpots): none for a piece hidden in that view.
+ */
+export function legendBox(
+  piece: PetLegendPiece,
+  view: PetView,
+  h: HeadAnchor,
+): Box | null {
+  const crown = SHELL_CROWN[view];
+  switch (piece) {
+    case "moon-staff": {
+      const top = crown.y - STAFF_TOP;
+      return { x0: crown.x - 13, x1: crown.x + 13, y0: top - 24, y1: crown.y };
+    }
+    case "fortress-turret":
+      return {
+        x0: crown.x - 9,
+        x1: crown.x + 16,
+        y0: crown.y - 31,
+        y1: crown.y,
+      };
+    case "winged-helm":
+      return { x0: h.x - 8, x1: h.x + 16, y0: h.y - 28, y1: h.y };
+    case "sunflower-crown": {
+      const [x, y] = SUNFLOWER[view];
+      return { x0: x - 18, x1: x + 18, y0: y - 18, y1: y + 18 };
+    }
+    case "lure-crown":
+      return view === "back" || view === "back3q"
+        ? null
+        : { x0: h.x - 15, x1: h.x + 15, y0: h.y - 21, y1: h.y + 5 };
+    case "blossom-pin": {
+      const { x, y, out } = BLOSSOM_PIN[view];
+      const near = out > 0 ? x - 10 : x - 16,
+        far = out > 0 ? x + 16 : x + 10;
+      return { x0: near, x1: far, y0: y - 12, y1: y + 30 };
+    }
+  }
+}
 
 /** A Legendary piece's parts in a view, on the layers they go on. */
 export function legendPieces(

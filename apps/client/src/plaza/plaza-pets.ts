@@ -28,7 +28,12 @@ import {
   type PetPart,
   type PetParts,
 } from "../pets/pet-paint";
-import { PET_VIEWS, petShadowSpan, type PetView } from "../pets/pet-art";
+import {
+  PET_VIEWS,
+  petParticleSpots,
+  petShadowSpan,
+  type PetView,
+} from "../pets/pet-art";
 import {
   drawPetGlow,
   drawPetParticles,
@@ -510,7 +515,14 @@ export class PlazaPet {
       g.translate(this.x, this.y);
       g.scale(s / 100, s / 100);
       g.translate(-50, -92);
-      drawPetParticles(g, this.fx, time, still, fxLift);
+      drawPetParticles(
+        g,
+        this.fx,
+        time,
+        still,
+        fxLift,
+        petParticleSpots(this.skin, this.anim.view, this.anim.face < 0),
+      );
       g.restore();
     }
     if (this.tagT > 0) this.drawTag(g, lift);

@@ -1,12 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { PET_SKIN_BY_ID, PET_SKINS } from "../../packages/shared/src/pets";
-import { PET_VIEWS, petFaceBox } from "../../apps/client/src/pets/pet-art";
+import {
+  PARTICLE_RISE,
+  PET_VIEWS,
+  petFaceBox,
+  petKeepClear,
+  petParticleCount,
+  petParticleSpots,
+} from "../../apps/client/src/pets/pet-art";
+import { ENTRANCE_SECONDS } from "../../apps/client/src/pets/mythic-entrance";
 import { VOID_MOON } from "../../apps/client/src/pets/mythic/void-mane";
 import {
   AURA_MAX,
   fishOver,
   HEAD_MAX,
   mythicSprites,
+  spriteOver,
   type MythicSprite,
 } from "../../apps/client/src/pets/mythic-fx";
 
@@ -74,6 +83,61 @@ describe("a Mythical's aura and head sprites", () => {
                 `${view} t=${t.toFixed(2)} fish at ${f.x.toFixed(1)},${f.y.toFixed(1)}`,
               ).toBe(false);
     }
+  });
+
+  it("no Mythical's sprite crosses its face: aura, head, signature or entrance, any view, t 0–10 s", () => {
+    // (LEAD's review, 14 Dec: the face rule for every sprite, not only fish.)
+    for (const skin of mythicals) {
+      const sig = skin.mythic!.signature;
+      for (const view of PET_VIEWS) {
+        const face = petFaceBox(skin.species, view);
+        if (!face) continue;
+        for (let t = 0; t < 10; t += 0.1) {
+          const runs = [
+            { view, moving: false },
+            { view, moving: true },
+            { view, moving: false, trick: sig, trickP: (t / 2.6) % 1 },
+            { view, moving: false, entranceT: t % ENTRANCE_SECONDS },
+          ];
+          for (const o of runs)
+            for (const sp of mythicSprites(skin, t, o, []))
+              if (sp.layer !== "back")
+                expect(
+                  spriteOver(face, sp),
+                  `${skin.id} ${view} t=${t.toFixed(1)} ${sp.kind} at ${sp.x.toFixed(1)},${sp.y.toFixed(1)}`,
+                ).toBe(false);
+        }
+      }
+    }
+  });
+
+  it("no skin's particles rise over its face, any view, facing either way", () => {
+    // pets/pet-fx.ts and the Shop's svg: each rises PARTICLE_RISE from its
+    // spot, up to PARTICLE_RISE.half wide.
+    const { below, above, half } = PARTICLE_RISE;
+    for (const skin of PET_SKINS.filter((s) => petParticleCount(s) > 0))
+      for (const view of PET_VIEWS) {
+        // Its face, and a Legendary's own piece (Moon Tide's moon...).
+        for (const box of petKeepClear(skin, view))
+          for (const mirrored of [false, true]) {
+            const f = mirrored
+              ? { ...box, x0: 100 - box.x1, x1: 100 - box.x0 }
+              : box;
+            const spots = petParticleSpots(skin, view, mirrored);
+            for (let i = 0; i < petParticleCount(skin); i++) {
+              const [x, y] = spots[i % spots.length]!;
+              const over =
+                x + half > f.x0 &&
+                x - half < f.x1 &&
+                y + below + half > f.y0 &&
+                y - above - half < f.y1;
+              expect(
+                over,
+                `${skin.id} ${view} ${mirrored} spot ${x},${y}`,
+              ).toBe(false);
+            }
+          }
+      }
   });
 
   it("Void Howler's moonlight runs on its moon's rim, never a disc in the sky", () => {
