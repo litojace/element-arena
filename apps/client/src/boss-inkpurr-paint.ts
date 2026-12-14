@@ -1,5 +1,5 @@
-// @ts-nocheck
 import { INK_TRIMS } from "./boss-inkpurr-trims";
+import { canvas2d } from "./app/canvas2d";
 /**
  * Inkpurr's painters, ported from the approved demo (scratchpad hd-ink):
  * pure canvas drawing (ctx, k) for every piece, in every one of the five
@@ -142,7 +142,6 @@ const smooth = (a: number, b: number, x: number) => {
   const t = clamp((x - a) / (b - a));
   return t * t * (3 - 2 * t);
 };
-const ease = (t: number) => t * t * (3 - 2 * t);
 function rng(seed: number) {
   return () => {
     seed = (seed + 0x6d2b79f5) | 0;
@@ -155,12 +154,9 @@ const norm3 = (x: number, y: number, z: number) => {
   const l = Math.hypot(x, y, z) || 1;
   return { x: x / l, y: y / l, z: z / l };
 };
-const dot3 = (a: Pt3, b: Pt3) => a.x * b.x + a.y * b.y + a.z * b.z;
 const PITCH = 14 * DEG,
   CP = Math.cos(PITCH),
   SP = Math.sin(PITCH);
-/** Key light in camera space (x right, y up, z to camera): warm, top-left, front. */
-const LIGHT = norm3(-0.58, 0.62, 0.52);
 /** The five drawn views. The other three facings are mirrors. */
 const VIEWS = [
   { id: "F", yaw: 0 },
@@ -195,10 +191,6 @@ function norm2(x: number, y: number) {
   const l = Math.hypot(x, y) || 1;
   return { x: x / l, y: y / l };
 }
-const qbez = (a: Pt, b: Pt, c: Pt, t: number) => ({
-  x: (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * b.x + t * t * c.x,
-  y: (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * b.y + t * t * c.y,
-});
 /** Atlas px per rig px of the piece being painted (blur radii and shadows are in canvas px). */
 let PQ = 1;
 /**
@@ -209,7 +201,11 @@ let PQ = 1;
  */
 let SOFT = false;
 const ctx2d = (c: HTMLCanvasElement) =>
-  c.getContext("2d", SOFT ? { willReadFrequently: true } : undefined);
+  canvas2d(
+    c,
+    "the Inkpurr atlas",
+    SOFT ? { willReadFrequently: true } : undefined,
+  );
 // ── paper grain (one small pattern, laid over every painted piece) ──
 const GRAINS: Partial<Record<"cpu" | "gpu", HTMLCanvasElement>> = {};
 function grainCanvas() {
@@ -270,26 +266,6 @@ function surfVisible(V: View, phi: number, y: number) {
   return V.N(norm3(Math.sin(phi), -d, Math.cos(phi))).z > 0.02;
 }
 const yS = (y: number) => -y * CP; // screen y of the axis at height y
-/** Front arc of the ring at height y (the near half, seen from a little above). */
-function frontArc(
-  path: Path2D,
-  y: number,
-  out = 0,
-  from = -Math.PI / 2,
-  to = Math.PI / 2,
-  move = true,
-) {
-  const r = blobR(y) + out,
-    n = 40;
-  for (let i = 0; i <= n; i++) {
-    const a = from + ((to - from) * i) / n;
-    const x = r * Math.sin(a),
-      sy = yS(y) + r * Math.cos(a) * SP;
-    if (i === 0 && move) path.moveTo(x, sy);
-    else path.lineTo(x, sy);
-  }
-  return path;
-}
 /** The blob's outline: the union of every horizontal ring (the same in all views). */
 function silPath() {
   const p = new Path2D();
@@ -322,9 +298,10 @@ function lobePath(p: Path2D, V: View, L: Lobe, grow = 0) {
 }
 const HAS_FILTER = (() => {
   try {
-    const c: CanvasRenderingContext2D = document
-      .createElement("canvas")
-      .getContext("2d");
+    const c = canvas2d(
+      document.createElement("canvas"),
+      "the canvas filter check",
+    );
     c.filter = "blur(2px)";
     return c.filter === "blur(2px)";
   } catch (e) {

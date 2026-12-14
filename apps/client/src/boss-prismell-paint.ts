@@ -1,4 +1,3 @@
-// @ts-nocheck -- canvas painters, checked by eye (the face sheet) and by tests/unit/boss-prismell*.test.ts
 /**
  * Prismell, the prism-shelled snail (Prismatail's raid), drawn in code: the
  * part painters `(ctx, k)` for its five drawn views and the atlas they are
@@ -246,7 +245,6 @@ export const HEAD_Y = -78;
 export const yS = (y: number) => -y * CP;
 
 // ════════════════════════ painting helpers ════════════════════════
-let PQ = 1;
 /** Convex hull (monotone chain) of 2D points. */
 function hull(pts: Pt[]): Pt[] {
   const p = [...pts].sort((a, b) => a.x - b.x || a.y - b.y);
@@ -1726,7 +1724,6 @@ export function buildPrismellAtlas() {
     c.height = it.h;
     const g = c.getContext("2d", CPU);
     if (!g || !page) continue;
-    PQ = s.q;
     g.save();
     g.translate(PAD - s.box[0] * s.q, PAD - s.box[1] * s.q);
     g.scale(s.q, s.q);
