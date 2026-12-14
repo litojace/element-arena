@@ -42,6 +42,13 @@ const FIGHT_MS = 12_000;
 /** The Spire: a floor, the stairs, the cards and some of the next floor. */
 const CLIMB_MS = 24_000;
 const SKINS = LOOK_ITEMS.filter((i) => i.slot === "skin").map((i) => i.id);
+/**
+ * MNL_LEGEND=<collection> (e.g. hon-viet): every fighter also wears its
+ * Legendary of that collection, so a Legendary's own effects in a fight are
+ * held to the same rule (docs/skins/legendary-fx-proposal). None by
+ * default.
+ */
+const LEGEND = process.env.MNL_LEGEND ?? null;
 const PETS = [0, 13, 27, 44].map((i) => ({
   species: PET_SKINS[i].species,
   skin: PET_SKINS[i].id,
@@ -113,7 +120,7 @@ type Mode = "ffa" | "duel" | "teams" | "raid" | "spire" | "practice";
  */
 async function openMatch(page: Page, mode: Mode) {
   await page.evaluate(
-    async ({ mode, skins, pets }) => {
+    async ({ mode, skins, pets, legend }) => {
       const w = window as any;
       const m = await import("/rooms.ts");
       let a: any;
@@ -149,7 +156,9 @@ async function openMatch(page: Page, mode: Mode) {
         a.add(i ? `p${i + 1}` : "me", `Player ${i + 1}`, c),
       );
       a.players.forEach((p: any, i: number) => {
-        p.championLooks = {};
+        p.championLooks = legend
+          ? { [p.character]: { skin: `${p.character}-${legend}`, stage: 3 } }
+          : {};
         p.raidLook = { skin: skins[(i * 2 + 1) % skins.length] };
         p.pet = pets[i % pets.length];
       });
@@ -161,7 +170,7 @@ async function openMatch(page: Page, mode: Mode) {
       w.__pack = () => m.packSnapshot(a.snapshot());
       w.__snap = w.__pack();
     },
-    { mode, skins: SKINS, pets: PETS },
+    { mode, skins: SKINS, pets: PETS, legend: LEGEND },
   );
   await openPlayPanel(page);
   if (mode === "practice") await startPractice(page);

@@ -31,6 +31,8 @@ const STAGE = Number(process.env.STAGE) || 3;
 /** The skill cast at 3.3 s (0-based; Astrabun's Skill 1 is a blink that
  * leaves the zoomed box, so its clips cast Skill 2). */
 const SKILL = Number(process.env.SKILL) || 0;
+/** The court (an ArenaId, e.g. neon-rooftop); a random one otherwise. */
+const COURT = process.env.COURT ?? null;
 const FPS = 30;
 const VIEW = {
   width: Number(process.env.WIDTH) || 844,
@@ -81,7 +83,7 @@ for (const look of LOOKS)
     await createRoom(page);
     await pushUntilBattle(page);
     await page.evaluate(
-      async ({ champion, look, stage }) => {
+      async ({ champion, look, stage, court }) => {
         const w = window as any;
         const m = await import("/rooms.ts");
         const a = new m.Arena("PVP123", "duel");
@@ -94,6 +96,10 @@ for (const look of LOOKS)
         const [dummy, me] = a.players;
         if (look !== champion)
           me.championLooks = { [champion]: { skin: look, stage } };
+        if (court) {
+          a.rotateArenas = false;
+          a.arenaId = court;
+        }
         a.start();
         a.phase = "playing";
         a.deadline = a.time + 185;
@@ -137,7 +143,7 @@ for (const look of LOOKS)
         };
         w.__ult = m.ULT_SLOT;
       },
-      { champion, look, stage: STAGE },
+      { champion, look, stage: STAGE, court: COURT },
     );
     for (let i = 0; i < 40; i++) {
       await page.evaluate(() => (window as any).__tick());
