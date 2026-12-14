@@ -5,11 +5,16 @@ t hình cover cho tiktok luôn nha"). Three to pick from, in `docs/tiktok/`,
 1080 × 1920 JPEG. Nothing here is posted: posting on TikTok, or anywhere,
 waits for the owner.
 
-| File                                | Shows                                                                                                                   | Words                                   |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| `docs/tiktok/1-game-intro.jpg`      | the wordmark with its ribbon; Pyranda, Lumoth, Shadopus and Halcyra big, in front of their real free-for-all (softened) | Cute creatures. / Zero chill.           |
-| `docs/tiktok/2-ultimate-moment.jpg` | Pyranda's Chestnut Storm landing on Lumoth in a real free-for-all, full bleed, Pyranda big in front                     | Wait for the ult. / Chef's kiss.        |
-| `docs/tiktok/3-mythical-skin.jpg`   | the Mythical Storm Revenant (Voltkit) at Stage III, big, in a cream spotlight                                           | Storm Revenant / Main character energy. |
+**Chosen: cover 3, Storm Revenant** (`docs/tiktok/3-mythical-skin.jpg`;
+the owner's pick, 14 Dec 2026, through LEAD, of the version at commit
+2d4c71b). Covers 1 and 2 stay here, with the generator, for later videos.
+It is not posted yet: that waits for the owner's go.
+
+| File                                       | Shows                                                                                                                   | Words                                   |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| `docs/tiktok/1-game-intro.jpg`             | the wordmark with its ribbon; Pyranda, Lumoth, Shadopus and Halcyra big, in front of their real free-for-all (softened) | Cute creatures. / Zero chill.           |
+| `docs/tiktok/2-ultimate-moment.jpg`        | Pyranda's Chestnut Storm landing on Lumoth in a real free-for-all, full bleed, Pyranda big in front                     | Wait for the ult. / Chef's kiss.        |
+| `docs/tiktok/3-mythical-skin.jpg` (chosen) | the Mythical Storm Revenant (Voltkit) at Stage III, big, in a cream spotlight                                           | Storm Revenant / Main character energy. |
 
 The second version (LEAD's review, 14 Dec): the first had small framed
 screenshots and an empty bottom third, and cover 2 came from a training
