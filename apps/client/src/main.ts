@@ -14,7 +14,6 @@ import { AnnouncementBanner } from "./announcements";
 import { moveTo, newAddress } from "./domain-move";
 import "./server-clock";
 import { PvpSpectator } from "./pvp-spectator";
-import { predictFighter, stepRaidCarry } from "./predict-fighter";
 import { startPingBadge } from "./ping-badge";
 import "./target-lock";
 import "./cast-prediction";
@@ -36,11 +35,10 @@ import { worldLoader, type World } from "./hub-worlds";
 import { type HubScene } from "./hub-scene";
 import "./plaza/plaza-outfit";
 import "./hub-cover";
-import { isRaider } from "../../../packages/shared/src/raid";
 import { raidPing } from "./raid-words";
 import { dreamRuneKey } from "./somnara-controls";
 import "./battle-music";
-import { closeOnOutsideTap, setDialogContent } from "./dialog";
+import { closeOnOutsideTap } from "./dialog";
 import "./menu-shell";
 import { identityOf, looksOf, skinOf, syncMenuCosmetic } from "./app/identity";
 import { isFfa, isTeams, teamName, teamOf, teamTakesRound } from "./room/teams";
@@ -50,7 +48,6 @@ import {
   accountsUI,
   setAccountsUI,
   connected,
-  local,
   myId,
   screen,
   selected,
@@ -65,7 +62,6 @@ import {
   setState,
   state,
   nextLockAttempt,
-  raidCarryNow,
   setEventId,
   setOwedSteps,
   setSavingRoomPick,
@@ -100,7 +96,6 @@ import {
   setUsingPad,
   practiceEx,
 } from "./battle/battle-state";
-import { arenaClock } from "./battle/scene-draw";
 import { bindArenaScene, scene } from "./battle/arena-scene";
 import {
   acceptParty,
@@ -147,7 +142,7 @@ import {
   type HelpTopicId,
 } from "./how-to-play";
 import "./hub-tour";
-import { buttonIcon, iconLabel, menuIcon } from "./menu-icons";
+import { menuIcon } from "./menu-icons";
 import { LobbySelection } from "./lobby-selection";
 import { setupBattleDock } from "./battle-dock";
 import "./fighter-prepaint";
@@ -176,21 +171,14 @@ import { afterPhaser, kit } from "./phaser-runtime";
 import { io } from "socket.io-client";
 import {
   CHARACTERS,
-  OBSTACLES,
   MUTATORS,
   MUTATOR_RULES,
   roundsNeeded,
-  wallsAt,
-  layoutOf,
   ABILITY_IDS,
-  useObstacles,
-  useSpeedScale,
   MetaCache,
   type SnapshotMeta,
   type AbilityKind,
   type CharacterId,
-  type Fighter,
-  type Input,
   type Reply,
 } from "../../../packages/shared/src/index";
 import { AudioManager } from "./audio";
@@ -208,11 +196,7 @@ import {
   keptSession,
   remembersSession,
 } from "./accounts";
-import {
-  curtainCovers,
-  waitForServer,
-  onServerStartupRetry,
-} from "./server-connection";
+import { waitForServer, onServerStartupRetry } from "./server-connection";
 import {
   curtainWaitsForMusic,
   startStartupCurtain,
@@ -259,9 +243,8 @@ import {
   reducedMotionQuery,
 } from "./reduced-motion";
 import { captureInvite } from "./invite";
-import { lockScrollWhileOpen, setScrollLock } from "./scroll-lock";
+import { lockScrollWhileOpen } from "./scroll-lock";
 import { watchMenuMotion } from "./menu-motion";
-import { masteryTier } from "../../../packages/shared/src/accounts";
 import "./result-rewards";
 import "./ui/components";
 import {
@@ -270,12 +253,10 @@ import {
   inviteDeclinedSchema,
   partyKickedSchema,
 } from "../../../packages/shared/src/accounts";
-import { masteryMatches } from "./fighter-selection";
 import "./share-card";
 import "./plaza/plaza-screen";
 import "./plaza/plaza.css";
 import "../../../packages/shared/src/spire";
-import { spireCourtWalls } from "../../../packages/shared/src/spire-court";
 import "./spire-nudge";
 import "./rite-icons";
 import { ConnectionWatch } from "./connection-loss";
@@ -308,7 +289,6 @@ import "./practice-meter";
 import "./practice-panel";
 import "./ui/phone-fit.css";
 import "./settings-screen.css";
-import { fighterPickerMarkup } from "./fighter-picker";
 import "./result-extras.css";
 import "./screens/friends-view";
 import "./party-sheet";
@@ -457,6 +437,14 @@ import {
   nameplateSize,
   scheduleBattleLayout,
 } from "./battle/hud-layout";
+import { $, escape } from "./app/dom";
+import { toast } from "./app/toast";
+import { bindRequest, request } from "./net/request";
+import { predict, prepareBattlePrediction } from "./battle/prediction";
+import { syncFlair, syncStreak } from "./results/streak-flair";
+import { dialog } from "./app/dialog";
+import { showFighterPicker } from "./results/fighter-picker";
+import { leaveButton } from "./settings/leave-button";
 // On the game's old address: go to the new one, signed in (domain-move.ts).
 // This runs first, before anything reads the address (an invite's ?room=)
 // or the account loads, so the page leaves with all of it untouched.
@@ -611,6 +599,10 @@ const socket = io(import.meta.env.VITE_SERVER_URL || undefined, {
   autoConnect: false,
   auth: socketAuth(null),
 });
+// Asking the server (net/request.ts) needs the socket: handed over at once.
+const requestDeps = { socket };
+export type RequestDeps = typeof requestDeps;
+bindRequest(requestDeps);
 // The iPhone app behind the App Store ("A new version is out", with
 // Update), or behind the server with nothing newer to install yet ("An
 // update is on its way"): once, in the Lobby or the Plaza (app-outdated.ts).
@@ -840,16 +832,6 @@ noteReducedMotion(reducedMotionChoice());
 reducedMotionQuery.addEventListener("change", () => {
   noteReducedMotion(reducedMotionChoice());
 });
-const $ = <T extends HTMLElement>(id: string) =>
-  document.getElementById(id) as T;
-const escape = (s: string) =>
-  s.replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ]!,
-  );
 document.querySelector("#app")!.innerHTML =
   `<header class="topbar"><nav class="hub-scenes" id="hub-scenes" role="group" aria-label="${t("hub.scenes.aria")}" hidden></nav><a class="brand" href="#"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="element-crest" x2="0" y2="1"><stop stop-color="#fff1a3"/><stop offset="1" stop-color="#d9a340"/></linearGradient></defs><path fill="url(#element-crest)" fill-rule="evenodd" d="M32 2 42 21 62 32 43 43 32 62 21 43 2 32 21 21Zm0 14L16 32l16 16 16-16Z"/></svg></span> ELEMENT<span>ARENA</span></a><div class="top-links"><div id="account-nav" class="account-nav"></div><button type="button" class="quiet home-settings" id="home-settings" aria-label="${t("settings.title")}" title="${t("settings.title")}">${menuIcon("settings")}</button></div></header><main><section id="menu"></section><section id="battle" hidden>${stadiumCrowd()}<div id="practice-controls" class="practice-controls" hidden></div><div id="hud" class="hud"></div><div class="arena-stage"><div class="arena-frame"><div id="game"></div><div id="arena-overlay"></div><div id="spectate" class="spectate-banner" role="status" hidden></div><span class="map-label">ELEMENTAL COLISEUM <span>01 / CHAMPIONS COURT</span></span></div></div><div id="mobile-controls"></div><div id="abilities" class="ability-bar"></div><div class="battle-footer"><span id="control-hints"></span><span id="network">AUTHORITATIVE ONLINE MATCH</span><button class="quiet" id="battle-menu" aria-label="${t("match.menu.aria")}" title="${t("match.menu.title")}">${menuIcon("settings")}</button></div></section></main><div id="toast" role="status"></div><dialog id="dialog"></dialog>`;
 const battleHudSize = new ResizeObserver(scheduleBattleLayout);
@@ -897,96 +879,6 @@ document.addEventListener("pointerdown", (event) => {
     if (!button.closest(".touch-buttons")) audio.cue("ui");
   }
 });
-/**
- * A toast said while the startup curtain still covers the game waits for it
- * to go: the curtain sits over the toast, and the toast's 4.5 s ran out under
- * it on a slow start, so a waiting friend request was never seen (main's
- * full run, 21 Nov 2026). Only the latest one waits.
- */
-let toastTimer = 0;
-let toastWaiting = "";
-let toastWaitingKind: "ok" | "warn" | "error" | undefined;
-let toastWait = 0;
-/**
- * How serious a toast is (owner, 27 Nov 2026: colour by how dangerous or
- * important it is). Poster gives each its own edge and mark, a tick or a
- * warning sign, so the colour never carries the meaning alone
- * (themes/poster/severity.css). None: a plain note.
- */
-type ToastKind = "ok" | "warn" | "error";
-function toast(message: string, kind?: ToastKind) {
-  // Often the server's own words (a reply's error): in the player's language.
-  message = serverText(message);
-  if (curtainCovers()) {
-    toastWaiting = message;
-    toastWaitingKind = kind;
-    if (!toastWait)
-      toastWait = window.setInterval(() => {
-        if (curtainCovers()) return;
-        clearInterval(toastWait);
-        toastWait = 0;
-        toast(toastWaiting, toastWaitingKind);
-      }, 100);
-    return;
-  }
-  if (kind) $("toast").dataset.kind = kind;
-  else delete $("toast").dataset.kind;
-  $("toast").textContent = message;
-  $("toast").classList.add("show");
-  // In a desktop fight the toast sits in the footer row: its notes step
-  // aside (ui/components.css).
-  const footer = document.querySelector(".battle-footer");
-  footer?.classList.add("has-toast");
-  // A newer toast keeps its whole time (an older one's timer hid it early).
-  clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => {
-    $("toast").classList.remove("show");
-    footer?.classList.remove("has-toast");
-  }, 4500);
-}
-/** Ask the server; `quiet`: a background read that never shows a toast. */
-function request(
-  event: string,
-  data: unknown = {},
-  quiet = false,
-): Promise<Reply> {
-  if (!socket.connected) return Promise.resolve({ ok: false });
-  const connectionId = socket.id;
-  return new Promise((resolve) =>
-    socket
-      .timeout(5000)
-      .emit(event, data, (error: Error | null, reply: Reply) => {
-        // Auth switches and genuine reconnects invalidate old requests. Do not
-        // report their cancelled acknowledgements as a server failure.
-        if (!socket.connected || socket.id !== connectionId)
-          return resolve({ ok: false });
-        if (error) {
-          if (!quiet) toast(t("hub.toast.noResponse"), "error");
-          resolve({ ok: false });
-        } else {
-          if (!reply.ok && reply.error && !quiet) toast(reply.error, "error");
-          resolve(reply);
-        }
-      }),
-  );
-}
-function prepareBattlePrediction() {
-  if (!state) return;
-  // Walls for prediction (the Shifting Ruins block comes and goes) and the floor.
-  const court = state.raid
-    ? (spireCourtWalls(state.raid.spire) ??
-      (state.arena === "lagoon" ||
-      state.arena === "lantern-yard" ||
-      state.arena === "cloud-deck" ||
-      state.arena === "sun-atrium" ||
-      state.arena === "sky-terrace" ||
-      state.arena === "conductor-ring"
-        ? []
-        : OBSTACLES.filter((_, i) => !state!.raid!.pillars[i]?.broken)))
-    : wallsAt(layoutOf(state), arenaClock());
-  useObstacles(court);
-  useSpeedScale(state.mutators?.includes("speed") ? MUTATOR_RULES.speed : 1);
-}
 function identity(reply: Reply) {
   if (!reply.ok) return;
   lobbySelection.reset();
@@ -1701,85 +1593,7 @@ afterPhaser(() => {
   kit.syncBossPrepaint(state);
   if (state.phase !== "lobby") renderBattle();
 });
-/** Your win streak's flame on your name (BOUNTY): asked once a room, the
- *  server reads it from the database. */
-let streakSent = "";
-function syncStreak() {
-  const key = state?.code ?? "";
-  if (!key || streakSent === key) return;
-  streakSent = key;
-  void request("streak", {});
-}
-/** Wear your best mastery tier for the fighter you've picked (lobby only). */
-let flairSent = "";
-function syncFlair(me: Fighter) {
-  const tier = masteryTier(masteryMatches(me.character))?.name ?? null;
-  const key = `${state?.code}:${me.character}:${tier}`;
-  if ((me.flair ?? null) === tier || flairSent === key) return;
-  flairSent = key;
-  void request("flair", { tier });
-}
-function predict(p: Fighter, input: Input, time: number) {
-  const run = p === local ? stepRaidCarry(p, raidCarryNow, input, time) : input;
-  predictFighter(p, run, time, !!state?.raid);
-}
 
-function dialog(html: string) {
-  setMenuOpen(true);
-  // Pin the page before showModal moves focus, rather than after its mutation.
-  setScrollLock(true);
-  setDialogContent($<HTMLDialogElement>("dialog"), html);
-  // Switching screens inside an open dialog (Settings → Controls) keeps it open.
-  if (!$<HTMLDialogElement>("dialog").open)
-    $<HTMLDialogElement>("dialog").showModal();
-  $("close-dialog").onclick = () => {
-    $<HTMLDialogElement>("dialog").close();
-    setSettingsOpen(false);
-    setMenuOpen(false);
-  };
-}
-/** Result screen → Change fighter: a pick is the rematch, with that fighter. */
-function showFighterPicker() {
-  const me = state?.players.find((p) => p.id === myId);
-  if (!me) return;
-  dialog(fighterPickerMarkup(me.character));
-  for (const b of Array.from(
-    document.querySelectorAll<HTMLButtonElement>("#dialog [data-fp-pick]"),
-  ))
-    b.onclick = async () => {
-      const id = b.dataset.fpPick as CharacterId;
-      $<HTMLDialogElement>("dialog").close();
-      setMenuOpen(false);
-      const reply = await request("rematch", { character: id });
-      if (!reply.ok)
-        return toast(reply.error ?? t("hub.toast.tryAgain"), "error");
-      // It is your fighter from now on, in the Lobby too.
-      setSelected(id);
-      rememberHomeFighter(id);
-    };
-}
-/**
- * The Settings leave button. Outlined red normally; bolder, with what it
- * costs, while a match is actually under way.
- */
-function leaveButton() {
-  if (state?.practice) return "";
-  const live =
-    !!state &&
-    !state.practice &&
-    ["briefing", "countdown", "playing", "intermission", "paused"].includes(
-      state.phase,
-    );
-  if (!live)
-    return `<button id="exit-room" class="secondary btn-secondary leave-button">${iconLabel("leave", t("settings.leave.room"))}</button>`;
-  if (state!.raid) {
-    const others = state!.players.filter(
-      (p) => isRaider(p) && !p.out && p.id !== myId,
-    ).length;
-    return `<button id="exit-room" class="secondary btn-secondary leave-button is-costly"><span>${buttonIcon("leave")}${t("settings.leave.raid")}</span><small>${others ? t("settings.leave.raidTeam") : t("settings.leave.raidEnds")}</small></button>`;
-  }
-  return `<button id="exit-room" class="secondary btn-secondary leave-button is-costly"><span>${buttonIcon("leave")}${t("settings.leave.match")}</span><small>${t("settings.leave.matchCost")}</small></button>`;
-}
 /** The server's state, for Settings → About (there only while it's off). */
 const connection = { text: t("hub.connection.connecting"), online: false };
 /**
