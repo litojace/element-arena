@@ -54,4 +54,6 @@ layer, moved by the rig, and Sky Paladin's wings sit by depth.
 `tests/unit/pet-shell-mount.test.ts`: the turret and its pole stand on the
 centre scute in every view.
 
+In a fight, all nine, 8 frames: [strip](legendary/fight.webp), [zoomed](legendary/fight-zoom.webp) (Moon Tide, Abyssal Emperor, Sky Paladin, Spring Festival): their pieces read at fight size, and the fight's own particles (pet-follow.ts) stay round their feet and shells, off their faces.
+
 Pictures: [Ancient Grove, Inferno Mane and Dragonling in five views](legendary/views-part3.webp) and [front, side and back zoomed](legendary/views-part3-zoom.webp); [Moon Tide, Abyssal Emperor and Sunflower Sovereign in five views](legendary/views-part2.webp); [Spring Festival, Sky Paladin and Golden Fortress in five views](legendary/views-2x.webp); [the three helmed Quillpups (Sky Paladin, Little Knight, Frost Knight)](legendary/helms.webp): under a helm a Quillpup's spiky hairline is hidden (pet-bodies.ts `quillCap`), so the helm meets its fur with a smooth edge.
