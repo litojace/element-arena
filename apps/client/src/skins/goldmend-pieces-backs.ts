@@ -23,11 +23,38 @@ import {
  * Pangrove's scales and tail, Mossloth's moss garden (goldmend-pieces.ts).
  */
 /**
+ * From the front a back piece hides behind the body and the head, all but a
+ * rim (lead's review of pass 1b): a fan of feathers each side, rising past
+ * the shoulders from behind the body, shows the piece is there.
+ */
+function frontFans(k: Place["k"], grown: boolean, fills: string[]) {
+  if (k.side || k.back) return "";
+  let out = "";
+  const n = grown ? 5 : 4,
+    len = grown ? 38 : 32;
+  for (const s of [-1, 1])
+    for (let i = n - 1; i >= 0; i--) {
+      const t = i / (n - 1);
+      // Out past the shoulder, under the head: from a little up to well down.
+      const a = s > 0 ? -0.45 + t * 1.0 : Math.PI + 0.45 - t * 1.0;
+      out += feather(
+        k.C + s * (k.W - 3),
+        k.T + 8,
+        a,
+        len * (1 - 0.2 * t),
+        12,
+        fills[i % fills.length],
+      );
+    }
+  return out;
+}
+
+/**
  * Terradon's shell remade as a golden dome sculpted of overlapping
  * feathers: a ruff of feather tips round its edge, a raised gold rim, a
  * crest of feathers standing along its top, a gold-mended crack.
  */
-export function featherShell({ box: b, id, grown }: Place) {
+export function featherShell({ box: b, k, id, grown }: Place) {
   const cx = (b.x0 + b.x1) / 2,
     cy = (b.y0 + b.y1) / 2,
     rx = ((b.x1 - b.x0) / 2) * 1.02,
@@ -61,6 +88,7 @@ export function featherShell({ box: b, id, grown }: Place) {
     );
   }
   return (
+    frontFans(k, grown, [GLAZE.gilt, GLAZE.white]) +
     ruff +
     crest +
     path(dome, DEEP) +
@@ -221,7 +249,7 @@ function bloom(x: number, y: number, r: number) {
 }
 
 /** Mossloth's moss remade as a garden of white-gold blossoms and small feathers rising from its back. */
-export function garden({ box: b, id, grown }: Place) {
+export function garden({ box: b, k, id, grown }: Place) {
   const cx = (b.x0 + b.x1) / 2,
     cy = (b.y0 + b.y1) / 2,
     rx = ((b.x1 - b.x0) / 2) * 0.96,
@@ -255,6 +283,7 @@ export function garden({ box: b, id, grown }: Place) {
       : []),
   ];
   return (
+    frontFans(k, grown, [GLAZE.white, GLAZE.gilt, IVORY]) +
     rising +
     path(mound, IVORY) +
     clipped(

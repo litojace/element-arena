@@ -100,3 +100,16 @@ export const WING_ACCENT: Partial<Record<CharacterId, WingAccent>> = {
 export const FAR_WING_LAYER: Partial<Record<CharacterId, CreaturePart>> = {
   mystowl: "backpiece",
 };
+
+/**
+ * Wings a size smaller where the champion's own head pieces spread wide
+ * (lead's review of pass 2, 14 Dec: at battle size the wings crowded
+ * Tidefin's fronds, Auralynx's ring, Glacelle's horns and flaps, Shadopus's
+ * big head): a share of the set's wing span.
+ */
+export const WING_SIZE: Partial<Record<CharacterId, number>> = {
+  tidefin: 0.85,
+  auralynx: 0.85,
+  glacelle: 0.85,
+  shadopus: 0.85,
+};

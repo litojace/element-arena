@@ -101,6 +101,38 @@ function heartSeal(k: Kit, light: string, hot: string) {
   );
 }
 
+/**
+ * Stage III's gold on the cuirass, so it reads a step up from II (lead's
+ * review of pass 2): a gold yoke across the chest from shoulder to
+ * shoulder, rays from the heart seal in front; from behind, the yoke across
+ * the shoulders.
+ */
+function stageGold(k: Kit, light: string) {
+  const x = k.C + k.side * 5,
+    w = k.side ? k.W * 0.7 : k.W * 0.85,
+    y = k.T + 1;
+  const yoke = `M${r1(x - w)} ${r1(y)}Q${r1(x)} ${r1(y + 16)} ${r1(x + w)} ${r1(y)}`;
+  const gold =
+    k.line(yoke, k.ink, 4) +
+    k.line(yoke, GLAZE.gilt, 2.4) +
+    k.line(yoke, GLAZE.white, 0.6);
+  if (k.back) return gold;
+  const seal = { x, y: k.T + 6 };
+  const rays = [-2, -1, 1, 2]
+    .map((i) => {
+      const a = Math.PI / 2 + i * 0.42;
+      const p = (d: number) =>
+        `${r1(seal.x + Math.cos(a) * d)} ${r1(seal.y + Math.sin(a) * d)}`;
+      return `M${p(7)}L${p(13)}`;
+    })
+    .join("");
+  return (
+    gold +
+    k.lume("pulse", k.line(rays, light, 2.2), 4, light) +
+    k.line(rays, GLAZE.gilt, 1)
+  );
+}
+
 /** The porcelain circlet, worn on the head round its widest band, its gem at the brow. */
 function circlet(k: Kit, light: string, hot: string) {
   const top = skullTop(k),
@@ -221,5 +253,6 @@ export function goldmendStageSvg(
   const k = stageKit(id, dir, head, out);
   const { light, hot } = ELEMENT_LIGHT[look.element];
   if (stage >= 2) out.push(...angelWings(k, light, hot, stage));
+  if (stage >= 3) k.put("body", stageGold(k, light));
   return out;
 }

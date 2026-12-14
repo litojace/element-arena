@@ -5,6 +5,7 @@ import { WING_STYLES, wingStyle, type WingStyle } from "./goldmend-wing-styles";
 import {
   FAR_WING_LAYER,
   WING_ACCENT,
+  WING_SIZE,
   backKind,
   type GoldmendBack,
   type WingAccent,
@@ -38,7 +39,16 @@ const MAX_RUN = 60;
 const LOWER_PAIR_DROP = 13;
 /** A shell's light wings (style E), floating this share of the body's width out. */
 const FLOATING = WING_STYLES.E;
+/** From the front and in profile, how far out a shell's light wings root past the angel root (a share of the body's width). */
 const FLOAT_GAP = 0.6;
+/**
+ * From behind, how far from the middle a shell's light wings root: at the
+ * shell's own edge (lead's review of pass 1b: from behind their roots sat on
+ * the shell), in shares of the body's half-width.
+ */
+const FLOAT_OUT = 1.4;
+/** The lower pair's size at Stage III, a share of the upper's: fuller than it was (0.72), so III reads a step up from II. */
+const LOWER_PAIR_SIZE = 0.84;
 /**
  * A wing hangs from its top edge, as a bird's does from its arm: the edge
  * arches from the shoulder blade up and out to the wing's tip (a quadratic
@@ -229,9 +239,18 @@ export function wingLayout(
   style: WingStyle = wingStyle(),
   back: GoldmendBack = backKind(k.id),
 ): WingPlacement[] {
+  /** The champion's wing size (goldmend-backs.ts WING_SIZE). */
+  const sized = (p: Pose): Pose => ({
+    ...p,
+    span: p.span * (WING_SIZE[k.id] ?? 1),
+  });
   /** The style's pose at this stage: a fledgling's at Stage II, grown after. */
   const aged = (p: Pose) =>
-    stage >= 3 || !style.youngAtII ? style.shape(p) : fledgling(style.shape(p));
+    sized(
+      stage >= 3 || !style.youngAtII
+        ? style.shape(p)
+        : fledgling(style.shape(p)),
+    );
   const mid = (k.T + k.B) / 2;
   const visible = (pls: WingPlacement[]) =>
     pls.filter((pl) => pl.which !== "far");
@@ -250,10 +269,12 @@ export function wingLayout(
     // A shell grows no wings (goldmend-backs.ts): at Stage III a pair of
     // light floats clear behind it, a gap between the shell and their roots.
     return stage >= 3
-      ? visible(layoutOnePair(k, FLOATING.shape)).map((pl) =>
+      ? visible(layoutOnePair(k, (p) => sized(FLOATING.shape(p)))).map((pl) =>
           fitToHead(k, {
             ...pl,
-            x: pl.x + pl.s * (k.W * FLOAT_GAP + 6),
+            x: k.back
+              ? k.C + pl.s * (k.W * FLOAT_OUT + 4)
+              : pl.x + pl.s * (k.W * FLOAT_GAP + 6),
             run: 0,
             scale: pl.scale * 0.8,
             floating: true,
@@ -263,7 +284,7 @@ export function wingLayout(
   const placed = layoutOnePair(k, aged);
   if (style.pairsAt(stage) === 1) return placed;
   // Two pairs: a smaller one under each visible wing, drawn first (under).
-  const lower = lowerOf(placed, 0.72);
+  const lower = lowerOf(placed, LOWER_PAIR_SIZE);
   return [
     ...placed.filter((pl) => pl.which === "far"),
     ...lower,
@@ -405,7 +426,10 @@ function wing(
     return (
       glow +
       body +
-      (st.goldTip ? k.path(cap, GLAZE.gilt, GLAZE.giltDark, 0.7) : "") +
+      // Gold tips on the primaries once grown (Stage III), on every style.
+      (st.goldTip || (lit && primary && !st.light)
+        ? k.path(cap, GLAZE.gilt, GLAZE.giltDark, 0.7)
+        : "") +
       ember +
       mark +
       (p.downy || st.light
