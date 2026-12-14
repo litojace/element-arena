@@ -86,7 +86,7 @@ export function sunStone(
 
 /**
  * Pangrove's olive sprig: a gold stem with three porcelain leaves and two
- * olives, pointing along angle `a` (radians) from (x, y).
+ * olives hanging from it, pointing along angle `a` (radians) from (x, y).
  */
 export function oliveSprig(x: number, y: number, a: number, len: number) {
   const dx = Math.cos(a),
@@ -105,13 +105,24 @@ export function oliveSprig(x: number, y: number, a: number, len: number) {
       0.9,
     );
   };
-  const olive = (t: number, s: number) => {
-    const [ox, oy] = at(t * len, s * len * 0.2)
+  // The olives hang under the stem, on short stalks, at two heights and
+  // two sizes, with a soft sheen down one side (no round highlight: a
+  // matched pair with light dots read as a pair of eyes, lead's review).
+  const down = ny >= 0 ? 1 : -1;
+  const olive = (t: number, drop: number, size: number) => {
+    const [sx, sy] = at(t * len, 0)
       .split(" ")
       .map(Number);
+    const [ox, oy] = at(t * len, down * len * drop)
+      .split(" ")
+      .map(Number);
+    const rx = len * 0.11 * size,
+      ry = len * 0.15 * size;
+    const cy = oy + ry * 0.6;
     return (
-      `<ellipse cx="${r1(ox)}" cy="${r1(oy)}" rx="${r1(len * 0.16)}" ry="${r1(len * 0.19)}" fill="#6f8a35" stroke="${INK}" stroke-width="1"/>` +
-      `<circle cx="${r1(ox - len * 0.04)}" cy="${r1(oy - len * 0.05)}" r="${r1(len * 0.035)}" fill="#ffffff" opacity=".8"/>`
+      path(`M${P(sx, sy)}L${P(ox, oy)}`, "none", GLAZE.giltDark, 1) +
+      `<ellipse cx="${r1(ox)}" cy="${r1(cy)}" rx="${r1(rx)}" ry="${r1(ry)}" fill="#6f8a35" stroke="${INK}" stroke-width="1"/>` +
+      `<path d="M${P(ox - rx * 0.55, cy - ry * 0.5)}Q${P(ox - rx * 0.8, cy)} ${P(ox - rx * 0.45, cy + ry * 0.55)}" fill="none" stroke="#c9d98a" stroke-width="${r1(rx * 0.3)}" stroke-linecap="round" opacity=".55"/>`
     );
   };
   return (
@@ -120,8 +131,8 @@ export function oliveSprig(x: number, y: number, a: number, len: number) {
     leaf(0.15, 1) +
     leaf(0.45, -1) +
     leaf(0.7, 1) +
-    olive(0.35, -1) +
-    olive(0.62, 1)
+    olive(0.32, 0.12, 1.15) +
+    olive(0.66, 0.05, 0.85)
   );
 }
 
