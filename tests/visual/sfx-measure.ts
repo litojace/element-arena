@@ -57,10 +57,11 @@ export interface Cast {
  */
 export async function renderCasts(
   casts: Cast[],
-  noiseData: Float32Array,
   bus: number | null,
   channels = 1,
 ) {
+  // The same noise for every render, so a sound measures alike in any order.
+  const noiseData = seedRandom();
   const { sfxLength } = await import("../../apps/client/src/sfx");
   const seconds =
     LEAD + Math.max(...casts.map((c) => c.at + sfxLength(c.recipe))) + 0.15;

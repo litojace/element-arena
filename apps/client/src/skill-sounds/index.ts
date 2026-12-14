@@ -6,8 +6,11 @@
  */
 import type { CharacterId } from "@arena/shared";
 import type { SfxRecipe } from "../sfx";
+import { AURALYNX } from "./auralynx";
+import { CINDRAKE } from "./cindrake";
 import { GLACELLE } from "./glacelle";
 import { PYRANDA } from "./pyranda";
+import { TIDEFIN } from "./tidefin";
 import { VOLTKIT } from "./voltkit";
 
 /** One champion's sounds: its basic, three skills and ultimate, by ability id. */
@@ -16,6 +19,9 @@ export type SkillSheet = Record<string, SfxRecipe>;
 /** Each champion's sheet. A champion missing here sounds by the shared recipe. */
 export const SKILL_SHEETS: Partial<Record<CharacterId, SkillSheet>> = {
   voltkit: VOLTKIT,
+  cindrake: CINDRAKE,
+  tidefin: TIDEFIN,
+  auralynx: AURALYNX,
   pyranda: PYRANDA,
   glacelle: GLACELLE,
 };

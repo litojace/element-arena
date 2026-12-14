@@ -44,9 +44,8 @@ test("render skill sounds", async ({ page }) => {
       );
       const SLOT_LOUDNESS = m.SLOT_LOUDNESS;
       const { CHARACTERS } = await import(src("packages/shared/src/index.ts"));
-      const noise = m.seedRandom();
       const render = (casts: any[], bus: number | null, channels = 1) =>
-        m.renderCasts(casts, noise, bus, channels);
+        m.renderCasts(casts, bus, channels);
       /** Web Audio nodes a recipe makes when it plays (sfx.ts). */
       const nodesOf = (recipe: any) =>
         1 +

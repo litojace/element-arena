@@ -22,11 +22,10 @@ test("every champion's skill sounds sit at their slot's loudness", async ({
       src("apps/client/src/skill-sounds/index.ts")
     );
     const { skillSound } = await import(src("apps/client/src/sfx-recipes.ts"));
-    const noise = m.seedRandom();
     const out = [];
     for (const [id, recipe] of Object.entries(SKILL_SOUNDS)) {
       const slot = skillSound(id).slot;
-      const { buffer } = await m.renderCasts([{ recipe, at: 0 }], noise, null);
+      const { buffer } = await m.renderCasts([{ recipe, at: 0 }], null);
       out.push({
         id,
         slot,

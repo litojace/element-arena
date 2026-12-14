@@ -96,3 +96,13 @@ export function crack(
     q: 0.7,
   });
 }
+
+/** A bubble: a sine sliding up fast ("bloop"). */
+export function bubble(
+  at: number,
+  hz: number,
+  length: number,
+  level: number,
+): ToneLayer {
+  return tone("sine", hz, hz * 2.2, length, level, { at, attack: 0.003 });
+}
