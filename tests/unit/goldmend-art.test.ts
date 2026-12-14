@@ -270,29 +270,41 @@ describe("Goldmend art", () => {
       },
     );
 
-    // CLAUDE.md: a ring round the head has its far arc behind and its near
-    // arc in front: the far arc under the ears (they rise through it), the
-    // near one on the layer drawn over the whole head.
+    // No part of the head covers any part of a halo (owner, 14 Dec: "vòng
+    // hào quang trên đầu ko được bị bộ phận phần đầu overlay"): both its
+    // arcs are on the layer drawn after every head layer, in every view and
+    // stage, and none of it under the ears.
     it.each(HALOS)(
-      "layers %s's halo: far arc under the ears, near arc over the head",
+      "draws all of %s's halo over every part of the head",
       (id) => {
-        for (const dir of VIEWS) {
-          const { layers } = creatureLayers(id, dir, "normal", {
-            skin: `${id}-goldmend`,
-            stage: 1,
-          });
-          expect(layers.ears, `${id} ${dir} far`).toMatch(
-            // In profile the whole layer is then widened (a wrapper round it).
-            /^(<g transform="[^"]+">)?<g data-goldmend-head="[a-z]+"><g data-halo="far">/,
-          );
-          expect(layers.hat, `${id} ${dir} near`).toContain('data-halo="near"');
-          const o = order(dir, id);
-          for (const part of ["head", "ears", "flame"] as const)
-            expect(
-              o.indexOf("hat"),
-              `${id} ${dir} hat over ${part}`,
-            ).toBeGreaterThan(o.indexOf(part));
-        }
+        const HEAD_LAYERS = [
+          "head",
+          "ears",
+          "earFar",
+          "eyes",
+          "flame",
+        ] as const;
+        for (const dir of VIEWS)
+          for (const stage of [1, 2, 3]) {
+            const { layers } = creatureLayers(id, dir, "normal", {
+              skin: `${id}-goldmend`,
+              stage,
+            });
+            const where = `${id} ${dir} ${stage}`;
+            for (const part of HEAD_LAYERS)
+              expect(layers[part], `${where}: halo on ${part}`).not.toContain(
+                "data-halo",
+              );
+            expect(layers.hat, `${where} far`).toContain('data-halo="far"');
+            expect(layers.hat, `${where} near`).toContain('data-halo="near"');
+            const o = order(dir, id);
+            for (const part of HEAD_LAYERS)
+              if (o.includes(part))
+                expect(
+                  o.indexOf("hat"),
+                  `${where}: hat over ${part}`,
+                ).toBeGreaterThan(o.indexOf(part));
+          }
       },
     );
 

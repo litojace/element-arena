@@ -107,20 +107,23 @@ export function feather(
 
 /**
  * An angel's halo floating over the head, clear of the skull: a tilted gold
- * ring whose far arc (its top on screen) goes under the ears and whose near
- * arc goes over everything, so ears or antennae rising through it pass
- * between them. `gems` draws the champion's mark on the near arc at
- * (x, y). Marked data-halo for the layering test.
+ * ring, all of it on the layer drawn over every part of the head (owner,
+ * 14 Dec: "vòng hào quang trên đầu ko được bị bộ phận phần đầu overlay"), so
+ * no ear, antenna or crest ever covers any of it, in any view or stage.
+ * `gems` draws the champion's mark on its near arc at (x, y). Marked
+ * data-halo for the layering test.
  */
 export function halo(
   { k, light, hot }: HeadCtx,
   gems?: (x: number, y: number) => string,
+  /** The ring's widest half-width, to sit between tall ears (Astrabun's). */
+  maxRx = 24,
 ): Partial<HeadPieces> {
   const top = skullTop(k);
   const [a, b] = headSpan(k, top + 6);
   const cx = layerX(k, (a + b) / 2),
     cy = top - 10,
-    rx = Math.min(24, Math.max(16, (b - a) * 0.75)),
+    rx = Math.min(maxRx, Math.max(Math.min(16, maxRx), (b - a) * 0.75)),
     ry = rx * 0.3;
   const arc = (far: boolean) =>
     `M${r1(cx - rx)} ${r1(cy)}A${r1(rx)} ${r1(ry)} 0 0 ${far ? 1 : 0} ${r1(cx + rx)} ${r1(cy)}`;
@@ -137,7 +140,8 @@ export function halo(
           .join("")
     : gem(k, cx, cy + ry, 2.6, light, hot);
   return {
-    earsUnder: `<g data-halo="far">${ring(arc(true))}</g>`,
-    hat: `<g data-halo="near">${ring(arc(false))}${k.back ? "" : marks}</g>`,
+    hat:
+      `<g data-halo="far">${ring(arc(true))}</g>` +
+      `<g data-halo="near">${ring(arc(false))}${k.back ? "" : marks}</g>`,
   };
 }
