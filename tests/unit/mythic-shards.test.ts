@@ -149,41 +149,45 @@ describe("two Mythicals of one champion in the phone's Mythic Hall", () => {
       /data-fit-fighter="voltkit"[^>]*>[\s\S]*?(?:fit-fighter-mark (is-[a-z]+)|<span>)/,
     )?.[1] ?? null;
 
-  it("lists every Mythical of a champion, in catalog order", () =>
-    withSecond(() =>
-      expect(mythicalsOf("voltkit").map((s) => s.id)).toEqual([
-        VOLT,
-        SECOND.id,
-      ]),
-    ));
+  // The Void Knight, and the Goldmend once it is in the catalog.
+  const today = () => mythicalsOf("voltkit").map((s) => s.id);
+
+  it("lists every Mythical of a champion, in catalog order", () => {
+    expect(today()[0]).toBe(VOLT);
+    const before = today();
+    withSecond(() => expect(today()).toEqual([...before, SECOND.id]));
+  });
 
   it("shows a card and its stages for each", () =>
     withSecond(() => {
       const html = hall(economy());
-      expect(html.match(/class="fit-mythic-one"/g)).toHaveLength(2);
-      expect(html).toContain(`data-ui-item="${VOLT}"`);
-      expect(html).toContain(`data-ui-item="${SECOND.id}"`);
-      expect(html.match(/class="fit-mythic-stages"/g)).toHaveLength(2);
+      const ids = today();
+      expect(html.match(/class="fit-mythic-one"/g)).toHaveLength(ids.length);
+      expect(html.match(/class="fit-mythic-stages"/g)).toHaveLength(ids.length);
+      for (const id of ids) expect(html).toContain(`data-ui-item="${id}"`);
     }));
 
-  it("marks the fighter owned only when both are yours", () =>
+  it("marks the fighter owned only when every one is yours", () =>
     withSecond(() => {
-      expect(voltMark(hall(economy({ owned: [VOLT] })))).toBeNull();
+      const ids = today();
+      const allButLast = ids.slice(0, -1);
+      expect(voltMark(hall(economy({ owned: allButLast })))).toBeNull();
       expect(
         voltMark(
           hall(
-            economy({ owned: [VOLT], shards: { voltkit: MYTHIC_SHARDS.need } }),
+            economy({
+              owned: allButLast,
+              shards: { voltkit: MYTHIC_SHARDS.need },
+            }),
           ),
         ),
       ).toBe("is-ready");
-      expect(voltMark(hall(economy({ owned: [VOLT, SECOND.id] })))).toBe(
-        "is-owned",
-      );
+      expect(voltMark(hall(economy({ owned: ids })))).toBe("is-owned");
     }));
 
-  it("still shows one card where a champion has one Mythical", () => {
-    const html = hall(economy({ owned: [VOLT] }));
-    expect(html.match(/class="fit-mythic-one"/g)).toHaveLength(1);
+  it("marks the fighter owned with all of today's Mythicals, one card each", () => {
+    const html = hall(economy({ owned: today() }));
+    expect(html.match(/class="fit-mythic-one"/g)).toHaveLength(today().length);
     expect(voltMark(html)).toBe("is-owned");
   });
 });

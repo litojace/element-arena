@@ -107,6 +107,19 @@ const economy = async (id = ana) => {
 };
 
 /**
+ * Own every active Mythical of a champion, as granted rows: the Void Knight,
+ * and the Goldmend once it is in the Shop. A champion collects while one of
+ * them is not yours, so "stops collecting" means owning all of them.
+ */
+const ownEveryMythical = async (champion: string, id = ana) => {
+  await db.exec("reset role");
+  await db.query(
+    "insert into public.arena_owned_items(player_id, item_id) select $1, i.id from public.arena_shop_items i where i.kind = 'champion' and i.rarity = 'mythical' and i.champion = $2 and i.active on conflict do nothing",
+    [id, champion],
+  );
+};
+
+/**
  * Golden Hour on or off for this test's transaction only, whatever the clock
  * says. The tests of the usual pay pin it off: on a Friday, Saturday or
  * Sunday evening (Pacific) the real clock is in Golden Hour, a match pays
@@ -302,7 +315,8 @@ it("enough shards unlock the Mythical without coins; short of them it says so", 
   expect(e.owned).toContain(VOLT_MYTHIC);
   expect(e.balance).toBe(before);
   expect(e.shards.voltkit ?? 0).toBe(0);
-  // Owned: that champion collects no more.
+  // All its Mythicals owned: that champion collects no more.
+  await ownEveryMythical("voltkit");
   await record(await raid([raider(ana)]));
   expect(await shards()).toBe(0);
   // Other champions still do.
@@ -352,7 +366,7 @@ it("keeps collecting after one Mythical while the champion has another you don't
   expect(await shards()).toBe(MYTHIC_SHARDS.need);
 });
 
-it("unlocks either Mythical first, each for what one needs, and stops collecting once it owns both", async () => {
+it("unlocks either Mythical first, each for what one needs, and stops collecting once it owns them all", async () => {
   await secondMythic();
   await unlock("voltkit-second-test");
   await unlock(VOLT_MYTHIC);
@@ -372,6 +386,7 @@ it("unlocks either Mythical first, each for what one needs, and stops collecting
     { ref: "voltkit-second-test", amount: -MYTHIC_SHARDS.need },
     { ref: VOLT_MYTHIC, amount: -MYTHIC_SHARDS.need },
   ]);
+  await ownEveryMythical("voltkit");
   await record(await raid([raider(ana)]));
   expect(await shards()).toBe(0);
 });
@@ -452,7 +467,7 @@ it("a tester unlocking both free gets the title too, on the record", async () =>
 it("a Mythical taken out of the Shop doesn't keep its champion collecting", async () => {
   await secondMythic();
   await db.exec(
-    "reset role;update public.arena_shop_items set active=false where id='voltkit-second-test'",
+    `reset role;update public.arena_shop_items set active=false where kind='champion' and rarity='mythical' and champion='voltkit' and id<>'${VOLT_MYTHIC}'`,
   );
   await unlock(VOLT_MYTHIC);
   await record(await raid([raider(ana)]));

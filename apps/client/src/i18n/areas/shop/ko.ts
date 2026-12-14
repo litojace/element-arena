@@ -49,7 +49,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.garden": "정원",
   "shop.collection.arcade": "아케이드",
   "shop.collection.void": "공허의 기사",
-  "shop.collection.goldmend": "금빛 수선",
+  "shop.collection.goldmend": "골드멘드",
   "shop.collection.cyber": "사이버 메카",
   "shop.collection.candy": "캔디",
   "shop.collection.galaxy": "갤럭시",

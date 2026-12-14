@@ -833,34 +833,6 @@ export const ALMA_MEXICANA_SKINS: ChampionSkin[] = (
     "A beloved figure of Mexican heritage in full costume with props from its story, glowing embroidery and papel picado, a marigold landing and a papel-picado victory",
 }));
 
-/**
- * Goldmend (Mythical): every champion's second Mythical, mended porcelain
- * and gold, with wings at Stage II and a halo at Stage III
- * (docs/goldmend/PROPOSAL.md; names approved by the owner, 12 Dec 2026).
- * It unlocks with Void Shards like the Void Knight (MYTHIC_SHARDS), and
- * owning both of one champion earns the title Twice Mythic (migration
- * 20261214120000). Its skins join CHAMPION_SKINS as each art batch lands.
- */
-export const GOLDMEND_NAMES = {
-  voltkit: "Thunderglaze",
-  cindrake: "Kilnheart",
-  tidefin: "Celadon Tide",
-  auralynx: "Prism Reliquary",
-  lumoth: "Lumen Relic",
-  mystowl: "Oracle Porcelain",
-  terradon: "Mended Mountain",
-  duskveil: "Crescent Vessel",
-  coilemur: "Arcglaze",
-  pyranda: "Emberkiln",
-  glacelle: "Frostglaze",
-  halcyra: "Halo Herald",
-  sunbara: "Dawnglaze",
-  astrabun: "Starlit Relic",
-  wombolder: "Bedrock Relic",
-  shadopus: "Inkglaze",
-  pangrove: "Bloomglaze",
-  mossloth: "Lotus Relic",
-} as const satisfies Record<CharacterId, string>;
 /** The title for owning both Mythicals of one champion (migration 20261214120000). */
 export const TWICE_MYTHIC_TITLE = "Twice Mythic";
 

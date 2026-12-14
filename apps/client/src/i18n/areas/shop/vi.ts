@@ -49,7 +49,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.garden": "Khu Vườn",
   "shop.collection.arcade": "Arcade",
   "shop.collection.void": "Hiệp Sĩ Hư Không",
-  "shop.collection.goldmend": "Vá Vàng",
+  "shop.collection.goldmend": "Hàn Vàng",
   "shop.collection.cyber": "Chiến Giáp Cyber",
   "shop.collection.candy": "Kẹo Ngọt",
   "shop.collection.galaxy": "Ngân Hà",
