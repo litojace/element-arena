@@ -1,4 +1,3 @@
-// @ts-nocheck -- ported art code: canvas painters, checked by eye and by tests/unit/boss-cragmuff.test.ts
 /**
  * Cragmuff, the crystal-horned mountain ram (Grumblecrag's raid), drawn in
  * code: the part painters `(ctx, k)` for its five drawn views, and the atlas
@@ -10,6 +9,7 @@
  * origin = the floor under the middle of its body. The three other facings
  * are mirrors of the five drawn views.
  */
+import { canvas2d } from "./app/canvas2d";
 /** A point or direction in body space (or a screen point with depth). */
 type Vec3 = { x: number; y: number; z: number };
 /** A 2D point (screen or rig px). */
@@ -89,12 +89,6 @@ interface SeedKey {
 interface RockKey extends SeedKey {
   s?: number;
   amber?: boolean;
-}
-interface ShardKey {
-  s?: number;
-}
-interface CrackKey extends SeedKey {
-  hot?: boolean;
 }
 /** Every field any painter reads (a piece's `k`). */
 interface PieceKey {
@@ -187,7 +181,6 @@ const smooth = (a: number, b: number, x: number) => {
   const t = clamp((x - a) / (b - a));
   return t * t * (3 - 2 * t);
 };
-const ease = (t: number) => t * t * (3 - 2 * t);
 function rng(seed: number) {
   return () => {
     seed = (seed + 0x6d2b79f5) | 0;
@@ -200,7 +193,6 @@ const norm3 = (x: number, y: number, z: number) => {
   const l = Math.hypot(x, y, z) || 1;
   return { x: x / l, y: y / l, z: z / l };
 };
-const dot3 = (a: Vec3, b: Vec3) => a.x * b.x + a.y * b.y + a.z * b.z;
 const PITCH = 14 * DEG,
   CP = Math.cos(PITCH),
   SP = Math.sin(PITCH);
@@ -343,17 +335,13 @@ function norm2(x: number, y: number) {
   const l = Math.hypot(x, y) || 1;
   return { x: x / l, y: y / l };
 }
-const qbez = (a: Pt, b: Pt, c: Pt, t: number) => ({
-  x: (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * b.x + t * t * c.x,
-  y: (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * b.y + t * t * c.y,
-});
 // ── paper grain (one small pattern, laid over every painted piece) ──
 let GRAIN: HTMLCanvasElement | null = null;
 function grainCanvas() {
   if (GRAIN) return GRAIN;
   const c = document.createElement("canvas");
   c.width = c.height = 96;
-  const g = c.getContext("2d", { willReadFrequently: true }),
+  const g = canvas2d(c, "the Cragmuff grain", { willReadFrequently: true }),
     r = rng(77);
   for (let i = 0; i < 520; i++) {
     const v = r();
@@ -386,10 +374,7 @@ function grainCanvas() {
 // into atlas pages. At runtime a piece is one drawImage.
 let ATLAS: Atlas = { pages: [], pieces: {}, stats: { pieces: 0, px: 0 } };
 const PAGE_W = 2048;
-let packX = 0,
-  packY = 0,
-  shelfH = 0,
-  curPage: HTMLCanvasElement | null = null,
+let curPage: HTMLCanvasElement | null = null,
   curCtx: CanvasRenderingContext2D | null = null;
 let pageBuf: { c: HTMLCanvasElement; used: number }[] = [];
 const PENDING: PendingPiece[] = [];
@@ -397,9 +382,10 @@ function newPage() {
   curPage = document.createElement("canvas");
   curPage.width = PAGE_W;
   curPage.height = 2048;
-  curCtx = curPage.getContext("2d", { willReadFrequently: true });
+  curCtx = canvas2d(curPage, "a Cragmuff atlas page", {
+    willReadFrequently: true,
+  });
   pageBuf.push({ c: curPage, used: 0 });
-  packX = packY = shelfH = 0;
 }
 /** Paint one piece. box = [x0, y0, x1, y1] in rig px (generous); q = atlas px per rig px. */
 function piece(
@@ -417,7 +403,7 @@ function piece(
   c.height = h;
   // CPU canvases: every piece is read back below to trim it, and their blurs
   // cost a fraction of the GPU path where the GPU is emulated
-  const g = c.getContext("2d", { willReadFrequently: true });
+  const g = canvas2d(c, "a Cragmuff piece", { willReadFrequently: true });
   PQ = q;
   g.translate(pad - box[0] * q, pad - box[1] * q);
   g.scale(q, q);
@@ -431,7 +417,9 @@ function piece(
     const d = document.createElement("canvas");
     d.width = w;
     d.height = h;
-    const dg = d.getContext("2d", { willReadFrequently: true });
+    const dg = canvas2d(d, "a Cragmuff piece's outline", {
+      willReadFrequently: true,
+    });
     dg.shadowColor = opt.lineColor || "rgba(74,18,6,0.95)";
     dg.shadowBlur = (opt.line || 1.6) * q;
     dg.drawImage(c, 0, 0);
@@ -447,9 +435,9 @@ function piece(
     src = d;
   }
   // trim
-  const data = src
-    .getContext("2d", { willReadFrequently: true })
-    .getImageData(0, 0, w, h).data;
+  const data = canvas2d(src, "a Cragmuff piece to trim", {
+    willReadFrequently: true,
+  }).getImageData(0, 0, w, h).data;
   let x0 = w,
     y0 = h,
     x1 = -1,
@@ -477,9 +465,9 @@ function piece(
   const img = document.createElement("canvas");
   img.width = tw;
   img.height = th;
-  img
-    .getContext("2d", { willReadFrequently: true })
-    .drawImage(src, x0, y0, tw, th, 0, 0, tw, th);
+  canvas2d(img, "a trimmed Cragmuff piece", {
+    willReadFrequently: true,
+  }).drawImage(src, x0, y0, tw, th, 0, 0, tw, th);
   PENDING.push({
     name,
     img,
@@ -518,21 +506,28 @@ function finishAtlas() {
         bestX = c;
       }
     }
-    if (bestY + th > curPage.height) {
+    if (bestY + th > (curPage as HTMLCanvasElement).height) {
       const big = document.createElement("canvas");
       big.width = PAGE_W;
-      big.height = Math.max(curPage.height * 2, bestY + th + 1);
-      big
-        .getContext("2d", { willReadFrequently: true })
-        .drawImage(curPage, 0, 0);
-      curPage.width = curPage.height = 1;
+      big.height = Math.max(
+        (curPage as HTMLCanvasElement).height * 2,
+        bestY + th + 1,
+      );
+      canvas2d(big, "a grown Cragmuff atlas page", {
+        willReadFrequently: true,
+      }).drawImage(curPage as HTMLCanvasElement, 0, 0);
+      (curPage as HTMLCanvasElement).width = (
+        curPage as HTMLCanvasElement
+      ).height = 1;
       curPage = big;
-      curCtx = big.getContext("2d", { willReadFrequently: true });
+      curCtx = canvas2d(big, "the grown Cragmuff atlas page", {
+        willReadFrequently: true,
+      });
       pageBuf[0].c = big;
     }
     const px = bestX * CW,
       py = bestY;
-    curCtx.drawImage(p.img, px, py);
+    (curCtx as CanvasRenderingContext2D).drawImage(p.img, px, py);
     for (let k = bestX; k < bestX + nc; k++) sky[k] = py + th + 1;
     ATLAS.pieces[p.name] = {
       page: 0,
@@ -551,7 +546,9 @@ function finishAtlas() {
     const c = document.createElement("canvas");
     c.width = PAGE_W;
     c.height = Math.max(1, p.used + 1);
-    c.getContext("2d", { willReadFrequently: true }).drawImage(p.c, 0, 0);
+    canvas2d(c, "a finished Cragmuff atlas page", {
+      willReadFrequently: true,
+    }).drawImage(p.c, 0, 0);
     p.c.width = p.c.height = 1;
     return c;
   });
@@ -612,7 +609,10 @@ const yS = (y: number) => -y * CP; // screen y of a point on the axis at height 
 
 const HAS_FILTER = (() => {
   try {
-    const c = document.createElement("canvas").getContext("2d");
+    const c = canvas2d(
+      document.createElement("canvas"),
+      "the Cragmuff blur-filter probe",
+    );
     c.filter = "blur(2px)";
     return c.filter === "blur(2px)";
   } catch (e) {
@@ -638,7 +638,11 @@ function innerGlow(
   const c = document.createElement("canvas");
   c.width = ctx.canvas.width;
   c.height = ctx.canvas.height;
-  const g = c.getContext("2d", SOFT ? { willReadFrequently: true } : undefined);
+  const g = canvas2d(
+    c,
+    "a Cragmuff inner glow",
+    SOFT ? { willReadFrequently: true } : undefined,
+  );
   g.fillStyle = "#000";
   g.fillRect(0, 0, c.width, c.height);
   g.setTransform(ctx.getTransform());
@@ -1267,12 +1271,6 @@ function paintLeg(ctx: CanvasRenderingContext2D, k: LegKey) {
 // ── the head (painted at the face's yaw): skin, muzzle, nose, ears, a fleece hood ──
 /** The face turns a little further toward the camera than the body (a usual cheat); the back views do not. */
 const FACE_YAW = [0, 33 * DEG, 78 * DEG, 135 * DEG, 180 * DEG];
-const faceYawOf = (bodyYaw: number) =>
-  bodyYaw <= 45 * DEG
-    ? bodyYaw * (33 / 45)
-    : bodyYaw <= 90 * DEG
-      ? 33 * DEG + (bodyYaw - 45 * DEG) * (45 / 45)
-      : bodyYaw;
 /** Fleece on the head (head-local): a crown tuft between the horns, a fringe, a hood behind. */
 const HOOD: Ball[] = [
   { p: { x: 0, y: 33, z: -8 }, r: 18 },
@@ -1293,24 +1291,6 @@ HOOD.push(
   { p: { x: 15, y: 41, z: 1 }, r: 10, crown: true },
   { p: { x: -15, y: 41, z: 1 }, r: 10, crown: true },
 );
-/** The crown tuft and fringe: drawn over the horn roots, so the horns grow out of the fleece. */
-function paintCrown(ctx: CanvasRenderingContext2D, k: HeadKey) {
-  const fy = k.fy != null ? k.fy : FACE_YAW[k.v],
-    V = headView(fy);
-  HOOD.filter((b) => b.crown)
-    .map((b) => ({ b, q: V.P(b.p) }))
-    .sort((a, c) => a.q.z - c.q.z)
-    .forEach(({ b, q }) =>
-      paintLobe(
-        ctx,
-        q.x,
-        q.y,
-        b.r,
-        clamp(0.25 + 0.75 * lit(V.N(norm3(b.p.x, b.p.y, b.p.z)), 0.3)),
-        { seed: (30 + b.r) | 0 },
-      ),
-    );
-}
 const EAR = { base: { x: 36, y: 2, z: -6 }, tip: { x: 60, y: -10, z: 3 } };
 function headPath(V: View) {
   const p = new Path2D(),
@@ -1662,8 +1642,7 @@ function paintHorn(ctx: CanvasRenderingContext2D, k: HornKey) {
   for (const [s, sz] of sprouts) {
     const i = Math.round(s * N);
     if (!want(Math.min(N - 1, i))) continue;
-    const d = D[i],
-      o = { x: C[i].x, y: C[i].y };
+    const o = { x: C[i].x, y: C[i].y };
     // out from the coil's centre
     const cc = V.P({ x: hornX(s, g) * sx, y: 11, z: -6 - (g - 1) * 26 });
     const out = norm2(o.x - cc.x, o.y - cc.y),
@@ -2366,16 +2345,6 @@ function paintGlow(ctx: CanvasRenderingContext2D, k: GlowKey) {
   ctx.arc(0, 0, 32, 0, TAU);
   ctx.fill();
 }
-function paintShadow(ctx: CanvasRenderingContext2D) {
-  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 60);
-  g.addColorStop(0, "rgba(30,20,10,0.8)");
-  g.addColorStop(0.6, "rgba(30,20,10,0.45)");
-  g.addColorStop(1, "rgba(30,20,10,0)");
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 60, 24, 0, 0, TAU);
-  ctx.fill();
-}
 /** A stone with moss and an amber fleck (rocks shaken out of the fleece, debris, chips). */
 function paintRock(ctx: CanvasRenderingContext2D, k: RockKey) {
   const r = rng(k.seed),
@@ -2442,177 +2411,6 @@ function paintRock(ctx: CanvasRenderingContext2D, k: RockKey) {
   ctx.lineWidth = 1.6;
   ctx.stroke(p);
 }
-/** An amber shard: a curved crystal splinter. */
-function paintShard(ctx: CanvasRenderingContext2D, k: ShardKey) {
-  const L = 14 * (k.s || 1),
-    w = 4.2 * (k.s || 1);
-  const p = new Path2D();
-  p.moveTo(0, -L);
-  p.quadraticCurveTo(w * 1.3, -L * 0.2, w * 0.6, L * 0.6);
-  p.quadraticCurveTo(0, L * 0.9, -w * 0.6, L * 0.6);
-  p.quadraticCurveTo(-w * 1.3, -L * 0.2, 0, -L);
-  p.closePath();
-  const g = ctx.createLinearGradient(-w, 0, w, 0);
-  g.addColorStop(0, "#fff4c4");
-  g.addColorStop(0.5, "#ffb43a");
-  g.addColorStop(1, "#a44e08");
-  ctx.fillStyle = g;
-  ctx.fill(p);
-  ctx.strokeStyle = "#5a2206";
-  ctx.lineWidth = 1.2;
-  ctx.stroke(p);
-}
-/** Crystal spikes bursting from the floor (the eruption): a cluster on a heap of broken stone. */
-function paintSpikes(ctx: CanvasRenderingContext2D, k: SeedKey) {
-  const r = rng(k.seed);
-  const spikes = [
-    [-22, 0.62, -0.42],
-    [-9, 1, -0.12],
-    [6, 0.86, 0.18],
-    [20, 0.58, 0.46],
-    [-1, 0.5, 0.02],
-  ];
-  for (const [x, f, a] of spikes) {
-    const len = 72 * f * (0.9 + r() * 0.2),
-      w = 12 * (0.6 + f * 0.5);
-    const dx = Math.sin(a),
-      dy = -Math.cos(a),
-      b = { x, y: 0 },
-      tip = { x: x + dx * len, y: dy * len };
-    const p = new Path2D();
-    p.moveTo(b.x - w, b.y + 2);
-    p.quadraticCurveTo(
-      b.x - w * 0.95 + dx * len * 0.55,
-      b.y + dy * len * 0.55,
-      tip.x,
-      tip.y,
-    );
-    p.quadraticCurveTo(
-      b.x + w * 0.95 + dx * len * 0.55,
-      b.y + dy * len * 0.55,
-      b.x + w,
-      b.y + 2,
-    );
-    p.closePath();
-    ctx.strokeStyle = "#5a2206";
-    ctx.lineWidth = 3;
-    ctx.stroke(p);
-    const g = ctx.createLinearGradient(b.x - w, 0, b.x + w, 0);
-    g.addColorStop(0, "#fff3c0");
-    g.addColorStop(0.35, "#ffc24a");
-    g.addColorStop(0.7, "#e07c16");
-    g.addColorStop(1, "#9a4608");
-    ctx.fillStyle = g;
-    ctx.fill(p);
-    ctx.strokeStyle = "rgba(255,252,230,0.9)";
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(b.x - w * 0.3, b.y);
-    ctx.quadraticCurveTo(
-      b.x - w * 0.35 + dx * len * 0.5,
-      dy * len * 0.5,
-      tip.x,
-      tip.y,
-    );
-    ctx.stroke();
-  }
-  for (let i = 0; i < 6; i++) {
-    ctx.save();
-    ctx.translate(-30 + i * 12 + (r() - 0.5) * 6, 4 + (i % 2) * 3);
-    paintRock(ctx, { seed: k.seed * 7 + i, s: 6 + r() * 4, amber: false });
-    ctx.restore();
-  }
-}
-/** The meteor: a big amber crystal boulder wrapped in stone. */
-function paintMeteor(ctx: CanvasRenderingContext2D) {
-  paintRock(ctx, { seed: 404, s: 34, amber: false });
-  ctx.save();
-  ctx.translate(4, -6);
-  paintShardCluster(ctx, { seed: 8 });
-  ctx.restore();
-  ctx.save();
-  ctx.translate(-14, 8);
-  ctx.rotate(-0.9);
-  paintShard(ctx, { s: 1.3 });
-  ctx.restore();
-  ctx.save();
-  ctx.translate(18, 10);
-  ctx.rotate(1.1);
-  paintShard(ctx, { s: 1.1 });
-  ctx.restore();
-  const g = ctx.createRadialGradient(0, 0, 4, 0, 0, 34);
-  g.addColorStop(0, "rgba(255,210,110,0.5)");
-  g.addColorStop(1, "rgba(255,150,40,0)");
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.arc(0, 0, 34, 0, TAU);
-  ctx.fill();
-}
-/** A floor crack: dark jagged-but-rounded veins with amber light in them. */
-function paintCrack(ctx: CanvasRenderingContext2D, k: CrackKey) {
-  const r = rng(k.seed);
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  const branches = [];
-  for (let i = 0; i < 7; i++) {
-    let a = (i / 7) * TAU + r() * 0.5,
-      x = 0,
-      y = 0;
-    const pts = [{ x, y }];
-    const n = 4 + ((r() * 3) | 0);
-    for (let j = 0; j < n; j++) {
-      a += (r() - 0.5) * 0.9;
-      const st = 9 + r() * 9;
-      x += Math.cos(a) * st;
-      y += Math.sin(a) * st * 0.62;
-      pts.push({ x, y });
-    }
-    branches.push(pts);
-  }
-  const path = (pts: Pt[]) => {
-    ctx.beginPath();
-    pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
-  };
-  for (const pts of branches) {
-    ctx.strokeStyle = "rgba(30,20,12,0.85)";
-    ctx.lineWidth = 5;
-    path(pts);
-    ctx.stroke();
-  }
-  if (k.hot)
-    for (const pts of branches) {
-      ctx.strokeStyle = "rgba(255,170,60,0.95)";
-      ctx.lineWidth = 2;
-      path(pts);
-      ctx.stroke();
-      ctx.strokeStyle = "rgba(255,246,200,0.9)";
-      ctx.lineWidth = 0.8;
-      path(pts);
-      ctx.stroke();
-    }
-}
-function paintDust(ctx: CanvasRenderingContext2D) {
-  const r = rng(31);
-  for (let i = 0; i < 7; i++) {
-    const x = (r() - 0.5) * 24,
-      y = (r() - 0.5) * 14,
-      rr = 13 + r() * 9;
-    const g = ctx.createRadialGradient(x, y, 0, x, y, rr);
-    g.addColorStop(0, "rgba(176,156,124,0.6)");
-    g.addColorStop(1, "rgba(176,156,124,0)");
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(x, y, rr, 0, TAU);
-    ctx.fill();
-  }
-}
-function paintTuft(ctx: CanvasRenderingContext2D) {
-  for (let i = 0; i < 3; i++)
-    paintLobe(ctx, -5 + i * 5, (i % 2) * 2, 5.5, 0.7, {
-      curls: false,
-      shadow: false,
-    });
-}
 function paintStar(ctx: CanvasRenderingContext2D) {
   ctx.beginPath();
   for (let i = 0; i < 10; i++) {
@@ -2629,78 +2427,6 @@ function paintStar(ctx: CanvasRenderingContext2D) {
   ctx.strokeStyle = "#a8620a";
   ctx.lineWidth = 1.2;
   ctx.stroke();
-}
-
-/** Pooled sprites: several stones, chips or tufts in one image (fewer images per hit). */
-function paintRocks3(ctx: CanvasRenderingContext2D, k: SeedKey) {
-  const r = rng(k.seed);
-  for (const [x, y, s] of [
-    [-16, 4, 10],
-    [6, -6, 12],
-    [18, 8, 8],
-  ]) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(r() * 6);
-    paintRock(ctx, { seed: k.seed + x, s, amber: r() < 0.5 });
-    ctx.restore();
-  }
-}
-function paintChips(ctx: CanvasRenderingContext2D) {
-  const r = rng(77);
-  for (let i = 0; i < 6; i++) {
-    ctx.save();
-    ctx.translate(-22 + i * 9 + (r() - 0.5) * 4, (r() - 0.5) * 18);
-    paintRock(ctx, { seed: 60 + i, s: 4 + r() * 3 });
-    ctx.restore();
-  }
-}
-function paintTufts(ctx: CanvasRenderingContext2D) {
-  for (const [x, y] of [
-    [-14, 2],
-    [0, -4],
-    [13, 3],
-  ]) {
-    ctx.save();
-    ctx.translate(x, y);
-    paintTuft(ctx);
-    ctx.restore();
-  }
-}
-/** A dust ring rolling out along the floor (one image instead of a ring of puffs). */
-function paintDustRing(ctx: CanvasRenderingContext2D) {
-  const r = rng(5);
-  for (let i = 0; i < 14; i++) {
-    const a = (i / 14) * TAU,
-      x = Math.cos(a) * 66,
-      y = Math.sin(a) * 26,
-      rr = 16 + r() * 8;
-    const g = ctx.createRadialGradient(x, y, 0, x, y, rr);
-    g.addColorStop(0, "rgba(176,156,124,0.55)");
-    g.addColorStop(1, "rgba(176,156,124,0)");
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(x, y, rr, 0, TAU);
-    ctx.fill();
-  }
-}
-/** A short row of crystal spikes for the closing ring (a few of these stand along it). */
-function paintRingSpikes(ctx: CanvasRenderingContext2D) {
-  const r = rng(21);
-  for (let i = 0; i < 6; i++) {
-    const x = -90 + i * 36 + (r() - 0.5) * 8,
-      L = 22 + r() * 14,
-      a = -Math.PI / 2 + (r() - 0.5) * 0.5;
-    crystalPoint(
-      ctx,
-      { x, y: 4 },
-      { x: Math.cos(a), y: Math.sin(a) },
-      L,
-      6 + r() * 2,
-      R_AMBER,
-      "#6a2a06",
-    );
-  }
 }
 
 // ════════════════ build the atlas ════════════════
@@ -2724,7 +2450,6 @@ const QUAL = {
   over: 0.72,
   fx: 0.8,
 };
-const ATLAS_BUDGET = 8 * 1024 * 1024;
 const BODY_BOX = [-150, -200, 150, 40],
   REAR_BOX = [-170, -270, 170, 60];
 /**
