@@ -179,9 +179,9 @@ parts paint a moment after the picture.
 | Skin | Entrance | What it does (1.4 s) |
 | --- | --- | --- |
 | Comet King | `starfall` | a shooting star falls onto its head: a squash, a ring of starlight on the ground, sparks, a hop |
-| Aurora Bloom | `aurora-rise` | its curtain sweeps up from the ground and motes rise as it rises tall |
+| Aurora Bloom | `aurora-rise` | its curtain sweeps up from the ground in one bright pass and motes rise as it rises tall |
 | Ancient Leviathan | `tide-rise` | it dips into a ripple and rises out of it, bubbles coming up |
-| World Seed | `sprout-up` | a seed glints on the ground; it squashes small and springs up as sparkles sprout |
+| World Seed | `sprout-up` | a seed glints on the ground; it squashes small and springs up tall as a ring bursts round its feet and sparkles sprout |
 | Void Howler | `eclipse` | a ring of its light closes in round it, then its moon flares |
 | Nebula Shell | `warp` | warp lines rush in from both sides, it stretches wide and snaps back, stars glint |
 
@@ -192,7 +192,12 @@ Mythical has its own, that it starts and ends at rest and stays near its
 size, the budget, and that only the Lobby and the stage play it.
 
 Pictures: [each picked on the Shop's stage](mythic/entrance/shop.webp),
-8 frames 0.3 s apart: its entrance, then its signature.
+8 frames 0.3 s apart: its entrance, then its signature. In the Lobby from
+the moment its parts take over, at [667×375](mythic/entrance/lobby-667.webp)
+and [844×390](mythic/entrance/lobby-844.webp) (frames at about 0, 0.4, 0.8,
+1.1, 1.3, 1.6, 1.9 and 2.2 s: the page copies the pet's canvas as the Lobby
+starts, `scripts/pets/places.spec.ts` "arrive"). On the Lobby's light wall,
+Aurora Bloom's curtain is faint; its rise reads.
 
 ## Cost
 
