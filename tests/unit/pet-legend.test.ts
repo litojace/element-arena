@@ -9,7 +9,12 @@ import {
   PET_VIEWS,
   type PetView,
 } from "../../apps/client/src/pets/pet-art";
-import { PetAnimator, topMoveOf } from "../../apps/client/src/pets/pet-rig";
+import {
+  PET_MOVES,
+  PetAnimator,
+  petMoves,
+  topMoveOf,
+} from "../../apps/client/src/pets/pet-rig";
 
 // A Legendary's own piece (docs/pets/legendary.md; owner, 14 Dec: "ok
 // duyệt hướng đi cho legendary").
@@ -134,6 +139,43 @@ describe("a Legendary's own piece", () => {
         "pet-quillpup-frostknight",
       ])
         expect(cap(id, view), `${id} ${view}`).toBe(false);
+    }
+  });
+
+  it("flaunts its piece: first in its taps, among its waiting moves, its piece moving bigger", () => {
+    for (const s of pieced) {
+      const moves = petMoves(s);
+      expect(moves.tap[0], s.id).toBe("flaunt");
+      expect(moves.show, s.id).toContain("flaunt");
+      expect(moves.greet, s.id).toBe(PET_MOVES[s.species].greet);
+      expect(moves.power, s.id).toBe(PET_MOVES[s.species].power);
+      // Its piece's move, midway through a flaunt against standing.
+      const swing = (trick: "flaunt" | null) => {
+        const a = new PetAnimator(s, 1);
+        a.reset(false, "front");
+        let most = 0;
+        for (let t = 0.6; t < 1.2; t += 1 / 60) {
+          a.step({
+            dt: 1 / 60,
+            t,
+            speed: 0,
+            flip: false,
+            airborne: false,
+            trick,
+            trickP: trick ? 0.5 : 0,
+          });
+          const j = a.pose.accTop;
+          most = Math.max(
+            most,
+            Math.abs(j.r) +
+              Math.abs(j.y) / 10 +
+              Math.abs(j.sx - 1) +
+              Math.abs(j.sy - 1),
+          );
+        }
+        return most;
+      };
+      expect(swing("flaunt"), s.id).toBeGreaterThan(swing(null) * 2);
     }
   });
 });

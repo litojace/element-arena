@@ -597,7 +597,9 @@ export type PetTrick =
   | "sniff"
   | "curl"
   | "shake"
-  | "tuck";
+  | "tuck"
+  /** A Legendary showing off its own piece (docs/pets/legendary.md). */
+  | "flaunt";
 /** How long each trick lasts (s); a dance lasts as long as its person's. */
 export const PET_TRICK_SECONDS: Record<PetTrick, number> = {
   hop: 0.9,
@@ -610,6 +612,7 @@ export const PET_TRICK_SECONDS: Record<PetTrick, number> = {
   curl: 1.6,
   shake: 0.9,
   tuck: 1.8,
+  flaunt: 1.8,
   ...SIGNATURE_SECONDS,
 };
 
@@ -677,25 +680,28 @@ export const PET_MOVES: Record<
 };
 
 type PetMoves = (typeof PET_MOVES)[PetSpecies];
-const mythicMoves = new Map<string, PetMoves>();
+const ownMoves = new Map<string, PetMoves>();
 /**
- * A pet's moves: its species', and a Mythical's signature move besides
- * (pets/mythic-signature.ts), first in its taps, among what it does while
- * it waits, and its hello on the stage.
+ * A pet's moves: its species', and besides them a Mythical's signature
+ * move (pets/mythic-signature.ts) or a Legendary's flaunt of its own piece:
+ * first in its taps, among what it does while it waits, and (a Mythical's)
+ * its hello on the stage.
  */
 export function petMoves(skin: PetSkin): PetMoves {
   const own = PET_MOVES[skin.species];
-  const sig = skin.mythic?.signature;
+  // A Legendary's own move: it flaunts its piece.
+  const sig = skin.mythic?.signature ?? (skin.legend ? "flaunt" : undefined);
   if (!sig) return own;
-  let moves = mythicMoves.get(skin.id);
+  let moves = ownMoves.get(skin.id);
   if (!moves)
-    mythicMoves.set(
+    ownMoves.set(
       skin.id,
       (moves = {
         ...own,
         tap: [sig, ...own.tap],
         show: [sig, ...own.show],
-        greet: sig,
+        // (A Legendary's hello stays its species'.)
+        greet: skin.mythic ? sig : own.greet,
       }),
     );
   return moves;
@@ -893,6 +899,11 @@ export function trickPose(trick: PetTrick, p: number, t: number) {
       // Down a little as it pulls in.
       const c = holdIn(q);
       return { lift: 0, tilt: 0, sx: 1 + c * 0.03, sy: 1 - c * 0.06 };
+    }
+    case "flaunt": {
+      // Up proud as its piece shows off.
+      const on = holdIn(q);
+      return { lift: 2 * on, tilt: 0, sx: 1 - 0.02 * on, sy: 1 + 0.05 * on };
     }
     default:
       return signatureBody(trick, q, t);
@@ -1572,6 +1583,18 @@ export class PetAnimator {
       // Dragonling's wings beat, faster on the move.
       const k = moving ? 0.3 : 0.18;
       P.accTop.sx = 1 - k * (0.5 + 0.5 * Math.sin(t * (moving ? 12 : 6)));
+    }
+
+    // ---- a Legendary flaunting its piece: its own move, bigger ----
+    if (trick === "flaunt") {
+      const on = holdIn(q),
+        k = 1 + 2.5 * on;
+      P.accTop.r *= k;
+      P.accTop.y *= k;
+      P.accTop.sx = 1 + (P.accTop.sx - 1) * k;
+      P.accTop.sy = 1 + (P.accTop.sy - 1) * k;
+      P.head.r += 0.1 * on;
+      P.eyes.sy *= 1 - 0.4 * on;
     }
 
     // ---- a Mythical's signature move, over what it wears ----

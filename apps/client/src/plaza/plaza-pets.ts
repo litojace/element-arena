@@ -14,6 +14,7 @@
  * face walking down, its back walking up and its side walking across
  * (plaza-view.ts), and its face again once it stands a moment.
  */
+import { PetTrail } from "../pets/pet-trail";
 import {
   PET_SKIN_BY_ID,
   type PetSkin,
@@ -189,6 +190,8 @@ export class PlazaPet {
   private mats: Partial<Record<PetBone, Mat>> = {};
   /** A Mythical's sprites this frame (pets/mythic-fx.ts), reused. */
   private sprites: MythicSprite[] = [];
+  /** A Legendary's or a Mythical's trail as it runs (pets/pet-trail.ts). */
+  private trail = new PetTrail();
   private order: PetPart[] = [];
   private speed = 0;
   private side = -1;
@@ -313,6 +316,9 @@ export class PlazaPet {
       dy = this.y - y0;
     const v = Math.hypot(dx, dy) / Math.max(1e-3, dt);
     this.moving = v > 20;
+    // Its trail as it runs, as in a fight (none with Reduce motion).
+    if (this.skin.trail)
+      this.trail.step(dt, this.x, this.y, this.moving && !reduced);
     // Face, back or side by how it moves, as its person; a trick keeps the
     // face it was made for.
     this.heading.vx = dx / Math.max(1e-3, dt);
@@ -436,6 +442,9 @@ export class PlazaPet {
       7,
     );
     g.fill();
+    // Its trail behind it, on the ground.
+    if (this.skin.trail && !reduced)
+      this.trail.draw(g, this.skin.glow ?? this.skin.colors.trim, 1.2);
     const t = reduced ? 0 : time;
     let tilt = this.pose.tilt,
       sx = this.pose.sx,
