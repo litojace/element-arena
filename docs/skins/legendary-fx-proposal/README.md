@@ -39,10 +39,16 @@ Mythical. **Vấn đề nằm ở trong trận:**
   bay thật thì phải dựng thành một bộ phận riêng của rig (như đồ của pet).
 
 **Đo hiệu năng:** 4 tướng Legendary cùng tung skill (free-for-all, High):
-thời gian khung hình ngang main (trong độ dao động giữa các lần chạy),
-không tạo thêm texture nào; riêng phần cập nhật cảnh ở p95 nhích lên khoảng
-1 ms. Ngân sách hiệu ứng: số hạt cao nhất 326/450, không thêm glow hay khói.
-Cần thử trên một máy Android cũ trước khi làm thật.
+thời gian khung hình và phần cập nhật cảnh ngang main (đo 20 giây mỗi lần,
+mỗi bên 2 lần), không tạo thêm texture nào, không tải gì giữa trận. Ngân
+sách hiệu ứng: một tướng cao nhất 326/450 hạt; 4 tướng cùng lúc thì main đã
+gần mức trần 700 hạt, nhánh này chênh trong độ dao động. Không thêm glow hay
+khói. Vẫn nên thử trên một máy Android cũ trước khi làm thật.
+
+**Vòng 3 (sau khi LEAD duyệt):** motif ult phóng to 1,5× trong 0,25 giây
+rồi thu lại; các món bay ngang sát tướng, không bay lên chỗ tên/thanh máu;
+đã thử thêm 9 tướng khác (mỗi bộ một tướng) trên 2 sân khác; nút Ultimate
+trong Shop đã chụp ở 3 cỡ điện thoại, tiếng Anh, Tây Ban Nha, Việt.
 
 Vẫn **trên Epic** (Epic chỉ đổi màu skill) và **dưới Mythical** (Mythical có
 Awakening 3 cấp, vòng rune, ấn rune sau lưng, cổng ra sân, đòn ult riêng).
