@@ -679,11 +679,26 @@ test("a Fighters screen kept between opens shows what a new one would", async ({
       response,
       body: body.replace(
         marker,
-        "window.__account=accountsUI;window.__choose=(id)=>{setSelected(id);syncHomePresentation();};window.__mastery=()=>loadMastery(true);" +
+        "window.__account=accountsUI;window.__choose=(id)=>{setSelected(id);syncHomePresentation();};" +
           marker,
       ),
     });
   });
+  // The mastery reload, from the module that owns it (main.ts no longer
+  // imports it: docs/code-health-plan.md step D8).
+  await page.route(
+    /\/apps\/client\/src\/results\/match-results\.ts(?:\?|$)/,
+    async (route) => {
+      const response = await route.fetch();
+      const body = await response.text();
+      if (!body.includes("function loadMastery("))
+        throw new Error("match-results.ts changed: no loadMastery");
+      await route.fulfill({
+        response,
+        body: body + "\nwindow.__mastery=()=>loadMastery(true);",
+      });
+    },
+  );
   const errors = await openLobby(page);
   const open = async () => {
     await page.click('.lobby-rail [data-lobby-action="fighters"]');
