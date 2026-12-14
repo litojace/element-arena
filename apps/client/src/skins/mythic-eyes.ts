@@ -29,6 +29,14 @@ export type EyeFinish =
   | "gold-lashes"
   /** Goldmend C: a little gold halo for a catchlight. */
   | "halo-glint"
+  /**
+   * A+ (either set, LEAD's review): the champion's own iris kept, a thick
+   * lit rim round it in the set's trim (rune or gold), a big star
+   * catchlight, the core's light welling up from below; at Stage III a
+   * soft glow of the trim round the iris. Bold enough to read at battle
+   * size from Stage I.
+   */
+  | "lit-rim"
   | "none";
 
 /** The finish each set wears (the proposal's sheets switch it). */
@@ -44,8 +52,8 @@ export function setMythicEyeFinish(set: "void" | "goldmend", f: EyeFinish[]) {
 /** A set's colours for its eyes. */
 interface EyeInk {
   finishes: EyeFinish[];
-  /** The iris colour, in place of the champion's ring. */
-  iris: string;
+  /** The iris colour, in place of the champion's ring (A only). */
+  iris?: string;
   /** The light's white-hot core. */
   hot: string;
   /** Lines and rims: the rune, or gold. */
@@ -66,7 +74,7 @@ export function mythicEyeInk(
     const k = VOID_KNIGHTS[art.mythic];
     return {
       finishes: chosen.void,
-      iris: k.rune,
+      iris: chosen.void.includes("rune-lit") ? k.rune : undefined,
       hot: k.hot,
       trim: k.rune,
       edge: "#12061a",
@@ -77,7 +85,7 @@ export function mythicEyeInk(
     const el = ELEMENT_LIGHT[GOLDMEND_LOOK[id]?.element ?? "light"];
     return {
       finishes: chosen.goldmend,
-      iris: el.light,
+      iris: chosen.goldmend.includes("gilt-iris") ? el.light : undefined,
       hot: el.hot,
       trim: GLAZE.gilt,
       edge: GLAZE.giltDark,
@@ -95,7 +103,12 @@ export function mythicEyeInk(
  */
 const SHAPE: Record<
   EyeStyle | "glow",
-  { iris: [number, number, number, number] | null; lid: number }
+  {
+    iris: [number, number, number, number] | null;
+    lid: number;
+    /** What a lit rim rings, where it is not the iris. */
+    rim?: [number, number, number, number];
+  }
 > = {
   round: { iris: [0, 0.3, 0.74, 0.52], lid: 1 },
   sparkle: { iris: [0, 0.3, 0.74, 0.52], lid: 1 },
@@ -111,7 +124,8 @@ const SHAPE: Record<
   keen: { iris: [0, 0.3, 0.74, 0.52], lid: 1 },
   content: { iris: null, lid: 0.1 },
   star: { iris: [0, 0.15, 0.77, 0.71], lid: 1 },
-  bead: { iris: null, lid: 0.62 },
+  // Small beady eyes, drawn 6 units up: the whole bead takes the rim.
+  bead: { iris: null, lid: 0.62, rim: [0, -0.45, 0.72, 0.62] },
   leaf: { iris: [0, 0.3, 0.74, 0.52], lid: 1 },
   lazy: { iris: [0, 0.34, 0.7, 0.44], lid: 0.12 },
   // Duskveil's and Shadopus's glowing eyes: the whole eye is the light.
@@ -168,6 +182,35 @@ export function eyeFinish(eye: OpenEye, ink: EyeInk) {
       const { cx, cy, rx, ry } = iris;
       over += `<path d="M${n(cx - rx * 0.78)} ${n(cy + ry * 0.35)}Q${n(cx)} ${n(cy + ry * 1.18)} ${n(cx + rx * 0.78)} ${n(cy + ry * 0.35)}Q${n(cx)} ${n(cy + ry * 0.75)} ${n(cx - rx * 0.78)} ${n(cy + ry * 0.35)}Z" fill="${ink.hot}" opacity=".9" stroke="none"/>`;
       over += star(glint[0], glint[1], w * 0.26, "#ffffff");
+    }
+    if (f === "lit-rim") {
+      const r =
+        iris ??
+        (shape.rim && {
+          cx: x + shape.rim[0] * w,
+          cy: y + shape.rim[1] * h,
+          rx: shape.rim[2] * w,
+          ry: shape.rim[3] * h,
+        });
+      if (r) {
+        const { cx, cy, rx, ry } = r;
+        const ring = `cx="${n(cx)}" cy="${n(cy)}" rx="${n(rx)}" ry="${n(ry)}" fill="none"`;
+        if (ink.glow)
+          over += `<ellipse ${ring} stroke="${ink.trim}" stroke-width="7" opacity=".35"/>`;
+        over += `<ellipse ${ring} stroke="${ink.edge}" stroke-width="3.6"/><ellipse ${ring} stroke="${ink.trim}" stroke-width="2.2"/>`;
+        if (iris)
+          over += `<path d="M${n(cx - rx * 0.7)} ${n(cy + ry * 0.4)}Q${n(cx)} ${n(cy + ry * 1.05)} ${n(cx + rx * 0.7)} ${n(cy + ry * 0.4)}Q${n(cx)} ${n(cy + ry * 0.72)} ${n(cx - rx * 0.7)} ${n(cy + ry * 0.4)}Z" fill="${ink.hot}" opacity=".85" stroke="none"/>`;
+      }
+      // The big catchlight as a star, white over the round one.
+      if (iris || shape.rim)
+        over += star(
+          x - w * 0.3,
+          y -
+            Math.min(h * 0.36, top * 0.4) +
+            (shape.rim ? shape.rim[1] * h : 0),
+          w * (iris ? 0.52 : 0.36),
+          "#ffffff",
+        );
     }
     if (f === "void-star" && iris) {
       const { cx, cy, rx } = iris;

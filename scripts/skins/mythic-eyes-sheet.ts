@@ -24,12 +24,14 @@ const FINISHES: Record<Set, { id: EyeFinish[]; label: string }[]> = {
     { id: ["rune-lit"], label: "A · Rune-lit iris" },
     { id: ["knight-liner"], label: "B · Knight's liner" },
     { id: ["void-star"], label: "C · Void star pupil" },
+    { id: ["lit-rim"], label: "A+ · Rune rim (own iris)" },
   ],
   goldmend: [
     { id: [], label: "Now (no finish)" },
     { id: ["gilt-iris"], label: "A · Gilt iris" },
     { id: ["gold-lashes"], label: "B · Gold lashes" },
     { id: ["halo-glint"], label: "C · Halo glint" },
+    { id: ["lit-rim"], label: "A+ · Gold rim (own iris)" },
   ],
 };
 const SAMPLE = "voltkit,terradon,mystowl,duskveil,sunbara,wombolder";
@@ -65,6 +67,12 @@ if (mode === "compare") {
     setMythicEyeFinish(set, f.id);
     html += `<div class="row"><div class="lab">${f.label}</div>${ids.map((id) => close(id, "down", 1) + close(id, "down", 3) + battle(id, "down", 3)).join("")}</div>`;
   }
+  // Battle size at 2× (a phone's pixels): Stage I and III, front and side.
+  html += `<div class="title">Battle size at 2×: Stage I front, side · Stage III front, side</div>`;
+  for (const f of FINISHES[set]) {
+    setMythicEyeFinish(set, f.id);
+    html += `<div class="row"><div class="lab">${f.label}</div>${ids.map((id) => `<div class="st">${[1, 3].map((st) => ["down", "left"].map((d) => battle(id, d, st).replace('class="b"', 'class="b2"')).join("")).join("")}</div>`).join("")}</div>`;
+  }
   await shoot(out);
 } else {
   const [finish, out, list = SAMPLE] = rest;
@@ -90,6 +98,7 @@ async function shoot(out: string) {
   .title{margin:4px 0 10px}
   .c{width:279px;height:184px;background:#8fa0b4;flex:none}
   .b{width:70px;height:71px;background:#5a6a7c;flex:none}
+  .b2{width:140px;height:142px;background:#5a6a7c;flex:none}
   .st{display:flex;gap:2px;position:relative;margin-right:8px}
   .sl{position:absolute;left:4px;top:2px;color:#1c2230}
   .h2{width:279px;flex:none;text-align:center}.h3{width:70px;flex:none;text-align:center}
