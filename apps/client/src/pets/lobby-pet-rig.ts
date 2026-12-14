@@ -38,10 +38,13 @@ import {
   paintPetFx,
   type PetFx,
 } from "./pet-fx";
+import { mythicSprites, type MythicSprite } from "./mythic-fx";
+import { drawWithMythic } from "./mythic-fx-canvas";
+import { withEntrance, type WholePose } from "./mythic-entrance";
 import { reducedMotion, reducedMotionQuery } from "../reduced-motion";
 import { lowGraphics } from "../graphics-quality";
 import {
-  PET_MOVES,
+  petMoves,
   PET_TRICK_SECONDS,
   PetAnimator,
   partsInOrder,
@@ -97,7 +100,15 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
   let trickT = 0;
   let trickLen = 1;
   let trickIn = 8;
+  /**
+   * When its entrance began (the clock), once a showing, as its parts take
+   * over (pets/mythic-entrance.ts); -1 before, and for a pet without one.
+   */
+  let enteredAt = -1;
+  const wholePose: WholePose = { lift: 0, tilt: 0, sx: 1, sy: 1 };
   const mats: Partial<Record<PetBone, Mat>> = {};
+  /** A Mythical's sprites this frame (mythic-fx.ts), reused. */
+  const sprites: MythicSprite[] = [];
   const order: PetPart[] = [];
   let rnd = Math.random;
 
@@ -139,10 +150,15 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
     c.clearRect(0, 0, canvas.width, canvas.height);
     c.setTransform(k, 0, 0, k, -FRAME.x * k, -FRAME.y * k);
     const live = moving();
-    const pose =
+    const entering = live && enteredAt >= 0 ? clock - enteredAt : null;
+    const pose = withEntrance(
       live && trick
         ? trickPose(trick, 1 - trickT / trickLen, clock)
-        : { lift: 0, tilt: 0, sx: 1, sy: 1 };
+        : { lift: 0, tilt: 0, sx: 1, sy: 1 },
+      skin.mythic?.entrance,
+      entering,
+      wholePose,
+    );
     // Beside its champion a walker stands on the ground; a flier
     // (Sproutling) hovers, bobbing, at a fixed height when still
     // (pet-gait.ts).
@@ -161,15 +177,31 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
       c.scale(anim.face * pose.sx, pose.sy);
       c.translate(-50, -92);
       const m = anim.matrices(mats);
-      for (const p of partsInOrder(rig, anim, order)) {
-        const t = m[p.layer];
-        if (t) {
-          c.save();
-          c.transform(t[0], t[1], t[2], t[3], t[4], t[5]);
-          c.drawImage(p.image, p.x, p.y, p.w, p.h);
-          c.restore();
-        } else c.drawImage(p.image, p.x, p.y, p.w, p.h);
-      }
+      // A Mythical's aura and head sprites round its parts (mythic-fx.ts).
+      const a = anim;
+      mythicSprites(
+        skin,
+        clock,
+        {
+          view: a.view,
+          moving: false,
+          trick: live ? trick : null,
+          trickP: trick ? 1 - trickT / trickLen : 0,
+          entranceT: entering,
+        },
+        sprites,
+      );
+      drawWithMythic(c, sprites, clock, m.accTop, () => {
+        for (const p of partsInOrder(rig, a, order)) {
+          const t = m[p.layer];
+          if (t) {
+            c.save();
+            c.transform(t[0], t[1], t[2], t[3], t[4], t[5]);
+            c.drawImage(p.image, p.x, p.y, p.w, p.h);
+            c.restore();
+          } else c.drawImage(p.image, p.x, p.y, p.w, p.h);
+        }
+      });
     } else if (still) {
       // Facing straight ahead, as when it moves.
       c.drawImage(still, -50, -92, 100, 100);
@@ -190,8 +222,8 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
       if (!trickT) trick = null;
     } else if ((trickIn -= dt) <= 0) {
       trickIn = between(TRICK_EVERY);
-      // Its own species' moves (pet-rig.ts PET_MOVES).
-      const show = PET_MOVES[skin.species].show;
+      // Its own species' moves, and a Mythical's signature (pet-rig.ts petMoves).
+      const show = petMoves(skin).show;
       trick = show[Math.floor(rnd() * show.length)]!;
       trickT = trickLen = PET_TRICK_SECONDS[trick];
     }
@@ -263,6 +295,7 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
     trickIn = between([12, 16]);
     trick = null;
     trickT = 0;
+    enteredAt = -1;
     anim = new PetAnimator(next, n + 101);
     gait = new PetGait(next);
     anim.reset(false, "front");
@@ -317,6 +350,9 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
         if (skin !== next || !p || paintedRes !== res) return;
         parts = p;
         canvas?.classList.add("is-ready", "is-rigged");
+        // A Mythical arrives as its parts take over (once a showing: not
+        // again when painted finer).
+        if (next.mythic && enteredAt < 0) enteredAt = clock;
         run();
       });
   }
@@ -331,8 +367,8 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
     play(kind) {
       if (!skin || !moving()) return;
       // A tap's hop is its species' tap move, its cheer its power move: a
-      // Quillpup curls up, a Shellkin tucks in (pet-rig.ts PET_MOVES).
-      const own = PET_MOVES[skin.species];
+      // Quillpup curls up, a Shellkin tucks in (pet-rig.ts petMoves).
+      const own = petMoves(skin);
       if (kind === "hop") kind = own.tap[taps++ % own.tap.length]!;
       else if (kind === "cheer") kind = own.power;
       trick = kind;

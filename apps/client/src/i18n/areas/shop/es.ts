@@ -1258,6 +1258,7 @@ const lines: Lines<typeof shop> = {
   "shop.title.elemental-master": "Amo Elemental",
   "shop.title.good-sport": "Buen Deportista",
   "shop.title.rival-slayer": "Vencerrivales",
+  "shop.title.twice-mythic": "Doble Mítico",
   "shop.title.weekend-champion": "Campeón del Finde",
   "shop.title.newbie": "Novato",
   "shop.title.pupil": "Aprendiz",

@@ -1255,6 +1255,7 @@ export const shop = {
   "shop.title.elemental-master": "Elemental Master",
   "shop.title.good-sport": "Good Sport",
   "shop.title.rival-slayer": "Rival Slayer",
+  "shop.title.twice-mythic": "Twice Mythic",
   "shop.title.weekend-champion": "Weekend Champion",
   "shop.title.newbie": "Newbie",
   "shop.title.pupil": "Pupil",

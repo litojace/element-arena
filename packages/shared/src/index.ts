@@ -105,6 +105,12 @@ export const RULES = {
   maxZones: 40,
 };
 export const SKILL_SLOTS = 4;
+/**
+ * Seconds the server keeps a skill press while a basic attack recovers
+ * (never through a long cast). The client keeps a tapped heal's aim on its
+ * teammate this long, plus the wind-up.
+ */
+export const SKILL_INPUT_BUFFER = 0.18;
 /** The last skill slot is the ultimate: it uses the meter, not a cooldown. */
 export const ULT_SLOT = SKILL_SLOTS - 1;
 /** Can this fighter cast skill `slot` at `time`? (Practice can skip the meter.) */
