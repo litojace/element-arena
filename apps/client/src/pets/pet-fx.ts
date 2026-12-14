@@ -19,6 +19,7 @@ import {
   petParticleCount,
   petParticleSvg,
 } from "./pet-art";
+import { hex } from "./pet-colour";
 
 /** A skin's effects, painted. */
 export interface PetFx {
@@ -128,19 +129,6 @@ function glowColor(skin: PetSkin, t: number, still: boolean) {
   const k = Math.round(((Math.sin(t * 1.6) + 1) / 2) * 12) / 12;
   const mixed = a.map((v, i) => Math.round(v + (b[i] - v) * k));
   return `rgb(${mixed[0]},${mixed[1]},${mixed[2]})`;
-}
-function hex(c: string) {
-  const v = c.replace("#", "");
-  const n = parseInt(
-    v.length === 3
-      ? v
-          .split("")
-          .map((x) => x + x)
-          .join("")
-      : v.slice(0, 6),
-    16,
-  );
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
 /**

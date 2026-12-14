@@ -10,6 +10,9 @@
  * or the shell).
  */
 import { outlined, PET_LINE_MAX } from "../art-outline";
+import { dark, hex, light, mix } from "./pet-colour";
+// The battle reads it from here (pet-follow.ts).
+export { colorNumber } from "./pet-colour";
 import {
   PETS,
   PET_SKIN_BY_ID,
@@ -28,44 +31,6 @@ import {
   sproutLeafY,
   sproutlingBody,
 } from "./pet-bodies";
-
-/* ---------------------------------------------------------------- colour */
-
-const hex = (c: string) => {
-  const v = c.replace("#", "");
-  const n = parseInt(
-    v.length === 3
-      ? v
-          .split("")
-          .map((x) => x + x)
-          .join("")
-      : v,
-    16,
-  );
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-};
-const toHex = (r: number, g: number, b: number) =>
-  "#" +
-  [r, g, b]
-    .map((x) =>
-      Math.max(0, Math.min(255, Math.round(x)))
-        .toString(16)
-        .padStart(2, "0"),
-    )
-    .join("");
-/** Mix `a` toward `b` by t (0..1). */
-export function mix(a: string, b: string, t: number) {
-  const [r1, g1, b1] = hex(a),
-    [r2, g2, b2] = hex(b);
-  return toHex(r1 + (r2 - r1) * t, g1 + (g2 - g1) * t, b1 + (b2 - b1) * t);
-}
-const light = (c: string, t: number) => mix(c, "#ffffff", t);
-const dark = (c: string, t: number) => mix(c, "#141026", t);
-/** A colour as a number (Phaser tints and glows). */
-export const colorNumber = (c: string) => {
-  const [r, g, b] = hex(c);
-  return (r << 16) | (g << 8) | b;
-};
 
 /* --------------------------------------------------------------- anchors */
 
