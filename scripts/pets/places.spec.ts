@@ -182,6 +182,124 @@ for (const skin of SKINS)
     }
   });
 
+// ---- arriving in the Lobby: from the moment its parts take over (when a
+// Mythical's entrance begins: pets/mythic-entrance.ts), at small phones'
+// sizes. The Lobby is still starting then, so the page itself copies the
+// pet's canvas every 150 ms from that moment; each copy is then laid over
+// the Lobby (its live canvas hidden) where the canvas stands. ----
+const ARRIVE_GAP = 150;
+for (const [w, h] of [
+  [667, 375],
+  [844, 390],
+] as const)
+  for (const skin of SKINS)
+    test(`arrive ${w} ${skin}`, async ({ browser }) => {
+      const context = await browser.newContext({
+        viewport: { width: w, height: h },
+        deviceScaleFactor: 2,
+        isMobile: true,
+        hasTouch: true,
+      });
+      const page = await context.newPage();
+      await page.addInitScript(
+        ({ n, gap }) => {
+          const win = window as unknown as {
+            __arrive: { t: number; url: string }[];
+          };
+          win.__arrive = [];
+          let t0 = -1;
+          const watch = new MutationObserver(() => {
+            const c = document.querySelector<HTMLCanvasElement>(
+              "#lobby-fighter > .lobby-pet.is-rigged",
+            );
+            if (!c || t0 >= 0) return;
+            t0 = performance.now();
+            watch.disconnect();
+            const grab = () => {
+              win.__arrive.push({
+                t: Math.round(performance.now() - t0),
+                url: c.toDataURL(),
+              });
+              if (win.__arrive.length < n) setTimeout(grab, gap);
+            };
+            requestAnimationFrame(grab);
+          });
+          watch.observe(document, {
+            subtree: true,
+            childList: true,
+            attributes: true,
+            attributeFilter: ["class"],
+          });
+        },
+        { n: FRAMES, gap: ARRIVE_GAP },
+      );
+      try {
+        await shopServer(page, taking(skin));
+        await openLobby(page);
+        await expect
+          .poll(() => page.evaluate(() => (window as any).__arrive.length), {
+            timeout: 30_000,
+          })
+          .toBe(FRAMES);
+        const canvas = page.locator("#lobby-fighter > .lobby-pet");
+        const r = (await canvas.boundingBox())!;
+        const side = Math.min(h, Math.max(r.width, r.height) * 1.5);
+        const clip = {
+          x: Math.max(0, Math.min(w - side, r.x + r.width / 2 - side / 2)),
+          y: Math.max(0, Math.min(h - side, r.y + r.height / 2 - side / 2)),
+          width: side,
+          height: side,
+        };
+        await canvas.evaluate(
+          (c) => ((c as HTMLElement).style.visibility = "hidden"),
+        );
+        const bg = (await page.screenshot({ clip })).toString("base64");
+        const frames = await page.evaluate(
+          async ({ bg, clip, r }) => {
+            const load = (src: string) =>
+              new Promise<HTMLImageElement>((ok) => {
+                const im = new Image();
+                im.onload = () => ok(im);
+                im.src = src;
+              });
+            const back = await load(`data:image/png;base64,${bg}`);
+            const k = back.width / clip.width;
+            const out: { t: number; url: string }[] = [];
+            for (const f of (window as any).__arrive) {
+              const c = document.createElement("canvas");
+              c.width = back.width;
+              c.height = back.height;
+              const g = c.getContext("2d")!;
+              g.drawImage(back, 0, 0);
+              g.drawImage(
+                await load(f.url),
+                (r.x - clip.x) * k,
+                (r.y - clip.y) * k,
+                r.width * k,
+                r.height * k,
+              );
+              out.push({ t: f.t, url: c.toDataURL("image/png") });
+            }
+            return out;
+          },
+          { bg, clip, r },
+        );
+        const d = dir(`arrive-${w}`);
+        frames.forEach((f, i) =>
+          writeFileSync(
+            join(d, `${skin}-f${i}.png`),
+            Buffer.from(f.url.split(",")[1]!, "base64"),
+          ),
+        );
+        writeFileSync(
+          join(d, `${skin}-times.json`),
+          JSON.stringify(frames.map((f) => f.t)),
+        );
+      } finally {
+        await context.close();
+      }
+    });
+
 // ---- the Plaza (plaza-pets.spec.ts; walking by the keys, plaza-gait.spec.ts) ----
 for (const skin of SKINS)
   test(`plaza ${skin}`, async ({ browser }) => {

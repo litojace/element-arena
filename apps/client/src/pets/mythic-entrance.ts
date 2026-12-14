@@ -55,7 +55,7 @@ export function entrancePose(ent: PetMythicEntrance, e: number): WholePose {
     case "aurora-rise": {
       // It rises on its light, unfurling tall.
       const up = bump(q);
-      return { lift: 5 * up, tilt: 0, sx: 1 - 0.04 * up, sy: 1 + 0.08 * up };
+      return { lift: 9 * up, tilt: 0, sx: 1 - 0.05 * up, sy: 1 + 0.1 * up };
     }
     case "tide-rise": {
       // It dips into a ripple and rises out of it.
@@ -73,10 +73,10 @@ export function entrancePose(ent: PetMythicEntrance, e: number): WholePose {
       const seed = bump(q / 0.3),
         spring = bump((q - 0.22) / 0.55);
       return {
-        lift: 6 * spring,
+        lift: 11 * spring,
         tilt: 0,
-        sx: 1 + 0.08 * seed - 0.05 * spring,
-        sy: 1 - 0.16 * seed + 0.12 * spring,
+        sx: 1 + 0.15 * seed - 0.06 * spring,
+        sy: 1 - 0.26 * seed + 0.16 * spring,
       };
     }
     case "eclipse": {
@@ -198,15 +198,16 @@ export function entranceSprites(
       break;
     }
     case "aurora-rise": {
-      // Its curtain sweeps up from the ground; motes rise round it.
+      // Its curtain sweeps up from the ground in one bright pass; motes
+      // rise round it.
       put(
         "ray",
         "back",
         50,
-        GROUND - 40 * q,
+        GROUND - 46 * q,
         1,
         0,
-        1.4 * bump(q),
+        3 * bump(q),
         tint(skin, "accent"),
       );
       for (let i = 0; i < 6; i++) {
@@ -259,6 +260,28 @@ export function entranceSprites(
       // A seed glints on the ground; sparkles sprout up round it.
       const seed = bump(q / 0.3);
       put("glint", "front", 50, GROUND - 2, 6 * seed, 0, seed, c.trim);
+      // As it pops up: a ring bursts out round its feet.
+      const pop = clamp((q - 0.24) / 0.5, 0, 1);
+      put(
+        "ring",
+        "back",
+        50,
+        GROUND - 1,
+        10 + 34 * pop,
+        0.3,
+        pop > 0 ? 1 - pop : 0,
+        c.trim,
+      );
+      put(
+        "arc",
+        "front",
+        50,
+        GROUND - 1,
+        10 + 34 * pop,
+        0.3,
+        pop > 0 ? 1 - pop : 0,
+        c.trim,
+      );
       for (let i = 0; i < 6; i++) {
         const a = -Math.PI / 2 + ((i - 2.5) / 2.5) * 1.3;
         const u = clamp((q - 0.22) / 0.7, 0, 1);
@@ -267,7 +290,7 @@ export function entranceSprites(
           i % 2 ? "front" : "back",
           50 + Math.cos(a) * (8 + 34 * u),
           GROUND - 6 + Math.sin(a) * (8 + 46 * u),
-          2.6,
+          3.4,
           0,
           bump(u),
           i % 2 ? c.trim : "#ffffff",

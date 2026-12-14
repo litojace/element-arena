@@ -41,9 +41,9 @@ describe("a Mythical's entrance", () => {
       for (let e = 0.05; e < ENTRANCE_SECONDS; e += 0.05) {
         const p = entrancePose(skin.mythic!.entrance, e);
         moved ||= Math.abs(p.lift) > 1 || Math.abs(p.sy - 1) > 0.03;
-        expect(p.sx, skin.id).toBeGreaterThan(0.8);
-        expect(p.sy, skin.id).toBeGreaterThan(0.8);
-        expect(Math.abs(p.lift), skin.id).toBeLessThan(10);
+        expect(p.sx, skin.id).toBeGreaterThan(0.7);
+        expect(p.sy, skin.id).toBeGreaterThan(0.7);
+        expect(Math.abs(p.lift), skin.id).toBeLessThan(12);
       }
       expect(moved, skin.id).toBe(true);
     }

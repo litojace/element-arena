@@ -99,7 +99,7 @@ Mythical draws these instead of the generic rising particles.
 | --- | --- | --- |
 | Comet King | a small comet orbits its head, behind it on the far side | streaks along its comet's tail, sparks shed off its end |
 | Aurora Bloom | a curtain of light behind it: thin rays in a light tint of its accent, fading upward in four steps, the hem waving | motes rise off its bloom; a glint runs up its middle ray |
-| Ancient Leviathan | three fish swim round its shell | bubbles rise off the reef as its fan sways |
+| Ancient Leviathan | three fish swim round its shell, never over its face (one passing its face swims behind it: `petFaceBox`) | bubbles rise off the reef as its fan sways |
 | World Seed | three glowing seeds round its canopy | glints run round its halo's near half |
 | Void Howler | `moonlight`: a glint runs round its crescent moon's lit rim, then rests (a shade sliding over the moon showed as a dark disc in the sky beside the crescent) | void motes drift off its moon |
 | Nebula Shell | two small worlds orbit its crown, behind it on the far side | its crown's star throws a glint now and then |
@@ -144,10 +144,10 @@ moves). A fight plays only a pet's power, so never a signature.
 
 | Skin | Signature | What it does |
 | --- | --- | --- |
-| Comet King | `stargaze` | up on its toes, it looks up as its comet lifts, whirls and flashes, sparks spiralling round it |
+| Comet King | `stargaze` | up on its toes, it looks up (its head well back) as its comet lifts, whirls and flashes, sparks spiralling round it |
 | Aurora Bloom | `bloom` | a crouch, then up as its bloom opens wide, arms out, eyes shut happy; petals burst out and its curtain brightens |
-| Ancient Leviathan | `tide-call` | head up and out, it rises on rings of water spreading under it, bubbles rising |
-| World Seed | `seed-shower` | its canopy shakes; seeds fall round it and each sprouts a star where it lands |
+| Ancient Leviathan | `tide-call` | head up and out, it rises high on rings of water spreading round its feet (each ring's far half behind it, its near half in front), bubbles rising |
+| World Seed | `seed-shower` | its canopy shakes; four big seeds fall out past its body and each pops up as a star where it lands, a ring round it |
 | Void Howler | `howl` | head back, eyes shut, ears back; its moon flares full and rings of light ripple out from it |
 | Nebula Shell | `starmap` | it looks up as a constellation draws itself over its shell, star by star |
 
@@ -162,7 +162,7 @@ own, where it plays (taps, waiting, its hello; its power stays its
 species'), that no other rarity has one, that it starts and ends at rest
 in every view, and that its sprites stay within the budget.
 
-Pictures: [each on the Shop's stage, picked](mythic/signature/shop.webp), 8 frames 0.3 s apart; [Aurora Bloom, Comet King, World Seed and Nebula Shell, zoomed](mythic/signature/zoom.webp).
+Pictures: [each on the Shop's stage, picked](mythic/signature/shop.webp), 8 frames 0.3 s apart; [Ancient Leviathan, Comet King and World Seed, zoomed](mythic/signature/zoom.webp).
 
 ## Entrances
 
@@ -179,9 +179,9 @@ parts paint a moment after the picture.
 | Skin | Entrance | What it does (1.4 s) |
 | --- | --- | --- |
 | Comet King | `starfall` | a shooting star falls onto its head: a squash, a ring of starlight on the ground, sparks, a hop |
-| Aurora Bloom | `aurora-rise` | its curtain sweeps up from the ground and motes rise as it rises tall |
+| Aurora Bloom | `aurora-rise` | its curtain sweeps up from the ground in one bright pass and motes rise as it rises tall |
 | Ancient Leviathan | `tide-rise` | it dips into a ripple and rises out of it, bubbles coming up |
-| World Seed | `sprout-up` | a seed glints on the ground; it squashes small and springs up as sparkles sprout |
+| World Seed | `sprout-up` | a seed glints on the ground; it squashes small and springs up tall as a ring bursts round its feet and sparkles sprout |
 | Void Howler | `eclipse` | a ring of its light closes in round it, then its moon flares |
 | Nebula Shell | `warp` | warp lines rush in from both sides, it stretches wide and snaps back, stars glint |
 
@@ -192,7 +192,12 @@ Mythical has its own, that it starts and ends at rest and stays near its
 size, the budget, and that only the Lobby and the stage play it.
 
 Pictures: [each picked on the Shop's stage](mythic/entrance/shop.webp),
-8 frames 0.3 s apart: its entrance, then its signature.
+8 frames 0.3 s apart: its entrance, then its signature. In the Lobby from
+the moment its parts take over, at [667×375](mythic/entrance/lobby-667.webp)
+and [844×390](mythic/entrance/lobby-844.webp) (frames at about 0, 0.4, 0.8,
+1.1, 1.3, 1.6, 1.9 and 2.2 s: the page copies the pet's canvas as the Lobby
+starts, `scripts/pets/places.spec.ts` "arrive"). On the Lobby's light wall,
+Aurora Bloom's curtain is faint; its rise reads.
 
 ## Cost
 
