@@ -998,9 +998,12 @@ export function quillpupBody(p: P, view: BodyView): BodyLayers {
         ["footL", foot(42.5, 88.6, 6, u(p, "foot"))],
         ["armL", paw(35.5, 77.5, 20, u(p, "fur"))],
         ["head", head],
-        ["quills", quills],
+        // From behind its quills are its back: its ears (and anything on its
+        // head) go under them, only what pokes past them showing (owner,
+        // 14 Dec: from behind, nothing of the head covers the back).
         ["earR", ear(60, 36, 14, farFur, false, 0.8)],
         ["earL", ear(31, 41, -30, dark(c.body, 0.06), false)],
+        ["quills", quills],
         ["tail", backTail(58)],
       ];
     return [
@@ -1010,9 +1013,9 @@ export function quillpupBody(p: P, view: BodyView): BodyLayers {
       ["footR", foot(58, 88.6, 6, u(p, "foot"))],
       ["body", body],
       ["head", head],
-      ["quills", quills],
       ["earL", ear(31.4, 39.4, -28, dark(c.body, 0.06), false)],
       ["earR", ear(68.6, 39.4, 28, dark(c.body, 0.06), false)],
+      ["quills", quills],
       ["tail", backTail(50)],
     ];
   }
