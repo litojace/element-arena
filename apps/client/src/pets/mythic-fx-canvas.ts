@@ -152,13 +152,6 @@ function sprite(g: CanvasRenderingContext2D, s: MythicSprite, t: number) {
       g.stroke();
       break;
     }
-    case "shade": {
-      g.fillStyle = s.color;
-      g.beginPath();
-      g.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      g.fill();
-      break;
-    }
   }
 }
 

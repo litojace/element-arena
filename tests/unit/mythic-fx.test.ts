@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PET_SKIN_BY_ID, PET_SKINS } from "../../packages/shared/src/pets";
 import { PET_VIEWS } from "../../apps/client/src/pets/pet-art";
+import { VOID_MOON } from "../../apps/client/src/pets/mythic/void-mane";
 import {
   AURA_MAX,
   HEAD_MAX,
@@ -53,6 +54,25 @@ describe("a Mythical's aura and head sprites", () => {
       ))
         if (s.kind === "comet") layers.add(s.layer);
     expect([...layers].sort()).toEqual(["back", "front"]);
+  });
+
+  it("Void Howler's moonlight runs on its moon's rim, never a disc in the sky", () => {
+    // The moon is a crescent (mythic/void-mane.ts): a shade sliding over it
+    // showed as a dark disc beside it. Its light keeps to the lit rim.
+    const skin = PET_SKIN_BY_ID["pet-quillpup-voidhowler"]!;
+    for (const view of PET_VIEWS) {
+      const [cx, cy] = VOID_MOON[view];
+      let seen = 0;
+      for (let t = 0; t < 6; t += 0.13) {
+        const s = mythicSprites(skin, t, { view, moving: false }, []);
+        for (const g of s.filter((g) => g.kind === "glint")) {
+          seen++;
+          expect(Math.hypot(g.x - (cx + 2), g.y - cy), view).toBeCloseTo(8, 5);
+          expect(g.x, view).toBeLessThanOrEqual(cx + 2 + 1e-9);
+        }
+      }
+      expect(seen, view).toBeGreaterThan(10);
+    }
   });
 
   it("from behind, a Shellkin's head sprites hide with its head", () => {

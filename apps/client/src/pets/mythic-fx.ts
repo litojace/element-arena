@@ -29,8 +29,7 @@ export type MythicSpriteKind =
   | "fish"
   | "ray"
   | "seed"
-  | "planet"
-  | "shade";
+  | "planet";
 export interface MythicSprite {
   kind: MythicSpriteKind;
   layer: "back" | "front" | "top";
@@ -311,9 +310,24 @@ export function mythicSprites(
       }
       break;
     }
-    case "moon-phase": {
-      // Its moon waxes and wanes: a shade over it, sliding.
-      put("shade", "top", px + 6 * Math.sin(t * 0.5), py, 7.5, 0, 0.6, c.body);
+    case "moonlight": {
+      // Light runs round its moon's lit rim, top to bottom, then rests. The
+      // rim is the crescent's outer circle (mythic/void-mane.ts: radius 8,
+      // its centre 2 right of the pivot).
+      if (headHidden) break;
+      const q = frac(t * 0.3) * 1.6;
+      if (q > 1) break;
+      const ang = -Math.PI / 2 - Math.PI * q;
+      put(
+        "glint",
+        "top",
+        px + 2 + 8 * Math.cos(ang),
+        py + 8 * Math.sin(ang),
+        2.6 * hump(q),
+        0,
+        hump(q),
+        "#ffffff",
+      );
       break;
     }
     case "orbit-planets": {

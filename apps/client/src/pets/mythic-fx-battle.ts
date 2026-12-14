@@ -123,9 +123,6 @@ export function drawMythicInFight(
       case "planet":
         solid.fillStyle(color, s.alpha).fillCircle(x, y, r);
         break;
-      case "shade":
-        solid.fillStyle(color, s.alpha).fillCircle(x, y, r);
-        break;
     }
   }
 }

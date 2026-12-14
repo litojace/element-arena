@@ -275,7 +275,7 @@ export type PetMythicAura =
   | "aurora-curtain"
   | "orbit-fish"
   | "orbit-seeds"
-  | "moon-phase"
+  | "moonlight"
   | "orbit-planets";
 /** Its signature move, idle and on a tap (step 5). */
 export type PetMythicSignature =
@@ -937,7 +937,7 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
         accessory: undefined,
         mythic: {
           form: "void-mane",
-          aura: "moon-phase",
+          aura: "moonlight",
           signature: "howl",
           entrance: "eclipse",
         },
