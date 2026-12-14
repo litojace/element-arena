@@ -81,7 +81,7 @@ export interface GoldmendLook {
   element: GoldmendElement;
 }
 
-/** First pass: three champions, one per head shape (ears, shell, hood). */
+/** First pass: one champion per head shape (ears, shell, hood, the widest). */
 export const GOLDMEND_LOOK: Partial<Record<CharacterId, GoldmendLook>> = {
   voltkit: {
     element: "electric",
@@ -90,6 +90,10 @@ export const GOLDMEND_LOOK: Partial<Record<CharacterId, GoldmendLook>> = {
     element: "earth",
   },
   duskveil: {
+    element: "shadow",
+  },
+  // The widest head (owner, 14 Dec: wings from the back, never the head).
+  shadopus: {
     element: "shadow",
   },
 };

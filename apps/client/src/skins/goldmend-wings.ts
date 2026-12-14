@@ -1,6 +1,7 @@
 import type { CreaturePart } from "../creature-design";
 import { GLAZE } from "./goldmend-look";
 import { headBottom, headOutline, headSpan } from "./head-fit";
+import { wingStyle, type WingStyle } from "./goldmend-wing-styles";
 import { r1 } from "./goldmend-kit";
 import type { Kit } from "./modern-designs";
 
@@ -26,6 +27,8 @@ type Pt = [number, number];
 const ROOT_BELOW_HEAD = 2;
 /** The longest level run a wing may take to clear a head (art units). */
 const MAX_RUN = 60;
+/** How far below the first pair's roots a second pair roots (art units). */
+const LOWER_PAIR_DROP = 10;
 /**
  * A wing hangs from its top edge, as a bird's does from its arm: the edge
  * arches from the shoulder blade up and out to the wing's tip (a quadratic
@@ -56,7 +59,8 @@ export interface Pose {
  * Stage II's wings are a fledgling's (owner, 14 Dec: "stage2 ... dạng cánh
  * nhỏ lại kiểu cánh non. Còn stage3 là cánh trưởng thành"): about 60% of the
  * mature wing's size, the tip curled down a little, fewer, shorter, rounder
- * feathers in soft down. Stage III keeps the mature pose.
+ * feathers in soft down, relative to the style's own. Stage III keeps the
+ * mature pose.
  */
 export function fledgling(p: Pose): Pose {
   return {
@@ -64,9 +68,9 @@ export function fledgling(p: Pose): Pose {
     span: p.span * 0.6,
     arch: [p.arch[0], p.arch[1] * 0.85],
     tip: [p.tip[0] * 0.95, p.tip[1] * 0.7],
-    primaries: 7,
-    featherLen: 0.75,
-    featherWidth: 0.36,
+    primaries: Math.max(5, Math.round(p.primaries * 0.64)),
+    featherLen: p.featherLen * 0.75,
+    featherWidth: Math.min(0.48, p.featherWidth * 1.5),
     downy: true,
   };
 }
@@ -125,8 +129,13 @@ const PROFILE_POSE: Pose = {
   featherWidth: 0.24,
   downy: false,
 };
-const SHADE_1 = "#eef0f5",
-  SHADE_2 = "#dfe4ee";
+/** The lower pair of a two-pair style: smaller, reaching out and a little down. */
+const lowerPair = (p: Pose): Pose => ({
+  ...p,
+  arch: [p.arch[0], p.arch[1] * 0.45],
+  tip: [p.tip[0] * 0.95, p.tip[1] * 0.4],
+  primaries: Math.max(6, p.primaries - 4),
+});
 
 /** A pose's top edge at t (0 the root, 1 the tip), in wing units. */
 function edgeUV(p: Pose, t: number): Pt {
@@ -202,9 +211,37 @@ function fitToHead(k: Kit, pl: WingPlacement): WingPlacement {
  * never has wings coming out of it. Layers by where each wing really is
  * (CLAUDE.md, "Layer each piece by where it really is in each view").
  */
-export function wingLayout(k: Kit, stage = 3): WingPlacement[] {
-  /** The pose at this stage: a fledgling's at Stage II, mature after. */
-  const aged = (p: Pose) => (stage >= 3 ? p : fledgling(p));
+export function wingLayout(
+  k: Kit,
+  stage = 3,
+  style: WingStyle = wingStyle(),
+): WingPlacement[] {
+  /** The style's pose at this stage: a fledgling's at Stage II, grown after. */
+  const aged = (p: Pose) =>
+    stage >= 3 ? style.shape(p) : fledgling(style.shape(p));
+  const placed = layoutOnePair(k, aged);
+  if (style.pairs === 1) return placed;
+  // Two pairs: a smaller one under each visible wing, drawn first (under).
+  const lower = placed
+    .filter((pl) => pl.which !== "far")
+    .map((pl) =>
+      fitToHead(k, {
+        ...pl,
+        y: pl.y + LOWER_PAIR_DROP,
+        run: 0,
+        scale: 0.55,
+        pose: lowerPair(pl.pose),
+      }),
+    );
+  return [
+    ...placed.filter((pl) => pl.which === "far"),
+    ...lower,
+    ...placed.filter((pl) => pl.which !== "far"),
+  ];
+}
+
+/** One pair's placements in the kit's view, each pose aged for the stage. */
+function layoutOnePair(k: Kit, aged: (p: Pose) => Pose): WingPlacement[] {
   // Below the head and on the torso: some heads end above it (Duskveil's
   // hood), most overhang it.
   const neck = Math.max(headBottom(k), k.T) + ROOT_BELOW_HEAD;
@@ -277,6 +314,7 @@ function wing(
   lit: boolean,
   light: string,
   hot: string,
+  st: WingStyle,
 ) {
   const { s, dim, pose: p } = pl;
   const L = p.span * pl.scale;
@@ -297,17 +335,33 @@ function wing(
     const n: Pt = [-d[1], d[0]];
     const P = (along: number, across: number) =>
       `${r1(b[0] + d[0] * along + n[0] * across)} ${r1(b[1] + d[1] * along + n[1] * across)}`;
-    // A feather, not a tube: narrow at the quill, widest past halfway, a
-    // soft point; the outer vane a little wider than the inner.
-    const outline = `M${P(0, -w * 0.18)}C${P(len * 0.3, -w * 0.62)} ${P(len * 0.78, -w * 0.62)} ${P(len, -w * 0.04)}C${P(len * 0.8, w * 0.42)} ${P(len * 0.32, w * 0.5)} ${P(0, w * 0.18)}Z`;
+    // A feather, not a tube: narrow at the quill, widest past halfway; its
+    // end by the style's cut (a soft point, a round puff, a long blade).
+    const outline =
+      st.cut === "round"
+        ? `M${P(0, -w * 0.25)}C${P(len * 0.25, -w * 0.7)} ${P(len * 0.95, -w * 0.75)} ${P(len, -w * 0.05)}C${P(len, w * 0.55)} ${P(len * 0.3, w * 0.6)} ${P(0, w * 0.25)}Z`
+        : st.cut === "long"
+          ? `M${P(0, -w * 0.15)}C${P(len * 0.35, -w * 0.55)} ${P(len * 0.75, -w * 0.45)} ${P(len, 0)}C${P(len * 0.75, w * 0.35)} ${P(len * 0.3, w * 0.45)} ${P(0, w * 0.15)}Z`
+          : `M${P(0, -w * 0.18)}C${P(len * 0.3, -w * 0.62)} ${P(len * 0.78, -w * 0.62)} ${P(len, -w * 0.04)}C${P(len * 0.8, w * 0.42)} ${P(len * 0.32, w * 0.5)} ${P(0, w * 0.18)}Z`;
     const quill = `M${P(w * 0.2, 0)}Q${P(len * 0.55, -w * 0.06)} ${P(len * 0.92, -w * 0.05)}`;
     const rim = `M${P(len * 0.55, -w * 0.5)}C${P(len * 0.78, -w * 0.52)} ${P(len * 0.95, -w * 0.25)} ${P(len, -w * 0.04)}`;
+    const cap = `M${P(len * 0.68, -w * 0.56)}C${P(len * 0.85, -w * 0.56)} ${P(len * 0.98, -w * 0.3)} ${P(len, -w * 0.04)}C${P(len * 0.9, w * 0.32)} ${P(len * 0.78, w * 0.44)} ${P(len * 0.68, w * 0.44)}Z`;
+    const glow = st.light?.glow
+      ? `<path d="${outline}" fill="none" stroke="${light}" stroke-width="${r1(w * 0.9)}" stroke-opacity=".28" stroke-linejoin="round"/>`
+      : "";
+    const body = st.light
+      ? `<path d="${outline}" fill="${fill}" fill-opacity="${st.light.fillOpacity}" stroke="${st.outline.color}" stroke-width="${st.outline.width}" stroke-opacity="${st.outline.opacity}" stroke-linejoin="round" stroke-linecap="round"/>`
+      : k.path(outline, fill, st.outline.color, st.outline.width);
     return (
-      k.path(outline, fill, k.ink, 1.05) +
-      (p.downy
+      glow +
+      body +
+      (st.goldTip ? k.path(cap, GLAZE.gilt, GLAZE.giltDark, 0.7) : "") +
+      (p.downy || st.light
         ? ""
         : `<path d="${quill}" fill="none" stroke="${GLAZE.shade}" stroke-width="0.9" stroke-linecap="round"/>`) +
-      `<path d="${rim}" fill="none" stroke="${GLAZE.gilt}" stroke-width="1.2" stroke-linecap="round"/>` +
+      (st.rim.width
+        ? `<path d="${rim}" fill="none" stroke="${st.rim.color}" stroke-width="${st.rim.width}" stroke-linecap="round"/>`
+        : "") +
       (lit
         ? k.lume(
             "twinkle",
@@ -346,25 +400,29 @@ function wing(
     }
     return out;
   };
+  // Under a wide head the arm runs out before it rises: a soft curve that
+  // dips a little, wrapped in a collar of down (lead's review, 14 Dec: a
+  // straight feathered bar read as a ruler across the back, a flat band
+  // under the chin from the front).
+  const sag = Math.min(6, pl.run * 0.18);
+  const runAt = (f: number): Pt => [
+    pl.x + s * pl.run * f,
+    pl.y + 4 * sag * f * (1 - f),
+  ];
+  let run = "";
+  if (pl.run) {
+    const puffs = Math.ceil(pl.run / 5) + 1;
+    for (let i = 0; i < puffs; i++) {
+      const [x, y] = runAt(i / (puffs - 1));
+      run += `<ellipse cx="${r1(x)}" cy="${r1(y + 1.5)}" rx="${r1(L * 0.075 + 1.5)}" ry="${r1(L * 0.06 + 1.2)}" fill="${st.fills[2]}"${st.light ? ` fill-opacity="${st.light.fillOpacity}"` : ""} stroke="${st.outline.color}" stroke-width="${st.outline.width * 0.85}"/>`;
+    }
+  }
   // The top edge, a glazed ridge with a gold line, drawn over the roots,
-  // from the root along the level run and up the arch.
+  // from the root along the run's curve and up the arch.
   const pts = [
-    ...(pl.run ? [[pl.x, pl.y] as Pt] : []),
+    ...(pl.run ? Array.from({ length: 6 }, (_, i) => runAt(i / 6)) : []),
     ...Array.from({ length: 11 }, (_, i) => toArt(edge((i / 10) * 0.86))),
   ];
-  // Small coverts along the run, so the arm reads as wing, not a rod.
-  let run = "";
-  const coverts = Math.floor(pl.run / 6);
-  for (let i = 0; i < coverts; i++)
-    run += feather(
-      [pl.x + (s * (pl.run * (i + 0.5))) / coverts, pl.y],
-      p.inner,
-      L * 0.15,
-      L * 0.2,
-      GLAZE.white,
-      60 + i,
-      false,
-    );
   const ridge = `M${pts.map((q) => q.map(r1).join(" ")).join("L")}`;
   return (
     row(
@@ -373,7 +431,7 @@ function wing(
       1,
       (t) => 0.4 + 0.36 * t,
       p.featherWidth,
-      dim ? SHADE_2 : SHADE_1,
+      dim ? st.dimFills[0] : st.fills[0],
       0,
       lit,
     ) +
@@ -383,7 +441,7 @@ function wing(
       0.84,
       (t) => 0.27 + 0.22 * t,
       p.featherWidth,
-      dim ? SHADE_1 : "#f6f7fa",
+      dim ? st.dimFills[1] : st.fills[1],
       20,
       false,
     ) +
@@ -393,14 +451,14 @@ function wing(
       0.74,
       (t) => 0.16 + 0.12 * t,
       p.featherWidth,
-      GLAZE.white,
+      st.fills[2],
       40,
       false,
     ) +
     run +
-    `<path d="${ridge}" fill="none" stroke="${k.ink}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<path d="${ridge}" fill="none" stroke="${st.light ? light : k.ink}" stroke-width="3.6"${st.light ? ' stroke-opacity=".55"' : ""} stroke-linecap="round" stroke-linejoin="round"/>` +
     `<path d="${ridge}" fill="none" stroke="${GLAZE.white}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>` +
-    `<path d="${ridge}" fill="none" stroke="${GLAZE.gilt}" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<path d="${ridge}" fill="none" stroke="${GLAZE.gilt}" stroke-width="${st.goldTip ? 1.6 : 1.1}" stroke-linecap="round" stroke-linejoin="round"/>` +
     crack(toArt, edge, p, light, hot)
   );
 }
@@ -443,12 +501,13 @@ export function angelWings(
   light: string,
   hot: string,
   stage: number,
+  style: WingStyle = wingStyle(),
 ): [CreaturePart, string][] {
   const lit = stage >= 3;
   const out: [CreaturePart, string][] = [];
   // One group a layer and kind (the pair from the front or behind is one).
-  for (const pl of wingLayout(k, stage)) {
-    const svg = wing(k, pl, lit, light, hot);
+  for (const pl of wingLayout(k, stage, style)) {
+    const svg = wing(k, pl, lit, light, hot, style);
     const last = out[out.length - 1];
     const tag = `<g data-wing="${pl.which}">`;
     if (last && last[0] === pl.layer && last[1].startsWith(tag))

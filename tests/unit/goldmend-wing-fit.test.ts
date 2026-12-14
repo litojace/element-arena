@@ -6,6 +6,10 @@ import {
   wingLayout,
 } from "../../apps/client/src/skins/goldmend-wings";
 import {
+  WING_STYLES,
+  WING_STYLE_IDS,
+} from "../../apps/client/src/skins/goldmend-wing-styles";
+import {
   headBottom,
   headOutline,
   headSpan,
@@ -17,7 +21,8 @@ import { HEAD } from "../../apps/client/src/skins/skin-art";
 // Draft 5 rooted them at the cut's top less a few units, which on the
 // big-headed champions (Voltkit, Terradon, Duskveil) is inside the head:
 // from behind they fanned out of the skull. Every champion, every view,
-// the fledgling wings of Stage II and the mature ones of Stage III.
+// the fledgling wings of Stage II and the mature ones of Stage III, in every
+// wing style the owner is choosing from (goldmend-wing-styles.ts).
 const VIEWS = ["down", "left", "right", "up"] as const;
 const kitFor = (id: CharacterId, dir: (typeof VIEWS)[number]) =>
   stageKit(id, dir, HEAD[id][dir], []);
@@ -28,18 +33,19 @@ describe("Goldmend wings grow from the back", () => {
       for (const dir of VIEWS) {
         const k = kitFor(id, dir);
         const bottom = headBottom(k);
-        for (const stage of [2, 3])
-          for (const pl of wingLayout(k, stage)) {
-            if (pl.which === "far") continue;
-            const where = `${id} ${dir} ${pl.which} root y ${pl.y} (span ${pl.pose.span})`;
-            expect(
-              pl.y,
-              `${where}: below the head (${bottom})`,
-            ).toBeGreaterThan(bottom);
-            expect(pl.y, `${where}: on the upper torso`).toBeLessThanOrEqual(
-              (k.T + k.B) / 2,
-            );
-          }
+        for (const style of WING_STYLE_IDS)
+          for (const stage of [2, 3])
+            for (const pl of wingLayout(k, stage, WING_STYLES[style])) {
+              if (pl.which === "far") continue;
+              const where = `${style} ${id} ${dir} ${pl.which} root y ${pl.y} (span ${pl.pose.span})`;
+              expect(
+                pl.y,
+                `${where}: below the head (${bottom})`,
+              ).toBeGreaterThan(bottom);
+              expect(pl.y, `${where}: on the upper torso`).toBeLessThanOrEqual(
+                (k.T + k.B) / 2,
+              );
+            }
       }
   });
 
@@ -48,32 +54,40 @@ describe("Goldmend wings grow from the back", () => {
       const k = kitFor(id, "up");
       const o = headOutline(k),
         bottom = headBottom(k);
-      for (const stage of [2, 3])
-        for (const pl of wingLayout(k, stage))
-          for (const [x, y] of wingEdge(pl)) {
-            if (y < o.top || y > bottom) continue;
-            const [l, r] = headSpan(k, y);
-            expect(
-              x < l || x > r,
-              `${id} up (span ${pl.pose.span}): wing edge at ${x.toFixed(1)},${y.toFixed(1)} inside the head (${l}..${r})`,
-            ).toBe(true);
-          }
+      for (const style of WING_STYLE_IDS)
+        for (const stage of [2, 3])
+          for (const pl of wingLayout(k, stage, WING_STYLES[style]))
+            for (const [x, y] of wingEdge(pl)) {
+              if (y < o.top || y > bottom) continue;
+              const [l, r] = headSpan(k, y);
+              expect(
+                x < l || x > r,
+                `${style} ${id} up (span ${pl.pose.span}): wing edge at ${x.toFixed(1)},${y.toFixed(1)} inside the head (${l}..${r})`,
+              ).toBe(true);
+            }
     }
   });
 
   // Stage II's wings are a fledgling's, Stage III's grown (owner, 14 Dec:
   // "stage2 ... cánh non. Còn stage3 là cánh trưởng thành").
   it("give Stage II small fledgling wings and Stage III the grown ones", () => {
-    const reach = (k: ReturnType<typeof kitFor>, stage: number) =>
+    const reach = (
+      k: ReturnType<typeof kitFor>,
+      stage: number,
+      style: (typeof WING_STYLE_IDS)[number],
+    ) =>
       Math.max(
-        ...wingLayout(k, stage)
+        ...wingLayout(k, stage, WING_STYLES[style])
           .filter((pl) => pl.which !== "far")
           .flatMap((pl) => wingEdge(pl).map(([x]) => Math.abs(x - pl.x))),
       );
     for (const id of FIGHTER_IDS)
       for (const dir of VIEWS) {
         const k = kitFor(id, dir);
-        expect(reach(k, 2), `${id} ${dir}`).toBeLessThan(reach(k, 3) * 0.85);
+        for (const style of WING_STYLE_IDS)
+          expect(reach(k, 2, style), `${style} ${id} ${dir}`).toBeLessThan(
+            reach(k, 3, style) * 0.85,
+          );
       }
   });
 });
