@@ -1158,12 +1158,12 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-shellkin-treasure.text": "Ngọc mọc trên mai. Hải tặc ghen tị.",
   "shop.pet.pet-shellkin-abyssal": "Hoàng Đế Vực Thẳm",
   "shop.pet.pet-shellkin-abyssal.text":
-    "Trồi lên từ đáy sâu với vương miện san hô phát sáng.",
+    "Trồi lên từ đáy sâu, sáng rực nhờ vương miện mồi cá cần câu.",
   "shop.pet.pet-shellkin-fortress": "Pháo Đài Vàng",
   "shop.pet.pet-shellkin-fortress.text": "Mai vàng ròng nạm ngọc.",
   "shop.pet.pet-shellkin-moontide": "Triều Trăng",
   "shop.pet.pet-shellkin-moontide.text":
-    "Ngọn đèn của nó kéo thủy triều lên xuống.",
+    "Cây gậy trăng của nó kéo thủy triều lên xuống.",
   "shop.pet.pet-shellkin-nebula": "Mai Tinh Vân",
   "shop.pet.pet-shellkin-nebula.text":
     "Cõng cả dải ngân hà trên lưng, thêm vương miện sao.",

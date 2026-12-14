@@ -61,11 +61,20 @@ const CROWD: [
   ["Hoot", "glacelle", 24, 1350, 1230, "Legend", "#ffe08a"],
   ["Ink", "shadopus", 15, 1480, 1240, null, null],
 ];
+/** Pets in the Plaza (docs/pets.md): yours and two of the crowd's. */
+const PETS: Record<string, { species: string; skin: string }> = {
+  me: { species: "quillpup", skin: "pet-quillpup-cometking" },
+  Rin: { species: "shellkin", skin: "pet-shellkin-captain" },
+  Hoot: { species: "sproutling", skin: "pet-sproutling-aurora" },
+};
 async function crowd(page: Page) {
   await page.evaluate(
-    ({ crowd, me }) => {
+    ({ crowd, me, pets }) => {
       const w = window as any;
       w.__plazaPosition(me.x, me.y);
+      // Your pet trots after you (owner, 28 Nov: post 12 shows one).
+      // The name the HUD shows, or the patch brings back the harness's own.
+      w.__plazaWorld.updateProfile("local", { name: "Blaze", pet: pets.me });
       crowd.forEach(([name, character, level, x, y, title, titleColor], i) => {
         const id = `crowd-${i}`;
         w.__plazaWorld.join(id, `acct-${id}`, {
@@ -75,12 +84,19 @@ async function crowd(page: Page) {
           level,
           character,
           skin: null,
+          pet: pets[name] ?? null,
         });
         Object.assign(w.__plazaWorld.bodyOf(id), { x, y });
       });
     },
-    { crowd: CROWD, me: ME },
+    { crowd: CROWD, me: ME, pets: PETS },
   );
+  await expect
+    .poll(
+      () => page.evaluate(() => (window as any).__plaza.P.pet?.ready === true),
+      { timeout: 15_000 },
+    )
+    .toBe(true);
   // Drawn: every one of them among the Plaza's others (with its own
   // characters, like the Sprinter).
   await expect

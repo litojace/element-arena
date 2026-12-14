@@ -1195,12 +1195,13 @@ const lines: Lines<typeof shop> = {
     "Le crecieron gemas en el caparazón. Los piratas mueren de envidia.",
   "shop.pet.pet-shellkin-abyssal": "Emperador Abisal",
   "shop.pet.pet-shellkin-abyssal.text":
-    "Surgió de las profundidades con una corona de coral brillante.",
+    "Surgió de las profundidades, iluminado por una corona de señuelos de pez abisal.",
   "shop.pet.pet-shellkin-fortress": "Fortaleza Dorada",
   "shop.pet.pet-shellkin-fortress.text":
     "Un caparazón de oro macizo con gemas incrustadas.",
   "shop.pet.pet-shellkin-moontide": "Marea Lunar",
-  "shop.pet.pet-shellkin-moontide.text": "Su farol sube y baja la marea.",
+  "shop.pet.pet-shellkin-moontide.text":
+    "Su báculo de luna sube y baja la marea.",
   "shop.pet.pet-shellkin-nebula": "Caparazón Nebulosa",
   "shop.pet.pet-shellkin-nebula.text":
     "Carga una galaxia en la espalda, y una corona de estrellas.",

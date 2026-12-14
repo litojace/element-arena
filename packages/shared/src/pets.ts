@@ -174,6 +174,8 @@ export const PET_ACCESSORIES = {
     "bandana",
     "goggles",
     "knight-helm",
+    // Sky Paladin's own (a Legendary): no crest, a pointed brow, a sun.
+    "paladin-helm",
     "bow-tie",
     "headphones",
     "hero-cape",
@@ -260,7 +262,24 @@ export interface PetSkin {
    * the client draws once for any skin, in that skin's colours.
    */
   mythic?: PetMythic;
+  /**
+   * Legendary: its own piece, worn by no lower rarity, with a part that
+   * moves on its own (pets/legend/: drawn once for any skin that names it,
+   * in that skin's colours; docs/pets/legendary.md).
+   */
+  legend?: { piece: PetLegendPiece };
 }
+/** A Legendary's own piece (pets/legend/ draws them). */
+export type PetLegendPiece =
+  | "blossom-pin"
+  | "winged-helm"
+  | "fortress-turret"
+  | "moon-staff"
+  | "lure-crown"
+  | "sunflower-crown"
+  | "moss-crown"
+  | "flame-crest"
+  | "dragon-wings";
 /** A Mythical's own body parts (pets/pet-mythic-forms.ts draws them). */
 export type PetMythicForm =
   | "comet-tail"
@@ -572,52 +591,65 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
         ),
         motif: "firefly",
       },
-      L(
-        "Ancient Grove",
-        "grove",
-        "A thousand years old and still sprouting. Wears the forest.",
-        {
-          body: "#3f8f4f",
-          body2: "#a7d86b",
-          belly: "#e9f5c8",
-          accent: "#1f5e33",
-          trim: "#e6c35a",
-        },
-        "vine-cape",
-        "leaves",
-        "#c8f06b",
-      ),
-      L(
-        "Spring Festival",
-        "festival",
-        "Blossoms fall wherever it skips.",
-        {
-          body: "#ff9ec7",
-          body2: "#ffd6a5",
-          belly: "#fff4f8",
-          accent: "#ff5fa2",
-          trim: "#ffd166",
-        },
-        "flower-crown",
-        "petals",
-        "#ffb3d9",
-        "hop",
-      ),
-      L(
-        "Sunflower Sovereign",
-        "sunflower",
-        "Turns to face you like the sun.",
-        {
-          body: "#ffc533",
-          body2: "#ff8f1f",
-          belly: "#fff3c4",
-          accent: "#6b8e23",
-          trim: "#7a4a12",
-        },
-        "lotus-crown",
-        "sparkle",
-        "#ffd24d",
-      ),
+      {
+        ...L(
+          "Ancient Grove",
+          "grove",
+          "A thousand years old and still sprouting. Wears the forest.",
+          {
+            body: "#3f8f4f",
+            body2: "#a7d86b",
+            belly: "#e9f5c8",
+            accent: "#1f5e33",
+            trim: "#e6c35a",
+          },
+          "vine-cape",
+          "leaves",
+          "#c8f06b",
+        ),
+        legend: { piece: "moss-crown" },
+      },
+      {
+        ...L(
+          "Spring Festival",
+          "festival",
+          "Blossoms fall wherever it skips.",
+          {
+            body: "#ff9ec7",
+            body2: "#ffd6a5",
+            belly: "#fff4f8",
+            accent: "#ff5fa2",
+            trim: "#ffd166",
+          },
+          "flower-crown",
+          "petals",
+          "#ffb3d9",
+          "hop",
+        ),
+        // Its crown was Fairy Ring's (an Epic): its own blossom pin instead.
+        accessory: undefined,
+        legend: { piece: "blossom-pin" },
+      },
+      {
+        ...L(
+          "Sunflower Sovereign",
+          "sunflower",
+          "Turns to face you like the sun.",
+          {
+            body: "#ffc533",
+            body2: "#ff8f1f",
+            belly: "#fff3c4",
+            accent: "#6b8e23",
+            trim: "#7a4a12",
+          },
+          "lotus-crown",
+          "sparkle",
+          "#ffd24d",
+        ),
+        // Its crown was Lotus Dream's lotus (an Epic): its own sunflower.
+        accessory: undefined,
+        legend: { piece: "sunflower-crown" },
+      },
       {
         ...M(
           "World Seed",
@@ -842,53 +874,63 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
         "headphones",
         "notes",
       ),
-      L(
-        "Inferno Mane",
-        "inferno",
-        "A mane of living fire. Mind the quills.",
-        {
-          body: "#d9480f",
-          body2: "#ffb703",
-          belly: "#ffe8cc",
-          accent: "#7a1e05",
-          trim: "#ffd166",
-        },
-        "flame-mane",
-        "embers",
-        "#ff8c42",
-        "hop",
-      ),
-      L(
-        "Dragonling",
-        "dragonling",
-        "Probably a dragon. Definitely a good pup.",
-        {
-          body: "#2a9d8f",
-          body2: "#8ad37f",
-          belly: "#fff3c4",
-          accent: "#1d5e57",
-          trim: "#f4a261",
-        },
-        "dragon-horns",
-        "embers",
-        "#6ee7b7",
-      ),
-      L(
-        "Sky Paladin",
-        "paladin",
-        "Gold helm, white fur, a vow to the light.",
-        {
-          body: "#fff8e7",
-          body2: "#ffd98a",
-          belly: "#ffffff",
-          accent: "#c9a227",
-          trim: "#ffcf40",
-          eye: "#355c9a",
-        },
-        "knight-helm",
-        "sparkle",
-        "#ffe599",
-      ),
+      {
+        ...L(
+          "Inferno Mane",
+          "inferno",
+          "A mane of living fire. Mind the quills.",
+          {
+            body: "#d9480f",
+            body2: "#ffb703",
+            belly: "#ffe8cc",
+            accent: "#7a1e05",
+            trim: "#ffd166",
+          },
+          "flame-mane",
+          "embers",
+          "#ff8c42",
+          "hop",
+        ),
+        legend: { piece: "flame-crest" },
+      },
+      {
+        ...L(
+          "Dragonling",
+          "dragonling",
+          "Probably a dragon. Definitely a good pup.",
+          {
+            body: "#2a9d8f",
+            body2: "#8ad37f",
+            belly: "#fff3c4",
+            accent: "#1d5e57",
+            trim: "#f4a261",
+          },
+          "dragon-horns",
+          "embers",
+          "#6ee7b7",
+        ),
+        legend: { piece: "dragon-wings" },
+      },
+      {
+        ...L(
+          "Sky Paladin",
+          "paladin",
+          "Gold helm, white fur, a vow to the light.",
+          {
+            body: "#fff8e7",
+            body2: "#ffd98a",
+            belly: "#ffffff",
+            accent: "#c9a227",
+            trim: "#ffcf40",
+            eye: "#355c9a",
+          },
+          // Its own helm, not Little Knight's or Frost Knight's.
+          "paladin-helm",
+          "sparkle",
+          "#ffe599",
+        ),
+        legend: { piece: "winged-helm" },
+      },
       {
         ...M(
           "Comet King",
@@ -1117,42 +1159,52 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
         "gem-shell",
         "sparkle",
       ),
-      L(
-        "Abyssal Emperor",
-        "abyssal",
-        "Rose from the deep with a crown of glowing coral.",
-        {
-          body: "#14213d",
-          body2: "#1b998b",
-          belly: "#cfe8ef",
-          accent: "#0b1320",
-          trim: "#2ef2e0",
-          eye: "#2ef2e0",
-        },
-        "coral-crown",
-        "bubbles",
-        "#2ef2e0",
-      ),
-      L(
-        "Golden Fortress",
-        "fortress",
-        "A shell of solid gold, set with gems. Iconic.",
-        {
-          body: "#e9b949",
-          body2: "#fff1a8",
-          belly: "#fff8e1",
-          accent: "#d29a1c",
-          trim: "#e63946",
-        },
-        "gem-shell",
-        "sparkle",
-        "#ffd447",
-      ),
+      {
+        ...L(
+          "Abyssal Emperor",
+          "abyssal",
+          "Rose from the deep, lit by a crown of anglerfish lures.",
+          {
+            body: "#14213d",
+            body2: "#1b998b",
+            belly: "#cfe8ef",
+            accent: "#0b1320",
+            trim: "#2ef2e0",
+            eye: "#2ef2e0",
+          },
+          "coral-crown",
+          "bubbles",
+          "#2ef2e0",
+        ),
+        // Its crown was Reef Royal's coral (an Epic): its own lures.
+        accessory: undefined,
+        legend: { piece: "lure-crown" },
+      },
+      {
+        ...L(
+          "Golden Fortress",
+          "fortress",
+          "A shell of solid gold, set with gems. Iconic.",
+          {
+            body: "#e9b949",
+            body2: "#fff1a8",
+            belly: "#fff8e1",
+            accent: "#d29a1c",
+            trim: "#e63946",
+          },
+          "gem-shell",
+          "sparkle",
+          "#ffd447",
+        ),
+        // Its gems were Treasure Shell's (an Epic): a turret instead.
+        accessory: undefined,
+        legend: { piece: "fortress-turret" },
+      },
       {
         ...L(
           "Moon Tide",
           "moontide",
-          "Its lantern pulls the tide in and out.",
+          "Its moon staff pulls the tide in and out.",
           {
             body: "#5a6fd6",
             body2: "#b8c4ff",
@@ -1165,6 +1217,9 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
           "#b8c4ff",
         ),
         motif: "moon",
+        // Its lantern was Lantern Keeper's (an Epic): its own moon staff.
+        accessory: undefined,
+        legend: { piece: "moon-staff" },
       },
       {
         ...M(
