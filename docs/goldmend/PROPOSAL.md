@@ -42,7 +42,14 @@
 > vàng; đồ cầm tay làm mới: kiếm lông sứ của Tidefin, hạt dẻ vàng của
 > Pyranda, đèn lồng sứ của Duskveil, chày ngà viền vàng của Astrabun;
 > Coilemur đuôi và vòng tay thành vàng ([pass2/sheet-1.webp](pass2/sheet-1.webp),
-> [pass2/sheet-2.webp](pass2/sheet-2.webp)). Đủ **18
+> [pass2/sheet-2.webp](pass2/sheet-2.webp)). **Đợt 3 (14/12)**: bỏ vành vàng
+> chung, mỗi tướng có món đội đầu riêng làm lại bằng sứ và vàng ngay chỗ
+> cũ (kính Voltkit, mào lông lửa Cindrake, khăn Tidefin, quả yuzu mạ vàng
+> Sunbara...), tướng nào đầu là thân thể thì giữ và đội vầng hào quang có
+> dấu riêng; giai đoạn 3 rõ hơn giai đoạn 2 (đôi cánh dưới to hơn, đầu lông
+> vàng, ách vàng trên giáp); cánh nhỏ lại cho 4 tướng bị chật
+> ([pass3/heads-1.webp](pass3/heads-1.webp),
+> [pass3/heads-2.webp](pass3/heads-2.webp)). Đủ **18
 > tướng**, làm theo 3 đợt. Sở hữu: cùng Void Shards, chọn mở bộ nào trước
 > (đã duyệt); nhịp 30 ngày đã lên game (PR #1214). Hình:
 > [first-pass.webp](first-pass.webp) (3 tướng, 3 giai đoạn, trước/nghiêng/sau,
@@ -600,6 +607,62 @@ replaced parts hold only Goldmend paints, the held pieces re-made at every
 stage, a trim accent turns gold and no other), `goldmend-wing-fit.test.ts`
 (all 18).
 
+## Pass 3: head pieces, and Stage III a step up (14 Dec)
+
+The owner approved passes 1b and 2 ("ok duyệt pass 1b với pass 2, làm pass
+3 đi"). The shared circlet goes: each champion's own head-top piece is
+re-made where it sat (`goldmend-heads.ts`, measured from the champion's own
+art in each view), or, where it is anatomy or bare, kept under an angel's
+halo with the champion's own mark on it:
+
+| Champion  | Head piece                                                                               |
+| --------- | ---------------------------------------------------------------------------------------- |
+| Voltkit   | Goggles in porcelain, gold rims, on a gold strap                                         |
+| Cindrake  | Its crest as three flame-feathers, tips lit (still the crest: it moves as the flame did) |
+| Tidefin   | Bandana in porcelain edged in gold, a gold scallop-shell knot                            |
+| Auralynx  | A gold diadem with a tall gem                                                            |
+| Lumoth    | Forelock kept; a halo of gold eye-spots                                                  |
+| Mystowl   | A gold crescent cradling a gem (on the face: none from behind)                           |
+| Terradon  | Its sapling in porcelain (still the crest: it sways)                                     |
+| Duskveil  | Hood kept; a gold crescent clasp and gold stitched stars                                 |
+| Coilemur  | Its horseshoe magnet in gold with porcelain poles, sparking                              |
+| Pyranda   | A halo of embers                                                                         |
+| Glacelle  | A crown of porcelain ice points on a gold band                                           |
+| Halcyra   | Beak kept; a gold visor ring round the eye and a gem on the brow                         |
+| Sunbara   | Its yuzu glazed in gold, a porcelain leaf, rays of its light (still the crest: it rocks) |
+| Astrabun  | Moon mark kept; a halo of crescents                                                      |
+| Wombolder | Pebble kept; a halo of gold pebbles                                                      |
+| Shadopus  | A halo of ink drops                                                                      |
+| Pangrove  | Two leaf-feathers, gold and porcelain, rising from the crown                             |
+| Mossloth  | A crown of white-gold blossoms on a gold band                                            |
+
+A halo floats over the head, clear of the skull: its far arc goes under
+the ears and its near arc over the whole head, so ears and antennae rise
+through it (CLAUDE.md, "Layer each piece by where it really is").
+
+The lead's notes on passes 1b and 2, answered (pass 3a):
+
+- **Stage III a step up from II**: a fuller lower pair (0.84 of the upper,
+  was 0.72), gold tips on the primaries, and a gold yoke across the cuirass
+  with rays from the heart seal.
+- **Wings fit their champions at battle size**: Tidefin, Auralynx, Glacelle
+  and Shadopus get wings 0.85 the size (`WING_SIZE`).
+- **Shells**: from the front, Terradon's and Mossloth's pieces show a fan
+  of feathers past the shoulders at Stage II; from behind, the light wings
+  of Stage III root at the shell's edge, not on it.
+
+Sheets: [pass3/heads-1.webp](pass3/heads-1.webp) and
+[pass3/heads-2.webp](pass3/heads-2.webp) (each head as it is beside its
+Goldmend, front, side and back), [pass3/sheet-1.webp](pass3/sheet-1.webp)
+to [pass3/sheet-4.webp](pass3/sheet-4.webp) (all 18: as it is and Stage III,
+Stage II and III in three views, Stage III at battle size from the rig).
+Checked: `goldmend-art.test.ts` (a head piece for every champion from the
+front and the side, the halo's arcs on their layers, the kept anatomy, the
+crops), `goldmend-wing-fit.test.ts`, and `costume-fit.spec.ts` (all 18
+Goldmend skins: nothing cut off, the eyes clear, 5 of 5 passed).
+`scripts/skins/contact-sheets.ts` lists only skins in the shop's catalog,
+which Goldmend is not yet; the head sheets above show the same three views.
+
 ## Owner's answers so far
 
 - 12 Dec: **ownership option A approved.** Pace: first "about 10 days", then
@@ -632,22 +695,16 @@ stage, a trim accent turns gold and no other), `goldmend-wing-fit.test.ts`
 - 14 Dec, on draft 7: "Chuyển cánh từ seraph qua A đi. Rồi làm lại t xem.
   Stage2 cánh đừng làm nhỏ quá." Draft 8: A's feathers, Stage II's pair
   about 85% of grown.
+- 14 Dec, about midnight PT: "ok duyệt pass 1b với pass 2, làm pass 3 đi".
+  Passes 1b and 2 approved; pass 3 above.
 
 ## Needs the owner
 
-1. **Pass 1b, the eight with a back or wings of their own**
-   ([pass1b/shells.webp](pass1b/shells.webp),
-   [pass1b/wings.webp](pass1b/wings.webp)): own wings removed for angel
-   wings with each champion's detail; Halcyra's arms feathered; new shell
-   pieces for Terradon, Wombolder, Pangrove and Mossloth, with light wings
-   floating behind them at Stage III. Adjust, or keep?
-2. **Pass 2, the other ten** ([pass2/sheet-1.webp](pass2/sheet-1.webp),
-   [pass2/sheet-2.webp](pass2/sheet-2.webp)): the seven missing champions
-   in the set; Voltkit's membranes and Glacelle's flaps, Auralynx's ring and
-   the four held pieces re-made; Coilemur's bands gold. Adjust, or keep?
-3. **Draft 8's look**, then go for the build: A's layered white feathers;
-   Stage II one young pair about 85% of the grown size, Stage III two
-   pairs (the lower smaller and flatter); both growing from the back below
-   the head in every view (all 18 champions), the wing out of the back
-   behind the shoulder in profile, the narrower spread, and the halo and
-   stages as in 4c. Go, or adjust?
+1. **Pass 3, the head pieces** ([pass3/heads-1.webp](pass3/heads-1.webp),
+   [pass3/heads-2.webp](pass3/heads-2.webp)), with Stage III a step up and
+   the wing and shell fixes ([pass3/sheet-1.webp](pass3/sheet-1.webp) to
+   [pass3/sheet-4.webp](pass3/sheet-4.webp)). Adjust, or keep?
+2. **Draft 8's look and the whole set**, then go for the build: A's layered
+   white feathers; Stage II one young pair about 85% of the grown size,
+   Stage III two pairs; both growing from the back below the head in every
+   view (all 18 champions); passes 1b to 3. Go, or adjust?
