@@ -607,6 +607,26 @@ replaced parts hold only Goldmend paints, the held pieces re-made at every
 stage, a trim accent turns gold and no other), `goldmend-wing-fit.test.ts`
 (all 18).
 
+## The near arm over the wing in profile (14 Dec)
+
+The owner: "góc nghiêng cánh còn dính trên tay của tướng. đặt tay phía trên
+lớp layer của cánh mới đúng chứ". In profile the near wing was on `scarf`,
+the last layer, so it covered the near arm, the hand and what it holds
+(all 18). It now goes on `body`, after the body's own art: over the back,
+under the near arm, its hand and its held piece. From the front (`wings`,
+behind the body) and from behind (`scarf`, over the back) nothing changes.
+Tested in `goldmend-art.test.ts` (in profile the near wing's layer is the
+body's and comes before the near arm; it fails 18 with the wing back on
+`scarf`). Before and after, side views at Stage II and III:
+[arm-fix/side-1.webp](arm-fix/side-1.webp),
+[arm-fix/side-2.webp](arm-fix/side-2.webp),
+[arm-fix/side-3.webp](arm-fix/side-3.webp).
+
+Every champion zoomed (the owner's rule, 14 Dec: "lúc thiết kế nhớ zoom to
+lên tất cả các góc nhìn"): front, side and back at Stage II and III, about
+three times a contact sheet, one champion a picture, in [zoom/](zoom/)
+(`zoom/<champion>.webp`).
+
 ## Pass 3: head pieces, and Stage III a step up (14 Dec)
 
 The owner approved passes 1b and 2 ("ok duyệt pass 1b với pass 2, làm pass
