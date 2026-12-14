@@ -21,11 +21,149 @@
  * so the atlas is packed first and painted straight into place: no pixel is
  * ever read back.
  */
+
+// ── types (painting only) ──
+/** A point in body- or head-local space, or on screen with its depth z. */
+interface Vec3 {
+  x: number;
+  y: number;
+  z: number;
+}
+/** A screen point. */
+interface Pt2 {
+  x: number;
+  y: number;
+}
+/** A circle on screen (x, y, radius). */
+interface Circle extends Pt2 {
+  r: number;
+}
+/** A point with a radius: a tube's sample, a projected disc. */
+interface Ball extends Vec3 {
+  r: number;
+}
+/** A view for painting (makeView). */
+type View = ReturnType<typeof makeView>;
+/** A projected ellipsoid (ellipsoidOutline). */
+type Ellipse = ReturnType<typeof ellipsoidOutline>;
+/** A piece's box in rig px: [x0, y0, x1, y1]. */
+type Box = number[];
+type Expr = (typeof EXPRS)[number];
+type Mouth = (typeof MOUTHS)[number];
+type TrunkPose = keyof typeof TRUNK_PTS;
+type OpenExpr = keyof typeof LIDS;
+type Lids = (typeof LIDS)[OpenExpr];
+/** The painted look's options (paintedShade). */
+interface ShadeOpts {
+  cx: number;
+  cy: number;
+  r: number;
+  light?: number;
+  under?: number;
+  shade?: string;
+  rim?: string;
+}
+/** One eye in a face view (eyeLayout). */
+interface Eye {
+  kind: "front" | "near" | "far" | "side";
+  x: number;
+  y: number;
+  hw: number;
+  hh: number;
+  /** +1 when the outer corner is to screen right. */
+  out: number;
+}
+/** The painters' keys, one per painter. */
+interface BodyKey {
+  v: number;
+}
+interface OverlayKey {
+  v: number;
+  ph: number;
+}
+interface LegKey {
+  v: number;
+  far: number;
+}
+interface LegsKey {
+  v: number;
+}
+interface PawsKey {
+  v: number;
+}
+interface HeadKey {
+  v: number;
+}
+interface CapKey {
+  v: number;
+}
+interface TrunkKey {
+  v: number;
+  pose: TrunkPose;
+}
+interface EyesKey {
+  v: number;
+  expr: Expr;
+}
+interface MouthKey {
+  v: number;
+  m: Mouth;
+}
+interface WispKey {
+  seed: number;
+}
+interface StarKey {
+  hot: number;
+}
+type GlowStop = [number, string];
+interface GlowKey {
+  stops: GlowStop[];
+}
+/** A painter: draws one piece at the origin of `ctx`, set by its key. */
+type Painter<K> = (ctx: CanvasRenderingContext2D, k: K) => void;
+/** A piece's options: its painter's key and how it is finished. */
+interface PieceOpt<K> {
+  k?: K;
+  line?: number;
+  lineColor?: string;
+  outline?: boolean;
+  grain?: boolean;
+}
+/** Every piece of the atlas (pieceSpecs). */
+interface PieceSpec {
+  name: string;
+  box: Box;
+  q: number;
+  /** A method, so each piece's own painter (its own key) fits the mixed list. */
+  draw(ctx: CanvasRenderingContext2D, k: object): void;
+  opt: PieceOpt<object>;
+}
+/** A piece with its canvas size and its packed place (pack). */
+interface Packed {
+  s: PieceSpec;
+  w: number;
+  h: number;
+  x: number;
+  y: number;
+}
+/** A piece's place in the atlas page and its offset (buildAtlas). */
+interface AtlasPiece {
+  sx: number;
+  sy: number;
+  w: number;
+  h: number;
+  q: number;
+  ox: number;
+  oy: number;
+}
+type CapPart =
+  { kind: "brim"; d: Ball } | { kind: "cone" } | { kind: "pom"; d: Ball };
+
 const TAU = Math.PI * 2,
   DEG = Math.PI / 180;
-const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
-const lerp = (a, b, t) => a + (b - a) * t;
-const norm3 = (x, y, z) => {
+const clamp = (v: number, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const norm3 = (x: number, y: number, z: number) => {
   const l = Math.hypot(x, y, z) || 1;
   return { x: x / l, y: y / l, z: z / l };
 };
@@ -37,20 +175,20 @@ const VIEWS = [0, 45, 90, 135, 180].map((d) => d * DEG);
 /** The head (and so the face, ears, trunk and cap) is drawn at these yaws. */
 const FACE_YAW = [0, 40, 90, 135, 180].map((d) => d * DEG);
 /** A view for painting: local point → screen (y down) with depth z (bigger = nearer). */
-function makeView(yaw) {
+function makeView(yaw: number) {
   const c = Math.cos(yaw),
     s = Math.sin(yaw);
-  const P = (p) => {
+  const P = (p: Vec3): Vec3 => {
     const X = p.x * c + p.z * s,
       Z = -p.x * s + p.z * c;
     return { x: X, y: -p.y * CP + Z * SP, z: Z * CP + p.y * SP };
   };
   /** A local direction's depth component (toward the camera). */
-  const facing = (n) => (-n.x * s + n.z * c) * CP + n.y * SP;
+  const facing = (n: Vec3) => (-n.x * s + n.z * c) * CP + n.y * SP;
   return { yaw, c, s, P, facing };
 }
 /** Screen height of a body-local height, ignoring depth (the level lines). */
-const yS = (y) => -y * CP;
+const yS = (y: number) => -y * CP;
 
 // ── colour ──
 const C = {
@@ -93,8 +231,15 @@ const HAS_FILTER = (() => {
  * shape may be a union of overlapping circles: the frame round it is cut
  * out by compositing (nothing is read back). dx, dy: rig px.
  */
-let FRAME = null;
-function innerGlow(ctx, path, color, blur, dx = 0, dy = 0) {
+let FRAME: HTMLCanvasElement | null = null;
+function innerGlow(
+  ctx: CanvasRenderingContext2D,
+  path: Path2D,
+  color: string,
+  blur: number,
+  dx = 0,
+  dy = 0,
+) {
   const W = ctx.canvas.width,
     H = ctx.canvas.height;
   if (!W || !H) return;
@@ -123,7 +268,15 @@ function innerGlow(ctx, path, color, blur, dx = 0, dy = 0) {
   ctx.restore();
 }
 /** A soft round spot of colour. */
-function spot(ctx, x, y, r, color, a0, a1 = 0) {
+function spot(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  color: string,
+  a0: number,
+  a1 = 0,
+) {
   const g = ctx.createRadialGradient(x, y, 0, x, y, r);
   g.addColorStop(0, color + a0 + ")");
   g.addColorStop(1, color + a1 + ")");
@@ -132,7 +285,7 @@ function spot(ctx, x, y, r, color, a0, a1 = 0) {
   ctx.arc(x, y, r, 0, TAU);
   ctx.fill();
 }
-const rgba = (hex, a) => {
+const rgba = (hex: string, a: number) => {
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
 };
@@ -140,7 +293,11 @@ const rgba = (hex, a) => {
  * The painted look on a filled shape: a soft light from the top left, the
  * shade rolling round the bottom right, a thin rim of light.
  */
-function paintedShade(ctx, path, o) {
+function paintedShade(
+  ctx: CanvasRenderingContext2D,
+  path: Path2D,
+  o: ShadeOpts,
+) {
   const { cx, cy, r } = o;
   ctx.save();
   ctx.clip(path);
@@ -174,7 +331,15 @@ function paintedShade(ctx, path, o) {
   innerGlow(ctx, path, o.rim ?? "rgba(255,250,255,0.55)", 3, 2, 2.4);
 }
 /** A five-point star with rounded (curved) sides. */
-function puffyStar(ctx, x, y, r, rot = -Math.PI / 2, pts = 5, inner = 0.5) {
+function puffyStar(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  rot = -Math.PI / 2,
+  pts = 5,
+  inner = 0.5,
+) {
   ctx.beginPath();
   for (let i = 0; i <= pts * 2; i++) {
     const a = rot + (i * Math.PI) / pts,
@@ -196,7 +361,13 @@ function puffyStar(ctx, x, y, r, rot = -Math.PI / 2, pts = 5, inner = 0.5) {
   ctx.closePath();
 }
 /** A four-point sparkle (curved sides). */
-function sparkle(ctx, x, y, r, rot = 0) {
+function sparkle(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  rot = 0,
+) {
   ctx.beginPath();
   for (let i = 0; i < 4; i++) {
     const a = rot + (i * Math.PI) / 2,
@@ -214,9 +385,9 @@ function sparkle(ctx, x, y, r, rot = 0) {
   ctx.closePath();
 }
 /** Points along a Catmull-Rom curve through `pts` (with radius r), n samples. */
-function spline(pts, n) {
-  const out = [];
-  const P = (i) => pts[Math.max(0, Math.min(pts.length - 1, i))];
+function spline(pts: Ball[], n: number) {
+  const out: Ball[] = [];
+  const P = (i: number) => pts[Math.max(0, Math.min(pts.length - 1, i))];
   for (let k = 0; k <= n; k++) {
     const t = (k / n) * (pts.length - 1),
       i = Math.min(pts.length - 2, Math.floor(t)),
@@ -225,7 +396,7 @@ function spline(pts, n) {
       p1 = P(i),
       p2 = P(i + 1),
       p3 = P(i + 2);
-    const f = (a, b, c2, d) =>
+    const f = (a: number, b: number, c2: number, d: number) =>
       0.5 *
       (2 * b +
         (-a + c2) * u +
@@ -241,10 +412,10 @@ function spline(pts, n) {
   return out;
 }
 /** Projected discs of a tube, a path of their union, and their screen bounds. */
-function tubeDiscs(V, pts) {
+function tubeDiscs(V: View, pts: Ball[]): Ball[] {
   return pts.map((p) => ({ ...V.P(p), r: p.r }));
 }
-function unionPath(discs) {
+function unionPath(discs: Circle[]) {
   const path = new Path2D();
   for (const d of discs) {
     path.moveTo(d.x + d.r, d.y);
@@ -253,7 +424,7 @@ function unionPath(discs) {
   return path;
 }
 /** An oriented disc (centre p, normal n, radius r) as a screen polygon, smooth. */
-function discPoly(V, p, n, r, steps = 40) {
+function discPoly(V: View, p: Vec3, n: Vec3, r: number, steps = 40) {
   const a = Math.abs(n.y) < 0.9 ? { x: 0, y: 1, z: 0 } : { x: 1, y: 0, z: 0 };
   const u = norm3(
     a.y * n.z - a.z * n.y,
@@ -265,7 +436,7 @@ function discPoly(V, p, n, r, steps = 40) {
     y: n.z * u.x - n.x * u.z,
     z: n.x * u.y - n.y * u.x,
   };
-  const out = [];
+  const out: Vec3[] = [];
   for (let i = 0; i < steps; i++) {
     const t = (i / steps) * TAU,
       cs = Math.cos(t) * r,
@@ -280,11 +451,11 @@ function discPoly(V, p, n, r, steps = 40) {
   }
   return out;
 }
-function polyPath(pts) {
+function polyPath(pts: Pt2[]) {
   // a smooth closed curve through the points (midpoint quadratics)
   const path = new Path2D(),
     n = pts.length;
-  const m = (i) => {
+  const m = (i: number) => {
     const a = pts[i % n],
       b = pts[(i + 1) % n];
     return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
@@ -327,7 +498,7 @@ const TAIL = { x: 0, y: 74, z: -96 };
 const HEAD_Y = yS(HEAD_C.y);
 
 /** Projected ellipse of an ellipsoid (centre c, radii a b cz) in view V: centre, axes and angle. */
-function ellipsoidOutline(V, c, a, b, cz) {
+function ellipsoidOutline(V: View, c: Vec3, a: number, b: number, cz: number) {
   const M = [
     [V.c, 0, V.s],
     [-V.s * SP, -CP, V.c * SP],
@@ -356,7 +527,7 @@ function ellipsoidOutline(V, c, a, b, cz) {
       Math.abs(S[0][1]) < 1e-6 ? (S[0][0] >= S[1][1] ? 0 : Math.PI / 2) : ang,
   };
 }
-function ellipsePath(e) {
+function ellipsePath(e: Ellipse) {
   const p = new Path2D();
   p.ellipse(e.x, e.y, e.rx, e.ry, e.rot, 0, TAU);
   return p;
@@ -364,7 +535,7 @@ function ellipsePath(e) {
 
 // ── body ──
 /** The body with its saddle band and tail; `low` sinks it (asleep, the legs folded). */
-function paintBody(ctx, k) {
+function paintBody(ctx: CanvasRenderingContext2D, k: BodyKey) {
   const V = makeView(VIEWS[k.v]);
   const e = ellipsoidOutline(V, BODY_C, BRX, BRY, BRZ);
   const path = ellipsePath(e);
@@ -382,7 +553,7 @@ function paintBody(ctx, k) {
   ctx.lineWidth = 1.2;
   const NT = 96,
     NZ = 6;
-  const pt = (th, z) => {
+  const pt = (th: number, z: number) => {
     const r = Math.sqrt(Math.max(0, 1 - (z / BRZ) ** 2));
     return {
       x: BODY_C.x + BRX * r * Math.cos(th),
@@ -421,7 +592,7 @@ function paintBody(ctx, k) {
   paintedShade(ctx, path, { cx: e.x, cy: e.y, r, light: 0.3, under: 0.26 });
   if (!tailFirst) paintTail(ctx, V);
 }
-function paintTail(ctx, V) {
+function paintTail(ctx: CanvasRenderingContext2D, V: View) {
   const t = V.P(TAIL);
   const p = new Path2D();
   p.arc(t.x, t.y, 11, 0, TAU);
@@ -429,7 +600,7 @@ function paintTail(ctx, V) {
   ctx.fill(p);
   paintedShade(ctx, p, { cx: t.x, cy: t.y, r: 11, light: 0.3 });
 }
-const BODY_BOX = (v) => {
+const BODY_BOX = (v: number) => {
   const V = makeView(VIEWS[v]);
   const e = ellipsoidOutline(V, BODY_C, BRX, BRY, BRZ);
   const t = V.P(TAIL);
@@ -460,7 +631,7 @@ const BODY_STARS = (() => {
   }
   return out;
 })();
-function onBody(d, out = 0) {
+function onBody(d: Vec3, out = 0) {
   return {
     p: {
       x: BODY_C.x + d.x * (BRX + out),
@@ -470,7 +641,7 @@ function onBody(d, out = 0) {
     n: norm3(d.x / BRX, d.y / BRY, d.z / BRZ),
   };
 }
-function paintOverlay(ctx, k) {
+function paintOverlay(ctx: CanvasRenderingContext2D, k: OverlayKey) {
   const V = makeView(VIEWS[k.v]);
   const e = ellipsoidOutline(V, BODY_C, BRX, BRY, BRZ);
   const path = ellipsePath(e);
@@ -525,7 +696,7 @@ function paintOverlay(ctx, k) {
 
 // ── legs ──
 /** One stubby leg (hip at 0,0, the sole at y = LEG_L). far: in shade. */
-function paintLeg(ctx, k) {
+function paintLeg(ctx: CanvasRenderingContext2D, k: LegKey) {
   const v = k.v;
   const w = LEG_R;
   const p = new Path2D();
@@ -557,7 +728,7 @@ function paintLeg(ctx, k) {
   }
 }
 /** All four legs standing, in one image (still, it draws one picture for its legs). */
-function paintLegs4(ctx, k) {
+function paintLegs4(ctx: CanvasRenderingContext2D, k: LegsKey) {
   const V = makeView(VIEWS[k.v]);
   const order = Object.entries(HIPS)
     .map(([key, h]) => ({ key, h, q: V.P(h) }))
@@ -570,7 +741,7 @@ function paintLegs4(ctx, k) {
     ctx.restore();
   }
 }
-const LEGS_BOX = (v) => {
+const LEGS_BOX = (v: number) => {
   const V = makeView(VIEWS[v]);
   let x0 = 1e9,
     y0 = 1e9,
@@ -586,7 +757,7 @@ const LEGS_BOX = (v) => {
   return [x0, y0, x1, y1];
 };
 /** Asleep and curled: the front paws tucked forward under the chin. */
-function paintPaws(ctx, k) {
+function paintPaws(ctx: CanvasRenderingContext2D, k: PawsKey) {
   const V = makeView(VIEWS[k.v]);
   const ps = [
     { x: 40, y: 8, z: 74 },
@@ -610,7 +781,7 @@ function paintPaws(ctx, k) {
     }
   }
 }
-const PAWS_BOX = (v) => {
+const PAWS_BOX = (v: number) => {
   const V = makeView(VIEWS[v]);
   const a = V.P({ x: 40, y: 8, z: 74 }),
     b = V.P({ x: -40, y: 8, z: 74 });
@@ -626,7 +797,7 @@ const PAWS_BOX = (v) => {
 const EAR_AZ = 96 * DEG,
   EAR_EL = 14 * DEG,
   EAR_R = 15;
-function earAt(sx) {
+function earAt(sx: number) {
   const d = norm3(
     sx * Math.sin(EAR_AZ) * Math.cos(EAR_EL),
     Math.sin(EAR_EL) + 0.12,
@@ -637,7 +808,7 @@ function earAt(sx) {
     n: norm3(d.x * 0.8, 0.35, d.z * 0.8 + 0.45),
   };
 }
-function paintEar(ctx, V, sx) {
+function paintEar(ctx: CanvasRenderingContext2D, V: View, sx: number) {
   const E = earAt(sx);
   const f = V.facing(E.n);
   const outer = discPoly(V, E.p, E.n, EAR_R);
@@ -665,13 +836,13 @@ function paintEar(ctx, V, sx) {
 }
 /** The trunk's root on the face: below the eye line, on the centre line. */
 const TRUNK_EL = -10 * DEG;
-const headView = (yaw) => makeView(yaw);
+const headView = (yaw: number) => makeView(yaw);
 function headPath() {
   const p = new Path2D();
   p.arc(0, 0, HR, 0, TAU);
   return p;
 }
-function paintHead(ctx, k) {
+function paintHead(ctx: CanvasRenderingContext2D, k: HeadKey) {
   const v = k.v,
     V = headView(FACE_YAW[v]);
   const ears = [1, -1]
@@ -733,11 +904,11 @@ const EYE_SIZE = {
   far: { hw: 7, hh: 11.5 },
   side: { hw: 8.6, hh: 12 },
 };
-const EXPRS = ["idle", "glare", "wide", "hurt", "dizzy", "closed"];
-const MOUTHS = ["smile", "o", "open", "grit", "flat", "sleep"];
-const TRUNKS = ["rest", "up", "slam"];
+const EXPRS = ["idle", "glare", "wide", "hurt", "dizzy", "closed"] as const;
+const MOUTHS = ["smile", "o", "open", "grit", "flat", "sleep"] as const;
+const TRUNKS = ["rest", "up", "slam"] as const;
 /** The face's centre line at a height (head-local y) seen at a face yaw: screen x. */
-function centreX(yaw, el) {
+function centreX(yaw: number, el: number) {
   return HR * Math.cos(el) * Math.sin(yaw);
 }
 /**
@@ -747,7 +918,7 @@ function centreX(yaw, el) {
  * line in every view. At three-quarter the far eye is its own narrower
  * drawing hugging the trunk's root; in profile one eye, inside the outline.
  */
-function eyeLayout(v) {
+function eyeLayout(v: number): Eye[] {
   const yaw = FACE_YAW[v],
     r = EYE_ORBIT * Math.cos(EYE_EL);
   if (v === 0)
@@ -785,7 +956,7 @@ const MOUTH_HW = [13, 8.5, 6];
  * The mouth's place in a face view: on the centre line at the mouth line,
  * kept inside the head's outline (in profile the centre line is the outline).
  */
-function mouthLayout(v) {
+function mouthLayout(v: number) {
   const yaw = FACE_YAW[v];
   const edge = Math.sqrt(HR * HR - MOUTH_LINE * MOUTH_LINE);
   const x = centreX(yaw, MOUTH_EL);
@@ -802,7 +973,7 @@ function mouthLayout(v) {
  * a scaled copy): the far eye is narrower with its inner side tucked; the
  * profile eye is a rounded wedge, its front edge flatter.
  */
-function eyeShape(e, open = 1) {
+function eyeShape(e: Eye, open = 1) {
   const { hw, o } = { hw: e.hw, o: e.out };
   const hh = e.hh * open;
   const p = new Path2D();
@@ -857,7 +1028,12 @@ const LIDS = {
   glare: { up: [0.1, -0.38], sag: 0.12, low: 0.42 },
   wide: { up: [-1.4, -1.4], sag: 0, low: 0 },
 };
-function drawIris(ctx, e, look, big) {
+function drawIris(
+  ctx: CanvasRenderingContext2D,
+  e: Eye,
+  look: string,
+  big: boolean,
+) {
   const o = e.out;
   const ri = e.hh * (big ? 0.86 : 0.8) * (e.kind === "far" ? 0.92 : 1);
   // gaze: toward the turn for turned views; a little up when wide
@@ -901,7 +1077,7 @@ function drawIris(ctx, e, look, big) {
   ctx.fill();
 }
 /** The upper lid's curve from the inner corner to the outer (inside the eye's box). */
-function lidCurve(e, L) {
+function lidCurve(e: Eye, L: Lids) {
   const o = e.out,
     hw = e.hw,
     hh = e.hh;
@@ -918,7 +1094,7 @@ function lidCurve(e, L) {
     c2: { x: ox - o * hw * 0.6, y: yo + L.sag * hh },
   };
 }
-function drawOpenEye(ctx, e, expr) {
+function drawOpenEye(ctx: CanvasRenderingContext2D, e: Eye, expr: OpenExpr) {
   const L = LIDS[expr],
     big = expr === "wide";
   const shape = eyeShape(e, big ? 1.1 : 1);
@@ -1013,23 +1189,23 @@ function drawOpenEye(ctx, e, expr) {
   ctx.stroke(eyeShape(e, big ? 1.1 : 1));
   ctx.restore();
 }
-function rectAbove(e, f) {
+function rectAbove(e: Eye, f: number) {
   const p = new Path2D();
   p.rect(-e.hw * 2, -e.hh * 3, e.hw * 4, e.hh * (3 + f));
   return p;
 }
-function rectBelow(e, f) {
+function rectBelow(e: Eye, f: number) {
   const p = new Path2D();
   p.rect(-e.hw * 2, e.hh * f, e.hw * 4, e.hh * 3);
   return p;
 }
-function eyeShapeGrow(e, k) {
+function eyeShapeGrow(e: Eye, k: number) {
   const p = new Path2D();
   p.ellipse(0, 0, e.hw * 1.04, e.hh * k, 0, 0, TAU);
   return p;
 }
 /** Eyes shut asleep or blissful: a curve bowed down, lashes at the outer end. */
-function drawClosedEye(ctx, e) {
+function drawClosedEye(ctx: CanvasRenderingContext2D, e: Eye) {
   const o = e.out,
     hw = e.hw * (e.kind === "far" ? 1 : 0.95),
     hh = e.hh;
@@ -1059,7 +1235,7 @@ function drawClosedEye(ctx, e) {
   }
 }
 /** Squeezed shut (hurt): a curved chevron pointing to the face's middle. */
-function drawHurtEye(ctx, e) {
+function drawHurtEye(ctx: CanvasRenderingContext2D, e: Eye) {
   const o = e.out,
     hw = e.hw * 0.9,
     hh = e.hh * 0.62;
@@ -1075,7 +1251,7 @@ function drawHurtEye(ctx, e) {
   ctx.stroke();
 }
 /** Dizzy: a spiral (a circle growing in steps of its own radius: never squeezed). */
-function drawDizzyEye(ctx, e) {
+function drawDizzyEye(ctx: CanvasRenderingContext2D, e: Eye) {
   const r = Math.min(e.hw, e.hh) * 0.95;
   ctx.strokeStyle = C.lash;
   ctx.lineCap = "round";
@@ -1093,7 +1269,7 @@ function drawDizzyEye(ctx, e) {
   ctx.stroke();
 }
 /** A brow: a short soft curved leaf above the eye, set per expression. */
-function drawBrow(ctx, e, expr) {
+function drawBrow(ctx: CanvasRenderingContext2D, e: Eye, expr: Expr) {
   const o = e.out,
     w = e.hw * (e.kind === "far" ? 0.95 : 0.9);
   const tilt =
@@ -1125,7 +1301,7 @@ function drawBrow(ctx, e, expr) {
   ctx.stroke(p);
   ctx.restore();
 }
-function paintEyes(ctx, k) {
+function paintEyes(ctx: CanvasRenderingContext2D, k: EyesKey) {
   for (const e of eyeLayout(k.v)) {
     ctx.save();
     ctx.translate(e.x, e.y);
@@ -1137,7 +1313,7 @@ function paintEyes(ctx, k) {
     ctx.restore();
   }
 }
-const EYES_BOX = (v) => {
+const EYES_BOX = (v: number) => {
   const L = eyeLayout(v);
   let x0 = 1e9,
     x1 = -1e9;
@@ -1150,7 +1326,7 @@ const EYES_BOX = (v) => {
 
 // ── mouth ──
 /** The mouth, under the trunk's root: drawn before the trunk, so its middle hides behind it. */
-function paintMouth(ctx, k) {
+function paintMouth(ctx: CanvasRenderingContext2D, k: MouthKey) {
   const v = k.v,
     m = k.m,
     L = mouthLayout(v);
@@ -1236,7 +1412,7 @@ function paintMouth(ctx, k) {
   }
   ctx.restore();
 }
-const MOUTH_BOX = (v) => {
+const MOUTH_BOX = (v: number) => {
   const L = mouthLayout(v);
   const w = MOUTH_HW[v] + 5;
   return [L.x - w, L.y - 9, L.x + w, L.y + 21];
@@ -1272,7 +1448,7 @@ const TRUNK_PTS = {
     { x: 0, y: -47 * TS, z: 86 * TS, r: 12.4 },
   ],
 };
-function trunkGeom(v, pose) {
+function trunkGeom(v: number, pose: TrunkPose) {
   const V = headView(FACE_YAW[v]);
   const pts = spline(TRUNK_PTS[pose], 22);
   const discs = tubeDiscs(V, pts);
@@ -1281,7 +1457,7 @@ function trunkGeom(v, pose) {
   const dir = norm3(b.x - a.x, b.y - a.y, b.z - a.z);
   return { V, pts, discs, tip: b, dir };
 }
-function paintTrunk(ctx, k) {
+function paintTrunk(ctx: CanvasRenderingContext2D, k: TrunkKey) {
   const { V, pts, discs, tip, dir } = trunkGeom(k.v, k.pose);
   const path = unionPath(discs);
   ctx.fillStyle = C.body[1];
@@ -1294,7 +1470,7 @@ function paintTrunk(ctx, k) {
   // light along the upper side, shade along the lower: strokes along the centre line, offset
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  const line = (dx, dy, w, color) => {
+  const line = (dx: number, dy: number, w: number, color: string) => {
     ctx.strokeStyle = color;
     ctx.lineWidth = w;
     ctx.beginPath();
@@ -1363,7 +1539,7 @@ function paintTrunk(ctx, k) {
   void mid;
   void pts;
 }
-const TRUNK_BOX = (v, pose) => {
+const TRUNK_BOX = (v: number, pose: TrunkPose) => {
   const { discs } = trunkGeom(v, pose);
   let x0 = 1e9,
     y0 = 1e9,
@@ -1397,11 +1573,11 @@ const CAP_PTS = [
   { x: -80, y: BRIM_C.y + 10, z: BRIM_C.z - 24, r: 5 },
 ];
 const POMPOM_R = 12;
-function capGeom(v) {
+function capGeom(v: number) {
   const V = headView(FACE_YAW[v]);
   const pts = spline(CAP_PTS, 34);
   const discs = tubeDiscs(V, pts);
-  const brim = [];
+  const brim: Ball[] = [];
   const u = { x: 1, y: 0, z: 0 };
   for (let i = 0; i < 26; i++) {
     const a = (i / 26) * TAU;
@@ -1417,7 +1593,7 @@ function capGeom(v) {
   return { V, pts, discs, brim, pom: { ...V.P(tip), r: POMPOM_R } };
 }
 /** Stars printed on the cap: (s along it, angle round it). */
-const CAP_STARS = [
+const CAP_STARS: [number, number][] = [
   [0.12, 0.6],
   [0.2, 2.6],
   [0.3, -0.9],
@@ -1429,7 +1605,7 @@ const CAP_STARS = [
   [0.36, 3.6],
   [0.16, -2.2],
 ];
-function paintCap(ctx, k) {
+function paintCap(ctx: CanvasRenderingContext2D, k: CapKey) {
   const { V, pts, discs, brim, pom } = capGeom(k.v);
   // What lies behind the head (the back of the brim, a droop on the far
   // side) is drawn first, then cut away where the head is; the cap is its
@@ -1439,7 +1615,7 @@ function paintCap(ctx, k) {
   const cz = V.P(BRIM_C).z;
   // the brim hugs the head: the half behind its middle lies behind the head
   const backBrim = brim.filter((d) => d.z < cz),
-    midBrim = [],
+    midBrim: Ball[] = [],
     frontBrim = brim.filter((d) => d.z >= cz);
   const hiddenCone = discs.filter((d) => d.z < HIDE);
   const pomBehind = pom.z < HIDE;
@@ -1496,7 +1672,7 @@ function paintCap(ctx, k) {
     coneClip.closePath();
     coneClip.addPath(unionPath(discs.slice(Math.round(discs.length * 0.45))));
   } else coneClip.rect(-500, -500, 1000, 1000);
-  const drawPart = (g, p) => {
+  const drawPart = (g: CanvasRenderingContext2D, p: CapPart) => {
     if (p.kind === "brim") {
       const d = p.d;
       const bp = new Path2D();
@@ -1616,7 +1792,7 @@ function paintCap(ctx, k) {
     drawPart(ctx, { kind: "brim", d });
   if (!pomBehind) drawPart(ctx, { kind: "pom", d: pom });
 }
-const CAP_BOX = (v) => {
+const CAP_BOX = (v: number) => {
   const { discs, brim, pom } = capGeom(v);
   let x0 = 1e9,
     y0 = 1e9,
@@ -1641,7 +1817,7 @@ const CAPP = [0, 1, 2, 3, 4].map((v) => {
 
 // ── small pieces ──
 /** The star-heart: a heart-shaped gem with a star shining inside. */
-function paintHeart(ctx) {
+function paintHeart(ctx: CanvasRenderingContext2D) {
   const p = new Path2D();
   p.moveTo(0, 12);
   p.bezierCurveTo(-4, 8, -15, 2, -15, -5);
@@ -1667,7 +1843,7 @@ function paintHeart(ctx) {
   ctx.fill();
 }
 /** A dream wisp: a little cloud puff of sleep, a star twinkling in it. */
-function paintWisp(ctx, k) {
+function paintWisp(ctx: CanvasRenderingContext2D, k: WispKey) {
   const s = k.seed || 0;
   const puffs = s
     ? [
@@ -1706,7 +1882,7 @@ function paintWisp(ctx, k) {
   ctx.fill();
 }
 /** A dream bubble: a soap film with a tiny star floating in it. */
-function paintBubble(ctx) {
+function paintBubble(ctx: CanvasRenderingContext2D) {
   const g = ctx.createRadialGradient(-5, -6, 1, 0, 0, 16);
   g.addColorStop(0, "rgba(255,255,255,0.55)");
   g.addColorStop(0.7, "rgba(200,185,255,0.25)");
@@ -1726,7 +1902,7 @@ function paintBubble(ctx) {
   ctx.ellipse(-6, -7, 3.6, 2.2, -0.7, 0, TAU);
   ctx.fill();
 }
-function paintNote(ctx) {
+function paintNote(ctx: CanvasRenderingContext2D) {
   ctx.fillStyle = "#fff4cf";
   ctx.strokeStyle = "rgba(80,50,140,0.9)";
   ctx.lineWidth = 1.4;
@@ -1741,7 +1917,7 @@ function paintNote(ctx) {
   ctx.fill(p);
   ctx.stroke(p);
 }
-function paintZ(ctx) {
+function paintZ(ctx: CanvasRenderingContext2D) {
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   const path = () => {
@@ -1760,7 +1936,7 @@ function paintZ(ctx) {
   path();
   ctx.stroke();
 }
-function paintStar(ctx, k) {
+function paintStar(ctx: CanvasRenderingContext2D, k: StarKey) {
   ctx.fillStyle = k.hot ? C.goldHot : C.gold;
   ctx.strokeStyle = "rgba(120,80,30,0.8)";
   ctx.lineWidth = 1.2;
@@ -1768,7 +1944,7 @@ function paintStar(ctx, k) {
   ctx.fill();
   ctx.stroke();
 }
-function paintGlow(ctx, k) {
+function paintGlow(ctx: CanvasRenderingContext2D, k: GlowKey) {
   const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 32);
   for (const [o, c] of k.stops) g.addColorStop(o, c);
   ctx.fillStyle = g;
@@ -1801,9 +1977,14 @@ const PAD = 6;
 /** Every piece: name, box (rig px), quality key, painter, options. */
 function pieceSpecs() {
   const LINE = C.ink;
-  const out = [];
-  const add = (name, box, q, draw, opt = {}) =>
-    out.push({ name, box, q: QUAL[q], draw, opt });
+  const out: PieceSpec[] = [];
+  const add = <K extends object>(
+    name: string,
+    box: Box,
+    q: keyof typeof QUAL,
+    draw: Painter<K>,
+    opt: PieceOpt<K> = {},
+  ) => out.push({ name, box, q: QUAL[q], draw, opt });
   for (let v = 0; v < 5; v++) {
     add(`body_${v}`, BODY_BOX(v), "body", paintBody, {
       k: { v },
@@ -1891,7 +2072,7 @@ function pieceSpecs() {
       outline: false,
       grain: false,
     });
-  const glow = (name, stops) =>
+  const glow = (name: string, stops: GlowStop[]) =>
     add(name, [-33, -33, 33, 33], "fx", paintGlow, {
       k: { stops },
       outline: false,
@@ -1915,16 +2096,16 @@ function pieceSpecs() {
   return out;
 }
 /** A piece's canvas size (px) for its box at quality q. */
-function pieceCanvasSize(box, q) {
+function pieceCanvasSize(box: Box, q: number) {
   return {
     w: Math.ceil((box[2] - box[0]) * q) + PAD * 2,
     h: Math.ceil((box[3] - box[1]) * q) + PAD * 2,
   };
 }
 /** Skyline-pack the pieces (tallest first) into one page: where each sits lowest (4 px columns). */
-function pack(specs) {
+function pack(specs: PieceSpec[]) {
   const list = specs
-    .map((s) => ({ s, ...pieceCanvasSize(s.box, s.q) }))
+    .map((s) => ({ s, ...pieceCanvasSize(s.box, s.q) }) as Packed)
     .sort((a, b) => b.h * 4096 + b.w - (a.h * 4096 + a.w));
   const CW = 4,
     NC = PAGE_W / CW,
@@ -1953,7 +2134,7 @@ function pack(specs) {
   }
   return { list, height: used };
 }
-let GRAIN = null;
+let GRAIN: HTMLCanvasElement | null = null;
 /** Paper grain: one small pattern, laid over every painted piece. */
 function grainCanvas() {
   if (GRAIN) return GRAIN;
@@ -1984,7 +2165,7 @@ function buildAtlas(qScale = 1) {
   page.width = PAGE_W;
   page.height = Math.max(1, height);
   const ctx = page.getContext("2d");
-  const pieces = {};
+  const pieces: Record<string, AtlasPiece> = {};
   const tmp = document.createElement("canvas"),
     tmp2 = document.createElement("canvas");
   for (const p of list) {
@@ -2050,8 +2231,8 @@ function buildAtlas(qScale = 1) {
 // ── attach points for the rig (screen offsets per view, from the same build) ──
 const ATT = VIEWS.map((yaw) => {
   const V = makeView(yaw),
-    o = {};
-  for (const k in HIPS) o[k] = V.P(HIPS[k]);
+    o: Record<string, Vec3> = {};
+  for (const k in HIPS) o[k] = V.P(HIPS[k as keyof typeof HIPS]);
   o.head = { x: V.P(HEAD_C).x, y: HEAD_Y, z: V.P(HEAD_C).z };
   o.heart = V.P(HEART);
   o.body = V.P(BODY_C);
@@ -2073,7 +2254,7 @@ const FACING = [
 const PITCH_SCREEN = [0, 0.72, 1, 0.72, 0];
 /** The trunk's tip (head-local screen) per view and pose: where notes, bubbles and snores come out. */
 const TRUNK_TIP = [0, 1, 2, 3].map((v) => {
-  const o = {};
+  const o: Record<string, Vec3> = {};
   for (const pose of TRUNKS) {
     const g = trunkGeom(v, pose);
     o[pose] = { x: g.V.P(g.tip).x, y: g.V.P(g.tip).y, z: g.V.P(g.tip).z };
@@ -2133,7 +2314,13 @@ export {
  * painters (no atlas): the turned front view, standing, scale k, the floor
  * under its middle at (cx, groundY); `exposed` shows the star-heart.
  */
-export function paintSnoozakuPicture(ctx, cx, groundY, k, exposed = false) {
+export function paintSnoozakuPicture(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  groundY: number,
+  k: number,
+  exposed = false,
+) {
   const v = 1,
     A = ATT[v];
   ctx.save();
