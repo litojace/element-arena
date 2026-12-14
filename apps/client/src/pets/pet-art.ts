@@ -26,6 +26,7 @@ import {
 } from "../../../../packages/shared/src/pets";
 import {
   bodyDefs,
+  SHELL_CROWN,
   quillpupBody,
   shellkinBody,
   SPROUT_AT,
@@ -53,6 +54,11 @@ interface Shape {
   back: Anchor;
   /** The eyes' line (masks, goggles). */
   eyes: Anchor;
+  /**
+   * A Shellkin's: where a piece stands on its shell, over its centre scute
+   * (SHELL_CROWN, measured from the scutes it draws).
+   */
+  crown?: Anchor;
 }
 const SHAPES: Record<PetSpecies, Record<PetView, Shape>> = {
   sproutling: {
@@ -121,34 +127,35 @@ const SHAPES: Record<PetSpecies, Record<PetView, Shape>> = {
   },
   shellkin: {
     front: {
-      // Hats rest on its crown: their brims clear its eyes (tops at 61.9).
+      crown: { ...SHELL_CROWN.front, w: 0 },
       head: { x: 50, y: 51.4, w: 26 },
       neck: { x: 50, y: 80, w: 22 },
       back: { x: 50, y: 50, w: 60 },
       eyes: { x: 50, y: 66, w: 14 },
     },
     front3q: {
+      crown: { ...SHELL_CROWN.front3q, w: 0 },
       head: { x: 31, y: 52.8, w: 23 },
       neck: { x: 38, y: 79, w: 17, r: -40 },
       back: { x: 55, y: 50, w: 60 },
       eyes: { x: 29.5, y: 67, w: 12 },
     },
     side: {
-      // Its head at the end of its neck, lifted forward (pet-bodies.ts).
+      crown: { ...SHELL_CROWN.side, w: 0 },
       head: { x: 14.4, y: 44.9, w: 18.4 },
       neck: { x: 21, y: 69.6, w: 12.6, r: -74 },
       back: { x: 60, y: 51, w: 60 },
       eyes: { x: 10.6, y: 58.8, w: 9.4 },
     },
     back3q: {
-      // Its head hidden in front of the shell, behind it on the left: only
-      // the top of a tall hat shows over it.
+      crown: { ...SHELL_CROWN.back3q, w: 0 },
       head: { x: 31, y: 52.8, w: 20 },
       neck: { x: 34, y: 79, w: 14, r: -40 },
       back: { x: 57, y: 50, w: 60 },
       eyes: { x: 30, y: 67, w: 10 },
     },
     back: {
+      crown: { ...SHELL_CROWN.back, w: 0 },
       head: { x: 50, y: 51.4, w: 26 },
       neck: { x: 50, y: 80, w: 22 },
       back: { x: 50, y: 50, w: 60 },
@@ -930,8 +937,9 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
   // its neck tucked under it: SHELL_CHIN), never a bib hung on its face.
   "captain-scarf": (p) => ({ front: neckerchief(p, SHELL_CHIN.front) }),
   "pearl-necklace": (p) => ({ front: pearlStrand(p, SHELL_CHIN.front) }),
-  "shell-lantern": (p) => ({
-    front:
+  "shell-lantern": (p, { crown }) => ({
+    // Its pole stands over the centre scute (drawn about 50, 38; moved there).
+    front: `<g transform="translate(${n1(crown!.x - 50)} ${n1(crown!.y + 2.5 - 38)})">${
       `<path d="M50 38 L 50 33" stroke="${p.line}" stroke-width="1.4"/>` +
       `<circle cx="50" cy="28" r="9" fill="${p.c.trim}" opacity=".25"/>` +
       `<path d="M44 26 L 56 26 L 54 36 L 46 36 Z" fill="${url(p, "glass")}" stroke="${p.line}" stroke-width="1.3" stroke-linejoin="round"/>` +
@@ -941,7 +949,8 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
           star(53.4, 28.6, 0.9, "#fff")
         : `<ellipse cx="50" cy="31" rx="2.6" ry="3.6" fill="${p.c.trim}"/>`) +
       `<path d="M43 26 L 57 26 L 54 22 L 46 22 Z" fill="${dark(p.c.accent, 0.25)}" stroke="${p.line}" stroke-width="1.2"/>` +
-      `<path d="M46 22 Q 50 16 54 22" fill="none" stroke="${p.line}" stroke-width="1.3"/>`,
+      `<path d="M46 22 Q 50 16 54 22" fill="none" stroke="${p.line}" stroke-width="1.3"/>`
+    }</g>`,
   }),
   "coral-crown": (p, { head: h }) => {
     // A tiara of the sea: branching coral (thick at the root, forking
@@ -1032,10 +1041,11 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
       star(h.x - 1, h.y - 7, 2.6, "#ffd60a") +
       star(h.x + 4, h.y - 1, 1.8, "#fff"),
   }),
-  "gem-shell": (p, { back: b }) => {
-    // On the shell, clear of its head (which lies over the shell: from
-    // three-quarters round, out on the left, so the gems move right).
-    const q = b.x - 50;
+  "gem-shell": (p, { crown }) => {
+    // On the shell, its big gem over the centre scute, clear of its head
+    // (which lies over the shell: from three-quarters round, out on the
+    // left, so the gems move right).
+    const q = crown!.x - 50;
     return {
       front: [
         [50 + q, 49, 4.4, p.c.trim],
@@ -1062,14 +1072,16 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
         })
         .join("") +
       `<path d="M${h.x - 11} ${h.y + 3.4} Q ${h.x} ${h.y + 1} ${h.x + 11} ${h.y + 3.4} L ${h.x + 10.4} ${h.y + 6.6} Q ${h.x} ${h.y + 4.2} ${h.x - 10.4} ${h.y + 6.6} Z" fill="${p.c.trim}" stroke="${p.line}" stroke-width="1"/>` +
-      gem(h.x, h.y + 4.2, 1.8, p.c.body2 ?? light(p.c.trim, 0.3), p.line) +
-      star(
-        h.x,
-        h.y - 11.2,
-        2.2,
-        "#fff",
-        ` stroke="${p.line}" stroke-width=".5"`,
-      ),
+      gem(h.x, h.y + 4.2, 1.8, p.c.body2 ?? light(p.c.trim, 0.3), p.line),
+    // The star over its middle point is its ornament: the rig twinkles it
+    // (pet-rig.ts, "twinkle").
+    top: star(
+      h.x,
+      h.y - 11.2,
+      2.2,
+      "#fff",
+      ` stroke="${p.line}" stroke-width=".5"`,
+    ),
   }),
 };
 
@@ -1433,29 +1445,26 @@ const ACC_TURNED: Partial<
   },
 
   /* ---- on the shell ---- */
-  "shell-lantern": {
-    side: (p) => ({
-      front: `<g transform="translate(10 4)">${ACCESSORIES["shell-lantern"](p, SHAPES.shellkin.front).front}</g>`,
-    }),
-  },
+
   "gem-shell": {
-    side: (p) => ({
+    side: (p, { crown }) => ({
       front: [
-        [59, 52, 4.4, p.c.trim],
-        [44, 61, 3.6, light(p.c.trim, 0.3)],
-        [74, 60, 3.6, mix(p.c.trim, "#ff4d6d", 0.5)],
-        [50, 46.5, 2.4, "#fff"],
-        [69, 46, 2.4, "#fff"],
+        [0, 52, 4.4, p.c.trim],
+        [-15, 61, 3.6, light(p.c.trim, 0.3)],
+        [15, 60, 3.6, mix(p.c.trim, "#ff4d6d", 0.5)],
+        [-9, 46.5, 2.4, "#fff"],
+        [10, 46, 2.4, "#fff"],
       ]
+        .map(([dx, y, r, fill]) => [crown!.x + (dx as number), y, r, fill])
         .map(([x, y, r, fill]) =>
           gem(x as number, y as number, r as number, fill as string, p.line),
         )
         .join(""),
     }),
-    back: (p) => ({
+    back: (p, shape) => ({
       front:
-        ACCESSORIES["gem-shell"](p, SHAPES.shellkin.front).front +
-        gem(50, 68, 3, light(p.c.trim, 0.3), p.line),
+        ACCESSORIES["gem-shell"](p, shape).front +
+        gem(shape.crown!.x, 68, 3, light(p.c.trim, 0.3), p.line),
     }),
   },
 };
@@ -1577,7 +1586,8 @@ export const PET_PARTICLE_SPOTS: readonly (readonly [number, number])[] = [
 ];
 /** How many particles a skin with an effect shows. */
 export const petParticleCount = (skin: PetSkin) =>
-  skin.effect ? (skin.rarity === "epic" ? 4 : 5) : 0;
+  // A Mythical's head sprites take their place (pets/mythic-fx.ts).
+  skin.effect && !skin.mythic ? (skin.rarity === "epic" ? 4 : 5) : 0;
 /**
  * One particle's picture alone, centred on (0, 0) within ±6 units (pets/
  * pet-fx.ts paints it for the canvases), or none for a skin without one.
@@ -2148,7 +2158,9 @@ export function petLayers(
       ];
   }
   let back = scaled(drawn.back),
-    front = scaled(drawn.front);
+    front = scaled(drawn.front),
+    // From behind, a Shellkin's ornament on its head is hidden with it.
+    hideTop = false;
   if (
     skin.species === "shellkin" &&
     (view === "back" || view === "back3q") &&
@@ -2158,8 +2170,9 @@ export function petLayers(
     // there, but for the top of a tall hat; a collar doesn't show at all.
     const kind = ACC_KIND[acc];
     if (kind === "head") {
-      back = (back ?? "") + (front ?? "");
+      back = (back ?? "") + (front ?? "") + (scaled(drawn.top) ?? "");
       front = undefined;
+      hideTop = true;
     } else if (kind === "neck") back = front = undefined;
     // Straight from behind, a hat that only just clears the shell would
     // show as a stray sliver over its rim: it stays hidden.
@@ -2177,6 +2190,17 @@ export function petLayers(
           parts.findIndex(([n]) => n === "tail"),
         )
       : -1;
+  // A Quillpup from behind: its quills are its back, so what it wears on
+  // its head or round its neck goes under them (only what rises or hangs
+  // past them shows); a cape on its back stays over them.
+  const underQuills =
+    front &&
+    skin.species === "quillpup" &&
+    (view === "back" || view === "back3q") &&
+    acc &&
+    (ACC_KIND[acc] === "head" || ACC_KIND[acc] === "neck")
+      ? parts.findIndex(([n]) => n === "quills")
+      : -1;
   // Seen from the side, a collar goes round the body under the near arm.
   const collarAt =
     front && view === "side" && acc && ACC_KIND[acc] === "neck"
@@ -2185,12 +2209,14 @@ export function petLayers(
         )
       : -1;
   parts.forEach((part, i) => {
+    if (i === underQuills) layers.push(["accFront", front!]);
     layers.push(part);
     if (i === overAt) layers.push(["accBack", back!]);
     if (i === collarAt) layers.push(["accFront", front!]);
   });
-  if (front && collarAt < 0) layers.push(["accFront", front]);
-  const ornament = scaled(drawn.top);
+  if (front && collarAt < 0 && underQuills < 0)
+    layers.push(["accFront", front]);
+  const ornament = hideTop ? undefined : scaled(drawn.top);
   if (ornament) layers.push(["accTop", ornament]);
   // A Mythical's own parts (pet-mythic-forms.ts), on the layers they grow from.
   const formed = skin.mythic

@@ -275,7 +275,7 @@ export type PetMythicAura =
   | "aurora-curtain"
   | "orbit-fish"
   | "orbit-seeds"
-  | "moon-phase"
+  | "moonlight"
   | "orbit-planets";
 /** Its signature move, idle and on a tap (step 5). */
 export type PetMythicSignature =
@@ -636,7 +636,14 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
           "stars",
           "#9b8cff",
         ),
-        motif: "stars",
+        // Its halo and its leaves' stars are its canopy's now.
+        accessory: undefined,
+        mythic: {
+          form: "world-canopy",
+          aura: "orbit-seeds",
+          signature: "seed-shower",
+          entrance: "sprout-up",
+        },
       },
       {
         ...M(
@@ -925,7 +932,15 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
           "stars",
           "#c77dff",
         ),
-        motif: "voidmoon",
+        // Its horns were Dragonling's (a Legendary): it grows its own, and
+        // its moon is its form's now.
+        accessory: undefined,
+        mythic: {
+          form: "void-mane",
+          aura: "moonlight",
+          signature: "howl",
+          entrance: "eclipse",
+        },
       },
     ],
   },
@@ -1170,6 +1185,12 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
           "#b5179e",
         ),
         motif: "galaxy",
+        mythic: {
+          form: "nebula-rings",
+          aura: "orbit-planets",
+          signature: "starmap",
+          entrance: "warp",
+        },
       },
       {
         ...M(

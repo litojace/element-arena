@@ -7,6 +7,7 @@ import {
   type CharacterId,
 } from "@arena/shared";
 import type { SfxLayer, SfxRecipe, Sweep } from "./sfx";
+import { SKILL_SOUNDS } from "./skill-sounds";
 
 /**
  * Every skill's sound comes from the shared data, not a list of skills: its
@@ -888,14 +889,22 @@ export function skillSound(abilityId: string | undefined) {
   }
   return skills.get(abilityId);
 }
-/** The cast recipe of a skill by id (cached: casts are frequent). */
+/** The shared recipe of a skill by id: its element, kind, slot and voice. */
+export function sharedCastRecipeOf(abilityId: string) {
+  const skill = skillSound(abilityId);
+  return skill && castRecipe(skill.ability, skill.slot, skill.voice);
+}
+/**
+ * The cast recipe of a skill by id: its champion's own sound
+ * (skill-sounds/), or the shared one for a skill without (cached: casts
+ * are frequent).
+ */
 const castCache = new Map<string, SfxRecipe>();
 export function castRecipeOf(abilityId: string) {
   let recipe = castCache.get(abilityId);
   if (!recipe) {
-    const skill = skillSound(abilityId);
-    if (!skill) return undefined;
-    recipe = castRecipe(skill.ability, skill.slot, skill.voice);
+    recipe = SKILL_SOUNDS[abilityId] ?? sharedCastRecipeOf(abilityId);
+    if (!recipe) return undefined;
     castCache.set(abilityId, recipe);
   }
   return recipe;

@@ -30,6 +30,8 @@ import {
   type PetParts,
 } from "../pets/pet-paint";
 import { petShadowSpan } from "../pets/pet-art";
+import { mythicSprites, type MythicSprite } from "../pets/mythic-fx";
+import { drawWithMythic } from "../pets/mythic-fx-canvas";
 import {
   PET_MOVES,
   PET_TRICK_SECONDS,
@@ -93,6 +95,8 @@ export function createPetStageRig(env: StageEnv) {
   let paintedRes = 0;
   const mats: Partial<Record<PetBone, Mat>> = {};
   const order: PetPart[] = [];
+  /** A Mythical's sprites this frame (pets/mythic-fx.ts), reused. */
+  const sprites: MythicSprite[] = [];
   const sizer = new ResizeObserver(() => measure());
 
   function measure() {
@@ -219,15 +223,19 @@ export function createPetStageRig(env: StageEnv) {
     g.scale(anim!.face * pose.sx * q.sx, pose.sy * q.sy);
     g.translate(-50, -92);
     const m = anim!.matrices(mats);
-    for (const part of partsInOrder(rig, anim!, order)) {
-      const tr = m[part.layer];
-      if (tr) {
-        g.save();
-        g.transform(tr[0], tr[1], tr[2], tr[3], tr[4], tr[5]);
-        g.drawImage(part.image, part.x, part.y, part.w, part.h);
-        g.restore();
-      } else g.drawImage(part.image, part.x, part.y, part.w, part.h);
-    }
+    // A Mythical's aura and head sprites round its parts (mythic-fx.ts).
+    mythicSprites(skin!, t, { view: anim!.view, moving: false }, sprites);
+    drawWithMythic(g, sprites, t, m.accTop, () => {
+      for (const part of partsInOrder(rig, anim!, order)) {
+        const tr = m[part.layer];
+        if (tr) {
+          g!.save();
+          g!.transform(tr[0], tr[1], tr[2], tr[3], tr[4], tr[5]);
+          g!.drawImage(part.image, part.x, part.y, part.w, part.h);
+          g!.restore();
+        } else g!.drawImage(part.image, part.x, part.y, part.w, part.h);
+      }
+    });
   }
   // Visual tests drive and read it (development builds only).
   if (import.meta.env.DEV)
