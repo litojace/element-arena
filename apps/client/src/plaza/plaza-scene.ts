@@ -8090,6 +8090,9 @@ export function openPlaza(options: PlazaScreenOptions) {
        * and the fishing line's run (tests). */
       ducks: () => DUCKS,
       lineZone: LINE_ZONE,
+      /** A fight that is over waits to land while held (tests judge its
+       * clock past the fish's escape: plaza-fishing.spec.ts). */
+      holdFishLanding: (on: boolean) => fishing.holdLanding(on),
       get fishingMode() {
         return {
           active: fishing.active,
