@@ -1,3 +1,4 @@
+import { onVisibilityChange } from "./app/lifecycle";
 import { firstPad, type PadLike } from "./gamepad";
 import { focusForTyping } from "./screen-pin";
 
@@ -234,6 +235,6 @@ export function setupHomeNavigation(menu: HTMLElement, settings: () => void) {
     attributes: true,
     attributeFilter: ["class"],
   });
-  document.addEventListener("visibilitychange", syncLoop);
+  onVisibilityChange(syncLoop);
   return { open, close, refresh };
 }

@@ -1,3 +1,4 @@
+import { onPageHide, onVisibilityChange, onWindowBlur } from "./app/lifecycle";
 import {
   setHudAttribute,
   setHudDisabled,
@@ -424,9 +425,9 @@ export class TouchControls {
         }
       };
     }
-    window.addEventListener("blur", () => this.reset());
-    window.addEventListener("pagehide", () => this.reset());
-    document.addEventListener("visibilitychange", () => this.reset());
+    onWindowBlur(() => this.reset());
+    onPageHide(() => this.reset());
+    onVisibilityChange(() => this.reset());
     let resizeFrame = 0;
     const resize = () => {
       this.reset();

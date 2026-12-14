@@ -1,3 +1,4 @@
+import { onVisibilityChange } from "../app/lifecycle";
 import type { CharacterId } from "@arena/shared";
 import { lowGraphics } from "../graphics-quality";
 import type { ShopPreviewHandle } from "../shop-preview";
@@ -106,7 +107,7 @@ function unpark(): Pick<Parked, "wrap" | "template"> | undefined {
   return { wrap, template };
 }
 if (typeof document !== "undefined")
-  document.addEventListener("visibilitychange", () => {
+  onVisibilityChange(() => {
     if (document.hidden) unpark()?.wrap.remove();
   });
 
