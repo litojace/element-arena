@@ -17,6 +17,11 @@
  * GRAPHICS=low|medium|high (default high), MOTION=reduced for Reduce
  * motion, FRAMES=<n> per champion (default 150, five seconds), SHOTS=1 to
  * keep every frame's PNG.
+ *
+ * SEQUENCE=basic,0,1,2,ult films one champion's whole kit instead: each in
+ * turn, GAP seconds apart (default 1.6), the dummy not casting back, and
+ * writes <champion>-casts.json, the frame of each cast event, for laying
+ * sound under the clip (scripts/skill-sfx/clips.ts).
  */
 import { test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
@@ -33,8 +38,15 @@ const CHAMPIONS = (process.env.CHAMPIONS ?? "voltkit,cindrake").split(",");
 const OUT = resolve(process.env.OUT ?? "ult-video");
 const GRAPHICS = process.env.GRAPHICS ?? "high";
 const REDUCED = process.env.MOTION === "reduced";
-const FRAMES = Number(process.env.FRAMES) || 150;
 const FPS = 30;
+/** A kit to film in turn: "basic", a skill's index (0–2) or "ult". */
+const SEQUENCE = (process.env.SEQUENCE ?? "").split(",").filter(Boolean);
+const GAP = Number(process.env.GAP) || 1.6;
+const FRAMES =
+  Number(process.env.FRAMES) ||
+  (SEQUENCE.length
+    ? Math.ceil((0.3 + SEQUENCE.length * GAP + 0.6) * FPS)
+    : 150);
 const VIEW = {
   width: Number(process.env.WIDTH) || 844,
   height: Number(process.env.HEIGHT) || 390,
@@ -95,6 +107,8 @@ test("ultimate clips", async ({ browser }) => {
       dummy.y = 430;
       w.__arena = a;
       w.__cast = { me: -2, dummy: -2 };
+      w.__casts = [];
+      w.__frame = 0;
       w.__tick = () => {
         for (const [p, other, key] of [
           [me, dummy, "me"],
@@ -109,11 +123,21 @@ test("ultimate clips", async ({ browser }) => {
             seq: p.ack + 1,
             aimX: other.x,
             aimY: other.y,
-            skill: cast === -1 ? m.ULT_SLOT : -1,
+            basic: cast === "basic",
+            skill:
+              cast === -1 ? m.ULT_SLOT : typeof cast === "number" ? cast : -1,
           });
         }
         a.tick();
-        w.__snap = m.packSnapshot(a.snapshot());
+        const snap = a.snapshot();
+        for (const e of snap.events ?? [])
+          if (e.owner === "me" && (e.kind === "cast" || e.kind === "beam"))
+            w.__casts.push({
+              frame: w.__frame,
+              kind: e.kind,
+              abilityId: e.abilityId,
+            });
+        w.__snap = m.packSnapshot(snap);
         w.__push();
       };
     }, champion);
@@ -147,12 +171,27 @@ test("ultimate clips", async ({ browser }) => {
         }
       };
     });
+    await page.evaluate(() => ((window as any).__casts = []));
     for (let f = 0; f < FRAMES; f++) {
-      // Me at 0.3 s, the dummy's ultimate back at 2.6 s.
-      if (f === Math.round(0.3 * FPS))
-        await page.evaluate(() => ((window as any).__cast.me = -1));
-      if (f === Math.round(2.6 * FPS))
-        await page.evaluate(() => ((window as any).__cast.dummy = -1));
+      await page.evaluate((f) => ((window as any).__frame = f), f);
+      if (SEQUENCE.length) {
+        // The kit in turn, GAP seconds apart.
+        const i = SEQUENCE.findIndex(
+          (_, i) => f === Math.round((0.3 + i * GAP) * FPS),
+        );
+        if (i >= 0) {
+          const token = SEQUENCE[i];
+          const cast =
+            token === "ult" ? -1 : token === "basic" ? "basic" : Number(token);
+          await page.evaluate((c) => ((window as any).__cast.me = c), cast);
+        }
+      } else {
+        // Me at 0.3 s, the dummy's ultimate back at 2.6 s.
+        if (f === Math.round(0.3 * FPS))
+          await page.evaluate(() => ((window as any).__cast.me = -1));
+        if (f === Math.round(2.6 * FPS))
+          await page.evaluate(() => ((window as any).__cast.dummy = -1));
+      }
       await page.evaluate(() => (window as any).__tick());
       await page.clock.runFor(1000 / FPS);
       await page.evaluate(
@@ -164,6 +203,19 @@ test("ultimate clips", async ({ browser }) => {
         await page.screenshot({ animations: "allow" }),
       );
     }
+    if (SEQUENCE.length)
+      writeFileSync(
+        join(OUT, `${champion}-casts.json`),
+        JSON.stringify(
+          {
+            fps: FPS,
+            frames: FRAMES,
+            casts: await page.evaluate(() => (window as any).__casts),
+          },
+          null,
+          2,
+        ),
+      );
     const clip = join(OUT, `${champion}.mp4`);
     execFileSync(FFMPEG, [
       "-y",
