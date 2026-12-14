@@ -6,6 +6,8 @@ import { r1, seeded, stageKit } from "./goldmend-kit";
 import { goldmendHeld } from "./goldmend-held";
 import { GOLDMEND_CONCEPTS } from "./goldmend-concepts";
 import { mandorla } from "./goldmend-mandorla";
+import { hasLotus, hasMandorla, lotus } from "./aura-options";
+import { groundEllipse } from "../creature-design";
 import {
   DESIGNS,
   backUnder,
@@ -176,8 +178,10 @@ export function goldmendStageSvg(
   const k = stageKit(id, dir, head, out);
   const { light } = ELEMENT_LIGHT[look.element];
   // A saint's mandorla round the whole figure from Stage II (Auralynx).
-  if (stage >= 2 && GOLDMEND_CONCEPTS[id]?.mandorla)
+  if (stage >= 2 && GOLDMEND_CONCEPTS[id]?.mandorla && hasMandorla())
     k.put("backpiece", mandorla(k, light, stage));
+  if (stage >= 2 && id === "auralynx" && hasLotus())
+    for (const [part, svg] of lotus(k, light, stage, groundEllipse(id))) k.put(part, svg);
   if (stage >= 3) k.put("body", stageGold(k, light));
   return out;
 }

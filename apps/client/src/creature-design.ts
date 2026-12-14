@@ -26,6 +26,7 @@ import { wearGoldmendAngel } from "./skins/goldmend-angel";
 import { goldmendHead } from "./skins/goldmend-heads";
 import { UNDER } from "./skins/rare-fashion";
 import { mark, markGroup } from "./art/marks";
+import { hasCrown, setEarCrystals, starCrown } from "./skins/aura-options";
 import { HEAD, SKIN_ART, accessorySvg, type SkinArt } from "./skins/skin-art";
 /**
  * Original TussleTails creatures, authored as separately animated layers for the
@@ -1344,6 +1345,11 @@ function dressLayers(
     // the head-top layer unless its crest animates: skinPieceLayer).
     layers[skinPieceLayer(id, "flame", headPiece.hat)] += headPiece.hat;
     layers.ears = headPiece.earsUnder + layers.ears;
+    if (id === "auralynx" && hasCrown() && stage >= 2) {
+      layers.ears = setEarCrystals(layers.ears, stage, "#7fe7ff");
+      layers.earFar = setEarCrystals(layers.earFar, stage, "#7fe7ff");
+      layers.flame = starCrown(layers.flame, stage, "#7fe7ff");
+    }
     for (const [own, svg] of goldmendStageSvg(
       art.goldmend,
       stage,
