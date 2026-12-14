@@ -8,6 +8,7 @@ import {
 import { LEVEL_MILESTONES } from "./journey.js";
 import { PLAZA_FISH_TITLE } from "./plaza.js";
 import { RAID_REWARDS, type RaidRule } from "./raid.js";
+import { TWICE_MYTHIC_TITLE } from "./shop.js";
 import { SPIRE_REWARDS } from "./spire.js";
 
 /**
@@ -195,6 +196,14 @@ export const TITLE_TIER_ROWS: readonly TitleTierRow[] = [
     tier: PLAZA_FISH_TITLE_TIER,
     source: "plaza",
     goal: "Every fish in the Fish book",
+  },
+  // Both Mythicals of one champion (migration 20261214120000): time earns
+  // it, not skill or the hardest fights, so Legendary.
+  {
+    name: TWICE_MYTHIC_TITLE,
+    tier: "legendary",
+    source: "achievement",
+    goal: "Own both Mythicals of one champion",
   },
   // Fighter mastery's Crystal titles (migration 20261202093000): time
   // earns them, so Epic.

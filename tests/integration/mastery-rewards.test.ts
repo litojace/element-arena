@@ -183,9 +183,11 @@ it("matches from before the rule all still count", async () => {
   expect((await paid()).map((r) => r.ref)).toEqual(["halcyra:bronze"]);
 });
 
-it("pays a tier's shards as coins when its fighter's Mythical is owned", async () => {
+it("pays a tier's shards as coins when its fighter's Mythicals are all owned", async () => {
+  // Every active Mythical of the champion (the Void Knight, and the Goldmend
+  // once it is in the Shop): while one is not yours, it still collects.
   await db.query(
-    "insert into public.arena_owned_items(player_id, item_id) values ($1, 'voltkit-stormcrown')",
+    "insert into public.arena_owned_items(player_id, item_id) select $1, id from public.arena_shop_items where kind = 'champion' and rarity = 'mythical' and champion = 'voltkit' and active",
     [ana],
   );
   await play("voltkit", 15);

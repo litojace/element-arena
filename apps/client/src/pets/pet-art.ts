@@ -10,6 +10,10 @@
  * or the shell).
  */
 import { outlined, PET_LINE_MAX } from "../art-outline";
+import { dark, hex, light, mix } from "./pet-colour";
+// The battle reads it from here (pet-follow.ts).
+export { colorNumber } from "./pet-colour";
+import { mythicFormPieces, withFormPieces } from "./pet-mythic-forms";
 import {
   PETS,
   PET_SKIN_BY_ID,
@@ -28,44 +32,6 @@ import {
   sproutLeafY,
   sproutlingBody,
 } from "./pet-bodies";
-
-/* ---------------------------------------------------------------- colour */
-
-const hex = (c: string) => {
-  const v = c.replace("#", "");
-  const n = parseInt(
-    v.length === 3
-      ? v
-          .split("")
-          .map((x) => x + x)
-          .join("")
-      : v,
-    16,
-  );
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-};
-const toHex = (r: number, g: number, b: number) =>
-  "#" +
-  [r, g, b]
-    .map((x) =>
-      Math.max(0, Math.min(255, Math.round(x)))
-        .toString(16)
-        .padStart(2, "0"),
-    )
-    .join("");
-/** Mix `a` toward `b` by t (0..1). */
-export function mix(a: string, b: string, t: number) {
-  const [r1, g1, b1] = hex(a),
-    [r2, g2, b2] = hex(b);
-  return toHex(r1 + (r2 - r1) * t, g1 + (g2 - g1) * t, b1 + (b2 - b1) * t);
-}
-const light = (c: string, t: number) => mix(c, "#ffffff", t);
-const dark = (c: string, t: number) => mix(c, "#141026", t);
-/** A colour as a number (Phaser tints and glows). */
-export const colorNumber = (c: string) => {
-  const [r, g, b] = hex(c);
-  return (r << 16) | (g << 8) | b;
-};
 
 /* --------------------------------------------------------------- anchors */
 
@@ -279,7 +245,8 @@ export type PetLayerName =
   | "head"
   | "eyes"
   | "top"
-  | "accFront";
+  | "accFront"
+  | "accTop";
 type Layers = [PetLayerName, string][];
 
 /* ------------------------------------------------------------ accessories */
@@ -890,22 +857,44 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
       )
       .join(""),
   }),
-  "comet-crown": (p, { head: h }) => ({
-    // The comet is the star on its crown: its tail streams back from the
-    // star (tapering to points, a bright core down the middle), never a
-    // streak in the air beside it.
-    back: cometTail(p, h.x, h.y - 13),
-    front:
-      `<path d="M${h.x - 13} ${h.y + 7} L ${h.x - 15} ${h.y - 6} L ${h.x - 7} ${h.y + 1} L ${h.x} ${h.y - 9} L ${h.x + 7} ${h.y + 1} L ${h.x + 15} ${h.y - 6} L ${h.x + 13} ${h.y + 7} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.5" stroke-linejoin="round"/>` +
-      star(
-        h.x,
-        h.y - 13,
-        5,
-        "#fff",
-        ` stroke="${p.c.accent}" stroke-width="1"`,
-      ) +
-      `<circle cx="${h.x - 7}" cy="${h.y + 4}" r="1.6" fill="${p.c.accent}"/><circle cx="${h.x + 7}" cy="${h.y + 4}" r="1.6" fill="${p.c.accent}"/>`,
-  }),
+  "comet-crown": (p, { head: h }) => {
+    // Its own: a circlet of starlight, not a gold crown (a Legendary's
+    // look; lead's review, 14 Dec). A band of its accent with three short
+    // rays of light at its front and glints along it; over it, the comet,
+    // its own ornament that the rig bobs as if it flew (pet-rig.ts,
+    // "comet"): its tail streams back from the star, never beside it.
+    const band = `M${h.x - 15} ${h.y + 8} Q ${h.x} ${h.y - 1} ${h.x + 15} ${h.y + 8} L ${h.x + 14} ${h.y + 11.4} Q ${h.x} ${h.y + 3} ${h.x - 14} ${h.y + 11.4} Z`;
+    const ray = (dx: number, len: number) =>
+      `<path d="M${h.x + dx - 1.6} ${h.y + 4.6} L ${h.x + dx * 1.25} ${h.y + 4 - len} L ${h.x + dx + 1.6} ${h.y + 4.6} Z" fill="#ffffff" stroke="${p.line}" stroke-width="1.1" stroke-linejoin="round"/>`;
+    const glint = (x: number, y: number, r: number) =>
+      `<path d="M${x} ${y - r} L ${x + r * 0.3} ${y - r * 0.3} L ${x + r} ${y} L ${x + r * 0.3} ${y + r * 0.3} L ${x} ${y + r} L ${x - r * 0.3} ${y + r * 0.3} L ${x - r} ${y} L ${x - r * 0.3} ${y - r * 0.3} Z" fill="#fff"/>`;
+    return {
+      top:
+        cometTail(p, h.x, h.y - 13) +
+        star(
+          h.x,
+          h.y - 13,
+          5,
+          "#fff",
+          ` stroke="${p.c.accent}" stroke-width="1"`,
+        ),
+      front:
+        ray(-6, 6) +
+        ray(6, 6) +
+        ray(0, 9) +
+        `<path d="${band}" fill="${light(p.c.accent, 0.8)}" stroke="${p.line}" stroke-width="1.5" stroke-linejoin="round"/>` +
+        `<path d="M${h.x - 12} ${h.y + 7.6} Q ${h.x} ${h.y + 0.6} ${h.x + 12} ${h.y + 7.6}" fill="none" stroke="${p.c.accent}" stroke-width=".8" stroke-linecap="round" opacity=".9"/>` +
+        glint(h.x - 8, h.y + 6.6, 2).replace(
+          'fill="#fff"',
+          `fill="${dark(p.c.accent, 0.2)}"`,
+        ) +
+        glint(h.x + 8, h.y + 6.6, 2).replace(
+          'fill="#fff"',
+          `fill="${dark(p.c.accent, 0.2)}"`,
+        ) +
+        `<path d="M${h.x} ${h.y + 1} L ${h.x + 2.2} ${h.y + 4} L ${h.x} ${h.y + 7} L ${h.x - 2.2} ${h.y + 4} Z" fill="#fff" stroke="${p.line}" stroke-width=".9" stroke-linejoin="round"/>`,
+    };
+  },
 
   /* ---- Shellkin ---- */
   "sailor-cap": (p, { head: h }) => ({
@@ -1128,6 +1117,11 @@ const ACC_KIND: Record<PetAccessory, AccKind> = {
 interface AccParts {
   back?: string;
   front?: string;
+  /**
+   * An ornament over all of it that moves on its own (the comet on a
+   * crown): on its own layer, `accTop`, so the rig can bob or sway it.
+   */
+  top?: string;
   over?: boolean;
 }
 type AccTurned = (p: Paint, s: Shape) => AccParts;
@@ -1539,7 +1533,12 @@ function accessoryIn(
         ? `<g transform="rotate(${n.r} ${n.x} ${n.y})">${out}</g>`
         : out;
     };
-    return { ...drawn, back: narrow(drawn.back), front: narrow(drawn.front) };
+    return {
+      ...drawn,
+      back: narrow(drawn.back),
+      front: narrow(drawn.front),
+      top: narrow(drawn.top),
+    };
   }
   const own = ACC_TURNED[acc]?.[view as "side" | "back"];
   if (own) {
@@ -1557,6 +1556,7 @@ function accessoryIn(
     return {
       back: squeeze(drawn.back, shape.head.x, 0.84),
       front: squeeze(drawn.front, shape.head.x, 0.84),
+      top: squeeze(drawn.top, shape.head.x, 0.84),
     };
   return drawn;
 }
@@ -2190,6 +2190,12 @@ export function petLayers(
     if (i === collarAt) layers.push(["accFront", front!]);
   });
   if (front && collarAt < 0) layers.push(["accFront", front]);
+  const ornament = scaled(drawn.top);
+  if (ornament) layers.push(["accTop", ornament]);
+  // A Mythical's own parts (pet-mythic-forms.ts), on the layers they grow from.
+  const formed = skin.mythic
+    ? withFormPieces(layers, mythicFormPieces(skin.mythic.form, p, view))
+    : layers;
   const body2 = c.body2 ?? dark(c.body, 0.16);
   const defs = `<defs>
 <linearGradient id="${id("body")}" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="${light(c.body, 0.28)}"/><stop offset=".5" stop-color="${c.body}"/><stop offset="1" stop-color="${body2}"/></linearGradient>
@@ -2206,7 +2212,7 @@ ${bodyDefs(c, id)}
   const drop = PET_STAND_DROP[skin.species];
   return {
     defs,
-    layers: layers.map(([name, svg]) => {
+    layers: formed.map(([name, svg]) => {
       // Lines at the weight the game draws them (art-outline.ts).
       const lined = outlined(svg, PET_LINE_MAX);
       return [
