@@ -11,11 +11,10 @@
       "layers": 3,
       "nodes": 14,
       "gain": 0.93,
-      "renderMs": 9.1,
+      "renderMs": 25.4,
       "phoneDb": -18.8,
       "peakDb": -8.6,
-      "heardPhoneDb": -20.1,
-      "heardPeakDb": -10.3
+      "fit": 0.89
     },
     {
       "version": "new",
@@ -28,12 +27,10 @@
       "layers": 3,
       "nodes": 11,
       "gain": 1.36,
-      "renderMs": 16.4,
-      "phoneDb": -19.1,
-      "peakDb": -6.2,
-      "heardPhoneDb": -20.5,
-      "heardPeakDb": -7.7,
-      "fit": 1.34
+      "renderMs": 5.4,
+      "phoneDb": -19.2,
+      "peakDb": -5.6,
+      "fit": 1.36
     },
     {
       "version": "old",
@@ -46,11 +43,10 @@
       "layers": 3,
       "nodes": 14,
       "gain": 0.89,
-      "renderMs": 9.3,
+      "renderMs": 8.3,
       "phoneDb": -14.3,
-      "peakDb": -4.7,
-      "heardPhoneDb": -15.7,
-      "heardPeakDb": -6.2
+      "peakDb": -4,
+      "fit": 0.86
     },
     {
       "version": "new",
@@ -62,13 +58,11 @@
       "seconds": 0.37,
       "layers": 5,
       "nodes": 19,
-      "gain": 1.19,
-      "renderMs": 68.4,
+      "gain": 1.18,
+      "renderMs": 74,
       "phoneDb": -14.5,
-      "peakDb": -3.1,
-      "heardPhoneDb": -16,
-      "heardPeakDb": -4.2,
-      "fit": 1.18
+      "peakDb": -2,
+      "fit": 1.17
     },
     {
       "version": "old",
@@ -81,11 +75,10 @@
       "layers": 3,
       "nodes": 14,
       "gain": 0.52,
-      "renderMs": 26,
+      "renderMs": 30.6,
       "phoneDb": -10.4,
       "peakDb": -7.4,
-      "heardPhoneDb": -11.8,
-      "heardPeakDb": -9.1
+      "fit": 0.32
     },
     {
       "version": "new",
@@ -98,11 +91,9 @@
       "layers": 5,
       "nodes": 19,
       "gain": 1.56,
-      "renderMs": 64.8,
+      "renderMs": 87.5,
       "phoneDb": -14.6,
       "peakDb": -2.9,
-      "heardPhoneDb": -16.1,
-      "heardPeakDb": -4.5,
       "fit": 1.56
     },
     {
@@ -116,11 +107,10 @@
       "layers": 5,
       "nodes": 18,
       "gain": 0.48,
-      "renderMs": 164.9,
+      "renderMs": 37.4,
       "phoneDb": -15.6,
-      "peakDb": -11,
-      "heardPhoneDb": -16.9,
-      "heardPeakDb": -12.3
+      "peakDb": -11.3,
+      "fit": 0.54
     },
     {
       "version": "new",
@@ -133,11 +123,9 @@
       "layers": 6,
       "nodes": 17,
       "gain": 2.46,
-      "renderMs": 11.3,
+      "renderMs": 10.9,
       "phoneDb": -14.6,
-      "peakDb": -2,
-      "heardPhoneDb": -16.9,
-      "heardPeakDb": -3.4,
+      "peakDb": -2.2,
       "fit": 2.46
     },
     {
@@ -151,11 +139,10 @@
       "layers": 7,
       "nodes": 30,
       "gain": 1.22,
-      "renderMs": 35.1,
+      "renderMs": 20.4,
       "phoneDb": -10.7,
       "peakDb": -1.3,
-      "heardPhoneDb": -12.8,
-      "heardPeakDb": -3.5
+      "fit": 1.26
     },
     {
       "version": "new",
@@ -167,13 +154,11 @@
       "seconds": 1.34,
       "layers": 7,
       "nodes": 27,
-      "gain": 2.39,
-      "renderMs": 43.6,
-      "phoneDb": -10.5,
-      "peakDb": 2,
-      "heardPhoneDb": -12.1,
-      "heardPeakDb": -2.6,
-      "fit": 2.42
+      "gain": 2.34,
+      "renderMs": 17.9,
+      "phoneDb": -10.4,
+      "peakDb": 2.3,
+      "fit": 2.34
     },
     {
       "version": "old",
@@ -186,11 +171,26 @@
       "layers": 3,
       "nodes": 12,
       "gain": 1.78,
-      "renderMs": 6.8,
-      "phoneDb": -23,
-      "peakDb": -6.5,
-      "heardPhoneDb": -24.4,
-      "heardPeakDb": -10.2
+      "renderMs": 6.6,
+      "phoneDb": -22.9,
+      "peakDb": -7.9,
+      "fit": 2.73
+    },
+    {
+      "version": "new",
+      "champion": "cindrake",
+      "slot": "basic",
+      "id": "cinder-snap",
+      "name": "Cinder Snap",
+      "kind": "melee",
+      "seconds": 0.1,
+      "layers": 3,
+      "nodes": 12,
+      "gain": 1.5,
+      "renderMs": 6.1,
+      "phoneDb": -19.2,
+      "peakDb": -4.2,
+      "fit": 1.5
     },
     {
       "version": "old",
@@ -203,11 +203,26 @@
       "layers": 3,
       "nodes": 12,
       "gain": 1.7,
-      "renderMs": 4.6,
-      "phoneDb": -18.7,
-      "peakDb": -3.5,
-      "heardPhoneDb": -20.9,
-      "heardPeakDb": -7.2
+      "renderMs": 5.7,
+      "phoneDb": -18.6,
+      "peakDb": -3.7,
+      "fit": 2.69
+    },
+    {
+      "version": "new",
+      "champion": "cindrake",
+      "slot": "skill",
+      "id": "crest-flare",
+      "name": "Crest Flare",
+      "kind": "cone",
+      "seconds": 0.35,
+      "layers": 4,
+      "nodes": 14,
+      "gain": 2.92,
+      "renderMs": 5.9,
+      "phoneDb": -14.6,
+      "peakDb": -4.8,
+      "fit": 2.92
     },
     {
       "version": "old",
@@ -220,11 +235,26 @@
       "layers": 3,
       "nodes": 12,
       "gain": 1.6,
-      "renderMs": 8.2,
-      "phoneDb": -16.8,
-      "peakDb": -4.4,
-      "heardPhoneDb": -18.4,
-      "heardPeakDb": -7.1
+      "renderMs": 5.5,
+      "phoneDb": -17.3,
+      "peakDb": -6.8,
+      "fit": 2.18
+    },
+    {
+      "version": "new",
+      "champion": "cindrake",
+      "slot": "skill",
+      "id": "magma-leap",
+      "name": "Magma Leap",
+      "kind": "leap",
+      "seconds": 0.6,
+      "layers": 6,
+      "nodes": 18,
+      "gain": 2.69,
+      "renderMs": 15.9,
+      "phoneDb": -14.6,
+      "peakDb": -2.9,
+      "fit": 2.69
     },
     {
       "version": "old",
@@ -237,11 +267,26 @@
       "layers": 3,
       "nodes": 12,
       "gain": 1.04,
-      "renderMs": 19.3,
-      "phoneDb": -15.9,
-      "peakDb": -4.7,
-      "heardPhoneDb": -17.4,
-      "heardPeakDb": -5.9
+      "renderMs": 19.6,
+      "phoneDb": -16.1,
+      "peakDb": -4.6,
+      "fit": 1.24
+    },
+    {
+      "version": "new",
+      "champion": "cindrake",
+      "slot": "skill",
+      "id": "heat-cracks",
+      "name": "Heat Cracks",
+      "kind": "zone",
+      "seconds": 0.55,
+      "layers": 4,
+      "nodes": 19,
+      "gain": 2.35,
+      "renderMs": 22.6,
+      "phoneDb": -14.6,
+      "peakDb": -0.5,
+      "fit": 2.35
     },
     {
       "version": "old",
@@ -254,11 +299,26 @@
       "layers": 5,
       "nodes": 16,
       "gain": 1.07,
-      "renderMs": 25.1,
+      "renderMs": 28.9,
       "phoneDb": -10.4,
-      "peakDb": -2.1,
-      "heardPhoneDb": -11.9,
-      "heardPeakDb": -4.1
+      "peakDb": -2.2,
+      "fit": 1.07
+    },
+    {
+      "version": "new",
+      "champion": "cindrake",
+      "slot": "ultimate",
+      "id": "sunfire-pillar",
+      "name": "Sunfire Pillar",
+      "kind": "steer",
+      "seconds": 1.2,
+      "layers": 6,
+      "nodes": 22,
+      "gain": 3.05,
+      "renderMs": 21.2,
+      "phoneDb": -10.4,
+      "peakDb": 1.5,
+      "fit": 3.05
     },
     {
       "version": "old",
@@ -271,11 +331,26 @@
       "layers": 3,
       "nodes": 10,
       "gain": 1.24,
-      "renderMs": 9.5,
-      "phoneDb": -16,
-      "peakDb": -8,
-      "heardPhoneDb": -17.4,
-      "heardPeakDb": -9.4
+      "renderMs": 3,
+      "phoneDb": -16.1,
+      "peakDb": -7.8,
+      "fit": 0.87
+    },
+    {
+      "version": "new",
+      "champion": "tidefin",
+      "slot": "basic",
+      "id": "tide-needle",
+      "name": "Tide Needle",
+      "kind": "projectile",
+      "seconds": 0.08,
+      "layers": 2,
+      "nodes": 6,
+      "gain": 1.93,
+      "renderMs": 4.6,
+      "phoneDb": -19.2,
+      "peakDb": -5.3,
+      "fit": 1.93
     },
     {
       "version": "old",
@@ -288,11 +363,26 @@
       "layers": 3,
       "nodes": 10,
       "gain": 0.6,
-      "renderMs": 4.8,
+      "renderMs": 7.4,
       "phoneDb": -11.6,
-      "peakDb": -10.4,
-      "heardPhoneDb": -13,
-      "heardPeakDb": -11.9
+      "peakDb": -10.3,
+      "fit": 0.42
+    },
+    {
+      "version": "new",
+      "champion": "tidefin",
+      "slot": "skill",
+      "id": "gill-siphon",
+      "name": "Gill Siphon",
+      "kind": "tether",
+      "seconds": 0.5,
+      "layers": 5,
+      "nodes": 17,
+      "gain": 1.91,
+      "renderMs": 5.8,
+      "phoneDb": -14.6,
+      "peakDb": -5.6,
+      "fit": 1.91
     },
     {
       "version": "old",
@@ -305,11 +395,26 @@
       "layers": 3,
       "nodes": 10,
       "gain": 1.07,
-      "renderMs": 4.6,
-      "phoneDb": -12,
-      "peakDb": -7.1,
-      "heardPhoneDb": -13.5,
-      "heardPeakDb": -8.3
+      "renderMs": 3.4,
+      "phoneDb": -12.2,
+      "peakDb": -7.2,
+      "fit": 0.81
+    },
+    {
+      "version": "new",
+      "champion": "tidefin",
+      "slot": "skill",
+      "id": "river-dash",
+      "name": "River Dash",
+      "kind": "surf",
+      "seconds": 0.3,
+      "layers": 3,
+      "nodes": 12,
+      "gain": 2.76,
+      "renderMs": 4,
+      "phoneDb": -14.6,
+      "peakDb": -1.4,
+      "fit": 2.76
     },
     {
       "version": "old",
@@ -322,11 +427,26 @@
       "layers": 5,
       "nodes": 14,
       "gain": 0.65,
-      "renderMs": 20.3,
+      "renderMs": 6.2,
       "phoneDb": -13,
-      "peakDb": -9.7,
-      "heardPhoneDb": -14.3,
-      "heardPeakDb": -11.4
+      "peakDb": -9.9,
+      "fit": 0.54
+    },
+    {
+      "version": "new",
+      "champion": "tidefin",
+      "slot": "skill",
+      "id": "tide-double",
+      "name": "Tide Double",
+      "kind": "clone",
+      "seconds": 0.37,
+      "layers": 5,
+      "nodes": 15,
+      "gain": 2.02,
+      "renderMs": 4.4,
+      "phoneDb": -14.6,
+      "peakDb": -3.3,
+      "fit": 2.02
     },
     {
       "version": "old",
@@ -339,11 +459,26 @@
       "layers": 5,
       "nodes": 14,
       "gain": 0.82,
-      "renderMs": 21.3,
+      "renderMs": 10.2,
       "phoneDb": -10.3,
       "peakDb": -3.3,
-      "heardPhoneDb": -11.6,
-      "heardPeakDb": -4.6
+      "fit": 0.81
+    },
+    {
+      "version": "new",
+      "champion": "tidefin",
+      "slot": "ultimate",
+      "id": "riptide-wave",
+      "name": "Riptide Wave",
+      "kind": "wave",
+      "seconds": 1.2,
+      "layers": 6,
+      "nodes": 18,
+      "gain": 1.74,
+      "renderMs": 10.8,
+      "phoneDb": -10.4,
+      "peakDb": -3.7,
+      "fit": 1.74
     },
     {
       "version": "old",
@@ -356,11 +491,26 @@
       "layers": 3,
       "nodes": 8,
       "gain": 1.22,
-      "renderMs": 11.5,
+      "renderMs": 4.5,
       "phoneDb": -18,
+      "peakDb": -6.7,
+      "fit": 1.06
+    },
+    {
+      "version": "new",
+      "champion": "auralynx",
+      "slot": "basic",
+      "id": "prism-jab",
+      "name": "Prism Jab",
+      "kind": "melee",
+      "seconds": 0.1,
+      "layers": 4,
+      "nodes": 10,
+      "gain": 1.41,
+      "renderMs": 2.2,
+      "phoneDb": -19.2,
       "peakDb": -5.7,
-      "heardPhoneDb": -19.3,
-      "heardPeakDb": -7
+      "fit": 1.41
     },
     {
       "version": "old",
@@ -373,11 +523,26 @@
       "layers": 3,
       "nodes": 8,
       "gain": 1.22,
-      "renderMs": 3.5,
+      "renderMs": 2.5,
       "phoneDb": -14,
-      "peakDb": -1.9,
-      "heardPhoneDb": -15.7,
-      "heardPeakDb": -4.1
+      "peakDb": -2.3,
+      "fit": 1.14
+    },
+    {
+      "version": "new",
+      "champion": "auralynx",
+      "slot": "skill",
+      "id": "prism-shot",
+      "name": "Prism Shot",
+      "kind": "projectile",
+      "seconds": 0.27,
+      "layers": 4,
+      "nodes": 10,
+      "gain": 2.48,
+      "renderMs": 3.5,
+      "phoneDb": -14.6,
+      "peakDb": -3.8,
+      "fit": 2.48
     },
     {
       "version": "old",
@@ -390,11 +555,26 @@
       "layers": 3,
       "nodes": 8,
       "gain": 1.16,
-      "renderMs": 4.4,
+      "renderMs": 2.9,
       "phoneDb": -13.6,
-      "peakDb": -1.7,
-      "heardPhoneDb": -15.3,
-      "heardPeakDb": -4.2
+      "peakDb": -2.7,
+      "fit": 1.03
+    },
+    {
+      "version": "new",
+      "champion": "auralynx",
+      "slot": "skill",
+      "id": "shatter-paw",
+      "name": "Shatter Paw",
+      "kind": "melee",
+      "seconds": 0.36,
+      "layers": 7,
+      "nodes": 20,
+      "gain": 1.22,
+      "renderMs": 8.6,
+      "phoneDb": -14.6,
+      "peakDb": -2.5,
+      "fit": 1.22
     },
     {
       "version": "old",
@@ -407,11 +587,26 @@
       "layers": 5,
       "nodes": 12,
       "gain": 0.66,
-      "renderMs": 9.8,
+      "renderMs": 5.4,
       "phoneDb": -14.9,
-      "peakDb": -8.1,
-      "heardPhoneDb": -16.2,
-      "heardPeakDb": -9.5
+      "peakDb": -7.5,
+      "fit": 0.68
+    },
+    {
+      "version": "new",
+      "champion": "auralynx",
+      "slot": "skill",
+      "id": "facet-guard",
+      "name": "Facet Guard",
+      "kind": "counter",
+      "seconds": 0.56,
+      "layers": 6,
+      "nodes": 14,
+      "gain": 1.8,
+      "renderMs": 5.8,
+      "phoneDb": -14.6,
+      "peakDb": -7.1,
+      "fit": 1.8
     },
     {
       "version": "old",
@@ -424,11 +619,26 @@
       "layers": 5,
       "nodes": 12,
       "gain": 0.84,
-      "renderMs": 11.1,
+      "renderMs": 10,
       "phoneDb": -7.8,
       "peakDb": -1.2,
-      "heardPhoneDb": -9.8,
-      "heardPeakDb": -3.6
+      "fit": 0.62
+    },
+    {
+      "version": "new",
+      "champion": "auralynx",
+      "slot": "ultimate",
+      "id": "crystal-cage",
+      "name": "Crystal Cage",
+      "kind": "cage",
+      "seconds": 1.25,
+      "layers": 7,
+      "nodes": 20,
+      "gain": 2.19,
+      "renderMs": 13.2,
+      "phoneDb": -10.4,
+      "peakDb": -1.6,
+      "fit": 2.19
     },
     {
       "version": "old",
@@ -441,11 +651,26 @@
       "layers": 3,
       "nodes": 11,
       "gain": 0.94,
-      "renderMs": 6,
+      "renderMs": 3.6,
       "phoneDb": -19.8,
-      "peakDb": -8.6,
-      "heardPhoneDb": -21.2,
-      "heardPeakDb": -10
+      "peakDb": -8.7,
+      "fit": 1.01
+    },
+    {
+      "version": "new",
+      "champion": "lumoth",
+      "slot": "basic",
+      "id": "glint",
+      "name": "Glint",
+      "kind": "projectile",
+      "seconds": 0.11,
+      "layers": 3,
+      "nodes": 8,
+      "gain": 2.09,
+      "renderMs": 4.6,
+      "phoneDb": -19.2,
+      "peakDb": -7.3,
+      "fit": 2.09
     },
     {
       "version": "old",
@@ -458,11 +683,26 @@
       "layers": 5,
       "nodes": 23,
       "gain": 1.04,
-      "renderMs": 10.6,
+      "renderMs": 23.2,
       "phoneDb": -15.4,
       "peakDb": -3.8,
-      "heardPhoneDb": -16.8,
-      "heardPeakDb": -5.2
+      "fit": 1.14
+    },
+    {
+      "version": "new",
+      "champion": "lumoth",
+      "slot": "skill",
+      "id": "wing-dust",
+      "name": "Wing Dust",
+      "kind": "barrage",
+      "seconds": 0.32,
+      "layers": 6,
+      "nodes": 17,
+      "gain": 2.98,
+      "renderMs": 15.9,
+      "phoneDb": -14.6,
+      "peakDb": -3.4,
+      "fit": 2.98
     },
     {
       "version": "old",
@@ -475,11 +715,26 @@
       "layers": 3,
       "nodes": 11,
       "gain": 0.52,
-      "renderMs": 8.3,
+      "renderMs": 6,
       "phoneDb": -12.8,
-      "peakDb": -7.7,
-      "heardPhoneDb": -14.1,
-      "heardPeakDb": -8.9
+      "peakDb": -7.8,
+      "fit": 0.42
+    },
+    {
+      "version": "new",
+      "champion": "lumoth",
+      "slot": "skill",
+      "id": "eyespot-flash",
+      "name": "Eyespot Flash",
+      "kind": "gaze",
+      "seconds": 0.4,
+      "layers": 5,
+      "nodes": 12,
+      "gain": 2.43,
+      "renderMs": 4.2,
+      "phoneDb": -14.6,
+      "peakDb": 0.7,
+      "fit": 2.43
     },
     {
       "version": "old",
@@ -492,11 +747,26 @@
       "layers": 5,
       "nodes": 15,
       "gain": 0.49,
-      "renderMs": 8.8,
+      "renderMs": 7.4,
       "phoneDb": -16.1,
-      "peakDb": -10.3,
-      "heardPhoneDb": -17.5,
-      "heardPeakDb": -11.4
+      "peakDb": -9.9,
+      "fit": 0.58
+    },
+    {
+      "version": "new",
+      "champion": "lumoth",
+      "slot": "skill",
+      "id": "kindle",
+      "name": "Kindle",
+      "kind": "buff",
+      "seconds": 0.63,
+      "layers": 4,
+      "nodes": 14,
+      "gain": 2.13,
+      "renderMs": 6.9,
+      "phoneDb": -14.6,
+      "peakDb": -7.2,
+      "fit": 2.13
     },
     {
       "version": "old",
@@ -509,11 +779,26 @@
       "layers": 5,
       "nodes": 15,
       "gain": 0.62,
-      "renderMs": 12.6,
+      "renderMs": 12.7,
       "phoneDb": -10.4,
-      "peakDb": -3.3,
-      "heardPhoneDb": -11.8,
-      "heardPeakDb": -5.1
+      "peakDb": -3.6,
+      "fit": 0.62
+    },
+    {
+      "version": "new",
+      "champion": "lumoth",
+      "slot": "ultimate",
+      "id": "radiant-flare",
+      "name": "Radiant Flare",
+      "kind": "lure",
+      "seconds": 1.47,
+      "layers": 6,
+      "nodes": 24,
+      "gain": 3.09,
+      "renderMs": 14.9,
+      "phoneDb": -10.4,
+      "peakDb": -1.4,
+      "fit": 3.09
     },
     {
       "version": "old",
@@ -526,11 +811,26 @@
       "layers": 3,
       "nodes": 10,
       "gain": 1.07,
-      "renderMs": 5.7,
+      "renderMs": 4.7,
       "phoneDb": -19.2,
       "peakDb": -8.5,
-      "heardPhoneDb": -20.5,
-      "heardPeakDb": -9.7
+      "fit": 1.07
+    },
+    {
+      "version": "new",
+      "champion": "mystowl",
+      "slot": "basic",
+      "id": "mind-dart",
+      "name": "Mind Dart",
+      "kind": "projectile",
+      "seconds": 0.12,
+      "layers": 3,
+      "nodes": 10,
+      "gain": 2.07,
+      "renderMs": 2.3,
+      "phoneDb": -19.2,
+      "peakDb": -7.1,
+      "fit": 2.07
     },
     {
       "version": "old",
@@ -543,11 +843,26 @@
       "layers": 3,
       "nodes": 10,
       "gain": 0.52,
-      "renderMs": 6.2,
+      "renderMs": 4.7,
       "phoneDb": -14.6,
       "peakDb": -10.4,
-      "heardPhoneDb": -16,
-      "heardPeakDb": -11.7
+      "fit": 0.52
+    },
+    {
+      "version": "new",
+      "champion": "mystowl",
+      "slot": "skill",
+      "id": "third-eye-ray",
+      "name": "Third-Eye Ray",
+      "kind": "beam",
+      "seconds": 0.45,
+      "layers": 4,
+      "nodes": 13,
+      "gain": 1.29,
+      "renderMs": 5.7,
+      "phoneDb": -14.6,
+      "peakDb": -8.4,
+      "fit": 1.29
     },
     {
       "version": "old",
@@ -560,11 +875,26 @@
       "layers": 3,
       "nodes": 10,
       "gain": 0.6,
-      "renderMs": 8.3,
+      "renderMs": 6.1,
       "phoneDb": -10.7,
       "peakDb": -8,
-      "heardPhoneDb": -12,
-      "heardPeakDb": -9.5
+      "fit": 0.38
+    },
+    {
+      "version": "new",
+      "champion": "mystowl",
+      "slot": "skill",
+      "id": "hush",
+      "name": "Hush",
+      "kind": "nova",
+      "seconds": 0.4,
+      "layers": 3,
+      "nodes": 8,
+      "gain": 1.32,
+      "renderMs": 4.1,
+      "phoneDb": -14.6,
+      "peakDb": -2.6,
+      "fit": 1.32
     },
     {
       "version": "old",
@@ -577,11 +907,26 @@
       "layers": 5,
       "nodes": 14,
       "gain": 0.56,
-      "renderMs": 7.3,
+      "renderMs": 5.5,
       "phoneDb": -15.9,
-      "peakDb": -10.1,
-      "heardPhoneDb": -17.3,
-      "heardPeakDb": -11.5
+      "peakDb": -10,
+      "fit": 0.65
+    },
+    {
+      "version": "new",
+      "champion": "mystowl",
+      "slot": "skill",
+      "id": "wing-cloak",
+      "name": "Wing Cloak",
+      "kind": "barrier",
+      "seconds": 0.6,
+      "layers": 5,
+      "nodes": 13,
+      "gain": 2.11,
+      "renderMs": 4.6,
+      "phoneDb": -14.6,
+      "peakDb": -6.5,
+      "fit": 2.11
     },
     {
       "version": "old",
@@ -594,11 +939,26 @@
       "layers": 5,
       "nodes": 14,
       "gain": 0.71,
-      "renderMs": 11.6,
+      "renderMs": 10.7,
       "phoneDb": -8.3,
-      "peakDb": -3.6,
-      "heardPhoneDb": -9.7,
-      "heardPeakDb": -5
+      "peakDb": -3.5,
+      "fit": 0.56
+    },
+    {
+      "version": "new",
+      "champion": "mystowl",
+      "slot": "ultimate",
+      "id": "mind-maze",
+      "name": "Mind Maze",
+      "kind": "zone",
+      "seconds": 1.1,
+      "layers": 6,
+      "nodes": 25,
+      "gain": 2.34,
+      "renderMs": 13.5,
+      "phoneDb": -10.4,
+      "peakDb": -1.7,
+      "fit": 2.34
     },
     {
       "version": "old",
@@ -611,11 +971,26 @@
       "layers": 3,
       "nodes": 11,
       "gain": 1.84,
-      "renderMs": 2.7,
+      "renderMs": 2.8,
       "phoneDb": -20.3,
-      "peakDb": -5.1,
-      "heardPhoneDb": -21.6,
-      "heardPeakDb": -7
+      "peakDb": -4.6,
+      "fit": 2.09
+    },
+    {
+      "version": "new",
+      "champion": "terradon",
+      "slot": "basic",
+      "id": "boulder-swipe",
+      "name": "Boulder Swipe",
+      "kind": "melee",
+      "seconds": 0.12,
+      "layers": 3,
+      "nodes": 11,
+      "gain": 1.82,
+      "renderMs": 3.7,
+      "phoneDb": -19.2,
+      "peakDb": -4.6,
+      "fit": 1.82
     },
     {
       "version": "old",
@@ -628,11 +1003,26 @@
       "layers": 3,
       "nodes": 11,
       "gain": 1.66,
-      "renderMs": 5.3,
-      "phoneDb": -13.8,
-      "peakDb": -2.8,
-      "heardPhoneDb": -15.7,
-      "heardPeakDb": -4.2
+      "renderMs": 4.6,
+      "phoneDb": -14,
+      "peakDb": -2.5,
+      "fit": 1.55
+    },
+    {
+      "version": "new",
+      "champion": "terradon",
+      "slot": "skill",
+      "id": "shell-ricochet",
+      "name": "Shell Ricochet",
+      "kind": "surf",
+      "seconds": 0.4,
+      "layers": 4,
+      "nodes": 13,
+      "gain": 3.51,
+      "renderMs": 4.9,
+      "phoneDb": -14.6,
+      "peakDb": 1.5,
+      "fit": 3.51
     },
     {
       "version": "old",
@@ -645,11 +1035,26 @@
       "layers": 5,
       "nodes": 15,
       "gain": 1,
-      "renderMs": 6.8,
+      "renderMs": 6.1,
       "phoneDb": -13.4,
-      "peakDb": -5.9,
-      "heardPhoneDb": -14.8,
-      "heardPeakDb": -7.1
+      "peakDb": -5.7,
+      "fit": 0.87
+    },
+    {
+      "version": "new",
+      "champion": "terradon",
+      "slot": "skill",
+      "id": "shell-up",
+      "name": "Shell Up",
+      "kind": "rest",
+      "seconds": 0.53,
+      "layers": 4,
+      "nodes": 12,
+      "gain": 1.55,
+      "renderMs": 4.6,
+      "phoneDb": -14.6,
+      "peakDb": -6.2,
+      "fit": 1.55
     },
     {
       "version": "old",
@@ -662,11 +1067,26 @@
       "layers": 3,
       "nodes": 11,
       "gain": 1.07,
-      "renderMs": 5.9,
-      "phoneDb": -16.5,
+      "renderMs": 6,
+      "phoneDb": -16.7,
       "peakDb": -2.7,
-      "heardPhoneDb": -18.1,
-      "heardPeakDb": -4.2
+      "fit": 1.36
+    },
+    {
+      "version": "new",
+      "champion": "terradon",
+      "slot": "skill",
+      "id": "aftershock",
+      "name": "Aftershock",
+      "kind": "zone",
+      "seconds": 0.6,
+      "layers": 4,
+      "nodes": 18,
+      "gain": 2.14,
+      "renderMs": 10,
+      "phoneDb": -14.6,
+      "peakDb": -2.3,
+      "fit": 2.14
     },
     {
       "version": "old",
@@ -679,11 +1099,26 @@
       "layers": 7,
       "nodes": 19,
       "gain": 1.19,
-      "renderMs": 12,
-      "phoneDb": -10.9,
-      "peakDb": -0.6,
-      "heardPhoneDb": -13.1,
-      "heardPeakDb": -3.4
+      "renderMs": 12.3,
+      "phoneDb": -10.8,
+      "peakDb": -0.7,
+      "fit": 1.25
+    },
+    {
+      "version": "new",
+      "champion": "terradon",
+      "slot": "ultimate",
+      "id": "mountain-wake",
+      "name": "Mountain Wake",
+      "kind": "buff",
+      "seconds": 1.25,
+      "layers": 5,
+      "nodes": 18,
+      "gain": 3.2,
+      "renderMs": 14.4,
+      "phoneDb": -10.4,
+      "peakDb": 0.4,
+      "fit": 3.2
     },
     {
       "version": "old",
@@ -696,11 +1131,26 @@
       "layers": 3,
       "nodes": 11,
       "gain": 1.7,
-      "renderMs": 4.1,
-      "phoneDb": -20.5,
-      "peakDb": -5.6,
-      "heardPhoneDb": -21.6,
-      "heardPeakDb": -5.7
+      "renderMs": 13.9,
+      "phoneDb": -20.2,
+      "peakDb": -4.7,
+      "fit": 1.91
+    },
+    {
+      "version": "new",
+      "champion": "duskveil",
+      "slot": "basic",
+      "id": "lantern-wisp",
+      "name": "Lantern Wisp",
+      "kind": "projectile",
+      "seconds": 0.12,
+      "layers": 2,
+      "nodes": 8,
+      "gain": 2.88,
+      "renderMs": 2.4,
+      "phoneDb": -19.2,
+      "peakDb": -10.7,
+      "fit": 2.88
     },
     {
       "version": "old",
@@ -713,11 +1163,26 @@
       "layers": 3,
       "nodes": 11,
       "gain": 1.62,
-      "renderMs": 4.3,
-      "phoneDb": -16,
-      "peakDb": -1.9,
-      "heardPhoneDb": -18.1,
-      "heardPeakDb": -3.6
+      "renderMs": 3.3,
+      "phoneDb": -15.7,
+      "peakDb": -0.6,
+      "fit": 1.84
+    },
+    {
+      "version": "new",
+      "champion": "duskveil",
+      "slot": "skill",
+      "id": "shade-crawl",
+      "name": "Shade Crawl",
+      "kind": "projectile",
+      "seconds": 0.36,
+      "layers": 4,
+      "nodes": 12,
+      "gain": 2.85,
+      "renderMs": 4.8,
+      "phoneDb": -14.6,
+      "peakDb": -2.3,
+      "fit": 2.85
     },
     {
       "version": "old",
@@ -730,11 +1195,26 @@
       "layers": 5,
       "nodes": 17,
       "gain": 1.86,
-      "renderMs": 16.2,
+      "renderMs": 5.4,
       "phoneDb": -14.7,
-      "peakDb": -0.4,
-      "heardPhoneDb": -17.7,
-      "heardPeakDb": -3.2
+      "peakDb": -0.1,
+      "fit": 1.88
+    },
+    {
+      "version": "new",
+      "champion": "duskveil",
+      "slot": "skill",
+      "id": "ghostfire",
+      "name": "Ghostfire",
+      "kind": "barrage",
+      "seconds": 0.3,
+      "layers": 4,
+      "nodes": 23,
+      "gain": 2.72,
+      "renderMs": 5.6,
+      "phoneDb": -14.6,
+      "peakDb": -5.2,
+      "fit": 2.72
     },
     {
       "version": "old",
@@ -747,11 +1227,26 @@
       "layers": 3,
       "nodes": 11,
       "gain": 0.94,
-      "renderMs": 17.5,
-      "phoneDb": -16.4,
-      "peakDb": -4.9,
-      "heardPhoneDb": -17.5,
-      "heardPeakDb": -6.3
+      "renderMs": 6.3,
+      "phoneDb": -16.5,
+      "peakDb": -4.7,
+      "fit": 1.17
+    },
+    {
+      "version": "new",
+      "champion": "duskveil",
+      "slot": "skill",
+      "id": "haunted-lantern",
+      "name": "Haunted Lantern",
+      "kind": "zone",
+      "seconds": 0.68,
+      "layers": 5,
+      "nodes": 19,
+      "gain": 2.41,
+      "renderMs": 5.8,
+      "phoneDb": -14.6,
+      "peakDb": -4.6,
+      "fit": 2.41
     },
     {
       "version": "old",
@@ -764,11 +1259,26 @@
       "layers": 7,
       "nodes": 19,
       "gain": 1.05,
-      "renderMs": 14.7,
+      "renderMs": 11.7,
       "phoneDb": -9.4,
-      "peakDb": -2.2,
-      "heardPhoneDb": -11,
-      "heardPeakDb": -4
+      "peakDb": -2.3,
+      "fit": 0.94
+    },
+    {
+      "version": "new",
+      "champion": "duskveil",
+      "slot": "ultimate",
+      "id": "wraith-hunt",
+      "name": "Wraith Hunt",
+      "kind": "hunt",
+      "seconds": 1.25,
+      "layers": 5,
+      "nodes": 24,
+      "gain": 2.21,
+      "renderMs": 33.5,
+      "phoneDb": -10.4,
+      "peakDb": -8.9,
+      "fit": 2.21
     },
     {
       "version": "old",
@@ -781,11 +1291,26 @@
       "layers": 3,
       "nodes": 14,
       "gain": 0.89,
-      "renderMs": 3.4,
+      "renderMs": 3.7,
       "phoneDb": -18.1,
-      "peakDb": -7.3,
-      "heardPhoneDb": -19.4,
-      "heardPeakDb": -8.8
+      "peakDb": -8.5,
+      "fit": 0.78
+    },
+    {
+      "version": "new",
+      "champion": "coilemur",
+      "slot": "basic",
+      "id": "coil-swipe",
+      "name": "Coil Swipe",
+      "kind": "melee",
+      "seconds": 0.1,
+      "layers": 2,
+      "nodes": 9,
+      "gain": 3.1,
+      "renderMs": 2.9,
+      "phoneDb": -19.2,
+      "peakDb": -5.1,
+      "fit": 3.1
     },
     {
       "version": "old",
@@ -800,9 +1325,24 @@
       "gain": 0.89,
       "renderMs": 4.3,
       "phoneDb": -14.1,
-      "peakDb": -4.1,
-      "heardPhoneDb": -15.5,
-      "heardPeakDb": -5.5
+      "peakDb": -4.4,
+      "fit": 0.84
+    },
+    {
+      "version": "new",
+      "champion": "coilemur",
+      "slot": "skill",
+      "id": "magnet-lash",
+      "name": "Magnet Lash",
+      "kind": "projectile",
+      "seconds": 0.36,
+      "layers": 3,
+      "nodes": 15,
+      "gain": 1.76,
+      "renderMs": 5.1,
+      "phoneDb": -14.6,
+      "peakDb": -4.5,
+      "fit": 1.76
     },
     {
       "version": "old",
@@ -815,11 +1355,26 @@
       "layers": 3,
       "nodes": 14,
       "gain": 0.85,
-      "renderMs": 6.5,
-      "phoneDb": -13.6,
-      "peakDb": -3.5,
-      "heardPhoneDb": -15,
-      "heardPeakDb": -5.2
+      "renderMs": 3.8,
+      "phoneDb": -13.7,
+      "peakDb": -4.5,
+      "fit": 0.77
+    },
+    {
+      "version": "new",
+      "champion": "coilemur",
+      "slot": "skill",
+      "id": "static-clamp",
+      "name": "Static Clamp",
+      "kind": "clamp",
+      "seconds": 0.45,
+      "layers": 5,
+      "nodes": 15,
+      "gain": 2.4,
+      "renderMs": 4.9,
+      "phoneDb": -14.6,
+      "peakDb": -2,
+      "fit": 2.4
     },
     {
       "version": "old",
@@ -832,11 +1387,26 @@
       "layers": 3,
       "nodes": 14,
       "gain": 0.45,
-      "renderMs": 7.5,
+      "renderMs": 7.9,
       "phoneDb": -14.4,
-      "peakDb": -10,
-      "heardPhoneDb": -15.7,
-      "heardPeakDb": -11.8
+      "peakDb": -9.9,
+      "fit": 0.44
+    },
+    {
+      "version": "new",
+      "champion": "coilemur",
+      "slot": "skill",
+      "id": "live-wire",
+      "name": "Live Wire",
+      "kind": "tether",
+      "seconds": 0.5,
+      "layers": 5,
+      "nodes": 22,
+      "gain": 2.16,
+      "renderMs": 8.5,
+      "phoneDb": -14.6,
+      "peakDb": -1.9,
+      "fit": 2.16
     },
     {
       "version": "old",
@@ -849,11 +1419,26 @@
       "layers": 5,
       "nodes": 18,
       "gain": 0.62,
-      "renderMs": 18.1,
+      "renderMs": 13.4,
       "phoneDb": -7.9,
-      "peakDb": -3.6,
-      "heardPhoneDb": -9.2,
-      "heardPeakDb": -5.2
+      "peakDb": -3.8,
+      "fit": 0.46
+    },
+    {
+      "version": "new",
+      "champion": "coilemur",
+      "slot": "ultimate",
+      "id": "electromagnet",
+      "name": "Electromagnet",
+      "kind": "zone",
+      "seconds": 1.2,
+      "layers": 6,
+      "nodes": 26,
+      "gain": 3.94,
+      "renderMs": 23.3,
+      "phoneDb": -10.4,
+      "peakDb": 2.2,
+      "fit": 3.94
     },
     {
       "version": "old",
@@ -866,11 +1451,10 @@
       "layers": 3,
       "nodes": 12,
       "gain": 1.86,
-      "renderMs": 4.5,
-      "phoneDb": -22.4,
-      "peakDb": -7.6,
-      "heardPhoneDb": -23.8,
-      "heardPeakDb": -9
+      "renderMs": 4.2,
+      "phoneDb": -22.5,
+      "peakDb": -7,
+      "fit": 2.72
     },
     {
       "version": "new",
@@ -882,13 +1466,11 @@
       "seconds": 0.11,
       "layers": 3,
       "nodes": 11,
-      "gain": 1.06,
-      "renderMs": 3.6,
+      "gain": 1.07,
+      "renderMs": 2.5,
       "phoneDb": -19.2,
-      "peakDb": -9,
-      "heardPhoneDb": -20.6,
-      "heardPeakDb": -11.1,
-      "fit": 1.06
+      "peakDb": -9.4,
+      "fit": 1.07
     },
     {
       "version": "old",
@@ -901,11 +1483,10 @@
       "layers": 3,
       "nodes": 12,
       "gain": 1.04,
-      "renderMs": 11.4,
-      "phoneDb": -16.3,
-      "peakDb": -4.2,
-      "heardPhoneDb": -17.2,
-      "heardPeakDb": -5.3
+      "renderMs": 8.8,
+      "phoneDb": -16.1,
+      "peakDb": -4.6,
+      "fit": 1.24
     },
     {
       "version": "new",
@@ -917,13 +1498,11 @@
       "seconds": 0.46,
       "layers": 4,
       "nodes": 16,
-      "gain": 1.97,
-      "renderMs": 6.4,
+      "gain": 2.14,
+      "renderMs": 24.1,
       "phoneDb": -14.6,
-      "peakDb": -2.1,
-      "heardPhoneDb": -16.7,
-      "heardPeakDb": -3.8,
-      "fit": 1.97
+      "peakDb": -4.9,
+      "fit": 2.14
     },
     {
       "version": "old",
@@ -936,11 +1515,10 @@
       "layers": 3,
       "nodes": 12,
       "gain": 1.04,
-      "renderMs": 9.4,
+      "renderMs": 8.9,
       "phoneDb": -16.1,
       "peakDb": -4.6,
-      "heardPhoneDb": -17.9,
-      "heardPeakDb": -6.1
+      "fit": 1.24
     },
     {
       "version": "new",
@@ -952,13 +1530,11 @@
       "seconds": 0.48,
       "layers": 6,
       "nodes": 17,
-      "gain": 2.46,
-      "renderMs": 6.5,
+      "gain": 2.4,
+      "renderMs": 5.3,
       "phoneDb": -14.7,
-      "peakDb": -1.4,
-      "heardPhoneDb": -15.9,
-      "heardPeakDb": -4,
-      "fit": 2.49
+      "peakDb": -1.5,
+      "fit": 2.43
     },
     {
       "version": "old",
@@ -971,11 +1547,10 @@
       "layers": 3,
       "nodes": 12,
       "gain": 1.04,
-      "renderMs": 7.1,
-      "phoneDb": -16,
-      "peakDb": -4.3,
-      "heardPhoneDb": -17.7,
-      "heardPeakDb": -5.8
+      "renderMs": 7.7,
+      "phoneDb": -16.1,
+      "peakDb": -4.6,
+      "fit": 1.24
     },
     {
       "version": "new",
@@ -987,13 +1562,11 @@
       "seconds": 0.55,
       "layers": 4,
       "nodes": 18,
-      "gain": 2.23,
-      "renderMs": 10.3,
-      "phoneDb": -14.5,
-      "peakDb": -3.4,
-      "heardPhoneDb": -16.2,
-      "heardPeakDb": -4,
-      "fit": 2.2
+      "gain": 2.28,
+      "renderMs": 10.6,
+      "phoneDb": -14.6,
+      "peakDb": -3.2,
+      "fit": 2.28
     },
     {
       "version": "old",
@@ -1006,11 +1579,10 @@
       "layers": 7,
       "nodes": 28,
       "gain": 2.43,
-      "renderMs": 12.3,
-      "phoneDb": -14.1,
-      "peakDb": -0.4,
-      "heardPhoneDb": -17,
-      "heardPeakDb": -3.2
+      "renderMs": 9.2,
+      "phoneDb": -14,
+      "peakDb": -0.3,
+      "fit": 3.68
     },
     {
       "version": "new",
@@ -1022,13 +1594,11 @@
       "seconds": 1.18,
       "layers": 7,
       "nodes": 23,
-      "gain": 2.79,
-      "renderMs": 14.9,
+      "gain": 2.85,
+      "renderMs": 13.3,
       "phoneDb": -10.4,
-      "peakDb": -2.4,
-      "heardPhoneDb": -12.1,
-      "heardPeakDb": -3.8,
-      "fit": 2.79
+      "peakDb": -2.8,
+      "fit": 2.85
     },
     {
       "version": "old",
@@ -1041,11 +1611,10 @@
       "layers": 3,
       "nodes": 10,
       "gain": 1.24,
-      "renderMs": 3.4,
+      "renderMs": 2.9,
       "phoneDb": -15.8,
-      "peakDb": -7.9,
-      "heardPhoneDb": -17.2,
-      "heardPeakDb": -10
+      "peakDb": -8.7,
+      "fit": 0.84
     },
     {
       "version": "new",
@@ -1058,11 +1627,9 @@
       "layers": 4,
       "nodes": 11,
       "gain": 1.57,
-      "renderMs": 6.8,
+      "renderMs": 2.8,
       "phoneDb": -19.2,
-      "peakDb": -5.1,
-      "heardPhoneDb": -20.5,
-      "heardPeakDb": -5.7,
+      "peakDb": -5.7,
       "fit": 1.57
     },
     {
@@ -1076,11 +1643,10 @@
       "layers": 3,
       "nodes": 10,
       "gain": 0.69,
-      "renderMs": 12.2,
+      "renderMs": 5.2,
       "phoneDb": -17.8,
       "peakDb": -8.3,
-      "heardPhoneDb": -19.2,
-      "heardPeakDb": -9.7
+      "fit": 1
     },
     {
       "version": "new",
@@ -1093,11 +1659,9 @@
       "layers": 5,
       "nodes": 16,
       "gain": 2.5,
-      "renderMs": 5.9,
+      "renderMs": 5.7,
       "phoneDb": -14.6,
-      "peakDb": -2.5,
-      "heardPhoneDb": -15.9,
-      "heardPeakDb": -5.1,
+      "peakDb": -3.4,
       "fit": 2.5
     },
     {
@@ -1111,11 +1675,10 @@
       "layers": 3,
       "nodes": 10,
       "gain": 0.69,
-      "renderMs": 6.1,
-      "phoneDb": -17.9,
-      "peakDb": -8.4,
-      "heardPhoneDb": -19.2,
-      "heardPeakDb": -9.5
+      "renderMs": 5.2,
+      "phoneDb": -17.8,
+      "peakDb": -8.3,
+      "fit": 1
     },
     {
       "version": "new",
@@ -1128,11 +1691,9 @@
       "layers": 7,
       "nodes": 23,
       "gain": 2.51,
-      "renderMs": 10.2,
+      "renderMs": 10,
       "phoneDb": -14.6,
-      "peakDb": -1.4,
-      "heardPhoneDb": -15.9,
-      "heardPeakDb": -4.8,
+      "peakDb": -3.6,
       "fit": 2.51
     },
     {
@@ -1146,11 +1707,10 @@
       "layers": 3,
       "nodes": 10,
       "gain": 1.14,
-      "renderMs": 4.7,
-      "phoneDb": -14.6,
+      "renderMs": 2.7,
+      "phoneDb": -14.5,
       "peakDb": -4.7,
-      "heardPhoneDb": -16,
-      "heardPeakDb": -6.1
+      "fit": 1.13
     },
     {
       "version": "new",
@@ -1163,11 +1723,9 @@
       "layers": 4,
       "nodes": 16,
       "gain": 1.99,
-      "renderMs": 9.2,
+      "renderMs": 10.7,
       "phoneDb": -14.6,
-      "peakDb": -3.9,
-      "heardPhoneDb": -16,
-      "heardPeakDb": -6.1,
+      "peakDb": -4.8,
       "fit": 1.99
     },
     {
@@ -1181,11 +1739,10 @@
       "layers": 5,
       "nodes": 14,
       "gain": 0.82,
-      "renderMs": 14.8,
+      "renderMs": 9.8,
       "phoneDb": -15,
-      "peakDb": -3.4,
-      "heardPhoneDb": -16.4,
-      "heardPeakDb": -4.8
+      "peakDb": -3.1,
+      "fit": 1.39
     },
     {
       "version": "new",
@@ -1197,13 +1754,11 @@
       "seconds": 1.3,
       "layers": 8,
       "nodes": 24,
-      "gain": 2.44,
-      "renderMs": 15.8,
+      "gain": 2.47,
+      "renderMs": 16.3,
       "phoneDb": -10.4,
-      "peakDb": 0.2,
-      "heardPhoneDb": -11.6,
-      "heardPeakDb": -3.9,
-      "fit": 2.44
+      "peakDb": -0.7,
+      "fit": 2.47
     },
     {
       "version": "old",
@@ -1219,8 +1774,23 @@
       "renderMs": 2.3,
       "phoneDb": -18.7,
       "peakDb": -6,
-      "heardPhoneDb": -20.1,
-      "heardPeakDb": -7.3
+      "fit": 1.2
+    },
+    {
+      "version": "new",
+      "champion": "halcyra",
+      "slot": "basic",
+      "id": "aura-quill",
+      "name": "Aura Quill",
+      "kind": "projectile",
+      "seconds": 0.08,
+      "layers": 2,
+      "nodes": 6,
+      "gain": 2.85,
+      "renderMs": 1.9,
+      "phoneDb": -19.2,
+      "peakDb": -1.1,
+      "fit": 2.85
     },
     {
       "version": "old",
@@ -1233,11 +1803,26 @@
       "layers": 3,
       "nodes": 8,
       "gain": 1.22,
-      "renderMs": 2.7,
+      "renderMs": 2.4,
       "phoneDb": -14.3,
-      "peakDb": -1.9,
-      "heardPhoneDb": -16,
-      "heardPeakDb": -4
+      "peakDb": -2.1,
+      "fit": 1.18
+    },
+    {
+      "version": "new",
+      "champion": "halcyra",
+      "slot": "skill",
+      "id": "pinning-quill",
+      "name": "Pinning Quill",
+      "kind": "projectile",
+      "seconds": 0.38,
+      "layers": 4,
+      "nodes": 10,
+      "gain": 2.02,
+      "renderMs": 3.5,
+      "phoneDb": -14.6,
+      "peakDb": -3.1,
+      "fit": 2.02
     },
     {
       "version": "old",
@@ -1250,11 +1835,26 @@
       "layers": 3,
       "nodes": 8,
       "gain": 0.62,
-      "renderMs": 5.7,
+      "renderMs": 6,
       "phoneDb": -14.4,
-      "peakDb": -8,
-      "heardPhoneDb": -15.7,
-      "heardPeakDb": -9.3
+      "peakDb": -7.5,
+      "fit": 0.61
+    },
+    {
+      "version": "new",
+      "champion": "halcyra",
+      "slot": "skill",
+      "id": "focus-shot",
+      "name": "Focus Shot",
+      "kind": "beam",
+      "seconds": 0.55,
+      "layers": 4,
+      "nodes": 11,
+      "gain": 2.75,
+      "renderMs": 12.3,
+      "phoneDb": -14.6,
+      "peakDb": 1.4,
+      "fit": 2.75
     },
     {
       "version": "old",
@@ -1267,11 +1867,26 @@
       "layers": 5,
       "nodes": 12,
       "gain": 0.66,
-      "renderMs": 5.5,
+      "renderMs": 6.1,
       "phoneDb": -15,
-      "peakDb": -9,
-      "heardPhoneDb": -16.3,
-      "heardPeakDb": -10.1
+      "peakDb": -8.9,
+      "fit": 0.69
+    },
+    {
+      "version": "new",
+      "champion": "halcyra",
+      "slot": "skill",
+      "id": "halcyon-rewind",
+      "name": "Halcyon Rewind",
+      "kind": "rewind",
+      "seconds": 0.5,
+      "layers": 4,
+      "nodes": 10,
+      "gain": 2.34,
+      "renderMs": 4.1,
+      "phoneDb": -14.6,
+      "peakDb": -3.1,
+      "fit": 2.34
     },
     {
       "version": "old",
@@ -1284,11 +1899,26 @@
       "layers": 5,
       "nodes": 12,
       "gain": 0.73,
-      "renderMs": 23.7,
+      "renderMs": 8.1,
       "phoneDb": -12.1,
       "peakDb": -3.3,
-      "heardPhoneDb": -13.5,
-      "heardPeakDb": -4.8
+      "fit": 0.89
+    },
+    {
+      "version": "new",
+      "champion": "halcyra",
+      "slot": "ultimate",
+      "id": "skyline-lance",
+      "name": "Skyline Lance",
+      "kind": "beam",
+      "seconds": 1.3,
+      "layers": 8,
+      "nodes": 22,
+      "gain": 3.24,
+      "renderMs": 12.2,
+      "phoneDb": -10.4,
+      "peakDb": 2,
+      "fit": 3.24
     },
     {
       "version": "old",
@@ -1301,11 +1931,26 @@
       "layers": 3,
       "nodes": 11,
       "gain": 0.94,
-      "renderMs": 3.3,
+      "renderMs": 5.5,
       "phoneDb": -19.6,
       "peakDb": -8.7,
-      "heardPhoneDb": -20.9,
-      "heardPeakDb": -10
+      "fit": 0.98
+    },
+    {
+      "version": "new",
+      "champion": "sunbara",
+      "slot": "basic",
+      "id": "sunseed",
+      "name": "Sunseed",
+      "kind": "projectile",
+      "seconds": 0.12,
+      "layers": 3,
+      "nodes": 8,
+      "gain": 1.51,
+      "renderMs": 2,
+      "phoneDb": -19.2,
+      "peakDb": -6.7,
+      "fit": 1.51
     },
     {
       "version": "old",
@@ -1318,11 +1963,26 @@
       "layers": 3,
       "nodes": 11,
       "gain": 0.9,
-      "renderMs": 3.7,
+      "renderMs": 3.5,
       "phoneDb": -15.2,
-      "peakDb": -5,
-      "heardPhoneDb": -16.5,
-      "heardPeakDb": -6.3
+      "peakDb": -4.9,
+      "fit": 0.96
+    },
+    {
+      "version": "new",
+      "champion": "sunbara",
+      "slot": "skill",
+      "id": "yuzu-toss",
+      "name": "Yuzu Toss",
+      "kind": "projectile",
+      "seconds": 0.38,
+      "layers": 4,
+      "nodes": 12,
+      "gain": 2.06,
+      "renderMs": 3.7,
+      "phoneDb": -14.6,
+      "peakDb": -7.2,
+      "fit": 2.06
     },
     {
       "version": "old",
@@ -1335,11 +1995,26 @@
       "layers": 3,
       "nodes": 11,
       "gain": 0.52,
-      "renderMs": 6.8,
+      "renderMs": 5.7,
       "phoneDb": -12,
-      "peakDb": -7.7,
-      "heardPhoneDb": -13.3,
-      "heardPeakDb": -8.9
+      "peakDb": -7.8,
+      "fit": 0.39
+    },
+    {
+      "version": "new",
+      "champion": "sunbara",
+      "slot": "skill",
+      "id": "warm-spring",
+      "name": "Warm Spring",
+      "kind": "zone",
+      "seconds": 0.75,
+      "layers": 6,
+      "nodes": 17,
+      "gain": 3.76,
+      "renderMs": 6.5,
+      "phoneDb": -14.6,
+      "peakDb": -3.9,
+      "fit": 3.76
     },
     {
       "version": "old",
@@ -1352,11 +2027,26 @@
       "layers": 3,
       "nodes": 11,
       "gain": 0.52,
-      "renderMs": 5.6,
+      "renderMs": 5.9,
       "phoneDb": -12,
-      "peakDb": -7.3,
-      "heardPhoneDb": -13.3,
-      "heardPeakDb": -8.9
+      "peakDb": -7.8,
+      "fit": 0.39
+    },
+    {
+      "version": "new",
+      "champion": "sunbara",
+      "slot": "skill",
+      "id": "daybreak",
+      "name": "Daybreak",
+      "kind": "nova",
+      "seconds": 0.65,
+      "layers": 5,
+      "nodes": 13,
+      "gain": 1.98,
+      "renderMs": 6,
+      "phoneDb": -14.6,
+      "peakDb": -2,
+      "fit": 1.98
     },
     {
       "version": "old",
@@ -1369,11 +2059,26 @@
       "layers": 5,
       "nodes": 15,
       "gain": 0.54,
-      "renderMs": 10.8,
+      "renderMs": 10.6,
       "phoneDb": -13.2,
-      "peakDb": -6.3,
-      "heardPhoneDb": -14.5,
-      "heardPeakDb": -7.7
+      "peakDb": -6,
+      "fit": 0.75
+    },
+    {
+      "version": "new",
+      "champion": "sunbara",
+      "slot": "ultimate",
+      "id": "sunlink",
+      "name": "Sunlink",
+      "kind": "tether",
+      "seconds": 1.3,
+      "layers": 6,
+      "nodes": 18,
+      "gain": 2.4,
+      "renderMs": 12,
+      "phoneDb": -10.4,
+      "peakDb": -2.9,
+      "fit": 2.4
     },
     {
       "version": "old",
@@ -1386,11 +2091,26 @@
       "layers": 3,
       "nodes": 10,
       "gain": 1.02,
-      "renderMs": 3.7,
-      "phoneDb": -18.8,
-      "peakDb": -8.6,
-      "heardPhoneDb": -20.1,
-      "heardPeakDb": -9.9
+      "renderMs": 2.6,
+      "phoneDb": -18.7,
+      "peakDb": -8.5,
+      "fit": 0.96
+    },
+    {
+      "version": "new",
+      "champion": "astrabun",
+      "slot": "basic",
+      "id": "mallet-bop",
+      "name": "Mallet Bop",
+      "kind": "melee",
+      "seconds": 0.08,
+      "layers": 3,
+      "nodes": 8,
+      "gain": 1.21,
+      "renderMs": 2.2,
+      "phoneDb": -19.2,
+      "peakDb": -7.5,
+      "fit": 1.21
     },
     {
       "version": "old",
@@ -1403,11 +2123,26 @@
       "layers": 3,
       "nodes": 10,
       "gain": 0.92,
-      "renderMs": 3.6,
+      "renderMs": 3.5,
       "phoneDb": -15.3,
-      "peakDb": -5.8,
-      "heardPhoneDb": -16.7,
-      "heardPeakDb": -7.4
+      "peakDb": -6,
+      "fit": 1
+    },
+    {
+      "version": "new",
+      "champion": "astrabun",
+      "slot": "skill",
+      "id": "moon-hop",
+      "name": "Moon Hop",
+      "kind": "blink",
+      "seconds": 0.36,
+      "layers": 4,
+      "nodes": 12,
+      "gain": 2.69,
+      "renderMs": 3.5,
+      "phoneDb": -14.6,
+      "peakDb": -4.1,
+      "fit": 2.69
     },
     {
       "version": "old",
@@ -1420,11 +2155,26 @@
       "layers": 3,
       "nodes": 10,
       "gain": 0.98,
-      "renderMs": 3.2,
-      "phoneDb": -14.3,
-      "peakDb": -4.4,
-      "heardPhoneDb": -15.6,
-      "heardPeakDb": -6
+      "renderMs": 13.2,
+      "phoneDb": -14.2,
+      "peakDb": -4.6,
+      "fit": 0.94
+    },
+    {
+      "version": "new",
+      "champion": "astrabun",
+      "slot": "skill",
+      "id": "mochi-pound",
+      "name": "Mochi Pound",
+      "kind": "pound",
+      "seconds": 0.12,
+      "layers": 4,
+      "nodes": 12,
+      "gain": 1.9,
+      "renderMs": 4.3,
+      "phoneDb": -14.6,
+      "peakDb": -3.2,
+      "fit": 1.9
     },
     {
       "version": "old",
@@ -1437,11 +2187,26 @@
       "layers": 3,
       "nodes": 10,
       "gain": 1.02,
-      "renderMs": 3.1,
+      "renderMs": 3.2,
       "phoneDb": -14.9,
-      "peakDb": -4.5,
-      "heardPhoneDb": -16.3,
-      "heardPeakDb": -6.1
+      "peakDb": -4.6,
+      "fit": 1.06
+    },
+    {
+      "version": "new",
+      "champion": "astrabun",
+      "slot": "skill",
+      "id": "sticky-mochi",
+      "name": "Sticky Mochi",
+      "kind": "projectile",
+      "seconds": 0.15,
+      "layers": 3,
+      "nodes": 10,
+      "gain": 2.91,
+      "renderMs": 2.5,
+      "phoneDb": -14.6,
+      "peakDb": -6.2,
+      "fit": 2.91
     },
     {
       "version": "old",
@@ -1454,11 +2219,26 @@
       "layers": 5,
       "nodes": 14,
       "gain": 1.1,
-      "renderMs": 9.7,
+      "renderMs": 8.3,
       "phoneDb": -11.7,
-      "peakDb": -3.4,
-      "heardPhoneDb": -13.2,
-      "heardPeakDb": -4.9
+      "peakDb": -3.5,
+      "fit": 1.28
+    },
+    {
+      "version": "new",
+      "champion": "astrabun",
+      "slot": "ultimate",
+      "id": "full-moon",
+      "name": "Full Moon",
+      "kind": "blink",
+      "seconds": 1.15,
+      "layers": 6,
+      "nodes": 20,
+      "gain": 2.18,
+      "renderMs": 11.6,
+      "phoneDb": -10.4,
+      "peakDb": 0.3,
+      "fit": 2.18
     },
     {
       "version": "old",
@@ -1471,11 +2251,26 @@
       "layers": 3,
       "nodes": 11,
       "gain": 1.84,
-      "renderMs": 3.5,
-      "phoneDb": -19.8,
-      "peakDb": -5.1,
-      "heardPhoneDb": -21,
-      "heardPeakDb": -5.5
+      "renderMs": 3.9,
+      "phoneDb": -19.4,
+      "peakDb": -4.4,
+      "fit": 1.88
+    },
+    {
+      "version": "new",
+      "champion": "wombolder",
+      "slot": "basic",
+      "id": "rump-bump",
+      "name": "Rump Bump",
+      "kind": "melee",
+      "seconds": 0.12,
+      "layers": 3,
+      "nodes": 8,
+      "gain": 2.37,
+      "renderMs": 2.8,
+      "phoneDb": -19.2,
+      "peakDb": -3.6,
+      "fit": 2.37
     },
     {
       "version": "old",
@@ -1488,11 +2283,26 @@
       "layers": 3,
       "nodes": 11,
       "gain": 1.66,
-      "renderMs": 4.3,
-      "phoneDb": -14,
-      "peakDb": -2.5,
-      "heardPhoneDb": -16,
-      "heardPeakDb": -4.1
+      "renderMs": 8,
+      "phoneDb": -14.2,
+      "peakDb": -2.3,
+      "fit": 1.59
+    },
+    {
+      "version": "new",
+      "champion": "wombolder",
+      "slot": "skill",
+      "id": "burrow-rush",
+      "name": "Burrow Rush",
+      "kind": "rush",
+      "seconds": 0.52,
+      "layers": 4,
+      "nodes": 14,
+      "gain": 3.46,
+      "renderMs": 6.5,
+      "phoneDb": -14.6,
+      "peakDb": 0.6,
+      "fit": 3.46
     },
     {
       "version": "old",
@@ -1505,11 +2315,26 @@
       "layers": 3,
       "nodes": 11,
       "gain": 1.84,
-      "renderMs": 4.1,
-      "phoneDb": -13.9,
+      "renderMs": 4.2,
+      "phoneDb": -13.7,
       "peakDb": -0.7,
-      "heardPhoneDb": -16.3,
-      "heardPeakDb": -3.4
+      "fit": 1.66
+    },
+    {
+      "version": "new",
+      "champion": "wombolder",
+      "slot": "skill",
+      "id": "bush-boomerang",
+      "name": "Bush Boomerang",
+      "kind": "projectile",
+      "seconds": 0.6,
+      "layers": 4,
+      "nodes": 21,
+      "gain": 2.57,
+      "renderMs": 21.1,
+      "phoneDb": -14.6,
+      "peakDb": -4.1,
+      "fit": 2.57
     },
     {
       "version": "old",
@@ -1522,11 +2347,26 @@
       "layers": 5,
       "nodes": 15,
       "gain": 1,
-      "renderMs": 7.7,
+      "renderMs": 6.6,
       "phoneDb": -13.5,
-      "peakDb": -6.7,
-      "heardPhoneDb": -14.8,
-      "heardPeakDb": -7.8
+      "peakDb": -6.3,
+      "fit": 0.88
+    },
+    {
+      "version": "new",
+      "champion": "wombolder",
+      "slot": "skill",
+      "id": "grudge-thump",
+      "name": "Grudge Thump",
+      "kind": "taunt",
+      "seconds": 0.6,
+      "layers": 6,
+      "nodes": 15,
+      "gain": 2.27,
+      "renderMs": 6.4,
+      "phoneDb": -14.6,
+      "peakDb": -1.2,
+      "fit": 2.27
     },
     {
       "version": "old",
@@ -1539,11 +2379,26 @@
       "layers": 5,
       "nodes": 15,
       "gain": 1.97,
-      "renderMs": 8.7,
-      "phoneDb": -10.3,
-      "peakDb": 1.3,
-      "heardPhoneDb": -13.6,
-      "heardPeakDb": -2.9
+      "renderMs": 8.2,
+      "phoneDb": -10.4,
+      "peakDb": 1.2,
+      "fit": 1.97
+    },
+    {
+      "version": "new",
+      "champion": "wombolder",
+      "slot": "ultimate",
+      "id": "landslide",
+      "name": "Landslide",
+      "kind": "rush",
+      "seconds": 1.45,
+      "layers": 7,
+      "nodes": 28,
+      "gain": 3.75,
+      "renderMs": 17,
+      "phoneDb": -10.4,
+      "peakDb": 2.8,
+      "fit": 3.75
     },
     {
       "version": "old",
@@ -1556,11 +2411,26 @@
       "layers": 3,
       "nodes": 11,
       "gain": 1.62,
-      "renderMs": 7.4,
-      "phoneDb": -21.7,
-      "peakDb": -5.2,
-      "heardPhoneDb": -23.2,
-      "heardPeakDb": -6.6
+      "renderMs": 5.1,
+      "phoneDb": -21.8,
+      "peakDb": -5.7,
+      "fit": 2.19
+    },
+    {
+      "version": "new",
+      "champion": "shadopus",
+      "slot": "basic",
+      "id": "tentacle-lash",
+      "name": "Tentacle Lash",
+      "kind": "melee",
+      "seconds": 0.08,
+      "layers": 2,
+      "nodes": 8,
+      "gain": 2.75,
+      "renderMs": 1.8,
+      "phoneDb": -19.2,
+      "peakDb": -6.1,
+      "fit": 2.75
     },
     {
       "version": "old",
@@ -1573,11 +2443,26 @@
       "layers": 3,
       "nodes": 11,
       "gain": 1.62,
-      "renderMs": 3.5,
-      "phoneDb": -14.4,
-      "peakDb": -0.8,
-      "heardPhoneDb": -16.8,
-      "heardPeakDb": -3.4
+      "renderMs": 3.6,
+      "phoneDb": -14.5,
+      "peakDb": -1.2,
+      "fit": 1.6
+    },
+    {
+      "version": "new",
+      "champion": "shadopus",
+      "slot": "skill",
+      "id": "ink-jet",
+      "name": "Ink Jet",
+      "kind": "projectile",
+      "seconds": 0.12,
+      "layers": 2,
+      "nodes": 8,
+      "gain": 2.82,
+      "renderMs": 3.3,
+      "phoneDb": -14.6,
+      "peakDb": -3.8,
+      "fit": 2.82
     },
     {
       "version": "old",
@@ -1590,11 +2475,26 @@
       "layers": 3,
       "nodes": 11,
       "gain": 1.55,
-      "renderMs": 3.4,
-      "phoneDb": -17.1,
-      "peakDb": -0.9,
-      "heardPhoneDb": -19.3,
-      "heardPeakDb": -3.6
+      "renderMs": 4.2,
+      "phoneDb": -17.4,
+      "peakDb": -1.5,
+      "fit": 2.14
+    },
+    {
+      "version": "new",
+      "champion": "shadopus",
+      "slot": "skill",
+      "id": "ink-strike",
+      "name": "Ink Strike",
+      "kind": "melee",
+      "seconds": 0.15,
+      "layers": 3,
+      "nodes": 9,
+      "gain": 2.66,
+      "renderMs": 2.5,
+      "phoneDb": -14.6,
+      "peakDb": -3.5,
+      "fit": 2.66
     },
     {
       "version": "old",
@@ -1607,11 +2507,26 @@
       "layers": 5,
       "nodes": 15,
       "gain": 0.88,
-      "renderMs": 7.7,
+      "renderMs": 6.6,
       "phoneDb": -9.7,
-      "peakDb": -7,
-      "heardPhoneDb": -11,
-      "heardPeakDb": -8.5
+      "peakDb": -6.9,
+      "fit": 0.5
+    },
+    {
+      "version": "new",
+      "champion": "shadopus",
+      "slot": "skill",
+      "id": "ink-cloud",
+      "name": "Ink Cloud",
+      "kind": "veil",
+      "seconds": 0.4,
+      "layers": 3,
+      "nodes": 9,
+      "gain": 3.16,
+      "renderMs": 10.3,
+      "phoneDb": -14.6,
+      "peakDb": -3.1,
+      "fit": 3.16
     },
     {
       "version": "old",
@@ -1625,10 +2540,25 @@
       "nodes": 15,
       "gain": 1.84,
       "renderMs": 6.7,
-      "phoneDb": -13.1,
-      "peakDb": 2.4,
-      "heardPhoneDb": -17.5,
-      "heardPeakDb": -3
+      "phoneDb": -13.6,
+      "peakDb": 1.4,
+      "fit": 2.66
+    },
+    {
+      "version": "new",
+      "champion": "shadopus",
+      "slot": "ultimate",
+      "id": "kraken-grasp",
+      "name": "Kraken Grasp",
+      "kind": "throw",
+      "seconds": 1.1,
+      "layers": 6,
+      "nodes": 21,
+      "gain": 3.77,
+      "renderMs": 8.5,
+      "phoneDb": -10.4,
+      "peakDb": 1.3,
+      "fit": 3.77
     },
     {
       "version": "old",
@@ -1641,11 +2571,26 @@
       "layers": 3,
       "nodes": 11,
       "gain": 1.12,
-      "renderMs": 3.3,
+      "renderMs": 3.5,
       "phoneDb": -18.7,
-      "peakDb": -10.6,
-      "heardPhoneDb": -20.1,
-      "heardPeakDb": -12.2
+      "peakDb": -10.5,
+      "fit": 1.06
+    },
+    {
+      "version": "new",
+      "champion": "pangrove",
+      "slot": "basic",
+      "id": "scale-swipe",
+      "name": "Scale Swipe",
+      "kind": "melee",
+      "seconds": 0.12,
+      "layers": 3,
+      "nodes": 11,
+      "gain": 3.47,
+      "renderMs": 2.7,
+      "phoneDb": -19.2,
+      "peakDb": -5.3,
+      "fit": 3.47
     },
     {
       "version": "old",
@@ -1658,11 +2603,26 @@
       "layers": 3,
       "nodes": 11,
       "gain": 1.07,
-      "renderMs": 10,
-      "phoneDb": -14.5,
-      "peakDb": -7.4,
-      "heardPhoneDb": -15.8,
-      "heardPeakDb": -8.2
+      "renderMs": 3,
+      "phoneDb": -14.3,
+      "peakDb": -6.7,
+      "fit": 1.03
+    },
+    {
+      "version": "new",
+      "champion": "pangrove",
+      "slot": "skill",
+      "id": "tongue-grapple",
+      "name": "Tongue Grapple",
+      "kind": "grapple",
+      "seconds": 0.4,
+      "layers": 5,
+      "nodes": 13,
+      "gain": 2.45,
+      "renderMs": 3.6,
+      "phoneDb": -14.6,
+      "peakDb": -5.2,
+      "fit": 2.45
     },
     {
       "version": "old",
@@ -1675,11 +2635,26 @@
       "layers": 5,
       "nodes": 23,
       "gain": 1.29,
-      "renderMs": 16.1,
+      "renderMs": 6.8,
       "phoneDb": -15.4,
-      "peakDb": -6.4,
-      "heardPhoneDb": -16.7,
-      "heardPeakDb": -7.8
+      "peakDb": -6.5,
+      "fit": 1.41
+    },
+    {
+      "version": "new",
+      "champion": "pangrove",
+      "slot": "skill",
+      "id": "scale-shrapnel",
+      "name": "Scale Shrapnel",
+      "kind": "shrapnel",
+      "seconds": 0.23,
+      "layers": 6,
+      "nodes": 21,
+      "gain": 2.96,
+      "renderMs": 9.6,
+      "phoneDb": -14.5,
+      "peakDb": 0.8,
+      "fit": 2.93
     },
     {
       "version": "old",
@@ -1692,11 +2667,26 @@
       "layers": 3,
       "nodes": 11,
       "gain": 1.01,
-      "renderMs": 4.7,
-      "phoneDb": -15.6,
-      "peakDb": -6.6,
-      "heardPhoneDb": -16.6,
-      "heardPeakDb": -7.8
+      "renderMs": 4.1,
+      "phoneDb": -15.4,
+      "peakDb": -7.2,
+      "fit": 1.11
+    },
+    {
+      "version": "new",
+      "champion": "pangrove",
+      "slot": "skill",
+      "id": "tunnel",
+      "name": "Tunnel",
+      "kind": "tunnel",
+      "seconds": 0.45,
+      "layers": 3,
+      "nodes": 12,
+      "gain": 3.39,
+      "renderMs": 6.1,
+      "phoneDb": -14.6,
+      "peakDb": -1.8,
+      "fit": 3.39
     },
     {
       "version": "old",
@@ -1709,11 +2699,26 @@
       "layers": 5,
       "nodes": 15,
       "gain": 0.78,
-      "renderMs": 10.9,
+      "renderMs": 14.4,
       "phoneDb": -8.8,
-      "peakDb": -4.6,
-      "heardPhoneDb": -10.1,
-      "heardPeakDb": -6.4
+      "peakDb": -4.2,
+      "fit": 0.65
+    },
+    {
+      "version": "new",
+      "champion": "pangrove",
+      "slot": "ultimate",
+      "id": "leaf-storm",
+      "name": "Leaf Storm",
+      "kind": "cyclone",
+      "seconds": 1.2,
+      "layers": 7,
+      "nodes": 25,
+      "gain": 3.19,
+      "renderMs": 14.6,
+      "phoneDb": -10.4,
+      "peakDb": 1.9,
+      "fit": 3.19
     },
     {
       "version": "old",
@@ -1726,11 +2731,26 @@
       "layers": 3,
       "nodes": 11,
       "gain": 1.17,
-      "renderMs": 3,
+      "renderMs": 3.1,
       "phoneDb": -19.3,
-      "peakDb": -11.4,
-      "heardPhoneDb": -20.6,
-      "heardPeakDb": -12.9
+      "peakDb": -11.5,
+      "fit": 1.18
+    },
+    {
+      "version": "new",
+      "champion": "mossloth",
+      "slot": "basic",
+      "id": "seed-spit",
+      "name": "Seed Spit",
+      "kind": "projectile",
+      "seconds": 0.08,
+      "layers": 2,
+      "nodes": 6,
+      "gain": 2.99,
+      "renderMs": 3,
+      "phoneDb": -19.2,
+      "peakDb": -6.1,
+      "fit": 2.99
     },
     {
       "version": "old",
@@ -1743,11 +2763,26 @@
       "layers": 3,
       "nodes": 11,
       "gain": 0.65,
-      "renderMs": 5.4,
+      "renderMs": 8.8,
       "phoneDb": -11.3,
-      "peakDb": -7.6,
-      "heardPhoneDb": -12.6,
-      "heardPeakDb": -9.6
+      "peakDb": -8.3,
+      "fit": 0.44
+    },
+    {
+      "version": "new",
+      "champion": "mossloth",
+      "slot": "skill",
+      "id": "seedling",
+      "name": "Seedling",
+      "kind": "seedling",
+      "seconds": 0.38,
+      "layers": 4,
+      "nodes": 13,
+      "gain": 3.16,
+      "renderMs": 3.5,
+      "phoneDb": -14.7,
+      "peakDb": -5.3,
+      "fit": 3.2
     },
     {
       "version": "old",
@@ -1760,11 +2795,26 @@
       "layers": 5,
       "nodes": 15,
       "gain": 0.61,
-      "renderMs": 5.9,
+      "renderMs": 7,
       "phoneDb": -16.2,
-      "peakDb": -10.1,
-      "heardPhoneDb": -17.5,
-      "heardPeakDb": -11.6
+      "peakDb": -10.2,
+      "fit": 0.73
+    },
+    {
+      "version": "new",
+      "champion": "mossloth",
+      "slot": "skill",
+      "id": "sloth-time",
+      "name": "Sloth Time",
+      "kind": "timewarp",
+      "seconds": 0.9,
+      "layers": 5,
+      "nodes": 13,
+      "gain": 2.26,
+      "renderMs": 5.1,
+      "phoneDb": -14.6,
+      "peakDb": -7.4,
+      "fit": 2.26
     },
     {
       "version": "old",
@@ -1779,9 +2829,24 @@
       "gain": 1.01,
       "renderMs": 4.1,
       "phoneDb": -15.2,
-      "peakDb": -7.2,
-      "heardPhoneDb": -16.5,
-      "heardPeakDb": -8.5
+      "peakDb": -6.9,
+      "fit": 1.08
+    },
+    {
+      "version": "new",
+      "champion": "mossloth",
+      "slot": "skill",
+      "id": "lazy-swap",
+      "name": "Lazy Swap",
+      "kind": "swap",
+      "seconds": 0.6,
+      "layers": 4,
+      "nodes": 12,
+      "gain": 2.37,
+      "renderMs": 6.9,
+      "phoneDb": -14.6,
+      "peakDb": -9.4,
+      "fit": 2.37
     },
     {
       "version": "old",
@@ -1794,11 +2859,26 @@
       "layers": 5,
       "nodes": 15,
       "gain": 0.78,
-      "renderMs": 10.5,
+      "renderMs": 11.3,
       "phoneDb": -8.9,
-      "peakDb": -4.2,
-      "heardPhoneDb": -10.2,
-      "heardPeakDb": -5.8
+      "peakDb": -4.8,
+      "fit": 0.66
+    },
+    {
+      "version": "new",
+      "champion": "mossloth",
+      "slot": "ultimate",
+      "id": "overgrowth",
+      "name": "Overgrowth",
+      "kind": "garden",
+      "seconds": 1.25,
+      "layers": 7,
+      "nodes": 19,
+      "gain": 3.06,
+      "renderMs": 14,
+      "phoneDb": -10.4,
+      "peakDb": -5.8,
+      "fit": 3.06
     }
   ],
   "target": {
@@ -1809,24 +2889,24 @@
   "mixes": {
     "old": {
       "casts": ["static-lance", "chestnut-storm", "whiteout", "hot-coals"],
-      "unlimitedPeakDb": -2.1,
+      "unlimitedPeakDb": -2.5,
       "heard": {
         "phoneDb": -20.1,
-        "peakDb": -6.4
+        "peakDb": -8.5
       }
     },
     "new": {
       "casts": ["static-lance", "chestnut-storm", "whiteout", "hot-coals"],
       "unlimitedPeakDb": -2.2,
       "heard": {
-        "phoneDb": -20.2,
-        "peakDb": -8
+        "phoneDb": -20.3,
+        "peakDb": -7.8
       }
     }
   },
   "bake": {
     "sounds": 90,
-    "ms": 776,
-    "monoMegabytes": 10.9
+    "ms": 894,
+    "monoMegabytes": 12.2
   }
 }

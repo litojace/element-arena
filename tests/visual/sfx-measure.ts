@@ -22,7 +22,10 @@ export const SLOT_LOUDNESS: Record<"basic" | "skill" | "ultimate", number> = {
 };
 /** How far a champion's own sound may sit from its slot's loudness (dB). */
 export const LOUDNESS_TOLERANCE = 1;
-/** The highest peak a cast may reach before the bus (the shared recipes' highest, an ultimate's). */
+/**
+ * The highest peak a cast may reach before the bus (dBFS). After the bus's
+ * 0.52 that is −2.7 dBFS, under full scale before its limiter.
+ */
 export const MAX_PEAK_DB = 3;
 /** The effects bus's gain (audio.ts SFX_GAIN). */
 export const SFX_GAIN = 0.52;

@@ -6,6 +6,14 @@ design for all 18 champions, and three champions drafted in full to listen
 to. **Nothing here plays in the game yet**; the build waits for the owner's
 yes.
 
+> **Built (14 Dec):** the owner approved, and every champion now has its own
+> sounds: `apps/client/src/skill-sounds/`, described in
+> [docs/audio/skill-sounds.md](../skill-sounds.md) (on main once its PR merges).
+> This folder is the data branch's listening set, never merged: `new/` and
+> `old/` hold all 90 skills' final and shared-recipe sounds, `clips/` all 18
+> champions, `metrics.json` the final measurements. The tables below are the
+> proposal as written.
+
 ## Tóm tắt cho anh/chị (tiếng Việt)
 
 - **Hiện tại:** âm thanh skill không phải file ghi âm, mà được máy tổng hợp
