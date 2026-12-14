@@ -19,6 +19,17 @@ describe("canvas2d", () => {
       "the Plaza map: no 2D context for a 640x360 canvas",
     );
   });
+  it("passes its settings on to getContext, and none when given none", () => {
+    const asked: unknown[][] = [];
+    const c = {
+      width: 1,
+      height: 1,
+      getContext: (...args: unknown[]) => (asked.push(args), {}),
+    } as unknown as HTMLCanvasElement;
+    canvas2d(c, "a test");
+    canvas2d(c, "a test", { willReadFrequently: true });
+    expect(asked).toEqual([["2d"], ["2d", { willReadFrequently: true }]]);
+  });
   it("is what sprite() throws in hub-art/gfx.ts", () => {
     expect(() => canvas2d(canvas(null, 2, 4), "sprite")).toThrow(
       "sprite: no 2D context for a 2x4 canvas",
