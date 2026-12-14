@@ -107,21 +107,21 @@ export function castFlourish(
   for (let i = 0; i < n; i++) {
     const a =
       ctx.angle + (i / (n - 1) - 0.5) * 1.6 + (Math.random() - 0.5) * 0.2;
-    const v = 90 + Math.random() * 60;
+    const v = 130 + Math.random() * 80;
     ctx.emit({
       x: ctx.x + Math.cos(ctx.angle) * 10 * sc,
-      y: ctx.y - 16 * sc + Math.sin(ctx.angle) * 4 * sc,
+      y: ctx.y - 22 * sc + Math.sin(ctx.angle) * 4 * sc,
       vx: Math.cos(a) * v,
       vy: Math.sin(a) * v * 0.6 - 50,
-      life: 0.6,
-      size: 2.2 * sc,
+      life: 0.85,
+      size: 3.4 * sc,
       color: colors[i % colors.length],
       to: touch.colors ? undefined : 0xffffff,
       shape: touch.shape,
       spin: (Math.random() - 0.5) * 10,
       drag: 2.5,
       fadeIn: 0.05,
-      grow: 0.5,
+      grow: 0.7,
     });
   }
 }

@@ -3,11 +3,11 @@ import { legendTouchOf } from "../skins/legend-touch";
 
 /**
  * PROTOTYPE (docs/skins/legendary-fx-proposal): a Legendary's hit throws a
- * few motes in its collection's two colours on top of the skill's own hit
+ * few streaks in its collection's two colours on top of the skill's own hit
  * effect (skins/legend-touch.ts). Through the effects engine, and only when
  * it is lavish (High and Medium, not Reduce motion), so Low keeps the
- * skill's own hit alone. Motes are Graphics dots: no glow sprite, so no
- * glow cover; five particles a hit.
+ * skill's own hit alone. Sparks are Graphics lines: no glow sprite, so no
+ * glow cover; six particles a hit.
  */
 export function legendHit(
   fx: Fx,
@@ -25,18 +25,20 @@ export function legendHit(
   const touch = legendTouchOf(owner.championLooks?.[owner.character]?.skin);
   if (!touch) return;
   const colors = touch.hit ?? [skillColor ?? 0xffffff, 0xffffff];
+  // Streaks: a white core with the colour round it, so they read on a
+  // light court as well as a dark one (small motes vanished on wood).
   fx.burst({
     x,
     y,
-    z: 16,
-    count: 5,
-    kind: "mote",
+    z: 18,
+    count: 6,
+    kind: "spark",
     color: colors,
-    speed: [50, 130],
-    up: [60, 150],
-    life: [0.35, 0.6],
-    size: [1.4, 2.2],
-    grav: 320,
-    drag: 1.8,
+    speed: [120, 260],
+    up: [90, 210],
+    life: [0.3, 0.5],
+    size: [1.6, 2.4],
+    grav: 420,
+    drag: 2.2,
   });
 }
