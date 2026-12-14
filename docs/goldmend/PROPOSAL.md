@@ -208,18 +208,22 @@ champion's light and mid colours are lifted 70% toward white
 stay. Bold kintsugi lines run across its head, body and limbs, over its
 clothes too: each a dark edge (`GLAZE.crackEdge`, 5.8) round a wide
 amber-gold line (`GLAZE.amber`, 3.4) round a light core, so it reads on a
-pastel body at battle size. Each crack wanders (3 to 5 uneven jags),
-tapers to a point at both ends, and about half branch once (lead's review,
-14 Dec: straight lines read as sticks). They are drawn on each part in the
-part's own drawing, from its edge across it (along an arm or a leg), and
-shared out over the parts seen from the front (`crackShare`): 5, 8 and 11
-at the stages, so the front shows the step up; the earlier ones stay where
-they were, and at Stage III the gold glows softly
-(`skins/goldmend-cracks.ts`, `tests/unit/goldmend-cracks.test.ts`). Parts
+pastel body at battle size. Each crack is a long calm line (lead's review,
+14 Dec: short zigzags read as damage): across 40 to 60 percent of its
+part (along an arm or a leg), each bend turning it 15 to 35 degrees back
+and forth, corners softened, even in width and tapering to a fine tip at
+both ends; a long one now and then branches, thinner. Cracks keep their
+distance (the furthest of a few tries from those already drawn), at most
+one on an arm or a leg, and on the head over the crown only. There are 5,
+8 and 11 at the stages, the front's largest surfaces first and the rest
+on the tail and the back (`crackShare`), so the front steps up; a stage's
+new cracks never move the earlier ones. They run over the costume's plain
+porcelain but never over its gold trim, lit seams, seals or a stage's
+emblem (`art/costume-cut.ts`). At Stage III the gold glows softly
+(`skins/goldmend-cracks.ts`, `tests/unit/goldmend-cracks.test.ts`;
+3× fronts: [cracks-front-3x.webp](redesign/cracks-front-3x.webp)). Parts
 whose own concept gilds or swaps them (wings, shells, scales, wing-arms)
-take that instead of cracks. On the head they run over the crown only;
-where a crown or a head piece sits there (Mossloth's blossoms at Stage I),
-it covers that one.
+take that instead of cracks.
 
 **Never across the face** (lead, 14 Dec: a crack through Lumoth's eyes and
 across Terradon's cheek and mouth read as a scar). On the head the cracks
