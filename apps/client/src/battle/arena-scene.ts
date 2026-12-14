@@ -147,7 +147,7 @@ import type { ArtNode } from "../rig-health";
 import { battleAuraScale } from "../shop-preview-layout";
 import { skillName } from "../skill-words";
 import { drawCollectionAura } from "../skins/collection-fx";
-import { fighterSkillColor, wornArt } from "../skins/skin-art";
+import { fighterSkillColor, isMythicArt, wornArt } from "../skins/skin-art";
 import {
   drawEliteCrown,
   ECHO_SKILL_COLOR,
@@ -3270,7 +3270,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       [...state.players]
         .filter((q) => {
           const art = wornArt(q.character, q.championLooks?.[q.character]);
-          return q.hp > 0 && (art?.mythic || art?.signature);
+          return q.hp > 0 && (isMythicArt(art) || art?.signature);
         })
         .sort((a, b) => Number(b.id === myId) - Number(a.id === myId))
         .slice(0, battleQuality.knobs().mythicAmbient)

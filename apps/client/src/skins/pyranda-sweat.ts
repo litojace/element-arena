@@ -183,6 +183,12 @@ const GLYPHS: Record<string, Glyph> = {
       p,
     ) +
     `<path d="M0 0Q2.6 2.4 1.8 5Q0 6.6 -1.8 5Q-2.6 2.4 0 0Z" fill="#ff7a2a" stroke="none"/>`,
+  // Emberkiln: a porcelain drop mended with a gold seam, an ember inside.
+  "pyranda-goldmend": (p) =>
+    shape(DROP, "#fbfaf6", p) +
+    ink("M-1 -8L1.5 -3L-1.5 1L1 5", "#f0d68a", 1.4) +
+    dot(0.8, 1.2, 1.6, "#ff7a45", ' stroke="none"') +
+    SHINE,
 };
 
 /** The finish its rarity gives it: [halo, sparkle, embers]. */
@@ -196,6 +202,7 @@ const FINISH: Record<string, [boolean, boolean, boolean]> = {
 /** The halo's colour: the glyph's own light. */
 const HALO: Record<string, string> = {
   "pyranda-harvest-moon": "#ff7a2a",
+  "pyranda-goldmend": "#ff7a45",
   "pyranda-afterburner": "#5ff6ff",
   "pyranda-abyssal-expedition": "#bff4ff",
   "pyranda-grand-prix": "#7fb8ff",

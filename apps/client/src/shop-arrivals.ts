@@ -29,6 +29,7 @@ export const SHOP_ARRIVALS: Readonly<Record<string, string>> = {
   arirang: "2026-12-04",
   "hua-yun": "2026-12-04",
   "alma-mexicana": "2026-12-04",
+  goldmend: "2026-12-15",
 };
 /** How long an arrival stays "New". */
 export const NEW_DAYS = 14;

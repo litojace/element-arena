@@ -6,6 +6,7 @@ import { CHAMPION_SKINS, LOOK_ITEMS } from "../../packages/shared/src/shop";
 import {
   SKIN_ART,
   fighterSkillColor,
+  isMythicArt,
   wornArt,
 } from "../../apps/client/src/skins/skin-art";
 import {
@@ -98,19 +99,19 @@ describe("champion skin art", () => {
           ],
           s.id,
         ).toEqual([true, true, "number", true, undefined]);
+      // A Mythical's art changes with its Awakening stage: a Void Knight's
+      // or a Goldmend's (isMythicArt).
       if (s.rarity === "mythical")
-        expect([!!art.trail, typeof art.skill, !!art.mythic], s.id).toEqual([
-          true,
-          "number",
-          true,
-        ]);
+        expect([!!art.trail, typeof art.skill, isMythicArt(art)], s.id).toEqual(
+          [true, "number", true],
+        );
     }
   });
 
   it("draws every skin in every facing as well-formed SVG with its own palette", () => {
     for (const s of CHAMPION_SKINS)
       for (const dir of DIRS)
-        for (const stage of SKIN_ART[s.id].mythic ||
+        for (const stage of isMythicArt(SKIN_ART[s.id]) ||
         SKIN_ART[s.id].stageAccessories?.length
           ? [1, 2, 3]
           : [1]) {

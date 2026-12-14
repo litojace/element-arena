@@ -64,6 +64,10 @@ const migration =
   readFileSync("supabase/migrations/20261205090000_arirang.sql", "utf8") +
   readFileSync("supabase/migrations/20261205100000_hua_yun.sql", "utf8") +
   readFileSync("supabase/migrations/20261205110000_alma_mexicana.sql", "utf8") +
+  readFileSync(
+    "supabase/migrations/20261214170000_goldmend_mythicals.sql",
+    "utf8",
+  ) +
   readFileSync("supabase/migrations/20261125200000_look_singles.sql", "utf8") +
   readFileSync("supabase/migrations/20261126023000_more_singles.sql", "utf8");
 /** Missions are re-seeded (with the solo flag) by 014. */
@@ -193,7 +197,8 @@ describe("shop catalog", () => {
       expect(missionMigration, m.metric).toContain(`'${m.metric}'`);
   });
 
-  it("has 27 skins for every champion: 4 Common, 6 Rare, 7 Epic, 9 Legendary, 1 Mythical", () => {
+  // Two Mythicals: the Void Knight and the Goldmend (owner, 12 Dec).
+  it("has 28 skins for every champion: 4 Common, 6 Rare, 7 Epic, 9 Legendary, 2 Mythical", () => {
     for (const id of Object.keys(CHARACTERS)) {
       const mine = CHAMPION_SKINS.filter((s) => s.champion === id);
       const count = (r: string) => mine.filter((s) => s.rarity === r).length;
@@ -207,9 +212,9 @@ describe("shop catalog", () => {
           count("mythical"),
         ],
         id,
-      ).toEqual([27, 4, 6, 7, 9, 1]);
+      ).toEqual([28, 4, 6, 7, 9, 2]);
     }
-    expect(CHAMPION_SKINS).toHaveLength(27 * Object.keys(CHARACTERS).length);
+    expect(CHAMPION_SKINS).toHaveLength(28 * Object.keys(CHARACTERS).length);
     // Each champion has one Cyber Mecha Epic.
     for (const id of Object.keys(CHARACTERS))
       expect(
@@ -218,9 +223,16 @@ describe("shop catalog", () => {
         ),
         id,
       ).toHaveLength(1);
-    // Every Mythical belongs to the Void Knight collection.
-    for (const s of CHAMPION_SKINS.filter((s) => s.rarity === "mythical"))
-      expect(s.collection, s.id).toBe("void");
+    // Each champion's two Mythicals: a Void Knight and a Goldmend.
+    for (const id of Object.keys(CHARACTERS))
+      expect(
+        CHAMPION_SKINS.filter(
+          (s) => s.champion === id && s.rarity === "mythical",
+        )
+          .map((s) => s.collection)
+          .sort(),
+        id,
+      ).toEqual(["goldmend", "void"]);
   });
 
   it("uses unique ids across skins, collection pieces and bundles", () => {
