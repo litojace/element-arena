@@ -11,6 +11,14 @@ import {
 import { fullscreenHelp, fullscreenPlatform } from "./fullscreen-help";
 import { isNativeApp } from "./native";
 import { t } from "./i18n";
+import {
+  onOffline,
+  onOnline,
+  onPageHide,
+  onPageShow,
+  onVisibilityChange,
+  onWindowFocus,
+} from "./app/lifecycle";
 interface InstallPrompt extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: string }>;
@@ -243,11 +251,11 @@ export function setupPWA(
     paint();
     void checkForUpdate();
   };
-  window.addEventListener("pageshow", resume);
-  window.addEventListener("focus", resume);
-  window.addEventListener("online", resume);
-  document.addEventListener("visibilitychange", resume);
-  window.addEventListener("pagehide", () => {
+  onPageShow(resume);
+  onWindowFocus(resume);
+  onOnline(resume);
+  onVisibilityChange(resume);
+  onPageHide(() => {
     try {
       localStorage.removeItem(id);
     } catch {
@@ -314,7 +322,7 @@ export function setupPWA(
         }
       };
   };
-  window.addEventListener("offline", () => notify(t("misc.pwa.offline")));
+  onOffline(() => notify(t("misc.pwa.offline")));
   return {
     sync: heartbeat,
     /**

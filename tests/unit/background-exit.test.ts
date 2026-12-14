@@ -1,8 +1,10 @@
-import { expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import {
   DESKTOP_HIDDEN_MS,
   watchBackgroundExit,
 } from "../../apps/client/src/background-exit";
+
+afterEach(() => vi.unstubAllGlobals());
 
 /** A page, a window, a socket and a clock to drive by hand. */
 function rig(o: { atOnce: boolean; canConnect?: boolean }) {
@@ -11,6 +13,10 @@ function rig(o: { atOnce: boolean; canConnect?: boolean }) {
     listeners.set(type, [...(listeners.get(type) ?? []), fn]);
   const fire = (type: string) => listeners.get(type)?.forEach((fn) => fn());
   const doc = { hidden: false, addEventListener: on };
+  // The listeners go through app/lifecycle.ts, on the page's own document
+  // and window: these stand in for them.
+  vi.stubGlobal("document", doc);
+  vi.stubGlobal("window", { addEventListener: on });
   const socket = {
     connected: true,
     active: true,
@@ -33,8 +39,6 @@ function rig(o: { atOnce: boolean; canConnect?: boolean }) {
     canConnect: () => o.canConnect ?? true,
     closeAtOnce: () => o.atOnce,
     onLeave: () => left++,
-    doc: doc as never,
-    win: { addEventListener: on } as never,
     setTimer: (run, ms) => {
       const t = { run, at: now + ms };
       timers.push(t);
