@@ -1,30 +1,34 @@
-// Contact sheets for the Mythical eyes (skins/mythic-eyes.ts): each
-// champion of a set, head close-ups front, side and behind at each Awakening
-// stage, with the fighter at battle size (1× and 2×) at the end.
+// Contact sheets for the Mythical and Legendary eyes (skins/mythic-eyes.ts):
+// each champion of a set, head close-ups front, side and behind at each
+// Awakening stage (Legendary has one), with the fighter at battle size (1×
+// and 2×) at the end.
 //
-//   npx tsx scripts/skins/mythic-eyes-sheet.ts <void|goldmend> <out.png> [champions|all]
+//   npx tsx scripts/skins/mythic-eyes-sheet.ts <void|goldmend|collection> <out.png> [champions|all]
+//
+// A collection is a Legendary one (hon-viet, sky-pirates...).
 import { chromium } from "playwright";
 import type { CharacterId } from "@arena/shared";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { creatureSvg } from "../../apps/client/src/creature-design";
 
-type Set = "void" | "goldmend";
 const ALL = [
   ...new Set(CHAMPION_SKINS.map((s) => s.champion)),
 ] as CharacterId[];
 const [, , set, out, list = "all"] = process.argv as [
   string,
   string,
-  Set,
+  string,
   string,
   string?,
 ];
 const ids = (list === "all" ? ALL : list.split(",")) as CharacterId[];
 const skinOf = (id: CharacterId) =>
-  set === "goldmend"
-    ? `${id}-goldmend`
-    : CHAMPION_SKINS.find((s) => s.champion === id && s.collection === "void")!
-        .id;
+  set === "void"
+    ? CHAMPION_SKINS.find((s) => s.champion === id && s.collection === "void")!
+        .id
+    : `${id}-${set}`;
+/** Mythicals awaken in three stages; a Legendary has one. */
+const STAGES = set === "void" || set === "goldmend" ? [1, 2, 3] : [1];
 /** The head, eyes in the middle. */
 const HEAD_VB = "38 30 124 82";
 const close = (id: CharacterId, dir: string, stage: number) =>
@@ -32,13 +36,17 @@ const close = (id: CharacterId, dir: string, stage: number) =>
 const battle = (id: CharacterId, dir: string, stage: number, cls = "b") =>
   `<div class="${cls}">${creatureSvg(id, dir as never, undefined, undefined, "normal", { skin: skinOf(id), stage })}</div>`;
 
-let html = `<div class="title">${set} · close-ups front, side, behind at Stage I, II, III; battle size at Stage III, then front at 2×</div>`;
+let html = `<div class="title">${set} · close-ups front, side, behind${STAGES.length > 1 ? " at Stage I, II, III" : ""}; battle size, then front at 2×</div>`;
 for (const id of ids) {
   html += `<div class="row"><div class="lab">${id}</div>`;
-  for (const stage of [1, 2, 3])
+  for (const stage of STAGES)
     html += `<div class="st">${["down", "left", "up"].map((d) => close(id, d, stage)).join("")}<div class="sl">${["I", "II", "III"][stage - 1]}</div></div>`;
-  html += `<div class="st">${["down", "left", "up"].map((d) => battle(id, d, 3)).join("")}</div>`;
-  html += `<div class="st">${[1, 3].map((st) => battle(id, "down", st, "b2")).join("")}</div></div>`;
+  const last = STAGES[STAGES.length - 1];
+  html += `<div class="st">${["down", "left", "up"].map((d) => battle(id, d, last)).join("")}</div>`;
+  html += `<div class="st">${[STAGES[0], last]
+    .filter((st, i, a) => a.indexOf(st) === i)
+    .map((st) => battle(id, "down", st, "b2"))
+    .join("")}</div></div>`;
 }
 await shoot(out);
 
