@@ -2,8 +2,8 @@
  * The TikTok covers (docs/tiktok.md): 1080 × 1920 JPEGs in docs/tiktok/,
  * drawn in Chromium from the game's own art, fonts and colour tokens.
  *
- *   npx playwright test --config scripts/site-clips/playwright.config.ts \
- *     scripts/site-clips/scenes.spec.ts scripts/site-clips/skins.spec.ts   # with SCENES / CLIPS, docs/tiktok.md
+ *   SCENES=ffa npx playwright test --config scripts/site-clips/playwright.config.ts \
+ *     scripts/site-clips/scenes.spec.ts   # the battle backdrops
  *   npx tsx scripts/tiktok/make-covers.ts
  *
  * Before writing a cover it checks that everything marked `data-keep` sits
@@ -21,6 +21,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { assertNoFontFallback } from "../../tests/visual/font-fallback";
 import { COVERS, type Cover } from "./covers";
+import { figureFile } from "./figures";
 import { coverPage } from "./layout";
 import {
   COVER,
@@ -60,13 +61,14 @@ async function keptBoxes(page: Page) {
 
 /** Draws one cover and writes it, or throws saying what is wrong. */
 async function makeCover(page: Page, cover: Cover) {
-  const missing = !existsSync(path.join(ROOT, cover.picture.file));
-  if (missing)
+  const b = cover.backdrop;
+  if (b.kind === "battle" && !existsSync(path.join(ROOT, b.frame.file)))
     throw new Error(
-      `${cover.file}: ${cover.picture.file} missing (record it first, docs/tiktok.md)`,
+      `${cover.file}: ${b.frame.file} missing (record it first, docs/tiktok.md)`,
     );
   await page.setViewportSize(COVER);
-  await load(page, cover.file, coverPage(cover));
+  const html = coverPage(cover, (f) => figureFile(f.art, TMP));
+  await load(page, cover.file, html);
   const past = outsideKeep(cover.file, await keptBoxes(page));
   if (past.length) throw new Error(past.join("\n"));
   await assertNoFontFallback(page, `docs/tiktok/${cover.file}.jpg`);

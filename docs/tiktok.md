@@ -5,27 +5,37 @@ t hình cover cho tiktok luôn nha"). Three to pick from, in `docs/tiktok/`,
 1080 × 1920 JPEG. Nothing here is posted: posting on TikTok, or anywhere,
 waits for the owner.
 
-| File                                | Shows                                                                                  | Words                                   |
-| ----------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------- |
-| `docs/tiktok/1-game-intro.jpg`      | the wordmark with its ribbon, a real free-for-all (Pyranda, Lumoth, Shadopus, Halcyra) | Cute creatures. / Zero chill.           |
-| `docs/tiktok/2-ultimate-moment.jpg` | Pyranda's Chestnut Storm landing in a real duel, Pyranda's selection art in front      | Wait for the ult. / Chef's kiss.        |
-| `docs/tiktok/3-mythical-skin.jpg`   | the Mythical Storm Revenant (Voltkit) casting its Ultimate in the fitting room         | Storm Revenant / Main character energy. |
+| File                                | Shows                                                                                                                   | Words                                   |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| `docs/tiktok/1-game-intro.jpg`      | the wordmark with its ribbon; Pyranda, Lumoth, Shadopus and Halcyra big, in front of their real free-for-all (softened) | Cute creatures. / Zero chill.           |
+| `docs/tiktok/2-ultimate-moment.jpg` | Pyranda's Chestnut Storm landing on Lumoth in a real free-for-all, full bleed, Pyranda big in front                     | Wait for the ult. / Chef's kiss.        |
+| `docs/tiktok/3-mythical-skin.jpg`   | the Mythical Storm Revenant (Voltkit) at Stage III, big, in a cream spotlight                                           | Storm Revenant / Main character energy. |
+
+The second version (LEAD's review, 14 Dec): the first had small framed
+screenshots and an empty bottom third, and cover 2 came from a training
+duel ("Dummy", "Player 1"). Now the art is full bleed and big, and the
+battles are the free-for-all scene's, with players' names.
 
 ## Where things go
 
 TikTok draws its own UI over a video's edges, and the profile grid shows
-only the middle 3:4. So the wordmark, the words and the key art sit in one
-column inside the safe zone (`scripts/tiktok/safe-zone.ts`): below y 240
-(the top bar, and the grid's crop), above y 1500 (the caption and buttons,
-the bottom 420 px), left of x 940 (the action column, the right 140 px),
-60 px from the left edge. The background runs to every edge.
+only the middle 3:4. So the words and the wordmark sit in one column at the
+top of the safe zone (`scripts/tiktok/safe-zone.ts`): below y 240 (the top
+bar, and the grid's crop), above y 1500 (the caption and buttons, the
+bottom 420 px), left of x 940 (the action column, the right 140 px), 60 px
+from the left edge. The art runs under that UI to every edge: a battle
+behind Poster's slanted ink edge, or a spotlight, from under the words to
+the bottom, and the champions in front, with their faces inside the safe
+zone.
 
 ## Look and words
 
 Poster, as the Instagram pictures ([instagram.md](instagram.md)): the
 colour of what the cover shows under the Lobby's halftone, Anton capitals,
-Archivo for the small words, the picture as a cream clipping with a hard
-shadow, the wordmark from `scripts/wordmark/build.py`. Each cover's colour
+Archivo for the small words, the champions as cut-outs with a hard shadow,
+drawn by the game's own `creatureSvg` (`scripts/tiktok/figures.ts`; a skin
+at Stage III, as `scripts/skins/contact-sheets.ts` draws them), the
+wordmark from `scripts/wordmark/build.py`. Each cover's colour
 is the one the game already gives it, read from the game's tokens
 (`scripts/tiktok/tokens.ts`), never a new hex:
 
@@ -44,24 +54,23 @@ never bought ([mythic-shards.md](mythic-shards.md)), and cover 3 says so.
 
 ## Remaking them
 
-The pictures are the game's own, recorded by `scripts/site-clips` and
-`scripts/ult-video` into folders that are not committed:
+The battles are the game's own, the free-for-all scene of
+`scripts/site-clips` (the real client drawing the real server, court only),
+recorded into a folder that is not committed; the champions are drawn
+fresh each time:
 
 ```bash
 export PW_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome
-# 1: the free-for-all scene, court only (site-clips/scenes/ffa/)
+# The free-for-all scene (site-clips/scenes/ffa/)
 SCENES=ffa npx playwright test --config scripts/site-clips/playwright.config.ts scripts/site-clips/scenes.spec.ts --trace off
-# 2: Pyranda's ultimate in a duel (site-clips/ult/pyranda-frames/)
-CHAMPIONS=pyranda FRAMES=66 SHOTS=1 OUT=site-clips/ult npx playwright test --config scripts/ult-video/playwright.config.ts --trace off
-# 3: Storm Revenant's Ultimate in the fitting room (site-clips/skins/voltkit-stormcrown/)
-CLIPS=voltkit-stormcrown npx playwright test --config scripts/site-clips/playwright.config.ts scripts/site-clips/skins.spec.ts --trace off
 # The covers, and the views to look over
 VIEWS=tiktok-views npx tsx scripts/tiktok/make-covers.ts
 ```
 
-Each cover's frame and crop is in `scripts/tiktok/covers.ts`, picked by eye
-(a big move going off, the face clear); after a re-recording, look at the
-frames again, as the timing can move. `COVERS=2-ultimate-moment` remakes
+Each cover's frame, crop and figures are in `scripts/tiktok/covers.ts`,
+picked by eye (frame 6: Shadopus' Kraken Grasp, all four in sight; frame
+16: the Chestnut Storm at its widest, with no cut-off name tag showing);
+after a re-recording, look at the frames again, as the timing can move. `COVERS=2-ultimate-moment` remakes
 one. Before writing a cover the script stops if anything marked
 `data-keep` leaves the safe zone, or if a letter falls back to a font the
 page didn't load (`tests/visual/font-fallback.ts`). `VIEWS=<folder>` also
