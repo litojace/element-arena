@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
   BOUNTY,
+  CHAMPION_SKINS,
+  CHAMPION_SKIN_BY_ID,
   MYTHIC_SHARDS,
+  mythicalsOf,
   MYTHIC_TRIAL_WINS,
   bountyFor,
   type Economy,
 } from "../../packages/shared/src/shop";
 import { shardsGained, streakNews } from "../../apps/client/src/accounts";
 import {
+  fitView,
+  fittingRoomParts,
   purchase,
   shardLocked,
   shardsOf,
@@ -106,5 +111,79 @@ describe("win streaks and bounties", () => {
       coins: BOUNTY.coinsMax,
       shards: BOUNTY.shardsMax,
     });
+  });
+});
+
+// Two Mythicals per champion (the Void Knight and the Goldmend,
+// docs/goldmend/PROPOSAL.md): the phone's Mythic Hall shows each, and its
+// fighter row marks a fighter owned only when every one is yours.
+describe("two Mythicals of one champion in the phone's Mythic Hall", () => {
+  const SECOND = {
+    id: "voltkit-second-test",
+    champion: "voltkit",
+    name: "Second",
+    rarity: "mythical",
+    collection: "goldmend",
+    description: "A second Mythical, for this test",
+  } as const;
+  /** The catalog with a second Voltkit Mythical, for one check. */
+  const withSecond = <T>(check: () => T): T => {
+    CHAMPION_SKINS.push(SECOND);
+    CHAMPION_SKIN_BY_ID[SECOND.id] = SECOND;
+    try {
+      return check();
+    } finally {
+      CHAMPION_SKINS.splice(CHAMPION_SKINS.indexOf(SECOND), 1);
+      delete CHAMPION_SKIN_BY_ID[SECOND.id];
+    }
+  };
+  const hall = (e: Economy) =>
+    fittingRoomParts(fitView("shop", "voltkit", { section: "mythic" }), {
+      economy: e,
+      progress: null,
+      look: {},
+      compact: true,
+    }).body;
+  const voltMark = (html: string) =>
+    html.match(
+      /data-fit-fighter="voltkit"[^>]*>[\s\S]*?(?:fit-fighter-mark (is-[a-z]+)|<span>)/,
+    )?.[1] ?? null;
+
+  it("lists every Mythical of a champion, in catalog order", () =>
+    withSecond(() =>
+      expect(mythicalsOf("voltkit").map((s) => s.id)).toEqual([
+        VOLT,
+        SECOND.id,
+      ]),
+    ));
+
+  it("shows a card and its stages for each", () =>
+    withSecond(() => {
+      const html = hall(economy());
+      expect(html.match(/class="fit-mythic-one"/g)).toHaveLength(2);
+      expect(html).toContain(`data-ui-item="${VOLT}"`);
+      expect(html).toContain(`data-ui-item="${SECOND.id}"`);
+      expect(html.match(/class="fit-mythic-stages"/g)).toHaveLength(2);
+    }));
+
+  it("marks the fighter owned only when both are yours", () =>
+    withSecond(() => {
+      expect(voltMark(hall(economy({ owned: [VOLT] })))).toBeNull();
+      expect(
+        voltMark(
+          hall(
+            economy({ owned: [VOLT], shards: { voltkit: MYTHIC_SHARDS.need } }),
+          ),
+        ),
+      ).toBe("is-ready");
+      expect(voltMark(hall(economy({ owned: [VOLT, SECOND.id] })))).toBe(
+        "is-owned",
+      );
+    }));
+
+  it("still shows one card where a champion has one Mythical", () => {
+    const html = hall(economy({ owned: [VOLT] }));
+    expect(html.match(/class="fit-mythic-one"/g)).toHaveLength(1);
+    expect(voltMark(html)).toBe("is-owned");
   });
 });
