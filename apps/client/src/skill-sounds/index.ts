@@ -9,7 +9,10 @@ import type { SfxRecipe } from "../sfx";
 import { AURALYNX } from "./auralynx";
 import { CINDRAKE } from "./cindrake";
 import { GLACELLE } from "./glacelle";
+import { LUMOTH } from "./lumoth";
+import { MYSTOWL } from "./mystowl";
 import { PYRANDA } from "./pyranda";
+import { TERRADON } from "./terradon";
 import { TIDEFIN } from "./tidefin";
 import { VOLTKIT } from "./voltkit";
 
@@ -22,6 +25,9 @@ export const SKILL_SHEETS: Partial<Record<CharacterId, SkillSheet>> = {
   cindrake: CINDRAKE,
   tidefin: TIDEFIN,
   auralynx: AURALYNX,
+  lumoth: LUMOTH,
+  mystowl: MYSTOWL,
+  terradon: TERRADON,
   pyranda: PYRANDA,
   glacelle: GLACELLE,
 };
