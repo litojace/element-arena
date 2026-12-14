@@ -5,7 +5,7 @@
  * (pets/pet-rig.ts) and the same painted parts (pets/pet-paint.ts): it
  * breathes, blinks, looks about and fidgets, a flier (Sproutling) hovering
  * (pets/pet-gait.ts). Picked, it says hello once, its species' own greeting
- * (PET_MOVES greet), and again on a tap; nothing else plays of itself
+ * (petMoves greet), and again on a tap; nothing else plays of itself
  * (owner, 7 Dec: "ko cần show tất cả hành động của pet ở trong shop/pet
  * của bạn đâu, chỉ cần 1 hành động chào của riêng từng pet lúc bấm chọn là
  * đc rồi"). It faces you: never a turn to its side.
@@ -30,8 +30,10 @@ import {
   type PetParts,
 } from "../pets/pet-paint";
 import { petShadowSpan } from "../pets/pet-art";
+import { mythicSprites, type MythicSprite } from "../pets/mythic-fx";
+import { drawWithMythic } from "../pets/mythic-fx-canvas";
 import {
-  PET_MOVES,
+  petMoves,
   PET_TRICK_SECONDS,
   PetAnimator,
   partsInOrder,
@@ -57,9 +59,9 @@ const UNITS_PER_PX = 100 / (52 * PET_FOLLOW_SCALE);
 export type StageAct =
   { kind: "trick"; trick: PetTrick } | { kind: "fly"; seconds: number };
 
-/** Its hello on the stage: its species' own (pets/pet-rig.ts PET_MOVES). */
+/** Its hello on the stage: its species' own, or a Mythical's signature (pets/pet-rig.ts petMoves). */
 export function stageGreeting(skin: PetSkin): PetTrick {
-  return PET_MOVES[skin.species].greet;
+  return petMoves(skin).greet;
 }
 
 interface StageEnv {
@@ -93,6 +95,8 @@ export function createPetStageRig(env: StageEnv) {
   let paintedRes = 0;
   const mats: Partial<Record<PetBone, Mat>> = {};
   const order: PetPart[] = [];
+  /** A Mythical's sprites this frame (pets/mythic-fx.ts), reused. */
+  const sprites: MythicSprite[] = [];
   const sizer = new ResizeObserver(() => measure());
 
   function measure() {
@@ -219,15 +223,29 @@ export function createPetStageRig(env: StageEnv) {
     g.scale(anim!.face * pose.sx * q.sx, pose.sy * q.sy);
     g.translate(-50, -92);
     const m = anim!.matrices(mats);
-    for (const part of partsInOrder(rig, anim!, order)) {
-      const tr = m[part.layer];
-      if (tr) {
-        g.save();
-        g.transform(tr[0], tr[1], tr[2], tr[3], tr[4], tr[5]);
-        g.drawImage(part.image, part.x, part.y, part.w, part.h);
-        g.restore();
-      } else g.drawImage(part.image, part.x, part.y, part.w, part.h);
-    }
+    // A Mythical's aura and head sprites round its parts (mythic-fx.ts).
+    mythicSprites(
+      skin!,
+      t,
+      {
+        view: anim!.view,
+        moving: false,
+        trick,
+        trickP: trick ? 1 - trickT / PET_TRICK_SECONDS[trick] : 0,
+      },
+      sprites,
+    );
+    drawWithMythic(g, sprites, t, m.accTop, () => {
+      for (const part of partsInOrder(rig, anim!, order)) {
+        const tr = m[part.layer];
+        if (tr) {
+          g!.save();
+          g!.transform(tr[0], tr[1], tr[2], tr[3], tr[4], tr[5]);
+          g!.drawImage(part.image, part.x, part.y, part.w, part.h);
+          g!.restore();
+        } else g!.drawImage(part.image, part.x, part.y, part.w, part.h);
+      }
+    });
   }
   // Visual tests drive and read it (development builds only).
   if (import.meta.env.DEV)

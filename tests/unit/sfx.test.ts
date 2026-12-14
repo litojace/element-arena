@@ -1,13 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CHARACTERS, type GameEvent } from "@arena/shared";
-import {
-  isNoise,
-  sfxLength,
-  SFX_MAX_GAIN,
-  SFX_MAX_LAYERS,
-  SFX_MAX_SECONDS,
-  type SfxRecipe,
-} from "../../apps/client/src/sfx";
+import { isNoise, sfxLength, type SfxRecipe } from "../../apps/client/src/sfx";
 import {
   castRecipe,
   castRecipeOf,
@@ -16,32 +9,12 @@ import {
   ELEMENT_PALETTES,
   hitRecipe,
   KIND_GESTURES,
+  sharedCastRecipeOf,
   skillSound,
 } from "../../apps/client/src/sfx-recipes";
 import { eventSound, OTHERS_VOLUME } from "../../apps/client/src/battle-sounds";
+import { playable } from "./sfx-playable";
 
-/** A recipe Web Audio can play: short, few layers, audible pitches. */
-function playable(recipe: SfxRecipe, name: string) {
-  expect(recipe.layers.length, name).toBeGreaterThan(0);
-  expect(recipe.layers.length, name).toBeLessThanOrEqual(SFX_MAX_LAYERS);
-  expect(sfxLength(recipe), name).toBeLessThanOrEqual(SFX_MAX_SECONDS);
-  expect(recipe.gain ?? 1, name).toBeGreaterThan(0);
-  expect(recipe.gain ?? 1, name).toBeLessThanOrEqual(SFX_MAX_GAIN);
-  for (const layer of recipe.layers) {
-    expect(layer.length, name).toBeGreaterThan(0.01);
-    expect(layer.level, name).toBeGreaterThan(0);
-    expect(layer.level, name).toBeLessThanOrEqual(1);
-    expect((layer.attack ?? 0.004) < layer.length, name).toBe(true);
-    const hz = isNoise(layer)
-      ? [layer.filter.from, layer.filter.to]
-      : [layer.from, layer.to, ...(layer.filter ? [layer.filter.from] : [])];
-    for (const f of hz) {
-      expect(Number.isFinite(f), name).toBe(true);
-      expect(f, name).toBeGreaterThanOrEqual(20);
-      expect(f, name).toBeLessThan(18000);
-    }
-  }
-}
 const kits = Object.values(CHARACTERS);
 const event = (e: Partial<GameEvent>): GameEvent => ({
   id: 1,
@@ -90,11 +63,16 @@ describe("skill sounds come from the shared data", () => {
   });
   it("keeps basics small and makes ultimates the biggest", () => {
     for (const c of kits) {
-      const basic = castRecipeOf(c.basic.id)!,
-        ult = castRecipeOf(c.skills[3].id)!;
+      // The shared recipe, by its layers; a champion's own sounds are
+      // measured played instead (tests/visual/skill-sounds.spec.ts).
+      const basic = sharedCastRecipeOf(c.basic.id)!,
+        ult = sharedCastRecipeOf(c.skills[3].id)!;
       const peak = (r: SfxRecipe) => Math.max(...r.layers.map((l) => l.level));
       expect(sfxLength(ult), c.id).toBeGreaterThan(sfxLength(basic));
       expect(peak(basic), c.id).toBeLessThan(peak(ult));
+      expect(sfxLength(castRecipeOf(c.skills[3].id)!), c.id).toBeGreaterThan(
+        sfxLength(castRecipeOf(c.basic.id)!),
+      );
       expect(skillSound(c.skills[3].id)?.slot).toBe("ultimate");
       expect(skillSound(c.basic.id)?.slot).toBe("basic");
     }
