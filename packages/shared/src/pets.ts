@@ -254,6 +254,40 @@ export interface PetSkin {
    * (owner, 5 Dec 2026).
    */
   motif?: PetMotif;
+  /**
+   * Mythical: what sets it apart from a Legendary, beyond the shimmer
+   * (docs/pets/mythic.md). Each value is a kind
+   * the client draws once for any skin, in that skin's colours.
+   */
+  mythic?: PetMythic;
+}
+/** A Mythical's own body parts (pets/pet-mythic-forms.ts draws them). */
+export type PetMythicForm =
+  | "comet-tail"
+  | "aurora-veil"
+  | "reef-crest"
+  | "world-canopy"
+  | "void-mane"
+  | "nebula-rings";
+/** A shaped effect round it, not only a glow (drawn from step 4 of docs/pets/mythic.md). */
+export type PetMythicAura =
+  | "orbit-comet"
+  | "aurora-curtain"
+  | "orbit-fish"
+  | "orbit-seeds"
+  | "moon-phase"
+  | "orbit-planets";
+/** Its signature move, idle and on a tap (step 5). */
+export type PetMythicSignature =
+  "stargaze" | "bloom" | "tide-call" | "seed-shower" | "howl" | "starmap";
+/** How it arrives in the Lobby and on the Shop's stage (step 6). */
+export type PetMythicEntrance =
+  "starfall" | "aurora-rise" | "tide-rise" | "sprout-up" | "eclipse" | "warp";
+export interface PetMythic {
+  form: PetMythicForm;
+  aura: PetMythicAura;
+  signature: PetMythicSignature;
+  entrance: PetMythicEntrance;
 }
 export type PetMotif =
   | "galaxy"
@@ -602,23 +636,41 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
           "stars",
           "#9b8cff",
         ),
-        motif: "stars",
-      },
-      M(
-        "Aurora Bloom",
-        "aurora",
-        "Opens only under the northern lights.",
-        {
-          body: "#4ad7d1",
-          body2: "#b56cff",
-          belly: "#f1fbff",
-          accent: "#3fe08f",
-          trim: "#ff9bf2",
+        // Its halo and its leaves' stars are its canopy's now.
+        accessory: undefined,
+        mythic: {
+          form: "world-canopy",
+          aura: "orbit-seeds",
+          signature: "seed-shower",
+          entrance: "sprout-up",
         },
-        "lotus-crown",
-        "petals",
-        "#7ff7e8",
-      ),
+      },
+      {
+        ...M(
+          "Aurora Bloom",
+          "aurora",
+          "Opens only under the northern lights.",
+          {
+            body: "#4ad7d1",
+            body2: "#b56cff",
+            belly: "#f1fbff",
+            accent: "#3fe08f",
+            trim: "#ff9bf2",
+          },
+          "lotus-crown",
+          "petals",
+          "#7ff7e8",
+        ),
+        // Its bloom was Sunflower Sovereign's lotus (a Legendary): it
+        // grows its own (pet-mythic-forms.ts).
+        accessory: undefined,
+        mythic: {
+          form: "aurora-veil",
+          aura: "aurora-curtain",
+          signature: "bloom",
+          entrance: "aurora-rise",
+        },
+      },
     ],
   },
   quillpup: {
@@ -837,23 +889,31 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
         "sparkle",
         "#ffe599",
       ),
-      M(
-        "Comet King",
-        "cometking",
-        "Crowned by a falling star. Leaves stardust where it runs.",
-        {
-          body: "#283593",
-          body2: "#00b4d8",
-          belly: "#d6e4ff",
-          accent: "#90e0ef",
-          trim: "#ffd60a",
-          eye: "#ffffff",
-          cheek: "#ff8fab",
+      {
+        ...M(
+          "Comet King",
+          "cometking",
+          "Crowned by a falling star. Leaves stardust where it runs.",
+          {
+            body: "#283593",
+            body2: "#00b4d8",
+            belly: "#d6e4ff",
+            accent: "#90e0ef",
+            trim: "#ffd60a",
+            eye: "#ffffff",
+            cheek: "#ff8fab",
+          },
+          "comet-crown",
+          "stars",
+          "#7fdbff",
+        ),
+        mythic: {
+          form: "comet-tail",
+          aura: "orbit-comet",
+          signature: "stargaze",
+          entrance: "starfall",
         },
-        "comet-crown",
-        "stars",
-        "#7fdbff",
-      ),
+      },
       {
         ...M(
           "Void Howler",
@@ -872,7 +932,15 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
           "stars",
           "#c77dff",
         ),
-        motif: "voidmoon",
+        // Its horns were Dragonling's (a Legendary): it grows its own, and
+        // its moon is its form's now.
+        accessory: undefined,
+        mythic: {
+          form: "void-mane",
+          aura: "moon-phase",
+          signature: "howl",
+          entrance: "eclipse",
+        },
       },
     ],
   },
@@ -1117,6 +1185,12 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
           "#b5179e",
         ),
         motif: "galaxy",
+        mythic: {
+          form: "nebula-rings",
+          aura: "orbit-planets",
+          signature: "starmap",
+          entrance: "warp",
+        },
       },
       {
         ...M(
@@ -1136,6 +1210,15 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
           "#5fd3bc",
         ),
         motif: "reef",
+        // Its gems were Golden Fortress's (a Legendary): its own reef
+        // crest takes their place.
+        accessory: undefined,
+        mythic: {
+          form: "reef-crest",
+          aura: "orbit-fish",
+          signature: "tide-call",
+          entrance: "tide-rise",
+        },
       },
     ],
   },
