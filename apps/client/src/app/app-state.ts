@@ -1,5 +1,11 @@
 import type { CharacterId, Fighter, Input, Snapshot } from "@arena/shared";
+import type { AccountUI } from "../accounts";
 import type { RaidCarry } from "../predict-fighter";
+import type { RaidBossId } from "../../../../packages/shared/src/raid";
+import type { TourHandle } from "../hub-tour";
+import type { QuickSearchHandle } from "../quick-match";
+import type { RaidTab } from "../screens/raid-hall-view";
+import type { SpireTab } from "../screens/spire-view";
 
 /*
  * The client's shared core (docs/code-health-plan.md, step C1): the room
@@ -139,3 +145,72 @@ export const setQuickSearchStopped = (stopped: boolean) => {
 /** Settings → Reduce motion, as last read (reduced-motion.ts); main.ts sets it at start and on change. */
 export let reducedMotion = false;
 export const noteReducedMotion = (on: boolean) => (reducedMotion = on);
+
+/** The last round trip to the server (ms), for the match's report. */
+export let lastPing: number | undefined;
+export const setLastPing = (ms: number | undefined) => (lastPing = ms);
+
+/** Your friends' account ids (to skip "Add friend" on the result card). */
+export let friendIds = new Set<string>();
+export const setFriendIds = (ids: Set<string>) => (friendIds = ids);
+
+/**
+ * The match your records now count (the result's mastery tile shows the
+ * count with that match in it); main.ts's masteryWaits is the one they
+ * were last read for.
+ */
+export let masteryCounts: string | undefined;
+export const setMasteryCounts = (counts: string | undefined) =>
+  (masteryCounts = counts);
+
+// main.ts's menu, hub and tour state (docs/code-health-plan.md, step C8):
+// written only through these setters, which return what they set.
+/** A friend to open from a tapped notification (sw.ts), once signed in.
+ * main.ts sets it at start, from the page's address. */
+export let friendToOpen: { id: string; name: string } | null = null;
+export const setFriendToOpen = (value: { id: string; name: string } | null) =>
+  (friendToOpen = value);
+/** The raid room to return to after a raid (its code, boss and tab). */
+export let raidRoomReturn:
+  | { code: string; boss: RaidBossId; tab: RaidTab; spire?: SpireTab }
+  | undefined;
+export const setRaidRoomReturn = (
+  value:
+    | { code: string; boss: RaidBossId; tab: RaidTab; spire?: SpireTab }
+    | undefined,
+) => (raidRoomReturn = value);
+/** The Lobby tour (hub-tour.ts): a new account's first look around. */
+export let tour: TourHandle | undefined;
+export const setTour = (value: TourHandle | undefined) => (tour = value);
+/** The tour's start, waiting (hub-tour.ts). */
+export let tourTimer: ReturnType<typeof setTimeout> | undefined;
+export const setTourTimer = (
+  value: ReturnType<typeof setTimeout> | undefined,
+) => (tourTimer = value);
+/** An invite is waiting for sign-in: say so once. */
+export let inviteHinted = true;
+export const setInviteHinted = (value: boolean) => (inviteHinted = value);
+/** The look last sent as worn (main.ts's menu). */
+export let lastWornKey = "{}";
+export const setLastWornKey = (value: string) => (lastWornKey = value);
+/** The kind of room Create makes. main.ts sets it at start, from this
+ * device's last choice. */
+export type RoomMode = "duel" | "teams" | "ffa" | "raid";
+export let roomMode: RoomMode = "duel";
+export const setRoomMode = (value: RoomMode) => (roomMode = value);
+/** The Plaza was left closed on purpose (the hub reopens it only when asked). */
+export let wantedPlazaClosed = false;
+export const setWantedPlazaClosed = (value: boolean) =>
+  (wantedPlazaClosed = value);
+/** Quick Match's search sheet, while searching (quick-match.ts). */
+export let quickSearch: QuickSearchHandle | undefined;
+export const setQuickSearch = (value: QuickSearchHandle | undefined) =>
+  (quickSearch = value);
+/**
+ * Your account's side of the game (sign-in, coins, wardrobe), made once at
+ * startup by main.ts (docs/code-health-plan.md, step D1). Typed as made,
+ * though it is undefined before then: code that can run earlier reads it
+ * with `?.`, as it always did.
+ */
+export let accountsUI: AccountUI;
+export const setAccountsUI = (ui: AccountUI) => (accountsUI = ui);

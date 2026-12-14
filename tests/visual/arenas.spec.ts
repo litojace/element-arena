@@ -8,6 +8,7 @@ import {
   openPlayPanel,
   createRoom,
   startPractice,
+  exposeBattleGame,
 } from "./helpers";
 
 const COURTS = [
@@ -148,17 +149,7 @@ test("Grumblecrag raid plays on the court with broken pillars", async ({
 test("a block's picture is exactly its solid area", async ({ page }, info) => {
   // Expose the battle's game, to read the follow camera's view (as
   // tap-target.spec.ts does, through the route).
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch(),
-      body = await response.text();
-    const game =
-      "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
-    expect(body).toContain(game);
-    await route.fulfill({
-      response,
-      body: body.replace(game, "window.__targetGame=gameInstance;" + game),
-    });
-  });
+  await exposeBattleGame(page, "__targetGame");
   const errors = await openHub(page);
   // The top folding screen's footprint is 540–740 × 220–280; the shot is just behind it.
   const shot: [number, number] = [640, 192];

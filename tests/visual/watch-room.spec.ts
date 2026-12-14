@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openHub, openPlayPanel, snap } from "./helpers";
+import { openHub, openPlayPanel, snap, exposeBattleGame } from "./helpers";
 import { inkOffset } from "./tag-ink";
 
 /**
@@ -18,16 +18,7 @@ const SIZES = [
 
 async function watch(page: Page, kind: "pvp" | "raid") {
   // The game object, for the camera (as court-apron.spec.ts does).
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch();
-    await route.fulfill({
-      response,
-      body: (await response.text()).replace(
-        "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-        "window.__edgeGame=gameInstance;gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-      ),
-    });
-  });
+  await exposeBattleGame(page, "__edgeGame");
   const errors = await openHub(page);
   await page.evaluate((kind) => {
     const w = window as any;

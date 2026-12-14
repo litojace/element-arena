@@ -1,3 +1,4 @@
+import { onHidden } from "../app/lifecycle";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
   BUNDLE_BY_ID,
@@ -132,10 +133,7 @@ function unpark(): Omit<Parked, "timer" | "watch"> | undefined {
   parked = undefined;
   return kept;
 }
-if (typeof document !== "undefined")
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) drop(unpark());
-  });
+if (typeof document !== "undefined") onHidden(() => drop(unpark()));
 
 /**
  * The fitting room's behaviour (UI remodel step 2). Markup comes from

@@ -10,29 +10,33 @@ import { openHub, openPlayPanel, createRoom } from "./helpers";
 // waits for it, so nothing loads mid-fight.
 
 /** Each battle's queued loader files and its rig textures, at create. */
-async function routeMain(page: Page) {
+async function routeScene(page: Page) {
   const queued = "() => this.fighters.settled());";
   const created = "battleLoadMarks.create ||= performance.now();";
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch(),
-      body = await response.text();
-    expect(body).toContain(queued);
-    expect(body).toContain(created);
-    await route.fulfill({
-      response,
-      body: body
-        .replace(
-          queued,
-          queued +
-            " (window.__queued ||= []).push(this.load.list.entries.map((f) => f.key));",
-        )
-        .replace(
-          created,
-          created +
-            " { const rig = this.textures.getTextureKeys().filter((k) => k.startsWith('rig-')); (window.__created ||= []).push({ rig: rig.length, canvas: rig.filter((k) => this.textures.get(k).source[0].image instanceof HTMLCanvasElement).length }); }",
-        ),
-    });
-  });
+  // ArenaScene's own module (battle/arena-scene.ts).
+  await page.route(
+    /\/apps\/client\/src\/battle\/arena-scene\.ts(?:\?|$)/,
+    async (route) => {
+      const response = await route.fetch(),
+        body = await response.text();
+      expect(body).toContain(queued);
+      expect(body).toContain(created);
+      await route.fulfill({
+        response,
+        body: body
+          .replace(
+            queued,
+            queued +
+              " (window.__queued ||= []).push(this.load.list.entries.map((f) => f.key));",
+          )
+          .replace(
+            created,
+            created +
+              " { const rig = this.textures.getTextureKeys().filter((k) => k.startsWith('rig-')); (window.__created ||= []).push({ rig: rig.length, canvas: rig.filter((k) => this.textures.get(k).source[0].image instanceof HTMLCanvasElement).length }); }",
+          ),
+      });
+    },
+  );
 }
 
 /** The page's own fighter-prepaint.ts module (served from /@fs/…). */
@@ -112,7 +116,7 @@ test("the room rasterizes the fighters it may see ahead; the briefing loads the 
 }) => {
   test.setTimeout(240_000);
   await page.setViewportSize({ width: 844, height: 390 });
-  await routeMain(page);
+  await routeScene(page);
   const errors = await openHub(page);
   await page.evaluate(() =>
     (window as any).__room("pvp", { mode: "duel", phase: "lobby" }),

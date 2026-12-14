@@ -46,7 +46,6 @@ TEAM_COLOUR = ["#7cc4ff", "#ff8a96"]
 SEATS = ["me", "p2", "p3", "p4"]
 
 folder, out = Path(sys.argv[1]), Path(sys.argv[2])
-NAMES = os.environ.get("NAMES", "Mochi,Kairo,Pip,Nova").split(",")
 END_SECONDS = 3.5
 
 # Reels are filmed in the phone view only (owner, 8 Dec: "ko còn quay bằng
@@ -57,6 +56,10 @@ if not (folder / f"{MASTER}.json").exists():
              "view only (owner, 8 Dec): record.spec.ts with VIEW=phone. A wide master "
              "is for the website's clip (direct.py), not a Reel.")
 meta = json.loads((folder / f"{MASTER}.json").read_text())
+# The names filmed over the fighters (record.spec.ts writes them, from
+# names.json); NAMES=a,b,c,d overrides, and masters from before keep theirs.
+NAMES = (os.environ["NAMES"].split(",") if os.environ.get("NAMES")
+         else meta.get("names") or "Mochi,Kairo,Pip,Nova".split(","))
 data = json.loads((folder / "frames.json").read_text())
 frames, tick, players = data["frames"], data["tick"], data["players"]
 RITES = data.get("rites", {})
@@ -755,6 +758,22 @@ plan = plan_whole() if WHOLE_MASTER else None
 # just before the round's card, so "... TAKES THE ROUND" shows whole.
 LAST2 = WHOLE_MASTER and not ZOOM and not SPLIT and bool(os.environ.get("LAST2"))
 LAST2_MAX = float(os.environ.get("LAST2_MAX", 1.6))
+# A duel follows its two fighters' distance (owner, 14 Dec: "Reel 1v1 chắc
+# cho camera quay zoom vô cận xíu nhỉ. Ko nhiều như trong game thật. Lúc hai
+# tướng đi xa nhau thì zoom ra lúc xáp vô nhau xáp lá cà thì zoom vô"): the
+# same window, on by default for a duel (DUEL_ZOOM=0 turns it off), out to the
+# whole screen when they are far apart, in as they meet, never past DUEL_MAX.
+# The game's own camera on a phone held sideways shows about 614 of the
+# court's height where this whole screen shows 996 (a Pro Max, 956 x 440:
+# its world view 1333 x 614), so fighters stand about 1.62 times as big in
+# the game; 1.45 stays under it (owner, 14 Dec: "Ok duyệt zoom 1.45").
+# It eases slower than LAST2 (a spring
+# settling in about 1.2 s) and looks 1 s ahead, as the distance changes all
+# round long.
+DUEL = WHOLE_MASTER and not ZOOM and not SPLIT and MODE == "duel" and os.environ.get("DUEL_ZOOM", "1") != "0"
+DUEL_MAX = float(os.environ.get("DUEL_MAX", 1.45))
+if DUEL:
+    LAST2 = True
 
 
 def plan_last2():
@@ -777,7 +796,8 @@ def plan_last2():
         for p in fr["players"]:
             if p not in standing:
                 fell.setdefault(p["id"], f)
-        if began <= 2 or len(standing) > 2:
+        duel = DUEL and began == 2
+        if (began <= 2 and not duel) or len(standing) > 2:
             targets.append(whole)
             continue
         # The two still standing, and a fighter that just fell, a moment.
@@ -785,13 +805,14 @@ def plan_last2():
         # Where they are and where they will be over the next 0.5 s (a blink,
         # a swap, a dash), so the window is already wide enough when they go.
         ids = {p["id"] for p in keep}
-        pts = [to_px(p["x"], p["y"]) for g in range(f, min(f + round(0.5 * FPS), len(frames)))
+        ahead = round((1.0 if duel else 0.5) * FPS)
+        pts = [to_px(p["x"], p["y"]) for g in range(f, min(f + ahead, len(frames)))
                if frames[g]["phase"] == "playing" for p in frames[g]["players"] if p["id"] in ids]
         x0 = min(x for x, _ in pts) - MARGIN_X * sx
         x1 = max(x for x, _ in pts) + MARGIN_X * sx
         y0 = min(y for _, y in pts) - MARGIN_UP * sx
         y1 = max(y for _, y in pts) + MARGIN_DOWN * sx
-        w = max(x1 - x0, (y1 - y0) * shape, mw / LAST2_MAX)
+        w = max(x1 - x0, (y1 - y0) * shape, mw / (DUEL_MAX if duel else LAST2_MAX))
         w = min(w, mw)
         h = w / shape
         cx = min(max((x0 + x1) / 2, w / 2), mw - w / 2)
@@ -814,14 +835,14 @@ def plan_last2():
                 targets[k] = whole
         f = g
     # Out to the whole screen before each card: the last 0.7 s of play.
-    lead = round(0.7 * FPS)
+    lead = round((1.2 if DUEL else 0.7) * FPS)  # the slower duel spring needs longer to reach whole
     for f in range(len(frames)):
         if frames[f]["phase"] != "playing":
             for g in range(max(0, f - lead), f):
                 if frames[g]["phase"] == "playing":
                     targets[g] = whole
     rect, vel, out = list(whole), [0.0] * 4, []
-    omega, dt = 7.0, 1 / FPS
+    omega, dt = (4.0 if DUEL else 7.0), 1 / FPS
     for t in targets:
         for j in range(4):
             acc = omega * omega * (t[j] - rect[j]) - 2 * omega * vel[j]

@@ -9,6 +9,7 @@ import {
   hubMenu,
   createRoom,
   skipTour,
+  exposeBattleGame,
 } from "./helpers";
 const pal = "22222222-2222-4222-8222-222222222222";
 test("raid room invites open Friends instead of displaying a room code", async ({
@@ -77,23 +78,7 @@ for (const size of [
     });
     try {
       const page = await context.newPage();
-      await page.route(
-        /\/apps\/client\/src\/main\.ts(?:\?|$)/,
-        async (route) => {
-          const response = await route.fetch(),
-            body = await response.text();
-          const marker =
-            "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
-          expect(body).toContain(marker);
-          await route.fulfill({
-            response,
-            body: body.replace(
-              marker,
-              "window.__pvpGame=gameInstance;" + marker,
-            ),
-          });
-        },
-      );
+      await exposeBattleGame(page, "__pvpGame");
       const errors = await openHub(page);
       await page.evaluate((pal) => {
         const w = window as any,

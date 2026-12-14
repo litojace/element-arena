@@ -282,7 +282,7 @@ function paint(
  */
 export function plazaTitleArt(
   title: string,
-  color: string | null,
+  color: string | null | undefined,
   scale: number,
 ): PlazaTitleArt {
   const res = Math.max(1, Math.min(4, Math.ceil(scale * 2) / 2));

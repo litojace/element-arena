@@ -428,6 +428,44 @@ tests; check with `node scripts/merge-lane.mjs` when it is written.
 When C0–C10 are done, `main.ts` is boot and wiring: about 1,500 lines, from
 12,610.
 
+### Status of T1–T3 and C11 (14 Dec, 8 PM PT)
+
+- **T1: done.** #1244 moved the champions' table to `packages/shared/src/characters.ts`.
+- **T2: done.** #1245 type-checked eight Plaza and hub art files, and #1247 did `hub-art/gfx.ts`. None of them has `@ts-nocheck` any more.
+- **T3: done.** No file under `apps/` or `packages/` has `@ts-nocheck` now.
+  - **`plaza-scene.ts`** went 1,532 errors → 0 over these PRs:
+    - #1251 (P0): `canvas2d()`, `need()` and the event-target guards (code);
+    - #1252–#1254 and #1256–#1257 (P1–P5): types only, stripped JS byte-identical to main's;
+    - #1255 (M1): the markup moved to `plaza-markup.ts`, and the file's cap lowered by the 72 lines moved;
+    - #1258 (C1): the code step, after which the marker came off.
+      The scene's own types live in `plaza-scene-types.ts`. The cap rule for these PRs is in section 6, "A cap on file growth".
+  - **The boss paint files** each had a types-only commit (stripped JS byte-identical), then a code commit (dead code removed after a whole-repo grep, `getContext` through `canvas2d()`). A pixel-hash probe of the painted atlases, main against the PR, came out identical each time.
+    - #1259 (B1): `boss-inkpurr-paint.ts` and `boss-prismell-paint.ts`;
+    - #1260 (B2): `boss-snoozaku-art.ts`;
+    - #1261 (B3): `boss-cragmuff-art.ts`.
+  - **The last `any`s** that pointed at T3 (in `plaza-gifts.ts`) go in #1263.
+- **C11: done** with C11c: C11a (#1243), C11b-1 (#1262), C11b-2 (#1265) and C11c, by session `session_01DkYiJrTusS6h6xQe6kerqi`. What was built and what was left out: "C11 as built", below.
+
+**C11 as built (14 Dec).** `app/lifecycle.ts` has one hook per event
+(`onVisibilityChange`, `onPageHide`, `onPageShow`, `onWindowBlur`,
+`onWindowFocus`, `onOnline`, `onOffline`) and two filters, `onHidden` and
+`onShown`. Each adds its own native listener when it is called, so
+handlers keep the order they were added in. Every lifecycle listener on the
+page goes through it: main.ts's (C11a, #1243), the app services' (C11b-1,
+#1262), the screens' and controls' (C11b-2, #1265), and the filters
+(C11c). `tests/unit/lifecycle.test.ts` fails on a new raw listener, and
+`scripts/lifecycle-probe` prints the order to diff against main. Three
+parts of the plan were left out:
+
+- **One "ordered" dispatcher per event.** It would run our handlers before
+  Phaser's own VisibilityHandler, which is not their order today. It would
+  also let one throwing handler stop the rest.
+- **A "frozen" hook.** No code listens to `freeze`. MDN lists the Page
+  Lifecycle `freeze` event as Chromium only, not Safari (not checked on a
+  device).
+- **Merging audio's or the PWA's several listeners into one "shown".** That
+  changes how often they run.
+
 ### Open PRs and sessions to plan around (10 Dec, 8:50 PM PT)
 
 | PR    | Files                                                                     | Session (by its PR link or title)                                                                           | Blocks                            |
@@ -475,6 +513,8 @@ never blocked), and every extraction lowers it by what it took out. A
 feature that needs room in `main.ts` puts its code in a module and calls
 it. The same test keeps the count of flat `.ts` files in `apps/client/src`
 from growing.
+
+The one exception is T3 (typing `plaza-scene.ts`, 13 Dec): a type PR whose stripped JS is byte-identical to main's may raise that file's ceiling by exactly the lines it adds (P4, P5), never with headroom; its code step raises nothing, and the ceiling stays where it lands once `@ts-nocheck` is gone.
 
 ### Where new code goes
 
@@ -591,3 +631,101 @@ or writes; the ESLint counts from a throwaway config outside the repo; the
 `@ts-nocheck` error counts from removing the directive locally and running
 `tsc --noEmit -p apps/client` (then restoring the files). None of these
 tools were added to the repository.
+
+## 10. `main.ts` phase 2: what is left, and the steps (14 Dec)
+
+C0–C11 took `main.ts` from 12,610 lines to 3,710 (at `a8b375c`, main on
+14 Dec, 11:30 PM PT), against the 1,500 section 5 expected. The owner asked
+to finish it (14 Dec: "làm luôn phần còn lại đi"). This section maps what is
+left, by job, and lists the steps that move it. Counted as in section 9,
+with the same throwaway TypeScript-compiler script: 473 lines of imports
+(180 statements), then 309 top-level statements, of which 108 run at load
+(15 `socket.on`, 34 listeners and lifecycle hooks, the `bind…(deps)`
+calls), 78 functions and 40 module `let`s.
+
+Most shared state already has its owner: `app/app-state.ts` (C1) holds 33
+values with named setters. What `main.ts` still owns is mostly its own
+screens' state (23 of the 40 `let`s are the pick room's and the
+room's), plus `accountsUI`,
+which 28 statements read and 9 modules get through a getter in their
+`deps`.
+
+### What is left, by job
+
+"Used outside" names what other regions of `main.ts` (and the `deps`
+objects) take from the region; "setters" are the `app-state` setters it
+calls.
+
+| Lines     | Size | Job                                                                                                                                                                                                             | `let`s it owns                                   | Used outside                                                                                                            | Setters                                                                     |
+| --------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| 1–473     | 473  | imports                                                                                                                                                                                                         |                                                  |                                                                                                                         |                                                                             |
+| 474–620   | 147  | load-time set-up (address move, theme, `audio.start()`), battle buffers and meters (`remoteFrames`, `timeline`, `impacts`, `netMeter`, `battleQuality`), snapshot meta recovery                                 | `attackKey`, `snapshotMetaAsked`                 | the battle `deps`, snapshot intake, `identity`                                                                          |                                                                             |
+| 621–841   | 221  | the socket, app-outdated and iPhone-beta prompts, push key, friend link, service-worker messages, chat and its mode, battle chat, connection watch, background exit                                             | `accountsUI`, `pushKey`, `authConnectionAttempt` | `socket` (27 statements), `accountsUI` (28), `chat`, `backgroundExit`                                                   | `setFriendToOpen`, `setMenuOpen`, `setQuickSearch…`, `setReplacedAccount`   |
+| 842–910   | 69   | raid control sides (measure, desktop fill, keep)                                                                                                                                                                |                                                  | `arenaSceneDeps`, touch layout                                                                                          |                                                                             |
+| 911–1086  | 176  | boot DOM: last fighter, reduced motion, `$`, `escape`, the app's markup, battle layout scheduling, nameplates and bearings, HUD size observer, zoom, home navigation                                            | `accountShown`, `densShown`, `battleLayoutFrame` | `$` (38 statements), `escape` (9), the battle `deps`                                                                    | `noteReducedMotion`, `setSelected`                                          |
+| 1087–1219 | 133  | `toast`, `request`, battle prediction, `identity`, touch controls                                                                                                                                               | 4 (toast's)                                      | `toast` (27), `request` (26), `touch` (16)                                                                              | `setMyId`, `setSeq`, `setLocal`, `setPending`, `setOwedSteps`, `setEventId` |
+| 1220–1378 | 159  | input wiring (keys, mouse, gamepad, controls, lifecycle hooks), platform watchers (PWA, rotation, notch, native shell, invite capture)                                                                          |                                                  | `pwa`                                                                                                                   | `setInviteHinted`, `setLastPing`                                            |
+| 1379–2137 | 759  | **the pick room and the room**: pick state, the 3D rig, room data, pet faces, browse, `renderPickRoom`, card fit, clicks, `renderRoom`, report photo, VS reveal, `fullHealth`, room menu, `lockIn`, `roomReady` | 23                                               | `renderRoom`, `refreshRoom`, `dropPickRig`, `reportPhoto` (menu, AccountUI); VS reveal and `fullHealth` (battle `deps`) | `setSelected`, `setSavingRoomPick`, `nextLockAttempt`                       |
+| 2138–2243 | 106  | identity and cosmetics (`looksOf`, `skinOf`, `identityOf`), teams (`teamOf`, `isTeams`, `isFfa`), targeting (`nearestEnemy`, `visibleEnemies`, `allyToHeal`)                                                    |                                                  | `identityOf` (5 regions), `teamOf` (8), `isTeams` (6)                                                                   |                                                                             |
+| 2244–2537 | 294  | room mode restore, the watch overlay and its labels, team-up note, `joinByCode`, `enterRoom`, `kickFromRoom`, the rooms list                                                                                    |                                                  | `renderWatchOverlay` (HUD), `joinByCode`, `showRooms`                                                                   | `setRoomMode`, `setMenuOpen`, `setSettingsOpen`                             |
+| 2538–2684 | 147  | spectator, announcements, room invites, party `deps`, Turbo, the Plaza scene load, the guide, hub `deps`                                                                                                        |                                                  | `roomInvites`, `guide`, `partyRulesNote`                                                                                |                                                                             |
+| 2685–2754 | 70   | `leave`                                                                                                                                                                                                         |                                                  | 8 statements                                                                                                            | 11, among them `setState`, `setScreen`, `setMyId`                           |
+| 2755–2875 | 121  | PvP spectator view, the first-match coach, menu `deps`, hub in battle                                                                                                                                           | `spectateShown`, `coachRoom`, `battleHubSeen`    | battle HUD `deps`                                                                                                       |                                                                             |
+| 2876–2928 | 53   | the HUD's words (`HUD`, `hudTitle`, `comboWords`, `hudPhase`)                                                                                                                                                   |                                                  | battle `deps`, watch labels                                                                                             |                                                                             |
+| 2929–3097 | 169  | socket events: session events, invites and party pushes, chat (50 lines), chat config, friends, snapshot intake                                                                                                 |                                                  |                                                                                                                         | `setFriendIds`                                                              |
+| 3098–3175 | 78   | streak, flair, `predict`, `dialog`, the fighter picker, `leaveButton`                                                                                                                                           | `streakSent`, `flairSent`                        | `dialog` (8)                                                                                                            | `setSelected`, `setMenuOpen`, `setSettingsOpen`                             |
+| 3176–3321 | 146  | Settings and help `deps`, the dialog's listeners, the first `renderMenu()`                                                                                                                                      |                                                  | `reportContext`, `openRanks`                                                                                            | `setMenuOpen`, `setSettingsOpen`                                            |
+| 3322–3488 | 167  | the battle's `deps` (renderer, `ArenaScene`, HUD, results)                                                                                                                                                      |                                                  |                                                                                                                         |                                                                             |
+| 3489–3710 | 222  | startup curtain, **`AccountUI`'s wiring** (199 lines, one `new AccountUI({…})`), waiting for the server, `arena:ready`                                                                                          |                                                  | `startupStage`                                                                                                          | `setScreen`, `setSelected`, `setReplacedAccount`                            |
+
+### The steps
+
+Same rules as section 5: a pure move per PR (the PR says what moved and
+what changed), functions move and top-level statements stay in `main.ts` in
+their order (a listener's body can move into an exported function; the
+`addEventListener` stays where it was), each PR lowers `main.ts`'s cap by
+what it took out, one open PR on `main.ts` at a time, merged after its full
+run. The guard tests need no change: `tests/unit/source-files.ts` reads
+every file under `app/`, `room/`, `battle/` and the other folders.
+
+| Step | What moves, and where                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Lane | Risk               | Size | Tests                                                                                               |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ------------------ | ---- | --------------------------------------------------------------------------------------------------- |
+| D1   | `accountsUI` gets its owner in `app-state` (`setAccountsUI`, written once at startup). The helpers every screen reads go to modules they can import: `looksOf`, `skinOf`, `identityOf`, `syncMenuCosmetic` to `app/identity.ts`; `teamOf`, `teamName`, `teamTakesRound`, `isTeams`, `isFfa` to `room/teams.ts`; `nearestEnemy`, `visibleEnemies`, `allyToHeal`, `fullHealth` to `battle/targeting.ts`. Goes first: D2–D4 then import these instead of taking them in `deps`. D2 (the room) before D3 (the pick room), since the pick room closes the room's roster picker | FULL | low                | ~140 | typecheck, unit; `battle-style-budget`, `match-flow-budget`, `match-nothing-loads`; pick-room specs |
+| D2   | The room and the rooms list (`renderRoom`, report photo, the room menu, `onRoomClick`, `refreshRoom`, `teamUpNote`, `joinByCode`, `enterRoom`, `kickFromRoom`, `showRooms`) to `room/room-view.ts` and `room/rooms-list.ts`                                                                                                                                                                                                                                                                                                                                               | FULL | low–medium         | ~330 | room, rooms-list, invite and kick specs                                                             |
+| D3   | The pick room (1379–1810, `lockIn`, `roomReady`) to `room/pick-room.ts`: its 15 `let`s, the rig, data, pet faces, browse, render, card fit, clicks; bound once for what stays in `main.ts` (`leave`, …); it closes the room's roster picker through D2's module                                                                                                                                                                                                                                                                                                           | FULL | medium (largest)   | ~520 | `pick-room`, `hidden-picks`, room and fill specs                                                    |
+| D4   | What a match shows besides the HUD: VS reveal (`battle/vs-reveal.ts`), the watch overlay and its labels (`battle/watch-overlay.ts`), the PvP spectator view, the coach, the hub in battle (`battle/spectator.ts`), the HUD's words (`battle/hud-words.ts`)                                                                                                                                                                                                                                                                                                                | FULL | medium (per frame) | ~370 | the battle budgets on one worker, spectate, coach and results specs                                 |
+| D5   | Battle HUD layout: raid control sides, battle layout scheduling, nameplates and bearings, to `battle/hud-layout.ts`. Every cached measurement stays cached                                                                                                                                                                                                                                                                                                                                                                                                                | FULL | medium             | ~170 | `battle-style-budget`, `match-flow-budget`, raid HUD and touch specs                                |
+| D6   | Small services: `toast` (`app/toast.ts`), `request` (`net/request.ts`), `dialog` and `leaveButton` (`settings/`), streak and flair (`results/`), battle prediction and `predict` (`battle/`), the fighter picker                                                                                                                                                                                                                                                                                                                                                          | FULL | low                | ~210 | unit; toast, Settings and results specs                                                             |
+| D7   | Chat: its set-up becomes `makeChat(deps)` called where it is made now, and the chat and chat-config handlers move beside it (`app/chat-wiring.ts`); the `socket.on` lines stay in their order                                                                                                                                                                                                                                                                                                                                                                             | FULL | low–medium         | ~180 | chat integration tests, chat and battle-chat specs                                                  |
+| D8   | `AccountUI`'s wiring to `app/account-wiring.ts`: `createAccountsUI(deps)`, called where `new AccountUI` is now                                                                                                                                                                                                                                                                                                                                                                                                                                                            | FULL | medium (sign-in)   | ~200 | account, gate, title and profile specs                                                              |
+| D9   | `leave` to `room/leave.ts`; the side-effect-free battle buffers and tables (474–620) to `battle/battle-state.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                          | FULL | low–medium         | ~180 | leave, rematch and battle specs; the battle budgets                                                 |
+
+D1 to D9 move about 2,300 lines, and add perhaps 150 of imports and
+`bind` calls back: `main.ts` would end near 1,550.
+
+### What stays, and where to stop
+
+- **Wiring in its order.** The 108 statements that run at load: the socket
+  and its `socket.on` lines, the listeners and lifecycle hooks (whose order
+  `scripts/lifecycle-probe` checks against main), the `bind…(deps)` calls,
+  the app's markup, the startup curtain. Moving them into modules would
+  make them run at import time, before the rest of `main.ts`: that is a
+  behaviour change, not a move.
+- **The `deps` objects** (about 260 lines: party, hub, menu, Settings, help,
+  battle renderer, `ArenaScene`, battle HUD, results). They are the wiring
+  between modules. Once D1 and D6 give `accountsUI`, `toast`, `request` and
+  the helpers an importable owner, a later small step can drop those entries
+  from the `deps` and let the modules import them: that shrinks wiring, and
+  is decided after D9, not before.
+- **Not split further:** the socket, `$` and `escape`, `audio`, `touch` and
+  the other objects made at load. They are made once, in order, and read
+  everywhere; a module for each would scatter them without making anything
+  easier to find.
+
+### Status
+
+- **D1–D9:** not started (14 Dec).
+- **The bots-ready difference after a forfeit** (section 8, decision 2):
+  unified in its own small server PR, apart from D1–D9: bots are ready for
+  a rematch however the match ended, people are not (`enterFinished`,
+  `tests/unit/room-phases.test.ts`).

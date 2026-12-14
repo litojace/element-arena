@@ -4,6 +4,42 @@ import { expect, type Page, type TestInfo } from "@playwright/test";
  * Load the client signed in and wait for the hub. The hub opens on the Lobby
  * (the screen after login); the Plaza is its other tab.
  */
+/**
+ * The file that starts the battle's Phaser game, as the harness serves it,
+ * and the line where it does: specs reach the game through it
+ * (exposeBattleGame). The battle renderer moved out of main.ts in
+ * code-health step C4b; a later move changes only this pattern.
+ */
+export const BATTLE_GAME_FILE =
+  /\/apps\/client\/src\/battle\/battle-renderer\.ts(?:\?|$)/;
+export const BATTLE_LOOP =
+  "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
+
+/**
+ * Exposes the battle's Phaser game as `window[name]` once it is made, by
+ * adding `window.<name>=gameInstance;` (and `also`, more statements in the
+ * same place) just before BATTLE_LOOP in the served file. Fails loudly,
+ * naming the line and the file, when the line isn't there: a move of the
+ * code must not silently stop exposing the game.
+ */
+export async function exposeBattleGame(page: Page, name: string, also = "") {
+  await page.route(BATTLE_GAME_FILE, async (route) => {
+    const response = await route.fetch(),
+      body = await response.text();
+    expect(
+      body,
+      `exposeBattleGame: "${BATTLE_LOOP}" not found in ${route.request().url()}`,
+    ).toContain(BATTLE_LOOP);
+    await route.fulfill({
+      response,
+      body: body.replace(
+        BATTLE_LOOP,
+        `window.${name}=gameInstance;${also}${BATTLE_LOOP}`,
+      ),
+    });
+  });
+}
+
 export async function openHub(page: Page) {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(String(e)));
@@ -86,6 +122,32 @@ export async function openLobby(page: Page) {
 }
 
 /** The hub's Plaza tab (the harness runs the real PlazaWorld in the page). */
+/**
+ * The cover between the Lobby and the Plaza (hub-cover.ts) no longer holds
+ * or hides anything: down, or leaving with its fade played out. A leaving
+ * cover lets taps through (`.is-leaving`, pointer-events: none) and fades
+ * on the CSS clock; a timer then hides it. That timer runs on the page's
+ * clock, which a spec that installs Playwright's (page.clock.install)
+ * fakes: on a slow runner its fake time moves one Plaza frame at a time,
+ * and the cover stood faded out but not hidden for the whole 30 s (main's
+ * full runs 48948122242, 49074331921 and 49093859188, twice). Only the
+ * scene being whole starts the fade, so it is the ready signal.
+ */
+export async function waitHubCoverGone(page: Page) {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const cover = document.getElementById("hub-cover");
+          if (!cover || cover.hidden) return "gone";
+          if (!cover.classList.contains("is-leaving")) return "up";
+          return getComputedStyle(cover).opacity === "0" ? "gone" : "fading";
+        }),
+      { timeout: 30_000, message: "the Lobby–Plaza cover never went" },
+    )
+    .toBe("gone");
+}
+
 export async function openPlaza(page: Page, { giftHint = false } = {}) {
   const errors = await openLobby(page);
   await page.evaluate((giftHint) => {
@@ -100,7 +162,7 @@ export async function openPlaza(page: Page, { giftHint = false } = {}) {
     .toBe(1);
   // The loading cover (hub-cover.ts) holds taps until the Plaza is whole:
   // wait for it to go, or a tap lands on the cover, not the scene.
-  await expect(page.locator("#hub-cover")).toBeHidden({ timeout: 30_000 });
+  await waitHubCoverGone(page);
   // Midday, whatever the clock says (night lighting is slow on a CPU renderer).
   await page.evaluate(() => (window as any).__plaza.setTod(0.42));
   return errors;

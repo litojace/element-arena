@@ -5,6 +5,7 @@ import {
   openPlayPanel,
   pushUntilBattle,
   snap,
+  exposeBattleGame,
 } from "./helpers";
 import {
   SPIRE_STAIRS,
@@ -69,23 +70,11 @@ async function courtContext(
 
 /** Expose the battle's game (after the arena prewarm line in main.ts). */
 async function hookGame(page: Page) {
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch(),
-      body = await response.text(),
-      marker =
-        "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
-    expect(body).toContain(marker);
-    await route.fulfill({
-      response,
-      // (and the raid courts' painter, to compare a summit grade with the
-      // plain court: the arenas are painted in code, nothing is fetched)
-      body: body.replace(
-        marker,
-        "window.__spireGame=gameInstance;window.__paintCourt=kit.paintIllustratedRaidFloor;" +
-          marker,
-      ),
-    });
-  });
+  await exposeBattleGame(
+    page,
+    "__spireGame",
+    "window.__paintCourt=kit.paintIllustratedRaidFloor;",
+  );
 }
 async function climb(page: Page, floor: number, ceiling?: number) {
   await page.evaluate(

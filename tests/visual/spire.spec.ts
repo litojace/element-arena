@@ -11,6 +11,7 @@ import {
   createRoom,
   openRaidHall,
   leaveRaids,
+  exposeBattleGame,
 } from "./helpers";
 import { layoutProblems, setInsets, ISLAND, type Insets } from "./ui-measure";
 import { decodePng } from "./png";
@@ -1932,17 +1933,7 @@ for (const size of ZONE5_SIZES)
 // ------------------------------------------------------------------ Zone 7
 /** Expose the battle's game (after the arena prewarm line in main.ts). */
 async function hookGame(page: Page) {
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch(),
-      body = await response.text(),
-      marker =
-        "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
-    expect(body).toContain(marker);
-    await route.fulfill({
-      response,
-      body: body.replace(marker, "window.__spireGame=gameInstance;" + marker),
-    });
-  });
+  await exposeBattleGame(page, "__spireGame");
 }
 const CLEARED_STORM = {
   ...CLEARED_FIRE,

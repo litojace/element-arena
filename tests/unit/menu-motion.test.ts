@@ -105,3 +105,20 @@ it("retires replaced portraits and observes newly equipped skins without retaini
   dispose = undefined;
   expect(cards[0].attributes.has("data-motion-paused")).toBe(false);
 });
+it("lets go of the page's visibility listener when disposed", () => {
+  const added = vi.spyOn(doc, "addEventListener");
+  const removed = vi.spyOn(doc, "removeEventListener");
+  dispose!();
+  const own = watchMenuMotion(menu, panel);
+  const listener = added.mock.calls.find(
+    ([type]) => type === "visibilitychange",
+  )?.[1];
+  expect(listener).toBeTypeOf("function");
+  own();
+  dispose = undefined;
+  expect(
+    removed.mock.calls.some(
+      ([type, fn]) => type === "visibilitychange" && fn === listener,
+    ),
+  ).toBe(true);
+});

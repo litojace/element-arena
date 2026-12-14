@@ -5,6 +5,7 @@ import {
   pushUntilBattle,
   snap,
   createRoom,
+  exposeBattleGame,
 } from "./helpers";
 
 // Emberwing's Sky Terrace is drawn like the painted lava terrace
@@ -16,23 +17,23 @@ test.use({ viewport: { width: 1440, height: 900 } });
 
 const MARKER = 'this.cameras.main.setBackgroundColor("#142746");';
 async function enter(page: Page) {
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch(),
-      body = await response.text(),
-      loop =
-        "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
-    expect(body).toContain(loop);
-    expect(body).toContain(MARKER);
-    await route.fulfill({
-      response,
-      body: body
-        .replace(loop, "window.__terraceGame=gameInstance;" + loop)
-        .replace(
+  await exposeBattleGame(page, "__terraceGame");
+  // The scene's own module (battle/arena-scene.ts).
+  await page.route(
+    /\/apps\/client\/src\/battle\/arena-scene\.ts(?:\?|$)/,
+    async (route) => {
+      const response = await route.fetch(),
+        body = await response.text();
+      expect(body).toContain(MARKER);
+      await route.fulfill({
+        response,
+        body: body.replace(
           MARKER,
           MARKER + "window.__atCreate=this.textures.getTextureKeys();",
         ),
-    });
-  });
+      });
+    },
+  );
   const errors = await openHub(page);
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text());

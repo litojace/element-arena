@@ -5,6 +5,7 @@ import {
   pushUntilBattle,
   snap,
   createRoom,
+  exposeBattleGame,
 } from "./helpers";
 
 // Gloomshade's Lantern Yard and the Storm Twins' conductor ring draw their
@@ -17,21 +18,21 @@ import {
 const MARKER = "if (state?.raid) kit.prewarmRaidArena(this, state.raid);";
 /** Open a raid on `boss`, exposing the game and what was ready at create. */
 async function openRaid(page: Page, boss: string) {
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch();
-    let body = await response.text();
-    body = body.replace(
-      "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-      "window.__arenaGame=gameInstance;gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-    );
-    // Right after the arena's atlas is prepared: which atlases exist now.
-    body = body.replace(
-      MARKER,
-      MARKER +
-        " window.__arenaAtCreate = this.textures.getTextureKeys().filter((k) => /^(yard|ring)-atlas/.test(k));",
-    );
-    await route.fulfill({ response, body });
-  });
+  await exposeBattleGame(page, "__arenaGame");
+  // Right after the arena's atlas is prepared: which atlases exist now
+  // (the scene's own module, battle/arena-scene.ts).
+  await page.route(
+    /\/apps\/client\/src\/battle\/arena-scene\.ts(?:\?|$)/,
+    async (route) => {
+      const response = await route.fetch();
+      const body = (await response.text()).replace(
+        MARKER,
+        MARKER +
+          " window.__arenaAtCreate = this.textures.getTextureKeys().filter((k) => /^(yard|ring)-atlas/.test(k));",
+      );
+      await route.fulfill({ response, body });
+    },
+  );
   const errors = await openHub(page);
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text());

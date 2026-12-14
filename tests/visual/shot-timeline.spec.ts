@@ -13,20 +13,24 @@ test("shots run on from their snapshot to where the server will have them", asyn
   page,
 }) => {
   await page.setViewportSize({ width: 844, height: 390 });
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch();
-    const body = await response.text();
-    const hook =
-      "const drawn = leadProjectile(pr, seconds, walls, slow, hits);";
-    expect(body).toContain(hook);
-    await route.fulfill({
-      response,
-      body: body.replace(
-        hook,
-        `${hook} window.__drawnShots?.push([drawn.id, drawn.x, drawn.y]);`,
-      ),
-    });
-  });
+  // ArenaScene's own module (battle/arena-scene.ts).
+  await page.route(
+    /\/apps\/client\/src\/battle\/arena-scene\.ts(?:\?|$)/,
+    async (route) => {
+      const response = await route.fetch();
+      const body = await response.text();
+      const hook =
+        "const drawn = leadProjectile(pr, seconds, walls, slow, hits);";
+      expect(body).toContain(hook);
+      await route.fulfill({
+        response,
+        body: body.replace(
+          hook,
+          `${hook} window.__drawnShots?.push([drawn.id, drawn.x, drawn.y]);`,
+        ),
+      });
+    },
+  );
   const errors = await openHub(page);
   await page.evaluate(() =>
     (window as any).__room("pvp", {

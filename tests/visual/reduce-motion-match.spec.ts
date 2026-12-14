@@ -6,6 +6,7 @@ import {
   pushUntilBattle,
   skipTour,
   snap,
+  exposeBattleGame,
 } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 
@@ -74,19 +75,7 @@ for (const s of [
         (window as { __deviceMotion?: boolean }).__deviceMotion = false;
       });
       // The Phaser game, to read its camera (as court-apron.spec.ts does).
-      await page.route(
-        (url) => url.pathname.endsWith("/main.ts"),
-        async (route) => {
-          const response = await route.fetch();
-          await route.fulfill({
-            response,
-            body: (await response.text()).replace(
-              "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-              "window.__rmGame=gameInstance;gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-            ),
-          });
-        },
-      );
+      await exposeBattleGame(page, "__rmGame");
       await skipTour(page);
       const errors = await openLobby(page);
       if ("island" in s) await setInsets(page, ISLAND);

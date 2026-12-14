@@ -1,4 +1,3 @@
-// @ts-nocheck
 /*
  * The Plaza scene (hub redesign phase 3). The painting, the props, the
  * animals, the HUD and the touch model are ported from the approved
@@ -10,8 +9,11 @@
  * the same shared step. Ported drawing code is not type-checked line by
  * line; the typed entry point is plaza-screen.ts.
  */
+import { onHidden, onWindowBlur } from "../app/lifecycle";
 import { BATTLE_GROUND_FLAT } from "../ground";
 import { CHAT_EMOTES } from "../../../../packages/shared/src/chat";
+import type { ChatQuick } from "../../../../packages/shared/src/chat";
+import type { Reply } from "@arena/shared";
 import { photoIdOf } from "../../../../packages/shared/src/avatars";
 import { avatarSrc } from "../portraits";
 import { bubbleLines } from "../chat/bubble-text";
@@ -30,7 +32,6 @@ import {
   PLAZA_BOARD,
   PLAZA_BUSHES,
   PLAZA_CAFE,
-  PLAZA_EMOTES,
   PLAZA_FLAG,
   PLAZA_FLOODLIGHTS,
   PLAZA_FOUNTAIN,
@@ -65,7 +66,6 @@ import {
   PLAZA_TREES,
   PLAZA_WALK,
   inLapLane,
-  inPitch,
   inSquare,
   onRunway,
   orbHeight,
@@ -82,7 +82,6 @@ import {
   PLAZA_STEP_MS,
   trackPoint,
   segmentDistance,
-  trackPolar,
   plazaPathGap,
   PLAZA_GIFT,
   plazaThanksCoins,
@@ -104,6 +103,7 @@ import {
   tuft,
 } from "./plaza-ground-art";
 import { GFX } from "../hub-art/gfx";
+import type { Sprite } from "../hub-art/gfx";
 import {
   drawPlazaTitle,
   plazaTitleArt,
@@ -127,6 +127,7 @@ import {
   pictureName,
 } from "./plaza-album";
 import { bakeSprite, bakeView } from "./plaza-sprite";
+import type { BakedSprite } from "./plaza-sprite";
 import {
   drawPlazaRig,
   plazaRig,
@@ -141,12 +142,33 @@ import {
 } from "./plaza-emote-moves";
 import { gaitPose } from "./plaza-gait";
 import { stepPlazaView } from "./plaza-view";
+import type { PlazaView } from "./plaza-view";
+import type { PlazaRig } from "./plaza-rig";
+import type { Drawable } from "./plaza-depth";
+import type { EmoteMove } from "./plaza-emote-moves";
+import type { PlazaConfetti, PlazaFlash, PlazaFx } from "./plaza-gifts";
+import type { Flat, SkinLook } from "../creature-design";
+import type {
+  PlazaBody,
+  PlazaNews,
+  PlazaOrbs,
+  PlazaPairAsk,
+  PlazaGift,
+  PlazaGiftGone,
+  PlazaPairStart,
+  PlazaProfile,
+  PlazaProgress,
+  PlazaState,
+} from "../../../../packages/shared/src/plaza";
+import type { PlayOfDay } from "../../../../packages/shared/src/play-of-day";
+import type { AlbumPhoto } from "./plaza-album";
 import {
   PLAY_OF_DAY,
   playOfDaySchema,
 } from "../../../../packages/shared/src/play-of-day";
 import "./plaza.css";
 import { t } from "../i18n";
+import { EMOTE_KEYS, PLAZA_HTML } from "./plaza-markup";
 import {
   fishTitle,
   fishName,
@@ -160,7 +182,6 @@ import {
   questText,
   spotLabel,
 } from "./plaza-words";
-import { iconButton } from "../ui/components";
 import { fadeIn } from "../ui/motion";
 import { setInner } from "../ui/patch";
 import { memoryConstrained, sceneDensity } from "../render-budget";
@@ -183,6 +204,7 @@ import { createFightView } from "./plaza-fight-view";
 import { plazaPath } from "./plaza-path";
 import { mapFrac, mapPinsHtml, paintPlazaMap } from "./plaza-map";
 import { PlazaPrediction } from "./plaza-predict";
+import type { PlazaVerdict, Point } from "./plaza-predict";
 import { PlazaStepClock } from "./plaza-step-clock";
 import { BallPrediction, ServerClock, SnapTrack } from "./plaza-net";
 import {
@@ -229,92 +251,45 @@ import {
   paintVerge,
 } from "./plaza-surround-art";
 import { canvasBody, canvasDisplay } from "../canvas-fonts";
+import { canvas2d } from "../app/canvas2d";
+import type { PlazaScreenOptions } from "./plaza-screen";
 
-const esc = (s) =>
+import type {
+  Pt,
+  Spot,
+  AlbumShot,
+  Wanderer,
+  XY,
+  Box,
+  Bulb,
+  LightString,
+  PairEmote,
+  Joystick,
+  PavedSegment,
+  FighterImage,
+  Figure,
+} from "./plaza-scene-types";
+
+const esc = (s: unknown) =>
   String(s).replace(
     /[&<>"']/g,
     (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ],
+      (
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        }) as Record<string, string>
+      )[c],
   );
-const EMOTE_KEYS = PLAZA_EMOTES;
 /** Each Plaza emote's quick-chat id (chat.ts). */
 const CHAT_EMOTE_OF = Object.fromEntries(
   Object.entries(CHAT_EMOTES).map(([id, e]) => [e, id]),
-);
+) as Record<string, ChatQuick | undefined>;
 
-const PLAZA_HTML = `<div class="pz" id="pz">
-  <canvas id="pz-cv" aria-label="${t("plaza.aria")}"></canvas>
-  <div class="pz-hud">
-    <div class="pz-banner" id="pz-banner" aria-live="polite"></div>
-    <div class="pz-event" id="pz-event" hidden></div>
-    <div class="pz-timer glass" id="pz-timer" hidden></div>
-    <button type="button" class="pz-clock glass" id="pz-clock" title="${t("plaza.clock.title")}">--:--</button>
-    <button type="button" class="pz-round" id="pz-map-btn" aria-label="${t("plaza.map.buttonAria")}">${I("map")}<small>${t("plaza.map.button")}</small></button>
-    <aside class="pz-quests" id="pz-quests"></aside>
-    <div class="pz-feed" id="pz-feed" aria-live="polite"></div>
-    <div class="pz-runcard glass" id="pz-runcard" hidden></div>
-    <div class="pz-joy" id="pz-joy"><div class="ring" id="pz-ring"><div class="knob" id="pz-knob"></div></div></div>
-    <div class="pz-left">
-      <button type="button" class="pz-round" id="pz-emote-btn" aria-label="${t("plaza.emote.buttonAria")}" aria-controls="pz-wheel" aria-expanded="false">${I("smile")}<small>${t("plaza.emote.button")}</small></button>
-      <button type="button" class="pz-round" id="pz-treat" aria-label="${t("plaza.gift.buttonAria")}" data-word="${t("plaza.gift.button")}">${I("gift")}<small id="pz-treats">0</small></button>
-      <button type="button" class="pz-round" id="pz-album-btn" aria-label="${t("plaza.album.buttonAria")}">${I("album")}<small>${t("plaza.album.button")}</small></button>
-    </div>
-    <div class="pz-wheel" id="pz-wheel" hidden>
-      ${EMOTE_KEYS.map((e, i) => `<button type="button" data-emote="${e}" style="--a:${i}" aria-label="${t("plaza.emote.aria", { emote: e })}">${e}</button>`).join("")}
-    </div>
-    <div class="pz-actions">
-      <button type="button" class="pz-act pz-interact" id="pz-interact" hidden></button>
-      <button type="button" class="pz-act" id="pz-dash">${t("plaza.dash")}<small>Shift</small></button>
-      <button type="button" class="pz-act big" id="pz-jump">${t("plaza.jump")}<small>Space</small></button>
-    </div>
-    <div class="pz-photo" id="pz-photo" role="dialog" aria-modal="true" aria-label="${t("plaza.photo.aria")}" hidden></div>
-    <div class="pz-album" id="pz-album" role="dialog" aria-modal="true" aria-label="${t("plaza.album.buttonAria")}" hidden>
-      <section class="pz-album-panel" id="pz-album-panel">
-        <header><b>${I("album")}<span>${t("plaza.album.title")}</span></b><span class="pz-album-count" id="pz-album-count" aria-live="polite">0 / ${ALBUM_LIMIT}</span>${iconButton("cancel", t("plaza.album.close"), { class: "x", "data-al": "close" })}</header>
-        <div class="pz-album-grid" id="pz-album-grid"></div>
-        <p class="pz-album-note">${t("plaza.album.note", { n: ALBUM_LIMIT })}</p>
-      </section>
-      <div class="pz-album-view" id="pz-album-view" hidden></div>
-    </div>
-    <div class="pz-catch" id="pz-catch" aria-live="polite" hidden></div>
-    <div class="pz-fishhud" id="pz-fishhud" hidden>
-      <button type="button" class="pz-fish-exit" id="pz-fish-exit" aria-label="${t("plaza.fish.leaveAria")}">✕<span>${t("plaza.fish.leave")}</span></button>
-      <div class="pz-fish-hint" id="pz-fish-hint" aria-live="polite"></div>
-      <div class="pz-fish-side">
-        <span class="pz-round pz-fish-today" id="pz-fish-today" role="status" aria-label="${t("plaza.fish.todayAria")}"></span>
-        <button type="button" class="pz-round" id="pz-fish-book2" aria-label="${t("plaza.fish.book")}">${I("fish")}<small>${t("plaza.fish.bookButton")}</small></button>
-      </div>
-      <button type="button" class="pz-fish-act" id="pz-fish-act"><svg class="ico-rod" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 27 25 5" stroke="#8a5a32" stroke-width="3" stroke-linecap="round"/><circle cx="9" cy="23" r="3.2" fill="#3a2a1a"/><path d="M25 5q4 9 0 17" fill="none" stroke="#fff" stroke-width="1.2"/><circle cx="25" cy="23.5" r="2.6" fill="#ef4f61" stroke="#fff" stroke-width="1"/></svg><b></b><kbd>E</kbd></button>
-    </div>
-    <div class="pz-fishbook" id="pz-fishbook" role="dialog" aria-modal="true" aria-label="${t("plaza.fish.book")}" hidden>
-      <section class="pz-fishbook-panel">
-        <header><b>${I("fish")}<span>${t("plaza.fish.book")}</span></b><span class="pz-fishbook-count" id="pz-fishbook-count" aria-live="polite"></span>${iconButton("cancel", t("plaza.fish.bookClose"), { class: "x", "data-fb": "close" })}</header>
-        <ul class="pz-fishbook-list" id="pz-fishbook-list"></ul>
-        <p class="pz-fishbook-note" id="pz-fishbook-note"></p>
-      </section>
-    </div>
-    <div class="pz-map" id="pz-map" role="dialog" aria-modal="true" aria-label="${t("plaza.map.title")}" hidden>
-      <section class="pz-map-panel">
-        <header><b>${I("map")}<span>${t("plaza.map.title")}</span></b><span class="pz-map-hint" id="pz-map-hint">${t("plaza.map.hint")}</span>${iconButton("cancel", t("plaza.map.close"), { class: "x", "data-map": "close" })}</header>
-        <div class="pz-map-body">
-          <div class="pz-map-view" id="pz-map-view">
-            <canvas id="pz-map-cv" aria-hidden="true"></canvas>
-            <div class="pz-map-dots" id="pz-map-dots" aria-hidden="true"></div>
-            <div class="pz-map-pins" id="pz-map-pins"></div>
-          </div>
-          <ul class="pz-map-list" id="pz-map-list"></ul>
-        </div>
-      </section>
-    </div>
-    <div class="pz-card glass" id="pz-card" role="dialog" aria-label="${t("plaza.card.aria")}" hidden></div>
-    <div class="pz-ask glass" id="pz-ask" role="alertdialog" aria-label="${t("plaza.ask.aria")}" hidden></div>
-    <div class="pz-start" id="pz-start" hidden><b>${t("plaza.start.title")}</b><span>${t("plaza.start.click")}</span><div class="pz-keys"><span><kbd>WASD</kbd> ${t("plaza.start.move")}</span><span><kbd>Space</kbd> ${t("plaza.start.jump")}</span><span><kbd>Shift</kbd> ${t("plaza.start.dash")}</span><span><kbd>E</kbd> ${t("plaza.start.interact")}</span><span><kbd>Q</kbd> ${t("plaza.start.emote")}</span><span><kbd>T</kbd> ${t("plaza.start.gift")}</span><span><kbd>M</kbd> ${t("plaza.start.map")}</span><span><kbd>B</kbd> ${t("plaza.start.book")}</span></div></div>
-  </div>
-</div>`;
-
-export function openPlaza(options) {
+export function openPlaza(options: PlazaScreenOptions) {
   const layer = document.createElement("div");
   layer.className = "plaza-layer";
   layer.tabIndex = -1;
@@ -323,7 +298,32 @@ export function openPlaza(options) {
   // Each hub scene (Lobby, Plaza) fades in as you switch to it.
   fadeIn([layer], 260);
   const screen = layer;
-  const $ = (id) => layer.querySelector(`#${id}`);
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
+    layer.querySelector<T>(`#${id}`);
+  /**
+   * An element the Plaza's own markup always has, where the code uses it
+   * straight away: a clear error naming it if it is missing (it used to be
+   * a TypeError at its first use). Lookups that allow for absence keep $().
+   */
+  const need = <T extends HTMLElement = HTMLElement>(id: string): T => {
+    const found = $<T>(id);
+    if (!found) throw new Error(`the Plaza has no #${id}`);
+    return found;
+  };
+  /**
+   * An element inside one of the Plaza's own (a panel's close button, the
+   * photo's buttons), where the code uses it straight away: like need(), a
+   * clear error naming it if it is missing (it used to be a TypeError at
+   * that same moment).
+   */
+  const within = <T extends Element = HTMLElement>(
+    el: ParentNode,
+    sel: string,
+  ): T => {
+    const found = el.querySelector<T>(sel);
+    if (!found) throw new Error(`the Plaza has no ${sel} inside its markup`);
+    return found;
+  };
   const socket = options.socket;
   const reduced = options.reduced;
   /** Low graphics (slow phones): no ambient animals or night glow, 30 fps. */
@@ -351,13 +351,14 @@ export function openPlaza(options) {
       return true;
     }
   })();
-  const pzToast = (m) => options.toast(m);
+  const pzToast = (m: string) => options.toast(m);
   // Signs' words (painted once; the board and the gantry repaint often).
   const TOP_DASH = t("plaza.sign.topDash"),
     THIS_WEEK = t("plaza.sign.thisWeek"),
     LAP = t("plaza.lap.lap");
-  const lapBest = (best) => t("plaza.lap.best", { time: best.toFixed(2) });
-  const lapRun = (run) =>
+  const lapBest = (best: number) =>
+    t("plaza.lap.best", { time: best.toFixed(2) });
+  const lapRun = (run: { lap: number; t: number }) =>
     t("plaza.lap.run", {
       n: run.lap,
       max: PLAZA_LAP_RUN.laps,
@@ -371,8 +372,7 @@ export function openPlaza(options) {
 
   /* ---------- the shared layout, under the prototype's names ---------- */
   const W = PLAZA.width,
-    H = PLAZA.height,
-    R = PLAZA.radius;
+    H = PLAZA.height;
   const SQ = PLAZA_SQUARE,
     FOUNT = PLAZA_FOUNTAIN,
     STAGE = PLAZA_STAGE,
@@ -388,27 +388,26 @@ export function openPlaza(options) {
     BOARD = PLAZA_BOARD,
     LEADER = PLAZA_LEADER;
   const HSEG = PLAZA_HURDLE_SEGMENTS;
-  const ell = trackPolar,
-    trackPt = trackPoint,
+  const trackPt = trackPoint,
     clear = plazaClear;
-  const inRunway = (p) => onRunway(p.x, p.y);
+  const inRunway = (p: Pt) => onRunway(p.x, p.y);
 
-  const cv = $("pz-cv"),
-    ctx = cv.getContext("2d");
+  const cv = need<HTMLCanvasElement>("pz-cv"),
+    ctx = canvas2d(cv, "the Plaza");
   let NW = 1280,
     NH = 800,
     PS = 1,
     Z = 1,
-    cam = { x: SQ.x, y: SQ.y + 120 };
+    cam: Pt = { x: SQ.x, y: SQ.y + 120 };
   let running = false,
-    started = true,
     ready = false,
     raf = 0,
     last = 0,
     T = 0;
   let seed = 7;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const pick = <T>(a: readonly T[]): T =>
+    a[Math.floor(Math.random() * a.length)];
 
   /* ---------- scenery sprites (positions from the shared layout) ---------- */
   // Houses sized to the fighters: a door about as tall as one (PLAZA_SCALE).
@@ -438,15 +437,15 @@ export function openPlaza(options) {
     spr: GFX.rock(b.seed, b.size),
   }));
   const LAMPS = PLAZA_LAMPS,
-    BEDS = [],
+    BEDS: never[] = [],
     BENCHES = PLAZA_BENCHES,
     FLOOD = PLAZA_FLOODLIGHTS;
 
   /* ---------- background prerender ---------- */
   const bg = document.createElement("canvas");
   /** Cancels the hidden Plaza's pending ground release (hide/show). */
-  let idleRelease;
-  const requestIdle = (run) => {
+  let idleRelease: (() => void) | undefined;
+  const requestIdle = (run: () => void) => {
     if (typeof requestIdleCallback === "function") {
       const id = requestIdleCallback(run, { timeout: 3000 });
       return () => cancelIdleCallback(id);
@@ -462,8 +461,8 @@ export function openPlaza(options) {
    */
   /** The stage front's bulbs (none across the catwalk's mouth) and the
    * catwalk's (starting below the stage's front band and its steps). */
-  const STAGE_BULBS = [],
-    WALK_BULBS = [];
+  const STAGE_BULBS: [number, number][] = [],
+    WALK_BULBS: [number, number][] = [];
   for (let x = STAGE.x0 + 14; x < STAGE.x1; x += 26)
     if (x < WALK.x0 - 8 || x > WALK.x1 + 8) STAGE_BULBS.push([x, STAGE.y1 + 9]);
   // (The first pair sits level with the stage front's bulbs, filling the
@@ -476,7 +475,7 @@ export function openPlaza(options) {
   bg.width = GW;
   bg.height = GH;
   function paintBg() {
-    const g = bg.getContext("2d");
+    const g = canvas2d(bg, "the Plaza's ground");
     g.setTransform(1, 0, 0, 1, GM, GM);
     seed = 11;
     // grass: soft gradient, painterly dabs, tufts, clover, little flowers,
@@ -522,7 +521,7 @@ export function openPlaza(options) {
     // meet they run into each other instead of one's edge lying on another.
     // One stroke over every path at a width: the canvas paints their union,
     // so overlapping paths don't darken or edge each other where they meet.
-    const strokeAll = (extra, style) => {
+    const strokeAll = (extra: number, style: string) => {
       g.lineCap = "round";
       g.lineJoin = "round";
       for (const w of new Set(PLAZA_PATHS.map((p) => p.w))) {
@@ -536,7 +535,7 @@ export function openPlaza(options) {
       }
     };
     // Landings (where paths arrive) are part of the same bed and sand.
-    const landings = (grow, style) => {
+    const landings = (grow: number, style: string) => {
       g.fillStyle = style;
       g.beginPath();
       for (const l of PLAZA_LANDINGS) {
@@ -551,7 +550,7 @@ export function openPlaza(options) {
     landings(3, "#d9c9a3");
     // Grit in the sand: the joints between the stones show it.
     {
-      const onSand = (x, y) => plazaPathGap(x, y).gap < -2;
+      const onSand = (x: number, y: number) => plazaPathGap(x, y).gap < -2;
       for (const { pts, w } of PLAZA_PATHS) {
         const xs = pts.map((p) => p[0]),
           ys = pts.map((p) => p[1]),
@@ -564,9 +563,9 @@ export function openPlaza(options) {
     }
     // A worn stone (plaza-ground-art.ts). Stones lie wider than tall
     // whichever way the path runs: the ground is seen at a slant.
-    const cobble = (x, y) => pathCobble(g, rnd, x, y);
+    const cobble = (x: number, y: number) => pathCobble(g, rnd, x, y);
     // A landing's stones first, in rows; the paths' stones stop at its edge.
-    const inLanding = (x, y, inset) =>
+    const inLanding = (x: number, y: number, inset: number) =>
       PLAZA_LANDINGS.some(
         (l) =>
           ((x - l.x) / (l.rx - inset)) ** 2 +
@@ -585,12 +584,12 @@ export function openPlaza(options) {
             cobble(sx, sy);
         }
     /** Segments already paved: a stone that would land on one is left out. */
-    const paved = [];
-    const onPaved = (x, y) =>
+    const paved: PavedSegment[] = [];
+    const onPaved = (x: number, y: number) =>
       inLanding(x, y, 2) ||
       paved.some((s) => segmentDistance(x, y, s.a, s.b) < s.w / 2 - 10);
     for (const { pts, w } of PLAZA_PATHS) {
-      const mine = [];
+      const mine: PavedSegment[] = [];
       for (let i = 0; i < pts.length - 1; i++) {
         const [x0, y0] = pts[i],
           [x1, y1] = pts[i + 1],
@@ -627,7 +626,7 @@ export function openPlaza(options) {
     // Grass grown up to the paths' edges, leaning over the sand (not where
     // a path meets another, the square or a landing).
     {
-      const edgeAt = (x, y) => {
+      const edgeAt = (x: number, y: number) => {
         const gap = plazaPathGap(x, y).gap;
         return (
           gap > -7 &&
@@ -676,7 +675,7 @@ export function openPlaza(options) {
           c = edge
             ? GFX.mix("#d2c2a2", "#c4b391", rnd() * 0.6)
             : tones[Math.floor(rnd() * tones.length)];
-        const paver = (i0, i1) => {
+        const paver = (i0: number, i1: number) => {
           g.beginPath();
           g.arc(0, 0, r1 - i1, a0 + 0.008, a1 - 0.008);
           g.arc(0, 0, r0 + i0, a1 - 0.008, a0 + 0.008, true);
@@ -1127,7 +1126,7 @@ export function openPlaza(options) {
       g.beginPath();
       g.arc(0, 0, 80, 0, 7);
       g.stroke();
-      const star = (r0, r1) => {
+      const star = (r0: number, r1: number) => {
         g.beginPath();
         for (let i = 0; i < 10; i++) {
           const a = -Math.PI / 2 + (i * Math.PI) / 5,
@@ -1182,7 +1181,7 @@ export function openPlaza(options) {
     // Bulbs: warm white along the stage's front, pink down the catwalk.
     // The two rows used to meet where the catwalk joins the stage, white
     // and pink mixed (STAGE_BULBS, WALK_BULBS keep them apart).
-    const bulb = (x, y, r, c) => {
+    const bulb = (x: number, y: number, r: number, c: string) => {
       g.fillStyle = "#15102a";
       g.beginPath();
       g.arc(x, y + 0.6, r + 1.6, 0, 7);
@@ -1346,29 +1345,36 @@ export function openPlaza(options) {
   /** The map board's small picture of the Plaza: made once, with the
    * ground, while the Plaza opens (scaling the whole ground down is the
    * costly part, too slow to do mid-frame on a slow phone). */
-  let boardPic = null;
+  let boardPic: ReturnType<typeof paintPlazaMap> | null = null;
   function prep() {
     paintBg();
     boardPic = paintPlazaMap(bg, GM, 264);
+    // The animals' now-and-then poses (a duck's dabble, a flock's
+    // wingbeat), so none is baked mid-visit the first time it comes.
+    GFX.warmAnimalPoses();
     ready = true;
   }
 
   /* ---------- people: you (predicted) and everyone the server shows ---------- */
-  const art = new Map();
+  const art = new Map<string, FighterImage>();
   // The <img> (its src shows in cards and the feed) carries `sprite`, the
   // bitmap the canvas draws once it is painted (see plaza-sprite.ts).
   // `colour`: the all-fighter Skin slot (a palette such as candy-colours),
   // shown when no champion skin is worn, as in battle and on portraits.
-  const imageFor = (character, skin, colour = null) => {
+  const imageFor = (
+    character: string,
+    skin: SkinLook | null,
+    colour: string | null = null,
+  ) => {
     const key = `${character}:${skin?.skin ?? ""}:${skin?.stage ?? 1}:${colour ?? ""}`;
     let im = art.get(key);
     if (!im) {
-      im = new Image();
+      im = new Image() as FighterImage;
       im.decoding = "async";
       im.src = options.art(character, skin, false, colour);
       im.sprite = null;
       bakeSprite(im, options.art(character, skin, true, colour)).then(
-        (sprite) => (im.sprite = sprite),
+        (sprite) => ((im as FighterImage).sprite = sprite),
         () => {},
       );
       // The back and side views, painted the first time someone shows them
@@ -1385,9 +1391,12 @@ export function openPlaza(options) {
   // back to back, frames a CPU-drawn canvas (CI, an old phone) can't spare:
   // the fishing fight's slow-frame test and the Photo Spot's ran out of
   // time on CI after #809.
-  const viewQueue = [];
+  const viewQueue: {
+    v: { sprite: BakedSprite | null };
+    art: (flat: Flat) => string;
+  }[] = [];
   let viewBusy = false;
-  const whenIdle = (fn) =>
+  const whenIdle = (fn: () => void) =>
     typeof requestIdleCallback === "function"
       ? requestIdleCallback(fn, { timeout: 1500 })
       : setTimeout(fn, 60);
@@ -1410,7 +1419,7 @@ export function openPlaza(options) {
   };
   /** What to draw for a body this frame: its view's sprite, or the front
    *  until that one is painted (also when the view can't be painted). */
-  const spriteOf = (b) => {
+  const spriteOf = (b: { img: FighterImage; view?: PlazaView }) => {
     const im = b.img;
     if (!im?.sprite || !b.view || b.view === "down") return im?.sprite;
     let v = im.views.get(b.view);
@@ -1421,13 +1430,13 @@ export function openPlaza(options) {
         view = b.view;
       viewQueue.push({
         v,
-        art: (flat) => options.art(character, skin, flat, colour, view),
+        art: (flat: Flat) => options.art(character, skin, flat, colour, view),
       });
       paintNextView();
     }
     return v.sprite ?? im.sprite;
   };
-  const decorate = (b) =>
+  const decorate = <B extends object>(b: B) =>
     Object.assign(b, {
       vx: 0,
       vy: 0,
@@ -1435,7 +1444,7 @@ export function openPlaza(options) {
       air: 0,
       dash: 0,
       stun: 0,
-      face: 1,
+      face: 1 as const,
       emote: null,
       emoteT: 0,
       sp: 0,
@@ -1443,20 +1452,23 @@ export function openPlaza(options) {
       dance: 0,
       buff: 0,
     });
-  const P = Object.assign(plazaBody(PLAZA_SPAWN.x, PLAZA_SPAWN.y), {
-    me: true,
-    name: options.playerName(),
-    character: options.character,
-    skin: null,
-    colour: null,
-    img: imageFor(options.character, null),
-    emote: null,
-    emoteT: 0,
-    sp: 0,
-    trail: [],
-    dance: 0,
-    buff: 0,
-  });
+  const P: PlazaBody & Figure = Object.assign(
+    plazaBody(PLAZA_SPAWN.x, PLAZA_SPAWN.y),
+    {
+      me: true,
+      name: options.playerName(),
+      character: options.character,
+      skin: null,
+      colour: null,
+      img: imageFor(options.character, null),
+      emote: null,
+      emoteT: 0,
+      sp: 0,
+      trail: [],
+      dance: 0,
+      buff: 0,
+    },
+  );
   /**
    * You, as stepped: whole steps of PLAZA_STEP_MS on the grid the server
    * steps its copy of you on (plaza-step-clock.ts), so both run the very
@@ -1466,30 +1478,31 @@ export function openPlaza(options) {
    * steps. Everything that looks at you reads P.
    */
   const C = plazaBody(P.x, P.y);
-  const BODY = Object.keys(C);
+  const BODY = Object.keys(C) as (keyof PlazaBody)[];
   const showBody = () => {
-    for (const k of BODY) P[k] = C[k];
+    for (const k of BODY) P[k] = C[k] as never;
     const rest = steps.rest;
     if (rest > 1e-6) plazaStep(P, plazaStick(sent.x, sent.y), rest);
   };
   let meId = 0;
   /** Everyone else in view: profile id → body (smoothed toward the server). */
-  const others = new Map();
-  const profiles = new Map();
-  const nameOf = (id) =>
+  const others = new Map<number, Figure & { id: number }>();
+  const profiles = new Map<number, PlazaProfile>();
+  const nameOf = (id: number) =>
     id === meId ? P.name : (profiles.get(id)?.name ?? t("plaza.someone"));
-  const imgOf = (id) => (id === meId ? P.img : (others.get(id)?.img ?? P.img));
+  const imgOf = (id: number) =>
+    id === meId ? P.img : (others.get(id)?.img ?? P.img);
   const BODIES = () => [P, ...others.values()];
   /** Who draws a skin's ambient particles this frame (pickFullFx). */
   const FULL_FX_NEAREST = 5;
-  let fullFx = new Set();
+  let fullFx = new Set<Figure>();
   /** Who walks and breathes on their rig this frame (gaitMove): you and
    *  the nearest five, on Low the nearest two; the rest bob as sprites. */
   const GAIT_NEAREST_LOW = 2;
-  let gaitSet = new Set();
+  let gaitSet = new Set<Figure>();
   function pickFullFx() {
     const near = [...others.values()]
-      .map((b) => [Math.hypot(b.x - P.x, b.y - P.y), b])
+      .map((b) => [Math.hypot(b.x - P.x, b.y - P.y), b] as const)
       .sort((a, b) => a[0] - b[0])
       .slice(0, FULL_FX_NEAREST)
       .map((e) => e[1]);
@@ -1504,14 +1517,18 @@ export function openPlaza(options) {
    * where its player stands now, as drawBody places it, so the first frame
    * a crowd is drawn is already right.
    */
-  function pickTitles(photo) {
-    const shown = [];
+  function pickTitles(photo: boolean) {
+    const shown: number[][] = [];
     const titled = BODIES()
       .filter((b) => b.title)
-      .map((b) => [b === P ? -1 : Math.hypot(b.x - P.x, b.y - P.y), b])
+      .map((b) => [b === P ? -1 : Math.hypot(b.x - P.x, b.y - P.y), b] as const)
       .sort((a, b) => a[0] - b[0]);
     for (const [, b] of titled) {
-      const w = plazaTitleArt(b.title, b.titleColor, photo ? 2 : PS * Z).pw,
+      const w = plazaTitleArt(
+          b.title as string,
+          b.titleColor,
+          photo ? 2 : PS * Z,
+        ).pw,
         y = titleCentreY(b);
       const r = [b.x - w / 2 - 2, y - 7, b.x + w / 2 + 2, y + 7];
       const free = !shown.some(
@@ -1522,19 +1539,20 @@ export function openPlaza(options) {
     }
   }
   /** Where a title's middle sits over its player (drawBody). */
-  const titleCentreY = (b) => b.y - b.z - PLAZA_SPRITE_PX * 0.92 - 6 - 16;
+  const titleCentreY = (b: Figure) =>
+    b.y - b.z - PLAZA_SPRITE_PX * 0.92 - 6 - 16;
   /** Entrances play for who arrives while you're here, not for everyone
    *  already in the Plaza when you join (a burst for the whole crowd). */
   const enteredAt = performance.now();
   const ARRIVAL_MS = 4000;
-  function greetArrival(b) {
+  function greetArrival(b: Figure) {
     if (b.greeted || performance.now() > (b.arrived ?? 0) + ARRIVAL_MS) return;
     if (!b.entrance && !b.skin?.skin) return;
     b.greeted = true;
     greetWearer(b);
   }
   /** The server's latest position for you, to correct the prediction. */
-  let srv = null;
+  let srv: (Point & { flags: number; acked?: boolean }) | null = null;
   /** Your sticks, jumps and dashes go out numbered and timed on this clock
    * (real ms: the steps run and the time that passed with none,
    * plaza-step-clock.ts), and the server's position is compared with where
@@ -1551,7 +1569,7 @@ export function openPlaza(options) {
   /** How far the server's corrections have moved you this visit (px, tests). */
   let corrected = 0;
   /** The server has you too far off to ease there: go to its spot. */
-  const goIfFar = (r) => {
+  const goIfFar = (r: PlazaVerdict | undefined) => {
     if (!r?.snap) return;
     corrected += Math.hypot(r.x - C.x, r.y - C.y);
     predict.shift(r.x - C.x, r.y - C.y);
@@ -1561,7 +1579,17 @@ export function openPlaza(options) {
   /** Server clock: Date.now() + offset. */
   let offset = 0;
   const serverNow = () => Date.now() + offset;
-  const ball = {
+  const ball: {
+    x: number;
+    y: number;
+    z: number;
+    tx: number | null;
+    ty: number | null;
+    tz: number;
+    r: number;
+    spin: number;
+    lock: number;
+  } = {
     x: (PITCH.x0 + PITCH.x1) / 2,
     y: (PITCH.y0 + PITCH.y1) / 2,
     z: 0,
@@ -1573,7 +1601,12 @@ export function openPlaza(options) {
     lock: 0,
   };
   /** Smooth others and a ball you can kick at once (plaza-net.ts). */
-  const net = {
+  const net: {
+    clock: ServerClock;
+    tracks: Map<number, SnapTrack>;
+    ball: BallPrediction | null;
+    lag: number;
+  } = {
     clock: new ServerClock(),
     tracks: new Map(),
     ball: null,
@@ -1581,7 +1614,7 @@ export function openPlaza(options) {
     lag: 150,
   };
   let score = [0, 0];
-  const FX = [];
+  const FX: PlazaFx[] = [];
   /** The fishing line's run (rod tip to bobber), and how far east of the
    * bobber the ducks' paths end (a duck's half width and the ripples). */
   const LINE_ZONE = fishingLineZone(),
@@ -1602,39 +1635,61 @@ export function openPlaza(options) {
     face: 1,
     dab: 0,
   }));
-  const FISH = [0, 1, 2].map((i) => ({
-    a: i * 2,
-    x: POND.x,
-    y: POND.y,
-    s: 0.3 + i * 0.1,
-    jump: 0,
-    c: ["#ff8a3d", "#ffffff", "#ffd65b"][i],
-  }));
-  const PIGEONS = Array.from({ length: 9 }, (_, i) => {
-    const a = i * 0.7 + 1,
-      r = 0.35 + (i % 3) * 0.18,
-      x = SQ.x + Math.cos(a) * SQ.rx * r;
-    let y = SQ.y + Math.sin(a) * SQ.ry * r + 30;
-    // Never placed in the fountain's basin (one of the nine was, and only
-    // stepped out on its first update: on a slow first frame it stood in
-    // the water). The same ellipse as inFount, with a margin.
-    const fy = FOUNT.y + FOUNT.wall / 2,
-      fry = FOUNT.ry + FOUNT.wall / 2 + 16;
-    if (((x - FOUNT.x) / (FOUNT.rx + 16)) ** 2 + ((y - fy) / fry) ** 2 < 1)
-      y = FOUNT.y + FOUNT.wall + FOUNT.ry + 24;
-    return {
-      x,
-      y,
-      z: 0,
-      st: "idle",
-      face: i % 2 ? 1 : -1,
-      tx: null,
-      ty: null,
-      wait: Math.random() * 3,
-      fly: 0,
-      kind: i === 4 ? "sparrow" : "pigeon",
-    };
-  });
+  const FISH = [0, 1, 2].map(
+    (
+      i,
+    ): {
+      a: number;
+      x: number;
+      y: number;
+      s: number;
+      jump: number;
+      c: string;
+      ang?: number;
+    } => ({
+      a: i * 2,
+      x: POND.x,
+      y: POND.y,
+      s: 0.3 + i * 0.1,
+      jump: 0,
+      c: ["#ff8a3d", "#ffffff", "#ffd65b"][i],
+    }),
+  );
+  const PIGEONS = Array.from(
+    { length: 9 },
+    (
+      _,
+      i,
+    ): Wanderer & {
+      z: number;
+      fly: number;
+      kind: string;
+    } => {
+      const a = i * 0.7 + 1,
+        r = 0.35 + (i % 3) * 0.18,
+        x = SQ.x + Math.cos(a) * SQ.rx * r;
+      let y = SQ.y + Math.sin(a) * SQ.ry * r + 30;
+      // Never placed in the fountain's basin (one of the nine was, and only
+      // stepped out on its first update: on a slow first frame it stood in
+      // the water). The same ellipse as inFount, with a margin.
+      const fy = FOUNT.y + FOUNT.wall / 2,
+        fry = FOUNT.ry + FOUNT.wall / 2 + 16;
+      if (((x - FOUNT.x) / (FOUNT.rx + 16)) ** 2 + ((y - fy) / fry) ** 2 < 1)
+        y = FOUNT.y + FOUNT.wall + FOUNT.ry + 24;
+      return {
+        x,
+        y,
+        z: 0,
+        st: "idle",
+        face: i % 2 ? 1 : -1,
+        tx: null,
+        ty: null,
+        wait: Math.random() * 3,
+        fly: 0,
+        kind: i === 4 ? "sparrow" : "pigeon",
+      };
+    },
+  );
   const BUTTER = Array.from({ length: 7 }, (_, i) => {
     const h = [...BEDS, ...BUSHES][(i * 2) % (BEDS.length + BUSHES.length)];
     return {
@@ -1654,10 +1709,10 @@ export function openPlaza(options) {
       ][i],
     };
   });
-  let flock = null;
+  let flock: { birds: { x: number; y: number; o: number }[] } | null = null;
   const CAT = { b: BENCHES[2], awake: 0 };
   // The corgi has no owner here: it trots between spots round the square.
-  const PET = {
+  const PET: Wanderer & { breed: string; bark: number } = {
     x: SQ.x,
     y: SQ.y + 100,
     face: 1,
@@ -1668,7 +1723,8 @@ export function openPlaza(options) {
     ty: null,
     wait: 2,
   };
-  const SMOKE = [];
+  const SMOKE: { x: number; y: number; vx: number; t: number; life: number }[] =
+    [];
   let sized = false;
   /** Low graphics: the ambient animals go; the people, ball and orbs stay. */
   function goLow() {
@@ -1701,8 +1757,20 @@ export function openPlaza(options) {
     "#c47dff",
     "#8a6bff",
   ];
-  const orbs = new Map();
-  let shower = null,
+  /** The Orb Shower's orbs in play: dropping (`z` above the ground) or landed. */
+  const orbs = new Map<
+    number,
+    {
+      id: number;
+      x: number;
+      y: number;
+      at: number;
+      z: number;
+      c: string;
+      landed: boolean;
+    }
+  >();
+  let shower: string | null = null,
     caughtThisShower = 0;
   const ev = {
     get on() {
@@ -1713,7 +1781,7 @@ export function openPlaza(options) {
     },
   };
   socket.on("plaza-orbs", onOrbs);
-  function onOrbs(o) {
+  function onOrbs(o: PlazaOrbs) {
     if (o.reset || o.shower !== shower) {
       if (o.shower !== shower) caughtThisShower = 0;
       shower = o.shower;
@@ -1754,7 +1822,7 @@ export function openPlaza(options) {
   }
 
   /* ---------- Plaza today (quests) and TOP DASH, from the server ---------- */
-  let progress = null;
+  let progress: PlazaProgress | null = null;
   /**
    * Plaza today: a round button, as the Lobby rail's Missions, with the
    * quests still to do on a blue badge and the day's progress as a ring
@@ -1765,7 +1833,7 @@ export function openPlaza(options) {
    */
   let questsOpen = false;
   function renderQuests() {
-    const box = $("pz-quests");
+    const box = need("pz-quests");
     const q = progress?.quests;
     const total = PLAZA_QUESTS.length;
     const done = q ? PLAZA_QUESTS.filter((x) => q[x.id]?.done).length : 0;
@@ -1800,16 +1868,17 @@ export function openPlaza(options) {
     renderQuests();
     if (on) toggleWheel(false);
   }
-  $("pz-quests").addEventListener("click", (e) => {
+  need("pz-quests").addEventListener("click", (e) => {
+    if (!(e.target instanceof Element)) return;
     if (e.target.closest("[data-qopen]")) showQuests();
     else if (e.target.closest("[data-qclose]")) showQuests(false);
-    const go = e.target.closest("[data-go]");
+    const go = e.target.closest<HTMLElement>("[data-go]");
     if (go) {
       showQuests(false);
       goToPlace(go.dataset.go);
     }
   });
-  function setProgress(p) {
+  function setProgress(p: PlazaProgress | null) {
     if (!p?.quests) return;
     const before = progress;
     progress = p;
@@ -1896,30 +1965,30 @@ export function openPlaza(options) {
     if (paid) options.onCoins?.();
     renderQuests();
     if (fishing.active) renderFishHud();
-    if (!$("pz-fishbook").hidden) renderFishBook();
+    if (!need("pz-fishbook").hidden) renderFishBook();
   }
   socket.on("plaza-progress", setProgress);
   const bestLap = () =>
     progress?.bestLapMs ? progress.bestLapMs / 1000 : null;
   /** TOP DASH rows for the board: [name, seconds, me]. */
   const boardRows = () =>
-    (progress?.board ?? []).map((r) => [r.name, r.ms / 1000, !!r.me]);
+    (progress?.board ?? []).map((r) => [r.name, r.ms / 1000, !!r.me] as const);
 
   /* ---------- feed / banner ---------- */
-  function feed(id, html) {
-    const box = $("pz-feed"),
+  function feed(id: number | null | undefined, html: string) {
+    const box = need("pz-feed"),
       d = document.createElement("div");
     const im = id == null ? P.img : imgOf(id);
     d.innerHTML = `<img src="${im?.src ?? ""}" alt=""><span>${html}</span>`;
     box.prepend(d);
-    while (box.children.length > 4) box.lastChild.remove();
+    while (box.children.length > 4) (box.lastChild as ChildNode).remove();
     setTimeout(() => d.classList.add("out"), 5200);
     setTimeout(() => d.remove(), 6000);
   }
   /** An event's headline for a moment: its name between two glowing orbs,
    * popping in, and its line rising under it (themes/poster/plaza.css). */
-  function banner(name, sub, color) {
-    const b = $("pz-banner");
+  function banner(name: string, sub: string, color: string) {
+    const b = need("pz-banner");
     b.style.setProperty("--zc", color);
     const orb = `<span class="pz-banner-orb" aria-hidden="true"></span>`;
     b.innerHTML = `<span class="pz-banner-row">${orb}<b>${name}</b>${orb}</span><i></i><span class="pz-banner-sub">${sub}</span>`;
@@ -1928,7 +1997,7 @@ export function openPlaza(options) {
     bannerT = setTimeout(() => b.classList.remove("on"), 2800);
   }
   socket.on("plaza-news", onNews);
-  function onNews(n) {
+  function onNews(n: PlazaNews) {
     const bot = profiles.get(n.id);
     const who = `<b>${esc(bot?.bot ? bot.name : n.name)}</b>`;
     // Scoring and finishing a lap play the Victory slot (and the skin's
@@ -1995,7 +2064,7 @@ export function openPlaza(options) {
    *  before is left in storage but not used there. */
   const zoomable = () =>
     plazaZoomable(matchMedia("(pointer: coarse)").matches, NW, NH);
-  function setZoom(f, keep = true) {
+  function setZoom(f: number, keep = true) {
     if (!zoomable()) {
       // Fishing's frame stays on top (fz), so turning a phone mid-fishing
       // keeps the fishing zoom.
@@ -2021,7 +2090,7 @@ export function openPlaza(options) {
         /* no storage */
       }
   }
-  const onWheel = (e) => {
+  const onWheel = (e: WheelEvent) => {
     e.preventDefault();
     start();
     setZoom(
@@ -2030,7 +2099,7 @@ export function openPlaza(options) {
   };
   cv.addEventListener("wheel", onWheel, { passive: false });
   /** Two fingers on the playground: pinch to zoom. */
-  const fingers = new Map();
+  const fingers = new Map<number, Pt>();
   let pinchFrom = 0,
     pinchF = 1;
   const spread = () => {
@@ -2045,7 +2114,7 @@ export function openPlaza(options) {
       pinchF = zoomF;
     }
   });
-  const pinchMove = (e) => {
+  const pinchMove = (e: PointerEvent) => {
     const f = fingers.get(e.pointerId);
     if (!f) return;
     f.x = e.clientX;
@@ -2053,7 +2122,7 @@ export function openPlaza(options) {
     if (fingers.size === 2 && pinchFrom > 20)
       setZoom(pinchF * (spread() / pinchFrom));
   };
-  const pinchEnd = (e) => {
+  const pinchEnd = (e: PointerEvent) => {
     fingers.delete(e.pointerId);
     if (fingers.size < 2) pinchFrom = 0;
   };
@@ -2062,22 +2131,29 @@ export function openPlaza(options) {
   addEventListener("pointercancel", pinchEnd, true);
 
   /* ---------- input ---------- */
-  const keys = new Set();
-  let joy = { x: 0, y: 0, id: null },
-    target = null;
-  function onKey(e) {
+  const keys = new Set<string>();
+  let joy: Joystick = { x: 0, y: 0, id: null },
+    target: Pt | null = null;
+  function onKey(e: KeyboardEvent) {
     if (!running) return;
-    if (e.target.closest && e.target.closest("input, textarea, select")) return;
+    if (
+      e.target instanceof Element &&
+      e.target.closest("input, textarea, select")
+    )
+      return;
     // A hub screen over the Plaza (your card) keeps its keys: Space presses
     // its buttons, Escape closes it.
-    if (e.target.closest && e.target.closest(".ui-panel-host")) return;
+    if (e.target instanceof Element && e.target.closest(".ui-panel-host"))
+      return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key.toLowerCase();
-    const albumOpen = !$("pz-album").hidden,
-      photoOpen = !$("pz-photo").hidden;
+    const albumOpen = !need("pz-album").hidden,
+      photoOpen = !need("pz-photo").hidden;
     // Over the album or a polaroid, Space and Enter press the focused button.
     const onButton =
-      (albumOpen || photoOpen) && e.target.closest?.("button, a[href]");
+      (albumOpen || photoOpen) &&
+      e.target instanceof Element &&
+      e.target.closest("button, a[href]");
     if (
       !onButton &&
       [
@@ -2104,12 +2180,12 @@ export function openPlaza(options) {
       showQuests(false);
       return;
     }
-    if (!$("pz-fishbook").hidden) {
+    if (!need("pz-fishbook").hidden) {
       if (k === "escape") hideFishBook();
       else if (k === "tab") {
         // Its only button: Tab stays on it, not on the HUD behind.
         e.preventDefault();
-        $("pz-fishbook").querySelector('[data-fb="close"]').focus();
+        within(need("pz-fishbook"), '[data-fb="close"]').focus();
       }
       return;
     }
@@ -2184,9 +2260,9 @@ export function openPlaza(options) {
   });
   screen.addEventListener("blur", () => keys.clear());
   function start() {
-    $("pz-start").hidden = true;
+    need("pz-start").hidden = true;
   }
-  $("pz-start").onclick = () => {
+  need("pz-start").onclick = () => {
     start();
     screen.focus({ preventScroll: true });
   };
@@ -2197,7 +2273,7 @@ export function openPlaza(options) {
    * Space on the focused button still clicks (a click with no pointer
    * press, detail 0); a pointer press has already acted on its own click.
    */
-  function onPress(el, act) {
+  function onPress(el: HTMLElement, act: () => void) {
     el.addEventListener("pointerdown", (e) => {
       if (e.button !== 0) return;
       e.preventDefault();
@@ -2207,42 +2283,43 @@ export function openPlaza(options) {
       if (e.detail === 0) act();
     });
   }
-  onPress($("pz-jump"), () => {
+  onPress(need("pz-jump"), () => {
     start();
     jump();
     screen.focus({ preventScroll: true });
   });
-  onPress($("pz-dash"), () => {
+  onPress(need("pz-dash"), () => {
     start();
     dash();
     screen.focus({ preventScroll: true });
   });
-  onPress($("pz-interact"), () => {
+  onPress(need("pz-interact"), () => {
     interact();
     screen.focus({ preventScroll: true });
   });
-  onPress($("pz-treat"), () => {
+  onPress(need("pz-treat"), () => {
     start();
     tossGift();
     screen.focus({ preventScroll: true });
   });
-  $("pz-album-btn").onclick = () => {
+  need("pz-album-btn").onclick = () => {
     start();
     void showAlbum();
   };
   // The Emote button, beside the gift box: one tap opens the wheel by the
   // button, one more sends the emote (owner, 2 Dec: it came back, since a
   // phone had no quick way to wave at the players and townsfolk nearby).
-  $("pz-emote-btn").onclick = (e) => {
+  need("pz-emote-btn").onclick = (e) => {
     start();
-    toggleWheel(undefined, e.currentTarget);
+    toggleWheel(undefined, e.currentTarget as HTMLElement);
   };
   // The Fish book opens from fishing's Book (or with B): the map's and
   // the HUD's buttons went, to keep the screens short (owner, 22 Nov).
-  $("pz-wheel").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-emote]");
+  need("pz-wheel").addEventListener("click", (e) => {
+    if (!(e.target instanceof Element)) return;
+    const b = e.target.closest<HTMLElement>("[data-emote]");
     if (b) {
-      emote(b.dataset.emote);
+      emote(b.dataset.emote as string);
       toggleWheel(false);
       screen.focus({ preventScroll: true });
     }
@@ -2254,8 +2331,8 @@ export function openPlaza(options) {
    * and inside the screen. The Chat button's quick chips send the same
    * emotes.
    */
-  function toggleWheel(on, from) {
-    const w = $("pz-wheel"),
+  function toggleWheel(on?: boolean, from?: HTMLElement) {
+    const w = need("pz-wheel"),
       show = on ?? w.hidden,
       // The wheel's radius as drawn (phones draw it smaller: plaza.css),
       // read while it is closed: its opening animation scales it.
@@ -2263,9 +2340,9 @@ export function openPlaza(options) {
       rad = (parseFloat(ws.width) / 2) * (parseFloat(ws.scale) || 1);
     w.hidden = !show;
     // The Emote button lights up while its wheel is open (plaza.css).
-    $("pz-emote-btn").setAttribute("aria-expanded", String(show));
+    need("pz-emote-btn").setAttribute("aria-expanded", String(show));
     if (!show) return;
-    const sr = $("pz").querySelector(".pz-hud").getBoundingClientRect(),
+    const sr = within(need("pz"), ".pz-hud").getBoundingClientRect(),
       // Under the header's row (the player card, the coins), above the
       // screen's bottom edge, inside its sides.
       top =
@@ -2273,7 +2350,8 @@ export function openPlaza(options) {
           .bottom ?? sr.top + 52) -
         sr.top +
         8,
-      clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      clamp = (v: number, lo: number, hi: number) =>
+        Math.max(lo, Math.min(hi, v));
     let x = sr.width / 2,
       y = sr.height / 2 - 70;
     if (from) {
@@ -2281,7 +2359,7 @@ export function openPlaza(options) {
       // room over it (desktop), else beside the row toward the screen's
       // middle (a phone's row over Dash and Jump, a tablet's column).
       const r = from.getBoundingClientRect(),
-        row = from.parentElement.getBoundingClientRect(),
+        row = (from.parentElement as HTMLElement).getBoundingClientRect(),
         rowTop = row.top - sr.top,
         across = row.width > row.height;
       if (across && rowTop - 2 * rad - 8 >= top) {
@@ -2304,10 +2382,12 @@ export function openPlaza(options) {
   layer.addEventListener(
     "pointerdown",
     (e) => {
+      if (!(e.target instanceof Element)) return;
       const t = e.target,
         quests = questsOpen && !t.closest("#pz-quests"),
-        wheel = !$("pz-wheel").hidden && !t.closest("#pz-wheel, #pz-emote-btn"),
-        card = !$("pz-card").hidden && !t.closest("#pz-card");
+        wheel =
+          !need("pz-wheel").hidden && !t.closest("#pz-wheel, #pz-emote-btn"),
+        card = !need("pz-card").hidden && !t.closest("#pz-card");
       if (quests) showQuests(false);
       if (wheel) toggleWheel(false);
       if (card) hideCard();
@@ -2318,12 +2398,12 @@ export function openPlaza(options) {
     },
     true,
   );
-  $("pz-clock").onclick = (e) => {
+  need("pz-clock").onclick = (e) => {
     e.stopPropagation();
     tod = tod > 0.3 && tod < 0.7 ? 0.86 : 0.42;
     todHold = 120;
   };
-  function toWorld(cx, cy) {
+  function toWorld(cx: number, cy: number) {
     const r = cv.getBoundingClientRect();
     const vx = ((cx - r.left) / r.width) * NW,
       vy = ((cy - r.top) / r.height) * NH;
@@ -2359,7 +2439,7 @@ export function openPlaza(options) {
     // middle of their body): it used to be whoever came to the Plaza
     // first, so a townsperson strolling by took a tap on the player next
     // to them.
-    const near = (b) => Math.hypot(b.x - w.x, b.y - b.z - 36 - w.y);
+    const near = (b: Figure) => Math.hypot(b.x - w.x, b.y - b.z - 36 - w.y);
     const who = [...others.values()]
       .filter(
         (b) =>
@@ -2403,7 +2483,7 @@ export function openPlaza(options) {
           )
         : null;
     for (const b of list) b.petRig = !near || near.has(b);
-    return list;
+    return list as (Figure & { pet: NonNullable<Figure["pet"]> })[];
   }
   /** Taps so far: a tapped pet does its species' tap moves in turn (never a spin). */
   let tapTrick = 0;
@@ -2426,8 +2506,8 @@ export function openPlaza(options) {
     walkGoal = null;
     if (clickMark?.ok) clickMark = null;
   }
-  let route = [],
-    routeEnd = null,
+  let route: Pt[] = [],
+    routeEnd: Pt | null = null,
     replannedAt = 0;
   /**
    * Where the last walk was going (its way's last point), kept once it
@@ -2439,10 +2519,10 @@ export function openPlaza(options) {
    * walk goes again, twice at most (inputDir). The keys, the stick or
    * another walk forget it.
    */
-  let walkGoal = null,
-    walkEnd = null,
+  let walkGoal: Pt | null = null,
+    walkEnd: Pt | null = null,
     walkAgain = 0;
-  function walkTo(w, click = false, again = false) {
+  function walkTo(w: Pt, click = false, again = false) {
     routeEnd = w;
     route = plazaPath(P, w);
     const end = route[route.length - 1];
@@ -2459,9 +2539,9 @@ export function openPlaza(options) {
         : { x: w.x, y: w.y, t: 0, ok: false };
   }
   /** The click marker: where a click sent you (drawn on the ground). */
-  let clickMark = null;
+  let clickMark: (Pt & { t: number; ok: boolean }) | null = null;
   const MARK_BURST = 0.45;
-  function drawClickMark(g, time) {
+  function drawClickMark(g: CanvasRenderingContext2D, time: number) {
     const m = clickMark;
     if (!m) return;
     m.t = m.t ? m.t : time;
@@ -2498,7 +2578,7 @@ export function openPlaza(options) {
       ease = 1 - (1 - k) ** 3;
     // Gold with a dark edge and a white core, so it stands out on the
     // grass, the stones and the track alike (pale blue sank into them).
-    const line = (a, w = 1) => {
+    const line = (a: number, w = 1) => {
       g.strokeStyle = `rgba(28,18,8,${0.75 * a})`;
       g.lineWidth = 8 * w;
       g.stroke();
@@ -2544,12 +2624,12 @@ export function openPlaza(options) {
     g.restore();
   }
   /** The player card: name, level, title; add friend, invite to party. */
-  let cardFor = null;
-  function showCard(b) {
+  let cardFor: PlazaProfile | null = null;
+  function showCard(b: Figure & { id: number }) {
     const p = profiles.get(b.id);
     if (!p?.accountId) return;
     cardFor = p;
-    const card = $("pz-card");
+    const card = need("pz-card");
     // Who they are: their avatar (docs/hidden-picks.md, "Avatars").
     const photo = photoIdOf(p.avatar);
     card.innerHTML = `<div class="pc-h"><img class="pc-avatar" src="${avatarSrc(p.avatar)}" alt=""><div><b>${esc(p.name)}</b><small>${p.level ? t("players.card.lv", { level: p.level }) : ""}${cardPetLine(p, !!p.level)}</small></div><button type="button" class="x" data-pc="close" aria-label="${t("plaza.card.close")}">✕</button></div>${p.title ? titleTag(p.title, p.titleColor) : ""}${cardPet(p)}${pairButtons()}<div class="pc-acts"><button type="button" data-pc="friend">${iconLabel("add-friend", t("plaza.card.addFriend"))}</button><button type="button" data-pc="party">${iconLabel("friends", t("plaza.card.invite"))}</button></div><div class="pc-acts pc-safety">${photo ? `<button type="button" data-pc="report-photo">${iconLabel("report", t("plaza.card.reportPicture"))}</button>` : ""}<button type="button" data-pc="report">${iconLabel("report", t("plaza.card.report"))}</button><button type="button" data-pc="block" class="pc-block">${iconLabel("block", t("plaza.card.block"))}</button></div>`;
@@ -2558,9 +2638,9 @@ export function openPlaza(options) {
   /** The pet that follows them (pets/pet-badge.ts), on its own row; on a
    *  phone held sideways, in one line beside their level instead (no room
    *  for the row: themes/poster/pets.css). */
-  const cardPet = (p) =>
+  const cardPet = (p: PlazaProfile) =>
     p.pet ? `<div class="pc-pet">${petBadge(p.pet, "pz-card")}</div>` : "";
-  const cardPetLine = (p, after) =>
+  const cardPetLine = (p: PlazaProfile, after: boolean) =>
     p.pet
       ? `<span class="pc-pet-line">${after ? '<span aria-hidden="true"> · </span>' : ""}${petLine(p.pet, "pz-card")}</span>`
       : "";
@@ -2569,21 +2649,21 @@ export function openPlaza(options) {
   /** A townsperson's card: who they are (their fighter, not an account)
    *  and the pair emotes, which they take (apps/server/src/plaza.ts,
    *  FOLK_SOCIAL). No friend, party, report or block: nobody plays them. */
-  function showBotCard(b) {
+  function showBotCard(b: Figure & { id: number }) {
     const p = profiles.get(b.id);
     if (!p) return;
     cardFor = p;
-    const card = $("pz-card");
+    const card = need("pz-card");
     card.innerHTML = `<div class="pc-h"><img class="pc-folk" src="${b.img?.src ?? ""}" alt=""><div><b>${esc(p.name)}</b><small>${t("plaza.card.local")}${cardPetLine(p, true)}</small></div><button type="button" class="x" data-pc="close" aria-label="${t("plaza.card.close")}">✕</button></div>${cardPet(p)}${pairButtons()}`;
     card.hidden = false;
   }
   function hideCard() {
     cardFor = null;
-    $("pz-card").hidden = true;
+    need("pz-card").hidden = true;
   }
   /** The tap that opened the card (its click is not a press on the card). */
-  let openTap = null;
-  $("pz-card").addEventListener("click", async (e) => {
+  let openTap: (Pt & { t: number }) | null = null;
+  need("pz-card").addEventListener("click", async (e) => {
     const tap = openTap;
     openTap = null;
     if (
@@ -2592,7 +2672,8 @@ export function openPlaza(options) {
       Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 16
     )
       return;
-    const b = e.target.closest("[data-pc]");
+    if (!(e.target instanceof Element)) return;
+    const b = e.target.closest<HTMLButtonElement>("[data-pc]");
     if (!b) return;
     if (b.dataset.pc === "close" || !cardFor) return hideCard();
     if (b.dataset.pc === "pair") {
@@ -2605,8 +2686,8 @@ export function openPlaza(options) {
     let close = false;
     try {
       close = !!(await options.onPlayer(
-        b.dataset.pc,
-        cardFor.accountId,
+        b.dataset.pc as Parameters<PlazaScreenOptions["onPlayer"]>[0],
+        cardFor.accountId as string,
         cardFor.name,
         cardFor.avatar,
       ));
@@ -2616,9 +2697,9 @@ export function openPlaza(options) {
     if (close) hideCard();
     screen.focus({ preventScroll: true });
   });
-  const joyEl = $("pz-joy"),
-    ring = $("pz-ring"),
-    knob = $("pz-knob");
+  const joyEl = need("pz-joy"),
+    ring = need("pz-ring"),
+    knob = need("pz-knob");
   // Joystick that can't get stuck: the origin is set before pointer capture (which some browsers refuse),
   // moves/releases are also heard at the window, and lost focus / hidden page / rotation reset it.
   joyEl.addEventListener("pointerdown", (e) => {
@@ -2639,7 +2720,7 @@ export function openPlaza(options) {
       /* window listeners below still track this finger */
     }
   });
-  const joyMove = (e) => {
+  const joyMove = (e: PointerEvent) => {
     if (joy.id == null || e.pointerId !== joy.id) return;
     const dx = (e.clientX - joy.ox) / joy.k,
       dy = (e.clientY - joy.oy) / joy.k,
@@ -2663,31 +2744,29 @@ export function openPlaza(options) {
     joy = { x: 0, y: 0, id: null };
     ring.style.display = "none";
   };
-  const joyEnd = (e) => {
+  const joyEnd = (e: PointerEvent) => {
     if (joy.id != null && e.pointerId === joy.id) joyReset();
   };
-  const onHidden = () => {
-    if (document.hidden) {
-      joyReset();
-      keys.clear();
-      // The stop goes out now: no frame runs while the page is hidden, and
-      // the server walked you on with the stick it had (into a wall, for as
-      // long as the tab was away) and jumped you there when you came back.
-      // (A computer's tab: a phone closes its connection when it leaves,
-      // background-exit.ts.) A Go walk carries on from where you stand.
-      if (!arrive && (sent.x || sent.y)) {
-        socket.emit("plaza-input", { dx: 0, dy: 0, ...stamp() });
-        sent = { x: 0, y: 0 };
-        sentAt = performance.now();
-      }
+  const stopForHidden = () => {
+    joyReset();
+    keys.clear();
+    // The stop goes out now: no frame runs while the page is hidden, and
+    // the server walked you on with the stick it had (into a wall, for as
+    // long as the tab was away) and jumped you there when you came back.
+    // (A computer's tab: a phone closes its connection when it leaves,
+    // background-exit.ts.) A Go walk carries on from where you stand.
+    if (!arrive && (sent.x || sent.y)) {
+      socket.emit("plaza-input", { dx: 0, dy: 0, ...stamp() });
+      sent = { x: 0, y: 0 };
+      sentAt = performance.now();
     }
   };
   addEventListener("pointermove", joyMove, true);
   addEventListener("pointerup", joyEnd, true);
   addEventListener("pointercancel", joyEnd, true);
-  addEventListener("blur", joyReset);
+  const stopBlur = onWindowBlur(joyReset);
   addEventListener("orientationchange", joyReset);
-  document.addEventListener("visibilitychange", onHidden);
+  const stopHidden = onHidden(stopForHidden);
 
   /* ---------- actions: predicted here, decided by the server ---------- */
   /**
@@ -2722,7 +2801,7 @@ export function openPlaza(options) {
     asked.jump = asked.dash = false;
   }
   let emoteAt = 0;
-  function emote(e) {
+  function emote(e: string) {
     const now = performance.now();
     if (now - emoteAt < 1000) return;
     emoteAt = now;
@@ -2738,7 +2817,7 @@ export function openPlaza(options) {
    * comes back from the server after the Emote button has already shown it
    * (emote()): the same bubble, still fresh, isn't started again.
    */
-  function say(accountId, text) {
+  function say(accountId: string, text: string) {
     if (accountId === options.myAccountId?.()) {
       if (P.emote === text && P.emoteT > PLAZA.emoteSeconds - 1.5) return;
       return showEmote(P, text);
@@ -2746,7 +2825,7 @@ export function openPlaza(options) {
     for (const [id, b] of others)
       if (profiles.get(id)?.accountId === accountId) return showEmote(b, text);
   }
-  function showEmote(b, e) {
+  function showEmote(b: Figure, e: string) {
     b.emote = e;
     b.emoteT = PLAZA.emoteSeconds;
     // An emote with a move plays on the fighter's parts (plaza-rig.ts),
@@ -2765,8 +2844,8 @@ export function openPlaza(options) {
   }
   /* ---------- pair emotes (asked from a player's card) ---------- */
   /** Play pair emote `pair` (PLAZA_PAIR_EMOTES) on body `b`. */
-  function startPair(b, pair) {
-    if (b.pairT > 0 && b.pairKind === pair.id) return;
+  function startPair(b: Figure, pair: PairEmote) {
+    if ((b.pairT as number) > 0 && b.pairKind === pair.id) return;
     b.pairKind = pair.id;
     b.pairT = PLAZA_PAIR.playSeconds;
     b.partner = null;
@@ -2781,67 +2860,75 @@ export function openPlaza(options) {
     );
     burst(b.x + b.face * 22, b.y, 70, pair.icon, low ? 2 : 4, null, 0.5);
   }
-  function askPair(to, kind) {
+  function askPair(to: number, kind: string | undefined) {
     const pair = PLAZA_PAIR_EMOTES.find((e) => e.id === kind);
     if (!pair) return;
-    socket.timeout(5000).emit("plaza-pair-ask", { to, kind }, (err, r) => {
-      if (err) return pzToast(t("plaza.pair.failed"));
-      if (!r?.ok) return pzToast(r?.error ?? t("plaza.pair.cantAsk"));
-      pzToast(t(`plaza.pair.asked.${pair.id}`, { name: nameOf(to) }));
-    });
+    socket
+      .timeout(5000)
+      .emit("plaza-pair-ask", { to, kind }, (err: Error | null, r?: Reply) => {
+        if (err) return pzToast(t("plaza.pair.failed"));
+        if (!r?.ok) return pzToast(r?.error ?? t("plaza.pair.cantAsk"));
+        pzToast(t(`plaza.pair.asked.${pair.id}`, { name: nameOf(to) }));
+      });
   }
   /** A request to you: a small prompt, open for its few seconds. */
-  let askFrom = null,
+  let askFrom: number | null = null,
     askTimer = 0;
   function hideAsk() {
     askFrom = null;
     clearTimeout(askTimer);
-    $("pz-ask").hidden = true;
+    need("pz-ask").hidden = true;
   }
-  const onPairAsk = (a) => {
+  const onPairAsk = (a: PlazaPairAsk) => {
     const pair = PLAZA_PAIR_EMOTES.find((e) => e.id === a?.kind);
     if (!pair || typeof a.from !== "number") return;
     const acc = profiles.get(a.from)?.accountId;
     if (acc && options.isBlocked?.(acc)) return;
     askFrom = a.from;
-    const el = $("pz-ask");
+    const el = need("pz-ask");
     el.innerHTML = `<span class="pa-emo" aria-hidden="true">${pair.icon}</span><p>${t(`plaza.pair.wants.${pair.id}`, { name: `<b>${esc(a.name)}</b>` })}</p><button type="button" data-pa="yes">${t("plaza.pair.accept")}</button><button type="button" class="x" data-pa="no" aria-label="${t("plaza.pair.noThanks")}">✕</button>`;
     el.hidden = false;
     clearTimeout(askTimer);
     askTimer = setTimeout(hideAsk, Math.max(1000, Math.min(a.ms || 0, 10_000)));
   };
-  $("pz-ask").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-pa]");
+  need("pz-ask").addEventListener("click", (e) => {
+    if (!(e.target instanceof Element)) return;
+    const b = e.target.closest<HTMLElement>("[data-pa]");
     if (!b || askFrom == null) return;
     const yes = b.dataset.pa === "yes";
     socket
       .timeout(5000)
-      .emit("plaza-pair-answer", { from: askFrom, yes }, (err, r) => {
-        if (yes && (err || !r?.ok))
-          pzToast(
-            err
-              ? t("plaza.pair.failedShort")
-              : (r?.error ?? t("plaza.pair.ended")),
-          );
-      });
+      .emit(
+        "plaza-pair-answer",
+        { from: askFrom, yes },
+        (err: Error | null, r?: Reply) => {
+          if (yes && (err || !r?.ok))
+            pzToast(
+              err
+                ? t("plaza.pair.failedShort")
+                : (r?.error ?? t("plaza.pair.ended")),
+            );
+        },
+      );
     hideAsk();
     screen.focus({ preventScroll: true });
   });
   /** Both players: face each other and play it now (others see it in the next snapshot). */
-  const onPair = (m) => {
+  const onPair = (m: PlazaPairStart) => {
     const pair = PLAZA_PAIR_EMOTES.find((e) => e.id === m?.kind);
     if (!pair) return;
-    const body = (id) => (id === meId ? P : others.get(id));
+    const body = (id: number): Figure | undefined =>
+      id === meId ? P : others.get(id);
     const a = body(m.a),
       b = body(m.b);
     if (a && b) {
       a.face = b.x >= a.x ? 1 : -1;
-      b.face = -a.face;
+      b.face = -a.face as 1 | -1;
     }
     if (a) startPair(a, pair);
     if (b) startPair(b, pair);
   };
-  const onPairNo = (m) =>
+  const onPairNo = (m: { name?: string } | undefined) =>
     pzToast(
       m?.name
         ? t("plaza.pair.later", { name: m.name })
@@ -2850,7 +2937,15 @@ export function openPlaza(options) {
   socket.on("plaza-pair-ask", onPairAsk);
   socket.on("plaza-pair", onPair);
   socket.on("plaza-pair-no", onPairNo);
-  function burst(x, y, z, glyph, n = 12, color, spd = 1) {
+  function burst(
+    x: number,
+    y: number,
+    z: number,
+    glyph: string,
+    n = 12,
+    color?: string | null,
+    spd = 1,
+  ) {
     if (reduced) n = Math.ceil(n / 3);
     for (let i = 0; i < n; i++) {
       const a = (Math.PI * 2 * i) / n + Math.random() * 0.4;
@@ -2870,7 +2965,7 @@ export function openPlaza(options) {
   }
 
   /* interactables */
-  const SPOTS = [
+  const SPOTS: Spot[] = [
     {
       id: "photo",
       x: PHOTO.x,
@@ -2945,7 +3040,7 @@ export function openPlaza(options) {
           f.color,
         );
       // The fish itself, drawn in full, for a moment over the Plaza.
-      const card = $("pz-catch");
+      const card = need("pz-catch");
       // New to the book: its first-catch coins (the server pays them).
       card.innerHTML = catchCard(f, first);
       card.hidden = false;
@@ -2997,11 +3092,11 @@ export function openPlaza(options) {
     // A lap being timed (on a phone its time takes the event chip's place:
     // plaza.css). Here, because this runs on each change of
     // a `hidden` in the layer, not per frame.
-    layer.classList.toggle("lap-timing", !$("pz-timer").hidden);
+    layer.classList.toggle("lap-timing", !need("pz-timer").hidden);
     const busy =
       fishing.active ||
       !!layer.querySelector(BUSY_OPEN) ||
-      !$("pz-timer").hidden;
+      !need("pz-timer").hidden;
     if (layer.hasAttribute(HUB_BUSY_ATTR) === busy) return;
     layer.toggleAttribute(HUB_BUSY_ATTR, busy);
     document.dispatchEvent(new Event(HUB_BUSY_EVENT));
@@ -3017,19 +3112,19 @@ export function openPlaza(options) {
     const on = fishing.active;
     syncBusy();
     layer.classList.toggle("fishing", on);
-    $("pz-fishhud").hidden = !on;
+    need("pz-fishhud").hidden = !on;
     if (!on) return;
     // A new cast puts the last catch's card away (it would hide the "!").
     if (fishing.phase === "cast") {
       clearTimeout(catchTimer);
-      $("pz-catch").hidden = true;
+      need("pz-catch").hidden = true;
     }
     const b = fishing.button(),
-      act = $("pz-fish-act");
-    $("pz-fishhud").dataset.phase = fishing.phase;
+      act = need<HTMLButtonElement>("pz-fish-act");
+    need("pz-fishhud").dataset.phase = fishing.phase;
     if (fishing.phase === "fight" && act.dataset.kind !== "fight") {
       fightView.reset();
-      const r = $("pz-fish-exit").getBoundingClientRect(),
+      const r = need("pz-fish-exit").getBoundingClientRect(),
         l = layer.getBoundingClientRect(),
         top = r.top - l.top;
       fightRoom = {
@@ -3040,25 +3135,25 @@ export function openPlaza(options) {
     }
     if (b.kind !== "fight") act.classList.remove("held");
     act.dataset.kind = b.kind;
-    act.querySelector("b").textContent = b.label;
+    within(act, "b").textContent = b.label;
     act.disabled = b.kind === "busy";
-    $("pz-fish-hint").textContent = fishing.hint();
-    $("pz-fish-hint").dataset.kind = fishing.phase;
+    need("pz-fish-hint").textContent = fishing.hint();
+    need("pz-fish-hint").dataset.kind = fishing.phase;
     const caught = Math.min(progress?.fishToday ?? 0, PLAZA_FISHING.perDay),
       today = `${caught}/${PLAZA_FISHING.perDay}`;
-    if ($("pz-fish-today").dataset.n !== today) {
-      $("pz-fish-today").dataset.n = today;
-      $("pz-fish-today").innerHTML =
+    if (need("pz-fish-today").dataset.n !== today) {
+      need("pz-fish-today").dataset.n = today;
+      need("pz-fish-today").innerHTML =
         `<b>${caught}<i>/${PLAZA_FISHING.perDay}</i></b><small>${t("plaza.fish.today")}</small>`;
     }
   }
-  onPress($("pz-fish-act"), () => {
+  onPress(need("pz-fish-act"), () => {
     if (fishing.phase !== "fight") fishing.act();
   });
   // In a fight the button is held: down reels, up (or the finger sliding
   // off, or the page losing it) gives line.
   {
-    const act = $("pz-fish-act");
+    const act = need<HTMLButtonElement>("pz-fish-act");
     act.addEventListener("pointerdown", (e) => {
       if (fishing.phase !== "fight" || e.button !== 0) return;
       act.setPointerCapture?.(e.pointerId);
@@ -3073,15 +3168,16 @@ export function openPlaza(options) {
       act.addEventListener(ev, up);
     act.addEventListener("contextmenu", (e) => e.preventDefault());
   }
-  $("pz-fish-exit").onclick = exitFishing;
-  $("pz-fish-book2").onclick = () => showFishBook();
-  const onFish = (note) => fishing.onNote(note);
+  need("pz-fish-exit").onclick = exitFishing;
+  need("pz-fish-book2").onclick = () => showFishBook();
+  const onFish = (note: Parameters<typeof fishing.onNote>[0]) =>
+    fishing.onNote(note);
   socket.on("plaza-fish", onFish);
   function renderFishBook() {
     const b = fishBook(progress?.fishBook);
-    $("pz-fishbook-count").textContent = `${b.caught} / ${b.total}`;
-    setInner($("pz-fishbook-list"), b.html);
-    $("pz-fishbook-note").textContent = t(
+    need("pz-fishbook-count").textContent = `${b.caught} / ${b.total}`;
+    setInner(need("pz-fishbook-list"), b.html);
+    need("pz-fishbook-note").textContent = t(
       progress?.fishTitle ? "plaza.fish.noteEarned" : "plaza.fish.noteGoal",
       {
         title: fishTitle(),
@@ -3094,39 +3190,39 @@ export function openPlaza(options) {
   function showFishBook() {
     toggleWheel(false);
     hideCard();
-    $("pz-fishbook").hidden = false;
+    need("pz-fishbook").hidden = false;
     renderFishBook();
-    $("pz-fishbook").querySelector('[data-fb="close"]').focus();
+    within(need("pz-fishbook"), '[data-fb="close"]').focus();
   }
   function hideFishBook() {
-    $("pz-fishbook").hidden = true;
+    need("pz-fishbook").hidden = true;
     screen.focus({ preventScroll: true });
   }
-  $("pz-fishbook").querySelector('[data-fb="close"]').onclick = hideFishBook;
+  within(need("pz-fishbook"), '[data-fb="close"]').onclick = hideFishBook;
 
   /* ---------- the Plaza map (plaza-map.ts): every place, and Go ---------- */
-  let mapPic = null,
+  let mapPic: ReturnType<typeof paintPlazaMap> | null = null,
     mapDotsAt = 0;
-  const mapOpen = () => !$("pz-map").hidden;
+  const mapOpen = () => !need("pz-map").hidden;
   /** Today's unfinished quests done at a place. */
-  const questsAt = (place) =>
+  const questsAt = (place: (typeof PLAZA_PLACES)[number]) =>
     PLAZA_QUESTS.filter(
       (x) => place.quests.includes(x.id) && !progress?.quests?.[x.id]?.done,
     );
   function renderMap() {
     if (!mapPic) mapPic = paintPlazaMap(bg, GM, 900);
-    const cvm = $("pz-map-cv");
+    const cvm = need<HTMLCanvasElement>("pz-map-cv");
     if (cvm.width !== mapPic.width) {
       cvm.width = mapPic.width;
       cvm.height = mapPic.height;
-      cvm.getContext("2d").drawImage(mapPic, 0, 0);
+      canvas2d(cvm, "the Plaza map").drawImage(mapPic, 0, 0);
     }
     setInner(
-      $("pz-map-pins"),
+      need("pz-map-pins"),
       mapPinsHtml(PLAZA_PLACES, I, (p) => questsAt(p).length > 0),
     );
     setInner(
-      $("pz-map-list"),
+      need("pz-map-list"),
       PLAZA_PLACES.map((p) => {
         const q = questsAt(p)[0];
         const line = q
@@ -3140,28 +3236,28 @@ export function openPlaza(options) {
   /** You and the other players on the map (every quarter second while open). */
   function renderMapDots() {
     mapDotsAt = performance.now();
-    const dot = (b, cls) => {
+    const dot = (b: Pt, cls: string) => {
       const { fx, fy } = mapFrac(b.x, b.y);
       return `<i class="${cls}" style="left:${(fx * 100).toFixed(2)}%;top:${(fy * 100).toFixed(2)}%"></i>`;
     };
     let html = "";
     for (const b of others.values()) if (!b.bot) html += dot(b, "pl");
-    $("pz-map-dots").innerHTML = html + dot(P, "me");
+    need("pz-map-dots").innerHTML = html + dot(P, "me");
   }
   function showMap() {
     toggleWheel(false);
     hideCard();
     standStill();
-    $("pz-map").hidden = false;
+    need("pz-map").hidden = false;
     renderMap();
-    $("pz-map").querySelector('[data-map="close"]').focus();
+    within(need("pz-map"), '[data-map="close"]').focus();
   }
   function hideMap() {
-    $("pz-map").hidden = true;
+    need("pz-map").hidden = true;
     screen.focus({ preventScroll: true });
   }
   /** Walk to a place on the map (round whatever is in the way). */
-  function goToPlace(id) {
+  function goToPlace(id: string | undefined) {
     const p = PLAZA_PLACES.find((x) => x.id === id);
     if (!p) return;
     start();
@@ -3170,16 +3266,17 @@ export function openPlaza(options) {
     walkTo({ x: p.x, y: p.y }, true);
     pzToast(t("plaza.map.walking", { place: placeName(p) }));
   }
-  $("pz-map").querySelector('[data-map="close"]').onclick = hideMap;
-  $("pz-map").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-place]");
+  within(need("pz-map"), '[data-map="close"]').onclick = hideMap;
+  need("pz-map").addEventListener("click", (e) => {
+    if (!(e.target instanceof Element)) return;
+    const b = e.target.closest<HTMLElement>("[data-place]");
     if (b) goToPlace(b.dataset.place);
   });
-  $("pz-map-btn").onclick = () => {
+  need("pz-map-btn").onclick = () => {
     start();
     showMap();
   };
-  let near = null;
+  let near: Spot | null = null;
   function interact() {
     if (near) near.act();
   }
@@ -3187,10 +3284,10 @@ export function openPlaza(options) {
      orbs are for everyone else nearby (plaza-gifts.ts) */
   let giftsLeft = 0,
     giftBusy = false;
-  function setGifts(n) {
+  function setGifts(n: number) {
     giftsLeft = Math.max(0, n | 0);
-    $("pz-treats").textContent = giftsLeft > 99 ? "99+" : String(giftsLeft);
-    $("pz-treat").classList.toggle("empty", giftsLeft < 1);
+    need("pz-treats").textContent = giftsLeft > 99 ? "99+" : String(giftsLeft);
+    need("pz-treat").classList.toggle("empty", giftsLeft < 1);
     if (giftsLeft > 0) giftHint();
   }
   /** Once per device, with boxes to toss: what they are for (How to play,
@@ -3219,21 +3316,27 @@ export function openPlaza(options) {
     if (giftBusy) return;
     if (giftsLeft < 1) return pzToast(t("plaza.gift.none"));
     giftBusy = true;
-    socket.timeout(5000).emit("plaza-gift", {}, (err, r) => {
-      giftBusy = false;
-      if (err) return pzToast(t("plaza.gift.failed"));
-      if (typeof r?.gifts === "number") setGifts(r.gifts);
-      if (!r?.ok) return pzToast(r?.error ?? t("plaza.gift.cant"));
-      pzToast(
-        t(
-          r.rainbow
-            ? "plaza.gift.rainbow"
-            : r.golden
-              ? "plaza.gift.golden"
-              : "plaza.gift.tossed",
-        ),
+    socket
+      .timeout(5000)
+      .emit(
+        "plaza-gift",
+        {},
+        (err: Error | null, r?: Reply & { gifts?: number }) => {
+          giftBusy = false;
+          if (err) return pzToast(t("plaza.gift.failed"));
+          if (typeof r?.gifts === "number") setGifts(r.gifts);
+          if (!r?.ok) return pzToast(r?.error ?? t("plaza.gift.cant"));
+          pzToast(
+            t(
+              r.rainbow
+                ? "plaza.gift.rainbow"
+                : r.golden
+                  ? "plaza.gift.golden"
+                  : "plaza.gift.tossed",
+            ),
+          );
+        },
       );
-    });
   }
   const gifts = new PlazaGifts({
     fx: FX,
@@ -3277,24 +3380,24 @@ export function openPlaza(options) {
       if (!toastedGifts.has(gift)) {
         toastedGifts.add(gift);
         if (toastedGifts.size > 20)
-          toastedGifts.delete(toastedGifts.values().next().value);
+          toastedGifts.delete(toastedGifts.values().next().value as number);
         pzToast(t("plaza.gift.caught", { name: nameOf(who) }));
       }
     },
   });
-  const toastedGifts = new Set();
-  const onGift = (g) => gifts.add(g);
-  const onGiftList = (list) => {
+  const toastedGifts = new Set<number>();
+  const onGift = (g: PlazaGift) => gifts.add(g);
+  const onGiftList = (list: unknown) => {
     if (Array.isArray(list)) for (const g of list) gifts.add(g);
   };
-  const onGiftGone = (list) => gifts.gone(list);
+  const onGiftGone = (list: PlazaGiftGone) => gifts.gone(list);
   socket.on("plaza-gift", onGift);
   socket.on("plaza-gifts", onGiftList);
   socket.on("plaza-gift-gone", onGiftGone);
   // The LED wall's play of the day (migration 20261202160000): sent as you
   // arrive and whenever it changes; null takes it down.
-  let potd = null;
-  const onPotd = (p) => {
+  let potd: PlayOfDay | null = null;
+  const onPotd = (p: unknown) => {
     const r = playOfDaySchema.safeParse(p);
     potd = r.success ? r.data : null;
   };
@@ -3304,26 +3407,28 @@ export function openPlaza(options) {
     if (P.boost > 0) return pzToast(t("plaza.boba.active"));
     if (bobaBusy) return;
     bobaBusy = true;
-    socket.timeout(5000).emit("plaza-act", { spot: "cafe" }, (err, r) => {
-      bobaBusy = false;
-      if (err) return pzToast(t("plaza.boba.failed"));
-      if (!r?.ok) return pzToast(r?.error ?? t("plaza.boba.closed"));
-      // The server's cup is a network trip older than this answer, in your
-      // own timeline (net.lag): yours runs out when its does. Counted from
-      // now, you ran on at Boba speed that much longer than the server's
-      // copy of you, and it drew you back when the drink ended.
-      C.boost = P.boost = Math.max(
-        0,
-        PLAZA.boba.seconds - (net.lag ?? 0) / 1000,
-      );
-      burst(P.x, P.y, 60, "⚡", 10, "#ffd84a");
-      pzToast(t("plaza.boba.done", { s: PLAZA.boba.seconds }));
-    });
+    socket
+      .timeout(5000)
+      .emit("plaza-act", { spot: "cafe" }, (err: Error | null, r?: Reply) => {
+        bobaBusy = false;
+        if (err) return pzToast(t("plaza.boba.failed"));
+        if (!r?.ok) return pzToast(r?.error ?? t("plaza.boba.closed"));
+        // The server's cup is a network trip older than this answer, in your
+        // own timeline (net.lag): yours runs out when its does. Counted from
+        // now, you ran on at Boba speed that much longer than the server's
+        // copy of you, and it drew you back when the drink ended.
+        C.boost = P.boost = Math.max(
+          0,
+          PLAZA.boba.seconds - (net.lag ?? 0) / 1000,
+        );
+        burst(P.x, P.y, 60, "⚡", 10, "#ffd84a");
+        pzToast(t("plaza.boba.done", { s: PLAZA.boba.seconds }));
+      });
   }
 
   /* photo mode */
   /** The polaroid on screen: its canvas and words, for Save to album. */
-  let shot = null;
+  let shot: AlbumShot | null = null;
   /** Stop walking on the server too (the scene pauses behind the polaroid). */
   function standStill() {
     keys.clear();
@@ -3341,14 +3446,14 @@ export function openPlaza(options) {
     standStill();
     const fl = document.createElement("div");
     fl.className = "flash";
-    $("pz").append(fl);
+    need("pz").append(fl);
     setTimeout(() => fl.remove(), 600);
     const o = document.createElement("canvas"),
       w = 640,
       h = 420;
     o.width = w;
     o.height = h;
-    const g = o.getContext("2d"),
+    const g = canvas2d(o, "a Plaza photo"),
       z = 1.15;
     g.translate(w / 2, h / 2);
     g.scale(z, z);
@@ -3376,47 +3481,54 @@ export function openPlaza(options) {
     const mine = { canvas: o, caption, place, at };
     setTimeout(() => {
       shot = mine;
-      const box = $("pz-photo");
+      const box = need("pz-photo");
       box.hidden = false;
       box.innerHTML = `<div class="polaroid"><div class="print"><img src="${url}" alt="${t("plaza.photo.alt")}"><p title="${esc(caption)}">${esc(caption)}</p><small>${esc(place)}</small></div><div class="acts"><button type="button" class="pz-main" data-ph="album">${iconLabel("save", t("plaza.photo.save"))}</button><a data-ph="keep" href="${url}" download="${pictureName(at)}">${t("plaza.photo.keep")}</a><button type="button" data-ph="close">${iconLabel("cancel", t("plaza.photo.close"))}</button></div></div>`;
-      box.querySelector('[data-ph="album"]').onclick = (e) =>
-        keepInAlbum(mine, e.currentTarget);
-      box.querySelector('[data-ph="keep"]').onclick = () =>
+      within(box, '[data-ph="album"]').onclick = (e) =>
+        keepInAlbum(mine, e.currentTarget as HTMLButtonElement);
+      within(box, '[data-ph="keep"]').onclick = () =>
         setTimeout(closePhoto, 100);
-      box.querySelector('[data-ph="close"]').onclick = closePhoto;
+      within(box, '[data-ph="close"]').onclick = closePhoto;
     }, 160);
   }
   /** A tap on an overlay's dimmed background (pressed and let go there, not
    * a drag out of its card) calls `back`. */
-  function onBackdrop(el, isBackdrop, back) {
+  function onBackdrop(
+    el: HTMLElement,
+    isBackdrop: (t: Element) => boolean,
+    back: () => void,
+  ) {
     let pressed = false;
-    el.addEventListener("pointerdown", (e) => (pressed = isBackdrop(e.target)));
+    el.addEventListener(
+      "pointerdown",
+      (e) => (pressed = isBackdrop(e.target as Element)),
+    );
     el.addEventListener("click", (e) => {
       const was = pressed;
       pressed = false;
-      if (was && isBackdrop(e.target)) back();
+      if (was && isBackdrop(e.target as Element)) back();
     });
   }
   function closePhoto() {
     shot = null;
-    $("pz-photo").hidden = true;
+    need("pz-photo").hidden = true;
     screen.focus({ preventScroll: true });
   }
   // A tap on the dimmed background around the polaroid puts it away.
-  onBackdrop($("pz-photo"), (t) => t.id === "pz-photo", closePhoto);
-  onBackdrop($("pz-fishbook"), (t) => t.id === "pz-fishbook", hideFishBook);
-  onBackdrop($("pz-map"), (t) => t.id === "pz-map", hideMap);
+  onBackdrop(need("pz-photo"), (t) => t.id === "pz-photo", closePhoto);
+  onBackdrop(need("pz-fishbook"), (t) => t.id === "pz-fishbook", hideFishBook);
+  onBackdrop(need("pz-map"), (t) => t.id === "pz-map", hideMap);
 
   /* the photo album: on this device only (plaza-album.ts, PLAN.md) */
   const album = openAlbum();
-  let albumPhotos = [],
+  let albumPhotos: AlbumPhoto[] = [],
     albumState = "loading",
     albumLoad = 0,
-    viewing = null,
+    viewing: { photo: AlbumPhoto; url: string } | null = null,
     sureT = 0;
   /** Object URLs of the grid's thumbnails, by photo id. */
-  const thumbUrls = new Map();
-  async function keepInAlbum(mine, btn) {
+  const thumbUrls = new Map<number, string>();
+  async function keepInAlbum(mine: AlbumShot, btn: HTMLButtonElement) {
     if (btn.disabled) return;
     btn.disabled = true;
     btn.textContent = t("plaza.photo.saving");
@@ -3444,12 +3556,12 @@ export function openPlaza(options) {
   async function showAlbum() {
     toggleWheel(false);
     hideCard();
-    const box = $("pz-album");
+    const box = need("pz-album");
     box.hidden = false;
     closeShot();
     albumState = "loading";
     renderAlbum();
-    $("pz-album").querySelector('[data-al="close"]').focus();
+    within(need("pz-album"), '[data-al="close"]').focus();
     const token = ++albumLoad;
     try {
       const list = await album.list();
@@ -3466,19 +3578,19 @@ export function openPlaza(options) {
   function hideAlbum() {
     albumLoad++;
     closeShot();
-    $("pz-album").hidden = true;
+    need("pz-album").hidden = true;
     for (const url of thumbUrls.values()) URL.revokeObjectURL(url);
     thumbUrls.clear();
     albumPhotos = [];
     screen.focus({ preventScroll: true });
   }
   /** Tab goes round the album's buttons, not to the HUD behind it. */
-  function keepTabInAlbum(e) {
-    const all = [...$("pz-album").querySelectorAll("button, a[href]")].filter(
-      (el) => el.offsetParent !== null && !el.disabled,
-    );
+  function keepTabInAlbum(e: KeyboardEvent) {
+    const all = Array.from(
+      need("pz-album").querySelectorAll<HTMLButtonElement>("button, a[href]"),
+    ).filter((el) => el.offsetParent !== null && !el.disabled);
     if (!all.length) return;
-    const i = all.indexOf(document.activeElement),
+    const i = all.indexOf(document.activeElement as HTMLButtonElement),
       last = all.length - 1;
     if (i === -1 || (e.shiftKey ? i === 0 : i === last)) {
       e.preventDefault();
@@ -3490,12 +3602,14 @@ export function openPlaza(options) {
     if (viewing) {
       const id = viewing.photo.id;
       closeShot();
-      $("pz-album-grid").querySelector(`[data-id="${id}"]`)?.focus();
+      need("pz-album-grid")
+        .querySelector<HTMLElement>(`[data-id="${id}"]`)
+        ?.focus();
     } else hideAlbum();
   }
   function renderAlbum() {
     const n = albumPhotos.length;
-    $("pz-album-count").textContent = `${n} / ${ALBUM_LIMIT}`;
+    need("pz-album-count").textContent = `${n} / ${ALBUM_LIMIT}`;
     // Thumbnails: keep the URLs of photos still here, let go of the rest.
     const keep = new Set(albumPhotos.map((p) => p.id));
     for (const [id, url] of thumbUrls)
@@ -3518,30 +3632,30 @@ export function openPlaza(options) {
       html += `<div class="pz-album-empty" role="status">${I("camera")}<b>${t("plaza.album.emptyTitle")}</b><span>${t("plaza.album.emptyText")}</span></div>`;
     else if (albumState === "error")
       html += `<div class="pz-album-empty" role="status">${I("camera")}<b>${t("plaza.album.errorTitle")}</b><span>${t("plaza.album.errorText")}</span></div>`;
-    $("pz-album-grid").innerHTML = html;
+    need("pz-album-grid").innerHTML = html;
   }
-  function openShot(id) {
+  function openShot(id: number) {
     const photo = albumPhotos.find((p) => p.id === id);
     if (!photo) return;
     closeShot();
     const url = URL.createObjectURL(photo.image);
     viewing = { photo, url };
-    const view = $("pz-album-view");
+    const view = need("pz-album-view");
     view.innerHTML = `<div class="polaroid"><div class="print"><img src="${url}" alt="${esc(photo.caption)}"><p title="${esc(photo.caption)}">${esc(photo.caption)}</p><small>${esc(photo.place)} · ${photoDay(photo.at)}</small></div><div class="acts"><a class="pz-main" data-al="save" href="${url}" download="${pictureName(photo.at)}">${t("plaza.photo.keep")}</a><button type="button" class="pz-delete" data-al="delete">${t("plaza.album.delete")}</button><button type="button" data-al="back">${t("plaza.album.back")}</button></div></div>`;
-    $("pz-album-panel").hidden = true;
+    need("pz-album-panel").hidden = true;
     view.hidden = false;
-    view.querySelector('[data-al="back"]').focus();
+    within(view, '[data-al="back"]').focus();
   }
   function closeShot() {
     clearTimeout(sureT);
     if (viewing) URL.revokeObjectURL(viewing.url);
     viewing = null;
-    const view = $("pz-album-view");
+    const view = need("pz-album-view");
     view.hidden = true;
     view.innerHTML = "";
-    $("pz-album-panel").hidden = false;
+    need("pz-album-panel").hidden = false;
   }
-  async function deleteShot(btn) {
+  async function deleteShot(btn: HTMLButtonElement) {
     if (!viewing || btn.disabled) return;
     // First press asks; a second within 3 s deletes.
     if (btn.dataset.sure !== "1") {
@@ -3565,23 +3679,24 @@ export function openPlaza(options) {
     }
     // The grid and the count change in place (the count is read out), so no
     // toast covers the album.
-    if ($("pz-album").hidden) return;
+    if (need("pz-album").hidden) return;
     albumPhotos = albumPhotos.filter((p) => p.id !== id);
     if (viewing?.photo.id === id) {
       closeShot();
-      $("pz-album").querySelector('[data-al="close"]').focus();
+      within(need("pz-album"), '[data-al="close"]').focus();
     }
     renderAlbum();
   }
   // A tap on the dimmed background, outside the album or the photo, goes
   // back: from a photo to the grid, from the grid out of the album.
   onBackdrop(
-    $("pz-album"),
+    need("pz-album"),
     (t) => t.id === "pz-album" || t.id === "pz-album-view",
     albumBack,
   );
-  $("pz-album").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-al], [data-id]");
+  need("pz-album").addEventListener("click", (e) => {
+    if (!(e.target instanceof Element)) return;
+    const b = e.target.closest<HTMLButtonElement>("[data-al], [data-id]");
     if (!b) return;
     if (b.dataset.id) return openShot(Number(b.dataset.id));
     const act = b.dataset.al;
@@ -3679,7 +3794,7 @@ export function openPlaza(options) {
       !y &&
       target &&
       routeEnd &&
-      P.stuckT > 0.5 &&
+      (P.stuckT as number) > 0.5 &&
       performance.now() - replannedAt > 1000
     )
       walkTo(routeEnd);
@@ -3699,7 +3814,7 @@ export function openPlaza(options) {
         !route.length &&
         d >= 0.5 &&
         d <= (speed * ARRIVE_MS) / 1000 &&
-        P.stuckT <= 0.12 &&
+        (P.stuckT as number) <= 0.12 &&
         C.dash <= 0
       ) {
         approach = { d };
@@ -3746,7 +3861,7 @@ export function openPlaza(options) {
         steerK = k;
         x = (dx / d) * k;
         y = (dy / d) * k;
-        if (P.stuckT > 0.12) {
+        if ((P.stuckT as number) > 0.12) {
           const c = Math.cos(1.2),
             s = Math.sin(1.2);
           [x, y] = [x * c - y * s, x * s + y * c];
@@ -3762,7 +3877,7 @@ export function openPlaza(options) {
   let sent = { x: 0, y: 0 },
     sentAt = 0;
   /** Returns whether `dir` is the stick in effect (sent now or before). */
-  function sendInput(dir, now) {
+  function sendInput(dir: Pt, now: number) {
     const x = Math.round(dir.x * 100) / 100,
       y = Math.round(dir.y * 100) / 100,
       changed = x !== sent.x || y !== sent.y;
@@ -3791,13 +3906,13 @@ export function openPlaza(options) {
 
   /** Set markup only when it changed, and then only the part that did
    *  (no relayout every frame; ui/patch.ts). */
-  const setHtml = (el, html) => setInner(el, html);
-  const setClass = (el, cls) => {
+  const setHtml = (el: HTMLElement, html: string) => setInner(el, html);
+  const setClass = (el: Element, cls: string) => {
     if (el.className !== cls) el.className = cls;
   };
   /* ---------- the server's view ---------- */
   socket.on("plaza-profiles", onProfiles);
-  function onProfiles(list) {
+  function onProfiles(list: PlazaProfile[]) {
     for (const p of list) {
       // Townsfolk and pitch bots are named for their role: in your language.
       if (p.bot) p.name = folkName(p.name);
@@ -3837,7 +3952,7 @@ export function openPlaza(options) {
   let stateAt = 0,
     /** …and when one last had you in it (tests). */
     stateMeAt = 0;
-  function onState(s) {
+  function onState(s: PlazaState) {
     stateAt = performance.now();
     meId = s.me;
     {
@@ -3875,7 +3990,15 @@ export function openPlaza(options) {
     lapState = s.lap ?? null;
     if (s.ball && s.ball.length >= 7) {
       // Velocity and the post-goal wait too: run it in your timeline.
-      const [x, y, z, vx, vy, vz, lock] = s.ball;
+      const [x, y, z, vx, vy, vz, lock] = s.ball as [
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+      ];
       const srvBall = { x, y, z, vx, vy, vz, lock };
       if (!net.ball) net.ball = new BallPrediction(srvBall);
       net.ball.server(srvBall, net.lag, performance.now());
@@ -3969,13 +4092,13 @@ export function openPlaza(options) {
         net.tracks.delete(id);
       }
   }
-  let lapState = null,
-    lapShown = null,
+  let lapState: PlazaState["lap"] | null = null,
+    lapShown: { t: number; until: number } | null = null,
     /** The lap (its start time) you ran off the lane in: gone from the
      * screen at once, before the server's word arrives a trip later. */
-    lapLeft = null;
+    lapLeft: number | null = null;
   function updateRun() {
-    const el = $("pz-timer"),
+    const el = need("pz-timer"),
       best = bestLap();
     if (lapShown && performance.now() < lapShown.until) {
       el.hidden = false;
@@ -3997,8 +4120,13 @@ export function openPlaza(options) {
     const run =
       lapState.length >= 4 && progress?.quests && !progress.quests.lap?.done
         ? {
-            lap: lapState[3],
-            t: Math.max(0, (serverNow() - lapState[2]) / 1000),
+            lap: (lapState as [number, number, number, number])[3],
+            t: Math.max(
+              0,
+              (serverNow() -
+                (lapState as [number, number, number, number])[2]) /
+                1000,
+            ),
           }
         : null;
     const over = !!run && run.t * 1000 >= PLAZA_LAP_RUN.ms;
@@ -4012,7 +4140,7 @@ export function openPlaza(options) {
   }
   function updateRunway() {
     const on = inRunway(P),
-      rc = $("pz-runcard");
+      rc = need("pz-runcard");
     if (on !== runwayOn) {
       runwayOn = on;
       if (on) {
@@ -4024,11 +4152,11 @@ export function openPlaza(options) {
     }
     if (on) {
       const c = $("pz-claps");
-      if (c && c.textContent !== String(claps)) c.textContent = claps;
+      if (c && c.textContent !== String(claps)) c.textContent = String(claps);
     }
   }
   function updateEvent() {
-    const el = $("pz-event"),
+    const el = need("pz-event"),
       s = orbShower(serverNow()),
       now = serverNow();
     if (!s.on) {
@@ -4088,12 +4216,12 @@ export function openPlaza(options) {
    */
   /** A soft disc of one colour for the night's glows, made once. */
   const GLOW_DISCS = new Map();
-  function glowDisc(c) {
+  function glowDisc(c: string) {
     let d = GLOW_DISCS.get(c);
     if (!d) {
       d = document.createElement("canvas");
       d.width = d.height = 64;
-      const q = d.getContext("2d"),
+      const q = canvas2d(d, "a glow disc"),
         gr = q.createRadialGradient(32, 32, 0, 32, 32, 32);
       gr.addColorStop(0, `rgba(${c},1)`);
       gr.addColorStop(1, `rgba(${c},0)`);
@@ -4103,10 +4231,17 @@ export function openPlaza(options) {
     }
     return d;
   }
-  function drawNightMap(g, n, vx0, vy0, vx1, vy1) {
+  function drawNightMap(
+    g: CanvasRenderingContext2D,
+    n: number,
+    vx0: number,
+    vy0: number,
+    vx1: number,
+    vy1: number,
+  ) {
     nightLight.begin(g, [255 - 150 * n, 255 - 132 * n, 255 - 62 * n]);
     nightLight.follow(g);
-    const L = (x, y, r, k, flat) => {
+    const L = (x: number, y: number, r: number, k: number, flat: number) => {
       if (x + r < vx0 || x - r > vx1 || y + r < vy0 || y - r > vy1) return;
       nightLight.light(x, y, r, k * n, flat);
     };
@@ -4125,13 +4260,13 @@ export function openPlaza(options) {
     for (const o of ev.orbs) L(o.x, o.y - 10, 90, 0.5, 0.8);
     nightLight.end(g);
   }
-  function drawLamp(g, l) {
+  function drawLamp(g: CanvasRenderingContext2D, l: (typeof LAMPS)[number]) {
     GFX.shadow(g, l.x + 6, l.y + 2, 18, 6);
     GFX.blit(g, GFX.lamp(), l.x, l.y + 4, PLAZA_SCALE.lamp);
   }
   /** A lamp's head above its foot (the lamp sprite, scaled). */
   const LAMP_HEAD = 78 * PLAZA_SCALE.lamp;
-  function drawFountain(g, time) {
+  function drawFountain(g: CanvasRenderingContext2D, time: number) {
     // The stonework is baked (plaza-fountain-art.ts); the water, the jet
     // and the gem move round it (plaza-fountain-water.ts). As big as bodies
     // keep clear of (PLAZA_FOUNTAIN, PLAZA_OBSTACLES).
@@ -4151,7 +4286,7 @@ export function openPlaza(options) {
   const ledPic = ledWords(LED.x1 - LED.x0, LED.y1 - LED.y0);
   /** What the wall shows: "star", "best" (the play of the day) or "idle". */
   let ledShown = "idle";
-  function drawLED(g, time) {
+  function drawLED(g: CanvasRenderingContext2D, time: number) {
     const { x0, x1, y0, y1 } = LED,
       w = x1 - x0,
       h = y1 - y0;
@@ -4185,7 +4320,7 @@ export function openPlaza(options) {
     const bestSpr = best ? imageFor(best.character, null).sprite : null;
     const words =
       star && spr
-        ? `star|${star.name}|${starSkin(star)}|${star.me ? claps : ""}|${ICON_IMG("heart").complete}`
+        ? `star|${star.name}|${starSkin(star)}|${star.me ? claps : ""}|${(ICON_IMG("heart") as HTMLImageElement).complete}`
         : best
           ? `best|${best.name}|${best.character}|${best.kos}|${best.mode}|${best.span}|${bestSpr ? bestSpr.width : 0}`
           : `idle|${ev.on}`;
@@ -4258,7 +4393,8 @@ export function openPlaza(options) {
           if (star.me) {
             const sw = q.measureText(starSkin(star)).width,
               hi = ICON_IMG("heart");
-            if (hi.complete) q.drawImage(hi, h + 46 + sw, 101, 22, 22);
+            if ((hi as HTMLImageElement).complete)
+              q.drawImage(hi as HTMLImageElement, h + 46 + sw, 101, 22, 22);
             q.fillText(String(claps), h + 72 + sw, 118);
           }
         } else {
@@ -4306,7 +4442,11 @@ export function openPlaza(options) {
    * its near one, the crossbar passing in front of or behind them.
    */
   const GOAL_SLICES = 6;
-  function goalDrawables(g, x, left) {
+  function goalDrawables(
+    g: CanvasRenderingContext2D,
+    x: number,
+    left: boolean,
+  ) {
     const y0 = PITCH.gy0,
       y1 = PITCH.gy1,
       d = left ? -46 : 46,
@@ -4368,7 +4508,7 @@ export function openPlaza(options) {
           [6, "#b9c2cc", 0.8],
           [4.6, "#ffffff", 0],
           [1.4, "#ffffff", -1.4],
-        ]) {
+        ] as const) {
           g.strokeStyle = c;
           g.lineWidth = w;
           g.beginPath();
@@ -4396,7 +4536,13 @@ export function openPlaza(options) {
   }
   /** A corner flag: a white pole and a pennant in the side's colour,
    * rippling in the breeze (a still pennant on Low graphics). */
-  function drawCornerFlag(g, x, y, i, time) {
+  function drawCornerFlag(
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    i: number,
+    time: number,
+  ) {
     GFX.shadow(g, x + 2, y + 1, 6, 2);
     g.fillStyle = "#f6f6f6";
     g.fillRect(x - 1.5, y - 44, 3, 44);
@@ -4420,14 +4566,16 @@ export function openPlaza(options) {
     g.fill();
   }
   /** Dragonflies over the pond: they hover, then dart to a new spot. */
-  const DRAGONFLIES = [0, 1, 2].map((i) => ({
-    x: POND.x - 80 + i * 70,
-    y: POND.y - 30 + i * 18,
-    tx: POND.x,
-    ty: POND.y,
-    wait: i * 0.7,
-    c: ["#4fd0ff", "#ff7fb8", "#8fe36a"][i],
-  }));
+  const DRAGONFLIES = [0, 1, 2].map(
+    (i): Pt & { tx: number; ty: number; wait: number; c: string } => ({
+      x: POND.x - 80 + i * 70,
+      y: POND.y - 30 + i * 18,
+      tx: POND.x,
+      ty: POND.y,
+      wait: i * 0.7,
+      c: ["#4fd0ff", "#ff7fb8", "#8fe36a"][i],
+    }),
+  );
   let dragonT = 0;
   /**
    * Petals drifting down from the cherry trees and leaves from the autumn
@@ -4435,7 +4583,14 @@ export function openPlaza(options) {
    * swaying as they fall and fading as they land.
    */
   const SHEDDERS = TREES.filter((t) => t.k === "cherry" || t.k === "autumn");
-  function drawFalling(g, time, vx0, vy0, vx1, vy1) {
+  function drawFalling(
+    g: CanvasRenderingContext2D,
+    time: number,
+    vx0: number,
+    vy0: number,
+    vx1: number,
+    vy1: number,
+  ) {
     for (const t of SHEDDERS) {
       if (
         t.x + 160 < vx0 ||
@@ -4472,7 +4627,7 @@ export function openPlaza(options) {
     }
     g.globalAlpha = 1;
   }
-  function drawDragonflies(g, time) {
+  function drawDragonflies(g: CanvasRenderingContext2D, time: number) {
     const dt = Math.min(0.05, Math.max(0, time - dragonT));
     dragonT = time;
     for (const d of DRAGONFLIES) {
@@ -4497,12 +4652,21 @@ export function openPlaza(options) {
   }
   /** How each kind of PLAZA_DECOR is drawn: its picture, footprint half
    * width, height, and ground shadow (none for reeds and pots). */
-  const DECOR_ART = {
+  const DECOR_ART: Record<
+    string,
+    {
+      spr: (seed: number) => Sprite;
+      foot: number;
+      h: number;
+      shadow?: number[];
+      sw?: number;
+    }
+  > = {
     rodrack: { spr: () => GFX.rodRack(), foot: 26, h: 90, shadow: [26, 5] },
     bucket: { spr: () => GFX.bucket(), foot: 14, h: 50, shadow: [14, 5] },
     tackle: { spr: () => GFX.tackleBox(), foot: 14, h: 50, shadow: [14, 5] },
     rowboat: { spr: () => GFX.rowboat(), foot: 56, h: 50, shadow: [58, 9] },
-    reeds: { spr: (seed) => GFX.reeds(seed), foot: 14, h: 70 },
+    reeds: { spr: (seed: number) => GFX.reeds(seed), foot: 14, h: 70 },
     chalkboard: {
       spr: () => GFX.chalkboard(),
       foot: 30,
@@ -4517,18 +4681,22 @@ export function openPlaza(options) {
       sw: 56,
     },
     pot: {
-      spr: (seed) => GFX.flowerPot(seed),
+      spr: (seed: number) => GFX.flowerPot(seed),
       foot: 12,
       h: 44,
       shadow: [11, 4],
     },
   };
-  function drawFlood(g, f, n) {
+  function drawFlood(
+    g: CanvasRenderingContext2D,
+    f: (typeof FLOOD)[number],
+    n: number,
+  ) {
     GFX.shadow(g, f.x + 10, f.y + 2, 18, 6);
     // Baked mast, lit at night (plaza-pitch-art.ts).
     GFX.blit(g, floodMast(n > 0.3), f.x, f.y);
   }
-  function drawScoreboard(g) {
+  function drawScoreboard(g: CanvasRenderingContext2D) {
     // Baked, painted again only when the score changes (plaza-pitch-art.ts).
     GFX.blit(
       g,
@@ -4550,7 +4718,7 @@ export function openPlaza(options) {
    * reach the near post's foot; `always`, because its foot (the far edge)
    * can be above the view while the near post is in it.
    */
-  function gantryDrawables(g) {
+  function gantryDrawables(g: CanvasRenderingContext2D) {
     const x = TRACK.cx,
       ya = TRACK.cy - TRACK.ro[1] - 4,
       yb = TRACK.cy - TRACK.ri[1] + 4;
@@ -4569,7 +4737,12 @@ export function openPlaza(options) {
       },
     ];
   }
-  function drawGantry(g, x, ya, yb) {
+  function drawGantry(
+    g: CanvasRenderingContext2D,
+    x: number,
+    ya: number,
+    yb: number,
+  ) {
     g.fillStyle = "#2a2f42";
     g.fillRect(x - 6, ya - 150, 12, 152);
     // The beam, seen from above: a strip from its far end to its near one.
@@ -4579,7 +4752,12 @@ export function openPlaza(options) {
     g.fillRect(x - 6, yb - 150, 12, 152);
     drawGantrySign(g, x, ya, yb);
   }
-  function drawGantrySign(g, x, ya, yb) {
+  function drawGantrySign(
+    g: CanvasRenderingContext2D,
+    x: number,
+    ya: number,
+    yb: number,
+  ) {
     g.save();
     g.translate(x, (ya + yb) / 2 - 160);
     g.fillStyle = "#0b0d16";
@@ -4591,7 +4769,7 @@ export function openPlaza(options) {
     const words = lapState
       ? ((serverNow() - lapState[0]) / 1000).toFixed(2)
       : bestLap()
-        ? t("plaza.sign.best", { time: bestLap().toFixed(2) })
+        ? t("plaza.sign.best", { time: (bestLap() as number).toFixed(2) })
         : TOP_DASH;
     g.font = `400 26px ${canvasDisplay()}`;
     g.fillText(words, 0, 9, 172);
@@ -4607,8 +4785,11 @@ export function openPlaza(options) {
    * start on an iPhone, about 120 a second at 60 fps, never let go;
    * 19 Nov 2026).
    */
-  const hurdlePics = new Map();
-  function drawHurdle(g, i) {
+  const hurdlePics = new Map<
+    number,
+    { c: HTMLCanvasElement; x0: number; y0: number; w: number; h: number }
+  >();
+  function drawHurdle(g: CanvasRenderingContext2D, i: number) {
     const seg = HSEG[i];
     const [p0, p1] = seg;
     let pic = hurdlePics.get(i);
@@ -4622,7 +4803,7 @@ export function openPlaza(options) {
       const c = document.createElement("canvas");
       c.width = Math.ceil((x1 - x0) * k);
       c.height = Math.ceil((y1 - y0) * k);
-      const cg = c.getContext("2d");
+      const cg = canvas2d(c, "a hurdle");
       cg.setTransform(k, 0, 0, k, -x0 * k, -y0 * k);
       paintHurdle(cg, seg);
       pic = { c, x0, y0, w: x1 - x0, h: y1 - y0 };
@@ -4630,7 +4811,10 @@ export function openPlaza(options) {
     }
     g.drawImage(pic.c, pic.x0, pic.y0, pic.w, pic.h);
   }
-  function paintHurdle(g, [p0, p1]) {
+  function paintHurdle(
+    g: CanvasRenderingContext2D,
+    [p0, p1]: readonly [Pt, Pt],
+  ) {
     g.strokeStyle = "rgba(0,0,0,.3)";
     g.lineWidth = 8;
     g.beginPath();
@@ -4661,9 +4845,9 @@ export function openPlaza(options) {
    * top. Painted into a sprite whenever the week's rows change (not every
    * frame); the bulbs twinkle live.
    */
-  let leaderSpr = null,
+  let leaderSpr: Sprite | null = null,
     leaderKey = "",
-    leaderTry = null,
+    leaderTry: Sprite | null = null,
     leaderAt = 0;
   function leaderSprite() {
     const rows = boardRows().slice(0, 5);
@@ -4682,7 +4866,7 @@ export function openPlaza(options) {
     const c = document.createElement("canvas");
     c.width = w * R;
     c.height = h * R;
-    const g = c.getContext("2d");
+    const g = canvas2d(c, "the leaderboard");
     g.scale(R, R);
     g.translate(ax, ay);
     // Stone footings, a cross brace between the legs, then the legs.
@@ -4882,7 +5066,7 @@ export function openPlaza(options) {
     else leaderSpr = null;
     return (leaderTry = spr);
   }
-  function drawLeader(g, time) {
+  function drawLeader(g: CanvasRenderingContext2D, time: number) {
     const { x, y } = LEADER;
     GFX.shadow(g, x + 10, y + 3, 92, 14, 0.25);
     GFX.blit(g, leaderSprite(), x, y);
@@ -4898,7 +5082,7 @@ export function openPlaza(options) {
   }
   /** The Photo Spot's camera, seen from behind: it stands in front of the
    * arch on its own feet (not against a post) and points at the spot. */
-  function drawCamera(g) {
+  function drawCamera(g: CanvasRenderingContext2D) {
     const { x: cx, y: cy } = PLAZA_PHOTO_CAMERA;
     g.save();
     g.fillStyle = "rgba(0,0,0,.18)";
@@ -4938,7 +5122,7 @@ export function openPlaza(options) {
     g.fill();
     g.restore();
   }
-  function drawPhoto(g, time) {
+  function drawPhoto(g: CanvasRenderingContext2D, time: number) {
     const { x, y } = PHOTO;
     // The two bushes stand together west of the arch, clear of its posts,
     // the tripod, the stage and the lane in front (they used to sit on both
@@ -4947,7 +5131,7 @@ export function openPlaza(options) {
     GFX.blit(g, flowerArch(80, 150, true), x, y);
     GFX.blit(g, signWords(t("plaza.sign.photo"), 22), x, y - 246);
   }
-  function drawCafe(g) {
+  function drawCafe(g: CanvasRenderingContext2D) {
     GFX.blit(g, GFX.foodTruck(), CAFE.x, CAFE.y + 4);
   }
   /**
@@ -4955,8 +5139,8 @@ export function openPlaza(options) {
    * dialog, framed on two posts under a little roof, with a red pin where
    * the board stands. Painted once, the first time it is drawn.
    */
-  let boardSpr = null,
-    boardTry = null,
+  let boardSpr: Sprite | null = null,
+    boardTry: Sprite | null = null,
     boardTryAt = 0;
   function mapBoard() {
     if (boardSpr) return boardSpr;
@@ -4971,7 +5155,7 @@ export function openPlaza(options) {
     const c = document.createElement("canvas");
     c.width = w * R;
     c.height = h * R;
-    const g = c.getContext("2d");
+    const g = canvas2d(c, "the map board");
     g.scale(R, R);
     g.translate(ax, ay);
     // Posts.
@@ -5003,7 +5187,7 @@ export function openPlaza(options) {
       mh = Math.round((mw * H) / W),
       mx = -mw / 2,
       my = -134;
-    g.drawImage(boardPic, mx, my, mw, mh);
+    g.drawImage(boardPic as HTMLCanvasElement, mx, my, mw, mh);
     g.strokeStyle = "rgba(60,30,10,.6)";
     g.lineWidth = 1.5;
     g.strokeRect(mx, my, mw, mh);
@@ -5070,16 +5254,20 @@ export function openPlaza(options) {
     if (done) boardSpr = spr;
     return (boardTry = spr);
   }
-  function drawBoard(g) {
+  function drawBoard(g: CanvasRenderingContext2D) {
     GFX.shadow(g, BOARD.x + 8, BOARD.y + 2, 76, 14);
     GFX.blit(g, mapBoard(), BOARD.x, BOARD.y + 4);
   }
-  function drawGate(g) {
+  function drawGate(g: CanvasRenderingContext2D) {
     // The flower arch, baked (plaza-props-art.ts).
     GFX.blit(g, flowerArch(70, 112), GATE.x, GATE.y);
   }
   const HK = PLAZA_SCALE.house;
-  function drawHouse(g, h, n) {
+  function drawHouse(
+    g: CanvasRenderingContext2D,
+    h: (typeof HOUSES)[number],
+    n: number,
+  ) {
     GFX.shadow(g, h.x + 30 * HK, h.y + 4, 110 * HK, 22 * HK);
     GFX.blit(g, h.spr, h.x, h.y, HK);
     if (n > 0.05 && h.spr.win)
@@ -5098,9 +5286,13 @@ export function openPlaza(options) {
       g.fill();
     }
   }
-  function drawBody(g, b, time, photo) {
-    const s = PLAZA_SPRITE_PX,
-      im = b.img;
+  function drawBody(
+    g: CanvasRenderingContext2D,
+    b: Figure,
+    time: number,
+    photo: boolean,
+  ) {
+    const s = PLAZA_SPRITE_PX;
     const sh = 1 - Math.min(0.6, b.z / 220);
     g.fillStyle = "rgba(0,0,0,.28)";
     g.beginPath();
@@ -5153,7 +5345,7 @@ export function openPlaza(options) {
       const step = move.step * b.face;
       drawPlazaRig(
         g,
-        b.rig,
+        b.rig as PlazaRig,
         move.pose,
         b.x + step,
         b.y - b.z - bob,
@@ -5218,13 +5410,15 @@ export function openPlaza(options) {
       g.globalAlpha = a;
       const by = ny - 26 - lift;
       g.font =
-        b.emote.length > 2 ? `400 17px ${canvasDisplay()}` : "19px sans-serif";
+        (b.emote as string).length > 2
+          ? `400 17px ${canvasDisplay()}`
+          : "19px sans-serif";
       // Sized to its text (wrapped past BUBBLE_TEXT_W), so a phrase never
       // runs out of the bubble; worked out once per line said.
       if (b.bubbleFor !== b.emote) {
         b.bubbleFor = b.emote;
         b.bubbleLines = bubbleLines(
-          b.emote,
+          b.emote as string,
           (t) => g.measureText(t).width,
           BUBBLE_TEXT_W,
         );
@@ -5235,8 +5429,8 @@ export function openPlaza(options) {
           ) + 22,
         );
       }
-      const rows = b.bubbleLines.length,
-        bw = b.bubbleW,
+      const rows = (b.bubbleLines as string[]).length,
+        bw = b.bubbleW as number,
         bh = 32 + (rows - 1) * 18,
         top = by + 13 - bh;
       g.fillStyle = "#fff";
@@ -5250,12 +5444,12 @@ export function openPlaza(options) {
       g.fill();
       g.fillStyle = "#111";
       for (let i = 0; i < rows; i++)
-        g.fillText(b.bubbleLines[i], b.x, top + 23 + i * 18);
+        g.fillText((b.bubbleLines as string[])[i], b.x, top + 23 + i * 18);
       g.globalAlpha = 1;
     }
   }
   /** How a body bobs, sways and squashes this frame (walk, dance, stun). */
-  function bodyPose(b, time) {
+  function bodyPose(b: Figure, time: number) {
     // Each body breathes on its own phase, fixed once. (It was `b.x`: in a
     // running jump x moves ~4 px a frame, so the phase leapt and the body
     // shook ±1.2 px every frame in the air, owner 23 Nov.)
@@ -5285,11 +5479,11 @@ export function openPlaza(options) {
       sq = Math.sin(time * 18) * 0.06;
     }
     if (b.stun > 0) rot = Math.sin(time * 30) * 0.12;
-    if (b.pairT > 0 && b.pairKind !== "dance" && !b.rigged) {
+    if ((b.pairT as number) > 0 && b.pairKind !== "dance" && !b.rigged) {
       // A high five or a hug: lean in toward the other (`face`), and a
       // high five hops on the slap.
-      const u = PLAZA_PAIR.playSeconds - b.pairT,
-        k = Math.min(1, u / 0.25, b.pairT / 0.25);
+      const u = PLAZA_PAIR.playSeconds - (b.pairT as number),
+        k = Math.min(1, u / 0.25, (b.pairT as number) / 0.25);
       rot = b.face * (b.pairKind === "hug" ? 0.16 : 0.24) * k;
       if (b.pairKind === "hug") sq = -0.04 * k + Math.sin(time * 5) * 0.02;
       else bob += Math.max(0, Math.sin(Math.min(1, u / 0.6) * Math.PI)) * 10;
@@ -5302,29 +5496,29 @@ export function openPlaza(options) {
    * parts painted, seen from the front. On Low graphics only you and the
    * nearest few get it (the others bob as before).
    */
-  function rigMove(b) {
+  function rigMove(b: Figure) {
     const rig = b.rig;
     if (!rig?.ready || b.view !== "down" || (low && !fullFx.has(b)))
       return null;
-    let m, age, left;
-    if (b.pairT > 0 && EMOTE_MOVES[b.pairKind]) {
-      m = EMOTE_MOVES[b.pairKind];
-      age = PLAZA_PAIR.playSeconds - b.pairT;
-      left = b.pairT;
-    } else if (b.emoteT > 0 && EMOTE_MOVES[b.emote]) {
-      m = EMOTE_MOVES[b.emote];
+    let m: EmoteMove, age: number, left: number;
+    if ((b.pairT as number) > 0 && EMOTE_MOVES[b.pairKind as string]) {
+      m = EMOTE_MOVES[b.pairKind as string];
+      age = PLAZA_PAIR.playSeconds - (b.pairT as number);
+      left = b.pairT as number;
+    } else if (b.emoteT > 0 && EMOTE_MOVES[b.emote as string]) {
+      m = EMOTE_MOVES[b.emote as string];
       age = PLAZA.emoteSeconds - b.emoteT;
       left = b.emoteT;
     } else return null;
     b.pose = emotePose(m, age, left, reduced, rig.prop, b.pose);
     let step = 0;
-    if (m.meet && b.pairT > 0) {
+    if (m.meet && (b.pairT as number) > 0) {
       // The partner: the nearest body playing the same pair emote.
-      if (!b.partner || !(b.partner.pairT > 0)) {
+      if (!b.partner || !((b.partner.pairT as number) > 0)) {
         let best = PLAZA_PAIR.reach + PLAZA_PAIR.slack + 40;
         b.partner = null;
         for (const o of BODIES())
-          if (o !== b && o.pairT > 0 && o.pairKind === b.pairKind) {
+          if (o !== b && (o.pairT as number) > 0 && o.pairKind === b.pairKind) {
             const d = Math.hypot(o.x - b.x, o.y - b.y);
             if (d < best) [best, b.partner] = [d, o];
           }
@@ -5348,7 +5542,7 @@ export function openPlaza(options) {
    * once that view's parts are painted, and never while the sprite itself
    * sways or squashes (a dance, a stun, a hug without a move).
    */
-  function gaitMove(b, time, rot, sq) {
+  function gaitMove(b: Figure, time: number, rot: number, sq: number) {
     if (rot || sq || !gaitSet.has(b)) return null;
     const view = b.view ?? "down",
       // (Yours first: others' parts wait their turn.)
@@ -5357,9 +5551,9 @@ export function openPlaza(options) {
     b.gaitPose = gaitPose(
       {
         time,
-        phase: b.breathPh,
-        walk: b.wWalk,
-        ground: b.wGround,
+        phase: b.breathPh as number,
+        walk: b.wWalk as number,
+        ground: b.wGround as number,
         view,
         id: rig.id,
         calm: reduced,
@@ -5372,7 +5566,16 @@ export function openPlaza(options) {
   // The front art carries its tail, lantern or staff on its right side, so
   // as drawn it reads as walking left: mirror it to walk right (it was
   // mirrored to walk left, and everyone seemed to walk backwards).
-  function drawSprite(g, im, x, y, s, face, rot, sq) {
+  function drawSprite(
+    g: CanvasRenderingContext2D,
+    im: CanvasImageSource,
+    x: number,
+    y: number,
+    s: number,
+    face: number,
+    rot: number,
+    sq: number,
+  ) {
     g.save();
     g.translate(x, y);
     if (rot) g.rotate(rot);
@@ -5380,7 +5583,7 @@ export function openPlaza(options) {
     g.drawImage(im, -s / 2, -s * PLAZA_SPRITE_TOP, s, s * PLAZA_SPRITE_TALL);
     g.restore();
   }
-  function drawBall(g) {
+  function drawBall(g: CanvasRenderingContext2D) {
     if (ball.lock > 0 && ball.lock < 1.3) return;
     g.fillStyle = "rgba(0,0,0,.3)";
     g.beginPath();
@@ -5427,7 +5630,7 @@ export function openPlaza(options) {
     [-130, 20],
     [120, 60],
   ];
-  function drawPond(g, time) {
+  function drawPond(g: CanvasRenderingContext2D, time: number) {
     const { x, y, rx, ry } = POND;
     // What lies under the water and the light on it (baked).
     GFX.blit(g, pondWater(rx, ry), x, y);
@@ -5438,7 +5641,7 @@ export function openPlaza(options) {
     // Fish under the water: half seen, and a little blue with the depth.
     g.globalAlpha = 0.82;
     FISH.forEach((f) => {
-      if (!f.jump) GFX.fish(g, time, f.x, f.y, f.ang, f.c);
+      if (!f.jump) GFX.fish(g, time, f.x, f.y, f.ang as number, f.c);
     });
     g.globalAlpha = 1;
     if (!low) {
@@ -5509,7 +5712,7 @@ export function openPlaza(options) {
           time,
           f.x,
           f.y,
-          f.ang,
+          f.ang as number,
           f.c,
           Math.sin(f.jump * Math.PI) * 50,
         );
@@ -5541,20 +5744,26 @@ export function openPlaza(options) {
    * keep out of it as bodies do (PLAZA_OBSTACLES). They used to check only
    * where they were going, so a straight walk crossed the basin (owner).
    */
-  const inFount = (x, y, pad = 14) =>
+  const inFount = (x: number, y: number, pad = 14) =>
     ((x - FOUNT.x) / (FOUNT.rx + pad)) ** 2 +
       ((y - (FOUNT.y + FOUNT.wall / 2)) / (FOUNT.ry + FOUNT.wall / 2 + pad)) **
         2 <
     1;
   /** A straight walk from a to b that keeps clear of the basin. */
-  const clearWalk = (ax, ay, bx, by, pad) => {
+  const clearWalk = (
+    ax: number,
+    ay: number,
+    bx: number,
+    by: number,
+    pad: number,
+  ) => {
     for (let k = 0; k <= 12; k++) {
       const t = k / 12;
       if (inFount(ax + (bx - ax) * t, ay + (by - ay) * t, pad)) return false;
     }
     return true;
   };
-  function updateAnimals(dt) {
+  function updateAnimals(dt: number) {
     // The first duck leads; the other keeps half a turn behind it.
     const lead = DUCKS[0];
     lead.a += lead.s * dt * (DUCKS.some((d) => d.dab > 0) ? 0.2 : 1);
@@ -5607,8 +5816,8 @@ export function openPlaza(options) {
         ) || Math.hypot(PET.x - b.x, PET.y - b.y) < 70;
       if (b.fly > 0) {
         b.fly -= dt;
-        const dx = b.tx - b.x,
-          dy = b.ty - b.y,
+        const dx = (b.tx as number) - b.x,
+          dy = (b.ty as number) - b.y,
           d = Math.hypot(dx, dy) || 1;
         b.x += (dx / d) * Math.min(d, 260 * dt);
         b.y += (dy / d) * Math.min(d, 260 * dt);
@@ -5633,7 +5842,7 @@ export function openPlaza(options) {
           b.ty = SQ.y + Math.sin(a) * SQ.ry * r;
           if (!inFount(b.tx, b.ty, 10)) break;
         }
-        if (inFount(b.tx, b.ty, 10))
+        if (inFount(b.tx as number, b.ty as number, 10))
           b.ty = FOUNT.y + FOUNT.wall + FOUNT.ry + 40;
         b.fly = 2.2;
         return;
@@ -5667,8 +5876,8 @@ export function openPlaza(options) {
         }
         b.st = "walk";
       }
-      const dx = b.tx - b.x,
-        dy = b.ty - b.y,
+      const dx = (b.tx as number) - b.x,
+        dy = (b.ty as number) - b.y,
         d = Math.hypot(dx, dy);
       if (d < 3) {
         b.tx = null;
@@ -5734,7 +5943,7 @@ export function openPlaza(options) {
       }
       if (PET.tx != null) {
         const dx = PET.tx - PET.x,
-          dy = PET.ty - PET.y,
+          dy = (PET.ty as number) - PET.y,
           d = Math.hypot(dx, dy);
         if (d < 6) {
           PET.tx = null;
@@ -5766,7 +5975,7 @@ export function openPlaza(options) {
   }
   /** Where the runway's spotlights hang and what they follow: whoever is
    *  on the runway, or two slow idle sweeps of the stage. */
-  function spotRig(time) {
+  function spotRig(time: number) {
     const stars = BODIES().filter((b) => inRunway(b));
     const heads = [LED.x0 + 40, (LED.x0 + LED.x1) / 2, LED.x1 - 40],
       hy = LED.y0 - 14;
@@ -5778,12 +5987,20 @@ export function openPlaza(options) {
           z: 0,
           on: 0.55,
         }));
-    const headOf = (k) =>
+    const headOf = (k: number) =>
       heads[stars.length ? (k === 0 ? 1 : k % 2 ? 0 : 2) : k ? 2 : 0];
     return { stars, heads, hy, targets, headOf };
   }
   /** A cone of light from (hx, hy) to a pool around t. */
-  function spotCone(g, hx, hy, t, w, a0, a1) {
+  function spotCone(
+    g: CanvasRenderingContext2D,
+    hx: number,
+    hy: number,
+    t: Pt & { on: number },
+    w: number,
+    a0: number,
+    a1: number,
+  ) {
     const gr = g.createLinearGradient(hx, hy, t.x, t.y);
     gr.addColorStop(0, `rgba(255,246,210,${a0})`);
     gr.addColorStop(1, `rgba(255,246,210,${a1})`);
@@ -5801,7 +6018,11 @@ export function openPlaza(options) {
    *  everything else and darkened with it), and whoever stands in one is
    *  lit — their sprite again over the darkened one, part way to daylight,
    *  so they read clearly without glaring. */
-  function drawSpotlightsNight(g, time, n) {
+  function drawSpotlightsNight(
+    g: CanvasRenderingContext2D,
+    time: number,
+    n: number,
+  ) {
     const { stars, hy, targets, headOf } = spotRig(time);
     g.save();
     g.globalCompositeOperation = "lighter";
@@ -5831,7 +6052,7 @@ export function openPlaza(options) {
     }
     g.restore();
   }
-  function drawSpotlights(g, time) {
+  function drawSpotlights(g: CanvasRenderingContext2D, time: number) {
     const { heads, hy, targets, headOf } = spotRig(time);
     // The moving heads hang under the truss bar, in front of the screen.
     heads.forEach((hx) => {
@@ -5890,7 +6111,7 @@ export function openPlaza(options) {
   const HALO = BULB.map((c) => {
     const s = document.createElement("canvas");
     s.width = s.height = 64;
-    const hg = s.getContext("2d"),
+    const hg = canvas2d(s, "a string-light halo"),
       gr = hg.createRadialGradient(32, 32, 0, 32, 32, 32);
     gr.addColorStop(0, c + "ff");
     gr.addColorStop(0.22, c + "8c");
@@ -5900,24 +6121,40 @@ export function openPlaza(options) {
     return s;
   });
   /** Wired strings: a curve (a → b through control c) or a chain of points. */
-  const STRINGS = [];
+  const STRINGS: LightString[] = [];
   /** Bulbs on props (arches, the stage's edge): lit at night only. */
-  const SPARKS = [];
-  const bez = (a, c, b, t) => [
+  const SPARKS: {
+    x: number;
+    y: number;
+    c: number;
+    r: number;
+    ph?: number;
+    chase?: number;
+  }[] = [];
+  const bez = (a: XY, c: XY, b: XY, t: number): XY => [
     (1 - t) ** 2 * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0],
     (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1],
   ];
-  const boxOf = (pts) => [
+  const boxOf = (pts: XY[]): Box => [
     Math.min(...pts.map((p) => p[0])) - 24,
     Math.min(...pts.map((p) => p[1])) - 24,
     Math.max(...pts.map((p) => p[0])) + 24,
     Math.max(...pts.map((p) => p[1])) + 24,
   ];
-  function swag(a, b, { sag = 22, n, cols = [0, 1, 2, 3], c } = {}) {
+  function swag(
+    a: XY,
+    b: XY,
+    {
+      sag = 22,
+      n,
+      cols = [0, 1, 2, 3],
+      c,
+    }: { sag?: number; n?: number; cols?: number[]; c?: XY } = {},
+  ) {
     c ??= [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + sag * 2];
     n ??= Math.max(3, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 24));
     const i = STRINGS.length,
-      bulbs = [];
+      bulbs: Bulb[] = [];
     for (let k = 1; k <= n; k++) {
       const [x, y] = bez(a, c, b, k / (n + 1));
       // No coloured bulb where the wire crosses in front of the catwalk:
@@ -5938,7 +6175,7 @@ export function openPlaza(options) {
     }
     STRINGS.push({ a, c, b, bulbs, box: boxOf([a, b, c]) });
   }
-  function chain(pts, cols) {
+  function chain(pts: XY[], cols: number[]) {
     const i = STRINGS.length;
     STRINGS.push({
       pts,
@@ -5952,7 +6189,7 @@ export function openPlaza(options) {
     });
   }
   {
-    const top = (l) => [l.x, l.y - 74];
+    const top = (l: Pt): XY => [l.x, l.y - 74];
     // The square's ring, exactly as before (8 spans of 7 bulbs).
     for (let i = 0; i < 8; i++) {
       const a = LAMPS[i],
@@ -5973,7 +6210,7 @@ export function openPlaza(options) {
         { sag: 8, n: 3, cols: [5, 0, 5, 1] },
       );
     for (const cx of [LED.x0 - 17, LED.x1 + 17]) {
-      const pts = [];
+      const pts: XY[] = [];
       for (let y = LED.y0 - 8, k = 0; y < STAGE.y0 - 4; y += 16, k++)
         pts.push([cx + (k % 2 ? 6 : -6), y]);
       chain(pts, [5, 1, 4]);
@@ -6019,8 +6256,17 @@ export function openPlaza(options) {
     );
   }
   /** The strings, wires and bulbs; at night (n > 0) lit, with halos. */
-  function drawStringLights(g, time, n, vx0, vy0, vx1, vy1) {
-    const seen = (b) => b[2] > vx0 && b[0] < vx1 && b[3] > vy0 && b[1] < vy1;
+  function drawStringLights(
+    g: CanvasRenderingContext2D,
+    time: number,
+    n: number,
+    vx0: number,
+    vy0: number,
+    vx1: number,
+    vy1: number,
+  ) {
+    const seen = (b: Box) =>
+      b[2] > vx0 && b[0] < vx1 && b[3] > vy0 && b[1] < vy1;
     const strings = STRINGS.filter((st) => seen(st.box));
     g.save();
     g.strokeStyle = n > 0 ? "rgba(40,30,20,.6)" : "rgba(40,30,20,.45)";
@@ -6036,7 +6282,8 @@ export function openPlaza(options) {
       }
     }
     g.stroke();
-    const tw = (ph) => (reduced ? 1 : 0.72 + 0.28 * Math.sin(time * 2.4 + ph));
+    const tw = (ph: number) =>
+      reduced ? 1 : 0.72 + 0.28 * Math.sin(time * 2.4 + ph);
     const lit = [];
     for (const st of strings)
       for (const b of st.bulbs) lit.push({ ...b, k: tw(b.ph), r: 13 });
@@ -6051,7 +6298,7 @@ export function openPlaza(options) {
           continue;
         const k =
           s.chase == null
-            ? tw(s.ph)
+            ? tw(s.ph as number)
             : reduced
               ? 0.85
               : 0.45 + 0.55 * Math.max(0, Math.sin(time * 4 - s.chase * 0.7));
@@ -6085,7 +6332,7 @@ export function openPlaza(options) {
     }
     g.restore();
   }
-  function drawWorld(g, time, photo = false) {
+  function drawWorld(g: CanvasRenderingContext2D, time: number, photo = false) {
     // What this canvas shows of the world, so only that much is drawn.
     const inv = g.getTransform().inverse(),
       c0 = inv.transformPoint({ x: 0, y: 0 }),
@@ -6167,7 +6414,7 @@ export function openPlaza(options) {
     // depth order (plaza-depth.ts): long things (hurdles, goals, the
     // gantry, the food truck) behind or in front of each walker where they
     // actually meet, not by one number each.
-    const items = [
+    const items: (Drawable & { always?: boolean; sw?: number })[] = [
       ...TREES.map((o) => {
         const crown = o.t.pine ? o.t.pine.w / 2 : o.t.canopy.w / 2;
         return spot(
@@ -6215,7 +6462,7 @@ export function openPlaza(options) {
           () => {
             if (d.shadow)
               GFX.shadow(g, o.x + 3, o.y + 2, d.shadow[0], d.shadow[1]);
-            GFX.blit(g, d.spr(o.seed), o.x, o.y + 4);
+            GFX.blit(g, d.spr(o.seed as number), o.x, o.y + 4);
           },
           { sw: d.sw ?? 0, name: o.kind },
         );
@@ -6586,25 +6833,30 @@ export function openPlaza(options) {
         }
         g.globalAlpha = 1;
       } else if (f.heart) {
-        const x = f.x + (f.tx - f.x) * k,
-          y = f.y + (f.ty - f.y) * k - Math.sin(k * Math.PI) * 120 - 60;
+        const x = f.x + ((f.tx as number) - f.x) * k,
+          y =
+            f.y +
+            ((f.ty as number) - f.y) * k -
+            Math.sin(k * Math.PI) * 120 -
+            60;
         g.globalAlpha = 1 - k * 0.5;
         g.fillStyle = "#ff6fae";
         {
           const hi = ICON_IMG("heart");
-          if (hi.complete) g.drawImage(hi, x - 13, y - 24, 26, 26);
+          if ((hi as HTMLImageElement).complete)
+            g.drawImage(hi as HTMLImageElement, x - 13, y - 24, 26, 26);
         }
         g.globalAlpha = 1;
       } else if (f.cf) {
-        drawConfetti(g, f);
+        drawConfetti(g, f as PlazaConfetti);
       } else if (f.flash) {
-        drawFlash(g, f);
+        drawFlash(g, f as PlazaFlash);
       } else if (f.g) {
         g.globalAlpha = 1 - k;
         g.fillStyle = f.c || "#fff";
         g.font = "800 20px sans-serif";
         g.textAlign = "center";
-        g.fillText(f.g, f.x, f.y - f.z);
+        g.fillText(f.g, f.x, f.y - (f.z as number));
         g.globalAlpha = 1;
       }
     }
@@ -6644,7 +6896,7 @@ export function openPlaza(options) {
       // Each glow is a soft disc of its colour, painted once and stamped
       // at its size and strength (it made a gradient per glow per frame:
       // 40 fireflies, the lamps and the floodlights).
-      const glow = (x, y, r, c, a) => {
+      const glow = (x: number, y: number, r: number, c: string, a: number) => {
         if (low || a <= 0.005) return;
         if (x + r < vx0 || x - r > vx1 || y + r < vy0 || y - r > vy1) return;
         g.globalAlpha = Math.min(1, a);
@@ -6714,14 +6966,15 @@ export function openPlaza(options) {
       }
     }
   }
-  function starSkin(b) {
+  function starSkin(b: Figure) {
     if (b.skin?.skin) return options.skinName(b.skin.skin) ?? "";
     // A palette from the Skin slot: "candy-colours" → "Candy Colours".
     return b.colour
       ? (options.skinName(b.colour) ??
           b.colour.replace(
             /(^|-)(\w)/g,
-            (_, d, c) => (d ? " " : "") + c.toUpperCase(),
+            (_: string, d: string, c: string) =>
+              (d ? " " : "") + c.toUpperCase(),
           ))
       : "";
   }
@@ -6747,7 +7000,7 @@ export function openPlaza(options) {
     reached[k][1] = performance.now();
   };
   /** The last frame's drawing order, once a test asks for it. */
-  let debugOrder = false;
+  let debugOrder: string[] | false = false;
   // A 120 Hz phone: about 60 frames a second, as everywhere (frame-cap.ts).
   const cap = new FrameCap();
   // The frame-rate read-out's lines while the Plaza shows (perf-hud.ts).
@@ -6763,7 +7016,7 @@ export function openPlaza(options) {
    */
   let readyWaiters: (() => void)[] = [];
   let drawnAtShow = 0;
-  function step(now) {
+  function step(now: number) {
     raf = requestAnimationFrame(step);
     reach("called");
     if (
@@ -6827,7 +7080,7 @@ export function openPlaza(options) {
     last = now;
     T = now / 1000;
     if (!ready) return;
-    const photo = !$("pz-photo").hidden;
+    const photo = !need("pz-photo").hidden;
     if (mapOpen() && now - mapDotsAt > 250) renderMapDots();
     // (Behind the polaroid you stand: nothing asked for starts after it.)
     if (photo) asked.jump = asked.dash = false;
@@ -6845,7 +7098,7 @@ export function openPlaza(options) {
       } = {};
       /** Walk `span` seconds on: the whole steps that end by then
        *  (PLAZA_STEP_MS; what is left of one is only drawn, showBody). */
-      const run = (span) => {
+      const run = (span: number) => {
         const until = steps.now + span * 1000;
         // The stick as the server reads it (plazaStick: a length up to 1).
         // Rounded to hundredths, a diagonal's length comes to 1.007: walked
@@ -7015,9 +7268,9 @@ export function openPlaza(options) {
           // the newest snapshot, ten a second, so a jump rose in steps).
           b.z = at.z;
         } else {
-          b.x += (b.tx - b.x) * k;
-          b.y += (b.ty - b.y) * k;
-          b.z += (b.tz - b.z) * Math.min(1, k * 1.6);
+          b.x += ((b.tx as number) - b.x) * k;
+          b.y += ((b.ty as number) - b.y) * k;
+          b.z += ((b.tz as number) - b.z) * Math.min(1, k * 1.6);
         }
         if (moveDt > 0) {
           b.vx = (b.x - px) / moveDt;
@@ -7030,15 +7283,17 @@ export function openPlaza(options) {
       for (const b of BODIES()) {
         if (b.emoteT > 0) b.emoteT -= dt;
         if (b.dance > 0) b.dance -= dt;
-        if (b.pairT > 0) b.pairT -= dt;
+        if ((b.pairT as number) > 0) (b as { pairT: number }).pairT -= dt;
         // Face, back or side by how they move; a high five, a hug and a
         // dance keep the front their animation was made for.
         b.view = stepPlazaView(
           b,
           dt,
-          b.pairT > 0 ||
+          (b.pairT as number) > 0 ||
             b.dance > 0 ||
-            (b.emoteT > 0 && !!EMOTE_MOVES[b.emote] && !!b.rig?.ready),
+            (b.emoteT > 0 &&
+              !!EMOTE_MOVES[b.emote as string] &&
+              !!b.rig?.ready),
         );
         b.trail.forEach((t) => (t.t += dt));
         b.trail = b.trail.filter((t) => t.t < 0.3);
@@ -7085,7 +7340,7 @@ export function openPlaza(options) {
         const ox2 = ball.x,
           oy2 = ball.y;
         ball.x += (ball.tx - ball.x) * Math.min(1, k * 1.4);
-        ball.y += (ball.ty - ball.y) * Math.min(1, k * 1.4);
+        ball.y += ((ball.ty as number) - ball.y) * Math.min(1, k * 1.4);
         ball.z += (ball.tz - ball.z) * Math.min(1, k * 1.6);
         ball.spin += Math.hypot(ball.x - ox2, ball.y - oy2) / ball.r;
       }
@@ -7095,12 +7350,12 @@ export function openPlaza(options) {
       gifts.update();
       FX.forEach((f) => {
         f.t += dt;
-        if (f.cf) stepConfetti(f, dt);
+        if (f.cf) stepConfetti(f as PlazaConfetti, dt);
         else if (f.g) {
-          f.x += f.vx * dt;
-          f.y += f.vy * dt;
-          f.vz -= 500 * dt;
-          f.z = Math.max(0, f.z + f.vz * dt);
+          f.x += (f.vx as number) * dt;
+          f.y += (f.vy as number) * dt;
+          (f as { vz: number }).vz -= 500 * dt;
+          f.z = Math.max(0, (f.z as number) + (f.vz as number) * dt);
         }
       });
       for (let i = FX.length - 1; i >= 0; i--)
@@ -7110,7 +7365,7 @@ export function openPlaza(options) {
         SPOTS.find((s) => Math.hypot(P.x - s.x, (P.y - s.y) * 1.3) < s.r) ||
         null;
       reach("spotted");
-      const ib = $("pz-interact");
+      const ib = need("pz-interact");
       // The fight steps at the server's pace (PLAZA_FIGHT.tickMs), and the
       // server lets a hooked fish go after maxTicks of real time: with the
       // capped dt, a fight under 20 fps ran slow and a long one timed out.
@@ -7130,13 +7385,13 @@ export function openPlaza(options) {
         ib.hidden = true;
         ib.dataset.id = "";
       }
-      const dcd = $("pz-dash");
+      const dcd = need("pz-dash");
       dcd.classList.toggle("cd", P.dashCd > 0);
       const cd = String(
         Math.round(Math.max(0, (1 - P.dashCd / DASH_EVERY) * 100)),
       );
-      if (dcd.__cd !== cd) {
-        dcd.__cd = cd;
+      if ((dcd as HTMLElement & { __cd?: string }).__cd !== cd) {
+        (dcd as HTMLElement & { __cd?: string }).__cd = cd;
         dcd.style.setProperty("--cd", cd);
       }
       const lead = { x: P.vx * 0.25, y: P.vy * 0.2 };
@@ -7151,7 +7406,7 @@ export function openPlaza(options) {
       // they fell behind in real time, so after a teleport, a correction
       // from the server or a hitch, you stayed off the screen for seconds
       // at a few frames a second (a CI runner drew you nowhere for 2 s).
-      const camK = (rate) => 1 - Math.exp(-moveDt * rate);
+      const camK = (rate: number) => 1 - Math.exp(-moveDt * rate);
       if (Math.abs(fz - fzWant) > 0.001) {
         fz += (fzWant - fz) * camK(4);
         Z = zBase * fz;
@@ -7162,7 +7417,7 @@ export function openPlaza(options) {
       cam.y += (want.y - cam.y) * camK(5);
       {
         const nt = night() > 0.5,
-          ck = $("pz-clock");
+          ck = need("pz-clock");
         if (ck.dataset.k !== `${nt}${clockText()}`) {
           ck.dataset.k = `${nt}${clockText()}`;
           ck.innerHTML = `${I(nt ? "moon" : "sun")}<span>${clockText()}</span>`;
@@ -7244,7 +7499,7 @@ export function openPlaza(options) {
       localStorage.getItem("ea-plaza-help") !== "1" &&
       !matchMedia("(pointer: coarse)").matches
     ) {
-      $("pz-start").hidden = false;
+      need("pz-start").hidden = false;
       localStorage.setItem("ea-plaza-help", "1");
     }
   } catch {
@@ -7252,7 +7507,7 @@ export function openPlaza(options) {
   }
   /* ---------- panels over the Plaza ---------- */
   // What covers the Plaza, looked up once per DOM change, not every frame.
-  let cover;
+  let cover: { covered: boolean; hides: boolean } | null | undefined;
   const COVERS = "dialog, .home-drawer, .ui-panel-host";
   const coverWatch = new MutationObserver((records) => {
     if (!cover) return;
@@ -7386,6 +7641,9 @@ export function openPlaza(options) {
         paintBg();
         seed = kept;
       }
+      // Already baked unless a battle let the Plaza's art go
+      // (releaseHubArt): then baked again now, not mid-visit.
+      GFX.warmAnimalPoses();
       layer.style.display = "";
       running = true;
       // Views that waited while the Plaza was hidden.
@@ -7403,11 +7661,11 @@ export function openPlaza(options) {
     say,
     /** Your fighter or skin changed. */
     look(
-      character,
-      skin,
-      colour = null,
-      aura = null,
-      entrance = null,
+      character: string,
+      skin: SkinLook | null,
+      colour: string | null = null,
+      aura: string | null = null,
+      entrance: string | null = null,
       victory = null,
     ) {
       P.character = character;
@@ -7420,7 +7678,7 @@ export function openPlaza(options) {
       P.fx = [];
       P.img = imageFor(character, skin ?? null, colour ?? null);
       P.rig = plazaRig(character, skin ?? null, colour ?? null, "down", true);
-      for (const view of ["left", "up"])
+      for (const view of ["left", "up"] as const)
         plazaRig(character, skin ?? null, colour ?? null, view, true);
       // Arriving, or changing fighter or outfit: your entrance plays.
       greetWearer(P);
@@ -7456,9 +7714,9 @@ export function openPlaza(options) {
       removeEventListener("pointermove", joyMove, true);
       removeEventListener("pointerup", joyEnd, true);
       removeEventListener("pointercancel", joyEnd, true);
-      removeEventListener("blur", joyReset);
+      stopBlur();
       removeEventListener("orientationchange", joyReset);
-      document.removeEventListener("visibilitychange", onHidden);
+      stopHidden();
       hideAlbum();
       album.close();
       busyWatch.disconnect();
@@ -7483,15 +7741,18 @@ export function openPlaza(options) {
         return potd;
       },
       /** The painted ground's colour at a world point (tests). */
-      groundAt(x, y) {
+      groundAt(x: number, y: number) {
         return [
-          ...bg
-            .getContext("2d")
-            .getImageData(Math.round(x) + GM, Math.round(y) + GM, 1, 1).data,
+          ...canvas2d(bg, "the Plaza's ground").getImageData(
+            Math.round(x) + GM,
+            Math.round(y) + GM,
+            1,
+            1,
+          ).data,
         ];
       },
       /** Where a world point is on the page (tests). */
-      worldClient(x, y) {
+      worldClient(x: number, y: number) {
         const r = cv.getBoundingClientRect();
         return {
           x: r.left + (((x - cam.x) * Z + NW / 2) / NW) * r.width,
@@ -7518,16 +7779,16 @@ export function openPlaza(options) {
         pigeons: PIGEONS.map((b) => ({ x: b.x, y: b.y, fly: b.fly > 0 })),
       }),
       /** Tests: put the corgi somewhere, walking toward a point. */
-      sendPet(x, y, tx, ty) {
+      sendPet(x: number, y: number, tx: number, ty: number) {
         Object.assign(PET, { x, y, tx, ty, wait: 0 });
       },
       /** The click marker now (tests). */
       clickMark: () => (clickMark ? { ...clickMark } : null),
       /** Tests: zoom to a factor of the usual (as a pinch or the wheel). */
-      setZoom: (f) => setZoom(f),
+      setZoom: (f: number) => setZoom(f),
       zoomRange: () => plazaZoomRange(NW, NH),
       /** Tests: hold the time of day (0.42 = midday). */
-      setTod(t) {
+      setTod(t: number) {
         tod = t;
         todHold = 1e9;
       },
@@ -7537,21 +7798,18 @@ export function openPlaza(options) {
       /** Tests: how far the server's corrections have moved you (px). */
       corrected: () => corrected,
       /** Tests: put or pose you (x, y, face …), as stepped and as drawn. */
-      place(patch) {
+      place(patch: Partial<PlazaBody>) {
         Object.assign(C, patch);
         Object.assign(P, patch);
       },
       others,
       /** Tests: show an emote, or play a pair emote, on body `b`. */
-      showEmote: (b, e) => showEmote(b, e),
-      startPair: (b, id) =>
-        startPair(
-          b,
-          PLAZA_PAIR_EMOTES.find((p) => p.id === id),
-        ),
+      showEmote: (b: Figure, e: string) => showEmote(b, e),
+      startPair: (b: Figure, id: string) =>
+        startPair(b, PLAZA_PAIR_EMOTES.find((p) => p.id === id) as PairEmote),
       /** Tests: whether body `b` draws on its rig this frame (rigMove). */
-      rigged: (b) => !!b.rigged,
-      rigReady: (b) => !!b.rig?.ready,
+      rigged: (b: Figure) => !!b.rigged,
+      rigReady: (b: Figure) => !!b.rig?.ready,
       /**
        * Tests: body `b`'s sprite and its rig, drawn side by side into a
        * canvas `k` times the Plaza's size, at rest (or `age` seconds into a
@@ -7563,7 +7821,20 @@ export function openPlaza(options) {
        * moves whole blocks. Resolves the picture, the blocks that differ
        * and the blocks either paints.
        */
-      rigVsSprite(b, k = 3, age = 0, view = "down", skin = null) {
+      rigVsSprite(
+        b:
+          | string
+          | {
+              face: number;
+              img: FighterImage;
+              rig?: PlazaRig;
+              view?: PlazaView;
+            },
+        k = 3,
+        age = 0,
+        view: PlazaView = "down",
+        skin: SkinLook | null = null,
+      ) {
         // A body, or a fighter by id (its own look, or `skin`), in `view`.
         if (typeof b === "string")
           b = {
@@ -7575,14 +7846,15 @@ export function openPlaza(options) {
         const sp = spriteOf(b),
           s = PLAZA_SPRITE_PX;
         // (A side or back view: its own sprite, once painted.)
-        if (b.view !== "down" && !b.img.views.get(b.view)?.sprite) return null;
+        if (b.view !== "down" && !b.img.views.get(b.view as PlazaView)?.sprite)
+          return null;
         if (!sp || !b.rig?.ready) return null;
         const w = s * k,
           h = Math.round(s * 1.1) * k,
           c = document.createElement("canvas");
         c.width = w * 2;
         c.height = h;
-        const g = c.getContext("2d", { willReadFrequently: true });
+        const g = canvas2d(c, "a rig check", { willReadFrequently: true });
         g.scale(k, k);
         drawSprite(g, sp, s / 2, s, s, b.face, 0, 0);
         drawPlazaRig(
@@ -7635,7 +7907,14 @@ export function openPlaza(options) {
        * the Plaza's size: `key` an emote or pair emote id, `ages` seconds
        * into it. Null until that fighter's parts are painted (ask again).
        */
-      rigStrip(character, key, ages, k = 3, calm = false, skin = null) {
+      rigStrip(
+        character: string,
+        key: string,
+        ages: number[],
+        k = 3,
+        calm = false,
+        skin: SkinLook | null = null,
+      ) {
         const rig = plazaRig(character, skin, null),
           m = EMOTE_MOVES[key],
           s = PLAZA_SPRITE_PX;
@@ -7646,7 +7925,7 @@ export function openPlaza(options) {
           c = document.createElement("canvas");
         c.width = cw * k * ages.length;
         c.height = ch * k;
-        const g = c.getContext("2d");
+        const g = canvas2d(c, "a rig strip");
         g.fillStyle = "#e9dfc9";
         g.fillRect(0, 0, c.width, c.height);
         g.scale(k, k);
@@ -7671,9 +7950,9 @@ export function openPlaza(options) {
        * view's parts are painted (ask again).
        */
       gaitStrip(
-        character,
-        view,
-        times,
+        character: string,
+        view: PlazaView,
+        times: number[],
         { walk = 1, k = 3, calm = false, skin = null, face = 1 } = {},
       ) {
         const rig = plazaRig(character, skin, null, view),
@@ -7684,7 +7963,7 @@ export function openPlaza(options) {
           c = document.createElement("canvas");
         c.width = cw * k * times.length;
         c.height = ch * k;
-        const g = c.getContext("2d");
+        const g = canvas2d(c, "a rig strip");
         g.fillStyle = "#e9dfc9";
         g.fillRect(0, 0, c.width, c.height);
         g.scale(k, k);
@@ -7719,22 +7998,22 @@ export function openPlaza(options) {
         return c.toDataURL();
       },
       /** Tests: whether body `b` walks or breathes on its rig this frame. */
-      gaited: (b) => !!b.gait,
+      gaited: (b: Figure) => !!b.gait,
       gaitSet: () => gaitSet,
       /**
        * Tests: what drawing body `b` costs, ms per fighter, as its sprite
        * and on its rig mid-emote (`n` of each into a Plaza-sized canvas).
        */
-      rigCost(b, n = 200) {
+      rigCost(b: Figure, n = 200) {
         const sp = spriteOf(b);
         if (!sp || !b.rig?.ready) return null;
         const c = document.createElement("canvas");
         c.width = cv.width;
         c.height = cv.height;
-        const g = c.getContext("2d"),
+        const g = canvas2d(c, "a rig cost probe"),
           s = PLAZA_SPRITE_PX,
           pose = emotePose(EMOTE_MOVES["💃"], 0.6, 1, false, b.rig.prop),
-          at = (i) => [
+          at = (i: number) => [
             40 + ((i * 53) % (c.width - 80)),
             120 + ((i * 31) % (c.height - 140)),
           ];
@@ -7770,9 +8049,10 @@ export function openPlaza(options) {
       /** Gift boxes in the air or open, and confetti flying (tests). */
       gifts: () => gifts.list(),
       /** Sparkling from a rainbow box (profile id; tests). */
-      sparkling: (id) => gifts.sparkling(id),
+      sparkling: (id: number) => gifts.sparkling(id),
       /** The feed's lines, newest first (tests). */
-      feed: () => [...$("pz-feed").children].map((d) => d.textContent),
+      feed: () =>
+        Array.from(need("pz-feed").children).map((d) => d.textContent),
       /** Why the Plaza might not be moving on (tests' failure reports):
        * asleep, covered, how long since a snapshot, and you as drawn. */
       health: () => ({
@@ -7795,7 +8075,7 @@ export function openPlaza(options) {
         ),
         srv: srv && { x: srv.x, y: srv.y, acked: !!srv.acked },
         low,
-        photo: !$("pz-photo").hidden,
+        photo: !need("pz-photo").hidden,
         hidden: document.hidden,
         visibility: document.visibilityState,
       }),

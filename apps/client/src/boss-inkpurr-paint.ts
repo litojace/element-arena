@@ -1,5 +1,5 @@
-// @ts-nocheck
 import { INK_TRIMS } from "./boss-inkpurr-trims";
+import { canvas2d } from "./app/canvas2d";
 /**
  * Inkpurr's painters, ported from the approved demo (scratchpad hd-ink):
  * pure canvas drawing (ctx, k) for every piece, in every one of the five
@@ -13,16 +13,136 @@ import { INK_TRIMS } from "./boss-inkpurr-trims";
  * Rig units: x = its left, y = up, z = forward; a view is a yaw about y with
  * a fixed 14 degree camera pitch. Screen = (x, -y).
  */
+/** A screen point (y down). */
+interface Pt {
+  x: number;
+  y: number;
+}
+/** A rig point or direction (x left, y up, z forward), or a camera-space one. */
+interface Pt3 {
+  x: number;
+  y: number;
+  z: number;
+}
+type Ctx = CanvasRenderingContext2D;
+type View = ReturnType<typeof makeView>;
+/** A piece's box in rig units: [x0, y0, x1, y1]; also a trim rect [x, y, w, h]. */
+type Box = [number, number, number, number];
+type Side = "L" | "R";
+type ArmPose = keyof typeof ARM_POSES;
+type Lobe = (typeof LOBES)[number];
+type EarGeom = ReturnType<typeof earGeom>;
+type EyeKind = "front" | "near" | "far" | "side";
+/** One eye's placement in a face view (eyeLayout). */
+interface EyeSpot {
+  x: number;
+  y: number;
+  hw: number;
+  hh: number;
+  /** +1 or -1: which way the inner (nose) end lies. */
+  inner: number;
+  kind: EyeKind;
+  look: number;
+  left: boolean;
+}
+// ── the painters' keys (a piece's opt.k) ──
+/** A body view: an index into VIEWS. */
+interface ViewKey {
+  v: number;
+}
+interface BodyKey extends ViewKey {
+  yaw?: number;
+}
+/** A face view (0..2) or, with fy, a face yaw. */
+interface FaceKey {
+  v: number;
+  fy?: number;
+}
+interface EyesKey extends FaceKey {
+  expr: string;
+}
+interface MouthKey extends FaceKey {
+  m: string;
+}
+interface ArmKey extends ViewKey {
+  side: Side;
+  pose: ArmPose;
+  st?: number;
+}
+interface HangsKey extends ViewKey {
+  ph: number;
+}
+interface MoonKey {
+  hot?: boolean;
+}
+interface CoreKey {
+  open: number;
+}
+interface HangKey {
+  len: number;
+}
+interface DripsKey {
+  n: number;
+  f: number;
+}
+interface MeltKey {
+  f: number;
+}
+interface GlowKey {
+  stops: [number, string][];
+}
+type Painter<K> = (ctx: Ctx, k: K) => void;
+interface PieceOpt<K> {
+  k?: K;
+  line?: number;
+  lineColor?: string;
+  outline?: boolean;
+  grain?: boolean;
+}
+/** One atlas piece to paint: its painter takes its own key type, so the list holds them as Painter<never>. */
+interface InkPieceSpec {
+  name: string;
+  box: Box;
+  q: number;
+  draw: Painter<never>;
+  opt: PieceOpt<unknown>;
+}
+/** A painted piece, trimmed: its canvas and where its origin sits in it. */
+interface InkPiece {
+  name: string;
+  src: HTMLCanvasElement;
+  sx: number;
+  sy: number;
+  w: number;
+  h: number;
+  q: number;
+  ox: number;
+  oy: number;
+}
+/** A piece's frame in the packed atlas. */
+interface InkFrame {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  q: number;
+  ox: number;
+  oy: number;
+}
+interface InkAtlasMemo {
+  ref: WeakRef<HTMLCanvasElement>;
+  frames: Record<string, InkFrame>;
+  bytes: number;
+}
 const TAU = Math.PI * 2,
   DEG = Math.PI / 180;
-const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
-const lerp = (a, b, t) => a + (b - a) * t;
-const smooth = (a, b, x) => {
+const clamp = (v: number, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const smooth = (a: number, b: number, x: number) => {
   const t = clamp((x - a) / (b - a));
   return t * t * (3 - 2 * t);
 };
-const ease = (t) => t * t * (3 - 2 * t);
-function rng(seed) {
+function rng(seed: number) {
   return () => {
     seed = (seed + 0x6d2b79f5) | 0;
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
@@ -30,16 +150,13 @@ function rng(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-const norm3 = (x, y, z) => {
+const norm3 = (x: number, y: number, z: number) => {
   const l = Math.hypot(x, y, z) || 1;
   return { x: x / l, y: y / l, z: z / l };
 };
-const dot3 = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
 const PITCH = 14 * DEG,
   CP = Math.cos(PITCH),
   SP = Math.sin(PITCH);
-/** Key light in camera space (x right, y up, z to camera): warm, top-left, front. */
-const LIGHT = norm3(-0.58, 0.62, 0.52);
 /** The five drawn views. The other three facings are mirrors. */
 const VIEWS = [
   { id: "F", yaw: 0 },
@@ -49,10 +166,10 @@ const VIEWS = [
   { id: "B", yaw: 180 * DEG },
 ];
 /** A view for painting: local point → camera space and screen. */
-function makeView(yaw) {
+function makeView(yaw: number) {
   const c = Math.cos(yaw),
     s = Math.sin(yaw);
-  const cam = (x, y, z) => {
+  const cam = (x: number, y: number, z: number) => {
     const X = x * c + z * s,
       Z = -x * s + z * c;
     return { x: X, y: y * CP - Z * SP, z: Z * CP + y * SP };
@@ -61,23 +178,19 @@ function makeView(yaw) {
     yaw,
     cam,
     /** Screen point (y down) with depth z (bigger = nearer). */
-    P: (p) => {
+    P: (p: Pt3) => {
       const r = cam(p.x, p.y, p.z);
       return { x: r.x, y: -r.y, z: r.z };
     },
     /** A local direction in camera space. */
-    N: (d) => cam(d.x, d.y, d.z),
+    N: (d: Pt3) => cam(d.x, d.y, d.z),
   };
 }
 
-function norm2(x, y) {
+function norm2(x: number, y: number) {
   const l = Math.hypot(x, y) || 1;
   return { x: x / l, y: y / l };
 }
-const qbez = (a, b, c, t) => ({
-  x: (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * b.x + t * t * c.x,
-  y: (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * b.y + t * t * c.y,
-});
 /** Atlas px per rig px of the piece being painted (blur radii and shadows are in canvas px). */
 let PQ = 1;
 /**
@@ -87,16 +200,20 @@ let PQ = 1;
  * way: its texture uploads the finished canvas once.
  */
 let SOFT = false;
-const ctx2d = (c) =>
-  c.getContext("2d", SOFT ? { willReadFrequently: true } : undefined);
+const ctx2d = (c: HTMLCanvasElement) =>
+  canvas2d(
+    c,
+    "the Inkpurr atlas",
+    SOFT ? { willReadFrequently: true } : undefined,
+  );
 // ── paper grain (one small pattern, laid over every painted piece) ──
-const GRAINS = {};
+const GRAINS: Partial<Record<"cpu" | "gpu", HTMLCanvasElement>> = {};
 function grainCanvas() {
   const kind = SOFT ? "cpu" : "gpu";
   if (GRAINS[kind]) return GRAINS[kind];
   const c = document.createElement("canvas");
   c.width = c.height = 96;
-  const g = ctx2d(c),
+  const g: CanvasRenderingContext2D = ctx2d(c),
     r = rng(77);
   for (let i = 0; i < 520; i++) {
     const v = r();
@@ -126,7 +243,7 @@ const B_TOP = 80,
   B_BOT = -56,
   B_R = 80;
 /** Radius of the blob at height y: a round dome, a full belly, a soft wide base that sits on its puddle. */
-function blobR(y) {
+function blobR(y: number) {
   const t = clamp((B_TOP - y) / (B_TOP - B_BOT));
   let r;
   if (t < 0.56) {
@@ -140,35 +257,15 @@ function blobR(y) {
   return B_R * r;
 }
 /** A point on the surface at angle phi round the axis (0 = the way it faces, + = its left), height y, pushed out by `out`. */
-function surf(phi, y, out = 0) {
+function surf(phi: number, y: number, out = 0) {
   const r = blobR(y) + out;
   return { x: r * Math.sin(phi), y, z: r * Math.cos(phi) };
 }
-function surfVisible(V, phi, y) {
+function surfVisible(V: View, phi: number, y: number) {
   const d = (blobR(y + 1) - blobR(y - 1)) / 2;
   return V.N(norm3(Math.sin(phi), -d, Math.cos(phi))).z > 0.02;
 }
-const yS = (y) => -y * CP; // screen y of the axis at height y
-/** Front arc of the ring at height y (the near half, seen from a little above). */
-function frontArc(
-  path,
-  y,
-  out = 0,
-  from = -Math.PI / 2,
-  to = Math.PI / 2,
-  move = true,
-) {
-  const r = blobR(y) + out,
-    n = 40;
-  for (let i = 0; i <= n; i++) {
-    const a = from + ((to - from) * i) / n;
-    const x = r * Math.sin(a),
-      sy = yS(y) + r * Math.cos(a) * SP;
-    if (i === 0 && move) path.moveTo(x, sy);
-    else path.lineTo(x, sy);
-  }
-  return path;
-}
+const yS = (y: number) => -y * CP; // screen y of the axis at height y
 /** The blob's outline: the union of every horizontal ring (the same in all views). */
 function silPath() {
   const p = new Path2D();
@@ -187,7 +284,7 @@ const LOBES = Array.from({ length: 9 }, (_, i) => ({
   w: 14 + ((i * 5) % 4) * 1.6,
   len: 4 + ((i * 7) % 5) * 1.3,
 }));
-function lobePath(p, V, L, grow = 0) {
+function lobePath(p: Path2D, V: View, L: Lobe, grow = 0) {
   const q = V.P(surf(L.phi, B_BOT + 7, -4));
   const w = L.w,
     len = L.len + grow,
@@ -201,7 +298,10 @@ function lobePath(p, V, L, grow = 0) {
 }
 const HAS_FILTER = (() => {
   try {
-    const c = document.createElement("canvas").getContext("2d");
+    const c = canvas2d(
+      document.createElement("canvas"),
+      "the canvas filter check",
+    );
     c.filter = "blur(2px)";
     return c.filter === "blur(2px)";
   } catch (e) {
@@ -209,18 +309,25 @@ const HAS_FILTER = (() => {
   }
 })();
 /** Blur a few strokes while painting (radius in rig px); a no-op where canvas filters are missing. */
-function soft(ctx, px, fn) {
+function soft(ctx: Ctx, px: number, fn: () => void) {
   ctx.save();
   if (HAS_FILTER) ctx.filter = `blur(${(px * PQ).toFixed(2)}px)`;
   fn();
   ctx.restore();
 }
 /** A light or shade cast inward from the outline (an inner shadow), optionally shifted to one side. */
-function innerGlow(ctx, path, color, blur, dx = 0, dy = 0) {
+function innerGlow(
+  ctx: Ctx,
+  path: Path2D,
+  color: string,
+  blur: number,
+  dx = 0,
+  dy = 0,
+) {
   const c = document.createElement("canvas");
   c.width = ctx.canvas.width;
   c.height = ctx.canvas.height;
-  const g = ctx2d(c);
+  const g: CanvasRenderingContext2D = ctx2d(c);
   g.fillStyle = "#000";
   g.fillRect(0, 0, c.width, c.height);
   g.setTransform(ctx.getTransform());
@@ -248,7 +355,7 @@ const RIM = "rgba(176,198,255,0.95)";
 const EAR_PHI = 0.6,
   EAR_Y = 54;
 /** One cat ear in a view: screen outline, inner ear, depth and how much of its front shows. side +1 = its left. */
-function earGeom(V, side) {
+function earGeom(V: View, side: number) {
   const phi = side * EAR_PHI;
   const c = surf(phi, EAR_Y, -5);
   const tan = { x: Math.cos(phi), y: 0, z: -Math.sin(phi) };
@@ -269,10 +376,10 @@ function earGeom(V, side) {
   return { P1, P2, T, z: V.P(c).z, front };
 }
 /** A rounded ear shape through base corners a, b and tip t: convex sides, a round tip, a base sunk into the head. */
-function earShape(a, b, t, bulge = 4.5, sink = 7) {
+function earShape(a: Pt, b: Pt, t: Pt, bulge = 4.5, sink = 7) {
   const cx = (a.x + b.x + t.x) / 3,
     cy = (a.y + b.y + t.y) / 3;
-  const bul = (m) => {
+  const bul = (m: Pt) => {
     const d = norm2(m.x - cx, m.y - cy);
     return { x: m.x + d.x * bulge, y: m.y + d.y * bulge };
   };
@@ -289,7 +396,7 @@ function earShape(a, b, t, bulge = 4.5, sink = 7) {
   p.closePath();
   return p;
 }
-function paintEar(ctx, E) {
+function paintEar(ctx: Ctx, E: EarGeom) {
   const p = earShape(E.P1, E.P2, E.T);
   const mid = { x: (E.P1.x + E.P2.x) / 2, y: (E.P1.y + E.P2.y) / 2 };
   const g = ctx.createLinearGradient(mid.x, mid.y, E.T.x, E.T.y);
@@ -340,7 +447,7 @@ function paintEar(ctx, E) {
 }
 
 // ════════════════ body ════════════════
-function bodyPath(V, ears) {
+function bodyPath(V: View, ears: boolean) {
   const p = silPath();
   for (const L of LOBES) lobePath(p, V, L);
   if (ears)
@@ -351,7 +458,7 @@ function bodyPath(V, ears) {
   return p;
 }
 /** The ink body in view k.v (or k.yaw): glossy deep indigo, moonlit rim, a violet depth glow, the far ear behind and the near ear in front. */
-function paintBody(ctx, k) {
+function paintBody(ctx: Ctx, k: BodyKey) {
   const yaw = k.yaw != null ? k.yaw : VIEWS[k.v].yaw,
     V = makeView(yaw);
   const sil = silPath();
@@ -446,7 +553,7 @@ function paintBody(ctx, k) {
   for (const E of ears) if (E.z >= 0) paintEar(ctx, E);
 }
 /** Phase 2–3: the ink gets darker and more liquid (an overlay; the gloss and rim stay on top in the body). */
-function paintDeep(ctx, k) {
+function paintDeep(ctx: Ctx, k: ViewKey) {
   const V = makeView(VIEWS[k.v].yaw);
   const p = bodyPath(V, true);
   ctx.save();
@@ -469,7 +576,7 @@ function paintDeep(ctx, k) {
 // always the same circles, clipped by the opening and curved lids. The face
 // is never squashed with the body: the rig only moves it.
 const FACE_YAW = [0, 36 * DEG, 66 * DEG];
-const faceYawOf = (bodyYaw) =>
+const faceYawOf = (bodyYaw: number) =>
   bodyYaw <= 45 * DEG
     ? bodyYaw * 0.8
     : 36 * DEG + (bodyYaw - 45 * DEG) * (30 / 45);
@@ -490,10 +597,10 @@ const EYE_LINE = yS(EYE_Y) + blobR(EYE_Y) * Math.cos(EYE_PHI) * SP;
 const MOUTH_LINE = yS(MOUTH_Y) + blobR(MOUTH_Y) * SP;
 /** Gem and mouth keep the front view's heights in every view, so gem · eyes · mouth spacing never changes with the turn. */
 const GEM_LINE = yS(GEM_Y) + (blobR(GEM_Y) + 1) * SP;
-function eyeLayout(vOrYaw, isYaw = false) {
+function eyeLayout(vOrYaw: number, isYaw = false) {
   const fy = isYaw ? vOrYaw : FACE_YAW[vOrYaw],
     V = makeView(fy),
-    out = [];
+    out: EyeSpot[] = [];
   const fc = V.P(surf(0, EYE_Y));
   const rr = blobR(EYE_Y);
   const look = fy < 4 * DEG ? -1.8 : 2.6; // the sly sideways glance; at a turn, toward where it faces
@@ -501,7 +608,7 @@ function eyeLayout(vOrYaw, isYaw = false) {
     const a = phi + fy,
       c = Math.cos(a);
     const q = V.P(surf(phi, EYE_Y));
-    let kind;
+    let kind: EyeKind;
     if (fy < 4 * DEG) kind = "front";
     else if (fy >= PROFILE_AT) {
       if (phi > 0) continue;
@@ -534,7 +641,7 @@ function eyeLayout(vOrYaw, isYaw = false) {
   }
   return out;
 }
-function cubicPt(c, t) {
+function cubicPt(c: Pt[], t: number) {
   const u = 1 - t;
   return {
     x:
@@ -550,7 +657,7 @@ function cubicPt(c, t) {
   };
 }
 /** The eye opening (upright, screen space): a rounded almond, or a profile shape with a curved front. */
-function eyeOpening(e) {
+function eyeOpening(e: EyeSpot) {
   const { x, y, hw, hh, inner: n, kind } = e;
   const p = new Path2D();
   if (kind === "side") {
@@ -578,7 +685,7 @@ function eyeOpening(e) {
       O.y,
     );
     p.closePath();
-    return { p, top: (t) => cubicPt([O, c1, c2, A], t) };
+    return { p, top: (t: number) => cubicPt([O, c1, c2, A], t) };
   }
   const lift = kind === "far" ? hh * 0.16 : hh * 0.08;
   const I = { x: x + n * hw, y: y + hh * 0.14 },
@@ -596,11 +703,15 @@ function eyeOpening(e) {
     I.y,
   );
   p.closePath();
-  return { p, top: (t) => cubicPt([O, c2, c1, I], t) };
+  return { p, top: (t: number) => cubicPt([O, c2, c1, I], t) };
 }
 /** Lid height (fraction of hh above the centre) at the inner and outer ends: sly is heavy-lidded toward the nose. */
-const LIDS = { idle: [0.08, 0.5], glare: [-0.28, 0.32], wide: [2, 2] };
-function paintEye(ctx, e, expr) {
+const LIDS: Record<string, number[]> = {
+  idle: [0.08, 0.5],
+  glare: [-0.28, 0.32],
+  wide: [2, 2],
+};
+function paintEye(ctx: Ctx, e: EyeSpot, expr: string) {
   const { x, y, hw, hh, inner: n, kind } = e;
   const flickDir = -n;
   ctx.lineCap = "round";
@@ -657,7 +768,7 @@ function paintEye(ctx, e, expr) {
   const O = eyeOpening(e);
   const [li, lo] = LIDS[expr] || LIDS.idle;
   // the lid: a curve from the inner (front) end to the outer end, always arched (no straight cut)
-  const lidY = (px) => {
+  const lidY = (px: number) => {
     const t = clamp((px - (x - n * hw)) / (2 * n * hw));
     return (
       y -
@@ -749,7 +860,7 @@ function paintEye(ctx, e, expr) {
     const q = O.top(i / 24);
     pts.push({ x: q.x, y: Math.max(q.y, Math.min(lidY(q.x), y + hh * 0.6)) });
   }
-  const taper = (t) => Math.pow(1 - t, 0.6);
+  const taper = (t: number) => Math.pow(1 - t, 0.6);
   const band = new Path2D();
   pts.forEach((q, i) => {
     const t = i / 24,
@@ -808,7 +919,7 @@ function paintEye(ctx, e, expr) {
   ctx.stroke();
   ctx.restore();
 }
-function paintEyes(ctx, k) {
+function paintEyes(ctx: Ctx, k: EyesKey) {
   const E = k.fy != null ? eyeLayout(k.fy, true) : eyeLayout(k.v);
   for (const e of E) {
     if (k.expr === "dizzy") continue;
@@ -829,7 +940,7 @@ function paintEyes(ctx, k) {
   paintGem(ctx, { v: k.v, fy: k.fy });
 }
 /** Mouth placement and kind (front, ¾ or side), from the surface; drawn upright. */
-function mouthLayout(vOrYaw, isYaw = false) {
+function mouthLayout(vOrYaw: number, isYaw = false) {
   const fy = isYaw ? vOrYaw : FACE_YAW[vOrYaw],
     V = makeView(fy);
   const q = V.P(surf(0, MOUTH_Y));
@@ -843,13 +954,13 @@ function mouthLayout(vOrYaw, isYaw = false) {
       : clamp(q.x, -lim, lim);
   return { x: mx, y: MOUTH_LINE - 2, kind, wn, wf };
 }
-function paintMouth(ctx, k) {
+function paintMouth(ctx: Ctx, k: MouthKey) {
   const M = k.fy != null ? mouthLayout(k.fy, true) : mouthLayout(k.v);
   const { x, y, wn, wf } = M;
-  const X = (u) => x + (u < 0 ? u * wn : u * wf);
+  const X = (u: number) => x + (u < 0 ? u * wn : u * wf);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  const line = (draw) => {
+  const line = (draw: () => void) => {
     // a dark line with a faint lavender lip under it, so it reads on the ink
     ctx.save();
     ctx.translate(0, 1.3);
@@ -863,7 +974,7 @@ function paintMouth(ctx, k) {
     draw();
     ctx.stroke();
   };
-  const fang = (fx, fy, s = 1) => {
+  const fang = (fx: number, fy: number, s = 1) => {
     ctx.fillStyle = "#fffaf4";
     ctx.beginPath();
     ctx.moveTo(fx - 2.4 * s, fy);
@@ -943,7 +1054,7 @@ function paintMouth(ctx, k) {
   }
 }
 /** The gold gem on the brow (a jewel on the surface: it turns with it). */
-function gemLayout(v, fyIn) {
+function gemLayout(v: number, fyIn?: number) {
   const fy = fyIn != null ? fyIn : FACE_YAW[v],
     V = makeView(fy),
     q = V.P(surf(0, GEM_Y, 1));
@@ -951,7 +1062,7 @@ function gemLayout(v, fyIn) {
   const x = fy >= PROFILE_AT ? Math.sign(q.x || 1) * blobR(GEM_Y) * 0.66 : q.x;
   return { x, y: GEM_LINE, c: Math.max(0.42, Math.cos(fy)) };
 }
-function paintGem(ctx, k) {
+function paintGem(ctx: Ctx, k: FaceKey) {
   const G = gemLayout(k.v, k.fy);
   ctx.save();
   ctx.translate(G.x, G.y);
@@ -1002,7 +1113,7 @@ function paintGem(ctx, k) {
 }
 
 /** Fade a limb's root into nothing, so it grows out of the body instead of sitting on it. */
-function fadeRoot(ctx, x, y, r) {
+function fadeRoot(ctx: Ctx, x: number, y: number, r: number) {
   ctx.save();
   ctx.globalCompositeOperation = "destination-out";
   const g = ctx.createRadialGradient(x, y, 0, x, y, r);
@@ -1118,9 +1229,9 @@ const ARM_POSES = {
     wave: 0.8,
   },
 };
-const ARM_POSE_NAMES = Object.keys(ARM_POSES);
-const armStates = (pose) => ARM_POSES[pose].s.length;
-const cub = (c, t) => {
+const ARM_POSE_NAMES = Object.keys(ARM_POSES) as ArmPose[];
+const armStates = (pose: ArmPose) => ARM_POSES[pose].s.length;
+const cub = (c: number[][], t: number) => {
   const u = 1 - t,
     a = u * u * u,
     b = 3 * u * u * t,
@@ -1132,7 +1243,7 @@ const cub = (c, t) => {
     z: a * c[0][2] + b * c[1][2] + d * c[2][2] + e * c[3][2],
   };
 };
-function armModel(pose, side, st = 0) {
+function armModel(pose: ArmPose, side: Side, st = 0) {
   const P = ARM_POSES[pose],
     sx = side === "L" ? 1 : -1;
   const c = P.s[Math.min(st, P.s.length - 1)].map((q) => [
@@ -1148,7 +1259,7 @@ function armModel(pose, side, st = 0) {
   return pts;
 }
 /** One tendril with its paw, painted per view: a tapering tube, lit from the upper left, rimmed on the right. */
-function paintArm(ctx, k) {
+function paintArm(ctx: Ctx, k: ArmKey) {
   const V = makeView(VIEWS[k.v].yaw),
     P = ARM_POSES[k.pose],
     st = k.st || 0;
@@ -1163,7 +1274,7 @@ function paintArm(ctx, k) {
     return { x: q.x - d.y * w, y: q.y + d.x * w };
   });
   // one soft outline: a limb that narrows a little, then swells into a round paw; round caps at both ends (no seams, no stacked circles)
-  const hwAt = (s) =>
+  const hwAt = (s: number) =>
     s < 0.62 ? lerp(12, 8.5, s / 0.62) : lerp(8.5, 12.5, smooth(0.62, 1, s));
   const L = [],
     R = [],
@@ -1178,7 +1289,7 @@ function paintArm(ctx, k) {
     R.push({ x: C[i].x + d.y * hw, y: C[i].y - d.x * hw });
   }
   const shape = new Path2D();
-  const through = (pts) => {
+  const through = (pts: Pt[]) => {
     for (let i = 1; i < pts.length - 1; i++)
       shape.quadraticCurveTo(
         pts[i].x,
@@ -1250,7 +1361,7 @@ const TAIL_C = [
 /** The crescent is drawn a little larger than painted: it is a tell, it must read at a glance. */
 const MOON_S = 1.3;
 /** The tail in view k.v, drawn about its root: a tapering ink tube curling up behind its right side. */
-function paintTail(ctx, k) {
+function paintTail(ctx: Ctx, k: ViewKey) {
   const V = makeView(VIEWS[k.v].yaw),
     r0 = V.P(TAIL_ROOT);
   const C = [];
@@ -1322,7 +1433,7 @@ function moonPath() {
   p.closePath();
   return p;
 }
-function paintMoon(ctx, k) {
+function paintMoon(ctx: Ctx, k: MoonKey) {
   ctx.translate(-MOON_JOIN.x, -MOON_JOIN.y);
   const p = moonPath();
   if (k.hot) {
@@ -1364,7 +1475,7 @@ function paintMoon(ctx, k) {
 
 // ════════════════ core, drips, puddle, melt ════════════════
 /** Found: the ink parts over its middle and a gold core of moonlight shows. k.open 0..1 (frames). */
-function paintCore(ctx, k) {
+function paintCore(ctx: Ctx, k: CoreKey) {
   const o = k.open;
   const lens = new Path2D();
   lens.moveTo(0, -24 * (0.5 + 0.5 * o));
@@ -1401,7 +1512,7 @@ function paintCore(ctx, k) {
   ctx.stroke(lens);
 }
 /** A hanging drip (on the base, more each phase): a thin neck of ink stretching down to a round bead. */
-function paintHang(ctx, k) {
+function paintHang(ctx: Ctx, k: HangKey) {
   const len = k.len,
     bead = 4.6 + len * 0.06;
   const p = new Path2D();
@@ -1440,7 +1551,7 @@ function paintHang(ctx, k) {
   ctx.fill();
 }
 /** A falling drop of ink. */
-function paintDrop(ctx) {
+function paintDrop(ctx: Ctx) {
   const p = new Path2D();
   p.moveTo(0, -9);
   p.bezierCurveTo(2.5, -4, 5, -1, 5, 2.5);
@@ -1461,10 +1572,10 @@ function paintDrop(ctx) {
   ctx.fill();
 }
 /** The glossy ink puddle under it: part of the creature (it oozes), the same under every copy. Not a shadow. */
-function paintPuddle(ctx) {
+function paintPuddle(ctx: Ctx) {
   const p = new Path2D();
   const r = rng(9);
-  const pts = [];
+  const pts: Pt[] = [];
   for (let i = 0; i < 14; i++) {
     const a = (i / 14) * TAU,
       rr = 1 + (r() - 0.5) * 0.16;
@@ -1520,10 +1631,10 @@ function paintPuddle(ctx) {
  * outline with the two ears and the crescent tail, soft at the far end.
  * Local x runs away from the light (0 = under it), drawn flat, squashed onto the floor by the rig.
  */
-function paintCastShadow(ctx) {
+function paintCastShadow(ctx: Ctx) {
   const p = new Path2D();
   p.ellipse(70, 0, 66, 40, 0, 0, TAU);
-  const ear = (s) => {
+  const ear = (s: number) => {
     p.moveTo(118, s * 12);
     p.quadraticCurveTo(150, s * 18, 152, s * 30);
     p.quadraticCurveTo(136, s * 34, 122, s * 30);
@@ -1546,7 +1657,7 @@ function paintCastShadow(ctx) {
   });
 }
 /** The melted puddle left at dawn, with its little moon lying in it. */
-function paintMelt(ctx) {
+function paintMelt(ctx: Ctx) {
   ctx.save();
   ctx.scale(1.6, 1.25);
   paintPuddle(ctx);
@@ -1574,7 +1685,7 @@ function paintMelt(ctx) {
 }
 
 /** All the hanging drips of a view for a phase, as one strip (one image instead of up to nine). */
-function paintHangs(ctx, k) {
+function paintHangs(ctx: Ctx, k: HangsKey) {
   const V = makeView(VIEWS[k.v].yaw),
     yaw = VIEWS[k.v].yaw;
   for (const h of HANGS) {
@@ -1589,7 +1700,7 @@ function paintHangs(ctx, k) {
 const DRIP_FRAMES = 6,
   DRIP_L = 36;
 /** One frame of the falling drips: n drops at staggered heights down a DRIP_L column, a ripple where one lands. Stretched to fit at runtime. */
-function paintDrips(ctx, k) {
+function paintDrips(ctx: Ctx, k: DripsKey) {
   const n = k.n;
   for (let i = 0; i < n; i++) {
     const u = (k.f / DRIP_FRAMES + i / n + 0.13 * i) % 1,
@@ -1625,7 +1736,7 @@ const QUAL = {
   melt: 1.0,
   fx: 0.75,
 };
-const BODY_BOX = [-112, -130, 112, 104];
+const BODY_BOX: Box = [-112, -130, 112, 104];
 const HANGS = [
   { ph: 1, phi: 0.75, len: 18 },
   { ph: 1, phi: -1.6, len: 15 },
@@ -1647,7 +1758,7 @@ export function buildInkAtlas(qScale = 1) {
     atlas = packPieces(
       inkPieceSpecs(qScale)
         .map((p) => paintPiece(p.name, p.box, p.q, p.draw, p.opt))
-        .filter(Boolean),
+        .filter(Boolean) as InkPiece[],
     );
   } finally {
     SOFT = false;
@@ -1661,12 +1772,16 @@ export function buildInkAtlas(qScale = 1) {
   return atlas;
 }
 /** The last battle atlas: its canvas held weakly (the battle's texture keeps it), its small frame table not. */
-let lastAtlas;
+let lastAtlas: InkAtlasMemo | undefined;
 /** The battle atlas, if one was painted and is still in memory (the briefing reuses it). */
 export function paintedInkAtlas() {
   const canvas = lastAtlas?.ref.deref();
   return canvas && canvas.width > 0
-    ? { canvas, frames: lastAtlas.frames, bytes: lastAtlas.bytes }
+    ? {
+        canvas,
+        frames: (lastAtlas as InkAtlasMemo).frames,
+        bytes: (lastAtlas as InkAtlasMemo).bytes,
+      }
     : undefined;
 }
 /**
@@ -1674,14 +1789,14 @@ export function paintedInkAtlas() {
  * own (the briefing's picture, read back into a PNG): all CPU canvases,
  * never the whole set.
  */
-export function buildInkPieces(names) {
+export function buildInkPieces(names: Set<string>) {
   SOFT = true;
   try {
     return packPieces(
       inkPieceSpecs(1)
         .filter((p) => names.has(p.name))
         .map((p) => paintPiece(p.name, p.box, p.q, p.draw, p.opt))
-        .filter(Boolean),
+        .filter(Boolean) as InkPiece[],
     );
   } finally {
     SOFT = false;
@@ -1689,10 +1804,15 @@ export function buildInkPieces(names) {
 }
 /** The list of pieces (name, box in rig units, atlas px per rig unit, painter, options). */
 export function inkPieceSpecs(qScale = 1) {
-  const pieces = [];
-  const piece = (name, box, q, draw, opt = {}) =>
-    pieces.push({ name, box, q, draw, opt });
-  const Q = (k) => QUAL[k] * qScale;
+  const pieces: InkPieceSpec[] = [];
+  const piece = <K>(
+    name: string,
+    box: Box,
+    q: number,
+    draw: Painter<K>,
+    opt: PieceOpt<K> = {},
+  ) => pieces.push({ name, box, q, draw, opt });
+  const Q = (k: keyof typeof QUAL) => QUAL[k] * qScale;
   const LINE = "rgba(4,2,12,0.95)";
   for (let v = 0; v < 5; v++) {
     piece(`body_${v}`, BODY_BOX, Q("body"), paintBody, {
@@ -1709,7 +1829,7 @@ export function inkPieceSpecs(qScale = 1) {
       line: 1.4,
       lineColor: LINE,
     });
-    for (const side of ["L", "R"]) {
+    for (const side of ["L", "R"] as const) {
       if ((v === 0 || v === 4) && side === "R") continue; // front and back: the right paw is the left one mirrored
       for (const pose of ARM_POSE_NAMES)
         for (let st = 0; st < armStates(pose); st++)
@@ -1792,7 +1912,7 @@ export function inkPieceSpecs(qScale = 1) {
   return pieces;
 }
 /** A piece's full canvas size (its box at its density, plus a pad for the outline). */
-export function pieceCanvasSize(box, q) {
+export function pieceCanvasSize(box: Box, q: number) {
   const pad = 6;
   return {
     pad,
@@ -1805,7 +1925,14 @@ export function pieceCanvasSize(box, q) {
  * ([x, y, w, h] inside its full canvas): its painted pixels, measured once
  * offline (boss-inkpurr-trims.ts). No pixel is ever read back.
  */
-export function paintPieceCanvas(name, box, q, draw, opt, rect) {
+export function paintPieceCanvas(
+  name: string,
+  box: Box,
+  q: number,
+  draw: Painter<never>,
+  opt: PieceOpt<unknown>,
+  rect?: Box,
+) {
   const { pad, w: fw, h: fh } = pieceCanvasSize(box, q);
   const [rx, ry, w, h] = rect ?? [0, 0, fw, fh];
   const c = document.createElement("canvas");
@@ -1817,13 +1944,13 @@ export function paintPieceCanvas(name, box, q, draw, opt, rect) {
   g.translate(pad - box[0] * q - rx, pad - box[1] * q - ry);
   g.scale(q, q);
   g.lineJoin = "round";
-  draw(g, opt.k || {});
+  (draw as Painter<unknown>)(g, opt.k || {});
   let src = c;
   if (opt.outline !== false) {
     const d = document.createElement("canvas");
     d.width = w;
     d.height = h;
-    const dg = ctx2d(d);
+    const dg: CanvasRenderingContext2D = ctx2d(d);
     dg.shadowColor = opt.lineColor || "rgba(4,2,12,0.95)";
     dg.shadowBlur = (opt.line || 1.6) * q;
     dg.drawImage(c, 0, 0);
@@ -1833,7 +1960,7 @@ export function paintPieceCanvas(name, box, q, draw, opt, rect) {
     dg.drawImage(c, 0, 0);
     if (opt.grain !== false) {
       dg.globalCompositeOperation = "source-atop";
-      dg.fillStyle = dg.createPattern(grainCanvas(), "repeat");
+      dg.fillStyle = dg.createPattern(grainCanvas(), "repeat") as CanvasPattern;
       dg.fillRect(0, 0, w, h);
     }
     src = d;
@@ -1841,7 +1968,13 @@ export function paintPieceCanvas(name, box, q, draw, opt, rect) {
   return { src, w, h, pad };
 }
 /** Paint one piece trimmed to its stored rectangle (the full box when the table has none). */
-function paintPiece(name, box, q, draw, opt) {
+function paintPiece(
+  name: string,
+  box: Box,
+  q: number,
+  draw: Painter<never>,
+  opt: PieceOpt<unknown>,
+): InkPiece | null {
   const key = `${name}@${q}`,
     known = LATELY.get(key),
     kept = known?.ref.deref();
@@ -1859,11 +1992,21 @@ function paintPiece(name, box, q, draw, opt) {
  * atlas reuse each other's pieces while they are still in memory, and keep
  * nothing alive once neither needs them.
  */
-const LATELY = new Map();
-function paintFresh(name, box, q, draw, opt) {
+const LATELY = new Map<
+  string,
+  { ref: WeakRef<HTMLCanvasElement>; w: number; piece: Omit<InkPiece, "src"> }
+>();
+function paintFresh(
+  name: string,
+  box: Box,
+  q: number,
+  draw: Painter<never>,
+  opt: PieceOpt<unknown>,
+): InkPiece | null {
   const { pad, w: fw, h: fh } = pieceCanvasSize(box, q);
   const t = INK_TRIMS[name];
-  const rect = t && t[0] + t[2] <= fw && t[1] + t[3] <= fh ? t : [0, 0, fw, fh];
+  const rect: Box =
+    t && t[0] + t[2] <= fw && t[1] + t[3] <= fh ? t : [0, 0, fw, fh];
   const out = paintPieceCanvas(name, box, q, draw, opt, rect);
   if (!out) return null;
   return {
@@ -1879,13 +2022,13 @@ function paintFresh(name, box, q, draw, opt) {
   };
 }
 /** Shelf-pack the pieces (tallest first) into one canvas. */
-function packPieces(list) {
+function packPieces(list: InkPiece[]) {
   const W = 2048;
   list.sort((a, b) => b.h - a.h);
   let x = 0,
     y = 0,
     shelf = 0;
-  const frames = {};
+  const frames: Record<string, InkFrame> = {};
   for (const p of list) {
     if (x + p.w > W) {
       x = 0;
@@ -1942,12 +2085,13 @@ const FACING = [
 ];
 /** How much a forward tip shows as a screen rotation in each view (front and back show it as a squash). */
 const PITCH_SCREEN = [0, 0.72, 1, 0.72, 0];
-const SH = (side) => surf((side === "L" ? 1 : -1) * ARM_PHI, ARM_Y, ARM_OUT);
+const SH = (side: Side) =>
+  surf((side === "L" ? 1 : -1) * ARM_PHI, ARM_Y, ARM_OUT);
 /** Which way a paw turns to lift, per view and side. */
 const ASIGN = VIEWS.map((vw) => {
   const V = makeView(vw.yaw),
-    o = {};
-  for (const side of ["L", "R"]) {
+    o: Record<string, number> = {};
+  for (const side of ["L", "R"] as const) {
     const M = armModel("rest", side),
       tip = V.P(M[M.length - 1].p),
       s0 = V.P(M[0].p);
@@ -1958,8 +2102,8 @@ const ASIGN = VIEWS.map((vw) => {
 /** Depth of each drawn paw per view, side and pose: sets the draw order. */
 const AZ = VIEWS.map((vw) => {
   const V = makeView(vw.yaw),
-    o = {};
-  for (const side of ["L", "R"]) {
+    o: Record<string, number> = {};
+  for (const side of ["L", "R"] as const) {
     const sh = SH(side);
     for (const pose of ARM_POSE_NAMES) {
       const M = armModel(pose, side),
@@ -1976,7 +2120,7 @@ const GEMP = [0, 1, 2].map((v) => gemLayout(v));
 const MOUTHP = [0, 1, 2].map((v) => mouthLayout(v));
 
 /** The melt, in two drawn steps: k.f 1 = a sagging mound with drooping ears and sleepy eyes; 2 = a low lump, ear tips and the moon sinking. Origin = the floor. */
-function paintMeltFrame(ctx, k) {
+function paintMeltFrame(ctx: Ctx, k: MeltKey) {
   const f = k.f,
     p = new Path2D();
   if (f === 1) {
@@ -1995,7 +2139,7 @@ function paintMeltFrame(ctx, k) {
     p.closePath();
   }
   // drooping ears (f1) or just their tips (f2)
-  const ear = (x, y, ang, s) => {
+  const ear = (x: number, y: number, ang: number, s: number) => {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(ang);
@@ -2066,7 +2210,7 @@ function paintMeltFrame(ctx, k) {
   }
 }
 
-function paintGlow(ctx, k) {
+function paintGlow(ctx: Ctx, k: GlowKey) {
   const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 32);
   for (const [t, c] of k.stops) g.addColorStop(t, c);
   ctx.fillStyle = g;
@@ -2075,7 +2219,7 @@ function paintGlow(ctx, k) {
   ctx.fill();
 }
 
-function paintStar(ctx) {
+function paintStar(ctx: Ctx) {
   ctx.beginPath();
   for (let i = 0; i < 10; i++) {
     const a = -Math.PI / 2 + (i * Math.PI) / 5,

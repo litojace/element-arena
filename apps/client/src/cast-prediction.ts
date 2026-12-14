@@ -63,8 +63,17 @@ export function canDash(p: Fighter, time: number) {
   );
 }
 
+/**
+ * How long a prediction the window let go is remembered, to tell a late
+ * echo (the server's cast after the window: it plays again) from a cast
+ * that was never predicted. Only counted (battle-perf, lateEchoes).
+ */
+const LATE_ECHO_MS = 5000;
+
 export class CastPredictor {
   private pending = new Map<CastAction, number>();
+  /** Predictions the window let go, by when they were made (for lastLate). */
+  private recentlyExpired = new Map<CastAction, number>();
   /** Round trip in ms (from the ping badge); predictions wait this long plus a margin. */
   rtt = 120;
   private get window() {
@@ -77,15 +86,31 @@ export class CastPredictor {
   }
   predict(action: CastAction, now: number) {
     this.pending.set(action, now);
+    this.recentlyExpired.delete(action);
   }
   /** How long the last confirmed prediction waited for the server (ms). */
   lastWait: number | undefined;
+  /**
+   * How long the last echo waited when it came after the window (ms), so it
+   * played again; undefined otherwise. Counted only: it changes nothing.
+   */
+  lastLate: number | undefined;
   /** The server's cast arrived: true when it was already shown (skip the replay). */
   confirm(action: CastAction, now: number) {
     const at = this.pending.get(action);
     this.pending.delete(action);
     const shown = at !== undefined && now - at <= this.window;
     this.lastWait = shown ? now - at : undefined;
+    const gone = this.recentlyExpired.get(action);
+    this.recentlyExpired.delete(action);
+    this.lastLate =
+      at !== undefined
+        ? shown
+          ? undefined
+          : now - at
+        : gone !== undefined && now - gone <= LATE_ECHO_MS
+          ? now - gone
+          : undefined;
     return shown;
   }
   /** Predictions the server never confirmed; they are forgotten. */
@@ -95,10 +120,14 @@ export class CastPredictor {
       if (now - at > this.window) {
         gone.push(action);
         this.pending.delete(action);
+        this.recentlyExpired.set(action, at);
       }
+    for (const [action, at] of this.recentlyExpired)
+      if (now - at > LATE_ECHO_MS) this.recentlyExpired.delete(action);
     return gone;
   }
   clear() {
     this.pending.clear();
+    this.recentlyExpired.clear();
   }
 }

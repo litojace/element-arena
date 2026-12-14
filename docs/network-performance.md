@@ -917,6 +917,11 @@ Reports now separate DOM action to local emit (`pressToSendP50/P95/P99`,
 (`handlerToSendP95`), local send gaps (`sendGapP50/P95/P99/Max`), and confirmed
 prediction waits (`confirmP50/P95/P99`). `confirmP50` retains its old starting
 point at prediction, rather than the physical press; RTT remains separate.
+Late echoes (13 Dec 2026): `lateEchoes`, `lateEchoSkill` and `lateEchoMax`
+count the predicted casts whose server echo came after the prediction window
+(`max(300, min(1200, rtt + 250))` ms, `cast-prediction.ts`) and so played a
+second time: of every action, of skills, and the longest wait in ms. The
+server takes the fields first; the client sends them from the next change.
 Preview skills measure from commit on release, held Basic counts its first
 press once, and gamepad polling is not labelled as a physical DOM press.
 Raw timestamps remain local; only optional bounded aggregates enter the

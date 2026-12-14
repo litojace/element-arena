@@ -69,8 +69,20 @@ export function profileFaceOrder(
     ? ["earFar", "head", "ears", "eyes", "flame"]
     : ["earFar", "ears", "head", "eyes", "flame"];
 }
-/** Champions whose back piece (a shell, a boulder) covers the nape from behind. */
-const BACK_OVER_NAPE = new Set<CharacterId>(["terradon", "wombolder"]);
+/**
+ * Champions whose "wings" layer is not wings but a ring the rig and the
+ * portraits spin (Auralynx's aura ring: animation/rig.ts, style.css
+ * fighter-aura-ring). A skin's pieces on that layer go on the "backpiece"
+ * layer instead, behind the body and still, so a cape or a pack never turns
+ * with the ring; from behind the ring stays under the face (its far arc is
+ * behind the head).
+ */
+export const SPINNING_WINGS = new Set<CharacterId>(["auralynx"]);
+/**
+ * Champions whose back piece (a shell, a boulder) is big enough to cover
+ * their tail from behind: the tail tucks under it.
+ */
+const TAIL_UNDER_BACK = new Set<CharacterId>(["terradon", "wombolder"]);
 export function profilePartOrder(
   dir: ArticulatedFacing,
   id: CharacterId = "voltkit",
@@ -96,30 +108,28 @@ export function profilePartOrder(
       "scarf",
     ];
   const lower: CreaturePart[] = ["legL", "legR", "armL", "armR", "body"];
-  // Terradon's shell and Wombolder's boulder ride its back: from behind they
-  // cover the nape (but not what sits on its head), and the tail tucks
-  // under them.
-  if (BACK_OVER_NAPE.has(id))
-    return [
-      ...lower,
-      "tail",
-      ...face.filter((p) => p !== "flame"),
-      "backpiece",
-      "wings",
-      "flame",
-      "hat",
-      "scarf",
-    ];
-  // From behind, the tail is the nearest part: it grows from the lower back
-  // over the body, the wings and, where it curls up beside it, the head.
-  // A back piece on a spinning ring (SPINNING_WINGS) is worn on the back,
-  // nearer than the ring floating behind it: it goes under the ring.
+  // From behind, everything that belongs to the back is nearer the camera
+  // than the head, so it is drawn over the head and all on it (owner,
+  // 14 Dec: "tất cả những gì thuộc về phần lưng đều phải được nằm trên phần
+  // đầu"): wings, a shell or a boulder, a cape or a pack (`backpiece`), the
+  // scarf's back and the tail. Auralynx's ring is no back piece: it orbits
+  // the body, its far arc behind the head, so it stays under the face.
   // Mystowl's wings fold against its back, and a pack or a cape is strapped
   // on over them (BACK_PIECE_LAYER): the back piece goes on top of them.
-  const back: CreaturePart[] =
-    id === "mystowl" ? ["wings", "backpiece"] : ["backpiece", "wings"];
-  return [...lower, ...back, ...face, "hat", "scarf", "tail"];
+  // The tail grows from the lower back over the body and the wings, unless
+  // a shell covers it (TAIL_UNDER_BACK).
+  const ring = SPINNING_WINGS.has(id);
+  const back: CreaturePart[] = ring
+    ? ["backpiece"]
+    : id === "mystowl"
+      ? ["wings", "backpiece"]
+      : ["backpiece", "wings"];
+  const under: CreaturePart[] = ring ? ["wings"] : [];
+  return TAIL_UNDER_BACK.has(id)
+    ? [...lower, ...under, ...face, "hat", "tail", ...back, "scarf"]
+    : [...lower, ...under, ...face, "hat", ...back, "scarf", "tail"];
 }
+
 interface ProfileDrawing {
   palette: Palette;
   prefix: string;

@@ -1,3 +1,4 @@
+import { onPageShow, onShown } from "./app/lifecycle";
 import { isScrollLocked } from "./scroll-lock";
 
 /**
@@ -126,10 +127,8 @@ export function watchScreenPin() {
   window.visualViewport?.addEventListener("resize", () => pinSoon());
   window.visualViewport?.addEventListener("scroll", () => pinSoon());
   window.addEventListener("resize", () => pinSoon());
-  window.addEventListener("pageshow", () => pinSoon(0));
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) pinSoon(0);
-  });
+  onPageShow(() => pinSoon(0));
+  onShown(() => pinSoon(0));
   // The page's first pageshow can come before the game's scripts run
   // (boot.ts loads the player's language first): look once now instead.
   pinSoon(0);

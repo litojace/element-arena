@@ -4,6 +4,7 @@ import {
   pushUntilBattle,
   openPlayPanel,
   startPractice,
+  exposeBattleGame,
 } from "./helpers";
 
 // Predicted casts: your own skill starts on the key press, not one network
@@ -11,23 +12,31 @@ import {
 // echo unless a test pushes one, so whatever moves the fighter here was the
 // client's own prediction.
 async function practice(page: Page, character = "voltkit") {
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch(),
-      body = await response.text();
-    const marker =
-      "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
-    expect(body).toContain(marker);
-    await route.fulfill({
-      response,
-      body: body.replace(marker, "window.__castGame=gameInstance;" + marker),
-    });
-  });
+  await exposeBattleGame(page, "__castGame");
   await openHub(page);
   await page.evaluate(() => {
     const w = window as any;
     w.__events = [];
     w.__emit = (event: string, data: unknown) =>
       w.__events.push({ event, data });
+    // The server's "cast" event for my own move (its echo), in a snapshot.
+    let echoId = 90000;
+    w.__echoCast = (abilityId: string) => {
+      const me = w.__snap.players.find((p: any) => p.id === "me");
+      w.__snap.events = [
+        {
+          id: ++echoId,
+          kind: "cast",
+          owner: "me",
+          abilityId,
+          x: me.x,
+          y: me.y,
+          color: 0xffe18b,
+        },
+      ];
+      w.__push();
+      w.__snap.events = [];
+    };
   });
   await page.evaluate(
     (character) =>
@@ -60,61 +69,84 @@ const rig = (page: Page) =>
     const c = (window as any).__castGame.scene
       .getScene("arena")
       .rigs.get("me").controller;
-    return { state: c.state as string, started: c.started as number };
+    return { state: c.state as string };
   });
+
+/** What my rig was asked to play, and when the server's echo came. */
+interface CastWatch {
+  /**
+   * Every animation my rig was asked to start, in order: ms since the watch
+   * began, the server event that asked for it (none: my own press,
+   * predicted) and whether the rig took it.
+   */
+  asked: { at: number; state: string; event?: number; taken: boolean }[];
+  /** The echo: ms after the press's cast, and what the rig played right after it. */
+  echo?: { after: number; state: string };
+}
+/**
+ * Watch my rig from now on, and answer the first predicted `skill0` with the
+ * server's echo (its "cast" event and its cooldown) as soon as the task that
+ * sent the press is over: the earliest a server's answer can be handled.
+ */
+const answerCastWithEcho = (page: Page, abilityId: string) =>
+  page.evaluate((abilityId) => {
+    const w = window as any;
+    const c = w.__castGame.scene.getScene("arena").rigs.get("me").controller;
+    const watch: CastWatch = { asked: [] };
+    w.__castWatch = watch;
+    const began = performance.now();
+    let answered = false;
+    const trigger = c.trigger.bind(c);
+    c.trigger = (state: string, now: number, ms?: number, event?: number) => {
+      const taken: boolean = trigger(state, now, ms, event);
+      const at = performance.now();
+      watch.asked.push({ at: Math.round(at - began), state, event, taken });
+      const predicted = state === "skill0" && taken && event === undefined;
+      if (predicted && !answered) {
+        answered = true;
+        queueMicrotask(() => {
+          const me = w.__snap.players.find((p: any) => p.id === "me");
+          me.cooldowns = [w.__snap.time + 8, 0, 0, 0];
+          const after = Math.round(performance.now() - at);
+          w.__echoCast(abilityId);
+          watch.echo = { after, state: c.state };
+        });
+      }
+      return taken;
+    };
+  }, abilityId);
+const castWatch = (page: Page) =>
+  page.evaluate(() => (window as any).__castWatch as CastWatch);
+/** The times my rig started `state`, in order. */
+const starts = (watch: CastWatch, state: string) =>
+  watch.asked.filter((a) => a.state === state && a.taken);
 
 test("a ready skill starts on the press, before the server answers", async ({
   page,
 }) => {
   await practice(page);
-  // The server's echo of the same cast must not restart the animation. It
-  // comes a round trip after the press, well inside the prediction window
-  // (300 ms here: the offline harness has no round trip). So the page
-  // answers on its own clock, 100 ms after the cast starts: answered after
-  // the test runner's own round trips instead, a busy machine took 470 ms
-  // and the echo, out of the window, counted as a new cast.
-  const echoed = page.evaluate(
-    () =>
-      new Promise<{ state: string; started: number } | null>((resolve) => {
-        const w = window as any,
-          from = performance.now();
-        const watch = () => {
-          const c = w.__castGame?.scene
-            .getScene("arena")
-            .rigs.get("me")?.controller;
-          if (c?.state === "skill0") {
-            const before = {
-              state: c.state as string,
-              started: c.started as number,
-            };
-            setTimeout(() => {
-              const me = w.__snap.players.find((p: any) => p.id === "me");
-              w.__snap.events = [
-                {
-                  id: 90001,
-                  kind: "cast",
-                  owner: "me",
-                  abilityId: "static-lance",
-                  x: me.x,
-                  y: me.y,
-                  color: 0xffe18b,
-                },
-              ];
-              me.cooldowns = [w.__snap.time + 8, 0, 0, 0];
-              w.__push();
-              w.__snap.events = [];
-              resolve(before);
-            }, 100);
-          } else if (performance.now() - from > 2000) resolve(null);
-          else requestAnimationFrame(watch);
-        };
-        watch();
-      }),
-  );
+  // The server's echo of the same cast must not restart the animation. The
+  // game takes an echo for its own cast only inside the prediction window
+  // (300 ms here: the offline harness has no round trip); a later one is a
+  // new cast, rightly. So the page sends the echo itself, right after the
+  // press's own task: sent later (after the test runner's round trips, or
+  // after a timer and a frame), a busy machine was past the window.
+  // And the check counts the casts my rig starts, from the press to the
+  // cast's end, instead of reading its state at one moment: the cast lasts
+  // 360 ms on the animation clock, which a slow renderer spends in one or two
+  // frames (a frame counts for up to 250 ms), so a read a frame after the
+  // echo found the rig idle again, with no replay at all (the issue #1246).
+  // The watch is in place before the press: under load the press was
+  // handled before a watch started with it.
+  await answerCastWithEcho(page, "static-lance");
   await page.keyboard.press("KeyQ");
-  // The cast started on the press (before any echo).
-  const before = await echoed;
-  expect(before?.state).toBe("skill0");
+  // The cast started on the press: no server event asked for it.
+  await expect
+    .poll(async () => starts(await castWatch(page), "skill0").length, {
+      message: "the press starts the cast",
+    })
+    .toBeGreaterThan(0);
+  expect(starts(await castWatch(page), "skill0")[0].event).toBeUndefined();
   // The button answered at once and its cooldown runs.
   await expect(page.locator("#ability-0")).toHaveClass(/cooling/);
   // The press was sent to the server too.
@@ -127,8 +159,26 @@ test("a ready skill starts on the press, before the server answers", async ({
       ),
     )
     .toBe(true);
-  await page.waitForTimeout(100);
-  expect((await rig(page)).started).toBe(before!.started);
+  // Let the cast play out, then read what the rig was asked for.
+  await expect
+    .poll(async () => (await rig(page)).state, {
+      message: "the cast plays out",
+    })
+    .not.toBe("skill0");
+  const watch = await castWatch(page);
+  const record = JSON.stringify(watch);
+  // The echo came while the cast played, inside the window: it is an echo.
+  expect(watch.echo, `no echo was sent: ${record}`).toBeDefined();
+  expect(
+    watch.echo!.after,
+    `the echo came after the prediction window, so it is a new cast: ${record}`,
+  ).toBeLessThan(300);
+  expect(watch.echo!.state, record).toBe("skill0");
+  // The echo did not restart the cast: my rig started it once, on the press.
+  expect(
+    starts(watch, "skill0"),
+    `the cast was started more than once: ${record}`,
+  ).toHaveLength(1);
   // The server's cooldown has taken over from the guess.
   await expect(page.locator("#ability-0")).toHaveClass(/cooling/);
 });
@@ -234,23 +284,10 @@ const effects = (page: Page, id: string) =>
     id,
   );
 const echo = (page: Page, abilityId: string) =>
-  page.evaluate((abilityId) => {
-    const w = window as any,
-      me = w.__snap.players.find((p: any) => p.id === "me");
-    w.__snap.events = [
-      {
-        id: 90100 + Math.floor(Math.random() * 1000),
-        kind: "cast",
-        owner: "me",
-        abilityId,
-        x: me.x,
-        y: me.y,
-        color: 0xffe18b,
-      },
-    ];
-    w.__push();
-    w.__snap.events = [];
-  }, abilityId);
+  page.evaluate(
+    (abilityId) => (window as any).__echoCast(abilityId),
+    abilityId,
+  );
 
 test("a shot's effect plays on the press, and once only when the server confirms", async ({
   page,

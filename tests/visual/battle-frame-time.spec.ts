@@ -5,6 +5,7 @@ import {
   openPlayPanel,
   pushUntilBattle,
   settle,
+  exposeBattleGame,
 } from "./helpers";
 
 /*
@@ -34,17 +35,7 @@ test("at five frames a second a fighter is drawn where it is, and the scene's cl
   });
   try {
     const page = await context.newPage();
-    await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-      const response = await route.fetch(),
-        body = await response.text();
-      const marker =
-        "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
-      expect(body).toContain(marker);
-      await route.fulfill({
-        response,
-        body: body.replace(marker, "window.__frameGame=gameInstance;" + marker),
-      });
-    });
+    await exposeBattleGame(page, "__frameGame");
     const errors = await openHub(page);
     await page.evaluate(() =>
       (window as any).__room("pvp", {

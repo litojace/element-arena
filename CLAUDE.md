@@ -366,6 +366,19 @@ and check:
   front, far side behind, in profile. A halo or ring round the head has
   its near arc in front of the head and its far arc behind it, from every
   side. Check the three views side by side before calling it done.
+- **A halo is never covered by the head** (owner, 14 Dec: "vòng hào quang
+  trên đầu ko được bị bộ phận phần đầu overlay"): no ear, antenna, crest,
+  horn or other head part is drawn over any part of a halo, in any view or
+  stage. Float it clear above the tallest head part, or draw the whole
+  ring over them, from the head's measured outline.
+- **Zoom in on every view while you design** (owner, 14 Dec: a side view
+  drew angel wings over the champion's near arm, missed on a contact sheet
+  at sheet size: "lúc thiết kế nhớ zoom to lên tất cả các góc nhìn"). Look
+  at front, side and back, each stage, enlarged (about 3× the sheet, one
+  champion at a time), not only on the contact sheet. Check where pieces
+  meet the body: arms, hands and held props in front of wings, capes and
+  back pieces in profile; hats on the head; nothing hidden or cut. The
+  battle-size view comes after, as a check that it still reads.
 
 Details: `docs/fashion-collections.md` ("The Legendary finish",
 "Legendary headwear and props", "A hat is worn: the side view first").
@@ -591,6 +604,14 @@ Other notes:
   (`tests/visual/helpers.ts`; `box()` and `layoutProblems` call it). Their
   open animations scale them, and CI's slow renderer can still be at the
   first frame, so a 44 px control reads short (#703, #715, #719).
+- A visual test's time budget is the suite's 90 s or more
+  (`tests/visual/playwright.config.ts`). Write `test.setTimeout` only to
+  give a long test more room, about twice its slowest time on CI: CI runs a
+  test one and a half to two and a half times slower than the cloud
+  container, and one runner can be half again slower than the next.
+  `tests/unit/visual-budget-floor.test.ts` fails on a budget under the
+  suite's (the issue #1234, 13 Dec: a 60 s budget written before the
+  language checks came to its screens turned main red on a slow runner).
 - Run Prettier only on the files you changed (`npx prettier --write <files>`),
   never on the whole repo.
 

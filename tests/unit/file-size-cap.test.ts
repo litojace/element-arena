@@ -11,11 +11,17 @@ import { describe, expect, it } from "vitest";
  * code out lowers the ceiling by what it took out, in the same PR.
  */
 const CAPS: Record<string, number> = {
-  "apps/client/src/main.ts": 12_205, // 12,886 less C0 (44), C2a (135), C2b (247), C3b (255)
+  "apps/client/src/main.ts": 3_730, // 12,886 less C0 (44), C2a (135), C2b (247), C3b (255), C3c (4,038), C4b (391), C5a (4), C5b (859), C6 (216), C7 (393), C8-0 and C8a (936), C8b (686), C9 (595), C10 (238), D1 (119)
+  // ArenaScene, moved out of main.ts whole (C3c): capped like the hubs, at
+  // its size then plus 200, until later steps split it along its jobs.
+  "apps/client/src/battle/arena-scene.ts": 4_486,
   "apps/server/src/server.ts": 3_522, // 5,907 less S4 (34), S7a (243), S7b (279), S7c (399), S7d-1 (164), S7d-2 (121), S7d-3 (230), S7d-4a (219), S7d-4b (401), S7d-5 (175), S7d-6 (120)
-  "packages/shared/src/index.ts": 5_757,
+  "packages/shared/src/index.ts": 4_208, // 5,757 less T1 (1,549)
+  // The champions' table, moved out of index.ts whole (T1): one data table,
+  // capped like the hubs, at its size then plus 200.
+  "packages/shared/src/characters.ts": 1_762,
   "apps/server/src/simulation.ts": 5_005,
-  "apps/client/src/plaza/plaza-scene.ts": 8_032,
+  "apps/client/src/plaza/plaza-scene.ts": 8_133, // 8,032 less M1 (72) + T3 types P4 (+108), P5 (+65): no code
 };
 
 /**

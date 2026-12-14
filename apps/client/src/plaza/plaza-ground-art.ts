@@ -1,4 +1,3 @@
-// @ts-nocheck
 /*
  * The Plaza's ground in detail: stones, pavers, grass edges and the
  * little things lying in the grass. All of it is painted once into the
@@ -18,8 +17,15 @@ const { mix, lt, dk, rgba } = GFX;
  * A rounded, slightly irregular outline (a worn stone): n corners at
  * jittered angles and radii, smoothed with curves through their midpoints.
  */
-function blob(g, rnd, rx, ry, n = 8, jag = 0.08) {
-  const pts = [];
+function blob(
+  g: CanvasRenderingContext2D,
+  rnd: () => number,
+  rx: number,
+  ry: number,
+  n = 8,
+  jag = 0.08,
+) {
+  const pts: [number, number][] = [];
   for (let k = 0; k < n; k++) {
     const a = ((k + (rnd() - 0.5) * 0.5) / n) * Math.PI * 2,
       r = 1 - jag + rnd() * jag;
@@ -27,7 +33,7 @@ function blob(g, rnd, rx, ry, n = 8, jag = 0.08) {
   }
   return () => {
     g.beginPath();
-    const m = (i) => {
+    const m = (i: number) => {
       const a = pts[i % n],
         b = pts[(i + 1) % n];
       return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
@@ -47,7 +53,16 @@ function blob(g, rnd, rx, ry, n = 8, jag = 0.08) {
  * down-right, a darker rim on its shaded side, a lit face, a highlight on
  * its top-left, and now and then a speck or a hairline crack.
  */
-export function cobble(g, rnd, x, y, w, h, c, rot = 0) {
+export function cobble(
+  g: CanvasRenderingContext2D,
+  rnd: () => number,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  c: string,
+  rot = 0,
+) {
   const path = blob(g, rnd, w / 2, h / 2);
   g.save();
   g.translate(x, y);
@@ -103,8 +118,20 @@ export function cobble(g, rnd, x, y, w, h, c, rot = 0) {
 }
 
 /** A stone of a path or a landing: its size and colour vary. */
-export const COBBLE_TONES = ["#efe3c8", "#e6d6b4", "#f4ead6", "#dccaa6", "#e9dcc0"];
-export function pathCobble(g, rnd, x, y, rot = 0) {
+export const COBBLE_TONES = [
+  "#efe3c8",
+  "#e6d6b4",
+  "#f4ead6",
+  "#dccaa6",
+  "#e9dcc0",
+];
+export function pathCobble(
+  g: CanvasRenderingContext2D,
+  rnd: () => number,
+  x: number,
+  y: number,
+  rot = 0,
+) {
   const c = COBBLE_TONES[Math.floor(rnd() * COBBLE_TONES.length)],
     w = 21 + rnd() * 3,
     h = 16 + rnd() * 2;
@@ -116,7 +143,16 @@ export function pathCobble(g, rnd, x, y, rot = 0) {
  * has collected in the joints (drawn before the stones, so only the
  * joints show it).
  */
-export function grit(g, rnd, x, y, w, h, inside, n) {
+export function grit(
+  g: CanvasRenderingContext2D,
+  rnd: () => number,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  inside: (x: number, y: number) => boolean,
+  n: number,
+) {
   for (let i = 0; i < n; i++) {
     const px = x + rnd() * w,
       py = y + rnd() * h;
@@ -137,7 +173,13 @@ export function grit(g, rnd, x, y, w, h, inside, n) {
  * joints near it: the edge reads as grass grown up to a path rather than
  * a line drawn round it. edgeAt(x, y) is true where a tuft may grow.
  */
-export function grassEdge(g, rnd, pts, w, edgeAt) {
+export function grassEdge(
+  g: CanvasRenderingContext2D,
+  rnd: () => number,
+  pts: readonly (readonly [number, number])[],
+  w: number,
+  edgeAt: (x: number, y: number) => boolean,
+) {
   for (let i = 0; i < pts.length - 1; i++) {
     const [x0, y0] = pts[i],
       [x1, y1] = pts[i + 1],
@@ -156,7 +198,13 @@ export function grassEdge(g, rnd, pts, w, edgeAt) {
 }
 
 /** A tuft of three to five blades, dark at the root and lit at the tips. */
-export function tuft(g, rnd, x, y, s = 1) {
+export function tuft(
+  g: CanvasRenderingContext2D,
+  rnd: () => number,
+  x: number,
+  y: number,
+  s = 1,
+) {
   const n = 3 + Math.floor(rnd() * 3);
   g.lineCap = "round";
   for (let pass = 0; pass < 2; pass++) {
@@ -181,7 +229,16 @@ export function tuft(g, rnd, x, y, s = 1) {
  * and buttercups gathered in drifts, clover patches, dandelion clocks.
  * free(x, y) is true where nothing is built.
  */
-export function meadowLife(g, rnd, x0, y0, w, h, free, n) {
+export function meadowLife(
+  g: CanvasRenderingContext2D,
+  rnd: () => number,
+  x0: number,
+  y0: number,
+  w: number,
+  h: number,
+  free: (x: number, y: number) => boolean,
+  n: number,
+) {
   const DRIFTS = [
     ["#ffffff", "#ffcf3a"],
     ["#fff3a6", "#e8a21a"],
@@ -248,7 +305,14 @@ export function meadowLife(g, rnd, x0, y0, w, h, free, n) {
 }
 
 /** A five-petalled flower head with a coloured eye. */
-export function flower(g, x, y, petal, eye, s = 1) {
+export function flower(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  petal: string,
+  eye: string,
+  s = 1,
+) {
   g.fillStyle = "rgba(40,90,30,.28)";
   g.beginPath();
   g.ellipse(x + 1, y + 1.6, 3.4 * s, 1.6 * s, 0, 0, 7);
@@ -271,8 +335,15 @@ export function flower(g, x, y, petal, eye, s = 1) {
  * Leaves fallen round a tree's foot, in its own colours (fruit trees drop
  * the odd fruit too). Drawn in the ground, under the tree and its shadow.
  */
-export function fallenLeaves(g, rnd, x, y, kind, free) {
-  const COL = {
+export function fallenLeaves(
+  g: CanvasRenderingContext2D,
+  rnd: () => number,
+  x: number,
+  y: number,
+  kind: string,
+  free: (x: number, y: number) => boolean,
+) {
+  const COL: Record<string, string[]> = {
     round: ["#4f9a52", "#7cbf5c", "#c2c765"],
     mint: ["#3fae86", "#6fd0aa", "#c2c765"],
     lime: ["#8cc63e", "#b5e060", "#d8c45a"],
@@ -335,7 +406,15 @@ export function fallenLeaves(g, rnd, x, y, kind, free) {
  * Mottled light across the open grass, as from clouds and the lie of the
  * land, and darker grass in hollows: big soft patches, few of them.
  */
-export function grassLight(g, rnd, x0, y0, w, h, n) {
+export function grassLight(
+  g: CanvasRenderingContext2D,
+  rnd: () => number,
+  x0: number,
+  y0: number,
+  w: number,
+  h: number,
+  n: number,
+) {
   for (let i = 0; i < n; i++) {
     const x = x0 + rnd() * w,
       y = y0 + rnd() * h,

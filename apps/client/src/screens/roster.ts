@@ -1,3 +1,4 @@
+import { onHidden } from "../app/lifecycle";
 import type { CharacterId } from "@arena/shared";
 import { lowGraphics } from "../graphics-quality";
 import type { ShopPreviewHandle } from "../shop-preview";
@@ -105,10 +106,7 @@ function unpark(): Pick<Parked, "wrap" | "template"> | undefined {
   parked = undefined;
   return { wrap, template };
 }
-if (typeof document !== "undefined")
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) unpark()?.wrap.remove();
-  });
+if (typeof document !== "undefined") onHidden(() => unpark()?.wrap.remove());
 
 /** Swapped whole when their markup changes: the rig stage holds the
  * preview's canvas (re-attached by afterRender). */

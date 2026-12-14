@@ -3,6 +3,7 @@ import {
   creatureProfile,
   profileViewBox,
   profilePartOrder,
+  SPINNING_WINGS,
   PROFILE_HEAD_WIDTH,
   PROFILE_FACE_PARTS,
   REAR_ARMS_MIRRORED,
@@ -74,14 +75,9 @@ export const ANIMATED_CRESTS = new Set<CharacterId>([
   "terradon",
   "sunbara",
 ]);
-/**
- * Champions whose "wings" layer is not wings but a ring the rig and the
- * portraits spin (Auralynx's aura ring: animation/rig.ts, style.css
- * fighter-aura-ring). A skin's pieces on that layer go on the "backpiece"
- * layer instead, behind the body and still, so a cape or a pack never turns
- * with the ring.
- */
-export const SPINNING_WINGS = new Set<CharacterId>(["auralynx"]);
+// Champions whose "wings" layer is a spinning ring (creature-profile.ts,
+// where the layer order that depends on it lives).
+export { SPINNING_WINGS };
 /**
  * Champions whose own "wings" layer is not a back layer, so a skin's back
  * pieces (a cape, a pack, a fan of swords) go on "backpiece", still and
@@ -1440,11 +1436,11 @@ export function creatureSvgRenderer(
       : order.slice(0, firstFace).filter((p) => p !== "scarf");
   const faceParts: CreaturePart[] | null =
     dir === "down" ? null : order.slice(firstFace, lastFace + 1);
-  // Parts drawn over everything else (the tail from behind).
+  // Parts drawn over the face, in the order's own order (from behind, the
+  // back pieces, the scarf and the tail: profilePartOrder); from the front,
+  // the scarf alone.
   const topParts: CreaturePart[] =
-    dir === "down"
-      ? []
-      : order.slice(lastFace + 1).filter((p) => p !== "scarf");
+    dir === "down" ? ["scarf"] : order.slice(lastFace + 1);
   const group = (p: CreaturePart) =>
     `<g class="fighter-${p === "body" ? "torso" : p}">${layers[p]}</g>`;
   const ground = groundEllipse(id);
@@ -1476,9 +1472,7 @@ export function creatureSvgRenderer(
         )
           .filter((p) => !omit.includes(p))
           .map(group)
-          .join(
-            "",
-          )}</g>${omit.includes("scarf") ? "" : group("scarf")}${topParts
+          .join("")}</g>${topParts
           .filter((p) => !omit.includes(p))
           .map(group)
           .join("")}</g>`;

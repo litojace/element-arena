@@ -65,3 +65,35 @@ it("resumes a suspended drawing loop and recovers context loss without reloading
   win.dispatchEvent(new Event("pageshow"));
   expect(game.loop.wake).toHaveBeenCalledTimes(2);
 });
+
+it("stops listening to the page once its game is destroyed", () => {
+  const doc = Object.assign(new EventTarget(), { hidden: false });
+  const win = new EventTarget();
+  let destroy = () => {};
+  const game = {
+    canvas: new EventTarget(),
+    isRunning: true,
+    isPaused: false,
+    resume: vi.fn(),
+    loop: { sleep: vi.fn(), wake: vi.fn() },
+    scale: { refresh: vi.fn() },
+    events: {
+      once: (key: string, f: () => void) => {
+        if (key === "destroy") destroy = f;
+      },
+      off: vi.fn(),
+    },
+  };
+  vi.stubGlobal("document", doc);
+  vi.stubGlobal("window", win);
+  watchRendererLifecycle(game as unknown as Phaser.Game, () => true, vi.fn());
+  win.dispatchEvent(new Event("pageshow"));
+  expect(game.loop.wake).toHaveBeenCalledTimes(1);
+  destroy();
+  // Shown, hidden and left again: a destroyed game is never woken or slept.
+  win.dispatchEvent(new Event("pageshow"));
+  doc.dispatchEvent(new Event("visibilitychange"));
+  win.dispatchEvent(new Event("pagehide"));
+  expect(game.loop.wake).toHaveBeenCalledTimes(1);
+  expect(game.loop.sleep).not.toHaveBeenCalled();
+});

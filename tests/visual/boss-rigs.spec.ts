@@ -5,6 +5,7 @@ import {
   snap,
   openPlayPanel,
   createRoom,
+  exposeBattleGame,
 } from "./helpers";
 
 // Every raid boss is vector art: a rig per boss (boss-vector-*-rig.ts), drawn
@@ -333,23 +334,7 @@ for (const mobile of [false, true])
         await page.addInitScript(() =>
           Object.defineProperty(navigator, "standalone", { value: true }),
         );
-      await page.route(
-        /\/apps\/client\/src\/main\.ts(?:\?|$)/,
-        async (route) => {
-          const response = await route.fetch(),
-            body = await response.text();
-          const marker =
-            "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
-          expect(body).toContain(marker);
-          await route.fulfill({
-            response,
-            body: body.replace(
-              marker,
-              "window.__paintedBattle=gameInstance;" + marker,
-            ),
-          });
-        },
-      );
+      await exposeBattleGame(page, "__paintedBattle");
       const errors = await openHub(page);
       await page.evaluate(() =>
         (window as any).__room("raid", {

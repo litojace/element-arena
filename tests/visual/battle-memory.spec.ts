@@ -4,6 +4,7 @@ import {
   openPlayPanel,
   pushUntilBattle,
   createRoom,
+  exposeBattleGame,
 } from "./helpers";
 
 // An older iPhone ends a page that holds too much memory (a white screen,
@@ -23,16 +24,7 @@ test("an iPhone battle keeps a small memory budget and hands its WebGL context b
   page,
 }) => {
   test.setTimeout(300_000);
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch();
-    await route.fulfill({
-      response,
-      body: (await response.text()).replace(
-        "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-        "window.__memGame=gameInstance;gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
-      ),
-    });
-  });
+  await exposeBattleGame(page, "__memGame");
   await page.addInitScript(() => {
     const w = window as any;
     w.__gls = [];

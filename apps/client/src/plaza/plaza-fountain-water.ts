@@ -1,4 +1,3 @@
-// @ts-nocheck
 /*
  * The wishing fountain's moving parts (owner, 6 Dec: the water should flow
  * and spray in a lively, natural way, and the gem on top looked like a flat
@@ -52,7 +51,7 @@ const hash = (n: number) => {
   return s - Math.floor(s);
 };
 /** A point on the quadratic from p through c to q, at s. */
-const quad = (p, c, q, s) => {
+const quad = (p: number[], c: number[], q: number[], s: number) => {
   const u = 1 - s;
   return [
     u * u * p[0] + 2 * u * s * c[0] + s * s * q[0],
@@ -64,7 +63,11 @@ const quad = (p, c, q, s) => {
  * One bowl's spill: for each stream, where it leaves the lip, the bend it
  * makes as it leaves, and where it lands on the water below.
  */
-function spill(bowl, land: { y: number; r: number; k: number }, a: number) {
+function spill(
+  bowl: (typeof BOWLS)[number],
+  land: { y: number; r: number; k: number },
+  a: number,
+) {
   const ca = Math.cos(a),
     sa = Math.sin(a);
   const p = [ca * (bowl.rx - 1), bowl.by + sa * (bowl.ry - 0.5)];
@@ -81,7 +84,14 @@ const landOf = (i: number, F: Basin) => {
 };
 
 /** The streams over one bowl's lip, on the near side or the far side. */
-function falls(g, F: Basin, i: number, near: boolean, t: number, o: Opts) {
+function falls(
+  g: CanvasRenderingContext2D,
+  F: Basin,
+  i: number,
+  near: boolean,
+  t: number,
+  o: Opts,
+) {
   const bowl = BOWLS[i],
     land = landOf(i, F);
   // The top bowl's far streams would cross its own body: only the near
@@ -158,7 +168,7 @@ function falls(g, F: Basin, i: number, near: boolean, t: number, o: Opts) {
 }
 
 /** The basin's water under the falls: coins, swell, rings, glints. */
-function basinWater(g, F: Basin, t: number, o: Opts) {
+function basinWater(g: CanvasRenderingContext2D, F: Basin, t: number, o: Opts) {
   const w = waterOf(F);
   g.save();
   g.beginPath();
@@ -222,7 +232,12 @@ function basinWater(g, F: Basin, t: number, o: Opts) {
 }
 
 /** Rings on a bowl's own water, where the water above lands in it. */
-function bowlRings(g, i: number, t: number, n: number) {
+function bowlRings(
+  g: CanvasRenderingContext2D,
+  i: number,
+  t: number,
+  n: number,
+) {
   const b = BOWLS[i],
     rx = b.rx - 7,
     ry = b.ry - 4.5;
@@ -256,7 +271,7 @@ export const jetHeight = (t: number) =>
 /** A soft white puff, baked once. */
 const mist = () =>
   GFX.memo("fountain-mist", () =>
-    GFX.sprite(80, 80, 40, 40, (g) => {
+    GFX.sprite(80, 80, 40, 40, (g: CanvasRenderingContext2D) => {
       const gr = g.createRadialGradient(0, 0, 0, 0, 0, 40);
       gr.addColorStop(0, "rgba(240,252,255,.55)");
       gr.addColorStop(0.5, "rgba(240,252,255,.22)");
@@ -267,7 +282,7 @@ const mist = () =>
   );
 
 /** The jet out of the top bowl, its crown, beads, spray and mist. */
-function jet(g, t: number, o: Opts) {
+function jet(g: CanvasRenderingContext2D, t: number, o: Opts) {
   const base = BOWLS[1].by - 2,
     h = jetHeight(t),
     top = base - h,
@@ -457,7 +472,7 @@ export function gemFaces(spin: number) {
 const gemHue = (t: number, reduced: boolean) =>
   reduced ? 276 : (t * 40) % 360;
 
-function gem(g, t: number, o: Opts) {
+function gem(g: CanvasRenderingContext2D, t: number, o: Opts) {
   const y = GEM_Y + (o.reduced ? 0 : Math.sin(t * 1.6) * 5),
     hue = gemHue(t, o.reduced),
     spin = o.reduced ? 0.42 : t * 0.85;
@@ -522,7 +537,7 @@ function gem(g, t: number, o: Opts) {
  * between the far falls and the near ones.
  */
 export function drawFountainLive(
-  g,
+  g: CanvasRenderingContext2D,
   x: number,
   y: number,
   F: Basin,

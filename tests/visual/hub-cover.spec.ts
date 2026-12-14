@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openLobby, skipTour } from "./helpers";
+import { openLobby, openPlaza, skipTour } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 
 /*
@@ -155,3 +155,44 @@ for (const lang of ["vi", "es"])
         }, process.cwd());
       }
     });
+
+// openPlaza waits for the Plaza to be whole, not for the cover's hide timer
+// (helpers.ts, waitHubCoverGone). The timer runs on the page's clock, which
+// a spec that installs Playwright's fakes: on a slow runner its fake time
+// crawled, and the cover stood faded out, letting taps through, for the
+// whole 30 s wait (main's full runs 48948122242, 49074331921, 49093859188).
+// Here that timer alone is held back a minute: the Plaza opens all the
+// same, and a tap reaches it.
+test("the Plaza opens once its cover has faded, whenever the cover's timer runs", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const later = window.setTimeout.bind(window);
+    (window as any).setTimeout = (
+      fn: TimerHandler,
+      ms?: number,
+      ...rest: unknown[]
+    ) =>
+      later(
+        fn,
+        ms === 220 && new Error().stack?.includes("hub-cover") ? 60_000 : ms,
+        ...rest,
+      );
+  });
+  await skipTour(page);
+  const started = Date.now();
+  const errors = await openPlaza(page);
+  // Under the minute the cover's hide timer was held back.
+  expect(Date.now() - started).toBeLessThan(45_000);
+  const cover = page.locator("#hub-cover");
+  // Still there (its timer has not run), faded out and letting taps by.
+  await expect(cover).toHaveClass(/is-leaving/);
+  const tapped = await page.evaluate(
+    () =>
+      document
+        .elementFromPoint(innerWidth / 2, innerHeight / 2)
+        ?.closest("#hub-cover, .plaza-layer")?.className,
+  );
+  expect(tapped, "what a tap in the middle lands on").toContain("plaza-layer");
+  expect(errors).toEqual([]);
+});

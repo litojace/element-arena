@@ -1,6 +1,6 @@
 /**
  * Write tuned duel factors into the champions' own numbers in
- * packages/shared/src/index.ts: health × f and basic-attack interval ÷ √f
+ * packages/shared/src/characters.ts: health × f and basic-attack interval ÷ √f
  * (rounded to 5 ms), the same as factors.ts applies during a round robin.
  *
  *   npx tsx scripts/balance/apply-factors.ts <factors.json>
@@ -14,7 +14,7 @@ import {
 } from "../../packages/shared/src/index.ts";
 import { scaled } from "./factors.ts";
 
-const file = "packages/shared/src/index.ts";
+const file = "packages/shared/src/characters.ts";
 const factors: Record<string, number> = JSON.parse(
   readFileSync(process.argv[2], "utf8"),
 );
