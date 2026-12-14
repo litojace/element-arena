@@ -60,7 +60,7 @@ export function signatureBody(sig: PetSignature, q: number, t: number) {
   switch (sig) {
     case "stargaze":
       // Up on its toes to look at the sky.
-      return { lift: 2 * on, tilt: 0, sx: 1 - 0.02 * on, sy: 1 + 0.04 * on };
+      return { lift: 5 * on, tilt: 0, sx: 1 - 0.03 * on, sy: 1 + 0.07 * on };
     case "bloom": {
       // A crouch, then up as its bloom opens.
       const crouch = bump(q / 0.25),
@@ -74,7 +74,7 @@ export function signatureBody(sig: PetSignature, q: number, t: number) {
     }
     case "tide-call":
       // It rises on a ring of water, and down again.
-      return { lift: 4 * bump(q), tilt: 0, sx: 1, sy: 1 + 0.03 * on };
+      return { lift: 9 * bump(q), tilt: 0, sx: 1, sy: 1 + 0.04 * on };
     case "seed-shower": {
       // A shake of its canopy, dying away.
       const k = clamp(1 - q / 0.55, 0, 1);
@@ -116,7 +116,7 @@ export function signatureParts(
   switch (sig) {
     case "stargaze": {
       // It looks up as its comet whirls round and flashes.
-      lookUp(on);
+      lookUp(on * 1.5);
       P.accTop.y -= 3 * on;
       P.accTop.r += Math.sin(q * Math.PI * 2) * 0.22 * on;
       const flash = bump((q - 0.4) / 0.35);
@@ -198,12 +198,12 @@ const STARMAP: readonly [number, number][] = [
   [12, 6],
   [23, 15],
 ];
-/** Where World Seed's seeds fall, from under its canopy (behind: under its body). */
+/** Where World Seed's seeds fall from under its canopy: out past its body, so they show the whole way down. */
 const SEED_FALL: readonly [number, MythicSprite["layer"]][] = [
-  [-31, "front"],
-  [-19, "back"],
-  [19, "back"],
-  [31, "front"],
+  [-36, "front"],
+  [27, "front"],
+  [-26, "front"],
+  [36, "front"],
 ];
 /** The ground (art units). */
 const GROUND = 92;
@@ -265,18 +265,14 @@ export function signatureSprites(
     }
     case "tide-call": {
       // Rings of water spread out under it; bubbles rise.
+      // Each ring whole behind it (its far half shows past it) and its
+      // near half in front of its feet: a ring round it, not behind it.
       for (let i = 0; i < 2; i++) {
         const u = (q * 2 + i / 2) % 1;
-        put(
-          "ring",
-          "back",
-          50,
-          GROUND - 1,
-          10 + 30 * u,
-          0.28,
-          0.8 * (1 - u) * on,
-          tint(skin, "accent"),
-        );
+        const rx = 16 + 38 * u,
+          al = (1 - u) * on;
+        put("ring", "back", 50, GROUND - 1, rx, 0.28, al, tint(skin, "accent"));
+        put("arc", "front", 50, GROUND - 1, rx, 0.28, al, tint(skin, "accent"));
       }
       for (let i = 0; i < 4; i++) {
         const u = (q * 1.6 + i / 4) % 1;
@@ -285,9 +281,9 @@ export function signatureSprites(
           i % 2 ? "front" : "back",
           50 + (i - 1.5) * 15 + Math.sin(t * 4 + i) * 2,
           GROUND - 4 - 34 * u,
-          1.4 + 0.5 * (i % 2),
+          2 + 0.6 * (i % 2),
           0,
-          bump(u) * 0.85 * on,
+          bump(u) * 0.9 * on,
           tint(skin, "accent"),
         );
       }
@@ -305,14 +301,16 @@ export function signatureSprites(
             layer,
             x,
             py + 8 + (GROUND - 3 - py - 8) * u * u,
-            1.5,
+            2.8,
             0,
-            q > s ? 0.95 : 0,
+            q > s ? 1 : 0,
             c.trim,
           );
         else {
+          // It lands: a star pops up out of the ground, a ring round it.
           const g = bump((q - s - 0.32) / 0.4);
-          put("glint", layer, x, GROUND - 3 - 2 * g, 3.2 * g, 0, g, "#ffffff");
+          put("glint", layer, x, GROUND - 4 - 4 * g, 6.5 * g, 0, g, "#ffffff");
+          put("ring", "back", x, GROUND - 1, 3 + 7 * g, 0.4, g * 0.9, c.trim);
         }
       });
       break;

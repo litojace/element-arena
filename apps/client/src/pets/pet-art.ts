@@ -2295,6 +2295,23 @@ export const SHELLKIN_SHADOW: Record<PetView, { cx: number; rx: number }> = {
  * its half depth and how far it reaches past its feet); null
  * for the others, whose shadow each picture draws as always.
  */
+/**
+ * Its face in a view (art units, standing on the ground): a box round its
+ * eyes and mouth, from its eyes' anchor. Nothing that drifts round it
+ * (a Mythical's aura, pets/mythic-fx.ts) may cross it. None from behind.
+ */
+export function petFaceBox(species: PetSpecies, view: PetView) {
+  if (view === "back" || view === "back3q") return null;
+  const e = SHAPES[species][view].eyes;
+  const y = e.y + PET_STAND_DROP[species];
+  return {
+    x0: e.x - e.w / 2 - 8,
+    x1: e.x + e.w / 2 + 8,
+    y0: y - 9,
+    y1: y + 15,
+  };
+}
+
 export function petShadowSpan(skin: PetSkin, view: PetView = "front") {
   return skin.species === "shellkin"
     ? {

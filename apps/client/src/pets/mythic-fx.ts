@@ -17,7 +17,7 @@
  * its entrance ENTER_MAX more (pets/mythic-entrance.ts).
  */
 import type { PetSkin } from "../../../../packages/shared/src/pets";
-import type { PetView } from "./pet-art";
+import { petFaceBox, type PetView } from "./pet-art";
 import { light } from "./pet-colour";
 import { topMoveOf, topPivot, type PetTrick } from "./pet-rig";
 import { isSignature, signatureSprites } from "./mythic-signature";
@@ -34,7 +34,9 @@ export type MythicSpriteKind =
   | "ray"
   | "seed"
   | "planet"
-  | "ring";
+  | "ring"
+  /** A ring's near half (its bottom), drawn in front of what it goes round. */
+  | "arc";
 export interface MythicSprite {
   kind: MythicSpriteKind;
   layer: "back" | "front" | "top";
@@ -67,6 +69,20 @@ const lightAccent = (skin: PetSkin): string => {
   if (!tint) tints.set(skin.id, (tint = light(skin.colors.accent, 0.45)));
   return tint;
 };
+/**
+ * A fish drawn at (x, y), `k` its size (mythic-fx-canvas.ts: its body 8
+ * long, its tail 3 more, 6 tall, either way round), touching a box.
+ */
+export function fishOver(
+  b: { x0: number; x1: number; y0: number; y1: number },
+  x: number,
+  y: number,
+  k: number,
+) {
+  return (
+    x + 7 * k > b.x0 && x - 7 * k < b.x1 && y + 3 * k > b.y0 && y - 3 * k < b.y1
+  );
+}
 /** 0 → 1 → 0 over q in 0–1. */
 const hump = (q: number) => Math.sin(Math.PI * q);
 const frac = (v: number) => v - Math.floor(v);
@@ -277,15 +293,21 @@ export function mythicSprites(
     }
     case "orbit-fish": {
       // Three fish round its shell.
+      // Never over its face: a near fish that would cross it swims behind
+      // its head instead (owner's rule via LEAD, 14 Dec: its eyes and mouth
+      // always show).
       const cols = [c.trim, "#ff7aa8", c.accent];
+      const face = petFaceBox(skin.species, o.view);
       for (let i = 0; i < 3; i++) {
         const a = t * 1.3 + (i * TAU) / 3;
-        const near = Math.sin(a) >= 0;
+        const x = 50 + Math.cos(a) * (o.view === "side" ? 40 : 45),
+          y = 62 + Math.sin(a) * 11;
+        const near = Math.sin(a) >= 0 && !(face && fishOver(face, x, y, 1.6));
         put(
           "fish",
           near ? "front" : "back",
-          50 + Math.cos(a) * (o.view === "side" ? 40 : 45),
-          62 + Math.sin(a) * 11,
+          x,
+          y,
           near ? 1.6 : 1.2,
           -Math.sin(a) >= 0 ? Math.PI : 0,
           near ? 1 : 0.75,

@@ -182,6 +182,50 @@ for (const skin of SKINS)
     }
   });
 
+// ---- arriving in the Lobby: frames from the moment its parts take over
+// (when a Mythical's entrance begins: pets/mythic-entrance.ts), at small
+// phones' sizes. Each frame's file name is its frame; arrive.json has their
+// times (ms after the parts took over). ----
+for (const [w, h] of [
+  [667, 375],
+  [844, 390],
+] as const)
+  for (const skin of SKINS)
+    test(`arrive ${w} ${skin}`, async ({ browser }) => {
+      const context = await browser.newContext({
+        viewport: { width: w, height: h },
+        deviceScaleFactor: 2,
+        isMobile: true,
+        hasTouch: true,
+      });
+      const page = await context.newPage();
+      try {
+        await shopServer(page, taking(skin));
+        await openLobby(page);
+        const pet = page.locator(".lobby-pet.is-rigged");
+        await pet.waitFor({ timeout: 30_000 });
+        const t0 = Date.now();
+        const r = (await pet.boundingBox())!;
+        const side = Math.min(h, Math.max(r.width, r.height) * 1.5);
+        const clip = {
+          x: Math.max(0, Math.min(w - side, r.x + r.width / 2 - side / 2)),
+          y: Math.max(0, Math.min(h - side, r.y + r.height / 2 - side / 2)),
+          width: side,
+          height: side,
+        };
+        const d = dir(`arrive-${w}`);
+        const times: number[] = [];
+        for (let i = 0; i < FRAMES; i++) {
+          times.push(Date.now() - t0);
+          await page.screenshot({ path: join(d, `${skin}-f${i}.png`), clip });
+          await page.waitForTimeout(120);
+        }
+        writeFileSync(join(d, `${skin}-times.json`), JSON.stringify(times));
+      } finally {
+        await context.close();
+      }
+    });
+
 // ---- the Plaza (plaza-pets.spec.ts; walking by the keys, plaza-gait.spec.ts) ----
 for (const skin of SKINS)
   test(`plaza ${skin}`, async ({ browser }) => {

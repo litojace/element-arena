@@ -72,24 +72,23 @@ function sprite(g: CanvasRenderingContext2D, s: MythicSprite, t: number) {
       break;
     }
     case "comet": {
+      // A shooting star: a four-point star, its tail a faint narrow wedge
+      // behind it (a ball on a bar read as an "!").
       const tx = Math.cos(s.a) * s.r * 4.4,
         ty = Math.sin(s.a) * s.r * 4.4;
       g.fillStyle = s.color;
-      g.globalAlpha = s.alpha * 0.75;
+      g.globalAlpha = s.alpha * 0.45;
       g.beginPath();
-      g.moveTo(s.x, s.y);
-      g.lineTo(s.x - tx + ty * 0.25, s.y - ty - tx * 0.25);
-      g.lineTo(s.x - tx - ty * 0.25, s.y - ty + tx * 0.25);
+      g.moveTo(s.x + ty * 0.16, s.y - tx * 0.16);
+      g.lineTo(s.x - tx, s.y - ty);
+      g.lineTo(s.x - ty * 0.16, s.y + tx * 0.16);
       g.closePath();
       g.fill();
       g.globalAlpha = s.alpha;
+      g.fillStyle = s.color;
+      star4(g, s.x, s.y, s.r * 2);
       g.fillStyle = "#ffffff";
-      g.strokeStyle = s.color;
-      g.lineWidth = 1.2;
-      g.beginPath();
-      g.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      g.fill();
-      g.stroke();
+      star4(g, s.x, s.y, s.r * 1.4);
       break;
     }
     case "fish": {
@@ -148,6 +147,14 @@ function sprite(g: CanvasRenderingContext2D, s: MythicSprite, t: number) {
       g.lineWidth = 1.2;
       g.beginPath();
       g.ellipse(s.x, s.y, s.r, s.r * s.a, 0, 0, Math.PI * 2);
+      g.stroke();
+      break;
+    }
+    case "arc": {
+      g.strokeStyle = s.color;
+      g.lineWidth = 1.2;
+      g.beginPath();
+      g.ellipse(s.x, s.y, s.r, s.r * s.a, 0, 0, Math.PI);
       g.stroke();
       break;
     }
