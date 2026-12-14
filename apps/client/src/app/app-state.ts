@@ -1,4 +1,5 @@
 import type { CharacterId, Fighter, Input, Snapshot } from "@arena/shared";
+import type { AccountUI } from "../accounts";
 import type { RaidCarry } from "../predict-fighter";
 import type { RaidBossId } from "../../../../packages/shared/src/raid";
 import type { TourHandle } from "../hub-tour";
@@ -205,3 +206,11 @@ export const setWantedPlazaClosed = (value: boolean) =>
 export let quickSearch: QuickSearchHandle | undefined;
 export const setQuickSearch = (value: QuickSearchHandle | undefined) =>
   (quickSearch = value);
+/**
+ * Your account's side of the game (sign-in, coins, wardrobe), made once at
+ * startup by main.ts (docs/code-health-plan.md, step D1). Typed as made,
+ * though it is undefined before then: code that can run earlier reads it
+ * with `?.`, as it always did.
+ */
+export let accountsUI: AccountUI;
+export const setAccountsUI = (ui: AccountUI) => (accountsUI = ui);
