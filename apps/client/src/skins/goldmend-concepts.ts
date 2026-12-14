@@ -28,8 +28,15 @@ export interface GoldmendConcept {
 export const GOLDMEND_CONCEPTS: Partial<Record<CharacterId, GoldmendConcept>> =
   {
     // The porch-light seraph: its own luna-moth wings rimmed in gold, their
-    // eye-spots gilded eyes that light at III.
-    lumoth: { restyle: { wings: ["gild-lobes", "gild-spots"] } },
+    // eye-spots gilded eyes that light at III, its antennae's bulbs two
+    // little lanterns.
+    lumoth: {
+      restyle: {
+        wings: ["gild-lobes", "gild-spots"],
+        earFar: ["lantern-tips"],
+        ears: ["lantern-tips"],
+      },
+    },
     // The oracle: its own cloak wings rimmed in gold, a constellation of gold
     // stars on each, joined at III.
     mystowl: { restyle: { wings: ["gild-lobes", "constellation"] } },
@@ -37,9 +44,11 @@ export const GOLDMEND_CONCEPTS: Partial<Record<CharacterId, GoldmendConcept>> =
     // m thay 2 cái vây 1 bên"), nothing more.
     glacelle: { swap: { armL: ["feather-flap"], armR: ["feather-flap"] } },
     // The herald: its drooping wing-arms (owner: "đôi cánh rũ xuống ... khá
-    // đẹp"), and from behind, its folded wings the same wing-arms.
+    // đẹp"), and from behind, its folded wings the same wing-arms; its swept
+    // crest rimmed in gold.
     halcyra: {
       swap: { armL: ["wing-arm"], armR: ["wing-arm"] },
+      restyle: { ears: ["gild-crest"] },
       back: { wings: ["folded-wing-arms"] },
     },
     // The sleeping guardian: its shell's scutes mended in gold, a rose

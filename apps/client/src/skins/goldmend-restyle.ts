@@ -51,6 +51,8 @@ export type RestyleKind =
   | "olives"
   | "tail-plume"
   | "marble"
+  | "lantern-tips"
+  | "gild-crest"
   | "lily-stems"
   | "folded-wing-arms";
 
@@ -313,6 +315,63 @@ const marble: Restyle = (layer) =>
   );
 
 /**
+ * A crest's outline without its base, where it meets the head: the closing
+ * line, and a last segment that returns to the start (Halcyra's crest from
+ * behind closes with a curve along the head).
+ */
+export function crestEdge(d: string): string {
+  const open = d.trim().replace(/Z$/i, "");
+  const start = /^M\s*(-?[\d.]+)[\s,]+(-?[\d.]+)/.exec(open);
+  const last = /[LQC][^LQCM]*$/i.exec(open);
+  if (!start || !last) return open;
+  const nums = last[0].match(/-?\d*\.?\d+/g)?.map(Number) ?? [];
+  const [ex, ey] = nums.slice(-2);
+  const back = Math.hypot(ex - +start[1], ey - +start[2]) < 2;
+  return back ? open.slice(0, last.index) : open;
+}
+
+/** Halcyra's swept crest rimmed in gold along its points, not its base. */
+const gildCrest: Restyle = (layer, c) =>
+  restyleMarks(layer, "lobe", (m) =>
+    over(m, rim(crestEdge(m.d ?? ""), c.stage >= 3), "gild-crest"),
+  );
+
+/**
+ * Lumoth's antenna tips as two little lanterns (the porch-light seraph): a
+ * gold cap and base round a glass lit with the element's light, where each
+ * bulb was, the same in every view. The light pulses at III.
+ */
+const lanternTips: Restyle = (layer, c) =>
+  restyleMarks(layer, "tip", (m) => {
+    const e = m.ellipse;
+    if (!e) return m.svg;
+    const { cx: x, cy: y } = e,
+      w = Math.max(e.rx, 3.2) * 1.15,
+      h = w * 1.5;
+    const glass =
+      `<ellipse cx="${r1(x)}" cy="${r1(y)}" rx="${r1(w)}" ry="${r1(h * 0.62)}" fill="${c.light}" stroke="${INK}" stroke-width="1"/>` +
+      `<ellipse cx="${r1(x - w * 0.3)}" cy="${r1(y - h * 0.15)}" rx="${r1(w * 0.22)}" ry="${r1(h * 0.24)}" fill="${c.hot}" stroke="none" opacity=".85"/>`;
+    const lit =
+      c.stage >= 3
+        ? `<g class="lume" data-lume="pulse" data-i="2" data-color="${c.light}">${glass}</g>`
+        : glass;
+    const cap = path(
+      `M${P(x - w * 0.9, y - h * 0.5)}L${P(x - w * 0.45, y - h * 0.9)}H${r1(x + w * 0.45)}L${P(x + w * 0.9, y - h * 0.5)}Z`,
+      GLAZE.gilt,
+      INK,
+      0.9,
+    );
+    const base = path(
+      `M${P(x - w * 0.8, y + h * 0.5)}H${r1(x + w * 0.8)}L${P(x + w * 0.45, y + h * 0.78)}H${r1(x - w * 0.45)}Z`,
+      GLAZE.gilt,
+      INK,
+      0.9,
+    );
+    const ring = `<circle cx="${r1(x)}" cy="${r1(y - h * 1.02)}" r="${r1(w * 0.28)}" fill="none" stroke="${GLAZE.giltDark}" stroke-width="1"/>`;
+    return tag("lantern-tips", ring + lit + cap + base);
+  });
+
+/**
  * Tall lilies rising from the garden's two sides, leaning out so their
  * blooms clear the head (from the front the garden is behind it).
  */
@@ -371,6 +430,8 @@ export const RESTYLES: Record<RestyleKind, Restyle> = {
   olives,
   "tail-plume": tailPlume,
   marble,
+  "lantern-tips": lanternTips,
+  "gild-crest": gildCrest,
   "lily-stems": lilyStems,
   "folded-wing-arms": foldedWingArms,
 };

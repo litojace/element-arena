@@ -256,9 +256,17 @@ describe("Goldmend art", () => {
       "shadopus",
       // Its blossom crown lifts into a halo from Stage II.
       "mossloth",
+      // Its frost crown lifts into a halo from Stage II.
+      "glacelle",
+      // A halo of stars over its crescent from Stage II.
+      "mystowl",
     ];
     /** The first stage a champion's halo shows (Stage I by default). */
-    const HALO_FROM: Partial<Record<CharacterId, number>> = { mossloth: 2 };
+    const HALO_FROM: Partial<Record<CharacterId, number>> = {
+      mossloth: 2,
+      glacelle: 2,
+      mystowl: 2,
+    };
     const order = (dir: (typeof VIEWS)[number], id: CharacterId) =>
       dir === "down" ? creatureParts : profilePartOrder(dir, id);
 

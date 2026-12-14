@@ -741,7 +741,7 @@ export function creatureLayers(
         })
         .join(
           "",
-        )}<circle cx="${x0 + dir * 28}" cy="16" r="3.5" fill="${p.glow}" stroke="none"/>`;
+        )}${mark(`<circle cx="${x0 + dir * 28}" cy="16" r="3.5" fill="${p.glow}" stroke="none"/>`, "tip")}`;
     layers.earFar = fern(88, -1) + fern(112, 1);
     const wing = (dir: number) => {
       const x = (v: number) => 100 + dir * v;
@@ -938,7 +938,7 @@ export function creatureLayers(
     // Kingfisher marksman: a swept crest, a long crystal beak, white cheek
     // flashes, an orange chest, feathered wing-arms, small orange feet and a
     // focusing visor ring over one eye.
-    layers.ears = `${path("M70 62Q60 46 70 34Q78 48 84 52Q82 36 94 26Q98 44 104 50Q110 34 124 32Q118 50 126 60Z", body)}${line("M76 54Q78 46 76 40M96 46Q98 38 96 32M114 50Q118 42 120 36", p.light, 1.6, 0.6)}`;
+    layers.ears = `${mark(path("M70 62Q60 46 70 34Q78 48 84 52Q82 36 94 26Q98 44 104 50Q110 34 124 32Q118 50 126 60Z", body), "lobe")}${line("M76 54Q78 46 76 40M96 46Q98 38 96 32M114 50Q118 42 120 36", p.light, 1.6, 0.6)}`;
     layers.head = `${e(100, 88, 41, 33, face)}${path("M60 98Q64 112 78 116Q70 106 72 98Z", "#ffffff", ' stroke="none"')}${path("M140 98Q136 112 122 116Q130 106 128 98Z", "#ffffff", ' stroke="none"')}${highlight(70, 72, 24)}`;
     layers.eyes = frontEyes(p.glow, 8.5, 10.5);
     // The beak keeps its own crystal under any skin colour.

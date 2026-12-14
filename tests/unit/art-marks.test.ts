@@ -6,6 +6,7 @@ import {
   markGroup,
   restyleMarks,
 } from "../../apps/client/src/art/marks";
+import { crestEdge } from "../../apps/client/src/skins/goldmend-restyle";
 
 /**
  * Marks name shapes in a champion's drawing that a skin restyles in place
@@ -71,5 +72,16 @@ describe("art marks", () => {
       layer.replace(`${mantle}</g>`, `${mantle}<X/></g>`),
     );
     expect(drawBesideMark(layer, "bloom", "<X/>")).toBe(layer);
+  });
+});
+
+describe("crestEdge", () => {
+  it("leaves out a crest's base, closed by Z or by a segment back to the start", () => {
+    expect(crestEdge("M70 62Q60 46 70 34L126 60Z")).toBe(
+      "M70 62Q60 46 70 34L126 60",
+    );
+    expect(crestEdge("M66 66Q58 44 70 32Q122 50 134 64Q100 54 66 66Z")).toBe(
+      "M66 66Q58 44 70 32Q122 50 134 64",
+    );
   });
 });

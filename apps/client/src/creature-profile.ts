@@ -403,7 +403,7 @@ export function creatureProfile(
         );
       })
       .join("") +
-    e(x + dx, top, 3.2, 3.2, p.glow, ' stroke="none"');
+    mark(e(x + dx, top, 3.2, 3.2, p.glow, ' stroke="none"'), "tip");
   const crook = (rear: boolean) => {
     const root = rear ? 123 : 123;
     return (
@@ -1471,8 +1471,11 @@ export function creatureProfile(
   }
   if (id === "halcyra") {
     const crest = back
-      ? path(
-          "M66 66Q58 44 70 32Q78 46 86 50Q84 32 98 22Q102 42 106 48Q114 32 128 30Q122 50 134 64Q100 54 66 66Z",
+      ? mark(
+          path(
+            "M66 66Q58 44 70 32Q78 46 86 50Q84 32 98 22Q102 42 106 48Q114 32 128 30Q122 50 134 64Q100 54 66 66Z",
+          ),
+          "lobe",
         ) +
         line(
           "M76 56Q78 46 76 40M98 44Q100 36 98 30M120 50Q124 42 126 36",
@@ -1480,8 +1483,11 @@ export function creatureProfile(
           1.6,
           0.6,
         )
-      : path(
-          "M84 60Q90 40 108 30Q104 44 112 46Q116 30 132 26Q124 44 136 52Q130 62 116 64Z",
+      : mark(
+          path(
+            "M84 60Q90 40 108 30Q104 44 112 46Q116 30 132 26Q124 44 136 52Q130 62 116 64Z",
+          ),
+          "lobe",
         ) +
         line("M104 46Q108 38 108 34M122 44Q126 36 130 32", p.light, 1.6, 0.6);
     const foot = (x: number) =>

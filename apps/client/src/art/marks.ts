@@ -18,7 +18,9 @@ export type MarkKind =
   /** A flower (a group of petals). */
   | "bloom"
   /** A star or sparkle on a wing. */
-  | "star";
+  | "star"
+  /** A lit tip (an antenna's bulb). */
+  | "tip";
 
 export type Pt = [number, number];
 

@@ -187,14 +187,18 @@ const diadem: HeadDesign = ({ k, light, hot }) => {
 /** Mystowl's forehead gem and crescent, re-made: a gold crescent cradling a porcelain-set gem. */
 const crescentGem: HeadDesign = (h) => {
   const { k, light, hot } = h;
+  // From Stage II a halo of gold stars floats between its horn tufts (the
+  // oracle's own stars, from its wings' constellation).
+  const stars = h.stage >= 2 ? halo(h, starMark(k), MYSTOWL_HALO) : {};
   // On the forehead: not seen from behind.
-  if (k.back) return {};
+  if (k.back) return stars;
   const b = boxOf(h.own);
   const top = skullTop(k),
     brow = browLine(k);
   const [x, y] = b ? mid(b) : bandFront(k, top + (brow - top) * 0.5, 4);
   const arc = `M${x - 9} ${y - 3}Q${x} ${y + 8} ${x + 9} ${y - 3}`;
   return {
+    ...stars,
     flame:
       k.line(arc, k.ink, 4.2) +
       k.line(arc, GLAZE.gilt, 2.6) +
@@ -278,8 +282,14 @@ const goldClip: HeadDesign = (h) => {
   };
 };
 
-/** Glacelle's frost mark, re-made as a crown of porcelain ice points on a gold band. */
-const frostCrown: HeadDesign = ({ k, light }) => {
+/**
+ * Glacelle's frost mark, re-made as a crown of porcelain ice points on a
+ * gold band; from Stage II it lifts off its head and floats as a halo set
+ * with the same ice points (the snow angel's halo).
+ */
+const frostCrown: HeadDesign = (ctx) => {
+  const { k, light } = ctx;
+  if (ctx.stage >= 2) return halo(ctx, iceMark(k, light));
   const top = skullTop(k),
     brow = browLine(k);
   const y = top + (brow - top) * 0.35,
@@ -493,6 +503,25 @@ const inkMark = (k: HeadCtx["k"]) => (x: number, y: number) =>
     GLAZE.gilt,
     0.8,
   );
+
+/** A mark on a halo: a little gold star (Mystowl). */
+const starMark = (k: HeadCtx["k"]) => (x: number, y: number) =>
+  k.path(
+    `M${x} ${y - 4}L${x + 1.2} ${y - 1.2}L${x + 4} ${y}L${x + 1.2} ${y + 1.2}L${x} ${y + 4}L${x - 1.2} ${y + 1.2}L${x - 4} ${y}L${x - 1.2} ${y - 1.2}Z`,
+    GLAZE.gilt,
+    k.ink,
+    0.6,
+  );
+/** A mark on a halo: a porcelain ice point lit with its light (Glacelle). */
+const iceMark = (k: HeadCtx["k"], light: string) => (x: number, y: number) =>
+  k.path(
+    `M${x - 2.6} ${y}L${x} ${y - 6}L${x + 2.6} ${y}L${x} ${y + 2.4}Z`,
+    GLAZE.white,
+    k.ink,
+    0.7,
+  ) + k.line(`M${x} ${y - 4}L${x} ${y}`, light, 1);
+/** Mystowl's halo sits between its horn tufts, as Astrabun's between its ears. */
+const MYSTOWL_HALO = 13;
 
 /**
  * Astrabun's halo sits between its tall ears: a ring as wide as the head
