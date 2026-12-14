@@ -36,6 +36,12 @@ export function mix(a: string, b: string, t: number) {
 }
 /** Toward white by t. */
 export const light = (c: string, t: number) => mix(c, "#ffffff", t);
+/** `light(c, t)` undone: the colour a light tint was made from (to rounding). */
+export function unlight(c: string, t: number) {
+  const back = (x: number) => (x - 255 * t) / (1 - t);
+  const [r, g, b] = hex(c);
+  return toHex(back(r), back(g), back(b));
+}
 /** Toward the pets' ink (a deep violet, not black) by t. */
 export const dark = (c: string, t: number) => mix(c, "#141026", t);
 /** A colour as a number (Phaser tints and glows). */

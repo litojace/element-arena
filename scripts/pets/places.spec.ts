@@ -358,6 +358,55 @@ for (const skin of SKINS)
     }
   });
 
+// ---- the Plaza, standing still at a chosen spot (PETS_PLAZA_STILL="x,y",
+// world px: the grass, a light floor), the pet settled beside you ----
+const STILL = process.env.PETS_PLAZA_STILL?.split(",").map(Number);
+if (STILL)
+  for (const skin of SKINS)
+    test(`plaza-still ${skin}`, async ({ browser }) => {
+      const { context, page } = await phone(browser);
+      try {
+        await openPlaza(page);
+        const species = skin.split("-")[1];
+        await page.evaluate(
+          ([x, y, species, skin]) => {
+            const w = window as any;
+            w.__plazaPosition(x, y);
+            w.__plazaWorld.updateProfile("local", { pet: { species, skin } });
+          },
+          [STILL[0], STILL[1], species, skin] as const,
+        );
+        await expect
+          .poll(
+            () =>
+              page.evaluate(() => {
+                const P = (window as any).__plaza.P;
+                return P.pet?.ready && P.pet?.rigged ? P.pet.skin.id : null;
+              }),
+            { timeout: 20_000 },
+          )
+          .toBe(skin);
+        // Let it walk up beside you and settle.
+        await page.waitForTimeout(2500);
+        const d = dir("plaza-still");
+        for (let i = 0; i < FRAMES; i++) {
+          const a = await page.evaluate(() => {
+            const p = (window as any).__plaza,
+              pet = p.P.pet,
+              a = p.worldClient(pet.x, pet.y - 16),
+              b = p.worldClient(pet.x + 100, pet.y - 16);
+            return { x: a.x, y: a.y, k: (b.x - a.x) / 100 };
+          });
+          const clip = clipAround(a.x, a.y, 120 * a.k);
+          await page.screenshot({ path: join(d, `${skin}-f${i}.png`), clip });
+          if (i === FRAMES - 1) await full(page, "plaza-still", skin);
+          else await page.waitForTimeout(GAP);
+        }
+      } finally {
+        await context.close();
+      }
+    });
+
 // ---- a fight (pet-battle.spec.ts) ----
 async function practice(page: Page, skin: string) {
   await exposeBattleGame(page, "__petGame");

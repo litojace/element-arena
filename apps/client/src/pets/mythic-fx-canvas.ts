@@ -7,6 +7,8 @@
  * pictures: nothing is made a frame.
  */
 import { CURTAIN_RAYS, type MythicSprite } from "./mythic-fx";
+import { curtainEdge } from "./mythic-curtain";
+import { hex } from "./pet-colour";
 
 /** A four-point star (a glint, a spark). */
 function star4(g: CanvasRenderingContext2D, x: number, y: number, r: number) {
@@ -24,8 +26,51 @@ function star4(g: CanvasRenderingContext2D, x: number, y: number, r: number) {
   g.fill();
 }
 const INK = "#1d1440";
-/** A curtain ray's light, its foot to its tip. */
-const RAY_FADE = [0.5, 0.32, 0.17, 0.06] as const;
+/**
+ * A curtain ray's light along it, its foot (0) to its tip (1): easing in
+ * over its foot, then fading smoothly to nothing at its tip. One gradient,
+ * never steps (stacked segments read as bars once the rays show).
+ */
+export function rayLight(along: number) {
+  const u = Math.min(1, Math.max(0, along));
+  const foot = Math.min(1, u / 0.28);
+  return 0.55 * foot * foot * (3 - 2 * foot) * (1 - u) ** 1.4;
+}
+const RAY_STOPS = [0, 0.07, 0.14, 0.21, 0.28, 0.4, 0.55, 0.7, 0.85, 1] as const;
+/** A ray's three strokes, widest first: its accent edge, a soft halo, its core. */
+const RAY_PENS = [
+  { pen: "edge", width: 3.2, peak: 1.6 },
+  { pen: "halo", width: 4.5, peak: 0.3 },
+  { pen: "core", width: 1.8, peak: 1 },
+] as const;
+type RayPen = (typeof RAY_PENS)[number];
+
+/** `#rrggbb` at alpha `a` (0–1) as a canvas colour. */
+const rgba = (c: string, a: number) => {
+  const [r, g, b] = hex(c);
+  return `rgba(${r},${g},${b},${Math.min(1, a).toFixed(3)})`;
+};
+/**
+ * A ray's gradient for one pen and colour, from 0 (its foot) up to -1 (its
+ * tip): made once and kept (each ray maps it on by its transform), never a
+ * frame.
+ */
+const rayGradients = new Map<string, CanvasGradient>();
+function rayGradient(
+  g: CanvasRenderingContext2D,
+  color: string,
+  pen: RayPen,
+): CanvasGradient {
+  const key = `${color}|${pen.pen}`;
+  let grad = rayGradients.get(key);
+  if (!grad) {
+    grad = g.createLinearGradient(0, 0, 0, -1);
+    for (const u of RAY_STOPS)
+      grad.addColorStop(u, rgba(color, rayLight(u) * pen.peak));
+    rayGradients.set(key, grad);
+  }
+  return grad;
+}
 
 function sprite(g: CanvasRenderingContext2D, s: MythicSprite, t: number) {
   if (s.alpha <= 0.02 || s.r <= 0.05) return;
@@ -116,28 +161,33 @@ function sprite(g: CanvasRenderingContext2D, s: MythicSprite, t: number) {
       break;
     }
     case "ray": {
-      // A curtain of light: rays from a waving hem, fading upward in four
-      // steps (no gradient made a frame), soft: a wide faint stroke under a
-      // narrow one, in a light tint of its colour.
-      g.lineCap = "butt"; // flat ends: the steps meet without beads
-      g.strokeStyle = s.color;
+      // A curtain of light: rays from a waving hem, each one stroke per pen
+      // in a gradient that eases in at its foot and fades out at its tip,
+      // soft: its accent edge, a wide faint halo, a narrow light core.
+      g.lineCap = "butt"; // the gradient tapers its ends, not the pen
+      const ink = curtainEdge(s.color);
       for (let i = 0; i < CURTAIN_RAYS; i++) {
         const x = 12 + (76 * i) / (CURTAIN_RAYS - 1);
         const hem = s.y + 4 * Math.sin(x / 11 + t * 1.7);
         const h = 13 + 6 * Math.sin(x / 7 + t * 2.1);
-        const edge = 1 - Math.abs(x - 50) / 60;
-        for (let k = 0; k < RAY_FADE.length; k++) {
-          const fade = RAY_FADE[k]! * edge * s.alpha;
+        g.globalAlpha = s.alpha * (1 - Math.abs(x - 50) / 60);
+        g.save();
+        // Unit space: its foot at 0, its tip at -1 (the pen's width stays).
+        g.translate(x, hem);
+        g.scale(1, h);
+        for (const pen of RAY_PENS) {
+          g.strokeStyle = rayGradient(
+            g,
+            pen.pen === "edge" ? ink : s.color,
+            pen,
+          );
+          g.lineWidth = pen.width;
           g.beginPath();
-          g.moveTo(x, hem - (h * k) / RAY_FADE.length);
-          g.lineTo(x, hem - (h * (k + 1)) / RAY_FADE.length);
-          g.globalAlpha = fade * 0.3;
-          g.lineWidth = 4.5;
-          g.stroke();
-          g.globalAlpha = fade;
-          g.lineWidth = 1.8;
+          g.moveTo(0, 0);
+          g.lineTo(0, -1);
           g.stroke();
         }
+        g.restore();
       }
       break;
     }

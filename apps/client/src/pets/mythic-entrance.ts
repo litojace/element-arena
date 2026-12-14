@@ -17,6 +17,7 @@ import type {
 } from "../../../../packages/shared/src/pets";
 import type { MythicSprite, MythicSpriteKind } from "./mythic-fx";
 import { light } from "./pet-colour";
+import { curtainLight } from "./mythic-curtain";
 
 /** How long an entrance lasts (s). */
 export const ENTRANCE_SECONDS = 1.4;
@@ -208,7 +209,7 @@ export function entranceSprites(
         1,
         0,
         3 * bump(q),
-        tint(skin, "accent"),
+        curtainLight(skin),
       );
       for (let i = 0; i < 6; i++) {
         const s = i / 6;
