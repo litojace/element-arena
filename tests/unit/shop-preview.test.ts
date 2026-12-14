@@ -300,6 +300,22 @@ describe("Shop live previews", () => {
     expect(mock.loop.running).toBe(true);
     expect(mock.destroy).toHaveBeenCalledWith(true);
   });
+  it("lets go of the page's visibility listener when disposed", () => {
+    const page = document as unknown as {
+      addEventListener: ReturnType<typeof vi.fn>;
+      removeEventListener: ReturnType<typeof vi.fn>;
+    };
+    const { dispose } = preview();
+    const added = page.addEventListener.mock.calls
+      .filter(([type]) => type === "visibilitychange")
+      .map(([, listener]) => listener);
+    expect(added).toHaveLength(1);
+    dispose();
+    const removed = page.removeEventListener.mock.calls
+      .filter(([type]) => type === "visibilitychange")
+      .map(([, listener]) => listener);
+    expect(removed).toEqual(added);
+  });
   it("renders one reduced-motion frame and wakes for an original comparison", () => {
     // Settings → Reduce motion, the game's own switch (not the device's).
     setReducedMotion(true, false);
