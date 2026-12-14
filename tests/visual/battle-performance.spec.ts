@@ -34,6 +34,11 @@ const SECONDS = Number(process.env.PERF_SECONDS ?? 6);
 const CYCLES = Number(process.env.PERF_CYCLES ?? 3);
 // Optional manual GPU/work comparison; defaults leave the CI profiles as before.
 const GPU = process.env.PERF_GPU === "1";
+// PERF_FX=1: also record the effects engine's heaviest frame (glow and
+// smoke cover, live particles: what effect-budget judges) over the sample,
+// for the four-fighter worst case. It turns on the perf overlay, so run it
+// apart from the timing runs.
+const FX = process.env.PERF_FX === "1";
 const QUALITY = process.env.PERF_QUALITY;
 if (QUALITY && !["auto", "high", "low"].includes(QUALITY))
   throw new Error("PERF_QUALITY must be auto, high or low");
@@ -70,8 +75,9 @@ async function phone(browser: import("@playwright/test").Browser) {
 /** Expose the Phaser game and the account UI to the test. */
 async function instrument(page: Page) {
   await page.addInitScript(
-    ({ gpu, quality }) => {
+    ({ gpu, quality, fx }) => {
       if (quality) localStorage.setItem("ea-graphics", quality);
+      if (fx) localStorage.setItem("ea-perf", "1");
       if (gpu) {
         localStorage.setItem("ea-perf", "1");
         let seed = 0x5eed;
@@ -83,7 +89,7 @@ async function instrument(page: Page) {
         };
       }
     },
-    { gpu: GPU, quality: QUALITY },
+    { gpu: GPU, quality: QUALITY, fx: FX },
   );
   await exposeBattleGame(page, "__perfGame");
   await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
@@ -204,6 +210,15 @@ async function startFight(page: Page, scenario: Scenario) {
       const tracker = m.MetaTracker ? new m.MetaTracker() : undefined;
       w.__gpuChanges = [];
       w.__fightStarted = performance.now();
+      w.__fxPeak = { glowCover: 0, softCover: 0, particles: 0 };
+      const peak = () => {
+        const s = w.__arenaPerf?.fx?.();
+        if (s)
+          for (const k of ["glowCover", "softCover", "particles"])
+            w.__fxPeak[k] = Math.max(w.__fxPeak[k], s[k]);
+        if (w.__fight) requestAnimationFrame(peak);
+      };
+      requestAnimationFrame(peak);
       if (gpu)
         w.__simulation = { ticks: 0, time: a.time, phase: a.phase, skipped: 0 };
       w.__perf = {
@@ -530,8 +545,12 @@ for (const scenario of ["pvp2", "pvp4", "raid4"] as Scenario[])
           Math.round((metric(after, n) - metric(before, n)) * 1000),
         ]),
       );
+      const fxPeak = FX
+        ? await page.evaluate(() => (window as any).__fxPeak)
+        : undefined;
       const result = {
         scenario,
+        ...(fxPeak ? { fxPeak, skin: process.env.PERF_SKIN } : {}),
         ...(gpu
           ? {
               gpu: {
