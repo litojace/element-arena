@@ -22,6 +22,7 @@ import { awakeningSvg } from "./skins/mythic-art";
 import { goldmendStageSvg } from "./skins/modern-goldmend";
 import { goldmendParts, type PartSwap } from "./skins/goldmend-backs";
 import { goldmendPieces } from "./skins/goldmend-pieces";
+import { goldmendHead } from "./skins/goldmend-heads";
 import { stageKit } from "./skins/goldmend-kit";
 import { UNDER } from "./skins/rare-fashion";
 import {
@@ -1359,6 +1360,12 @@ function dressLayers(
                   stage,
                 );
     }
+    // Its head piece in place of its own head-top piece, or over it
+    // (skins/goldmend-heads.ts), at every stage.
+    const headPiece = goldmendHead(id, dir, HEAD[id][dir], layers.flame);
+    layers.flame = headPiece.flame;
+    layers.hat += headPiece.hat;
+    layers.ears = headPiece.earsUnder + layers.ears;
     for (const [own, svg] of goldmendStageSvg(
       art.goldmend,
       stage,

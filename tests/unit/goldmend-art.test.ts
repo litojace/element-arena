@@ -217,6 +217,108 @@ describe("Goldmend art", () => {
     },
   );
 
+  // Pass 3: each champion's own head piece in place of the shared circlet
+  // (goldmend-heads.ts), re-made where it sat, or kept under a halo.
+  describe("head pieces", () => {
+    const HALOS: CharacterId[] = [
+      "lumoth",
+      "pyranda",
+      "astrabun",
+      "wombolder",
+      "shadopus",
+    ];
+    const order = (dir: (typeof VIEWS)[number], id: CharacterId) =>
+      dir === "down" ? creatureParts : profilePartOrder(dir, id);
+
+    it.each(IDS)(
+      "gives %s its own head piece from the front and the side",
+      (id) => {
+        for (const dir of ["down", "left", "right"] as const) {
+          const { layers } = creatureLayers(id, dir, "normal", {
+            skin: `${id}-goldmend`,
+            stage: 1,
+          });
+          expect(Object.values(layers).join(""), `${id} ${dir}`).toContain(
+            `data-goldmend-head="${id}"`,
+          );
+        }
+      },
+    );
+
+    // CLAUDE.md: a ring round the head has its far arc behind and its near
+    // arc in front: the far arc under the ears (they rise through it), the
+    // near one on the layer drawn over the whole head.
+    it.each(HALOS)(
+      "layers %s's halo: far arc under the ears, near arc over the head",
+      (id) => {
+        for (const dir of VIEWS) {
+          const { layers } = creatureLayers(id, dir, "normal", {
+            skin: `${id}-goldmend`,
+            stage: 1,
+          });
+          expect(layers.ears, `${id} ${dir} far`).toMatch(
+            // In profile the whole layer is then widened (a wrapper round it).
+            /^(<g transform="[^"]+">)?<g data-goldmend-head="[a-z]+"><g data-halo="far">/,
+          );
+          expect(layers.hat, `${id} ${dir} near`).toContain('data-halo="near"');
+          const o = order(dir, id);
+          for (const part of ["head", "ears", "flame"] as const)
+            expect(
+              o.indexOf("hat"),
+              `${id} ${dir} hat over ${part}`,
+            ).toBeGreaterThan(o.indexOf(part));
+        }
+      },
+    );
+
+    // Anatomy on the head-top stays (the audit: Lumoth's forelock, Astrabun's
+    // moon mark, Wombolder's pebble).
+    it.each(["lumoth", "astrabun", "wombolder"] as CharacterId[])(
+      "keeps %s's own head-top piece",
+      (id) => {
+        for (const dir of VIEWS) {
+          const plain = creatureLayers(id, dir, "normal").layers.flame;
+          const worn = creatureLayers(id, dir, "normal", {
+            skin: `${id}-goldmend`,
+            stage: 1,
+          }).layers.flame;
+          // Its own shapes, as drawn (the skin's palette aside).
+          const shapes = (svg: string) =>
+            [...svg.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
+          for (const d of shapes(plain))
+            expect(shapes(worn), `${id} ${dir}`).toContain(d);
+        }
+      },
+    );
+
+    // The rig crops each part: a head piece past its box is cut off in play.
+    it.each(IDS)("keeps %s's head piece inside the rig's crops", (id) => {
+      for (const dir of VIEWS) {
+        const look = { skin: `${id}-goldmend`, stage: 3 };
+        const { layers } = creatureLayers(id, dir, "normal", look);
+        for (const part of ["flame", "hat", "ears"] as const) {
+          const piece = /<g data-goldmend-head="[a-z]+">[\s\S]*$/.exec(
+            layers[part],
+          )?.[0];
+          if (!piece || !piece.includes("data-halo")) continue;
+          // Profile head layers are drawn 8% wider about x 100 (layerX).
+          const wide = dir === "left" || dir === "right" ? 1.08 : 1;
+          const pts = svgReach(
+            /<g data-halo="(near|far)">[\s\S]*?<\/g><\/g>/.exec(piece)?.[0] ??
+              "",
+          ).map(([x, y]) => [100 + (x - 100) * wide, y]);
+          const [x, y, w, h] = partLayout(id, part, dir, look).box;
+          for (const [px, py] of pts) {
+            expect(px, `${id} ${dir} ${part} x`).toBeGreaterThanOrEqual(x);
+            expect(px, `${id} ${dir} ${part} x`).toBeLessThanOrEqual(x + w);
+            expect(py, `${id} ${dir} ${part} y`).toBeGreaterThanOrEqual(y);
+            expect(py, `${id} ${dir} ${part} y`).toBeLessThanOrEqual(y + h);
+          }
+        }
+      }
+    });
+  });
+
   it("has no wings at Stage I", () => {
     for (const id of IDS)
       for (const dir of VIEWS)

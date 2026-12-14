@@ -3,13 +3,6 @@ import type { Facing } from "../animation/controller";
 import type { CreaturePart } from "../creature-design";
 import { GOLDMEND_LOOK, ELEMENT_LIGHT, GLAZE } from "./goldmend-look";
 import { r1, seeded, stageKit } from "./goldmend-kit";
-import {
-  bandFront,
-  browLine,
-  skullTop,
-  wrapBand,
-  wrapBandLine,
-} from "./head-fit";
 import { angelWings } from "./goldmend-wings";
 import { goldmendHeld } from "./goldmend-held";
 import {
@@ -27,11 +20,13 @@ import {
  *
  *  - Stage I, Cracked (this file): a porcelain cuirass with lit, gold-edged
  *    seams and the element's heart seal at the collar, its back the same
- *    garment (`backUnder`); a gold circlet worn on the head with the
- *    element's gem at the brow; Terradon's sapling re-fired in porcelain.
+ *    garment (`backUnder`); its own head piece re-made in porcelain and
+ *    gold, or a halo over the head (goldmend-heads.ts); its held piece
+ *    re-made (goldmend-held.ts).
  *  - Stage II, Mended: feathered angel wings (goldmend-wings.ts), each on
  *    the layer where it really is in each view.
- *  - Stage III, Radiant: their primaries lit, and a gilded halo turning
+ *  - Stage III, Radiant: a fuller lower pair, their primaries lit and
+ *    tipped in gold, a gold yoke on the cuirass, and a gilded halo turning
  *    behind the back (an effect, as the Void Knights' seal is:
  *    goldmend-fx.ts).
  */
@@ -39,7 +34,7 @@ import {
  * Mended seams across a box: cracks that start at its edge and wander in,
  * each a wide line of the element's light round a white-hot core between
  * dark edges (the element, not gold, so it reads at battle size on any
- * body; gold is the garment's edges, the circlet and the halo's bevel).
+ * body; gold is the garment's edges, the head pieces and the halo's bevel).
  */
 function seams(
   k: Kit,
@@ -133,79 +128,6 @@ function stageGold(k: Kit, light: string) {
   );
 }
 
-/** The porcelain circlet, worn on the head round its widest band, its gem at the brow. */
-function circlet(k: Kit, light: string, hot: string) {
-  const top = skullTop(k),
-    brow = browLine(k);
-  const y = top + (brow - top) * 0.42,
-    h = 4.2;
-  const band =
-    wrapBand(k, y, h, GLAZE.gilt, k.ink, 0.8) +
-    k.path(wrapBandLine(k, y, h, 0.5, 1.5), "none", GLAZE.white, 1.4) +
-    k.path(wrapBandLine(k, y, h, 0.85, 1.5), "none", GLAZE.giltDark, 0.7);
-  if (k.back) return band;
-  const [gx, gy] = bandFront(k, y, h);
-  const gem =
-    k.path(
-      `M${gx} ${gy - 4.6}L${gx + 3.2} ${gy}L${gx} ${gy + 3.4}L${gx - 3.2} ${gy}Z`,
-      light,
-      GLAZE.giltDark,
-      0.7,
-    ) + k.circle(gx - 0.8, gy - 1.4, 0.7, hot, "none", 0);
-  return band + k.lume("pulse", gem, 3, light);
-}
-
-/** Terradon's sprout, re-fired in porcelain: a gold-mended stem, two leaves and a lit bud. */
-function porcelainSprout(k: Kit, light: string, hot: string) {
-  const x = k.hx,
-    y = Math.max(k.ht, 16);
-  return (
-    k.path(
-      `M${x} ${y + 4}Q${x - 1} ${y - 6} ${x + 1} ${y - 12}`,
-      "none",
-      k.ink,
-      3.4,
-    ) +
-    k.path(
-      `M${x} ${y + 4}Q${x - 1} ${y - 6} ${x + 1} ${y - 12}`,
-      "none",
-      GLAZE.white,
-      2,
-    ) +
-    k.path(
-      `M${x} ${y - 6}Q${x - 12} ${y - 14} ${x - 15} ${y - 5}Q${x - 7} ${y - 1} ${x} ${y - 6}Z`,
-      GLAZE.white,
-      k.ink,
-      0.9,
-    ) +
-    k.path(
-      `M${x + 1} ${y - 8}Q${x + 13} ${y - 18} ${x + 16} ${y - 9}Q${x + 8} ${y - 3} ${x + 1} ${y - 8}Z`,
-      GLAZE.white,
-      k.ink,
-      0.9,
-    ) +
-    k.path(
-      `M${x - 13} ${y - 6}L${x - 7} ${y - 8}L${x - 4} ${y - 6}`,
-      "none",
-      GLAZE.gilt,
-      0.9,
-    ) +
-    k.path(
-      `M${x + 14} ${y - 10}L${x + 8} ${y - 11}L${x + 5} ${y - 9}`,
-      "none",
-      GLAZE.gilt,
-      0.9,
-    ) +
-    k.lume(
-      "pulse",
-      k.circle(x + 1, y - 14, 3, light, GLAZE.giltDark, 0.6) +
-        k.circle(x + 0.2, y - 15, 0.9, hot, "none", 0),
-      5,
-      light,
-    )
-  );
-}
-
 /** One champion's costume: the cuirass (front and side) and its back, the same garment. */
 function goldmendDesign(id: CharacterId): Design {
   return (k) => {
@@ -221,11 +143,7 @@ function goldmendDesign(id: CharacterId): Design {
         torso(k, GLAZE.white, sheen(k) + seams(k, light, hot, box, 3)) +
           heartSeal(k, light, hot),
       );
-    k.put(
-      "flame",
-      (id === "terradon" ? porcelainSprout(k, light, hot) : "") +
-        circlet(k, light, hot),
-    );
+    // Its head piece: goldmend-heads.ts, drawn where its own sat.
     goldmendHeld(id, k, light, hot);
   };
 }

@@ -60,7 +60,9 @@ export const GOLDMEND_ART: Record<string, SkinArt> = Object.fromEntries(
           parts: ["body", "tail", "armL", "armR", "legL", "legR", "wings"],
         },
         accessories: ["modern-goldmend"],
-        replaces: ["flame", "scarf"],
+        // Its own head-top piece is re-made, or kept under a halo, by the
+        // Goldmend block (goldmend-heads.ts), which measures it first.
+        replaces: ["scarf"],
         // Its held piece re-made for the set (goldmend-held.ts).
         ...(holdsGoldmend(id) ? { heldOff: true } : {}),
         trail: { kind: "star", colors: [hex, 0xf0d68a] },
