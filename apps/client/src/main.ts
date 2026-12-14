@@ -264,24 +264,10 @@ import "./rite-icons";
 import { ConnectionWatch } from "./connection-loss";
 import { freezesWhenHidden, watchBackgroundExit } from "./background-exit";
 import "./scene-switch-place";
-import { mountChat, type ChatFriend } from "./chat/chat-ui";
-import {
-  pushNews,
-  pushState,
-  setPushNews,
-  turnPushOff,
-  turnPushOn,
-} from "./chat/push-setup";
+import { mountChat } from "./chat/chat-ui";
+import { turnPushOff } from "./chat/push-setup";
 import { mountBattleChat } from "./chat/battle-chat";
-import { quickLine } from "./chat/quick-line";
-import {
-  CHAT_MODES,
-  quickKind,
-  quickText,
-  type ChatMode,
-  type ChatLine,
-} from "../../../packages/shared/src/chat";
-import { PLAZA_EMOTES } from "../../../packages/shared/src/plaza";
+import { type ChatLine } from "../../../packages/shared/src/chat";
 import "./chat/chat.css";
 // Last: the hub's aero glass overrides the panels' own fills.
 import "./ui/aero.css";
@@ -447,6 +433,13 @@ import { syncFlair, syncStreak } from "./results/streak-flair";
 import { dialog } from "./app/dialog";
 import { showFighterPicker } from "./results/fighter-picker";
 import { leaveButton } from "./settings/leave-button";
+import {
+  bindChat,
+  chatHooks,
+  chatMode,
+  onChatConfig,
+  onChatLine,
+} from "./app/chat-wiring";
 // On the game's old address: go to the new one, signed in (domain-move.ts).
 // This runs first, before anything reads the address (an invite's ?room=)
 // or the account loads, so the page leaves with all of it untouched.
@@ -658,8 +651,6 @@ const iphoneBeta = new IphoneBeta({
     $("iphone-beta-later").onclick = close;
   },
 });
-/** The server's key for notifications (null: it sends none). */
-let pushKey: string | null = null;
 /** A friend to open from a tapped notification (sw.ts), once signed in. */
 setFriendToOpen(
   (() => {
@@ -688,92 +679,7 @@ navigator.serviceWorker?.addEventListener("message", (event) => {
   setFriendToOpen({ id: friend.id, name: String(friend.name ?? "") });
   syncHub();
 });
-const chat = mountChat({
-  send: (channel, body, to) =>
-    request("chat-send", { channel, ...body, ...(to ? { to } : {}) }),
-  history: async (channel, to) => {
-    const reply = (await request("chat-history", {
-      channel,
-      ...(to ? { to } : {}),
-    })) as { lines?: ChatLine[] };
-    return Array.isArray(reply.lines) ? reply.lines : [];
-  },
-  friends: async () => {
-    const reply = (await request("chat-friends", {}, true)) as {
-      ok: boolean;
-      friends?: ChatFriend[];
-    };
-    return reply.ok && Array.isArray(reply.friends) ? reply.friends : null;
-  },
-  read: (to) => {
-    if (socket.connected) socket.emit("chat-read", { to });
-  },
-  // Notifications of friends' messages on this device (push-setup.ts). The
-  // server's key is fetched when the gear opens, so turning them on asks the
-  // browser straight from the tap.
-  push: {
-    state: async () => {
-      const reply = (await request("push-config", {}, true)) as {
-        ok: boolean;
-        key?: string | null;
-      };
-      pushKey = reply.ok && typeof reply.key === "string" ? reply.key : null;
-      return pushKey ? pushState() : "server-off";
-    },
-    toggle: (on) =>
-      on
-        ? pushKey
-          ? turnPushOn(pushKey, (event, data) => request(event, data, true))
-          : Promise.resolve({
-              ok: false,
-              error: t("hub.toast.pushOff"),
-            })
-        : turnPushOff((event, data) => request(event, data, true)),
-    news: pushNews,
-    setNews: (on) =>
-      setPushNews(on, (event, data) => request(event, data, true)),
-  },
-  me: () =>
-    accountsUI?.account
-      ? { id: accountsUI.account.id, guest: !!accountsUI.account.guest }
-      : null,
-  block: async (accountId, name) => {
-    try {
-      const done = await accountsUI.block(accountId, name);
-      if (done) toast(t("hub.toast.blocked", { name }), "ok");
-      return done;
-    } catch (error) {
-      toast(
-        error instanceof Error ? error.message : t("hub.toast.blockFailed"),
-        "error",
-      );
-      return false;
-    }
-  },
-  report: (channel, id, to) =>
-    request("chat-report", { channel, id, ...(to ? { to } : {}) }),
-  // The chat's gear: on, quick chat only, off (kept on this device).
-  setMode: (mode) => {
-    try {
-      localStorage.setItem(CHAT_MODE_KEY, mode);
-    } catch {
-      /* No storage: for this visit. */
-    }
-    void request("chat-mode", { mode });
-    chat.setMode(mode);
-    syncHub();
-  },
-});
-/** The chat setting: free, quick chat only, or off (kept on this device). */
-const CHAT_MODE_KEY = "ea-chat-mode";
-function chatMode(): ChatMode {
-  try {
-    const saved = localStorage.getItem(CHAT_MODE_KEY) as ChatMode | null;
-    return saved && CHAT_MODES.includes(saved) ? saved : "free";
-  } catch {
-    return "free";
-  }
-}
+const chat = mountChat(chatHooks(socket));
 chat.setMode(chatMode());
 /** The server learns the setting on every connection. */
 socket.on("connect", () => {
@@ -786,6 +692,10 @@ const battleChat = mountBattleChat({
   ping: (kind) => void request("raid-ping", { kind }),
   pingLabel: (kind) => raidPing(kind, state?.raid?.boss ?? "grumblecrag"),
 });
+// The chat's handlers (app/chat-wiring.ts) get both chats once made.
+const chatDeps = { chat, battleChat };
+export type ChatDeps = typeof chatDeps;
+bindChat(chatDeps);
 let authConnectionAttempt = 0;
 const connectionWatch = new ConnectionWatch();
 onVisibilityChange(() => {
@@ -1490,67 +1400,10 @@ socket.on("invite-declined", (data: unknown) => {
   invitesChanged();
 });
 // In-game chat (docs/chat-plan.md).
-socket.on("chat", (line: ChatLine) => {
-  chat.receive(line);
-  // In a battle: a bubble over the speaker, and the feed under the button.
-  // A watcher's line has no fighter: it goes in the feed only.
-  if (line.channel === "room" && (line.fighter || line.watcher) && state) {
-    const speaker = state.players.find((p) => p.id === line.fighter);
-    const me = state.players.find((p) => p.id === myId);
-    const plate = line.fighter
-      ? document.querySelector<HTMLElement>(
-          `.battle-nameplate[data-fighter="${CSS.escape(line.fighter)}"]`,
-        )
-      : null;
-    const mine = line.from.id === accountsUI?.account?.id;
-    battleChat.receive(
-      line.quick ? quickLine(line.quick) : (line.text ?? ""),
-      line.from.name,
-      plate,
-      mine ||
-        (!line.watcher &&
-          (!!state.raid ||
-            (!!speaker &&
-              (me
-                ? teamOf(speaker) === teamOf(me)
-                : // Watching (no side): the name takes its side's colour,
-                  // Blue as a teammate's, Red as a rival's, like the score
-                  // badge (the server sends a watcher players' emotes only).
-                  teamOf(speaker) === 0)))),
-      !!line.quick && quickKind(line.quick) === "emote",
-      !!line.watcher && !mine,
-    );
-  }
-  // Nearby lines pop over the speaker's head. On the Plaza the server
-  // pops other players' Plaza emotes through the Plaza's state, which
-  // leaves out your own fighter: yours pops from your line here, so an
-  // emote sent from the chat's quick chips shows over you too (the Emote
-  // button's already has: the scene doesn't show it twice).
-  if (line.channel !== "place") return;
-  // The emote check reads the preset's own text; the bubble, its words in
-  // the player's language (quick-line.ts).
-  const said = line.quick ? quickText(line.quick) : (line.text ?? "");
-  const text = line.quick ? quickLine(line.quick) : said;
-  if (hubScene === "plaza") {
-    const mine = line.from.id === accountsUI?.account?.id;
-    if (
-      mine ||
-      !(line.quick && (PLAZA_EMOTES as readonly string[]).includes(said))
-    )
-      plaza?.say(line.from.id, text);
-  }
-});
-socket.on("chat-config", (data: { freeText?: unknown } | null) => {
-  chat.setFreeText(data?.freeText === true);
-  // Friends' messages that came while you were away (a dot on the chat).
-  const me = accountsUI?.account;
-  if (me && !me.guest)
-    void request("chat-unread", {}, true).then((reply) => {
-      const unread = (reply as { unread?: unknown }).unread;
-      if (reply.ok && unread && typeof unread === "object")
-        chat.setUnread(unread as Record<string, number>);
-    });
-});
+socket.on("chat", (line: ChatLine) => onChatLine(line));
+socket.on("chat-config", (data: { freeText?: unknown } | null) =>
+  onChatConfig(data),
+);
 socket.on("party-room", (data: unknown) => {
   const parsed = partyRoomSchema.safeParse(data);
   if (!parsed.success || !party) return;
