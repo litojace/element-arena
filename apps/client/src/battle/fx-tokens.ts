@@ -58,10 +58,38 @@ function place(
   }
   return out;
 }
-/** A filled shape with its thin ink edge. */
-function fill(g: G, pts: Pt[], color: number, alpha: number, edge: number) {
+/**
+ * How a flat piece's edge is drawn: its colour, strength and width (a share
+ * of the piece's half size). A pale piece (a sakura petal, white paper)
+ * vanished on a light court (the wooden duel court, Frostbite Lake) with a
+ * faint ink edge, so the flat pieces take a firm one, and the petal a dark
+ * rose edge with a lighter core (pass 3 review).
+ */
+const EDGE: Partial<
+  Record<TokenShape, { color: number; alpha: number; width: number }>
+> = {
+  petal: { color: 0x9e2f52, alpha: 0.95, width: 0.3 },
+  ribbon: { color: INK, alpha: 0.9, width: 0.28 },
+  paper: { color: INK, alpha: 0.9, width: 0.28 },
+  picado: { color: INK, alpha: 0.9, width: 0.28 },
+};
+const BASE_EDGE = { color: INK, alpha: 0.65, width: 0.22 };
+/** A filled shape with its edge. */
+function fill(
+  g: G,
+  shape: TokenShape,
+  pts: Pt[],
+  color: number,
+  alpha: number,
+  r: number,
+) {
+  const e = EDGE[shape] ?? BASE_EDGE;
   g.fillStyle(color, alpha).fillPoints(pts, true);
-  g.lineStyle(edge, INK, 0.65 * alpha).strokePoints(pts, true);
+  g.lineStyle(
+    Math.max(0.8, r * e.width),
+    e.color,
+    e.alpha * alpha,
+  ).strokePoints(pts, true);
 }
 const starPts = (n: number, inner: number): [number, number][] =>
   Array.from({ length: n * 2 }, (_, i) => {
@@ -154,23 +182,30 @@ export function drawToken(
       return;
     }
     case "petal":
-      fill(g, place(PETAL, x, y, r, turn, flip), color, alpha, edge);
+      fill(g, "petal", place(PETAL, x, y, r, turn, flip), color, alpha, r);
+      // A lighter core, so the petal reads as lit, not as a dark speck.
+      g.fillStyle(0xfff3f6, 0.85 * alpha).fillEllipse(
+        x,
+        y,
+        r * 0.7 * flip,
+        r * 0.55,
+      );
       return;
     case "blossom":
-      fill(g, place(BLOSSOM, x, y, r, turn), color, alpha, edge);
+      fill(g, "blossom", place(BLOSSOM, x, y, r, turn), color, alpha, r);
       g.fillStyle(0xffe08a, alpha).fillCircle(x, y, r * 0.28);
       return;
     case "star":
-      fill(g, place(STAR, x, y, r, turn), color, alpha, edge);
+      fill(g, "star", place(STAR, x, y, r, turn), color, alpha, r);
       return;
     case "ribbon":
-      fill(g, place(RIBBON, x, y, r, turn, flip), color, alpha, edge);
+      fill(g, "ribbon", place(RIBBON, x, y, r, turn, flip), color, alpha, r);
       return;
     case "paper":
-      fill(g, place(PAPER, x, y, r, turn, flip), color, alpha, edge);
+      fill(g, "paper", place(PAPER, x, y, r, turn, flip), color, alpha, r);
       return;
     case "picado":
-      fill(g, place(PICADO, x, y, r, turn, flip), color, alpha, edge);
+      fill(g, "picado", place(PICADO, x, y, r, turn, flip), color, alpha, r);
       return;
     case "glint":
       g.fillStyle(color, alpha).fillPoints(

@@ -6,6 +6,7 @@ import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import { groundHalfRing } from "./ground-arc";
 import { auraTurn } from "./aura-turn";
 import { drawLegendProp } from "./legend-props";
+import { faceBox, faceGuard } from "./face-guard";
 
 /**
  * Signature effects for the Legendary skins: each Nova Vanguard suit and
@@ -24,7 +25,7 @@ import { drawLegendProp } from "./legend-props";
  * stay off the face: beside, behind, above the head or on the ground.
  */
 type G = Phaser.GameObjects.Graphics;
-interface Frame {
+export interface Frame {
   ctx: FxContext;
   g: G;
   under: G;
@@ -51,7 +52,7 @@ interface Frame {
   c: number;
   h: number;
 }
-interface Signature {
+export interface Signature {
   name: string;
   c: number;
   h: number;
@@ -3597,18 +3598,28 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
         : k < 0.16
           ? 0.6 + 0.4 * easeOutBack(k / 0.16)
           : 1 - 0.15 * Math.max(0, (k - 0.8) / 0.2);
-    frame.g = faded(ctx.g, a);
-    frame.under = faded(ctx.under, a);
-    sig.draw(frame);
+    drawMotif(sig, frame, a);
     frame.boost = 1;
-    frame.g = ctx.g;
-    frame.under = ctx.under;
   }
   if (pirate) pirateMoments(frame);
   if (vn) vietMoments(frame);
   if (us) starsMoments(frame);
   if (sunCourt) sunMoments(frame);
   if (heritage) heritageMoments(frame, heritage);
+}
+
+/**
+ * Draw a champion's motif on the frame's layers at alpha `a`, kept off the
+ * caster's face (face-guard.ts): a shape that would cover it goes behind
+ * the fighter. Leaves the frame's layers as they were.
+ */
+export function drawMotif(sig: Signature, frame: Frame, a: number) {
+  const { g, under } = frame;
+  frame.under = faded(under, a);
+  frame.g = faceGuard(faded(g, a), frame.under, faceBox(frame.headX, frame.headCY, frame.headR, frame.fx));
+  sig.draw(frame);
+  frame.g = g;
+  frame.under = under;
 }
 
 /** Legendary's gold, the tier colour (TIER_COLORS.legendary). */

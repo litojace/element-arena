@@ -41,7 +41,7 @@ export const LEGEND_TOUCH: Record<string, LegendTouch> = {
   // Gold sand glints and lapis.
   "sun-dynasty": { cast: "glint", hit: "glint", colors: [0xffd84a, 0x3a6ad0] },
   // Sakura petals.
-  "wa-no-kokoro": { cast: "petal", hit: "petal", colors: [0xffb7c8, 0xffe4ec] },
+  "wa-no-kokoro": { cast: "petal", hit: "petal", colors: [0xff8fb1, 0xffb7c8] },
   // Obang ribbons.
   arirang: {
     cast: "ribbon",
