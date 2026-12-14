@@ -294,6 +294,159 @@ pet budget check comes with step 3.
 - The forms for World Seed, Void Howler and Nebula Shell: planned, not drawn.
 - The six languages: the draft adds no words.
 
+## 7. Legendary (owner, 14 Dec: "kiểm tra luôn skin legendary có xứng đáng với ranking chưa luôn")
+
+> **Tóm tắt cho chủ game.** Legendary (2.800 xu) hôm nay chỉ hơn Epic
+> (1.600 xu) ở **quầng sáng, thân hai màu và vệt sáng khi chạy**. **6 trong 9**
+> bộ Legendary đội **cùng món đồ với một bộ Epic** (Sky Paladin còn chung mũ với
+> cả một bộ Rare), và hạt hiệu ứng của mọi Legendary đều có ở một bộ Epic, trừ
+> cánh hoa của Spring Festival (lại chung với Mythical Aurora). Trong trận,
+> Legendary nhận ra được **khi chạy** (vệt chấm sáng; Epic không có), còn đứng
+> yên thì gần như giống Epic; ở Plaza không có vệt sáng nào. Đề xuất: **mỗi
+> Legendary có món đồ riêng, có phần tự chuyển động** (rig của game), vệt sáng
+> ở mọi nơi, và một kiểu đứng chơi riêng. Bản nháp 3 bộ (mỗi loài một): Spring
+> Festival cài trâm hoa có chuỗi hoa rủ đung đưa, Sky Paladin có mũ cánh với
+> chùm lông trắng xanh rung rinh, Golden Fortress có tháp lâu đài trên mai với
+> cờ đuôi nheo bay phấp phới.
+
+### Today (checked on main 7078110e9)
+
+- **Data.** `L()` is `E()` plus a glow, `trail: true`, a second body colour
+  and, by default, the `float` motion. Two Legendaries keep `hop`
+  (Spring Festival, Inferno Mane) and two Epics float (Lotus Dream, Firefly
+  Night), so motion marks no rarity. There are **9 Legendaries** (3 a
+  species: 8 written `L(…)` plus Moon Tide as `...L(…)`) and **12 Epics**
+  (4 a species).
+- **Shared accessories** (counted from `PET_SKINS`):
+
+| Legendary                   | Its accessory             | Also worn by                                                 |
+| --------------------------- | ------------------------- | ------------------------------------------------------------ |
+| Spring Festival             | `flower-crown`            | Fairy Ring (Epic)                                            |
+| Sunflower Sovereign         | `lotus-crown`             | Lotus Dream (Epic); Aurora Bloom (Mythical, on main)         |
+| Sky Paladin                 | `knight-helm`             | Little Knight (Rare), Frost Knight (Epic)                    |
+| Abyssal Emperor             | `coral-crown`             | Reef Royal (Epic)                                            |
+| Golden Fortress             | `gem-shell`               | Treasure Shell (Epic); Ancient Leviathan (Mythical, on main) |
+| Moon Tide                   | `shell-lantern`           | Lantern Keeper (Epic)                                        |
+| Ancient Grove, Inferno Mane | `vine-cape`, `flame-mane` | none                                                         |
+| Dragonling                  | `dragon-horns`            | Void Howler (Mythical, on main)                              |
+
+- **Shared particles.** `sparkle` (Sunflower, Paladin, Fortress) is also
+  four Epics'; `bubbles` (Abyssal, Moon Tide) three Epics'; `embers`
+  (Inferno, Dragonling) Rocket Pup's; `leaves` (Grove) Fairy Ring's.
+  Only `petals` (Spring Festival) is no Epic's, and Aurora Bloom (Mythical)
+  has it too.
+- **At fight size** (my read of the fight frames below): running, every
+  Legendary leaves a trail of glowing dots and no Epic does, so you can tell
+  them apart; standing, the glow is faint at that size and a Legendary looks
+  like an Epic in other colours. Reef Royal and Abyssal Emperor, Frost
+  Knight and Sky Paladin read as the same piece.
+- **The trail** shows only in a fight. The Plaza draws none for any pet
+  (checked in `plaza-pets.ts`: no trail there); the Lobby's pet stands
+  still; the Shop's stage pet doesn't run.
+- **Is the glow worth 1,200 coins more?** Not alone: in the Lobby and the
+  Plaza the glow is the only Legendary mark you see, and on the light Plaza
+  floor it is faint (the capture of 14 Dec). The two-tone body is a
+  gradient, not a new look.
+
+Pictures (main): every Epic and Legendary, four views:
+[sproutling](legendary/today/sproutling.webp),
+[quillpup](legendary/today/quillpup.webp),
+[shellkin](legendary/today/shellkin.webp). Nine Legendaries and six Epics
+(the ones they share with, and one more a species) in each place, 8 frames:
+[Lobby](legendary/today/places/lobby.webp),
+[Plaza](legendary/today/places/plaza.webp),
+[a fight](legendary/today/places/battle.webp),
+[the Shop](legendary/today/places/shop.webp).
+
+### The ladder (proposed)
+
+Each rarity adds something you can see that the one below never has, and
+no piece is worn by two rarities:
+
+| Rarity        | Adds                                                                                                                                                                                                                         | You see it                                                      |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Common        | a palette                                                                                                                                                                                                                    | everywhere                                                      |
+| Rare          | an accessory made for the species                                                                                                                                                                                            | everywhere                                                      |
+| Epic          | particles (its own kind)                                                                                                                                                                                                     | everywhere                                                      |
+| **Legendary** | **its own piece with a part that moves on its own** (the rig's `accTop`: a pennant waves, wings flutter, blossom strands sway); a glow and a two-tone body; **a trail in the fight and the Plaza**; one idle move of its own | the piece and its motion everywhere; the trail whenever it runs |
+| Mythical      | its own body parts, a shaped aura, a signature move, an entrance, and a head piece with its own sprites (sections 2–4)                                                                                                       | everywhere, and in the Lobby and the Shop its entrance          |
+
+### The draft: one Legendary a species
+
+Data: `PetSkin.legend = { piece }`; art: `pets/pet-legend-pieces.ts`, merged
+by `petLayers` like the Mythical forms; motion: `TOP_BY_LEGEND` and
+`TOP_PIVOT` in `pet-rig.ts` (tested with the Mythicals'). Built in this
+branch, nothing per skin outside the data.
+
+- **Spring Festival: `blossom-pin`.** Drops Fairy Ring's flower crown. A
+  pin of three large blossoms on its crown, out at the side of its head,
+  three strands of small blossoms with gold beads hanging from it, outside
+  its face in every view (mirrored from behind). The strands sway.
+- **Sky Paladin: `winged-helm`.** Keeps the helm's shape (it fits the head
+  in every view) but adds feathered wings at its sides and a tall sky-white
+  plume over it, which no Rare or Epic knight has; they flutter, faster
+  on the move. Building it, the helm becomes its own `paladin-helm`, so no
+  Rare or Epic shares even its shape.
+- **Golden Fortress: `fortress-turret`.** Drops Treasure Shell's gems. A
+  castle turret on its shell (battlements, a gate, a gem, a gold band),
+  narrower three-quarters and side on, and a red pennant on its pole that
+  waves.
+
+Pictures: today against the draft, five views:
+[on the Shop's stage](legendary/draft/before-after-stage.webp),
+[on a light floor](legendary/draft/before-after-floor.webp). The draft in
+the game (real rig), 8 frames: [Lobby](legendary/draft/places/lobby.webp),
+[Plaza](legendary/draft/places/plaza.webp),
+[a fight](legendary/draft/places/battle.webp),
+[the Shop](legendary/draft/places/shop.webp). The pieces moving, zoomed:
+[legendary-head-motion.mp4](legendary/draft/legendary-head-motion.mp4),
+[frames](legendary/draft/legendary-head-motion-strip.webp).
+
+At fight size (my read): the turret and pennant change Golden Fortress's
+silhouette clearly; Sky Paladin's wings read as a white crown of feathers;
+Spring Festival's pin is small there (a pink cluster at its side). Its
+strands could grow before building, or the pin move higher.
+
+**The other six** (planned, not drawn):
+
+| Legendary           | Its own piece, and what moves                                                                          |
+| ------------------- | ------------------------------------------------------------------------------------------------------ |
+| Ancient Grove       | its vine cape (already its own) gains a moss-and-mushroom hood; the cape's leaves ripple               |
+| Sunflower Sovereign | drops Lotus Dream's lotus: a sunflower crown that turns to face the light, its petals breathing        |
+| Inferno Mane        | its flame mane (already its own) flickers on its own layer; embers lift off its tips                   |
+| Dragonling          | its horns (its own once Void Howler gets its own) and small dragon wings on its back that beat         |
+| Abyssal Emperor     | drops Reef Royal's coral crown: a crown of glowing anglerfish lures that bob                           |
+| Moon Tide           | drops Lantern Keeper's lantern: a moon on a staff over its shell, the moon rocking, its light swinging |
+
+Particles: each Legendary gets its own kind (gold dust, blossom, anglerfish
+light, moon motes…), not an Epic's `sparkle` or `bubbles`.
+
+### Effect budget (Legendary draft)
+
+Measured on the art, front view, main 7078110e9 → this branch:
+
+| Skin            | Layers                                                                      | Art (chars of svg) | Per frame                               |
+| --------------- | --------------------------------------------------------------------------- | ------------------ | --------------------------------------- |
+| Spring Festival | 8 → 8 (the crown on `accFront` becomes the pin on `accTop`)                 | 10,578 → 16,640    | the same pictures; the pin's matrix     |
+| Sky Paladin     | 12 → 13 (wings and plume on `accTop`)                                       | 18,864 → 20,402    | +1 picture                              |
+| Golden Fortress | 8 → 8 (the gems become the turret on the shell and the pennant on `accTop`) | 15,116 → 15,659    | the same pictures; the pennant's matrix |
+
+No glow, smoke, particle or sprite is added: the piece is painted once and
+the rig moves it. The Plaza trail (proposed) would add what a fight's trail
+draws today, a few small dots through the effects engine, for Legendaries
+and Mythicals only. Not measured in the game.
+
+### Build steps (after a yes)
+
+1. `PetSkin.legend` and `pet-legend-pieces.ts` with all nine pieces; a
+   unit test that no accessory or piece is worn by two rarities.
+2. The rig's moves for each (drafted: `sway`, `flutter`, `flag`).
+3. The Plaza draws a Legendary's and a Mythical's trail
+   (`plaza-pets.ts`, painted once, as the fight's).
+4. One idle move per Legendary piece (a preen, a salute, a flag check)
+   as a `PetTrick`.
+5. Each Legendary's own particle kind (`PetEffect`).
+
 ## Tools
 
 - `scripts/pets/rarity-sheet.ts`: every skin of the chosen rarities per

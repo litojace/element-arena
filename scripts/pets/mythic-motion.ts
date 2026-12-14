@@ -7,6 +7,7 @@
 //
 //   npx tsx scripts/pets/mythic-motion.ts <outDir>          whole pets
 //   HEAD=1 npx tsx scripts/pets/mythic-motion.ts <outDir>   head pieces, zoomed
+//   PETS=<3 ids> NAME=<file name>: other skins (the Legendary drafts)
 //
 // Whole pets (seconds): entrance 0–1.2, idle 1.2–3.4, signature 3.4–5,
 // running (side view) 5–6.6. Head pieces: idle 0–2.4, on the move 2.4–4.
@@ -27,8 +28,10 @@ const FPS = Number(process.env.FPS ?? 24);
 const SECONDS = HEAD ? 4 : 6.6;
 const W = 360;
 const H = HEAD ? 270 : 360;
-const NAME = HEAD ? "mythic-head-motion" : "mythic-motion";
-const IDS = [
+const NAME =
+  process.env.NAME ?? (HEAD ? "mythic-head-motion" : "mythic-motion");
+/** One skin a species, in this order (PETS=<ids> for others, e.g. the Legendaries). */
+const IDS = process.env.PETS?.split(",") ?? [
   "pet-sproutling-aurora",
   "pet-quillpup-cometking",
   "pet-shellkin-leviathan",
@@ -104,7 +107,7 @@ await page.evaluate(
     (window as any).pets = pets;
     (window as any).head = head;
     for (const p of pets) {
-      const box = head ? boxes[p.species] : "-5 -10 110 110";
+      const box = head ? (boxes[p.id] ?? boxes[p.species]) : "-5 -10 110 110";
       row.insertAdjacentHTML(
         "beforeend",
         `<div class="cell"><svg viewBox="${box}" id="${p.id}"></svg></div>`,
@@ -115,7 +118,16 @@ await page.evaluate(
   {
     pets: pets.map(({ anim: _a, ...rest }) => rest),
     head: HEAD,
-    boxes: HEAD_BOX,
+    boxes: {
+      ...HEAD_BOX,
+      // HEAD_BOXES=<id>=<viewBox>;... for pieces elsewhere on the pet.
+      ...Object.fromEntries(
+        (process.env.HEAD_BOXES ?? "")
+          .split(";")
+          .filter(Boolean)
+          .map((e) => e.split("=") as [string, string]),
+      ),
+    },
   },
 );
 

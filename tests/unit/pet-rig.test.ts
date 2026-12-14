@@ -964,12 +964,16 @@ describe("a flying Sproutling beats its leafy arms as little wings", () => {
   });
 });
 
-describe("a Mythical's ornament (proposal)", () => {
-  it("moves on its own: the comet bobs, a bloom and a sea fan sway", () => {
+describe("a Mythical's or Legendary's ornament (proposal)", () => {
+  it("moves on its own: the comet bobs, a bloom, a sea fan and a Legendary's piece sway", () => {
     for (const id of [
       "pet-quillpup-cometking",
       "pet-sproutling-aurora",
       "pet-shellkin-leviathan",
+      // A Legendary's own piece moves too (blossom pin, winged helm, pennant).
+      "pet-sproutling-festival",
+      "pet-quillpup-paladin",
+      "pet-shellkin-fortress",
     ]) {
       const a = new PetAnimator(skin(id), 1);
       a.reset(false, "front");
@@ -984,7 +988,7 @@ describe("a Mythical's ornament (proposal)", () => {
   });
 
   it("leaves a pet without one still", () => {
-    const a = new PetAnimator(skin("pet-quillpup-paladin"), 1);
+    const a = new PetAnimator(skin("pet-quillpup-inferno"), 1);
     a.reset(false, "front");
     frame(a, 1.2);
     expect(a.pose.accTop.r).toBe(0);

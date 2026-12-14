@@ -10,6 +10,7 @@
  * or the shell).
  */
 import { outlined, PET_LINE_MAX } from "../art-outline";
+import { legendPieces } from "./pet-legend-pieces";
 import { mythicFormPieces, withFormPieces } from "./pet-mythic-forms";
 import {
   PETS,
@@ -2208,10 +2209,14 @@ export function petLayers(
   if (front && collarAt < 0) layers.push(["accFront", front]);
   const ornament = scaled(drawn.top);
   if (ornament) layers.push(["accTop", ornament]);
-  // A Mythical's own parts (pet-mythic-forms.ts), on the layers they grow from.
-  const formed = skin.mythic
-    ? withFormPieces(layers, mythicFormPieces(skin.mythic.form, p, view))
+  // A Legendary's own piece (pet-legend-pieces.ts) and a Mythical's own
+  // parts (pet-mythic-forms.ts), on the layers they go on.
+  const pieced = skin.legend
+    ? withFormPieces(layers, legendPieces(skin.legend.piece, p, view, shape))
     : layers;
+  const formed = skin.mythic
+    ? withFormPieces(pieced, mythicFormPieces(skin.mythic.form, p, view))
+    : pieced;
   const body2 = c.body2 ?? dark(c.body, 0.16);
   const defs = `<defs>
 <linearGradient id="${id("body")}" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="${light(c.body, 0.28)}"/><stop offset=".5" stop-color="${c.body}"/><stop offset="1" stop-color="${body2}"/></linearGradient>

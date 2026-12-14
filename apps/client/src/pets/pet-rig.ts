@@ -32,6 +32,7 @@
  */
 import type {
   PetAccessory,
+  PetLegendPiece,
   PetMythicForm,
   PetSkin,
   PetSpecies,
@@ -350,10 +351,15 @@ const ACC_PIVOT_SIDE: Partial<Record<PetAccessory, [number, number]>> = {
  * By its form, else by what it wears (proposal,
  * docs/pets/mythic-proposal/README.md).
  */
-export type TopMove = "comet" | "bloom" | "fan";
+export type TopMove = "comet" | "bloom" | "fan" | "sway" | "flutter" | "flag";
 const TOP_BY_FORM: Partial<Record<PetMythicForm, TopMove>> = {
   "aurora-veil": "bloom",
   "reef-crest": "fan",
+};
+const TOP_BY_LEGEND: Record<PetLegendPiece, TopMove> = {
+  "blossom-pin": "sway",
+  "winged-helm": "flutter",
+  "fortress-turret": "flag",
 };
 const TOP_BY_ACC: Partial<Record<PetAccessory, TopMove>> = {
   "comet-crown": "comet",
@@ -366,6 +372,24 @@ const TOP_PIVOT: Record<
   comet: { front: [50, 20], side: [51, 20.5], front3q: [50.5, 20.3] },
   // The bloom's base, on its crown.
   bloom: { front: [50, 37], side: [51.5, 37], front3q: [50.5, 37] },
+  // The blossom pin on its crown (pet-legend-pieces.ts PIN).
+  sway: {
+    front: [73, 42],
+    front3q: [74, 42],
+    side: [66, 40],
+    back3q: [30, 42],
+    back: [27, 42],
+  },
+  // The helm's middle: its wings and plume flutter from there.
+  flutter: { front: [50, 35], side: [51, 35.5], front3q: [50.5, 35] },
+  // The pennant's pole top, over the turret (pet-legend-pieces.ts TURRET).
+  flag: {
+    front: [50, 8],
+    front3q: [58, 8],
+    side: [59, 13],
+    back3q: [57, 8],
+    back: [50, 8],
+  },
   // The sea fan's foot on the shell (pet-mythic-forms.ts REEF).
   fan: {
     front: [50, 36],
@@ -378,6 +402,7 @@ const TOP_PIVOT: Record<
 export function topMoveOf(skin: PetSkin): TopMove | undefined {
   return (
     (skin.mythic && TOP_BY_FORM[skin.mythic.form]) ||
+    (skin.legend && TOP_BY_LEGEND[skin.legend.piece]) ||
     (skin.accessory && TOP_BY_ACC[skin.accessory]) ||
     undefined
   );
@@ -1378,6 +1403,18 @@ export class PetAnimator {
       P.accTop.sx = P.accTop.sy = 1 + Math.sin(t * 2.4) * 0.035;
     } else if (top === "fan") {
       P.accTop.r = Math.sin(t * 1.3) * 0.09 + Math.sin(t * 2.9) * 0.03;
+    } else if (top === "sway") {
+      // A Legendary's blossom arch sways over its head, more on the move.
+      P.accTop.r = Math.sin(t * 2.1) * (moving ? 0.09 : 0.05);
+    } else if (top === "flutter") {
+      // Its helm's wings and plume flutter, faster on the move.
+      P.accTop.sy = 1 + Math.sin(t * (moving ? 14 : 5)) * 0.05;
+      P.accTop.r = Math.sin(t * 1.9) * 0.03;
+    } else if (top === "flag") {
+      // Its pennant waves in the wind.
+      P.accTop.sx = 1 + Math.sin(t * 6) * 0.08;
+      P.accTop.sy = 1 + Math.sin(t * 6 + 1.3) * 0.06;
+      P.accTop.r = Math.sin(t * 3) * 0.06;
     }
 
     // ---- a spin: what trails (ears, tail, the sprout) lags the turn ----
