@@ -321,8 +321,7 @@ lên Shop: mỗi lượt vẽ (PR 2–4) thêm sáu món của mình.
   chơi (không gói nào chứa Mythical). Tester mở miễn phí cả hai cũng nhận
   danh hiệu, có ghi trong `arena_admin_audit`.
 - **Dữ liệu chung:** `Collection` có `goldmend` (tên "Goldmend"),
-  `GOLDMEND_NAMES` (18 tên đã duyệt), `TWICE_MYTHIC_TITLE`, và
-  `mythicalsOf(champion)` (`packages/shared/src/shop.ts`): danh sách Mythical
+  `TWICE_MYTHIC_TITLE`, và `mythicalsOf(champion)` (`packages/shared/src/shop.ts`): danh sách Mythical
   của một tướng. Code nào cần Mythical của một tướng đọc danh sách này, không
   lấy cái đầu tiên.
 - **Client:** Mythic Hall trên điện thoại (`mythicPick` trong
@@ -331,11 +330,14 @@ lên Shop: mỗi lượt vẽ (PR 2–4) thêm sáu món của mình.
   đó. Lưới trên máy tính, số "x/y của bạn", `roster-view.ts`,
   `loading-preview.ts` và lời báo mảnh trong `accounts.ts` vốn đã đọc theo
   từng skin hoặc lọc cả danh sách, nên tự hiện đủ khi Goldmend lên Shop.
-- **Sáu ngôn ngữ:** tên bộ (Goldmend, Vá Vàng, Remiendo de Oro, 金缮, 金継ぎ,
-  금빛 수선) và danh hiệu (Twice Mythic, Song Thần Thoại, Doble Mítico,
+- **Sáu ngôn ngữ:** tên bộ (Goldmend, Hàn Vàng, Oro Remendado, 金缮, 金継ぎ,
+  골드멘드) và danh hiệu (Twice Mythic, Song Thần Thoại, Doble Mítico,
   双重神话, ダブルミシック, 더블 신화). Tên 18 skin vào i18n cùng các skin ở
   PR vẽ.
 - **Test:** `tests/integration/mythic-shards.test.ts`: mở được cả hai
   Mythical của một tướng; danh hiệu đến một lần (thêm cặp của tướng thứ hai
   không thêm danh hiệu); một Mythical, hoặc mỗi tướng một cái, không cho
-  danh hiệu và trả như cũ; tester mở cả hai cũng nhận.
+  danh hiệu và trả như cũ; tester mở cả hai cũng nhận. Các test "ngừng gom"
+  (ở đây và `mastery-rewards.test.ts`) cho sở hữu **mọi** Mythical đang bán
+  của tướng, nên vẫn đúng khi Goldmend lên Shop (đã chạy thử cùng nhánh vẽ).
+  `GOLDMEND_NAMES` và 18 skin vào ở PR vẽ.
