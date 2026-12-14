@@ -220,29 +220,30 @@ game; the brand mark reads TUSSLE in white and TAILS in the title's gold.
 Launch on a Friday, the first day of a Golden Hour weekend, then a post
 every day for two weeks:
 
-| Date (PT)           | Post                                  |
-| ------------------- | ------------------------------------- |
-| Fri 4 Dec, 5:40 PM  | 1. Welcome, 2. Duels, 16. How to play |
-| Sat 5 Dec, 9:40 AM  | 18. iPhone beta (story 5:45 PM)       |
-| Sat 5 Dec, 5:40 PM  | 3. The roster                         |
-| Sun 6 Dec, 5:40 PM  | 17. What's new (the Cup's last night) |
-| Mon 7 Dec, 5:40 PM  | 4. Raid boss: Lumiwick                |
-| Tue 8 Dec, 5:40 PM  | 20. Heritage sets                     |
-| Wed 9 Dec, 5:40 PM  | 5. 2v2 teams                          |
-| Thu 10 Dec, 5:40 PM | 19. Pets                              |
-| Thu 10 Dec, 7:40 PM | 24. Skin showcase (Reel)              |
-| Fri 11 Dec, 5:40 PM | 14. Terradon                          |
-| Sat 12 Dec, 5:40 PM | 25. Duel: Sunbara v Cindrake (Reel)   |
-| Sun 13 Dec, 5:40 PM | 13. Bring your friends                |
-| Mon 14 Dec, 5:40 PM | 7. Free-for-all                       |
-| Tue 15 Dec, 5:40 PM | 8. The Shop (Reel)                    |
-| Wed 16 Dec, 5:40 PM | 15. Sunbara                           |
-| Thu 17 Dec, 5:40 PM | 10. Found a bug? Tell us              |
-| Fri 18 Dec, 5:40 PM | 6. Pyranda                            |
-| Sat 19 Dec, 5:40 PM | 12. The Plaza                         |
-| Sun 20 Dec, 5:40 PM | 9. The Spire                          |
-| Wed 23 Dec, 5:40 PM | 26. Free-for-all: Lily Marsh (Reel)   |
-| Sat 26 Dec, 5:40 PM | 27. 2v2: Sandstorm Canyon (Reel)      |
+| Date (PT)            | Post                                  |
+| -------------------- | ------------------------------------- |
+| Fri 4 Dec, 5:40 PM   | 1. Welcome, 2. Duels, 16. How to play |
+| Sat 5 Dec, 9:40 AM   | 18. iPhone beta (story 5:45 PM)       |
+| Sat 5 Dec, 5:40 PM   | 3. The roster                         |
+| Sun 6 Dec, 5:40 PM   | 17. What's new (the Cup's last night) |
+| Mon 7 Dec, 5:40 PM   | 4. Raid boss: Lumiwick                |
+| Tue 8 Dec, 5:40 PM   | 20. Heritage sets                     |
+| Wed 9 Dec, 5:40 PM   | 5. 2v2 teams                          |
+| Thu 10 Dec, 5:40 PM  | 19. Pets                              |
+| Thu 10 Dec, 7:40 PM  | 24. Skin showcase (Reel)              |
+| Fri 11 Dec, 5:40 PM  | 14. Terradon                          |
+| Sat 12 Dec, 5:40 PM  | 25. Duel: Sunbara v Cindrake (Reel)   |
+| Sun 13 Dec, 5:40 PM  | 13. Bring your friends                |
+| Mon 14 Dec, 11:45 AM | 25. Duel, reposted (Reel)             |
+| Mon 14 Dec, 5:40 PM  | 7. Free-for-all                       |
+| Tue 15 Dec, 5:40 PM  | 8. The Shop (Reel)                    |
+| Wed 16 Dec, 5:40 PM  | 15. Sunbara                           |
+| Thu 17 Dec, 5:40 PM  | 10. Found a bug? Tell us              |
+| Fri 18 Dec, 5:40 PM  | 6. Pyranda                            |
+| Sat 19 Dec, 5:40 PM  | 12. The Plaza                         |
+| Sun 20 Dec, 5:40 PM  | 9. The Spire                          |
+| Wed 23 Dec, 5:40 PM  | 26. Free-for-all: Lily Marsh (Reel)   |
+| Sat 26 Dec, 5:40 PM  | 27. 2v2: Sandstorm Canyon (Reel)      |
 
 **Post 24, the skin showcase Reel** (owner, 9 to 10 Dec): one skin from
 each set on the champion it suits best (Riptide Ranger, Phoenix Prince,
@@ -266,6 +267,16 @@ frames. Its cover (`25-duel-reel-cover.jpg`, also its story) is the two
 champions' selection art and "BET ON THE HEALER?", drawn in Chromium and
 checked for font fallback; it gives the result away no more than the
 caption does.
+
+**Post 25 reposted** (owner, 13 Dec, late evening PT: "Quay lại Reel 25 rồi đăng thay luôn
+đi", "Ok duyệt zoom 1.45, đăng ngày mai luôn"). The duel that went out on
+12 Dec showed the game's score badge with a stray 0 (the recorder's unseen
+spectator). It is the same match re-recorded on 13 Dec PT: the game's own
+score panel hidden over the court (the Reel's header has the score), and
+the duel's camera following its two fighters' distance, at most 1.45 times
+the whole screen (`reel.py`). It goes out Mon 14 Dec 11:45 AM PT with the
+same caption and cover (`25-duel-reel-repost`), once the owner has archived
+the old post by hand ("Để t archive"): `publish.mjs` holds it until then.
 
 **Posts 26 and 27, a whole free-for-all and a whole 2v2** (owner, 10 Dec,
 about 2:52 PM PT: "Ok duyệt reel"). Filmed after the bots' new opening and
