@@ -37,15 +37,19 @@ export const KEEP = {
 
 export type Box = { x: number; y: number; width: number; height: number };
 
-/** Each `data-keep` box's overflow past KEEP, as words a person can act on. */
-export function outsideKeep(name: string, boxes: { what: string; box: Box }[]) {
+/** Each `data-keep` box's overflow past `keep` (TikTok's KEEP by default), as words a person can act on. */
+export function outsideKeep(
+  name: string,
+  boxes: { what: string; box: Box }[],
+  keep: { left: number; top: number; right: number; bottom: number } = KEEP,
+) {
   const out: string[] = [];
   for (const { what, box } of boxes) {
     const past = {
-      left: KEEP.left - box.x,
-      top: KEEP.top - box.y,
-      right: box.x + box.width - KEEP.right,
-      bottom: box.y + box.height - KEEP.bottom,
+      left: keep.left - box.x,
+      top: keep.top - box.y,
+      right: box.x + box.width - keep.right,
+      bottom: box.y + box.height - keep.bottom,
     };
     for (const [side, px] of Object.entries(past))
       if (px > 0.5)
