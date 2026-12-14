@@ -68,6 +68,17 @@ const esc = (s: string) =>
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!,
   );
 
+/**
+ * The kicker's parts joined by " · ", each part with the dot before it held
+ * together, so a line can break only before a dot, never after it (LEAD,
+ * 14 Dec: no line ends on the separator); DROP_DOTS then hides the dot of a
+ * part that starts a line.
+ */
+const kicker = (parts: string[]) =>
+  parts
+    .map((p, i) => `<span>${i ? "<i>· </i>" : ""}${esc(p)}</span>`)
+    .join(" ");
+
 /** The split's slant: the ink edge runs from (TOP_X, 0) to (BOTTOM_X, 1920). */
 const TOP_X = 610;
 const BOTTOM_X = 370;
@@ -91,6 +102,8 @@ html, body { margin: 0; overflow: hidden; background: var(--ink); }
 .fig { position: absolute; width: auto; filter: drop-shadow(12px 12px 0 rgba(0,0,0,.28)); }
 .flow { position: absolute; left: ${KEEP.left}px; top: ${KEEP.top}px; width: ${KEEP.right - KEEP.left}px; display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
 .brand { display: block; height: 160px; width: auto; }
+.kicker span { white-space: nowrap; }
+.kicker i { font-style: normal; }
 .kicker { max-width: 480px; font: 800 30px/1.2 Archivo; text-transform: uppercase; letter-spacing: .05em; color: var(--ink); }
 .punch { margin-left: 14px; background: var(--ink); padding: 14px 32px 18px 26px; transform: skewX(-10deg); box-shadow: 10px 10px 0 rgba(0,0,0,.3); }
 .punch span { display: block; transform: skewX(10deg); font: 400 100px/1 Anton; text-transform: uppercase; color: var(--paper); white-space: nowrap; }
@@ -114,11 +127,20 @@ html, body { margin: 0; overflow: hidden; background: var(--ink); }
   ${label(RIGHT, "r")}
   <div class="flow">
     <img class="brand" data-keep="wordmark" src="${url("apps/client/public/assets/wordmark.svg")}" alt="TussleTails">
-    <div class="kicker" data-keep="kicker">1v1 duel · ${esc(COURT)} · full match</div>
+    <div class="kicker" data-keep="kicker">${kicker(["1v1 duel", COURT, "full match"])}</div>
     <div class="punch" data-keep="hook"><span>Bet on the healer?</span></div>
   </div>
 </div>`;
 }
+
+/** In the page: hides the leading dot of each kicker part that starts a line. */
+const DROP_DOTS = () => {
+  const parts = [...document.querySelectorAll<HTMLElement>(".kicker span")];
+  parts.forEach((part, i) => {
+    if (i && part.offsetTop > parts[i - 1].offsetTop)
+      part.querySelector("i")?.remove();
+  });
+};
 
 async function keptBoxes(p: Page) {
   return p.$$eval("[data-keep]", (els) =>
@@ -151,6 +173,7 @@ try {
   const p = await browser.newPage();
   await p.setViewportSize(COVER);
   await show(p, "cover", page());
+  await p.evaluate(DROP_DOTS);
   const past = outsideKeep("25-duel-reel-cover", await keptBoxes(p), KEEP);
   if (past.length) throw new Error(past.join("\n"));
   await assertNoFontFallback(p, path.relative(ROOT, OUT));
