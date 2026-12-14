@@ -184,7 +184,8 @@ function rounded(pts: Pt[], passes = 1): Pt[] {
 
 /** A line of `width` along the points, tapering to a point at both ends. */
 function tapered(bent: Pt[], width: number) {
-  const pts = rounded(bent);
+  // Points about every unit, so the taper is exactly where it should be.
+  const pts = along(rounded(bent)).concat([bent[bent.length - 1]]);
   const lens = [0];
   for (let i = 1; i < pts.length; i++)
     lens.push(
@@ -192,6 +193,8 @@ function tapered(bent: Pt[], width: number) {
         Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]),
     );
   const total = lens[lens.length - 1] || 1;
+  // A short vein is a fine line: three quarters of the width.
+  const half = total < SHORT ? width * 0.75 : width;
   const left: string[] = [],
     right: string[] = [];
   pts.forEach(([x, y], i) => {
@@ -200,14 +203,11 @@ function tapered(bent: Pt[], width: number) {
     const dx = b[0] - a[0],
       dy = b[1] - a[1],
       d = Math.hypot(dx, dy) || 1;
-    // Even along its length, tapering over its last few units to a fine
-    // tip, about a pixel wide at twice the battle size.
-    const taper = Math.min(4, total * 0.3);
-    const end = Math.min(lens[i], total - lens[i]) / taper;
-    const h = Math.max(
-      0.25,
-      (width / 2) * Math.min(1, Math.sqrt(Math.max(0, end))),
-    );
+    // Even along its length, tapering over only its last 15 percent at
+    // each end to a fine tip, about a pixel wide at twice the battle size
+    // (lead's review: a longer taper read as a rice grain).
+    const end = Math.min(lens[i], total - lens[i]) / (total * 0.15);
+    const h = Math.max(0.25, (half / 2) * Math.min(1, Math.max(0, end)));
     left.push(`${r1(x - (dy / d) * h)} ${r1(y + (dx / d) * h)}`);
     right.unshift(`${r1(x + (dy / d) * h)} ${r1(y - (dx / d) * h)}`);
   });
@@ -324,6 +324,9 @@ function placed(
   const span = 2 * Math.hypot(b.rx * Math.cos(aim), b.ry * Math.sin(aim));
   return { start, angle: aim, len: span * (0.4 + random() * 0.2) };
 }
+
+/** Shorter than this, a crack is drawn finer. */
+const SHORT = 30;
 
 /** Clear room between two cracks, edge to edge (8 px at twice the size). */
 const SPACING = 4;

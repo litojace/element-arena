@@ -194,3 +194,59 @@ describe("Goldmend head cracks", () => {
       }
   });
 });
+
+/**
+ * A mended crack is an even line (lead's review, 14 Dec: a longer taper
+ * read as rice grains): the same width over its middle, tapering only at
+ * its ends, and a short one finer.
+ */
+describe("Goldmend crack width", () => {
+  /** Along a gold line: each point's distance from the start, and width. */
+  const profile = (d: string) => {
+    const pts = d
+      .replace(/[MZ]/g, "")
+      .split("L")
+      .map((p) => p.trim().split(" ").map(Number));
+    const n = pts.length / 2;
+    let at = 0;
+    return Array.from({ length: n }, (_, i) => {
+      const [a, b] = [pts[i], pts[pts.length - 1 - i]];
+      const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      if (i) {
+        const [c, e] = [pts[i - 1], pts[pts.length - i]];
+        at += Math.hypot(
+          mid[0] - (c[0] + e[0]) / 2,
+          mid[1] - (c[1] + e[1]) / 2,
+        );
+      }
+      return { at, w: Math.hypot(a[0] - b[0], a[1] - b[1]) };
+    });
+  };
+  // Heads, arms and legs: cracks without branches, so each path is one line.
+  const SMALL = ["head", "armL", "armR", "legL", "legR"] as const;
+  const lines = (
+    ["lumoth", "pangrove", "wombolder", "terradon"] as CharacterId[]
+  ).flatMap((id) => {
+    const layers = front(id, 3);
+    return SMALL.flatMap((p) => golds(layers[p])).map(profile);
+  });
+
+  it("keeps each line at full width but for its last 15 percent or so", () => {
+    expect(lines.length).toBeGreaterThan(8);
+    for (const l of lines) {
+      const len = l[l.length - 1].at,
+        top = Math.max(...l.map((p) => p.w));
+      let full = 0;
+      for (let i = 1; i < l.length; i++)
+        if (l[i].w >= top * 0.9 && l[i - 1].w >= top * 0.9)
+          full += l[i].at - l[i - 1].at;
+      expect(full / len).toBeGreaterThan(0.6);
+    }
+  });
+
+  it("draws a short crack finer: three quarters of the width", () => {
+    for (const l of lines)
+      if (l[l.length - 1].at < 28)
+        expect(Math.max(...l.map((p) => p.w))).toBeLessThan(CRACK.gold * 0.8);
+  });
+});
