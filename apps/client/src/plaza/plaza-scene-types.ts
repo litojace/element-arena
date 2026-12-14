@@ -43,6 +43,20 @@ export interface Wanderer {
   ty: number | null;
   wait: number;
 }
+/** A point as [x, y], and a box as [x0, y0, x1, y1]. */
+export type XY = [number, number];
+export type Box = [number, number, number, number];
+/** A string-light bulb: `c` picks its colour, `ph` its twinkle. */
+export interface Bulb {
+  x: number;
+  y: number;
+  c: number;
+  ph: number;
+}
+/** A wired string of lights: a curve (a → b through c) or a chain of points. */
+export type LightString =
+  | { pts: XY[]; bulbs: Bulb[]; box: Box }
+  | { a: XY; b: XY; c: XY; pts?: undefined; bulbs: Bulb[]; box: Box };
 /** A pair emote (PLAZA_PAIR_EMOTES). */
 export type PairEmote = (typeof PLAZA_PAIR_EMOTES)[number];
 /** The touch stick: at rest, or held by one finger from where it went down

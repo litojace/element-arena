@@ -144,6 +144,9 @@ import {
 } from "./plaza-emote-moves";
 import { gaitPose } from "./plaza-gait";
 import { stepPlazaView } from "./plaza-view";
+import type { PlazaView } from "./plaza-view";
+import type { PlazaRig } from "./plaza-rig";
+import type { Drawable } from "./plaza-depth";
 import type { EmoteMove } from "./plaza-emote-moves";
 import type { PlazaFx } from "./plaza-gifts";
 import type { Flat, SkinLook } from "../creature-design";
@@ -258,6 +261,10 @@ import type {
   Spot,
   AlbumShot,
   Wanderer,
+  XY,
+  Box,
+  Bulb,
+  LightString,
   PairEmote,
   Joystick,
   PavedSegment,
@@ -1403,7 +1410,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   };
   /** What to draw for a body this frame: its view's sprite, or the front
    *  until that one is painted (also when the view can't be painted). */
-  const spriteOf = (b: Figure) => {
+  const spriteOf = (b: { img: FighterImage; view?: PlazaView }) => {
     const im = b.img;
     if (!im?.sprite || !b.view || b.view === "down") return im?.sprite;
     let v = im.views.get(b.view);
@@ -2469,7 +2476,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           )
         : null;
     for (const b of list) b.petRig = !near || near.has(b);
-    return list;
+    return list as (Figure & { pet: NonNullable<Figure["pet"]> })[];
   }
   /** Taps so far: a tapped pet does its species' tap moves in turn (never a spin). */
   let tapTrick = 0;
@@ -4643,7 +4650,16 @@ export function openPlaza(options: PlazaScreenOptions) {
   }
   /** How each kind of PLAZA_DECOR is drawn: its picture, footprint half
    * width, height, and ground shadow (none for reeds and pots). */
-  const DECOR_ART = {
+  const DECOR_ART: Record<
+    string,
+    {
+      spr: (seed: number) => Sprite;
+      foot: number;
+      h: number;
+      shadow?: number[];
+      sw?: number;
+    }
+  > = {
     rodrack: { spr: () => GFX.rodRack(), foot: 26, h: 90, shadow: [26, 5] },
     bucket: { spr: () => GFX.bucket(), foot: 14, h: 50, shadow: [14, 5] },
     tackle: { spr: () => GFX.tackleBox(), foot: 14, h: 50, shadow: [14, 5] },
@@ -6102,24 +6118,40 @@ export function openPlaza(options: PlazaScreenOptions) {
     return s;
   });
   /** Wired strings: a curve (a → b through control c) or a chain of points. */
-  const STRINGS = [];
+  const STRINGS: LightString[] = [];
   /** Bulbs on props (arches, the stage's edge): lit at night only. */
-  const SPARKS = [];
-  const bez = (a, c, b, t) => [
+  const SPARKS: {
+    x: number;
+    y: number;
+    c: number;
+    r: number;
+    ph?: number;
+    chase?: number;
+  }[] = [];
+  const bez = (a: XY, c: XY, b: XY, t: number): XY => [
     (1 - t) ** 2 * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0],
     (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1],
   ];
-  const boxOf = (pts) => [
+  const boxOf = (pts: XY[]): Box => [
     Math.min(...pts.map((p) => p[0])) - 24,
     Math.min(...pts.map((p) => p[1])) - 24,
     Math.max(...pts.map((p) => p[0])) + 24,
     Math.max(...pts.map((p) => p[1])) + 24,
   ];
-  function swag(a, b, { sag = 22, n, cols = [0, 1, 2, 3], c } = {}) {
+  function swag(
+    a: XY,
+    b: XY,
+    {
+      sag = 22,
+      n,
+      cols = [0, 1, 2, 3],
+      c,
+    }: { sag?: number; n?: number; cols?: number[]; c?: XY } = {},
+  ) {
     c ??= [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + sag * 2];
     n ??= Math.max(3, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 24));
     const i = STRINGS.length,
-      bulbs = [];
+      bulbs: Bulb[] = [];
     for (let k = 1; k <= n; k++) {
       const [x, y] = bez(a, c, b, k / (n + 1));
       // No coloured bulb where the wire crosses in front of the catwalk:
@@ -6140,7 +6172,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     }
     STRINGS.push({ a, c, b, bulbs, box: boxOf([a, b, c]) });
   }
-  function chain(pts, cols) {
+  function chain(pts: XY[], cols: number[]) {
     const i = STRINGS.length;
     STRINGS.push({
       pts,
@@ -6154,7 +6186,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     });
   }
   {
-    const top = (l) => [l.x, l.y - 74];
+    const top = (l: Pt): XY => [l.x, l.y - 74];
     // The square's ring, exactly as before (8 spans of 7 bulbs).
     for (let i = 0; i < 8; i++) {
       const a = LAMPS[i],
@@ -6175,7 +6207,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         { sag: 8, n: 3, cols: [5, 0, 5, 1] },
       );
     for (const cx of [LED.x0 - 17, LED.x1 + 17]) {
-      const pts = [];
+      const pts: XY[] = [];
       for (let y = LED.y0 - 8, k = 0; y < STAGE.y0 - 4; y += 16, k++)
         pts.push([cx + (k % 2 ? 6 : -6), y]);
       chain(pts, [5, 1, 4]);
@@ -6221,8 +6253,17 @@ export function openPlaza(options: PlazaScreenOptions) {
     );
   }
   /** The strings, wires and bulbs; at night (n > 0) lit, with halos. */
-  function drawStringLights(g, time, n, vx0, vy0, vx1, vy1) {
-    const seen = (b) => b[2] > vx0 && b[0] < vx1 && b[3] > vy0 && b[1] < vy1;
+  function drawStringLights(
+    g: CanvasRenderingContext2D,
+    time: number,
+    n: number,
+    vx0: number,
+    vy0: number,
+    vx1: number,
+    vy1: number,
+  ) {
+    const seen = (b: Box) =>
+      b[2] > vx0 && b[0] < vx1 && b[3] > vy0 && b[1] < vy1;
     const strings = STRINGS.filter((st) => seen(st.box));
     g.save();
     g.strokeStyle = n > 0 ? "rgba(40,30,20,.6)" : "rgba(40,30,20,.45)";
@@ -6238,7 +6279,8 @@ export function openPlaza(options: PlazaScreenOptions) {
       }
     }
     g.stroke();
-    const tw = (ph) => (reduced ? 1 : 0.72 + 0.28 * Math.sin(time * 2.4 + ph));
+    const tw = (ph: number) =>
+      reduced ? 1 : 0.72 + 0.28 * Math.sin(time * 2.4 + ph);
     const lit = [];
     for (const st of strings)
       for (const b of st.bulbs) lit.push({ ...b, k: tw(b.ph), r: 13 });
@@ -6253,7 +6295,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           continue;
         const k =
           s.chase == null
-            ? tw(s.ph)
+            ? tw(s.ph as number)
             : reduced
               ? 0.85
               : 0.45 + 0.55 * Math.max(0, Math.sin(time * 4 - s.chase * 0.7));
@@ -6287,7 +6329,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     }
     g.restore();
   }
-  function drawWorld(g, time, photo = false) {
+  function drawWorld(g: CanvasRenderingContext2D, time: number, photo = false) {
     // What this canvas shows of the world, so only that much is drawn.
     const inv = g.getTransform().inverse(),
       c0 = inv.transformPoint({ x: 0, y: 0 }),
@@ -6369,7 +6411,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     // depth order (plaza-depth.ts): long things (hurdles, goals, the
     // gantry, the food truck) behind or in front of each walker where they
     // actually meet, not by one number each.
-    const items = [
+    const items: (Drawable & { always?: boolean; sw?: number })[] = [
       ...TREES.map((o) => {
         const crown = o.t.pine ? o.t.pine.w / 2 : o.t.canopy.w / 2;
         return spot(
@@ -6788,8 +6830,12 @@ export function openPlaza(options: PlazaScreenOptions) {
         }
         g.globalAlpha = 1;
       } else if (f.heart) {
-        const x = f.x + (f.tx - f.x) * k,
-          y = f.y + (f.ty - f.y) * k - Math.sin(k * Math.PI) * 120 - 60;
+        const x = f.x + ((f.tx as number) - f.x) * k,
+          y =
+            f.y +
+            ((f.ty as number) - f.y) * k -
+            Math.sin(k * Math.PI) * 120 -
+            60;
         g.globalAlpha = 1 - k * 0.5;
         g.fillStyle = "#ff6fae";
         {
@@ -6806,7 +6852,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         g.fillStyle = f.c || "#fff";
         g.font = "800 20px sans-serif";
         g.textAlign = "center";
-        g.fillText(f.g, f.x, f.y - f.z);
+        g.fillText(f.g, f.x, f.y - (f.z as number));
         g.globalAlpha = 1;
       }
     }
@@ -6846,7 +6892,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       // Each glow is a soft disc of its colour, painted once and stamped
       // at its size and strength (it made a gradient per glow per frame:
       // 40 fireflies, the lamps and the floodlights).
-      const glow = (x, y, r, c, a) => {
+      const glow = (x: number, y: number, r: number, c: string, a: number) => {
         if (low || a <= 0.005) return;
         if (x + r < vx0 || x - r > vx1 || y + r < vy0 || y - r > vy1) return;
         g.globalAlpha = Math.min(1, a);
@@ -6916,14 +6962,15 @@ export function openPlaza(options: PlazaScreenOptions) {
       }
     }
   }
-  function starSkin(b) {
+  function starSkin(b: Figure) {
     if (b.skin?.skin) return options.skinName(b.skin.skin) ?? "";
     // A palette from the Skin slot: "candy-colours" → "Candy Colours".
     return b.colour
       ? (options.skinName(b.colour) ??
           b.colour.replace(
             /(^|-)(\w)/g,
-            (_, d, c) => (d ? " " : "") + c.toUpperCase(),
+            (_: string, d: string, c: string) =>
+              (d ? " " : "") + c.toUpperCase(),
           ))
       : "";
   }
@@ -6949,7 +6996,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     reached[k][1] = performance.now();
   };
   /** The last frame's drawing order, once a test asks for it. */
-  let debugOrder = false;
+  let debugOrder: string[] | false = false;
   // A 120 Hz phone: about 60 frames a second, as everywhere (frame-cap.ts).
   const cap = new FrameCap();
   // The frame-rate read-out's lines while the Plaza shows (perf-hud.ts).
@@ -6965,7 +7012,7 @@ export function openPlaza(options: PlazaScreenOptions) {
    */
   let readyWaiters: (() => void)[] = [];
   let drawnAtShow = 0;
-  function step(now) {
+  function step(now: number) {
     raf = requestAnimationFrame(step);
     reach("called");
     if (
@@ -7047,7 +7094,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       } = {};
       /** Walk `span` seconds on: the whole steps that end by then
        *  (PLAZA_STEP_MS; what is left of one is only drawn, showBody). */
-      const run = (span) => {
+      const run = (span: number) => {
         const until = steps.now + span * 1000;
         // The stick as the server reads it (plazaStick: a length up to 1).
         // Rounded to hundredths, a diagonal's length comes to 1.007: walked
@@ -7353,7 +7400,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       // they fell behind in real time, so after a teleport, a correction
       // from the server or a hitch, you stayed off the screen for seconds
       // at a few frames a second (a CI runner drew you nowhere for 2 s).
-      const camK = (rate) => 1 - Math.exp(-moveDt * rate);
+      const camK = (rate: number) => 1 - Math.exp(-moveDt * rate);
       if (Math.abs(fz - fzWant) > 0.001) {
         fz += (fzWant - fz) * camK(4);
         Z = zBase * fz;
@@ -7454,7 +7501,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   }
   /* ---------- panels over the Plaza ---------- */
   // What covers the Plaza, looked up once per DOM change, not every frame.
-  let cover;
+  let cover: { covered: boolean; hides: boolean } | null | undefined;
   const COVERS = "dialog, .home-drawer, .ui-panel-host";
   const coverWatch = new MutationObserver((records) => {
     if (!cover) return;
@@ -7608,11 +7655,11 @@ export function openPlaza(options: PlazaScreenOptions) {
     say,
     /** Your fighter or skin changed. */
     look(
-      character,
-      skin,
-      colour = null,
-      aura = null,
-      entrance = null,
+      character: string,
+      skin: SkinLook | null,
+      colour: string | null = null,
+      aura: string | null = null,
+      entrance: string | null = null,
       victory = null,
     ) {
       P.character = character;
@@ -7625,7 +7672,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       P.fx = [];
       P.img = imageFor(character, skin ?? null, colour ?? null);
       P.rig = plazaRig(character, skin ?? null, colour ?? null, "down", true);
-      for (const view of ["left", "up"])
+      for (const view of ["left", "up"] as const)
         plazaRig(character, skin ?? null, colour ?? null, view, true);
       // Arriving, or changing fighter or outfit: your entrance plays.
       greetWearer(P);
@@ -7688,7 +7735,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         return potd;
       },
       /** The painted ground's colour at a world point (tests). */
-      groundAt(x, y) {
+      groundAt(x: number, y: number) {
         return [
           ...canvas2d(bg, "the Plaza's ground").getImageData(
             Math.round(x) + GM,
@@ -7699,7 +7746,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         ];
       },
       /** Where a world point is on the page (tests). */
-      worldClient(x, y) {
+      worldClient(x: number, y: number) {
         const r = cv.getBoundingClientRect();
         return {
           x: r.left + (((x - cam.x) * Z + NW / 2) / NW) * r.width,
@@ -7726,16 +7773,16 @@ export function openPlaza(options: PlazaScreenOptions) {
         pigeons: PIGEONS.map((b) => ({ x: b.x, y: b.y, fly: b.fly > 0 })),
       }),
       /** Tests: put the corgi somewhere, walking toward a point. */
-      sendPet(x, y, tx, ty) {
+      sendPet(x: number, y: number, tx: number, ty: number) {
         Object.assign(PET, { x, y, tx, ty, wait: 0 });
       },
       /** The click marker now (tests). */
       clickMark: () => (clickMark ? { ...clickMark } : null),
       /** Tests: zoom to a factor of the usual (as a pinch or the wheel). */
-      setZoom: (f) => setZoom(f),
+      setZoom: (f: number) => setZoom(f),
       zoomRange: () => plazaZoomRange(NW, NH),
       /** Tests: hold the time of day (0.42 = midday). */
-      setTod(t) {
+      setTod(t: number) {
         tod = t;
         todHold = 1e9;
       },
@@ -7745,21 +7792,18 @@ export function openPlaza(options: PlazaScreenOptions) {
       /** Tests: how far the server's corrections have moved you (px). */
       corrected: () => corrected,
       /** Tests: put or pose you (x, y, face …), as stepped and as drawn. */
-      place(patch) {
+      place(patch: Partial<PlazaBody>) {
         Object.assign(C, patch);
         Object.assign(P, patch);
       },
       others,
       /** Tests: show an emote, or play a pair emote, on body `b`. */
-      showEmote: (b, e) => showEmote(b, e),
-      startPair: (b, id) =>
-        startPair(
-          b,
-          PLAZA_PAIR_EMOTES.find((p) => p.id === id),
-        ),
+      showEmote: (b: Figure, e: string) => showEmote(b, e),
+      startPair: (b: Figure, id: string) =>
+        startPair(b, PLAZA_PAIR_EMOTES.find((p) => p.id === id) as PairEmote),
       /** Tests: whether body `b` draws on its rig this frame (rigMove). */
-      rigged: (b) => !!b.rigged,
-      rigReady: (b) => !!b.rig?.ready,
+      rigged: (b: Figure) => !!b.rigged,
+      rigReady: (b: Figure) => !!b.rig?.ready,
       /**
        * Tests: body `b`'s sprite and its rig, drawn side by side into a
        * canvas `k` times the Plaza's size, at rest (or `age` seconds into a
@@ -7771,7 +7815,20 @@ export function openPlaza(options: PlazaScreenOptions) {
        * moves whole blocks. Resolves the picture, the blocks that differ
        * and the blocks either paints.
        */
-      rigVsSprite(b, k = 3, age = 0, view = "down", skin = null) {
+      rigVsSprite(
+        b:
+          | string
+          | {
+              face: number;
+              img: FighterImage;
+              rig?: PlazaRig;
+              view?: PlazaView;
+            },
+        k = 3,
+        age = 0,
+        view: PlazaView = "down",
+        skin: SkinLook | null = null,
+      ) {
         // A body, or a fighter by id (its own look, or `skin`), in `view`.
         if (typeof b === "string")
           b = {
@@ -7783,7 +7840,8 @@ export function openPlaza(options: PlazaScreenOptions) {
         const sp = spriteOf(b),
           s = PLAZA_SPRITE_PX;
         // (A side or back view: its own sprite, once painted.)
-        if (b.view !== "down" && !b.img.views.get(b.view)?.sprite) return null;
+        if (b.view !== "down" && !b.img.views.get(b.view as PlazaView)?.sprite)
+          return null;
         if (!sp || !b.rig?.ready) return null;
         const w = s * k,
           h = Math.round(s * 1.1) * k,
@@ -7843,7 +7901,14 @@ export function openPlaza(options: PlazaScreenOptions) {
        * the Plaza's size: `key` an emote or pair emote id, `ages` seconds
        * into it. Null until that fighter's parts are painted (ask again).
        */
-      rigStrip(character, key, ages, k = 3, calm = false, skin = null) {
+      rigStrip(
+        character: string,
+        key: string,
+        ages: number[],
+        k = 3,
+        calm = false,
+        skin: SkinLook | null = null,
+      ) {
         const rig = plazaRig(character, skin, null),
           m = EMOTE_MOVES[key],
           s = PLAZA_SPRITE_PX;
@@ -7879,9 +7944,9 @@ export function openPlaza(options: PlazaScreenOptions) {
        * view's parts are painted (ask again).
        */
       gaitStrip(
-        character,
-        view,
-        times,
+        character: string,
+        view: PlazaView,
+        times: number[],
         { walk = 1, k = 3, calm = false, skin = null, face = 1 } = {},
       ) {
         const rig = plazaRig(character, skin, null, view),
@@ -7927,13 +7992,13 @@ export function openPlaza(options: PlazaScreenOptions) {
         return c.toDataURL();
       },
       /** Tests: whether body `b` walks or breathes on its rig this frame. */
-      gaited: (b) => !!b.gait,
+      gaited: (b: Figure) => !!b.gait,
       gaitSet: () => gaitSet,
       /**
        * Tests: what drawing body `b` costs, ms per fighter, as its sprite
        * and on its rig mid-emote (`n` of each into a Plaza-sized canvas).
        */
-      rigCost(b, n = 200) {
+      rigCost(b: Figure, n = 200) {
         const sp = spriteOf(b);
         if (!sp || !b.rig?.ready) return null;
         const c = document.createElement("canvas");
@@ -7942,7 +8007,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         const g = canvas2d(c, "a rig cost probe"),
           s = PLAZA_SPRITE_PX,
           pose = emotePose(EMOTE_MOVES["💃"], 0.6, 1, false, b.rig.prop),
-          at = (i) => [
+          at = (i: number) => [
             40 + ((i * 53) % (c.width - 80)),
             120 + ((i * 31) % (c.height - 140)),
           ];
@@ -7978,7 +8043,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       /** Gift boxes in the air or open, and confetti flying (tests). */
       gifts: () => gifts.list(),
       /** Sparkling from a rainbow box (profile id; tests). */
-      sparkling: (id) => gifts.sparkling(id),
+      sparkling: (id: number) => gifts.sparkling(id),
       /** The feed's lines, newest first (tests). */
       feed: () => [...need("pz-feed").children].map((d) => d.textContent),
       /** Why the Plaza might not be moving on (tests' failure reports):
