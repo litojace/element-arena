@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { RULES } from "../../packages/shared/src/index";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
-import { PET_SKINS } from "../../packages/shared/src/pets";
+import { PET_SKIN_BY_ID } from "../../packages/shared/src/pets";
 import {
   openHub,
   openPlayPanel,
@@ -42,9 +42,16 @@ const FIGHT_MS = 12_000;
 /** The Spire: a floor, the stairs, the cards and some of the next floor. */
 const CLIMB_MS = 24_000;
 const SKINS = LOOK_ITEMS.filter((i) => i.slot === "skin").map((i) => i.id);
-const PETS = [0, 13, 27, 44].map((i) => ({
-  species: PET_SKINS[i].species,
-  skin: PET_SKINS[i].id,
+// Two everyday pets and two Mythicals, whose aura and head sprites draw
+// every frame (pets/mythic-fx.ts): nothing of theirs may load mid-fight.
+const PETS = [
+  "pet-sproutling-mint",
+  "pet-quillpup-cometking",
+  "pet-quillpup-pilot",
+  "pet-shellkin-leviathan",
+].map((id) => ({
+  species: PET_SKIN_BY_ID[id]!.species,
+  skin: id,
   power: false,
 }));
 
