@@ -361,11 +361,27 @@ and check:
   them: "góc sau lưng cánh phải che những gì cần che"). Work out what is
   nearer the camera in front, side and back, and draw that on top. Wings,
   capes and back pieces that grow from the back sit behind the body from
-  the front, in front of it from the back (over the shoulders, upper back
-  and the garment's back, the head showing above), and near side in
-  front, far side behind, in profile. A halo or ring round the head has
+  the front, in front of it from the back (over the shoulders, upper back,
+  the garment's back and the head: from behind, the head never covers any
+  part of anything on the back, wings, shells, capes, packs, fins and
+  props alike; owner, 14 Dec: "tất cả những gì thuộc về phần lưng đều
+  phải được nằm trên phần đầu"), and near side in front, far side behind, in profile. This
+  holds for a champion's own look as well as every skin. A halo or ring round the head has
   its near arc in front of the head and its far arc behind it, from every
   side. Check the three views side by side before calling it done.
+- **A halo is never covered by the head** (owner, 14 Dec: "vòng hào quang
+  trên đầu ko được bị bộ phận phần đầu overlay"): no ear, antenna, crest,
+  horn or other head part is drawn over any part of a halo, in any view or
+  stage. Float it clear above the tallest head part, or draw the whole
+  ring over them, from the head's measured outline.
+- **Zoom in on every view while you design** (owner, 14 Dec: a side view
+  drew angel wings over the champion's near arm, missed on a contact sheet
+  at sheet size: "lúc thiết kế nhớ zoom to lên tất cả các góc nhìn"). Look
+  at front, side and back, each stage, enlarged (about 3× the sheet, one
+  champion at a time), not only on the contact sheet. Check where pieces
+  meet the body: arms, hands and held props in front of wings, capes and
+  back pieces in profile; hats on the head; nothing hidden or cut. The
+  battle-size view comes after, as a check that it still reads.
 
 Details: `docs/fashion-collections.md` ("The Legendary finish",
 "Legendary headwear and props", "A hat is worn: the side view first").
