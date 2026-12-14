@@ -1228,67 +1228,6 @@ dialog input[type="range"] {
 .touch-buttons .touch-target.is-locked .touch-target-icon {
   filter: drop-shadow(0 0 4px #ff5d6c);
 }
-/* Drag-to-aim (touch-aim.ts): the circle round a held skill, its knob under
-   the finger, and the cancel spot that takes the target button's place
-   while the finger drags. Red: lifting now cancels. */
-.touch-aim-wheel {
-  position: absolute;
-  z-index: 3;
-  border: 2px solid #ffffff66;
-  border-radius: 50%;
-  background: #0a142866;
-  pointer-events: none;
-  visibility: hidden;
-}
-.touch-aim-wheel.is-on {
-  visibility: visible;
-}
-.touch-aim-wheel.is-cancel {
-  border-color: #ff5d6c;
-  background: #3a0d1666;
-}
-.touch-aim-wheel > span {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 26px;
-  height: 26px;
-  margin: -13px 0 0 -13px;
-  border-radius: 50%;
-  background: #fff3a6;
-  box-shadow: 0 0 10px #ffd76a;
-}
-.touch-aim-wheel.is-cancel > span {
-  background: #ff5d6c;
-  box-shadow: 0 0 10px #ff5d6c;
-}
-.touch-cancel {
-  position: absolute;
-  z-index: 4;
-  display: grid;
-  place-items: center;
-  border: 2px solid #ff8b95;
-  border-radius: 50%;
-  background: #2a0b12cc;
-  color: #ffd0d5;
-  pointer-events: none;
-  visibility: hidden;
-}
-.touch-cancel.is-on {
-  visibility: visible;
-}
-.touch-cancel.is-hot {
-  background: #ff5d6c;
-  color: #fff;
-  transform: scale(1.12);
-}
-.touch-cancel svg {
-  width: 44%;
-  height: 44%;
-}
-.touch-buttons .touch-target.is-under-cancel {
-  visibility: hidden;
-}
 .touch-buttons .skill-icon {
   width: 68%;
   height: 68%;
