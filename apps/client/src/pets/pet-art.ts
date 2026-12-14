@@ -1680,6 +1680,15 @@ export function petParticleSpots(
     );
   // The nearest clear spot to each (searched once per skin and view, on a
   // grid of whole units inside its box).
+  // The nearest clear spot to each (searched once per skin and view, on a
+  // grid of whole units inside its box), each in a space of its own: two
+  // close together read as a pair of eyes (LEAD's review, 14 Dec).
+  const APART = 14;
+  const chosen: (readonly [number, number])[] = PET_PARTICLE_SPOTS.filter(
+    ([x, y]) => !crossing(x, y),
+  );
+  const own = (x: number, y: number) =>
+    chosen.every(([cx, cy]) => (x - cx) ** 2 + (y - cy) ** 2 >= APART ** 2);
   spots = PET_PARTICLE_SPOTS.map(([x0, y0]) => {
     if (!crossing(x0, y0)) return [x0, y0] as const;
     let best: readonly [number, number] = [x0, y0],
@@ -1687,11 +1696,12 @@ export function petParticleSpots(
     for (let y = 22; y <= 80; y++)
       for (let x = 6; x <= 94; x++) {
         const dd = (x - x0) ** 2 + (y - y0) ** 2;
-        if (dd < d && !crossing(x, y)) {
+        if (dd < d && !crossing(x, y) && own(x, y)) {
           d = dd;
           best = [x, y];
         }
       }
+    chosen.push(best);
     return best;
   });
   spotsBy.set(key, spots);

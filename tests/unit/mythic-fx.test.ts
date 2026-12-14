@@ -111,6 +111,26 @@ describe("a Mythical's aura and head sprites", () => {
     }
   });
 
+  it("a skin's particles each have a space of their own, any view", () => {
+    // (Two close together read as a pair of eyes: LEAD's review, 14 Dec.)
+    for (const skin of PET_SKINS.filter((s) => petParticleCount(s) > 0))
+      for (const view of PET_VIEWS) {
+        const spots = petParticleSpots(skin, view).slice(
+          0,
+          petParticleCount(skin),
+        );
+        for (let i = 0; i < spots.length; i++)
+          for (let j = i + 1; j < spots.length; j++)
+            expect(
+              Math.hypot(
+                spots[i]![0] - spots[j]![0],
+                spots[i]![1] - spots[j]![1],
+              ),
+              `${skin.id} ${view} spots ${i} and ${j}`,
+            ).toBeGreaterThanOrEqual(14);
+      }
+  });
+
   it("no skin's particles rise over its face, any view, facing either way", () => {
     // pets/pet-fx.ts and the Shop's svg: each rises PARTICLE_RISE from its
     // spot, up to PARTICLE_RISE.half wide.
