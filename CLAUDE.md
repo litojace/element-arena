@@ -366,6 +366,14 @@ and check:
   front, far side behind, in profile. A halo or ring round the head has
   its near arc in front of the head and its far arc behind it, from every
   side. Check the three views side by side before calling it done.
+- **Zoom in on every view while you design** (owner, 14 Dec: a side view
+  drew angel wings over the champion's near arm, missed on a contact sheet
+  at sheet size: "lúc thiết kế nhớ zoom to lên tất cả các góc nhìn"). Look
+  at front, side and back, each stage, enlarged (about 3× the sheet, one
+  champion at a time), not only on the contact sheet. Check where pieces
+  meet the body: arms, hands and held props in front of wings, capes and
+  back pieces in profile; hats on the head; nothing hidden or cut. The
+  battle-size view comes after, as a check that it still reads.
 
 Details: `docs/fashion-collections.md` ("The Legendary finish",
 "Legendary headwear and props", "A hat is worn: the side view first").
