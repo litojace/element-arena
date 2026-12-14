@@ -277,6 +277,12 @@ the duel's camera following its two fighters' distance, at most 1.45 times
 the whole screen (`reel.py`). It goes out Mon 14 Dec 9:40 AM PT with the
 same caption and cover (`25-duel-reel-repost`), once the owner has archived
 the old post by hand ("Để t archive"): `publish.mjs` holds it until then.
+Its cover (`25-duel-reel-cover.jpg`, also its story) was redone at the
+owner's request, 14 Dec, in the TikTok covers' look (docs/tiktok.md, on
+the branch of PR #1300): Sunbara and Cindrake as big cut-outs drawn by the
+game, each on its element's colour, a VS, and "BET ON THE HEALER?", with no
+winner or score. Its generator, `scripts/instagram/duel-cover.ts`, follows
+once PR #1300 is on main.
 
 **Posts 26 and 27, a whole free-for-all and a whole 2v2** (owner, 10 Dec,
 about 2:52 PM PT: "Ok duyệt reel"). Filmed after the bots' new opening and
