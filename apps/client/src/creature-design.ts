@@ -501,7 +501,7 @@ export function creatureLayers(
     return round + glints;
   };
   // A Mythical's eyes: its set's iris and finish (skins/mythic-eyes.ts).
-  const eyeInk = mythicEyeInk(id, art, look?.stage ?? 1);
+  const eyeInk = mythicEyeInk(id, art);
   /** A Mythical's finish over one open eye ("" when none is worn). */
   const finish = (
     x: number,
@@ -509,8 +509,7 @@ export function creatureLayers(
     w: number,
     h: number,
     shape: EyeStyle | "glow",
-  ) =>
-    eyeFinish({ x, y, w, h, toNose: toNose(x), profile, style: shape }, eyeInk);
+  ) => eyeFinish({ x, y, w, h, profile, style: shape }, eyeInk);
   const eye = (x: number, ring = p.glow, w0 = 9, h0 = 11) => {
     const w = w0 * 1.3,
       h = h0 * 1.22,

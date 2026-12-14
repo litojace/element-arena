@@ -11,15 +11,16 @@ import type { SkinArt } from "./skin-art";
  * and expression (creature-design.ts EYE_STYLE); its Mythical set adds one
  * finish over it, the same on all 18 champions, from the set's data below:
  *
- *  - a lit rim round the iris in the set's trim (a Void Knight's rune, a
- *    Goldmend's gold), its light welling up from the iris's bottom, and a
- *    big star catchlight;
+ *  - an arc of light round the bottom of the iris in the set's trim (a Void
+ *    Knight's rune, a Goldmend's gold), fading out at its sides, the core's
+ *    light welling up from the iris's bottom, and a big star catchlight;
  *  - Goldmend only: the iris blends from its own colour at the top into
- *    warm gold toward the bottom (two-tone), under a slimmer rim;
+ *    warm gold toward the bottom (two-tone);
  *  - an eye with no iris (Wombolder's beads) takes a lit dot and a star;
- *    closed eyes (Sunbara's) take nothing until Stage III;
- *  - Stage III: a soft glow of the trim round the iris and a twinkle at
- *    each eye's outer corner.
+ *    closed eyes (Sunbara's) take nothing.
+ *
+ * The same at every Awakening stage (owner, 14 Dec: a full lit ring read
+ * as a second eye, and Stage I's look is kept at II and III).
  *
  * Drawn on the eyes layer, over the eye and nothing else (cracks and armour
  * stay off it: art/face.ts), and only on open eyes: moods keep the shared
@@ -29,17 +30,17 @@ export type MythicSet = "void" | "goldmend";
 
 /** What a set does to the eyes, besides its colours. */
 interface SetEyes {
-  /** The lit rim's widths: its dark edge, and the trim over it. */
-  rim: readonly [number, number];
+  /** The width of the arc of light under the iris. */
+  arc: number;
   /** The iris blends into this toward its bottom (two-tone), if anything. */
   blend?: string;
 }
 
 /** Each set's eyes, the data every champion of the set reads. */
 export const SET_EYES: Record<MythicSet, SetEyes> = {
-  void: { rim: [3.6, 2.2] },
-  // Gold reads heavier than a rune: a slimmer rim keeps the iris's colour.
-  goldmend: { rim: [2.2, 1.2], blend: GLAZE.amber },
+  void: { arc: 2.2 },
+  // Gold reads heavier than a rune: a slimmer arc keeps the iris's colour.
+  goldmend: { arc: 1.2, blend: GLAZE.amber },
 };
 
 /** A worn Mythical's eye colours and its set's finish. */
@@ -47,19 +48,14 @@ export interface EyeInk extends SetEyes {
   set: MythicSet;
   /** The light's white-hot core. */
   hot: string;
-  /** The rim and twinkle: the rune, or gold. */
+  /** The arc and a bead's dot: the rune, or gold. */
   trim: string;
-  /** The dark edge under the rim. */
-  edge: string;
-  /** Stage III: the eyes glow. */
-  glow: boolean;
 }
 
 /** The eye ink a worn skin gives its champion; null for none. */
 export function mythicEyeInk(
   id: CharacterId,
   art: SkinArt | undefined,
-  stage: number,
 ): EyeInk | null {
   if (art?.mythic) {
     const k = VOID_KNIGHTS[art.mythic];
@@ -68,8 +64,6 @@ export function mythicEyeInk(
       ...SET_EYES.void,
       hot: k.hot,
       trim: k.rune,
-      edge: "#12061a",
-      glow: stage >= 3,
     };
   }
   if (art?.goldmend) {
@@ -79,8 +73,6 @@ export function mythicEyeInk(
       ...SET_EYES.goldmend,
       hot: el.hot,
       trim: GLAZE.gilt,
-      edge: GLAZE.giltDark,
-      glow: stage >= 3,
     };
   }
   return null;
@@ -144,8 +136,6 @@ export interface OpenEye {
   y: number;
   w: number;
   h: number;
-  /** +1 when the nose is to the right of this eye (creature-design toNose). */
-  toNose: number;
   /** A side view: a glance looks the other way. */
   profile: boolean;
   style: EyeStyle | "glow";
@@ -154,7 +144,7 @@ export interface OpenEye {
 /** The finish drawn over one open eye ("" for no ink). Pure. */
 export function eyeFinish(eye: OpenEye, ink: EyeInk | null): string {
   if (!ink) return "";
-  const { x, y, w, h, toNose: k, style } = eye;
+  const { x, y, w, h, style } = eye;
   const shape = SHAPE[style];
   const top = h * shape.lid;
   let out = "";
@@ -183,29 +173,31 @@ export function eyeFinish(eye: OpenEye, ink: EyeInk | null): string {
     out += `<circle cx="${n(cx + w * 0.08)}" cy="${n(cy + h * 0.12)}" r="${n(w * 0.26)}" fill="${ink.trim}" stroke="none"/><circle cx="${n(cx + w * 0.08)}" cy="${n(cy + h * 0.12)}" r="${n(w * 0.12)}" fill="${ink.hot}" stroke="none"/>`;
     out += star(cx - w * 0.22, cy - h * 0.2, w * 0.3, "#ffffff");
   }
-  // Stage III: a twinkle at the eye's outer corner, off the eye and clear
-  // of the cheek.
-  if (ink.glow) {
-    const tx = x - k * w * 1.22,
-      ty = y - top * 0.72;
-    out += star(tx, ty, w * 0.5, ink.trim) + star(tx, ty, w * 0.32, ink.hot);
-  }
   return out;
 }
 
-/** The iris's blend, its rim (and Stage III glow) and its welling light. */
+/** Arcs round the iris's bottom, each wider and fainter: light fading out
+ * at its sides (from, to in degrees below the middle, and opacity). */
+const ARCS = [
+  [22, 0.3],
+  [40, 0.55],
+  [60, 0.9],
+] as const;
+
+/** The iris's blend, its arc of light and its welling light. */
 function litIris({ cx, cy, rx, ry }: Oval, ink: EyeInk) {
-  const [edgeW, trimW] = ink.rim;
-  const ring = `cx="${n(cx)}" cy="${n(cy)}" rx="${n(rx)}" ry="${n(ry)}" fill="none"`;
+  const at = (deg: number) => {
+    const a = (deg * Math.PI) / 180;
+    return `${n(cx + Math.cos(a) * rx)} ${n(cy + Math.sin(a) * ry)}`;
+  };
   let out = "";
   if (ink.blend)
     for (const [d, o] of BLEND_BANDS) {
       const hw = rx * Math.sqrt(1 - d * d);
       out += `<path d="M${n(cx - hw)} ${n(cy + ry * d)}A${n(rx)} ${n(ry)} 0 0 0 ${n(cx + hw)} ${n(cy + ry * d)}Z" fill="${ink.blend}" opacity="${o}" stroke="none"/>`;
     }
-  if (ink.glow)
-    out += `<ellipse ${ring} stroke="${ink.trim}" stroke-width="${edgeW * 2}" opacity=".35"/>`;
-  out += `<ellipse ${ring} stroke="${ink.edge}" stroke-width="${edgeW}"/><ellipse ${ring} stroke="${ink.trim}" stroke-width="${trimW}"/>`;
+  for (const [from, o] of ARCS)
+    out += `<path d="M${at(from)}A${n(rx)} ${n(ry)} 0 0 1 ${at(180 - from)}" fill="none" stroke="${ink.trim}" stroke-width="${ink.arc}" stroke-linecap="round" opacity="${o}"/>`;
   out += `<path d="M${n(cx - rx * 0.7)} ${n(cy + ry * 0.4)}Q${n(cx)} ${n(cy + ry * 1.05)} ${n(cx + rx * 0.7)} ${n(cy + ry * 0.4)}Q${n(cx)} ${n(cy + ry * 0.72)} ${n(cx - rx * 0.7)} ${n(cy + ry * 0.4)}Z" fill="${ink.hot}" opacity=".85" stroke="none"/>`;
   return out;
 }

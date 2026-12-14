@@ -7,16 +7,18 @@ colour and expression; the set adds one finish, the same on all 18
 champions, from the set's data (`SET_EYES` in
 `apps/client/src/skins/mythic-eyes.ts`).
 
-|                    | Void Knight                                                                  | Goldmend                                                                 |
-| ------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Rim round the iris | thick, in the set's rune (edge 3.6, rune 2.2)                                | slim, gold (edge 2.2, gold 1.2)                                          |
-| Iris               | its own colour                                                               | its own at the top, blending into warm gold toward the bottom (two-tone) |
-| Light              | the rune's hot core welling up from the iris's bottom, a big star catchlight | the element's hot core, the same star                                    |
-| Stage III          | a soft glow of the rune round the iris, a twinkle at each outer corner       | the same in gold                                                         |
+|              | Void Knight                                                                    | Goldmend                                                                 |
+| ------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| Iris         | its own colour                                                                 | its own at the top, blending into warm gold toward the bottom (two-tone) |
+| Arc of light | round the iris's bottom, fading out at its sides, in the set's rune (2.2 wide) | the same in gold, slimmer (1.2)                                          |
+| Light        | the rune's hot core welling up from the iris's bottom, a big star catchlight   | the element's hot core, the same star                                    |
+| Stages       | the same at I, II and III                                                      | the same at I, II and III                                                |
 
-The owner picked these from a proposal of six finishes per set (14 Dec;
-the sheets are on the branch `claude/mythic-eyes-proposal-1214`, never
-merged): Void Knight "A+", Goldmend "Two-tone".
+The owner picked these from a proposal (14 Dec; the sheets are on the
+branch `claude/mythic-eyes-proposal-1214`, never merged): Void Knight "A+",
+Goldmend "Two-tone", each with the rim drawn as "R2", an arc of light
+under the iris. A full lit ring read as a second eye, and a Stage III glow
+and twinkle were dropped so every stage looks like Stage I.
 
 Rules the finish keeps:
 
@@ -25,9 +27,11 @@ Rules the finish keeps:
 - **Over the eye, never over the face.** The finish is on the eyes layer;
   cracks and armour stay off the eyes (`art/face.ts`).
 - **Every eye shape.** Where each shape's iris and lid sit is one table
-  (`SHAPE`). Beady eyes (Wombolder) take a lit dot and a star instead of a
-  rim; closed eyes (Sunbara) take only the Stage III twinkle; a lowered lid
+  (`SHAPE`). Beady eyes (Wombolder) take a lit dot and a star instead of an
+  arc; closed eyes (Sunbara) take nothing; a lowered lid
   (Terradon, Mossloth) gets a smaller, lower star.
+- **Never a ring.** The light is an open arc under the iris, never a
+  closed ring round it.
 - **Line weight.** Drawn at the usual widths; `outlined` thins them where
   the picture is made (docs/art-line-weight.md).
 

@@ -18,12 +18,11 @@ const mythicals = Object.entries(SKIN_ART).filter(
   ([, art]) => art.mythic || art.goldmend,
 );
 const championOf = (skin: string) => skin.split("-")[0] as CharacterId;
-/** The rim's dark edge as the set's data draws it. */
-const rimOf = (skin: string) => {
+/** The arc of light under the iris, as the set's data draws it. */
+const arcOf = (skin: string) => {
   const art = SKIN_ART[skin];
-  return art.mythic
-    ? `stroke="#12061a" stroke-width="${SET_EYES.void.rim[0]}"`
-    : `stroke="${GLAZE.giltDark}" stroke-width="${SET_EYES.goldmend.rim[0]}"`;
+  const set = art.mythic ? SET_EYES.void : SET_EYES.goldmend;
+  return `stroke="${trimOf(skin)}" stroke-width="${set.arc}" stroke-linecap="round"`;
 };
 const trimOf = (skin: string) => {
   const art = SKIN_ART[skin];
@@ -44,22 +43,22 @@ describe("Mythical eyes", () => {
 
   it("gives every Mythical its set's ink, and no other skin any", () => {
     for (const [skin, art] of Object.entries(SKIN_ART)) {
-      const ink = mythicEyeInk(championOf(skin), art, 1);
+      const ink = mythicEyeInk(championOf(skin), art);
       if (art.mythic) expect(ink?.set, skin).toBe("void");
       else if (art.goldmend) expect(ink?.set, skin).toBe("goldmend");
       else expect(ink, skin).toBeNull();
     }
   });
 
-  it("rims each open eye from its set's data, front and side", () => {
+  it("lights each open eye from its set's data, front and side", () => {
     for (const [skin] of mythicals) {
       // Sunbara's eyes are closed in bliss: nothing until Stage III.
       if (championOf(skin) === "sunbara") continue;
-      // Wombolder's beads take a lit dot in the trim, not a rim.
+      // Wombolder's beads take a lit dot in the trim, not an arc.
       const mark =
         championOf(skin) === "wombolder"
           ? `fill="${trimOf(skin)}"`
-          : rimOf(skin);
+          : arcOf(skin);
       for (const dir of ["down", "left"] as const)
         expect(eyes(skin, dir, 1), `${skin} ${dir}`).toContain(mark);
     }
@@ -75,20 +74,27 @@ describe("Mythical eyes", () => {
     }
   });
 
-  it("twinkles at Stage III only, on every champion", () => {
-    for (const [skin] of mythicals) {
-      const trim = `fill="${trimOf(skin)}" stroke="none"`;
-      expect(eyes(skin, "down", 3), skin).toContain(trim);
-      if (championOf(skin) === "sunbara")
-        expect(eyes(skin, "down", 1), skin).not.toContain(trim);
-    }
+  it("never closes the arc into a ring (owner: it read as a second eye)", () => {
+    for (const [skin] of mythicals)
+      expect(eyes(skin, "down", 1), skin).not.toMatch(
+        new RegExp(`<ellipse[^>]*stroke="${trimOf(skin)}"`),
+      );
+  });
+
+  it("looks the same at every Awakening stage", () => {
+    for (const [skin] of mythicals)
+      for (const dir of ["down", "left"] as const) {
+        const first = eyes(skin, dir, 1);
+        expect(eyes(skin, dir, 2), `${skin} ${dir} II`).toBe(first);
+        expect(eyes(skin, dir, 3), `${skin} ${dir} III`).toBe(first);
+      }
   });
 
   it("draws no finish from behind or on a mood's shapes", () => {
     for (const [skin] of mythicals) {
       for (const stage of [1, 2, 3])
         expect(eyes(skin, "up", stage), `${skin} ${stage}`).toBe("");
-      expect(eyes(skin, "down", 3, "happy"), skin).not.toContain(rimOf(skin));
+      expect(eyes(skin, "down", 1, "happy"), skin).not.toContain(arcOf(skin));
     }
   });
 });
