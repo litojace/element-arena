@@ -103,14 +103,15 @@ const pixels = (c: HTMLCanvasElement) =>
   c
     .getContext("2d", { willReadFrequently: true })!
     .getImageData(0, 0, c.width, c.height).data;
+/** A sprite once painted: the canvas, or the bitmap it was handed to. */
+export type BakedSprite = HTMLCanvasElement | ImageBitmap;
+
 /**
  * The checked sprite as an ImageBitmap where the browser has them: ready
  * for the GPU, so the bigger sprite costs no more a frame, and the CPU
  * canvas the check needed is let go.
  */
-export async function handOver(
-  c: HTMLCanvasElement,
-): Promise<CanvasImageSource> {
+export async function handOver(c: HTMLCanvasElement): Promise<BakedSprite> {
   if (typeof createImageBitmap !== "function") return c;
   try {
     const bitmap = await createImageBitmap(c);
@@ -129,7 +130,7 @@ export async function handOver(
 export async function bakeSprite(
   full: HTMLImageElement,
   flatUrl: string,
-): Promise<CanvasImageSource> {
+): Promise<BakedSprite> {
   if (!full.complete || !full.naturalWidth)
     await new Promise((resolve, reject) => {
       full.addEventListener("load", resolve, { once: true });
@@ -169,6 +170,6 @@ export async function bakeSprite(
 export async function bakeView(
   /** The view's image URL, at a level of Flat. */
   art: (flat: Flat) => string,
-): Promise<CanvasImageSource> {
+): Promise<BakedSprite> {
   return handOver(paint(await load(art(flatOnly))));
 }

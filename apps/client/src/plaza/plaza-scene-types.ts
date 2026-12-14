@@ -7,6 +7,9 @@ import type { PlazaView, PlazaViewState } from "./plaza-view";
 import type { PlazaRig } from "./plaza-rig";
 import type { Wearer } from "./plaza-cosmetics";
 import type { SkinLook } from "../creature-design";
+import type { EmotePose } from "./plaza-emote-moves";
+import type { PlazaTitleArt } from "./plaza-title-art";
+import type { BakedSprite } from "./plaza-sprite";
 import type { petFor } from "./plaza-pets";
 import type { PLAZA_PAIR_EMOTES } from "../../../../packages/shared/src/plaza";
 
@@ -28,6 +31,17 @@ export interface AlbumShot {
   caption: string;
   place: string;
   at: number;
+}
+/** An animal that walks to a spot, waits, and picks another (`st`: what
+ * it is doing; `tx`/`ty`: where it is going, none while it waits). */
+export interface Wanderer {
+  x: number;
+  y: number;
+  face: number;
+  st: string;
+  tx: number | null;
+  ty: number | null;
+  wait: number;
 }
 /** A pair emote (PLAZA_PAIR_EMOTES). */
 export type PairEmote = (typeof PLAZA_PAIR_EMOTES)[number];
@@ -54,8 +68,8 @@ export interface PavedSegment {
 /** A fighter's picture: the <img> (its src shows in cards and the feed),
  * the bitmap the canvas draws once painted, and its other views. */
 export interface FighterImage extends HTMLImageElement {
-  sprite: CanvasImageSource | null;
-  views: Map<PlazaView, { sprite: CanvasImageSource | null }>;
+  sprite: BakedSprite | null;
+  views: Map<PlazaView, { sprite: BakedSprite | null }>;
   look: [string, SkinLook | null, string | null];
 }
 /** A dash trail's ghost. */
@@ -118,4 +132,22 @@ export interface Figure extends PlazaViewState, Wearer {
   flags?: number;
   /** You: seconds pushing into something without moving. */
   stuckT?: number;
+  /** Drawing state, kept between frames (drawBody, bodyPose, gaitMove). */
+  rigged?: boolean;
+  gait?: boolean;
+  pose?: EmotePose;
+  gaitPose?: EmotePose;
+  rigStep?: number;
+  bobT?: number;
+  breathPh?: number;
+  wWalk?: number;
+  wGround?: number;
+  titleTier?: PlazaTitleArt["tier"] | null;
+  titleMoving?: boolean;
+  titleY?: number | null;
+  titleW?: number;
+  /** The speech bubble: the emote it was laid out for, its lines, width. */
+  bubbleFor?: string | null;
+  bubbleLines?: string[];
+  bubbleW?: number;
 }
