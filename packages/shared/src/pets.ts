@@ -174,6 +174,8 @@ export const PET_ACCESSORIES = {
     "bandana",
     "goggles",
     "knight-helm",
+    // Sky Paladin's own (a Legendary): no crest, a pointed brow, a sun.
+    "paladin-helm",
     "bow-tie",
     "headphones",
     "hero-cape",
@@ -260,7 +262,15 @@ export interface PetSkin {
    * the client draws once for any skin, in that skin's colours.
    */
   mythic?: PetMythic;
+  /**
+   * Legendary: its own piece, worn by no lower rarity, with a part that
+   * moves on its own (pets/legend/: drawn once for any skin that names it,
+   * in that skin's colours; docs/pets/legendary.md).
+   */
+  legend?: { piece: PetLegendPiece };
 }
+/** A Legendary's own piece (pets/legend/ draws them). */
+export type PetLegendPiece = "blossom-pin" | "winged-helm" | "fortress-turret";
 /** A Mythical's own body parts (pets/pet-mythic-forms.ts draws them). */
 export type PetMythicForm =
   | "comet-tail"
@@ -587,22 +597,27 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
         "leaves",
         "#c8f06b",
       ),
-      L(
-        "Spring Festival",
-        "festival",
-        "Blossoms fall wherever it skips.",
-        {
-          body: "#ff9ec7",
-          body2: "#ffd6a5",
-          belly: "#fff4f8",
-          accent: "#ff5fa2",
-          trim: "#ffd166",
-        },
-        "flower-crown",
-        "petals",
-        "#ffb3d9",
-        "hop",
-      ),
+      {
+        ...L(
+          "Spring Festival",
+          "festival",
+          "Blossoms fall wherever it skips.",
+          {
+            body: "#ff9ec7",
+            body2: "#ffd6a5",
+            belly: "#fff4f8",
+            accent: "#ff5fa2",
+            trim: "#ffd166",
+          },
+          "flower-crown",
+          "petals",
+          "#ffb3d9",
+          "hop",
+        ),
+        // Its crown was Fairy Ring's (an Epic): its own blossom pin instead.
+        accessory: undefined,
+        legend: { piece: "blossom-pin" },
+      },
       L(
         "Sunflower Sovereign",
         "sunflower",
@@ -873,22 +888,26 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
         "embers",
         "#6ee7b7",
       ),
-      L(
-        "Sky Paladin",
-        "paladin",
-        "Gold helm, white fur, a vow to the light.",
-        {
-          body: "#fff8e7",
-          body2: "#ffd98a",
-          belly: "#ffffff",
-          accent: "#c9a227",
-          trim: "#ffcf40",
-          eye: "#355c9a",
-        },
-        "knight-helm",
-        "sparkle",
-        "#ffe599",
-      ),
+      {
+        ...L(
+          "Sky Paladin",
+          "paladin",
+          "Gold helm, white fur, a vow to the light.",
+          {
+            body: "#fff8e7",
+            body2: "#ffd98a",
+            belly: "#ffffff",
+            accent: "#c9a227",
+            trim: "#ffcf40",
+            eye: "#355c9a",
+          },
+          // Its own helm, not Little Knight's or Frost Knight's.
+          "paladin-helm",
+          "sparkle",
+          "#ffe599",
+        ),
+        legend: { piece: "winged-helm" },
+      },
       {
         ...M(
           "Comet King",
@@ -1133,21 +1152,26 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
         "bubbles",
         "#2ef2e0",
       ),
-      L(
-        "Golden Fortress",
-        "fortress",
-        "A shell of solid gold, set with gems. Iconic.",
-        {
-          body: "#e9b949",
-          body2: "#fff1a8",
-          belly: "#fff8e1",
-          accent: "#d29a1c",
-          trim: "#e63946",
-        },
-        "gem-shell",
-        "sparkle",
-        "#ffd447",
-      ),
+      {
+        ...L(
+          "Golden Fortress",
+          "fortress",
+          "A shell of solid gold, set with gems. Iconic.",
+          {
+            body: "#e9b949",
+            body2: "#fff1a8",
+            belly: "#fff8e1",
+            accent: "#d29a1c",
+            trim: "#e63946",
+          },
+          "gem-shell",
+          "sparkle",
+          "#ffd447",
+        ),
+        // Its gems were Treasure Shell's (an Epic): a turret instead.
+        accessory: undefined,
+        legend: { piece: "fortress-turret" },
+      },
       {
         ...L(
           "Moon Tide",

@@ -32,10 +32,12 @@
  */
 import type {
   PetAccessory,
+  PetLegendPiece,
   PetMythicForm,
   PetSkin,
   PetSpecies,
 } from "../../../../packages/shared/src/pets";
+import { BLOSSOM_PIN, TURRET_POLE_TOP } from "./legend";
 import { VOID_MOON } from "./mythic/void-mane";
 import { SHELL_CROWN } from "./pet-bodies";
 import {
@@ -314,6 +316,7 @@ const WORN_ON_HEAD: ReadonlySet<PetAccessory> = new Set<PetAccessory>([
   "bandana",
   "goggles",
   "knight-helm",
+  "paladin-helm",
   "headphones",
   "flame-mane",
   "dragon-horns",
@@ -354,21 +357,42 @@ const ACC_PIVOT_SIDE: Partial<Record<PetAccessory, [number, number]>> = {
 };
 
 /**
- * A Mythical's ornament (the `accTop` layer, pet-art.ts): how it moves on
- * its own and where it turns, by view (art units, before PET_STAND_DROP).
- * By its form, else by what it wears (docs/pets/mythic.md).
+ * A Mythical's ornament or a Legendary's piece (the `accTop` layer,
+ * pet-art.ts): how it moves on its own and where it turns, by view (art
+ * units, before PET_STAND_DROP). By its form or its Legendary piece, else
+ * by what it wears (docs/pets/mythic.md, docs/pets/legendary.md).
  */
-export type TopMove = "comet" | "bloom" | "fan" | "halo" | "moon" | "twinkle";
+export type TopMove =
+  | "comet"
+  | "bloom"
+  | "fan"
+  | "halo"
+  | "moon"
+  | "twinkle"
+  | "sway"
+  | "flutter"
+  | "flag";
 const TOP_BY_FORM: Partial<Record<PetMythicForm, TopMove>> = {
   "aurora-veil": "bloom",
   "reef-crest": "fan",
   "world-canopy": "halo",
   "void-mane": "moon",
 };
+const TOP_BY_LEGEND: Record<PetLegendPiece, TopMove> = {
+  "blossom-pin": "sway",
+  "winged-helm": "flutter",
+  "fortress-turret": "flag",
+};
 const TOP_BY_ACC: Partial<Record<PetAccessory, TopMove>> = {
   "comet-crown": "comet",
   "nebula-crown": "twinkle",
 };
+/** Over its shell's centre scute (pet-bodies.ts SHELL_CROWN), `dy` down. */
+function crownPivots(dy: number) {
+  return Object.fromEntries(
+    Object.entries(SHELL_CROWN).map(([v, { x, y }]) => [v, [x, y + dy]]),
+  ) as Record<PetView, [number, number]>;
+}
 const TOP_PIVOT: Record<
   TopMove,
   { front: [number, number] } & Partial<Record<PetView, [number, number]>>
@@ -391,13 +415,20 @@ const TOP_PIVOT: Record<
     back: [50, 37.4],
   },
   // The sea fan's foot: where a piece stands on the shell.
-  fan: Object.fromEntries(
-    Object.entries(SHELL_CROWN).map(([v, { x, y }]) => [v, [x, y]]),
+  fan: crownPivots(0),
+  // Spring Festival's blossom pin, on its crown (legend/blossom-pin.ts).
+  sway: Object.fromEntries(
+    Object.entries(BLOSSOM_PIN).map(([v, { x, y }]) => [v, [x, y]]),
   ) as Record<PetView, [number, number]>,
+  // Sky Paladin's helm's middle: its wings and plume flutter from there.
+  flutter: { front: [50, 35], side: [51, 35.5], front3q: [50.5, 35] },
+  // Golden Fortress's pole top, over the turret on its centre scute.
+  flag: crownPivots(-(TURRET_POLE_TOP - 2.5)),
 };
 export function topMoveOf(skin: PetSkin): TopMove | undefined {
   return (
     (skin.mythic && TOP_BY_FORM[skin.mythic.form]) ||
+    (skin.legend && TOP_BY_LEGEND[skin.legend.piece]) ||
     (skin.accessory && TOP_BY_ACC[skin.accessory]) ||
     undefined
   );
@@ -1441,6 +1472,18 @@ export class PetAnimator {
       P.accTop.r = Math.sin(t * 0.8) * 0.15;
     } else if (top === "fan") {
       P.accTop.r = Math.sin(t * 1.3) * 0.09 + Math.sin(t * 2.9) * 0.03;
+    } else if (top === "sway") {
+      // Spring Festival's blossom pin and strands sway, more on the move.
+      P.accTop.r = Math.sin(t * 2.1) * (moving ? 0.09 : 0.05);
+    } else if (top === "flutter") {
+      // Sky Paladin's wings and plume flutter, faster on the move.
+      P.accTop.sy = 1 + Math.sin(t * (moving ? 14 : 5)) * 0.05;
+      P.accTop.r = Math.sin(t * 1.9) * 0.03;
+    } else if (top === "flag") {
+      // Golden Fortress's pennant waves in the wind.
+      P.accTop.sx = 1 + Math.sin(t * 6) * 0.08;
+      P.accTop.sy = 1 + Math.sin(t * 6 + 1.3) * 0.06;
+      P.accTop.r = Math.sin(t * 3) * 0.06;
     }
 
     // ---- a Mythical's signature move, over what it wears ----

@@ -13,6 +13,7 @@ import { outlined, PET_LINE_MAX } from "../art-outline";
 import { dark, hex, light, mix } from "./pet-colour";
 // The battle reads it from here (pet-follow.ts).
 export { colorNumber } from "./pet-colour";
+import { legendPieces } from "./legend";
 import { mythicFormPieces, withFormPieces } from "./pet-mythic-forms";
 import {
   PETS,
@@ -405,6 +406,19 @@ function dewOnLeaf(p: Paint, view: PetView) {
  * helm, round the plume's foot, and icicles hanging from the brim at its
  * sides, clear of its eyes. `side`: the helm in profile (its face left).
  */
+/** The sun on Sky Paladin's helm: a gold disc and its rays. */
+function helmSun(p: Paint, x: number, y: number) {
+  const rays = Array.from({ length: 8 }, (_, i) => {
+    const a = (i / 8) * Math.PI * 2;
+    const c = Math.cos(a),
+      s = Math.sin(a);
+    return `M${(x + c * 2.9).toFixed(2)} ${(y + s * 2.9).toFixed(2)} L ${(x + c * 4.6).toFixed(2)} ${(y + s * 4.6).toFixed(2)}`;
+  }).join(" ");
+  return (
+    `<path d="${rays}" stroke="${dark(p.c.trim, 0.4)}" stroke-width="1.1" stroke-linecap="round"/>` +
+    `<circle cx="${x}" cy="${y}" r="2.4" fill="#fff3b0" stroke="${p.line}" stroke-width=".8"/>`
+  );
+}
 function helmFrost(p: Paint, h: { x: number; y: number }, side: boolean) {
   const snow = "#f4fbff",
     ice = "#9fd6f5",
@@ -793,6 +807,17 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
       `<path d="M${h.x} ${h.y - 3} C ${h.x - 3} ${h.y - 14} ${h.x + 8} ${h.y - 18} ${h.x + 14} ${h.y - 14} C ${h.x + 8} ${h.y - 13} ${h.x + 4} ${h.y - 8} ${h.x + 2} ${h.y - 2} Z" fill="${p.c.accent === p.c.trim ? "#e63946" : light(p.c.accent, 0.15)}" stroke="${p.line}" stroke-width="1.2"/>` +
       (p.skin.motif === "frost" ? helmFrost(p, h, false) : ""),
   }),
+  // Sky Paladin's own (a Legendary): the knight's dome, but no crest (its
+  // plume is its legend piece's), a brow pointed between its eyes, and a
+  // sun on it. Clear of its eyes: the brow over each is higher than the
+  // knight's.
+  "paladin-helm": (p, { head: h }) => ({
+    front:
+      `<path d="M${h.x - 20} ${h.y + 13} C ${h.x - 21} ${h.y - 7} ${h.x + 21} ${h.y - 7} ${h.x + 20} ${h.y + 13} L ${h.x + 9} ${h.y + 9.6} L ${h.x} ${h.y + 11.4} L ${h.x - 9} ${h.y + 9.6} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.7" stroke-linejoin="round"/>` +
+      `<path d="M${h.x} ${h.y - 4} L ${h.x} ${h.y}" stroke="${dark(p.c.trim, 0.3)}" stroke-width="2"/>` +
+      `<path d="M${h.x - 20} ${h.y + 12} L ${h.x - 9} ${h.y + 8.6} L ${h.x} ${h.y + 10.4} L ${h.x + 9} ${h.y + 8.6} L ${h.x + 20} ${h.y + 12}" stroke="${dark(p.c.trim, 0.35)}" stroke-width="2.4" fill="none" stroke-linejoin="round"/>` +
+      helmSun(p, h.x, h.y + 3.6),
+  }),
   "bow-tie": (p, { neck: n }) => ({
     front:
       `<path d="M${n.x} ${n.y + 2} L ${n.x - 9} ${n.y - 3} L ${n.x - 9} ${n.y + 7} Z M${n.x} ${n.y + 2} L ${n.x + 9} ${n.y - 3} L ${n.x + 9} ${n.y + 7} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.4" stroke-linejoin="round"/>` +
@@ -1103,6 +1128,7 @@ const ACC_KIND: Record<PetAccessory, AccKind> = {
   bandana: "head",
   goggles: "head",
   "knight-helm": "head",
+  "paladin-helm": "head",
   "bow-tie": "neck",
   headphones: "head",
   "hero-cape": "back",
@@ -1328,6 +1354,14 @@ const ACC_TURNED: Partial<
         `<path d="M${h.x - 16} ${h.y + 11} Q ${h.x + 2} ${h.y + 7} ${h.x + 19} ${h.y + 14}" stroke="${dark(p.c.trim, 0.35)}" stroke-width="2.4" fill="none"/>` +
         `<path d="M${h.x + 2} ${h.y - 4} C ${h.x + 4} ${h.y - 14} ${h.x + 14} ${h.y - 16} ${h.x + 22} ${h.y - 10} C ${h.x + 15} ${h.y - 10} ${h.x + 9} ${h.y - 6} ${h.x + 6} ${h.y - 1} Z" fill="${p.c.accent === p.c.trim ? "#e63946" : light(p.c.accent, 0.15)}" stroke="${p.line}" stroke-width="1.2"/>` +
         (p.skin.motif === "frost" ? helmFrost(p, h, true) : ""),
+    }),
+  },
+  "paladin-helm": {
+    side: (p, { head: h }) => ({
+      front:
+        `<path d="M${h.x - 16} ${h.y + 12} C ${h.x - 17} ${h.y - 7} ${h.x + 19} ${h.y - 7} ${h.x + 19} ${h.y + 15} Q ${h.x + 4} ${h.y + 9.5} ${h.x - 7} ${h.y + 9.4} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.7" stroke-linejoin="round"/>` +
+        `<path d="M${h.x - 15.5} ${h.y + 11} L ${h.x - 7} ${h.y + 8.4} Q ${h.x + 4} ${h.y + 8.5} ${h.x + 19} ${h.y + 14}" stroke="${dark(p.c.trim, 0.35)}" stroke-width="2.4" fill="none" stroke-linejoin="round"/>` +
+        helmSun(p, h.x - 5, h.y + 3.4),
     }),
   },
   "scuba-mask": {
@@ -2218,10 +2252,17 @@ export function petLayers(
     layers.push(["accFront", front]);
   const ornament = hideTop ? undefined : scaled(drawn.top);
   if (ornament) layers.push(["accTop", ornament]);
-  // A Mythical's own parts (pet-mythic-forms.ts), on the layers they grow from.
-  const formed = skin.mythic
-    ? withFormPieces(layers, mythicFormPieces(skin.mythic.form, p, view))
+  // A Legendary's own piece (pets/legend/), and a Mythical's own parts
+  // (pet-mythic-forms.ts), on the layers they grow from.
+  const pieced = skin.legend
+    ? withFormPieces(
+        layers,
+        legendPieces(skin.legend.piece, p, view, shape.head),
+      )
     : layers;
+  const formed = skin.mythic
+    ? withFormPieces(pieced, mythicFormPieces(skin.mythic.form, p, view))
+    : pieced;
   const body2 = c.body2 ?? dark(c.body, 0.16);
   const defs = `<defs>
 <linearGradient id="${id("body")}" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="${light(c.body, 0.28)}"/><stop offset=".5" stop-color="${c.body}"/><stop offset="1" stop-color="${body2}"/></linearGradient>
