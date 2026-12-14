@@ -146,7 +146,7 @@ import type { PlazaView } from "./plaza-view";
 import type { PlazaRig } from "./plaza-rig";
 import type { Drawable } from "./plaza-depth";
 import type { EmoteMove } from "./plaza-emote-moves";
-import type { PlazaFx } from "./plaza-gifts";
+import type { PlazaConfetti, PlazaFlash, PlazaFx } from "./plaza-gifts";
 import type { Flat, SkinLook } from "../creature-design";
 import type {
   PlazaBody,
@@ -6848,9 +6848,9 @@ export function openPlaza(options: PlazaScreenOptions) {
         }
         g.globalAlpha = 1;
       } else if (f.cf) {
-        drawConfetti(g, f);
+        drawConfetti(g, f as PlazaConfetti);
       } else if (f.flash) {
-        drawFlash(g, f);
+        drawFlash(g, f as PlazaFlash);
       } else if (f.g) {
         g.globalAlpha = 1 - k;
         g.fillStyle = f.c || "#fff";
@@ -7350,7 +7350,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       gifts.update();
       FX.forEach((f) => {
         f.t += dt;
-        if (f.cf) stepConfetti(f, dt);
+        if (f.cf) stepConfetti(f as PlazaConfetti, dt);
         else if (f.g) {
           f.x += (f.vx as number) * dt;
           f.y += (f.vy as number) * dt;

@@ -1,4 +1,3 @@
-// @ts-nocheck -- ported art code: canvas painters, checked by eye and by tests/unit/boss-cragmuff.test.ts
 /**
  * Cragmuff, the crystal-horned mountain ram (Grumblecrag's raid), drawn in
  * code: the part painters `(ctx, k)` for its five drawn views, and the atlas
@@ -10,16 +9,179 @@
  * origin = the floor under the middle of its body. The three other facings
  * are mirrors of the five drawn views.
  */
+import { canvas2d } from "./app/canvas2d";
+/** A point or direction in body space (or a screen point with depth). */
+type Vec3 = { x: number; y: number; z: number };
+/** A 2D point (screen or rig px). */
+type Pt = { x: number; y: number };
+/** An rgb colour, 0..255 per channel. */
+type RGB = number[];
+/** A colour ramp: (t, "#rrggbb") stops in rising t. */
+type Ramp = [number, string][];
+/** A piece's box in rig px: [left, top, right, bottom]. */
+type Box = number[];
+type View = ReturnType<typeof makeView>;
+type LookId = "raid" | "ascendant";
+type HipKey = keyof typeof HIPS;
+type Expr = (typeof EXPRS)[number];
+type Mouth = (typeof MOUTHS)[number];
+type HornPart = "back" | "front";
+type Side = "L" | "R";
+/** One look's palette (see LOOKS). */
+interface Look {
+  wool: Ramp;
+  skin: Ramp;
+  muz: Ramp;
+  amber: Ramp;
+  dim: Ramp;
+  ink: string;
+  moss: string;
+  rim: string;
+  sky: string;
+  crack: string[];
+  line: string;
+  glow: string[][];
+  ahead: number;
+}
+/** What a painter is told: each painter reads its own few fields. */
+interface ViewKey {
+  v: number;
+}
+interface BodyKey extends ViewKey {
+  rear?: number;
+}
+interface OverlayKey extends ViewKey {
+  ph: number;
+}
+interface LegKey extends ViewKey {
+  far: number;
+}
+/** Face-view painters: view v, or the face's own yaw fy when given. */
+interface HeadKey extends ViewKey {
+  fy?: number;
+}
+interface HornSetKey extends HeadKey {
+  ph: number;
+  part: HornPart;
+  dim?: number;
+}
+interface HornKey extends HornSetKey {
+  side: Side;
+}
+interface EyesKey extends HeadKey {
+  expr: Expr;
+}
+interface MouthKey extends HeadKey {
+  m: Mouth;
+}
+interface FlapKey extends ViewKey {
+  which: Side;
+}
+interface GemKey {
+  open?: number;
+}
+interface GlowKey {
+  stops: [number, string][];
+}
+interface SeedKey {
+  seed: number;
+}
+interface RockKey extends SeedKey {
+  s?: number;
+  amber?: boolean;
+}
+/** Every field any painter reads (a piece's `k`). */
+interface PieceKey {
+  v?: number;
+  rear?: number;
+  ph?: number;
+  far?: number;
+  fy?: number;
+  part?: HornPart;
+  dim?: number;
+  side?: Side;
+  which?: Side;
+  expr?: Expr;
+  m?: Mouth;
+  open?: number;
+  stops?: [number, string][];
+  seed?: number;
+  s?: number;
+  amber?: boolean;
+  hot?: boolean;
+}
+/** A part painter. A method's type, so each painter may take its own narrower key. */
+type Painter = {
+  paint(ctx: CanvasRenderingContext2D, k: PieceKey): void;
+}["paint"];
+/** A piece's key and outline options. */
+interface PieceOpt {
+  k?: PieceKey;
+  line?: number;
+  lineColor?: string;
+  outline?: boolean;
+  grain?: boolean;
+}
+/** A painted piece's place on the atlas page; (ox, oy) is the pivot in rig px. */
+interface AtlasPiece {
+  page: number;
+  sx: number;
+  sy: number;
+  w: number;
+  h: number;
+  q: number;
+  ox: number;
+  oy: number;
+}
+interface Atlas {
+  pages: HTMLCanvasElement[];
+  pieces: Record<string, AtlasPiece | null>;
+  stats: { pieces: number; px: number; bytes?: number; pageSizes?: string[] };
+}
+/** A trimmed piece waiting to be packed. */
+interface PendingPiece {
+  name: string;
+  img: HTMLCanvasElement;
+  q: number;
+  ox: number;
+  oy: number;
+}
+/** paintLobe's options. */
+interface LobeOpt {
+  ramp?: Ramp;
+  shadow?: boolean;
+  contrast?: number;
+  curls?: number | false;
+  seed?: number;
+  moss?: boolean;
+}
+/** A sphere of fleece (body- or head-local). */
+interface Ball {
+  p: Vec3;
+  r: number;
+  crown?: boolean;
+}
+type EyeKind = "front" | "side" | "near" | "far";
+/** One eye of a face view (head-local screen px) and how it is drawn. */
+interface Eye {
+  x: number;
+  y: number;
+  hw: number;
+  hh: number;
+  inner: number;
+  kind: EyeKind;
+  look: number;
+  left: boolean;
+}
 const TAU = Math.PI * 2,
   DEG = Math.PI / 180;
-const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
-const lerp = (a, b, t) => a + (b - a) * t;
-const smooth = (a, b, x) => {
+const clamp = (v: number, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const smooth = (a: number, b: number, x: number) => {
   const t = clamp((x - a) / (b - a));
   return t * t * (3 - 2 * t);
 };
-const ease = (t) => t * t * (3 - 2 * t);
-function rng(seed) {
+function rng(seed: number) {
   return () => {
     seed = (seed + 0x6d2b79f5) | 0;
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
@@ -27,11 +189,10 @@ function rng(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-const norm3 = (x, y, z) => {
+const norm3 = (x: number, y: number, z: number) => {
   const l = Math.hypot(x, y, z) || 1;
   return { x: x / l, y: y / l, z: z / l };
 };
-const dot3 = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
 const PITCH = 14 * DEG,
   CP = Math.cos(PITCH),
   SP = Math.sin(PITCH);
@@ -46,10 +207,10 @@ const VIEWS = [
   { id: "B", yaw: 180 * DEG },
 ];
 /** A view for painting: local point → camera space and screen. */
-function makeView(yaw) {
+function makeView(yaw: number) {
   const c = Math.cos(yaw),
     s = Math.sin(yaw);
-  const cam = (x, y, z) => {
+  const cam = (x: number, y: number, z: number) => {
     const X = x * c + z * s,
       Z = -x * s + z * c;
     return { x: X, y: y * CP - Z * SP, z: Z * CP + y * SP };
@@ -58,31 +219,32 @@ function makeView(yaw) {
     yaw,
     cam,
     /** Screen point (y down) with depth z (bigger = nearer). */
-    P: (p) => {
+    P: (p: Vec3) => {
       const r = cam(p.x, p.y, p.z);
       return { x: r.x, y: -r.y, z: r.z };
     },
     /** A local direction in camera space. */
-    N: (d) => cam(d.x, d.y, d.z),
+    N: (d: Vec3) => cam(d.x, d.y, d.z),
   };
 }
 
 // ── colour ──
-const HEX = {};
-const hex = (h) =>
+const HEX: Record<string, RGB> = {};
+const hex = (h: string) =>
   HEX[h] ||
   (HEX[h] = [
     parseInt(h.slice(1, 3), 16),
     parseInt(h.slice(3, 5), 16),
     parseInt(h.slice(5, 7), 16),
   ]);
-const mix = (a, b, t) => [
+const mix = (a: RGB, b: RGB, t: number) => [
   a[0] + (b[0] - a[0]) * t,
   a[1] + (b[1] - a[1]) * t,
   a[2] + (b[2] - a[2]) * t,
 ];
-const rgba = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
-function ramp(R, t) {
+const rgba = (c: RGB, a = 1) =>
+  `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+function ramp(R: Ramp, t: number) {
   t = clamp(t);
   for (let i = 1; i < R.length; i++)
     if (t <= R[i][0]) {
@@ -94,14 +256,22 @@ function ramp(R, t) {
 }
 // Ramps sampled from the painted parts (raid-painted-emberwing.webp).
 /** Lighting for a camera-space normal: 0 shadow … 1 lit, with a warm under-glow. */
-function lit(n, amb = 0.26) {
+function lit(n: Vec3, amb = 0.26) {
   const d = n.x * LIGHT.x + n.y * LIGHT.y + n.z * LIGHT.z;
   return clamp(amb + (1 - amb) * Math.max(0, d) + 0.08 * Math.max(0, -n.y));
 }
 
 // ── painted marks ──
 /** A leaf-like mark from root (x,y) to tip (tx,ty), half-width w. */
-function leafPath(x, y, tx, ty, w, shape = "leaf", bend = 0) {
+function leafPath(
+  x: number,
+  y: number,
+  tx: number,
+  ty: number,
+  w: number,
+  shape = "leaf",
+  bend = 0,
+) {
   const dx = tx - x,
     dy = ty - y,
     L = Math.hypot(dx, dy) || 1e-3;
@@ -109,13 +279,14 @@ function leafPath(x, y, tx, ty, w, shape = "leaf", bend = 0) {
     uy = dy / L,
     nx = -uy,
     ny = ux;
-  const pt = (a, b) => [
+  const pt = (a: number, b: number) => [
     x + ux * a * L + nx * (b + bend * Math.sin(a * Math.PI) * L),
     y + uy * a * L + ny * (b + bend * Math.sin(a * Math.PI) * L),
   ];
   const p = new Path2D();
-  const M = (q) => p.moveTo(q[0], q[1]);
-  const B = (a, b, c) => p.bezierCurveTo(a[0], a[1], b[0], b[1], c[0], c[1]);
+  const M = (q: number[]) => p.moveTo(q[0], q[1]);
+  const B = (a: number[], b: number[], c: number[]) =>
+    p.bezierCurveTo(a[0], a[1], b[0], b[1], c[0], c[1]);
   if (shape === "flight") {
     // a flight feather: long, slightly asymmetric, with a soft rounded point
     M(pt(0, -w * 0.4));
@@ -160,21 +331,17 @@ let PQ = 1;
  * their blurs cost a fraction of the GPU path where the GPU is emulated.
  */
 let SOFT = false;
-function norm2(x, y) {
+function norm2(x: number, y: number) {
   const l = Math.hypot(x, y) || 1;
   return { x: x / l, y: y / l };
 }
-const qbez = (a, b, c, t) => ({
-  x: (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * b.x + t * t * c.x,
-  y: (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * b.y + t * t * c.y,
-});
 // ── paper grain (one small pattern, laid over every painted piece) ──
-let GRAIN = null;
+let GRAIN: HTMLCanvasElement | null = null;
 function grainCanvas() {
   if (GRAIN) return GRAIN;
   const c = document.createElement("canvas");
   c.width = c.height = 96;
-  const g = c.getContext("2d", { willReadFrequently: true }),
+  const g = canvas2d(c, "the Cragmuff grain", { willReadFrequently: true }),
     r = rng(77);
   for (let i = 0; i < 520; i++) {
     const v = r();
@@ -205,28 +372,29 @@ function grainCanvas() {
 // own local frame (origin = the part's pivot, units = rig px). It is given a
 // soft darker outline and paper grain, trimmed to its pixels and shelf-packed
 // into atlas pages. At runtime a piece is one drawImage.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- ported art code (@ts-nocheck), typed when T3 checks it
-let ATLAS: any = { pages: [], pieces: {}, stats: { pieces: 0, px: 0 } };
+let ATLAS: Atlas = { pages: [], pieces: {}, stats: { pieces: 0, px: 0 } };
 const PAGE_W = 2048;
-let packX = 0,
-  packY = 0,
-  shelfH = 0,
-  curPage = null,
-  curCtx = null;
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- ported art code (@ts-nocheck), typed when T3 checks it
-let pageBuf: any[] = [];
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- ported art code (@ts-nocheck), typed when T3 checks it
-const PENDING: any[] = [];
+let curPage: HTMLCanvasElement | null = null,
+  curCtx: CanvasRenderingContext2D | null = null;
+let pageBuf: { c: HTMLCanvasElement; used: number }[] = [];
+const PENDING: PendingPiece[] = [];
 function newPage() {
   curPage = document.createElement("canvas");
   curPage.width = PAGE_W;
   curPage.height = 2048;
-  curCtx = curPage.getContext("2d", { willReadFrequently: true });
+  curCtx = canvas2d(curPage, "a Cragmuff atlas page", {
+    willReadFrequently: true,
+  });
   pageBuf.push({ c: curPage, used: 0 });
-  packX = packY = shelfH = 0;
 }
 /** Paint one piece. box = [x0, y0, x1, y1] in rig px (generous); q = atlas px per rig px. */
-function piece(name, box, q, draw, opt = {}) {
+function piece(
+  name: string,
+  box: Box,
+  q: number,
+  draw: Painter,
+  opt: PieceOpt = {},
+) {
   const pad = 6;
   const w = Math.ceil((box[2] - box[0]) * q) + pad * 2,
     h = Math.ceil((box[3] - box[1]) * q) + pad * 2;
@@ -235,7 +403,7 @@ function piece(name, box, q, draw, opt = {}) {
   c.height = h;
   // CPU canvases: every piece is read back below to trim it, and their blurs
   // cost a fraction of the GPU path where the GPU is emulated
-  const g = c.getContext("2d", { willReadFrequently: true });
+  const g = canvas2d(c, "a Cragmuff piece", { willReadFrequently: true });
   PQ = q;
   g.translate(pad - box[0] * q, pad - box[1] * q);
   g.scale(q, q);
@@ -249,7 +417,9 @@ function piece(name, box, q, draw, opt = {}) {
     const d = document.createElement("canvas");
     d.width = w;
     d.height = h;
-    const dg = d.getContext("2d", { willReadFrequently: true });
+    const dg = canvas2d(d, "a Cragmuff piece's outline", {
+      willReadFrequently: true,
+    });
     dg.shadowColor = opt.lineColor || "rgba(74,18,6,0.95)";
     dg.shadowBlur = (opt.line || 1.6) * q;
     dg.drawImage(c, 0, 0);
@@ -259,15 +429,15 @@ function piece(name, box, q, draw, opt = {}) {
     dg.drawImage(c, 0, 0);
     if (opt.grain !== false) {
       dg.globalCompositeOperation = "source-atop";
-      dg.fillStyle = dg.createPattern(grainCanvas(), "repeat");
+      dg.fillStyle = dg.createPattern(grainCanvas(), "repeat") as CanvasPattern;
       dg.fillRect(0, 0, w, h);
     }
     src = d;
   }
   // trim
-  const data = src
-    .getContext("2d", { willReadFrequently: true })
-    .getImageData(0, 0, w, h).data;
+  const data = canvas2d(src, "a Cragmuff piece to trim", {
+    willReadFrequently: true,
+  }).getImageData(0, 0, w, h).data;
   let x0 = w,
     y0 = h,
     x1 = -1,
@@ -295,9 +465,9 @@ function piece(name, box, q, draw, opt = {}) {
   const img = document.createElement("canvas");
   img.width = tw;
   img.height = th;
-  img
-    .getContext("2d", { willReadFrequently: true })
-    .drawImage(src, x0, y0, tw, th, 0, 0, tw, th);
+  canvas2d(img, "a trimmed Cragmuff piece", {
+    willReadFrequently: true,
+  }).drawImage(src, x0, y0, tw, th, 0, 0, tw, th);
   PENDING.push({
     name,
     img,
@@ -336,21 +506,28 @@ function finishAtlas() {
         bestX = c;
       }
     }
-    if (bestY + th > curPage.height) {
+    if (bestY + th > (curPage as HTMLCanvasElement).height) {
       const big = document.createElement("canvas");
       big.width = PAGE_W;
-      big.height = Math.max(curPage.height * 2, bestY + th + 1);
-      big
-        .getContext("2d", { willReadFrequently: true })
-        .drawImage(curPage, 0, 0);
-      curPage.width = curPage.height = 1;
+      big.height = Math.max(
+        (curPage as HTMLCanvasElement).height * 2,
+        bestY + th + 1,
+      );
+      canvas2d(big, "a grown Cragmuff atlas page", {
+        willReadFrequently: true,
+      }).drawImage(curPage as HTMLCanvasElement, 0, 0);
+      (curPage as HTMLCanvasElement).width = (
+        curPage as HTMLCanvasElement
+      ).height = 1;
       curPage = big;
-      curCtx = big.getContext("2d", { willReadFrequently: true });
+      curCtx = canvas2d(big, "the grown Cragmuff atlas page", {
+        willReadFrequently: true,
+      });
       pageBuf[0].c = big;
     }
     const px = bestX * CW,
       py = bestY;
-    curCtx.drawImage(p.img, px, py);
+    (curCtx as CanvasRenderingContext2D).drawImage(p.img, px, py);
     for (let k = bestX; k < bestX + nc; k++) sky[k] = py + th + 1;
     ATLAS.pieces[p.name] = {
       page: 0,
@@ -369,7 +546,9 @@ function finishAtlas() {
     const c = document.createElement("canvas");
     c.width = PAGE_W;
     c.height = Math.max(1, p.used + 1);
-    c.getContext("2d", { willReadFrequently: true }).drawImage(p.c, 0, 0);
+    canvas2d(c, "a finished Cragmuff atlas page", {
+      willReadFrequently: true,
+    }).drawImage(p.c, 0, 0);
     p.c.width = p.c.height = 1;
     return c;
   });
@@ -405,12 +584,12 @@ const MUZ = { x: 0, y: -17, z: 25, r: 23 };
  * brow, eyes, nose and mouth keep the same vertical spacing in every view
  * (the eye-line rule, carried to the whole face). The back views are plain.
  */
-function headView(fy) {
+function headView(fy: number): View {
   const V = makeView(fy);
   if (Math.cos(fy) < -0.05) return V;
   return {
     ...V,
-    P: (p) => {
+    P: (p: Vec3) => {
       const r = V.P(p);
       return { x: r.x, y: -p.y * CP + p.z * SP, z: r.z };
     },
@@ -426,11 +605,14 @@ const HIPS = {
 const LEG_L = 46;
 /** The weak point: a crystal core on the chest, under the head. */
 const GEM = { x: 0, y: 66, z: 80 };
-const yS = (y) => -y * CP; // screen y of a point on the axis at height y
+const yS = (y: number) => -y * CP; // screen y of a point on the axis at height y
 
 const HAS_FILTER = (() => {
   try {
-    const c = document.createElement("canvas").getContext("2d");
+    const c = canvas2d(
+      document.createElement("canvas"),
+      "the Cragmuff blur-filter probe",
+    );
     c.filter = "blur(2px)";
     return c.filter === "blur(2px)";
   } catch (e) {
@@ -438,18 +620,29 @@ const HAS_FILTER = (() => {
   }
 })();
 /** Blur a few strokes while painting (radius in rig px); a no-op where canvas filters are missing. */
-function soft(ctx, px, fn) {
+function soft(ctx: CanvasRenderingContext2D, px: number, fn: () => void) {
   ctx.save();
   if (HAS_FILTER) ctx.filter = `blur(${(px * PQ).toFixed(2)}px)`;
   fn();
   ctx.restore();
 }
 /** A light or shade cast inward from the outline (an inner shadow), optionally shifted to one side. */
-function innerGlow(ctx, path, color, blur, dx = 0, dy = 0) {
+function innerGlow(
+  ctx: CanvasRenderingContext2D,
+  path: Path2D,
+  color: string,
+  blur: number,
+  dx = 0,
+  dy = 0,
+) {
   const c = document.createElement("canvas");
   c.width = ctx.canvas.width;
   c.height = ctx.canvas.height;
-  const g = c.getContext("2d", SOFT ? { willReadFrequently: true } : undefined);
+  const g = canvas2d(
+    c,
+    "a Cragmuff inner glow",
+    SOFT ? { willReadFrequently: true } : undefined,
+  );
   g.fillStyle = "#000";
   g.fillRect(0, 0, c.width, c.height);
   g.setTransform(ctx.getTransform());
@@ -467,7 +660,7 @@ function innerGlow(ctx, path, color, blur, dx = 0, dy = 0) {
 }
 
 // ── palette: mossy grey-beige stone wool, cocoa face, amber crystal ──
-const RAID_WOOL = [
+const RAID_WOOL: Ramp = [
   [0, "#47412f"],
   [0.22, "#646048"],
   [0.45, "#878066"],
@@ -475,20 +668,20 @@ const RAID_WOOL = [
   [0.84, "#c8bea2"],
   [1, "#e8e0c8"],
 ];
-const RAID_SKIN = [
+const RAID_SKIN: Ramp = [
   [0, "#46342a"],
   [0.35, "#6a5244"],
   [0.65, "#8d725f"],
   [0.88, "#b0947c"],
   [1, "#d0b49a"],
 ];
-const RAID_MUZ = [
+const RAID_MUZ: Ramp = [
   [0, "#8c745e"],
   [0.45, "#bba183"],
   [0.8, "#dcc6a8"],
   [1, "#f2e4cc"],
 ];
-const RAID_AMBER = [
+const RAID_AMBER: Ramp = [
   [0, "#6a2a05"],
   [0.25, "#a9500b"],
   [0.5, "#e2861a"],
@@ -496,7 +689,7 @@ const RAID_AMBER = [
   [0.88, "#ffe07e"],
   [1, "#fff8d6"],
 ];
-const RAID_DIMAMB = [
+const RAID_DIMAMB: Ramp = [
   [0, "#3a2c22"],
   [0.35, "#5e4a3a"],
   [0.65, "#87725c"],
@@ -509,7 +702,7 @@ const RAID_DIMAMB = [
  * crystal and veins of it already open in chapter 1 (`ahead` paints each
  * chapter's cracks, clusters and horn sprouts one chapter early).
  */
-const LOOKS = {
+const LOOKS: Record<LookId, Look> = {
   raid: {
     wool: RAID_WOOL,
     skin: RAID_SKIN,
@@ -594,7 +787,7 @@ let R_WOOL = LOOK.wool,
   C_INK = LOOK.ink,
   MOSS = LOOK.moss;
 /** Paint with this look from now on (the atlas sets it, then puts the raid's back). */
-function useLook(name) {
+function useLook(name: LookId) {
   LOOK = LOOKS[name] || LOOKS.raid;
   R_WOOL = LOOK.wool;
   R_SKIN = LOOK.skin;
@@ -667,9 +860,16 @@ const CORE_BALLS = [
   { p: { x: -28, y: 94, z: -8 }, r: 52 },
 ];
 /** Is a point on the body surface with this normal facing the camera? */
-const faces = (V, n, lim = 0.05) => V.N(n).z > lim;
+const faces = (V: View, n: Vec3, lim = 0.05) => V.N(n).z > lim;
 /** Paint one woolly lobe: a soft painted sphere with an overlap shadow and a few curls. */
-function paintLobe(ctx, x, y, r, l, o = {}) {
+function paintLobe(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  l: number,
+  o: LobeOpt = {},
+) {
   const R = o.ramp || R_WOOL;
   ctx.save();
   if (o.shadow !== false) {
@@ -743,7 +943,7 @@ function paintLobe(ctx, x, y, r, l, o = {}) {
 /** The rearing pose: the body tips nose-up about the hind hips (a drawn pose, painted per view). */
 const REAR_A = 0.6,
   REAR_PIV = { x: 0, y: 46, z: -56 };
-function rotR(p, on) {
+function rotR(p: Vec3, on: boolean) {
   if (!on) return p;
   const c = Math.cos(REAR_A),
     s = Math.sin(REAR_A),
@@ -755,14 +955,14 @@ function rotR(p, on) {
     z: REAR_PIV.z + dz * c - dy * s,
   };
 }
-function rotN(n, on) {
+function rotN(n: Vec3, on: boolean) {
   if (!on) return n;
   const c = Math.cos(REAR_A),
     s = Math.sin(REAR_A);
   return { x: n.x, y: n.y * c + n.z * s, z: n.z * c - n.y * s };
 }
 /** The fleece's outline in a view: the inner balls and the big lobes, as one path of circles. */
-function fleecePath(V, rear = false) {
+function fleecePath(V: View, rear = false) {
   const p = new Path2D();
   for (const b of CORE_BALLS.concat(LOBES)) {
     const q = V.P(rotR(b.p, rear));
@@ -772,9 +972,16 @@ function fleecePath(V, rear = false) {
   return p;
 }
 /** Lobe tone: the key light on the big body form, a little ambient. */
-const lobeLight = (V, n) => clamp(0.08 + 0.72 * lit(V.N(n), 0.24));
+const lobeLight = (V: View, n: Vec3) => clamp(0.08 + 0.72 * lit(V.N(n), 0.24));
 /** One leg placed in a painter (hip at q, turned by rot, folded by fold), far legs in shade. */
-function legAt(ctx, v, q, rot, fold, far) {
+function legAt(
+  ctx: CanvasRenderingContext2D,
+  v: number,
+  q: Pt,
+  rot: number,
+  fold: number,
+  far: number,
+) {
   ctx.save();
   ctx.translate(q.x, q.y);
   ctx.rotate(rot);
@@ -782,7 +989,7 @@ function legAt(ctx, v, q, rot, fold, far) {
   paintLeg(ctx, { v, far });
   ctx.restore();
 }
-const legFar = (v, key, V) =>
+const legFar = (v: number, key: HipKey, V: View) =>
   v === 0
     ? key[0] === "F"
       ? 0
@@ -795,9 +1002,9 @@ const legFar = (v, key, V) =>
         ? 1
         : 0;
 /** All four legs standing, in one image (the idle pose draws one picture for its legs). */
-function paintLegs4(ctx, k) {
+function paintLegs4(ctx: CanvasRenderingContext2D, k: ViewKey) {
   const V = makeView(VIEWS[k.v].yaw);
-  Object.keys(HIPS)
+  (Object.keys(HIPS) as HipKey[])
     .map((key) => ({ key, q: V.P(HIPS[key]) }))
     .sort((a, b) => a.q.z - b.q.z)
     .forEach(({ key, q }) => legAt(ctx, k.v, q, 0, 0, legFar(k.v, key, V)));
@@ -807,14 +1014,14 @@ function paintLegs4(ctx, k) {
  * soft form with a scalloped outline of a dozen lobes, painted shading, moss,
  * a few curls, the seam of light where the core sleeps, a tail puff.
  */
-function paintBody(ctx, k) {
+function paintBody(ctx: CanvasRenderingContext2D, k: BodyKey) {
   const V = makeView(VIEWS[k.v].yaw),
     rear = !!k.rear;
   const sil = fleecePath(V, rear);
   if (rear) {
     // hind legs planted; forelegs lifted, folded and pawing the air
     const fwd = k.v === 0 || k.v === 4 ? 0 : 1;
-    const legs = Object.keys(HIPS)
+    const legs = (Object.keys(HIPS) as HipKey[])
       .map((key) => ({ key, q: V.P(rotR(HIPS[key], key[0] === "F")) }))
       .sort((a, b) => a.q.z - b.q.z);
     for (const { key, q } of legs) {
@@ -930,17 +1137,17 @@ const CRACKS = (() => {
   return out;
 })();
 /** Phases 2-3 in one picture per view: cracks of light in the fleece and crystal clusters breaking out. */
-function paintOverlay(ctx, k) {
+function paintOverlay(ctx: CanvasRenderingContext2D, k: OverlayKey) {
   const V = makeView(VIEWS[k.v].yaw),
     sil = fleecePath(V);
   ctx.save();
   ctx.clip(sil);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  const runs = [];
+  const runs: { w: number; q: Vec3[] }[] = [];
   for (const c of CRACKS) {
     if (c.ph > k.ph + LOOK.ahead) continue;
-    let cur = null;
+    let cur: { w: number; q: Vec3[] } | null = null;
     for (const pt of c.pts) {
       if (faces(V, pt.n, 0.12)) {
         const q = V.P(pt.p);
@@ -948,7 +1155,7 @@ function paintOverlay(ctx, k) {
       } else cur = null;
     }
   }
-  const path = (q) => {
+  const path = (q: Pt[]) => {
     ctx.beginPath();
     q.forEach((p, i) => {
       if (!i) ctx.moveTo(p.x, p.y);
@@ -997,7 +1204,7 @@ function paintOverlay(ctx, k) {
 
 // ── legs: short sturdy capsules with dark cloven hooves ──
 /** One leg in a view (pivot = hip at 0,0; the hoof sole at y = LEG_L). far: in shade. */
-function paintLeg(ctx, k) {
+function paintLeg(ctx: CanvasRenderingContext2D, k: LegKey) {
   const far = k.far,
     side = k.v === 2;
   const w = 11.5,
@@ -1064,14 +1271,8 @@ function paintLeg(ctx, k) {
 // ── the head (painted at the face's yaw): skin, muzzle, nose, ears, a fleece hood ──
 /** The face turns a little further toward the camera than the body (a usual cheat); the back views do not. */
 const FACE_YAW = [0, 33 * DEG, 78 * DEG, 135 * DEG, 180 * DEG];
-const faceYawOf = (bodyYaw) =>
-  bodyYaw <= 45 * DEG
-    ? bodyYaw * (33 / 45)
-    : bodyYaw <= 90 * DEG
-      ? 33 * DEG + (bodyYaw - 45 * DEG) * (45 / 45)
-      : bodyYaw;
 /** Fleece on the head (head-local): a crown tuft between the horns, a fringe, a hood behind. */
-const HOOD = [
+const HOOD: Ball[] = [
   { p: { x: 0, y: 33, z: -8 }, r: 18 },
   { p: { x: 16, y: 29, z: -14 }, r: 15 },
   { p: { x: -16, y: 29, z: -14 }, r: 15 },
@@ -1090,26 +1291,8 @@ HOOD.push(
   { p: { x: 15, y: 41, z: 1 }, r: 10, crown: true },
   { p: { x: -15, y: 41, z: 1 }, r: 10, crown: true },
 );
-/** The crown tuft and fringe: drawn over the horn roots, so the horns grow out of the fleece. */
-function paintCrown(ctx, k) {
-  const fy = k.fy != null ? k.fy : FACE_YAW[k.v],
-    V = headView(fy);
-  HOOD.filter((b) => b.crown)
-    .map((b) => ({ b, q: V.P(b.p) }))
-    .sort((a, c) => a.q.z - c.q.z)
-    .forEach(({ b, q }) =>
-      paintLobe(
-        ctx,
-        q.x,
-        q.y,
-        b.r,
-        clamp(0.25 + 0.75 * lit(V.N(norm3(b.p.x, b.p.y, b.p.z)), 0.3)),
-        { seed: (30 + b.r) | 0 },
-      ),
-    );
-}
 const EAR = { base: { x: 36, y: 2, z: -6 }, tip: { x: 60, y: -10, z: 3 } };
-function headPath(V) {
+function headPath(V: View) {
   const p = new Path2D(),
     c = V.P({ x: 0, y: 0, z: 0 }),
     m = V.P(MUZ);
@@ -1119,7 +1302,7 @@ function headPath(V) {
   p.arc(m.x, m.y, MUZ.r, 0, TAU);
   return p;
 }
-function paintEar(ctx, V, sx) {
+function paintEar(ctx: CanvasRenderingContext2D, V: View, sx: number) {
   const b = V.P({ ...EAR.base, x: EAR.base.x * sx }),
     t = V.P({ ...EAR.tip, x: EAR.tip.x * sx });
   const len = Math.hypot(t.x - b.x, t.y - b.y);
@@ -1157,7 +1340,7 @@ function paintEar(ctx, V, sx) {
   ctx.lineWidth = 1;
   ctx.stroke(p);
 }
-function paintHead(ctx, k) {
+function paintHead(ctx: CanvasRenderingContext2D, k: HeadKey) {
   const fy = k.fy != null ? k.fy : FACE_YAW[k.v],
     V = headView(fy);
   const items = [];
@@ -1236,7 +1419,7 @@ function paintHead(ctx, k) {
         ctx.fillStyle = "#3a2620";
         ctx.strokeStyle = "#3a2620";
         ctx.lineCap = "round";
-        const nost = (x, y, dir) => {
+        const nost = (x: number, y: number, dir: number) => {
           ctx.beginPath();
           ctx.ellipse(x, y, 3, 2, dir * 0.5, 0, TAU);
           ctx.fill();
@@ -1266,7 +1449,7 @@ function paintHead(ctx, k) {
 
 // ── horns: a tapering crystal tube along a spiral that curls back, down and forward ──
 /** Horn centreline (head-local) for side sx (+1 = its left), phase size g, at s in 0..1. */
-function hornPt(s, sx, g) {
+function hornPt(s: number, sx: number, g: number) {
   const th = (72 + s * 300) * DEG,
     R0 = 36 * g,
     r = R0 * (1 - 0.52 * s);
@@ -1276,9 +1459,9 @@ function hornPt(s, sx, g) {
   return { x: hornX(s, g) * sx, y: v, z: u };
 }
 /** How far out from the head's middle the horn runs at s. */
-const hornX = (s, g) =>
+const hornX = (s: number, g: number) =>
   (17 + 30 * smooth(0, 0.42, s) + 12 * s) * (0.9 + 0.1 * g);
-const hornW = (s, g) =>
+const hornW = (s: number, g: number) =>
   (0.55 + 0.45 * smooth(0, 0.09, s)) *
     14 *
     (0.9 + 0.1 * g) *
@@ -1300,7 +1483,7 @@ const SPROUTS = [
     [0.8, 0.75],
   ],
 ];
-function paintHorn(ctx, k) {
+function paintHorn(ctx: CanvasRenderingContext2D, k: HornKey) {
   const fy = k.fy != null ? k.fy : FACE_YAW[k.v],
     V = headView(fy),
     sx = k.side === "L" ? 1 : -1,
@@ -1308,16 +1491,16 @@ function paintHorn(ctx, k) {
     dim = k.dim;
   const R = dim ? R_DIMAMB : R_AMBER;
   const N = 64,
-    C = [],
-    W = [];
+    C: Vec3[] = [],
+    W: number[] = [];
   for (let i = 0; i <= N; i++) {
     const s = i / N;
     C.push(V.P(hornPt(s, sx, g)));
     W.push(hornW(s, g));
   }
-  const L = [],
-    Rr = [],
-    D = [];
+  const L: Pt[] = [],
+    Rr: Pt[] = [],
+    D: Pt[] = [];
   for (let i = 0; i <= N; i++) {
     const a = C[Math.max(0, i - 1)],
       b = C[Math.min(N, i + 1)],
@@ -1330,7 +1513,7 @@ function paintHorn(ctx, k) {
   // is wholly in front, the far one wholly behind (no cut ever shows, the crown tuft hides the roots)
   const sym = Math.abs(Math.sin(fy)) < 0.05,
     near = sx * -Math.sin(fy) > 0;
-  const want = (i) =>
+  const want = (i: number) =>
     sym
       ? k.part === "back"
         ? (C[i].z + C[i + 1].z) / 2 < 0
@@ -1340,7 +1523,7 @@ function paintHorn(ctx, k) {
   for (let i = 0; i < N; i++) if (want(i)) idx.push(i);
   if (!idx.length) return;
   idx.sort((a, b) => C[a].z - C[b].z);
-  const quad = (i, e, kL, kR) => {
+  const quad = (i: number, e: number, kL: number, kR: number) => {
     const l0 = { x: lerp(C[i].x, L[i].x, kL), y: lerp(C[i].y, L[i].y, kL) },
       l1 = {
         x: lerp(C[i + 1].x, L[i + 1].x, kL),
@@ -1362,7 +1545,8 @@ function paintHorn(ctx, k) {
     ctx.fill();
   };
   // which edge is lit: the one toward the upper left
-  const litSide = (i) => (-D[i].y * -0.6 + D[i].x * -0.8 > 0 ? "L" : "R");
+  const litSide = (i: number) =>
+    -D[i].y * -0.6 + D[i].x * -0.8 > 0 ? "L" : "R";
   // 0 a round root (it never ends in a straight cut, even where the fleece does not hide it)
   if (want(0)) {
     ctx.fillStyle = dim ? "#2a1e16" : "#5a2206";
@@ -1458,8 +1642,7 @@ function paintHorn(ctx, k) {
   for (const [s, sz] of sprouts) {
     const i = Math.round(s * N);
     if (!want(Math.min(N - 1, i))) continue;
-    const d = D[i],
-      o = { x: C[i].x, y: C[i].y };
+    const o = { x: C[i].x, y: C[i].y };
     // out from the coil's centre
     const cc = V.P({ x: hornX(s, g) * sx, y: 11, z: -6 - (g - 1) * 26 });
     const out = norm2(o.x - cc.x, o.y - cc.y),
@@ -1487,7 +1670,15 @@ function paintHorn(ctx, k) {
 }
 
 /** A faceted crystal point from base b along unit d: two flat facets (light and shade), a ridge, a glint. */
-function crystalPoint(ctx, b, d, len, w, R, dark) {
+function crystalPoint(
+  ctx: CanvasRenderingContext2D,
+  b: Pt,
+  d: Pt,
+  len: number,
+  w: number,
+  R: Ramp,
+  dark: string,
+) {
   const nx = -d.y,
     ny = d.x,
     sh = { x: b.x + d.x * len * 0.62, y: b.y + d.y * len * 0.62 },
@@ -1496,7 +1687,7 @@ function crystalPoint(ctx, b, d, len, w, R, dark) {
     L1 = { x: sh.x + nx * w * 0.92, y: sh.y + ny * w * 0.92 };
   const R0 = { x: b.x - nx * w, y: b.y - ny * w },
     R1 = { x: sh.x - nx * w * 0.92, y: sh.y - ny * w * 0.92 };
-  const poly = (pts) => {
+  const poly = (pts: Pt[]) => {
     ctx.beginPath();
     pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
     ctx.closePath();
@@ -1533,7 +1724,7 @@ const CREST = [
   { b: { x: 7, y: 38, z: 7 }, t: { x: 12, y: 59, z: 12 }, w: 3.8 },
   { b: { x: -7, y: 38, z: 7 }, t: { x: -12, y: 59, z: 12 }, w: 3.8 },
 ];
-function paintCrest(ctx, k) {
+function paintCrest(ctx: CanvasRenderingContext2D, k: ViewKey) {
   const V = headView(FACE_YAW[k.v]);
   const items = CREST.map((c) => ({ c, b: V.P(c.b), t: V.P(c.t) })).sort(
     (a, b) => a.b.z + a.t.z - (b.b.z + b.t.z),
@@ -1557,7 +1748,7 @@ function paintCrest(ctx, k) {
 }
 
 /** Both horns' back (or front) parts in one image, for a view and phase. */
-function paintHornSet(ctx, k) {
+function paintHornSet(ctx: CanvasRenderingContext2D, k: HornSetKey) {
   paintHorn(ctx, { ...k, side: "L" });
   paintHorn(ctx, { ...k, side: "R" });
 }
@@ -1575,22 +1766,22 @@ const EYE_HH = 15,
   EYE_HW_SIDE = 10.6,
   IRIS_R = 10.4,
   PUPIL_R = 4.4;
-const EXPRS = ["idle", "glare", "wide", "hurt", "dizzy", "closed"];
-const MOUTHS = ["pout", "grit", "roar", "wavy", "flat"];
+const EXPRS = ["idle", "glare", "wide", "hurt", "dizzy", "closed"] as const;
+const MOUTHS = ["pout", "grit", "roar", "wavy", "flat"] as const;
 const PROFILE_AT = 60 * DEG;
 /** The eye line (head-local screen y): where the eyes sit from the front, used by every view. */
 const EYE_LINE = yS(EYE_Y) + HR * Math.cos(EYE_PHI) * SP;
-function eyeLayout(vOrYaw, isYaw = false) {
+function eyeLayout(vOrYaw: number, isYaw = false) {
   const fy = isYaw ? vOrYaw : FACE_YAW[vOrYaw],
     V = headView(fy),
-    out = [];
+    out: Eye[] = [];
   const front = V.P({ x: 0, y: EYE_Y, z: HR });
   const look = fy < 4 * DEG ? 0 : 1.6;
   for (const phi of [EYE_PHI, -EYE_PHI]) {
     const a = phi + fy,
       c = Math.cos(a);
     const q = V.P({ x: HR * Math.sin(phi), y: EYE_Y, z: HR * Math.cos(phi) });
-    let kind;
+    let kind: EyeKind;
     if (fy < 4 * DEG) kind = "front";
     else if (fy >= PROFILE_AT) {
       if (phi > 0) continue;
@@ -1623,7 +1814,7 @@ function eyeLayout(vOrYaw, isYaw = false) {
   }
   return out;
 }
-function eyeOpening(e) {
+function eyeOpening(e: Eye) {
   const { x, y, hw, hh, inner: n, kind } = e;
   const p = new Path2D();
   if (kind === "side") {
@@ -1658,7 +1849,7 @@ function eyeOpening(e) {
     p.closePath();
     return {
       p,
-      top: (t) =>
+      top: (t: number) =>
         cubicPt(
           [
             O,
@@ -1686,9 +1877,9 @@ function eyeOpening(e) {
     I.y,
   );
   p.closePath();
-  return { p, top: (t) => cubicPt([O, c2, c1, I], t) };
+  return { p, top: (t: number) => cubicPt([O, c2, c1, I], t) };
 }
-function cubicPt(c, t) {
+function cubicPt(c: Pt[], t: number) {
   const u = 1 - t;
   return {
     x:
@@ -1705,7 +1896,7 @@ function cubicPt(c, t) {
 }
 /** Lid height (fraction of hh above the eye centre) at the inner and outer ends: grumpy half-lids by default. */
 const LIDS = { idle: [0.26, 0.4], glare: [-0.2, 0.46], wide: [2, 2] };
-function paintEye(ctx, e, expr) {
+function paintEye(ctx: CanvasRenderingContext2D, e: Eye, expr: Expr) {
   const { x, y, hw, hh, inner: n, kind } = e;
   const flickDir = -n;
   ctx.lineCap = "round";
@@ -1763,7 +1954,7 @@ function paintEye(ctx, e, expr) {
   const O = eyeOpening(e);
   const [li, lo] = LIDS[expr] || LIDS.idle;
   // the lid: always a curve (it bows up in the middle), never a straight cut
-  const lidY = (px) => {
+  const lidY = (px: number) => {
     const t = clamp((px - (x - n * hw)) / (2 * n * hw));
     return (
       y -
@@ -1840,7 +2031,7 @@ function paintEye(ctx, e, expr) {
     const q = O.top(i / 24);
     pts.push({ x: q.x, y: Math.max(q.y, Math.min(lidY(q.x), y + hh * 0.6)) });
   }
-  const taper = (t) => Math.pow(1 - t, 0.6);
+  const taper = (t: number) => Math.pow(1 - t, 0.6);
   ctx.fillStyle = C_INK;
   ctx.beginPath();
   pts.forEach((q, i) => {
@@ -1879,7 +2070,7 @@ function paintEye(ctx, e, expr) {
   ctx.stroke(O.p);
 }
 /** Bushy cream fleece brows: the grump lives here. */
-function paintBrow(ctx, e, expr) {
+function paintBrow(ctx: CanvasRenderingContext2D, e: Eye, expr: Expr) {
   if (expr === "dizzy") return;
   const { x, y, hw, hh, inner: n, kind } = e;
   const [hi, ho] = {
@@ -1913,7 +2104,7 @@ function paintBrow(ctx, e, expr) {
   ctx.fillStyle = g;
   ctx.fill(p);
 }
-function paintEyes(ctx, k) {
+function paintEyes(ctx: CanvasRenderingContext2D, k: EyesKey) {
   const E = k.fy != null ? eyeLayout(k.fy, true) : eyeLayout(k.v);
   for (const e of E) {
     if (k.expr === "dizzy") continue;
@@ -1936,7 +2127,7 @@ function paintEyes(ctx, k) {
   }
 }
 /** Mouth placement on the muzzle (front, ¾ or side), drawn upright. */
-function mouthLayout(vOrYaw, isYaw = false) {
+function mouthLayout(vOrYaw: number, isYaw = false) {
   const fy = isYaw ? vOrYaw : FACE_YAW[vOrYaw],
     V = headView(fy);
   const q = V.P({ x: 0, y: MUZ.y - 7, z: MUZ.z + MUZ.r * 0.8 });
@@ -1951,10 +2142,10 @@ function mouthLayout(vOrYaw, isYaw = false) {
       : clamp(q.x, m.x - lim, m.x + lim);
   return { x: mx, y: q.y, kind, wn, wf };
 }
-function paintMouth(ctx, k) {
+function paintMouth(ctx: CanvasRenderingContext2D, k: MouthKey) {
   const M = k.fy != null ? mouthLayout(k.fy, true) : mouthLayout(k.v);
   const { x, y, wn, wf } = M;
-  const X = (u) => x + (u < 0 ? u * wn : u * wf);
+  const X = (u: number) => x + (u < 0 ? u * wn : u * wf);
   ctx.strokeStyle = C_INK;
   ctx.lineWidth = 2.1;
   ctx.lineCap = "round";
@@ -2039,11 +2230,11 @@ function paintMouth(ctx, k) {
 }
 
 // ── the chest core and the fleece that covers it ──
-function paintGem(ctx, k) {
+function paintGem(ctx: CanvasRenderingContext2D, k: GemKey) {
   // a rounded, faceted amber gem: curved facets, a hot heart
   const R = 15,
     n = 8,
-    pts = [];
+    pts: Pt[] = [];
   for (let i = 0; i < n; i++) {
     const a = -Math.PI / 2 + (i / n) * TAU;
     pts.push({ x: Math.cos(a) * R, y: Math.sin(a) * R * 1.12 });
@@ -2088,7 +2279,7 @@ function paintGem(ctx, k) {
   ctx.fill();
 }
 /** Closed: just a warm seam of light between two lobes where the core sleeps. */
-function paintSeam(ctx) {
+function paintSeam(ctx: CanvasRenderingContext2D) {
   soft(ctx, 2.5, () => {
     ctx.strokeStyle = "rgba(255,170,60,0.9)";
     ctx.lineWidth = 7;
@@ -2113,7 +2304,7 @@ function paintSeam(ctx) {
   ctx.stroke();
 }
 /** The fleece curtain over the core: a left and a right lobe pair in the body's own tone (they slide apart to open it). */
-function paintFlap(ctx, k) {
+function paintFlap(ctx: CanvasRenderingContext2D, k: FlapKey) {
   const V = makeView(VIEWS[k.v].yaw),
     sg = k.which === "L" ? -1 : 1;
   const l = lobeLight(V, norm3(0.25 * sg, -0.25, 1));
@@ -2121,7 +2312,7 @@ function paintFlap(ctx, k) {
   paintLobe(ctx, sg * 2, 8, 14, l - 0.04, { seed: 72 + sg });
 }
 /** Small crystal clusters breaking out of the fleece (phases 2-3), three drawings. */
-function paintShardCluster(ctx, k) {
+function paintShardCluster(ctx: CanvasRenderingContext2D, k: SeedKey) {
   const r = rng(k.seed);
   for (const [i, ang, L, w] of [
     [0, -0.6, 15, 4.6],
@@ -2146,7 +2337,7 @@ function paintShardCluster(ctx, k) {
     });
 }
 // ════════════════ effect sprites ════════════════
-function paintGlow(ctx, k) {
+function paintGlow(ctx: CanvasRenderingContext2D, k: GlowKey) {
   const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 32);
   for (const [t, c] of k.stops) g.addColorStop(t, c);
   ctx.fillStyle = g;
@@ -2154,21 +2345,11 @@ function paintGlow(ctx, k) {
   ctx.arc(0, 0, 32, 0, TAU);
   ctx.fill();
 }
-function paintShadow(ctx) {
-  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 60);
-  g.addColorStop(0, "rgba(30,20,10,0.8)");
-  g.addColorStop(0.6, "rgba(30,20,10,0.45)");
-  g.addColorStop(1, "rgba(30,20,10,0)");
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 60, 24, 0, 0, TAU);
-  ctx.fill();
-}
 /** A stone with moss and an amber fleck (rocks shaken out of the fleece, debris, chips). */
-function paintRock(ctx, k) {
+function paintRock(ctx: CanvasRenderingContext2D, k: RockKey) {
   const r = rng(k.seed),
     n = 9,
-    pts = [],
+    pts: Pt[] = [],
     R = k.s || 12;
   for (let i = 0; i < n; i++) {
     const a = (i / n) * TAU,
@@ -2230,178 +2411,7 @@ function paintRock(ctx, k) {
   ctx.lineWidth = 1.6;
   ctx.stroke(p);
 }
-/** An amber shard: a curved crystal splinter. */
-function paintShard(ctx, k) {
-  const L = 14 * (k.s || 1),
-    w = 4.2 * (k.s || 1);
-  const p = new Path2D();
-  p.moveTo(0, -L);
-  p.quadraticCurveTo(w * 1.3, -L * 0.2, w * 0.6, L * 0.6);
-  p.quadraticCurveTo(0, L * 0.9, -w * 0.6, L * 0.6);
-  p.quadraticCurveTo(-w * 1.3, -L * 0.2, 0, -L);
-  p.closePath();
-  const g = ctx.createLinearGradient(-w, 0, w, 0);
-  g.addColorStop(0, "#fff4c4");
-  g.addColorStop(0.5, "#ffb43a");
-  g.addColorStop(1, "#a44e08");
-  ctx.fillStyle = g;
-  ctx.fill(p);
-  ctx.strokeStyle = "#5a2206";
-  ctx.lineWidth = 1.2;
-  ctx.stroke(p);
-}
-/** Crystal spikes bursting from the floor (the eruption): a cluster on a heap of broken stone. */
-function paintSpikes(ctx, k) {
-  const r = rng(k.seed);
-  const spikes = [
-    [-22, 0.62, -0.42],
-    [-9, 1, -0.12],
-    [6, 0.86, 0.18],
-    [20, 0.58, 0.46],
-    [-1, 0.5, 0.02],
-  ];
-  for (const [x, f, a] of spikes) {
-    const len = 72 * f * (0.9 + r() * 0.2),
-      w = 12 * (0.6 + f * 0.5);
-    const dx = Math.sin(a),
-      dy = -Math.cos(a),
-      b = { x, y: 0 },
-      tip = { x: x + dx * len, y: dy * len };
-    const p = new Path2D();
-    p.moveTo(b.x - w, b.y + 2);
-    p.quadraticCurveTo(
-      b.x - w * 0.95 + dx * len * 0.55,
-      b.y + dy * len * 0.55,
-      tip.x,
-      tip.y,
-    );
-    p.quadraticCurveTo(
-      b.x + w * 0.95 + dx * len * 0.55,
-      b.y + dy * len * 0.55,
-      b.x + w,
-      b.y + 2,
-    );
-    p.closePath();
-    ctx.strokeStyle = "#5a2206";
-    ctx.lineWidth = 3;
-    ctx.stroke(p);
-    const g = ctx.createLinearGradient(b.x - w, 0, b.x + w, 0);
-    g.addColorStop(0, "#fff3c0");
-    g.addColorStop(0.35, "#ffc24a");
-    g.addColorStop(0.7, "#e07c16");
-    g.addColorStop(1, "#9a4608");
-    ctx.fillStyle = g;
-    ctx.fill(p);
-    ctx.strokeStyle = "rgba(255,252,230,0.9)";
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(b.x - w * 0.3, b.y);
-    ctx.quadraticCurveTo(
-      b.x - w * 0.35 + dx * len * 0.5,
-      dy * len * 0.5,
-      tip.x,
-      tip.y,
-    );
-    ctx.stroke();
-  }
-  for (let i = 0; i < 6; i++) {
-    ctx.save();
-    ctx.translate(-30 + i * 12 + (r() - 0.5) * 6, 4 + (i % 2) * 3);
-    paintRock(ctx, { seed: k.seed * 7 + i, s: 6 + r() * 4, amber: false });
-    ctx.restore();
-  }
-}
-/** The meteor: a big amber crystal boulder wrapped in stone. */
-function paintMeteor(ctx) {
-  paintRock(ctx, { seed: 404, s: 34, amber: false });
-  ctx.save();
-  ctx.translate(4, -6);
-  paintShardCluster(ctx, { seed: 8 });
-  ctx.restore();
-  ctx.save();
-  ctx.translate(-14, 8);
-  ctx.rotate(-0.9);
-  paintShard(ctx, { s: 1.3 });
-  ctx.restore();
-  ctx.save();
-  ctx.translate(18, 10);
-  ctx.rotate(1.1);
-  paintShard(ctx, { s: 1.1 });
-  ctx.restore();
-  const g = ctx.createRadialGradient(0, 0, 4, 0, 0, 34);
-  g.addColorStop(0, "rgba(255,210,110,0.5)");
-  g.addColorStop(1, "rgba(255,150,40,0)");
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.arc(0, 0, 34, 0, TAU);
-  ctx.fill();
-}
-/** A floor crack: dark jagged-but-rounded veins with amber light in them. */
-function paintCrack(ctx, k) {
-  const r = rng(k.seed);
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  const branches = [];
-  for (let i = 0; i < 7; i++) {
-    let a = (i / 7) * TAU + r() * 0.5,
-      x = 0,
-      y = 0;
-    const pts = [{ x, y }];
-    const n = 4 + ((r() * 3) | 0);
-    for (let j = 0; j < n; j++) {
-      a += (r() - 0.5) * 0.9;
-      const st = 9 + r() * 9;
-      x += Math.cos(a) * st;
-      y += Math.sin(a) * st * 0.62;
-      pts.push({ x, y });
-    }
-    branches.push(pts);
-  }
-  const path = (pts) => {
-    ctx.beginPath();
-    pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
-  };
-  for (const pts of branches) {
-    ctx.strokeStyle = "rgba(30,20,12,0.85)";
-    ctx.lineWidth = 5;
-    path(pts);
-    ctx.stroke();
-  }
-  if (k.hot)
-    for (const pts of branches) {
-      ctx.strokeStyle = "rgba(255,170,60,0.95)";
-      ctx.lineWidth = 2;
-      path(pts);
-      ctx.stroke();
-      ctx.strokeStyle = "rgba(255,246,200,0.9)";
-      ctx.lineWidth = 0.8;
-      path(pts);
-      ctx.stroke();
-    }
-}
-function paintDust(ctx) {
-  const r = rng(31);
-  for (let i = 0; i < 7; i++) {
-    const x = (r() - 0.5) * 24,
-      y = (r() - 0.5) * 14,
-      rr = 13 + r() * 9;
-    const g = ctx.createRadialGradient(x, y, 0, x, y, rr);
-    g.addColorStop(0, "rgba(176,156,124,0.6)");
-    g.addColorStop(1, "rgba(176,156,124,0)");
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(x, y, rr, 0, TAU);
-    ctx.fill();
-  }
-}
-function paintTuft(ctx) {
-  for (let i = 0; i < 3; i++)
-    paintLobe(ctx, -5 + i * 5, (i % 2) * 2, 5.5, 0.7, {
-      curls: false,
-      shadow: false,
-    });
-}
-function paintStar(ctx) {
+function paintStar(ctx: CanvasRenderingContext2D) {
   ctx.beginPath();
   for (let i = 0; i < 10; i++) {
     const a = -Math.PI / 2 + (i * Math.PI) / 5,
@@ -2417,78 +2427,6 @@ function paintStar(ctx) {
   ctx.strokeStyle = "#a8620a";
   ctx.lineWidth = 1.2;
   ctx.stroke();
-}
-
-/** Pooled sprites: several stones, chips or tufts in one image (fewer images per hit). */
-function paintRocks3(ctx, k) {
-  const r = rng(k.seed);
-  for (const [x, y, s] of [
-    [-16, 4, 10],
-    [6, -6, 12],
-    [18, 8, 8],
-  ]) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(r() * 6);
-    paintRock(ctx, { seed: k.seed + x, s, amber: r() < 0.5 });
-    ctx.restore();
-  }
-}
-function paintChips(ctx) {
-  const r = rng(77);
-  for (let i = 0; i < 6; i++) {
-    ctx.save();
-    ctx.translate(-22 + i * 9 + (r() - 0.5) * 4, (r() - 0.5) * 18);
-    paintRock(ctx, { seed: 60 + i, s: 4 + r() * 3 });
-    ctx.restore();
-  }
-}
-function paintTufts(ctx) {
-  for (const [x, y] of [
-    [-14, 2],
-    [0, -4],
-    [13, 3],
-  ]) {
-    ctx.save();
-    ctx.translate(x, y);
-    paintTuft(ctx);
-    ctx.restore();
-  }
-}
-/** A dust ring rolling out along the floor (one image instead of a ring of puffs). */
-function paintDustRing(ctx) {
-  const r = rng(5);
-  for (let i = 0; i < 14; i++) {
-    const a = (i / 14) * TAU,
-      x = Math.cos(a) * 66,
-      y = Math.sin(a) * 26,
-      rr = 16 + r() * 8;
-    const g = ctx.createRadialGradient(x, y, 0, x, y, rr);
-    g.addColorStop(0, "rgba(176,156,124,0.55)");
-    g.addColorStop(1, "rgba(176,156,124,0)");
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(x, y, rr, 0, TAU);
-    ctx.fill();
-  }
-}
-/** A short row of crystal spikes for the closing ring (a few of these stand along it). */
-function paintRingSpikes(ctx) {
-  const r = rng(21);
-  for (let i = 0; i < 6; i++) {
-    const x = -90 + i * 36 + (r() - 0.5) * 8,
-      L = 22 + r() * 14,
-      a = -Math.PI / 2 + (r() - 0.5) * 0.5;
-    crystalPoint(
-      ctx,
-      { x, y: 4 },
-      { x: Math.cos(a), y: Math.sin(a) },
-      L,
-      6 + r() * 2,
-      R_AMBER,
-      "#6a2a06",
-    );
-  }
 }
 
 // ════════════════ build the atlas ════════════════
@@ -2512,7 +2450,6 @@ const QUAL = {
   over: 0.72,
   fx: 0.8,
 };
-const ATLAS_BUDGET = 8 * 1024 * 1024;
 const BODY_BOX = [-150, -200, 150, 40],
   REAR_BOX = [-170, -270, 170, 60];
 /**
@@ -2520,7 +2457,7 @@ const BODY_BOX = [-150, -200, 150, 40],
  * Ascendant Cragmuff: its palette, chapter 1's magma veins, and its crest of
  * crystals (`crest_<view>`); the raid's look is put back afterwards.
  */
-function buildAtlas(qScale = 1, look = "raid") {
+function buildAtlas(qScale = 1, look: LookId = "raid") {
   useLook(look);
   try {
     return paintAtlasPieces(qScale, look === "ascendant");
@@ -2528,11 +2465,11 @@ function buildAtlas(qScale = 1, look = "raid") {
     useLook("raid");
   }
 }
-function paintAtlasPieces(qScale, ascendant) {
+function paintAtlasPieces(qScale: number, ascendant: boolean) {
   ATLAS = { pages: [], pieces: {}, stats: { pieces: 0, px: 0 } };
   pageBuf = [];
   PENDING.length = 0;
-  const Q = (k) => QUAL[k] * qScale;
+  const Q = (k: keyof typeof QUAL) => QUAL[k] * qScale;
   const LINE = LOOK.line;
   for (let v = 0; v < 5; v++) {
     piece(`body_${v}`, BODY_BOX, Q("body"), paintBody, {
@@ -2573,7 +2510,7 @@ function paintAtlasPieces(qScale, ascendant) {
         lineColor: LINE,
       });
     for (const ph of [1, 2, 3])
-      for (const part of ["back", "front"]) {
+      for (const part of ["back", "front"] as const) {
         const P = part === "back" ? "B" : "F";
         piece(
           `horns${P}_${v}_${ph}`,
@@ -2591,7 +2528,7 @@ function paintAtlasPieces(qScale, ascendant) {
         );
       }
     if (v <= 2)
-      for (const which of ["L", "R"])
+      for (const which of ["L", "R"] as const)
         piece(`flap_${v}_${which}`, [-30, -30, 30, 30], Q("flap"), paintFlap, {
           k: { v, which },
           line: 1.6,
@@ -2647,8 +2584,8 @@ function paintAtlasPieces(qScale, ascendant) {
 /** Screen offsets of attach points in each view (body-local, from the same 3D build). */
 const ATT = VIEWS.map((vw) => {
   const V = makeView(vw.yaw),
-    o = {};
-  for (const k in HIPS) o[k] = V.P(HIPS[k]);
+    o: Record<string, Pt> = {};
+  for (const k in HIPS) o[k] = V.P(HIPS[k as HipKey]);
   o.head = V.P(HEAD_C);
   o.gem = V.P(GEM);
   o.top = V.P({ x: 0, y: BODY_C.y + BRY + 20, z: BODY_C.z });
@@ -2690,7 +2627,7 @@ const LODGED = [
   [0.2, 0.6, 0.75, 1],
   [-0.3, 0.65, 0.65, 0],
 ];
-const onBody = (d, out = 2) => {
+const onBody = (d: number[], out = 2) => {
   const n = norm3(d[0], d[1], d[2]);
   return {
     p: {
@@ -2763,10 +2700,10 @@ export {
  * under its middle at (cx, groundY); `exposed` parts the fleece over the core.
  */
 export function paintCragmuffPicture(
-  ctx,
-  cx,
-  groundY,
-  k,
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  groundY: number,
+  k: number,
   exposed = false,
   phase = 1,
 ) {

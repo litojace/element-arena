@@ -428,6 +428,24 @@ tests; check with `node scripts/merge-lane.mjs` when it is written.
 When C0–C10 are done, `main.ts` is boot and wiring: about 1,500 lines, from
 12,610.
 
+### Status of T1–T3 and C11 (14 Dec, 8 PM PT)
+
+- **T1: done.** #1244 moved the champions' table to `packages/shared/src/characters.ts`.
+- **T2: done.** #1245 type-checked eight Plaza and hub art files, and #1247 did `hub-art/gfx.ts`. None of them has `@ts-nocheck` any more.
+- **T3: done.** No file under `apps/` or `packages/` has `@ts-nocheck` now.
+  - **`plaza-scene.ts`** went 1,532 errors → 0 over these PRs:
+    - #1251 (P0): `canvas2d()`, `need()` and the event-target guards (code);
+    - #1252–#1254 and #1256–#1257 (P1–P5): types only, stripped JS byte-identical to main's;
+    - #1255 (M1): the markup moved to `plaza-markup.ts`, and the file's cap lowered by the 72 lines moved;
+    - #1258 (C1): the code step, after which the marker came off.
+      The scene's own types live in `plaza-scene-types.ts`. The cap rule for these PRs is in section 6, "A cap on file growth".
+  - **The boss paint files** each had a types-only commit (stripped JS byte-identical), then a code commit (dead code removed after a whole-repo grep, `getContext` through `canvas2d()`). A pixel-hash probe of the painted atlases, main against the PR, came out identical each time.
+    - #1259 (B1): `boss-inkpurr-paint.ts` and `boss-prismell-paint.ts`;
+    - #1260 (B2): `boss-snoozaku-art.ts`;
+    - #1261 (B3): `boss-cragmuff-art.ts`.
+  - **The last `any`s** that pointed at T3 (in `plaza-gifts.ts`) go in #1263.
+- **C11: done** with C11c: C11a (#1243), C11b-1 (#1262), C11b-2 (#1265) and C11c, by session `session_01DkYiJrTusS6h6xQe6kerqi`. What was built and what was left out: "C11 as built", below.
+
 **C11 as built (14 Dec).** `app/lifecycle.ts` has one hook per event
 (`onVisibilityChange`, `onPageHide`, `onPageShow`, `onWindowBlur`,
 `onWindowFocus`, `onOnline`, `onOffline`) and two filters, `onHidden` and
