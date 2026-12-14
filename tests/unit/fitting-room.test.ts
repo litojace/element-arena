@@ -848,7 +848,12 @@ describe("rarity and order in the catalogue", () => {
       RANK.indexOf(CHAMPION_SKINS.find((s) => s.id === id)!.rarity),
     );
     expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
-    expect(ids[0]).toBe("voltkit-stormcrown");
+    // A Mythical leads: the Goldmend while it is new, else the Void Knight.
+    expect(ids[0]).toBe(
+      isNewArrival("voltkit-goldmend", Date.now())
+        ? "voltkit-goldmend"
+        : "voltkit-stormcrown",
+    );
     // Within a rarity new arrivals lead (shop-arrivals.ts, by today's
     // date); otherwise nothing moves: the catalogue's order.
     const legendary = skinsOf("voltkit")
@@ -876,7 +881,8 @@ describe("rarity and order in the catalogue", () => {
       .map((s) => s.id);
     expect(commons).toContain("voltkit-midnight");
     expect(ids.slice(0, commons.length)).toEqual(commons);
-    expect(ids.at(-1)).toBe("voltkit-stormcrown");
+    // The two Mythicals cost the most, in the catalogue's order.
+    expect(ids.slice(-2)).toEqual(["voltkit-stormcrown", "voltkit-goldmend"]);
     // Today's deal doesn't move a skin: the order is by list price.
     const e = economy({
       picks: { day: "2026-10-17", items: [], deal: "voltkit-stormcrown" },
@@ -886,7 +892,8 @@ describe("rarity and order in the catalogue", () => {
         fittingRoomParts(shop({ section: "skins", sort: "price" }), data(e))
           .body,
       ).at(-1),
-    ).toBe("voltkit-stormcrown");
+      // The two Mythicals cost the most; the later in the catalogue last.
+    ).toBe("voltkit-goldmend");
   });
   it("puts new arrivals first within their rarity", () => {
     const skins = skinsOf("voltkit");

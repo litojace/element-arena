@@ -47,14 +47,15 @@ const ctx = (
   ambient: false,
   ...extra,
 });
-const knights = CHAMPION_SKINS.filter((s) => s.rarity === "mythical");
+const knights = CHAMPION_SKINS.filter((s) => s.collection === "void");
+const goldmends = CHAMPION_SKINS.filter((s) => s.collection === "goldmend");
 
 /** Draw calls in each frame after a moment starts, 50 ms apart. */
 function moment(skin: string, stage: number, start: Partial<FxContext>) {
   const front = graphics(),
     back = graphics();
   const calls: number[] = [];
-  for (let t = 0; t <= 1500; t += 50) {
+  for (let t = 0; t <= 1700; t += 50) {
     const before = front.count.n + back.count.n;
     drawSkinFx(
       ctx(front.g, back.g, 10_000 + t, t === 0 ? start : {}),
@@ -79,6 +80,27 @@ it("plays every Void Knight's entrance, victory and stage III ultimate, then sto
       const calls = moment(id, 3, start);
       // While the moment plays it draws more than the resting frame...
       expect(calls[4], `${id} ${Object.keys(start)[0]}`).toBeGreaterThan(idle);
+      // ...and once it is over, the frame is back to rest.
+      expect(calls[Math.ceil(ms / 50) + 2], `${id} after`).toBe(idle);
+    }
+  }
+});
+
+// The Goldmends' moments (goldmend-fx.ts): their entrance, victory and
+// stage III ultimate play, then the frame is back to rest.
+it("plays every Goldmend's entrance, victory and stage III ultimate, then stops", () => {
+  expect(goldmends).toHaveLength(18);
+  for (const { id } of goldmends) {
+    const idle = moment(id, 3, {})[5];
+    for (const [start, ms] of [
+      [{ greeting: true }, 1200],
+      [{ celebrating: true }, 1500],
+      [{ ultimate: true }, 1000],
+    ] as const) {
+      const calls = moment(id, 3, start);
+      // While it plays the frame is the moment's (the entrance and victory
+      // draw the halo their own way, so it can draw less than at rest)...
+      expect(calls[4], `${id} ${Object.keys(start)[0]}`).not.toBe(idle);
       // ...and once it is over, the frame is back to rest.
       expect(calls[Math.ceil(ms / 50) + 2], `${id} after`).toBe(idle);
     }

@@ -855,6 +855,7 @@ export type Collection =
   | "garden"
   | "arcade"
   | "void"
+  | "goldmend"
   | "cyber"
   | "candy"
   | "galaxy"
@@ -887,6 +888,7 @@ export const COLLECTION_NAMES: Record<Collection, string> = {
   garden: "Garden",
   arcade: "Arcade",
   void: "Void Knight",
+  goldmend: "Goldmend",
   cyber: "Cyber Mecha",
   candy: "Candy",
   galaxy: "Galaxy",
@@ -921,7 +923,47 @@ const skin = (
   ...(collection ? { collection } : {}),
 });
 
-/** 14 per champion: 3 Common, 5 Rare, 5 Epic, 1 Mythical. */
+/** 3 Common, 5 Rare, 5 Epic and 2 Mythical per champion, besides the collections. */
+/**
+ * Goldmend, every champion's second Mythical (owner, 12 Dec 2026; the art
+ * approved 14 Dec, docs/goldmend.md): an angel in porcelain cracked and
+ * mended with gold, the champion's own colours under the glaze and its
+ * element's light in every seam; its own pieces re-made in porcelain and
+ * gold, angel wings at Awakening II, a gilded halo at III. Unlocked with the
+ * champion's Void Shards, like its Void Knight.
+ */
+export const GOLDMEND_NAMES = {
+  voltkit: "Thunderglaze",
+  cindrake: "Kilnheart",
+  tidefin: "Celadon Tide",
+  auralynx: "Prism Reliquary",
+  lumoth: "Lumen Relic",
+  mystowl: "Oracle Porcelain",
+  terradon: "Mended Mountain",
+  duskveil: "Crescent Vessel",
+  coilemur: "Arcglaze",
+  pyranda: "Emberkiln",
+  glacelle: "Frostglaze",
+  halcyra: "Halo Herald",
+  sunbara: "Dawnglaze",
+  astrabun: "Starlit Relic",
+  wombolder: "Bedrock Relic",
+  shadopus: "Inkglaze",
+  pangrove: "Bloomglaze",
+  mossloth: "Lotus Relic",
+} as const satisfies Record<CharacterId, string>;
+export const GOLDMEND_SKINS: ChampionSkin[] = (
+  Object.keys(GOLDMEND_NAMES) as CharacterId[]
+).map((champion) => ({
+  id: `${champion}-goldmend`,
+  champion,
+  name: GOLDMEND_NAMES[champion],
+  rarity: "mythical",
+  collection: "goldmend",
+  description:
+    "Cracked, mended in gold, somehow even prettier: porcelain with its own pieces re-made, angel wings at Awakening II and a gilded halo at III",
+}));
+
 export const CHAMPION_SKINS: ChampionSkin[] = [
   ...FASHION_SKINS,
   ...VANGUARD_SKINS,
@@ -1809,6 +1851,8 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "Rotwood armor, ram horns, crystal crest and mint runes",
     "void",
   ),
+  // Each champion's second Mythical, after its Void Knight in the catalogue.
+  ...GOLDMEND_SKINS,
 ];
 
 /** All-fighter collection pieces for the five appearance slots. */
@@ -1952,6 +1996,7 @@ export const COLLECTION_TIER: Record<Collection, 0 | 1 | 2> = {
   retro: 0,
   arcade: 0,
   void: 0,
+  goldmend: 0,
   cyber: 0,
   winter: 1,
   festival: 1,

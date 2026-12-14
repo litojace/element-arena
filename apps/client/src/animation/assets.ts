@@ -12,7 +12,7 @@ import {
   type SkinLook,
 } from "../creature-design";
 import { FAN_STAGE } from "../skins/mythic-art";
-import { SKIN_ART } from "../skins/skin-art";
+import { SKIN_ART, isMythicArt } from "../skins/skin-art";
 import {
   frontPartBounds,
   profilePartBounds,
@@ -55,7 +55,8 @@ export function skinSuffix(id: CharacterId, worn?: SkinLook | null) {
   const stage = look.stage ?? 1;
   const art = SKIN_ART[look.skin];
   const staged =
-    !!art.mythic || (art.stageAccessories ?? []).some((s) => stage >= s.stage);
+    isMythicArt(art) ||
+    (art.stageAccessories ?? []).some((s) => stage >= s.stage);
   return `~${look.skin}${staged ? `~${stage}` : ""}`;
 }
 export function rigKey(id: CharacterId, dir: Facing, part: Part, suffix = "") {
