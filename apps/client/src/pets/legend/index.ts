@@ -93,7 +93,7 @@ export function legendBox(
       return { x0: x - 19, x1: x + 20, y0: y - 19, y1: y + 5 };
     }
     case "flame-crest":
-      return { x0: h.x - 11, x1: h.x + 11, y0: h.y - 23, y1: h.y + 6 };
+      return { x0: h.x - 14, x1: h.x + 14, y0: h.y - 28, y1: h.y + 7 };
     case "dragon-wings": {
       const [x, y] = WING_ROOT[view];
       return { x0: x - 38, x1: x + 38, y0: y - 27, y1: y + 4 };
