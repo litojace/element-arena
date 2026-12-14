@@ -1,4 +1,3 @@
-// @ts-nocheck
 /*
  * The Plaza scene (hub redesign phase 3). The painting, the props, the
  * animals, the HUD and the touch model are ported from the approved
@@ -66,7 +65,6 @@ import {
   PLAZA_TREES,
   PLAZA_WALK,
   inLapLane,
-  inPitch,
   inSquare,
   onRunway,
   orbHeight,
@@ -83,7 +81,6 @@ import {
   PLAZA_STEP_MS,
   trackPoint,
   segmentDistance,
-  trackPolar,
   plazaPathGap,
   PLAZA_GIFT,
   plazaThanksCoins,
@@ -312,6 +309,20 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (!found) throw new Error(`the Plaza has no #${id}`);
     return found;
   };
+  /**
+   * An element inside one of the Plaza's own (a panel's close button, the
+   * photo's buttons), where the code uses it straight away: like need(), a
+   * clear error naming it if it is missing (it used to be a TypeError at
+   * that same moment).
+   */
+  const within = <T extends Element = HTMLElement>(
+    el: ParentNode,
+    sel: string,
+  ): T => {
+    const found = el.querySelector<T>(sel);
+    if (!found) throw new Error(`the Plaza has no ${sel} inside its markup`);
+    return found;
+  };
   const socket = options.socket;
   const reduced = options.reduced;
   /** Low graphics (slow phones): no ambient animals or night glow, 30 fps. */
@@ -360,8 +371,7 @@ export function openPlaza(options: PlazaScreenOptions) {
 
   /* ---------- the shared layout, under the prototype's names ---------- */
   const W = PLAZA.width,
-    H = PLAZA.height,
-    R = PLAZA.radius;
+    H = PLAZA.height;
   const SQ = PLAZA_SQUARE,
     FOUNT = PLAZA_FOUNTAIN,
     STAGE = PLAZA_STAGE,
@@ -377,8 +387,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     BOARD = PLAZA_BOARD,
     LEADER = PLAZA_LEADER;
   const HSEG = PLAZA_HURDLE_SEGMENTS;
-  const ell = trackPolar,
-    trackPt = trackPoint,
+  const trackPt = trackPoint,
     clear = plazaClear;
   const inRunway = (p: Pt) => onRunway(p.x, p.y);
 
@@ -390,7 +399,6 @@ export function openPlaza(options: PlazaScreenOptions) {
     Z = 1,
     cam: Pt = { x: SQ.x, y: SQ.y + 120 };
   let running = false,
-    started = true,
     ready = false,
     raf = 0,
     last = 0,
@@ -1972,7 +1980,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     const im = id == null ? P.img : imgOf(id);
     d.innerHTML = `<img src="${im?.src ?? ""}" alt=""><span>${html}</span>`;
     box.prepend(d);
-    while (box.children.length > 4) box.lastChild.remove();
+    while (box.children.length > 4) (box.lastChild as ChildNode).remove();
     setTimeout(() => d.classList.add("out"), 5200);
     setTimeout(() => d.remove(), 6000);
   }
@@ -2176,9 +2184,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       else if (k === "tab") {
         // Its only button: Tab stays on it, not on the HUD behind.
         e.preventDefault();
-        need("pz-fishbook")
-          .querySelector<HTMLElement>('[data-fb="close"]')
-          .focus();
+        within(need("pz-fishbook"), '[data-fb="close"]').focus();
       }
       return;
     }
@@ -2312,7 +2318,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (!(e.target instanceof Element)) return;
     const b = e.target.closest<HTMLElement>("[data-emote]");
     if (b) {
-      emote(b.dataset.emote);
+      emote(b.dataset.emote as string);
       toggleWheel(false);
       screen.focus({ preventScroll: true });
     }
@@ -2335,7 +2341,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     // The Emote button lights up while its wheel is open (plaza.css).
     need("pz-emote-btn").setAttribute("aria-expanded", String(show));
     if (!show) return;
-    const sr = need("pz").querySelector(".pz-hud").getBoundingClientRect(),
+    const sr = within(need("pz"), ".pz-hud").getBoundingClientRect(),
       // Under the header's row (the player card, the coins), above the
       // screen's bottom edge, inside its sides.
       top =
@@ -2352,7 +2358,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       // room over it (desktop), else beside the row toward the screen's
       // middle (a phone's row over Dash and Jump, a tablet's column).
       const r = from.getBoundingClientRect(),
-        row = from.parentElement.getBoundingClientRect(),
+        row = (from.parentElement as HTMLElement).getBoundingClientRect(),
         rowTop = row.top - sr.top,
         across = row.width > row.height;
       if (across && rowTop - 2 * rad - 8 >= top) {
@@ -3130,7 +3136,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     }
     if (b.kind !== "fight") act.classList.remove("held");
     act.dataset.kind = b.kind;
-    act.querySelector("b").textContent = b.label;
+    within(act, "b").textContent = b.label;
     act.disabled = b.kind === "busy";
     need("pz-fish-hint").textContent = fishing.hint();
     need("pz-fish-hint").dataset.kind = fishing.phase;
@@ -3187,14 +3193,13 @@ export function openPlaza(options: PlazaScreenOptions) {
     hideCard();
     need("pz-fishbook").hidden = false;
     renderFishBook();
-    need("pz-fishbook").querySelector<HTMLElement>('[data-fb="close"]').focus();
+    within(need("pz-fishbook"), '[data-fb="close"]').focus();
   }
   function hideFishBook() {
     need("pz-fishbook").hidden = true;
     screen.focus({ preventScroll: true });
   }
-  need("pz-fishbook").querySelector<HTMLElement>('[data-fb="close"]').onclick =
-    hideFishBook;
+  within(need("pz-fishbook"), '[data-fb="close"]').onclick = hideFishBook;
 
   /* ---------- the Plaza map (plaza-map.ts): every place, and Go ---------- */
   let mapPic: ReturnType<typeof paintPlazaMap> | null = null,
@@ -3246,7 +3251,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     standStill();
     need("pz-map").hidden = false;
     renderMap();
-    need("pz-map").querySelector<HTMLElement>('[data-map="close"]').focus();
+    within(need("pz-map"), '[data-map="close"]').focus();
   }
   function hideMap() {
     need("pz-map").hidden = true;
@@ -3262,8 +3267,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     walkTo({ x: p.x, y: p.y }, true);
     pzToast(t("plaza.map.walking", { place: placeName(p) }));
   }
-  need("pz-map").querySelector<HTMLElement>('[data-map="close"]').onclick =
-    hideMap;
+  within(need("pz-map"), '[data-map="close"]').onclick = hideMap;
   need("pz-map").addEventListener("click", (e) => {
     if (!(e.target instanceof Element)) return;
     const b = e.target.closest<HTMLElement>("[data-place]");
@@ -3481,11 +3485,11 @@ export function openPlaza(options: PlazaScreenOptions) {
       const box = need("pz-photo");
       box.hidden = false;
       box.innerHTML = `<div class="polaroid"><div class="print"><img src="${url}" alt="${t("plaza.photo.alt")}"><p title="${esc(caption)}">${esc(caption)}</p><small>${esc(place)}</small></div><div class="acts"><button type="button" class="pz-main" data-ph="album">${iconLabel("save", t("plaza.photo.save"))}</button><a data-ph="keep" href="${url}" download="${pictureName(at)}">${t("plaza.photo.keep")}</a><button type="button" data-ph="close">${iconLabel("cancel", t("plaza.photo.close"))}</button></div></div>`;
-      box.querySelector<HTMLElement>('[data-ph="album"]').onclick = (e) =>
+      within(box, '[data-ph="album"]').onclick = (e) =>
         keepInAlbum(mine, e.currentTarget as HTMLButtonElement);
-      box.querySelector<HTMLElement>('[data-ph="keep"]').onclick = () =>
+      within(box, '[data-ph="keep"]').onclick = () =>
         setTimeout(closePhoto, 100);
-      box.querySelector<HTMLElement>('[data-ph="close"]').onclick = closePhoto;
+      within(box, '[data-ph="close"]').onclick = closePhoto;
     }, 160);
   }
   /** A tap on an overlay's dimmed background (pressed and let go there, not
@@ -3558,7 +3562,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     closeShot();
     albumState = "loading";
     renderAlbum();
-    need("pz-album").querySelector<HTMLElement>('[data-al="close"]').focus();
+    within(need("pz-album"), '[data-al="close"]').focus();
     const token = ++albumLoad;
     try {
       const list = await album.list();
@@ -3583,13 +3587,11 @@ export function openPlaza(options: PlazaScreenOptions) {
   }
   /** Tab goes round the album's buttons, not to the HUD behind it. */
   function keepTabInAlbum(e: KeyboardEvent) {
-    const all = [
-      ...need("pz-album").querySelectorAll<HTMLButtonElement>(
-        "button, a[href]",
-      ),
-    ].filter((el) => el.offsetParent !== null && !el.disabled);
+    const all = Array.from(
+      need("pz-album").querySelectorAll<HTMLButtonElement>("button, a[href]"),
+    ).filter((el) => el.offsetParent !== null && !el.disabled);
     if (!all.length) return;
-    const i = all.indexOf(document.activeElement),
+    const i = all.indexOf(document.activeElement as HTMLButtonElement),
       last = all.length - 1;
     if (i === -1 || (e.shiftKey ? i === 0 : i === last)) {
       e.preventDefault();
@@ -3643,7 +3645,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     view.innerHTML = `<div class="polaroid"><div class="print"><img src="${url}" alt="${esc(photo.caption)}"><p title="${esc(photo.caption)}">${esc(photo.caption)}</p><small>${esc(photo.place)} · ${photoDay(photo.at)}</small></div><div class="acts"><a class="pz-main" data-al="save" href="${url}" download="${pictureName(photo.at)}">${t("plaza.photo.keep")}</a><button type="button" class="pz-delete" data-al="delete">${t("plaza.album.delete")}</button><button type="button" data-al="back">${t("plaza.album.back")}</button></div></div>`;
     need("pz-album-panel").hidden = true;
     view.hidden = false;
-    view.querySelector<HTMLElement>('[data-al="back"]').focus();
+    within(view, '[data-al="back"]').focus();
   }
   function closeShot() {
     clearTimeout(sureT);
@@ -3682,7 +3684,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     albumPhotos = albumPhotos.filter((p) => p.id !== id);
     if (viewing?.photo.id === id) {
       closeShot();
-      need("pz-album").querySelector<HTMLElement>('[data-al="close"]').focus();
+      within(need("pz-album"), '[data-al="close"]').focus();
     }
     renderAlbum();
   }
@@ -4151,7 +4153,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     }
     if (on) {
       const c = $("pz-claps");
-      if (c && c.textContent !== String(claps)) c.textContent = claps;
+      if (c && c.textContent !== String(claps)) c.textContent = String(claps);
     }
   }
   function updateEvent() {
@@ -4319,7 +4321,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     const bestSpr = best ? imageFor(best.character, null).sprite : null;
     const words =
       star && spr
-        ? `star|${star.name}|${starSkin(star)}|${star.me ? claps : ""}|${ICON_IMG("heart").complete}`
+        ? `star|${star.name}|${starSkin(star)}|${star.me ? claps : ""}|${(ICON_IMG("heart") as HTMLImageElement).complete}`
         : best
           ? `best|${best.name}|${best.character}|${best.kos}|${best.mode}|${best.span}|${bestSpr ? bestSpr.width : 0}`
           : `idle|${ev.on}`;
@@ -4392,7 +4394,8 @@ export function openPlaza(options: PlazaScreenOptions) {
           if (star.me) {
             const sw = q.measureText(starSkin(star)).width,
               hi = ICON_IMG("heart");
-            if (hi.complete) q.drawImage(hi, h + 46 + sw, 101, 22, 22);
+            if ((hi as HTMLImageElement).complete)
+              q.drawImage(hi as HTMLImageElement, h + 46 + sw, 101, 22, 22);
             q.fillText(String(claps), h + 72 + sw, 118);
           }
         } else {
@@ -4767,7 +4770,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     const words = lapState
       ? ((serverNow() - lapState[0]) / 1000).toFixed(2)
       : bestLap()
-        ? t("plaza.sign.best", { time: bestLap().toFixed(2) })
+        ? t("plaza.sign.best", { time: (bestLap() as number).toFixed(2) })
         : TOP_DASH;
     g.font = `400 26px ${canvasDisplay()}`;
     g.fillText(words, 0, 9, 172);
@@ -5185,7 +5188,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       mh = Math.round((mw * H) / W),
       mx = -mw / 2,
       my = -134;
-    g.drawImage(boardPic, mx, my, mw, mh);
+    g.drawImage(boardPic as HTMLCanvasElement, mx, my, mw, mh);
     g.strokeStyle = "rgba(60,30,10,.6)";
     g.lineWidth = 1.5;
     g.strokeRect(mx, my, mw, mh);
@@ -5290,8 +5293,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     time: number,
     photo: boolean,
   ) {
-    const s = PLAZA_SPRITE_PX,
-      im = b.img;
+    const s = PLAZA_SPRITE_PX;
     const sh = 1 - Math.min(0.6, b.z / 220);
     g.fillStyle = "rgba(0,0,0,.28)";
     g.beginPath();
@@ -5344,7 +5346,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       const step = move.step * b.face;
       drawPlazaRig(
         g,
-        b.rig,
+        b.rig as PlazaRig,
         move.pose,
         b.x + step,
         b.y - b.z - bob,
@@ -5409,13 +5411,15 @@ export function openPlaza(options: PlazaScreenOptions) {
       g.globalAlpha = a;
       const by = ny - 26 - lift;
       g.font =
-        b.emote.length > 2 ? `400 17px ${canvasDisplay()}` : "19px sans-serif";
+        (b.emote as string).length > 2
+          ? `400 17px ${canvasDisplay()}`
+          : "19px sans-serif";
       // Sized to its text (wrapped past BUBBLE_TEXT_W), so a phrase never
       // runs out of the bubble; worked out once per line said.
       if (b.bubbleFor !== b.emote) {
         b.bubbleFor = b.emote;
         b.bubbleLines = bubbleLines(
-          b.emote,
+          b.emote as string,
           (t) => g.measureText(t).width,
           BUBBLE_TEXT_W,
         );
@@ -5426,8 +5430,8 @@ export function openPlaza(options: PlazaScreenOptions) {
           ) + 22,
         );
       }
-      const rows = b.bubbleLines.length,
-        bw = b.bubbleW,
+      const rows = (b.bubbleLines as string[]).length,
+        bw = b.bubbleW as number,
         bh = 32 + (rows - 1) * 18,
         top = by + 13 - bh;
       g.fillStyle = "#fff";
@@ -5441,7 +5445,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       g.fill();
       g.fillStyle = "#111";
       for (let i = 0; i < rows; i++)
-        g.fillText(b.bubbleLines[i], b.x, top + 23 + i * 18);
+        g.fillText((b.bubbleLines as string[])[i], b.x, top + 23 + i * 18);
       g.globalAlpha = 1;
     }
   }
@@ -5476,11 +5480,11 @@ export function openPlaza(options: PlazaScreenOptions) {
       sq = Math.sin(time * 18) * 0.06;
     }
     if (b.stun > 0) rot = Math.sin(time * 30) * 0.12;
-    if (b.pairT > 0 && b.pairKind !== "dance" && !b.rigged) {
+    if ((b.pairT as number) > 0 && b.pairKind !== "dance" && !b.rigged) {
       // A high five or a hug: lean in toward the other (`face`), and a
       // high five hops on the slap.
-      const u = PLAZA_PAIR.playSeconds - b.pairT,
-        k = Math.min(1, u / 0.25, b.pairT / 0.25);
+      const u = PLAZA_PAIR.playSeconds - (b.pairT as number),
+        k = Math.min(1, u / 0.25, (b.pairT as number) / 0.25);
       rot = b.face * (b.pairKind === "hug" ? 0.16 : 0.24) * k;
       if (b.pairKind === "hug") sq = -0.04 * k + Math.sin(time * 5) * 0.02;
       else bob += Math.max(0, Math.sin(Math.min(1, u / 0.6) * Math.PI)) * 10;
@@ -5498,18 +5502,18 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (!rig?.ready || b.view !== "down" || (low && !fullFx.has(b)))
       return null;
     let m: EmoteMove, age: number, left: number;
-    if (b.pairT > 0 && EMOTE_MOVES[b.pairKind]) {
-      m = EMOTE_MOVES[b.pairKind];
-      age = PLAZA_PAIR.playSeconds - b.pairT;
-      left = b.pairT;
-    } else if (b.emoteT > 0 && EMOTE_MOVES[b.emote]) {
-      m = EMOTE_MOVES[b.emote];
+    if ((b.pairT as number) > 0 && EMOTE_MOVES[b.pairKind as string]) {
+      m = EMOTE_MOVES[b.pairKind as string];
+      age = PLAZA_PAIR.playSeconds - (b.pairT as number);
+      left = b.pairT as number;
+    } else if (b.emoteT > 0 && EMOTE_MOVES[b.emote as string]) {
+      m = EMOTE_MOVES[b.emote as string];
       age = PLAZA.emoteSeconds - b.emoteT;
       left = b.emoteT;
     } else return null;
     b.pose = emotePose(m, age, left, reduced, rig.prop, b.pose);
     let step = 0;
-    if (m.meet && b.pairT > 0) {
+    if (m.meet && (b.pairT as number) > 0) {
       // The partner: the nearest body playing the same pair emote.
       if (!b.partner || !((b.partner.pairT as number) > 0)) {
         let best = PLAZA_PAIR.reach + PLAZA_PAIR.slack + 40;
@@ -5548,9 +5552,9 @@ export function openPlaza(options: PlazaScreenOptions) {
     b.gaitPose = gaitPose(
       {
         time,
-        phase: b.breathPh,
-        walk: b.wWalk,
-        ground: b.wGround,
+        phase: b.breathPh as number,
+        walk: b.wWalk as number,
+        ground: b.wGround as number,
         view,
         id: rig.id,
         calm: reduced,
@@ -6459,7 +6463,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           () => {
             if (d.shadow)
               GFX.shadow(g, o.x + 3, o.y + 2, d.shadow[0], d.shadow[1]);
-            GFX.blit(g, d.spr(o.seed), o.x, o.y + 4);
+            GFX.blit(g, d.spr(o.seed as number), o.x, o.y + 4);
           },
           { sw: d.sw ?? 0, name: o.kind },
         );
@@ -6840,7 +6844,8 @@ export function openPlaza(options: PlazaScreenOptions) {
         g.fillStyle = "#ff6fae";
         {
           const hi = ICON_IMG("heart");
-          if (hi.complete) g.drawImage(hi, x - 13, y - 24, 26, 26);
+          if ((hi as HTMLImageElement).complete)
+            g.drawImage(hi as HTMLImageElement, x - 13, y - 24, 26, 26);
         }
         g.globalAlpha = 1;
       } else if (f.cf) {
@@ -7264,9 +7269,9 @@ export function openPlaza(options: PlazaScreenOptions) {
           // the newest snapshot, ten a second, so a jump rose in steps).
           b.z = at.z;
         } else {
-          b.x += (b.tx - b.x) * k;
-          b.y += (b.ty - b.y) * k;
-          b.z += (b.tz - b.z) * Math.min(1, k * 1.6);
+          b.x += ((b.tx as number) - b.x) * k;
+          b.y += ((b.ty as number) - b.y) * k;
+          b.z += ((b.tz as number) - b.z) * Math.min(1, k * 1.6);
         }
         if (moveDt > 0) {
           b.vx = (b.x - px) / moveDt;
@@ -7279,15 +7284,17 @@ export function openPlaza(options: PlazaScreenOptions) {
       for (const b of BODIES()) {
         if (b.emoteT > 0) b.emoteT -= dt;
         if (b.dance > 0) b.dance -= dt;
-        if (b.pairT > 0) b.pairT -= dt;
+        if ((b.pairT as number) > 0) (b as { pairT: number }).pairT -= dt;
         // Face, back or side by how they move; a high five, a hug and a
         // dance keep the front their animation was made for.
         b.view = stepPlazaView(
           b,
           dt,
-          b.pairT > 0 ||
+          (b.pairT as number) > 0 ||
             b.dance > 0 ||
-            (b.emoteT > 0 && !!EMOTE_MOVES[b.emote] && !!b.rig?.ready),
+            (b.emoteT > 0 &&
+              !!EMOTE_MOVES[b.emote as string] &&
+              !!b.rig?.ready),
         );
         b.trail.forEach((t) => (t.t += dt));
         b.trail = b.trail.filter((t) => t.t < 0.3);
@@ -7334,7 +7341,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         const ox2 = ball.x,
           oy2 = ball.y;
         ball.x += (ball.tx - ball.x) * Math.min(1, k * 1.4);
-        ball.y += (ball.ty - ball.y) * Math.min(1, k * 1.4);
+        ball.y += ((ball.ty as number) - ball.y) * Math.min(1, k * 1.4);
         ball.z += (ball.tz - ball.z) * Math.min(1, k * 1.6);
         ball.spin += Math.hypot(ball.x - ox2, ball.y - oy2) / ball.r;
       }
@@ -7346,10 +7353,10 @@ export function openPlaza(options: PlazaScreenOptions) {
         f.t += dt;
         if (f.cf) stepConfetti(f, dt);
         else if (f.g) {
-          f.x += f.vx * dt;
-          f.y += f.vy * dt;
-          f.vz -= 500 * dt;
-          f.z = Math.max(0, f.z + f.vz * dt);
+          f.x += (f.vx as number) * dt;
+          f.y += (f.vy as number) * dt;
+          (f as { vz: number }).vz -= 500 * dt;
+          f.z = Math.max(0, (f.z as number) + (f.vz as number) * dt);
         }
       });
       for (let i = FX.length - 1; i >= 0; i--)
@@ -7384,8 +7391,8 @@ export function openPlaza(options: PlazaScreenOptions) {
       const cd = String(
         Math.round(Math.max(0, (1 - P.dashCd / DASH_EVERY) * 100)),
       );
-      if (dcd.__cd !== cd) {
-        dcd.__cd = cd;
+      if ((dcd as HTMLElement & { __cd?: string }).__cd !== cd) {
+        (dcd as HTMLElement & { __cd?: string }).__cd = cd;
         dcd.style.setProperty("--cd", cd);
       }
       const lead = { x: P.vx * 0.25, y: P.vy * 0.2 };
@@ -7848,7 +7855,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           c = document.createElement("canvas");
         c.width = w * 2;
         c.height = h;
-        const g = c.getContext("2d", { willReadFrequently: true });
+        const g = canvas2d(c, "a rig check", { willReadFrequently: true });
         g.scale(k, k);
         drawSprite(g, sp, s / 2, s, s, b.face, 0, 0);
         drawPlazaRig(
@@ -8045,7 +8052,8 @@ export function openPlaza(options: PlazaScreenOptions) {
       /** Sparkling from a rainbow box (profile id; tests). */
       sparkling: (id: number) => gifts.sparkling(id),
       /** The feed's lines, newest first (tests). */
-      feed: () => [...need("pz-feed").children].map((d) => d.textContent),
+      feed: () =>
+        Array.from(need("pz-feed").children).map((d) => d.textContent),
       /** Why the Plaza might not be moving on (tests' failure reports):
        * asleep, covered, how long since a snapshot, and you as drawn. */
       health: () => ({

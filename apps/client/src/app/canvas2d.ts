@@ -9,8 +9,12 @@
 export function canvas2d(
   canvas: HTMLCanvasElement,
   what: string,
+  /** Asked of getContext as they are (e.g. willReadFrequently). */
+  settings?: CanvasRenderingContext2DSettings,
 ): CanvasRenderingContext2D {
-  const g = canvas.getContext("2d");
+  const g = settings
+    ? canvas.getContext("2d", settings)
+    : canvas.getContext("2d");
   if (!g)
     throw new Error(
       `${what}: no 2D context for a ${canvas.width}x${canvas.height} canvas`,
