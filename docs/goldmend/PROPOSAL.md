@@ -477,6 +477,58 @@ three winged, Voltkit; Stage II next to III; front, side, back; a
 battle-size row) and [backs/shell-tucked.webp](backs/shell-tucked.webp)
 (the four shells with option 2).
 
+## Each champion's own parts: replace, keep or trim (audit, 14 Dec)
+
+The owner: "T cần m chú ý kĩ chi tiết của từng tướng để thiết kế được chuẩn
+xác và đẹp. Có thay bộ phận nào của tướng được thì thay vì skin này là skin
+đặc biệt." Where a champion's own part can become a Goldmend piece, it is
+replaced, not painted over (the Void Knights' `SkinArt.replaces`). Read from
+each champion's anatomy in `creature-design.ts` and its profile and back
+views in `creature-profile.ts`. Already true for all 18: the head-top piece
+and the neck piece (`flame`, `scarf`) are replaced by the Goldmend circlet
+and collar (`GOLDMEND_ART` `replaces`); the audit makes those
+per-champion.
+
+**Replace** = the part is removed and a Goldmend piece drawn in its place,
+in the part's own silhouette where the silhouette is the champion (a shell,
+four-lobed wings), from its own outlines: porcelain and gold, a gold rim,
+feather relief; Stage III grander. **Trim** = kept, with gold at its
+edges or tip. **Keep** = untouched (faces, eyes, the anatomy that is the
+champion).
+
+| Champion  | Head piece (`flame`)                              | Ears / horns                  | Back / own wings (`wings`)                                        | Tail                        | Arms / props                          | Why                                                                   |
+| --------- | ------------------------------------------------- | ----------------------------- | ----------------------------------------------------------------- | --------------------------- | ------------------------------------- | --------------------------------------------------------------------- |
+| Voltkit   | Goggles → gold-rimmed porcelain goggles           | Keep, gold inner glow         | Glider membranes → feathered membranes in their shape             | Bolt tip → gold bolt        | Keep                                  | A glider: the membranes are its "wings"; angel pair stays behind them |
+| Cindrake  | Three-tongue crest → gold flame-feather crest     | Curled horns: trim, gold tips | Ember wings → gold feathered drake wings in their shape           | Fire tip → white-gold flame | Bracer → gold bracer                  | Its own wings exist: replace them, no extra pair at II                |
+| Tidefin   | Bandana → porcelain bandana, gold shell knot      | Gill fronds: trim, gold edges | Bare: angel wings (draft 8)                                       | Fin tail: trim, gold spots  | Coral fin-blade → gold blade          | Fronds are its face; the blade is its prop                            |
+| Auralynx  | Forehead gem → Goldmend gem                       | Crystal tips → gold tips      | Shard ring → a ring of gold feathers (it spins: still layer kept) | Keep                        | Crystal gauntlets → porcelain         | The ring is its halo already; make it the feather halo                |
+| Lumoth    | Forelock: keep                                    | Antennae: trim, gold tips     | Moth wings → angelic feathered wings in its four-lobed silhouette | —                           | Keep                                  | The four lobes are Lumoth; feather them, keep the outline             |
+| Mystowl   | Horn tufts → gold feather tufts                   | —                             | Wing-cloak → a cloak of white-gold feathers                       | Keep                        | Keep                                  | The cloak is its wings (near wing over the body in profile)           |
+| Terradon  | Sprout → porcelain sprout (done)                  | —                             | Shell → a golden feathered shell in its own shape                 | Keep                        | Keep                                  | The shell is Terradon; no wings out of it                             |
+| Duskveil  | Hood: keep (it is the head), star stitch → gold   | —                             | Bare: angel wings (draft 8)                                       | Robe tail: trim, gold hem   | Lantern → gold lantern                | A ghost: keeps its fade (owner, 14 Dec)                               |
+| Coilemur  | Horseshoe clip → gold clip                        | Keep                          | Bare: angel wings                                                 | Copper bands → gold bands   | Coil bracers → gold coils             | Its signature is the banded tail                                      |
+| Glacelle  | Ice horns → gold horns                            | —                             | Wing-flaps → feathered flaps in their shape                       | —                           | Keep                                  | Its flaps are its wings; the heart keeps its glow                     |
+| Halcyra   | Swept crest → gold crest (beak kept, `data-keep`) | Visor: trim, gold ring        | Bare back; the wings are its arms                                 | Keep                        | Wing-arms → white-gold feathered arms | A bird: its arms are its wings, replaced, no extra pair at II         |
+| Sunbara   | Yuzu → gold yuzu with a porcelain leaf            | Keep                          | Bare: angel wings                                                 | —                           | Keep                                  | The towel already goes with the collar                                |
+| Astrabun  | Moon mark: keep                                   | Tall ears: trim, gold inner   | Bare: angel wings                                                 | Cotton tail: gold-dusted    | Mochi mallet → gold-and-ivory mallet  | The mallet is its prop                                                |
+| Wombolder | Keep                                              | Keep                          | Rump plate → a gold-and-ivory plate with feather relief           | —                           | Claws: keep                           | The plate is its block; no wings out of it                            |
+| Shadopus  | —                                                 | —                             | Bare: angel wings                                                 | Tentacles: trim, gold tips  | Tentacle arms: trim                   | The mantle's spots turn gold; the mask stays                          |
+| Pangrove  | Leaf cap → gold feather-scale cap                 | Keep                          | Leaf-scale mantle → gold feather-scales                           | Leaf tail → gold scales     | Claws: keep                           | The scales are Pangrove: all three become feather-scales              |
+| Mossloth  | Moss crown → gold and white blossoms              | Keep                          | Moss garden → a garden of gold and white blossoms and feathers    | —                           | Claws: keep                           | The garden is on its back and crown                                   |
+
+Growth stays: Stage II one set, Stage III two. A replaced back or wing is
+grander at Stage III, with a small second set only where the anatomy has
+room (high behind the shoulders, never by the feet).
+
+**How it is split** (too big for one pass): pass 1, the eight with a back
+or wings of their own (Terradon, Wombolder, Pangrove, Mossloth, Lumoth,
+Mystowl, Cindrake, Halcyra); pass 2, the other ten's parts (membranes,
+ring, flaps, tails, props); pass 3, a head piece designed for each
+champion in place of the shared circlet; pass 4, all 18 in every view and
+stage checked box by box, with the fit tests. Each pass is pushed with its
+sheets; the shell gilding and wing washing of the last commit are replaced
+by pass 1.
+
 ## Owner's answers so far
 
 - 12 Dec: **ownership option A approved.** Pace: first "about 10 days", then
