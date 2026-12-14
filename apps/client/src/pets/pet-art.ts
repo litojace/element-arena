@@ -709,36 +709,16 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
     back: [-1, 1].map((d) => beeWing(p, b.x + d * 15, b.y - 15, d)).join(""),
     front: beeStripes(p, "front"),
   }),
+  // Petals in its trim round a golden heart.
   "lotus-crown": (p, { head: h }) => {
-    // Petals in its trim round a golden heart; on a dark trim (a brown
-    // like Sunflower's) it opens as a sunflower instead: golden petals
-    // round a seeded disc in the trim, never brown petals.
-    const sun = luma(p.c.trim) < 0.4;
-    const tones = sun
-      ? [light(p.c.body, 0.25), mix(p.c.body, p.c.body2 ?? p.c.body, 0.5)]
-      : [p.c.trim, light(p.c.trim, 0.35)];
-    const petals = (sun ? [-3, -2, -1, 0, 1, 2, 3] : [-2, -1, 0, 1, 2])
+    const tones = [p.c.trim, light(p.c.trim, 0.35)];
+    const petals = [-2, -1, 0, 1, 2]
       .map((i) => {
-        const a = i * (sun ? 19 : 22);
+        const a = i * 22;
         return `<path d="M${h.x} ${h.y + 4} C ${h.x - 6} ${h.y - 4} ${h.x - 3} ${h.y - 12} ${h.x} ${h.y - 15} C ${h.x + 3} ${h.y - 12} ${h.x + 6} ${h.y - 4} ${h.x} ${h.y + 4} Z" fill="${tones[Math.abs(i) % 2]}" stroke="${p.line}" stroke-width="1.2" transform="rotate(${a} ${h.x} ${h.y + 4})"/>`;
       })
       .join("");
-    const heart = sun
-      ? `<circle cx="${h.x}" cy="${h.y + 1}" r="5.2" fill="${p.c.trim}" stroke="${p.line}" stroke-width="1"/>` +
-        [
-          [-2, -1.6],
-          [1, -2.4],
-          [2.6, 0],
-          [-0.4, 0.6],
-          [-2.8, 1.6],
-          [0.8, 2.8],
-        ]
-          .map(
-            ([dx, dy]) =>
-              `<circle cx="${n1(h.x + dx)}" cy="${n1(h.y + 1 + dy)}" r=".75" fill="${light(p.c.trim, 0.4)}"/>`,
-          )
-          .join("")
-      : `<circle cx="${h.x}" cy="${h.y + 1}" r="3.4" fill="#ffd84d" stroke="${p.line}" stroke-width="1"/>`;
+    const heart = `<circle cx="${h.x}" cy="${h.y + 1}" r="3.4" fill="#ffd84d" stroke="${p.line}" stroke-width="1"/>`;
     return { front: petals + heart };
   },
   // "Wears the forest": a cloak of leaves, its tips peeking out round its
@@ -968,11 +948,7 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
       `<path d="M50 38 L 50 33" stroke="${p.line}" stroke-width="1.4"/>` +
       `<circle cx="50" cy="28" r="9" fill="${p.c.trim}" opacity=".25"/>` +
       `<path d="M44 26 L 56 26 L 54 36 L 46 36 Z" fill="${url(p, "glass")}" stroke="${p.line}" stroke-width="1.3" stroke-linejoin="round"/>` +
-      // Moon Tide's lantern holds the moon that pulls its tide.
-      (p.skin.motif === "moon"
-        ? `<path d="M51.2 27.2 A 3.9 3.9 0 1 0 51.2 34.8 A 3 3 0 1 1 51.2 27.2 Z" fill="${p.c.trim}" stroke="${dark(p.c.trim, 0.3)}" stroke-width=".6"/>` +
-          star(53.4, 28.6, 0.9, "#fff")
-        : `<ellipse cx="50" cy="31" rx="2.6" ry="3.6" fill="${p.c.trim}"/>`) +
+      `<ellipse cx="50" cy="31" rx="2.6" ry="3.6" fill="${p.c.trim}"/>` +
       `<path d="M43 26 L 57 26 L 54 22 L 46 22 Z" fill="${dark(p.c.accent, 0.25)}" stroke="${p.line}" stroke-width="1.2"/>` +
       `<path d="M46 22 Q 50 16 54 22" fill="none" stroke="${p.line}" stroke-width="1.3"/>`
     }</g>`,
