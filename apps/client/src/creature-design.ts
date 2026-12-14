@@ -1301,8 +1301,9 @@ function dressLayers(
       layers[part] = layers[part]
         .replaceAll('fill="#b37a45"', `fill="${art.weapon.handle}"`)
         .replaceAll('fill="#d29a5c"', `fill="${art.weapon.head}"`);
-  if (art.pattern && !flat)
-    layPattern(layers, art.pattern, look, prefix, dir === "left" || dir === "right");
+  const side = dir === "left" || dir === "right";
+  if (art.pattern && !flat && !art.pattern.overCostume)
+    layPattern(layers, art.pattern, look, prefix, side);
   const stage = look.stage ?? 1;
   const extras = [
     ...(art.accessories ?? []),
@@ -1320,6 +1321,9 @@ function dressLayers(
       const g = `<g class="skin-accessory skin-${a}">${under ? svg.slice(UNDER.length) : svg}</g>`;
       layers[part] = under ? g + layers[part] : layers[part] + g;
     }
+  // Cracks in porcelain run over its clothes too (a Goldmend's).
+  if (art.pattern && !flat && art.pattern.overCostume)
+    layPattern(layers, art.pattern, look, prefix, side);
   if (art.mythic)
     for (const [own, svg] of awakeningSvg(art.mythic, stage, id, dir, p)) {
       const part = skinPieceLayer(id, own, own === "flame" ? "" : svg);

@@ -205,13 +205,21 @@ after [colour-pastel.webp](redesign/colour-pastel.webp), chose the pastel
 (14 Dec, about 4:00 AM PT: "chọn C nhạt màu PASTEL 70% THẤY OK ĐÓ"). Each
 champion's light and mid colours are lifted 70% toward white
 (`GLAZE_LIFT`), so its own tint still shows; its dark lines, accent and glow
-stay. Bold kintsugi lines run across its head, body and limbs: each a dark
-edge (`GLAZE.crackEdge`, 5.8) round a wide amber-gold line (`GLAZE.amber`,
-3.4) round a light core, so it reads on a pastel body at battle size. More
-cracks are mended at each stage (5, 8, 11; the earlier ones stay where they
-were), and at Stage III the gold glows softly (`skins/goldmend-cracks.ts`,
-`tests/unit/goldmend-cracks.test.ts`). Parts whose own concept gilds them
-(wings, shells, scales) take their gilding instead of cracks.
+stay. Bold kintsugi lines run across its head, body and limbs, over its
+clothes too: each a dark edge (`GLAZE.crackEdge`, 5.8) round a wide
+amber-gold line (`GLAZE.amber`, 3.4) round a light core, so it reads on a
+pastel body at battle size. Each crack wanders (3 to 5 uneven jags),
+tapers to a point at both ends, and about half branch once (lead's review,
+14 Dec: straight lines read as sticks). They are drawn on each part in the
+part's own drawing, from its edge across it (along an arm or a leg), and
+shared out over the parts seen from the front (`crackShare`): 5, 8 and 11
+at the stages, so the front shows the step up; the earlier ones stay where
+they were, and at Stage III the gold glows softly
+(`skins/goldmend-cracks.ts`, `tests/unit/goldmend-cracks.test.ts`). Parts
+whose own concept gilds or swaps them (wings, shells, scales, wing-arms)
+take that instead of cracks. On the head they run over the crown only;
+where a crown or a head piece sits there (Mossloth's blossoms at Stage I),
+it covers that one.
 
 **Never across the face** (lead, 14 Dec: a crack through Lumoth's eyes and
 across Terradon's cheek and mouth read as a scar). On the head the cracks
@@ -222,9 +230,9 @@ the jaw but never crosses the eyes, mouth or blush, in any view or stage.
 The cut is a mask, so the Stage III glow is cut with it.
 `tests/visual/goldmend-face-cracks.spec.ts` measures it in pixels for all
 18 Goldmends, front and both profiles, stages I to III (it failed on the
-earlier colour sheets' commit, 5ddaca1b0). A consequence: from the front
-the head keeps only the forehead's cracks; the body, limbs and the back
-carry the rest.
+earlier colour sheets' commit, 5ddaca1b0). From behind, the back pieces
+cover the cracks on the head and body under them
+(`tests/visual/goldmend-back-cracks.spec.ts`).
 
 ### Angelic parts for the champions without wings (owner, 14 Dec)
 

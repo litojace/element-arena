@@ -1,10 +1,13 @@
 import type { CreaturePart } from "../creature-design";
 import { PATTERN_PARTS, patternSvg, type SkinArt } from "../skins/skin-art";
 import { faceCut } from "./face";
+import { crackShare, partCracks } from "../skins/goldmend-cracks";
 
 /**
  * Art laid over a part, masked to the part's own shape (a skin's pattern, a
  * Goldmend's gilded shell): the mask covers the whole canvas a part can use.
+ * The mask's copy of the part carries no classes: they would style it, and
+ * a glowing piece's class would light it (animation/assets.ts lumeAssets).
  */
 export function overShape(
   shape: string,
@@ -12,8 +15,9 @@ export function overShape(
   svg: string,
   opacity: number,
 ) {
+  const bare = shape.replace(/\sclass="[^"]*"/g, "");
   return (
-    `<mask id="${id}" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="-40" y="-60" width="280" height="280"><g stroke="none">${shape}</g></mask>` +
+    `<mask id="${id}" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="-40" y="-60" width="280" height="280"><g stroke="none">${bare}</g></mask>` +
     `<g mask="url(#${id})" stroke="none" opacity="${opacity}">${svg}</g>`
   );
 }
@@ -32,23 +36,48 @@ export function layPattern(
   side: boolean,
 ) {
   const { kind, color, color2, opacity = 0.6, parts, avoidFace } = pattern;
-  const wallpaper = patternSvg(kind, color, color2, look.skin, look.stage ?? 1);
+  const stage = look.stage ?? 1;
   const covered =
-    parts?.includes("ears") && !parts.includes("earFar")
+    (parts?.includes("ears") && !parts.includes("earFar")
       ? [...parts, "earFar" as const]
-      : parts;
+      : parts) ?? PATTERN_PARTS;
+  // A Goldmend's cracks are drawn on each part, in its own units
+  // (skins/goldmend-cracks.ts); other patterns are one wallpaper for all.
+  const share =
+    kind === "kintsugi"
+      ? crackShare(
+          covered.filter((part) => layers[part]),
+          stage,
+        )
+      : null;
+  const wallpaper = share
+    ? ""
+    : patternSvg(kind, color, color2, look.skin, stage);
   const faceMask =
     avoidFace && layers.head
       ? faceCut(`${prefix}-m-face`, layers.eyes, side)
       : "";
-  for (const part of covered ?? PATTERN_PARTS)
-    if (layers[part])
-      layers[part] += overShape(
-        layers[part],
-        `${prefix}-m-${part}`,
-        part === "head" && faceMask
-          ? `${faceMask}<g mask="url(#${prefix}-m-face)">${wallpaper}</g>`
-          : wallpaper,
-        opacity,
-      );
+  for (const part of covered) {
+    if (!layers[part]) continue;
+    const art = share
+      ? partCracks(
+          layers[part],
+          part,
+          share.get(part) ?? 0,
+          look.skin,
+          color,
+          color2 ?? color,
+          stage,
+        )
+      : wallpaper;
+    if (!art) continue;
+    layers[part] += overShape(
+      layers[part],
+      `${prefix}-m-${part}`,
+      part === "head" && faceMask
+        ? `${faceMask}<g mask="url(#${prefix}-m-face)">${art}</g>`
+        : art,
+      opacity,
+    );
+  }
 }

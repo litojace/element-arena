@@ -14,7 +14,6 @@ import { BIRTHSTONE_ART } from "./birthstone-art";
 import { RAIN_ART } from "./rain-art";
 import { RACING_ART } from "./racing-art";
 import { GOLDMEND_ART } from "./goldmend-art";
-import { kintsugiCracks } from "./goldmend-cracks";
 import { pirateOutfit } from "./pirate-fashion";
 import { modernOutfit, type ModernTheme } from "./modern-fashion";
 import { vanguardOutfit } from "./vanguard-equipment";
@@ -142,6 +141,8 @@ export interface SkinArt {
     parts?: CreaturePart[];
     /** Kept off the face on the head: eyes, mouth and blush (art/face.ts). */
     avoidFace?: boolean;
+    /** Laid over the costume too, not under it (a Goldmend's cracks). */
+    overCostume?: boolean;
   };
   accessories?: Accessory[];
   /** Accessories that appear from an Awakening stage on (Mythicals). */
@@ -1165,9 +1166,8 @@ export function patternSvg(kind: PatternKind, color: string, color2 = color, see
       }
       break;
     case "kintsugi":
-      // Porcelain cracked and mended (the Goldmend Mythicals): bold gold
-      // lines, more at each Awakening stage (goldmend-cracks.ts).
-      out.push(kintsugiCracks(r, color, color2, stage));
+      // Porcelain cracked and mended (the Goldmend Mythicals): drawn on each
+      // part, not as one wallpaper (art/pattern-over.ts, goldmend-cracks.ts).
       break;
     case "circuit":
       // Circuit-board traces: right-angled runs ending in solder pads.

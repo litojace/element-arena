@@ -60,8 +60,10 @@ export const GOLDMEND_ART: Record<string, SkinArt> = Object.fromEntries(
           color2: "#fff2c4",
           opacity: 1,
           avoidFace: true,
-          // Not on wings, a shell or a back its concept gilds: there the gold
-          // rims and mended seams are its cracks (goldmend-concepts.ts).
+          overCostume: true,
+          // Not on wings, a shell or a back its concept gilds (there the gold
+          // rims and mended seams are its cracks), nor on a limb it swaps for
+          // a Goldmend piece from Stage II (goldmend-concepts.ts).
           parts: (
             [
               "head",
@@ -73,7 +75,11 @@ export const GOLDMEND_ART: Record<string, SkinArt> = Object.fromEntries(
               "legR",
               "wings",
             ] as const
-          ).filter((part) => !GOLDMEND_CONCEPTS[id]?.restyle?.[part]),
+          ).filter(
+            (part) =>
+              !GOLDMEND_CONCEPTS[id]?.restyle?.[part] &&
+              !GOLDMEND_CONCEPTS[id]?.swap?.[part],
+          ),
         },
         accessories: ["modern-goldmend"],
         // Its own head-top piece is re-made, or kept under a halo, by the
