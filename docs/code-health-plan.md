@@ -724,8 +724,42 @@ D1 to D9 move about 2,300 lines, and add perhaps 150 of imports and
 
 ### Status
 
-- **D1–D9:** not started (14 Dec).
-- **The bots-ready difference after a forfeit** (section 8, decision 2):
-  unified in its own small server PR, apart from D1–D9: bots are ready for
-  a rematch however the match ended, people are not (`enterFinished`,
-  `tests/unit/room-phases.test.ts`).
+- **D1–D9: done** (14 Dec). `main.ts` is 1,637 lines, from 3,710 at the start of this section. D1–D9 took out 2,065 of those lines; other PRs took out the rest. Its cap in `tests/unit/file-size-cap.test.ts` is 1,784, lowered by each step.
+
+  | Step | PR    | Merge     | Lines out |
+  | ---- | ----- | --------- | --------- |
+  | D1   | #1271 | `82885e6` | 119       |
+  | D2+3 | #1276 | `e460433` | 794       |
+  | D4   | #1293 | `04bcfc5` | 321       |
+  | D5   | #1298 | `1d39e02` | 155       |
+  | D6   | #1302 | `b7a645f` | 186       |
+  | D7   | #1309 | `a2f43c2` | 147       |
+  | D8   | #1310 | `04ad3db` | 208       |
+  | D9   | #1313 | `d19be12` | 135       |
+
+- **What `main.ts` holds now** (counted as in section 9):
+  - imports: 396 lines in 176 statements;
+  - the 17 `deps` objects that wire modules together: 278 lines;
+  - 8 small functions: 81 lines, each serving the wiring around it (`syncHomePresentation`, `cooldownScale`, `partyRulesNote`, `reportContext`, `openRanks`, `startupStage`, `measureHitGap`, `recoverSnapshotMeta`);
+  - one module `let`;
+  - 172 other statements: the objects made at load, the `socket.on` lines, the listeners and lifecycle hooks, the `bind…(deps)` calls, and the `type …Deps` exports.
+
+  That is boot and wiring, which is where section 10 said to stop. It ended 87 lines over the 1,550 that section 10 expected. Imports fell from 473 lines to 396.
+
+- **Where this stops, and why:**
+  - What is left runs at load, in an order that matters (the socket first, then the listeners whose order `scripts/lifecycle-probe` checks), or it is made once and read everywhere.
+  - Moving it into modules would run it at import time instead (a behaviour change, not a move). Or it would give each object a file of its own that does nothing but hold it, which scatters code without making anything easier to find.
+  - The 8 functions are short (81 lines together) and read `main.ts`'s own objects. Moving them would only add wiring.
+- **Left as an option (E1, not started):** 62 entries in 13 of the 17 `deps` objects hand modules what they could now import themselves:
+  - `toast`, `request`, `dialog`, `$` and `escape`, which have owners since D6;
+  - `accountsUI` (D1);
+  - `identityOf`, `teamOf` and the other helpers (D1).
+
+  Dropping them would shrink the wiring, but it changes the `deps` types and imports of every module those 13 objects are bound to: a wiring change across many files (FULL lane), not a move. Worth one PR when those modules are next touched. It isn't needed to call phase 2 done.
+
+- **The bots-ready difference after a forfeit** (section 8, decision 2): unified in its own small server PR (#1270), apart from D1–D9. Bots are ready for a rematch however the match ended; people are not (`enterFinished`, `tests/unit/room-phases.test.ts`).
+- **Found and fixed along the way**, each in its own PR:
+  - #1283: `progress-languages` time budget;
+  - #1292: `plaza-fishing` landing hold;
+  - #1305: `served-patches.test.ts`, which checks every visual spec's patch of a served client file, so a move that strands one fails in `verify`, not in a shard;
+  - #1311: `website.spec`'s no-timelines test waits for the reveal fades only.
