@@ -1,6 +1,5 @@
 import "./zod-jitless";
 import "./gpu-check";
-import { controlSidesRetry, type ControlSides } from "./raid-camera";
 import { BattleQualityGovernor } from "./battle-quality";
 import {
   BattlePerfMeter,
@@ -97,17 +96,12 @@ import {
   onWindowBlur,
 } from "./app/lifecycle";
 import {
-  badgeClear,
   countMatchError,
-  raidControlSides,
-  setBadgeClear,
-  setRaidControlBoxes,
-  setRaidControlSides,
   setUsingPad,
   practiceEx,
 } from "./battle/battle-state";
 import { arenaClock } from "./battle/scene-draw";
-import { bindArenaScene, scene, type PlateBox } from "./battle/arena-scene";
+import { bindArenaScene, scene } from "./battle/arena-scene";
 import {
   acceptParty,
   askToJoinParty,
@@ -129,7 +123,6 @@ import {
   arenaWait,
   battleLoadMarks,
   bindBattleRenderer,
-  fitRenderer,
   floorBake,
   renderScale,
   reportBattleLoad,
@@ -448,6 +441,22 @@ import {
 import { bindSpectator, renderPvpSpectator } from "./battle/spectator";
 import { bindMatchSync, syncCoach, syncHubInBattle } from "./battle/match-sync";
 import { HUD, comboWords, hudPhase, hudTitle } from "./battle/hud-words";
+import {
+  bindControlSides,
+  controlSidesNow,
+  desktopFill,
+  keepControlSides,
+  measureRaidControls,
+} from "./battle/control-sides";
+import {
+  BEARING_LIFT,
+  BEARING_RADIUS,
+  bearingSpot,
+  bindHudLayout,
+  nameplateFloor,
+  nameplateSize,
+  scheduleBattleLayout,
+} from "./battle/hud-layout";
 // On the game's old address: go to the new one, signed in (domain-move.ts).
 // This runs first, before anything reads the address (an invite's ?room=)
 // or the account loads, so the page leaves with all of it untouched.
@@ -818,73 +827,6 @@ const backgroundExit = watchBackgroundExit({
 // Keep a displaced tab paused across reloads. Only an explicit button press
 // may reclaim the game; token refresh/focus must not kick the other device.
 setReplacedAccount(sessionStorage.getItem("arena-session-replaced"));
-function measureRaidControls(): ControlSides {
-  const frame = $("game").parentElement!.getBoundingClientRect(),
-    dpr = renderScale();
-  const joystick = document.querySelector<HTMLElement>(".touch-pad .joystick");
-  const buttons = Array.from(
-    // The cluster's own buttons and its contextual slot (left of skill 1),
-    // where a boss's action pops up: your raider stands clear of both.
-    document.querySelectorAll<HTMLElement>(
-      ".touch-buttons > button, .touch-buttons > .touch-context",
-    ),
-  ).filter((b) => b.offsetWidth);
-  setRaidControlBoxes(
-    [...buttons, ...(joystick?.offsetWidth ? [joystick] : [])]
-      .map((e) => e.getBoundingClientRect())
-      .map((r) => ({
-        x0: (r.left - frame.left) * dpr,
-        y0: (r.top - frame.top) * dpr,
-        x1: (r.right - frame.left) * dpr,
-        y1: (r.bottom - frame.top) * dpr,
-      })),
-  );
-  return {
-    left: joystick?.offsetWidth
-      ? Math.max(0, joystick.getBoundingClientRect().right - frame.left) * dpr
-      : 0,
-    right: buttons.length
-      ? Math.max(
-          0,
-          frame.right -
-            Math.min(...buttons.map((b) => b.getBoundingClientRect().left)),
-        ) * dpr
-      : 0,
-  };
-}
-/** The controls' sides, measured once they are laid out: a measure taken
- * before they show (the first frames of a match) is not kept, or a court's
- * camera would leave your fighter under them all match; until then it is
- * taken again every quarter second, not every frame. */
-const retryControlSides = controlSidesRetry(measureRaidControls, (sides) =>
-  setRaidControlSides(sides),
-);
-/**
- * A court match on a computer, played (not watched): the court fills the
- * window above the skill row, and the camera follows your fighter as a
- * phone's does (owner, 5 Dec).
- */
-function desktopFill(onCourt: boolean) {
-  return onCourt && !touch.enabled && !(!myId && !!watching);
-}
-function controlSidesNow(): ControlSides {
-  return raidControlSides ?? retryControlSides(performance.now());
-}
-/**
- * Measure the controls where the battle is laid out (fitRenderer, a touch
- * layout), not in the next frame: a camera measuring them mid-frame forced
- * a layout of about 30 reads each time the battle was laid out again (CI's
- * slow renderer caught one in a fight). A measure taken before they show
- * (hidden, or a touch layout still to come) is not kept: the camera's
- * quarter-second retry takes them once they do. Without touch controls,
- * nothing is ever to come, so their none is kept.
- */
-function keepControlSides() {
-  const sides = measureRaidControls();
-  setRaidControlSides(
-    !touch.enabled || (sides.left > 0 && sides.right > 0) ? sides : undefined,
-  );
-}
 // The shared core lives in app/app-state.ts; your fighter starts as the
 // one this device last chose, set here, where it always was.
 setSelected(lastHomeFighter());
@@ -910,108 +852,6 @@ const escape = (s: string) =>
   );
 document.querySelector("#app")!.innerHTML =
   `<header class="topbar"><nav class="hub-scenes" id="hub-scenes" role="group" aria-label="${t("hub.scenes.aria")}" hidden></nav><a class="brand" href="#"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="element-crest" x2="0" y2="1"><stop stop-color="#fff1a3"/><stop offset="1" stop-color="#d9a340"/></linearGradient></defs><path fill="url(#element-crest)" fill-rule="evenodd" d="M32 2 42 21 62 32 43 43 32 62 21 43 2 32 21 21Zm0 14L16 32l16 16 16-16Z"/></svg></span> ELEMENT<span>ARENA</span></a><div class="top-links"><div id="account-nav" class="account-nav"></div><button type="button" class="quiet home-settings" id="home-settings" aria-label="${t("settings.title")}" title="${t("settings.title")}">${menuIcon("settings")}</button></div></header><main><section id="menu"></section><section id="battle" hidden>${stadiumCrowd()}<div id="practice-controls" class="practice-controls" hidden></div><div id="hud" class="hud"></div><div class="arena-stage"><div class="arena-frame"><div id="game"></div><div id="arena-overlay"></div><div id="spectate" class="spectate-banner" role="status" hidden></div><span class="map-label">ELEMENTAL COLISEUM <span>01 / CHAMPIONS COURT</span></span></div></div><div id="mobile-controls"></div><div id="abilities" class="ability-bar"></div><div class="battle-footer"><span id="control-hints"></span><span id="network">AUTHORITATIVE ONLINE MATCH</span><button class="quiet" id="battle-menu" aria-label="${t("match.menu.aria")}" title="${t("match.menu.title")}">${menuIcon("settings")}</button></div></section></main><div id="toast" role="status"></div><dialog id="dialog"></dialog>`;
-let battleLayoutFrame = 0;
-/** Layout writes from a resize callback must wait until the next frame (Safari). */
-function scheduleBattleLayout() {
-  if (battleLayoutFrame) return;
-  battleLayoutFrame = requestAnimationFrame(() => {
-    battleLayoutFrame = 0;
-    if ($("battle").hidden) return;
-    const raidHud = document.getElementById("raid-hud");
-    if (raidHud)
-      $("battle").style.setProperty(
-        "--desktop-raid-hud-height",
-        `${Math.ceil(raidHud.getBoundingClientRect().height)}px`,
-      );
-    const panel = $("hud").getBoundingClientRect();
-    const callout = document
-      .getElementById("phase-label")
-      ?.getBoundingClientRect();
-    const height = Math.ceil(
-      Math.max(panel.bottom, callout?.bottom ?? panel.bottom) - panel.top,
-    );
-    $("battle").style.setProperty("--match-hud-height", `${height + 8}px`);
-    // Where the PvP badge (and its note) covers the arena, in the arena's
-    // own pixels: nameplates stay below it.
-    const frame = $("game").parentElement?.getBoundingClientRect();
-    if ($("hud").classList.contains("hud-badge") && frame && panel.width) {
-      const note =
-        callout && callout.height > 0 && !$("phase-label").hidden
-          ? callout
-          : panel;
-      setBadgeClear({
-        left: Math.min(panel.left, note.left) - frame.left,
-        right: Math.max(panel.right, note.right) - frame.left,
-        bottom: Math.max(panel.bottom, note.bottom) - frame.top + 4,
-      });
-    } else setBadgeClear(null);
-    fitRenderer();
-  });
-}
-/** A nameplate's size, measured again only when its title changes (the
- * labels move every frame by transform alone). A hidden plate is never
- * measured: it reads as 0, is not cached, and each read forces a layout. */
-const nameplateSizes = new WeakMap<
-  HTMLElement,
-  { title: string; w: number; h: number }
->();
-function nameplateSize(label: HTMLElement, title: string) {
-  if (label.hidden) return { w: 0, h: 0 };
-  let size = nameplateSizes.get(label);
-  if (!size || size.title !== title) {
-    const w = label.offsetWidth,
-      h = label.offsetHeight;
-    if (!w || !h) return { w: 0, h: 0 };
-    size = { title, w, h };
-    nameplateSizes.set(label, size);
-  }
-  return size;
-}
-/** The off-screen arrow, BEARING_SIZE across and placed by its middle. */
-const BEARING_SIZE = 24;
-const overlapsPlate = (x: number, y: number, plate?: PlateBox) => {
-  const half = BEARING_SIZE / 2;
-  return (
-    !!plate &&
-    plate.w > 0 &&
-    x + half > plate.x - plate.w / 2 &&
-    x - half < plate.x + plate.w / 2 &&
-    y + half > plate.bottom - plate.h &&
-    y - half < plate.bottom
-  );
-};
-const underBadge = (x: number, y: number) => {
-  const half = BEARING_SIZE / 2;
-  return (
-    !!badgeClear &&
-    x + half > badgeClear.left &&
-    x - half < badgeClear.right &&
-    y - half < badgeClear.bottom
-  );
-};
-/** Where the arrow goes: its spot on the circle, kept out from under the
- * PvP badge (just below it) and off your own name (above the name, or
- * beside it when above would be under the badge). */
-function bearingSpot(x: number, y: number, plate?: PlateBox) {
-  const half = BEARING_SIZE / 2;
-  if (underBadge(x, y)) y = badgeClear!.bottom + half;
-  if (plate && overlapsPlate(x, y, plate)) {
-    const above = plate.bottom - plate.h - half - 3;
-    if (!underBadge(x, above)) y = above;
-    else x = plate.x + (x >= plate.x ? 1 : -1) * (plate.w / 2 + half + 3);
-  }
-  if (underBadge(x, y)) y = badgeClear!.bottom + half;
-  return { x, y };
-}
-/** How high a nameplate's bottom may go: 54 px, or below the badge for a
- * plate that would reach under it. */
-function nameplateFloor(label: HTMLElement, title: string, x: number) {
-  if (!badgeClear) return 54;
-  const { w, h } = nameplateSize(label, title);
-  return x + w / 2 > badgeClear.left && x - w / 2 < badgeClear.right
-    ? Math.max(54, badgeClear.bottom + h)
-    : 54;
-}
 const battleHudSize = new ResizeObserver(scheduleBattleLayout);
 
 battleHudSize.observe($("hud"));
@@ -1191,6 +1031,15 @@ const touch: TouchControls = new TouchControls(
     if (scene) scene.clearActions();
   },
 );
+/**
+ * What the battle HUD's layout and the raid's control sides (battle/) use
+ * of main.ts, handed over once, here: after the touch controls are made,
+ * and before anything lays the HUD out.
+ */
+const battleLayoutDeps = { $, touch };
+export type BattleLayoutDeps = typeof battleLayoutDeps;
+bindHudLayout(battleLayoutDeps);
+bindControlSides(battleLayoutDeps);
 /**
  * What the keyboard, mouse and controller code (input/controls.ts) uses of
  * main.ts, handed over once, here: after the last of it is made (touch,
@@ -1392,10 +1241,6 @@ function syncHomePresentation() {
   accountsUI?.syncAvatar();
   homeNavigation.refresh();
 }
-/** The off-screen arrow circles the fighter at this distance (CSS px),
- * around a point this far (world px) above the feet. */
-const BEARING_RADIUS = 46;
-const BEARING_LIFT = 32;
 setRoomMode(
   (() => {
     try {
