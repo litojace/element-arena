@@ -321,18 +321,20 @@ it("a champion stops collecting at what a Mythical needs", async () => {
 // Two Mythicals per champion (migration 20261212120000; Goldmend,
 // docs/goldmend/PROPOSAL.md): a champion collects while it has an active
 // Mythical you don't own, and either one unlocks with MYTHIC_SHARDS.need.
-const secondMythic = () =>
+const secondMythicOf = (champion: string) =>
   db.exec(
-    "reset role;insert into public.arena_shop_items(id,kind,champion,name,rarity,collection,price,active) values ('voltkit-second-test','champion','voltkit','Second','mythical','goldmend',8000,true) on conflict (id) do nothing",
+    `reset role;insert into public.arena_shop_items(id,kind,champion,name,rarity,collection,price,active) values ('${champion}-second-test','champion','${champion}','Second','mythical','goldmend',8000,true) on conflict (id) do nothing`,
   );
-const unlock = async (item: string) => {
+const unlockFor = async (item: string, champion: string, id = ana) => {
   await db.exec(
-    `reset role;insert into public.arena_mythic_shards(player_id,champion,shards) values ('${ana}','voltkit',${MYTHIC_SHARDS.need}) on conflict (player_id,champion) do update set shards = excluded.shards`,
+    `reset role;insert into public.arena_mythic_shards(player_id,champion,shards) values ('${id}','${champion}',${MYTHIC_SHARDS.need}) on conflict (player_id,champion) do update set shards = excluded.shards`,
   );
-  await as(ana);
+  await as(id);
   await db.query("select public.arena_buy_item($1)", [item]);
   await db.exec("reset role");
 };
+const secondMythic = () => secondMythicOf("voltkit");
+const unlock = (item: string) => unlockFor(item, "voltkit");
 
 it("keeps collecting after one Mythical while the champion has another you don't own", async () => {
   await secondMythic();
@@ -372,6 +374,79 @@ it("unlocks either Mythical first, each for what one needs, and stops collecting
   ]);
   await record(await raid([raider(ana)]));
   expect(await shards()).toBe(0);
+});
+
+// Twice Mythic (migration 20261214120000): owning both Mythicals of one
+// champion earns the title, once an account. arena_buy_item gives it.
+const CINDER_MYTHIC = "cindrake-sunforged";
+const twiceMythic = async (id = ana) => {
+  await db.exec("reset role");
+  return (
+    await db.query<{ n: number }>(
+      "select count(*)::int n from public.arena_player_titles p join public.arena_titles t on t.id = p.title_id where p.player_id = $1 and t.name = 'Twice Mythic'",
+      [id],
+    )
+  ).rows[0].n;
+};
+
+it("has the Twice Mythic title, Legendary", async () => {
+  const row = (
+    await db.query<{ tier: string; active: boolean }>(
+      "select tier, active from public.arena_titles where name = 'Twice Mythic'",
+    )
+  ).rows;
+  expect(row).toEqual([{ tier: "legendary", active: true }]);
+});
+
+it("owning both Mythicals of one champion earns Twice Mythic, once", async () => {
+  await secondMythicOf("voltkit");
+  await unlockFor(VOLT_MYTHIC, "voltkit");
+  expect(await twiceMythic()).toBe(0);
+  await unlockFor("voltkit-second-test", "voltkit");
+  expect(await twiceMythic()).toBe(1);
+  // A second champion's pair adds no second title.
+  await secondMythicOf("cindrake");
+  await unlockFor("cindrake-second-test", "cindrake");
+  await unlockFor(CINDER_MYTHIC, "cindrake");
+  expect(await twiceMythic()).toBe(1);
+  // The other player has none of it.
+  expect(await twiceMythic(bo)).toBe(0);
+});
+
+it("one Mythical, or one each of two champions, earns no title and pays as before", async () => {
+  await secondMythicOf("voltkit");
+  const before = (await economy()).balance;
+  await unlockFor(VOLT_MYTHIC, "voltkit");
+  await unlockFor(CINDER_MYTHIC, "cindrake");
+  expect(await twiceMythic()).toBe(0);
+  const e = await economy();
+  expect(e.owned).toEqual(expect.arrayContaining([VOLT_MYTHIC, CINDER_MYTHIC]));
+  expect(e.owned).not.toContain("voltkit-second-test");
+  expect(e.balance).toBe(before);
+  // A coin purchase gives no title either.
+  await db.exec(
+    `reset role;insert into public.arena_wallets(player_id,balance) values ('${ana}',100000) on conflict (player_id) do update set balance = 100000`,
+  );
+  await as(ana);
+  await db.query("select public.arena_buy_item($1)", ["voltkit-midnight"]);
+  expect(await twiceMythic()).toBe(0);
+});
+
+it("a tester unlocking both free gets the title too, on the record", async () => {
+  await db.exec(`reset role;insert into public.arena_admins values ('${bo}')`);
+  await secondMythicOf("voltkit");
+  for (const item of [VOLT_MYTHIC, "voltkit-second-test"]) {
+    await as(bo);
+    await db.query("select public.arena_buy_item($1)", [item]);
+  }
+  expect(await twiceMythic(bo)).toBe(1);
+  const audit = (
+    await db.query<{ n: number }>(
+      "select count(*)::int n from public.arena_admin_audit where actor_id = $1 and action = 'shop_test_purchase'",
+      [bo],
+    )
+  ).rows[0].n;
+  expect(audit).toBe(2);
 });
 
 it("a Mythical taken out of the Shop doesn't keep its champion collecting", async () => {
