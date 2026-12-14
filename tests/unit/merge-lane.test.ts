@@ -98,8 +98,19 @@ describe("mergeLane", () => {
     ["apps/client/src/fx-engine.ts", "battle"],
     ["apps/client/src/skill-fx-fire.ts", "battle"],
     ["apps/client/src/boss-prismell-rig.ts", "battle"],
-    // A pet in battle: drawn every frame beside its champion.
+    // A pet in battle: drawn every frame beside its champion, and what
+    // runs each frame with it: its rig, gait and roam, a Mythical's sprites
+    // (their moves among them) and any pets/*-battle.ts (#1290's
+    // mythic-fx-battle.ts drew in fights and took the fast lane).
     ["apps/client/src/pets/pet-follow.ts", "battle"],
+    ["apps/client/src/pets/pet-rig.ts", "battle"],
+    ["apps/client/src/pets/pet-gait.ts", "battle"],
+    ["apps/client/src/pets/pet-roam.ts", "battle"],
+    ["apps/client/src/pets/mythic-fx.ts", "battle"],
+    ["apps/client/src/pets/mythic-fx-battle.ts", "battle"],
+    ["apps/client/src/pets/mythic-signature.ts", "battle"],
+    ["apps/client/src/pets/mythic-entrance.ts", "battle"],
+    ["apps/client/src/pets/new-thing-battle.ts", "battle"],
     ["apps/client/src/networking/client.ts", "battle"],
     // Code moved out of main.ts keeps its lane (code-health plan, G1).
     ["apps/client/src/battle/arena-scene.ts", "battle"],
@@ -121,6 +132,18 @@ describe("mergeLane", () => {
     expect(r.reasons).toHaveLength(1);
     expect(r.reasons[0]).toContain(why);
     expect(r.reasons[0]).toContain(file);
+  });
+
+  it("a pet's art, painted once behind the loading screen, is not the battle's", () => {
+    // (Its per-frame code is: above. The fight draws its art as pictures,
+    // painted before it starts: match-nothing-loads.spec.ts checks that.)
+    for (const file of [
+      "apps/client/src/pets/pet-art.ts",
+      "apps/client/src/pets/pet-bodies.ts",
+      "apps/client/src/pets/legend/moon-staff.ts",
+      "apps/client/src/pets/lobby-pet-rig.ts",
+    ])
+      expect(mergeLane([file]).lane, file).toBe("FAST");
   });
 
   it("names every reason, each once", () => {
