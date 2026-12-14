@@ -1062,14 +1062,16 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
         })
         .join("") +
       `<path d="M${h.x - 11} ${h.y + 3.4} Q ${h.x} ${h.y + 1} ${h.x + 11} ${h.y + 3.4} L ${h.x + 10.4} ${h.y + 6.6} Q ${h.x} ${h.y + 4.2} ${h.x - 10.4} ${h.y + 6.6} Z" fill="${p.c.trim}" stroke="${p.line}" stroke-width="1"/>` +
-      gem(h.x, h.y + 4.2, 1.8, p.c.body2 ?? light(p.c.trim, 0.3), p.line) +
-      star(
-        h.x,
-        h.y - 11.2,
-        2.2,
-        "#fff",
-        ` stroke="${p.line}" stroke-width=".5"`,
-      ),
+      gem(h.x, h.y + 4.2, 1.8, p.c.body2 ?? light(p.c.trim, 0.3), p.line),
+    // The star over its middle point is its ornament: the rig twinkles it
+    // (pet-rig.ts, "twinkle").
+    top: star(
+      h.x,
+      h.y - 11.2,
+      2.2,
+      "#fff",
+      ` stroke="${p.line}" stroke-width=".5"`,
+    ),
   }),
 };
 
@@ -2148,7 +2150,9 @@ export function petLayers(
       ];
   }
   let back = scaled(drawn.back),
-    front = scaled(drawn.front);
+    front = scaled(drawn.front),
+    // From behind, a Shellkin's ornament on its head is hidden with it.
+    hideTop = false;
   if (
     skin.species === "shellkin" &&
     (view === "back" || view === "back3q") &&
@@ -2158,8 +2162,9 @@ export function petLayers(
     // there, but for the top of a tall hat; a collar doesn't show at all.
     const kind = ACC_KIND[acc];
     if (kind === "head") {
-      back = (back ?? "") + (front ?? "");
+      back = (back ?? "") + (front ?? "") + (scaled(drawn.top) ?? "");
       front = undefined;
+      hideTop = true;
     } else if (kind === "neck") back = front = undefined;
     // Straight from behind, a hat that only just clears the shell would
     // show as a stray sliver over its rim: it stays hidden.
@@ -2190,7 +2195,7 @@ export function petLayers(
     if (i === collarAt) layers.push(["accFront", front!]);
   });
   if (front && collarAt < 0) layers.push(["accFront", front]);
-  const ornament = scaled(drawn.top);
+  const ornament = hideTop ? undefined : scaled(drawn.top);
   if (ornament) layers.push(["accTop", ornament]);
   // A Mythical's own parts (pet-mythic-forms.ts), on the layers they grow from.
   const formed = skin.mythic

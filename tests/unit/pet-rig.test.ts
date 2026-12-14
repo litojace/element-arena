@@ -271,25 +271,24 @@ describe("what it wears", () => {
       "";
     const count = (svg: string, bit: string) => svg.split(bit).length - 1;
     for (const view of PET_VIEWS) {
-      // World Seed: "stars grow on its leaves" (two on each leaf).
+      // World Seed: "stars grow on its leaves": its canopy (its Mythical
+      // form, docs/pets/mythic.md) has stars on its leaves and star fruit.
       const seed = skin("pet-sproutling-worldseed");
-      expect(seed.motif).toBe("stars");
+      expect(seed.mythic?.form).toBe("world-canopy");
       expect(
         count(part(seed.id, view, "top"), `fill="${seed.colors.trim}"`),
         view,
-      ).toBe(4);
+      ).toBe(2);
       expect(count(part("pet-sproutling-fairy", view, "top"), "<polygon")).toBe(
         0,
       );
-      // Void Howler: "howls at a moon from another sky", behind its quills.
-      expect(skin("pet-quillpup-voidhowler").motif).toBe("voidmoon");
-      const quills = part("pet-quillpup-voidhowler", view, "quills");
-      expect(quills.indexOf(" A 11 11 "), view).toBeGreaterThan(-1);
-      // Drawn before its quills, so they cover its edge.
-      expect(quills.indexOf(" A 11 11 "), view).toBeLessThan(
-        // The quills' 1.6 line, at the game's 0.8 line weight (art-outline.ts).
-        quills.indexOf('stroke-width="1.28" stroke-linejoin="round"'),
-      );
+      // Void Howler: "howls at a moon from another sky": its moon floats
+      // over its head, clear of its quills, as its ornament (accTop).
+      expect(skin("pet-quillpup-voidhowler").mythic?.form).toBe("void-mane");
+      expect(
+        part("pet-quillpup-voidhowler", view, "accTop").indexOf(" A 11 11 "),
+        view,
+      ).toBeGreaterThan(-1);
       expect(part("pet-quillpup-dragonling", view, "quills")).not.toContain(
         " A 11 11 ",
       );
