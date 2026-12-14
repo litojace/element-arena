@@ -68,9 +68,9 @@ describe("Goldmend wings grow from the back", () => {
     }
   });
 
-  // Stage II's wings are a fledgling's, Stage III's grown (owner, 14 Dec:
-  // "stage2 ... cánh non. Còn stage3 là cánh trưởng thành").
-  it("give Stage II small fledgling wings and Stage III the grown ones", () => {
+  // Stage II's wings are young, Stage III's grown (owner, 14 Dec: "stage2 ...
+  // cánh non"), but Stage II's not too small ("Stage2 cánh đừng làm nhỏ quá").
+  it("give Stage II young wings, a little smaller than Stage III's", () => {
     const reach = (
       k: ReturnType<typeof kitFor>,
       stage: number,
@@ -86,22 +86,30 @@ describe("Goldmend wings grow from the back", () => {
         const k = kitFor(id, dir);
         for (const style of WING_STYLE_IDS.filter(
           (st) => WING_STYLES[st].youngAtII,
-        ))
-          expect(reach(k, 2, style), `${style} ${id} ${dir}`).toBeLessThan(
-            reach(k, 3, style) * 0.85,
-          );
+        )) {
+          const young = reach(k, 2, style),
+            grown = reach(k, 3, style);
+          const where = `${style} ${id} ${dir}: ${young.toFixed(1)} of ${grown.toFixed(1)}`;
+          expect(young, `${where}, smaller`).toBeLessThan(grown * 0.97);
+          // The chosen style's young pair still reads at battle size.
+          if (style === "AF")
+            expect(young, `${where}, not too small`).toBeGreaterThan(
+              grown * 0.75,
+            );
+        }
       }
   });
 
   // The owner's pick (14 Dec: "Kết hợp C và double ... stage2 sẽ có 1 cánh và
-  // stage3 sẽ có 2 cánh"): Seraph, one pair at Stage II, two at Stage III.
+  // stage3 sẽ có 2 cánh"; then A's feathers): one pair at Stage II, two at
+  // Stage III.
   it("give the chosen style one pair at Stage II and two at Stage III", () => {
     const visible = (
       id: CharacterId,
       dir: (typeof VIEWS)[number],
       stage: number,
     ) =>
-      wingLayout(kitFor(id, dir), stage, WING_STYLES.CF).filter(
+      wingLayout(kitFor(id, dir), stage, WING_STYLES.AF).filter(
         (pl) => pl.which !== "far",
       ).length;
     for (const id of FIGHTER_IDS)

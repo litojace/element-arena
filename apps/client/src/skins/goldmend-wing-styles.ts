@@ -9,7 +9,8 @@ import type { Pose } from "./goldmend-wings";
  * the back below the head, has a fledgling Stage II and a grown Stage III,
  * and passes the same fit test (tests/unit/goldmend-wing-fit.test.ts).
  */
-export type WingStyleId = "A" | "B" | "C" | "D" | "E" | "F" | "CF" | "CF-grown";
+export type WingStyleId =
+  "A" | "B" | "C" | "D" | "E" | "F" | "CF" | "CF-grown" | "AF" | "AF-grown";
 
 /** How one feather is cut: the classic soft point, a round puff, a long blade. */
 export type FeatherCut = "classic" | "round" | "long";
@@ -40,7 +41,7 @@ export interface WingStyle {
 const same = (p: Pose) => p;
 
 /** The six styles first drawn for the owner. */
-type BaseStyleId = Exclude<WingStyleId, "CF" | "CF-grown">;
+type BaseStyleId = Exclude<WingStyleId, "CF" | "CF-grown" | "AF" | "AF-grown">;
 const BASE_STYLES: Record<BaseStyleId, WingStyle> = {
   // A: the layered white feathers of the drafts so far.
   A: {
@@ -165,9 +166,28 @@ const CF: WingStyle = {
   name: "Seraph, double at III",
   pairsAt: (stage) => (stage >= 3 ? 2 : 1),
 };
+// The owner on draft 7 (14 Dec: "Chuyển cánh từ seraph qua A đi ... Stage2
+// cánh đừng làm nhỏ quá"): A's layered white feathers with the same pairs,
+// one at Stage II (a young pair that still reads at battle size), two at
+// Stage III.
+const AF: WingStyle = {
+  ...BASE_STYLES.A,
+  id: "AF",
+  name: "Layered white, double at III",
+  pairsAt: (stage) => (stage >= 3 ? 2 : 1),
+};
 export const WING_STYLES: Record<WingStyleId, WingStyle> = {
   ...BASE_STYLES,
   CF,
+  AF,
+  // Stage II as the grown single A pair, to show how little the young pair
+  // differs.
+  "AF-grown": {
+    ...AF,
+    id: "AF-grown",
+    name: "Layered white, grown single pair at II",
+    youngAtII: false,
+  },
   // To confirm "1 cánh" at Stage II: the grown single Seraph pair there.
   "CF-grown": {
     ...CF,
@@ -179,8 +199,8 @@ export const WING_STYLES: Record<WingStyleId, WingStyle> = {
 
 export const WING_STYLE_IDS = Object.keys(WING_STYLES) as WingStyleId[];
 
-/** The style every Goldmend draws: the owner's pick (14 Dec). */
-let selected: WingStyleId = "CF";
+/** The style every Goldmend draws: the owner's pick (14 Dec, draft 8). */
+let selected: WingStyleId = "AF";
 /** The style the wings draw in. */
 export const wingStyle = (): WingStyle => WING_STYLES[selected];
 /**

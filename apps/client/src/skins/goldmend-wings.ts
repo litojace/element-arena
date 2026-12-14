@@ -56,21 +56,21 @@ export interface Pose {
 }
 
 /**
- * Stage II's wings are a fledgling's (owner, 14 Dec: "stage2 ... dạng cánh
- * nhỏ lại kiểu cánh non. Còn stage3 là cánh trưởng thành"): about 60% of the
- * mature wing's size, the tip curled down a little, fewer, shorter, rounder
- * feathers in soft down, relative to the style's own. Stage III keeps the
- * mature pose.
+ * Stage II's wings are young (owner, 14 Dec: "stage2 ... cánh non"; then on
+ * draft 7: "Stage2 cánh đừng làm nhỏ quá"): about 85% of the grown wing's
+ * reach, so they still read at battle size, with a slightly softer look:
+ * the tip a little lower, a few fewer, rounder feathers in soft down,
+ * relative to the style's own. Stage III keeps the grown pose.
  */
 export function fledgling(p: Pose): Pose {
   return {
     ...p,
-    span: p.span * 0.6,
-    arch: [p.arch[0], p.arch[1] * 0.85],
-    tip: [p.tip[0] * 0.95, p.tip[1] * 0.7],
-    primaries: Math.max(5, Math.round(p.primaries * 0.64)),
-    featherLen: p.featherLen * 0.75,
-    featherWidth: Math.min(0.48, p.featherWidth * 1.5),
+    span: p.span * 0.86,
+    arch: [p.arch[0], p.arch[1] * 0.95],
+    tip: [p.tip[0], p.tip[1] * 0.88],
+    primaries: Math.max(5, Math.round(p.primaries * 0.82)),
+    featherLen: p.featherLen * 0.92,
+    featherWidth: Math.min(0.48, p.featherWidth * 1.25),
     downy: true,
   };
 }

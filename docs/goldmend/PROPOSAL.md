@@ -1,6 +1,6 @@
 # Goldmend: the second Mythical set (proposal, 12 Dec 2026)
 
-> **Tóm tắt cho chủ game (bản 7).** Bộ Mythical thứ hai tên **Goldmend**:
+> **Tóm tắt cho chủ game (bản 8).** Bộ Mythical thứ hai tên **Goldmend**:
 > thiên thần bằng sứ. Mỗi tướng khoác giáp **sứ trắng nứt rồi hàn lại bằng
 > vàng**, tướng **giữ màu riêng** dưới lớp men, ánh sáng nguyên tố toả ra qua
 > từng vết nứt. Theo chủ game: **giai đoạn 1 không cánh** (giáp, vành vàng
@@ -22,13 +22,18 @@
 > lựa chọn của chủ game: kiểu **Seraph (C)**, **giai đoạn 2 một đôi cánh**
 > (cánh non), **giai đoạn 3 hai đôi** (đôi trên chính, đôi dưới nhỏ vươn ra
 > dưới) ([draft7/draft7.webp](draft7/draft7.webp)); cần xác nhận giai đoạn 2
-> cánh non hay một đôi cánh lớn ([draft7/stage2-confirm.webp](draft7/stage2-confirm.webp)). Đủ **18
+> cánh non hay một đôi cánh lớn ([draft7/stage2-confirm.webp](draft7/stage2-confirm.webp)).
+> **Bản 8 (14/12)**: đổi lông cánh về **kiểu A (lông trắng xếp lớp)**, giữ
+> một đôi ở giai đoạn 2 và hai đôi ở giai đoạn 3; cánh giai đoạn 2 **không
+> nhỏ nữa** (khoảng 85% cánh trưởng thành, vẫn hơi mềm hơn)
+> ([draft8/draft8.webp](draft8/draft8.webp),
+> [draft8/stage2-vs-grown.webp](draft8/stage2-vs-grown.webp)). Đủ **18
 > tướng**, làm theo 3 đợt. Sở hữu: cùng Void Shards, chọn mở bộ nào trước
 > (đã duyệt); nhịp 30 ngày đã lên game (PR #1214). Hình:
 > [first-pass.webp](first-pass.webp) (3 tướng, 3 giai đoạn, trước/nghiêng/sau,
 > vẽ bằng chính rig của game).
 
-![Draft 7: Voltkit, Terradon and Duskveil, Stages I to III, front, side and back, drawn by the game's rig](first-pass.webp)
+![Draft 8: Voltkit, Terradon and Duskveil, Stages I to III, front, side and back, drawn by the game's rig](first-pass.webp)
 
 ## 1. The theme
 
@@ -429,6 +434,20 @@ Stage II next to III; front, side, back; a battle-size row) and
 [draft7/stage2-confirm.webp](draft7/stage2-confirm.webp) (Stage II as a
 fledgling or as the grown single pair).
 
+**Draft 8 (14 Dec): A's feathers, and Stage II not too small.** The owner on
+draft 7: "Chuyển cánh từ seraph qua A đi. Rồi làm lại t xem. Stage2 cánh
+đừng làm nhỏ quá". Style `AF` is now the default: A's layered white
+feathers with draft 7's pairs (one at Stage II, two at Stage III, the lower
+pair smaller and flatter). Stage II's young pair is now about 85% of the
+grown reach (`fledgling`), with a slightly softer look (the tip a little
+lower, a few fewer, rounder feathers); the fit test checks it stays
+between 75% and 97% of Stage III's. Pictures:
+[draft8/draft8.webp](draft8/draft8.webp) (Voltkit, Duskveil, Shadopus;
+Stage II next to III; front, side, back; a battle-size row),
+[draft8/stage2-vs-grown.webp](draft8/stage2-vs-grown.webp) (the young pair
+next to a grown single A pair), [wings-all.webp](wings-all.webp) (all 18 at
+Stage III).
+
 ## Owner's answers so far
 
 - 12 Dec: **ownership option A approved.** Pace: first "about 10 days", then
@@ -458,13 +477,15 @@ fledgling or as the grown single pair).
   changes. Closed.
 - 14 Dec, the wing style: "Kết hợp C và double ... stage2 sẽ có 1 cánh và
   stage3 sẽ có 2 cánh." Draft 7: Seraph, one pair at Stage II, two at III.
+- 14 Dec, on draft 7: "Chuyển cánh từ seraph qua A đi. Rồi làm lại t xem.
+  Stage2 cánh đừng làm nhỏ quá." Draft 8: A's feathers, Stage II's pair
+  about 85% of grown.
 
 ## Needs the owner
 
-1. **Stage II's one pair:** a fledgling's (proposed) or the grown single
-   Seraph pair? ([draft7/stage2-confirm.webp](draft7/stage2-confirm.webp))
-2. **Draft 7's look**, then go for the build. Earlier notes still in it: fledgling wings at Stage II and grown wings at
-   Stage III, both growing from the back below the head in every view (all
-   18 champions), the wing out of the back behind the
-   shoulder in profile, the narrower spread, and the halo and stages as in
-   4c. Go, or adjust?
+1. **Draft 8's look**, then go for the build: A's layered white feathers;
+   Stage II one young pair about 85% of the grown size, Stage III two
+   pairs (the lower smaller and flatter); both growing from the back below
+   the head in every view (all 18 champions), the wing out of the back
+   behind the shoulder in profile, the narrower spread, and the halo and
+   stages as in 4c. Go, or adjust?
