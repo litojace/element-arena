@@ -4,8 +4,8 @@
  * prototype adds the Ultimate button next to Entrance and Victory, as a
  * Mythical has. At 667×375, 844×390 and 852×393 with the Dynamic Island,
  * in English, Spanish and Vietnamese: screenshots, the shared layout
- * rules, marks whole, and the three buttons one size, at least 44 px, on
- * one row, their labels whole.
+ * rules, marks whole, and the three buttons one size in one column, at
+ * the phone design's 40 px with a 48 px pitch.
  *
  *   OUT=/tmp/fx npx playwright test --config scripts/legendary-fx/playwright.config.ts scripts/legendary-fx/shop-shots.spec.ts
  */
@@ -13,7 +13,7 @@ import { expect, test } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { openLobby, settle, skipTour } from "../../tests/visual/helpers";
-import { shopServer } from "../../tests/visual/shop-server";
+import { exposeAccount, shopServer } from "../../tests/visual/shop-server";
 import {
   ISLAND,
   layoutProblems,
@@ -43,6 +43,7 @@ for (const lang of ["en", "es", "vi"])
       });
       try {
         const page = await context.newPage();
+        await exposeAccount(page);
         await shopServer(page, { balance: 9000, cost: 500 });
         await skipTour(page);
         await page.addInitScript((id) => {
@@ -75,6 +76,7 @@ for (const lang of ["en", "es", "vi"])
                 w: Math.round(r.width),
                 h: Math.round(r.height),
                 top: Math.round(r.top),
+                left: Math.round(r.left),
                 cut: words.scrollWidth > words.clientWidth + 1,
                 label: (b.textContent ?? "").trim(),
               };
@@ -87,23 +89,24 @@ for (const lang of ["en", "es", "vi"])
           "victory",
           "ultimate",
         ]);
+        // On a phone they are round icon buttons in a column at the stage's
+        // right edge, 40 px with 8 px between them and 8 px from the edge,
+        // so each still catches a 44 px finger (fitting-room.css, .fit-plays);
+        // the label is for screen readers. The Ultimate button must match.
         for (const b of buttons) {
+          expect.soft(b.w, `${name} ${b.play} width`).toBe(buttons[0].w);
+          expect.soft(b.h, `${name} ${b.play} height`).toBe(buttons[0].h);
           expect
-            .soft(b.h, `${name} ${b.play} height`)
-            .toBeGreaterThanOrEqual(44);
-          expect
-            .soft(b.w, `${name} ${b.play} width`)
-            .toBeGreaterThanOrEqual(44);
-          expect.soft(b.cut, `${name} ${b.play} label whole`).toBe(false);
+            .soft(b.h, `${name} ${b.play} at least 40`)
+            .toBeGreaterThanOrEqual(40);
         }
+        const tops = buttons.map((b) => b.top);
+        for (let i = 1; i < tops.length; i++)
+          expect
+            .soft(tops[i] - tops[i - 1], `${name} pitch`)
+            .toBeGreaterThanOrEqual(44);
         expect
-          .soft(
-            new Set(buttons.map((b) => `${b.w}x${b.h}`)).size,
-            `${name} one size`,
-          )
-          .toBe(1);
-        expect
-          .soft(new Set(buttons.map((b) => b.top)).size, `${name} one row`)
+          .soft(new Set(buttons.map((b) => b.left)).size, `${name} one column`)
           .toBe(1);
         expect
           .soft(

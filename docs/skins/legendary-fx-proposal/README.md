@@ -140,30 +140,30 @@ comes from one table by collection (`LEGEND_TOUCH` in
 particles and plain sparks, section 6) was too faint to sell a 5,500-coin
 skin; pass 2 is sized for a 667×375 phone.
 
-| #   | Piece                                    | What it does                                                                                                                                                                                         | Low / Reduce motion                         |
-| --- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| A   | Cast: themed pieces                      | Skills 1–3 throw an arc of the collection's own pieces out of the caster toward its aim, through the effects engine (`fx.burst`, kind `token`), about 10 world px each, out in about 300 ms, gone by 0.8 s | 3 pieces on Low; none with Reduce motion   |
-| B   | Hit: themed pieces                       | Its hits throw 5 of the same pieces where they land                                                                                                                                                   | None on Low or with Reduce motion (`fx.lavish`) |
-| C   | A rim that reads                         | An ink edge under the gold rim, the rim a little thicker, the collection marks 3.4 instead of 2.6 (unchanged from pass 1)                                                                            | Compact: ink and rim, no pool               |
-| D   | Ultimate in the Shop                     | The fitting room's Ultimate button for Legendaries too, so a buyer sees the champion's motif                                                                                                         | As the Mythical's button                     |
-| E   | Living prop (one of two built)           | An idle loop over the costume's own prop at the rig's live joint: the Đèn Ông Sao lantern's candle flickers. The Moonsail Bosun's flag was tried and left out (below)                                 | Off on Low (no ambient budget)              |
-| F   | Motif after the flash                    | On an ultimate the champion's own motif comes out 350 ms later, once the ultimate moment's flash (180–220 ms) and the caster's burst have passed                                                     | As before                                   |
+| #   | Piece                          | What it does                                                                                                                                                                                               | Low / Reduce motion                             |
+| --- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| A   | Cast: themed pieces            | Skills 1–3 throw an arc of the collection's own pieces out of the caster toward its aim, through the effects engine (`fx.burst`, kind `token`), about 10 world px each, out in about 300 ms, gone by 0.8 s | 3 pieces on Low; none with Reduce motion        |
+| B   | Hit: themed pieces             | Its hits throw 5 of the same pieces where they land                                                                                                                                                        | None on Low or with Reduce motion (`fx.lavish`) |
+| C   | A rim that reads               | An ink edge under the gold rim, the rim a little thicker, the collection marks 3.4 instead of 2.6 (unchanged from pass 1)                                                                                  | Compact: ink and rim, no pool                   |
+| D   | Ultimate in the Shop           | The fitting room's Ultimate button for Legendaries too, so a buyer sees the champion's motif                                                                                                               | As the Mythical's button                        |
+| E   | Living prop (one of two built) | An idle loop over the costume's own prop at the rig's live joint: the Đèn Ông Sao lantern's candle flickers. The Moonsail Bosun's flag was tried and left out (below)                                      | Off on Low (no ambient budget)                  |
+| F   | Motif after the flash          | On an ultimate the champion's own motif comes out 350 ms later, once the ultimate moment's flash (180–220 ms) and the caster's burst have passed                                                           | As before                                       |
 
 The pieces (`battle/fx-tokens.ts`), drawn as Graphics geometry on the engine's
 normal-blend layer, with a thin ink edge so a light piece reads on a light
 court; flat pieces tumble (their width follows the spin):
 
-| Collection      | Piece                       | Colours                      |
-| --------------- | --------------------------- | ---------------------------- |
-| Nova Vanguard   | hex plates of armour light  | the skin's skill colour, white |
-| Sky Pirates     | doubloons                   | gold                         |
-| Hồn Việt        | mai and đào blossoms        | yellow and pink              |
-| Stars & Stripes | stars                       | red, blue, white             |
-| Sun Dynasty     | sand glints                 | gold and lapis               |
-| Wa no Kokoro    | sakura petals               | pink and pale pink           |
-| Arirang         | obang ribbons               | blue, red, yellow, white     |
-| Hua Yun         | firecracker paper           | red and gold                 |
-| Alma Mexicana   | papel picado                | pink, marigold, teal, violet |
+| Collection      | Piece                      | Colours                        |
+| --------------- | -------------------------- | ------------------------------ |
+| Nova Vanguard   | hex plates of armour light | the skin's skill colour, white |
+| Sky Pirates     | doubloons                  | gold                           |
+| Hồn Việt        | mai and đào blossoms       | yellow and pink                |
+| Stars & Stripes | stars                      | red, blue, white               |
+| Sun Dynasty     | sand glints                | gold and lapis                 |
+| Wa no Kokoro    | sakura petals              | pink and pale pink             |
+| Arirang         | obang ribbons              | blue, red, yellow, white       |
+| Hua Yun         | firecracker paper          | red and gold                   |
+| Alma Mexicana   | papel picado               | pink, marigold, teal, violet   |
 
 **Graphics or a baked atlas?** LEAD asked for an atlas drawn once behind
 the loading screen, or Graphics if it measures no worse than main. The
@@ -246,11 +246,11 @@ casting its four skills and ultimate at High, without a skin and in its
 Hồn Việt Legendary (`EFFECT_BUDGET_SKIN=hon-viet`, added to the spec), on
 the branch:
 
-| | Glow cover (max) | Smoke cover (max) | Particles (max) |
-| --- | --- | --- | --- |
-| Limit | 0.6 | 1.0 | 450 |
-| No skin | 0.41 | 0.47 | 300 (Pyranda) |
-| Hồn Việt | 0.46 | 0.50 | 326 (Pyranda) |
+|          | Glow cover (max) | Smoke cover (max) | Particles (max) |
+| -------- | ---------------- | ----------------- | --------------- |
+| Limit    | 0.6              | 1.0               | 450             |
+| No skin  | 0.41             | 0.47              | 300 (Pyranda)   |
+| Hồn Việt | 0.46             | 0.50              | 326 (Pyranda)   |
 
 Particles rose by up to 26 per champion's heaviest frame (Pyranda 300 →
 326, Lumoth 70 → 92), well under 450. The tokens draw no glow or smoke:
@@ -289,6 +289,115 @@ Not checked:
   its six languages (it is the Mythical's existing button and label).
 - The Lobby (not filmed; it draws the fitting room's idle preview).
 
+## 4b. Pass 3: LEAD's review of pass 2
+
+LEAD approved the direction (themed tokens, 7/3/0 by level and Reduce
+motion, the motif after the flash, the Ultimate button, the lantern,
+leaving the Bosun's flag out) and asked for five things. Clips:
+`clips/pass3/` (`after-844`, `after-667`, `zoom3x`, `neon-rooftop`,
+`frostbite-lake`); the "before" clips stay in `clips/pass2/before-*`
+(main, f5cee3c). Pass 2's "after" clips were removed (git history has
+them): pass 3 replaces them.
+
+**1. Scene update p95.** The +1 ms of pass 2 came from 6 s samples (56
+frames). Measured again with `PERF_SECONDS=20` (about 180 frames), alone,
+main against the branch, two runs each, pvp4, High, four fighters in their
+Hồn Việt Legendaries:
+
+| Run                                            | Scene update mean / p95 (ms) | Frame step mean / p95 (ms) |
+| ---------------------------------------------- | ---------------------------- | -------------------------- |
+| main 1 / 2                                     | 2.92 / 4.6 · 2.61 / 4.3      | 9.73 / 14.1 · 8.61 / 13.5  |
+| branch, pass 2 code, 1 / 2                     | 2.74 / 4.1 · 2.85 / 4.5      | 9.00 / 12.9 · 9.55 / 14.5  |
+| main again 1 / 2                               | 3.14 / 5.2 · 2.83 / 4.6      | 9.70 / 14.5 · 9.43 / 14.4  |
+| branch, pass 3 (no per-frame allocation) 1 / 2 | 2.99 / 4.4 · 2.68 / 4.4      | 9.86 / 15.0 · 8.45 / 13.9  |
+
+So the branch is within the target (p95 within 0.3 ms of main, or under
+it). The allocations LEAD named were removed anyway: each token shape now
+writes into one point buffer reused every frame (no array or object per
+token per frame, no closure), and the lantern works out its spot once per
+facing (it parsed the costume's cut path every frame: about 2 µs, measured
+in Node, so not the cause, but gone).
+
+**2. The motif at battle size.** An ultimate's motif now swells to 1.5×
+for at most 250 ms (from 120 ms after it comes out), then eases back to its
+size by 650 ms (`ultBoost`, `epic-signature-fx.ts`), only with the ambient
+budget (High and Medium, the battle's first fighters), not on Low.
+`sheets/pass3-zoom3x-arc-motif.jpg` (before and after rows, columns: the
+skill's cast, 0.27 s later, then the ultimate 0.43, 0.57 and 0.9 s after it
+goes off) and the 667 clips: the motif reads larger after the flash
+(Voltkit Hồn Việt's red stars, Sky Pirates' compass). On Voltkit its own
+Thunderstorm whiteout lasts about half a second, longer than the 350 ms
+delay, so the swell is partly under it; at 667×375 the motif is still a
+modest mark. Not checked frame by frame that no motif's swelled pieces
+cross a face (the motifs are drawn beside, behind or above the head; the
+swell pushes them outward).
+
+**3. The cast arc.** Mostly sideways toward the aim's side (within 0.55
+rad of across the screen, the court's depth flattened), out about 60 px
+and up about 40 px at most over the hand: about 1.5 fighter heights, under
+the caster's nameplate (`legend-touch.test.ts` holds the reach and height).
+Hit pieces rise less (up 80–140). In the 3× sheet the pieces now stay
+beside the caster.
+
+**4. Clips off main.** Agreed: when this becomes a PR, the clips and
+sheets stay on this proposal branch (data only, never merged); the PR
+carries code, tests and at most 2–3 small webp stills and links here.
+
+**5. Before any PR:**
+
+- **Other champions and courts.** One Legendary of each collection on two
+  other courts (all earlier clips were on Classic): Tidefin Nova Vanguard,
+  Cindrake Sky Pirates, Lumoth Hồn Việt, Sunbara Stars & Stripes, Mystowl
+  Sun Dynasty, Glacelle Wa no Kokoro, Shadopus Arirang, Pyranda Hua Yun,
+  Terradon Alma Mexicana, on Neon Rooftop (dark) and Frostbite Lake (light):
+  `sheets/pass3-court-*.jpg`, `clips/pass3/<court>/`. All 18 ran (each
+  champion's Skill 1, so the blink and dash skills move the caster).
+- **The Ultimate button** (`scripts/legendary-fx/shop-shots.spec.ts`,
+  `sheets/pass3-ultimate-button.jpg`): 667×375, 844×390 and 852×393 with
+  the Dynamic Island, in English, Spanish and Vietnamese, Voltkit's Sky
+  Pirates Legendary tried on: 9 passed. On a phone the play buttons are
+  round icon buttons in a column at the stage's right edge (their label is
+  for screen readers): Entrance, Victory and now Ultimate, each 40×40 px,
+  48 px apart, 8 px from the stage's edge, which main's design gives as
+  catching a 44 px finger (`fitting-room.css`, `.fit-plays`). The shared
+  layout rules find nothing and every mark is whole. Note: 40 px is the
+  existing design for these buttons, below the 44 px CLAUDE.md asks of a
+  target's own box; the Ultimate button only follows it.
+- **Design check (rules 2 and 3).** The Ultimate button is the Mythical's
+  existing button (`fitting-room-view.ts`): a bare cream icon (crossed
+  swords) like Entrance and Victory, not gold (it is not the screen's main
+  action: Buy is) and not red (it doesn't leave anything). No new colour or
+  hex. The tokens' colours are each collection's own, from the colours its
+  effects already use.
+- **Effect budget, the worst case** (four Legendaries casting and ulting
+  together in free-for-all, High: `battle-performance` pvp4 with
+  `PERF_FX=1`, the heaviest frame over 20 s; one run each):
+
+| Skin         | main: particles / glow / smoke | branch: particles / glow / smoke |
+| ------------ | ------------------------------ | -------------------------------- |
+| Hồn Việt     | 617 / 0.78 / 0.67              | 636 / 0.75 / 0.65                |
+| Sky Pirates  | 587 / 0.77 / 0.66              | 610 / 0.81 / 0.69                |
+| Wa no Kokoro | 629 / 0.82 / 0.75              | 599 / 0.78 / 0.67                |
+
+Main itself is near the engine's hard cap of 700 particles in this case
+(and over the 0.6 glow a single kit is held to: four kits at once). The
+tokens' extra particles are within run-to-run spread; they draw no glow
+or smoke, and those readings move both ways.
+
+- **match-nothing-loads** with every fighter in its Hồn Việt Legendary
+  (`MNL_LEGEND=hon-viet`, added): 9 passed on the branch; the same on main.
+  In every fight mode: no texture made, no read-back, nothing fetched or
+  decoded (the Spire makes its next floor's two textures between floors,
+  as on main). With a Legendary on, the raid Skin is never restyled (the
+  champion's skin wins), so the scenario's two restyle premises are
+  skipped under `MNL_LEGEND`; the default run (no Legendary) still passes
+  9 of 9.
+- **Unit tests:** 444 files, 5,027 passed, 1 skipped. Typecheck clean.
+
+Not checked: a real older Android phone; Ultimate-button screenshots on a
+desktop; the other three languages (Chinese, Japanese, Korean); the motif
+swell frame by frame for every champion.
+
 ## 5. Tools
 
 - `scripts/legendary-fx/fight.spec.ts`: a fighter in a skin at fight size
@@ -297,9 +406,14 @@ Not checked:
 - `scripts/legendary-fx/shop.spec.ts`: the fitting room's entrance and
   victory (and ultimate: a Mythical, or a Legendary with `ULT=1` on the
   prototype).
-- `EFFECT_BUDGET_SKIN=<collection>` (effect-budget) and
-  `PERF_SKIN=<collection>` (battle-performance): every caster wears its
-  skin of that collection.
+- `EFFECT_BUDGET_SKIN=<collection>` (effect-budget),
+  `PERF_SKIN=<collection>` (battle-performance) and
+  `MNL_LEGEND=<collection>` (match-nothing-loads): every fighter wears its
+  skin of that collection. `PERF_FX=1` (battle-performance): the effects
+  engine's heaviest frame.
+- `scripts/legendary-fx/shop-shots.spec.ts`: the Ultimate button at three
+  phone sizes in English, Spanish and Vietnamese.
+- `COURT=<arena id>` (fight.spec): the court.
 
 ```bash
 PW_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome \

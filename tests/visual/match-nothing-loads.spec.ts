@@ -465,10 +465,13 @@ for (const [mode, slow] of [
         const ms = Date.now() - loadFrom;
         layersAtLoad = load.layers;
         console.log("SLOW_LOAD", mode, slow, JSON.stringify({ ...load, ms }));
-        if (slow === "restyle")
+        // With MNL_LEGEND the champion's Legendary wins over the raid Skin,
+        // so nothing is restyled: the restyle premises don't apply.
+        if (slow === "restyle") {
           // The premise: longer than the loading screen once waited.
-          expect(ms, "ms the match took to load").toBeGreaterThan(20_000);
-        else {
+          if (!LEGEND)
+            expect(ms, "ms the match took to load").toBeGreaterThan(20_000);
+        } else {
           expect(ms / load.frames, "ms a frame").toBeGreaterThanOrEqual(
             SLOW.frames.frameMs - 1,
           );
@@ -496,8 +499,10 @@ for (const [mode, slow] of [
           decodes: r.made.decodes,
         }),
       );
-      // The scenario is what it says: Skins restyled and pets in the game.
-      expect(r.restyled, "restyled layers in the game").toBeGreaterThan(20);
+      // The scenario is what it says: Skins restyled and pets in the game
+      // (not with MNL_LEGEND: a Legendary wins over the raid Skin).
+      if (!LEGEND)
+        expect(r.restyled, "restyled layers in the game").toBeGreaterThan(20);
       // A slow device's loading screen held until every one was made.
       if (slow)
         expect(
