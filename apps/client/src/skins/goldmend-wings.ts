@@ -314,10 +314,13 @@ function layoutOnePair(k: Kit, aged: (p: Pose) => Pose): WingPlacement[] {
         pose: aged(PROFILE_POSE),
       },
       // The near wing: from the shoulder blade on the back's outline, behind
-      // the shoulder (owner, 14 Dec: not pressed into the shoulder).
+      // the shoulder (owner, 14 Dec: not pressed into the shoulder). On the
+      // body, after its own art: over the back, under the near arm, its
+      // hand and what it holds (owner, 14 Dec: "đặt tay phía trên lớp layer
+      // của cánh mới đúng chứ").
       fitToHead(k, {
         which: "near",
-        layer: "scarf",
+        layer: "body",
         x: k.C - k.side * k.W * 0.88,
         y: neck,
         s: back,
@@ -593,7 +596,8 @@ function crack(
  *  - from behind, in front of the back, the shoulders and the garment's back
  *    (`scarf`, drawn after the body and the head there): they grow from the
  *    shoulder blades toward the camera, the head rising above their roots;
- *  - in profile, the near wing in front of the body (`scarf`) and the far
+ *  - in profile, the near wing over the body's back but under the near arm,
+ *    its hand and what it holds (`body`, owner, 14 Dec) and the far
  *    wing behind it (`wings`), higher, smaller and in shade.
  * Each piece is marked `data-wing="near|far|both"` for the layering test.
  * Stage II spreads them; Stage III lights their primaries.

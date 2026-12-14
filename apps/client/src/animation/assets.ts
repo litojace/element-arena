@@ -109,14 +109,15 @@ const wearsCostume = (look: SkinLook | null) =>
 /**
  * A Goldmend Mythical's angel wings spread past any costume's back piece
  * (skins/goldmend-wings.ts): the layers they go on crop a wider box, only
- * for it (`wings` behind the body; `scarf` in front of it from behind and
- * for the near wing in profile).
+ * for it (`wings` behind the body; `scarf` in front of it from behind;
+ * `body` for the near wing in profile, under the near arm).
  */
 const GOLDMEND_BOUNDS: Partial<Record<Part, number[]>> = {
   ...COSTUME_BOUNDS,
   wings: [-70, -60, 340, 250],
   backpiece: [-70, -60, 340, 250],
   scarf: [-70, -60, 340, 270],
+  body: [-70, -60, 340, 270],
 };
 /**
  * From behind, a Void Knight's sword fan is the nearest piece and goes on

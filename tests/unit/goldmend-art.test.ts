@@ -83,7 +83,7 @@ describe("Goldmend art", () => {
           dir,
           HEAD[id][dir],
         )) {
-          if (part !== "wings" && part !== "scarf") continue;
+          if (part !== "wings" && part !== "scarf" && part !== "body") continue;
           const pts = svgReach(svg);
           const [x, y, w, h] = partLayout(id, part, dir, {
             skin: `${id}-goldmend`,
@@ -142,8 +142,15 @@ describe("Goldmend art", () => {
           else if (dir === "up") {
             expect(at, where).toBeGreaterThan(body);
             expect(at, where).toBeGreaterThan(head);
-          } else if (which === "near") expect(at, where).toBeGreaterThan(body);
-          else expect(at, where).toBeLessThan(body);
+          } else if (which === "near") {
+            // Over the back (on the body, after its own art), but under the
+            // near arm, its hand and what it holds (owner, 14 Dec: "đặt tay
+            // phía trên lớp layer của cánh mới đúng chứ").
+            expect(at, where).toBeGreaterThanOrEqual(body);
+            expect(at, `${where}: under the near arm`).toBeLessThan(
+              o.indexOf("armR"),
+            );
+          } else expect(at, where).toBeLessThan(body);
         }
       }
   });
