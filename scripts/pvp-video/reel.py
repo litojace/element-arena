@@ -763,11 +763,12 @@ LAST2_MAX = float(os.environ.get("LAST2_MAX", 1.6))
 # The game's own camera on a phone held sideways shows about 614 of the
 # court's height where this whole screen shows 996 (a Pro Max, 956 x 440:
 # its world view 1333 x 614), so fighters stand about 1.62 times as big in
-# the game; 1.35 stays well under it. It eases slower than LAST2 (a spring
+# the game; 1.45 stays under it (owner, 14 Dec: "Ok duyệt zoom 1.45").
+# It eases slower than LAST2 (a spring
 # settling in about 1.2 s) and looks 1 s ahead, as the distance changes all
 # round long.
 DUEL = WHOLE_MASTER and not ZOOM and not SPLIT and MODE == "duel" and os.environ.get("DUEL_ZOOM", "1") != "0"
-DUEL_MAX = float(os.environ.get("DUEL_MAX", 1.35))
+DUEL_MAX = float(os.environ.get("DUEL_MAX", 1.45))
 if DUEL:
     LAST2 = True
 

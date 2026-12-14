@@ -275,7 +275,7 @@ LAST2=1 python3 scripts/pvp-video/reel.py pvp-video/ffa pvp-video/reel/ffa.mp4
   standing fighter outside the window (0 for Reels 26 and 27).
 - A duel zooms by itself (owner, 14 Dec): the same window follows its two
   fighters' distance, the whole screen when they are far apart, in as they
-  meet, at most `DUEL_MAX` 1.35 times the whole screen (the game's own
+  meet, at most `DUEL_MAX` 1.45 times the whole screen (the game's own
   camera shows fighters about 1.62 times as big), eased slower (about
   1.2 s) and back out before each round's card. `DUEL_ZOOM=0` keeps the
   whole screen. The free-for-all and the 2v2 still need `LAST2=1`.
