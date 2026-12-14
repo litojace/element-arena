@@ -8,6 +8,11 @@ import { GOLDMEND_LOOK } from "../../apps/client/src/skins/goldmend-look";
 import { goldmendStageSvg } from "../../apps/client/src/skins/modern-goldmend";
 import { HEAD } from "../../apps/client/src/skins/skin-art";
 import { partLayout } from "../../apps/client/src/animation/assets";
+import {
+  backKind,
+  selectShellWings,
+} from "../../apps/client/src/skins/goldmend-backs";
+import { UNDER } from "../../apps/client/src/skins/rare-fashion";
 import { svgReach } from "./svg-reach";
 import { creatureParts } from "../../apps/client/src/creature-design";
 import { profilePartOrder } from "../../apps/client/src/creature-profile";
@@ -108,11 +113,18 @@ describe("Goldmend art", () => {
   it.each(IDS)("layers %s's wings where they really are in each view", (id) => {
     const order = (dir: (typeof VIEWS)[number]) =>
       dir === "down" ? creatureParts : profilePartOrder(dir, id);
+    // A bare back wears wings from Stage II; a shell or own wings only gain
+    // their extra pair at Stage III (goldmend-backs.ts).
+    const winged = backKind(id) === "angel" ? [2, 3] : [3];
     for (const dir of VIEWS)
       for (const stage of [2, 3]) {
         const pieces = goldmendStageSvg(id, stage, dir, HEAD[id][dir]).filter(
           ([, svg]) => svg.includes("data-wing="),
         );
+        if (!winged.includes(stage)) {
+          expect(pieces, `${id} ${dir} ${stage}: no extra wings`).toEqual([]);
+          continue;
+        }
         expect(pieces.length, `${id} ${dir} ${stage}`).toBeGreaterThan(0);
         const o = order(dir);
         for (const [part, svg] of pieces) {
@@ -129,6 +141,31 @@ describe("Goldmend art", () => {
           else expect(at, where).toBeLessThan(body);
         }
       }
+  });
+
+  // The other way a shell takes wings: small ones tucked out from under its
+  // rim, drawn under the shell in every view, from Stage II.
+  it("tucks a shell champion's wings under its shell when chosen", () => {
+    selectShellWings("tucked");
+    try {
+      for (const id of IDS.filter((c) => backKind(c) === "shell"))
+        for (const dir of VIEWS)
+          for (const stage of [2, 3]) {
+            const pieces = goldmendStageSvg(id, stage, dir, HEAD[id][dir]);
+            const wings = pieces.filter(([, svg]) =>
+              svg.includes("data-wing="),
+            );
+            expect(wings.length, `${id} ${dir} ${stage}`).toBeGreaterThan(0);
+            for (const [part, svg] of wings) {
+              expect(part, `${id} ${dir} ${stage}`).toBe("wings");
+              expect(svg.startsWith(UNDER), `${id} ${dir} ${stage} under`).toBe(
+                true,
+              );
+            }
+          }
+    } finally {
+      selectShellWings("gild");
+    }
   });
 
   it("has no wings at Stage I", () => {

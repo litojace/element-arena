@@ -24,6 +24,13 @@ import { HEAD } from "../../apps/client/src/skins/skin-art";
 // the fledgling wings of Stage II and the mature ones of Stage III, in every
 // wing style the owner is choosing from (goldmend-wing-styles.ts).
 const VIEWS = ["down", "left", "right", "up"] as const;
+/** Every way a back takes wings (goldmend-backs.ts), on every champion. */
+const BACKS = [
+  ["angel", "gild"],
+  ["shell", "gild"],
+  ["shell", "tucked"],
+  ["own", "gild"],
+] as const;
 const kitFor = (id: CharacterId, dir: (typeof VIEWS)[number]) =>
   stageKit(id, dir, HEAD[id][dir], []);
 
@@ -35,17 +42,24 @@ describe("Goldmend wings grow from the back", () => {
         const bottom = headBottom(k);
         for (const style of WING_STYLE_IDS)
           for (const stage of [2, 3])
-            for (const pl of wingLayout(k, stage, WING_STYLES[style])) {
-              if (pl.which === "far") continue;
-              const where = `${style} ${id} ${dir} ${pl.which} root y ${pl.y} (span ${pl.pose.span})`;
-              expect(
-                pl.y,
-                `${where}: below the head (${bottom})`,
-              ).toBeGreaterThan(bottom);
-              expect(pl.y, `${where}: on the upper torso`).toBeLessThanOrEqual(
-                (k.T + k.B) / 2,
-              );
-            }
+            for (const back of BACKS)
+              for (const pl of wingLayout(
+                k,
+                stage,
+                WING_STYLES[style],
+                ...back,
+              )) {
+                if (pl.which === "far") continue;
+                const where = `${style} ${id} ${dir} ${pl.which} root y ${pl.y} (span ${pl.pose.span})`;
+                expect(
+                  pl.y,
+                  `${where}: below the head (${bottom})`,
+                ).toBeGreaterThan(bottom);
+                expect(
+                  pl.y,
+                  `${where}: on the upper torso`,
+                ).toBeLessThanOrEqual((k.T + k.B) / 2);
+              }
       }
   });
 
@@ -56,15 +70,16 @@ describe("Goldmend wings grow from the back", () => {
         bottom = headBottom(k);
       for (const style of WING_STYLE_IDS)
         for (const stage of [2, 3])
-          for (const pl of wingLayout(k, stage, WING_STYLES[style]))
-            for (const [x, y] of wingEdge(pl)) {
-              if (y < o.top || y > bottom) continue;
-              const [l, r] = headSpan(k, y);
-              expect(
-                x < l || x > r,
-                `${style} ${id} up (span ${pl.pose.span}): wing edge at ${x.toFixed(1)},${y.toFixed(1)} inside the head (${l}..${r})`,
-              ).toBe(true);
-            }
+          for (const back of BACKS)
+            for (const pl of wingLayout(k, stage, WING_STYLES[style], ...back))
+              for (const [x, y] of wingEdge(pl)) {
+                if (y < o.top || y > bottom) continue;
+                const [l, r] = headSpan(k, y);
+                expect(
+                  x < l || x > r,
+                  `${style} ${id} up (span ${pl.pose.span}): wing edge at ${x.toFixed(1)},${y.toFixed(1)} inside the head (${l}..${r})`,
+                ).toBe(true);
+              }
     }
   });
 
@@ -77,7 +92,7 @@ describe("Goldmend wings grow from the back", () => {
       style: (typeof WING_STYLE_IDS)[number],
     ) =>
       Math.max(
-        ...wingLayout(k, stage, WING_STYLES[style])
+        ...wingLayout(k, stage, WING_STYLES[style], "angel")
           .filter((pl) => pl.which !== "far")
           .flatMap((pl) => wingEdge(pl).map(([x]) => Math.abs(x - pl.x))),
       );
@@ -109,7 +124,7 @@ describe("Goldmend wings grow from the back", () => {
       dir: (typeof VIEWS)[number],
       stage: number,
     ) =>
-      wingLayout(kitFor(id, dir), stage, WING_STYLES.AF).filter(
+      wingLayout(kitFor(id, dir), stage, WING_STYLES.AF, "angel").filter(
         (pl) => pl.which !== "far",
       ).length;
     for (const id of FIGHTER_IDS)
@@ -117,6 +132,32 @@ describe("Goldmend wings grow from the back", () => {
         const perPair = dir === "left" || dir === "right" ? 1 : 2;
         expect(visible(id, dir, 2), `${id} ${dir} II`).toBe(perPair);
         expect(visible(id, dir, 3), `${id} ${dir} III`).toBe(2 * perPair);
+      }
+  });
+
+  // A shell or wings of its own (owner, 14 Dec: angel wings bolted on don't
+  // fit): no extra wings at Stage II but tucked ones under a shell, one
+  // small pair at Stage III (floating light wings for a gilded shell).
+  it("gives shells and own wings their own way of taking wings", () => {
+    const count = (
+      id: CharacterId,
+      dir: (typeof VIEWS)[number],
+      stage: number,
+      back: (typeof BACKS)[number],
+    ) =>
+      wingLayout(kitFor(id, dir), stage, WING_STYLES.AF, ...back).filter(
+        (pl) => pl.which !== "far",
+      ).length;
+    for (const id of FIGHTER_IDS)
+      for (const dir of VIEWS) {
+        const pair = dir === "left" || dir === "right" ? 1 : 2;
+        expect(count(id, dir, 2, ["own", "gild"]), `${id} ${dir}`).toBe(0);
+        expect(count(id, dir, 3, ["own", "gild"]), `${id} ${dir}`).toBe(pair);
+        expect(count(id, dir, 2, ["shell", "gild"]), `${id} ${dir}`).toBe(0);
+        expect(count(id, dir, 3, ["shell", "gild"]), `${id} ${dir}`).toBe(pair);
+        expect(count(id, dir, 2, ["shell", "tucked"]), `${id} ${dir}`).toBe(
+          pair,
+        );
       }
   });
 });

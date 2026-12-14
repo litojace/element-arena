@@ -20,6 +20,7 @@ import { MENU_GROUND_FLAT, groundDrop, menuFootprint } from "./ground";
 import type { Facing } from "./animation/controller";
 import { awakeningSvg } from "./skins/mythic-art";
 import { goldmendStageSvg } from "./skins/modern-goldmend";
+import { backDress, backKind } from "./skins/goldmend-backs";
 import { UNDER } from "./skins/rare-fashion";
 import {
   HEAD,
@@ -1306,13 +1307,14 @@ function dressLayers(
       parts?.includes("ears") && !parts.includes("earFar")
         ? [...parts, "earFar" as const]
         : parts;
-    for (const part of covered ?? PATTERN_PARTS) {
-      if (!layers[part]) continue;
-      const m = `${prefix}-m-${part}`;
-      layers[part] +=
-        `<mask id="${m}" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="-40" y="-60" width="280" height="280"><g stroke="none">${layers[part]}</g></mask>` +
-        `<g mask="url(#${m})" stroke="none" opacity="${opacity}">${wallpaper}</g>`;
-    }
+    for (const part of covered ?? PATTERN_PARTS)
+      if (layers[part])
+        layers[part] += overShape(
+          layers[part],
+          `${prefix}-m-${part}`,
+          wallpaper,
+          opacity,
+        );
   }
   const stage = look.stage ?? 1;
   const extras = [
@@ -1336,11 +1338,20 @@ function dressLayers(
       const part = skinPieceLayer(id, own, own === "flame" ? "" : svg);
       layers[part] += `<g class="skin-awakening">${svg}</g>`;
     }
-  if (art.goldmend)
+  if (art.goldmend) {
+    // A shell gilded, or the champion's own wings made angelic, over its own
+    // back piece (skins/goldmend-backs.ts).
+    const dress = flat ? "" : backDress(backKind(art.goldmend), stage);
+    if (dress && layers.wings)
+      layers.wings += overShape(layers.wings, `${prefix}-m-gmback`, dress, 1);
     for (const [own, svg] of goldmendStageSvg(art.goldmend, stage, dir, HEAD[id][dir])) {
       const part = skinPieceLayer(id, own, own === "flame" ? "" : svg);
-      layers[part] += `<g class="skin-awakening">${svg}</g>`;
+      // Wings tucked out from under a shell go under the layer's own art.
+      layers[part] = svg.startsWith(UNDER)
+        ? `<g class="skin-awakening">${svg.slice(UNDER.length)}</g>${layers[part]}`
+        : `${layers[part]}<g class="skin-awakening">${svg}</g>`;
     }
+  }
   for (const [part, keep] of kept) layers[part] += keep;
   // Halcyra's beak, made for the skin's figure (skins/halcyra-beaks.ts).
   if (id === "halcyra")
@@ -1349,6 +1360,16 @@ function dressLayers(
       look.skin,
       dir === "down" ? "front" : dir === "up" ? null : "profile",
     );
+}
+/**
+ * Art laid over a part, masked to the part's own shape (a skin's pattern, a
+ * Goldmend's gilded shell): the mask covers the whole canvas a part can use.
+ */
+function overShape(shape: string, id: string, svg: string, opacity: number) {
+  return (
+    `<mask id="${id}" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="-40" y="-60" width="280" height="280"><g stroke="none">${shape}</g></mask>` +
+    `<g mask="url(#${id})" stroke="none" opacity="${opacity}">${svg}</g>`
+  );
 }
 export function creatureSvg(
   id: CharacterId,

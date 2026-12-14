@@ -448,6 +448,35 @@ Stage II next to III; front, side, back; a battle-size row),
 next to a grown single A pair), [wings-all.webp](wings-all.webp) (all 18 at
 Stage III).
 
+## Champions with a back of their own (14 Dec)
+
+The owner: "Có vài tướng có mai phía sau lưng hoặc cánh. Thì m thấy sao vì
+gắn thêm cánh thiên thần thì ko hợp". Angel wings are for a bare back. Each
+champion has a back kind in data (`goldmend-backs.ts`, `GOLDMEND_BACK`; the
+measured backs in `BACK_TRAIT`), with no branch for one champion in the
+drawing:
+
+| Kind      | Champions                                  | Stage II                                                                    | Stage III                                                                                                |
+| --------- | ------------------------------------------ | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Shell     | Terradon, Wombolder, Pangrove, Mossloth    | The shell gilded: a gold wash and gold feather scallops over its own shape  | Denser gold feather reliefs, and soft light wings floating clear behind it (option 1, "gild")            |
+| Own wings | Lumoth, Mystowl, Cindrake, Halcyra         | Their own wings washed white, edged with gold feathers, the shape unchanged | Whiter, denser gold feathers, and one small pair of angel wings (style A) below them: one pair, then two |
+| Angel     | Everyone else (Voltkit, Auralynx included) | Draft 8: one young pair                                                     | Draft 8: two pairs                                                                                       |
+
+Option 2 for shells ("tucked"): small feathered wings tucked out from under
+the shell's rim, under it in every view, from Stage II. The gilding is laid
+over the champion's own back layer, masked to its shape (`overShape` in
+creature-design.ts, which a skin's pattern uses too). Mossloth's moss garden
+counts as a shell; Voltkit's glider membranes are at its sides, so it keeps
+the angel wings; Auralynx's back layer is its ring, not wings. Not done yet:
+the small gold feather crest along a shell's top edge at Stage II, and
+making a champion's own wings larger at Stage III (they keep their size).
+
+Pictures, from the game's rig:
+[backs/backs.webp](backs/backs.webp) (the four shells with option 1, the
+three winged, Voltkit; Stage II next to III; front, side, back; a
+battle-size row) and [backs/shell-tucked.webp](backs/shell-tucked.webp)
+(the four shells with option 2).
+
 ## Owner's answers so far
 
 - 12 Dec: **ownership option A approved.** Pace: first "about 10 days", then
@@ -483,7 +512,10 @@ Stage III).
 
 ## Needs the owner
 
-1. **Draft 8's look**, then go for the build: A's layered white feathers;
+1. **Backs of their own:** shells gilded with floating light wings (option
+   1. or small wings tucked under the shell (option 2); own wings made
+      angelic with one small pair below at Stage III.
+2. **Draft 8's look**, then go for the build: A's layered white feathers;
    Stage II one young pair about 85% of the grown size, Stage III two
    pairs (the lower smaller and flatter); both growing from the back below
    the head in every view (all 18 champions), the wing out of the back

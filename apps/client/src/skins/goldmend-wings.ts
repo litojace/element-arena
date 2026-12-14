@@ -1,8 +1,15 @@
 import type { CreaturePart } from "../creature-design";
 import { GLAZE } from "./goldmend-look";
 import { headBottom, headOutline, headSpan } from "./head-fit";
-import { wingStyle, type WingStyle } from "./goldmend-wing-styles";
+import { WING_STYLES, wingStyle, type WingStyle } from "./goldmend-wing-styles";
+import {
+  backKind,
+  shellOption,
+  type GoldmendBack,
+  type ShellWings,
+} from "./goldmend-backs";
 import { r1 } from "./goldmend-kit";
+import { UNDER } from "./rare-fashion";
 import type { Kit } from "./modern-designs";
 
 /**
@@ -173,6 +180,10 @@ export interface WingPlacement {
   scale: number;
   dim: boolean;
   pose: Pose;
+  /** Drawn in another style than the wings' own (a shell's floating light wings). */
+  look?: WingStyle;
+  /** Drawn under the layer's own art (wings tucked out from under a shell). */
+  under?: boolean;
 }
 
 /** True when no point of the wing's top edge is inside the head's outline. */
@@ -215,25 +226,58 @@ export function wingLayout(
   k: Kit,
   stage = 3,
   style: WingStyle = wingStyle(),
+  back: GoldmendBack = backKind(k.id),
+  shell: ShellWings = shellOption(),
 ): WingPlacement[] {
   /** The style's pose at this stage: a fledgling's at Stage II, grown after. */
   const aged = (p: Pose) =>
     stage >= 3 || !style.youngAtII ? style.shape(p) : fledgling(style.shape(p));
-  const placed = layoutOnePair(k, aged);
-  if (style.pairsAt(stage) === 1) return placed;
-  // Two pairs: a smaller one under each visible wing, drawn first (under).
-  const lower = placed
-    .filter((pl) => pl.which !== "far")
-    .map((pl) =>
+  const mid = (k.T + k.B) / 2;
+  const visible = (pls: WingPlacement[]) =>
+    pls.filter((pl) => pl.which !== "far");
+  /** The smaller pair under the first: lower, flatter, still on the upper back. */
+  const lowerOf = (pls: WingPlacement[], scale: number) =>
+    visible(pls).map((pl) =>
       fitToHead(k, {
         ...pl,
-        // Still on the upper back: no lower than the torso's middle.
-        y: Math.min(pl.y + LOWER_PAIR_DROP, (k.T + k.B) / 2),
+        y: Math.min(pl.y + LOWER_PAIR_DROP, mid),
         run: 0,
-        scale: 0.72,
+        scale,
         pose: lowerPair(pl.pose),
       }),
     );
+  if (back === "own")
+    // Its own wings turn angelic (goldmend-backs.ts); at Stage III one small
+    // pair below them keeps the one-pair-then-two story.
+    return stage >= 3 ? lowerOf(layoutOnePair(k, style.shape), 0.6) : [];
+  if (back === "shell" && shell === "tucked")
+    // Small feathered wings tucked out from under the shell's rim, under it.
+    return visible(layoutOnePair(k, aged)).map((pl) =>
+      fitToHead(k, {
+        ...pl,
+        x: k.side ? pl.x : k.C + pl.s * k.W * 0.85,
+        y: Math.min(pl.y + 10, mid),
+        layer: "wings",
+        scale: 0.55,
+        under: true,
+      }),
+    );
+  if (back === "shell")
+    // The shell is gilded; at Stage III soft light wings float clear behind it.
+    return stage >= 3
+      ? layoutOnePair(k, style.shape).map((pl) =>
+          fitToHead(k, {
+            ...pl,
+            x: pl.x + pl.s * (k.W * 0.55 + 6),
+            scale: pl.scale * 0.8,
+            look: WING_STYLES.E,
+          }),
+        )
+      : [];
+  const placed = layoutOnePair(k, aged);
+  if (style.pairsAt(stage) === 1) return placed;
+  // Two pairs: a smaller one under each visible wing, drawn first (under).
+  const lower = lowerOf(placed, 0.72);
   return [
     ...placed.filter((pl) => pl.which === "far"),
     ...lower,
@@ -506,11 +550,12 @@ export function angelWings(
 ): [CreaturePart, string][] {
   const lit = stage >= 3;
   const out: [CreaturePart, string][] = [];
-  // One group a layer and kind (the pair from the front or behind is one).
+  // One group a layer and kind (the pair from the front or behind is one);
+  // wings tucked under a layer's own art are marked UNDER.
   for (const pl of wingLayout(k, stage, style)) {
-    const svg = wing(k, pl, lit, light, hot, style);
+    const svg = wing(k, pl, lit, light, hot, pl.look ?? style);
+    const tag = `${pl.under ? UNDER : ""}<g data-wing="${pl.which}">`;
     const last = out[out.length - 1];
-    const tag = `<g data-wing="${pl.which}">`;
     if (last && last[0] === pl.layer && last[1].startsWith(tag))
       last[1] = last[1].slice(0, -4) + svg + "</g>";
     else out.push([pl.layer, `${tag}${svg}</g>`]);

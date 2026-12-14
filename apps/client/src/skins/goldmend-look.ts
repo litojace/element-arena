@@ -96,4 +96,11 @@ export const GOLDMEND_LOOK: Partial<Record<CharacterId, GoldmendLook>> = {
   shadopus: {
     element: "shadow",
   },
+  // Backs of their own (goldmend-backs.ts): shells and plates, own wings.
+  wombolder: { element: "earth" },
+  pangrove: { element: "nature" },
+  mossloth: { element: "nature" },
+  lumoth: { element: "light" },
+  mystowl: { element: "psychic" },
+  cindrake: { element: "fire" },
 };
