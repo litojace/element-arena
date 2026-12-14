@@ -476,6 +476,8 @@ feature that needs room in `main.ts` puts its code in a module and calls
 it. The same test keeps the count of flat `.ts` files in `apps/client/src`
 from growing.
 
+The one exception is T3 (typing `plaza-scene.ts`, 13 Dec): a type PR whose stripped JS is byte-identical to main's may raise that file's ceiling by exactly the lines it adds (P4, P5), never with headroom; its code step raises nothing, and the ceiling stays where it lands once `@ts-nocheck` is gone.
+
 ### Where new code goes
 
 ```

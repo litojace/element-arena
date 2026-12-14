@@ -32,7 +32,6 @@ import {
   PLAZA_BOARD,
   PLAZA_BUSHES,
   PLAZA_CAFE,
-  PLAZA_EMOTES,
   PLAZA_FLAG,
   PLAZA_FLOODLIGHTS,
   PLAZA_FOUNTAIN,
@@ -145,12 +144,10 @@ import {
 } from "./plaza-emote-moves";
 import { gaitPose } from "./plaza-gait";
 import { stepPlazaView } from "./plaza-view";
-import type { PlazaView, PlazaViewState } from "./plaza-view";
+import type { PlazaView } from "./plaza-view";
 import type { PlazaRig } from "./plaza-rig";
-import type { Wearer } from "./plaza-cosmetics";
 import type { Drawable } from "./plaza-depth";
-import type { EmoteMove, EmotePose } from "./plaza-emote-moves";
-import type { PlazaTitleArt } from "./plaza-title-art";
+import type { EmoteMove } from "./plaza-emote-moves";
 import type { PlazaFx } from "./plaza-gifts";
 import type { Flat, SkinLook } from "../creature-design";
 import type {
@@ -173,6 +170,7 @@ import {
 } from "../../../../packages/shared/src/play-of-day";
 import "./plaza.css";
 import { t } from "../i18n";
+import { EMOTE_KEYS, PLAZA_HTML } from "./plaza-markup";
 import {
   fishTitle,
   fishName,
@@ -186,7 +184,6 @@ import {
   questText,
   spotLabel,
 } from "./plaza-words";
-import { iconButton } from "../ui/components";
 import { fadeIn } from "../ui/motion";
 import { setInner } from "../ui/patch";
 import { memoryConstrained, sceneDensity } from "../render-budget";
@@ -259,158 +256,21 @@ import { canvasBody, canvasDisplay } from "../canvas-fonts";
 import { canvas2d } from "../app/canvas2d";
 import type { PlazaScreenOptions } from "./plaza-screen";
 
-/** A point on the Plaza, in world pixels. */
-type Pt = { x: number; y: number };
-/** A stretch of stone path already laid (the cobbles skip it). */
-/** A place you can use when you stand by it (the E button). */
-interface Spot {
-  id: string;
-  x: number;
-  y: number;
-  r: number;
-  label: string;
-  icon: string;
-  act: () => void;
-}
-/** A photo on screen, before it goes in the album. */
-interface AlbumShot {
-  canvas: HTMLCanvasElement;
-  caption: string;
-  place: string;
-  at: number;
-}
-/** An animal that walks to a spot, waits, and picks another (`st`: what
- * it is doing; `tx`/`ty`: where it is going, none while it waits). */
-interface Wanderer {
-  x: number;
-  y: number;
-  face: number;
-  st: string;
-  tx: number | null;
-  ty: number | null;
-  wait: number;
-}
-/** A point as [x, y], and a box as [x0, y0, x1, y1]. */
-type XY = [number, number];
-type Box = [number, number, number, number];
-/** A string-light bulb: `c` picks its colour, `ph` its twinkle. */
-interface Bulb {
-  x: number;
-  y: number;
-  c: number;
-  ph: number;
-}
-/** A wired string of lights: a curve (a → b through c) or a chain of points. */
-type LightString =
-  | { pts: XY[]; bulbs: Bulb[]; box: Box }
-  | { a: XY; b: XY; c: XY; pts?: undefined; bulbs: Bulb[]; box: Box };
-/** A pair emote (PLAZA_PAIR_EMOTES). */
-type PairEmote = (typeof PLAZA_PAIR_EMOTES)[number];
-/** The touch stick: at rest, or held by one finger from where it went down
- * (`k`: the screen's scale, `max`: the ring's radius). */
-type Joystick =
-  | { x: number; y: number; id: null }
-  | {
-      x: number;
-      y: number;
-      id: number;
-      ox: number;
-      oy: number;
-      k: number;
-      max?: number;
-    };
-interface PavedSegment {
-  a: Pt;
-  b: Pt;
-  w: number;
-}
-
-/** A fighter's picture: the <img> (its src shows in cards and the feed),
- * the bitmap the canvas draws once painted, and its other views. */
-interface FighterImage extends HTMLImageElement {
-  sprite: BakedSprite | null;
-  views: Map<PlazaView, { sprite: BakedSprite | null }>;
-  look: [string, SkinLook | null, string | null];
-}
-/** A dash trail's ghost. */
-interface TrailMark {
-  x: number;
-  y: number;
-  z: number;
-  t: number;
-}
-/**
- * Someone drawn on the Plaza: you (`P`, a whole PlazaBody) or another
- * player or bot (`others`, the fields decorate() gives). The optional
- * fields are written as they are first needed.
- */
-interface Figure extends PlazaViewState, Wearer {
-  x: number;
-  y: number;
-  z: number;
-  vx: number;
-  vy: number;
-  air: number;
-  dash: number;
-  stun: number;
-  face: 1 | -1;
-  id?: number;
-  me?: boolean;
-  name: string;
-  title?: string | null;
-  titleColor?: string | null;
-  bot?: boolean;
-  character: string;
-  skin: SkinLook | null;
-  colour: string | null;
-  aura?: string | null;
-  entrance?: string | null;
-  victory?: string | null;
-  arrived?: number;
-  img: FighterImage;
-  pet?: ReturnType<typeof petFor>;
-  emote: string | null;
-  emoteT: number;
-  emoteIdx?: number;
-  sp: number;
-  trail: TrailMark[];
-  dance: number;
-  buff: number;
-  view?: PlazaView;
-  rig?: PlazaRig;
-  greeted?: boolean;
-  titleShown?: boolean;
-  /** A pair emote playing (PLAZA_PAIR_EMOTES), and who shares it. */
-  pairKind?: string;
-  pairT?: number;
-  partner?: Figure | null;
-  petRig?: boolean;
-  /** The server's latest spot and flags for another player. */
-  tx?: number | null;
-  ty?: number;
-  tz?: number;
-  flags?: number;
-  /** You: seconds pushing into something without moving. */
-  stuckT?: number;
-  /** Drawing state, kept between frames (drawBody, bodyPose, gaitMove). */
-  rigged?: boolean;
-  gait?: boolean;
-  pose?: EmotePose;
-  gaitPose?: EmotePose;
-  rigStep?: number;
-  bobT?: number;
-  breathPh?: number;
-  wWalk?: number;
-  wGround?: number;
-  titleTier?: PlazaTitleArt["tier"] | null;
-  titleMoving?: boolean;
-  titleY?: number | null;
-  titleW?: number;
-  /** The speech bubble: the emote it was laid out for, its lines, width. */
-  bubbleFor?: string | null;
-  bubbleLines?: string[];
-  bubbleW?: number;
-}
+import type {
+  Pt,
+  Spot,
+  AlbumShot,
+  Wanderer,
+  XY,
+  Box,
+  Bulb,
+  LightString,
+  PairEmote,
+  Joystick,
+  PavedSegment,
+  FighterImage,
+  Figure,
+} from "./plaza-scene-types";
 
 const esc = (s: unknown) =>
   String(s).replace(
@@ -426,81 +286,10 @@ const esc = (s: unknown) =>
         }) as Record<string, string>
       )[c],
   );
-const EMOTE_KEYS = PLAZA_EMOTES;
 /** Each Plaza emote's quick-chat id (chat.ts). */
 const CHAT_EMOTE_OF = Object.fromEntries(
   Object.entries(CHAT_EMOTES).map(([id, e]) => [e, id]),
 ) as Record<string, ChatQuick | undefined>;
-
-const PLAZA_HTML = `<div class="pz" id="pz">
-  <canvas id="pz-cv" aria-label="${t("plaza.aria")}"></canvas>
-  <div class="pz-hud">
-    <div class="pz-banner" id="pz-banner" aria-live="polite"></div>
-    <div class="pz-event" id="pz-event" hidden></div>
-    <div class="pz-timer glass" id="pz-timer" hidden></div>
-    <button type="button" class="pz-clock glass" id="pz-clock" title="${t("plaza.clock.title")}">--:--</button>
-    <button type="button" class="pz-round" id="pz-map-btn" aria-label="${t("plaza.map.buttonAria")}">${I("map")}<small>${t("plaza.map.button")}</small></button>
-    <aside class="pz-quests" id="pz-quests"></aside>
-    <div class="pz-feed" id="pz-feed" aria-live="polite"></div>
-    <div class="pz-runcard glass" id="pz-runcard" hidden></div>
-    <div class="pz-joy" id="pz-joy"><div class="ring" id="pz-ring"><div class="knob" id="pz-knob"></div></div></div>
-    <div class="pz-left">
-      <button type="button" class="pz-round" id="pz-emote-btn" aria-label="${t("plaza.emote.buttonAria")}" aria-controls="pz-wheel" aria-expanded="false">${I("smile")}<small>${t("plaza.emote.button")}</small></button>
-      <button type="button" class="pz-round" id="pz-treat" aria-label="${t("plaza.gift.buttonAria")}" data-word="${t("plaza.gift.button")}">${I("gift")}<small id="pz-treats">0</small></button>
-      <button type="button" class="pz-round" id="pz-album-btn" aria-label="${t("plaza.album.buttonAria")}">${I("album")}<small>${t("plaza.album.button")}</small></button>
-    </div>
-    <div class="pz-wheel" id="pz-wheel" hidden>
-      ${EMOTE_KEYS.map((e, i) => `<button type="button" data-emote="${e}" style="--a:${i}" aria-label="${t("plaza.emote.aria", { emote: e })}">${e}</button>`).join("")}
-    </div>
-    <div class="pz-actions">
-      <button type="button" class="pz-act pz-interact" id="pz-interact" hidden></button>
-      <button type="button" class="pz-act" id="pz-dash">${t("plaza.dash")}<small>Shift</small></button>
-      <button type="button" class="pz-act big" id="pz-jump">${t("plaza.jump")}<small>Space</small></button>
-    </div>
-    <div class="pz-photo" id="pz-photo" role="dialog" aria-modal="true" aria-label="${t("plaza.photo.aria")}" hidden></div>
-    <div class="pz-album" id="pz-album" role="dialog" aria-modal="true" aria-label="${t("plaza.album.buttonAria")}" hidden>
-      <section class="pz-album-panel" id="pz-album-panel">
-        <header><b>${I("album")}<span>${t("plaza.album.title")}</span></b><span class="pz-album-count" id="pz-album-count" aria-live="polite">0 / ${ALBUM_LIMIT}</span>${iconButton("cancel", t("plaza.album.close"), { class: "x", "data-al": "close" })}</header>
-        <div class="pz-album-grid" id="pz-album-grid"></div>
-        <p class="pz-album-note">${t("plaza.album.note", { n: ALBUM_LIMIT })}</p>
-      </section>
-      <div class="pz-album-view" id="pz-album-view" hidden></div>
-    </div>
-    <div class="pz-catch" id="pz-catch" aria-live="polite" hidden></div>
-    <div class="pz-fishhud" id="pz-fishhud" hidden>
-      <button type="button" class="pz-fish-exit" id="pz-fish-exit" aria-label="${t("plaza.fish.leaveAria")}">✕<span>${t("plaza.fish.leave")}</span></button>
-      <div class="pz-fish-hint" id="pz-fish-hint" aria-live="polite"></div>
-      <div class="pz-fish-side">
-        <span class="pz-round pz-fish-today" id="pz-fish-today" role="status" aria-label="${t("plaza.fish.todayAria")}"></span>
-        <button type="button" class="pz-round" id="pz-fish-book2" aria-label="${t("plaza.fish.book")}">${I("fish")}<small>${t("plaza.fish.bookButton")}</small></button>
-      </div>
-      <button type="button" class="pz-fish-act" id="pz-fish-act"><svg class="ico-rod" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 27 25 5" stroke="#8a5a32" stroke-width="3" stroke-linecap="round"/><circle cx="9" cy="23" r="3.2" fill="#3a2a1a"/><path d="M25 5q4 9 0 17" fill="none" stroke="#fff" stroke-width="1.2"/><circle cx="25" cy="23.5" r="2.6" fill="#ef4f61" stroke="#fff" stroke-width="1"/></svg><b></b><kbd>E</kbd></button>
-    </div>
-    <div class="pz-fishbook" id="pz-fishbook" role="dialog" aria-modal="true" aria-label="${t("plaza.fish.book")}" hidden>
-      <section class="pz-fishbook-panel">
-        <header><b>${I("fish")}<span>${t("plaza.fish.book")}</span></b><span class="pz-fishbook-count" id="pz-fishbook-count" aria-live="polite"></span>${iconButton("cancel", t("plaza.fish.bookClose"), { class: "x", "data-fb": "close" })}</header>
-        <ul class="pz-fishbook-list" id="pz-fishbook-list"></ul>
-        <p class="pz-fishbook-note" id="pz-fishbook-note"></p>
-      </section>
-    </div>
-    <div class="pz-map" id="pz-map" role="dialog" aria-modal="true" aria-label="${t("plaza.map.title")}" hidden>
-      <section class="pz-map-panel">
-        <header><b>${I("map")}<span>${t("plaza.map.title")}</span></b><span class="pz-map-hint" id="pz-map-hint">${t("plaza.map.hint")}</span>${iconButton("cancel", t("plaza.map.close"), { class: "x", "data-map": "close" })}</header>
-        <div class="pz-map-body">
-          <div class="pz-map-view" id="pz-map-view">
-            <canvas id="pz-map-cv" aria-hidden="true"></canvas>
-            <div class="pz-map-dots" id="pz-map-dots" aria-hidden="true"></div>
-            <div class="pz-map-pins" id="pz-map-pins"></div>
-          </div>
-          <ul class="pz-map-list" id="pz-map-list"></ul>
-        </div>
-      </section>
-    </div>
-    <div class="pz-card glass" id="pz-card" role="dialog" aria-label="${t("plaza.card.aria")}" hidden></div>
-    <div class="pz-ask glass" id="pz-ask" role="alertdialog" aria-label="${t("plaza.ask.aria")}" hidden></div>
-    <div class="pz-start" id="pz-start" hidden><b>${t("plaza.start.title")}</b><span>${t("plaza.start.click")}</span><div class="pz-keys"><span><kbd>WASD</kbd> ${t("plaza.start.move")}</span><span><kbd>Space</kbd> ${t("plaza.start.jump")}</span><span><kbd>Shift</kbd> ${t("plaza.start.dash")}</span><span><kbd>E</kbd> ${t("plaza.start.interact")}</span><span><kbd>Q</kbd> ${t("plaza.start.emote")}</span><span><kbd>T</kbd> ${t("plaza.start.gift")}</span><span><kbd>M</kbd> ${t("plaza.start.map")}</span><span><kbd>B</kbd> ${t("plaza.start.book")}</span></div></div>
-  </div>
-</div>`;
 
 export function openPlaza(options: PlazaScreenOptions) {
   const layer = document.createElement("div");
