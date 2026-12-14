@@ -131,8 +131,14 @@ test("ultimate clips", async ({ browser }) => {
         a.tick();
         const snap = a.snapshot();
         for (const e of snap.events ?? [])
-          if (e.owner === "me" && (e.kind === "cast" || e.kind === "beam"))
+          // A snapshot carries recent events again: each counts once, by id.
+          if (
+            e.owner === "me" &&
+            (e.kind === "cast" || e.kind === "beam") &&
+            !w.__casts.some((c: any) => c.id === e.id)
+          )
             w.__casts.push({
+              id: e.id,
               frame: w.__frame,
               kind: e.kind,
               abilityId: e.abilityId,
