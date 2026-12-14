@@ -29,8 +29,10 @@ const SIZES = [
   { name: "852x393-island", width: 852, height: 393, island: true },
 ];
 
-for (const lang of ["en", "es", "vi"])
-  for (const size of SIZES)
+const LANGS = (process.env.SHOT_LANGS ?? "en,es,vi").split(",");
+const ONLY = process.env.SHOT_SIZES?.split(",");
+for (const lang of LANGS)
+  for (const size of SIZES.filter((s) => !ONLY || ONLY.includes(s.name)))
     test(`the Ultimate button in ${lang} at ${size.name}`, async ({
       browser,
     }) => {
