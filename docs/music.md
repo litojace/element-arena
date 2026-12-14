@@ -120,11 +120,24 @@ No court has an ambience: no crowd, sea, forge or wind under a match, and no dru
 
 Effects are synthesized, not recorded (`sfx.ts`): a recipe is up to eight short layers, each a tone or filtered noise with its own pitch and filter sweep, and nothing downloads. Each sound costs a handful of Web Audio nodes, released when it ends.
 
-Skill sounds come from the shared data (`sfx-recipes.ts`), so a new champion needs no sound work:
+### Skill sounds: every champion its own
+
+Every skill has its own cast sound, written for what it does and who casts it (owner, 14 Dec: "thiết kế lại âm thanh đặc biệt của từng skill của mỗi tướng"; its design and measurements: [docs/audio/skill-sounds.md](audio/skill-sounds.md)). They live in `apps/client/src/skill-sounds/`, one sheet per champion, one recipe per ability id, built from a few instruments (`instruments.ts`: tone, noise, ping, glass, thump, crack, bubble):
+
+- **A champion has an identity**: its animal, element and personality give it a palette (Voltkit chirps and crackles, Pyranda "pomf"s like a mortar, Glacelle rings like glass) and a **two-note motif** heard in its key skills and its ultimate.
+- **A skill says what it does**: a lob whistles as it arcs, a wall of fire rises and holds, a freeze cracks, a dash rushes. No two skills of one champion share a sound (`tests/unit/skill-sounds.test.ts`).
+- **The slot is the size**: basics short and quiet, ultimates a wind-up and a payoff, up to 1.5 s.
+- **Loudness is set from measurement**: each recipe's `gain` is fitted (`scripts/skill-sfx/render.spec.ts`, `fit-gains.ts`) so every basic sits at −19.2 dB, every skill at −14.6 and every ultimate at −10.4 through a phone's range, within 1 dB, peaking at most +3 dBFS before the bus (after it, under full scale) (`tests/visual/skill-sounds.spec.ts`). Those targets are the medians of the shared recipes they replaced, so the mix around them did not move.
+
+A new champion, or a skill without a sheet entry, still sounds: `castRecipeOf` falls back to the shared recipe (`sfx-recipes.ts` `castRecipe`), from the data:
 
 - **The element is the timbre**: Electric zaps and crackles, Fire roars and crackles, Water bloops and splashes, Aura rings like glass, Light chimes, Psychic warbles, Earth thuds and knocks, Shadow breathes darkly, Nature knocks like wood and rustles. A new element sounds like Aura until it gets a palette (the unit test asks for one).
 - **The kind is the gesture**: a shot, a volley, a strike, a beam, a field, a move or a buff (`KIND_GESTURES`; TypeScript asks for every new kind).
-- **The slot is the size**: basics are short and quieter, ultimates longer with a low swell and a bright tail. Sturdier champions (more health) sound lower, light ones higher, so two champions of one element differ.
+- **The slot is the size**, and sturdier champions (more health) sound lower.
+
+A skill's later pulses (`burst` events: a field's pulse, a landing) still play a short shot of its element.
+
+### Hits, cues and how they play
 
 Hits tell yours (a crisp confirm), the ones you take (duller) and others' apart, grow with the damage, add a touch of the attacker's element, and mark knockouts, combos, ambushes and misses. Burn ticks are a quiet tick, at most one per beat per target. Other players' casts play at 42%, panned to their side and softer with distance. Your own cast plays on the key press and not again when the server confirms it (`cast-prediction.ts`). There are also cues for dashes, jumps, landings, healing orbs, ult ready, EX armed, the countdown and "Fight", the end of a round, arena hazards and button taps (not on the battle's touch buttons, which sound as their casts).
 
@@ -136,9 +149,9 @@ Every recipe was rendered offline in Chromium and measured: peak, the loudest 50
 
 | Sound                         | Against a skill | Note                             |
 | ----------------------------- | --------------- | -------------------------------- |
-| Basic attacks                 | about −4 dB     | Repeated all match: quieter      |
-| Skills                        | 0               | Each within about ±4 dB          |
-| Ultimates                     | about +4 dB     |                                  |
+| Basic attacks                 | −4.6 dB         | Repeated all match: quieter      |
+| Skills                        | 0               | Each within 1 dB (measured)      |
+| Ultimates                     | +4.2 dB         | Each within 1 dB (measured)      |
 | Hits (8 / 25 damage)          | −4 / +1 dB      | Knockouts +3 to +5 dB            |
 | Burn ticks, misses            | about −15 dB    |                                  |
 | Dash, orb, countdown, EX      | −5 to −7 dB     |                                  |
