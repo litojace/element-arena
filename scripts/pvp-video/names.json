@@ -1,0 +1,21 @@
+{
+  "_": "The names over the bot fighters in every Reel (owner, 13 Dec PT: \"cho những reel từ giờ về sau: đặt tên nhân vật cho bot giống người chơi thật xíu\"): written as players name themselves in a casual game, short (10 characters or fewer, under the game's 20, so none clips on the HUD at 1080 wide), never a real person's name or handle, a brand, a streamer or anything rude. record.spec.ts picks one set per match from its seed and writes it into the master's meta, which reel.py reads; NAMES=a,b,c,d overrides both. docs/instagram.md, \"Bot names in Reels\".",
+  "pool": [
+    "kairo_22",
+    "mochi.exe",
+    "sunnyyy",
+    "lil_ember",
+    "zzzbunny",
+    "pipsqueak7",
+    "nova_xo",
+    "tofu_tank",
+    "bobatime9",
+    "ghostie_",
+    "sleepyfox",
+    "cloud_bean",
+    "yuzu.jpg",
+    "noodlecat",
+    "moonpie_",
+    "frogboi42"
+  ]
+}

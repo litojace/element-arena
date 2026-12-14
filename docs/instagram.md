@@ -292,6 +292,17 @@ before). Each cover (`26-ffa-reel-cover.jpg`, `27-teams-reel-cover.jpg`,
 also the stories) shows the four fighters' selection art, no result,
 checked for font fallback.
 
+**Bot names in Reels** (owner, 13 Dec PT: "cho những reel từ giờ về sau:
+đặt tên nhân vật cho bot giống người chơi thật xíu"). Every Reel filmed
+from now on names its bot fighters as players name themselves in a casual
+game (`kairo_22`, `mochi.exe`, `sunnyyy`), not "Mochi" or "Kairo". The names
+live in one list, `scripts/pvp-video/names.json`: 10 characters or fewer
+(the game allows 20, and none clips on the HUD at 1080 wide), never a real
+person's name or handle, a brand, a streamer or anything rude. The recorder
+picks four from it by the match's seed and writes them into the master,
+where `reel.py` reads them; `NAMES=a,b,c,d` sets them by hand. Reels cut
+before 13 Dec (24 to 27, and 25's repost) keep their names.
+
 **Whole matches as Reels, postponed** (8 Dec). Three PvP matches filmed
 start to finish in the phone view (`scripts/pvp-video/`) were scheduled
 for Wed 9, Sun 13 and Mon 21 Dec (#1101), then held back (the owner, 8 Dec,
