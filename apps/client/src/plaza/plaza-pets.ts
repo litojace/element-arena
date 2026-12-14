@@ -35,6 +35,8 @@ import {
   paintPetFx,
   type PetFx,
 } from "../pets/pet-fx";
+import { mythicSprites, type MythicSprite } from "../pets/mythic-fx";
+import { drawWithMythic } from "../pets/mythic-fx-canvas";
 import {
   stepPlazaView,
   type PlazaView,
@@ -180,6 +182,8 @@ export class PlazaPet {
   /** Its walk, breath, blinks and tricks, part by part. */
   readonly anim: PetAnimator;
   private mats: Partial<Record<PetBone, Mat>> = {};
+  /** A Mythical's sprites this frame (pets/mythic-fx.ts), reused. */
+  private sprites: MythicSprite[] = [];
   private order: PetPart[] = [];
   private speed = 0;
   private side = -1;
@@ -470,15 +474,26 @@ export class PlazaPet {
       g.scale(this.anim.face * sx * k, sy * k);
       g.translate(-50, -92);
       const m = this.anim.matrices(this.mats);
-      for (const p of partsInOrder(rig, this.anim, this.order)) {
-        const t = m[p.layer];
-        if (t) {
-          g.save();
-          g.transform(t[0], t[1], t[2], t[3], t[4], t[5]);
-          g.drawImage(p.image, p.x, p.y, p.w, p.h);
-          g.restore();
-        } else g.drawImage(p.image, p.x, p.y, p.w, p.h);
-      }
+      // A Mythical's aura and head sprites round its parts (mythic-fx.ts);
+      // none with Reduce motion.
+      mythicSprites(
+        this.skin,
+        time,
+        { view: this.anim.view, moving: this.moving },
+        this.sprites,
+      );
+      if (reduced) this.sprites.length = 0;
+      drawWithMythic(g, this.sprites, time, m.accTop, () => {
+        for (const p of partsInOrder(rig, this.anim, this.order)) {
+          const t = m[p.layer];
+          if (t) {
+            g.save();
+            g.transform(t[0], t[1], t[2], t[3], t[4], t[5]);
+            g.drawImage(p.image, p.x, p.y, p.w, p.h);
+            g.restore();
+          } else g.drawImage(p.image, p.x, p.y, p.w, p.h);
+        }
+      });
     } else {
       g.scale(((turn?.flip ?? this.flip) ? -1 : 1) * sx, sy);
       // The art's feet are at 92% of its box (pet-art.ts).

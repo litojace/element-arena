@@ -1579,7 +1579,8 @@ export const PET_PARTICLE_SPOTS: readonly (readonly [number, number])[] = [
 ];
 /** How many particles a skin with an effect shows. */
 export const petParticleCount = (skin: PetSkin) =>
-  skin.effect ? (skin.rarity === "epic" ? 4 : 5) : 0;
+  // A Mythical's head sprites take their place (pets/mythic-fx.ts).
+  skin.effect && !skin.mythic ? (skin.rarity === "epic" ? 4 : 5) : 0;
 /**
  * One particle's picture alone, centred on (0, 0) within ±6 units (pets/
  * pet-fx.ts paints it for the canvases), or none for a skin without one.
