@@ -363,8 +363,9 @@ and check:
   capes and back pieces that grow from the back sit behind the body from
   the front, in front of it from the back (over the shoulders, upper back,
   the garment's back and the head: from behind, the head never covers any
-  part of a wing; owner, 14 Dec: "phần cánh của lumoth bị phần đầu che
-  mất 1 phần"), and near side in front, far side behind, in profile. This
+  part of anything on the back, wings, shells, capes, packs, fins and
+  props alike; owner, 14 Dec: "tất cả những gì thuộc về phần lưng đều
+  phải được nằm trên phần đầu"), and near side in front, far side behind, in profile. This
   holds for a champion's own look as well as every skin. A halo or ring round the head has
   its near arc in front of the head and its far arc behind it, from every
   side. Check the three views side by side before calling it done.
