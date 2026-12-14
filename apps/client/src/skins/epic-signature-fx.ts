@@ -5,6 +5,7 @@ import { fxGroundY } from "./fx-ground";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import { groundHalfRing } from "./ground-arc";
 import { auraTurn } from "./aura-turn";
+import { castFlourish, legendTouchOf } from "./legend-touch";
 
 /**
  * Signature effects for the Legendary skins: each Nova Vanguard suit and
@@ -3498,6 +3499,10 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
       ctx.emit({ x: ctx.x, y: ctx.headY + 6 * sc, vx: Math.cos(a) * 130, vy: Math.sin(a) * 160, life: 1.1, size: 2.8 * sc, color: 0xfff3c4, to: sig.c, shape: "star", glow: true, behind: true, drag: 2.2, fadeIn: 0.1, grow: 0.5 });
     }
   }
+  // PROTOTYPE (docs/skins/legendary-fx-proposal): a skill's cast throws the
+  // collection's own particles out of the fighter's front.
+  const touch = ctx.cast ? legendTouchOf(skin) : undefined;
+  if (touch) castFlourish(ctx, touch, [sig.c, sig.h]);
   if (ctx.ultimate) {
     // One burst in the motif's own shape, plus a ring on the ground.
     const n = ctx.ambient ? 11 : 6;
@@ -3581,6 +3586,8 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
 
 /** Legendary's gold, the tier colour (TIER_COLORS.legendary). */
 const LEGEND_GOLD = 0xffbf3c;
+/** PROTOTYPE: the ink edge under the Legendary rim. */
+const LEGEND_INK = 0x2a1a0e;
 /**
  * Each collection's mark on the aura's ring: a small shape with `n` points
  * (`inner` is the notch depth, 1 for a plain polygon) in its colours.
@@ -3628,8 +3635,13 @@ function legendaryAura(f: Frame, collection: string | Heritage["mark"], mode: "r
     ry = rx * flat;
   const breathe = wave(t / 2400);
   // The pool of light, and the gold rim (its near half over the feet).
-  f.under.fillStyle(f.c, 0.1 + 0.06 * breathe).fillEllipse(f.x, f.ground, rx * 2.3, ry * 2.3);
-  flatRing(f, f.x, f.ground, rx, ry, LEGEND_GOLD, 0.55 + 0.25 * breathe, 1.5 * s, 10);
+  // PROTOTYPE (docs/skins/legendary-fx-proposal): an ink edge under the
+  // gold rim, so it stays apart from a warm champion's own ring (Voltkit,
+  // Coilemur, Sunbara...) and from a light court. Within the compact
+  // budget it takes the pool's call: the pool only draws in full.
+  if (full) f.under.fillStyle(f.c, 0.1 + 0.06 * breathe).fillEllipse(f.x, f.ground, rx * 2.3, ry * 2.3);
+  f.under.lineStyle(3.6 * s, LEGEND_INK, 0.5).strokeEllipse(f.x, f.ground, rx * 2, ry * 2);
+  flatRing(f, f.x, f.ground, rx, ry, LEGEND_GOLD, 0.7 + 0.25 * breathe, 1.8 * s, 10);
   if (mode === "rim") return;
   // Comets of light running round the rim, each a tail and a bright head.
   const comets = full ? 2 : 1;
@@ -3654,7 +3666,7 @@ function legendaryAura(f: Frame, collection: string | Heritage["mark"], mode: "r
     f.under.fillStyle(c, 0.95);
     for (let i = ci; i < 4; i += colors.length) {
       const a = rot + (i * Math.PI) / 2;
-      f.under.fillPoints(markPts(f.x + Math.cos(a) * rx, f.ground + Math.sin(a) * ry, 2.6 * s, mark.n, mark.inner, rot * 2), true);
+      f.under.fillPoints(markPts(f.x + Math.cos(a) * rx, f.ground + Math.sin(a) * ry, 3.4 * s, mark.n, mark.inner, rot * 2), true);
     }
   });
   // A soft light behind the shoulders.

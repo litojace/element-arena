@@ -134,6 +134,7 @@ import {
 import { PerfOverlay } from "../perf-overlay";
 import type { PetFollower } from "../pets/pet-follow";
 import { kit, whenPhaser } from "../phaser-runtime";
+import { legendHit } from "./legend-hit";
 import { updateNameplate, updateNameplateHealth } from "../player-nameplate";
 import { newestStep } from "../predict-fighter";
 import { prismatailAim } from "../prismatail-controls";
@@ -2151,6 +2152,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         skinColor ?? (ability && abilityColor.get(ability.id)) ?? event.color,
         reducedMotion,
       );
+    // PROTOTYPE (docs/skins/legendary-fx-proposal): a Legendary's own hit motes.
+    if (event.kind === "hit" && !reducedMotion)
+      legendHit(kit.fxFor(this), owner, event.x, event.y, skinColor);
     if (
       !reducedMotion &&
       (event.kind === "dash" || event.kind === "jump" || event.kind === "land")
