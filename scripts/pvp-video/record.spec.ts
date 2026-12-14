@@ -326,6 +326,18 @@ test("pvp round", async ({ browser }) => {
       content:
         ".rv-card.me, tr.me, li.me, .result-score { display: none !important; }",
     });
+  // A spectator's Reel draws its own score header above the game, so the
+  // game's score badge (names, scores, clock, round) is hidden over the court
+  // (owner, 14 Dec: "Ẩn panel tỉ số trong trận luôn cho trống sân"). Its
+  // note under it stays ("RING CLOSING · STAY INSIDE", overtime), and so do
+  // the round's and the match's cards. Hidden, not removed, so the game's
+  // layout is unchanged. HUD=1 keeps the badge.
+  if (spectate && !process.env.HUD)
+    await page.addStyleTag({
+      content: `#hud .hud-side, #hud #timer, #hud #round-label { visibility: hidden !important; }
+        #hud.hud::before { display: none !important; }
+        #hud.hud { background: none !important; box-shadow: none !important; border: 0 !important; }`,
+    });
   await page.addStyleTag({
     content: phone
       ? process.env.CONTROLS
