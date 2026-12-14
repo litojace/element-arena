@@ -4,7 +4,10 @@ import { creatureLayers } from "../../apps/client/src/creature-design";
 import {
   CRACK,
   CRACKS_AT,
+  crackLines,
   crackShare,
+  mainShape,
+  type Pt,
 } from "../../apps/client/src/skins/goldmend-cracks";
 import { GOLDMEND_ART } from "../../apps/client/src/skins/goldmend-art";
 import { GLAZE } from "../../apps/client/src/skins/goldmend-look";
@@ -125,5 +128,60 @@ describe("Goldmend cracks", () => {
       Object.values(front("terradon", stage)).join("");
     expect(at(2)).not.toContain(lit);
     expect(at(3)).toContain(lit);
+  });
+});
+
+/**
+ * Head cracks (lead's review, 14 Dec: a level pair over the eyes read as
+ * gold eyebrows): up and over the crown, never a mirrored pair, never
+ * lying level in the brow band above the eyes.
+ */
+describe("Goldmend head cracks", () => {
+  const DEG = 180 / Math.PI;
+  const heads = IDS.flatMap((id) =>
+    (["down", "left", "up"] as const).map((dir) => {
+      const head = creatureLayers(id, dir, "normal").layers.head;
+      return { key: `${id} ${dir}`, shape: mainShape(head)! };
+    }),
+  );
+  /** A line's slope from level, 0 to 90 degrees. */
+  const slope = ([x0, y0]: Pt, [x1, y1]: Pt) =>
+    Math.abs(Math.atan2(y1 - y0, x1 - x0) * DEG) > 90
+      ? 180 - Math.abs(Math.atan2(y1 - y0, x1 - x0) * DEG)
+      : Math.abs(Math.atan2(y1 - y0, x1 - x0) * DEG);
+
+  it.each(heads)(
+    "runs $key's over the crown, never level in the brow band",
+    ({ key, shape }) => {
+      expect(shape, key).toBeTruthy();
+      const band = shape.cy - shape.ry * 0.55;
+      for (const { main } of crackLines("head", shape, 3, `${key}-goldmend`)) {
+        const ends = [main[0], main[main.length - 1]];
+        expect(slope(ends[0], ends[1]), key).toBeGreaterThanOrEqual(25);
+        for (let i = 1; i < main.length; i++)
+          if (main[i][1] > band || main[i - 1][1] > band)
+            expect(
+              slope(main[i - 1], main[i]),
+              `${key} segment ${i}`,
+            ).toBeGreaterThan(20);
+      }
+    },
+  );
+
+  it.each(heads)("never mirrors two of $key's", ({ key, shape }) => {
+    const lines = crackLines("head", shape, 3, `${key}-goldmend`).map(
+      (l) => l.main,
+    );
+    for (let i = 0; i < lines.length; i++)
+      for (let j = i + 1; j < lines.length; j++) {
+        const [a, b] = [lines[i], lines[j]];
+        const mirrored =
+          Math.abs(a[0][0] - shape.cx + (b[0][0] - shape.cx)) < 3 &&
+          Math.abs(a[0][1] - b[0][1]) < 3 &&
+          Math.abs(
+            slope(a[0], a[a.length - 1]) - slope(b[0], b[b.length - 1]),
+          ) < 8;
+        expect(mirrored, `${key} ${i} ${j}`).toBe(false);
+      }
   });
 });

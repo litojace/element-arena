@@ -63,7 +63,7 @@ export function crackShare(
   return out;
 }
 
-type Pt = [number, number];
+export type Pt = [number, number];
 const r1 = (v: number) => +v.toFixed(1);
 
 /** A small seeded random stream (the same cracks in every view). */
@@ -77,7 +77,7 @@ function seeded(seed: string) {
   };
 }
 
-interface Oval {
+export interface Oval {
   cx: number;
   cy: number;
   rx: number;
@@ -85,7 +85,7 @@ interface Oval {
 }
 
 /** The box of a part's main shape (its first), in the part's own units. */
-function mainShape(layer: string): (Oval & { at: number }) | null {
+export function mainShape(layer: string): (Oval & { at: number }) | null {
   const first = /<(path|ellipse|circle)\b[^>]*\/?>/.exec(layer);
   if (!first) return null;
   const el = first[0];
@@ -194,11 +194,18 @@ function tapered(bent: Pt[], width: number) {
 }
 
 /** One crack and, on about half, a thinner branch from a middle bend. */
-function crack(random: () => number, start: Pt, angle: number, len: number) {
+function crack(
+  random: () => number,
+  start: Pt,
+  angle: number,
+  len: number,
+  twig = true,
+) {
   const main = wander(random, start, angle, len);
   let branch: Pt[] | null = null;
-  // A branch only on a long crack.
-  if (random() < 0.5 && len >= 20) {
+  // A branch only on a long crack, and never on an arm or a leg, where it
+  // ran beside its crack as a second line (lead's review).
+  if (twig && random() < 0.5 && len >= 20) {
     const from = main[1 + Math.floor(random() * (main.length - 2))];
     const off = (random() < 0.5 ? -1 : 1) * (0.6 + random() * 0.35);
     branch = wander(random, from, angle + off, len * 0.35);
@@ -223,32 +230,45 @@ const along = (pts: Pt[]) =>
   });
 
 /**
+ * A crack on the head (lead's review, 14 Dec: a level pair over the eyes
+ * read as gold eyebrows): from the side of the crown, above the brow band,
+ * up and over it at 30 to 70 degrees from level. The k-th crack on a head
+ * takes the other side from the last, higher, steeper and shorter, so two
+ * never mirror each other.
+ */
+function overCrown(random: () => number, b: Oval, k: number, side0: number) {
+  const odd = k % 2 === 1,
+    side = odd ? -side0 : side0;
+  // Where it starts, as an angle from the top of the head.
+  const from = odd ? 0.42 + random() * 0.12 : 0.74 + random() * 0.12;
+  const start: Pt = [
+    b.cx + side * Math.sin(from) * b.rx * 0.97,
+    b.cy - Math.cos(from) * b.ry * 0.97,
+  ];
+  const slope = ((odd ? 56 : 40) + random() * 10) * (Math.PI / 180);
+  return {
+    start,
+    angle: Math.atan2(-Math.sin(slope), -side * Math.cos(slope)),
+    len: b.rx * (odd ? 0.42 : 0.66) * (0.9 + random() * 0.2),
+  };
+}
+
+/**
  * Where a crack on a part starts and runs: from the edge of its main shape
  * at `a` (radians round it), across 40 to 60 percent of the part; on a
  * long part along its length. On the
  * head over the crown only (the face band starts at y 70 in the head's
  * units: art/face.ts), running along it.
  */
-function placed(random: () => number, part: CreaturePart, b: Oval, a: number) {
-  if (part === "head") {
-    // From the crown's side over its top, toward its middle.
-    const side = Math.cos(a) >= 0 ? 1 : -1;
-    const t = -Math.PI / 2 + side * (0.55 + random() * 0.3);
-    const start: Pt = [
-      b.cx + Math.cos(t) * b.rx * 0.95,
-      b.cy + Math.sin(t) * b.ry * 0.95,
-    ];
-    // It stops about the middle, on its own side, so two never meet.
-    const end: Pt = [
-      b.cx + side * b.rx * (0.12 - random() * 0.2),
-      b.cy - b.ry * (0.72 + random() * 0.12),
-    ];
-    return {
-      start,
-      angle: Math.atan2(end[1] - start[1], end[0] - start[0]),
-      len: Math.hypot(end[0] - start[0], end[1] - start[1]),
-    };
-  }
+function placed(
+  random: () => number,
+  part: CreaturePart,
+  b: Oval,
+  a: number,
+  k: number,
+  side: number,
+) {
+  if (part === "head") return overCrown(random, b, k, side);
   if (Math.max(b.rx, b.ry) > Math.min(b.rx, b.ry) * 1.2) {
     // A long part (an arm, a leg): from one end along its length, off its
     // middle line.
@@ -280,6 +300,53 @@ function placed(random: () => number, part: CreaturePart, b: Oval, a: number) {
 /** Clear room between two cracks, edge to edge (8 px at twice the size). */
 const SPACING = 4;
 
+/** A crack's main line and its branch, in the part's own units. */
+export interface CrackLine {
+  main: Pt[];
+  branch: Pt[] | null;
+}
+
+/**
+ * The lines of a part's cracks, in its own units: spread round the part,
+ * each a golden angle on from the last, the best of a few tries kept,
+ * furthest from those already drawn. The same `seed` draws the same first
+ * cracks whatever the count.
+ */
+export function crackLines(
+  part: CreaturePart,
+  shape: Oval,
+  count: number,
+  seed: string,
+): CrackLine[] {
+  const random = seeded(`${seed}:${part}`);
+  const drawn: CrackLine[] = [];
+  const turn = random() * Math.PI * 2;
+  const side = random() < 0.5 ? -1 : 1;
+  const limb = part.startsWith("arm") || part.startsWith("leg");
+  for (let i = 0; i < count; i++) {
+    let best: CrackLine | null = null,
+      room = -1;
+    for (let tryAt = 0; tryAt < 8; tryAt++) {
+      // The golden angle on from the last: spread round the part whatever
+      // the count, so a stage's new cracks leave the earlier ones be.
+      const a = turn + i * 2.39996 + (random() - 0.5) * 0.5;
+      const p = placed(random, part, shape, a, i, side);
+      const c = crack(random, p.start, p.angle, p.len, !limb);
+      const pts = along(c.main);
+      const gap = drawn.length
+        ? Math.min(...drawn.map((d) => apart(pts, along(d.main))))
+        : Infinity;
+      if (gap > room) {
+        best = c;
+        room = gap;
+      }
+      if (gap >= CRACK.edge + SPACING) break;
+    }
+    if (best) drawn.push(best);
+  }
+  return drawn;
+}
+
 /**
  * A part's cracks, drawn in its own units inside copies of the groups that
  * hold its main shape (so they take its scale and mirror). Empty for none.
@@ -296,32 +363,7 @@ export function partCracks(
   const own = layer.split("<mask")[0];
   const shape = count > 0 ? mainShape(own) : null;
   if (!shape) return "";
-  const random = seeded(`${seed}:${part}`);
-  // Spread round the part: each crack starts a golden angle on from the
-  // last, the best of a few tries kept, furthest from those already drawn.
-  const drawn: { main: Pt[]; branch: Pt[] | null }[] = [];
-  const turn = random() * Math.PI * 2;
-  for (let i = 0; i < count; i++) {
-    let best: (typeof drawn)[number] | null = null,
-      room = -1;
-    for (let tryAt = 0; tryAt < 8; tryAt++) {
-      // The golden angle on from the last: spread round the part whatever
-      // the count, so a stage's new cracks leave the earlier ones be.
-      const a = turn + i * 2.39996 + (random() - 0.5) * 0.5;
-      const p = placed(random, part, shape, a);
-      const c = crack(random, p.start, p.angle, p.len);
-      const pts = along(c.main);
-      const gap = drawn.length
-        ? Math.min(...drawn.map((d) => apart(pts, along(d.main))))
-        : Infinity;
-      if (gap > room) {
-        best = c;
-        room = gap;
-      }
-      if (gap >= CRACK.edge + SPACING) break;
-    }
-    if (best) drawn.push(best);
-  }
+  const drawn = crackLines(part, shape, count, seed);
   const mains = drawn.map((d) => d.main),
     branches = drawn.flatMap((d) => (d.branch ? [d.branch] : []));
   const fill = (lines: Pt[][], color: string, width: number, extra = "") =>
