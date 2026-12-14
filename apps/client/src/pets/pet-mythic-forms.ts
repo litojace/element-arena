@@ -26,6 +26,8 @@ export interface FormPiece {
   under?: string;
   over?: string;
   replace?: string;
+  /** The layer's own drawing, wrapped (a glow round it, painted once). */
+  wrap?: (svg: string) => string;
 }
 export type FormPieces = Partial<Record<PetLayerName, FormPiece>>;
 
@@ -155,7 +157,17 @@ function cometTail(p: FormPaint, view: PetView): FormPieces {
         star4(x, y, 3.2, "#ffffff"),
     )
     .join("");
-  return { tail: { replace: tail }, quills: { over: glints } };
+  // A rim of starlight round its quills: their own shape, grown, blurred
+  // and lit in its accent, under them (an svg filter, painted once with
+  // the rest of the pet: nothing a frame).
+  const halo = (svg: string) =>
+    `<defs><filter id="${id("quillHalo")}" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.4" result="grown"/><feGaussianBlur in="grown" stdDeviation="1.3" result="soft"/><feFlood flood-color="${light(c.accent, 0.35)}" flood-opacity=".95"/><feComposite in2="soft" operator="in"/></filter></defs>` +
+    `<g filter="url(#${id("quillHalo")})">${svg}</g>` +
+    svg;
+  return {
+    tail: { replace: tail },
+    quills: { wrap: halo, over: glints },
+  };
 }
 
 /* ----------------------------------------------------------- aurora veil */
@@ -227,7 +239,7 @@ function curtain(
   const top = light(c.accent, 0.25),
     mid = c.body,
     low = c.body2 ?? c.trim;
-  const streaks = [0.25, 0.5, 0.75]
+  const streaks = [0.33, 0.67]
     .map((s) => {
       const pts2: string[] = [];
       for (let i = 0; i <= 8; i++) {
@@ -238,173 +250,204 @@ function curtain(
           `${f(lp[0] + (rp[0] - lp[0]) * s)} ${f(lp[1] + (rp[1] - lp[1]) * s)}`,
         );
       }
-      return `<path d="M${pts2.join(" L ")}" fill="none" stroke="#ffffff" stroke-width=".7" stroke-linecap="round" opacity=".55"/>`;
+      return `<path d="M${pts2.join(" L ")}" fill="none" stroke="#ffffff" stroke-width=".5" stroke-linecap="round" opacity=".35"/>`;
     })
     .join("");
   return (
-    `<defs><linearGradient id="${g}" gradientUnits="userSpaceOnUse" x1="${a[0]}" y1="${a[1]}" x2="${d[0]}" y2="${d[1]}"><stop offset="0" stop-color="${top}" stop-opacity=".95"/><stop offset=".45" stop-color="${mid}" stop-opacity=".8"/><stop offset=".8" stop-color="${low}" stop-opacity=".55"/><stop offset="1" stop-color="${light(c.trim, 0.2)}" stop-opacity="0"/></linearGradient>` +
+    `<defs><linearGradient id="${g}" gradientUnits="userSpaceOnUse" x1="${a[0]}" y1="${a[1]}" x2="${d[0]}" y2="${d[1]}"><stop offset="0" stop-color="${top}" stop-opacity=".95"/><stop offset=".45" stop-color="${mid}" stop-opacity=".9"/><stop offset=".8" stop-color="${low}" stop-opacity=".72"/><stop offset="1" stop-color="${light(c.trim, 0.2)}" stop-opacity="0"/></linearGradient>` +
     `</defs>` +
     `<g opacity="${op}"><path d="${path}" fill="url(#${g})"/><path d="${edges}" fill="none" stroke="${mix(p.line, low, 0.4)}" stroke-opacity=".45" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>${streaks}</g>`
   );
 }
 
 /** Rays of light rising behind its bloom. */
-function rays(p: FormPaint, x: number, y: number, k = 1) {
+function rays(p: FormPaint, x: number, y: number) {
   const { c } = p;
   return [-26, 0, 26]
     .map((deg, i) => {
       const h = i === 1 ? 26 : 20;
-      return `<g transform="translate(${x} ${y}) scale(${k} 1) rotate(${deg})"><path d="M-2.4 0 Q -1.6 ${-h * 0.6} 0 ${-h} Q 1.6 ${-h * 0.6} 2.4 0 Z" fill="${light(i === 1 ? c.accent : c.trim, 0.15)}" stroke="${p.line}" stroke-width="1.2" stroke-opacity=".5" opacity=".9"/><path d="M0 -2 L 0 ${f(-h * 0.85)}" stroke="#fff" stroke-width=".7" stroke-linecap="round" opacity=".8"/></g>`;
+      return `<g transform="translate(${x} ${y}) rotate(${deg})"><path d="M-2.4 0 Q -1.6 ${-h * 0.6} 0 ${-h} Q 1.6 ${-h * 0.6} 2.4 0 Z" fill="${light(i === 1 ? c.accent : c.trim, 0.15)}" stroke="${p.line}" stroke-width="1.2" stroke-opacity=".5" opacity=".9"/><path d="M0 -2 L 0 ${f(-h * 0.85)}" stroke="#fff" stroke-width=".7" stroke-linecap="round" opacity=".8"/></g>`;
     })
     .join("");
 }
 
+/**
+ * Its own bloom, on its crown (no Legendary's lotus): four petals of
+ * aurora behind, three in front round a crystal heart; from behind, the
+ * petals' backs and no heart.
+ */
+function auroraBloom(p: FormPaint, x: number, y: number, back: boolean) {
+  const { c, id, line } = p;
+  const low = c.body2 ?? c.trim;
+  const petal = (deg: number, h: number, w: number, fill: string) =>
+    `<path d="M${x} ${y} C ${f(x - w)} ${f(y - h * 0.45)} ${f(x - w * 0.6)} ${f(y - h * 0.85)} ${x} ${f(y - h)} C ${f(x + w * 0.6)} ${f(y - h * 0.85)} ${f(x + w)} ${f(y - h * 0.45)} ${x} ${y} Z" fill="${fill}" stroke="${line}" stroke-width="1.2" stroke-linejoin="round" transform="rotate(${deg} ${x} ${y})"/>`;
+  const defs =
+    `<defs><linearGradient id="${id("bloomA")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${light(c.trim, 0.15)}"/><stop offset=".5" stop-color="${c.trim}"/><stop offset="1" stop-color="${c.accent}"/></linearGradient>` +
+    `<linearGradient id="${id("bloomB")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${light(c.body, 0.3)}"/><stop offset="1" stop-color="${low}"/></linearGradient></defs>`;
+  const behind = [-60, -24, 24, 60]
+    .map((d) => petal(d, 18, 7, `url(#${id("bloomB")})`))
+    .join("");
+  const front = back
+    ? ""
+    : [-34, 0, 34]
+        .map((d) => petal(d, 17, 6.6, `url(#${id("bloomA")})`))
+        .join("") +
+      // A crystal heart, a glint on it.
+      `<path d="M${x} ${f(y - 8)} L ${f(x + 4)} ${f(y - 3.2)} L ${x} ${f(y + 1)} L ${f(x - 4)} ${f(y - 3.2)} Z" fill="#ffffff" stroke="${line}" stroke-width="1" stroke-linejoin="round"/>` +
+      `<path d="M${x} ${f(y - 8)} L ${f(x + 4)} ${f(y - 3.2)} L ${x} ${f(y - 3.2)} Z" fill="${light(c.accent, 0.5)}"/>`;
+  return defs + behind + front;
+}
+
+/** The curtains' path for each view (from the bloom, down past it). */
+const VEIL: Record<
+  PetView,
+  { pts: [Pt, Pt, Pt, Pt]; w0: number; w1: number; op: number }[]
+> = {
+  front: [
+    {
+      pts: [
+        [44, 37],
+        [25, 40],
+        [14, 60],
+        [11, 88],
+      ],
+      w0: 8,
+      w1: 20,
+      op: 1,
+    },
+    {
+      pts: [
+        [56, 37],
+        [75, 40],
+        [86, 60],
+        [89, 88],
+      ],
+      w0: 8,
+      w1: 20,
+      op: 1,
+    },
+  ],
+  front3q: [
+    {
+      pts: [
+        [46, 37],
+        [31, 40],
+        [21, 60],
+        [18, 88],
+      ],
+      w0: 7,
+      w1: 16,
+      op: 0.95,
+    },
+    {
+      pts: [
+        [56, 37],
+        [77, 38],
+        [89, 58],
+        [93, 86],
+      ],
+      w0: 8,
+      w1: 20,
+      op: 1,
+    },
+  ],
+  side: [
+    {
+      pts: [
+        [54, 35],
+        [76, 34],
+        [90, 56],
+        [96, 82],
+      ],
+      w0: 8,
+      w1: 19,
+      op: 0.85,
+    },
+    {
+      pts: [
+        [52, 38],
+        [70, 42],
+        [80, 64],
+        [84, 90],
+      ],
+      w0: 8,
+      w1: 18,
+      op: 1,
+    },
+  ],
+  back3q: [
+    {
+      pts: [
+        [46, 39],
+        [34, 46],
+        [28, 66],
+        [26, 88],
+      ],
+      w0: 8,
+      w1: 17,
+      op: 0.95,
+    },
+    {
+      pts: [
+        [54, 39],
+        [66, 46],
+        [72, 66],
+        [74, 88],
+      ],
+      w0: 8,
+      w1: 17,
+      op: 0.95,
+    },
+  ],
+  back: [
+    {
+      pts: [
+        [46, 39],
+        [34, 46],
+        [28, 66],
+        [26, 88],
+      ],
+      w0: 8,
+      w1: 17,
+      op: 0.95,
+    },
+    {
+      pts: [
+        [54, 39],
+        [66, 46],
+        [72, 66],
+        [74, 88],
+      ],
+      w0: 8,
+      w1: 17,
+      op: 0.95,
+    },
+  ],
+};
+/** Turned three-quarters round, the bloom narrows about its middle. */
+const BLOOM_TURN: Record<PetView, number> = {
+  front: 1,
+  front3q: 0.8,
+  side: 0.7,
+  back3q: 0.8,
+  back: 1,
+};
+
 function auroraVeil(p: FormPaint, view: PetView): FormPieces {
-  switch (view) {
-    case "front":
-      return {
-        accBack: {
-          under:
-            rays(p, 50, 26) +
-            curtain(
-              p,
-              "L",
-              [
-                [44, 36],
-                [26, 40],
-                [16, 60],
-                [13, 88],
-              ],
-              6,
-              15,
-              0.95,
-            ) +
-            curtain(
-              p,
-              "R",
-              [
-                [56, 36],
-                [74, 40],
-                [84, 60],
-                [87, 88],
-              ],
-              6,
-              15,
-              0.95,
-            ),
-        },
-      };
-    case "front3q":
-      return {
-        accBack: {
-          under:
-            rays(p, 50.5, 26, 0.8) +
-            curtain(
-              p,
-              "L",
-              [
-                [46, 36],
-                [32, 40],
-                [22, 60],
-                [20, 88],
-              ],
-              5,
-              12,
-              0.9,
-            ) +
-            curtain(
-              p,
-              "R",
-              [
-                [56, 36],
-                [76, 38],
-                [88, 58],
-                [92, 86],
-              ],
-              6,
-              15,
-              0.95,
-            ),
-        },
-      };
-    case "side":
-      return {
-        accBack: {
-          under:
-            rays(p, 51.5, 26) +
-            curtain(
-              p,
-              "F",
-              [
-                [54, 34],
-                [76, 34],
-                [90, 56],
-                [96, 82],
-              ],
-              6,
-              15,
-              0.8,
-            ) +
-            curtain(
-              p,
-              "N",
-              [
-                [52, 37],
-                [70, 42],
-                [80, 64],
-                [84, 90],
-              ],
-              6,
-              14,
-              0.95,
-            ),
-        },
-      };
-    case "back3q":
-    case "back": {
-      // From behind it falls over its back: nearer the camera than the body,
-      // under its arms and the bloom.
-      const k = view === "back3q" ? 0.8 : 1;
-      const x = view === "back3q" ? 50.5 : 50;
-      const sq = (svg: string) =>
-        k === 1
-          ? svg
-          : `<g transform="translate(${x} 0) scale(${k} 1) translate(${-x} 0)">${svg}</g>`;
-      return {
-        accBack: { under: sq(rays(p, x, 26)) },
-        body: {
-          over: sq(
-            curtain(
-              p,
-              "L",
-              [
-                [46, 38],
-                [34, 46],
-                [28, 66],
-                [26, 88],
-              ],
-              6,
-              13,
-              0.92,
-            ) +
-              curtain(
-                p,
-                "R",
-                [
-                  [54, 38],
-                  [66, 46],
-                  [72, 66],
-                  [74, 88],
-                ],
-                6,
-                13,
-                0.92,
-              ),
-          ),
-        },
-      };
-    }
-  }
+  const x =
+    view === "side" ? 51.5 : view === "front" || view === "back" ? 50 : 50.5;
+  const k = BLOOM_TURN[view];
+  const behind = view === "back" || view === "back3q";
+  const curtains = VEIL[view]
+    .map((v, i) => curtain(p, `${i}`, v.pts, v.w0, v.w1, v.op))
+    .join("");
+  // The bloom and its rays: one ornament the rig sways (pet-rig.ts, "bloom").
+  const crown = `<g transform="translate(${x} 0) scale(${k} 1) translate(${-x} 0)">${rays(p, x, 30)}${auroraBloom(p, x, 37, behind)}</g>`;
+  return behind
+    ? // From behind it falls over its back: nearer the camera than the body,
+      // under its arms.
+      { body: { over: curtains }, accTop: { over: crown } }
+    : { accBack: { under: curtains }, accTop: { over: crown } };
 }
 
 /* ------------------------------------------------------------ reef crest */
@@ -542,12 +585,18 @@ function seaFan(p: FormPaint, x: number, y: number, h: number, col: string) {
 function reefCrest(p: FormPaint, view: PetView): FormPieces {
   const { c } = p;
   const cols = [mix(c.trim, "#ff4d8d", 0.55), c.trim, light(c.accent, 0.1)];
+  // The sea fan is its own ornament (pet-rig.ts, "fan": it sways as if
+  // under water); the branching corals grow on the shell.
   const reef = REEF[view]
-    .map(([x, y, h, k, lean]) =>
-      h >= 18
-        ? // A sea fan is flat, facing front and back: edge-on in profile.
-          `<g transform="translate(${x} 0) scale(${FAN_TURN[view]} 1) translate(${-x} 0)">${seaFan(p, x, y, h, cols[k]!)}</g>`
-        : coral(p, x, y, h, cols[k]!, lean),
+    .filter(([, , h]) => h < 18)
+    .map(([x, y, h, k, lean]) => coral(p, x, y, h, cols[k]!, lean))
+    .join("");
+  const fan = REEF[view]
+    .filter(([, , h]) => h >= 18)
+    .map(
+      ([x, y, h, k]) =>
+        // Flat, facing front and back: edge-on in profile.
+        `<g transform="translate(${x} 0) scale(${FAN_TURN[view]} 1) translate(${-x} 0)">${seaFan(p, x, y, h, cols[k]!)}</g>`,
     )
     .join("");
   // Pearls set at the corals' feet.
@@ -558,7 +607,7 @@ function reefCrest(p: FormPaint, view: PetView): FormPieces {
         `<circle cx="${x + 2.4}" cy="${y + 1.4}" r="1.6" fill="#fff8e7" stroke="${p.line}" stroke-width=".8"/><circle cx="${x + 2}" cy="${y + 1}" r=".5" fill="#fff"/>`,
     )
     .join("");
-  return { body: { over: reef + pearls } };
+  return { body: { over: reef + pearls }, accTop: { over: fan } };
 }
 
 /* ----------------------------------------------------------------- entry */
@@ -592,7 +641,7 @@ export function withFormPieces(
   const out = layers.map(([n, svg]) => {
     const piece = pieces[n];
     if (!piece) return [n, svg] as [PetLayerName, string];
-    const mid = piece.replace ?? svg;
+    const mid = piece.replace ?? (piece.wrap ? piece.wrap(svg) : svg);
     return [n, (piece.under ?? "") + mid + (piece.over ?? "")] as [
       PetLayerName,
       string,

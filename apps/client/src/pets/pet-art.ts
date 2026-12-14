@@ -280,7 +280,8 @@ export type PetLayerName =
   | "head"
   | "eyes"
   | "top"
-  | "accFront";
+  | "accFront"
+  | "accTop";
 type Layers = [PetLayerName, string][];
 
 /* ------------------------------------------------------------ accessories */
@@ -895,16 +896,19 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
     // The comet is the star on its crown: its tail streams back from the
     // star (tapering to points, a bright core down the middle), never a
     // streak in the air beside it.
-    back: cometTail(p, h.x, h.y - 13),
-    front:
-      `<path d="M${h.x - 13} ${h.y + 7} L ${h.x - 15} ${h.y - 6} L ${h.x - 7} ${h.y + 1} L ${h.x} ${h.y - 9} L ${h.x + 7} ${h.y + 1} L ${h.x + 15} ${h.y - 6} L ${h.x + 13} ${h.y + 7} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.5" stroke-linejoin="round"/>` +
+    // The comet is its own ornament, over the crown: the rig bobs it as
+    // if it flew (pet-rig.ts, "comet").
+    top:
+      cometTail(p, h.x, h.y - 13) +
       star(
         h.x,
         h.y - 13,
         5,
         "#fff",
         ` stroke="${p.c.accent}" stroke-width="1"`,
-      ) +
+      ),
+    front:
+      `<path d="M${h.x - 13} ${h.y + 7} L ${h.x - 15} ${h.y - 6} L ${h.x - 7} ${h.y + 1} L ${h.x} ${h.y - 9} L ${h.x + 7} ${h.y + 1} L ${h.x + 15} ${h.y - 6} L ${h.x + 13} ${h.y + 7} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.5" stroke-linejoin="round"/>` +
       `<circle cx="${h.x - 7}" cy="${h.y + 4}" r="1.6" fill="${p.c.accent}"/><circle cx="${h.x + 7}" cy="${h.y + 4}" r="1.6" fill="${p.c.accent}"/>`,
   }),
 
@@ -1129,6 +1133,11 @@ const ACC_KIND: Record<PetAccessory, AccKind> = {
 interface AccParts {
   back?: string;
   front?: string;
+  /**
+   * An ornament over all of it that moves on its own (the comet on a
+   * crown): on its own layer, `accTop`, so the rig can bob or sway it.
+   */
+  top?: string;
   over?: boolean;
 }
 type AccTurned = (p: Paint, s: Shape) => AccParts;
@@ -1540,7 +1549,12 @@ function accessoryIn(
         ? `<g transform="rotate(${n.r} ${n.x} ${n.y})">${out}</g>`
         : out;
     };
-    return { ...drawn, back: narrow(drawn.back), front: narrow(drawn.front) };
+    return {
+      ...drawn,
+      back: narrow(drawn.back),
+      front: narrow(drawn.front),
+      top: narrow(drawn.top),
+    };
   }
   const own = ACC_TURNED[acc]?.[view as "side" | "back"];
   if (own) {
@@ -1558,6 +1572,7 @@ function accessoryIn(
     return {
       back: squeeze(drawn.back, shape.head.x, 0.84),
       front: squeeze(drawn.front, shape.head.x, 0.84),
+      top: squeeze(drawn.top, shape.head.x, 0.84),
     };
   return drawn;
 }
@@ -2191,6 +2206,8 @@ export function petLayers(
     if (i === collarAt) layers.push(["accFront", front!]);
   });
   if (front && collarAt < 0) layers.push(["accFront", front]);
+  const ornament = scaled(drawn.top);
+  if (ornament) layers.push(["accTop", ornament]);
   // A Mythical's own parts (pet-mythic-forms.ts), on the layers they grow from.
   const formed = skin.mythic
     ? withFormPieces(layers, mythicFormPieces(skin.mythic.form, p, view))

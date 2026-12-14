@@ -654,6 +654,9 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
           "petals",
           "#7ff7e8",
         ),
+        // Its bloom was Sunflower Sovereign's lotus (a Legendary): it
+        // grows its own (pet-mythic-forms.ts).
+        accessory: undefined,
         mythic: {
           form: "aurora-veil",
           aura: "aurora-curtain",
