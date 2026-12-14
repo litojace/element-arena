@@ -284,3 +284,29 @@ describe("Goldmend crack width", () => {
         expect(Math.max(...l.map((p) => p.w))).toBeLessThan(CRACK.gold * 0.8);
   });
 });
+
+/**
+ * A higher stage never shows fewer cracks than a lower one, in any view
+ * (lead's review, 14 Dec): a crack that finds no room is left out, so the
+ * count can stay level from one stage to the next, never drop.
+ */
+describe("Goldmend crack counts by stage", () => {
+  const cracks = (id: CharacterId, dir: string, stage: number) =>
+    (
+      Object.values(
+        creatureLayers(id, dir as "down", "normal", {
+          skin: `${id}-goldmend`,
+          stage,
+        }).layers,
+      )
+        .join("")
+        .match(/fill="#fff2c4" stroke="none"/g) ?? []
+    ).length;
+  it.each(IDS)("never drops for %s from one stage to the next", (id) => {
+    for (const dir of ["down", "left", "right", "up"]) {
+      const n = [1, 2, 3].map((stage) => cracks(id, dir, stage));
+      expect(n[1], `${id} ${dir} II vs I: ${n}`).toBeGreaterThanOrEqual(n[0]);
+      expect(n[2], `${id} ${dir} III vs II: ${n}`).toBeGreaterThanOrEqual(n[1]);
+    }
+  });
+});
