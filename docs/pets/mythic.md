@@ -162,7 +162,7 @@ own, where it plays (taps, waiting, its hello; its power stays its
 species'), that no other rarity has one, that it starts and ends at rest
 in every view, and that its sprites stay within the budget.
 
-Pictures: [each on the Shop's stage, picked](mythic/signature/shop.webp), 8 frames 0.3 s apart.
+Pictures: [each on the Shop's stage, picked](mythic/signature/shop.webp), 8 frames 0.3 s apart; [Aurora Bloom, Comet King, World Seed and Nebula Shell, zoomed](mythic/signature/zoom.webp).
 
 ## Cost
 
