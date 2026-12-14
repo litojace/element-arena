@@ -202,7 +202,11 @@ const crescentGem: HeadDesign = (h) => {
   };
 };
 
-/** Terradon's sapling, re-fired in porcelain: a gold-mended stem, two leaves and a lit bud. */
+/**
+ * Terradon's sapling, re-made: a porcelain stem whose two leaves have grown
+ * into two little white feathers with gold quills (a cherub's wings in
+ * miniature, from its own sprout, never wings on its back), its bud lit.
+ */
 const porcelainSprout: HeadDesign = ({ k, light, hot }) => {
   const x = k.hx,
     y = Math.max(k.ht, 16);
@@ -211,23 +215,8 @@ const porcelainSprout: HeadDesign = ({ k, light, hot }) => {
     flame: crest(
       k.line(stem, k.ink, 3.4) +
         k.line(stem, GLAZE.white, 2) +
-        k.path(
-          `M${x} ${y - 6}Q${x - 12} ${y - 14} ${x - 15} ${y - 5}Q${x - 7} ${y - 1} ${x} ${y - 6}Z`,
-          GLAZE.white,
-          k.ink,
-          0.9,
-        ) +
-        k.path(
-          `M${x + 1} ${y - 8}Q${x + 13} ${y - 18} ${x + 16} ${y - 9}Q${x + 8} ${y - 3} ${x + 1} ${y - 8}Z`,
-          GLAZE.white,
-          k.ink,
-          0.9,
-        ) +
-        k.line(
-          `M${x - 13} ${y - 6}L${x - 7} ${y - 8}L${x - 4} ${y - 6}M${x + 14} ${y - 10}L${x + 8} ${y - 11}L${x + 5} ${y - 9}`,
-          GLAZE.gilt,
-          0.9,
-        ) +
+        feather(k, x, y - 7, Math.PI + 0.55, 21, 10, GLAZE.white) +
+        feather(k, x + 1, y - 9, -0.6, 22, 10, GLAZE.white) +
         k.lume(
           "pulse",
           k.circle(x + 1, y - 14, 3, light, GLAZE.giltDark, 0.6) +
@@ -409,32 +398,48 @@ const leafFeathers: HeadDesign = (h) => {
   };
 };
 
-/** Mossloth's moss tuft, re-made as a crown of white-gold blossoms on a gold band. */
-const blossomCrown: HeadDesign = ({ k, light }) => {
+/** One white-gold blossom: five porcelain petals round a lit gold heart. */
+const blossom = (
+  k: HeadCtx["k"],
+  light: string,
+  x: number,
+  by: number,
+  r: number,
+) =>
+  [0, 1, 2, 3, 4]
+    .map((i) => {
+      const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+      return k.circle(
+        x + Math.cos(a) * r * 0.6,
+        by + Math.sin(a) * r * 0.6,
+        r * 0.5,
+        GLAZE.white,
+        k.ink,
+        0.6,
+      );
+    })
+    .join("") +
+  k.lume(
+    "pulse",
+    k.circle(x, by, r * 0.32, GLAZE.gilt, GLAZE.giltDark, 0.5),
+    0,
+    light,
+  );
+
+/**
+ * Mossloth's moss tuft, re-made as a crown of white-gold blossoms on a gold
+ * band; from Stage II the crown lifts off its head and floats as a halo of
+ * the same blossoms (its own flowers made its angel's halo).
+ */
+const blossomCrown: HeadDesign = (ctx) => {
+  const { k, light } = ctx;
+  if (ctx.stage >= 2) return halo(ctx, (x, y) => blossom(k, light, x, y, 4.4));
   const top = skullTop(k),
     brow = browLine(k);
   const y = top + (brow - top) * 0.28,
     h = 3.6;
   const bloom = ([x, by]: [number, number], r: number) =>
-    [0, 1, 2, 3, 4]
-      .map((i) => {
-        const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
-        return k.circle(
-          x + Math.cos(a) * r * 0.6,
-          by + Math.sin(a) * r * 0.6,
-          r * 0.5,
-          GLAZE.white,
-          k.ink,
-          0.6,
-        );
-      })
-      .join("") +
-    k.lume(
-      "pulse",
-      k.circle(x, by, r * 0.32, GLAZE.gilt, GLAZE.giltDark, 0.5),
-      0,
-      light,
-    );
+    blossom(k, light, x, by, r);
   const us = k.side
     ? [k.side * 0.15, k.side * 0.5, k.side * 0.85]
     : [-0.75, -0.38, 0, 0.38, 0.75];
@@ -533,13 +538,14 @@ export function goldmendHead(
   dir: Facing,
   head: { cx: number; top: number },
   ownFlame: string,
+  stage = 1,
 ): HeadPieces {
   const look = GOLDMEND_LOOK[id];
   const empty = { flame: ownFlame, hat: "", earsUnder: "" };
   if (!look) return empty;
   const { light, hot } = ELEMENT_LIGHT[look.element];
   const k = stageKit(id, dir, head, []);
-  const p = HEADS[id]({ k, own: ownFlame, light, hot });
+  const p = HEADS[id]({ k, own: ownFlame, light, hot, stage });
   const mark = (svg = "") =>
     svg ? `<g data-goldmend-head="${id}">${svg}</g>` : "";
   return {

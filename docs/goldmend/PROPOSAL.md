@@ -226,6 +226,40 @@ earlier colour sheets' commit, 5ddaca1b0). A consequence: from the front
 the head keeps only the forehead's cracks; the body, limbs and the back
 carry the rest.
 
+### Angelic parts for the champions without wings (owner, 14 Dec)
+
+The owner (about 4:02 AM PT): "còn những chi tiết bộ phận nào thiết kế lại
+được theo phong cách thiên thần thì làm đi nha nhất là do những tướng ko
+được áp dụng thiết kế cánh thiên thần". Each champion without wings turns
+one or two of its own parts angelic, from its own traits. There are still
+no wings stuck on, no glowing wings, and no feathered back in place of its
+body:
+
+- **Terradon:** its sapling's two leaves have grown into two little white
+  feathers with gold quills, a cherub's wings in miniature on its own sprout
+  (every stage); the rose window in its shell at III.
+- **Wombolder:** from Stage II its boulder is white marble (the stone
+  glazed white over its own shading, step `marble`), its cracks mended in
+  gold over it, the gold sun inlaid at III; its halo of gold pebbles as
+  before.
+- **Pangrove:** from Stage II its tail's tip is a plume of three little white
+  feathers fanning out and down (step `tail-plume`), the olive sprig rising
+  up from it at III, front and back alike.
+- **Mossloth:** its crown of blossoms lifts off its head at Stage II and
+  floats as a halo of the same blossoms (its own flowers became its halo);
+  the lilies rise from its garden at III.
+
+Lumoth, Mystowl, Glacelle and Halcyra keep their own wings; their extra
+details come in the next pass.
+
+**Halos in battle.** The battle rig draws the `hat` layer only for a crest
+that animates on its own (`partsFor`, `ANIMATED_CRESTS`), so a halo on it
+was missing in every fight for Lumoth, Pyranda, Astrabun, Wombolder and
+Shadopus, though the Shop showed it. A head piece's overlay now goes where
+every skin's headwear goes (`skinPieceLayer`): the head-top layer, drawn
+over every other part of the head. `tests/unit/goldmend-art.test.ts` checks
+that the halo's layer is one the rig draws, and fails without the fix.
+
 ### The Stage III ring: kept, whole from every side
 
 The gilded ring turning behind the back at Stage III stays (owner, 14 Dec,

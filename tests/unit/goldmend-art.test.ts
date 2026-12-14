@@ -11,13 +11,16 @@ import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { GOLDMEND_LOOK } from "../../apps/client/src/skins/goldmend-look";
 import { goldmendStageSvg } from "../../apps/client/src/skins/modern-goldmend";
 import { HEAD } from "../../apps/client/src/skins/skin-art";
-import { partLayout } from "../../apps/client/src/animation/assets";
+import { partLayout, partsFor } from "../../apps/client/src/animation/assets";
 import {
   GOLDMEND_CONCEPTS,
   conceptFor,
 } from "../../apps/client/src/skins/goldmend-concepts";
 import { svgReach } from "./svg-reach";
-import { creatureParts } from "../../apps/client/src/creature-design";
+import {
+  ANIMATED_CRESTS,
+  creatureParts,
+} from "../../apps/client/src/creature-design";
 import { profilePartOrder } from "../../apps/client/src/creature-profile";
 
 /**
@@ -251,7 +254,11 @@ describe("Goldmend art", () => {
       "astrabun",
       "wombolder",
       "shadopus",
+      // Its blossom crown lifts into a halo from Stage II.
+      "mossloth",
     ];
+    /** The first stage a champion's halo shows (Stage I by default). */
+    const HALO_FROM: Partial<Record<CharacterId, number>> = { mossloth: 2 };
     const order = (dir: (typeof VIEWS)[number], id: CharacterId) =>
       dir === "down" ? creatureParts : profilePartOrder(dir, id);
 
@@ -272,8 +279,10 @@ describe("Goldmend art", () => {
 
     // No part of the head covers any part of a halo (owner, 14 Dec: "vòng
     // hào quang trên đầu ko được bị bộ phận phần đầu overlay"): both its
-    // arcs are on the layer drawn after every head layer, in every view and
-    // stage, and none of it under the ears.
+    // arcs are on one layer drawn after every other head layer, in every
+    // view and stage, and none of it under the ears. That layer is one the
+    // battle rig draws (partsFor): the hat layer only exists in the rig for
+    // an animated crest, and a halo there vanished in battle.
     it.each(HALOS)(
       "draws all of %s's halo over every part of the head",
       (id) => {
@@ -283,26 +292,32 @@ describe("Goldmend art", () => {
           "earFar",
           "eyes",
           "flame",
+          "hat",
         ] as const;
+        const on = ANIMATED_CRESTS.has(id) ? "hat" : "flame";
+        expect(partsFor(id), `${id}: the rig draws ${on}`).toContain(on);
         for (const dir of VIEWS)
-          for (const stage of [1, 2, 3]) {
+          for (const stage of [1, 2, 3].filter(
+            (s) => s >= (HALO_FROM[id] ?? 1),
+          )) {
             const { layers } = creatureLayers(id, dir, "normal", {
               skin: `${id}-goldmend`,
               stage,
             });
             const where = `${id} ${dir} ${stage}`;
             for (const part of HEAD_LAYERS)
-              expect(layers[part], `${where}: halo on ${part}`).not.toContain(
-                "data-halo",
-              );
-            expect(layers.hat, `${where} far`).toContain('data-halo="far"');
-            expect(layers.hat, `${where} near`).toContain('data-halo="near"');
+              if (part !== on)
+                expect(layers[part], `${where}: halo on ${part}`).not.toContain(
+                  "data-halo",
+                );
+            expect(layers[on], `${where} far`).toContain('data-halo="far"');
+            expect(layers[on], `${where} near`).toContain('data-halo="near"');
             const o = order(dir, id);
             for (const part of HEAD_LAYERS)
-              if (o.includes(part))
+              if (part !== on && o.includes(part) && layers[part])
                 expect(
-                  o.indexOf("hat"),
-                  `${where}: hat over ${part}`,
+                  o.indexOf(on),
+                  `${where}: ${on} over ${part}`,
                 ).toBeGreaterThan(o.indexOf(part));
           }
       },

@@ -9,6 +9,7 @@ import { GLAZE } from "./goldmend-look";
 import { r1 } from "./goldmend-kit";
 import { INK, P, boxOf, path, rim, type Box } from "./goldmend-piece-kit";
 import { wingArm } from "./goldmend-pieces-limbs";
+import { feather } from "./goldmend-head-kit";
 import { svgPoints } from "./svg-points";
 import {
   goldStar,
@@ -48,6 +49,8 @@ export type RestyleKind =
   | "rose-window"
   | "sun-stone"
   | "olives"
+  | "tail-plume"
+  | "marble"
   | "lily-stems"
   | "folded-wing-arms";
 
@@ -250,11 +253,7 @@ const centred =
  */
 const olives: Restyle = (layer, c) => {
   if (c.stage < 3) return layer;
-  const reach = ([x, y]: number[]) => y - Math.abs(x - 100);
-  const tip = findMarks(layer, "scale")
-    .map((m) => m.at ?? [])
-    .filter((a) => a.length)
-    .sort((a, b) => reach(a) - reach(b))[0];
+  const tip = tailTip(layer);
   if (!tip) return layer;
   const [x, y, , h] = tip;
   const out = x >= 100 ? 1 : -1;
@@ -265,6 +264,53 @@ const olives: Restyle = (layer, c) => {
     (m) => m.at?.[0] === x && m.at?.[1] === y,
   );
 };
+
+/**
+ * The scale at the tail's tip: the one that reaches furthest out and down
+ * (from behind its tail curls up beside it).
+ */
+const tailTip = (layer: string) => {
+  const reach = ([x, y]: number[]) => y - Math.abs(x - 100);
+  return findMarks(layer, "scale")
+    .map((m) => m.at ?? [])
+    .filter((a) => a.length)
+    .sort((a, b) => reach(a) - reach(b))[0];
+};
+
+/**
+ * Pangrove's tail tip as a plume (from Stage II): three little white
+ * feathers with gold quills fanning out from its last scale, under the
+ * olive sprig that rises from it at III.
+ */
+const tailPlume: Restyle = (layer, c) => {
+  const tip = tailTip(layer);
+  if (!tip) return layer;
+  const [x, y, , h] = tip;
+  const out = x >= 100 ? 1 : -1;
+  const base = -Math.PI / 2 + out * 0.55;
+  const plume = [1.0, 1.5, 2.0]
+    .map((t, i) =>
+      feather(c.k, x, y - h * 0.4, base + out * t, 22 - i * 3, 10, GLAZE.white),
+    )
+    .join("");
+  return drawBesideMark(
+    layer,
+    "scale",
+    tag("tail-plume", plume),
+    (m) => m.at?.[0] === x && m.at?.[1] === y,
+  );
+};
+
+/**
+ * Wombolder's boulder as white marble (from Stage II): the stone glazed
+ * white over its own shading, so it reads as the porcelain it carries, its
+ * cracks mended in gold over it (`gild-seams`).
+ */
+const MARBLE = "#f6f2ea";
+const marble: Restyle = (layer) =>
+  restyleMarks(layer, "lobe", (m) =>
+    over(m, path(m.d ?? "", MARBLE, "none", 0, ' opacity=".8"'), "marble"),
+  );
 
 /**
  * Tall lilies rising from the garden's two sides, leaning out so their
@@ -323,6 +369,8 @@ export const RESTYLES: Record<RestyleKind, Restyle> = {
   "rose-window": centred("rose-window", roseWindow, 0.34, 0.5),
   "sun-stone": centred("sun-stone", sunStone, 0.25, 0.45),
   olives,
+  "tail-plume": tailPlume,
+  marble,
   "lily-stems": lilyStems,
   "folded-wing-arms": foldedWingArms,
 };

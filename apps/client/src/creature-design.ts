@@ -9,7 +9,7 @@ import {
   REAR_ARMS_MIRRORED,
 } from "./creature-profile";
 import { styleHalcyraBeak } from "./skins/halcyra-beaks";
-import { faceCut } from "./art/face";
+import { layPattern } from "./art/pattern-over";
 import {
   creaturePalette,
   type Palette as CreaturePalette,
@@ -28,10 +28,8 @@ import { UNDER } from "./skins/rare-fashion";
 import { mark, markGroup } from "./art/marks";
 import {
   HEAD,
-  PATTERN_PARTS,
   SKIN_ART,
   accessorySvg,
-  patternSvg,
   type SkinArt,
 } from "./skins/skin-art";
 /**
@@ -1303,36 +1301,8 @@ function dressLayers(
       layers[part] = layers[part]
         .replaceAll('fill="#b37a45"', `fill="${art.weapon.handle}"`)
         .replaceAll('fill="#d29a5c"', `fill="${art.weapon.head}"`);
-  if (art.pattern && !flat) {
-    const { kind, color, color2, opacity = 0.6, parts, avoidFace } = art.pattern;
-    const wallpaper = patternSvg(
-      kind,
-      color,
-      color2,
-      look.skin,
-      look.stage ?? 1,
-    );
-    const covered =
-      parts?.includes("ears") && !parts.includes("earFar")
-        ? [...parts, "earFar" as const]
-        : parts;
-    // A pattern that leaves the face alone is cut out of it on the head
-    // (art/face.ts), its eyes, mouth and blush with a margin.
-    const faceMask =
-      avoidFace && layers.head
-        ? faceCut(`${prefix}-m-face`, layers.eyes, dir === "left" || dir === "right")
-        : "";
-    for (const part of covered ?? PATTERN_PARTS)
-      if (layers[part])
-        layers[part] += overShape(
-          layers[part],
-          `${prefix}-m-${part}`,
-          part === "head" && faceMask
-            ? `${faceMask}<g mask="url(#${prefix}-m-face)">${wallpaper}</g>`
-            : wallpaper,
-          opacity,
-        );
-  }
+  if (art.pattern && !flat)
+    layPattern(layers, art.pattern, look, prefix, dir === "left" || dir === "right");
   const stage = look.stage ?? 1;
   const extras = [
     ...(art.accessories ?? []),
@@ -1369,9 +1339,17 @@ function dressLayers(
       );
     // Its head piece in place of its own head-top piece, or over it
     // (skins/goldmend-heads.ts), at every stage.
-    const headPiece = goldmendHead(id, dir, HEAD[id][dir], layers.flame);
+    const headPiece = goldmendHead(
+      id,
+      dir,
+      HEAD[id][dir],
+      layers.flame,
+      stage,
+    );
     layers.flame = headPiece.flame;
-    layers.hat += headPiece.hat;
+    // Over every part of the head, on a layer the rig draws (headwear rides
+    // the head-top layer unless its crest animates: skinPieceLayer).
+    layers[skinPieceLayer(id, "flame", headPiece.hat)] += headPiece.hat;
     layers.ears = headPiece.earsUnder + layers.ears;
     for (const [own, svg] of goldmendStageSvg(
       art.goldmend,
@@ -1391,16 +1369,6 @@ function dressLayers(
       look.skin,
       dir === "down" ? "front" : dir === "up" ? null : "profile",
     );
-}
-/**
- * Art laid over a part, masked to the part's own shape (a skin's pattern, a
- * Goldmend's gilded shell): the mask covers the whole canvas a part can use.
- */
-function overShape(shape: string, id: string, svg: string, opacity: number) {
-  return (
-    `<mask id="${id}" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="-40" y="-60" width="280" height="280"><g stroke="none">${shape}</g></mask>` +
-    `<g mask="url(#${id})" stroke="none" opacity="${opacity}">${svg}</g>`
-  );
 }
 export function creatureSvg(
   id: CharacterId,

@@ -47,21 +47,22 @@ export const GOLDMEND_CONCEPTS: Partial<Record<CharacterId, GoldmendConcept>> =
     terradon: {
       restyle: { wings: ["gild-lobes", "gild-seams", "rose-window"] },
     },
-    // The stone rolled away: its boulder's cracks mended in gold, a gold sun
-    // inlaid in it at III.
-    wombolder: { restyle: { wings: ["gild-seams", "sun-stone"] } },
+    // The stone rolled away: its boulder turned white marble, its cracks
+    // mended in gold, a gold sun inlaid in it at III.
+    wombolder: { restyle: { wings: ["marble", "gild-seams", "sun-stone"] } },
     // The olive branch: its leaf scales edged and ribbed in gold, on its
     // cap, chest, mantle and tail alike (so its back reads as its front),
-    // an olive sprig at the tail's tip at III.
+    // its tail's tip a plume of little feathers, an olive sprig rising
+    // from it at III.
     pangrove: {
       restyle: {
         head: ["gild-scales"],
         body: ["gild-scales"],
         wings: ["gild-scales"],
-        tail: ["gild-scales", "olives"],
+        tail: ["gild-scales", "tail-plume", "olives"],
       },
       // From behind its tail curls up inside the mantle's layer.
-      back: { wings: ["gild-scales", "olives"] },
+      back: { wings: ["gild-scales", "tail-plume", "olives"] },
     },
     // The lily garden: its moss garden's blooms white lilies, tall lilies
     // rising from it at III.
