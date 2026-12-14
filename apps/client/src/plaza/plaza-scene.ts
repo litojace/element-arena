@@ -9,7 +9,7 @@
  * the same shared step. Ported drawing code is not type-checked line by
  * line; the typed entry point is plaza-screen.ts.
  */
-import { onVisibilityChange, onWindowBlur } from "../app/lifecycle";
+import { onHidden, onWindowBlur } from "../app/lifecycle";
 import { BATTLE_GROUND_FLAT } from "../ground";
 import { CHAT_EMOTES } from "../../../../packages/shared/src/chat";
 import type { ChatQuick } from "../../../../packages/shared/src/chat";
@@ -2747,20 +2747,18 @@ export function openPlaza(options: PlazaScreenOptions) {
   const joyEnd = (e: PointerEvent) => {
     if (joy.id != null && e.pointerId === joy.id) joyReset();
   };
-  const onHidden = () => {
-    if (document.hidden) {
-      joyReset();
-      keys.clear();
-      // The stop goes out now: no frame runs while the page is hidden, and
-      // the server walked you on with the stick it had (into a wall, for as
-      // long as the tab was away) and jumped you there when you came back.
-      // (A computer's tab: a phone closes its connection when it leaves,
-      // background-exit.ts.) A Go walk carries on from where you stand.
-      if (!arrive && (sent.x || sent.y)) {
-        socket.emit("plaza-input", { dx: 0, dy: 0, ...stamp() });
-        sent = { x: 0, y: 0 };
-        sentAt = performance.now();
-      }
+  const stopForHidden = () => {
+    joyReset();
+    keys.clear();
+    // The stop goes out now: no frame runs while the page is hidden, and
+    // the server walked you on with the stick it had (into a wall, for as
+    // long as the tab was away) and jumped you there when you came back.
+    // (A computer's tab: a phone closes its connection when it leaves,
+    // background-exit.ts.) A Go walk carries on from where you stand.
+    if (!arrive && (sent.x || sent.y)) {
+      socket.emit("plaza-input", { dx: 0, dy: 0, ...stamp() });
+      sent = { x: 0, y: 0 };
+      sentAt = performance.now();
     }
   };
   addEventListener("pointermove", joyMove, true);
@@ -2768,7 +2766,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   addEventListener("pointercancel", joyEnd, true);
   const stopBlur = onWindowBlur(joyReset);
   addEventListener("orientationchange", joyReset);
-  const stopHidden = onVisibilityChange(onHidden);
+  const stopHidden = onHidden(stopForHidden);
 
   /* ---------- actions: predicted here, decided by the server ---------- */
   /**

@@ -8,8 +8,14 @@
  *
  * Each hook adds its listener at the moment it is called, exactly as the
  * `addEventListener` it replaces did: handlers run in the order they were
- * added, mixed with any listener not moved here yet, as before. Each
- * returns a function that removes it again.
+ * added, mixed with other code's listeners (Phaser's own), as before. Each
+ * returns a function that removes it again. `onHidden` and `onShown` are
+ * `onVisibilityChange` with the `document.hidden` check in them, each its
+ * own listener in that same order.
+ *
+ * Every lifecycle listener in the client goes through here: a new one
+ * does too. To see the order they are added in, run
+ * scripts/lifecycle-probe (its README).
  */
 
 type Options = AddEventListenerOptions | undefined;
@@ -31,6 +37,20 @@ export const onVisibilityChange = (
   handler: (event: Event) => void,
   options?: Options,
 ) => on(document, "visibilitychange", handler, options);
+/**
+ * The page was hidden: a `visibilitychange` with `document.hidden` true.
+ * Its own listener, added now like any other, so it keeps its place in
+ * the order; read `document.hidden` as it is when the event arrives.
+ */
+export const onHidden = (handler: (event: Event) => void, options?: Options) =>
+  onVisibilityChange((event) => {
+    if (document.hidden) handler(event);
+  }, options);
+/** The page was shown again: a `visibilitychange` with `document.hidden` false. */
+export const onShown = (handler: (event: Event) => void, options?: Options) =>
+  onVisibilityChange((event) => {
+    if (!document.hidden) handler(event);
+  }, options);
 /** The page is being left: closed, navigated away, or put in the back-forward cache. */
 export const onPageHide = (
   handler: (event: PageTransitionEvent) => void,
