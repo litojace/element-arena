@@ -264,43 +264,71 @@ test("pvp round", async ({ browser }) => {
       });
     },
   );
-  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch();
-    const body = await response.text();
-    expect(body.split(marker).length, "sendInput's guard in main.ts").toBe(2);
-    expect(body.split(watch).length, "the camera's watched fighter").toBe(2);
-    expect(body.split(fill).length, "the desktop's court camera").toBe(2);
-    expect(body.split(count).length, "the free-for-all's label").toBe(2);
-    expect(body.split(game).length, "the game's start").toBe(2);
-    expect(body.split(result).length, "the result's scoreline").toBe(2);
-    expect(body.split(partner).length, "the 2v2 partner camera").toBe(2);
-    expect(body.split(yourTeam).length, "the round's 'your team'").toBe(2);
-    expect(body.split(hudOrder).length, "the score badge's fighters").toBe(2);
-    expect(body.split(badgeLine).length, "the score badge's line").toBe(2);
-    await route.fulfill({
-      response,
-      body: body
-        .replace(marker, "if (!state || !local || window.__promoSeat) return;")
-        .replace(
-          watch,
-          "const spectated = state && !window.__promoWhole ? (window.__promoWatch ? (window.__promoWatch === '*' ? undefined : state.players.find((p) => p.id === window.__promoWatch)) : pvpSpectator.target(state, myId)) : undefined;",
-        )
-        .replace(fill, "const fill = !window.__promoWhole && desktopFill(")
-        .replace(count, 't("hub.mode.ffa")')
-        .replace(game, `window.__edgeGame = gameInstance; ${game}`)
-        .replace(result, neutral)
-        .replace(partner, `!window.__promoSpectate && ${partner}`)
-        .replace(yourTeam, `!window.__promoSpectate && ${yourTeam}`)
-        // The spectator is a fifth, unseen player: kept off the score
-        // badge, which would list it (an empty name and a 0) and put one
-        // fighter on the left and three on the right.
-        .replace(hudOrder, "let hudOrder = isTeams()")
-        .replace(
-          badgeLine,
-          `if (window.__promoSpectate) hudOrder = hudOrder.filter((p) => p.id !== myId); ${badgeLine}`,
-        ),
+  // Each patch to the served client, by the file that holds its code (the
+  // battle moved out of main.ts into battle/, 11 Dec). Every anchor must be
+  // there exactly once, or the recording stops: it never films a game it
+  // failed to patch.
+  const patches: Record<string, [string, string, string][]> = {
+    "battle/arena-scene.ts": [
+      [
+        marker,
+        "if (!state || !local || window.__promoSeat) return;",
+        "sendInput's guard",
+      ],
+      [
+        watch,
+        "const spectated = state && !window.__promoWhole ? (window.__promoWatch ? (window.__promoWatch === '*' ? undefined : state.players.find((p) => p.id === window.__promoWatch)) : pvpSpectator.target(state, myId)) : undefined;",
+        "the camera's watched fighter",
+      ],
+      [
+        fill,
+        "const fill = !window.__promoWhole && desktopFill(",
+        "the desktop's court camera",
+      ],
+      [
+        partner,
+        `!window.__promoSpectate && ${partner}`,
+        "the 2v2 partner camera",
+      ],
+    ],
+    "battle/match-overlays.ts": [
+      [count, 't("hub.mode.ffa")', "the free-for-all's label"],
+      [result, neutral, "the result's scoreline"],
+      [
+        yourTeam,
+        `!window.__promoSpectate && ${yourTeam}`,
+        "the round's 'your team'",
+      ],
+    ],
+    // The spectator is a fifth, unseen player: kept off the score badge,
+    // which would list it (an empty name and a 0) and put one fighter on
+    // the left and three on the right.
+    "battle/battle-hud.ts": [
+      [hudOrder, "let hudOrder = isTeams()", "the score badge's fighters"],
+      [
+        badgeLine,
+        `if (window.__promoSpectate) hudOrder = hudOrder.filter((p) => p.id !== myId); ${badgeLine}`,
+        "the score badge's line",
+      ],
+    ],
+    "battle/battle-renderer.ts": [
+      [game, `window.__edgeGame = gameInstance; ${game}`, "the game's start"],
+    ],
+  };
+  for (const [file, edits] of Object.entries(patches)) {
+    const served = new RegExp(
+      `/apps/client/src/${file.replace(/[./]/g, "\\$&")}(?:\\?|$)`,
+    );
+    await page.route(served, async (route) => {
+      const response = await route.fetch();
+      let body = await response.text();
+      for (const [from, to, what] of edits) {
+        expect(body.split(from).length, `${what} (${file})`).toBe(2);
+        body = body.replace(from, to);
+      }
+      await route.fulfill({ response, body });
     });
-  });
+  }
   if (phone || seat)
     await page.addInitScript(() => ((window as any).__promoSeat = true));
   if (spectate)
