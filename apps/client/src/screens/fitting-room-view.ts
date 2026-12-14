@@ -792,17 +792,20 @@ function stageMarkup(view: FitView, d: FitData) {
   }
   // Top: the animations that only play on the stage. (No portrait frame
   // badge: portraits are preset avatars, and the Frame slot picks frames.)
-  // A Mythical also shows its Stage III ultimate.
-  const mythicShown =
-    !!outfit.skin &&
-    // A Legendary shows the
-    // champion's own motif its ultimate summons, too.
-    ["mythical", "legendary"].includes(
-      CHAMPION_SKIN_BY_ID[outfit.skin.skin]?.rarity ?? "",
-    );
+  // A Mythical also shows its Stage III ultimate; a Legendary the motif
+  // its ultimate summons (docs/fashion-collections.md, "In a fight").
+  const worn = outfit.skin
+    ? CHAMPION_SKIN_BY_ID[outfit.skin.skin]?.rarity
+    : undefined;
+  const ultimateShown = worn === "mythical" || worn === "legendary";
+  // "Ultimate (Stage III)" is a Mythical's; a Legendary has no stages.
+  const ultimateTitle =
+    worn === "mythical"
+      ? t("fighters.play.ultimateTitle")
+      : t("fighters.when.ultimate");
   const animations =
     !frameView && !d.low
-      ? `${button(t("fighters.slot.entrance"), { size: "s", icon: "enter", attrs: { "data-fit-play": "entrance", "aria-pressed": String(view.action === "entrance"), title: t("fighters.slot.entrance") } })}${button(t("fighters.slot.victory"), { size: "s", icon: "sparkle", attrs: { "data-fit-play": "victory", "aria-pressed": String(view.action === "victory"), title: t("fighters.slot.victory") } })}${mythicShown ? button(t("fighters.when.ultimate"), { size: "s", icon: "battle", attrs: { "data-fit-play": "ultimate", "aria-pressed": String(view.action === "ultimate"), title: t("fighters.play.ultimateTitle") } }) : ""}`
+      ? `${button(t("fighters.slot.entrance"), { size: "s", icon: "enter", attrs: { "data-fit-play": "entrance", "aria-pressed": String(view.action === "entrance"), title: t("fighters.slot.entrance") } })}${button(t("fighters.slot.victory"), { size: "s", icon: "sparkle", attrs: { "data-fit-play": "victory", "aria-pressed": String(view.action === "victory"), title: t("fighters.slot.victory") } })}${ultimateShown ? button(t("fighters.when.ultimate"), { size: "s", icon: "battle", attrs: { "data-fit-play": "ultimate", "aria-pressed": String(view.action === "ultimate"), title: ultimateTitle } }) : ""}`
       : "";
   // Back to what you wear, while something you haven't equipped is on.
   const back = trying(view)
@@ -875,7 +878,7 @@ function stageMarkup(view: FitView, d: FitData) {
   // only by its head: a Mythical's Ultimate (a third icon) and its awakening
   // stages. Only then does a phone's stage stand the fighter left of the
   // rail (themes/poster/shop-stage.css); otherwise it stands in the middle.
-  const tallRail = !!awaken || (mythicShown && !!animations);
+  const tallRail = !!awaken || (ultimateShown && !!animations);
   return `<section class="ui-split-stage fit-stage${frameView ? " is-frame" : ""}${tallRail ? " has-tall-rail" : ""}" style="--el:${elVar(view.champion)}"${stageRarity ? ` data-rarity="${stageRarity}"` : ""} aria-label="${t("fighters.stage.label")}" data-fit-region="stage">${live}${plays ? `<div class="fit-stage-top">${plays}</div>` : ""}<div class="fit-stage-info"><span class="fit-row">${rarity}<span class="ui-note">${state}</span></span><b class="fit-stage-name">${esc(title)}</b>${sub ? `<small class="ui-note fit-stage-sub">${esc(sub)}</small>` : ""}${extra}${compare || awaken ? `<span class="fit-row fit-stage-tools">${compare}${awaken}</span>` : ""}${awakenNote}</div></section>`;
 }
 export function awakeningNote(id: string, e: Economy | null) {
