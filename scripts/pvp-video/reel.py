@@ -46,7 +46,6 @@ TEAM_COLOUR = ["#7cc4ff", "#ff8a96"]
 SEATS = ["me", "p2", "p3", "p4"]
 
 folder, out = Path(sys.argv[1]), Path(sys.argv[2])
-NAMES = os.environ.get("NAMES", "Mochi,Kairo,Pip,Nova").split(",")
 END_SECONDS = 3.5
 
 # Reels are filmed in the phone view only (owner, 8 Dec: "ko còn quay bằng
@@ -57,6 +56,10 @@ if not (folder / f"{MASTER}.json").exists():
              "view only (owner, 8 Dec): record.spec.ts with VIEW=phone. A wide master "
              "is for the website's clip (direct.py), not a Reel.")
 meta = json.loads((folder / f"{MASTER}.json").read_text())
+# The names filmed over the fighters (record.spec.ts writes them, from
+# names.json); NAMES=a,b,c,d overrides, and masters from before keep theirs.
+NAMES = (os.environ["NAMES"].split(",") if os.environ.get("NAMES")
+         else meta.get("names") or "Mochi,Kairo,Pip,Nova".split(","))
 data = json.loads((folder / "frames.json").read_text())
 frames, tick, players = data["frames"], data["tick"], data["players"]
 RITES = data.get("rites", {})

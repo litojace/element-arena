@@ -279,6 +279,9 @@ LAST2=1 python3 scripts/pvp-video/reel.py pvp-video/ffa pvp-video/reel/ffa.mp4
   camera shows fighters about 1.62 times as big), eased slower (about
   1.2 s) and back out before each round's card. `DUEL_ZOOM=0` keeps the
   whole screen. The free-for-all and the 2v2 still need `LAST2=1`.
+- Bot names: four from `names.json` by the match's seed (owner, 13 Dec PT:
+  bots named like real players), written into the master's meta for
+  `reel.py`; `NAMES=a,b,c,d` overrides.
 - Cast with `cast-match.ts` as above. Reels 26 and 27: 200 matches a mode
   (`CAST_SEED=101..104`), the best of each on a court the other doesn't
   use.

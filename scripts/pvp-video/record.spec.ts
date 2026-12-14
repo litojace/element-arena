@@ -25,7 +25,8 @@
 import { expect, test } from "@playwright/test";
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   createRoom,
   openHub,
@@ -48,8 +49,35 @@ const VIEW = process.env.VIEW ?? "wide";
 const FPS = Number(process.env.FPS) || 60;
 const SCALE = Number(process.env.SCALE) || 2;
 const phone = VIEW === "phone";
-/** The names over the fighters, by seat (gamer tags, as players have). */
-const NAMES = (process.env.NAMES ?? "Mochi,Kairo,Pip,Nova").split(",");
+/**
+ * The names over the fighters, by seat: a set from names.json picked by the
+ * match's seed (owner, 13 Dec PT: bots named like real players), the same
+ * set every time a match is filmed. NAMES=a,b,c,d sets them by hand.
+ */
+const NAME_POOL: string[] = JSON.parse(
+  readFileSync(
+    resolve(dirname(fileURLToPath(import.meta.url)), "names.json"),
+    "utf8",
+  ),
+).pool;
+function pickNames(meta: { seed?: number; match?: number }, n: number) {
+  if (process.env.NAMES) return process.env.NAMES.split(",");
+  // A small seeded shuffle (mulberry32) of the pool.
+  let a = ((meta.seed ?? 1) * 1000 + (meta.match ?? 0)) >>> 0;
+  const rand = () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const pool = [...NAME_POOL];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, n);
+}
 /**
  * Wide: the court only, without the ping and the menu button over it, nor
  * the Reveal's keyboard keys and READY bar (controls, as FILM's below).
@@ -105,6 +133,7 @@ test("pvp round", async ({ browser }) => {
   // knocked-out "me" would make it follow a survivor, zoomed in).
   // A free-for-all round (dump.round) or a whole duel (dump.match).
   const meta = dump.round ?? dump.match;
+  const NAMES = pickNames(meta, 4);
   const player = Number(process.env.PLAYER ?? followSeat(dump));
   // SEAT=<0-3>: the wide view plays as that fighter instead of as nobody
   // (its rite cards between rounds, its own result at the end).
@@ -546,6 +575,8 @@ test("pvp round", async ({ browser }) => {
         // no camera, which reel.py cuts its own windows from.
         spectate,
         whole: wholeCourt,
+        // The names filmed over the fighters, by seat (reel.py writes them).
+        names: NAMES,
       }),
     );
   const stills = join(OUT, `${name}-stills`);
