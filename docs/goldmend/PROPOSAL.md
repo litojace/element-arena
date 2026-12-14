@@ -196,6 +196,20 @@ Second batch (briefs only, to draw after the owner judges the direction):
   angel scribe: its arm tips dipped in gold ink, a quill in one arm, gold
   ink flourishes on the mantle.
 
+### Colour: variant B, bold gold cracks (owner's choice)
+
+The owner compared three colourings on Lumoth and Terradon
+([colour-abc.webp](redesign/colour-abc.webp)) and chose **B** (14 Dec:
+"chọn B, làm đường nứt vàng đậm hơn"): each champion keeps its own hue under
+a light glaze (its light and mid colours lifted 18% and 22% toward white,
+`GLAZE_MIX`), with bold gold kintsugi lines across its head, body and limbs:
+each line an ink edge round a wide gold line round a light core, so it reads
+at battle size. More cracks are mended at each stage (5, 8, 11; the earlier
+ones stay where they were), and at Stage III the gold glows softly
+(`skins/goldmend-cracks.ts`, `tests/unit/goldmend-cracks.test.ts`). Parts
+whose own concept gilds them (wings, shells, scales) take their gilding
+instead of cracks.
+
 ### The Stage III ring: kept, whole from every side
 
 The gilded ring turning behind the back at Stage III stays (owner, 14 Dec,

@@ -14,6 +14,7 @@ import { BIRTHSTONE_ART } from "./birthstone-art";
 import { RAIN_ART } from "./rain-art";
 import { RACING_ART } from "./racing-art";
 import { GOLDMEND_ART } from "./goldmend-art";
+import { kintsugiCracks } from "./goldmend-cracks";
 import { pirateOutfit } from "./pirate-fashion";
 import { modernOutfit, type ModernTheme } from "./modern-fashion";
 import { vanguardOutfit } from "./vanguard-equipment";
@@ -1001,7 +1002,7 @@ function seeded(key: string) {
 const n = (v: number) => +v.toFixed(1);
 
 /** Wallpaper for a pattern over the whole 200×190 art canvas (masked per part). */
-export function patternSvg(kind: PatternKind, color: string, color2 = color, seed: string = kind) {
+export function patternSvg(kind: PatternKind, color: string, color2 = color, seed: string = kind, stage = 1) {
   const r = seeded(seed);
   const out: string[] = [];
   const star = (x: number, y: number, s: number, c = color) =>
@@ -1156,23 +1157,9 @@ export function patternSvg(kind: PatternKind, color: string, color2 = color, see
       }
       break;
     case "kintsugi":
-      // Porcelain cracked and mended (the Goldmend Mythicals): wandering
-      // cracks, each a wide line of the element's light (color2) round its
-      // white-hot core (color), between dark edges, with a few hairline
-      // branches. The light, not gold, and the dark edges, so the element
-      // reads at battle size on any body (Electric's yellow on Voltkit's).
-      for (let i = 0; i < 11; i++) {
-        let x = 10 + r() * 180,
-          y = -4 + r() * 186;
-        let d = `M${n(x)} ${n(y)}`;
-        for (let k = 0; k < 4; k++) {
-          x += (r() - 0.5) * 20;
-          y += 4 + r() * 9;
-          d += `L${n(x)} ${n(y)}`;
-          if (r() < 0.3) d += `M${n(x)} ${n(y)}l${n((r() - 0.5) * 10)} ${n(3 + r() * 4)}M${n(x)} ${n(y)}`;
-        }
-        out.push(`<path d="${d}" stroke="#000000" stroke-width="5.8" stroke-opacity=".38" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${d}" stroke="${color2}" stroke-width="4.4" stroke-opacity=".9" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${d}" stroke="${color}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`);
-      }
+      // Porcelain cracked and mended (the Goldmend Mythicals): bold gold
+      // lines, more at each Awakening stage (goldmend-cracks.ts).
+      out.push(kintsugiCracks(r, color, color2, stage));
       break;
     case "circuit":
       // Circuit-board traces: right-angled runs ending in solder pads.

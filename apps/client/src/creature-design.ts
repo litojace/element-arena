@@ -1304,7 +1304,13 @@ function dressLayers(
         .replaceAll('fill="#d29a5c"', `fill="${art.weapon.head}"`);
   if (art.pattern && !flat) {
     const { kind, color, color2, opacity = 0.6, parts } = art.pattern;
-    const wallpaper = patternSvg(kind, color, color2, look.skin);
+    const wallpaper = patternSvg(
+      kind,
+      color,
+      color2,
+      look.skin,
+      look.stage ?? 1,
+    );
     const covered =
       parts?.includes("ears") && !parts.includes("earFar")
         ? [...parts, "earFar" as const]

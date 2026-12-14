@@ -46,10 +46,12 @@ export const GLAZE = {
 } as const;
 
 /**
- * How far a champion's own colours are lifted toward porcelain: a glaze,
- * not a repaint, so 18 champions never read as one white set.
+ * How far a champion's own colours are lifted toward porcelain: a light
+ * glaze, not a repaint, so each champion keeps its own hue (owner, 14 Dec:
+ * variant B of the colour comparison, docs/goldmend/redesign/colour-abc.webp)
+ * and 18 champions never read as one white set.
  */
-export const GLAZE_MIX = { light: 0.45, mid: 0.5 } as const;
+export const GLAZE_MIX = { light: 0.18, mid: 0.22 } as const;
 
 export type StrikeKind =
   | "bolts"

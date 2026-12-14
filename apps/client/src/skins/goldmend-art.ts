@@ -54,14 +54,24 @@ export const GOLDMEND_ART: Record<string, SkinArt> = Object.fromEntries(
       {
         palette: glazed(id),
         pattern: {
+          // Bold gold lines (goldmend-cracks.ts): the owner's variant B.
           kind: "kintsugi",
-          color: ELEMENT_LIGHT[look.element].hot,
-          color2: light,
-          opacity: 0.95,
+          color: GLAZE.gilt,
+          color2: "#fff6d8",
+          opacity: 1,
           // Not on wings, a shell or a back its concept gilds: there the gold
           // rims and mended seams are its cracks (goldmend-concepts.ts).
           parts: (
-            ["body", "tail", "armL", "armR", "legL", "legR", "wings"] as const
+            [
+              "head",
+              "body",
+              "tail",
+              "armL",
+              "armR",
+              "legL",
+              "legR",
+              "wings",
+            ] as const
           ).filter((part) => !GOLDMEND_CONCEPTS[id]?.restyle?.[part]),
         },
         accessories: ["modern-goldmend"],
