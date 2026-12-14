@@ -36,7 +36,13 @@
 > xoè quạt lông, Mossloth vườn hoa trắng vàng; giai đoạn 3 các tướng có mai
 > thêm đôi cánh ánh sáng bay lơ lửng sau lưng
 > ([pass1b/shells.webp](pass1b/shells.webp),
-> [pass1b/wings.webp](pass1b/wings.webp)). Đủ **18
+> [pass1b/wings.webp](pass1b/wings.webp)). **Đợt 2 (14/12)**: đủ 18 tướng
+> mặc bộ; Voltkit bỏ màng lượn mang cánh thiên thần (đầu lông vàng tia
+> điện), Glacelle vây thành vây lông, Auralynx vòng pha lê thành vòng lông
+> vàng; đồ cầm tay làm mới: kiếm lông sứ của Tidefin, hạt dẻ vàng của
+> Pyranda, đèn lồng sứ của Duskveil, chày ngà viền vàng của Astrabun;
+> Coilemur đuôi và vòng tay thành vàng ([pass2/sheet-1.webp](pass2/sheet-1.webp),
+> [pass2/sheet-2.webp](pass2/sheet-2.webp)). Đủ **18
 > tướng**, làm theo 3 đợt. Sở hữu: cùng Void Shards, chọn mở bộ nào trước
 > (đã duyệt); nhịp 30 ngày đã lên game (PR #1214). Hình:
 > [first-pass.webp](first-pass.webp) (3 tướng, 3 giai đoạn, trước/nghiêng/sau,
@@ -559,6 +565,41 @@ replacements, so pass 1b replaces it (above), and passes 2 and 3 follow
 the same rule: a replaced part is a new design, never the old outline
 repainted.
 
+## Pass 2: the other ten (14 Dec)
+
+All 18 now wear the set: Tidefin, Auralynx, Coilemur, Pyranda, Glacelle,
+Sunbara and Astrabun join it (`GOLDMEND_LOOK`, each in its own element's
+light). Their own parts, by the same rule as pass 1b:
+
+- **Wing-like parts.** Voltkit's glider membranes go for the angel wings,
+  with spark-yellow tips (feathered gliders were tried first: under two
+  pairs of angel wings they were lost and only added clutter). Glacelle's
+  flaps (its arms) become feathered flaps with a gold covert, and its angel
+  wings carry an ice tint and frost snowflakes. Auralynx's turning shard
+  ring becomes a ring of gold-edged feathers with three porcelain gems
+  (it still turns: the ring's own layer).
+- **Held pieces re-made** (`goldmend-held.ts`; the champion's own taken
+  off with `heldOff`, as the other sets do): Tidefin's fin-blade becomes a
+  long porcelain feather blade on a gold guard (front and profile, as the
+  other sets: not drawn from behind); Pyranda's chestnut a gold chestnut
+  with a porcelain cap and a flame of its light; Duskveil's lantern a
+  porcelain lantern with a gold cap and frame, lit within; Astrabun's mochi
+  mallet an ivory mallet with gold rims and handle bands.
+- **Trims.** Coilemur's tail bands and coil bracers turn gold (its accent is
+  only trim: `giltAccent`). Shadopus keeps its accent: it is its eye mask.
+  Tidefin's fronds and tail, Astrabun's cotton tail and Shadopus's tentacle
+  tips are left as they are for now: small, and not worth a new piece.
+- **Sunbara** has no part of its own to replace besides its yuzu, which the
+  shared circlet takes today; its head piece comes with pass 3.
+
+Sheets: [pass2/sheet-1.webp](pass2/sheet-1.webp) and
+[pass2/sheet-2.webp](pass2/sheet-2.webp) (each champion as it is beside
+its Goldmend at Stage III, Stage II and III in front, side and back, Stage
+III at battle size from the rig). Tested: `goldmend-art.test.ts` (all 18:
+replaced parts hold only Goldmend paints, the held pieces re-made at every
+stage, a trim accent turns gold and no other), `goldmend-wing-fit.test.ts`
+(all 18).
+
 ## Owner's answers so far
 
 - 12 Dec: **ownership option A approved.** Pace: first "about 10 days", then
@@ -599,8 +640,12 @@ repainted.
    [pass1b/wings.webp](pass1b/wings.webp)): own wings removed for angel
    wings with each champion's detail; Halcyra's arms feathered; new shell
    pieces for Terradon, Wombolder, Pangrove and Mossloth, with light wings
-   floating behind them at Stage III. Go on to pass 2, or adjust?
-2. **Draft 8's look**, then go for the build: A's layered white feathers;
+   floating behind them at Stage III. Adjust, or keep?
+2. **Pass 2, the other ten** ([pass2/sheet-1.webp](pass2/sheet-1.webp),
+   [pass2/sheet-2.webp](pass2/sheet-2.webp)): the seven missing champions
+   in the set; Voltkit's membranes and Glacelle's flaps, Auralynx's ring and
+   the four held pieces re-made; Coilemur's bands gold. Adjust, or keep?
+3. **Draft 8's look**, then go for the build: A's layered white feathers;
    Stage II one young pair about 85% of the grown size, Stage III two
    pairs (the lower smaller and flatter); both growing from the back below
    the head in every view (all 18 champions), the wing out of the back

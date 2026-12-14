@@ -60,12 +60,14 @@ describe("Goldmend art", () => {
     expect(errors.length).toBeGreaterThan(0);
   });
 
+  // An accent that is only trim turns gold (pass 2: Coilemur's tail bands
+  // and coil bracers); every other champion's accent is anatomy and stays.
   it.each(IDS)("keeps %s's own dark, accent and glow (its anatomy)", (id) => {
     const own = creaturePalette[id],
       p = SKIN_ART[`${id}-goldmend`].palette;
     expect([p.dark, p.accent, p.glow]).toEqual([
       own.dark,
-      own.accent,
+      GOLDMEND_LOOK[id]!.giltAccent ? "#f0d68a" : own.accent,
       own.glow,
     ]);
   });
@@ -193,6 +195,27 @@ describe("Goldmend art", () => {
               expect(PAINTS.has(f.toLowerCase()), `${where}: ${f}`).toBe(true);
           }
   });
+
+  // A held piece is re-made for the set (pass 2): the champion's own comes
+  // off and the Goldmend one is drawn in its place, at every stage.
+  it.each(["tidefin", "pyranda", "duskveil", "astrabun"] as CharacterId[])(
+    "re-makes %s's held piece",
+    (id) => {
+      for (const stage of [1, 2, 3]) {
+        const { layers } = creatureLayers(id, "down", "normal", {
+          skin: `${id}-goldmend`,
+          stage,
+        });
+        const all = Object.values(layers).join("");
+        expect(all, `${id} ${stage}: its own held piece`).not.toContain(
+          'data-held="1"',
+        );
+        expect(all, `${id} ${stage}: the Goldmend one`).toContain(
+          `data-goldmend-held="${id}"`,
+        );
+      }
+    },
+  );
 
   it("has no wings at Stage I", () => {
     for (const id of IDS)

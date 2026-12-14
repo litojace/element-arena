@@ -11,6 +11,7 @@ import {
   wrapBandLine,
 } from "./head-fit";
 import { angelWings } from "./goldmend-wings";
+import { goldmendHeld } from "./goldmend-held";
 import {
   DESIGNS,
   backUnder,
@@ -193,6 +194,7 @@ function goldmendDesign(id: CharacterId): Design {
       (id === "terradon" ? porcelainSprout(k, light, hot) : "") +
         circlet(k, light, hot),
     );
+    goldmendHeld(id, k, light, hot);
   };
 }
 

@@ -1,7 +1,13 @@
 import type { CharacterId } from "@arena/shared";
 import type { SkinArt } from "./skin-art";
 import { creaturePalette } from "../creature-palette";
-import { GOLDMEND_LOOK, ELEMENT_LIGHT, GLAZE_MIX } from "./goldmend-look";
+import {
+  GOLDMEND_LOOK,
+  ELEMENT_LIGHT,
+  GLAZE,
+  GLAZE_MIX,
+} from "./goldmend-look";
+import { holdsGoldmend } from "./goldmend-held";
 
 /**
  * The Goldmend Mythicals' skin data (first pass, proposal): the champion's
@@ -21,17 +27,19 @@ const toWhite = (hex: string, t: number) => {
 /**
  * The champion's palette glazed: light and mid lifted toward porcelain; its
  * dark lines, accent and glow kept, because champions draw anatomy with them
- * (Duskveil's face and eyes, Terradon's shell moss). The element is the
- * armour's: its seams, edges and halo.
+ * (Duskveil's face and eyes, Terradon's shell moss), save an accent that is
+ * only trim, which turns gold (`giltAccent`). The element is the armour's:
+ * its seams, edges and halo.
  */
 const glazed = (id: CharacterId) => {
   const c = creaturePalette[id];
+  const gilt = GOLDMEND_LOOK[id]?.giltAccent;
   return {
     light: toWhite(c.light, GLAZE_MIX.light),
     mid: toWhite(c.mid, GLAZE_MIX.mid),
     dark: c.dark,
     glow: c.glow,
-    accent: c.accent,
+    accent: gilt ? GLAZE.gilt : c.accent,
   };
 };
 
@@ -53,6 +61,8 @@ export const GOLDMEND_ART: Record<string, SkinArt> = Object.fromEntries(
         },
         accessories: ["modern-goldmend"],
         replaces: ["flame", "scarf"],
+        // Its held piece re-made for the set (goldmend-held.ts).
+        ...(holdsGoldmend(id) ? { heldOff: true } : {}),
         trail: { kind: "star", colors: [hex, 0xf0d68a] },
         skill: hex,
         detail: "glint",

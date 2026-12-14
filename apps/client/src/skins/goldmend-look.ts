@@ -79,6 +79,12 @@ export const STRIKE_OF: Record<GoldmendElement, StrikeKind> = {
 
 export interface GoldmendLook {
   element: GoldmendElement;
+  /**
+   * Its accent turned gold, where the accent is a trim and not anatomy
+   * (pass 2, docs/goldmend/PROPOSAL.md: Coilemur's tail bands and coil
+   * bracers). Not Shadopus: its accent is its eye mask.
+   */
+  giltAccent?: boolean;
 }
 
 /** First pass: one champion per head shape (ears, shell, hood, the widest). */
@@ -107,7 +113,7 @@ export const GOLDMEND_LOOK: Partial<Record<CharacterId, GoldmendLook>> = {
   // Pass 2 (docs/goldmend/PROPOSAL.md): the rest of the 18.
   tidefin: { element: "water" },
   auralynx: { element: "aura" },
-  coilemur: { element: "electric" },
+  coilemur: { element: "electric", giltAccent: true },
   pyranda: { element: "fire" },
   glacelle: { element: "water" },
   sunbara: { element: "light" },
