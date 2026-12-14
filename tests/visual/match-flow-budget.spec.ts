@@ -12,6 +12,18 @@ import {
 } from "./helpers";
 
 /**
+ * A Mythical pet for each fighter: they draw the most of any pet in a
+ * fight (their aura and head sprites, pets/mythic-fx.ts), so the budget
+ * holds with the heaviest pets in play.
+ */
+const MYTHIC_PETS = [
+  "pet-quillpup-cometking",
+  "pet-shellkin-leviathan",
+  "pet-sproutling-aurora",
+  "pet-quillpup-voidhowler",
+];
+
+/**
  * A match in its real order — dressed fighters from the first snapshot, the
  * briefing, then the fight — must not make an older phone work harder than
  * it has to while players fight:
@@ -129,7 +141,7 @@ for (const quality of ["high", "low"] as const)
       // peaked at 1.38 screens on 10 Nov 2026 but only 0.63-0.75 after the
       // skill revolution (19 Nov, here and on CI): under the 0.75 budget, so
       // it never had to engage. These peak at about 1.0 on High.
-      await page.evaluate(async () => {
+      await page.evaluate(async (pets) => {
         const w = window as any;
         w.__room("pvp", { mode: "ffa", phase: "briefing" });
         const m = await import("/rooms.ts");
@@ -138,11 +150,16 @@ for (const quality of ["high", "low"] as const)
           a.add(i ? `p${i + 1}` : "me", `Player ${i + 1}`, c),
         );
         a.players.forEach((p: any, i: number) => m.dressUp(p, i));
+        // Each with a Mythical pet, the worst case: its aura and head
+        // sprites draw every frame on High (pets/mythic-fx-battle.ts).
+        a.players.forEach((p: any, i: number) => {
+          p.pet = pets[i % pets.length];
+        });
         a.start();
         w.__arena = a;
         w.__pack = () => m.packSnapshot(a.snapshot());
         w.__snap = w.__pack();
-      });
+      }, MYTHIC_PETS);
       await openPlayPanel(page);
       await createRoom(page);
       await pushUntilBattle(page);
