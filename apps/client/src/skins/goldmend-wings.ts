@@ -218,9 +218,9 @@ export function wingLayout(
 ): WingPlacement[] {
   /** The style's pose at this stage: a fledgling's at Stage II, grown after. */
   const aged = (p: Pose) =>
-    stage >= 3 ? style.shape(p) : fledgling(style.shape(p));
+    stage >= 3 || !style.youngAtII ? style.shape(p) : fledgling(style.shape(p));
   const placed = layoutOnePair(k, aged);
-  if (style.pairs === 1) return placed;
+  if (style.pairsAt(stage) === 1) return placed;
   // Two pairs: a smaller one under each visible wing, drawn first (under).
   const lower = placed
     .filter((pl) => pl.which !== "far")

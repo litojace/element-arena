@@ -1,6 +1,6 @@
 # Goldmend: the second Mythical set (proposal, 12 Dec 2026)
 
-> **Tóm tắt cho chủ game (bản 6b).** Bộ Mythical thứ hai tên **Goldmend**:
+> **Tóm tắt cho chủ game (bản 7).** Bộ Mythical thứ hai tên **Goldmend**:
 > thiên thần bằng sứ. Mỗi tướng khoác giáp **sứ trắng nứt rồi hàn lại bằng
 > vàng**, tướng **giữ màu riêng** dưới lớp men, ánh sáng nguyên tố toả ra qua
 > từng vết nứt. Theo chủ game: **giai đoạn 1 không cánh** (giáp, vành vàng
@@ -18,13 +18,17 @@
 > [wings-all.webp](wings-all.webp)). **Giai đoạn 2 là cánh non** (nhỏ
 > khoảng 60%, lông ít, tròn, mềm, đầu cánh hơi cụp), **giai đoạn 3 là cánh
 > trưởng thành** ([stages-2-vs-3.webp](stages-2-vs-3.webp),
-> [wings-all-stage2.webp](wings-all-stage2.webp)). Đủ **18
+> [wings-all-stage2.webp](wings-all-stage2.webp)). **Bản 7 (14/12)** theo
+> lựa chọn của chủ game: kiểu **Seraph (C)**, **giai đoạn 2 một đôi cánh**
+> (cánh non), **giai đoạn 3 hai đôi** (đôi trên chính, đôi dưới nhỏ vươn ra
+> dưới) ([draft7/draft7.webp](draft7/draft7.webp)); cần xác nhận giai đoạn 2
+> cánh non hay một đôi cánh lớn ([draft7/stage2-confirm.webp](draft7/stage2-confirm.webp)). Đủ **18
 > tướng**, làm theo 3 đợt. Sở hữu: cùng Void Shards, chọn mở bộ nào trước
 > (đã duyệt); nhịp 30 ngày đã lên game (PR #1214). Hình:
 > [first-pass.webp](first-pass.webp) (3 tướng, 3 giai đoạn, trước/nghiêng/sau,
 > vẽ bằng chính rig của game).
 
-![Draft 6: Voltkit, Terradon and Duskveil, Stages I to III, front, side and back, drawn by the game's rig](first-pass.webp)
+![Draft 7: Voltkit, Terradon and Duskveil, Stages I to III, front, side and back, drawn by the game's rig](first-pass.webp)
 
 ## 1. The theme
 
@@ -410,6 +414,21 @@ now curves and wears a collar of down instead of a straight band (lead's
 review: it read as a ruler across the back). Whichever style the owner
 picks becomes the default (`selectWingStyle`).
 
+**The owner's pick (14 Dec): C and F combined.** "Kết hợp C và double đc ko,
+kiểu stage2 sẽ có 1 cánh và stage3 sẽ có 2 cánh có vẻ hay đó." Draft 7 makes
+it the default (style `CF`): Seraph feathers everywhere; Stage II one pair,
+a fledgling's (smaller, softer, fewer feathers); Stage III two grown pairs,
+the upper the main one swept up, the lower smaller and reaching out under
+it at a flatter angle, so the two read apart at battle size. Both pairs
+root on the upper back below the head (no lower than the torso's middle),
+and the fit test checks it for all 18 champions; a test also checks one
+pair at Stage II and two at Stage III. "1 cánh" could also mean a full-size
+single pair at Stage II: `CF-grown` draws that for comparison. Pictures:
+[draft7/draft7.webp](draft7/draft7.webp) (Voltkit, Duskveil, Shadopus;
+Stage II next to III; front, side, back; a battle-size row) and
+[draft7/stage2-confirm.webp](draft7/stage2-confirm.webp) (Stage II as a
+fledgling or as the grown single pair).
+
 ## Owner's answers so far
 
 - 12 Dec: **ownership option A approved.** Pace: first "about 10 days", then
@@ -437,11 +456,14 @@ picks becomes the default (`selectWingStyle`).
   the entrance, the ultimate and elsewhere): "Nó là ma nên cho nó mờ ok mà ko
   sao đâu." It's a ghost, so it keeps fading in Goldmend too; nothing
   changes. Closed.
+- 14 Dec, the wing style: "Kết hợp C và double ... stage2 sẽ có 1 cánh và
+  stage3 sẽ có 2 cánh." Draft 7: Seraph, one pair at Stage II, two at III.
 
 ## Needs the owner
 
-1. **Which wing style (A–F)?** Then draft 7 makes it the default.
-2. **Draft 6b's look:** fledgling wings at Stage II and grown wings at
+1. **Stage II's one pair:** a fledgling's (proposed) or the grown single
+   Seraph pair? ([draft7/stage2-confirm.webp](draft7/stage2-confirm.webp))
+2. **Draft 7's look**, then go for the build. Earlier notes still in it: fledgling wings at Stage II and grown wings at
    Stage III, both growing from the back below the head in every view (all
    18 champions), the wing out of the back behind the
    shoulder in profile, the narrower spread, and the halo and stages as in

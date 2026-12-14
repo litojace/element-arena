@@ -84,10 +84,31 @@ describe("Goldmend wings grow from the back", () => {
     for (const id of FIGHTER_IDS)
       for (const dir of VIEWS) {
         const k = kitFor(id, dir);
-        for (const style of WING_STYLE_IDS)
+        for (const style of WING_STYLE_IDS.filter(
+          (st) => WING_STYLES[st].youngAtII,
+        ))
           expect(reach(k, 2, style), `${style} ${id} ${dir}`).toBeLessThan(
             reach(k, 3, style) * 0.85,
           );
+      }
+  });
+
+  // The owner's pick (14 Dec: "Kết hợp C và double ... stage2 sẽ có 1 cánh và
+  // stage3 sẽ có 2 cánh"): Seraph, one pair at Stage II, two at Stage III.
+  it("give the chosen style one pair at Stage II and two at Stage III", () => {
+    const visible = (
+      id: CharacterId,
+      dir: (typeof VIEWS)[number],
+      stage: number,
+    ) =>
+      wingLayout(kitFor(id, dir), stage, WING_STYLES.CF).filter(
+        (pl) => pl.which !== "far",
+      ).length;
+    for (const id of FIGHTER_IDS)
+      for (const dir of VIEWS) {
+        const perPair = dir === "left" || dir === "right" ? 1 : 2;
+        expect(visible(id, dir, 2), `${id} ${dir} II`).toBe(perPair);
+        expect(visible(id, dir, 3), `${id} ${dir} III`).toBe(2 * perPair);
       }
   });
 });

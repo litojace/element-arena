@@ -9,7 +9,7 @@ import type { Pose } from "./goldmend-wings";
  * the back below the head, has a fledgling Stage II and a grown Stage III,
  * and passes the same fit test (tests/unit/goldmend-wing-fit.test.ts).
  */
-export type WingStyleId = "A" | "B" | "C" | "D" | "E" | "F";
+export type WingStyleId = "A" | "B" | "C" | "D" | "E" | "F" | "CF" | "CF-grown";
 
 /** How one feather is cut: the classic soft point, a round puff, a long blade. */
 export type FeatherCut = "classic" | "round" | "long";
@@ -31,13 +31,17 @@ export interface WingStyle {
   goldTip: boolean;
   /** Feathers of light: the fill this see-through, a soft glow baked under each. */
   light: { fillOpacity: number; glow: boolean } | null;
-  /** A second, smaller pair under the first (1 or 2 pairs). */
-  pairs: 1 | 2;
+  /** How many pairs at a stage: a second, smaller pair goes under the first. */
+  pairsAt: (stage: number) => 1 | 2;
+  /** Stage II's wings are a fledgling's (false: Stage II wears the grown pair). */
+  youngAtII: boolean;
 }
 
 const same = (p: Pose) => p;
 
-export const WING_STYLES: Record<WingStyleId, WingStyle> = {
+/** The six styles first drawn for the owner. */
+type BaseStyleId = Exclude<WingStyleId, "CF" | "CF-grown">;
+const BASE_STYLES: Record<BaseStyleId, WingStyle> = {
   // A: the layered white feathers of the drafts so far.
   A: {
     id: "A",
@@ -50,7 +54,8 @@ export const WING_STYLES: Record<WingStyleId, WingStyle> = {
     rim: { color: GLAZE.gilt, width: 1.2 },
     goldTip: false,
     light: null,
-    pairs: 1,
+    pairsAt: () => 1,
+    youngAtII: true,
   },
   // B: round, puffy cherub wings, chibi-cute: shorter and upright, fewer
   // round feathers in warm white down.
@@ -76,7 +81,8 @@ export const WING_STYLES: Record<WingStyleId, WingStyle> = {
     rim: { color: GLAZE.gilt, width: 0.9 },
     goldTip: false,
     light: null,
-    pairs: 1,
+    pairsAt: () => 1,
+    youngAtII: true,
   },
   // C: long, elegant seraph wings, swept up to a point: many narrow blades.
   C: {
@@ -99,7 +105,8 @@ export const WING_STYLES: Record<WingStyleId, WingStyle> = {
     rim: { color: GLAZE.gilt, width: 1.1 },
     goldTip: false,
     light: null,
-    pairs: 1,
+    pairsAt: () => 1,
+    youngAtII: true,
   },
   // D: gilded feathers matching the armour: ivory glaze, gold-capped tips.
   D: {
@@ -113,7 +120,8 @@ export const WING_STYLES: Record<WingStyleId, WingStyle> = {
     rim: { color: GLAZE.gilt, width: 0 },
     goldTip: true,
     light: null,
-    pairs: 1,
+    pairsAt: () => 1,
+    youngAtII: true,
   },
   // E: wings made of light: soft gold, see-through, a glow baked under each
   // feather (in the picture, so it costs nothing a frame).
@@ -128,7 +136,8 @@ export const WING_STYLES: Record<WingStyleId, WingStyle> = {
     rim: { color: "#ffffff", width: 0.9 },
     goldTip: false,
     light: { fillOpacity: 0.5, glow: true },
-    pairs: 1,
+    pairsAt: () => 1,
+    youngAtII: true,
   },
   // F: two small pairs, the lower one tucked under the first.
   F: {
@@ -142,14 +151,36 @@ export const WING_STYLES: Record<WingStyleId, WingStyle> = {
     rim: { color: GLAZE.gilt, width: 1.2 },
     goldTip: false,
     light: null,
-    pairs: 2,
+    pairsAt: () => 2,
+    youngAtII: true,
+  },
+};
+
+// The owner's pick (14 Dec: "Kết hợp C và double đc ko, kiểu stage2 sẽ có 1
+// cánh và stage3 sẽ có 2 cánh"): Seraph feathers, one pair at Stage II (a
+// fledgling's), two grown pairs at Stage III.
+const CF: WingStyle = {
+  ...BASE_STYLES.C,
+  id: "CF",
+  name: "Seraph, double at III",
+  pairsAt: (stage) => (stage >= 3 ? 2 : 1),
+};
+export const WING_STYLES: Record<WingStyleId, WingStyle> = {
+  ...BASE_STYLES,
+  CF,
+  // To confirm "1 cánh" at Stage II: the grown single Seraph pair there.
+  "CF-grown": {
+    ...CF,
+    id: "CF-grown",
+    name: "Seraph, grown single pair at II",
+    youngAtII: false,
   },
 };
 
 export const WING_STYLE_IDS = Object.keys(WING_STYLES) as WingStyleId[];
 
-/** The style every Goldmend draws until the owner picks one. */
-let selected: WingStyleId = "A";
+/** The style every Goldmend draws: the owner's pick (14 Dec). */
+let selected: WingStyleId = "CF";
 /** The style the wings draw in. */
 export const wingStyle = (): WingStyle => WING_STYLES[selected];
 /**
