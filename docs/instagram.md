@@ -281,8 +281,12 @@ Its cover (`25-duel-reel-cover.jpg`, also its story) was redone at the
 owner's request, 14 Dec, in the TikTok covers' look (docs/tiktok.md, on
 the branch of PR #1300): Sunbara and Cindrake as big cut-outs drawn by the
 game, each on its element's colour, a VS, and "BET ON THE HEALER?", with no
-winner or score. Its generator, `scripts/instagram/duel-cover.ts`, follows
-once PR #1300 is on main.
+winner or score. The owner approved it ("Ok duyệt cover reel 25, merge rồi
+đăng đi"). Remake it with `npx tsx scripts/instagram/duel-cover.ts`: names,
+elements, roles and the court come from `packages/shared`, and the script
+stops if a word leaves the grid's 3:4 or the Reel's and story's bars, or
+falls back to another font (`VIEWS=<folder>` writes the grid's crop and
+the 360 px view).
 
 **Posts 26 and 27, a whole free-for-all and a whole 2v2** (owner, 10 Dec,
 about 2:52 PM PT: "Ok duyệt reel"). Filmed after the bots' new opening and
