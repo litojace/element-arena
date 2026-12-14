@@ -76,6 +76,17 @@ export const GOLDMEND_CONCEPTS: Partial<Record<CharacterId, GoldmendConcept>> =
     // The lily garden: its moss garden's blooms white lilies, tall lilies
     // rising from it at III.
     mossloth: { restyle: { wings: ["lily-blooms", "lily-stems"] } },
+    // The messenger: its own glider membranes rimmed in gold, their
+    // lightning veins kept.
+    voltkit: { restyle: { wings: ["gild-lobes"] } },
+    // The seraph of fire: its own small ember wings rimmed in gold, their
+    // lit veins kept.
+    cindrake: { restyle: { wings: ["gild-lobes"] } },
+    // The font: its gill fronds edged in gold like coral set in a reliquary.
+    tidefin: { restyle: { ears: ["gild-lobes"] } },
+    // The clinging cherub: its gold-ringed tail with a little bell at the
+    // tip, its rings lit at III.
+    coilemur: { restyle: { tail: ["tail-bell"] } },
     // Not redesigned yet (second batch): Auralynx keeps its ring of feathers
     // from the first proposal until then.
     auralynx: { swap: { wings: ["feather-ring"] } },

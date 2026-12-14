@@ -499,12 +499,21 @@ export function creatureProfile(
         e(164, 101, 6, 6, p.glow) +
         e(162, 99, 2, 2, "#ffffff", ' stroke="none"');
     profiles.wings = back
-      ? path("M75 120Q47 121 39 155Q56 148 68 158L85 149Z", p.light) +
-        path("M125 120Q153 121 161 155Q144 148 132 158L115 149Z", p.light) +
+      ? mark(
+          path("M75 120Q47 121 39 155Q56 148 68 158L85 149Z", p.light),
+          "lobe",
+        ) +
+        mark(
+          path("M125 120Q153 121 161 155Q144 148 132 158L115 149Z", p.light),
+          "lobe",
+        ) +
         line("M44 150l14-13 13-2M156 150l-14-13-13-2", p.accent, 2.2)
-      : path(
-          "M114 121Q145 124 157 152Q143 148 134 157Q124 147 110 150Z",
-          p.light,
+      : mark(
+          path(
+            "M114 121Q145 124 157 152Q143 148 134 157Q124 147 110 150Z",
+            p.light,
+          ),
+          "lobe",
         ) + line("M119 127l14 10 14 12M133 137l1 14", p.accent, 2.2);
     profiles.scarf = back
       ? path("M72 119Q100 128 128 119L125 127Q100 136 75 127Z", p.accent)
@@ -580,18 +589,27 @@ export function creatureProfile(
     }
     profiles.wings = back
       ? // Sprouting up and out from its shoulder blades, as from the front.
-        path(
-          "M84 126Q58 108 46 86Q60 94 64 90Q66 102 74 100Q72 112 88 120Z",
-          p.accent,
+        mark(
+          path(
+            "M84 126Q58 108 46 86Q60 94 64 90Q66 102 74 100Q72 112 88 120Z",
+            p.accent,
+          ),
+          "lobe",
         ) +
-        path(
-          "M116 126Q142 108 154 86Q140 94 136 90Q134 102 126 100Q128 112 112 120Z",
-          p.accent,
+        mark(
+          path(
+            "M116 126Q142 108 154 86Q140 94 136 90Q134 102 126 100Q128 112 112 120Z",
+            p.accent,
+          ),
+          "lobe",
         ) +
         line("M80 118Q64 104 52 92M120 118Q136 104 148 92", p.glow, 1.8, 0.7)
-      : path(
-          "M115 124Q134 115 146 97Q144 114 150 111Q147 126 136 132Q140 141 119 146Z",
-          p.accent,
+      : mark(
+          path(
+            "M115 124Q134 115 146 97Q144 114 150 111Q147 126 136 132Q140 141 119 146Z",
+            p.accent,
+          ),
+          "lobe",
         ) + line("M120 137Q136 122 143 107", p.glow, 1.8, 0.7);
     // The wrist band is on its right forearm (the front's left), so it
     // follows that paw: the near one facing right, the far one facing left.
@@ -620,9 +638,12 @@ export function creatureProfile(
         cheek(94);
     profiles.eyes = back ? "" : eyes(80, "#7cf6ff", 9.2, 10.3);
     const fronds = (x: number, y: number, dx: number) =>
-      path(
-        `M${x} ${y - 3}Q${x + dx * 0.7} ${y - 15} ${x + dx} ${y - 8}Q${x + dx * 0.7} ${y + 7} ${x} ${y + 5}Z`,
-        p.glow,
+      mark(
+        path(
+          `M${x} ${y - 3}Q${x + dx * 0.7} ${y - 15} ${x + dx} ${y - 8}Q${x + dx * 0.7} ${y + 7} ${x} ${y + 5}Z`,
+          p.glow,
+        ),
+        "lobe",
       ) + line(`M${x + dx * 0.2} ${y}l${dx * 0.55} -4`, "#ffd2e4", 1.5, 0.8);
     profiles.ears = back
       ? [
@@ -1185,10 +1206,13 @@ export function creatureProfile(
   const bandedTail = (d: string) =>
     line(d, p.dark, 22) +
     line(d, p.mid, 17.5) +
-    path(
-      d,
-      "none",
-      ` stroke="${p.accent}" stroke-width="17.5" stroke-dasharray="9 9" stroke-linecap="butt"`,
+    mark(
+      path(
+        d,
+        "none",
+        ` stroke="${p.accent}" stroke-width="17.5" stroke-dasharray="9 9" stroke-linecap="butt"`,
+      ),
+      "band",
     ) +
     line(d, "#ffffff", 3, 0.35);
 

@@ -53,6 +53,7 @@ export type RestyleKind =
   | "marble"
   | "lantern-tips"
   | "gild-crest"
+  | "tail-bell"
   | "lily-stems"
   | "folded-wing-arms";
 
@@ -337,6 +338,40 @@ const gildCrest: Restyle = (layer, c) =>
   );
 
 /**
+ * Coilemur's ringed tail (the clinging cherub): a little gold bell hangs
+ * from its tip from Stage II; at III its gold rings light, a row of little
+ * halos down the tail.
+ */
+const tailBell: Restyle = (layer, c) => {
+  const band = findMarks(layer, "band")[0];
+  const nums = band?.d?.match(/-?\d*\.?\d+/g)?.map(Number);
+  if (!band || !nums || nums.length < 2) return layer;
+  const [x, y] = nums.slice(-2);
+  const lit =
+    c.stage >= 3
+      ? `<g class="lume" data-lume="pulse" data-i="3" data-color="${c.light}">` +
+        path(
+          band.d ?? "",
+          "none",
+          c.light,
+          4,
+          ' stroke-dasharray="9 9" opacity=".7"',
+        ) +
+        "</g>"
+      : "";
+  const bell =
+    path(`M${P(x, y + 4)}V${r1(y + 9)}`, "none", GLAZE.giltDark, 1.4) +
+    path(
+      `M${P(x - 5, y + 19)}Q${P(x - 5, y + 9)} ${P(x, y + 9)}Q${P(x + 5, y + 9)} ${P(x + 5, y + 19)}Z`,
+      GLAZE.gilt,
+      INK,
+      1,
+    ) +
+    `<circle cx="${r1(x)}" cy="${r1(y + 20.5)}" r="1.8" fill="${GLAZE.giltDark}" stroke="${INK}" stroke-width=".8"/>`;
+  return drawBesideMark(layer, "band", tag("tail-bell", lit + bell));
+};
+
+/**
  * Lumoth's antenna tips as two little lanterns (the porch-light seraph): a
  * gold cap and base round a glass lit with the element's light, where each
  * bulb was, the same in every view. The light pulses at III.
@@ -432,6 +467,7 @@ export const RESTYLES: Record<RestyleKind, Restyle> = {
   marble,
   "lantern-tips": lanternTips,
   "gild-crest": gildCrest,
+  "tail-bell": tailBell,
   "lily-stems": lilyStems,
   "folded-wing-arms": foldedWingArms,
 };

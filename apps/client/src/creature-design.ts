@@ -646,7 +646,7 @@ export function creatureLayers(
     // Goggles pushed up on the forehead.
     layers.flame = `${path("M60 72Q100 54 140 72L138 79Q100 62 62 79Z", p.accent)}${e(84, 66, 11, 9, p.accent)}${e(116, 66, 11, 9, p.accent)}${e(84, 66, 7.5, 6, jewel)}${e(116, 66, 7.5, 6, jewel)}${line("M80 63Q83 61 86 62M112 63Q115 61 118 62", "#ffffff", 2, 0.9)}`;
     layers.eyes = frontEyes(p.accent);
-    layers.wings = `${path("M70 122Q40 128 34 156Q52 150 60 158Q66 150 76 154Z", p.light, ' opacity=".95"')}${path("M130 122Q160 128 166 156Q148 150 140 158Q134 150 124 154Z", p.light, ' opacity=".95"')}${line("M40 150L50 140H58L64 132M160 150L150 140H142L136 132", p.accent, 2.2, 0.9)}<circle cx="50" cy="140" r="2.4" fill="${p.accent}" stroke="none"/><circle cx="150" cy="140" r="2.4" fill="${p.accent}" stroke="none"/>`;
+    layers.wings = `${mark(path("M70 122Q40 128 34 156Q52 150 60 158Q66 150 76 154Z", p.light, ' opacity=".95"'), "lobe")}${mark(path("M130 122Q160 128 166 156Q148 150 140 158Q134 150 124 154Z", p.light, ' opacity=".95"'), "lobe")}${line("M40 150L50 140H58L64 132M160 150L150 140H142L136 132", p.accent, 2.2, 0.9)}<circle cx="50" cy="140" r="2.4" fill="${p.accent}" stroke="none"/><circle cx="150" cy="140" r="2.4" fill="${p.accent}" stroke="none"/>`;
     layers.tail = `${tailPath("M124 150Q162 158 174 126Q182 100 166 84Q152 102 150 116Q140 136 120 140Z", body)}${tailPath("M166 84Q160 96 160 108Q170 102 176 110Q182 92 166 84Z", p.light, ' stroke="none"')}${tailPath("M150 116Q154 106 162 100", "none", ` stroke="${p.dark}" stroke-width="5" stroke-linecap="round" opacity=".35"`)}<circle cx="${tailX(168)}" cy="84" r="16" fill="${shine}" stroke="none"/><circle cx="${tailX(168)}" cy="84" r="6" fill="${jewel}"/>`;
     layers.body = `${e(100, 138, 29, 28)}${e(100, 143, 17, 19, pearl)}${highlight(80, 124, 16)}`;
     layers.scarf = `${path("M72 118Q100 128 128 118L127 126Q100 136 73 126Z", p.accent)}${path("M100 128L92 142L100 139L108 142Z", p.accent)}${path("M100 125L97 131H101L99 136", "none", ` stroke="${p.glow}" stroke-width="2" stroke-linecap="round"`)}`;
@@ -661,7 +661,7 @@ export function creatureLayers(
     layers.ears = horn(-1) + horn(1);
     layers.head = `${e(100, 90, 43, 33, face)}${line("M62 84Q72 92 70 102M138 84Q128 92 130 102M84 66Q90 74 86 80M116 66Q110 74 114 80", p.glow, 2.4, 0.85)}${highlight(68, 74, 26)}${mouth}`;
     layers.flame = `${path("M80 66Q68 42 82 24Q84 40 92 42Q88 18 104 2Q104 26 112 32Q120 20 118 10Q136 40 120 66Z", jewel)}${path("M88 64Q84 48 94 38Q96 50 104 52Q108 44 110 38Q118 54 110 64Z", "#fff3b8", ' stroke="none"')}${path("M96 63Q96 56 101 52Q103 58 106 63Z", "#ffffff", ' stroke="none"')}`;
-    layers.wings = `${path("M74 122Q50 104 40 84Q54 92 58 88Q60 100 68 98Q66 110 80 116Z", p.accent)}${path("M126 122Q150 104 160 84Q146 92 142 88Q140 100 132 98Q134 110 120 116Z", p.accent)}${line("M70 114Q56 102 46 90M130 114Q144 102 154 90", p.glow, 1.8, 0.7)}`;
+    layers.wings = `${mark(path("M74 122Q50 104 40 84Q54 92 58 88Q60 100 68 98Q66 110 80 116Z", p.accent), "lobe")}${mark(path("M126 122Q150 104 160 84Q146 92 142 88Q140 100 132 98Q134 110 120 116Z", p.accent), "lobe")}${line("M70 114Q56 102 46 90M130 114Q144 102 154 90", p.glow, 1.8, 0.7)}`;
     layers.body = `${e(100, 139, 32, 27)}${path("M84 126Q100 120 116 126L118 158Q100 166 82 158Z", pearl)}${line("M84 136H116M84 146H116", p.mid, 1.8, 0.6)}${line("M80 130Q86 138 82 148M120 130Q114 138 118 148", p.glow, 2.2, 0.8)}`;
     layers.legL = paw(78, 161, 16);
     layers.legR = paw(122, 161, 16);
@@ -672,7 +672,7 @@ export function creatureLayers(
     // Tide corsair: long feathered gill fronds, a bandana with streaming
     // tails and a shell knot, a coral fin-blade, a sash and a spotted fin tail.
     const frond = (x: number, y: number, dx: number) =>
-      `${path(`M${x} ${y - 4}Q${x + dx * 0.5} ${y - 18} ${x + dx} ${y - 8}Q${x + dx * 0.55} ${y + 10} ${x} ${y + 6}Z`, p.glow)}${line(`M${x + dx * 0.15} ${y}Q${x + dx * 0.55} ${y - 4} ${x + dx * 0.85} ${y - 6}`, "#ffd2e4", 1.6, 0.9)}`;
+      `${mark(path(`M${x} ${y - 4}Q${x + dx * 0.5} ${y - 18} ${x + dx} ${y - 8}Q${x + dx * 0.55} ${y + 10} ${x} ${y + 6}Z`, p.glow), "lobe")}${line(`M${x + dx * 0.15} ${y}Q${x + dx * 0.55} ${y - 4} ${x + dx * 0.85} ${y - 6}`, "#ffd2e4", 1.6, 0.9)}`;
     layers.ears = `${frond(64, 70, -40)}${frond(61, 84, -46)}${frond(65, 98, -36)}${frond(136, 70, 40)}${frond(139, 84, 46)}${frond(135, 98, 36)}`;
     // A wide axolotl smile.
     layers.head = `${e(100, 90, 42, 31, face)}${highlight(70, 78, 22)}${path("M88 107Q100 117 112 107", "none", ` stroke="${p.dark}" stroke-width="2.2" stroke-linecap="round"`)}`;
@@ -849,7 +849,7 @@ export function creatureLayers(
     layers.flame = `${path("M118 52Q118 40 128 40Q138 40 138 52L133 52Q133 45 128 45Q123 45 123 52Z", "#e8473f")}${path("M118 52H123V56H118ZM133 52H138V56H133Z", "#e6ecf5")}${sparkle(142, 40, 4, p.glow)}`;
     const tail =
       "M124 152Q160 156 166 128Q170 104 152 92Q140 82 150 64Q158 50 176 52";
-    layers.tail = `${line(tail, p.dark, 22)}${line(tail, p.mid, 17.5)}<path d="${tail}" fill="none" stroke="${p.accent}" stroke-width="17.5" stroke-dasharray="9 9" stroke-linecap="butt"/>${line(tail, "#ffffff", 3, 0.35)}<circle cx="176" cy="52" r="15" fill="${shine}" stroke="none"/>${sparkle(176, 52, 6)}${line("M170 36L174 44L168 46L172 54", p.glow, 2.2, 0.9)}`;
+    layers.tail = `${line(tail, p.dark, 22)}${line(tail, p.mid, 17.5)}${mark(`<path d="${tail}" fill="none" stroke="${p.accent}" stroke-width="17.5" stroke-dasharray="9 9" stroke-linecap="butt"/>`, "band")}${line(tail, "#ffffff", 3, 0.35)}<circle cx="176" cy="52" r="15" fill="${shine}" stroke="none"/>${sparkle(176, 52, 6)}${line("M170 36L174 44L168 46L172 54", p.glow, 2.2, 0.9)}`;
     layers.body = `${e(100, 138, 29, 28)}${e(100, 144, 18, 18, pearl)}${highlight(80, 124, 16)}`;
     const coil = (x: number) =>
       `${hand(x)}${[136, 142, 148].map((y) => e(x, y, 10.5, 2.6, p.accent, ` stroke="${p.dark}" stroke-width="1.2"`)).join("")}${e(x, 156, 7, 3.5, p.dark, ' opacity=".55" stroke="none"')}`;

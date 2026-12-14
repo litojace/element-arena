@@ -20,7 +20,9 @@ export type MarkKind =
   /** A star or sparkle on a wing. */
   | "star"
   /** A lit tip (an antenna's bulb). */
-  | "tip";
+  | "tip"
+  /** A banded stroke (a ringed tail's rings). */
+  | "band";
 
 export type Pt = [number, number];
 
