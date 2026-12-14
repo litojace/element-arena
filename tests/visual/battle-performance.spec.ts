@@ -46,6 +46,8 @@ const HEROES =
     ? ["pyranda", "sunbara", "mystowl", "coilemur"]
     : ["voltkit", "cindrake", "tidefin", "lumoth"];
 const IPHONE_11 = process.env.PERF_DEVICE === "iphone11";
+// PERF_SKIN=<collection> (e.g. hon-viet): every fighter wears its skin of
+// that collection (docs/skins/legendary-fx-proposal).
 
 async function phone(browser: import("@playwright/test").Browser) {
   return browser.newContext({
@@ -142,7 +144,15 @@ async function enterBattle(page: Page, scenario: Scenario) {
 /** Run a real fight in the page and stream compact snapshots at RULES.snapshot Hz. */
 async function startFight(page: Page, scenario: Scenario) {
   await page.evaluate(
-    async ({ scenario, tickHz, snapshotHz, boss: bossId, heroes, gpu }) => {
+    async ({
+      scenario,
+      tickHz,
+      snapshotHz,
+      boss: bossId,
+      heroes,
+      gpu,
+      skin,
+    }) => {
       const w = window as any;
       const m = await import("/rooms.ts");
       let simulationSeed = 0x51a7;
@@ -168,7 +178,14 @@ async function startFight(page: Page, scenario: Scenario) {
         (scenario === "pvp2" ? heroes.slice(0, 2) : heroes).forEach((c, i) =>
           a.add(i ? `p${i + 1}` : "me", `Player ${i + 1}`, c),
         );
-        a.players.forEach((p: any, i: number) => m.dressUp(p, i));
+        a.players.forEach((p: any, i: number) => {
+          m.dressUp(p, i);
+          // PERF_SKIN: every fighter in its skin of one collection.
+          if (skin)
+            p.championLooks = {
+              [p.character]: { skin: `${p.character}-${skin}`, stage: 3 },
+            };
+        });
         if (scenario === "raid4") a.configure(1);
         a.start();
         a.phase = "playing";
@@ -370,6 +387,7 @@ async function startFight(page: Page, scenario: Scenario) {
       boss: BOSS,
       heroes: HEROES,
       gpu: GPU,
+      skin: process.env.PERF_SKIN,
     },
   );
   if (GPU) {

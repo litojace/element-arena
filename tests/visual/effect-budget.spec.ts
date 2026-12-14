@@ -59,6 +59,12 @@ const LIMITS = {
   particles: 450,
 };
 const MEASURE = !!process.env.EFFECT_BUDGET_MEASURE;
+/**
+ * A skin collection every caster wears (its id after the champion's, e.g.
+ * "sky-pirates"), so a skin's own effects in a fight are measured too
+ * (docs/skins/legendary-fx-proposal). None by default: the kits alone.
+ */
+const SKIN = process.env.EFFECT_BUDGET_SKIN ?? null;
 const CHAMPIONS = Object.keys(CHARACTERS) as CharacterId[];
 /** Three groups, so CI shards can run them side by side. */
 const GROUPS = [0, 1, 2].map((g) => CHAMPIONS.filter((_, i) => i % 3 === g));
@@ -161,6 +167,7 @@ for (const [g, group] of GROUPS.entries())
         };
       });
       const results: Record<string, Peak> = {};
+      await page.evaluate((s) => ((window as any).__budgetSkin = s), SKIN);
       for (const champion of group) {
         await page.evaluate(async (champion) => {
           const w = window as any;
@@ -180,6 +187,10 @@ for (const [g, group] of GROUPS.entries())
           a.phase = "playing";
           a.deadline = a.time + 1e6;
           const [me, dummy] = a.players;
+          if (w.__budgetSkin)
+            me.championLooks = {
+              [champion]: { skin: `${champion}-${w.__budgetSkin}`, stage: 3 },
+            };
           me.x = 650;
           me.y = 450;
           dummy.x = 900;
