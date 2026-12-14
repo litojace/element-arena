@@ -11,8 +11,6 @@ export interface CameraFocus {
   y: number;
   vx: number;
   vy: number;
-  angle: number;
-  attacking: boolean;
 }
 export interface CameraView {
   x: number;
@@ -78,16 +76,11 @@ export class FollowCamera {
       450 + (top + bottom) / 2,
       Math.max(1, height) / zoomY / 2,
     );
-    const aheadX =
-      focus && !reduced
-        ? clamp(focus.vx * 0.16, -65, 65) +
-          (focus.attacking ? Math.cos(focus.angle) * 45 : 0)
-        : 0;
-    const aheadY =
-      focus && !reduced
-        ? clamp(focus.vy * 0.16, -65, 65) +
-          (focus.attacking ? Math.sin(focus.angle) * 45 : 0)
-        : 0;
+    // Look ahead along the fighter's movement only. Attacks don't move the
+    // camera: leaning it toward the aim while a basic or skill played made
+    // the view lurch forward and back with every attack (owner, 14 Dec 2026).
+    const aheadX = focus && !reduced ? clamp(focus.vx * 0.16, -65, 65) : 0;
+    const aheadY = focus && !reduced ? clamp(focus.vy * 0.16, -65, 65) : 0;
     const apron = sides ? apronFor(sides, zoomX) : { left: 0, right: 0 };
     const over = sides ? RAID_OVERSCROLL : 0;
     const xLo = halfW - apron.left / zoomX - over,
