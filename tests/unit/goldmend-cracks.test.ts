@@ -1,21 +1,27 @@
 import { expect, it } from "vitest";
-import { kintsugiCracks } from "../../apps/client/src/skins/goldmend-cracks";
+import {
+  CRACK,
+  kintsugiCracks,
+} from "../../apps/client/src/skins/goldmend-cracks";
 import { GLAZE } from "../../apps/client/src/skins/goldmend-look";
 
 /**
- * The Goldmend's gold cracks (owner, 14 Dec: variant B, "làm đường nứt vàng
- * đậm hơn"): bold gold lines with an ink edge, more mended at each stage,
- * the earlier ones kept where they were, glowing at Stage III.
+ * The Goldmend's gold cracks (owner, 14 Dec: "làm đường nứt vàng đậm hơn"):
+ * bold amber-gold lines with a dark edge, more mended at each stage, the
+ * earlier ones kept where they were, glowing at Stage III.
  */
 const seeded = (seed: number) => () => {
   seed = (seed * 16807) % 2147483647;
   return seed / 2147483647;
 };
 const at = (stage: number) =>
-  kintsugiCracks(seeded(7), GLAZE.gilt, "#fff6d8", stage);
+  kintsugiCracks(seeded(7), GLAZE.amber, "#fff2c4", stage);
 const gold = (svg: string) =>
-  [...svg.matchAll(new RegExp(`stroke="${GLAZE.gilt}" stroke-width="3"`, "g"))]
-    .length;
+  [
+    ...svg.matchAll(
+      new RegExp(`stroke="${GLAZE.amber}" stroke-width="${CRACK.gold}"`, "g"),
+    ),
+  ].length;
 
 it("mends more cracks at each stage and keeps the earlier ones", () => {
   expect([1, 2, 3].map((s) => gold(at(s)))).toEqual([5, 8, 11]);
@@ -23,11 +29,15 @@ it("mends more cracks at each stage and keeps the earlier ones", () => {
   expect(firstD(at(3))).toBe(firstD(at(1)));
 });
 
-it("draws each crack as an ink edge round a wide gold line round a light core", () => {
+it("draws each crack as a dark edge round a wide gold line round a light core", () => {
   const svg = at(2);
-  const ink = svg.indexOf(`stroke="${GLAZE.ink}" stroke-width="4.4"`),
-    g = svg.indexOf(`stroke="${GLAZE.gilt}" stroke-width="3"`),
-    core = svg.indexOf(`stroke="#fff6d8" stroke-width="0.9"`);
+  const ink = svg.indexOf(
+      `stroke="${GLAZE.crackEdge}" stroke-width="${CRACK.edge}"`,
+    ),
+    g = svg.indexOf(`stroke="${GLAZE.amber}" stroke-width="${CRACK.gold}"`),
+    core = svg.indexOf(`stroke="#fff2c4" stroke-width="${CRACK.core}"`);
+  // The edge shows past the gold on both sides.
+  expect(CRACK.edge - CRACK.gold).toBeGreaterThanOrEqual(2);
   expect(ink).toBeGreaterThanOrEqual(0);
   expect(g).toBeGreaterThan(ink);
   expect(core).toBeGreaterThan(g);

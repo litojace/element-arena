@@ -2,16 +2,17 @@ import { GLAZE } from "./goldmend-look";
 
 /**
  * The Goldmend's cracks mended in gold (the `kintsugi` pattern, masked to
- * the champion's own head, body and limbs by the rig). The owner's choice
- * (14 Dec, variant B, "làm đường nứt vàng đậm hơn"): the champion keeps its
- * own colours under a light glaze, and bold gold lines run across it, each
- * an ink edge round a wide gold line round a bright core, so they read at battle
- * size on any body. More cracks are mended at each Awakening stage (5, 8,
- * 11), the earlier ones staying where they were; at Stage III the gold
- * glows softly (a pulsing `lume`, which the rig lights).
+ * the champion's own head, body and limbs by the rig, and kept off its face:
+ * art/face.ts). Bold lines (owner, 14 Dec, "làm đường nứt vàng đậm hơn"),
+ * each a dark edge round a wide amber-gold line round a bright core, so
+ * they read at battle size on a pastel body. More cracks are mended at each
+ * Awakening stage (5, 8, 11), the earlier ones staying where they were; at
+ * Stage III the gold glows softly (a pulsing `lume`, which the rig lights).
  */
 const CRACKS_AT = [0, 5, 8, 11] as const;
 const r1 = (v: number) => +v.toFixed(1);
+/** Line widths: the dark edge shows 1.2 past the gold on each side. */
+export const CRACK = { edge: 5.8, gold: 3.4, core: 1 } as const;
 
 export function kintsugiCracks(
   random: () => number,
@@ -38,10 +39,12 @@ export function kintsugiCracks(
   const shown = lines.slice(0, CRACKS_AT[Math.max(1, Math.min(3, stage))]);
   const stroke = (d: string, color: string, width: number, extra = "") =>
     `<path d="${d}" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" fill="none"${extra}/>`;
-  const edges = shown.map((d) => stroke(d, GLAZE.ink, 4.4)).join("");
-  const gilt = shown.map((d) => stroke(d, gold, 3)).join("");
+  const edges = shown
+    .map((d) => stroke(d, GLAZE.crackEdge, CRACK.edge))
+    .join("");
+  const gilt = shown.map((d) => stroke(d, gold, CRACK.gold)).join("");
   const cores = shown
-    .map((d) => stroke(d, core, 0.9, ' opacity=".9"'))
+    .map((d) => stroke(d, core, CRACK.core, ' opacity=".9"'))
     .join("");
   const glow =
     stage >= 3

@@ -9,6 +9,7 @@ import {
   REAR_ARMS_MIRRORED,
 } from "./creature-profile";
 import { styleHalcyraBeak } from "./skins/halcyra-beaks";
+import { faceCut } from "./art/face";
 import {
   creaturePalette,
   type Palette as CreaturePalette,
@@ -1303,7 +1304,7 @@ function dressLayers(
         .replaceAll('fill="#b37a45"', `fill="${art.weapon.handle}"`)
         .replaceAll('fill="#d29a5c"', `fill="${art.weapon.head}"`);
   if (art.pattern && !flat) {
-    const { kind, color, color2, opacity = 0.6, parts } = art.pattern;
+    const { kind, color, color2, opacity = 0.6, parts, avoidFace } = art.pattern;
     const wallpaper = patternSvg(
       kind,
       color,
@@ -1315,12 +1316,20 @@ function dressLayers(
       parts?.includes("ears") && !parts.includes("earFar")
         ? [...parts, "earFar" as const]
         : parts;
+    // A pattern that leaves the face alone is cut out of it on the head
+    // (art/face.ts), its eyes, mouth and blush with a margin.
+    const faceMask =
+      avoidFace && layers.head
+        ? faceCut(`${prefix}-m-face`, layers.eyes, dir === "left" || dir === "right")
+        : "";
     for (const part of covered ?? PATTERN_PARTS)
       if (layers[part])
         layers[part] += overShape(
           layers[part],
           `${prefix}-m-${part}`,
-          wallpaper,
+          part === "head" && faceMask
+            ? `${faceMask}<g mask="url(#${prefix}-m-face)">${wallpaper}</g>`
+            : wallpaper,
           opacity,
         );
   }

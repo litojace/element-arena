@@ -196,19 +196,35 @@ Second batch (briefs only, to draw after the owner judges the direction):
   angel scribe: its arm tips dipped in gold ink, a quill in one arm, gold
   ink flourishes on the mantle.
 
-### Colour: variant B, bold gold cracks (owner's choice)
+### Colour: pastel at 70%, bold amber cracks off the face (owner's choice)
 
 The owner compared three colourings on Lumoth and Terradon
-([colour-abc.webp](redesign/colour-abc.webp)) and chose **B** (14 Dec:
-"chọn B, làm đường nứt vàng đậm hơn"): each champion keeps its own hue under
-a light glaze (its light and mid colours lifted 18% and 22% toward white,
-`GLAZE_MIX`), with bold gold kintsugi lines across its head, body and limbs:
-each line an ink edge round a wide gold line round a light core, so it reads
-at battle size. More cracks are mended at each stage (5, 8, 11; the earlier
-ones stay where they were), and at Stage III the gold glows softly
-(`skins/goldmend-cracks.ts`, `tests/unit/goldmend-cracks.test.ts`). Parts
-whose own concept gilds them (wings, shells, scales) take their gilding
-instead of cracks.
+([colour-abc.webp](redesign/colour-abc.webp)), first chose B (a light glaze,
+"làm đường nứt vàng đậm hơn"), then asked for it lighter ("Lợt hơn") and,
+after [colour-pastel.webp](redesign/colour-pastel.webp), chose the pastel
+(14 Dec, about 4:00 AM PT: "chọn C nhạt màu PASTEL 70% THẤY OK ĐÓ"). Each
+champion's light and mid colours are lifted 70% toward white
+(`GLAZE_LIFT`), so its own tint still shows; its dark lines, accent and glow
+stay. Bold kintsugi lines run across its head, body and limbs: each a dark
+edge (`GLAZE.crackEdge`, 5.8) round a wide amber-gold line (`GLAZE.amber`,
+3.4) round a light core, so it reads on a pastel body at battle size. More
+cracks are mended at each stage (5, 8, 11; the earlier ones stay where they
+were), and at Stage III the gold glows softly (`skins/goldmend-cracks.ts`,
+`tests/unit/goldmend-cracks.test.ts`). Parts whose own concept gilds them
+(wings, shells, scales) take their gilding instead of cracks.
+
+**Never across the face** (lead, 14 Dec: a crack through Lumoth's eyes and
+across Terradon's cheek and mouth read as a scar). On the head the cracks
+are cut out of the face (`art/face.ts`): the eyes layer and the band from
+over the brows to the chin, cheek to cheek in front and snout to cheek in
+profile, each with a 3-unit margin, so a crack may reach the forehead or
+the jaw but never crosses the eyes, mouth or blush, in any view or stage.
+The cut is a mask, so the Stage III glow is cut with it.
+`tests/visual/goldmend-face-cracks.spec.ts` measures it in pixels for all
+18 Goldmends, front and both profiles, stages I to III (it failed on the
+earlier colour sheets' commit, 5ddaca1b0). A consequence: from the front
+the head keeps only the forehead's cracks; the body, limbs and the back
+carry the rest.
 
 ### The Stage III ring: kept, whole from every side
 

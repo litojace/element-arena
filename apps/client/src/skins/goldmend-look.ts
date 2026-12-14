@@ -42,22 +42,20 @@ export const GLAZE = {
   shade: "#d9dde6",
   ink: "#29324a",
   gilt: "#f0d68a",
+  /** The cracks' gold: a deeper amber, so it reads on a pastel body. */
+  amber: "#e0a024",
+  /** The cracks' edge: darker than the outline ink, round the amber. */
+  crackEdge: "#1f1a2a",
   giltDark: "#a8823a",
 } as const;
 
 /**
- * How far a champion's own colours are lifted toward porcelain, one knob
- * (0 keeps them, 1 is white): a light
- * glaze, not a repaint, so each champion keeps its own hue (owner, 14 Dec:
- * variant B of the colour comparison, docs/goldmend/redesign/colour-abc.webp)
- * and 18 champions never read as one white set.
+ * How far a champion's own light and mid colours are lifted toward
+ * porcelain (0 keeps them, 1 is white): a pastel, each champion's own tint
+ * still showing, so 18 champions never read as one white set (owner, 14 Dec:
+ * "chọn C nhạt màu PASTEL 70%", docs/goldmend/redesign/colour-pastel.webp).
  */
-export const GLAZE_LIFT = 0.2;
-/** The lift for the light and the mid colour: the mid a touch more. */
-export const GLAZE_MIX = {
-  light: GLAZE_LIFT * 0.9,
-  mid: GLAZE_LIFT * 1.1,
-} as const;
+export const GLAZE_LIFT = 0.7;
 
 export type StrikeKind =
   | "bolts"

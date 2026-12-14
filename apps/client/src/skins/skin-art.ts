@@ -134,7 +134,15 @@ export type Mythic =
   | "blight-sentinel";
 export interface SkinArt {
   palette: Partial<Palette>;
-  pattern?: { kind: PatternKind; color: string; color2?: string; opacity?: number; parts?: CreaturePart[] };
+  pattern?: {
+    kind: PatternKind;
+    color: string;
+    color2?: string;
+    opacity?: number;
+    parts?: CreaturePart[];
+    /** Kept off the face on the head: eyes, mouth and blush (art/face.ts). */
+    avoidFace?: boolean;
+  };
   accessories?: Accessory[];
   /** Accessories that appear from an Awakening stage on (Mythicals). */
   stageAccessories?: { stage: number; accessory: Accessory }[];

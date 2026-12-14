@@ -5,7 +5,7 @@ import {
   GOLDMEND_LOOK,
   ELEMENT_LIGHT,
   GLAZE,
-  GLAZE_MIX,
+  GLAZE_LIFT,
 } from "./goldmend-look";
 import { holdsGoldmend } from "./goldmend-held";
 import { GOLDMEND_CONCEPTS } from "./goldmend-concepts";
@@ -36,8 +36,8 @@ const glazed = (id: CharacterId) => {
   const c = creaturePalette[id];
   const gilt = GOLDMEND_LOOK[id]?.giltAccent;
   return {
-    light: toWhite(c.light, GLAZE_MIX.light),
-    mid: toWhite(c.mid, GLAZE_MIX.mid),
+    light: toWhite(c.light, GLAZE_LIFT),
+    mid: toWhite(c.mid, GLAZE_LIFT),
     dark: c.dark,
     glow: c.glow,
     accent: gilt ? GLAZE.gilt : c.accent,
@@ -54,11 +54,12 @@ export const GOLDMEND_ART: Record<string, SkinArt> = Object.fromEntries(
       {
         palette: glazed(id),
         pattern: {
-          // Bold gold lines (goldmend-cracks.ts): the owner's variant B.
+          // Bold amber-gold lines (goldmend-cracks.ts), off the face.
           kind: "kintsugi",
-          color: GLAZE.gilt,
-          color2: "#fff6d8",
+          color: GLAZE.amber,
+          color2: "#fff2c4",
           opacity: 1,
+          avoidFace: true,
           // Not on wings, a shell or a back its concept gilds: there the gold
           // rims and mended seams are its cracks (goldmend-concepts.ts).
           parts: (
