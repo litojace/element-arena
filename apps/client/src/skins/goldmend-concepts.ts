@@ -21,6 +21,8 @@ import type { RestyleKind } from "./goldmend-restyle";
  */
 export interface GoldmendConcept {
   swap?: Partial<Record<CreaturePart, readonly GoldmendPiece[]>>;
+  /** A crystal mandorla round the whole figure from Stage II (goldmend-mandorla.ts). */
+  mandorla?: boolean;
   restyle?: Partial<Record<CreaturePart, readonly RestyleKind[]>>;
   back?: Partial<Record<CreaturePart, readonly RestyleKind[]>>;
 }
@@ -88,8 +90,8 @@ export const GOLDMEND_CONCEPTS: Partial<Record<CharacterId, GoldmendConcept>> =
     // tip, its rings lit at III.
     coilemur: { restyle: { tail: ["tail-bell"] } },
     // The meditating saint: its own ring of orbiting crystal shards, each
-    // set in gold, a mandorla of crystal round it (no feathers).
-    auralynx: { restyle: { wings: ["gild-lobes"] } },
+    // set in gold, and a saint's mandorla of crystal round it (no feathers).
+    auralynx: { restyle: { wings: ["gild-lobes"] }, mandorla: true },
     // The night watch: its porcelain lantern (goldmend-held.ts) hung on
     // a cord mended in gold. (Its collar is the Goldmend cuirass's: the
     // costume replaces the scarf layer.)

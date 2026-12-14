@@ -26,12 +26,7 @@ import { wearGoldmendAngel } from "./skins/goldmend-angel";
 import { goldmendHead } from "./skins/goldmend-heads";
 import { UNDER } from "./skins/rare-fashion";
 import { mark, markGroup } from "./art/marks";
-import {
-  HEAD,
-  SKIN_ART,
-  accessorySvg,
-  type SkinArt,
-} from "./skins/skin-art";
+import { HEAD, SKIN_ART, accessorySvg, type SkinArt } from "./skins/skin-art";
 /**
  * Original TussleTails creatures, authored as separately animated layers for the
  * articulated rig (see animation/assets.ts for each part's crop bounds and pivot).
@@ -892,7 +887,7 @@ export function creatureLayers(
     layers.armR = `<g data-held="1">${path("M134 132Q134 120 143 118Q152 120 152 130Q150 138 143 138Q136 138 134 132Z", "#8a4a22")}${e(143, 121, 7, 3, "#c98a52")}${flameTip(143, 110, 6)}</g>${hand(133, dark)}`;
     layers.legL = paw(80, 160, 14, dark);
     layers.legR = paw(120, 160, 14, dark);
-    layers.tail = `${path("M122 152Q160 160 172 132Q180 108 164 92Q156 86 150 94Q162 104 158 120Q152 140 120 140Z", body)}${line("M150 140Q160 136 168 128M158 118Q166 114 174 114", marks.mark, 6, 0.35)}${mark(flameTip(157, 88, 10), "tip")}`;
+    layers.tail = `${path("M122 152Q160 160 172 132Q180 108 164 92Q156 86 150 94Q162 104 158 120Q152 140 120 140Z", body)}${line("M150 140Q160 136 168 128M158 118Q166 114 174 114", marks.mark, 6, 0.35)}${markGroup(flameTip(157, 88, 10), "tip", [157, 88, 10])}`;
     layers.scarf = `${line("M72 120L128 158", "#6b3a1e", 6)}${[0.3, 0.55, 0.8]
       .map((t) => {
         const x = 72 + 56 * t,
@@ -1343,13 +1338,7 @@ function dressLayers(
       );
     // Its head piece in place of its own head-top piece, or over it
     // (skins/goldmend-heads.ts), at every stage.
-    const headPiece = goldmendHead(
-      id,
-      dir,
-      HEAD[id][dir],
-      layers.flame,
-      stage,
-    );
+    const headPiece = goldmendHead(id, dir, HEAD[id][dir], layers.flame, stage);
     layers.flame = headPiece.flame;
     // Over every part of the head, on a layer the rig draws (headwear rides
     // the head-top layer unless its crest animates: skinPieceLayer).

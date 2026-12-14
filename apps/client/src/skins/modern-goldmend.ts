@@ -4,6 +4,8 @@ import type { CreaturePart } from "../creature-design";
 import { GOLDMEND_LOOK, ELEMENT_LIGHT, GLAZE } from "./goldmend-look";
 import { r1, seeded, stageKit } from "./goldmend-kit";
 import { goldmendHeld } from "./goldmend-held";
+import { GOLDMEND_CONCEPTS } from "./goldmend-concepts";
+import { mandorla } from "./goldmend-mandorla";
 import {
   DESIGNS,
   backUnder,
@@ -173,6 +175,9 @@ export function goldmendStageSvg(
   const out: [CreaturePart, string][] = [];
   const k = stageKit(id, dir, head, out);
   const { light } = ELEMENT_LIGHT[look.element];
+  // A saint's mandorla round the whole figure from Stage II (Auralynx).
+  if (stage >= 2 && GOLDMEND_CONCEPTS[id]?.mandorla)
+    k.put("backpiece", mandorla(k, light, stage));
   if (stage >= 3) k.put("body", stageGold(k, light));
   return out;
 }

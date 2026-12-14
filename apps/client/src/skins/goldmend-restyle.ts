@@ -344,6 +344,7 @@ const gildCrest: Restyle = (layer, c) =>
  * from its tip from Stage II; at III its gold rings light, a row of little
  * halos down the tail.
  */
+const BELL = 1.3;
 const tailBell: Restyle = (layer, c) => {
   const band = findMarks(layer, "band")[0];
   const nums = band?.d?.match(/-?\d*\.?\d+/g)?.map(Number);
@@ -361,29 +362,37 @@ const tailBell: Restyle = (layer, c) => {
         ) +
         "</g>"
       : "";
+  // Sized and edged to read at battle size (BELL: its scale on the old 10-unit bell).
+  const b = (v: number) => v * BELL;
+  const shell = `M${P(x - b(5), y + b(19))}Q${P(x - b(5), y + b(9))} ${P(x, y + b(9))}Q${P(x + b(5), y + b(9))} ${P(x + b(5), y + b(19))}Z`;
   const bell =
-    path(`M${P(x, y + 4)}V${r1(y + 9)}`, "none", GLAZE.giltDark, 1.4) +
+    path(`M${P(x, y + 4)}V${r1(y + b(9))}`, "none", INK, 2.6) +
+    path(`M${P(x, y + 4)}V${r1(y + b(9))}`, "none", GLAZE.giltDark, 1.4) +
+    path(shell, "none", INK, 3.2) +
+    path(shell, GLAZE.gilt, INK, 1.2) +
     path(
-      `M${P(x - 5, y + 19)}Q${P(x - 5, y + 9)} ${P(x, y + 9)}Q${P(x + 5, y + 9)} ${P(x + 5, y + 19)}Z`,
-      GLAZE.gilt,
-      INK,
+      `M${P(x - b(2.6), y + b(16.5))}Q${P(x - b(2.8), y + b(11))} ${P(x, y + b(10.6))}`,
+      "none",
+      GLAZE.white,
       1,
+      ' opacity=".85"',
     ) +
-    `<circle cx="${r1(x)}" cy="${r1(y + 20.5)}" r="1.8" fill="${GLAZE.giltDark}" stroke="${INK}" stroke-width=".8"/>`;
+    `<circle cx="${r1(x)}" cy="${r1(y + b(20.5))}" r="${r1(b(1.8))}" fill="${GLAZE.giltDark}" stroke="${INK}" stroke-width="1"/>`;
   return drawBesideMark(layer, "band", tag("tail-bell", lit + bell));
 };
 
 /**
  * Pyranda's burning tail tip as a votive candle (the shy one's brave little
  * light): from Stage II its flame stands in a gold cup, the same in every
- * view; at III the flame pulses.
+ * view; at III the flame pulses. The candle stands out on the tail's outer
+ * curl (CANDLE_OUT), clear of the cheek and the chestnut on the head.
  */
+const CANDLE_OUT = { x: 18, y: 20 };
 const votiveCup: Restyle = (layer, c) =>
   restyleMarks(layer, "tip", (m) => {
-    const e = m.ellipse;
-    if (!e) return m.svg;
-    const r = e.rx / 1.6,
-      { cx: x, cy: y } = e;
+    // The whole flame is marked, at its centre and size (creature-design).
+    const [x, y, r] = m.at ?? [];
+    if (r === undefined) return m.svg;
     const top = y + r * 0.35,
       w = r * 0.95;
     const cup =
@@ -404,7 +413,8 @@ const votiveCup: Restyle = (layer, c) =>
       c.stage >= 3
         ? `<g class="lume" data-lume="pulse" data-i="1" data-color="${c.light}">${m.svg}</g>`
         : m.svg;
-    return flame + tag("votive-cup", cup);
+    const out = x >= 100 ? 1 : -1;
+    return `<g data-gm-candle="1" transform="translate(${out * CANDLE_OUT.x} ${CANDLE_OUT.y})">${flame}${tag("votive-cup", cup)}</g>`;
   });
 
 /**

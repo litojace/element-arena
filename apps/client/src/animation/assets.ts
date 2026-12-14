@@ -115,7 +115,9 @@ const wearsCostume = (look: SkinLook | null) =>
 const GOLDMEND_BOUNDS: Partial<Record<Part, number[]>> = {
   ...COSTUME_BOUNDS,
   wings: [-70, -60, 340, 250],
-  backpiece: [-70, -60, 340, 250],
+  // Auralynx's mandorla rises over its ears and stands to its feet
+  // (skins/goldmend-mandorla.ts).
+  backpiece: [-70, -90, 340, 310],
   scarf: [-70, -60, 340, 270],
   body: [-70, -60, 340, 270],
 };

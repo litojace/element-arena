@@ -1323,7 +1323,7 @@ export function creatureProfile(
           6,
           0.35,
         ) +
-        mark(flameTip(x(157), 86, 10), "tip")
+        markGroup(flameTip(x(157), 86, 10), "tip", [x(157), 86, 10])
       );
     };
     profiles.legL = tint(profiles.legL, dark);
