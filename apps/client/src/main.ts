@@ -47,33 +47,19 @@ import {
   myId,
   screen,
   selected,
-  setLocal,
   setMenuOpen,
-  setMyId,
-  setPending,
-  setScreen,
   setSelected,
-  setSeq,
   setSettingsOpen,
-  setState,
   state,
-  nextLockAttempt,
-  setEventId,
-  setOwedSteps,
-  setSavingRoomPick,
-  inputSessionReady,
   replacedAccount,
-  setInputSessionReady,
   setQuickSearchStopped,
   setReplacedAccount,
   watching,
   noteReducedMotion,
   setLastPing,
   setFriendIds,
-  raidRoomReturn,
   quickSearch,
   setFriendToOpen,
-  setRaidRoomReturn,
   setInviteHinted,
   setRoomMode,
   setQuickSearch,
@@ -98,9 +84,7 @@ import {
   followPartyRoom,
   invitesChanged,
   party,
-  partyLeader,
   roomInvitesSent,
-  setPartyRoomLeft,
   stopWatching,
 } from "./party/party";
 import {
@@ -166,7 +150,6 @@ import {
   ABILITY_IDS,
   MetaCache,
   type SnapshotMeta,
-  type AbilityKind,
   type Reply,
 } from "../../../packages/shared/src/index";
 import { AudioManager } from "./audio";
@@ -416,6 +399,16 @@ import {
   onChatLine,
 } from "./app/chat-wiring";
 import { accountHooks, bindAccountWiring } from "./app/account-wiring";
+import {
+  PREDICTED_CAST_KINDS,
+  abilityColor,
+  allAbilities,
+  gliding,
+  moundChurn,
+  raidAttackKey,
+} from "./battle/scene-tables";
+import { bindIdentity, identity } from "./net/identity";
+import { bindLeave, leave } from "./room/leave";
 // On the game's old address: go to the new one, signed in (domain-move.ts).
 // This runs first, before anything reads the address (an invite's ?room=)
 // or the account loads, so the page leaves with all of it untouched.
@@ -441,17 +434,6 @@ curtainWaitsForMusic(() => audio.prepared(["lobby"]));
 // Which songs are decoded, for the visual tests (startup-curtain.spec.ts).
 (window as unknown as Record<string, unknown>).__arenaMusic = () =>
   audio.decoded();
-const allAbilities = new Map(
-  Object.values(CHARACTERS)
-    .flatMap((c) => [c.basic, ...c.skills])
-    .map((a) => [a.id, a]),
-);
-/** The fighter colour that owns each move, for element-tinted hit sparks. */
-const abilityColor = new Map(
-  Object.values(CHARACTERS).flatMap((c) =>
-    [c.basic, ...c.skills].map((a) => [a.id, c.color] as const),
-  ),
-);
 const remoteFrames = new InterpolationBuffer();
 /** How far ahead of the last snapshot your fighter is drawn (timeline-lead.ts). */
 const timeline = new LocalTimeline();
@@ -490,54 +472,10 @@ addEventListener("error", () => countMatchError());
 addEventListener("unhandledrejection", () => countMatchError());
 /** The lead over a match, for its battle-perf report. */
 const leadSeen = { sum: 0, frames: 0 };
-/** The last round trip the ping badge measured (ms), for battle-perf. */
-/** Static Glide in progress, per fighter: when it started (server time). */
-const gliding = new Map<string, { until: number; start: number }>();
-/** Tunnelling mounds: how far each has churned (it churns as far as it travels). */
-const moundChurns = new Map<string, { churn: number; at: number }>();
-function moundChurn(id: string, speed: number, heading: number) {
-  const now = performance.now(),
-    last = moundChurns.get(id);
-  const dt = last ? Math.min(0.1, (now - last.at) / 1000) : 0;
-  const churn = (last?.churn ?? 0) + (speed * dt) / 18 + dt * 3;
-  moundChurns.set(id, { churn, at: now });
-  return { churn, heading };
-}
 /** Adapts optional battle decoration to the device (Settings → Graphics). */
 const battleQuality = new BattleQualityGovernor();
 /** How smoothly this match runs on this device (battle-perf.ts). */
 const battlePerf = new BattlePerfMeter();
-/** The raid's warned attacks as one key, worked out once per snapshot. */
-let attackKey: { warnings?: readonly { kind: string }[]; key: string } = {
-  key: "",
-};
-function raidAttackKey(warnings: readonly { kind: string }[]) {
-  if (attackKey.warnings !== warnings)
-    attackKey = {
-      warnings,
-      key: [...new Set(warnings.map((w) => w.kind))]
-        .filter((k) => /^[a-z0-9-]{1,32}$/.test(k))
-        .sort()
-        .join(","),
-    };
-  return attackKey.key;
-}
-/**
- * Moves whose cast effect plays on your press (predicted): it depends only on
- * where you stand and face. The rest wait for the server (see
- * ArenaScene.predictCastEffect).
- */
-const PREDICTED_CAST_KINDS = new Set<AbilityKind>([
-  "projectile",
-  "barrage",
-  "melee",
-  "cone",
-  "clone",
-  "counter",
-  "barrier",
-  "buff",
-  "rest",
-]);
 /** The network side of the same match: round trips, snapshot gaps, corrections. */
 const netMeter = new NetMeter();
 /** `?perf=1`: the read-out over the battle, and its numbers for tests. */
@@ -574,6 +512,22 @@ const socket = io(import.meta.env.VITE_SERVER_URL || undefined, {
 const requestDeps = { socket };
 export type RequestDeps = typeof requestDeps;
 bindRequest(requestDeps);
+/**
+ * What taking a seat and leaving (net/identity.ts, room/leave.ts) use of
+ * main.ts, handed over once, here: right after the socket is made, and
+ * before anything can join or leave.
+ */
+const sessionDeps = {
+  socket,
+  lobbySelection,
+  remoteFrames,
+  timeline,
+  shotTimeline,
+  impacts,
+};
+export type SessionDeps = typeof sessionDeps;
+bindIdentity(sessionDeps);
+bindLeave(sessionDeps);
 // The iPhone app behind the App Store ("A new version is out", with
 // Update), or behind the server with nothing newer to install yet ("An
 // update is on its way"): once, in the Lobby or the Plaza (app-outdated.ts).
@@ -763,27 +717,6 @@ document.addEventListener("pointerdown", (event) => {
     if (!button.closest(".touch-buttons")) audio.cue("ui");
   }
 });
-function identity(reply: Reply) {
-  if (!reply.ok) return;
-  lobbySelection.reset();
-  setMyId(reply.id!);
-  setSeq(0);
-  setPending([]);
-  setOwedSteps(0);
-  setEventId(0);
-  scene?.hydrateNextSnapshot();
-  // A resumed connection (often after the page was in the background):
-  // check the fighters' art is still there (rig-health.ts).
-  scene?.checkArtSoon("resume");
-  setLocal(undefined);
-  setInputSessionReady(true);
-  stopControls();
-  remoteFrames.clear();
-  timeline.clear();
-  shotTimeline.clear();
-  impacts.clear();
-  sessionStorage.setItem("arena-token", reply.token!);
-}
 const touch: TouchControls = new TouchControls(
   $("mobile-controls"),
   () => !!scene?.canControl(),
@@ -1177,74 +1110,6 @@ const hubDeps = {
 };
 export type HubDeps = typeof hubDeps;
 bindHub(hubDeps);
-async function leave(returnToHub = true) {
-  if (watching && !myId) {
-    await stopWatching();
-    return;
-  }
-  // Stop at the request, including a slow reply or raid-hall load. A failed
-  // leave can resume this same identity; a reconnect must earn its own gate.
-  const inputBeforeLeave = inputSessionReady;
-  const leavingConnection = socket.id;
-  const leavingPlayer = myId;
-  setInputSessionReady(false);
-  stopControls();
-  const returnToRaidHub = returnToHub
-    ? state?.raid
-      ? raidRoomReturn?.code === state.code
-        ? raidRoomReturn
-        : {
-            boss: state.raid.boss,
-            tab: "party" as const,
-            spire: state.raid.spire ? ("climb" as const) : undefined,
-          }
-      : undefined
-    : undefined;
-  const leftCode = state?.code;
-  // Back to the Raids screen: its code loads while the server answers, so
-  // the Lobby and the screen are drawn together (no Lobby on its own for a
-  // moment first, docs/loading-screens.md).
-  const raidHall = returnToRaidHub
-    ? accountsUI.loadRaids().catch(() => undefined)
-    : undefined;
-  const reply = await request("leave", {
-    token: sessionStorage.getItem("arena-token"),
-  });
-  await raidHall;
-  if (!reply.ok) {
-    if (socket.id === leavingConnection && myId === leavingPlayer)
-      setInputSessionReady(inputBeforeLeave);
-    scene?.syncInputClock();
-    toast(t("hub.toast.leaveFailed"), "error");
-    return;
-  }
-  // You stepped out of your party's room: you stay in the party, and the
-  // Lobby offers Rejoin instead of pulling you straight back in.
-  if (leftCode && party?.room?.code === leftCode && !partyLeader())
-    setPartyRoomLeft(leftCode);
-  setRaidRoomReturn(undefined);
-  sessionStorage.removeItem("arena-token");
-  lobbySelection.reset();
-  setSavingRoomPick("");
-  nextLockAttempt();
-  setState(undefined);
-  setMyId("");
-  setLocal(undefined);
-  setPending([]);
-  setOwedSteps(0);
-  setScreen("");
-  renderMenu();
-  $<HTMLDialogElement>("dialog").close();
-  setMenuOpen(false);
-  if (returnToRaidHub)
-    await accountsUI.showRaids(
-      returnToRaidHub.boss,
-      returnToRaidHub.tab,
-      returnToRaidHub.spire,
-      undefined,
-      true,
-    );
-}
 
 /** The first match's coach (battle-coach.ts), over the court. */
 const coach = createCoach({
