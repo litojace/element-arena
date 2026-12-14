@@ -156,6 +156,57 @@ checks the budgets in every facing, that all 36 are distinct and no other
 skin has one, that idle draws no motif, the summoned motif and its fade
 (never a negative size or alpha), the trail and the defeat case.
 
+### In a fight: the collection's pieces, the motif, the rim (Dec 2026)
+
+An audit (14 Dec, the proposal with its clips and numbers on the branch
+`claude/legendary-fx-proposal`, `docs/skins/legendary-fx-proposal/`) found a
+Legendary special in the Shop but close to an Epic in a fight: its skills
+only changed colour, as an Epic's do; its gold rim was lost on the seven
+champions whose own feet ring is warm (Voltkit, Coilemur, Terradon,
+Sunbara, Wombolder, Pyranda, Cindrake); its motif hid under the ultimate's
+flash; and the Shop could not play it. So, above an Epic (colour only) and
+below a Mythical (Awakening, rune circle and seal, gate, signature strike):
+
+- **The collection's pieces** (`skins/legend-touch.ts`, one table by
+  collection; `battle/fx-tokens.ts` draws them, `battle/legend-fx.ts` throws
+  them): a skill (1–3) throws an arc of them out of the caster, mostly
+  sideways, about 60 px out and 40 up at most, under its nameplate, out in
+  about 300 ms: 7 at High and Medium, 3 on Low, none with Reduce motion. A
+  hit throws 5 where it lands (High and Medium only). Doubloons (Sky
+  Pirates), mai and đào blossoms (Hồn Việt), sakura petals (Wa no
+  Kokoro), stars (Stars & Stripes), sand glints (Sun Dynasty), obang
+  ribbons (Arirang), firecracker paper (Hua Yun), papel picado (Alma
+  Mexicana), hex plates of armour light (Nova Vanguard). They are the
+  effects engine's particles (kind `token`), drawn as Graphics with an ink
+  (the petals a dark rose) edge, so they read on light and dark courts:
+  no texture, no glow, nothing made mid-fight.
+- **A rim that reads:** an ink edge under the gold rim, the rim a little
+  thicker, the collection's marks larger (3.4 instead of 2.6). In the
+  compact aura the ink takes the pool's call, so it stays within 20 calls.
+- **The motif after the flash:** an ultimate's motif comes out 350 ms after
+  the cast, once the ultimate moment's flash has passed, and swells to 1.5×
+  for at most 250 ms before easing back by 650 ms (with the ambient budget
+  only).
+- **Never over the face** (`skins/face-guard.ts`): while a motif is out, a
+  shape it draws over the fighter that would cover the face is drawn behind
+  the fighter instead. As drawn before, 22 of the 162 motifs crossed the
+  face. `legend-motif-face.test.ts` checks every motif, from the front and
+  in profile, as drawn and at 1.5×.
+- **A living prop** (`skins/legend-props.ts`): the Đèn Ông Sao's candle
+  flickers in its star lantern (with the ambient budget). A held prop that
+  moves (the Moonsail Bosun's flag) needs its own rig part: an overlay
+  drifted off the sail and crossed the face, so it was left out.
+- **The Shop** plays a Legendary's ultimate too (the fitting room's
+  Ultimate button, as a Mythical has), so a buyer sees the motif.
+
+Measured (alone, on the cloud container): four Legendaries casting and
+ulting together in free-for-all at High (`battle-performance` pvp4,
+`PERF_SKIN`, `PERF_FX=1`) keep main's frame and scene-update times and its
+textures; their pieces stay within the spread of main's own peak (main is
+already near the engine's 700-particle cap there). `effect-budget` with a
+collection on (`EFFECT_BUDGET_SKIN`) and `match-nothing-loads` with every
+fighter in a Legendary (`MNL_LEGEND`) pass.
+
 ## Legendary: Nova Vanguard
 
 Legendary sits between Epic (3,500) and Mythical (8,000) at 5,500 coins. Nova

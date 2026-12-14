@@ -5,6 +5,8 @@ import { fxGroundY } from "./fx-ground";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import { groundHalfRing } from "./ground-arc";
 import { auraTurn } from "./aura-turn";
+import { drawLegendProp } from "./legend-props";
+import { faceBox, faceGuard } from "./face-guard";
 
 /**
  * Signature effects for the Legendary skins: each Nova Vanguard suit and
@@ -23,7 +25,7 @@ import { auraTurn } from "./aura-turn";
  * stay off the face: beside, behind, above the head or on the ground.
  */
 type G = Phaser.GameObjects.Graphics;
-interface Frame {
+export interface Frame {
   ctx: FxContext;
   g: G;
   under: G;
@@ -50,7 +52,7 @@ interface Frame {
   c: number;
   h: number;
 }
-interface Signature {
+export interface Signature {
   name: string;
   c: number;
   h: number;
@@ -3050,6 +3052,22 @@ export const EPIC_SIGNATURES: Record<string, Signature> = Object.fromEntries(
 
 /** How long a champion's own motif stays out once summoned. */
 const FLOURISH_MS = 1900;
+/** How long after an ultimate goes off its motif comes out (the
+ * ultimate moment's flash is 180–220 ms; a caster's own burst a little more). */
+const ULT_MOTIF_DELAY_MS = 350;
+/** Fighters whose motif out now was summoned by an ultimate. */
+const ULT_SUMMONED = new WeakSet<object>();
+/**
+ * An ultimate's motif swells to 1.5× (its peak held to 250 ms)
+ * so it reads at battle size, then eases back to its size by 650 ms. Only
+ * with the ambient budget (not on Low), like every flourish.
+ */
+export function ultBoost(ms: number) {
+  if (ms < 120) return Math.min(1.5, 0.6 + 0.9 * easeOutBack(ms / 120));
+  if (ms < 250) return 1.5;
+  const k = Math.min(1, (ms - 250) / 400);
+  return 1.5 - 0.5 * (1 - (1 - k) * (1 - k));
+}
 /** When each fighter's motif was last summoned (ultimate, landing, win). */
 const FLOURISHES = new WeakMap<object, number>();
 const isPirate = (skin: string) => skin.endsWith("-sky-pirates");
@@ -3433,7 +3451,15 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
   // The motif answers the ultimate; Nova also shows it on landing and win
   // (Sky Pirates, Hồn Việt, Stars & Stripes and Sun Dynasty have moments
   // of their own there).
-  if (ctx.ultimate || (!pirate && !vn && !us && !sunCourt && !heritage && (ctx.greeting || ctx.celebrating))) FLOURISHES.set(ctx.g, ctx.now);
+  // On an ultimate the motif
+  // comes out once the ultimate's own flash has passed, so it is seen.
+  if (ctx.ultimate) {
+    FLOURISHES.set(ctx.g, ctx.now + ULT_MOTIF_DELAY_MS);
+    ULT_SUMMONED.add(ctx.g);
+  } else if (ctx.greeting || ctx.celebrating) {
+    ULT_SUMMONED.delete(ctx.g);
+    if (!pirate && !vn && !us && !sunCourt && !heritage) FLOURISHES.set(ctx.g, ctx.now);
+  }
   if (heritage && (ctx.greeting || ctx.celebrating)) {
     // A heritage set's own landing or victory, drawn over the next frames.
     let m = HERITAGE_MOMENTS.get(ctx.g);
@@ -3559,18 +3585,21 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
   else if (us) starsSuit(frame);
   else if (sunCourt) sunSuit(frame);
   else novaSuit(frame);
+  // A living prop (legend-props.ts).
+  drawLegendProp(ctx, skin);
   // The champion's own motif, summoned: it pops in with a little overshoot
   // as it fades up, holds, then eases back as it fades out.
   if (since >= 0 && since < FLOURISH_MS) {
     const k = since / FLOURISH_MS;
     const a = Math.min(1, k / 0.1, (1 - k) / 0.2);
-    frame.boost = k < 0.16 ? 0.6 + 0.4 * easeOutBack(k / 0.16) : 1 - 0.15 * Math.max(0, (k - 0.8) / 0.2);
-    frame.g = faded(ctx.g, a);
-    frame.under = faded(ctx.under, a);
-    sig.draw(frame);
+    frame.boost =
+      ULT_SUMMONED.has(ctx.g) && ctx.ambient
+        ? ultBoost(since) * (1 - 0.15 * Math.max(0, (k - 0.8) / 0.2))
+        : k < 0.16
+          ? 0.6 + 0.4 * easeOutBack(k / 0.16)
+          : 1 - 0.15 * Math.max(0, (k - 0.8) / 0.2);
+    drawMotif(sig, frame, a);
     frame.boost = 1;
-    frame.g = ctx.g;
-    frame.under = ctx.under;
   }
   if (pirate) pirateMoments(frame);
   if (vn) vietMoments(frame);
@@ -3579,8 +3608,24 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
   if (heritage) heritageMoments(frame, heritage);
 }
 
+/**
+ * Draw a champion's motif on the frame's layers at alpha `a`, kept off the
+ * caster's face (face-guard.ts): a shape that would cover it goes behind
+ * the fighter. Leaves the frame's layers as they were.
+ */
+export function drawMotif(sig: Signature, frame: Frame, a: number) {
+  const { g, under } = frame;
+  frame.under = faded(under, a);
+  frame.g = faceGuard(faded(g, a), frame.under, faceBox(frame.headX, frame.headCY, frame.headR, frame.fx));
+  sig.draw(frame);
+  frame.g = g;
+  frame.under = under;
+}
+
 /** Legendary's gold, the tier colour (TIER_COLORS.legendary). */
 const LEGEND_GOLD = 0xffbf3c;
+/** The ink edge under the Legendary rim. */
+const LEGEND_INK = 0x2a1a0e;
 /**
  * Each collection's mark on the aura's ring: a small shape with `n` points
  * (`inner` is the notch depth, 1 for a plain polygon) in its colours.
@@ -3628,8 +3673,13 @@ function legendaryAura(f: Frame, collection: string | Heritage["mark"], mode: "r
     ry = rx * flat;
   const breathe = wave(t / 2400);
   // The pool of light, and the gold rim (its near half over the feet).
-  f.under.fillStyle(f.c, 0.1 + 0.06 * breathe).fillEllipse(f.x, f.ground, rx * 2.3, ry * 2.3);
-  flatRing(f, f.x, f.ground, rx, ry, LEGEND_GOLD, 0.55 + 0.25 * breathe, 1.5 * s, 10);
+  // An ink edge under the
+  // gold rim, so it stays apart from a warm champion's own ring (Voltkit,
+  // Coilemur, Sunbara...) and from a light court. Within the compact
+  // budget it takes the pool's call: the pool only draws in full.
+  if (full) f.under.fillStyle(f.c, 0.1 + 0.06 * breathe).fillEllipse(f.x, f.ground, rx * 2.3, ry * 2.3);
+  f.under.lineStyle(3.6 * s, LEGEND_INK, 0.5).strokeEllipse(f.x, f.ground, rx * 2, ry * 2);
+  flatRing(f, f.x, f.ground, rx, ry, LEGEND_GOLD, 0.7 + 0.25 * breathe, 1.8 * s, 10);
   if (mode === "rim") return;
   // Comets of light running round the rim, each a tail and a bright head.
   const comets = full ? 2 : 1;
@@ -3654,7 +3704,7 @@ function legendaryAura(f: Frame, collection: string | Heritage["mark"], mode: "r
     f.under.fillStyle(c, 0.95);
     for (let i = ci; i < 4; i += colors.length) {
       const a = rot + (i * Math.PI) / 2;
-      f.under.fillPoints(markPts(f.x + Math.cos(a) * rx, f.ground + Math.sin(a) * ry, 2.6 * s, mark.n, mark.inner, rot * 2), true);
+      f.under.fillPoints(markPts(f.x + Math.cos(a) * rx, f.ground + Math.sin(a) * ry, 3.4 * s, mark.n, mark.inner, rot * 2), true);
     }
   });
   // A soft light behind the shoulders.

@@ -134,6 +134,7 @@ import {
 import { PerfOverlay } from "../perf-overlay";
 import type { PetFollower } from "../pets/pet-follow";
 import { kit, whenPhaser } from "../phaser-runtime";
+import { legendCast, legendHit } from "./legend-fx";
 import { updateNameplate, updateNameplateHealth } from "../player-nameplate";
 import { newestStep } from "../predict-fighter";
 import { prismatailAim } from "../prismatail-controls";
@@ -1714,6 +1715,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         );
         if (windUp <= 0) {
           audio.cast(c.skills[input.skill].id, local.id);
+          if (input.skill !== ULT_SLOT)
+            legendCast(kit.fxFor(this), local, skillColorOf(local));
           this.predictCastEffect(local, c.skills[input.skill], input);
         }
         castPredictor.predict(action, now);
@@ -1866,6 +1869,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       if (p) {
         const c = CHARACTERS[p.character];
         const slot = c.skills.findIndex((a) => a.id === event.abilityId);
+        // A Legendary's cast (skins/legend-touch.ts).
+        if (slot >= 0 && slot < ULT_SLOT)
+          legendCast(kit.fxFor(this), p, skillColorOf(p));
         if (slot >= 0 || event.abilityId === c.basic.id)
           this.readyRig(p)?.trigger(
             slot >= 0
@@ -2067,6 +2073,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         skinColor ?? (ability && abilityColor.get(ability.id)) ?? event.color,
         reducedMotion,
       );
+    // A Legendary's own pieces (skins/legend-touch.ts).
+    if (event.kind === "hit" && !reducedMotion)
+      legendHit(kit.fxFor(this), owner, event.x, event.y, skinColor);
     if (
       !reducedMotion &&
       (event.kind === "dash" || event.kind === "jump" || event.kind === "land")
