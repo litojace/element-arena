@@ -33,6 +33,11 @@ import { petShadowSpan } from "../pets/pet-art";
 import { mythicSprites, type MythicSprite } from "../pets/mythic-fx";
 import { drawWithMythic } from "../pets/mythic-fx-canvas";
 import {
+  ENTRANCE_SECONDS,
+  withEntrance,
+  type WholePose,
+} from "../pets/mythic-entrance";
+import {
   petMoves,
   PET_TRICK_SECONDS,
   PetAnimator,
@@ -87,6 +92,12 @@ export function createPetStageRig(env: StageEnv) {
   let greets = 0;
   let trick: PetTrick | null = null;
   let trickT = 0;
+  /**
+   * A Mythical's entrance (pets/mythic-entrance.ts): seconds into it, or
+   * null; its hello follows it.
+   */
+  let entering: number | null = null;
+  const wholePose: WholePose = { lift: 0, tilt: 0, sx: 1, sy: 1 };
   let raf = 0;
   let last = 0;
   let px = 0;
@@ -127,7 +138,7 @@ export function createPetStageRig(env: StageEnv) {
   }
   /** Its hello: once when picked, again on a tap, never over another. */
   function greet() {
-    if (!skin || !parts || trick || flyT) return;
+    if (!skin || !parts || trick || flyT || entering !== null) return;
     greets++;
     play(stageGreeting(skin));
   }
@@ -165,11 +176,22 @@ export function createPetStageRig(env: StageEnv) {
       trickT = Math.max(0, trickT - dt);
       if (!trickT) trick = null;
     }
+    // Its entrance plays out, then its hello.
+    if (entering !== null) {
+      entering += dt;
+      if (entering >= ENTRANCE_SECONDS) {
+        entering = null;
+        greet();
+      }
+    }
     gait!.step(flyT > 0, dt);
     const p = trick ? 1 - trickT / PET_TRICK_SECONDS[trick] : 0;
-    const pose = trick
-      ? trickPose(trick, p, t)
-      : { lift: 0, tilt: 0, sx: 1, sy: 1 };
+    const pose = withEntrance(
+      trick ? trickPose(trick, p, t) : { lift: 0, tilt: 0, sx: 1, sy: 1 },
+      skin?.mythic?.entrance,
+      entering,
+      wholePose,
+    );
     anim.step({
       dt,
       t,
@@ -232,6 +254,7 @@ export function createPetStageRig(env: StageEnv) {
         moving: false,
         trick,
         trickP: trick ? 1 - trickT / PET_TRICK_SECONDS[trick] : 0,
+        entranceT: entering,
       },
       sprites,
     );
@@ -296,6 +319,7 @@ export function createPetStageRig(env: StageEnv) {
       greets = 0;
       flyT = trickT = 0;
       trick = null;
+      entering = null;
       last = 0;
       canvas = document.createElement("canvas");
       canvas.className = RIG_CANVAS_CLASS;
@@ -313,8 +337,10 @@ export function createPetStageRig(env: StageEnv) {
         paintedRes = res;
         anim!.reset(false, "front");
         svg!.classList.add(RIGGED_CLASS);
-        // A skin picked: its hello at once.
-        greet();
+        // A skin picked: a Mythical arrives (its hello after), any other
+        // says hello at once.
+        if (s.mythic) entering = 0;
+        else greet();
         raf = requestAnimationFrame(frame);
       });
     },
