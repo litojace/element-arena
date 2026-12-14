@@ -1,5 +1,5 @@
 import { CHAMPION_SKIN_BY_ID } from "../../../../packages/shared/src/shop";
-import type { TokenShape } from "../fx-tokens";
+import type { TokenShape } from "../battle/fx-tokens";
 
 /**
  * PROTOTYPE (docs/skins/legendary-fx-proposal): a Legendary's touch on what

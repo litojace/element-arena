@@ -1,5 +1,5 @@
 import { battleCurves } from "./battle-curves";
-import { drawToken, type TokenShape } from "./fx-tokens";
+import { drawToken, type TokenShape } from "./battle/fx-tokens";
 import { addCanvasTexture } from "./canvas-texture";
 import { reducedMotion } from "./reduced-motion";
 import type Phaser from "phaser";

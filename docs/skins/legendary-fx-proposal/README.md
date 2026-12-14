@@ -149,7 +149,7 @@ skin; pass 2 is sized for a 667×375 phone.
 | E   | Living prop (one of two built)           | An idle loop over the costume's own prop at the rig's live joint: the Đèn Ông Sao lantern's candle flickers. The Moonsail Bosun's flag was tried and left out (below)                                 | Off on Low (no ambient budget)              |
 | F   | Motif after the flash                    | On an ultimate the champion's own motif comes out 350 ms later, once the ultimate moment's flash (180–220 ms) and the caster's burst have passed                                                     | As before                                   |
 
-The pieces (`fx-tokens.ts`), drawn as Graphics geometry on the engine's
+The pieces (`battle/fx-tokens.ts`), drawn as Graphics geometry on the engine's
 normal-blend layer, with a thin ink edge so a light piece reads on a light
 court; flat pieces tumble (their width follows the spin):
 
@@ -203,7 +203,8 @@ Read:
   blossoms and sakura petals are clear in the 3× sheet and visible as
   coloured pieces at 667×375. Astrabun casts Mochi Pound (its Skill 2) in
   these clips (`SKILL=1`): its Skill 1 is a blink that leaves the zoomed
-  box.
+  box. Next to Mochi Pound's big mallet the pieces read less strongly
+  than on Voltkit's bolt (`pass2-zoom3x-astrabun.jpg`).
 - **B** shows as a small spray of the same pieces over the skill's own
   hit; it reads best on a skill whose own hit is small.
 - **F**: the motif now appears after the flash rather than under it, but
@@ -270,7 +271,13 @@ Also checked:
   no texture or file by construction (Graphics only), and the texture count
   above is unchanged.
 
-UNITCHECKS_PLACEHOLDER
+- All unit tests on pass 2: 444 files, 5,024 passed, 1 skipped, after
+  one fix: the first run failed `file-size-cap.test.ts` ("adds no flat
+  files to apps/client/src") because the token drawing sat at
+  `apps/client/src/fx-tokens.ts`; it moved to `battle/fx-tokens.ts` (a
+  pure move) and that test passes. Typecheck clean.
+- `match-nothing-loads.spec.ts` and `fitting-room.spec.ts` on pass 2: 48
+  passed (run before the move above, same code).
 
 Not checked:
 

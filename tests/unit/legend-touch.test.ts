@@ -10,7 +10,7 @@ import {
   legendTouchOf,
 } from "../../apps/client/src/skins/legend-touch";
 import { legendCast, legendHit } from "../../apps/client/src/battle/legend-fx";
-import { drawToken, type TokenShape } from "../../apps/client/src/fx-tokens";
+import { drawToken, type TokenShape } from "../../apps/client/src/battle/fx-tokens";
 
 /**
  * PROTOTYPE (docs/skins/legendary-fx-proposal): a Legendary's cast and hit
