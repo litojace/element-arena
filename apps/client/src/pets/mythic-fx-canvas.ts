@@ -7,6 +7,7 @@
  * pictures: nothing is made a frame.
  */
 import { CURTAIN_RAYS, type MythicSprite } from "./mythic-fx";
+import { curtainEdge } from "./mythic-curtain";
 
 /** A four-point star (a glint, a spark). */
 function star4(g: CanvasRenderingContext2D, x: number, y: number, r: number) {
@@ -26,6 +27,8 @@ function star4(g: CanvasRenderingContext2D, x: number, y: number, r: number) {
 const INK = "#1d1440";
 /** A curtain ray's light, its foot to its tip. */
 const RAY_FADE = [0.5, 0.32, 0.17, 0.06] as const;
+/** A curtain ray's edge, under its light (mythic-curtain.ts): its strength and width. */
+const RAY_EDGE = { alpha: 1.6, width: 3.2 } as const;
 
 function sprite(g: CanvasRenderingContext2D, s: MythicSprite, t: number) {
   if (s.alpha <= 0.02 || s.r <= 0.05) return;
@@ -118,9 +121,9 @@ function sprite(g: CanvasRenderingContext2D, s: MythicSprite, t: number) {
     case "ray": {
       // A curtain of light: rays from a waving hem, fading upward in four
       // steps (no gradient made a frame), soft: a wide faint stroke under a
-      // narrow one, in a light tint of its colour.
+      // narrow one, in a light tint of its colour, over a darker edge.
       g.lineCap = "butt"; // flat ends: the steps meet without beads
-      g.strokeStyle = s.color;
+      const ink = curtainEdge(s.color);
       for (let i = 0; i < CURTAIN_RAYS; i++) {
         const x = 12 + (76 * i) / (CURTAIN_RAYS - 1);
         const hem = s.y + 4 * Math.sin(x / 11 + t * 1.7);
@@ -131,6 +134,11 @@ function sprite(g: CanvasRenderingContext2D, s: MythicSprite, t: number) {
           g.beginPath();
           g.moveTo(x, hem - (h * k) / RAY_FADE.length);
           g.lineTo(x, hem - (h * (k + 1)) / RAY_FADE.length);
+          g.strokeStyle = ink;
+          g.globalAlpha = Math.min(1, fade * RAY_EDGE.alpha);
+          g.lineWidth = RAY_EDGE.width;
+          g.stroke();
+          g.strokeStyle = s.color;
           g.globalAlpha = fade * 0.3;
           g.lineWidth = 4.5;
           g.stroke();

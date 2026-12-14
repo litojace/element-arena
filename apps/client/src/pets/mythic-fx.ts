@@ -18,7 +18,7 @@
  */
 import type { PetSkin } from "../../../../packages/shared/src/pets";
 import { petFaceBox, type PetView } from "./pet-art";
-import { light } from "./pet-colour";
+import { curtainLight } from "./mythic-curtain";
 import { topMoveOf, topPivot, type PetTrick } from "./pet-rig";
 import { isSignature, signatureSprites } from "./mythic-signature";
 import { ENTRANCE_SECONDS, entranceSprites } from "./mythic-entrance";
@@ -62,13 +62,6 @@ export const CURTAIN_RAYS = 9;
 
 const TAU = Math.PI * 2;
 
-/** A light tint of a skin's accent, made once per skin (a curtain's light). */
-const tints = new Map<string, string>();
-const lightAccent = (skin: PetSkin): string => {
-  let tint = tints.get(skin.id);
-  if (!tint) tints.set(skin.id, (tint = light(skin.colors.accent, 0.45)));
-  return tint;
-};
 /**
  * A fish drawn at (x, y), `k` its size (mythic-fx-canvas.ts: its body 8
  * long, its tail 3 more, 6 tall, either way round), touching a box.
@@ -363,7 +356,7 @@ export function mythicSprites(
         // Brighter as its bloom opens (its signature).
         (0.75 + 0.2 * Math.sin(t * 1.7)) *
           (o.trick === "bloom" ? 1 + 0.5 * hump(o.trickP ?? 0) : 1),
-        lightAccent(skin),
+        curtainLight(skin),
       );
       break;
     }
