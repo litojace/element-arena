@@ -272,7 +272,7 @@ it("keeps every champion skin equippable through its separate champion slot", as
     // Alma Mexicana (Legendary).
     "20261205110000_alma_mexicana.sql",
     // Goldmend (Mythical), every champion's second Mythical.
-    "20261214120000_goldmend_mythicals.sql",
+    "20261214170000_goldmend_mythicals.sql",
   ])
     await db.exec(await readFile(`supabase/migrations/${file}`, "utf8"));
   await login(admin);

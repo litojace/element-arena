@@ -19,7 +19,7 @@ has an active Mythical you don't own (`arena_grant_shards`,
 of the two to unlock first and keeps a goal after it. A player who already
 owns a champion's Void Knight starts collecting that champion's shards again
 when the Goldmends arrive. Owning both earns the Twice Mythic title. The
-Shop's rows: `20261214120000_goldmend_mythicals.sql`.
+Shop's rows: `20261214170000_goldmend_mythicals.sql`.
 
 ## The stages
 

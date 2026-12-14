@@ -65,7 +65,7 @@ const migration =
   readFileSync("supabase/migrations/20261205100000_hua_yun.sql", "utf8") +
   readFileSync("supabase/migrations/20261205110000_alma_mexicana.sql", "utf8") +
   readFileSync(
-    "supabase/migrations/20261214120000_goldmend_mythicals.sql",
+    "supabase/migrations/20261214170000_goldmend_mythicals.sql",
     "utf8",
   ) +
   readFileSync("supabase/migrations/20261125200000_look_singles.sql", "utf8") +

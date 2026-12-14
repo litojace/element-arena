@@ -212,7 +212,7 @@ it("pays a tier's shards as coins when its fighter's Mythicals are all owned", a
 
 // With the Goldmend in the Shop, owning the Void Knight alone no longer
 // turns a tier's shards into coins: the champion still has a Mythical to
-// collect for (20261214120000_goldmend_mythicals.sql).
+// collect for (20261214170000_goldmend_mythicals.sql).
 it("pays a tier's shards as shards while one of its fighter's Mythicals is not owned", async () => {
   await db.query(
     "insert into public.arena_owned_items(player_id, item_id) values ($1, 'voltkit-stormcrown')",
