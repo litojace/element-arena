@@ -612,7 +612,7 @@ export const PET_TRICK_SECONDS: Record<PetTrick, number> = {
   curl: 1.6,
   shake: 0.9,
   tuck: 1.8,
-  flaunt: 1.8,
+  flaunt: 1.2,
   ...SIGNATURE_SECONDS,
 };
 

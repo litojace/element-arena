@@ -14,6 +14,7 @@
  * face walking down, its back walking up and its side walking across
  * (plaza-view.ts), and its face again once it stands a moment.
  */
+import { dark } from "../pets/pet-colour";
 import { PetTrail } from "../pets/pet-trail";
 import {
   PET_SKIN_BY_ID,
@@ -444,7 +445,13 @@ export class PlazaPet {
     g.fill();
     // Its trail behind it, on the ground.
     if (this.skin.trail && !reduced)
-      this.trail.draw(g, this.skin.glow ?? this.skin.colors.trim, 1.2);
+      this.trail.draw(
+        g,
+        this.skin.glow ?? this.skin.colors.trim,
+        1.6,
+        // A darker edge: the Plaza's floor is light.
+        dark(this.skin.glow ?? this.skin.colors.trim, 0.35),
+      );
     const t = reduced ? 0 : time;
     let tilt = this.pose.tilt,
       sx = this.pose.sx,

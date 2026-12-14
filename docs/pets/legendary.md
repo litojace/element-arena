@@ -43,8 +43,10 @@ its wings and plume are behind its quills, only their tips past them.
 
 What carries each piece is data (`LEGEND_CARRIER` in `pets/pet-rig.ts`): Abyssal Emperor's lures ride its head, Dragonling's wings its body though its horns are on its head.
 
-Then the Plaza draws a Legendary's trail, and each gets one idle move of
-its own.
+## Its trail in the Plaza, and its own idle move
+
+- **Trail:** the Plaza draws a Legendary's or a Mythical's trail as it runs, as a fight does: a pool of eight glowing dots with a darker edge for the light floor (`pets/pet-trail.ts`, drawn by `plaza/plaza-pets.ts`; none with Reduce motion). [In the Plaza](legendary/plaza-trail.webp).
+- **Idle move:** now and then while it waits in the Lobby, and on a tap in the Lobby and the Plaza, a Legendary flaunts its piece (`flaunt`, 1.2 s, `petMoves`): its piece's own move up to 3.5 times bigger, its head tipped proud. It is one of its waiting moves, no more often than the others. Never in a fight, which plays only a pet's power.
 
 ## Tests
 

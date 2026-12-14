@@ -49,9 +49,19 @@ export class PetTrail {
     d.size = 1.8 + ((this.next * 7) % 5) * 0.2;
   }
   /** Its dots on `g`, `k` px a unit (a soft glow round a bright middle). */
-  draw(g: CanvasRenderingContext2D, color: string, k = 1) {
+  draw(
+    g: CanvasRenderingContext2D,
+    color: string,
+    k = 1,
+    /** A darker edge, so it shows on a light floor too. */
+    edge?: string,
+  ) {
     const prev = g.globalAlpha;
     g.fillStyle = color;
+    if (edge) {
+      g.strokeStyle = edge;
+      g.lineWidth = 0.8 * k;
+    }
     for (const d of this.dots) {
       if (d.left <= 0) continue;
       const a = d.left / LIFE,
@@ -60,10 +70,11 @@ export class PetTrail {
       g.beginPath();
       g.arc(d.x, d.y, r * 2.2, 0, Math.PI * 2);
       g.fill();
-      g.globalAlpha = prev * a * 0.9;
+      g.globalAlpha = prev * a * 0.95;
       g.beginPath();
       g.arc(d.x, d.y, r, 0, Math.PI * 2);
       g.fill();
+      if (edge) g.stroke();
     }
     g.globalAlpha = prev;
   }
