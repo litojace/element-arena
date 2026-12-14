@@ -32,9 +32,11 @@
  */
 import type {
   PetAccessory,
+  PetMythicForm,
   PetSkin,
   PetSpecies,
 } from "../../../../packages/shared/src/pets";
+import { SHELL_CROWN } from "./pet-bodies";
 import {
   PET_STAND_DROP,
   PET_VIEWS,
@@ -107,7 +109,8 @@ export type PetBone =
   | "legBL"
   | "legBR"
   | "accBack"
-  | "accFront";
+  | "accFront"
+  | "accTop";
 interface Bone {
   pivot: [number, number];
   /** What carries it (none: the ground). */
@@ -315,14 +318,13 @@ const WORN_ON_HEAD: ReadonlySet<PetAccessory> = new Set<PetAccessory>([
   "nebula-crown",
 ]);
 /** Accessories that move of themselves (the part behind the pet). */
-type AccMove = "flap" | "cape" | "flicker" | "halo" | "streak";
+type AccMove = "flap" | "cape" | "flicker" | "halo";
 const ACC_MOVES: Partial<Record<PetAccessory, AccMove>> = {
   "bee-wings": "flap",
   "vine-cape": "cape",
   "hero-cape": "cape",
   "flame-mane": "flicker",
   "starlit-halo": "halo",
-  "comet-crown": "streak",
 };
 /** Where each accessory's own move turns (art units), from the front... */
 const ACC_PIVOT: Partial<Record<PetAccessory, [number, number]>> = {
@@ -342,6 +344,50 @@ const ACC_PIVOT_SIDE: Partial<Record<PetAccessory, [number, number]>> = {
   "starlit-halo": [51.5, 12],
   "comet-crown": [51, 20.5],
 };
+
+/**
+ * A Mythical's ornament (the `accTop` layer, pet-art.ts): how it moves on
+ * its own and where it turns, by view (art units, before PET_STAND_DROP).
+ * By its form, else by what it wears (docs/pets/mythic.md).
+ */
+export type TopMove = "comet" | "bloom" | "fan";
+const TOP_BY_FORM: Partial<Record<PetMythicForm, TopMove>> = {
+  "aurora-veil": "bloom",
+  "reef-crest": "fan",
+};
+const TOP_BY_ACC: Partial<Record<PetAccessory, TopMove>> = {
+  "comet-crown": "comet",
+};
+const TOP_PIVOT: Record<
+  TopMove,
+  { front: [number, number] } & Partial<Record<PetView, [number, number]>>
+> = {
+  // The comet's star.
+  comet: { front: [50, 20], side: [51, 20.5], front3q: [50.5, 20.3] },
+  // The bloom's base, on its crown.
+  bloom: { front: [50, 37], side: [51.5, 37], front3q: [50.5, 37] },
+  // The sea fan's foot: where a piece stands on the shell.
+  fan: Object.fromEntries(
+    Object.entries(SHELL_CROWN).map(([v, { x, y }]) => [v, [x, y]]),
+  ) as Record<PetView, [number, number]>,
+};
+export function topMoveOf(skin: PetSkin): TopMove | undefined {
+  return (
+    (skin.mythic && TOP_BY_FORM[skin.mythic.form]) ||
+    (skin.accessory && TOP_BY_ACC[skin.accessory]) ||
+    undefined
+  );
+}
+export function topPivot(
+  skin: PetSkin,
+  view: PetView,
+  fallback: [number, number],
+): [number, number] {
+  const move = topMoveOf(skin);
+  if (!move) return fallback;
+  const [x, y] = TOP_PIVOT[move][view] ?? TOP_PIVOT[move].front;
+  return [x, y + PET_STAND_DROP[skin.species]];
+}
 
 /** The bone each layer turns on. */
 export function boneOf(layer: PetLayerName): PetBone {
@@ -389,6 +435,7 @@ export function skeletonFor(skin: PetSkin, view: PetView = "front"): Skeleton {
     ...base,
     accBack: { pivot: accPivot, parent: carrier },
     accFront: { pivot: accPivot, parent: carrier },
+    accTop: { pivot: topPivot(skin, view, accPivot), parent: carrier },
   };
 }
 /** Parents before children: the order to work out each bone's matrix. */
@@ -410,6 +457,7 @@ const BONE_ORDER: readonly PetBone[] = [
   "legBR",
   "accBack",
   "accFront",
+  "accTop",
 ];
 
 /* --------------------------------------------------------------- tricks */
@@ -1313,8 +1361,19 @@ export class PetAnimator {
       P.accBack.y = h;
       P.accFront.y = h;
     }
-    if (move === "streak") {
-      P.accBack.r = swayBack * 0.5 + Math.sin(t * 4) * 0.04;
+    // A Mythical's ornament: the comet flies, bobbing, its tail
+    // stretching as it goes; a bloom sways and breathes; a sea fan sways
+    // as if under water.
+    const top = topMoveOf(this.skin);
+    if (top === "comet") {
+      P.accTop.y = Math.sin(t * 3.1) * 1.1 - (moving ? 0.6 : 0);
+      P.accTop.r = Math.sin(t * 2.3) * 0.05 + (moving ? -0.08 : 0);
+      P.accTop.sx = 1 + Math.sin(t * 7) * 0.03 + (moving ? 0.06 : 0);
+    } else if (top === "bloom") {
+      P.accTop.r = Math.sin(t * 1.7) * 0.07;
+      P.accTop.sx = P.accTop.sy = 1 + Math.sin(t * 2.4) * 0.035;
+    } else if (top === "fan") {
+      P.accTop.r = Math.sin(t * 1.3) * 0.09 + Math.sin(t * 2.9) * 0.03;
     }
 
     // ---- a spin: what trails (ears, tail, the sprout) lags the turn ----
