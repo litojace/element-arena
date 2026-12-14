@@ -364,11 +364,13 @@ carries code, tests and at most 2–3 small webp stills and links here.
   Pirates Legendary tried on: 9 passed. On a phone the play buttons are
   round icon buttons in a column at the stage's right edge (their label is
   for screen readers): Entrance, Victory and now Ultimate, each 40×40 px,
-  48 px apart, 8 px from the stage's edge, which main's design gives as
-  catching a 44 px finger (`fitting-room.css`, `.fit-plays`). The shared
-  layout rules find nothing and every mark is whole. Note: 40 px is the
-  existing design for these buttons, below the 44 px CLAUDE.md asks of a
-  target's own box; the Ultimate button only follows it.
+  48 px apart. Their touch area is 44×44 px: `.ui-btn::after` is 44 px
+  tall (`ui/components.css`) and on phones `ui/phone-fit.css` widens it for
+  `.fit-plays` to 44 px (measured with `getComputedStyle(b, "::after")` and
+  `elementFromPoint` at 667, 844 and 852: −3 px left, −1 px right). The
+  shared layout rules find nothing and every mark is whole. (Pass 3 first
+  said 40 px fell short of 44: that measured only the drawn circle, and was
+  wrong.)
 - **Design check (rules 2 and 3).** The Ultimate button is the Mythical's
   existing button (`fitting-room-view.ts`): a bare cream icon (crossed
   swords) like Entrance and Victory, not gold (it is not the screen's main
