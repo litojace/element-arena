@@ -1,6 +1,7 @@
 import type { CreaturePart } from "../creature-design";
 import { PATTERN_PARTS, patternSvg, type SkinArt } from "../skins/skin-art";
 import { faceCut } from "./face";
+import { costumeCut } from "./costume-cut";
 import { crackShare, partCracks } from "../skins/goldmend-cracks";
 
 /**
@@ -71,12 +72,18 @@ export function layPattern(
         )
       : wallpaper;
     if (!art) continue;
+    // Off the face on the head; off a costume's trim and emblems when laid
+    // over the costume.
+    const face =
+      part === "head" && faceMask
+        ? `${faceMask}<g mask="url(#${prefix}-m-face)">${art}</g>`
+        : art;
+    const trimId = `${prefix}-m-trim-${part}`;
+    const trim = pattern.overCostume ? costumeCut(trimId, layers[part]) : "";
     layers[part] += overShape(
       layers[part],
       `${prefix}-m-${part}`,
-      part === "head" && faceMask
-        ? `${faceMask}<g mask="url(#${prefix}-m-face)">${art}</g>`
-        : art,
+      trim ? `${trim}<g mask="url(#${trimId})">${face}</g>` : face,
       opacity,
     );
   }

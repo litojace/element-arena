@@ -1321,9 +1321,6 @@ function dressLayers(
       const g = `<g class="skin-accessory skin-${a}">${under ? svg.slice(UNDER.length) : svg}</g>`;
       layers[part] = under ? g + layers[part] : layers[part] + g;
     }
-  // Cracks in porcelain run over its clothes too (a Goldmend's).
-  if (art.pattern && !flat && art.pattern.overCostume)
-    layPattern(layers, art.pattern, look, prefix, side);
   if (art.mythic)
     for (const [own, svg] of awakeningSvg(art.mythic, stage, id, dir, p)) {
       const part = skinPieceLayer(id, own, own === "flame" ? "" : svg);
@@ -1365,6 +1362,10 @@ function dressLayers(
       layers[part] += `<g class="skin-awakening">${svg}</g>`;
     }
   }
+  // Cracks in porcelain run over its clothes too, off their trim and the
+  // stage's emblems (a Goldmend's).
+  if (art.pattern && !flat && art.pattern.overCostume)
+    layPattern(layers, art.pattern, look, prefix, side);
   for (const [part, keep] of kept) layers[part] += keep;
   // Halcyra's beak, made for the skin's figure (skins/halcyra-beaks.ts).
   if (id === "halcyra")

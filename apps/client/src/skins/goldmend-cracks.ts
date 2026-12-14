@@ -3,11 +3,13 @@ import { svgPoints } from "./svg-points";
 import { GLAZE } from "./goldmend-look";
 
 /**
- * The Goldmend's cracks mended in gold (the `kintsugi` pattern): bold
- * wandering lines (owner, 14 Dec, "làm đường nứt vàng đậm hơn"), each a dark
- * edge round a wide amber-gold line round a bright core, tapering to a point
- * at both ends, with a few jags and now and then a short branch, as a crack
- * in porcelain runs. They are drawn on each part in the part's own drawing
+ * The Goldmend's cracks mended in gold (the `kintsugi` pattern): bold long
+ * calm lines (owner, 14 Dec, "làm đường nứt vàng đậm hơn"; lead's review),
+ * each a dark edge round a wide amber-gold line round a bright core,
+ * tapering to a fine point at both ends, with a few shallow bends and now
+ * and then a thinner branch, as a mended crack in porcelain runs. They keep
+ * their distance from each other, and stay off the costume's trim and
+ * emblems (art/pattern-over.ts). They are drawn on each part in the part's own drawing
  * (its scale, a profile's mirror), from the part's edge inward, and kept off
  * the face (art/face.ts): on the head only over the crown.
  *
@@ -22,22 +24,27 @@ export const CRACKS_AT = [0, 5, 8, 11] as const;
 export const CRACK = { edge: 5.8, gold: 3.4, core: 1 } as const;
 
 /**
- * Which part takes the n-th crack: the front's largest surfaces first, the
- * head (its crown) after the body and arms. Parts a champion's concept
- * gilds instead are left out and the rest share the count.
+ * Which part takes the n-th crack: the front's largest surfaces first, then
+ * the tail and the back, so the front steps up at each stage without
+ * crowding (lead's review, 14 Dec: readable beats the exact count). Parts
+ * a champion's concept gilds or swaps are left out and the rest share it.
  */
 const ORDER: readonly CreaturePart[] = [
+  // Stage I: 5.
   "body",
   "armL",
   "armR",
   "head",
   "legL",
+  // Stage II: 8.
   "legR",
   "body",
+  "tail",
+  // Stage III: 11. One crack at most on an arm or a leg: two side by side
+  // on so small a part read as a scribble.
   "head",
-  "armL",
-  "armR",
   "body",
+  "tail",
 ];
 
 /** How many cracks each part carries at a stage, of the parts covered. */
@@ -109,29 +116,54 @@ function mainShape(layer: string): (Oval & { at: number }) | null {
 }
 
 /**
- * A crack's path: from `start` along `angle`, 3 to 5 uneven jags that
- * mostly turn back and forth, so it wanders rather than zigzags.
+ * A crack's path: from `start` along `angle`, a long calm line with a few
+ * shallow bends (15 to 35 degrees, uneven; fewer on a short one), spaced
+ * along its length, as a mended crack in porcelain runs.
  */
-function jagged(random: () => number, start: Pt, angle: number, len: number) {
-  const segs = 3 + Math.floor(random() * 3);
+function wander(random: () => number, start: Pt, angle: number, len: number) {
+  // A short crack bends once or twice, a long one three or four times:
+  // never a saw-tooth.
+  const extra = Math.floor(random() * 2);
+  const segs = len < 12 ? 2 : len < 22 ? 3 : 3 + extra;
   const pts: Pt[] = [start];
   let [x, y] = start,
-    side = random() < 0.5 ? -1 : 1,
-    heading = angle;
+    side = random() < 0.5 ? -1 : 1;
   for (let i = 0; i < segs; i++) {
-    if (random() < 0.75) side = -side;
-    // Drifts off its line and back, never far from it.
-    heading = angle + side * (0.18 + random() * 0.34);
-    const step = (len / segs) * (0.7 + random() * 0.6);
-    x += Math.cos(heading) * step;
-    y += Math.sin(heading) * step;
+    if (random() < 0.8) side = -side;
+    // Each bend turns it 15 to 35 degrees, back and forth about its
+    // course (shallower on a short crack, where a bend reads as a zigzag).
+    const bend = side * (0.13 + random() * 0.17) * Math.min(1, len / 24);
+    const step = (len / segs) * (0.8 + random() * 0.4);
+    x += Math.cos(angle + bend) * step;
+    y += Math.sin(angle + bend) * step;
     pts.push([x, y]);
   }
   return pts;
 }
 
+/**
+ * The corners softened (a pass of corner cutting, the ends kept): a
+ * mended crack bends, it doesn't zigzag.
+ */
+function rounded(pts: Pt[], passes = 1): Pt[] {
+  let line = pts;
+  for (let n = 0; n < passes; n++) {
+    const out: Pt[] = [line[0]];
+    for (let i = 0; i < line.length - 1; i++) {
+      const [x0, y0] = line[i],
+        [x1, y1] = line[i + 1];
+      out.push([x0 * 0.75 + x1 * 0.25, y0 * 0.75 + y1 * 0.25]);
+      out.push([x0 * 0.25 + x1 * 0.75, y0 * 0.25 + y1 * 0.75]);
+    }
+    out.push(line[line.length - 1]);
+    line = out;
+  }
+  return line;
+}
+
 /** A line of `width` along the points, tapering to a point at both ends. */
-function tapered(pts: Pt[], width: number) {
+function tapered(bent: Pt[], width: number) {
+  const pts = rounded(bent);
   const lens = [0];
   for (let i = 1; i < pts.length; i++)
     lens.push(
@@ -147,67 +179,106 @@ function tapered(pts: Pt[], width: number) {
     const dx = b[0] - a[0],
       dy = b[1] - a[1],
       d = Math.hypot(dx, dy) || 1;
-    const h =
-      (width / 2) * Math.pow(Math.sin((Math.PI * lens[i]) / total), 0.55);
+    // Even along its length, tapering over its last few units to a fine
+    // tip, about a pixel wide at twice the battle size.
+    const taper = Math.min(4, total * 0.3);
+    const end = Math.min(lens[i], total - lens[i]) / taper;
+    const h = Math.max(
+      0.25,
+      (width / 2) * Math.min(1, Math.sqrt(Math.max(0, end))),
+    );
     left.push(`${r1(x - (dy / d) * h)} ${r1(y + (dx / d) * h)}`);
     right.unshift(`${r1(x + (dy / d) * h)} ${r1(y - (dx / d) * h)}`);
   });
   return `M${left.join("L")}L${right.join("L")}Z`;
 }
 
-/** One crack and, on about half, a short branch from a middle jag. */
+/** One crack and, on about half, a thinner branch from a middle bend. */
 function crack(random: () => number, start: Pt, angle: number, len: number) {
-  const main = jagged(random, start, angle, len);
-  const lines = [main];
-  if (random() < 0.5) {
+  const main = wander(random, start, angle, len);
+  let branch: Pt[] | null = null;
+  // A branch only on a long crack.
+  if (random() < 0.5 && len >= 20) {
     const from = main[1 + Math.floor(random() * (main.length - 2))];
-    const off = (random() < 0.5 ? -1 : 1) * (0.7 + random() * 0.4);
-    lines.push(jagged(random, from, angle + off, len * 0.38));
+    const off = (random() < 0.5 ? -1 : 1) * (0.6 + random() * 0.35);
+    branch = wander(random, from, angle + off, len * 0.35);
   }
-  return lines;
+  return { main, branch };
 }
 
+/** The least distance between two lines' points. */
+const apart = (a: Pt[], b: Pt[]) =>
+  Math.min(
+    ...a.flatMap(([x, y]) => b.map(([u, v]) => Math.hypot(x - u, y - v))),
+  );
+/** Points along a line, every unit or so (for spacing). */
+const along = (pts: Pt[]) =>
+  pts.slice(1).flatMap((p, i) => {
+    const q = pts[i],
+      n = Math.max(1, Math.ceil(Math.hypot(p[0] - q[0], p[1] - q[1])));
+    return Array.from({ length: n }, (_, j): Pt => [
+      q[0] + ((p[0] - q[0]) * j) / n,
+      q[1] + ((p[1] - q[1]) * j) / n,
+    ]);
+  });
+
 /**
- * Where each crack on a part starts and runs: from the edge of its main
- * shape across it, along its length on a long part (an arm, a leg). On the
- * head, over the crown only (the face band starts at y 70 in the head's
+ * Where a crack on a part starts and runs: from the edge of its main shape
+ * at `a` (radians round it), across 40 to 60 percent of the part; on a
+ * long part along its length. On the
+ * head over the crown only (the face band starts at y 70 in the head's
  * units: art/face.ts), running along it.
  */
-function placed(random: () => number, part: CreaturePart, b: Oval) {
+function placed(random: () => number, part: CreaturePart, b: Oval, a: number) {
   if (part === "head") {
-    const a = -Math.PI * (0.22 + random() * 0.56);
+    // From the crown's side over its top, toward its middle.
+    const side = Math.cos(a) >= 0 ? 1 : -1;
+    const t = -Math.PI / 2 + side * (0.55 + random() * 0.3);
     const start: Pt = [
-      b.cx + Math.cos(a) * b.rx * 0.95,
-      b.cy + Math.sin(a) * b.ry * 0.95,
+      b.cx + Math.cos(t) * b.rx * 0.95,
+      b.cy + Math.sin(t) * b.ry * 0.95,
     ];
-    // Along the crown, toward its middle.
-    const along = Math.cos(a) > 0 ? Math.PI * 0.95 : Math.PI * 0.05;
-    return { start, angle: along, len: Math.min(26, b.rx * 0.7) };
+    // It stops about the middle, on its own side, so two never meet.
+    const end: Pt = [
+      b.cx + side * b.rx * (0.12 - random() * 0.2),
+      b.cy - b.ry * (0.72 + random() * 0.12),
+    ];
+    return {
+      start,
+      angle: Math.atan2(end[1] - start[1], end[0] - start[0]),
+      len: Math.hypot(end[0] - start[0], end[1] - start[1]),
+    };
   }
-  const long = Math.max(b.rx, b.ry) > Math.min(b.rx, b.ry) * 1.25;
-  if (long) {
-    // From one end, along the part.
+  if (Math.max(b.rx, b.ry) > Math.min(b.rx, b.ry) * 1.2) {
+    // A long part (an arm, a leg): from one end along its length, off its
+    // middle line.
     const up = b.ry >= b.rx,
-      from = random() < 0.5 ? -1 : 1;
+      from = Math.sin(a) >= 0 ? 1 : -1,
+      off = (random() - 0.5) * 0.9;
     const start: Pt = up
-      ? [b.cx + (random() - 0.5) * b.rx, b.cy + from * b.ry * 0.85]
-      : [b.cx + from * b.rx * 0.85, b.cy + (random() - 0.5) * b.ry];
+      ? [b.cx + off * b.rx, b.cy + from * b.ry * 0.9]
+      : [b.cx + from * b.rx * 0.9, b.cy + off * b.ry];
     const angle =
-      (up ? (from < 0 ? Math.PI / 2 : -Math.PI / 2) : from < 0 ? 0 : Math.PI) +
-      (random() - 0.5) * 0.5;
-    return { start, angle, len: Math.max(b.rx, b.ry) * 1.25 };
+      (up ? -from * (Math.PI / 2) : from > 0 ? Math.PI : 0) +
+      (random() - 0.5) * 0.3;
+    const major = 2 * Math.max(b.rx, b.ry);
+    return { start, angle, len: major * (0.6 + random() * 0.15) };
   }
-  const a = random() * Math.PI * 2;
   const start: Pt = [
-    b.cx + Math.cos(a) * b.rx * 0.9,
-    b.cy + Math.sin(a) * b.ry * 0.9,
+    b.cx + Math.cos(a) * b.rx * 0.92,
+    b.cy + Math.sin(a) * b.ry * 0.92,
   ];
-  return {
-    start,
-    angle: a + Math.PI + (random() - 0.5) * 0.6,
-    len: Math.max(12, Math.min(30, Math.min(b.rx, b.ry) * 1.3)),
-  };
+  // Across the part, not through its middle: aimed off the centre.
+  const aim = Math.atan2(
+    b.cy + (random() - 0.5) * b.ry * 0.8 - start[1],
+    b.cx + (random() - 0.5) * b.rx * 0.8 - start[0],
+  );
+  const span = 2 * Math.hypot(b.rx * Math.cos(aim), b.ry * Math.sin(aim));
+  return { start, angle: aim, len: span * (0.4 + random() * 0.2) };
 }
+
+/** Clear room between two cracks, edge to edge (8 px at twice the size). */
+const SPACING = 4;
 
 /**
  * A part's cracks, drawn in its own units inside copies of the groups that
@@ -226,24 +297,51 @@ export function partCracks(
   const shape = count > 0 ? mainShape(own) : null;
   if (!shape) return "";
   const random = seeded(`${seed}:${part}`);
-  const lines = Array.from({ length: count }, () => {
-    const p = placed(random, part, shape);
-    return crack(random, p.start, p.angle, p.len);
-  }).flat();
-  const fill = (color: string, width: number, extra = "") =>
+  // Spread round the part: each crack starts a golden angle on from the
+  // last, the best of a few tries kept, furthest from those already drawn.
+  const drawn: { main: Pt[]; branch: Pt[] | null }[] = [];
+  const turn = random() * Math.PI * 2;
+  for (let i = 0; i < count; i++) {
+    let best: (typeof drawn)[number] | null = null,
+      room = -1;
+    for (let tryAt = 0; tryAt < 8; tryAt++) {
+      // The golden angle on from the last: spread round the part whatever
+      // the count, so a stage's new cracks leave the earlier ones be.
+      const a = turn + i * 2.39996 + (random() - 0.5) * 0.5;
+      const p = placed(random, part, shape, a);
+      const c = crack(random, p.start, p.angle, p.len);
+      const pts = along(c.main);
+      const gap = drawn.length
+        ? Math.min(...drawn.map((d) => apart(pts, along(d.main))))
+        : Infinity;
+      if (gap > room) {
+        best = c;
+        room = gap;
+      }
+      if (gap >= CRACK.edge + SPACING) break;
+    }
+    if (best) drawn.push(best);
+  }
+  const mains = drawn.map((d) => d.main),
+    branches = drawn.flatMap((d) => (d.branch ? [d.branch] : []));
+  const fill = (lines: Pt[][], color: string, width: number, extra = "") =>
     lines
       .map(
         (pts) =>
           `<path d="${tapered(pts, width)}" fill="${color}" stroke="none"${extra}/>`,
       )
       .join("");
-  const gilt = fill(gold, CRACK.gold);
+  // A branch is thinner than its crack.
+  const twig = 0.65;
+  const gilt =
+    fill(mains, gold, CRACK.gold) + fill(branches, gold, CRACK.gold * twig);
   const art =
-    fill(GLAZE.crackEdge, CRACK.edge) +
+    fill(mains, GLAZE.crackEdge, CRACK.edge) +
+    fill(branches, GLAZE.crackEdge, CRACK.edge * twig) +
     (stage >= 3
       ? `<g class="lume" data-lume="pulse" data-i="4" data-color="${gold}">${gilt}</g>`
       : gilt) +
-    fill(core, CRACK.core, ' opacity=".9"');
+    fill(mains, core, CRACK.core, ' opacity=".9"');
   // The groups open at the main shape, closed again after the cracks.
   const open: string[] = [];
   for (const m of own.slice(0, shape.at).matchAll(/<g\b[^>]*>|<\/g>/g))

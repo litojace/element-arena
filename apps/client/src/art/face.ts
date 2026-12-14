@@ -34,11 +34,11 @@ const TAG =
   /<g\b[^>]*>|<\/g>|<(?:path|ellipse|circle|rect|polygon|polyline|line|use)\b[^>]*\/>/g;
 
 /**
- * The shapes as solid black, grown by `FACE_MARGIN` all round: what a
- * luminance mask hides. Colours, gradients, opacity and classes go; the
- * groups' transforms and `display` stay, so hidden pieces stay hidden.
+ * The shapes as solid black, grown by `margin` all round: what a luminance
+ * mask hides. Colours, gradients, opacity and classes go; the groups'
+ * transforms and `display` stay, so hidden pieces stay hidden.
  */
-function inked(svg: string): string {
+export function inked(svg: string, margin = FACE_MARGIN): string {
   const drop =
     /\s(?:fill|stroke|stroke-[a-z]+|fill-[a-z]+|opacity|class|filter|mask|style|visibility|id)="[^"]*"/g;
   return svg.replace(TAG, (tag) => {
@@ -47,7 +47,7 @@ function inked(svg: string): string {
     if (bare.startsWith("<g")) return bare;
     return bare.replace(
       /\s*\/>$/,
-      ` fill="#000" stroke="#000" stroke-width="${FACE_MARGIN * 2}" stroke-linejoin="round" stroke-linecap="round"/>`,
+      ` fill="#000" stroke="#000" stroke-width="${margin * 2}" stroke-linejoin="round" stroke-linecap="round"/>`,
     );
   });
 }

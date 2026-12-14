@@ -61,21 +61,40 @@ describe("Goldmend cracks", () => {
         expect(golds(three[part]), `${id} ${part}`).toContain(d);
   });
 
-  it("draws each line tapering to a point, with jags", () => {
+  it("draws each line tapering to a fine tip at both ends, with bends", () => {
     const lines = Object.values(front("lumoth", 3)).flatMap(golds);
-    expect(lines.length).toBeGreaterThanOrEqual(CRACKS_AT[3]);
+    expect(lines.length).toBeGreaterThanOrEqual(5);
+    const pt = (p: string) => p.trim().split(" ").map(Number);
+    const gap = (a: string, b: string) => {
+      const [x, y] = pt(a),
+        [u, v] = pt(b);
+      return Math.hypot(x - u, y - v);
+    };
     for (const d of lines) {
-      const pts = d
-        .replace(/[MZ]/g, "")
-        .split("L")
-        .map((p) => p.trim());
+      const pts = d.replace(/[MZ]/g, "").split("L");
       const half = pts.length / 2;
-      // Both sides meet at each end: the line comes to a point.
-      expect(pts[0], d).toBe(pts[pts.length - 1]);
-      expect(pts[half - 1], d).toBe(pts[half]);
-      // At least three jags: four points a side.
-      expect(half, d).toBeGreaterThanOrEqual(4);
+      // Both sides come within about a pixel at each end (at 2×).
+      expect(gap(pts[0], pts[pts.length - 1]), d).toBeLessThanOrEqual(0.6);
+      expect(gap(pts[half - 1], pts[half]), d).toBeLessThanOrEqual(0.6);
+      // At least one bend (a short crack or a branch has one or two).
+      expect(half, d).toBeGreaterThanOrEqual(3);
     }
+  });
+
+  // A tip's width came out NaN where sin(π) is a hair below 0, so the line
+  // vanished from the picture.
+  it.each(IDS)("draws %s's cracks with numbers only", (id) => {
+    for (const dir of ["down", "left", "right", "up"] as const)
+      for (const stage of [1, 2, 3]) {
+        const { layers } = creatureLayers(id, dir, "normal", {
+          skin: `${id}-goldmend`,
+          stage,
+        });
+        expect(
+          Object.values(layers).join(""),
+          `${id} ${dir} ${stage}`,
+        ).not.toContain("NaN");
+      }
   });
 
   it("branches about half the cracks", () => {
