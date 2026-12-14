@@ -118,10 +118,10 @@ export const COVERS: Cover[] = [
     accent: "Zero chill.",
     backdrop: {
       kind: "battle",
-      frame: sceneFrame("ffa", 6, { x: 1500, y: 0, width: 1250, height: 1150 }),
+      frame: sceneFrame("ffa", 6, { x: 1760, y: 880, width: 760, height: 728 }),
       top: 900,
-      // The four cut-outs stand in front of their own fighters: softened,
-      // the court reads as the arena rather than as half-hidden name tags.
+      // The court's floor below the fighters, where no name tag or health
+      // bar shows behind the cut-outs; softened, it reads as the arena.
       blur: 5,
     },
     // The four fighters of that free-for-all, two rows deep.

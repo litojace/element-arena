@@ -69,15 +69,30 @@ const figure = (f: Figure, file: string) =>
 const tag = (t: Tag) =>
   `<li><i style="background:${t.colour}"></i><b>${esc(t.label)}</b></li>`;
 
-/** Shrinks a hook or punchline that would run past the column, to fit it. */
+/** Shrinks a hook, punchline or name row that would run past the column, to fit it on one line. */
 const FIT_SCRIPT = `<script>
-for (const el of document.querySelectorAll("h1, .punch")) {
-  const room = el.parentElement.clientWidth - (el.classList.contains("punch") ? 40 : 0);
-  const text = el.matches("h1") ? el : el.firstElementChild;
-  let size = parseFloat(getComputedStyle(text).fontSize);
-  while (el.getBoundingClientRect().width > room && size > 40)
-    text.style.fontSize = (size -= 2) + "px";
-}
+// Measured in the page's own fonts, once they have loaded: a fallback's
+// wider letters would shrink the words too far. make-covers.ts waits on it.
+window.__fitted = Promise.all([
+  document.fonts.load("400 100px Anton", "A"),
+  document.fonts.load("800 30px Archivo", "A"),
+]).then(() => document.fonts.ready).then(() => {
+  for (const row of document.querySelectorAll(".tags")) {
+    const names = [...row.querySelectorAll("b")];
+    let size = parseFloat(getComputedStyle(names[0]).fontSize);
+    while (row.scrollWidth > row.clientWidth && size > 30) {
+      size -= 1;
+      for (const b of names) b.style.fontSize = size + "px";
+    }
+  }
+  for (const el of document.querySelectorAll("h1, .punch")) {
+    const room = el.parentElement.clientWidth - (el.classList.contains("punch") ? 40 : 0);
+    const text = el.matches("h1") ? el : el.firstElementChild;
+    let size = parseFloat(getComputedStyle(text).fontSize);
+    while (el.getBoundingClientRect().width > room && size > 40)
+      text.style.fontSize = (size -= 2) + "px";
+  }
+});
 </script>`;
 
 const css = () => `
@@ -104,9 +119,9 @@ html, body { margin: 0; overflow: hidden; background: var(--ink); }
 h1 { align-self: flex-start; margin: 0; padding-top: 6px; font: 400 150px/.95 Anton; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
 .punch { margin: -4px 0 0 14px; background: var(--ink); padding: 16px 32px 18px 26px; transform: skewX(-10deg); box-shadow: 10px 10px 0 rgba(0,0,0,.3); }
 .punch span { display: block; transform: skewX(10deg); font: 400 76px/1.05 Anton; text-transform: uppercase; color: var(--paper); white-space: nowrap; }
-.tags { display: flex; flex-wrap: wrap; gap: 8px 30px; margin: 0; padding: 0; list-style: none; }
-.tags li { display: flex; align-items: center; gap: 12px; }
-.tags i { width: 30px; height: 30px; border: 4px solid var(--ink); }
+.tags { display: flex; flex-wrap: nowrap; gap: 24px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.tags li { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.tags i { flex: none; width: 26px; height: 26px; border: 4px solid var(--ink); }
 .tags b { font: 400 54px/1 Anton; text-transform: uppercase; color: var(--ink); }
 `;
 

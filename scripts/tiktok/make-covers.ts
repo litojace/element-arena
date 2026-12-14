@@ -45,6 +45,8 @@ async function load(page: Page, name: string, html: string) {
   writeFileSync(file, html);
   await page.goto("file://" + file, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  // The cover page fits its words once its fonts are in (layout.ts FIT_SCRIPT).
+  await page.evaluate(() => (window as { __fitted?: Promise<void> }).__fitted);
 }
 
 async function keptBoxes(page: Page) {
