@@ -36,6 +36,7 @@ import type {
   PetSkin,
   PetSpecies,
 } from "../../../../packages/shared/src/pets";
+import { SHELL_CROWN } from "./pet-bodies";
 import {
   PET_STAND_DROP,
   PET_VIEWS,
@@ -365,14 +366,10 @@ const TOP_PIVOT: Record<
   comet: { front: [50, 20], side: [51, 20.5], front3q: [50.5, 20.3] },
   // The bloom's base, on its crown.
   bloom: { front: [50, 37], side: [51.5, 37], front3q: [50.5, 37] },
-  // The sea fan's foot on the shell (pet-mythic-forms.ts REEF).
-  fan: {
-    front: [50, 36],
-    front3q: [58, 36],
-    side: [59, 41],
-    back3q: [57, 36],
-    back: [50, 36],
-  },
+  // The sea fan's foot: where a piece stands on the shell.
+  fan: Object.fromEntries(
+    Object.entries(SHELL_CROWN).map(([v, { x, y }]) => [v, [x, y]]),
+  ) as Record<PetView, [number, number]>,
 };
 export function topMoveOf(skin: PetSkin): TopMove | undefined {
   return (

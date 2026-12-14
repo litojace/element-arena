@@ -20,6 +20,7 @@ import type {
   PetMythicForm,
 } from "../../../../packages/shared/src/pets";
 import type { PetLayerName, PetView } from "./pet-art";
+import { SHELL_CROWN } from "./pet-bodies";
 import { light, mix } from "./pet-colour";
 
 /** What a form adds to one layer: under or over what is there, or instead. */
@@ -456,42 +457,49 @@ function auroraVeil(p: FormPaint, view: PetView): FormPieces {
 
 /* ------------------------------------------------------------ reef crest */
 
-/** Corals on the shell by view: x, y (the shell's top there), height, colour index, lean. */
+/**
+ * The reef by view, from where a piece stands on the shell (SHELL_CROWN,
+ * the centre scute's middle): each coral's offset (dx, dy), height, colour
+ * index and lean. The sea fan (the tallest) stands on the crown itself.
+ */
+const REEF_FRONT: [number, number, number, number, number][] = [
+  [-26, 14.5, 9, 2, -0.5],
+  [-15, 4.5, 14, 0, -0.3],
+  [0, 0.5, 20, 1, 0],
+  [15, 4.5, 14, 2, 0.3],
+  [26, 14.5, 9, 0, 0.5],
+];
+const REEF_3Q: [number, number, number, number, number][] = [
+  [-26, 11.5, 9, 2, -0.5],
+  [-14, 2.5, 13, 0, -0.3],
+  [0, 0.5, 20, 1, 0],
+  [14, 1.5, 14, 2, 0.3],
+  [26, 11.5, 9, 0, 0.5],
+];
 const REEF: Record<PetView, [number, number, number, number, number][]> = {
-  front: [
-    [24, 50, 9, 2, -0.5],
-    [35, 40, 14, 0, -0.3],
-    [50, 36, 20, 1, 0],
-    [65, 40, 14, 2, 0.3],
-    [76, 50, 9, 0, 0.5],
-  ],
-  front3q: [
-    [30, 50, 9, 2, -0.5],
-    [43, 41, 13, 0, -0.3],
-    [58, 36, 20, 1, 0],
-    [72, 40, 14, 2, 0.3],
-    [84, 50, 9, 0, 0.5],
-  ],
+  front: REEF_FRONT,
+  front3q: REEF_3Q,
   side: [
-    [46, 48, 10, 2, -0.4],
-    [59, 41, 18, 1, -0.1],
-    [73, 42, 14, 0, 0.25],
-    [86, 50, 9, 2, 0.5],
+    [-13.5, 7, 10, 2, -0.4],
+    [0, 0.5, 18, 1, -0.1],
+    [13.5, 1, 14, 0, 0.25],
+    [26.5, 9, 9, 2, 0.5],
   ],
-  back3q: [
-    [28, 50, 9, 0, -0.5],
-    [42, 40, 14, 2, -0.3],
-    [57, 36, 20, 1, 0],
-    [71, 41, 13, 0, 0.3],
-    [83, 50, 9, 2, 0.5],
-  ],
-  back: [
-    [24, 50, 9, 0, -0.5],
-    [35, 40, 14, 2, -0.3],
-    [50, 36, 20, 1, 0],
-    [65, 40, 14, 0, 0.3],
-    [76, 50, 9, 2, 0.5],
-  ],
+  back3q: REEF_3Q.map(([dx, dy, h, k, l]) => [dx, dy, h, (2 - k) as number, l]),
+  back: REEF_FRONT.map(([dx, dy, h, k, l]) => [
+    dx,
+    dy,
+    h,
+    (2 - k) as number,
+    l,
+  ]),
+};
+/** The reef in a view, placed on the shell's crown. */
+const reefAt = (view: PetView) => {
+  const { x, y } = SHELL_CROWN[view];
+  return REEF[view].map(
+    ([dx, dy, h, k, l]) => [x + dx, y + dy, h, k, l] as const,
+  );
 };
 
 /** How wide the sea fan shows in each view (flat, it turns edge-on). */
@@ -591,11 +599,11 @@ function reefCrest(p: FormPaint, view: PetView): FormPieces {
   const cols = [mix(c.trim, "#ff4d8d", 0.55), c.trim, light(c.accent, 0.1)];
   // The sea fan is its own ornament (pet-rig.ts, "fan": it sways as if
   // under water); the branching corals grow on the shell.
-  const reef = REEF[view]
+  const reef = reefAt(view)
     .filter(([, , h]) => h < 18)
     .map(([x, y, h, k, lean]) => coral(p, x, y, h, cols[k]!, lean))
     .join("");
-  const fan = REEF[view]
+  const fan = reefAt(view)
     .filter(([, , h]) => h >= 18)
     .map(
       ([x, y, h, k]) =>
@@ -604,7 +612,7 @@ function reefCrest(p: FormPaint, view: PetView): FormPieces {
     )
     .join("");
   // Pearls set at the corals' feet.
-  const pearls = REEF[view]
+  const pearls = reefAt(view)
     .filter((_, i) => i % 2 === 1)
     .map(
       ([x, y]) =>
