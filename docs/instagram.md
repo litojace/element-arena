@@ -234,6 +234,7 @@ every day for two weeks:
 | Fri 11 Dec, 5:40 PM | 14. Terradon                          |
 | Sat 12 Dec, 5:40 PM | 25. Duel: Sunbara v Cindrake (Reel)   |
 | Sun 13 Dec, 5:40 PM | 13. Bring your friends                |
+| Mon 14 Dec, 9:40 AM | 25. Duel, reposted (Reel)             |
 | Mon 14 Dec, 5:40 PM | 7. Free-for-all                       |
 | Tue 15 Dec, 5:40 PM | 8. The Shop (Reel)                    |
 | Wed 16 Dec, 5:40 PM | 15. Sunbara                           |
@@ -266,6 +267,16 @@ frames. Its cover (`25-duel-reel-cover.jpg`, also its story) is the two
 champions' selection art and "BET ON THE HEALER?", drawn in Chromium and
 checked for font fallback; it gives the result away no more than the
 caption does.
+
+**Post 25 reposted** (owner, 13 Dec, late evening PT: "Quay lại Reel 25 rồi đăng thay luôn
+đi", "Ok duyệt zoom 1.45, đăng ngày mai luôn"). The duel that went out on
+12 Dec showed the game's score badge with a stray 0 (the recorder's unseen
+spectator). It is the same match re-recorded on 13 Dec PT: the game's own
+score panel hidden over the court (the Reel's header has the score), and
+the duel's camera following its two fighters' distance, at most 1.45 times
+the whole screen (`reel.py`). It goes out Mon 14 Dec 9:40 AM PT with the
+same caption and cover (`25-duel-reel-repost`), once the owner has archived
+the old post by hand ("Để t archive"): `publish.mjs` holds it until then.
 
 **Posts 26 and 27, a whole free-for-all and a whole 2v2** (owner, 10 Dec,
 about 2:52 PM PT: "Ok duyệt reel"). Filmed after the bots' new opening and
