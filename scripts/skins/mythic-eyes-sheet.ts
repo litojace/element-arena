@@ -25,6 +25,7 @@ const FINISHES: Record<Set, { id: EyeFinish[]; label: string }[]> = {
     { id: ["knight-liner"], label: "B · Knight's liner" },
     { id: ["void-star"], label: "C · Void star pupil" },
     { id: ["lit-rim"], label: "A+ · Rune rim (own iris)" },
+    { id: ["two-tone"], label: "Two-tone · own → rune" },
   ],
   goldmend: [
     { id: [], label: "Now (no finish)" },
@@ -32,6 +33,8 @@ const FINISHES: Record<Set, { id: EyeFinish[]; label: string }[]> = {
     { id: ["gold-lashes"], label: "B · Gold lashes" },
     { id: ["halo-glint"], label: "C · Halo glint" },
     { id: ["lit-rim"], label: "A+ · Gold rim (own iris)" },
+    { id: ["lit-rim-slim"], label: "A+ slim · thin gold rim" },
+    { id: ["two-tone"], label: "Two-tone · own → gold (slim rim)" },
   ],
 };
 const SAMPLE = "voltkit,terradon,mystowl,duskveil,sunbara,wombolder";

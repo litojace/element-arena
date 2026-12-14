@@ -37,6 +37,13 @@ export type EyeFinish =
    * size from Stage I.
    */
   | "lit-rim"
+  /** A+ slim: the same, its rim half as thick, so the iris keeps its colour. */
+  | "lit-rim-slim"
+  /**
+   * Two-tone: A+, the iris its own colour at the top blending into the
+   * set's (the rune; a warm gold) toward the bottom.
+   */
+  | "two-tone"
   | "none";
 
 /** The finish each set wears (the proposal's sheets switch it). */
@@ -62,6 +69,10 @@ interface EyeInk {
   edge: string;
   /** Stage III: the eyes glow. */
   glow: boolean;
+  /** The colour a two-tone iris blends into toward its bottom. */
+  blend: string;
+  /** The lit rim's widths, its dark edge and its trim (A+). */
+  rim: [number, number];
 }
 
 /** What a worn skin does to its champion's eyes; null for none. */
@@ -79,6 +90,8 @@ export function mythicEyeInk(
       trim: k.rune,
       edge: "#12061a",
       glow: stage >= 3,
+      blend: k.rune,
+      rim: [3.6, 2.2],
     };
   }
   if (art?.goldmend && chosen.goldmend.length) {
@@ -90,6 +103,9 @@ export function mythicEyeInk(
       trim: GLAZE.gilt,
       edge: GLAZE.giltDark,
       glow: stage >= 3,
+      blend: GLAZE.amber,
+      // Gold reads heavier than a rune: a thinner rim keeps the iris's colour.
+      rim: [2.2, 1.2],
     };
   }
   return null;
@@ -183,34 +199,44 @@ export function eyeFinish(eye: OpenEye, ink: EyeInk) {
       over += `<path d="M${n(cx - rx * 0.78)} ${n(cy + ry * 0.35)}Q${n(cx)} ${n(cy + ry * 1.18)} ${n(cx + rx * 0.78)} ${n(cy + ry * 0.35)}Q${n(cx)} ${n(cy + ry * 0.75)} ${n(cx - rx * 0.78)} ${n(cy + ry * 0.35)}Z" fill="${ink.hot}" opacity=".9" stroke="none"/>`;
       over += star(glint[0], glint[1], w * 0.26, "#ffffff");
     }
-    if (f === "lit-rim") {
-      const r =
-        iris ??
-        (shape.rim && {
-          cx: x + shape.rim[0] * w,
-          cy: y + shape.rim[1] * h,
-          rx: shape.rim[2] * w,
-          ry: shape.rim[3] * h,
-        });
-      if (r) {
-        const { cx, cy, rx, ry } = r;
+    if (f === "lit-rim" || f === "lit-rim-slim" || f === "two-tone") {
+      const [edgeW, trimW] =
+        f === "lit-rim-slim"
+          ? [2.2, 1.2]
+          : f === "lit-rim"
+            ? [3.6, 2.2]
+            : ink.rim;
+      if (iris) {
+        const { cx, cy, rx, ry } = iris;
         const ring = `cx="${n(cx)}" cy="${n(cy)}" rx="${n(rx)}" ry="${n(ry)}" fill="none"`;
+        if (f === "two-tone")
+          // Bands below the iris's middle, deeper toward its bottom.
+          for (const [d, o] of [
+            [0, 0.3],
+            [0.35, 0.35],
+            [0.65, 0.4],
+          ] as const) {
+            const hw = rx * Math.sqrt(1 - d * d);
+            over += `<path d="M${n(cx - hw)} ${n(cy + ry * d)}A${n(rx)} ${n(ry)} 0 0 0 ${n(cx + hw)} ${n(cy + ry * d)}Z" fill="${ink.blend}" opacity="${o}" stroke="none"/>`;
+          }
         if (ink.glow)
-          over += `<ellipse ${ring} stroke="${ink.trim}" stroke-width="7" opacity=".35"/>`;
-        over += `<ellipse ${ring} stroke="${ink.edge}" stroke-width="3.6"/><ellipse ${ring} stroke="${ink.trim}" stroke-width="2.2"/>`;
-        if (iris)
-          over += `<path d="M${n(cx - rx * 0.7)} ${n(cy + ry * 0.4)}Q${n(cx)} ${n(cy + ry * 1.05)} ${n(cx + rx * 0.7)} ${n(cy + ry * 0.4)}Q${n(cx)} ${n(cy + ry * 0.72)} ${n(cx - rx * 0.7)} ${n(cy + ry * 0.4)}Z" fill="${ink.hot}" opacity=".85" stroke="none"/>`;
-      }
-      // The big catchlight as a star, white over the round one.
-      if (iris || shape.rim)
+          over += `<ellipse ${ring} stroke="${ink.trim}" stroke-width="${edgeW * 2}" opacity=".35"/>`;
+        over += `<ellipse ${ring} stroke="${ink.edge}" stroke-width="${edgeW}"/><ellipse ${ring} stroke="${ink.trim}" stroke-width="${trimW}"/>`;
+        over += `<path d="M${n(cx - rx * 0.7)} ${n(cy + ry * 0.4)}Q${n(cx)} ${n(cy + ry * 1.05)} ${n(cx + rx * 0.7)} ${n(cy + ry * 0.4)}Q${n(cx)} ${n(cy + ry * 0.72)} ${n(cx - rx * 0.7)} ${n(cy + ry * 0.4)}Z" fill="${ink.hot}" opacity=".85" stroke="none"/>`;
+        // The big catchlight as a star, white over the round one.
         over += star(
           x - w * 0.3,
-          y -
-            Math.min(h * 0.36, top * 0.4) +
-            (shape.rim ? shape.rim[1] * h : 0),
-          w * (iris ? 0.52 : 0.36),
+          y - Math.min(h * 0.36, top * 0.4),
+          w * 0.52,
           "#ffffff",
         );
+      } else if (shape.rim) {
+        // A bead: a lit dot in its middle and a star catchlight, no ring.
+        const cx = x + shape.rim[0] * w,
+          cy = y + shape.rim[1] * h;
+        over += `<circle cx="${n(cx + w * 0.08)}" cy="${n(cy + h * 0.12)}" r="${n(w * 0.26)}" fill="${ink.trim}" stroke="none"/><circle cx="${n(cx + w * 0.08)}" cy="${n(cy + h * 0.12)}" r="${n(w * 0.12)}" fill="${ink.hot}" stroke="none"/>`;
+        over += star(cx - w * 0.22, cy - h * 0.2, w * 0.3, "#ffffff");
+      }
     }
     if (f === "void-star" && iris) {
       const { cx, cy, rx } = iris;
