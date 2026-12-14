@@ -10,8 +10,13 @@ import type { CharacterId } from "@arena/shared";
 import { creatureSvg } from "../../apps/client/src/creature-design";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 
-/** Who to draw: a champion's own look, or one of its Shop skins. */
-export type Art = { champion: string; skin?: string };
+/** Who to draw: a champion's own look, or one of its Shop skins, facing
+ * the camera (default) or to one side. */
+export type Art = {
+  champion: string;
+  skin?: string;
+  facing?: "down" | "left" | "right";
+};
 
 /** Writes the figure as an SVG file in `dir` and returns its path. */
 export function figureFile(art: Art, dir: string): string {
@@ -22,7 +27,7 @@ export function figureFile(art: Art, dir: string): string {
   const look = art.skin ? { skin: art.skin, stage } : null;
   const svg = creatureSvg(
     art.champion as CharacterId,
-    "down",
+    art.facing ?? "down",
     undefined,
     undefined,
     "normal",
@@ -32,7 +37,10 @@ export function figureFile(art: Art, dir: string): string {
     throw new Error(
       `tiktok covers: creatureSvg drew nothing for ${art.skin ?? art.champion}`,
     );
-  const file = path.join(dir, `${art.skin ?? art.champion}.svg`);
+  const file = path.join(
+    dir,
+    `${art.skin ?? art.champion}-${art.facing ?? "down"}.svg`,
+  );
   writeFileSync(file, svg);
   return file;
 }
