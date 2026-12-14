@@ -135,6 +135,8 @@ interface ProfileDrawing {
   prefix: string;
   mood: Mood;
   eye: (x: number, ring: string, width: number, height: number) => string;
+  /** A Mythical's finish over a glowing eye (Duskveil's, Shadopus's). */
+  eyeFinish: (x: number, y: number) => string;
   expression: (
     x: number,
     width: number,
@@ -265,7 +267,7 @@ export function creatureProfile(
   direction: ArticulatedFacing,
   drawing: ProfileDrawing,
 ): { layers: Record<CreaturePart, string>; defs: string } {
-  const { palette: p, prefix, mood, eye, expression } = drawing;
+  const { palette: p, prefix, mood, eye, eyeFinish, expression } = drawing;
   const back = direction === "up";
   /**
    * Whether the champion's own left side faces the viewer: true facing
@@ -1121,7 +1123,8 @@ export function creatureProfile(
         ) +
         (squint
           ? `<path d="M${x + 7.5} 75.5L${x - 6.4} 82.5" stroke="${p.glow}" stroke-width="4.4" stroke-linecap="round" fill="none"/>`
-          : "")
+          : "") +
+        eyeFinish(x, 93)
       );
     };
     profiles.eyes = back
@@ -1872,7 +1875,8 @@ export function creatureProfile(
         line(`M${x - 8.5} 93.5Q${x} 86 ${x + 8.5} 93.5`, p.glow, 1.4) +
         (mood === "focus"
           ? `<path d="M${x + 7.5} 75.5L${x - 6.4} 82.5" stroke="${p.glow}" stroke-width="4.4" stroke-linecap="round" fill="none"/>`
-          : "")
+          : "") +
+        eyeFinish(x, 94)
       );
     };
     const spots = (pts: [number, number, number][]) =>
