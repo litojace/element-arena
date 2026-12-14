@@ -6,7 +6,7 @@
  * honesty rules (floor, freeze, gaps, a 0.45 s dodger at the slowest speed)
  * are in raid-fairness.test.ts and raid-star3-fairness.test.ts.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   CHARACTERS,
   RULES,
@@ -74,6 +74,30 @@ const arena = (
   a.started = true;
   a.nextAttack = Infinity;
   return a;
+};
+/**
+ * An arena whose raid is the same every run. The raid draws its seed (and
+ * its Gilded roll) from Web Crypto when it starts, and the seed steers the
+ * whole fight: the boss's sides, the feint rolls and the stand-in bots. A
+ * fight left to chance read nothing in about 1 in 2,000 runs, and failed a
+ * pull request's verify (14 Dec 2026).
+ */
+const seededArena = (seed: number, ...args: Parameters<typeof arena>) => {
+  let s = seed >>> 0;
+  const random = vi.spyOn(crypto, "getRandomValues").mockImplementation(((
+    buffer: Uint32Array,
+  ) => {
+    for (let i = 0; i < buffer.length; i++) {
+      s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+      buffer[i] = s;
+    }
+    return buffer;
+  }) as never);
+  try {
+    return arena(...args);
+  } finally {
+    random.mockRestore();
+  }
 };
 const place = (p: Fighter, x: number, y: number) =>
   Object.assign(p, { x, y, vx: 0, vy: 0 });
@@ -676,7 +700,7 @@ describe("it reads the fight", () => {
     expect(a.tideReads.feints).toBe(0);
   });
   it("plays its new moves and reads in a real fight", () => {
-    const a = arena(4, 1);
+    const a = seededArena(1, 4, 1);
     for (const p of a.heroes()) a.standIn(p.id);
     a.nextAttack = 0;
     const seen = new Set<RaidAttack>();
