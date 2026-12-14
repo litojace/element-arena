@@ -1,6 +1,6 @@
 # Goldmend: the second Mythical set (proposal, 12 Dec 2026)
 
-> **Tóm tắt cho chủ game (bản 6).** Bộ Mythical thứ hai tên **Goldmend**:
+> **Tóm tắt cho chủ game (bản 6b).** Bộ Mythical thứ hai tên **Goldmend**:
 > thiên thần bằng sứ. Mỗi tướng khoác giáp **sứ trắng nứt rồi hàn lại bằng
 > vàng**, tướng **giữ màu riêng** dưới lớp men, ánh sáng nguyên tố toả ra qua
 > từng vết nứt. Theo chủ game: **giai đoạn 1 không cánh** (giáp, vành vàng
@@ -15,7 +15,10 @@
 > tướng: gốc cánh luôn nằm dưới điểm thấp nhất của đầu (đo theo đầu từng
 > tướng), tướng đầu to thì cánh chạy ngang dưới đầu rồi mới vươn lên, đầu
 > không bị che ([back-closeup.webp](back-closeup.webp),
-> [wings-all.webp](wings-all.webp)). Đủ **18
+> [wings-all.webp](wings-all.webp)). **Giai đoạn 2 là cánh non** (nhỏ
+> khoảng 60%, lông ít, tròn, mềm, đầu cánh hơi cụp), **giai đoạn 3 là cánh
+> trưởng thành** ([stages-2-vs-3.webp](stages-2-vs-3.webp),
+> [wings-all-stage2.webp](wings-all-stage2.webp)). Đủ **18
 > tướng**, làm theo 3 đợt. Sở hữu: cùng Void Shards, chọn mở bộ nào trước
 > (đã duyệt); nhịp 30 ngày đã lên game (PR #1214). Hình:
 > [first-pass.webp](first-pass.webp) (3 tướng, 3 giai đoạn, trước/nghiêng/sau,
@@ -62,6 +65,7 @@ but the Spire's evolved bosses are "Ascendant Cragmuff".
 | The back view true to life; the wings must cover what they cover from behind               | Each piece on the layer where it really is: the wings behind the body from the front (`wings`), in front of the back, the shoulders and the garment's back from behind (`scarf`, after the body and the head), the near wing in front of the body and the far wing behind in profile. `tests/unit/goldmend-art.test.ts` fails if a wing is behind the body from behind or in front of it from the front                                                                                                                                                                                                                                                                                                                |
 | (14 Dec) The side view: the wing presses into the shoulder; the wings spread too wide      | In profile the wing grows from the shoulder blade on the back's outline, behind the shoulder, and reaches back and a little up (`PROFILE_POSE`): its innermost feathers start further out and point down and back, so the arm and the shoulder's outline show. The far wing roots higher, as it is farther. Every pose is about 15% narrower (front 82 → 70, back 80 → 68, profile 64). Before and after: [side-shoulder.webp](side-shoulder.webp)                                                                                                                                                                                                                                                                     |
 | (14 Dec) The wings must grow out of the back, not the head                                 | Every root a viewer sees sits on the upper back, below the head's lowest point in that view (or the torso's top, if the head ends above it), measured from each champion's own head outline (`headBottom`, `head-fit.ts`). Where the head is wider than the back, the wing's arm runs level along the shoulders under the head (coverts along it) and arches up only once clear of the head's sides, shorter the longer it runs, so the spread stays tucked in (`wingLayout`, `fitToHead`). `tests/unit/goldmend-wing-fit.test.ts` checks all 18 champions in every view; draft 5's placement fails it. All 18 with the wings: [wings-all.webp](wings-all.webp); behind, close: [back-closeup.webp](back-closeup.webp) |
+| (14 Dec) Stage II small fledgling wings, Stage III the grown ones                          | Stage II's wings are a fledgling's (`fledgling(pose)`): about 60% of the grown wing, the tip curled down a little, 7 primaries instead of 11, shorter and rounder feathers in soft down (no quills). Stage III keeps the grown wings. Both root below the head in every view; the fit test checks both stages, and that Stage II reaches less than 85% as far as Stage III. Side by side: [stages-2-vs-3.webp](stages-2-vs-3.webp); all 18 at Stage II: [wings-all-stage2.webp](wings-all-stage2.webp)                                                                                                                                                                                                                 |
 
 **The head halo is dropped** (my call, as the lead allowed): with the big halo
 turning behind the back at Stage III, a ring on the head as well would
@@ -400,10 +404,14 @@ proposal.
 - 14 Dec, on draft 5: "Phần cánh sau lưng tướng phải chắc chắn rằng đc mọc
   ra từ sau lưng chứ ko phải từ phần đầu nha." Draft 6 roots the wings
   below the head in every view, for all 18 champions.
+- 14 Dec: "Phần cánh của stage2 t nghĩ là cho nó dạng cánh nhỏ lại kiểu cánh
+  non. Còn stage3 là cánh trưởng thành kiểu vậy." Draft 6b: fledgling wings
+  at Stage II, the grown ones at Stage III.
 
 ## Needs the owner
 
-1. **Draft 6's look:** the wings growing from the back below the head in
-   every view (all 18 champions), the wing out of the back behind the
+1. **Draft 6b's look:** fledgling wings at Stage II and grown wings at
+   Stage III, both growing from the back below the head in every view (all
+   18 champions), the wing out of the back behind the
    shoulder in profile, the narrower spread, and the halo and stages as in
    4c. Go, or adjust?

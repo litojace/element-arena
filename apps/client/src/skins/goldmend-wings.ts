@@ -45,6 +45,30 @@ export interface Pose {
   primaries: number;
   /** Where each row starts along the edge (primaries, secondaries, coverts). */
   starts: [number, number, number];
+  /** Feather length and width, in wing units (lengths as a multiple of the rows' own). */
+  featherLen: number;
+  featherWidth: number;
+  /** Soft down, as a young bird's: no quills drawn. */
+  downy: boolean;
+}
+
+/**
+ * Stage II's wings are a fledgling's (owner, 14 Dec: "stage2 ... dạng cánh
+ * nhỏ lại kiểu cánh non. Còn stage3 là cánh trưởng thành"): about 60% of the
+ * mature wing's size, the tip curled down a little, fewer, shorter, rounder
+ * feathers in soft down. Stage III keeps the mature pose.
+ */
+export function fledgling(p: Pose): Pose {
+  return {
+    ...p,
+    span: p.span * 0.6,
+    arch: [p.arch[0], p.arch[1] * 0.85],
+    tip: [p.tip[0] * 0.95, p.tip[1] * 0.7],
+    primaries: 7,
+    featherLen: 0.75,
+    featherWidth: 0.36,
+    downy: true,
+  };
 }
 // Inside the rig's crop for the back layer, which a Goldmend widens for them
 // (GOLDMEND_BOUNDS in animation/assets.ts; tests/unit/goldmend-art.test.ts).
@@ -58,6 +82,9 @@ const POSE: Pose = {
   outer: -44,
   primaries: 11,
   starts: [0.1, 0.05, 0.03],
+  featherLen: 1,
+  featherWidth: 0.24,
+  downy: false,
 };
 /**
  * From behind (lead's review, 12 Dec: the roots read as arms hanging from
@@ -75,6 +102,9 @@ const BACK_POSE: Pose = {
   outer: -40,
   primaries: 11,
   starts: [0.24, 0.16, 0.08],
+  featherLen: 1,
+  featherWidth: 0.24,
+  downy: false,
 };
 /**
  * In profile (owner, 14 Dec: "góc ngang của skin phần cánh ép vô vai tướng
@@ -91,6 +121,9 @@ const PROFILE_POSE: Pose = {
   outer: -36,
   primaries: 11,
   starts: [0.24, 0.16, 0.08],
+  featherLen: 1,
+  featherWidth: 0.24,
+  downy: false,
 };
 const SHADE_1 = "#eef0f5",
   SHADE_2 = "#dfe4ee";
@@ -169,7 +202,9 @@ function fitToHead(k: Kit, pl: WingPlacement): WingPlacement {
  * never has wings coming out of it. Layers by where each wing really is
  * (CLAUDE.md, "Layer each piece by where it really is in each view").
  */
-export function wingLayout(k: Kit): WingPlacement[] {
+export function wingLayout(k: Kit, stage = 3): WingPlacement[] {
+  /** The pose at this stage: a fledgling's at Stage II, mature after. */
+  const aged = (p: Pose) => (stage >= 3 ? p : fledgling(p));
   // Below the head and on the torso: some heads end above it (Duskveil's
   // hood), most overhang it.
   const neck = Math.max(headBottom(k), k.T) + ROOT_BELOW_HEAD;
@@ -187,7 +222,7 @@ export function wingLayout(k: Kit): WingPlacement[] {
         run: 0,
         scale: 0.85,
         dim: true,
-        pose: PROFILE_POSE,
+        pose: aged(PROFILE_POSE),
       },
       // The near wing: from the shoulder blade on the back's outline, behind
       // the shoulder (owner, 14 Dec: not pressed into the shoulder).
@@ -200,14 +235,14 @@ export function wingLayout(k: Kit): WingPlacement[] {
         run: 0,
         scale: 1,
         dim: false,
-        pose: PROFILE_POSE,
+        pose: aged(PROFILE_POSE),
       }),
     ];
   }
   // From behind the roots sit close together on the upper spine; from the
   // front they are behind the torso, and the wings show past its sides.
   const root = k.back ? 6 : k.W * 0.5,
-    pose = k.back ? BACK_POSE : POSE,
+    pose = aged(k.back ? BACK_POSE : POSE),
     layer: CreaturePart = k.back ? "scarf" : "wings";
   return [-1, 1].map((s) =>
     fitToHead(k, {
@@ -269,7 +304,9 @@ function wing(
     const rim = `M${P(len * 0.55, -w * 0.5)}C${P(len * 0.78, -w * 0.52)} ${P(len * 0.95, -w * 0.25)} ${P(len, -w * 0.04)}`;
     return (
       k.path(outline, fill, k.ink, 1.05) +
-      `<path d="${quill}" fill="none" stroke="${GLAZE.shade}" stroke-width="0.9" stroke-linecap="round"/>` +
+      (p.downy
+        ? ""
+        : `<path d="${quill}" fill="none" stroke="${GLAZE.shade}" stroke-width="0.9" stroke-linecap="round"/>`) +
       `<path d="${rim}" fill="none" stroke="${GLAZE.gilt}" stroke-width="1.2" stroke-linecap="round"/>` +
       (lit
         ? k.lume(
@@ -300,7 +337,7 @@ function wing(
       out += feather(
         toArt(edge(t)),
         deg,
-        L * len(t),
+        L * len(t) * p.featherLen,
         L * w,
         fill,
         base + i,
@@ -335,7 +372,7 @@ function wing(
       p.starts[0],
       1,
       (t) => 0.4 + 0.36 * t,
-      0.24,
+      p.featherWidth,
       dim ? SHADE_2 : SHADE_1,
       0,
       lit,
@@ -345,7 +382,7 @@ function wing(
       p.starts[1],
       0.84,
       (t) => 0.27 + 0.22 * t,
-      0.24,
+      p.featherWidth,
       dim ? SHADE_1 : "#f6f7fa",
       20,
       false,
@@ -355,7 +392,7 @@ function wing(
       p.starts[2],
       0.74,
       (t) => 0.16 + 0.12 * t,
-      0.24,
+      p.featherWidth,
       GLAZE.white,
       40,
       false,
@@ -410,7 +447,7 @@ export function angelWings(
   const lit = stage >= 3;
   const out: [CreaturePart, string][] = [];
   // One group a layer and kind (the pair from the front or behind is one).
-  for (const pl of wingLayout(k)) {
+  for (const pl of wingLayout(k, stage)) {
     const svg = wing(k, pl, lit, light, hot);
     const last = out[out.length - 1];
     const tag = `<g data-wing="${pl.which}">`;

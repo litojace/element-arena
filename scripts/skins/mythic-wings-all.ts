@@ -1,10 +1,11 @@
-// Goldmend's wings on all 18 champions, front, side and behind, at Stage II:
+// Goldmend's wings on all 18 champions, front, side and behind, at a stage
+// (II: the fledgling wings; III, the default: the grown ones):
 // each champion's own art with the wings laid where `wingLayout` puts them
 // (behind the body from the front, over it from behind, the far wing behind
 // and the near one over in profile). For checking that every champion's
 // wings grow from the back, below its head, before its skin is drawn.
 //
-//   npx tsx scripts/skins/mythic-wings-all.ts <out.png>
+//   npx tsx scripts/skins/mythic-wings-all.ts <out.png> [stage]
 import { chromium } from "playwright";
 import { FIGHTER_IDS } from "@arena/shared";
 import { creatureSvg } from "../../apps/client/src/creature-design";
@@ -12,7 +13,8 @@ import { stageKit } from "../../apps/client/src/skins/goldmend-kit";
 import { angelWings } from "../../apps/client/src/skins/goldmend-wings";
 import { HEAD } from "../../apps/client/src/skins/skin-art";
 
-const [, , out = "wings-all.png"] = process.argv;
+const [, , out = "wings-all.png", stageArg = "3"] = process.argv;
+const stage = Number(stageArg);
 const VB = "-50 -40 300 250";
 const VIEWS = ["down", "left", "up"] as const;
 let html = "";
@@ -23,7 +25,7 @@ for (const id of FIGHTER_IDS) {
       stageKit(id, dir, HEAD[id][dir], []),
       "#ffe9a8",
       "#ffffff",
-      2,
+      stage,
     );
     const behind = pieces
       .filter(([part]) => part === "wings")
@@ -48,4 +50,4 @@ await page.setContent(
 );
 await page.screenshot({ path: out, fullPage: true });
 await browser.close();
-console.log(`${out}: ${FIGHTER_IDS.length} champions`);
+console.log(`${out}: ${FIGHTER_IDS.length} champions at stage ${stage}`);
