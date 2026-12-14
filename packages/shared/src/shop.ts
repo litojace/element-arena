@@ -833,6 +833,37 @@ export const ALMA_MEXICANA_SKINS: ChampionSkin[] = (
     "A beloved figure of Mexican heritage in full costume with props from its story, glowing embroidery and papel picado, a marigold landing and a papel-picado victory",
 }));
 
+/**
+ * Goldmend (Mythical): every champion's second Mythical, mended porcelain
+ * and gold, with wings at Stage II and a halo at Stage III
+ * (docs/goldmend/PROPOSAL.md; names approved by the owner, 12 Dec 2026).
+ * It unlocks with Void Shards like the Void Knight (MYTHIC_SHARDS), and
+ * owning both of one champion earns the title Twice Mythic (migration
+ * 20261214120000). Its skins join CHAMPION_SKINS as each art batch lands.
+ */
+export const GOLDMEND_NAMES = {
+  voltkit: "Thunderglaze",
+  cindrake: "Kilnheart",
+  tidefin: "Celadon Tide",
+  auralynx: "Prism Reliquary",
+  lumoth: "Lumen Relic",
+  mystowl: "Oracle Porcelain",
+  terradon: "Mended Mountain",
+  duskveil: "Crescent Vessel",
+  coilemur: "Arcglaze",
+  pyranda: "Emberkiln",
+  glacelle: "Frostglaze",
+  halcyra: "Halo Herald",
+  sunbara: "Dawnglaze",
+  astrabun: "Starlit Relic",
+  wombolder: "Bedrock Relic",
+  shadopus: "Inkglaze",
+  pangrove: "Bloomglaze",
+  mossloth: "Lotus Relic",
+} as const satisfies Record<CharacterId, string>;
+/** The title for owning both Mythicals of one champion (migration 20261214120000). */
+export const TWICE_MYTHIC_TITLE = "Twice Mythic";
+
 export type Collection =
   | FashionCollection
   | "nova-vanguard"
@@ -855,6 +886,7 @@ export type Collection =
   | "garden"
   | "arcade"
   | "void"
+  | "goldmend"
   | "cyber"
   | "candy"
   | "galaxy"
@@ -887,6 +919,7 @@ export const COLLECTION_NAMES: Record<Collection, string> = {
   garden: "Garden",
   arcade: "Arcade",
   void: "Void Knight",
+  goldmend: "Goldmend",
   cyber: "Cyber Mecha",
   candy: "Candy",
   galaxy: "Galaxy",
@@ -1952,6 +1985,7 @@ export const COLLECTION_TIER: Record<Collection, 0 | 1 | 2> = {
   retro: 0,
   arcade: 0,
   void: 0,
+  goldmend: 0,
   cyber: 0,
   winter: 1,
   festival: 1,
@@ -2179,6 +2213,15 @@ export const skinPrice = (s: ChampionSkin) => SKIN_PRICES[s.rarity];
 export const CHAMPION_SKIN_BY_ID = Object.fromEntries(
   CHAMPION_SKINS.map((s) => [s.id, s]),
 ) as Record<string, ChampionSkin>;
+/**
+ * A champion's Mythicals, in catalog order: the Void Knight, then the
+ * Goldmend once it is in the Shop. A champion can have more than one, so
+ * read this list, never the first match.
+ */
+export const mythicalsOf = (champion: CharacterId): ChampionSkin[] =>
+  CHAMPION_SKINS.filter(
+    (s) => s.champion === champion && s.rarity === "mythical",
+  );
 export const LOOK_ITEM_BY_ID = Object.fromEntries(
   LOOK_ITEMS.map((i) => [i.id, i]),
 ) as Record<string, LookItem>;

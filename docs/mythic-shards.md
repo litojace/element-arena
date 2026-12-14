@@ -304,3 +304,38 @@ nhanh thêm. Người chơi nhiều cộng thêm Giờ Vàng thì khoảng 8–1
 Như §3: khi có khoảng 50 người chơi mỗi tuần trong 4 tuần, đo số ngày thật
 từ lần đầu chơi một tướng tới khi mở Mythical của nó. Muốn chỉnh thì đổi
 `arena_mythic_shard_rule` bằng migration mới **và** `MYTHIC_SHARDS` cùng lúc.
+
+## 12. Hai Mythical mỗi tướng và danh hiệu Twice Mythic (14/12/2026)
+
+Phần sở hữu của bộ Goldmend (PR 1 trong kế hoạch ở
+[goldmend/PROPOSAL.md](goldmend/PROPOSAL.md) §4). Chưa có món Goldmend nào
+lên Shop: mỗi lượt vẽ (PR 2–4) thêm sáu món của mình.
+
+- **Danh hiệu Twice Mythic** (Legendary, không phải Mythical: thời gian
+  mang lại, không phải kỹ năng hay trận khó nhất, `title-tier.ts`): có đủ hai
+  Mythical của **một** tướng thì nhận, **một lần mỗi tài khoản**. Migration
+  `20261214120000_twice_mythic_title.sql` thêm dòng danh hiệu và định nghĩa
+  lại `arena_buy_item` từ bản `20261202090000`, giữ nguyên từng chữ, chỉ thêm
+  một bước sau khi mở một Mythical. Giá, mảnh, xu, nhánh tester và các lỗi
+  báo ra không đổi. `arena_buy_item` là đường duy nhất đưa Mythical tới người
+  chơi (không gói nào chứa Mythical). Tester mở miễn phí cả hai cũng nhận
+  danh hiệu, có ghi trong `arena_admin_audit`.
+- **Dữ liệu chung:** `Collection` có `goldmend` (tên "Goldmend"),
+  `GOLDMEND_NAMES` (18 tên đã duyệt), `TWICE_MYTHIC_TITLE`, và
+  `mythicalsOf(champion)` (`packages/shared/src/shop.ts`): danh sách Mythical
+  của một tướng. Code nào cần Mythical của một tướng đọc danh sách này, không
+  lấy cái đầu tiên.
+- **Client:** Mythic Hall trên điện thoại (`mythicPick` trong
+  `fitting-room-view.ts`) hiện mỗi Mythical của tướng một thẻ, kèm ba bậc
+  thức tỉnh; dấu vàng ở hàng tướng chỉ hiện khi có đủ mọi Mythical của tướng
+  đó. Lưới trên máy tính, số "x/y của bạn", `roster-view.ts`,
+  `loading-preview.ts` và lời báo mảnh trong `accounts.ts` vốn đã đọc theo
+  từng skin hoặc lọc cả danh sách, nên tự hiện đủ khi Goldmend lên Shop.
+- **Sáu ngôn ngữ:** tên bộ (Goldmend, Vá Vàng, Remiendo de Oro, 金缮, 金継ぎ,
+  금빛 수선) và danh hiệu (Twice Mythic, Song Thần Thoại, Doble Mítico,
+  双重神话, ダブルミシック, 더블 신화). Tên 18 skin vào i18n cùng các skin ở
+  PR vẽ.
+- **Test:** `tests/integration/mythic-shards.test.ts`: mở được cả hai
+  Mythical của một tướng; danh hiệu đến một lần (thêm cặp của tướng thứ hai
+  không thêm danh hiệu); một Mythical, hoặc mỗi tướng một cái, không cho
+  danh hiệu và trả như cũ; tester mở cả hai cũng nhận.
