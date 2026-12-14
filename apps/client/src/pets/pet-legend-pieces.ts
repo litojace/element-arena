@@ -19,6 +19,7 @@ import type {
   PetLegendPiece,
 } from "../../../../packages/shared/src/pets";
 import type { FormPieces } from "./pet-mythic-forms";
+import { SHELL_CROWN } from "./pet-bodies";
 import { mix, type PetView } from "./pet-art";
 
 interface PiecePaint {
@@ -158,18 +159,17 @@ function wingedHelm(
 
 /* ------------------------------------------------------- fortress turret */
 
-/** The turret's foot on the shell, by view (as the reef's middle: pet-mythic-forms.ts). */
-const TURRET: Record<PetView, [number, number]> = {
-  front: [50, 38],
-  front3q: [58, 38],
-  side: [59, 43],
-  back3q: [57, 38],
-  back: [50, 38],
-};
+/** The turret's foot: where a piece stands on the shell (the centre scute, measured: SHELL_CROWN), a little into the dome. */
+const turretFoot = (view: PetView): [number, number] => [
+  SHELL_CROWN[view].x,
+  SHELL_CROWN[view].y + 2.5,
+];
+/** How far its pole's top stands over its foot (the pennant turns there: pet-rig.ts "flag"). */
+export const TURRET_POLE_TOP = 30;
 
 function fortressTurret(p: PiecePaint, view: PetView): FormPieces {
   const { c, line, id } = p;
-  const [x, y] = TURRET[view];
+  const [x, y] = turretFoot(view);
   const k = TURN[view] === 1 ? 1 : Math.max(0.8, TURN[view]);
   const w = 8,
     h = 13;

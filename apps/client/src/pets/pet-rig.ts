@@ -37,6 +37,8 @@ import type {
   PetSkin,
   PetSpecies,
 } from "../../../../packages/shared/src/pets";
+import { SHELL_CROWN } from "./pet-bodies";
+import { TURRET_POLE_TOP } from "./pet-legend-pieces";
 import {
   PET_STAND_DROP,
   PET_VIEWS,
@@ -364,6 +366,11 @@ const TOP_BY_LEGEND: Record<PetLegendPiece, TopMove> = {
 const TOP_BY_ACC: Partial<Record<PetAccessory, TopMove>> = {
   "comet-crown": "comet",
 };
+/** A pivot over where a piece stands on the shell, `dy` from it, by view. */
+const crownPivots = (dy: number) =>
+  Object.fromEntries(
+    Object.entries(SHELL_CROWN).map(([v, { x, y }]) => [v, [x, y + dy]]),
+  ) as Record<PetView, [number, number]>;
 const TOP_PIVOT: Record<
   TopMove,
   { front: [number, number] } & Partial<Record<PetView, [number, number]>>
@@ -382,22 +389,10 @@ const TOP_PIVOT: Record<
   },
   // The helm's middle: its wings and plume flutter from there.
   flutter: { front: [50, 35], side: [51, 35.5], front3q: [50.5, 35] },
-  // The pennant's pole top, over the turret (pet-legend-pieces.ts TURRET).
-  flag: {
-    front: [50, 8],
-    front3q: [58, 8],
-    side: [59, 13],
-    back3q: [57, 8],
-    back: [50, 8],
-  },
-  // The sea fan's foot on the shell (pet-mythic-forms.ts REEF).
-  fan: {
-    front: [50, 36],
-    front3q: [58, 36],
-    side: [59, 41],
-    back3q: [57, 36],
-    back: [50, 36],
-  },
+  // The pennant's pole top, over the turret on the centre scute.
+  flag: crownPivots(-(TURRET_POLE_TOP - 2.5)),
+  // The sea fan's foot: where a piece stands on the shell.
+  fan: crownPivots(0),
 };
 export function topMoveOf(skin: PetSkin): TopMove | undefined {
   return (
