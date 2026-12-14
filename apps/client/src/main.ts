@@ -49,6 +49,10 @@ import "./battle-music";
 import { closeOnOutsideTap, setDialogContent } from "./dialog";
 import "./menu-shell";
 import { parse, patch } from "./ui/patch";
+import { identityOf, looksOf, skinOf, syncMenuCosmetic } from "./app/identity";
+import { isFfa, isTeams, teamName, teamOf, teamTakesRound } from "./room/teams";
+import { allyToHeal, nearestEnemy, visibleEnemies } from "./battle/targeting";
+import { fullHealth } from "./battle/full-health";
 import { pickRoomMarkup, type PickPet } from "./screens/pick-room-view";
 import {
   pickLocked,
@@ -56,9 +60,10 @@ import {
   pickPetSeats,
   raidPickMates,
   seatPickOf,
-  seatTeam,
 } from "./room/pick-room-data";
 import {
+  accountsUI,
+  setAccountsUI,
   connected,
   local,
   myId,
@@ -241,7 +246,6 @@ import {
   type Input,
   type Reply,
   type Snapshot,
-  maxHealth,
 } from "../../../packages/shared/src/index";
 import { AudioManager } from "./audio";
 import { InterpolationBuffer } from "./networking/interpolation";
@@ -675,7 +679,6 @@ const iphoneBeta = new IphoneBeta({
     $("iphone-beta-later").onclick = close;
   },
 });
-let accountsUI: AccountUI;
 /** The server's key for notifications (null: it sends none). */
 let pushKey: string | null = null;
 /** A friend to open from a tapped notification (sw.ts), once signed in. */
@@ -1977,30 +1980,6 @@ function scheduleRevealEnd(players: number) {
     if (state?.phase === "briefing" && !state.raid) renderBattle();
   }, wait);
 }
-/**
- * A fighter's full health for its bar. A PvP round always starts everyone
- * full (the server's resetRound), so the health in the Reveal and the
- * countdown is the server's own full health: the bar trusts it over this
- * client's table, which an out-of-date app gets wrong. On the owner's
- * phone (22 Nov 2026) Voltkit's bar started a round at 86%: the app still
- * had its old 157 health, the server 135. Raids, the Spire and Solo test
- * keep the table: their fighters don't all start full.
- */
-const fullSeen = new Map<string, number>();
-function fullHealth(s: Snapshot, p: Fighter) {
-  const key = `${s.code}:${p.id}:${p.character}`;
-  if (
-    !s.raid &&
-    !s.practice &&
-    !p.out &&
-    p.hp > 0 &&
-    (s.phase === "briefing" || s.phase === "countdown")
-  ) {
-    if (fullSeen.size > 64) fullSeen.clear();
-    fullSeen.set(key, p.hp);
-  }
-  return fullSeen.get(key) ?? maxHealth(p.character, s.mode, s.players.length);
-}
 /** The room's ⋯ menu (Settings, Invite, Leave) is open. */
 let roomMenuOpen = false;
 function setRoomMenu(open: boolean) {
@@ -2134,113 +2113,14 @@ async function roomReady(choice: CharacterId) {
   void request("ready");
 }
 
-/** A player's equipped champion skins (yours update as soon as you equip). */
-function looksOf(p: Pick<Fighter, "id" | "championLooks"> | undefined) {
-  return p?.id === myId && accountsUI?.economy
-    ? accountsUI.economy.looks
-    : p?.championLooks;
-}
-/** The champion skin a player wears on a champion, if any. */
-function skinOf(
-  p: Pick<Fighter, "id" | "championLooks"> | undefined,
-  character: CharacterId,
-) {
-  return looksOf(p)?.[character] ?? null;
-}
-/** The local saved Wardrobe updates immediately; peers use verified snapshots. */
-function identityOf(p: Fighter, character = p.character): Fighter {
-  return p.id === myId && accountsUI?.account
-    ? {
-        ...p,
-        character,
-        // Your avatar as you just chose it (peers get it from the server).
-        avatar: accountsUI.avatar ?? p.avatar,
-        raidLook: accountsUI.raidLook ?? p.raidLook,
-        championLooks: looksOf(p),
-        raidClears:
-          accountsUI.raidLook !== undefined
-            ? accountsUI.raidClears
-            : p.raidClears,
-      }
-    : { ...p, character };
-}
-/** Your fighter's colour on the page (the room, the hub). */
-function syncMenuCosmetic() {
-  document.body.style.setProperty(
-    "--element",
-    `#${CHARACTERS[selected].color.toString(16).padStart(6, "0")}`,
-  );
-}
 function syncHomePresentation() {
   accountsUI?.syncAvatar();
   homeNavigation.refresh();
 }
-/** Blue = 0, Red = 1. Older snapshots without teams fall back to seat order. */
-const teamOf = (p: Fighter) => seatTeam(state, p);
-/** A team's name ("Blue team"), and the line when it takes a round. */
-const teamName = (team: number) =>
-  team === 1 ? t("hub.room.team.red") : t("hub.room.team.blue");
-const teamTakesRound = (team: number) =>
-  team === 1 ? t("match.round.red") : t("match.round.blue");
-const isTeams = () => state?.mode === "teams";
-/** Free-for-all: three or four fighters, everyone for themselves. */
-const isFfa = () => state?.mode === "ffa";
 /** The off-screen arrow circles the fighter at this distance (CSS px),
  * around a point this far (world px) above the feet. */
 const BEARING_RADIUS = 46;
 const BEARING_LIFT = 32;
-/** Living, visible enemies nearest first (aim assist, off-screen arrow). */
-function nearestEnemy(from: { x: number; y: number }, myself: Fighter) {
-  return visibleEnemies(from, myself)[0];
-}
-function visibleEnemies(from: { x: number; y: number }, myself: Fighter) {
-  const team = teamOf(myself);
-  return (state?.players ?? [])
-    .filter(
-      (p) =>
-        p.id !== myself.id &&
-        teamOf(p) !== team &&
-        p.hp > 0 &&
-        !p.out &&
-        !p.statuses.some((s) => s.kind === "stealth"),
-    )
-    .sort(
-      (a, b) =>
-        Math.hypot(a.x - from.x, a.y - from.y) -
-        Math.hypot(b.x - from.x, b.y - from.y),
-    );
-}
-/**
- * Warm Spring and Sunlink with no cursor (a tap on a phone, a controller):
- * the teammate most in need of healing within `reach`, or the caster when
- * nobody nearer needs it more (a teammate first at the same health: the
- * caster's own share is half). Mirrors the bots' pick (apps/server/src/bot.ts).
- */
-function allyToHeal(me: Fighter, reach: number): Fighter {
-  const s = state;
-  if (!s) return me;
-  const team = teamOf(me);
-  const share = (p: Fighter) => p.hp / Math.max(1, fullHealth(s, p));
-  let best = me,
-    need = share(me) + 0.15;
-  for (const p of s.players) {
-    if (
-      p.id === me.id ||
-      teamOf(p) !== team ||
-      p.hp <= 0 ||
-      p.out ||
-      p.raidBoss ||
-      Math.hypot(p.x - me.x, p.y - me.y) > reach
-    )
-      continue;
-    const n = share(p);
-    if (n < need) {
-      need = n;
-      best = p;
-    }
-  }
-  return best;
-}
 setRoomMode(
   (() => {
     try {
@@ -3498,7 +3378,7 @@ function startupStage(): StartupStage {
   return "account";
 }
 startStartupCurtain(startupStage);
-accountsUI = new AccountUI({
+const accounts = new AccountUI({
   selectedCharacter: () => selected,
   giftState,
   openGift: () => showGift(true),
@@ -3697,6 +3577,7 @@ accountsUI = new AccountUI({
     } else renderBattle();
   },
 });
+setAccountsUI(accounts);
 // Every fighter you pick is kept with your account too (migration 108).
 onHomeFighterRemembered((id) => accountsUI.saveFighter(id));
 

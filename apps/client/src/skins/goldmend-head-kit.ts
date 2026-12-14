@@ -30,6 +30,8 @@ export interface HeadCtx {
   own: string;
   light: string;
   hot: string;
+  /** The Awakening stage (1 – 3): a few head pieces change with it. */
+  stage: number;
 }
 
 /**

@@ -3,7 +3,6 @@ import type { Facing } from "../animation/controller";
 import type { CreaturePart } from "../creature-design";
 import { GOLDMEND_LOOK, ELEMENT_LIGHT, GLAZE } from "./goldmend-look";
 import { r1, seeded, stageKit } from "./goldmend-kit";
-import { angelWings } from "./goldmend-wings";
 import { goldmendHeld } from "./goldmend-held";
 import {
   DESIGNS,
@@ -23,12 +22,12 @@ import {
  *    garment (`backUnder`); its own head piece re-made in porcelain and
  *    gold, or a halo over the head (goldmend-heads.ts); its held piece
  *    re-made (goldmend-held.ts).
- *  - Stage II, Mended: feathered angel wings (goldmend-wings.ts), each on
- *    the layer where it really is in each view.
- *  - Stage III, Radiant: a fuller lower pair, their primaries lit and
- *    tipped in gold, a gold yoke on the cuirass, and a gilded halo turning
- *    behind the back (an effect, as the Void Knights' seal is:
- *    goldmend-fx.ts).
+ *  - Stage II, Mended: its own angel (owner, 14 Dec: no angel wings for
+ *    all): its own wings, shell or back gilded where they are drawn
+ *    (goldmend-concepts.ts, goldmend-restyle.ts).
+ *  - Stage III, Radiant: its angel's emblem, a gold yoke on the cuirass,
+ *    and a gilded halo turning behind the back (an effect, as the Void
+ *    Knights' seal is: goldmend-fx.ts).
  */
 /**
  * Mended seams across a box: cracks that start at its edge and wander in,
@@ -158,7 +157,11 @@ Object.assign(
   ),
 );
 
-/** The pieces a Goldmend wears at an Awakening stage, by rig part: its wings from Stage II. */
+/**
+ * The pieces a Goldmend wears at an Awakening stage, by rig part: Stage III's
+ * gold on the cuirass. Its own wings, shell and back are restyled where they
+ * are drawn (goldmend-concepts.ts).
+ */
 export function goldmendStageSvg(
   id: CharacterId,
   stage: number,
@@ -169,8 +172,7 @@ export function goldmendStageSvg(
   if (!look) return [];
   const out: [CreaturePart, string][] = [];
   const k = stageKit(id, dir, head, out);
-  const { light, hot } = ELEMENT_LIGHT[look.element];
-  if (stage >= 2) out.push(...angelWings(k, light, hot, stage));
+  const { light } = ELEMENT_LIGHT[look.element];
   if (stage >= 3) k.put("body", stageGold(k, light));
   return out;
 }

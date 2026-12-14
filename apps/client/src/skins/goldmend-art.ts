@@ -5,9 +5,10 @@ import {
   GOLDMEND_LOOK,
   ELEMENT_LIGHT,
   GLAZE,
-  GLAZE_MIX,
+  GLAZE_LIFT,
 } from "./goldmend-look";
 import { holdsGoldmend } from "./goldmend-held";
+import { GOLDMEND_CONCEPTS } from "./goldmend-concepts";
 
 /**
  * The Goldmend Mythicals' skin data (first pass, proposal): the champion's
@@ -35,8 +36,8 @@ const glazed = (id: CharacterId) => {
   const c = creaturePalette[id];
   const gilt = GOLDMEND_LOOK[id]?.giltAccent;
   return {
-    light: toWhite(c.light, GLAZE_MIX.light),
-    mid: toWhite(c.mid, GLAZE_MIX.mid),
+    light: toWhite(c.light, GLAZE_LIFT),
+    mid: toWhite(c.mid, GLAZE_LIFT),
     dark: c.dark,
     glow: c.glow,
     accent: gilt ? GLAZE.gilt : c.accent,
@@ -53,11 +54,32 @@ export const GOLDMEND_ART: Record<string, SkinArt> = Object.fromEntries(
       {
         palette: glazed(id),
         pattern: {
+          // Bold amber-gold lines (goldmend-cracks.ts), off the face.
           kind: "kintsugi",
-          color: ELEMENT_LIGHT[look.element].hot,
-          color2: light,
-          opacity: 0.95,
-          parts: ["body", "tail", "armL", "armR", "legL", "legR", "wings"],
+          color: GLAZE.amber,
+          color2: "#fff2c4",
+          opacity: 1,
+          avoidFace: true,
+          overCostume: true,
+          // Not on wings, a shell or a back its concept gilds (there the gold
+          // rims and mended seams are its cracks), nor on a limb it swaps for
+          // a Goldmend piece from Stage II (goldmend-concepts.ts).
+          parts: (
+            [
+              "head",
+              "body",
+              "tail",
+              "armL",
+              "armR",
+              "legL",
+              "legR",
+              "wings",
+            ] as const
+          ).filter(
+            (part) =>
+              !GOLDMEND_CONCEPTS[id]?.restyle?.[part] &&
+              !GOLDMEND_CONCEPTS[id]?.swap?.[part],
+          ),
         },
         accessories: ["modern-goldmend"],
         // Its own head-top piece is re-made, or kept under a halo, by the

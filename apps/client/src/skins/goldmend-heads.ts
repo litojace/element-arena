@@ -2,6 +2,7 @@ import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../animation/controller";
 import { ELEMENT_LIGHT, GLAZE, GOLDMEND_LOOK } from "./goldmend-look";
 import { r1, stageKit } from "./goldmend-kit";
+import type { Kit } from "./modern-designs";
 import {
   boxOf,
   feather,
@@ -167,34 +168,87 @@ const bandana: HeadDesign = ({ k }) => {
 };
 
 /** Auralynx's forehead gem, re-made as a gold diadem with a tall porcelain-set gem. */
-const diadem: HeadDesign = ({ k, light, hot }) => {
+const diadem: HeadDesign = ({ k, light, hot, stage }) => {
   const top = skullTop(k),
     brow = browLine(k);
   const y = top + (brow - top) * 0.5,
     h = 3.4;
   const [gx, gy] = bandFront(k, y, h);
+  // On the forehead: not seen from behind.
   const front = k.back
     ? ""
-    : k.path(
-        `M${gx - 7} ${gy + 1}L${gx} ${gy - 13}L${gx + 7} ${gy + 1}Z`,
-        GLAZE.gilt,
-        k.ink,
-        0.9,
-      ) + gem(k, gx, gy - 3, 4.2, light, hot);
+    : stage >= 2
+      ? starCrown(k, gx, gy + 1, light, stage)
+      : k.path(
+          `M${gx - 7} ${gy + 1}L${gx} ${gy - 13}L${gx + 7} ${gy + 1}Z`,
+          GLAZE.gilt,
+          k.ink,
+          0.9,
+        ) + gem(k, gx, gy - 3, 4.2, light, hot);
   return { flame: goldBand(k, y, h) + front };
 };
+
+/**
+ * Auralynx's crystal star crown (the owner's pick, 14 Dec, in place of a
+ * mandorla): from Stage II the diadem's gem grows into a five-point crystal
+ * star set in gold, rising from the band at `base`, a small star either
+ * side; drawn with a heavy ink edge so it reads at battle size, all above
+ * the band, clear of the eyes. At III it glows.
+ */
+const STAR = { r: 13, side: 0.45, apart: 17 };
+function starCrown(
+  k: Kit,
+  x: number,
+  base: number,
+  light: string,
+  stage: number,
+) {
+  const star = (cx: number, cy: number, r: number, ink: number) => {
+    const pts: string[] = [];
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5,
+        d = i % 2 ? r * 0.45 : r;
+      pts.push(`${r1(cx + Math.cos(a) * d)} ${r1(cy + Math.sin(a) * d)}`);
+    }
+    const path = `M${pts.join("L")}Z`;
+    return (
+      k.path(path, "none", k.ink, ink) +
+      k.path(path, GLAZE.white, GLAZE.gilt, ink * 0.45) +
+      k.path(
+        `M${r1(cx)} ${r1(cy - r * 0.32)}L${r1(cx + r * 0.22)} ${r1(cy)}L${r1(cx)} ${r1(cy + r * 0.32)}L${r1(cx - r * 0.22)} ${r1(cy)}Z`,
+        light,
+        "none",
+        0,
+      )
+    );
+  };
+  const side = STAR.r * STAR.side;
+  // In profile one small star shows, behind the big one on the band (the
+  // other is round the far side of the head); in front, one each side.
+  const beside = k.side ? [-k.side] : [-1, 1];
+  const crown =
+    beside
+      .map((s) => star(x + s * STAR.apart, base - side * 0.8, side, 2.4))
+      .join("") + star(x, base - STAR.r * 0.95, STAR.r, 3.4);
+  const lit = stage >= 3 ? k.lume("pulse", crown, 3, light) : crown;
+  return `<g data-goldmend-crown="1">${lit}</g>`;
+}
 
 /** Mystowl's forehead gem and crescent, re-made: a gold crescent cradling a porcelain-set gem. */
 const crescentGem: HeadDesign = (h) => {
   const { k, light, hot } = h;
+  // From Stage II a halo of gold stars floats between its horn tufts (the
+  // oracle's own stars, from its wings' constellation).
+  const stars = h.stage >= 2 ? halo(h, starMark(k), MYSTOWL_HALO) : {};
   // On the forehead: not seen from behind.
-  if (k.back) return {};
+  if (k.back) return stars;
   const b = boxOf(h.own);
   const top = skullTop(k),
     brow = browLine(k);
   const [x, y] = b ? mid(b) : bandFront(k, top + (brow - top) * 0.5, 4);
   const arc = `M${x - 9} ${y - 3}Q${x} ${y + 8} ${x + 9} ${y - 3}`;
   return {
+    ...stars,
     flame:
       k.line(arc, k.ink, 4.2) +
       k.line(arc, GLAZE.gilt, 2.6) +
@@ -202,7 +256,11 @@ const crescentGem: HeadDesign = (h) => {
   };
 };
 
-/** Terradon's sapling, re-fired in porcelain: a gold-mended stem, two leaves and a lit bud. */
+/**
+ * Terradon's sapling, re-made: a porcelain stem whose two leaves have grown
+ * into two little white feathers with gold quills (a cherub's wings in
+ * miniature, from its own sprout, never wings on its back), its bud lit.
+ */
 const porcelainSprout: HeadDesign = ({ k, light, hot }) => {
   const x = k.hx,
     y = Math.max(k.ht, 16);
@@ -211,23 +269,8 @@ const porcelainSprout: HeadDesign = ({ k, light, hot }) => {
     flame: crest(
       k.line(stem, k.ink, 3.4) +
         k.line(stem, GLAZE.white, 2) +
-        k.path(
-          `M${x} ${y - 6}Q${x - 12} ${y - 14} ${x - 15} ${y - 5}Q${x - 7} ${y - 1} ${x} ${y - 6}Z`,
-          GLAZE.white,
-          k.ink,
-          0.9,
-        ) +
-        k.path(
-          `M${x + 1} ${y - 8}Q${x + 13} ${y - 18} ${x + 16} ${y - 9}Q${x + 8} ${y - 3} ${x + 1} ${y - 8}Z`,
-          GLAZE.white,
-          k.ink,
-          0.9,
-        ) +
-        k.line(
-          `M${x - 13} ${y - 6}L${x - 7} ${y - 8}L${x - 4} ${y - 6}M${x + 14} ${y - 10}L${x + 8} ${y - 11}L${x + 5} ${y - 9}`,
-          GLAZE.gilt,
-          0.9,
-        ) +
+        feather(k, x, y - 7, Math.PI + 0.55, 21, 10, GLAZE.white) +
+        feather(k, x + 1, y - 9, -0.6, 22, 10, GLAZE.white) +
         k.lume(
           "pulse",
           k.circle(x + 1, y - 14, 3, light, GLAZE.giltDark, 0.6) +
@@ -289,8 +332,14 @@ const goldClip: HeadDesign = (h) => {
   };
 };
 
-/** Glacelle's frost mark, re-made as a crown of porcelain ice points on a gold band. */
-const frostCrown: HeadDesign = ({ k, light }) => {
+/**
+ * Glacelle's frost mark, re-made as a crown of porcelain ice points on a
+ * gold band; from Stage II it lifts off its head and floats as a halo set
+ * with the same ice points (the snow angel's halo).
+ */
+const frostCrown: HeadDesign = (ctx) => {
+  const { k, light } = ctx;
+  if (ctx.stage >= 2) return halo(ctx, iceMark(k, light));
   const top = skullTop(k),
     brow = browLine(k);
   const y = top + (brow - top) * 0.35,
@@ -349,7 +398,10 @@ const goldVisor: HeadDesign = (h) => {
   return { flame: art };
 };
 
-/** Sunbara's yuzu, re-made glazed in gold: a porcelain leaf, a mended crack, rays of its light. */
+/**
+ * Sunbara's yuzu, re-made glazed in gold: a porcelain leaf, a mended crack,
+ * rays of its light; from Stage II a gold sunburst round it.
+ */
 const gildedYuzu: HeadDesign = (h) => {
   const { k, light, hot } = h;
   const b = boxOf(h.own);
@@ -365,9 +417,27 @@ const gildedYuzu: HeadDesign = (h) => {
   // A straight mend down the fruit with one short branch (a zigzag read as a
   // "?" at battle size: lead's review of pass 3).
   const crack = `M${x - 5} ${y - 6}L${x + 4} ${y + 6}M${x} ${y}L${x + 5} ${y - 2}`;
+  // From Stage II a sunburst of gold points between its rays: the host's
+  // yuzu a little sun over its head.
+  const burst =
+    h.stage >= 2
+      ? Array.from({ length: 8 }, (_, i) => {
+          const t = ((i + 0.5) / 8) * Math.PI * 2,
+            n = 0.16;
+          const at = (rr: number, dt: number) =>
+            `${r1(x + Math.cos(t + dt) * rr)} ${r1(y + Math.sin(t + dt) * rr)}`;
+          return k.path(
+            `M${at(r + 1, -n)}L${at(r + 10, 0)}L${at(r + 1, n)}Z`,
+            GLAZE.gilt,
+            k.ink,
+            0.7,
+          );
+        }).join("")
+      : "";
   return {
     flame: crest(
-      k.lume("pulse", k.line(rays, light, 1.6), 0, light) +
+      burst +
+        k.lume("pulse", k.line(rays, light, 1.6), 0, light) +
         k.circle(x, y, r, "#f6d77a", k.ink, 1) +
         k.circle(x - 3, y - 3.5, 2.6, "#fff6d8", "none", 0) +
         k.line(crack, GLAZE.white, 1.6) +
@@ -409,32 +479,48 @@ const leafFeathers: HeadDesign = (h) => {
   };
 };
 
-/** Mossloth's moss tuft, re-made as a crown of white-gold blossoms on a gold band. */
-const blossomCrown: HeadDesign = ({ k, light }) => {
+/** One white-gold blossom: five porcelain petals round a lit gold heart. */
+const blossom = (
+  k: HeadCtx["k"],
+  light: string,
+  x: number,
+  by: number,
+  r: number,
+) =>
+  [0, 1, 2, 3, 4]
+    .map((i) => {
+      const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+      return k.circle(
+        x + Math.cos(a) * r * 0.6,
+        by + Math.sin(a) * r * 0.6,
+        r * 0.5,
+        GLAZE.white,
+        k.ink,
+        0.6,
+      );
+    })
+    .join("") +
+  k.lume(
+    "pulse",
+    k.circle(x, by, r * 0.32, GLAZE.gilt, GLAZE.giltDark, 0.5),
+    0,
+    light,
+  );
+
+/**
+ * Mossloth's moss tuft, re-made as a crown of white-gold blossoms on a gold
+ * band; from Stage II the crown lifts off its head and floats as a halo of
+ * the same blossoms (its own flowers made its angel's halo).
+ */
+const blossomCrown: HeadDesign = (ctx) => {
+  const { k, light } = ctx;
+  if (ctx.stage >= 2) return halo(ctx, (x, y) => blossom(k, light, x, y, 4.4));
   const top = skullTop(k),
     brow = browLine(k);
   const y = top + (brow - top) * 0.28,
     h = 3.6;
   const bloom = ([x, by]: [number, number], r: number) =>
-    [0, 1, 2, 3, 4]
-      .map((i) => {
-        const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
-        return k.circle(
-          x + Math.cos(a) * r * 0.6,
-          by + Math.sin(a) * r * 0.6,
-          r * 0.5,
-          GLAZE.white,
-          k.ink,
-          0.6,
-        );
-      })
-      .join("") +
-    k.lume(
-      "pulse",
-      k.circle(x, by, r * 0.32, GLAZE.gilt, GLAZE.giltDark, 0.5),
-      0,
-      light,
-    );
+    blossom(k, light, x, by, r);
   const us = k.side
     ? [k.side * 0.15, k.side * 0.5, k.side * 0.85]
     : [-0.75, -0.38, 0, 0.38, 0.75];
@@ -489,6 +575,25 @@ const inkMark = (k: HeadCtx["k"]) => (x: number, y: number) =>
     0.8,
   );
 
+/** A mark on a halo: a little gold star (Mystowl). */
+const starMark = (k: HeadCtx["k"]) => (x: number, y: number) =>
+  k.path(
+    `M${x} ${y - 4}L${x + 1.2} ${y - 1.2}L${x + 4} ${y}L${x + 1.2} ${y + 1.2}L${x} ${y + 4}L${x - 1.2} ${y + 1.2}L${x - 4} ${y}L${x - 1.2} ${y - 1.2}Z`,
+    GLAZE.gilt,
+    k.ink,
+    0.6,
+  );
+/** A mark on a halo: a porcelain ice point lit with its light (Glacelle). */
+const iceMark = (k: HeadCtx["k"], light: string) => (x: number, y: number) =>
+  k.path(
+    `M${x - 2.6} ${y}L${x} ${y - 6}L${x + 2.6} ${y}L${x} ${y + 2.4}Z`,
+    GLAZE.white,
+    k.ink,
+    0.7,
+  ) + k.line(`M${x} ${y - 4}L${x} ${y}`, light, 1);
+/** Mystowl's halo sits between its horn tufts, as Astrabun's between its ears. */
+const MYSTOWL_HALO = 13;
+
 /**
  * Astrabun's halo sits between its tall ears: a ring as wide as the head
  * crossed both ears and read as pasted on (lead's review, 14 Dec).
@@ -533,13 +638,14 @@ export function goldmendHead(
   dir: Facing,
   head: { cx: number; top: number },
   ownFlame: string,
+  stage = 1,
 ): HeadPieces {
   const look = GOLDMEND_LOOK[id];
   const empty = { flame: ownFlame, hat: "", earsUnder: "" };
   if (!look) return empty;
   const { light, hot } = ELEMENT_LIGHT[look.element];
   const k = stageKit(id, dir, head, []);
-  const p = HEADS[id]({ k, own: ownFlame, light, hot });
+  const p = HEADS[id]({ k, own: ownFlame, light, hot, stage });
   const mark = (svg = "") =>
     svg ? `<g data-goldmend-head="${id}">${svg}</g>` : "";
   return {

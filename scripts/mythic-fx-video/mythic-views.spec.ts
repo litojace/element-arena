@@ -11,7 +11,7 @@
  *
  * Frames are stepped as in mythic-fx.spec.ts (requestAnimationFrame and
  * performance.now taken over): exactly 1/30 s of game time each. Options:
- * STAGES=1,2,3; SECONDS (default 2) for each stage's clip; ZOOM (default 2).
+ * STAGES=1,2,3; SECONDS (default 2) for each stage's clip; ZOOM (default 2);
  */
 import { test } from "@playwright/test";
 import { execFileSync } from "node:child_process";

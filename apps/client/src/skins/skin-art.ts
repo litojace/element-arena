@@ -139,6 +139,10 @@ export interface SkinArt {
     color2?: string;
     opacity?: number;
     parts?: CreaturePart[];
+    /** Kept off the face on the head: eyes, mouth and blush (art/face.ts). */
+    avoidFace?: boolean;
+    /** Laid over the costume too, not under it (a Goldmend's cracks). */
+    overCostume?: boolean;
   };
   accessories?: Accessory[];
   /** Accessories that appear from an Awakening stage on (Mythicals). */
@@ -2343,6 +2347,7 @@ export function patternSvg(
   color: string,
   color2 = color,
   seed: string = kind,
+  stage = 1,
 ) {
   const r = seeded(seed);
   const out: string[] = [];
@@ -2571,6 +2576,10 @@ export function patternSvg(
           `<path d="${d}" stroke="#000000" stroke-width="5.8" stroke-opacity=".38" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${d}" stroke="${color2}" stroke-width="4.4" stroke-opacity=".9" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${d}" stroke="${color}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
         );
       }
+      break;
+    case "kintsugi":
+      // Porcelain cracked and mended (the Goldmend Mythicals): drawn on each
+      // part, not as one wallpaper (art/pattern-over.ts, goldmend-cracks.ts).
       break;
     case "circuit":
       // Circuit-board traces: right-angled runs ending in solder pads.

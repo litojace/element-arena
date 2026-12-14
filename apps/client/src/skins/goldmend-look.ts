@@ -6,7 +6,7 @@ import type { CharacterId } from "@arena/shared";
  * pouring out through every seam. The data every piece reads, in one place:
  * the element's light (the UI's `--el-*` colours, so an element keeps one
  * colour everywhere; Earth's is lifted a step so it reads as light) and its
- * ultimate's strike. Drawing: modern-goldmend.ts, goldmend-wings.ts,
+ * ultimate's strike. Drawing: modern-goldmend.ts, goldmend-concepts.ts,
  * goldmend-fx.ts.
  */
 export type GoldmendElement =
@@ -42,16 +42,20 @@ export const GLAZE = {
   shade: "#d9dde6",
   ink: "#29324a",
   gilt: "#f0d68a",
-  /** The unlit back of a gold piece (the halo seen from behind). */
-  giltBack: "#d3ae5a",
+  /** The cracks' gold: a deeper amber, so it reads on a pastel body. */
+  amber: "#e0a024",
+  /** The cracks' edge: darker than the outline ink, round the amber. */
+  crackEdge: "#1f1a2a",
   giltDark: "#a8823a",
 } as const;
 
 /**
- * How far a champion's own colours are lifted toward porcelain: a glaze,
- * not a repaint, so 18 champions never read as one white set.
+ * How far a champion's own light and mid colours are lifted toward
+ * porcelain (0 keeps them, 1 is white): a pastel, each champion's own tint
+ * still showing, so 18 champions never read as one white set (owner, 14 Dec:
+ * "chọn C nhạt màu PASTEL 70%", docs/goldmend/redesign/colour-pastel.webp).
  */
-export const GLAZE_MIX = { light: 0.45, mid: 0.5 } as const;
+export const GLAZE_LIFT = 0.7;
 
 export type StrikeKind =
   | "bolts"
@@ -102,7 +106,7 @@ export const GOLDMEND_LOOK: Partial<Record<CharacterId, GoldmendLook>> = {
   shadopus: {
     element: "shadow",
   },
-  // Backs of their own (goldmend-backs.ts): shells and plates, own wings.
+  // Backs and wings of their own (goldmend-concepts.ts).
   wombolder: { element: "earth" },
   pangrove: { element: "nature" },
   mossloth: { element: "nature" },
