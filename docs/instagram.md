@@ -300,8 +300,11 @@ live in one list, `scripts/pvp-video/names.json`: 10 characters or fewer
 (the game allows 20, and none clips on the HUD at 1080 wide), never a real
 person's name or handle, a brand, a streamer or anything rude. The recorder
 picks four from it by the match's seed and writes them into the master,
-where `reel.py` reads them; `NAMES=a,b,c,d` sets them by hand. Reels cut
-before 13 Dec (24 to 27, and 25's repost) keep their names.
+where `reel.py` reads them; `NAMES=a,b,c,d` sets them by hand. Reels 26 and 27 were
+re-recorded with them on 14 Dec (owner: "ok duyệt reel 26 27"): `sunnyyy`,
+`cloud_bean`, `noodlecat` and `moonpie_` in the free-for-all, `ghostie_` and
+`lil_ember` against `zzzbunny` and `nova_xo` in the 2v2. Reels cut before
+13 Dec (24, and 25 and its repost) keep their names.
 
 **Whole matches as Reels, postponed** (8 Dec). Three PvP matches filmed
 start to finish in the phone view (`scripts/pvp-video/`) were scheduled

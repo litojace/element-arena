@@ -139,7 +139,9 @@ for (const lang of LANGS)
     test(`Missions, Journey and Pets in ${lang} fit at ${label(size)}`, async ({
       browser,
     }, info) => {
-      test.setTimeout(150_000);
+      // About twice its slowest CI time: vi at 1440x900 took 1.7 min on a
+      // shard (14 Dec), and timed out at 150 s on a slower runner (#1276).
+      test.setTimeout(240_000);
       const context = await browser.newContext({
         viewport: { width: size.width, height: size.height },
         isMobile: size.phone,
