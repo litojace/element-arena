@@ -44,6 +44,23 @@ function fanFootX(svg: string) {
   return Number(m[1]);
 }
 
+/** A shell lantern's pole: a short upright line, moved to where it stands. */
+function lanternX(svg: string) {
+  const m = svg.match(
+    /(?:translate\((-?[\d.]+) -?[\d.]+\)"><path|<path) d="M(-?[\d.]+) 38 L \2 33"/,
+  );
+  if (!m) throw new Error("no lantern pole in the drawing");
+  return Number(m[2]) + Number(m[1] ?? 0);
+}
+/** The big gem on a gem shell (4.4 across): its middle. */
+function bigGemX(svg: string) {
+  for (const m of svg.matchAll(
+    /<path d="M(-?[\d.]+) -?[\d.]+ L (-?[\d.]+) -?[\d.]+ L \1 /g,
+  ))
+    if (Math.abs(Number(m[2]) - Number(m[1]) - 4.4) < 0.01) return Number(m[1]);
+  throw new Error("no big gem in the drawing");
+}
+
 describe("a piece on a Shellkin's shell", () => {
   it.each(PET_VIEWS)(
     "Ancient Leviathan's sea fan stands on the centre scute (%s)",
@@ -57,4 +74,37 @@ describe("a piece on a Shellkin's shell", () => {
       ).toBeLessThan(TOLERANCE);
     },
   );
+  it.each(
+    PET_VIEWS.flatMap((v) => [
+      ["pet-shellkin-lantern", v],
+      ["pet-shellkin-moontide", v],
+    ]),
+  )("%s's lantern stands on the centre scute (%s)", (id, view) => {
+    const scute = centreScuteX(layer(id, view as PetView, "body"));
+    const svg = petLayers(PET_SKIN_BY_ID[id]!, "t", view as PetView)
+      .layers.map(([, s]) => s)
+      .join("");
+    const pole = lanternX(svg);
+    expect(
+      Math.abs(pole - scute),
+      `${view}: lantern ${pole}, scute ${scute}`,
+    ).toBeLessThan(TOLERANCE);
+  });
+
+  it.each(
+    PET_VIEWS.flatMap((v) => [
+      ["pet-shellkin-treasure", v],
+      ["pet-shellkin-fortress", v],
+    ]),
+  )("%s's big gem sits over the centre scute (%s)", (id, view) => {
+    const scute = centreScuteX(layer(id, view as PetView, "body"));
+    const svg = petLayers(PET_SKIN_BY_ID[id]!, "t", view as PetView)
+      .layers.map(([, s]) => s)
+      .join("");
+    const g = bigGemX(svg);
+    expect(
+      Math.abs(g - scute),
+      `${view}: gem ${g}, scute ${scute}`,
+    ).toBeLessThan(TOLERANCE);
+  });
 });
