@@ -28,7 +28,7 @@ const ROOT_BELOW_HEAD = 2;
 /** The longest level run a wing may take to clear a head (art units). */
 const MAX_RUN = 60;
 /** How far below the first pair's roots a second pair roots (art units). */
-const LOWER_PAIR_DROP = 10;
+const LOWER_PAIR_DROP = 13;
 /**
  * A wing hangs from its top edge, as a bird's does from its arm: the edge
  * arches from the shoulder blade up and out to the wing's tip (a quadratic
@@ -132,8 +132,8 @@ const PROFILE_POSE: Pose = {
 /** The lower pair of a two-pair style: smaller, reaching out and a little down. */
 const lowerPair = (p: Pose): Pose => ({
   ...p,
-  arch: [p.arch[0], p.arch[1] * 0.45],
-  tip: [p.tip[0] * 0.95, p.tip[1] * 0.4],
+  arch: [p.arch[0] * 1.1, p.arch[1] * 0.3],
+  tip: [p.tip[0], p.tip[1] * 0.15],
   primaries: Math.max(6, p.primaries - 4),
 });
 
@@ -227,9 +227,10 @@ export function wingLayout(
     .map((pl) =>
       fitToHead(k, {
         ...pl,
-        y: pl.y + LOWER_PAIR_DROP,
+        // Still on the upper back: no lower than the torso's middle.
+        y: Math.min(pl.y + LOWER_PAIR_DROP, (k.T + k.B) / 2),
         run: 0,
-        scale: 0.55,
+        scale: 0.72,
         pose: lowerPair(pl.pose),
       }),
     );
@@ -345,7 +346,7 @@ function wing(
           : `M${P(0, -w * 0.18)}C${P(len * 0.3, -w * 0.62)} ${P(len * 0.78, -w * 0.62)} ${P(len, -w * 0.04)}C${P(len * 0.8, w * 0.42)} ${P(len * 0.32, w * 0.5)} ${P(0, w * 0.18)}Z`;
     const quill = `M${P(w * 0.2, 0)}Q${P(len * 0.55, -w * 0.06)} ${P(len * 0.92, -w * 0.05)}`;
     const rim = `M${P(len * 0.55, -w * 0.5)}C${P(len * 0.78, -w * 0.52)} ${P(len * 0.95, -w * 0.25)} ${P(len, -w * 0.04)}`;
-    const cap = `M${P(len * 0.68, -w * 0.56)}C${P(len * 0.85, -w * 0.56)} ${P(len * 0.98, -w * 0.3)} ${P(len, -w * 0.04)}C${P(len * 0.9, w * 0.32)} ${P(len * 0.78, w * 0.44)} ${P(len * 0.68, w * 0.44)}Z`;
+    const cap = `M${P(len * 0.52, -w * 0.6)}C${P(len * 0.8, -w * 0.6)} ${P(len * 0.98, -w * 0.3)} ${P(len, -w * 0.04)}C${P(len * 0.9, w * 0.36)} ${P(len * 0.72, w * 0.48)} ${P(len * 0.52, w * 0.48)}Z`;
     const glow = st.light?.glow
       ? `<path d="${outline}" fill="none" stroke="${light}" stroke-width="${r1(w * 0.9)}" stroke-opacity=".28" stroke-linejoin="round"/>`
       : "";

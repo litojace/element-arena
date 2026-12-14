@@ -384,6 +384,32 @@ expected for a first pass (`skin-art.test.ts`: art only for catalog skins;
 only 3 of 18 exist); PR 2 adds the skins to the catalog. Not merged; this branch is the
 proposal.
 
+## Wing styles to choose from (14 Dec)
+
+The owner: "Thiết kế vài kiểu cánh thiên thần cho t chọn xem". Six styles,
+all on the one wing builder (`goldmend-wing-styles.ts`), so each keeps the
+roots on the back below the head, a fledgling Stage II and a grown Stage
+III, and passes the same fit test (all 18 champions, both stages):
+
+| Style               | What it is                                                                                          |
+| ------------------- | --------------------------------------------------------------------------------------------------- |
+| **A** Layered white | The drafts so far: three rows of white glazed feathers, gold rims                                   |
+| **B** Cherub        | Round, puffy, chibi-cute: fewer, broad round feathers in warm white down, more upright              |
+| **C** Seraph        | Long and elegant: thirteen narrow blades swept up to a point                                        |
+| **D** Gilded        | Ivory glaze with gold-capped feather tips and a heavier gold ridge, matching the armour             |
+| **E** Light         | Feathers of soft gold light, see-through, a glow baked under each (in the picture: no cost a frame) |
+| **F** Double        | Two pairs, the lower one smaller and reaching out under the first                                   |
+
+Pictures, drawn by the game's rig (Voltkit, Duskveil and Shadopus, the
+widest head; Stage II next to Stage III; front, side, back):
+[styles/overview.webp](styles/overview.webp) (every style at battle size),
+[styles/close-up.webp](styles/close-up.webp) (every style close), and one
+sheet per style, [styles/style-A.webp](styles/style-A.webp) to
+[styles/style-F.webp](styles/style-F.webp). Under a wide head the wing's arm
+now curves and wears a collar of down instead of a straight band (lead's
+review: it read as a ruler across the back). Whichever style the owner
+picks becomes the default (`selectWingStyle`).
+
 ## Owner's answers so far
 
 - 12 Dec: **ownership option A approved.** Pace: first "about 10 days", then
@@ -410,7 +436,8 @@ proposal.
 
 ## Needs the owner
 
-1. **Draft 6b's look:** fledgling wings at Stage II and grown wings at
+1. **Which wing style (A–F)?** Then draft 7 makes it the default.
+2. **Draft 6b's look:** fledgling wings at Stage II and grown wings at
    Stage III, both growing from the back below the head in every view (all
    18 champions), the wing out of the back behind the
    shoulder in profile, the narrower spread, and the halo and stages as in
