@@ -171,3 +171,31 @@ test("the match after a Solo test takes the stick and the skills (Getting starte
     await context.close();
   }
 });
+
+// The panel's toggle event comes after the click that closed it. A room
+// that stops being a Solo test in between (the match results, a rematch
+// against a bot) has already removed the panel: nothing may look it up then.
+test("closing the Solo test's panel as the room turns into a match throws nothing", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const errors = await openHub(page);
+  await page.evaluate(() => (window as any).__room("practice"));
+  await startPractice(page);
+  await pushUntilBattle(page);
+  await page.click("#practice-settings > summary");
+  await expect(page.locator("#practice-close")).toBeVisible();
+  await page.evaluate(() => {
+    const w = window as any;
+    // One task: the click queues the toggle event, then the room changes.
+    document.getElementById("practice-close")!.click();
+    delete w.__snap.practice;
+    w.__snap.vsBot = "easy";
+    w.__push();
+  });
+  await expect(page.locator("#practice-settings")).toHaveCount(0);
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => setTimeout(done))),
+  );
+  expect(errors).toEqual([]);
+});

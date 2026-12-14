@@ -213,11 +213,15 @@ export function renderBattle() {
     if (!state.practice) $("practice-controls").replaceChildren();
     if (state.practice) {
       $("practice-controls").innerHTML = practicePanelMarkup(me.character);
-      $("practice-settings").addEventListener("toggle", () => {
-        if (($("practice-settings") as HTMLDetailsElement).open) stopControls();
+      // This panel, held here: its toggle event comes after the click that
+      // closed it, by when a match that is not a Solo test has removed it
+      // (above), so it is never looked up by id again.
+      const panel = $<HTMLDetailsElement>("practice-settings");
+      panel.addEventListener("toggle", () => {
+        if (panel.open) stopControls();
       });
       $("practice-close").onclick = () => {
-        ($("practice-settings") as HTMLDetailsElement).open = false;
+        panel.open = false;
       };
       $("practice-character").onchange = () =>
         void request(
