@@ -1,4 +1,3 @@
-import { onVisibilityChange } from "../app/lifecycle";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
   BUNDLE_BY_ID,
@@ -134,7 +133,7 @@ function unpark(): Omit<Parked, "timer" | "watch"> | undefined {
   return kept;
 }
 if (typeof document !== "undefined")
-  onVisibilityChange(() => {
+  document.addEventListener("visibilitychange", () => {
     if (document.hidden) drop(unpark());
   });
 

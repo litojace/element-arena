@@ -1,4 +1,3 @@
-import { onPageHide, onVisibilityChange, onWindowBlur } from "./app/lifecycle";
 import type { Snapshot, Fighter } from "@arena/shared";
 import { setHudStyle } from "./hud-dom";
 import { t } from "./i18n";
@@ -137,9 +136,9 @@ export function renderPrismatailControls(
           },
           { ...options, passive: true },
         );
-      onWindowBlur(release, options);
-      onPageHide(release, options);
-      onVisibilityChange(release, options);
+      window.addEventListener("blur", release, options);
+      window.addEventListener("pagehide", release, options);
+      document.addEventListener("visibilitychange", release, options);
       try {
         away.setPointerCapture(e.pointerId);
       } catch {

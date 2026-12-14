@@ -1,4 +1,3 @@
-import { onVisibilityChange } from "./app/lifecycle";
 import { reducedMotionQuery } from "./reduced-motion";
 /** Keep animated SVG portraits alive only while the player can see them.
  * CSS handles articulated parts; SMIL auras need the SVG clock paused too.
@@ -63,14 +62,14 @@ export function watchMenuMotion(
   const cover = new MutationObserver(sync);
   for (const panel of panels)
     cover.observe(panel, { attributes: true, attributeFilter: ["open"] });
-  const stopVisibility = onVisibilityChange(sync);
+  document.addEventListener("visibilitychange", sync);
   motion?.addEventListener("change", sync);
   discover();
   return () => {
     content.disconnect();
     cover.disconnect();
     visibility.disconnect();
-    stopVisibility();
+    document.removeEventListener("visibilitychange", sync);
     motion?.removeEventListener("change", sync);
     for (const portrait of portraits.keys()) {
       portrait.removeAttribute("data-motion-paused");

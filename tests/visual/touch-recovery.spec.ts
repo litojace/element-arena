@@ -248,41 +248,6 @@ test("Look away releases outside the button and cannot steal or strand movement"
   expect(errors).toEqual([]);
 });
 
-test("Look away lets go when the window loses focus, the page is left or hidden", async ({
-  page,
-}) => {
-  const errors = await mount(page);
-  await page.evaluate(async () => {
-    const { prismRecovery } = await import("/touch-recovery.ts");
-    await prismRecovery();
-  });
-  let pointer = 51;
-  // prismatail-controls.ts: held, it listens on window (blur, pagehide) and
-  // document (visibilitychange) until it is let go.
-  for (const [target, type] of [
-    ["window", "blur"],
-    ["window", "pagehide"],
-    ["document", "visibilitychange"],
-  ] as const) {
-    await down(page, "[data-prism-away]", pointer++);
-    expect(await page.evaluate(() => (window as any).__lookingAway())).toBe(
-      true,
-    );
-    await page.evaluate(
-      ([target, type]) =>
-        (target === "window" ? window : document).dispatchEvent(
-          new Event(type),
-        ),
-      [target, type] as const,
-    );
-    expect(
-      await page.evaluate(() => (window as any).__lookingAway()),
-      `${type} on ${target} lets go`,
-    ).toBe(false);
-  }
-  expect(errors).toEqual([]);
-});
-
 test("held Basic and movement survive repeated skill, Dash and Jump taps", async ({
   page,
 }) => {

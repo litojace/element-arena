@@ -1,4 +1,3 @@
-import { onVisibilityChange } from "./app/lifecycle";
 import { WORLD_ART } from "../../../packages/shared/src/world-art";
 import { JOURNEY_ITEM_BY_ID } from "../../../packages/shared/src/journey";
 import Phaser from "phaser";
@@ -352,7 +351,7 @@ export function mountShopPreview(
   };
   motion.addEventListener("change", onMotion);
   portraitCover.addEventListener("change", syncLoop);
-  const stopVisibility = onVisibilityChange(syncLoop);
+  document.addEventListener("visibilitychange", syncLoop);
   const observer = new IntersectionObserver(
     (entries) => {
       const entry = entries.find((entry) => entry.target === host);
@@ -898,7 +897,7 @@ export function mountShopPreview(
       sizeObserver.disconnect();
       motion.removeEventListener("change", onMotion);
       portraitCover.removeEventListener("change", syncLoop);
-      stopVisibility();
+      document.removeEventListener("visibilitychange", syncLoop);
       game?.destroy(true);
       // Phaser completes destruction on its next tick, including when asleep.
       if (game?.isRunning && !game.loop.running) game.loop.wake();

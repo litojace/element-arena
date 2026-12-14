@@ -18,7 +18,6 @@
  * shows again and when either setting changes, and the Lobby when it is
  * uncovered.
  */
-import { onVisibilityChange } from "./app/lifecycle";
 import { lowGraphics } from "./graphics-quality";
 import { reducedMotion, reducedMotionQuery } from "./reduced-motion";
 
@@ -113,7 +112,7 @@ const glint = createGlint({
 });
 if (page) {
   const wake = () => glint.wake();
-  onVisibilityChange(wake);
+  page.addEventListener("visibilitychange", wake);
   page.addEventListener("ea-graphics-change", wake);
   reducedMotionQuery.addEventListener("change", wake);
 }

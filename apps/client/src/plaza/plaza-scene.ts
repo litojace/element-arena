@@ -9,7 +9,6 @@
  * the same shared step. Ported drawing code is not type-checked line by
  * line; the typed entry point is plaza-screen.ts.
  */
-import { onVisibilityChange, onWindowBlur } from "../app/lifecycle";
 import { BATTLE_GROUND_FLAT } from "../ground";
 import { CHAT_EMOTES } from "../../../../packages/shared/src/chat";
 import type { ChatQuick } from "../../../../packages/shared/src/chat";
@@ -2766,9 +2765,9 @@ export function openPlaza(options: PlazaScreenOptions) {
   addEventListener("pointermove", joyMove, true);
   addEventListener("pointerup", joyEnd, true);
   addEventListener("pointercancel", joyEnd, true);
-  const stopBlur = onWindowBlur(joyReset);
+  addEventListener("blur", joyReset);
   addEventListener("orientationchange", joyReset);
-  const stopHidden = onVisibilityChange(onHidden);
+  document.addEventListener("visibilitychange", onHidden);
 
   /* ---------- actions: predicted here, decided by the server ---------- */
   /**
@@ -7716,9 +7715,9 @@ export function openPlaza(options: PlazaScreenOptions) {
       removeEventListener("pointermove", joyMove, true);
       removeEventListener("pointerup", joyEnd, true);
       removeEventListener("pointercancel", joyEnd, true);
-      stopBlur();
+      removeEventListener("blur", joyReset);
       removeEventListener("orientationchange", joyReset);
-      stopHidden();
+      document.removeEventListener("visibilitychange", onHidden);
       hideAlbum();
       album.close();
       busyWatch.disconnect();
