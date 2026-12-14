@@ -362,7 +362,9 @@ const gildedYuzu: HeadDesign = (h) => {
     const t = (i / 8) * Math.PI * 2;
     return `M${r1(x + Math.cos(t) * (r + 3))} ${r1(y + Math.sin(t) * (r + 3))}L${r1(x + Math.cos(t) * (r + 7))} ${r1(y + Math.sin(t) * (r + 7))}`;
   }).join("");
-  const crack = `M${x - 4} ${y - 6}L${x + 1} ${y - 1}L${x - 2} ${y + 3}L${x + 3} ${y + 7}`;
+  // A straight mend down the fruit with one short branch (a zigzag read as a
+  // "?" at battle size: lead's review of pass 3).
+  const crack = `M${x - 5} ${y - 6}L${x + 4} ${y + 6}M${x} ${y}L${x + 5} ${y - 2}`;
   return {
     flame: crest(
       k.lume("pulse", k.line(rays, light, 1.6), 0, light) +
