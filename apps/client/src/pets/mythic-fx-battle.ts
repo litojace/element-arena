@@ -64,17 +64,20 @@ export function drawMythicInFight(
       case "comet": {
         const dx = (m[0] * Math.cos(s.a) + m[2] * Math.sin(s.a)) * s.r * 4.4,
           dy = (m[1] * Math.cos(s.a) + m[3] * Math.sin(s.a)) * s.r * 4.4;
+        // A shooting star: a narrow faint tail, a bright head (as on the
+        // canvases, smaller here).
         light
-          .fillStyle(color, s.alpha * 0.7)
+          .fillStyle(color, s.alpha * 0.45)
           .fillTriangle(
-            x,
-            y,
-            x - dx + dy * 0.25,
-            y - dy - dx * 0.25,
-            x - dx - dy * 0.25,
-            y - dy + dx * 0.25,
+            x + dy * 0.16,
+            y - dx * 0.16,
+            x - dx,
+            y - dy,
+            x - dy * 0.16,
+            y + dx * 0.16,
           );
-        light.fillStyle(0xffffff, s.alpha).fillCircle(x, y, r);
+        light.fillStyle(color, s.alpha * 0.5).fillCircle(x, y, r * 1.6);
+        light.fillStyle(0xffffff, s.alpha).fillCircle(x, y, r * 0.8);
         break;
       }
       case "fish": {
@@ -122,6 +125,13 @@ export function drawMythicInFight(
       }
       case "planet":
         solid.fillStyle(color, s.alpha).fillCircle(x, y, r);
+        break;
+      case "arc":
+      case "ring":
+        // (A signature's: none plays in a fight, drawn here for whole.)
+        light
+          .lineStyle(Math.max(1, k * 1.2), color, s.alpha)
+          .strokeEllipse(x, y, r * 2, r * 2 * s.a);
         break;
     }
   }

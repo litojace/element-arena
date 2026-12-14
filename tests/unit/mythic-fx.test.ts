@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { PET_SKIN_BY_ID, PET_SKINS } from "../../packages/shared/src/pets";
-import { PET_VIEWS } from "../../apps/client/src/pets/pet-art";
+import { PET_VIEWS, petFaceBox } from "../../apps/client/src/pets/pet-art";
 import { VOID_MOON } from "../../apps/client/src/pets/mythic/void-mane";
 import {
   AURA_MAX,
+  fishOver,
   HEAD_MAX,
   mythicSprites,
   type MythicSprite,
@@ -54,6 +55,25 @@ describe("a Mythical's aura and head sprites", () => {
       ))
         if (s.kind === "comet") layers.add(s.layer);
     expect([...layers].sort()).toEqual(["back", "front"]);
+  });
+
+  it("Ancient Leviathan's fish never swim over its face, in any view or frame", () => {
+    // (LEAD's review of the signatures, 14 Dec: from frame 4 the fish hid
+    // its eyes and mouth.) In front of it, a fish's box never touches its
+    // face's; one passing its face goes behind.
+    const skin = PET_SKIN_BY_ID["pet-shellkin-leviathan"]!;
+    for (const view of PET_VIEWS) {
+      const face = petFaceBox(skin.species, view);
+      if (!face) continue;
+      for (let t = 0; t < 10; t += 0.05)
+        for (const moving of [false, true])
+          for (const f of mythicSprites(skin, t, { view, moving }, []))
+            if (f.kind === "fish" && f.layer !== "back")
+              expect(
+                fishOver(face, f.x, f.y, f.r),
+                `${view} t=${t.toFixed(2)} fish at ${f.x.toFixed(1)},${f.y.toFixed(1)}`,
+              ).toBe(false);
+    }
   });
 
   it("Void Howler's moonlight runs on its moon's rim, never a disc in the sky", () => {

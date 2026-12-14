@@ -479,7 +479,12 @@ export class PlazaPet {
       mythicSprites(
         this.skin,
         time,
-        { view: this.anim.view, moving: this.moving },
+        {
+          view: this.anim.view,
+          moving: this.moving,
+          trick: this.trick,
+          trickP: this.trickT > 0 ? 1 - this.trickT / this.trickLen : 0,
+        },
         this.sprites,
       );
       if (reduced) this.sprites.length = 0;
