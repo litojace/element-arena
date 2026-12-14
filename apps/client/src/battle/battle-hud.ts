@@ -33,9 +33,7 @@ import {
   syncBattleLoop,
 } from "./battle-renderer";
 import {
-  aimSpecs,
   practiceEx,
-  setAimSpecs,
   setPracticeEx,
   setSoloBriefing,
   soloBriefing,
@@ -60,7 +58,6 @@ import {
 import { showRewardReveal, takeNewRewards } from "../reward-reveal";
 import { roundLabel } from "../round-label";
 import { skillName, skillTitle } from "../skill-words";
-import { aimSpec } from "../touch-aim";
 import type { BattleHudDeps as Deps } from "../main";
 import { bindMatchOverlays, renderMatchOverlay } from "./match-overlays";
 
@@ -139,7 +136,6 @@ let ultWasReady = false;
 let practiceDamage = practiceMeter();
 // Measure wrapped HUDs for phone spacing and desktop boss-specific controls.
 let measuredRaidHud: HTMLElement | null = null;
-let aimSpecsKey = "";
 export function renderBattle() {
   document.body.classList.remove("home-active", "lobby-active", "gate-active");
   dropPickRig();
@@ -452,13 +448,6 @@ export function renderBattle() {
     );
   }
   touch.downed = !!state.raid && !!myId && me.hp <= 0;
-  // How each skill aims on a drag (touch-aim.ts), when the kit changes.
-  const aimKey = `${me.character}|${(me.rites ?? []).join(",")}`;
-  if (aimKey !== aimSpecsKey) {
-    aimSpecsKey = aimKey;
-    setAimSpecs(kitOf(me.character, me.rites).skills.map((a) => aimSpec(a)));
-    touch.setAims(aimSpecs.map((a) => a.kind));
-  }
   touch.update(
     state.phase === "playing" && connected && !!myId && !knockedOut,
     CHARACTERS[me.character].skills.map((a) => a.name),

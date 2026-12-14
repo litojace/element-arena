@@ -23,33 +23,28 @@ on the same phones, the corner moves the thumb about 60 px farther from the
 basic attack to Dash, Jump and the ultimate (about 140 px instead of 80)
 and covers about the same share of the screen.
 
-## Drag to aim (`apps/client/src/touch-aim.ts`)
+## Skills cast on the press
 
-- A quick tap on a skill aims at the nearest (or locked) enemy, as before.
-  Skills that aim cast when the finger lifts, so a tap fires about a tap's
-  length later than before.
-- Holding a skill shows a guide on the court: an arrow (or a wedge for a
-  strike in front or a fan of shots) of the skill's range, a spot within
-  its range, or a ring round the enemy a storm, wire or swap will pick.
-  Faint until the finger moves 12 px, then firm.
-- Dragging picks the direction; for spots and enemy picks, how far the
-  finger goes into the drag circle picks how far.
-- Back at the middle of the drag, or over the cancel spot (the target
-  button turns into a red ✕ while a skill is dragged, with no word under
-  it: the gap to skill 3 has no room for one), lifting cancels.
-- Skills that never read the aim (novas, buffs, shields, decoys, and a
-  zone that follows the caster) still fire on the press, and below a full
-  meter the ultimate button arms EX on the press.
-- The server reads the aim when a cast happens, which can be after the
-  180 ms skill buffer, a wind-up, or each wave of a storm. The client keeps
-  sending the dragged aim that long after the finger lifts (`hold`),
-  counted in inputs (the server's ticks) rather than time, so a janky
-  phone's late inputs still carry it; a target pick stays on its enemy. The server needs no change: every input
-  already carries the aim.
+The owner removed drag-to-aim on 14 Dec 2026 ("bỏ cái vụ nhấn giữ để canh
+góc xả skill ... để giảm sai sót lúc đang đánh nhau căng thẳng"). It had
+come with the corner layout on 26 Nov: aiming skills cast when the finger
+lifted, holding showed a guide on the court, and a drag picked the
+direction, the spot or the enemy, with a cancel spot over the target
+button. Now:
 
-How each skill kind reads the aim comes from the server's cast code;
-`tests/unit/touch-aim.test.ts` fails for a kind it does not know, so a new
-kind needs its place there.
+- Every skill button casts the moment the finger touches it
+  (`touch-controls.ts`), as it did before 26 Nov. Moving or lifting the
+  finger afterwards changes nothing.
+- The aim is automatic (`arena-scene.ts` `sendInput`): the locked enemy
+  (the target button, or a tap on an enemy on the court), else the nearest
+  one. A shot, beam or rush goes toward it, a zone, leap or blink goes to
+  it (the server stops a spot at the skill's range), and a storm, wire or
+  swap picks it. Warm Spring and Sunlink go to the teammate who needs them
+  (`healAim`).
+- Below a full meter the ultimate button still arms EX on the press.
+- The desktop's "Aim preview" setting (Settings → Controls, hold a key to
+  see where it lands) is keys and controller only; it never applied to
+  touch.
 
 ## Also from the proposal
 
@@ -64,8 +59,8 @@ kind needs its place there.
 ## Checks
 
 `tests/unit/combat-layout.test.ts` (corner geometry at four phones and
-three button sizes), `tests/unit/touch-aim.test.ts`,
-`tests/visual/touch-aim.spec.ts` (tap, drag, cancel, held stick and basic,
+three button sizes), `tests/visual/touch-skill-press.spec.ts` (a skill
+casts on the press, moving or lifting adds nothing, held stick and basic,
 the inputs a battle sends, screenshots at 667×375, 844×390 and 852×393),
 `tests/visual/mobile-combat-layout.spec.ts` and
 `tests/visual/touch-target.spec.ts`.

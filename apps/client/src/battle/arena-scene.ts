@@ -32,6 +32,7 @@ import {
   RUSH,
   rushGoals,
   shiftingUp,
+  SKILL_INPUT_BUFFER,
   skillReady,
   type Snapshot,
   STATUS_RULES,
@@ -76,7 +77,6 @@ import { BattleInputClock } from "../battle-input-clock";
 import { battleNumber } from "../battle-numbers";
 import { BUILD, deviceKind, perfMode } from "../battle-perf";
 import {
-  aimSpecs,
   badgeClear,
   battleDensity,
   battleStill,
@@ -156,14 +156,6 @@ import {
 import type { SpireCourtRig, SpireCourtView } from "../spire-court-rig";
 import { stormTarget } from "../storm-twins-controls";
 import { drawTargetReticle, type Targetable } from "../target-lock";
-import {
-  aimPoint,
-  courtDirection,
-  drawAimGuide,
-  pickNear,
-  SKILL_INPUT_BUFFER,
-} from "../touch-aim";
-import type { TouchControls } from "../touch-controls";
 import {
   calloutX,
   ultimateFeel,
@@ -900,7 +892,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       !$<HTMLDialogElement>("dialog").open &&
       (touch.enabled ? touch.focused : document.hasFocus()) &&
       !document.hidden;
-    const { enemies, extra, bodies, target } = this.aimTargets(local);
+    const { enemies, bodies, target } = this.aimTargets(local);
     const combatActive = active && local.hp > 0 && !local.out;
     let skill = combatActive ? this.actions.skill : -1;
     // EX skills: the ultimate button before the meter is full arms an EX
@@ -945,20 +937,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // go to a teammate, not the enemy, for as long as the cast reads the aim.
     const healAim = this.healAim(local, skill, touch.enabled || usingPad);
     if (healAim) aimAt = healAim;
-    // A skill dragged on a phone aims where it was dragged, for as long as
-    // its cast reads the aim (touch-aim.ts).
-    const dragged = touch.enabled
-      ? this.draggedAim(
-          local,
-          touch.drag &&
-            allySkill(
-              kitOf(local.character, local.rites).skills[touch.drag.slot],
-            )
-            ? this.allyTargets(local)
-            : (extra ?? enemies),
-        )
-      : undefined;
-    if (dragged) aimAt = dragged;
     const stormAim = state ? stormTarget(state, local.id) : undefined;
     if (stormAim) aimAt = stormAim;
     const prismAim = state ? prismatailAim(state, local) : undefined;
@@ -1051,118 +1029,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     }
     const who = state?.players.find((p) => p.id === hold.for);
     return who && who.hp > 0 ? { x: who.x, y: who.y } : undefined;
-  }
-  /** Teammates a dragged ally skill can pick (Sunlink), the caster last. */
-  private allyTargets(me: Fighter): Targetable[] {
-    const team = teamOf(me);
-    return (state?.players ?? []).filter(
-      (p) =>
-        p.id !== me.id &&
-        teamOf(p) === team &&
-        p.hp > 0 &&
-        !p.out &&
-        !p.raidBoss,
-    );
-  }
-  /** The drag being honoured: its aim, for `steps` more inputs. */
-  private dragged?: {
-    from: NonNullable<TouchControls["drag"]>;
-    dir: { x: number; y: number };
-    /**
-     * Inputs left that carry it, counted in inputs (the server's ticks),
-     * not time: a janky phone's late inputs are still the ticks a
-     * buffered or winding-up cast reads.
-     */
-    steps: number;
-    /** A target skill's pick (its id), chosen at the first input. */
-    pick?: string;
-  };
-  /**
-   * The aim of a skill dragged on a phone (touch-aim.ts), kept after the
-   * finger lifts for as long as its cast reads the aim: a buffered tap's
-   * wait, a wind-up, a storm's waves. A target skill stays on the enemy the
-   * drag picked. Undefined: the automatic aim.
-   */
-  private draggedAim(me: Fighter, candidates: Targetable[]) {
-    const drag = touch.drag;
-    if (!drag) {
-      this.dragged = undefined;
-      return undefined;
-    }
-    const spec = aimSpecs[drag.slot];
-    if (this.dragged?.from !== drag) {
-      const view = this.aimView;
-      this.dragged = {
-        from: drag,
-        dir: courtDirection(drag.dx, drag.dy, view?.zoomX, view?.zoomY),
-        // The input that carries the cast, then the hold's ticks. A drag
-        // released long ago (another match) carries nothing.
-        steps:
-          performance.now() - drag.at < 1000
-            ? 1 + Math.ceil((spec?.hold ?? 0) * RULES.tick)
-            : 0,
-      };
-    }
-    const held = this.dragged;
-    if (!spec || spec.kind === "self" || held.steps <= 0) return undefined;
-    held.steps--;
-    const point = aimPoint(spec, me, held.dir, drag.t);
-    if (spec.kind !== "target") return point;
-    held.pick ??= pickNear(candidates, point, me, spec.range)?.id ?? "";
-    const picked = candidates.find((c) => c.id === held.pick);
-    return picked ? { x: picked.x, y: picked.y } : point;
-  }
-  /** The guide on the court while a skill is held on a phone (touch-aim.ts). */
-  private drawTouchAim(g: Phaser.GameObjects.Graphics, me: Fighter) {
-    const guide = touch.aimGuide;
-    const spec = guide && aimSpecs[guide.slot];
-    if (!guide || !spec || spec.kind === "self") return;
-    const drawn = this.positions.get(me.id);
-    const from = { x: drawn?.x ?? me.x, y: drawn?.y ?? me.y };
-    const aims = this.aimTargets(me);
-    // Warm Spring and Sunlink: a tap goes to a teammate (healAim), and a
-    // drag picks among teammates.
-    const ally = allySkill(kitOf(me.character, me.rites).skills[guide.slot]);
-    const target = ally ? allyToHeal(me, spec.range) : aims.target;
-    const candidates = ally
-      ? this.allyTargets(me)
-      : (aims.extra ?? aims.enemies);
-    const view = this.aimView;
-    let at: { x: number; y: number };
-    if (guide.firm)
-      at = aimPoint(
-        spec,
-        from,
-        courtDirection(guide.dx, guide.dy, view?.zoomX, view?.zoomY),
-        guide.t,
-      );
-    else if (target) {
-      // Not dragged yet: where a tap would aim (the reach caps a spot).
-      const d = Math.hypot(target.x - from.x, target.y - from.y) || 1;
-      const k = spec.kind === "point" ? Math.min(1, spec.range / d) : 1;
-      at = {
-        x: from.x + (target.x - from.x) * k,
-        y: from.y + (target.y - from.y) * k,
-      };
-    } else
-      at = aimPoint(
-        spec,
-        from,
-        { x: Math.cos(me.angle), y: Math.sin(me.angle) },
-        1,
-      );
-    const picked =
-      spec.kind !== "target"
-        ? undefined
-        : guide.firm
-          ? pickNear<Targetable>(candidates, at, from, spec.range)
-          : target;
-    drawAimGuide(g, spec, from, at, {
-      firm: guide.firm,
-      cancel: guide.cancel,
-      pxPerUnit: this.cameras.main.zoomX * this.scale.zoom,
-      picked,
-    });
   }
   /** Reused each frame for the enemies' places on the screen (setCovered). */
   private coverXs: number[] = [];
@@ -2976,9 +2842,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     const g = this.graphics;
     g.clear();
     this.bossGraphics.clear();
-    // A skill held on a phone: where it will go (touch-aim.ts).
-    if (touch.enabled && local && state.phase === "playing")
-      this.drawTouchAim(g, local);
     kit.retainBossArt(this, state.raid?.boss);
     // In raids the boss and standing scenery sort with the raiders by where they stand.
     const boss = state.raid ? state.players.find((p) => p.raidBoss) : undefined;

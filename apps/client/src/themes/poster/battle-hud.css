@@ -79,12 +79,6 @@
   border-color: var(--ink);
   box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.4);
 }
-/* Drag-to-aim: an ink circle with a cream edge. */
-:root[data-ui="poster"] body.battle-active .touch-aim-wheel {
-  border-color: rgba(244, 234, 213, 0.5);
-  background: rgba(13, 13, 15, 0.4);
-}
-
 /* A desktop's skill row: square keys and ink labels. */
 :root[data-ui="poster"]
   body.battle-active
