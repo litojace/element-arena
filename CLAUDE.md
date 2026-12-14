@@ -366,6 +366,11 @@ and check:
   front, far side behind, in profile. A halo or ring round the head has
   its near arc in front of the head and its far arc behind it, from every
   side. Check the three views side by side before calling it done.
+- **A halo is never covered by the head** (owner, 14 Dec: "vòng hào quang
+  trên đầu ko được bị bộ phận phần đầu overlay"): no ear, antenna, crest,
+  horn or other head part is drawn over any part of a halo, in any view or
+  stage. Float it clear above the tallest head part, or draw the whole
+  ring over them, from the head's measured outline.
 - **Zoom in on every view while you design** (owner, 14 Dec: a side view
   drew angel wings over the champion's near arm, missed on a contact sheet
   at sheet size: "lúc thiết kế nhớ zoom to lên tất cả các góc nhìn"). Look
