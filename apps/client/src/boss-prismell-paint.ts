@@ -11,15 +11,107 @@
  * z = forward; origin = the floor under the middle of its body. A view is a
  * yaw about y and a 14° camera pitch. The other three facings are mirrors.
  */
+/** A point or direction in body space (or a screen point with depth). */
+type Vec3 = { x: number; y: number; z: number };
+/** A 2D point (screen or rig px). */
+type Pt = { x: number; y: number };
+/** An rgb colour, 0..255 per channel. */
+type RGB = [number, number, number];
+/** A colour ramp: (t, "#rrggbb") stops in rising t. */
+type Ramp = readonly (readonly [number, string])[];
+/** A piece's box in rig px: [left, top, right, bottom]. */
+type Box = number[];
+type View = ReturnType<typeof makeView>;
+type BodyPart = "all" | "neck" | "tail";
+export type PrismellExpr = (typeof EXPRS)[number];
+export type PrismellMouthShape = (typeof MOUTHS)[number];
+/** One eye of a face view (head-local screen px) and how it is drawn. */
+export interface PrismellEye {
+  kind: "front" | "far" | "near" | "side";
+  side: number;
+  x: number;
+  y: number;
+  hw: number;
+  hh: number;
+  gx: number;
+}
+/** What a painter is told: each painter reads its own few fields. */
+interface BodyKey {
+  v: number;
+  part?: BodyPart;
+  dim?: number;
+}
+interface ShellKey {
+  v: number;
+  ph?: number;
+  dim?: number;
+}
+interface HeadKey {
+  v: number;
+  dim?: number;
+}
+interface DimKey {
+  dim?: number;
+}
+interface HeartKey {
+  open?: number;
+}
+interface EyesKey {
+  v: number;
+  expr: PrismellExpr;
+}
+interface MouthKey {
+  v: number;
+  m: PrismellMouthShape;
+}
+interface GlowKey {
+  stops: [number, string][];
+}
+/** Every field any painter reads (a piece's `k`). */
+interface PieceKey {
+  v?: number;
+  part?: BodyPart;
+  dim?: number;
+  ph?: number;
+  open?: number;
+  expr?: PrismellExpr;
+  m?: PrismellMouthShape;
+  stops?: [number, string][];
+}
+/** A piece's outline options. */
+interface PieceOpt {
+  line?: number;
+  outline?: boolean;
+  lineColor?: string;
+}
+/** One piece of the atlas: its name, box (rig px), density and painter. */
+export interface PrismellPieceSpec extends PieceOpt {
+  name: string;
+  box: Box;
+  q: number;
+  /** A method, so each painter may take its own narrower key. */
+  draw(ctx: CanvasRenderingContext2D, k: PieceKey): void;
+  k: PieceKey;
+}
+/** A painted piece's place in its canvas; (ox, oy) is the pivot in rig px. */
+export interface PrismellPieceFrame {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  q: number;
+  ox: number;
+  oy: number;
+}
 export const TAU = Math.PI * 2,
   DEG = Math.PI / 180;
-const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
-const lerp = (a, b, t) => a + (b - a) * t;
-const norm3 = (x, y, z) => {
+const clamp = (v: number, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const norm3 = (x: number, y: number, z: number): Vec3 => {
   const l = Math.hypot(x, y, z) || 1;
   return { x: x / l, y: y / l, z: z / l };
 };
-function rng(seed) {
+function rng(seed: number) {
   return () => {
     seed = (seed + 0x6d2b79f5) | 0;
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
@@ -45,10 +137,10 @@ export const FACING = [
   { v: 2, m: true },
   { v: 1, m: true },
 ];
-export function makeView(yaw) {
+export function makeView(yaw: number) {
   const c = Math.cos(yaw),
     s = Math.sin(yaw);
-  const cam = (x, y, z) => {
+  const cam = (x: number, y: number, z: number): Vec3 => {
     const X = x * c + z * s,
       Z = -x * s + z * c;
     return { x: X, y: y * CP - Z * SP, z: Z * CP + y * SP };
@@ -57,33 +149,33 @@ export function makeView(yaw) {
     yaw,
     cam,
     /** Screen point (y down), z = depth (bigger is nearer). */
-    P: (p) => {
+    P: (p: Vec3): Vec3 => {
       const r = cam(p.x, p.y, p.z);
       return { x: r.x, y: -r.y, z: r.z };
     },
-    N: (d) => cam(d.x, d.y, d.z),
+    N: (d: Vec3) => cam(d.x, d.y, d.z),
   };
 }
-const lit = (n, amb = 0.3) =>
+const lit = (n: Vec3, amb = 0.3) =>
   clamp(
     amb +
       (1 - amb) * Math.max(0, n.x * LIGHT.x + n.y * LIGHT.y + n.z * LIGHT.z),
   );
 
 // ── colour ──
-const hex = (h) => [
+const hex = (h: string): RGB => [
   parseInt(h.slice(1, 3), 16),
   parseInt(h.slice(3, 5), 16),
   parseInt(h.slice(5, 7), 16),
 ];
-const mix = (a, b, t) => [
+const mix = (a: RGB, b: RGB, t: number): RGB => [
   a[0] + (b[0] - a[0]) * t,
   a[1] + (b[1] - a[1]) * t,
   a[2] + (b[2] - a[2]) * t,
 ];
-const rgba = (c, a = 1) =>
+const rgba = (c: RGB, a = 1) =>
   `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${a})`;
-function ramp(R, t) {
+function ramp(R: Ramp, t: number) {
   t = clamp(t);
   for (let i = 1; i < R.length; i++)
     if (t <= R[i][0]) {
@@ -94,11 +186,11 @@ function ramp(R, t) {
   return hex(R[R.length - 1][1]);
 }
 /** A pastel rainbow hue (degrees) as rgb. */
-function hue(h, s = 0.85, l = 0.72) {
+function hue(h: number, s = 0.85, l = 0.72): RGB {
   h = (((h % 360) + 360) % 360) / 360;
   const q = l < 0.5 ? l * (1 + s) : l + s - l * s,
     p = 2 * l - q;
-  const f = (t) => {
+  const f = (t: number) => {
     t = (t + 1) % 1;
     return t < 1 / 6
       ? p + (q - p) * 6 * t
@@ -111,14 +203,14 @@ function hue(h, s = 0.85, l = 0.72) {
   return [f(h + 1 / 3) * 255, f(h) * 255, f(h - 1 / 3) * 255];
 }
 /** The snail's pearly skin: lavender shade → pearl white. */
-const R_SKIN = [
+const R_SKIN: Ramp = [
   [0, "#6f5f9e"],
   [0.22, "#9886c4"],
   [0.48, "#c4b6e6"],
   [0.74, "#e8def7"],
   [1, "#fffbff"],
 ];
-const R_SKIN_DIM = [
+const R_SKIN_DIM: Ramp = [
   [0, "#4e4860"],
   [0.4, "#7a7390"],
   [1, "#bdb7cc"],
@@ -151,17 +243,17 @@ export const HR = 40;
 export const HEAD_YAW = [0, 30 * DEG, 72 * DEG, 135 * DEG, 180 * DEG];
 /** The head's anchor height on screen: the same in every view (a level eye line). */
 export const HEAD_Y = -78;
-export const yS = (y) => -y * CP;
+export const yS = (y: number) => -y * CP;
 
 // ════════════════════════ painting helpers ════════════════════════
 let PQ = 1;
 /** Convex hull (monotone chain) of 2D points. */
-function hull(pts) {
+function hull(pts: Pt[]): Pt[] {
   const p = [...pts].sort((a, b) => a.x - b.x || a.y - b.y);
-  const cross = (o, a, b) =>
+  const cross = (o: Pt, a: Pt, b: Pt) =>
     (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
-  const lo = [],
-    up = [];
+  const lo: Pt[] = [],
+    up: Pt[] = [];
   for (const q of p) {
     while (
       lo.length >= 2 &&
@@ -182,10 +274,10 @@ function hull(pts) {
   return lo.slice(0, -1).concat(up.slice(0, -1));
 }
 /** A smooth closed path through points (midpoint quadratics): no corners. */
-function smoothClosed(pts) {
+function smoothClosed(pts: Pt[]) {
   const p = new Path2D();
   const n = pts.length;
-  const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  const mid = (a: Pt, b: Pt) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
   const m0 = mid(pts[n - 1], pts[0]);
   p.moveTo(m0.x, m0.y);
   for (let i = 0; i < n; i++) {
@@ -197,7 +289,7 @@ function smoothClosed(pts) {
   p.closePath();
   return p;
 }
-function smoothOpen(ctx, pts) {
+function smoothOpen(ctx: CanvasRenderingContext2D, pts: Pt[]) {
   ctx.beginPath();
   ctx.moveTo(pts[0].x, pts[0].y);
   for (let i = 1; i < pts.length - 1; i++) {
@@ -210,7 +302,15 @@ function smoothOpen(ctx, pts) {
   const l = pts[pts.length - 1];
   ctx.lineTo(l.x, l.y);
 }
-function sparkle(ctx, x, y, r, color, alpha = 1, rot = 0) {
+function sparkle(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  color: string,
+  alpha = 1,
+  rot = 0,
+) {
   // a four-point twinkle with curved (concave) sides
   ctx.save();
   ctx.translate(x, y);
@@ -236,7 +336,7 @@ function sparkle(ctx, x, y, r, color, alpha = 1, rot = 0) {
 // ════════════════════════ the body ════════════════════════
 /** The spine sampled every few px: a smooth foot, no scallops. */
 const SPINE_FINE = (() => {
-  const out = [];
+  const out: number[][] = [];
   for (let i = 0; i < SPINE.length - 1; i++) {
     const a = SPINE[i],
       b = SPINE[i + 1],
@@ -247,7 +347,7 @@ const SPINE_FINE = (() => {
   out.push(SPINE[SPINE.length - 1]);
   return out;
 })();
-function bodySpheres(v, part) {
+function bodySpheres(v: number, part: BodyPart) {
   const V = makeView(VIEWS[v].yaw);
   return SPINE_FINE.filter(
     ([z]) => part === "all" || (part === "neck" ? z >= 30 : z <= -50),
@@ -259,7 +359,7 @@ function bodySpheres(v, part) {
     }),
   );
 }
-function unionPath(spheres) {
+function unionPath(spheres: { x: number; y: number; r: number }[]) {
   const p = new Path2D();
   for (const s of spheres) {
     p.moveTo(s.x + s.r, s.y);
@@ -272,7 +372,7 @@ function unionPath(spheres) {
  * same paint clipped to a few spheres (laid over the shell where the body is
  * nearer the camera than the shell).
  */
-export function paintBody(ctx, k) {
+export function paintBody(ctx: CanvasRenderingContext2D, k: BodyKey) {
   const v = k.v,
     part = k.part || "all",
     dim = !!k.dim;
@@ -353,12 +453,12 @@ export function paintBody(ctx, k) {
 
 // ════════════════════════ the shell ════════════════════════
 /** A point on the shell's side surface (side sx = ±1) from spiral coords (u fwd, v up). */
-function shellSide(u, v, sx) {
+function shellSide(u: number, v: number, sx: number): Vec3 {
   const q = 1 - (u / SHELL_R.z) ** 2 - (v / SHELL_R.y) ** 2;
   const x = sx * SHELL_R.x * Math.sqrt(Math.max(0, q)) ** 0.8;
   return { x, y: SHELL_C.y + v, z: SHELL_C.z + u };
 }
-const shellNormal = (p) =>
+const shellNormal = (p: Vec3) =>
   norm3(
     (p.x - SHELL_C.x) / SHELL_R.x ** 2,
     (p.y - SHELL_C.y) / SHELL_R.y ** 2,
@@ -366,9 +466,9 @@ const shellNormal = (p) =>
   );
 /** The spiral, in the shell's plane: the eye a little up and back. */
 export const SPIRAL = { cu: -6, cv: 6, r0: 2.6, b: 0.205, turns: 2.6 };
-const spiralR = (t) => SPIRAL.r0 * Math.exp(SPIRAL.b * t);
+const spiralR = (t: number) => SPIRAL.r0 * Math.exp(SPIRAL.b * t);
 /** The rim (in the plane) along a direction: where the spiral may grow to. */
-function rimR(a) {
+function rimR(a: number) {
   // ray from the spiral's eye to the ellipse u²/Rz² + v²/Ry² = 0.97²
   const c = Math.cos(a),
     s = Math.sin(a),
@@ -378,15 +478,15 @@ function rimR(a) {
     C = (SPIRAL.cu / SHELL_R.z) ** 2 + (SPIRAL.cv / SHELL_R.y) ** 2 - 1.0;
   return (-B + Math.sqrt(B * B - 4 * A * C)) / (2 * A);
 }
-const spiralUV = (t, out = 0) => {
+const spiralUV = (t: number, out = 0) => {
   // the spiral turns backwards over the top (a snail shell's coil)
   const a = -t + 0.6;
   const r = Math.min(spiralR(t) + out, rimR(a));
   return { u: SPIRAL.cu + Math.cos(a) * r, v: SPIRAL.cv + Math.sin(a) * r, a };
 };
 /** Shell silhouette in a view, local to the projected centre. */
-function shellOutline(V, o) {
-  const pts = [];
+function shellOutline(V: View, o: Pt) {
+  const pts: Pt[] = [];
   for (let i = 0; i < 28; i++)
     for (let j = 0; j <= 14; j++) {
       const th = (i / 28) * TAU,
@@ -407,13 +507,13 @@ export const SHELL_GLINTS = [0, 3, 5, 7];
  * heart's warm light shining through from inside. Phases add facets, colour
  * and glints; `dim` is the beaten, lightless shell.
  */
-export function paintShell(ctx, k) {
+export function paintShell(ctx: CanvasRenderingContext2D, k: ShellKey) {
   const v = k.v,
     ph = k.ph || 1,
     dim = !!k.dim;
   const V = makeView(VIEWS[v].yaw);
   const o = V.P(SHELL_C);
-  const L = (p) => {
+  const L = (p: Vec3): Vec3 => {
     const q = V.P(p);
     return { x: q.x - o.x, y: q.y - o.y, z: q.z };
   };
@@ -448,7 +548,14 @@ export function paintShell(ctx, k) {
   // the facets: chambers between one whorl and the next
   const step = SHELL_FACETS[ph] * DEG;
   const T1 = SPIRAL.turns * TAU;
-  const facets = [];
+  const facets: {
+    poly: Vec3[];
+    n: Vec3;
+    t: number;
+    sx: number;
+    z: number;
+    mid: Vec3;
+  }[] = [];
   for (const sx of [-1, 1]) {
     for (let t = 0.5; t < T1; t += step) {
       const t2 = Math.min(T1, t + step);
@@ -456,14 +563,14 @@ export function paintShell(ctx, k) {
       for (let s = 0; s < split; s++) {
         const f0 = s / split,
           f1 = (s + 1) / split;
-        const ring = (tt, f) => {
+        const ring = (tt: number, f: number) => {
           const inner = spiralUV(tt),
             outer = spiralUV(tt + TAU),
             u = lerp(inner.u, outer.u, f),
             vv = lerp(inner.v, outer.v, f);
           return shellSide(u, vv, sx);
         };
-        const poly = [];
+        const poly: Vec3[] = [];
         for (let i = 0; i <= 3; i++) poly.push(ring(lerp(t, t2, i / 3), f0));
         for (let i = 0; i <= 3; i++) poly.push(ring(lerp(t2, t, i / 3), f1));
         const mid = ring((t + t2) / 2, (f0 + f1) / 2);
@@ -525,7 +632,7 @@ export function paintShell(ctx, k) {
   }
   // the spiral's groove: the coil every view reads
   for (const sx of [-1, 1]) {
-    const pts = [];
+    const pts: Vec3[] = [];
     for (let t = 0.3; t <= T1 - 0.05; t += 0.08) {
       const q = spiralUV(t);
       const P3 = shellSide(q.u, q.v, sx);
@@ -597,7 +704,12 @@ export function paintShell(ctx, k) {
   ctx.stroke(out);
   ctx.restore();
 }
-function groove(ctx, pts, dim, rainbow) {
+function groove(
+  ctx: CanvasRenderingContext2D,
+  pts: Pt[],
+  dim: boolean,
+  rainbow: number,
+) {
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   smoothOpen(ctx, pts);
@@ -616,7 +728,7 @@ function groove(ctx, pts, dim, rainbow) {
 }
 
 // ════════════════════════ the heart, the shield ════════════════════════
-function heartPath(s) {
+function heartPath(s: number) {
   const p = new Path2D();
   p.moveTo(0, s * 0.95);
   p.bezierCurveTo(-s * 0.35, s * 0.62, -s * 1.05, s * 0.2, -s * 1.0, -s * 0.3);
@@ -627,7 +739,7 @@ function heartPath(s) {
   return p;
 }
 /** The crystal heart in the spiral's eye: dim behind its shield, or blazing open. */
-export function paintHeart(ctx, k) {
+export function paintHeart(ctx: CanvasRenderingContext2D, k: HeartKey) {
   const open = !!k.open,
     s = 12;
   const p = heartPath(s);
@@ -666,7 +778,7 @@ export function paintHeart(ctx, k) {
   ctx.fill();
 }
 /** The shield over the heart while the light has not reached it: a crystal lens. */
-export function paintShield(ctx) {
+export function paintShield(ctx: CanvasRenderingContext2D) {
   const R = 19;
   const pts = Array.from({ length: 6 }, (_, i) => {
     const a = (i * TAU) / 6 + Math.PI / 6;
@@ -704,7 +816,7 @@ export function paintShield(ctx) {
 
 // ════════════════════════ the head ════════════════════════
 /** The round head (no face), lit from the top left. */
-export function paintHead(ctx, k) {
+export function paintHead(ctx: CanvasRenderingContext2D, k: HeadKey) {
   const dim = !!k.dim,
     back = k.v >= 3;
   const R = dim ? R_SKIN_DIM : R_SKIN;
@@ -753,7 +865,7 @@ export function paintHead(ctx, k) {
 }
 /** An antenna: a soft stalk up from its root (origin) ending in a crystal bead. */
 export const ANT_L = 34;
-export function paintAntenna(ctx, k) {
+export function paintAntenna(ctx: CanvasRenderingContext2D, k: DimKey) {
   const dim = !!k.dim;
   const g = ctx.createLinearGradient(-4, 0, 4, 0);
   g.addColorStop(0, dim ? "#a39dbb" : "#efe6fb");
@@ -790,20 +902,27 @@ export function paintAntenna(ctx, k) {
 }
 
 // ════════════════════════ the face ════════════════════════
-export const EXPRS = ["idle", "glare", "wide", "hurt", "dizzy", "closed"];
-export const MOUTHS = ["smile", "smirk", "open", "o", "wavy", "flat"];
+export const EXPRS = [
+  "idle",
+  "glare",
+  "wide",
+  "hurt",
+  "dizzy",
+  "closed",
+] as const;
+export const MOUTHS = ["smile", "smirk", "open", "o", "wavy", "flat"] as const;
 /** Head-local screen heights: the eye line and the mouth (the same in every view). */
 export const EYE_LINE = 6;
 export const MOUTH_Y = 23;
 const EYE_AZ = 25 * DEG;
 /** The head's half-width at a height (its outline, head-local). */
-export const headHalf = (y) => Math.sqrt(Math.max(0, HR * HR - y * y));
+export const headHalf = (y: number) => Math.sqrt(Math.max(0, HR * HR - y * y));
 /**
  * Where each eye sits in a face view (head-local screen px), and its own
  * drawing: front (two alike), ¾ (a near eye and a narrower far one tucked
  * inside the far edge) or profile (one eye, fully inside the outline).
  */
-export function eyeLayout(v) {
+export function eyeLayout(v: number): PrismellEye[] {
   const f = HEAD_YAW[v],
     R = headHalf(EYE_LINE);
   if (v === 0)
@@ -845,11 +964,11 @@ export function eyeLayout(v) {
   ];
 }
 /** The mouth: on the face's centre line at its height. */
-export function mouthLayout(v) {
+export function mouthLayout(v: number): Pt {
   return { x: headHalf(MOUTH_Y) * Math.sin(HEAD_YAW[v]), y: MOUTH_Y };
 }
 /** The eye's opening: curved lids, never a ruled line. */
-function eyeOpening(e) {
+function eyeOpening(e: PrismellEye) {
   const { x, y, hw, hh } = e;
   const p = new Path2D();
   if (e.kind === "side") {
@@ -902,7 +1021,7 @@ function eyeOpening(e) {
  * left → right, head-local). Returns null when the lid is fully open.
  * `inner` is the side towards the face's middle (+1 right of the eye).
  */
-function lidCurve(e, expr) {
+function lidCurve(e: PrismellEye, expr: PrismellExpr): Pt[] | null {
   const { x, y, hw, hh } = e;
   const inner = e.kind === "side" ? 1 : -e.side; // towards the centre line
   if (expr === "idle") {
@@ -927,7 +1046,11 @@ function lidCurve(e, expr) {
   return null;
 }
 const IRIS = { r: 7.4, pupil: 3.6 };
-export function paintEye(ctx, e, expr) {
+export function paintEye(
+  ctx: CanvasRenderingContext2D,
+  e: PrismellEye,
+  expr: PrismellExpr,
+) {
   const { x, y, hw, hh } = e;
   if (expr === "closed" || expr === "hurt") {
     // closed: a happy curve (∩); hurt: squeezed tight, a curved chevron
@@ -967,8 +1090,8 @@ export function paintEye(ctx, e, expr) {
   const open = eyeOpening(e);
   // a lowered lid: everything above its curve is simply not drawn
   const lid = lidCurve(e, expr);
-  let below = null,
-    lidPath = null;
+  let below: Path2D | null = null,
+    lidPath: Path2D | null = null;
   if (lid) {
     const cx = lid[1].x * 2 - (lid[0].x + lid[2].x) / 2,
       cy = lid[1].y * 2 - (lid[0].y + lid[2].y) / 2;
@@ -1056,7 +1179,7 @@ export function paintEye(ctx, e, expr) {
     ctx.restore();
     // the rest of the outline: only below the lid
     ctx.save();
-    ctx.clip(below);
+    ctx.clip(below as Path2D);
     ctx.lineWidth = 1.5;
     ctx.strokeStyle = "rgba(42,27,77,0.8)";
     ctx.stroke(open);
@@ -1092,7 +1215,7 @@ export function paintEye(ctx, e, expr) {
   }
 }
 /** Both eyes of a face view with their blush, head-local. */
-export function paintEyes(ctx, k) {
+export function paintEyes(ctx: CanvasRenderingContext2D, k: EyesKey) {
   const list = eyeLayout(k.v);
   // blush first, clipped to the head
   ctx.save();
@@ -1117,7 +1240,7 @@ export function paintEyes(ctx, k) {
   for (const e of list) paintEye(ctx, e, k.expr);
 }
 /** The mouth: small and on the centre line. */
-export function paintMouth(ctx, k) {
+export function paintMouth(ctx: CanvasRenderingContext2D, k: MouthKey) {
   const v = k.v,
     m = k.m,
     { x, y } = mouthLayout(v);
@@ -1192,7 +1315,7 @@ export function paintMouth(ctx, k) {
 }
 
 // ════════════════════════ small pieces ════════════════════════
-export function paintGlow(ctx, k) {
+export function paintGlow(ctx: CanvasRenderingContext2D, k: GlowKey) {
   const r = 32;
   const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
   for (const [o, c] of k.stops) g.addColorStop(o, c);
@@ -1201,7 +1324,7 @@ export function paintGlow(ctx, k) {
   ctx.arc(0, 0, r, 0, TAU);
   ctx.fill();
 }
-export function paintSparkle(ctx) {
+export function paintSparkle(ctx: CanvasRenderingContext2D) {
   const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 8);
   g.addColorStop(0, "rgba(255,255,255,0.9)");
   g.addColorStop(1, "rgba(255,255,255,0)");
@@ -1212,7 +1335,7 @@ export function paintSparkle(ctx) {
   sparkle(ctx, 0, 0, 14, "rgba(255,255,255,1)");
 }
 /** A long soft ray (the glare's spokes). */
-export function paintRay(ctx) {
+export function paintRay(ctx: CanvasRenderingContext2D) {
   const g = ctx.createLinearGradient(0, 0, 0, -60);
   g.addColorStop(0, "rgba(255,255,255,0.95)");
   g.addColorStop(1, "rgba(255,255,255,0)");
@@ -1224,7 +1347,7 @@ export function paintRay(ctx) {
   ctx.quadraticCurveTo(0, 4, -5, 0);
   ctx.fill();
 }
-export function paintStar(ctx) {
+export function paintStar(ctx: CanvasRenderingContext2D) {
   ctx.fillStyle = "#ffe58a";
   ctx.strokeStyle = "#a8742a";
   ctx.lineWidth = 1.2;
@@ -1331,7 +1454,7 @@ const QUAL = {
 };
 const PAD = 6;
 /** A piece's box from its own geometry (+ margin): the atlas holds no empty space. */
-function shellBox(v) {
+function shellBox(v: number): Box {
   const V = makeView(VIEWS[v].yaw),
     o = V.P(SHELL_C),
     h = shellOutline(V, o);
@@ -1342,7 +1465,7 @@ function shellBox(v) {
     Math.max(...h.map((p) => p.y)) + 5,
   ];
 }
-function bodyBox(v, part) {
+function bodyBox(v: number, part: BodyPart): Box {
   const b = bodySpheres(v, part);
   return [
     Math.min(...b.map((s) => s.x - s.r)) - 3,
@@ -1351,15 +1474,21 @@ function bodyBox(v, part) {
     Math.max(...b.map((s) => s.y + s.r)) + 3,
   ];
 }
-const HEAD_BOX = [-46, -46, 46, 46];
-const FACE_BOX = [-30, -14, 42, 26];
-const FACE_BOX_F = [-34, -14, 34, 26];
-const ANT_BOX = [-9, -ANT_L - 12, 9, 6];
+const HEAD_BOX: Box = [-46, -46, 46, 46];
+const FACE_BOX: Box = [-30, -14, 42, 26];
+const FACE_BOX_F: Box = [-34, -14, 34, 26];
+const ANT_BOX: Box = [-9, -ANT_L - 12, 9, 6];
 /** Every piece: its name, box (rig px), density and painter. */
 export function prismellPieceSpecs() {
-  const S = [];
-  const add = (name, box, q, draw, k = {}, opt = {}) =>
-    S.push({ name, box, q, draw, k, ...opt });
+  const S: PrismellPieceSpec[] = [];
+  const add = (
+    name: string,
+    box: Box,
+    q: number,
+    draw: PrismellPieceSpec["draw"],
+    k: PieceKey = {},
+    opt: PieceOpt = {},
+  ) => S.push({ name, box, q, draw, k, ...opt });
   for (let v = 0; v < 5; v++) {
     const BODY_BOX = bodyBox(v, "all"),
       SHELL_BOX = shellBox(v);
@@ -1483,7 +1612,7 @@ export function prismellPieceSpecs() {
   add("star", [-10, -10, 10, 10], 2, paintStar, {}, { outline: false });
   return S;
 }
-export const pieceCanvasSize = (box, q) => ({
+export const pieceCanvasSize = (box: Box, q: number) => ({
   w: Math.ceil((box[2] - box[0]) * q) + PAD * 2,
   h: Math.ceil((box[3] - box[1]) * q) + PAD * 2,
 });
@@ -1493,15 +1622,18 @@ const PAGE_W = 2048;
  * keeps a one-off paint of many soft paths off a software-emulated GPU
  * canvas, where it took seconds instead of a few hundred milliseconds.
  */
-const CPU = { willReadFrequently: true };
+const CPU: CanvasRenderingContext2DSettings = { willReadFrequently: true };
 /**
  * Only the named pieces, each painted on its own canvas at density q (the
  * briefing picture: a dozen pieces at its own small scale, never the whole
  * battle atlas). Returns a frame per piece, like the atlas's.
  */
-export function paintPrismellPieces(names, q) {
+export function paintPrismellPieces(names: Iterable<string>, q: number) {
   const want = new Set(names);
-  const out = {};
+  const out: Record<
+    string,
+    PrismellPieceFrame & { canvas: HTMLCanvasElement }
+  > = {};
   for (const s of prismellPieceSpecs()) {
     if (!want.has(s.name)) continue;
     const { w, h } = pieceCanvasSize(s.box, q);
@@ -1559,7 +1691,7 @@ export function buildPrismellAtlas() {
   const CW = 4,
     NC = PAGE_W / CW,
     sky = new Int32Array(NC);
-  const spots = new Map();
+  const spots = new Map<string, Pt>();
   let H = 0;
   for (const it of order) {
     const nc = Math.ceil((it.w + 1) / CW);
@@ -1585,10 +1717,10 @@ export function buildPrismellAtlas() {
   canvas.width = PAGE_W;
   canvas.height = Math.max(1, H);
   const page = canvas.getContext("2d", CPU);
-  const frames = {};
+  const frames: Record<string, PrismellPieceFrame> = {};
   for (const it of items) {
     const s = it.s,
-      at = spots.get(s.name);
+      at = spots.get(s.name) as Pt;
     const c = document.createElement("canvas");
     c.width = it.w;
     c.height = it.h;
