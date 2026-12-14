@@ -29,6 +29,14 @@ type G = Phaser.GameObjects.Graphics;
 const INK = 0x2a1a0e;
 const TAU = Math.PI * 2;
 
+type Pt = { x: number; y: number };
+/**
+ * Each shape's points on screen, written into one buffer per shape that
+ * every frame reuses: a token allocates nothing while it flies (Graphics
+ * copies the points into its own commands at once, so the buffer is free
+ * again by the next call).
+ */
+const buffers = new Map<[number, number][], Pt[]>();
 /** Points of a shape in its own frame (unit size), turned and scaled. */
 function place(
   pts: [number, number][],
@@ -37,13 +45,23 @@ function place(
   r: number,
   turn: number,
   flip = 1,
-) {
+): Pt[] {
+  let out = buffers.get(pts);
+  if (!out) buffers.set(pts, (out = pts.map(() => ({ x: 0, y: 0 }))));
   const c = Math.cos(turn),
     s = Math.sin(turn);
-  return pts.map(([u, v]) => {
-    const uu = u * flip;
-    return { x: x + (uu * c - v * s) * r, y: y + (uu * s + v * c) * r };
-  });
+  for (let i = 0; i < pts.length; i++) {
+    const u = pts[i][0] * flip,
+      v = pts[i][1];
+    out[i].x = x + (u * c - v * s) * r;
+    out[i].y = y + (u * s + v * c) * r;
+  }
+  return out;
+}
+/** A filled shape with its thin ink edge. */
+function fill(g: G, pts: Pt[], color: number, alpha: number, edge: number) {
+  g.fillStyle(color, alpha).fillPoints(pts, true);
+  g.lineStyle(edge, INK, 0.65 * alpha).strokePoints(pts, true);
 }
 const starPts = (n: number, inner: number): [number, number][] =>
   Array.from({ length: n * 2 }, (_, i) => {
@@ -117,10 +135,6 @@ export function drawToken(
   // Flat pieces tumble: their width follows the cosine of the turn.
   const flip = Math.max(0.25, Math.abs(Math.cos(turn * 1.3)));
   const edge = Math.max(0.8, r * 0.22);
-  const fill = (pts: { x: number; y: number }[]) => {
-    g.fillStyle(color, alpha).fillPoints(pts, true);
-    g.lineStyle(edge, INK, 0.65 * alpha).strokePoints(pts, true);
-  };
   switch (shape) {
     case "coin": {
       const w = r * flip;
@@ -140,23 +154,23 @@ export function drawToken(
       return;
     }
     case "petal":
-      fill(place(PETAL, x, y, r, turn, flip));
+      fill(g, place(PETAL, x, y, r, turn, flip), color, alpha, edge);
       return;
     case "blossom":
-      fill(place(BLOSSOM, x, y, r, turn));
+      fill(g, place(BLOSSOM, x, y, r, turn), color, alpha, edge);
       g.fillStyle(0xffe08a, alpha).fillCircle(x, y, r * 0.28);
       return;
     case "star":
-      fill(place(STAR, x, y, r, turn));
+      fill(g, place(STAR, x, y, r, turn), color, alpha, edge);
       return;
     case "ribbon":
-      fill(place(RIBBON, x, y, r, turn, flip));
+      fill(g, place(RIBBON, x, y, r, turn, flip), color, alpha, edge);
       return;
     case "paper":
-      fill(place(PAPER, x, y, r, turn, flip));
+      fill(g, place(PAPER, x, y, r, turn, flip), color, alpha, edge);
       return;
     case "picado":
-      fill(place(PICADO, x, y, r, turn, flip));
+      fill(g, place(PICADO, x, y, r, turn, flip), color, alpha, edge);
       return;
     case "glint":
       g.fillStyle(color, alpha).fillPoints(

@@ -5,8 +5,8 @@ import { legendTouchOf, type LegendTouch } from "../skins/legend-touch";
  * PROTOTYPE (docs/skins/legendary-fx-proposal): a Legendary's cast and hits
  * in a fight, through the effects engine as its collection's themed tokens
  * (skins/legend-touch.ts, fx-tokens.ts). Sized for a phone: pieces about
- * 10 world pixels across, in a short arc out of the caster over about
- * 300 ms. Low throws 3 on a cast and none on a hit; Reduce motion none.
+ * 10 world pixels across, in a short sideways arc out of the caster over
+ * about 300 ms, under its nameplate. Low throws 3 on a cast and none on a hit; Reduce motion none.
  */
 interface Wearer {
   character: string;
@@ -25,23 +25,29 @@ export function legendCast(
 ) {
   const touch = touchOf(caster);
   if (!caster || !touch || fx.reduced) return;
+  // Mostly sideways, toward the aim's side: the court's depth (screen y)
+  // is flattened, so a cast up the screen doesn't carry its pieces to the
+  // nameplates. Out about 60 px and up about 40 over the hand at most:
+  // within 1.5 fighter heights, under the caster's own nameplate.
+  const side = Math.cos(caster.angle) < 0 ? -1 : 1;
+  const angle = Math.atan2(Math.sin(caster.angle) * 0.3, side * 1);
   fx.burst({
-    x: caster.x + Math.cos(caster.angle) * 14,
-    y: caster.y + Math.sin(caster.angle) * 6,
-    z: 26,
+    x: caster.x + side * 12,
+    y: caster.y + Math.sin(caster.angle) * 4,
+    z: 22,
     count: fx.lavish ? 7 : 3,
     fixed: true,
     kind: "token",
     token: touch.cast,
     color: colorsOf(touch, skill),
-    angle: caster.angle,
-    spread: 0.7,
-    speed: [170, 270],
-    up: [90, 170],
-    life: [0.6, 0.8],
+    angle,
+    spread: 0.55,
+    speed: [120, 190],
+    up: [70, 120],
+    life: [0.55, 0.75],
     size: [4.5, 6],
     grav: 380,
-    drag: 2.6,
+    drag: 3,
     bounce: 0.2,
   });
 }
@@ -65,8 +71,8 @@ export function legendHit(
     kind: "token",
     token: touch.hit,
     color: colorsOf(touch, skill),
-    speed: [90, 170],
-    up: [120, 200],
+    speed: [80, 150],
+    up: [80, 140],
     life: [0.5, 0.7],
     size: [4, 5.5],
     grav: 420,

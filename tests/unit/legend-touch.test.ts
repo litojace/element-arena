@@ -10,7 +10,10 @@ import {
   legendTouchOf,
 } from "../../apps/client/src/skins/legend-touch";
 import { legendCast, legendHit } from "../../apps/client/src/battle/legend-fx";
-import { drawToken, type TokenShape } from "../../apps/client/src/battle/fx-tokens";
+import {
+  drawToken,
+  type TokenShape,
+} from "../../apps/client/src/battle/fx-tokens";
 
 /**
  * PROTOTYPE (docs/skins/legendary-fx-proposal): a Legendary's cast and hit
@@ -163,5 +166,31 @@ describe("Legendary touch (prototype)", () => {
           );
           expect(finite(commands), `${skin} ${facing}`).toBe(true);
         }
+  });
+});
+
+describe("Legendary ultimate motif and cast arc (prototype)", () => {
+  it("swells an ultimate's motif to 1.5× for at most 250 ms, back to its size by 650 ms", async () => {
+    const { ultBoost } =
+      await import("../../apps/client/src/skins/epic-signature-fx");
+    const at = (ms: number) => ultBoost(ms);
+    expect(Math.max(...[0, 40, 80, 119].map(at))).toBeLessThanOrEqual(1.5);
+    for (const ms of [120, 200, 249]) expect(at(ms)).toBe(1.5);
+    expect(at(400)).toBeLessThan(1.5);
+    expect(at(650)).toBeCloseTo(1, 5);
+    expect(at(1200)).toBeCloseTo(1, 5);
+  });
+
+  it("keeps the cast's arc near the caster and under its nameplate", () => {
+    const { fx, burst } = fxStub(true);
+    for (const angle of [0, Math.PI / 2, Math.PI, -Math.PI / 2, -0.7])
+      legendCast(fx, { ...wearer("voltkit-sky-pirates"), angle }, 1);
+    for (const [o] of burst.mock.calls) {
+      // Ground reach with drag: speed / drag. Height: z + up² / (2 grav).
+      expect(o.speed[1] / o.drag).toBeLessThanOrEqual(70);
+      expect(o.z + o.up[1] ** 2 / (2 * o.grav)).toBeLessThanOrEqual(45);
+      // Mostly sideways: within ~40° of across the screen.
+      expect(Math.abs(Math.sin(o.angle))).toBeLessThan(0.5);
+    }
   });
 });

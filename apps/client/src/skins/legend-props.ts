@@ -29,24 +29,32 @@ interface PropFrame {
 const flicker = (t: number) =>
   0.5 + 0.3 * Math.sin(t / 53) + 0.2 * Math.sin(t / 31 + 1.7);
 
+/** The lantern's hub in the costume's art (legend-details-vietlegend.ts
+ * poleSpot, its star 4 above), by facing: worked out once, not per frame. */
+const LANTERN_SPOT = new Map<number, { x: number; y: number }>();
+function lanternSpot(side: number) {
+  let spot = LANTERN_SPOT.get(side);
+  if (!spot) {
+    const dir = side < 0 ? "left" : side > 0 ? "right" : "down";
+    const box = cutBox(fashionCut("voltkit", dir, "wayfarer"));
+    const C = 100 + side * 7 + (box.x0 + box.x1) / 2;
+    const s = side ? -side : 1;
+    spot = { x: C + s * (side ? 30 : 64), y: box.y0 - 50 };
+    LANTERN_SPOT.set(side, spot);
+  }
+  return spot;
+}
+
+/** The flame's four points, reused every frame. */
+const FLAME = [0, 1, 2, 3].map(() => ({ x: 0, y: 0 }));
+
 /** The Đèn Ông Sao's star lantern (legend-details-vietlegend.ts): its
  * candle flickers and throws a warm, wavering light through the paper. */
 function starLantern(f: PropFrame, g: G) {
-  const dir = f.side < 0 ? "left" : f.side > 0 ? "right" : "down";
-  const box = cutBox(fashionCut("voltkit", dir, "wayfarer"));
-  const bx = 100 + f.side * 7;
-  const C = bx + (box.x0 + box.x1) / 2,
-    T = box.y0;
-  const s = f.side ? -f.side : 1;
-  const x = C + s * (f.side ? 30 : 64),
-    cy = T - 50;
-  const c = f.on("body", x, cy);
-  const r = Math.hypot(
-    ...(() => {
-      const e = f.on("body", x + 20, cy);
-      return [e.x - c.x, e.y - c.y] as [number, number];
-    })(),
-  );
+  const { x, y: cy } = lanternSpot(f.side);
+  const c = f.on("body", x, cy),
+    e = f.on("body", x + 20, cy);
+  const r = Math.hypot(e.x - c.x, e.y - c.y);
   const k = flicker(f.t);
   // The light through the paper: a small warm core over the lantern's hub
   // (a wide disc read as a flat beige plate, behind the head as a shadow).
@@ -54,15 +62,15 @@ function starLantern(f: PropFrame, g: G) {
   // The flame: a tongue that stretches and leans as it flickers.
   const h = r * (0.32 + 0.14 * k),
     lean = Math.sin(f.t / 90) * r * 0.06;
-  g.fillStyle(0xfff3c4, 0.95).fillPoints(
-    [
-      { x: c.x + lean, y: c.y - h },
-      { x: c.x + r * 0.12, y: c.y - h * 0.2 },
-      { x: c.x, y: c.y + r * 0.1 },
-      { x: c.x - r * 0.12, y: c.y - h * 0.2 },
-    ],
-    true,
-  );
+  FLAME[0].x = c.x + lean;
+  FLAME[0].y = c.y - h;
+  FLAME[1].x = c.x + r * 0.12;
+  FLAME[1].y = c.y - h * 0.2;
+  FLAME[2].x = c.x;
+  FLAME[2].y = c.y + r * 0.1;
+  FLAME[3].x = c.x - r * 0.12;
+  FLAME[3].y = c.y - h * 0.2;
+  g.fillStyle(0xfff3c4, 0.95).fillPoints(FLAME, true);
 }
 
 const PROPS: Record<string, (f: PropFrame, g: G, under: G) => void> = {

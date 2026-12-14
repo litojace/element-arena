@@ -3054,6 +3054,19 @@ const FLOURISH_MS = 1900;
 /** PROTOTYPE: how long after an ultimate goes off its motif comes out (the
  * ultimate moment's flash is 180–220 ms; a caster's own burst a little more). */
 const ULT_MOTIF_DELAY_MS = 350;
+/** PROTOTYPE: fighters whose motif out now was summoned by an ultimate. */
+const ULT_SUMMONED = new WeakSet<object>();
+/**
+ * PROTOTYPE: an ultimate's motif swells to 1.5× (its peak held to 250 ms)
+ * so it reads at battle size, then eases back to its size by 650 ms. Only
+ * with the ambient budget (not on Low), like every flourish.
+ */
+export function ultBoost(ms: number) {
+  if (ms < 120) return Math.min(1.5, 0.6 + 0.9 * easeOutBack(ms / 120));
+  if (ms < 250) return 1.5;
+  const k = Math.min(1, (ms - 250) / 400);
+  return 1.5 - 0.5 * (1 - (1 - k) * (1 - k));
+}
 /** When each fighter's motif was last summoned (ultimate, landing, win). */
 const FLOURISHES = new WeakMap<object, number>();
 const isPirate = (skin: string) => skin.endsWith("-sky-pirates");
@@ -3439,8 +3452,13 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
   // of their own there).
   // PROTOTYPE (docs/skins/legendary-fx-proposal): on an ultimate the motif
   // comes out once the ultimate's own flash has passed, so it is seen.
-  if (ctx.ultimate) FLOURISHES.set(ctx.g, ctx.now + ULT_MOTIF_DELAY_MS);
-  else if (!pirate && !vn && !us && !sunCourt && !heritage && (ctx.greeting || ctx.celebrating)) FLOURISHES.set(ctx.g, ctx.now);
+  if (ctx.ultimate) {
+    FLOURISHES.set(ctx.g, ctx.now + ULT_MOTIF_DELAY_MS);
+    ULT_SUMMONED.add(ctx.g);
+  } else if (ctx.greeting || ctx.celebrating) {
+    ULT_SUMMONED.delete(ctx.g);
+    if (!pirate && !vn && !us && !sunCourt && !heritage) FLOURISHES.set(ctx.g, ctx.now);
+  }
   if (heritage && (ctx.greeting || ctx.celebrating)) {
     // A heritage set's own landing or victory, drawn over the next frames.
     let m = HERITAGE_MOMENTS.get(ctx.g);
@@ -3573,7 +3591,12 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
   if (since >= 0 && since < FLOURISH_MS) {
     const k = since / FLOURISH_MS;
     const a = Math.min(1, k / 0.1, (1 - k) / 0.2);
-    frame.boost = k < 0.16 ? 0.6 + 0.4 * easeOutBack(k / 0.16) : 1 - 0.15 * Math.max(0, (k - 0.8) / 0.2);
+    frame.boost =
+      ULT_SUMMONED.has(ctx.g) && ctx.ambient
+        ? ultBoost(since) * (1 - 0.15 * Math.max(0, (k - 0.8) / 0.2))
+        : k < 0.16
+          ? 0.6 + 0.4 * easeOutBack(k / 0.16)
+          : 1 - 0.15 * Math.max(0, (k - 0.8) / 0.2);
     frame.g = faded(ctx.g, a);
     frame.under = faded(ctx.under, a);
     sig.draw(frame);
