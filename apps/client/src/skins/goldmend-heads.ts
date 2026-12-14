@@ -348,7 +348,10 @@ const goldVisor: HeadDesign = (h) => {
   return { flame: art };
 };
 
-/** Sunbara's yuzu, re-made glazed in gold: a porcelain leaf, a mended crack, rays of its light. */
+/**
+ * Sunbara's yuzu, re-made glazed in gold: a porcelain leaf, a mended crack,
+ * rays of its light; from Stage II a gold sunburst round it.
+ */
 const gildedYuzu: HeadDesign = (h) => {
   const { k, light, hot } = h;
   const b = boxOf(h.own);
@@ -364,9 +367,27 @@ const gildedYuzu: HeadDesign = (h) => {
   // A straight mend down the fruit with one short branch (a zigzag read as a
   // "?" at battle size: lead's review of pass 3).
   const crack = `M${x - 5} ${y - 6}L${x + 4} ${y + 6}M${x} ${y}L${x + 5} ${y - 2}`;
+  // From Stage II a sunburst of gold points between its rays: the host's
+  // yuzu a little sun over its head.
+  const burst =
+    h.stage >= 2
+      ? Array.from({ length: 8 }, (_, i) => {
+          const t = ((i + 0.5) / 8) * Math.PI * 2,
+            n = 0.16;
+          const at = (rr: number, dt: number) =>
+            `${r1(x + Math.cos(t + dt) * rr)} ${r1(y + Math.sin(t + dt) * rr)}`;
+          return k.path(
+            `M${at(r + 1, -n)}L${at(r + 10, 0)}L${at(r + 1, n)}Z`,
+            GLAZE.gilt,
+            k.ink,
+            0.7,
+          );
+        }).join("")
+      : "";
   return {
     flame: crest(
-      k.lume("pulse", k.line(rays, light, 1.6), 0, light) +
+      burst +
+        k.lume("pulse", k.line(rays, light, 1.6), 0, light) +
         k.circle(x, y, r, "#f6d77a", k.ink, 1) +
         k.circle(x - 3, y - 3.5, 2.6, "#fff6d8", "none", 0) +
         k.line(crack, GLAZE.white, 1.6) +

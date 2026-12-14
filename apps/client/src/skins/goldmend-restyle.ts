@@ -54,6 +54,7 @@ export type RestyleKind =
   | "lantern-tips"
   | "gild-crest"
   | "tail-bell"
+  | "votive-cup"
   | "lily-stems"
   | "folded-wing-arms";
 
@@ -372,6 +373,40 @@ const tailBell: Restyle = (layer, c) => {
 };
 
 /**
+ * Pyranda's burning tail tip as a votive candle (the shy one's brave little
+ * light): from Stage II its flame stands in a gold cup, the same in every
+ * view; at III the flame pulses.
+ */
+const votiveCup: Restyle = (layer, c) =>
+  restyleMarks(layer, "tip", (m) => {
+    const e = m.ellipse;
+    if (!e) return m.svg;
+    const r = e.rx / 1.6,
+      { cx: x, cy: y } = e;
+    const top = y + r * 0.35,
+      w = r * 0.95;
+    const cup =
+      path(
+        `M${P(x - w, top)}Q${P(x - w * 0.95, top + r * 1.05)} ${P(x, top + r * 1.1)}Q${P(x + w * 0.95, top + r * 1.05)} ${P(x + w, top)}Z`,
+        GLAZE.gilt,
+        INK,
+        1,
+      ) +
+      path(`M${P(x - w, top)}H${r1(x + w)}`, "none", GLAZE.giltDark, 1.2) +
+      path(
+        `M${P(x - w * 0.45, top + r * 1.1)}H${r1(x + w * 0.45)}V${r1(top + r * 1.45)}H${r1(x - w * 0.45)}Z`,
+        GLAZE.gilt,
+        INK,
+        0.9,
+      );
+    const flame =
+      c.stage >= 3
+        ? `<g class="lume" data-lume="pulse" data-i="1" data-color="${c.light}">${m.svg}</g>`
+        : m.svg;
+    return flame + tag("votive-cup", cup);
+  });
+
+/**
  * Lumoth's antenna tips as two little lanterns (the porch-light seraph): a
  * gold cap and base round a glass lit with the element's light, where each
  * bulb was, the same in every view. The light pulses at III.
@@ -468,6 +503,7 @@ export const RESTYLES: Record<RestyleKind, Restyle> = {
   "lantern-tips": lanternTips,
   "gild-crest": gildCrest,
   "tail-bell": tailBell,
+  "votive-cup": votiveCup,
   "lily-stems": lilyStems,
   "folded-wing-arms": foldedWingArms,
 };

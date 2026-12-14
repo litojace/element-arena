@@ -711,9 +711,12 @@ export function creatureLayers(
     const shard = (a: number, r: number, s: number) => {
       const cx = 100 + Math.cos(a) * r,
         cy = 115 + Math.sin(a) * r * 0.62;
-      return path(
-        `M${+cx.toFixed(1)} ${+(cy - s).toFixed(1)}L${+(cx + s * 0.55).toFixed(1)} ${+cy.toFixed(1)}L${+cx.toFixed(1)} ${+(cy + s).toFixed(1)}L${+(cx - s * 0.55).toFixed(1)} ${+cy.toFixed(1)}Z`,
-        jewel,
+      return mark(
+        path(
+          `M${+cx.toFixed(1)} ${+(cy - s).toFixed(1)}L${+(cx + s * 0.55).toFixed(1)} ${+cy.toFixed(1)}L${+cx.toFixed(1)} ${+(cy + s).toFixed(1)}L${+(cx - s * 0.55).toFixed(1)} ${+cy.toFixed(1)}Z`,
+          jewel,
+        ),
+        "lobe",
       );
     };
     layers.wings = `<ellipse cx="100" cy="115" rx="74" ry="46" fill="none" stroke="${p.glow}" stroke-width="1.4" stroke-dasharray="3 7" opacity=".45"/>${shard(-2.6, 74, 9)}${shard(-0.5, 74, 7)}${shard(0.9, 74, 8)}${shard(2.4, 74, 6)}`;
@@ -833,7 +836,7 @@ export function creatureLayers(
     layers.armR = `${path("M126 124Q144 134 146 154L132 152Q130 140 120 132Z", body)}${e(140, 154, 6, 5, p.light)}`;
     layers.scarf = `${path("M64 112Q100 128 136 112L132 124Q100 138 68 124Z", p.dark)}${path("M96 122Q92 132 100 136Q94 130 100 124Z", p.glow)}`;
     // Lantern on a crook, hanging from its tip; the rig swings this layer.
-    layers.tail = `${tailPath("M126 150Q150 148 156 120Q160 98 172 92Q180 92 180 100", "none", ` stroke="${p.dark}" stroke-width="4" stroke-linecap="round"`)}${line(`M${tailX(180)} 100V106`, p.dark, 2)}<circle cx="${tailX(180)}" cy="118" r="17" fill="${shine}" stroke="none"/><g data-held="1">${path(`M${tailX(173)} 108H${tailX(187)}L${tailX(185)} 128H${tailX(175)}Z`, p.accent)}${e(tailX(180), 118, 4.5, 7, p.glow)}${e(tailX(180), 120, 2, 3.5, "#ffffff")}${line(`M${tailX(172)} 107H${tailX(188)}M${tailX(174)} 129H${tailX(186)}`, p.dark, 3)}</g>`;
+    layers.tail = `${mark(tailPath("M126 150Q150 148 156 120Q160 98 172 92Q180 92 180 100", "none", ` stroke="${p.dark}" stroke-width="4" stroke-linecap="round"`), "seam")}${line(`M${tailX(180)} 100V106`, p.dark, 2)}<circle cx="${tailX(180)}" cy="118" r="17" fill="${shine}" stroke="none"/><g data-held="1">${path(`M${tailX(173)} 108H${tailX(187)}L${tailX(185)} 128H${tailX(175)}Z`, p.accent)}${e(tailX(180), 118, 4.5, 7, p.glow)}${e(tailX(180), 120, 2, 3.5, "#ffffff")}${line(`M${tailX(172)} 107H${tailX(188)}M${tailX(174)} 129H${tailX(186)}`, p.dark, 3)}</g>`;
   }
   if (id === "coilemur") {
     // Ring-tailed lemur: pointed ears, a white face mask with dark eye patches,
@@ -889,7 +892,7 @@ export function creatureLayers(
     layers.armR = `<g data-held="1">${path("M134 132Q134 120 143 118Q152 120 152 130Q150 138 143 138Q136 138 134 132Z", "#8a4a22")}${e(143, 121, 7, 3, "#c98a52")}${flameTip(143, 110, 6)}</g>${hand(133, dark)}`;
     layers.legL = paw(80, 160, 14, dark);
     layers.legR = paw(120, 160, 14, dark);
-    layers.tail = `${path("M122 152Q160 160 172 132Q180 108 164 92Q156 86 150 94Q162 104 158 120Q152 140 120 140Z", body)}${line("M150 140Q160 136 168 128M158 118Q166 114 174 114", marks.mark, 6, 0.35)}${flameTip(157, 88, 10)}`;
+    layers.tail = `${path("M122 152Q160 160 172 132Q180 108 164 92Q156 86 150 94Q162 104 158 120Q152 140 120 140Z", body)}${line("M150 140Q160 136 168 128M158 118Q166 114 174 114", marks.mark, 6, 0.35)}${mark(flameTip(157, 88, 10), "tip")}`;
     layers.scarf = `${line("M72 120L128 158", "#6b3a1e", 6)}${[0.3, 0.55, 0.8]
       .map((t) => {
         const x = 72 + 56 * t,

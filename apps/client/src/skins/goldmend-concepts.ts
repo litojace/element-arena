@@ -87,9 +87,17 @@ export const GOLDMEND_CONCEPTS: Partial<Record<CharacterId, GoldmendConcept>> =
     // The clinging cherub: its gold-ringed tail with a little bell at the
     // tip, its rings lit at III.
     coilemur: { restyle: { tail: ["tail-bell"] } },
-    // Not redesigned yet (second batch): Auralynx keeps its ring of feathers
-    // from the first proposal until then.
-    auralynx: { swap: { wings: ["feather-ring"] } },
+    // The meditating saint: its own ring of orbiting crystal shards, each
+    // set in gold, a mandorla of crystal round it (no feathers).
+    auralynx: { restyle: { wings: ["gild-lobes"] } },
+    // The night watch: its porcelain lantern (goldmend-held.ts) hung on
+    // a cord mended in gold. (Its collar is the Goldmend cuirass's: the
+    // costume replaces the scarf layer.)
+    duskveil: { restyle: { tail: ["gild-seams"] } },
+    // The votive: its burning tail tip a candle flame in a gold cup.
+    pyranda: { restyle: { tail: ["votive-cup"] } },
+    // The host: its yuzu a little sun from Stage II (goldmend-heads.ts);
+    // its towel is the cuirass's collar (the costume replaces the scarf).
   };
 
 /** A champion's concept for a part in a view. */

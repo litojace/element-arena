@@ -407,10 +407,13 @@ export function creatureProfile(
   const crook = (rear: boolean) => {
     const root = rear ? 123 : 123;
     return (
-      line(
-        `M${root} 150Q146 145 151 123Q158 96 174 94Q182 94 181 104`,
-        p.dark,
-        4,
+      mark(
+        line(
+          `M${root} 150Q146 145 151 123Q158 96 174 94Q182 94 181 104`,
+          p.dark,
+          4,
+        ),
+        "seam",
       ) +
       line("M181 102v8", p.dark, 2) +
       e(
@@ -785,11 +788,14 @@ export function creatureProfile(
       `<ellipse cx="100" cy="115" rx="74" ry="46" fill="none" stroke="${p.glow}" stroke-width="1.4" stroke-dasharray="3 7" opacity=".45"/>` +
       [-2.6, -0.5, 0.9, 2.4]
         .map((a, i) =>
-          star(
-            100 + Math.cos(a) * 74,
-            115 + Math.sin(a) * 46,
-            7 + (i % 2),
-            jewel,
+          mark(
+            star(
+              100 + Math.cos(a) * 74,
+              115 + Math.sin(a) * 46,
+              7 + (i % 2),
+              jewel,
+            ),
+            "lobe",
           ),
         )
         .join("");
@@ -1317,7 +1323,7 @@ export function creatureProfile(
           6,
           0.35,
         ) +
-        flameTip(x(157), 86, 10)
+        mark(flameTip(x(157), 86, 10), "tip")
       );
     };
     profiles.legL = tint(profiles.legL, dark);
