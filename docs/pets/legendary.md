@@ -33,13 +33,15 @@ Layered by depth in each view (CLAUDE.md, "Designing skins"): Sky
 Paladin's far wing is behind its head three-quarters on, and from behind
 its wings and plume are behind its quills, only their tips past them.
 
-### Still to build
+### Part 3
 
-| Legendary | Its own piece, and what moves |
-| --- | --- |
-| Ancient Grove | its vine cape gains a moss-and-mushroom hood; the cape's leaves ripple |
-| Inferno Mane | its flame mane flickers on its own layer; embers lift off its tips |
-| Dragonling | its horns (its own, unlike Void Howler's crescents) and small dragon wings on its back that beat |
+| Skin | Piece | What moves | Built |
+| --- | --- | --- | --- |
+| Ancient Grove | `moss-crown`: a mossy mound at its sprout's foot with two tiny red-capped mushrooms and a fern curl, beside its own vine cape | the mushrooms wobble | yes |
+| Inferno Mane | `flame-crest`: three white-hot flame tongues rising from a small gold circlet on its crown, over its own flame mane; behind its quills from behind | the flames flicker | yes |
+| Dragonling | `dragon-wings`: small dragon wings on its back, beside its own horns (unlike Void Howler's crescents): behind it from the front with their tips past it, over its back from behind, near wing in front and far wing behind in profile | the wings beat, faster on the move | yes |
+
+What carries each piece is data (`LEGEND_CARRIER` in `pets/pet-rig.ts`): Abyssal Emperor's lures ride its head, Dragonling's wings its body though its horns are on its head.
 
 Then the Plaza draws a Legendary's trail, and each gets one idle move of
 its own.
@@ -52,4 +54,4 @@ layer, moved by the rig, and Sky Paladin's wings sit by depth.
 `tests/unit/pet-shell-mount.test.ts`: the turret and its pole stand on the
 centre scute in every view.
 
-Pictures: [Moon Tide, Abyssal Emperor and Sunflower Sovereign in five views](legendary/views-part2.webp); [Spring Festival, Sky Paladin and Golden Fortress in five views](legendary/views-2x.webp); [the three helmed Quillpups (Sky Paladin, Little Knight, Frost Knight)](legendary/helms.webp): under a helm a Quillpup's spiky hairline is hidden (pet-bodies.ts `quillCap`), so the helm meets its fur with a smooth edge.
+Pictures: [Ancient Grove, Inferno Mane and Dragonling in five views](legendary/views-part3.webp); [Moon Tide, Abyssal Emperor and Sunflower Sovereign in five views](legendary/views-part2.webp); [Spring Festival, Sky Paladin and Golden Fortress in five views](legendary/views-2x.webp); [the three helmed Quillpups (Sky Paladin, Little Knight, Frost Knight)](legendary/helms.webp): under a helm a Quillpup's spiky hairline is hidden (pet-bodies.ts `quillCap`), so the helm meets its fur with a smooth edge.

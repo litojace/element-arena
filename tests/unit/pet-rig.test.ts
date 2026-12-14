@@ -986,7 +986,7 @@ describe("a Mythical's ornament", () => {
   });
 
   it("leaves a pet without one still", () => {
-    const a = new PetAnimator(skin("pet-quillpup-inferno"), 1);
+    const a = new PetAnimator(skin("pet-quillpup-classic"), 1);
     a.reset(false, "front");
     frame(a, 1.2);
     expect(a.pose.accTop.r).toBe(0);

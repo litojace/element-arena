@@ -41,8 +41,10 @@ import {
   BLOSSOM_PIN,
   LURE_BAND,
   STAFF_TOP,
+  MOSS,
   SUNFLOWER,
   TURRET_POLE_TOP,
+  WING_ROOT,
 } from "./legend";
 import { VOID_MOON } from "./mythic/void-mane";
 import { SHELL_CROWN } from "./pet-bodies";
@@ -381,7 +383,10 @@ export type TopMove =
   | "flag"
   | "rock"
   | "lure"
-  | "sunturn";
+  | "sunturn"
+  | "wobble"
+  | "flicker"
+  | "beat";
 const TOP_BY_FORM: Partial<Record<PetMythicForm, TopMove>> = {
   "aurora-veil": "bloom",
   "reef-crest": "fan",
@@ -395,11 +400,19 @@ const TOP_BY_LEGEND: Record<PetLegendPiece, TopMove> = {
   "moon-staff": "rock",
   "lure-crown": "lure",
   "sunflower-crown": "sunturn",
+  "moss-crown": "wobble",
+  "flame-crest": "flicker",
+  "dragon-wings": "beat",
 };
-/** Legendary pieces worn on the head (the rest ride what their skin wears, or the body). */
-const LEGEND_ON_HEAD: ReadonlySet<PetLegendPiece> = new Set<PetLegendPiece>([
-  "lure-crown",
-]);
+/**
+ * What carries a Legendary piece, where it isn't what its skin wears: a
+ * crown on the head, wings on the back (the rest ride what their skin
+ * wears, or the body).
+ */
+const LEGEND_CARRIER: Partial<Record<PetLegendPiece, "head" | "body">> = {
+  "lure-crown": "head",
+  "dragon-wings": "body",
+};
 const TOP_BY_ACC: Partial<Record<PetAccessory, TopMove>> = {
   "comet-crown": "comet",
   "nebula-crown": "twinkle",
@@ -409,6 +422,13 @@ function crownPivots(dy: number) {
   return Object.fromEntries(
     Object.entries(SHELL_CROWN).map(([v, { x, y }]) => [v, [x, y + dy]]),
   ) as Record<PetView, [number, number]>;
+}
+function legendCarrier(
+  skin: PetSkin,
+  base: Skeleton,
+): "head" | "body" | undefined {
+  const want = skin.legend && LEGEND_CARRIER[skin.legend.piece];
+  return want && base[want] ? want : undefined;
 }
 const TOP_PIVOT: Record<
   TopMove,
@@ -452,6 +472,17 @@ const TOP_PIVOT: Record<
   ) as Record<PetView, [number, number]>,
   // Sunflower Sovereign's flower's middle (legend/sunflower-crown.ts).
   sunturn: SUNFLOWER,
+  // Ancient Grove's mossy mound (legend/moss-crown.ts).
+  wobble: MOSS,
+  // Inferno Mane's flames' foot on its crown (legend/flame-crest.ts).
+  flicker: Object.fromEntries(
+    PET_VIEWS.map((v) => {
+      const h = petHead("quillpup", v);
+      return [v, [h.x, h.y + 2]];
+    }),
+  ) as Record<PetView, [number, number]>,
+  // Dragonling's wings' roots on its back (legend/dragon-wings.ts).
+  beat: WING_ROOT,
 };
 export function topMoveOf(skin: PetSkin): TopMove | undefined {
   return (
@@ -521,10 +552,7 @@ export function skeletonFor(skin: PetSkin, view: PetView = "front"): Skeleton {
     accTop: {
       pivot: topPivot(skin, view, accPivot),
       // A Legendary piece worn on the head rides it, whatever it wears.
-      parent:
-        skin.legend && LEGEND_ON_HEAD.has(skin.legend.piece) && base.head
-          ? "head"
-          : carrier,
+      parent: legendCarrier(skin, base) ?? carrier,
     },
   };
 }
@@ -1531,6 +1559,19 @@ export class PetAnimator {
       P.accTop.sx = 1 - 0.14 * (0.5 + 0.5 * Math.sin(t * 0.7));
       P.accTop.sy = 1 + Math.sin(t * 2.2) * 0.03;
       P.accTop.r = Math.sin(t * 0.9) * 0.05;
+    } else if (top === "wobble") {
+      // Ancient Grove's mushrooms wobble in their moss.
+      P.accTop.r = Math.sin(t * 2.6) * 0.08;
+      P.accTop.sy = 1 + Math.sin(t * 3.1) * 0.03;
+    } else if (top === "flicker") {
+      // Inferno Mane's crest of flames flickers.
+      P.accTop.sy = 1 + 0.1 * Math.sin(t * 11) + 0.05 * Math.sin(t * 17);
+      P.accTop.sx = 1 - 0.04 * Math.sin(t * 13);
+      P.accTop.r = Math.sin(t * 5) * 0.04;
+    } else if (top === "beat") {
+      // Dragonling's wings beat, faster on the move.
+      const k = moving ? 0.3 : 0.18;
+      P.accTop.sx = 1 - k * (0.5 + 0.5 * Math.sin(t * (moving ? 12 : 6)));
     }
 
     // ---- a Mythical's signature move, over what it wears ----

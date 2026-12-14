@@ -276,7 +276,10 @@ export type PetLegendPiece =
   | "fortress-turret"
   | "moon-staff"
   | "lure-crown"
-  | "sunflower-crown";
+  | "sunflower-crown"
+  | "moss-crown"
+  | "flame-crest"
+  | "dragon-wings";
 /** A Mythical's own body parts (pets/pet-mythic-forms.ts draws them). */
 export type PetMythicForm =
   | "comet-tail"
@@ -588,21 +591,24 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
         ),
         motif: "firefly",
       },
-      L(
-        "Ancient Grove",
-        "grove",
-        "A thousand years old and still sprouting. Wears the forest.",
-        {
-          body: "#3f8f4f",
-          body2: "#a7d86b",
-          belly: "#e9f5c8",
-          accent: "#1f5e33",
-          trim: "#e6c35a",
-        },
-        "vine-cape",
-        "leaves",
-        "#c8f06b",
-      ),
+      {
+        ...L(
+          "Ancient Grove",
+          "grove",
+          "A thousand years old and still sprouting. Wears the forest.",
+          {
+            body: "#3f8f4f",
+            body2: "#a7d86b",
+            belly: "#e9f5c8",
+            accent: "#1f5e33",
+            trim: "#e6c35a",
+          },
+          "vine-cape",
+          "leaves",
+          "#c8f06b",
+        ),
+        legend: { piece: "moss-crown" },
+      },
       {
         ...L(
           "Spring Festival",
@@ -868,37 +874,43 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
         "headphones",
         "notes",
       ),
-      L(
-        "Inferno Mane",
-        "inferno",
-        "A mane of living fire. Mind the quills.",
-        {
-          body: "#d9480f",
-          body2: "#ffb703",
-          belly: "#ffe8cc",
-          accent: "#7a1e05",
-          trim: "#ffd166",
-        },
-        "flame-mane",
-        "embers",
-        "#ff8c42",
-        "hop",
-      ),
-      L(
-        "Dragonling",
-        "dragonling",
-        "Probably a dragon. Definitely a good pup.",
-        {
-          body: "#2a9d8f",
-          body2: "#8ad37f",
-          belly: "#fff3c4",
-          accent: "#1d5e57",
-          trim: "#f4a261",
-        },
-        "dragon-horns",
-        "embers",
-        "#6ee7b7",
-      ),
+      {
+        ...L(
+          "Inferno Mane",
+          "inferno",
+          "A mane of living fire. Mind the quills.",
+          {
+            body: "#d9480f",
+            body2: "#ffb703",
+            belly: "#ffe8cc",
+            accent: "#7a1e05",
+            trim: "#ffd166",
+          },
+          "flame-mane",
+          "embers",
+          "#ff8c42",
+          "hop",
+        ),
+        legend: { piece: "flame-crest" },
+      },
+      {
+        ...L(
+          "Dragonling",
+          "dragonling",
+          "Probably a dragon. Definitely a good pup.",
+          {
+            body: "#2a9d8f",
+            body2: "#8ad37f",
+            belly: "#fff3c4",
+            accent: "#1d5e57",
+            trim: "#f4a261",
+          },
+          "dragon-horns",
+          "embers",
+          "#6ee7b7",
+        ),
+        legend: { piece: "dragon-wings" },
+      },
       {
         ...L(
           "Sky Paladin",

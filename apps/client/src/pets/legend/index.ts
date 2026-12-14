@@ -11,7 +11,10 @@ import type { PetView } from "../pet-art";
 import type { FormPaint, FormPieces } from "../mythic/kit";
 import { blossomPin } from "./blossom-pin";
 import { fortressTurret } from "./fortress-turret";
+import { dragonWings } from "./dragon-wings";
+import { flameCrest } from "./flame-crest";
 import { lureCrown } from "./lure-crown";
+import { mossCrown } from "./moss-crown";
 import { moonStaff } from "./moon-staff";
 import { sunflowerCrown } from "./sunflower-crown";
 import { wingedHelm, type HeadAnchor } from "./winged-helm";
@@ -19,11 +22,15 @@ import { wingedHelm, type HeadAnchor } from "./winged-helm";
 import { SHELL_CROWN } from "../pet-bodies";
 import { BLOSSOM_PIN } from "./blossom-pin";
 import { STAFF_TOP } from "./moon-staff";
+import { MOSS } from "./moss-crown";
+import { WING_ROOT } from "./dragon-wings";
 import { SUNFLOWER } from "./sunflower-crown";
 export { BLOSSOM_PIN } from "./blossom-pin";
 export { TURRET_POLE_TOP } from "./fortress-turret";
 export { LURE_BAND } from "./lure-crown";
 export { STAFF_TOP } from "./moon-staff";
+export { MOSS } from "./moss-crown";
+export { WING_ROOT } from "./dragon-wings";
 export { SUNFLOWER } from "./sunflower-crown";
 
 const PIECES: Record<
@@ -36,6 +43,9 @@ const PIECES: Record<
   "moon-staff": (p, view) => moonStaff(p, view),
   "lure-crown": lureCrown,
   "sunflower-crown": (p, view) => sunflowerCrown(p, view),
+  "moss-crown": (p, view) => mossCrown(p, view),
+  "flame-crest": flameCrest,
+  "dragon-wings": (p, view) => dragonWings(p, view),
 };
 
 /** A box (drawing units). */
@@ -78,6 +88,16 @@ export function legendBox(
       return view === "back" || view === "back3q"
         ? null
         : { x0: h.x - 15, x1: h.x + 15, y0: h.y - 21, y1: h.y + 5 };
+    case "moss-crown": {
+      const [x, y] = MOSS[view];
+      return { x0: x - 19, x1: x + 20, y0: y - 19, y1: y + 5 };
+    }
+    case "flame-crest":
+      return { x0: h.x - 11, x1: h.x + 11, y0: h.y - 23, y1: h.y + 6 };
+    case "dragon-wings": {
+      const [x, y] = WING_ROOT[view];
+      return { x0: x - 38, x1: x + 38, y0: y - 27, y1: y + 4 };
+    }
     case "blossom-pin": {
       const { x, y, out } = BLOSSOM_PIN[view];
       const near = out > 0 ? x - 10 : x - 16,
