@@ -12,7 +12,7 @@ kinds, each drawn once for any skin that names it, in that skin's colours:
 | Field | What | Where it is drawn | Built |
 | --- | --- | --- | --- |
 | `form` | its own body parts, on the layer they grow from, so the rig moves them with that bone | `pets/pet-mythic-forms.ts`, merged by `petLayers` (`pets/pet-art.ts`) | step 2 |
-| `aura` | a shaped effect round it, behind it on the far side and in front on the near side | | step 4 |
+| `aura` | a shaped effect round it, behind it on the far side and in front on the near side | `pets/mythic-fx.ts` (what), drawn by `mythic-fx-canvas.ts` (Lobby, Plaza, Shop) and `mythic-fx-battle.ts` (fights) | step 4 |
 | `signature` | its own move, now and then when idle and on a tap | | step 5 |
 | `entrance` | how it arrives in the Lobby and on the Shop's stage | | step 6 |
 
@@ -86,6 +86,54 @@ turns in each view.
 `tests/unit/pet-rig.test.ts` checks that each moves and that a pet without
 one keeps the bone still.
 
+## Auras and head sprites
+
+Each frame `mythicSprites(skin, t, {view, moving}, out)` (`pets/mythic-fx.ts`,
+pure, no drawing) fills a reused list with a few small sprites in the art's
+units: at most `AURA_MAX` (3) for its aura and `HEAD_MAX` (5) off its
+ornament. Each sprite is on a layer: `back` (behind the pet), `front` or
+`top` (riding the ornament's bone, so it moves with the head piece). A
+Mythical draws these instead of the generic rising particles.
+
+| Skin | Aura | Off its ornament |
+| --- | --- | --- |
+| Comet King | a small comet orbits its head, behind it on the far side | streaks along its comet's tail, sparks shed off its end |
+| Aurora Bloom | a curtain of light behind it: thin rays in a light tint of its accent, fading upward in four steps, the hem waving | motes rise off its bloom; a glint runs up its middle ray |
+| Ancient Leviathan | three fish swim round its shell | bubbles rise off the reef as its fan sways |
+| World Seed | three glowing seeds round its canopy | glints run round its halo's near half |
+| Void Howler | `moonlight`: a glint runs round its crescent moon's lit rim, then rests (a shade sliding over the moon showed as a dark disc in the sky beside the crescent) | void motes drift off its moon |
+| Nebula Shell | two small worlds orbit its crown, behind it on the far side | its crown's star throws a glint now and then |
+
+From behind, a Shellkin's head (and so its head piece) is hidden by its
+shell: its head sprites and crown orbit hide with it.
+
+Where they draw:
+
+- **Lobby, Plaza and the Shop's stage:** `drawWithMythic` (`mythic-fx-canvas.ts`)
+  draws the back sprites, the pet's parts, then the front and top ones,
+  each in the matrix of the bone it rides. Under Reduce motion the Plaza
+  draws none.
+- **Fights:** `drawMythicInFight` (`mythic-fx-battle.ts`) draws through the
+  effects engine (`fx.g`, `fx.solid`; back sprites on `fx.floor`), only
+  where `fx.lavish` (High and Medium) and not under Reduce motion. Low
+  draws none, so older phones pay nothing.
+
+`tests/unit/mythic-fx.test.ts` checks the budget in every view, that no
+other rarity has any, that nothing is made a frame, that an orbit goes
+behind on its far side, that a Shellkin's head sprites hide from behind,
+and that Void Howler's moonlight stays on its moon's rim.
+
+Budget specs, each alone on the branch (cloud container): match-nothing-loads
+9 passed (no textures, reads, fetches or decodes in a fight, Comet King and
+Leviathan among the pets); battle-style-budget median 4, p90 16, max 45;
+match-flow-budget High fps 8.7, glow p50 0.54, particles p50 407, Low fps
+18.5, particles p50 105; effect-budget 4 passed.
+
+Pictures, 8 frames 0.3 s apart: [Lobby](mythic/aura/lobby.webp),
+[Plaza](mythic/aura/plaza.webp), [a fight](mythic/aura/battle.webp),
+[the Shop](mythic/aura/shop.webp) (`scripts/pets/places.spec.ts`,
+`places-strips.py`).
+
 ## Cost
 
 The parts are painted once with the rest of the pet; the rig moves the
@@ -113,6 +161,9 @@ within the noise of today's.
 - `scripts/pets/measure-grid.ts`: a skin over a 10-unit grid, to place parts.
 - `scripts/pets/rarity-sheet.ts`: every skin of some rarities, per species.
 - `scripts/pets/paint-time.ts`: paint time per skin.
+- `scripts/pets/places.spec.ts` (`--config scripts/pets/playwright.config.ts`,
+  `PETS_SKINS`, `PETS_OUT`) and `places-strips.py`: skins in the Lobby,
+  Plaza, a fight and the Shop, 8 frames each.
 
 Pictures: [before and after on the Shop's stage](mythic/before-after-stage.webp),
 [on a light floor](mythic/before-after-floor.webp); World Seed, Void Howler
