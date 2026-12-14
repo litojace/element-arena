@@ -1,14 +1,9 @@
 /**
- * Small building blocks for hand-made skill sounds (draft, see
- * docs/audio/skill-sfx-proposal/README.md). Each returns plain recipe layers
- * (sfx.ts), so a drafted sound plays through the game's own playRecipe with
- * no new engine code, and the unit test's playable() rules apply to it.
+ * Small building blocks for the champions' own skill sounds (index.ts).
+ * Each returns plain recipe layers (sfx.ts), so every sound plays through
+ * playRecipe like any effect, within its limits (8 layers, 1.6 s).
  */
-import type {
-  NoiseLayer,
-  SfxLayer,
-  ToneLayer,
-} from "../../apps/client/src/sfx";
+import type { NoiseLayer, SfxLayer, ToneLayer } from "../sfx";
 
 type ToneOptions = Partial<
   Omit<ToneLayer, "tone" | "from" | "to" | "length" | "level">

@@ -1,0 +1,27 @@
+/**
+ * Every champion's own cast sounds (docs/music.md, "Skill sounds"): one
+ * synthesized recipe per skill, by ability id, written for what the skill
+ * does and who casts it. sfx-recipes.ts plays these first; a skill without
+ * one (a new champion) falls back to its element and kind's sound.
+ */
+import type { CharacterId } from "@arena/shared";
+import type { SfxRecipe } from "../sfx";
+import { GLACELLE } from "./glacelle";
+import { PYRANDA } from "./pyranda";
+import { VOLTKIT } from "./voltkit";
+
+/** One champion's sounds: its basic, three skills and ultimate, by ability id. */
+export type SkillSheet = Record<string, SfxRecipe>;
+
+/** Each champion's sheet. A champion missing here sounds by the shared recipe. */
+export const SKILL_SHEETS: Partial<Record<CharacterId, SkillSheet>> = {
+  voltkit: VOLTKIT,
+  pyranda: PYRANDA,
+  glacelle: GLACELLE,
+};
+
+/** Every skill's own sound, by ability id. */
+export const SKILL_SOUNDS: Readonly<Record<string, SfxRecipe>> = Object.assign(
+  {},
+  ...Object.values(SKILL_SHEETS),
+);
