@@ -10,6 +10,7 @@
  * or the shell).
  */
 import { outlined, PET_LINE_MAX } from "../art-outline";
+import { mythicFormPieces, withFormPieces } from "./pet-mythic-forms";
 import {
   PETS,
   PET_SKIN_BY_ID,
@@ -2190,6 +2191,10 @@ export function petLayers(
     if (i === collarAt) layers.push(["accFront", front!]);
   });
   if (front && collarAt < 0) layers.push(["accFront", front]);
+  // A Mythical's own parts (pet-mythic-forms.ts), on the layers they grow from.
+  const formed = skin.mythic
+    ? withFormPieces(layers, mythicFormPieces(skin.mythic.form, p, view))
+    : layers;
   const body2 = c.body2 ?? dark(c.body, 0.16);
   const defs = `<defs>
 <linearGradient id="${id("body")}" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="${light(c.body, 0.28)}"/><stop offset=".5" stop-color="${c.body}"/><stop offset="1" stop-color="${body2}"/></linearGradient>
@@ -2206,7 +2211,7 @@ ${bodyDefs(c, id)}
   const drop = PET_STAND_DROP[skin.species];
   return {
     defs,
-    layers: layers.map(([name, svg]) => {
+    layers: formed.map(([name, svg]) => {
       // Lines at the weight the game draws them (art-outline.ts).
       const lined = outlined(svg, PET_LINE_MAX);
       return [

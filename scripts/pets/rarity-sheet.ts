@@ -56,7 +56,9 @@ for (const species of PET_SPECIES_IDS) {
           s.shimmer ? "shimmer" : "",
         ]
           .filter(Boolean)
-          .join(" · ")}</i></div>${VIEWS.map((v) => cell(s, v, n++)).join("")}</div>`,
+          .join(
+            " · ",
+          )}</i></div>${VIEWS.map((v) => cell(s, v, n++)).join("")}</div>`,
     )
     .join("");
   await page.setContent(`<!doctype html><html><head><style>

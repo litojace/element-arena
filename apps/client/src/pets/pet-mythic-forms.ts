@@ -1,0 +1,607 @@
+/**
+ * A Mythical pet's own body parts (proposal, docs/pets/mythic-proposal):
+ * not an accessory worn over the classic body but parts of it, drawn on the
+ * layer that carries them so the rig moves them with the bone they grow
+ * from (pets/pet-rig.ts). Each form is drawn once for any skin that names
+ * it (PetSkin.mythic.form), in that skin's colours, in every view:
+ *
+ * - comet-tail (Quillpup): its tail is a comet, a ball of starlight
+ *   streaming three flames back; starlight on its quills' tips.
+ * - aurora-veil (Sproutling): two curtains of aurora fall from its bloom,
+ *   behind it from the front and in profile, over its back from behind;
+ *   three rays of light rise behind the bloom.
+ * - reef-crest (Shellkin): a reef of branching coral grows on its shell.
+ *
+ * Lines are drawn at the usual widths (2 for an outline): petLayers thins
+ * them with the rest of the pet (art-outline.ts).
+ */
+import type {
+  PetColors,
+  PetMythicForm,
+} from "../../../../packages/shared/src/pets";
+import { mix, type PetLayerName, type PetView } from "./pet-art";
+
+/** What a form adds to one layer: under or over what is there, or instead. */
+export interface FormPiece {
+  under?: string;
+  over?: string;
+  replace?: string;
+}
+export type FormPieces = Partial<Record<PetLayerName, FormPiece>>;
+
+interface FormPaint {
+  id: (name: string) => string;
+  c: PetColors;
+  line: string;
+}
+
+const light = (c: string, t: number) => mix(c, "#ffffff", t);
+const f = (n: number) => +n.toFixed(2);
+type Pt = [number, number];
+
+/** A four-point star (a glint). */
+function star4(x: number, y: number, r: number, fill: string, op = 1) {
+  const k = r * 0.28;
+  return `<path d="M${x} ${f(y - r)} L ${f(x + k)} ${f(y - k)} L ${f(x + r)} ${y} L ${f(x + k)} ${f(y + k)} L ${x} ${f(y + r)} L ${f(x - k)} ${f(y + k)} L ${f(x - r)} ${y} L ${f(x - k)} ${f(y - k)} Z" fill="${fill}" opacity="${op}"/>`;
+}
+
+/* ------------------------------------------------------------ comet tail */
+
+/** Where its tail grows and where the comet streams to, by view (facing left in profile). */
+const COMET: Record<PetView, { root: Pt; tip: Pt; w: number }> = {
+  front: { root: [60, 81], tip: [80, 60], w: 4.2 },
+  front3q: { root: [67, 80], tip: [92, 62], w: 4.6 },
+  side: { root: [66, 79], tip: [95, 60], w: 5 },
+  back3q: { root: [56, 81], tip: [80, 62], w: 5 },
+  back: { root: [50, 82], tip: [70, 62], w: 5 },
+};
+/** Glints on the quills' tips, by view. */
+const QUILL_STARS: Record<PetView, Pt[]> = {
+  front: [
+    [27, 42],
+    [73, 42],
+    [23, 56],
+    [77, 56],
+  ],
+  front3q: [
+    [72, 36],
+    [80, 47],
+    [77, 59],
+    [28, 46],
+  ],
+  side: [
+    [70, 33],
+    [82, 44],
+    [80, 57],
+    [60, 30],
+  ],
+  back3q: [
+    [36, 42],
+    [52, 38],
+    [68, 44],
+    [44, 56],
+    [62, 58],
+  ],
+  back: [
+    [34, 46],
+    [50, 40],
+    [66, 46],
+    [42, 57],
+    [58, 57],
+  ],
+};
+
+function cometTail(p: FormPaint, view: PetView): FormPieces {
+  const { root, tip, w } = COMET[view];
+  const { c, line, id } = p;
+  const dx = tip[0] - root[0],
+    dy = tip[1] - root[1];
+  const len = Math.hypot(dx, dy);
+  const nx = -dy / len,
+    ny = dx / len;
+  // A flame from the root to a point beside the tip, `side` across.
+  const flame = (side: number, reach: number, width: number, fill: string) => {
+    const tx = root[0] + dx * reach + nx * side * len * 0.18,
+      ty = root[1] + dy * reach + ny * side * len * 0.18;
+    const mx = root[0] + dx * reach * 0.45,
+      my = root[1] + dy * reach * 0.45;
+    return `<path d="M${f(root[0] + nx * width)} ${f(root[1] + ny * width)} Q ${f(mx + nx * width * 1.3)} ${f(my + ny * width * 1.3)} ${f(tx)} ${f(ty)} Q ${f(mx - nx * width * 1.3)} ${f(my - ny * width * 1.3)} ${f(root[0] - nx * width)} ${f(root[1] - ny * width)} Z" fill="${fill}"/>`;
+  };
+  const grad = (name: string, a: string, b: string) =>
+    `<linearGradient id="${id(name)}" gradientUnits="userSpaceOnUse" x1="${root[0]}" y1="${root[1]}" x2="${tip[0]}" y2="${tip[1]}"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}" stop-opacity=".85"/><stop offset="1" stop-color="${b}" stop-opacity="0"/></linearGradient>`;
+  const outer = c.body2 ?? c.accent;
+  const defs =
+    `<defs>` +
+    grad("cometOuter", light(c.accent, 0.2), outer) +
+    grad("cometMid", light(c.accent, 0.6), c.accent) +
+    grad("cometCore", "#ffffff", light(c.trim, 0.3)) +
+    `<radialGradient id="${id("cometBall")}" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="${light(c.trim, 0.45)}"/><stop offset="1" stop-color="${c.accent}"/></radialGradient>` +
+    `</defs>`;
+  // Three tongues fanning from the ball, each edged in the line colour
+  // that fades with the light (no hard outline round a comet's end).
+  const edge = `url(#${id("cometEdge")})`;
+  const tongue = (side: number, reach: number, width: number, fill: string) =>
+    flame(side, reach, width, fill).replace(
+      "/>",
+      ` stroke="${edge}" stroke-width="1.6" stroke-linejoin="round"/>`,
+    );
+  const tail =
+    defs.replace(
+      "</defs>",
+      `<linearGradient id="${id("cometEdge")}" gradientUnits="userSpaceOnUse" x1="${root[0]}" y1="${root[1]}" x2="${tip[0]}" y2="${tip[1]}"><stop offset="0" stop-color="${line}"/><stop offset=".6" stop-color="${line}" stop-opacity=".6"/><stop offset="1" stop-color="${line}" stop-opacity="0"/></linearGradient></defs>`,
+    ) +
+    tongue(-0.5, 0.82, w * 0.8, `url(#${id("cometOuter")})`) +
+    tongue(0.5, 0.78, w * 0.8, `url(#${id("cometOuter")})`) +
+    tongue(0, 1.05, w, `url(#${id("cometOuter")})`) +
+    flame(-0.12, 0.85, w * 0.6, `url(#${id("cometMid")})`) +
+    flame(0, 0.62, w * 0.36, `url(#${id("cometCore")})`) +
+    `<circle cx="${root[0]}" cy="${root[1]}" r="${f(w * 1.05)}" fill="url(#${id("cometBall")})" stroke="${line}" stroke-width="2"/>` +
+    `<circle cx="${f(root[0] - w * 0.3)}" cy="${f(root[1] - w * 0.35)}" r="${f(w * 0.3)}" fill="#fff" opacity=".9"/>` +
+    star4(
+      f(root[0] + dx * 0.55 + nx * 4),
+      f(root[1] + dy * 0.55 + ny * 4),
+      1.6,
+      "#fff",
+      0.9,
+    ) +
+    star4(
+      f(root[0] + dx * 0.85 - nx * 3),
+      f(root[1] + dy * 0.85 - ny * 3),
+      1.2,
+      "#fff",
+      0.7,
+    );
+  const glints = QUILL_STARS[view]
+    .map(
+      ([x, y]) =>
+        `<circle cx="${x}" cy="${y}" r="3.6" fill="${light(c.accent, 0.4)}" opacity=".5"/>` +
+        star4(x, y, 3.2, "#ffffff"),
+    )
+    .join("");
+  return { tail: { replace: tail }, quills: { over: glints } };
+}
+
+/* ----------------------------------------------------------- aurora veil */
+
+/**
+ * A curtain of aurora: a band between two curves from `a` through `b` and
+ * `c` to `d`, `w0` wide at its root and `w1` at its foot, fading as it falls,
+ * with light streaks down it.
+ */
+function curtain(
+  p: FormPaint,
+  key: string,
+  pts: [Pt, Pt, Pt, Pt],
+  w0: number,
+  w1: number,
+  op: number,
+) {
+  const { c, id } = p;
+  const [a, b, cc, d] = pts;
+  // The band's two edges: the centre line moved across by half its width.
+  const across = (t: number) => {
+    const w = w0 + (w1 - w0) * t;
+    return w / 2;
+  };
+  const at = (t: number): Pt => {
+    const u = 1 - t;
+    return [
+      u ** 3 * a[0] +
+        3 * u * u * t * b[0] +
+        3 * u * t * t * cc[0] +
+        t ** 3 * d[0],
+      u ** 3 * a[1] +
+        3 * u * u * t * b[1] +
+        3 * u * t * t * cc[1] +
+        t ** 3 * d[1],
+    ];
+  };
+  const N = 10;
+  const left: Pt[] = [],
+    right: Pt[] = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const [x0, y0] = at(Math.max(0, t - 0.01)),
+      [x1, y1] = at(Math.min(1, t + 0.01));
+    const len = Math.hypot(x1 - x0, y1 - y0) || 1;
+    const nx = -(y1 - y0) / len,
+      ny = (x1 - x0) / len;
+    const [x, y] = at(t);
+    // A ripple along its edges: a curtain's folds.
+    const r = across(t) * (1 + 0.18 * Math.sin(t * 9));
+    left.push([x + nx * r, y + ny * r]);
+    right.push([x - nx * r, y - ny * r]);
+  }
+  const path =
+    `M${left.map(([x, y]) => `${f(x)} ${f(y)}`).join(" L ")} L ` +
+    right
+      .reverse()
+      .map(([x, y]) => `${f(x)} ${f(y)}`)
+      .join(" L ") +
+    " Z";
+  const g = id(`veil${key}`);
+  const top = light(c.accent, 0.25),
+    mid = c.body,
+    low = c.body2 ?? c.trim;
+  const streaks = [0.25, 0.5, 0.75]
+    .map((s) => {
+      const pts2: string[] = [];
+      for (let i = 0; i <= 8; i++) {
+        const t = (i / 8) * 0.85;
+        const lp = left[Math.round(t * N)]!,
+          rp = right[N - Math.round(t * N)]!;
+        pts2.push(
+          `${f(lp[0] + (rp[0] - lp[0]) * s)} ${f(lp[1] + (rp[1] - lp[1]) * s)}`,
+        );
+      }
+      return `<path d="M${pts2.join(" L ")}" fill="none" stroke="#ffffff" stroke-width=".7" stroke-linecap="round" opacity=".55"/>`;
+    })
+    .join("");
+  return (
+    `<defs><linearGradient id="${g}" gradientUnits="userSpaceOnUse" x1="${a[0]}" y1="${a[1]}" x2="${d[0]}" y2="${d[1]}"><stop offset="0" stop-color="${top}" stop-opacity=".95"/><stop offset=".45" stop-color="${mid}" stop-opacity=".8"/><stop offset=".8" stop-color="${low}" stop-opacity=".55"/><stop offset="1" stop-color="${light(c.trim, 0.2)}" stop-opacity="0"/></linearGradient>` +
+    `<linearGradient id="${g}e" gradientUnits="userSpaceOnUse" x1="${a[0]}" y1="${a[1]}" x2="${d[0]}" y2="${d[1]}"><stop offset="0" stop-color="${p.line}" stop-opacity=".7"/><stop offset=".7" stop-color="${mix(p.line, low, 0.4)}" stop-opacity=".35"/><stop offset="1" stop-color="${low}" stop-opacity="0"/></linearGradient></defs>` +
+    `<g opacity="${op}"><path d="${path}" fill="url(#${g})" stroke="url(#${g}e)" stroke-width="1.3" stroke-linejoin="round"/>${streaks}</g>`
+  );
+}
+
+/** Rays of light rising behind its bloom. */
+function rays(p: FormPaint, x: number, y: number, k = 1) {
+  const { c } = p;
+  return [-26, 0, 26]
+    .map((deg, i) => {
+      const h = i === 1 ? 26 : 20;
+      return `<g transform="translate(${x} ${y}) scale(${k} 1) rotate(${deg})"><path d="M-2.4 0 Q -1.6 ${-h * 0.6} 0 ${-h} Q 1.6 ${-h * 0.6} 2.4 0 Z" fill="${light(i === 1 ? c.accent : c.trim, 0.15)}" stroke="${p.line}" stroke-width="1.2" stroke-opacity=".5" opacity=".9"/><path d="M0 -2 L 0 ${f(-h * 0.85)}" stroke="#fff" stroke-width=".7" stroke-linecap="round" opacity=".8"/></g>`;
+    })
+    .join("");
+}
+
+function auroraVeil(p: FormPaint, view: PetView): FormPieces {
+  switch (view) {
+    case "front":
+      return {
+        accBack: {
+          under:
+            rays(p, 50, 26) +
+            curtain(
+              p,
+              "L",
+              [
+                [44, 36],
+                [26, 40],
+                [16, 60],
+                [13, 88],
+              ],
+              6,
+              15,
+              0.95,
+            ) +
+            curtain(
+              p,
+              "R",
+              [
+                [56, 36],
+                [74, 40],
+                [84, 60],
+                [87, 88],
+              ],
+              6,
+              15,
+              0.95,
+            ),
+        },
+      };
+    case "front3q":
+      return {
+        accBack: {
+          under:
+            rays(p, 50.5, 26, 0.8) +
+            curtain(
+              p,
+              "L",
+              [
+                [46, 36],
+                [32, 40],
+                [22, 60],
+                [20, 88],
+              ],
+              5,
+              12,
+              0.9,
+            ) +
+            curtain(
+              p,
+              "R",
+              [
+                [56, 36],
+                [76, 38],
+                [88, 58],
+                [92, 86],
+              ],
+              6,
+              15,
+              0.95,
+            ),
+        },
+      };
+    case "side":
+      return {
+        accBack: {
+          under:
+            rays(p, 51.5, 26) +
+            curtain(
+              p,
+              "F",
+              [
+                [54, 34],
+                [76, 34],
+                [90, 56],
+                [96, 82],
+              ],
+              6,
+              15,
+              0.8,
+            ) +
+            curtain(
+              p,
+              "N",
+              [
+                [52, 37],
+                [70, 42],
+                [80, 64],
+                [84, 90],
+              ],
+              6,
+              14,
+              0.95,
+            ),
+        },
+      };
+    case "back3q":
+    case "back": {
+      // From behind it falls over its back: nearer the camera than the body,
+      // under its arms and the bloom.
+      const k = view === "back3q" ? 0.8 : 1;
+      const x = view === "back3q" ? 50.5 : 50;
+      const sq = (svg: string) =>
+        k === 1
+          ? svg
+          : `<g transform="translate(${x} 0) scale(${k} 1) translate(${-x} 0)">${svg}</g>`;
+      return {
+        accBack: { under: sq(rays(p, x, 26)) },
+        body: {
+          over: sq(
+            curtain(
+              p,
+              "L",
+              [
+                [46, 38],
+                [34, 46],
+                [28, 66],
+                [26, 88],
+              ],
+              6,
+              13,
+              0.92,
+            ) +
+              curtain(
+                p,
+                "R",
+                [
+                  [54, 38],
+                  [66, 46],
+                  [72, 66],
+                  [74, 88],
+                ],
+                6,
+                13,
+                0.92,
+              ),
+          ),
+        },
+      };
+    }
+  }
+}
+
+/* ------------------------------------------------------------ reef crest */
+
+/** Corals on the shell by view: x, y (the shell's top there), height, colour index, lean. */
+const REEF: Record<PetView, [number, number, number, number, number][]> = {
+  front: [
+    [24, 50, 9, 2, -0.5],
+    [35, 40, 14, 0, -0.3],
+    [50, 36, 20, 1, 0],
+    [65, 40, 14, 2, 0.3],
+    [76, 50, 9, 0, 0.5],
+  ],
+  front3q: [
+    [30, 50, 9, 2, -0.5],
+    [43, 41, 13, 0, -0.3],
+    [58, 36, 20, 1, 0],
+    [72, 40, 14, 2, 0.3],
+    [84, 50, 9, 0, 0.5],
+  ],
+  side: [
+    [46, 48, 10, 2, -0.4],
+    [59, 41, 18, 1, -0.1],
+    [73, 42, 14, 0, 0.25],
+    [86, 50, 9, 2, 0.5],
+  ],
+  back3q: [
+    [28, 50, 9, 0, -0.5],
+    [42, 40, 14, 2, -0.3],
+    [57, 36, 20, 1, 0],
+    [71, 41, 13, 0, 0.3],
+    [83, 50, 9, 2, 0.5],
+  ],
+  back: [
+    [24, 50, 9, 0, -0.5],
+    [35, 40, 14, 2, -0.3],
+    [50, 36, 20, 1, 0],
+    [65, 40, 14, 0, 0.3],
+    [76, 50, 9, 2, 0.5],
+  ],
+};
+
+/** How wide the sea fan shows in each view (flat, it turns edge-on). */
+const FAN_TURN: Record<PetView, number> = {
+  front: 1,
+  front3q: 0.72,
+  side: 0.38,
+  back3q: 0.72,
+  back: 1,
+};
+
+/** A branching coral, `h` tall from its foot at (x, y), leaning. */
+function coral(
+  p: FormPaint,
+  x: number,
+  y: number,
+  h: number,
+  col: string,
+  lean: number,
+) {
+  const { line } = p;
+  const tipX = x + lean * h,
+    tipY = y - h;
+  const branch = (t: number, dir: 1 | -1, len: number) => {
+    const bx = x + (tipX - x) * t,
+      by = y + (tipY - y) * t;
+    const ex = bx + dir * len * 0.7 + lean * len * 0.3,
+      ey = by - len * 0.75;
+    return {
+      d: `M${f(bx)} ${f(by)} Q ${f(bx + dir * len * 0.6)} ${f(by - len * 0.1)} ${f(ex)} ${f(ey)}`,
+      end: [ex, ey] as Pt,
+    };
+  };
+  const trunk = {
+    d: `M${x} ${y} Q ${f(x + lean * h * 0.2)} ${f(y - h * 0.55)} ${f(tipX)} ${f(tipY)}`,
+    end: [tipX, tipY] as Pt,
+  };
+  const parts = [trunk, branch(0.35, -1, h * 0.45), branch(0.55, 1, h * 0.4)];
+  if (h > 12) parts.push(branch(0.75, -1, h * 0.28));
+  const w = h > 12 ? 3 : 2.4;
+  const lines = parts
+    .map(
+      (b) =>
+        `<path d="${b.d}" fill="none" stroke="${line}" stroke-width="${w + 2}" stroke-linecap="round"/>`,
+    )
+    .join("");
+  const fills = parts
+    .map(
+      (b) =>
+        `<path d="${b.d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>` +
+        `<circle cx="${f(b.end[0])}" cy="${f(b.end[1])}" r="${f(w * 0.75)}" fill="${light(col, 0.45)}"/>`,
+    )
+    .join("");
+  const shine = `<path d="${trunk.d}" fill="none" stroke="#fff" stroke-width=".7" stroke-linecap="round" opacity=".45" transform="translate(-.6 0)"/>`;
+  return lines + fills + shine;
+}
+
+/** A sea fan, `h` tall from its foot at (x, y): a lattice of veins. */
+function seaFan(p: FormPaint, x: number, y: number, h: number, col: string) {
+  const { line } = p;
+  const cy = y - h * 0.3,
+    r = h * 0.72;
+  const at = (deg: number, k = 1): Pt => [
+    x + Math.cos(deg * (Math.PI / 180)) * r * k * 1.1,
+    cy + Math.sin(deg * (Math.PI / 180)) * r * k,
+  ];
+  const a0 = at(-160),
+    a1 = at(-20);
+  // Its rim: scalloped, five lobes.
+  let rim = `M${x} ${y} L ${f(a0[0])} ${f(a0[1])}`;
+  for (let i = 1; i <= 5; i++) {
+    const m = at(-160 + 28 * (i - 0.5), 1.12),
+      e = at(-160 + 28 * i);
+    rim += ` Q ${f(m[0])} ${f(m[1])} ${f(e[0])} ${f(e[1])}`;
+  }
+  rim += ` L ${f(a1[0])} ${f(a1[1])} Z`;
+  const veins = [-145, -118, -90, -62, -35]
+    .map((d) => {
+      const e = at(d, 0.95);
+      return `M${x} ${f(y - 1)} L ${f(e[0])} ${f(e[1])}`;
+    })
+    .join(" ");
+  const arc = (k: number) => {
+    const s0 = at(-155, k),
+      s1 = at(-25, k);
+    return `M${f(s0[0])} ${f(s0[1])} A ${f(r * k * 1.1)} ${f(r * k)} 0 0 1 ${f(s1[0])} ${f(s1[1])}`;
+  };
+  return (
+    `<path d="${rim}" fill="${col}" stroke="${line}" stroke-width="2" stroke-linejoin="round"/>` +
+    `<path d="${veins} ${arc(0.45)} ${arc(0.75)}" fill="none" stroke="${light(col, 0.55)}" stroke-width=".8" stroke-linecap="round" opacity=".9"/>` +
+    `<path d="M${x} ${y} L ${x} ${f(y - 3)}" stroke="${line}" stroke-width="3" stroke-linecap="round"/>`
+  );
+}
+
+function reefCrest(p: FormPaint, view: PetView): FormPieces {
+  const { c } = p;
+  const cols = [mix(c.trim, "#ff4d8d", 0.55), c.trim, light(c.accent, 0.1)];
+  const reef = REEF[view]
+    .map(([x, y, h, k, lean]) =>
+      h >= 18
+        ? // A sea fan is flat, facing front and back: edge-on in profile.
+          `<g transform="translate(${x} 0) scale(${FAN_TURN[view]} 1) translate(${-x} 0)">${seaFan(p, x, y, h, cols[k]!)}</g>`
+        : coral(p, x, y, h, cols[k]!, lean),
+    )
+    .join("");
+  // Pearls set at the corals' feet.
+  const pearls = REEF[view]
+    .filter((_, i) => i % 2 === 1)
+    .map(
+      ([x, y]) =>
+        `<circle cx="${x + 2.4}" cy="${y + 1.4}" r="1.6" fill="#fff8e7" stroke="${p.line}" stroke-width=".8"/><circle cx="${x + 2}" cy="${y + 1}" r=".5" fill="#fff"/>`,
+    )
+    .join("");
+  return { body: { over: reef + pearls } };
+}
+
+/* ----------------------------------------------------------------- entry */
+
+const FORMS: Partial<
+  Record<PetMythicForm, (p: FormPaint, view: PetView) => FormPieces>
+> = {
+  "comet-tail": cometTail,
+  "aurora-veil": auroraVeil,
+  "reef-crest": reefCrest,
+};
+
+/** A form's pieces in a view (none for a form not drawn yet). */
+export function mythicFormPieces(
+  form: PetMythicForm,
+  p: FormPaint,
+  view: PetView,
+): FormPieces {
+  return FORMS[form]?.(p, view) ?? {};
+}
+
+/**
+ * Put a form's pieces on a pet's layers: on the layer they name, under,
+ * over or instead of it. A layer the pet doesn't have yet is added: behind
+ * everything if it goes under, in front of everything if it goes over.
+ */
+export function withFormPieces(
+  layers: [PetLayerName, string][],
+  pieces: FormPieces,
+): [PetLayerName, string][] {
+  const out = layers.map(([n, svg]) => {
+    const piece = pieces[n];
+    if (!piece) return [n, svg] as [PetLayerName, string];
+    const mid = piece.replace ?? svg;
+    return [n, (piece.under ?? "") + mid + (piece.over ?? "")] as [
+      PetLayerName,
+      string,
+    ];
+  });
+  for (const [n, piece] of Object.entries(pieces) as [
+    PetLayerName,
+    FormPiece,
+  ][]) {
+    if (layers.some(([m]) => m === n)) continue;
+    if (piece.under || piece.replace)
+      out.unshift([n, (piece.under ?? "") + (piece.replace ?? "")]);
+    if (piece.over) out.push([n, piece.over]);
+  }
+  return out;
+}
