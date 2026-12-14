@@ -56,9 +56,9 @@ const goggles: HeadDesign = ({ k, light, hot }) => {
   const y = top + (brow - top) * 0.55,
     h = 4.4;
   const lens = ([x, ly]: [number, number]) =>
-    k.circle(x, ly, 7.4, GLAZE.white, k.ink, 1) +
-    k.circle(x, ly, 6, "none", GLAZE.gilt, 2.2) +
-    k.lume("pulse", k.circle(x, ly, 4, light, "none", 0), 2, light) +
+    k.circle(x, ly, 9, GLAZE.white, k.ink, 1) +
+    k.circle(x, ly, 7.4, "none", GLAZE.gilt, 2.6) +
+    k.lume("pulse", k.circle(x, ly, 5, light, "none", 0), 2, light) +
     k.circle(x - 1.6, ly - 1.8, 1.3, hot, "none", 0);
   const lenses = k.back
     ? k.path(
@@ -69,7 +69,7 @@ const goggles: HeadDesign = ({ k, light, hot }) => {
       )
     : k.side
       ? lens(bandFront(k, y, h))
-      : lens(onWrapBand(k, y, h, -0.36)) + lens(onWrapBand(k, y, h, 0.36));
+      : lens(onWrapBand(k, y, h, -0.4)) + lens(onWrapBand(k, y, h, 0.4));
   return { flame: goldBand(k, y, h) + lenses };
 };
 
@@ -246,7 +246,7 @@ const starStitch: HeadDesign = ({ k, light }) => {
   const star = (sx: number, sy: number, r: number) =>
     k.path(k.star(sx, sy, r, 4, 0.4), GLAZE.gilt, GLAZE.giltDark, 0.5);
   const stars = k.back
-    ? star(k.C - 10, brow - 24, 3) + star(k.C + 9, brow - 8, 2.4)
+    ? star(k.C - 10, brow - 24, 4.6) + star(k.C + 9, brow - 8, 3.6)
     : star(x - 12 * (k.side || 1), y - 14, 3) +
       star(x + 14 * (k.side || 1), y - 4, 2.4);
   const clasp = k.back
