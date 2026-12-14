@@ -96,6 +96,18 @@ export const GOLDMEND_CONCEPTS: Partial<Record<CharacterId, GoldmendConcept>> =
     duskveil: { restyle: { tail: ["gild-seams"] } },
     // The votive: its burning tail tip a candle flame in a gold cup.
     pyranda: { restyle: { tail: ["votive-cup"] } },
+    // The moon herald: its gold mallet (goldmend-held.ts), a halo of
+    // crescents, its tall ears rimmed in gold.
+    astrabun: { restyle: { ears: ["gild-lobes"], earFar: ["gild-lobes"] } },
+    // The scribe: its tentacle tips dipped in gold ink.
+    shadopus: {
+      restyle: {
+        armL: ["gilt-tips"],
+        armR: ["gilt-tips"],
+        legL: ["gilt-tips"],
+        legR: ["gilt-tips"],
+      },
+    },
     // The host: its yuzu a little sun from Stage II (goldmend-heads.ts);
     // its towel is the cuirass's collar (the costume replaces the scarf).
   };

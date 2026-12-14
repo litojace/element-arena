@@ -55,6 +55,7 @@ export type RestyleKind =
   | "gild-crest"
   | "tail-bell"
   | "votive-cup"
+  | "gilt-tips"
   | "lily-stems"
   | "folded-wing-arms";
 
@@ -407,6 +408,25 @@ const votiveCup: Restyle = (layer, c) =>
   });
 
 /**
+ * Shadopus's tentacle tips dipped in gold ink (the scribe), from Stage II:
+ * each tip a gold bead with a bright point, in every view.
+ */
+const giltTips: Restyle = (layer) =>
+  restyleMarks(layer, "tip", (m) => {
+    const e = m.ellipse;
+    if (!e) return m.svg;
+    const { cx: x, cy: y, rx: r } = e;
+    return (
+      m.svg +
+      tag(
+        "gilt-tips",
+        `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}" fill="${GLAZE.gilt}" stroke="${INK}" stroke-width="1"/>` +
+          `<circle cx="${r1(x - r * 0.35)}" cy="${r1(y - r * 0.35)}" r="${r1(r * 0.3)}" fill="#fff6d8" stroke="none"/>`,
+      )
+    );
+  });
+
+/**
  * Lumoth's antenna tips as two little lanterns (the porch-light seraph): a
  * gold cap and base round a glass lit with the element's light, where each
  * bulb was, the same in every view. The light pulses at III.
@@ -504,6 +524,7 @@ export const RESTYLES: Record<RestyleKind, Restyle> = {
   "gild-crest": gildCrest,
   "tail-bell": tailBell,
   "votive-cup": votiveCup,
+  "gilt-tips": giltTips,
   "lily-stems": lilyStems,
   "folded-wing-arms": foldedWingArms,
 };

@@ -1188,7 +1188,7 @@ export function creatureProfile(
     return (
       line(d, p.dark, 15) +
       line(d, body, 11.5) +
-      e(x1, y1, 5.6, 5.6) +
+      mark(e(x1, y1, 5.6, 5.6), "tip") +
       [0.35, 0.6, 0.82]
         .map((t) =>
           e(
@@ -1699,11 +1699,14 @@ export function creatureProfile(
       // from behind.
       profiles.ears =
         '<g transform="matrix(-1 0 0 1 200 0)">' +
-        path("M78 64Q64 30 72 8Q84 4 88 30Q90 50 90 62Z") +
-        path(
-          "M110 62Q110 40 118 22Q124 12 134 14Q132 24 126 22Q124 34 124 64Z",
+        mark(path("M78 64Q64 30 72 8Q84 4 88 30Q90 50 90 62Z"), "lobe") +
+        mark(
+          path(
+            "M110 62Q110 40 118 22Q124 12 134 14Q132 24 126 22Q124 34 124 64Z",
+          ),
+          "lobe",
         ) +
-        path("M118 22Q128 6 146 8Q140 18 128 22Z") +
+        mark(path("M118 22Q128 6 146 8Q140 18 128 22Z"), "lobe") +
         "</g>";
       profiles.head = e(100, 88, 39, 33, face) + shine(76, 71, 22);
       profiles.armR = `<g data-held="1">${mallet(140)}</g>` + profiles.armR;
@@ -1713,7 +1716,7 @@ export function creatureProfile(
         e(96, 148, 5, 4, "#ffffff", ' stroke="none" opacity=".9"');
     } else {
       profiles.ears =
-        path("M102 62Q98 30 110 8Q122 6 120 32Q118 50 112 64Z") +
+        mark(path("M102 62Q98 30 110 8Q122 6 120 32Q118 50 112 64Z"), "lobe") +
         path(
           "M106 56Q104 34 112 16Q117 18 115 34Q113 48 110 58Z",
           inner,
@@ -1721,9 +1724,11 @@ export function creatureProfile(
         ) +
         // Its left ear folds at the tip: the near ear facing left, the far
         // one facing right.
-        (leftNear ? path("M114 12Q126 2 142 6Q136 16 120 18Z") : "");
+        (leftNear
+          ? mark(path("M114 12Q126 2 142 6Q136 16 120 18Z"), "lobe")
+          : "");
       profiles.earFar =
-        path("M86 60Q78 30 84 10Q94 6 96 30Q98 46 96 62Z") +
+        mark(path("M86 60Q78 30 84 10Q94 6 96 30Q98 46 96 62Z"), "lobe") +
         path(
           "M88 54Q83 34 87 16Q92 18 92 32Q93 44 92 54Z",
           inner,

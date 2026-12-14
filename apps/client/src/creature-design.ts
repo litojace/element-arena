@@ -610,7 +610,7 @@ export function creatureLayers(
       (1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * x1,
       (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t * t * y1,
     ];
-    return `${line(d, p.dark, 15)}${line(d, body, 11.5)}<circle cx="${x1}" cy="${y1}" r="5.6" fill="${body}"/>${[
+    return `${line(d, p.dark, 15)}${line(d, body, 11.5)}${mark(`<circle cx="${x1}" cy="${y1}" r="5.6" fill="${body}"/>`, "tip")}${[
       0.35, 0.6, 0.82,
     ]
       .map((t) => {
@@ -998,7 +998,7 @@ export function creatureLayers(
   if (id === "astrabun") {
     // Moon rabbit: tall ears (one folded at the tip), a crescent-moon mark,
     // star pupils, a cotton tail and a wooden mochi mallet with a gold band.
-    layers.ears = `${path("M78 64Q64 30 72 8Q84 4 88 30Q90 50 90 62Z", body)}${path("M80 58Q72 34 76 16Q82 16 84 34Q86 48 86 58Z", "#ffc6e3", ' stroke="none"')}${path("M110 62Q110 40 118 22Q124 12 134 14Q132 24 126 22Q124 34 124 64Z", body)}${path("M114 58Q114 42 120 28L122 58Z", "#ffc6e3", ' stroke="none"')}${path("M118 22Q128 6 146 8Q140 18 128 22Z", body)}`;
+    layers.ears = `${mark(path("M78 64Q64 30 72 8Q84 4 88 30Q90 50 90 62Z", body), "lobe")}${path("M80 58Q72 34 76 16Q82 16 84 34Q86 48 86 58Z", "#ffc6e3", ' stroke="none"')}${mark(path("M110 62Q110 40 118 22Q124 12 134 14Q132 24 126 22Q124 34 124 64Z", body), "lobe")}${path("M114 58Q114 42 120 28L122 58Z", "#ffc6e3", ' stroke="none"')}${mark(path("M118 22Q128 6 146 8Q140 18 128 22Z", body), "lobe")}`;
     layers.head = `${e(100, 88, 39, 33, face)}${highlight(72, 72, 22)}${path("M97 103Q100 100 103 103Q100 106 97 103Z", "#ff8fb8", ' stroke="none"')}${stroke("M100 105V107.6M100 107.6Q97.5 110.5 95.5 109.5M100 107.6Q102.5 110.5 104.5 109.5")}${path("M98.3 108.2H101.7V111.4H98.3Z", "#ffffff", ` stroke="${p.dark}" stroke-width=".9"`)}${line("M100 108.2V111.4", p.dark, 0.8)}`;
     layers.flame = `${path("M104 58Q94 62 95 72Q96 80 106 82Q98 76 99 70Q100 62 104 58Z", `url(#${prefix}-moon)`)}${sparkle(112, 62, 3, p.glow)}`;
     layers.eyes = frontEyes(p.accent, 9, 11);
