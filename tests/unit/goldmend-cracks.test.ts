@@ -47,7 +47,14 @@ describe("Goldmend cracks", () => {
         stage,
       );
       const total = [...share.values()].reduce((a, b) => a + b, 0);
-      expect(total, `${id} ${stage}`).toBe(CRACKS_AT[stage]);
+      // All of them, but on a champion whose large parts are gilded
+      // instead: then one a limb, never more.
+      const capped = parts(id).every((p) => /^(head|arm|leg)/.test(p));
+      if (capped)
+        expect(total, `${id} ${stage}`).toBeLessThanOrEqual(CRACKS_AT[stage]);
+      else expect(total, `${id} ${stage}`).toBe(CRACKS_AT[stage]);
+      for (const p of ["head", "armL", "armR", "legL", "legR"] as const)
+        expect(share.get(p) ?? 0, `${id} ${stage} ${p}`).toBeLessThanOrEqual(1);
       for (const [part, n] of share)
         if (n)
           expect(layers[part], `${id} ${stage} ${part}`).toContain(

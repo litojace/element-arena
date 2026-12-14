@@ -59,8 +59,10 @@ const CAP: Partial<Record<CreaturePart, number>> = {
 
 /**
  * How many cracks each part carries at a stage, of the parts covered: in
- * ORDER, a part at its CAP passing its turn on; when every covered part is
- * at its cap, the larger ones (body, tail) take the rest.
+ * ORDER, a part at its CAP passing its turn on to the larger ones (body,
+ * tail). A CAP is never passed: a champion whose large parts its concept
+ * gilds instead (Pangrove's scales) carries fewer cracks, one a limb (lead's
+ * review, 14 Dec: three bunched on one arm read as a scribble).
  */
 export function crackShare(
   covered: readonly CreaturePart[],
@@ -71,14 +73,14 @@ export function crackShare(
   const room = (p: CreaturePart) => (out.get(p) ?? 0) < (CAP[p] ?? Infinity);
   const order = ORDER.filter((p) => covered.includes(p));
   const rest = covered.filter((p) => !(p in CAP));
-  const fallback = rest.length ? rest : covered;
   for (let i = 0, k = 0; i < n && covered.length; i++) {
     let part: CreaturePart | undefined;
     for (let tries = 0; tries < order.length && !part; tries++, k++) {
       const p = order[k % order.length];
       if (room(p)) part = p;
     }
-    part ??= fallback[i % fallback.length];
+    part ??= rest.length ? rest[i % rest.length] : undefined;
+    if (!part) break;
     out.set(part, (out.get(part) ?? 0) + 1);
   }
   return out;
