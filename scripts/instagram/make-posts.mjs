@@ -270,7 +270,7 @@ const POSTS = [
     name: "plaza",
     kind: "shot",
     el: EL.shadow,
-    art: ui("plaza/05.png"),
+    art: ui("plaza/12.png"),
     eyebrow: "The Plaza · up to 40 players",
     title: "Hang out between fights.",
     line: "Bounce pads, a ball pitch, a dash track, a photo spot, and an Orb Shower every 15 minutes.",
