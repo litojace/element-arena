@@ -527,7 +527,14 @@ export const shop: Scene = {
     await page.click('.lobby-rail [data-lobby-action="shop"]');
     await expect(page.locator(".fit-room")).toBeVisible();
     await page.click('[data-ui-section="skins"]');
-    await page.click('.fit-room [data-ui-item="pyranda-nova-vanguard"]');
+    const tile = page.locator(
+      '.fit-room [data-ui-item="pyranda-nova-vanguard"]',
+    );
+    await tile.click();
+    // The chosen tile's row at the top of the grid, whole: a click scrolls
+    // it only just into view, where the action bar covers its foot (and
+    // the catalogue's order moves it as skins are added).
+    await tile.evaluate((e) => e.scrollIntoView({ block: "start" }));
     await expect(page.locator(".fit-stage .shop-live-stage")).toHaveClass(
       /is-ready/,
     );

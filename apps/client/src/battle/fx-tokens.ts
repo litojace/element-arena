@@ -62,14 +62,15 @@ function place(
  * How a flat piece's edge is drawn: its colour, strength and width (a share
  * of the piece's half size). A pale piece (a sakura petal, white paper)
  * vanished on a light court (the wooden duel court, Frostbite Lake) with a
- * faint ink edge, so the flat pieces take a firm one, and the petal a dark
- * rose edge with a lighter core.
+ * faint ink edge, so the flat pieces take a firm one, the petal a dark
+ * rose edge with a lighter core, and the ribbon a slim edge with a light
+ * core (a heavy edge on so thin a strip read as a dark squiggle).
  */
 const EDGE: Partial<
   Record<TokenShape, { color: number; alpha: number; width: number }>
 > = {
   petal: { color: 0x9e2f52, alpha: 0.95, width: 0.3 },
-  ribbon: { color: INK, alpha: 0.9, width: 0.28 },
+  ribbon: { color: INK, alpha: 0.85, width: 0.18 },
   paper: { color: INK, alpha: 0.9, width: 0.28 },
   picado: { color: INK, alpha: 0.9, width: 0.28 },
 };
@@ -120,15 +121,18 @@ const HEX = Array.from({ length: 6 }, (_, i): [number, number] => [
   Math.cos((i / 6) * TAU),
   Math.sin((i / 6) * TAU),
 ]);
+/**
+ * An obang ribbon: a long strip with one and a half waves along it (its
+ * centre line below, for the lighter core), about 2.6 by 0.6 units.
+ */
+const RIBBON_WAVE = (u: number) => 0.28 * Math.sin(u * Math.PI * 1.5);
+const RIBBON_CORE: [number, number][] = Array.from({ length: 9 }, (_, i) => {
+  const u = i / 8;
+  return [-1.3 + 2.6 * u, RIBBON_WAVE(u)];
+});
 const RIBBON: [number, number][] = [
-  [-1, -0.32],
-  [-0.3, -0.12],
-  [0.3, -0.38],
-  [1, -0.18],
-  [1, 0.22],
-  [0.3, 0.02],
-  [-0.3, 0.28],
-  [-1, 0.08],
+  ...RIBBON_CORE.map(([x, y]): [number, number] => [x, y - 0.3]),
+  ...RIBBON_CORE.map(([x, y]): [number, number] => [x, y + 0.3]).reverse(),
 ];
 const PAPER: [number, number][] = [
   [-0.8, -0.55],
@@ -200,6 +204,10 @@ export function drawToken(
       return;
     case "ribbon":
       fill(g, "ribbon", place(RIBBON, x, y, r, turn, flip), color, alpha, r);
+      // A lighter core along it, so the colour reads, not the ink edge.
+      g.lineStyle(Math.max(0.8, r * 0.16), 0xffffff, 0.55 * alpha).strokePoints(
+        place(RIBBON_CORE, x, y, r, turn, flip),
+      );
       return;
     case "paper":
       fill(g, "paper", place(PAPER, x, y, r, turn, flip), color, alpha, r);
