@@ -2556,28 +2556,6 @@ export function patternSvg(
       }
       break;
     case "kintsugi":
-      // Porcelain cracked and mended (the Goldmend Mythicals): wandering
-      // cracks, each a wide line of the element's light (color2) round its
-      // white-hot core (color), between dark edges, with a few hairline
-      // branches. The light, not gold, and the dark edges, so the element
-      // reads at battle size on any body (Electric's yellow on Voltkit's).
-      for (let i = 0; i < 11; i++) {
-        let x = 10 + r() * 180,
-          y = -4 + r() * 186;
-        let d = `M${n(x)} ${n(y)}`;
-        for (let k = 0; k < 4; k++) {
-          x += (r() - 0.5) * 20;
-          y += 4 + r() * 9;
-          d += `L${n(x)} ${n(y)}`;
-          if (r() < 0.3)
-            d += `M${n(x)} ${n(y)}l${n((r() - 0.5) * 10)} ${n(3 + r() * 4)}M${n(x)} ${n(y)}`;
-        }
-        out.push(
-          `<path d="${d}" stroke="#000000" stroke-width="5.8" stroke-opacity=".38" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${d}" stroke="${color2}" stroke-width="4.4" stroke-opacity=".9" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${d}" stroke="${color}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
-        );
-      }
-      break;
-    case "kintsugi":
       // Porcelain cracked and mended (the Goldmend Mythicals): drawn on each
       // part, not as one wallpaper (art/pattern-over.ts, goldmend-cracks.ts).
       break;

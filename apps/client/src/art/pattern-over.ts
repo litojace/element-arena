@@ -16,7 +16,13 @@ export function overShape(
   svg: string,
   opacity: number,
 ) {
-  const bare = shape.replace(/\sclass="[^"]*"/g, "");
+  // The copy keeps the part's references to its clips and gradients but
+  // not their definitions: an id is defined once per drawing (a Goldmend's
+  // cuirass clip appeared twice, tests/unit/skin-art.test.ts).
+  const bare = shape
+    .replace(/<defs\b[^>]*>[\s\S]*?<\/defs>/g, "")
+    .replace(/<(clipPath|mask)\b[^>]*>[\s\S]*?<\/\1>/g, "")
+    .replace(/\sclass="[^"]*"/g, "");
   return (
     `<mask id="${id}" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="-40" y="-60" width="280" height="280"><g stroke="none">${bare}</g></mask>` +
     `<g mask="url(#${id})" stroke="none" opacity="${opacity}">${svg}</g>`
