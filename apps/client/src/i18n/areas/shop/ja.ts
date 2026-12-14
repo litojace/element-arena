@@ -1133,11 +1133,11 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-shellkin-treasure.text": "甲羅に宝石が生えた。海賊がうらやむ。",
   "shop.pet.pet-shellkin-abyssal": "深淵の皇帝",
   "shop.pet.pet-shellkin-abyssal.text":
-    "光るサンゴの冠をかぶって深海から現れた。",
+    "光るチョウチンアンコウの冠をかぶって深海から現れた。",
   "shop.pet.pet-shellkin-fortress": "黄金の要塞",
   "shop.pet.pet-shellkin-fortress.text": "宝石をちりばめた純金の甲羅。",
   "shop.pet.pet-shellkin-moontide": "月の潮",
-  "shop.pet.pet-shellkin-moontide.text": "そのランタンが潮を満ち引きさせる。",
+  "shop.pet.pet-shellkin-moontide.text": "その月の杖が潮を満ち引きさせる。",
   "shop.pet.pet-shellkin-nebula": "星雲の甲羅",
   "shop.pet.pet-shellkin-nebula.text": "背中に銀河をひとつ、それに星の冠。",
   "shop.pet.pet-shellkin-leviathan": "古のリヴァイアサン",

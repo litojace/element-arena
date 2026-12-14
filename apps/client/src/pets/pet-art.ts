@@ -13,6 +13,7 @@ import { outlined, PET_LINE_MAX } from "../art-outline";
 import { dark, hex, light, mix } from "./pet-colour";
 // The battle reads it from here (pet-follow.ts).
 export { colorNumber } from "./pet-colour";
+import { legendBox, legendPieces } from "./legend";
 import { mythicFormPieces, withFormPieces } from "./pet-mythic-forms";
 import {
   PETS,
@@ -405,6 +406,19 @@ function dewOnLeaf(p: Paint, view: PetView) {
  * helm, round the plume's foot, and icicles hanging from the brim at its
  * sides, clear of its eyes. `side`: the helm in profile (its face left).
  */
+/** The sun on Sky Paladin's helm: a gold disc and its rays. */
+function helmSun(p: Paint, x: number, y: number) {
+  const rays = Array.from({ length: 8 }, (_, i) => {
+    const a = (i / 8) * Math.PI * 2;
+    const c = Math.cos(a),
+      s = Math.sin(a);
+    return `M${(x + c * 2.9).toFixed(2)} ${(y + s * 2.9).toFixed(2)} L ${(x + c * 4.6).toFixed(2)} ${(y + s * 4.6).toFixed(2)}`;
+  }).join(" ");
+  return (
+    `<path d="${rays}" stroke="${dark(p.c.trim, 0.4)}" stroke-width="1.1" stroke-linecap="round"/>` +
+    `<circle cx="${x}" cy="${y}" r="2.4" fill="#fff3b0" stroke="${p.line}" stroke-width=".8"/>`
+  );
+}
 function helmFrost(p: Paint, h: { x: number; y: number }, side: boolean) {
   const snow = "#f4fbff",
     ice = "#9fd6f5",
@@ -793,6 +807,17 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
       `<path d="M${h.x} ${h.y - 3} C ${h.x - 3} ${h.y - 14} ${h.x + 8} ${h.y - 18} ${h.x + 14} ${h.y - 14} C ${h.x + 8} ${h.y - 13} ${h.x + 4} ${h.y - 8} ${h.x + 2} ${h.y - 2} Z" fill="${p.c.accent === p.c.trim ? "#e63946" : light(p.c.accent, 0.15)}" stroke="${p.line}" stroke-width="1.2"/>` +
       (p.skin.motif === "frost" ? helmFrost(p, h, false) : ""),
   }),
+  // Sky Paladin's own (a Legendary): the knight's dome, but no crest (its
+  // plume is its legend piece's), a brow pointed between its eyes, and a
+  // sun on it. Clear of its eyes: the brow over each is higher than the
+  // knight's.
+  "paladin-helm": (p, { head: h }) => ({
+    front:
+      `<path d="M${h.x - 20} ${h.y + 13} C ${h.x - 21} ${h.y - 7} ${h.x + 21} ${h.y - 7} ${h.x + 20} ${h.y + 13} L ${h.x + 9} ${h.y + 9.6} L ${h.x} ${h.y + 11.4} L ${h.x - 9} ${h.y + 9.6} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.7" stroke-linejoin="round"/>` +
+      `<path d="M${h.x} ${h.y - 4} L ${h.x} ${h.y}" stroke="${dark(p.c.trim, 0.3)}" stroke-width="2"/>` +
+      `<path d="M${h.x - 20} ${h.y + 12} L ${h.x - 9} ${h.y + 8.6} L ${h.x} ${h.y + 10.4} L ${h.x + 9} ${h.y + 8.6} L ${h.x + 20} ${h.y + 12}" stroke="${dark(p.c.trim, 0.35)}" stroke-width="2.4" fill="none" stroke-linejoin="round"/>` +
+      helmSun(p, h.x, h.y + 3.6),
+  }),
   "bow-tie": (p, { neck: n }) => ({
     front:
       `<path d="M${n.x} ${n.y + 2} L ${n.x - 9} ${n.y - 3} L ${n.x - 9} ${n.y + 7} Z M${n.x} ${n.y + 2} L ${n.x + 9} ${n.y - 3} L ${n.x + 9} ${n.y + 7} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.4" stroke-linejoin="round"/>` +
@@ -1089,6 +1114,11 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
 
 /** What each accessory is worn on: it decides how it looks turned. */
 type AccKind = "head" | "neck" | "back" | "shell" | "sprout";
+/** Helms that cover a Quillpup's crown: its hairline is hidden under them. */
+const HELMS: ReadonlySet<PetAccessory> = new Set<PetAccessory>([
+  "knight-helm",
+  "paladin-helm",
+]);
 const ACC_KIND: Record<PetAccessory, AccKind> = {
   "flower-crown": "head",
   "acorn-cap": "head",
@@ -1103,6 +1133,7 @@ const ACC_KIND: Record<PetAccessory, AccKind> = {
   bandana: "head",
   goggles: "head",
   "knight-helm": "head",
+  "paladin-helm": "head",
   "bow-tie": "neck",
   headphones: "head",
   "hero-cape": "back",
@@ -1328,6 +1359,14 @@ const ACC_TURNED: Partial<
         `<path d="M${h.x - 16} ${h.y + 11} Q ${h.x + 2} ${h.y + 7} ${h.x + 19} ${h.y + 14}" stroke="${dark(p.c.trim, 0.35)}" stroke-width="2.4" fill="none"/>` +
         `<path d="M${h.x + 2} ${h.y - 4} C ${h.x + 4} ${h.y - 14} ${h.x + 14} ${h.y - 16} ${h.x + 22} ${h.y - 10} C ${h.x + 15} ${h.y - 10} ${h.x + 9} ${h.y - 6} ${h.x + 6} ${h.y - 1} Z" fill="${p.c.accent === p.c.trim ? "#e63946" : light(p.c.accent, 0.15)}" stroke="${p.line}" stroke-width="1.2"/>` +
         (p.skin.motif === "frost" ? helmFrost(p, h, true) : ""),
+    }),
+  },
+  "paladin-helm": {
+    side: (p, { head: h }) => ({
+      front:
+        `<path d="M${h.x - 16} ${h.y + 12} C ${h.x - 17} ${h.y - 7} ${h.x + 19} ${h.y - 7} ${h.x + 19} ${h.y + 15} Q ${h.x + 4} ${h.y + 9.5} ${h.x - 7} ${h.y + 9.4} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.7" stroke-linejoin="round"/>` +
+        `<path d="M${h.x - 15.5} ${h.y + 11} L ${h.x - 7} ${h.y + 8.4} Q ${h.x + 4} ${h.y + 8.5} ${h.x + 19} ${h.y + 14}" stroke="${dark(p.c.trim, 0.35)}" stroke-width="2.4" fill="none" stroke-linejoin="round"/>` +
+        helmSun(p, h.x - 5, h.y + 3.4),
     }),
   },
   "scuba-mask": {
@@ -1584,6 +1623,90 @@ export const PET_PARTICLE_SPOTS: readonly (readonly [number, number])[] = [
   [78, 64],
   [50, 18],
 ];
+/** How far a particle rises (art units: 6 below its spot to 16 above) and its widest half. */
+export const PARTICLE_RISE = { below: 6, above: 16, half: 7.8 } as const;
+const spotsBy = new Map<string, readonly (readonly [number, number])[]>();
+/**
+ * What a skin's particles keep clear of in a view (art units): its face
+ * (petFaceBox), and a Legendary's own piece standing out round it
+ * (legend/index.ts legendBox).
+ */
+export function petKeepClear(skin: PetSkin, view: PetView) {
+  const boxes: { x0: number; x1: number; y0: number; y1: number }[] = [];
+  const face = petFaceBox(skin.species, view);
+  if (face) boxes.push(face);
+  const drop = PET_STAND_DROP[skin.species];
+  const piece =
+    skin.legend &&
+    legendBox(skin.legend.piece, view, SHAPES[skin.species][view].head);
+  if (piece) boxes.push({ ...piece, y0: piece.y0 + drop, y1: piece.y1 + drop });
+  return boxes;
+}
+/**
+ * Its particles' spots in a view, kept clear (petKeepClear): a spot whose
+ * rising path (PARTICLE_RISE) would cross its face or its Legendary piece
+ * moves out to the side, away from it (LEAD's review, 14 Dec: bubbles over
+ * eyes and over Moon Tide's moon).
+ */
+export function petParticleSpots(
+  skin: PetSkin,
+  view: PetView,
+  /** Drawn facing the other way (its picture mirrored, its particles not). */
+  mirrored = false,
+): readonly (readonly [number, number])[] {
+  const key = `${skin.id}:${view}`;
+  if (mirrored) {
+    let m = spotsBy.get(`${key}:m`);
+    if (!m)
+      spotsBy.set(
+        `${key}:m`,
+        (m = petParticleSpots(skin, view).map(
+          ([x, y]) => [100 - x, y] as const,
+        )),
+      );
+    return m;
+  }
+  let spots = spotsBy.get(key);
+  if (spots) return spots;
+  const boxes = petKeepClear(skin, view);
+  const { below, above, half } = PARTICLE_RISE;
+  const crossing = (x: number, y: number) =>
+    boxes.find(
+      (b) =>
+        x + half > b.x0 &&
+        x - half < b.x1 &&
+        y + below + half > b.y0 &&
+        y - above - half < b.y1,
+    );
+  // The nearest clear spot to each (searched once per skin and view, on a
+  // grid of whole units inside its box).
+  // The nearest clear spot to each (searched once per skin and view, on a
+  // grid of whole units inside its box), each in a space of its own: two
+  // close together read as a pair of eyes (LEAD's review, 14 Dec).
+  const APART = 14;
+  const chosen: (readonly [number, number])[] = PET_PARTICLE_SPOTS.filter(
+    ([x, y]) => !crossing(x, y),
+  );
+  const own = (x: number, y: number) =>
+    chosen.every(([cx, cy]) => (x - cx) ** 2 + (y - cy) ** 2 >= APART ** 2);
+  spots = PET_PARTICLE_SPOTS.map(([x0, y0]) => {
+    if (!crossing(x0, y0)) return [x0, y0] as const;
+    let best: readonly [number, number] = [x0, y0],
+      d = Infinity;
+    for (let y = 22; y <= 80; y++)
+      for (let x = 6; x <= 94; x++) {
+        const dd = (x - x0) ** 2 + (y - y0) ** 2;
+        if (dd < d && !crossing(x, y) && own(x, y)) {
+          d = dd;
+          best = [x, y];
+        }
+      }
+    chosen.push(best);
+    return best;
+  });
+  spotsBy.set(key, spots);
+  return spots;
+}
 /** How many particles a skin with an effect shows. */
 export const petParticleCount = (skin: PetSkin) =>
   // A Mythical's head sprites take their place (pets/mythic-fx.ts).
@@ -1596,8 +1719,13 @@ export function petParticleSvg(skin: PetSkin, i: number) {
   if (!skin.effect) return "";
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 12 12">${particleShape(skin.effect, skin.colors, i)}</svg>`;
 }
-function particle(effect: PetEffect, c: PetColors, i: number) {
-  const [x, y] = PET_PARTICLE_SPOTS[i % PET_PARTICLE_SPOTS.length];
+function particle(
+  effect: PetEffect,
+  c: PetColors,
+  i: number,
+  spots: readonly (readonly [number, number])[],
+) {
+  const [x, y] = spots[i % spots.length]!;
   return `<g class="pet-particle" style="--i:${i}" transform="translate(${x} ${y})"><g>${particleShape(effect, c, i)}</g></g>`;
 }
 function particleShape(effect: PetEffect, c: PetColors, i: number) {
@@ -2146,7 +2274,7 @@ export function petLayers(
     skin.species === "sproutling"
       ? sproutlingBody(p, hatted, view)
       : skin.species === "quillpup"
-        ? quillpupBody(p, view)
+        ? quillpupBody(p, view, !!acc && HELMS.has(acc))
         : shellkinBody(p, view);
   const top = skin.motif && ON_TOP[skin.species]?.[skin.motif]?.(p, view);
   if (top) {
@@ -2218,10 +2346,17 @@ export function petLayers(
     layers.push(["accFront", front]);
   const ornament = hideTop ? undefined : scaled(drawn.top);
   if (ornament) layers.push(["accTop", ornament]);
-  // A Mythical's own parts (pet-mythic-forms.ts), on the layers they grow from.
-  const formed = skin.mythic
-    ? withFormPieces(layers, mythicFormPieces(skin.mythic.form, p, view))
+  // A Legendary's own piece (pets/legend/), and a Mythical's own parts
+  // (pet-mythic-forms.ts), on the layers they grow from.
+  const pieced = skin.legend
+    ? withFormPieces(
+        layers,
+        legendPieces(skin.legend.piece, p, view, shape.head),
+      )
     : layers;
+  const formed = skin.mythic
+    ? withFormPieces(pieced, mythicFormPieces(skin.mythic.form, p, view))
+    : pieced;
   const body2 = c.body2 ?? dark(c.body, 0.16);
   const defs = `<defs>
 <linearGradient id="${id("body")}" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="${light(c.body, 0.28)}"/><stop offset=".5" stop-color="${c.body}"/><stop offset="1" stop-color="${body2}"/></linearGradient>
@@ -2295,6 +2430,11 @@ export const SHELLKIN_SHADOW: Record<PetView, { cx: number; rx: number }> = {
  * its half depth and how far it reaches past its feet); null
  * for the others, whose shadow each picture draws as always.
  */
+/** Its head's anchor in a view (drawing units: its crown's middle, and width). */
+export function petHead(species: PetSpecies, view: PetView) {
+  return SHAPES[species][view].head;
+}
+
 /**
  * Its face in a view (art units, standing on the ground): a box round its
  * eyes and mouth, from its eyes' anchor. Nothing that drifts round it
@@ -2348,7 +2488,7 @@ export function petSvg(skin: PetSkin, o: PetSvgOptions) {
     o.fx && skin.effect
       ? `<g class="pet-particles" aria-hidden="true">${Array.from(
           { length: petParticleCount(skin) },
-          (_, i) => particle(skin.effect!, c, i),
+          (_, i) => particle(skin.effect!, c, i, petParticleSpots(skin, view)),
         ).join("")}</g>`
       : "";
   const label = o.label

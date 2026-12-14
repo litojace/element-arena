@@ -694,7 +694,13 @@ function quillCap(
   depth: number,
   beyond: string,
   rayFrom: number[],
+  helmed = false,
 ) {
+  const outline = `<path d="${headD}" fill="none" stroke="${p.line}" stroke-width="2" stroke-linejoin="round"/>`;
+  // Under a helm its hairline is hidden: the helm's own smooth edge meets
+  // its fur (LEAD's review, 14 Dec: the jags under Sky Paladin's helm read
+  // as a broken eggshell).
+  if (helmed) return outline;
   const pts = zig(from, to, bow, n, depth);
   const d =
     "M" +
@@ -720,7 +726,7 @@ function quillCap(
     `<path d="${r}" stroke="${dark(p.c.accent, 0.38)}" stroke-width=".8" stroke-linecap="round" opacity=".65"/>` +
     `<path d="${r}" stroke="${light(mix(p.c.belly, p.c.accent, 0.2), 0.3)}" stroke-width=".5" stroke-linecap="round" opacity=".55" transform="translate(.7 -.4)"/>` +
     `</g>` +
-    `<path d="${headD}" fill="none" stroke="${p.line}" stroke-width="2" stroke-linejoin="round"/>`
+    outline
   );
 }
 
@@ -733,7 +739,11 @@ const QP_HEAD_SIDE =
 const QP_HEAD_BACK =
   "M50 32.5 C 62.5 32.5 72 40.5 72 51.5 C 72 60.5 66 68 57 70.6 L 55.4 72.4 L 53 70.8 L 50 72.6 L 47 70.8 L 44.6 72.4 L 43 70.6 C 34 68 28 60.5 28 51.5 C 28 40.5 37.5 32.5 50 32.5 Z";
 
-export function quillpupBody(p: P, view: BodyView): BodyLayers {
+/**
+ * A Quillpup in a view. `helmed`: it wears a helm over its crown (pet-art.ts
+ * HELMS), which hides its hairline.
+ */
+export function quillpupBody(p: P, view: BodyView, helmed = false): BodyLayers {
   const { c, line } = p;
   const mask = mix(c.body, c.belly, 0.5);
   const tip = light(mix(c.belly, c.accent, 0.2), 0.3);
@@ -834,6 +844,7 @@ export function quillpupBody(p: P, view: BodyView): BodyLayers {
         3,
         "L 95 70 L 95 20 L 30 20",
         [80, 30],
+        helmed,
       ) +
       headShade(
         "M44 68.6 C 52 70.6 62 68 67.4 60.4 C 64 65.6 57 67.6 50.6 67.4 Z",
@@ -894,6 +905,7 @@ export function quillpupBody(p: P, view: BodyView): BodyLayers {
         3,
         "L 20 20 L 80 20",
         [44, 18],
+        helmed,
       ) +
       headShade(
         "M62 69 C 67 66.4 71 61 71.1 54 C 69.2 60.4 64.6 65 56.6 67 Z",
@@ -1045,6 +1057,7 @@ export function quillpupBody(p: P, view: BodyView): BodyLayers {
       3,
       "L 20 20 L 80 20",
       [50, 20],
+      helmed,
     ) +
     headShade("M62 69 C 67 66.4 71.4 61 71.6 54 C 69.6 60.4 65 65 57 67 Z") +
     nose(50, 57.6, 0.62) +

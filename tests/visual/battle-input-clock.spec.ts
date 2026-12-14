@@ -24,21 +24,31 @@ test("input deadlines survive stopped rendering, quick taps and battle lifecycle
     await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
       const response = await route.fetch();
       const body = await response.text();
-      const predict = "function predict(p, input, time) {";
-      expect(body).toContain(predict);
+      const meter = "const netMeter = new NetMeter();";
+      expect(body).toContain(meter);
       await route.fulfill({
         response,
-        body: body
-          .replace(
-            predict,
-            predict + "window.__predictedInputs.push(input.seq);",
-          )
-          .replace(
-            "const netMeter = new NetMeter();",
-            "const netMeter = new NetMeter();window.__inputMeter=netMeter;",
-          ),
+        body: body.replace(meter, meter + "window.__inputMeter=netMeter;"),
       });
     });
+    // Your fighter's prediction lives in battle/prediction.ts (moved out of
+    // main.ts, docs/code-health-plan.md step D6).
+    await page.route(
+      /\/apps\/client\/src\/battle\/prediction\.ts(?:\?|$)/,
+      async (route) => {
+        const response = await route.fetch();
+        const body = await response.text();
+        const predict = "function predict(p, input, time) {";
+        expect(body).toContain(predict);
+        await route.fulfill({
+          response,
+          body: body.replace(
+            predict,
+            predict + "window.__predictedInputs.push(input.seq);",
+          ),
+        });
+      },
+    );
     await page.addInitScript(() => {
       const w = window as any;
       w.__inputs = [];

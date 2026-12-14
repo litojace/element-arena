@@ -745,6 +745,24 @@ describe("the stage's animation buttons", () => {
     expect(epic).not.toContain('data-fit-play="ultimate"');
     expect(epic).toMatch(/data-fit-play="victory"[^>]*aria-pressed="true"/);
   });
+
+  it("offers a Legendary's ultimate (its champion's motif), titled without a Stage", () => {
+    const legendary = fittingRoomParts(
+      shop({ tryOn: { champion: "voltkit-sky-pirates" }, action: "ultimate" }),
+      data(),
+    ).stage;
+    expect(legendary).toMatch(
+      /data-fit-play="ultimate"[^>]*aria-pressed="true"[^>]*title="Ultimate"/,
+    );
+    // A Mythical's keeps "Ultimate (Stage III)".
+    const mythic = fittingRoomParts(
+      shop({ tryOn: { champion: "voltkit-stormcrown" } }),
+      data(),
+    ).stage;
+    expect(mythic).toMatch(
+      /data-fit-play="ultimate"[^>]*title="Ultimate \(Stage III\)"/,
+    );
+  });
 });
 
 // A released client keeps running after the catalogue grows: the server can

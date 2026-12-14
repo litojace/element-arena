@@ -13,13 +13,15 @@
  * front of it) or `top` (riding its ornament: drawn under the ornament's
  * bone, so it moves with it). For a Mythical they take the place of the
  * generic rising particles: at most AURA_MAX + HEAD_MAX a frame, and during
- * its signature move SIGN_MAX more (pets/mythic-signature.ts).
+ * its signature move SIGN_MAX more (pets/mythic-signature.ts), and during
+ * its entrance ENTER_MAX more (pets/mythic-entrance.ts).
  */
 import type { PetSkin } from "../../../../packages/shared/src/pets";
 import { petFaceBox, type PetView } from "./pet-art";
 import { light } from "./pet-colour";
 import { topMoveOf, topPivot, type PetTrick } from "./pet-rig";
 import { isSignature, signatureSprites } from "./mythic-signature";
+import { ENTRANCE_SECONDS, entranceSprites } from "./mythic-entrance";
 
 export type MythicSpriteKind =
   | "streak"
@@ -81,6 +83,41 @@ export function fishOver(
     x + 7 * k > b.x0 && x - 7 * k < b.x1 && y + 3 * k > b.y0 && y - 3 * k < b.y1
   );
 }
+/**
+ * A sprite as drawn touching a box (mythic-fx-canvas.ts: a mote's or
+ * seed's glow is 2.2 its size, a comet's star 2 its size). A ring, arc or
+ * curtain is an outline round it or a backdrop behind it: never.
+ */
+export function spriteOver(
+  b: { x0: number; x1: number; y0: number; y1: number },
+  s: MythicSprite,
+) {
+  switch (s.kind) {
+    case "ring":
+    case "arc":
+    case "ray":
+      return false;
+    case "fish":
+      return fishOver(b, s.x, s.y, s.r);
+    case "streak": {
+      const x2 = s.x + Math.cos(s.a) * s.r,
+        y2 = s.y + Math.sin(s.a) * s.r;
+      return (
+        Math.max(s.x, x2) + 1 > b.x0 &&
+        Math.min(s.x, x2) - 1 < b.x1 &&
+        Math.max(s.y, y2) + 1 > b.y0 &&
+        Math.min(s.y, y2) - 1 < b.y1
+      );
+    }
+  }
+  const r =
+    s.kind === "mote" || s.kind === "seed"
+      ? s.r * 2.2
+      : s.kind === "comet"
+        ? s.r * 2
+        : s.r;
+  return s.x + r > b.x0 && s.x - r < b.x1 && s.y + r > b.y0 && s.y - r < b.y1;
+}
 /** 0 → 1 → 0 over q in 0–1. */
 const hump = (q: number) => Math.sin(Math.PI * q);
 const frac = (v: number) => v - Math.floor(v);
@@ -95,6 +132,8 @@ export function mythicSprites(
     /** A trick under way and how far through it (0–1): its signature's sprites. */
     trick?: PetTrick | null;
     trickP?: number;
+    /** Seconds since its entrance began, if it is arriving (its sprites). */
+    entranceT?: number | null;
   },
   out: MythicSprite[],
 ): MythicSprite[] {
@@ -398,6 +437,19 @@ export function mythicSprites(
       [px, py],
       put,
     );
+
+  // ---- its entrance ----
+  const e = o.entranceT;
+  if (e != null && e >= 0 && e < ENTRANCE_SECONDS)
+    entranceSprites(skin, m.entrance, e, [px, py], put);
+
+  // ---- never over its face: what would cross it goes behind ----
+  const face = petFaceBox(skin.species, o.view);
+  if (face)
+    for (let i = 0; i < n; i++) {
+      const s = out[i]!;
+      if (s.layer !== "back" && spriteOver(face, s)) s.layer = "back";
+    }
   out.length = n;
   return out;
 }
