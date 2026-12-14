@@ -234,6 +234,7 @@ every day for two weeks:
 | Fri 11 Dec, 5:40 PM | 14. Terradon                          |
 | Sat 12 Dec, 5:40 PM | 25. Duel: Sunbara v Cindrake (Reel)   |
 | Sun 13 Dec, 5:40 PM | 13. Bring your friends                |
+| Mon 14 Dec, 9:40 AM | 25. Duel, reposted (Reel)             |
 | Mon 14 Dec, 5:40 PM | 7. Free-for-all                       |
 | Tue 15 Dec, 5:40 PM | 8. The Shop (Reel)                    |
 | Wed 16 Dec, 5:40 PM | 15. Sunbara                           |
@@ -267,6 +268,16 @@ champions' selection art and "BET ON THE HEALER?", drawn in Chromium and
 checked for font fallback; it gives the result away no more than the
 caption does.
 
+**Post 25 reposted** (owner, 13 Dec, late evening PT: "Quay lại Reel 25 rồi đăng thay luôn
+đi", "Ok duyệt zoom 1.45, đăng ngày mai luôn"). The duel that went out on
+12 Dec showed the game's score badge with a stray 0 (the recorder's unseen
+spectator). It is the same match re-recorded on 13 Dec PT: the game's own
+score panel hidden over the court (the Reel's header has the score), and
+the duel's camera following its two fighters' distance, at most 1.45 times
+the whole screen (`reel.py`). It goes out Mon 14 Dec 9:40 AM PT with the
+same caption and cover (`25-duel-reel-repost`), once the owner has archived
+the old post by hand ("Để t archive"): `publish.mjs` holds it until then.
+
 **Posts 26 and 27, a whole free-for-all and a whole 2v2** (owner, 10 Dec,
 about 2:52 PM PT: "Ok duyệt reel"). Filmed after the bots' new opening and
 orb sense (#1148), as a spectator on a 16:9 phone like post 25, with one
@@ -280,6 +291,17 @@ unseen spectator off the score badge (it read one name against three
 before). Each cover (`26-ffa-reel-cover.jpg`, `27-teams-reel-cover.jpg`,
 also the stories) shows the four fighters' selection art, no result,
 checked for font fallback.
+
+**Bot names in Reels** (owner, 13 Dec PT: "cho những reel từ giờ về sau:
+đặt tên nhân vật cho bot giống người chơi thật xíu"). Every Reel filmed
+from now on names its bot fighters as players name themselves in a casual
+game (`kairo_22`, `mochi.exe`, `sunnyyy`), not "Mochi" or "Kairo". The names
+live in one list, `scripts/pvp-video/names.json`: 10 characters or fewer
+(the game allows 20, and none clips on the HUD at 1080 wide), never a real
+person's name or handle, a brand, a streamer or anything rude. The recorder
+picks four from it by the match's seed and writes them into the master,
+where `reel.py` reads them; `NAMES=a,b,c,d` sets them by hand. Reels cut
+before 13 Dec (24 to 27, and 25's repost) keep their names.
 
 **Whole matches as Reels, postponed** (8 Dec). Three PvP matches filmed
 start to finish in the phone view (`scripts/pvp-video/`) were scheduled
