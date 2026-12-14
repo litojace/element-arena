@@ -107,6 +107,19 @@ const wearsCostume = (look: SkinLook | null) =>
   !!look &&
   (SKIN_ART[look.skin]?.accessories ?? []).some((a) => COSTUMES.test(a));
 /**
+ * A Goldmend Mythical's angel wings spread past any costume's back piece
+ * (skins/goldmend-wings.ts): the layers they go on crop a wider box, only
+ * for it (`wings` behind the body; `scarf` in front of it from behind;
+ * `body` for the near wing in profile, under the near arm).
+ */
+const GOLDMEND_BOUNDS: Partial<Record<Part, number[]>> = {
+  ...COSTUME_BOUNDS,
+  wings: [-70, -60, 340, 250],
+  backpiece: [-70, -60, 340, 250],
+  scarf: [-70, -60, 340, 270],
+  body: [-70, -60, 340, 270],
+};
+/**
  * From behind, a Void Knight's sword fan is the nearest piece and goes on
  * `scarf` (skins/mythic-art.ts, FAN_STAGE): that layer crops the wings' box
  * then, so the blades aren't cut off.
@@ -116,6 +129,7 @@ const FAN_FROM_BEHIND: Partial<Record<Part, number[]>> = {
 };
 /** The wider crops a look's parts take in a view, if any. */
 function lookBounds(look: SkinLook | null, dir: Facing) {
+  if (look && SKIN_ART[look.skin]?.goldmend) return GOLDMEND_BOUNDS;
   if (wearsCostume(look)) return COSTUME_BOUNDS;
   const fan =
     !!look &&

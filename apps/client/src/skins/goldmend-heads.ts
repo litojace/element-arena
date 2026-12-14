@@ -1,0 +1,541 @@
+import type { CharacterId } from "@arena/shared";
+import type { Facing } from "../animation/controller";
+import { ELEMENT_LIGHT, GLAZE, GOLDMEND_LOOK } from "./goldmend-look";
+import { r1, stageKit } from "./goldmend-kit";
+import {
+  boxOf,
+  feather,
+  gem,
+  goldBand,
+  halo,
+  type HeadCtx,
+  type HeadPieces,
+  type Rect,
+} from "./goldmend-head-kit";
+import {
+  bandFront,
+  browLine,
+  headSpan,
+  layerX,
+  onWrapBand,
+  skullTop,
+  wrapBand,
+  wrapBandLine,
+} from "./head-fit";
+
+/**
+ * Each Goldmend champion's own head piece (pass 3 of
+ * docs/goldmend/PROPOSAL.md), in place of the circlet they all shared. Where
+ * the champion wears something of its own on its head (goggles, a crest, a
+ * bandana, a yuzu, a clip), that piece is re-made for the set in porcelain
+ * and gold, where it sat; where its head-top is anatomy (Lumoth's forelock,
+ * Astrabun's moon, Wombolder's pebble) or bare, it keeps it and wears an
+ * angel's halo floating over the head, with its own mark on the halo.
+ *
+ * A re-made crest that moves on its own (Cindrake's flame, Terradon's
+ * sapling, Sunbara's yuzu: ANIMATED_CRESTS) is marked data-crest, so it
+ * stays on the crest's layer and moves as the crest did.
+ */
+type HeadDesign = (h: HeadCtx) => Partial<HeadPieces>;
+
+const IVORY = "#f1e6c8";
+/** The art of a layer without its wrapper's closing tag, for keeping it. */
+const own = (h: HeadCtx) => h.own;
+/** A piece that is the crest itself (it moves as the crest did). */
+const crest = (svg: string) => `<g data-crest="1">${svg}</g>`;
+/** The middle of a box. */
+const mid = (b: Rect): [number, number] => [
+  (b.x0 + b.x1) / 2,
+  (b.y0 + b.y1) / 2,
+];
+
+/** Voltkit's goggles, re-made: porcelain lenses in gold rims on a gold strap, pushed up on the brow. */
+const goggles: HeadDesign = ({ k, light, hot }) => {
+  const top = skullTop(k),
+    brow = browLine(k);
+  const y = top + (brow - top) * 0.55,
+    h = 4.4;
+  const lens = ([x, ly]: [number, number]) =>
+    k.circle(x, ly, 9, GLAZE.white, k.ink, 1) +
+    k.circle(x, ly, 7.4, "none", GLAZE.gilt, 2.6) +
+    k.lume("pulse", k.circle(x, ly, 5, light, "none", 0), 2, light) +
+    k.circle(x - 1.6, ly - 1.8, 1.3, hot, "none", 0);
+  const lenses = k.back
+    ? k.path(
+        `M${r1(k.hx - 4)} ${r1(y + 0.5)}h8v${h}h-8Z`,
+        GLAZE.gilt,
+        k.ink,
+        0.8,
+      )
+    : k.side
+      ? lens(bandFront(k, y, h))
+      : lens(onWrapBand(k, y, h, -0.4)) + lens(onWrapBand(k, y, h, 0.4));
+  return { flame: goldBand(k, y, h) + lenses };
+};
+
+/** Cindrake's three-tongue crest, re-made as three gold and porcelain flame-feathers, tips lit. */
+const flameFeathers: HeadDesign = ({ k, light, hot }) => {
+  const top = skullTop(k);
+  const [a, b] = headSpan(k, top + 4);
+  const x = layerX(k, (a + b) / 2),
+    y = top + 6;
+  const tongues: [number, number, string][] = [
+    [-0.5, 26, GLAZE.white],
+    [0.5, 26, GLAZE.white],
+    [0, 35, GLAZE.gilt],
+  ];
+  return {
+    flame: crest(
+      tongues
+        .map(([t, len, fill]) =>
+          feather(k, x + t * 8, y, -Math.PI / 2 + t * 0.9, len, 11, fill),
+        )
+        .join("") +
+        tongues
+          .map(([t, len]) => {
+            const a2 = -Math.PI / 2 + t * 0.9;
+            return k.lume(
+              "pulse",
+              k.circle(
+                x + t * 8 + Math.cos(a2) * len,
+                y + Math.sin(a2) * len,
+                2.6,
+                light,
+                "none",
+                0,
+              ) +
+                k.circle(
+                  x + t * 8 + Math.cos(a2) * len,
+                  y + Math.sin(a2) * len,
+                  1,
+                  hot,
+                  "none",
+                  0,
+                ),
+              1,
+              light,
+            );
+          })
+          .join(""),
+    ),
+  };
+};
+
+/** Tidefin's bandana, re-made in porcelain edged in gold, knotted with a gold scallop shell. */
+const bandana: HeadDesign = ({ k }) => {
+  const top = skullTop(k),
+    brow = browLine(k);
+  const y = top + (brow - top) * 0.32,
+    h = 8;
+  const band =
+    wrapBand(k, y, h, GLAZE.white, k.ink, 0.9) +
+    k.path(wrapBandLine(k, y, h, 0.12, 1.5), "none", GLAZE.gilt, 1.2) +
+    k.path(wrapBandLine(k, y, h, 0.9, 1.5), "none", GLAZE.gilt, 1.2);
+  // The knot behind: at the back's middle from behind, past the head's back in profile, at its side from the front.
+  const [x, ky] = onWrapBand(
+    k,
+    y,
+    h,
+    k.back ? 0 : k.side ? -k.side * 0.95 : 0.95,
+  );
+  const shell =
+    k.path(
+      `M${x} ${ky + 7}L${x - 7} ${ky - 1}Q${x} ${ky - 8} ${x + 7} ${ky - 1}Z`,
+      GLAZE.gilt,
+      k.ink,
+      0.9,
+    ) +
+    k.line(
+      `M${x} ${ky + 6}L${x - 4} ${ky - 2}M${x} ${ky + 6}L${x} ${ky - 4}M${x} ${ky + 6}L${x + 4} ${ky - 2}`,
+      GLAZE.giltDark,
+      0.7,
+    );
+  const tails =
+    k.path(
+      `M${x - 2} ${ky + 4}q-4 8 -2 14l4 -2q-2 -6 1 -11Z`,
+      GLAZE.white,
+      k.ink,
+      0.8,
+    ) +
+    k.path(
+      `M${x + 2} ${ky + 4}q5 7 4 13l-4 -1q0 -6 -3 -10Z`,
+      IVORY,
+      k.ink,
+      0.8,
+    );
+  return { flame: band + tails + shell };
+};
+
+/** Auralynx's forehead gem, re-made as a gold diadem with a tall porcelain-set gem. */
+const diadem: HeadDesign = ({ k, light, hot }) => {
+  const top = skullTop(k),
+    brow = browLine(k);
+  const y = top + (brow - top) * 0.5,
+    h = 3.4;
+  const [gx, gy] = bandFront(k, y, h);
+  const front = k.back
+    ? ""
+    : k.path(
+        `M${gx - 7} ${gy + 1}L${gx} ${gy - 13}L${gx + 7} ${gy + 1}Z`,
+        GLAZE.gilt,
+        k.ink,
+        0.9,
+      ) + gem(k, gx, gy - 3, 4.2, light, hot);
+  return { flame: goldBand(k, y, h) + front };
+};
+
+/** Mystowl's forehead gem and crescent, re-made: a gold crescent cradling a porcelain-set gem. */
+const crescentGem: HeadDesign = (h) => {
+  const { k, light, hot } = h;
+  // On the forehead: not seen from behind.
+  if (k.back) return {};
+  const b = boxOf(h.own);
+  const top = skullTop(k),
+    brow = browLine(k);
+  const [x, y] = b ? mid(b) : bandFront(k, top + (brow - top) * 0.5, 4);
+  const arc = `M${x - 9} ${y - 3}Q${x} ${y + 8} ${x + 9} ${y - 3}`;
+  return {
+    flame:
+      k.line(arc, k.ink, 4.2) +
+      k.line(arc, GLAZE.gilt, 2.6) +
+      gem(k, x, y - 1, 3.6, light, hot),
+  };
+};
+
+/** Terradon's sapling, re-fired in porcelain: a gold-mended stem, two leaves and a lit bud. */
+const porcelainSprout: HeadDesign = ({ k, light, hot }) => {
+  const x = k.hx,
+    y = Math.max(k.ht, 16);
+  const stem = `M${x} ${y + 4}Q${x - 1} ${y - 6} ${x + 1} ${y - 12}`;
+  return {
+    flame: crest(
+      k.line(stem, k.ink, 3.4) +
+        k.line(stem, GLAZE.white, 2) +
+        k.path(
+          `M${x} ${y - 6}Q${x - 12} ${y - 14} ${x - 15} ${y - 5}Q${x - 7} ${y - 1} ${x} ${y - 6}Z`,
+          GLAZE.white,
+          k.ink,
+          0.9,
+        ) +
+        k.path(
+          `M${x + 1} ${y - 8}Q${x + 13} ${y - 18} ${x + 16} ${y - 9}Q${x + 8} ${y - 3} ${x + 1} ${y - 8}Z`,
+          GLAZE.white,
+          k.ink,
+          0.9,
+        ) +
+        k.line(
+          `M${x - 13} ${y - 6}L${x - 7} ${y - 8}L${x - 4} ${y - 6}M${x + 14} ${y - 10}L${x + 8} ${y - 11}L${x + 5} ${y - 9}`,
+          GLAZE.gilt,
+          0.9,
+        ) +
+        k.lume(
+          "pulse",
+          k.circle(x + 1, y - 14, 3, light, GLAZE.giltDark, 0.6) +
+            k.circle(x + 0.2, y - 15, 0.9, hot, "none", 0),
+          5,
+          light,
+        ),
+    ),
+  };
+};
+
+/** Duskveil's hood keeps its point: a gold crescent clasp at the brow and gold stitched stars. */
+const starStitch: HeadDesign = ({ k, light }) => {
+  const brow = browLine(k);
+  const [x, y] = bandFront(k, brow - 12, 4);
+  const star = (sx: number, sy: number, r: number) =>
+    k.path(k.star(sx, sy, r, 4, 0.4), GLAZE.gilt, GLAZE.giltDark, 0.5);
+  const stars = k.back
+    ? star(k.C - 10, brow - 24, 4.6) + star(k.C + 9, brow - 8, 3.6)
+    : star(x - 12 * (k.side || 1), y - 14, 3) +
+      star(x + 14 * (k.side || 1), y - 4, 2.4);
+  const clasp = k.back
+    ? ""
+    : k.path(
+        `M${x - 6} ${y - 4}Q${x} ${y + 8} ${x + 6} ${y - 4}Q${x} ${y + 3} ${x - 6} ${y - 4}Z`,
+        GLAZE.gilt,
+        k.ink,
+        0.8,
+      ) + k.lume("pulse", k.circle(x, y + 1, 1.6, light, "none", 0), 2, light);
+  return { flame: stars + clasp };
+};
+
+/** Coilemur's horseshoe magnet, re-made in gold with porcelain poles, sparking with its light. */
+const goldClip: HeadDesign = (h) => {
+  const { k, light, hot } = h;
+  const b = boxOf(h.own);
+  if (!b) return halo(h);
+  const [x] = mid(b),
+    w = (b.x1 - b.x0) / 2,
+    yb = b.y1,
+    yt = b.y0;
+  const shoe = `M${x - w} ${yb}V${(yt + yb) / 2}Q${x - w} ${yt} ${x} ${yt}Q${x + w} ${yt} ${x + w} ${(yt + yb) / 2}V${yb}H${x + w * 0.45}V${(yt + yb) / 2}Q${x + w * 0.45} ${yt + w * 0.55} ${x} ${yt + w * 0.55}Q${x - w * 0.45} ${yt + w * 0.55} ${x - w * 0.45} ${(yt + yb) / 2}V${yb}Z`;
+  return {
+    flame:
+      k.path(shoe, GLAZE.gilt, k.ink, 0.9) +
+      k.path(
+        `M${x - w} ${yb}h${w * 0.55}v3.5h${-w * 0.55}ZM${x + w * 0.45} ${yb}h${w * 0.55}v3.5h${-w * 0.55}Z`,
+        GLAZE.white,
+        k.ink,
+        0.7,
+      ) +
+      k.lume(
+        "twinkle",
+        k.path(k.star(x + w + 4, yt - 2, 3.6, 4, 0.35), light, "none", 0) +
+          k.circle(x + w + 4, yt - 2, 1, hot, "none", 0),
+        6,
+        light,
+      ),
+  };
+};
+
+/** Glacelle's frost mark, re-made as a crown of porcelain ice points on a gold band. */
+const frostCrown: HeadDesign = ({ k, light }) => {
+  const top = skullTop(k),
+    brow = browLine(k);
+  const y = top + (brow - top) * 0.35,
+    h = 3.4;
+  const us = k.side
+    ? [k.side * 0.25, k.side * 0.5, k.side * 0.75]
+    : [-0.6, -0.3, 0, 0.3, 0.6];
+  const points = us
+    .map((u, i) => {
+      const [x, py] = onWrapBand(k, y, h, u);
+      const tall = u === 0 || (k.side && i === 1) ? 11 : 7;
+      return (
+        k.path(
+          `M${x - 3} ${py}L${x} ${py - tall}L${x + 3} ${py}Z`,
+          GLAZE.white,
+          k.ink,
+          0.8,
+        ) + k.line(`M${x} ${py - tall + 2}L${x} ${py - 1}`, light, 1)
+      );
+    })
+    .join("");
+  return { flame: points + goldBand(k, y, h) };
+};
+
+/**
+ * Halcyra keeps its beak; its forehead gem becomes a Goldmend gem and its
+ * visor's ring a gold ring round a porcelain-tinted lens, each where it was.
+ */
+const goldVisor: HeadDesign = (h) => {
+  const { k, light, hot } = h;
+  const swap = /<g data-swap="1">[\s\S]*?<\/g>/.exec(h.own)?.[0];
+  const kept = h.own.replace(/<g data-swap="1">[\s\S]*?<\/g>/g, "");
+  // On the face: from behind only the kept art.
+  if (!swap || k.back) return { flame: kept };
+  // The swapped pieces sit inside the head's own wrapper: measure them in it.
+  const wrap = /^<g transform="[^"]+">/.exec(h.own)?.[0] ?? "";
+  const gemBox = boxOf(wrap + swap);
+  const ring = /<(circle|ellipse)\b[^>]*fill="none"[^>]*>/.exec(swap)?.[0];
+  const visor = ring ? boxOf(wrap + ring) : null;
+  let art = kept;
+  if (visor) {
+    const [x, y] = mid(visor),
+      r = (visor.x1 - visor.x0) / 2;
+    art +=
+      k
+        .circle(x, y, r, light, "none", 0)
+        .replace("<circle", '<circle opacity=".18"') +
+      k.circle(x, y, r, "none", k.ink, 3.6) +
+      k.circle(x, y, r, "none", GLAZE.gilt, 2.2) +
+      k.circle(x, y, r - 1.4, "none", GLAZE.white, 0.6);
+  }
+  if (gemBox) {
+    const [x, y] = mid(gemBox);
+    art += gem(k, x, y + 1, 4, light, hot);
+  }
+  return { flame: art };
+};
+
+/** Sunbara's yuzu, re-made glazed in gold: a porcelain leaf, a mended crack, rays of its light. */
+const gildedYuzu: HeadDesign = (h) => {
+  const { k, light, hot } = h;
+  const b = boxOf(h.own);
+  const top = skullTop(k);
+  const [a, bb] = headSpan(k, top + 4);
+  const x = b ? mid(b)[0] : layerX(k, (a + bb) / 2),
+    r = 12,
+    y = top - r + 4;
+  const rays = Array.from({ length: 8 }, (_, i) => {
+    const t = (i / 8) * Math.PI * 2;
+    return `M${r1(x + Math.cos(t) * (r + 3))} ${r1(y + Math.sin(t) * (r + 3))}L${r1(x + Math.cos(t) * (r + 7))} ${r1(y + Math.sin(t) * (r + 7))}`;
+  }).join("");
+  // A straight mend down the fruit with one short branch (a zigzag read as a
+  // "?" at battle size: lead's review of pass 3).
+  const crack = `M${x - 5} ${y - 6}L${x + 4} ${y + 6}M${x} ${y}L${x + 5} ${y - 2}`;
+  return {
+    flame: crest(
+      k.lume("pulse", k.line(rays, light, 1.6), 0, light) +
+        k.circle(x, y, r, "#f6d77a", k.ink, 1) +
+        k.circle(x - 3, y - 3.5, 2.6, "#fff6d8", "none", 0) +
+        k.line(crack, GLAZE.white, 1.6) +
+        k.lume("pulse", k.line(crack, hot, 0.7), 2, light) +
+        k.path(
+          `M${x} ${y - r + 1}Q${x + 4} ${y - r - 8} ${x + 12} ${y - r - 5}Q${x + 7} ${y - r + 1} ${x} ${y - r + 1}Z`,
+          GLAZE.white,
+          k.ink,
+          0.8,
+        ) +
+        k.line(
+          `M${x + 1} ${y - r}Q${x + 6} ${y - r - 4} ${x + 10} ${y - r - 4.5}`,
+          GLAZE.gilt,
+          0.8,
+        ) +
+        k.line(`M${x} ${y - r + 1}l1 -3`, k.ink, 1.4),
+    ),
+  };
+};
+
+/** Pangrove's sprout, re-made as two leaf-feathers, gold and porcelain, rising from the crown. */
+const leafFeathers: HeadDesign = (h) => {
+  const { k, light } = h;
+  const b = boxOf(h.own);
+  const top = skullTop(k);
+  const [a, bb] = headSpan(k, top + 4);
+  const x = b ? mid(b)[0] : layerX(k, (a + bb) / 2),
+    y = top + 5;
+  return {
+    flame:
+      feather(k, x - 1, y, -Math.PI / 2 - 0.45, 20, 10, GLAZE.gilt) +
+      feather(k, x + 1, y, -Math.PI / 2 + 0.35, 24, 10, GLAZE.white) +
+      k.lume(
+        "pulse",
+        k.circle(x, y - 1, 2.2, light, GLAZE.giltDark, 0.5),
+        1,
+        light,
+      ),
+  };
+};
+
+/** Mossloth's moss tuft, re-made as a crown of white-gold blossoms on a gold band. */
+const blossomCrown: HeadDesign = ({ k, light }) => {
+  const top = skullTop(k),
+    brow = browLine(k);
+  const y = top + (brow - top) * 0.28,
+    h = 3.6;
+  const bloom = ([x, by]: [number, number], r: number) =>
+    [0, 1, 2, 3, 4]
+      .map((i) => {
+        const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+        return k.circle(
+          x + Math.cos(a) * r * 0.6,
+          by + Math.sin(a) * r * 0.6,
+          r * 0.5,
+          GLAZE.white,
+          k.ink,
+          0.6,
+        );
+      })
+      .join("") +
+    k.lume(
+      "pulse",
+      k.circle(x, by, r * 0.32, GLAZE.gilt, GLAZE.giltDark, 0.5),
+      0,
+      light,
+    );
+  const us = k.side
+    ? [k.side * 0.15, k.side * 0.5, k.side * 0.85]
+    : [-0.75, -0.38, 0, 0.38, 0.75];
+  return {
+    flame:
+      goldBand(k, y, h) +
+      us
+        .map((u, i) => bloom(onWrapBand(k, y, h, u), i % 2 ? 4.2 : 5.4))
+        .join(""),
+  };
+};
+
+/** A mark on a halo: a small crescent moon (Astrabun). */
+const moonMark = (k: HeadCtx["k"]) => (x: number, y: number) =>
+  k.path(
+    `M${x + 1} ${y - 4}A4 4 0 1 0 ${x + 1} ${y + 4}A3 3 0 1 1 ${x + 1} ${y - 4}Z`,
+    GLAZE.gilt,
+    k.ink,
+    0.6,
+  );
+/** A mark on a halo: a gold eye-spot (Lumoth). */
+const eyeMark = (k: HeadCtx["k"]) => (x: number, y: number) =>
+  k.circle(x, y, 2.6, GLAZE.gilt, GLAZE.giltDark, 0.6) +
+  k.circle(x, y, 1, GLAZE.ink, "none", 0);
+/** A mark on a halo: a gold pebble (Wombolder). */
+const pebbleMark = (k: HeadCtx["k"]) => (x: number, y: number) =>
+  k.path(
+    `M${x - 3} ${y + 1}Q${x - 3} ${y - 3} ${x} ${y - 3}Q${x + 3.5} ${y - 2} ${x + 3} ${y + 1}Q${x} ${y + 3} ${x - 3} ${y + 1}Z`,
+    GLAZE.gilt,
+    k.ink,
+    0.6,
+  );
+/** A mark on a halo: an ember (Pyranda). */
+const emberMark = (h: HeadCtx) => (x: number, y: number) =>
+  h.k.lume(
+    "pulse",
+    h.k.path(
+      `M${x} ${y - 4}Q${x + 3} ${y} ${x} ${y + 2.5}Q${x - 3} ${y} ${x} ${y - 4}Z`,
+      h.light,
+      GLAZE.giltDark,
+      0.5,
+    ),
+    1,
+    h.light,
+  );
+/** A mark on a halo: an ink drop (Shadopus). */
+const inkMark = (k: HeadCtx["k"]) => (x: number, y: number) =>
+  k.path(
+    `M${x} ${y - 3.5}Q${x + 3} ${y + 0.5} ${x} ${y + 2.5}Q${x - 3} ${y + 0.5} ${x} ${y - 3.5}Z`,
+    GLAZE.ink,
+    GLAZE.gilt,
+    0.8,
+  );
+
+const HEADS: Record<CharacterId, HeadDesign> = {
+  voltkit: goggles,
+  cindrake: flameFeathers,
+  tidefin: bandana,
+  auralynx: diadem,
+  // Its forelock is anatomy: kept, with a halo of gold eye-spots.
+  lumoth: (h) => ({ flame: own(h), ...halo(h, eyeMark(h.k)) }),
+  mystowl: crescentGem,
+  terradon: porcelainSprout,
+  duskveil: starStitch,
+  coilemur: goldClip,
+  pyranda: (h) => halo(h, emberMark(h)),
+  glacelle: frostCrown,
+  halcyra: goldVisor,
+  sunbara: gildedYuzu,
+  // Its moon mark is anatomy: kept, with a halo of crescents.
+  astrabun: (h) => ({ flame: own(h), ...halo(h, moonMark(h.k)) }),
+  // Its pebble is anatomy: kept, with a halo of gold pebbles.
+  wombolder: (h) => ({ flame: own(h), ...halo(h, pebbleMark(h.k)) }),
+  shadopus: (h) => halo(h, inkMark(h.k)),
+  pangrove: leafFeathers,
+  mossloth: blossomCrown,
+};
+
+/**
+ * A Goldmend champion's head piece in a view, from its own head-top layer
+ * as drawn (`own`): what its head-top layer becomes, what goes over every
+ * layer of the head (`hat`), what goes under its ears (`earsUnder`). Each
+ * part marked data-goldmend-head with the champion's id.
+ */
+export function goldmendHead(
+  id: CharacterId,
+  dir: Facing,
+  head: { cx: number; top: number },
+  ownFlame: string,
+): HeadPieces {
+  const look = GOLDMEND_LOOK[id];
+  const empty = { flame: ownFlame, hat: "", earsUnder: "" };
+  if (!look) return empty;
+  const { light, hot } = ELEMENT_LIGHT[look.element];
+  const k = stageKit(id, dir, head, []);
+  const p = HEADS[id]({ k, own: ownFlame, light, hot });
+  const mark = (svg = "") =>
+    svg ? `<g data-goldmend-head="${id}">${svg}</g>` : "";
+  return {
+    flame: mark(p.flame),
+    hat: mark(p.hat),
+    earsUnder: mark(p.earsUnder),
+  };
+}

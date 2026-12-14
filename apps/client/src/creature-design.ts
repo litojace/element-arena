@@ -19,8 +19,14 @@ import type { CharacterId } from "@arena/shared";
 import { MENU_GROUND_FLAT, groundDrop, menuFootprint } from "./ground";
 import type { Facing } from "./animation/controller";
 import { awakeningSvg } from "./skins/mythic-art";
+import { goldmendStageSvg } from "./skins/modern-goldmend";
+import { goldmendParts, type PartSwap } from "./skins/goldmend-backs";
+import { goldmendPieces } from "./skins/goldmend-pieces";
+import { goldmendHead } from "./skins/goldmend-heads";
+import { stageKit } from "./skins/goldmend-kit";
 import { UNDER } from "./skins/rare-fashion";
 import {
+  HEAD,
   PATTERN_PARTS,
   SKIN_ART,
   accessorySvg,
@@ -1304,13 +1310,14 @@ function dressLayers(
       parts?.includes("ears") && !parts.includes("earFar")
         ? [...parts, "earFar" as const]
         : parts;
-    for (const part of covered ?? PATTERN_PARTS) {
-      if (!layers[part]) continue;
-      const m = `${prefix}-m-${part}`;
-      layers[part] +=
-        `<mask id="${m}" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="-40" y="-60" width="280" height="280"><g stroke="none">${layers[part]}</g></mask>` +
-        `<g mask="url(#${m})" stroke="none" opacity="${opacity}">${wallpaper}</g>`;
-    }
+    for (const part of covered ?? PATTERN_PARTS)
+      if (layers[part])
+        layers[part] += overShape(
+          layers[part],
+          `${prefix}-m-${part}`,
+          wallpaper,
+          opacity,
+        );
   }
   const stage = look.stage ?? 1;
   const extras = [
@@ -1334,6 +1341,41 @@ function dressLayers(
       const part = skinPieceLayer(id, own, own === "flame" ? "" : svg);
       layers[part] += `<g class="skin-awakening">${svg}</g>`;
     }
+  if (art.goldmend) {
+    // The champion's own back, wings or arms replaced by new Goldmend pieces
+    // from Stage II, or taken off for angel wings (skins/goldmend-backs.ts).
+    if (stage >= 2 && !flat) {
+      const k = stageKit(id, dir, HEAD[id][dir], []);
+      const swaps = Object.entries(goldmendParts(art.goldmend, dir === "up"));
+      for (const [part, swap] of swaps as [CreaturePart, PartSwap][])
+        if (layers[part])
+          layers[part] =
+            swap === "remove"
+              ? ""
+              : goldmendPieces(
+                  swap,
+                  layers[part],
+                  k,
+                  `${prefix}-gm-${part}`,
+                  stage,
+                );
+    }
+    // Its head piece in place of its own head-top piece, or over it
+    // (skins/goldmend-heads.ts), at every stage.
+    const headPiece = goldmendHead(id, dir, HEAD[id][dir], layers.flame);
+    layers.flame = headPiece.flame;
+    layers.hat += headPiece.hat;
+    layers.ears = headPiece.earsUnder + layers.ears;
+    for (const [own, svg] of goldmendStageSvg(
+      art.goldmend,
+      stage,
+      dir,
+      HEAD[id][dir],
+    )) {
+      const part = skinPieceLayer(id, own, own === "flame" ? "" : svg);
+      layers[part] += `<g class="skin-awakening">${svg}</g>`;
+    }
+  }
   for (const [part, keep] of kept) layers[part] += keep;
   // Halcyra's beak, made for the skin's figure (skins/halcyra-beaks.ts).
   if (id === "halcyra")
@@ -1342,6 +1384,16 @@ function dressLayers(
       look.skin,
       dir === "down" ? "front" : dir === "up" ? null : "profile",
     );
+}
+/**
+ * Art laid over a part, masked to the part's own shape (a skin's pattern, a
+ * Goldmend's gilded shell): the mask covers the whole canvas a part can use.
+ */
+function overShape(shape: string, id: string, svg: string, opacity: number) {
+  return (
+    `<mask id="${id}" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="-40" y="-60" width="280" height="280"><g stroke="none">${shape}</g></mask>` +
+    `<g mask="url(#${id})" stroke="none" opacity="${opacity}">${svg}</g>`
+  );
 }
 export function creatureSvg(
   id: CharacterId,
