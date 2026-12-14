@@ -125,7 +125,7 @@ describe("Legendary touch (prototype)", () => {
   });
 
   it("keeps a living prop's idle frame within the full budget, and draws none on Low", () => {
-    for (const skin of ["astrabun-sky-pirates", "voltkit-hon-viet"])
+    for (const skin of ["voltkit-hon-viet"])
       for (const facing of ["down", "left", "right", "up"] as const)
         for (const ambient of [true, false]) {
           const { g, commands } = recorder();

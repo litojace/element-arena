@@ -20,34 +20,36 @@ Mythical. **Vấn đề nằm ở trong trận:**
 4. Trong trận, motif khi ult bị chớp sáng của chính ultimate che mất phần
    đầu; nhìn kỹ mới thấy.
 
-**Đề xuất (đã làm prototype, có clip):**
+**Đề xuất (prototype vòng 2, có clip ở cỡ điện thoại 667×375 và 844×390):**
 
-- **Chạm kỹ năng** (skill 1–3): mỗi lần tung skill, vài hạt theo bộ sưu tập
-  bay ra phía trước: đồng xu vàng (Cướp biển), cánh mai/đào (Hồn Việt), sao
-  đỏ xanh (Stars & Stripes), hoa anh đào (Wa), dải obang (Arirang), giấy pháo
-  (Hua Yun), papel picado (Alma Mexicana), cát vàng (Sun Dynasty), tia sáng
-  bộ giáp (Nova). 6 hạt, 3 hạt khi đồ họa Low.
-- **Chạm khi trúng đòn**: đòn trúng của Legendary bắn thêm 6 tia hai màu của
-  bộ sưu tập, qua engine hiệu ứng, chỉ ở đồ họa High/Medium (Low và Giảm
-  chuyển động: không có). _Thật lòng: thử 2 lần vẫn khó thấy vì tia lửa
-  của skill to hơn; muốn rõ phải vẽ đúng hình (đồng xu, cánh hoa, ngôi sao)
-  trong engine, chưa làm._
-- **Viền vàng dễ thấy hơn**: thêm một nét mực mảnh dưới viền vàng, viền dày
-  hơn chút, ký hiệu bộ sưu tập to hơn. Không tăng số lệnh vẽ ở Low.
-- **Nút Ultimate cho Legendary trong phòng thử đồ**, để xem motif trước khi mua.
-- Đề xuất thêm (chưa làm prototype, chờ anh chọn): đạo cụ có chuyển động nhẹ
-  (cờ cướp biển bay, lửa đèn lồng chập chờn), motif ult hiện sau chớp sáng.
+- **Tung skill ra "đồ" của bộ sưu tập** (skill 1–3): một vòng cung đồ vật
+  bay ra từ tướng, mỗi món khoảng 10 px, rõ ở cỡ trận: đồng xu vàng (Cướp
+  biển), hoa mai/đào (Hồn Việt), cánh hoa anh đào (Wa), sao (Stars &
+  Stripes), dải obang (Arirang), giấy pháo (Hua Yun), papel picado (Alma
+  Mexicana), cát vàng (Sun Dynasty), mảnh giáp sáng (Nova). 7 món; đồ họa
+  Low 3 món; Giảm chuyển động: không có.
+- **Trúng đòn cũng bắn ra vài món đó** (5 món, chỉ ở High/Medium).
+- **Viền vàng có nét mực** cho dễ thấy trên tướng màu ấm.
+- **Nút Ultimate trong Shop cho Legendary**, để xem motif riêng của tướng.
+- **Motif ult hiện ra sau chớp sáng** (trễ 0,35 giây) thay vì bị che; ở cỡ
+  trận vẫn còn nhỏ.
+- **Đạo cụ chuyển động:** lồng đèn ông sao của Voltkit (Hồn Việt) có ngọn
+  nến lập lòe. Cờ buồm của Astrabun (Cướp biển) đã thử nhưng bỏ: hình vẽ
+  đè lệch khỏi cánh buồm khi tay cử động và lá cờ đè lên mặt. Muốn làm cờ
+  bay thật thì phải dựng thành một bộ phận riêng của rig (như đồ của pet).
 
-Kết quả prototype: viền vàng có nét mực (rõ nhất, nên làm), nút Ultimate
-trong Shop (nên làm), hạt khi tung skill (thấy được khi zoom, trên điện
-thoại là một nhúm nhỏ), tia khi trúng đòn (khó thấy).
+**Đo hiệu năng:** 4 tướng Legendary cùng tung skill (free-for-all, High):
+thời gian khung hình ngang main (trong độ dao động giữa các lần chạy),
+không tạo thêm texture nào; riêng phần cập nhật cảnh ở p95 nhích lên khoảng
+1 ms. Ngân sách hiệu ứng: số hạt cao nhất 326/450, không thêm glow hay khói.
+Cần thử trên một máy Android cũ trước khi làm thật.
 
 Vẫn **trên Epic** (Epic chỉ đổi màu skill) và **dưới Mythical** (Mythical có
 Awakening 3 cấp, vòng rune, ấn rune sau lưng, cổng ra sân, đòn ult riêng).
 Không đổi trang phục. Chưa mở PR: chờ anh duyệt.
 
-**Cần anh:** chọn phần nào làm (cả 4, hay bớt), và có muốn đạo cụ chuyển
-động không.
+**Cần anh:** chọn phần nào làm, và có muốn làm cờ/đạo cụ chuyển động thật
+(phần việc lớn hơn) không.
 
 ---
 
@@ -129,120 +131,168 @@ ultimate at a training dummy, at 844×390 (a phone in landscape); the
   effects (colour only) and the knockout poof. Everything else a Legendary
   has, an Epic does not.
 
-## 3. Proposal
+## 3. Proposal (pass 2)
 
-Each piece is above Epic (which only recolours) and below Mythical (which
+Each piece sits above Epic (which only recolours) and below Mythical (which
 keeps its Awakening, rune circle, seal, gate and signature strike). Content
 comes from one table by collection (`LEGEND_TOUCH` in
-`skins/legend-touch.ts`), no branch for one champion.
+`skins/legend-touch.ts`), never a branch for one champion. Pass 1 (rig
+particles and plain sparks, section 6) was too faint to sell a 5,500-coin
+skin; pass 2 is sized for a 667×375 phone.
 
-| #   | Piece                                  | What it does                                                                                                                          | Cost                                                                                                     | Low / Reduce motion                             |
-| --- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| A   | Cast flourish (prototyped)             | Skills 1–3 throw a fan of the collection's particles out of the fighter's front                                                       | 6 rig particles a cast (3 without the ambient budget); no Graphics calls of its own                      | 3 particles on Low; none (rig draws no effects) |
-| B   | Hit sparks (prototyped)                | Its hits throw 6 streaks in the collection's two colours over the skill's own hit, through the effects engine (`fx.burst`, `spark`)   | 6 particles a hit; sparks are Graphics lines, no glow sprite: glow and smoke cover unchanged             | None (`fx.lavish` is false)                     |
-| C   | A rim that reads (prototyped)          | An ink edge under the gold rim, the rim a little thicker and brighter, the collection marks 3.4 instead of 2.6                        | Full: +1 call (pool, ink, rim…); compact and rim modes: the ink takes the pool's call, so the same count | Compact: ink and rim, no pool                   |
-| D   | Ultimate in the Shop (prototyped)      | The fitting room's Ultimate button for Legendaries too, so a buyer sees the champion's motif                                          | None in a fight                                                                                          | As the Mythical's button                        |
-| E   | Living props (not prototyped)          | One idle loop on the costume's own prop or headwear: the pirate flag or plume waving, the lantern flame flickering, the torch burning | Drawn on the rig's layers within the idle budget (≤ 20 compact, ≤ 40 full)                               | Still on Low? owner's call                      |
-| F   | Motif after the flash (not prototyped) | Hold the motif back ~0.25 s, until the ultimate's flash has passed, so it is seen                                                     | None                                                                                                     | –                                               |
+| #   | Piece                                    | What it does                                                                                                                                                                                         | Low / Reduce motion                         |
+| --- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| A   | Cast: themed pieces                      | Skills 1–3 throw an arc of the collection's own pieces out of the caster toward its aim, through the effects engine (`fx.burst`, kind `token`), about 10 world px each, out in about 300 ms, gone by 0.8 s | 3 pieces on Low; none with Reduce motion   |
+| B   | Hit: themed pieces                       | Its hits throw 5 of the same pieces where they land                                                                                                                                                   | None on Low or with Reduce motion (`fx.lavish`) |
+| C   | A rim that reads                         | An ink edge under the gold rim, the rim a little thicker, the collection marks 3.4 instead of 2.6 (unchanged from pass 1)                                                                            | Compact: ink and rim, no pool               |
+| D   | Ultimate in the Shop                     | The fitting room's Ultimate button for Legendaries too, so a buyer sees the champion's motif                                                                                                         | As the Mythical's button                     |
+| E   | Living prop (one of two built)           | An idle loop over the costume's own prop at the rig's live joint: the Đèn Ông Sao lantern's candle flickers. The Moonsail Bosun's flag was tried and left out (below)                                 | Off on Low (no ambient budget)              |
+| F   | Motif after the flash                    | On an ultimate the champion's own motif comes out 350 ms later, once the ultimate moment's flash (180–220 ms) and the caster's burst have passed                                                     | As before                                   |
 
-Per collection, A and B (from the table):
+The pieces (`fx-tokens.ts`), drawn as Graphics geometry on the engine's
+normal-blend layer, with a thin ink edge so a light piece reads on a light
+court; flat pieces tumble (their width follows the spin):
 
-| Collection      | Cast particle      | Colours                      | Hit sparks                 |
-| --------------- | ------------------ | ---------------------------- | -------------------------- |
-| Nova Vanguard   | light streaks      | the suit's own two           | the skill colour and white |
-| Sky Pirates     | doubloons          | gold                         | gold and pale gold         |
-| Hồn Việt        | mai and đào petals | yellow and coral             | yellow and coral           |
-| Stars & Stripes | stars              | red, blue, white             | red and blue               |
-| Sun Dynasty     | gold sand          | gold and lapis               | gold and lapis             |
-| Wa no Kokoro    | sakura petals      | pink and white               | pink and gold              |
-| Arirang         | obang ribbons      | blue, red, yellow, white     | blue and red               |
-| Hua Yun         | firecracker paper  | red and gold                 | red and gold               |
-| Alma Mexicana   | papel picado       | pink, marigold, teal, violet | pink and marigold          |
+| Collection      | Piece                       | Colours                      |
+| --------------- | --------------------------- | ---------------------------- |
+| Nova Vanguard   | hex plates of armour light  | the skin's skill colour, white |
+| Sky Pirates     | doubloons                   | gold                         |
+| Hồn Việt        | mai and đào blossoms        | yellow and pink              |
+| Stars & Stripes | stars                       | red, blue, white             |
+| Sun Dynasty     | sand glints                 | gold and lapis               |
+| Wa no Kokoro    | sakura petals               | pink and pale pink           |
+| Arirang         | obang ribbons               | blue, red, yellow, white     |
+| Hua Yun         | firecracker paper           | red and gold                 |
+| Alma Mexicana   | papel picado                | pink, marigold, teal, violet |
 
-### Prototype clips (after)
+**Graphics or a baked atlas?** LEAD asked for an atlas drawn once behind
+the loading screen, or Graphics if it measures no worse than main. The
+prototype draws Graphics: it makes no texture at all (textures in the
+four-fighter run: 691 on main and 691 on the branch), adds no glow or
+smoke cover, and the frame numbers below are within run-to-run noise. Its
+one measurable cost is a little more scene-update time at the 95th
+percentile (section 4), the CPU cost LEAD warned of. A build PR should
+measure it on a real older Android phone (`?perf=1`) and bake the pieces
+if it shows there.
 
-Recorded on the branch with the prototype, the same way as the "before"
-clips (Voltkit in every collection, plus Tidefin in Sky Pirates).
+### What the clips show
 
-- `sheets/after-rim-before-after.jpg` (C): idle at fight size, each
-  collection before (upper row) and after (lower row), plus Tidefin and
-  Low. The ink edge keeps the Legendary rim apart from Voltkit's own gold
-  ring; the marks read as marks. This is the clearest gain of the four.
-- `sheets/after-cast-flourish.jpg` (A): Skill 1, frames 0.07 s apart (Alma
-  Mexicana, Hồn Việt, Sky Pirates). Papel picado, petals and doubloons
-  show at the fighter's front once the bolt fades (last two columns).
-  Readable zoomed; at phone size it is a small sprinkle. A first version at
-  2.2 px was invisible behind the bolt; the clips use the second (3.4 px,
-  0.85 s).
-- `sheets/after-hit-before-after.jpg` (B): the same hit before (upper) and
-  after (lower). **Honestly, hard to tell apart**: the skill's own hit
-  sparks are bigger and the six streaks blend in, even after a second
-  version (motes at 1.4–2.2 px vanished on the wooden court). If the owner
-  wants a hit touch, it needs the collection's own shape (a coin, a petal,
-  a star) drawn by the effects engine, a new particle kind; not built here.
-- `sheets/after-shop-ultimate.jpg` (D): the fitting room with the new
-  Ultimate button, one row an action (entrance, victory, ultimate). The
-  champion's motif (Voltkit's storm compass, its Ông Sao star, its rocket)
-  plays in the third row.
-- Clips: `clips/after/<skin>-fight.mp4` (Sky Pirates, Hồn Việt, Alma
-  Mexicana and Tidefin Sky Pirates with A and B at their second version;
-  the other six collections with C and the first A and B),
-  `clips/after/voltkit-sky-pirates-fight-low.mp4`,
-  `clips/after/<skin>-shop.mp4` (D).
+Before (main, f5cee3c) and after (this branch), Voltkit and Astrabun in
+Sky Pirates, Hồn Việt and Wa no Kokoro, idle, walk, dash, attack, a skill
+and the ultimate at a training dummy on the duel's wooden court, High
+graphics.
 
-**Recommendation:** C and D now (clear gain, no cost in a fight); A at the
-prototype's size if the owner likes the sprinkle; B only as themed shapes
-(a new particle kind), or dropped; E (living props) as the next real step
-up, one collection at a time, since that is what the owner described.
+- `clips/pass2/{before,after}-844/<skin>.mp4`: the whole screen, 844×390
+  (encoded at 844 px wide).
+- `clips/pass2/{before,after}-667/<skin>.mp4`: the whole screen, 667×375
+  (encoded at the phone's 2× pixels, 1334×750).
+- `clips/pass2/zoom3x/<skin>-{before,after}.mp4`: the skinned fighter's
+  box at 3× its size on screen (844×390).
+- `sheets/pass2-zoom3x-voltkit.jpg`, `-astrabun.jpg`: the 3× sheet, before
+  and after rows, five beats (idle, the skill's cast, 0.2 s later, the
+  ultimate going off, 0.7 s later).
+- `clips/pass2/shop/<skin>-shop.mp4`, `sheets/pass2-shop-ultimate.jpg`:
+  the fitting room with the Ultimate button (D), one row an action
+  (entrance, victory, ultimate).
+- `sheets/pass2-lantern.jpg`: the Đèn Ông Sao lantern in the fitting room,
+  five frames 0.1 s apart (E).
 
-## 4. Budgets and what was checked
+Read:
 
-Checked:
+- **A reads at battle size now.** Voltkit's doubloons, mai and đào
+  blossoms and sakura petals are clear in the 3× sheet and visible as
+  coloured pieces at 667×375. Astrabun casts Mochi Pound (its Skill 2) in
+  these clips (`SKILL=1`): its Skill 1 is a blink that leaves the zoomed
+  box.
+- **B** shows as a small spray of the same pieces over the skill's own
+  hit; it reads best on a skill whose own hit is small.
+- **F**: the motif now appears after the flash rather than under it, but
+  at battle size it is still a small mark at the head. Making it larger
+  (it is drawn at 1.35× the rig's unit) is the next step if the owner
+  wants it to carry more weight; not done here.
+- **E**: the lantern's candle flickers and its warm core wavers (in the
+  Shop; at battle size it is a few pixels). The Moonsail Bosun's flag and
+  sail ripple were drawn the same way, over the prop at the mallet's art
+  spot, and **left out**: as the paw moved the overlay drifted off the sail
+  and its pennant crossed the face. A moving held prop needs its own rig
+  part, as the pets' moving pieces have; that is a build task, not an
+  overlay.
 
-- **Call budgets** (`tests/unit/epic-signature-fx.test.ts`, 20 tests, all
-  pass on the prototype): idle at most 20 Graphics calls compact and 40
-  full. The ink edge took one call; in compact and rim modes it takes the
-  pool's call (the pool now draws only in full), so compact stays within 20. A first try that added it on top failed at 21 (`voltkit-sky-pirates`).
-- **The prototype's own test** (`tests/unit/legend-touch.test.ts`, 4
-  tests): every Legendary collection has a touch and no other tier does; a
-  cast throws 6 particles with the ambient budget and 3 without; an Epic's
-  cast throws nothing; hit sparks only when the effects engine is lavish
-  (not on Low, not with Reduce motion) and only for a Legendary.
-- **All unit tests:** 444 files, 5,024 passed, 1 skipped.
-- **Visual:** `match-nothing-loads.spec.ts` and `fitting-room.spec.ts`, 48
-  passed. The prototype makes no texture or file: the cast uses the rig's
-  existing particles, the hit `fx.burst` sparks (Graphics lines, no glow
-  sprite). Note that `match-nothing-loads` dresses fighters in raid Skins,
-  not Shop skins, so it does not reach a Legendary's paths; that they load
-  nothing is from reading the code, not from a run.
-- **Typecheck:** clean.
-- **Low and Reduce motion:** A throws 3 particles on Low; B is off on Low
-  and Reduce motion (`fx.lavish`); with Reduce motion the rig draws no skin
-  effects at all (unchanged). Low clip: `clips/after/voltkit-sky-pirates-fight-low.mp4`.
+## 4. Measured (pass 2)
+
+Run alone, one at a time, on this container (CPU rendering: compare runs,
+not phone frame rates).
+
+**`battle-performance.spec.ts`, pvp4** (four fighters in free-for-all, all
+casting on the same ticks), High, every fighter in its Hồn Việt Legendary
+(`PERF_SKIN=hon-viet`, added to the spec), main against the branch, two
+runs each:
+
+| Run      | Scene update mean / p95 (ms) | Frame step mean / p95 (ms) | Frame interval p50 / p95 (ms) | Script (ms) | Textures |
+| -------- | ---------------------------- | -------------------------- | ----------------------------- | ----------- | -------- |
+| main 1   | 2.69 / 3.9                   | 9.11 / 13.8                | 111.1 / 158.3                 | 795         | 691      |
+| main 2   | 2.65 / 4.3                   | 8.73 / 12.5                | 98.4 / 162.2                  | 776         | 691      |
+| branch 1 | 2.69 / 4.8                   | 8.91 / 12.4                | 105.2 / 153.0                 | 809         | 691      |
+| branch 2 | 2.85 / 5.2                   | 9.37 / 13.4                | 120.6 / 170.5                 | 830         | 691      |
+
+Frame step and frame interval overlap between main and the branch. Scene
+update's p95 is higher on both branch runs (4.8 and 5.2 against 3.9 and
+4.3 ms), script time a few percent: a small CPU cost, within noise for two
+runs each but in one direction.
+
+**`effect-budget.spec.ts`** with `EFFECT_BUDGET_MEASURE=1`, each champion
+casting its four skills and ultimate at High, without a skin and in its
+Hồn Việt Legendary (`EFFECT_BUDGET_SKIN=hon-viet`, added to the spec), on
+the branch:
+
+| | Glow cover (max) | Smoke cover (max) | Particles (max) |
+| --- | --- | --- | --- |
+| Limit | 0.6 | 1.0 | 450 |
+| No skin | 0.41 | 0.47 | 300 (Pyranda) |
+| Hồn Việt | 0.46 | 0.50 | 326 (Pyranda) |
+
+Particles rose by up to 26 per champion's heaviest frame (Pyranda 300 →
+326, Lumoth 70 → 92), well under 450. The tokens draw no glow or smoke:
+the glow and smoke differences (both up and down, by champion) are the
+spec's own run-to-run spread, which it puts at up to 40% of a cast's peak.
+
+Also checked:
+
+- `tests/unit/legend-touch.test.ts` (5 tests): every Legendary collection
+  has a touch and no other tier; a cast throws 7 at High and Medium, 3 on
+  Low, none with Reduce motion, none for an Epic or a Mythical; hit pieces
+  only when lavish; every token draws in at most 4 shapes with finite
+  numbers at any spin; the lantern's idle frame stays within 40 calls (full)
+  and 20 (compact) in all four facings.
+- `tests/unit/epic-signature-fx.test.ts` (20 tests): budgets unchanged; the
+  ultimate test now checks the motif waits 350 ms and is gone by 2.25 s.
+- `match-nothing-loads.spec.ts`: see section 6 (pass 1 run); pass 2 makes
+  no texture or file by construction (Graphics only), and the texture count
+  above is unchanged.
+
+UNITCHECKS_PLACEHOLDER
 
 Not checked:
 
-- **`effect-budget.spec.ts` was not run on the prototype**: it measures
-  each champion's kit without a skin, so it cannot see A or B. B adds 6
-  effects-engine particles a hit (life 0.3–0.5 s), no glow and no smoke
-  cover; the heaviest kit peaks at about 218 particles against a limit of 450. A build PR would add a skinned run to that spec.
-- Real phones; frame rates (this container draws on the CPU).
-- The Lobby was not filmed: it draws the same preview as the fitting room's
-  idle (read in `lobby-screen.ts`).
-- Champions other than Voltkit and Tidefin; courts other than the duel's
-  wooden court (a dark court would show B better and C less).
-- Six languages and Poster rules for the Ultimate button: it is the
-  Mythical's existing button (same label, `t("fighters.when.ultimate")`),
-  now also shown for Legendaries; screenshots at 667×375 and the other
-  sizes were not taken.
+- A real older Android phone (the CPU cost above is the open question).
+- Courts other than the duel's wooden court.
+- Champions other than Voltkit and Astrabun for pass 2 (pass 1 also had
+  Tidefin).
+- The Ultimate button's screenshots at 667×375 and the other sizes, and
+  its six languages (it is the Mythical's existing button and label).
+- The Lobby (not filmed; it draws the fitting room's idle preview).
 
 ## 5. Tools
 
 - `scripts/legendary-fx/fight.spec.ts`: a fighter in a skin at fight size
-  (`LOOKS=<skin ids>`, `GRAPHICS`, `MOTION=reduced`, `STAGE`, `OUT`).
+  (`LOOKS=<skin ids>`, `WIDTH`/`HEIGHT`, `GRAPHICS`, `MOTION=reduced`,
+  `STAGE`, `SKILL`, `OUT`).
 - `scripts/legendary-fx/shop.spec.ts`: the fitting room's entrance and
   victory (and ultimate: a Mythical, or a Legendary with `ULT=1` on the
   prototype).
+- `EFFECT_BUDGET_SKIN=<collection>` (effect-budget) and
+  `PERF_SKIN=<collection>` (battle-performance): every caster wears its
+  skin of that collection.
 
 ```bash
 PW_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome \
@@ -250,3 +300,13 @@ PW_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome \
   npx playwright test --config scripts/legendary-fx/playwright.config.ts \
   scripts/legendary-fx/fight.spec.ts --trace off --workers=2
 ```
+
+## 6. Pass 1 (kept for the record)
+
+Pass 1 drew the cast as rig particles (2.2, then 3.4 px) and the hit as
+plain sparks. LEAD's review: too faint to sell the skin. Its sheets and
+clips: `sheets/pass1-after-*.jpg`, `clips/pass1-after/`. What it found
+still holds for C (the rim) and D (the Shop button). Its checks: all unit
+tests passed (444 files, 5,024 tests, 1 skipped), `match-nothing-loads` and
+`fitting-room` 48 passed, the ink edge fitting the 20-call compact budget
+by taking the pool's call.

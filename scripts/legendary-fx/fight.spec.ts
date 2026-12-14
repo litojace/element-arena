@@ -28,6 +28,9 @@ const OUT = resolve(process.env.OUT ?? "legendary-fx");
 const GRAPHICS = process.env.GRAPHICS ?? "high";
 const REDUCED = process.env.MOTION === "reduced";
 const STAGE = Number(process.env.STAGE) || 3;
+/** The skill cast at 3.3 s (0-based; Astrabun's Skill 1 is a blink that
+ * leaves the zoomed box, so its clips cast Skill 2). */
+const SKILL = Number(process.env.SKILL) || 0;
 const FPS = 30;
 const VIEW = {
   width: Number(process.env.WIDTH) || 844,
@@ -159,7 +162,7 @@ for (const look of LOOKS)
         [at(2.4)]: "w.__act.basic = true",
         [at(2.5)]: "w.__act.dx = 1",
         [at(WALK_BACK)]: "w.__act.dx = 0",
-        [at(3.3)]: "w.__act.skill = 0",
+        [at(3.3)]: `w.__act.skill = ${SKILL}`,
         [at(4.1)]: "w.__act.skill = w.__ult",
       };
       const act = script[f] ?? "";
