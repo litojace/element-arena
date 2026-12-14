@@ -43,8 +43,10 @@ interface Pose {
 }
 // Inside the rig's crop for the back layer, which a Goldmend widens for them
 // (GOLDMEND_BOUNDS in animation/assets.ts; tests/unit/goldmend-art.test.ts).
+// The spread is tucked in (owner, 14 Dec: "cánh vương ra rộng quá thu lại
+// xíu"): about 15% narrower than draft 4 in every view.
 const POSE: Pose = {
-  span: 82,
+  span: 70,
   arch: [0.24, 1.1],
   tip: [0.98, 0.84],
   inner: -102,
@@ -61,11 +63,27 @@ const POSE: Pose = {
  * show below the roots.
  */
 const BACK_POSE: Pose = {
-  span: 80,
+  span: 68,
   arch: [0.4, 0.9],
   tip: [1, 0.86],
   inner: -78,
   outer: -40,
+  primaries: 11,
+  starts: [0.24, 0.16, 0.08],
+};
+/**
+ * In profile (owner, 14 Dec: "góc ngang của skin phần cánh ép vô vai tướng
+ * nhiều quá"): the wing grows from the shoulder blade on the back, behind
+ * the shoulder, and reaches back and a little up, clear of the arm and the
+ * shoulder's outline; its innermost feathers start further out and point
+ * down and back instead of hanging over the arm.
+ */
+const PROFILE_POSE: Pose = {
+  span: 64,
+  arch: [0.32, 0.95],
+  tip: [1, 0.8],
+  inner: -62,
+  outer: -36,
   primaries: 11,
   starts: [0.24, 0.16, 0.08],
 };
@@ -254,14 +272,17 @@ export function angelWings(
           "far",
           wing(
             k,
-            k.C - k.side * k.W * 0.1,
-            k.T - 6,
+            // The far wing: from the far shoulder blade, higher on screen
+            // (it is farther), so its upper edge shows above the near one.
+            k.C - k.side * k.W * 0.62,
+            k.T - 13,
             back,
             lit,
             light,
             hot,
             0.85,
             true,
+            PROFILE_POSE,
           ),
         ),
       ],
@@ -269,7 +290,20 @@ export function angelWings(
         "scarf",
         mark(
           "near",
-          wing(k, k.C - k.side * k.W * 0.45, k.T - 1, back, lit, light, hot),
+          // Rooted at the shoulder blade, on the back's outline behind the
+          // shoulder.
+          wing(
+            k,
+            k.C - k.side * k.W * 0.88,
+            k.T - 2,
+            back,
+            lit,
+            light,
+            hot,
+            1,
+            false,
+            PROFILE_POSE,
+          ),
         ),
       ],
     ];
