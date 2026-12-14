@@ -12,7 +12,7 @@ import {
   type SkinLook,
 } from "../creature-design";
 import { FAN_STAGE } from "../skins/mythic-art";
-import { SKIN_ART } from "../skins/skin-art";
+import { SKIN_ART, isMythicArt } from "../skins/skin-art";
 import {
   frontPartBounds,
   profilePartBounds,
@@ -55,7 +55,8 @@ export function skinSuffix(id: CharacterId, worn?: SkinLook | null) {
   const stage = look.stage ?? 1;
   const art = SKIN_ART[look.skin];
   const staged =
-    !!art.mythic || (art.stageAccessories ?? []).some((s) => stage >= s.stage);
+    isMythicArt(art) ||
+    (art.stageAccessories ?? []).some((s) => stage >= s.stage);
   return `~${look.skin}${staged ? `~${stage}` : ""}`;
 }
 export function rigKey(id: CharacterId, dir: Facing, part: Part, suffix = "") {
@@ -107,6 +108,19 @@ const wearsCostume = (look: SkinLook | null) =>
   !!look &&
   (SKIN_ART[look.skin]?.accessories ?? []).some((a) => COSTUMES.test(a));
 /**
+ * A Goldmend Mythical's pieces reach past a costume's back piece (its
+ * restyled wings and back: Halcyra's wing-arms from behind, Mossloth's
+ * lilies, skins/goldmend-concepts.ts): the layers they go on crop a wider
+ * box, only for it.
+ */
+const GOLDMEND_BOUNDS: Partial<Record<Part, number[]>> = {
+  ...COSTUME_BOUNDS,
+  wings: [-70, -60, 340, 250],
+  backpiece: [-70, -60, 340, 250],
+  scarf: [-70, -60, 340, 270],
+  body: [-70, -60, 340, 270],
+};
+/**
  * From behind, a Void Knight's sword fan is the nearest piece and goes on
  * `scarf` (skins/mythic-art.ts, FAN_STAGE): that layer crops the wings' box
  * then, so the blades aren't cut off.
@@ -116,6 +130,7 @@ const FAN_FROM_BEHIND: Partial<Record<Part, number[]>> = {
 };
 /** The wider crops a look's parts take in a view, if any. */
 function lookBounds(look: SkinLook | null, dir: Facing) {
+  if (look && SKIN_ART[look.skin]?.goldmend) return GOLDMEND_BOUNDS;
   if (wearsCostume(look)) return COSTUME_BOUNDS;
   const fan =
     !!look &&

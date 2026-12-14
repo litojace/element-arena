@@ -173,10 +173,14 @@ for (const size of SIZES)
                 `${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`,
             ),
           );
-        // A phone's Mythic Hall shows one fighter's Mythical, not a grid.
-        if (size.phone && section === "mythic")
-          await expect(page.locator(".fit-mythic-one")).toBeVisible();
-        else expect(new Set(sizes).size, section).toBe(1);
+        // A phone's Mythic Hall shows one fighter's Mythicals (its Void
+        // Knight and its Goldmend), not a grid of every fighter's.
+        if (size.phone && section === "mythic") {
+          const cards = page.locator(".fit-mythic-one");
+          await expect(cards).toHaveCount(2);
+          for (const card of await cards.all())
+            await expect(card).toBeVisible();
+        } else expect(new Set(sizes).size, section).toBe(1);
         await snap(page, info, `fitting-room-shop-${section}-${size.name}`);
       }
 

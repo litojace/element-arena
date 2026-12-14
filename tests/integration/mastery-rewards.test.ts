@@ -210,6 +210,27 @@ it("pays a tier's shards as coins when its fighter's Mythicals are all owned", a
   ]);
 });
 
+// With the Goldmend in the Shop, owning the Void Knight alone no longer
+// turns a tier's shards into coins: the champion still has a Mythical to
+// collect for (20261214170000_goldmend_mythicals.sql).
+it("pays a tier's shards as shards while one of its fighter's Mythicals is not owned", async () => {
+  await db.query(
+    "insert into public.arena_owned_items(player_id, item_id) values ($1, 'voltkit-stormcrown')",
+    [ana],
+  );
+  await play("voltkit", 15);
+  expect(await shards()).toBe(
+    MASTERY_REWARDS.Bronze.shards + MASTERY_REWARDS.Silver.shards,
+  );
+  const extra = (
+    await db.query(
+      "select 1 from public.arena_coin_ledger where player_id=$1 and reason='mastery-shards'",
+      [ana],
+    )
+  ).rows;
+  expect(extra).toEqual([]);
+});
+
 it("pays only the shards that don't fit as coins", async () => {
   await db.query(
     "insert into public.arena_mythic_shards(player_id, champion, shards) values ($1, 'cindrake', $2)",

@@ -62,6 +62,11 @@
     "rarity": "mythical"
    },
    {
+    "id": "voltkit-goldmend",
+    "name": "Thunderglaze",
+    "rarity": "mythical"
+   },
+   {
     "id": "voltkit-nova-vanguard",
     "name": "Pulse Courier",
     "rarity": "legendary"
@@ -70,14 +75,9 @@
     "id": "voltkit-sky-pirates",
     "name": "Storm Corsair",
     "rarity": "legendary"
-   },
-   {
-    "id": "voltkit-hon-viet",
-    "name": "Đèn Ông Sao",
-    "rarity": "legendary"
    }
   ],
-  "skinCount": 27
+  "skinCount": 28
  },
  {
   "id": "coilemur",
@@ -140,6 +140,11 @@
     "rarity": "mythical"
    },
    {
+    "id": "coilemur-goldmend",
+    "name": "Arcglaze",
+    "rarity": "mythical"
+   },
+   {
     "id": "coilemur-nova-vanguard",
     "name": "Flux Runner",
     "rarity": "legendary"
@@ -148,14 +153,9 @@
     "id": "coilemur-sky-pirates",
     "name": "Rigging Runner",
     "rarity": "legendary"
-   },
-   {
-    "id": "coilemur-hon-viet",
-    "name": "Nghệ Nhân Đàn Bầu",
-    "rarity": "legendary"
    }
   ],
-  "skinCount": 27
+  "skinCount": 28
  },
  {
   "id": "cindrake",
@@ -219,6 +219,11 @@
     "rarity": "mythical"
    },
    {
+    "id": "cindrake-goldmend",
+    "name": "Kilnheart",
+    "rarity": "mythical"
+   },
+   {
     "id": "cindrake-nova-vanguard",
     "name": "Solar Forger",
     "rarity": "legendary"
@@ -227,14 +232,9 @@
     "id": "cindrake-sky-pirates",
     "name": "Cinder Buccaneer",
     "rarity": "legendary"
-   },
-   {
-    "id": "cindrake-hon-viet",
-    "name": "Thánh Gióng",
-    "rarity": "legendary"
    }
   ],
-  "skinCount": 27
+  "skinCount": 28
  },
  {
   "id": "pyranda",
@@ -299,6 +299,11 @@
     "rarity": "mythical"
    },
    {
+    "id": "pyranda-goldmend",
+    "name": "Emberkiln",
+    "rarity": "mythical"
+   },
+   {
     "id": "pyranda-nova-vanguard",
     "name": "Cinder Medic",
     "rarity": "legendary"
@@ -307,14 +312,9 @@
     "id": "pyranda-sky-pirates",
     "name": "Spice Raider",
     "rarity": "legendary"
-   },
-   {
-    "id": "pyranda-hon-viet",
-    "name": "Hạt Dẻ Phố Cổ",
-    "rarity": "legendary"
    }
   ],
-  "skinCount": 27
+  "skinCount": 28
  },
  {
   "id": "tidefin",
@@ -377,6 +377,11 @@
     "rarity": "mythical"
    },
    {
+    "id": "tidefin-goldmend",
+    "name": "Celadon Tide",
+    "rarity": "mythical"
+   },
+   {
     "id": "tidefin-nova-vanguard",
     "name": "Riptide Ranger",
     "rarity": "legendary"
@@ -385,14 +390,9 @@
     "id": "tidefin-sky-pirates",
     "name": "Tide Admiral",
     "rarity": "legendary"
-   },
-   {
-    "id": "tidefin-hon-viet",
-    "name": "Hoa Đăng",
-    "rarity": "legendary"
    }
   ],
-  "skinCount": 27
+  "skinCount": 28
  },
  {
   "id": "glacelle",
@@ -457,6 +457,11 @@
     "rarity": "mythical"
    },
    {
+    "id": "glacelle-goldmend",
+    "name": "Frostglaze",
+    "rarity": "mythical"
+   },
+   {
     "id": "glacelle-nova-vanguard",
     "name": "Frost Weaver",
     "rarity": "legendary"
@@ -465,14 +470,9 @@
     "id": "glacelle-sky-pirates",
     "name": "Frost Privateer",
     "rarity": "legendary"
-   },
-   {
-    "id": "glacelle-hon-viet",
-    "name": "Sương Sa Pa",
-    "rarity": "legendary"
    }
   ],
-  "skinCount": 27
+  "skinCount": 28
  },
  {
   "id": "auralynx",
@@ -535,6 +535,11 @@
     "rarity": "mythical"
    },
    {
+    "id": "auralynx-goldmend",
+    "name": "Prism Reliquary",
+    "rarity": "mythical"
+   },
+   {
     "id": "auralynx-nova-vanguard",
     "name": "Prism Sentinel",
     "rarity": "legendary"
@@ -543,14 +548,9 @@
     "id": "auralynx-sky-pirates",
     "name": "Prism Navigator",
     "rarity": "legendary"
-   },
-   {
-    "id": "auralynx-hon-viet",
-    "name": "Võ Sư Vovinam",
-    "rarity": "legendary"
    }
   ],
-  "skinCount": 27
+  "skinCount": 28
  },
  {
   "id": "halcyra",
@@ -612,6 +612,11 @@
     "rarity": "mythical"
    },
    {
+    "id": "halcyra-goldmend",
+    "name": "Halo Herald",
+    "rarity": "mythical"
+   },
+   {
     "id": "halcyra-nova-vanguard",
     "name": "Gale Captain",
     "rarity": "legendary"
@@ -620,14 +625,9 @@
     "id": "halcyra-sky-pirates",
     "name": "Crow's Nest Ace",
     "rarity": "legendary"
-   },
-   {
-    "id": "halcyra-hon-viet",
-    "name": "Chim Lạc Đông Sơn",
-    "rarity": "legendary"
    }
   ],
-  "skinCount": 27
+  "skinCount": 28
  },
  {
   "id": "lumoth",
@@ -690,6 +690,11 @@
     "rarity": "mythical"
    },
    {
+    "id": "lumoth-goldmend",
+    "name": "Lumen Relic",
+    "rarity": "mythical"
+   },
+   {
     "id": "lumoth-nova-vanguard",
     "name": "Lumen Warden",
     "rarity": "legendary"
@@ -698,14 +703,9 @@
     "id": "lumoth-sky-pirates",
     "name": "Lantern Lookout",
     "rarity": "legendary"
-   },
-   {
-    "id": "lumoth-hon-viet",
-    "name": "Đèn Lồng Hội An",
-    "rarity": "legendary"
    }
   ],
-  "skinCount": 27
+  "skinCount": 28
  },
  {
   "id": "sunbara",
@@ -767,6 +767,11 @@
     "rarity": "mythical"
    },
    {
+    "id": "sunbara-goldmend",
+    "name": "Dawnglaze",
+    "rarity": "mythical"
+   },
+   {
     "id": "sunbara-nova-vanguard",
     "name": "Dawn Defender",
     "rarity": "legendary"
@@ -775,14 +780,9 @@
     "id": "sunbara-sky-pirates",
     "name": "Sunset Skipper",
     "rarity": "legendary"
-   },
-   {
-    "id": "sunbara-hon-viet",
-    "name": "Xuân Hoa Mai",
-    "rarity": "legendary"
    }
   ],
-  "skinCount": 27
+  "skinCount": 28
  },
  {
   "id": "mystowl",
@@ -846,6 +846,11 @@
     "rarity": "mythical"
    },
    {
+    "id": "mystowl-goldmend",
+    "name": "Oracle Porcelain",
+    "rarity": "mythical"
+   },
+   {
     "id": "mystowl-nova-vanguard",
     "name": "Night Cartographer",
     "rarity": "legendary"
@@ -854,14 +859,9 @@
     "id": "mystowl-sky-pirates",
     "name": "Chart Quartermaster",
     "rarity": "legendary"
-   },
-   {
-    "id": "mystowl-hon-viet",
-    "name": "Liền Chị Quan Họ",
-    "rarity": "legendary"
    }
   ],
-  "skinCount": 27
+  "skinCount": 28
  },
  {
   "id": "astrabun",
@@ -924,6 +924,11 @@
     "rarity": "mythical"
    },
    {
+    "id": "astrabun-goldmend",
+    "name": "Starlit Relic",
+    "rarity": "mythical"
+   },
+   {
     "id": "astrabun-nova-vanguard",
     "name": "Comet Strider",
     "rarity": "legendary"
@@ -932,14 +937,9 @@
     "id": "astrabun-sky-pirates",
     "name": "Moonsail Bosun",
     "rarity": "legendary"
-   },
-   {
-    "id": "astrabun-hon-viet",
-    "name": "Thỏ Ngọc Cung Trăng",
-    "rarity": "legendary"
    }
   ],
-  "skinCount": 27
+  "skinCount": 28
  },
  {
   "id": "terradon",
@@ -1003,6 +1003,11 @@
     "rarity": "mythical"
    },
    {
+    "id": "terradon-goldmend",
+    "name": "Mended Mountain",
+    "rarity": "mythical"
+   },
+   {
     "id": "terradon-nova-vanguard",
     "name": "Bulwark Grove",
     "rarity": "legendary"
@@ -1011,14 +1016,9 @@
     "id": "terradon-sky-pirates",
     "name": "Ironhull Captain",
     "rarity": "legendary"
-   },
-   {
-    "id": "terradon-hon-viet",
-    "name": "Kim Quy",
-    "rarity": "legendary"
    }
   ],
-  "skinCount": 27
+  "skinCount": 28
  },
  {
   "id": "wombolder",
@@ -1082,6 +1082,11 @@
     "rarity": "mythical"
    },
    {
+    "id": "wombolder-goldmend",
+    "name": "Bedrock Relic",
+    "rarity": "mythical"
+   },
+   {
     "id": "wombolder-nova-vanguard",
     "name": "Quake Marshal",
     "rarity": "legendary"
@@ -1090,14 +1095,9 @@
     "id": "wombolder-sky-pirates",
     "name": "Anchor Warden",
     "rarity": "legendary"
-   },
-   {
-    "id": "wombolder-hon-viet",
-    "name": "Mùa Lúa Chín",
-    "rarity": "legendary"
    }
   ],
-  "skinCount": 27
+  "skinCount": 28
  },
  {
   "id": "duskveil",
@@ -1160,6 +1160,11 @@
     "rarity": "mythical"
    },
    {
+    "id": "duskveil-goldmend",
+    "name": "Crescent Vessel",
+    "rarity": "mythical"
+   },
+   {
     "id": "duskveil-nova-vanguard",
     "name": "Echo Beacon",
     "rarity": "legendary"
@@ -1168,14 +1173,9 @@
     "id": "duskveil-sky-pirates",
     "name": "Ghost Ship Wisp",
     "rarity": "legendary"
-   },
-   {
-    "id": "duskveil-hon-viet",
-    "name": "Đèn Kéo Quân",
-    "rarity": "legendary"
    }
   ],
-  "skinCount": 27
+  "skinCount": 28
  },
  {
   "id": "shadopus",
@@ -1238,6 +1238,11 @@
     "rarity": "mythical"
    },
    {
+    "id": "shadopus-goldmend",
+    "name": "Inkglaze",
+    "rarity": "mythical"
+   },
+   {
     "id": "shadopus-nova-vanguard",
     "name": "Deepwatch Oracle",
     "rarity": "legendary"
@@ -1246,14 +1251,9 @@
     "id": "shadopus-sky-pirates",
     "name": "Kraken Captain",
     "rarity": "legendary"
-   },
-   {
-    "id": "shadopus-hon-viet",
-    "name": "Tướng Hát Bội",
-    "rarity": "legendary"
    }
   ],
-  "skinCount": 27
+  "skinCount": 28
  },
  {
   "id": "pangrove",
@@ -1317,6 +1317,11 @@
     "rarity": "mythical"
    },
    {
+    "id": "pangrove-goldmend",
+    "name": "Bloomglaze",
+    "rarity": "mythical"
+   },
+   {
     "id": "pangrove-nova-vanguard",
     "name": "Briar Bastion",
     "rarity": "legendary"
@@ -1325,14 +1330,9 @@
     "id": "pangrove-sky-pirates",
     "name": "Jungle Corsair",
     "rarity": "legendary"
-   },
-   {
-    "id": "pangrove-hon-viet",
-    "name": "Đầm Sen Đồng Tháp",
-    "rarity": "legendary"
    }
   ],
-  "skinCount": 27
+  "skinCount": 28
  },
  {
   "id": "mossloth",
@@ -1397,6 +1397,11 @@
     "rarity": "mythical"
    },
    {
+    "id": "mossloth-goldmend",
+    "name": "Lotus Relic",
+    "rarity": "mythical"
+   },
+   {
     "id": "mossloth-nova-vanguard",
     "name": "Cloud Keeper",
     "rarity": "legendary"
@@ -1405,13 +1410,8 @@
     "id": "mossloth-sky-pirates",
     "name": "Hammock Pirate",
     "rarity": "legendary"
-   },
-   {
-    "id": "mossloth-hon-viet",
-    "name": "Ông Đồ",
-    "rarity": "legendary"
    }
   ],
-  "skinCount": 27
+  "skinCount": 28
  }
 ]

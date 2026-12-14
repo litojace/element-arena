@@ -6,6 +6,7 @@ import { fashionCut } from "./fashion-fits";
 import { cutBox, UNDER } from "./rare-fashion";
 import { DESIGNS, aoDaiBack, tailorBack, type Kit } from "./modern-designs";
 import { VANGUARD_LOOK } from "./modern-vanguard";
+import { GOLDMEND_LOOK, ELEMENT_LIGHT, GLAZE } from "./goldmend-look";
 import "./modern-viet";
 import "./modern-viet-legend";
 import "./modern-hero";
@@ -22,6 +23,7 @@ import "./modern-racing";
 import "./modern-pirates";
 import "./modern-vanguard";
 import "./modern-kit";
+import "./modern-goldmend";
 // Epic signature props, drawn after the Hero Squad and Neon Campus designs.
 import "./epic-props";
 // Legendary headwear and props, drawn over their costumes (after them).
@@ -46,7 +48,7 @@ import "./legend-details-stars";
  *    `data-i` giving each light's place in the row;
  *  - twinkle: sparkles that glint at their own moments.
  */
-export type ModernTheme = "campus" | "hero" | "idol" | "rain" | "racing" | "viet" | "stars" | "vietlegend" | "pirates" | "vanguard" | "sun" | "wa" | "han" | "hua" | "mex" | "kit";
+export type ModernTheme = "campus" | "hero" | "idol" | "rain" | "racing" | "viet" | "stars" | "vietlegend" | "pirates" | "vanguard" | "sun" | "wa" | "han" | "hua" | "mex" | "kit" | "goldmend";
 /** The Epic collections among them, whose cloth is tailored. */
 const EPIC_THEMES = new Set<ModernTheme>(["campus", "hero", "idol", "racing", "kit"]);
 
@@ -62,6 +64,9 @@ const LEGEND_GOLD = "#f2c14e",
 const legendTrim = (theme: ModernTheme, id: CharacterId): { band: string; bevel: string; glow: boolean } | null =>
   theme === "vanguard"
     ? { band: VANGUARD_LOOK[id].glow, bevel: VANGUARD_LOOK[id].suit, glow: true }
+    : theme === "goldmend" && GOLDMEND_LOOK[id]
+      ? // A Mythical's edge: gold mending, the element's light inside it.
+        { band: ELEMENT_LIGHT[GOLDMEND_LOOK[id].element].light, bevel: GLAZE.gilt, glow: true }
     : theme === "pirates" || theme === "vietlegend" || theme === "stars" || theme === "sun" || theme === "wa" || theme === "han" || theme === "hua" || theme === "mex"
       ? { band: LEGEND_GOLD, bevel: LEGEND_BEVEL, glow: false }
       : null;
