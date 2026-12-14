@@ -95,7 +95,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.alma-mexicana.skinText":
     "Una figura de la herencia mexicana con traje completo y los objetos de su historia, bordados y papel picado que brillan, aterrizaje entre cempasúchil y victoria con papel picado",
   "shop.collection.goldmend.skinText":
-    "Agrietado, remendado con oro y, quién sabe cómo, aún más bonito: porcelana con sus piezas rehechas, alas de ángel en el Despertar II y un halo dorado en el III",
+    "Agrietado, remendado con oro y, quién sabe cómo, aún más bonito: porcelana con sus piezas rehechas, sus propias partes vueltas angelicales en el Despertar II y el oro brillando en el III",
 
   "shop.skin.voltkit-wayfarer": "Explorador Ámbar",
   "shop.skin.voltkit-moonlit-tea": "Té de Yuzu",

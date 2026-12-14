@@ -93,7 +93,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.alma-mexicana.skinText":
     "身穿全套服饰的墨西哥传统人物，带着自己故事里的道具，刺绣和彩色剪纸闪闪发光，在万寿菊中登场，用彩色剪纸庆祝胜利",
   "shop.collection.goldmend.skinText":
-    "裂了，用金补好，居然更好看了：白瓷身，自己的小物件用瓷和金重做，觉醒二阶长出天使翅膀，三阶戴上镀金光环",
+    "裂了，用金补好，居然更好看了：白瓷身，自己的小物件用瓷和金重做，觉醒二阶自己的身体部位化作天使模样，三阶金纹发光",
 
   "shop.skin.voltkit-wayfarer": "琥珀探路者",
   "shop.skin.voltkit-moonlit-tea": "柚子茶",

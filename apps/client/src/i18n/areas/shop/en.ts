@@ -107,7 +107,7 @@ export const shop = {
   "shop.collection.alma-mexicana.skinText":
     "A beloved figure of Mexican heritage in full costume with props from its story, glowing embroidery and papel picado, a marigold landing and a papel-picado victory",
   "shop.collection.goldmend.skinText":
-    "Cracked, mended in gold, somehow even prettier: porcelain with its own pieces re-made, angel wings at Awakening II and a gilded halo at III",
+    "Cracked, mended in gold, somehow even prettier: porcelain with its own pieces re-made, its own parts turned angelic at Awakening II and the gold aglow at III",
 
   // Champion skins (shop.ts CHAMPION_SKINS) by id: the name, and its own line where the collection has none.
   "shop.skin.voltkit-wayfarer": "Amber Pathfinder",
