@@ -196,18 +196,26 @@ Second batch (briefs only, to draw after the owner judges the direction):
   angel scribe: its arm tips dipped in gold ink, a quill in one arm, gold
   ink flourishes on the mantle.
 
-### The Stage III ring: dropped
+### The Stage III ring: kept, whole from every side
 
-The gilded ring that turned behind the back at Stage III (draft 4, kept
-from the first proposal) was designed to sit behind angel wings. Without
-them it dominated every champion at battle size, a big gold sun rather than
-the champion's own angel. Lead's review (14 Dec): drop it; each champion's
-own Stage III emblem is the step up (the lit eyes, the night-sky lining,
-the rose window, the sun stone, the olive sprig, the lilies). The entrance
-and victory keep their shards, light column, rays and gold flakes, without
-the ring. The small gold ring on the floor at Stages II and III stays: at
-battle size it reads as a quiet mark of a Mythical under the fighter, not
-as part of the champion.
+The gilded ring turning behind the back at Stage III stays (owner, 14 Dec,
+overriding the lead's call to drop it). The owner reported loops of it
+missing from behind: the old drawing showed only its outer band and plain
+fleurons from behind, faded where it crossed the head and back. Now every
+part of it (outer band, fleurons and gems, inner band and diamonds, the
+inner ring of light and its spokes) is drawn where it really is: from the
+front all of it behind the fighter; from behind all of it in front, over
+the body, the head, the wings and the back; in profile an edge-on ellipse,
+its near half in front and its far half behind (`goldmend-fx.ts`,
+`backHalo` and `haloNear`; `tests/unit/goldmend-ring.test.ts`). Only its
+soft light stays behind the fighter, so it never tints a face. The
+champions' own Stage III emblems keep their larger size and lit hearts. The
+small gold ring on the floor at Stages II and III stays (lead: it reads
+well at battle size).
+
+Crops: [ring-crops.webp](redesign/ring-crops.webp) (Lumoth, Terradon,
+Glacelle, Auralynx, Stage III, front, side and back, two frames of the
+turning ring).
 
 ## 1. The theme
 
