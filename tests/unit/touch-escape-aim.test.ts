@@ -1,0 +1,95 @@
+import { describe, expect, it } from "vitest";
+import { CHARACTERS } from "../../packages/shared/src/index";
+import {
+  escapeAim,
+  followsStick,
+  movesCaster,
+} from "../../apps/client/src/touch-escape-aim";
+
+const skills = Object.values(CHARACTERS).flatMap((c) => c.skills);
+const byName = (name: string) => {
+  const a = skills.find((s) => s.name === name);
+  if (!a) throw new Error(`no skill named ${name} in the roster`);
+  return a;
+};
+const me = { x: 800, y: 450 };
+const enemyRight = { x: 1100, y: 450 };
+const stickLeft = { x: -1, y: 0 };
+const stickRight = { x: 1, y: 0 };
+
+describe("escapes on phones: which skills follow the stick", () => {
+  it("every dash, rush, leap, blink and vault in the roster, and Lazy Swap", () => {
+    const steered = skills
+      .filter((a) => followsStick(a))
+      .map((a) => a.name)
+      .sort();
+    expect(steered).toEqual(
+      [
+        "Burrow Rush",
+        "Facet Guard",
+        "Full Moon",
+        "Landslide",
+        "Lazy Swap",
+        "Magma Leap",
+        "Moon Hop",
+        "River Dash",
+        "Shell Ricochet",
+      ].sort(),
+    );
+    expect(movesCaster(byName("Lazy Swap"))).toBe(false);
+  });
+  it("shots, zones and strikes keep the automatic aim", () => {
+    for (const name of ["Static Lance", "Lightning Rod", "Mind Maze"])
+      expect(
+        escapeAim(byName(name), me, stickLeft, enemyRight),
+        name,
+      ).toBeUndefined();
+  });
+});
+
+describe("escapes on phones: where they go", () => {
+  for (const name of [
+    "River Dash",
+    "Moon Hop",
+    "Magma Leap",
+    "Facet Guard",
+    "Burrow Rush",
+  ])
+    it(`${name}: the stick held away from the enemy escapes that way`, () => {
+      const a = byName(name);
+      const at = escapeAim(a, me, stickLeft, enemyRight)!;
+      expect(at.x).toBeLessThan(me.x);
+      expect(at.y).toBeCloseTo(me.y);
+      const reach = a.kind === "counter" ? a.lunge! : a.range;
+      expect(me.x - at.x).toBeCloseTo(reach);
+    });
+  it("the stick toward or across the enemy, or at rest: the automatic aim", () => {
+    const hop = byName("Moon Hop");
+    expect(escapeAim(hop, me, stickRight, enemyRight)).toBeUndefined();
+    expect(escapeAim(hop, me, { x: 0, y: 1 }, enemyRight)).toBeUndefined();
+    expect(escapeAim(hop, me, { x: 0, y: 0 }, enemyRight)).toBeUndefined();
+    // A barely pushed stick is not a choice.
+    expect(escapeAim(hop, me, { x: -0.1, y: 0 }, enemyRight)).toBeUndefined();
+  });
+  it("with no enemy to aim at, any push steers", () => {
+    const at = escapeAim(byName("River Dash"), me, stickRight, undefined)!;
+    expect(at.x).toBeGreaterThan(me.x);
+  });
+  it("Lazy Swap goes to the own seedling the stick points at, within reach", () => {
+    const swap = byName("Lazy Swap");
+    const behind = { x: me.x - 300, y: me.y + 40 };
+    const aside = { x: me.x, y: me.y + 300 };
+    const far = { x: me.x - swap.range - 50, y: me.y };
+    expect(
+      escapeAim(swap, me, stickLeft, enemyRight, [aside, far, behind]),
+    ).toEqual(behind);
+    // No seedling that way: the automatic aim (the enemy).
+    expect(
+      escapeAim(swap, me, stickLeft, enemyRight, [aside, far]),
+    ).toBeUndefined();
+    // Toward the enemy: the automatic aim even with a seedling there.
+    expect(
+      escapeAim(swap, me, stickRight, enemyRight, [{ x: me.x + 200, y: me.y }]),
+    ).toBeUndefined();
+  });
+});

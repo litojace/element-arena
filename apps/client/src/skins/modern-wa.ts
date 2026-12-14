@@ -9,7 +9,12 @@ import {
   type Kit,
 } from "./modern-designs";
 import { CHESTNUT, lanternSpot } from "./legend-details";
-import { onWrapBand, wrapBand, wrapBandLine } from "./head-fit";
+import {
+  backdropBehindHead,
+  onWrapBand,
+  wrapBand,
+  wrapBandLine,
+} from "./head-fit";
 
 /**
  * Wa no Kokoro (Legendary): Japanese heritage. Every figure wears cloth of
@@ -1658,13 +1663,15 @@ export const WA: Record<CharacterId, Design> = {
       );
     }
     if (!k.back) {
-      const mx = k.hx - (k.side ? k.side * 18 : 0),
-        my = k.ht - 18;
+      // Behind the head, past its back in profile (backdropBehindHead).
+      const { x: mx, y: my, mark } = backdropBehindHead(k, k.ht - 18, 15);
       k.put(
         "wings",
         k.lume(
           "pulse",
-          k.circle(mx, my, 15, "#fff3c4", "#f2c14e", 1),
+          k
+            .circle(mx, my, 15, "#fff3c4", "#f2c14e", 1)
+            .replace("<circle", `<circle ${mark}`),
           0,
           "#fff3c4",
         ) +

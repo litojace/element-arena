@@ -91,6 +91,7 @@ import {
   botPetLoadout,
   type PetLoadout,
   type PetPower,
+  SKILL_INPUT_BUFFER,
 } from "../../../packages/shared/src/index.js";
 import { chooseRite, type BotBrain } from "./bot.js";
 import { projectileContact } from "./projectile-collision.js";
@@ -105,8 +106,6 @@ const FFA_SPAWNS = [
 ];
 /** Seconds between overtime / closing-ring damage ticks. */
 const DRAIN_INTERVAL = 0.5;
-/** Preserve a discrete skill tap through a short attack recovery, never a long cast. */
-const SKILL_INPUT_BUFFER = 0.18;
 /** Knockback a point-blank shot (`knockbackNear`) keeps beyond its reach. */
 const NEAR_KNOCKBACK_FAR = 20;
 /** Seconds after a cast out of stealth in which its first hit gets the ambush bonus. */
