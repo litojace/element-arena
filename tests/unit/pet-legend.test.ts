@@ -112,4 +112,24 @@ describe("a Legendary's own piece", () => {
       PET_SKINS.filter((s) => s.accessory === "paladin-helm").map((s) => s.id),
     ).toEqual(["pet-quillpup-paladin"]);
   });
+
+  it("a helm hides a Quillpup's hairline: no jags round the helm's edge", () => {
+    // (LEAD's review, 14 Dec: the hairline's jags round Sky Paladin's helm
+    // read as a broken eggshell.) Its spiky cap is drawn under a clip named
+    // for it (pet-bodies.ts quillCap); under a helm there is none.
+    const cap = (id: string, view: PetView) =>
+      petLayers(PET_SKIN_BY_ID[id]!, "t", view)
+        .layers.map(([, svg]) => svg)
+        .join("")
+        .includes(`-cap-${view}`);
+    for (const view of ["front", "front3q", "side"] as const) {
+      expect(cap("pet-quillpup-classic", view), view).toBe(true);
+      for (const id of [
+        "pet-quillpup-paladin",
+        "pet-quillpup-knight",
+        "pet-quillpup-frostknight",
+      ])
+        expect(cap(id, view), `${id} ${view}`).toBe(false);
+    }
+  });
 });

@@ -53,4 +53,4 @@ layer, moved by the rig, and Sky Paladin's wings sit by depth.
 `tests/unit/pet-shell-mount.test.ts`: the turret and its pole stand on the
 centre scute in every view.
 
-Pictures: [Spring Festival, Sky Paladin and Golden Fortress in five views](legendary/views-2x.webp).
+Pictures: [Spring Festival, Sky Paladin and Golden Fortress in five views](legendary/views-2x.webp); [the three helmed Quillpups (Sky Paladin, Little Knight, Frost Knight)](legendary/helms.webp): under a helm a Quillpup's spiky hairline is hidden (pet-bodies.ts `quillCap`), so the helm meets its fur with a smooth edge.

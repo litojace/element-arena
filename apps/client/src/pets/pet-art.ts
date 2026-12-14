@@ -1114,6 +1114,11 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
 
 /** What each accessory is worn on: it decides how it looks turned. */
 type AccKind = "head" | "neck" | "back" | "shell" | "sprout";
+/** Helms that cover a Quillpup's crown: its hairline is hidden under them. */
+const HELMS: ReadonlySet<PetAccessory> = new Set<PetAccessory>([
+  "knight-helm",
+  "paladin-helm",
+]);
 const ACC_KIND: Record<PetAccessory, AccKind> = {
   "flower-crown": "head",
   "acorn-cap": "head",
@@ -2180,7 +2185,7 @@ export function petLayers(
     skin.species === "sproutling"
       ? sproutlingBody(p, hatted, view)
       : skin.species === "quillpup"
-        ? quillpupBody(p, view)
+        ? quillpupBody(p, view, !!acc && HELMS.has(acc))
         : shellkinBody(p, view);
   const top = skin.motif && ON_TOP[skin.species]?.[skin.motif]?.(p, view);
   if (top) {
