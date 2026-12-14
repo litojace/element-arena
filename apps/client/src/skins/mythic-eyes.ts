@@ -3,6 +3,8 @@ import type { EyeStyle } from "../creature-design";
 import { VOID_KNIGHTS } from "./mythic-art";
 import { ELEMENT_LIGHT, GLAZE, GOLDMEND_LOOK } from "./goldmend-look";
 import type { SkinArt } from "./skin-art";
+import { CHAMPION_SKIN_BY_ID } from "../../../../packages/shared/src/shop";
+import { LEGEND_TOUCH } from "./legend-touch";
 
 /**
  * A Mythical's eyes (owner, 14 Dec: "thiết kế mắt của tướng skin mythic nên
@@ -34,6 +36,12 @@ interface SetEyes {
   arc: number;
   /** The iris blends into this toward its bottom (two-tone), if anything. */
   blend?: string;
+  /** The arc's brightness (1 a Mythical's; 0 no arc). */
+  arcFade?: number;
+  /** The star catchlight's size (1 a Mythical's; 0 none). */
+  star?: number;
+  /** The core's light welling up from the iris's bottom, a bead's lit dot. */
+  welling?: boolean;
 }
 
 /** Each set's eyes, the data every champion of the set reads. */
@@ -45,7 +53,7 @@ export const SET_EYES: Record<MythicSet, SetEyes> = {
 
 /** A worn Mythical's eye colours and its set's finish. */
 export interface EyeInk extends SetEyes {
-  set: MythicSet;
+  set: MythicSet | "legendary";
   /** The light's white-hot core. */
   hot: string;
   /** The arc and a bead's dot: the rune, or gold. */
@@ -76,6 +84,45 @@ export function mythicEyeInk(
     };
   }
   return null;
+}
+
+/**
+ * PROPOSAL (owner, 14 Dec: "làm lại mắt legendary luôn, nhẹ hơn mythic"):
+ * a Legendary's eyes in the Mythicals' language, a step lighter. The
+ * accent is the collection's own (LEGEND_TOUCH, the pieces its skills
+ * throw; Nova Vanguard's, none named, is the skin's skill colour).
+ *  - L1: a smaller star catchlight, no arc;
+ *  - L2: a fainter, thinner arc, the round catchlight kept;
+ *  - L3: a smaller star and a very faint arc in the accent.
+ */
+export type LegendVariant = "off" | "L1" | "L2" | "L3";
+let legendVariant: LegendVariant = "L3";
+/** Proposal sheets: draw Legendary eyes another way. */
+export function setLegendVariant(v: LegendVariant) {
+  legendVariant = v;
+}
+const LEGEND_EYES: Record<Exclude<LegendVariant, "off">, SetEyes> = {
+  L1: { arc: 0, arcFade: 0, star: 0.6, welling: false },
+  L2: { arc: 1.1, arcFade: 0.5, star: 0, welling: false },
+  L3: { arc: 1.1, arcFade: 0.35, star: 0.6, welling: false },
+};
+const hex6 = (c: number) => `#${c.toString(16).padStart(6, "0")}`;
+
+/** The eye ink a worn Legendary gives its champion; null for none. */
+export function legendEyeInk(
+  skin: string | undefined,
+  art: SkinArt | undefined,
+): EyeInk | null {
+  const entry = skin ? CHAMPION_SKIN_BY_ID[skin] : undefined;
+  if (legendVariant === "off" || entry?.rarity !== "legendary") return null;
+  const touch = entry.collection ? LEGEND_TOUCH[entry.collection] : undefined;
+  const accent = touch?.colors?.[0] ?? art?.skill ?? 0xffffff;
+  return {
+    set: "legendary",
+    ...LEGEND_EYES[legendVariant],
+    hot: "#ffffff",
+    trim: hex6(accent),
+  };
 }
 
 /** An ellipse: centre and radii. */
@@ -160,18 +207,27 @@ export function eyeFinish(eye: OpenEye, ink: EyeInk | null): string {
     // The big catchlight as a star, white over the round one, kept under
     // a lowered lid (Terradon's, Mossloth's): smaller and lower there.
     const room = Math.min(1, shape.lid / 0.7);
-    out += star(
-      x - w * 0.3,
-      y - Math.min(h * 0.36, top * 0.2),
-      w * Math.max(0.22, 0.52 * room),
-      "#ffffff",
-    );
+    const size = ink.star ?? 1;
+    if (size)
+      out += star(
+        x - w * 0.3,
+        y - Math.min(h * 0.36, top * 0.2),
+        w * Math.max(0.22, 0.52 * room) * size,
+        "#ffffff",
+      );
   } else if (shape.bead) {
     // A bead: a lit dot in its middle and a star catchlight, no ring.
     const cx = x + shape.bead[0] * w,
       cy = y + shape.bead[1] * h;
-    out += `<circle cx="${n(cx + w * 0.08)}" cy="${n(cy + h * 0.12)}" r="${n(w * 0.26)}" fill="${ink.trim}" stroke="none"/><circle cx="${n(cx + w * 0.08)}" cy="${n(cy + h * 0.12)}" r="${n(w * 0.12)}" fill="${ink.hot}" stroke="none"/>`;
-    out += star(cx - w * 0.22, cy - h * 0.2, w * 0.3, "#ffffff");
+    if (ink.welling ?? true)
+      out += `<circle cx="${n(cx + w * 0.08)}" cy="${n(cy + h * 0.12)}" r="${n(w * 0.26)}" fill="${ink.trim}" stroke="none"/><circle cx="${n(cx + w * 0.08)}" cy="${n(cy + h * 0.12)}" r="${n(w * 0.12)}" fill="${ink.hot}" stroke="none"/>`;
+    if (ink.star ?? 1)
+      out += star(
+        cx - w * 0.22,
+        cy - h * 0.2,
+        w * 0.3 * (ink.star ?? 1),
+        "#ffffff",
+      );
   }
   return out;
 }
@@ -196,8 +252,11 @@ function litIris({ cx, cy, rx, ry }: Oval, ink: EyeInk) {
       const hw = rx * Math.sqrt(1 - d * d);
       out += `<path d="M${n(cx - hw)} ${n(cy + ry * d)}A${n(rx)} ${n(ry)} 0 0 0 ${n(cx + hw)} ${n(cy + ry * d)}Z" fill="${ink.blend}" opacity="${o}" stroke="none"/>`;
     }
-  for (const [from, o] of ARCS)
-    out += `<path d="M${at(from)}A${n(rx)} ${n(ry)} 0 0 1 ${at(180 - from)}" fill="none" stroke="${ink.trim}" stroke-width="${ink.arc}" stroke-linecap="round" opacity="${o}"/>`;
-  out += `<path d="M${n(cx - rx * 0.7)} ${n(cy + ry * 0.4)}Q${n(cx)} ${n(cy + ry * 1.05)} ${n(cx + rx * 0.7)} ${n(cy + ry * 0.4)}Q${n(cx)} ${n(cy + ry * 0.72)} ${n(cx - rx * 0.7)} ${n(cy + ry * 0.4)}Z" fill="${ink.hot}" opacity=".85" stroke="none"/>`;
+  const fade = ink.arcFade ?? 1;
+  if (fade)
+    for (const [from, o] of ARCS)
+      out += `<path d="M${at(from)}A${n(rx)} ${n(ry)} 0 0 1 ${at(180 - from)}" fill="none" stroke="${ink.trim}" stroke-width="${ink.arc}" stroke-linecap="round" opacity="${+(o * fade).toFixed(2)}"/>`;
+  if (ink.welling ?? true)
+    out += `<path d="M${n(cx - rx * 0.7)} ${n(cy + ry * 0.4)}Q${n(cx)} ${n(cy + ry * 1.05)} ${n(cx + rx * 0.7)} ${n(cy + ry * 0.4)}Q${n(cx)} ${n(cy + ry * 0.72)} ${n(cx - rx * 0.7)} ${n(cy + ry * 0.4)}Z" fill="${ink.hot}" opacity=".85" stroke="none"/>`;
   return out;
 }

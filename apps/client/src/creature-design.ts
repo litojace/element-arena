@@ -21,7 +21,7 @@ import type { CharacterId } from "@arena/shared";
 import { MENU_GROUND_FLAT, groundDrop, menuFootprint } from "./ground";
 import type { Facing } from "./animation/controller";
 import { awakeningSvg } from "./skins/mythic-art";
-import { eyeFinish, mythicEyeInk } from "./skins/mythic-eyes";
+import { eyeFinish, legendEyeInk, mythicEyeInk } from "./skins/mythic-eyes";
 import { goldmendStageSvg } from "./skins/modern-goldmend";
 import { wearGoldmendAngel } from "./skins/goldmend-angel";
 import { goldmendHead } from "./skins/goldmend-heads";
@@ -501,7 +501,7 @@ export function creatureLayers(
     return round + glints;
   };
   // A Mythical's eyes: its set's iris and finish (skins/mythic-eyes.ts).
-  const eyeInk = mythicEyeInk(id, art);
+  const eyeInk = mythicEyeInk(id, art) ?? legendEyeInk(look?.skin, art);
   /** A Mythical's finish over one open eye ("" when none is worn). */
   const finish = (
     x: number,
