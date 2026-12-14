@@ -170,11 +170,16 @@ type Phone = (typeof PHONES)[number];
 type Spot = { x: number; y: number };
 
 /**
- * A free-for-all on `phone`, mid-round, recording the inputs it sends;
- * `character` swaps your fighter in. CDP touches: `touch` with the points
+ * A match on `phone` (a free-for-all unless `mode` says), mid-round,
+ * recording the inputs it sends; `character` swaps your fighter in. CDP touches: `touch` with the points
  * down (ids 1, 2… in order).
  */
-async function openBattle(browser: Browser, phone: Phone, character?: string) {
+async function openBattle(
+  browser: Browser,
+  phone: Phone,
+  character?: string,
+  mode: "ffa" | "duel" = "ffa",
+) {
   const context = await browser.newContext({
     viewport: { width: phone.width, height: phone.height },
     isMobile: true,
@@ -197,8 +202,9 @@ async function openBattle(browser: Browser, phone: Phone, character?: string) {
     document.addEventListener("DOMContentLoaded", set);
   }, phone.inset);
   const errors = await openHub(page);
-  await page.evaluate(() =>
-    (window as any).__room("pvp", { mode: "ffa", phase: "playing" }),
+  await page.evaluate(
+    (mode) => (window as any).__room("pvp", { mode, phase: "playing" }),
+    mode,
   );
   await openPlayPanel(page);
   await createRoom(page);
@@ -301,13 +307,16 @@ test("Moon Hop with the stick pushed away from the enemy escapes that way", asyn
 }, info) => {
   test.setTimeout(120_000);
   const phone = PHONES[1];
-  const b = await openBattle(browser, phone, "astrabun");
+  // A duel: one enemy, so "away" can only mean away from it (in a
+  // free-for-all the automatic aim may pick another enemy than the test).
+  const b = await openBattle(browser, phone, "astrabun", "duel");
   try {
     const { page, me, enemy, touch } = b;
-    // Away from the nearest enemy, on the screen (the court's axes).
+    // Away from the enemy, on the screen (the court's axes).
     const away = { x: me.x - enemy.x, y: me.y - enemy.y };
     const len = Math.hypot(away.x, away.y);
-    const stickFrom = { x: phone.width * 0.22, y: phone.height * 0.6 };
+    // From the stick's own centre: a touch on the stick reads from there.
+    const stickFrom = await centre(page, "#mobile-controls .joystick-area");
     const stickTo = {
       x: stickFrom.x + (away.x / len) * 55,
       y: stickFrom.y + (away.y / len) * 55,
@@ -331,7 +340,7 @@ test("Moon Hop with the stick pushed away from the enemy escapes that way", asyn
       (cast.aimY - me.y) * (enemy.y - me.y);
     expect(
       dot,
-      `aim ${cast.aimX},${cast.aimY}; me ${me.x},${me.y}`,
+      `aim ${cast.aimX},${cast.aimY}; me ${me.x},${me.y}; enemy ${enemy.x},${enemy.y}; stick ${cast.dx},${cast.dy}`,
     ).toBeLessThan(0);
     await touch("touchEnd", []);
     expect(b.errors).toEqual([]);
