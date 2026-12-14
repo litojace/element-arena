@@ -6,33 +6,33 @@
  */
 import type { CharacterId } from "@arena/shared";
 import type { SfxRecipe } from "../sfx";
-import { WOMBOLDER } from "./wombolder";
 import { ASTRABUN } from "./astrabun";
-import { SUNBARA } from "./sunbara";
-import { HALCYRA } from "./halcyra";
-import { COILEMUR } from "./coilemur";
-import { DUSKVEIL } from "./duskveil";
 import { AURALYNX } from "./auralynx";
 import { CINDRAKE } from "./cindrake";
+import { COILEMUR } from "./coilemur";
+import { DUSKVEIL } from "./duskveil";
 import { GLACELLE } from "./glacelle";
+import { HALCYRA } from "./halcyra";
 import { LUMOTH } from "./lumoth";
+import { MOSSLOTH } from "./mossloth";
 import { MYSTOWL } from "./mystowl";
+import { PANGROVE } from "./pangrove";
 import { PYRANDA } from "./pyranda";
+import { SHADOPUS } from "./shadopus";
+import { SUNBARA } from "./sunbara";
 import { TERRADON } from "./terradon";
 import { TIDEFIN } from "./tidefin";
 import { VOLTKIT } from "./voltkit";
+import { WOMBOLDER } from "./wombolder";
 
 /** One champion's sounds: its basic, three skills and ultimate, by ability id. */
 export type SkillSheet = Record<string, SfxRecipe>;
 
-/** Each champion's sheet. A champion missing here sounds by the shared recipe. */
+/**
+ * Each champion's sheet, in roster order. A champion missing here (a new
+ * one) sounds by the shared recipe until it gets its own.
+ */
 export const SKILL_SHEETS: Partial<Record<CharacterId, SkillSheet>> = {
-  wombolder: WOMBOLDER,
-  astrabun: ASTRABUN,
-  sunbara: SUNBARA,
-  halcyra: HALCYRA,
-  coilemur: COILEMUR,
-  duskveil: DUSKVEIL,
   voltkit: VOLTKIT,
   cindrake: CINDRAKE,
   tidefin: TIDEFIN,
@@ -40,8 +40,17 @@ export const SKILL_SHEETS: Partial<Record<CharacterId, SkillSheet>> = {
   lumoth: LUMOTH,
   mystowl: MYSTOWL,
   terradon: TERRADON,
+  duskveil: DUSKVEIL,
+  coilemur: COILEMUR,
   pyranda: PYRANDA,
   glacelle: GLACELLE,
+  halcyra: HALCYRA,
+  sunbara: SUNBARA,
+  astrabun: ASTRABUN,
+  wombolder: WOMBOLDER,
+  shadopus: SHADOPUS,
+  pangrove: PANGROVE,
+  mossloth: MOSSLOTH,
 };
 
 /** Every skill's own sound, by ability id. */
