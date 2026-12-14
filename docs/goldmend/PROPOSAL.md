@@ -433,6 +433,10 @@ picks becomes the default (`selectWingStyle`).
 - 14 Dec: "Phần cánh của stage2 t nghĩ là cho nó dạng cánh nhỏ lại kiểu cánh
   non. Còn stage3 là cánh trưởng thành kiểu vậy." Draft 6b: fledgling wings
   at Stage II, the grown ones at Stage III.
+- 14 Dec, on Duskveil's fade (its own animation: it fades in and out, in
+  the entrance, the ultimate and elsewhere): "Nó là ma nên cho nó mờ ok mà ko
+  sao đâu." It's a ghost, so it keeps fading in Goldmend too; nothing
+  changes. Closed.
 
 ## Needs the owner
 
