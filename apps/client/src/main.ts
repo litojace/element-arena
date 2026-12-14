@@ -19,11 +19,7 @@ import "./target-lock";
 import "./touch-aim";
 import "./cast-prediction";
 import { isIOSDevice } from "./render-budget";
-import {
-  lastHomeFighter,
-  onHomeFighterRemembered,
-  rememberHomeFighter,
-} from "./home-screen";
+import { lastHomeFighter, onHomeFighterRemembered } from "./home-screen";
 import { setupHomeNavigation } from "./home-navigation";
 // Its styles load here, before the daily gift's, as they always did (its
 // functions moved to room/rooms-list.ts, step D2).
@@ -81,7 +77,6 @@ import {
   setRaidRoomReturn,
   setInviteHinted,
   setRoomMode,
-  setWantedPlazaClosed,
   setQuickSearch,
 } from "./app/app-state";
 import {
@@ -100,20 +95,14 @@ import {
 import { bindArenaScene, scene } from "./battle/arena-scene";
 import {
   acceptParty,
-  askToJoinParty,
   bindParty,
   followPartyRoom,
-  invitedFriends,
   invitesChanged,
-  inviteStands,
-  noteInviteSent,
   party,
   partyLeader,
   roomInvitesSent,
-  setPartyCharacterSent,
   setPartyRoomLeft,
   stopWatching,
-  watchRoom,
 } from "./party/party";
 import {
   arenaWait,
@@ -180,7 +169,6 @@ import {
   MetaCache,
   type SnapshotMeta,
   type AbilityKind,
-  type CharacterId,
   type Reply,
 } from "../../../packages/shared/src/index";
 import { AudioManager } from "./audio";
@@ -265,7 +253,6 @@ import { ConnectionWatch } from "./connection-loss";
 import { freezesWhenHidden, watchBackgroundExit } from "./background-exit";
 import "./scene-switch-place";
 import { mountChat } from "./chat/chat-ui";
-import { turnPushOff } from "./chat/push-setup";
 import { mountBattleChat } from "./chat/battle-chat";
 import { type ChatLine } from "../../../packages/shared/src/chat";
 import "./chat/chat.css";
@@ -280,7 +267,6 @@ import "./settings-screen.css";
 import "./result-extras.css";
 import "./screens/friends-view";
 import "./party-sheet";
-import { refreshDenPicker } from "./lobby-den-picker";
 import { applyUiTheme } from "./ui-theme";
 // The modules that moved out of main.ts last (the battle HUD, the match
 // results, the menu, Settings, How to play, the controls, then the hub): their imports are main.ts's own, above, and the
@@ -291,7 +277,6 @@ import { bindBattleHud, renderBattle } from "./battle/battle-hud";
 import {
   bindMatchResults,
   chaseMatchXp,
-  loadMastery,
   markMatchStart,
   matchCoins,
   matchRecords,
@@ -304,9 +289,6 @@ import {
   lobbyPlay,
   playModes,
   renderMenu,
-  startAdventure,
-  startRaid,
-  startSpire,
   stepHomeFighter,
   syncFighterArt,
 } from "./lobby/menu";
@@ -358,22 +340,17 @@ import {
 } from "./input/controls";
 import {
   bindHub,
-  denHooks,
   giftNote,
-  giftState,
   hubScene,
   leaveTitle,
   levelNow,
   loadHubScene,
   lobby,
-  lobbySpire,
   maybeShowGift,
   maybeShowUnlocks,
   openDen,
-  plaza,
   rosterScreen,
   setHubScene,
-  showGift,
   syncHub,
   syncLobby,
   tellLocked,
@@ -440,6 +417,7 @@ import {
   onChatConfig,
   onChatLine,
 } from "./app/chat-wiring";
+import { accountHooks, bindAccountWiring } from "./app/account-wiring";
 // On the game's old address: go to the new one, signed in (domain-move.ts).
 // This runs first, before anything reads the address (an invite's ?room=)
 // or the account loads, so the page leaves with all of it untouched.
@@ -696,7 +674,6 @@ const battleChat = mountBattleChat({
 const chatDeps = { chat, battleChat };
 export type ChatDeps = typeof chatDeps;
 bindChat(chatDeps);
-let authConnectionAttempt = 0;
 const connectionWatch = new ConnectionWatch();
 onVisibilityChange(() => {
   connectionWatch.visibility();
@@ -734,9 +711,6 @@ setReplacedAccount(sessionStorage.getItem("arena-session-replaced"));
 // The shared core lives in app/app-state.ts; your fighter starts as the
 // one this device last chose, set here, where it always was.
 setSelected(lastHomeFighter());
-let accountShown = "";
-/** Your dens as the Lobby last showed them (accountsUI's onChange). */
-let densShown = "";
 const practiceExOn = () => practiceEx && !!state?.practice;
 // Settings → Reduce motion (reduced-motion.ts): the player's own choice, off
 // by default, never the device's setting. It can change in a match.
@@ -1775,205 +1749,23 @@ function startupStage(): StartupStage {
   return "account";
 }
 startStartupCurtain(startupStage);
-const accounts = new AccountUI({
-  selectedCharacter: () => selected,
-  giftState,
-  openGift: () => showGift(true),
-  reportPhoto: (photo, name) => reportPhoto(photo, name),
-  // Match history's "Play the Hard bot again": the bot bar's own start.
-  playBot: (level) => void lobbyPlay(`bot-${level}`),
-  chooseFighter: (id) => {
-    if (id === selected) return;
-    setSelected(id);
-    rememberHomeFighter(id);
-    renderMenu();
-    syncHub();
-  },
-  // Logged in on another device: its last pick, unless a room holds yours.
-  restoreFighter: (id) => {
-    if (id === selected || state) return;
-    setSelected(id);
-    rememberHomeFighter(id);
-    renderMenu();
-    syncHub();
-  },
-  toLobby: () => setHubScene("lobby"),
-  // On the Plaza your card opens over it, not back in the Lobby.
-  profileHost: () =>
-    hubScene === "plaza" && document.body.dataset.hubScene === "plaza"
-      ? (document.querySelector<HTMLElement>(".plaza-layer") ?? undefined)
-      : undefined,
-  openDialog: dialog,
-  startRaid: (boss, options) => void startRaid(boss, options),
-  startSpire: (options) => void startSpire(options),
-  // Back from Raids or the Spire opened from PLAY: PLAY again, unless it
-  // can't open now (a coached first match, a party member who follows).
-  playModes: (tab) => {
-    const g = guide.view();
-    const size = party?.members.length ?? 0;
-    if ((g.active && !g.done.bot) || (size > 1 && !partyLeader())) return;
-    playModes("quick", tab);
-  },
-  raidParty: () => {
-    const me = accountsUI.account?.id;
-    return {
-      party:
-        party && party.members.length > 1
-          ? party.members.map((m) => ({
-              id: m.id,
-              name: m.name,
-              character: (Object.hasOwn(CHARACTERS, m.character)
-                ? m.character
-                : "voltkit") as CharacterId,
-              leader: m.id === party!.leader,
-              me: m.id === me,
-            }))
-          : [],
-      leader: !party || party.members.length < 2 || partyLeader(),
-      inRoom: !!myId,
-    };
-  },
-  askToJoin: (playerId) => askToJoinParty(playerId),
-  inviteToParty: async (playerId) => {
-    const reply = await request("party-invite", {
-      playerId,
-      character: selected,
-    });
-    if (reply.ok) setPartyCharacterSent(selected);
-    if (inviteStands(reply)) noteInviteSent(playerId, false);
-    return { ok: !!reply.ok, error: reply.error };
-  },
-  invitedFriends,
-  startAdventure: (mode) => void startAdventure(mode),
-  joinRoom: (code) => void joinByCode(code),
-  friendsRoom: () => ({
-    code: myId && state?.phase === "lobby" ? state.code : undefined,
-    canCreate: !myId && !watching,
-    canInvite:
-      !!myId &&
-      state?.phase === "lobby" &&
-      !state.practice &&
-      !state.vsBot &&
-      state.players.length < ((state.mode ?? "duel") === "duel" ? 2 : 4),
-  }),
-  inviteFriend: async (playerId) => {
-    const reply = await request("room-invite", { playerId });
-    if (inviteStands(reply)) noteInviteSent(playerId, true);
-    return reply;
-  },
-  // In a private room Friends takes the picker's place; closing it brings
-  // the picker back (UI remodel step 6).
-  messageFriend: (id, name) => chat.openFriend(id, name),
-  friendsHost: () =>
-    myId && !watching
-      ? ($("menu").querySelector<HTMLElement>(":scope > .room-screen") ??
-        undefined)
-      : undefined,
-  onFriendsClosed: () => {
-    if (myId && !watching && $("menu").querySelector(":scope > .room-screen"))
-      renderRoom(false);
-  },
-  watchRoom: (code) => {
-    if (myId) return toast(t("hub.toast.leaveRoomFirst"), "warn");
-    void watchRoom(code);
-  },
-  notify: toast,
-  announce: (list) => announcements.receive(list),
-  beforeSignOut: async () => {
-    roomInvites.clear();
-    if (plaza) {
-      setWantedPlazaClosed(true);
-      plaza.close();
-      setWantedPlazaClosed(false);
-    }
-    if (myId) await leave(false);
-  },
-  onSession: (token, accountId) => {
-    const attempt = ++authConnectionAttempt;
-    if (!token) roomInvites.clear();
-    // Signed out: this device stops getting the last player's notifications.
-    if (!token) void turnPushOff();
-    if (!token || (accountId && accountId !== replacedAccount)) {
-      setReplacedAccount(null);
-      sessionStorage.removeItem("arena-session-replaced");
-    }
-    const previous = (
-      socket.auth as { accessToken?: string | null } | undefined
-    )?.accessToken;
-    socket.auth = socketAuth(token);
-    if (replacedAccount) return;
-    // Already connecting or connected with this login: nothing to do. A
-    // second connect() while the first waits for the server sends the
-    // CONNECT again on the same connection, which the server once took for
-    // another device ("Playing on another device" on the sign-up
-    // confirmation link, which announces the login twice; 25 Nov 2026).
-    if (previous === token && socket.active) return;
-    if (previous !== token) socket.disconnect();
-    void waitForServer()
-      .then(() => {
-        // A sign-out/auth switch cancels older attempts. Token refreshes keep
-        // this attempt and connect with the latest token in socket.auth.
-        if (!replacedAccount && authConnectionAttempt === attempt)
-          socket.connect();
-      })
-      .catch(() => {
-        /* The startup panel owns the retry action. */
-      });
-  },
-  onToken: (token) => {
-    // Keep the live connection's login fresh (tokens expire hourly) and use
-    // the new token if the socket ever has to reconnect.
-    socket.auth = socketAuth(token);
-    if (socket.connected) socket.emit("token", { token });
-    // A connection the server refused or closed (an hour-old token on a
-    // phone waking up) never retries by itself: without this, a player sat
-    // in the game offline to their friends until they reloaded.
-    // Not while closed for the background: coming back reconnects.
-    else if (!replacedAccount && !socket.active && !backgroundExit.away)
-      socket.connect();
-  },
-  onChange: () => {
-    loadMastery();
-    rosterScreen?.refresh();
-    // The account's level arrived: the iPhone beta may be due (from level 2).
-    iphoneBeta.sync();
-    // Re-render only when something the menu shows actually changed.
-    const shown = JSON.stringify([
-      accountsUI?.account ?? null,
-      !!accountsUI?.session,
-      accountsUI?.checked,
-      accountsUI?.raidLook ?? null,
-      accountsUI?.raidClears ?? null,
-      accountsUI?.economy?.looks ?? null,
-      accountsUI?.economy?.journey ?? null,
-      accountsUI ? (lobbySpire()?.key ?? null) : null,
-      // The pet that stands with your fighter (Take along in the Shop).
-      accountsUI?.companion ?? null,
-    ]);
-    // Your den, and the one the server has (accounts.ts chooseDen): only
-    // the Lobby's stage and what your party is told follow them, so a den
-    // tapped in the picker changes those in place. The whole menu drawn
-    // again for it was most of the wait between the tap and the den
-    // (owner, 9 Dec: switching dens had a delay).
-    const dens = JSON.stringify([
-      accountsUI?.dens ?? null,
-      accountsUI?.denSaved ?? null,
-    ]);
-    const denChanged = dens !== densShown;
-    densShown = dens;
-    // An open den sheet shows your new dens, level and coins.
-    refreshDenPicker(denHooks);
-    if (shown === accountShown) {
-      if (denChanged && (!state || state.phase === "lobby")) renderMenu();
-      return;
-    }
-    accountShown = shown;
-    if (!state || state.phase === "lobby") {
-      setScreen("");
-      renderMenu();
-    } else renderBattle();
-  },
-});
+/**
+ * What AccountUI's hooks (app/account-wiring.ts) use of main.ts, handed
+ * over once, here, just before AccountUI is made with them.
+ */
+const accountWiringDeps = {
+  announcements,
+  backgroundExit,
+  chat,
+  guide,
+  iphoneBeta,
+  leave,
+  roomInvites,
+  socket,
+};
+export type AccountWiringDeps = typeof accountWiringDeps;
+bindAccountWiring(accountWiringDeps);
+const accounts = new AccountUI(accountHooks());
 setAccountsUI(accounts);
 // Every fighter you pick is kept with your account too (migration 108).
 onHomeFighterRemembered((id) => accountsUI.saveFighter(id));
