@@ -174,8 +174,10 @@ Second batch (briefs only, to draw after the owner judges the direction):
   coral, edged in gold; its tail fin with a gold edge; at III a ring of
   water drops round the gills.
 - **Auralynx, the meditating saint.** A crystal lynx monk, calm mind, sharp
-  claws. Its orbiting shard ring becomes a mandorla of crystal (the almond
-  of light round a saint), not feathers.
+  claws. Its orbiting shards set in gold, its ear-tip crystals set in gold
+  and, from Stage II, the diadem's gem grown into a crystal star crown; not
+  feathers (the owner's pick, 14 Dec: see "Auralynx: the star crown"
+  below).
 - **Duskveil, the night watch.** A hooded lantern wraith, "not haunted,
   just hooded". The angel who guides travellers by night: its lantern a
   porcelain lamp with a gold cage, its hood hemmed in gold, a crescent
@@ -271,6 +273,34 @@ Shadopus, though the Shop showed it. A head piece's overlay now goes where
 every skin's headwear goes (`skinPieceLayer`): the head-top layer, drawn
 over every other part of the head. `tests/unit/goldmend-art.test.ts` checks
 that the halo's layer is one the rig draws, and fails without the fix.
+
+### Auralynx: the star crown (owner, 14 Dec)
+
+A mandorla (a crystal almond round the whole figure) was drawn first.
+At battle size it read as a glass case, and from behind it lay over the
+whole figure, so it lost its fill and then its place. The owner saw three
+options on Auralynx's own body (`redesign/auralynx-options.webp`): a gold
+crystal lotus seat (A), gold-set ear crystals and a star crown (B), and
+both (C). They chose **B**: "T chọn B vì đài sen m thiết kế ko đẹp và hợp
+với perspective".
+
+- From Stage II the floating ear-tip crystals are set in gold, half as big
+  again about their foot on the ear (restyle `crystal-set` on the `tip`
+  marks), and glow at III.
+- From Stage II the diadem's gem is a five-point crystal star set in gold
+  on the brow band, a small star either side (one, behind it, in profile),
+  with a heavy ink edge so it reads at battle size; it glows at III.
+- `tests/visual/goldmend-clear-of-head.spec.ts`: neither covers the eyes,
+  and no part drawn after them covers them, in every view at II and III.
+
+**The lotus's lesson, for any piece on the floor.** The court is seen from
+above at an angle, so the ground is an ellipse in depth. A floor piece
+(a seat, a ring of petals, a pool) lies in that ellipse: its far petals
+shorter and higher, behind the body; its near ones longer and lower, over
+the feet; each petal foreshortened along the ellipse's depth. The draft
+lotus stood its petals up flat, like a fan facing the camera, and the
+owner turned it down for not matching the perspective. Draw such a piece
+on the ground ellipse first (`groundEllipse`), then the petals round it.
 
 ### The Stage III ring: kept, whole from every side
 

@@ -21,8 +21,6 @@ import type { RestyleKind } from "./goldmend-restyle";
  */
 export interface GoldmendConcept {
   swap?: Partial<Record<CreaturePart, readonly GoldmendPiece[]>>;
-  /** A crystal mandorla round the whole figure from Stage II (goldmend-mandorla.ts). */
-  mandorla?: boolean;
   restyle?: Partial<Record<CreaturePart, readonly RestyleKind[]>>;
   back?: Partial<Record<CreaturePart, readonly RestyleKind[]>>;
 }
@@ -89,9 +87,16 @@ export const GOLDMEND_CONCEPTS: Partial<Record<CharacterId, GoldmendConcept>> =
     // The clinging cherub: its gold-ringed tail with a little bell at the
     // tip, its rings lit at III.
     coilemur: { restyle: { tail: ["tail-bell"] } },
-    // The meditating saint: its own ring of orbiting crystal shards, each
-    // set in gold, and a saint's mandorla of crystal round it (no feathers).
-    auralynx: { restyle: { wings: ["gild-lobes"] }, mandorla: true },
+    // The meditating saint: its own ring of orbiting crystal shards and its
+    // ear-tip crystals, each set in gold, and a crystal star crown on its
+    // brow (goldmend-heads.ts); no feathers (the owner's pick, 14 Dec).
+    auralynx: {
+      restyle: {
+        wings: ["gild-lobes"],
+        ears: ["crystal-set"],
+        earFar: ["crystal-set"],
+      },
+    },
     // The night watch: its porcelain lantern (goldmend-held.ts) hung on
     // a cord mended in gold. (Its collar is the Goldmend cuirass's: the
     // costume replaces the scarf layer.)

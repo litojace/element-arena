@@ -2,6 +2,7 @@ import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../animation/controller";
 import { ELEMENT_LIGHT, GLAZE, GOLDMEND_LOOK } from "./goldmend-look";
 import { r1, stageKit } from "./goldmend-kit";
+import type { Kit } from "./modern-designs";
 import {
   boxOf,
   feather,
@@ -167,22 +168,71 @@ const bandana: HeadDesign = ({ k }) => {
 };
 
 /** Auralynx's forehead gem, re-made as a gold diadem with a tall porcelain-set gem. */
-const diadem: HeadDesign = ({ k, light, hot }) => {
+const diadem: HeadDesign = ({ k, light, hot, stage }) => {
   const top = skullTop(k),
     brow = browLine(k);
   const y = top + (brow - top) * 0.5,
     h = 3.4;
   const [gx, gy] = bandFront(k, y, h);
+  // On the forehead: not seen from behind.
   const front = k.back
     ? ""
-    : k.path(
-        `M${gx - 7} ${gy + 1}L${gx} ${gy - 13}L${gx + 7} ${gy + 1}Z`,
-        GLAZE.gilt,
-        k.ink,
-        0.9,
-      ) + gem(k, gx, gy - 3, 4.2, light, hot);
+    : stage >= 2
+      ? starCrown(k, gx, gy + 1, light, stage)
+      : k.path(
+          `M${gx - 7} ${gy + 1}L${gx} ${gy - 13}L${gx + 7} ${gy + 1}Z`,
+          GLAZE.gilt,
+          k.ink,
+          0.9,
+        ) + gem(k, gx, gy - 3, 4.2, light, hot);
   return { flame: goldBand(k, y, h) + front };
 };
+
+/**
+ * Auralynx's crystal star crown (the owner's pick, 14 Dec, in place of a
+ * mandorla): from Stage II the diadem's gem grows into a five-point crystal
+ * star set in gold, rising from the band at `base`, a small star either
+ * side; drawn with a heavy ink edge so it reads at battle size, all above
+ * the band, clear of the eyes. At III it glows.
+ */
+const STAR = { r: 13, side: 0.45, apart: 17 };
+function starCrown(
+  k: Kit,
+  x: number,
+  base: number,
+  light: string,
+  stage: number,
+) {
+  const star = (cx: number, cy: number, r: number, ink: number) => {
+    const pts: string[] = [];
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5,
+        d = i % 2 ? r * 0.45 : r;
+      pts.push(`${r1(cx + Math.cos(a) * d)} ${r1(cy + Math.sin(a) * d)}`);
+    }
+    const path = `M${pts.join("L")}Z`;
+    return (
+      k.path(path, "none", k.ink, ink) +
+      k.path(path, GLAZE.white, GLAZE.gilt, ink * 0.45) +
+      k.path(
+        `M${r1(cx)} ${r1(cy - r * 0.32)}L${r1(cx + r * 0.22)} ${r1(cy)}L${r1(cx)} ${r1(cy + r * 0.32)}L${r1(cx - r * 0.22)} ${r1(cy)}Z`,
+        light,
+        "none",
+        0,
+      )
+    );
+  };
+  const side = STAR.r * STAR.side;
+  // In profile one small star shows, behind the big one on the band (the
+  // other is round the far side of the head); in front, one each side.
+  const beside = k.side ? [-k.side] : [-1, 1];
+  const crown =
+    beside
+      .map((s) => star(x + s * STAR.apart, base - side * 0.8, side, 2.4))
+      .join("") + star(x, base - STAR.r * 0.95, STAR.r, 3.4);
+  const lit = stage >= 3 ? k.lume("pulse", crown, 3, light) : crown;
+  return `<g data-goldmend-crown="1">${lit}</g>`;
+}
 
 /** Mystowl's forehead gem and crescent, re-made: a gold crescent cradling a porcelain-set gem. */
 const crescentGem: HeadDesign = (h) => {

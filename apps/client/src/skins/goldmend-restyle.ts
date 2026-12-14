@@ -56,6 +56,7 @@ export type RestyleKind =
   | "tail-bell"
   | "votive-cup"
   | "gilt-tips"
+  | "crystal-set"
   | "lily-stems"
   | "folded-wing-arms";
 
@@ -418,6 +419,32 @@ const votiveCup: Restyle = (layer, c) =>
   });
 
 /**
+ * Auralynx's ear-tip crystals set in gold (the meditating saint; the
+ * owner's pick, 14 Dec, in place of a mandorla): each crystal half as big
+ * again about its foot on the ear, pale crystal in a gold edge with a
+ * deeper facet, in every view; at III they glow.
+ */
+const CRYSTAL_SET = 1.5;
+const crystalSet: Restyle = (layer, c) =>
+  restyleMarks(layer, "tip", (m) => {
+    const [x, y] = m.at ?? [];
+    if (y === undefined || !m.d) return m.svg;
+    const about = (f: number) =>
+      `transform="translate(${r1(x)} ${r1(y)}) scale(${f}) translate(${r1(-x)} ${r1(-y)})"`;
+    const set =
+      `<g ${about(CRYSTAL_SET)}>` +
+      path(m.d, "none", INK, 2) +
+      path(m.d, GLAZE.white, GLAZE.gilt, 0.8) +
+      `</g><g ${about(0.9)}>${path(m.d, c.light, "none", 0, ' opacity=".7"')}</g>`;
+    return tag(
+      "crystal-set",
+      c.stage >= 3
+        ? `<g class="lume" data-lume="pulse" data-i="5" data-color="${c.light}">${set}</g>`
+        : set,
+    );
+  });
+
+/**
  * Shadopus's tentacle tips dipped in gold ink (the scribe), from Stage II:
  * each tip a gold bead with a bright point, in every view.
  */
@@ -535,6 +562,7 @@ export const RESTYLES: Record<RestyleKind, Restyle> = {
   "tail-bell": tailBell,
   "votive-cup": votiveCup,
   "gilt-tips": giltTips,
+  "crystal-set": crystalSet,
   "lily-stems": lilyStems,
   "folded-wing-arms": foldedWingArms,
 };

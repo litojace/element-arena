@@ -713,16 +713,16 @@ export function creatureProfile(
     profiles.ears = back
       ? path("M67 77L60 23Q83 35 89 64Z") +
         path("M133 77L140 23Q117 35 111 64Z") +
-        path("M62 25l-5-13 9 8Z", jewel) +
-        path("M138 25l5-13-9 8Z", jewel)
+        mark(path("M62 25l-5-13 9 8Z", jewel), "tip", [62, 25]) +
+        mark(path("M138 25l5-13-9 8Z", jewel), "tip", [138, 25])
       : path("M105 72Q108 44 118 20Q132 34 125 57L119 76Z") +
         path("M114 58L120 32Q128 43 122 61Z", p.light, ' stroke="none"') +
-        path("M118 21l-1-13 8 9Z", jewel);
+        mark(path("M118 21l-1-13 8 9Z", jewel), "tip", [118, 21]);
     if (!back)
       profiles.earFar =
         path("M73 67Q62 47 70 20Q87 34 94 65Z") +
         path("M75 57L73 32Q84 43 87 60Z", p.light, ' stroke="none"') +
-        path("M70 21L66 8L75 17Z", jewel);
+        mark(path("M70 21L66 8L75 17Z", jewel), "tip", [70, 21]);
     // Keep the front's two-lobed white cheek fluff as part of the head, so it
     // follows every head tilt. In profile the near tuft sits behind the eye;
     // from behind both tufts break the head/neck silhouette, above the ruff.

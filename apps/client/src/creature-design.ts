@@ -691,7 +691,7 @@ export function creatureLayers(
     // beaded mane, crystal gauntlets and a halo of orbiting shards.
     const ear = (dir: number) => {
       const x = (v: number) => 100 + dir * v;
-      return `${path(`M${x(36)} 76Q${x(46)} 34 ${x(34)} 24Q${x(18)} 38 ${x(10)} 60Z`, body)}${path(`M${x(30)} 66Q${x(36)} 42 ${x(32)} 36Q${x(22)} 46 ${x(16)} 58Z`, p.light, ' stroke="none"')}${path(`M${x(34)} 26L${x(31)} 12L${x(39)} 20Z`, jewel)}`;
+      return `${path(`M${x(36)} 76Q${x(46)} 34 ${x(34)} 24Q${x(18)} 38 ${x(10)} 60Z`, body)}${path(`M${x(30)} 66Q${x(36)} 42 ${x(32)} 36Q${x(22)} 46 ${x(16)} 58Z`, p.light, ' stroke="none"')}${mark(path(`M${x(34)} 26L${x(31)} 12L${x(39)} 20Z`, jewel), "tip", [x(34), 26])}`;
     };
     layers.ears = ear(-1) + ear(1);
     layers.head = `${e(100, 88, 39, 32, face)}${path("M62 94Q50 100 58 106Q52 114 72 112Z", p.light)}${path("M138 94Q150 100 142 106Q148 114 128 112Z", p.light)}${highlight(72, 74, 20)}${mouth}`;
