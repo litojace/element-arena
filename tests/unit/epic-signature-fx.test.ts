@@ -161,10 +161,12 @@ describe("Legendary signature effects", () => {
         drawSkinFx(f.ctx, art, 1);
         return JSON.stringify(f.commands);
       };
-      // Popping in, held, then gone: the idle frame has none of the motif.
-      expect(again(5450), id).not.toBe(fresh(5450));
-      expect(again(6500), id).not.toBe(fresh(6500));
-      expect(again(7000), id).toBe(fresh(7000));
+      // Held back while the ultimate's flash passes (350 ms), then popping
+      // in, held, then gone: the idle frame has none of the motif.
+      expect(again(5200), id).toBe(fresh(5200));
+      expect(again(5800), id).not.toBe(fresh(5800));
+      expect(again(6850), id).not.toBe(fresh(6850));
+      expect(again(7350), id).toBe(fresh(7350));
     }
   });
 
