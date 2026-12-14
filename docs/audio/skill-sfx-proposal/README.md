@@ -32,6 +32,8 @@ yes.
   file WAV cũ/mới và video từng tướng tung đủ skill, nghe âm cũ rồi âm mới.
   Độ to đã đo và chỉnh để bằng mức hiện tại (±0,1 dB), không bị vỡ tiếng
   khi 4 người cùng tung chiêu.
+- **Nghe thử trên điện thoại:** https://claude.ai/artifact/YJE3JSY5GTmqdqkjDXMHYe
+  (video tung chiêu + nút Cũ/Mới cho từng chiêu).
 - **Cần anh/chị:** nghe thử và cho biết: (1) có thích hướng này không, (2)
   tướng nào nghe chưa hợp. Nếu OK, em làm 15 tướng còn lại theo đợt 3 tướng.
 
