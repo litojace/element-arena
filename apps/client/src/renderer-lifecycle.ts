@@ -1,4 +1,5 @@
 import type Phaser from "phaser";
+import { onPageHide, onPageShow, onVisibilityChange } from "./app/lifecycle";
 import { t } from "./i18n";
 
 /** Wake WebKit's suspended drawing surface, and make a lost context recoverable. */
@@ -69,11 +70,11 @@ export function watchRendererLifecycle(
     canvas?.addEventListener("webglcontextrestored", onRestored);
   };
   const hide = () => game.loop.sleep();
+  /** The page's lifecycle listeners' removers, added last (below). */
+  const stopListening: (() => void)[] = [];
   const dispose = () => {
     dismiss();
-    document.removeEventListener("visibilitychange", resume);
-    window.removeEventListener("pageshow", resume);
-    window.removeEventListener("pagehide", hide);
+    for (const off of stopListening) off();
     canvas?.removeEventListener("webglcontextlost", onLost);
     canvas?.removeEventListener("webglcontextrestored", onRestored);
     game.events.off("ready", attach);
@@ -81,8 +82,10 @@ export function watchRendererLifecycle(
   if (game.canvas) attach();
   else game.events.once("ready", attach);
   game.events.once("destroy", dispose);
-  document.addEventListener("visibilitychange", resume);
-  window.addEventListener("pageshow", resume);
-  window.addEventListener("pagehide", hide);
+  stopListening.push(
+    onVisibilityChange(resume),
+    onPageShow(resume),
+    onPageHide(hide),
+  );
   return dispose;
 }

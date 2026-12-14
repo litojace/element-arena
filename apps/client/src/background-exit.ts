@@ -1,3 +1,5 @@
+import { onPageHide, onPageShow, onVisibilityChange } from "./app/lifecycle";
+
 /**
  * Leaving the game leaves the game: no playing on in the background.
  *
@@ -38,8 +40,6 @@ export interface BackgroundExitOptions {
   desktopHiddenMs?: number;
   /** Told when the connection was closed for the background. */
   onLeave?: () => void;
-  doc?: Pick<Document, "hidden" | "addEventListener">;
-  win?: Pick<Window, "addEventListener">;
   setTimer?: (run: () => void, ms: number) => unknown;
   clearTimer?: (timer: unknown) => void;
 }
@@ -62,9 +62,7 @@ export function freezesWhenHidden(native: boolean) {
 }
 
 export function watchBackgroundExit(o: BackgroundExitOptions) {
-  const doc = o.doc ?? document,
-    win = o.win ?? window,
-    setTimer = o.setTimer ?? ((run, ms) => setTimeout(run, ms)),
+  const setTimer = o.setTimer ?? ((run, ms) => setTimeout(run, ms)),
     clearTimer =
       o.clearTimer ?? ((t) => clearTimeout(t as ReturnType<typeof setTimeout>));
   /** The connection is closed because the game went to the background. */
@@ -83,22 +81,22 @@ export function watchBackgroundExit(o: BackgroundExitOptions) {
   };
   const back = () => {
     stopTimer();
-    if (!away || doc.hidden) return;
+    if (!away || document.hidden) return;
     away = false;
     if (o.canConnect() && !o.socket.active) o.socket.connect();
   };
-  doc.addEventListener("visibilitychange", () => {
-    if (!doc.hidden) return back();
+  onVisibilityChange(() => {
+    if (!document.hidden) return back();
     if (o.closeAtOnce()) return leave();
     if (timer === undefined)
       timer = setTimer(() => {
         timer = undefined;
-        if (doc.hidden) leave();
+        if (document.hidden) leave();
       }, o.desktopHiddenMs ?? DESKTOP_HIDDEN_MS);
   });
   // Closing the tab or app, or a page kept for Back (bfcache): gone now.
-  win.addEventListener("pagehide", leave);
-  win.addEventListener("pageshow", back);
+  onPageHide(leave);
+  onPageShow(back);
   return {
     /** Closed for the background (main.ts holds off other reconnects). */
     get away() {
