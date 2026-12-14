@@ -179,8 +179,10 @@ describe("what it wears", () => {
   it("roots a comet's tail at the star on its crown, in every view", () => {
     // The star sits at the head's top less 13 (quillpup front: 50, 20);
     // every plume of the tail starts there, not in the air beside it.
-    const tail = layer("pet-quillpup-cometking", "front", "accBack");
-    const starts = [...tail.matchAll(/<path d="M([\d.]+) ([\d.]+)/g)].map(
+    // The comet is its own ornament, over the crown (accTop: the rig moves
+    // it); its plumes are the paths drawn with curves (Q).
+    const tail = layer("pet-quillpup-cometking", "front", "accTop");
+    const starts = [...tail.matchAll(/<path d="M([\d.]+) ([\d.]+) Q/g)].map(
       (m) => [Number(m[1]), Number(m[2])],
     );
     expect(starts.length).toBeGreaterThan(2);
@@ -189,7 +191,7 @@ describe("what it wears", () => {
       expect(Math.abs(y - 20)).toBeLessThan(5);
     }
     for (const view of PET_VIEWS)
-      expect(layer("pet-quillpup-cometking", view, "accBack"), view).not.toBe(
+      expect(layer("pet-quillpup-cometking", view, "accTop"), view).not.toBe(
         "",
       );
   });
@@ -959,5 +961,33 @@ describe("a flying Sproutling beats its leafy arms as little wings", () => {
         }
       }
     }
+  });
+});
+
+describe("a Mythical's ornament", () => {
+  it("moves on its own: the comet bobs, a bloom and a sea fan sway", () => {
+    for (const id of [
+      "pet-quillpup-cometking",
+      "pet-sproutling-aurora",
+      "pet-shellkin-leviathan",
+    ]) {
+      const a = new PetAnimator(skin(id), 1);
+      a.reset(false, "front");
+      const seen = new Set<string>();
+      for (const t of [0.3, 0.9, 1.5, 2.1]) {
+        frame(a, t);
+        const j = a.pose.accTop;
+        seen.add([j.y, j.r, j.sx].map((v) => v.toFixed(3)).join(","));
+      }
+      expect(seen.size, id).toBeGreaterThan(2);
+    }
+  });
+
+  it("leaves a pet without one still", () => {
+    const a = new PetAnimator(skin("pet-quillpup-inferno"), 1);
+    a.reset(false, "front");
+    frame(a, 1.2);
+    expect(a.pose.accTop.r).toBe(0);
+    expect(a.pose.accTop.y).toBe(0);
   });
 });

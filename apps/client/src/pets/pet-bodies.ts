@@ -15,38 +15,10 @@
  * parts in one picture.
  */
 import type { PetColors } from "../../../../packages/shared/src/pets";
+import { dark, light, mix } from "./pet-colour";
 
 /* ---------------------------------------------------------------- colour */
 
-const hex = (c: string) => {
-  const v = c.replace("#", "");
-  const n = parseInt(
-    v.length === 3
-      ? v
-          .split("")
-          .map((x) => x + x)
-          .join("")
-      : v,
-    16,
-  );
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-};
-const toHex = (r: number, g: number, b: number) =>
-  "#" +
-  [r, g, b]
-    .map((x) =>
-      Math.max(0, Math.min(255, Math.round(x)))
-        .toString(16)
-        .padStart(2, "0"),
-    )
-    .join("");
-const mix = (a: string, b: string, t: number) => {
-  const [r1, g1, b1] = hex(a),
-    [r2, g2, b2] = hex(b);
-  return toHex(r1 + (r2 - r1) * t, g1 + (g2 - g1) * t, b1 + (b2 - b1) * t);
-};
-const light = (c: string, t: number) => mix(c, "#ffffff", t);
-const dark = (c: string, t: number) => mix(c, "#141026", t);
 const f = (n: number) => +n.toFixed(2);
 const RAD = Math.PI / 180;
 
@@ -1430,13 +1402,37 @@ const SCUTES_SIDE: Scute[] = [
   },
 ];
 
+/** The crest of the shell's dome in each drawing (its outline's top). */
+const DOME_TOP = { front: 35.5, threeQ: 39.5, side: 41.5 } as const;
+/** The middle of a scute's flat top edge. */
+function topMiddle(s: Scute) {
+  const top = Math.min(...s.pts.map(([, y]) => y));
+  const xs = s.pts.filter(([, y]) => y === top).map(([x]) => x);
+  return xs.reduce((a, b) => a + b, 0) / xs.length;
+}
+/**
+ * Where a piece stands on the shell in each view (pets/pet-mythic-forms.ts
+ * and every piece on the shell): over the middle of its centre scute, on
+ * the dome's crest. From the scutes as drawn, so a piece never stands off
+ * the centre plate (owner, 14 Dec: a turret off it three-quarters round).
+ * From behind the shell is the front's, three-quarters from behind the
+ * three-quarters' (shellkinBody).
+ */
+export const SHELL_CROWN: Record<BodyView, { x: number; y: number }> = {
+  front: { x: topMiddle(SCUTES_FRONT[0]!), y: DOME_TOP.front },
+  front3q: { x: topMiddle(SCUTES_3Q[0]!), y: DOME_TOP.threeQ },
+  side: { x: topMiddle(SCUTES_SIDE[1]!), y: DOME_TOP.side },
+  back3q: { x: topMiddle(SCUTES_3Q[0]!), y: DOME_TOP.threeQ },
+  back: { x: topMiddle(SCUTES_FRONT[0]!), y: DOME_TOP.front },
+};
+
 export function shellkinBody(p: P, view: BodyView): BodyLayers {
   const { c, line } = p;
   const front = (inside = "") =>
     shell(
       p,
       p.id(`shell-${view}`),
-      "C 10.5 49 30 35.5 50 35.5 C 70 35.5 89.5 49 87.5 76",
+      `C 10.5 49 30 ${DOME_TOP.front} 50 ${DOME_TOP.front} C 70 ${DOME_TOP.front} 89.5 49 87.5 76`,
       12.5,
       87.5,
       76,
@@ -1451,7 +1447,7 @@ export function shellkinBody(p: P, view: BodyView): BodyLayers {
     shell(
       p,
       p.id(`shell-${view}`),
-      "C 17.5 48 36 39.5 53.5 39.5 C 71 39.5 89 48.5 87.5 77",
+      `C 17.5 48 36 ${DOME_TOP.threeQ} 53.5 ${DOME_TOP.threeQ} C 71 ${DOME_TOP.threeQ} 89 48.5 87.5 77`,
       19,
       87.5,
       77,
@@ -1484,7 +1480,7 @@ export function shellkinBody(p: P, view: BodyView): BodyLayers {
       shell(
         p,
         p.id("shell-side"),
-        "C 25 53 42 41.5 59.5 41.5 C 77 41.5 92 54 91 80",
+        `C 25 53 42 ${DOME_TOP.side} 59.5 ${DOME_TOP.side} C 77 ${DOME_TOP.side} 92 54 91 80`,
         25.5,
         91,
         80,
