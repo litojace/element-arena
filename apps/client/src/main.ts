@@ -1,5 +1,3 @@
-// First: before any schema parses (zod-jitless.ts).
-import { arenaName, arenaTip } from "./court-names";
 import "./zod-jitless";
 import "./gpu-check";
 import { controlSidesRetry, type ControlSides } from "./raid-camera";
@@ -11,7 +9,6 @@ import {
   hitDrawTime,
 } from "./battle-perf";
 import { syncPerfHud } from "./perf-hud";
-import { setHudHidden } from "./hud-dom";
 import "./round-label";
 import { RoomInvites } from "./room-invites";
 import { AnnouncementBanner } from "./announcements";
@@ -41,7 +38,7 @@ import { type HubScene } from "./hub-scene";
 import "./plaza/plaza-outfit";
 import "./hub-cover";
 import { isRaider } from "../../../packages/shared/src/raid";
-import { raidBossTitle, raidPing } from "./raid-words";
+import { raidPing } from "./raid-words";
 import { dreamRuneKey } from "./somnara-controls";
 import "./battle-music";
 import { closeOnOutsideTap, setDialogContent } from "./dialog";
@@ -80,7 +77,6 @@ import {
   setReplacedAccount,
   watching,
   noteReducedMotion,
-  reducedMotion,
   setLastPing,
   setFriendIds,
   raidRoomReturn,
@@ -162,14 +158,6 @@ import { buttonIcon, iconLabel, menuIcon } from "./menu-icons";
 import { LobbySelection } from "./lobby-selection";
 import { setupBattleDock } from "./battle-dock";
 import "./fighter-prepaint";
-import {
-  setOverlayMarkup,
-  LIVE_SECONDS,
-  LIVE_COUNTDOWN,
-  fillLiveSeconds,
-  fillLiveCountdown,
-} from "./overlay";
-import { fighterArt, scopeIds } from "./fighter-art";
 import "./skins/skin-art";
 import "./colour-preview";
 import { stadiumCrowd } from "./stadium";
@@ -187,19 +175,15 @@ import "./title-screen";
 import "./glint";
 import "./profile-copy";
 import "./app-icon-setting";
-import { t, translated } from "./i18n";
+import { t } from "./i18n";
 import { serverText } from "./i18n/server-text";
 import "./ability-icons";
-import { shownComboName, shownSkillName, skillTitle } from "./skill-words";
 import { TouchControls } from "./touch-controls";
 import { afterPhaser, kit } from "./phaser-runtime";
 import { io } from "socket.io-client";
 import {
   CHARACTERS,
   OBSTACLES,
-  CROWN,
-  RUSH,
-  EX,
   MUTATORS,
   MUTATOR_RULES,
   roundsNeeded,
@@ -210,13 +194,11 @@ import {
   useSpeedScale,
   MetaCache,
   type SnapshotMeta,
-  type Ability,
   type AbilityKind,
   type CharacterId,
   type Fighter,
   type Input,
   type Reply,
-  type Snapshot,
 } from "../../../packages/shared/src/index";
 import { AudioManager } from "./audio";
 import { InterpolationBuffer } from "./networking/interpolation";
@@ -287,7 +269,6 @@ import { captureInvite } from "./invite";
 import { lockScrollWhileOpen, setScrollLock } from "./scroll-lock";
 import { watchMenuMotion } from "./menu-motion";
 import { masteryTier } from "../../../packages/shared/src/accounts";
-import { recapMarkup, standingsMarkup } from "./match-recap";
 import "./result-rewards";
 import "./ui/components";
 import {
@@ -452,6 +433,21 @@ import {
   showRooms,
   teamUpNote,
 } from "./room/rooms-list";
+import {
+  revealArtWaiting,
+  scheduleRevealEnd,
+  syncRevealFlip,
+  vsReveal,
+} from "./battle/vs-reveal";
+import {
+  bindWatchOverlay,
+  crownLabel,
+  renderWatchOverlay,
+  rushLabel,
+} from "./battle/watch-overlay";
+import { bindSpectator, renderPvpSpectator } from "./battle/spectator";
+import { bindMatchSync, syncCoach, syncHubInBattle } from "./battle/match-sync";
+import { HUD, comboWords, hudPhase, hudTitle } from "./battle/hud-words";
 // On the game's old address: go to the new one, signed in (domain-move.ts).
 // This runs first, before anything reads the address (an invite's ?room=)
 // or the account loads, so the page leaves with all of it untouched.
@@ -1374,70 +1370,6 @@ bindPickRig(roomDeps);
 bindPickRoom(roomDeps);
 bindRoomView(roomDeps);
 bindRoomsList(roomDeps);
-/**
- * The briefing's reveal: when it started, for the match on show. Each
- * card's flip has a fixed delay (its turn in the row), and the overlay's
- * markup stays the same while the cards turn. When it is set again anyway
- * (someone is ready), syncRevealFlip sets the new cards' animations to the
- * reveal's own clock, so a card drawn again goes on from exactly where it
- * was. (Delays used to move in 200 ms steps, redrawing the cards five
- * times a second and setting each back by up to 200 ms: a face half turned
- * vanished and came back, a blink, 1 Dec 2026.) Once all have turned, no
- * flip. While the arena loads, or the fighters' pictures decode, the cards
- * wait face down ("wait"): the reveal starts when every face is ready to
- * paint and the phone is free to animate.
- */
-let vsRevealKey = "";
-let vsRevealAt = 0;
-const VS_FLIP_FIRST = 450,
-  VS_FLIP_STEP = 380,
-  VS_FLIP_MS = 700;
-function vsReveal(
-  s: Snapshot,
-  loading: boolean,
-): ((i: number) => number | "wait") | undefined {
-  if (s.raid || s.practice || reducedMotion) return undefined;
-  const key = `${s.code}:${s.players.map((p) => `${p.id}=${p.character}`).join(",")}`;
-  if (key !== vsRevealKey && loading) return () => "wait";
-  if (key !== vsRevealKey) {
-    vsRevealKey = key;
-    vsRevealAt = performance.now();
-  }
-  const elapsed = performance.now() - vsRevealAt;
-  // A frame's grace past the last card's end, so it lands before the cards
-  // are drawn without their flips.
-  const last =
-    VS_FLIP_FIRST + (s.players.length - 1) * VS_FLIP_STEP + VS_FLIP_MS + 100;
-  if (elapsed > last) return undefined;
-  return (i: number) => VS_FLIP_FIRST + i * VS_FLIP_STEP;
-}
-/** New Reveal cards take up their flips at the reveal's own time. */
-function syncRevealFlip(root: HTMLElement) {
-  if (!root.querySelector(".vs-flip:not(.is-waiting)")) return;
-  const now = performance.now() - vsRevealAt;
-  for (const a of root.getAnimations({ subtree: true }))
-    if (
-      a instanceof CSSAnimation &&
-      (a.animationName === "vs-front-in" || a.animationName === "vs-back-out")
-    )
-      a.currentTime = now;
-}
-/** Reveal pictures still decoding, each redrawing the Reveal once ready. */
-const revealArtWaiting = new Set<string>();
-/**
- * Draw the Reveal again just after its last card has turned over, so
- * "I'm ready" lights up then even if no snapshot arrives at that moment.
- */
-let vsRevealTimer: ReturnType<typeof setTimeout> | undefined;
-function scheduleRevealEnd(players: number) {
-  if (vsRevealTimer !== undefined) return;
-  const last = VS_FLIP_FIRST + (players - 1) * VS_FLIP_STEP + VS_FLIP_MS;
-  const wait = Math.max(0, vsRevealAt + last + 220 - performance.now());
-  vsRevealTimer = setTimeout(() => {
-    vsRevealTimer = undefined;
-    if (state?.phase === "briefing" && !state.raid) renderBattle();
-  }, wait);
-}
 // A press anywhere else, or Escape, closes the room menu.
 document.addEventListener(
   "pointerdown",
@@ -1476,148 +1408,6 @@ setRoomMode(
     }
   })(),
 );
-/** Lobby panel: a duel list, or Blue/Red columns for 2v2. */
-/** A side's name for a watcher: Blue/Red in 2v2, else its fighter's name. */
-function sideName(team: number) {
-  if (isTeams()) return team === 1 ? HUD.red : team === 0 ? HUD.blue : "";
-  return (
-    state?.players.find((p) => teamOf(p) === team)?.name ?? ""
-  ).toUpperCase();
-}
-/** Watching: the leading side and the runner-up, for no one in particular. */
-function watchRace(label: string, totals: number[], target: number) {
-  const sides = totals
-    .map((n, team) => ({ n: Math.floor(n), team }))
-    .sort((a, b) => b.n - a.n)
-    .slice(0, 2);
-  return `${label} · ${sides.map((x) => `${sideName(x.team)} ${x.n}`).join(" · ")} / ${target}`;
-}
-/** Orb Rush HUD line: gems you carry, your side's bank and the best rival's. */
-function rushLabel(me: Fighter) {
-  if (!myId) return watchRace(HUD.rush, state?.banked ?? [], RUSH.target);
-  const banked = state?.banked ?? [];
-  const mine = banked[teamOf(me)] ?? 0;
-  const rival = Math.max(0, ...banked.filter((_, t) => t !== teamOf(me)));
-  return t("match.hud.rushLine", {
-    gems: me.gems ?? 0,
-    mine,
-    rival,
-    target: RUSH.target,
-  });
-}
-/** Crown Hill HUD line: your hold time against the best rival's. */
-function crownLabel(me: Fighter) {
-  if (!myId)
-    return watchRace(
-      HUD.crown,
-      state?.crown ?? [],
-      state?.arcade?.hill?.target ?? CROWN.holdSeconds,
-    );
-  const crown = state?.crown ?? [];
-  const mine = crown[teamOf(me)] ?? 0;
-  const rival = Math.max(0, ...crown.filter((_, t) => t !== teamOf(me)));
-  return t("match.hud.crownLine", {
-    mine: Math.floor(mine),
-    rival: Math.floor(rival),
-    target: state?.arcade?.hill?.target ?? CROWN.holdSeconds,
-  });
-}
-/** What a watcher sees over the arena: no buttons but "Stop watching". */
-function renderWatchOverlay(overlay: HTMLElement) {
-  const banner = $("spectate");
-  setHudHidden(banner, state!.phase !== "playing");
-  // Phones have no Esc: the gear (top right) holds "Stop watching".
-  const text = t(
-    touch.enabled ? "match.watch.bannerTouch" : "match.watch.bannerKeys",
-    {
-      code: state!.code,
-    },
-  );
-  if (banner.textContent !== text) banner.textContent = text;
-  if (state!.phase === "playing") {
-    setOverlayMarkup(overlay, "");
-    overlay.style.pointerEvents = "none";
-    return;
-  }
-  overlay.style.pointerEvents = "auto";
-  const name = (id: string | null) =>
-    escape(state!.players.find((p) => p.id === id)?.name ?? "");
-  let heading = "",
-    details = "",
-    actions = "";
-  const raid = state!.raid;
-  if (raid) {
-    // A raid: the raiders against the boss, its own words between fights.
-    const raiders = state!.players.filter((p) => isRaider(p) && !p.out);
-    if (state!.phase === "briefing") {
-      heading = t("match.watch.raidReady");
-      details = `<p>${t("match.watch.raidVs", { names: raiders.map((p) => `<b>${escape(p.name)}</b>`).join(" · "), boss: escape(raidBossTitle(raid)) })}</p>`;
-    } else if (state!.phase === "intermission") {
-      heading = t("match.watch.raidRites");
-      details = `<p class="rite-timer">${t("match.watch.nextPhase", { seconds: LIVE_SECONDS })}</p>`;
-    } else if (state!.phase === "finished") {
-      heading =
-        raid.result === "victory"
-          ? t("match.watch.raidWon", { boss: escape(raidBossTitle(raid)) })
-          : t("match.watch.raidLost", { boss: escape(raidBossTitle(raid)) });
-      details = `<p>${raiders.map((p) => `<b>${escape(p.name)}</b>`).join(" · ")} · ${Math.floor(raid.elapsed / 60)}:${String(Math.floor(raid.elapsed % 60)).padStart(2, "0")} · ${t("match.watch.revives", { n: raid.revives })}</p>`;
-      actions = `<div class="result-actions"><button class="secondary btn-secondary leave-button" id="watch-stop">${iconLabel("stop-watching", t("settings.stopWatching"))}</button></div>`;
-    }
-  } else if (state!.phase === "briefing") {
-    heading = t("match.watch.playersReady");
-    details = `<div class="briefing-versus${isFfa() ? " ffa" : ""}">${state!.players
-      .map(
-        (p, i) =>
-          `<div class="vs-fighter" style="--element:#${CHARACTERS[p.character].color.toString(16).padStart(6, "0")}">${scopeIds(fighterArt(p.character, undefined, skinOf(p, p.character)), `watchvs${i}`)}<b>${escape(p.name)}</b><span>${CHARACTERS[p.character].name}</span></div>`,
-      )
-      .join(
-        '<span class="vs-mark">VS</span>',
-      )}</div><p class="arena-brief"><b>${t("match.brief.arena", { name: escape(arenaName(state!.arena)) })}</b>${escape(arenaTip(state!.arena))}</p>${partyRulesNote()}`;
-  }
-  if (state!.phase === "countdown") {
-    heading = LIVE_COUNTDOWN;
-    details = t("match.watch.go");
-  }
-  if (state!.phase === "intermission" && !raid) {
-    heading = isTeams()
-      ? state!.roundWinnerTeam === null || state!.roundWinnerTeam === undefined
-        ? t("match.round.drawn")
-        : teamTakesRound(state!.roundWinnerTeam)
-      : state!.roundWinner
-        ? t("match.round.won", { name: name(state!.roundWinner) })
-        : t("match.round.drawn");
-    details = `<p class="rite-timer">${t("match.nextRound", { seconds: LIVE_SECONDS })}</p>`;
-  }
-  if (state!.phase === "paused") {
-    heading = t("match.paused.player");
-    details = t("match.paused.waiting", { seconds: LIVE_SECONDS });
-  }
-  if (state!.phase === "finished" && !raid) {
-    heading = isTeams()
-      ? (state!.winnerTeam ?? 0) === 1
-        ? t("match.win.red")
-        : t("match.win.blue")
-      : t("match.win.player", { name: name(state!.winner) });
-    details =
-      (isFfa() ? standingsMarkup(state!, "") : "") + recapMarkup(state!, "");
-    actions = `<div class="result-actions"><button class="secondary btn-secondary leave-button" id="watch-stop">${iconLabel("stop-watching", t("settings.stopWatching"))}</button></div>`;
-  }
-  setOverlayMarkup(
-    overlay,
-    `<div class="overlay-card${actions ? " action-overlay" : state!.phase === "countdown" ? " countdown-card" : ""}"><span class="eyebrow">${t("match.watch.eyebrow", { code: escape(state!.code) })}</span><h2>${heading}</h2><div${actions ? ` class="panel-scroll" tabindex="0" role="region" aria-label="${t("match.results.aria")}"` : ""}>${details}</div>${actions ? `<div class="panel-actions">${actions}</div>` : ""}</div>`,
-    actions
-      ? `${state!.code}:${state!.matchId ?? ""}:${state!.phase}`
-      : undefined,
-  );
-  fillLiveSeconds(
-    overlay,
-    state!.phase === "paused" ? state!.pauseRemaining : state!.remaining,
-  );
-  if (state!.phase === "countdown")
-    fillLiveCountdown(overlay, state!.remaining);
-  const stop = document.getElementById("watch-stop");
-  if (stop) stop.onclick = () => void stopWatching();
-}
 
 const pvpSpectator = new PvpSpectator();
 /** Announcements from the admins, as a banner (announcements.ts). */
@@ -1834,40 +1624,6 @@ async function leave(returnToHub = true) {
       true,
     );
 }
-/** The spectator bar's arrows: drawn, not the ‹ › glyphs, which some
- * phones' fonts drew tiny and off centre in the big buttons. */
-const spectateArrow = (back: boolean) =>
-  `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${back ? "M15 5 8 12l7 7" : "M9 5l7 7-7 7"}"/></svg>`;
-/** What the bar last showed: rebuilt only when it changes, so a tap is
- * never lost to a button replaced under the finger. */
-let spectateShown = "";
-function renderPvpSpectator() {
-  const banner = $("spectate");
-  const target = state && pvpSpectator.target(state, myId);
-  banner.classList.toggle("pvp-spectator", !!target);
-  setHudHidden(banner, !target);
-  if (!state || !target) {
-    spectateShown = "";
-    return;
-  }
-  const candidates = pvpSpectator.candidates(state, myId);
-  const alive = state.players.filter((p) => p.hp > 0 && !p.out).length;
-  const off = candidates.length < 2 ? " disabled" : "";
-  const markup = `<button type="button" data-spectate-step="-1" aria-label="${t("match.spectate.previous")}"${off}>${spectateArrow(true)}</button><span class="spectator-copy"><small>${t("match.spectate.out", { n: alive })}</small><b>${t("match.spectate.watching", { name: escape(target.name) })}</b></span><button type="button" data-spectate-step="1" aria-label="${t("match.spectate.next")}"${off}>${spectateArrow(false)}</button>`;
-  if (spectateShown === markup && banner.querySelector(".spectator-copy"))
-    return;
-  spectateShown = markup;
-  banner.innerHTML = markup;
-  banner
-    .querySelectorAll<HTMLButtonElement>("[data-spectate-step]")
-    .forEach((button) => {
-      button.onclick = () => {
-        if (!state) return;
-        pvpSpectator.cycle(state, myId, Number(button.dataset.spectateStep));
-        renderPvpSpectator();
-      };
-    });
-}
 
 /** The first match's coach (battle-coach.ts), over the court. */
 const coach = createCoach({
@@ -1913,101 +1669,24 @@ const menuDeps = {
 };
 export type MenuDeps = typeof menuDeps;
 bindMenu(menuDeps);
-/** The room the coach was last decided for (once per room). */
-let coachRoom = "";
 /**
- * A new player's match against a bot, while Getting started still has it
- * to do: the coach runs until the match ends.
+ * What the match's watch overlay, spectator bar and coach (battle/) use of
+ * main.ts, handed over once, here, where their code was: after the coach
+ * is made.
  */
-function syncCoach() {
-  const live =
-    !!state &&
-    !!myId &&
-    !!state.vsBot &&
-    state.phase !== "lobby" &&
-    state.phase !== "finished";
-  if (!live) {
-    if (coach.running) coach.stop();
-    return;
-  }
-  if (coach.running || coachRoom === state!.code) return;
-  coachRoom = state!.code;
-  const g = guide.view();
-  if (g.active && !g.done.bot) coach.start();
-}
-/**
- * What the hub's own bookkeeping (syncHub) last saw from a battle. It runs
- * with every snapshot, 30 times a second, and nearly always finds nothing
- * new: it closes the Lobby and the Plaza, places the chat button, repaints
- * its badge. So in a battle it runs when something it reads changed, and
- * once a second besides (a setting changed in the battle menu, an account
- * that finished loading).
- */
-let battleHubSeen = "";
-function syncHubInBattle() {
-  const s = state;
-  const key = s
-    ? `${s.code}:${s.phase}:${!!s.practice}:${!!s.vsBot}:${s.mode ?? ""}:${s.players.length}:${s.watchers?.length ?? 0}:${s.raid ? s.raid.partySize : "-"}:${myId ?? ""}:${watching ?? ""}:${connected}:${!!party}:${!!accountsUI?.account}:${Math.floor(performance.now() / 1000)}`
-    : "";
-  if (s && key === battleHubSeen) return;
-  battleHubSeen = key;
-  syncHub();
-}
-/**
- * The battle HUD's words, read once: the HUD is written with every
- * snapshot, and a language change loads the game again.
- */
-const HUD = {
-  ready: t("match.hud.ready"),
-  exArmed: t("match.hud.exArmed"),
-  practice: t("match.hud.practice"),
-  overtime: t("match.hud.overtime"),
-  ring: t("match.hud.ring"),
-  raid: t("match.hud.raid"),
-  spire: t("spire.name"),
-  practiceKind: t("match.hud.practiceKind"),
-  boss: t("match.hud.boss"),
-  online: t("match.hud.online"),
-  dash: t("match.keys.dash"),
-  jump: t("match.keys.jump"),
-  blue: t("match.hud.blue"),
-  red: t("match.hud.red"),
-  rush: t("match.hud.rush"),
-  crown: t("match.hud.crown"),
-  exTitle: t("match.hud.exTitle", {
-    cost: EX.cost,
-    damage: Math.round((EX.damage - 1) * 100),
-    radius: Math.round((EX.radius - 1) * 100),
-  }),
+const matchSideDeps = {
+  $,
+  escape,
+  touch,
+  partyRulesNote,
+  pvpSpectator,
+  coach,
+  guide,
 };
-/**
- * A skill button's "Name: what it does", written with every snapshot:
- * worded once per ability (kitOf keeps the same objects), not per frame.
- */
-const hudTitles = new WeakMap<Ability, string>();
-function hudTitle(a: Ability) {
-  let title = hudTitles.get(a);
-  if (title === undefined) hudTitles.set(a, (title = skillTitle(a)));
-  return title;
-}
-/**
- * The words over a combo payoff, from what the server sends: a combo mark's
- * English name ("Soaked"), "REAPED" (Wraith Hunt), or "EX <skill>" for an
- * EX cast. Worded once per pop (comboText), never per frame.
- */
-function comboWords(abilityId: string | undefined, combo: string) {
-  if (abilityId === "ex-cast")
-    return t("battle.float.ex", {
-      name: shownSkillName(combo.replace(/^EX /, "")).toUpperCase(),
-    });
-  if (combo === "REAPED") return t("battle.float.reaped");
-  return t("battle.float.combo", {
-    name: shownComboName(combo).toUpperCase(),
-  });
-}
-/** The badge's phase word ("COUNTDOWN"...), by phase. */
-const hudPhase = (phase: string) =>
-  translated(`match.phase.${phase}`, phase.toUpperCase());
+export type MatchSideDeps = typeof matchSideDeps;
+bindWatchOverlay(matchSideDeps);
+bindSpectator(matchSideDeps);
+bindMatchSync(matchSideDeps);
 // The connection itself and what the server says to everyone
 // (net/session-events.ts).
 registerSessionEvents(socket, {
