@@ -1,0 +1,225 @@
+# Mythical pet skins: a proposal (14 Dec 2026)
+
+> **Tóm tắt cho chủ game.** Chủ game thấy đúng: hôm nay một pet Mythical
+> (4.500 xu) chỉ là một Legendary (2.800 xu) có thêm **quầng sáng đổi màu**.
+> Ba trong sáu bộ Mythical còn **dùng chung món đội đầu với một bộ Legendary**
+> (Aurora Bloom đội vương miện sen như Sunflower Sovereign, Void Howler mang
+> sừng rồng như Dragonling, Ancient Leviathan mang mai đá quý như Golden
+> Fortress). Đề xuất: mỗi Mythical có **bộ phận cơ thể riêng** (không chỉ đồ
+> đeo), một **hiệu ứng có hình dạng riêng** bay quanh nó (sao chổi bay vòng,
+> cá bơi vòng, rèm cực quang), một **động tác đặc trưng** khi đứng yên và khi
+> chạm vào, và một **màn xuất hiện** ở Lobby và Shop. Bản nháp đã vẽ cho 3
+> bộ (mỗi loài một): Aurora Bloom có hai dải rèm cực quang rủ từ bông sen,
+> Comet King có đuôi là một ngôi sao chổi và gai lấp lánh, Ancient Leviathan
+> có rạn san hô và quạt biển mọc trên mai. Phần bộ phận cơ thể đã chạy trong
+> game thật ở Lobby, Plaza, trận đấu và Shop (hình bên dưới). Hiệu ứng bay
+> quanh, động tác đặc trưng và màn xuất hiện mới là **bản mẫu** trong một
+> đoạn phim, chưa làm trong game. Giá vẫn bằng xu như cũ. Cần chủ game duyệt
+> hướng này trước khi làm.
+
+Branch: `claude/pet-mythic-proposal` (proposal only: not for merge as is).
+
+## 1. What a Mythical pet is today
+
+Checked on main (7078110e9), in the code and in pictures:
+
+- **Data.** `M()` in `packages/shared/src/pets.ts` is `L()` (Legendary:
+  colours, one accessory, one particle effect, a glow, a trail, the float
+  motion) plus `shimmer: true`. Nothing else differs.
+- **What `shimmer` does.** In the Lobby and the Plaza the glow under the
+  pet turns between its body's two colours (`glowColor` in `pets/pet-fx.ts`);
+  in a fight the same (`pet-follow.ts`, the `shimmer` branch of its glow).
+  In the Shop the live stage runs a CSS `hue-rotate` once per fidget
+  (`.pet-shimmer`, `themes/poster/pets.css`): in the captured frames the
+  stage's glow cycles through the rainbow, but the pet's own colours did not
+  visibly change (why: not checked).
+- **Shared with Legendaries.** Aurora Bloom's `lotus-crown` is Sunflower
+  Sovereign's; Void Howler's `dragon-horns` are Dragonling's; Ancient
+  Leviathan's `gem-shell` is Golden Fortress's. Four of the six Mythicals use
+  the `stars` particles; Aurora's `petals` are Spring Festival's; Leviathan's
+  `bubbles` are Abyssal Emperor's and Moon Tide's.
+- **Places.** At fight size a Mythical and a Legendary differ only in
+  colour: same trail of dots, same particles, same motion. The Plaza draws no
+  trail for any pet. The Shop's stage is where a Mythical shows most (the
+  glow's rainbow, a violet stage).
+- **What does read as Mythical today.** World Seed's starlit halo and stars
+  on its leaves, Nebula Shell's galaxy shell, Void Howler's moon, Comet
+  King's comet over its crown. All are worn or painted on, and each could be
+  a Legendary's.
+
+Pictures (today, main):
+
+- All Legendaries and Mythicals per species, front, ¾, side and back, with
+  the Shop's glow and particles: [today/sproutling.webp](today/sproutling.webp),
+  [today/quillpup.webp](today/quillpup.webp), [today/shellkin.webp](today/shellkin.webp).
+- The six Mythicals and three Legendaries in each place, 8 frames 0.3 s
+  apart: [Lobby](today/places/lobby.webp), [Plaza](today/places/plaza.webp),
+  [a fight](today/places/battle.webp), [the Shop's stage](today/places/shop.webp).
+
+## 2. What sets a champion's Mythical apart, and what a pet's should have
+
+A champion's Mythical (the Void Knights; Goldmend, proposed on
+`claude/mythic-set-2-proposal`) changes the figure, not only its dress: its
+own material and parts (porcelain armour, wings, a halo turning behind its
+back), stages, an entrance, a victory, and an ultimate. A Legendary only
+adds a finish (two-tone body, a metal edge, a clasp:
+[fashion-collections.md](../../fashion-collections.md), "The Legendary
+finish").
+
+So a Mythical pet gets four things a Legendary never has, each one a kind
+drawn once for any skin that names it (data, not branches per skin):
+
+| What                                      | Legendary                               | Mythical (proposed)                                                                                                                                                                          |
+| ----------------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Its own body parts** (`mythic.form`)    | an accessory worn over the classic body | a part of the body itself, on the layer it grows from, so the rig moves it with that bone: a comet for a tail, curtains of aurora from the bloom, a reef on the shell                        |
+| **A shaped aura** (`mythic.aura`)         | a round glow and rising particles       | something with a shape that moves round it, by depth (behind it on the far side, in front on the near side): an orbiting comet, fish swimming round the shell, a curtain of aurora behind it |
+| **A signature move** (`mythic.signature`) | the species' idles                      | its own, now and then when idle and on a tap: looks up as its comet whirls round, its bloom opens, calls the tide                                                                            |
+| **An entrance** (`mythic.entrance`)       | appears                                 | in the Lobby and on the Shop's stage: falls in as a shooting star, rises out of a ripple, unfurls                                                                                            |
+
+Rules for the six:
+
+- **Nothing a lower rarity wears.** A Mythical's accessory and particles are
+  its own (a unit test, once built). Ancient Leviathan drops Golden
+  Fortress's `gem-shell` in this draft (its reef replaces it).
+- **Readable at Plaza and fight size.** The silhouette changes (the reef, the
+  curtains, the comet tail), not only fine detail.
+- **Within the effect budget** (section 5): body parts are painted into the
+  pet's picture once, so they cost nothing per frame.
+
+## 3. The draft: one per species
+
+Drawn in the game's own art pipeline (`petLayers`), so every place shows
+them. Code: `apps/client/src/pets/pet-mythic-forms.ts` (the forms),
+`PetSkin.mythic` in `packages/shared/src/pets.ts` (the data), two lines in
+`petLayers`.
+
+- **Aurora Bloom (Sproutling), `aurora-veil`.** Two curtains of aurora fall
+  from its bloom to the ground, behind it from the front and in profile,
+  over its back from behind (nearer the camera there, as a cape is); light
+  streaks down each, the colour runs green to teal to violet and fades at
+  the foot; three rays of light rise behind the bloom.
+- **Comet King (Quillpup), `comet-tail`.** Its tail is a comet: a ball of
+  starlight with three tongues of light streaming back, edged so it reads on
+  the light Plaza floor; starlight glints on its quills' tips.
+- **Ancient Leviathan (Shellkin), `reef-crest`.** A reef grows on its shell:
+  branching coral in its three colours and, in the middle, a gold sea fan,
+  flat as a real one, so it shows whole from the front and back and turns
+  edge-on in profile; pearls at the corals' feet. Golden Fortress's gems go.
+
+Pictures:
+
+- Today against the draft, all five views, zoomed:
+  [on the Shop's stage](draft/before-after-stage.webp),
+  [on a light floor](draft/before-after-floor.webp).
+- The draft in the game itself (the real rig), 8 frames each:
+  [Lobby](draft/places/lobby.webp), [Plaza](draft/places/plaza.webp),
+  [a fight](draft/places/battle.webp), [the Shop](draft/places/shop.webp).
+- At fight size (honest read of those frames): Leviathan's reef changes its
+  silhouette clearly; Comet King's tail reads, a little small; Aurora
+  Bloom's curtains are faint there (fine in the Lobby, the Plaza and the
+  Shop). Before building, its curtains get more opacity and width at small
+  sizes, or its aura carries it in a fight.
+- **Motion prototype** (the parts above, moved by a stand-in for the rig,
+  with the proposed aura, signature and entrance drawn on top; these three
+  are not in the game): [mythic-motion.mp4](draft/mythic-motion.mp4),
+  frames: [mythic-motion-strip.webp](draft/mythic-motion-strip.webp).
+  Entrance 0–1.2 s (Comet King falls in as a shooting star, Leviathan rises
+  out of a ripple, Aurora unfurls), idle 1.2–3.4 s (comet orbiting its
+  crown, three fish round the shell, a curtain of aurora behind), signature
+  3.4–5 s (Comet King looks up as the comet speeds and flashes; Aurora's
+  bloom opens and the curtain brightens; Leviathan rises on a ring of water),
+  running 5–6.6 s (stardust, bubbles, ribbons of light behind).
+
+## 4. The plan for all six
+
+| Skin              | Form (body parts)                                                                                                  | Aura                                           | Signature                                                        | Entrance                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------- |
+| Aurora Bloom      | `aurora-veil` (drafted)                                                                                            | `aurora-curtain`                               | `bloom`                                                          | `aurora-rise`                       |
+| World Seed        | `world-canopy`: its sprout grows into a small tree crown of starlit leaves with hanging star fruit; keeps the halo | `orbit-seeds`: glowing seeds circling          | `seed-shower`: shakes, seeds fall and sprout stars on the ground | `sprout-up`: grows up out of a seed |
+| Comet King        | `comet-tail` (drafted)                                                                                             | `orbit-comet`                                  | `stargaze`                                                       | `starfall`                          |
+| Void Howler       | `void-mane`: quills become a mane of void crystal; drops Dragonling's horns for its own                            | `moon-phase`: its moon waxes and wanes over it | `howl`: head back, rings ripple out, the moon flares full        | `eclipse`                           |
+| Ancient Leviathan | `reef-crest` (drafted)                                                                                             | `orbit-fish`                                   | `tide-call`                                                      | `tide-rise`                         |
+| Nebula Shell      | `nebula-rings`: a planetary ring round its shell, near arc in front, far arc behind                                | `orbit-planets`: two small planets             | `starmap`: constellation lines draw over its shell               | `warp`                              |
+
+Each Mythical also gets particles of its own (comet sparks, aurora motes,
+seeds, void shards, fish bubbles with a glint, star dust), not `stars` four
+times over.
+
+### Build steps (after a yes)
+
+Each step is its own PR, in the usual lanes:
+
+1. **A pure move first:** the pets' colour helpers (`mix`, `light`, `dark`,
+   copied today in `pet-art.ts` and `pet-bodies.ts`) into one
+   `pets/pet-colour.ts`. The draft imports `mix` from `pet-art.ts`, a
+   circular import that this removes.
+2. **Forms** (data and art): `PetSkin.mythic` with the four fields (types in
+   `pets.ts`, already drafted here), `pet-mythic-forms.ts` with all six
+   forms, `petLayers` merging them (drafted). Tests: every Mythical has a
+   form; no Mythical shares an accessory or a particle with a lower rarity;
+   each form draws in all five views; a piece seen from one side shows from
+   the others (as the skin rules ask); the pieces stay inside the 100-unit
+   box the pet is painted in. Contact sheets of all six, zoomed, each view
+   (`scripts/pets/views-sheet.ts`, `before-after.py`).
+3. **Auras**, one picture each painted once (as `pet-fx.ts` paints glows and
+   particles), drawn by depth: in the Lobby and the Plaza on their canvas
+   (`lobby-pet-rig.ts`, `plaza-pets.ts`), in a fight through the effects
+   engine (`pet-follow.ts`, `fx.soft` / `fx.burst`, never its own scene
+   objects), on the Shop's stage in its svg. Still with Reduce motion and
+   on Low graphics, as the glow is today.
+4. **Signature moves** as new tricks in `pet-rig.ts` (`PetTrick`,
+   `PET_TRICK_SECONDS`), picked from `mythic.signature`: now and then when
+   idle, and on a tap in the Lobby, the Plaza and the Shop.
+5. **Entrances** in the Lobby and on the Shop's stage, once per showing;
+   none in a fight (it starts behind the loading screen).
+6. The Plaza draws a pet's trail (today none, for every rarity), so a
+   Legendary's and a Mythical's run looks as it does in a fight.
+7. Everything a fight draws is painted behind the loading screen
+   (`match-preload.md`); `match-nothing-loads.spec.ts` must stay at none.
+
+Prices stay as they are, in coins (Mythical 4,500, Legendary 2,800).
+
+## 5. Effect budget
+
+Measured on the draft (`petLayers`, the art a place paints once per skin):
+
+| Skin              | Layers (front)                                            | Art size (front, chars of svg) | Per-frame cost                                           |
+| ----------------- | --------------------------------------------------------- | ------------------------------ | -------------------------------------------------------- |
+| Aurora Bloom      | 8 → 9 (the curtains go behind it on a layer of their own) | 9,179 → 13,593                 | +1 picture drawn by the rigged pet; no glow, no particle |
+| Comet King        | 13 → 13                                                   | 19,475 → 21,432                | none (the tail replaces the tail)                        |
+| Ancient Leviathan | 7 → 7                                                     | 16,247 → 21,779                | none                                                     |
+
+So the body parts add no glow, smoke or particle per frame; they are painted
+into the pet's pictures once, behind the loading screen like the rest.
+
+Proposed caps for the auras (not built, **not measured**): orbit-comet one
+painted sprite and one small glow; orbit-fish three sprites, no glow;
+aurora-curtain one soft painted picture. Together with the skin's particles,
+no more pictures a frame than a Legendary draws today (its glow, five
+particles, its trail). `effect-budget.spec.ts` measures champions only, so a
+pet budget check comes with step 3.
+
+## 6. Not checked
+
+- How long painting the new parts takes on an older phone (the art is
+  about a third larger for Aurora and Leviathan).
+- Whether the shimmer's `hue-rotate` should reach the pet on the Shop's
+  stage (the frames show only the glow cycling).
+- The auras, signatures and entrances in the game: they exist only in the
+  prototype clip.
+- `battle-style-budget`, `match-nothing-loads` and `effect-budget`: not run
+  (nothing per frame changed in the draft).
+- The forms for World Seed, Void Howler and Nebula Shell: planned, not drawn.
+- The six languages: the draft adds no words.
+
+## Tools
+
+- `scripts/pets/rarity-sheet.ts`: every skin of the chosen rarities per
+  species, four views.
+- `scripts/pets/views-sheet.ts` and `before-after.py`: five views, zoomed;
+  today against a branch.
+- `scripts/pets/measure-grid.ts`: a skin over a 10-unit grid, to place parts.
+- `scripts/pets/places.spec.ts` (+ `playwright.config.ts`,
+  `places-strips.py`): skins in the Lobby, the Plaza, a fight and the Shop
+  through the visual harness (`PETS_SKINS`, `PETS_OUT`).
+- `scripts/pets/mythic-motion.ts`: the motion prototype.

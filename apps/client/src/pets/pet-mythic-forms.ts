@@ -119,17 +119,14 @@ function cometTail(p: FormPaint, view: PetView): FormPieces {
     `</defs>`;
   // Three tongues fanning from the ball, each edged in the line colour
   // that fades with the light (no hard outline round a comet's end).
-  const edge = `url(#${id("cometEdge")})`;
+  const edge = line;
   const tongue = (side: number, reach: number, width: number, fill: string) =>
     flame(side, reach, width, fill).replace(
       "/>",
-      ` stroke="${edge}" stroke-width="1.6" stroke-linejoin="round"/>`,
+      ` stroke="${edge}" stroke-opacity=".55" stroke-width="1.6" stroke-linejoin="round"/>`,
     );
   const tail =
-    defs.replace(
-      "</defs>",
-      `<linearGradient id="${id("cometEdge")}" gradientUnits="userSpaceOnUse" x1="${root[0]}" y1="${root[1]}" x2="${tip[0]}" y2="${tip[1]}"><stop offset="0" stop-color="${line}"/><stop offset=".6" stop-color="${line}" stop-opacity=".6"/><stop offset="1" stop-color="${line}" stop-opacity="0"/></linearGradient></defs>`,
-    ) +
+    defs +
     tongue(-0.5, 0.82, w * 0.8, `url(#${id("cometOuter")})`) +
     tongue(0.5, 0.78, w * 0.8, `url(#${id("cometOuter")})`) +
     tongue(0, 1.05, w, `url(#${id("cometOuter")})`) +
@@ -212,6 +209,13 @@ function curtain(
     left.push([x + nx * r, y + ny * r]);
     right.push([x - nx * r, y - ny * r]);
   }
+  // Its two side edges, stopping short of its foot, where it fades out.
+  const side = (pts: Pt[]) =>
+    `M${pts
+      .slice(0, Math.round(N * 0.75) + 1)
+      .map(([x, y]) => `${f(x)} ${f(y)}`)
+      .join(" L ")}`;
+  const edges = `${side(left)} ${side(right)}`;
   const path =
     `M${left.map(([x, y]) => `${f(x)} ${f(y)}`).join(" L ")} L ` +
     right
@@ -239,8 +243,8 @@ function curtain(
     .join("");
   return (
     `<defs><linearGradient id="${g}" gradientUnits="userSpaceOnUse" x1="${a[0]}" y1="${a[1]}" x2="${d[0]}" y2="${d[1]}"><stop offset="0" stop-color="${top}" stop-opacity=".95"/><stop offset=".45" stop-color="${mid}" stop-opacity=".8"/><stop offset=".8" stop-color="${low}" stop-opacity=".55"/><stop offset="1" stop-color="${light(c.trim, 0.2)}" stop-opacity="0"/></linearGradient>` +
-    `<linearGradient id="${g}e" gradientUnits="userSpaceOnUse" x1="${a[0]}" y1="${a[1]}" x2="${d[0]}" y2="${d[1]}"><stop offset="0" stop-color="${p.line}" stop-opacity=".7"/><stop offset=".7" stop-color="${mix(p.line, low, 0.4)}" stop-opacity=".35"/><stop offset="1" stop-color="${low}" stop-opacity="0"/></linearGradient></defs>` +
-    `<g opacity="${op}"><path d="${path}" fill="url(#${g})" stroke="url(#${g}e)" stroke-width="1.3" stroke-linejoin="round"/>${streaks}</g>`
+    `</defs>` +
+    `<g opacity="${op}"><path d="${path}" fill="url(#${g})"/><path d="${edges}" fill="none" stroke="${mix(p.line, low, 0.4)}" stroke-opacity=".45" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>${streaks}</g>`
   );
 }
 
