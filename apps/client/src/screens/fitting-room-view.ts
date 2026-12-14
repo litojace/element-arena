@@ -22,6 +22,7 @@ import {
   MISSION_COINS,
   BOUNTY,
   MYTHIC_SHARDS,
+  mythicalsOf,
   MYTHIC_TRIAL_WINS,
   RARITY_NAMES,
   SHOP_BUNDLES,
@@ -1408,18 +1409,18 @@ function mythicBody(view: FitView, d: FitData) {
 }
 /**
  * Mythic Hall on a phone: the fighter row (a gold mark on those whose
- * Mythical you own, a ring on a trial under way), then the chosen fighter's
- * Mythical with its three awakening stages. One screen instead of a grid
- * of eighteen tall tiles; the row still shows where you stand overall.
+ * Mythicals you all own, a ring on shards under way), then the chosen
+ * fighter's Mythicals, each with its three awakening stages. One screen
+ * instead of a grid of tall tiles; the row still shows where you stand
+ * overall. A fighter can have two Mythicals (the Void Knight and the
+ * Goldmend: mythicalsOf), so every check here reads the list.
  */
 function mythicPick(view: FitView, d: FitData) {
   const e = d.economy!;
-  const mythicOf = (c: CharacterId) =>
-    CHAMPION_SKINS.find((s) => s.champion === c && s.rarity === "mythical");
   const row = fighterRow(view, d, t("fighters.fighter"), (c) => {
-    const m = mythicOf(c);
-    if (!m) return null;
-    if (e.owned.includes(m.id))
+    const mine = mythicalsOf(c);
+    if (!mine.length) return null;
+    if (mine.every((m) => e.owned.includes(m.id)))
       return {
         badge: '<i class="fit-fighter-mark is-owned" aria-hidden="true"></i>',
         say: t("fighters.mythic.owned"),
@@ -1430,7 +1431,7 @@ function mythicPick(view: FitView, d: FitData) {
         badge: '<i class="fit-fighter-mark is-ready" aria-hidden="true"></i>',
         say: t("fighters.mythic.ready"),
       };
-    return have > 0 && shardLocked(m.id, e)
+    return have > 0 && mine.some((m) => shardLocked(m.id, e))
       ? {
           badge: '<i class="fit-fighter-mark is-trial" aria-hidden="true"></i>',
           say: t("fighters.mythic.shardsSay", {
@@ -1447,13 +1448,18 @@ function mythicPick(view: FitView, d: FitData) {
   const intro = e.mythicTesting
     ? `<p class="ui-note">${t("fighters.mythic.testing")}</p>`
     : shardsIntro(e, t("fighters.mythic.yoursOf", { have, all }));
-  const m = mythicOf(view.champion);
-  if (!m)
+  const mine = mythicalsOf(view.champion);
+  if (!mine.length)
     return `${intro}${row}${emptyState(
       t("fighters.mythic.none"),
       t("fighters.mythic.noneText", { name: CHARACTERS[view.champion].name }),
     )}`;
-  return `${intro}${row}<div class="fit-mythic-one">${mythicTile(m.id, view, d)}${mythicStages(m.id, e)}</div>${collectionReward("void", view, d)}`;
+  return `${intro}${row}${mine
+    .map(
+      (m) =>
+        `<div class="fit-mythic-one">${mythicTile(m.id, view, d)}${mythicStages(m.id, e)}</div>`,
+    )
+    .join("")}${collectionReward("void", view, d)}`;
 }
 /** A Mythical's three awakening stages, with where you are. */
 function mythicStages(id: string, e: Economy) {
