@@ -32,6 +32,7 @@ import {
 import { petShadowSpan, petStandX } from "../pets/pet-art";
 import { mythicSprites, type MythicSprite } from "../pets/mythic-fx";
 import { drawWithMythic, standAt } from "../pets/mythic-fx-canvas";
+import { drawRigParts } from "../pets/rig-canvas";
 import {
   ENTRANCE_SECONDS,
   withEntrance,
@@ -267,6 +268,7 @@ export function createPetStageRig(env: StageEnv) {
         trickP: trick ? 1 - trickT / PET_TRICK_SECONDS[trick] : 0,
         entranceT: entering,
         idle: true,
+        orbit: true,
       },
       sprites,
     );
@@ -274,18 +276,8 @@ export function createPetStageRig(env: StageEnv) {
       g,
       sprites,
       t,
-      m.accTop,
-      () => {
-        for (const part of partsInOrder(rig, anim!, order)) {
-          const tr = m[part.layer];
-          if (tr) {
-            g!.save();
-            g!.transform(tr[0], tr[1], tr[2], tr[3], tr[4], tr[5]);
-            g!.drawImage(part.image, part.x, part.y, part.w, part.h);
-            g!.restore();
-          } else g!.drawImage(part.image, part.x, part.y, part.w, part.h);
-        }
-      },
+      { accTop: m.accTop, body: m.body },
+      (after) => drawRigParts(g!, partsInOrder(rig, anim!, order), m, after),
       stand,
     );
   }
@@ -351,7 +343,7 @@ export function createPetStageRig(env: StageEnv) {
       const mine = canvas;
       // Painted as finely as the stage shows it (pets/pet-paint.ts).
       const res = petPaintRes(px / 100);
-      void paintPetParts(s, res).then((painted) => {
+      void paintPetParts(s, res, true).then((painted) => {
         if (!painted || canvas !== mine || stopped) return;
         parts = painted;
         paintedRes = res;

@@ -44,6 +44,7 @@ import {
 } from "../pets/pet-fx";
 import { mythicSprites, type MythicSprite } from "../pets/mythic-fx";
 import { drawWithMythic, type PetStand } from "../pets/mythic-fx-canvas";
+import { drawRigParts } from "../pets/rig-canvas";
 import {
   stepPlazaView,
   type PlazaView,
@@ -410,6 +411,7 @@ export class PlazaPet {
         (typeof devicePixelRatio === "number" ? devicePixelRatio : 1) > 1.25
           ? PET_PAINT_RES[1]
           : PET_PAINT_RES[0],
+        true,
       ).then((p) => {
         if (!p) return;
         this.parts = p;
@@ -516,6 +518,7 @@ export class PlazaPet {
           view: this.anim.view,
           moving: this.moving,
           idle: true,
+          orbit: true,
           trick: this.trick,
           trickP: this.trickT > 0 ? 1 - this.trickT / this.trickLen : 0,
         },
@@ -526,18 +529,9 @@ export class PlazaPet {
         g,
         this.sprites,
         time,
-        m.accTop,
-        () => {
-          for (const p of partsInOrder(rig, this.anim, this.order)) {
-            const t = m[p.layer];
-            if (t) {
-              g.save();
-              g.transform(t[0], t[1], t[2], t[3], t[4], t[5]);
-              g.drawImage(p.image, p.x, p.y, p.w, p.h);
-              g.restore();
-            } else g.drawImage(p.image, p.x, p.y, p.w, p.h);
-          }
-        },
+        { accTop: m.accTop, body: m.body },
+        (after) =>
+          drawRigParts(g, partsInOrder(rig, this.anim, this.order), m, after),
         stand,
       );
     } else {

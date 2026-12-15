@@ -18,8 +18,8 @@
  */
 import { PETS, type PetSkin } from "../../../../packages/shared/src/pets";
 import { petFaceBox, petShadowSpan, type PetView } from "./pet-art";
-import { light } from "./pet-colour";
-import { ringPoint } from "./mythic/nebula-rings";
+import { dark, light } from "./pet-colour";
+import { ringOrbit, ringPoint } from "./mythic/nebula-rings";
 import { SHELL_CROWN } from "./pet-bodies";
 import { curtainLight } from "./mythic-curtain";
 import { topMoveOf, topPivot, type PetTrick } from "./pet-rig";
@@ -43,8 +43,20 @@ export type MythicSpriteKind =
   | "seed"
   | "planet"
   | "ring"
-  /** A ring's near half (its bottom), drawn in front of what it goes round. */
+  /**
+   * A ring's half: in the `back` layer its far half (its top), anywhere
+   * else its near half, so a whole ring round something is one `arc` of
+   * each, never a whole `ring` behind and a half over it (owner, 15 Dec:
+   * no spliced ends, no doubled light).
+   */
   | "arc"
+  /**
+   * A world's ring round a body (Nebula Shell's), glowing: `r` its half
+   * width, `a` its depth to its width, `tilt` its turn. In the `back`
+   * layer its soft glow whole and its far half; drawn `after` the body,
+   * its near half (orbitSprites in mythic/nebula-rings.ts).
+   */
+  | "orbit"
   /**
    * The Mythical aura's circle on the ground (mythicAura): rings, a star
    * woven inside and a band of gems turning (`a` its turn; seen at
@@ -79,6 +91,22 @@ export interface MythicSprite {
    * flier's hover only. Left out, it moves with its parts as before.
    */
   space?: "ground" | "float";
+  /** An orbit's turn (radians, clockwise). */
+  tilt?: number;
+  /**
+   * Drawn on its body's bone (it rides the shell), not only its pose:
+   * `bone` "body". With `after` "body", drawn just after the body's part,
+   * so what is in front of the body (its head) still covers it.
+   */
+  bone?: "body";
+  after?: "body";
+  /**
+   * How near the eye it rides on an orbit, -1 its far side to 1 its near
+   * side. A sprite on an orbit is hidden by the body it goes behind, never
+   * faded (owner, 15 Dec: "m làm thuật toán cho hành tinh xoay qua phía
+   * sau đầu con rùa luôn đc mà cho nó biến mất xong xuất hiện lại chi").
+   */
+  depth?: number;
 }
 
 /** The most sprites an aura draws a frame, and a head piece. */
@@ -147,6 +175,7 @@ export function spriteOver(
   switch (s.kind) {
     case "ring":
     case "arc":
+    case "orbit":
     case "ray":
     case "sigil":
       return false;
@@ -332,6 +361,11 @@ export function mythicSprites(
      * (IDLE_SIGNATURE_EVERY).
      */
     idle?: boolean;
+    /**
+     * Its parts were painted without what is drawn live (pet-paint.ts
+     * `live`: the canvases), so it is drawn here: Nebula Shell's ring.
+     */
+    orbit?: boolean;
   },
   out: MythicSprite[],
 ): MythicSprite[] {
@@ -366,6 +400,8 @@ export function mythicSprites(
     s.color = color;
     s.space = undefined;
     s.sx = s.sy = undefined;
+    s.tilt = s.depth = undefined;
+    s.bone = s.after = undefined;
     n++;
     return s;
   };
@@ -603,23 +639,50 @@ export function mythicSprites(
       break;
     }
     case "ring-worlds": {
-      // Its two small worlds ride its shell's ring round and round (owner,
-      // 15 Dec: they stood still): in front of the shell on the ring's near
-      // half, behind it on its far half, easing between.
+      // Its ring, drawn live where its parts are painted without it (the
+      // canvases, `o.orbit`): glowing, its far half and glow behind the
+      // shell, its near half just after it (under its head).
+      const ring = ringOrbit(o.view);
+      if (o.orbit)
+        for (const near of [false, true]) {
+          const s = put(
+            "orbit",
+            near ? "front" : "back",
+            ring.cx,
+            ring.cy,
+            ring.rx,
+            ring.ry / ring.rx,
+            1,
+            c.accent,
+          );
+          s.tilt = ring.tilt;
+          s.bone = "body";
+          if (near) s.after = "body";
+        }
+      // Its two small worlds ride it round at one speed (owner, 15 Dec):
+      // on its far half behind the shell, on its near half in front of it
+      // and behind its head, never faded, only hidden by what is in front;
+      // a little bigger and brighter as they come near, smaller and dimmer
+      // going away. Put after the ring, so each rides on top of its half.
       for (let i = 0; i < 2; i++) {
         // A little less than half a turn apart, so both show often.
-        const [x, y, near] = ringPoint(o.view, t * 0.55 + i * Math.PI * 0.75);
-        const u = (1 + near) / 2;
-        put(
+        const [x, y, depth] = ringPoint(o.view, t * 0.55 + i * Math.PI * 0.75);
+        const u = (1 + depth) / 2;
+        const base = i ? (c.body2 ?? c.trim) : c.trim;
+        const s = put(
           "planet",
-          near >= 0 ? "front" : "back",
+          depth >= 0 ? "front" : "back",
           x,
           y,
-          lerp(i ? 1.5 : 1.9, i ? 2 : 2.6, u),
-          0,
-          lerp(0.75, 1, u),
-          i ? light(c.accent, 0.4) : c.trim,
+          lerp(i ? 1.75 : 2.1, i ? 2.15 : 2.6, u),
+          // The first wears a little ring of its own.
+          i ? 0 : 1,
+          1,
+          depth >= 0 ? light(base, 0.12 * depth) : dark(base, 0.22 * -depth),
         );
+        s.depth = depth;
+        s.bone = "body";
+        if (depth >= 0 && o.orbit) s.after = "body";
       }
       break;
     }
@@ -656,10 +719,18 @@ export function mythicSprites(
     entranceSprites(skin, m.entrance, e, [px, py], put);
 
   // ---- never over its face: what comes near it fades, on every layer
-  // (one moving from behind to in front changes nothing as it does) ----
+  // (one moving from behind to in front changes nothing as it does).
+  // What rides an orbit (`depth`) goes behind its head instead, hidden by
+  // it, never faded: drawn `after` its body (under its head) where the
+  // renderer can, else, while over its face, behind it all (a match). ----
   const face = petFaceBox(skin.species, o.view);
   if (face)
-    for (let i = 0; i < n; i++) out[i]!.alpha *= faceClear(face, out[i]!);
+    for (let i = 0; i < n; i++) {
+      const s = out[i]!;
+      if (s.depth === undefined) s.alpha *= faceClear(face, s);
+      else if (s.layer !== "back" && !s.after && spriteOver(face, s))
+        s.layer = "back";
+    }
   out.length = n;
   return out;
 }

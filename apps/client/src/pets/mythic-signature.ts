@@ -265,13 +265,13 @@ export function signatureSprites(
     }
     case "tide-call": {
       // Rings of water spread out under it; bubbles rise.
-      // Each ring whole behind it (its far half shows past it) and its
-      // near half in front of its feet: a ring round it, not behind it.
+      // Each ring's far half behind it and its near half in front of its
+      // feet, meeting at its ends: a ring round it, not behind it.
       for (let i = 0; i < 2; i++) {
         const u = (q * 2 + i / 2) % 1;
         const rx = 16 + 38 * u,
           al = (1 - u) * on;
-        put("ring", "back", 50, GROUND - 1, rx, 0.28, al, tint(skin, "accent"));
+        put("arc", "back", 50, GROUND - 1, rx, 0.28, al, tint(skin, "accent"));
         put("arc", "front", 50, GROUND - 1, rx, 0.28, al, tint(skin, "accent"));
       }
       for (let i = 0; i < 4; i++) {

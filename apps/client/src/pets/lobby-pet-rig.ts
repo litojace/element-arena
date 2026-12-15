@@ -48,6 +48,7 @@ import {
 } from "./pet-fx";
 import { mythicSprites, type MythicSprite } from "./mythic-fx";
 import { drawWithMythic, standAt } from "./mythic-fx-canvas";
+import { drawRigParts } from "./rig-canvas";
 import { withEntrance, type WholePose } from "./mythic-entrance";
 import { reducedMotion, reducedMotionQuery } from "../reduced-motion";
 import { lowGraphics } from "../graphics-quality";
@@ -220,6 +221,7 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
           trickP: trick ? 1 - trickT / trickLen : 0,
           entranceT: entering,
           idle: true,
+          orbit: true,
         },
         sprites,
       );
@@ -227,18 +229,8 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
         c,
         sprites,
         clock,
-        m.accTop,
-        () => {
-          for (const p of partsInOrder(rig, a, order)) {
-            const t = m[p.layer];
-            if (t) {
-              c.save();
-              c.transform(t[0], t[1], t[2], t[3], t[4], t[5]);
-              c.drawImage(p.image, p.x, p.y, p.w, p.h);
-              c.restore();
-            } else c.drawImage(p.image, p.x, p.y, p.w, p.h);
-          }
-        },
+        { accTop: m.accTop, body: m.body },
+        (after) => drawRigParts(c, partsInOrder(rig, a, order), m, after),
         stand,
       );
     } else if (still) {
@@ -400,7 +392,7 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
       draw();
     });
     if (moving())
-      void paintPetParts(next, res).then((p) => {
+      void paintPetParts(next, res, true).then((p) => {
         if (skin !== next || !p || paintedRes !== res) return;
         parts = p;
         canvas?.classList.add("is-ready", "is-rigged");

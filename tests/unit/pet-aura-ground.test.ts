@@ -110,7 +110,7 @@ function drawPosed(
   g.rotate(pose.tilt);
   g.scale(face * pose.sx, pose.sy);
   g.translate(-50, -92);
-  drawWithMythic(g, sprites, 0.4, undefined, () => {}, stand);
+  drawWithMythic(g, sprites, 0.4, {}, () => {}, stand);
   g.restore();
   return log;
 }
@@ -192,7 +192,7 @@ describe("a Mythic's aura stays on the ground (owner, 15 Dec)", () => {
           auraOf(skin),
           0.4,
           base,
-          undefined,
+          {},
           ground,
           0,
         );

@@ -775,7 +775,7 @@ export class PetFollower {
         this.sprites,
         f.fx.time,
         base,
-        mats.accTop,
+        { accTop: mats.accTop, body: mats.body },
         ground,
         lift,
       );
