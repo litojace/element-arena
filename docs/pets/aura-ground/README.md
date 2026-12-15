@@ -83,8 +83,20 @@ Pictures:
 
 - `nebula-orbit-{front,front3q,side}.webp`: one full orbit, 30 frames, 3×.
   `nebula-orbit-front-before.webp` is the same orbit before the change.
-- `nebula-behind-head-3x.webp`: a world goes behind the head and comes out
-  the other side (front view, 0.1 s apart).
+- `nebula-behind-head-3x.webp` (front) and
+  `nebula-behind-head-front3q-3x.webp`: a world goes behind the head and
+  comes out the other side, 0.1 s apart.
+
+Never over the face: each frame was rendered with and without its worlds,
+60 moments round a full orbit in every view with a face (front, front3q,
+side), and the pixels that differ inside the head's own shape were
+counted. The result was 0 in every view: a world is always behind the
+head there.
+
+A world's glow is a tight starlight rim in its own colour that fades to
+nothing by 1.9 of its radii (`PLANET_GLOW`). It was a flat pale disc,
+which read as a grey bubble on the shell.
+
 - `nebula-side-head-end-3x.webp`: the side view's head end.
 
 ## In the game, after all three changes

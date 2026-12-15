@@ -217,18 +217,29 @@ function orbit(g: CanvasRenderingContext2D, s: MythicSprite) {
  * sao"): a soft halo, a bright core lit up-left, an ink rim, a twinkle,
  * and (`a` above 0) a little ring of its own round it.
  */
+/** How far a world's starlight reaches past its rim, in its radii (PLANET_GLOW). */
+export const PLANET_GLOW = 1.9;
 function planet(g: CanvasRenderingContext2D, s: MythicSprite, t: number) {
   const r = s.r;
-  g.fillStyle = s.color;
-  g.globalAlpha = s.alpha * 0.16;
-  g.beginPath();
-  g.arc(s.x, s.y, r * 2.9, 0, TAU);
-  g.fill();
-  g.globalAlpha = s.alpha * 0.3;
-  g.beginPath();
-  g.arc(s.x, s.y, r * 1.8, 0, TAU);
-  g.fill();
+  // Its starlight: a tight bright rim in its own colour fading to nothing
+  // (LEAD, 15 Dec: a flat pale disc read as a grey bubble on the shell).
+  const [cr, cg, cb] = hex(light(s.color, 0.3));
+  const glow = g.createRadialGradient(
+    s.x,
+    s.y,
+    r * 0.9,
+    s.x,
+    s.y,
+    r * PLANET_GLOW,
+  );
+  glow.addColorStop(0, `rgba(${cr},${cg},${cb},0.85)`);
+  glow.addColorStop(0.3, `rgba(${cr},${cg},${cb},0.35)`);
+  glow.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
+  g.fillStyle = glow;
   g.globalAlpha = s.alpha;
+  g.beginPath();
+  g.arc(s.x, s.y, r * PLANET_GLOW, 0, TAU);
+  g.fill();
   const own = s.a > 0;
   const ringPen = (half: "far" | "near") => {
     g.beginPath();

@@ -123,7 +123,9 @@ export function drawMythicInFight(
         break;
       case "mote":
       case "seed":
-        light.fillStyle(color, s.alpha * 0.3).fillCircle(x, y, r * 2.2);
+        // (Its starlight tight round it, fading: no flat disc.)
+        light.fillStyle(color, s.alpha * 0.12).fillCircle(x, y, r * 1.9);
+        light.fillStyle(color, s.alpha * 0.3).fillCircle(x, y, r * 1.4);
         light.fillStyle(color, s.alpha).fillCircle(x, y, r);
         break;
       case "bubble":
