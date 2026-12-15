@@ -191,7 +191,9 @@ describe("a Mythical's aura and head sprites", () => {
   it("nothing blinks: frame to frame its sprites' light and size change smoothly", () => {
     // (Owner, 15 Dec: "hiệu ứng xoay quanh m làm cứ bị chớp tắt lúc".) An
     // orbit's near and far sizes once swapped in one frame, and a sprite
-    // nearing its face jumped behind its head.
+    // nearing its face jumped behind its head. (Gathered, then checked
+    // once: an expect a sprite a frame ran past CI's time.)
+    const out: string[] = [];
     for (const skin of mythicals)
       for (const view of PET_VIEWS) {
         let prev = mythicSprites(skin, 0, { view, moving: false }, []).map(
@@ -202,18 +204,22 @@ describe("a Mythical's aura and head sprites", () => {
             (s) => ({ ...s }),
           );
           if (now.length === prev.length)
-            now.forEach((s, i) => {
-              const p = prev[i]!;
-              if (p.kind !== s.kind) return;
-              const at = `${skin.id} ${view} t=${t.toFixed(2)} ${s.kind}#${i}`;
-              expect(Math.abs(s.alpha - p.alpha), at).toBeLessThan(0.2);
+            for (let i = 0; i < now.length; i++) {
+              const s = now[i]!,
+                p = prev[i]!;
+              if (p.kind !== s.kind) continue;
               // (A size changes unseen while it is out.)
-              if (Math.min(s.alpha, p.alpha) > 0.1)
-                expect(Math.abs(s.r - p.r), at).toBeLessThan(0.35);
-            });
+              if (
+                Math.abs(s.alpha - p.alpha) >= 0.2 ||
+                (Math.min(s.alpha, p.alpha) > 0.1 &&
+                  Math.abs(s.r - p.r) >= 0.35)
+              )
+                out.push(`${skin.id} ${view} t=${t.toFixed(2)} ${s.kind}#${i}`);
+            }
           prev = now;
         }
       }
+    expect(out).toEqual([]);
   });
 
   it("Void Howler's moonlight runs on its moon's rim, never a disc in the sky", () => {
