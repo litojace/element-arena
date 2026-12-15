@@ -10,7 +10,7 @@ import {
   type Design,
   type Kit,
 } from "./modern-designs";
-import { CHESTNUT, lanternSpot } from "./legend-details";
+import { CHESTNUT, lanternSpot, poleInHand } from "./legend-details";
 import {
   backdropBehindHead,
   browLine,
@@ -616,7 +616,8 @@ export const WA: Record<CharacterId, Design> = {
             )
         : carp,
     );
-    onPole(k, (px, py) => {
+    // In the paw, where its fin-blade was (legend-details.ts poleInHand).
+    poleInHand(k, "pinwheel", (px, py) => {
       const blades = [0, 1, 2, 3, 4, 5]
         .map((i) => {
           const a = (i / 6) * Math.PI * 2;
