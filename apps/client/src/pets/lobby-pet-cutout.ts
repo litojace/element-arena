@@ -1,5 +1,5 @@
 import type Phaser from "phaser";
-import { addCanvasTexture } from "./canvas-texture";
+import { addCanvasTexture } from "../canvas-texture";
 
 /**
  * A shape cut out of what a preview draws behind its fighter: the Lobby's

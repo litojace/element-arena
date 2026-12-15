@@ -6,7 +6,7 @@ import { RIG_TIER } from "../../apps/client/src/animation/rig-depth";
 // A pet is never covered by its fighter's halo (owner, 15 Dec: "nhớ là vòng
 // nằm sau pet nha"). In the Lobby the pet's canvas lies under the
 // fighter's (it stands behind the fighter's edge), and the halo and glow
-// behind the fighter are cut out wherever the pet is (preview-cutout.ts).
+// behind the fighter are cut out wherever the pet is (pets/lobby-pet-cutout.ts).
 // So, with the fighter's own body and front layers hidden, nothing the
 // fighter's canvas still draws (its halo, glow, aura, floor) may lie over
 // the pet's solid pixels: at rest and through the moves the Lobby plays.

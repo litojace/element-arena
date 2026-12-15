@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import { RIG_TIER } from "../../apps/client/src/animation/rig-depth";
 import { drawGoldmendFx } from "../../apps/client/src/skins/goldmend-fx";
 import type { FxContext } from "../../apps/client/src/skins/skin-fx";
-import { depthSort, spot } from "../../apps/client/src/plaza/plaza-depth";
-import { PET_OVER_OWNER_REACH } from "../../apps/client/src/plaza/plaza-cosmetics";
+import { PlazaHaloMask } from "../../apps/client/src/plaza/halo-mask";
 
 // A pet always draws above its fighter's back halo (owner, 15 Dec: "nhớ là
 // vòng nằm sau pet nha"). In battle by depth tiers (animation/rig-depth.ts),
-// in the Plaza by the depth sort (plaza-depth.ts `above`), in the Lobby by
-// the pet's canvas over the fighter's (lobby-pet-layer.spec.ts).
+// in the Plaza by erasing the halo where a pet behind its person stands
+// (plaza/halo-mask.ts), in the Lobby by a cut-out (pets/lobby-pet-cutout.ts,
+// lobby-pet-layer.spec.ts).
 
 /** A Graphics stand-in that counts its drawing calls. */
 function graphics() {
@@ -71,32 +71,87 @@ describe("a pet over its fighter's halo", () => {
     expect(draw(2).halo).toBe(0);
   });
 
-  it("in the Plaza: a pet near its person draws after them, even behind them", () => {
-    const owner = spot(500, 500, 12, 84, () => {}, { sw: 44, name: "owner" });
-    // A step behind its person (smaller y), its picture overlapping theirs.
-    const near = spot(470, 480, 8, 50, () => {}, {
-      sw: 24,
-      name: "pet",
-      above: { of: owner, reach: PET_OVER_OWNER_REACH },
+  it("from the front, the halo behind the fighter goes on its own layer too", () => {
+    const draw = (stage: number) => {
+      const under = graphics(),
+        behind = graphics();
+      drawGoldmendFx(
+        ctx({
+          g: graphics().g,
+          under: under.g,
+          haloBehind: behind.g,
+          angle: Math.PI / 2,
+        }),
+        "terradon",
+        stage,
+      );
+      return { under: under.count.n, behind: behind.count.n };
+    };
+    expect(draw(3).behind).toBeGreaterThan(50);
+    expect(draw(3).under).toBe(draw(2).under);
+  });
+
+  describe("in the Plaza (plaza/halo-mask.ts)", () => {
+    /** A canvas stand-in whose context logs what is drawn on it. */
+    const canvas = (name: string, log: string[]) => {
+      const c: any = { width: 100, height: 50, name };
+      const ctx: any = new Proxy(
+        { canvas: c, globalCompositeOperation: "source-over" },
+        {
+          get: (t, k) =>
+            k in t
+              ? t[k as string]
+              : k === "getTransform"
+                ? () => ({})
+                : (...a: any[]) =>
+                    log.push(`${name}.${String(k)}(${a[0]?.name ?? ""})`),
+          set: (t, k, v) => {
+            if (k === "globalCompositeOperation") log.push(`${name}.${v}`);
+            t[k as string] = v;
+            return true;
+          },
+        },
+      );
+      c.getContext = () => ctx;
+      return { c, ctx };
+    };
+    const setup = () => {
+      const log: string[] = [];
+      const screen = canvas("screen", log);
+      let n = 0;
+      const mask = new PlazaHaloMask(
+        () => canvas(["one", "pets", "halo"][n++] ?? "x", log).c,
+      );
+      mask.beginFrame();
+      return { log, screen, mask };
+    };
+    const owner = {};
+
+    it("draws a halo straight on when no pet of theirs stands behind them", () => {
+      const { log, screen, mask } = setup();
+      mask.drawHalo(screen.ctx, owner, (to) => to.fill());
+      expect(log).toEqual(["screen.fill()"]);
     });
-    expect(depthSort([near, owner]).map((d) => d.name)).toEqual([
-      "owner",
-      "pet",
-    ]);
-    // Without the rule it would sort first and the halo would cover it.
-    const plain = { ...near, above: undefined };
-    expect(depthSort([plain, owner]).map((d) => d.name)).toEqual([
-      "pet",
-      "owner",
-    ]);
-    // Far off on an errand it keeps its own place.
-    const far = spot(500, 200, 8, 50, () => {}, {
-      name: "pet",
-      above: { of: owner, reach: PET_OVER_OWNER_REACH },
+
+    it("erases the halo where their pet behind them is, and keeps the pet on screen", () => {
+      const { log, screen, mask } = setup();
+      mask.drawPet(screen.ctx, owner, (to) => to.fillRect());
+      mask.drawHalo(screen.ctx, owner, (to) => to.fill());
+      // The pet: drawn on its layer, then onto the screen and the pets' layer.
+      expect(log).toContain("one.fillRect()");
+      expect(log).toContain("screen.drawImage(one)");
+      expect(log).toContain("pets.drawImage(one)");
+      // The halo: drawn on its layer, the pets erased from it, then shown.
+      const at = (s: string) => log.indexOf(s);
+      expect(at("halo.fill()")).toBeGreaterThan(-1);
+      expect(at("halo.destination-out")).toBeGreaterThan(at("halo.fill()"));
+      expect(at("halo.drawImage(pets)")).toBeGreaterThan(
+        at("halo.destination-out"),
+      );
+      expect(at("screen.drawImage(halo)")).toBeGreaterThan(
+        at("halo.drawImage(pets)"),
+      );
+      expect(log).not.toContain("screen.fill()");
     });
-    expect(depthSort([owner, far]).map((d) => d.name)).toEqual([
-      "pet",
-      "owner",
-    ]);
   });
 });

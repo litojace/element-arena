@@ -8,7 +8,7 @@ import {
   LOOK_ITEM_BY_ID,
 } from "../../../packages/shared/src/shop";
 import { rigAssets, skinSuffix, type RigAsset } from "./animation/assets";
-import { PreviewCutout } from "./preview-cutout";
+import { PreviewCutout } from "./pets/lobby-pet-cutout";
 import { RIG_TIER } from "./animation/rig-depth";
 import { FighterRig } from "./animation/rig";
 import { loadRigTextures, setRigTextureScale } from "./animation/rig-textures";
@@ -66,7 +66,7 @@ export interface ShopPreviewHandle {
   play(state: AnimationState, ms: number): boolean;
   /**
    * Cut this canvas's picture out of what is drawn behind the fighter (the
-   * Lobby's pet, under the fighter's canvas: preview-cutout.ts), so no halo
+   * Lobby's pet, under the fighter's canvas: pets/lobby-pet-cutout.ts), so no halo
    * or glow covers it. Null: nothing.
    */
   cutOut(el: HTMLCanvasElement | null): void;

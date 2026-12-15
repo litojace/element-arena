@@ -172,7 +172,7 @@ const TIP_REACH = 16;
  * champion's halo comes down that far.
  */
 /** How far the halo reaches from its centre to its tips, at scale `sc`. */
-export const haloReach = (sc: number, scale = 1) =>
+const haloReach = (sc: number, scale = 1) =>
   (40 * scale + TIP_REACH) * HALO_SCALE * sc;
 
 export function haloCentre(ctx: FxContext, scale = 1) {
@@ -211,9 +211,11 @@ function backHalo(
       s = Math.sin(ang);
     return { x: cx + (c * rad - s * off) * kx, y: cy + s * rad + c * off };
   };
+  /** Its layers in front of the fighter and behind it (skin-fx.ts). */
+  const front = ctx.halo ?? ctx.g,
+    behind = ctx.haloBehind ?? ctx.under;
   /** The layer the part at angle `ang` round the ring goes on. */
-  const layerAt = (ang: number) =>
-    haloNear(view, ang) ? (ctx.halo ?? ctx.g) : ctx.under;
+  const layerAt = (ang: number) => (haloNear(view, ang) ? front : behind);
   /**
    * A ring of radius `rad`, each run on its layer, smooth and unbroken
    * (owner, 15 Dec: ellipse ends looked broken and spliced): RING_SEGMENTS
@@ -261,7 +263,7 @@ function backHalo(
     // the seam closes with no gap and no dark hairline.
     for (const r of runs) {
       const layer = layers[r[0]];
-      const reach = al >= 0.85 && (layer === ctx.under || c !== GILT_DARK);
+      const reach = al >= 0.85 && (layer === behind || c !== GILT_DARK);
       const idx = reach
         ? [(r[0] - 1 + n) % n, ...r, (r[r.length - 1] + 1) % n]
         : r;
@@ -295,9 +297,7 @@ function backHalo(
     (_, i) => t * 0.25 + (i / 6) * Math.PI * 2,
   );
   // A soft light behind it, in the element's colour.
-  ctx.under
-    .fillStyle(color, 0.16 * a)
-    .fillEllipse(cx, cy, r * 2.3 * kx, r * 2.3);
+  behind.fillStyle(color, 0.16 * a).fillEllipse(cx, cy, r * 2.3 * kx, r * 2.3);
   // The outer gilded band: a dark bevel, the gold, a bright edge.
   strokeRing(r, 5.6 * sc, GILT_DARK, a);
   strokeRing(r, 3.6 * sc, GILT, a);

@@ -655,7 +655,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   // The pet you take along, beside your fighter (pets/lobby-pet.ts).
   const pet = mountLobbyPet($("lobby-fighter"));
   // Its picture is cut out of the halo and glow behind your fighter, so
-  // they never cover it (preview-cutout.ts; owner, 15 Dec: "nhớ là vòng
+  // they never cover it (pets/lobby-pet-cutout.ts; owner, 15 Dec: "nhớ là vòng
   // nằm sau pet nha"). The pet's canvas comes and goes with the pet.
   const petCanvas = () =>
     $("lobby-fighter").querySelector<HTMLCanvasElement>(":scope > .lobby-pet");

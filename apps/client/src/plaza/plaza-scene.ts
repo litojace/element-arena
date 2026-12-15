@@ -231,9 +231,10 @@ import {
   cheerWearer,
   drawWornBehind,
   drawWornFront,
+  wearsHalo,
   greetWearer,
-  PET_OVER_OWNER_REACH,
 } from "./plaza-cosmetics";
+import { plazaHaloMask } from "./halo-mask";
 import {
   PLAZA_MARGIN,
   PLAZA_SCALE,
@@ -6417,15 +6418,25 @@ export function openPlaza(options: PlazaScreenOptions) {
     // depth order (plaza-depth.ts): long things (hurdles, goals, the
     // gantry, the food truck) behind or in front of each walker where they
     // actually meet, not by one number each.
-    // Each person once, so their pet can sort itself above them.
-    const bodies = new Map<object, Drawable>(
+    const bodies = new Map(
       BODIES().map((b) => [
-        b,
+        b as object,
         spot(b.x, b.y, 12, 84, () => drawBody(g, b, time, photo), {
           z: b.z || 0,
           sw: 44,
           name: b === P ? "me" : "body",
         }),
+      ]),
+    );
+    const drawPet = (b: ReturnType<typeof petsNear>[number], to = g) =>
+      b.pet.draw(to, time, reduced, low || !b.petRig);
+    const pets = new Map(
+      petsNear().map((b) => [
+        spot(b.pet.x, b.pet.y, 8, 50, () => drawPet(b), {
+          sw: 24,
+          name: b === P ? "my-pet" : "their-pet",
+        }),
+        b,
       ]),
     );
     const items: (Drawable & { always?: boolean; sw?: number })[] = [
@@ -6778,23 +6789,8 @@ export function openPlaza(options: PlazaScreenOptions) {
       ),
       ...liveDrawables(g, time, vx0, vx1),
       ...bodies.values(),
-      // Pets stand on the ground beside their people, sorted with them, and
-      // over their person and its halo wherever they come near (plaza-depth.ts).
-      ...petsNear().map((b) => {
-        const owner = bodies.get(b);
-        return spot(
-          b.pet.x,
-          b.pet.y,
-          8,
-          50,
-          () => b.pet.draw(g, time, reduced, low || !b.petRig),
-          {
-            sw: 24,
-            name: b === P ? "my-pet" : "their-pet",
-            above: owner && { of: owner, reach: PET_OVER_OWNER_REACH },
-          },
-        );
-      }),
+      // Pets stand on the ground beside their people, sorted with them.
+      ...pets.keys(),
     ];
     // Only what can reach the view (things reach up to ~340 px).
     const shown = items.filter(
@@ -6807,6 +6803,14 @@ export function openPlaza(options: PlazaScreenOptions) {
     );
     const sorted = depthSort(shown);
     if (debugOrder) debugOrder = sorted.map((i) => i.name ?? "?");
+    // A pet behind its person (sorted first) is kept clear of their halo,
+    // which is drawn over or round them (halo-mask.ts).
+    plazaHaloMask.beginFrame();
+    for (const [d, b] of pets) {
+      const body = bodies.get(b);
+      if (body && wearsHalo(b) && sorted.indexOf(d) < sorted.indexOf(body))
+        d.draw = () => plazaHaloMask.drawPet(g, b, (to) => drawPet(b, to));
+    }
     for (const i of sorted) i.draw();
     if (!photo) fishing.drawRod(g, P);
     BUTTER.forEach((b) => GFX.butterfly(g, time + b.ph, b.x, b.y, b.c, 1.3));
