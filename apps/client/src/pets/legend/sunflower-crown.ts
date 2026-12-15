@@ -31,8 +31,12 @@ const TURN: Record<PetView, number> = {
 };
 /** How far its green back shows past its face when turned (art units). */
 const DEPTH = 9;
-/** Petals a ring (two rings, the inner offset by half a petal). */
-const PETALS = 16;
+/**
+ * Petals a ring (two rings, the inner offset by half a petal and mostly
+ * behind the outer): fewer and a little broader read calmer at Shop size
+ * (owner, 15 Dec: "bớt cánh thử"; it was 16).
+ */
+const PETALS = 11;
 /**
  * Drawn this many times its parts: a charm on its head that still reads at
  * Plaza and fight size (owner, 15 Dec: "hơi to nũa": it was 1.4).
@@ -72,6 +76,8 @@ export function sunflowerCrown(p: FormPaint, view: PetView): FormPieces {
     w: number,
     fill: string,
     bend: number,
+    ink = line,
+    inkW = 0.7,
   ) => {
     const b = y - from,
       t = y - from - len;
@@ -80,7 +86,7 @@ export function sunflowerCrown(p: FormPaint, view: PetView): FormPieces {
       : `<path d="M${x} ${f(b - 0.6)} Q ${f(x + bend * 0.5)} ${f(b - len * 0.5)} ${f(x + bend * 0.7)} ${f(t + len * 0.28)}" fill="none" stroke="#b8650a" stroke-width=".35" opacity=".7"/>`;
     return (
       `<g transform="rotate(${f(deg)} ${x} ${y})">` +
-      `<path d="M${f(x - w * 0.55)} ${f(b)} C ${f(x - w + bend * 0.3)} ${f(b - len * 0.45)} ${f(x - w * 0.35 + bend)} ${f(t + len * 0.2)} ${f(x + bend)} ${f(t)} C ${f(x + w * 0.45 + bend)} ${f(t + len * 0.22)} ${f(x + w + bend * 0.3)} ${f(b - len * 0.45)} ${f(x + w * 0.55)} ${f(b)} Z" fill="${fill}" stroke="${line}" stroke-width=".7" stroke-linejoin="round"/>` +
+      `<path d="M${f(x - w * 0.55)} ${f(b)} C ${f(x - w + bend * 0.3)} ${f(b - len * 0.45)} ${f(x - w * 0.35 + bend)} ${f(t + len * 0.2)} ${f(x + bend)} ${f(t)} C ${f(x + w * 0.45 + bend)} ${f(t + len * 0.22)} ${f(x + w + bend * 0.3)} ${f(b - len * 0.45)} ${f(x + w * 0.55)} ${f(b)} Z" fill="${fill}" stroke="${ink}" stroke-width="${inkW}" stroke-linejoin="round"/>` +
       vein +
       `</g>`
     );
@@ -95,8 +101,8 @@ export function sunflowerCrown(p: FormPaint, view: PetView): FormPieces {
     petal(
       step * i,
       4.6,
-      8.2 + (i % 3) * 0.5,
-      1.9,
+      8.4 + (i % 3) * 0.5,
+      2.4,
       `url(#${petalGrad})`,
       i % 2 ? 0.6 : -0.6,
     ),
@@ -105,10 +111,13 @@ export function sunflowerCrown(p: FormPaint, view: PetView): FormPieces {
     petal(
       step * i + step / 2,
       4.4,
-      6.2 + (i % 2) * 0.4,
-      1.6,
+      7 + (i % 2) * 0.4,
+      2,
       `url(#${innerGrad})`,
       i % 2 ? -0.4 : 0.4,
+      // A lighter line: it lies behind, only its tips between the outer.
+      "#9a5a14",
+      0.5,
     ),
   ).join("");
   const r = 5.4;
@@ -135,7 +144,7 @@ export function sunflowerCrown(p: FormPaint, view: PetView): FormPieces {
   // From behind its sepals lie over its petals' backs.
   const flower = back
     ? outer + inner + sepals + face
-    : sepals + outer + inner + face;
+    : sepals + inner + outer + face;
   // Turned, its head has thickness: its green back shows past its face on
   // the side away from you (the art faces left, so behind it is +x).
   const turnedBy = 1 - TURN[view];
