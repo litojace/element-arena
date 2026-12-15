@@ -26,6 +26,12 @@ export const FLOOR_Y = 600;
 /** The room's scale for a party of 1 to 4. */
 export const DEN_ZOOM = [1, 1, 0.92, 0.85, 0.8] as const;
 
+/**
+ * The drawing's scale in a box `w`×`h` (px per drawing unit) as its <svg>'s
+ * `xMidYMax slice` draws it: the 1600×720 box covering the box.
+ */
+export const denScale = (w: number, h: number) => Math.max(w / 1600, h / 720);
+
 export type DenCamera = { z: number; dy: number };
 export const STILL_CAMERA: DenCamera = { z: 1, dy: 0 };
 
@@ -43,7 +49,7 @@ export function denCamera(
 ): DenCamera {
   if (count < 2 || feet === null || !(w > 0 && h > 0)) return STILL_CAMERA;
   // The slice's scale: px per drawing unit, alone.
-  const s0 = Math.max(w / 1600, h / 720);
+  const s0 = denScale(w, h);
   const b = DEN_BOUNDS;
   const fits = Math.max(
     w / 2 / (s0 * (800 - b.x0)),
@@ -102,7 +108,7 @@ export function denView(
   party?: { l: number; r: number } | null,
 ): DenView {
   if (!(w > 0 && h > 0)) return PHONE_VIEW;
-  const s = Math.max(w / 1600, h / 720) * camera.z;
+  const s = denScale(w, h) * camera.z;
   const b = DEN_BOUNDS;
   const left = Math.max(b.x0, 800 - w / 2 / s);
   const right = Math.min(b.x1, 800 + w / 2 / s);
