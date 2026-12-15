@@ -81,6 +81,15 @@ describe("Mythical eyes", () => {
       );
   });
 
+  it("edges a Void Knight's arc in dark where its rune is the iris's colour", () => {
+    const EDGE = 'stroke="#1b1636"';
+    // Stormcrown's rune is Voltkit's iris; Goldmend's gilt draws no edge.
+    expect(eyes("voltkit-stormcrown", "down", 1)).toContain(EDGE);
+    expect(eyes("voltkit-stormcrown", "left", 1)).toContain(EDGE);
+    expect(SET_EYES.void.edgeWhenClose).toBe(true);
+    expect(SET_EYES.goldmend.edgeWhenClose).toBeUndefined();
+  });
+
   it("looks the same at every Awakening stage", () => {
     for (const [skin] of mythicals)
       for (const dir of ["down", "left"] as const) {

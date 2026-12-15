@@ -5,7 +5,8 @@ face too (owner, 14 Dec: "thiết kế mắt của tướng skin mythic nên des
 cho đẹp và hợp với ranking"). The champion keeps its own eye shape, iris
 colour and expression; the set adds one finish, the same on all 18
 champions, from the set's data (`SET_EYES` in
-`apps/client/src/skins/mythic-eyes.ts`).
+`apps/client/src/skins/mythic-eyes.ts`). The finish sits on top of the
+depth every iris has by rank ([eye-depth.md](eye-depth.md)).
 
 |              | Void Knight                                                                    | Goldmend                                                                 |
 | ------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
@@ -70,6 +71,9 @@ merged). One entry, `SET_EYES.legendary`, for all 162 (9 collections × 18):
   iris's own colour (`colourGap` under `CLOSE_GAP`: Sun Dynasty's gold on
   Coilemur's gold eyes) a thin dark edge goes under the arc's brightest
   part. A rule on the two colours, never a list of champions.
+  The Void Knights take the same edge (owner, 15 Dec): a Void Knight's
+  rune is often its champion's iris colour (Stormcrown, Sunforged,
+  Starweaver...), and without it the arc only made the iris look thicker.
 
 The same rules as the Mythicals': open eyes only, never a ring, nothing
 from behind. Sheets: `docs/legendary-eyes/<collection>-all18.webp`, made
