@@ -182,7 +182,7 @@ function backHalo(
   // seemed to pass through the ground).
   const cx = ctx.headX - fx * 26 * ctx.sc,
     cy = Math.min(
-      ctx.headY + (18 - haloFit.lift) * ctx.sc,
+      (ctx.headRestY ?? ctx.headY) + (18 - haloFit.lift) * ctx.sc,
       ctx.y - (r + 16 * sc) - 2 * ctx.sc,
     );
   const t = (now / 1000) * spin;
@@ -397,7 +397,7 @@ function victory(ctx: FxContext, k: number, color: number, hot: number) {
   // The halo behind the back flares: bigger, spinning up, with rays.
   const flare = bump(k, 0.05, 0.85);
   const cx = headX - Math.cos(ctx.angle) * 26 * sc,
-    cy = headY + 18 * sc;
+    cy = (ctx.headRestY ?? headY) + 18 * sc;
   if (flare > 0) {
     // A column of light behind the fighter.
     under

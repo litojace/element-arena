@@ -292,6 +292,18 @@ export class FighterRig {
     this.tiltAt = scene.time.now + 4000 + Math.random() * 3000;
   }
   /** The layer of a part in a facing, from the set the rig was given. */
+  /**
+   * The head top's screen height at rest: the head on its anchor, without
+   * the frame's bob, tilt, squash or offsets, from the champion's own art.
+   */
+  private headRestY(dir: Facing, y: number) {
+    let [ax, ay] = [100, 55];
+    if (dir !== "down")
+      [ax, ay] = profileEmissionPoint(this.character, dir, "head", ax, ay);
+    const asset = this.layer(dir, "head")!;
+    const rest = rigAnchorsFor(this.character, dir).headY;
+    return y + (rest + rigPoint("head", ax, ay).y - asset.y) * this.baseY;
+  }
   private layer(dir: Facing, part: Part) {
     return this.layers.get(
       rigKey(this.character, dir, part, this.layersSuffix),
@@ -1654,6 +1666,7 @@ export class FighterRig {
           y,
           headX: top.x,
           headY: top.y,
+          headRestY: this.headRestY(dir, y),
           sc,
           now,
           dt,
