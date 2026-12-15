@@ -8,7 +8,7 @@
  * with Reduce motion: the caller decides.
  */
 import type { Fx } from "../fx-engine";
-import { CURTAIN_RAYS, type MythicSprite } from "./mythic-fx";
+import { CURTAIN_RAYS, SIGIL_ASPECT, type MythicSprite } from "./mythic-fx";
 import { colorNumber } from "./pet-colour";
 import { mul, type Mat } from "./pet-rig";
 
@@ -130,11 +130,42 @@ export function drawMythicInFight(
           .fillStyle(0xffffff, s.alpha * 0.7)
           .fillCircle(x - r * 0.35, y - r * 0.35, r * 0.35);
         break;
+      case "sigil": {
+        // The Mythical aura's circle (as on the canvases, in fewer strokes):
+        // its rings and its band of gems turning, flat on the ground or
+        // standing behind a flier.
+        const kx = s.sx ?? 1,
+          ky = s.sy ?? SIGIL_ASPECT;
+        light
+          .lineStyle(Math.max(2, k * 3.2), color, s.alpha * 0.25)
+          .strokeEllipse(x, y, r * 2 * kx, r * 2 * ky)
+          .lineStyle(Math.max(1, k), color, s.alpha)
+          .strokeEllipse(x, y, r * 2 * kx, r * 2 * ky)
+          .lineStyle(Math.max(1, k * 0.6), color, s.alpha * 0.7)
+          .strokeEllipse(x, y, r * 1.44 * kx, r * 1.44 * ky);
+        for (let i = 0; i < 12; i += 2) {
+          const ang = s.a + (i * Math.PI) / 6;
+          const gx = x + Math.cos(ang) * r * 0.86 * kx,
+            gy = y + Math.sin(ang) * r * 0.86 * ky,
+            w = 1.5 * k;
+          light
+            .fillStyle(
+              color,
+              s.alpha * (0.55 + 0.45 * Math.max(0, Math.sin(ang))),
+            )
+            .fillTriangle(gx - w, gy, gx, gy - w, gx + w, gy)
+            .fillTriangle(gx - w, gy, gx, gy + w * 0.8, gx + w, gy);
+        }
+        break;
+      }
       case "arc":
       case "ring":
-        // (A signature's: none plays in a fight, drawn here for whole.)
+        // The Mythical aura's ring on the ground (and a signature's, drawn
+        // here for whole): a soft halo under a bright line, as on the canvases.
         light
-          .lineStyle(Math.max(1, k * 1.2), color, s.alpha)
+          .lineStyle(Math.max(2, k * 3.6), color, s.alpha * 0.28)
+          .strokeEllipse(x, y, r * 2, r * 2 * s.a)
+          .lineStyle(Math.max(1, k * 1.1), color, s.alpha)
           .strokeEllipse(x, y, r * 2, r * 2 * s.a);
         break;
     }

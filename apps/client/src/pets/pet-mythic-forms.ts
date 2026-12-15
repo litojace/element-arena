@@ -21,7 +21,7 @@ import { SHELL_CROWN } from "./pet-bodies";
 import { nebulaRings } from "./mythic/nebula-rings";
 import { voidMane } from "./mythic/void-mane";
 import { worldCanopy } from "./mythic/world-canopy";
-import { light, mix } from "./pet-colour";
+import { dark, light, mix } from "./pet-colour";
 
 import {
   f,
@@ -497,7 +497,18 @@ const FAN_TURN: Record<PetView, number> = {
   back: 1,
 };
 
-/** A branching coral, `h` tall from its foot at (x, y), leaning. */
+/** A point along a quadratic from `a` by `c` to `b`, `t` of the way. */
+const quad = (a: Pt, c: Pt, b: Pt, t: number): Pt => [
+  (1 - t) ** 2 * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0],
+  (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1],
+];
+
+/**
+ * A branching coral, `h` tall from its foot at (x, y), leaning: drawn rich
+ * (owner, 15 Dec: "refine ... cho đẹp và sinh động hơn chứ ko vẽ quá đơn
+ * giản"): each branch shaded down one side and lit up the other, forking
+ * into two twigs at its tip, polyps dotted along it.
+ */
 function coral(
   p: FormPaint,
   x: number,
@@ -509,43 +520,73 @@ function coral(
   const { line } = p;
   const tipX = x + lean * h,
     tipY = y - h;
-  const branch = (t: number, dir: 1 | -1, len: number) => {
+  type Limb = { a: Pt; c: Pt; b: Pt };
+  const branch = (t: number, dir: 1 | -1, len: number): Limb => {
     const bx = x + (tipX - x) * t,
       by = y + (tipY - y) * t;
-    const ex = bx + dir * len * 0.7 + lean * len * 0.3,
-      ey = by - len * 0.75;
     return {
-      d: `M${f(bx)} ${f(by)} Q ${f(bx + dir * len * 0.6)} ${f(by - len * 0.1)} ${f(ex)} ${f(ey)}`,
-      end: [ex, ey] as Pt,
+      a: [bx, by],
+      c: [bx + dir * len * 0.6, by - len * 0.1],
+      b: [bx + dir * len * 0.7 + lean * len * 0.3, by - len * 0.75],
     };
   };
-  const trunk = {
-    d: `M${x} ${y} Q ${f(x + lean * h * 0.2)} ${f(y - h * 0.55)} ${f(tipX)} ${f(tipY)}`,
-    end: [tipX, tipY] as Pt,
+  const trunk: Limb = {
+    a: [x, y],
+    c: [x + lean * h * 0.2, y - h * 0.55],
+    b: [tipX, tipY],
   };
-  const parts = [trunk, branch(0.35, -1, h * 0.45), branch(0.55, 1, h * 0.4)];
-  if (h > 12) parts.push(branch(0.75, -1, h * 0.28));
+  const limbs = [trunk, branch(0.35, -1, h * 0.45), branch(0.55, 1, h * 0.4)];
+  if (h > 12) limbs.push(branch(0.75, -1, h * 0.28));
   const w = h > 12 ? 3 : 2.4;
-  const lines = parts
-    .map(
-      (b) =>
-        `<path d="${b.d}" fill="none" stroke="${line}" stroke-width="${w + 2}" stroke-linecap="round"/>`,
+  const d = (l: Limb) =>
+    `M${f(l.a[0])} ${f(l.a[1])} Q ${f(l.c[0])} ${f(l.c[1])} ${f(l.b[0])} ${f(l.b[1])}`;
+  // Two short twigs forking off each tip.
+  const twigs = (l: Limb) => {
+    const [ex, ey] = l.b,
+      [px, py] = quad(l.a, l.c, l.b, 0.85);
+    const a = Math.atan2(ey - py, ex - px);
+    return [-0.6, 0.6]
+      .map((da) => {
+        const len = w * 1.15;
+        return `M${f(ex)} ${f(ey)} L ${f(ex + Math.cos(a + da) * len)} ${f(ey + Math.sin(a + da) * len)}`;
+      })
+      .join(" ");
+  };
+  const all = limbs.map((l) => `${d(l)} ${twigs(l)}`).join(" ");
+  const shade = dark(col, 0.28),
+    lit = light(col, 0.5);
+  const polyps = limbs
+    .flatMap((l, k) =>
+      [0.3, 0.55, 0.8].map((t) => {
+        const [px, py] = quad(l.a, l.c, l.b, t);
+        const side = (k + Math.round(t * 10)) % 2 ? 1 : -1;
+        return `<circle cx="${f(px + side * w * 0.28)}" cy="${f(py)}" r="${f(w * 0.2)}" fill="${lit}"/>`;
+      }),
     )
     .join("");
-  const fills = parts
-    .map(
-      (b) =>
-        `<path d="${b.d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>` +
-        `<circle cx="${f(b.end[0])}" cy="${f(b.end[1])}" r="${f(w * 0.75)}" fill="${light(col, 0.45)}"/>`,
-    )
-    .join("");
-  const shine = `<path d="${trunk.d}" fill="none" stroke="#fff" stroke-width=".7" stroke-linecap="round" opacity=".45" transform="translate(-.6 0)"/>`;
-  return lines + fills + shine;
+  return (
+    `<path d="${all}" fill="none" stroke="${line}" stroke-width="${w + 2}" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<path d="${all}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>` +
+    // Its shaded side and its lit ridge, for its roundness.
+    `<path d="${all}" fill="none" stroke="${shade}" stroke-width="${f(w * 0.38)}" stroke-linecap="round" transform="translate(${f(w * 0.3)} 0)" opacity=".8"/>` +
+    `<path d="${limbs.map(d).join(" ")}" fill="none" stroke="${lit}" stroke-width=".6" stroke-linecap="round" transform="translate(${f(-w * 0.25)} 0)" opacity=".85"/>` +
+    polyps +
+    limbs
+      .map(
+        (l) =>
+          `<circle cx="${f(l.b[0])}" cy="${f(l.b[1])}" r="${f(w * 0.42)}" fill="${lit}"/>`,
+      )
+      .join("")
+  );
 }
 
-/** A sea fan, `h` tall from its foot at (x, y): a lattice of veins. */
+/**
+ * A sea fan, `h` tall from its foot at (x, y): a lattice of veins on a
+ * scalloped rim, lit from its heart out, with a lit edge and polyps on its
+ * lattice.
+ */
 function seaFan(p: FormPaint, x: number, y: number, h: number, col: string) {
-  const { line } = p;
+  const { line, id } = p;
   const cy = y - h * 0.3,
     r = h * 0.72;
   const at = (deg: number, k = 1): Pt => [
@@ -562,9 +603,10 @@ function seaFan(p: FormPaint, x: number, y: number, h: number, col: string) {
     rim += ` Q ${f(m[0])} ${f(m[1])} ${f(e[0])} ${f(e[1])}`;
   }
   rim += ` L ${f(a1[0])} ${f(a1[1])} Z`;
-  const veins = [-145, -118, -90, -62, -35]
+  const ribs = [-150, -130, -110, -90, -70, -50, -30];
+  const veins = ribs
     .map((d) => {
-      const e = at(d, 0.95);
+      const e = at(d, 0.97);
       return `M${x} ${f(y - 1)} L ${f(e[0])} ${f(e[1])}`;
     })
     .join(" ");
@@ -573,9 +615,23 @@ function seaFan(p: FormPaint, x: number, y: number, h: number, col: string) {
       s1 = at(-25, k);
     return `M${f(s0[0])} ${f(s0[1])} A ${f(r * k * 1.1)} ${f(r * k)} 0 0 1 ${f(s1[0])} ${f(s1[1])}`;
   };
+  const polyps = ribs
+    .flatMap((d, i) =>
+      [0.55, 0.85].map((k) => {
+        const [px, py] = at(d + (i % 2 ? 6 : -6), k);
+        return `<circle cx="${f(px)}" cy="${f(py)}" r=".55" fill="#fff" opacity=".75"/>`;
+      }),
+    )
+    .join("");
+  const g = id("seaFan");
   return (
-    `<path d="${rim}" fill="${col}" stroke="${line}" stroke-width="2" stroke-linejoin="round"/>` +
-    `<path d="${veins} ${arc(0.45)} ${arc(0.75)}" fill="none" stroke="${light(col, 0.55)}" stroke-width=".8" stroke-linecap="round" opacity=".9"/>` +
+    `<defs><radialGradient id="${g}" gradientUnits="userSpaceOnUse" cx="${x}" cy="${f(y - 1)}" r="${f(r * 1.15)}"><stop offset="0" stop-color="${light(col, 0.55)}"/><stop offset=".55" stop-color="${col}"/><stop offset="1" stop-color="${dark(col, 0.12)}"/></radialGradient></defs>` +
+    `<path d="${rim}" fill="url(#${g})" stroke="${line}" stroke-width="2" stroke-linejoin="round"/>` +
+    `<path d="${veins} ${arc(0.4)} ${arc(0.68)} ${arc(0.9)}" fill="none" stroke="${light(col, 0.6)}" stroke-width=".75" stroke-linecap="round" opacity=".95"/>` +
+    `<path d="${veins}" fill="none" stroke="${dark(col, 0.25)}" stroke-width=".4" stroke-linecap="round" opacity=".6" transform="translate(.5 .3)"/>` +
+    polyps +
+    // Its lit inner rim.
+    `<path d="${arc(1.02)}" fill="none" stroke="#fff" stroke-width=".6" stroke-linecap="round" opacity=".55"/>` +
     `<path d="M${x} ${y} L ${x} ${f(y - 3)}" stroke="${line}" stroke-width="3" stroke-linecap="round"/>`
   );
 }

@@ -25,6 +25,13 @@ function reach(s: MythicSprite) {
     case "ray":
       // Its rays from 12 to 88 across, rising up to 19 over its hem (+4).
       return { x0: 10, x1: 90, y0: s.y - 25, y1: s.y + 6 };
+    case "sigil":
+      return {
+        x0: s.x - s.r - 2,
+        x1: s.x + s.r + 2,
+        y0: s.y - s.r * 0.24 - 2,
+        y1: s.y + s.r * 0.24 + 2,
+      };
     case "ring":
     case "arc":
       return {

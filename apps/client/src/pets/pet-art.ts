@@ -1061,29 +1061,60 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
         .join(""),
     };
   },
-  "nebula-crown": (p, { head: h }) => ({
-    // A small crown of starlight on its crown: three points over a band,
-    // a gem in the band and a star over the middle point.
-    front:
-      [-7, 0, 7]
-        .map((dx) => {
-          const tall = dx ? 5 : 8,
-            x = h.x + dx;
-          return `<path d="M${x - 3.4} ${h.y + 4} L ${x} ${h.y - tall} L ${x + 3.4} ${h.y + 4} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.2" stroke-linejoin="round"/>`;
-        })
-        .join("") +
-      `<path d="M${h.x - 11} ${h.y + 3.4} Q ${h.x} ${h.y + 1} ${h.x + 11} ${h.y + 3.4} L ${h.x + 10.4} ${h.y + 6.6} Q ${h.x} ${h.y + 4.2} ${h.x - 10.4} ${h.y + 6.6} Z" fill="${p.c.trim}" stroke="${p.line}" stroke-width="1"/>` +
-      gem(h.x, h.y + 4.2, 1.8, p.c.body2 ?? light(p.c.trim, 0.3), p.line),
-    // The star over its middle point is its ornament: the rig twinkles it
-    // (pet-rig.ts, "twinkle").
-    top: star(
-      h.x,
-      h.y - 11.2,
-      2.2,
-      "#fff",
-      ` stroke="${p.line}" stroke-width=".5"`,
-    ),
-  }),
+  "nebula-crown": (p, { head: h }) => {
+    // A crown of starlight on its crown, drawn rich (owner, 15 Dec: "vẽ
+    // lại và refine những chi tiết ví dụ như vương miện cho đẹp và sinh
+    // động hơn"): five faceted points over a band, each lit on its left and
+    // shaded on its right, pearls on the outer tips, a band with a lit top
+    // edge and a shaded foot, and three gems in it, the middle one large.
+    const lit = light(p.c.trim, 0.45),
+      shade = dark(p.c.trim, 0.3);
+    const points = (
+      [
+        [-9, 4.6, 2.5],
+        [-4.6, 6.8, 2.8],
+        [0, 8.6, 3.2],
+        [4.6, 6.8, 2.8],
+        [9, 4.6, 2.5],
+      ] as const
+    )
+      .map(([dx, tall, w]) => {
+        const x = h.x + dx,
+          base = h.y + 3.6 - Math.abs(dx) * 0.06,
+          tip = h.y - tall;
+        return (
+          `<path d="M${n1(x - w)} ${n1(base)} L ${n1(x)} ${n1(tip)} L ${n1(x + w)} ${n1(base)} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.1" stroke-linejoin="round"/>` +
+          // Its shaded right facet and the lit ridge up its left.
+          `<path d="M${n1(x)} ${n1(tip + 0.9)} L ${n1(x + w - 0.6)} ${n1(base - 0.3)} L ${n1(x)} ${n1(base - 0.3)} Z" fill="${shade}" opacity=".35"/>` +
+          `<path d="M${n1(x - w * 0.55)} ${n1(base - 0.8)} L ${n1(x - 0.25)} ${n1(tip + 1.6)}" stroke="#fff" stroke-width=".55" stroke-linecap="round" opacity=".75"/>` +
+          (Math.abs(dx) > 8
+            ? `<circle cx="${n1(x)}" cy="${n1(tip - 0.4)}" r="1" fill="${lit}" stroke="${p.line}" stroke-width=".5"/>`
+            : "")
+        );
+      })
+      .join("");
+    const band =
+      `<path d="M${h.x - 11.4} ${h.y + 3.2} Q ${h.x} ${h.y + 0.8} ${h.x + 11.4} ${h.y + 3.2} L ${h.x + 10.8} ${h.y + 6.8} Q ${h.x} ${h.y + 4.4} ${h.x - 10.8} ${h.y + 6.8} Z" fill="${p.c.trim}" stroke="${p.line}" stroke-width="1"/>` +
+      `<path d="M${h.x - 10.6} ${h.y + 3.9} Q ${h.x} ${h.y + 1.6} ${h.x + 10.6} ${h.y + 3.9}" fill="none" stroke="${lit}" stroke-width=".7" opacity=".9"/>` +
+      `<path d="M${h.x - 10.2} ${h.y + 6.1} Q ${h.x} ${h.y + 3.8} ${h.x + 10.2} ${h.y + 6.1}" fill="none" stroke="${shade}" stroke-width=".7" opacity=".7"/>`;
+    const gems =
+      gem(h.x - 6.2, h.y + 4.6, 1.15, p.c.accent, p.line) +
+      gem(h.x + 6.2, h.y + 4.6, 1.15, p.c.accent, p.line) +
+      gem(h.x, h.y + 4.2, 2.1, p.c.body2 ?? light(p.c.trim, 0.3), p.line) +
+      `<circle cx="${n1(h.x + 0.7)}" cy="${n1(h.y + 4.9)}" r=".45" fill="#fff" opacity=".6"/>`;
+    return {
+      front: points + band + gems,
+      // The star over its middle point is its ornament: the rig twinkles it
+      // (pet-rig.ts, "twinkle").
+      top: star(
+        h.x,
+        h.y - 11.2,
+        2.3,
+        "#fff",
+        ` stroke="${p.line}" stroke-width=".5"`,
+      ),
+    };
+  },
 };
 
 /* ------------------------------------------------- accessories, turned */

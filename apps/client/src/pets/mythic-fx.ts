@@ -16,7 +16,7 @@
  * its signature move SIGN_MAX more (pets/mythic-signature.ts), and during
  * its entrance ENTER_MAX more (pets/mythic-entrance.ts).
  */
-import type { PetSkin } from "../../../../packages/shared/src/pets";
+import { PETS, type PetSkin } from "../../../../packages/shared/src/pets";
 import { petFaceBox, petShadowSpan, type PetView } from "./pet-art";
 import { light } from "./pet-colour";
 import { ringPoint } from "./mythic/nebula-rings";
@@ -44,7 +44,13 @@ export type MythicSpriteKind =
   | "planet"
   | "ring"
   /** A ring's near half (its bottom), drawn in front of what it goes round. */
-  | "arc";
+  | "arc"
+  /**
+   * The Mythical aura's circle on the ground (mythicAura): rings, a star
+   * woven inside and a band of gems turning (`a` its turn; seen at
+   * SIGIL_ASPECT, height to width).
+   */
+  | "sigil";
 export interface MythicSprite {
   kind: MythicSpriteKind;
   layer: "back" | "front" | "top";
@@ -60,6 +66,12 @@ export interface MythicSprite {
   alpha: number;
   /** One of the skin's colours, or white. */
   color: string;
+  /**
+   * A sigil's width and height to its radius, as the camera sees it: flat on
+   * the ground, or standing behind a flier, turned with it.
+   */
+  sx?: number;
+  sy?: number;
 }
 
 /** The most sprites an aura draws a frame, and a head piece. */
@@ -67,6 +79,28 @@ export const AURA_MAX = 3;
 export const HEAD_MAX = 5;
 /** The Mythical aura every Mythical pet wears under its own (mythicAura). */
 export const MYTHIC_AURA_MAX = 5;
+/** The aura's circle on the ground, seen from the camera: height to width. */
+export const SIGIL_ASPECT = 0.24;
+/**
+ * A flier's circle stands behind its back instead, as it floats (owner, 15
+ * Dec: "pet biết bay như sprout thì cho vòng magic circle sau lưng vì nó lơ
+ * lửng"): its middle, how wide it shows turned with the pet, and its
+ * layer: behind it from the front, and from behind in front of it (the
+ * circle is then between the eye and its back).
+ */
+const SIGIL_UPRIGHT: Record<
+  PetView,
+  { x: number; y: number; sx: number; layer: MythicSprite["layer"] }
+> = {
+  front: { x: 50, y: 55, sx: 1, layer: "back" },
+  front3q: { x: 53, y: 55, sx: 0.8, layer: "back" },
+  side: { x: 61, y: 55, sx: 0.3, layer: "back" },
+  back3q: { x: 47, y: 55, sx: 0.8, layer: "front" },
+  back: { x: 50, y: 55, sx: 1, layer: "front" },
+};
+/** A flier's circle's radius, and its height to its radius (a hair tilted). */
+const SIGIL_UP_R = 40;
+const SIGIL_UP_SY = 0.94;
 /**
  * A signature it plays now and then on its own while it waits, outside a
  * fight (owner, 15 Dec: the star-link "thi thoảng cho đẹp và sinh động"):
@@ -107,6 +141,7 @@ export function spriteOver(
     case "ring":
     case "arc":
     case "ray":
+    case "sigil":
       return false;
     case "fish":
       return fishOver(b, s.x, s.y, s.r);
@@ -189,24 +224,57 @@ function mythicAura(
     a: number,
     alpha: number,
     color: string,
-  ) => void,
+  ) => MythicSprite,
 ) {
+  const glow = skin.glow ?? skin.colors.accent;
+  const breath = 0.5 + 0.15 * Math.sin(t * 1.4);
+  if (PETS[skin.species]?.flies) {
+    // It floats: its circle stands behind its back, turning slowly, two
+    // glints running round its rim and two motes drifting off it.
+    const up = SIGIL_UPRIGHT[view];
+    const R = SIGIL_UP_R;
+    const sig = put("sigil", up.layer, up.x, up.y, R, t * 0.22, breath, glow);
+    sig.sx = up.sx;
+    sig.sy = SIGIL_UP_SY;
+    for (let i = 0; i < 2; i++) {
+      const a = t * 0.8 + i * Math.PI;
+      put(
+        "glint",
+        up.layer,
+        up.x + Math.cos(a) * R * up.sx,
+        up.y + Math.sin(a) * R * SIGIL_UP_SY,
+        1.9,
+        0,
+        0.85,
+        light(glow, 0.5),
+      );
+    }
+    for (let i = 0; i < 2; i++) {
+      const q = frac(t * 0.32 + i / 2);
+      const side = i ? 1 : -1;
+      put(
+        "mote",
+        up.layer,
+        up.x + side * R * up.sx * (0.9 + 0.15 * q),
+        up.y + 10 - 34 * q,
+        1.1,
+        0,
+        hump(q) * 0.7,
+        glow,
+      );
+    }
+    return;
+  }
+  // On the ground: its circle round its feet, patterned, turning slowly
+  // (owner, 15 Dec: "aura có họa tiết đẹp xíu nào").
   const span = petShadowSpan(skin, view);
   const cx = 50 + (span?.cx ?? 0),
     rx = (span?.rx ?? 24) * 1.18,
-    ry = rx * 0.24,
+    ry = rx * SIGIL_ASPECT,
     cy = span ? 92 + span.front - span.ry : 93;
-  const glow = skin.glow ?? skin.colors.accent;
-  put(
-    "ring",
-    "back",
-    cx,
-    cy,
-    rx,
-    ry / rx,
-    0.55 + 0.2 * Math.sin(t * 1.4),
-    glow,
-  );
+  const sig = put("sigil", "back", cx, cy, rx, t * 0.22, breath, glow);
+  sig.sx = 1;
+  sig.sy = SIGIL_ASPECT;
   for (let i = 0; i < 2; i++) {
     const a = t * 0.8 + i * Math.PI;
     put(
@@ -287,6 +355,7 @@ export function mythicSprites(
     s.alpha = alpha;
     s.color = color;
     n++;
+    return s;
   };
   const m = skin.mythic;
   if (!m) {
@@ -526,7 +595,8 @@ export function mythicSprites(
       // 15 Dec: they stood still): in front of the shell on the ring's near
       // half, behind it on its far half, easing between.
       for (let i = 0; i < 2; i++) {
-        const [x, y, near] = ringPoint(o.view, t * 0.55 + i * Math.PI);
+        // A little less than half a turn apart, so both show often.
+        const [x, y, near] = ringPoint(o.view, t * 0.55 + i * Math.PI * 0.75);
         const u = (1 + near) / 2;
         put(
           "planet",
