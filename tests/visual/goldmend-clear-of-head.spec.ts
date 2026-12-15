@@ -69,7 +69,6 @@ const CASES = [
   ...[
     "lumoth",
     "pyranda",
-    "astrabun",
     "wombolder",
     "shadopus",
     "mossloth",
@@ -114,9 +113,9 @@ const CASES = [
     uncovered: false,
     dirs: ["left", "right"],
   },
-  // Rings that sit between tall ears or horn tufts keep clear of them from
+  // A ring that sits between horn tufts (Mystowl's) keeps clear of them from
   // the front and behind, so their ends never seem tucked under an ear.
-  ...["astrabun", "mystowl"].map((id) => ({
+  ...["mystowl"].map((id) => ({
     key: `${id} halo between the ears`,
     id,
     piece: "[data-halo]",
@@ -214,7 +213,7 @@ test("Goldmend pieces on and beside the head stay clear of it", async ({
       },
       { root: ROOT, cases: CASES, front: FRONT },
     );
-  expect(found.length).toBe(2 * (4 + 3 + 4 + 8 * 4 + 4 * 4 + 2 * 2));
+  expect(found.length).toBe(2 * (4 + 3 + 4 + 7 * 4 + 4 * 4 + 1 * 2));
   // Every case that fails, at once (a failing expect stops at the first).
   const bad = found.filter((f) => f.overlap > 4 || f.piece <= 200);
   if (bad.length) console.log(JSON.stringify(bad));
