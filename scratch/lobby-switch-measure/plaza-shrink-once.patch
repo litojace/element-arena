@@ -1,0 +1,62 @@
+diff --git a/apps/client/src/hub-art/gfx.ts b/apps/client/src/hub-art/gfx.ts
+index c88cf35..844af40 100644
+--- a/apps/client/src/hub-art/gfx.ts
++++ b/apps/client/src/hub-art/gfx.ts
+@@ -117,14 +117,56 @@ const GFX = (() => {
+     alpha = 1,
+     rot = 0,
+   ) {
++    const source = shownAt(g, s, k);
+     g.save();
+     g.translate(x, y);
+     if (rot) g.rotate(rot);
+     if (flip) g.scale(-1, 1);
+     if (alpha !== 1) g.globalAlpha *= alpha;
+-    g.drawImage(s.c, -s.ax * k, -s.ay * k, s.w * k, s.h * k);
++    g.drawImage(source, -s.ax * k, -s.ay * k, s.w * k, s.h * k);
+     g.restore();
+   }
++  /**
++   * The sprite as big as it is drawn on the canvas. Sprites are painted at
++   * R times their size and the Plaza draws with imageSmoothingQuality
++   * "high", so every blit made the browser shrink a 2× picture with its
++   * best (mipmapped) filter, about 230 times a frame: on the owner's PC
++   * (1651×1047 canvas) and at 4× CPU here most of a Plaza frame's script
++   * (15 Dec 2026). Shrunk once with the same filter and kept, each blit is
++   * then nearly a straight copy. A size must hold for SHRINK_SETTLE_MS
++   * (a zoom easing in) before a copy is made; meanwhile the sprite is drawn
++   * as before.
++   */
++  const SHRINK_SETTLE_MS = 250;
++  const shrunk = new WeakMap<
++    HTMLCanvasElement,
++    { w: number; h: number; since: number; c?: HTMLCanvasElement }
++  >();
++  function shownAt(g: CanvasRenderingContext2D, s: Sprite, k: number) {
++    const m = g.getTransform();
++    const px = Math.hypot(m.a, m.b) * k;
++    const w = Math.round(s.w * px),
++      h = Math.round(s.h * px);
++    // Not much smaller than painted (a phone's sharp screen): as is.
++    if (w < 1 || h < 1 || w * 1.5 > s.c.width) return s.c;
++    const now = performance.now();
++    let kept = shrunk.get(s.c);
++    if (!kept || kept.w !== w || kept.h !== h) {
++      kept = { w, h, since: now };
++      shrunk.set(s.c, kept);
++    }
++    if (!kept.c) {
++      if (now - kept.since < SHRINK_SETTLE_MS) return s.c;
++      const c = document.createElement("canvas");
++      c.width = w;
++      c.height = h;
++      const cg = canvas2d(c, "sprite");
++      cg.imageSmoothingQuality = "high";
++      cg.drawImage(s.c, 0, 0, w, h);
++      kept.c = c;
++    }
++    return kept.c;
++  }
+   // Soft ground shadows are drawn many times a frame (every tree, prop and
+   // animal): each size is painted once and then stamped (phase 6, phones).
+   const shadows = new Map<string, Sprite>();
