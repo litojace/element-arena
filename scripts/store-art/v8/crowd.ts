@@ -8,14 +8,25 @@ import type { CharacterId } from "../../../packages/shared/src/index";
 import { EL, GOLD, INK, fig, mix } from "../v7/kit";
 import type { Fig } from "../v7/kit";
 import { token } from "../../app-store/compose";
-import { at, cutBySides, pet, svgLayer, type Frame } from "./kit";
-import { noGroundShadow } from "./perform";
+import { at, cutBySides, pet, type Frame } from "./kit";
+import { both, inPaw, noGroundShadow, reach } from "./perform";
 import { glowStick } from "./props";
 import { castShadows } from "./shadows";
 
-/** Heights, in safe heights: every champion one, every pet the other. */
+/** Heights, in safe heights: every champion one, every pet's body the other. */
 const CHAMPION = 0.46;
-const PET = 0.3;
+/**
+ * A pet's box for each species, so their bodies look one size: a Shellkin
+ * fills its box side to side, a Quillpup stands tall and narrow in its own.
+ */
+const PET: Record<string, number> = { shellkin: 0.23, quillpup: 0.33 };
+const petHeight = (skin: string) => {
+  const h = PET[skin.split("-")[1]];
+  if (!h) throw new Error(`store art v8: no crowd size for pet "${skin}"`);
+  return h;
+};
+/** From behind, a champion's arm on our left and on our right. */
+const STICK_ARM = { left: "armL", right: "armR" } as const;
 /** Shoulder to shoulder, in safe heights. */
 const SPACING = 0.47;
 /** The two rows' ground, in safe heights under the stage's: the far row, then the near one. */
@@ -57,13 +68,12 @@ const NEAR: Fan[] = [
 export function crowd(fr: Frame, spill: string) {
   const { S, cx } = fr;
   const parts: string[] = [];
-  const sticks: string[] = [];
   const row = (fans: Fan[], up: number, offset: number, z: number) =>
     fans.forEach((fan, i) => {
       // Middle out: 0, -1, 1, -2, 2 ... steps from the row's middle.
       const step = (i % 2 ? -1 : 1) * Math.ceil(i / 2) + offset;
       const p = at(fr, step * SPACING, up);
-      const h = ("pet" in fan ? PET : CHAMPION) * S;
+      const h = ("pet" in fan ? petHeight(fan.pet) : CHAMPION) * S;
       if (cutBySides(fr, p.x, h)) return;
       const cast = [
         { lean: ((p.x - cx) / S) * 0.22, length: -0.42, dark: 0.5 },
@@ -77,15 +87,37 @@ export function crowd(fr: Frame, spill: string) {
         );
         return;
       }
+      const skin = fan.skin ? { skin: `${fan.champion}-${fan.skin}` } : null;
+      // A glow stick is held: the arm on that side reaches up and out, and
+      // the stick comes out of its paw.
+      const side = i % 2 ? 1 : -1;
+      const arm = side < 0 ? STICK_ARM.left : STICK_ARM.right;
+      const grip = fan.stick
+        ? reach(fan.champion, arm, "up", { x: 100 + side * 40, y: 112 }, skin)
+        : null;
       const look: Fig = {
         x: p.x,
         y: p.y,
         h,
         dir: "up",
         mood: "happy",
-        pose: { armL: 120, armR: -120 },
-        look: fan.skin ? { skin: `${fan.champion}-${fan.skin}` } : null,
-        tweak: noGroundShadow,
+        pose: { armL: 120, armR: -120, ...(grip ? { [arm]: grip.turn } : {}) },
+        look: skin,
+        tweak: grip
+          ? both(
+              noGroundShadow,
+              inPaw(
+                arm,
+                glowStick(
+                  grip.paw.x,
+                  grip.paw.y + 6,
+                  50,
+                  side * 16,
+                  fan.stick!,
+                ),
+              ),
+            )
+          : noGroundShadow,
         shadow: false,
       };
       parts.push(
@@ -112,21 +144,8 @@ export function crowd(fr: Frame, spill: string) {
           z,
         }),
       );
-      if (fan.stick) {
-        const side = i % 2 ? 1 : -1;
-        sticks.push(
-          glowStick(
-            p.x + side * h * 0.36,
-            p.y - h * 0.62,
-            S * 0.13,
-            side * 18,
-            fan.stick,
-          ),
-        );
-      }
     });
   row(FAR, ROWS[0], 0, 12);
   row(NEAR, ROWS[1], 0.5, 15);
-  parts.push(svgLayer(fr, 16, sticks.join("")));
   return parts.join("");
 }

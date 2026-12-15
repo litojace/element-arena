@@ -29,7 +29,7 @@ export function castShadows(
   z: number,
 ) {
   // A box round the figure, so each shadow is a small layer of its own.
-  const w = h * 1.7;
+  const w = h * 1.9;
   const top = h * 1.2;
   const box = h * 1.3;
   const figure = draw(w / 2, top);
@@ -42,14 +42,14 @@ export function castShadows(
       const foot = box - top;
       return (
         layer(
-          h * 0.008,
-          `transparent ${px(foot * 0.6)}, #000 ${px(foot)}, #000 ${px(foot + h * 0.12)}, transparent ${px(foot + h * 0.6)}`,
+          h * 0.004,
+          `transparent ${px(foot * 0.6)}, #000 ${px(foot)}, #000 ${px(foot + h * 0.2)}, transparent ${px(foot + h * 0.6)}`,
           c.dark,
         ) +
         layer(
-          h * 0.035,
-          `transparent ${px(foot + h * 0.1)}, #000 ${px(foot + h * 0.45)}, rgba(0,0,0,.5) ${px(foot + h * 0.8)}, transparent ${px(foot + h * 1.05)}`,
-          c.dark * 0.7,
+          h * 0.014,
+          `transparent ${px(foot + h * 0.2)}, #000 ${px(foot + h * 0.55)}, rgba(0,0,0,.7) ${px(foot + h * 1.1)}`,
+          c.dark * 0.8,
         )
       );
     })

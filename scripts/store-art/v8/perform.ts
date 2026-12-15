@@ -1,10 +1,12 @@
 /**
  * Performers for the v8 store art: a champion's own drawing with its mouth
- * opened in song, a way to find a point of that drawing in the scene (to put
- * a microphone at its hands and mouth), and the drawing without the flat
- * shadow the menu art stands on (the scene casts its own: shadows.ts).
+ * opened in song, a prop put in its paw (the paw drawn over the prop, so the
+ * prop comes out of the hand), and the drawing without the flat shadow the
+ * menu art stands on (the scene casts its own: shadows.ts).
  */
 import type { CharacterId } from "../../../packages/shared/src/index";
+import { partLayout } from "../../../apps/client/src/animation/assets";
+import type { SkinLook } from "../../../apps/client/src/creature-design";
 import { INK, type Fig } from "../v7/kit";
 
 /** The menu art's own ground ellipse: out, where the scene casts real shadows. */
@@ -71,3 +73,83 @@ export function artPoint(
     y: oy + (px - ox) * Math.sin(a) + (py - oy) * Math.cos(a),
   };
 }
+
+type Arm = "armL" | "armR";
+type View = "down" | "up";
+type Point = { x: number; y: number };
+
+/** Where a paw is, in art units, once its arm is turned `turn` degrees round its shoulder. */
+function pawAt(
+  id: CharacterId,
+  arm: Arm,
+  view: View,
+  turn: number,
+  look: SkinLook | null,
+) {
+  const l = partLayout(id, arm as never, view, look);
+  const joint = { x: l.x * 2 + 100, y: l.y * 2 + 130 };
+  // The paw is the end of the arm's box furthest below its shoulder.
+  const rest = { x: l.box[0] + l.box[2] / 2, y: l.box[1] + l.box[3] * 0.8 };
+  const a = (turn * Math.PI) / 180;
+  const dx = rest.x - joint.x;
+  const dy = rest.y - joint.y;
+  return {
+    x: joint.x + dx * Math.cos(a) - dy * Math.sin(a),
+    y: joint.y + dx * Math.sin(a) + dy * Math.cos(a),
+  };
+}
+
+/** The turn of an arm that brings its paw nearest a point of the art, and where the paw then is. */
+export function reach(
+  id: CharacterId,
+  arm: Arm,
+  view: View,
+  to: Point,
+  look: SkinLook | null = null,
+) {
+  let best = { turn: 0, paw: pawAt(id, arm, view, 0, look), miss: Infinity };
+  for (let turn = -180; turn < 180; turn += 2) {
+    const paw = pawAt(id, arm, view, turn, look);
+    const miss = Math.hypot(paw.x - to.x, paw.y - to.y);
+    if (miss < best.miss) best = { turn, paw, miss };
+  }
+  return best;
+}
+
+/** Where a group of the drawing starts and ends: `<g class="name" ...>` to its own `</g>`. */
+function groupSpan(svg: string, name: string) {
+  const start = svg.indexOf(`<g class="${name}"`);
+  if (start < 0)
+    throw new Error(
+      `store art v8: no "${name}" group in the drawing (creature-design.ts changed?)`,
+    );
+  const tag = /<g[\s>]|<\/g>/g;
+  tag.lastIndex = start;
+  let depth = 0;
+  for (let m = tag.exec(svg); m; m = tag.exec(svg)) {
+    depth += m[0] === "</g>" ? -1 : 1;
+    if (depth === 0) return { start, end: m.index + 4 };
+  }
+  throw new Error(`store art v8: the "${name}" group never closes`);
+}
+
+/**
+ * The drawing with a prop in a paw: the prop (SVG in art units) goes on top
+ * of the figure and the arm on top of the prop, so the paw grips it.
+ */
+export function inPaw(arm: Arm, prop: string) {
+  return (svg: string) => {
+    const limb = groupSpan(svg, `fighter-${arm}`);
+    const group = svg.slice(limb.start, limb.end);
+    const rest = svg.slice(0, limb.start) + svg.slice(limb.end);
+    const body = groupSpan(rest, "fighter-character");
+    const close = body.end - 4;
+    return rest.slice(0, close) + prop + group + rest.slice(close);
+  };
+}
+
+/** One change after another to a drawing. */
+export const both =
+  (...tweaks: ((svg: string) => string)[]) =>
+  (svg: string) =>
+    tweaks.reduce((s, t) => t(s), svg);
