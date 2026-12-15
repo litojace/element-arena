@@ -95,7 +95,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.alma-mexicana.skinText":
     "Một nhân vật di sản Mexico lên full trang phục kèm đạo cụ kể chuyện, đồ thêu và papel picado phát sáng, màn đáp giữa hoa vạn thọ và papel picado ăn mừng",
   "shop.collection.goldmend.skinText":
-    "Nứt rồi hàn vàng, xinh hơn cả lúc đầu luôn: sứ trắng, đồ riêng làm lại bằng sứ và vàng, chính bộ phận của mình hoá thiên thần ở Thức tỉnh II và vàng phát sáng ở III",
+    "Sứ trắng tráng men viền vàng, xinh hết nấc luôn: đồ riêng làm lại bằng sứ và vàng, chính bộ phận của mình hoá thiên thần ở Thức tỉnh II và vàng phát sáng ở III",
 
   "shop.skin.voltkit-wayfarer": "Lữ Khách Hổ Phách",
   "shop.skin.voltkit-moonlit-tea": "Trà Thanh Yên",
