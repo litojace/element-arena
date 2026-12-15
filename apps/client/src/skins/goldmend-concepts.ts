@@ -97,13 +97,13 @@ export const GOLDMEND_CONCEPTS: Partial<Record<CharacterId, GoldmendConcept>> =
         earFar: ["crystal-set"],
       },
     },
-    // The night watch: its porcelain lantern (goldmend-held.ts) hung on
-    // a cord mended in gold. (Its collar is the Goldmend cuirass's: the
+    // The night watch: a porcelain censer on gold chains (goldmend-held.ts)
+    // hung on a cord mended in gold. (Its collar is the Goldmend cuirass's: the
     // costume replaces the scarf layer.)
     duskveil: { restyle: { tail: ["gild-seams"] } },
     // The votive: its burning tail tip a candle flame in a gold cup.
     pyranda: { restyle: { tail: ["votive-cup"] } },
-    // The moon herald: its gold mallet (goldmend-held.ts), a halo of
+    // The moon herald: a crescent-moon scepter (goldmend-held.ts), a halo of
     // crescents, its tall ears rimmed in gold.
     astrabun: { restyle: { ears: ["gild-lobes"], earFar: ["gild-lobes"] } },
     // The scribe: its tentacle tips dipped in gold ink.

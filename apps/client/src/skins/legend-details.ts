@@ -107,6 +107,8 @@ export function poleInHand(
   k: Kit,
   name: string,
   item: (x: number, y: number) => string,
+  /** The stick's own drawing along `d` (a wooden stick by default). */
+  stick: (d: string) => string = (d) => k.line(d, "#7a5a3a", 2.2),
 ) {
   const view = k.back
     ? "up"
@@ -125,7 +127,7 @@ export function poleInHand(
   k.put(
     "armR",
     `<g data-grip="${gx} ${gy}">` +
-      k.line(`M${bx} ${by}L${x} ${y + 6}`, "#7a5a3a", 2.2) +
+      stick(`M${bx} ${by}L${x} ${y + 6}`) +
       "</g>",
     true,
   );

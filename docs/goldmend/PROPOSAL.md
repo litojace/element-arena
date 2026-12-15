@@ -857,6 +857,12 @@ light). Their own parts, by the same rule as pass 1b:
   with a porcelain cap and a flame of its light; Duskveil's lantern a
   porcelain lantern with a gold cap and frame, lit within; Astrabun's mochi
   mallet an ivory mallet with gold rims and handle bands.
+  **Replaced (15 Dec, batch 2):** the owner asked for every piece still
+  copied from the base kit to become Goldmend's own. Tidefin now holds a
+  gold wave crozier (on its stick, in every view), Astrabun a crescent-moon
+  scepter, Duskveil a porcelain censer on gold chains, Pyranda a porcelain
+  heart with its fire inside; Tidefin's bandana became a gold circlet with
+  a fount (`docs/goldmend/held-props/batch2-before-after.webp`).
 - **Trims.** Coilemur's tail bands and coil bracers turn gold (its accent is
   only trim: `giltAccent`). Shadopus keeps its accent: it is its eye mask.
   Tidefin's fronds and tail, Astrabun's cotton tail and Shadopus's tentacle
