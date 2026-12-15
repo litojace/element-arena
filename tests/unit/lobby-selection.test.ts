@@ -1,6 +1,8 @@
 import { expect, it } from "vitest";
+import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
   LobbySelection,
+  rosterStep,
   shownPick,
 } from "../../apps/client/src/lobby-selection";
 
@@ -69,4 +71,14 @@ it("shows the Lobby's fighter in a PvP lobby until a pick is locked in", () => {
       "x" as never,
     ),
   ).toBe("voltkit");
+});
+
+it("steps the Lobby's arrows through the roster's order, wrapping round", () => {
+  const ids = Object.keys(CHARACTERS) as CharacterId[];
+  expect(rosterStep(ids[0], 1)).toBe(ids[1]);
+  expect(rosterStep(ids[1], -1)).toBe(ids[0]);
+  expect(rosterStep(ids[0], -1)).toBe(ids[ids.length - 1]);
+  expect(rosterStep(ids[ids.length - 1], 1)).toBe(ids[0]);
+  // Every fighter is one step from the next: neighbours are made ahead.
+  for (const id of ids) expect(rosterStep(rosterStep(id, 1), -1)).toBe(id);
 });

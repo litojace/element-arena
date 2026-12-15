@@ -382,6 +382,14 @@
 .lobby-member-art.is-ready {
   animation: none;
 }
+/* Under the live rig the still fighter is out of the page's drawing, not
+   only hidden (style.css hides it): its 400-odd shapes are then never
+   styled, so a fighter switch onto a look made ahead (shop-preview.ts
+   prepare) costs no restyle of the still art it puts in (15 Dec 2026). */
+.lobby-fighter-art.is-ready :is(.fighter-character, .fighter-scarf),
+.lobby-member-art.is-ready :is(.fighter-character, .fighter-scarf) {
+  display: none;
+}
 .lobby-fighter-art.is-ready > canvas,
 .lobby-member-art.is-ready > canvas {
   opacity: 1;
@@ -1393,6 +1401,9 @@
   /* The name row: as tall as the level pill. */
   --hub-card-row: 18px;
   --hub-card-gap: 6px;
+  /* Between the avatar and the name: room for a frame's ring, which
+     reaches 20% of the avatar past its sides (frame-reach.spec.ts). */
+  --hub-card-col-gap: 8px;
 }
 /* :root makes these outrank style.css's card rules, which load later. */
 :root body.hub-active #account-profile {
@@ -1405,13 +1416,18 @@
      no title; a long name still ends in "…"). */
   grid-template-areas: "art name level" "art xp xp";
   align-content: center;
+  column-gap: var(--hub-card-col-gap);
   row-gap: var(--hub-card-gap);
 }
-/* A portrait frame keeps its wider column gap and left padding (room for
-   the ornaments, portrait-frames.css) but not its 14px row gap: that one
-   is for the old card, and stacked the three rows 61px tall in the 38px
-   inside this one (the name above the card, the bar below it). */
+/* A portrait frame changes nothing in this card: the avatar, the gaps and
+   the padding stay as they are, and the ring overhangs the avatar, as on
+   the player card (profile.spec.ts). portrait-frames.css gives the older
+   card a 14px gap and 8px of left padding for the ornaments; this card's
+   width is fixed, so that room came out of the name ("TES…" at 667×375,
+   account-corner-frame.spec.ts). */
 :root body.hub-active #account-profile:has(.portrait-frame) {
+  padding: var(--hub-card-pad);
+  column-gap: var(--hub-card-col-gap);
   row-gap: var(--hub-card-gap);
 }
 :root body.hub-active #account-profile .account-avatar {
