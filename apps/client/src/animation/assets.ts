@@ -101,6 +101,10 @@ const COSTUME_BOUNDS: Partial<Record<Part, number[]>> = {
   backpiece: [0, -60, 200, 250],
   flame: [0, -14, 200, 204],
   hat: [0, -14, 200, 204],
+  // Both arms: a skin's pieces reach past either paw (Halcyra's and
+  // Glacelle's Goldmend wing-arms were cut on the left, 15 Dec). Checked by
+  // tests/visual/rig-crops.spec.ts.
+  armL: [0, 50, 200, 140],
   armR: [0, 50, 200, 140],
 };
 const COSTUMES = /^(modern-|vanguard$|sky-pirates$)/;
