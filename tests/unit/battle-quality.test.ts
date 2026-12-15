@@ -384,3 +384,47 @@ it("says where each match started and why, for the match report", () => {
   );
   expect(plaza.matchStart).toEqual({ level: "low", why: "plaza" });
 });
+
+it("remembers a climb to High for the next session, under the week's ceiling", () => {
+  const saved = new Map<string, string>();
+  const g = globalThis as { localStorage?: unknown };
+  const before = g.localStorage;
+  g.localStorage = {
+    getItem: (k: string) => saved.get(k) ?? null,
+    setItem: (k: string, v: string) => void saved.set(k, v),
+    removeItem: (k: string) => void saved.delete(k),
+  };
+  try {
+    const store = device();
+    // Left out (undefined): the level and its storing are the device's own.
+    const session = () =>
+      new BattleQualityGovernor(
+        () => "auto",
+        undefined,
+        undefined,
+        () => "android",
+        store,
+      );
+    const first = session();
+    expect(first.current()).toBe("medium");
+    let t = 0;
+    const comfortable =
+      BATTLE_PROBE.warmup + BATTLE_PROBE.window * BATTLE_PROBE.fastWindows;
+    for (let ms = 0; ms < comfortable + 1000; ms += 1000 / 60)
+      first.frame((t += 1000 / 60));
+    expect(first.current()).toBe("high");
+    // Next session starts at High, not at Medium to climb again.
+    const next = session();
+    expect(next.current()).toBe("high");
+    expect(next.matchStart).toEqual({ level: "high", why: "learned" });
+    // A level it had to leave this week still caps what it learned.
+    store.write({ level: "medium", at: Date.now() });
+    expect(session().matchStart).toEqual({ level: "medium", why: "ceiling" });
+    store.write(null);
+    // A build that changes what measurements mean forgets High too.
+    saved.set("ea-battle-learned", "older");
+    expect(session().current()).toBe("medium");
+  } finally {
+    g.localStorage = before;
+  }
+});

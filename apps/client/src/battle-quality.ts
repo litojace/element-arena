@@ -171,15 +171,17 @@ function read() {
   forgetOlderLearning();
   try {
     const v = localStorage.getItem(KEY);
-    return v === "medium" || v === "low" ? v : null;
+    return v === "high" || v === "medium" || v === "low" ? v : null;
   } catch {
     return null;
   }
 }
+/** Remember the level Auto settled on, High included: an Android phone that
+ *  climbed to High used to start each session at Medium again and climb
+ *  back, since High was stored as nothing (15 Dec 2026). */
 function write(level: BattleQuality) {
   try {
-    if (level === "high") localStorage.removeItem(KEY);
-    else localStorage.setItem(KEY, level);
+    localStorage.setItem(KEY, level);
   } catch {
     /* Optional. */
   }
