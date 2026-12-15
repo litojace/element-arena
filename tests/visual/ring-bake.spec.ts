@@ -258,3 +258,142 @@ for (const renderer of ["canvas", "webgl"] as const)
         ).toBeLessThanOrEqual(LIMITS[renderer].near);
       }
     });
+
+/**
+ * The Plaza draws skin effects on 2D canvases (fx-canvas.ts) and places the
+ * rings' pictures through its canvas sink: the same views and turns, drawn
+ * live and with pictures on the Plaza's own surface.
+ */
+for (const { skin, champion } of SKINS)
+  test(`${skin} III ring: pictures match the live drawing (Plaza canvas)`, async ({
+    page,
+  }) => {
+    await page.route("**/ring-bake-page", (r) =>
+      r.fulfill({ contentType: "text/html", body: "<body></body>" }),
+    );
+    await page.goto("/ring-bake-page");
+    await page.evaluate("window.__name = (f) => f");
+    const found: { now: number; far: number; near: number; most: number }[] =
+      await page.evaluate(
+        async ({ root, skin, champion, views, times, w, h, zoom }) => {
+          const { drawSkinFx } = await import(
+            `/@fs${root}/apps/client/src/skins/skin-fx.ts`
+          );
+          const { wornArt } = await import(
+            `/@fs${root}/apps/client/src/skins/skin-art.ts`
+          );
+          const { canvasGraphics } = await import(
+            `/@fs${root}/apps/client/src/skins/fx-canvas.ts`
+          );
+          const bake = await import(
+            `/@fs${root}/apps/client/src/skins/ring-bake.ts`
+          );
+          const look = { skin, stage: 3 };
+          const art = wornArt(champion, look);
+          /** Every view's effects at `now`, behind then over, as pixels. */
+          const draw = (now: number, pictures: boolean) => {
+            bake.setRingPictures(pictures);
+            const out = document.createElement("canvas");
+            out.width = w;
+            out.height = h;
+            const o = out.getContext("2d")!;
+            o.fillStyle = "#232a3a";
+            o.fillRect(0, 0, w, h);
+            views.forEach((angle: number, i: number) => {
+              const layer = () => {
+                const c = document.createElement("canvas");
+                c.width = w;
+                c.height = h;
+                const g = c.getContext("2d")!;
+                g.setTransform(zoom, 0, 0, zoom, 0, 0);
+                return { c, g, fx: canvasGraphics(g) };
+              };
+              const back = layer(),
+                front = layer();
+              const x = (w / zoom) * ((i + 0.5) / views.length),
+                y = h / zoom - 22;
+              drawSkinFx(
+                {
+                  g: front.fx,
+                  under: back.fx,
+                  emit: () => {},
+                  chance: () => false,
+                  x,
+                  y,
+                  headX: x,
+                  headY: y - 58,
+                  sc: 0.5,
+                  now,
+                  dt: 1 / 60,
+                  angle,
+                  moving: false,
+                  dashing: false,
+                  hurt: false,
+                  defeated: false,
+                  greeting: false,
+                  celebrating: false,
+                  knockedOut: false,
+                  ultimate: false,
+                  ambient: false,
+                  rings: bake.canvasRingSink(back.g, back.fx, front.fx),
+                },
+                art,
+                3,
+              );
+              o.drawImage(back.c, 0, 0);
+              o.drawImage(front.c, 0, 0);
+            });
+            return o.getImageData(0, 0, w, h).data;
+          };
+          const found = [];
+          for (const now of times) {
+            const a = draw(now, false),
+              b = draw(now, true);
+            let far = 0,
+              near = 0,
+              most = 0;
+            for (let i = 0; i < a.length; i += 4) {
+              const d = Math.max(
+                Math.abs(a[i] - b[i]),
+                Math.abs(a[i + 1] - b[i + 1]),
+                Math.abs(a[i + 2] - b[i + 2]),
+              );
+              most = Math.max(most, d);
+              if (d > 96) far++;
+              else if (d > 24) near++;
+            }
+            found.push({ now, far, near, most });
+          }
+          bake.setRingPictures(true);
+          return found;
+        },
+        {
+          root: ROOT,
+          skin,
+          champion,
+          views: VIEWS,
+          times: TIMES,
+          w: W,
+          h: H,
+          zoom: ZOOM,
+        },
+      );
+    console.log(
+      `${skin} Plaza canvas\n  ` +
+        found
+          .map(
+            (f) => `${f.now} ms: far ${f.far}, near ${f.near}, most ${f.most}`,
+          )
+          .join("\n  "),
+    );
+    for (const f of found) {
+      expect(
+        f.far,
+        `${skin} Plaza ${f.now} ms: pixels far off`,
+      ).toBeLessThanOrEqual(LIMITS.canvas.far);
+      expect(
+        f.near,
+        `${skin} Plaza ${f.now} ms: pixels a little off`,
+      ).toBeLessThanOrEqual(LIMITS.canvas.near);
+    }
+  });
