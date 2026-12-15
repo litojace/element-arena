@@ -179,13 +179,16 @@ const haloReach = (sc: number, scale = 1) =>
  */
 export function haloCentre(ctx: FxContext, scale = 1) {
   const reach = haloReach(ctx.sc, scale);
-  return {
+  const at = {
     x: ctx.headX - Math.cos(ctx.angle) * SEAL_ACROSS * ctx.sc,
     y: Math.min(
       (ctx.headRestY ?? ctx.headY) + SEAL_BELOW_HEAD_TOP * ctx.sc,
       fxGroundY(ctx) - reach,
     ),
   };
+  const w = globalThis as any;
+  (w.__haloSeen ??= []).push({ tag: w.__haloTag, headY: ctx.headY, groundY: fxGroundY(ctx), feetY: ctx.y, sc: ctx.sc, cy: at.y, reach, scale: HALO_SCALE, angle: ctx.angle });
+  return at;
 }
 
 function backHalo(
