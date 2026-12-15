@@ -1,0 +1,149 @@
+{
+ "bScale": 0.82,
+ "measured": {
+  "voltkit": {
+   "voidSkin": "voltkit-stormcrown",
+   "headToGround": 64.2,
+   "aTipPastGround": 1.4,
+   "bMaxScale": 0.823,
+   "todayTipPastGround": -1.8,
+   "todayCentreBelowHeadTop": 15
+  },
+  "terradon": {
+   "voidSkin": "terradon-world-shell",
+   "headToGround": 65.7,
+   "aTipPastGround": 0.1,
+   "bMaxScale": 0.846,
+   "todayTipPastGround": -1.8,
+   "todayCentreBelowHeadTop": 16.5
+  },
+  "duskveil": {
+   "voidSkin": "duskveil-eclipse",
+   "headToGround": 72.4,
+   "aTipPastGround": -6.9,
+   "bMaxScale": 0.971,
+   "todayTipPastGround": -8.1,
+   "todayCentreBelowHeadTop": 16.8
+  },
+  "shadopus": {
+   "voidSkin": "shadopus-nebula",
+   "headToGround": 71.5,
+   "aTipPastGround": -5.8,
+   "bMaxScale": 0.952,
+   "todayTipPastGround": -12.9,
+   "todayCentreBelowHeadTop": 11.1
+  },
+  "wombolder": {
+   "voidSkin": "wombolder-saturnine",
+   "headToGround": 66.2,
+   "aTipPastGround": -0.6,
+   "bMaxScale": 0.858,
+   "todayTipPastGround": -1.8,
+   "todayCentreBelowHeadTop": 17
+  },
+  "pangrove": {
+   "voidSkin": "pangrove-evergrove",
+   "headToGround": 65.2,
+   "aTipPastGround": 0.4,
+   "bMaxScale": 0.841,
+   "todayTipPastGround": -2.4,
+   "todayCentreBelowHeadTop": 15.3
+  },
+  "mossloth": {
+   "voidSkin": "mossloth-moonbloom",
+   "headToGround": 66.2,
+   "aTipPastGround": -0.6,
+   "bMaxScale": 0.858,
+   "todayTipPastGround": -1.8,
+   "todayCentreBelowHeadTop": 17
+  },
+  "lumoth": {
+   "voidSkin": "lumoth-starweaver",
+   "headToGround": 72,
+   "aTipPastGround": -6.3,
+   "bMaxScale": 0.961,
+   "todayTipPastGround": -1.8,
+   "todayCentreBelowHeadTop": 22.7
+  },
+  "mystowl": {
+   "voidSkin": "mystowl-oracle",
+   "headToGround": 68.5,
+   "aTipPastGround": -2.8,
+   "bMaxScale": 0.899,
+   "todayTipPastGround": -1.8,
+   "todayCentreBelowHeadTop": 19.2
+  },
+  "cindrake": {
+   "voidSkin": "cindrake-sunforged",
+   "headToGround": 64.2,
+   "aTipPastGround": 1.4,
+   "bMaxScale": 0.823,
+   "todayTipPastGround": -1.8,
+   "todayCentreBelowHeadTop": 15
+  },
+  "halcyra": {
+   "voidSkin": "halcyra-starfletch",
+   "headToGround": 67.7,
+   "aTipPastGround": -2.1,
+   "bMaxScale": 0.885,
+   "todayTipPastGround": -3.7,
+   "todayCentreBelowHeadTop": 16.5
+  },
+  "tidefin": {
+   "voidSkin": "tidefin-moontide",
+   "headToGround": 64.2,
+   "aTipPastGround": 1.4,
+   "bMaxScale": 0.823,
+   "todayTipPastGround": -1.8,
+   "todayCentreBelowHeadTop": 15
+  },
+  "auralynx": {
+   "voidSkin": "auralynx-celestial-sage",
+   "headToGround": 70.8,
+   "aTipPastGround": -5.1,
+   "bMaxScale": 0.94,
+   "todayTipPastGround": -1.8,
+   "todayCentreBelowHeadTop": 21.5
+  },
+  "coilemur": {
+   "voidSkin": "coilemur-cometcaller",
+   "headToGround": 64.2,
+   "aTipPastGround": 1.4,
+   "bMaxScale": 0.823,
+   "todayTipPastGround": -1.8,
+   "todayCentreBelowHeadTop": 15
+  },
+  "pyranda": {
+   "voidSkin": "pyranda-harvest-moon",
+   "headToGround": 64.2,
+   "aTipPastGround": 1.4,
+   "bMaxScale": 0.823,
+   "todayTipPastGround": -1.8,
+   "todayCentreBelowHeadTop": 15
+  },
+  "glacelle": {
+   "voidSkin": "glacelle-polaris",
+   "headToGround": 73.5,
+   "aTipPastGround": -7.8,
+   "bMaxScale": 0.989,
+   "todayTipPastGround": -6.5,
+   "todayCentreBelowHeadTop": 19.5
+  },
+  "sunbara": {
+   "voidSkin": "sunbara-daybreak",
+   "headToGround": 65.2,
+   "aTipPastGround": 0.4,
+   "bMaxScale": 0.841,
+   "todayTipPastGround": -1.8,
+   "todayCentreBelowHeadTop": 16
+  },
+  "astrabun": {
+   "voidSkin": "astrabun-full-moon",
+   "headToGround": 64.2,
+   "aTipPastGround": 1.4,
+   "bMaxScale": 0.823,
+   "todayTipPastGround": -1.8,
+   "todayCentreBelowHeadTop": 15
+  }
+ }
+}

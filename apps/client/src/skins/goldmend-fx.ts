@@ -135,6 +135,8 @@ export function haloNear(view: HaloView, ang: number): boolean {
  * halo-sizes.webp). Centred on the head's middle, it frames the head.
  */
 export const HALO_SCALE = 0.88;
+/** SCRATCH (owner's look-only test, 15 Dec): the halo's scale and place, switchable. */
+const haloScale = () => (((globalThis as any).__haloTest ?? {}).scale as number | undefined) ?? HALO_SCALE;
 
 /**
  * The halo behind the back (Stage III; the owner's "vầng hào quang xoay sau
@@ -173,14 +175,30 @@ const TIP_REACH = 16;
  */
 /** How far the halo reaches from its centre to its tips, at scale `sc`. */
 const haloReach = (sc: number, scale = 1) =>
-  (40 * scale + TIP_REACH) * HALO_SCALE * sc;
+  (40 * scale + TIP_REACH) * haloScale() * sc;
 
 export function haloCentre(ctx: FxContext, scale = 1) {
   const reach = haloReach(ctx.sc, scale);
-  return {
+  const at = {
     x: ctx.headX - Math.cos(ctx.angle) * 26 * ctx.sc,
     y: Math.min(ctx.headMidY ?? ctx.headY, fxGroundY(ctx) - reach),
   };
+  // SCRATCH: at the Void Knight's rune seal (skin-fx.ts runeSeal), no ground clamp.
+  if (((globalThis as any).__haloTest ?? {}).at === "seal") at.y = ctx.headY + 18 * ctx.sc;
+  ((globalThis as any).__haloSeen ??= []).push({
+    tag: ((globalThis as any).__haloTest ?? {}).tag,
+    headY: ctx.headY,
+    headMidY: ctx.headMidY,
+    groundY: fxGroundY(ctx),
+    feetY: ctx.y,
+    sc: ctx.sc,
+    cx: at.x,
+    cy: at.y,
+    reach,
+    scale: haloScale(),
+    angle: ctx.angle,
+  });
+  return at;
 }
 
 function backHalo(
@@ -194,7 +212,7 @@ function backHalo(
   const { now } = ctx;
   if (alpha <= 0.01) return;
   // Every size in it follows HALO_SCALE: one scale for the whole.
-  const sc = ctx.sc * HALO_SCALE;
+  const sc = ctx.sc * haloScale();
   // Facing: x across the screen, y toward the camera (as runeSeal).
   const fx = Math.cos(ctx.angle),
     fy = Math.sin(ctx.angle);
