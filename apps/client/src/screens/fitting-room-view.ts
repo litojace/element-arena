@@ -876,10 +876,13 @@ function stageMarkup(view: FitView, d: FitData) {
       ? rarityOf(focus, starsOf(focus, d))
       : "";
   // Buttons in the stage's right-hand rail beside the fighter's body, not
-  // only by its head: a Mythical's Ultimate (a third icon) and its awakening
-  // stages. Only then does a phone's stage stand the fighter left of the
-  // rail (themes/poster/shop-stage.css); otherwise it stands in the middle.
-  const tallRail = !!awaken || (ultimateShown && !!animations);
+  // only by its head: a Mythical's awakening stages (III / II / I). Only
+  // then does a phone's stage stand the fighter left of the rail
+  // (themes/poster/shop-stage.css); otherwise it stands in the middle. The
+  // stage picker alone decides it: a Legendary's Ultimate is a third icon
+  // in the corner above the head, and moved its fighter aside with no
+  // picker to make room for (owner, 15 Dec).
+  const tallRail = !!awaken;
   return `<section class="ui-split-stage fit-stage${frameView ? " is-frame" : ""}${tallRail ? " has-tall-rail" : ""}" style="--el:${elVar(view.champion)}"${stageRarity ? ` data-rarity="${stageRarity}"` : ""} aria-label="${t("fighters.stage.label")}" data-fit-region="stage">${live}${plays ? `<div class="fit-stage-top">${plays}</div>` : ""}<div class="fit-stage-info"><span class="fit-row">${rarity}<span class="ui-note">${state}</span></span><b class="fit-stage-name">${esc(title)}</b>${sub ? `<small class="ui-note fit-stage-sub">${esc(sub)}</small>` : ""}${extra}${compare || awaken ? `<span class="fit-row fit-stage-tools">${compare}${awaken}</span>` : ""}${awakenNote}</div></section>`;
 }
 export function awakeningNote(id: string, e: Economy | null) {

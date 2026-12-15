@@ -763,6 +763,27 @@ describe("the stage's animation buttons", () => {
       /data-fit-play="ultimate"[^>]*title="Ultimate \(Stage III\)"/,
     );
   });
+
+  // Owner, 15 Dec: a Legendary's fighter stood left of the stage's middle,
+  // as a Mythical's does to make room for its stage picker, with no picker
+  // to make room for. The stage picker alone moves the fighter aside
+  // (has-tall-rail; themes/poster/shop-stage.css), so a Legendary stands in
+  // the middle like a plain look.
+  it("moves the fighter aside only for the stage picker, never for a Legendary", () => {
+    const stageOf = (champion: string | null) =>
+      fittingRoomParts(shop(champion ? { tryOn: { champion } } : {}), data())
+        .stage;
+    const section = (html: string) => html.match(/<section [^>]*>/)![0];
+    const legendary = stageOf("voltkit-sky-pirates");
+    expect(legendary).toContain('data-fit-play="ultimate"');
+    expect(legendary).not.toContain("fit-awaken");
+    expect(section(legendary)).not.toContain("has-tall-rail");
+    const mythic = stageOf("voltkit-stormcrown");
+    expect(mythic).toContain('class="fit-awaken"');
+    expect(section(mythic)).toContain("has-tall-rail");
+    const common = stageOf("voltkit-midnight");
+    expect(section(common)).not.toContain("has-tall-rail");
+  });
 });
 
 // A released client keeps running after the catalogue grows: the server can
