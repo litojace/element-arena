@@ -408,7 +408,7 @@ async function main() {
   });
   // The default is v7, the sticker squad (owner's pick, 9 Dec); ART=v3,v4
   // draws the earlier court options (v2 to v5; v3 to v5 header and search
-  // only); ART=v8a,v8b,v8c the three v8 directions (scripts/store-art/v8/).
+  // only); ART=v8 the open-mic night (scripts/store-art/v8/).
   const arts = v1 ? ["v1"] : (process.env.ART ?? "v7").split(",");
   for (const a of arts) {
     const v7 = a === "v7";
@@ -425,7 +425,7 @@ async function main() {
         v1 || v7 || v8 ? "" : await paintCourt(browser, 2, courtView(f));
       await page.setContent(
         v8
-          ? doc(f.width, f.height, keyArtV8(a, f, guides))
+          ? doc(f.width, f.height, keyArtV8(f, guides))
           : v7
             ? doc(f.width, f.height, keyArtV7(f, guides))
             : v1

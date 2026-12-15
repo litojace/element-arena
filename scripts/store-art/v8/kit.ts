@@ -1,12 +1,12 @@
 /**
  * Shared pieces for the v8 store art (docs/store/creative-assets.md): the
- * placement's frame (its safe area, where the heroes go), an SVG layer, a
- * pet drawn from the game's own pet art, and a ground shadow. Champions,
- * tokens and the document come from the v7 kit.
+ * placement's frame (its safe area, where the heroes go), an SVG layer and
+ * a pet drawn from the game's own pet art. Champions, tokens and the
+ * document come from the v7 kit.
  */
 import { petSvgById } from "../../../apps/client/src/pets/pet-art";
 import type { PetView } from "../../../apps/client/src/pets/pet-art";
-import { INK, px, type Format } from "../v7/kit";
+import { px, type Format } from "../v7/kit";
 
 /** What every v8 layout measures from: the canvas and Apple's safe area. */
 export function frame(f: Format) {
@@ -34,10 +34,6 @@ export const at = (fr: Frame, x: number, up: number) => ({
 
 export const svgLayer = (fr: Frame, z: number, body: string) =>
   `<svg width="${fr.W}" height="${fr.H}" style="position:absolute;inset:0;z-index:${z};overflow:visible">${body}</svg>`;
-
-/** A soft shadow on the ground under feet at (x, y), for a figure h tall. */
-export const groundShadow = (x: number, y: number, h: number, opacity = 0.3) =>
-  `<ellipse cx="${x.toFixed(0)}" cy="${(y - h * 0.02).toFixed(0)}" rx="${(h * 0.3).toFixed(0)}" ry="${(h * 0.06).toFixed(0)}" fill="${INK}" fill-opacity="${opacity}"/>`;
 
 /** True when a figure h tall with its feet at x would cross the canvas's side edges. */
 export const cutBySides = (fr: Frame, x: number, h: number) =>

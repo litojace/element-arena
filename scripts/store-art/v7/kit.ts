@@ -53,13 +53,15 @@ export type Fig = {
   shadow?: boolean;
   /** Extra CSS filter after the edge (a blur for depth, a tint). */
   filter?: string;
+  /** A change to the champion's own drawing before it is framed (v8: a singing mouth, no ground shadow). */
+  tweak?: (svg: string) => string;
   z?: number;
 };
 let scope = 0;
 /** A champion's own art as an <img>: sharp at any size. */
 export function fig(id: CharacterId, o: Fig) {
-  const raw = o.pose
-    ? posedSvg(id, o.dir ?? "down", o.mood ?? "happy", o.pose)
+  const drawn = o.pose
+    ? posedSvg(id, o.dir ?? "down", o.mood ?? "happy", o.pose, o.look ?? null)
     : creatureSvg(
         id,
         o.dir ?? "down",
@@ -68,6 +70,7 @@ export function fig(id: CharacterId, o: Fig) {
         o.mood ?? "happy",
         o.look ?? null,
       );
+  const raw = o.tweak ? o.tweak(drawn) : drawn;
   const svg = raw
     .replace(/id="/g, `id="k${++scope}-`)
     .replace(/url\(#/g, `url(#k${scope}-`)

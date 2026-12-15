@@ -1,0 +1,73 @@
+/**
+ * Performers for the v8 store art: a champion's own drawing with its mouth
+ * opened in song, a way to find a point of that drawing in the scene (to put
+ * a microphone at its hands and mouth), and the drawing without the flat
+ * shadow the menu art stands on (the scene casts its own: shadows.ts).
+ */
+import type { CharacterId } from "../../../packages/shared/src/index";
+import { INK, type Fig } from "../v7/kit";
+
+/** The menu art's own ground ellipse: out, where the scene casts real shadows. */
+export const noGroundShadow = (svg: string) =>
+  svg.replace(/<ellipse class="fighter-shadow"[^>]*\/>/g, "");
+
+/** The game's tongue pink (creature-design.ts, Voltkit's grin). */
+const TONGUE = "#ff7d9c";
+/** How wide a mouth opens: a round "ooh", a full note, a belt. */
+export type Note = "ooh" | "aah" | "belt";
+const OPEN: Record<Note, [number, number]> = {
+  ooh: [4.6, 5.6],
+  aah: [6.4, 6.6],
+  belt: [8, 8.6],
+};
+/** Each champion's mouth as creature-design.ts draws it, found by where its path starts. */
+const MOUTH: Partial<Record<CharacterId, RegExp>> = {
+  voltkit:
+    /<path d="M93\.5 106\.5Q100 104\.5[^>]*\/><ellipse cx="100" cy="112\.3"[^>]*\/>/,
+  tidefin: /<path d="M88 107Q100 117 112 107"[^>]*\/>/,
+  cindrake:
+    /<path d="M93 108\.5Q99 112\.5 107 106\.5"[^>]*\/><path d="M96\.4 109\.6L97\.8 113\.4L99\.4 110\.4Z"[^>]*\/>/,
+};
+const PLAIN_MOUTH =
+  /<path d="M95\.5 109Q97\.8 112 100 109\.6Q102\.2 112 104\.5 109"[^>]*\/>/;
+
+/** The drawing with its mouth open in song (in the head's layer, so it turns with the head). */
+export function singing(id: CharacterId, note: Note) {
+  const [rx, ry] = OPEN[note];
+  const cy = 108.5 + ry * 0.45;
+  const open =
+    `<ellipse cx="100" cy="${cy}" rx="${rx}" ry="${ry}" fill="${INK}" stroke="none"/>` +
+    `<ellipse cx="100" cy="${cy + ry * 0.52}" rx="${rx * 0.62}" ry="${ry * 0.36}" fill="${TONGUE}" stroke="none"/>` +
+    // Cindrake keeps its fang.
+    (id === "cindrake"
+      ? `<path d="M${96 - rx * 0.3} ${cy - ry * 0.86}L${97.4 - rx * 0.3} ${cy - ry * 0.4}L${99 - rx * 0.3} ${cy - ry * 0.9}Z" fill="#ffffff" stroke="none"/>`
+      : "");
+  const mouth = MOUTH[id] ?? PLAIN_MOUTH;
+  return (svg: string) => {
+    if (!mouth.test(svg))
+      throw new Error(
+        `store art v8: no mouth found to open on ${id} (creature-design.ts changed?)`,
+      );
+    return noGroundShadow(svg.replace(mouth, open));
+  };
+}
+
+/** A point in a champion's art (its 200 x 202 box) as px in the scene, for a figure placed by fig(). */
+export function artPoint(
+  o: Pick<Fig, "x" | "y" | "h" | "rot" | "edge">,
+  ax: number,
+  ay: number,
+) {
+  const u = o.h / 202;
+  const pad = o.edge === "rim" ? 34 : o.edge === "sticker" ? 14 : 8;
+  const px = o.x - o.h * 0.5 + ax * u;
+  const py = o.y - o.h * 0.97 + (ay + 12) * u;
+  // fig() turns the picture round 50% 80% of its padded box.
+  const ox = o.x - o.h * 0.5 + 100 * u;
+  const oy = o.y - o.h * 0.97 + (161.6 + 0.6 * pad) * u;
+  const a = ((o.rot ?? 0) * Math.PI) / 180;
+  return {
+    x: ox + (px - ox) * Math.cos(a) - (py - oy) * Math.sin(a),
+    y: oy + (px - ox) * Math.sin(a) + (py - oy) * Math.cos(a),
+  };
+}
