@@ -1121,7 +1121,7 @@ const lines: Lines<typeof shop> = {
   "shop.title.good-sport": "体育精神",
   "shop.title.rival-slayer": "宿敌终结者",
   "shop.title.twice-mythic": "双重神话",
-  "shop.title.founder": "创始者",
+  "shop.title.founder": "创始元老",
   "shop.title.weekend-champion": "周末冠军",
   "shop.title.newbie": "新手",
   "shop.title.pupil": "学徒",

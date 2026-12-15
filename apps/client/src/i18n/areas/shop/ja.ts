@@ -1195,7 +1195,7 @@ const lines: Lines<typeof shop> = {
   "shop.title.good-sport": "グッドスポーツ",
   "shop.title.rival-slayer": "ライバル撃破",
   "shop.title.twice-mythic": "ダブルミシック",
-  "shop.title.founder": "ファウンダー",
+  "shop.title.founder": "創設メンバー",
   "shop.title.weekend-champion": "週末チャンピオン",
   "shop.title.newbie": "ルーキー",
   "shop.title.pupil": "見習い",

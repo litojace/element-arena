@@ -1222,7 +1222,7 @@ const lines: Lines<typeof shop> = {
   "shop.title.good-sport": "Fair Play",
   "shop.title.rival-slayer": "Hạ Gục Kình Địch",
   "shop.title.twice-mythic": "Song Thần Thoại",
-  "shop.title.founder": "Nhà Sáng Lập",
+  "shop.title.founder": "Thành Viên Sáng Lập",
   "shop.title.weekend-champion": "Vua Cuối Tuần",
   "shop.title.newbie": "Tân Binh",
   "shop.title.pupil": "Học Trò",
