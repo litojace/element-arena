@@ -52,7 +52,6 @@ import { HOVERING, paletteFor, type SkinLook } from "../creature-design";
 import { rigGroundDrop } from "../ground";
 import { hexToNumber, wornArt } from "../skins/skin-art";
 import { drawColorsFx } from "../skins/colors-fx";
-import { headMiddle } from "../skins/head-fit";
 import { RIG_TIER } from "./rig-depth";
 import {
   drawAnyParticle,
@@ -118,6 +117,8 @@ const SPRINGS: Partial<Record<Part, Spring>> = {
 const LANTERN: Spring = { drag: 1 / 240, stiff: 32, damp: 3.2 };
 /** Rig pixels from the root (body pivot) down to the feet. */
 const FEET = WORLD_ART.fighterFeet;
+/** The head top in art units, where skin effects take the head's place. */
+const HEAD_TOP_ART = 55;
 /** Rockslide Flex victory: how high the rock pile lifts the fighter (rig units). */
 const ROCK_PILE = 24;
 /**
@@ -1666,7 +1667,7 @@ export class FighterRig {
     }
     // ---- Shop skin extras (trails, details, Mythical Awakening effects).
     if (art) {
-      const top = at("head", 100, 55);
+      const top = at("head", 100, HEAD_TOP_ART);
       drawSkinFx(
         {
           g,
@@ -1678,7 +1679,7 @@ export class FighterRig {
           y,
           headX: top.x,
           headY: top.y,
-          headMidY: this.headPointAtRest(dir, y, headMiddle(this.character)),
+          headRestY: this.headPointAtRest(dir, y, HEAD_TOP_ART),
           sc,
           now,
           dt,

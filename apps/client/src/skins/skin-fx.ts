@@ -12,6 +12,7 @@ import type Phaser from "phaser";
 import { hexToNumber, type SkinArt, type Trail } from "./skin-art";
 import { VOID_KNIGHTS } from "./mythic-art";
 import { drawGoldmendFx } from "./goldmend-fx";
+import { SEAL_ACROSS, SEAL_BELOW_HEAD_TOP } from "./seal-place";
 
 /**
  * In-game extras for Shop skins, drawn by the rig each frame: dash trails
@@ -116,11 +117,10 @@ export interface FxContext {
   headX: number;
   headY: number;
   /**
-   * The middle of the head at rest (no bob, tilt or squash; head-fit.ts
-   * headMiddle), for pieces that stand still centred behind it (the
-   * Goldmend halo).
+   * The head top at rest (no bob, tilt or squash), for pieces that stand
+   * still behind the head (the Goldmend halo). Falls back to `headY`.
    */
-  headMidY?: number;
+  headRestY?: number;
   sc: number;
   now: number;
   dt: number;
@@ -353,8 +353,8 @@ function runeSeal(ctx: FxContext, color: number, hot: number) {
   const layer = facingAway ? ctx.g : ctx.under;
   const fade = facingAway ? 0.6 : 1;
   // It sits a little behind the back: off to the side in profile.
-  const cx = ctx.headX - fx * 26 * sc,
-    cy = ctx.headY + 18 * sc,
+  const cx = ctx.headX - fx * SEAL_ACROSS * sc,
+    cy = ctx.headY + SEAL_BELOW_HEAD_TOP * sc,
     r = 36 * sc,
     pulse = (0.75 + Math.sin(now / 600) * 0.25) * fade;
   /** A point on the seal's own plane (u across it, v up it) on screen. */
