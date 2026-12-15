@@ -26,6 +26,12 @@ export function frame(f: Format) {
 }
 export type Frame = ReturnType<typeof frame>;
 
+/** A spot in the scene: x safe heights right of the centre, up safe heights above the heroes' ground. */
+export const at = (fr: Frame, x: number, up: number) => ({
+  x: fr.cx + x * fr.S,
+  y: fr.base - up * fr.S,
+});
+
 export const svgLayer = (fr: Frame, z: number, body: string) =>
   `<svg width="${fr.W}" height="${fr.H}" style="position:absolute;inset:0;z-index:${z};overflow:visible">${body}</svg>`;
 
@@ -46,6 +52,8 @@ export type PetFig = {
   view?: PetView;
   flip?: boolean;
   rot?: number;
+  /** A CSS filter (a dimmer for a pet in the dark). */
+  filter?: string;
   z?: number;
 };
 /** A pet's own art (petSvgById) as an <img>: sharp at any size. */
@@ -53,5 +61,5 @@ export function pet(skinId: string, o: PetFig) {
   const svg = petSvgById(skinId, { scope: `v8-${++scope}`, view: o.view });
   if (!svg) throw new Error(`store art v8: no pet skin "${skinId}"`);
   // The art's box is 100 x 100 with the ground at y = 92.
-  return `<img src="data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}" style="position:absolute;left:${px(o.x - o.h / 2)};top:${px(o.y - o.h * 0.92)};width:${px(o.h)};height:${px(o.h)};transform:rotate(${o.rot ?? 0}deg)${o.flip ? " scaleX(-1)" : ""};transform-origin:50% 90%;z-index:${o.z ?? 5}">`;
+  return `<img src="data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}" style="position:absolute;left:${px(o.x - o.h / 2)};top:${px(o.y - o.h * 0.92)};width:${px(o.h)};height:${px(o.h)};transform:rotate(${o.rot ?? 0}deg)${o.flip ? " scaleX(-1)" : ""};transform-origin:50% 90%;${o.filter ? `filter:${o.filter};` : ""}z-index:${o.z ?? 5}">`;
 }
