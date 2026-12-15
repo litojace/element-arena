@@ -288,5 +288,11 @@ const lines: Lines<typeof server> = {
   "server.db.petFreeDay": "这个免费日你已经用过了",
   "server.db.petAhead": "这已经超过 {days} 天的能量了",
   "server.db.petSkin": "你还没有这只宠物的这款皮肤",
+  "server.founder.deleteWarn": "此账号拥有创始者礼包。删除账号将永久失去礼包及其全部内容，商店也无法将其恢复到新账号。",
+  "server.founder.notPack": "这不是创始者礼包。",
+  "server.founder.refunded": "这笔购买已退款。",
+  "server.founder.notLinked": "这笔购买没有关联账号。",
+  "server.founder.notSetUp": "此服务器尚未开通购买。",
+  "server.founder.refused": "无法向商店核实这笔购买。",
 };
 export default lines;

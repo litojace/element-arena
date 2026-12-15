@@ -304,5 +304,11 @@ const lines: Lines<typeof server> = {
   "server.db.petFreeDay": "Bạn đã dùng ngày miễn phí này rồi",
   "server.db.petAhead": "Vậy là quá {days} ngày năng lượng rồi",
   "server.db.petSkin": "Bạn chưa có skin đó cho thú cưng này",
+  "server.founder.deleteWarn": "Tài khoản này có Gói Nhà Sáng Lập. Xoá tài khoản là mất vĩnh viễn gói và mọi thứ trong đó, và cửa hàng không khôi phục được sang tài khoản mới.",
+  "server.founder.notPack": "Đây không phải Gói Nhà Sáng Lập.",
+  "server.founder.refunded": "Giao dịch này đã được hoàn tiền.",
+  "server.founder.notLinked": "Giao dịch này chưa gắn với tài khoản nào.",
+  "server.founder.notSetUp": "Máy chủ này chưa bật mua hàng.",
+  "server.founder.refused": "Không kiểm tra được giao dịch này với cửa hàng.",
 };
 export default lines;
