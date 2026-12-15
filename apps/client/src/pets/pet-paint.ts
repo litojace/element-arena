@@ -157,8 +157,14 @@ const parting = new Map<string, Promise<PetParts | undefined>>();
 export function paintPetParts(
   skin: PetSkin,
   res: PetPaintRes = PET_PAINT_RES[0],
+  /**
+   * For a canvas that draws its Mythical sprites live (drawWithMythic with
+   * mythicSprites `orbit`): what those draw is left out of its parts
+   * (Nebula Shell's ring). A match paints it in (pet-follow.ts).
+   */
+  live = false,
 ) {
-  const key = `${skin.id}@${res}`;
+  const key = `${skin.id}@${res}${live ? ":live" : ""}`;
   let job = parting.get(key);
   if (!job) {
     job = (async () => {
@@ -166,7 +172,8 @@ export function paintPetParts(
         PET_VIEWS.map((v) => [v, [] as PetPart[]]),
       ) as PetParts;
       for (const view of PET_VIEWS)
-        if (!(await paintView(skin, view, res, parts[view]))) return undefined;
+        if (!(await paintView(skin, view, res, parts[view], live)))
+          return undefined;
       return parts;
     })();
     parting.set(key, job);
@@ -182,8 +189,14 @@ async function paintView(
   view: PetView,
   res: PetPaintRes,
   out: PetPart[],
+  live: boolean,
 ) {
-  const { defs, layers } = petLayers(skin, `rig-${skin.id}-${view}`, view);
+  const { defs, layers } = petLayers(
+    skin,
+    `rig-${skin.id}-${view}${live ? "-live" : ""}`,
+    view,
+    { live },
+  );
   const cell = Math.round(CELL * res);
   const cols = Math.min(COLS, layers.length),
     rows = Math.ceil(layers.length / cols);

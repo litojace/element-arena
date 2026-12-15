@@ -121,6 +121,7 @@ describe("a Mythical's aura and head sprites", () => {
         for (let t = 0; t < 10; t += 0.1) {
           const runs = [
             { view, moving: false },
+            { view, moving: false, orbit: true },
             { view, moving: true },
             { view, moving: false, trick: sig, trickP: (t / 2.6) % 1 },
             { view, moving: false, entranceT: t % ENTRANCE_SECONDS },
@@ -128,8 +129,9 @@ describe("a Mythical's aura and head sprites", () => {
           for (const o of runs)
             for (const sp of mythicSprites(skin, t, o, []))
               // In front of it, nothing shows over its face (it fades out
-              // as it nears it: no sprite drawn there).
-              if (sp.layer !== "back" && spriteOver(face, sp))
+              // as it nears it, or, on an orbit, goes behind its head: drawn
+              // `after` its body or behind it all).
+              if (sp.layer !== "back" && !sp.after && spriteOver(face, sp))
                 expect(
                   sp.alpha,
                   `${skin.id} ${view} t=${t.toFixed(1)} ${sp.kind} at ${sp.x.toFixed(1)},${sp.y.toFixed(1)}`,
