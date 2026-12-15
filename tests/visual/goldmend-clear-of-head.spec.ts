@@ -63,12 +63,45 @@ const CASES = [
     uncovered: false,
     dirs: ["down", "left", "right", "up"],
   },
+  // A head halo never touches an ear, horn tuft or crest, so none of them
+  // reads as covering it (CLAUDE.md, owner 14 Dec; LEAD's review, 15 Dec:
+  // Astrabun's ring ran into both ears), and nothing is drawn over it.
+  ...[
+    "lumoth",
+    "pyranda",
+    "astrabun",
+    "wombolder",
+    "shadopus",
+    "mossloth",
+    "glacelle",
+    "mystowl",
+  ].map((id) => ({
+    key: `${id} halo`,
+    id,
+    piece: "[data-halo]",
+    layers: ["flame", "hat"],
+    clearOf: [] as string[],
+    uncovered: true,
+    dirs: ["down", "left", "right", "up"],
+  })),
+  // Rings that sit between tall ears or horn tufts keep clear of them from
+  // the front and behind, so their ends never seem tucked under an ear.
+  ...["astrabun", "mystowl"].map((id) => ({
+    key: `${id} halo between the ears`,
+    id,
+    piece: "[data-halo]",
+    bare: true,
+    layers: ["flame", "hat"],
+    clearOf: ["ears", "earFar"],
+    uncovered: true,
+    dirs: ["down", "up"],
+  })),
 ];
 
 test("Goldmend pieces on and beside the head stay clear of it", async ({
   page,
 }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(480_000);
   await page.route("**/clear-of-head-page", (r) =>
     r.fulfill({ contentType: "text/html", body: "<body></body>" }),
   );
@@ -88,12 +121,17 @@ test("Goldmend pieces on and beside the head stay clear of it", async ({
         const S = 2,
           W = 340 * S,
           H = 270 * S;
-        const solid = async (svg: string, only?: string) => {
+        // `bare`: the piece without its glow (a lit piece's soft light,
+        // drawn solid here, is additive light in the game, not a cover).
+        const solid = async (svg: string, only?: string, bare = false) => {
+          const glow = bare
+            ? `${only} .lume,${only} .lume *{visibility:hidden}`
+            : "";
           const shown = only
             ? svg.replace(
                 /<svg\b[^>]*>/,
                 (open) =>
-                  `${open}<style>*{visibility:hidden}${only},${only} *{visibility:visible}</style>`,
+                  `${open}<style>*{visibility:hidden}${only},${only} *{visibility:visible}${glow}</style>`,
               )
             : svg;
           const img = new Image();
@@ -118,7 +156,7 @@ test("Goldmend pieces on and beside the head stay clear of it", async ({
                 dir === "down" ? front : profilePartOrder(dir, c.id);
               const piece = new Uint8Array(W * H);
               for (const layer of c.layers) {
-                const p = await solid(draw(layer, VIEW), c.piece);
+                const p = await solid(draw(layer, VIEW), c.piece, !!c.bare);
                 for (let i = 0; i < W * H; i++) piece[i] |= p[i];
               }
               // What it must keep clear of, and (for a piece on the head)
@@ -146,7 +184,10 @@ test("Goldmend pieces on and beside the head stay clear of it", async ({
       },
       { root: ROOT, cases: CASES, front: FRONT },
     );
-  expect(found.length).toBe(2 * (4 + 3 + 4));
+  expect(found.length).toBe(2 * (4 + 3 + 4 + 8 * 4 + 2 * 2));
+  // Every case that fails, at once (a failing expect stops at the first).
+  const bad = found.filter((f) => f.overlap > 4 || f.piece <= 200);
+  if (bad.length) console.log(JSON.stringify(bad));
   for (const f of found) {
     // The piece is there to measure...
     expect(f.piece, `${f.key}: piece drawn`).toBeGreaterThan(200);

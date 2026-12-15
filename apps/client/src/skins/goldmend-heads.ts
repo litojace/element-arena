@@ -598,7 +598,9 @@ const MYSTOWL_HALO = 13;
  * Astrabun's halo sits between its tall ears: a ring as wide as the head
  * crossed both ears and read as pasted on (lead's review, 14 Dec).
  */
-const ASTRABUN_HALO = 12;
+const ASTRABUN_HALO = 9.5;
+/** Raised where its ears open wider, so its ends clear both ears. */
+const ASTRABUN_LIFT = 18;
 
 const HEADS: Record<CharacterId, HeadDesign> = {
   voltkit: goggles,
@@ -618,7 +620,7 @@ const HEADS: Record<CharacterId, HeadDesign> = {
   // Its moon mark is anatomy: kept, with a halo of crescents.
   astrabun: (h) => ({
     flame: own(h),
-    ...halo(h, moonMark(h.k), ASTRABUN_HALO),
+    ...halo(h, moonMark(h.k), ASTRABUN_HALO, ASTRABUN_LIFT),
   }),
   // Its pebble is anatomy: kept, with a halo of gold pebbles.
   wombolder: (h) => ({ flame: own(h), ...halo(h, pebbleMark(h.k)) }),
