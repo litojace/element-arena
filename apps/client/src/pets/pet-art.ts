@@ -2470,6 +2470,18 @@ export function petShadowSpan(skin: PetSkin, view: PetView = "front") {
     : null;
 }
 
+/**
+ * Where a pet stands across its box in a view, from the box's middle (art
+ * units): its shadow's middle. A Shellkin turned is drawn off its box's
+ * middle (its shell 3 to 10 units to one side, its head out the other), so
+ * a place that stands a pet on one spot (the Shop's and Pets stage, the
+ * Lobby) puts this point there, not the box's middle (owner, 15 Dec: "là
+ * lỗi shop hay rùa vậy": the turtle stood off its stage's ring when turned).
+ */
+export function petStandX(skin: PetSkin, view: PetView) {
+  return petShadowSpan(skin, view)?.cx ?? 0;
+}
+
 /** The svg's shadow under its feet (pets/pet-paint.ts parts have none). */
 function petShadowEllipse(skin: PetSkin, view: PetView) {
   const span = petShadowSpan(skin, view);

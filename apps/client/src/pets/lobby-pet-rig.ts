@@ -32,7 +32,7 @@ import {
   type PetPart,
   type PetParts,
 } from "./pet-paint";
-import { petParticleSpots, type PetView } from "./pet-art";
+import { petParticleSpots, petStandX, type PetView } from "./pet-art";
 import { PET_UNITS_PER_PX, PetGait, petFlies, trickLift } from "./pet-gait";
 import {
   drawPetGlow,
@@ -181,7 +181,8 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
     if (pose.tilt) c.rotate(pose.tilt);
     if (rig && anim) {
       c.scale(anim.face * pose.sx, pose.sy);
-      c.translate(-50, -92);
+      // Where it stands, not its box's middle, on its spot (petStandX).
+      c.translate(-50 - petStandX(skin, anim.view), -92);
       const m = anim.matrices(mats);
       // A Mythical's aura and head sprites round its parts (mythic-fx.ts).
       const a = anim;

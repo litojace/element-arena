@@ -29,7 +29,7 @@ import {
   type PetPart,
   type PetParts,
 } from "../pets/pet-paint";
-import { petShadowSpan } from "../pets/pet-art";
+import { petShadowSpan, petStandX } from "../pets/pet-art";
 import { mythicSprites, type MythicSprite } from "../pets/mythic-fx";
 import { drawWithMythic } from "../pets/mythic-fx-canvas";
 import {
@@ -228,8 +228,10 @@ export function createPetStageRig(env: StageEnv) {
     const ry = span ? span.ry : 4.5;
     g.fillStyle = `rgba(10,12,28,${0.28 * shade})`;
     g.beginPath();
+    // On the stage's ring: it stands on its own middle (petStandX), so its
+    // shadow is centred under it.
     g.ellipse(
-      50 + (span ? span.cx * anim!.face : 0),
+      50,
       span ? 92 + span.front - ry : 93,
       rx * shade,
       ry * shade,
@@ -241,7 +243,8 @@ export function createPetStageRig(env: StageEnv) {
     g.translate(50, 92 - lift);
     if (pose.tilt) g.rotate(pose.tilt);
     g.scale(anim!.face * pose.sx * q.sx, pose.sy * q.sy);
-    g.translate(-50, -92);
+    // Where it stands, not its box's middle, on the ring (petStandX).
+    g.translate(-50 - petStandX(skin!, anim!.view), -92);
     const m = anim!.matrices(mats);
     // A Mythical's aura and head sprites round its parts (mythic-fx.ts).
     mythicSprites(

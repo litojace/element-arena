@@ -1,7 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PET_SKINS } from "../../packages/shared/src/pets";
-import { PET_VIEWS } from "../../apps/client/src/pets/pet-art";
+import {
+  PET_VIEWS,
+  petShadowSpan,
+  petStandX,
+} from "../../apps/client/src/pets/pet-art";
 import { PET_FX_FRAME } from "../../apps/client/src/pets/pet-frame";
 import { PET_PART_PAD } from "../../apps/client/src/pets/pet-paint";
 import {
@@ -144,5 +148,35 @@ describe("a pet's room on its canvas", () => {
     // And a pet's parts are painted with room round them.
     const paint = read("apps/client/src/pets/pet-paint.ts");
     expect(paint).not.toMatch(/<rect width="100" height="100"\/>/);
+  });
+});
+
+describe("a pet standing on one spot", () => {
+  // Owner, 15 Dec: "là lỗi shop hay rùa vậy": a turned Shellkin stood off
+  // its stage's ring. Its art is drawn off its box's middle when turned (its
+  // shadow's middle 3 to 10 units aside); the stage and the Lobby stand it
+  // on that middle instead.
+  it("is drawn on its shadow's middle, in every view", () => {
+    for (const skin of PET_SKINS)
+      for (const view of PET_VIEWS) {
+        const span = petShadowSpan(skin, view);
+        // Its shadow's middle, moved by where it stands, is the spot.
+        expect(
+          50 + (span?.cx ?? 0) - petStandX(skin, view),
+          `${skin.id} ${view}`,
+        ).toBe(50);
+      }
+    // A turned Shellkin's is off its box's middle (the cause).
+    const shell = PET_SKINS.find((s) => s.species === "shellkin")!;
+    expect(petStandX(shell, "side")).toBeGreaterThan(5);
+  });
+
+  it("the stage and the Lobby stand it there, its stage shadow under it", () => {
+    const stage = read("apps/client/src/screens/pet-stage-rig.ts");
+    expect(stage).toMatch(/translate\(-50 - petStandX\(/);
+    expect(stage).not.toMatch(/50 \+ \(span \? span\.cx \* anim!\.face : 0\)/);
+    expect(read("apps/client/src/pets/lobby-pet-rig.ts")).toMatch(
+      /translate\(-50 - petStandX\(/,
+    );
   });
 });
