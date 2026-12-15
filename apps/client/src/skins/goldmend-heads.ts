@@ -50,6 +50,10 @@ const mid = (b: Rect): [number, number] => [
   (b.y0 + b.y1) / 2,
 ];
 
+/** A Goldmend head piece, marked so a test can find it (data-gm-piece). */
+const piece = (name: string, svg: string) =>
+  `<g data-gm-piece="${name}">${svg}</g>`;
+
 /**
  * Voltkit's goggles gone for Goldmend's own piece (owner, 15 Dec: every base
  * accessory replaced, not re-made): a gold circlet on the brow with a
@@ -62,20 +66,29 @@ const boltCirclet: HeadDesign = ({ k, light, hot }) => {
     h = 3.6;
   /** A lightning bolt standing on (x, by), `s` tall. */
   const bolt = (x: number, by: number, s: number) => {
-    const d = `M${r1(x - s * 0.16)} ${r1(by)}L${r1(x + s * 0.22)} ${r1(by - s * 0.5)}L${r1(x + s * 0.02)} ${r1(by - s * 0.5)}L${r1(x + s * 0.18)} ${r1(by - s)}L${r1(x - s * 0.24)} ${r1(by - s * 0.42)}L${r1(x - s * 0.04)} ${r1(by - s * 0.42)}Z`;
+    const d = `M${r1(x - s * 0.2)} ${r1(by)}L${r1(x + s * 0.22)} ${r1(by - s * 0.5)}L${r1(x + s * 0.02)} ${r1(by - s * 0.5)}L${r1(x + s * 0.18)} ${r1(by - s)}L${r1(x - s * 0.24)} ${r1(by - s * 0.42)}L${r1(x - s * 0.04)} ${r1(by - s * 0.42)}Z`;
     return (
-      k.path(d, GLAZE.white, k.ink, 0.9) +
-      k.lume("pulse", k.path(d, "none", light, 1.2), 2, light) +
-      k.circle(x, by + 1, 2, GLAZE.gilt, k.ink, 0.6) +
-      k.circle(x - 0.4, by + 0.6, 0.6, hot, "none", 0)
+      // A gold bezel round an ink outline, the element's light inside, a
+      // white-hot spine: it reads on a cream head (LEAD's review).
+      k.path(d, "none", GLAZE.giltDark, 4.2) +
+      k.path(d, "none", GLAZE.gilt, 3) +
+      k.path(d, light, k.ink, 1.2) +
+      k.lume("pulse", k.path(d, "none", light, 1.8), 2, light) +
+      k.line(
+        `M${r1(x - s * 0.02)} ${r1(by - s * 0.12)}L${r1(x + s * 0.1)} ${r1(by - s * 0.46)}M${r1(x + s * 0.04)} ${r1(by - s * 0.56)}L${r1(x + s * 0.12)} ${r1(by - s * 0.85)}`,
+        hot,
+        0.9,
+      ) +
+      k.circle(x, by + 1, 2.8, GLAZE.gilt, k.ink, 0.8) +
+      k.circle(x - 0.6, by + 0.4, 0.9, hot, "none", 0)
     );
   };
   const crest = k.back
     ? ""
     : k.side
-      ? bolt(...bandFront(k, y, h), 26)
-      : bolt(...onWrapBand(k, y, h, 0), 30);
-  return { flame: goldBand(k, y, h) + crest };
+      ? bolt(...bandFront(k, y, h), 34)
+      : bolt(...onWrapBand(k, y, h, 0), 40);
+  return { flame: piece("bolt-circlet", goldBand(k, y, h) + crest) };
 };
 
 /** Cindrake's three-tongue crest, re-made as three gold and porcelain flame-feathers, tips lit. */
@@ -318,31 +331,33 @@ const orbitSigil: HeadDesign = (h) => {
   const b = boxOf(h.own);
   if (!b) return halo(h);
   const [x, cy] = mid(b),
-    r = Math.min(7.5, (b.x1 - b.x0) / 2),
+    r = Math.min(10.5, (b.x1 - b.x0) * 0.7),
     y = cy - 2;
-  const rx = r * 2.1,
+  const rx = r * 2.2,
     ry = r * 0.7,
     tilt = -14;
   const arc = (far: boolean) =>
     `<path transform="rotate(${tilt} ${r1(x)} ${r1(y)})" d="M${r1(x - rx)} ${r1(y)}A${r1(rx)} ${r1(ry)} 0 0 ${far ? 1 : 0} ${r1(x + rx)} ${r1(y)}" fill="none" stroke-linecap="round"`;
   const ring = (far: boolean) =>
-    `${arc(far)} stroke="${k.ink}" stroke-width="2.6"/>${arc(far)} stroke="${GLAZE.gilt}" stroke-width="1.5"/>`;
+    `${arc(far)} stroke="${k.ink}" stroke-width="3.6"/>${arc(far)} stroke="${GLAZE.gilt}" stroke-width="2.2"/>${arc(far)} stroke="#ffffff" stroke-width=".6"/>`;
   const sparkX = x + rx * 0.92,
     sparkY = y - rx * 0.92 * Math.tan((-tilt * Math.PI) / 180);
   return {
-    flame:
+    flame: piece(
+      "orbit-sigil",
       ring(true) +
-      k.circle(x, y, r, GLAZE.white, k.ink, 0.9) +
-      k.lume("pulse", k.circle(x, y, r * 0.55, light, "none", 0), 2, light) +
-      k.circle(x - r * 0.35, y - r * 0.35, r * 0.22, "#ffffff", "none", 0) +
-      ring(false) +
-      k.lume(
-        "twinkle",
-        k.path(k.star(sparkX, sparkY, 3.2, 4, 0.35), light, "none", 0) +
-          k.circle(sparkX, sparkY, 0.9, hot, "none", 0),
-        6,
-        light,
-      ),
+        k.circle(x, y, r, GLAZE.white, k.ink, 0.9) +
+        k.lume("pulse", k.circle(x, y, r * 0.55, light, "none", 0), 2, light) +
+        k.circle(x - r * 0.35, y - r * 0.35, r * 0.22, "#ffffff", "none", 0) +
+        ring(false) +
+        k.lume(
+          "twinkle",
+          k.path(k.star(sparkX, sparkY, 3.2, 4, 0.35), light, "none", 0) +
+            k.circle(sparkX, sparkY, 0.9, hot, "none", 0),
+          6,
+          light,
+        ),
+    ),
   };
 };
 
@@ -395,12 +410,17 @@ const featherCirclet: HeadDesign = (h) => {
   const feather = (x: number, by: number, len: number, lean: number) =>
     `<g transform="rotate(${lean} ${r1(x)} ${r1(by)})">` +
     k.path(
-      `M${r1(x)} ${r1(by)}C${r1(x - 4.4)} ${r1(by - len * 0.4)} ${r1(x - 3.2)} ${r1(by - len * 0.85)} ${r1(x)} ${r1(by - len)}C${r1(x + 3.2)} ${r1(by - len * 0.85)} ${r1(x + 4.4)} ${r1(by - len * 0.4)} ${r1(x)} ${r1(by)}Z`,
+      `M${r1(x)} ${r1(by)}C${r1(x - 7)} ${r1(by - len * 0.4)} ${r1(x - 5)} ${r1(by - len * 0.85)} ${r1(x)} ${r1(by - len)}C${r1(x + 5)} ${r1(by - len * 0.85)} ${r1(x + 7)} ${r1(by - len * 0.4)} ${r1(x)} ${r1(by)}Z`,
       GLAZE.white,
       k.ink,
+      1.2,
+    ) +
+    k.line(`M${r1(x)} ${r1(by)}V${r1(by - len * 0.9)}`, GLAZE.gilt, 1.4) +
+    k.line(
+      `M${r1(x)} ${r1(by - len * 0.35)}l${r1(-len * 0.12)} ${r1(-len * 0.12)}M${r1(x)} ${r1(by - len * 0.35)}l${r1(len * 0.12)} ${r1(-len * 0.12)}M${r1(x)} ${r1(by - len * 0.6)}l${r1(-len * 0.1)} ${r1(-len * 0.1)}M${r1(x)} ${r1(by - len * 0.6)}l${r1(len * 0.1)} ${r1(-len * 0.1)}`,
+      GLAZE.gilt,
       0.8,
     ) +
-    k.line(`M${r1(x)} ${r1(by)}V${r1(by - len * 0.9)}`, GLAZE.gilt, 0.9) +
     `</g>`;
   let crest = "";
   if (!k.back) {
@@ -409,12 +429,12 @@ const featherCirclet: HeadDesign = (h) => {
     crest =
       spread
         .filter((u) => u !== 0)
-        .map((u) => feather(x + u * 5, by, 18, u * 28))
+        .map((u) => feather(x + u * 7, by, 26, u * 28))
         .join("") +
-      feather(x, by, 24, k.side * 10) +
-      gem(k, x, by - 1, 2.4, light, hot);
+      feather(x, by, 34, k.side * 10) +
+      gem(k, x, by - 2, 4, light, hot);
   }
-  return { flame: kept + goldBand(k, y, hh) + crest };
+  return { flame: kept + piece("feather-circlet", goldBand(k, y, hh) + crest) };
 };
 
 /**
