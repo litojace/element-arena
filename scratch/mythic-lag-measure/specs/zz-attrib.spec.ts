@@ -41,6 +41,7 @@ test("attribution", async ({ page, browser }) => {
     champion: document.querySelector("#lobby-fighter-art")?.getAttribute("data-preview-champion"),
     canvases: [...document.querySelectorAll("canvas")].filter((c) => (c as HTMLElement).offsetParent !== null).map((c) => `${c.id || c.className.split(" ")[0]}:${c.width}x${c.height}`),
   }));
+  (info as any).plaza = await page.evaluate(() => { const P = (window as any).__plaza?.P; return P ? { me: [Math.round(P.x), Math.round(P.y)], pet: P.pet ? [Math.round(P.pet.x), Math.round(P.pet.y)] : null, petBehind: P.pet ? P.pet.y < P.y : null } : null; });
   const bcdp = await browser.newBrowserCDPSession();
   const cpu = async () => {
     const { processInfo } = await bcdp.send("SystemInfo.getProcessInfo");
