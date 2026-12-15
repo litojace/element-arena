@@ -69,7 +69,6 @@ const CASES = [
   ...[
     "lumoth",
     "pyranda",
-    "astrabun",
     "wombolder",
     "shadopus",
     "mossloth",
@@ -91,19 +90,32 @@ const CASES = [
       ["voltkit", "bolt-circlet"],
       ["coilemur", "orbit-sigil"],
       ["halcyra", "feather-circlet"],
+      ["tidefin", "fount-circlet", ["down", "up"]],
     ] as const
-  ).map(([id, name]) => ({
+  ).map(([id, name, dirs]) => ({
     key: `${id} ${name}`,
     id,
     piece: `[data-gm-piece="${name}"]`,
     layers: ["flame"],
     clearOf: ["eyes"],
     uncovered: true,
-    dirs: ["down", "left", "right", "up"],
+    dirs: dirs ?? ["down", "left", "right", "up"],
   })),
-  // Rings that sit between tall ears or horn tufts keep clear of them from
+  // In profile Tidefin's near gill fronds grow from the side of its head
+  // over its circlet's band (profileFaceOrder), as hair over a headband:
+  // there the circlet only keeps clear of the eyes.
+  {
+    key: "tidefin fount-circlet profile",
+    id: "tidefin",
+    piece: '[data-gm-piece="fount-circlet"]',
+    layers: ["flame"],
+    clearOf: ["eyes"],
+    uncovered: false,
+    dirs: ["left", "right"],
+  },
+  // A ring that sits between horn tufts (Mystowl's) keeps clear of them from
   // the front and behind, so their ends never seem tucked under an ear.
-  ...["astrabun", "mystowl"].map((id) => ({
+  ...["mystowl"].map((id) => ({
     key: `${id} halo between the ears`,
     id,
     piece: "[data-halo]",
@@ -201,7 +213,7 @@ test("Goldmend pieces on and beside the head stay clear of it", async ({
       },
       { root: ROOT, cases: CASES, front: FRONT },
     );
-  expect(found.length).toBe(2 * (4 + 3 + 4 + 8 * 4 + 3 * 4 + 2 * 2));
+  expect(found.length).toBe(2 * (4 + 3 + 4 + 7 * 4 + 4 * 4 + 1 * 2));
   // Every case that fails, at once (a failing expect stops at the first).
   const bad = found.filter((f) => f.overlap > 4 || f.piece <= 200);
   if (bad.length) console.log(JSON.stringify(bad));

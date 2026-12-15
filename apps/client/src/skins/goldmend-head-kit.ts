@@ -118,15 +118,13 @@ export function feather(
 export function halo(
   { k, light, hot }: HeadCtx,
   gems?: (x: number, y: number) => string,
-  /** The ring's widest half-width, to sit between tall ears (Astrabun's). */
+  /** The ring's widest half-width, to sit between horn tufts (Mystowl's). */
   maxRx = 24,
-  /** How much higher than usual it floats, where tall ears open wider. */
-  lift = 0,
 ): Partial<HeadPieces> {
   const top = skullTop(k);
   const [a, b] = headSpan(k, top + 6);
   const cx = layerX(k, (a + b) / 2),
-    cy = top - 10 - lift,
+    cy = top - 10,
     rx = Math.min(maxRx, Math.max(Math.min(16, maxRx), (b - a) * 0.75)),
     ry = rx * 0.3;
   // One closed ellipse, never two arcs meeting at its ends (owner, 15 Dec:

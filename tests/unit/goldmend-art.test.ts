@@ -251,7 +251,6 @@ describe("Goldmend art", () => {
     const HALOS: CharacterId[] = [
       "lumoth",
       "pyranda",
-      "astrabun",
       "wombolder",
       "shadopus",
       // Its blossom crown lifts into a halo from Stage II.
@@ -333,6 +332,25 @@ describe("Goldmend art", () => {
 
     // Anatomy on the head-top stays (the audit: Lumoth's forelock, Astrabun's
     // moon mark, Wombolder's pebble).
+    // Astrabun's halo went for its own moon lit (owner, 15 Dec: "bỏ vòng
+    // hào quang nhỏ trên đầu astrabun đi, cho cái hình mặt trăng trên tráng
+    // nói phát sáng"): no halo in any view or stage, the moon glowing
+    // wherever it shows (not from behind).
+    it("lights Astrabun's moon in place of a halo", () => {
+      for (const dir of VIEWS)
+        for (const stage of [1, 2, 3]) {
+          const { layers } = creatureLayers("astrabun", dir, "normal", {
+            skin: "astrabun-goldmend",
+            stage,
+          });
+          const all = Object.values(layers).join("");
+          const at = `astrabun ${dir} ${stage}`;
+          expect(all, at).not.toContain("data-halo");
+          if (dir !== "up")
+            expect(layers.flame, at).toContain('data-gm-piece="moon-glow"');
+        }
+    });
+
     it.each(["lumoth", "astrabun", "wombolder"] as CharacterId[])(
       "keeps %s's own head-top piece",
       (id) => {
