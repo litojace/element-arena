@@ -145,6 +145,7 @@ export function crowd(fr: Frame, spill: string) {
         },
         look: skin,
         tweak: noGroundShadow,
+        whole: true,
         // The stage's spill on heads and shoulders.
         edge: "rim",
         light: mix(spill, 70, INK),

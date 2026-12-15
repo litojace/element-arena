@@ -4,8 +4,8 @@
  * an arm flung up; Tidefin and Voltkit sing into the microphones in their
  * hands. A rockstar Quillpup has walked into the front of the big beam for
  * a set of its own, the speakers still run off Voltkit's tail, Lumoth (a
- * moth) can't keep away from the lamp, and the pit is full of backs and
- * glow sticks.
+ * moth) is dizzy with all the lights, and the pit is full of backs and
+ * neon sticks.
  *
  * Light: three lamps hang above and in front of the three singers. Each
  * figure on the stage throws one shadow per lamp, back across the floor and
@@ -211,9 +211,9 @@ export function spotlight(f: Format) {
       5,
       truss(drape * 0.7, W - drape * 0.7, lampY - S * 0.2, S * 0.07) +
         mirrorBall(cx - S * 0.62, S * 0.36, S * 0.1, S * 0.2) +
-        lamp(left.x, lampY, S * 0.125, el("tidefin")) +
-        lamp(right.x, lampY, S * 0.125, el("voltkit")) +
-        lamp(cx, lampY + S * 0.04, S * 0.165, mix(PAPER, 60, hero)) +
+        lamp(left.x, lampY, S * 0.115, el("tidefin")) +
+        lamp(right.x, lampY, S * 0.115, el("voltkit")) +
+        lamp(cx, lampY + S * 0.03, S * 0.145, mix(PAPER, 60, hero)) +
         confetti(W, lampY, lampY + S * 0.7, S * 0.04, PARTY) +
         curtain(W, "left", drape, lip - S * 0.06) +
         curtain(W, "right", drape, lip - S * 0.06) +
@@ -223,7 +223,12 @@ export function spotlight(f: Format) {
 
   /** A champion on the stage with its shadows. */
   const onStage = (id: CharacterId, o: Fig, z: number) => {
-    const look: Fig = { ...o, tweak: o.tweak ?? noGroundShadow, shadow: false };
+    const look: Fig = {
+      ...o,
+      tweak: o.tweak ?? noGroundShadow,
+      whole: true,
+      shadow: false,
+    };
     const feet = { x: o.x, y: o.y - o.h * 0.05 };
     parts.push(
       castShadows(
@@ -448,13 +453,14 @@ export function spotlight(f: Format) {
     ),
     pet("pet-quillpup-rockstar", { ...thief, h: thiefH, z: 10 }),
   );
-  // Lumoth, a moth, at the lamp: in the air, so it throws no shadow.
+  // Lumoth, a moth, drawn to the lights: out to the side, clear of the
+  // lamps, and in the air, so it throws no shadow.
   parts.push(
     fig("lumoth", {
-      ...at(fr, 0.24, 1.14),
-      h: S * 0.42,
+      ...at(fr, actX + 0.52, 1.02),
+      h: S * 0.4,
       mood: "dizzy",
-      rot: 16,
+      rot: -14,
       tweak: noGroundShadow,
       edge: "rim",
       light: mix(PAPER, 60, hero),

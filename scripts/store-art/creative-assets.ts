@@ -4,7 +4,7 @@
  * from the game's own art (champions from creatureSvg, Poster's tokens), in
  * vectors, so it is sharp at 5K.
  *
- *   npx tsx scripts/store-art/creative-assets.ts            # v7: header and search
+ *   npx tsx scripts/store-art/creative-assets.ts            # v8: header and search
  *   npx tsx scripts/store-art/creative-assets.ts header     # one
  *   GUIDES=1 ...  draws Apple's art safe area over each, to check
  *
@@ -406,10 +406,11 @@ async function main() {
   const browser = await chromium.launch({
     executablePath: process.env.PW_CHROMIUM || undefined,
   });
-  // The default is v7, the sticker squad (owner's pick, 9 Dec); ART=v3,v4
+  // The default is v8, the open-mic night (owner's pick, 15 Dec); ART=v7 the
+  // sticker squad, the pick before it; ART=v3,v4
   // draws the earlier court options (v2 to v5; v3 to v5 header and search
-  // only); ART=v8 the open-mic night (scripts/store-art/v8/).
-  const arts = v1 ? ["v1"] : (process.env.ART ?? "v7").split(",");
+  // only).
+  const arts = v1 ? ["v1"] : (process.env.ART ?? "v8").split(",");
   for (const a of arts) {
     const v7 = a === "v7";
     const v8 = isV8(a);
