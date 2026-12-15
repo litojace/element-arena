@@ -1,21 +1,32 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openLobby } from "./helpers";
 import { GOLDMEND_LOOK } from "../../apps/client/src/skins/goldmend-look";
+import { RIG_TIER } from "../../apps/client/src/animation/rig-depth";
 
 // A pet is never covered by its fighter's halo (owner, 15 Dec: "nhớ là vòng
-// nằm sau pet nha"). In the Lobby the pet's canvas is drawn over the
-// fighter's (themes/poster/lobby-pet.css), so every halo and glow the
-// fighter's skin draws stays behind it; and it stands clear of the
-// fighter's body, so lifting it over the fighter never covers the fighter.
-// Every Goldmend, the halo at Stage III; the body at Stage II, which has no
-// back halo, so what the pet must keep off is the fighter itself.
+// nằm sau pet nha"). In the Lobby the pet's canvas lies under the
+// fighter's (it stands behind the fighter's edge), and the halo and glow
+// behind the fighter are cut out wherever the pet is (preview-cutout.ts).
+// So, with the fighter's own body and front layers hidden, nothing the
+// fighter's canvas still draws (its halo, glow, aura, floor) may lie over
+// the pet's solid pixels: at rest and through the moves the Lobby plays.
 const CHAMPS = Object.keys(GOLDMEND_LOOK);
+/** The preview's layers behind the rig end below this depth (rig at 2). */
+const BEHIND = 2 + RIG_TIER.under / 2;
 const PET = "sproutling";
+/** Some of the Lobby's tap moves (lobby-quips.ts QUIP_MOVE_MS). */
+const MOVES: [string, number][] = [
+  ["idle", 900],
+  ["wave", 900],
+  ["victory", 900],
+  ["jump", 500],
+  ["skill3", 700],
+];
 
-/** The account wears `champ`'s Goldmend at `stage`, its pet taken along. */
-async function wear(page: Page, champ: string, stage: number) {
+/** The account wears `champ`'s Goldmend at Stage III, its pet taken along. */
+async function wear(page: Page, champ: string) {
   await page.addInitScript(
-    ({ champ, stage, pet }) => {
+    ({ champ, pet }) => {
       const w = window as any;
       const skin = `${champ}-goldmend`;
       w.__savedFighter = champ;
@@ -36,10 +47,10 @@ async function wear(page: Page, champ: string, stage: number) {
           const j = await res.clone().json();
           if (url.pathname === "/api/economy") {
             j.owned = [...(j.owned ?? []), skin];
-            j.looks = { ...(j.looks ?? {}), [champ]: { skin, stage } };
+            j.looks = { ...(j.looks ?? {}), [champ]: { skin, stage: 3 } };
             j.awakening = {
               ...(j.awakening ?? {}),
-              [skin]: { wins: 999, peril3: true, stage },
+              [skin]: { wins: 999, peril3: true, stage: 3 },
             };
           } else {
             j.pets[pet] = { adopted: true, trialUsed: true, powerUntil: null };
@@ -54,75 +65,94 @@ async function wear(page: Page, champ: string, stage: number) {
         set: (f) => (cur = wrap(f)),
       });
     },
-    { champ, stage, pet: PET },
+    { champ, pet: PET },
   );
 }
 
 /**
- * The pet's inked pixels (a > 140, page px, every other pixel) and, at each,
- * whether the pet's canvas is the topmost canvas there and whether the
- * fighter's canvas has a solid pixel (a > 200) under it.
+ * Through the moves: the most pixels of the fighter's canvas (only its
+ * layers behind the fighter left) with alpha over 12 that lie on the pet's
+ * solid pixels (a ≥ 250), the move that did it, and the fewest solid pixels.
  */
-const petOverFighter = (page: Page) =>
-  page.evaluate(() => {
-    const read = (c: HTMLCanvasElement) => {
-      const copy = document.createElement("canvas");
-      copy.width = c.width;
-      copy.height = c.height;
-      const g = copy.getContext("2d", { willReadFrequently: true })!;
-      g.drawImage(c, 0, 0);
-      return g.getImageData(0, 0, c.width, c.height).data;
-    };
-    const pet = document.querySelector<HTMLCanvasElement>(
-      "#lobby-fighter > .lobby-pet",
-    )!;
-    const fighter = document.querySelector<HTMLCanvasElement>(
-      "#lobby-fighter-art > canvas",
-    )!;
-    const pd = read(pet),
-      fd = read(fighter);
-    // Hit testing skips what takes no pointer: let both take it to ask
-    // which is on top, then put them back.
-    const was = [pet.style.pointerEvents, fighter.style.pointerEvents];
-    pet.style.pointerEvents = fighter.style.pointerEvents = "auto";
-    const pr = pet.getBoundingClientRect(),
-      fr = fighter.getBoundingClientRect();
-    const pk = pr.width / pet.width,
-      fk = fighter.width / fr.width;
-    let ink = 0,
-      covered = 0,
-      onBody = 0;
-    for (let y = 0; y < pet.height; y += 2)
-      for (let x = 0; x < pet.width; x += 2) {
-        if (pd[(y * pet.width + x) * 4 + 3] <= 140) continue;
-        ink++;
-        const px = pr.left + (x + 0.5) * pk,
-          py = pr.top + (y + 0.5) * pk;
-        const top = document
-          .elementsFromPoint(px, py)
-          .find((e) => e instanceof HTMLCanvasElement);
-        if (top !== pet) covered++;
-        const fx = Math.floor((px - fr.left) * fk),
-          fy = Math.floor((py - fr.top) * fk);
-        if (fx < 0 || fy < 0 || fx >= fighter.width || fy >= fighter.height)
-          continue;
-        if (fd[(fy * fighter.width + fx) * 4 + 3] > 200) onBody++;
+/**
+ * More than this alpha (of 255) behind the fighter, over the pet, covers it.
+ * Fainter is a trace of the halo's soft light (drawn at 16%) where the pet
+ * hovered to since the fighter's last frame: 6 to 9% seen, invisible on it.
+ */
+const FAINT = 40;
+const haloOverPet = (page: Page, moves: [string, number][]) =>
+  page.evaluate(
+    async ({ moves, behind, FAINT }) => {
+      const host = [
+        ...document.querySelectorAll<HTMLElement>("#lobby-fighter *"),
+      ].find((e) => (e as any).__rig) as any;
+      const scene = host.__rig.root.scene;
+      // Only what is drawn behind the fighter stays (its halo, glow, aura
+      // and floor, all under the cut-out's depth): the camera skips the rest,
+      // the fighter's parts and the pieces it adds as it moves.
+      const hideFront = () => {
+        for (const o of scene.children.list)
+          if (
+            o.depth > behind &&
+            !String(o.texture?.key ?? "").startsWith("preview-cutout")
+          )
+            scene.cameras.main.ignore(o);
+      };
+      const preview = (window as any).__lobbyPreview;
+      const pet = document.querySelector<HTMLCanvasElement>(
+        "#lobby-fighter > .lobby-pet",
+      )!;
+      const fighter = document.querySelector<HTMLCanvasElement>(
+        "#lobby-fighter-art > canvas",
+      )!;
+      const read = (c: HTMLCanvasElement) => {
+        const copy = document.createElement("canvas");
+        copy.width = c.width;
+        copy.height = c.height;
+        const g = copy.getContext("2d", { willReadFrequently: true })!;
+        g.drawImage(c, 0, 0);
+        return g.getImageData(0, 0, c.width, c.height).data;
+      };
+      const sample = () => {
+        const pd = read(pet),
+          fd = read(fighter);
+        const pr = pet.getBoundingClientRect(),
+          fr = fighter.getBoundingClientRect();
+        const pk = pr.width / pet.width,
+          fk = fighter.width / fr.width;
+        let solid = 0,
+          over = 0;
+        for (let y = 0; y < pet.height; y += 2)
+          for (let x = 0; x < pet.width; x += 2) {
+            if (pd[(y * pet.width + x) * 4 + 3] < 250) continue;
+            solid++;
+            const fx = Math.floor((pr.left + (x + 0.5) * pk - fr.left) * fk),
+              fy = Math.floor((pr.top + (y + 0.5) * pk - fr.top) * fk);
+            if (fx < 0 || fy < 0 || fx >= fighter.width || fy >= fighter.height)
+              continue;
+            if (fd[(fy * fighter.width + fx) * 4 + 3] > FAINT) over++;
+          }
+        return { solid, over };
+      };
+      const worst = { solid: 1e9, over: 0, move: "" };
+      for (const [move, ms] of moves) {
+        if (move !== "idle") preview.play(move, ms);
+        const t0 = performance.now();
+        while (performance.now() - t0 < ms) {
+          // Twice: a piece added in one frame is skipped from the next.
+          for (let i = 0; i < 2; i++) {
+            hideFront();
+            await new Promise((r) => requestAnimationFrame(() => r(0)));
+          }
+          const s = sample();
+          worst.solid = Math.min(worst.solid, s.solid);
+          if (s.over > worst.over) Object.assign(worst, { over: s.over, move });
+        }
       }
-    [pet.style.pointerEvents, fighter.style.pointerEvents] = was;
-    return { ink, covered, onBody };
-  });
-
-async function lobbyWith(page: Page, champ: string, stage: number) {
-  await wear(page, champ, stage);
-  await openLobby(page);
-  await expect(page.locator("#lobby-fighter-art")).toHaveClass(/is-ready/, {
-    timeout: 30_000,
-  });
-  await expect(page.locator(".lobby-pet")).toHaveClass(/is-rigged/, {
-    timeout: 20_000,
-  });
-  await page.waitForTimeout(800);
-}
+      return worst;
+    },
+    { moves, behind: BEHIND, FAINT },
+  );
 
 test.use({
   viewport: { width: 844, height: 390 },
@@ -131,37 +161,73 @@ test.use({
 });
 
 for (const champ of CHAMPS)
-  test(`no halo covers the pet beside ${champ}'s Goldmend, and the pet keeps off it`, async ({
-    browser,
+  test(`no halo or glow covers the pet beside ${champ}'s Goldmend`, async ({
+    page,
   }) => {
-    test.setTimeout(150_000);
-    for (const stage of [3, 2]) {
-      const context = await browser.newContext({
-        viewport: { width: 844, height: 390 },
-        isMobile: true,
-        hasTouch: true,
-      });
-      try {
-        const page = await context.newPage();
-        await lobbyWith(page, champ, stage);
-        // A few moments of the idle: the pet hops and the halo turns.
-        for (let i = 0; i < 4; i++) {
-          const r = await petOverFighter(page);
-          expect(r.ink, "the pet is drawn").toBeGreaterThan(200);
-          expect(
-            r.covered,
-            `stage ${stage}: halo or fighter over the pet`,
-          ).toBe(0);
-          // At most a touching edge: as it hovers, its leaves meet
-          // Lumoth's wing tip and Tidefin's frond tip (5 of ~490 pixels).
-          if (stage === 2)
-            expect(r.onBody, "the pet over the fighter's body").toBeLessThan(
-              r.ink * 0.02,
-            );
-          await page.waitForTimeout(700);
-        }
-      } finally {
-        await context.close();
-      }
-    }
+    test.setTimeout(120_000);
+    await wear(page, champ);
+    await openLobby(page);
+    await expect(page.locator("#lobby-fighter-art")).toHaveClass(/is-ready/, {
+      timeout: 30_000,
+    });
+    await expect(page.locator(".lobby-pet")).toHaveClass(/is-rigged/, {
+      timeout: 20_000,
+    });
+    await page.waitForTimeout(800);
+    // The cut-out: the pet's picture, erasing, between what is drawn behind
+    // the fighter and the fighter, over the pet's whole box.
+    const cut = await page.evaluate((behind) => {
+      const host = [
+        ...document.querySelectorAll<HTMLElement>("#lobby-fighter *"),
+      ].find((e) => (e as any).__rig) as any;
+      const rig = host.__rig;
+      const scene = rig.root.scene;
+      const parts = scene.children.list.filter((o: any) =>
+        String(o.texture?.key ?? "").startsWith("preview-cutout"),
+      );
+      const pet = document
+        .querySelector("#lobby-fighter > .lobby-pet")!
+        .getBoundingClientRect();
+      const canvas = scene.game.canvas as HTMLCanvasElement;
+      const c = canvas.getBoundingClientRect(),
+        k = canvas.width / c.width,
+        cam = scene.cameras.main;
+      // Where the pet's box lies in the world, and the cut-outs' union.
+      const a = cam.getWorldPoint(
+          (pet.left - c.left) * k,
+          (pet.top - c.top) * k,
+        ),
+        b = cam.getWorldPoint(
+          (pet.right - c.left) * k,
+          (pet.bottom - c.top) * k,
+        );
+      const x0 = Math.min(...parts.map((o: any) => o.x)),
+        y0 = Math.min(...parts.map((o: any) => o.y)),
+        x1 = Math.max(...parts.map((o: any) => o.x + o.displayWidth)),
+        y1 = Math.max(...parts.map((o: any) => o.y + o.displayHeight));
+      return {
+        count: parts.length,
+        // Phaser.BlendModes.ERASE (phaser/src/renderer/BlendModes.js).
+        erase: parts.every((o: any) => o.blendMode === 17),
+        depthOk: parts.every(
+          (o: any) => o.depth <= behind && o.depth > rig.under.depth,
+        ),
+        covers:
+          x0 <= a.x + 0.5 &&
+          y0 <= a.y + 0.5 &&
+          x1 >= b.x - 0.5 &&
+          y1 >= b.y - 0.5,
+      };
+    }, BEHIND);
+    expect(cut.count, "the pet is cut out").toBeGreaterThan(0);
+    expect(cut.erase, "the cut-out erases").toBe(true);
+    expect(cut.depthOk, "between the layers behind and the fighter").toBe(true);
+    expect(cut.covers, "over the pet's whole box").toBe(true);
+    // And on screen: at most a stray trace where the pet hovered on since
+    // the fighter's last frame (1% of its solid pixels).
+    const r = await haloOverPet(page, MOVES);
+    expect(r.solid, "the pet is drawn").toBeGreaterThan(100);
+    expect(r.over, `halo or glow over the pet (${r.move})`).toBeLessThanOrEqual(
+      r.solid * 0.01,
+    );
   });

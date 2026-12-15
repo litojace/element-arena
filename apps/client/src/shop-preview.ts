@@ -8,6 +8,8 @@ import {
   LOOK_ITEM_BY_ID,
 } from "../../../packages/shared/src/shop";
 import { rigAssets, skinSuffix, type RigAsset } from "./animation/assets";
+import { PreviewCutout } from "./preview-cutout";
+import { RIG_TIER } from "./animation/rig-depth";
 import { FighterRig } from "./animation/rig";
 import { loadRigTextures, setRigTextureScale } from "./animation/rig-textures";
 import { SKINS } from "./animation/cosmetics";
@@ -63,6 +65,12 @@ export interface ShopPreviewHandle {
   /** Plays one move now (a Lobby tap); false while the rig is not ready. */
   play(state: AnimationState, ms: number): boolean;
   /**
+   * Cut this canvas's picture out of what is drawn behind the fighter (the
+   * Lobby's pet, under the fighter's canvas: preview-cutout.ts), so no halo
+   * or glow covers it. Null: nothing.
+   */
+  cutOut(el: HTMLCanvasElement | null): void;
+  /**
    * Make these looks' textures ahead, in quiet moments, one look at a time
    * (the Lobby's neighbours on its arrows): showing one later takes no
    * building, and the last frame stays up until it is posed. Replaces the
@@ -110,6 +118,16 @@ const framingFor = (
       : SHOP_PREVIEW;
 
 /** Shared idle rig for Shop and Home. Keep decoded textures when browsing. */
+/**
+ * Dev builds: the live rig on its stage element (`__rig`), for the visual
+ * tests that look at the fighter without its effect layers
+ * (lobby-pet-layer.spec.ts).
+ */
+function exposeRig(host: HTMLElement, rig: FighterRig) {
+  if (import.meta.env.DEV)
+    (host as HTMLElement & { __rig?: FighterRig }).__rig = rig;
+}
+
 /** The most canvas pixels a preview draws: 1600 × 2500, a big 2× stage. */
 const PIXEL_BUDGET = 4_000_000;
 
@@ -124,6 +142,21 @@ export function mountShopPreview(
   let suspended = false;
   let panel: HTMLElement;
   let host: HTMLElement;
+  /** What is cut out of the layers behind the fighter (the Lobby's pet). */
+  let cutoutEl: HTMLCanvasElement | null = null;
+  let cutout: PreviewCutout | undefined;
+  /** Made once there is something to cut out (only the Lobby has a pet). */
+  const syncCutout = () => {
+    if (!cutout && scene && cutoutEl)
+      // Between the layers behind the rig (its depth 2 + RIG_TIER.under)
+      // and the rig itself.
+      cutout = new PreviewCutout(
+        scene,
+        2 + RIG_TIER.under / 2,
+        Phaser.BlendModes.ERASE,
+      );
+    cutout?.set(cutoutEl);
+  };
   let champion: CharacterId;
   /** How far the fighter is raised onto its stage's floor line (art
    * units): the Lobby's shadows, or the stage light's rings elsewhere
@@ -297,6 +330,7 @@ export function mountShopPreview(
         ?.setAttribute("viewBox", liftedViewBox(frame, raise()));
     }
     scene.paintFloor();
+    cutout?.measure();
     dirty = true;
     syncLoop();
   };
@@ -381,6 +415,7 @@ export function mountShopPreview(
     if (rig && scene) {
       rig.destroy();
       rig = new FighterRig(scene, champion, layers);
+      exposeRig(host, rig);
     }
     syncLoop();
   };
@@ -670,6 +705,7 @@ export function mountShopPreview(
       if (disposed) return;
       scene = this;
       this.floor = this.add.graphics().setDepth(0);
+      syncCutout();
       this.aura = this.add
         .graphics()
         .setDepth(1)
@@ -724,6 +760,7 @@ export function mountShopPreview(
         this.trimCache();
         this.paintFloor();
         rig = new FighterRig(this, champion, layers);
+        exposeRig(host, rig);
         ready = true;
         dirty = true;
         syncLoop();
@@ -884,6 +921,7 @@ export function mountShopPreview(
       this.cameras.main
         .setZoom(view.zoom * resolution)
         .centerOn(framing.x, view.centerY);
+      cutout?.sync();
       this.aura.clear();
       this.auraFront.clear();
       const auraId = look.aura;
@@ -1020,6 +1058,8 @@ export function mountShopPreview(
       motion.removeEventListener("change", onMotion);
       portraitCover.removeEventListener("change", syncLoop);
       stopVisibility();
+      cutout?.destroy();
+      cutout = undefined;
       game?.destroy(true);
       // Phaser completes destruction on its next tick, including when asleep.
       if (game?.isRunning && !game.loop.running) game.loop.wake();
@@ -1081,6 +1121,12 @@ export function mountShopPreview(
         cancelPrepare();
         host.dataset.prepared = "0";
         if (ready && drawn) schedulePrepare();
+      },
+      cutOut(el: HTMLCanvasElement | null) {
+        cutoutEl = el;
+        syncCutout();
+        dirty = true;
+        syncLoop();
       },
       play(state: AnimationState, ms: number) {
         // Reduced motion: a still fighter (the clock does not run).

@@ -654,6 +654,13 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     layer.querySelector<T>(`#${id}`)!;
   // The pet you take along, beside your fighter (pets/lobby-pet.ts).
   const pet = mountLobbyPet($("lobby-fighter"));
+  // Its picture is cut out of the halo and glow behind your fighter, so
+  // they never cover it (preview-cutout.ts; owner, 15 Dec: "nhớ là vòng
+  // nằm sau pet nha"). The pet's canvas comes and goes with the pet.
+  const petCanvas = () =>
+    $("lobby-fighter").querySelector<HTMLCanvasElement>(":scope > .lobby-pet");
+  const petWatch = new MutationObserver(() => rig?.cutOut(petCanvas()));
+  petWatch.observe($("lobby-fighter"), { childList: true });
   // Golden Hour (golden-hour.ts): a sticker on PLAY from a few hours before
   // it starts to its end, with the time left. Text only, a few times a
   // minute.
@@ -1235,6 +1242,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       const kept = parked;
       parked = undefined;
       rig = kept.rig;
+      rig.cutOut(petCanvas());
       stillWhy = "";
       rig.update($("lobby-fighter"), "lobby", kept.key === artKey);
       rig.suspend(layer.classList.contains("is-covered"));
@@ -1250,6 +1258,11 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         rigLoading = false;
         if (closed || rig || lowGraphics()) return arrived();
         rig = mountShopPreview($("lobby-fighter"), "lobby");
+        rig.cutOut(petCanvas());
+        // Dev builds: the visual tests play its moves (lobby-pet-layer.spec.ts).
+        if (import.meta.env.DEV)
+          (window as unknown as { __lobbyPreview?: unknown }).__lobbyPreview =
+            rig;
         rig.suspend(layer.classList.contains("is-covered"));
         rig.prepare(neighbours);
       })
@@ -1734,6 +1747,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       } else rig?.();
       rig = undefined;
       pet.destroy();
+      petWatch.disconnect();
       for (const seatPet of seatPets.splice(0)) seatPet?.destroy();
       for (const seat of seatRigs.splice(0)) seat?.();
       clearTimeout(bubbleTimer);
