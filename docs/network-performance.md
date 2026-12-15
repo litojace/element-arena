@@ -1932,11 +1932,19 @@ still parts are painted once too (`skins/ring-bake.ts`).
 **The picture.** A part painted once is a bitmap placed with smoothing; a
 live SVG image was rendered again at each frame's exact place and turn. The
 texture is already made at the size it is drawn (within 5%), so the two
-differ only on outlines: of one frozen frame's fighter pixels, 6 to 8%
-differ by more than 8 of 255, about 1.3% by more than 32 and under 0.1% by
-more than 64 (Goldmend III, a Void Knight III and a plain champion, at
-844×390 3× and at 1440×900). Strips of the same frame drawn both ways, with
-the difference and a 3× zoom: `docs/perf/stage-rig-painted/`.
+differ only on outlines. Of one frozen frame's fighter pixels (Voltkit, at
+844×390 3× and at 1440×900, measured on main at 0d0176e with this change):
+
+| Differ by more than | Goldmend III | Void Knight III (3× only) | Its own look |
+| ------------------- | ------------ | ------------------------- | ------------ |
+| 8 of 255            | 6.9 to 8.3%  | 5.9 to 6.2%               | 9.6 to 11.1% |
+| 32                  | 1.0 to 1.4%  | 0.8 to 0.9%               | 1.8 to 2.1%  |
+| 64                  | 0.04 to 0.1% | 0.02 to 0.03%             | 0.1 to 0.16% |
+
+A champion's own look has the largest share because it has the fewest
+pixels: no robe, wings or light round its outlines. Strips of the same
+frame drawn both ways, with the difference and a 3× zoom:
+`docs/perf/stage-rig-painted/`.
 
 Tests: `tests/visual/stage-rig-pixels.spec.ts` counts what each frame draws
 onto the Lobby's canvas (no SVG image, for a Goldmend III, a Void Knight III
