@@ -79,6 +79,13 @@ test("mythic rig views", async ({ browser }) => {
       for (const cb of q) cb(t);
     };
   });
+  // HALO_STYLE=neon|neon-soft draws the Goldmend halo's outer band as a
+  // neon tube (goldmend-fx.ts HaloStyle, proposal).
+  if (process.env.HALO_STYLE)
+    await page.addInitScript(
+      (style) => ((window as any).__haloStyle = style),
+      process.env.HALO_STYLE,
+    );
   await page.goto("/");
   mkdirSync(OUT, { recursive: true });
   for (const skin of SKINS) {

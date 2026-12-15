@@ -136,6 +136,19 @@ export function haloNear(view: HaloView, ang: number): boolean {
 export const HALO_SCALE = 0.8;
 
 /**
+ * How the halo's outer band is drawn. PROPOSAL (owner, 15 Dec: "nếu vòng
+ * hào quang bên ngoài cùng làm kiểu sáng neon thì sao (ko có viền vàng
+ * đậm)"): "gold" is the gilded band as approved; "neon" a tube of the
+ * element's light, no dark-gold edge, its fleurons gold; "neon-soft" the
+ * same with the fleurons and inner band edged in soft gold. Review only:
+ * the views script sets `__haloStyle`; once the owner picks, the choice
+ * becomes the drawing and this switch goes.
+ */
+export type HaloStyle = "gold" | "neon" | "neon-soft";
+const haloStyle = (): HaloStyle =>
+  (globalThis as { __haloStyle?: HaloStyle }).__haloStyle ?? "gold";
+
+/**
  * The halo behind the back (Stage III; the owner's "vầng hào quang xoay sau
  * lưng"): a gilded band with six filigree fleurons and their element gems
  * turning round the outside, a clean inner band with small gold diamonds
@@ -246,10 +259,24 @@ function backHalo(
   ctx.under
     .fillStyle(color, 0.16 * a)
     .fillEllipse(cx, cy, r * 2.3 * kx, r * 2.3);
-  // The outer gilded band: a dark bevel, the gold, a bright edge.
-  strokeRing(r, 5.6 * sc, GILT_DARK, a);
-  strokeRing(r, 3.6 * sc, GILT, a);
-  strokeRing(r - 1.2 * sc, 1.1 * sc, WHITE, 0.9 * a);
+  const style = haloStyle();
+  // The fleurons' and inner band's edge: dark gold, or soft gold (neon-soft).
+  const edge = style === "neon-soft" ? GILT : GILT_DARK;
+  if (style === "gold") {
+    // The outer gilded band: a dark bevel, the gold, a bright edge.
+    strokeRing(r, 5.6 * sc, GILT_DARK, a);
+    strokeRing(r, 3.6 * sc, GILT, a);
+    strokeRing(r - 1.2 * sc, 1.1 * sc, WHITE, 0.9 * a);
+  } else {
+    // A neon tube: soft light fading out in widening strokes (no filter, no
+    // extra pass: the rig's Graphics), the element's light, a white-hot core.
+    strokeRing(r, 12 * sc, color, 0.08 * a);
+    strokeRing(r, 8 * sc, color, 0.14 * a);
+    strokeRing(r, 5.2 * sc, color, 0.32 * a);
+    strokeRing(r, 3 * sc, color, 0.95 * a);
+    strokeRing(r, 1.3 * sc, hot, a);
+    strokeRing(r, 0.6 * sc, WHITE, 0.9 * a);
+  }
   // Goldwork: six large fleurons round the outside, turning slowly, each a
   // tall petal between two small ones, with a bright spine and an element
   // gem cut as a diamond at its root (lead's review, 12 Dec: round beads
@@ -258,7 +285,7 @@ function backHalo(
     const layer = layerAt(ang);
     layer.fillStyle(GILT, a);
     for (const k of fleuron(ang)) layer.fillPoints(k, true);
-    layer.lineStyle(1.3 * sc, GILT_DARK, a).strokePoints(lobe(ang), true);
+    layer.lineStyle(1.3 * sc, edge, a).strokePoints(lobe(ang), true);
     const p0 = at(ang, r + 1.5 * sc),
       p1 = at(ang, r + 11 * sc);
     layer
@@ -268,7 +295,7 @@ function backHalo(
   }
   // A clean inner band, six small gold diamonds on it turning the other way.
   const rm = r * 0.76;
-  strokeRing(rm, 2.6 * sc, GILT_DARK, 0.9 * a);
+  strokeRing(rm, 2.6 * sc, edge, 0.9 * a);
   strokeRing(rm, 1.4 * sc, GILT, 0.95 * a);
   for (let i = 0; i < 6; i++) {
     const ang = -t * 0.4 + ((i + 0.5) / 6) * Math.PI * 2;
