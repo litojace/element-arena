@@ -1,4 +1,4 @@
-import measured from "./rig-bounds.json";
+import { RIG_BOUNDS } from "./rig-bounds.data";
 import type { Facing } from "./controller";
 import type { Part } from "./assets";
 
@@ -7,13 +7,20 @@ import type { Part } from "./assets";
  * 15 Dec: "tại sao lại có những cái limit khung hình như vày vậy. bỏ đi").
  * scripts/rig-bounds draws every part of every champion, look, view and
  * expression, light layers included, and saves where its pixels reach, with
- * a margin (rig-bounds.json; docs/rig-bounds.md). No box is set by hand:
+ * a margin (rig-bounds.data.ts; docs/rig-bounds.md). No box is set by hand:
  * a new or changed drawing is measured again, and
  * tests/unit/rig-bounds-fresh.test.ts fails until it is.
  */
 export type Box = readonly [x: number, y: number, w: number, h: number];
 type Looks = Record<string, Record<string, Record<string, Box | null>>>;
-const looks = measured.looks as unknown as Looks;
+/** The measured boxes' file (rig-bounds.data.ts, written by the script). */
+export interface RigBoundsData {
+  margin: number;
+  alpha: number;
+  /** Look key → view → part → [x, y, w, h], or null for nothing drawn. */
+  looks: Looks;
+}
+const looks = RIG_BOUNDS.looks;
 
 /**
  * The measured box of a look's part in a view (art units), null when the

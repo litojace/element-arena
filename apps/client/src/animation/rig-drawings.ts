@@ -6,7 +6,7 @@ import { lumeDrawings, partsFor, skinSuffix, type Part } from "./assets";
 
 /**
  * Everything a rig texture is made from, drawn: the input to the measured
- * crop boxes (rig-bounds.json, scripts/rig-bounds) and to the check that
+ * crop boxes (rig-bounds.data.ts, scripts/rig-bounds) and to the check that
  * they are current (tests/unit/rig-bounds-fresh.test.ts). Not loaded by the
  * game.
  */

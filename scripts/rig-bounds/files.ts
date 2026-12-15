@@ -1,8 +1,17 @@
 // Where the measured rig boxes live, and how they were measured.
+import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+/**
+ * The game reads the boxes from this module, made by measure.spec.ts: the
+ * data as one JSON string (a module, not a .json file, so every loader
+ * takes it: Node's needs an import attribute for JSON).
+ */
 export const BOUNDS_FILE = fileURLToPath(
-  new URL("../../apps/client/src/animation/rig-bounds.json", import.meta.url),
+  new URL(
+    "../../apps/client/src/animation/rig-bounds.data.ts",
+    import.meta.url,
+  ),
 );
 /** Each look's fingerprint when it was measured (not loaded by the game). */
 export const INPUTS_FILE = fileURLToPath(
@@ -23,6 +32,29 @@ export interface RigBoundsFile {
   alpha: number;
   /** Look key (rig-drawings.ts) → view → part → [x, y, w, h] or null. */
   looks: Record<string, Record<string, Record<string, number[] | null>>>;
+}
+
+const HEAD = `// Made by scripts/rig-bounds (docs/rig-bounds.md). Don't edit: change the
+// art and measure again.
+import type { RigBoundsData } from "./rig-bounds";
+export const RIG_BOUNDS: RigBoundsData = JSON.parse(
+  '`;
+const TAIL = `',
+);
+`;
+/** The measured boxes as the module holds them. */
+export function readBounds(): RigBoundsFile {
+  const text = readFileSync(BOUNDS_FILE, "utf8");
+  if (!text.startsWith(HEAD) || !text.endsWith(TAIL))
+    throw new Error(`${BOUNDS_FILE} isn't as measure.spec.ts writes it`);
+  return JSON.parse(text.slice(HEAD.length, -TAIL.length));
+}
+/** Save the measured boxes as the module the game reads. */
+export function writeBounds(bounds: RigBoundsFile) {
+  const json = JSON.stringify(bounds);
+  if (/['\\\n]/.test(json))
+    throw new Error("rig bounds hold a quote, backslash or line break");
+  writeFileSync(BOUNDS_FILE, HEAD + json + TAIL);
 }
 
 type Views = RigBoundsFile["looks"][string];
