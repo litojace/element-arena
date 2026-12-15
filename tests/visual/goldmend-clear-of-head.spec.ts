@@ -84,6 +84,23 @@ const CASES = [
     uncovered: true,
     dirs: ["down", "left", "right", "up"],
   })),
+  // Goldmend's own head pieces (owner, 15 Dec): clear of the eyes, and no
+  // part drawn after them covers them, in every view.
+  ...(
+    [
+      ["voltkit", "bolt-circlet"],
+      ["coilemur", "orbit-sigil"],
+      ["halcyra", "feather-circlet"],
+    ] as const
+  ).map(([id, name]) => ({
+    key: `${id} ${name}`,
+    id,
+    piece: `[data-gm-piece="${name}"]`,
+    layers: ["flame"],
+    clearOf: ["eyes"],
+    uncovered: true,
+    dirs: ["down", "left", "right", "up"],
+  })),
   // Rings that sit between tall ears or horn tufts keep clear of them from
   // the front and behind, so their ends never seem tucked under an ear.
   ...["astrabun", "mystowl"].map((id) => ({
@@ -184,7 +201,7 @@ test("Goldmend pieces on and beside the head stay clear of it", async ({
       },
       { root: ROOT, cases: CASES, front: FRONT },
     );
-  expect(found.length).toBe(2 * (4 + 3 + 4 + 8 * 4 + 2 * 2));
+  expect(found.length).toBe(2 * (4 + 3 + 4 + 8 * 4 + 3 * 4 + 2 * 2));
   // Every case that fails, at once (a failing expect stops at the first).
   const bad = found.filter((f) => f.overlap > 4 || f.piece <= 200);
   if (bad.length) console.log(JSON.stringify(bad));
