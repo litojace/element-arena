@@ -191,6 +191,7 @@ import { watchRotation } from "./orientation-settle";
 import { watchNotchInsets } from "./notch-insets";
 import { watchScrollRows } from "./ui/scroll-rows";
 import { watchScreenPin } from "./screen-pin";
+import { pinSplitColumns } from "./ui/split-columns";
 import { watchCosmeticPreviews } from "./cosmetic-fx-preview";
 import { PANEL_EVENT } from "./ui/hub-panel";
 import { createGuide } from "./getting-started-screen";
@@ -897,6 +898,7 @@ watchRotation();
 watchNotchInsets();
 watchScrollRows();
 watchScreenPin();
+pinSplitColumns();
 // The iPhone app (native.ts): iOS pauses it soon after you switch away, which
 // drops the game connection; coming back reconnects at once.
 void setupNativeShell(() => {
