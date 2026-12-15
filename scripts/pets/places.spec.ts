@@ -48,7 +48,8 @@ const GAP = Number(process.env.PETS_GAP) || 300;
 const BATTLE_WAIT = process.env.PETS_BATTLE_WAIT === "1";
 /**
  * PETS_TAP_AT="3,30": in the Lobby, tap the fighter before those frames
- * (its pet hops, then cheers; the champion plays its move): a hop on film.
+ * (its pet hops, then cheers; the champion plays its move); in the Plaza,
+ * its pet hops then: a hop on film.
  */
 const TAP_AT = new Set(
   (process.env.PETS_TAP_AT ?? "").split(",").filter(Boolean).map(Number),
@@ -369,6 +370,8 @@ for (const skin of SKINS)
           await page.keyboard.up("ArrowRight");
           await page.keyboard.down("ArrowLeft");
         }
+        if (TAP_AT.has(i))
+          await page.evaluate(() => (window as any).__plaza.P.pet?.play("hop"));
         const a = await at();
         // A pet stands about 40 world px; the box is about 3 times that.
         const clip = clipAround(a.x, a.y, 120 * a.k);

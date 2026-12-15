@@ -35,7 +35,10 @@ const RING: Record<
 > = {
   front: { rx: 48, ry: 8.5, below: 24, tilt: -7 },
   front3q: { rx: 44, ry: 8.5, below: 24, tilt: -7 },
-  side: { rx: 39.5, ry: 8, below: 24, tilt: -6 },
+  // From the side its head end lies under its head, so a world going
+  // round that end goes behind its head there (owner, 15 Dec: "xoay qua
+  // phía sau đầu con rùa"), never across its neck.
+  side: { rx: 42, ry: 8, below: 24, tilt: 0 },
   back3q: { rx: 44, ry: 8.5, below: 24, tilt: 7 },
   back: { rx: 48, ry: 8.5, below: 24, tilt: 7 },
 };

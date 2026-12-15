@@ -3,9 +3,11 @@ import { PET_SKIN_BY_ID } from "../../packages/shared/src/pets";
 import { PET_VIEWS } from "../../apps/client/src/pets/pet-art";
 import {
   mythicSprites,
+  WORLD_TUCK,
   type MythicSprite,
 } from "../../apps/client/src/pets/mythic-fx";
 import { drawWithMythic } from "../../apps/client/src/pets/mythic-fx-canvas";
+import { ringOrbit } from "../../apps/client/src/pets/mythic/nebula-rings";
 import { recordingContext } from "./canvas-recorder";
 
 // Nebula Shell's ring and its two worlds (owner, 15 Dec): the ring glows;
@@ -51,11 +53,19 @@ describe("Nebula Shell's worlds ride a real orbit", () => {
 
   it("change sides by draw order with their depth: behind the shell far, under its head near", () => {
     for (const view of PET_VIEWS)
+      for (const d of WORLD_TUCK[view]) {
+        expect(d).toBeGreaterThanOrEqual(0);
+        expect(d).toBeLessThan(0.7);
+      }
+    for (const view of PET_VIEWS)
       for (let t = 0; t < TURN; t += 0.1)
         for (const w of worlds(t, view)) {
           const where = drawnAt(w);
           const at = `${view} t=${t.toFixed(1)} depth ${w.depth!.toFixed(2)}`;
-          expect(where, at).toBe(w.depth! < 0 ? "behind" : "under-head");
+          // (Past its ends a little way: clear of the shell there, it rides
+          // over both halves of its ring until clear of the near one.)
+          const tuck = WORLD_TUCK[view][w.x < ringOrbit(view).cx ? 0 : 1];
+          expect(where, at).toBe(w.depth! <= -tuck ? "behind" : "under-head");
         }
   });
 

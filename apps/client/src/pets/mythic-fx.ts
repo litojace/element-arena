@@ -109,6 +109,25 @@ export interface MythicSprite {
   depth?: number;
 }
 
+/**
+ * How far onto its ring's far half (its depth, 0 at the ring's ends, -1 its
+ * farthest) a world riding it stays drawn in front of the body, by view, at
+ * its left and right ends (ring-worlds; owner, 15 Dec: no pop). Where an
+ * end is clear of the shell it rides over both halves of its ring until
+ * clear of the near one (about 0.45); where an end lies on the body (a neck
+ * seen from the side) it goes behind where that shows least. Measured: the
+ * frame before and after the change, all but the same
+ * (docs/pets/aura-ground/README.md, "Nebula Shell's worlds").
+ */
+export const WORLD_TUCK: Record<PetView, readonly [number, number]> = {
+  front: [0.45, 0.55],
+  front3q: [0.6, 0.55],
+  // (Its head end under its head: behind at once, the head hiding it.)
+  side: [0.1, 0.5],
+  back3q: [0.4, 0.45],
+  back: [0.55, 0.45],
+};
+
 /** The most sprites an aura draws a frame, and a head piece. */
 export const AURA_MAX = 3;
 export const HEAD_MAX = 5;
@@ -669,9 +688,15 @@ export function mythicSprites(
         const [x, y, depth] = ringPoint(o.view, t * 0.55 + i * Math.PI * 0.75);
         const u = (1 + depth) / 2;
         const base = i ? (c.body2 ?? c.trim) : c.trim;
+        // In front of the body until a little way onto the far half: at its
+        // ends a world is clear of the shell, so only the ring orders it
+        // there, and it rides on top of both halves of it (tucked behind at
+        // once as it turned, the near half's curve covered half of it).
+        const tuck = WORLD_TUCK[o.view][x < ringOrbit(o.view).cx ? 0 : 1];
+        const front = depth > -tuck;
         const s = put(
           "planet",
-          depth >= 0 ? "front" : "back",
+          front ? "front" : "back",
           x,
           y,
           lerp(i ? 1.75 : 2.1, i ? 2.15 : 2.6, u),
@@ -682,7 +707,7 @@ export function mythicSprites(
         );
         s.depth = depth;
         s.bone = "body";
-        if (depth >= 0 && o.orbit) s.after = "body";
+        if (front && o.orbit) s.after = "body";
       }
       break;
     }
