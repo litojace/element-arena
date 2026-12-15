@@ -134,6 +134,8 @@ const lines: Lines<typeof players> = {
     "ゲストパス、戦績、称号、手に入れたものすべてが完全に削除されます。元に戻せません。",
   "players.delete.account":
     "ログイン、戦績、称号、コイン、スキン、フレンドが完全に削除されます。遊んだ試合やレイドは「削除されたプレイヤー」として他のプレイヤーに残ります。元に戻せません。",
+  "players.delete.purchases":
+    "創設パックも消えます。ストアから別のアカウントに復元することはできません。",
   "players.delete.type": "確認のため {word} と入力",
   "players.delete.forever": "完全に削除",
   "players.delete.typeToDelete":

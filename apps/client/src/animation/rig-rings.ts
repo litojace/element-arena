@@ -19,14 +19,15 @@ import {
 
 /**
  * A stage rig's ring pictures (skins/ring-bake.ts) and the layers over them.
- * A rig draws its effects on two Graphics, behind the fighter and over it; a
- * ring placed as a picture must lie over what the frame drew before it and
- * under what it draws after. So each picture placed on a side opens a tier
- * there: the picture, and a fresh Graphics over it, which the frame moves on
- * to for what it draws next on that side. In depth order a side is: the
- * rig's own layer, then each tier's picture and layer in the order they
- * were placed. The frame's drawing order is kept by construction, however
- * many pictures it places.
+ * A rig draws its effects on three Graphics: behind the fighter, a back
+ * halo's just over its body, and the front effects over everything
+ * (rig-depth.ts). A ring placed as a picture must lie over what the frame
+ * drew before it and under what it draws after. So each picture placed on a
+ * side opens a tier there: the picture, and a fresh Graphics over it, which
+ * the frame moves on to for what it draws next on that side. In depth order
+ * a side is: the rig's own layer, then each tier's picture and layer in the
+ * order they were placed. The frame's drawing order is kept by
+ * construction, however many pictures it places.
  *
  * Only for a rig drawn by Phaser's canvas renderer (the menus' stages): a
  * fight's WebGL draws its rings live (ring-bake.ts says why).
@@ -116,36 +117,42 @@ function rigRing(
   });
 }
 
-type Side = "under" | "over";
-const SIDES = ["under", "over"] as const;
-/** The effect's two layers, which placing a picture moves on. */
+/** A rig's layers a picture can go over (rig-depth.ts). */
+export type RingSide = "under" | "halo" | "over";
+const SIDES = ["under", "halo", "over"] as const;
+const perSide = <T>(make: () => T): Record<RingSide, T> => ({
+  under: make(),
+  halo: make(),
+  over: make(),
+});
+/** The effect's layers, which placing a picture moves on (FxContext). */
 interface FxLayers {
   g: Phaser.GameObjects.Graphics;
   under: Phaser.GameObjects.Graphics;
+  halo?: Phaser.GameObjects.Graphics;
 }
 /** A picture and the layer over it. */
 interface Tier {
   picture: Phaser.GameObjects.Image;
   layer: Phaser.GameObjects.Graphics;
 }
-/** Depth between one tier's picture and its layer, and the next tier's. */
-const TIER_STEP = 0.001;
+/**
+ * Depth between one tier's picture and its layer, and the next tier's: far
+ * finer than the rig's own tiers (rig-depth.ts: the pet's is a thousandth
+ * over the halo's), so a halo's pictures stay under its fighter's pet.
+ */
+export const TIER_STEP = 0.0001;
 
 export class RigRings {
   /** Each side's tiers, reused frame after frame, and how many are in use. */
-  private tiers: Record<Side, Tier[]> = { under: [], over: [] };
-  private used: Record<Side, number> = { under: 0, over: 0 };
+  private tiers = perSide<Tier[]>(() => []);
+  private used = perSide(() => 0);
   private visible = true;
   /** The size the stage last drew at, and when it last changed (ms). */
   private size = { res: 0, since: 0 };
-  /**
-   * `under` and `over`: the depths of the rig's own layers behind and over
-   * the fighter, which the tiers lie just above.
-   */
-  constructor(
-    private scene: Phaser.Scene,
-    private depths: Record<Side, number>,
-  ) {}
+  /** The depths of the rig's own layers, which the tiers lie just above. */
+  private depths = perSide(() => 0);
+  constructor(private scene: Phaser.Scene) {}
   /** A new frame: no picture placed yet, every tier's layer empty. */
   begin() {
     for (const side of SIDES) {
@@ -173,21 +180,26 @@ export class RigRings {
       res: zoom,
       ring: (key, halfW, halfH, paint) =>
         rigRing(this.scene, key, halfW, halfH, zoom, paint),
-      place: (ring, x, y, alpha) => {
+      place: (ring, x, y, alpha, pair = "effect") => {
         if (ring.under)
           fx.under = this.show("under", ring.under, ring, x, y, alpha);
-        if (ring.front) fx.g = this.show("over", ring.front, ring, x, y, alpha);
+        if (!ring.front) return;
+        // A back halo's near side goes on its own layer where the rig has
+        // one, under the pet; anything else over the fighter's effects.
+        if (pair === "halo" && fx.halo)
+          fx.halo = this.show("halo", ring.front, ring, x, y, alpha);
+        else fx.g = this.show("over", ring.front, ring, x, y, alpha);
       },
     };
   }
   /** The layer over everything placed on a side this frame, if any was. */
-  top(side: Side) {
+  top(side: RingSide) {
     const n = this.used[side];
     return n ? this.tiers[side][n - 1].layer : undefined;
   }
   /** Opens the side's next tier with this picture; returns its layer. */
   private show(
-    side: Side,
+    side: RingSide,
     pic: RingPicture,
     ring: BakedRing,
     x: number,
@@ -202,7 +214,7 @@ export class RigRings {
         layer: battleCurves(this.scene.add.graphics()),
       };
       this.tiers[side].push(tier);
-      this.setDepths(this.depths.under, this.depths.over);
+      this.setDepths(this.depths);
     }
     tier.picture
       .setTexture(pic.key)
@@ -215,8 +227,8 @@ export class RigRings {
     return tier.layer;
   }
   /** Each side's tiers just over the rig's own layer there, in order. */
-  setDepths(under: number, over: number) {
-    this.depths = { under, over };
+  setDepths(depths: Record<RingSide, number>) {
+    this.depths = depths;
     for (const side of SIDES)
       this.tiers[side].forEach((tier, i) => {
         tier.picture.setDepth(this.depths[side] + TIER_STEP * (2 * i + 1));

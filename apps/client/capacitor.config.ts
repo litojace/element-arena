@@ -24,6 +24,11 @@ const config: CapacitorConfig = {
   // native.ts already hide it), it auto-hides the home bar, and with the home
   // bar auto-hidden iOS drops ArenaViewController's edge-swipe deferral, so
   // one swipe from the bottom goes Home (docs/ios-app.md).
+  plugins: {
+    // The Founder pack (docs/founder-pack.md): a purchase is finished only
+    // after the game server granted it, so none is lost if the app closes.
+    NativePurchases: { autoFinishTransactions: false },
+  },
 };
 
 export default config;

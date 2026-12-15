@@ -172,9 +172,12 @@ const TIP_REACH = 16;
  * drawn ground (fx-ground.ts, where its shadow lies); at full size no
  * champion's halo comes down that far.
  */
+/** How far the halo reaches from its centre to its tips, at scale `sc`. */
+const haloReach = (sc: number, scale = 1) =>
+  (40 * scale + TIP_REACH) * HALO_SCALE * sc;
+
 export function haloCentre(ctx: FxContext, scale = 1) {
-  const sc = ctx.sc * HALO_SCALE;
-  const reach = (40 * scale + TIP_REACH) * sc;
+  const reach = haloReach(ctx.sc, scale);
   return {
     x: ctx.headX - Math.cos(ctx.angle) * 26 * ctx.sc,
     y: Math.min(ctx.headMidY ?? ctx.headY, fxGroundY(ctx) - reach),
@@ -459,9 +462,11 @@ function backHalo(
   const sc = ctx.sc * HALO_SCALE;
   const { kx, view } = haloTurn(ctx.angle);
   const { x: cx, y: cy } = haloCentre(ctx, scale);
+  // Its layers behind the fighter and in front of it (skin-fx.ts), read
+  // each time: placing its picture moves the frame on to the layers over it.
   const frame = (): HaloFrame => ({
-    under: ctx.under,
-    g: ctx.g,
+    under: ctx.haloBehind ?? ctx.under,
+    g: ctx.halo ?? ctx.g,
     cx,
     cy,
     kx,
@@ -475,7 +480,7 @@ function backHalo(
   const sink = ctx.rings;
   if (sink && alpha === 1 && scale === 1 && spin === 1 && haloStands(kx)) {
     // Its light and its bands, one picture.
-    sink.place(haloRing(sink, f, color, hot), cx, cy, 1);
+    sink.place(haloRing(sink, f, color, hot), cx, cy, 1, "halo");
     // The sink has moved the frame on to the layers over the bands.
     haloTurning(frame(), color, hot);
     return;

@@ -9,6 +9,7 @@ import { LEVEL_MILESTONES } from "./journey.js";
 import { PLAZA_FISH_TITLE } from "./plaza.js";
 import { RAID_REWARDS, type RaidRule } from "./raid.js";
 import { TWICE_MYTHIC_TITLE } from "./shop.js";
+import { FOUNDER_PACK } from "./founder-pack.js";
 import { SPIRE_REWARDS } from "./spire.js";
 
 /**
@@ -58,7 +59,8 @@ export type TitleSource =
   | "plaza"
   | "achievement"
   | "mastery"
-  | "legacy";
+  | "legacy"
+  | "supporter";
 
 export interface TitleTierRow {
   name: string;
@@ -204,6 +206,14 @@ export const TITLE_TIER_ROWS: readonly TitleTierRow[] = [
     tier: "legendary",
     source: "achievement",
     goal: "Own both Mythicals of one champion",
+  },
+  // The Founder pack (migration 20261215120000): bought, not earned in a
+  // fight, so never Mythical; Legendary as the pack's exclusive.
+  {
+    name: FOUNDER_PACK.title,
+    tier: "legendary",
+    source: "supporter",
+    goal: "Support the game with the Founder pack",
   },
   // Fighter mastery's Crystal titles (migration 20261202093000): time
   // earns them, so Epic.

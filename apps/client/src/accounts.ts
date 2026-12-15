@@ -28,6 +28,13 @@ import { AVATAR_BY_ID, isAvatar } from "../../../packages/shared/src/avatars";
 import { preparePhoto } from "./avatar-photo";
 import { idle } from "./svg-raster";
 import type { FittingRoom } from "./screens/fitting-room";
+import {
+  founderState,
+  loadFounder,
+  recoverFounder,
+  resetFounder,
+  type FounderDeps,
+} from "./iap/founder-purchase";
 import type { FitMode, ShopSection } from "./screens/fitting-room-view";
 import type { JourneyScreen } from "./screens/journey";
 import type { JourneyTab } from "./screens/journey-view";
@@ -725,6 +732,10 @@ export class AccountUI {
               this.loadDens(version),
               this.loadBlocked(version),
             ];
+        // A Founder pack bought but not yet granted (the app closed, no
+        // network): sent again now, never in the way of signing in.
+        if (!samePlayer && !account.guest)
+          void recoverFounder(this.founderDeps());
         // Raids, the Spire and the Shop are separate records: asked for
         // together, the profile (and the skins it wears) arrives in one
         // round trip instead of three in a row.
@@ -1377,6 +1388,7 @@ export class AccountUI {
       return;
     }
     storage.removeItem(storageKey);
+    resetFounder();
     await this.setSession(null);
   }
   showAuth(mode: "login" | "signup" | "forgot" | "reset") {
@@ -2097,6 +2109,19 @@ export class AccountUI {
       },
       notify: (message: string, kind?: "ok" | "warn" | "error") =>
         this.hooks.notify(message, kind),
+      founder: this.founderDeps(),
+    };
+  }
+  /** The Founder pack's purchases talk to the server as this player. */
+  private founderDeps(): FounderDeps {
+    return {
+      api: (path, body) => this.api(path, body),
+      // Coins, the frame, the aura and the title arrived: the wallet, the
+      // Shop and the account (its titles) from the server again.
+      granted: () => {
+        void this.loadFittingRoom();
+        void this.refresh();
+      },
     };
   }
   /** The open Journey panel, if any (UI remodel step 4). */
@@ -2353,8 +2378,15 @@ export class AccountUI {
           );
           // The server deletes the login and everything that's yours (and
           // revokes Sign in with Apple when it kept the app's token).
+          // The server asks again when the account owns the Founder pack
+          // and the form didn't say so: the form then shows the warning.
+          const purchasesLost = founderState().status?.owned || undefined;
           const reply = (await this.api("/api/account/delete", {
             confirm: true,
+            purchasesLost,
+          }).catch(async (error: { status?: number }) => {
+            if (error.status === 409) await loadFounder(this.founderDeps());
+            throw error;
           })) as { appleRevoked?: boolean };
           this.confirmedGuestLogout = false;
           await this.signOutHere(true);
@@ -2383,6 +2415,10 @@ export class AccountUI {
         this.profileScreen?.refresh(),
       );
     }
+    // Whether the account owns a store purchase, for the delete warning.
+    void loadFounder(this.founderDeps()).then(() =>
+      this.profileScreen?.refresh(),
+    );
     await this.loadProfile(accountId);
   }
   /** The raw answers the card was last drawn from (the same: no redraw). */

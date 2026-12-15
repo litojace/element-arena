@@ -36,6 +36,7 @@ import { drawColorsFx, isColors } from "../skins/colors-fx";
 import { canvasGraphics } from "../skins/fx-canvas";
 import { headMiddle } from "../skins/head-fit";
 import { canvasRingSink } from "../skins/ring-bake";
+import { plazaHaloMask } from "./halo-mask";
 import {
   FX_GRAVITY,
   drawAnyParticle,
@@ -290,6 +291,9 @@ function recorder(): G {
   });
   return rec;
 }
+/** Whether a recorder holds anything to draw. */
+const recorded = (rec: G) =>
+  (rec as unknown as Record<symbol, Op[]>)[OPS].length > 0;
 function replay(rec: G, to: G) {
   const ops = (rec as unknown as Record<symbol, Op[]>)[OPS];
   for (const [k, args] of ops)
@@ -300,6 +304,11 @@ export interface SkinFxState {
   /** The front layer (a recorder) and the back one (drawn at once). */
   front: G;
   back: G;
+  /** A back halo's layers in front and behind (recorders: halo-mask.ts). */
+  haloFront: G;
+  haloBack: G;
+  /** Whether it drew a halo last frame. */
+  halo: boolean;
   backOn: Ctx;
   particles: (FxParticle & { age: number })[];
   at: number;
@@ -317,6 +326,9 @@ const state = (g: Ctx, b: Wearer, now: number) => {
     s = b.sfx = {
       front: recorder(),
       back: canvasGraphics(g) as unknown as G,
+      haloFront: recorder(),
+      haloBack: recorder(),
+      halo: false,
       backOn: g,
       particles: [],
       at: now,
@@ -336,6 +348,9 @@ const pending = (b: Wearer) =>
   (b.sfx ??= {
     front: recorder(),
     back: undefined as unknown as G,
+    haloFront: recorder(),
+    haloBack: recorder(),
+    halo: false,
     backOn: undefined as unknown as Ctx,
     particles: [],
     at: 0,
@@ -423,6 +438,9 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
       {
         g: s.front,
         under: s.back,
+        // A halo's layers, recorded apart to keep them off pets (halo-mask.ts).
+        halo: s.haloFront,
+        haloBehind: s.haloBack,
         emit,
         chance,
         x,
@@ -453,11 +471,17 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         drop,
         // A Mythical's still rings as painted pictures, at the canvas's
         // size on screen (ring-bake.ts).
-        rings: canvasRingSink(g, s.back, s.front, o.now),
+        rings: canvasRingSink(g, { under: s.back, front: s.front }, o.now, {
+          under: s.haloBack,
+          front: s.haloFront,
+        }),
       },
       art,
       b.skin?.stage ?? 1,
     );
+  s.halo = recorded(s.haloBack) || recorded(s.haloFront);
+  // Its far side and soft light, behind the fighter as the rest of `back`.
+  plazaHaloMask.drawHalo(g, b, (to) => replay(s.haloBack, gfx(to)));
   if (greeting && b.entrance) {
     const rig = rigEntrance(emit, b.entrance, x, ground, sc);
     playCollectionEntrance(emit, b.entrance, x, floor, sc, rig);
@@ -508,11 +532,14 @@ function skinFxFront(g: Ctx, b: Wearer, o: WornOptions) {
   const s = b.sfx;
   if (!s || o.reduced) return;
   const G = gfx(g);
+  plazaHaloMask.drawHalo(g, b, (to) => replay(s.haloFront, gfx(to)));
   replay(s.front, G);
   for (const p of s.particles)
     if (!p.behind) drawAnyParticle(G, p, 1 - p.age / p.life);
 }
 
+/** Whether the wearer drew a halo last frame (halo-mask.ts). */
+export const wearsHalo = (b: Wearer) => !!b.sfx?.halo;
 /** What goes behind the fighter: call before drawing its sprite. */
 export function drawWornBehind(g: Ctx, b: Wearer, o: WornOptions) {
   aura(g, b, o, false);

@@ -43,6 +43,20 @@ export interface RingPicture {
   key: string;
 }
 
+/**
+ * Which pair of layers a ring's pictures go on: the effect's own (FxContext
+ * `under` and `g`), or a back halo's (`haloBehind` and `halo`, each falling
+ * back to the effect's), which keep a halo under its fighter's pet
+ * (animation/rig-depth.ts, plaza/halo-mask.ts).
+ */
+export type RingLayerPair = "effect" | "halo";
+
+/** A pair of layers: behind the fighter, and in front of it. */
+export interface RingLayers {
+  under: Phaser.GameObjects.Graphics;
+  front: Phaser.GameObjects.Graphics;
+}
+
 /** A ring's still parts, painted: either layer may hold nothing. */
 export interface BakedRing {
   key: string;
@@ -73,12 +87,19 @@ export interface RingSink {
     paint: RingPainter,
   ): BakedRing;
   /**
-   * Draws it centred on (x, y) at `alpha`. In a rig, every picture of a
-   * frame lies under everything the effect draws after the first one is
-   * placed (rig-rings.ts), so place a frame's pictures before drawing what
-   * lies over them.
+   * Draws it centred on (x, y) at `alpha`, on the effect's own layers or a
+   * back halo's (`on`). In a rig, every picture of a frame lies under
+   * everything the effect draws after the first one is placed
+   * (rig-rings.ts), so place a frame's pictures before drawing what lies
+   * over them.
    */
-  place(ring: BakedRing, x: number, y: number, alpha: number): void;
+  place(
+    ring: BakedRing,
+    x: number,
+    y: number,
+    alpha: number,
+    on?: RingLayerPair,
+  ): void;
 }
 
 /**
@@ -254,7 +275,8 @@ const canvasSize = { res: 0, since: 0 };
 
 /**
  * A sink for effects drawn on a 2D canvas (the Plaza's `on`): they draw in
- * call order, so a ring's pictures go straight onto its two layers, at the
+ * call order, so a ring's pictures go straight onto its two layers (the
+ * effect's, or a back halo's own pair where the frame has one), at the
  * canvas's size on screen. None while that size is still moving (a zoom
  * easing: a picture for every size on the way would be painted once and
  * thrown away), or where no picture can be painted (no page: the unit
@@ -262,9 +284,9 @@ const canvasSize = { res: 0, since: 0 };
  */
 export function canvasRingSink(
   on: CanvasRenderingContext2D,
-  under: Phaser.GameObjects.Graphics,
-  front: Phaser.GameObjects.Graphics,
+  effect: RingLayers,
   now: number,
+  halo: RingLayers = effect,
 ): RingSink | undefined {
   if (!picturesOn || typeof document === "undefined") return undefined;
   const res = on.getTransform().a;
@@ -280,7 +302,8 @@ export function canvasRingSink(
       CANVAS_PAINTED.get(key, () =>
         paintRing(canvasRingSurface(), key, halfW, halfH, res, paint),
       ),
-    place(ring, x, y, alpha) {
+    place(ring, x, y, alpha, pair = "effect") {
+      const to = pair === "halo" ? halo : effect;
       const put = (layer: Phaser.GameObjects.Graphics, pic?: RingPicture) => {
         if (pic)
           (layer as CanvasGraphics).image(
@@ -293,8 +316,8 @@ export function canvasRingSink(
             alpha,
           );
       };
-      put(under, ring.under);
-      put(front, ring.front);
+      put(to.under, ring.under);
+      put(to.front, ring.front);
     },
   };
 }

@@ -73,7 +73,11 @@ export const deletePlayerSchema = z
   .strict();
 /** A player deleting their own account (migration 109): it must say so. */
 export const deleteMyAccountSchema = z
-  .object({ confirm: z.literal(true) })
+  .object({
+    confirm: z.literal(true),
+    /** The player was told their store purchases (the Founder pack) go too. */
+    purchasesLost: z.literal(true).optional(),
+  })
   .strict();
 /** The iPhone app's one-time Sign in with Apple code (migration 111). */
 export const appleCodeSchema = z

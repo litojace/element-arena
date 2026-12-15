@@ -333,5 +333,13 @@ const lines: Lines<typeof server> = {
   "server.db.petFreeDay": "Ya usaste este día gratis",
   "server.db.petAhead": "Eso es más de {days} días de poder por adelantado",
   "server.db.petSkin": "No tienes ese aspecto para esta mascota",
+  "server.founder.deleteWarn":
+    "Esta cuenta tiene el Pack Fundador. Si la borras, pierdes el pack y todo lo que trae para siempre, y la tienda no puede restaurarlo en otra cuenta.",
+  "server.founder.notPack": "Eso no es el Pack Fundador.",
+  "server.founder.refunded": "Esta compra fue reembolsada.",
+  "server.founder.notLinked": "Esta compra no está vinculada a ninguna cuenta.",
+  "server.founder.notSetUp":
+    "Las compras aún no están configuradas en este servidor.",
+  "server.founder.refused": "No pudimos verificar esta compra con la tienda.",
 };
 export default lines;

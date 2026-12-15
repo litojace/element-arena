@@ -10,6 +10,7 @@ import {
   ringSize,
   setRingPictures,
   type BakedRing,
+  type RingLayerPair,
   type RingSink,
 } from "../../apps/client/src/skins/ring-bake";
 
@@ -32,23 +33,34 @@ function graphics() {
 /** A sink that notes what is asked of it, and paints nothing. */
 function sink(res = 2) {
   const asked: { key: string; halfW: number; halfH: number }[] = [];
-  const placed: { key: string; x: number; y: number; alpha: number }[] = [];
+  const placed: {
+    key: string;
+    x: number;
+    y: number;
+    alpha: number;
+    on: RingLayerPair;
+  }[] = [];
   const s: RingSink = {
     res,
     ring: (key, halfW, halfH) => {
       asked.push({ key, halfW, halfH });
       return { key, ox: 0, oy: 0, res };
     },
-    place: (ring, x, y, alpha) => placed.push({ key: ring.key, x, y, alpha }),
+    place: (ring, x, y, alpha, on = "effect") =>
+      placed.push({ key: ring.key, x, y, alpha, on }),
   };
   return { sink: s, asked, placed };
 }
-const ctx = (angle: number, rings?: RingSink) => {
+const ctx = (angle: number, rings?: RingSink, own?: "halo layers") => {
   const front = graphics(),
-    behind = graphics();
+    behind = graphics(),
+    halo = graphics(),
+    haloBehind = graphics();
   const c: FxContext = {
     g: front.g,
     under: behind.g,
+    // A back halo's own layers, where the frame has them (rig-depth.ts).
+    ...(own ? { halo: halo.g, haloBehind: haloBehind.g } : {}),
     emit: () => {},
     chance: () => false,
     x: 200,
@@ -70,7 +82,13 @@ const ctx = (angle: number, rings?: RingSink) => {
     ambient: false,
     rings,
   };
-  return { c, front: front.count, behind: behind.count };
+  return {
+    c,
+    front: front.count,
+    behind: behind.count,
+    halo: halo.count,
+    haloBehind: haloBehind.count,
+  };
 };
 
 afterEach(() => {
@@ -151,6 +169,20 @@ describe("a Goldmend's halo at Stage III", () => {
     expect(calls(pictured)).toBeLessThan(calls(live));
   });
 
+  it("goes on the halo's own layers, picture and turning parts, under the pet: the ground's rings on the effect's", () => {
+    // From behind, where the whole halo is in front of the fighter.
+    const s = sink();
+    const f = ctx(-Math.PI / 2, s.sink, "halo layers");
+    drawGoldmendFx(f.c, "voltkit", 3);
+    const on = (prefix: string) =>
+      s.placed.filter((p) => p.key.startsWith(prefix)).map((p) => p.on);
+    expect(on("goldmend-halo|")).toEqual(["halo"]);
+    expect(on("ground-ring|")).toEqual(["effect", "effect"]);
+    // What turns is drawn live on the halo's layer, none of it behind.
+    expect(f.halo.n).toBeGreaterThan(0);
+    expect(f.haloBehind.n).toBe(0);
+  });
+
   it("asks for no picture below Stage III, but for the ground's from Stage II", () => {
     const two = sink();
     drawGoldmendFx(ctx(Math.PI / 2, two.sink).c, "voltkit", 2);
@@ -190,35 +222,67 @@ describe("the Plaza's sink", () => {
   const on = (zoom: number) =>
     ({ getTransform: () => ({ a: zoom }) }) as CanvasRenderingContext2D;
   const layer = graphics().g;
+  const layers = { under: layer, front: layer };
 
   it("gives none where no picture can be painted (no page)", () => {
-    expect(canvasRingSink(on(2), layer, layer, 5000)).toBeUndefined();
+    expect(canvasRingSink(on(2), layers, 5000)).toBeUndefined();
   });
 
   it("waits for the size on screen to hold: a zoom still moving draws live", () => {
     vi.stubGlobal("document", {});
     const at = 100_000;
     // A new size: live until it has held.
-    expect(canvasRingSink(on(1.5), layer, layer, at)).toBeUndefined();
+    expect(canvasRingSink(on(1.5), layers, at)).toBeUndefined();
     expect(
-      canvasRingSink(on(1.5), layer, layer, at + RING_SETTLE_MS - 1),
+      canvasRingSink(on(1.5), layers, at + RING_SETTLE_MS - 1),
     ).toBeUndefined();
-    expect(
-      canvasRingSink(on(1.5), layer, layer, at + RING_SETTLE_MS)?.res,
-    ).toBe(1.5);
+    expect(canvasRingSink(on(1.5), layers, at + RING_SETTLE_MS)?.res).toBe(1.5);
     // The zoom moves again: live again.
     expect(
-      canvasRingSink(on(1.6), layer, layer, at + 2 * RING_SETTLE_MS),
+      canvasRingSink(on(1.6), layers, at + 2 * RING_SETTLE_MS),
     ).toBeUndefined();
+  });
+
+  it("puts a halo's pictures on the halo's own layers, which the Plaza keeps off pets, and any other ring's on the effect's", () => {
+    vi.stubGlobal("document", {});
+    const at = 300_000;
+    const drawn: string[] = [];
+    const named = (name: string) =>
+      ({ image: () => drawn.push(name) }) as never;
+    const pair = (name: string) => ({
+      under: named(`${name} under`),
+      front: named(`${name} front`),
+    });
+    canvasRingSink(on(4), pair("effect"), at, pair("halo"));
+    const s = canvasRingSink(
+      on(4),
+      pair("effect"),
+      at + RING_SETTLE_MS,
+      pair("halo"),
+    )!;
+    const picture = { canvas: {} as HTMLCanvasElement, key: "k" };
+    const ring: BakedRing = {
+      key: "k",
+      under: picture,
+      front: picture,
+      ox: 0,
+      oy: 0,
+      res: 4,
+    };
+    s.place(ring, 0, 0, 1, "halo");
+    expect(drawn).toEqual(["halo under", "halo front"]);
+    drawn.length = 0;
+    s.place(ring, 0, 0, 1);
+    expect(drawn).toEqual(["effect under", "effect front"]);
   });
 
   it("gives none while pictures are off", () => {
     vi.stubGlobal("document", {});
     const at = 200_000;
-    canvasRingSink(on(3), layer, layer, at);
+    canvasRingSink(on(3), layers, at);
     setRingPictures(false);
     expect(
-      canvasRingSink(on(3), layer, layer, at + 2 * RING_SETTLE_MS),
+      canvasRingSink(on(3), layers, at + 2 * RING_SETTLE_MS),
     ).toBeUndefined();
   });
 });
