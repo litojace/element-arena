@@ -1,39 +1,232 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { FxContext } from "../../apps/client/src/skins/skin-fx";
+import { groundRing } from "../../apps/client/src/skins/fx-ground";
+import { drawGoldmendFx } from "../../apps/client/src/skins/goldmend-fx";
 import {
-  RING_WIDTH_STEPS,
-  ringPx,
-  ringWidthStep,
-  ringWidthSteps,
+  RING_SETTLE_MS,
+  RingCache,
+  canvasRingSink,
+  ringRes,
+  ringSize,
+  setRingPictures,
+  type BakedRing,
+  type RingSink,
 } from "../../apps/client/src/skins/ring-bake";
 
 /**
- * The widths a Mythic back ring is painted at (skins/ring-bake.ts): the
- * Lobby (full width) and the Plaza (full width or edge-on) land on a step
- * exactly, so their pictures are the drawing to the pixel; a fight's
- * part-way turn rounds by under half a step.
+ * A Mythical's still rings as pictures painted once (skins/ring-bake.ts):
+ * which rings ask for a picture and which draw live, and how pictures are
+ * kept. That a picture looks like the drawing is checked in the browser
+ * (tests/visual/ring-bake.spec.ts).
  */
-describe("Mythic ring width steps", () => {
-  for (const floor of [0.3, 0.34]) {
-    it(`full width and edge-on (${floor}) are steps, exactly`, () => {
-      expect(ringWidthStep(1, floor)).toBe(1);
-      expect(ringWidthStep(floor, floor)).toBe(floor);
-      // Narrower than edge-on draws edge-on (the ring's own floor).
-      expect(ringWidthStep(0.1, floor)).toBe(floor);
-    });
-    it(`every width rounds to a painted step within half a step (${floor})`, () => {
-      const steps = ringWidthSteps(floor);
-      expect(steps).toHaveLength(RING_WIDTH_STEPS + 1);
-      expect(new Set(steps).size).toBe(steps.length);
-      const half = (1 - floor) / RING_WIDTH_STEPS / 2;
-      for (let kx = floor; kx <= 1; kx += 0.0007) {
-        const s = ringWidthStep(kx, floor);
-        expect(steps).toContain(s);
-        expect(Math.abs(s - kx)).toBeLessThanOrEqual(half + 1e-9);
-      }
-    });
-  }
-  it("a size on screen keys in hundredths, never zero", () => {
-    expect(ringPx(1.234)).toBe(1.23);
-    expect(ringPx(0)).toBe(0.25);
+
+/** A Graphics stand-in that counts its drawing calls. */
+function graphics() {
+  const count = { n: 0 };
+  const g: any = new Proxy(
+    {},
+    { get: (_, m) => (m === "then" ? undefined : () => (count.n++, g)) },
+  );
+  return { g, count };
+}
+/** A sink that notes what is asked of it, and paints nothing. */
+function sink(res = 2) {
+  const asked: { key: string; halfW: number; halfH: number }[] = [];
+  const placed: { key: string; x: number; y: number; alpha: number }[] = [];
+  const s: RingSink = {
+    res,
+    ring: (key, halfW, halfH) => {
+      asked.push({ key, halfW, halfH });
+      return { key, ox: 0, oy: 0, res };
+    },
+    place: (ring, x, y, alpha) => placed.push({ key: ring.key, x, y, alpha }),
+  };
+  return { sink: s, asked, placed };
+}
+const ctx = (angle: number, rings?: RingSink) => {
+  const front = graphics(),
+    behind = graphics();
+  const c: FxContext = {
+    g: front.g,
+    under: behind.g,
+    emit: () => {},
+    chance: () => false,
+    x: 200,
+    y: 174,
+    headX: 200,
+    headY: 120,
+    sc: 1,
+    now: 10_000,
+    dt: 0.05,
+    angle,
+    moving: false,
+    dashing: false,
+    hurt: false,
+    defeated: false,
+    greeting: false,
+    celebrating: false,
+    knockedOut: false,
+    ultimate: false,
+    ambient: false,
+    rings,
+  };
+  return { c, front: front.count, behind: behind.count };
+};
+
+afterEach(() => {
+  setRingPictures(true);
+  vi.unstubAllGlobals();
+});
+
+describe("a ring on the ground", () => {
+  it("draws live without a sink, a stroke on each layer", () => {
+    const { c, front, behind } = ctx(Math.PI / 2);
+    groundRing(c, 56, 0xffcc00, 0.7, 2, true);
+    expect(front.n).toBeGreaterThan(0);
+    expect(behind.n).toBeGreaterThan(0);
+  });
+
+  it("is a picture where the frame has a sink and the ring is still: painted at the size on screen, placed at this frame's alpha, nothing stroked", () => {
+    const s = sink(2);
+    const { c, front, behind } = ctx(Math.PI / 2, s.sink);
+    groundRing(c, 56, 0xffcc00, 0.7, 2, true);
+    groundRing(c, 56, 0xffcc00, 0.4, 2, true);
+    expect(front.n + behind.n).toBe(0);
+    // The same ring twice, at two alphas: one picture, placed twice.
+    expect(new Set(s.asked.map((a) => a.key)).size).toBe(1);
+    // 56 across at 2 px a unit: 56 px out, half the 4 px line, a pixel more.
+    expect(s.asked[0].halfW).toBeCloseTo(56 + 2 + 1);
+    expect(s.asked[0].halfH).toBeLessThan(s.asked[0].halfW);
+    expect(s.placed.map((p) => p.alpha)).toEqual([0.7, 0.4]);
+    expect(s.placed[0]).toMatchObject({ x: 200 });
+  });
+
+  it("draws live when it grows or moves (a shockwave), sink or not: every frame of it would be a new picture", () => {
+    const s = sink();
+    const { c, front, behind } = ctx(Math.PI / 2, s.sink);
+    for (const width of [40, 52, 64]) groundRing(c, width, 0xffcc00, 0.7, 2);
+    expect(s.asked).toEqual([]);
+    expect(front.n + behind.n).toBeGreaterThan(0);
+  });
+
+  it("gets its own picture for each size, colour and line", () => {
+    const s = sink();
+    const { c } = ctx(Math.PI / 2, s.sink);
+    groundRing(c, 56, 0xffcc00, 0.7, 2, true);
+    groundRing(c, 46, 0xffcc00, 0.7, 2, true);
+    groundRing(c, 56, 0x66ccff, 0.7, 2, true);
+    groundRing(c, 56, 0xffcc00, 0.7, 1.2, true);
+    expect(new Set(s.asked.map((a) => a.key)).size).toBe(4);
+  });
+});
+
+describe("a Goldmend's halo at Stage III", () => {
+  const halo = (asked: { key: string }[]) =>
+    asked.filter((a) => a.key.startsWith("goldmend-halo|"));
+
+  it("has its bands as one picture facing the camera, away from it, and edge-on", () => {
+    for (const angle of [Math.PI / 2, -Math.PI / 2, 0, Math.PI]) {
+      const s = sink();
+      drawGoldmendFx(ctx(angle, s.sink).c, "voltkit", 3);
+      expect(halo(s.asked), `at ${angle}`).toHaveLength(1);
+    }
+  });
+
+  it("draws its bands live turned part-way (a fight's turn): its width is any value there", () => {
+    const s = sink();
+    drawGoldmendFx(ctx(Math.PI / 4, s.sink).c, "voltkit", 3);
+    expect(halo(s.asked)).toEqual([]);
+    // The rings on the ground are still pictures: they don't turn.
+    expect(s.asked.length).toBeGreaterThan(0);
+  });
+
+  it("still draws what turns live, over the picture: fewer calls than drawing it all, not none", () => {
+    const live = ctx(Math.PI / 2);
+    drawGoldmendFx(live.c, "voltkit", 3);
+    const s = sink();
+    const pictured = ctx(Math.PI / 2, s.sink);
+    drawGoldmendFx(pictured.c, "voltkit", 3);
+    const calls = (f: typeof live) => f.front.n + f.behind.n;
+    expect(calls(pictured)).toBeGreaterThan(0);
+    expect(calls(pictured)).toBeLessThan(calls(live));
+  });
+
+  it("asks for no picture below Stage III, but for the ground's from Stage II", () => {
+    const two = sink();
+    drawGoldmendFx(ctx(Math.PI / 2, two.sink).c, "voltkit", 2);
+    expect(halo(two.asked)).toEqual([]);
+    expect(two.asked.every((a) => a.key.startsWith("ground-ring|"))).toBe(true);
+    expect(two.asked).toHaveLength(2);
+    const one = sink();
+    drawGoldmendFx(ctx(Math.PI / 2, one.sink).c, "voltkit", 1);
+    expect(one.asked).toEqual([]);
+  });
+});
+
+describe("pictures kept", () => {
+  const ring = (key: string): BakedRing => ({ key, ox: 0, oy: 0, res: 1 });
+
+  it("paints a ring once and gives the same picture after", () => {
+    const cache = new RingCache(4);
+    let painted = 0;
+    const get = () => cache.get("a", () => (painted++, ring("a")));
+    expect(get()).toBe(get());
+    expect(painted).toBe(1);
+  });
+
+  it("lets the least lately used go past its limit, and says which", () => {
+    const dropped: string[] = [];
+    const cache = new RingCache(2, (r) => dropped.push(r.key));
+    for (const key of ["a", "b"]) cache.get(key, () => ring(key));
+    // "a" is used again, so "b" is the one to go.
+    cache.get("a", () => ring("a"));
+    cache.get("c", () => ring("c"));
+    expect(dropped).toEqual(["b"]);
+    expect(cache.size).toBe(2);
+  });
+});
+
+describe("the Plaza's sink", () => {
+  const on = (zoom: number) =>
+    ({ getTransform: () => ({ a: zoom }) }) as CanvasRenderingContext2D;
+  const layer = graphics().g;
+
+  it("gives none where no picture can be painted (no page)", () => {
+    expect(canvasRingSink(on(2), layer, layer, 5000)).toBeUndefined();
+  });
+
+  it("waits for the size on screen to hold: a zoom still moving draws live", () => {
+    vi.stubGlobal("document", {});
+    const at = 100_000;
+    // A new size: live until it has held.
+    expect(canvasRingSink(on(1.5), layer, layer, at)).toBeUndefined();
+    expect(
+      canvasRingSink(on(1.5), layer, layer, at + RING_SETTLE_MS - 1),
+    ).toBeUndefined();
+    expect(
+      canvasRingSink(on(1.5), layer, layer, at + RING_SETTLE_MS)?.res,
+    ).toBe(1.5);
+    // The zoom moves again: live again.
+    expect(
+      canvasRingSink(on(1.6), layer, layer, at + 2 * RING_SETTLE_MS),
+    ).toBeUndefined();
+  });
+
+  it("gives none while pictures are off", () => {
+    vi.stubGlobal("document", {});
+    const at = 200_000;
+    canvasRingSink(on(3), layer, layer, at);
+    setRingPictures(false);
+    expect(
+      canvasRingSink(on(3), layer, layer, at + 2 * RING_SETTLE_MS),
+    ).toBeUndefined();
+  });
+});
+
+describe("sizes in a ring's key", () => {
+  it("are told apart to a hundredth of a pixel", () => {
+    expect(ringRes(2.3456)).toBe(2.35);
+    expect(ringSize(61.234)).toBe(6123);
+    expect(ringSize(61.236)).toBe(6124);
   });
 });
