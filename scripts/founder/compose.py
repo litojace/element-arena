@@ -1,49 +1,47 @@
-"""Lay the Founder review shots out as contact sheets (docs/founder/).
+"""The Founder rewards' final sheets for the owner (docs/founder/final/).
 
-  python3 scripts/founder/compose.py <shots folder> <out folder>
+  python3 scripts/founder/compose.py <sheets> <founder shots> <card shots> <out>
 
-Reads what scripts/founder/sheets.spec.ts wrote and writes frames.png,
-titles.png and battle-auras.png (the aura-<option>.png sheets are written
-whole by the spec and copied as they are).
+<sheets>: what scripts/founder/sheets.spec.ts wrote (OUT). <founder shots>
+and <card shots>: VISUAL_SHOTS folders of founder-cosmetics.spec.ts and
+founder-pack.spec.ts. Writes frame.png, title.png, aura-battle.png and
+shop-previews-<lang>.png, and copies aura-sides.png.
 """
 import shutil
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
-src, out = Path(sys.argv[1]), Path(sys.argv[2])
+sheets, mine, card, out = (Path(p) for p in sys.argv[1:5])
 out.mkdir(parents=True, exist_ok=True)
 BG, FG = (20, 22, 31), (244, 236, 216)
 
 
 def font(size):
-    for name in ("DejaVuSans-Bold.ttf", "DejaVuSans.ttf"):
-        try:
-            return ImageFont.truetype(name, size)
-        except OSError:
-            pass
-    return ImageFont.load_default()
+    try:
+        return ImageFont.truetype("DejaVuSans-Bold.ttf", size)
+    except OSError:
+        return ImageFont.load_default()
 
 
 def fit(img, width):
     return img.resize((width, round(img.height * width / img.width)), Image.LANCZOS)
 
 
-def grid(rows, cols, cells, cell_w, title, path, label_h=34, head_h=60, row_w=220):
-    """cells[r][c] is an image or None; rows and cols are their labels."""
+def grid(rows, cols, cells, cell_w, title, path, row_w=200):
     imgs = [[fit(c, cell_w) if c else None for c in row] for row in cells]
     row_h = [max((c.height for c in row if c), default=0) for row in imgs]
     W = row_w + len(cols) * (cell_w + 12) + 12
-    H = head_h + label_h + sum(h + 16 for h in row_h) + 12
+    H = 94 + sum(h + 16 for h in row_h) + 12
     sheet = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(sheet)
-    d.text((16, 14), title, fill=FG, font=font(28))
+    d.text((16, 14), title, fill=FG, font=font(26))
     for i, c in enumerate(cols):
-        d.text((row_w + i * (cell_w + 12) + 12, head_h), c, fill=FG, font=font(18))
-    y = head_h + label_h
+        d.text((row_w + i * (cell_w + 12) + 12, 60), c, fill=FG, font=font(17))
+    y = 94
     for r, row in enumerate(imgs):
-        d.text((16, y + 8), rows[r], fill=FG, font=font(20))
+        d.text((16, y + 8), rows[r], fill=FG, font=font(19))
         for i, c in enumerate(row):
             if c:
                 sheet.paste(c, (row_w + i * (cell_w + 12) + 12, y))
@@ -52,68 +50,69 @@ def grid(rows, cols, cells, cell_w, title, path, label_h=34, head_h=60, row_w=22
     print("wrote", path)
 
 
-OPTIONS = [("keystone", "A · Keystone"), ("heart", "B · Winged heart"), ("sprout", "C · First sprout")]
-load = lambda name: Image.open(src / name).convert("RGB")
+def load(folder, name):
+    return Image.open(folder / name).convert("RGB")
 
-# Frames: the player card (phone and desktop) and the Lobby's corner.
-cells = []
-for key, _ in OPTIONS:
-    phone = load(f"frame-{key}-card-667x375.png")
-    desk = load(f"frame-{key}-card-1440x900.png")
-    lobby_p = load(f"frame-{key}-lobby-667x375.png").crop((0, 0, 680, 120))
-    lobby_d = load(f"frame-{key}-lobby-1440x900.png").crop((0, 0, 880, 230))
-    # The desktop card (2× pixels): the whole card, and the frame close up.
-    desk_card = desk.crop((350, 320, 1045, 1745))
-    close = desk.crop((450, 600, 950, 1220))
-    cells.append([close, phone, desk_card, lobby_p, lobby_d])
+
+def strong_pixels(img, base):
+    """How many pixels differ by more than 40 (of 255) from the base."""
+    diff = ImageChops.difference(img, base).convert("L")
+    return sum(1 for v in diff.tobytes() if v > 40)
+
+
+SIZES = ["667x375", "844x390", "852x393-island", "1440x900"]
 grid(
-    [n for _, n in OPTIONS],
-    ["Close-up (desktop card)", "Player card · 667×375", "Player card · 1440×900", "Lobby corner · 667×375", "Lobby corner · 1440×900"],
-    cells,
-    430,
-    "Founder frame — three options (title shown in each option's colour)",
-    out / "frames.png",
+    ["Player card"],
+    SIZES,
+    [[load(mine, f"founder-frame-card-{s}.png") for s in SIZES]],
+    560,
+    "Founder frame (Keystone, still) on the player card",
+    out / "frame.png",
 )
-
-# Titles: three English names, each in the six languages, on the card.
-TITLES = [("founder", "1 · Founder"), ("day-one", "2 · Day One"), ("founding-fan", "3 · Founding Fan")]
 LANGS = ["en", "vi", "es", "zh-Hans", "ja", "ko"]
 grid(
-    [n for _, n in TITLES],
+    ["Player card"],
     LANGS,
-    [[load(f"title-{k}-{l}.png") for l in LANGS] for k, _ in TITLES],
-    300,
-    "Founder title — three names × six languages (player card, 667×375, supporter shimmer at rest)",
-    out / "titles.png",
+    [[load(mine, f"founder-title-{l}-667x375.png") for l in LANGS]],
+    420,
+    "Founder title (supporter look) at 667x375, six languages",
+    out / "title.png",
 )
 
-# Auras in a real duel at battle size: zoomed round the fighter (3×), then
-# the whole screen.
-CHAMPS = ["auralynx", "shadopus"]
-BATTLE = OPTIONS + [("reference", "Ref: Solar aura")]
-ZOOM = (580, 300, 760, 440)  # round the fighter on a 667×375 screen at 2×
-cells = []
-for key, _ in BATTLE:
-    row = [load(f"battle-{key}-{c}-667x375.png").crop(ZOOM).resize((540, 420), Image.LANCZOS) for c in CHAMPS]
-    row += [load(f"battle-{key}-shadopus-667x375.png"), load(f"battle-{key}-auralynx-1440x900.png")]
+# The aura in a duel at 1x: zoomed 3x round the feet, with how many pixels
+# each aura changes strongly there against no aura.
+ZOOM = (280, 150, 390, 225)
+rows, cells = [], []
+for name, label in [("founder", "Founder"), ("solar", "Solar (Lv 80)")]:
+    row, counts = [], []
+    for c in ["auralynx", "shadopus"]:
+        base = load(sheets, f"duel-none-{c}.png").crop(ZOOM)
+        im = load(sheets, f"duel-{name}-{c}.png").crop(ZOOM)
+        counts.append(strong_pixels(im, base))
+        row.append(im.resize((im.width * 3, im.height * 3), Image.NEAREST))
+    print(f"{label}: {counts} pixels changed strongly round the feet (auralynx, shadopus)")
+    row.append(load(sheets, f"duel-{name}-shadopus.png"))
+    rows.append(f"{label}\n{counts[0]} / {counts[1]} px")
     cells.append(row)
 grid(
-    [n.replace("Winged heart", "Heartbeat") for _, n in BATTLE],
-    ["auralynx · 667×375 · 3×", "shadopus · 667×375 · 3×", "shadopus · 667×375", "auralynx · 1440×900"],
+    rows,
+    ["auralynx 1x, zoom 3x", "shadopus 1x, zoom 3x", "shadopus, whole screen 1x"],
     cells,
-    480,
-    "Founder aura — worn in a duel at battle size (Solar, the Lv 80 aura, for scale)",
-    out / "battle-auras.png",
+    440,
+    "Founder aura in a duel at a phone's 1x, next to the Solar aura",
+    out / "aura-battle.png",
 )
-for key, _ in OPTIONS:
-    shutil.copy(src / f"aura-{key}.png", out / f"aura-{key}.png")
+shutil.copy(sheets / "aura-sides.png", out / "aura-sides.png")
 
-# Motion: the title's shimmer, frame by frame (the frame is still).
-grid(
-    ["English", "Vietnamese"],
-    [f"{0.4 + i * 0.35:.2f} s" for i in range(6)],
-    [[load(f"title-shimmer-{l}-{i}.png") for i in range(6)] for l in ["en", "vi"]],
-    300,
-    "Title motion — the shimmer as it shows (plays 3×, then rests)",
-    out / "title-motion.png",
-)
+# The Shop's Founder card and its previews (founder-pack.spec.ts).
+PIECES = ["aura", "frame", "title"]
+for lang in ["en", "vi", "es"]:
+    grid(
+        [f"{p} preview" for p in PIECES] + ["the card"],
+        SIZES,
+        [[load(card, f"founder-{lang}-preview-{p}-{s}.png") for s in SIZES] for p in PIECES]
+        + [[load(card, f"founder-{lang}-{s}.png") for s in SIZES]],
+        480,
+        f"The Shop's Founder card and its previews ({lang})",
+        out / f"shop-previews-{lang}.png",
+    )

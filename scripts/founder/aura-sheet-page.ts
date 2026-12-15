@@ -1,10 +1,11 @@
-// The Founder aura review sheet, drawn in the browser by
-// scripts/founder/sheets.spec.ts: each candidate around several champions
-// from the front, the side and behind, and a strip of its motion. The
-// champion is the game's own SVG (creatureSvg) and the aura goes through the
-// canvas stand-in the Plaza and the Shop use (fx-canvas.ts), behind the
-// champion for the ring and far items and over it for the near ones, as in
-// a battle. Sized as the game sizes an aura (aura-size.ts, ground.ts).
+// The Founder aura's review sheet, drawn in the browser by
+// scripts/founder/sheets.spec.ts: the real aura (collection-fx.ts, as every
+// screen draws it) round several champions from the front, the side and
+// behind, a strip of its motion, and Low and Reduce motion. The champion is
+// the game's own SVG (creatureSvg); the aura goes through the canvas
+// stand-in the Plaza and the Shop use (fx-canvas.ts), the ring and far
+// items behind the champion and the near ones over it, as in a battle.
+// Sized as the game sizes an aura (aura-size.ts, ground.ts).
 import type { CharacterId } from "@arena/shared";
 import {
   creatureSvg,
@@ -12,34 +13,18 @@ import {
   CREATURE_VIEWBOX,
 } from "../../apps/client/src/creature-design";
 import { canvasGraphics } from "../../apps/client/src/skins/fx-canvas";
+import { drawCollectionAura } from "../../apps/client/src/skins/collection-fx";
 import { AURA_ART_SCALE } from "../../apps/client/src/aura-size";
 import {
   BATTLE_GROUND_FLAT,
   footprintScale,
 } from "../../apps/client/src/ground";
-import {
-  heartAura,
-  keystoneAura,
-  sproutAura,
-  type AuraOption,
-  type FounderPalette,
-} from "./aura-options";
 
-export const PALETTES: Record<string, FounderPalette> = {
-  keystone: { main: 0x8c9bff, deep: 0x2b3480, shine: 0xeef2fb },
-  heart: { main: 0xff7aa6, deep: 0xa3265c, shine: 0xfff3e6 },
-  sprout: { main: 0x3fd6a4, deep: 0x13704f, shine: 0xffd65b },
-};
-const OPTIONS: Record<string, (p: FounderPalette) => AuraOption> = {
-  keystone: keystoneAura,
-  heart: heartAura,
-  sprout: sproutAura,
-};
 const [VX, VY, VW, VH] = CREATURE_VIEWBOX.split(" ").map(Number);
 
-/** One champion in one view with the aura at `now`, `px` pixels per art unit. */
+/** One champion in one view wearing `aura` at `now`, `px` pixels per art unit. */
 function cell(
-  option: string,
+  aura: string,
   id: CharacterId,
   view: "down" | "left" | "up",
   now: number,
@@ -68,8 +53,7 @@ function cell(
     encodeURIComponent(creatureSvg(id, view));
   img.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${Math.round(VH * px)}px`;
   const ground = groundEllipse(id);
-  const draw = OPTIONS[option](PALETTES[option]);
-  const ctxs = [back, front].map((c) => {
+  const [g, f] = [back, front].map((c) => {
     const ctx = c.getContext("2d")!;
     ctx.scale(2 * px, 2 * px);
     ctx.translate(ground.cx - VX, ground.cy - VY);
@@ -77,7 +61,18 @@ function cell(
     ctx.scale(k, k);
     return canvasGraphics(ctx) as any;
   });
-  draw(ctxs[0], now, reduced, ctxs[1], BATTLE_GROUND_FLAT, lavish);
+  drawCollectionAura(
+    g,
+    aura,
+    0,
+    0,
+    now,
+    reduced,
+    f,
+    BATTLE_GROUND_FLAT,
+    0,
+    lavish,
+  );
   box.append(back, img, front);
   return box;
 }
@@ -89,9 +84,9 @@ const label = (text: string, cls = "label") => {
   return el;
 };
 
-/** The whole sheet for one candidate. */
+/** The whole sheet for one aura. */
 export function renderAuraSheet(
-  option: string,
+  aura: string,
   title: string,
   champions: CharacterId[],
 ) {
@@ -107,28 +102,27 @@ export function renderAuraSheet(
       ["up", "back"],
     ] as const) {
       const wrap = document.createElement("div");
-      wrap.append(cell(option, id, view, 1500, 1.6), label(`${id} · ${name}`));
+      wrap.append(cell(aura, id, view, 1500, 1.6), label(`${id} · ${name}`));
       grid.append(wrap);
     }
   document.body.append(grid);
   // Motion: one turn of the orbit (9 s, aura-turn.ts) in eight steps.
   document.body.append(
-    label("Motion: one 9-second turn, every 1.125 s (front view, High)", "sub"),
+    label("Motion: one 9-second turn, every 1.125 s (front, High)", "sub"),
   );
   const strip = document.createElement("div");
   strip.className = "strip";
   for (let i = 0; i < 8; i++) {
     const wrap = document.createElement("div");
     wrap.append(
-      cell(option, champions[0], "down", i * 1125, 0.85),
+      cell(aura, champions[0], "down", i * 1125, 0.85),
       label(`${(i * 1.125).toFixed(2)} s`),
     );
     strip.append(wrap);
   }
   document.body.append(strip);
-  // Low graphics and Reduce motion: no glints, a still frame.
   document.body.append(
-    label("Low graphics (no glints) · Reduce motion (still)", "sub"),
+    label("Low graphics (no extra layers) · Reduce motion (still)", "sub"),
   );
   const quiet = document.createElement("div");
   quiet.className = "strip";
@@ -138,7 +132,7 @@ export function renderAuraSheet(
   ] as const) {
     const wrap = document.createElement("div");
     wrap.append(
-      cell(option, champions[0], "down", 1500, 0.85, lavish, reduced),
+      cell(aura, champions[0], "down", 1500, 0.85, lavish, reduced),
       label(name),
     );
     quiet.append(wrap);

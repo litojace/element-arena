@@ -1,8 +1,21 @@
 import { mkdirSync } from "node:fs";
 import { test, type Page } from "@playwright/test";
+import {
+  createRoom,
+  openHub,
+  openPlayPanel,
+  pickRoomMode,
+  pushUntilBattle,
+} from "../../tests/visual/helpers";
 
-/** Where the sheets go: docs/founder/ (OUT to look at them elsewhere first). */
-const OUT = process.env.OUT ?? "docs/founder";
+/**
+ * The Founder aura's review pictures (docs/founder/): the real aura from
+ * every side, and worn in a duel at 1x next to the Solar aura and no aura,
+ * for compose.py. The frame, the title and the Shop's previews come from
+ * the visual specs (founder-cosmetics.spec.ts, founder-pack.spec.ts) with
+ * VISUAL_SHOTS.
+ */
+const OUT = process.env.OUT ?? "test-results/founder-sheets";
 mkdirSync(OUT, { recursive: true });
 
 const SHEET_CSS = `
@@ -17,7 +30,6 @@ const SHEET_CSS = `
 `;
 
 async function sheetPage(page: Page) {
-  await page.goto("/favicon.svg").catch(() => {});
   await page.setContent(
     `<!doctype html><html><head><style>${SHEET_CSS}</style></head><body></body></html>`,
   );
@@ -28,366 +40,70 @@ async function sheetPage(page: Page) {
   await page.waitForFunction(() => (window as any).sheetReady === true);
 }
 
-const AURAS = [
-  ["keystone", "A · Keystone — platinum ring, keystone gems with a heart"],
-  ["heart", "B · Heartbeat — a ring that beats, hearts rising"],
-  ["sprout", "C · First sprout — leaves spiralling up, a gold seed"],
-] as const;
 // Four builds: a cat, a big-shelled tortoise, a winged bird, a floating octopus.
 const CHAMPIONS = ["auralynx", "terradon", "halcyra", "shadopus"];
 
-for (const [option, title] of AURAS)
-  test(`aura sheet ${option}`, async ({ page }) => {
-    await page.setViewportSize({ width: 1400, height: 900 });
-    await sheetPage(page);
-    await page.evaluate(
-      ([o, t, c]) => (window as any).renderAuraSheet(o, t, c),
-      [option, title, CHAMPIONS] as const,
-    );
-    await page.waitForFunction(() =>
-      [...document.images].every((i) => i.complete && i.naturalWidth > 0),
-    );
-    await page.screenshot({
-      path: `${OUT}/aura-${option}.png`,
-      fullPage: true,
-    });
-  });
-
-// ── Frames: each candidate on the player card and the Lobby's corner.
-import { FRAMES, PALETTES } from "./frame-options.mjs";
-import { openLobby } from "../../tests/visual/helpers";
-
-const FRAME_OPTIONS = [
-  ["keystone", "A · Keystone"],
-  ["heart", "B · Winged heart"],
-  ["sprout", "C · First sprout"],
-] as const;
-const uri = (s: string) =>
-  `url("data:image/svg+xml;utf8,${encodeURIComponent(s)}")`;
-/** The candidate's rules, as collection-frames.css writes the Cup's. */
-function frameCss(option: keyof typeof FRAMES) {
-  const art = FRAMES[option]((PALETTES as any)[option]);
-  const sel = '.raid-cosmetic-preview[data-cosmetic="founder-frame"]';
-  // Still, like every frame (owner, 15 Dec: "nổi bật xíu thôi ko cần hiệu
-  // ứng", it stands out by its design, with no effect; frames never move,
-  // 18 Nov).
-  return `${sel}{box-shadow:none}
-${sel}::before{content:"";position:absolute;inset:-20%;z-index:1;background:center/100% 100% no-repeat;pointer-events:none;background-image:${uri(art.ring)}}
-${sel}::after{content:"";position:absolute;z-index:2;background:center/contain no-repeat;pointer-events:none;top:-30%;left:50%;width:44%;height:31%;transform:translateX(-50%);background-image:${uri(art.crest)}}`;
-}
-const SIZES = [
-  { name: "667x375", width: 667, height: 375, phone: true },
-  { name: "1440x900", width: 1440, height: 900, phone: false },
-];
-export const RAIDS = {
-  clears: 4,
-  totalClears: 5,
-  highestPeril: 3,
-  bestSeconds: null,
-  titles: [],
-  cosmetics: ["founder-frame"],
-  bosses: {
-    grumblecrag: { clears: 4, highestPeril: 3, bestSeconds: 90, runs: 6 },
-  },
-  loadout: { frame: "founder-frame" },
-};
-
-for (const [option, name] of FRAME_OPTIONS)
-  for (const size of SIZES)
-    test(`frame sheet ${option} ${size.name}`, async ({ browser }) => {
-      const context = await browser.newContext({
-        viewport: { width: size.width, height: size.height },
-        isMobile: size.phone,
-        hasTouch: size.phone,
-        deviceScaleFactor: 2,
-      });
-      const page = await context.newPage();
-      const color = "#" + (PALETTES as any)[option].main.slice(1);
-      await page.addInitScript(
-        ({ raids, color }) => {
-          const w = window as any;
-          w.__raids = raids;
-          w.__accountPatch = { title: "Founder", titleColor: color };
-        },
-        { raids: RAIDS, color },
-      );
-      // Sheet-only: the portrait draws frames it knows; this one isn't in
-      // the catalogue until the owner picks.
-      await page.route(
-        /\/apps\/client\/src\/portraits\.ts(?:\?|$)/,
-        async (route) => {
-          const response = await route.fetch();
-          const body = (await response.text()).replace(
-            "frame && frames.has(frame)",
-            'frame && (frames.has(frame) || frame === "founder-frame")',
-          );
-          await route.fulfill({ response, body });
-        },
-      );
-      await openLobby(page);
-      await page.addStyleTag({ content: frameCss(option) });
-      await page.waitForTimeout(600);
-      await page.screenshot({
-        path: `${OUT}/frame-${option}-lobby-${size.name}.png`,
-      });
-      await page.click("#account-profile");
-      await page.locator(".profile-panel").waitFor();
-      await page.waitForTimeout(1200);
-      await page.screenshot({
-        path: `${OUT}/frame-${option}-card-${size.name}.png`,
-      });
-      void name;
-      await context.close();
-    });
-
-// A shipped frame at the same size, to compare the Lobby corner's name.
-test("baseline winter-frame 667x375", async ({ browser }) => {
-  const context = await browser.newContext({
-    viewport: { width: 667, height: 375 },
-    isMobile: true,
-    hasTouch: true,
-  });
-  const page = await context.newPage();
-  await page.addInitScript(
-    (raids) => {
-      (window as any).__raids = raids;
-    },
-    {
-      ...RAIDS,
-      cosmetics: ["winter-frame"],
-      loadout: { frame: "winter-frame" },
-    },
+test("the Founder aura from every side", async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await page.goto("/favicon.svg").catch(() => {});
+  await sheetPage(page);
+  await page.evaluate(
+    ([c]) =>
+      (window as any).renderAuraSheet(
+        "founder-aura",
+        "Founder aura, the real one, as every screen draws it",
+        c,
+      ),
+    [CHAMPIONS] as const,
   );
-  await openLobby(page);
-  await page.waitForTimeout(600);
-  await page.screenshot({
-    path: `${OUT}/baseline-winter-lobby-667x375.png`,
-    clip: { x: 0, y: 0, width: 340, height: 60 },
-  });
-  await context.close();
+  await page.waitForFunction(() =>
+    [...document.images].every((i) => i.complete && i.naturalWidth > 0),
+  );
+  await page.screenshot({ path: `${OUT}/aura-sides.png`, fullPage: true });
 });
 
-// ── Titles: each candidate on the player card in the six languages.
-const TITLE_OPTIONS: Record<string, Record<string, string>> = {
-  founder: {
-    en: "Founder",
-    vi: "Thành Viên Sáng Lập",
-    es: "Miembro Fundador",
-    "zh-Hans": "创始元老",
-    ja: "創設メンバー",
-    ko: "창립 멤버",
-  },
-  "day-one": {
-    en: "Day One",
-    vi: "Fan Từ Ngày Đầu",
-    es: "Desde el Día Uno",
-    "zh-Hans": "首日元老",
-    ja: "初日からの仲間",
-    ko: "첫날부터 함께",
-  },
-  "founding-fan": {
-    en: "Founding Fan",
-    vi: "Fan Cứng Đời Đầu",
-    es: "Fan de la Primera Hora",
-    "zh-Hans": "创始粉丝",
-    ja: "はじまりのサポーター",
-    ko: "원조 서포터",
-  },
-};
-const TITLE_COLOR = process.env.TITLE_COLOR ?? "#8c9bff";
-/** A supporter title's paint: its colour with a pale light, a sweep three
- * times as it shows, then still; a heart either side. */
-function supporterTitleCss(color: string) {
-  const heart = `url("data:image/svg+xml;utf8,${encodeURIComponent(
-    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 18'><path d='M10 17C2 11 0 7.5 0 5A5 5 0 0 1 10 3A5 5 0 0 1 20 5C20 7.5 18 11 10 17Z' fill='${color}' stroke='#0d0d0f' stroke-width='1.6'/></svg>`,
-  )}")`;
-  const t = ':root[data-ui="poster"] .title-tag[data-look="supporter"]';
-  return `@keyframes supporter-sweep{from{background-position:110% 0,0 0}to{background-position:-10% 0,0 0}}
-${t} > span{-webkit-text-fill-color:transparent;-webkit-background-clip:text;background-clip:text;
-background-image:linear-gradient(100deg,transparent 40%,#fff 49%,#fff 51%,transparent 60%),linear-gradient(180deg,color-mix(in srgb,var(--title) 30%,#fff),var(--title) 55%,color-mix(in srgb,var(--title) 80%,#fff) 100%);
-background-size:300% 100%,100% 100%;background-repeat:no-repeat;animation:supporter-sweep 1.8s ease-in-out .4s 3 both}
-${t} > i:not(.supporter-mark){display:none}
-${t} > .supporter-mark{flex:none;width:.85em;height:.78em;background:${heart} center/contain no-repeat}`;
-}
-for (const [option, words] of Object.entries(TITLE_OPTIONS))
-  for (const [lang, word] of Object.entries(words))
-    test(`title sheet ${option} ${lang}`, async ({ browser }) => {
+// In a duel at 667x375, 1x (a player's phone): the Founder aura, the Solar
+// aura (Lv 80) and none, for compose.py's side by side and its measure of
+// how much each changes round the feet.
+for (const [name, aura] of [
+  ["founder", "founder-aura"],
+  ["solar", "solar-aura"],
+  ["none", null],
+] as const)
+  for (const champion of ["auralynx", "shadopus"])
+    test(`a duel at 1x: ${name} on ${champion}`, async ({ browser }) => {
       const context = await browser.newContext({
         viewport: { width: 667, height: 375 },
         isMobile: true,
         hasTouch: true,
-        deviceScaleFactor: 2,
+        deviceScaleFactor: 1,
       });
       const page = await context.newPage();
-      await page.addInitScript(
-        ({ color, lang }) => {
-          (window as any).__accountPatch = {
-            title: "Founder",
-            titleColor: color,
-          };
-          // As `?lang=` leaves it (i18n/index.ts): the language kept.
-          localStorage.setItem("ea-locale", lang);
+      await openHub(page);
+      await page.evaluate(
+        ({ aura, champion }) => {
+          const w = window as any;
+          w.__room("pvp", { mode: "duel", phase: "lobby" });
+          const me = w.__snap.players.find((p: any) => p.id === "me");
+          me.raidLook = { aura };
+          me.character = champion;
         },
-        { color: TITLE_COLOR, lang },
+        { aura, champion },
       );
-      await openLobby(page);
-      await page.click("#account-profile");
-      await page.locator(".profile-panel .pf-card").waitFor();
-      // The candidate's words in the title's Epic look (a glint): the title
-      // isn't in the game yet, so its words are put in place here.
-      await page.addStyleTag({ content: supporterTitleCss(TITLE_COLOR) });
-      await page.evaluate((word) => {
-        for (const tag of document.querySelectorAll<HTMLElement>(
-          ".profile-panel .title-tag",
-        )) {
-          tag.dataset.look = "supporter";
-          tag.querySelector(":scope > span")!.textContent = word;
-          const edge = tag.querySelector<HTMLElement>(".title-edge");
-          if (edge) ((edge.textContent = word), (edge.dataset.edge = word));
-          // A heart either side, drawn (no font has one: CLAUDE.md rule 9).
-          for (const end of ["afterbegin", "beforeend"] as const)
-            tag.insertAdjacentHTML(
-              end,
-              '<i class="supporter-mark" aria-hidden="true"></i>',
-            );
-        }
-      }, word);
-      // At rest (after its three sweeps), as most players will see it.
-      await page.waitForTimeout(500);
+      await openPlayPanel(page);
+      await pickRoomMode(page, "duel");
+      await createRoom(page);
       await page.evaluate(() => {
-        for (const a of document.getAnimations())
-          if ((a.effect as KeyframeEffect)?.target?.closest?.(".title-tag"))
-            a.finish();
+        const w = window as any;
+        w.__snap.phase = "playing";
+        w.__snap.remaining = 90;
+        w.__push();
       });
-      await page
-        .locator(".profile-panel .pf-card")
-        .screenshot({ path: `${OUT}/title-${option}-${lang}.png` });
-      if (option === "founder" && (lang === "vi" || lang === "en")) {
-        const tag = page.locator(".profile-panel .pf-card .title-tag").first();
-        for (let i = 0; i < 6; i++) {
-          await page.evaluate(
-            (ms) => {
-              for (const a of document.getAnimations())
-                if (
-                  (a.effect as KeyframeEffect)?.target?.closest?.(".title-tag")
-                ) {
-                  a.pause();
-                  a.currentTime = ms;
-                }
-            },
-            400 + i * 350,
-          );
-          const b = (await tag.boundingBox())!;
-          await page.screenshot({
-            path: `${OUT}/title-shimmer-${lang}-${i}.png`,
-            clip: {
-              x: b.x - 12,
-              y: b.y - 10,
-              width: b.width + 24,
-              height: b.height + 20,
-            },
-          });
-        }
+      await pushUntilBattle(page);
+      for (let i = 0; i < 6; i++) {
+        await page.evaluate(() => (window as any).__push());
+        await page.waitForTimeout(400);
       }
+      await page.screenshot({ path: `${OUT}/duel-${name}-${champion}.png` });
       await context.close();
     });
-
-// ── The aura worn in a real duel, at battle size (the game's own aura
-// renderer, collection-fx.ts, with the candidate patched in by id).
-import {
-  openHub,
-  openPlayPanel,
-  pickRoomMode,
-  createRoom,
-  pushUntilBattle,
-} from "../../tests/visual/helpers";
-for (const option of [
-  "keystone",
-  "heart",
-  "sprout",
-  "reference",
-  "founder",
-  "none",
-])
-  for (const size of [
-    { name: "667x375", width: 667, height: 375, phone: true },
-    { name: "1440x900", width: 1440, height: 900, phone: false },
-  ])
-    for (const champion of ["auralynx", "shadopus"])
-      test(`battle aura ${option} ${champion} ${size.name}`, async ({
-        browser,
-      }) => {
-        const context = await browser.newContext({
-          viewport: { width: size.width, height: size.height },
-          isMobile: size.phone,
-          hasTouch: size.phone,
-          // DPR=1: as a player's screen shows it (the LEAD's check, 15 Dec).
-          deviceScaleFactor: Number(process.env.DPR ?? 2),
-        });
-        const page = await context.newPage();
-        await page.route(
-          /\/skins\/collection-fx\.ts(?:\?|$)/,
-          async (route) => {
-            const response = await route.fetch();
-            const marker =
-              "if (drawRaidAura(g, id, x, y, now, reduced, front, flat, lift)) return true;";
-            const body = await response.text();
-            if (!body.includes(marker))
-              throw new Error("collection-fx.ts: aura hook marker not found");
-            await route.fulfill({
-              response,
-              body: body.replace(
-                marker,
-                'if (id.startsWith("founder-aura-") && globalThis.__founderAura) { globalThis.__founderAura(g, id, now, reduced, front, flat); return true; }' +
-                  marker,
-              ),
-            });
-          },
-        );
-        await openHub(page);
-        await page.addScriptTag({
-          type: "module",
-          url: "/@fs" + process.cwd() + "/scripts/founder/aura-battle-hook.ts",
-        });
-        await page.waitForFunction(
-          () => (globalThis as any).__founderAuraReady === true,
-        );
-        await page.evaluate(
-          ({ aura, champion }) => {
-            const w = window as any;
-            w.__room("pvp", { mode: "duel", phase: "lobby" });
-            const me = w.__snap.players.find((p: any) => p.id === "me");
-            me.raidLook = { aura };
-            me.character = champion;
-          },
-          {
-            aura:
-              option === "none"
-                ? null
-                : option === "reference"
-                  ? "solar-aura"
-                  : option === "founder"
-                    ? "founder-aura"
-                    : `founder-aura-${option}`,
-            champion,
-          },
-        );
-        await openPlayPanel(page);
-        await pickRoomMode(page, "duel");
-        await createRoom(page);
-        await page.evaluate(() => {
-          const w = window as any;
-          w.__snap.phase = "playing";
-          w.__snap.remaining = 90;
-          w.__push();
-        });
-        await pushUntilBattle(page);
-        for (let i = 0; i < 6; i++) {
-          await page.evaluate(() => (window as any).__push());
-          await page.waitForTimeout(400);
-        }
-        await page.screenshot({
-          path: `${OUT}/battle-${option}-${champion}-${size.name}.png`,
-        });
-        await context.close();
-      });
