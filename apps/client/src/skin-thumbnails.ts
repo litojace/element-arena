@@ -1,7 +1,7 @@
 import type { CharacterId } from "@arena/shared";
 import { fighterArt } from "./fighter-art";
 import { canvasPng, idle, sizedSvg } from "./svg-raster";
-import { fighterFrame, frameViewBox } from "./fighter-frame";
+import { fighterFrame, frameViewBox } from "./animation/fighter-frame";
 
 /**
  * Skin thumbnails (the Shop and Wardrobe catalogue, Roster → Skins, reward
@@ -43,7 +43,7 @@ import { fighterFrame, frameViewBox } from "./fighter-frame";
 
 /**
  * The frame a skin's thumbnail is drawn in: every skin and Awakening stage
- * whole, from the front. Measured, never set by hand (fighter-frame.ts):
+ * whole, from the front. Measured, never set by hand (animation/fighter-frame.ts):
  * every look's measured rig parts and every champion's ground shadow. The
  * fighter's usual frame (0 -12 200 202) cut the crests and crowns of some.
  */

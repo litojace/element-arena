@@ -1,7 +1,7 @@
 import { CHARACTERS, type CharacterId } from "@arena/shared";
-import { groundEllipse } from "./creature-design";
-import { inkExtent, type Box } from "./animation/rig-bounds";
-import type { Facing } from "./animation/controller";
+import { groundEllipse } from "../creature-design";
+import { inkExtent, type Box } from "./rig-bounds";
+import type { Facing } from "./controller";
 
 /** Room round a ground shadow, as the measured boxes have (rig-bounds). */
 const SHADOW_MARGIN = 2;

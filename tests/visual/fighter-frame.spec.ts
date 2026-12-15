@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
  * A whole fighter's still picture is never cut by its frame (owner, 15 Dec:
  * "tại sao lại có những cái limit khung hình như vày vậy. bỏ đi"). The frame
  * pictures of whole fighters are drawn in (skin thumbnails, from the front)
- * is measured, not set by hand (fighter-frame.ts: the rig's measured boxes
+ * is measured, not set by hand (animation/fighter-frame.ts: the rig's measured boxes
  * and every ground shadow). Here every champion's every look, at every
  * stage, is drawn whole in each view into a far wider box: every pixel it
  * paints must lie inside the frame for that view.
@@ -33,7 +33,7 @@ test("every look's still lies inside the measured fighter frame", async ({
         `/@fs${root}/apps/client/src/animation/rig-drawings.ts`
       );
       const { fighterFrame } = await import(
-        `/@fs${root}/apps/client/src/fighter-frame.ts`
+        `/@fs${root}/apps/client/src/animation/fighter-frame.ts`
       );
       const { extentOf, MEASURE_VIEWBOX } = await import(
         `/@fs${root}/scripts/rig-bounds/extent.ts`
