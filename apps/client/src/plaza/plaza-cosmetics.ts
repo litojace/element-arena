@@ -52,7 +52,7 @@ import { auraScale } from "../aura-size";
 import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { CREATURE_VIEWBOX, type CreaturePart } from "../creature-design";
-import type { PlazaView } from "./plaza-view";
+import { plazaFxAngle, type PlazaView } from "./plaza-view";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 
 type G = Phaser.GameObjects.Graphics;
@@ -414,12 +414,8 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         sc,
         now: o.now,
         dt,
-        angle:
-          moving && (b.vx || b.vy)
-            ? Math.atan2(b.vy ?? 0, b.vx ?? 0)
-            : (b.face ?? -1) > 0
-              ? 0
-              : Math.PI,
+        // The view drawn, not the step's heading (plaza-view.ts).
+        angle: plazaFxAngle(b.view ?? "down", b.face ?? -1),
         moving,
         dashing: !!b.dash,
         hurt: !!b.stun,
