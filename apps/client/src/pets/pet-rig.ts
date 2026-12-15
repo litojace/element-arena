@@ -645,6 +645,13 @@ export const PET_MOVES: Record<
       every: readonly [number, number];
       lift: number;
       step: number;
+      /**
+       * Seen from the front or back: how far the foot swings out and turns
+       * at its hip (a Shellkin's legs lift into its shell's shade, so its
+       * shuffle shows by the swing).
+       */
+      out: number;
+      turn: number;
       dur: number;
       again: number;
     } | null;
@@ -677,7 +684,15 @@ export const PET_MOVES: Record<
   quillpup: {
     stride: 1.15,
     // Quick little taps, a hop from foot to foot.
-    feet: { every: [1.2, 2.6], lift: 3.2, step: 1, dur: 0.34, again: 0.5 },
+    feet: {
+      every: [1.2, 2.6],
+      lift: 3.2,
+      step: 1,
+      out: 0.3,
+      turn: 0.12,
+      dur: 0.34,
+      again: 0.5,
+    },
     idle: ["look", "nose", "ruffle", "stretch"],
     tap: ["curl", "shake", "sniff"],
     power: "curl",
@@ -688,7 +703,15 @@ export const PET_MOVES: Record<
   shellkin: {
     stride: 2.4,
     // A slow shuffle: a foot lifts low and plods a little forward.
-    feet: { every: [1.8, 3.6], lift: 2.2, step: 1.8, dur: 0.62, again: 0.4 },
+    feet: {
+      every: [1.8, 3.6],
+      lift: 2.2,
+      step: 1.8,
+      out: 1.6,
+      turn: 0.3,
+      dur: 0.62,
+      again: 0.4,
+    },
     idle: ["look", "peek", "stretch"],
     tap: ["tuck", "love", "sniff"],
     power: "tuck",
@@ -1273,8 +1296,10 @@ export class PetAnimator {
         foot.y -= up * feet.lift;
         // Forward is -x (the art faces left); seen from the front or back,
         // only up, a little out.
-        foot.x += side ? -up * feet.step : (this.footSide ? 1 : -1) * up * 0.3;
-        foot.r += (this.footSide ? 1 : -1) * up * 0.12;
+        foot.x += side
+          ? -up * feet.step
+          : (this.footSide ? 1 : -1) * up * feet.out;
+        foot.r += (this.footSide ? 1 : -1) * up * feet.turn;
         // The other foot takes its weight.
         P.body.r += (this.footSide ? -1 : 1) * up * 0.012;
       }
