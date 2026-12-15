@@ -13,6 +13,7 @@ import type { Fig } from "../v7/kit";
 import { token } from "../../app-store/compose";
 import { at, type Frame } from "./kit";
 import { both, inPaw, noGroundShadow, reach } from "./perform";
+import { shout } from "./cheer";
 import { glowStick } from "./props";
 
 type Row = {
@@ -32,12 +33,12 @@ type Row = {
  * hide part of its neighbours and of the row behind.
  */
 const ROWS: Row[] = [
-  { size: 0.8, heads: 0.2, spacing: 0.5, lit: 1, z: 12 },
-  { size: 1.02, heads: 0.3, spacing: 0.64, lit: 0.9, z: 14 },
-  { size: 1.28, heads: 0.47, spacing: 0.84, lit: 0.84, z: 16 },
+  { size: 0.8, heads: 0.2, spacing: 0.56, lit: 1, z: 12 },
+  { size: 1.02, heads: 0.26, spacing: 0.74, lit: 0.92, z: 14 },
+  { size: 1.28, heads: 0.32, spacing: 1.02, lit: 0.84, z: 16 },
 ];
 /** A glow stick, in art units: long enough to stand up past its holder's head, over the row behind. */
-const STICK = { length: 112, thick: 7 };
+const STICK = { length: 112, thick: 4.4 };
 /** From behind, a champion's arm on our left and on our right. */
 const STICK_ARM = { left: "armL", right: "armR" } as const;
 
@@ -96,6 +97,7 @@ const CHEERS = [
 export function crowd(fr: Frame, spill: string) {
   const { S } = fr;
   const parts: string[] = [];
+  const shouts: string[] = [];
   const row = (fans: Fan[], r: Row, shift: number) => {
     const h = r.size * S;
     // Enough to run off both sides of the canvas, as a full hall would;
@@ -118,7 +120,9 @@ export function crowd(fr: Frame, spill: string) {
       // Only an arm with a stick is raised: an empty paw swung out stands
       // off the body from behind.
       const near = x < 0 ? -1 : 1;
-      const sides = !fan.stick ? [] : i % 3 === 0 ? [near, -near] : [near];
+      // Every other fan holds one; one in six waves two.
+      const sides =
+        !fan.stick || i % 2 ? [] : i % 6 === 0 ? [near, -near] : [near];
       const grips = sides.map((side) => {
         const arm = side < 0 ? STICK_ARM.left : STICK_ARM.right;
         const grip = reach(
@@ -165,8 +169,11 @@ export function crowd(fr: Frame, spill: string) {
         z: r.z,
       };
       parts.push(fig(fan.champion, look));
+      // A shout: a small fan of lines right over the head of one fan in three.
+      if (i % 3 === 1)
+        shouts.push(shout(p.x, p.y - h * 0.98, h * 0.16, cheer.lean * 2, r.z));
     });
   };
   ROWS.forEach((r, k) => row(FANS[k], r, k % 2 ? 0.5 : 0));
-  return parts.join("");
+  return parts.join("") + shouts.join("");
 }

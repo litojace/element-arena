@@ -1,31 +1,36 @@
 /**
  * Manga cheering for the v8 store art: the marks comics draw round a crowd
- * that is shouting. Bursts of short lines off a head, hearts and sparkles
+ * that is shouting. A fan of short lines over a head, hearts and sparkles
  * floating up towards the stage, confetti in the air. No words: only marks.
  * Drawn in the game's ink and tokens; positions and sizes in px.
  */
-import { INK, PAPER, star } from "../v7/kit";
+import { GOLD, INK, star } from "../v7/kit";
 import { token } from "../../app-store/compose";
 
 const n = (v: number) => v.toFixed(0);
 
-/** A shout: short tapered lines bursting up and out from (x, y), r long, fanned round an angle. */
+/**
+ * A shout over a head at (x, y): three short lines fanned up and out, r
+ * long, in gold with an ink edge, as comics draw a cheer. Its own layer at
+ * z, so it sits with the row of the fan who shouts.
+ */
 export function shout(
   x: number,
   y: number,
   r: number,
   lean: number,
-  colour = PAPER,
+  z: number,
 ) {
-  return [-34, -12, 12, 34]
+  const lines = [-32, 0, 32]
     .map((a, i) => {
       const t = ((a + lean - 90) * Math.PI) / 180;
-      const near = r * 0.45;
-      const far = r * (i % 2 ? 1 : 0.8);
+      const near = r * 0.3;
+      const far = r * (i === 1 ? 1 : 0.8);
       const d = `M${n(x + Math.cos(t) * near)} ${n(y + Math.sin(t) * near)} L${n(x + Math.cos(t) * far)} ${n(y + Math.sin(t) * far)}`;
-      return `<path d="${d}" stroke="${INK}" stroke-width="${n(r * 0.2)}" stroke-linecap="round"/><path d="${d}" stroke="${colour}" stroke-width="${n(r * 0.11)}" stroke-linecap="round"/>`;
+      return `<path d="${d}" stroke="${INK}" stroke-width="${n(r * 0.3)}" stroke-linecap="round"/><path d="${d}" stroke="${GOLD}" stroke-width="${n(r * 0.17)}" stroke-linecap="round"/>`;
     })
     .join("");
+  return `<svg style="position:absolute;inset:0;width:100%;height:100%;z-index:${z};overflow:visible">${lines}</svg>`;
 }
 
 /** A heart centred at (x, y), r across, tipped by tilt degrees. */
@@ -34,8 +39,8 @@ export function heart(x: number, y: number, r: number, tilt: number) {
 }
 
 /**
- * The cheering over a crowd W wide whose heads top out near y: shouts off
- * the heads, hearts and sparkles rising for `rise` px above them.
+ * The cheering over a crowd W wide whose heads top out near y: hearts and
+ * sparkles rising for `rise` px above them.
  */
 export function cheering(
   W: number,
@@ -45,14 +50,11 @@ export function cheering(
   colours: string[],
 ) {
   const marks: string[] = [];
-  const count = Math.round(W / (unit * 0.62));
+  const count = Math.round(W / (unit * 0.5));
   for (let i = 0; i < count; i++) {
     const x = ((i + 0.5) / count) * W + Math.sin(i * 2.4) * unit * 0.12;
     const up = ((i * 0.618034) % 1) * rise;
-    const kind = i % 4;
-    if (kind === 0)
-      marks.push(shout(x, y - up * 0.25, unit * 0.2, Math.sin(i) * 18));
-    else if (kind === 1)
+    if (i % 2)
       marks.push(
         heart(
           x,
@@ -61,7 +63,7 @@ export function cheering(
           Math.sin(i * 1.7) * 20,
         ),
       );
-    else if (kind === 2)
+    else
       marks.push(
         star(
           x,
@@ -70,16 +72,6 @@ export function cheering(
           colours[i % colours.length],
           "spark",
           i * 19,
-        ),
-      );
-    else
-      marks.push(
-        shout(
-          x,
-          y - up * 0.2,
-          unit * 0.15,
-          Math.sin(i * 3) * 24,
-          colours[i % colours.length],
         ),
       );
   }
