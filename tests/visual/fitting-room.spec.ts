@@ -775,9 +775,11 @@ for (const size of [SIZES[0], SIZES[2]])
 
 // Where the fighter stands on a phone's stage (owner, 29 Nov): in the
 // middle, unless the right-hand rail has buttons beside its body (a
-// Mythical's Ultimate and awakening stages), when it stands in the room left
-// of the rail. Moved left with only Entrance and Victory in the corner above
-// its head, it just looked off-centre.
+// Mythical's awakening stages), when it stands in the room left of the
+// rail. Moved left with only Entrance and Victory in the corner above its
+// head, it just looked off-centre. A Legendary, with its Ultimate as a third
+// icon there and no stages, stands in the middle too (owner, 15 Dec: it
+// stood left like a Mythical's).
 for (const size of [
   { name: "667x375", width: 667, height: 375 },
   SIZES[2],
@@ -794,20 +796,33 @@ for (const size of [
     });
     try {
       // The fighter's centre against the stage's, in px (left is negative).
-      const offset = async (mythical: boolean) => {
+      const offset = async (look: "plain" | "legendary" | "mythical") => {
         const page = await context.newPage();
-        // Voltkit wears the harness's Mythical (Storm Revenant), or its own
-        // look.
-        await shopServer(page, mythical ? {} : { cleared: ["voltkit"] });
+        // Voltkit wears the harness's Mythical (Storm Revenant), a Legendary
+        // (Sky Pirates), or its own look.
+        await shopServer(
+          page,
+          look === "mythical"
+            ? {}
+            : look === "legendary"
+              ? {
+                  looks: {
+                    voltkit: { skin: "voltkit-sky-pirates", stage: 1 },
+                  },
+                }
+              : { cleared: ["voltkit"] },
+        );
         const errors = await openLobby(page);
         if (size.name.endsWith("island")) await setInsets(page, ISLAND);
         await page.click('.lobby-rail [data-lobby-action="shop"]');
         await expect(page.locator(".fit-live")).toBeVisible();
+        // The stage picker is a Mythical's alone; a Legendary has the
+        // Ultimate's icon too.
         await expect(page.locator(".fit-awaken .ui-btn")).toHaveCount(
-          mythical ? 3 : 0,
+          look === "mythical" ? 3 : 0,
         );
         await expect(page.locator(".fit-plays .ui-btn")).toHaveCount(
-          mythical ? 3 : 2,
+          look === "plain" ? 2 : 3,
         );
         await settle(page);
         const dx = await page.evaluate(() => {
@@ -823,9 +838,13 @@ for (const size of [
         await page.close();
         return dx;
       };
-      expect(Math.abs(await offset(false)), "in the middle").toBeLessThan(1);
+      expect(Math.abs(await offset("plain")), "in the middle").toBeLessThan(1);
+      expect(
+        Math.abs(await offset("legendary")),
+        "a Legendary in the middle",
+      ).toBeLessThan(1);
       // Half the rail (48 px) to the left.
-      expect(await offset(true), "left of the rail").toBeCloseTo(-24, 0);
+      expect(await offset("mythical"), "left of the rail").toBeCloseTo(-24, 0);
     } finally {
       await context.close();
     }

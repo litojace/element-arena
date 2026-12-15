@@ -219,18 +219,12 @@ export function reviewChampions(canvas = false, group?: number) {
           top = asset.y * 2 + 130 - asset.originY * asset.height;
         const px = Math.round(((x - left) * image.width) / asset.width),
           py = Math.round(((y - top) * image.height) / asset.height);
-        // The median of the 3×3 pixels round the point: a joint on a part's
-        // outline (Glacelle's back arm sits on its translucent body's edge)
-        // takes in a column of anti-aliased edge, which pulled a mean below
-        // the check's bar as the crop's pixel grid moved by a fraction
-        // (measured crops, docs/rig-bounds.md). A part missing there still
-        // reads near 0.
-        const window = [
-          ...c
+        return (
+          c
             .getImageData(Math.max(0, px - 1), Math.max(0, py - 1), 3, 3)
-            .data.filter((_, i) => i % 4 === 3),
-        ].sort((a, b) => a - b);
-        return window[4];
+            .data.filter((_, i) => i % 4 === 3)
+            .reduce((sum, v) => sum + v, 0) / 9
+        );
       };
       for (const r of rigs) {
         const dir = (r.rig as any).dir as "left" | "right" | "up";

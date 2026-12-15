@@ -1,4 +1,4 @@
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { io, type Socket } from "socket.io-client";
 import { createArenaServer } from "../../apps/server/src/server";
 import { fakeAccounts } from "../helpers/accounts";
@@ -299,8 +299,17 @@ it("tosses a gift box for everyone in your Plaza, one at a time, and its orbs ar
   for (const e of thanks) expect(e.player).toBe(thrower);
   // What nobody catches fades away.
   await ticks(Math.ceil(PLAZA_GIFT.lastsMs / 50));
-  const gone = new Set(ann.seen.giftGone.map(([, o]) => o));
-  for (const [o] of gift.orbs) expect(gone.has(o)).toBe(true);
+  // The fade is sent in the burst of steps above; wait for its message
+  // rather than a fixed moment (a loaded runner can take longer), and name
+  // any orb that never arrives.
+  const notGone = () => {
+    const gone = new Set(ann.seen.giftGone.map(([, o]) => o));
+    return gift.orbs.map(([o]) => o).filter((o) => !gone.has(o));
+  };
+  await vi.waitFor(
+    () => expect(notGone(), "orbs never reported gone").toEqual([]),
+    { timeout: 2000, interval: 20 },
+  );
   // None left today: the database says so, and nobody sees a toss.
   const pause = () =>
     new Promise((res) => setTimeout(res, PLAZA_GIFT.throwSeconds * 1000 + 100));

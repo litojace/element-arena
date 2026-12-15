@@ -9,6 +9,7 @@ import {
   type StrikeKind,
 } from "./goldmend-look";
 import { ringSize, type RingSink } from "./ring-bake";
+import { SEAL_ACROSS, SEAL_BELOW_HEAD_TOP } from "./seal-place";
 import type { FxContext } from "./skin-fx";
 
 /**
@@ -130,12 +131,13 @@ export function haloNear(view: HaloView, ang: number): boolean {
 }
 
 /**
- * The halo behind the back at 88% of its first size: 80% (owner, 15 Dec:
- * "t chọn 80%", docs/goldmend/halo-options/lobby-options-6.webp), then a
- * tenth bigger (owner, 15 Dec: "cho hào quang to xíu thử", +10% from
- * halo-sizes.webp). Centred on the head's middle, it frames the head.
+ * The halo behind the back at 78% of its first size, where the Void
+ * Knights' rune seal sits (owner, 15 Dec: "chuyển xuống chỗ vòng Void cỡ
+ * 0,78 y như void luôn"): its fleurons' tips (54 halo units) land on the
+ * seal's glow (42) and its band (40) inside the seal's ring (36). Before:
+ * 80%, then 88% centred on the head's middle (docs/goldmend/halo-options/).
  */
-export const HALO_SCALE = 0.88;
+export const HALO_SCALE = 0.78;
 
 /**
  * The halo behind the back (Stage III; the owner's "vầng hào quang xoay sau
@@ -164,23 +166,26 @@ export const RING_SEGMENTS = 96;
 /** How far the fleurons' tips reach past the halo's band, in halo units. */
 const TIP_REACH = 16;
 
-/**
- * The halo's centre: the middle of the head at rest (owner, 15 Dec: "hạ hào
- * quang sau lưng xuống tầm giữa đầu", the head-middle sheet in
- * docs/goldmend/halo-options/), so it stands still as the fighter bobs and
- * turns. It never sinks so low that its lowest tip passes the champion's
- * drawn ground (fx-ground.ts, where its shadow lies); at full size no
- * champion's halo comes down that far.
- */
 /** How far the halo reaches from its centre to its tips, at scale `sc`. */
 const haloReach = (sc: number, scale = 1) =>
   (40 * scale + TIP_REACH) * HALO_SCALE * sc;
 
+/**
+ * The halo's centre: the Void Knights' seal's (skin-fx.ts `runeSeal`), 26
+ * behind the head across the screen in profile and 18 below the head top,
+ * taken at rest (`headRestY`: the frame's bob, tilt and squash left out),
+ * so it holds still as the fighter bobs and turns. It never sinks so low
+ * that its lowest tip passes the champion's drawn ground (fx-ground.ts,
+ * where its shadow lies); at 78% no champion's halo comes down that far.
+ */
 export function haloCentre(ctx: FxContext, scale = 1) {
   const reach = haloReach(ctx.sc, scale);
   return {
-    x: ctx.headX - Math.cos(ctx.angle) * 26 * ctx.sc,
-    y: Math.min(ctx.headMidY ?? ctx.headY, fxGroundY(ctx) - reach),
+    x: ctx.headX - Math.cos(ctx.angle) * SEAL_ACROSS * ctx.sc,
+    y: Math.min(
+      (ctx.headRestY ?? ctx.headY) + SEAL_BELOW_HEAD_TOP * ctx.sc,
+      fxGroundY(ctx) - reach,
+    ),
   };
 }
 
