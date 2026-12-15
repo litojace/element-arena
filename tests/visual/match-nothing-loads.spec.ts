@@ -232,9 +232,37 @@ async function repairBeforeTheFight(page: Page, repairs: string[]) {
     game.scene.getScene("arena").checkArtSoon("renderer");
     return keys;
   });
+  // CI's raid made all of Pyranda's Skin layers in the fight (15 Dec): if
+  // none are made yet, say what the scene knows of her art.
+  const state =
+    keys.length > 20
+      ? ""
+      : await page.evaluate(() => {
+          const w = window as any;
+          const scene = w.__perfGame.scene.getScene("arena");
+          const list = Object.keys(w.__perfGame.textures.list);
+          const looks = [...scene.looks.keys()].filter((n: string) =>
+            n.startsWith("pyranda"),
+          );
+          return JSON.stringify({
+            base: list.filter((k) => k.startsWith("rig-pyranda-")).length,
+            styled: list.filter((k) => /-colours:rig-/.test(k)).length,
+            looks: looks.map((n: string) => ({
+              name: n,
+              hasArt: scene.fighters.hasArt(n),
+              ready: scene.fighters.isReady(n),
+              gaveUp: scene.fighters.gaveUp(n),
+            })),
+            restyled: [...scene.restyled],
+            skins: (w.__arena.players as any[]).map(
+              (p) => `${p.character}:${p.raidLook?.skin}`,
+            ),
+            phase: w.__arena.phase,
+          });
+        });
   expect(
     keys.length,
-    "Pyranda's Skin layers before the repair",
+    `Pyranda's Skin layers before the repair ${state}`,
   ).toBeGreaterThan(20);
   await expect
     .poll(() => repairs.length, { timeout: 20_000, message: "art repairs" })
