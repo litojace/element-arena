@@ -195,6 +195,31 @@ it("returns to a higher level after a long comfortable stretch, without bouncing
   expect(fresh.g.current()).toBe("high");
 });
 
+it("steps up at a steady 60 fps timed with a wobble, as Android phones measure it", () => {
+  // Frames timed after each frame's work wobble round the refresh: a late
+  // one, then an early one (Android Auto reports at 59.9 fps, p95 18-22 ms,
+  // 8-14 Dec 2026). The average is 60 fps and nothing stutters, so Auto
+  // steps up; under a 17.2 ms p90 it never did.
+  const { g, run } = governor("auto", "low");
+  const seconds =
+    (BATTLE_PROBE.warmup + BATTLE_PROBE.window * BATTLE_PROBE.fastWindows) /
+      1000 +
+    1;
+  expect(run(seconds * 2.2, (i) => (i % 2 ? 19.7 : 13.7))).toEqual([
+    "medium",
+    "high",
+  ]);
+  expect(g.current()).toBe("high");
+});
+
+it("does not step up while frames are missed, however even", () => {
+  // A 60 Hz phone missing a refresh every fourth frame: about 48 fps
+  // (20.9 ms on average), no stutter over 34 ms. Not comfortable.
+  const { g, run } = governor("auto", "low");
+  expect(run(90, (i) => (i % 4 === 3 ? 33.3 : 16.7))).toEqual([]);
+  expect(g.current()).toBe("low");
+});
+
 it("does not call a window comfortable while it stutters", () => {
   // A 120 Hz phone: fast frames, but a hitch of 40 ms every half second
   // (about 8% of the time): not slow enough to step down, too jerky to

@@ -116,8 +116,16 @@ export const BATTLE_PROBE = {
    * 18% of the time, at Low, and Auto would never have left High.) */
   jankShare: 0.1,
   jank: 34,
-  /** Comfortable: 90% of frames within this (≈58 fps)… */
-  fastP90: 1000 / 58,
+  /** Comfortable: the window's average pace at least this fast… (Judged
+   * by the average, not a tight percentile: frames are timed with
+   * performance.now() after each frame's work, not at the screen's
+   * refresh, so a steady 60 fps reads with a wobble, a late frame then an
+   * early one. Android phones at 59.9 fps measured p95 18–22 ms, and with
+   * 90% of frames within 17.2 ms required, no Android phone on Auto ever
+   * stepped up (arena_perf_reports, 8–14 Dec 2026). */
+  fastPace: 1000 / 57,
+  /** …90% of frames within this (≈45 fps: no uneven pace)… */
+  fastP90: 1000 / 45,
   /** …and at most this share of the time stuttering. (Pace alone let a
    * 120 Hz phone count as comfortable while it stuttered.) */
   fastJank: 0.02,
@@ -341,12 +349,16 @@ export class BattleQualityGovernor {
       sorted
         .filter((s) => s > BATTLE_PROBE.jank)
         .reduce((sum, s) => sum + s, 0) / this.counted;
+    const pace = this.counted / sorted.length;
     this.intervals = [];
     this.counted = 0;
     const isSlow =
       median > BATTLE_PROBE.slowMedian || jank >= BATTLE_PROBE.jankShare;
     const isFast =
-      !isSlow && p90 <= BATTLE_PROBE.fastP90 && jank <= BATTLE_PROBE.fastJank;
+      !isSlow &&
+      pace <= BATTLE_PROBE.fastPace &&
+      p90 <= BATTLE_PROBE.fastP90 &&
+      jank <= BATTLE_PROBE.fastJank;
     this.slow = isSlow ? this.slow + 1 : 0;
     this.fast = isFast ? this.fast + 1 : 0;
     const index = BATTLE_LEVELS.indexOf(this.level);
