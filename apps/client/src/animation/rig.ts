@@ -71,9 +71,9 @@ const requested = new WeakMap<Phaser.Scene, Map<string, string[]>>();
 
 /**
  * A rig image is its art's size (and so is its origin), whatever its raster,
- * and takes its texture's own pivot whenever the texture changes: a costume
- * crops some parts in a wider box (assets.ts COSTUME_BOUNDS), where the same
- * joint is another fraction of the texture. Keeping the default crop's
+ * and takes its texture's own pivot whenever the texture changes: each look
+ * crops a part to the box its drawing reaches (rig-bounds.ts), where the
+ * same joint is another fraction of the texture. Keeping the default crop's
  * fractions drew Tide Admiral's bicorne 26 rig px above its head and its
  * coat as far below the body (owner's iPhone report, Shop preview).
  */
