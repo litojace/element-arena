@@ -131,13 +131,16 @@ async function step(page: Page, direction: 1 | -1) {
     const tap = Math.round(performance.now() - start);
     await posed;
     const ms = Math.round(performance.now() - start);
+    // Counted up to the new look's first frame: right after it, the rig
+    // starts making the next neighbours in quiet moments, as it should.
+    const artMade = w.__artMade - made;
     // A few frames more for the frame times.
     await new Promise((r) => setTimeout(r, 400));
     return {
       to: art.dataset.previewChampion,
       tap,
       posedAfter: ms,
-      artMade: w.__artMade - made,
+      artMade,
       stillShown,
       longestFrame: Math.max(...frames.slice(1)),
     };
