@@ -8,7 +8,9 @@
  */
 import { CURTAIN_RAYS, SIGIL_ASPECT, type MythicSprite } from "./mythic-fx";
 import { curtainEdge } from "./mythic-curtain";
-import { hex } from "./pet-colour";
+import { ORBIT_GLINT, ORBIT_PENS } from "./mythic/nebula-rings";
+import { RING_NEAR_REACH, RING_OVERLAP } from "./mythic/kit";
+import { dark, hex, light } from "./pet-colour";
 
 /** A four-point star (a glint, a spark). */
 function star4(g: CanvasRenderingContext2D, x: number, y: number, r: number) {
@@ -81,6 +83,18 @@ const SIGIL_GEMS = 12;
  * turning slowly, brighter on its near half. Seen at its sx and sy: flat
  * on the ground (SIGIL_ASPECT), or standing behind a flier.
  */
+/**
+ * The pens of the aura's circle, its outer ring first (owner, 15 Dec: "aura
+ * magic circle hơi khó thấy chắc tại vẽ mỏng quá"): a soft glow, a dark
+ * edge so it reads on a light floor, then its line in its colour.
+ */
+export const SIGIL_PENS = {
+  glow: { width: 5.2, alpha: 0.3 },
+  edge: { width: 3, alpha: 0.45 },
+  line: { width: 1.9, alpha: 1 },
+  inner: { width: 1.1, alpha: 0.85 },
+  star: { width: 0.9, alpha: 0.55 },
+} as const;
 function sigil(g: CanvasRenderingContext2D, s: MythicSprite) {
   const R = s.r,
     kx = s.sx ?? 1,
@@ -89,43 +103,45 @@ function sigil(g: CanvasRenderingContext2D, s: MythicSprite) {
     s.x + Math.cos(ang) * r * kx,
     s.y + Math.sin(ang) * r * k,
   ];
-  g.strokeStyle = s.color;
+  const P = SIGIL_PENS;
+  const ink = dark(s.color, 0.55);
+  const pen = (color: string, p: { width: number; alpha: number }) => {
+    g.strokeStyle = color;
+    g.globalAlpha = s.alpha * p.alpha;
+    g.lineWidth = p.width;
+    g.stroke();
+  };
   g.fillStyle = s.color;
-  // Its rings.
+  // Its rings: each one whole path, so nothing joins at its ends.
   g.beginPath();
   g.ellipse(s.x, s.y, R * kx, R * k, 0, 0, Math.PI * 2);
-  g.globalAlpha = s.alpha * 0.25;
-  g.lineWidth = 3.2;
-  g.stroke();
-  g.globalAlpha = s.alpha;
-  g.lineWidth = 1.2;
-  g.stroke();
+  pen(s.color, P.glow);
+  pen(ink, P.edge);
+  pen(light(s.color, 0.2), P.line);
   g.beginPath();
   g.ellipse(s.x, s.y, R * 0.72 * kx, R * 0.72 * k, 0, 0, Math.PI * 2);
-  g.globalAlpha = s.alpha * 0.7;
-  g.lineWidth = 0.6;
-  g.stroke();
+  pen(s.color, P.inner);
   // An eight-pointed star woven inside ({8/3}), turning the other way.
   g.beginPath();
-  for (let i = 0; i <= 8; i++) {
+  for (let i = 0; i < 8; i++) {
     const [x, y] = at(-s.a * 0.6 + ((i * 3) % 8) * (Math.PI / 4), R * 0.7);
     if (i) g.lineTo(x, y);
     else g.moveTo(x, y);
   }
-  g.globalAlpha = s.alpha * 0.4;
-  g.lineWidth = 0.5;
-  g.stroke();
+  g.closePath();
+  g.lineJoin = "round";
+  pen(s.color, P.star);
   // Its band of gems and dots between the rings.
   for (let i = 0; i < SIGIL_GEMS; i++) {
     const ang = s.a + (i * Math.PI * 2) / SIGIL_GEMS;
     const [x, y] = at(ang, R * 0.86);
-    const near = 0.55 + 0.45 * Math.max(0, Math.sin(ang));
+    const near = 0.6 + 0.4 * Math.max(0, Math.sin(ang));
     g.globalAlpha = s.alpha * near;
     g.beginPath();
-    if (i % 2) g.arc(x, y, 0.45, 0, Math.PI * 2);
+    if (i % 2) g.arc(x, y, 0.7, 0, Math.PI * 2);
     else {
-      const w = 1.5 * Math.max(0.5, kx),
-        h = 1.5 * Math.max(0.55, Math.min(1, k * 2.6));
+      const w = 2 * Math.max(0.5, kx),
+        h = 2 * Math.max(0.55, Math.min(1, k * 2.6));
       g.moveTo(x, y - h);
       g.lineTo(x + w, y);
       g.lineTo(x, y + h);
@@ -134,6 +150,135 @@ function sigil(g: CanvasRenderingContext2D, s: MythicSprite) {
     }
     g.fill();
   }
+}
+
+const TAU = Math.PI * 2;
+/**
+ * A ring's half on the canvas: in the `back` layer its far half (its top),
+ * else its near half, split where it turns and reaching `reach` past its
+ * ends (kit.ts RING_OVERLAP, RING_NEAR_REACH). Butt ends: nothing sticks
+ * out of the ring.
+ */
+function ringHalf(
+  g: CanvasRenderingContext2D,
+  s: MythicSprite,
+  rx: number,
+  ry: number,
+  reach: number,
+) {
+  g.beginPath();
+  if (s.layer === "back")
+    g.ellipse(s.x, s.y, rx, ry, s.tilt ?? 0, Math.PI - reach, TAU + reach);
+  else g.ellipse(s.x, s.y, rx, ry, s.tilt ?? 0, -reach, Math.PI + reach);
+}
+function orbit(g: CanvasRenderingContext2D, s: MythicSprite) {
+  const rx = s.r,
+    ry = s.r * s.a;
+  g.lineCap = "butt";
+  g.strokeStyle = light(s.color, 0.25);
+  if (s.layer === "back") {
+    // Its glow whole, once, behind the body: never doubled where its halves
+    // meet, never over the shell it goes behind.
+    g.beginPath();
+    g.ellipse(s.x, s.y, rx, ry, s.tilt ?? 0, 0, TAU);
+    for (const p of ORBIT_PENS.glow) {
+      g.globalAlpha = s.alpha * p.alpha;
+      g.lineWidth = p.width;
+      g.stroke();
+    }
+  }
+  g.globalAlpha = s.alpha;
+  const far = s.layer === "back";
+  const pens = [
+    [dark(s.color, 0.6), ORBIT_PENS.edge],
+    [s.color, ORBIT_PENS.band],
+    [light(s.color, 0.6), ORBIT_PENS.core],
+  ] as const;
+  pens.forEach(([color, width], i) => {
+    ringHalf(g, s, rx, ry, far ? RING_OVERLAP : RING_NEAR_REACH[i]!);
+    g.strokeStyle = color;
+    g.lineWidth = width;
+    g.stroke();
+  });
+  if (s.layer !== "back") {
+    // A glint along its near side, its ends rounded off short of the ring's.
+    g.beginPath();
+    g.ellipse(s.x, s.y, rx, ry, s.tilt ?? 0, ORBIT_GLINT[0], ORBIT_GLINT[1]);
+    g.lineCap = "round";
+    g.strokeStyle = "#ffffff";
+    g.globalAlpha = s.alpha * 0.8;
+    g.lineWidth = 0.6;
+    g.stroke();
+    g.lineCap = "butt";
+  }
+}
+/**
+ * A small world, glowing (owner, 15 Dec: "vẽ lại hành tinh phát sáng ánh
+ * sao"): a soft halo, a bright core lit up-left, an ink rim, a twinkle,
+ * and (`a` above 0) a little ring of its own round it.
+ */
+/** How far a world's starlight reaches past its rim, in its radii (PLANET_GLOW). */
+export const PLANET_GLOW = 1.9;
+function planet(g: CanvasRenderingContext2D, s: MythicSprite, t: number) {
+  const r = s.r;
+  // Its starlight: a tight bright rim in its own colour fading to nothing
+  // (LEAD, 15 Dec: a flat pale disc read as a grey bubble on the shell).
+  const [cr, cg, cb] = hex(light(s.color, 0.3));
+  const glow = g.createRadialGradient(
+    s.x,
+    s.y,
+    r * 0.9,
+    s.x,
+    s.y,
+    r * PLANET_GLOW,
+  );
+  glow.addColorStop(0, `rgba(${cr},${cg},${cb},0.85)`);
+  glow.addColorStop(0.3, `rgba(${cr},${cg},${cb},0.35)`);
+  glow.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
+  g.fillStyle = glow;
+  g.globalAlpha = s.alpha;
+  g.beginPath();
+  g.arc(s.x, s.y, r * PLANET_GLOW, 0, TAU);
+  g.fill();
+  const own = s.a > 0;
+  const ringPen = (half: "far" | "near") => {
+    g.beginPath();
+    if (half === "far")
+      g.ellipse(s.x, s.y, r * 1.75, r * 0.5, -0.35, Math.PI - 0.1, TAU + 0.1);
+    else g.ellipse(s.x, s.y, r * 1.75, r * 0.5, -0.35, 0, Math.PI);
+    g.lineCap = "butt";
+    g.strokeStyle = INK;
+    g.lineWidth = 1;
+    g.stroke();
+    g.strokeStyle = light(s.color, 0.5);
+    g.lineWidth = 0.5;
+    g.stroke();
+  };
+  if (own) ringPen("far");
+  const lit = g.createRadialGradient(
+    s.x - r * 0.4,
+    s.y - r * 0.4,
+    r * 0.1,
+    s.x,
+    s.y,
+    r,
+  );
+  lit.addColorStop(0, "#ffffff");
+  lit.addColorStop(0.35, light(s.color, 0.45));
+  lit.addColorStop(1, s.color);
+  g.fillStyle = lit;
+  g.strokeStyle = INK;
+  g.lineWidth = 0.6;
+  g.beginPath();
+  g.arc(s.x, s.y, r, 0, TAU);
+  g.fill();
+  g.stroke();
+  if (own) ringPen("near");
+  // Its twinkle, breathing.
+  const tw = 0.55 + 0.45 * Math.sin(t * 4 + s.x);
+  g.fillStyle = "#ffffff";
+  g.globalAlpha = s.alpha * tw;
+  star4(g, s.x + r * 0.9, s.y - r * 0.9, r * 0.75 * (0.7 + 0.3 * tw));
 }
 
 function sprite(g: CanvasRenderingContext2D, s: MythicSprite, t: number) {
@@ -260,44 +405,52 @@ function sprite(g: CanvasRenderingContext2D, s: MythicSprite, t: number) {
       break;
     case "ring":
     case "arc": {
-      // A ring of water or light (`a` its height to its width; an arc its
-      // near half): a soft halo under a bright line, light, not a wire.
+      // A ring of water or light (`a` its height to its width; an arc one
+      // of its halves): a soft halo under a bright line, light, not a wire.
+      // See-through, so never overlapped: its halo whole once, behind (an
+      // arc's in the back layer), its line split exactly at its ends.
+      const half = s.kind === "arc";
       g.strokeStyle = s.color;
-      g.beginPath();
-      g.ellipse(
-        s.x,
-        s.y,
-        s.r,
-        s.r * s.a,
-        0,
-        0,
-        s.kind === "arc" ? Math.PI : Math.PI * 2,
-      );
-      g.globalAlpha = s.alpha * 0.28;
-      g.lineWidth = 3.6;
-      g.stroke();
+      g.lineCap = "butt";
+      if (!half || s.layer === "back") {
+        g.beginPath();
+        g.ellipse(s.x, s.y, s.r, s.r * s.a, 0, 0, TAU);
+        g.globalAlpha = s.alpha * 0.28;
+        g.lineWidth = 3.6;
+        g.stroke();
+      }
+      if (half) ringHalf(g, s, s.r, s.r * s.a, 0);
       g.globalAlpha = s.alpha;
       g.lineWidth = 1.1;
       g.stroke();
       break;
     }
-    case "planet": {
-      // A small world: its colour, an ink rim and a lit cap up-left.
-      g.fillStyle = s.color;
-      g.strokeStyle = INK;
-      g.lineWidth = 0.7;
-      g.beginPath();
-      g.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      g.fill();
-      g.stroke();
-      g.fillStyle = "#ffffff";
-      g.globalAlpha = s.alpha * 0.7;
-      g.beginPath();
-      g.arc(s.x - s.r * 0.35, s.y - s.r * 0.35, s.r * 0.35, 0, Math.PI * 2);
-      g.fill();
+    case "planet":
+      planet(g, s, t);
       break;
-    }
+    case "orbit":
+      orbit(g, s);
+      break;
   }
+}
+
+/** The rig's bones a sprite may ride (pet-rig.ts matrices, art units). */
+export interface MythicBones {
+  /** Its ornament's: the `top` layer. */
+  accTop?: readonly number[];
+  /** Its body's: what has `bone` "body" (a ring round its shell). */
+  body?: readonly number[];
+}
+function withBone(
+  g: CanvasRenderingContext2D,
+  m: readonly number[] | undefined,
+  draw: () => void,
+) {
+  if (!m) return draw();
+  g.save();
+  g.transform(m[0]!, m[1]!, m[2]!, m[3]!, m[4]!, m[5]!);
+  draw();
+  g.restore();
 }
 
 /** Draw one layer's sprites (the canvas in the art's units). */
@@ -306,38 +459,116 @@ export function drawMythicSprites(
   sprites: readonly MythicSprite[],
   layer: MythicSprite["layer"],
   t: number,
+  /** Leave out what is drawn where it stands (`space`): drawn on its own. */
+  posedOnly = false,
+  bones: MythicBones = {},
 ) {
   const prev = g.globalAlpha;
-  for (const s of sprites) if (s.layer === layer) sprite(g, s, t);
+  for (const s of sprites)
+    if (s.layer === layer && !s.after && !(posedOnly && s.space))
+      withBone(g, s.bone === "body" ? bones.body : undefined, () =>
+        sprite(g, s, t),
+      );
+  g.globalAlpha = prev;
+}
+/** What is drawn just after a part (`after`), on its bone. */
+function drawAfter(
+  g: CanvasRenderingContext2D,
+  sprites: readonly MythicSprite[],
+  part: "body",
+  t: number,
+  bones: MythicBones,
+) {
+  const prev = g.globalAlpha;
+  for (const s of sprites)
+    if (s.after === part)
+      withBone(g, s.bone === "body" ? bones.body : undefined, () =>
+        sprite(g, s, t),
+      );
+  g.globalAlpha = prev;
+}
+
+/**
+ * Where a pet stands on a canvas, for what is drawn there and never with
+ * its pose (MythicSprite `space`): `ground` the canvas's transform to the
+ * art's units at its spot (its facing, never its hop, squash, tilt or lean),
+ * `lift` how high a flier hovers (art units).
+ */
+export interface PetStand {
+  ground: DOMMatrix;
+  lift: number;
+}
+/**
+ * The ground's transform for a pet drawn in the canvas's current space (the
+ * art's units, its foot at 50, 92), facing `face`, standing `standX` off its
+ * box's middle (pet-art.ts petStandX): its spot and facing, never its pose.
+ * The canvas's own transform is left as it was.
+ */
+export function standAt(
+  g: CanvasRenderingContext2D,
+  face: number,
+  standX = 0,
+): DOMMatrix {
+  g.save();
+  g.translate(50, 92);
+  g.scale(face, 1);
+  g.translate(-50 - standX, -92);
+  const m = g.getTransform();
+  g.restore();
+  return m;
+}
+/** Its sprites drawn where it stands (`space`), in one layer. */
+function drawStanding(
+  g: CanvasRenderingContext2D,
+  sprites: readonly MythicSprite[],
+  layer: MythicSprite["layer"],
+  t: number,
+  stand: PetStand,
+) {
+  const prev = g.globalAlpha;
+  for (const s of sprites) {
+    if (!s.space || s.layer !== layer) continue;
+    g.save();
+    g.setTransform(stand.ground);
+    if (s.space === "float") g.translate(0, -stand.lift);
+    sprite(g, s, t);
+    g.restore();
+  }
   g.globalAlpha = prev;
 }
 
 /**
  * A rigged pet's parts with its Mythical sprites round them: `back`, then
  * the parts (the caller's), then `front`, then `top` on its ornament's bone
- * (`accTop`, its matrix in the art's units, from the rig).
+ * (`bones.accTop`, from the rig). The caller draws its parts and calls
+ * `after(layer)` after each: what goes just after the body (a ring's near
+ * half, a world in front of the shell) is drawn there, so its head still
+ * covers it. What is drawn where it stands (its aura on the ground) goes in
+ * `stand`'s place, never with its pose (owner, 15 Dec); without `stand`,
+ * with its parts.
  */
 export function drawWithMythic(
   g: CanvasRenderingContext2D,
   sprites: readonly MythicSprite[],
   t: number,
-  accTop: readonly number[] | undefined,
-  parts: () => void,
+  bones: MythicBones,
+  parts: (after: (layer: string) => void) => void,
+  stand?: PetStand,
 ) {
-  if (!sprites.length) return parts();
-  drawMythicSprites(g, sprites, "back", t);
-  parts();
-  drawMythicSprites(g, sprites, "front", t);
-  g.save();
-  if (accTop)
-    g.transform(
-      accTop[0]!,
-      accTop[1]!,
-      accTop[2]!,
-      accTop[3]!,
-      accTop[4]!,
-      accTop[5]!,
-    );
-  drawMythicSprites(g, sprites, "top", t);
-  g.restore();
+  if (!sprites.length) return parts(() => {});
+  if (stand) drawStanding(g, sprites, "back", t, stand);
+  drawMythicSprites(g, sprites, "back", t, !!stand, bones);
+  let bodyDone = false;
+  parts((layer) => {
+    if (layer !== "body" || bodyDone) return;
+    bodyDone = true;
+    drawAfter(g, sprites, "body", t, bones);
+  });
+  if (!bodyDone) drawAfter(g, sprites, "body", t, bones);
+  drawMythicSprites(g, sprites, "front", t, !!stand, bones);
+  if (stand) drawStanding(g, sprites, "front", t, stand);
+  const top = bones.accTop;
+  withBone(g, top, () =>
+    drawMythicSprites(g, sprites, "top", t, !!stand, bones),
+  );
 }

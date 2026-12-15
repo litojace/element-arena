@@ -177,6 +177,21 @@ const REAR_TAIL_ROOTS: Partial<Record<CharacterId, [number, number]>> = {
   halcyra: [108, 161],
   shadopus: [98, 144],
 };
+/**
+ * Where a narrower back turns its arms from behind (left, right): measured on
+ * the art, a spot the torso paints solidly under the arm's root. Glacelle's
+ * teardrop body is narrow at the shoulders: the usual joints (72 and 128)
+ * lay on its outline, so the torso barely reached under the arms
+ * (champion-animation.spec.ts, "stay joined").
+ */
+const REAR_ARM_ROOTS: Partial<
+  Record<CharacterId, [[number, number], [number, number]]>
+> = {
+  glacelle: [
+    [74, 122],
+    [126, 122],
+  ],
+};
 /** Authored joints, before the same cute-proportion transform as the front art. */
 export function profilePivot(
   id: CharacterId,
@@ -187,8 +202,8 @@ export function profilePivot(
   const rear = dir === "up";
   const points: Partial<Record<CreaturePart, [number, number]>> = rear
     ? {
-        armL: [72, 122],
-        armR: [128, 122],
+        armL: REAR_ARM_ROOTS[id]?.[0] ?? [72, 122],
+        armR: REAR_ARM_ROOTS[id]?.[1] ?? [128, 122],
         legL: [82, 151],
         legR: [118, 151],
         // From behind the tail is mirrored (creatureLayers), so it comes

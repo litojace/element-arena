@@ -264,7 +264,7 @@ export function entranceSprites(
       // As it pops up: a ring bursts out round its feet.
       const pop = clamp((q - 0.24) / 0.5, 0, 1);
       put(
-        "ring",
+        "arc",
         "back",
         50,
         GROUND - 1,

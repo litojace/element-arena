@@ -12,7 +12,9 @@ import { SPROUT_AT } from "../pet-bodies";
 import { dark, light, mix } from "../pet-colour";
 import {
   f,
+  RING_NEAR_REACH,
   ringHalves,
+  ringWhole,
   star4,
   star5,
   turned,
@@ -87,7 +89,9 @@ function canopy(p: FormPaint, x: number) {
 
 function halo(p: FormPaint, x: number) {
   const { c, line } = p;
-  const glow = ringHalves(
+  // Its glow is see-through: whole, once, behind (never two halves whose
+  // light doubles or parts where they meet).
+  const glow = ringWhole(
     x,
     HALO.y,
     HALO.rx,
@@ -102,6 +106,7 @@ function halo(p: FormPaint, x: number) {
     HALO.ry,
     0,
     `fill="none" stroke="${c.trim}" stroke-width="2.4"`,
+    RING_NEAR_REACH[1],
   );
   const edge = ringHalves(
     x,
@@ -116,8 +121,8 @@ function halo(p: FormPaint, x: number) {
     star5(x - HALO.rx * 0.72, HALO.y + HALO.ry * 0.7, 3.4, c.trim, line) +
     star5(x + HALO.rx * 0.72, HALO.y + HALO.ry * 0.7, 3.4, c.trim, line);
   return {
-    far: edge.far + glow.far + band.far,
-    near: edge.near + glow.near + band.near + stars,
+    far: glow + edge.far + band.far,
+    near: edge.near + band.near + stars,
   };
 }
 

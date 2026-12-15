@@ -130,7 +130,9 @@ test("High graphics in Poster: nothing blurs and no decorative loop runs, with r
       // hơn nữa"): the Lobby's den moves at High (docs/lobby-dens.md,
       // docs/ui-themes.md), each piece a .den-m; it stops for Reduce motion
       // (below), Low graphics (the test above) and under a screen.
-      const den = e.loops.filter((l) => /\.den-m\b/.test(l));
+      // A swaying piece's gust and stir run on boxes inside it
+      // (docs/lobby-dens.md, "Moving pieces, composited").
+      const den = e.loops.filter((l) => /\.den-(m|gust|stir)\b/.test(l));
       if (motion === "no-preference")
         expect(den.length, motion).toBeGreaterThan(0);
       else expect(den, motion).toEqual([]);

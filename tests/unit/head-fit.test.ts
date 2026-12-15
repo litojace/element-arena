@@ -6,7 +6,11 @@ import { HEAD_SHAPE } from "../../apps/client/src/skins/head-shape";
 import {
   coneOn,
   hatOn,
+  headBottom,
+  headMiddle,
   headSpan,
+  SKULL_ABOVE_BROW,
+  SKULL_BELOW_BROW,
   onWrapBand,
   wrapBandPath,
   type HatOptions,
@@ -302,6 +306,37 @@ describe("brimmed hats go through hatOn", () => {
         "utf8",
       );
       for (const re of PASTED) expect(re.test(src), `${f}: ${re}`).toBe(false);
+    }
+  });
+});
+
+describe("the middle of the head", () => {
+  // A Goldmend's back halo centres here (owner, 15 Dec). It is the middle of
+  // the head's round, the face and skull, measured from the front.
+  const front = (id: CharacterId) => ({ id, side: 0, back: false });
+  it("is halfway down each champion's measured head", () => {
+    for (const id of ids) {
+      if (id === "duskveil" || id === "shadopus") continue;
+      const o = HEAD_SHAPE[id].down;
+      expect(headMiddle(id), id).toBe((o.top + headBottom(front(id))) / 2);
+    }
+  });
+  it("leaves out a hood or crown that rises above the head's round", () => {
+    // Duskveil's hood and Shadopus's crown reach past SKULL_ABOVE_BROW over
+    // the brow; Duskveil's measured head also stops short below it.
+    for (const id of ["duskveil", "shadopus"] as const) {
+      const o = HEAD_SHAPE[id].down;
+      const top = Math.max(o.top, o.brow - SKULL_ABOVE_BROW);
+      const bottom = Math.max(headBottom(front(id)), o.brow + SKULL_BELOW_BROW);
+      expect(top, id).toBeGreaterThan(o.top);
+      expect(headMiddle(id), id).toBe((top + bottom) / 2);
+    }
+  });
+  it("lies near the brow line for everyone", () => {
+    for (const id of ids) {
+      const { brow } = HEAD_SHAPE[id].down;
+      expect(headMiddle(id), id).toBeGreaterThan(brow - 15);
+      expect(headMiddle(id), id).toBeLessThan(brow + 20);
     }
   });
 });

@@ -52,6 +52,8 @@ import { HOVERING, paletteFor, type SkinLook } from "../creature-design";
 import { rigGroundDrop } from "../ground";
 import { hexToNumber, wornArt } from "../skins/skin-art";
 import { drawColorsFx } from "../skins/colors-fx";
+import { headMiddle } from "../skins/head-fit";
+import { RIG_TIER } from "./rig-depth";
 import {
   drawAnyParticle,
   stepParticle,
@@ -214,6 +216,8 @@ export class FighterRig {
   private pileT = 0;
   /** Drawn under the fighter (the victory rock pile). */
   private under: Phaser.GameObjects.Graphics;
+  /** A back halo in front of the fighter, under its pet (rig-depth.ts). */
+  private halo: Phaser.GameObjects.Graphics;
   private lastProgress = 0;
   /** The champion's own move last frame, and how far into it (seconds). */
   private moveState: AnimationState = "idle";
@@ -275,9 +279,11 @@ export class FighterRig {
         .find((a) => a.key.startsWith(body) && !a.key.includes("~lume-"))
         ?.key.slice(body.length) ?? "";
     for (const a of assets) this.layers.set(a.key, a);
-    this.root = scene.add.container(0, 0).setDepth(2);
-    this.effects = battleCurves(scene.add.graphics()).setDepth(3);
-    this.under = battleCurves(scene.add.graphics()).setDepth(1.9);
+    this.root = scene.add.container(0, 0);
+    this.effects = battleCurves(scene.add.graphics());
+    this.under = battleCurves(scene.add.graphics());
+    this.halo = battleCurves(scene.add.graphics());
+    this.setDepth(2);
     for (const part of partsFor(character)) {
       const asset = this.layer("down", part)!;
       const image = sizeByResolution(
@@ -293,11 +299,12 @@ export class FighterRig {
   }
   /** The layer of a part in a facing, from the set the rig was given. */
   /**
-   * The head top's screen height at rest: the head on its anchor, without
-   * the frame's bob, tilt, squash or offsets, from the champion's own art.
+   * The screen height of a point on the head (art height `art`) at rest: the
+   * head on its anchor, without the frame's bob, tilt, squash or offsets,
+   * from the champion's own art.
    */
-  private headRestY(dir: Facing, y: number) {
-    let [ax, ay] = [100, 55];
+  private headPointAtRest(dir: Facing, y: number, art: number) {
+    let [ax, ay] = [100, art];
     if (dir !== "down")
       [ax, ay] = profileEmissionPoint(this.character, dir, "head", ax, ay);
     const asset = this.layer(dir, "head")!;
@@ -321,6 +328,7 @@ export class FighterRig {
     this.root.setVisible(visible);
     this.effects.setVisible(visible);
     this.under.setVisible(visible);
+    this.halo.setVisible(visible);
   }
   /**
    * The layer drawn over the fighter (world coordinates), cleared at the
@@ -335,14 +343,16 @@ export class FighterRig {
   }
   /** Sort the fighter (with its effects and ground layer) among other objects. */
   setDepth(depth: number) {
-    this.under.setDepth(depth - 0.1);
+    this.under.setDepth(depth + RIG_TIER.under);
     this.root.setDepth(depth);
-    this.effects.setDepth(depth + 0.1);
+    this.halo.setDepth(depth + RIG_TIER.halo);
+    this.effects.setDepth(depth + RIG_TIER.front);
   }
   destroy() {
     this.root.destroy(true);
     this.effects.destroy();
     this.under.destroy();
+    this.halo.destroy();
   }
   /** Kick every spring (a landing thump, a hit). */
   private kick(amount: number) {
@@ -1175,6 +1185,7 @@ export class FighterRig {
     this.syncGlow(now, pose.ambient !== false, reduced);
     this.effects.clear();
     this.under.clear();
+    this.halo.clear();
     if (pose.mound) this.drawMound(pose.mound, x, y, alpha, reduced);
     if (!this.suffix && pose.look?.skin === "starlit-skin") {
       for (let i = 0; i < 5; i++) {
@@ -1660,13 +1671,14 @@ export class FighterRig {
         {
           g,
           under: this.under,
+          halo: this.halo,
           emit: (p) => this.emit(p),
           chance: (rate, d) => this.chance(rate, d),
           x,
           y,
           headX: top.x,
           headY: top.y,
-          headRestY: this.headRestY(dir, y),
+          headMidY: this.headPointAtRest(dir, y, headMiddle(this.character)),
           sc,
           now,
           dt,
