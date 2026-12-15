@@ -167,15 +167,21 @@ export type HaloStyle =
   | "neon-all"
   | "neon-alt-a"
   | "neon-alt-b"
-  | "neon-alt-c";
+  | "neon-alt-c"
+  | "neon-alt-d1"
+  | "neon-alt-d2";
 /** A halo part, for choosing its neon's colour (gold or the element's). */
-type HaloPart = "outer" | "fleuron" | "inner" | "diamond";
+type HaloPart = "outer" | "fleuron" | "inner" | "diamond" | "core";
 /**
  * Where neon-all's tubes go gold instead of the element's colour (owner,
  * 15 Dec: "neon toàn bộ, xem kẽ vàng và màu hệ tướng thì sẽ ra sao"): by
  * ring (A: the inner band and its diamonds gold), by piece round the ring
  * (B: every other fleuron and diamond gold), or a mix (C: the outer band
- * gold, every other fleuron gold). `i` is the piece's place round the ring.
+ * gold, every other fleuron gold). D (owner: "vòng ngoài to và vòng ở bên
+ * trong cùng màu vàng, vòng ở giữa màu hệ tướng"): the outer band and the
+ * innermost ring (`core`, the spokes' hub) gold, the middle band the
+ * element's; D1 its fleurons and diamonds the element's, D2 gold. `i` is the
+ * piece's place round the ring.
  */
 const GOLD_NEON: Partial<
   Record<HaloStyle, (part: HaloPart, i: number) => boolean>
@@ -183,6 +189,8 @@ const GOLD_NEON: Partial<
   "neon-alt-a": (part) => part === "inner" || part === "diamond",
   "neon-alt-b": (part, i) =>
     (part === "fleuron" || part === "diamond") && i % 2 === 1,
+  "neon-alt-d1": (part) => part === "outer" || part === "core",
+  "neon-alt-d2": (part) => part !== "inner",
   "neon-alt-c": (part, i) =>
     part === "outer" || (part === "fleuron" && i % 2 === 1),
 };
@@ -402,9 +410,12 @@ function backHalo(
   }
   // The inner ring of the element's light, and its spokes, turning faster.
   const ri = r * 0.5;
-  if (all) strokeRing(ri, 7 * sc, glow, 0.12 * a);
-  strokeRing(ri, 3 * sc, color, 0.55 * a);
-  strokeRing(ri, 1.1 * sc, hot, 0.95 * a);
+  if (GOLD_NEON[style]?.("core", 0)) neonRing(ri, 1.8 * sc, 1, goldNeon);
+  else {
+    if (all) strokeRing(ri, 7 * sc, glow, 0.12 * a);
+    strokeRing(ri, 3 * sc, color, 0.55 * a);
+    strokeRing(ri, 1.1 * sc, hot, 0.95 * a);
+  }
   for (let i = 0; i < 8; i++) {
     const ang = t * 0.7 + (i / 8) * Math.PI * 2;
     const p0 = at(ang, ri),
