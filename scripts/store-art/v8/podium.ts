@@ -19,6 +19,7 @@ import {
   type Frame,
 } from "./kit";
 import { bunting, drop, trophy, whoosh } from "./props";
+import { chequers, raceFlag } from "./scenery";
 
 const WARM = token("mode-teams");
 /** The winner's block is wide enough for a tortoise. */
@@ -26,12 +27,12 @@ const WINNER_BLOCK = 0.98;
 /** The crowd on the floor: [id, x, height, mood, facing the blocks from the left?]. */
 type Fan = [CharacterId, number, number, Fig["mood"], Fig["pose"]];
 const CROWD: Fan[] = [
-  ["coilemur", 1.5, 0.58, "happy", undefined],
-  ["pyranda", -1.5, 0.58, "normal", undefined],
-  ["voltkit", -2.18, 0.62, "happy", { armL: 60, armR: -60 }],
-  ["tidefin", 2.2, 0.6, "happy", undefined],
-  ["cindrake", -2.8, 0.62, "focus", undefined],
-  ["sunbara", 2.82, 0.62, "happy", undefined],
+  ["coilemur", 1.5, 0.6, "happy", { armL: 100 }],
+  ["pyranda", -1.5, 0.6, "normal", undefined],
+  ["voltkit", -2.12, 0.66, "happy", { armL: 60, armR: -60 }],
+  ["tidefin", 2.14, 0.64, "happy", { armL: 110, armR: -110 }],
+  ["cindrake", -2.74, 0.7, "focus", undefined],
+  ["auralynx", 2.76, 0.7, "happy", undefined],
 ];
 
 /** A winners' block: a lit top and an ink-edged front, its top at y. */
@@ -48,6 +49,8 @@ export function podium(f: Format) {
   const fr = frame(f);
   const { W, H, S, cx, base } = fr;
   const mid = base - S * 0.55;
+  // The flags fly outwards from their poles, whole inside the canvas.
+  const flagX = Math.min(WINNER_BLOCK / 2 + 0.92, W / 2 / S - 0.5) * S;
   const parts: string[] = [];
   parts.push(`<div style="position:absolute;inset:0;z-index:0;background:
       radial-gradient(circle at ${px(cx)} ${px(mid)}, ${mix(GOLD, 45, PAPER)} 0, ${GOLD} ${px(S * 0.75)}, ${WARM} ${px(S * 1.9)}, ${mix(WARM, 55, EL("psychic"))} ${px(S * 3.2)}, ${mix(EL("psychic"), 60, INK)} ${px(S * 5)})"></div>`);
@@ -89,7 +92,11 @@ export function podium(f: Format) {
     svgLayer(
       fr,
       3,
-      `<rect x="0" y="${floor}" width="${W}" height="${H - floor}" fill="${mix(PAPER, 70, WARM)}"/><line x1="0" y1="${floor}" x2="${W}" y2="${floor}" stroke="${INK}" stroke-width="${S * 0.016}"/>`,
+      `<rect x="0" y="${floor}" width="${W}" height="${H - floor}" fill="${mix(PAPER, 70, WARM)}"/><line x1="0" y1="${floor}" x2="${W}" y2="${floor}" stroke="${INK}" stroke-width="${S * 0.016}"/>` +
+        // The finish line the race ended on, and its flags.
+        chequers(0, floor + S * 0.2, W, S * 0.1, S * 0.05) +
+        raceFlag(cx - flagX, floor, S * 0.9, -1) +
+        raceFlag(cx + flagX, floor, S * 0.9, 1),
     ),
   );
   // The blocks touch. The outer two reach as far as the safe area lets
@@ -113,6 +120,7 @@ export function podium(f: Format) {
   // Second, the sloth, quite at ease; third, the hare, who is not.
   parts.push(
     fig("mossloth", {
+      look: { skin: "mossloth-grand-prix" },
       x: second.x,
       y: second.y - S * 0.035,
       h: sideH * S,
@@ -123,6 +131,7 @@ export function podium(f: Format) {
       z: 6,
     }),
     fig("astrabun", {
+      look: { skin: "astrabun-grand-prix" },
       x: third.x,
       y: third.y - S * 0.035,
       h: sideH * S,

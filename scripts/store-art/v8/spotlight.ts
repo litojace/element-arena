@@ -11,6 +11,7 @@ import type { Fig, Format } from "../v7/kit";
 import { token } from "../../app-store/compose";
 import { at, cutBySides, frame, pet, svgLayer, type Frame } from "./kit";
 import { cable, glowStick, micStand, note, speaker, zap } from "./props";
+import { curtain, lamp, pelmet } from "./scenery";
 
 const HERO: CharacterId = "cindrake";
 const NIGHT = mix(EL("shadow"), 22, INK);
@@ -86,6 +87,7 @@ export function spotlight(f: Format) {
   if (!cutBySides(fr, lurk.x, S * 0.5))
     parts.push(
       fig("duskveil", {
+        look: { skin: "duskveil-starlight-idol" },
         ...lurk,
         h: S * 0.5,
         mood: "focus",
@@ -112,12 +114,44 @@ export function spotlight(f: Format) {
         ),
     ),
   );
+  // The house: curtains down the sides, a pelmet across the top, and the
+  // three lamps the beams come from.
+  const drape = Math.max(S * 0.3, (W / 2 - (actX + 1.5) * S) * 0.9);
+  parts.push(
+    svgLayer(
+      fr,
+      5,
+      lamp(dancer.x, S * 0.3, S * 0.1, el("tidefin")) +
+        lamp(power.x, S * 0.3, S * 0.1, el("voltkit")) +
+        lamp(cx, S * 0.34, S * 0.14, mix(PAPER, 60, hero)) +
+        curtain(W, "left", drape, lip - S * 0.06) +
+        curtain(W, "right", drape, lip - S * 0.06) +
+        pelmet(W, S * 0.16),
+    ),
+  );
+  // Mystowl, in its mortarboard, has found the one seat with a view.
+  if (amp.x + ampW < W)
+    parts.push(
+      fig("mystowl", {
+        x: 2 * cx - amp.x,
+        y: amp.y - ampW * 1.5 + S * 0.03,
+        h: S * 0.42 * scale,
+        look: { skin: "mystowl-scholar" },
+        mood: "focus",
+        edge: "rim",
+        light: mix(EL("psychic"), 60, INK),
+        filter: "brightness(.8)",
+        shadow: false,
+        z: 6,
+      }),
+    );
   // Tidefin dances; Voltkit strains: its tail is what the speakers run on.
   parts.push(
     fig("tidefin", {
       ...dancer,
       h: actH * S,
       mood: "happy",
+      pose: { armL: 110, armR: -110, legL: 12, legR: -12 },
       rot: -7,
       edge: "rim",
       light: el("tidefin"),
@@ -171,6 +205,7 @@ export function spotlight(f: Format) {
       y: base,
       h: S * 0.97,
       mood: "happy",
+      pose: { armL: 50, armR: -120 },
       edge: "rim",
       light: mix(GOLD, 50, hero),
       z: 8,
@@ -182,6 +217,9 @@ export function spotlight(f: Format) {
     [-0.36, 1.1, 0.04, PAPER, 8],
     [0.6, 0.66, 0.045, GOLD, -8],
     [0.42, 0.36, 0.035, GOLD, 14],
+    [-0.78, 1.0, 0.045, GOLD, 12],
+    [0.86, 1.06, 0.04, PAPER, -10],
+    [-0.2, 1.3, 0.035, GOLD, -6],
   ] as const;
   parts.push(
     svgLayer(
@@ -207,7 +245,7 @@ export function spotlight(f: Format) {
     pet("pet-quillpup-rockstar", { ...thief, h: S * 0.4, z: 10 }),
   );
   // Lumoth, a moth, and the lamp.
-  const moth = at(fr, 0.2, 1.22);
+  const moth = at(fr, 0.24, 1.14);
   parts.push(
     fig("lumoth", {
       ...moth,
@@ -231,6 +269,7 @@ export function spotlight(f: Format) {
         h: h * S,
         dir,
         mood: "happy",
+        pose: dir === "up" ? { armL: 120, armR: -120 } : undefined,
         edge: "rim",
         light: mix(hero, 45, INK),
         filter: "brightness(.62) saturate(.85)",

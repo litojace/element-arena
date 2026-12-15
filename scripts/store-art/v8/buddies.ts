@@ -10,6 +10,7 @@ import { EL, GOLD, INK, PAPER, fig, mix, px } from "../v7/kit";
 import type { Format } from "../v7/kit";
 import { at, cutBySides, frame, groundShadow, pet, svgLayer } from "./kit";
 import { drop, kite, orange, picnic, steam, whoosh, wobble } from "./props";
+import { bush, stone } from "./scenery";
 
 const HERO: CharacterId = "sunbara";
 const GRASS = EL("nature");
@@ -59,6 +60,27 @@ export function buddies(f: Format) {
         pond("", false),
     ),
   );
+  // Bushes on the hills and stones round the spring's far rim.
+  const stones = Array.from({ length: 9 }, (_, i) => {
+    const t = (i + 0.5) / 9;
+    const a = Math.PI * (1.08 + 0.84 * t);
+    return stone(
+      cx + S * 0.1 + Math.cos(a) * S * 1.34,
+      pondY + Math.sin(a) * S * 0.25,
+      S * (0.16 + 0.05 * (i % 3)),
+    );
+  }).join("");
+  const bushes = [
+    [-1.42, 0.2, 0.4],
+    [1.3, 0.16, 0.34],
+    [-2.1, 0.3, 0.3],
+    [2.05, 0.3, 0.42],
+    [-2.9, 0.22, 0.36],
+    [2.95, 0.2, 0.3],
+  ]
+    .map(([x, up, w]) => bush(cx + x * S, base - up * S, w * S, GRASS))
+    .join("");
+  parts.push(svgLayer(fr, 2, bushes + stones));
   // Daisies in the grass, clear of the spring.
   const flowers: string[] = [];
   for (let i = 0; i < 46; i++) {
@@ -81,6 +103,7 @@ export function buddies(f: Format) {
   const heroH = S * 0.8;
   parts.push(
     fig(HERO, {
+      look: { skin: "sunbara-bathhouse" },
       x: cx,
       y: base,
       h: heroH,
@@ -116,6 +139,7 @@ export function buddies(f: Format) {
   shadows.push(groundShadow(worrier.x, worrier.y, S * 0.66, 0.25));
   parts.push(
     fig("pyranda", {
+      pose: { armL: 120, armR: -120 },
       ...worrier,
       h: S * 0.66,
       mood: "hurt",
@@ -131,6 +155,7 @@ export function buddies(f: Format) {
   const bather = at(fr, Math.min(0.9, fr.half - 0.3), -0.02);
   parts.push(
     fig("tidefin", {
+      look: { skin: "tidefin-rainy-day" },
       ...bather,
       h: S * 0.56,
       mood: "happy",
@@ -179,9 +204,55 @@ export function buddies(f: Format) {
       kite(up.x, up.y, S * 0.13, flyer.x + S * 0.1, flyer.y - S * 0.14),
     );
   }
-  // A honeybee Sproutling at the daisies.
+  // Up in the sky: Lumoth, who has decided the honeybee is a friend, and
+  // the honeybee, who has not.
+  const chaser = at(fr, -0.86, 1.2);
+  parts.push(
+    fig("lumoth", {
+      ...chaser,
+      h: S * 0.44,
+      mood: "happy",
+      rot: -14,
+      edge: "ink",
+      weight: 0.011,
+      shadow: false,
+      z: 6,
+    }),
+    pet("pet-sproutling-honeybee", {
+      x: chaser.x - S * 0.62,
+      y: chaser.y - S * 0.2,
+      h: S * 0.22,
+      view: "side",
+      rot: -10,
+      z: 6,
+    }),
+  );
+  extras.push(
+    whoosh(chaser.x + S * 0.26, chaser.y - S * 0.2, S * 0.16, 3, 1, "#fff") +
+      drop(chaser.x - S * 0.46, chaser.y - S * 0.44, S * 0.022, 30),
+  );
+  // Wombolder took the hill too fast.
+  if (fits(-1.95, 0.3)) {
+    const roller = at(fr, -1.95, 0.36);
+    parts.push(
+      fig("wombolder", {
+        ...roller,
+        h: S * 0.4,
+        mood: "dizzy",
+        rot: -100,
+        edge: "ink",
+        weight: 0.011,
+        shadow: false,
+        z: 3,
+      }),
+    );
+    extras.push(
+      whoosh(roller.x - S * 0.3, roller.y - S * 0.3, S * 0.14, 3, -1, "#fff"),
+    );
+  }
+  // A Sproutling in a flower crown at the daisies.
   const bee = at(fr, 0.62, -0.38);
-  parts.push(pet("pet-sproutling-honeybee", { ...bee, h: S * 0.22, z: 9 }));
+  parts.push(pet("pet-sproutling-rose", { ...bee, h: S * 0.22, z: 9 }));
   // Over the hill (the header's width only): a knight on its steed, and a
   // Quillpup in a cape keeping watch.
   if (fits(-2.5, 0.3)) {
