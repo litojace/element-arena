@@ -86,3 +86,10 @@ Pictures:
 - `nebula-behind-head-3x.webp`: a world goes behind the head and comes out
   the other side (front view, 0.1 s apart).
 - `nebula-side-head-end-3x.webp`: the side view's head end.
+
+## In the game, after all three changes
+
+Frame sheets (100 ms apart, about 2×) from `scripts/pets/places.spec.ts`
+with `PETS_FRAMES=40 PETS_GAP=100 PETS_TAP_AT=3,22`: `final-lobby-*`,
+`final-shop-*`, `final-plaza-*-hop` (its pet hops at frame 3) and
+`final-battle-*`, for Nebula Shell and World Seed.
