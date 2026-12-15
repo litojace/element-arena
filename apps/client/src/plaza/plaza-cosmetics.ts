@@ -52,7 +52,7 @@ import { auraScale } from "../aura-size";
 import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { CREATURE_VIEWBOX, type CreaturePart } from "../creature-design";
-import type { PlazaView } from "./plaza-view";
+import { plazaFxAngle, type PlazaView } from "./plaza-view";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 
 type G = Phaser.GameObjects.Graphics;
@@ -132,8 +132,15 @@ export interface Wearer {
   stun?: number;
   /** How far the walk lifts the picture this frame (px). */
   bob?: number;
-  /** The view drawn: front, back or side (plaza-view.ts). */
+  /** The view the fighter turns to: front, back or side (plaza-view.ts). */
   view?: PlazaView;
+  /**
+   * The view actually drawn this frame: the front until the turned view's
+   * own picture or walking rig is ready (plaza-scene.ts `spriteOf`,
+   * `gaitMove`). Effects follow this, so a halo never goes over a face
+   * still shown. Falls back to `view`.
+   */
+  shown?: PlazaView;
   /** The champion, whose skins are its own. */
   character?: string;
   /** A champion skin (wins over Colors). */
@@ -414,12 +421,8 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         sc,
         now: o.now,
         dt,
-        angle:
-          moving && (b.vx || b.vy)
-            ? Math.atan2(b.vy ?? 0, b.vx ?? 0)
-            : (b.face ?? -1) > 0
-              ? 0
-              : Math.PI,
+        // The view drawn, not the step's heading (plaza-view.ts).
+        angle: plazaFxAngle(b.shown ?? b.view ?? "down", b.face ?? -1),
         moving,
         dashing: !!b.dash,
         hurt: !!b.stun,
@@ -433,7 +436,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
           artPoint(b, ax, ay),
         // The view the Plaza draws (plaza-view.ts): marks on the art sit
         // where that view has them; artPoint mirrors them with the sprite.
-        facing: b.view ?? "down",
+        facing: b.shown ?? b.view ?? "down",
         flat: PLAZA_AURA_FLAT,
         drop,
       },

@@ -76,20 +76,15 @@ const texturesMade = (page: Page) =>
     return w.__artMade;
   });
 
-/** Wait until the rig has made nothing for a second: its neighbours are ready. */
-async function quiet(page: Page) {
-  let last = -1;
-  await expect
-    .poll(
-      async () => {
-        const now = await texturesMade(page);
-        const same = now === last;
-        last = now;
-        return same;
-      },
-      { timeout: 60_000, intervals: [1000] },
-    )
-    .toBe(true);
+/** Wait until the rig has made both neighbours (shop-preview.ts writes
+ *  how many on its stage), with the rig's textures counted from now. */
+async function neighboursMade(page: Page) {
+  await texturesMade(page);
+  await expect(page.locator("#lobby-fighter-art")).toHaveAttribute(
+    "data-prepared",
+    "2",
+    { timeout: 60_000 },
+  );
 }
 
 /**
@@ -136,13 +131,16 @@ async function step(page: Page, direction: 1 | -1) {
     const tap = Math.round(performance.now() - start);
     await posed;
     const ms = Math.round(performance.now() - start);
+    // Counted up to the new look's first frame: right after it, the rig
+    // starts making the next neighbours in quiet moments, as it should.
+    const artMade = w.__artMade - made;
     // A few frames more for the frame times.
     await new Promise((r) => setTimeout(r, 400));
     return {
       to: art.dataset.previewChampion,
       tap,
       posedAfter: ms,
-      artMade: w.__artMade - made,
+      artMade,
       stillShown,
       longestFrame: Math.max(...frames.slice(1)),
     };
@@ -194,7 +192,7 @@ async function measure(browser: Browser, page: Page) {
   // Back and forth, as players browse: each target is one arrow away from
   // where the last switch left the stage, so it was made ahead.
   for (const direction of [1, 1, -1, -1] as const) {
-    await quiet(page);
+    await neighboursMade(page);
     // A phone's speed while the switch runs (the counts don't depend on it).
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
     switches.push(await step(page, direction));

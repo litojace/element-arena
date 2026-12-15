@@ -94,7 +94,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.alma-mexicana.skinText":
     "이야기 속 소품을 든 멕시코 전통 풀코스튬 캐릭터, 빛나는 자수와 파펠 피카도, 금잔화 착지와 파펠 피카도 승리 연출",
   "shop.collection.goldmend.skinText":
-    "금 가고 금으로 이었더니 오히려 더 예뻐짐: 하얀 도자기에 자기 소품은 도자기와 금으로 새로, 각성 II에 자기 몸 일부가 천사처럼, III에 금빛이 반짝",
+    "금 테를 두른 하얀 도자기, 오히려 더 예뻐짐: 자기 소품은 도자기와 금으로 새로, 각성 II에 자기 몸 일부가 천사처럼, III에 금빛이 반짝",
 
   "shop.skin.voltkit-wayfarer": "호박색 탐색자",
   "shop.skin.voltkit-moonlit-tea": "유자차",

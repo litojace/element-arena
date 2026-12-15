@@ -929,8 +929,8 @@ const skin = (
 /** 3 Common, 5 Rare, 5 Epic and 2 Mythical per champion, besides the collections. */
 /**
  * Goldmend, every champion's second Mythical (owner, 12 Dec 2026; the art
- * redesigned 14 Dec, docs/goldmend.md): an angel in porcelain cracked and
- * mended with gold, the champion's own colours under a pastel glaze; its own
+ * redesigned 14 Dec, docs/goldmend.md; no cracks since 15 Dec): an angel in
+ * glazed porcelain trimmed in gold, the champion's own colours under a pastel glaze; its own
  * pieces re-made in porcelain and gold, its own parts turned angelic at
  * Awakening II, the gold aglow at III. Unlocked with the champion's Void
  * Shards, like its Void Knight.
@@ -964,7 +964,7 @@ export const GOLDMEND_SKINS: ChampionSkin[] = (
   rarity: "mythical",
   collection: "goldmend",
   description:
-    "Cracked, mended in gold, somehow even prettier: porcelain with its own pieces re-made, its own parts turned angelic at Awakening II and the gold aglow at III",
+    "Glazed porcelain trimmed in gold, somehow even prettier: its own pieces re-made, its own parts turned angelic at Awakening II and the gold aglow at III",
 }));
 
 export const CHAMPION_SKINS: ChampionSkin[] = [
