@@ -85,36 +85,44 @@ export function truss(x1: number, x2: number, y: number, h: number) {
 }
 
 /**
- * A stage fixture hanging at (x, y) and pointing down by `aim` degrees from
- * straight down: a clamp and cable, a yoke, a housing with cooling fins and
- * a highlight, barn-door flaps, and a lens with a rim, lit in a colour.
+ * A stage fixture hanging at (x, y) and pointing `aim` degrees off straight
+ * down: a clamp and cable, a U-yoke with a knob each side, a steel housing
+ * with lit cooling ribs, two barn-door flaps open at the front, a gel frame
+ * in the light's colour, and a rimmed lens with a glint.
  */
 function fixture(x: number, y: number, r: number, aim: number, colour: string) {
-  const metal = token("ink-3");
-  const edge = `stroke="${INK}" stroke-width="${n(r * 0.09)}" stroke-linejoin="round"`;
-  const fins = [0.25, 0.45, 0.65]
-    .map(
-      (k) =>
-        `<line x1="${n(x - r * 0.62)}" y1="${n(y - r * 0.95 + r * k)}" x2="${n(x + r * 0.62)}" y2="${n(y - r * 0.95 + r * k)}" stroke="${INK}" stroke-opacity=".55" stroke-width="${n(r * 0.05)}"/>`,
-    )
+  const steel = mix(token("ui-faint"), 62, INK);
+  const lit = token("ui-dim");
+  const edge = `stroke="${INK}" stroke-width="${n(r * 0.1)}" stroke-linejoin="round"`;
+  const ribs = [0.18, 0.4, 0.62, 0.84]
+    .map((k) => {
+      const yy = y - r * 1.0 + r * k;
+      const half = r * (0.62 + k * 0.16);
+      return `<line x1="${n(x - half)}" y1="${n(yy)}" x2="${n(x + half)}" y2="${n(yy)}" stroke="${INK}" stroke-width="${n(r * 0.11)}"/><line x1="${n(x - half * 0.92)}" y1="${n(yy - r * 0.05)}" x2="${n(x + half * 0.5)}" y2="${n(yy - r * 0.05)}" stroke="#fff" stroke-opacity=".45" stroke-width="${n(r * 0.05)}"/>`;
+    })
     .join("");
-  return `<path d="M${n(x - r * 0.2)} ${n(y - r * 2.1)} q${n(-r * 0.7)} ${n(r * 0.5)} ${n(-r * 0.5)} ${n(r * 1.1)}" fill="none" stroke="${INK}" stroke-width="${n(r * 0.08)}" stroke-linecap="round"/>
-    <rect x="${n(x - r * 0.22)}" y="${n(y - r * 2.2)}" width="${n(r * 0.44)}" height="${n(r * 0.42)}" rx="${n(r * 0.08)}" fill="${token("ui-dim")}" ${edge}/>
-    <rect x="${n(x - r * 0.08)}" y="${n(y - r * 1.8)}" width="${n(r * 0.16)}" height="${n(r * 0.5)}" fill="${token("ui-faint")}" stroke="${INK}" stroke-width="${n(r * 0.05)}"/>
-    <path d="M${n(x - r * 0.95)} ${n(y - r * 0.2)} L${n(x - r * 0.95)} ${n(y - r * 1.35)} L${n(x + r * 0.95)} ${n(y - r * 1.35)} L${n(x + r * 0.95)} ${n(y - r * 0.2)}" fill="none" stroke="${INK}" stroke-width="${n(r * 0.2)}" stroke-linejoin="round"/><path d="M${n(x - r * 0.95)} ${n(y - r * 0.2)} L${n(x - r * 0.95)} ${n(y - r * 1.35)} L${n(x + r * 0.95)} ${n(y - r * 1.35)} L${n(x + r * 0.95)} ${n(y - r * 0.2)}" fill="none" stroke="${token("ui-faint")}" stroke-width="${n(r * 0.09)}" stroke-linejoin="round"/>
-    <g transform="rotate(${aim} ${n(x)} ${n(y - r * 0.4)})">
-      <path d="M${n(x - r * 0.62)} ${n(y - r * 1)} L${n(x + r * 0.62)} ${n(y - r * 1)} L${n(x + r * 0.82)} ${n(y + r * 0.3)} L${n(x - r * 0.82)} ${n(y + r * 0.3)}Z" fill="${metal}" ${edge}/>${fins}
-      <rect x="${n(x - r * 0.5)}" y="${n(y - r * 0.92)}" width="${n(r * 0.14)}" height="${n(r * 1.05)}" rx="${n(r * 0.06)}" fill="#fff" fill-opacity=".16"/>
-      <path d="M${n(x - r * 0.82)} ${n(y + r * 0.3)} L${n(x - r * 1.25)} ${n(y + r * 0.78)} L${n(x - r * 0.95)} ${n(y + r * 0.82)} L${n(x - r * 0.68)} ${n(y + r * 0.42)}Z" fill="${INK}" ${edge}/><path d="M${n(x + r * 0.82)} ${n(y + r * 0.3)} L${n(x + r * 1.25)} ${n(y + r * 0.78)} L${n(x + r * 0.95)} ${n(y + r * 0.82)} L${n(x + r * 0.68)} ${n(y + r * 0.42)}Z" fill="${INK}" ${edge}/>
-      <ellipse cx="${n(x)}" cy="${n(y + r * 0.32)}" rx="${n(r * 0.8)}" ry="${n(r * 0.24)}" fill="${token("ui-dim")}" ${edge}/><ellipse cx="${n(x)}" cy="${n(y + r * 0.33)}" rx="${n(r * 0.62)}" ry="${n(r * 0.17)}" fill="${mix(colour, 50, "#fff")}"/><ellipse cx="${n(x - r * 0.22)}" cy="${n(y + r * 0.29)}" rx="${n(r * 0.2)}" ry="${n(r * 0.05)}" fill="#fff" fill-opacity=".9"/>
-    </g>`;
+  const door = (s: 1 | -1) =>
+    `<path d="M${n(x + s * r * 0.86)} ${n(y + r * 0.2)} L${n(x + s * r * 1.75)} ${n(y + r * 0.95)} L${n(x + s * r * 1.5)} ${n(y + r * 1.2)} L${n(x + s * r * 0.7)} ${n(y + r * 0.46)}Z" fill="${mix(token("ui-faint"), 45, INK)}" ${edge}/><line x1="${n(x + s * r * 0.95)}" y1="${n(y + r * 0.36)}" x2="${n(x + s * r * 1.55)}" y2="${n(y + r * 0.92)}" stroke="#fff" stroke-opacity=".3" stroke-width="${n(r * 0.06)}"/>`;
+  const knob = (s: 1 | -1) =>
+    `<circle cx="${n(x + s * r * 1.08)}" cy="${n(y - r * 0.4)}" r="${n(r * 0.2)}" fill="${lit}" ${edge}/><circle cx="${n(x + s * r * 1.08)}" cy="${n(y - r * 0.4)}" r="${n(r * 0.07)}" fill="${INK}"/>`;
+  const yoke = `M${n(x - r * 1.08)} ${n(y - r * 0.3)} L${n(x - r * 1.08)} ${n(y - r * 1.5)} L${n(x + r * 1.08)} ${n(y - r * 1.5)} L${n(x + r * 1.08)} ${n(y - r * 0.3)}`;
+  return `<path d="M${n(x - r * 0.2)} ${n(y - r * 2.3)} q${n(-r * 0.9)} ${n(r * 0.5)} ${n(-r * 0.55)} ${n(r * 1.3)}" fill="none" stroke="${INK}" stroke-width="${n(r * 0.1)}" stroke-linecap="round"/>
+    <rect x="${n(x - r * 0.26)}" y="${n(y - r * 2.4)}" width="${n(r * 0.52)}" height="${n(r * 0.46)}" rx="${n(r * 0.08)}" fill="${lit}" ${edge}/>
+    <rect x="${n(x - r * 0.1)}" y="${n(y - r * 1.96)}" width="${n(r * 0.2)}" height="${n(r * 0.5)}" fill="${token("ui-faint")}" stroke="${INK}" stroke-width="${n(r * 0.06)}"/>
+    <path d="${yoke}" fill="none" stroke="${INK}" stroke-width="${n(r * 0.3)}" stroke-linejoin="round" stroke-linecap="round"/><path d="${yoke}" fill="none" stroke="${lit}" stroke-width="${n(r * 0.14)}" stroke-linejoin="round" stroke-linecap="round"/>
+    <g transform="rotate(${aim.toFixed(1)} ${n(x)} ${n(y - r * 0.4)})">
+      <path d="M${n(x - r * 0.62)} ${n(y - r * 1.05)} Q${n(x)} ${n(y - r * 1.3)} ${n(x + r * 0.62)} ${n(y - r * 1.05)} L${n(x + r * 0.86)} ${n(y + r * 0.22)} L${n(x - r * 0.86)} ${n(y + r * 0.22)}Z" fill="${steel}" ${edge}/>${ribs}
+      ${door(-1)}${door(1)}
+      <rect x="${n(x - r * 0.98)}" y="${n(y + r * 0.12)}" width="${n(r * 1.96)}" height="${n(r * 0.3)}" rx="${n(r * 0.07)}" fill="${colour}" ${edge}/>
+      <ellipse cx="${n(x)}" cy="${n(y + r * 0.42)}" rx="${n(r * 0.86)}" ry="${n(r * 0.26)}" fill="${lit}" ${edge}/><ellipse cx="${n(x)}" cy="${n(y + r * 0.43)}" rx="${n(r * 0.68)}" ry="${n(r * 0.18)}" fill="${mix(colour, 45, "#fff")}"/><ellipse cx="${n(x - r * 0.26)}" cy="${n(y + r * 0.38)}" rx="${n(r * 0.24)}" ry="${n(r * 0.06)}" fill="#fff"/><path d="M${n(x - r * 0.8)} ${n(y + r * 0.36)} A${n(r * 0.86)} ${n(r * 0.26)} 0 0 1 ${n(x - r * 0.1)} ${n(y + r * 0.17)}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="${n(r * 0.05)}"/>
+    </g>${knob(-1)}${knob(1)}`;
 }
 
 /** One of the three stage lamps, hanging at (x, y), r across, lit in a colour. */
 export const lamp = (x: number, y: number, r: number, colour: string) =>
   fixture(x, y, r, 0, colour);
 
-/** A coloured wash light at (x, y) and its soft beam down to a faint pool at (tx, ty). */
+/** A coloured wash light at (x, y) and its soft beam, fading out towards (tx, ty). */
 export function washLight(
   id: string,
   x: number,
@@ -127,8 +135,7 @@ export function washLight(
   const aim = (Math.atan2(x - tx, ty - y) * 180) / Math.PI;
   return `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${n(x)}" y1="${n(y)}" x2="${n(tx)}" y2="${n(ty)}"><stop offset="0" stop-color="${colour}" stop-opacity=".34"/><stop offset=".7" stop-color="${colour}" stop-opacity=".08"/><stop offset="1" stop-color="${colour}" stop-opacity="0"/></linearGradient><filter id="${id}-soft" x="-20%" y="-5%" width="140%" height="110%"><feGaussianBlur stdDeviation="${n(r * 0.5)}"/></filter></defs>
     <polygon points="${n(x - r * 0.5)},${n(y + r * 0.3)} ${n(x + r * 0.5)},${n(y + r * 0.3)} ${n(tx + r * 3.4)},${n(ty)} ${n(tx - r * 3.4)},${n(ty)}" fill="url(#${id})" filter="url(#${id}-soft)"/>
-    <polygon points="${n(x - r * 0.2)},${n(y + r * 0.3)} ${n(x + r * 0.2)},${n(y + r * 0.3)} ${n(tx + r * 1.2)},${n(ty)} ${n(tx - r * 1.2)},${n(ty)}" fill="url(#${id})"/>
-    <ellipse cx="${n(tx)}" cy="${n(ty)}" rx="${n(r * 3.6)}" ry="${n(r * 0.8)}" fill="${colour}" fill-opacity=".12"/>${fixture(x, y, r, aim, colour)}`;
+    <polygon points="${n(x - r * 0.2)},${n(y + r * 0.3)} ${n(x + r * 0.2)},${n(y + r * 0.3)} ${n(tx + r * 1.2)},${n(ty)} ${n(tx - r * 1.2)},${n(ty)}" fill="url(#${id})"/>${fixture(x, y, r, aim, colour)}`;
 }
 
 /** The back of the stage, W wide from y = top to y = floor: dark drapes in folds, sprinkled with little lights. */

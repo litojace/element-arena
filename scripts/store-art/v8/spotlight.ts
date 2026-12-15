@@ -210,9 +210,9 @@ export function spotlight(f: Format) {
           ),
         ).join("") +
         mirrorBall(cx - S * 0.62, lampY + S * 0.12, S * 0.1, lampY - S * 0.13) +
-        lamp(left.x, lampY, S * 0.1, el("tidefin")) +
-        lamp(right.x, lampY, S * 0.1, el("voltkit")) +
-        lamp(cx, lampY + S * 0.04, S * 0.14, mix(PAPER, 60, hero)) +
+        lamp(left.x, lampY, S * 0.125, el("tidefin")) +
+        lamp(right.x, lampY, S * 0.125, el("voltkit")) +
+        lamp(cx, lampY + S * 0.04, S * 0.165, mix(PAPER, 60, hero)) +
         confetti(W, lampY, lampY + S * 0.7, S * 0.04, PARTY) +
         curtain(W, "left", drape, lip - S * 0.06) +
         curtain(W, "right", drape, lip - S * 0.06) +

@@ -13,7 +13,6 @@ import type { Fig } from "../v7/kit";
 import { token } from "../../app-store/compose";
 import { at, type Frame } from "./kit";
 import { both, inPaw, noGroundShadow, reach } from "./perform";
-import { shout } from "./cheer";
 import { glowStick } from "./props";
 
 type Row = {
@@ -97,7 +96,6 @@ const CHEERS = [
 export function crowd(fr: Frame, spill: string) {
   const { S } = fr;
   const parts: string[] = [];
-  const shouts: string[] = [];
   const row = (fans: Fan[], r: Row, shift: number) => {
     const h = r.size * S;
     // Enough to run off both sides of the canvas, as a full hall would;
@@ -169,11 +167,8 @@ export function crowd(fr: Frame, spill: string) {
         z: r.z,
       };
       parts.push(fig(fan.champion, look));
-      // A shout: a small fan of lines right over the head of one fan in three.
-      if (i % 4 === 1)
-        shouts.push(shout(p.x, p.y - h * 0.9, h * 0.13, cheer.lean * 2, r.z));
     });
   };
   ROWS.forEach((r, k) => row(FANS[k], r, k % 2 ? 0.5 : 0));
-  return parts.join("") + shouts.join("");
+  return parts.join("");
 }
