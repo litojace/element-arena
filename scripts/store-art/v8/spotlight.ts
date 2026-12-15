@@ -35,11 +35,18 @@ const NIGHT = mix(EL("shadow"), 22, INK);
 /** A side singer's widest part (Tidefin's gills), as a share of its height, from its centre. */
 const ACT_REACH = 0.5;
 /**
- * Tidefin's arm is drawn out from its side, so turned up at the rig's joint
- * it would hang in the air beside the body: this brings it back onto the
- * shoulder (art units, measured on a render).
+ * A champion's arm is drawn out from its side, so turned up at the rig's
+ * joint it would hang in the air beside the body. This brings a raised arm
+ * back onto its shoulder: art units towards the body and down, measured on
+ * renders of the three singers.
  */
-const TIDEFIN_SHOULDER = { dx: 11, dy: 5 };
+const ONTO_SHOULDER = { dx: 11, dy: 5 };
+/** A raised arm's pose: its turn, and the nudge onto the shoulder (mirrored for the arm on our right). */
+const raised = (arm: "armL" | "armR", turn: number) => ({
+  r: turn,
+  dx: arm === "armL" ? ONTO_SHOULDER.dx : -ONTO_SHOULDER.dx,
+  dy: ONTO_SHOULDER.dy,
+});
 /** How high the lamps hang over the stage floor, in safe heights. */
 const LAMP_HEIGHT = 1.3;
 /** How far back a shadow falls, as a share of its figure: the lamps are a little in front. */
@@ -113,6 +120,8 @@ export function spotlight(f: Format) {
   const amp = at(fr, actX + 0.62 * scale, 0.02);
   const ampW = S * 0.36 * scale;
   const amps = amp.x + ampW < W;
+  /** Every Quillpup on the stage is one size: they stand at one depth. */
+  const pupH = S * 0.4;
 
   parts.push(
     svgLayer(
@@ -182,7 +191,8 @@ export function spotlight(f: Format) {
     onStage(id, { ...o, tweak: both(singing(id, sung), held), edge: "rim" }, z);
 
   // The speakers, their shadows, and who sits on them: Mystowl in its
-  // mortarboard has the one seat with a view; the DJ has the other.
+  // mortarboard has the one seat with a view; the DJ has the other. Both
+  // are as deep on the stage as the singers, so they are drawn at that scale.
   const stage: string[] = [];
   if (amps) {
     const far = 2 * cx - amp.x;
@@ -204,7 +214,7 @@ export function spotlight(f: Format) {
       fig("mystowl", {
         x: far,
         y: amp.y - ampW * 1.5 + S * 0.03,
-        h: S * 0.42 * scale,
+        h: actH * 0.9,
         look: { skin: "mystowl-scholar" },
         mood: "happy",
         tweak: noGroundShadow,
@@ -217,7 +227,7 @@ export function spotlight(f: Format) {
       pet("pet-quillpup-dj", {
         x: amp.x,
         y: amp.y - ampW * 1.5 + S * 0.02,
-        h: S * 0.34 * scale,
+        h: pupH * scale,
         view: "front3q",
         z: 9,
       }),
@@ -238,7 +248,7 @@ export function spotlight(f: Format) {
       h: actH,
       mood: "normal",
       pose: {
-        armL: { r: tideWave.turn, ...TIDEFIN_SHOULDER },
+        armL: raised("armL", tideWave.turn),
         armR: tideMic.turn,
         head: 7,
         legL: 10,
@@ -261,7 +271,7 @@ export function spotlight(f: Format) {
     ...right,
     h: actH,
     mood: "happy",
-    pose: { armL: voltMic.turn, armR: voltFist.turn, head: 9 },
+    pose: { armL: voltMic.turn, armR: raised("armR", voltFist.turn), head: 9 },
     rot: -5,
     light: el("voltkit"),
   };
@@ -294,7 +304,11 @@ export function spotlight(f: Format) {
       y: base,
       h: S * 0.97,
       mood: "happy",
-      pose: { armL: heroGrip.turn, armR: heroFist.turn, head: -9 },
+      pose: {
+        armL: heroGrip.turn,
+        armR: raised("armR", heroFist.turn),
+        head: -9,
+      },
       light: mix(GOLD, 50, hero),
     },
     "belt",
@@ -358,7 +372,7 @@ export function spotlight(f: Format) {
   );
   // The show-stealer: a rockstar Quillpup at the front of the hero's beam.
   const thief = at(fr, 0.44, 0.03);
-  const thiefH = S * 0.4;
+  const thiefH = pupH;
   parts.push(
     castShadows(
       (x, y) => pet("pet-quillpup-rockstar", { x, y, h: thiefH, z: 0 }),

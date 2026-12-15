@@ -3,9 +3,9 @@
  * between us and the singers, so it is the biggest thing in the picture:
  * backs of heads and shoulders, paws up with glow sticks, the frame's
  * bottom edge cutting it off as a photograph from the back of the hall
- * would. Everyone is seen from behind. Who stands where is a list, from the
- * middle outwards, so the narrower search art keeps the middle of the same
- * crowd; no one is cut by the sides.
+ * would, and running off both sides. Everyone is seen from behind, and
+ * everyone cheers. Who stands where is a list, from the middle outwards, so
+ * the narrower search art keeps the middle of the same crowd.
  */
 import type { CharacterId } from "../../../packages/shared/src/index";
 import { EL, GOLD, INK, fig, mix } from "../v7/kit";
@@ -34,12 +34,10 @@ type Row = {
 const ROWS: Row[] = [
   { size: 0.8, heads: 0.2, spacing: 0.5, lit: 1, z: 12 },
   { size: 1.02, heads: 0.3, spacing: 0.64, lit: 0.9, z: 14 },
-  { size: 1.28, heads: 0.47, spacing: 0.84, lit: 0.74, z: 16 },
+  { size: 1.28, heads: 0.47, spacing: 0.84, lit: 0.84, z: 16 },
 ];
-/** From behind, how far a champion reaches to each side of its middle, as a share of its height. */
-const BACK_REACH = 0.5;
 /** A glow stick, in art units: long enough to stand up past its holder's head, over the row behind. */
-const STICK = { length: 76, thick: 6 };
+const STICK = { length: 112, thick: 7 };
 /** From behind, a champion's arm on our left and on our right. */
 const STICK_ARM = { left: "armL", right: "armR" } as const;
 
@@ -81,60 +79,84 @@ const FANS: Fan[][] = [
   ],
 ];
 
+/**
+ * How a fan cheers, by its place in the row, so the crowd moves: it leans,
+ * tips its head, hops (safe heights off the ground), and one in three
+ * waves a stick in each paw.
+ */
+const CHEERS = [
+  { lean: -7, head: 6, hop: 0.05 },
+  { lean: 5, head: -8, hop: 0 },
+  { lean: 0, head: 0, hop: 0.09 },
+  { lean: 8, head: -5, hop: 0.02 },
+  { lean: -4, head: 9, hop: 0 },
+];
+
 /** The crowd, lit from the stage ahead of it. */
 export function crowd(fr: Frame, spill: string) {
   const { S } = fr;
   const parts: string[] = [];
-  /** How many of a row stand whole across this canvas. */
-  const fits = (fans: Fan[], r: Row) =>
-    Math.min(
-      fans.length,
-      Math.floor((fr.W / S - 2 * r.size * BACK_REACH) / r.spacing) + 1,
-    );
-  const row = (fans: Fan[], r: Row, count: number) => {
+  const row = (fans: Fan[], r: Row, shift: number) => {
     const h = r.size * S;
-    // The list runs from the middle out, so a narrow canvas keeps its start.
+    // Enough to run off both sides of the canvas, as a full hall would;
+    // every other row stands half a step aside, between the shoulders of
+    // the row behind. The list runs from the middle out, so a narrow canvas
+    // keeps its start, and past its end the same fans come round again.
+    const count = Math.ceil(fr.W / S / r.spacing) + 2;
     const places = Array.from(
       { length: count },
-      (_, k) => (k - (count - 1) / 2) * r.spacing,
+      (_, k) => (k - (count - 1) / 2 + shift) * r.spacing,
     ).sort((a, b) => Math.abs(a) - Math.abs(b) || a - b);
     places.forEach((x, i) => {
-      const fan = fans[i];
+      const fan = fans[i % fans.length];
+      const cheer = CHEERS[(i + r.z) % CHEERS.length];
       // A head's top is about 0.9 of the figure above its feet.
-      const p = at(fr, x, -r.heads - r.size * 0.9);
+      const p = at(fr, x, -r.heads - r.size * 0.9 + cheer.hop);
       const skin = fan.skin ? { skin: `${fan.champion}-${fan.skin}` } : null;
       // A glow stick is held: the arm on that side reaches up and out, and
-      // the stick comes out of its paw.
-      const side = x < 0 ? -1 : 1;
-      const arm = side < 0 ? STICK_ARM.left : STICK_ARM.right;
-      const grip = fan.stick
-        ? reach(fan.champion, arm, "up", { x: 100 + side * 40, y: 104 }, skin)
-        : null;
+      // the stick comes out of its paw, tipped away from its holder's head.
+      // Only an arm with a stick is raised: an empty paw swung out stands
+      // off the body from behind.
+      const near = x < 0 ? -1 : 1;
+      const sides = !fan.stick ? [] : i % 3 === 0 ? [near, -near] : [near];
+      const grips = sides.map((side) => {
+        const arm = side < 0 ? STICK_ARM.left : STICK_ARM.right;
+        const grip = reach(
+          fan.champion,
+          arm,
+          "up",
+          { x: 100 + side * 46, y: 108 },
+          skin,
+        );
+        return { arm, grip, side };
+      });
       const look: Fig = {
         ...p,
         h,
         dir: "up",
         mood: "happy",
-        // Only the arm with the stick is raised: a paw swung out with nothing
-        // in it stands off the body from behind.
-        pose: grip ? { [arm]: grip.turn } : undefined,
+        rot: cheer.lean,
+        pose: {
+          head: cheer.head,
+          ...Object.fromEntries(grips.map((g) => [g.arm, g.grip.turn])),
+        },
         look: skin,
-        tweak: grip
-          ? both(
-              noGroundShadow,
-              inPaw(
-                arm,
-                glowStick(
-                  grip.paw.x,
-                  grip.paw.y + 5,
-                  STICK.length,
-                  STICK.thick,
-                  side * 9,
-                  fan.stick!,
-                ),
+        tweak: both(
+          noGroundShadow,
+          ...grips.map((g) =>
+            inPaw(
+              g.arm,
+              glowStick(
+                g.grip.paw.x,
+                g.grip.paw.y + 5,
+                STICK.length,
+                STICK.thick,
+                g.side * 20,
+                fan.stick!,
               ),
-            )
-          : noGroundShadow,
+            ),
+          ),
+        ),
         // The stage's spill on heads and shoulders.
         edge: "rim",
         light: mix(spill, 70, INK),
@@ -145,14 +167,6 @@ export function crowd(fr: Frame, spill: string) {
       parts.push(fig(fan.champion, look));
     });
   };
-  // Each row takes all it can, one fewer if it would line up with the row
-  // behind it, so its heads fall between that row's shoulders.
-  let behind = -1;
-  ROWS.forEach((r, k) => {
-    const most = fits(FANS[k], r);
-    const count = behind >= 0 && most % 2 === behind % 2 ? most - 1 : most;
-    row(FANS[k], r, count);
-    behind = count;
-  });
+  ROWS.forEach((r, k) => row(FANS[k], r, k % 2 ? 0.5 : 0));
   return parts.join("");
 }

@@ -69,7 +69,7 @@ export function glowStick(
 ) {
   const line = (width: number, paint: string) =>
     `<line x1="${n(x)}" y1="${n(y)}" x2="${n(x)}" y2="${n(y - len)}" stroke-width="${n(width)}" stroke-linecap="round" ${paint}/>`;
-  return `<g transform="rotate(${tilt} ${n(x)} ${n(y)})">${line(thick * 3.4, `stroke="${colour}" stroke-opacity=".22"`)}${line(thick * 2, `stroke="${colour}" stroke-opacity=".4"`)}${line(thick, `stroke="${mix(colour, 45, "#fff")}"`)}</g>`;
+  return `<g transform="rotate(${tilt} ${n(x)} ${n(y)})">${line(thick * 4.2, `stroke="${colour}" stroke-opacity=".3"`)}${line(thick * 2.4, `stroke="${colour}" stroke-opacity=".65"`)}${line(thick * 1.3, `stroke="${mix(colour, 55, "#fff")}"`)}${line(thick * 0.55, `stroke="#fff"`)}</g>`;
 }
 
 /** A microphone in a hand at (x, y), its head towards (tx, ty), len long. */
