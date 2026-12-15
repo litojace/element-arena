@@ -481,7 +481,7 @@ export function spotlight(f: Format) {
   parts.push(
     svgLayer(fr, 11, footlights(W, lip, S * 0.035, S * 0.3)),
     crowd(fr, hero),
-    svgLayer(fr, 20, cheering(W, lip + S * 0.06, S * 0.34, S, PARTY)),
+    svgLayer(fr, 20, cheering(W, lip + S * 0.08, S * 0.16, S, PARTY)),
   );
   return parts.join("");
 }

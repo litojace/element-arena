@@ -171,7 +171,7 @@ export function crowd(fr: Frame, spill: string) {
       parts.push(fig(fan.champion, look));
       // A shout: a small fan of lines right over the head of one fan in three.
       if (i % 3 === 1)
-        shouts.push(shout(p.x, p.y - h * 0.98, h * 0.16, cheer.lean * 2, r.z));
+        shouts.push(shout(p.x, p.y - h * 0.9, h * 0.13, cheer.lean * 2, r.z));
     });
   };
   ROWS.forEach((r, k) => row(FANS[k], r, k % 2 ? 0.5 : 0));
