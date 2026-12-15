@@ -330,9 +330,17 @@ describe("what it wears", () => {
     const sun = skin("pet-sproutling-sunflower");
     expect(sun.accessory).toBeUndefined();
     const flower = layer(sun.id, "front", "accTop");
-    // A ring of 14 golden petals round a brown disc of seeds.
-    expect(flower.match(/fill="#ffd23f"|fill="#f4a722"/g)?.length).toBe(14);
-    expect(flower).toContain(`fill="#6b3f1d"`);
+    // A real sunflower (owner, 15 Dec): two rings of 16 golden petals
+    // (shaded from their base), a collar of 12 green sepals, and a seed
+    // head of 64 florets in its spiral.
+    expect(flower.match(/fill="url\(#[^"]*sunPetal(In)?\)"/g)?.length).toBe(32);
+    expect(flower.match(/fill="url\(#[^"]*sunSeed\)"/g)?.length).toBe(1);
+    expect(flower.match(/r="0\.(2|3)\d?"/g)!.length).toBeGreaterThanOrEqual(60);
+    expect(
+      flower.match(
+        /<g transform="rotate\(\d+ [\d.]+ [\d.]+\)"><path d="M[^"]*Q/g,
+      )?.length,
+    ).toBe(12);
     // Lotus Dream keeps its lotus: petals in its trim.
     const lotus = skin("pet-sproutling-lotus");
     expect(layer(lotus.id, "front", "accFront")).toContain(
