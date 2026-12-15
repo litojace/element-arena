@@ -393,10 +393,9 @@ innermost feathers starting further out and pointing down and out, so the
 lower back and the tail show below the roots. Front and profile keep their
 pose.
 
-**Room in play.** The rig crops each part; a Goldmend's `wings` and `scarf`
-layers crop a wider box (`GOLDMEND_BOUNDS`, `animation/assets.ts`), only for
-Goldmend looks, so the spread wings are not cut off (the first clips cut
-them). The test holds the wings inside the crops in every view and stage.
+**Room in play.** The rig crops each part to the box its drawing was
+measured to reach (docs/rig-bounds.md), so the spread wings are not cut off
+(the first clips, with hand-set boxes, cut them). The test holds the wings inside the crops in every view and stage.
 
 **What makes the Void Knights convincing, and how Goldmend matches it:**
 

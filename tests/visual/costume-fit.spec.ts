@@ -102,9 +102,8 @@ test("no costume is cut off by the crops play draws it from", async ({
 
 // The same check for every champion's own art: a crop whose edge is drawn
 // on cuts the picture off (Glacelle's left wing-flap and the tip of its body
-// were cut this way in the lobby and in play). The default boxes are in
-// animation/assets.ts; a champion that reaches past them gets its own
-// (frontPartBounds, profilePartBounds in creature-profile.ts).
+// were cut this way in the lobby and in play). The boxes are measured from
+// the drawings (animation/rig-bounds.ts, docs/rig-bounds.md).
 test("no champion's own art is cut off by its crops", async ({ page }) => {
   test.setTimeout(300_000);
   await open(page);

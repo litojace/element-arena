@@ -11,12 +11,11 @@ import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { GOLDMEND_LOOK } from "../../apps/client/src/skins/goldmend-look";
 import { goldmendStageSvg } from "../../apps/client/src/skins/modern-goldmend";
 import { HEAD } from "../../apps/client/src/skins/skin-art";
-import { partLayout, partsFor } from "../../apps/client/src/animation/assets";
+import { partsFor } from "../../apps/client/src/animation/assets";
 import {
   GOLDMEND_CONCEPTS,
   conceptFor,
 } from "../../apps/client/src/skins/goldmend-concepts";
-import { svgReach } from "./svg-reach";
 import {
   ANIMATED_CRESTS,
   creatureParts,
@@ -76,42 +75,10 @@ describe("Goldmend art", () => {
   });
 
   // The rig draws each part from its crop box: a piece past it is cut off
-  // in play (the first wings ran to x -37..239; the box is 12..188).
-  it.each(IDS)("keeps %s's stage pieces inside the rig's crops", (id) => {
-    for (const dir of VIEWS)
-      for (const stage of [1, 2, 3])
-        for (const [part, svg] of goldmendStageSvg(
-          id,
-          stage,
-          dir,
-          HEAD[id][dir],
-        )) {
-          if (part !== "wings" && part !== "scarf" && part !== "body") continue;
-          const pts = svgReach(svg);
-          const [x, y, w, h] = partLayout(id, part, dir, {
-            skin: `${id}-goldmend`,
-            stage,
-          }).box;
-          const xs = pts.map((p) => p[0]),
-            ys = pts.map((p) => p[1]);
-          expect(
-            Math.min(...xs),
-            `${id} ${dir} ${stage} ${part} left`,
-          ).toBeGreaterThanOrEqual(x);
-          expect(
-            Math.max(...xs),
-            `${id} ${dir} ${stage} ${part} right`,
-          ).toBeLessThanOrEqual(x + w);
-          expect(
-            Math.min(...ys),
-            `${id} ${dir} ${stage} ${part} top`,
-          ).toBeGreaterThanOrEqual(y);
-          expect(
-            Math.max(...ys),
-            `${id} ${dir} ${stage} ${part} bottom`,
-          ).toBeLessThanOrEqual(y + h);
-        }
-  });
+  // in play (the first wings ran to x -37..239 in a 12..188 box). The boxes
+  // are measured from the drawn pixels now (animation/rig-bounds.ts), and
+  // tests/visual/rig-crops.spec.ts holds every Goldmend's pieces inside
+  // them at every stage and view.
 
   // Owner, 14 Dec: no angel wings glued on every champion, and a champion's
   // own wings, shell or back are never taken off: they are restyled
@@ -352,31 +319,9 @@ describe("Goldmend art", () => {
     );
 
     // The rig crops each part: a head piece past its box is cut off in play.
-    it.each(IDS)("keeps %s's head piece inside the rig's crops", (id) => {
-      for (const dir of VIEWS) {
-        const look = { skin: `${id}-goldmend`, stage: 3 };
-        const { layers } = creatureLayers(id, dir, "normal", look);
-        for (const part of ["flame", "hat", "ears"] as const) {
-          const piece = /<g data-goldmend-head="[a-z]+">[\s\S]*$/.exec(
-            layers[part],
-          )?.[0];
-          if (!piece || !piece.includes("data-halo")) continue;
-          // Profile head layers are drawn 8% wider about x 100 (layerX).
-          const wide = dir === "left" || dir === "right" ? 1.08 : 1;
-          const pts = svgReach(
-            /<g data-halo="(near|far)">[\s\S]*?<\/g><\/g>/.exec(piece)?.[0] ??
-              "",
-          ).map(([x, y]) => [100 + (x - 100) * wide, y]);
-          const [x, y, w, h] = partLayout(id, part, dir, look).box;
-          for (const [px, py] of pts) {
-            expect(px, `${id} ${dir} ${part} x`).toBeGreaterThanOrEqual(x);
-            expect(px, `${id} ${dir} ${part} x`).toBeLessThanOrEqual(x + w);
-            expect(py, `${id} ${dir} ${part} y`).toBeGreaterThanOrEqual(y);
-            expect(py, `${id} ${dir} ${part} y`).toBeLessThanOrEqual(y + h);
-          }
-        }
-      }
-    });
+    // The boxes are measured from the drawn pixels (animation/rig-bounds.ts),
+    // halos and their glow included; tests/visual/rig-crops.spec.ts holds
+    // every Goldmend's head piece inside them.
   });
 
   it("has no wings at Stage I", () => {
