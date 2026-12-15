@@ -65,14 +65,15 @@ function stage() {
   } as unknown as Phaser.Scene;
   return { scene, images, textures };
 }
-/** The pet's canvas: 100 pixels square, 50 by 50 on the page at (20, 250). */
-const pet = (size = 100) =>
+/** The pet's canvas: 100 pixels square, 50 by 50 on the page at (20, 250),
+ *  or wherever `at` says it is now. */
+const pet = (size = 100, at = { top: 250 }) =>
   ({
     width: size,
     height: size,
     getBoundingClientRect: () => ({
       left: 20,
-      top: 250,
+      top: at.top,
       width: 50,
       height: 50,
     }),
@@ -192,6 +193,24 @@ describe("the Lobby pet's cut-out", () => {
     cut.destroy();
     expect(images[1].destroyed).toBe(true);
     expect(textures.size).toBe(0);
+  });
+
+  it("reads the pet's place again at the next frame when told the page moved it (the Lobby's fighter stops floating once it shows), never each frame", () => {
+    const s = stage(),
+      c = canvases();
+    const at = { top: 250 };
+    const cut = new PreviewCutout(s.scene, 1.95, ERASE, c.make);
+    cut.set(pet(100, at));
+    cut.sync("anywhere");
+    expect(s.images[0].position).toEqual([27, 267]);
+    // The page moves the pet 3 px down against the stage: nothing is read...
+    at.top = 253;
+    cut.sync("anywhere");
+    expect(s.images[0].position).toEqual([27, 267]);
+    // ...until the stage says so. 3 page px are 6 of the canvas's, 3 units.
+    cut.remeasure();
+    cut.sync("anywhere");
+    expect(s.images[0].position).toEqual([27, 270]);
   });
 
   it("cuts nothing out without a pet, or before its place on the page is known", () => {

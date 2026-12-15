@@ -982,6 +982,9 @@ export function mountShopPreview(
         this.game.events.once(Phaser.Core.Events.POST_RENDER, () => {
           if (disposed || selected !== revision) return;
           host.classList.add("is-ready");
+          // Shown, the Lobby's fighter stops floating (lobby.css): the pet
+          // beside it is somewhere else against the stage now.
+          cutout?.remeasure();
           host.removeAttribute("aria-busy");
           syncControls();
           // Shown: now the looks around it, in quiet moments.

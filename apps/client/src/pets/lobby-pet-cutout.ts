@@ -21,7 +21,8 @@ import { addCanvasTexture } from "../canvas-texture";
  *    pet is clear of it.
  *
  * Where the pet sits is read from the page only when asked (`measure`: on a
- * resize, a new pet, a new stage), never each frame.
+ * resize, a new pet, a new stage; `remeasure`: when the page moves the stage
+ * without one), never each frame.
  */
 
 /** A box in the scene's world. */
@@ -70,6 +71,8 @@ export class PreviewCutout {
   private el: HTMLCanvasElement | null = null;
   /** The pet's box in the game canvas's pixels, from the last `measure`. */
   private box?: WorldBox;
+  /** The page moved the stage or the pet since the last `measure`. */
+  private moved = false;
   /** Said once: a canvas that gives no 2D context cuts nothing out. */
   private warned = false;
   private static next = 0;
@@ -112,11 +115,26 @@ export class PreviewCutout {
   }
 
   /**
+   * The page has moved the stage or the pet without a resize (the Lobby's
+   * fighter floats until its live rig shows, lobby.css `lobby-idle`, so a
+   * place read while it waited is up to 1.6% of its height off): read the
+   * pet's place again at the next frame. By then the page has laid the move
+   * out, so the read forces no layout of its own.
+   */
+  remeasure() {
+    this.moved = true;
+  }
+
+  /**
    * Each frame, once the camera is set and the frame is drawn: lay the
    * cut-out over the pet, where the frame has something behind the fighter
    * (`behind`, in the scene's world).
    */
   sync(behind: Behind) {
+    if (this.moved) {
+      this.moved = false;
+      this.measure();
+    }
     const el = this.el,
       box = this.box;
     if (!el || !box || !el.width || !el.height || !behind) return this.hide();
