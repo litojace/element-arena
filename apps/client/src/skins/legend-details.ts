@@ -82,23 +82,32 @@ export function bladeLine(k: { back: boolean; side: number }) {
  * (take the blade off with SkinArt.heldOff): its gills reach the picture's
  * edges from the front, so a pole slung behind its shoulders (modern-designs
  * onPole) is hidden there (owner, 15 Dec). The arm is drawn under the head,
- * so the stick leans out from the paw (bladeLine's hilt) to a top below the
- * chin and the gills, measured from the art: (163, 121) from the front,
- * (128, 124) in the right-facing profile, mirrored for the left. `item(x, y)`
- * is drawn at the top as onPole draws it, on the arm part, so it moves with
- * the paw. Not seen from behind, as the blade isn't.
+ * so the stick leans from the paw to a top below the chin and the gills,
+ * measured from the art (final units; the left view mirrors the right):
+ * - front: out to the side, the top at (163, 121);
+ * - profile: back, behind the body's front line and clear of the chin
+ *   (owner, 15 Dec), the top at (82, 128) facing right;
+ * - behind: the right paw is on the picture's left, and the top stands past
+ *   the body's outline there, under the gills and above the tail, at
+ *   (46, 110), so it shows (owner, 15 Dec): the arm part is drawn mirrored
+ *   from behind, so in its own units that is (154, 110).
+ * `item(x, y)` is drawn at the top as onPole draws it, on the arm part, so
+ * it moves with the paw.
  */
 export function poleInHand(
   k: Kit,
   name: string,
   item: (x: number, y: number) => string,
 ) {
-  if (k.back) return;
-  const { hx, hy } = bladeLine(k);
-  const [x, y] = k.side ? [k.side < 0 ? 200 - 128 : 128, 124] : [163, 121];
+  const m = (x: number) => (k.side < 0 ? 200 - x : x);
+  const [px, py, x, y] = k.back
+    ? [126, 150, 154, 110]
+    : k.side
+      ? [m(107), 152, m(82), 128]
+      : [bladeLine(k).hx, bladeLine(k).hy, 163, 121];
   k.put(
     "armR",
-    k.line(`M${hx} ${hy}L${x} ${y + 6}`, "#7a5a3a", 2.2) +
+    k.line(`M${px} ${py}L${x} ${y + 6}`, "#7a5a3a", 2.2) +
       slungProp(name, item(x, y)),
   );
 }
