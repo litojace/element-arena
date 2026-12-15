@@ -160,3 +160,28 @@ export function renderAuraSheet(
 }
 (window as any).renderAuraSheet = renderAuraSheet;
 (window as any).sheetReady = true;
+
+/**
+ * One frame of the side-by-side clip (scripts/founder/clips.spec.ts): the
+ * auras in columns, one champion in one view, at `now`.
+ */
+export function renderClipFrame(
+  auras: [string, string][],
+  champion: CharacterId,
+  view: "down" | "left" | "up" | "right",
+  now: number,
+) {
+  document.body.innerHTML = "";
+  const row = document.createElement("div");
+  row.className = "strip";
+  for (const [aura, name] of auras) {
+    const wrap = document.createElement("div");
+    wrap.append(
+      label(name, "clip-label"),
+      cell(aura, champion, view as any, now, 1.3),
+    );
+    row.append(wrap);
+  }
+  document.body.append(row);
+}
+(window as any).renderClipFrame = renderClipFrame;
