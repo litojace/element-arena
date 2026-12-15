@@ -1,4 +1,9 @@
-import type { CharacterId, Fighter, Snapshot } from "@arena/shared";
+import {
+  CHARACTERS,
+  type CharacterId,
+  type Fighter,
+  type Snapshot,
+} from "@arena/shared";
 import { picksHidden } from "../../../packages/shared/src/pick-rules";
 
 /**
@@ -16,6 +21,12 @@ export function shownPick(
 ): CharacterId {
   if (!picksHidden(room) || me.locked) return me.character;
   return me.browse ?? local;
+}
+
+/** The fighter one step along the Lobby's arrows from `id` (the roster's order, wrapping round). */
+export function rosterStep(id: CharacterId, direction: -1 | 1): CharacterId {
+  const ids = Object.keys(CHARACTERS) as CharacterId[];
+  return ids[(ids.indexOf(id) + direction + ids.length) % ids.length];
 }
 
 /** Keep the latest local choice visible until an authoritative snapshot agrees. */

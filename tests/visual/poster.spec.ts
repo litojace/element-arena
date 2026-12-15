@@ -645,7 +645,9 @@ test("Poster: the fighter's colour stays on the fighter's things", async ({
           // What the Lobby shows as the fighter's colour (--fighter), and
           // the whole-screen field: the gold, 20% of the way to the cream.
           fighter: rgb(
-            getComputedStyle(document.querySelector(".lobby-layer")!)
+            getComputedStyle(
+              document.querySelector(".lobby-layer .lobby-name")!,
+            )
               .getPropertyValue("--fighter")
               .trim(),
           ),

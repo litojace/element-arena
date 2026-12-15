@@ -30,8 +30,14 @@ export interface WantedFighter {
 
 /** Texture key → its rasterized layer. */
 const painted = new Map<string, HTMLCanvasElement>();
-/** The rig layers of each wanted fighter and look, in painting order. */
-let wanted = new Map<string, RigAsset[]>();
+/**
+ * Each wanted fighter and look, with its rig layers in painting order once
+ * built. They are built in the painting pass, in a quiet moment, not when
+ * the plan changes: that is a fighter switch in the Lobby, and building a
+ * look's layers there held up the tap (about 18 ms on a 4× slowed CPU,
+ * 15 Dec 2026).
+ */
+let wanted = new Map<string, { fighter: WantedFighter; layers?: RigAsset[] }>();
 let wantedSignature = "";
 /** Bumped whenever the plan changes, so a running pass stops. */
 let generation = 0;
@@ -67,19 +73,30 @@ export function syncFighterPrepaint(fighters: readonly WantedFighter[]) {
   const signature = [...sets.keys()].sort().join(",");
   if (signature === wantedSignature) return;
   wantedSignature = signature;
-  const next = new Map<string, RigAsset[]>();
-  for (const [key, f] of sets)
-    next.set(
-      key,
-      wanted.get(key) ??
-        (f.look ? rigAssets(f.character, f.look) : rigAssets(f.character)),
-    );
+  const next = new Map<
+    string,
+    { fighter: WantedFighter; layers?: RigAsset[] }
+  >();
+  for (const [key, f] of sets) next.set(key, wanted.get(key) ?? { fighter: f });
   wanted = next;
-  const keep = new Set([...wanted.values()].flat().map((a) => a.key));
+  generation++;
+  dropUnwanted();
+  if (
+    [...wanted.values()].some(
+      (w) => !w.layers || w.layers.some((a) => !painted.has(a.key)),
+    )
+  )
+    schedule();
+}
+
+/** The layers of every wanted look built so far. */
+const wantedLayers = () => [...wanted.values()].flatMap((w) => w.layers ?? []);
+/** Forget painted layers no wanted look uses (once all their layers are known). */
+function dropUnwanted() {
+  if ([...wanted.values()].some((w) => !w.layers)) return;
+  const keep = new Set(wantedLayers().map((a) => a.key));
   for (const key of [...painted.keys()])
     if (!keep.has(key)) painted.delete(key);
-  generation++;
-  if (keep.size && ![...keep].every((key) => painted.has(key))) schedule();
 }
 
 /**
@@ -110,8 +127,21 @@ async function paintAll() {
   running = true;
   try {
     while (!paused) {
-      const batch = [...wanted.values()]
-        .flat()
+      // A look's layers first (one look per quiet moment), then its paint.
+      const unbuilt = [...wanted.values()].find((w) => !w.layers);
+      if (unbuilt) {
+        await idle(1500);
+        // Still wanted after the wait? (The plan may have changed.)
+        if (!paused && [...wanted.values()].includes(unbuilt)) {
+          const { character, look } = unbuilt.fighter;
+          unbuilt.layers = look
+            ? rigAssets(character, look)
+            : rigAssets(character);
+          dropUnwanted();
+        }
+        continue;
+      }
+      const batch = wantedLayers()
         .filter((a) => !painted.has(a.key) && !failed.has(a.key))
         .slice(0, BATCH);
       if (!batch.length) return;
@@ -119,7 +149,7 @@ async function paintAll() {
         batch.map((a) => rasterize(a).catch(() => undefined)),
       );
       // The plan may have changed meanwhile: keep only what is still wanted.
-      const keep = new Set([...wanted.values()].flat().map((a) => a.key));
+      const keep = new Set(wantedLayers().map((a) => a.key));
       batch.forEach((a, i) => {
         const canvas = canvases[i];
         if (!keep.has(a.key)) return;

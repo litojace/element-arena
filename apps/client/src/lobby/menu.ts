@@ -1,10 +1,9 @@
 import { arcadeWeek } from "../../../../packages/shared/src/arcade";
 import {
-  type CharacterId,
-  CHARACTERS,
   type FillMode,
   type Reply,
 } from "../../../../packages/shared/src/index";
+import { rosterStep } from "../lobby-selection";
 import {
   pacificDate,
   type RaidBossId,
@@ -486,9 +485,7 @@ export async function lobbyPlay(
 /** The Lobby's ‹ › arrows: the previous or next fighter on the roster. */
 export function stepHomeFighter(direction: -1 | 1) {
   audio.unlock();
-  const ids = Object.keys(CHARACTERS) as CharacterId[];
-  const next =
-    ids[(ids.indexOf(selected) + direction + ids.length) % ids.length];
+  const next = rosterStep(selected, direction);
   setSelected(next);
   rememberHomeFighter(next);
   renderMenu();
@@ -592,6 +589,12 @@ export async function startSpire(options: {
     await request("ready");
   }
 }
+/** What you wear on every fighter: the home screen is built again when it changes. */
+const wornLooksKey = () =>
+  JSON.stringify([
+    accountsUI()?.economy?.looks ?? {},
+    accountsUI()?.raidLook ?? {},
+  ]);
 export function renderMenu(revealSelection = false) {
   coach.stop();
   // The pick room has gone: its live fighter goes with it.
@@ -657,14 +660,28 @@ export function renderMenu(revealSelection = false) {
   setScreen(key);
   // Only the fighter changed (a tap on a card): update in place so the page
   // under the player's finger is never torn down and the scroll stays put.
-  if (
-    previous &&
+  const fighterOnly =
+    !!previous &&
     !$("menu").hidden &&
     previous.slice(0, previous.lastIndexOf(":")) ===
-      key.slice(0, key.lastIndexOf(":")) &&
-    $("menu").querySelector(":scope > .room-screen")
-  ) {
+      key.slice(0, key.lastIndexOf(":"));
+  if (fighterOnly && $("menu").querySelector(":scope > .room-screen")) {
     refreshRoom();
+    syncMenuCosmetic();
+    syncHomePresentation();
+    return;
+  }
+  // The Lobby's arrows: the home screen shows no fighter of its own (the
+  // Lobby's stage does, syncHub above) and its buttons read the fighter
+  // when pressed. Building its panel again and reading the scroll made the
+  // browser restyle and lay out the page twice in the tap (15 Dec 2026).
+  if (
+    fighterOnly &&
+    !isRoom &&
+    !watchingRoom &&
+    !!$("menu").querySelector(".home-screen") &&
+    wornLooksKey() === lastWornKey
+  ) {
     syncMenuCosmetic();
     syncHomePresentation();
     return;
@@ -691,10 +708,7 @@ export function renderMenu(revealSelection = false) {
     void $("menu").offsetWidth;
     $("menu").classList.add("screen-enter");
   }
-  const wornKey = JSON.stringify([
-    accountsUI()?.economy?.looks ?? {},
-    accountsUI()?.raidLook ?? {},
-  ]);
+  const wornKey = wornLooksKey();
   const wornChanged = wornKey !== lastWornKey;
   setLastWornKey(wornKey);
   // A room (or a room you watch): the seats beside the roster picker.

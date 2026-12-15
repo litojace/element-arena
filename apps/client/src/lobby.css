@@ -382,6 +382,14 @@
 .lobby-member-art.is-ready {
   animation: none;
 }
+/* Under the live rig the still fighter is out of the page's drawing, not
+   only hidden (style.css hides it): its 400-odd shapes are then never
+   styled, so a fighter switch onto a look made ahead (shop-preview.ts
+   prepare) costs no restyle of the still art it puts in (15 Dec 2026). */
+.lobby-fighter-art.is-ready :is(.fighter-character, .fighter-scarf),
+.lobby-member-art.is-ready :is(.fighter-character, .fighter-scarf) {
+  display: none;
+}
 .lobby-fighter-art.is-ready > canvas,
 .lobby-member-art.is-ready > canvas {
   opacity: 1;
