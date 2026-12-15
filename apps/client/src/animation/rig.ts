@@ -58,6 +58,7 @@ import {
   drawAnyParticle,
   stepParticle,
   drawSkinFx,
+  ringPaints,
   type FxContext,
   type FxShape,
 } from "../skins/skin-fx";
@@ -353,6 +354,24 @@ export class FighterRig {
     this.effects.destroy();
     this.under.destroy();
     this.rings.destroy();
+  }
+  /**
+   * Paints ahead the Mythic back ring's pictures for this look (Stage III:
+   * Goldmend's halo, a Void Knight's seal) at the fighter's scale `sc` and
+   * the camera's zoom, for a fight's loading screen (rig-rings.ts warm).
+   * True once nothing is left to paint; none for other looks.
+   */
+  warmRings(look: SkinLook | null | undefined, sc: number, budgetMs: number) {
+    const art = wornArt(this.character, look);
+    const stage = look?.stage ?? 1;
+    const cam = this.scene.cameras.main;
+    return this.rings.warm(
+      `${look?.skin ?? ""}|${stage}|${sc}`,
+      Math.max(cam.zoomX, cam.zoomY),
+      sc,
+      (sink) => ringPaints(sink, art, stage, sc),
+      budgetMs,
+    );
   }
   /** Kick every spring (a landing thump, a hit). */
   private kick(amount: number) {
@@ -1697,7 +1716,13 @@ export class FighterRig {
         drop: this.drop,
       };
       if (ringPicturesOn())
-        fx.rings = this.rings.sink(fx, this.scene.cameras.main.zoom);
+        fx.rings = this.rings.sink(
+          fx,
+          Math.max(
+            this.scene.cameras.main.zoomX,
+            this.scene.cameras.main.zoomY,
+          ),
+        );
       drawSkinFx(fx, art, stage);
     }
     // The rest of the frame draws over a Mythic ring's picture (rig-rings.ts;

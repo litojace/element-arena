@@ -8,7 +8,7 @@ import {
   STRIKE_OF,
   type StrikeKind,
 } from "./goldmend-look";
-import { ringPx, ringWidthStep, type RingSink } from "./ring-bake";
+import { ringWidthStep, ringWidthSteps, type RingSink } from "./ring-bake";
 import type { FxContext } from "./skin-fx";
 
 /**
@@ -381,31 +381,29 @@ function haloTurning(f: HaloFrame, color: number, hot: number) {
   }
 }
 
+/** Which bands picture a view takes: the whole ring, or an edge-on side. */
+type HaloSide = "whole" | "left" | "right";
 /**
- * The halo's bands, painted once for this look and size and placed as a
- * picture (ring-bake.ts): edge-on halves on their layers in profile, the
- * whole ring on one layer from the front and behind (the same picture,
- * behind or over the fighter). Its width rounds to the nearest painted
- * step, which the Lobby and the Plaza land on exactly.
+ * The halo's bands, painted once for this look, width step and size
+ * (ring-bake.ts): an edge-on side's halves on their layers, or the whole
+ * ring on one layer (the same picture behind the fighter from the front,
+ * over it from behind). `px`: pixels per unit of the fighter's drawing.
  */
-function placeBands(
-  ctx: FxContext,
+function haloRing(
   sink: RingSink,
-  f: HaloFrame,
+  px: number,
+  kx: number,
+  side: HaloSide,
   color: number,
   hot: number,
+  sc: number,
 ) {
-  const px = ringPx(ctx.sc * sink.res);
-  const kx = ringWidthStep(f.kx, HALO_KX_FLOOR);
-  const profile = f.view === "left" || f.view === "right";
-  const side = profile ? f.view : "whole";
-  const key = `goldmend-halo|${color}|${hot}|${side}|${kx}|${px}`;
   const k = px * HALO_SCALE;
-  const ring = sink.ring(
-    key,
+  return sink.ring(
+    `goldmend-halo|${color}|${hot}|${side}|${kx}|${px}`,
     // Out to the outer band's edge (half its 5.6 width) and a unit more.
     (40 + 2.8 + 1) * k,
-    px / ctx.sc,
+    px / sc,
     (under, front, c) =>
       haloBands(
         {
@@ -414,7 +412,7 @@ function placeBands(
           cx: c,
           cy: c,
           kx,
-          view: profile ? f.view : "front",
+          view: side === "whole" ? "front" : side,
           sc: k,
           r: 40 * k,
           t: 0,
@@ -423,6 +421,52 @@ function placeBands(
         color,
         hot,
       ),
+  );
+}
+
+/**
+ * Every picture a Goldmend's halo can take, painted ahead (a fight's
+ * loading screen): each width step whole, and both sides edge-on.
+ */
+export function goldmendRingPaints(
+  sink: RingSink,
+  id: CharacterId,
+  sc: number,
+): (() => void)[] {
+  const look = GOLDMEND_LOOK[id];
+  if (!look) return [];
+  const { light, hot } = ELEMENT_LIGHT[look.element];
+  const px = sink.px(sc);
+  const paint = (kx: number, side: HaloSide) => () =>
+    void haloRing(sink, px, kx, side, hex(light), hex(hot), sc);
+  return [
+    ...ringWidthSteps(HALO_KX_FLOOR).map((kx) => paint(kx, "whole")),
+    paint(HALO_KX_FLOOR, "left"),
+    paint(HALO_KX_FLOOR, "right"),
+  ];
+}
+
+/**
+ * The halo's bands placed as a picture. Its width rounds to the nearest
+ * painted step, which the Lobby and the Plaza land on exactly; edge-on
+ * (profile) it is always at the narrowest.
+ */
+function placeBands(
+  ctx: FxContext,
+  sink: RingSink,
+  f: HaloFrame,
+  color: number,
+  hot: number,
+) {
+  const profile = f.view === "left" || f.view === "right";
+  const ring = haloRing(
+    sink,
+    sink.px(ctx.sc),
+    ringWidthStep(f.kx, HALO_KX_FLOOR),
+    profile ? (f.view as HaloSide) : "whole",
+    color,
+    hot,
+    ctx.sc,
   );
   sink.place(
     f.view === "back"

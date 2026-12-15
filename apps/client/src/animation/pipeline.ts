@@ -1,3 +1,4 @@
+import type { SkinLook } from "../creature-design";
 import type Phaser from "phaser";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { type FighterPack } from "./asset-schema";
@@ -33,6 +34,15 @@ export interface FighterVisual {
   setDepth(depth: number): void;
   /** A layer over the fighter, cleared by render() (rigs only). */
   readonly front?: Phaser.GameObjects.Graphics;
+  /**
+   * Paints a Mythic back ring's pictures ahead of a fight (rigs only:
+   * FighterRig.warmRings); true once none is left.
+   */
+  warmRings?(
+    look: SkinLook | null | undefined,
+    sc: number,
+    budgetMs: number,
+  ): boolean;
   destroy(): void;
 }
 export function queueFighterAssets(

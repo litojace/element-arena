@@ -11,8 +11,8 @@ import type { Facing } from "../animation/controller";
 import type Phaser from "phaser";
 import { hexToNumber, type SkinArt, type Trail } from "./skin-art";
 import { VOID_KNIGHTS } from "./mythic-art";
-import { drawGoldmendFx } from "./goldmend-fx";
-import { ringPx, ringWidthStep, type RingSink } from "./ring-bake";
+import { drawGoldmendFx, goldmendRingPaints } from "./goldmend-fx";
+import { ringWidthStep, ringWidthSteps, type RingSink } from "./ring-bake";
 
 /**
  * In-game extras for Shop skins, drawn by the rig each frame: dash trails
@@ -361,6 +361,51 @@ function sealRings(
 }
 
 /**
+ * The seal's rings, painted once for this look, width step and size
+ * (ring-bake.ts) on the layer behind; placed over the fighter from behind.
+ * `px`: pixels per unit of the fighter's drawing.
+ */
+function sealRing(
+  sink: RingSink,
+  px: number,
+  kx: number,
+  color: number,
+  hot: number,
+  sc: number,
+) {
+  return sink.ring(
+    `void-seal|${color}|${hot}|${kx}|${px}`,
+    // Out to the outer ring's edge (half its 2.2 width) and a unit more.
+    (36 + 1.1 + 1) * px,
+    px / sc,
+    (under, _front, c) => sealRings(under, c, c, kx, px, color, hot, 1),
+  );
+}
+
+/**
+ * Every picture a Stage III skin's back ring can take (a Goldmend's halo,
+ * a Void Knight's seal), one paint each, to paint ahead of a fight
+ * (FighterRig.warmRings): none for other skins and stages.
+ */
+export function ringPaints(
+  sink: RingSink,
+  art: SkinArt | undefined,
+  stage: number,
+  sc: number,
+): (() => void)[] {
+  if (!art || stage < 3) return [];
+  if (art.goldmend) return goldmendRingPaints(sink, art.goldmend, sc);
+  const knight = art.mythic ? VOID_KNIGHTS[art.mythic] : undefined;
+  if (!knight) return [];
+  const color = art.skill ?? 0xffffff,
+    hot = hexToNumber(knight.hot),
+    px = sink.px(sc);
+  return ringWidthSteps(SEAL_KX_FLOOR).map(
+    (kx) => () => void sealRing(sink, px, kx, color, hot, sc),
+  );
+}
+
+/**
  * Stage III: a rune seal on the knight's back, turning slowly. It is a
  * circle in the plane of the back, so it turns with the fighter: whole and
  * behind them from the front, narrowing to an edge-on ellipse behind the
@@ -390,14 +435,13 @@ function runeSeal(ctx: FxContext, color: number, hot: number) {
     .fillEllipse(cx, cy, (r + 6 * sc) * 2 * kx, (r + 6 * sc) * 2);
   const sink = ctx.rings;
   if (sink) {
-    const px = ringPx(sc * sink.res);
-    const step = ringWidthStep(kx, SEAL_KX_FLOOR);
-    const ring = sink.ring(
-      `void-seal|${color}|${hot}|${step}|${px}`,
-      // Out to the outer ring's edge (half its 2.2 width) and a unit more.
-      (36 + 1.1 + 1) * px,
-      px / sc,
-      (under, _front, c) => sealRings(under, c, c, step, px, color, hot, 1),
+    const ring = sealRing(
+      sink,
+      sink.px(sc),
+      ringWidthStep(kx, SEAL_KX_FLOOR),
+      color,
+      hot,
+      sc,
     );
     sink.place(
       facingAway ? { ...ring, under: undefined, front: ring.under } : ring,

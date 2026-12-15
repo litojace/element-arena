@@ -2,6 +2,7 @@ import type Phaser from "phaser";
 import { battleCurves } from "../battle-curves";
 import {
   paintRing,
+  ringPx,
   ringCanvas,
   trackDrawn,
   type BakedRing,
@@ -105,18 +106,26 @@ export class RigRings {
     this.pictures.over?.setVisible(false);
   }
   /**
-   * The sink for one frame's effects: placing a ring shows its pictures and
-   * moves `fx` on to the layers over them.
+   * The size rings are painted at, pinned by `warm` for a fight (pixels per
+   * unit of the fighter's drawing): the camera's zoom and the fighter's
+   * size move in a fight (an ultimate's punch, a knockout, a raid's
+   * framing, Giant), and a picture painted ahead scales with them rather
+   * than being painted again mid-fight. Unpinned, rings are painted at the
+   * size on screen (the Lobby, previews).
    */
-  sink(
+  private pinnedPx?: number;
+  /** Paints still to come for the fight, by `warm`. */
+  private toPaint: (() => void)[] = [];
+  private warmedFor = "";
+  private sinkFor(
     fx: {
       g: Phaser.GameObjects.Graphics;
       under: Phaser.GameObjects.Graphics;
     },
-    res: number,
+    zoom: number,
   ): RingSink {
     return {
-      res,
+      px: (sc) => this.pinnedPx ?? ringPx(sc * zoom),
       ring: (key, half, r, paint) => rigRing(this.scene, key, half, r, paint),
       place: (ring, x, y, alpha) => {
         this.show("under", ring.under?.key, ring, x, y, alpha);
@@ -125,6 +134,44 @@ export class RigRings {
         fx.g = this.over;
       },
     };
+  }
+  /**
+   * The sink for one frame's effects, at the camera's zoom: placing a ring
+   * shows its pictures and moves `fx` on to the layers over them.
+   */
+  sink(
+    fx: {
+      g: Phaser.GameObjects.Graphics;
+      under: Phaser.GameObjects.Graphics;
+    },
+    zoom: number,
+  ): RingSink {
+    return this.sinkFor(fx, zoom);
+  }
+  /**
+   * Paints ahead every picture this look's ring can take in a fight (the
+   * loading screen: nothing is painted mid-fight), `paints` from
+   * skin-fx.ts ringPaints at the fighter's scale and the camera's zoom,
+   * pinning their size. Works for at most `budgetMs` a call (0: only asks);
+   * true once all are painted.
+   */
+  warm(
+    look: string,
+    zoom: number,
+    sc: number,
+    paints: (sink: RingSink) => (() => void)[],
+    budgetMs: number,
+  ) {
+    if (look !== this.warmedFor) {
+      this.warmedFor = look;
+      this.pinnedPx = ringPx(sc * zoom);
+      const fx = { g: this.over, under: this.under };
+      this.toPaint = paints(this.sinkFor(fx, zoom));
+    }
+    const start = performance.now();
+    while (this.toPaint.length && performance.now() - start < budgetMs)
+      this.toPaint.shift()!();
+    return this.toPaint.length === 0;
   }
   private show(
     side: "under" | "over",

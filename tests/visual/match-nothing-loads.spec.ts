@@ -49,6 +49,17 @@ const SKINS = LOOK_ITEMS.filter((i) => i.slot === "skin").map((i) => i.id);
  * effects"). None by default.
  */
 const LEGEND = process.env.MNL_LEGEND ?? null;
+/**
+ * The Mythic back rings at Stage III (owner, 15 Dec: they lagged, and are
+ * now painted pictures, skins/ring-bake.ts): a duel of a Void Knight
+ * (Voltkit's Storm Revenant) and a Goldmend (Cindrake's), running every
+ * way, so every width and side of both rings is drawn. Their pictures are
+ * all painted behind the loading screen.
+ */
+const MYTHIC_LOOKS: Record<string, string> = {
+  voltkit: "voltkit-stormcrown",
+  cindrake: "cindrake-goldmend",
+};
 // Two everyday pets and two Mythicals, whose aura and head sprites draw
 // every frame (pets/mythic-fx.ts): nothing of theirs may load mid-fight.
 const PETS = [
@@ -125,9 +136,9 @@ type Mode = "ffa" | "duel" | "teams" | "raid" | "spire" | "practice";
  * the Spire's first floor with two climbers) or a practice room, every
  * fighter in an all-fighter Skin with a pet, and no Shop skin.
  */
-async function openMatch(page: Page, mode: Mode) {
+async function openMatch(page: Page, mode: Mode, mythic = false) {
   await page.evaluate(
-    async ({ mode, skins, pets, legend }) => {
+    async ({ mode, skins, pets, legend, mythic }) => {
       const w = window as any;
       const m = await import("/rooms.ts");
       let a: any;
@@ -163,9 +174,11 @@ async function openMatch(page: Page, mode: Mode) {
         a.add(i ? `p${i + 1}` : "me", `Player ${i + 1}`, c),
       );
       a.players.forEach((p: any, i: number) => {
-        p.championLooks = legend
-          ? { [p.character]: { skin: `${p.character}-${legend}`, stage: 3 } }
-          : {};
+        p.championLooks = mythic
+          ? { [p.character]: { skin: mythic[p.character], stage: 3 } }
+          : legend
+            ? { [p.character]: { skin: `${p.character}-${legend}`, stage: 3 } }
+            : {};
         p.raidLook = { skin: skins[(i * 2 + 1) % skins.length] };
         p.pet = pets[i % pets.length];
       });
@@ -177,7 +190,13 @@ async function openMatch(page: Page, mode: Mode) {
       w.__pack = () => m.packSnapshot(a.snapshot());
       w.__snap = w.__pack();
     },
-    { mode, skins: SKINS, pets: PETS, legend: LEGEND },
+    {
+      mode,
+      skins: SKINS,
+      pets: PETS,
+      legend: LEGEND,
+      mythic: mythic ? MYTHIC_LOOKS : null,
+    },
   );
   await openPlayPanel(page);
   if (mode === "practice") await startPractice(page);
@@ -398,17 +417,18 @@ const SLOW = {
 /** Frames from the first restyled layer to the last, on SLOW.frames. */
 const RESTYLE_FRAMES_MAX = 40;
 
-for (const [mode, slow] of [
+for (const [mode, slow, mythic] of [
   ["ffa"],
   ["duel"],
+  ["duel", undefined, "mythic"],
   ["duel", "restyle"],
   ["duel", "frames"],
   ["teams"],
   ["raid"],
   ["spire"],
   ["practice"],
-] as [Mode, (keyof typeof SLOW)?][])
-  test(`nothing is made or fetched once the fight has started (${mode}${slow ? `, loaded on a device with slow ${slow}` : ""})`, async ({
+] as [Mode, (keyof typeof SLOW)?, "mythic"?][])
+  test(`nothing is made or fetched once the fight has started (${mode}${slow ? `, loaded on a device with slow ${slow}` : ""}${mythic ? ", Stage III Mythic rings" : ""})`, async ({
     browser,
   }) => {
     test.setTimeout(180_000);
@@ -453,7 +473,7 @@ for (const [mode, slow] of [
         }, SLOW[slow]);
       const loadFrom = Date.now();
       let layersAtLoad = -1;
-      await openMatch(page, mode);
+      await openMatch(page, mode, !!mythic);
       await loaded(page, mode);
       await artLooksOver(page);
       if (slow) {
@@ -508,8 +528,27 @@ for (const [mode, slow] of [
       );
       // The scenario is what it says: Skins restyled and pets in the game
       // (not with MNL_LEGEND: a Legendary wins over the raid Skin).
-      if (!LEGEND)
+      if (!LEGEND && !mythic)
         expect(r.restyled, "restyled layers in the game").toBeGreaterThan(20);
+      // Both Mythic rings were painted before the fight, and the fight
+      // shows them as pictures.
+      if (mythic)
+        for (const ring of ["goldmend-halo|", "void-seal|"]) {
+          const found = await page.evaluate((ring) => {
+            const game = (window as any).__perfGame;
+            const scene = game.scene.getScene("arena");
+            return {
+              painted: Object.keys(game.textures.list).filter((k) =>
+                k.startsWith(ring),
+              ).length,
+              shown: scene.children.list.filter(
+                (o: any) => o.visible && o.texture?.key?.startsWith(ring),
+              ).length,
+            };
+          }, ring);
+          expect(found.painted, `${ring} pictures painted`).toBeGreaterThan(50);
+          expect(found.shown, `${ring} pictures shown`).toBeGreaterThan(0);
+        }
       // A slow device's loading screen held until every one was made.
       if (slow)
         expect(

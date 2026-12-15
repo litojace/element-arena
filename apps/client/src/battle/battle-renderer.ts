@@ -213,6 +213,8 @@ function matchWarm(s: Snapshot) {
   // and one that failed counts as prepared until the next room.)
   if (!tuned) audio.prepare(music);
   if (!scene.restyleAhead(s, 0) || !scene.petsReady()) return false;
+  // Mythic back rings painted ahead (rings-ahead.ts): none mid-fight.
+  if (!scene.ringsAhead(s, 0)) return false;
   // The match's songs are decoded before it starts, so a fight never opens
   // quiet for a decode still under way (9 Dec). Only arenaLoading's cap
   // (ARENA_WAIT_MAX_MS with nothing new loaded) ends the wait; a song that

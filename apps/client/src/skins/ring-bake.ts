@@ -52,8 +52,14 @@ export interface BakedRing {
  * Plaza's canvas. Unset, a ring draws live, as it always did.
  */
 export interface RingSink {
-  /** Screen pixels per world unit, for painting at the size on screen. */
-  res: number;
+  /**
+   * The size to paint a ring drawn at the fighter's scale `sc`: screen
+   * pixels per unit of its drawing (ringPx). The size on screen where it
+   * stays put (the Lobby, the Plaza); in a fight, the size it was painted
+   * at ahead of it, whatever the camera's zoom or the fighter's size do
+   * meanwhile (the picture scales with them).
+   */
+  px(sc: number): number;
   /**
    * The ring for `key`, painted the first time it is asked for: `half`
    * pixels out from its centre each way, placed at `res` pixels per world
@@ -223,7 +229,7 @@ export function canvasRingSink(
   if (!picturesOn || typeof document === "undefined") return undefined;
   const res = on.getTransform().a;
   return {
-    res,
+    px: (sc) => ringPx(sc * res),
     ring(key, half, r, paint) {
       let ring = CANVAS_PAINTED.get(key);
       if (!ring) {
