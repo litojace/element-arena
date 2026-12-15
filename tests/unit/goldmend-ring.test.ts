@@ -9,6 +9,10 @@ import {
   haloNear,
 } from "../../apps/client/src/skins/goldmend-fx";
 import { GOLDMEND_LOOK } from "../../apps/client/src/skins/goldmend-look";
+import {
+  SEAL_ACROSS,
+  SEAL_BELOW_HEAD_TOP,
+} from "../../apps/client/src/skins/seal-place";
 
 /**
  * The Goldmend's Stage III ring turning behind the back (goldmend-fx.ts,
@@ -138,36 +142,61 @@ function recorder() {
 const drawn = (over: Partial<FxContext>) => {
   const a = recorder(),
     b = recorder();
-  // Feet 300 down: the ring (radius 40 and fleurons 16, at 88%) fits above.
+  // Feet 300 down: the ring (radius 40 and fleurons 16, at 78%) fits above.
   const at = { ...ctx(a.g, b.g, FACING.front), y: 300, ...over };
   drawGoldmendFx(at, "astrabun", 3);
   return [...a.calls, ...b.calls].join("\n");
 };
 
 describe("the Goldmend halo's place", () => {
-  it("is 88% of its first size", () => {
-    // owner, 15 Dec: 80%, then a tenth bigger (halo-sizes.webp).
-    expect(HALO_SCALE).toBe(0.88);
+  it("is 78% of its first size, the Void seal's size", () => {
+    // owner, 15 Dec: "chuyển xuống chỗ vòng Void cỡ 0,78 y như void luôn".
+    // Its drawn tips (54 halo units) land on the seal's glow (42) and its
+    // band (40) inside the seal's ring (36).
+    expect(HALO_SCALE).toBe(0.78);
+    expect(54 * HALO_SCALE).toBeCloseTo(42, 0);
+    expect(40 * HALO_SCALE).toBeLessThan(36);
   });
 
-  it("centres on the middle of the head at rest, not the moving head", () => {
-    // owner, 15 Dec: "hạ hào quang sau lưng xuống tầm giữa đầu". The
-    // frame's bobbing head top (headY) doesn't move it.
+  it("sits where the Void Knights' rune seal sits", () => {
+    // skin-fx.ts runeSeal: 26 behind the head across the screen, 18 below
+    // the head top. From the front, in profile and from behind.
+    expect([SEAL_ACROSS, SEAL_BELOW_HEAD_TOP]).toEqual([26, 18]);
+    for (const angle of [
+      FACING.front,
+      FACING.right,
+      FACING.left,
+      FACING.back,
+    ]) {
+      const at = { ...ctx(recorder().g, recorder().g, angle), y: 300 };
+      const c = haloCentre({ ...at, headX: 200, headY: 120 });
+      expect(c.x, `angle ${angle}`).toBeCloseTo(
+        200 - Math.cos(angle) * 26 * at.sc,
+      );
+      expect(c.y, `angle ${angle}`).toBeCloseTo(120 + 18 * at.sc);
+    }
+  });
+
+  it("stands on the head at rest, not the frame's moving head", () => {
+    // owner, 15 Dec: on their screen the ring once sat a head lower, at eye
+    // level. Its place comes from the head top at rest (headRestY).
     const at = { ...ctx(recorder().g, recorder().g, FACING.front), y: 300 };
-    expect(haloCentre({ ...at, headY: 120, headMidY: 180 }).y).toBe(180);
-    expect(drawn({ headY: 150, headMidY: 180 })).toBe(
-      drawn({ headY: 120, headMidY: 180 }),
+    expect(haloCentre({ ...at, headY: 150, headRestY: 120 }).y).toBeCloseTo(
+      120 + 18 * at.sc,
     );
-    expect(drawn({ headMidY: 160 })).not.toBe(drawn({ headMidY: 180 }));
+    expect(drawn({ headY: 150, headRestY: 120 })).toBe(
+      drawn({ headY: 120, headRestY: 120 }),
+    );
+    expect(drawn({ headRestY: 120 })).not.toBe(drawn({ headRestY: 140 }));
   });
 
   it("never lets its lowest tip pass the drawn ground", () => {
-    // Its lowest point is the ring's radius and the fleurons, 16, at 88%;
+    // Its lowest point is the ring's radius and the fleurons, 16, at 78%;
     // the ground is where the champion's shadow lies (fx-ground.ts).
     const at = { ...ctx(recorder().g, recorder().g, FACING.front), y: 300 };
     const sc = at.sc * HALO_SCALE;
-    const low = haloCentre({ ...at, headMidY: 299 }).y;
+    const low = haloCentre({ ...at, headRestY: 290 }).y;
     expect(low + 40 * sc + 16 * sc).toBeCloseTo(fxGroundY(at));
-    expect(drawn({ headMidY: 290 })).toBe(drawn({ headMidY: 299 }));
+    expect(drawn({ headRestY: 280 })).toBe(drawn({ headRestY: 290 }));
   });
 });
