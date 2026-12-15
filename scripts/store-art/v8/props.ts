@@ -21,12 +21,46 @@ export function micStand(x: number, y: number, h: number, lean: number) {
   return `<g transform="rotate(${lean} ${n(x)} ${n(y)})"><ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(h * 0.16)}" ry="${n(h * 0.04)}" fill="${token("ink-3")}" ${ink(w * 0.6)}/><line x1="${n(x)}" y1="${n(y)}" x2="${n(x)}" y2="${n(y - h)}" stroke="${INK}" stroke-width="${n(w * 1.6)}" stroke-linecap="round"/><line x1="${n(x)}" y1="${n(y)}" x2="${n(x)}" y2="${n(y - h)}" stroke="${token("ui-dim")}" stroke-width="${n(w * 0.7)}" stroke-linecap="round"/><rect x="${n(x - h * 0.05)}" y="${n(y - h * 1.16)}" width="${n(h * 0.1)}" height="${n(h * 0.18)}" rx="${n(h * 0.03)}" fill="${token("ink-3")}" ${ink(w * 0.6)}/><circle cx="${n(x)}" cy="${n(y - h * 1.2)}" r="${n(h * 0.085)}" fill="${token("ui-dim")}" ${ink(w * 0.6)}/></g>`;
 }
 
-/** A speaker cabinet standing on (x, y): w wide, 1.5 w tall. */
+/**
+ * A speaker cabinet standing on (x, y): w wide, 1.5 w tall, with a lit
+ * side, corner guards, a handle, a horn and two cones behind their rings.
+ */
 export function speaker(x: number, y: number, w: number) {
   const h = w * 1.5;
+  const steel = token("ui-dim");
+  const left = x - w / 2;
+  const top = y - h;
   const cone = (cy: number, r: number) =>
-    `<circle cx="${n(x)}" cy="${n(cy)}" r="${n(r)}" fill="${INK}" stroke="${token("ui-dim")}" stroke-width="${n(w * 0.03)}"/><circle cx="${n(x)}" cy="${n(cy)}" r="${n(r * 0.38)}" fill="${token("ink-3")}"/>`;
-  return `<rect x="${n(x - w / 2)}" y="${n(y - h)}" width="${n(w)}" height="${n(h)}" rx="${n(w * 0.08)}" fill="${token("ink-3")}" ${ink(w * 0.035)}/>${cone(y - h * 0.34, w * 0.34)}${cone(y - h * 0.78, w * 0.2)}`;
+    `<circle cx="${n(x)}" cy="${n(cy)}" r="${n(r * 1.12)}" fill="${token("ink-2")}" stroke="${steel}" stroke-width="${n(w * 0.028)}"/><circle cx="${n(x)}" cy="${n(cy)}" r="${n(r * 0.84)}" fill="${INK}"/><circle cx="${n(x)}" cy="${n(cy)}" r="${n(r * 0.6)}" fill="none" stroke="${token("ink-3")}" stroke-width="${n(w * 0.02)}"/><circle cx="${n(x)}" cy="${n(cy)}" r="${n(r * 0.34)}" fill="${token("ink-3")}" stroke="${steel}" stroke-opacity=".5" stroke-width="${n(w * 0.012)}"/><path d="M${n(x - r * 0.7)} ${n(cy - r * 0.42)} A${n(r * 0.82)} ${n(r * 0.82)} 0 0 1 ${n(x - r * 0.1)} ${n(cy - r * 0.8)}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="${n(w * 0.022)}" stroke-linecap="round"/>`;
+  const guard = (gx: number, gy: number) =>
+    `<rect x="${n(gx)}" y="${n(gy)}" width="${n(w * 0.11)}" height="${n(w * 0.11)}" rx="${n(w * 0.025)}" fill="${steel}" stroke="${INK}" stroke-width="${n(w * 0.012)}"/>`;
+  const leds = [EL("nature"), EL("nature"), token("gold"), token("hot")]
+    .map(
+      (c, i) =>
+        `<rect x="${n(left + w * (0.56 + i * 0.085))}" y="${n(top + w * 0.115)}" width="${n(w * 0.06)}" height="${n(w * 0.045)}" rx="${n(w * 0.012)}" fill="${c}"/>`,
+    )
+    .join("");
+  return `<rect x="${n(left)}" y="${n(top)}" width="${n(w)}" height="${n(h)}" rx="${n(w * 0.07)}" fill="${token("ink-3")}" ${ink(w * 0.035)}/>
+    <rect x="${n(left + w * 0.05)}" y="${n(top + w * 0.05)}" width="${n(w * 0.1)}" height="${n(h - w * 0.1)}" rx="${n(w * 0.04)}" fill="#fff" fill-opacity=".07"/>
+    <rect x="${n(left + w * 0.18)}" y="${n(top + w * 0.09)}" width="${n(w * 0.3)}" height="${n(w * 0.1)}" rx="${n(w * 0.03)}" fill="${INK}" stroke="${steel}" stroke-opacity=".5" stroke-width="${n(w * 0.012)}"/>${leds}
+    ${cone(y - h * 0.3, w * 0.33)}${cone(y - h * 0.7, w * 0.19)}
+    ${guard(left - w * 0.015, top - w * 0.015)}${guard(left + w * 0.905, top - w * 0.015)}${guard(left - w * 0.015, y - w * 0.095)}${guard(left + w * 0.905, y - w * 0.095)}`;
+}
+
+/** Sound coming off a speaker: arcs spreading from (x, y) to one side, the first r away. */
+export function soundWaves(
+  x: number,
+  y: number,
+  r: number,
+  dir: 1 | -1,
+  colour: string,
+) {
+  return [1, 1.45, 1.9]
+    .map(
+      (k, i) =>
+        `<path d="M${n(x + dir * r * k * 0.5)} ${n(y - r * k * 0.7)} Q${n(x + dir * r * k)} ${n(y)} ${n(x + dir * r * k * 0.5)} ${n(y + r * k * 0.7)}" fill="none" stroke="${colour}" stroke-opacity="${(0.85 - i * 0.25).toFixed(2)}" stroke-width="${n(r * 0.13)}" stroke-linecap="round"/>`,
+    )
+    .join("");
 }
 
 /** A power cable sagging from (x1, y1) to a plug at (x2, y2). */

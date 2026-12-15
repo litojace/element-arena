@@ -26,8 +26,26 @@ import {
   singing,
   type Note,
 } from "./perform";
-import { cable, handMic, micStand, note, speaker, zap } from "./props";
-import { curtain, lamp, pelmet } from "./scenery";
+import {
+  cable,
+  handMic,
+  micStand,
+  note,
+  soundWaves,
+  speaker,
+  zap,
+} from "./props";
+import { cheering, confetti } from "./cheer";
+import {
+  backdrop,
+  curtain,
+  footlights,
+  lamp,
+  mirrorBall,
+  pelmet,
+  truss,
+  washLight,
+} from "./scenery";
 import { boxShadow, castShadows, type Cast } from "./shadows";
 
 const HERO: CharacterId = "cindrake";
@@ -47,6 +65,24 @@ const raised = (arm: "armL" | "armR", turn: number) => ({
   dx: arm === "armL" ? ONTO_SHOULDER.dx : -ONTO_SHOULDER.dx,
   dy: ONTO_SHOULDER.dy,
 });
+/** The party's colours: confetti, wash lights and the crowd's sparkles. */
+const PARTY = [
+  GOLD,
+  PAPER,
+  EL("water"),
+  EL("psychic"),
+  EL("nature"),
+  token("hot"),
+];
+/** Wash lights on the truss: [x, where its beam lands, colour], x in safe heights from the middle. */
+const WASHES: [number, number, string][] = [
+  [-2.3, -1.5, EL("psychic")],
+  [-1.5, -2.2, token("hot")],
+  [-0.45, -1.2, EL("nature")],
+  [0.45, 1.2, EL("water")],
+  [1.5, 2.2, GOLD],
+  [2.3, 1.5, EL("psychic")],
+];
 /** How high the lamps hang over the stage floor, in safe heights. */
 const LAMP_HEIGHT = 1.3;
 /** How far back a shadow falls, as a share of its figure: the lamps are a little in front. */
@@ -93,6 +129,14 @@ export function spotlight(f: Format) {
        <rect x="0" y="${lip}" width="${W}" height="${H - lip}" fill="url(#spill)"/>
        <rect x="0" y="${lip}" width="${W}" height="${S * 0.05}" fill="${mix(EL("shadow"), 62, INK)}"/>
        <ellipse cx="${cx}" cy="${base - S * 0.02}" rx="${S * 1.05}" ry="${S * 0.2}" fill="url(#pool)"/>`,
+    ),
+  );
+  // The back wall: dark drapes with little lights, behind everything.
+  parts.push(
+    svgLayer(
+      fr,
+      1,
+      backdrop(W, S * 0.16, horizon, S * 0.34, mix(GOLD, 60, PAPER)),
     ),
   );
   // The side singers stand as far out as the safe area lets them, a little
@@ -147,9 +191,23 @@ export function spotlight(f: Format) {
     svgLayer(
       fr,
       5,
-      lamp(left.x, lampY, S * 0.1, el("tidefin")) +
+      truss(drape * 0.7, W - drape * 0.7, lampY - S * 0.2, S * 0.07) +
+        WASHES.map(([x, to, colour], k) =>
+          washLight(
+            `wash${k}`,
+            cx + x * S,
+            lampY - S * 0.06,
+            S * 0.055,
+            cx + to * S,
+            horizon + S * 0.1,
+            colour,
+          ),
+        ).join("") +
+        mirrorBall(cx - S * 0.62, lampY + S * 0.12, S * 0.1, lampY - S * 0.13) +
+        lamp(left.x, lampY, S * 0.1, el("tidefin")) +
         lamp(right.x, lampY, S * 0.1, el("voltkit")) +
         lamp(cx, lampY + S * 0.04, S * 0.14, mix(PAPER, 60, hero)) +
+        confetti(W, lampY, horizon, S * 0.045, PARTY) +
         curtain(W, "left", drape, lip - S * 0.06) +
         curtain(W, "right", drape, lip - S * 0.06) +
         pelmet(W, S * 0.16),
@@ -397,6 +455,33 @@ export function spotlight(f: Format) {
       z: 6,
     }),
   );
-  parts.push(crowd(fr, hero));
+  // Sound off the speakers, footlights along the stage's front, and the
+  // crowd with its cheering: shouts, hearts and sparkles over the heads.
+  if (amps)
+    parts.push(
+      svgLayer(
+        fr,
+        7,
+        soundWaves(
+          amp.x + ampW * 0.5,
+          amp.y - ampW * 0.5,
+          ampW * 0.5,
+          1,
+          PAPER,
+        ) +
+          soundWaves(
+            2 * cx - amp.x - ampW * 0.5,
+            amp.y - ampW * 0.5,
+            ampW * 0.5,
+            -1,
+            PAPER,
+          ),
+      ),
+    );
+  parts.push(
+    svgLayer(fr, 11, footlights(W, lip, S * 0.035, S * 0.3)),
+    crowd(fr, hero),
+    svgLayer(fr, 20, cheering(W, lip + S * 0.06, S * 0.34, S, PARTY)),
+  );
   return parts.join("");
 }
