@@ -86,7 +86,6 @@ grid(
 ZONE = (260, 150, 540, 330)
 ROWS = [
     ("founder-aura", "Founder aura (B, shipped)"),
-    ("founder-aura-stronger", "B, a touch stronger"),
     ("solar-aura", "Solar (Lv 80)"),
 ]
 rows, cells = [], []
