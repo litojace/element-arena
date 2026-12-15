@@ -4,14 +4,11 @@ import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import {
   creatureLayers,
   creatureParts,
-  proportioned,
   type CreaturePart,
 } from "../../apps/client/src/creature-design";
 import { profilePartOrder } from "../../apps/client/src/creature-profile";
-import { partLayout } from "../../apps/client/src/animation/assets";
 import { FAN_STAGE } from "../../apps/client/src/skins/mythic-art";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
-import { svgReach } from "./svg-reach";
 
 // A Void Knight's Stage III sword fan is worn on the back (owner, 12 Dec:
 // "góc sau lưng cánh phải che những gì cần che"; CLAUDE.md, "Layer each
@@ -20,7 +17,6 @@ import { svgReach } from "./svg-reach";
 // over the back, the shoulders and the head. The head used to hide its two
 // inner blades from behind, because it was drawn on "wings" in every view.
 const KNIGHTS = CHAMPION_SKINS.filter((s) => SKIN_ART[s.id]?.mythic);
-const FAN = /<g data-piece="sword-fan">[\s\S]*?<\/g><\/g>/;
 const DIRS = ["down", "left", "right", "up"] as const;
 
 /** The layer a look's sword fan is drawn on, in a view (none: ""). */
@@ -74,28 +70,7 @@ describe("a Void Knight's sword fan", () => {
   });
 
   // The rig and the Plaza draw each layer from its crop box: a blade past
-  // it is cut off in play. From behind the fan is on "scarf", whose own box
-  // (x 35..185, y 90..174) is far narrower than the fan.
-  it.each(KNIGHTS.map((s) => [s.champion, s.id]))(
-    "%s: inside the rig's crop in every view",
-    (id, skin) => {
-      const champ = id as CharacterId;
-      for (const dir of DIRS) {
-        const look = { skin, stage: FAN_STAGE };
-        const { layers } = creatureLayers(champ, dir, "normal", look);
-        const part = fanLayer(champ, skin, dir)!;
-        const fan = layers[part].match(FAN)?.[0];
-        expect(fan, `${skin} ${dir}`).toBeDefined();
-        const pts = svgReach(fan!).map(([x, y]) => proportioned(part, x, y));
-        const [x, y, w, h] = partLayout(champ, part, dir, look).box;
-        const xs = pts.map((p) => p[0]),
-          ys = pts.map((p) => p[1]);
-        const where = `${skin} ${dir} on ${part}`;
-        expect(Math.min(...xs), `${where}: left`).toBeGreaterThanOrEqual(x);
-        expect(Math.max(...xs), `${where}: right`).toBeLessThanOrEqual(x + w);
-        expect(Math.min(...ys), `${where}: top`).toBeGreaterThanOrEqual(y);
-        expect(Math.max(...ys), `${where}: bottom`).toBeLessThanOrEqual(y + h);
-      }
-    },
-  );
+  // it is cut off in play. The boxes are measured from the drawn pixels
+  // (animation/rig-bounds.ts); tests/visual/rig-crops.spec.ts holds every
+  // Void Knight's fan inside them in every view.
 });
