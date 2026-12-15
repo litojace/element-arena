@@ -600,8 +600,20 @@ const moonGlow: HeadDesign = ({ k, own, light, hot, stage }) => {
     ) +
     lit(hot, stage >= 3 ? 1 : 0.9) +
     `</g>`;
-  return { flame: own.replace(moon, moon + glow) };
+  // A little smaller than its own (owner, 15 Dec: "thu nhỏ mặt trăng lại
+  // chút"), the crescent and its glow together, about the crescent's middle.
+  const nums = (
+    /\sd="([^"]+)"/.exec(moon)?.[1].match(/-?\d*\.?\d+/g) ?? []
+  ).map(Number);
+  const xs = nums.filter((_, i) => i % 2 === 0),
+    ys = nums.filter((_, i) => i % 2 === 1);
+  const cx = r1((Math.min(...xs) + Math.max(...xs)) / 2),
+    cy = r1((Math.min(...ys) + Math.max(...ys)) / 2);
+  const smaller = `<g transform="translate(${cx} ${cy}) scale(${MOON_SCALE}) translate(${-cx} ${-cy})">${moon}${glow}</g>`;
+  return { flame: own.replace(moon, smaller) };
 };
+/** Astrabun's lit moon at this share of its own size. */
+const MOON_SCALE = 0.78;
 /** A mark on a halo: a gold eye-spot (Lumoth). */
 const eyeMark = (k: HeadCtx["k"]) => (x: number, y: number) =>
   k.circle(x, y, 2.6, GLAZE.gilt, GLAZE.giltDark, 0.6) +
