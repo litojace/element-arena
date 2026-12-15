@@ -35,7 +35,7 @@ import {
   speaker,
   zap,
 } from "./props";
-import { cheering, confetti } from "./cheer";
+import { confetti } from "./cheer";
 import {
   backdrop,
   curtain,
@@ -76,12 +76,10 @@ const PARTY = [
 ];
 /** Wash lights on the truss: [x, where its beam lands, colour], x in safe heights from the middle. */
 const WASHES: [number, number, string][] = [
-  [-2.3, -1.5, EL("psychic")],
-  [-1.5, -2.2, token("hot")],
-  [-0.45, -1.2, EL("nature")],
-  [0.45, 1.2, EL("water")],
-  [1.5, 2.2, GOLD],
-  [2.3, 1.5, EL("psychic")],
+  [-2.2, -1.5, EL("psychic")],
+  [-1.35, -2.0, token("hot")],
+  [1.35, 2.0, EL("water")],
+  [2.2, 1.5, EL("psychic")],
 ];
 /** How high the lamps hang over the stage floor, in safe heights. */
 const LAMP_HEIGHT = 1.3;
@@ -90,7 +88,11 @@ const REACH = 0.36;
 /** A lamp further to the side than this (safe heights) lights a figure too weakly to shadow it. */
 const LAMP_RANGE = 1.2;
 
-/** A beam from a lamp at height top down to a pool on the floor at (x, y). */
+/**
+ * A beam from a lamp at height top down to a pool on the floor at (x, y):
+ * a soft-edged cone that fades as it falls, a brighter core, and the pool
+ * it makes, brightest in the middle.
+ */
 function beam(
   id: string,
   x: number,
@@ -100,9 +102,13 @@ function beam(
   c: string,
   o: number,
 ) {
-  return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="${o}"/><stop offset="1" stop-color="${c}" stop-opacity="${o * 0.25}"/></linearGradient></defs>
-    <polygon points="${x - r * 0.22},${top} ${x + r * 0.22},${top} ${x + r},${y} ${x - r},${y}" fill="url(#${id})"/>
-    <ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.2}" fill="${c}" fill-opacity="${o * 1.6}"/>`;
+  const cone = (k: number) =>
+    `${x - r * 0.22 * k},${top} ${x + r * 0.22 * k},${top} ${x + r * k},${y} ${x - r * k},${y}`;
+  return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="${o}"/><stop offset="1" stop-color="${c}" stop-opacity="${o * 0.2}"/></linearGradient>
+    <radialGradient id="${id}-pool" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${mix(c, 60, "#fff")}" stop-opacity="${Math.min(1, o * 2.6)}"/><stop offset=".7" stop-color="${c}" stop-opacity="${o * 1.3}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>
+    <filter id="${id}-soft" x="-20%" y="-5%" width="140%" height="110%"><feGaussianBlur stdDeviation="${(r * 0.05).toFixed(1)}"/></filter></defs>
+    <polygon points="${cone(1)}" fill="url(#${id})" filter="url(#${id}-soft)"/><polygon points="${cone(0.55)}" fill="url(#${id})" fill-opacity=".6"/>
+    <ellipse cx="${x}" cy="${y}" rx="${r * 1.1}" ry="${r * 0.22}" fill="url(#${id}-pool)"/>`;
 }
 
 export function spotlight(f: Format) {
@@ -207,7 +213,7 @@ export function spotlight(f: Format) {
         lamp(left.x, lampY, S * 0.1, el("tidefin")) +
         lamp(right.x, lampY, S * 0.1, el("voltkit")) +
         lamp(cx, lampY + S * 0.04, S * 0.14, mix(PAPER, 60, hero)) +
-        confetti(W, lampY, horizon, S * 0.045, PARTY) +
+        confetti(W, lampY, lampY + S * 0.7, S * 0.04, PARTY) +
         curtain(W, "left", drape, lip - S * 0.06) +
         curtain(W, "right", drape, lip - S * 0.06) +
         pelmet(W, S * 0.16),
@@ -481,7 +487,6 @@ export function spotlight(f: Format) {
   parts.push(
     svgLayer(fr, 11, footlights(W, lip, S * 0.035, S * 0.3)),
     crowd(fr, hero),
-    svgLayer(fr, 20, cheering(W, lip + S * 0.08, S * 0.16, S, PARTY)),
   );
   return parts.join("");
 }

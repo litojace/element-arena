@@ -40,10 +40,23 @@ export function speaker(x: number, y: number, w: number) {
         `<rect x="${n(left + w * (0.56 + i * 0.085))}" y="${n(top + w * 0.115)}" width="${n(w * 0.06)}" height="${n(w * 0.045)}" rx="${n(w * 0.012)}" fill="${c}"/>`,
     )
     .join("");
-  return `<rect x="${n(left)}" y="${n(top)}" width="${n(w)}" height="${n(h)}" rx="${n(w * 0.07)}" fill="${token("ink-3")}" ${ink(w * 0.035)}/>
+  return `<defs><pattern id="grille" width="${(w * 0.035).toFixed(1)}" height="${(w * 0.035).toFixed(1)}" patternUnits="userSpaceOnUse"><circle cx="${(w * 0.0175).toFixed(1)}" cy="${(w * 0.0175).toFixed(1)}" r="${(w * 0.008).toFixed(1)}" fill="${INK}"/></pattern></defs><rect x="${n(left)}" y="${n(top)}" width="${n(w)}" height="${n(h)}" rx="${n(w * 0.07)}" fill="${token("ink-3")}" ${ink(w * 0.035)}/>
     <rect x="${n(left + w * 0.05)}" y="${n(top + w * 0.05)}" width="${n(w * 0.1)}" height="${n(h - w * 0.1)}" rx="${n(w * 0.04)}" fill="#fff" fill-opacity=".07"/>
     <rect x="${n(left + w * 0.18)}" y="${n(top + w * 0.09)}" width="${n(w * 0.3)}" height="${n(w * 0.1)}" rx="${n(w * 0.03)}" fill="${INK}" stroke="${steel}" stroke-opacity=".5" stroke-width="${n(w * 0.012)}"/>${leds}
     ${cone(y - h * 0.3, w * 0.33)}${cone(y - h * 0.7, w * 0.19)}
+    <rect x="${n(left + w * 0.12)}" y="${n(top + w * 0.3)}" width="${n(w * 0.76)}" height="${n(h - w * 0.42)}" rx="${n(w * 0.05)}" fill="url(#grille)" fill-opacity=".5"/>
+    <rect x="${n(x - w * 0.13)}" y="${n(y - w * 0.13)}" width="${n(w * 0.26)}" height="${n(w * 0.07)}" rx="${n(w * 0.02)}" fill="${steel}" stroke="${INK}" stroke-width="${n(w * 0.012)}"/><rect x="${n(x - w * 0.1)}" y="${n(y - w * 0.115)}" width="${n(w * 0.08)}" height="${n(w * 0.015)}" fill="#fff" fill-opacity=".6"/>
+    ${[
+      [0.09, 0.26],
+      [0.91, 0.26],
+      [0.09, 1.44],
+      [0.91, 1.44],
+    ]
+      .map(
+        ([sx, sy]) =>
+          `<circle cx="${n(left + w * sx)}" cy="${n(top + w * sy)}" r="${n(w * 0.022)}" fill="${steel}" stroke="${INK}" stroke-width="${n(w * 0.008)}"/>`,
+      )
+      .join("")}
     ${guard(left - w * 0.015, top - w * 0.015)}${guard(left + w * 0.905, top - w * 0.015)}${guard(left - w * 0.015, y - w * 0.095)}${guard(left + w * 0.905, y - w * 0.095)}`;
 }
 
@@ -92,7 +105,11 @@ export function zap(x: number, y: number, r: number, tilt = 0) {
   return `<polygon points="${pts}" transform="rotate(${tilt} ${n(x)} ${n(y)})" fill="${EL("electric")}" ${ink(r * 0.14)}/>`;
 }
 
-/** A glow stick held up from (x, y), len long and thick across, in a colour: a bright tube in its own glow. */
+/**
+ * A glow stick held up from (x, y), len long and thick across, in a colour:
+ * a dark grip with a ring, a tube with a bright core, a rounded cap, all in
+ * its own glow.
+ */
 export function glowStick(
   x: number,
   y: number,
@@ -101,9 +118,13 @@ export function glowStick(
   tilt: number,
   colour: string,
 ) {
-  const line = (width: number, paint: string) =>
-    `<line x1="${n(x)}" y1="${n(y)}" x2="${n(x)}" y2="${n(y - len)}" stroke-width="${n(width)}" stroke-linecap="round" ${paint}/>`;
-  return `<g transform="rotate(${tilt} ${n(x)} ${n(y)})">${line(thick * 4.2, `stroke="${colour}" stroke-opacity=".3"`)}${line(thick * 2.4, `stroke="${colour}" stroke-opacity=".65"`)}${line(thick * 1.3, `stroke="${mix(colour, 55, "#fff")}"`)}${line(thick * 0.55, `stroke="#fff"`)}</g>`;
+  const grip = len * 0.16;
+  const tube = (from: number, to: number, width: number, paint: string) =>
+    `<line x1="${n(x)}" y1="${(y - from).toFixed(1)}" x2="${n(x)}" y2="${(y - to).toFixed(1)}" stroke-width="${width.toFixed(1)}" stroke-linecap="round" ${paint}/>`;
+  return `<g transform="rotate(${tilt} ${n(x)} ${n(y)})">${tube(grip, len, thick * 4.4, `stroke="${colour}" stroke-opacity=".22"`)}${tube(grip, len, thick * 2.5, `stroke="${colour}" stroke-opacity=".5"`)}
+    ${tube(0, grip, thick * 1.5, `stroke="${token("ink-3")}"`)}${tube(grip, len, thick * 1.35, `stroke="${mix(colour, 70, "#fff")}"`)}${tube(grip + thick, len - thick * 0.6, thick * 0.6, `stroke="#fff"`)}
+    <rect x="${(x - thick * 0.95).toFixed(1)}" y="${(y - grip - thick * 0.35).toFixed(1)}" width="${(thick * 1.9).toFixed(1)}" height="${(thick * 0.7).toFixed(1)}" rx="${(thick * 0.2).toFixed(1)}" fill="${token("ui-dim")}"/>
+    <circle cx="${n(x)}" cy="${(y - len).toFixed(1)}" r="${(thick * 0.8).toFixed(1)}" fill="${mix(colour, 40, "#fff")}"/></g>`;
 }
 
 /** A microphone in a hand at (x, y), its head towards (tx, ty), len long. */

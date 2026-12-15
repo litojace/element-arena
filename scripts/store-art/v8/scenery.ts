@@ -41,7 +41,7 @@ export function curtain(
   const tieY = h * 0.56;
   const inner = x0 + dir * w;
   const rope = `M${n(x0)} ${n(tieY - w * 0.1)} Q${n(x0 + dir * w * 0.55)} ${n(tieY + w * 0.16)} ${n(inner)} ${n(tieY - w * 0.04)}`;
-  const tassel = `<line x1="${n(inner - dir * w * 0.12)}" y1="${n(tieY)}" x2="${n(inner - dir * w * 0.12)}" y2="${n(tieY + w * 0.2)}" stroke="${token("gold-edge")}" stroke-width="${n(w * 0.03)}"/><path d="M${n(inner - dir * w * 0.19)} ${n(tieY + w * 0.2)} h${n(dir * w * 0.14)} l${n(dir * w * 0.03)} ${n(w * 0.24)} h${n(-dir * w * 0.2)} Z" fill="${GOLD}" stroke="${INK}" stroke-width="${n(w * 0.014)}" stroke-linejoin="round"/><circle cx="${n(inner - dir * w * 0.12)}" cy="${n(tieY + w * 0.16)}" r="${n(w * 0.055)}" fill="${token("gold-top")}" stroke="${INK}" stroke-width="${n(w * 0.014)}"/>`;
+  const tassel = `<line x1="${n(inner - dir * w * 0.12)}" y1="${n(tieY)}" x2="${n(inner - dir * w * 0.12)}" y2="${n(tieY + w * 0.2)}" stroke="${token("gold-edge")}" stroke-width="${n(w * 0.03)}"/><path d="M${n(inner - dir * w * 0.19)} ${n(tieY + w * 0.2)} h${n(dir * w * 0.14)} l${n(dir * w * 0.03)} ${n(w * 0.24)} h${n(-dir * w * 0.2)} Z" fill="${GOLD}" stroke="${INK}" stroke-width="${n(w * 0.014)}" stroke-linejoin="round"/><circle cx="${n(inner - dir * w * 0.12)}" cy="${n(tieY + w * 0.16)}" r="${n(w * 0.055)}" fill="${token("gold-top")}" stroke="${INK}" stroke-width="${n(w * 0.014)}"/>${[-0.06, -0.02, 0.02, 0.06].map((o) => `<line x1="${n(inner - dir * w * 0.12 + w * o)}" y1="${n(tieY + w * 0.25)}" x2="${n(inner - dir * w * 0.12 + w * o * 1.3)}" y2="${n(tieY + w * 0.42)}" stroke="${token("gold-edge")}" stroke-width="${n(w * 0.012)}"/>`).join("")}`;
   return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${mix(red, 38, INK)}"/><stop offset=".45" stop-color="${mix(red, 86, INK)}"/><stop offset=".7" stop-color="${mix(red, 92, "#fff")}"/><stop offset="1" stop-color="${mix(red, 50, INK)}"/></linearGradient>
     <linearGradient id="${id}-fall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${INK}" stop-opacity=".5"/><stop offset=".3" stop-color="${INK}" stop-opacity="0"/><stop offset="1" stop-color="${INK}" stop-opacity=".28"/></linearGradient>
     <clipPath id="${id}-cut"><path d="${outline}"/></clipPath></defs>
@@ -70,21 +70,51 @@ export function pelmet(W: number, h: number) {
     <path d="M${W} ${n(h)} ${scallops}" fill="none" stroke="${GOLD}" stroke-width="${n(h * 0.07)}" transform="translate(0 ${n(-h * 0.1)})"/>${bulbs}`;
 }
 
-/** The lighting truss: a bar across a stage from x1 to x2 at height y, braced, h deep. */
+/** The lighting truss: a box lattice across a stage from x1 to x2 at height y, h deep, with cross-braces and clamps. */
 export function truss(x1: number, x2: number, y: number, h: number) {
   const steel = token("ui-faint");
-  const count = Math.max(1, Math.round((x2 - x1) / (h * 1.2)));
+  const count = Math.max(1, Math.round((x2 - x1) / (h * 1.4)));
+  const bay = (x2 - x1) / count;
   const braces = Array.from({ length: count }, (_, i) => {
-    const a = x1 + ((x2 - x1) * i) / count;
-    const b = x1 + ((x2 - x1) * (i + 1)) / count;
-    return `<path d="M${n(a)} ${n(y + h)} L${n((a + b) / 2)} ${n(y)} L${n(b)} ${n(y + h)}" fill="none" stroke="${steel}" stroke-width="${n(h * 0.09)}"/>`;
+    const a = x1 + bay * i;
+    return `<path d="M${n(a)} ${n(y)} L${n(a + bay)} ${n(y + h)} M${n(a)} ${n(y + h)} L${n(a + bay)} ${n(y)}" fill="none" stroke="${mix(steel, 70, INK)}" stroke-width="${n(h * 0.07)}"/><line x1="${n(a)}" y1="${n(y)}" x2="${n(a)}" y2="${n(y + h)}" stroke="${steel}" stroke-width="${n(h * 0.09)}"/><rect x="${n(a - h * 0.09)}" y="${n(y - h * 0.09)}" width="${n(h * 0.18)}" height="${n(h * 0.18)}" rx="${n(h * 0.04)}" fill="${token("ui-dim")}" stroke="${INK}" stroke-width="${n(h * 0.03)}"/>`;
   }).join("");
-  const bar = (yy: number) =>
-    `<line x1="${n(x1)}" y1="${n(yy)}" x2="${n(x2)}" y2="${n(yy)}" stroke="${INK}" stroke-width="${n(h * 0.3)}"/><line x1="${n(x1)}" y1="${n(yy)}" x2="${n(x2)}" y2="${n(yy)}" stroke="${steel}" stroke-width="${n(h * 0.16)}"/>`;
-  return braces + bar(y) + bar(y + h);
+  const chord = (yy: number) =>
+    `<line x1="${n(x1)}" y1="${n(yy)}" x2="${n(x2)}" y2="${n(yy)}" stroke="${INK}" stroke-width="${n(h * 0.26)}"/><line x1="${n(x1)}" y1="${n(yy)}" x2="${n(x2)}" y2="${n(yy)}" stroke="${steel}" stroke-width="${n(h * 0.15)}"/><line x1="${n(x1)}" y1="${n(yy - h * 0.035)}" x2="${n(x2)}" y2="${n(yy - h * 0.035)}" stroke="#fff" stroke-opacity=".35" stroke-width="${n(h * 0.035)}"/>`;
+  return braces + chord(y) + chord(y + h);
 }
 
-/** A coloured wash light on the truss at (x, y) and its narrow beam down to (tx, ty). */
+/**
+ * A stage fixture hanging at (x, y) and pointing down by `aim` degrees from
+ * straight down: a clamp and cable, a yoke, a housing with cooling fins and
+ * a highlight, barn-door flaps, and a lens with a rim, lit in a colour.
+ */
+function fixture(x: number, y: number, r: number, aim: number, colour: string) {
+  const metal = token("ink-3");
+  const edge = `stroke="${INK}" stroke-width="${n(r * 0.09)}" stroke-linejoin="round"`;
+  const fins = [0.25, 0.45, 0.65]
+    .map(
+      (k) =>
+        `<line x1="${n(x - r * 0.62)}" y1="${n(y - r * 0.95 + r * k)}" x2="${n(x + r * 0.62)}" y2="${n(y - r * 0.95 + r * k)}" stroke="${INK}" stroke-opacity=".55" stroke-width="${n(r * 0.05)}"/>`,
+    )
+    .join("");
+  return `<path d="M${n(x - r * 0.2)} ${n(y - r * 2.1)} q${n(-r * 0.7)} ${n(r * 0.5)} ${n(-r * 0.5)} ${n(r * 1.1)}" fill="none" stroke="${INK}" stroke-width="${n(r * 0.08)}" stroke-linecap="round"/>
+    <rect x="${n(x - r * 0.22)}" y="${n(y - r * 2.2)}" width="${n(r * 0.44)}" height="${n(r * 0.42)}" rx="${n(r * 0.08)}" fill="${token("ui-dim")}" ${edge}/>
+    <rect x="${n(x - r * 0.08)}" y="${n(y - r * 1.8)}" width="${n(r * 0.16)}" height="${n(r * 0.5)}" fill="${token("ui-faint")}" stroke="${INK}" stroke-width="${n(r * 0.05)}"/>
+    <path d="M${n(x - r * 0.95)} ${n(y - r * 0.2)} L${n(x - r * 0.95)} ${n(y - r * 1.35)} L${n(x + r * 0.95)} ${n(y - r * 1.35)} L${n(x + r * 0.95)} ${n(y - r * 0.2)}" fill="none" stroke="${INK}" stroke-width="${n(r * 0.2)}" stroke-linejoin="round"/><path d="M${n(x - r * 0.95)} ${n(y - r * 0.2)} L${n(x - r * 0.95)} ${n(y - r * 1.35)} L${n(x + r * 0.95)} ${n(y - r * 1.35)} L${n(x + r * 0.95)} ${n(y - r * 0.2)}" fill="none" stroke="${token("ui-faint")}" stroke-width="${n(r * 0.09)}" stroke-linejoin="round"/>
+    <g transform="rotate(${aim} ${n(x)} ${n(y - r * 0.4)})">
+      <path d="M${n(x - r * 0.62)} ${n(y - r * 1)} L${n(x + r * 0.62)} ${n(y - r * 1)} L${n(x + r * 0.82)} ${n(y + r * 0.3)} L${n(x - r * 0.82)} ${n(y + r * 0.3)}Z" fill="${metal}" ${edge}/>${fins}
+      <rect x="${n(x - r * 0.5)}" y="${n(y - r * 0.92)}" width="${n(r * 0.14)}" height="${n(r * 1.05)}" rx="${n(r * 0.06)}" fill="#fff" fill-opacity=".16"/>
+      <path d="M${n(x - r * 0.82)} ${n(y + r * 0.3)} L${n(x - r * 1.25)} ${n(y + r * 0.78)} L${n(x - r * 0.95)} ${n(y + r * 0.82)} L${n(x - r * 0.68)} ${n(y + r * 0.42)}Z" fill="${INK}" ${edge}/><path d="M${n(x + r * 0.82)} ${n(y + r * 0.3)} L${n(x + r * 1.25)} ${n(y + r * 0.78)} L${n(x + r * 0.95)} ${n(y + r * 0.82)} L${n(x + r * 0.68)} ${n(y + r * 0.42)}Z" fill="${INK}" ${edge}/>
+      <ellipse cx="${n(x)}" cy="${n(y + r * 0.32)}" rx="${n(r * 0.8)}" ry="${n(r * 0.24)}" fill="${token("ui-dim")}" ${edge}/><ellipse cx="${n(x)}" cy="${n(y + r * 0.33)}" rx="${n(r * 0.62)}" ry="${n(r * 0.17)}" fill="${mix(colour, 50, "#fff")}"/><ellipse cx="${n(x - r * 0.22)}" cy="${n(y + r * 0.29)}" rx="${n(r * 0.2)}" ry="${n(r * 0.05)}" fill="#fff" fill-opacity=".9"/>
+    </g>`;
+}
+
+/** One of the three stage lamps, hanging at (x, y), r across, lit in a colour. */
+export const lamp = (x: number, y: number, r: number, colour: string) =>
+  fixture(x, y, r, 0, colour);
+
+/** A coloured wash light at (x, y) and its soft beam down to a faint pool at (tx, ty). */
 export function washLight(
   id: string,
   x: number,
@@ -94,9 +124,11 @@ export function washLight(
   ty: number,
   colour: string,
 ) {
-  return `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${n(x)}" y1="${n(y)}" x2="${n(tx)}" y2="${n(ty)}"><stop offset="0" stop-color="${colour}" stop-opacity=".5"/><stop offset="1" stop-color="${colour}" stop-opacity="0"/></linearGradient></defs>
-    <polygon points="${n(x - r * 0.4)},${n(y)} ${n(x + r * 0.4)},${n(y)} ${n(tx + r * 2.6)},${n(ty)} ${n(tx - r * 2.6)},${n(ty)}" fill="url(#${id})"/>
-    <rect x="${n(x - r * 0.7)}" y="${n(y - r * 1.1)}" width="${n(r * 1.4)}" height="${n(r * 1.2)}" rx="${n(r * 0.25)}" fill="${token("ink-3")}" stroke="${INK}" stroke-width="${n(r * 0.14)}"/><ellipse cx="${n(x)}" cy="${n(y + r * 0.1)}" rx="${n(r * 0.62)}" ry="${n(r * 0.24)}" fill="${mix(colour, 55, "#fff")}" stroke="${INK}" stroke-width="${n(r * 0.1)}"/>`;
+  const aim = (Math.atan2(x - tx, ty - y) * 180) / Math.PI;
+  return `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${n(x)}" y1="${n(y)}" x2="${n(tx)}" y2="${n(ty)}"><stop offset="0" stop-color="${colour}" stop-opacity=".34"/><stop offset=".7" stop-color="${colour}" stop-opacity=".08"/><stop offset="1" stop-color="${colour}" stop-opacity="0"/></linearGradient><filter id="${id}-soft" x="-20%" y="-5%" width="140%" height="110%"><feGaussianBlur stdDeviation="${n(r * 0.5)}"/></filter></defs>
+    <polygon points="${n(x - r * 0.5)},${n(y + r * 0.3)} ${n(x + r * 0.5)},${n(y + r * 0.3)} ${n(tx + r * 3.4)},${n(ty)} ${n(tx - r * 3.4)},${n(ty)}" fill="url(#${id})" filter="url(#${id}-soft)"/>
+    <polygon points="${n(x - r * 0.2)},${n(y + r * 0.3)} ${n(x + r * 0.2)},${n(y + r * 0.3)} ${n(tx + r * 1.2)},${n(ty)} ${n(tx - r * 1.2)},${n(ty)}" fill="url(#${id})"/>
+    <ellipse cx="${n(tx)}" cy="${n(ty)}" rx="${n(r * 3.6)}" ry="${n(r * 0.8)}" fill="${colour}" fill-opacity=".12"/>${fixture(x, y, r, aim, colour)}`;
 }
 
 /** The back of the stage, W wide from y = top to y = floor: dark drapes in folds, sprinkled with little lights. */
@@ -112,7 +144,7 @@ export function backdrop(
     (_, i) =>
       `<rect x="${n(i * fold)}" y="${n(top)}" width="${n(fold * 0.5)}" height="${n(floor - top)}" fill="${INK}" fill-opacity=".14"/><rect x="${n(i * fold + fold * 0.62)}" y="${n(top)}" width="${n(fold * 0.08)}" height="${n(floor - top)}" fill="#fff" fill-opacity=".04"/>`,
   ).join("");
-  const lights = Array.from({ length: 70 }, (_, i) => {
+  const lights = Array.from({ length: 26 }, (_, i) => {
     const x = ((i * 0.618034) % 1) * W;
     const y = top + (((i * 7919) % 97) / 97) * (floor - top) * 0.92;
     const r = fold * (0.035 + 0.03 * (i % 3));
@@ -121,35 +153,51 @@ export function backdrop(
   return folds + lights;
 }
 
-/** Footlights: a row of gold lamps along the front of a stage W wide at height y, each r across, glowing up. */
+/** Footlights: a row of lamps along the front of a stage W wide at height y, each r across: a metal cup with a rim, a gold lens, a glow rising from it. */
 export function footlights(W: number, y: number, r: number, spacing: number) {
-  return Array.from({ length: Math.ceil(W / spacing) + 1 }, (_, i) => {
-    const x = (i + 0.5) * spacing;
-    return `<ellipse cx="${n(x)}" cy="${n(y - r * 1.6)}" rx="${n(r * 2.6)}" ry="${n(r * 2.2)}" fill="${GOLD}" fill-opacity=".14"/><path d="M${n(x - r)} ${n(y)} A${n(r)} ${n(r)} 0 0 1 ${n(x + r)} ${n(y)} Z" fill="${token("gold-top")}" stroke="${INK}" stroke-width="${n(r * 0.18)}" stroke-linejoin="round"/><rect x="${n(x - r * 1.2)}" y="${n(y)}" width="${n(r * 2.4)}" height="${n(r * 0.5)}" fill="${token("ink-3")}"/>`;
-  }).join("");
+  const one = (x: number) =>
+    `<path d="M${n(x - r * 1.5)} ${n(y - r * 0.2)} L${n(x)} ${n(y - r * 5)} L${n(x + r * 1.5)} ${n(y - r * 0.2)}Z" fill="url(#footglow)"/>
+     <path d="M${n(x - r * 1.25)} ${n(y)} L${n(x - r * 1.25)} ${n(y - r * 0.5)} A${n(r * 1.25)} ${n(r * 1.1)} 0 0 1 ${n(x + r * 1.25)} ${n(y - r * 0.5)} L${n(x + r * 1.25)} ${n(y)}Z" fill="${token("ink-3")}" stroke="${INK}" stroke-width="${n(r * 0.16)}" stroke-linejoin="round"/>
+     <path d="M${n(x - r * 0.95)} ${n(y - r * 0.55)} A${n(r * 0.95)} ${n(r * 0.8)} 0 0 1 ${n(x + r * 0.95)} ${n(y - r * 0.55)}Z" fill="${token("gold-top")}" stroke="${token("gold-edge")}" stroke-width="${n(r * 0.1)}"/>
+     <ellipse cx="${n(x - r * 0.3)}" cy="${n(y - r * 0.95)}" rx="${n(r * 0.25)}" ry="${n(r * 0.12)}" fill="#fff" fill-opacity=".9"/>
+     <rect x="${n(x - r * 1.4)}" y="${n(y - r * 0.56)}" width="${n(r * 2.8)}" height="${n(r * 0.16)}" rx="${n(r * 0.08)}" fill="${token("ui-dim")}" stroke="${INK}" stroke-width="${n(r * 0.07)}"/>`;
+  return (
+    `<defs><linearGradient id="footglow" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${GOLD}" stop-opacity=".3"/><stop offset="1" stop-color="${GOLD}" stop-opacity="0"/></linearGradient></defs>` +
+    Array.from({ length: Math.ceil(W / spacing) + 1 }, (_, i) =>
+      one((i + 0.5) * spacing),
+    ).join("")
+  );
 }
 
-/** A mirror ball hanging at (x, y), r across, throwing spots of light. */
+/** A mirror ball hanging on its chain at (x, y), r across: rows of facets that narrow to its sides, a bright spot where the lamp hits, small reflections on the wall. */
 export function mirrorBall(x: number, y: number, r: number, top: number) {
   const tiles: string[] = [];
-  for (let row = -3; row <= 3; row++)
-    for (let col = -3; col <= 3; col++) {
-      const tx = x + col * r * 0.27;
-      const ty = y + row * r * 0.27;
-      if (Math.hypot(tx - x, ty - y) > r * 0.86) continue;
+  const rows = 7;
+  for (let row = 0; row < rows; row++) {
+    const v = ((row + 0.5) / rows) * 2 - 1;
+    const half = Math.sqrt(1 - v * v) * r;
+    const cols = Math.max(3, Math.round((half / r) * 8));
+    for (let col = 0; col < cols; col++) {
+      // Facets crowd towards the sides, as on a ball.
+      const a0 = (col / cols) * Math.PI - Math.PI / 2;
+      const a1 = ((col + 1) / cols) * Math.PI - Math.PI / 2;
+      const xa = x + Math.sin(a0) * half;
+      const xb = x + Math.sin(a1) * half;
+      const lit = (row * 3 + col * 5) % 7;
       tiles.push(
-        `<rect x="${n(tx - r * 0.1)}" y="${n(ty - r * 0.1)}" width="${n(r * 0.2)}" height="${n(r * 0.2)}" fill="#fff" fill-opacity="${(row + col) % 2 ? 0.25 : 0.75}"/>`,
+        `<rect x="${xa.toFixed(1)}" y="${(y + v * r - r / rows + r * 0.02).toFixed(1)}" width="${Math.max(0.5, xb - xa - r * 0.03).toFixed(1)}" height="${((2 * r) / rows - r * 0.04).toFixed(1)}" fill="${lit < 2 ? "#fff" : lit < 4 ? token("ui-text") : token("ui-faint")}" fill-opacity="${lit < 2 ? 0.95 : 0.7}"/>`,
       );
     }
-  const spots = Array.from({ length: 14 }, (_, i) => {
-    const a = (i / 14) * Math.PI * 2 + 0.3;
-    const d = r * (3 + (i % 4) * 1.4);
-    return `<ellipse cx="${n(x + Math.cos(a) * d * 1.6)}" cy="${n(y + Math.sin(a) * d * 0.7)}" rx="${n(r * 0.22)}" ry="${n(r * 0.14)}" fill="#fff" fill-opacity=".35"/>`;
+  }
+  const linkCount = Math.max(2, Math.round((y - r - top) / (r * 0.3)));
+  const links = Array.from({ length: linkCount }, (_, i) => {
+    const cy = top + ((i + 0.5) / linkCount) * (y - r - top);
+    return `<ellipse cx="${n(x)}" cy="${n(cy)}" rx="${n(r * (i % 2 ? 0.05 : 0.09))}" ry="${n(r * 0.14)}" fill="none" stroke="${token("ui-dim")}" stroke-width="${n(r * 0.04)}"/>`;
   }).join("");
-  return `${spots}<line x1="${n(x)}" y1="${n(top)}" x2="${n(x)}" y2="${n(y - r)}" stroke="${token("ui-faint")}" stroke-width="${n(r * 0.08)}"/><circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="${token("ui-dim")}" stroke="${INK}" stroke-width="${n(r * 0.1)}"/>${tiles.join("")}`;
-}
-
-/** A stage lamp hanging at (x, y), r across, lit in a colour. */
-export function lamp(x: number, y: number, r: number, colour: string) {
-  return `<rect x="${n(x - r * 0.12)}" y="${n(y - r * 1.5)}" width="${n(r * 0.24)}" height="${n(r)}" fill="${token("ink-3")}"/><path d="M${n(x - r * 0.55)} ${n(y - r * 0.7)} L${n(x + r * 0.55)} ${n(y - r * 0.7)} L${n(x + r * 0.8)} ${n(y + r * 0.4)} L${n(x - r * 0.8)} ${n(y + r * 0.4)}Z" fill="${token("ink-3")}" stroke="${INK}" stroke-width="${n(r * 0.1)}" stroke-linejoin="round"/><ellipse cx="${n(x)}" cy="${n(y + r * 0.4)}" rx="${n(r * 0.8)}" ry="${n(r * 0.22)}" fill="${mix(colour, 60, "#fff")}" stroke="${INK}" stroke-width="${n(r * 0.08)}"/>`;
+  const spots = Array.from({ length: 12 }, (_, i) => {
+    const a = (i / 12) * Math.PI * 2 + 0.3;
+    const d = r * (3 + (i % 4) * 1.4);
+    return `<rect x="${n(x + Math.cos(a) * d * 1.6)}" y="${n(y + Math.sin(a) * d * 0.7)}" width="${n(r * 0.2)}" height="${n(r * 0.14)}" rx="${n(r * 0.03)}" transform="rotate(${i * 30} ${n(x + Math.cos(a) * d * 1.6)} ${n(y + Math.sin(a) * d * 0.7)})" fill="#fff" fill-opacity=".3"/>`;
+  }).join("");
+  return `${spots}${links}<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="${token("ink-3")}" stroke="${INK}" stroke-width="${n(r * 0.1)}"/><rect x="${n(x - r * 0.16)}" y="${n(y - r * 1.12)}" width="${n(r * 0.32)}" height="${n(r * 0.2)}" rx="${n(r * 0.05)}" fill="${token("ui-dim")}" stroke="${INK}" stroke-width="${n(r * 0.05)}"/><clipPath id="ball"><circle cx="${n(x)}" cy="${n(y)}" r="${n(r * 0.95)}"/></clipPath><g clip-path="url(#ball)">${tiles.join("")}<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="url(#ballshade)"/></g><defs><radialGradient id="ballshade" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="${INK}" stop-opacity=".55"/></radialGradient></defs>${`<path d="M${n(x - r * 0.42)} ${n(y - r * 0.62)} l${n(r * 0.1)} ${n(-r * 0.24)} l${n(r * 0.1)} ${n(r * 0.24)} l${n(r * 0.24)} ${n(r * 0.1)} l${n(-r * 0.24)} ${n(r * 0.1)} l${n(-r * 0.1)} ${n(r * 0.24)} l${n(-r * 0.1)} ${n(-r * 0.24)} l${n(-r * 0.24)} ${n(-r * 0.1)}Z" fill="#fff"/>`}`;
 }
