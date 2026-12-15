@@ -34,6 +34,7 @@ import {
 } from "../skins/collection-fx";
 import { drawColorsFx, isColors } from "../skins/colors-fx";
 import { canvasGraphics } from "../skins/fx-canvas";
+import { canvasRingSink } from "../skins/ring-bake";
 import {
   FX_GRAVITY,
   drawAnyParticle,
@@ -439,6 +440,9 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         facing: b.shown ?? b.view ?? "down",
         flat: PLAZA_AURA_FLAT,
         drop,
+        // The Mythic back rings' still parts as painted pictures, at the
+        // canvas's size on screen (ring-bake.ts).
+        rings: canvasRingSink(g, s.back, s.front),
       },
       art,
       b.skin?.stage ?? 1,

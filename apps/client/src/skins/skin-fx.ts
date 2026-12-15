@@ -12,6 +12,7 @@ import type Phaser from "phaser";
 import { hexToNumber, type SkinArt, type Trail } from "./skin-art";
 import { VOID_KNIGHTS } from "./mythic-art";
 import { drawGoldmendFx } from "./goldmend-fx";
+import { ringPx, ringWidthStep, type RingSink } from "./ring-bake";
 
 /**
  * In-game extras for Shop skins, drawn by the rig each frame: dash trails
@@ -133,6 +134,12 @@ export interface FxContext {
    * below the feet line, and their shadow and aura lie that much lower.
    */
   drop?: number;
+  /**
+   * Where the Mythic back rings' still parts go as painted pictures
+   * (ring-bake.ts): the rig's layers, the Plaza's canvas. Unset, they draw
+   * live. Placing one moves `g` and `under` on to the layers over it.
+   */
+  rings?: RingSink;
 }
 
 const TRAIL_SHAPE: Record<Trail, FxShape> = {
@@ -323,33 +330,25 @@ function detail(ctx: FxContext, art: SkinArt) {
   }
 }
 
+/** The seal is never narrower than this, edge-on (kept readable). */
+const SEAL_KX_FLOOR = 0.34;
 /**
- * Stage III: a rune seal on the knight's back, turning slowly. It is a
- * circle in the plane of the back, so it turns with the fighter: whole and
- * behind them from the front, narrowing to an edge-on ellipse behind the
- * back in profile, and in front of them (over the back, lighter) when they
- * face away.
+ * The seal's three rings, which never turn, round (cx, cy) on `layer`, `kx`
+ * its width, `sc` its scale, at full strength: the frame's pulse is their
+ * alpha (they never overlap, so a picture of them at the pulse's alpha is
+ * the same as drawing them at it).
  */
-function runeSeal(ctx: FxContext, color: number, hot: number) {
-  const { sc, now } = ctx;
-  // Facing: x across the screen, y toward the camera (angle π/2 = facing it).
-  const fx = Math.cos(ctx.angle),
-    fy = Math.sin(ctx.angle);
-  // The seal's width foreshortens with the turn (kept readable edge-on).
-  const kx = Math.max(0.34, Math.abs(fy));
-  const facingAway = fy < -0.2;
-  const layer = facingAway ? ctx.g : ctx.under;
-  const fade = facingAway ? 0.6 : 1;
-  // It sits a little behind the back: off to the side in profile.
-  const cx = ctx.headX - fx * 26 * sc,
-    cy = ctx.headY + 18 * sc,
-    r = 36 * sc,
-    pulse = (0.75 + Math.sin(now / 600) * 0.25) * fade;
-  /** A point on the seal's own plane (u across it, v up it) on screen. */
-  const at = (u: number, v: number) => ({ x: cx + u * kx, y: cy + v });
-  layer
-    .fillStyle(color, 0.1 * pulse)
-    .fillEllipse(cx, cy, (r + 6 * sc) * 2 * kx, (r + 6 * sc) * 2);
+function sealRings(
+  layer: Phaser.GameObjects.Graphics,
+  cx: number,
+  cy: number,
+  kx: number,
+  sc: number,
+  color: number,
+  hot: number,
+  pulse: number,
+) {
+  const r = 36 * sc;
   layer
     .lineStyle(2.2 * sc, color, 0.7 * pulse)
     .strokeEllipse(cx, cy, r * 2 * kx, r * 2);
@@ -359,6 +358,66 @@ function runeSeal(ctx: FxContext, color: number, hot: number) {
   layer
     .lineStyle(1 * sc, color, 0.45 * pulse)
     .strokeEllipse(cx, cy, r * 1.1 * kx, r * 1.1);
+}
+
+/**
+ * Stage III: a rune seal on the knight's back, turning slowly. It is a
+ * circle in the plane of the back, so it turns with the fighter: whole and
+ * behind them from the front, narrowing to an edge-on ellipse behind the
+ * back in profile, and in front of them (over the back, lighter) when they
+ * face away. Its rings are a painted picture where the frame has a ring
+ * sink (ring-bake.ts; owner, 15 Dec: the ring lagged); its ticks and
+ * hexagram turn, drawn live.
+ */
+function runeSeal(ctx: FxContext, color: number, hot: number) {
+  const { sc, now } = ctx;
+  // Facing: x across the screen, y toward the camera (angle π/2 = facing it).
+  const fx = Math.cos(ctx.angle),
+    fy = Math.sin(ctx.angle);
+  // The seal's width foreshortens with the turn (kept readable edge-on).
+  const kx = Math.max(SEAL_KX_FLOOR, Math.abs(fy));
+  const facingAway = fy < -0.2;
+  const fade = facingAway ? 0.6 : 1;
+  // It sits a little behind the back: off to the side in profile.
+  const cx = ctx.headX - fx * 26 * sc,
+    cy = ctx.headY + 18 * sc,
+    r = 36 * sc,
+    pulse = (0.75 + Math.sin(now / 600) * 0.25) * fade;
+  /** A point on the seal's own plane (u across it, v up it) on screen. */
+  const at = (u: number, v: number) => ({ x: cx + u * kx, y: cy + v });
+  (facingAway ? ctx.g : ctx.under)
+    .fillStyle(color, 0.1 * pulse)
+    .fillEllipse(cx, cy, (r + 6 * sc) * 2 * kx, (r + 6 * sc) * 2);
+  const sink = ctx.rings;
+  if (sink) {
+    const px = ringPx(sc * sink.res);
+    const step = ringWidthStep(kx, SEAL_KX_FLOOR);
+    const ring = sink.ring(
+      `void-seal|${color}|${hot}|${step}|${px}`,
+      // Out to the outer ring's edge (half its 2.2 width) and a unit more.
+      (36 + 1.1 + 1) * px,
+      px / sc,
+      (under, _front, c) => sealRings(under, c, c, step, px, color, hot, 1),
+    );
+    sink.place(
+      facingAway ? { ...ring, under: undefined, front: ring.under } : ring,
+      cx,
+      cy,
+      pulse,
+    );
+  } else
+    sealRings(
+      facingAway ? ctx.g : ctx.under,
+      cx,
+      cy,
+      kx,
+      sc,
+      color,
+      hot,
+      pulse,
+    );
+  // Over the rings (the sink has moved the frame on to the layers above).
+  const layer = facingAway ? ctx.g : ctx.under;
   // Rune ticks between the rings turn one way...
   for (let i = 0; i < 16; i++) {
     const a = now / 3000 + (i / 16) * Math.PI * 2;
@@ -439,10 +498,11 @@ function mythic(ctx: FxContext, art: SkinArt, stage: number) {
   }
   if (stage >= 3) {
     runeSeal(ctx, color, hot);
-    // Three rune shards orbit at chest height.
+    // Three rune shards orbit at chest height, over the seal (on the layers
+    // the frame has moved on to, if its rings were placed as a picture).
     for (let i = 0; i < 3; i++) {
       const o = orbit(ctx, i, 3, 1100, 30, 10, -14);
-      const tgt = o.front ? g : under;
+      const tgt = o.front ? ctx.g : ctx.under;
       const s = 3.4 * sc;
       tgt.fillStyle(color, 0.3).fillCircle(o.x, o.y, s * 1.8);
       tgt
