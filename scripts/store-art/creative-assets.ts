@@ -19,6 +19,7 @@ import { chromium, type Browser } from "playwright";
 import { artV2, COURT, courtView, useScene } from "./key-art-v2";
 import { doc } from "./v7/kit";
 import { keyArtV7 } from "./v7/key-art";
+import { isV8, keyArtV8 } from "./v8/index";
 import type { CharacterId } from "../../packages/shared/src/index";
 import { CHARACTERS } from "../../packages/shared/src/index";
 import { burst, champ, token, type Ctx } from "../app-store/compose";
@@ -407,11 +408,12 @@ async function main() {
   });
   // The default is v7, the sticker squad (owner's pick, 9 Dec); ART=v3,v4
   // draws the earlier court options (v2 to v5; v3 to v5 header and search
-  // only).
+  // only); ART=v8a,v8b,v8c the three v8 directions (scripts/store-art/v8/).
   const arts = v1 ? ["v1"] : (process.env.ART ?? "v7").split(",");
   for (const a of arts) {
     const v7 = a === "v7";
-    if (!v1 && !v7) useScene(a);
+    const v8 = isV8(a);
+    if (!v1 && !v7 && !v8) useScene(a);
     for (const f of FORMATS) {
       if (only.length && !only.includes(f.name)) continue;
       if (a !== "v1" && a !== "v2" && f.name === "universal") continue;
@@ -419,13 +421,16 @@ async function main() {
         viewport: { width: f.width, height: f.height },
         deviceScaleFactor: 1,
       });
-      const court = v1 || v7 ? "" : await paintCourt(browser, 2, courtView(f));
+      const court =
+        v1 || v7 || v8 ? "" : await paintCourt(browser, 2, courtView(f));
       await page.setContent(
-        v7
-          ? doc(f.width, f.height, keyArtV7(f, guides))
-          : v1
-            ? art(f, guides)
-            : artV2(f, court, guides),
+        v8
+          ? doc(f.width, f.height, keyArtV8(a, f, guides))
+          : v7
+            ? doc(f.width, f.height, keyArtV7(f, guides))
+            : v1
+              ? art(f, guides)
+              : artV2(f, court, guides),
       );
       await page.waitForLoadState("load");
       await page.evaluate(() =>
