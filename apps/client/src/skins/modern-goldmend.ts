@@ -2,7 +2,7 @@ import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../animation/controller";
 import type { CreaturePart } from "../creature-design";
 import { GOLDMEND_LOOK, ELEMENT_LIGHT, GLAZE } from "./goldmend-look";
-import { r1, seeded, stageKit } from "./goldmend-kit";
+import { r1, stageKit } from "./goldmend-kit";
 import { goldmendHeld } from "./goldmend-held";
 import {
   DESIGNS,
@@ -17,8 +17,8 @@ import {
  * the champion's own colours, cracked in battle and mended, the element's
  * light in every seam. The owner's stages (12 Dec):
  *
- *  - Stage I, Cracked (this file): a porcelain cuirass with lit, gold-edged
- *    seams and the element's heart seal at the collar, its back the same
+ *  - Stage I (this file): a porcelain cuirass, no cracks (owner, 15 Dec),
+ *    with the element's heart seal at the collar, its back the same
  *    garment (`backUnder`); its own head piece re-made in porcelain and
  *    gold, or a halo over the head (goldmend-heads.ts); its held piece
  *    re-made (goldmend-held.ts).
@@ -29,39 +29,6 @@ import {
  *    and a gilded halo turning behind the back (an effect, as the Void
  *    Knights' seal is: goldmend-fx.ts).
  */
-/**
- * Mended seams across a box: cracks that start at its edge and wander in,
- * each a wide line of the element's light round a white-hot core between
- * dark edges (the element, not gold, so it reads at battle size on any
- * body; gold is the garment's edges, the head pieces and the halo's bevel).
- */
-function seams(
-  k: Kit,
-  light: string,
-  hot: string,
-  box: { x0: number; y0: number; x1: number; y1: number },
-  n: number,
-) {
-  const r = seeded(`${k.id}:${k.side}:${k.back}:${box.x0}`);
-  let glow = "",
-    gold = "";
-  for (let i = 0; i < n; i++) {
-    const fromLeft = i % 2 === 0;
-    let x = fromLeft ? box.x0 - 2 : box.x1 + 2,
-      y = box.y0 + (box.y1 - box.y0) * (0.15 + r() * 0.7);
-    let d = `M${r1(x)} ${r1(y)}`;
-    const steps = 3 + Math.floor(r() * 2);
-    for (let s = 0; s < steps; s++) {
-      x += (fromLeft ? 1 : -1) * (4 + r() * 6);
-      y += (r() - 0.5) * 9;
-      d += `L${r1(x)} ${r1(y)}`;
-    }
-    glow += `<path d="${d}" fill="none" stroke="#000000" stroke-width="5.8" stroke-opacity=".38" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${light}" stroke-width="4.4" stroke-opacity=".9" stroke-linecap="round" stroke-linejoin="round"/>`;
-    gold += `<path d="${d}" fill="none" stroke="${hot}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>`;
-  }
-  return k.lume("pulse", glow, 2, light) + gold;
-}
-
 /** The glaze's sheen: light on the upper left of a piece, shade low right. */
 const sheen = (k: Kit) =>
   k.path(
@@ -133,15 +100,10 @@ function goldmendDesign(id: CharacterId): Design {
     const look = GOLDMEND_LOOK[id];
     if (!look) return;
     const { light, hot } = ELEMENT_LIGHT[look.element];
-    const box = { x0: k.L, y0: k.T, x1: k.R, y1: k.B };
-    if (k.back)
-      backUnder(k, GLAZE.white, sheen(k) + seams(k, light, hot, box, 4));
+    // No crack seams on the cuirass (owner, 15 Dec: no cracks on the body).
+    if (k.back) backUnder(k, GLAZE.white, sheen(k));
     else
-      k.put(
-        "body",
-        torso(k, GLAZE.white, sheen(k) + seams(k, light, hot, box, 3)) +
-          heartSeal(k, light, hot),
-      );
+      k.put("body", torso(k, GLAZE.white, sheen(k)) + heartSeal(k, light, hot));
     // Its head piece: goldmend-heads.ts, drawn where its own sat.
     goldmendHeld(id, k, light, hot);
   };

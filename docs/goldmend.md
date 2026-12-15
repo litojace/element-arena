@@ -40,13 +40,10 @@ Shop's rows: `20261214170000_goldmend_mythicals.sql`.
   or see-through wings (PROPOSAL.md, "The rules").
 - **The back shows what the front shows**, every step in every view
   (`goldmend-art.test.ts`).
-- **Cracks are calm veins:** one at most on a head, an arm or a leg; a
-  part takes only its own share, never one a gilded part leaves; two on a
-  part about a crack's length apart; none on the face, the costume's trim
-  or the stage pieces; never fewer at a higher stage
-  (`goldmend-cracks.test.ts`; the composed checks
-  `goldmend-crack-gap`, `goldmend-face-cracks`, `goldmend-back-cracks`,
-  `goldmend-limb-cracks` in `tests/visual/`).
+- **No cracks on the body** (owner, 15 Dec: "t thấy vết nứt trên người
+  skin mythic mới ko cần thiết lắm, bỏ đi"): no kintsugi pattern on any
+  part and no crack seams on the cuirass, at any stage, in any view
+  (`goldmend-no-cracks.test.ts`; before and after in `goldmend/no-cracks/`).
 - **Nothing covers a halo** (owner, 14 Dec), and a halo is on a layer the
   battle rig draws (`goldmend-art.test.ts`). Pieces on or beside the head
   stay clear of the eyes and under no other part
