@@ -29,9 +29,11 @@
  * Settings → Graphics: High always draws everything; Low always draws the
  * lightest level; Auto (default) adapts. Before it has learned a device it
  * starts at Low on one with 2 GB of memory or less (or one Auto found slow
- * in the Plaza), at Medium on an Android phone or tablet (their graphics
- * chips vary the most: the match reports' one Android phone stuttered even
- * at Low), and at High otherwise. Picking Auto again forgets what it
+ * in the Plaza) or on an Android phone or tablet (their graphics chips vary
+ * the most: one 8 GB phone stuttered 31% of its first battle's opening at
+ * Medium, another ran Medium smoothly; a capable one climbs to Medium in
+ * about 23 s of comfortable play and High in about 46 s, once, since the
+ * level it reaches is remembered; 15 Dec 2026), and at High otherwise. Picking Auto again forgets what it
  * learned. Reduced motion keeps its own, stricter effect limits at every
  * level.
  */
@@ -243,7 +245,7 @@ export const AUTO_START_LEVEL: Record<AutoStartWhy, BattleQuality> = {
   plaza: "low",
   memory: "low",
   software: "low",
-  android: "medium",
+  android: "low",
   default: "high",
 };
 export function autoStartWhy(
@@ -286,8 +288,8 @@ export class BattleQualityGovernor {
      * (autoStartWhy, AUTO_START_LEVEL):
      * Low when the device reports 2 GB of memory or less, or Auto already
      * found it slow in the Plaza (graphics-quality.ts), so an older phone's
-     * first battle does not lag while Auto measures; Medium on Android. It
-     * steps up after a comfortable stretch if the device copes.
+     * first battle does not lag while Auto measures; Low on Android too.
+     * It steps up after a comfortable stretch if the device copes.
      */
     private startWhy: () => AutoStartWhy = autoStartWhy,
     /** The level Auto had to leave lately, and storing a new one. */

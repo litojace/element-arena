@@ -86,6 +86,8 @@ describe("the Legendary finish", () => {
       ["tidefin", "nova-vanguard"], ["tidefin", "sky-pirates"], ["tidefin", "stars-stripes"],
       ["pyranda", "nova-vanguard"], ["pyranda", "sky-pirates"], ["pyranda", "stars-stripes"], ["pyranda", "sun-dynasty"], ["pyranda", "wa-no-kokoro"],
       ["duskveil", "nova-vanguard"], ["duskveil", "sky-pirates"], ["duskveil", "hon-viet"], ["duskveil", "stars-stripes"], ["duskveil", "sun-dynasty"], ["duskveil", "wa-no-kokoro"], ["duskveil", "arirang"], ["duskveil", "hua-yun"], ["pyranda", "hua-yun"], ["tidefin", "hua-yun"], ["duskveil", "alma-mexicana"], ["pyranda", "alma-mexicana"],
+      // The pinwheel and the float in the fin-blade's place (legend-details.ts poleInHand).
+      ["tidefin", "wa-no-kokoro"], ["tidefin", "arirang"],
     ];
     for (const id of ["tidefin", "pyranda", "duskveil"] as CharacterId[]) {
       // The champion's own art marks the piece, front and profile.
