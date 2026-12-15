@@ -6,9 +6,14 @@
 >
 > - the frame: `scripts/founder-frame-art.mjs` (still, no effect: owner,
 >   15 Dec), named in `collection-frames.css`;
-> - the aura: `apps/client/src/skins/founder-aura-fx.ts`, its extra layers
->   only when the effects engine is lavish (High, Medium); bolder than the
->   Solar aura at a phone's 1x, lighter in drawing calls than Solar;
+> - the aura: `apps/client/src/skins/founder-aura-fx.ts`, **round two's
+>   "B · Gem crown"** (owner, 15 Dec: livelier, more detailed, a smaller
+>   keystone; the first aura's keystone was "hơi to"): eight small gems,
+>   keystones and platinum brilliants in turn, circling like a turning
+>   crown over a ring of crown points; on High and Medium each gem draws a
+>   comet of light and a gold glint rises now and then. Under Galaxy's
+>   143 drawing calls a frame. Round two's concepts, clips and comparison:
+>   [round2/](round2/);
 > - the title: the "supporter" look (`titleLook`, `title-supporter.css`,
 >   the Plaza's `plaza-title-art.ts`): the Founder colour, a drawn heart at
 >   each end, its glint three times then still;

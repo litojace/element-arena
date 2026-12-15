@@ -14,7 +14,6 @@ import {
 } from "../../apps/client/src/creature-design";
 import { canvasGraphics } from "../../apps/client/src/skins/fx-canvas";
 import { drawCollectionAura } from "../../apps/client/src/skins/collection-fx";
-import { CONCEPTS } from "./aura-concepts";
 import { AURA_ART_SCALE } from "../../apps/client/src/aura-size";
 import {
   BATTLE_GROUND_FLAT,
@@ -62,10 +61,11 @@ function cell(
     ctx.scale(k, k);
     return canvasGraphics(ctx) as any;
   });
-  // A round-2 concept (aura-concepts.ts) or the game's own aura.
-  const concept = CONCEPTS[aura as keyof typeof CONCEPTS];
-  if (concept)
-    concept(
+  // A sheet-only aura a script registered (__sheetAuras: a variant to
+  // show the owner), or the game's own.
+  const extra = (window as any).__sheetAuras?.[aura];
+  if (extra)
+    extra(
       {
         g,
         front: f,

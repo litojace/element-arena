@@ -95,15 +95,32 @@ describe("the Founder aura", () => {
   });
 
   it("adds its extra layers on High and Medium only", () => {
+    // The gems' comets are its only strokes of light, and the gold glint its
+    // only warm colour: both on High and Medium, neither on Low.
+    const comets = (calls: { key: string }[]) =>
+      calls.filter((c) => c.key === "lineBetween").length;
+    const glint = (calls: { key: string; args: number[] }[]) =>
+      calls.some((c) => c.key === "fillStyle" && c.args[0] === 0xffd36b);
     let rich = 0,
-      calm = 0;
+      calm = 0,
+      gold = false,
+      calmGold = false,
+      calmCalls = 0;
     for (let now = 0; now < 6000; now += 100) {
-      rich += draw(now).calls.length;
-      calm += draw(now, { lavish: false }).calls.length;
+      const r = draw(now).calls,
+        l = draw(now, { lavish: false }).calls;
+      rich += comets(r);
+      calm += comets(l);
+      gold ||= glint(r);
+      calmGold ||= glint(l);
+      calmCalls += l.length;
     }
-    expect(rich).toBeGreaterThan(calm * 1.5);
-    // Low still draws the ring and the four gems.
-    expect(calm / 60).toBeGreaterThan(30);
+    expect(rich).toBeGreaterThan(0);
+    expect(gold).toBe(true);
+    expect(calm).toBe(0);
+    expect(calmGold).toBe(false);
+    // Low still draws the ring, the crown and the eight gems.
+    expect(calmCalls / 60).toBeGreaterThan(60);
   });
 
   it("is never heavier than the heaviest aura already in the game", () => {

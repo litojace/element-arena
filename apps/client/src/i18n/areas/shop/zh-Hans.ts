@@ -964,7 +964,7 @@ const lines: Lines<typeof shop> = {
     "午夜靛蓝配铂金，一颗拱心宝石护着一颗心。这个游戏有你的一份功劳",
   "shop.reward.founder-aura": "创始光环",
   "shop.reward.founder-aura.text":
-    "护着心形的拱心宝石在铂金光环上绕着你转。支持我们的你，主角光环拉满",
+    "八颗小宝石像旋转的王冠一样绕着你转，护着心形的拱心宝石和铂金钻交替闪耀。支持我们的你，主角光环拉满",
 
   "shop.arcade.crown-chase": "王冠争夺",
   "shop.arcade.meteor-mayhem": "流星乱斗",

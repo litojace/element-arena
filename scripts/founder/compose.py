@@ -1,6 +1,6 @@
 """The Founder rewards' final sheets for the owner (docs/founder/final/).
 
-  python3 scripts/founder/compose.py <sheets> <founder shots> <card shots> <out>
+  python3 scripts/founder/compose.py <sheets> <founder shots> <card shots> <duel frames> <out>
 
 <sheets>: what scripts/founder/sheets.spec.ts wrote (OUT). <founder shots>
 and <card shots>: VISUAL_SHOTS folders of founder-cosmetics.spec.ts and
@@ -13,7 +13,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
-sheets, mine, card, out = (Path(p) for p in sys.argv[1:5])
+sheets, mine, card, duel, out = (Path(p) for p in sys.argv[1:6])
 out.mkdir(parents=True, exist_ok=True)
 BG, FG = (20, 22, 31), (244, 236, 216)
 
@@ -79,33 +79,33 @@ grid(
     out / "title.png",
 )
 
-# The aura in a duel at 1x: zoomed 3x round the feet, with how many pixels
-# each aura changes strongly there against no aura.
-ZOOM = (280, 150, 390, 225)
+# The aura in a duel at 844x390 on a 2x phone screen (the battle canvas's
+# density, render-budget.ts), native pixels, three moments of the same
+# clock-stepped walk (duel-frames.spec.ts); each against the no-aura run at
+# the same frame: pixels changed strongly round the feet.
+ZONE = (260, 150, 540, 330)
+ROWS = [
+    ("founder-aura", "Founder aura (B, shipped)"),
+    ("founder-aura-stronger", "B, a touch stronger"),
+    ("solar-aura", "Solar (Lv 80)"),
+]
 rows, cells = [], []
-for name, label in [("founder", "Founder"), ("solar", "Solar (Lv 80)")]:
-    row, counts = [], []
-    for c in ["auralynx", "shadopus"]:
-        im = load(sheets, f"duel-{name}-{c}.png").crop(ZOOM)
-        # Each of eight moments against the no-aura duel's shot at the same
-        # moment (the fighter idles too), averaged: both auras move.
-        pairs = [
-            (load(sheets, f"duel-{name}-{c}-{i}.png").crop(ZOOM), load(sheets, f"duel-none-{c}-{i}.png").crop(ZOOM))
-            for i in range(8)
-        ]
-        counts.append(round(sum(strong_pixels(a, b) for a, b in pairs) / len(pairs)))
-        row.append(im.resize((im.width * 3, im.height * 3), Image.NEAREST))
-    print(f"{label}: {counts} pixels changed strongly round the feet, mean of 8 moments (auralynx, shadopus)")
-    row.append(load(sheets, f"duel-{name}-shadopus.png"))
-    rows.append(f"{label}\n{counts[0]} / {counts[1]} px*")
-    cells.append(row)
+for fid, label in ROWS:
+    if not (duel / fid).exists():
+        continue
+    f = lambda d, i: load(duel / d, f"{i:04d}.png")
+    seen = [strong_pixels(f(fid, i).crop(ZONE), f("none", i).crop(ZONE)) for i in range(0, 150, 10)]
+    print(f"{label}: {round(sum(seen) / len(seen))} px changed round the feet (mean of 15 frames)")
+    rows.append(f"{label}\n{round(sum(seen) / len(seen))} px")
+    cells.append([f(fid, i) for i in (0, 50, 100)])
 grid(
     rows,
-    ["auralynx 1x, zoom 3x", "shadopus 1x, zoom 3x", "shadopus, whole screen 1x"],
+    ["0 s", "1.7 s", "3.3 s"],
     cells,
-    440,
-    "Founder aura vs Solar in a duel at 1x (*px changed round the feet, 8 moments)",
+    640,
+    "Founder aura in a duel, 844x390 on a 2x screen, native pixels (px: changed round the feet)",
     out / "aura-battle.png",
+    row_w=330,
 )
 shutil.copy(sheets / "aura-sides.png", out / "aura-sides.png")
 

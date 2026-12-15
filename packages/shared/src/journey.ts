@@ -376,7 +376,7 @@ export const FOUNDER_ITEMS = [
     FOUNDER_PACK.auraId,
     "Founder aura",
     "aura",
-    "Keystone gems with a heart circle you on a platinum ring. Main character energy, earned by having our back",
+    "Eight small gems circle you like a turning crown, keystones holding a heart and platinum brilliants. Main character energy, earned by having our back",
     "#8c9bff",
     "#eef2fb",
   ),

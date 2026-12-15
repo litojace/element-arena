@@ -1007,7 +1007,7 @@ const lines: Lines<typeof shop> = {
     "한밤의 인디고와 플래티넘, 하트를 품은 쐐기돌 보석. 이 게임을 함께 만들어 준 증표예요",
   "shop.reward.founder-aura": "창립 오라",
   "shop.reward.founder-aura.text":
-    "하트를 품은 쐐기돌 보석이 플래티넘 링 위에서 빙글빙글 돌아요. 응원해 준 당신은 주인공이에요",
+    "작은 보석 여덟 개가 왕관처럼 빙글빙글 돌아요. 하트를 품은 쐐기돌 보석과 플래티넘 브릴리언트가 번갈아 반짝여요. 응원해 준 당신은 주인공이에요",
 
   "shop.arcade.crown-chase": "왕관 쟁탈전",
   "shop.arcade.meteor-mayhem": "메테오 대소동",

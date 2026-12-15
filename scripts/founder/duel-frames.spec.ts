@@ -10,8 +10,8 @@ import {
 } from "../../tests/visual/helpers";
 
 /**
- * The Founder aura options worn in a duel, frame by frame and sharp
- * (owner, 15 Dec: the 1x previews were blurry). 844x390 at 2x, the battle
+ * The Founder aura worn in a duel, frame by frame and sharp (owner, 15 Dec:
+ * 1x previews looked blurry). AURAS: "id:label,..." to compare others. 844x390 at 2x, the battle
  * canvas's own density on a phone (render-budget.ts rendererDensity: at most
  * 2, 1.5 on iPhones), High graphics. Once the duel runs, the page's clock is
  * taken over and stepped 1/30 s at a time, a screenshot after each step, so
@@ -21,12 +21,11 @@ import {
 const OUT = process.env.OUT ?? "test-results/founder-duel-frames";
 const FRAMES = Number(process.env.FRAMES ?? 150);
 const CHAMPION = "cindrake";
-const AURAS: [string, string][] = [
-  ["founder-aura", "Today"],
-  ["founder-aura-a", "A Keystone and runes"],
-  ["founder-aura-b", "B Gem crown"],
-  ["founder-aura-c", "C Rising halo"],
-];
+const AURAS: [string, string][] = (
+  process.env.AURAS ?? "founder-aura:Founder aura,solar-aura:Solar (Lv 80)"
+)
+  .split(",")
+  .map((p) => p.split(":") as [string, string]);
 const ONLY = process.env.ONLY;
 const ff = (args: string[]) =>
   execFileSync("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", ...args]);
@@ -49,19 +48,20 @@ for (const [id, name] of AURAS.filter(([i]) => !ONLY || i === ONLY))
         response,
         body: (await response.text()).replace(
           marker,
-          "if (globalThis.__founderConcept?.(g, id, now, reduced, front, flat)) return true;" +
+          "{ const extra = globalThis.__sheetAuras?.[id]; if (extra) { extra({ g, front, x, y, t: reduced ? 0 : now, reduced, flat, lift }, now, true); return true; } }" +
             marker,
         ),
       });
     });
     await openHub(page);
-    await page.addScriptTag({
-      type: "module",
-      url: "/@fs" + process.cwd() + "/scripts/founder/concept-battle-hook.ts",
-    });
-    await page.waitForFunction(
-      () => (globalThis as any).__founderConceptReady === true,
-    );
+    // A sheet-only variant registers itself (EXTRA: its module's path).
+    if (process.env.EXTRA) {
+      await page.addScriptTag({
+        type: "module",
+        url: "/@fs" + process.cwd() + "/" + process.env.EXTRA,
+      });
+      await page.waitForFunction(() => !!(globalThis as any).__sheetAuras);
+    }
     await page.evaluate(
       ({ aura, champion }) => {
         const w = window as any;

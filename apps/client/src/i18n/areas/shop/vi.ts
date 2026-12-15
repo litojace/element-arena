@@ -1042,7 +1042,7 @@ const lines: Lines<typeof shop> = {
     "Chàm nửa đêm và bạch kim, viên đá đỉnh vòm ôm trái tim. Bạn đã góp tay xây game này, ai nhìn cũng biết",
   "shop.reward.founder-aura": "Hào quang Sáng Lập",
   "shop.reward.founder-aura.text":
-    "Những viên đá đỉnh vòm ôm trái tim xoay quanh bạn trên vòng bạch kim. Xịn xò vì đã ủng hộ tụi mình",
+    "Tám viên ngọc nhỏ xoay quanh bạn như một chiếc vương miện, đá đỉnh vòm ôm trái tim xen kim cương bạch kim. Xịn xò vì đã ủng hộ tụi mình",
 
   "shop.arcade.crown-chase": "Săn Vương Miện",
   "shop.arcade.meteor-mayhem": "Mưa Thiên Thạch",

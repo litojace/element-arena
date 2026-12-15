@@ -1024,7 +1024,7 @@ const lines: Lines<typeof shop> = {
     "真夜中のインディゴとプラチナ、ハートを抱くキーストーン。このゲームはキミと一緒につくったんだ",
   "shop.reward.founder-aura": "創設オーラ",
   "shop.reward.founder-aura.text":
-    "ハートを抱くキーストーンが、プラチナの輪の上でキミのまわりをまわるよ。応援ありがとうの証",
+    "8つの小さな宝石が王冠みたいにキミのまわりをまわるよ。ハートを抱くキーストーンとプラチナのブリリアントが交互に。応援ありがとうの証",
 
   "shop.arcade.crown-chase": "クラウンチェイス",
   "shop.arcade.meteor-mayhem": "メテオパニック",

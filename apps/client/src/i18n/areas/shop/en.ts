@@ -1072,7 +1072,7 @@ export const shop = {
     "Midnight indigo and platinum, a keystone gem holding a heart. You helped build this game, and it shows",
   "shop.reward.founder-aura": "Founder aura",
   "shop.reward.founder-aura.text":
-    "Keystone gems with a heart circle you on a platinum ring. Main character energy, earned by having our back",
+    "Eight small gems circle you like a turning crown, keystones holding a heart and platinum brilliants. Main character energy, earned by having our back",
 
   // The weekly arcade's names (arcade.ts).
   "shop.arcade.crown-chase": "Crown Chase",
