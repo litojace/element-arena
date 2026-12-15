@@ -1,0 +1,133 @@
+/* The Founder pack's card at the top of the Shop's Today tab
+   (iap/founder-card.ts, docs/founder-pack.md).
+
+   Colour (docs/ui-themes.md, "Colour that means something"):
+   - the card is an ink panel with one thick edge in the Legendary rarity
+     colour, its pieces' rarity (the colour Legendary has on every screen);
+   - Buy is the kit's gold primary button and carries the store's price;
+     Restore Purchases is the plain kit button beside it, the same size;
+   - the coins it gives read in gold, as every coin amount does;
+   - "Yours!" is a state: the joinable/online green (--tx-ok).
+   Words are cream on ink; the blurb and the list need no box of their own. */
+:root[data-ui="poster"] .founder-card {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  background: var(--ink-1);
+  border-left: 6px solid var(--r-legendary);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.4);
+  color: var(--paper);
+}
+:root[data-ui="poster"] .founder-head {
+  display: grid;
+  /* Room for a Vietnamese heading's marks under the tag (clearance.ts). */
+  gap: 6px;
+  min-width: 0;
+}
+:root[data-ui="poster"] .founder-tag {
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--r-legendary);
+}
+:root[data-ui="poster"] .founder-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: var(--paper);
+  overflow-wrap: anywhere;
+}
+:root[data-ui="poster"] .founder-blurb {
+  margin: 0;
+  font-size: var(--fs-body);
+  color: var(--paper);
+}
+/* What is inside, before buying: two columns, each line its picture and
+   its name, pictures in one column. */
+:root[data-ui="poster"] .founder-items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root[data-ui="poster"] .founder-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 36px;
+  font-size: var(--fs-body);
+  line-height: 1.2;
+}
+:root[data-ui="poster"] .founder-pic {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  color: var(--paper);
+}
+:root[data-ui="poster"] .founder-pic > :is(svg, img, canvas) {
+  max-width: 100%;
+  max-height: 100%;
+}
+:root[data-ui="poster"] .founder-pic .menu-option-icon {
+  width: 24px;
+  height: 24px;
+}
+:root[data-ui="poster"] .founder-item.is-coins .founder-pic,
+:root[data-ui="poster"] .founder-coins {
+  color: var(--gold);
+}
+:root[data-ui="poster"] .founder-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* Restore and Buy: one row, one height, the main action last (right). */
+/* Equal widths (the wider label's); when two don't fit side by side they
+   stack, full width, Buy last. */
+:root[data-ui="poster"] .founder-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr));
+  gap: 8px;
+}
+:root[data-ui="poster"] .founder-actions .ui-btn {
+  justify-content: center;
+  min-height: 44px;
+  white-space: nowrap;
+}
+:root[data-ui="poster"] .founder-owned,
+:root[data-ui="poster"] .founder-guest {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  min-height: 44px;
+  font-weight: 700;
+}
+:root[data-ui="poster"] .founder-owned {
+  color: var(--tx-ok);
+}
+:root[data-ui="poster"] .founder-guest {
+  flex: 1 1 14em;
+  font-weight: 400;
+  color: var(--paper);
+}
+:root[data-ui="poster"] .founder-note {
+  margin: 0;
+  color: var(--paper);
+}
+/* Very narrow: one column of contents. */
+@media (max-width: 420px) {
+  :root[data-ui="poster"] .founder-items {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

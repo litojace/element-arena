@@ -244,9 +244,11 @@ nhỏ, danh mục lớn.
 4. **Theo dõi bằng truy vấn này** (chỉ đọc, tổng hợp):
 
    ```sql
-   -- Xu kiếm theo nguồn, 28 ngày gần nhất
+   -- Xu kiếm theo nguồn, 28 ngày gần nhất (trừ xu mua bằng tiền thật:
+   -- lý do 'iap-…', docs/founder-pack.md)
    select reason, sum(amount) xu, count(distinct player_id) nguoi
    from arena_coin_ledger where amount > 0 and day >= current_date - 28
+     and reason not like 'iap-%'
    group by 1 order by 2 desc;
    -- Đối chiếu ví với ledger (phải ra 0)
    select count(*) from arena_wallets w

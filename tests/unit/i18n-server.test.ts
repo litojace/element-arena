@@ -138,6 +138,10 @@ const NOT_FOR_PLAYERS: readonly (string | RegExp)[] = [
   "Raids never enter the PvP match ledger.",
   "Progress took too long",
   /^lookup /,
+  // Purchases (iap/): the stores' answers, for the log only (a 500 to players).
+  "APPLE_APP_APPLE_ID is needed for Production receipts",
+  /^Google token: /,
+  /^Play (purchase|acknowledge|voided purchases): HTTP /,
   // Only an app out of step with the server sends these.
   "Instructions are not awaiting confirmation.",
 ];

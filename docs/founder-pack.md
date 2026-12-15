@@ -1,0 +1,187 @@
+# The Founder pack
+
+A real-money supporter pack (owner, 15 Dec 2026). **It is off until the owner
+turns it on**: nothing is sold, and no player sees it, until the steps below
+are done and `FOUNDER_PACK_ENABLED=on` is set on Render.
+
+| What         | Value                                                                  |
+| ------------ | ---------------------------------------------------------------------- |
+| Price        | $9.99 USD. The game shows the store's own localized price string.      |
+| Type         | Non-consumable, once per account                                       |
+| Product id   | `com.litojace.elementarena.founder` (the same in both stores)          |
+| Contents     | 5,000 coins, the Founder frame, the Founder aura, the "Founder" title  |
+| Where to buy | The iPhone app and the Android app. The website and the PWA sell none. |
+
+The numbers and ids live in one place, `packages/shared/src/founder-pack.ts`
+(`FOUNDER_PACK`); the migration, the server and the Shop read them from
+there. The frame, aura and title art belong to the Founder cosmetics design
+(a sibling session); this pack only refers to them by id. The ids
+`founder-frame`, `founder-aura` and the title `Founder` were proposed to that
+session on 15 Dec and are not confirmed yet (chưa kiểm).
+
+## How it works
+
+1. **The Shop's Today tab** shows the Founder card when the server's switch
+   is on and the app has a store: what is inside, a gold **Buy** with the
+   store's price, and **Restore Purchases**. Guests see why they must save
+   their account first (a guest login can't be recovered, so a purchase on
+   it could be lost).
+2. **Buy** asks the server for the player's purchase token (a random UUID
+   in `arena_iap_accounts`) and passes it to the store: Apple's
+   `appAccountToken`, Google's `obfuscatedAccountId`. The store's receipt
+   goes to the server, which checks it with the store and grants the pack to
+   the token's owner, whoever is signed in when the receipt arrives.
+3. **Only after the server's 200** does the app finish the store
+   transaction. A purchase the server couldn't take yet stays unfinished and
+   is sent again at the next sign-in (`recoverFounder`).
+4. **Once per account and once per transaction**: a resent receipt or a
+   restore never pays twice, and a second purchase for an account that
+   already owns the pack is recorded but grants nothing.
+5. **Refunds**: Apple's Server Notifications (`REFUND`, `REVOKE`) and
+   Google Play's voided purchases list (read every hour) take the frame, aura
+   and title back, and the 5,000 coins as far as the balance allows; the rest
+   is kept as `clawback_due` on the purchase. Wallets never go below 0.
+6. **Coins from the pack are not "coins earned"**: ledger reason
+   `iap-founder` (refunds `iap-founder-refund`). No daily cap or reward
+   statistic counts them (each sums its own reason); economy reviews leave
+   out every reason starting `iap-`.
+7. **Deleting the account** warns first, on the card and on the server (409
+   without `purchasesLost: true`): the pack can't be restored to another
+   account. The purchase record stays, without the player, for refunds and
+   accounting.
+
+Code: `apps/server/src/iap/` (routes, Apple and Google checks, the voided
+list), `apps/client/src/iap/` (the store plugin, the purchase flow, the
+card), `supabase/migrations/20261215120000_founder_pack.sql`. Tests:
+`tests/integration/founder-pack.test.ts` (the database),
+`tests/integration/founder-routes.test.ts` (the routes),
+`tests/unit/founder-pack.test.ts`, `tests/visual/founder-pack.spec.ts`.
+
+## What the owner must do
+
+These need the owner: they are accounts, money, secrets and settings
+outside the repo. Nothing here was done by a session.
+
+### Apple (App Store Connect)
+
+1. **Paid Apps Agreement**: Business › Agreements, signed by the Account
+   Holder, with **tax forms** and a **bank account**. Without it no In-App
+   Purchase can be created or tested.
+2. **Small Business Program**: apply at
+   https://developer.apple.com/app-store/small-business-program/ for the 15%
+   commission (instead of 30%). It applies from the fiscal month after
+   approval, so apply **before** the pack goes on sale.
+3. **Create the product**: your app › Monetization › In-App Purchases › (+):
+   - Type: **Non-Consumable**;
+   - Reference Name: `Founder Pack`;
+   - Product ID: `com.litojace.elementarena.founder` (it can never be
+     changed or reused, even after deletion);
+   - Price: **$9.99** (USD), availability as the app's;
+   - Display Name and Description: the store text below, once approved;
+   - **Review screenshot**: the Shop's Founder card in the app, at an iPhone
+     screenshot size (e.g. 2796 × 1290 landscape). A session can take it
+     from the visual harness on request.
+   - Review notes: where the card is (Lobby › Shop › Today) and a demo
+     account that is signed in (not a guest).
+4. **Submit it with an app version**: the first In-App Purchase goes to
+   review together with a new build (Distribution › the version ›
+   In-App Purchases).
+5. **App Store Server Notifications V2**: App Information › App Store
+   Server Notifications, Version 2, both Production and Sandbox URLs:
+   `https://<the game server's Render address>/api/founder/apple/notifications`.
+6. **The app's Apple ID** (a number): App Information › Apple ID. It goes in
+   Render as `APPLE_APP_APPLE_ID`.
+7. **Apple's root certificate**: download **Apple Root CA - G3** from
+   https://www.apple.com/certificateauthority/ (the .cer file), and put it in
+   Render as `APPLE_ROOT_CAS`, base64 of the file
+   (`base64 -i AppleRootCA-G3.cer`). It is public, not a secret; it is not in
+   the repo because apple.com can't be reached from the sessions' machines.
+8. **App Store Server API key** (optional for now): Users and Access ›
+   Integrations › In-App Purchase › Generate. The server checks signed
+   transactions without it; it is only needed later for looking up
+   transactions or refund history. If made: `APPLE_IAP_KEY_ID`,
+   `APPLE_IAP_ISSUER_ID`, `APPLE_IAP_PRIVATE_KEY` (the .p8 can be downloaded
+   once). Not read by the code yet.
+9. **Sandbox tester**: Users and Access › Sandbox, to buy without paying.
+10. **Privacy label** (App Privacy): add **Purchases › Purchase History**,
+    Linked to the user, purpose **App Functionality**, not used for
+    tracking. Payment info is Apple's, not ours.
+
+### Google (Play Console)
+
+The repo has no Android app yet (`apps/client/android` doesn't exist): the
+server and the purchase code support Google Play, but an Android build has to
+be made (`npx cap add android`) before any of this is used.
+
+1. **Payments profile** (merchant account) linked to the developer account.
+2. **15% service fee**: Google charges 15% on the first $1M a year once you
+   enrol in the fee tier (Play Console › Settings › Developer account ›
+   ... ; the exact menu is chưa kiểm).
+3. **Create the product**: Monetize › Products › In-app products (one-time
+   products): Product ID `com.litojace.elementarena.founder`, price $9.99,
+   activate it.
+4. **Service account** for the server: Google Cloud › IAM › Service
+   accounts › create one and a JSON key; in Play Console › Users and
+   permissions, invite its email with **View financial data** and **Manage
+   orders and subscriptions**. Put the JSON key in Render as
+   `GOOGLE_PLAY_SERVICE_ACCOUNT` (the file's text, or base64 of it).
+5. `GOOGLE_PLAY_PACKAGE_NAME`: the Android app's package name
+   (`com.litojace.elementarena` if it keeps the iPhone's id).
+6. **License testers**: Settings › License testing, to buy without paying
+   (their purchases are recorded as Sandbox).
+7. **Data safety**: Financial info › Purchase history, collected, for App
+   functionality.
+
+### Render (the game server's environment)
+
+| Variable                      | Value                                            |
+| ----------------------------- | ------------------------------------------------ |
+| `FOUNDER_PACK_ENABLED`        | `on` to sell; anything else (or missing) is off  |
+| `APPLE_APP_BUNDLE_ID`         | already set (Sign in with Apple)                 |
+| `APPLE_APP_APPLE_ID`          | the app's numeric Apple ID                       |
+| `APPLE_ROOT_CAS`              | base64 of Apple Root CA - G3 (.cer)              |
+| `GOOGLE_PLAY_PACKAGE_NAME`    | the Android package name                         |
+| `GOOGLE_PLAY_SERVICE_ACCOUNT` | the service account's JSON key (or base64 of it) |
+| `SUPABASE_SERVICE_ROLE_KEY`   | already set                                      |
+
+Turn `FOUNDER_PACK_ENABLED` on **last**, once a sandbox purchase has gone
+through end to end. Receipts are honoured while it is off (a player who
+paid always gets the pack), so it can be turned off again at any time.
+
+## Store text (draft, English, for the owner to approve)
+
+Store and legal text stays in English and needs the owner's approval
+before it is entered.
+
+- **Display Name** (Apple: 2–30 characters): `Founder Pack`
+- **Description** (Apple: up to 45 characters):
+  `5,000 coins, a Founder frame, aura and title`
+- **Google title**: `Founder Pack`
+- **Google description**: `Back TussleTails early: 5,000 coins plus the
+Founder frame, the Founder aura and the Founder title. One per account.`
+
+## Testing checklist (sandbox, before turning it on)
+
+- [ ] Sandbox purchase on an iPhone build: coins +5,000, frame, aura and
+      title owned, ledger `iap-founder`, the transaction finished.
+- [ ] Send the same receipt again: `duplicate: true`, nothing added.
+- [ ] Kill the app right after Apple's sheet: at the next sign-in the pack
+      arrives once.
+- [ ] Restore Purchases on a second device signed in to the same account.
+- [ ] Refund in the sandbox: the `REFUND` notification takes the pack back.
+- [ ] TestFlight against the production server: the purchase arrives
+      (this is App Review's path).
+- [ ] A guest sees "Save your account first" and no Buy.
+- [ ] Ask to Buy (pending): the card says it is waiting; it arrives once
+      approved. How the plugin reports a pending iPhone purchase is chưa kiểm.
+
+## Not checked (chưa kiểm)
+
+- The plugin `@capgo/native-purchases` 8.11.2 on a real iPhone or Android
+  device; the iOS build with it (`CapApp-SPM/Package.swift` was updated by
+  `npx cap update ios`, not built in Xcode here).
+- Google's purchases.products.get / acknowledge / voidedpurchases calls
+  against the real API (tested only against a stand-in).
+- Apple's real signed payloads (tested with a forged one being refused, and
+  with stand-ins for the rest).
+- Google Play's fee-tier menu names.
