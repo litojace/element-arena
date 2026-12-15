@@ -3,6 +3,7 @@ import type { CreaturePart } from "../creature-design";
 import type { FxContext } from "./skin-fx";
 import { fashionCut } from "./fashion-fits";
 import { cutBox } from "./rare-fashion";
+import { poleSpot } from "./modern-designs";
 
 /**
  * Living props. A Legendary's
@@ -29,8 +30,8 @@ interface PropFrame {
 const flicker = (t: number) =>
   0.5 + 0.3 * Math.sin(t / 53) + 0.2 * Math.sin(t / 31 + 1.7);
 
-/** The lantern's hub in the costume's art (legend-details-vietlegend.ts
- * poleSpot, its star 4 above), by facing: worked out once, not per frame. */
+/** The lantern's hub in the costume's art (modern-designs.ts poleSpot, its
+ * star 4 above), by facing: worked out once, not per frame. */
 const LANTERN_SPOT = new Map<number, { x: number; y: number }>();
 function lanternSpot(side: number) {
   let spot = LANTERN_SPOT.get(side);
@@ -38,8 +39,8 @@ function lanternSpot(side: number) {
     const dir = side < 0 ? "left" : side > 0 ? "right" : "down";
     const box = cutBox(fashionCut("voltkit", dir, "wayfarer"));
     const C = 100 + side * 7 + (box.x0 + box.x1) / 2;
-    const s = side ? -side : 1;
-    spot = { x: C + s * (side ? 30 : 64), y: box.y0 - 50 };
+    const pole = poleSpot({ id: "voltkit", side, back: false, C, T: box.y0 });
+    spot = { x: pole.x, y: pole.y - 4 };
     LANTERN_SPOT.set(side, spot);
   }
   return spot;

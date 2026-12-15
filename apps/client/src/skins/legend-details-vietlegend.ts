@@ -1,5 +1,6 @@
-import { onWrapBand, wrapBandLine, wrapBandPath } from "./head-fit";
-import type { Kit } from "./modern-designs";
+import { hatOn, onWrapBand, wrapBandLine, wrapBandPath, type HatOptions } from "./head-fit";
+import { KHAN_DONG, poleSpot, slungProp, swordHiltSpot, type Kit } from "./modern-designs";
+import { danBauLine, guiSpot, LOTUS_LEAF_HAT, scrollSpot } from "./modern-viet";
 import { legendDetails, lanternSpot, type Details } from "./legend-details";
 // Registers the costumes these details are drawn over.
 import "./modern-viet-legend";
@@ -29,12 +30,6 @@ const starCorners = (x: number, y: number, r: number, inner: number) =>
     const rr = i % 2 ? r * inner : r;
     return [f(x + Math.cos(a) * rr), f(y + Math.sin(a) * rr)];
   });
-/** Where `onPole` (modern-designs.ts) hangs its item in this view. */
-function poleSpot(k: Kit) {
-  const s = k.side ? -k.side : 1;
-  if (k.back) return { x: k.C - s * 34, y: k.T - 34, part: "scarf" as const };
-  return { x: k.C + s * (k.side ? 30 : 64), y: k.T - 46, part: "body" as const };
-}
 /** A silk tassel (tua) hanging from (x, y): a knot bead, a cap and its fringe. */
 const tassel = (k: Kit, x: number, y: number, len: number, silk: string, bead = GOLD) =>
   k.line(`M${x} ${y}V${y + len * 0.3}`, silk, 0.8) +
@@ -50,6 +45,9 @@ const bandPath = (k: Kit, y: number, _w: number, h: number) => wrapBandPath(k, y
 const bandLine = (k: Kit, y: number, _w: number, h: number, v: number, inset = 2) => wrapBandLine(k, y - 3, h, v, inset);
 /** A point on a band's centre line, u from -1 (left end) to 1 (right end). */
 const onBand = (k: Kit, y: number, _w: number, h: number, u: number) => onWrapBand(k, y - 3, h, u);
+
+/** Coilemur's khăn xếp: a wrapped turban on the skull, a little narrower at its top. */
+const KHAN_XEP: HatOptions = { depth: 16, rise: 22, taper: 0.9, round: 7 };
 
 const DETAILS: Details = {
   // Trung Thu child: the star lantern's bamboo frame, its paper tassels and
@@ -75,7 +73,7 @@ const DETAILS: Details = {
     }).join("");
     // Drawn a size up over the Epic's lantern.
     const star = pts.map((p, i) => `${i ? "L" : "M"}${p.join(" ")}`).join("") + "Z";
-    k.put(part, `<g transform="translate(${x} ${cy}) scale(1.3) translate(${-x} ${-cy})">` + fringe +
+    k.put(part, `<g data-prop="star-lantern" transform="translate(${x} ${cy}) scale(1.3) translate(${-x} ${-cy})">` + fringe +
       k.lume("pulse", k.path(star, "#e8322a", k.ink, 1.1) + k.path(k.star(x, cy, 9, 5, 0.5), "#ffb347", "none", 0), 0, "#ffb347") +
       k.line(ribs, "#f2d08a", 0.8) + k.path(star, "none", "#7a1a14", 0.5) +
       // The candle's flame at the hub.
@@ -126,9 +124,9 @@ const DETAILS: Details = {
     const nodes = [-6, 3, 12, 21].map((dy) => k.path(`M${x - 3.8} ${py + dy}Q${x} ${py + dy + 1.6} ${x + 3.8} ${py + dy}Q${x} ${py + dy - 1.2} ${x - 3.8} ${py + dy}Z`, "#c8a83a", k.ink, 0.5)).join("");
     const scorch = k.path(`M${x - 2.4} ${py + 12}q1 4 0 8M${x + 1.6} ${py + 21}q1 3 -0.4 6M${x + 2} ${py - 6}q0.6 3 -0.4 5`, "none", "#6a3a14", 1);
     const leaf = (lx: number, ly: number, dx: number, dy: number) => k.path(`M${lx} ${ly}q${dx * 0.6} ${dy * 0.2 - 3} ${dx} ${dy}q${-dx * 0.5} ${-dy * 0.1 + 2} ${-dx} ${-dy}Z`, "#5a9a3a", k.ink, 0.5);
-    k.put(part, k.line(`M${x - 1.6} ${py - 13}V${py + 29}`, "#fff6c0", 0.9) + nodes + scorch +
+    k.put(part, slungProp("bamboo", k.line(`M${x - 1.6} ${py - 13}V${py + 29}`, "#fff6c0", 0.9) + nodes + scorch +
       leaf(x, py - 13, 13, -12) + leaf(x, py - 11, -12, -10) + leaf(x + 1, py - 9, 15, 2) +
-      k.lume("twinkle", k.circle(x + 6, py - 24, 1, "#ffd27a", "none", 0) + k.circle(x - 7, py - 20, 0.8, "#ffb347", "none", 0), 3, "#ffb347"));
+      k.lume("twinkle", k.circle(x + 6, py - 24, 1, "#ffd27a", "none", 0) + k.circle(x - 7, py - 20, 0.8, "#ffb347", "none", 0), 3, "#ffb347")));
   },
 
   // Hoa đăng: a Huế poem hat (nón bài thơ) with Trường Tiền bridge and verse
@@ -250,16 +248,14 @@ const DETAILS: Details = {
   // over the brow, and the returned sword Thuận Thiên with a gold pommel set
   // with jade, a bound grip, cloud-curled guard and a red silk tassel.
   terradon(k) {
-    const x = k.hx + k.side * 2,
-      y = k.ht + 16,
-      w = k.side ? 42 : 46,
-      top = k.ht - 12;
-    let khan = k.path(`M${x - w * 0.8} ${top + 12}Q${x} ${top - 1} ${x + w * 0.8} ${top + 12}`, "none", "#5a5a70", 1);
+    // On the khăn đóng itself (modern-designs.ts KHAN_DONG): a fold line
+    // near its top, and in front the two pleats.
+    const hat = hatOn(k, KHAN_DONG);
+    let khan = k.line(hat.ring(hat.rise - 6, -0.8, 0.8), "#5a5a70", 1);
     if (!k.back) {
       // The two pleats rise from either temple and cross above the brow,
       // the right one laid over the left, as the strokes of 人.
-      const cx0 = x + k.side * w * 0.45;
-      const pleat = (x0: number, y0: number, x1: number, y1: number) => {
+      const pleat = ([x0, y0]: [number, number], [x1, y1]: [number, number]) => {
         const len = Math.hypot(x1 - x0, y1 - y0),
           nx = ((y1 - y0) / len) * 3.4,
           ny = (-(x1 - x0) / len) * 3.4;
@@ -268,14 +264,14 @@ const DETAILS: Details = {
         return k.path(`M${f(x0 + nx)} ${f(y0 + ny)}Q${f(mx + nx)} ${f(my + ny)} ${f(x1 + nx * 0.6)} ${f(y1 + ny * 0.6)}L${f(x1 - nx * 0.6)} ${f(y1 - ny * 0.6)}Q${f(mx - nx)} ${f(my - ny)} ${f(x0 - nx)} ${f(y0 - ny)}Z`, "#2c2c3a", k.ink, 0.8) +
           k.line(`M${f(x0 + nx * 0.55)} ${f(y0 + ny * 0.55)}Q${f(mx + nx * 0.55)} ${f(my + ny * 0.55)} ${f(x1 + nx * 0.35)} ${f(y1 + ny * 0.35)}`, "#7a7a96", 1);
       };
-      khan += k.side
-        ? pleat(cx0 - k.side * 18, y, cx0 + k.side * 3, y - 17) + pleat(cx0 + k.side * 12, y - 1, cx0 - k.side * 1, y - 18)
-        : pleat(x - 30, y - 1, x + 3, y - 18) + pleat(x + 30, y - 1, x - 2, y - 19);
-    } else khan += k.line(`M${x - w + 4} ${y - 4}Q${x} ${y - 11} ${x + w - 4} ${y - 4}`, "#5a5a70", 0.8);
-    k.put("flame", khan);
+      // In profile they cross on the side of the turban toward the face.
+      const s = k.side,
+        u = (v: number) => (s ? s * 0.35 + v * 0.45 : v);
+      khan += pleat(hat.on(3, u(-0.62)), hat.on(18, u(0.06))) + pleat(hat.on(3, u(0.62)), hat.on(19, u(-0.04)));
+    } else khan += k.line(hat.ring(hat.rise * 0.45, -0.9, 0.9), "#5a5a70", 0.8);
+    k.put("flame", hat.wrap(khan));
     // The sword's hilt, where modern-designs.ts draws it.
-    const s = k.side ? -k.side : -1;
-    const [hx0, hy0] = k.back ? [k.C - 20, k.T - 20] : [k.C + s * (k.side ? 30 : 54), k.T - 28];
+    const { x: hx0, y: hy0, s } = swordHiltSpot(k);
     const px = hx0 + s * 7,
       py = hy0 - 12;
     const wraps = [0.25, 0.5, 0.75].map((u) => k.line(`M${f(hx0 + s * 7 * u - 1.8)} ${f(hy0 - 12 * u - 0.6)}l3.6 1.2`, GOLD, 0.7)).join("");
@@ -326,21 +322,18 @@ const DETAILS: Details = {
   // red tassel on the curved horn rod, and a tuning peg.
   coilemur(k) {
     {
-      const y = k.ht + 7,
-        w = k.side ? 42 : 48,
-        h = 13,
-        x = k.hx + k.side * 2;
-      // The pleat ends tucked in at the temple the champion faces (the
-      // right one from the front).
-      const [tx, ty] = onBand(k, y, w, h, k.side ? k.side * 0.55 : 0.6);
-      const crown = w * (k.side ? 0.7 : 0.6);
-      k.put("flame", k.path(`M${x - crown} ${y}Q${x} ${k.ht - 16} ${x + crown} ${y}Z`, "#3a2418", k.ink, 1) + k.path(`M${x - crown * 0.6} ${y - 5}Q${x} ${k.ht - 9} ${x + crown * 0.6} ${y - 5}`, "none", "#6a4630", 0.9) +
-        k.path(bandPath(k, y, w, h), "#3a2418", k.ink, 1) +
-        [0.27, 0.52, 0.77].map((v) => k.line(bandLine(k, y, w, h, v, 2), "#6a4630", 1)).join("") + k.line(bandLine(k, y, w, h, 0.08, 4), "#8a6448", 0.6) +
-        (k.back ? "" : k.path(`M${tx - 2} ${ty - h / 2 + 1}L${tx + 2.4} ${ty - h / 2 + 1}L${tx + 1} ${ty + h / 2 - 0.6}L${tx - 3} ${ty + h / 2 - 0.6}Z`, "#4a3020", k.ink, 0.6)));
+      // A khăn xếp: one wrapped turban worn on the skull (head-fit.ts hatOn,
+      // so in profile it is one hat on the head's own outline, not a cap
+      // over a band), its folds round it and the pleat ends tucked in at the
+      // temple the champion faces (the right one from the front).
+      const hat = hatOn(k, KHAN_XEP);
+      const folds = [0.22, 0.44, 0.66].map((v) => k.line(hat.ring(hat.rise * v, -0.96, 0.96), "#6a4630", 1)).join("") +
+        k.line(hat.ring(1.2, -0.9, 0.9), "#8a6448", 0.6) + k.line(hat.ring(hat.rise * 0.84, -0.6, 0.6), "#6a4630", 0.9);
+      const [tx, ty] = hat.on(hat.rise * 0.33, k.side ? k.side * 0.55 : 0.6);
+      k.put("flame", hat.wrap(k.path(hat.crown, "#3a2418", k.ink, 1) + folds +
+        (k.back ? "" : k.path(`M${tx - 2} ${ty - 5.5}L${tx + 2.4} ${ty - 5.5}L${tx + 1} ${ty + 5.9}L${tx - 3} ${ty + 5.9}Z`, "#4a3020", k.ink, 0.6))));
     }
-    const s = k.side ? -k.side : 1;
-    const [x0, y0, x1, y1] = k.back ? [k.C + 18, k.B + 2, k.C - 20, k.T - 22] : [k.C - s * 14, k.B, k.C + s * (k.side ? 26 : 52), k.T - 28];
+    const { s, line: [x0, y0, x1, y1] } = danBauLine(k);
     // Only what shows past the body in front and in profile.
     const shows = (px: number, py: number) => k.back || py < k.T - 3 || px < k.L - 3 || px > k.R + 3;
     const along = (u: number) => [x0 + (x1 - x0) * u, y0 + (y1 - y0) * u];
@@ -376,7 +369,7 @@ const DETAILS: Details = {
       const [px, py] = along(0.06);
       return shows(px, py) ? k.circle(px, py, 2, "#3a1a0c", GOLD, 0.6) : "";
     })();
-    k.put(k.back ? "scarf" : "body", lacquer + inlay + strings + rod + gourd + peg);
+    k.put(k.back ? "scarf" : "body", lacquer + inlay + strings + slungProp("dan-bau", rod + gourd) + peg);
   },
 
   // Hạt dẻ seller: the khăn mỏ quạ's folds and the knot at the nape; woven
@@ -617,8 +610,7 @@ const DETAILS: Details = {
     }
     k.put("flame", khan);
     // The gùi, where modern-viet.ts draws it.
-    const s = k.side ? -k.side : 1;
-    const [gx, gy] = k.back ? [k.C, k.T - 2] : [k.C + s * (k.side ? 20 : 44), k.T - 14];
+    const { x: gx, y: gy } = guiSpot(k);
     const weave = [3, 8, 13].map((dy) => k.line(`M${gx - 10 + dy * 0.14} ${gy + dy}H${gx + 10 - dy * 0.14}`, "#8a6a3a", 0.6)).join("") +
       [-6, -2, 2, 6].map((dx) => k.line(`M${gx + dx} ${gy + 1}L${gx + dx * 0.72} ${gy + 19}`, "#d8b878", 0.7)).join("");
     const panicle = (px: number, py: number, d: number) => k.path(`M${px} ${py}q${d * 4} -2 ${d * 6} 4`, "none", "#c8a83a", 1) +
@@ -680,14 +672,20 @@ const DETAILS: Details = {
   // dew drops that glint, a bud opening its outer petals; a lotus seed pod
   // tucked in the áo bà ba's pocket.
   pangrove(k) {
-    const x = k.hx + k.side * 2,
-      y = k.ht + 8,
-      w = k.side ? 42 : 50;
-    const veins = [-0.85, -0.42, 0, 0.42, 0.85].map((u) => k.line(`M${x} ${y - 8}L${f(x + u * w * 0.9)} ${f(y + 4 - Math.abs(u) * 3)}`, "#2f6a3a", 0.6)).join("");
-    const rim = k.path(`M${x - w} ${y + 6}Q${x} ${y - 2} ${x + w} ${y + 6}`, "none", "#8ac878", 1.4) + k.path(`M${x - w + 3} ${y + 4}Q${x - w * 0.5} ${y - 9} ${x} ${y - 12}`, "none", "#6aaa5a", 0.8);
-    const dew = k.lume("twinkle", (k.side ? [[x - k.side * 16, y - 4]] : [[x - 22, y - 3], [x + 18, y - 6]]).map(([dx, dy]) => k.circle(dx, dy, 1.5, "#e0fbff", "#7ab8c8", 0.4)).join(""), 2, "#e0fbff");
-    const petal = (s: number) => k.path(`M${x} ${y - 10}C${x + s * 10} ${y - 14} ${x + s * 10} ${y - 24} ${x + s * 3} ${y - 27}C${x + s * 4} ${y - 20} ${x + s * 2} ${y - 14} ${x} ${y - 10}Z`, "#ffc0d8", k.ink, 0.6);
-    k.put("flame", veins + rim + dew + petal(-1) + petal(1) + k.lume("pulse", k.circle(x, y - 29, 1.4, GOLD_LIGHT, "none", 0), 1, "#ffb3cf"));
+    // On the lotus-leaf hat itself (modern-viet.ts LOTUS_LEAF_HAT): veins
+    // out across the leaf, a paler rim, dew and the bud opening on top.
+    const hat = hatOn(k, LOTUS_LEAF_HAT);
+    const x = hat.x,
+      top = hat.top;
+    const veins = [-0.85, -0.42, 0, 0.42, 0.85].map((u) => {
+      const [ax, ay] = hat.on(hat.rise * 0.7, u * 0.8),
+        [bx, by] = hat.onBrim(0.92, u);
+      return k.line(`M${ax} ${ay}L${bx} ${by}`, "#2f6a3a", 0.6);
+    }).join("");
+    const rim = k.line(hat.rim(1, -1, 1), "#8ac878", 1.4) + k.line(hat.ring(hat.rise * 0.55, -0.9, -0.1), "#6aaa5a", 0.8);
+    const dew = k.lume("twinkle", (k.side ? [hat.onBrim(0.6, -k.side * 0.5)] : [hat.onBrim(0.6, -0.55), hat.onBrim(0.55, 0.5)]).map(([dx, dy]) => k.circle(dx, dy, 1.5, "#e0fbff", "#7ab8c8", 0.4)).join(""), 2, "#e0fbff");
+    const petal = (s: number) => k.path(`M${x} ${top + 2}C${x + s * 10} ${top - 2} ${x + s * 10} ${top - 12} ${x + s * 3} ${top - 15}C${x + s * 4} ${top - 8} ${x + s * 2} ${top - 2} ${x} ${top + 2}Z`, "#ffc0d8", k.ink, 0.6);
+    k.put("flame", hat.wrap(veins + rim) + hat.drape(dew + petal(-1) + petal(1) + k.lume("pulse", k.circle(x, top - 17, 1.4, GOLD_LIGHT, "none", 0), 1, "#ffb3cf")));
     if (k.back) return;
     const c = k.C + k.side * 3,
       px = c + (k.side ? k.side * 6 : -9.5),
@@ -701,8 +699,7 @@ const DETAILS: Details = {
   // its rollers and a hanging cord, the calligrapher's red seal (triện) on
   // the paper, and his brush (bút lông) beside it.
   mossloth(k) {
-    const s = k.side ? -k.side : 1;
-    const [x, y] = k.back ? [k.C, k.T - 4] : [k.C + s * (k.side ? 22 : 46), k.T - 30];
+    const { x, y, s } = scrollSpot(k);
     const knobs = [y - 0.5, y + 30.5].map((ky) => k.circle(x - 10, ky, 1.7, "#f4ead0", k.ink, 0.5) + k.circle(x + 10, ky, 1.7, "#f4ead0", k.ink, 0.5)).join("");
     const silk = k.rect(x - 7, y + 1, 14, 4, 0, "#2f5f8a", k.ink, 0.5) + k.rect(x - 7, y + 25, 14, 3.4, 0, "#2f5f8a", k.ink, 0.5) +
       k.line(`M${x - 7} ${y + 4.4}H${x + 7}M${x - 7} ${y + 25.6}H${x + 7}`, GOLD, 0.6) +
