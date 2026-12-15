@@ -4,7 +4,11 @@
  * partLayout), so arms, legs, tail and head can act out a move.
  */
 import type { CharacterId } from "../../packages/shared/src/index";
-import { creatureSvg, type Mood } from "../../apps/client/src/creature-design";
+import {
+  creatureSvg,
+  type Mood,
+  type SkinLook,
+} from "../../apps/client/src/creature-design";
 import { partLayout } from "../../apps/client/src/animation/assets";
 
 export type PosePart =
@@ -45,10 +49,11 @@ export function posedSvg(
   dir: "down" | "left" | "up",
   mood: Mood,
   pose: Pose,
+  look: SkinLook | null = null,
 ) {
-  let svg = creatureSvg(id, dir, undefined, undefined, mood);
+  let svg = creatureSvg(id, dir, undefined, undefined, mood, look);
   const joint = (p: PosePart) => {
-    const l = partLayout(id, p as any, dir);
+    const l = partLayout(id, p as any, dir, look);
     return [l.x * 2 + 100, l.y * 2 + 130];
   };
   const head = pose.head;
