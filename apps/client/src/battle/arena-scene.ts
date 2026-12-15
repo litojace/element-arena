@@ -21,6 +21,7 @@ import {
   kitOf,
   layoutOf,
   MOSS,
+  MUTATOR_RULES,
   PET_POWERS,
   PET_SKIN_BY_ID,
   PLATES,
@@ -40,6 +41,7 @@ import {
   type Zone,
 } from "../../../../packages/shared/src/index";
 import { segmentClear } from "../../../../packages/shared/src/raid-volley";
+import { SPIRE_PARTY } from "../../../../packages/shared/src/spire";
 import {
   groundHeight,
   WORLD_ART,
@@ -71,7 +73,6 @@ import {
 } from "../app/app-state";
 import type { CourtId } from "../arena-courts";
 import { restyleBudget } from "../arena-wait";
-import { paintRingsAhead, restingGiant } from "./rings-ahead";
 import { BattleInputClock } from "../battle-input-clock";
 import { battleNumber } from "../battle-numbers";
 import { BUILD, deviceKind, perfMode } from "../battle-perf";
@@ -1216,26 +1217,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       this.restyled.add(id);
     }
     return done;
-  }
-  /**
-   * Each Stage III Mythic's back ring painted ahead, every picture a fight
-   * can need, at its fighter's resting size and the camera's zoom (a share
-   * of each frame, `budgetMs`; 0 only asks): rings-ahead.ts. Waits for the
-   * camera's first view of the court.
-   */
-  ringsAhead(s: Snapshot, budgetMs: number) {
-    const view = this.aimView;
-    if (!view) return false;
-    return paintRingsAhead(
-      s.players
-        .filter((p) => !p.raidBoss)
-        .map((p) => ({
-          rig: this.readyRig(p),
-          look: lookOf(p),
-          sc: view.fighterX * 0.7 * restingGiant(s.mutators, p.elite),
-        })),
-      budgetMs,
-    );
   }
   /** Every pet in the battle has its picture and parts (PetFollower.ready). */
   petsReady() {
@@ -2565,11 +2546,12 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (state && (state.phase !== "playing" || arenaWait.waiting)) {
       // A share of the time the frame before really took (arena-wait.ts).
       const at = performance.now();
-      const budget = restyleBudget(
-        this.lastFrameAt ? Math.min(FRAME_MS_MAX, at - this.lastFrameAt) : 0,
+      this.restyleAhead(
+        state,
+        restyleBudget(
+          this.lastFrameAt ? Math.min(FRAME_MS_MAX, at - this.lastFrameAt) : 0,
+        ),
       );
-      this.restyleAhead(state, budget);
-      this.ringsAhead(state, budget);
     }
     if (!this.loadReported && state && this.fightersReady(state)) {
       this.loadReported = true;
@@ -3457,7 +3439,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         (s) => s.kind === "giant" && s.until > serverTime,
       );
       const giant =
-        restingGiant(state.mutators, serverPlayer.elite) *
+        (state.mutators?.includes("giants") ? MUTATOR_RULES.giants : 1) *
+        (serverPlayer.elite ? SPIRE_PARTY.eliteScale : 1) *
         (wake
           ? 1 +
             (STATUS_RULES.giantSize - 1) *

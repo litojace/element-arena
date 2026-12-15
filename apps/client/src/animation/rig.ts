@@ -33,8 +33,7 @@ import {
   type Facing,
 } from "./controller";
 import { loadRigTextures, textureResolution } from "./rig-textures";
-import { RigRings } from "./rig-rings";
-import { ringPicturesOn } from "../skins/ring-bake";
+import { drawnOnCanvas, RigRings } from "./rig-rings";
 import {
   moodKey,
   parts,
@@ -59,7 +58,6 @@ import {
   drawAnyParticle,
   stepParticle,
   drawSkinFx,
-  ringPaints,
   type FxContext,
   type FxShape,
 } from "../skins/skin-fx";
@@ -219,8 +217,11 @@ export class FighterRig {
   private pileT = 0;
   /** Drawn under the fighter (the victory rock pile). */
   private under: Phaser.GameObjects.Graphics;
-  /** The Mythic back ring's pictures and the layers over them. */
-  private rings: RigRings;
+  /**
+   * A Mythical's ring pictures and the layers over them, on a stage (drawn
+   * on a 2D canvas: rig-rings.ts). A fight draws its rings live.
+   */
+  private rings?: RigRings;
   private lastProgress = 0;
   /** The champion's own move last frame, and how far into it (seconds). */
   private moveState: AnimationState = "idle";
@@ -285,7 +286,8 @@ export class FighterRig {
     this.root = scene.add.container(0, 0).setDepth(2);
     this.effects = battleCurves(scene.add.graphics()).setDepth(3);
     this.under = battleCurves(scene.add.graphics()).setDepth(1.9);
-    this.rings = new RigRings(scene, 1.9, 3);
+    if (drawnOnCanvas(scene))
+      this.rings = new RigRings(scene, { under: 1.9, over: 3 });
     for (const part of partsFor(character)) {
       const asset = this.layer("down", part)!;
       const image = sizeByResolution(
@@ -330,7 +332,7 @@ export class FighterRig {
     this.root.setVisible(visible);
     this.effects.setVisible(visible);
     this.under.setVisible(visible);
-    this.rings.setVisible(visible);
+    this.rings?.setVisible(visible);
   }
   /**
    * The layer drawn over the fighter (world coordinates), cleared at the
@@ -338,42 +340,24 @@ export class FighterRig {
    * is the end of the frame's drawing, over a Mythic ring's picture.
    */
   get front() {
-    return this.rings.over;
+    return this.rings?.top("over") ?? this.effects;
   }
   /** The layer just under the fighter, cleared like `front`. */
   get behind() {
-    return this.rings.under;
+    return this.rings?.top("under") ?? this.under;
   }
   /** Sort the fighter (with its effects and ground layer) among other objects. */
   setDepth(depth: number) {
     this.under.setDepth(depth - 0.1);
     this.root.setDepth(depth);
     this.effects.setDepth(depth + 0.1);
-    this.rings.setDepths(depth - 0.1, depth + 0.1);
+    this.rings?.setDepths(depth - 0.1, depth + 0.1);
   }
   destroy() {
     this.root.destroy(true);
     this.effects.destroy();
     this.under.destroy();
-    this.rings.destroy();
-  }
-  /**
-   * Paints ahead the Mythic back ring's pictures for this look (Stage III:
-   * Goldmend's halo, a Void Knight's seal) at the fighter's scale `sc` and
-   * the camera's zoom, for a fight's loading screen (rig-rings.ts warm).
-   * True once nothing is left to paint; none for other looks.
-   */
-  warmRings(look: SkinLook | null | undefined, sc: number, budgetMs: number) {
-    const art = wornArt(this.character, look);
-    const stage = look?.stage ?? 1;
-    const cam = this.scene.cameras.main;
-    return this.rings.warm(
-      `${look?.skin ?? ""}|${stage}|${sc}`,
-      Math.max(cam.zoomX, cam.zoomY),
-      sc,
-      (sink) => ringPaints(sink, art, stage, sc),
-      budgetMs,
-    );
+    this.rings?.destroy();
   }
   /** Kick every spring (a landing thump, a hit). */
   private kick(amount: number) {
@@ -1206,7 +1190,7 @@ export class FighterRig {
     this.syncGlow(now, pose.ambient !== false, reduced);
     this.effects.clear();
     this.under.clear();
-    this.rings.begin();
+    this.rings?.begin();
     if (pose.mound) this.drawMound(pose.mound, x, y, alpha, reduced);
     if (!this.suffix && pose.look?.skin === "starlit-skin") {
       for (let i = 0; i < 5; i++) {
@@ -1717,20 +1701,18 @@ export class FighterRig {
         flat: this.groundFlat,
         drop: this.drop,
       };
-      if (ringPicturesOn())
-        fx.rings = this.rings.sink(
-          fx,
-          Math.max(
-            this.scene.cameras.main.zoomX,
-            this.scene.cameras.main.zoomY,
-          ),
-        );
+      // A stage places a Mythical's still rings as pictures (rig-rings.ts).
+      fx.rings = this.rings?.sink(
+        fx,
+        Math.max(this.scene.cameras.main.zoomX, this.scene.cameras.main.zoomY),
+        now,
+      );
       drawSkinFx(fx, art, stage);
+      // The rest of the frame draws over any ring picture it placed
+      // (rig-rings.ts): on the layers the effects ended on.
+      g = fx.g;
+      under = fx.under;
     }
-    // The rest of the frame draws over a Mythic ring's picture (rig-rings.ts;
-    // the same order as one layer when none was placed).
-    g = this.rings.over;
-    under = this.rings.under;
     // ---- Colors (all-fighter palettes): their motif and tier extras. A
     // champion skin wins over Colors, so it draws only without one.
     if (!this.suffix && !art && pose.look?.skin)

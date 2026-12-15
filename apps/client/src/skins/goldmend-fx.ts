@@ -8,7 +8,7 @@ import {
   STRIKE_OF,
   type StrikeKind,
 } from "./goldmend-look";
-import { ringWidthStep, ringWidthSteps, type RingSink } from "./ring-bake";
+import { ringSize, type RingSink } from "./ring-bake";
 import type { FxContext } from "./skin-fx";
 
 /**
@@ -374,38 +374,35 @@ function haloTurning(f: HaloFrame, color: number, hot: number) {
   }
 }
 
-/** Which bands picture a view takes: the whole ring, or an edge-on side. */
-type HaloSide = "whole" | "left" | "right";
 /**
- * The halo's bands, painted once for this look, width step and size
- * (ring-bake.ts): an edge-on side's halves on their layers, or the whole
- * ring on one layer (the same picture behind the fighter from the front,
- * over it from behind). `px`: pixels per unit of the fighter's drawing.
+ * The halo's bands as a picture painted once for this look, view and size
+ * (ring-bake.ts), on the layers this view puts them on (`haloBands`): all
+ * behind the fighter from the front, all over it from behind, an edge-on
+ * side's halves one on each. `sc`: world units per unit of the halo.
  */
 function haloRing(
   sink: RingSink,
-  px: number,
-  kx: number,
-  side: HaloSide,
+  f: Pick<HaloFrame, "kx" | "view" | "sc">,
   color: number,
   hot: number,
-  sc: number,
 ) {
-  const k = px * HALO_SCALE;
+  // Pixels per unit of the halo's drawing.
+  const k = f.sc * sink.res;
+  // Out to the outer band's edge (half its 5.6 width) and a unit more.
+  const reach = 2.8 + 1;
   return sink.ring(
-    `goldmend-halo|${color}|${hot}|${side}|${kx}|${px}`,
-    // Out to the outer band's edge (half its 5.6 width) and a unit more.
-    (40 + 2.8 + 1) * k,
-    px / sc,
-    (under, front, c) =>
+    `goldmend-halo|${color}|${hot}|${f.view}|${f.kx}|${ringSize(k)}`,
+    (40 * f.kx + reach) * k,
+    (40 + reach) * k,
+    (under, front, cx, cy) =>
       haloBands(
         {
           under,
           g: front,
-          cx: c,
-          cy: c,
-          kx,
-          view: side === "whole" ? "front" : side,
+          cx,
+          cy,
+          kx: f.kx,
+          view: f.view,
           sc: k,
           r: 40 * k,
           t: 0,
@@ -418,58 +415,12 @@ function haloRing(
 }
 
 /**
- * Every picture a Goldmend's halo can take, painted ahead (a fight's
- * loading screen): each width step whole, and both sides edge-on.
+ * Whether the halo's bands can be a picture this frame: facing the camera
+ * or away (full width), or edge-on (its narrowest), which is every view of
+ * a stage and of the Plaza. Turned part-way, its width is any value between
+ * and a picture would be painted for each: it draws live.
  */
-export function goldmendRingPaints(
-  sink: RingSink,
-  id: CharacterId,
-  sc: number,
-): (() => void)[] {
-  const look = GOLDMEND_LOOK[id];
-  if (!look) return [];
-  const { light, hot } = ELEMENT_LIGHT[look.element];
-  const px = sink.px(sc);
-  const paint = (kx: number, side: HaloSide) => () =>
-    void haloRing(sink, px, kx, side, hex(light), hex(hot), sc);
-  return [
-    ...ringWidthSteps(HALO_KX_FLOOR).map((kx) => paint(kx, "whole")),
-    paint(HALO_KX_FLOOR, "left"),
-    paint(HALO_KX_FLOOR, "right"),
-  ];
-}
-
-/**
- * The halo's bands placed as a picture. Its width rounds to the nearest
- * painted step, which the Lobby and the Plaza land on exactly; edge-on
- * (profile) it is always at the narrowest.
- */
-function placeBands(
-  ctx: FxContext,
-  sink: RingSink,
-  f: HaloFrame,
-  color: number,
-  hot: number,
-) {
-  const profile = f.view === "left" || f.view === "right";
-  const ring = haloRing(
-    sink,
-    sink.px(ctx.sc),
-    ringWidthStep(f.kx, HALO_KX_FLOOR),
-    profile ? (f.view as HaloSide) : "whole",
-    color,
-    hot,
-    ctx.sc,
-  );
-  sink.place(
-    f.view === "back"
-      ? { ...ring, under: ring.front, front: ring.under }
-      : ring,
-    f.cx,
-    f.cy,
-    1,
-  );
-}
+const haloStands = (kx: number) => kx === 1 || kx === HALO_KX_FLOOR;
 
 /**
  * The halo behind the back (Stage III; the owner's "vầng hào quang xoay sau
@@ -520,8 +471,8 @@ function backHalo(
   const f = frame();
   haloLight(f, color);
   const sink = ctx.rings;
-  if (sink && alpha === 1 && scale === 1 && spin === 1) {
-    placeBands(ctx, sink, f, color, hot);
+  if (sink && alpha === 1 && scale === 1 && spin === 1 && haloStands(kx)) {
+    sink.place(haloRing(sink, f, color, hot), cx, cy, 1);
     // The sink has moved the frame on to the layers over the bands.
     haloTurning(frame(), color, hot);
     return;
@@ -551,8 +502,9 @@ function idle(ctx: FxContext, color: number, hot: number, stage: number) {
     // A ring of gold on the floor, the element's light in its studs.
     const w = 56 * sc;
     const k = 0.5 + Math.sin(now / 700) * 0.5;
-    groundRing(ctx, w, GILT, 0.6 + k * 0.2, 2 * sc);
-    groundRing(ctx, w * 0.82, color, 0.3 + k * 0.2, 1.2 * sc);
+    // (Still rings: pictures on a stage and in the Plaza, ring-bake.ts.)
+    groundRing(ctx, w, GILT, 0.6 + k * 0.2, 2 * sc, true);
+    groundRing(ctx, w * 0.82, color, 0.3 + k * 0.2, 1.2 * sc, true);
     for (let i = 0; i < 8; i++) {
       const p = onGround(ctx, now / 3200 + (i / 8) * Math.PI * 2, w * 0.455);
       (p.front ? ctx.g : ctx.under)

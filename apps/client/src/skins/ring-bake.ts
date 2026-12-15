@@ -2,37 +2,44 @@ import type Phaser from "phaser";
 import { canvasGraphics, type CanvasGraphics } from "./fx-canvas";
 
 /**
- * The Mythic back rings' still parts, painted once and then placed as
- * pictures (owner, 15 Dec: the Mythic back ring lagged, on both lines, and
- * must look exactly as it did). The Goldmend halo's seven bands and the
- * Void Knight seal's three were stroked anew every frame, hundreds of
- * segments each; they never turn, so each is painted once per look (its
- * colours, its width as the fighter turns, the size on screen) and drawn as
- * one picture after that. What turns (fleurons, gems, diamonds, spokes,
- * rune ticks) is still drawn live, so its strokes keep their width on
- * screen at every angle, as before.
+ * A Mythical's still rings, painted once and then placed as pictures
+ * (owner, 15 Dec: Mythic skins lagged in the Lobby and the Plaza, and must
+ * look exactly as they did). The Goldmend halo's seven bands and both
+ * lines' rings on the ground were stroked anew every frame, hundreds of
+ * segments each. They never turn, so each is painted once per look (its
+ * colours, its size on screen, and for the halo its width as the fighter
+ * turns) and drawn as one picture after that. What turns (fleurons, gems,
+ * diamonds, spokes, studs, rune ticks) is still drawn live, so its strokes
+ * keep their width on screen at every angle, as before.
  *
- * The bands are painted by the same code that draws them live, on the same
- * kind of surface the frame is drawn on (Phaser's own canvas renderer for
- * the rig, the 2D stand-in for the Plaza), at the size on screen: the
- * picture is the drawing, to the pixel (tests/visual/ring-bake.spec.ts).
+ * Only where a 2D canvas draws the frame: the menus' stages (Phaser's
+ * canvas renderer) and the Plaza. There every stroke is a path the browser
+ * rasterizes again each frame, and a picture is a copy. A fight draws with
+ * WebGL, where the same strokes are a few triangles: measured with four
+ * Goldmends at Stage III, pictures made a fight's frame slower, not faster,
+ * so fights draw their rings live (docs/network-performance.md, section 29).
+ *
+ * A ring is painted by the same code that draws it live, on the same kind
+ * of surface the frame is drawn on (Phaser's own canvas renderer for a rig,
+ * the 2D stand-in for the Plaza), at the size on screen: the picture is the
+ * drawing, to the pixel (tests/visual/ring-bake.spec.ts).
  */
 
 /**
  * Paints a ring's still parts on the two layers, `under` (behind the
- * fighter) and `front` (over it), centred on (c, c), at the size on screen
- * (the caller scales every size to pixels).
+ * fighter) and `front` (over it), centred on (cx, cy), at the size on
+ * screen (the caller scales every size to pixels).
  */
 export type RingPainter = (
   under: Phaser.GameObjects.Graphics,
   front: Phaser.GameObjects.Graphics,
-  c: number,
+  cx: number,
+  cy: number,
 ) => void;
 
-/** One layer's picture: its canvas, and the ring's centre in it (pixels). */
+/** One layer's picture: its canvas, and its texture's key in a Phaser game. */
 export interface RingPicture {
   canvas: HTMLCanvasElement;
-  /** Its texture in a Phaser game (the rig's sink adds it). */
   key: string;
 }
 
@@ -41,34 +48,35 @@ export interface BakedRing {
   key: string;
   under?: RingPicture;
   front?: RingPicture;
-  /** The centre in each canvas (pixels), and pixels per world unit. */
+  /** The ring's centre in each canvas (pixels). */
   ox: number;
   oy: number;
+  /** Pixels per world unit it was painted at. */
   res: number;
 }
 
 /**
- * Where a frame's rings go (FxContext.rings): the rig's Phaser layers or the
+ * Where a frame's rings go (FxContext.rings): a rig's Phaser layers or the
  * Plaza's canvas. Unset, a ring draws live, as it always did.
  */
 export interface RingSink {
+  /** Pixels per world unit this frame is drawn at. */
+  readonly res: number;
   /**
-   * The size to paint a ring drawn at the fighter's scale `sc`: screen
-   * pixels per unit of its drawing (ringPx). The size on screen where it
-   * stays put (the Lobby, the Plaza); in a fight, the size it was painted
-   * at ahead of it, whatever the camera's zoom or the fighter's size do
-   * meanwhile (the picture scales with them).
+   * The ring for `key`, painted the first time it is asked for: `halfW`
+   * and `halfH` pixels out from its centre.
    */
-  px(sc: number): number;
+  ring(
+    key: string,
+    halfW: number,
+    halfH: number,
+    paint: RingPainter,
+  ): BakedRing;
   /**
-   * The ring for `key`, painted the first time it is asked for: `half`
-   * pixels out from its centre each way, placed at `res` pixels per world
-   * unit.
-   */
-  ring(key: string, half: number, res: number, paint: RingPainter): BakedRing;
-  /**
-   * Draws it centred on (x, y) at `alpha`, in its place in this frame's
-   * drawing: what the effect draws after this call lands over it.
+   * Draws it centred on (x, y) at `alpha`. In a rig, every picture of a
+   * frame lies under everything the effect draws after the first one is
+   * placed (rig-rings.ts), so place a frame's pictures before drawing what
+   * lies over them.
    */
   place(ring: BakedRing, x: number, y: number, alpha: number): void;
 }
@@ -85,35 +93,51 @@ export function setRingPictures(on: boolean) {
 export const ringPicturesOn = () => picturesOn;
 
 /**
- * The width a ring is painted at (its turn to the camera, `kx`), in steps
- * fine enough that a step moves its side by under a third of a pixel: 56
- * between the narrowest (edge-on, `floor`) and full width, both exact. The
- * Lobby (full width) and the Plaza (full or edge-on) land on a step; only a
- * fighter turned part-way in a fight rounds.
+ * A frame's size on screen (pixels per world unit) in hundredths: two
+ * frames of one value are the same size, for telling when it has settled.
  */
-export const RING_WIDTH_STEPS = 56;
-export function ringWidthStep(kx: number, floor: number) {
-  const step = (1 - floor) / RING_WIDTH_STEPS;
-  const n = Math.round((Math.min(1, Math.max(floor, kx)) - floor) / step);
-  return n === RING_WIDTH_STEPS ? 1 : floor + n * step;
-}
-/** Every width a ring can be painted at, for painting them all ahead. */
-export function ringWidthSteps(floor: number) {
-  return Array.from({ length: RING_WIDTH_STEPS + 1 }, (_, n) =>
-    ringWidthStep(floor + ((1 - floor) * n) / RING_WIDTH_STEPS, floor),
-  );
-}
+export const ringRes = (res: number) => Math.round(res * 100) / 100;
 /**
- * A ring's size on screen, as pixels per unit of its drawing (the fighter's
- * scale times the camera's zoom), in hundredths: part of its key.
+ * A painted size (pixels) as part of a ring's key, in hundredths: sizes
+ * that close share a picture.
  */
-export const ringPx = (px: number) =>
-  Math.max(0.25, Math.round(px * 100) / 100);
+export const ringSize = (px: number) => Math.round(px * 100);
 
 /**
- * A surface to paint on: two Graphics-like layers and their canvases. The
- * rig paints with Phaser's own Graphics (drawn by its canvas renderer, as
- * the Lobby draws), the Plaza with its 2D stand-in.
+ * Pictures kept, the least lately used let go past `max`: a look's rings
+ * are a handful, but sizes on screen come and go (a zoom, a bigger window).
+ */
+export class RingCache {
+  private kept = new Map<string, BakedRing>();
+  constructor(
+    private max: number,
+    private drop: (ring: BakedRing) => void = () => {},
+  ) {}
+  get(key: string, paint: () => BakedRing) {
+    let ring = this.kept.get(key);
+    if (ring) this.kept.delete(key);
+    else ring = paint();
+    this.kept.set(key, ring);
+    for (const [old, gone] of this.kept) {
+      if (this.kept.size <= this.max) break;
+      this.kept.delete(old);
+      this.drop(gone);
+    }
+    return ring;
+  }
+  clear() {
+    for (const ring of this.kept.values()) this.drop(ring);
+    this.kept.clear();
+  }
+  get size() {
+    return this.kept.size;
+  }
+}
+
+/**
+ * A surface to paint on: two Graphics-like layers and their canvases. A rig
+ * paints with Phaser's own Graphics (drawn by its canvas renderer, as the
+ * Lobby draws), the Plaza with its 2D stand-in.
  */
 export interface RingSurface {
   layers(
@@ -131,26 +155,28 @@ export interface RingSurface {
 }
 
 /**
- * Paints a ring on a square canvas `half` pixels (and two for the
+ * Paints a ring on a canvas `halfW` by `halfH` pixels (and two for the
  * smoothing) out from its centre each way, the centre on a whole pixel.
  */
 export function paintRing(
   surface: RingSurface,
   key: string,
-  half: number,
+  halfW: number,
+  halfH: number,
   res: number,
   paint: RingPainter,
 ): BakedRing {
-  const c = Math.ceil(half) + 2;
-  const s = surface.layers(c * 2, c * 2);
-  paint(s.under, s.front, c);
+  const ox = Math.ceil(halfW) + 2,
+    oy = Math.ceil(halfH) + 2;
+  const s = surface.layers(ox * 2, oy * 2);
+  paint(s.under, s.front, ox, oy);
   const { under, front } = s.finish();
   return {
     key,
     under: under ? { canvas: under, key: `${key}|under` } : undefined,
     front: front ? { canvas: front, key: `${key}|front` } : undefined,
-    ox: c,
-    oy: c,
+    ox,
+    oy,
     res,
   };
 }
@@ -213,31 +239,47 @@ export function canvasRingSurface(): RingSurface {
   };
 }
 
-/** Rings painted on the 2D surface so far, by key. */
-const CANVAS_PAINTED = new Map<string, BakedRing>();
+/** How long a size on screen must have held before it is painted for (ms). */
+export const RING_SETTLE_MS = 250;
+/** The Plaza keeps this many pictures (a crowd's rings at one zoom). */
+const CANVAS_KEPT = 48;
+/**
+ * Rings painted on the 2D surface, by key. One let go is only forgotten: a
+ * frame may still hold its canvas to draw (the Plaza keeps a front layer's
+ * calls until its fighter is drawn).
+ */
+const CANVAS_PAINTED = new RingCache(CANVAS_KEPT);
+/** The size the 2D canvas last drew at, and when it last changed (ms). */
+const canvasSize = { res: 0, since: 0 };
+
 /**
  * A sink for effects drawn on a 2D canvas (the Plaza's `on`): they draw in
  * call order, so a ring's pictures go straight onto its two layers, at the
- * canvas's size on screen. None where no picture can be painted (no page:
- * the unit tests' stand-in canvases), and the rings draw live there.
+ * canvas's size on screen. None while that size is still moving (a zoom
+ * easing: a picture for every size on the way would be painted once and
+ * thrown away), or where no picture can be painted (no page: the unit
+ * tests' stand-in canvases): the rings draw live then.
  */
 export function canvasRingSink(
   on: CanvasRenderingContext2D,
   under: Phaser.GameObjects.Graphics,
   front: Phaser.GameObjects.Graphics,
+  now: number,
 ): RingSink | undefined {
   if (!picturesOn || typeof document === "undefined") return undefined;
   const res = on.getTransform().a;
+  const size = ringRes(res);
+  if (size !== canvasSize.res) {
+    canvasSize.res = size;
+    canvasSize.since = now;
+  }
+  if (Math.abs(now - canvasSize.since) < RING_SETTLE_MS) return undefined;
   return {
-    px: (sc) => ringPx(sc * res),
-    ring(key, half, r, paint) {
-      let ring = CANVAS_PAINTED.get(key);
-      if (!ring) {
-        ring = paintRing(canvasRingSurface(), key, half, r, paint);
-        CANVAS_PAINTED.set(key, ring);
-      }
-      return ring;
-    },
+    res,
+    ring: (key, halfW, halfH, paint) =>
+      CANVAS_PAINTED.get(key, () =>
+        paintRing(canvasRingSurface(), key, halfW, halfH, res, paint),
+      ),
     place(ring, x, y, alpha) {
       const put = (layer: Phaser.GameObjects.Graphics, pic?: RingPicture) => {
         if (pic)

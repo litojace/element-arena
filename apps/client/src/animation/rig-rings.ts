@@ -1,41 +1,53 @@
 import type Phaser from "phaser";
 import { battleCurves } from "../battle-curves";
+import { addCanvasTexture } from "../canvas-texture";
+import { generateGraphicsTexture } from "../graphics-bake";
 import {
   paintRing,
-  ringPx,
   ringCanvas,
+  ringPicturesOn,
+  ringRes,
+  RingCache,
+  RING_SETTLE_MS,
   trackDrawn,
   type BakedRing,
   type RingPainter,
+  type RingPicture,
   type RingSink,
   type RingSurface,
 } from "../skins/ring-bake";
 
 /**
- * A fighter rig's Mythic back ring pictures (skins/ring-bake.ts) and the
- * layers over them. A rig draws its effects on two Graphics, behind the
- * fighter and over it; a ring placed as a picture must sit at its place in
- * that drawing, over what was drawn before it and under what comes after.
- * So each side has, in depth order: the rig's own layer (what comes before
- * the ring), the ring's picture, and a layer over it (`under` / `over`
- * here), which the frame moves on to once the ring is placed and keeps for
- * the rest of the frame. With no ring placed, the layers over are just the
- * end of the same drawing.
+ * A stage rig's ring pictures (skins/ring-bake.ts) and the layers over them.
+ * A rig draws its effects on two Graphics, behind the fighter and over it; a
+ * ring placed as a picture must lie over what the frame drew before it and
+ * under what it draws after. So each picture placed on a side opens a tier
+ * there: the picture, and a fresh Graphics over it, which the frame moves on
+ * to for what it draws next on that side. In depth order a side is: the
+ * rig's own layer, then each tier's picture and layer in the order they
+ * were placed. The frame's drawing order is kept by construction, however
+ * many pictures it places.
+ *
+ * Only for a rig drawn by Phaser's canvas renderer (the menus' stages): a
+ * fight's WebGL draws its rings live (ring-bake.ts says why).
  */
 
-/** Rings painted so far, by key, for every rig and scene. */
-const PAINTED = new Map<string, BakedRing>();
+/** Whether this scene is drawn on a 2D canvas (a stage), not by WebGL. */
+export function drawnOnCanvas(scene: Phaser.Scene) {
+  const renderer = scene.sys?.game?.renderer as object | undefined;
+  return !!renderer && !("gl" in renderer);
+}
 
 /**
- * Phaser's own Graphics, drawn by its canvas renderer onto a plain canvas
- * (Graphics.generateTexture): the Lobby's renderer, and the same shapes as
- * a fight's (its ellipses are Phaser's polygons, not a canvas's curves).
+ * Phaser's own Graphics, drawn by its canvas renderer onto a plain canvas:
+ * the stage's renderer, so the picture's shapes are the frame's.
  */
-export function phaserRingSurface(scene: Phaser.Scene): RingSurface {
+function phaserRingSurface(scene: Phaser.Scene): RingSurface {
   return {
     layers(width, height) {
       const make = () => {
-        const g = scene.make.graphics({}, false);
+        // As a rig's own layers are made (rig.ts).
+        const g = battleCurves(scene.make.graphics({}, false));
         return { g, ...trackDrawn(g) };
       };
       const under = make(),
@@ -46,7 +58,9 @@ export function phaserRingSurface(scene: Phaser.Scene): RingSurface {
           return null;
         }
         const canvas = ringCanvas(width, height);
-        l.g.generateTexture(canvas as unknown as string, width, height);
+        // (Through the helper: Phaser's shared bake camera keeps every
+        // Graphics and scene it was given otherwise, graphics-bake.ts.)
+        generateGraphicsTexture(l.g, canvas, width, height);
         l.g.destroy();
         return canvas;
       };
@@ -59,170 +73,169 @@ export function phaserRingSurface(scene: Phaser.Scene): RingSurface {
   };
 }
 
-/** The ring painted for `key` (painting it the first time). */
-export function rigRing(
+/** A stage keeps this many pictures (a look's rings, at a few sizes). */
+const SCENE_KEPT = 24;
+/** Each scene's pictures: its textures go with them. */
+const painted = new WeakMap<Phaser.Scene, RingCache>();
+function sceneRings(scene: Phaser.Scene) {
+  let cache = painted.get(scene);
+  if (!cache) {
+    cache = new RingCache(SCENE_KEPT, (ring) => {
+      for (const pic of [ring.under, ring.front])
+        if (pic && scene.textures.exists(pic.key))
+          scene.textures.remove(pic.key);
+    });
+    painted.set(scene, cache);
+  }
+  return cache;
+}
+
+/** The ring painted for `key` in this scene (painting it the first time). */
+function rigRing(
   scene: Phaser.Scene,
   key: string,
-  half: number,
+  halfW: number,
+  halfH: number,
   res: number,
   paint: RingPainter,
 ) {
-  let ring = PAINTED.get(key);
-  if (!ring) {
-    ring = paintRing(phaserRingSurface(scene), key, half, res, paint);
-    PAINTED.set(key, ring);
-  }
-  for (const pic of [ring.under, ring.front])
-    if (pic && !scene.textures.exists(pic.key))
-      scene.textures.addCanvas(pic.key, pic.canvas);
-  return ring;
+  return sceneRings(scene).get(key, () => {
+    const ring = paintRing(
+      phaserRingSurface(scene),
+      key,
+      halfW,
+      halfH,
+      res,
+      paint,
+    );
+    // (No read-back of their pixels, as Phaser's addCanvas does:
+    // canvas-texture.ts.)
+    for (const pic of [ring.under, ring.front])
+      if (pic) addCanvasTexture(scene.textures, pic.key, pic.canvas);
+    return ring;
+  });
 }
 
+type Side = "under" | "over";
+const SIDES = ["under", "over"] as const;
+/** The effect's two layers, which placing a picture moves on. */
+interface FxLayers {
+  g: Phaser.GameObjects.Graphics;
+  under: Phaser.GameObjects.Graphics;
+}
+/** A picture and the layer over it. */
+interface Tier {
+  picture: Phaser.GameObjects.Image;
+  layer: Phaser.GameObjects.Graphics;
+}
+/** Depth between one tier's picture and its layer, and the next tier's. */
+const TIER_STEP = 0.001;
+
 export class RigRings {
-  /** The layers over each side's ring picture. */
-  readonly under: Phaser.GameObjects.Graphics;
-  readonly over: Phaser.GameObjects.Graphics;
-  private pictures: {
-    under?: Phaser.GameObjects.Image;
-    over?: Phaser.GameObjects.Image;
-  } = {};
-  /** The depths of the rig's own layers behind and over the fighter. */
-  private depths = { under: 0, over: 0 };
+  /** Each side's tiers, reused frame after frame, and how many are in use. */
+  private tiers: Record<Side, Tier[]> = { under: [], over: [] };
+  private used: Record<Side, number> = { under: 0, over: 0 };
   private visible = true;
+  /** The size the stage last drew at, and when it last changed (ms). */
+  private size = { res: 0, since: 0 };
+  /**
+   * `under` and `over`: the depths of the rig's own layers behind and over
+   * the fighter, which the tiers lie just above.
+   */
   constructor(
     private scene: Phaser.Scene,
-    under: number,
-    over: number,
-  ) {
-    this.under = battleCurves(scene.add.graphics());
-    this.over = battleCurves(scene.add.graphics());
-    this.setDepths(under, over);
-  }
-  /** A new frame: no ring placed yet, the layers over it empty. */
+    private depths: Record<Side, number>,
+  ) {}
+  /** A new frame: no picture placed yet, every tier's layer empty. */
   begin() {
-    this.under.clear();
-    this.over.clear();
-    this.pictures.under?.setVisible(false);
-    this.pictures.over?.setVisible(false);
+    for (const side of SIDES) {
+      for (let i = 0; i < this.used[side]; i++) {
+        this.tiers[side][i].picture.setVisible(false);
+        this.tiers[side][i].layer.clear();
+      }
+      this.used[side] = 0;
+    }
   }
   /**
-   * The size rings are painted at, pinned by `warm` for a fight (pixels per
-   * unit of the fighter's drawing): the camera's zoom and the fighter's
-   * size move in a fight (an ultimate's punch, a knockout, a raid's
-   * framing, Giant), and a picture painted ahead scales with them rather
-   * than being painted again mid-fight. Unpinned, rings are painted at the
-   * size on screen (the Lobby, previews).
+   * The sink for one frame's effects, at the camera's zoom (pixels per
+   * world unit) and the frame's time `now` (ms): placing a ring shows its
+   * pictures and moves `fx` on to the layers over them. None while pictures
+   * are off, or while the size on screen is still moving (a picture for
+   * every size on the way would be painted once and thrown away): the
+   * rings draw live then.
    */
-  private pinnedPx?: number;
-  /** Paints still to come for the fight, by `warm`. */
-  private toPaint: (() => void)[] = [];
-  private warmedFor = "";
-  private sinkFor(
-    fx: {
-      g: Phaser.GameObjects.Graphics;
-      under: Phaser.GameObjects.Graphics;
-    },
-    zoom: number,
-  ): RingSink {
+  sink(fx: FxLayers, zoom: number, now: number): RingSink | undefined {
+    if (!ringPicturesOn()) return undefined;
+    const size = ringRes(zoom);
+    if (size !== this.size.res) this.size = { res: size, since: now };
+    if (Math.abs(now - this.size.since) < RING_SETTLE_MS) return undefined;
     return {
-      px: (sc) => this.pinnedPx ?? ringPx(sc * zoom),
-      ring: (key, half, r, paint) => rigRing(this.scene, key, half, r, paint),
+      res: zoom,
+      ring: (key, halfW, halfH, paint) =>
+        rigRing(this.scene, key, halfW, halfH, zoom, paint),
       place: (ring, x, y, alpha) => {
-        this.show("under", ring.under?.key, ring, x, y, alpha);
-        this.show("over", ring.front?.key, ring, x, y, alpha);
-        fx.under = this.under;
-        fx.g = this.over;
+        if (ring.under)
+          fx.under = this.show("under", ring.under, ring, x, y, alpha);
+        if (ring.front) fx.g = this.show("over", ring.front, ring, x, y, alpha);
       },
     };
   }
-  /**
-   * The sink for one frame's effects, at the camera's zoom: placing a ring
-   * shows its pictures and moves `fx` on to the layers over them.
-   */
-  sink(
-    fx: {
-      g: Phaser.GameObjects.Graphics;
-      under: Phaser.GameObjects.Graphics;
-    },
-    zoom: number,
-  ): RingSink {
-    return this.sinkFor(fx, zoom);
+  /** The layer over everything placed on a side this frame, if any was. */
+  top(side: Side) {
+    const n = this.used[side];
+    return n ? this.tiers[side][n - 1].layer : undefined;
   }
-  /**
-   * Paints ahead every picture this look's ring can take in a fight (the
-   * loading screen: nothing is painted mid-fight), `paints` from
-   * skin-fx.ts ringPaints at the fighter's scale and the camera's zoom,
-   * pinning their size. Works for at most `budgetMs` a call (0: only asks);
-   * true once all are painted.
-   */
-  warm(
-    look: string,
-    zoom: number,
-    sc: number,
-    paints: (sink: RingSink) => (() => void)[],
-    budgetMs: number,
-  ) {
-    if (look !== this.warmedFor) {
-      this.warmedFor = look;
-      this.pinnedPx = ringPx(sc * zoom);
-      const fx = { g: this.over, under: this.under };
-      this.toPaint = paints(this.sinkFor(fx, zoom));
-    }
-    const start = performance.now();
-    while (this.toPaint.length && performance.now() - start < budgetMs)
-      this.toPaint.shift()!();
-    return this.toPaint.length === 0;
-  }
+  /** Opens the side's next tier with this picture; returns its layer. */
   private show(
-    side: "under" | "over",
-    key: string | undefined,
+    side: Side,
+    pic: RingPicture,
     ring: BakedRing,
     x: number,
     y: number,
     alpha: number,
   ) {
-    if (!key) return;
-    let pic = this.pictures[side];
-    if (!pic) {
-      pic = this.pictures[side] = this.scene.add
-        .image(0, 0, key)
-        .setVisible(this.visible);
+    const i = this.used[side]++;
+    let tier = this.tiers[side][i];
+    if (!tier) {
+      tier = {
+        picture: this.scene.add.image(0, 0, pic.key),
+        layer: battleCurves(this.scene.add.graphics()),
+      };
+      this.tiers[side].push(tier);
       this.setDepths(this.depths.under, this.depths.over);
     }
-    const source = this.scene.textures.get(key).getSourceImage();
-    pic
-      .setTexture(key)
-      .setOrigin(ring.ox / source.width, ring.oy / source.height)
+    tier.picture
+      .setTexture(pic.key)
+      .setOrigin(ring.ox / pic.canvas.width, ring.oy / pic.canvas.height)
       .setScale(1 / ring.res)
       .setPosition(x, y)
       .setAlpha(alpha)
       .setVisible(this.visible);
+    tier.layer.setVisible(this.visible);
+    return tier.layer;
   }
-  /**
-   * Just over the rig's own layers, behind the fighter (`under`) and over it
-   * (`over`): each picture just above its layer, and the layer over it just
-   * above the picture.
-   */
+  /** Each side's tiers just over the rig's own layer there, in order. */
   setDepths(under: number, over: number) {
     this.depths = { under, over };
-    this.pictures.under?.setDepth(under + 0.001);
-    this.under.setDepth(under + 0.002);
-    this.pictures.over?.setDepth(over + 0.001);
-    this.over.setDepth(over + 0.002);
+    for (const side of SIDES)
+      this.tiers[side].forEach((tier, i) => {
+        tier.picture.setDepth(this.depths[side] + TIER_STEP * (2 * i + 1));
+        tier.layer.setDepth(this.depths[side] + TIER_STEP * (2 * i + 2));
+      });
   }
   setVisible(visible: boolean) {
     this.visible = visible;
-    this.under.setVisible(visible);
-    this.over.setVisible(visible);
-    if (!visible) {
-      this.pictures.under?.setVisible(false);
-      this.pictures.over?.setVisible(false);
-    }
+    for (const side of SIDES)
+      this.tiers[side].forEach((tier, i) => {
+        tier.layer.setVisible(visible);
+        tier.picture.setVisible(visible && i < this.used[side]);
+      });
   }
   destroy() {
-    this.under.destroy();
-    this.over.destroy();
-    this.pictures.under?.destroy();
-    this.pictures.over?.destroy();
+    for (const side of SIDES)
+      for (const tier of this.tiers[side]) {
+        tier.picture.destroy();
+        tier.layer.destroy();
+      }
   }
 }

@@ -4,15 +4,19 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /**
- * The Mythic back rings placed as painted pictures (skins/ring-bake.ts) look
- * the same as drawn live (owner, 15 Dec: the ring lagged, and its design
- * and effects must stay exactly as they are). A real FighterRig in each
- * line's Stage III (Goldmend's halo, the Void Knight's rune seal), seen
- * from the front, both sides and behind, at several turns of the ring, on
- * both of the game's renderers (the Lobby's canvas, a fight's WebGL): each
- * frame drawn live and with the pictures, and the two compared pixel by
- * pixel. Only edge smoothing may differ (a picture is placed between
- * pixels): no pixel may be far off, and few a little.
+ * A Mythical's still rings placed as painted pictures (skins/ring-bake.ts)
+ * look the same as drawn live (owner, 15 Dec: Mythic skins lagged, and
+ * their design and effects must stay exactly as they are). A real
+ * FighterRig in each line's Stage III (Goldmend's halo bands and gold ring
+ * on the ground, the Void Knight's rune circle), seen from the front, both
+ * sides and behind, at several turns of the ring, on the stages' renderer
+ * (Phaser's canvas) and on the Plaza's canvas: each frame drawn live and
+ * with the pictures, and the two compared pixel by pixel. Only edge
+ * smoothing may differ (a picture is placed between pixels): no pixel may
+ * be far off, and few a little. Each test also checks that the pictures
+ * were really placed, so it can't pass by drawing live twice.
+ *
+ * A fight (WebGL) places no picture: its rings draw live, as before.
  *
  * RING_SHOTS=<folder> saves each pair and their difference as a strip.
  */
@@ -20,8 +24,16 @@ const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const SHOTS = process.env.RING_SHOTS;
 
 const SKINS = [
-  { skin: "voltkit-goldmend", champion: "voltkit" },
-  { skin: "voltkit-stormcrown", champion: "voltkit" },
+  {
+    skin: "voltkit-goldmend",
+    champion: "voltkit",
+    pictures: ["goldmend-halo|", "ground-ring|"],
+  },
+  {
+    skin: "voltkit-stormcrown",
+    champion: "voltkit",
+    pictures: ["ground-ring|"],
+  },
 ] as const;
 /** Front, the left side, behind, the right side. */
 const VIEWS = [Math.PI / 2, Math.PI, -Math.PI / 2, 0];
@@ -123,6 +135,11 @@ async function setUp(
         });
       });
       win.__ring.loop.sleep();
+      // One frame at time 0: the size on screen has held since then, so the
+      // frames compared (a second on and more) place their pictures.
+      win.__bake.setRingPictures(true);
+      win.__now = 0;
+      win.__ring.step(0, 16);
     },
     {
       root: ROOT,
@@ -208,9 +225,17 @@ async function saveStrip(
   writeFileSync(join(SHOTS, `${name}.png`), Buffer.from(png, "base64"));
 }
 
-for (const renderer of ["canvas", "webgl"] as const)
-  for (const { skin, champion } of SKINS)
-    test(`${skin} III ring: pictures match the live drawing (${renderer})`, async ({
+/** The ring pictures this page's game holds, by their key's start. */
+const picturesHeld = (page: Page) =>
+  page.evaluate(() =>
+    ((window as any).__ring.textures.getTextureKeys() as string[]).filter((k) =>
+      /^(goldmend-halo|ground-ring)\|/.test(k),
+    ),
+  );
+
+for (const renderer of ["canvas"] as const)
+  for (const { skin, champion, pictures } of SKINS)
+    test(`${skin} III rings: pictures match the live drawing (${renderer})`, async ({
       page,
     }) => {
       test.setTimeout(180_000);
@@ -247,6 +272,13 @@ for (const renderer of ["canvas", "webgl"] as const)
             )
             .join("\n  "),
       );
+      // The pictures were really placed (not the same live frame twice).
+      const held = await picturesHeld(page);
+      for (const start of pictures)
+        expect(
+          held.some((k) => k.startsWith(start)),
+          `${skin}: a "${start}" picture was painted (held: ${held.length})`,
+        ).toBe(true);
       for (const f of found) {
         expect(
           f.far,
@@ -259,13 +291,27 @@ for (const renderer of ["canvas", "webgl"] as const)
       }
     });
 
+test("a fight's renderer (WebGL) places no ring picture: its rings draw live", async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  await page.route("**/ring-bake-page", (r) =>
+    r.fulfill({ contentType: "text/html", body: "<body></body>" }),
+  );
+  await page.goto("/ring-bake-page");
+  await page.evaluate("window.__name = (f) => f");
+  await setUp(page, "webgl", SKINS[0].skin, SKINS[0].champion);
+  for (const now of TIMES) await frame(page, now, true);
+  expect(await picturesHeld(page)).toEqual([]);
+});
+
 /**
  * The Plaza draws skin effects on 2D canvases (fx-canvas.ts) and places the
  * rings' pictures through its canvas sink: the same views and turns, drawn
  * live and with pictures on the Plaza's own surface.
  */
 for (const { skin, champion } of SKINS)
-  test(`${skin} III ring: pictures match the live drawing (Plaza canvas)`, async ({
+  test(`${skin} III rings: pictures match the live drawing (Plaza canvas)`, async ({
     page,
   }) => {
     await page.route("**/ring-bake-page", (r) =>
@@ -273,111 +319,122 @@ for (const { skin, champion } of SKINS)
     );
     await page.goto("/ring-bake-page");
     await page.evaluate("window.__name = (f) => f");
-    const found: { now: number; far: number; near: number; most: number }[] =
-      await page.evaluate(
-        async ({ root, skin, champion, views, times, w, h, zoom }) => {
-          const { drawSkinFx } = await import(
-            `/@fs${root}/apps/client/src/skins/skin-fx.ts`
-          );
-          const { wornArt } = await import(
-            `/@fs${root}/apps/client/src/skins/skin-art.ts`
-          );
-          const { canvasGraphics } = await import(
-            `/@fs${root}/apps/client/src/skins/fx-canvas.ts`
-          );
-          const bake = await import(
-            `/@fs${root}/apps/client/src/skins/ring-bake.ts`
-          );
-          const look = { skin, stage: 3 };
-          const art = wornArt(champion, look);
-          /** Every view's effects at `now`, behind then over, as pixels. */
-          const draw = (now: number, pictures: boolean) => {
-            bake.setRingPictures(pictures);
-            const out = document.createElement("canvas");
-            out.width = w;
-            out.height = h;
-            const o = out.getContext("2d")!;
-            o.fillStyle = "#232a3a";
-            o.fillRect(0, 0, w, h);
-            views.forEach((angle: number, i: number) => {
-              const layer = () => {
-                const c = document.createElement("canvas");
-                c.width = w;
-                c.height = h;
-                const g = c.getContext("2d")!;
-                g.setTransform(zoom, 0, 0, zoom, 0, 0);
-                return { c, g, fx: canvasGraphics(g) };
-              };
-              const back = layer(),
-                front = layer();
-              const x = (w / zoom) * ((i + 0.5) / views.length),
-                y = h / zoom - 22;
-              drawSkinFx(
-                {
-                  g: front.fx,
-                  under: back.fx,
-                  emit: () => {},
-                  chance: () => false,
-                  x,
-                  y,
-                  headX: x,
-                  headY: y - 58,
-                  sc: 0.5,
-                  now,
-                  dt: 1 / 60,
-                  angle,
-                  moving: false,
-                  dashing: false,
-                  hurt: false,
-                  defeated: false,
-                  greeting: false,
-                  celebrating: false,
-                  knockedOut: false,
-                  ultimate: false,
-                  ambient: false,
-                  rings: bake.canvasRingSink(back.g, back.fx, front.fx),
-                },
-                art,
-                3,
-              );
-              o.drawImage(back.c, 0, 0);
-              o.drawImage(front.c, 0, 0);
-            });
-            return o.getImageData(0, 0, w, h).data;
-          };
-          const found = [];
-          for (const now of times) {
-            const a = draw(now, false),
-              b = draw(now, true);
-            let far = 0,
-              near = 0,
-              most = 0;
-            for (let i = 0; i < a.length; i += 4) {
-              const d = Math.max(
-                Math.abs(a[i] - b[i]),
-                Math.abs(a[i + 1] - b[i + 1]),
-                Math.abs(a[i + 2] - b[i + 2]),
-              );
-              most = Math.max(most, d);
-              if (d > 96) far++;
-              else if (d > 24) near++;
-            }
-            found.push({ now, far, near, most });
+    const { found, placed } = await page.evaluate(
+      async ({ root, skin, champion, views, times, w, h, zoom }) => {
+        const { drawSkinFx } = await import(
+          `/@fs${root}/apps/client/src/skins/skin-fx.ts`
+        );
+        const { wornArt } = await import(
+          `/@fs${root}/apps/client/src/skins/skin-art.ts`
+        );
+        const { canvasGraphics } = await import(
+          `/@fs${root}/apps/client/src/skins/fx-canvas.ts`
+        );
+        const bake = await import(
+          `/@fs${root}/apps/client/src/skins/ring-bake.ts`
+        );
+        const look = { skin, stage: 3 };
+        const art = wornArt(champion, look);
+        /** Frames in which a view got a sink to place pictures through. */
+        let placed = 0;
+        /** Every view's effects at `now`, behind then over, as pixels. */
+        const draw = (now: number, pictures: boolean) => {
+          bake.setRingPictures(pictures);
+          const out = document.createElement("canvas");
+          out.width = w;
+          out.height = h;
+          const o = out.getContext("2d")!;
+          o.fillStyle = "#232a3a";
+          o.fillRect(0, 0, w, h);
+          views.forEach((angle: number, i: number) => {
+            const layer = () => {
+              const c = document.createElement("canvas");
+              c.width = w;
+              c.height = h;
+              const g = c.getContext("2d")!;
+              g.setTransform(zoom, 0, 0, zoom, 0, 0);
+              return { c, g, fx: canvasGraphics(g) };
+            };
+            const back = layer(),
+              front = layer();
+            const x = (w / zoom) * ((i + 0.5) / views.length),
+              y = h / zoom - 22;
+            const rings = bake.canvasRingSink(back.g, back.fx, front.fx, now);
+            if (rings) placed++;
+            drawSkinFx(
+              {
+                g: front.fx,
+                under: back.fx,
+                emit: () => {},
+                chance: () => false,
+                x,
+                y,
+                headX: x,
+                headY: y - 58,
+                sc: 0.5,
+                now,
+                dt: 1 / 60,
+                angle,
+                moving: false,
+                dashing: false,
+                hurt: false,
+                defeated: false,
+                greeting: false,
+                celebrating: false,
+                knockedOut: false,
+                ultimate: false,
+                ambient: false,
+                rings,
+              },
+              art,
+              3,
+            );
+            o.drawImage(back.c, 0, 0);
+            o.drawImage(front.c, 0, 0);
+          });
+          return o.getImageData(0, 0, w, h).data;
+        };
+        // One frame at time 0: the size on screen has held since then.
+        draw(0, true);
+        placed = 0;
+        const found: {
+          now: number;
+          far: number;
+          near: number;
+          most: number;
+        }[] = [];
+        for (const now of times) {
+          const a = draw(now, false),
+            b = draw(now, true);
+          let far = 0,
+            near = 0,
+            most = 0;
+          for (let i = 0; i < a.length; i += 4) {
+            const d = Math.max(
+              Math.abs(a[i] - b[i]),
+              Math.abs(a[i + 1] - b[i + 1]),
+              Math.abs(a[i + 2] - b[i + 2]),
+            );
+            most = Math.max(most, d);
+            if (d > 96) far++;
+            else if (d > 24) near++;
           }
-          bake.setRingPictures(true);
-          return found;
-        },
-        {
-          root: ROOT,
-          skin,
-          champion,
-          views: VIEWS,
-          times: TIMES,
-          w: W,
-          h: H,
-          zoom: ZOOM,
-        },
-      );
+          found.push({ now, far, near, most });
+        }
+        bake.setRingPictures(true);
+        return { found, placed };
+      },
+      {
+        root: ROOT,
+        skin,
+        champion,
+        views: VIEWS,
+        times: TIMES,
+        w: W,
+        h: H,
+        zoom: ZOOM,
+      },
+    );
     console.log(
       `${skin} Plaza canvas\n  ` +
         found
@@ -385,6 +442,10 @@ for (const { skin, champion } of SKINS)
             (f) => `${f.now} ms: far ${f.far}, near ${f.near}, most ${f.most}`,
           )
           .join("\n  "),
+    );
+    // Every view of every frame drawn with pictures had its sink.
+    expect(placed, `${skin}: views drawn through the sink`).toBe(
+      VIEWS.length * TIMES.length,
     );
     for (const f of found) {
       expect(
