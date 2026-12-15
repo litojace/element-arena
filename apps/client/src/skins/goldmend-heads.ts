@@ -572,14 +572,36 @@ const blossomCrown: HeadDesign = (ctx) => {
   };
 };
 
-/** A mark on a halo: a small crescent moon (Astrabun). */
-const moonMark = (k: HeadCtx["k"]) => (x: number, y: number) =>
-  k.path(
-    `M${x + 1} ${y - 4}A4 4 0 1 0 ${x + 1} ${y + 4}A3 3 0 1 1 ${x + 1} ${y - 4}Z`,
-    GLAZE.gilt,
-    k.ink,
-    0.6,
-  );
+/**
+ * Astrabun's own forehead moon, lit (owner, 15 Dec: "bỏ vòng hào quang nhỏ
+ * trên đầu astrabun đi, cho cái hình mặt trăng trên trán phát sáng"): no
+ * halo over its ears; the crescent itself glows: its white-hot core over
+ * it, its psychic light round it as a glowing piece (the rig's lume
+ * layer), brightest from Stage III. Its own head-top art is kept as drawn.
+ */
+const moonGlow: HeadDesign = ({ k, own, light, hot, stage }) => {
+  const moon = /<path\b[^>]*fill="url\(#[^"]*-moon\)"[^>]*\/>/.exec(own)?.[0];
+  if (!moon) return { flame: own };
+  const lit = (fill: string, opacity: number) =>
+    moon
+      .replace(/fill="url\(#[^"]*\)"/, `fill="${fill}" opacity="${opacity}"`)
+      .replace(/\sstroke="[^"]*"/, "");
+  const glow =
+    `<g data-gm-piece="moon-glow">` +
+    // A wide stroke in the light, so the glow spreads round a thin crescent.
+    k.lume(
+      "pulse",
+      lit(light, 1).replace(
+        "/>",
+        ` stroke="${light}" stroke-width="${stage >= 3 ? 4 : 3}" stroke-linejoin="round"/>`,
+      ),
+      3,
+      light,
+    ) +
+    lit(hot, stage >= 3 ? 1 : 0.9) +
+    `</g>`;
+  return { flame: own.replace(moon, moon + glow) };
+};
 /** A mark on a halo: a gold eye-spot (Lumoth). */
 const eyeMark = (k: HeadCtx["k"]) => (x: number, y: number) =>
   k.circle(x, y, 2.6, GLAZE.gilt, GLAZE.giltDark, 0.6) +
@@ -630,16 +652,8 @@ const iceMark = (k: HeadCtx["k"], light: string) => (x: number, y: number) =>
     k.ink,
     0.7,
   ) + k.line(`M${x} ${y - 4}L${x} ${y}`, light, 1);
-/** Mystowl's halo sits between its horn tufts, as Astrabun's between its ears. */
+/** Mystowl's halo sits between its horn tufts. */
 const MYSTOWL_HALO = 13;
-
-/**
- * Astrabun's halo sits between its tall ears: a ring as wide as the head
- * crossed both ears and read as pasted on (lead's review, 14 Dec).
- */
-const ASTRABUN_HALO = 9.5;
-/** Raised where its ears open wider, so its ends clear both ears. */
-const ASTRABUN_LIFT = 18;
 
 const HEADS: Record<CharacterId, HeadDesign> = {
   voltkit: boltCirclet,
@@ -656,11 +670,8 @@ const HEADS: Record<CharacterId, HeadDesign> = {
   glacelle: frostCrown,
   halcyra: featherCirclet,
   sunbara: gildedYuzu,
-  // Its moon mark is anatomy: kept, with a halo of crescents.
-  astrabun: (h) => ({
-    flame: own(h),
-    ...halo(h, moonMark(h.k), ASTRABUN_HALO, ASTRABUN_LIFT),
-  }),
+  // Its moon mark is anatomy: kept, and lit in place of a halo.
+  astrabun: moonGlow,
   // Its pebble is anatomy: kept, with a halo of gold pebbles.
   wombolder: (h) => ({ flame: own(h), ...halo(h, pebbleMark(h.k)) }),
   shadopus: (h) => halo(h, inkMark(h.k)),
