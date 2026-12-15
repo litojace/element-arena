@@ -54,7 +54,6 @@ import { hexToNumber, wornArt } from "../skins/skin-art";
 import { drawColorsFx } from "../skins/colors-fx";
 import { headMiddle } from "../skins/head-fit";
 import { RIG_TIER } from "./rig-depth";
-import { drewOn } from "./layer-drawn";
 import {
   drawAnyParticle,
   stepParticle,
@@ -341,14 +340,6 @@ export class FighterRig {
   /** The layer just under the fighter, cleared like `front`. */
   get behind() {
     return this.under;
-  }
-  /**
-   * Whether the last render drew anything on the layer behind the fighter
-   * (a halo's far side, a ring on the ground, a rock pile, particles): what
-   * a stage must keep off the Lobby's pet (pets/lobby-pet-cutout.ts).
-   */
-  get drewBehind() {
-    return drewOn(this.under);
   }
   /** Sort the fighter (with its effects and ground layer) among other objects. */
   setDepth(depth: number) {
