@@ -436,7 +436,7 @@ space cho tướng"), so a glance says which pet comes into the match.
   floor, under the fighter. Before, the pet's canvas lay under the
   fighter's and the stage cut the pet's shape out of what it drew behind
   the fighter, every frame ([network-performance.md](network-performance.md),
-  section 30).
+  section 29).
 - **Moving** (`pets/lobby-pet.ts`): in one spot, never wandering (owner,
   5 Dec: "đừng cho nó chạy lung tung, chỉ cần đứng 1 chỗ lâu lâu làm mấy
   hành động"). Part by part as in the Plaza: it faces straight ahead, as

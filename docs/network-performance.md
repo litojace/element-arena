@@ -1866,85 +1866,61 @@ an ordinary frame and in one forced to 1.3 s; each fails with its rule
 taken out). The lamp post test there also leaves out a walk
 with a frame over a second now, as the first test always did.
 
-### 30. The Lobby pet's cut-out erases only what it must (15 Dec 2026)
+### 29. The Lobby pet stands over its fighter's canvas: no cut-out (15 Dec 2026)
 
-A pet draws above its fighter's halo everywhere (owner, 15 Dec). In the
-Lobby the pet's canvas lies under the fighter's, so the stage cuts the
-pet's shape out of what it draws behind the fighter
-(`pets/lobby-pet-cutout.ts`). The first cut-out drew the pet's whole canvas
-five times a frame with ERASE (the pet and four copies a little off it, to
-grow its shape). That canvas is a fifth of the stage (336 by 336 of the
-stage's 650 by 825 pixels at 844×390), so the five draws were more pixels
-than the stage has, every frame, for every look with a pet beside it: about
-a quarter of a Lobby frame, whether or not anything lay behind the fighter.
+A pet draws above its fighter's halo everywhere (owner, 15 Dec: "vòng nằm
+sau pet"). In the Lobby the pet's canvas used to lie under the fighter's
+(the pet stood a step behind, under the fighter's edge), so the stage cut
+the pet's shape out of what it drew behind the fighter
+(`pets/lobby-pet-cutout.ts`, #1339): the pet's whole canvas drawn five
+times a frame with ERASE (the pet and four copies a little off it, to grow
+its shape). That canvas is a fifth of the stage (336 by 336 of the stage's
+650 by 825 pixels at 844×390), so the five draws were more pixels than the
+stage has, every frame, for every look with a pet beside it, whether or not
+anything lay behind the fighter.
 
-**What a frame does now:**
+**Now there is nothing to cut.** The owner chose the pet level with its
+fighter (15 Dec: "Pet ngang hàng"): it stands on the fighter's ground line,
+clear of the body, and its canvas lies over the fighter's
+(`themes/poster/lobby-pet.css`; [pets.md](pets.md), "In the Lobby"). The
+page puts the pet over everything the fighter's canvas draws, so the stage
+does no work for it: the cut-out, its place reading and its calls are gone
+from `shop-preview.ts` and `lobby-screen.ts`. A friend's pet by their seat
+sorts against that friend's canvas the same way.
 
-- **One draw.** The pet's frame and its four copies are painted on a small
-  canvas of the pet's own size, and that grown shape is laid on the stage
-  with one ERASE draw. The copies lie on whole pixels of the pet's canvas
-  (the shape grows by 6 stage pixels to the nearest of them): a copy
-  between pixels is smoothed pixel by pixel, which was most of the painting
-  on a phone at 3×.
-- **Only in a frame that has something behind the fighter.** The stage
-  asks its own layers whether the frame drew anything there
-  (`animation/layer-drawn.ts`): an aura, a contact shadow, or anything on
-  the rig's own layer behind (a halo's far side, a ring on the ground,
-  particles, a rock pile). If nothing did, no cut-out is laid. A fighter in
-  its own look has nothing behind it in the Lobby (its shadow there is the
-  page's), so it erases nothing at all.
-- **In the right place.** The pet's place was read when the stage was given
-  its canvas, while the Lobby's fighter still floated (`lobby-idle`, until
-  its live rig shows): the cut-out then lay up to 1.6% of the fighter's
-  height off the pet until a resize. The stage asks for it again once it
-  shows, read at the next frame so it forces no layout.
-
-**Measured** (the ring branch at 4bd9e60 with this cut-out brought in, and
-the first cut-out kept beside it to switch between; Voltkit with a Mythical
-pet, 844×390, the den hidden; variants interleaved in one page; headless
+**Measured** (main at 000e5fd with the five draws, against this change;
+Voltkit with a Mythical pet, 844×390, the den hidden; two checkouts, so two
+pages, measured in turn three times, the middle value of each; headless
 Chromium, not a phone):
 
-| A Lobby frame's raster work     | Five draws (before) | One draw, when needed | No cut-out |
-| ------------------------------- | ------------------- | --------------------- | ---------- |
-| Goldmend III, software, 1×      | 11.4 ms             | **8.4 ms**            | 7.6 ms     |
-| Void Knight III, software, 1×   | 10.9 ms             | **7.9 ms**            | 7.4 ms     |
-| Its own look, software, 1×      | 8.9 ms              | **5.9 ms**            | 6.1 ms     |
-| Goldmend III, software, 3×      | 20.9 ms             | **16.4 ms**           | 14.1 ms    |
-| Void Knight III, software, 3×   | 21.3 ms             | **16.7 ms**           | 16.4 ms    |
-| Its own look, software, 3×      | 17.2 ms             | **10.6 ms**           | 10.4 ms    |
-| Goldmend III, GPU path\*, 1×    | 120                 | **110**               | 92         |
-| Void Knight III, GPU path\*, 1× | 131                 | **100**               | 100        |
-| Its own look, GPU path\*, 1×    | 51                  | **41**                | 35         |
+| A Lobby frame's raster work     | Main (five erase draws) | This change (no cut-out) |
+| ------------------------------- | ----------------------- | ------------------------ |
+| Goldmend III, software, 1×      | 18.3 ms                 | **17.3 ms**              |
+| Void Knight III, software, 1×   | 17.1 ms                 | **13.4 ms**              |
+| Its own look, software, 1×      | 10.5 ms                 | **8.1 ms**               |
+| Goldmend III, software, 3×      | 36.9 ms                 | **29.1 ms**              |
+| Void Knight III, software, 3×   | 33.9 ms                 | **26.4 ms**              |
+| Its own look, software, 3×      | 18.8 ms                 | **13.2 ms**              |
+| Goldmend III, GPU path\*, 1×    | 579                     | 586                      |
+| Void Knight III, GPU path\*, 1× | 376                     | 402                      |
+| Its own look, GPU path\*, 1×    | 164                     | 131                      |
 
-\*The GPU process's CPU a frame on a software Vulkan device: ratios only,
-and these rows move by about 6 from run to run. For a fighter in its own
-look the last two columns draw the same frame (no cut-out is laid): their
-difference is the measure's noise.
+Software: the page's own CPU time a frame. \*The GPU process's CPU a frame
+on a software Vulkan device: ratios only. Its three runs spread too wide
+to tell the two apart for the Mythics (Goldmend III: 560 to 705 on main,
+557 to 611 with this change; Void Knight III: 371 to 383 and 363 to 406).
+On main the rig's parts were still drawn as SVG images when this was
+measured, and they are most of every number here.
 
-**The same cut.** `tests/visual/lobby-pet-cutout.spec.ts` draws one frame
-of the stage twice, with and without its cut-out, and erases the second
-with five copies of the pet's canvas, as the cut-out used to. Over a
-Goldmend III's idle, victory and ultimate, with the pet where it stands and
-moved into the halo, at 844×390 (1× and 3×) and 1280×720:
-
-- Against five copies at the cut-out's own reach: no pixel differs by more
-  than 96 of 255 (the largest 51), and at most 32 pixels of a frame by more
-  than 24.
-- Against five copies exactly 6 stage pixels apart, as it was: the reach
-  moved by 0.4 of a stage pixel at 844×390 and by none at 1280×720, so a
-  line of the shape's edge differs: at most 25 pixels of a frame by more
-  than 96 (at 3×; none at 1×) and 803 by more than 24, where the cut-out
-  erases up to 27,200.
-- On the page, over the Lobby's wall, that line hardly shows: in one held
-  frame of the real Lobby at 844×390 and 3×, 4 pixels differ by more than
-  24 with the pet where it stands and 7 with it moved into the halo (the
-  largest 40), of 1,379,430. The sheet: `docs/perf/lobby-pet-cutout/`.
-
-Tests: `tests/visual/lobby-pet-cutout.spec.ts` (the comparison; no cut-out
-for a fighter in its own look), `tests/unit/lobby-pet-cutout.test.ts` (one
-draw, or none; the pet's place read again),
-`tests/visual/lobby-pet-layer.spec.ts` (no halo or glow over the pet,
-through the Lobby's moves).
+Tests: `tests/visual/lobby-pet-layer.spec.ts` holds the page's clock and
+compares a screenshot of the pet's box with the pet's own canvas
+(`tests/visual/canvas-on-top.ts`): every solid pixel of the pet shows as
+the pet drew it, beside each champion's Goldmend at Stage III through the
+Lobby's moves, and for friends' pets on both sides of you. With the pet put
+back under the canvas and moved into the halo, a third of its pixels read
+as covered (571 of 1,698). `tests/visual/lobby-pet.spec.ts` checks its
+place (the fighter's ground line, clear of the body, in front of the
+canvas).
 
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 
