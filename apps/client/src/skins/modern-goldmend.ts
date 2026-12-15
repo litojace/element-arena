@@ -4,6 +4,7 @@ import type { CreaturePart } from "../creature-design";
 import { GOLDMEND_LOOK, ELEMENT_LIGHT, GLAZE } from "./goldmend-look";
 import { r1, stageKit } from "./goldmend-kit";
 import { goldmendHeld } from "./goldmend-held";
+import { goldmendMotifSvg } from "./goldmend-motifs";
 import {
   DESIGNS,
   backUnder,
@@ -134,7 +135,10 @@ export function goldmendStageSvg(
   if (!look) return [];
   const out: [CreaturePart, string][] = [];
   const k = stageKit(id, dir, head, out);
-  const { light } = ELEMENT_LIGHT[look.element];
-  if (stage >= 3) k.put("body", stageGold(k, light));
+  const el = ELEMENT_LIGHT[look.element];
+  // Ornament on the cuirass (proposal: goldmend-motifs.ts), under the stage gold.
+  const motif = goldmendMotifSvg(id, dir, stage, k, el);
+  if (motif) k.put("body", motif);
+  if (stage >= 3) k.put("body", stageGold(k, el.light));
   return out;
 }

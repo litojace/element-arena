@@ -24,6 +24,9 @@ const SKINS = (process.env.SKINS ?? "voltkit-goldmend").split(",");
 const STAGES = (process.env.STAGES ?? "1,2,3").split(",").map(Number);
 const SECONDS = Number(process.env.SECONDS) || 2;
 const ZOOM = Number(process.env.ZOOM) || 2;
+/** The canvas grows with ZOOM, so all three views stay in it. */
+const WIDTH = Math.round(500 * Math.max(2, ZOOM)),
+  HEIGHT = Math.round(210 * Math.max(2, ZOOM));
 const OUT = resolve(process.env.OUT ?? "mythic-views");
 const FPS = 30;
 const FFMPEG = process.env.FFMPEG ?? "ffmpeg";
@@ -37,7 +40,7 @@ const VIEWS = [
 test("mythic rig views", async ({ browser }) => {
   test.setTimeout(60_000 + SKINS.length * STAGES.length * 90_000);
   const context = await browser.newContext({
-    viewport: { width: 1000, height: 420 },
+    viewport: { width: WIDTH, height: HEIGHT },
     deviceScaleFactor: 1,
   });
   const page = await context.newPage();
@@ -84,13 +87,19 @@ test("mythic rig views", async ({ browser }) => {
       lift,
     });
   }
+  // MOTIF=filigree|painted|cloisonne draws a Goldmend ornament direction (proposal).
+  if (process.env.MOTIF)
+    await page.addInitScript(
+      (m) => ((window as any).__motif = m),
+      process.env.MOTIF,
+    );
   await page.goto("/");
   mkdirSync(OUT, { recursive: true });
   for (const skin of SKINS) {
     const champion = skin.split("-")[0];
     for (const stage of STAGES) {
       await page.evaluate(
-        async ({ root, skin, champion, stage, views, zoom }) => {
+        async ({ root, skin, champion, stage, views, zoom, width, height }) => {
           const w = window as any;
           w.__fxAuto();
           w.__views?.destroy(true);
@@ -127,6 +136,13 @@ test("mythic rig views", async ({ browser }) => {
             (
               await import(`/@fs${root}/apps/client/src/skins/goldmend-fx.ts`)
             ).setHaloFit(halo);
+          const motif = (window as any).__motif;
+          if (motif)
+            (
+              await import(
+                `/@fs${root}/apps/client/src/skins/goldmend-motifs.ts`
+              )
+            ).setGoldmendMotif(motif);
           const assets = rigAssets(champion, look, [
             "down",
             "left",
@@ -171,8 +187,8 @@ test("mythic rig views", async ({ browser }) => {
             w.__views = new Phaser.Game({
               type: Phaser.CANVAS,
               parent: host,
-              width: 1000,
-              height: 420,
+              width,
+              height,
               transparent: true,
               scene: Views,
               banner: false,
@@ -186,6 +202,8 @@ test("mythic rig views", async ({ browser }) => {
           stage,
           views: VIEWS,
           zoom: ZOOM,
+          width: WIDTH,
+          height: HEIGHT,
         },
       );
       await page.waitForTimeout(1500);
