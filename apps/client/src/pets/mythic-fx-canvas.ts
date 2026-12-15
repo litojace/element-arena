@@ -6,7 +6,7 @@
  * under its ornament's bone (the caller sets that matrix). Small paths, no
  * pictures: nothing is made a frame.
  */
-import { CURTAIN_RAYS, type MythicSprite } from "./mythic-fx";
+import { CURTAIN_RAYS, SIGIL_ASPECT, type MythicSprite } from "./mythic-fx";
 import { curtainEdge } from "./mythic-curtain";
 import { hex } from "./pet-colour";
 
@@ -70,6 +70,70 @@ function rayGradient(
     rayGradients.set(key, grad);
   }
   return grad;
+}
+
+/** Gems round a sigil's band, every other one a dot. */
+const SIGIL_GEMS = 12;
+/**
+ * The Mythical aura's circle on the ground, a magic circle in its glow
+ * (mythic-fx.ts mythicAura): an outer ring with a soft halo, an inner ring,
+ * an eight-pointed star woven between them, and a band of gems and dots
+ * turning slowly, brighter on its near half. Seen at its sx and sy: flat
+ * on the ground (SIGIL_ASPECT), or standing behind a flier.
+ */
+function sigil(g: CanvasRenderingContext2D, s: MythicSprite) {
+  const R = s.r,
+    kx = s.sx ?? 1,
+    k = s.sy ?? SIGIL_ASPECT;
+  const at = (ang: number, r: number): [number, number] => [
+    s.x + Math.cos(ang) * r * kx,
+    s.y + Math.sin(ang) * r * k,
+  ];
+  g.strokeStyle = s.color;
+  g.fillStyle = s.color;
+  // Its rings.
+  g.beginPath();
+  g.ellipse(s.x, s.y, R * kx, R * k, 0, 0, Math.PI * 2);
+  g.globalAlpha = s.alpha * 0.25;
+  g.lineWidth = 3.2;
+  g.stroke();
+  g.globalAlpha = s.alpha;
+  g.lineWidth = 1.2;
+  g.stroke();
+  g.beginPath();
+  g.ellipse(s.x, s.y, R * 0.72 * kx, R * 0.72 * k, 0, 0, Math.PI * 2);
+  g.globalAlpha = s.alpha * 0.7;
+  g.lineWidth = 0.6;
+  g.stroke();
+  // An eight-pointed star woven inside ({8/3}), turning the other way.
+  g.beginPath();
+  for (let i = 0; i <= 8; i++) {
+    const [x, y] = at(-s.a * 0.6 + ((i * 3) % 8) * (Math.PI / 4), R * 0.7);
+    if (i) g.lineTo(x, y);
+    else g.moveTo(x, y);
+  }
+  g.globalAlpha = s.alpha * 0.4;
+  g.lineWidth = 0.5;
+  g.stroke();
+  // Its band of gems and dots between the rings.
+  for (let i = 0; i < SIGIL_GEMS; i++) {
+    const ang = s.a + (i * Math.PI * 2) / SIGIL_GEMS;
+    const [x, y] = at(ang, R * 0.86);
+    const near = 0.55 + 0.45 * Math.max(0, Math.sin(ang));
+    g.globalAlpha = s.alpha * near;
+    g.beginPath();
+    if (i % 2) g.arc(x, y, 0.45, 0, Math.PI * 2);
+    else {
+      const w = 1.5 * Math.max(0.5, kx),
+        h = 1.5 * Math.max(0.55, Math.min(1, k * 2.6));
+      g.moveTo(x, y - h);
+      g.lineTo(x + w, y);
+      g.lineTo(x, y + h);
+      g.lineTo(x - w, y);
+      g.closePath();
+    }
+    g.fill();
+  }
 }
 
 function sprite(g: CanvasRenderingContext2D, s: MythicSprite, t: number) {
@@ -191,24 +255,34 @@ function sprite(g: CanvasRenderingContext2D, s: MythicSprite, t: number) {
       }
       break;
     }
-    case "ring": {
-      // A ring of water or light: an outline (`a` its height to its width).
-      g.strokeStyle = s.color;
-      g.lineWidth = 1.2;
-      g.beginPath();
-      g.ellipse(s.x, s.y, s.r, s.r * s.a, 0, 0, Math.PI * 2);
-      g.stroke();
+    case "sigil":
+      sigil(g, s);
       break;
-    }
+    case "ring":
     case "arc": {
+      // A ring of water or light (`a` its height to its width; an arc its
+      // near half): a soft halo under a bright line, light, not a wire.
       g.strokeStyle = s.color;
-      g.lineWidth = 1.2;
       g.beginPath();
-      g.ellipse(s.x, s.y, s.r, s.r * s.a, 0, 0, Math.PI);
+      g.ellipse(
+        s.x,
+        s.y,
+        s.r,
+        s.r * s.a,
+        0,
+        0,
+        s.kind === "arc" ? Math.PI : Math.PI * 2,
+      );
+      g.globalAlpha = s.alpha * 0.28;
+      g.lineWidth = 3.6;
+      g.stroke();
+      g.globalAlpha = s.alpha;
+      g.lineWidth = 1.1;
       g.stroke();
       break;
     }
     case "planet": {
+      // A small world: its colour, an ink rim and a lit cap up-left.
       g.fillStyle = s.color;
       g.strokeStyle = INK;
       g.lineWidth = 0.7;
@@ -216,6 +290,11 @@ function sprite(g: CanvasRenderingContext2D, s: MythicSprite, t: number) {
       g.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       g.fill();
       g.stroke();
+      g.fillStyle = "#ffffff";
+      g.globalAlpha = s.alpha * 0.7;
+      g.beginPath();
+      g.arc(s.x - s.r * 0.35, s.y - s.r * 0.35, s.r * 0.35, 0, Math.PI * 2);
+      g.fill();
       break;
     }
   }

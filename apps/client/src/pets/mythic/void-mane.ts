@@ -114,16 +114,33 @@ export const VOID_MOON: Record<PetView, Pt> = {
   back: [21, 9],
 };
 
+/**
+ * Its moon: a crescent lit from its outer rim, shaded toward its inner
+ * edge, with three craters in its thick part, a lit rim and two stars
+ * beside it (owner, 15 Dec: drawn rich, not simple). The crescent is the
+ * circle of radius 8 round (cx + 2, cy) less one of radius 11 (its light
+ * runs on that rim: mythic-fx.ts "moonlight").
+ */
 function moon(p: FormPaint, [cx, cy]: Pt) {
   const { c, id } = p;
   const m = c.trim;
+  const crescent = `M${cx + 2} ${cy - 8} A 8 8 0 1 0 ${cx + 2} ${cy + 8} A 11 11 0 0 1 ${cx + 2} ${cy - 8} Z`;
+  const crater = (x: number, y: number, r: number) =>
+    `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="${dark(m, 0.22)}" opacity=".55"/>` +
+    `<path d="M${f(x - r * 0.8)} ${f(y + r * 0.4)} A ${r} ${r} 0 0 0 ${f(x + r * 0.7)} ${f(y + r * 0.6)}" fill="none" stroke="${light(m, 0.55)}" stroke-width=".45" opacity=".8"/>`;
   return (
-    `<defs><radialGradient id="${id("moonGlow")}"><stop offset="0" stop-color="${m}" stop-opacity=".55"/><stop offset="1" stop-color="${m}" stop-opacity="0"/></radialGradient></defs>` +
+    `<defs><radialGradient id="${id("moonGlow")}"><stop offset="0" stop-color="${m}" stop-opacity=".55"/><stop offset="1" stop-color="${m}" stop-opacity="0"/></radialGradient>` +
+    `<radialGradient id="${id("moonFace")}" gradientUnits="userSpaceOnUse" cx="${cx - 4}" cy="${cy - 3}" r="11"><stop offset="0" stop-color="${light(m, 0.45)}"/><stop offset=".6" stop-color="${light(m, 0.15)}"/><stop offset="1" stop-color="${dark(m, 0.15)}"/></radialGradient></defs>` +
     `<circle cx="${cx}" cy="${cy}" r="12" fill="url(#${id("moonGlow")})"/>` +
-    `<path d="M${cx + 2} ${cy - 8} A 8 8 0 1 0 ${cx + 2} ${cy + 8} A 11 11 0 0 1 ${cx + 2} ${cy - 8} Z" fill="${light(m, 0.2)}" stroke="${dark(m, 0.45)}" stroke-width="1.4" stroke-linejoin="round"/>` +
-    `<path d="M${cx - 4.5} ${cy - 3.5} Q ${cx - 6} ${cy + 1} ${cx - 3.2} ${cy + 4.6}" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".6"/>` +
+    `<path d="${crescent}" fill="url(#${id("moonFace")})" stroke="${dark(m, 0.45)}" stroke-width="1.4" stroke-linejoin="round"/>` +
+    crater(cx - 3.6, cy - 2.4, 1.3) +
+    crater(cx - 2.6, cy + 3.6, 0.95) +
+    crater(cx - 5.4, cy + 1.2, 0.6) +
+    // Its lit outer rim.
+    `<path d="M${f(cx - 1.2)} ${f(cy - 7)} A 7.4 7.4 0 0 0 ${f(cx - 1.6)} ${f(cy + 6.6)}" fill="none" stroke="#fff" stroke-width=".9" stroke-linecap="round" opacity=".6" transform="translate(-1.5 0)"/>` +
     star4(cx + 9, cy - 5, 1.8, "#fff") +
-    star4(cx + 7, cy + 8, 1.2, light(m, 0.5))
+    star4(cx + 7, cy + 8, 1.2, light(m, 0.5)) +
+    `<circle cx="${cx + 11.5}" cy="${cy + 2}" r=".5" fill="#fff" opacity=".8"/>`
   );
 }
 
