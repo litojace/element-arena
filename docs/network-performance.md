@@ -1989,13 +1989,22 @@ the Plaza. Tried and left out, with the numbers:
   be its own picture: it draws live (a fight's turns; the stages and the
   Plaza only show the four views).
 
-**Order.** A rig draws its effects on two layers, behind the fighter and
-over it. Each picture placed on a side opens a tier there: the picture,
-then a fresh layer for what the frame draws next on that side. So the
-frame's drawing order is kept by construction, however many pictures it
-places. A picture is asked for only once the size on screen has held for
-a quarter of a second: a zoom still easing would paint one for every size
-on the way.
+**Order.** A rig draws its effects on three layers: behind the fighter, a
+back halo's own layer just over the body, and the front effects
+(`animation/rig-depth.ts`). Each picture placed on a side opens a tier
+there: the picture, then a fresh layer for what the frame draws next on
+that side. So the frame's drawing order is kept by construction, however
+many pictures it places. A picture is asked for only once the size on
+screen has held for a quarter of a second: a zoom still easing would paint
+one for every size on the way.
+
+**A halo's picture stays under the pet.** A pet draws above its fighter's
+halo everywhere (owner, 15 Dec). So the halo's picture goes where the live
+halo goes (`RingSink.place(…, "halo")`): in a rig on the halo's layer, its
+tiers a tenth of the pet's step apart; in the Plaza on the halo's own two
+recorders, which the Plaza's mask erases where a pet behind its person
+stands (`plaza/halo-mask.ts`). A ring on the ground stays on the effect's
+own two layers.
 
 **Measured** (a tree of main + #1339 + #1340 + section 28 + the pictures;
 "before" is the same tree with parts as SVG images and every ring live;
@@ -2019,7 +2028,7 @@ before the halo's light joined its picture: its live fill was 15 of the
 **The picture.** Painted by the code that draws the ring live, on the same
 kind of surface, at the size on screen. Compared pixel by pixel in four
 views at four turns (`tests/visual/ring-bake.spec.ts`): no pixel differs
-by more than 96 of 255; on the stage's renderer at most 1,099 of 239,200
+by more than 96 of 255; on the stage's renderer at most 1,104 of 239,200
 differ by more than 24 (the largest 68), all edge smoothing where a
 picture lies between pixels; in the Plaza and for the Void Knight's circle
 the largest difference is 10. A sheet of both lines, live, painted and
@@ -2028,8 +2037,10 @@ their difference: `docs/perf/ring-pictures/`.
 Tests: `tests/visual/ring-bake.spec.ts` (the comparison, that the pictures
 were really placed, and that a WebGL scene places none),
 `tests/unit/ring-bake.test.ts` (which rings ask for a picture, the views
-the halo stands in, pictures kept and let go, the Plaza's wait for a
-settled zoom).
+the halo stands in, the layers a halo's picture goes on, pictures kept and
+let go, the Plaza's wait for a settled zoom), `tests/unit/rig-rings.test.ts`
+(a rig's tiers: a halo's picture over the halo's layer and under the
+pet's, a side's pictures in the order they were placed).
 
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 

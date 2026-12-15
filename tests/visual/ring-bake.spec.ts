@@ -43,15 +43,14 @@ const TIMES = [1000, 2370, 4180, 6650];
  * What a frame of four views may differ by, a pixel counted by its largest
  * channel difference. The pictures are painted with the same shapes, so
  * only the smoothing of their edges differs (a picture is placed between
- * pixels; WebGL strokes its lines as triangles, with its own smoothing):
- * none far off (over 96), some a little (24 to 96). Measured on 15 Dec, of
- * 239,200 pixels: none far off; a little off at most 954 on the canvas
- * renderer, 1505 on WebGL. The ring half a pixel out of place, or the pictures
- * under the layer that should cover them, are far off in hundreds.
+ * pixels): none far off (over 96), some a little (24 to 96). Measured on
+ * 15 Dec, of 239,200 pixels on the canvas renderer: none far off; a little
+ * off at most 1,104 (the Goldmend halo's bands). The ring half a pixel out
+ * of place, or the pictures under the layer that should cover them, are far
+ * off in hundreds. (A fight's WebGL places no picture: the last test.)
  */
 const LIMITS = {
   canvas: { far: 0, near: 1300 },
-  webgl: { far: 0, near: 2000 },
 };
 const W = 920,
   H = 260,
