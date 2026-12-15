@@ -162,7 +162,11 @@ or less, or Auto found it slow in the Plaza within the last week (the
 Plaza's own rule, `autoChoosesLow`; the verdict lasts `AUTO_LOW_DAYS`, 7,
 then the Plaza measures afresh, since 15 Dec 2026: before, one slow spell
 held a phone at Low for good), so an older phone's first battle does not lag
-while Auto measures; at Medium on Android; at High otherwise. On Auto each
+while Auto measures; at Low on Android too (Medium until 15 Dec 2026: an
+8 GB Android phone stuttered 31% of its first battle's opening at Medium's
+2× density, 1.28 Mpx against Low's 0.52 Mpx, until Auto stepped down about
+11 s in; a capable phone climbs back to Medium in about 23 s and High in
+about 46 s, once, since the level is remembered); at High otherwise. On Auto each
 match report says where the match started (`start`) and why (`startWhy`:
 `plaza`, `memory`, `software`, `android`, `default` for a new device,
 `learned`, `measured` or `ceiling` after that), since `quality` is the level
