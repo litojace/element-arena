@@ -12,6 +12,8 @@ const PIECES: [CharacterId, string][] = [
   ["voltkit", "bolt-circlet"],
   ["coilemur", "orbit-sigil"],
   ["halcyra", "feather-circlet"],
+  // Its bandana (owner, 15 Dec).
+  ["tidefin", "fount-circlet"],
 ];
 const VIEWS = ["down", "left", "right", "up"] as const;
 
