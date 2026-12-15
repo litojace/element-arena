@@ -131,3 +131,39 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* A piece that can be previewed is a button over its whole line: tapping
+   it opens the item preview (the aura live, the frame worn, the title as
+   worn). No box of its own: the line reads as the list; a cream ring
+   shows focus and the pressed state, as the Shop's tiles do. */
+:root[data-ui="poster"] .founder-preview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 4px 0 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+:root[data-ui="poster"] .founder-preview:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
+}
+:root[data-ui="poster"] .founder-preview .founder-name {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+:root[data-ui="poster"] .founder-item .title-tag {
+  font-weight: 700;
+}
+/* The title's line spans both columns, so a long title (Vietnamese,
+   Spanish) has room and wraps only when it must. */
+:root[data-ui="poster"] .founder-item.is-title {
+  grid-column: 1 / -1;
+}
