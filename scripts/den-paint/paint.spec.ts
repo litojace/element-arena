@@ -52,12 +52,10 @@ for (const id of wanted)
         const { paintDen } = await import(
           /* @vite-ignore */ `/@fs${src}paint-build.ts`
         );
-        const art: string = await paintDen(id);
-        const urls = [
-          ...new Set(
-            [...art.matchAll(/href="(blob:[^"]+)"/g)].map((m) => m[1]),
-          ),
-        ];
+        const { art, pictures: urls } = (await paintDen(id)) as {
+          art: string;
+          pictures: string[];
+        };
         const pictures: string[] = [];
         const numberOf = new Map<string, number>();
         let markup = art;

@@ -80,18 +80,25 @@ const posed = (art: string) =>
  * own painter and `bake()` marks: Clubhouse), or its own pictures first (a
  * window's view) and then its props found and painted on their own
  * (paint-kit autoPaint). Its moving pieces then lifted out of its <svg>
- * into boxes the compositor moves (motion-layers.ts).
+ * into boxes the compositor moves (motion-layers.ts). `pictures` lists the
+ * pictures in the order the drawing paints them, before the lift, which
+ * the script numbers them by: lifting reorders the markup, and the files
+ * keep their names.
  */
-export async function paintDen(id: DenId): Promise<string> {
+export async function paintDen(
+  id: DenId,
+): Promise<{ art: string; pictures: string[] }> {
   const drawing = drawings[`./dens/${id}.ts`];
   if (!drawing) throw new Error(`No den ${id}`);
   const ink = posed((await drawing()).default());
   const painter = painters[`./paint/${id}.ts`];
   const urls = painter ? await bakePaint(id, (await painter()).default) : {};
   const painted = withPaint(ink, urls);
-  return liftMotion(
-    ink.includes("data-bake=")
-      ? await withBakes(painted)
-      : await autoPaint(painted, id, OUTDOOR.has(id)),
-  );
+  const whole = ink.includes("data-bake=")
+    ? await withBakes(painted)
+    : await autoPaint(painted, id, OUTDOOR.has(id));
+  const pictures = [
+    ...new Set([...whole.matchAll(/href="(blob:[^"]+)"/g)].map((m) => m[1])),
+  ];
+  return { art: liftMotion(whole), pictures };
 }
