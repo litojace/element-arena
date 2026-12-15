@@ -1809,22 +1809,32 @@ test("every den's birds perch still", async ({ browser }) => {
         // 230..340): nothing that moves is drawn over it, its dream bubbles
         // included.
         await expect(page.locator("#lobby-den .den-zz")).toHaveCount(0);
-        const overOwl = await page.evaluate(
-          () =>
-            [
-              ...document.querySelectorAll<SVGGraphicsElement>(
-                "#lobby-den .den-m",
-              ),
-            ]
-              .map((el) => el.getBBox())
-              .filter(
-                (b) =>
-                  b.x < 1484 &&
-                  b.x + b.width > 1400 &&
-                  b.y < 340 &&
-                  b.y + b.height > 230,
-              ).length,
-        );
+        const overOwl = await page.evaluate(() => {
+          // Each moving piece is a box of its own (docs/lobby-dens.md,
+          // "Moving pieces, composited"): its place in drawing units.
+          const svg = document.querySelector(
+            "#lobby-den > svg",
+          ) as SVGSVGElement;
+          const toDrawing = svg.getScreenCTM()!.inverse();
+          return [
+            ...document.querySelectorAll<HTMLElement>("#lobby-den .den-m"),
+          ]
+            .map((el) => {
+              const r = el.getBoundingClientRect();
+              const a = new DOMPoint(r.left, r.top).matrixTransform(toDrawing);
+              const b = new DOMPoint(r.right, r.bottom).matrixTransform(
+                toDrawing,
+              );
+              return { x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y };
+            })
+            .filter(
+              (b) =>
+                b.x < 1484 &&
+                b.x + b.width > 1400 &&
+                b.y < 340 &&
+                b.y + b.height > 230,
+            ).length;
+        });
         expect(overOwl).toBe(0);
       }
       expect(errors).toEqual([]);
