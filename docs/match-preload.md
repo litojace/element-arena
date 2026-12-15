@@ -26,6 +26,16 @@ not hold a match for good), and for a minute at most
 | **All-fighter Skins, every facing**               | `scene.restyleAhead`, a share of each frame                                            | `matchWarm` (since 8 Dec)                  |
 | **Each pet's picture and parts**                  | `PetFollower.load`, off the frame loop                                                 | `matchWarm`: `scene.petsReady`             |
 | **The match's music, decoded**                    | `audio.prepare(matchMusic(state))`                                                     | `matchWarm`: `audio.prepared`, 4 s at most |
+| **Stage III Mythic back rings' pictures**         | `scene.ringsAhead` (`rings-ahead.ts`, `FighterRig.warmRings`), a share of each frame   | `matchWarm` (since 15 Dec)                 |
+
+The Mythic back rings (a Goldmend's halo, a Void Knight's rune seal, at
+Stage III) were stroked anew every frame and lagged (owner, 15 Dec). Their
+still bands are now painted pictures (`skins/ring-bake.ts`): every width
+the ring takes as the fighter turns (57 steps) and both edge-on sides, at
+the fighter's resting size and the camera's zoom, painted while the
+battle loads. Each rig then keeps that size for the fight (a punch, a
+knockout, a raid's framing or Giant scales the picture, never paints a new
+one). `match-nothing-loads.spec.ts` holds it with a Stage III Mythic duel.
 
 The last three were added on 8 Dec 2026:
 
