@@ -1,4 +1,4 @@
-import { titleTier } from "../../../packages/shared/src/title-tier";
+import { titleLook, titleTier } from "../../../packages/shared/src/title-tier";
 import { titleName } from "./cosmetic-names";
 import { t } from "./i18n";
 import { rarityName } from "./ui/components";
@@ -47,9 +47,13 @@ export function titleTag(
   options: TitleTagOptions = {},
 ) {
   const tier = titleTier(title),
+    look = titleLook(title),
     c = color && HEX.test(color) ? color : "#ffd65b",
-    star =
-      tier === "legendary" || tier === "mythic"
+    // A supporter's title has a drawn heart at each end (no font has one:
+    // CLAUDE.md, no font fallback), the others from Legendary a star.
+    star = look
+      ? '<i class="title-heart" aria-hidden="true"></i>'
+      : tier === "legendary" || tier === "mythic"
         ? '<i aria-hidden="true">✦</i>'
         : "",
     cls = `title-tag${options.fit ? " is-fit" : ""}${options.still ? " is-still" : ""}${options.scene ? " is-scene" : ""}${options.wrap ? " is-wrap" : ""}`,
@@ -59,5 +63,5 @@ export function titleTag(
   const edge = options.scene
     ? `<b class="title-edge" aria-hidden="true" data-edge="${words}">${words}</b>`
     : "";
-  return `<span class="${cls}" data-tier="${tier}" style="--title:${c};color:${c}" title="${esc(t("shop.title.tier", { tier: rarityName(tier) }))}">${star}${edge}<span>${words}</span>${star}</span>`;
+  return `<span class="${cls}" data-tier="${tier}"${look ? ` data-look="${look}"` : ""} style="--title:${c};color:${c}" title="${esc(t("shop.title.tier", { tier: rarityName(tier) }))}">${star}${edge}<span>${words}</span>${star}</span>`;
 }
