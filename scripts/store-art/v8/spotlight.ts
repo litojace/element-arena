@@ -152,7 +152,8 @@ export function spotlight(f: Format) {
   const actX = fr.half - (actH / S) * ACT_REACH;
   const left = at(fr, -actX, 0.1);
   const right = at(fr, actX, 0.1);
-  const lampY = S * 0.3;
+  // The lamps hang high enough that the pelmet hides their yokes and stems.
+  const lampY = S * 0.25;
   const lamps = [left.x, cx, right.x];
   /**
    * A figure's shadows: one per lamp near enough. A lamp to one side throws
@@ -177,7 +178,18 @@ export function spotlight(f: Format) {
     svgLayer(
       fr,
       2,
-      beam("b0", left.x, lampY, left.y, actH * 0.42, el("tidefin"), 0.2) +
+      WASHES.map(([x, to, colour], k) =>
+        washLight(
+          `wash${k}`,
+          cx + x * S,
+          lampY - S * 0.03,
+          S * 0.055,
+          cx + to * S,
+          horizon + S * 0.1,
+          colour,
+        ),
+      ).join("") +
+        beam("b0", left.x, lampY, left.y, actH * 0.42, el("tidefin"), 0.2) +
         beam("b1", right.x, lampY, right.y, actH * 0.42, el("voltkit"), 0.2) +
         beam(
           "bh",
@@ -198,18 +210,7 @@ export function spotlight(f: Format) {
       fr,
       5,
       truss(drape * 0.7, W - drape * 0.7, lampY - S * 0.2, S * 0.07) +
-        WASHES.map(([x, to, colour], k) =>
-          washLight(
-            `wash${k}`,
-            cx + x * S,
-            lampY - S * 0.06,
-            S * 0.055,
-            cx + to * S,
-            horizon + S * 0.1,
-            colour,
-          ),
-        ).join("") +
-        mirrorBall(cx - S * 0.62, lampY + S * 0.12, S * 0.1, lampY - S * 0.13) +
+        mirrorBall(cx - S * 0.62, S * 0.36, S * 0.1, S * 0.2) +
         lamp(left.x, lampY, S * 0.125, el("tidefin")) +
         lamp(right.x, lampY, S * 0.125, el("voltkit")) +
         lamp(cx, lampY + S * 0.04, S * 0.165, mix(PAPER, 60, hero)) +

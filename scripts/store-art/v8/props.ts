@@ -105,26 +105,44 @@ export function zap(x: number, y: number, r: number, tilt = 0) {
   return `<polygon points="${pts}" transform="rotate(${tilt} ${n(x)} ${n(y)})" fill="${EL("electric")}" ${ink(r * 0.14)}/>`;
 }
 
+/** A neon stick: where it is held (px), how long and thick, its tilt and its colour. */
+export type Neon = {
+  x: number;
+  y: number;
+  len: number;
+  thick: number;
+  tilt: number;
+  colour: string;
+};
+
 /**
- * A glow stick held up from (x, y), len long and thick across, in a colour:
- * a dark grip with a ring, a tube with a bright core, a rounded cap, all in
- * its own glow.
+ * Neon sticks as light, not line: no ink round the tube. Two layers of SVG:
+ * `glow`, soft halos to lay over the scene with a screen blend (they
+ * brighten what is next to them), and `tubes`, the saturated tube with a
+ * white-hot core over a dark grip, the only part with an outline.
  */
-export function glowStick(
-  x: number,
-  y: number,
-  len: number,
-  thick: number,
-  tilt: number,
-  colour: string,
-) {
-  const grip = len * 0.16;
-  const tube = (from: number, to: number, width: number, paint: string) =>
-    `<line x1="${n(x)}" y1="${(y - from).toFixed(1)}" x2="${n(x)}" y2="${(y - to).toFixed(1)}" stroke-width="${width.toFixed(1)}" stroke-linecap="round" ${paint}/>`;
-  return `<g transform="rotate(${tilt} ${n(x)} ${n(y)})">${tube(grip, len, thick * 4.4, `stroke="${colour}" stroke-opacity=".22"`)}${tube(grip, len, thick * 2.5, `stroke="${colour}" stroke-opacity=".5"`)}
-    ${tube(0, grip, thick * 1.5, `stroke="${token("ink-3")}"`)}${tube(grip, len, thick * 1.35, `stroke="${mix(colour, 70, "#fff")}"`)}${tube(grip + thick, len - thick * 0.6, thick * 0.6, `stroke="#fff"`)}
-    <rect x="${(x - thick * 0.95).toFixed(1)}" y="${(y - grip - thick * 0.35).toFixed(1)}" width="${(thick * 1.9).toFixed(1)}" height="${(thick * 0.7).toFixed(1)}" rx="${(thick * 0.2).toFixed(1)}" fill="${token("ui-dim")}"/>
-    <circle cx="${n(x)}" cy="${(y - len).toFixed(1)}" r="${(thick * 0.8).toFixed(1)}" fill="${mix(colour, 40, "#fff")}"/></g>`;
+export function neonSticks(id: string, sticks: Neon[]) {
+  const line = (s: Neon, from: number, width: number, paint: string) =>
+    `<line transform="rotate(${s.tilt} ${n(s.x)} ${n(s.y)})" x1="${n(s.x)}" y1="${(s.y - from).toFixed(1)}" x2="${n(s.x)}" y2="${(s.y - s.len).toFixed(1)}" stroke-width="${width.toFixed(1)}" stroke-linecap="round" ${paint}/>`;
+  const unit = sticks[0]?.thick ?? 1;
+  const blur = (name: string, k: number) =>
+    `<filter id="${id}-${name}" x="-60%" y="-30%" width="220%" height="160%"><feGaussianBlur stdDeviation="${(unit * k).toFixed(1)}"/></filter>`;
+  const glow =
+    `<defs>${blur("far", 3.2)}${blur("mid", 1.4)}${blur("near", 0.5)}</defs>` +
+    `<g filter="url(#${id}-far)">${sticks.map((s) => line(s, s.len * 0.16, s.thick * 7, `stroke="${s.colour}" stroke-opacity=".55"`)).join("")}</g>` +
+    `<g filter="url(#${id}-mid)">${sticks.map((s) => line(s, s.len * 0.16, s.thick * 3.4, `stroke="${s.colour}" stroke-opacity=".8"`)).join("")}</g>` +
+    `<g filter="url(#${id}-near)">${sticks.map((s) => line(s, s.len * 0.16, s.thick * 1.9, `stroke="${mix(s.colour, 75, "#fff")}"`)).join("")}</g>`;
+  const tubes = sticks
+    .map((s) => {
+      const grip = s.len * 0.16;
+      return (
+        `<g transform="rotate(${s.tilt} ${n(s.x)} ${n(s.y)})"><line x1="${n(s.x)}" y1="${n(s.y)}" x2="${n(s.x)}" y2="${(s.y - grip).toFixed(1)}" stroke="${INK}" stroke-width="${(s.thick * 2).toFixed(1)}" stroke-linecap="round"/><line x1="${n(s.x)}" y1="${n(s.y)}" x2="${n(s.x)}" y2="${(s.y - grip).toFixed(1)}" stroke="${token("ink-3")}" stroke-width="${(s.thick * 1.4).toFixed(1)}" stroke-linecap="round"/><rect x="${(s.x - s.thick).toFixed(1)}" y="${(s.y - grip - s.thick * 0.3).toFixed(1)}" width="${(s.thick * 2).toFixed(1)}" height="${(s.thick * 0.6).toFixed(1)}" rx="${(s.thick * 0.2).toFixed(1)}" fill="${token("ui-dim")}"/></g>` +
+        line(s, grip, s.thick * 1.25, `stroke="${mix(s.colour, 82, "#fff")}"`) +
+        line(s, grip + s.thick * 0.5, s.thick * 0.6, `stroke="#fff"`)
+      );
+    })
+    .join("");
+  return { glow, tubes };
 }
 
 /** A microphone in a hand at (x, y), its head towards (tx, ty), len long. */

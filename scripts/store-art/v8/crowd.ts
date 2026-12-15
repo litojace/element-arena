@@ -12,8 +12,8 @@ import { EL, GOLD, INK, fig, mix } from "../v7/kit";
 import type { Fig } from "../v7/kit";
 import { token } from "../../app-store/compose";
 import { at, type Frame } from "./kit";
-import { both, inPaw, noGroundShadow, reach } from "./perform";
-import { glowStick } from "./props";
+import { artPoint, noGroundShadow, reach } from "./perform";
+import { neonSticks, type Neon } from "./props";
 
 type Row = {
   /** Every champion's height in this row, in safe heights (the singers are 0.84 to 0.97). */
@@ -37,7 +37,7 @@ const ROWS: Row[] = [
   { size: 1.28, heads: 0.32, spacing: 1.02, lit: 0.84, z: 16 },
 ];
 /** A glow stick, in art units: long enough to stand up past its holder's head, over the row behind. */
-const STICK = { length: 112, thick: 4.4 };
+const STICK = { length: 118, thick: 7.5 };
 /** From behind, a champion's arm on our left and on our right. */
 const STICK_ARM = { left: "armL", right: "armR" } as const;
 
@@ -97,6 +97,7 @@ export function crowd(fr: Frame, spill: string) {
   const { S } = fr;
   const parts: string[] = [];
   const row = (fans: Fan[], r: Row, shift: number) => {
+    const neon: Neon[] = [];
     const h = r.size * S;
     // Enough to run off both sides of the canvas, as a full hall would;
     // every other row stands half a step aside, between the shoulders of
@@ -143,22 +144,7 @@ export function crowd(fr: Frame, spill: string) {
           ...Object.fromEntries(grips.map((g) => [g.arm, g.grip.turn])),
         },
         look: skin,
-        tweak: both(
-          noGroundShadow,
-          ...grips.map((g) =>
-            inPaw(
-              g.arm,
-              glowStick(
-                g.grip.paw.x,
-                g.grip.paw.y + 5,
-                STICK.length,
-                STICK.thick,
-                g.side * 20,
-                fan.stick!,
-              ),
-            ),
-          ),
-        ),
+        tweak: noGroundShadow,
         // The stage's spill on heads and shoulders.
         edge: "rim",
         light: mix(spill, 70, INK),
@@ -167,7 +153,27 @@ export function crowd(fr: Frame, spill: string) {
         z: r.z,
       };
       parts.push(fig(fan.champion, look));
+      // The stick stands in the raised paw, behind its holder's own head
+      // and in front of the row behind.
+      grips.forEach((g) => {
+        const paw = artPoint(look, g.grip.paw.x, g.grip.paw.y);
+        const u = h / 202;
+        neon.push({
+          x: paw.x,
+          y: paw.y + 6 * u,
+          len: STICK.length * u,
+          thick: STICK.thick * u,
+          tilt: cheer.lean + g.side * 20,
+          colour: fan.stick!,
+        });
+      });
     });
+    if (!neon.length) return;
+    // Light over the rows behind and the stage, under this row's own heads.
+    const lit = neonSticks(`neon${r.z}`, neon);
+    const layer = (body: string, blend: string) =>
+      `<svg width="${fr.W}" height="${fr.H}" style="position:absolute;inset:0;z-index:${r.z - 1};overflow:visible;${blend}">${body}</svg>`;
+    parts.push(layer(lit.glow, "mix-blend-mode:screen;"), layer(lit.tubes, ""));
   };
   ROWS.forEach((r, k) => row(FANS[k], r, k % 2 ? 0.5 : 0));
   return parts.join("");
