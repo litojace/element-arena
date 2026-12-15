@@ -14,7 +14,8 @@ import { LOBBY_FLOOR_Y } from "./ground";
 import { lowGraphics } from "./graphics-quality";
 import { reducedMotion } from "./reduced-motion";
 import { wakeGlint, watchGlint } from "./glint";
-import type { ShopPreviewHandle } from "./shop-preview";
+import type { PreparedLook, ShopPreviewHandle } from "./shop-preview";
+import { rosterStep } from "./lobby-selection";
 import { QUIP_MOVE_MS, pickQuip } from "./lobby-quips";
 import { elementIcon } from "./element-icons";
 import {
@@ -580,6 +581,9 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   // (shop-preview.ts, "selection" framing) over its still artwork. Low
   // graphics keeps the still artwork, as in the Plaza.
   let rig: ShopPreviewHandle | undefined;
+  /** The looks one arrow away from your fighter, made ahead by the rig
+   *  (shop-preview.ts prepare); none under a leader's fighter. */
+  let neighbours: PreparedLook[] = [];
   let rigLoading = false;
   let closed = false;
   /** Each seat's live rig, and what it shows. */
@@ -1233,6 +1237,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       stillWhy = "";
       rig.update($("lobby-fighter"), "lobby", kept.key === artKey);
       rig.suspend(layer.classList.contains("is-covered"));
+      rig.prepare(neighbours);
       arrive();
       return;
     }
@@ -1245,6 +1250,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         if (closed || rig || lowGraphics()) return arrived();
         rig = mountShopPreview($("lobby-fighter"), "lobby");
         rig.suspend(layer.classList.contains("is-covered"));
+        rig.prepare(neighbours);
       })
       .catch((error: unknown) => {
         // The still artwork stays when the renderer can't load (the
@@ -1513,9 +1519,18 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
           `var(--el-${fighter.element.toLowerCase()})`,
         );
         art.classList.toggle("is-still", options.reduced);
+        // The arrows' next steps, made ahead so a switch only shows them.
+        neighbours = host
+          ? []
+          : ([-1, 1] as const).map((d) => {
+              const id = rosterStep(character, d);
+              return { champion: id, skin: wornSkin(id) ?? null };
+            });
         // New artwork: the rig re-attaches its canvas and poses the new look.
-        if (rig) rig.update($("lobby-fighter"), "lobby");
-        else mountRig();
+        if (rig) {
+          rig.update($("lobby-fighter"), "lobby");
+          rig.prepare(neighbours);
+        } else mountRig();
       }
       // The party changed size: everyone glides to their new place.
       const count = 1 + Math.min(3, view.party.length);
@@ -1608,8 +1623,12 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       void showDen(denBox, view.den);
       // A den drawn while hidden learns where its pieces stand once seen.
       if (denBox.dataset.gusts !== denBox.dataset.den) placeGusts(denBox);
-      // A camera that couldn't be measured (hidden, a battle) aims now.
-      if (cameraDue && !layer.classList.contains("is-covered")) aimCamera();
+      // A camera that couldn't be measured (hidden, a battle) aims now,
+      // unless a frame is already on its way to aim it (aimSoon): measuring
+      // here too made a fighter switch lay the page out inside the tap
+      // (about 70 ms on a 4× slowed CPU, 15 Dec 2026).
+      if (cameraDue && !cameraFrame && !layer.classList.contains("is-covered"))
+        aimCamera();
       const partyShown = view.partySize > 1 || !!view.partyListed;
       // A party of one open to everyone has the party's bar, so the Lobby
       // folds as for any party: the bar's corner is the folded slab's. Two

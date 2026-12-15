@@ -1,3 +1,4 @@
+import { setPageElementColour } from "../ui-theme";
 import type {
   CharacterId,
   Fighter,
@@ -41,10 +42,9 @@ export function identityOf(p: Fighter, character = p.character): Fighter {
       }
     : { ...p, character };
 }
-/** Your fighter's colour on the page (the room, the hub). */
+/** Your fighter's colour on the page (a room, the battle: ui-theme.ts). */
 export function syncMenuCosmetic() {
-  document.body.style.setProperty(
-    "--element",
+  setPageElementColour(
     `#${CHARACTERS[selected].color.toString(16).padStart(6, "0")}`,
   );
 }

@@ -126,7 +126,10 @@ test.describe("phone", () => {
         // Never on the root: a custom property there restyles every element.
         el: document.documentElement.style.getPropertyValue("--el"),
         sheet: document.getElementById("ui-fighter-colour")?.textContent ?? "",
-        lobby: getComputedStyle(document.querySelector(".lobby-layer")!)
+        // The Lobby's name plate, the one thing there that shows it.
+        lobby: getComputedStyle(
+          document.querySelector(".lobby-layer .lobby-name")!,
+        )
           .getPropertyValue("--fighter")
           .trim(),
       }));

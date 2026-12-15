@@ -1,9 +1,12 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import {
+  FIGHTER_COLOUR_HOSTS,
+  PAGE_ELEMENT_HOST,
   UI_THEME,
   UI_THEME_CSS,
   resetUiThemeForTests,
+  setPageElementColour,
 } from "../../apps/client/src/ui-theme";
 
 // The game's look (ui-theme.ts): Poster, the only one, and the rules its
@@ -130,4 +133,58 @@ describe("the look as shipped", () => {
             );
       }
     });
+});
+
+// Your fighter's colour on the page. A custom property changed on the body
+// or a big screen restyles everything under it: at each Lobby switch that
+// was the whole page and the whole Lobby layer (15 Dec 2026). Each goes
+// only where it is read.
+describe("the fighter's colour, written where it is read", () => {
+  /** A page with a head and a body that records its own inline writes. */
+  const page = () => {
+    const sheets = new Map<string, { id: string; textContent: string }>();
+    const bodyWrites: string[] = [];
+    const doc = {
+      getElementById: (id: string) => sheets.get(id) ?? null,
+      createElement: () => ({ id: "", textContent: "" }),
+      head: {
+        append: (s: { id: string; textContent: string }) => sheets.set(s.id, s),
+      },
+      body: { style: { setProperty: (k: string) => bodyWrites.push(k) } },
+    };
+    (globalThis as { document?: unknown }).document = doc;
+    return { sheets, bodyWrites };
+  };
+  afterEach(() => {
+    delete (globalThis as { document?: unknown }).document;
+  });
+  it("the page's --element is a rule the hub (Lobby, Plaza) never matches", () => {
+    const { sheets, bodyWrites } = page();
+    setPageElementColour("#ffd65b");
+    expect(PAGE_ELEMENT_HOST).toBe("body:not(.home-active)");
+    expect([...sheets.values()].map((s) => s.textContent)).toEqual([
+      "body:not(.home-active){--element:#ffd65b}",
+    ]);
+    setPageElementColour("#4fb3ff");
+    expect([...sheets.values()].map((s) => s.textContent)).toEqual([
+      "body:not(.home-active){--element:#4fb3ff}",
+    ]);
+    // Only a colour goes into the sheet.
+    setPageElementColour("red}body{display:none");
+    expect([...sheets.values()][0].textContent).toContain("#4fb3ff");
+    expect(bodyWrites).toEqual([]);
+  });
+  it("the menu writes it through that rule, never on the body", () => {
+    const src = readFileSync(
+      new URL("../../apps/client/src/app/identity.ts", import.meta.url),
+      "utf8",
+    );
+    expect(src).toContain("setPageElementColour(");
+    expect(src).not.toMatch(/body\.style\.setProperty\(\s*"--element"/);
+  });
+  it("in the Lobby, --fighter sits on the name plate, the one thing there that reads it", () => {
+    const hosts = FIGHTER_COLOUR_HOSTS.split(",").map((h) => h.trim());
+    expect(hosts).toContain(".lobby-layer .lobby-name");
+    expect(hosts).not.toContain(".lobby-layer");
+  });
 });

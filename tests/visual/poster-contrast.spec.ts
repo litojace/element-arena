@@ -223,7 +223,7 @@ test("Poster: words keep AA contrast in every element colour", async ({
       // FIGHTER_COLOUR_HOSTS); on the element itself, over the game's rule.
       (hex) => {
         for (const host of document.querySelectorAll<HTMLElement>(
-          ".lobby-layer, .room-screen, #arena-overlay",
+          ".lobby-layer .lobby-name, .room-screen, #arena-overlay",
         ))
           host.style.setProperty("--fighter", hex);
       },

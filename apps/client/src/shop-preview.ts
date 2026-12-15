@@ -62,6 +62,13 @@ export interface ShopPreviewHandle {
   /** Plays one move now (a Lobby tap); false while the rig is not ready. */
   play(state: AnimationState, ms: number): boolean;
   /**
+   * Make these looks' textures ahead, in quiet moments, one look at a time
+   * (the Lobby's neighbours on its arrows): showing one later takes no
+   * building, and the last frame stays up until it is posed. Replaces the
+   * previous list; they are kept beside the look on show.
+   */
+  prepare(looks: readonly PreparedLook[]): void;
+  /**
    * The top of the fighter's drawn pixels in its middle third (viewport
    * px), from the last frame; undefined before the rig is drawn.
    */
@@ -74,6 +81,12 @@ export interface ShopPreviewHandle {
     resolution: number;
     textures: number;
   };
+}
+
+/** A champion in a Shop skin (or none), as a stage shows it. */
+export interface PreparedLook {
+  champion: CharacterId;
+  skin: SkinLook | null;
 }
 
 type Framing = {
@@ -300,13 +313,39 @@ export function mountShopPreview(
   // No catalog-sized texture cache, and all of it is released when the
   // preview is disposed.
   const cached = new Map<string, RigAsset[]>();
-  const assets = (skin: SkinLook | null) => {
-    const key = champion + skinSuffix(champion, skin);
+  const assets = (skin: SkinLook | null, id: CharacterId = champion) => {
+    const key = id + skinSuffix(id, skin);
     const found = cached.get(key);
     cached.delete(key);
-    const value = found ?? rigAssets(champion, skin, ["down"]);
+    const value = found ?? rigAssets(id, skin, ["down"]);
     cached.set(key, value);
     return value;
+  };
+  /** The cache entries a look draws from: its champion's own parts, and
+   *  its skin's (a skin draws over the champion's own rig). */
+  const lookKeys = ({ champion: id, skin }: PreparedLook) =>
+    skin ? [id, id + skinSuffix(id, skin)] : [id];
+  /** Looks to make ahead (prepare), and the quiet moment that makes the next. */
+  let prepared: readonly PreparedLook[] = [];
+  let prepareTask: number | undefined;
+  const cancelPrepare = () => {
+    if (prepareTask === undefined) return;
+    if (typeof cancelIdleCallback === "function")
+      cancelIdleCallback(prepareTask);
+    else clearTimeout(prepareTask);
+    prepareTask = undefined;
+  };
+  /** Next quiet moment (a timer where the browser has no idle callback). */
+  const schedulePrepare = () => {
+    if (prepareTask !== undefined || disposed || !prepared.length) return;
+    const run = () => {
+      prepareTask = undefined;
+      scene?.prepareNext();
+    };
+    prepareTask =
+      typeof requestIdleCallback === "function"
+        ? requestIdleCallback(run, { timeout: 2000 })
+        : window.setTimeout(run, 400);
   };
   const syncControls = () => {
     if (compare) compare.disabled = !ready;
@@ -399,11 +438,13 @@ export function mountShopPreview(
     if (disposed) return;
     // Keep the last fully posed rig visible while the next look decodes. Hiding
     // it first caused a static-art flash on every skin/champion switch.
+    const showing = !!rig && !!host?.classList.contains("is-ready");
     const retainPose =
       ((placement === "shop" && nextPlacement === "shop") ||
         (keepPose && placement === nextPlacement)) &&
-      !!rig &&
-      !!host?.classList.contains("is-ready");
+      showing;
+    const lobbyStep =
+      showing && placement === "lobby" && nextPlacement === "lobby";
     // The same look in a new panel (the Lobby built again around a parked
     // rig): only the canvas moves. The rig, its pose and its clock carry on,
     // with no rebuild before the new panel's first frame.
@@ -485,6 +526,13 @@ export function mountShopPreview(
     worn = CHAMPION_SKIN_BY_ID[modelSkin]
       ? { skin: modelSkin, stage: Number(host.dataset.previewStage) }
       : null;
+    // The Lobby's arrows onto a look made ahead (prepare): it is posed
+    // within a frame or two, so the last frame stays up until then and the
+    // still art stays out of the way (lobby.css), instead of being styled
+    // and drawn for those frames (about 85 ms on a 4× slowed CPU, 15 Dec
+    // 2026). A look not made yet shows the still art while it loads.
+    const madeAhead =
+      lobbyStep && !!scene?.loaded({ champion, skin: worn ?? null });
     piece = LOOK_ITEM_BY_ID[id] ?? JOURNEY_ITEM_BY_ID[id];
     look =
       selection || host.dataset.previewLook !== undefined
@@ -582,14 +630,19 @@ export function mountShopPreview(
       host.removeAttribute("aria-busy");
       game?.canvas?.remove();
     } else {
-      if (retainPose) host.classList.add("is-ready");
+      if (retainPose || madeAhead) host.classList.add("is-ready");
       host.setAttribute("aria-busy", "true");
       if (game?.canvas) {
         host.appendChild(game.canvas);
         // Phaser also keeps its own parent for resize/bounds calculations.
         game.scale.parent = host;
-        game.scale.refresh();
-        resizeStage();
+        // Measured once the page is laid out: the size observer, observing
+        // the new host, calls resizeStage, which refreshes Phaser's scale
+        // first. Measuring here, in the middle of a switch (a Lobby arrow,
+        // a Shop card), made the browser restyle and lay out the page
+        // inside the tap: about 100 ms of a 4× slowed CPU's 200–300 ms
+        // switch (15 Dec 2026).
+        refreshScale = true;
       }
       // Let the selected card and matching fallback paint before generating
       // any uncached SVG parts. Rapid taps coalesce into the newest selection.
@@ -688,10 +741,61 @@ export function mountShopPreview(
       });
       this.load.start();
     }
+    /** Whether a look's parts are all textures already (no building). */
+    loaded(look: PreparedLook) {
+      return lookKeys(look).every((key) =>
+        cached.get(key)?.every((a) => this.textures.exists(a.key)),
+      );
+    }
+    /**
+     * Make the next prepared look not made yet: its parts' SVG and their
+     * textures, at the scale the look on show was loaded at. Only while
+     * that look is on show and nothing else loads; a selection made
+     * meanwhile is shown once this load ends.
+     */
+    prepareNext() {
+      if (
+        disposed ||
+        this.loading ||
+        !ready ||
+        !drawn ||
+        !visible ||
+        suspended ||
+        document.hidden
+      )
+        return schedulePrepare();
+      // How many are made, on the stage for the visual tests.
+      host.dataset.prepared = String(
+        prepared.filter((l) => this.loaded(l)).length,
+      );
+      const look = prepared.find((l) => !this.loaded(l));
+      if (!look) return;
+      const missing = [
+        ...assets(null, look.champion),
+        ...(look.skin ? assets(look.skin, look.champion) : []),
+      ].filter((a) => !this.textures.exists(a.key));
+      if (!missing.length) return schedulePrepare();
+      this.loading = true;
+      loadRigTextures(this, missing);
+      this.load.once("complete", () => {
+        this.loading = false;
+        if (disposed) return;
+        if (this.selection !== revision) this.select();
+        else schedulePrepare();
+      });
+      this.load.start();
+    }
     /** A discarded rig no longer pins textures, even if image decoding failed. */
     trimCache() {
-      while (cached.size > (loadedScale >= 3 ? 3 : 8)) {
-        const key = cached.keys().next().value!;
+      // The look on show and the looks made ahead stay; the oldest others
+      // go once the cache holds more than its cap.
+      const keep = new Set(
+        [{ champion, skin: worn }, ...prepared].flatMap(lookKeys),
+      );
+      const cap = Math.max(loadedScale >= 3 ? 3 : 8, keep.size);
+      for (const key of [...cached.keys()]) {
+        if (cached.size <= cap) break;
+        if (keep.has(key)) continue;
         for (const asset of cached.get(key)!) {
           for (const texture of [
             asset.key,
@@ -832,6 +936,8 @@ export function mountShopPreview(
           host.classList.add("is-ready");
           host.removeAttribute("aria-busy");
           syncControls();
+          // Shown: now the looks around it, in quiet moments.
+          schedulePrepare();
         });
       }
       host.dataset.animationTime = String(Math.round(clock));
@@ -891,6 +997,7 @@ export function mountShopPreview(
   const dispose: ShopPreviewHandle = Object.assign(
     () => {
       disposed = true;
+      cancelPrepare();
       cancelAnimationFrame(settleFrame);
       host.classList.remove("is-ready");
       cancelSelection();
@@ -950,6 +1057,16 @@ export function mountShopPreview(
           resolution,
           textures: loadedScale,
         };
+      },
+      prepare(looks: readonly PreparedLook[]) {
+        // As a stage names its skin (updatePanel): a Shop skin or none.
+        prepared = looks.map((l) => ({
+          champion: l.champion,
+          skin: l.skin && CHAMPION_SKIN_BY_ID[l.skin.skin] ? l.skin : null,
+        }));
+        cancelPrepare();
+        host.dataset.prepared = "0";
+        if (ready && drawn) schedulePrepare();
       },
       play(state: AnimationState, ms: number) {
         // Reduced motion: a still fighter (the clock does not run).
