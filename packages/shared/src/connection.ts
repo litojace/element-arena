@@ -115,6 +115,24 @@ export const battlePerfSchema = z
     quality: z.enum(["high", "medium", "low"]),
     /** Settings → Graphics. */
     setting: z.enum(["auto", "high", "low"]),
+    /** On Auto: the level the match started at (client battle-quality.ts)… */
+    start: z.enum(["high", "medium", "low"]).optional(),
+    /** …and why: a new device's start (slow in the Plaza, 2 GB or less,
+     * drawn without the graphics card, Android, the default), a level
+     * learned earlier, measured this session, or held under the week's
+     * ceiling. */
+    startWhy: z
+      .enum([
+        "plaza",
+        "memory",
+        "software",
+        "android",
+        "default",
+        "learned",
+        "measured",
+        "ceiling",
+      ])
+      .optional(),
     /** Canvas pixels per CSS pixel. */
     density: z.number().min(0.25).max(8),
     memory: z.number().min(0).max(1024).optional(),

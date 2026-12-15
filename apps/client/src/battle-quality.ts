@@ -36,8 +36,9 @@
  * level.
  */
 import {
-  autoChoosesLow,
+  autoLowReason,
   graphicsSetting,
+  type AutoLowReason,
   type GraphicsSetting,
 } from "./graphics-quality";
 
@@ -143,7 +144,7 @@ const CEILING_KEY = "ea-battle-ceiling";
  * (docs/network-performance.md, section 20), so Auto stepped phones down,
  * and held them there for a week, for stutter their graphics chip did not
  * cause. Raising this number forgets, once per device, what Auto learned
- * under an older build: it starts again from `autoStartLevel` and steps
+ * under an older build: it starts again from `AUTO_START_LEVEL` and steps
  * down within seconds if the device really cannot keep up.
  */
 export const LEARNED_GENERATION = "2";
@@ -233,13 +234,31 @@ export function isAndroid(
 ) {
   return /\bAndroid\b/i.test(nav?.userAgent ?? "");
 }
+/** Why Auto starts a device it has not learned yet where it does. */
+export type AutoStartWhy = AutoLowReason | "android" | "default";
 /** Where Auto starts on a device it has not learned yet (see the top). */
-export function autoStartLevel(
-  startsLow: () => boolean = autoChoosesLow,
+export const AUTO_START_LEVEL: Record<AutoStartWhy, BattleQuality> = {
+  plaza: "low",
+  memory: "low",
+  software: "low",
+  android: "medium",
+  default: "high",
+};
+export function autoStartWhy(
+  lowReason: () => AutoLowReason | null = () => autoLowReason(),
   android: () => boolean = isAndroid,
-): BattleQuality {
-  if (startsLow()) return "low";
-  return android() ? "medium" : "high";
+): AutoStartWhy {
+  return lowReason() ?? (android() ? "android" : "default");
+}
+/**
+ * Why a match started at its level, for the match report ("arena-perf"):
+ * where Auto starts a new device (AutoStartWhy), a level it `learned` in an
+ * earlier session, one it `measured` this session, or the week's `ceiling`.
+ */
+export type BattleStartWhy = AutoStartWhy | "learned" | "measured" | "ceiling";
+export interface BattleStart {
+  level: BattleQuality;
+  why: BattleStartWhy;
 }
 
 export class BattleQualityGovernor {
@@ -252,18 +271,23 @@ export class BattleQualityGovernor {
   private fast = 0;
   /** Levels this session had to leave, and how often. */
   private left = new Map<BattleQuality, number>();
+  /** Why the current level was chosen. */
+  private why: BattleStartWhy;
+  /** The level the current match started at, and why (restart()). */
+  matchStart: BattleStart;
   constructor(
     private setting: () => GraphicsSetting = graphicsSetting,
     remembered: BattleQuality | null = read(),
     private remember: (level: BattleQuality) => void = write,
     /**
-     * Where Auto starts before it has learned this device (autoStartLevel):
+     * Why Auto starts where it does before it has learned this device
+     * (autoStartWhy, AUTO_START_LEVEL):
      * Low when the device reports 2 GB of memory or less, or Auto already
      * found it slow in the Plaza (graphics-quality.ts), so an older phone's
      * first battle does not lag while Auto measures; Medium on Android. It
      * steps up after a comfortable stretch if the device copes.
      */
-    private startAt: () => BattleQuality = autoStartLevel,
+    private startWhy: () => AutoStartWhy = autoStartWhy,
     /** The level Auto had to leave lately, and storing a new one. */
     private ceilingStore: {
       read: () => BattleCeiling | null;
@@ -271,10 +295,24 @@ export class BattleQualityGovernor {
     } = { read: readCeiling, write: writeCeiling },
     private clock: () => number = Date.now,
   ) {
-    this.level = this.capped(remembered ?? this.firstLevel());
+    const first = remembered
+      ? { level: remembered, why: "learned" as const }
+      : this.firstLevel();
+    this.level = first.level;
+    this.why = first.why;
+    this.applyCeiling();
+    this.matchStart = { level: this.level, why: this.why };
   }
-  private firstLevel(): BattleQuality {
-    return this.startAt();
+  private firstLevel(): BattleStart {
+    const why = this.startWhy();
+    return { level: AUTO_START_LEVEL[why], why };
+  }
+  /** Hold the level under the week's ceiling, saying so. */
+  private applyCeiling() {
+    const capped = this.capped(this.level);
+    if (capped === this.level) return;
+    this.level = capped;
+    this.why = "ceiling";
   }
   /** The highest level allowed now (a level left within the week is not). */
   private ceiling(): BattleQuality {
@@ -303,7 +341,8 @@ export class BattleQualityGovernor {
   /** Forget the learned level (Settings → Auto picked again). */
   reset(forget: () => void) {
     forget();
-    this.level = this.capped(this.firstLevel());
+    ({ level: this.level, why: this.why } = this.firstLevel());
+    this.applyCeiling();
     this.left.clear();
     this.slow = this.fast = 0;
     this.restart();
@@ -314,6 +353,7 @@ export class BattleQualityGovernor {
   }
   /** Start over after a scene (re)start: warm up again before judging. */
   restart() {
+    this.matchStart = { level: this.current(), why: this.why };
     this.last = undefined;
     this.warm = 0;
     this.intervals = [];
@@ -379,6 +419,7 @@ export class BattleQualityGovernor {
   }
   private change(level: BattleQuality) {
     this.level = level;
+    this.why = "measured";
     this.slow = this.fast = 0;
     // Judge the new level from a clean start.
     this.warm = BATTLE_PROBE.warmup / 2;

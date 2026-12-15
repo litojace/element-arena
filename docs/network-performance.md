@@ -158,9 +158,15 @@ at ~45 fps or better and at most 2% of the time stuttering; until 15 Dec
 never show on Android, so no Android phone on Auto ever stepped up). A level it had to leave is not tried again on
 that device for a week. The level is remembered per device. Before it has
 learned a device, Auto starts at Low when the device reports 2 GB of memory
-or less, or Auto already found it slow in the Plaza (the Plaza's own rule,
-`autoChoosesLow`), so an older phone's first battle does not lag while Auto
-measures; at Medium on Android; at High otherwise. It steps up after a
+or less, or Auto found it slow in the Plaza within the last week (the
+Plaza's own rule, `autoChoosesLow`; the verdict lasts `AUTO_LOW_DAYS`, 7,
+then the Plaza measures afresh, since 15 Dec 2026: before, one slow spell
+held a phone at Low for good), so an older phone's first battle does not lag
+while Auto measures; at Medium on Android; at High otherwise. On Auto each
+match report says where the match started (`start`) and why (`startWhy`:
+`plaza`, `memory`, `software`, `android`, `default` for a new device,
+`learned`, `measured` or `ceiling` after that), since `quality` is the level
+at the end. It steps up after a
 comfortable stretch if the device copes. Manual High/Low always win;
 choosing Auto again forgets what it learned and re-measures. Reduced motion
 keeps its own stricter limits at every level.

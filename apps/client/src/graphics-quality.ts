@@ -12,7 +12,10 @@
  * while you play, four seconds at a time; a device that stays under about 50
  * frames a second for three of those in a row switches to Low and is
  * remembered, with where and how slow (autoLowWhy, shown in Settings and the
- * frame-rate read-out), so its next visit starts Low straight away (a device
+ * frame-rate read-out), so its visits for the next week start Low straight
+ * away (AUTO_LOW_DAYS; then it measures afresh, as the battle's ceiling
+ * does: a verdict kept forever pinned a fast phone that had one slow spell,
+ * since the Plaza at Low no longer measures, 15 Dec 2026) (a device
  * reporting 2 GB of memory or less starts Low too, and so does a browser
  * drawing without its graphics card, gpu-check.ts). Choosing High or Low by
  * hand overrides Auto. A slow battle only trims its own decorations
@@ -29,6 +32,10 @@ const SETTING_KEY = "ea-graphics";
 const AUTO_KEY = "ea-graphics-auto";
 /** Where Auto found the device slow, and how slow ("Plaza ran at 41 fps"). */
 const AUTO_WHY_KEY = "ea-graphics-auto-why";
+/** When Auto found the device slow (ms since 1970). */
+const AUTO_AT_KEY = "ea-graphics-auto-at";
+/** Auto's Plaza verdict holds this long, then the Plaza measures afresh. */
+export const AUTO_LOW_DAYS = 7;
 
 function read(key: string) {
   try {
@@ -54,27 +61,57 @@ export function setGraphicsSetting(value: GraphicsSetting) {
   write(SETTING_KEY, value === "auto" ? null : value);
   // Picking Auto again measures afresh.
   if (value === "auto") {
-    write(AUTO_KEY, null);
-    write(AUTO_WHY_KEY, null);
+    forgetAutoLow();
   }
 }
-/** What Auto has settled on for this device (before any measuring). */
-export function autoChoosesLow(
+function forgetAutoLow() {
+  write(AUTO_KEY, null);
+  write(AUTO_WHY_KEY, null);
+  write(AUTO_AT_KEY, null);
+}
+/** Why Auto starts this device at Low before measuring it, or null. */
+export type AutoLowReason = "plaza" | "memory" | "software";
+/** The Plaza found this device slow within the last AUTO_LOW_DAYS. */
+function plazaFoundSlow(now: number) {
+  if (read(AUTO_KEY) !== "low") return false;
+  const at = Number(read(AUTO_AT_KEY));
+  if (!at) {
+    // A verdict from before verdicts had a date: its week starts now.
+    write(AUTO_AT_KEY, String(now));
+    return true;
+  }
+  if (now - at <= AUTO_LOW_DAYS * 86_400_000) return true;
+  forgetAutoLow();
+  return false;
+}
+/** Why Auto starts this device at Low (before any measuring), or null. */
+export function autoLowReason(
   memory = typeof navigator === "undefined"
     ? undefined
     : (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
   software: () => boolean = softwareRendering,
-) {
-  if (read(AUTO_KEY) === "low") return true;
-  if (typeof memory === "number" && memory > 0 && memory <= 2) return true;
+  now = Date.now(),
+): AutoLowReason | null {
+  if (plazaFoundSlow(now)) return "plaza";
+  if (typeof memory === "number" && memory > 0 && memory <= 2) return "memory";
   // Drawing on the processor: start Low rather than lag while Auto measures.
-  return software();
+  return software() ? "software" : null;
+}
+/** What Auto has settled on for this device (before any measuring). */
+export function autoChoosesLow(
+  memory?: number,
+  software?: () => boolean,
+  now?: number,
+) {
+  // Left out (undefined), each takes autoLowReason's default.
+  return autoLowReason(memory, software, now) !== null;
 }
 /** Auto found this device slow: Low from now on. `why`: where and how slow
  *  ("Plaza ran at 41 fps"), for Settings and the frame-rate read-out. */
 export function rememberAutoLow(why = "") {
   write(AUTO_KEY, "low");
   write(AUTO_WHY_KEY, why || null);
+  write(AUTO_AT_KEY, String(Date.now()));
 }
 /** Why Auto chose Low on this device, if it measured it (else ""). */
 export function autoLowWhy() {
