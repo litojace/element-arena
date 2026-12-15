@@ -8,6 +8,7 @@
  * phone four times slower), which every start used to pay.
  */
 import type { DenId } from "../../../../packages/shared/src/lobby-dens";
+import { liftMotion } from "./motion-layers";
 import { autoPaint, bakeMarkups, bakePaint, type DenPaint } from "./paint-kit";
 
 type Draw = () => string;
@@ -78,7 +79,8 @@ const posed = (art: string) =>
  * A den's painted drawing, its pictures as blob URLs: painted by hand (its
  * own painter and `bake()` marks: Clubhouse), or its own pictures first (a
  * window's view) and then its props found and painted on their own
- * (paint-kit autoPaint).
+ * (paint-kit autoPaint). Its moving pieces then lifted out of its <svg>
+ * into boxes the compositor moves (motion-layers.ts).
  */
 export async function paintDen(id: DenId): Promise<string> {
   const drawing = drawings[`./dens/${id}.ts`];
@@ -87,7 +89,9 @@ export async function paintDen(id: DenId): Promise<string> {
   const painter = painters[`./paint/${id}.ts`];
   const urls = painter ? await bakePaint(id, (await painter()).default) : {};
   const painted = withPaint(ink, urls);
-  return ink.includes("data-bake=")
-    ? withBakes(painted)
-    : autoPaint(painted, id, OUTDOOR.has(id));
+  return liftMotion(
+    ink.includes("data-bake=")
+      ? await withBakes(painted)
+      : await autoPaint(painted, id, OUTDOOR.has(id)),
+  );
 }

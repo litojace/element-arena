@@ -20,6 +20,7 @@ export function inputFiles() {
       .map((f) => `${dir}/${f}`);
   return [
     "kit.ts",
+    "motion-layers.ts",
     "paint-kit.ts",
     "paint-build.ts",
     "scenery.ts",
