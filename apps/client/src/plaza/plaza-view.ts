@@ -69,3 +69,21 @@ export function plazaView(heading: BossView | undefined): PlazaView {
       ? "left"
       : "down";
 }
+
+/**
+ * The facing angle a fighter's skin effects take in the Plaza (the battle
+ * rig's convention: x across the screen, y toward the camera): the view the
+ * Plaza draws, so effects agree with the art. A side view looks the way its
+ * `face` mirrors it (1 right). Standing still shows the front, and its
+ * effects are the front's (owner, 15 Dec: a Goldmend's halo stood edge-on
+ * beside a fighter facing the camera, from an angle of 0 or π).
+ */
+export function plazaFxAngle(view: PlazaView, face: number) {
+  return view === "down"
+    ? Math.PI / 2
+    : view === "up"
+      ? -Math.PI / 2
+      : face > 0
+        ? 0
+        : Math.PI;
+}
