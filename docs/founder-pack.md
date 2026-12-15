@@ -160,13 +160,15 @@ paid always gets the pack), so it can be turned off again at any time.
 
 Check each of these, in order, and write down who checked and when:
 
-- [ ] **The founder objects exist in production** (open item, 15 Dec). The
-      migration workflow's run on the merge (`09df291`, run 49580838028)
-      applied nothing: it logged "Production is up to date: no migrations
-      to run". `arena_ops.migration_files` already listed
-      `20261215120000_founder_pack.sql` before the merge, written outside
-      that run; by whom is not known (chưa kiểm). Confirm with a read-only
-      query (Supabase SQL editor or the service role), changing nothing:
+- [ ] **The founder objects exist in production.** The migration was
+      applied by Render's deploy itself (`preDeployCommand` in
+      `render.yaml`, `migrate-production.mjs`, at 15:51 UTC on 15 Dec,
+      `how = 'auto'`), so the GitHub Actions run on the merge (`09df291`,
+      run 49580838028) found nothing left to run ("Production is up to
+      date"). A read-only check that day (by the owner's other account)
+      found the tables and functions, and `arena_iap_purchases` empty.
+      Before turning the pack on, check again with a read-only query
+      (Supabase SQL editor or the service role), changing nothing:
 
       ```sql
       select file, how, applied_at from arena_ops.migration_files
