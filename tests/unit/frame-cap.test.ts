@@ -95,3 +95,37 @@ it("is not fooled by two calls in one frame, and reports only a screen's rate", 
   expect(screenHz(fast)).toBe(120);
   expect(screenHz(undefined)).toBeUndefined();
 });
+
+it("draws a 164 or 165 Hz screen at an even pace, every third refresh", () => {
+  // The owner's PC (15 Dec 2026): 164 Hz. Every gap between drawn frames
+  // is three refreshes (18.3 ms), never a mix of two and three.
+  for (const hz of [164, 165]) {
+    const cap = new FrameCap();
+    const gaps: number[] = [];
+    let t = 1000,
+      lastDrawn = 0;
+    for (let i = 0; i < hz * 3; i++) {
+      t += 1000 / hz + (i % 2 ? 0.4 : -0.4);
+      if (!cap.draw(t)) continue;
+      if (t > 1250 && lastDrawn) gaps.push(t - lastDrawn);
+      lastDrawn = t;
+    }
+    const refreshes = gaps.map((g) => Math.round((g * hz) / 1000));
+    expect(new Set(refreshes), `${hz} Hz`).toEqual(new Set([3]));
+  }
+});
+
+it("holds the menu fighters (the Lobby's, the Shop's) to the cap as well", async () => {
+  // Uncapped, Phaser drew the Lobby's fighter at every refresh: on a 164 Hz
+  // screen it came at 59 a second, a quarter of its frames late (15 Dec
+  // 2026). Phaser's `fps.target` is not a limit.
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(
+    new URL("../../apps/client/src/shop-preview.ts", import.meta.url),
+    "utf8",
+  );
+  const boot = src.slice(src.indexOf("postBoot:"));
+  expect(boot.slice(0, boot.indexOf("\n        },"))).toMatch(
+    /capGameFrames\(booted\)/,
+  );
+});

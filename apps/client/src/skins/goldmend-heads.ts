@@ -20,16 +20,15 @@ import {
   layerX,
   onWrapBand,
   skullTop,
-  wrapBand,
-  wrapBandLine,
 } from "./head-fit";
 
 /**
  * Each Goldmend champion's own head piece (pass 3 of
  * docs/goldmend/PROPOSAL.md), in place of the circlet they all shared. Where
- * the champion wears something of its own on its head (goggles, a crest, a
- * bandana, a yuzu, a clip), that piece is re-made for the set in porcelain
- * and gold, where it sat; where its head-top is anatomy (Lumoth's forelock,
+ * the champion wears something of its own on its head (a crest, a yuzu, a
+ * clip), that piece is re-made for the set in porcelain and gold, where it
+ * sat, or replaced by a piece of Goldmend's own (Voltkit's goggles,
+ * Coilemur's magnet, Halcyra's monocle, Tidefin's bandana: owner, 15 Dec); where its head-top is anatomy (Lumoth's forelock,
  * Astrabun's moon, Wombolder's pebble) or bare, it keeps it and wears an
  * angel's halo floating over the head, with its own mark on the halo.
  *
@@ -39,7 +38,6 @@ import {
  */
 type HeadDesign = (h: HeadCtx) => Partial<HeadPieces>;
 
-const IVORY = "#f1e6c8";
 /** The art of a layer without its wrapper's closing tag, for keeping it. */
 const own = (h: HeadCtx) => h.own;
 /** A piece that is the crest itself (it moves as the crest did). */
@@ -139,49 +137,46 @@ const flameFeathers: HeadDesign = ({ k, light, hot }) => {
   };
 };
 
-/** Tidefin's bandana, re-made in porcelain edged in gold, knotted with a gold scallop shell. */
-const bandana: HeadDesign = ({ k }) => {
+/**
+ * Tidefin's bandana gone for Goldmend's own piece (owner, 15 Dec: every base
+ * accessory replaced, not re-made): a gold circlet with a fount at its
+ * front, a tall drop of its water light in a gold bezel with porcelain spray
+ * curling out at its foot. Its near gill fronds lie over the band in
+ * profile, as they grow from the side of the head (profileFaceOrder).
+ */
+const fountCirclet: HeadDesign = ({ k, light, hot }) => {
   const top = skullTop(k),
     brow = browLine(k);
-  const y = top + (brow - top) * 0.32,
-    h = 8;
-  const band =
-    wrapBand(k, y, h, GLAZE.white, k.ink, 0.9) +
-    k.path(wrapBandLine(k, y, h, 0.12, 1.5), "none", GLAZE.gilt, 1.2) +
-    k.path(wrapBandLine(k, y, h, 0.9, 1.5), "none", GLAZE.gilt, 1.2);
-  // The knot behind: at the back's middle from behind, past the head's back in profile, at its side from the front.
-  const [x, ky] = onWrapBand(
-    k,
-    y,
-    h,
-    k.back ? 0 : k.side ? -k.side * 0.95 : 0.95,
-  );
-  const shell =
-    k.path(
-      `M${x} ${ky + 7}L${x - 7} ${ky - 1}Q${x} ${ky - 8} ${x + 7} ${ky - 1}Z`,
-      GLAZE.gilt,
-      k.ink,
-      0.9,
-    ) +
-    k.line(
-      `M${x} ${ky + 6}L${x - 4} ${ky - 2}M${x} ${ky + 6}L${x} ${ky - 4}M${x} ${ky + 6}L${x + 4} ${ky - 2}`,
-      GLAZE.giltDark,
-      0.7,
+  const y = top + (brow - top) * 0.4,
+    h = 3.6;
+  /** The fount standing on (x, by), `s` tall. */
+  const fount = (x: number, by: number, s: number) => {
+    const r = s * 0.28;
+    const drop = `M${r1(x)} ${r1(by - s)}Q${r1(x + r * 1.3)} ${r1(by - r * 1.6)} ${r1(x + r)} ${r1(by - r * 0.9)}Q${r1(x + r * 0.8)} ${r1(by)} ${r1(x)} ${r1(by)}Q${r1(x - r * 0.8)} ${r1(by)} ${r1(x - r)} ${r1(by - r * 0.9)}Q${r1(x - r * 1.3)} ${r1(by - r * 1.6)} ${r1(x)} ${r1(by - s)}Z`;
+    const spray = [-1, 1]
+      .map(
+        (d) =>
+          `M${r1(x + d * r * 0.6)} ${r1(by - 1)}C${r1(x + d * r * 1.6)} ${r1(by - 1)} ${r1(x + d * r * 2.4)} ${r1(by - r * 1.2)} ${r1(x + d * r * 1.9)} ${r1(by - r * 1.9)}C${r1(x + d * r * 1.6)} ${r1(by - r * 2.2)} ${r1(x + d * r * 1.2)} ${r1(by - r * 1.8)} ${r1(x + d * r * 1.5)} ${r1(by - r * 1.4)}`,
+      )
+      .join("");
+    return (
+      k.line(spray, k.ink, 3.6) +
+      k.line(spray, GLAZE.white, 2.2) +
+      // A gold bezel round an ink outline, its water light inside.
+      k.path(drop, "none", GLAZE.giltDark, 4.2) +
+      k.path(drop, "none", GLAZE.gilt, 3) +
+      k.path(drop, light, k.ink, 1.2) +
+      k.lume("pulse", k.path(drop, "none", light, 1.8), 2, light) +
+      k.circle(x - r * 0.35, by - r * 0.9, r * 0.28, hot, "none", 0) +
+      k.circle(x, by + 1, 2.6, GLAZE.gilt, k.ink, 0.8)
     );
-  const tails =
-    k.path(
-      `M${x - 2} ${ky + 4}q-4 8 -2 14l4 -2q-2 -6 1 -11Z`,
-      GLAZE.white,
-      k.ink,
-      0.8,
-    ) +
-    k.path(
-      `M${x + 2} ${ky + 4}q5 7 4 13l-4 -1q0 -6 -3 -10Z`,
-      IVORY,
-      k.ink,
-      0.8,
-    );
-  return { flame: band + tails + shell };
+  };
+  const crest = k.back
+    ? ""
+    : k.side
+      ? fount(...bandFront(k, y, h), 15)
+      : fount(...onWrapBand(k, y, h, 0), 18);
+  return { flame: piece("fount-circlet", goldBand(k, y, h) + crest) };
 };
 
 /** Auralynx's forehead gem, re-made as a gold diadem with a tall porcelain-set gem. */
@@ -670,7 +665,7 @@ const MYSTOWL_HALO = 13;
 const HEADS: Record<CharacterId, HeadDesign> = {
   voltkit: boltCirclet,
   cindrake: flameFeathers,
-  tidefin: bandana,
+  tidefin: fountCirclet,
   auralynx: diadem,
   // Its forelock is anatomy: kept, with a halo of gold eye-spots.
   lumoth: (h) => ({ flame: own(h), ...halo(h, eyeMark(h.k)) }),

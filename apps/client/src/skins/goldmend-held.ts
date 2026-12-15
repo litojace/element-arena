@@ -3,204 +3,268 @@ import { GLAZE } from "./goldmend-look";
 import { r1 } from "./goldmend-kit";
 import {
   CHESTNUT,
-  bladeLine,
   inMalletFrame,
   lanternSpot,
+  poleInHand,
 } from "./legend-details";
 import type { Kit } from "./modern-designs";
 
 /**
- * The pieces a champion holds, re-made for the Goldmend set (pass 2 of
- * docs/goldmend/PROPOSAL.md: a replaced part is a new design, never the old
- * outline repainted). Its own held piece is taken off (SkinArt.heldOff in
- * goldmend-art.ts) and one of these drawn where it was, in porcelain and
- * gold, lit by the champion's element: Tidefin's fin-blade becomes a
- * feather blade, Pyranda's chestnut a gold chestnut with a flame of light, Duskveil's lantern a porcelain lantern lit within, Astrabun's mochi
- * mallet an ivory mallet bound in gold.
+ * The pieces a champion holds, Goldmend's own (owner, 15 Dec: every piece
+ * still copied from the base kit replaced, not re-made): its own held piece
+ * is taken off (SkinArt.heldOff in goldmend-art.ts) and an angel's piece of
+ * the set drawn where it was, in porcelain and gold, lit by the champion's
+ * element. Each is marked `data-gm-held` with its name, for the tests.
+ *
+ *  - Tidefin: a gold crozier whose crook is a porcelain wave curling round
+ *    a lit drop of water (the font), on the stick it holds in every view.
+ *  - Astrabun: a crescent-moon scepter, a porcelain crescent cradling an
+ *    orb of its psychic light (the moon herald).
+ *  - Duskveil: a porcelain censer on gold chains, swung from its tail, its
+ *    shadow light in the pierced stars and a veil of smoke rising (the
+ *    night watch).
+ *  - Pyranda: a porcelain heart rimmed in gold, its fire glowing inside,
+ *    rays of its light above (the votive's heart), in its paw from the front.
  */
 type Held = (k: Kit, light: string, hot: string) => void;
 
 const IVORY = "#f1e6c8";
 const f = r1;
 
-/** A gold-mended crack of the element's light, between two points. */
-function crack(k: Kit, pts: [number, number][], light: string, hot: string) {
-  const d = `M${pts.map(([x, y]) => `${f(x)} ${f(y)}`).join("L")}`;
-  return k.lume("pulse", k.line(d, light, 2.4), 2, light) + k.line(d, hot, 0.8);
+/** A held piece marked with its name (data-gm-held), for the tests. */
+const named = (name: string, svg: string) =>
+  `<g data-gm-held="${name}">${svg}</g>`;
+
+/** A drop of the element's light: point up, round below, a white-hot glint. */
+function lightDrop(
+  k: Kit,
+  x: number,
+  y: number,
+  r: number,
+  light: string,
+  hot: string,
+) {
+  const d = `M${f(x)} ${f(y - r * 1.6)}Q${f(x + r * 1.2)} ${f(y - r * 0.2)} ${f(x + r)} ${f(y + r * 0.35)}Q${f(x + r * 0.7)} ${f(y + r)} ${f(x)} ${f(y + r)}Q${f(x - r * 0.7)} ${f(y + r)} ${f(x - r)} ${f(y + r * 0.35)}Q${f(x - r * 1.2)} ${f(y - r * 0.2)} ${f(x)} ${f(y - r * 1.6)}Z`;
+  return k.lume(
+    "pulse",
+    k.path(d, light, GLAZE.giltDark, 0.6) +
+      k.circle(x - r * 0.35, y, r * 0.3, hot, "none", 0),
+    1,
+    light,
+  );
 }
 
-/** Tidefin's fin-blade as a long porcelain feather on a gold guard (front and profile). */
-const featherBlade: Held = (k, light, hot) => {
-  if (k.back) return;
-  const { hx, hy, tx, ty } = bladeLine(k);
-  const len = Math.hypot(tx - hx, ty - hy),
-    ux = (tx - hx) / len,
-    uy = (ty - hy) / len,
-    nx = -uy,
-    ny = ux;
-  const at = (along: number, across: number): [number, number] => [
-    hx + ux * along + nx * across,
-    hy + uy * along + ny * across,
-  ];
-  const P = (along: number, across: number) =>
-    at(along, across).map(f).join(" ");
-  const g = 9; // the guard, this far up from the paw
-  const blade = `M${P(g, -3)}C${P(g + len * 0.3, -8)} ${P(len * 0.9, -6)} ${P(len + 4, 0)}C${P(len * 0.9, 5)} ${P(g + len * 0.3, 7)} ${P(g, 3)}Z`;
-  const quill = `M${P(g + 2, 0)}L${P(len - 2, 0)}`;
-  const edge = `M${P(g + len * 0.35, -7)}C${P(len * 0.8, -6.5)} ${P(len, -3)} ${P(len + 4, 0)}`;
-  k.put(
-    "armR",
-    k.line(`M${P(-1, 0)}L${P(g, 0)}`, k.ink, 4.4) +
-      k.line(`M${P(-1, 0)}L${P(g, 0)}`, IVORY, 2.6) +
-      k.path(blade, GLAZE.white, k.ink, 1) +
-      k.line(edge, GLAZE.gilt, 1.4) +
-      k.line(quill, GLAZE.giltDark, 1) +
-      crack(
-        k,
-        [at(len * 0.45, -4), at(len * 0.55, 1), at(len * 0.65, -2)],
-        light,
-        hot,
-      ) +
-      k.path(
-        `M${P(g, -7)}L${P(g + 2, 0)}L${P(g, 7)}L${P(g - 2, 0)}Z`,
-        GLAZE.gilt,
-        k.ink,
-        0.9,
-      ) +
-      k.circle(...at(-2, 0), 2.4, GLAZE.gilt, k.ink, 0.8),
+/**
+ * Tidefin's wave crozier: a gold staff in its paw (poleInHand, every view,
+ * clear of its gills) whose crook is a porcelain wave curling over a lit
+ * drop of water, a gold knop where the crook meets the staff.
+ */
+const waveCrozier: Held = (k, light, hot) =>
+  poleInHand(
+    k,
+    "wave-crozier",
+    (x, y) => {
+      // An open crook rising from the staff and curling over like a
+      // breaking wave, foam claws on its crest, the drop under its arch.
+      const curl = `M${x - 4} ${y + 8}L${x - 4} ${y - 1}C${x - 4} ${y - 11} ${x + 9} ${y - 12} ${x + 9} ${y - 3}C${x + 9} ${y + 1} ${x + 6} ${y + 3} ${x + 4} ${y + 1}`;
+      const claw = (cx: number, cy: number, dx: number, dy: number) =>
+        `M${f(cx - dy * 0.5)} ${f(cy + dx * 0.5)}L${f(cx + dx)} ${f(cy + dy)}L${f(cx + dy * 0.5)} ${f(cy - dx * 0.5)}Z`;
+      const claws = [
+        claw(x + 7, y - 9.5, 4, -3),
+        claw(x + 10, y - 5, 4.5, 0.5),
+        claw(x + 2, y - 11, 2.5, -4),
+      ].join("");
+      return named(
+        "wave-crozier",
+        k.path(claws, GLAZE.white, k.ink, 0.8) +
+          k.line(curl, k.ink, 5.6) +
+          k.line(curl, GLAZE.white, 3.8) +
+          k.line(
+            `M${x - 2.6} ${y - 2}C${x - 2.6} ${y - 8} ${x + 5} ${y - 10} ${x + 7.4} ${y - 4}`,
+            GLAZE.gilt,
+            1.1,
+          ) +
+          lightDrop(k, x + 2.5, y - 2, 2.8, light, hot) +
+          k.circle(x - 4, y + 7, 2.3, GLAZE.gilt, k.ink, 0.7),
+      );
+    },
+    (d) => k.line(d, k.ink, 3.8) + k.line(d, GLAZE.gilt, 2.2),
   );
-};
 
-/** Pyranda's chestnut in gold, a porcelain cap, a flame of its light on top (front). */
-const porcelainChestnut: Held = (k, light, hot) => {
+/**
+ * Pyranda's mended heart (front; its paw is hidden from the side and
+ * behind): porcelain rimmed in gold, a drop of its fire glowing inside,
+ * three rays of its light above. No flame: its Stage II candle has one.
+ */
+const mendedHeart: Held = (k, light, hot) => {
   if (k.back || k.side) return;
   const { x, y } = CHESTNUT;
+  const cy = y + 2;
+  const heart = `M${x} ${cy + 9}C${x - 6} ${cy + 4} ${x - 10} ${cy} ${x - 9} ${cy - 4}C${x - 8} ${cy - 9} ${x - 2} ${cy - 9} ${x} ${cy - 5}C${x + 2} ${cy - 9} ${x + 8} ${cy - 9} ${x + 9} ${cy - 4}C${x + 10} ${cy} ${x + 6} ${cy + 4} ${x} ${cy + 9}Z`;
+  const rays = [-1, 0, 1]
+    .map(
+      (s) =>
+        `M${x + s * 6} ${cy - (s ? 9 : 6)}L${x + s * 9} ${cy - (s ? 13 : 11)}`,
+    )
+    .join("");
   k.put(
     "armR",
-    k.path(
-      `M${x - 9} ${y + 5}Q${x - 9} ${y - 7} ${x} ${y - 9}Q${x + 9} ${y - 7} ${x + 9} ${y + 3}Q${x + 7} ${y + 11} ${x} ${y + 11}Q${x - 7} ${y + 11} ${x - 9} ${y + 5}Z`,
-      "#c9a24e",
-      k.ink,
-      1,
-    ) +
-      k.path(
-        `M${x - 8} ${y - 3}Q${x} ${y - 12} ${x + 8} ${y - 3}Q${x} ${y - 6} ${x - 8} ${y - 3}Z`,
-        GLAZE.white,
-        k.ink,
-        0.8,
-      ) +
-      crack(
-        k,
-        [
-          [x - 3, y - 2],
-          [x + 1, y + 3],
-          [x - 1, y + 8],
-        ],
-        light,
-        hot,
-      ) +
-      k.lume(
-        "pulse",
+    named(
+      "mended-heart",
+      k.lume("pulse", k.line(rays, light, 2.6), 3, light) +
+        k.line(rays, GLAZE.gilt, 1.3) +
+        // A wide ink edge with a gold rim down its middle: ink shows both sides.
+        k.path(heart, GLAZE.white, k.ink, 2.4) +
         k.path(
-          `M${x} ${y - 22}Q${x + 5} ${y - 15} ${x + 3} ${y - 10}Q${x} ${y - 8} ${x - 3} ${y - 10}Q${x - 5} ${y - 15} ${x} ${y - 22}Z`,
-          light,
+          `M${x - 6} ${cy - 5}Q${x - 6} ${cy - 1} ${x - 2} ${cy + 3}`,
           "none",
-          0,
-        ) + k.circle(x, y - 13, 1.8, hot, "none", 0),
-        1,
-        light,
-      ),
+          "#ffffff",
+          1.2,
+        ) +
+        k.path(heart, "none", GLAZE.gilt, 1) +
+        lightDrop(k, x, cy + 1.5, 3.2, light, hot),
+    ),
   );
 };
 
-/** Duskveil's lantern in porcelain: a gold cap and frame, its light inside. */
-const porcelainLantern: Held = (k, light, hot) => {
+/**
+ * Duskveil's censer, swung from its tail where its lantern hung
+ * (lanternSpot): gold chains from a ring to a porcelain bowl with a gold
+ * rim and star, a domed lid pierced where its shadow light glows through,
+ * a veil of smoke curling up from it.
+ */
+const veilCenser: Held = (k, light, hot) => {
   const { x, y } = lanternSpot(k);
+  /** A gold chain of round links from the ring down to (ex, ey). */
+  const chain = (ex: number, ey: number) => {
+    const n = 5;
+    return Array.from({ length: n }, (_, i) => {
+      const t = (i + 0.5) / n;
+      return k.circle(
+        f(x + (ex - x) * t),
+        f(y - 19 + (ey - y + 19) * t),
+        1,
+        GLAZE.gilt,
+        GLAZE.giltDark,
+        0.5,
+      );
+    }).join("");
+  };
+  const star = (sx: number, sy: number, r: number) =>
+    `M${sx} ${sy - r}L${sx + r * 0.35} ${sy - r * 0.35}L${sx + r} ${sy}L${sx + r * 0.35} ${sy + r * 0.35}L${sx} ${sy + r}L${sx - r * 0.35} ${sy + r * 0.35}L${sx - r} ${sy}L${sx - r * 0.35} ${sy - r * 0.35}Z`;
+  const holes: [number, number][] = [
+    [x - 4.5, y - 3.5],
+    [x, y - 5.5],
+    [x + 4.5, y - 3.5],
+  ];
+  const smoke = `M${x - 4.5} ${y - 6}C${x - 9} ${y - 10} ${x - 3} ${y - 14} ${x - 7} ${y - 19}M${x + 4.5} ${y - 6}C${x + 9} ${y - 10} ${x + 4} ${y - 13} ${x + 9} ${y - 18}`;
   k.put(
     "tail",
-    k.path(
-      `M${x - 9} ${y - 9}Q${x} ${y - 21} ${x + 9} ${y - 9}Z`,
-      GLAZE.gilt,
-      k.ink,
-      0.9,
-    ) +
-      k.circle(x, y - 19, 2.2, GLAZE.gilt, k.ink, 0.7) +
-      k.path(
-        `M${x - 8} ${y - 9}H${x + 8}L${x + 6} ${y + 10}H${x - 6}Z`,
-        GLAZE.white,
-        k.ink,
-        1,
-      ) +
-      k.lume(
-        "pulse",
+    named(
+      "veil-censer",
+      k.circle(x, y - 20, 2.2, "none", GLAZE.gilt, 1.2) +
+        chain(x - 10, y - 1) +
+        chain(x + 10, y - 1) +
+        k.lume("pulse", k.line(smoke, light, 1.4), 3, light) +
+        // The bowl with a gold star on it, its foot, the rim, then the lid.
         k.path(
-          `M${x} ${y - 5}Q${x + 4} ${y} ${x + 2} ${y + 4}Q${x} ${y + 6} ${x - 2} ${y + 4}Q${x - 4} ${y} ${x} ${y - 5}Z`,
-          light,
-          "none",
-          0,
-        ) + k.circle(x, y + 2, 1.4, hot, "none", 0),
-        2,
-        light,
-      ) +
-      k.line(
-        `M${x - 7} ${y - 9}L${x - 5} ${y + 10}M${x + 7} ${y - 9}L${x + 5} ${y + 10}`,
-        GLAZE.gilt,
-        1.4,
-      ) +
-      k.path(
-        `M${x - 6} ${y + 10}H${x + 6}L${x + 3} ${y + 14}H${x - 3}Z`,
-        GLAZE.gilt,
-        k.ink,
-        0.8,
-      ),
-  );
-};
-
-/** Astrabun's mochi mallet in ivory bound with gold: gold bands on the handle, gold rims on the head. */
-const goldMallet: Held = (k, light, hot) =>
-  k.put(
-    "armR",
-    inMalletFrame(k, (x) => {
-      const hx = x + 7,
-        hy = 90;
-      const head = `M${hx - 17} ${hy - 14}Q${hx} ${hy - 19} ${hx + 17} ${hy - 14}V${hy + 14}Q${hx} ${hy + 19} ${hx - 17} ${hy + 14}Z`;
-      const rim = (dx: number) =>
+          `M${x - 10} ${y + 1}Q${x - 10} ${y + 11} ${x} ${y + 11}Q${x + 10} ${y + 11} ${x + 10} ${y + 1}Z`,
+          GLAZE.white,
+          k.ink,
+          1,
+        ) +
+        k.path(star(x, y + 6, 3.2), GLAZE.gilt, k.ink, 0.5) +
         k.path(
-          `M${hx + dx - 3} ${hy - 15}H${hx + dx + 3}V${hy + 15}H${hx + dx - 3}Z`,
+          `M${x - 4} ${y + 11}H${x + 4}L${x + 3} ${y + 14}H${x - 3}Z`,
           GLAZE.gilt,
           k.ink,
           0.8,
-        );
-      return (
-        k.line(`M${x} 155L${x + 6} ${hy + 12}`, k.ink, 5.4) +
-        k.line(`M${x} 155L${x + 6} ${hy + 12}`, GLAZE.white, 3.6) +
-        [128, 112]
-          .map((y) =>
-            k.line(`M${x + (155 - y) * 0.1 - 3} ${y}h6.5`, GLAZE.gilt, 2.6),
-          )
+        ) +
+        k.path(
+          `M${x - 11} ${y - 1}H${x + 11}V${y + 2}H${x - 11}Z`,
+          GLAZE.gilt,
+          k.ink,
+          0.8,
+        ) +
+        k.path(
+          `M${x - 9} ${y - 1}Q${x - 9} ${y - 9} ${x} ${y - 10}Q${x + 9} ${y - 9} ${x + 9} ${y - 1}Z`,
+          IVORY,
+          k.ink,
+          0.9,
+        ) +
+        // Pierced openings, its shadow light glowing through.
+        holes
+          .map(([hx, hy]) => k.circle(hx, hy, 1.6, k.ink, "none", 0))
           .join("") +
-        k.path(head, IVORY, k.ink, 1) +
-        rim(-14) +
-        rim(14) +
-        crack(
-          k,
-          [
-            [hx - 4, hy - 12],
-            [hx + 2, hy - 2],
-            [hx - 2, hy + 10],
-          ],
+        k.lume(
+          "pulse",
+          holes
+            .map(([hx, hy]) => k.circle(hx, hy, 1, light, "none", 0))
+            .join("") + k.circle(x, y - 5.5, 0.5, hot, "none", 0),
+          2,
           light,
-          hot,
-        )
-      );
-    }),
+        ) +
+        k.circle(x, y - 11, 1.8, GLAZE.gilt, k.ink, 0.6) +
+        chain(x, y - 12),
+    ),
+  );
+};
+
+/**
+ * Astrabun's crescent scepter, held where its mallet was (inMalletFrame):
+ * a porcelain staff with gold bands, a gold knop, and a porcelain crescent
+ * moon cradling an orb of its psychic light, a gold star above.
+ */
+const crescentScepter: Held = (k, light, hot) =>
+  k.put(
+    "armR",
+    named(
+      "crescent-scepter",
+      inMalletFrame(k, (x) => {
+        const hx = x + 7,
+          hy = 92;
+        // A crescent opening upward: a deep arc below, a shallow one inside it.
+        const moon = `M${hx - 18} ${hy - 6}A18 18 0 0 0 ${hx + 18} ${hy - 6}A24 24 0 0 1 ${hx - 18} ${hy - 6}Z`;
+        const staff = `M${x} 155L${x + 6} ${hy + 11}`;
+        return (
+          k.line(staff, k.ink, 5.4) +
+          k.line(staff, GLAZE.white, 3.6) +
+          [130, 114]
+            .map((y) =>
+              k.line(`M${x + (155 - y) * 0.13 - 3} ${y}h6.5`, GLAZE.gilt, 2.6),
+            )
+            .join("") +
+          k.circle(x + 6, hy + 12, 3.2, GLAZE.gilt, k.ink, 0.8) +
+          k.lume(
+            "pulse",
+            k.circle(hx, hy - 9.5, 7.5, light, GLAZE.giltDark, 0.7),
+            2,
+            light,
+          ) +
+          k.circle(hx - 2.5, hy - 12, 2, hot, "none", 0) +
+          k.path(moon, GLAZE.white, k.ink, 1) +
+          k.path(
+            `M${hx + 16.5} ${hy - 4.5}A24 24 0 0 1 ${hx - 16.5} ${hy - 4.5}`,
+            "none",
+            GLAZE.gilt,
+            1.2,
+          ) +
+          k.path(
+            `M${hx} ${hy - 29}L${hx + 1.8} ${hy - 24.8}L${hx + 6} ${hy - 23}L${hx + 1.8} ${hy - 21.2}L${hx} ${hy - 17}L${hx - 1.8} ${hy - 21.2}L${hx - 6} ${hy - 23}L${hx - 1.8} ${hy - 24.8}Z`,
+            GLAZE.gilt,
+            k.ink,
+            0.6,
+          )
+        );
+      }),
+    ),
   );
 
 const HELD: Partial<Record<CharacterId, Held>> = {
-  tidefin: featherBlade,
-  pyranda: porcelainChestnut,
-  duskveil: porcelainLantern,
-  astrabun: goldMallet,
+  tidefin: waveCrozier,
+  pyranda: mendedHeart,
+  duskveil: veilCenser,
+  astrabun: crescentScepter,
 };
 
 /** Champions whose held piece a Goldmend re-makes (SkinArt.heldOff). */
