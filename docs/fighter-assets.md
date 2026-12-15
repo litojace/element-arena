@@ -124,9 +124,9 @@ to keep texture memory low on phones.
 Coilemur, Pyranda, Glacelle, Halcyra, Sunbara, Astrabun, Wombolder and
 Shadopus started from the front-view prototypes in
 `docs/new-champions/prototype/art.js`. Their side and rear anatomy is in
-`creature-profile.ts` like the originals'. A few parts reach past the usual
-crop boxes (`frontPartBounds` / `profilePartBounds`): Halcyra's beak hangs over
-its chest and Astrabun's mallet rises past its paw. Glacelle's translucent body
+`creature-profile.ts` like the originals'. Each part's crop box is
+measured from its drawing (docs/rig-bounds.md), so Halcyra's beak over its
+chest and Astrabun's mallet past its paw need no exceptions. Glacelle's translucent body
 skips the hidden neck and shoulder underpainting, which would show through.
 In the rig, Glacelle floats (like Mystowl), Wombolder steps heavily (like
 Terradon, its rump plate following the torso), Shadopus's tentacles sway, and

@@ -275,6 +275,14 @@ describe("champion skin art", () => {
     }
   });
 
+  /** Where a rig texture's pivot lies in the art (units), from its crop. */
+  const jointInArt = (a: ReturnType<typeof rigAssets>[number]) => {
+    const [x, y, w, h] = atob(a.url.split(",")[1])
+      .match(/viewBox="([^"]+)"/)![1]
+      .split(" ")
+      .map(Number);
+    return [+(x + a.originX * w).toFixed(2), +(y + a.originY * h).toFixed(2)];
+  };
   it("never changes a fighter's size, pivots or placement (fairness)", () => {
     for (const s of CHAMPION_SKINS) {
       const shape = (a: ReturnType<typeof rigAssets>[number]) => [
@@ -285,7 +293,8 @@ describe("champion skin art", () => {
         a.x,
         a.y,
       ];
-      const base = rigAssets(s.champion).map(shape);
+      const own = rigAssets(s.champion);
+      const base = own.map(shape);
       for (const stage of [1, 2, 3]) {
         // Light layers ride over their parts with the same crops (checked
         // in lume-layers.test.ts); the parts themselves must not change.
@@ -297,25 +306,17 @@ describe("champion skin art", () => {
               skinned.find((a) => a.key === l.key.replace(/~lume-.*$/, ""))!,
             ),
           );
-        // Same pivots and placement. A costume may crop a wider box than
-        // the champion's own outline (so a surfboard or a torch on a pole
-        // isn't cut off), but only transparent margin is added: the box
-        // still holds the default one, with the pivot at the same point.
+        // Same pivots and placement. Each look crops a part to what it
+        // draws (animation/rig-bounds.ts), so a costume's box can be wider
+        // or narrower than the champion's own; the joint stays the same
+        // point of the art, and the part the same place on the fighter.
         expect(skinned.length, `${s.id} stage ${stage}`).toBe(base.length);
-        skinned.map(shape).forEach((k, i) => {
-          const b = base[i];
-          const where = `${skinned[i].key} stage ${stage}`;
+        skinned.forEach((a, i) => {
+          const k = shape(a),
+            b = base[i];
+          const where = `${a.key} stage ${stage}`;
           expect([k[4], k[5]], where).toEqual([b[4], b[5]]);
-          const left = (v: number[]) => -v[2] * v[0],
-            top = (v: number[]) => -v[3] * v[1];
-          expect(left(k), where).toBeLessThanOrEqual(left(b) + 0.01);
-          expect(top(k), where).toBeLessThanOrEqual(top(b) + 0.01);
-          expect(left(k) + k[0], where).toBeGreaterThanOrEqual(
-            left(b) + b[0] - 0.01,
-          );
-          expect(top(k) + k[1], where).toBeGreaterThanOrEqual(
-            top(b) + b[1] - 0.01,
-          );
+          expect(jointInArt(a), where).toEqual(jointInArt(own[i]));
         });
         expect(new Set(skinned.map((a) => a.key)).size).toBe(skinned.length);
         expect(skinned.every((a) => a.key.includes(`~${s.id}`))).toBe(true);
