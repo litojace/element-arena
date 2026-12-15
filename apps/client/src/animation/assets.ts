@@ -308,8 +308,15 @@ export interface LumeLayer {
 export const lumeLayers = new Map<string, LumeLayer[]>();
 const LUME =
   /<g class="lume" data-lume="(pulse|blink|chase|twinkle)" data-i="(\d+)"/g;
-const LUME_STYLE =
-  `<defs><filter id="lume-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.6" result="b"/>` +
+/**
+ * The glow's region is the whole picture (userSpaceOnUse), never a share of
+ * the glowing piece's own box: a flat piece (a halo's ellipse, a few units
+ * tall) left too little room above and below for the blur, which was cut
+ * flat at the top and bottom (owner, 15 Dec: "ánh sáng bị cắt lẹm trên và
+ * dưới").
+ */
+export const LUME_STYLE =
+  `<defs><filter id="lume-glow" filterUnits="userSpaceOnUse" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/>` +
   `<feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>` +
   `<style>*{visibility:hidden}clipPath *,mask *{visibility:visible}.lume-on,.lume-on *{visibility:visible}.lume-on{filter:url(#lume-glow)}</style>`;
 function lumeAssets(base: RigAsset, svg: string): RigAsset[] {
