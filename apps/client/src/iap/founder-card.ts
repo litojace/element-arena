@@ -31,13 +31,15 @@ const face = (picture: string, icon: IconName, name: string) =>
  * A piece the game can draw opens its preview (founder-preview.ts) when
  * tapped; one whose art isn't in yet is only listed.
  */
-const piece = (which: FounderPiece, inner: string) =>
-  founderPieceDrawn(which)
+const piece = (which: FounderPiece, inner: string) => {
+  const cls = which === "title" ? " is-title" : "";
+  return founderPieceDrawn(which)
     ? line(
         `<button type="button" class="founder-preview" data-founder-preview="${which}">${inner}</button>`,
-        " is-preview",
+        `${cls} is-preview`,
       )
-    : line(inner);
+    : line(inner, cls);
+};
 
 export function founderCard(champion: CharacterId) {
   const s = founderState();
@@ -68,7 +70,9 @@ export function founderCard(champion: CharacterId) {
         esc(t("shop.founder.aura")),
       ),
     ),
-    // The title in its tier's lettering, as it is worn.
+    // The title in its tier's lettering, as it is worn, in the title
+    // catalogue's colour: the Founder design's migration sets it (its
+    // --founder colour), never the UI gold. Until then the table default.
     piece(
       "title",
       face(
@@ -97,11 +101,15 @@ export function founderCard(champion: CharacterId) {
           },
         )
       : `<p class="ui-note founder-guest">${esc(t("shop.founder.guest"))}</p>`;
-  const restore = button(t("shop.founder.restore"), {
-    icon: "again",
-    disabled: busy,
-    attrs: { "data-founder-restore": true },
-  });
+  // Restore Purchases is for a pack bought but not here; once it is yours,
+  // "Yours!" says it all (one button fewer).
+  const restore = owned
+    ? ""
+    : button(t("shop.founder.restore"), {
+        icon: "again",
+        disabled: busy,
+        attrs: { "data-founder-restore": true },
+      });
   const note = s.note
     ? `<p class="ui-note founder-note" role="status">${esc(s.note)}</p>`
     : "";

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
 import { openLobby, settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
@@ -66,6 +66,28 @@ async function openShop(page: Page, size: Size, lang: Locale) {
   return errors;
 }
 
+/**
+ * A title drawn by titleTag: cut words ("…"), or a star alone on a line
+ * (each star must sit on the same line as the words next to it).
+ */
+function titleProblems(tag: Locator) {
+  return tag.evaluate((e) => {
+    const out: string[] = [];
+    const words = e.querySelector(":scope > span")!;
+    if (words.scrollWidth > words.clientWidth + 1) out.push("cut");
+    const lines = Array.from(words.getClientRects());
+    const stars = Array.from(e.querySelectorAll(":scope > i"));
+    stars.forEach((star, n) => {
+      const r = star.getBoundingClientRect();
+      const line = n === 0 ? lines[0] : lines[lines.length - 1];
+      const mid = r.top + r.height / 2;
+      if (!line || mid < line.top - 2 || mid > line.bottom + 2)
+        out.push(`star ${n} alone on a line`);
+    });
+    return out;
+  });
+}
+
 for (const lang of ["en", "es", "vi"] as Locale[])
   for (const size of SIZES)
     test(`the Founder card in ${lang} at ${label(size)}`, async ({
@@ -88,15 +110,11 @@ for (const lang of ["en", "es", "vi"] as Locale[])
         await settle(page);
         // Contents before buying: coins, frame, aura and title.
         await expect(card.locator(".founder-item")).toHaveCount(4);
-        // The title reads whole in the card, never cut to "…".
-        const cut = await card
-          .locator(".founder-item .title-tag")
-          .evaluate((e) =>
-            Array.from(e.querySelectorAll("span")).some(
-              (x) => x.scrollWidth > x.clientWidth + 1,
-            ),
-          );
-        expect(cut).toBe(false);
+        // The title reads whole in the card, never cut to "…", and no star
+        // drops onto a line of its own when it wraps.
+        expect(
+          await titleProblems(card.locator(".founder-item .title-tag")),
+        ).toEqual([]);
         const buy = card.locator("[data-founder-buy]");
         await expect(buy).toContainText("$9.99");
         await expect(buy).toHaveClass(/is-primary/);
@@ -174,6 +192,8 @@ for (const lang of ["en", "es", "vi"] as Locale[])
         await buy.click();
         await expect(card.locator(".founder-owned")).toBeVisible();
         await expect(card.locator("[data-founder-buy]")).toHaveCount(0);
+        // Owned: "Yours!" is enough; Restore Purchases goes.
+        await expect(card.locator("[data-founder-restore]")).toHaveCount(0);
         expect(await page.evaluate(() => (window as any).__storeCalls)).toEqual(
           [
             ["buy", "6f1c2a8e-3b4d-4e5f-8a9b-0c1d2e3f4a5b"],

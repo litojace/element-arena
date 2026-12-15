@@ -162,3 +162,8 @@
 :root[data-ui="poster"] .founder-item .title-tag {
   font-weight: 700;
 }
+/* The title's line spans both columns, so a long title (Vietnamese,
+   Spanish) has room and wraps only when it must. */
+:root[data-ui="poster"] .founder-item.is-title {
+  grid-column: 1 / -1;
+}
