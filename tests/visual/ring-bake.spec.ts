@@ -355,16 +355,27 @@ for (const { skin, champion } of SKINS)
               g.setTransform(zoom, 0, 0, zoom, 0, 0);
               return { c, g, fx: canvasGraphics(g) };
             };
+            // The Plaza's layers, in its order (plaza-cosmetics.ts): behind
+            // the fighter, the halo's far side, its near side, the front.
             const back = layer(),
+              haloBack = layer(),
+              haloFront = layer(),
               front = layer();
             const x = (w / zoom) * ((i + 0.5) / views.length),
               y = h / zoom - 22;
-            const rings = bake.canvasRingSink(back.g, back.fx, front.fx, now);
+            const rings = bake.canvasRingSink(
+              back.g,
+              { under: back.fx, front: front.fx },
+              now,
+              { under: haloBack.fx, front: haloFront.fx },
+            );
             if (rings) placed++;
             drawSkinFx(
               {
                 g: front.fx,
                 under: back.fx,
+                halo: haloFront.fx,
+                haloBehind: haloBack.fx,
                 emit: () => {},
                 chance: () => false,
                 x,
@@ -389,8 +400,8 @@ for (const { skin, champion } of SKINS)
               art,
               3,
             );
-            o.drawImage(back.c, 0, 0);
-            o.drawImage(front.c, 0, 0);
+            for (const l of [back, haloBack, haloFront, front])
+              o.drawImage(l.c, 0, 0);
           });
           return o.getImageData(0, 0, w, h).data;
         };
