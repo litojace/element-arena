@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { openLobby, skipTour } from "./helpers";
 import { writeFileSync } from "node:fs";
 const DENS = (process.env.DENS ?? "club,locker,tree,dojo,beach,cabin,roof,space").split(",");
-test.use({ viewport: { width: Number(process.env.VW ?? 3440), height: Number(process.env.VH ?? 1440) } });
+test.use({ viewport: { width: Number(process.env.VW ?? 3440), height: Number(process.env.VH ?? 1440) }, deviceScaleFactor: Number(process.env.DPR ?? 1) });
 for (const den of DENS)
   test(`den paint ${den}`, async ({ page, browser }) => {
     test.setTimeout(240_000);
@@ -24,8 +24,8 @@ for (const den of DENS)
     const span = 3;
     const paints = ev.filter((e: any) => e.name === "Paint" && e.ph === "X");
     const raster = ev.filter((e: any) => /RasterTask|TileManager::RunRasterTask/.test(e.name) && e.ph === "X");
-    const main = ev.filter((e: any) => e.ph === "X" && e.name === "RunTask" && e.tid === ev.find((m: any) => m.name === "thread_name" && m.args?.name === "CrRendererMain")?.tid); const commits = ev.filter((e: any) => e.name === "Commit" && e.ph === "X");
+    const main = ev.filter((e: any) => e.ph === "X" && e.name === "RunTask" && e.tid === ev.find((m: any) => m.name === "thread_name" && m.args?.name === "CrRendererMain")?.tid); const threads: Record<string,string> = {}; for (const m of ev) if (m.name === "thread_name") threads[`${m.pid}:${m.tid}`] = m.args?.name; const busy = (t: string) => Math.round(ev.filter((e: any) => e.ph === "X" && e.name === "RunTask" && threads[`${e.pid}:${e.tid}`] === t).reduce((a: number, e: any) => a + e.dur, 0) / 1000 / span); const commits = ev.filter((e: any) => e.name === "Commit" && e.ph === "X");
     const draws = ev.filter((e: any) => e.name === "DrawFrame" || e.name === "Graphics.Pipeline.DrawAndSwap" ).length;
     const layers = await page.evaluate(() => document.getElementById("lobby-den")!.querySelectorAll(".den-m").length);
-    console.log("DENPAINT " + JSON.stringify({ den, rafFps: +fps.toFixed(1), paintsPerSec: Math.round(paints.length / span), paintMsPerSec: Math.round(paints.reduce((a: number, e: any) => a + e.dur, 0) / 1000 / span), rasterTasksPerSec: Math.round(raster.length / span), rasterMsPerSec: Math.round(raster.reduce((a: number, e: any) => a + (e.dur ?? 0), 0) / 1000 / span), commitsPerSec: Math.round(commits.length / span), drawsPerSec: Math.round(draws / span), moving: layers, mainBusyMsPerSec: Math.round(main.reduce((a: number, e: any) => a + e.dur, 0) / 1000 / span) }));
+    console.log("DENPAINT " + JSON.stringify({ den, rafFps: +fps.toFixed(1), paintsPerSec: Math.round(paints.length / span), paintMsPerSec: Math.round(paints.reduce((a: number, e: any) => a + e.dur, 0) / 1000 / span), rasterTasksPerSec: Math.round(raster.length / span), rasterMsPerSec: Math.round(raster.reduce((a: number, e: any) => a + (e.dur ?? 0), 0) / 1000 / span), commitsPerSec: Math.round(commits.length / span), drawsPerSec: Math.round(draws / span), moving: layers, vizBusyMsPerSec: busy("VizCompositorThread"), gpuBusyMsPerSec: busy("CrGpuMain"), rasterBusyMsPerSec: busy("CompositorTileWorker1") + busy("CompositorTileWorker2"), mainBusyMsPerSec: Math.round(main.reduce((a: number, e: any) => a + e.dur, 0) / 1000 / span) }));
   });

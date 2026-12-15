@@ -1,0 +1,18 @@
+/**
+ * The game's first script (index.html): the player's language, then the
+ * game (main.ts). Screens word their lines as their scripts load, so a
+ * language other than English (its own script, i18n/locales/) has to be in
+ * place before any of them runs. The game's script and stylesheet are
+ * fetched with the page all the same (vite.config.ts, preloadGame).
+ */
+import { languageReady } from "./i18n";
+
+languageReady()
+  .then(() => import("./main"))
+  .catch((error: unknown) => {
+    // The boot screen's watch (index.html) reloads on a script that failed
+    // to load: it hears an uncaught error, which a rejected import isn't.
+    setTimeout(() => {
+      throw error;
+    });
+  });

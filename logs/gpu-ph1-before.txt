@@ -1,0 +1,5 @@
+DENPAINT {"den":"club","rafFps":9.1,"paintsPerSec":22,"paintMsPerSec":3,"rasterTasksPerSec":2,"rasterMsPerSec":0,"commitsPerSec":9,"drawsPerSec":18,"moving":23,"vizBusyMsPerSec":11,"gpuBusyMsPerSec":1011,"rasterBusyMsPerSec":0,"mainBusyMsPerSec":85}
+DENPAINT {"den":"cabin","rafFps":4.9,"paintsPerSec":12,"paintMsPerSec":3,"rasterTasksPerSec":35,"rasterMsPerSec":1,"commitsPerSec":5,"drawsPerSec":10,"moving":29,"vizBusyMsPerSec":8,"gpuBusyMsPerSec":975,"rasterBusyMsPerSec":0,"mainBusyMsPerSec":59}
+DENPAINT {"den":"roof","rafFps":8.1,"paintsPerSec":20,"paintMsPerSec":7,"rasterTasksPerSec":56,"rasterMsPerSec":2,"commitsPerSec":8,"drawsPerSec":16,"moving":105,"vizBusyMsPerSec":10,"gpuBusyMsPerSec":1008,"rasterBusyMsPerSec":0,"mainBusyMsPerSec":87}
+DENPAINT {"den":"space","rafFps":3.1,"paintsPerSec":9,"paintMsPerSec":2,"rasterTasksPerSec":22,"rasterMsPerSec":1,"commitsPerSec":3,"drawsPerSec":6,"moving":29,"vizBusyMsPerSec":7,"gpuBusyMsPerSec":1084,"rasterBusyMsPerSec":0,"mainBusyMsPerSec":41}
+  4 passed (58.9s)

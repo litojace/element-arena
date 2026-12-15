@@ -1,0 +1,107 @@
+/** Japanese: every line of en.ts, in the same order. */
+import type { Lines } from "../../define";
+import type { chat } from "./en";
+
+const lines: Lines<typeof chat> = {
+  "chat.quick.hi": "やあ！",
+  "chat.quick.gg": "GG",
+  "chat.quick.thanks": "ありがとう！",
+  "chat.quick.wp": "ナイスプレイ！",
+  "chat.quick.nice": "いいね！",
+  "chat.quick.oops": "おっと",
+  "chat.quick.ready": "準備OK！",
+  "chat.quick.go": "いくよ！",
+  "chat.quick.again": "もう1戦？",
+  "chat.quick.wait": "待って",
+  "chat.quick.brb": "すぐ戻る",
+  "chat.quick.attack": "攻撃！",
+  "chat.quick.back": "下がって",
+  "chat.quick.help": "助けて",
+  "chat.quick.omw": "向かってる",
+  "chat.quick.group": "集合",
+  "chat.quick.careful": "気をつけて！",
+  "chat.refusal.off": "設定でチャットがオフになってるよ。",
+  "chat.refusal.guest": "チャットで文字を打つにはアカウントを作ってね。",
+  "chat.refusal.quick": "チャットがクイックチャットのみの設定だよ。",
+  "chat.refusal.place": "ここではクイックチャットが使えるよ。",
+  "chat.refusal.battle": "バトル中はクイックチャットを使ってね。",
+  "chat.refusal.calls": "コールはバトル中だけだよ。",
+  "chat.filter.empty": "メッセージを入力してね。",
+  "chat.filter.links": "チャットではリンクを送れないよ。",
+  "chat.filter.contact": "チャットではメールアドレスや電話番号を送れないよ。",
+  "chat.button": "チャット",
+  "chat.buttonNew": "チャット、新着{n}件",
+  "chat.tabs": "チャットチャンネル",
+  "chat.tab.party": "パーティー",
+  "chat.tab.team": "チーム",
+  "chat.tab.room": "部屋",
+  "chat.tab.place": "近く",
+  "chat.tab.friend": "フレンド",
+  "chat.gear": "チャット設定",
+  "chat.close": "チャットを閉じる",
+  "chat.mode.free": "オン",
+  "chat.mode.quick": "クイックのみ",
+  "chat.mode.off": "オフ",
+  "chat.mode.note.free":
+    "パーティー、部屋、フレンドと文字でチャット。クイックチャットはどこでもOK。メッセージをタップでミュート、ブロック、通報。",
+  "chat.mode.note.quick":
+    "定型文とエモートだけ：打ったメッセージは送らないし、届かないよ。",
+  "chat.mode.note.off":
+    "チャットは全部オフ。チームのレイドシグナルはアリーナに出るよ。",
+  "chat.push.toggle": "フレンドのメッセージを通知",
+  "chat.news.toggle": "運営からのゲームニュース",
+  "chat.push.note.on":
+    "この端末でオン：留守中にフレンドからメッセージが来たら通知するよ（誰からかだけで、内容は出ないよ）。下をオンにしておけば運営のニュースも届くよ。",
+  "chat.push.note.off":
+    "留守中にフレンドからメッセージが来たら通知（誰からかだけで、内容は出ないよ）と、運営のニュースが届くよ。",
+  "chat.push.note.installFirst":
+    "iPhoneとiPadでは、先にゲームをホーム画面に追加して（共有→ホーム画面に追加）、そこでオンにしてね。",
+  "chat.push.note.blocked":
+    "ブラウザの設定でこのゲームの通知がブロックされているよ。",
+  "chat.push.stayOff": "通知はオフのままだよ。",
+  "chat.push.onFailed": "通知をオンにできなかった。もう一回やってみてね。",
+  "chat.push.offFailed": "通知をオフにできなかった。もう一回やってみてね。",
+  "chat.push.first": "先に通知をオンにしてね。",
+  "chat.push.newsFailed":
+    "ゲームニュースを変更できなかった。もう一回やってみてね。",
+  "chat.back": "フレンド一覧",
+  "chat.quickChat": "クイックチャット",
+  "chat.input": "メッセージ",
+  "chat.send": "送信",
+  "chat.watching": "観戦中",
+  "chat.mute": "ミュート",
+  "chat.block": "ブロック",
+  "chat.report": "通報",
+  "chat.cancel": "キャンセル",
+  "chat.muted": "ゲームを再起動するまで{name}をミュートしたよ。",
+  "chat.report.ask":
+    "{name}のこのメッセージを通報する？直近のメッセージも一緒に送られるよ。",
+  "chat.report.sent":
+    "通報を送ったよ。ありがとう：通報はすべて確認しているよ。",
+  "chat.report.failed": "通報を送れなかった。もう一回やってみてね。",
+  "chat.friend.online": "{name}、オンライン",
+  "chat.friend.offline": "{name}、オフライン",
+  "chat.friend.onlineNew": "{name}、オンライン、新着{n}件",
+  "chat.friend.offlineNew": "{name}、オフライン、新着{n}件",
+  "chat.friend.away": "{name}はオフラインなので、このメッセージは届かないよ。",
+  "chat.empty.off": "チャットはオフだよ。上の歯車でオンにしてね。",
+  "chat.empty.nowhere":
+    "フレンドをパーティーに誘うか、部屋に入るとチャットできるよ。",
+  "chat.empty.loading": "フレンドを読み込み中…",
+  "chat.empty.noFriends":
+    "ロビー左のフレンドから追加すると、ここでメッセージできるよ。",
+  "chat.empty.team": "チームだけが読めるよ。ここでキャラを相談しよう。",
+  "chat.empty.room": "部屋は両チームが読めるよ。ピックの相談はチームで。",
+  "chat.empty.none": "まだメッセージはないよ。あいさつしよう！",
+  "chat.form.nobody": "まだチャット相手がいないよ。",
+  "chat.form.chooseFriend": "フレンドを選んでね。",
+  "chat.form.quickOnly": "今はクイックチャットのみ。",
+  "chat.sendFailed": "送れなかった。もう一回やってみてね。",
+  "chat.battle.muteOthers": "ほかの人をミュート",
+  "chat.battle.othersMuted": "ほかの人をミュート中",
+  "chat.battle.mutePlayers": "プレイヤーをミュート",
+  "chat.battle.playersMuted": "プレイヤーをミュート中",
+  "chat.time.yesterday": "昨日 {time}",
+};
+
+export default lines;

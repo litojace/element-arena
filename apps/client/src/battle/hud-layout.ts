@@ -1,0 +1,126 @@
+import { badgeClear, setBadgeClear } from "./battle-state";
+import { fitRenderer } from "./battle-renderer";
+import { type PlateBox } from "./arena-scene";
+import type { BattleLayoutDeps as Deps } from "../main";
+
+/*
+ * The battle HUD's layout (docs/code-health-plan.md, step D5): one layout
+ * pass a frame at most, nameplates measured only when their title
+ * changes, and the off-screen arrow kept clear of plates and badges.
+ * Moved out of main.ts as it was; what it uses of main.ts is handed over
+ * once (bindHudLayout).
+ */
+
+// main.ts's part, bound once by bindHudLayout.
+let $!: Deps["$"];
+export function bindHudLayout(deps: Deps) {
+  ({ $ } = deps);
+}
+
+let battleLayoutFrame = 0;
+/** Layout writes from a resize callback must wait until the next frame (Safari). */
+export function scheduleBattleLayout() {
+  if (battleLayoutFrame) return;
+  battleLayoutFrame = requestAnimationFrame(() => {
+    battleLayoutFrame = 0;
+    if ($("battle").hidden) return;
+    const raidHud = document.getElementById("raid-hud");
+    if (raidHud)
+      $("battle").style.setProperty(
+        "--desktop-raid-hud-height",
+        `${Math.ceil(raidHud.getBoundingClientRect().height)}px`,
+      );
+    const panel = $("hud").getBoundingClientRect();
+    const callout = document
+      .getElementById("phase-label")
+      ?.getBoundingClientRect();
+    const height = Math.ceil(
+      Math.max(panel.bottom, callout?.bottom ?? panel.bottom) - panel.top,
+    );
+    $("battle").style.setProperty("--match-hud-height", `${height + 8}px`);
+    // Where the PvP badge (and its note) covers the arena, in the arena's
+    // own pixels: nameplates stay below it.
+    const frame = $("game").parentElement?.getBoundingClientRect();
+    if ($("hud").classList.contains("hud-badge") && frame && panel.width) {
+      const note =
+        callout && callout.height > 0 && !$("phase-label").hidden
+          ? callout
+          : panel;
+      setBadgeClear({
+        left: Math.min(panel.left, note.left) - frame.left,
+        right: Math.max(panel.right, note.right) - frame.left,
+        bottom: Math.max(panel.bottom, note.bottom) - frame.top + 4,
+      });
+    } else setBadgeClear(null);
+    fitRenderer();
+  });
+}
+/** A nameplate's size, measured again only when its title changes (the
+ * labels move every frame by transform alone). A hidden plate is never
+ * measured: it reads as 0, is not cached, and each read forces a layout. */
+const nameplateSizes = new WeakMap<
+  HTMLElement,
+  { title: string; w: number; h: number }
+>();
+export function nameplateSize(label: HTMLElement, title: string) {
+  if (label.hidden) return { w: 0, h: 0 };
+  let size = nameplateSizes.get(label);
+  if (!size || size.title !== title) {
+    const w = label.offsetWidth,
+      h = label.offsetHeight;
+    if (!w || !h) return { w: 0, h: 0 };
+    size = { title, w, h };
+    nameplateSizes.set(label, size);
+  }
+  return size;
+}
+/** The off-screen arrow, BEARING_SIZE across and placed by its middle. */
+const BEARING_SIZE = 24;
+const overlapsPlate = (x: number, y: number, plate?: PlateBox) => {
+  const half = BEARING_SIZE / 2;
+  return (
+    !!plate &&
+    plate.w > 0 &&
+    x + half > plate.x - plate.w / 2 &&
+    x - half < plate.x + plate.w / 2 &&
+    y + half > plate.bottom - plate.h &&
+    y - half < plate.bottom
+  );
+};
+const underBadge = (x: number, y: number) => {
+  const half = BEARING_SIZE / 2;
+  return (
+    !!badgeClear &&
+    x + half > badgeClear.left &&
+    x - half < badgeClear.right &&
+    y - half < badgeClear.bottom
+  );
+};
+/** Where the arrow goes: its spot on the circle, kept out from under the
+ * PvP badge (just below it) and off your own name (above the name, or
+ * beside it when above would be under the badge). */
+export function bearingSpot(x: number, y: number, plate?: PlateBox) {
+  const half = BEARING_SIZE / 2;
+  if (underBadge(x, y)) y = badgeClear!.bottom + half;
+  if (plate && overlapsPlate(x, y, plate)) {
+    const above = plate.bottom - plate.h - half - 3;
+    if (!underBadge(x, above)) y = above;
+    else x = plate.x + (x >= plate.x ? 1 : -1) * (plate.w / 2 + half + 3);
+  }
+  if (underBadge(x, y)) y = badgeClear!.bottom + half;
+  return { x, y };
+}
+/** How high a nameplate's bottom may go: 54 px, or below the badge for a
+ * plate that would reach under it. */
+export function nameplateFloor(label: HTMLElement, title: string, x: number) {
+  if (!badgeClear) return 54;
+  const { w, h } = nameplateSize(label, title);
+  return x + w / 2 > badgeClear.left && x - w / 2 < badgeClear.right
+    ? Math.max(54, badgeClear.bottom + h)
+    : 54;
+}
+
+/** The off-screen arrow circles the fighter at this distance (CSS px),
+ * around a point this far (world px) above the feet. */
+export const BEARING_RADIUS = 46;
+export const BEARING_LIFT = 32;
