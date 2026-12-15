@@ -3,7 +3,9 @@ import {
   DESIGNS,
   backUnder,
   onPole,
+  overShoulder,
   putUnder,
+  slungProp,
   torso,
   type Design,
   type Kit,
@@ -11,6 +13,8 @@ import {
 import { CHESTNUT, lanternSpot } from "./legend-details";
 import {
   backdropBehindHead,
+  browLine,
+  clearOfHead,
   onWrapBand,
   wrapBand,
   wrapBandLine,
@@ -797,18 +801,21 @@ export const WA: Record<CharacterId, Design> = {
       );
       // The uchiwa tucked in the obi at the back peeks over the shoulder.
       const s = k.side ? -k.side : 1,
-        ux = k.C + s * (k.side ? 16 : 30),
-        uy = k.T - 14;
+        uy = k.T - 14,
+        ux = overShoulder(k, { side: 16, front: 30 }, s, uy, 6);
       k.put(
         "body",
         k.line(`M${k.C + s * 6} ${k.B - 12}L${ux} ${uy + 8}`, WOOD_D, 1.6) +
-          k.circle(ux, uy, 10, WHITE, k.ink, 0.8) +
-          k.circle(ux, uy, 7.4, "#7ab8ff", "none", 0) +
-          k.lume(
-            "blink",
-            k.circle(ux + 2, uy - 2, 1.6, "#d8ff6a", "none", 0),
-            4,
-            "#d8ff6a",
+          slungProp(
+            "uchiwa",
+            k.circle(ux, uy, 10, WHITE, k.ink, 0.8) +
+              k.circle(ux, uy, 7.4, "#7ab8ff", "none", 0) +
+              k.lume(
+                "blink",
+                k.circle(ux + 2, uy - 2, 1.6, "#d8ff6a", "none", 0),
+                4,
+                "#d8ff6a",
+              ),
           ),
       );
       // Fireflies resting on the wings' edges.
@@ -1511,11 +1518,13 @@ export const WA: Record<CharacterId, Design> = {
               0.7,
             ),
       );
-      k.put(
-        "body",
-        bow(k.side ? cx(k) - k.side * 20 : k.L - 12, k.side ? -k.side : -1),
-        true,
-      );
+      // Slung across the back: in profile its upper limb clears the back of
+      // the head (head-fit.ts clearOfHead), so the head doesn't hide it.
+      const s = k.side ? -k.side : -1;
+      const bx = k.side
+        ? clearOfHead(k, cx(k) - k.side * 20, browLine(k), s, 2)
+        : k.L - 12;
+      k.put("body", slungProp("bow", bow(bx, s)), true);
     }
   },
   // Yuzu Onsen, a hot-spring soak: a folded towel on the head with a yuzu

@@ -1,7 +1,7 @@
 import type { CharacterId } from "@arena/shared";
 import type { CreaturePart } from "../creature-design";
 import type { ModernTheme } from "./modern-fashion";
-import { hatOn, type Hat, type HatOptions } from "./head-fit";
+import { clearOfHead, hatOn, type Hat, type HatOptions } from "./head-fit";
 
 /**
  * Per-champion designs for the modern collections: inside one collection,
@@ -184,18 +184,49 @@ export const putUnder = (k: Kit, svg: string) => {
 export const aoDaiBack = (k: Kit, silk: string, extra = "") =>
   putUnder(k, k.path(`M${k.C - 8} ${k.B - 6}L${k.C + 8} ${k.B - 6}L${k.C + 7} ${k.B + 16}Q${k.C} ${k.B + 19} ${k.C - 7} ${k.B + 16}Z`, silk, k.ink, 0.9) +
     k.garment(k.rect(k.L - 3, k.T - 3, k.R - k.L + 6, k.B - k.T + 8, 0, silk, "none") + extra));
+/**
+ * Where a piece carried on the back rises over a shoulder (a lantern on a
+ * pole, a sword's hilt, a basket, a scroll), in front and in profile: `out`
+ * units from the body's middle on side s (-1 the picture's left, 1 its
+ * right), and moved past the head's measured outline at height `at` until
+ * `reach` clear of it (head-fit.ts `clearOfHead`), so the head never hides
+ * it (owner, 15 Dec: Voltkit's star lantern vanished behind its head in
+ * profile).
+ */
+export function overShoulder(k: Pick<Kit, "id" | "side" | "back" | "C">, out: { side: number; front: number }, s: number, at: number, reach: number) {
+  return clearOfHead(k, k.C + s * (k.side ? out.side : out.front), at, s, reach);
+}
+/** Where `onPole` hangs its item in this view, and on which part. */
+export function poleSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) {
+  const s = k.side ? -k.side : 1;
+  if (k.back) return { x: k.C - s * 34, y: k.T - 34, s, part: "scarf" as const };
+  const y = k.T - 46;
+  // Its middle 12 past the head: most of an item about 30 wide shows.
+  return { x: overShoulder(k, { side: 30, front: 64 }, s, y - 4, 12), y, s, part: "body" as const };
+}
+/**
+ * Where a sword slung across the back has its hilt (Terradon, Hồn Việt):
+ * over the left shoulder, clear of the shell's crystal on the right. `s` is
+ * the side it rises on.
+ */
+export function swordHiltSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) {
+  const s = k.side ? -k.side : -1;
+  if (k.back) return { x: k.C - 20, y: k.T - 20, s };
+  const y = k.T - 28;
+  return { x: overShoulder(k, { side: 30, front: 54 }, s, y - 6, 4), y, s };
+}
+/**
+ * Marks a piece carried over the shoulder (`overShoulder`) for
+ * tests/visual/prop-visibility.spec.ts, which checks the head and body
+ * leave enough of it in sight in every view.
+ */
+export const slungProp = (name: string, svg: string) => `<g data-prop="${name}">${svg}</g>`;
 /** Something carried on a pole slung across the back, shown above a shoulder. */
 export function onPole(k: Kit, item: (x: number, y: number) => string) {
-  const s = k.side ? -k.side : 1;
-  if (k.back) {
-    const x = k.C - s * 34,
-      y = k.T - 34;
-    k.put("scarf", k.line(`M${k.C + s * 10} ${k.B - 4}L${x} ${y + 8}`, "#7a5a3a", 2.2) + item(x, y));
-  } else {
-    const x = k.C + s * (k.side ? 30 : 64),
-      y = k.T - 46;
-    k.put("body", k.line(`M${k.C + s * 12} ${k.B - 6}L${x - s * 2} ${y + 9}`, "#7a5a3a", 2.2) + item(x, y), true);
-  }
+  const { x, y, s } = poleSpot(k);
+  const held = slungProp("pole", item(x, y));
+  if (k.back) k.put("scarf", k.line(`M${k.C + s * 10} ${k.B - 4}L${x} ${y + 8}`, "#7a5a3a", 2.2) + held);
+  else k.put("body", k.line(`M${k.C + s * 12} ${k.B - 6}L${x - s * 2} ${y + 9}`, "#7a5a3a", 2.2) + held, true);
 }
 /**
  * A goggle or lens strap round the head at height y: `front` across the
@@ -225,6 +256,9 @@ export function hatShape(k: Kit, o: HatOptions, crown: string, brim = crown, det
 }
 /** The Sheriff's cattleman hat (Terradon, Stars & Stripes): its details are drawn from the same hat. */
 export const SHERIFF_HAT: HatOptions = { depth: 9, rise: 25, taper: 0.8, round: 7, brim: 25 };
+
+/** Terradon's khăn đóng (Hồn Việt): a round turban down to the brow, its top near flat. */
+export const KHAN_DONG: HatOptions = { depth: 20, rise: 27, taper: 0.97, round: 7 };
 
 export type Design = (k: Kit) => void;
 
@@ -662,21 +696,16 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
       }
       // The sword across the back: hilt over the left shoulder (clear of the
       // shell's crystal on the right), its blade lit.
-      const s = k.side ? -k.side : -1;
+      const { x: hx0, y: hy0, s } = swordHiltSpot(k);
       const hilt = (x: number, y: number) => k.line(`M${x} ${y}L${x + s * 7} ${y - 12}`, "#5a3a22", 3.2) + k.line(`M${x - 5} ${y + 2}L${x + 5} ${y - 2}`, gold, 2.2);
-      if (k.back) k.put("scarf", k.lume("pulse", k.line(`M${k.C + 14} ${k.B}L${k.C - 20} ${k.T - 20}`, "#cfe8ff", 2.6), 1, "#cfe8ff") + hilt(k.C - 20, k.T - 20));
-      else {
-        // Hilt and a hand's width of blade show past the side of the head.
-        const hx0 = k.C + s * (k.side ? 30 : 54),
-          hy0 = k.T - 28;
-        k.put("body", k.lume("pulse", k.line(`M${hx0} ${hy0}L${hx0 - s * 9} ${hy0 + 16}`, "#cfe8ff", 2.6), 1, "#cfe8ff") + hilt(hx0, hy0), true);
-      }
-      // Khăn đóng: a round wrapped turban, its folds in bands.
-      const x = k.hx + k.side * 2,
-        y = k.ht + 16;
-      const w = k.side ? 42 : 46;
-      k.put("flame", k.path(`M${x - w} ${y + 2}Q${x - w - 2} ${k.ht - 10} ${x} ${k.ht - 12}Q${x + w + 2} ${k.ht - 10} ${x + w} ${y + 2}Q${x} ${y - 5} ${x - w} ${y + 2}Z`, "#1b1b24") +
-        [0.25, 0.5, 0.75].map((u) => k.line(`M${x - w + 2} ${y - (y - k.ht + 10) * u}Q${x} ${y - (y - k.ht + 10) * u - 5} ${x + w - 2} ${y - (y - k.ht + 10) * u}`, "#3a3a48", 1)).join(""));
+      if (k.back) k.put("scarf", k.lume("pulse", k.line(`M${k.C + 14} ${k.B}L${hx0} ${hy0}`, "#cfe8ff", 2.6), 1, "#cfe8ff") + slungProp("hilt", hilt(hx0, hy0)));
+      // Hilt and a hand's width of blade show past the side of the head.
+      else k.put("body", k.lume("pulse", k.line(`M${hx0} ${hy0}L${hx0 - s * 9} ${hy0 + 16}`, "#cfe8ff", 2.6), 1, "#cfe8ff") + slungProp("hilt", hilt(hx0, hy0)), true);
+      // Khăn đóng: a round wrapped turban worn on the skull (head-fit.ts
+      // hatOn, so it sits on the head's own outline in every view), its
+      // folds in bands round it.
+      const hat = hatOn(k, KHAN_DONG);
+      k.put("flame", hat.wrap(k.path(hat.crown, "#1b1b24") + [0.25, 0.5, 0.75].map((u) => k.line(hat.ring(hat.rise * u, -0.97, 0.97), "#3a3a48", 1)).join("")));
     },
     // Hoa đăng: an áo dài with carp-scale embroidery and a nón lá crowned by a lotus lamp.
     tidefin(k) {

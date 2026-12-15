@@ -4,12 +4,16 @@ import {
   aoDaiBack,
   backUnder,
   onPole,
+  overShoulder,
+  slungProp,
   torso,
   type Design,
   type Kit,
 } from "./modern-designs";
 import {
   backdropBehindHead,
+  hatOn,
+  type HatOptions,
   onWrapBand,
   wrapBand,
   wrapBandLine,
@@ -25,6 +29,44 @@ import {
 const GOLD = "#f2c14e",
   GOLD_DARK = "#a8823a";
 
+/**
+ * The đàn bầu slung across Coilemur's back (Hồn Việt): its foot and its
+ * gourd end [x0, y0, x1, y1], the gourd end over the shoulder and, in front
+ * and profile, past the head's outline so the head never hides it. `s` is
+ * the side the gourd end rises on.
+ */
+export function danBauLine(
+  k: Pick<Kit, "id" | "side" | "back" | "C" | "T" | "B">,
+) {
+  const s = k.side ? -k.side : 1;
+  if (k.back)
+    return { s, line: [k.C + 18, k.B + 2, k.C - 20, k.T - 22] as const };
+  const y1 = k.T - 28;
+  const x1 = overShoulder(k, { side: 26, front: 52 }, s, y1 - 6, 4);
+  return { s, line: [k.C - s * 14, k.B, x1, y1] as const };
+}
+/** Wombolder's gùi basket on its back (Hồn Việt): its rim's middle, over the shoulder. */
+export function guiSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) {
+  const s = k.side ? -k.side : 1;
+  if (k.back) return { x: k.C, y: k.T - 2, s };
+  const y = k.T - 14;
+  return { x: overShoulder(k, { side: 20, front: 44 }, s, y + 4, 8), y, s };
+}
+/** Mossloth's scroll on its back (Hồn Việt): its top roller's middle, over the shoulder. */
+export function scrollSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) {
+  const s = k.side ? -k.side : 1;
+  if (k.back) return { x: k.C, y: k.T - 4, s };
+  const y = k.T - 30;
+  return { x: overShoulder(k, { side: 22, front: 46 }, s, y + 10, 6), y, s };
+}
+/** Pangrove's lotus-leaf hat: riding the crown, its edge above the ears. */
+export const LOTUS_LEAF_HAT: HatOptions = {
+  depth: 10,
+  rise: 13,
+  taper: 0.6,
+  round: 6,
+  brim: 21,
+};
 /** A stand collar (cổ đứng) over the neck. */
 const collar = (k: Kit, c: number, silk: string) =>
   k.rect(c - 8, k.T - 4, 16, 6, 2, silk, k.ink, 0.9) +
@@ -322,7 +364,7 @@ export const VIET: Partial<Record<CharacterId, Design>> = {
       );
     }
     // The đàn bầu: a long lacquered box, the gourd and flexible rod at one end.
-    const s = k.side ? -k.side : 1;
+    const { s, line } = danBauLine(k);
     const draw = (x0: number, y0: number, x1: number, y1: number) =>
       k.line(`M${x0} ${y0}L${x1} ${y1}`, "#5a2a14", 6) +
       k.line(`M${x0} ${y0}L${x1} ${y1}`, "#8a4a24", 3.6) +
@@ -334,13 +376,8 @@ export const VIET: Partial<Record<CharacterId, Design>> = {
       ) +
       k.circle(x1, y1, 3.6, "#d9a35a") +
       k.line(`M${x1} ${y1}l${s * 4} -10`, "#3a2a1c", 1);
-    if (k.back) k.put("scarf", draw(k.C + 18, k.B + 2, k.C - 20, k.T - 22));
-    else
-      k.put(
-        "body",
-        draw(k.C - s * 14, k.B, k.C + s * (k.side ? 26 : 52), k.T - 28),
-        true,
-      );
+    if (k.back) k.put("scarf", draw(...line));
+    else k.put("body", draw(...line), true);
   },
   // Hạt dẻ seller: a khăn mỏ quạ headscarf and a shoulder pole with two
   // baskets of roasting chestnuts that glow like embers.
@@ -634,7 +671,6 @@ export const VIET: Partial<Record<CharacterId, Design>> = {
       );
     }
     // The gùi basket with a sheaf of rice standing out of it.
-    const s = k.side ? -k.side : 1;
     const gui = (x: number, y: number) =>
       k.path(
         `M${x - 11} ${y}L${x + 11} ${y}L${x + 8} ${y + 20}L${x - 8} ${y + 20}Z`,
@@ -665,8 +701,10 @@ export const VIET: Partial<Record<CharacterId, Design>> = {
             ),
         )
         .join("");
-    if (k.back) k.put("scarf", gui(k.C, k.T - 2));
-    else k.put("body", gui(k.C + s * (k.side ? 20 : 44), k.T - 14), true);
+    const spot = guiSpot(k);
+    const basket = slungProp("gui", gui(spot.x, spot.y));
+    if (k.back) k.put("scarf", basket);
+    else k.put("body", basket, true);
     k.put("flame", band(k, k.ht + 12, k.side ? 42 : 48, "#d9c08a", 6));
   },
   // Hát bội general: the long pheasant plumes (lông trĩ) arching back over the
@@ -796,34 +834,36 @@ export const VIET: Partial<Record<CharacterId, Design>> = {
         ),
       );
     }
-    const x = k.hx + k.side * 2,
-      y = k.ht + 8;
-    const w = k.side ? 42 : 50;
+    // A lotus leaf worn as a hat (head-fit.ts hatOn): its middle cupped over
+    // the crown, its edge spread above the ears, a bud on top.
+    const hat = hatOn(k, LOTUS_LEAF_HAT);
+    const x = hat.x,
+      top = hat.top;
     const leaf =
-      k.path(
-        `M${x - w} ${y + 6}Q${x - w * 0.6} ${y - 14} ${x} ${y - 14}Q${x + w * 0.6} ${y - 14} ${x + w} ${y + 6}Q${x} ${y - 2} ${x - w} ${y + 6}Z`,
-        "#3f8a4f",
-      ) +
+      k.path(hat.brim, "#3f8a4f") +
+      k.path(hat.crown, "#3f8a4f") +
       [-0.6, -0.2, 0.2, 0.6]
-        .map((u) =>
-          k.line(`M${x} ${y - 8}L${x + u * w} ${y + 3}`, "#2f6a3a", 0.8),
-        )
+        .map((u) => {
+          const [bx, by] = hat.onBrim(0.85, u);
+          return k.line(`M${x} ${top + 4}L${bx} ${by}`, "#2f6a3a", 0.8);
+        })
         .join("");
     k.put(
       "flame",
-      leaf +
-        k.lume(
-          "pulse",
-          k.path(
-            `M${x} ${y - 30}C${x - 8} ${y - 22} ${x - 6} ${y - 12} ${x} ${y - 10}C${x + 6} ${y - 12} ${x + 8} ${y - 22} ${x} ${y - 30}Z`,
-            "#ff9ac0",
-            k.ink,
-            0.7,
-          ),
-          0,
-          "#ffb3cf",
-        ) +
-        k.line(`M${x} ${y - 10}V${y - 6}`, "#3f8a4f", 1.4),
+      hat.wrap(leaf) +
+        hat.drape(
+          k.lume(
+            "pulse",
+            k.path(
+              `M${x} ${top - 18}C${x - 8} ${top - 10} ${x - 6} ${top} ${x} ${top + 2}C${x + 6} ${top} ${x + 8} ${top - 10} ${x} ${top - 18}Z`,
+              "#ff9ac0",
+              k.ink,
+              0.7,
+            ),
+            0,
+            "#ffb3cf",
+          ) + k.line(`M${x} ${top + 2}V${top + 5}`, "#3f8a4f", 1.4),
+        ),
     );
   },
   // Ông đồ: a black áo the, round spectacles and a scroll of calligraphy on
@@ -836,7 +876,6 @@ export const VIET: Partial<Record<CharacterId, Design>> = {
       k.put("body", torso(k, the, closure(k, c)) + collar(k, c, the));
     }
     // The scroll, unrolled down the back and showing past a shoulder.
-    const s = k.side ? -k.side : 1;
     const scroll = (x: number, y: number) =>
       k.rect(x - 7, y, 14, 30, 1, "#f4ead0", k.ink, 0.8) +
       k.rect(x - 9, y - 2, 18, 3, 1.5, "#7a4a24", k.ink, 0.5) +
@@ -852,8 +891,10 @@ export const VIET: Partial<Record<CharacterId, Design>> = {
         0,
         "#ff6a5a",
       );
-    if (k.back) k.put("scarf", scroll(k.C, k.T - 4));
-    else k.put("body", scroll(k.C + s * (k.side ? 22 : 46), k.T - 30), true);
+    const spot = scrollSpot(k);
+    const rolled = slungProp("scroll", scroll(spot.x, spot.y));
+    if (k.back) k.put("scarf", rolled);
+    else k.put("body", rolled, true);
     if (!k.back) {
       // Round spectacles over the eyes, catching the light.
       const pts = k.side

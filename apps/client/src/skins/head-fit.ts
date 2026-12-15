@@ -162,6 +162,25 @@ export function headBottom(k: Pick<Kit, "id" | "side" | "back">) {
   return o.top + last * HEAD_ROW_STEP;
 }
 
+/**
+ * Where a piece that rises behind the head (a lantern on a pole slung across
+ * the back, a sword's hilt over the shoulder) shows past it (owner, 15 Dec:
+ * Voltkit's star lantern sat right behind its head in profile and vanished):
+ * x moved out, on side s (-1 the picture's left, 1 its right), until it is
+ * `reach` past the head's measured outline at height y. A spot already
+ * clear of the head stays where it is.
+ */
+export function clearOfHead(
+  k: Pick<Kit, "id" | "side" | "back">,
+  x: number,
+  y: number,
+  s: number,
+  reach: number,
+) {
+  const [a, b] = headSpan(k, y);
+  return s > 0 ? Math.max(x, b + reach) : Math.min(x, a - reach);
+}
+
 // ---- Hats.
 //
 // A hat is worn, not laid on the head (owner, 9 Dec: a sombrero sat halfway
