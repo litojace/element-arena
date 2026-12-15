@@ -208,15 +208,15 @@ it("grants once, to the account the purchase carries, and a resend changes nothi
   expect(await first.json()).toEqual({
     owned: true,
     duplicate: false,
-    balance: 5000,
+    balance: 6000,
   });
   const again = await call("/api/founder/apple", buyer.token, jws());
   expect(await again.json()).toEqual({
     owned: true,
     duplicate: true,
-    balance: 5000,
+    balance: 6000,
   });
-  expect(mem.coins.get(buyer.account.id)).toBe(5000);
+  expect(mem.coins.get(buyer.account.id)).toBe(6000);
   expect(mem.coins.get(other.account.id)).toBeUndefined();
   expect(await (await call("/api/founder", buyer.token)).json()).toMatchObject({
     owned: true,
@@ -391,7 +391,7 @@ it("Google: checks the token with Play, grants, acknowledges; pending waits; unk
   expect(await ok.json()).toEqual({
     owned: true,
     duplicate: false,
-    balance: 5000,
+    balance: 6000,
   });
   expect(acks).toHaveLength(1);
   expect(mem.tx.has("google:GPA.1")).toBe(true);
