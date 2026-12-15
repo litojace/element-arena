@@ -6,11 +6,24 @@
 // champion for the ring and far items and over it for the near ones, as in
 // a battle. Sized as the game sizes an aura (aura-size.ts, ground.ts).
 import type { CharacterId } from "@arena/shared";
-import { creatureSvg, groundEllipse, CREATURE_VIEWBOX } from "../../apps/client/src/creature-design";
+import {
+  creatureSvg,
+  groundEllipse,
+  CREATURE_VIEWBOX,
+} from "../../apps/client/src/creature-design";
 import { canvasGraphics } from "../../apps/client/src/skins/fx-canvas";
 import { AURA_ART_SCALE } from "../../apps/client/src/aura-size";
-import { BATTLE_GROUND_FLAT, footprintScale } from "../../apps/client/src/ground";
-import { heartAura, keystoneAura, sproutAura, type AuraOption, type FounderPalette } from "./aura-options";
+import {
+  BATTLE_GROUND_FLAT,
+  footprintScale,
+} from "../../apps/client/src/ground";
+import {
+  heartAura,
+  keystoneAura,
+  sproutAura,
+  type AuraOption,
+  type FounderPalette,
+} from "./aura-options";
 
 export const PALETTES: Record<string, FounderPalette> = {
   keystone: { main: 0x8c9bff, deep: 0x2b3480, shine: 0xeef2fb },
@@ -25,7 +38,15 @@ const OPTIONS: Record<string, (p: FounderPalette) => AuraOption> = {
 const [VX, VY, VW, VH] = CREATURE_VIEWBOX.split(" ").map(Number);
 
 /** One champion in one view with the aura at `now`, `px` pixels per art unit. */
-function cell(option: string, id: CharacterId, view: "down" | "left" | "up", now: number, px: number, lavish = true, reduced = false) {
+function cell(
+  option: string,
+  id: CharacterId,
+  view: "down" | "left" | "up",
+  now: number,
+  px: number,
+  lavish = true,
+  reduced = false,
+) {
   // Room below the art for the ring in front of the feet.
   const w = Math.round(VW * px),
     h = Math.round((VH + 34) * px);
@@ -42,7 +63,9 @@ function cell(option: string, id: CharacterId, view: "down" | "left" | "up", now
   const back = layer(),
     front = layer();
   const img = document.createElement("img");
-  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(creatureSvg(id, view));
+  img.src =
+    "data:image/svg+xml;charset=utf-8," +
+    encodeURIComponent(creatureSvg(id, view));
   img.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${Math.round(VH * px)}px`;
   const ground = groundEllipse(id);
   const draw = OPTIONS[option](PALETTES[option]);
@@ -67,7 +90,11 @@ const label = (text: string, cls = "label") => {
 };
 
 /** The whole sheet for one candidate. */
-export function renderAuraSheet(option: string, title: string, champions: CharacterId[]) {
+export function renderAuraSheet(
+  option: string,
+  title: string,
+  champions: CharacterId[],
+) {
   document.body.innerHTML = "";
   document.body.append(label(title, "title"));
   const grid = document.createElement("div");
@@ -85,17 +112,24 @@ export function renderAuraSheet(option: string, title: string, champions: Charac
     }
   document.body.append(grid);
   // Motion: one turn of the orbit (9 s, aura-turn.ts) in eight steps.
-  document.body.append(label("Motion: one 9-second turn, every 1.125 s (front view, High)", "sub"));
+  document.body.append(
+    label("Motion: one 9-second turn, every 1.125 s (front view, High)", "sub"),
+  );
   const strip = document.createElement("div");
   strip.className = "strip";
   for (let i = 0; i < 8; i++) {
     const wrap = document.createElement("div");
-    wrap.append(cell(option, champions[0], "down", i * 1125, 0.85), label(`${(i * 1.125).toFixed(2)} s`));
+    wrap.append(
+      cell(option, champions[0], "down", i * 1125, 0.85),
+      label(`${(i * 1.125).toFixed(2)} s`),
+    );
     strip.append(wrap);
   }
   document.body.append(strip);
   // Low graphics and Reduce motion: no glints, a still frame.
-  document.body.append(label("Low graphics (no glints) · Reduce motion (still)", "sub"));
+  document.body.append(
+    label("Low graphics (no glints) · Reduce motion (still)", "sub"),
+  );
   const quiet = document.createElement("div");
   quiet.className = "strip";
   for (const [lavish, reduced, name] of [
@@ -103,7 +137,10 @@ export function renderAuraSheet(option: string, title: string, champions: Charac
     [true, true, "Reduce motion"],
   ] as const) {
     const wrap = document.createElement("div");
-    wrap.append(cell(option, champions[0], "down", 1500, 0.85, lavish, reduced), label(name));
+    wrap.append(
+      cell(option, champions[0], "down", 1500, 0.85, lavish, reduced),
+      label(name),
+    );
     quiet.append(wrap);
   }
   document.body.append(quiet);

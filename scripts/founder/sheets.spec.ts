@@ -47,7 +47,10 @@ for (const [option, title] of AURAS)
     await page.waitForFunction(() =>
       [...document.images].every((i) => i.complete && i.naturalWidth > 0),
     );
-    await page.screenshot({ path: `${OUT}/aura-${option}.png`, fullPage: true });
+    await page.screenshot({
+      path: `${OUT}/aura-${option}.png`,
+      fullPage: true,
+    });
   });
 
 // ── Frames: each candidate on the player card and the Lobby's corner.
@@ -59,21 +62,18 @@ const FRAME_OPTIONS = [
   ["heart", "B · Winged heart"],
   ["sprout", "C · First sprout"],
 ] as const;
-const uri = (s: string) => `url("data:image/svg+xml;utf8,${encodeURIComponent(s)}")`;
+const uri = (s: string) =>
+  `url("data:image/svg+xml;utf8,${encodeURIComponent(s)}")`;
 /** The candidate's rules, as collection-frames.css writes the Cup's. */
 function frameCss(option: keyof typeof FRAMES) {
   const art = FRAMES[option]((PALETTES as any)[option]);
   const sel = '.raid-cosmetic-preview[data-cosmetic="founder-frame"]';
-  // The sweep (owner, 15 Dec: paid rewards shine): a band of light crosses
-  // the ring and the crest, cut to their own shapes by a mask, three times
-  // as the frame appears, then rests (Poster: nothing runs for ever; frames
-  // never turn, owner 18 Nov).
-  const band = "linear-gradient(115deg, transparent 38%, rgba(255,255,255,.95) 48%, rgba(255,255,255,.95) 50%, transparent 60%)";
+  // Still, like every frame (owner, 15 Dec: "nổi bật xíu thôi ko cần hiệu
+  // ứng", it stands out by its design, with no effect; frames never move,
+  // 18 Nov).
   return `${sel}{box-shadow:none}
-@keyframes founder-sweep{from{background-position:120% 0,0 0}to{background-position:-20% 0,0 0}}
-${sel}::before,${sel}::after{content:"";position:absolute;pointer-events:none;background-repeat:no-repeat;background-size:300% 100%,100% 100%;-webkit-mask:var(--art) center/100% 100% no-repeat;mask:var(--art) center/100% 100% no-repeat;animation:founder-sweep 1.6s ease-in-out .3s 3 both}
-${sel}::before{--art:${uri(art.ring)};inset:-20%;z-index:1;background-image:${band},${uri(art.ring)}}
-${sel}::after{--art:${uri(art.crest)};z-index:2;top:-30%;left:50%;width:44%;height:31%;transform:translateX(-50%);background-image:${band},${uri(art.crest)};background-size:300% 100%,contain;animation-delay:.55s}`;
+${sel}::before{content:"";position:absolute;inset:-20%;z-index:1;background:center/100% 100% no-repeat;pointer-events:none;background-image:${uri(art.ring)}}
+${sel}::after{content:"";position:absolute;z-index:2;background:center/contain no-repeat;pointer-events:none;top:-30%;left:50%;width:44%;height:31%;transform:translateX(-50%);background-image:${uri(art.crest)}}`;
 }
 const SIZES = [
   { name: "667x375", width: 667, height: 375, phone: true },
@@ -86,7 +86,9 @@ export const RAIDS = {
   bestSeconds: null,
   titles: [],
   cosmetics: ["founder-frame"],
-  bosses: { grumblecrag: { clears: 4, highestPeril: 3, bestSeconds: 90, runs: 6 } },
+  bosses: {
+    grumblecrag: { clears: 4, highestPeril: 3, bestSeconds: 90, runs: 6 },
+  },
   loadout: { frame: "founder-frame" },
 };
 
@@ -111,55 +113,57 @@ for (const [option, name] of FRAME_OPTIONS)
       );
       // Sheet-only: the portrait draws frames it knows; this one isn't in
       // the catalogue until the owner picks.
-      await page.route(/\/apps\/client\/src\/portraits\.ts(?:\?|$)/, async (route) => {
-        const response = await route.fetch();
-        const body = (await response.text()).replace(
-          "frame && frames.has(frame)",
-          'frame && (frames.has(frame) || frame === "founder-frame")',
-        );
-        await route.fulfill({ response, body });
-      });
+      await page.route(
+        /\/apps\/client\/src\/portraits\.ts(?:\?|$)/,
+        async (route) => {
+          const response = await route.fetch();
+          const body = (await response.text()).replace(
+            "frame && frames.has(frame)",
+            'frame && (frames.has(frame) || frame === "founder-frame")',
+          );
+          await route.fulfill({ response, body });
+        },
+      );
       await openLobby(page);
       await page.addStyleTag({ content: frameCss(option) });
       await page.waitForTimeout(600);
-      await page.screenshot({ path: `${OUT}/frame-${option}-lobby-${size.name}.png` });
+      await page.screenshot({
+        path: `${OUT}/frame-${option}-lobby-${size.name}.png`,
+      });
       await page.click("#account-profile");
       await page.locator(".profile-panel").waitFor();
       await page.waitForTimeout(1200);
-      await page.screenshot({ path: `${OUT}/frame-${option}-card-${size.name}.png` });
-      if (size.phone) {
-        // The sweep, frame by frame: every animation held at one moment.
-        const portrait = page.locator('.profile-panel .pf-card [data-cosmetic="founder-frame"]').first();
-        for (let i = 0; i < 8; i++) {
-          await page.evaluate((ms) => {
-            for (const a of document.getAnimations()) {
-              a.pause();
-              a.currentTime = ms;
-            }
-          }, 300 + i * 200);
-          // The ring reaches 20% past the portrait, the crest 30% above it.
-          const b = (await portrait.boundingBox())!;
-          const m = b.width * 0.4;
-          await page.screenshot({
-            path: `${OUT}/frame-${option}-sweep-${i}.png`,
-            clip: { x: b.x - m, y: b.y - m, width: b.width + 2 * m, height: b.height + 2 * m },
-          });
-        }
-      }
+      await page.screenshot({
+        path: `${OUT}/frame-${option}-card-${size.name}.png`,
+      });
       void name;
       await context.close();
     });
 
 // A shipped frame at the same size, to compare the Lobby corner's name.
 test("baseline winter-frame 667x375", async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 667, height: 375 }, isMobile: true, hasTouch: true });
+  const context = await browser.newContext({
+    viewport: { width: 667, height: 375 },
+    isMobile: true,
+    hasTouch: true,
+  });
   const page = await context.newPage();
-  await page.addInitScript((raids) => {
-    (window as any).__raids = raids;
-  }, { ...RAIDS, cosmetics: ["winter-frame"], loadout: { frame: "winter-frame" } });
+  await page.addInitScript(
+    (raids) => {
+      (window as any).__raids = raids;
+    },
+    {
+      ...RAIDS,
+      cosmetics: ["winter-frame"],
+      loadout: { frame: "winter-frame" },
+    },
+  );
   await openLobby(page);
   await page.waitForTimeout(600);
-  await page.screenshot({ path: `${OUT}/baseline-winter-lobby-667x375.png`, clip: { x: 0, y: 0, width: 340, height: 60 } });
+  await page.screenshot({
+    path: `${OUT}/baseline-winter-lobby-667x375.png`,
+    clip: { x: 0, y: 0, width: 340, height: 60 },
+  });
   await context.close();
 });
 
@@ -217,7 +221,10 @@ for (const [option, words] of Object.entries(TITLE_OPTIONS))
       const page = await context.newPage();
       await page.addInitScript(
         ({ color, lang }) => {
-          (window as any).__accountPatch = { title: "Founder", titleColor: color };
+          (window as any).__accountPatch = {
+            title: "Founder",
+            titleColor: color,
+          };
           // As `?lang=` leaves it (i18n/index.ts): the language kept.
           localStorage.setItem("ea-locale", lang);
         },
@@ -230,35 +237,55 @@ for (const [option, words] of Object.entries(TITLE_OPTIONS))
       // isn't in the game yet, so its words are put in place here.
       await page.addStyleTag({ content: supporterTitleCss(TITLE_COLOR) });
       await page.evaluate((word) => {
-        for (const tag of document.querySelectorAll<HTMLElement>(".profile-panel .title-tag")) {
+        for (const tag of document.querySelectorAll<HTMLElement>(
+          ".profile-panel .title-tag",
+        )) {
           tag.dataset.look = "supporter";
           tag.querySelector(":scope > span")!.textContent = word;
           const edge = tag.querySelector<HTMLElement>(".title-edge");
-          if (edge) (edge.textContent = word), (edge.dataset.edge = word);
+          if (edge) ((edge.textContent = word), (edge.dataset.edge = word));
           // A heart either side, drawn (no font has one: CLAUDE.md rule 9).
           for (const end of ["afterbegin", "beforeend"] as const)
-            tag.insertAdjacentHTML(end, '<i class="supporter-mark" aria-hidden="true"></i>');
+            tag.insertAdjacentHTML(
+              end,
+              '<i class="supporter-mark" aria-hidden="true"></i>',
+            );
         }
       }, word);
       // At rest (after its three sweeps), as most players will see it.
       await page.waitForTimeout(500);
       await page.evaluate(() => {
-        for (const a of document.getAnimations()) a.finish();
+        for (const a of document.getAnimations())
+          if ((a.effect as KeyframeEffect)?.target?.closest?.(".title-tag"))
+            a.finish();
       });
-      await page.locator(".profile-panel .pf-card").screenshot({ path: `${OUT}/title-${option}-${lang}.png` });
+      await page
+        .locator(".profile-panel .pf-card")
+        .screenshot({ path: `${OUT}/title-${option}-${lang}.png` });
       if (option === "founder" && (lang === "vi" || lang === "en")) {
         const tag = page.locator(".profile-panel .pf-card .title-tag").first();
         for (let i = 0; i < 6; i++) {
-          await page.evaluate((ms) => {
-            for (const a of document.getAnimations()) {
-              a.pause();
-              a.currentTime = ms;
-            }
-          }, 400 + i * 350);
+          await page.evaluate(
+            (ms) => {
+              for (const a of document.getAnimations())
+                if (
+                  (a.effect as KeyframeEffect)?.target?.closest?.(".title-tag")
+                ) {
+                  a.pause();
+                  a.currentTime = ms;
+                }
+            },
+            400 + i * 350,
+          );
           const b = (await tag.boundingBox())!;
           await page.screenshot({
             path: `${OUT}/title-shimmer-${lang}-${i}.png`,
-            clip: { x: b.x - 12, y: b.y - 10, width: b.width + 24, height: b.height + 20 },
+            clip: {
+              x: b.x - 12,
+              y: b.y - 10,
+              width: b.width + 24,
+              height: b.height + 20,
+            },
           });
         }
       }
@@ -267,14 +294,22 @@ for (const [option, words] of Object.entries(TITLE_OPTIONS))
 
 // ── The aura worn in a real duel, at battle size (the game's own aura
 // renderer, collection-fx.ts, with the candidate patched in by id).
-import { openHub, openPlayPanel, pickRoomMode, createRoom, pushUntilBattle } from "../../tests/visual/helpers";
-for (const option of ["keystone", "heart", "sprout"])
+import {
+  openHub,
+  openPlayPanel,
+  pickRoomMode,
+  createRoom,
+  pushUntilBattle,
+} from "../../tests/visual/helpers";
+for (const option of ["keystone", "heart", "sprout", "reference"])
   for (const size of [
     { name: "667x375", width: 667, height: 375, phone: true },
     { name: "1440x900", width: 1440, height: 900, phone: false },
   ])
     for (const champion of ["auralynx", "shadopus"])
-      test(`battle aura ${option} ${champion} ${size.name}`, async ({ browser }) => {
+      test(`battle aura ${option} ${champion} ${size.name}`, async ({
+        browser,
+      }) => {
         const context = await browser.newContext({
           viewport: { width: size.width, height: size.height },
           isMobile: size.phone,
@@ -282,22 +317,33 @@ for (const option of ["keystone", "heart", "sprout"])
           deviceScaleFactor: 2,
         });
         const page = await context.newPage();
-        await page.route(/\/skins\/collection-fx\.ts(?:\?|$)/, async (route) => {
-          const response = await route.fetch();
-          const marker = "if (drawRaidAura(g, id, x, y, now, reduced, front, flat, lift)) return true;";
-          const body = await response.text();
-          if (!body.includes(marker)) throw new Error("collection-fx.ts: aura hook marker not found");
-          await route.fulfill({
-            response,
-            body: body.replace(
-              marker,
-              'if (id.startsWith("founder-aura-") && globalThis.__founderAura) { globalThis.__founderAura(g, id, now, reduced, front, flat); return true; }' + marker,
-            ),
-          });
-        });
+        await page.route(
+          /\/skins\/collection-fx\.ts(?:\?|$)/,
+          async (route) => {
+            const response = await route.fetch();
+            const marker =
+              "if (drawRaidAura(g, id, x, y, now, reduced, front, flat, lift)) return true;";
+            const body = await response.text();
+            if (!body.includes(marker))
+              throw new Error("collection-fx.ts: aura hook marker not found");
+            await route.fulfill({
+              response,
+              body: body.replace(
+                marker,
+                'if (id.startsWith("founder-aura-") && globalThis.__founderAura) { globalThis.__founderAura(g, id, now, reduced, front, flat); return true; }' +
+                  marker,
+              ),
+            });
+          },
+        );
         await openHub(page);
-        await page.addScriptTag({ type: "module", url: "/@fs" + process.cwd() + "/scripts/founder/aura-battle-hook.ts" });
-        await page.waitForFunction(() => (globalThis as any).__founderAuraReady === true);
+        await page.addScriptTag({
+          type: "module",
+          url: "/@fs" + process.cwd() + "/scripts/founder/aura-battle-hook.ts",
+        });
+        await page.waitForFunction(
+          () => (globalThis as any).__founderAuraReady === true,
+        );
         await page.evaluate(
           ({ aura, champion }) => {
             const w = window as any;
@@ -306,7 +352,11 @@ for (const option of ["keystone", "heart", "sprout"])
             me.raidLook = { aura };
             me.character = champion;
           },
-          { aura: `founder-aura-${option}`, champion },
+          {
+            aura:
+              option === "reference" ? "solar-aura" : `founder-aura-${option}`,
+            champion,
+          },
         );
         await openPlayPanel(page);
         await pickRoomMode(page, "duel");
@@ -322,6 +372,8 @@ for (const option of ["keystone", "heart", "sprout"])
           await page.evaluate(() => (window as any).__push());
           await page.waitForTimeout(400);
         }
-        await page.screenshot({ path: `${OUT}/battle-${option}-${champion}-${size.name}.png` });
+        await page.screenshot({
+          path: `${OUT}/battle-${option}-${champion}-${size.name}.png`,
+        });
         await context.close();
       });

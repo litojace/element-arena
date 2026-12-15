@@ -3,8 +3,19 @@
 import { heartAura, keystoneAura, sproutAura } from "./aura-options";
 import { PALETTES } from "./aura-sheet-page";
 
-const OPTIONS = { keystone: keystoneAura, heart: heartAura, sprout: sproutAura } as const;
-(globalThis as any).__founderAura = (g: any, id: string, now: number, reduced: boolean, front: any, flat: number) => {
+const OPTIONS = {
+  keystone: keystoneAura,
+  heart: heartAura,
+  sprout: sproutAura,
+} as const;
+(globalThis as any).__founderAura = (
+  g: any,
+  id: string,
+  now: number,
+  reduced: boolean,
+  front: any,
+  flat: number,
+) => {
   const option = id.replace("founder-aura-", "") as keyof typeof OPTIONS;
   OPTIONS[option](PALETTES[option])(g, now, reduced, front, flat, true);
 };

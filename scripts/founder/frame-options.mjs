@@ -68,7 +68,7 @@ export function heartFrame(p) {
   for (const s of [-1, 1])
     crest += `<path d='M${s * 9} 2Q${s * 18} -10 ${s * 29} -6Q${s * 24} -2 ${s * 26} 2Q${s * 20} 1 ${s * 21} 7Q${s * 15} 5 ${s * 14} 11Q${s * 10} 9 ${s * 8} 12Z' fill='${p.shine}' stroke='${INK}' stroke-width='1.4' stroke-linejoin='round'/>`;
   crest += heart(0, 6, 12, p.main, INK, 1.8);
-  crest += `<path d='M-8 -1Q-9 -6 -4 -6' fill='none' stroke='#fff' stroke-width='2' stroke-linecap='round' opacity='.8'/>`;
+  crest += `<path d='M-7.5 2Q-7.5 -1.5 -4.5 -2' fill='none' stroke='#fff' stroke-width='1.8' stroke-linecap='round' opacity='.85'/>`;
   crest += heart(0, 6, 5.5, p.deep, "none", 0);
   return { ring: svg(ring), crest: svg(crest, "-31 -14 62 42") };
 }
@@ -92,7 +92,7 @@ export function sprout(p) {
   crest += `<path d='M0 0Q6 -14 21 -11Q16 2 0 0Z' fill='${p.main}' stroke='${INK}' stroke-width='1.6' stroke-linejoin='round'/>`;
   crest += `<path d='M-2 2Q-9 -3 -17 -5M2 0Q9 -7 18 -10' fill='none' stroke='${p.deep}' stroke-width='1'/>`;
   crest += `<path d='M0 -3l1.4 3 3.2.3-2.4 2.1.8 3.1L0 3.9l-3 1.6.8-3.1-2.4-2.1 3.2-.3Z' transform='translate(0 -6)' fill='${p.shine}' stroke='${INK}' stroke-width='.9' stroke-linejoin='round'/>`;
-  return { ring: svg(ring), crest: svg(crest, "-26 -18 52 42") };
+  return { ring: svg(ring), crest: svg(crest, "-22 -16 44 37") };
 }
 
 export const PALETTES = {

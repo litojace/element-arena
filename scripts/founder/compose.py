@@ -62,13 +62,15 @@ for key, _ in OPTIONS:
     desk = load(f"frame-{key}-card-1440x900.png")
     lobby_p = load(f"frame-{key}-lobby-667x375.png").crop((0, 0, 680, 120))
     lobby_d = load(f"frame-{key}-lobby-1440x900.png").crop((0, 0, 880, 230))
-    desk_card = desk.crop((560, 300, 1780, 2320 // 1)).crop((0, 0, 1220, 1480))
-    cells.append([phone, desk_card, lobby_p, lobby_d])
+    # The desktop card (2× pixels): the whole card, and the frame close up.
+    desk_card = desk.crop((350, 320, 1045, 1745))
+    close = desk.crop((450, 600, 950, 1220))
+    cells.append([close, phone, desk_card, lobby_p, lobby_d])
 grid(
     [n for _, n in OPTIONS],
-    ["Player card · 667×375", "Player card · 1440×900", "Lobby corner · 667×375", "Lobby corner · 1440×900"],
+    ["Close-up (desktop card)", "Player card · 667×375", "Player card · 1440×900", "Lobby corner · 667×375", "Lobby corner · 1440×900"],
     cells,
-    520,
+    430,
     "Founder frame — three options (title shown in each option's colour)",
     out / "frames.png",
 )
@@ -81,39 +83,32 @@ grid(
     LANGS,
     [[load(f"title-{k}-{l}.png") for l in LANGS] for k, _ in TITLES],
     300,
-    "Founder title — three names × six languages (player card, 667×375, Epic look)",
+    "Founder title — three names × six languages (player card, 667×375, supporter shimmer at rest)",
     out / "titles.png",
 )
 
-# Auras in a real duel at battle size.
+# Auras in a real duel at battle size: zoomed round the fighter (3×), then
+# the whole screen.
 CHAMPS = ["auralynx", "shadopus"]
-cols, cells = [], []
-for key, _ in OPTIONS:
-    row = []
-    for size in ["667x375", "1440x900"]:
-        for c in CHAMPS:
-            row.append(load(f"battle-{key}-{c}-{size}.png"))
+BATTLE = OPTIONS + [("reference", "Ref: Solar aura")]
+ZOOM = (580, 300, 760, 440)  # round the fighter on a 667×375 screen at 2×
+cells = []
+for key, _ in BATTLE:
+    row = [load(f"battle-{key}-{c}-667x375.png").crop(ZOOM).resize((540, 420), Image.LANCZOS) for c in CHAMPS]
+    row += [load(f"battle-{key}-shadopus-667x375.png"), load(f"battle-{key}-auralynx-1440x900.png")]
     cells.append(row)
 grid(
-    [n.replace("Winged heart", "Heartbeat") for _, n in OPTIONS],
-    [f"{c} · {s}" for s in ["667×375", "1440×900"] for c in CHAMPS],
+    [n.replace("Winged heart", "Heartbeat") for _, n in BATTLE],
+    ["auralynx · 667×375 · 3×", "shadopus · 667×375 · 3×", "shadopus · 667×375", "auralynx · 1440×900"],
     cells,
-    560,
-    "Founder aura — worn in a duel, whole screen at battle size",
+    480,
+    "Founder aura — worn in a duel at battle size (Solar, the Lv 80 aura, for scale)",
     out / "battle-auras.png",
 )
 for key, _ in OPTIONS:
     shutil.copy(src / f"aura-{key}.png", out / f"aura-{key}.png")
 
-# Motion: the frame's sweep and the title's shimmer, frame by frame.
-grid(
-    [n for _, n in OPTIONS],
-    [f"{0.3 + i * 0.2:.1f} s" for i in range(8)],
-    [[load(f"frame-{k}-sweep-{i}.png") for i in range(8)] for k, _ in OPTIONS],
-    200,
-    "Frame motion — the sweep as the card opens (plays 3×, then rests)",
-    out / "frame-motion.png",
-)
+# Motion: the title's shimmer, frame by frame (the frame is still).
 grid(
     ["English", "Vietnamese"],
     [f"{0.4 + i * 0.35:.2f} s" for i in range(6)],
