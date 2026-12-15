@@ -211,23 +211,51 @@ function backHalo(
   /** The layer the part at angle `ang` round the ring goes on. */
   const layerAt = (ang: number) => (haloNear(view, ang) ? ctx.g : ctx.under);
   /** A ring of radius `rad` stroked in runs, each on its layer. */
+  /**
+   * A ring of radius `rad`, each run on its layer, smooth and unbroken
+   * (owner, 15 Dec: ellipse ends looked broken and spliced): segments a few
+   * pixels long, so no facets show; one closed loop when it is all on one
+   * layer; and, where it passes from one layer to the other, a near-opaque
+   * stroke runs one segment on, so the two runs meet with no notch.
+   */
   const strokeRing = (rad: number, width: number, c: number, al: number) => {
-    const steps = 48;
-    let layer = layerAt(0),
-      pts: Pt[] = [at(0, rad)];
-    const flush = () => layer.lineStyle(width, c, al).strokePoints(pts, false);
-    for (let i = 1; i <= steps; i++) {
-      const ang = (i / steps) * Math.PI * 2;
-      const p = at(ang, rad);
-      const next = layerAt(ang);
-      if (next !== layer) {
-        flush();
-        layer = next;
-        pts = [pts[pts.length - 1]];
-      }
-      pts.push(p);
+    const n = Math.min(360, Math.max(96, Math.ceil((Math.PI * 2 * rad) / 3)));
+    const angle = (i: number) => (i / n) * Math.PI * 2;
+    const layers = Array.from({ length: n }, (_, i) => layerAt(angle(i)));
+    const start = layers.findIndex((l, i) => i > 0 && l !== layers[i - 1]);
+    if (start < 0) {
+      layers[0].lineStyle(width, c, al).strokePoints(
+        Array.from({ length: n }, (_, i) => at(angle(i), rad)),
+        true,
+      );
+      return;
     }
-    flush();
+    // Runs of samples, each ending on the next run's first sample.
+    const runs: number[][] = [];
+    let run = [start];
+    for (let k = 1; k <= n; k++) {
+      const i = (start + k) % n;
+      run.push(i);
+      if (layers[i] !== layers[run[0]] || k === n) {
+        runs.push(run);
+        run = [i];
+      }
+    }
+    // Where two runs meet, the run behind the fighter reaches one segment
+    // under the run in front, and the front run's gold and light (never its
+    // dark edge, which would cross the gold behind) one segment over it, so
+    // the seam closes with no gap and no dark hairline.
+    for (const r of runs) {
+      const layer = layers[r[0]];
+      const reach = al >= 0.85 && (layer === ctx.under || c !== GILT_DARK);
+      const idx = reach
+        ? [(r[0] - 1 + n) % n, ...r, (r[r.length - 1] + 1) % n]
+        : r;
+      layer.lineStyle(width, c, al).strokePoints(
+        idx.map((i) => at(angle(i), rad)),
+        false,
+      );
+    }
   };
   /** A filigree petal: a kite pointing outward from the band, `k` its size. */
   const lobe = (ang: number, k = 1) => [

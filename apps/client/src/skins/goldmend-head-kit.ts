@@ -129,8 +129,10 @@ export function halo(
     cy = top - 10 - lift,
     rx = Math.min(maxRx, Math.max(Math.min(16, maxRx), (b - a) * 0.75)),
     ry = rx * 0.3;
-  const arc = (far: boolean) =>
-    `M${r1(cx - rx)} ${r1(cy)}A${r1(rx)} ${r1(ry)} 0 0 ${far ? 1 : 0} ${r1(cx + rx)} ${r1(cy)}`;
+  // One closed ellipse, never two arcs meeting at its ends (owner, 15 Dec:
+  // "2 đầu corner nhìn như bị gãy chấp nối lại với nhau"): both halves are
+  // on this one layer over the head anyway.
+  const ellipse = `M${r1(cx - rx)} ${r1(cy)}A${r1(rx)} ${r1(ry)} 0 1 0 ${r1(cx + rx)} ${r1(cy)}A${r1(rx)} ${r1(ry)} 0 1 0 ${r1(cx - rx)} ${r1(cy)}Z`;
   const ring = (d: string) =>
     k.lume("pulse", k.line(d, light, 5.6), 4, light) +
     k.line(d, k.ink, 3.8) +
@@ -145,7 +147,7 @@ export function halo(
     : gem(k, cx, cy + ry, 2.6, light, hot);
   return {
     hat:
-      `<g data-halo="far">${ring(arc(true))}</g>` +
-      `<g data-halo="near">${ring(arc(false))}${k.back ? "" : marks}</g>`,
+      `<g data-halo="far">${ring(ellipse)}</g>` +
+      `<g data-halo="near">${k.back ? "" : marks}</g>`,
   };
 }
