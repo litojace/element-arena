@@ -22,6 +22,8 @@ export interface ShopServer {
   owned?: string[];
   /** Remove these champions' skins from the default harness equipment. */
   cleared?: string[];
+  /** Skins worn over the default harness equipment, by champion. */
+  looks?: Record<string, { skin: string; stage: number }>;
   /** Coins a purchase takes (the real server prices it; tests pick a number). */
   cost?: number;
   /** Raid progress: earned cosmetics and boss clears. */
