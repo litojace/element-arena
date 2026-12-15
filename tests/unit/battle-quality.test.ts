@@ -104,7 +104,7 @@ it("starts an older phone's first battle at Low, and climbs if it copes", () => 
       )
     ];
   expect(start("plaza", true)).toBe("low");
-  expect(start(null, true)).toBe("medium");
+  expect(start(null, true)).toBe("low");
   expect(start(null, false)).toBe("high");
   expect(
     isAndroid({
@@ -338,23 +338,33 @@ it("forgets once what Auto learned under an older build", () => {
 it("says where each match started and why, for the match report", () => {
   const store = device();
   let now = 0;
-  // A new Android phone: Medium, because it is Android.
-  const g = new BattleQualityGovernor(
+  // A new Android phone: Low, because it is Android.
+  const android = new BattleQualityGovernor(
     () => "auto",
     null,
     () => {},
     () => "android",
+    device(),
+  );
+  android.restart();
+  expect(android.matchStart).toEqual({ level: "low", why: "android" });
+  // A new computer starts High: it stutters, steps down, and the next match
+  // starts where it measured.
+  const g = new BattleQualityGovernor(
+    () => "auto",
+    null,
+    () => {},
+    () => "default",
     store,
     () => now,
   );
   g.restart();
-  expect(g.matchStart).toEqual({ level: "medium", why: "android" });
-  // It stutters, steps down, and the next match starts where it measured.
+  expect(g.matchStart).toEqual({ level: "high", why: "default" });
   let t = 0;
-  for (let i = 0; i < 1000; i++) g.frame((t += 40));
-  expect(g.current()).toBe("low");
+  for (let i = 0; i < 300; i++) g.frame((t += 40));
+  expect(g.current()).toBe("medium");
   g.restart();
-  expect(g.matchStart).toEqual({ level: "low", why: "measured" });
+  expect(g.matchStart).toEqual({ level: "medium", why: "measured" });
   // Next session: the level it learned, and the week's ceiling over it.
   const learned = new BattleQualityGovernor(
     () => "auto",
@@ -373,7 +383,7 @@ it("says where each match started and why, for the match report", () => {
     store,
     () => now,
   );
-  expect(capped.matchStart).toEqual({ level: "low", why: "ceiling" });
+  expect(capped.matchStart).toEqual({ level: "medium", why: "ceiling" });
   // Slow in the Plaza: Low, and the report says so.
   const plaza = new BattleQualityGovernor(
     () => "auto",
@@ -405,15 +415,16 @@ it("remembers a climb to High for the next session, under the week's ceiling", (
         () => "android",
         store,
       );
+    // A new Android phone starts Low and climbs, once (about 23 s a level).
     const first = session();
-    expect(first.current()).toBe("medium");
+    expect(first.current()).toBe("low");
     let t = 0;
     const comfortable =
       BATTLE_PROBE.warmup + BATTLE_PROBE.window * BATTLE_PROBE.fastWindows;
-    for (let ms = 0; ms < comfortable + 1000; ms += 1000 / 60)
+    for (let ms = 0; ms < (comfortable + 1000) * 2.2; ms += 1000 / 60)
       first.frame((t += 1000 / 60));
     expect(first.current()).toBe("high");
-    // Next session starts at High, not at Medium to climb again.
+    // Next session starts at High, not at Low to climb again.
     const next = session();
     expect(next.current()).toBe("high");
     expect(next.matchStart).toEqual({ level: "high", why: "learned" });
@@ -423,7 +434,7 @@ it("remembers a climb to High for the next session, under the week's ceiling", (
     store.write(null);
     // A build that changes what measurements mean forgets High too.
     saved.set("ea-battle-learned", "older");
-    expect(session().current()).toBe("medium");
+    expect(session().current()).toBe("low");
   } finally {
     g.localStorage = before;
   }
