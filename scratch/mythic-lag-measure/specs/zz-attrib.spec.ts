@@ -27,7 +27,7 @@ test("attribution", async ({ page, browser }) => {
   const skin = E.SKIN ?? "voltkit-goldmend";
   const champ = skin.split("-")[0];
   const pet = E.NOPET ? {} : { pets: { pets: { quillpup: { adopted: true, trialUsed: true, powerUntil: null } }, skins: [E.PETSKIN ?? "pet-quillpup-voidhowler"], active: "quillpup", wearing: { quillpup: E.PETSKIN ?? "pet-quillpup-voidhowler" } } };
-  await shopServer(page, { looks: E.NOSKIN ? {} : { [champ]: { skin, stage: Number(E.STAGE ?? 3) } }, ...pet } as any);
+  await shopServer(page, { looks: E.NOSKIN || E.PLAIN ? {} : { [champ]: { skin, stage: Number(E.STAGE ?? 3) } }, ...(E.PLAIN ? { cleared: [champ] } : {}), ...pet } as any);
   if (E.SCENE === "plaza") await openPlaza(page);
   else {
     await openLobby(page);
@@ -99,7 +99,8 @@ test("attribution", async ({ page, browser }) => {
   });
   const med = (a: number[]) => { const s = [...a].sort((x, y) => x - y); return s.length % 2 ? s[s.length >> 1] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2; };
   const table = Object.fromEntries(Object.entries(rows).map(([v, r]) => [v || "(all on)", Object.fromEntries(Object.entries(r).map(([k, a]) => [k, +med(a).toFixed(2)]))]));
-  const out = { scene: E.SCENE ?? "lobby", vp: E.VP ?? "phone3", gpu: !!E.GPU, skin: E.NOSKIN ? "none" : skin, stage: Number(E.STAGE ?? 3), pet: !E.NOPET, den: E.DENHIDE ? "hidden" : E.DENSTILL ? "still" : "moving", frames, cycles, info, msPerFrame: table };
+  (info as any).cut = await page.evaluate(() => (globalThis as any).__cutStats ?? null);
+  const out = { scene: E.SCENE ?? "lobby", vp: E.VP ?? "phone3", gpu: !!E.GPU, skin: E.PLAIN ? "plain (no skin)" : E.NOSKIN ? "the fake server's default (voltkit-stormcrown II)" : skin, stage: Number(E.STAGE ?? 3), pet: !E.NOPET, den: E.DENHIDE ? "hidden" : E.DENSTILL ? "still" : "moving", frames, cycles, info, msPerFrame: table };
   console.log("ATTRIB " + JSON.stringify(out));
   if (E.OUT) writeFileSync(E.OUT, JSON.stringify(out, null, 1));
 });

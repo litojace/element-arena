@@ -21,10 +21,20 @@ index 4beec9f..9f9b474 100644
    };
    const removed = (key: string) => {
 diff --git a/apps/client/src/animation/rig.ts b/apps/client/src/animation/rig.ts
-index ddb3fbf..d1dcc86 100644
+index ddb3fbf..6838d7b 100644
 --- a/apps/client/src/animation/rig.ts
 +++ b/apps/client/src/animation/rig.ts
-@@ -1198,7 +1198,8 @@ export class FighterRig {
+@@ -351,6 +351,9 @@ export class FighterRig {
+   get behind() {
+     return this.rings?.top("under") ?? this.under;
+   }
++  get drewBehind() {
++    return this.under.commandBuffer.length > 0 || !!this.rings?.top("under");
++  }
+   /** Sort the fighter (with its effects and ground layer) among other objects. */
+   setDepth(depth: number) {
+     this.under.setDepth(depth + RIG_TIER.under);
+@@ -1198,7 +1201,8 @@ export class FighterRig {
      if (pose.mound)
        for (const image of this.images.values()) image.setVisible(false);
      this.syncWash(pose.wash);
@@ -34,7 +44,7 @@ index ddb3fbf..d1dcc86 100644
      this.effects.clear();
      this.under.clear();
      this.halo.clear();
-@@ -1683,7 +1684,7 @@ export class FighterRig {
+@@ -1683,7 +1687,7 @@ export class FighterRig {
        });
      }
      // ---- Shop skin extras (trails, details, Mythical Awakening effects).
@@ -44,18 +54,243 @@ index ddb3fbf..d1dcc86 100644
        const fx: FxContext = {
          g,
 diff --git a/apps/client/src/pets/lobby-pet-cutout.ts b/apps/client/src/pets/lobby-pet-cutout.ts
-index a61a6db..2f59fbd 100644
+index a61a6db..fd2e260 100644
 --- a/apps/client/src/pets/lobby-pet-cutout.ts
 +++ b/apps/client/src/pets/lobby-pet-cutout.ts
-@@ -68,7 +68,7 @@ export class PreviewCutout {
-   sync() {
+@@ -10,11 +10,40 @@ import { addCanvasTexture } from "../canvas-texture";
+  * fighter and the fighter itself (`depth`), clears those layers wherever the
+  * pet is: the halo shows behind the pet, the fighter still in front of it.
+  *
++ * It costs what it erases, so a frame erases as little as it needs (owner,
++ * 15 Dec: Mythic skins lagged in the Lobby; five draws of the pet's whole
++ * canvas over the stage were a quarter of a frame:
++ * docs/network-performance.md, section 30):
++ *  - The pet's shape, grown, is painted on a small canvas of the pet's own
++ *    size, and laid on the stage with one ERASE draw.
++ *  - Only where the frame has something behind the fighter. The stage says
++ *    where that is (`sync`): the draw is cropped to it, and skipped when the
++ *    pet is clear of it.
++ *
+  * Where the pet sits is read from the page only when asked (`measure`: on a
+  * resize, a new pet, a new stage), never each frame.
+  */
++
++/** A box in the scene's world. */
++export interface WorldBox {
++  x: number;
++  y: number;
++  w: number;
++  h: number;
++}
++/**
++ * Where a frame drew behind its fighter: anywhere on the stage, inside one
++ * box of it, or nowhere.
++ */
++export type Behind = "anywhere" | WorldBox | null;
++
+ /** How far the cut-out reaches past the pet's edge (game canvas px). */
+ const GROW = 6;
++/**
++ * The pet's picture and copies a little off it each way: its shape, grown,
++ * so its thin strokes (a leaf, a stem) are cut out whole after scaling, and
++ * a pet that has moved since its last frame still is.
++ */
+ const OFFSETS: [number, number][] = [
+   [0, 0],
+   [1, 0],
+@@ -23,20 +52,38 @@ const OFFSETS: [number, number][] = [
+   [0, -1],
+ ];
+ 
++/** The part two boxes share, if they share any. */
++export function sharedBox(a: WorldBox, b: WorldBox): WorldBox | null {
++  const x = Math.max(a.x, b.x),
++    y = Math.max(a.y, b.y);
++  const w = Math.min(a.x + a.w, b.x + b.w) - x,
++    h = Math.min(a.y + a.h, b.y + b.h) - y;
++  return w > 0 && h > 0 ? { x, y, w, h } : null;
++}
++
+ export class PreviewCutout {
+-  /** The pet's picture, and copies a little off it each way. */
+-  private images: Phaser.GameObjects.Image[] = [];
++  /** The pet's shape, grown: painted each frame it is laid. */
++  private grown?: HTMLCanvasElement;
++  /** The one picture that erases with it. */
++  private image?: Phaser.GameObjects.Image;
+   private key = "";
+   private el: HTMLCanvasElement | null = null;
+   /** The pet's box in the game canvas's pixels, from the last `measure`. */
+-  private box?: { x: number; y: number; w: number; h: number };
++  private box?: WorldBox;
++  /** Said once: a canvas that gives no 2D context cuts nothing out. */
++  private warned = false;
+   private static next = 0;
+ 
+-  /** `erase`: Phaser.BlendModes.ERASE (passed in: Phaser loads on demand). */
++  /**
++   * `erase`: Phaser.BlendModes.ERASE (passed in: Phaser loads on demand).
++   * `canvas`: makes the small canvas the grown shape is painted on.
++   */
+   constructor(
+     private scene: Phaser.Scene,
+     private depth: number,
+     private erase: number,
++    private canvas: () => HTMLCanvasElement = () =>
++      document.createElement("canvas"),
+   ) {}
+ 
+   /** Cut out this canvas's picture (null: nothing). */
+@@ -64,36 +111,47 @@ export class PreviewCutout {
+     };
+   }
+ 
+-  /** Each frame, after the camera is set: lay the cut-out over the pet. */
+-  sync() {
++  /**
++   * Each frame, once the camera is set and the frame is drawn: lay the
++   * cut-out over the pet, where the frame has something behind the fighter
++   * (`behind`, in the scene's world).
++   */
++  sync(behind: Behind) {
      const el = this.el,
        box = this.box;
 -    if (!el || !box || !el.width || !el.height) {
-+    if (!el || !box || !el.width || !el.height || ((globalThis as any).__off ?? {}).cutout) {
-       for (const i of this.images) i.setVisible(false);
-       return;
-     }
+-      for (const i of this.images) i.setVisible(false);
+-      return;
+-    }
+-    const tex = this.key ? this.scene.textures.get(this.key) : undefined;
+-    // The pet's canvas is repainted at another size when it resizes.
+-    if (
+-      !tex ||
+-      tex.source[0]?.width !== el.width ||
+-      tex.source[0]?.height !== el.height
+-    )
+-      this.make(el);
++    if (!el || !box || !el.width || !el.height || !behind) return this.hide();
+     const cam = this.scene.cameras.main;
+     const a = cam.getWorldPoint(box.x, box.y),
+       b = cam.getWorldPoint(box.x + box.w, box.y + box.h);
+-    // A little wider than the pet (GROW game px each way): its thin strokes
+-    // (a leaf, a stem) are cut out whole after scaling, and a pet that has
+-    // moved since its last frame still is.
++    // The pet's pixels to a world unit, and how far its shape grows: GROW
++    // game px each way, in its own pixels.
++    const kx = el.width / (b.x - a.x),
++      ky = el.height / (b.y - a.y);
+     const grow = GROW / cam.zoom;
+-    this.images.forEach((image, i) => {
+-      const [dx, dy] = OFFSETS[i];
+-      image
+-        .setVisible(true)
+-        .setPosition(a.x + dx * grow, a.y + dy * grow)
+-        .setDisplaySize(b.x - a.x, b.y - a.y);
+-    });
++    const padX = Math.ceil(grow * kx),
++      padY = Math.ceil(grow * ky);
++    /** The grown shape's canvas, in the world. */
++    const shape: WorldBox = {
++      x: a.x - padX / kx,
++      y: a.y - padY / ky,
++      w: (el.width + 2 * padX) / kx,
++      h: (el.height + 2 * padY) / ky,
++    };
++    const cut = behind === "anywhere" ? shape : sharedBox(shape, behind);
++    if (!cut) return this.hide();
++    const image = this.paint(el, padX, padY, grow * kx, grow * ky);
++    if (!image) return;
++    // Whole pixels of the shape, outward: past `behind` there is nothing to
++    // erase, so a pixel more changes nothing.
++    const x0 = Math.floor((cut.x - shape.x) * kx),
++      y0 = Math.floor((cut.y - shape.y) * ky),
++      x1 = Math.ceil((cut.x + cut.w - shape.x) * kx),
++      y1 = Math.ceil((cut.y + cut.h - shape.y) * ky);
++    image
++      .setPosition(shape.x, shape.y)
++      .setDisplaySize(shape.w, shape.h)
++      .setCrop(x0, y0, x1 - x0, y1 - y0)
++      .setVisible(true);
+   }
+ 
+   destroy() {
+@@ -101,26 +159,65 @@ export class PreviewCutout {
+     this.el = null;
+   }
+ 
+-  private make(el: HTMLCanvasElement) {
++  private hide() {
++    this.image?.setVisible(false);
++  }
++
++  /**
++   * Paints the pet's latest frame, grown (`gx`, `gy` of its pixels each
++   * way), on a canvas `padX`, `padY` wider than the pet's each side, and
++   * gives the picture that erases with it. The canvas and its picture are
++   * made again when the pet's canvas changes size.
++   */
++  private paint(
++    el: HTMLCanvasElement,
++    padX: number,
++    padY: number,
++    gx: number,
++    gy: number,
++  ) {
++    const w = el.width + 2 * padX,
++      h = el.height + 2 * padY;
++    if (!this.grown || this.grown.width !== w || this.grown.height !== h)
++      this.make(w, h);
++    const g = this.grown?.getContext("2d");
++    if (!g) {
++      if (!this.warned)
++        console.warn(
++          `[lobby-pet-cutout] no 2D context for the pet's grown shape (${w}x${h}): nothing is cut out`,
++        );
++      this.warned = true;
++      this.hide();
++      return undefined;
++    }
++    g.clearRect(0, 0, w, h);
++    for (const [dx, dy] of OFFSETS)
++      g.drawImage(el, padX + dx * gx, padY + dy * gy);
++    return this.image;
++  }
++
++  private make(w: number, h: number) {
+     this.drop();
++    const grown = (this.grown = this.canvas());
++    grown.width = w;
++    grown.height = h;
+     this.key = `preview-cutout-${PreviewCutout.next++}`;
+     // A plain image source, never read back (canvas-texture.ts): the canvas
+-    // renderer draws from the pet's own canvas, its latest frame each time.
+-    addCanvasTexture(this.scene.textures, this.key, el);
+-    this.images = OFFSETS.map(() =>
+-      this.scene.add
+-        .image(0, 0, this.key)
+-        .setOrigin(0, 0)
+-        .setDepth(this.depth)
+-        .setBlendMode(this.erase),
+-    );
++    // renderer draws from the canvas itself, its latest painting each time.
++    addCanvasTexture(this.scene.textures, this.key, grown);
++    this.image = this.scene.add
++      .image(0, 0, this.key)
++      .setOrigin(0, 0)
++      .setDepth(this.depth)
++      .setBlendMode(this.erase);
+   }
+ 
+   private drop() {
+-    for (const i of this.images) i.destroy();
+-    this.images = [];
++    this.image?.destroy();
++    this.image = undefined;
+     if (this.key && this.scene.textures.exists(this.key))
+       this.scene.textures.remove(this.key);
+     this.key = "";
++    this.grown = undefined;
+   }
+ }
 diff --git a/apps/client/src/pets/lobby-pet-rig.ts b/apps/client/src/pets/lobby-pet-rig.ts
 index b14878a..91c18fd 100644
 --- a/apps/client/src/pets/lobby-pet-rig.ts
@@ -174,6 +409,98 @@ index 9b890ad..dccbb33 100644
        // A pair steps toward each other (drawn only: where they stand
        // doesn't change), so a hug reaches and a high five meets.
        const step = move.step * b.face;
+diff --git a/apps/client/src/shop-preview.ts b/apps/client/src/shop-preview.ts
+index ebce712..47e0f75 100644
+--- a/apps/client/src/shop-preview.ts
++++ b/apps/client/src/shop-preview.ts
+@@ -8,7 +8,8 @@ import {
+   LOOK_ITEM_BY_ID,
+ } from "../../../packages/shared/src/shop";
+ import { rigAssets, skinSuffix, type RigAsset } from "./animation/assets";
+-import { PreviewCutout } from "./pets/lobby-pet-cutout";
++import { PreviewCutout, type WorldBox } from "./pets/lobby-pet-cutout";
++import { PreviewCutoutOld } from "./pets/lobby-pet-cutout-old";
+ import { RIG_TIER } from "./animation/rig-depth";
+ import { FighterRig } from "./animation/rig";
+ import { loadRigTextures, setRigTextureScale } from "./animation/rig-textures";
+@@ -146,6 +147,8 @@ export function mountShopPreview(
+   /** What is cut out of the layers behind the fighter (the Lobby's pet). */
+   let cutoutEl: HTMLCanvasElement | null = null;
+   let cutout: PreviewCutout | undefined;
++  let cutoutOld: PreviewCutoutOld | undefined;
++  let shadow: WorldBox | null = null;
+   /** Made once there is something to cut out (only the Lobby has a pet). */
+   const syncCutout = () => {
+     if (!cutout && scene && cutoutEl)
+@@ -156,6 +159,9 @@ export function mountShopPreview(
+         2 + RIG_TIER.under / 2,
+         Phaser.BlendModes.ERASE,
+       );
++    if (!cutoutOld && scene && cutoutEl)
++      cutoutOld = new PreviewCutoutOld(scene, 2 + RIG_TIER.under / 2, Phaser.BlendModes.ERASE);
++    cutoutOld?.set(cutoutEl);
+     cutout?.set(cutoutEl);
+   };
+   let champion: CharacterId;
+@@ -332,6 +338,7 @@ export function mountShopPreview(
+     }
+     scene.paintFloor();
+     cutout?.measure();
++    cutoutOld?.measure();
+     dirty = true;
+     syncLoop();
+   };
+@@ -850,6 +857,7 @@ export function mountShopPreview(
+     }
+     paintFloor() {
+       this.floor.clear();
++      shadow = null;
+       if (selection) return;
+       const feet = framing.y + WORLD_ART.fighterFeet * framing.scale;
+       // The light itself (glow, lit disc and ring) is the stage's own layer
+@@ -862,14 +870,12 @@ export function mountShopPreview(
+       // The rig stands raised onto the stage's floor line (stageLift), so
+       // its ground lies there too: the standard feet line, moved only by
+       // how far that line lies from it.
++      const height = width * MENU_GROUND_FLAT,
++        ground = feet + (groundDrop(champion) - raise()) * art;
+       this.floor
+         .fillStyle(0x040d20, 0.4)
+-        .fillEllipse(
+-          framing.x,
+-          feet + (groundDrop(champion) - raise()) * art,
+-          width,
+-          width * MENU_GROUND_FLAT,
+-        );
++        .fillEllipse(framing.x, ground, width, height);
++      shadow = { x: framing.x - width / 2, y: ground - height / 2, w: width, h: height };
+     }
+     update(_time: number, delta: number) {
+       if (
+@@ -925,7 +931,6 @@ export function mountShopPreview(
+       this.cameras.main
+         .setZoom(view.zoom * resolution)
+         .centerOn(framing.x, view.centerY);
+-      cutout?.sync();
+       this.aura.clear();
+       this.auraFront.clear();
+       const auraId = look.aura;
+@@ -970,6 +975,15 @@ export function mountShopPreview(
+       rig.fadeBounds = lobbyBounds;
+       rig.root.setScale(framing.scale);
+       rig.render(pose, x, y, clock, 1, paused && motion.matches);
++      {
++        const off = ((globalThis as any).__off ?? {});
++        const behind = auraId || rig.drewBehind ? "anywhere" : shadow;
++        const st = ((globalThis as any).__cutStats ??= { anywhere: 0, box: 0, none: 0, laid: 0, cropPx: 0, fullPx: 0 });
++        st[behind === "anywhere" ? "anywhere" : behind ? "box" : "none"]++;
++        if (off.cutout) { cutout?.sync(null); cutoutOld?.sync(true); }
++        else if (off.cut5) { cutout?.sync(null); cutoutOld?.sync(); }
++        else { cutoutOld?.sync(true); cutout?.sync(behind); const im = (cutout as any)?.image; if (im?.visible) { st.laid++; st.cropPx += im._crop.width * im._crop.height; st.fullPx += im.frame.width * im.frame.height; } }
++      }
+       if (!drawn) {
+         drawn = true;
+         const selected = revision;
 diff --git a/apps/client/src/skins/goldmend-fx.ts b/apps/client/src/skins/goldmend-fx.ts
 index 8d30ba6..fc89d74 100644
 --- a/apps/client/src/skins/goldmend-fx.ts
