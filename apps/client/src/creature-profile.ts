@@ -16,8 +16,8 @@ export const PROFILE_FACE_PARTS: CreaturePart[] = [
   "flame",
   "hat",
 ];
-/** The drawing, texture bounds and particle landmarks share this side-head width. */
-export function profileArtX(dir: string, part: CreaturePart, x: number) {
+/** The drawing and particle landmarks share this side-head width. */
+function profileArtX(dir: string, part: CreaturePart, x: number) {
   return (dir === "left" || dir === "right") &&
     PROFILE_FACE_PARTS.includes(part)
     ? 100 + (x - 100) * PROFILE_HEAD_WIDTH
@@ -177,6 +177,21 @@ const REAR_TAIL_ROOTS: Partial<Record<CharacterId, [number, number]>> = {
   halcyra: [108, 161],
   shadopus: [98, 144],
 };
+/**
+ * Where a narrower back turns its arms from behind (left, right): measured on
+ * the art, a spot the torso paints solidly under the arm's root. Glacelle's
+ * teardrop body is narrow at the shoulders: the usual joints (72 and 128)
+ * lay on its outline, so the torso barely reached under the arms
+ * (champion-animation.spec.ts, "stay joined").
+ */
+const REAR_ARM_ROOTS: Partial<
+  Record<CharacterId, [[number, number], [number, number]]>
+> = {
+  glacelle: [
+    [74, 122],
+    [126, 122],
+  ],
+};
 /** Authored joints, before the same cute-proportion transform as the front art. */
 export function profilePivot(
   id: CharacterId,
@@ -187,8 +202,8 @@ export function profilePivot(
   const rear = dir === "up";
   const points: Partial<Record<CreaturePart, [number, number]>> = rear
     ? {
-        armL: [72, 122],
-        armR: [128, 122],
+        armL: REAR_ARM_ROOTS[id]?.[0] ?? [72, 122],
+        armR: REAR_ARM_ROOTS[id]?.[1] ?? [128, 122],
         legL: [82, 151],
         legR: [118, 151],
         // From behind the tail is mirrored (creatureLayers), so it comes
@@ -214,47 +229,6 @@ export function profilePivot(
   return point && [dir === "right" ? 200 - point[0] : point[0], point[1]];
 }
 
-/** Complete upper arms extend underneath the torso; their shoulders are never cut edges. */
-export function profilePartBounds(
-  id: CharacterId,
-  _dir: ArticulatedFacing,
-  part: CreaturePart,
-) {
-  // Glacelle's teardrop body tapers to a point below the usual box.
-  if (part === "body")
-    return id === "glacelle" ? [44, 88, 112, 102] : [44, 88, 112, 91];
-  // Shadopus's tentacle tips curl below the usual leg box.
-  if (id === "shadopus" && part === "legL") return [50, 135, 90, 58];
-  if (id === "shadopus" && part === "legR") return [60, 135, 90, 58];
-  // From behind, Tidefin's fin-blade rises past the usual arm box.
-  if (id === "tidefin" && _dir === "up" && part === "armR")
-    return [32, 92, 136, 87];
-  // Astrabun carries its mallet in the near paw (over the shoulder in profile;
-  // its head reaches back past x 32 facing right).
-  if (id === "astrabun" && part === "armR") return [24, 60, 158, 119];
-  if (part === "armL" || part === "armR") return [32, 104, 136, 75];
-  if (part === "flame") return [10, -4, 180, 132];
-  return undefined;
-}
-/** Front-view parts that reach past their usual crop box (Halcyra's beak hangs over its chest). */
-export function frontPartBounds(id: CharacterId, part: CreaturePart) {
-  if (id === "halcyra" && part === "flame") return [30, -2, 140, 142];
-  // Astrabun's mochi mallet rises past the paw.
-  if (id === "astrabun" && part === "armR") return [60, 64, 126, 106];
-  // Glacelle's wing-flaps reach wider than a paw (the left one was clipped in
-  // the lobby), and its teardrop body tapers below the usual box.
-  if (id === "glacelle" && part === "armL") return [30, 108, 112, 60];
-  if (id === "glacelle" && part === "body") return [44, 103, 112, 87];
-  // Mossloth's long arms hang below the usual paw box.
-  if (id === "mossloth" && part === "armL") return [39, 114, 101, 68];
-  if (id === "mossloth" && part === "armR") return [60, 84, 110, 98];
-  // Shadopus's tentacle tips curl below the usual leg box.
-  if (id === "shadopus" && part === "legL") return [50, 135, 90, 58];
-  if (id === "shadopus" && part === "legR") return [60, 135, 90, 58];
-  // Coilemur's tail tip curls above the usual tail box.
-  if (id === "coilemur" && part === "tail") return [0, 30, 200, 150];
-  return undefined;
-}
 export function profileViewBox(_id: CharacterId, _dir: ArticulatedFacing) {
   return "0 -12 200 202";
 }
