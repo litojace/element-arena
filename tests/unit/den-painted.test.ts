@@ -22,7 +22,7 @@ describe("the dens' painted pictures", () => {
     ).inputs;
     expect(
       noted,
-      `A den's drawing or painter changed (lobby-dens/dens, paint, kit.ts, paint-kit.ts, paint-build.ts, scenery.ts): paint the dens again with \`${RUN}\` and commit lobby-dens/painted/`,
+      `A den's drawing or painter changed (lobby-dens/dens, paint, kit.ts, motion-layers.ts, paint-kit.ts, paint-build.ts, scenery.ts): paint the dens again with \`${RUN}\` and commit lobby-dens/painted/`,
     ).toBe(inputsHash());
   });
 

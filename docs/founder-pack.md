@@ -156,6 +156,44 @@ Turn `FOUNDER_PACK_ENABLED` on **last**: after the Founder design PR has
 merged, and once a sandbox purchase has gone through end to end. Receipts are honoured while it is off (a player who
 paid always gets the pack), so it can be turned off again at any time.
 
+## Before turning it on
+
+Check each of these, in order, and write down who checked and when:
+
+- [ ] **The founder objects exist in production.** The migration was
+      applied by Render's deploy itself (`preDeployCommand` in
+      `render.yaml`, `migrate-production.mjs`, at 15:51 UTC on 15 Dec,
+      `how = 'auto'`), so the GitHub Actions run on the merge (`09df291`,
+      run 49580838028) found nothing left to run ("Production is up to
+      date"). A read-only check that day (by the owner's other account)
+      found the tables and functions, and `arena_iap_purchases` empty.
+      Before turning the pack on, check again with a read-only query
+      (Supabase SQL editor or the service role), changing nothing:
+
+      ```sql
+      select file, how, applied_at from arena_ops.migration_files
+       where file = '20261215120000_founder_pack.sql';
+      select to_regclass('public.arena_iap_accounts') as accounts,
+             to_regclass('public.arena_iap_purchases') as purchases,
+             to_regclass('public.arena_iap_notifications') as notifications,
+             to_regprocedure('public.arena_iap_founder_grant(jsonb)') as grant_fn,
+             to_regprocedure('public.arena_iap_founder_revoke(jsonb)') as revoke_fn,
+             (select count(*) from public.arena_shop_items
+               where id in ('founder-frame', 'founder-aura') and not active) as items,
+             (select count(*) from public.arena_titles where name = 'Founder') as title;
+      ```
+
+      Every column must be non-null; `items` must be 2 and `title` 1. If
+      any is missing, don't turn the pack on: the fix goes through a new
+      migration in a PR, never by hand on production.
+
+- [ ] The Founder design PR (#1342) has merged: the frame and aura art,
+      and the title's colour.
+- [ ] Every step in "What the owner must do" above is done.
+- [ ] The sandbox checklist below passes end to end.
+
+Then set `FOUNDER_PACK_ENABLED=on` on Render.
+
 ## Store text (draft, English, for the owner to approve)
 
 Store and legal text stays in English and needs the owner's approval

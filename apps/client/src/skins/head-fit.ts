@@ -1,3 +1,4 @@
+import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../animation/controller";
 import { PROFILE_HEAD_WIDTH } from "../creature-profile";
 import { HEAD_ROW_STEP, HEAD_SHAPE, type HeadOutline } from "./head-shape";
@@ -160,6 +161,37 @@ export function headBottom(k: Pick<Kit, "id" | "side" | "back">) {
     if (a || b) last = i;
   });
   return o.top + last * HEAD_ROW_STEP;
+}
+
+/**
+ * How far the head's round reaches from the brow line, in art units: at
+ * most SKULL_ABOVE_BROW above it, at least SKULL_BELOW_BROW below it. Every
+ * champion's measured head is within these but two: Duskveil's hood (its
+ * head part rises 82 above the brow and stops 3.5 below it) and Shadopus's
+ * crown (52 above). These bound what "the middle of the head" means for
+ * them to the face and skull, not the hood or crown over it.
+ */
+export const SKULL_ABOVE_BROW = 44;
+export const SKULL_BELOW_BROW = 33.5;
+
+/**
+ * The middle of a champion's head in art units, from the front: halfway
+ * between the top and the bottom of its measured head, the round of the
+ * face and skull (a hood, crest or crown rising above it apart). What sits
+ * centred behind the head (a Goldmend's back halo) centres here; the front
+ * view's, so it holds still as the fighter turns.
+ */
+const middles = new Map<CharacterId, number>();
+export function headMiddle(id: CharacterId): number {
+  const known = middles.get(id);
+  if (known !== undefined) return known;
+  const front = { id, side: 0, back: false };
+  const { brow } = headOutline(front);
+  const top = Math.max(skullTop(front), brow - SKULL_ABOVE_BROW);
+  const bottom = Math.max(headBottom(front), brow + SKULL_BELOW_BROW);
+  const middle = (top + bottom) / 2;
+  middles.set(id, middle);
+  return middle;
 }
 
 /**

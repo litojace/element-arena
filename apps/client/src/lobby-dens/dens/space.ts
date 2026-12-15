@@ -116,9 +116,12 @@ export default function space() {
 <rect ${WIDE} y="94" height="8" fill="${INK}" opacity=".5"/>`;
   const straps = [150, 560, 1040, 1470, -250, 1790];
   // The light runs start a whole number of dashes (78) left of 0, so the
-  // dashes inside the old box stay where they were.
+  // dashes inside the old box stay where they were, and one dash further
+  // than the drawing's edge: they flow by sliding one dash to the right
+  // (lobby-dens.css den-flow, a transform the compositor runs), never
+  // showing their start.
   const pipes = `${P(`M${X0 - 10} 104H${X1 + 10}V120H${X0 - 10}Z`, METAL, 3.5)}${P(`M${X0 - 10} 124H${X1 + 10}V134H${X0 - 10}Z`, STEEL, 3)}${L(`M${X0} 108H${X1}M${X0} 127H${X1}`, "#fff", 2.5, 0.3)}
-<path class="den-m den-flow" d="M-468 112H${X1}" stroke="${GOLD}" stroke-width="4" stroke-dasharray="18 60" stroke-linecap="round" opacity=".85"/><path class="den-m den-flow" d="M-468 129H${X1}" stroke="${SKY}" stroke-width="3" stroke-dasharray="10 68" stroke-linecap="round" opacity=".7" style="--d:-0.7s"/>
+<path class="den-m den-flow" d="M-546 112H${X1}" stroke="${GOLD}" stroke-width="4" stroke-dasharray="18 60" stroke-linecap="round" opacity=".85"/><path class="den-m den-flow" d="M-546 129H${X1}" stroke="${SKY}" stroke-width="3" stroke-dasharray="10 68" stroke-linecap="round" opacity=".7" style="--d:-0.7s"/>
 ${[330, 960, 1300, -90, 1640].map((x) => P(`M${x} 100h12v38h-12Z`, STEEL, 3)).join("")}
 ${straps.map((x) => `${P(`M${x - 12} 98h24v40h-24Z`, "#6a6c88", 3)}${L(`M${x} 98V92`, INK, 6)}`).join("")}<path d="${dots(
     straps.flatMap((x) => [
