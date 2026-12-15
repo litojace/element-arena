@@ -1,0 +1,22 @@
+import { expect, test } from "@playwright/test";
+import { writeFileSync } from "node:fs";
+import { openLobby } from "./helpers";
+test.use({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+test("invalidation", async ({ page }) => {
+  await openLobby(page);
+  await expect(page.locator("#lobby-fighter-art")).toHaveClass(/is-ready/, { timeout: 60_000 });
+  await page.waitForTimeout(3000);
+  await page.evaluate(() => (document.querySelector('[data-lobby-step="1"]') as HTMLElement).click());
+  await page.waitForTimeout(4000);
+  const cdp = await page.context().newCDPSession(page);
+  const events: any[] = [];
+  cdp.on("Tracing.dataCollected", (e: any) => events.push(...e.value));
+  await cdp.send("Tracing.start", { categories: "devtools.timeline,disabled-by-default-devtools.timeline,disabled-by-default-devtools.timeline.invalidationTracking,disabled-by-default-blink.debug", transferMode: "ReportEvents" });
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await page.evaluate(() => (document.querySelector('[data-lobby-step="1"]') as HTMLElement).click());
+  await page.waitForTimeout(2500);
+  const done = new Promise((r) => cdp.once("Tracing.tracingComplete", r));
+  await cdp.send("Tracing.end");
+  await done;
+  writeFileSync(process.env.OUT!, JSON.stringify(events));
+});

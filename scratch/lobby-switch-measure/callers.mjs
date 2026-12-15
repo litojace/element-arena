@@ -1,0 +1,10 @@
+import { readFileSync } from "node:fs";
+const p = JSON.parse(readFileSync(process.argv[2])); const target = process.argv[3];
+const byId = new Map(p.nodes.map((n) => [n.id, n])); const parent = new Map();
+for (const n of p.nodes) for (const c of n.children ?? []) parent.set(c, n.id);
+const name = (n) => `${n.callFrame.functionName || "(anon)"} ${n.callFrame.url.split("/").slice(-2).join("/")}:${n.callFrame.lineNumber}`;
+const acc = new Map();
+p.samples.forEach((id, i) => { const n = byId.get(id); if (!name(n).startsWith(target)) return;
+  const chain = []; for (let c = parent.get(id); c && chain.length < 7; c = parent.get(c)) chain.push(name(byId.get(c)));
+  const k = chain.join(" < "); acc.set(k, (acc.get(k) ?? 0) + (p.timeDeltas[i + 1] ?? 0) / 1000); });
+console.log([...acc].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => `${v.toFixed(0)} ${k}`).join("\n"));
