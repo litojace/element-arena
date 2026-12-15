@@ -1,0 +1,53 @@
+{
+ "scene": "lobby",
+ "vp": "phone1",
+ "gpu": true,
+ "skin": "plain (no skin)",
+ "stage": 3,
+ "pet": true,
+ "den": "hidden",
+ "frames": 40,
+ "cycles": 4,
+ "info": {
+  "champion": "voltkit",
+  "canvases": [
+   ":650x825",
+   "lobby-pet:179x179"
+  ],
+  "plaza": null,
+  "cut": {
+   "behind": 0,
+   "none": 900,
+   "laid": 0
+  }
+ },
+ "msPerFrame": {
+  "(all on)": {
+   "wall": 16.52,
+   "script": 1.01,
+   "commit": 0,
+   "paint": 0.26,
+   "style": 0.08,
+   "rendererCpu": 3.13,
+   "gpuCpu": 41
+  },
+  "cut5": {
+   "wall": 16.47,
+   "script": 1.08,
+   "commit": 0,
+   "paint": 0.11,
+   "style": 0,
+   "rendererCpu": 2.37,
+   "gpuCpu": 50.87
+  },
+  "cutout": {
+   "wall": 16.54,
+   "script": 1.07,
+   "commit": 0,
+   "paint": 0.09,
+   "style": 0,
+   "rendererCpu": 2.75,
+   "gpuCpu": 35
+  }
+ }
+}

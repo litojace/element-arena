@@ -1,0 +1,53 @@
+{
+ "scene": "lobby",
+ "vp": "phone1",
+ "gpu": false,
+ "skin": "voltkit-stormcrown",
+ "stage": 3,
+ "pet": true,
+ "den": "hidden",
+ "frames": 90,
+ "cycles": 4,
+ "info": {
+  "champion": "voltkit",
+  "canvases": [
+   ":650x825",
+   "lobby-pet:179x179"
+  ],
+  "plaza": null,
+  "cut": {
+   "behind": 1643,
+   "none": 0,
+   "laid": 827
+  }
+ },
+ "msPerFrame": {
+  "(all on)": {
+   "wall": 16.58,
+   "script": 1.93,
+   "commit": 0,
+   "paint": 0.11,
+   "style": 0,
+   "rendererCpu": 7.94,
+   "gpuCpu": 1.78
+  },
+  "cut5": {
+   "wall": 16.59,
+   "script": 1.96,
+   "commit": 0,
+   "paint": 0.28,
+   "style": 0.09,
+   "rendererCpu": 10.94,
+   "gpuCpu": 1.94
+  },
+  "cutout": {
+   "wall": 16.59,
+   "script": 1.32,
+   "commit": 0,
+   "paint": 0.11,
+   "style": 0,
+   "rendererCpu": 7.39,
+   "gpuCpu": 1.67
+  }
+ }
+}

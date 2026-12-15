@@ -1,0 +1,53 @@
+{
+ "scene": "lobby",
+ "vp": "phone1",
+ "gpu": true,
+ "skin": "voltkit-goldmend",
+ "stage": 3,
+ "pet": true,
+ "den": "hidden",
+ "frames": 40,
+ "cycles": 4,
+ "info": {
+  "champion": "voltkit",
+  "canvases": [
+   ":650x825",
+   "lobby-pet:179x179"
+  ],
+  "plaza": null,
+  "cut": {
+   "behind": 773,
+   "none": 0,
+   "laid": 357
+  }
+ },
+ "msPerFrame": {
+  "(all on)": {
+   "wall": 33.94,
+   "script": 2.21,
+   "commit": 0,
+   "paint": 0.24,
+   "style": 0.09,
+   "rendererCpu": 7.62,
+   "gpuCpu": 109.5
+  },
+  "cut5": {
+   "wall": 34.98,
+   "script": 2.02,
+   "commit": 0,
+   "paint": 0.18,
+   "style": 0.01,
+   "rendererCpu": 5,
+   "gpuCpu": 120.25
+  },
+  "cutout": {
+   "wall": 28.4,
+   "script": 1.62,
+   "commit": 0,
+   "paint": 0.2,
+   "style": 0.03,
+   "rendererCpu": 4.62,
+   "gpuCpu": 91.87
+  }
+ }
+}
