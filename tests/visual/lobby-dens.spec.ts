@@ -1037,9 +1037,13 @@ test("the den moves like a room, not a metronome, and stirs when the stage chang
         .filter(
           (a) =>
             a.playState === "running" &&
+            // The flutter on the piece's box, its gust and stir on boxes
+            // inside it (docs/lobby-dens.md, "Moving pieces, composited").
             (
               (a.effect as KeyframeEffect | null)?.target as Element | null
-            )?.matches?.("#lobby-den :is(.den-sway, .den-sway-slow)"),
+            )?.matches?.(
+              "#lobby-den :is(.den-sway, .den-sway-slow), #lobby-den :is(.den-sway, .den-sway-slow) > .den-gust, #lobby-den :is(.den-sway, .den-sway-slow) > .den-gust > .den-stir",
+            ),
         )
         .map((a) => ({
           name: (a as CSSAnimation).animationName,
@@ -1167,26 +1171,27 @@ test("the Beach Hut's palm keeps its trunk still and rustles only its crown; its
         }
         const name = getComputedStyle(group).animationName;
         // Where the trunk's top (18, -68 in the palm's own units) is on
-        // screen, and where the crown's group has put that same point.
-        const palm = group.parentElement as unknown as SVGGraphicsElement;
+        // screen, and where the crown's box has put that same point. The
+        // crown moves as a box of its own (docs/lobby-dens.md, "Moving
+        // pieces, composited"): its drawing, in the palm's units, sits in
+        // the box's <svg>.
+        const palm = document.querySelector('#lobby-den [data-paint="palm"]')!
+          .parentElement as unknown as SVGGraphicsElement;
+        const held = img.parentElement as unknown as SVGGraphicsElement;
         const at = (m: DOMMatrix) => new DOMPoint(18, -68).matrixTransform(m);
         const top = at(palm.getScreenCTM()!);
-        const held = at((group as SVGGraphicsElement).getScreenCTM()!);
+        const crownAt = held.getScreenCTM()!;
+        const turn = palm.getScreenCTM()!.inverse().multiply(crownAt);
         const t = (
           document.querySelector(
             '#lobby-den [data-paint="palm"]',
           ) as SVGGraphicsElement
         ).getBoundingClientRect();
+        const moved = at(crownAt);
         return {
           name,
-          drift: Math.hypot(top.x - held.x, top.y - held.y),
-          angle:
-            (Math.atan2(
-              (group as SVGGraphicsElement).getCTM()!.b,
-              (group as SVGGraphicsElement).getCTM()!.a,
-            ) *
-              180) /
-            Math.PI,
+          drift: Math.hypot(top.x - moved.x, top.y - moved.y),
+          angle: (Math.atan2(turn.b, turn.a) * 180) / Math.PI,
           trunk: { x: t.x, y: t.y, width: t.width, height: t.height },
         };
       }, ms);
@@ -1804,22 +1809,32 @@ test("every den's birds perch still", async ({ browser }) => {
         // 230..340): nothing that moves is drawn over it, its dream bubbles
         // included.
         await expect(page.locator("#lobby-den .den-zz")).toHaveCount(0);
-        const overOwl = await page.evaluate(
-          () =>
-            [
-              ...document.querySelectorAll<SVGGraphicsElement>(
-                "#lobby-den .den-m",
-              ),
-            ]
-              .map((el) => el.getBBox())
-              .filter(
-                (b) =>
-                  b.x < 1484 &&
-                  b.x + b.width > 1400 &&
-                  b.y < 340 &&
-                  b.y + b.height > 230,
-              ).length,
-        );
+        const overOwl = await page.evaluate(() => {
+          // Each moving piece is a box of its own (docs/lobby-dens.md,
+          // "Moving pieces, composited"): its place in drawing units.
+          const svg = document.querySelector(
+            "#lobby-den > svg",
+          ) as SVGSVGElement;
+          const toDrawing = svg.getScreenCTM()!.inverse();
+          return [
+            ...document.querySelectorAll<HTMLElement>("#lobby-den .den-m"),
+          ]
+            .map((el) => {
+              const r = el.getBoundingClientRect();
+              const a = new DOMPoint(r.left, r.top).matrixTransform(toDrawing);
+              const b = new DOMPoint(r.right, r.bottom).matrixTransform(
+                toDrawing,
+              );
+              return { x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y };
+            })
+            .filter(
+              (b) =>
+                b.x < 1484 &&
+                b.x + b.width > 1400 &&
+                b.y < 340 &&
+                b.y + b.height > 230,
+            ).length;
+        });
         expect(overOwl).toBe(0);
       }
       expect(errors).toEqual([]);

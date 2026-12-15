@@ -193,6 +193,12 @@ export interface AccountProvider {
    * Reward previews paint a title you don't own yet in its own colour.
    */
   titleColors?(): Promise<Record<string, string>>;
+  /**
+   * Owns a store purchase (the Founder pack, migration 20261215120000;
+   * service role). Deleting such an account loses it, so the player must
+   * have been told.
+   */
+  ownsPurchases?(playerId: string): Promise<boolean>;
 }
 /** One kept message between friends, as the database returns it. */
 export interface StoredFriendMessage {
@@ -478,6 +484,13 @@ export function createAccountProvider(): AccountProvider {
         if (typeof row.name === "string" && typeof row.color === "string")
           out[row.name] = row.color;
       return out;
+    },
+    async ownsPurchases(playerId) {
+      const r = await admin().rpc("arena_iap_founder_owned", {
+        p_player: playerId,
+      });
+      if (r.error) throw new Error(r.error.message);
+      return r.data === true;
     },
     async avatarOf(playerId) {
       try {
@@ -1111,11 +1124,16 @@ export function installAccountRoutes(
   app.post(
     "/api/account/delete",
     route(false, async (req, res, token, account) => {
-      deleteMyAccountSchema.parse(req.body);
+      const { purchasesLost } = deleteMyAccountSchema.parse(req.body);
       if (account.isAdmin)
         throw new AccountError(
           403,
           "Administrators cannot delete their own account here.",
+        );
+      if (!purchasesLost && (await ownsPurchasesSafely(account.id)))
+        throw new AccountError(
+          409,
+          "This account owns the Founder pack. Deleting it loses the pack and everything in it for good, and the store can't restore it to a new account.",
         );
       const appleRevoked = await revokeAppleFor(account.id);
       const photo = await provider.photos?.pathOf(account.id);
@@ -1126,6 +1144,18 @@ export function installAccountRoutes(
       res.json({ ok: true, appleRevoked });
     }),
   );
+  /** A database that can't say counts as no purchases: deletion is the player's right. */
+  async function ownsPurchasesSafely(playerId: string) {
+    try {
+      return (await provider.ownsPurchases?.(playerId)) ?? false;
+    } catch (error) {
+      console.warn(
+        "[iap] couldn't check purchases before a deletion:",
+        error instanceof Error ? error.message : error,
+      );
+      return false;
+    }
+  }
   async function revokeAppleFor(playerId: string) {
     const cfg = appleConfig();
     if (!cfg || !provider.apple) return false;

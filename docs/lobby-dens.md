@@ -72,7 +72,8 @@ earned in the game, not real money.
   - `lobby-den-picker.ts`: the sheet.
   - `lobby-dens/`: the drawings, one module each in `dens/`, all loaded
     behind the loading screen (`preloadDens`). `kit.ts` holds the shared
-    pieces.
+    pieces; `motion-layers.ts` lifts each moving piece out of the painted
+    `<svg>` when the dens are painted ("Moving pieces, composited").
   - `themes/poster/lobby-dens.css`: colours, motion, the icon and the sheet.
 
 ## Drawing a den
@@ -147,7 +148,9 @@ earned in the game, not real money.
   room whoever stands in it (owner, 4 Dec; `tests/unit/den-colours.test.ts`).
 - **Motion:** every moving piece has the class `den-m` and one loop class
   (`den-sway`, `den-flicker`…, from `kit.ts`'s `moves()`). Its start goes in
-  `--d`, a negative delay. Rules end in a class, never an attribute or `*`:
+  `--d`, a negative delay. In the Lobby each moves as a box of its own,
+  outside the den's `<svg>` ("Moving pieces, composited"), by `transform`
+  and `opacity` only. Rules end in a class, never an attribute or `*`:
   the page's rules are rechecked on every battle HUD change, even a closed
   screen's (CLAUDE.md, "Keeping battles smooth"). The Lobby leaves the page
   during a match, so a den costs nothing there.
@@ -250,7 +253,8 @@ never paints one (8 Dec 2026).
   address (the small ones inline). All eight dens come to about 3.6 MB,
   190 to 800 KB a den.
 - **After changing a den**, its painter or the brushes (`dens/`, `paint/`,
-  `kit.ts`, `paint-kit.ts`, `paint-build.ts`, `scenery.ts`): run the
+  `kit.ts`, `motion-layers.ts`, `paint-kit.ts`, `paint-build.ts`,
+  `scenery.ts`): run the
   script for every den and commit `lobby-dens/painted/` in the same PR.
   The script notes a hash of those files in `painted/inputs.json`, and
   `tests/unit/den-painted.test.ts` fails when they have changed since. The
@@ -453,6 +457,57 @@ the camera dollies back (`lobby-dens/camera.ts`):
   never past the drawing); `tests/visual/lobby-floor-camera.spec.ts` the
   Lobby at four sizes with one to four friends, and every den with four.
 
+## Moving pieces, composited
+
+A moving piece inside an `<svg>` makes Chrome repaint that `<svg>` at every
+refresh: the den's sways, flames and twinkles repainted the whole Lobby
+backdrop each frame (15 Dec 2026, measured at 3440×1440: the document and
+the den repainted at every frame produced, 34 to 80 times a second; with
+the den still, none). `will-change` and `contain: strict` changed nothing:
+Chromium doesn't composite an SVG's children. So the pieces no longer move
+inside it.
+
+- **Split when the dens are painted** (`lobby-dens/motion-layers.ts`, run
+  by `paint-build.ts`; the game only puts the markup in). The den's own
+  `<svg>` keeps every still shape no moving piece can reach, and every
+  definition. After it, `.den-plane > .den-k` holds, in the drawing's
+  paint order, each moving piece and the still shapes that stood in front
+  of it (`.den-run`, a small `<svg>` cropped to what it holds).
+- **A moving piece is a box** the size of its fill box, so its
+  `transform-origin` means what it meant in the SVG, with its classes and
+  its `--s`, `--d`. Round it, one `.den-g` box per group it sat in: that
+  group's transform, clip (`clip-path`, or an inner `<svg>`'s edge as
+  `overflow: hidden`), opacity, class and the paint it passes on. Its
+  drawing is a `<svg>` inside, and a moving piece inside it (a petal's
+  flutter in its fall) is lifted the same way. A transform of the piece's
+  own goes on its box, so it turns about the fill box's middle as before.
+- **Only `transform` and `opacity` move** (`tests/unit/den-motion-layers.test.ts`),
+  what the compositor runs without painting:
+  - a fade (`den-glow`, `den-hum`, `den-twinkle`, `den-blink`,
+    `den-window`) animates `opacity` times the piece's own (`--o`, on its
+    box), where it animated fill and stroke opacity;
+  - a piece the wind moves holds `.den-gust` and `.den-stir`, boxes that
+    turn about the same point, so a gust and a stir are animations of
+    their own (two on one box, added with `animation-composition`, the
+    compositor can't run);
+  - the Space Deck's dashes slide one dash to the right instead of
+    flowing along their line (`stroke-dashoffset`): they start one dash
+    further left, so their start never shows.
+- **The plane is scaled like the `<svg>`:** it stands at the box's bottom
+  middle, where `xMidYMax slice` puts the drawing's (800, 720), and draws
+  in drawing units times `--k`, `max(width / 1600, height / 720)`
+  (`camera.ts` `denScale`), which `index.ts` writes from a ResizeObserver.
+  The camera moves the `<svg>` and the plane together.
+- **The ink drawing** (shown until the painted one is in, or offline)
+  stands still: its pieces are still inside its `<svg>`, and the motion
+  rules reach only `.den-plane`.
+- **Still shapes sink:** a still shape is drawn just above the last moving
+  piece before it that can reach it (a piece's box plus `REACH`, or the
+  viewport or clip it sits in for one that travels, `TRAVELS`), and above
+  every still shape before it that it overlaps. Each run left in the plane
+  is a layer drawn again each frame the pieces move, so the fewer and
+  smaller, the better for an older phone's GPU.
+
 ## What the motion costs
 
 Measured 4 Dec 2026 in headless Chrome at 844×390, 4× CPU slowdown, 10 s in
@@ -465,6 +520,34 @@ low everywhere; compare the rows, not the numbers with a phone):
 | Clubhouse            | 190–245      | about 246            |
 | Snow Cabin           | about 237    | —                    |
 | Space Deck           | 207–225      | about 214            |
+
+**Since 15 Dec the pieces move outside the `<svg>`** ("Moving pieces,
+composited"). Measured in the cloud container on main 498bbc1 and on the
+branch, the same spec (`zz-den-paint`, data branch
+`claude/lobby-den-composited-data`), 3 s with the den moving:
+
+| Den        | 3440×1440 paints/s | 3440×1440 fps | 844×390 at 4× CPU paints/s | 844×390 fps |
+| ---------- | ------------------ | ------------- | -------------------------- | ----------- |
+| Clubhouse  | 80 → 0             | 39.9 → 25.2   | 33 → 0                     | 17.3 → 14.6 |
+| Locker     | 77 → 1             | 37.8 → 26.2   | 39 → 0                     | 19.5 → 19.4 |
+| Treehouse  | 31 → 0             | 15.2 → 15.1   | 37 → 2                     | 18.4 → 17.7 |
+| Dojo       | 27 → 0             | 11.9 → 14.3   | 31 → 2                     | 15.9 → 13.5 |
+| Beach      | 69 → 0             | 34.2 → 21.9   | 34 → 1                     | 16.8 → 15.1 |
+| Snow Cabin | 40 → 0             | 19.6 → 9.2    | 35 → 0                     | 17.3 → 14.2 |
+| Rooftop    | 16 → 0             | 7.9 → 5.2     | 31 → 1                     | 15.4 → 12.5 |
+| Space Deck | 33 → 0             | 16.3 → 8.0    | 33 → 1                     | 16.3 → 16.1 |
+
+One run each, and runs vary (the Clubhouse on main: 39.9 and 32.5 fps).
+The repaints are gone. The frame rate there did not rise: the container
+composites in software, its display compositor busy about 940 ms of every
+second before and after, so it counts pixels composited, and more layers
+cost it more. The main thread lost its paint (17 → 0 ms/s, Clubhouse,
+844×390 at 4×), layerizing (29 → 3) and layout (3.7 → 0.3), and gained
+style work (39 → 80 ms/s: each animated box restyles each frame, and
+every swaying piece's gust is a box of its own). What a real GPU does
+with the layers was not measured here.
+
+The rest of this section measured the motion inside the `<svg>`.
 
 A running animation restyles once per frame. A moving SVG piece is also
 laid out every frame: 87 to 90 layouts in 1.5 s with the den moving, none
@@ -509,6 +592,9 @@ much as a full den.
   gate, buying and the ledger, isolation, bad ids.
 - `tests/integration/lobby-dens-routes.test.ts`: the routes.
 - `tests/unit/den-ink.test.ts`: the thin pen in every den, outlines kept.
+- `tests/unit/den-motion-layers.test.ts`: no moving piece inside an
+  `<svg>` in any painted den, every den keyframe animating only
+  `transform` and `opacity`, every motion rule on `.den-plane`.
 - `tests/unit/den-painted.test.ts`: the painted pictures are of the
   drawings as they are now, each den has every picture it names, and the
   game's own code never loads a painter.

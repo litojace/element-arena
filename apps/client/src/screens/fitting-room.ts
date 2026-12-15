@@ -71,6 +71,16 @@ import { createPetStageRig } from "./pet-stage-rig";
 import { reducedMotion } from "../reduced-motion";
 import { t as tr, translated } from "../i18n";
 import { bundleName, petSkinName } from "../cosmetic-names";
+import { founderPreview, type FounderPiece } from "../iap/founder-preview";
+import {
+  buyFounder,
+  founderState,
+  loadFounder,
+  onFounderChange,
+  restoreFounder,
+  type FounderDeps,
+} from "../iap/founder-purchase";
+import { openItemPreview } from "../item-preview";
 import "./fitting-room.css";
 
 /**
@@ -170,6 +180,8 @@ export interface FittingRoomHooks {
   retry(): void;
   /** A toast; `kind` colours it (main.ts toast: "ok" done, "error" failed). */
   notify(message: string, kind?: "ok" | "warn" | "error"): void;
+  /** The Founder pack's purchases (iap/founder-purchase.ts); none in tests. */
+  founder?: FounderDeps;
   onClose?(): void;
 }
 export interface FittingRoomOptions {
@@ -254,6 +266,12 @@ export function openFittingRoom(
     compact: compactQuery.matches,
   });
   const onCompact = () => render();
+  // The Founder pack's card redraws as its purchase moves on; its state is
+  // asked for again each time the Shop opens.
+  const stopFounder = onFounderChange(() => {
+    if (!closed) render();
+  });
+  if (hooks.founder) void loadFounder(hooks.founder);
   let template: HTMLElement;
   let panel: HubPanel;
   let closed = false;
@@ -1200,6 +1218,18 @@ export function openFittingRoom(
       hooks.notify(tr("fighters.toast.playing", { name: CHARACTERS[c].name }));
       return;
     } else if (d.fitRetry !== undefined) return hooks.retry();
+    else if (d.founderBuy !== undefined && hooks.founder)
+      return void buyFounder(hooks.founder);
+    else if (d.founderRestore !== undefined && hooks.founder)
+      return void restoreFounder(hooks.founder);
+    else if (d.founderPreview)
+      return void openItemPreview(
+        founderPreview(
+          d.founderPreview as FounderPiece,
+          view.champion,
+          !!founderState().status?.owned,
+        ),
+      );
     else return;
     render(scroll);
   };
@@ -1310,6 +1340,7 @@ export function openFittingRoom(
     onClose: () => {
       closed = true;
       openShops--;
+      stopFounder();
       compactQuery.removeEventListener("change", onCompact);
       stageSize.disconnect();
       clearInterval(clock);

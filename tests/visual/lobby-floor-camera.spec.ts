@@ -109,7 +109,8 @@ type Rect = { l: number; t: number; r: number; b: number };
 /** Every fighter's feet in the den's drawing, and what they overlap. */
 const measure = (page: Page) =>
   page.evaluate(() => {
-    const svg = document.querySelector("#lobby-den > svg") as SVGSVGElement;
+    const box = document.getElementById("lobby-den")!;
+    const svg = box.querySelector(":scope > svg") as SVGSVGElement;
     const toDrawing = svg.getScreenCTM()!.inverse();
     const at = (x: number, y: number) =>
       new DOMPoint(x, y).matrixTransform(toDrawing);
@@ -133,7 +134,9 @@ const measure = (page: Page) =>
       const foot = at(shadow.left + shadow.width / 2, feet);
       // On the den's rug (owner, 6 Dec: the lineup stands on the rug).
       const onRug = [
-        ...svg.querySelectorAll<SVGGeometryElement>(".den-rug"),
+        // The whole den: still shapes in front of a moving piece are drawn
+        // in its plane (docs/lobby-dens.md, "Moving pieces, composited").
+        ...box.querySelectorAll<SVGGeometryElement>(".den-rug"),
       ].some((rug) => {
         const local = new DOMPoint(
           shadow.left + shadow.width / 2,
@@ -143,7 +146,7 @@ const measure = (page: Page) =>
       });
       return { id: el.id, feet: foot.y, onRug, body };
     });
-    const props = [...svg.querySelectorAll(".den-prop")].map((p) => {
+    const props = [...box.querySelectorAll(".den-prop")].map((p) => {
       const r = p.getBoundingClientRect();
       return { l: r.left, t: r.top, r: r.right, b: r.bottom };
     });
