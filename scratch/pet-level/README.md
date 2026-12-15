@@ -1,0 +1,5 @@
+Look-only mock for the owner (15 Dec): the Lobby's pet standing level with the fighter. Scratch branch off PR #1350's branch. Not for merging, no PR; #1350 is unchanged.
+
+- The mock sets styles from the test only (tests/visual/zz-pet-level.spec.ts): the pet's feet on the fighter's ground line (`--pet-floor: 93%`, the fighter's shadow line; today 89%), its middle 9% of the figure outside the figure's left edge (`--pet-x: -9%`; today 3% inside it), its canvas above the fighter's (`z-index: 2`), and no cut-out (`cutOut(null)`). The pet keeps its size.
+- Sheets (left: today, the pet a step behind and cut out of the halo; right: the mock), native pixels: pet-level-844x390.webp, pet-level-852x393-island.webp, pet-level-932x430.webp (all at 3x), pet-level-1440x900.webp (2x), pet-level-3440x1440.webp (1x, the owner's PC), pet-level-667x375.webp (2x). Rows: Goldmend III, Void Knight III, its own look.
+- pet-level-844x390-pets-and-nudged.webp: a small hovering pet, a wide pet, and the pet moved toward the halo.
