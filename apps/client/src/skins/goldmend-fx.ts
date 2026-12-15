@@ -55,7 +55,8 @@ const GILT = hex(GLAZE.gilt),
   GILT_DARK = hex(GLAZE.giltDark),
   WHITE = hex(GLAZE.white),
   INK = hex(GLAZE.ink),
-  SHADE = hex(GLAZE.shade);
+  SHADE = hex(GLAZE.shade),
+  AMBER = hex(GLAZE.amber);
 /** Mix two 0xRRGGBB colours (t = 0 keeps a). */
 const mixHex = (a: number, b: number, t: number) =>
   [16, 8, 0].reduce((out, sh) => {
@@ -159,7 +160,32 @@ export const HALO_SCALE = 0.8;
  * hết luôn các thành phần của hào quang"): every part a neon tube, the
  * fleurons and diamonds drawn as glowing outlines, no gold edge anywhere.
  */
-export type HaloStyle = "gold" | "neon" | "neon-soft" | "neon-all";
+export type HaloStyle =
+  | "gold"
+  | "neon"
+  | "neon-soft"
+  | "neon-all"
+  | "neon-alt-a"
+  | "neon-alt-b"
+  | "neon-alt-c";
+/** A halo part, for choosing its neon's colour (gold or the element's). */
+type HaloPart = "outer" | "fleuron" | "inner" | "diamond";
+/**
+ * Where neon-all's tubes go gold instead of the element's colour (owner,
+ * 15 Dec: "neon toàn bộ, xem kẽ vàng và màu hệ tướng thì sẽ ra sao"): by
+ * ring (A: the inner band and its diamonds gold), by piece round the ring
+ * (B: every other fleuron and diamond gold), or a mix (C: the outer band
+ * gold, every other fleuron gold). `i` is the piece's place round the ring.
+ */
+const GOLD_NEON: Partial<
+  Record<HaloStyle, (part: HaloPart, i: number) => boolean>
+> = {
+  "neon-alt-a": (part) => part === "inner" || part === "diamond",
+  "neon-alt-b": (part, i) =>
+    (part === "fleuron" || part === "diamond") && i % 2 === 1,
+  "neon-alt-c": (part, i) =>
+    part === "outer" || (part === "fleuron" && i % 2 === 1),
+};
 const haloStyle = (): HaloStyle =>
   (globalThis as { __haloStyle?: HaloStyle }).__haloStyle ?? "gold";
 
@@ -277,36 +303,52 @@ function backHalo(
   const style = haloStyle();
   // The fleurons' and inner band's edge: dark gold, or soft gold (neon-soft).
   const edge = style === "neon-soft" ? GILT : GILT_DARK;
-  const all = style === "neon-all";
+  const all = style === "neon-all" || style in GOLD_NEON;
   // A neon tube's outer glow: the element's light, deepened a step where it
   // is pale (light, electric, aura), so it never washes out on a light wall.
   const glow =
     all && lightness(color) > 0.75 ? mixHex(color, INK, 0.35) : color;
+  /** A neon's colours: its glow, its light and its hot core. */
+  type Neon = { glow: number; body: number; core: number };
+  const elementNeon: Neon = { glow, body: color, core: hot };
+  // Gold neon: the gilt, a deeper amber glow so it reads as gold on a cream
+  // wall, a pale gold core.
+  const goldNeon: Neon = {
+    glow: AMBER,
+    body: GILT,
+    core: mixHex(GILT, WHITE, 0.6),
+  };
+  const neonOf = (part: HaloPart, i = 0) =>
+    GOLD_NEON[style]?.(part, i) ? goldNeon : elementNeon;
   /** Strokes of a neon tube `w` wide: faint widening glow, the light, a white-hot core. */
   const tube = (
     stroke: (width: number, c: number, al: number) => void,
     w: number,
     al = 1,
+    n: Neon = elementNeon,
   ) => {
-    stroke(w * 4, glow, 0.08 * a * al);
-    stroke(w * 2.7, glow, 0.14 * a * al);
-    stroke(w * 1.7, glow, 0.32 * a * al);
-    stroke(w, color, 0.95 * a * al);
-    stroke(w * 0.45, hot, a * al);
+    stroke(w * 4, n.glow, 0.08 * a * al);
+    stroke(w * 2.7, n.glow, 0.14 * a * al);
+    stroke(w * 1.7, n.glow, 0.32 * a * al);
+    stroke(w, n.body, 0.95 * a * al);
+    stroke(w * 0.45, n.core, a * al);
     stroke(w * 0.2, WHITE, 0.9 * a * al);
   };
-  const neonRing = (rad: number, w: number, al = 1) =>
-    tube((width, c, k) => strokeRing(rad, width, c, k), w, al);
+  const neonRing = (rad: number, w: number, al = 1, n?: Neon) =>
+    tube((width, c, k) => strokeRing(rad, width, c, k), w, al, n);
   const neonShape = (
     layer: Phaser.GameObjects.Graphics,
     pts: Pt[],
     w: number,
+    n?: Neon,
   ) =>
     tube(
       (width, c, k) => layer.lineStyle(width, c, k).strokePoints(pts, true),
       w,
+      1,
+      n,
     );
-  if (all) neonRing(r, 3 * sc);
+  if (all) neonRing(r, 3 * sc, 1, neonOf("outer"));
   else if (style === "gold") {
     // The outer gilded band: a dark bevel, the gold, a bright edge.
     strokeRing(r, 5.6 * sc, GILT_DARK, a);
@@ -321,11 +363,12 @@ function backHalo(
   // tall petal between two small ones, with a bright spine and an element
   // gem cut as a diamond at its root (lead's review, 12 Dec: round beads
   // read as bubbles).
-  for (const ang of angles) {
+  for (const [i, ang] of angles.entries()) {
     const layer = layerAt(ang);
     if (all) {
       // Neon fleurons: each petal a glowing outline, the gem lit.
-      for (const k of fleuron(ang)) neonShape(layer, k, 1.1 * sc);
+      for (const k of fleuron(ang))
+        neonShape(layer, k, 1.1 * sc, neonOf("fleuron", i));
       layer.fillStyle(color, a).fillPoints(gem(ang, r, 3 * sc), true);
       layer.fillStyle(hot, a).fillPoints(gem(ang, r, 1.4 * sc), true);
       continue;
@@ -342,7 +385,7 @@ function backHalo(
   }
   // A clean inner band, six small gold diamonds on it turning the other way.
   const rm = r * 0.76;
-  if (all) neonRing(rm, 1.8 * sc, 0.9);
+  if (all) neonRing(rm, 1.8 * sc, 0.9, neonOf("inner"));
   else {
     strokeRing(rm, 2.6 * sc, edge, 0.9 * a);
     strokeRing(rm, 1.4 * sc, GILT, 0.95 * a);
@@ -350,10 +393,12 @@ function backHalo(
   for (let i = 0; i < 6; i++) {
     const ang = -t * 0.4 + ((i + 0.5) / 6) * Math.PI * 2;
     const layer = layerAt(ang);
+    const n = neonOf("diamond", i);
     layer
-      .fillStyle(all ? color : GILT, a)
+      .fillStyle(all ? n.body : GILT, a)
       .fillPoints(gem(ang, rm, 2.4 * sc), true);
-    if (all) layer.fillStyle(hot, a).fillPoints(gem(ang, rm, 1.1 * sc), true);
+    if (all)
+      layer.fillStyle(n.core, a).fillPoints(gem(ang, rm, 1.1 * sc), true);
   }
   // The inner ring of the element's light, and its spokes, turning faster.
   const ri = r * 0.5;
