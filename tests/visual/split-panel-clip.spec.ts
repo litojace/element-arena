@@ -1,0 +1,42 @@
+import { expect, test } from "@playwright/test";
+import { openLobby, settle } from "./helpers";
+import { closeSpot } from "./ui-measure";
+import { shopServer } from "./shop-server";
+
+// A split panel's two columns (the stage and the main column: tabs, list,
+// foot) only clip what overflows them: their own list scrolls inside. With
+// `overflow: hidden` a script or a focus could still scroll the column
+// itself: Playwright's click scrolling the Shop's deal into view moved the
+// whole main column up 108 px, Close and the head with it, while the
+// catalogue was still settling under load (fitting-room.spec "layout",
+// 14 Dec). `overflow: clip` can't be scrolled at all.
+test("a split panel's columns never scroll, whatever scrolls into view", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 720 },
+  });
+  try {
+    const page = await context.newPage();
+    await shopServer(page, { owned: ["voltkit-midnight"] });
+    await openLobby(page);
+    await page.click('.lobby-rail [data-lobby-action="shop"]');
+    await expect(page.locator(".fit-room")).toBeVisible();
+    await settle(page);
+    const scrolled = await page.evaluate(() => {
+      const main = document.querySelector<HTMLElement>(".ui-split-main")!;
+      const stage = document.querySelector<HTMLElement>(".ui-split-stage")!;
+      // What a script, a focus or a test's click can do to a column.
+      main.scrollTop = 120;
+      stage.scrollTop = 120;
+      const last = [...main.querySelectorAll(".ui-panel-body *")].pop()!;
+      last.scrollIntoView({ block: "end" });
+      return { main: main.scrollTop, stage: stage.scrollTop };
+    });
+    expect(scrolled).toEqual({ main: 0, stage: 0 });
+    // Close stays in its corner, as on every screen.
+    expect(await closeSpot(page)).toEqual([{ right: 11, top: 11, size: 44 }]);
+  } finally {
+    await context.close();
+  }
+});
