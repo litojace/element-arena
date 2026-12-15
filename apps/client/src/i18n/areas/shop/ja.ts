@@ -1019,6 +1019,12 @@ const lines: Lines<typeof shop> = {
   "shop.reward.weekend-cup-frame": "週末カップ・フレーム",
   "shop.reward.weekend-cup-frame.text":
     "金の月桂樹、赤いリボン、てっぺんにカップ。週末カップで優勝しよう",
+  "shop.reward.founder-frame": "創設フレーム",
+  "shop.reward.founder-frame.text":
+    "真夜中のインディゴとプラチナ、ハートを抱くキーストーン。このゲームはキミと一緒につくったんだ",
+  "shop.reward.founder-aura": "創設オーラ",
+  "shop.reward.founder-aura.text":
+    "ハートを抱くキーストーンが、プラチナの輪の上でキミのまわりをまわるよ。応援ありがとうの証",
 
   "shop.arcade.crown-chase": "クラウンチェイス",
   "shop.arcade.meteor-mayhem": "メテオパニック",
@@ -1195,7 +1201,7 @@ const lines: Lines<typeof shop> = {
   "shop.title.good-sport": "グッドスポーツ",
   "shop.title.rival-slayer": "ライバル撃破",
   "shop.title.twice-mythic": "ダブルミシック",
-  "shop.title.founder": "ファウンダー",
+  "shop.title.founder": "創設メンバー",
   "shop.title.weekend-champion": "週末チャンピオン",
   "shop.title.newbie": "ルーキー",
   "shop.title.pupil": "見習い",
@@ -1225,12 +1231,14 @@ const lines: Lines<typeof shop> = {
   "shop.founder.buy": "{price}で購入",
   "shop.founder.restore": "購入を復元",
   "shop.founder.owned": "ゲットずみ！応援ありがとう。",
-  "shop.founder.guest": "まずアカウントを保存しよう。パックがなくならないように。",
+  "shop.founder.guest":
+    "まずアカウントを保存しよう。パックがなくならないように。",
   "shop.founder.busy": "ストアと通信中…",
   "shop.founder.pending": "承認待ちです。承認されたらここに届きます。",
   "shop.founder.done": "ファウンダーパック解放！{coins}コインが届いたよ。",
   "shop.founder.restored": "ファウンダーパックが戻ったよ。",
-  "shop.founder.nothing": "このストアアカウントにファウンダーパックはありません。",
+  "shop.founder.nothing":
+    "このストアアカウントにファウンダーパックはありません。",
   "shop.founder.failed": "ストアにつながりませんでした。少ししてからもう一度。",
   "shop.founder.noPrice": "価格を取得できません",
 };

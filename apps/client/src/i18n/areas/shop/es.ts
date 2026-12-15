@@ -1062,6 +1062,12 @@ const lines: Lines<typeof shop> = {
   "shop.reward.weekend-cup-frame": "Marco de la Copa de Finde",
   "shop.reward.weekend-cup-frame.text":
     "Laureles dorados, un lazo rojo y la Copa arriba: gana una Copa de Finde",
+  "shop.reward.founder-frame": "Marco Fundador",
+  "shop.reward.founder-frame.text":
+    "Índigo de medianoche y platino, una gema angular con un corazón. Ayudaste a construir este juego y se nota",
+  "shop.reward.founder-aura": "Aura Fundadora",
+  "shop.reward.founder-aura.text":
+    "Gemas angulares con un corazón giran a tu alrededor sobre un anillo de platino. Puro protagonismo por apoyarnos",
 
   "shop.arcade.crown-chase": "Caza de la Corona",
   "shop.arcade.meteor-mayhem": "Lluvia de Meteoros",
@@ -1260,7 +1266,7 @@ const lines: Lines<typeof shop> = {
   "shop.title.good-sport": "Buen Deportista",
   "shop.title.rival-slayer": "Vencerrivales",
   "shop.title.twice-mythic": "Doble Mítico",
-  "shop.title.founder": "Fundador",
+  "shop.title.founder": "Miembro Fundador",
   "shop.title.weekend-champion": "Campeón del Finde",
   "shop.title.newbie": "Novato",
   "shop.title.pupil": "Aprendiz",
@@ -1281,7 +1287,8 @@ const lines: Lines<typeof shop> = {
   "shop.title.elemental-botanist": "Botánico Elemental",
   "shop.founder.title": "Pack Fundador",
   "shop.founder.tag": "Pack de apoyo · uno por cuenta",
-  "shop.founder.blurb": "Apoya el juego desde el principio y presúmelo para siempre.",
+  "shop.founder.blurb":
+    "Apoya el juego desde el principio y presúmelo para siempre.",
   "shop.founder.inside": "Qué trae",
   "shop.founder.coins": "{coins} monedas",
   "shop.founder.frame": "Marco Fundador",
@@ -1290,13 +1297,17 @@ const lines: Lines<typeof shop> = {
   "shop.founder.buy": "Comprar {price}",
   "shop.founder.restore": "Restaurar compras",
   "shop.founder.owned": "¡Es tuyo! Gracias por apoyar el juego.",
-  "shop.founder.guest": "Primero guarda tu cuenta, así tu pack nunca se pierde.",
+  "shop.founder.guest":
+    "Primero guarda tu cuenta, así tu pack nunca se pierde.",
   "shop.founder.busy": "Hablando con la tienda…",
-  "shop.founder.pending": "Esperando aprobación. Llegará aquí en cuanto la aprueben.",
-  "shop.founder.done": "¡Pack Fundador desbloqueado! Acaban de llegar {coins} monedas.",
+  "shop.founder.pending":
+    "Esperando aprobación. Llegará aquí en cuanto la aprueben.",
+  "shop.founder.done":
+    "¡Pack Fundador desbloqueado! Acaban de llegar {coins} monedas.",
   "shop.founder.restored": "Tu Pack Fundador ha vuelto.",
   "shop.founder.nothing": "No hay Pack Fundador en esta cuenta de la tienda.",
-  "shop.founder.failed": "No pudimos conectar con la tienda. Inténtalo en un momento.",
+  "shop.founder.failed":
+    "No pudimos conectar con la tienda. Inténtalo en un momento.",
   "shop.founder.noPrice": "Precio no disponible",
 };
 export default lines;

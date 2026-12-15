@@ -29,6 +29,7 @@
  */
 import type Phaser from "phaser";
 import {
+  AURA_LIFT,
   drawCollectionAura,
   drawCollectionAuraBase,
 } from "../skins/collection-fx";
@@ -195,6 +196,9 @@ function aura(g: Ctx, b: Wearer, o: WornOptions, front: boolean) {
     o.reduced,
     front ? G : NONE,
     PLAZA_AURA_FLAT,
+    AURA_LIFT,
+    // Extra layers (the Founder aura's) off on Low, with the flourish.
+    !o.low,
   );
   g.restore();
 }

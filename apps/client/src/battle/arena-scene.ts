@@ -3625,6 +3625,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             rig.front,
             BATTLE_GROUND_FLAT,
             0,
+            // Extra layers on High and Medium only, as skills' (fx.lavish).
+            kit.fxFor(this).lavish,
           );
           for (const layer of layers) layer.restore();
         }

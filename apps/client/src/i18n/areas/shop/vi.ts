@@ -1037,6 +1037,12 @@ const lines: Lines<typeof shop> = {
   "shop.reward.weekend-cup-frame": "Khung Cúp Cuối Tuần",
   "shop.reward.weekend-cup-frame.text":
     "Nguyệt quế vàng, ruy băng đỏ và chiếc cúp trên đỉnh: vô địch một Cúp Cuối Tuần",
+  "shop.reward.founder-frame": "Khung Sáng Lập",
+  "shop.reward.founder-frame.text":
+    "Chàm nửa đêm và bạch kim, viên đá đỉnh vòm ôm trái tim. Bạn đã góp tay xây game này, ai nhìn cũng biết",
+  "shop.reward.founder-aura": "Hào quang Sáng Lập",
+  "shop.reward.founder-aura.text":
+    "Những viên đá đỉnh vòm ôm trái tim xoay quanh bạn trên vòng bạch kim. Xịn xò vì đã ủng hộ tụi mình",
 
   "shop.arcade.crown-chase": "Săn Vương Miện",
   "shop.arcade.meteor-mayhem": "Mưa Thiên Thạch",
@@ -1222,7 +1228,7 @@ const lines: Lines<typeof shop> = {
   "shop.title.good-sport": "Fair Play",
   "shop.title.rival-slayer": "Hạ Gục Kình Địch",
   "shop.title.twice-mythic": "Song Thần Thoại",
-  "shop.title.founder": "Nhà Sáng Lập",
+  "shop.title.founder": "Thành Viên Sáng Lập",
   "shop.title.weekend-champion": "Vua Cuối Tuần",
   "shop.title.newbie": "Tân Binh",
   "shop.title.pupil": "Học Trò",

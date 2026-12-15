@@ -1067,6 +1067,12 @@ export const shop = {
   "shop.reward.weekend-cup-frame": "Weekend Cup frame",
   "shop.reward.weekend-cup-frame.text":
     "Gold laurels, a red ribbon and the Cup on top: win a Weekend Cup",
+  "shop.reward.founder-frame": "Founder frame",
+  "shop.reward.founder-frame.text":
+    "Midnight indigo and platinum, a keystone gem holding a heart. You helped build this game, and it shows",
+  "shop.reward.founder-aura": "Founder aura",
+  "shop.reward.founder-aura.text":
+    "Keystone gems with a heart circle you on a platinum ring. Main character energy, earned by having our back",
 
   // The weekly arcade's names (arcade.ts).
   "shop.arcade.crown-chase": "Crown Chase",
@@ -1286,9 +1292,11 @@ export const shop = {
   "shop.founder.buy": "Buy {price}",
   "shop.founder.restore": "Restore purchases",
   "shop.founder.owned": "Yours! Thanks for backing the game.",
-  "shop.founder.guest": "Save your account first, so your pack can never get lost.",
+  "shop.founder.guest":
+    "Save your account first, so your pack can never get lost.",
   "shop.founder.busy": "Talking to the store…",
-  "shop.founder.pending": "Waiting for approval. It lands here once it's approved.",
+  "shop.founder.pending":
+    "Waiting for approval. It lands here once it's approved.",
   "shop.founder.done": "Founder pack unlocked! {coins} coins just landed.",
   "shop.founder.restored": "Your Founder pack is back.",
   "shop.founder.nothing": "No Founder pack on this store account.",

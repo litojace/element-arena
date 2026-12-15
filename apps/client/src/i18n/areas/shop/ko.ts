@@ -1002,6 +1002,12 @@ const lines: Lines<typeof shop> = {
   "shop.reward.weekend-cup-frame": "주말 컵 프레임",
   "shop.reward.weekend-cup-frame.text":
     "금빛 월계수, 빨간 리본, 맨 위엔 컵. 주말 컵에서 우승해요",
+  "shop.reward.founder-frame": "창립 프레임",
+  "shop.reward.founder-frame.text":
+    "한밤의 인디고와 플래티넘, 하트를 품은 쐐기돌 보석. 이 게임을 함께 만들어 준 증표예요",
+  "shop.reward.founder-aura": "창립 오라",
+  "shop.reward.founder-aura.text":
+    "하트를 품은 쐐기돌 보석이 플래티넘 링 위에서 빙글빙글 돌아요. 응원해 준 당신은 주인공이에요",
 
   "shop.arcade.crown-chase": "왕관 쟁탈전",
   "shop.arcade.meteor-mayhem": "메테오 대소동",
@@ -1174,7 +1180,7 @@ const lines: Lines<typeof shop> = {
   "shop.title.good-sport": "매너왕",
   "shop.title.rival-slayer": "라이벌 격파자",
   "shop.title.twice-mythic": "더블 신화",
-  "shop.title.founder": "파운더",
+  "shop.title.founder": "창립 멤버",
   "shop.title.weekend-champion": "주말 챔피언",
   "shop.title.newbie": "뉴비",
   "shop.title.pupil": "견습생",
@@ -1204,13 +1210,15 @@ const lines: Lines<typeof shop> = {
   "shop.founder.buy": "{price} 구매",
   "shop.founder.restore": "구매 복원",
   "shop.founder.owned": "보유 중! 게임을 응원해 줘서 고마워요.",
-  "shop.founder.guest": "먼저 계정을 저장하세요. 그래야 팩을 잃어버리지 않아요.",
+  "shop.founder.guest":
+    "먼저 계정을 저장하세요. 그래야 팩을 잃어버리지 않아요.",
   "shop.founder.busy": "스토어와 연결 중…",
   "shop.founder.pending": "승인 대기 중이에요. 승인되면 바로 여기로 와요.",
   "shop.founder.done": "파운더 팩 해금! 코인 {coins}개가 도착했어요.",
   "shop.founder.restored": "파운더 팩이 돌아왔어요.",
   "shop.founder.nothing": "이 스토어 계정에는 파운더 팩이 없어요.",
-  "shop.founder.failed": "스토어에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.",
+  "shop.founder.failed":
+    "스토어에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.",
   "shop.founder.noPrice": "가격 정보 없음",
 };
 export default lines;
