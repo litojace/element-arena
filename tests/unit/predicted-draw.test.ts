@@ -82,14 +82,19 @@ describe("drawing your own fighter between prediction steps", () => {
  * fighter moving `moves[n]` px on step n; drawn every `frame` ms. The drawn
  * x each frame (from 300 ms in, once running).
  */
-function drawnRun(moves: (n: number) => number, late: number, frame = 16.4) {
+function drawnRun(
+  moves: (n: number) => number,
+  late: number | ((n: number) => number),
+  frame = 16.4,
+) {
+  const lateBy = typeof late === "number" ? () => late : late;
   const draw = new PredictedDraw(STEP);
   const xs: number[] = [];
   let x = 0,
     due = 0,
     n = 0;
   for (let now = 0; now < 1500; now += frame) {
-    while (due + late <= now) {
+    while (due + lateBy(n) <= now) {
       x += moves(n++);
       draw.step(x, 450, due);
       due += STEP;
@@ -100,13 +105,13 @@ function drawnRun(moves: (n: number) => number, late: number, frame = 16.4) {
 }
 
 describe("drawing your own fighter past a late step", () => {
-  // Recorded 15 Dec 2026 (fighter-draw-smooth.spec.ts, 2 of 52 runs on a
+  // Recorded 15 Dec 2026 (fighter-draw-smooth.spec.ts, 5 of 40 runs on a
   // busy page): steps handed over about 12 ms late, so the drawing ran on
   // past the last one; a snapshot then took back a step the server had
-  // folded, the next step went nowhere, and the fighter was drawn 0.23 and
-  // 0.39 px back in one frame, mid-run.
+  // folded, the next step went nowhere, and the fighter was drawn 0.2 to
+  // 2.7 px back in one frame, mid-run.
   it("never draws it going back while it runs, when a step comes in short", () => {
-    for (const late of [12, 24]) {
+    for (const late of [12, 24, 30]) {
       const xs = drawnRun((n) => (n === 30 ? 0 : 9), late);
       for (let i = 1; i < xs.length; i++)
         expect(xs[i] - xs[i - 1]).toBeGreaterThanOrEqual(0);
@@ -114,6 +119,17 @@ describe("drawing your own fighter past a late step", () => {
       expect((xs.at(-1)! - xs[0]) / ((xs.length - 1) * 16.4)).toBeGreaterThan(
         (9 / STEP) * 0.9,
       );
+    }
+  });
+  it("waits out a step that goes nowhere when the one after it is late too", () => {
+    // Recorded too: steps 12 ms late, the one after the short step 26 ms.
+    for (const late of [26, 32]) {
+      const xs = drawnRun(
+        (n) => (n === 30 ? 0 : 9),
+        (n) => (n === 31 ? late : 12),
+      );
+      for (let i = 1; i < xs.length; i++)
+        expect(xs[i] - xs[i - 1]).toBeGreaterThanOrEqual(0);
     }
   });
   it("comes to rest on the last step when it stops, without a jump back", () => {

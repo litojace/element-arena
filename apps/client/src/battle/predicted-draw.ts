@@ -21,8 +21,8 @@
  * was ahead of it, and drawing the step as it is pulled the fighter back a
  * fraction of a pixel in one frame, mid-run (fighter-draw-smooth.spec.ts,
  * 15 Dec 2026). So the drawing never goes back along the way it is running:
- * it waits where it is until the steps catch up, and once the fighter stops
- * it settles onto the step within about one step's time.
+ * it waits where it is until the steps catch up, and once the fighter has
+ * stopped it settles onto the step, easing over about one step's time.
  */
 interface Step {
   t: number;
@@ -83,8 +83,8 @@ export class PredictedDraw {
    * The drawing never goes back against the way the fighter runs: a step
    * that came in shorter than the guess past the last one waits where it is
    * drawn until the steps catch up. Sideways it follows the steps. Once the
-   * steps have stood still for a step's time, it settles onto
-   * them, easing over about one step.
+   * steps have stood still for two steps' time, it settles onto them,
+   * easing over about one step.
    */
   private noBacktrack(place: Place, at: number): { x: number; y: number } {
     const { drawn } = this;
@@ -99,13 +99,15 @@ export class PredictedDraw {
     if (!heading) return { x: place.x, y: place.y };
     const along = dx * heading.ux + dy * heading.uy;
     if (along >= 0) return { x: place.x, y: place.y };
-    // Behind where it is drawn, on the way it runs.
-    if (at - heading.at <= this.period)
+    // Behind where it is drawn, on the way it runs: wait. Up to two steps,
+    // a step that went nowhere and a late one after it (run on for at most
+    // one step).
+    if (at - heading.at <= 2 * this.period)
       return {
         x: place.x - along * heading.ux,
         y: place.y - along * heading.uy,
       };
-    // Stopped a step's time: settle onto the steps, and rest on them once
+    // Stopped two steps' time: settle onto the steps, and rest on them once
     // a hair away.
     if (Math.hypot(dx, dy) < SETTLED) return { x: place.x, y: place.y };
     const k = 1 - Math.exp(-Math.max(0, at - drawn.at) / this.period);
