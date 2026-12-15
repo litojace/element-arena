@@ -73,3 +73,75 @@ test("props carried over the shoulder stay in sight in every view", async ({
     .map((p) => `${p.key} ${p.prop}: ${Math.round(p.shown * 100)}% shows`);
   expect(bad).toEqual([]);
 });
+
+/**
+ * A prop held in a paw comes out of the paw (owner, 15 Dec: Tidefin's
+ * pinwheel stick started in mid-air at its belly in profile): every held
+ * stick (`data-grip`, legend-details.ts `poleInHand`) has its grip inside
+ * the box of the paw it is held in, the arm part's lowest shape of the
+ * champion's own art, in every view.
+ */
+test("held props come out of the paw in every view", async ({ page }) => {
+  await page.route("**/grip-page", (r) =>
+    r.fulfill({ contentType: "text/html", body: "<body></body>" }),
+  );
+  await page.goto("/grip-page");
+  const pictures = CHAMPION_SKINS.flatMap((s) =>
+    (["down", "left", "right", "up"] as const).map((v) => ({
+      key: `${s.id} ${v}`,
+      svg: creatureSvg(
+        s.champion as CharacterId,
+        v,
+        undefined,
+        "0 0 200 200",
+        "normal",
+        { skin: s.id, stage: 1 },
+      ).replace("<svg", '<svg width="400" height="400"'),
+    })),
+  ).filter((p) => p.svg.includes("data-grip"));
+  const found = await page.evaluate((pictures) => {
+    const out: { key: string; inside: boolean }[] = [];
+    for (const { key, svg } of pictures) {
+      document.body.innerHTML = svg;
+      for (const grip of document.querySelectorAll<SVGGElement>(
+        "[data-grip]",
+      )) {
+        const [gx, gy] = grip.dataset.grip!.split(" ").map(Number);
+        const dot = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          "circle",
+        );
+        dot.setAttribute("cx", String(gx));
+        dot.setAttribute("cy", String(gy));
+        dot.setAttribute("r", "0.1");
+        grip.append(dot);
+        const d = dot.getBoundingClientRect();
+        const arm = grip.closest("[class^=fighter-]")!;
+        // The paw: the arm's own lowest shape (the costume's pieces apart).
+        const paw = [
+          ...arm.querySelectorAll<SVGGraphicsElement>(
+            "path,ellipse,circle,rect",
+          ),
+        ]
+          .filter((s) => !s.closest(".skin-accessory"))
+          .map((s) => s.getBoundingClientRect())
+          .filter((r) => r.width > 4 && r.height > 4)
+          .sort((a, b) => b.bottom - a.bottom)[0];
+        const x = d.x + d.width / 2,
+          y = d.y + d.height / 2;
+        out.push({
+          key,
+          inside:
+            x >= paw.left && x <= paw.right && y >= paw.top && y <= paw.bottom,
+        });
+      }
+    }
+    return out;
+  }, pictures);
+  // The held props this was made for are found, so the test can't pass empty.
+  const keys = found.map((f) => f.key);
+  for (const skin of ["tidefin-wa-no-kokoro", "tidefin-arirang"])
+    for (const v of ["down", "left", "right", "up"])
+      expect(keys).toContain(`${skin} ${v}`);
+  expect(found.filter((f) => !f.inside).map((f) => f.key)).toEqual([]);
+});

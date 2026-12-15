@@ -78,38 +78,58 @@ export function bladeLine(k: { back: boolean; side: number }) {
   return { hx: 134, hy: 153, tx: 151, ty: 92 };
 }
 /**
- * Something on a short stick in Tidefin's right hand, where its fin-blade is
+ * Tidefin's right paw in the finished picture (the arm part's lowest shape,
+ * measured from the art), and where a stick held in it ends: below the chin
+ * and the gills, clear of the head (owner, 15 Dec). From behind the arm
+ * part is drawn mirrored, so there its own units are 200 - x.
+ */
+const TIDEFIN_HELD = {
+  // Out to the side.
+  down: { paw: [127, 154], top: [163, 121] },
+  // Leaning back toward the tail, past the body's back line.
+  right: { paw: [91, 155], top: [62, 130] },
+  left: { paw: [109, 155], top: [138, 130] },
+  // On the picture's left, past the body's outline, under the gills.
+  up: { paw: [76, 155], top: [46, 110] },
+} as const;
+/**
+ * Something on a short stick in Tidefin's right paw, where its fin-blade is
  * (take the blade off with SkinArt.heldOff): its gills reach the picture's
  * edges from the front, so a pole slung behind its shoulders (modern-designs
- * onPole) is hidden there (owner, 15 Dec). The arm is drawn under the head,
- * so the stick leans from the paw to a top below the chin and the gills,
- * measured from the art (final units; the left view mirrors the right):
- * - front: out to the side, the top at (163, 121);
- * - profile: back, behind the body's front line and clear of the chin
- *   (owner, 15 Dec), the top at (82, 128) facing right;
- * - behind: the right paw is on the picture's left, and the top stands past
- *   the body's outline there, under the gills and above the tail, at
- *   (46, 110), so it shows (owner, 15 Dec): the arm part is drawn mirrored
- *   from behind, so in its own units that is (154, 110).
- * `item(x, y)` is drawn at the top as onPole draws it, on the arm part, so
- * it moves with the paw.
+ * onPole) is hidden there (owner, 15 Dec). The stick comes out of the paw
+ * (TIDEFIN_HELD): drawn under the arm, so the paw closes over it, its butt
+ * showing just below the fist, and `item(x, y)` at its top as onPole draws
+ * it, on the arm part, so it moves with the paw. The group carries
+ * `data-grip`, the grip in its own units, which
+ * tests/visual/prop-visibility.spec.ts checks lies inside the paw.
  */
 export function poleInHand(
   k: Kit,
   name: string,
   item: (x: number, y: number) => string,
 ) {
-  const m = (x: number) => (k.side < 0 ? 200 - x : x);
-  const [px, py, x, y] = k.back
-    ? [126, 150, 154, 110]
-    : k.side
-      ? [m(107), 152, m(82), 128]
-      : [bladeLine(k).hx, bladeLine(k).hy, 163, 121];
+  const view = k.back
+    ? "up"
+    : k.side < 0
+      ? "left"
+      : k.side > 0
+        ? "right"
+        : "down";
+  const own = (x: number) => (k.back ? 200 - x : x);
+  const { paw, top } = TIDEFIN_HELD[view];
+  const [gx, gy, x, y] = [own(paw[0]), paw[1], own(top[0]), top[1]];
+  // The stick runs on through the fist a little, so its butt shows below.
+  const len = Math.hypot(gx - x, gy - y);
+  const bx = +(gx + ((gx - x) / len) * 8).toFixed(1),
+    by = +(gy + ((gy - y) / len) * 8).toFixed(1);
   k.put(
     "armR",
-    k.line(`M${px} ${py}L${x} ${y + 6}`, "#7a5a3a", 2.2) +
-      slungProp(name, item(x, y)),
+    `<g data-grip="${gx} ${gy}">` +
+      k.line(`M${bx} ${by}L${x} ${y + 6}`, "#7a5a3a", 2.2) +
+      "</g>",
+    true,
   );
+  k.put("armR", slungProp(name, item(x, y)));
 }
 /** Pyranda's chestnut, in its right hand from the front. */
 export const CHESTNUT = { x: 143, y: 127 };
