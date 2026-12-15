@@ -53,13 +53,17 @@ export type Fig = {
   shadow?: boolean;
   /** Extra CSS filter after the edge (a blur for depth, a tint). */
   filter?: string;
+  /** Let a part turned past the art's own box show (v8: a flame on a head thrown back) instead of being cut by it. */
+  whole?: boolean;
+  /** A change to the champion's own drawing before it is framed (v8: a singing mouth, no ground shadow). */
+  tweak?: (svg: string) => string;
   z?: number;
 };
 let scope = 0;
 /** A champion's own art as an <img>: sharp at any size. */
 export function fig(id: CharacterId, o: Fig) {
-  const raw = o.pose
-    ? posedSvg(id, o.dir ?? "down", o.mood ?? "happy", o.pose)
+  const drawn = o.pose
+    ? posedSvg(id, o.dir ?? "down", o.mood ?? "happy", o.pose, o.look ?? null)
     : creatureSvg(
         id,
         o.dir ?? "down",
@@ -68,6 +72,7 @@ export function fig(id: CharacterId, o: Fig) {
         o.mood ?? "happy",
         o.look ?? null,
       );
+  const raw = o.tweak ? o.tweak(drawn) : drawn;
   const svg = raw
     .replace(/id="/g, `id="k${++scope}-`)
     .replace(/url\(#/g, `url(#k${scope}-`)
@@ -106,7 +111,7 @@ export function fig(id: CharacterId, o: Fig) {
     layers.push("i");
   }
   const vb = `${-pad} ${-12 - pad} ${200 + 2 * pad} ${202 + 2 * pad}`;
-  const wrapped = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}"><defs><filter id="edge${scope}" x="${-pad}" y="${-12 - pad}" width="${200 + 2 * pad}" height="${202 + 2 * pad}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">${fx}<feMerge>${layers.map((l) => `<feMergeNode in="${l}"/>`).join("")}<feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#edge${scope})">${svg.replace("<svg ", '<svg x="0" y="-12" width="200" height="202" ')}</g></svg>`;
+  const wrapped = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}"><defs><filter id="edge${scope}" x="${-pad}" y="${-12 - pad}" width="${200 + 2 * pad}" height="${202 + 2 * pad}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">${fx}<feMerge>${layers.map((l) => `<feMergeNode in="${l}"/>`).join("")}<feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#edge${scope})">${svg.replace("<svg ", `<svg x="0" y="-12" width="200" height="202" ${o.whole ? 'overflow="visible" ' : ""}`)}</g></svg>`;
   const u = h / 202;
   // The art's box is 200 x 202 with the feet near its bottom edge.
   return `<img src="data:image/svg+xml;base64,${Buffer.from(wrapped).toString("base64")}" style="position:absolute;left:${px(o.x - h * 0.5 - pad * u)};top:${px(o.y - h * 0.97 - pad * u)};height:${px((202 + 2 * pad) * u)};width:${px((200 + 2 * pad) * u)};transform:rotate(${o.rot ?? 0}deg)${o.flip ? " scaleX(-1)" : ""};transform-origin:50% 80%;${o.filter ? `filter:${o.filter};` : ""}z-index:${o.z ?? 5}">`;

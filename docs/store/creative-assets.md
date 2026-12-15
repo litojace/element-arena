@@ -5,47 +5,66 @@ Key art for the App Store's product page **header** and **search results**
 without them the App Store shows the screenshots
 ([app-store-screenshots.md](../app-store-screenshots.md)) as before.
 
-The owner picked **v7, the sticker squad** (9 Dec), after asking for the
-header and search art "in a different way, inspired by famous games": all
-18 champions as die-cut stickers (the game's ink rim, then a cream edge)
-on one bright field, Voltkit in the middle on a gold burst. The lessons
-taken from the big games' store pages are composition only (big
-characters looking at you, one clear hero, a clean graded field); every
-champion, colour and line is the game's own.
+The owner picked **v8, "Open-mic night"** (15 Dec), after asking for
+playful ideas with a story, jokes between the champions and plenty to spot:
+a little theatre where three champions sing their hearts out to a packed
+hall. Every champion, pet and colour is the game's own.
+
+The owner uploaded the two v8 files to App Store Connect on 15 Dec 2026.
 
 | File                                                               | Where it goes        |
 | ------------------------------------------------------------------ | -------------------- |
-| [header-3840x1646-v7.png](creative-assets/header-3840x1646-v7.png) | Header (21:9)        |
-| [search-3840x2560-v7.png](creative-assets/search-3840x2560-v7.png) | Search results (3:2) |
+| [header-3840x1646-v8.png](creative-assets/header-3840x1646-v8.png) | Header (21:9)        |
+| [search-3840x2560-v8.png](creative-assets/search-3840x2560-v8.png) | Search results (3:2) |
 
-There is no universal file for v7, so the two slots each get their own
+There is no universal file for v8, so the two slots each get their own
 file, and "Use header asset in search results" stays unticked. The
 screenshots are unchanged
 ([app-store-screenshots.md](../app-store-screenshots.md)).
 
-## What is in the picture (v7)
+## What is in the picture (v8)
 
-Drawn in vectors from the game's own art (`scripts/store-art/v7/`:
-`key-art.ts`, `kit.ts`), so it is sharp at 4K: champions from
-`creatureSvg` with their 0.8 outline, colours from the tokens (`--el-aura`
-and `--el-water` for the field, `--gold` for the floor and the burst,
-`--paper` for the sticker edge, `--ink`).
+Drawn in vectors (`scripts/store-art/v8/`), so it is sharp at 4K: champions
+from `creatureSvg` with their 0.8 outline, pets from `petSvgById`, colours
+from the tokens. The props and the theatre (microphones, speakers, lamps,
+curtains, mirror ball, footlights, neon sticks) are drawn for this picture
+in the game's ink and tokens (`props.ts`, `scenery.ts`); they are not game
+art.
 
-- **In the safe area:** Voltkit (Electric), arms open, on the burst, with
-  Cindrake and Astrabun either side and Tidefin, Mystowl, Lumoth and
-  Auralynx behind.
-- **Round them, in the auxiliary art:** the rest of the roster in rows,
-  bigger towards the front. The header shows all 18 (`FIGHTER_IDS`); the
-  search art, which is narrower, shows 11.
-- **No champion is cut by the canvas:** one whose sticker would cross the
-  edge is left out of that placement. Stars keep clear of the edges too.
-- **No words and no logo:** the App Store lays the app's name, icon and
-  Get button over these slots itself.
+- **In the safe area, the three singers:** Cindrake (Fire) in the middle,
+  belting with its head back, one paw on a tipped microphone stand and a
+  fist in the air; Tidefin (Water) and Voltkit (Electric) either side, each
+  with a microphone at its mouth in one paw and the other paw up. Their
+  mouths are opened in song by the script (`perform.ts`); the game's art is
+  not changed. A rockstar Quillpup has walked into the front of Cindrake's
+  beam for a set of its own.
+- **Round them, on the stage:** two speakers that run off Voltkit's tail (a
+  cable and sparks), Mystowl in a mortarboard on one and a DJ Quillpup on
+  the other; Lumoth, a moth, dizzy among the lights; three stage lamps, four
+  coloured wash lights, a mirror ball, confetti, velvet curtains, footlights.
+- **The crowd:** it stands between us and the stage, so it is the biggest
+  thing in the picture: three rows seen from behind, heads and shoulders,
+  cheering and holding neon sticks. The frame's bottom edge and sides cut
+  it, as a photograph from the back of a hall would (the owner's call, 15
+  Dec: a crowd in front of the singers must be bigger than they are). Fans
+  come in skins (Starlight Idol, Neon Campus, Rainy Day, Wayfarer), and the
+  same champion appears more than once, as it would among players.
+- **Light:** each figure on the stage casts a shadow per lamp across the
+  floor (`shadows.ts`); nothing in the air casts one. The neon sticks are
+  drawn as light, with no ink line: a white core, a colour body, a soft glow.
+- **No champion on the stage is cut by the canvas.** The header shows the
+  whole house; the search art, which is narrower, shows the middle of the
+  same crowd.
+- **No words, no digits and no logo:** the App Store lays the app's name,
+  icon and Get button over these slots itself.
 
-The pick before it, **v4** (8 Dec: Astrabun vs Pangrove on Bamboo Dojo),
-stays in the folder. v6 (pairs sparring with the game's own skill effects)
-and two other v7 directions (nine element panels; Lumiwick's raid
-painting) were turned down and are not kept.
+The pick before it, **v7** (9 Dec: the sticker squad, all 18 champions as
+die-cut stickers on a bright field, Voltkit in the middle on a gold burst;
+`scripts/store-art/v7/`), stays in the folder, with **v4** (8 Dec: Astrabun
+vs Pangrove on Bamboo Dojo). Two other v8 directions (a winners' podium
+where a tortoise beats the hare; a capybara in a hot spring with pets
+stacked on its head) were shown and not picked, and are not kept. v6 and
+two other v7 directions were turned down earlier and are not kept.
 
 ## Apple's specifications (read 8 Dec 2026)
 
@@ -134,9 +153,10 @@ element from `CHARACTERS`.
 ## Making them again
 
 ```bash
-npx tsx scripts/store-art/creative-assets.ts            # v7, the pick (header and search)
+npx tsx scripts/store-art/creative-assets.ts            # v8, the pick (header and search)
 npx tsx scripts/store-art/creative-assets.ts header     # one
-ART=v4 npx tsx scripts/store-art/creative-assets.ts     # v4, the pick before
+ART=v7 npx tsx scripts/store-art/creative-assets.ts     # v7, the pick before
+ART=v4 npx tsx scripts/store-art/creative-assets.ts     # v4, the pick before that
 ART=v2 npx tsx scripts/store-art/creative-assets.ts     # v2, all three sizes
 ART=v1 npx tsx scripts/store-art/creative-assets.ts     # v1
 GUIDES=1 OUT_DIR=/tmp/ca npx tsx scripts/store-art/creative-assets.ts   # with Apple's safe area drawn on
@@ -150,9 +170,9 @@ In a cloud container, add
 App Store Connect → Apps → TussleTails: Live Battles → the iOS version in the sidebar →
 **Product Page Information** → the **Header and Search Results** tab:
 
-1. **Header**: drag `header-3840x1646-v7.png` in (or **Browse Assets**),
+1. **Header**: drag `header-3840x1646-v8.png` in (or **Browse Assets**),
    **Save**. Leave **Use header asset in search results** unticked.
-2. **Search Results**: drag `search-3840x2560-v7.png` in, **Save**.
+2. **Search Results**: drag `search-3840x2560-v8.png` in, **Save**.
 3. **Preview** to see it on iPhone and iPad, then submit with the version.
 
 Or upload them first to **Asset Library** (+ → **Upload Creative Assets**);
