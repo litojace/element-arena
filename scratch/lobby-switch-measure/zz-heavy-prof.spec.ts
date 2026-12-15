@@ -1,0 +1,27 @@
+import { expect, test } from "@playwright/test";
+import { writeFileSync } from "node:fs";
+import { openLobby } from "./helpers";
+import { shopServer } from "./shop-server";
+test.use({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+test("heavy idle profile", async ({ page, browser }) => {
+  if (process.env.NORING) await page.addInitScript(() => ((globalThis as any).__noRing = true));
+  test.setTimeout(300_000);
+  const pet = process.env.NOPET ? {} : { pets: { pets: { quillpup: { adopted: true, trialUsed: true, powerUntil: null } }, skins: ["pet-quillpup-voidhowler"], active: "quillpup", wearing: { quillpup: "pet-quillpup-voidhowler" } } };
+  await shopServer(page, { looks: process.env.NOSKIN ? {} : { voltkit: { skin: process.env.SKIN ?? "voltkit-goldmend", stage: 3 } }, ...pet } as any);
+  await openLobby(page);
+  await expect(page.locator("#lobby-fighter-art")).toHaveClass(/is-ready/, { timeout: 60_000 });
+  await page.waitForTimeout(3000);
+  if (process.env.DENSTILL) await page.evaluate(() => document.getElementById("lobby-den")!.classList.add("is-still"));
+  if (process.env.DENHIDE) await page.evaluate(() => ((document.getElementById("lobby-den") as HTMLElement).style.display = "none"));
+  await page.waitForTimeout(500);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await cdp.send("Profiler.enable"); await cdp.send("Profiler.setSamplingInterval", { interval: 200 }); await cdp.send("Profiler.start");
+  await browser.startTracing(page, { categories: ["devtools.timeline", "disabled-by-default-devtools.timeline"] });
+  const t = await page.evaluate(async () => { const f: number[] = []; let last = performance.now(); await new Promise<void>((r) => { const tick = (n: number) => { f.push(n - last); last = n; if (f.length < 80) requestAnimationFrame(tick); else r(); }; requestAnimationFrame(tick); }); f.sort((a, b) => a - b); return { p50: Math.round(f[40]), p90: Math.round(f[72]), max: Math.round(f[79]) }; });
+  const tr = JSON.parse((await browser.stopTracing()).toString()).traceEvents;
+  const { profile } = await cdp.send("Profiler.stop");
+  if (process.env.PROF) writeFileSync(process.env.PROF, JSON.stringify(profile));
+  const sum: Record<string, number> = {}; for (const e of tr) if (e.ph === "X" && ["FireAnimationFrame", "Commit", "Paint", "UpdateLayoutTree", "Layout", "RasterTask", "PrePaint", "Layerize", "MajorGC", "MinorGC", "TimerFire"].includes(e.name)) sum[e.name] = Math.round((sum[e.name] ?? 0) + e.dur / 1000);
+  console.log("IDLE " + JSON.stringify({ env: { ring: !process.env.NORING, den: process.env.DENSTILL ? "still" : process.env.DENHIDE ? "hidden" : "moving", pet: !process.env.NOPET, skin: process.env.NOSKIN ? "none" : process.env.SKIN ?? "voltkit-goldmend" }, frames: t, totalsOver80Frames: sum }));
+});
