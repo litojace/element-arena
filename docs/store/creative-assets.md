@@ -10,6 +10,8 @@ playful ideas with a story, jokes between the champions and plenty to spot:
 a little theatre where three champions sing their hearts out to a packed
 hall. Every champion, pet and colour is the game's own.
 
+The owner uploaded the two v8 files to App Store Connect on 15 Dec 2026.
+
 | File                                                               | Where it goes        |
 | ------------------------------------------------------------------ | -------------------- |
 | [header-3840x1646-v8.png](creative-assets/header-3840x1646-v8.png) | Header (21:9)        |
