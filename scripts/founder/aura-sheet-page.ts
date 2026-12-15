@@ -14,6 +14,7 @@ import {
 } from "../../apps/client/src/creature-design";
 import { canvasGraphics } from "../../apps/client/src/skins/fx-canvas";
 import { drawCollectionAura } from "../../apps/client/src/skins/collection-fx";
+import { CONCEPTS } from "./aura-concepts";
 import { AURA_ART_SCALE } from "../../apps/client/src/aura-size";
 import {
   BATTLE_GROUND_FLAT,
@@ -61,18 +62,36 @@ function cell(
     ctx.scale(k, k);
     return canvasGraphics(ctx) as any;
   });
-  drawCollectionAura(
-    g,
-    aura,
-    0,
-    0,
-    now,
-    reduced,
-    f,
-    BATTLE_GROUND_FLAT,
-    0,
-    lavish,
-  );
+  // A round-2 concept (aura-concepts.ts) or the game's own aura.
+  const concept = CONCEPTS[aura as keyof typeof CONCEPTS];
+  if (concept)
+    concept(
+      {
+        g,
+        front: f,
+        x: 0,
+        y: 0,
+        t: reduced ? 0 : now,
+        reduced,
+        flat: BATTLE_GROUND_FLAT,
+        lift: 0,
+      },
+      now,
+      lavish,
+    );
+  else
+    drawCollectionAura(
+      g,
+      aura,
+      0,
+      0,
+      now,
+      reduced,
+      f,
+      BATTLE_GROUND_FLAT,
+      0,
+      lavish,
+    );
   box.append(back, img, front);
   return box;
 }
