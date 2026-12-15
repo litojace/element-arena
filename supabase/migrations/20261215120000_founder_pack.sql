@@ -27,8 +27,10 @@ insert into public.arena_shop_items(id, kind, slot, name, rarity, price, active)
 on conflict (id) do update set kind = excluded.kind, slot = excluded.slot, name = excluded.name,
   rarity = excluded.rarity, price = 0, active = false;
 
-insert into public.arena_titles(name, description, color, active, tier)
-values ('Founder', 'Supported the game with the Founder pack.', '#ffd65b', true, 'legendary')
+-- Its colour is the table's default until the Founder design's migration
+-- sets the founder colour (owner's pick, 15 Dec): never the UI gold here.
+insert into public.arena_titles(name, description, active, tier)
+values ('Founder', 'Supported the game with the Founder pack.', true, 'legendary')
 on conflict (name) do nothing;
 
 create table if not exists public.arena_iap_accounts (

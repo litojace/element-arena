@@ -16,8 +16,16 @@ The numbers and ids live in one place, `packages/shared/src/founder-pack.ts`
 (`FOUNDER_PACK`); the migration, the server and the Shop read them from
 there. The frame, aura and title art belong to the Founder cosmetics design
 (a sibling session); this pack only refers to them by id. The ids
-`founder-frame`, `founder-aura` and the title `Founder` were proposed to that
-session on 15 Dec and are not confirmed yet (chưa kiểm).
+`founder-frame`, `founder-aura` and the title `Founder` are agreed with that
+session (15 Dec); the owner picked frame A and aura A ("Keystone") and the
+title name "Founder". Each piece in the card opens the item preview
+(`apps/client/src/iap/founder-preview.ts`): the title now, the frame and aura
+once that PR registers their art in `REWARD_ITEMS`.
+
+> **Do not turn it on until the Founder design PR merges.** The frame and
+> aura have no art until then (the card lists them with placeholder icons,
+> and their previews are off), and the title's colour is set by that PR's
+> migration. Agreed with the LEAD, 15 Dec.
 
 ## How it works
 
@@ -144,8 +152,8 @@ be made (`npx cap add android`) before any of this is used.
 | `GOOGLE_PLAY_SERVICE_ACCOUNT` | the service account's JSON key (or base64 of it) |
 | `SUPABASE_SERVICE_ROLE_KEY`   | already set                                      |
 
-Turn `FOUNDER_PACK_ENABLED` on **last**, once a sandbox purchase has gone
-through end to end. Receipts are honoured while it is off (a player who
+Turn `FOUNDER_PACK_ENABLED` on **last**: after the Founder design PR has
+merged, and once a sandbox purchase has gone through end to end. Receipts are honoured while it is off (a player who
 paid always gets the pack), so it can be turned off again at any time.
 
 ## Store text (draft, English, for the owner to approve)
