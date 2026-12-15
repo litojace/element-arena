@@ -124,7 +124,11 @@ export function drawMythicInFight(
         break;
       }
       case "planet":
+        // A small world and its lit cap up-left (as on the canvases).
         solid.fillStyle(color, s.alpha).fillCircle(x, y, r);
+        solid
+          .fillStyle(0xffffff, s.alpha * 0.7)
+          .fillCircle(x - r * 0.35, y - r * 0.35, r * 0.35);
         break;
       case "arc":
       case "ring":

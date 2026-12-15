@@ -17,10 +17,18 @@
  * its entrance ENTER_MAX more (pets/mythic-entrance.ts).
  */
 import type { PetSkin } from "../../../../packages/shared/src/pets";
-import { petFaceBox, type PetView } from "./pet-art";
+import { petFaceBox, petShadowSpan, type PetView } from "./pet-art";
+import { light } from "./pet-colour";
+import { ringPoint } from "./mythic/nebula-rings";
+import { SHELL_CROWN } from "./pet-bodies";
 import { curtainLight } from "./mythic-curtain";
 import { topMoveOf, topPivot, type PetTrick } from "./pet-rig";
-import { isSignature, signatureSprites } from "./mythic-signature";
+import {
+  isSignature,
+  SIGNATURE_SECONDS,
+  signatureSprites,
+  type PetSignature,
+} from "./mythic-signature";
 import { ENTRANCE_SECONDS, entranceSprites } from "./mythic-entrance";
 
 export type MythicSpriteKind =
@@ -57,6 +65,16 @@ export interface MythicSprite {
 /** The most sprites an aura draws a frame, and a head piece. */
 export const AURA_MAX = 3;
 export const HEAD_MAX = 5;
+/** The Mythical aura every Mythical pet wears under its own (mythicAura). */
+export const MYTHIC_AURA_MAX = 5;
+/**
+ * A signature it plays now and then on its own while it waits, outside a
+ * fight (owner, 15 Dec: the star-link "thi thoảng cho đẹp và sinh động"):
+ * every this many seconds.
+ */
+export const IDLE_SIGNATURE_EVERY: Partial<Record<PetSignature, number>> = {
+  starmap: 9,
+};
 /** The curtain of light behind Aurora Bloom: its rays (drawn soft, as one). */
 export const CURTAIN_RAYS = 9;
 
@@ -114,6 +132,109 @@ export function spriteOver(
 /** 0 → 1 → 0 over q in 0–1. */
 const hump = (q: number) => Math.sin(Math.PI * q);
 const frac = (v: number) => v - Math.floor(v);
+const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
+/**
+ * Something on an orbit at angle `a`, by how near the eye it is: near
+ * (sin a > 0) in front, far behind, its size and light easing between the
+ * two so it never pops (owner, 15 Dec: "cứ bị chớp tắt"); it changes layer
+ * at the orbit's ends, where it is clear of the body.
+ */
+function orbitDepth(a: number, far: number, near: number) {
+  const u = (1 + Math.sin(a)) / 2;
+  return {
+    layer: (Math.sin(a) >= 0 ? "front" : "back") as MythicSprite["layer"],
+    size: lerp(far, near, u),
+    alpha: lerp(0.65, 1, u),
+  };
+}
+/** How far from its face a sprite fades in (art units). */
+const FACE_FADE = 10;
+/**
+ * A sprite's light near its face: none over it, rising to full 10 units off
+ * it (its eyes and mouth always show; owner's rule via LEAD, 14 Dec),
+ * smoothly, never a jump behind its head (the blink the owner saw).
+ */
+function faceClear(
+  face: { x0: number; x1: number; y0: number; y1: number },
+  s: MythicSprite,
+) {
+  for (let e = 0; e <= FACE_FADE; e++) {
+    const b = {
+      x0: face.x0 - e,
+      x1: face.x1 + e,
+      y0: face.y0 - e,
+      y1: face.y1 + e,
+    };
+    if (spriteOver(b, s)) return e / FACE_FADE;
+  }
+  return 1;
+}
+
+/**
+ * The aura every Mythical pet wears, its tier's own (owner, 15 Dec: "aura
+ * dành riêng cho skin mythic"), in its own glow: a ring of light on the
+ * ground round its feet, breathing, two glints running round it and two
+ * motes rising off it. On the floor, behind its body.
+ */
+function mythicAura(
+  skin: PetSkin,
+  t: number,
+  view: PetView,
+  put: (
+    kind: MythicSpriteKind,
+    layer: MythicSprite["layer"],
+    x: number,
+    y: number,
+    r: number,
+    a: number,
+    alpha: number,
+    color: string,
+  ) => void,
+) {
+  const span = petShadowSpan(skin, view);
+  const cx = 50 + (span?.cx ?? 0),
+    rx = (span?.rx ?? 24) * 1.18,
+    ry = rx * 0.24,
+    cy = span ? 92 + span.front - span.ry : 93;
+  const glow = skin.glow ?? skin.colors.accent;
+  put(
+    "ring",
+    "back",
+    cx,
+    cy,
+    rx,
+    ry / rx,
+    0.55 + 0.2 * Math.sin(t * 1.4),
+    glow,
+  );
+  for (let i = 0; i < 2; i++) {
+    const a = t * 0.8 + i * Math.PI;
+    put(
+      "glint",
+      "back",
+      cx + Math.cos(a) * rx,
+      cy + Math.sin(a) * ry,
+      lerp(1.4, 2.2, (1 + Math.sin(a)) / 2),
+      0,
+      lerp(0.5, 1, (1 + Math.sin(a)) / 2),
+      light(glow, 0.5),
+    );
+  }
+  for (let i = 0; i < 2; i++) {
+    const q = frac(t * 0.32 + i / 2);
+    const side = i ? 1 : -1;
+    put(
+      "mote",
+      "back",
+      cx + side * rx * (0.75 - 0.2 * q),
+      cy - 34 * q,
+      1.1,
+      0,
+      hump(q) * 0.7,
+      glow,
+    );
+  }
+}
 
 /** One frame's sprites, filling `out` (its objects reused frame to frame). */
 export function mythicSprites(
@@ -127,6 +248,12 @@ export function mythicSprites(
     trickP?: number;
     /** Seconds since its entrance began, if it is arriving (its sprites). */
     entranceT?: number | null;
+    /**
+     * Waiting where people look at it (the Lobby, the Shop's stage, the
+     * Plaza), never a fight: it plays its signature now and then
+     * (IDLE_SIGNATURE_EVERY).
+     */
+    idle?: boolean;
   },
   out: MythicSprite[],
 ): MythicSprite[] {
@@ -205,7 +332,8 @@ export function mythicSprites(
           py + dy * d + 9 * q,
           1.8 * (1 - q * 0.6),
           0,
-          1 - q,
+          // In over its first eighth, never popping in at full light.
+          Math.min(1, q * 8) * (1 - q),
           i ? c.accent : "#ffffff",
         );
       }
@@ -306,40 +434,35 @@ export function mythicSprites(
     case "orbit-comet": {
       // A comet round its head: behind it on the far side.
       const a = t * 2.2 * (o.moving ? 1.3 : 1);
-      const near = Math.sin(a) >= 0;
+      const d = orbitDepth(a, 2.7, 3.4);
       put(
         "comet",
-        near ? "front" : "back",
+        d.layer,
         50 + Math.cos(a) * 30,
         30 + Math.sin(a) * 7,
-        near ? 3.4 : 2.7,
+        d.size,
         a + Math.PI / 2,
-        near ? 1 : 0.7,
+        d.alpha,
         c.accent,
       );
       break;
     }
-    case "orbit-fish": {
-      // Three fish round its shell.
-      // Never over its face: a near fish that would cross it swims behind
-      // its head instead (owner's rule via LEAD, 14 Dec: its eyes and mouth
-      // always show).
-      const cols = [c.trim, "#ff7aa8", c.accent];
-      const face = petFaceBox(skin.species, o.view);
+    case "reef-bubbles": {
+      // Bubbles rise off its reef now and then, wobbling (owner, 15 Dec:
+      // no fish round it). Hidden with its reef from behind.
+      if (headHidden) break;
+      const crest = SHELL_CROWN[o.view];
       for (let i = 0; i < 3; i++) {
-        const a = t * 1.3 + (i * TAU) / 3;
-        const x = 50 + Math.cos(a) * (o.view === "side" ? 40 : 45),
-          y = 62 + Math.sin(a) * 11;
-        const near = Math.sin(a) >= 0 && !(face && fishOver(face, x, y, 1.6));
+        const q = frac(t * 0.42 + i / 3);
         put(
-          "fish",
-          near ? "front" : "back",
-          x,
-          y,
-          near ? 1.6 : 1.2,
-          -Math.sin(a) >= 0 ? Math.PI : 0,
-          near ? 1 : 0.75,
-          cols[i]!,
+          "bubble",
+          "top",
+          crest.x + (i - 1) * 9 + Math.sin(t * 2.4 + i * 2) * 1.6,
+          crest.y - 6 - 22 * q,
+          0.9 + 1.1 * q,
+          0,
+          hump(q) * 0.85,
+          light(c.accent, 0.35),
         );
       }
       break;
@@ -364,15 +487,15 @@ export function mythicSprites(
       // Three glowing seeds round its canopy.
       for (let i = 0; i < 3; i++) {
         const a = t * 1.1 + (i * TAU) / 3;
-        const near = Math.sin(a) >= 0;
+        const d = orbitDepth(a, 1.4, 1.8);
         put(
           "seed",
-          near ? "front" : "back",
+          d.layer,
           50 + Math.cos(a) * 30,
           18 + Math.sin(a) * 6,
-          near ? 1.8 : 1.4,
+          d.size,
           0,
-          near ? 1 : 0.7,
+          d.alpha,
           i % 2 ? c.trim : c.accent,
         );
       }
@@ -398,25 +521,39 @@ export function mythicSprites(
       );
       break;
     }
-    case "orbit-planets": {
-      // Two small worlds round its crown (hidden with it from behind).
-      if (headHidden) break;
+    case "ring-worlds": {
+      // Its two small worlds ride its shell's ring round and round (owner,
+      // 15 Dec: they stood still): in front of the shell on the ring's near
+      // half, behind it on its far half, easing between.
       for (let i = 0; i < 2; i++) {
-        const a = t * 1.6 + i * Math.PI;
-        const near = Math.sin(a) >= 0;
+        const [x, y, near] = ringPoint(o.view, t * 0.55 + i * Math.PI);
+        const u = (1 + near) / 2;
         put(
           "planet",
-          near ? "top" : "back",
-          px + Math.cos(a) * 12,
-          py + 4 + Math.sin(a) * 3,
-          near ? 1.8 : 1.4,
+          near >= 0 ? "front" : "back",
+          x,
+          y,
+          lerp(i ? 1.5 : 1.9, i ? 2 : 2.6, u),
           0,
-          near ? 1 : 0.7,
-          i ? c.accent : c.trim,
+          lerp(0.75, 1, u),
+          i ? light(c.accent, 0.4) : c.trim,
         );
       }
       break;
     }
+  }
+
+  // ---- the aura of its tier ----
+  mythicAura(skin, t, o.view, put);
+
+  // ---- its signature now and then, on its own, while it waits ----
+  const every = o.idle && !o.trick ? IDLE_SIGNATURE_EVERY[m.signature] : 0;
+  if (every) {
+    const long = SIGNATURE_SECONDS[m.signature];
+    // Its first a few seconds in, then every `every`.
+    const at = (t + every - 4) % every;
+    if (at >= 0 && at < long)
+      signatureSprites(skin, m.signature, at / long, t, o.view, [px, py], put);
   }
 
   // ---- its signature move ----
@@ -436,13 +573,11 @@ export function mythicSprites(
   if (e != null && e >= 0 && e < ENTRANCE_SECONDS)
     entranceSprites(skin, m.entrance, e, [px, py], put);
 
-  // ---- never over its face: what would cross it goes behind ----
+  // ---- never over its face: what comes near it fades, on every layer
+  // (one moving from behind to in front changes nothing as it does) ----
   const face = petFaceBox(skin.species, o.view);
   if (face)
-    for (let i = 0; i < n; i++) {
-      const s = out[i]!;
-      if (s.layer !== "back" && spriteOver(face, s)) s.layer = "back";
-    }
+    for (let i = 0; i < n; i++) out[i]!.alpha *= faceClear(face, out[i]!);
   out.length = n;
   return out;
 }

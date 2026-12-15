@@ -209,6 +209,7 @@ function sprite(g: CanvasRenderingContext2D, s: MythicSprite, t: number) {
       break;
     }
     case "planet": {
+      // A small world: its colour, an ink rim and a lit cap up-left.
       g.fillStyle = s.color;
       g.strokeStyle = INK;
       g.lineWidth = 0.7;
@@ -216,6 +217,11 @@ function sprite(g: CanvasRenderingContext2D, s: MythicSprite, t: number) {
       g.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       g.fill();
       g.stroke();
+      g.fillStyle = "#ffffff";
+      g.globalAlpha = s.alpha * 0.7;
+      g.beginPath();
+      g.arc(s.x - s.r * 0.35, s.y - s.r * 0.35, s.r * 0.35, 0, Math.PI * 2);
+      g.fill();
       break;
     }
   }

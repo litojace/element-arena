@@ -121,6 +121,14 @@ export const PET_PART_SCALE = PET_TEXTURE / 100;
 /** A skin's parts in each view, back to front. */
 export type PetParts = Record<PetView, PetPart[]>;
 const COLS = 6;
+/**
+ * Room round each part's cell (art units): a part may reach past the art's
+ * 100-unit box (Nebula Shell's ring, Void Howler's moon) and is never cut
+ * there (owner, 15 Dec: "như có một hình chữ nhật limit vậy đó").
+ */
+export const PET_PART_PAD = 20;
+/** A cell's side with its room (art units). */
+const CELL = 100 + 2 * PET_PART_PAD;
 const parting = new Map<string, Promise<PetParts | undefined>>();
 /**
  * Paint a skin's parts (pet-art.ts, `petLayers`) in every view once, `res`
@@ -159,21 +167,22 @@ async function paintView(
   out: PetPart[],
 ) {
   const { defs, layers } = petLayers(skin, `rig-${skin.id}-${view}`, view);
-  const cell = Math.round(100 * res);
+  const cell = Math.round(CELL * res);
   const cols = Math.min(COLS, layers.length),
     rows = Math.ceil(layers.length / cols);
+  // Each part in its own cell, the art's box PET_PART_PAD in from its corner.
   const cells = layers
     .map(
       ([, svg], i) =>
-        `<g transform="translate(${(i % cols) * 100} ${Math.floor(i / cols) * 100})"><g clip-path="url(#pet-rig-cell)">${svg}</g></g>`,
+        `<g transform="translate(${(i % cols) * CELL + PET_PART_PAD} ${Math.floor(i / cols) * CELL + PET_PART_PAD})"><g clip-path="url(#pet-rig-cell)">${svg}</g></g>`,
     )
     .join("");
   const w = cols * cell,
     h = rows * cell;
   const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${cols * 100} ${rows * 100}">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${cols * CELL} ${rows * CELL}">` +
     defs +
-    `<defs><clipPath id="pet-rig-cell"><rect width="100" height="100"/></clipPath></defs>` +
+    `<defs><clipPath id="pet-rig-cell"><rect x="${-PET_PART_PAD}" y="${-PET_PART_PAD}" width="${CELL}" height="${CELL}"/></clipPath></defs>` +
     cells +
     `</svg>`;
   const url = URL.createObjectURL(
@@ -231,8 +240,9 @@ async function paintView(
       out.push({
         layer,
         image: part,
-        x: box.x / res,
-        y: box.y / res,
+        // (In the art's units: its cell's corner is PET_PART_PAD outside.)
+        x: box.x / res - PET_PART_PAD,
+        y: box.y / res - PET_PART_PAD,
         w: box.w / res,
         h: box.h / res,
       });

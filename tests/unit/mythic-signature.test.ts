@@ -3,6 +3,7 @@ import { PET_SKINS } from "../../packages/shared/src/pets";
 import { PET_VIEWS } from "../../apps/client/src/pets/pet-art";
 import {
   AURA_MAX,
+  MYTHIC_AURA_MAX,
   HEAD_MAX,
   mythicSprites,
 } from "../../apps/client/src/pets/mythic-fx";
@@ -123,7 +124,7 @@ describe("a Mythical's signature move", () => {
             [],
           );
           expect(s.length, `${skin.id} ${view} ${q}`).toBeLessThanOrEqual(
-            AURA_MAX + HEAD_MAX + SIGN_MAX,
+            AURA_MAX + MYTHIC_AURA_MAX + HEAD_MAX + SIGN_MAX,
           );
           expect(s.length - base.length).toBeLessThanOrEqual(SIGN_MAX);
           extra += s.filter((x) => x.alpha > 0.05).length - base.length;

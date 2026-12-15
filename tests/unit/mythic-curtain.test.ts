@@ -106,7 +106,7 @@ describe("Aurora Bloom's curtain of light", () => {
       1.3,
       { view: "front", moving: false },
       [],
-    );
+    ).filter((s) => s.kind === "ray");
     const strokes = recordStrokes((g) =>
       drawMythicSprites(g, sprites, "back", 1.3),
     );
@@ -141,7 +141,7 @@ describe("Aurora Bloom's curtain of light", () => {
       1.3,
       { view: "front", moving: false },
       [],
-    );
+    ).filter((s) => s.kind === "ray");
     const colors = recordStrokes((g) =>
       drawMythicSprites(g, sprites, "back", 1.3),
     ).map((s) => s.color);
@@ -156,7 +156,7 @@ describe("Aurora Bloom's curtain of light", () => {
       1.3,
       { view: "front", moving: false },
       [],
-    );
+    ).filter((s) => s.kind === "ray");
     const strokes = recordStrokes((g) =>
       drawMythicSprites(g, sprites, "back", 1.3),
     );

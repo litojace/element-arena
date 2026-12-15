@@ -12,12 +12,14 @@ import { ENTRANCE_SECONDS } from "../../apps/client/src/pets/mythic-entrance";
 import { VOID_MOON } from "../../apps/client/src/pets/mythic/void-mane";
 import {
   AURA_MAX,
+  MYTHIC_AURA_MAX,
   fishOver,
   HEAD_MAX,
   mythicSprites,
   spriteOver,
   type MythicSprite,
 } from "../../apps/client/src/pets/mythic-fx";
+import { ringPoint } from "../../apps/client/src/pets/mythic/nebula-rings";
 
 // What a Mythical pet draws round it each frame (docs/pets/mythic.md).
 const mythicals = PET_SKINS.filter((s) => s.rarity === "mythical");
@@ -29,7 +31,7 @@ describe("a Mythical's aura and head sprites", () => {
         for (const t of [0, 0.7, 1.9, 3.3]) {
           const s = mythicSprites(skin, t, { view, moving: false }, []);
           expect(s.length, `${skin.id} ${view}`).toBeLessThanOrEqual(
-            AURA_MAX + HEAD_MAX,
+            AURA_MAX + MYTHIC_AURA_MAX + HEAD_MAX,
           );
           if (!(skin.species === "shellkin" && view.startsWith("back")))
             expect(s.length, `${skin.id} ${view}`).toBeGreaterThan(0);
@@ -66,22 +68,46 @@ describe("a Mythical's aura and head sprites", () => {
     expect([...layers].sort()).toEqual(["back", "front"]);
   });
 
-  it("Ancient Leviathan's fish never swim over its face, in any view or frame", () => {
-    // (LEAD's review of the signatures, 14 Dec: from frame 4 the fish hid
-    // its eyes and mouth.) In front of it, a fish's box never touches its
-    // face's; one passing its face goes behind.
-    const skin = PET_SKIN_BY_ID["pet-shellkin-leviathan"]!;
+  it("a Shellkin has nothing circling it but Nebula Shell's two worlds on its ring", () => {
+    // (Owner, 15 Dec: "ko cần làm hiệu ứng xoay vòng cho con rùa nữa trừ
+    // cái vòng với 2 hành tinh nhỏ của mai tinh vân"; the fish "quá xấu".)
+    for (const skin of mythicals.filter((s) => s.species === "shellkin"))
+      for (let t = 0; t < 6; t += 0.1)
+        for (const s of mythicSprites(
+          skin,
+          t,
+          { view: "front", moving: false },
+          [],
+        )) {
+          expect(["fish", "comet", "seed"]).not.toContain(s.kind);
+          if (s.kind === "planet")
+            expect(skin.mythic!.aura).toBe("ring-worlds");
+        }
+  });
+
+  it("Nebula Shell's worlds ride its ring round, in front on its near half and behind on its far", () => {
+    const skin = PET_SKIN_BY_ID["pet-shellkin-nebula"]!;
     for (const view of PET_VIEWS) {
-      const face = petFaceBox(skin.species, view);
-      if (!face) continue;
-      for (let t = 0; t < 10; t += 0.05)
-        for (const moving of [false, true])
-          for (const f of mythicSprites(skin, t, { view, moving }, []))
-            if (f.kind === "fish" && f.layer !== "back")
-              expect(
-                fishOver(face, f.x, f.y, f.r),
-                `${view} t=${t.toFixed(2)} fish at ${f.x.toFixed(1)},${f.y.toFixed(1)}`,
-              ).toBe(false);
+      const layers = new Set<string>();
+      const xs: number[] = [];
+      for (let t = 0; t < 12; t += 0.1) {
+        const worlds = mythicSprites(
+          skin,
+          t,
+          { view, moving: false },
+          [],
+        ).filter((s) => s.kind === "planet");
+        expect(worlds, `${view} t=${t.toFixed(1)}`).toHaveLength(2);
+        for (const w of worlds) {
+          const [, , near] = ringPoint(view, 0);
+          void near;
+          layers.add(w.layer);
+          xs.push(w.x);
+        }
+      }
+      // Both sides of the ring, and round it (it moves, never stands still).
+      expect([...layers].sort(), view).toEqual(["back", "front"]);
+      expect(Math.max(...xs) - Math.min(...xs), view).toBeGreaterThan(60);
     }
   });
 
@@ -101,11 +127,13 @@ describe("a Mythical's aura and head sprites", () => {
           ];
           for (const o of runs)
             for (const sp of mythicSprites(skin, t, o, []))
-              if (sp.layer !== "back")
+              // In front of it, nothing shows over its face (it fades out
+              // as it nears it: no sprite drawn there).
+              if (sp.layer !== "back" && spriteOver(face, sp))
                 expect(
-                  spriteOver(face, sp),
+                  sp.alpha,
                   `${skin.id} ${view} t=${t.toFixed(1)} ${sp.kind} at ${sp.x.toFixed(1)},${sp.y.toFixed(1)}`,
-                ).toBe(false);
+                ).toBeLessThanOrEqual(0.02);
         }
       }
     }
@@ -160,6 +188,34 @@ describe("a Mythical's aura and head sprites", () => {
       }
   });
 
+  it("nothing blinks: frame to frame its sprites' light and size change smoothly", () => {
+    // (Owner, 15 Dec: "hiệu ứng xoay quanh m làm cứ bị chớp tắt lúc".) An
+    // orbit's near and far sizes once swapped in one frame, and a sprite
+    // nearing its face jumped behind its head.
+    for (const skin of mythicals)
+      for (const view of PET_VIEWS) {
+        let prev = mythicSprites(skin, 0, { view, moving: false }, []).map(
+          (s) => ({ ...s }),
+        );
+        for (let t = 1 / 60; t < 8; t += 1 / 60) {
+          const now = mythicSprites(skin, t, { view, moving: false }, []).map(
+            (s) => ({ ...s }),
+          );
+          if (now.length === prev.length)
+            now.forEach((s, i) => {
+              const p = prev[i]!;
+              if (p.kind !== s.kind) return;
+              const at = `${skin.id} ${view} t=${t.toFixed(2)} ${s.kind}#${i}`;
+              expect(Math.abs(s.alpha - p.alpha), at).toBeLessThan(0.2);
+              // (A size changes unseen while it is out.)
+              if (Math.min(s.alpha, p.alpha) > 0.1)
+                expect(Math.abs(s.r - p.r), at).toBeLessThan(0.35);
+            });
+          prev = now;
+        }
+      }
+  });
+
   it("Void Howler's moonlight runs on its moon's rim, never a disc in the sky", () => {
     // The moon is a crescent (mythic/void-mane.ts): a shade sliding over it
     // showed as a dark disc beside it. Its light keeps to the lit rim.
@@ -169,7 +225,10 @@ describe("a Mythical's aura and head sprites", () => {
       let seen = 0;
       for (let t = 0; t < 6; t += 0.13) {
         const s = mythicSprites(skin, t, { view, moving: false }, []);
-        for (const g of s.filter((g) => g.kind === "glint")) {
+        // (Its moon's glints, on its head piece; not its aura's on the floor.)
+        for (const g of s.filter(
+          (g) => g.kind === "glint" && g.layer === "top",
+        )) {
           seen++;
           expect(Math.hypot(g.x - (cx + 2), g.y - cy), view).toBeCloseTo(8, 5);
           expect(g.x, view).toBeLessThanOrEqual(cx + 2 + 1e-9);

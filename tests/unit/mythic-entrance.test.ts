@@ -4,6 +4,7 @@ import { PET_SKINS } from "../../packages/shared/src/pets";
 import { PET_VIEWS } from "../../apps/client/src/pets/pet-art";
 import {
   AURA_MAX,
+  MYTHIC_AURA_MAX,
   HEAD_MAX,
   mythicSprites,
 } from "../../apps/client/src/pets/mythic-fx";
@@ -77,7 +78,9 @@ describe("a Mythical's entrance", () => {
             s.length - base.length,
             `${skin.id} ${view} ${e}`,
           ).toBeLessThanOrEqual(ENTER_MAX);
-          expect(s.length).toBeLessThanOrEqual(AURA_MAX + HEAD_MAX + ENTER_MAX);
+          expect(s.length).toBeLessThanOrEqual(
+            AURA_MAX + MYTHIC_AURA_MAX + HEAD_MAX + ENTER_MAX,
+          );
           extra += s.filter((x) => x.alpha > 0.05).length - base.length;
         }
         expect(extra, `${skin.id} ${view}`).toBeGreaterThan(0);

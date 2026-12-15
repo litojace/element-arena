@@ -503,6 +503,7 @@ export class PlazaPet {
         {
           view: this.anim.view,
           moving: this.moving,
+          idle: true,
           trick: this.trick,
           trickP: this.trickT > 0 ? 1 - this.trickT / this.trickLen : 0,
         },
