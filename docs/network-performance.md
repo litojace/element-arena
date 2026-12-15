@@ -1945,6 +1945,92 @@ and a champion's own look; 496, 390 and 390 without the fix),
 over, painted again when the page is shown, let go with its texture) and
 `tests/unit/shop-preview.test.ts` (a stage asks for it).
 
+### 29. A Mythical's still rings are pictures, where a canvas draws (15 Dec 2026)
+
+Section 28 took the fighter's parts out of each frame's vector work on the
+stages. What a Mythical still drew as vectors every frame was its effects:
+the Goldmend halo's seven bands (96 segments each) and soft light, and the
+two rings on the ground that both lines have from Stage II. In the Plaza
+they were the whole of a Mythical's cost: its fighters are sprites already.
+
+**Measured per layer first** (one Voltkit at Stage III with a Mythical pet;
+the browser's GPU process's CPU a frame on a software Vulkan device, so
+only shares mean anything; main efc72df):
+
+| The Plaza, one Mythical on screen | Of the frame | Its layers                                                                         |
+| --------------------------------- | ------------ | ---------------------------------------------------------------------------------- |
+| Goldmend III                      | 109 of 530   | halo bands 58, its turning ornaments 35, ground ring 48, particles 31              |
+| Void Knight III                   | 88 of 529    | ground rune circle 74, orbiting shards 45, rune seal 21, smoke and sparks about 20 |
+
+(The layers of one row are measured one at a time and need not add up.)
+
+**What is painted once** (`skins/ring-bake.ts`): what never turns and keeps
+its size and colour. The halo's light and bands, one picture for each view
+it stands in (facing the camera, away from it, edge-on to either side); a
+still ring on the ground, its alpha the frame's. What turns (fleurons,
+gems, diamonds, spokes, studs, rune ticks, the seal's hexagram, shards) is
+still drawn live, so its strokes keep their width at every angle. A ring
+that grows or moves (a shockwave) is never a picture.
+
+**Only where a 2D canvas draws:** the stages (`animation/rig-rings.ts`) and
+the Plaza. Tried and left out, with the numbers:
+
+- **A fight.** WebGL draws these strokes as a few triangles. Four Goldmends
+  at Stage III (`battle-performance`, pvp4, two runs each): the scene's
+  update took 3.0 and 3.1 ms a frame with the rings drawn live, 4.0 and
+  5.4 ms with pictures. Fights draw their rings live, and nothing is
+  painted for them.
+- **The Void Knight's rune seal.** Three thin rings in a picture as big as
+  the seal: no gain on the GPU path (105 against 102 in the Lobby, 500
+  against 481 in the Plaza: noise) and slower in software raster at 3×
+  (13.6 ms against 11.9), where a picture costs its whole box and a thin
+  stroke only its own pixels.
+- **The halo turned part-way.** Its width is then any value, and each would
+  be its own picture: it draws live (a fight's turns; the stages and the
+  Plaza only show the four views).
+
+**Order.** A rig draws its effects on two layers, behind the fighter and
+over it. Each picture placed on a side opens a tier there: the picture,
+then a fresh layer for what the frame draws next on that side. So the
+frame's drawing order is kept by construction, however many pictures it
+places. A picture is asked for only once the size on screen has held for
+a quarter of a second: a zoom still easing would paint one for every size
+on the way.
+
+**Measured** (a tree of main + #1339 + #1340 + section 28 + the pictures;
+"before" is the same tree with parts as SVG images and every ring live;
+844×390 at 1×; headless Chromium, not a phone):
+
+| A frame's raster work               | Before  | Parts painted once (section 28) | And the rings as pictures | Nothing of the fighter drawn |
+| ----------------------------------- | ------- | ------------------------------- | ------------------------- | ---------------------------- |
+| Lobby, Goldmend III, GPU path\*     | 466     | 229                             | **98**                    | 17                           |
+| Lobby, Void Knight III, GPU path\*  | 292     | 106                             | **91**                    | 12                           |
+| Lobby, Goldmend III, software       | 12.2 ms | 7.3 ms                          | 6.7 ms                    | 3.1 ms                       |
+| Lobby, Void Knight III, software    | 10.9 ms | 6.4 ms                          | 6.6 ms                    | 2.8 ms                       |
+| Plaza, one Goldmend III, GPU path\* | 583     | (the Plaza has no SVG parts)    | **439**                   | 381                          |
+| Plaza, one Goldmend III, software   | 15.8 ms |                                 | 14.3 ms                   | 12.9 ms                      |
+
+\*The GPU process's CPU a frame on a software Vulkan device: ratios only.
+In software raster the pictures change little either way (within half a
+millisecond in the Lobby at 1× and 3×); the gain is on the GPU path. (Run
+before the halo's light joined its picture: its live fill was 15 of the
+98.)
+
+**The picture.** Painted by the code that draws the ring live, on the same
+kind of surface, at the size on screen. Compared pixel by pixel in four
+views at four turns (`tests/visual/ring-bake.spec.ts`): no pixel differs
+by more than 96 of 255; on the stage's renderer at most 1,099 of 239,200
+differ by more than 24 (the largest 68), all edge smoothing where a
+picture lies between pixels; in the Plaza and for the Void Knight's circle
+the largest difference is 10. A sheet of both lines, live, painted and
+their difference: `docs/perf/ring-pictures/`.
+
+Tests: `tests/visual/ring-bake.spec.ts` (the comparison, that the pictures
+were really placed, and that a WebGL scene places none),
+`tests/unit/ring-bake.test.ts` (which rings ask for a picture, the views
+the halo stands in, pictures kept and let go, the Plaza's wait for a
+settled zoom).
+
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 
 All measurements were taken on one Linux container (Intel Xeon 2.8 GHz). The
