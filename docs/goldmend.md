@@ -44,6 +44,10 @@ Shop's rows: `20261214170000_goldmend_mythicals.sql`.
   skin mythic mới ko cần thiết lắm, bỏ đi"): no kintsugi pattern on any
   part and no crack seams on the cuirass, at any stage, in any view
   (`goldmend-no-cracks.test.ts`; before and after in `goldmend/no-cracks/`).
+- **The Stage III halo behind the back is 80% of its first size** (owner,
+  15 Dec: "t chọn 80%"; options in `goldmend/halo-options/`), stands on the
+  head at rest, never on the frame's moving head, and never reaches the
+  floor (`goldmend-ring.test.ts`).
 - **Nothing covers a halo** (owner, 14 Dec), and a halo is on a layer the
   battle rig draws (`goldmend-art.test.ts`). Pieces on or beside the head
   stay clear of the eyes and under no other part

@@ -129,17 +129,11 @@ export function haloNear(view: HaloView, ang: number): boolean {
 }
 
 /**
- * How big the halo behind the back is, and how far it is raised (in the
- * fighter's units, toward the head): owner, 15 Dec, "m thử làm nó nhỏ lại
- * rồi cho t xem vài options đi". PROPOSAL: the sheets switch it
- * (`setHaloFit`); the owner's pick becomes the value and the setter goes.
+ * The halo behind the back at 80% of its first size (owner, 15 Dec: "t
+ * chọn 80%", from the options in docs/goldmend/halo-options/
+ * lobby-options-6.webp): it frames the head, its fleurons clear of it.
  */
-export const HALO_FIT = { scale: 1, lift: 0 };
-let haloFit = { ...HALO_FIT };
-/** Proposal sheets: try the halo at another size or height. */
-export function setHaloFit(fit: { scale: number; lift: number }) {
-  haloFit = { ...fit };
-}
+export const HALO_SCALE = 0.8;
 
 /**
  * The halo behind the back (Stage III; the owner's "vầng hào quang xoay sau
@@ -158,6 +152,24 @@ export function setHaloFit(fit: { scale: number; lift: number }) {
  * half behind (`haloNear`). Only the soft light behind it stays behind the
  * fighter in every view, so it never tints a face.
  */
+/**
+ * The halo's centre: behind the head at rest (headRestY, not the frame's
+ * moving head: owner, 15 Dec, it sat a head lower on their screen), and
+ * never so low that its lowest point (the fleurons' tips, 16 out) reaches
+ * the floor (it seemed to pass through the ground).
+ */
+function haloCentre(ctx: FxContext, scale = 1) {
+  const sc = ctx.sc * HALO_SCALE;
+  const r = 40 * sc * scale;
+  return {
+    x: ctx.headX - Math.cos(ctx.angle) * 26 * ctx.sc,
+    y: Math.min(
+      (ctx.headRestY ?? ctx.headY) + 18 * ctx.sc,
+      ctx.y - (r + 16 * sc) - 2 * ctx.sc,
+    ),
+  };
+}
+
 function backHalo(
   ctx: FxContext,
   color: number,
@@ -168,8 +180,8 @@ function backHalo(
 ) {
   const { now } = ctx;
   if (alpha <= 0.01) return;
-  // Every size in it follows the fit (HALO_FIT): one scale for the whole.
-  const sc = ctx.sc * haloFit.scale;
+  // Every size in it follows HALO_SCALE: one scale for the whole.
+  const sc = ctx.sc * HALO_SCALE;
   // Facing: x across the screen, y toward the camera (as runeSeal).
   const fx = Math.cos(ctx.angle),
     fy = Math.sin(ctx.angle);
@@ -177,14 +189,7 @@ function backHalo(
   const view: HaloView =
     fy > 0.2 ? "front" : fy < -0.2 ? "back" : fx >= 0 ? "right" : "left";
   const r = 40 * sc * scale;
-  // Its lowest point (the fleurons' tips, 14 out) never reaches the floor:
-  // the whole halo stands above the fighter's feet (owner, 15 Dec: it
-  // seemed to pass through the ground).
-  const cx = ctx.headX - fx * 26 * ctx.sc,
-    cy = Math.min(
-      (ctx.headRestY ?? ctx.headY) + (18 - haloFit.lift) * ctx.sc,
-      ctx.y - (r + 16 * sc) - 2 * ctx.sc,
-    );
+  const { x: cx, y: cy } = haloCentre(ctx, scale);
   const t = (now / 1000) * spin;
   const a = alpha;
   /** A point at radius `rad`, `off` across it, on a ray at angle `ang`. */
@@ -393,11 +398,10 @@ function entrance(
 }
 
 function victory(ctx: FxContext, k: number, color: number, hot: number) {
-  const { x, y, sc, headX, headY, under } = ctx;
+  const { x, y, sc, under } = ctx;
   // The halo behind the back flares: bigger, spinning up, with rays.
   const flare = bump(k, 0.05, 0.85);
-  const cx = headX - Math.cos(ctx.angle) * 26 * sc,
-    cy = (ctx.headRestY ?? headY) + 18 * sc;
+  const { x: cx, y: cy } = haloCentre(ctx, 1 + 0.18 * flare);
   if (flare > 0) {
     // A column of light behind the fighter.
     under
@@ -408,8 +412,9 @@ function victory(ctx: FxContext, k: number, color: number, hot: number) {
       .fillRect(x - 6 * sc, cy - 90 * sc, 12 * sc, 90 * sc + (y - cy));
     const rays = Array.from({ length: 12 }, (_, i) => {
       const a = (i / 12) * Math.PI * 2 + k * 2;
-      const r0 = 46 * sc,
-        r1 = (r0 + (18 + (i % 2) * 14) * sc) * (0.7 + 0.3 * flare);
+      // Round the ring, at its size (HALO_SCALE).
+      const r0 = 46 * sc * HALO_SCALE,
+        r1 = (r0 + (18 + (i % 2) * 14) * sc * HALO_SCALE) * (0.7 + 0.3 * flare);
       return [
         cx + Math.cos(a) * r0,
         cy + Math.sin(a) * r0,
