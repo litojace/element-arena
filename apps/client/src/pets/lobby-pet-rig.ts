@@ -51,6 +51,7 @@ import { drawWithMythic, standAt } from "./mythic-fx-canvas";
 import { drawRigParts } from "./rig-canvas";
 import { withEntrance, type WholePose } from "./mythic-entrance";
 import { reducedMotion, reducedMotionQuery } from "../reduced-motion";
+import { FrameCap } from "../frame-cap";
 import { lowGraphics } from "../graphics-quality";
 import {
   petMoves,
@@ -110,6 +111,8 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
   let fx: PetFx | undefined;
   let frame = 0;
   let last = 0;
+  /** Its frames held to about 60 a second on a fast screen. */
+  const frames = new FrameCap();
   let clock = 0;
   let covered = false;
   let dead = false;
@@ -259,6 +262,13 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
   function tick(now: number) {
     frame = 0;
     if (dead || covered || !skin || !anim) return;
+    // At most about 60 a second on a fast screen, as its fighter beside it
+    // (frame-cap.ts): a skipped refresh costs nothing, and its time goes to
+    // the next frame drawn (`last` keeps the last one drawn).
+    if (!frames.draw(now)) {
+      frame = requestAnimationFrame(tick);
+      return;
+    }
     const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60;
     last = now;
     clock += dt;
@@ -298,6 +308,7 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
   const run = () => {
     if (frame || dead || covered || !anim || !parts || !moving()) return;
     last = 0;
+    frames.reset();
     frame = requestAnimationFrame(tick);
   };
   const stop = () => {

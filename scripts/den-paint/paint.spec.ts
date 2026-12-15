@@ -52,12 +52,10 @@ for (const id of wanted)
         const { paintDen } = await import(
           /* @vite-ignore */ `/@fs${src}paint-build.ts`
         );
-        const art: string = await paintDen(id);
-        const urls = [
-          ...new Set(
-            [...art.matchAll(/href="(blob:[^"]+)"/g)].map((m) => m[1]),
-          ),
-        ];
+        const { art, pictures: urls } = (await paintDen(id)) as {
+          art: string;
+          pictures: string[];
+        };
         const pictures: string[] = [];
         const numberOf = new Map<string, number>();
         let markup = art;
@@ -88,6 +86,12 @@ for (const id of wanted)
         box.id = "den-thumb-bake";
         box.className = "den-art is-still";
         box.style.cssText = `position:fixed;inset:0 auto auto 0;width:${thumb.w}px;height:${thumb.h}px;z-index:2147483647`;
+        // The moving pieces' plane at the drawing's scale (index.ts
+        // scaleWith does this in the game).
+        box.style.setProperty(
+          "--k",
+          String(Math.max(thumb.w / 1600, thumb.h / 720)),
+        );
         box.innerHTML = art;
         document.body.append(box);
         await Promise.all(

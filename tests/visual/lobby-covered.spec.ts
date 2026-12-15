@@ -41,8 +41,12 @@ const moving = async (page: Page) =>
   (await lobbyMotion(page))
     .filter((m) => m.state === "running")
     .map((m) => m.what);
-/** The den's pieces: the one thing that keeps moving under a panel. */
-const ofDen = (what: string) => what.endsWith(" on .den-m");
+/**
+ * The den's pieces: the one thing that keeps moving under a panel. A
+ * swaying piece's gust and stir run on boxes inside it (docs/lobby-dens.md,
+ * "Moving pieces, composited").
+ */
+const ofDen = (what: string) => / on \.den-(m|gust|stir)$/.test(what);
 
 /** Every CSS animation in the Lobby that runs for ever. */
 const lobbyLoops = (page: Page) =>
