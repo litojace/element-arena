@@ -223,9 +223,25 @@
       a step up and down, the body leaning 0.055 rad, a bounce on every
       step), played slower. Standing, it breathes. The curtain is taken off
       the page when the game is in, and the running stops with it. ── */
+/* The track the runner rides: as wide as the bar, slid along it by
+   transform (a percentage of its own width, so of the bar's), on a layer of
+   its own. Never moved by `left`: on iPhone Safari (owner, 15 Dec) a
+   runner moved through layout under its drop shadow, with its parts turning
+   inside it, left stale copies of itself painted on the curtain behind it
+   (a row of tails, a stack of half heads at 100%). On its own layer the
+   runner's pixels are never painted into the curtain, so none can stay
+   there, and its glide repaints nothing. */
+.server-startup-track {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateX(calc(var(--startup-progress, 0.08) * 100%));
+  will-change: transform;
+  transition: transform 600ms ease-out;
+}
 .server-startup-runner {
   position: absolute;
-  left: calc(var(--startup-progress, 0.08) * 100%);
+  left: 0;
   bottom: calc(100% - var(--startup-runner) * 0.085);
   width: var(--startup-runner);
   height: var(--startup-runner);
@@ -233,7 +249,6 @@
   margin-left: calc(var(--startup-runner) * -0.64);
   pointer-events: none;
   filter: drop-shadow(4px 4px 0 rgba(13, 13, 15, 0.28));
-  transition: left 600ms ease-out;
 }
 .server-startup-runner svg {
   display: block;
