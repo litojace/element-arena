@@ -43,12 +43,8 @@ interface SetEyes {
   blend?: string;
   /** The arc's brightness against a Mythical's (1). */
   arcFade?: number;
-  /**
-   * A smaller star on the iris's lower glint instead of the Mythical's big
-   * one over its upper glint (a 75% star there hid inside the round glint
-   * under it, white on white).
-   */
-  lowStar?: boolean;
+  /** The star catchlight's size against a Mythical's (1). */
+  star?: number;
   /**
    * Draw a thin dark edge under the arc where its colour is close to the
    * iris's own, so it still reads (a Legendary's accent is the collection's,
@@ -65,7 +61,7 @@ export const SET_EYES: Record<EyeSet, SetEyes> = {
   // A step under a Mythical (owner, 14 Dec: "làm lại mắt legendary luôn,
   // nhẹ hơn mythic", picked "L4"): the same arc, star and rising light at
   // about 70% (the Void Knight's arc is 2.2 wide).
-  legendary: { arc: 1.55, arcFade: 0.7, lowStar: true, edgeWhenClose: true },
+  legendary: { arc: 1.55, arcFade: 0.7, star: 0.75, edgeWhenClose: true },
 };
 
 /** A worn Mythical's eye colours and its set's finish. */
@@ -140,7 +136,15 @@ type Box = readonly [number, number, number, number];
  */
 const SHAPE: Record<
   EyeStyle | "glow",
-  { iris: Box | null; lid: number; bead?: Box }
+  {
+    iris: Box | null;
+    lid: number;
+    bead?: Box;
+    /** The star catchlight's radius, in w (0.52 unless the eye needs less). */
+    star?: number;
+    /** Where the star sits, [dx in w, dy in h], if not over the upper glint. */
+    starAt?: readonly [number, number];
+  }
 > = {
   round: { iris: [0, 0.3, 0.74, 0.52], lid: 1 },
   sparkle: { iris: [0, 0.3, 0.74, 0.52], lid: 1 },
@@ -155,7 +159,13 @@ const SHAPE: Record<
   frost: { iris: [0, 0.3, 0.74, 0.52], lid: 1 },
   keen: { iris: [0, 0.3, 0.74, 0.52], lid: 1 },
   content: { iris: null, lid: 0.1 },
-  star: { iris: [0, 0.15, 0.77, 0.71], lid: 1 },
+  // Its yellow star is its pupil: the white star stays small, clear of it.
+  star: {
+    iris: [0, 0.15, 0.77, 0.71],
+    lid: 1,
+    star: 0.32,
+    starAt: [-0.46, -0.52],
+  },
   // Small beady eyes, drawn 6 units up from the eye line.
   bead: { iris: null, lid: 0.62, bead: [0, -0.45, 0.72, 0.62] },
   leaf: { iris: [0, 0.3, 0.74, 0.52], lid: 1 },
@@ -223,19 +233,15 @@ export function eyeFinish(eye: OpenEye, ink: EyeInk | null): string {
     // The big catchlight as a star, white over the round one, kept under
     // a lowered lid (Terradon's, Mossloth's): smaller and lower there.
     const room = Math.min(1, shape.lid / 0.7);
-    out += ink.lowStar
-      ? star(
-          iris.cx + iris.rx * 0.5,
-          iris.cy + iris.ry * 0.1,
-          w * 0.3,
-          "#ffffff",
-        )
-      : star(
-          x - w * 0.3,
-          y - Math.min(h * 0.36, top * 0.2),
-          w * Math.max(0.22, 0.52 * room),
-          "#ffffff",
-        );
+    const [sx, sy] = shape.starAt
+      ? [x + shape.starAt[0] * w, y + shape.starAt[1] * h]
+      : [x - w * 0.3, y - Math.min(h * 0.36, top * 0.2)];
+    out += star(
+      sx,
+      sy,
+      w * Math.max(0.22, (shape.star ?? 0.52) * room) * (ink.star ?? 1),
+      "#ffffff",
+    );
   } else if (shape.bead) {
     // A bead: a lit dot in its middle and a star catchlight, no ring.
     const cx = x + shape.bead[0] * w,
@@ -244,7 +250,7 @@ export function eyeFinish(eye: OpenEye, ink: EyeInk | null): string {
     out += star(
       cx - w * 0.22,
       cy - h * 0.2,
-      w * (ink.lowStar ? 0.22 : 0.3),
+      w * 0.3 * (ink.star ?? 1),
       "#ffffff",
     );
   }

@@ -65,8 +65,8 @@ describe("Legendary eyes", () => {
     const L = SET_EYES.legendary;
     expect(L.arc).toBeLessThan(SET_EYES.void.arc);
     expect(L.arcFade ?? 1).toBeLessThan(1);
-    // Its star is the small one on the lower glint, not the Mythical's.
-    expect(L.lowStar).toBe(true);
+    // Its star is three quarters of a Mythical's.
+    expect(L.star ?? 1).toBeLessThan(1);
     // Its brightest arc is fainter than a Mythical's brightest (.9).
     const svg = eyes("terradon", "terradon-hon-viet", "down");
     const opacities = [
@@ -108,6 +108,22 @@ describe("Legendary eyes", () => {
       expect(eyes(s.champion, s.id, "down", "happy"), s.id).not.toContain(
         arcMark(s.id),
       );
+    }
+  });
+
+  it("draws exactly one white star in each open eye, front and side", () => {
+    const WHITE_STAR =
+      /<path d="M[-\d. ]+(?:Q[-\d. ]+){4}Z" fill="#(?:ffffff|fff)" stroke="none"\/>/g;
+    for (const s of legendaries) {
+      if (s.champion === "sunbara") continue; // eyes closed: no catchlight
+      for (const [dir, count] of [
+        ["down", 2],
+        ["left", 1],
+      ] as const)
+        expect(
+          eyes(s.champion, s.id, dir).match(WHITE_STAR)?.length ?? 0,
+          `${s.id} ${dir}`,
+        ).toBe(count);
     }
   });
 });

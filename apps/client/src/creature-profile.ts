@@ -137,6 +137,8 @@ interface ProfileDrawing {
   eye: (x: number, ring: string, width: number, height: number) => string;
   /** A Mythical's finish over a glowing eye (Duskveil's, Shadopus's). */
   eyeFinish: (x: number, y: number) => string;
+  /** An eye's own big catchlight: gone under a finish, whose star replaces it. */
+  ownGlint: (svg: string) => string;
   expression: (
     x: number,
     width: number,
@@ -267,7 +269,15 @@ export function creatureProfile(
   direction: ArticulatedFacing,
   drawing: ProfileDrawing,
 ): { layers: Record<CreaturePart, string>; defs: string } {
-  const { palette: p, prefix, mood, eye, eyeFinish, expression } = drawing;
+  const {
+    palette: p,
+    prefix,
+    mood,
+    eye,
+    eyeFinish,
+    ownGlint,
+    expression,
+  } = drawing;
   const back = direction === "up";
   /**
    * Whether the champion's own left side faces the viewer: true facing
@@ -1113,13 +1123,15 @@ export function creatureProfile(
       return (
         halo(14, 0.7) +
         e(x, squint ? 95 : 93, 7.5, squint ? 6 : 9.5, p.glow) +
-        e(
-          x - 2.5,
-          squint ? 93 : 89.5,
-          3,
-          squint ? 2 : 3.4,
-          "#ffffff",
-          ' stroke="none"',
+        ownGlint(
+          e(
+            x - 2.5,
+            squint ? 93 : 89.5,
+            3,
+            squint ? 2 : 3.4,
+            "#ffffff",
+            ' stroke="none"',
+          ),
         ) +
         (squint
           ? `<path d="M${x + 7.5} 75.5L${x - 6.4} 82.5" stroke="${p.glow}" stroke-width="4.4" stroke-linecap="round" fill="none"/>`
@@ -1866,7 +1878,7 @@ export function creatureProfile(
       return (
         glow(13, 0.75) +
         e(x, 94, 7.5, 8.5, p.glow) +
-        e(x - 2.5, 93, 3, 2.6, "#ffffff") +
+        ownGlint(e(x - 2.5, 93, 3, 2.6, "#ffffff")) +
         path(
           `M${x - 9} 94Q${x} 85 ${x + 9} 94L${x + 9} 84H${x - 9}Z`,
           p.accent,

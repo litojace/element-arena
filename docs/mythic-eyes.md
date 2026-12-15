@@ -30,6 +30,14 @@ Rules the finish keeps:
   (`SHAPE`). Beady eyes (Wombolder) take a lit dot and a star instead of an
   arc; closed eyes (Sunbara) take nothing; a lowered lid
   (Terradon, Mossloth) gets a smaller, lower star.
+- **One white star per eye** (owner, 14 Dec: Voltkit's showed the
+  finish's star stacked on its own sparkles). Under a finish, the eye's own
+  big catchlight steps aside (`ownGlint` in creature-design.ts: a round
+  glint, Voltkit's sparkles, Tidefin's drop, Auralynx's diamonds,
+  Pangrove's leaf, Glacelle's ice diamond, the glowing eyes' glint) and the
+  finish's star takes its place; the small round glints stay. Astrabun's
+  yellow star is its pupil: its white star is smaller and sits clear of it.
+  `tests/unit/mythic-eyes.test.ts` counts the white stars in every eye.
 - **Never a ring.** The light is an open arc under the iris, never a
   closed ring round it.
 - **Line weight.** Drawn at the usual widths; `outlined` thins them where
@@ -51,9 +59,8 @@ merged). One entry, `SET_EYES.legendary`, for all 162 (9 collections × 18):
 
 - **The same arc, about 70%:** 1.55 wide (a Void Knight's is 2.2), at 70%
   of its brightness, with the core's light rising from the iris's bottom.
-- **A smaller star, on the lower glint.** A Mythical's big star sits over
-  the upper glint. A 75% star there hid inside the round glint under it,
-  white on white, so a Legendary's sits on the iris's lower glint.
+- **A smaller star:** three quarters of a Mythical's, in the same place,
+  over the upper glint, which steps aside for it (one white star per eye).
 - **The collection's accent**, never a new colour: the first colour of the
   pieces its skills throw (`LEGEND_TOUCH`: Hồn Việt's mai yellow, Sky
   Pirates' doubloon gold, Alma Mexicana's rosa mexicano...), or the skin's
