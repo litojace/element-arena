@@ -3098,7 +3098,7 @@ export function createArenaServer(
         a.tick();
         if (before !== a.phase && a.phase === "finished")
           // Bots are always up for a rematch.
-          enterFinished(a, saveResults);
+          enterFinished(a, "played", saveResults);
         // The result step: a Spire floor cleared this tick (the climb goes
         // on), saved before it is sent. Saves nothing already saved.
         saveResults(a);

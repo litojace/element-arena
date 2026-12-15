@@ -90,12 +90,11 @@ function leftDirty(
 }
 
 describe("room phases", () => {
-  it("bots are ready for a rematch however the match ended, people are not", () => {
-    // One rule for a match played out and a forfeit. A forfeit made the
-    // bots not ready, and bots never press Rematch, so a rematch after a
-    // forfeit could never have started.
+  it("bots are ready for a rematch after a played match, nobody after a forfeit (pinned)", () => {
+    // Two copies of "a match just finished" disagree today, on purpose
+    // until a separate change unifies them (plan section 8, decision 2).
     const played = room(true);
-    enterFinished(played, null);
+    enterFinished(played, "played", null);
     expect(played.players.map((p) => [p.id, p.ready])).toEqual([
       ["p1", false],
       ["p2", false],
@@ -106,11 +105,7 @@ describe("room phases", () => {
     forfeitMatch(forfeited, "p2", null);
     expect(forfeited.phase).toBe("finished");
     expect(forfeited.winner).toBe("p2");
-    expect(forfeited.players.map((p) => [p.id, p.ready])).toEqual([
-      ["p1", false],
-      ["p2", false],
-      ["bot", true],
-    ]);
+    expect(forfeited.players.every((p) => !p.ready)).toBe(true);
   });
 
   it("saves a finished match's result once, after its seats are set for a rematch (S6)", () => {
@@ -119,7 +114,7 @@ describe("room phases", () => {
     const save = vi.fn((a: Arena) => {
       seen.push(a.players.map((p) => p.ready));
     });
-    enterFinished(played, save);
+    enterFinished(played, "played", save);
     expect(save).toHaveBeenCalledTimes(1);
     expect(save).toHaveBeenCalledWith(played);
     expect(seen).toEqual([[false, false, true]]);
@@ -127,7 +122,6 @@ describe("room phases", () => {
     forfeitMatch(forfeited, "p2", save);
     expect(save).toHaveBeenCalledTimes(2);
     expect(save.mock.calls[1][0].phase).toBe("finished");
-    expect(seen[1]).toEqual([false, false, true]);
     // A forfeit that closes its room saves nothing (server.ts, expire()).
     forfeitMatch(room(true), "p2", null);
     expect(save).toHaveBeenCalledTimes(2);

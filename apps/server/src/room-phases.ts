@@ -48,18 +48,24 @@ export function startMatch(a: Arena) {
 export type SaveResults = (a: Arena) => void;
 
 /**
- * The match just ended, played out or forfeited: bots are ready for a
- * rematch, people are not (they press Rematch). One rule for both: a
- * forfeit used to make nobody ready, bots included, and bots never press
- * Rematch, so a rematch after a forfeit could never have started.
+ * The match just ended. How it ended decides who is ready for a rematch,
+ * and the two differ on purpose today (plan section 8, decision 2):
+ * - `"played"` (the tick saw it end): bots are ready, people are not;
+ * - `"forfeit"` (a seat expired and the other side won): nobody is.
+ * Unifying them is a separate change, with its own test and reason.
  *
  * Then its result is saved (step S6), before the state that shows it is
  * sent, so the first finished state already carries the match's id.
  * `save` is null only where today nothing is saved: a forfeit that closes
  * its room as it happens (server.ts, expire()).
  */
-export function enterFinished(a: Arena, save: SaveResults | null) {
-  for (const p of a.players) p.ready = a.bots.has(p.id);
+export function enterFinished(
+  a: Arena,
+  how: "played" | "forfeit",
+  save: SaveResults | null,
+) {
+  if (how === "played") for (const p of a.players) p.ready = a.bots.has(p.id);
+  else for (const p of a.players) p.ready = false;
   save?.(a);
 }
 
@@ -70,7 +76,7 @@ export function forfeitMatch(
   save: SaveResults | null,
 ) {
   a.forfeit(winnerId);
-  enterFinished(a, save);
+  enterFinished(a, "forfeit", save);
 }
 
 /**

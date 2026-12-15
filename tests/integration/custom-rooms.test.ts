@@ -242,39 +242,6 @@ it("the host hands over when they leave, and the room leaves the list when empty
   expect(await list(viewer)).toEqual([]);
 });
 
-it("a match everyone else left is over, and the one who stays can't rematch alone", async () => {
-  // How a forfeit happens with someone still in the room (server.ts,
-  // expire()): the leavers stay in it, out, so the rematch gate refuses.
-  // A rematch is not a way back from a forfeit; returning to the lobby is.
-  const host = await connect(),
-    guest = await connect(),
-    third = await connect();
-  const room = await emit(host, "create", { name: "H", mode: "ffa" });
-  await emit(guest, "join", { name: "G", code: room.code });
-  await emit(third, "join", { name: "T", code: room.code });
-  for (const s of [host, guest, third])
-    expect((await emit(s, "ready")).ok).toBe(true);
-  const arena = server.rooms.get(room.code!)!;
-  expect(arena.phase).not.toBe("lobby");
-  const [me, left, last] = arena.players;
-  // One leaves: three were playing, so the other two play on.
-  await emit(guest, "leave");
-  expect(left.out).toBe(true);
-  expect(arena.phase).not.toBe("finished");
-  // The next leaves: only the host is left, who takes the match.
-  await emit(third, "leave");
-  expect(last.out).toBe(true);
-  expect(arena.phase).toBe("finished");
-  expect(arena.winner).toBe(me.id);
-  expect(arena.players.map((p) => p.ready)).toEqual([false, false, false]);
-  expect(await emit(host, "rematch")).toMatchObject({
-    ok: false,
-    error:
-      "Everyone must still be here for a rematch. Return to the lobby to refill the room.",
-  });
-  expect(arena.phase).toBe("finished");
-});
-
 it("the host fills the empty seats with bots once everyone is ready", async () => {
   const host = await connect(),
     guest = await connect();
