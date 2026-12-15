@@ -764,6 +764,10 @@ export function mountShopPreview(
         document.hidden
       )
         return schedulePrepare();
+      // How many are made, on the stage for the visual tests.
+      host.dataset.prepared = String(
+        prepared.filter((l) => this.loaded(l)).length,
+      );
       const look = prepared.find((l) => !this.loaded(l));
       if (!look) return;
       const missing = [
@@ -1061,6 +1065,7 @@ export function mountShopPreview(
           skin: l.skin && CHAMPION_SKIN_BY_ID[l.skin.skin] ? l.skin : null,
         }));
         cancelPrepare();
+        host.dataset.prepared = "0";
         if (ready && drawn) schedulePrepare();
       },
       play(state: AnimationState, ms: number) {
