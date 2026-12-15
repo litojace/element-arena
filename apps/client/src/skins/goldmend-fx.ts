@@ -169,7 +169,8 @@ export type HaloStyle =
   | "neon-alt-b"
   | "neon-alt-c"
   | "neon-alt-d1"
-  | "neon-alt-d2";
+  | "neon-alt-d2"
+  | "gold-metal";
 /** A halo part, for choosing its neon's colour (gold or the element's). */
 type HaloPart = "outer" | "fleuron" | "inner" | "diamond" | "core";
 /**
@@ -181,7 +182,11 @@ type HaloPart = "outer" | "fleuron" | "inner" | "diamond" | "core";
  * trong cùng màu vàng, vòng ở giữa màu hệ tướng"): the outer band and the
  * innermost ring (`core`, the spokes' hub) gold, the middle band the
  * element's; D1 its fleurons and diamonds the element's, D2 gold. `i` is the
- * piece's place round the ring.
+ * piece's place round the ring. "gold-metal" (E; owner: "giữ kiểu cũ
+ * nhưng vẽ thêm chi tiết cho 2 viền ở ngoài ... cho giống kim loại hơn"):
+ * the gold halo, its outer and middle bands forged: a bevel lit above and
+ * shaded below, panels with raised bars and engraved scrolls, a twisted
+ * rope, a milgrain row and a glint; no gems.
  */
 const GOLD_NEON: Partial<
   Record<HaloStyle, (part: HaloPart, i: number) => boolean>
@@ -312,6 +317,138 @@ function backHalo(
   // The fleurons' and inner band's edge: dark gold, or soft gold (neon-soft).
   const edge = style === "neon-soft" ? GILT : GILT_DARK;
   const all = style === "neon-all" || style in GOLD_NEON;
+  const metal = style === "gold-metal";
+  const PALE_GOLD = mixHex(GILT, WHITE, 0.55);
+  /** Part of a ring, from angle a0 to a1, on the layer its middle is on. */
+  const strokeArc = (
+    rad: number,
+    a0: number,
+    a1: number,
+    width: number,
+    c: number,
+    al: number,
+  ) => {
+    const pts = Array.from({ length: 9 }, (_, i) =>
+      at(a0 + ((a1 - a0) * i) / 8, rad),
+    );
+    layerAt((a0 + a1) / 2)
+      .lineStyle(width, c, al)
+      .strokePoints(pts, false);
+  };
+  /** A line from (ang0, rad0) to (ang1, rad1) on the ring, on its layer. */
+  const tick = (
+    ang0: number,
+    rad0: number,
+    ang1: number,
+    rad1: number,
+    width: number,
+    c: number,
+    al: number,
+  ) => {
+    const p0 = at(ang0, rad0),
+      p1 = at(ang1, rad1);
+    layerAt((ang0 + ang1) / 2)
+      .lineStyle(width, c, al)
+      .lineBetween(p0.x, p0.y, p1.x, p1.y);
+  };
+  /**
+   * Forged detail on a gold band of width `w` turning with `rot` (E; owner,
+   * 15 Dec: "vẽ chi tiết thêm ... hiện tại nhìn quá đơn giản", no gems):
+   * a bevel lit above and shaded below; the band cut into `panels` by
+   * raised bars, an engraved wave scroll in each; a twisted rope along its
+   * inner edge; a milgrain row of fine beads along its outer edge; a glint
+   * with a spark at the upper left.
+   */
+  const forge = (rad: number, w: number, panels: number, rot: number) => {
+    strokeArc(
+      rad - w * 0.15,
+      Math.PI,
+      Math.PI * 2,
+      w * 0.45,
+      PALE_GOLD,
+      0.45 * a,
+    );
+    strokeArc(rad + w * 0.1, 0, Math.PI, w * 0.5, GILT_DARK, 0.4 * a);
+    const step = (Math.PI * 2) / panels;
+    for (let i = 0; i < panels; i++) {
+      const bar = rot + i * step;
+      // A raised bar: its shadow, then its lit edge.
+      tick(
+        bar,
+        rad - w * 0.5,
+        bar,
+        rad + w * 0.5,
+        0.8 * sc,
+        GILT_DARK,
+        0.9 * a,
+      );
+      tick(
+        bar + 0.012,
+        rad - w * 0.45,
+        bar + 0.012,
+        rad + w * 0.45,
+        0.4 * sc,
+        PALE_GOLD,
+        a,
+      );
+      // The engraved scroll: a wave across the panel, its cut and its light.
+      const mid = bar + step / 2,
+        span = step * 0.36;
+      const wave = (dr: number) =>
+        Array.from({ length: 13 }, (_, j) => {
+          const u = j / 6 - 1;
+          return at(mid + u * span, rad + dr + Math.sin(u * Math.PI) * w * 0.2);
+        });
+      const layer = layerAt(mid);
+      layer
+        .lineStyle(0.45 * sc, GILT_DARK, 0.8 * a)
+        .strokePoints(wave(0), false);
+      layer
+        .lineStyle(0.3 * sc, PALE_GOLD, 0.7 * a)
+        .strokePoints(wave(-0.35 * sc), false);
+      // Curls at the wave's two ends.
+      for (const end of [-1, 1]) {
+        const c = at(mid + end * span, rad - end * w * 0.02);
+        layer
+          .lineStyle(0.4 * sc, GILT_DARK, 0.8 * a)
+          .strokeCircle(c.x, c.y, w * 0.13);
+      }
+    }
+    // The rope: short slanted cuts along the inner edge.
+    const cuts = Math.round((Math.PI * 2 * rad) / (1.6 * sc));
+    for (let i = 0; i < cuts; i++) {
+      const ang = rot + (i / cuts) * Math.PI * 2,
+        d = (0.9 * sc) / rad;
+      tick(
+        ang,
+        rad - w * 0.48,
+        ang + d,
+        rad - w * 0.26,
+        0.4 * sc,
+        GILT_DARK,
+        0.75 * a,
+      );
+    }
+    // Milgrain along the outer edge.
+    const bead = 0.4 * sc,
+      n = Math.round((Math.PI * 2 * rad) / (bead * 5));
+    for (let i = 0; i < n; i++) {
+      const ang = rot + (i / n) * Math.PI * 2;
+      const p = at(ang, rad + w * 0.38);
+      layerAt(ang).fillStyle(PALE_GOLD, a).fillCircle(p.x, p.y, bead);
+    }
+    // The glint and its spark, fixed to the light (upper left).
+    const g0 = Math.PI * 1.12,
+      g1 = Math.PI * 1.3;
+    strokeArc(rad - w * 0.1, g0, g1, w * 0.3, WHITE, 0.9 * a);
+    const spark = at((g0 + g1) / 2, rad - w * 0.1),
+      k = w * 0.9;
+    layerAt((g0 + g1) / 2)
+      .lineStyle(0.5 * sc, WHITE, a)
+      .lineBetween(spark.x - k, spark.y, spark.x + k, spark.y)
+      .lineBetween(spark.x, spark.y - k, spark.x, spark.y + k);
+  };
+
   // A neon tube's outer glow: the element's light, deepened a step where it
   // is pale (light, electric, aura), so it never washes out on a light wall.
   const glow =
@@ -357,11 +494,12 @@ function backHalo(
       n,
     );
   if (all) neonRing(r, 3 * sc, 1, neonOf("outer"));
-  else if (style === "gold") {
+  else if (style === "gold" || metal) {
     // The outer gilded band: a dark bevel, the gold, a bright edge.
     strokeRing(r, 5.6 * sc, GILT_DARK, a);
     strokeRing(r, 3.6 * sc, GILT, a);
     strokeRing(r - 1.2 * sc, 1.1 * sc, WHITE, 0.9 * a);
+    if (metal) forge(r, 3.6 * sc, 12, t * 0.25);
   } else {
     // A neon tube: soft light fading out in widening strokes (no filter, no
     // extra pass: the rig's Graphics), the element's light, a white-hot core.
@@ -397,6 +535,7 @@ function backHalo(
   else {
     strokeRing(rm, 2.6 * sc, edge, 0.9 * a);
     strokeRing(rm, 1.4 * sc, GILT, 0.95 * a);
+    if (metal) forge(rm, 1.8 * sc, 6, -t * 0.4);
   }
   for (let i = 0; i < 6; i++) {
     const ang = -t * 0.4 + ((i + 0.5) / 6) * Math.PI * 2;
