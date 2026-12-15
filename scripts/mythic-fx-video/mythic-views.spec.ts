@@ -79,6 +79,12 @@ test("mythic rig views", async ({ browser }) => {
       for (const cb of q) cb(t);
     };
   });
+  // HALO_DROP=n sets the gap (rig units) between the Goldmend halo and the feet (goldmend-fx.ts, proposal).
+  if (process.env.HALO_DROP)
+    await page.addInitScript(
+      (drop) => ((window as any).__haloFloorGap = drop),
+      Number(process.env.HALO_DROP),
+    );
   await page.goto("/");
   mkdirSync(OUT, { recursive: true });
   for (const skin of SKINS) {

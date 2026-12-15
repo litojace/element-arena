@@ -158,14 +158,25 @@ export const HALO_SCALE = 0.8;
  * never so low that its lowest point (the fleurons' tips, 16 out) reaches
  * the floor (it seemed to pass through the ground).
  */
+/**
+ * PROPOSAL (owner, 15 Dec: "thử dời vòng hào quang sau lưng ... xuống dưới
+ * tí xíu"). The halo already rests on its floor clamp for every champion
+ * (its spot from the head sits about 22 units lower), so it comes down only
+ * if its lowest fleuron may come nearer the feet: `__haloFloorGap` (rig
+ * units between that tip and the feet; 2 today, less is lower), set by the
+ * review scripts. Goes once the owner picks.
+ */
+const review = globalThis as { __haloFloorGap?: number };
+
 function haloCentre(ctx: FxContext, scale = 1) {
   const sc = ctx.sc * HALO_SCALE;
   const r = 40 * sc * scale;
+  const gap = review.__haloFloorGap ?? 2;
   return {
     x: ctx.headX - Math.cos(ctx.angle) * 26 * ctx.sc,
     y: Math.min(
       (ctx.headRestY ?? ctx.headY) + 18 * ctx.sc,
-      ctx.y - (r + 16 * sc) - 2 * ctx.sc,
+      ctx.y - (r + 16 * sc) - gap * ctx.sc,
     ),
   };
 }
