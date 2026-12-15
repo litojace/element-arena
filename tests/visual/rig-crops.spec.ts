@@ -8,13 +8,13 @@ import { fileURLToPath } from "node:url";
  * vẫn bị cắt lẹm"). A part's texture is its layer drawn into the crop box
  * the rig gives it (animation/assets.ts partLayout); a box set narrower than
  * the art cuts it. Here each layer of every Mythical (Void Knight and
- * Goldmend), at every stage and view, is drawn into a far wider box and
+ * Goldmend) and Legendary skin, at every stage and view, is drawn into a far wider box and
  * measured: nothing it draws may lie past its crop. SKINS=<id,...> narrows
  * it while iterating.
  */
 const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 
-test("rig crops hold every pixel a Mythical's layers draw", async ({
+test("rig crops hold every pixel a Mythical or Legendary skin draws", async ({
   page,
 }) => {
   test.setTimeout(900_000);
@@ -33,9 +33,16 @@ test("rig crops hold every pixel a Mythical's layers draw", async ({
       const { SKIN_ART } = await import(
         `/@fs${root}/apps/client/src/skins/skin-art.ts`
       );
+      const { CHAMPION_SKIN_BY_ID } = await import(
+        `/@fs${root}/packages/shared/src/shop.ts`
+      );
       const skins = Object.entries(SKIN_ART as Record<string, any>)
         .filter(
-          ([s, a]) => (a.mythic || a.goldmend) && (!only || only.includes(s)),
+          ([s, a]) =>
+            (a.mythic ||
+              a.goldmend ||
+              CHAMPION_SKIN_BY_ID[s]?.rarity === "legendary") &&
+            (!only || only.includes(s)),
         )
         .map(([s]) => s);
       // The wide box every layer is measured in (art units), 1 px a unit.
