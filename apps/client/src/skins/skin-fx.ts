@@ -105,10 +105,11 @@ export interface FxContext {
   headX: number;
   headY: number;
   /**
-   * The head top at rest (no bob, tilt or squash), for pieces that stand
-   * still behind the fighter (the Goldmend halo). Falls back to `headY`.
+   * The middle of the head at rest (no bob, tilt or squash; head-fit.ts
+   * headMiddle), for pieces that stand still centred behind it (the
+   * Goldmend halo).
    */
-  headRestY?: number;
+  headMidY?: number;
   sc: number;
   now: number;
   dt: number;

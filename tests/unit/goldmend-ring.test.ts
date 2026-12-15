@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { CharacterId } from "@arena/shared";
 import type { FxContext } from "../../apps/client/src/skins/skin-fx";
+import { fxGroundY } from "../../apps/client/src/skins/fx-ground";
 import {
-  HALO_FLOOR_GAP,
   HALO_SCALE,
   drawGoldmendFx,
   haloCentre,
@@ -145,33 +145,24 @@ const drawn = (over: Partial<FxContext>) => {
 };
 
 describe("the Goldmend halo's place", () => {
-  it("stands on the head at rest, not the frame's moving head", () => {
-    // owner, 15 Dec: on their screen the ring sat a head lower, at eye
-    // level, down to the floor. Its place comes from the head at rest.
-    expect(drawn({ headY: 150, headRestY: 120 })).toBe(
-      drawn({ headY: 120, headRestY: 120 }),
+  it("centres on the middle of the head at rest, not the moving head", () => {
+    // owner, 15 Dec: "hạ hào quang sau lưng xuống tầm giữa đầu". The
+    // frame's bobbing head top (headY) doesn't move it.
+    const at = { ...ctx(recorder().g, recorder().g, FACING.front), y: 300 };
+    expect(haloCentre({ ...at, headY: 120, headMidY: 180 }).y).toBe(180);
+    expect(drawn({ headY: 150, headMidY: 180 })).toBe(
+      drawn({ headY: 120, headMidY: 180 }),
     );
+    expect(drawn({ headMidY: 160 })).not.toBe(drawn({ headMidY: 180 }));
   });
 
-  it("rests on its floor, its lowest fleuron 6 units past the feet", () => {
-    // The owner's pick (15 Dec, option C): 8 lower than before. With the
-    // head low, the floor sets the place: its lowest point (the ring's
-    // radius and the fleurons, 16, at 80%) HALO_FLOOR_GAP from the feet.
-    expect(HALO_FLOOR_GAP).toBe(-6);
+  it("never lets its lowest tip pass the drawn ground", () => {
+    // Its lowest point is the ring's radius and the fleurons, 16, at 80%;
+    // the ground is where the champion's shadow lies (fx-ground.ts).
     const at = { ...ctx(recorder().g, recorder().g, FACING.front), y: 300 };
     const sc = at.sc * HALO_SCALE;
-    const { y } = haloCentre({ ...at, headY: 290, headRestY: 290 });
-    expect(y + 40 * sc + 16 * sc).toBeCloseTo(300 + 6 * at.sc);
-  });
-
-  it("never reaches the floor, however low the head", () => {
-    // Head tops near the feet are lifted to the same place: the clamp.
-    expect(drawn({ headY: 250, headRestY: 250 })).toBe(
-      drawn({ headY: 280, headRestY: 280 }),
-    );
-    // Higher up, the head sets the place.
-    expect(drawn({ headY: 120, headRestY: 120 })).not.toBe(
-      drawn({ headY: 160, headRestY: 160 }),
-    );
+    const low = haloCentre({ ...at, headMidY: 299 }).y;
+    expect(low + 40 * sc + 16 * sc).toBeCloseTo(fxGroundY(at));
+    expect(drawn({ headMidY: 290 })).toBe(drawn({ headMidY: 299 }));
   });
 });

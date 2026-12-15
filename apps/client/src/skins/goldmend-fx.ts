@@ -153,37 +153,29 @@ export const HALO_SCALE = 0.8;
  * fighter in every view, so it never tints a face.
  */
 /**
- * The halo's centre: behind the head at rest (headRestY, not the frame's
- * moving head: owner, 15 Dec, it sat a head lower on their screen), and
- * never so low that its lowest point (the fleurons' tips, 16 out) reaches
- * the floor (it seemed to pass through the ground).
- */
-/**
- * How far above the feet the halo's lowest fleuron may come, in rig units:
- * below them, 6 (the owner's pick, 15 Dec: "thử dời vòng hào quang sau lưng
- * ... xuống dưới tí xíu", option C of docs/goldmend/halo-options/
- * halo-lower-options.webp). The halo already rested on this floor for every
- * champion; 2 above the feet before, it now sits 8 lower. From the front its
- * lowest part is behind the body; from behind it stays over the legs.
- */
-export const HALO_FLOOR_GAP = -6;
-
-/**
  * Segments in each of the back halo's rings, rebuilt every frame: 96, twice
  * the 48 that showed facets on the ellipse's ends and no more (lead, 15 Dec:
  * the ring's cost is what lags), smooth at 3x zoom.
  */
 export const RING_SEGMENTS = 96;
 
+/** How far the fleurons' tips reach past the halo's band, in halo units. */
+const TIP_REACH = 16;
+
+/**
+ * The halo's centre: the middle of the head at rest (owner, 15 Dec: "hạ hào
+ * quang sau lưng xuống tầm giữa đầu", the head-middle sheet in
+ * docs/goldmend/halo-options/), so it stands still as the fighter bobs and
+ * turns. It never sinks so low that its lowest tip passes the champion's
+ * drawn ground (fx-ground.ts, where its shadow lies); at full size no
+ * champion's halo comes down that far.
+ */
 export function haloCentre(ctx: FxContext, scale = 1) {
   const sc = ctx.sc * HALO_SCALE;
-  const r = 40 * sc * scale;
+  const reach = (40 * scale + TIP_REACH) * sc;
   return {
     x: ctx.headX - Math.cos(ctx.angle) * 26 * ctx.sc,
-    y: Math.min(
-      (ctx.headRestY ?? ctx.headY) + 18 * ctx.sc,
-      ctx.y - (r + 16 * sc) - HALO_FLOOR_GAP * ctx.sc,
-    ),
+    y: Math.min(ctx.headMidY ?? ctx.headY, fxGroundY(ctx) - reach),
   };
 }
 

@@ -52,6 +52,7 @@ import { HOVERING, paletteFor, type SkinLook } from "../creature-design";
 import { rigGroundDrop } from "../ground";
 import { hexToNumber, wornArt } from "../skins/skin-art";
 import { drawColorsFx } from "../skins/colors-fx";
+import { headMiddle } from "../skins/head-fit";
 import {
   drawAnyParticle,
   stepParticle,
@@ -293,11 +294,12 @@ export class FighterRig {
   }
   /** The layer of a part in a facing, from the set the rig was given. */
   /**
-   * The head top's screen height at rest: the head on its anchor, without
-   * the frame's bob, tilt, squash or offsets, from the champion's own art.
+   * The screen height of a point on the head (art height `art`) at rest: the
+   * head on its anchor, without the frame's bob, tilt, squash or offsets,
+   * from the champion's own art.
    */
-  private headRestY(dir: Facing, y: number) {
-    let [ax, ay] = [100, 55];
+  private headPointAtRest(dir: Facing, y: number, art: number) {
+    let [ax, ay] = [100, art];
     if (dir !== "down")
       [ax, ay] = profileEmissionPoint(this.character, dir, "head", ax, ay);
     const asset = this.layer(dir, "head")!;
@@ -1666,7 +1668,7 @@ export class FighterRig {
           y,
           headX: top.x,
           headY: top.y,
-          headRestY: this.headRestY(dir, y),
+          headMidY: this.headPointAtRest(dir, y, headMiddle(this.character)),
           sc,
           now,
           dt,

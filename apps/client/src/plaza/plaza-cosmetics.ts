@@ -34,6 +34,7 @@ import {
 } from "../skins/collection-fx";
 import { drawColorsFx, isColors } from "../skins/colors-fx";
 import { canvasGraphics } from "../skins/fx-canvas";
+import { headMiddle } from "../skins/head-fit";
 import {
   FX_GRAVITY,
   drawAnyParticle,
@@ -86,8 +87,11 @@ export const PLAZA_AURA_FLAT = BATTLE_GROUND_FLAT;
  * shadow and aura sit (Plaza px), and how much wider they are than the
  * standard footprint. The Plaza's own shadow uses it too (plaza-scene.ts).
  */
+/** The champion a wearer's id names, if it names one. */
+const knownCharacter = (id?: string | null) =>
+  id && id in CHARACTERS ? (id as CharacterId) : undefined;
 export const plazaGround = (id?: string | null) => {
-  const known = id && id in CHARACTERS ? (id as CharacterId) : undefined;
+  const known = knownCharacter(id);
   return {
     drop: known ? groundDrop(known) * PLAZA_PX_PER_ART : 0,
     wide: known ? footprintScale(known) : 1,
@@ -361,6 +365,12 @@ function artPoint(b: Wearer, ax: number, ay: number) {
     y: feet - PLAZA_SPRITE_PX * PLAZA_SPRITE_TOP + ay * ky,
   };
 }
+/** The middle of the wearer's head at rest (head-fit.ts headMiddle): the
+ *  step's bob taken back out, which artPoint adds. */
+function headMidY(b: Wearer) {
+  const id = knownCharacter(b.character);
+  return id && artPoint(b, 100, headMiddle(id)).y + (b.bob ?? 0);
+}
 /** Runs a skin's effects, entrance and victory for this frame: draws the
  *  back layer, keeps the front layer's calls for skinFxFront. */
 function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
@@ -418,6 +428,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         y,
         headX: head.x,
         headY: head.y,
+        headMidY: headMidY(b),
         sc,
         now: o.now,
         dt,
