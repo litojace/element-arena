@@ -88,6 +88,15 @@ for (const lang of ["en", "es", "vi"] as Locale[])
         await settle(page);
         // Contents before buying: coins, frame, aura and title.
         await expect(card.locator(".founder-item")).toHaveCount(4);
+        // The title reads whole in the card, never cut to "…".
+        const cut = await card
+          .locator(".founder-item .title-tag")
+          .evaluate((e) =>
+            Array.from(e.querySelectorAll("span")).some(
+              (x) => x.scrollWidth > x.clientWidth + 1,
+            ),
+          );
+        expect(cut).toBe(false);
         const buy = card.locator("[data-founder-buy]");
         await expect(buy).toContainText("$9.99");
         await expect(buy).toHaveClass(/is-primary/);
@@ -132,6 +141,35 @@ for (const lang of ["en", "es", "vi"] as Locale[])
         await buy.scrollIntoViewIfNeeded();
         await settle(page);
         await snap(page, info, `founder-${lang}-buttons-${label(size)}`);
+        // Each piece the game can draw opens the item preview (owner, 15
+        // Dec): the title always, under your name in its lettering; the
+        // frame and aura once the Founder art is registered under their ids.
+        for (const piece of ["title", "frame", "aura"]) {
+          const open = card.locator(`[data-founder-preview="${piece}"]`);
+          if (piece === "title") await expect(open).toHaveCount(1);
+          if (!(await open.count())) continue;
+          await open.click();
+          const preview = page.locator("[data-item-preview] .item-preview");
+          await expect(preview).toBeVisible();
+          if (piece === "title")
+            await expect(
+              preview.locator(".ip-title-art .title-tag"),
+            ).toBeVisible();
+          await settle(page);
+          expect(
+            await layoutProblems(page, {
+              inset: size.island ? ISLAND : undefined,
+              phone: size.phone,
+            }),
+          ).toEqual([]);
+          await snap(
+            page,
+            info,
+            `founder-${lang}-preview-${piece}-${label(size)}`,
+          );
+          await page.keyboard.press("Escape");
+          await expect(page.locator("[data-item-preview]")).toHaveCount(0);
+        }
         // Buy: the store's sheet, the server, then the store finishes it.
         await buy.click();
         await expect(card.locator(".founder-owned")).toBeVisible();

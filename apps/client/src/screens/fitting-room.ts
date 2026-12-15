@@ -71,13 +71,16 @@ import { createPetStageRig } from "./pet-stage-rig";
 import { reducedMotion } from "../reduced-motion";
 import { t as tr, translated } from "../i18n";
 import { bundleName, petSkinName } from "../cosmetic-names";
+import { founderPreview, type FounderPiece } from "../iap/founder-preview";
 import {
   buyFounder,
+  founderState,
   loadFounder,
   onFounderChange,
   restoreFounder,
   type FounderDeps,
 } from "../iap/founder-purchase";
+import { openItemPreview } from "../item-preview";
 import "./fitting-room.css";
 
 /**
@@ -1219,6 +1222,14 @@ export function openFittingRoom(
       return void buyFounder(hooks.founder);
     else if (d.founderRestore !== undefined && hooks.founder)
       return void restoreFounder(hooks.founder);
+    else if (d.founderPreview)
+      return void openItemPreview(
+        founderPreview(
+          d.founderPreview as FounderPiece,
+          view.champion,
+          !!founderState().status?.owned,
+        ),
+      );
     else return;
     render(scroll);
   };

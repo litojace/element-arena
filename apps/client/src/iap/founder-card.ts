@@ -17,37 +17,68 @@ import { t } from "../i18n";
 import { menuIcon, type IconName } from "../menu-icons";
 import { coins } from "../shop-ui";
 import { button, esc } from "../ui/components";
+import { titleColorOf } from "../title-colors";
+import { titleTag } from "../title-tag";
 import { founderOnSale, founderState } from "./founder-purchase";
+import { founderPieceDrawn, type FounderPiece } from "./founder-preview";
 
 /** One line of what the pack holds: its picture (or icon) and its name. */
-const content = (picture: string, icon: IconName, name: string, cls = "") =>
-  `<li class="founder-item${cls}"><span class="founder-pic" aria-hidden="true">${picture || menuIcon(icon)}</span><span class="founder-name">${name}</span></li>`;
+const line = (inner: string, cls = "") =>
+  `<li class="founder-item${cls}">${inner}</li>`;
+const face = (picture: string, icon: IconName, name: string) =>
+  `<span class="founder-pic" aria-hidden="true">${picture || menuIcon(icon)}</span><span class="founder-name">${name}</span>`;
+/**
+ * A piece the game can draw opens its preview (founder-preview.ts) when
+ * tapped; one whose art isn't in yet is only listed.
+ */
+const piece = (which: FounderPiece, inner: string) =>
+  founderPieceDrawn(which)
+    ? line(
+        `<button type="button" class="founder-preview" data-founder-preview="${which}">${inner}</button>`,
+        " is-preview",
+      )
+    : line(inner);
 
 export function founderCard(champion: CharacterId) {
   const s = founderState();
   if (!founderOnSale(s) || !s.status) return "";
   const { owned, canBuy } = s.status;
   const inside = `<ul class="founder-items" aria-label="${esc(t("shop.founder.inside"))}">${[
-    content(
-      menuIcon("coin"),
-      "coin",
-      `<b class="founder-coins">${esc(t("shop.founder.coins", { coins: coins(FOUNDER_PACK.coins) }))}</b>`,
+    line(
+      face(
+        menuIcon("coin"),
+        "coin",
+        `<b class="founder-coins">${esc(t("shop.founder.coins", { coins: coins(FOUNDER_PACK.coins) }))}</b>`,
+      ),
       " is-coins",
     ),
-    content(
-      cosmeticPicture(FOUNDER_PACK.frameId, champion, "founder-frame"),
-      "star",
-      esc(t("shop.founder.frame")),
+    piece(
+      "frame",
+      face(
+        cosmeticPicture(FOUNDER_PACK.frameId, champion, "founder-frame"),
+        "star",
+        esc(t("shop.founder.frame")),
+      ),
     ),
-    content(
-      cosmeticPicture(FOUNDER_PACK.auraId, champion, "founder-aura"),
-      "sparkle",
-      esc(t("shop.founder.aura")),
+    piece(
+      "aura",
+      face(
+        cosmeticPicture(FOUNDER_PACK.auraId, champion, "founder-aura"),
+        "sparkle",
+        esc(t("shop.founder.aura")),
+      ),
     ),
-    content(
-      "",
-      "user",
-      esc(t("shop.founder.titleLine", { title: t("shop.title.founder") })),
+    // The title in its tier's lettering, as it is worn.
+    piece(
+      "title",
+      face(
+        "",
+        "user",
+        titleTag(FOUNDER_PACK.title, titleColorOf(FOUNDER_PACK.title), {
+          still: true,
+          wrap: true,
+        }),
+      ),
     ),
   ].join("")}</ul>`;
   const busy = !!s.busy;
