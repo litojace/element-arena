@@ -271,8 +271,8 @@ export function spotlight(f: Format) {
         mood: "happy",
         pose: dir === "up" ? { armL: 120, armR: -120 } : undefined,
         edge: "rim",
-        light: mix(hero, 45, INK),
-        filter: "brightness(.62) saturate(.85)",
+        light: mix(hero, 70, INK),
+        filter: "brightness(.86) saturate(.95)",
         shadow: false,
         z: 12,
       }),
@@ -308,7 +308,7 @@ export function spotlight(f: Format) {
   });
   // Two pets have the best places, in the middle, and are too small to
   // block anyone's view.
-  const DIM = "brightness(.62) saturate(.85)";
+  const DIM = "brightness(.86) saturate(.95)";
   const front = at(fr, 0, -0.72);
   parts.push(
     pet("pet-shellkin-gentleman", {

@@ -168,22 +168,29 @@ export function buddies(f: Format) {
   );
   // The picnic, and the bandit making off with an orange.
   const cloth = at(fr, -0.92, -0.44);
-  const bandit = at(fr, -1.5, -0.56);
+  const bandit = at(fr, -1.5, -0.66);
   if (fits(-1.5, 0.2)) {
     extras.push(picnic(cloth.x, cloth.y, S * 0.7));
-    shadows.push(groundShadow(bandit.x, bandit.y, S * 0.36, 0.22));
+    shadows.push(groundShadow(bandit.x, bandit.y, S * 0.54, 0.22));
     parts.push(
       pet("pet-quillpup-bandit", {
         ...bandit,
-        h: S * 0.34,
+        h: S * 0.52,
         view: "side",
         rot: -8,
         z: 9,
       }),
     );
     extras.push(
-      orange(bandit.x - S * 0.15, bandit.y - S * 0.13, S * 0.045) +
-        whoosh(bandit.x + S * 0.2, bandit.y - S * 0.12, S * 0.2, 3, 1, "#fff"),
+      orange(bandit.x - S * 0.23, bandit.y - S * 0.2, S * 0.07) +
+        whoosh(
+          bandit.x + S * 0.28,
+          bandit.y - S * 0.18,
+          S * 0.24,
+          3,
+          1,
+          "#fff",
+        ),
     );
   }
   // A Quillpup in flying goggles, and its kite.
