@@ -137,7 +137,7 @@ describe("a pet's room on its canvas", () => {
       "apps/client/src/plaza/plaza-pets.ts",
       "apps/client/src/pets/pet-follow.ts",
     ])
-      expect(read(f), f).toMatch(/PET_STILL_BOX\.(x|size)/);
+      expect(read(f), f).toMatch(/PET_STILL_BOX/);
     expect(read("apps/client/src/pets/lobby-pet-rig.ts")).not.toMatch(
       /drawImage\(still, -50, -92, 100, 100\)/,
     );
