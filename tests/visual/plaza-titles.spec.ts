@@ -359,6 +359,7 @@ for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"])
               title,
               res,
               tier: art.tier as string,
+              look: art.look as string | undefined,
               // Clear room round the ink, in world px.
               room:
                 Math.min(
@@ -390,11 +391,17 @@ for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"])
       (r) => r.tier === "legendary" || r.tier === "mythic",
     );
     expect(starred.length).toBeGreaterThan(0);
+    // A supporter's title has a heart at each end (title-tier.ts
+    // titleLook): whole and centred like a star, a heart's shape (a little
+    // wider than tall, from nine tenths of its width to as tall).
     const cut = starred
       .filter(
         (r) =>
           // A pixel of rounding either way at each end.
-          Math.abs(r.star.h - r.star.w) > 1 / r.res + 0.01 ||
+          (r.look
+            ? r.star.h < r.star.w * 0.85 - 1 / r.res ||
+              r.star.h > r.star.w + 1 / r.res + 0.01
+            : Math.abs(r.star.h - r.star.w) > 1 / r.res + 0.01) ||
           Math.abs(r.star.dy - 0.5) > 0.5 / r.res + 0.01,
       )
       .map(

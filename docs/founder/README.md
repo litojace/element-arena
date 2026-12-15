@@ -1,5 +1,23 @@
 # Founder pack rewards: design review (15 Dec 2026)
 
+> **Picked (owner, 15 Dec): A + A + "Founder"**: the Keystone frame, the
+> Keystone aura and the title "Founder" (Thành Viên Sáng Lập, Miembro
+> Fundador, 创始元老, 創設メンバー, 창립 멤버). Built as:
+>
+> - the frame: `scripts/founder-frame-art.mjs` (still, no effect: owner,
+>   15 Dec), named in `collection-frames.css`;
+> - the aura: `apps/client/src/skins/founder-aura-fx.ts`, its extra layers
+>   only when the effects engine is lavish (High, Medium); bolder than the
+>   Solar aura at a phone's 1x, lighter in drawing calls than Solar;
+> - the title: the "supporter" look (`titleLook`, `title-supporter.css`,
+>   the Plaza's `plaza-title-art.ts`): the Founder colour, a drawn heart at
+>   each end, its glint three times then still;
+> - the colour: `--founder` `#8c9bff` with `--founder-deep` `#2b3480`
+>   (`themes/poster/tokens.css`, docs/ui-themes.md).
+>
+> The final sheets of what shipped are in [final/](final/). What follows is
+> the review as the owner saw it, with the three candidates.
+
 The Founder supporter pack ($9.99, once per account: 5,000 coins plus a
 frame, a title and an aura; owner-approved 15 Dec). These sheets show the
 candidates for the owner to pick from **before** they are built into the
@@ -72,5 +90,6 @@ pack's name in the Shop.
 - Plaza and Shop previews of the aura: they use the same renderer as the
   battle, so they follow once it is built; they are shot in the build's PR.
 
-Made by `scripts/founder/` (`sheets.spec.ts`, `compose.py`): sheet-only
-prototypes, removed when the picked designs move into the game.
+The candidates' sheets were drawn by prototypes since removed; the final
+sheets are drawn from the game's own code by `scripts/founder/`
+(`sheets.spec.ts`, `compose.py`).

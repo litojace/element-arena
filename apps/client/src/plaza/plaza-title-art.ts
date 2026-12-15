@@ -292,7 +292,7 @@ function paint(
       g.lineWidth = 2;
       g.strokeStyle = INK;
       if (look) {
-        heart(g, sx, sy + 0.4, 4.2);
+        heart(g, sx, sy - 0.6, 4.2);
         g.stroke();
         g.fillStyle = color;
       } else {
