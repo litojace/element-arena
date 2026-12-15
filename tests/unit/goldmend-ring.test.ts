@@ -135,7 +135,7 @@ function recorder() {
 const drawn = (over: Partial<FxContext>) => {
   const a = recorder(),
     b = recorder();
-  // Feet 300 down: a ring (radius 40, fleurons 16) fits above them.
+  // Feet 300 down: the ring (radius 40 and fleurons 16, at 80%) fits above.
   const at = { ...ctx(a.g, b.g, FACING.front), y: 300, ...over };
   drawGoldmendFx(at, "astrabun", 3);
   return [...a.calls, ...b.calls].join("\n");
@@ -152,7 +152,7 @@ describe("the Goldmend halo's place", () => {
 
   it("never reaches the floor, however low the head", () => {
     // Head tops near the feet are lifted to the same place: the clamp.
-    expect(drawn({ headY: 230, headRestY: 230 })).toBe(
+    expect(drawn({ headY: 250, headRestY: 250 })).toBe(
       drawn({ headY: 280, headRestY: 280 }),
     );
     // Higher up, the head sets the place.

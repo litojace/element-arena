@@ -54,6 +54,10 @@ Shop's rows: `20261214170000_goldmend_mythicals.sql`.
   element's light round a deeper shade, warm lights deepened further so they
   never melt into the gold (`goldmend-cloisonne.test.ts`). A back split down
   the middle (Lumoth's, Cindrake's) keeps only the hem.
+- **The Stage III halo behind the back is 80% of its first size** (owner,
+  15 Dec: "t chọn 80%"; options in `goldmend/halo-options/`), stands on the
+  head at rest, never on the frame's moving head, and never reaches the
+  floor (`goldmend-ring.test.ts`).
 - **Nothing covers a halo** (owner, 14 Dec), and a halo is on a layer the
   battle rig draws (`goldmend-art.test.ts`). Pieces on or beside the head
   stay clear of the eyes and under no other part

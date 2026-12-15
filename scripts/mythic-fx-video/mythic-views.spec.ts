@@ -79,14 +79,6 @@ test("mythic rig views", async ({ browser }) => {
       for (const cb of q) cb(t);
     };
   });
-  // HALO=scale:lift tries the Goldmend halo at another fit (proposal).
-  if (process.env.HALO) {
-    const [scale, lift] = process.env.HALO.split(":").map(Number);
-    await page.addInitScript((fit) => ((window as any).__haloFit = fit), {
-      scale,
-      lift,
-    });
-  }
   await page.goto("/");
   mkdirSync(OUT, { recursive: true });
   for (const skin of SKINS) {
@@ -125,11 +117,6 @@ test("mythic rig views", async ({ browser }) => {
             `/@fs${root}/apps/client/src/animation/rig.ts`
           );
           const look = { skin, stage };
-          const halo = (window as any).__haloFit;
-          if (halo)
-            (
-              await import(`/@fs${root}/apps/client/src/skins/goldmend-fx.ts`)
-            ).setHaloFit(halo);
           const assets = rigAssets(champion, look, [
             "down",
             "left",
