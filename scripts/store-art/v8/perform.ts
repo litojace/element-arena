@@ -74,6 +74,8 @@ export function artPoint(
   };
 }
 
+/** Shoulder to paw, in art units. */
+const ARM_LENGTH = 19;
 type Arm = "armL" | "armR";
 type View = "down" | "up";
 type Point = { x: number; y: number };
@@ -88,8 +90,9 @@ function pawAt(
 ) {
   const l = partLayout(id, arm as never, view, look);
   const joint = { x: l.x * 2 + 100, y: l.y * 2 + 130 };
-  // The paw is the end of the arm's box furthest below its shoulder.
-  const rest = { x: l.box[0] + l.box[2] / 2, y: l.box[1] + l.box[3] * 0.8 };
+  // At rest the paw hangs straight under the shoulder (measured on a
+  // render: the arm's box spans both arms, so it can't say where one ends).
+  const rest = { x: joint.x, y: joint.y + ARM_LENGTH };
   const a = (turn * Math.PI) / 180;
   const dx = rest.x - joint.x;
   const dy = rest.y - joint.y;

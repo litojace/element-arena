@@ -34,8 +34,6 @@ const HERO: CharacterId = "cindrake";
 const NIGHT = mix(EL("shadow"), 22, INK);
 /** A side singer's widest part (Tidefin's gills), as a share of its height, from its centre. */
 const ACT_REACH = 0.5;
-/** The turn of Cindrake's arm that puts its paw on the microphone stand. */
-const STAND_ARM_TURN = -8;
 /** How high the lamps hang over the stage floor, in safe heights. */
 const LAMP_HEIGHT = 1.3;
 /** How far back a shadow falls, as a share of its figure: the lamps are a little in front. */
@@ -177,22 +175,6 @@ export function spotlight(f: Format) {
   ) =>
     onStage(id, { ...o, tweak: both(singing(id, sung), held), edge: "rim" }, z);
 
-  // Duskveil, in a top hat, hoping not to be asked up.
-  const lurk = at(fr, -actX - 1.02, 0.2);
-  if (!cutBySides(fr, lurk.x, S * 0.5))
-    onStage(
-      "duskveil",
-      {
-        ...lurk,
-        h: S * 0.5,
-        look: { skin: "duskveil-starlight-idol" },
-        mood: "focus",
-        edge: "rim",
-        light: mix(EL("shadow"), 50, INK),
-        filter: "brightness(.55)",
-      },
-      3,
-    );
   // The speakers, their shadows, and who sits on them: Mystowl in its
   // mortarboard has the one seat with a view; the DJ has the other.
   const stage: string[] = [];
@@ -237,31 +219,43 @@ export function spotlight(f: Format) {
   }
   parts.push(svgLayer(fr, 4, stage.join("")));
 
-  // The three singers (points below are in the art's own units: the mouth
-  // is at about 100, 113). Tidefin leans in, a paw flung out, its other paw
-  // holding a microphone up beside its mouth; Voltkit throws its head back
-  // and does the same; Cindrake belts at the stand, a paw on it.
-  const tideGrip = reach("tidefin", "armR", "down", { x: 116, y: 126 });
+  // The three singers, both paws at work (points below are in the art's own
+  // units: the mouth is at about 100, 113). Each arm is drawn over the head,
+  // so a raised paw shows.
+  // Tidefin leans in: a microphone up beside its mouth, its other paw waving.
+  const tideMic = reach("tidefin", "armR", "down", { x: 112, y: 122 });
+  const tideWave = reach("tidefin", "armL", "down", { x: 52, y: 110 });
   singer(
     "tidefin",
     {
       ...left,
       h: actH,
       mood: "normal",
-      pose: { armL: 110, armR: tideGrip.turn, head: 7, legL: 10, legR: -10 },
+      pose: {
+        armL: tideWave.turn,
+        armR: tideMic.turn,
+        head: 7,
+        legL: 10,
+        legR: -10,
+      },
       rot: 6,
       light: el("tidefin"),
     },
     "aah",
-    inPaw("armR", handMic(tideGrip.paw.x, tideGrip.paw.y + 2, 105, 120, 24)),
+    both(
+      inPaw("armL", ""),
+      inPaw("armR", handMic(tideMic.paw.x, tideMic.paw.y + 2, 104, 119, 22)),
+    ),
     6,
   );
-  const voltGrip = reach("voltkit", "armL", "down", { x: 84, y: 126 });
+  // Voltkit throws its head back: a microphone at its mouth, a fist in the air.
+  const voltMic = reach("voltkit", "armL", "down", { x: 88, y: 122 });
+  const voltFist = reach("voltkit", "armR", "down", { x: 148, y: 108 });
   const powerLook: Fig = {
     ...right,
     h: actH,
     mood: "happy",
-    pose: { armL: voltGrip.turn, armR: -125, head: 9 },
+    pose: { armL: voltMic.turn, armR: voltFist.turn, head: 9 },
     rot: -5,
     light: el("voltkit"),
   };
@@ -269,14 +263,18 @@ export function spotlight(f: Format) {
     "voltkit",
     powerLook,
     "belt",
-    inPaw("armL", handMic(voltGrip.paw.x, voltGrip.paw.y + 2, 95, 121, 24)),
+    both(
+      inPaw("armR", ""),
+      inPaw("armL", handMic(voltMic.paw.x, voltMic.paw.y + 2, 96, 120, 22)),
+    ),
     6,
   );
-  // The stand runs from the floor through Cindrake's paw to just under its
-  // mouth. Its paw at this turn was measured on a render (the arm's box
-  // gives Cindrake's too far in), so the stand is drawn through that.
-  const heroGrip = { turn: STAND_ARM_TURN, paw: { x: 74, y: 147 } };
-  const micTip = { x: 93, y: 124 };
+  // Cindrake, the rock singer: the stand tipped over towards it, one paw
+  // gripping it, the other punching the air. The stand runs from the floor
+  // through that paw to just under its mouth.
+  const heroGrip = reach(HERO, "armL", "down", { x: 76, y: 146 });
+  const heroFist = reach(HERO, "armR", "down", { x: 150, y: 110 });
+  const micTip = { x: 94, y: 124 };
   const slope = (heroGrip.paw.x - micTip.x) / (heroGrip.paw.y - micTip.y);
   const standFoot = { x: micTip.x + slope * (178 - micTip.y), y: 178 };
   const standLength = Math.hypot(
@@ -290,18 +288,21 @@ export function spotlight(f: Format) {
       y: base,
       h: S * 0.97,
       mood: "happy",
-      pose: { armL: heroGrip.turn, armR: -130, head: -9 },
+      pose: { armL: heroGrip.turn, armR: heroFist.turn, head: -9 },
       light: mix(GOLD, 50, hero),
     },
     "belt",
-    inPaw(
-      "armL",
-      micStand(
-        standFoot.x,
-        standFoot.y,
-        standLength / 1.2,
-        (Math.atan2(micTip.x - standFoot.x, standFoot.y - micTip.y) * 180) /
-          Math.PI,
+    both(
+      inPaw("armR", ""),
+      inPaw(
+        "armL",
+        micStand(
+          standFoot.x,
+          standFoot.y,
+          standLength / 1.2,
+          (Math.atan2(micTip.x - standFoot.x, standFoot.y - micTip.y) * 180) /
+            Math.PI,
+        ),
       ),
     ),
     8,
@@ -350,7 +351,7 @@ export function spotlight(f: Format) {
     ),
   );
   // The show-stealer: a rockstar Quillpup at the front of the hero's beam.
-  const thief = at(fr, 0.42, -0.04);
+  const thief = at(fr, 0.44, 0.03);
   const thiefH = S * 0.4;
   parts.push(
     castShadows(
@@ -376,19 +377,6 @@ export function spotlight(f: Format) {
       z: 6,
     }),
   );
-  // Firefly Sproutlings over the pit (in the air too): this concert's lighters.
-  [-1.18, 1.18, -2.3, 2.3].forEach((x, i) => {
-    const p = at(fr, x, -0.16);
-    if (cutBySides(fr, p.x, S * 0.3)) return;
-    parts.push(
-      pet("pet-sproutling-firefly", {
-        ...p,
-        h: S * 0.22,
-        flip: i % 2 === 1,
-        z: 17,
-      }),
-    );
-  });
   parts.push(crowd(fr, hero));
   return parts.join("");
 }
