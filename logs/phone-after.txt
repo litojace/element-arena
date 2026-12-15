@@ -1,0 +1,8 @@
+DENPAINT {"den":"club","rafFps":14.6,"paintsPerSec":0,"paintMsPerSec":0,"rasterTasksPerSec":1,"rasterMsPerSec":0,"commitsPerSec":14,"drawsPerSec":121,"moving":23,"mainBusyMsPerSec":969}
+DENPAINT {"den":"locker","rafFps":19.4,"paintsPerSec":0,"paintMsPerSec":0,"rasterTasksPerSec":1,"rasterMsPerSec":0,"commitsPerSec":20,"drawsPerSec":124,"moving":4,"mainBusyMsPerSec":1000}
+DENPAINT {"den":"tree","rafFps":17.7,"paintsPerSec":2,"paintMsPerSec":1,"rasterTasksPerSec":1,"rasterMsPerSec":0,"commitsPerSec":18,"drawsPerSec":124,"moving":33,"mainBusyMsPerSec":1004}
+DENPAINT {"den":"dojo","rafFps":13.5,"paintsPerSec":2,"paintMsPerSec":0,"rasterTasksPerSec":1,"rasterMsPerSec":0,"commitsPerSec":13,"drawsPerSec":122,"moving":43,"mainBusyMsPerSec":998}
+DENPAINT {"den":"beach","rafFps":15.1,"paintsPerSec":1,"paintMsPerSec":0,"rasterTasksPerSec":1,"rasterMsPerSec":0,"commitsPerSec":16,"drawsPerSec":127,"moving":26,"mainBusyMsPerSec":1022}
+DENPAINT {"den":"cabin","rafFps":14.2,"paintsPerSec":0,"paintMsPerSec":0,"rasterTasksPerSec":0,"rasterMsPerSec":0,"commitsPerSec":14,"drawsPerSec":122,"moving":29,"mainBusyMsPerSec":1001}
+DENPAINT {"den":"roof","rafFps":12.5,"paintsPerSec":1,"paintMsPerSec":1,"rasterTasksPerSec":1,"rasterMsPerSec":0,"commitsPerSec":13,"drawsPerSec":124,"moving":105,"mainBusyMsPerSec":995}
+DENPAINT {"den":"space","rafFps":16.1,"paintsPerSec":1,"paintMsPerSec":0,"rasterTasksPerSec":1,"rasterMsPerSec":0,"commitsPerSec":16,"drawsPerSec":124,"moving":29,"mainBusyMsPerSec":1002}
