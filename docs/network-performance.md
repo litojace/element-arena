@@ -1932,7 +1932,7 @@ moved into the halo, at 844×390 (1× and 3×) and 1280×720:
   than 24.
 - Against five copies exactly 6 stage pixels apart, as it was: the reach
   moved by 0.4 of a stage pixel at 844×390 and by none at 1280×720, so a
-  line of the shape's edge differs: at most 15 pixels of a frame by more
+  line of the shape's edge differs: at most 25 pixels of a frame by more
   than 96 (at 3×; none at 1×) and 803 by more than 24, where the cut-out
   erases up to 27,200.
 - On the page, over the Lobby's wall, that line hardly shows: in one held

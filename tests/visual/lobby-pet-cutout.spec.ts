@@ -32,6 +32,8 @@ const SHOTS = process.env.CUTOUT_SHOTS;
 const BEHIND = 2 + RIG_TIER.under / 2;
 /** The cut-out's reach past the pet's edge (game canvas px). */
 const GROW = 6;
+/** Frames compared in each move. */
+const FRAMES = 3;
 const PET = "sproutling";
 
 /** The account's fighter wears `skin` at Stage III (null: its own look). */
@@ -101,7 +103,7 @@ interface Frame {
 }
 
 /**
- * Through the moves, one frame each `every` ms: the stage's layers behind
+ * Through the moves, FRAMES frames of each: the stage's layers behind
  * the fighter with its own cut-out, against the same frame erased by five
  * copies of the pet's canvas. `nudge` moves the pet's canvas first (CSS px),
  * into the halo.
@@ -113,7 +115,7 @@ const compare = (
   shots: boolean,
 ) =>
   page.evaluate(
-    async ({ moves, nudge, behind, GROW, shots }) => {
+    async ({ moves, nudge, behind, GROW, shots, per }) => {
       const host = [
         ...document.querySelectorAll<HTMLElement>("#lobby-fighter *"),
       ].find((e) => (e as any).__rig) as any;
@@ -265,19 +267,19 @@ const compare = (
       for (const [move, ms] of moves) {
         if (move !== "idle") preview.play(move, ms);
         const t0 = performance.now();
-        let taken = 0;
-        while (performance.now() - t0 < ms) {
-          await next();
-          // Three frames a move, spread over it.
-          if (performance.now() - t0 >= (taken * ms) / 3) {
-            frames.push(sample(move));
-            taken++;
-          }
+        // FRAMES frames a move, whatever the machine's speed: each no
+        // sooner than its share of the move, so a quick machine spreads
+        // them over it, and a slow one (a frame here draws the stage twice
+        // and reads it back) still takes them all.
+        for (let taken = 0; taken < per; taken++) {
+          do await next();
+          while (performance.now() - t0 < (taken * ms) / per);
+          frames.push(sample(move));
         }
       }
       return frames;
     },
-    { moves, nudge, behind: BEHIND, GROW, shots },
+    { moves, nudge, behind: BEHIND, GROW, shots, per: FRAMES },
   ) as Promise<Frame[]>;
 
 /** The frames' worst numbers, for the run's log. */
@@ -341,9 +343,9 @@ const EDGE_PIXELS = 120,
  * And from five copies exactly GROW apart, as the cut-out was: its reach
  * moved by under a pixel of the pet's canvas (0.4 of a game pixel at
  * 844x390, none at 1280x720), so a line of the shape's edge differs.
- * Measured over the same runs: far off at most 15 pixels of a frame at 3x
- * (the largest difference 122) and none at 1x; a little off at most 803,
- * where the cut-out erased up to 27,200.
+ * Measured over the same runs, and with the page slowed six times: far off
+ * at most 25 pixels of a frame at 3x (the largest difference 122) and none
+ * at 1x; a little off at most 803, where the cut-out erased up to 27,200.
  */
 const WAS = { far: 60, farShare: 0.004, near: 1500, nearShare: 0.1 };
 
@@ -367,7 +369,7 @@ for (const size of SIZES)
         await open(page, "voltkit", "voltkit-goldmend");
         const frames = await compare(page, MOVES, nudge, !!SHOTS);
         save(`goldmend-${size.name}-${nudge[0] ? "nudged" : "home"}`, frames);
-        expect(frames.length).toBeGreaterThanOrEqual(MOVES.length * 2);
+        expect(frames.length).toBe(MOVES.length * FRAMES);
         for (const f of frames) {
           const at = `${f.move}: ${JSON.stringify({ ...f, png: undefined })}`;
           expect(f.laid, `the cut-out is laid (${at})`).toBe(true);
@@ -397,7 +399,7 @@ for (const size of SIZES)
       await open(page, "voltkit", null);
       const frames = await compare(page, [["idle", 900]], [0, 0], !!SHOTS);
       save(`plain-${size.name}`, frames);
-      expect(frames.length).toBeGreaterThanOrEqual(2);
+      expect(frames.length).toBe(FRAMES);
       for (const f of frames) {
         const at = JSON.stringify({ ...f, png: undefined });
         expect(f.laid, `nothing is laid (${at})`).toBe(false);
