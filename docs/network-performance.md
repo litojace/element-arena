@@ -1975,29 +1975,30 @@ does no work for it: the cut-out, its place reading and its calls are gone
 from `shop-preview.ts` and `lobby-screen.ts`. A friend's pet by their seat
 sorts against that friend's canvas the same way.
 
-**Measured** (main at 000e5fd with the five draws, against this change;
-Voltkit with a Mythical pet, 844×390, the den hidden; two checkouts, so two
-pages, measured in turn three times, the middle value of each; headless
-Chromium, not a phone):
+**Measured** (main with the five draws, against the same with this change:
+both with the rig's parts painted once, section 28, and the Goldmend halo
+at the Void seal's place; Voltkit with a Mythical pet, 844×390, the den
+hidden; two checkouts, so two pages, measured in turn three times, the
+middle value of each; headless Chromium, not a phone):
 
 | A Lobby frame's raster work     | Main (five erase draws) | This change (no cut-out) |
 | ------------------------------- | ----------------------- | ------------------------ |
-| Goldmend III, software, 1×      | 18.3 ms                 | **17.3 ms**              |
-| Void Knight III, software, 1×   | 17.1 ms                 | **13.4 ms**              |
-| Its own look, software, 1×      | 10.5 ms                 | **8.1 ms**               |
-| Goldmend III, software, 3×      | 36.9 ms                 | **29.1 ms**              |
-| Void Knight III, software, 3×   | 33.9 ms                 | **26.4 ms**              |
-| Its own look, software, 3×      | 18.8 ms                 | **13.2 ms**              |
-| Goldmend III, GPU path\*, 1×    | 579                     | 586                      |
-| Void Knight III, GPU path\*, 1× | 376                     | 402                      |
-| Its own look, GPU path\*, 1×    | 164                     | 131                      |
+| Goldmend III, software, 1×      | 10.0 ms                 | **7.3 ms**               |
+| Void Knight III, software, 1×   | 9.2 ms                  | **7.2 ms**               |
+| Its own look, software, 1×      | 8.3 ms                  | **5.8 ms**               |
+| Goldmend III, software, 3×      | 18.9 ms                 | **12.8 ms**              |
+| Void Knight III, software, 3×   | 18.4 ms                 | **12.2 ms**              |
+| Its own look, software, 3×      | 17.4 ms                 | **10.0 ms**              |
+| Goldmend III, GPU path\*, 1×    | 225                     | **215**                  |
+| Void Knight III, GPU path\*, 1× | 152                     | **114**                  |
+| Its own look, GPU path\*, 1×    | 53                      | **36**                   |
 
 Software: the page's own CPU time a frame. \*The GPU process's CPU a frame
-on a software Vulkan device: ratios only. Its three runs spread too wide
-to tell the two apart for the Mythics (Goldmend III: 560 to 705 on main,
-557 to 611 with this change; Void Knight III: 371 to 383 and 363 to 406).
-On main the rig's parts were still drawn as SVG images when this was
-measured, and they are most of every number here.
+on a software Vulkan device: ratios only. Before the rig's parts were
+painted once, the same comparison (main at 000e5fd) read 18.3 against
+17.3 ms, 17.1 against 13.4 and 10.5 against 8.1 at 1×, and the GPU path's
+runs spread too wide to tell the Mythics apart: the SVG parts were most of
+every frame then.
 
 Tests: `tests/visual/lobby-pet-layer.spec.ts` holds the page's clock and
 compares a screenshot of the pet's box with the pet's own canvas
