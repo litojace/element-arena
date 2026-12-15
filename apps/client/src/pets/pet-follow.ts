@@ -24,6 +24,7 @@ import {
 } from "../../../../packages/shared/src/pets";
 import { PET_VIEWS, colorNumber, petShadowSpan, type PetView } from "./pet-art";
 import {
+  PET_STILL_BOX,
   PET_TEXTURE as TEXTURE,
   paintPetParts,
   paintPetViews,
@@ -262,7 +263,11 @@ export class PetFollower {
     if (this.image) return;
     this.image = this.scene.add
       .image(0, 0, this.keyOf((this.texView = this.view)))
-      .setOrigin(0.5, 0.92)
+      // Its feet where the art's are, inside the room round it (PET_STILL_BOX).
+      .setOrigin(
+        (50 - PET_STILL_BOX.x) / PET_STILL_BOX.size,
+        (92 - PET_STILL_BOX.y) / PET_STILL_BOX.size,
+      )
       .setVisible(false);
     // Its parts with it, while the battle loads: they used to be made on
     // the first frame the battle had room for them, which on a phone that

@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { box, openLobby, settle, snap } from "./helpers";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 import { shopServer } from "./shop-server";
+import { PET_FX_FRAME } from "../../apps/client/src/pets/pet-frame";
 
 // The Shop's Pets tab (docs/pets.md, screens/pets-view.ts): the three pets,
 // the picked pet's power plans (a pet you have is renewed in My Pets:
@@ -305,7 +306,7 @@ test("the stage's pet fidgets once at a time, never for ever", async ({
  * what it draws (to tell it moves).
  */
 const stageRig = (page: Page) =>
-  page.evaluate(() => {
+  page.evaluate((frame) => {
     const c = document.querySelector<HTMLCanvasElement>(
       ".pet-stage-show .pet-stage-rig",
     );
@@ -320,10 +321,10 @@ const stageRig = (page: Page) =>
         sum = (sum + a * (x + 1) * (y + 7)) % 1e9;
         if (a > 200) low = y;
       }
-    const k = c.width / 100;
-    // (The canvas reaches RIG_HEADROOM, 48 units, over the box.)
-    return { feet: low / k - 48, sum };
-  });
+    // (The canvas reaches past the box by its frame: pets/pet-frame.ts.)
+    const k = c.width / frame.size;
+    return { feet: low / k + frame.y, sum };
+  }, PET_FX_FRAME);
 
 // Owner, 5 Dec: "trong shop pet cứng đờ, tay chân body mắt mũi bộ phận cơ
 // thể ko cử động được sinh động như ở ngoài plaza". The stage's pet moves

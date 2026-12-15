@@ -29,7 +29,7 @@ import {
   type PetPart,
   type PetParts,
 } from "../pets/pet-paint";
-import { petShadowSpan } from "../pets/pet-art";
+import { petShadowSpan, petStandX } from "../pets/pet-art";
 import { mythicSprites, type MythicSprite } from "../pets/mythic-fx";
 import { drawWithMythic } from "../pets/mythic-fx-canvas";
 import {
@@ -48,16 +48,12 @@ import {
   type PetTrick,
 } from "../pets/pet-rig";
 import { PET_FOLLOW_SCALE, PetGait, trickLift } from "../pets/pet-gait";
+import { PET_FX_FRAME, petFrameVars } from "../pets/pet-frame";
 
 /** On the stage's svg once the canvas draws its pet. */
 export const RIGGED_CLASS = "is-rigged";
 /** The canvas's class. */
 export const RIG_CANVAS_CLASS = "pet-stage-rig";
-/**
- * Room over the pet's box for a hop or a flight (art units; the canvas
- * reaches this far above the svg: themes/poster/pets.css).
- */
-export const RIG_HEADROOM = 48;
 /** Art units per Plaza px (a pet's box there is 52 px): the same hop and flight. */
 const UNITS_PER_PX = 100 / (52 * PET_FOLLOW_SCALE);
 /** What visual tests can have it do on the stage. */
@@ -214,14 +210,16 @@ export function createPetStageRig(env: StageEnv) {
   ) {
     const rig = parts![anim!.view];
     if (!g || !canvas || !rig) return;
-    const k = px / 100;
+    // The canvas reaches past the svg's box on every side (pet-frame.ts):
+    // room for a hop, a flight and every effect, never cut.
+    const k = px / PET_FX_FRAME.size;
     // In art units (100 to the box, the ground at y = 92), as high as it
     // would go in the Plaza.
     const lift = (trickLift(gait, pose.lift) + gait!.lift(t)) * UNITS_PER_PX;
     const q = gait!.squash();
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, px, pxH);
-    g.setTransform(k, 0, 0, k, 0, RIG_HEADROOM * k);
+    g.setTransform(k, 0, 0, k, -PET_FX_FRAME.x * k, -PET_FX_FRAME.y * k);
     // Its shadow on the ground, smaller as it rises (the svg's, moved here).
     const shade = Math.max(0.4, 1 - lift / 30);
     const span = petShadowSpan(skin!, anim!.view);
@@ -230,8 +228,10 @@ export function createPetStageRig(env: StageEnv) {
     const ry = span ? span.ry : 4.5;
     g.fillStyle = `rgba(10,12,28,${0.28 * shade})`;
     g.beginPath();
+    // On the stage's ring: it stands on its own middle (petStandX), so its
+    // shadow is centred under it.
     g.ellipse(
-      50 + (span ? span.cx * anim!.face : 0),
+      50,
       span ? 92 + span.front - ry : 93,
       rx * shade,
       ry * shade,
@@ -243,7 +243,8 @@ export function createPetStageRig(env: StageEnv) {
     g.translate(50, 92 - lift);
     if (pose.tilt) g.rotate(pose.tilt);
     g.scale(anim!.face * pose.sx * q.sx, pose.sy * q.sy);
-    g.translate(-50, -92);
+    // Where it stands, not its box's middle, on the ring (petStandX).
+    g.translate(-50 - petStandX(skin!, anim!.view), -92);
     const m = anim!.matrices(mats);
     // A Mythical's aura and head sprites round its parts (mythic-fx.ts).
     mythicSprites(
@@ -255,6 +256,7 @@ export function createPetStageRig(env: StageEnv) {
         trick,
         trickP: trick ? 1 - trickT / PET_TRICK_SECONDS[trick] : 0,
         entranceT: entering,
+        idle: true,
       },
       sprites,
     );
@@ -323,6 +325,7 @@ export function createPetStageRig(env: StageEnv) {
       last = 0;
       canvas = document.createElement("canvas");
       canvas.className = RIG_CANVAS_CLASS;
+      petFrameVars(canvas);
       canvas.setAttribute("aria-hidden", "true");
       host.append(canvas);
       g = canvas.getContext("2d");
