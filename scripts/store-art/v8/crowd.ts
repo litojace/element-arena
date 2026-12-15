@@ -115,7 +115,9 @@ export function crowd(fr: Frame, spill: string) {
         h,
         dir: "up",
         mood: "happy",
-        pose: { armL: 120, armR: -120, ...(grip ? { [arm]: grip.turn } : {}) },
+        // Only the arm with the stick is raised: a paw swung out with nothing
+        // in it stands off the body from behind.
+        pose: grip ? { [arm]: grip.turn } : undefined,
         look: skin,
         tweak: grip
           ? both(
