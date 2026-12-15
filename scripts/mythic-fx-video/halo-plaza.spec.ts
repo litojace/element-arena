@@ -39,13 +39,45 @@ test("goldmend halo in the Plaza", async ({ browser }) => {
     await page.waitForTimeout(2500);
     await expect.poll(() => view(page), { timeout: 15_000 }).toBe("down");
     await page.screenshot({ path: join(OUT, `${champ}-front.png`) });
-    for (const [key, name, want] of [
-      ["w", "back", "up"],
-      ["d", "side", "left"],
+    // Each walk starts on an open path (walking into the fountain stops
+    // you, and a stopped fighter turns back to the camera).
+    for (const [key, name, want, x, y] of [
+      ["w", "back", "up", 1350, 1560],
+      ["d", "side", "left", 1270, 1330],
     ] as const) {
+      const goTo = () =>
+        page.evaluate(
+          ([x, y]) => (window as any).__plazaPosition(x, y),
+          [x, y],
+        );
+      // A view's art is painted on its first turn (a Goldmend's back took
+      // about 2.5 s): walk once until it is, then start again to shoot.
+      await goTo();
+      await page.waitForTimeout(1200);
+      await page.keyboard.down(key);
+      await expect
+        .poll(
+          () =>
+            page.evaluate(
+              (v) => !!(window as any).__plaza.P.img?.views?.get(v)?.sprite,
+              want,
+            ),
+          { timeout: 20_000 },
+        )
+        .toBe(true);
+      await page.keyboard.up(key);
+      await goTo();
+      await page.waitForTimeout(1200);
       await page.keyboard.down(key);
       await expect.poll(() => view(page), { timeout: 15_000 }).toBe(want);
-      await page.waitForTimeout(300);
+      // Shoot once the view's own art is drawn (its picture or walking rig),
+      // and note what the frame shows.
+      await expect
+        .poll(() => page.evaluate(() => (window as any).__plaza.P.shown), {
+          timeout: 20_000,
+        })
+        .toBe(want);
+      await page.waitForTimeout(1000);
       await page.screenshot({ path: join(OUT, `${champ}-${name}.png`) });
       await page.keyboard.up(key);
       await page.waitForTimeout(800);
