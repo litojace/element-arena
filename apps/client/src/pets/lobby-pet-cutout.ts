@@ -16,27 +16,13 @@ import { addCanvasTexture } from "../canvas-texture";
  * docs/network-performance.md, section 30):
  *  - The pet's shape, grown, is painted on a small canvas of the pet's own
  *    size, and laid on the stage with one ERASE draw.
- *  - Only where the frame has something behind the fighter. The stage says
- *    where that is (`sync`): the draw is cropped to it, and skipped when the
- *    pet is clear of it.
+ *  - Only in a frame that has something behind the fighter (`sync`): a
+ *    fighter with no halo, ring, aura or shadow on the stage erases nothing.
  *
  * Where the pet sits is read from the page only when asked (`measure`: on a
  * resize, a new pet, a new stage; `remeasure`: when the page moves the stage
  * without one), never each frame.
  */
-
-/** A box in the scene's world. */
-export interface WorldBox {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-/**
- * Where a frame drew behind its fighter: anywhere on the stage, inside one
- * box of it, or nowhere.
- */
-export type Behind = "anywhere" | WorldBox | null;
 
 /** How far the cut-out reaches past the pet's edge (game canvas px). */
 const GROW = 6;
@@ -53,15 +39,6 @@ const OFFSETS: [number, number][] = [
   [0, -1],
 ];
 
-/** The part two boxes share, if they share any. */
-export function sharedBox(a: WorldBox, b: WorldBox): WorldBox | null {
-  const x = Math.max(a.x, b.x),
-    y = Math.max(a.y, b.y);
-  const w = Math.min(a.x + a.w, b.x + b.w) - x,
-    h = Math.min(a.y + a.h, b.y + b.h) - y;
-  return w > 0 && h > 0 ? { x, y, w, h } : null;
-}
-
 export class PreviewCutout {
   /** The pet's shape, grown: painted each frame it is laid. */
   private grown?: HTMLCanvasElement;
@@ -70,7 +47,7 @@ export class PreviewCutout {
   private key = "";
   private el: HTMLCanvasElement | null = null;
   /** The pet's box in the game canvas's pixels, from the last `measure`. */
-  private box?: WorldBox;
+  private box?: { x: number; y: number; w: number; h: number };
   /** The page moved the stage or the pet since the last `measure`. */
   private moved = false;
   /** Said once: a canvas that gives no 2D context cuts nothing out. */
@@ -127,10 +104,10 @@ export class PreviewCutout {
 
   /**
    * Each frame, once the camera is set and the frame is drawn: lay the
-   * cut-out over the pet, where the frame has something behind the fighter
-   * (`behind`, in the scene's world).
+   * cut-out over the pet, if the frame drew anything behind the fighter
+   * (`behind`).
    */
-  sync(behind: Behind) {
+  sync(behind: boolean) {
     if (this.moved) {
       this.moved = false;
       this.measure();
@@ -148,27 +125,10 @@ export class PreviewCutout {
     const grow = GROW / cam.zoom;
     const padX = Math.ceil(grow * kx),
       padY = Math.ceil(grow * ky);
-    /** The grown shape's canvas, in the world. */
-    const shape: WorldBox = {
-      x: a.x - padX / kx,
-      y: a.y - padY / ky,
-      w: (el.width + 2 * padX) / kx,
-      h: (el.height + 2 * padY) / ky,
-    };
-    const cut = behind === "anywhere" ? shape : sharedBox(shape, behind);
-    if (!cut) return this.hide();
-    const image = this.paint(el, padX, padY, grow * kx, grow * ky);
-    if (!image) return;
-    // Whole pixels of the shape, outward: past `behind` there is nothing to
-    // erase, so a pixel more changes nothing.
-    const x0 = Math.floor((cut.x - shape.x) * kx),
-      y0 = Math.floor((cut.y - shape.y) * ky),
-      x1 = Math.ceil((cut.x + cut.w - shape.x) * kx),
-      y1 = Math.ceil((cut.y + cut.h - shape.y) * ky);
-    image
-      .setPosition(shape.x, shape.y)
-      .setDisplaySize(shape.w, shape.h)
-      .setCrop(x0, y0, x1 - x0, y1 - y0)
+    // The grown shape's canvas lies over the pet's, its margin round it.
+    this.paint(el, padX, padY, grow * kx, grow * ky)
+      ?.setPosition(a.x - padX / kx, a.y - padY / ky)
+      .setDisplaySize((el.width + 2 * padX) / kx, (el.height + 2 * padY) / ky)
       .setVisible(true);
   }
 

@@ -1,9 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type Phaser from "phaser";
-import {
-  PreviewCutout,
-  sharedBox,
-} from "../../apps/client/src/pets/lobby-pet-cutout";
+import { drewOn } from "../../apps/client/src/animation/layer-drawn";
+import { PreviewCutout } from "../../apps/client/src/pets/lobby-pet-cutout";
 
 /**
  * The Lobby's pet cut out of what a stage draws behind its fighter
@@ -54,7 +52,6 @@ function stage() {
           setBlendMode: set("blend"),
           setPosition: set("position"),
           setDisplaySize: set("size"),
-          setCrop: set("crop"),
           setVisible: (v: boolean) => ((image.visible = v), image),
           destroy: () => ((image.destroyed = true), image),
         });
@@ -116,7 +113,7 @@ afterEach(() => vi.restoreAllMocks());
 describe("the Lobby pet's cut-out", () => {
   it("lays one picture that erases: the pet's frame and four copies a little off it, painted on a small canvas of the pet's own size", () => {
     const { cut, images, made, drawn } = cutout();
-    cut.sync("anywhere");
+    cut.sync(true);
     expect(images).toHaveLength(1);
     expect(images[0]).toMatchObject({
       blend: [ERASE],
@@ -134,16 +131,15 @@ describe("the Lobby pet's cut-out", () => {
       [6, 12],
       [6, 0],
     ]);
-    // Over the pet, its margin round it, the whole of it.
+    // Over the pet, its margin round it.
     expect(images[0].position).toEqual([27, 267]);
     expect(images[0].size).toEqual([56, 56]);
-    expect(images[0].crop).toEqual([0, 0, 112, 112]);
   });
 
   it("paints the pet's latest frame each time it is laid, on the same canvas", () => {
     const { cut, images, made, drawn, cleared } = cutout();
-    cut.sync("anywhere");
-    cut.sync("anywhere");
+    cut.sync(true);
+    cut.sync(true);
     expect(made).toHaveLength(1);
     expect(images).toHaveLength(1);
     expect(cleared()).toBe(2);
@@ -152,40 +148,23 @@ describe("the Lobby pet's cut-out", () => {
 
   it("lays nothing when the frame drew nothing behind the fighter", () => {
     const { cut, images, drawn } = cutout();
-    cut.sync(null);
+    cut.sync(false);
     expect(images).toEqual([]);
     expect(drawn).toEqual([]);
     // And takes away what an earlier frame laid.
-    cut.sync("anywhere");
-    cut.sync(null);
+    cut.sync(true);
+    cut.sync(false);
     expect(images[0].visible).toBe(false);
     expect(drawn).toHaveLength(5);
   });
 
-  it("lays nothing when the pet is clear of what is behind the fighter (its shadow, away from the pet)", () => {
-    const { cut, images, drawn } = cutout();
-    cut.sync({ x: 200, y: 0, w: 10, h: 10 });
-    expect(images).toEqual([]);
-    expect(drawn).toEqual([]);
-  });
-
-  it("erases only where the frame drew behind the fighter: the draw is cropped to it, on whole pixels outward", () => {
-    const { cut, images } = cutout();
-    // A shadow that reaches under the pet's right half: world x from 50,
-    // y 290 to 300. The grown shape spans (27, 267) to (83, 323).
-    cut.sync({ x: 50, y: 290, w: 100, h: 10.2 });
-    expect(images[0].visible).toBe(true);
-    expect(images[0].position).toEqual([27, 267]);
-    expect(images[0].crop).toEqual([46, 46, 66, 21]);
-  });
-
   it("makes its canvas again when the pet's canvas changes size, and lets the old picture go", () => {
     const { cut, images, made, textures } = cutout();
-    cut.sync("anywhere");
+    cut.sync(true);
     cut.set(pet(200));
     expect(images[0].destroyed).toBe(true);
     expect(textures.size).toBe(0);
-    cut.sync("anywhere");
+    cut.sync(true);
     // Four of its pixels to a world unit now: 12 each way.
     expect(made[1]).toMatchObject({ width: 224, height: 224 });
     expect(images).toHaveLength(2);
@@ -201,15 +180,15 @@ describe("the Lobby pet's cut-out", () => {
     const at = { top: 250 };
     const cut = new PreviewCutout(s.scene, 1.95, ERASE, c.make);
     cut.set(pet(100, at));
-    cut.sync("anywhere");
+    cut.sync(true);
     expect(s.images[0].position).toEqual([27, 267]);
     // The page moves the pet 3 px down against the stage: nothing is read...
     at.top = 253;
-    cut.sync("anywhere");
+    cut.sync(true);
     expect(s.images[0].position).toEqual([27, 267]);
     // ...until the stage says so. 3 page px are 6 of the canvas's, 3 units.
     cut.remeasure();
-    cut.sync("anywhere");
+    cut.sync(true);
     expect(s.images[0].position).toEqual([27, 270]);
   });
 
@@ -217,33 +196,29 @@ describe("the Lobby pet's cut-out", () => {
     const { scene, images } = stage();
     const c = canvases();
     const cut = new PreviewCutout(scene, 1.95, ERASE, c.make);
-    cut.sync("anywhere");
+    cut.sync(true);
     cut.set(null);
-    cut.sync("anywhere");
+    cut.sync(true);
     expect(images).toEqual([]);
   });
 
   it("says once what failed when the small canvas gives no 2D context, and cuts nothing out", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const { cut, images } = cutout(false);
-    cut.sync("anywhere");
-    cut.sync("anywhere");
+    cut.sync(true);
+    cut.sync(true);
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn.mock.calls[0][0]).toContain("112x112");
     expect(images[0].visible).toBe(false);
   });
 });
 
-describe("the part two boxes share", () => {
-  it("is their overlap, or nothing when they only touch or lie apart", () => {
-    const a = { x: 0, y: 0, w: 10, h: 10 };
-    expect(sharedBox(a, { x: 5, y: 6, w: 10, h: 10 })).toEqual({
-      x: 5,
-      y: 6,
-      w: 5,
-      h: 4,
-    });
-    expect(sharedBox(a, { x: 10, y: 0, w: 5, h: 5 })).toBeNull();
-    expect(sharedBox(a, { x: 20, y: 20, w: 5, h: 5 })).toBeNull();
+describe("what a frame drew on a layer", () => {
+  const layer = (commands: number[]) =>
+    ({ commandBuffer: commands }) as unknown as Phaser.GameObjects.Graphics;
+
+  it("is nothing on a layer just cleared, and something once anything is on it", () => {
+    expect(drewOn(layer([]))).toBe(false);
+    expect(drewOn(layer([6, 0xffffff, 1]))).toBe(true);
   });
 });
