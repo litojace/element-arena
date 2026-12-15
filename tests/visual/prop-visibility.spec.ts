@@ -12,21 +12,12 @@ import { measurePieces } from "../../scripts/skins/prop-visibility-measure";
  * Voltkit's star lantern in Hồn Việt sat right behind its head in profile,
  * "many champions also have their accessories hidden"; 20 such props showed
  * 0–11% of themselves in profile). They are placed past the head's measured
- * outline by modern-designs.ts `overShoulder`.
+ * outline by modern-designs.ts `overShoulder`; Tidefin, whose gills cover
+ * its shoulders, holds them in its paw (legend-details.ts `poleInHand`).
  */
 const SHOWN = 0.6;
 /** Pictures that show less on purpose, at least this share, and why. */
 const LESS: Record<string, number> = {
-  // Tidefin's gills reach the picture's edges from the front, so nothing
-  // slung behind its shoulders clears them, and in profile they cover half:
-  // these two need their own carry (in the hand), a design call left to the
-  // owner (15 Dec).
-  "tidefin-wa-no-kokoro down": 0,
-  "tidefin-arirang down": 0,
-  "tidefin-wa-no-kokoro left": 0.3,
-  "tidefin-wa-no-kokoro right": 0.3,
-  "tidefin-arirang left": 0.3,
-  "tidefin-arirang right": 0.3,
   // A longbow as tall as the body, slung along its side: from the front
   // its limbs show above and below the arm (37%).
   "halcyra-wa-no-kokoro down": 0.3,
@@ -70,6 +61,8 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "mystowl-stars-stripes left pole",
     "halcyra-wa-no-kokoro left bow",
     "lumoth-wa-no-kokoro left uchiwa",
+    "tidefin-wa-no-kokoro down pinwheel",
+    "tidefin-arirang down float",
   ])
     expect(keys).toContain(key);
   const bad = seen

@@ -1,5 +1,5 @@
 import type { CharacterId } from "@arena/shared";
-import { DESIGNS, type Design } from "./modern-designs";
+import { DESIGNS, slungProp, type Design, type Kit } from "./modern-designs";
 import type { ModernTheme } from "./modern-fashion";
 
 /**
@@ -45,11 +45,16 @@ export function malletHead(k: { back: boolean; side: number }) {
  * shoulder (turned 35 degrees round the paw), and the right-facing view is
  * the left one mirrored. Take the mallet off with SkinArt.heldOff.
  */
-export function inMalletFrame(k: { back: boolean; side: number }, draw: (x: number) => string) {
+export function inMalletFrame(
+  k: { back: boolean; side: number },
+  draw: (x: number) => string,
+) {
   if (k.back) return draw(140);
   if (!k.side) return draw(151);
   const lean = `<g transform="rotate(35 112 154)">${draw(112)}</g>`;
-  return k.side > 0 ? `<g transform="matrix(-1 0 0 1 200 0)">${lean}</g>` : lean;
+  return k.side > 0
+    ? `<g transform="matrix(-1 0 0 1 200 0)">${lean}</g>`
+    : lean;
 }
 
 /**
@@ -71,6 +76,31 @@ export function bladeLine(k: { back: boolean; side: number }) {
     return { hx: m(107), hy: 152, tx: m(99), ty: 106 };
   }
   return { hx: 134, hy: 153, tx: 151, ty: 92 };
+}
+/**
+ * Something on a short stick in Tidefin's right hand, where its fin-blade is
+ * (take the blade off with SkinArt.heldOff): its gills reach the picture's
+ * edges from the front, so a pole slung behind its shoulders (modern-designs
+ * onPole) is hidden there (owner, 15 Dec). The arm is drawn under the head,
+ * so the stick leans out from the paw (bladeLine's hilt) to a top below the
+ * chin and the gills, measured from the art: (163, 121) from the front,
+ * (128, 124) in the right-facing profile, mirrored for the left. `item(x, y)`
+ * is drawn at the top as onPole draws it, on the arm part, so it moves with
+ * the paw. Not seen from behind, as the blade isn't.
+ */
+export function poleInHand(
+  k: Kit,
+  name: string,
+  item: (x: number, y: number) => string,
+) {
+  if (k.back) return;
+  const { hx, hy } = bladeLine(k);
+  const [x, y] = k.side ? [k.side < 0 ? 200 - 128 : 128, 124] : [163, 121];
+  k.put(
+    "armR",
+    k.line(`M${hx} ${hy}L${x} ${y + 6}`, "#7a5a3a", 2.2) +
+      slungProp(name, item(x, y)),
+  );
 }
 /** Pyranda's chestnut, in its right hand from the front. */
 export const CHESTNUT = { x: 143, y: 127 };
