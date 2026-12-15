@@ -2006,24 +2006,26 @@ recorders, which the Plaza's mask erases where a pet behind its person
 stands (`plaza/halo-mask.ts`). A ring on the ground stays on the effect's
 own two layers.
 
-**Measured** (a tree of main + #1339 + #1340 + section 28 + the pictures;
-"before" is the same tree with parts as SVG images and every ring live;
-844×390 at 1×; headless Chromium, not a phone):
+**Measured** (the ring branch at 4bd9e60: main bffb76a + #1339 + #1340 +
+section 28 + the pictures; "before" is the same tree with parts as SVG
+images and every ring live; 844×390 at 1×, the Lobby's den hidden;
+variants interleaved in one page; headless Chromium, not a phone):
 
-| A frame's raster work               | Before  | Parts painted once (section 28) | And the rings as pictures | Nothing of the fighter drawn |
-| ----------------------------------- | ------- | ------------------------------- | ------------------------- | ---------------------------- |
-| Lobby, Goldmend III, GPU path\*     | 466     | 229                             | **98**                    | 17                           |
-| Lobby, Void Knight III, GPU path\*  | 292     | 106                             | **91**                    | 12                           |
-| Lobby, Goldmend III, software       | 12.2 ms | 7.3 ms                          | 6.7 ms                    | 3.1 ms                       |
-| Lobby, Void Knight III, software    | 10.9 ms | 6.4 ms                          | 6.6 ms                    | 2.8 ms                       |
-| Plaza, one Goldmend III, GPU path\* | 583     | (the Plaza has no SVG parts)    | **439**                   | 381                          |
-| Plaza, one Goldmend III, software   | 15.8 ms |                                 | 14.3 ms                   | 12.9 ms                      |
+| A frame's raster work               | Before      | Parts painted once (section 28) | And the rings as pictures | Nothing of the fighter drawn |
+| ----------------------------------- | ----------- | ------------------------------- | ------------------------- | ---------------------------- |
+| Lobby, Goldmend III, GPU path\*     | 497         | 249                             | **122**                   | 36                           |
+| Lobby, Void Knight III, GPU path\*  | 380         | 165                             | **124**                   | 37                           |
+| Lobby, Goldmend III, software       | 15.8 ms     | 10.4 ms                         | 9.6 ms                    | 5.7 ms                       |
+| Lobby, Void Knight III, software    | 13.8 ms     | 9.4 ms                          | 9.3 ms                    | 5.6 ms                       |
+| Plaza, one Goldmend III, GPU path\* | 575 and 590 | (the Plaza has no SVG parts)    | **439 and 448**           | 426 and 420                  |
+| Plaza, one Goldmend III, software   | 14.8 ms     |                                 | 15.2 ms                   | 13.4 ms                      |
 
-\*The GPU process's CPU a frame on a software Vulkan device: ratios only.
-In software raster the pictures change little either way (within half a
-millisecond in the Lobby at 1× and 3×); the gain is on the GPU path. (Run
-before the halo's light joined its picture: its live fill was 15 of the
-98.)
+\*The GPU process's CPU a frame on a software Vulkan device: ratios only
+(the Plaza on that path measured twice). In software raster the pictures
+change little (under a millisecond either way, in the Lobby and the Plaza
+at 1×); the gain is on the GPU path. Every Lobby column here includes the
+pet's cut-out (`pets/lobby-pet-cutout.ts`), about 2.4 ms of a software
+frame and 33 on the GPU path with a pet beside the fighter.
 
 **The picture.** Painted by the code that draws the ring live, on the same
 kind of surface, at the size on screen. Compared pixel by pixel in four
