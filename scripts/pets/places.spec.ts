@@ -46,6 +46,14 @@ const FRAMES = Number(process.env.PETS_FRAMES) || 8;
 const GAP = Number(process.env.PETS_GAP) || 300;
 /** PETS_BATTLE_WAIT=1: in a fight the champion stands, its pet waiting by it. */
 const BATTLE_WAIT = process.env.PETS_BATTLE_WAIT === "1";
+/**
+ * PETS_TAP_AT="3,30": in the Lobby, tap the fighter before those frames
+ * (its pet hops, then cheers; the champion plays its move); in the Plaza,
+ * its pet hops then: a hop on film.
+ */
+const TAP_AT = new Set(
+  (process.env.PETS_TAP_AT ?? "").split(",").filter(Boolean).map(Number),
+);
 
 type Clip = { x: number; y: number; width: number; height: number };
 
@@ -99,9 +107,11 @@ async function frames(
   place: string,
   skin: string,
   where: () => Promise<Clip>,
+  before?: (i: number) => Promise<void>,
 ) {
   const d = dir(place);
   for (let i = 0; i < FRAMES; i++) {
+    await before?.(i);
     const clip = await where();
     await page.screenshot({ path: join(d, `${skin}-f${i}.png`), clip });
     if (i < FRAMES - 1) await page.waitForTimeout(GAP);
@@ -180,7 +190,18 @@ for (const skin of SKINS)
       const side = 3 * Math.max(ink.r - ink.l, ink.b - ink.t);
       const clip = clipAround((ink.l + ink.r) / 2, (ink.t + ink.b) / 2, side);
       await full(page, "lobby", skin);
-      await frames(page, "lobby", skin, async () => clip);
+      await frames(
+        page,
+        "lobby",
+        skin,
+        async () => clip,
+        async (i) => {
+          if (TAP_AT.has(i))
+            await page.evaluate(() =>
+              document.getElementById("lobby-fighter-tap")?.click(),
+            );
+        },
+      );
     } finally {
       await context.close();
     }
@@ -349,6 +370,8 @@ for (const skin of SKINS)
           await page.keyboard.up("ArrowRight");
           await page.keyboard.down("ArrowLeft");
         }
+        if (TAP_AT.has(i))
+          await page.evaluate(() => (window as any).__plaza.P.pet?.play("hop"));
         const a = await at();
         // A pet stands about 40 world px; the box is about 3 times that.
         const clip = clipAround(a.x, a.y, 120 * a.k);

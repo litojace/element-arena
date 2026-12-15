@@ -47,6 +47,7 @@ import {
   WORLD_ART,
 } from "../../../../packages/shared/src/world-art";
 import { AllyBearings } from "../ally-bearings";
+import { RIG_TIER } from "../animation/rig-depth";
 import { rigAssets, skinSuffix } from "../animation/assets";
 import {
   FighterLoading,
@@ -3659,11 +3660,12 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           speed: pose.speed,
           now: this.feelClock,
           delta,
-          // Sorted with the fighters by where it stands (in front when lower).
+          // Sorted with the fighters by where it stands (in front when lower),
+          // always over its own fighter's halo (rig-depth.ts).
           depth:
-            this.activeCourt || state?.raid
+            (this.activeCourt || state?.raid
               ? fighterDepth(feetY)
-              : 2 + (feetY - y) * 1e-5,
+              : 2 + (feetY - y) * 1e-5) + RIG_TIER.pet,
           alpha:
             (serverPlayer.statuses.some((s) => s.kind === "stealth")
               ? 0.5

@@ -129,11 +129,12 @@ export function haloNear(view: HaloView, ang: number): boolean {
 }
 
 /**
- * The halo behind the back at 80% of its first size (owner, 15 Dec: "t
- * chọn 80%", from the options in docs/goldmend/halo-options/
- * lobby-options-6.webp): it frames the head, its fleurons clear of it.
+ * The halo behind the back at 88% of its first size: 80% (owner, 15 Dec:
+ * "t chọn 80%", docs/goldmend/halo-options/lobby-options-6.webp), then a
+ * tenth bigger (owner, 15 Dec: "cho hào quang to xíu thử", +10% from
+ * halo-sizes.webp). Centred on the head's middle, it frames the head.
  */
-export const HALO_SCALE = 0.8;
+export const HALO_SCALE = 0.88;
 
 /**
  * The halo behind the back (Stage III; the owner's "vầng hào quang xoay sau
@@ -153,20 +154,32 @@ export const HALO_SCALE = 0.8;
  * fighter in every view, so it never tints a face.
  */
 /**
- * The halo's centre: behind the head at rest (headRestY, not the frame's
- * moving head: owner, 15 Dec, it sat a head lower on their screen), and
- * never so low that its lowest point (the fleurons' tips, 16 out) reaches
- * the floor (it seemed to pass through the ground).
+ * Segments in each of the back halo's rings, rebuilt every frame: 96, twice
+ * the 48 that showed facets on the ellipse's ends and no more (lead, 15 Dec:
+ * the ring's cost is what lags), smooth at 3x zoom.
  */
-function haloCentre(ctx: FxContext, scale = 1) {
-  const sc = ctx.sc * HALO_SCALE;
-  const r = 40 * sc * scale;
+export const RING_SEGMENTS = 96;
+
+/** How far the fleurons' tips reach past the halo's band, in halo units. */
+const TIP_REACH = 16;
+
+/**
+ * The halo's centre: the middle of the head at rest (owner, 15 Dec: "hạ hào
+ * quang sau lưng xuống tầm giữa đầu", the head-middle sheet in
+ * docs/goldmend/halo-options/), so it stands still as the fighter bobs and
+ * turns. It never sinks so low that its lowest tip passes the champion's
+ * drawn ground (fx-ground.ts, where its shadow lies); at full size no
+ * champion's halo comes down that far.
+ */
+/** How far the halo reaches from its centre to its tips, at scale `sc`. */
+const haloReach = (sc: number, scale = 1) =>
+  (40 * scale + TIP_REACH) * HALO_SCALE * sc;
+
+export function haloCentre(ctx: FxContext, scale = 1) {
+  const reach = haloReach(ctx.sc, scale);
   return {
     x: ctx.headX - Math.cos(ctx.angle) * 26 * ctx.sc,
-    y: Math.min(
-      (ctx.headRestY ?? ctx.headY) + 18 * ctx.sc,
-      ctx.y - (r + 16 * sc) - 2 * ctx.sc,
-    ),
+    y: Math.min(ctx.headMidY ?? ctx.headY, fxGroundY(ctx) - reach),
   };
 }
 
@@ -198,26 +211,67 @@ function backHalo(
       s = Math.sin(ang);
     return { x: cx + (c * rad - s * off) * kx, y: cy + s * rad + c * off };
   };
+  /** Its layers in front of the fighter and behind it (skin-fx.ts). */
+  const front = ctx.halo ?? ctx.g,
+    behind = ctx.haloBehind ?? ctx.under;
   /** The layer the part at angle `ang` round the ring goes on. */
-  const layerAt = (ang: number) => (haloNear(view, ang) ? ctx.g : ctx.under);
-  /** A ring of radius `rad` stroked in runs, each on its layer. */
-  const strokeRing = (rad: number, width: number, c: number, al: number) => {
-    const steps = 48;
-    let layer = layerAt(0),
-      pts: Pt[] = [at(0, rad)];
-    const flush = () => layer.lineStyle(width, c, al).strokePoints(pts, false);
-    for (let i = 1; i <= steps; i++) {
-      const ang = (i / steps) * Math.PI * 2;
-      const p = at(ang, rad);
-      const next = layerAt(ang);
-      if (next !== layer) {
-        flush();
-        layer = next;
-        pts = [pts[pts.length - 1]];
-      }
-      pts.push(p);
+  const layerAt = (ang: number) => (haloNear(view, ang) ? front : behind);
+  /**
+   * A ring of radius `rad`, each run on its layer, smooth and unbroken
+   * (owner, 15 Dec: ellipse ends looked broken and spliced): RING_SEGMENTS
+   * segments; one closed loop when it is all on one layer; and, where it
+   * passes from one layer to the other, a near-opaque stroke runs one
+   * segment on, so the two runs meet with no notch. Rings of one radius
+   * share their points and layers (seven rings, four radii).
+   */
+  const n = RING_SEGMENTS;
+  const angle = (i: number) => (i / n) * Math.PI * 2;
+  const layers = Array.from({ length: n }, (_, i) => layerAt(angle(i)));
+  const ringPts = new Map<number, Pt[]>();
+  const pointsAt = (rad: number) => {
+    let pts = ringPts.get(rad);
+    if (!pts) {
+      pts = Array.from({ length: n }, (_, i) => at(angle(i), rad));
+      ringPts.set(rad, pts);
     }
-    flush();
+    return pts;
+  };
+  // Runs of samples on one layer, each ending on the next run's first
+  // sample; none when the whole ring is on one layer.
+  const runs: number[][] = [];
+  const start = layers.findIndex((l, i) => i > 0 && l !== layers[i - 1]);
+  if (start >= 0) {
+    let run = [start];
+    for (let k = 1; k <= n; k++) {
+      const i = (start + k) % n;
+      run.push(i);
+      if (layers[i] !== layers[run[0]] || k === n) {
+        runs.push(run);
+        run = [i];
+      }
+    }
+  }
+  const strokeRing = (rad: number, width: number, c: number, al: number) => {
+    const pts = pointsAt(rad);
+    if (!runs.length) {
+      layers[0].lineStyle(width, c, al).strokePoints(pts, true);
+      return;
+    }
+    // Where two runs meet, the run behind the fighter reaches one segment
+    // under the run in front, and the front run's gold and light (never its
+    // dark edge, which would cross the gold behind) one segment over it, so
+    // the seam closes with no gap and no dark hairline.
+    for (const r of runs) {
+      const layer = layers[r[0]];
+      const reach = al >= 0.85 && (layer === behind || c !== GILT_DARK);
+      const idx = reach
+        ? [(r[0] - 1 + n) % n, ...r, (r[r.length - 1] + 1) % n]
+        : r;
+      layer.lineStyle(width, c, al).strokePoints(
+        idx.map((i) => pts[i]),
+        false,
+      );
+    }
   };
   /** A filigree petal: a kite pointing outward from the band, `k` its size. */
   const lobe = (ang: number, k = 1) => [
@@ -243,9 +297,7 @@ function backHalo(
     (_, i) => t * 0.25 + (i / 6) * Math.PI * 2,
   );
   // A soft light behind it, in the element's colour.
-  ctx.under
-    .fillStyle(color, 0.16 * a)
-    .fillEllipse(cx, cy, r * 2.3 * kx, r * 2.3);
+  behind.fillStyle(color, 0.16 * a).fillEllipse(cx, cy, r * 2.3 * kx, r * 2.3);
   // The outer gilded band: a dark bevel, the gold, a bright edge.
   strokeRing(r, 5.6 * sc, GILT_DARK, a);
   strokeRing(r, 3.6 * sc, GILT, a);

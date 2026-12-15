@@ -447,6 +447,25 @@ window.fetch = async (input, init) => {
       "Content-Type": "application/json",
     };
     if (w.__serverTime) headers["X-Server-Time"] = String(w.__serverTime);
+    // The Founder pack (window.__founder: what GET /api/founder answers; a
+    // receipt sent to /api/founder/apple|google grants it). Without it the
+    // route is missing, as on a server before the pack.
+    const founder = (window as any).__founder as
+      | { owned: boolean; canBuy: boolean; accountToken: string | null }
+      | undefined;
+    if (founder && url.pathname === "/api/founder")
+      return new Response(JSON.stringify(founder), { status: 200, headers });
+    if (founder && /^\/api\/founder\/(apple|google)$/.test(url.pathname)) {
+      Object.assign(founder, {
+        owned: true,
+        canBuy: false,
+        accountToken: null,
+      });
+      return new Response(
+        JSON.stringify({ owned: true, duplicate: false, balance: 7340 }),
+        { status: 200, headers },
+      );
+    }
     // The daily gift (window.__gift: the calendar as /api/gift gives it; a
     // claim takes today's and answers with window.__giftGiven). Without
     // __gift the routes are missing, as on a server before its migration.
