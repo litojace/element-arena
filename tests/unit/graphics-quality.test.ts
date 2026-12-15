@@ -2,7 +2,9 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   AUTO_MIN_FPS,
   AUTO_SLOW_WINDOWS,
+  AUTO_LOW_DAYS,
   autoChoosesLow,
+  autoLowReason,
   autoLowWhy,
   FrameRateProbe,
   graphicsSetting,
@@ -58,6 +60,29 @@ describe("Settings → Graphics", () => {
     // Low without a measure (a slow device reported before): no reason.
     rememberAutoLow();
     expect(autoLowWhy()).toBe("");
+  });
+  it("Auto's Plaza verdict holds a week, then the Plaza measures afresh", () => {
+    const day = 86_400_000;
+    const gpu = () => false;
+    const at = Date.now();
+    rememberAutoLow("Plaza ran at 41 fps");
+    expect(autoLowReason(8, gpu, at + (AUTO_LOW_DAYS - 1) * day)).toBe("plaza");
+    // A slow spell once used to pin a fast phone at Low for good: the
+    // Plaza at Low no longer measures, so nothing ever lifted it.
+    expect(autoLowReason(8, gpu, at + (AUTO_LOW_DAYS + 1) * day)).toBe(null);
+    expect(autoLowWhy()).toBe("");
+    expect(store.size).toBe(0);
+    // A verdict saved before verdicts had a date gets its week from now.
+    store.set("ea-graphics-auto", "low");
+    const later = at + 30 * day;
+    expect(autoLowReason(8, gpu, later)).toBe("plaza");
+    expect(autoLowReason(8, gpu, later + (AUTO_LOW_DAYS - 1) * day)).toBe(
+      "plaza",
+    );
+    expect(autoLowReason(8, gpu, later + (AUTO_LOW_DAYS + 1) * day)).toBe(null);
+    // The other reasons say which they are.
+    expect(autoLowReason(2, gpu, later)).toBe("memory");
+    expect(autoLowReason(8, () => true, later)).toBe("software");
   });
   it("Auto starts Low on a device reporting 2 GB of memory or less", () => {
     expect(autoChoosesLow(2)).toBe(true);

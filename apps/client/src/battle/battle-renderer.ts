@@ -246,6 +246,13 @@ function watchArenaLoad() {
  * ("arena-perf" in its log): frame rate, slowest frames, stutter, graphics
  * level. Technical numbers only (battle-perf.ts).
  */
+/** On Auto: the level this match started at, and why (battle-quality.ts),
+ *  so a report shows whether Auto began Low or stepped down to it. */
+function autoStartFields() {
+  if (graphicsSetting() !== "auto") return {};
+  const { level, why } = battleQuality.matchStart;
+  return { start: level, startWhy: why };
+}
 export function reportBattlePerf() {
   const summary = battlePerf.summary();
   const detail = battlePerf.detail();
@@ -266,6 +273,7 @@ export function reportBattlePerf() {
     ...net,
     quality: battleQuality.current(),
     setting: graphicsSetting(),
+    ...autoStartFields(),
     density: renderScale(),
     ...(typeof nav.deviceMemory === "number"
       ? { memory: nav.deviceMemory }
