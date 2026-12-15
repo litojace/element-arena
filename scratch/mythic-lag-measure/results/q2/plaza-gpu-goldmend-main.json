@@ -1,0 +1,108 @@
+{
+ "scene": "plaza",
+ "vp": "phone1",
+ "gpu": true,
+ "skin": "voltkit-goldmend",
+ "stage": 3,
+ "pet": true,
+ "den": "moving",
+ "frames": 30,
+ "cycles": 4,
+ "info": {
+  "canvases": [
+   "pz-cv:844x390"
+  ]
+ },
+ "msPerFrame": {
+  "(all on)": {
+   "wall": 158.56,
+   "script": 5.15,
+   "commit": 0,
+   "paint": 0.21,
+   "style": 0.16,
+   "rendererCpu": 15.33,
+   "gpuCpu": 530.5
+  },
+  "halo": {
+   "wall": 135.96,
+   "script": 4.64,
+   "commit": 0,
+   "paint": 0.21,
+   "style": 0.14,
+   "rendererCpu": 10.83,
+   "gpuCpu": 453
+  },
+  "haloRings": {
+   "wall": 140.27,
+   "script": 4.76,
+   "commit": 0,
+   "paint": 0.19,
+   "style": 0.08,
+   "rendererCpu": 16.17,
+   "gpuCpu": 472.17
+  },
+  "haloOrn": {
+   "wall": 146.12,
+   "script": 4.25,
+   "commit": 0,
+   "paint": 0.18,
+   "style": 0.09,
+   "rendererCpu": 11.67,
+   "gpuCpu": 495.17
+  },
+  "haloLight": {
+   "wall": 153.46,
+   "script": 4.49,
+   "commit": 0,
+   "paint": 0.18,
+   "style": 0.14,
+   "rendererCpu": 10.83,
+   "gpuCpu": 519.67
+  },
+  "gring": {
+   "wall": 141.88,
+   "script": 4.59,
+   "commit": 0,
+   "paint": 0.18,
+   "style": 0.1,
+   "rendererCpu": 13.83,
+   "gpuCpu": 482.17
+  },
+  "motes": {
+   "wall": 155.61,
+   "script": 4.53,
+   "commit": 0,
+   "paint": 0.18,
+   "style": 0.09,
+   "rendererCpu": 11.67,
+   "gpuCpu": 533.5
+  },
+  "particles": {
+   "wall": 146.78,
+   "script": 4.14,
+   "commit": 0,
+   "paint": 0.15,
+   "style": 0.05,
+   "rendererCpu": 10.33,
+   "gpuCpu": 499.5
+  },
+  "skinfx": {
+   "wall": 124.61,
+   "script": 4.29,
+   "commit": 0,
+   "paint": 0.17,
+   "style": 0.06,
+   "rendererCpu": 12.67,
+   "gpuCpu": 421.67
+  },
+  "pet": {
+   "wall": 153.34,
+   "script": 4.81,
+   "commit": 0,
+   "paint": 0.19,
+   "style": 0.1,
+   "rendererCpu": 10.83,
+   "gpuCpu": 523.17
+  }
+ }
+}
