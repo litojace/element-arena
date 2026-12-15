@@ -58,15 +58,18 @@ export function zap(x: number, y: number, r: number, tilt = 0) {
   return `<polygon points="${pts}" transform="rotate(${tilt} ${n(x)} ${n(y)})" fill="${EL("electric")}" ${ink(r * 0.14)}/>`;
 }
 
-/** A glow stick held up from (x, y), in a colour. */
+/** A glow stick held up from (x, y), len long and thick across, in a colour: a bright tube in its own glow. */
 export function glowStick(
   x: number,
   y: number,
   len: number,
+  thick: number,
   tilt: number,
   colour: string,
 ) {
-  return `<g transform="rotate(${tilt} ${n(x)} ${n(y)})"><line x1="${n(x)}" y1="${n(y)}" x2="${n(x)}" y2="${n(y - len)}" stroke="${colour}" stroke-opacity=".35" stroke-width="${n(len * 0.42)}" stroke-linecap="round"/><line x1="${n(x)}" y1="${n(y)}" x2="${n(x)}" y2="${n(y - len)}" stroke="${mix(colour, 55, "#fff")}" stroke-width="${n(len * 0.16)}" stroke-linecap="round"/></g>`;
+  const line = (width: number, paint: string) =>
+    `<line x1="${n(x)}" y1="${n(y)}" x2="${n(x)}" y2="${n(y - len)}" stroke-width="${n(width)}" stroke-linecap="round" ${paint}/>`;
+  return `<g transform="rotate(${tilt} ${n(x)} ${n(y)})">${line(thick * 3.4, `stroke="${colour}" stroke-opacity=".22"`)}${line(thick * 2, `stroke="${colour}" stroke-opacity=".4"`)}${line(thick, `stroke="${mix(colour, 45, "#fff")}"`)}</g>`;
 }
 
 /** A microphone in a hand at (x, y), its head towards (tx, ty), len long. */

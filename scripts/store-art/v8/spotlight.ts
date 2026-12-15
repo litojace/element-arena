@@ -34,6 +34,12 @@ const HERO: CharacterId = "cindrake";
 const NIGHT = mix(EL("shadow"), 22, INK);
 /** A side singer's widest part (Tidefin's gills), as a share of its height, from its centre. */
 const ACT_REACH = 0.5;
+/**
+ * Tidefin's arm is drawn out from its side, so turned up at the rig's joint
+ * it would hang in the air beside the body: this brings it back onto the
+ * shoulder (art units, measured on a render).
+ */
+const TIDEFIN_SHOULDER = { dx: 11, dy: 5 };
 /** How high the lamps hang over the stage floor, in safe heights. */
 const LAMP_HEIGHT = 1.3;
 /** How far back a shadow falls, as a share of its figure: the lamps are a little in front. */
@@ -224,7 +230,7 @@ export function spotlight(f: Format) {
   // so a raised paw shows.
   // Tidefin leans in: a microphone up beside its mouth, its other paw waving.
   const tideMic = reach("tidefin", "armR", "down", { x: 112, y: 122 });
-  const tideWave = reach("tidefin", "armL", "down", { x: 52, y: 110 });
+  const tideWave = reach("tidefin", "armL", "down", { x: 54, y: 116 });
   singer(
     "tidefin",
     {
@@ -232,7 +238,7 @@ export function spotlight(f: Format) {
       h: actH,
       mood: "normal",
       pose: {
-        armL: tideWave.turn,
+        armL: { r: tideWave.turn, ...TIDEFIN_SHOULDER },
         armR: tideMic.turn,
         head: 7,
         legL: 10,
@@ -244,7 +250,7 @@ export function spotlight(f: Format) {
     "aah",
     both(
       inPaw("armL", ""),
-      inPaw("armR", handMic(tideMic.paw.x, tideMic.paw.y + 2, 104, 119, 22)),
+      inPaw("armR", handMic(tideMic.paw.x, tideMic.paw.y + 2, 104, 119, 27)),
     ),
     6,
   );
@@ -265,7 +271,7 @@ export function spotlight(f: Format) {
     "belt",
     both(
       inPaw("armR", ""),
-      inPaw("armL", handMic(voltMic.paw.x, voltMic.paw.y + 2, 96, 120, 22)),
+      inPaw("armL", handMic(voltMic.paw.x, voltMic.paw.y + 2, 96, 120, 27)),
     ),
     6,
   );

@@ -26,48 +26,59 @@ type Row = {
   lit: number;
   z: number;
 };
-/** The row by the stage, then the row nearest us: nearer is bigger and darker. */
-const FAR: Row = {
-  size: 1.0,
-  heads: 0.16,
-  spacing: 0.72,
-  lit: 0.95,
-  z: 12,
-};
-const NEAR: Row = {
-  size: 1.2,
-  heads: 0.42,
-  spacing: 0.9,
-  lit: 0.72,
-  z: 15,
-};
+/**
+ * Three rows, from the one by the stage to the one nearest us: nearer is
+ * bigger, lower in the frame and darker, and each stands close enough to
+ * hide part of its neighbours and of the row behind.
+ */
+const ROWS: Row[] = [
+  { size: 0.8, heads: 0.2, spacing: 0.5, lit: 1, z: 12 },
+  { size: 1.02, heads: 0.3, spacing: 0.64, lit: 0.9, z: 14 },
+  { size: 1.28, heads: 0.47, spacing: 0.84, lit: 0.74, z: 16 },
+];
 /** From behind, how far a champion reaches to each side of its middle, as a share of its height. */
 const BACK_REACH = 0.5;
+/** A glow stick, in art units: long enough to stand up past its holder's head, over the row behind. */
+const STICK = { length: 76, thick: 6 };
 /** From behind, a champion's arm on our left and on our right. */
 const STICK_ARM = { left: "armL", right: "armR" } as const;
 
-type Fan = {
-  champion: CharacterId;
-  skin?: string;
-  stick?: string;
-};
-/** Each row from the middle out: left, right, left, right. */
-const FAR_FANS: Fan[] = [
-  { champion: "astrabun", skin: "starlight-idol", stick: EL("psychic") },
-  { champion: "pangrove", stick: EL("nature") },
-  { champion: "auralynx", skin: "starlight-idol", stick: EL("aura") },
-  { champion: "sunbara", skin: "neon-campus" },
-  { champion: "glacelle", stick: EL("water") },
-  { champion: "wombolder", stick: GOLD },
-  { champion: "terradon", skin: "starlight-idol", stick: GOLD },
-];
-const NEAR_FANS: Fan[] = [
-  { champion: "mossloth", stick: EL("nature") },
-  { champion: "coilemur", skin: "starlight-idol", stick: token("hot") },
-  { champion: "pyranda", stick: EL("fire") },
-  { champion: "halcyra", skin: "neon-campus", stick: EL("fire") },
-  { champion: "shadopus", stick: EL("shadow") },
-  { champion: "duskveil", skin: "starlight-idol", stick: EL("psychic") },
+type Fan = { champion: CharacterId; skin?: string; stick?: string };
+/**
+ * Who is in each row, from its middle out: left, right, left, right. Fans
+ * come dressed up, and more than one player brings the same champion.
+ */
+const FANS: Fan[][] = [
+  [
+    { champion: "astrabun", skin: "starlight-idol", stick: EL("psychic") },
+    { champion: "pangrove", stick: EL("nature") },
+    { champion: "auralynx", skin: "neon-campus", stick: EL("aura") },
+    { champion: "sunbara", skin: "rainy-day" },
+    { champion: "glacelle", skin: "starlight-idol", stick: EL("water") },
+    { champion: "wombolder", stick: GOLD },
+    { champion: "terradon", skin: "neon-campus" },
+    { champion: "pyranda", skin: "wayfarer", stick: EL("fire") },
+    { champion: "halcyra", stick: token("hot") },
+    { champion: "mossloth", skin: "starlight-idol", stick: EL("nature") },
+  ],
+  [
+    { champion: "coilemur", skin: "starlight-idol", stick: token("hot") },
+    { champion: "shadopus", skin: "neon-campus", stick: EL("shadow") },
+    { champion: "duskveil", skin: "starlight-idol", stick: EL("psychic") },
+    { champion: "sunbara", skin: "neon-campus", stick: GOLD },
+    { champion: "auralynx", skin: "starlight-idol" },
+    { champion: "pangrove", skin: "rainy-day", stick: EL("water") },
+    { champion: "terradon", skin: "starlight-idol", stick: GOLD },
+    { champion: "glacelle", skin: "wayfarer", stick: EL("aura") },
+  ],
+  [
+    { champion: "mossloth", stick: EL("nature") },
+    { champion: "pyranda", stick: EL("fire") },
+    { champion: "halcyra", skin: "neon-campus", stick: EL("fire") },
+    { champion: "wombolder", skin: "starlight-idol", stick: GOLD },
+    { champion: "astrabun", skin: "neon-campus", stick: EL("psychic") },
+    { champion: "coilemur", stick: token("hot") },
+  ],
 ];
 
 /** The crowd, lit from the stage ahead of it. */
@@ -97,7 +108,7 @@ export function crowd(fr: Frame, spill: string) {
       const side = x < 0 ? -1 : 1;
       const arm = side < 0 ? STICK_ARM.left : STICK_ARM.right;
       const grip = fan.stick
-        ? reach(fan.champion, arm, "up", { x: 100 + side * 44, y: 108 }, skin)
+        ? reach(fan.champion, arm, "up", { x: 100 + side * 40, y: 104 }, skin)
         : null;
       const look: Fig = {
         ...p,
@@ -114,8 +125,9 @@ export function crowd(fr: Frame, spill: string) {
                 glowStick(
                   grip.paw.x,
                   grip.paw.y + 5,
-                  40,
-                  side * 16,
+                  STICK.length,
+                  STICK.thick,
+                  side * 9,
                   fan.stick!,
                 ),
               ),
@@ -131,11 +143,14 @@ export function crowd(fr: Frame, spill: string) {
       parts.push(fig(fan.champion, look));
     });
   };
-  // The far row takes all it can; the near row one fewer if it would line up
-  // with it, so its heads fall between the far row's shoulders.
-  const far = fits(FAR_FANS, FAR);
-  const near = fits(NEAR_FANS, NEAR);
-  row(FAR_FANS, FAR, far);
-  row(NEAR_FANS, NEAR, near % 2 === far % 2 ? near - 1 : near);
+  // Each row takes all it can, one fewer if it would line up with the row
+  // behind it, so its heads fall between that row's shoulders.
+  let behind = -1;
+  ROWS.forEach((r, k) => {
+    const most = fits(FANS[k], r);
+    const count = behind >= 0 && most % 2 === behind % 2 ? most - 1 : most;
+    row(FANS[k], r, count);
+    behind = count;
+  });
   return parts.join("");
 }
