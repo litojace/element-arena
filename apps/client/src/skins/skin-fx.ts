@@ -97,6 +97,17 @@ export interface FxContext {
   g: Phaser.GameObjects.Graphics;
   /** Drawn behind the fighter. */
   under: Phaser.GameObjects.Graphics;
+  /**
+   * A back halo's layer in front of the fighter: over its body, under its
+   * pet (animation/rig-depth.ts). Falls back to `g`.
+   */
+  halo?: Phaser.GameObjects.Graphics;
+  /**
+   * A back halo's layer behind the fighter, its far side and soft light.
+   * Falls back to `under`. The Plaza records both halo layers apart, to
+   * keep them off a pet (plaza/halo-mask.ts).
+   */
+  haloBehind?: Phaser.GameObjects.Graphics;
   emit: (p: FxParticle) => void;
   chance: (rate: number, dt: number) => boolean;
   /** Where the fighter's feet are, and the head top, in screen pixels. */
@@ -105,10 +116,11 @@ export interface FxContext {
   headX: number;
   headY: number;
   /**
-   * The head top at rest (no bob, tilt or squash), for pieces that stand
-   * still behind the fighter (the Goldmend halo). Falls back to `headY`.
+   * The middle of the head at rest (no bob, tilt or squash; head-fit.ts
+   * headMiddle), for pieces that stand still centred behind it (the
+   * Goldmend halo).
    */
-  headRestY?: number;
+  headMidY?: number;
   sc: number;
   now: number;
   dt: number;
