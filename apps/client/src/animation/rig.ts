@@ -119,6 +119,15 @@ const LANTERN: Spring = { drag: 1 / 240, stiff: 32, damp: 3.2 };
 const FEET = WORLD_ART.fighterFeet;
 /** The head top in art units, where skin effects take the head's place. */
 const HEAD_TOP_ART = 55;
+/** How high a floating champion (HOVERING) hovers, rig units, at rest. */
+const HOVER_LIFT = 6;
+/** How much higher Auralynx floats as it meditates, idle, rig units. */
+const MEDITATE_LIFT = 5;
+/** A floating champion's slow bob about its hover, rig units. */
+function hoverBob(character: CharacterId, now: number) {
+  if (character === "lumoth") return Math.sin(now / 310) * 1.8;
+  return Math.sin(now / (character === "duskveil" ? 260 : 520)) * 3;
+}
 /** Rockslide Flex victory: how high the rock pile lifts the fighter (rig units). */
 const ROCK_PILE = 24;
 /**
@@ -219,6 +228,8 @@ export class FighterRig {
   private under: Phaser.GameObjects.Graphics;
   /** A back halo in front of the fighter, under its pet (rig-depth.ts). */
   private halo: Phaser.GameObjects.Graphics;
+  /** This frame's steady hover lift, rig units, its bob left out. */
+  private restLift = 0;
   private lastProgress = 0;
   /** The champion's own move last frame, and how far into it (seconds). */
   private moveState: AnimationState = "idle";
@@ -302,7 +313,7 @@ export class FighterRig {
   /**
    * The screen height of a point on the head (art height `art`) at rest: the
    * head on its anchor, without the frame's bob, tilt, squash or offsets,
-   * from the champion's own art.
+   * from the champion's own art; a floating champion at its hover height.
    */
   private headPointAtRest(dir: Facing, y: number, art: number) {
     let [ax, ay] = [100, art];
@@ -310,7 +321,8 @@ export class FighterRig {
       [ax, ay] = profileEmissionPoint(this.character, dir, "head", ax, ay);
     const asset = this.layer(dir, "head")!;
     const rest = rigAnchorsFor(this.character, dir).headY;
-    return y + (rest + rigPoint("head", ax, ay).y - asset.y) * this.baseY;
+    const point = rest + rigPoint("head", ax, ay).y - asset.y;
+    return y + (point - this.restLift) * this.baseY;
   }
   private layer(dir: Facing, part: Part) {
     return this.layers.get(
@@ -583,11 +595,10 @@ export class FighterRig {
       legL.rotation = -0.18;
       legR.rotation = 0.18;
     }
-    if (floats && !reduced && state !== "defeat")
-      offsetY -=
-        this.character === "lumoth"
-          ? 6 + Math.sin(now / 310) * 1.8
-          : 6 + Math.sin(now / (this.character === "duskveil" ? 260 : 520)) * 3;
+    // Floating champions hover: a steady lift and a slow bob. The lift is
+    // part of the head at rest too (headPointAtRest), the bob is not.
+    this.restLift = floats && !reduced && state !== "defeat" ? HOVER_LIFT : 0;
+    if (this.restLift) offsetY -= this.restLift + hoverBob(this.character, now);
     if (moving && !reduced) {
       const stride =
         this.character === "cindrake"
@@ -758,7 +769,8 @@ export class FighterRig {
         // Meditative float after standing still for a moment.
         if (state === "idle" && t > 1.2) {
           const settle = Math.min(1, (t - 1.2) / 0.6);
-          offsetY -= settle * (5 + Math.sin(now / 600) * 2);
+          this.restLift += settle * MEDITATE_LIFT;
+          offsetY -= settle * (MEDITATE_LIFT + Math.sin(now / 600) * 2);
           legL.rotation = 0.5 * settle;
           legR.rotation = -0.5 * settle;
           armL.rotation = -0.35 - 0.25 * settle;
