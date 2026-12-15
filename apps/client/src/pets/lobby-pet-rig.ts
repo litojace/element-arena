@@ -20,6 +20,7 @@
  * painted, it is one still picture, drawn once.
  */
 import { PET_FX_FRAME, petFrameVars } from "./pet-frame";
+import { PET_STILL_BOX } from "./pet-paint";
 import type { PetSkin } from "../../../../packages/shared/src/pets";
 import { lobbyPetSkin, type LobbyPetHandle } from "./lobby-pet";
 import {
@@ -210,7 +211,14 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
       });
     } else if (still) {
       // Facing straight ahead, as when it moves.
-      c.drawImage(still, -50, -92, 100, 100);
+      // (Its room round it: PET_STILL_BOX.)
+      c.drawImage(
+        still,
+        -50 + PET_STILL_BOX.x,
+        -92 + PET_STILL_BOX.y,
+        PET_STILL_BOX.size,
+        PET_STILL_BOX.size,
+      );
     }
     c.restore();
     // ...and its particles round it, in front.

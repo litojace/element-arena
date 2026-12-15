@@ -128,6 +128,19 @@ describe("a pet's room on its canvas", () => {
       stageCss.indexOf(".pet-stage-pet > .pet-stage-rig {"),
     );
     expect(rule.slice(0, rule.indexOf("}"))).toMatch(/var\(--pet-fx-size\)/);
+    // Its still picture (Low graphics, Reduce motion) too: painted with the
+    // same room, and drawn by every place from its box.
+    const paintSrc = read("apps/client/src/pets/pet-paint.ts");
+    expect(paintSrc).toMatch(/viewBox="\$\{PET_STILL_BOX\.x\}/);
+    for (const f of [
+      "apps/client/src/pets/lobby-pet-rig.ts",
+      "apps/client/src/plaza/plaza-pets.ts",
+      "apps/client/src/pets/pet-follow.ts",
+    ])
+      expect(read(f), f).toMatch(/PET_STILL_BOX\.(x|size)/);
+    expect(read("apps/client/src/pets/lobby-pet-rig.ts")).not.toMatch(
+      /drawImage\(still, -50, -92, 100, 100\)/,
+    );
     // And a pet's parts are painted with room round them.
     const paint = read("apps/client/src/pets/pet-paint.ts");
     expect(paint).not.toMatch(/<rect width="100" height="100"\/>/);

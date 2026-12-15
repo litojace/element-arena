@@ -227,7 +227,8 @@ function mythicAura(
   ) => MythicSprite,
 ) {
   const glow = skin.glow ?? skin.colors.accent;
-  const breath = 0.5 + 0.15 * Math.sin(t * 1.4);
+  // Clear enough to see at phone size (the Lobby at 844×390).
+  const breath = 0.65 + 0.15 * Math.sin(t * 1.4);
   if (PETS[skin.species]?.flies) {
     // It floats: its circle stands behind its back, turning slowly, two
     // glints running round its rim and two motes drifting off it.

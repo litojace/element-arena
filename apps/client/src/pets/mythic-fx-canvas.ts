@@ -98,7 +98,7 @@ function sigil(g: CanvasRenderingContext2D, s: MythicSprite) {
   g.lineWidth = 3.2;
   g.stroke();
   g.globalAlpha = s.alpha;
-  g.lineWidth = 1;
+  g.lineWidth = 1.2;
   g.stroke();
   g.beginPath();
   g.ellipse(s.x, s.y, R * 0.72 * kx, R * 0.72 * k, 0, 0, Math.PI * 2);

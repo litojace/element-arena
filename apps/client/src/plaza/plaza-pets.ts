@@ -24,7 +24,7 @@ import { TIER_COLORS } from "../../../../packages/shared/src/cosmetic-tier";
 import { plazaCollide } from "../../../../packages/shared/src/plaza";
 import {
   PET_PAINT_RES,
-  PET_TEXTURE,
+  PET_STILL_BOX,
   paintPet,
   paintPetParts,
   type PetPart,
@@ -524,7 +524,16 @@ export class PlazaPet {
     } else {
       g.scale(((turn?.flip ?? this.flip) ? -1 : 1) * sx, sy);
       // The art's feet are at 92% of its box (pet-art.ts).
-      g.drawImage(art, 0, 0, PET_TEXTURE, PET_TEXTURE, -s / 2, -s * 0.92, s, s);
+      // (Its room round it: PET_STILL_BOX.)
+      const B = PET_STILL_BOX,
+        k = s / 100;
+      g.drawImage(
+        art,
+        -s / 2 + B.x * k,
+        -s * 0.92 + B.y * k,
+        B.size * k,
+        B.size * k,
+      );
     }
     g.restore();
     if (this.fx) {

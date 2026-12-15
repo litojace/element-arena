@@ -43,6 +43,14 @@
   box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--pet-power) 55%, transparent);
   border-radius: 50%;
 }
+/* A Mythical pet draws its own magic circle round its feet (pets/mythic-fx.ts
+   mythicAura): the floor keeps its lit disc but drops its ring, so the two
+   never read as two rings (LEAD's review, 15 Dec). */
+:root[data-ui="poster"]
+  .pet-stage[data-rarity="mythical"]
+  .pet-stage-pet::before {
+  box-shadow: none;
+}
 :root[data-ui="poster"] .pet-stage-pet > .pet-art {
   position: relative;
   display: block;
