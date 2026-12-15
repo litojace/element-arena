@@ -138,13 +138,18 @@ function recorder() {
 const drawn = (over: Partial<FxContext>) => {
   const a = recorder(),
     b = recorder();
-  // Feet 300 down: the ring (radius 40 and fleurons 16, at 80%) fits above.
+  // Feet 300 down: the ring (radius 40 and fleurons 16, at 88%) fits above.
   const at = { ...ctx(a.g, b.g, FACING.front), y: 300, ...over };
   drawGoldmendFx(at, "astrabun", 3);
   return [...a.calls, ...b.calls].join("\n");
 };
 
 describe("the Goldmend halo's place", () => {
+  it("is 88% of its first size", () => {
+    // owner, 15 Dec: 80%, then a tenth bigger (halo-sizes.webp).
+    expect(HALO_SCALE).toBe(0.88);
+  });
+
   it("centres on the middle of the head at rest, not the moving head", () => {
     // owner, 15 Dec: "hạ hào quang sau lưng xuống tầm giữa đầu". The
     // frame's bobbing head top (headY) doesn't move it.
@@ -157,7 +162,7 @@ describe("the Goldmend halo's place", () => {
   });
 
   it("never lets its lowest tip pass the drawn ground", () => {
-    // Its lowest point is the ring's radius and the fleurons, 16, at 80%;
+    // Its lowest point is the ring's radius and the fleurons, 16, at 88%;
     // the ground is where the champion's shadow lies (fx-ground.ts).
     const at = { ...ctx(recorder().g, recorder().g, FACING.front), y: 300 };
     const sc = at.sc * HALO_SCALE;

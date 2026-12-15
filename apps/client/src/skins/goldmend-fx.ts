@@ -129,11 +129,12 @@ export function haloNear(view: HaloView, ang: number): boolean {
 }
 
 /**
- * The halo behind the back at 80% of its first size (owner, 15 Dec: "t
- * chọn 80%", from the options in docs/goldmend/halo-options/
- * lobby-options-6.webp): it frames the head, its fleurons clear of it.
+ * The halo behind the back at 88% of its first size: 80% (owner, 15 Dec:
+ * "t chọn 80%", docs/goldmend/halo-options/lobby-options-6.webp), then a
+ * tenth bigger (owner, 15 Dec: "cho hào quang to xíu thử", +10% from
+ * halo-sizes.webp). Centred on the head's middle, it frames the head.
  */
-export const HALO_SCALE = 0.8;
+export const HALO_SCALE = 0.88;
 
 /**
  * The halo behind the back (Stage III; the owner's "vầng hào quang xoay sau
