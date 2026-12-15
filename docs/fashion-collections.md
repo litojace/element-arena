@@ -948,11 +948,9 @@ the back, the shoulders and the head, the tail still over it.
 
 `scarf`'s own crop is a collar's (x 35–185, y 90–174), and the rig, the
 Lobby and the Plaza draw each layer from its crop: a piece past it is cut
-off in play though the composed SVG shows it whole. So the look widens
-that layer's crop in that view only (`lookBounds` in
-`animation/assets.ts`: `FAN_FROM_BEHIND`, the wings' box, for a Void
-Knight at `FAN_STAGE` from behind; the texture grows from 133×76 to
-176×129 art units). `tests/unit/mythic-sword-fan.test.ts` checks the
+off in play though the composed SVG shows it whole. Each layer's crop
+is measured from what it draws in each look and view (docs/rig-bounds.md),
+so the fan's blades get the room they reach. `tests/unit/mythic-sword-fan.test.ts` checks the
 layer in every view and the blades against `partLayout`'s crop
 (`tests/unit/svg-reach.ts`); `scripts/skins/mythic-back-sheet.ts` draws
 the 18 Void Knights from the front, the side and behind. Mystowl's fan

@@ -1866,6 +1866,85 @@ an ordinary frame and in one forced to 1.3 s; each fails with its rule
 taken out). The lamp post test there also leaves out a walk
 with a frame over a second now, as the first test always did.
 
+### 28. A stage's rig is painted once (15 Dec 2026)
+
+The owner, 15 Dec: Mythic skins (Goldmend and the Void Knights, Stage III
+most of all) make the Lobby lag, on a PC (3440×1440, 164 Hz) and on phones.
+The PC's read-out in the Lobby said where not to look: page 164 Hz, fighter
+59 fps, a quarter of its frames late, our own drawing 0.4 ms a frame. The
+time was not in the game's script.
+
+**Cause.** The menus' stages (`shop-preview.ts`: the Lobby, the Shop, the
+Wardrobe, the pick room) draw a fighter's rig with Phaser's canvas renderer,
+and their parts came from Phaser's SVG loader, which leaves each texture an
+`<img>` whose source is the SVG. WebGL uploads such an image once. A 2D
+canvas renders its vectors again on every `drawImage`: every part's paths,
+masks, patterns and filters, sixty times a second. Battles never did this
+(`fighter-prepaint.ts` paints each layer once), nor the Plaza
+(`plaza/plaza-sprite.ts`, for the same reason); the stages did.
+
+Measured in Chromium, four draws a frame of one 300×300 SVG image against a
+painted copy of it:
+
+| Paths in the image | SVG image, software raster | SVG image, GPU raster\* | Painted copy |
+| ------------------ | -------------------------- | ----------------------- | ------------ |
+| 10                 | 2.0 ms                     | 35 ms                   | 3 / 34 ms    |
+| 300                | 13.3 ms                    | 299 ms                  | 3 / 34 ms    |
+| 3,000              | 123 ms                     | 2,764 ms                | 3 / 34 ms    |
+
+Software raster: the page's own CPU time a frame. \*GPU raster: the
+browser's GPU process, here a software Vulkan device (SwiftShader), so only
+the ratios mean anything. There the page's script stayed at 2 to 5 ms
+whatever the image held: the work lands where the game's frame timer cannot
+see it, which is what the PC's read-out showed.
+
+On the Lobby's canvas, 30 frames drew 496 SVG images with a Goldmend at
+Stage III (its light layers are extra images, each with a blur filter) and
+390 with a Void Knight or a champion's own look.
+
+**Fix.** A stage asks for its rig parts to be kept as pixels
+(`animation/rig-raster.ts`, `keepRigPartsAsPixels`): each part is painted
+once into a canvas the moment its texture is added, handed over as an
+`ImageBitmap`, and drawn from that. The SVG image is kept beside it, and
+every part is painted again when the page is shown after being hidden,
+because Safari may let a canvas's pixels go meanwhile (`rig-health.ts`).
+
+It needs the rig's crop boxes measured from the art (`docs/rig-bounds.md`).
+With the hand-set boxes before them, a Goldmend's parts were cropped to
+340 × 270 art units each: painted at a 3× phone's scale, the Lobby's three
+looks (the one on show and its two neighbours) held 100 MB of pixels, and
+drawing such a bitmap cost as much as rendering its SVG. With measured
+boxes they hold 14 MB at 3× and 7 MB at 2×.
+
+**Measured** (the Lobby, Voltkit in Goldmend at Stage III with a Mythical
+pet, 844×390 at 1×, the den hidden, variants interleaved in one page,
+medians; headless Chromium, not a phone):
+
+| A frame's raster work               | Parts as SVG images | Parts painted once | Nothing of the fighter drawn |
+| ----------------------------------- | ------------------- | ------------------ | ---------------------------- |
+| Software raster, the page's CPU     | 12.3 ms             | 7.4 ms             | 3.0 ms                       |
+| GPU raster\*, the GPU process's CPU | 403 ms              | 160 ms             | 12.5 ms                      |
+
+What is left on the GPU path is mostly a Mythical's effects drawn as
+vectors every frame (the back halo, the ground ring), which is why their
+still parts are painted once too (`skins/ring-bake.ts`).
+
+**The picture.** A part painted once is a bitmap placed with smoothing; a
+live SVG image was rendered again at each frame's exact place and turn. The
+texture is already made at the size it is drawn (within 5%), so the two
+differ only on outlines: of one frozen frame's fighter pixels, 6 to 8%
+differ by more than 8 of 255, about 1.3% by more than 32 and under 0.1% by
+more than 64 (Goldmend III, a Void Knight III and a plain champion, at
+844×390 3× and at 1440×900). Strips of the same frame drawn both ways, with
+the difference and a 3× zoom: `docs/perf/stage-rig-painted/`.
+
+Tests: `tests/visual/stage-rig-pixels.spec.ts` counts what each frame draws
+onto the Lobby's canvas (no SVG image, for a Goldmend III, a Void Knight III
+and a champion's own look; 496, 390 and 390 without the fix),
+`tests/unit/rig-raster.test.ts` (painted once at the texture's size, handed
+over, painted again when the page is shown, let go with its texture) and
+`tests/unit/shop-preview.test.ts` (a stage asks for it).
+
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 
 All measurements were taken on one Linux container (Intel Xeon 2.8 GHz). The
