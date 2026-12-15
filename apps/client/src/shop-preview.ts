@@ -23,6 +23,7 @@ import {
   menuFootprintScale,
 } from "./ground";
 import { previewFrameTime } from "./frame-time";
+import { capGameFrames } from "./frame-cap";
 import { lowGraphics } from "./graphics-quality";
 import { reducedMotionQuery } from "./reduced-motion";
 import { previewDensity } from "./render-budget";
@@ -979,12 +980,25 @@ export function mountShopPreview(
         // Measures each frame for the frame-rate line once it asks.
         postBoot: (booted) => {
           const step = booted.step.bind(booted);
+          // Our drawing, timed: only the frames the cap lets through.
           booted.step = (time: number, delta: number) => {
             if (!measure) return step(time, delta);
-            measure.frame(time);
             const start = performance.now();
             step(time, delta);
             measure.draw(time, performance.now() - start);
+          };
+          // About 60 a second on any screen, evenly (frame-cap.ts), as the
+          // Plaza and battles are. Uncapped, Phaser drew at every refresh:
+          // on a 164 Hz screen the browser then dropped frames unevenly,
+          // and the fighter came at 59 a second with a quarter of its
+          // frames late (owner's PC read-out, 15 Dec 2026). Skipped
+          // frames' time goes to the next frame drawn.
+          capGameFrames(booted);
+          // Every refresh, drawn or not: the screen's own rate.
+          const capped = booted.step;
+          booted.step = (time: number, delta: number) => {
+            measure?.frame(time);
+            capped(time, delta);
           };
         },
       },
