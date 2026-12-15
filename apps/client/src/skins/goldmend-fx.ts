@@ -171,9 +171,12 @@ const TIP_REACH = 16;
  * drawn ground (fx-ground.ts, where its shadow lies); at full size no
  * champion's halo comes down that far.
  */
+/** How far the halo reaches from its centre to its tips, at scale `sc`. */
+export const haloReach = (sc: number, scale = 1) =>
+  (40 * scale + TIP_REACH) * HALO_SCALE * sc;
+
 export function haloCentre(ctx: FxContext, scale = 1) {
-  const sc = ctx.sc * HALO_SCALE;
-  const reach = (40 * scale + TIP_REACH) * sc;
+  const reach = haloReach(ctx.sc, scale);
   return {
     x: ctx.headX - Math.cos(ctx.angle) * 26 * ctx.sc,
     y: Math.min(ctx.headMidY ?? ctx.headY, fxGroundY(ctx) - reach),
@@ -209,7 +212,8 @@ function backHalo(
     return { x: cx + (c * rad - s * off) * kx, y: cy + s * rad + c * off };
   };
   /** The layer the part at angle `ang` round the ring goes on. */
-  const layerAt = (ang: number) => (haloNear(view, ang) ? ctx.g : ctx.under);
+  const layerAt = (ang: number) =>
+    haloNear(view, ang) ? (ctx.halo ?? ctx.g) : ctx.under;
   /**
    * A ring of radius `rad`, each run on its layer, smooth and unbroken
    * (owner, 15 Dec: ellipse ends looked broken and spliced): RING_SEGMENTS

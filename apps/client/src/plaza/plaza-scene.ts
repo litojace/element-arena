@@ -232,6 +232,7 @@ import {
   drawWornBehind,
   drawWornFront,
   greetWearer,
+  PET_OVER_OWNER_REACH,
 } from "./plaza-cosmetics";
 import {
   PLAZA_MARGIN,
@@ -6416,6 +6417,17 @@ export function openPlaza(options: PlazaScreenOptions) {
     // depth order (plaza-depth.ts): long things (hurdles, goals, the
     // gantry, the food truck) behind or in front of each walker where they
     // actually meet, not by one number each.
+    // Each person once, so their pet can sort itself above them.
+    const bodies = new Map<object, Drawable>(
+      BODIES().map((b) => [
+        b,
+        spot(b.x, b.y, 12, 84, () => drawBody(g, b, time, photo), {
+          z: b.z || 0,
+          sw: 44,
+          name: b === P ? "me" : "body",
+        }),
+      ]),
+    );
     const items: (Drawable & { always?: boolean; sw?: number })[] = [
       ...TREES.map((o) => {
         const crown = o.t.pine ? o.t.pine.w / 2 : o.t.canopy.w / 2;
@@ -6765,16 +6777,12 @@ export function openPlaza(options: PlazaScreenOptions) {
         ),
       ),
       ...liveDrawables(g, time, vx0, vx1),
-      ...BODIES().map((b) =>
-        spot(b.x, b.y, 12, 84, () => drawBody(g, b, time, photo), {
-          z: b.z || 0,
-          sw: 44,
-          name: b === P ? "me" : "body",
-        }),
-      ),
-      // Pets stand on the ground beside their people, sorted with them.
-      ...petsNear().map((b) =>
-        spot(
+      ...bodies.values(),
+      // Pets stand on the ground beside their people, sorted with them, and
+      // over their person and its halo wherever they come near (plaza-depth.ts).
+      ...petsNear().map((b) => {
+        const owner = bodies.get(b);
+        return spot(
           b.pet.x,
           b.pet.y,
           8,
@@ -6783,9 +6791,10 @@ export function openPlaza(options: PlazaScreenOptions) {
           {
             sw: 24,
             name: b === P ? "my-pet" : "their-pet",
+            above: owner && { of: owner, reach: PET_OVER_OWNER_REACH },
           },
-        ),
-      ),
+        );
+      }),
     ];
     // Only what can reach the view (things reach up to ~340 px).
     const shown = items.filter(

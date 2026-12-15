@@ -143,13 +143,15 @@ for (const size of SIZES)
       expect(long).toBeGreaterThan(fw * 0.22);
       expect(long).toBeLessThan(fw * 0.5);
       // Close beside the fighter, on its left (owner, 5 Dec: "đứng sát sát
-      // vô tướng"), behind its edge: never into the middle of it.
+      // vô tướng"): never into the middle of it.
       expect(ink.r).toBeLessThan(fighter.l + fw * 0.25);
       expect(ink.l).toBeGreaterThan(fighter.l - fw * 0.3);
+      // Drawn over the fighter's canvas, so no halo covers it (owner,
+      // 15 Dec; lobby-pet-layer.spec.ts keeps it off the fighter's body).
       expect(
         await pet.evaluate((e) => getComputedStyle(e).zIndex),
-        "drawn under the fighter",
-      ).toBe("0");
+        "drawn over the fighter's canvas",
+      ).toBe("2");
       // A little behind: its feet above the fighter's shadow, never below
       // the fighter's box.
       expect(ink.b).toBeLessThan(fighter.t + fw * 0.93);

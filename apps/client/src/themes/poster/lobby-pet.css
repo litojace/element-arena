@@ -6,9 +6,11 @@
    93%), its middle 3% inside the figure's left edge, close to the fighter
    to save room (owner, 5 Dec: "đứng sát sát vô tướng xíu"), its
    box 40% of the figure (the pet draws about a third of the fighter's
-   height). It stands behind the fighter's edge (drawn under it), so it
-   never covers the fighter, and in the room the left seat leaves while you
-   are alone. The INVITE keeps the right.
+   height). It is drawn over the fighter's canvas (z-index 2 to its 1), so
+   no halo or glow the fighter's skin draws ever covers it (owner, 15 Dec:
+   "nhớ là vòng nằm sau pet nha"); it stands clear of the fighter's body,
+   so it never covers the fighter (lobby-pet-layer.spec.ts). In the room
+   the left seat leaves while you are alone. The INVITE keeps the right.
 
    The canvas is larger than the pet's box, by the frame its rig sets on
    it (pets/pet-frame.ts: room for a hover, a hop, raised arms and every
@@ -21,7 +23,7 @@
 }
 :root[data-ui="poster"] .lobby-layer .lobby-pet {
   position: absolute;
-  z-index: 0;
+  z-index: 2;
   left: calc(var(--pet-x) - var(--pet) * var(--pet-fx-mid));
   top: calc(var(--pet-floor) - var(--pet) * var(--pet-fx-ground));
   width: calc(var(--pet) * var(--pet-fx-size));
@@ -87,11 +89,12 @@
 }
 
 /* A friend's pet stands beside them the same way: its host lies over the
-   friend's art box (lobby-screen.ts slotMarkup), under their fighter. */
+   friend's art box (lobby-screen.ts slotMarkup), over their fighter's
+   canvas as yours is. */
 :root[data-ui="poster"] .lobby-layer .lobby-seat-pet {
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: 2;
   pointer-events: none;
 }
 

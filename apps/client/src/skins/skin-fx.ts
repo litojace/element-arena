@@ -97,6 +97,12 @@ export interface FxContext {
   g: Phaser.GameObjects.Graphics;
   /** Drawn behind the fighter. */
   under: Phaser.GameObjects.Graphics;
+  /**
+   * A back halo's layer in front of the fighter: over its body, under its
+   * pet (animation/rig-depth.ts). Falls back to `g` where the surface has
+   * no such layer (the Plaza sorts its pets itself).
+   */
+  halo?: Phaser.GameObjects.Graphics;
   emit: (p: FxParticle) => void;
   chance: (rate: number, dt: number) => boolean;
   /** Where the fighter's feet are, and the head top, in screen pixels. */

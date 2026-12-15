@@ -34,6 +34,7 @@ import {
 } from "../skins/collection-fx";
 import { drawColorsFx, isColors } from "../skins/colors-fx";
 import { canvasGraphics } from "../skins/fx-canvas";
+import { haloReach } from "../skins/goldmend-fx";
 import { headMiddle } from "../skins/head-fit";
 import {
   FX_GRAVITY,
@@ -99,6 +100,12 @@ export const plazaGround = (id?: string | null) => {
 };
 /** Colors' scale (Plaza px per rig unit; a rig unit is two art units). */
 export const PLAZA_COLORS_SCALE = PLAZA_PX_PER_ART * 2;
+/**
+ * How near a pet comes to its person before it sorts over them (Plaza px):
+ * as far as a back halo reaches round the head, so a pet is never drawn
+ * under its person's halo (plaza-depth.ts `above`).
+ */
+export const PET_OVER_OWNER_REACH = haloReach(PLAZA_COLORS_SCALE);
 /** At most this many Colors particles per fighter. */
 export const PLAZA_FX_CAP = 24;
 /** At most this many skin, entrance and victory particles per fighter. */

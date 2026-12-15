@@ -40,6 +40,13 @@ export interface Drawable {
   below?: number;
   /** Drawn even when its foot is off screen (beams reaching in). */
   always?: boolean;
+  /**
+   * Drawn over this other thing whenever its picture comes within `reach`
+   * px of that one's, wherever it stands: a pet over its owner and the
+   * owner's halo (owner, 15 Dec: "vòng nằm sau pet"; animation/rig-depth.ts
+   * keeps the same rule in battle).
+   */
+  above?: { of: Drawable; reach: number };
   /** For tests and the debug order. */
   name?: string;
   draw: () => void;
@@ -121,6 +128,18 @@ export function order(a: Drawable, b: Drawable): number {
 const overlaps = (a: ScreenBox, b: ScreenBox) =>
   a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 
+const grown = (b: ScreenBox, r: number): ScreenBox => ({
+  x0: b.x0 - r,
+  x1: b.x1 + r,
+  y0: b.y0 - r,
+  y1: b.y1 + r,
+});
+/** -1 or 1 when one is set `above` the other and near it; 0 otherwise. */
+function aboveOrder(a: Drawable, b: Drawable, ba: ScreenBox, bb: ScreenBox) {
+  if (a.above?.of === b && overlaps(ba, grown(bb, a.above.reach))) return 1;
+  if (b.above?.of === a && overlaps(bb, grown(ba, b.above.reach))) return -1;
+  return 0;
+}
 /**
  * The list in drawing order: anything behind another it overlaps on screen
  * comes first. Among things free to go, the farthest (smallest y) first, so
@@ -140,8 +159,9 @@ export function depthSort(list: Drawable[]): Drawable[] {
   const need = new Array<number>(n).fill(0);
   for (let i = 0; i < n; i++)
     for (let j = i + 1; j < n; j++) {
-      if (!overlaps(box[i], box[j])) continue;
-      if (order(list[i], list[j]) < 0) {
+      const forced = aboveOrder(list[i], list[j], box[i], box[j]);
+      if (!forced && !overlaps(box[i], box[j])) continue;
+      if ((forced || order(list[i], list[j])) < 0) {
         after[i].push(j);
         need[j]++;
       } else {
