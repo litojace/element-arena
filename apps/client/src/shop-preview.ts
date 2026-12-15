@@ -10,6 +10,7 @@ import {
 import { rigAssets, skinSuffix, type RigAsset } from "./animation/assets";
 import { FighterRig } from "./animation/rig";
 import { loadRigTextures, setRigTextureScale } from "./animation/rig-textures";
+import { keepRigPartsAsPixels } from "./animation/rig-raster";
 import { SKINS } from "./animation/cosmetics";
 import { DRAWN_ENTRANCES, drawCollectionAura } from "./skins/collection-fx";
 import { auraScale as auraSizeFor } from "./aura-size";
@@ -669,6 +670,9 @@ export function mountShopPreview(
     create() {
       if (disposed) return;
       scene = this;
+      // A canvas renders an SVG image's vectors on every draw: each part
+      // is painted once and drawn from its pixels (animation/rig-raster.ts).
+      keepRigPartsAsPixels(this);
       this.floor = this.add.graphics().setDepth(0);
       this.aura = this.add
         .graphics()

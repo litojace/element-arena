@@ -14,6 +14,7 @@ const ids = {
   ben: "00000000-0000-4000-8000-00000000f0b1",
   guest: "00000000-0000-4000-8000-00000000f0c1",
   cleo: "00000000-0000-4000-8000-00000000f0d1",
+  dana: "00000000-0000-4000-8000-00000000f0e1",
 };
 async function as(id: string) {
   await db.exec(
@@ -117,10 +118,10 @@ it("gives each signed-in player one stable token, and none to a guest", async ()
   await expect(tokenOf(ids.guest)).rejects.toThrow(/Save your account/);
 });
 
-it("grants once: 5,000 coins, the frame, the aura and the title", async () => {
+it("grants once: 6,000 coins, the frame, the aura and the title", async () => {
   const before = await balance(ids.ana);
   const r = await grant(await tokenOf(ids.ana), "tx-ana-1");
-  expect(r).toEqual({ owned: true, duplicate: false, balance: before + 5000 });
+  expect(r).toEqual({ owned: true, duplicate: false, balance: before + 6000 });
   expect(await owns(ids.ana)).toEqual({
     items: ["founder-aura", "founder-frame"],
     title: true,
@@ -132,7 +133,7 @@ it("grants once: 5,000 coins, the frame, the aura and the title", async () => {
       [ids.ana],
     )
   ).rows;
-  expect(ledger).toEqual([{ amount: 5000, reason: IAP_LEDGER.grant }]);
+  expect(ledger).toEqual([{ amount: 6000, reason: IAP_LEDGER.grant }]);
 });
 
 it("doesn't grant a resent receipt again", async () => {
@@ -169,7 +170,7 @@ it("refuses an unknown token and another product", async () => {
 it("a refund takes back the cosmetics and the coins, once", async () => {
   const token = await tokenOf(ids.ben);
   await grant(token, "tx-ben-1");
-  expect(await balance(ids.ben)).toBe(5000);
+  expect(await balance(ids.ben)).toBe(6000);
   // Ben wears the frame and the title.
   await owner();
   await db.exec(
@@ -180,7 +181,7 @@ it("a refund takes back the cosmetics and the coins, once", async () => {
   expect(await revoke("tx-ben-1")).toEqual({
     found: true,
     duplicate: false,
-    takenBack: 5000,
+    takenBack: 6000,
     clawbackDue: 0,
   });
   expect(await balance(ids.ben)).toBe(0);
@@ -212,7 +213,7 @@ it("a refund after the coins are spent takes what is left and keeps the rest due
   );
   expect(await revoke("tx-cleo-1")).toMatchObject({
     takenBack: 1200,
-    clawbackDue: 3800,
+    clawbackDue: 4800,
   });
   expect(await balance(ids.cleo)).toBe(0);
   // After a refund the player can buy the pack again.
@@ -220,6 +221,21 @@ it("a refund after the coins are spent takes what is left and keeps the rest due
     owned: true,
     duplicate: false,
   });
+});
+
+it("a refund takes back what that purchase was granted, not today's amount", async () => {
+  await grant(await tokenOf(ids.dana), "tx-dana-1");
+  expect(await balance(ids.dana)).toBe(6000);
+  // As if granted before the pack went from 5,000 to 6,000 coins (15 Dec).
+  await owner();
+  await db.exec(
+    `update public.arena_iap_purchases set coins=5000 where transaction_id='tx-dana-1'`,
+  );
+  expect(await revoke("tx-dana-1")).toMatchObject({
+    takenBack: 5000,
+    clawbackDue: 0,
+  });
+  expect(await balance(ids.dana)).toBe(1000);
 });
 
 it("an unknown transaction's refund is a no-op", async () => {

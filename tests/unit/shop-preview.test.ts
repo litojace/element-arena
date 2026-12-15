@@ -35,6 +35,7 @@ const mock = vi.hoisted(() => ({
   finish: undefined as (() => void) | undefined,
   autoLoad: true,
   canvas: { setAttribute: vi.fn(), remove: vi.fn() },
+  keptAsPixels: vi.fn(),
 }));
 vi.mock("phaser", () => ({
   default: {
@@ -128,6 +129,9 @@ vi.mock("../../apps/client/src/animation/rig", () => ({
     render = mock.render;
     destroy = mock.rigDestroy;
   },
+}));
+vi.mock("../../apps/client/src/animation/rig-raster", () => ({
+  keepRigPartsAsPixels: mock.keptAsPixels,
 }));
 vi.mock("../../apps/client/src/skins/collection-fx", () => ({
   drawCollectionAura: vi.fn(),
@@ -364,6 +368,12 @@ describe("Shop live previews", () => {
     // The label stays "Hold to compare" (the old toggle renamed itself).
     expect(p.compare.textContent).toBe("Compare original");
     dispose();
+  });
+  it("keeps its rig parts as pixels: a canvas renders an SVG image again on every draw", () => {
+    // The Mythicals' lag in the Lobby (15 Dec 2026; animation/rig-raster.ts).
+    preview();
+    expect(mock.keptAsPixels).toHaveBeenCalledTimes(1);
+    expect(mock.keptAsPixels).toHaveBeenCalledWith(mock.scene);
   });
   it("loads only the front-facing textures needed by the Shop", () => {
     const { dispose } = preview();
