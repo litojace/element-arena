@@ -144,7 +144,8 @@ export const players = {
     "Your guest pass, records, titles and everything you've earned are removed for good. This can't be undone.",
   "players.delete.account":
     "Your login, records, titles, coins, skins and friends are removed for good. Matches and raids you played stay for the other players, under “Deleted player”. This can't be undone.",
-  "players.delete.purchases": "Your Founder pack goes too: no store can restore it to another account.",
+  "players.delete.purchases":
+    "Your Founder pack goes too: no store can restore it to another account.",
   "players.delete.type": "Type {word} to confirm",
   "players.delete.forever": "Delete forever",
   "players.delete.typeToDelete": "Type {word} to delete your account.",

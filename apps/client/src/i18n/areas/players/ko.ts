@@ -134,7 +134,8 @@ const lines: Lines<typeof players> = {
     "게스트 패스, 기록, 칭호, 얻은 모든 것이 영구 삭제돼요. 되돌릴 수 없어요.",
   "players.delete.account":
     "로그인, 기록, 칭호, 코인, 스킨, 친구가 영구 삭제돼요. 플레이한 매치와 레이드는 ‘삭제된 플레이어’로 다른 플레이어에게 남아요. 되돌릴 수 없어요.",
-  "players.delete.purchases": "파운더 팩도 함께 사라져요. 스토어에서 다른 계정으로 복원할 수 없어요.",
+  "players.delete.purchases":
+    "창립 팩도 함께 사라져요. 스토어에서 다른 계정으로 복원할 수 없어요.",
   "players.delete.type": "확인하려면 {word} 입력",
   "players.delete.forever": "영구 삭제",
   "players.delete.typeToDelete": "{word}을(를) 입력하면 계정이 삭제돼요.",

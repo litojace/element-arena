@@ -13,6 +13,8 @@
 import type { CharacterId } from "@arena/shared";
 import { FOUNDER_PACK } from "../../../../packages/shared/src/founder-pack";
 import { cosmeticPicture } from "../cosmetic-picture";
+import { fighterAvatar } from "../fighter-art";
+import { framePortrait } from "../portraits";
 import { t } from "../i18n";
 import { menuIcon, type IconName } from "../menu-icons";
 import { coins } from "../shop-ui";
@@ -57,7 +59,14 @@ export function founderCard(champion: CharacterId) {
     piece(
       "frame",
       face(
-        cosmeticPicture(FOUNDER_PACK.frameId, champion, "founder-frame"),
+        // The frame as worn: round your fighter's portrait (an empty
+        // portrait until its art is registered: then the icon shows).
+        founderPieceDrawn("frame")
+          ? framePortrait(
+              fighterAvatar(champion, "founder-frame"),
+              FOUNDER_PACK.frameId,
+            )
+          : "",
         "star",
         esc(t("shop.founder.frame")),
       ),
