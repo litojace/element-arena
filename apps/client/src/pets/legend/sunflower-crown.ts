@@ -17,14 +17,20 @@ export const SUNFLOWER: Record<PetView, [number, number]> = {
   back3q: [51, 37],
   back: [50, 37],
 };
-/** Turned three-quarters or side on, the flower narrows: it faces you less. */
+/**
+ * Turned three-quarters or side on, the flower narrows only a little: a
+ * sunflower's head turns to the light, so it mostly faces you still (owner,
+ * 15 Dec: side on at half its width it looked "bị ép lại dẹp", pressed flat).
+ */
 const TURN: Record<PetView, number> = {
   front: 1,
-  front3q: 0.78,
-  side: 0.5,
-  back3q: 0.78,
+  front3q: 0.9,
+  side: 0.8,
+  back3q: 0.9,
   back: 1,
 };
+/** How far its green back shows past its face when turned (art units). */
+const DEPTH = 9;
 /** Petals a ring (two rings, the inner offset by half a petal). */
 const PETALS = 16;
 /**
@@ -130,6 +136,13 @@ export function sunflowerCrown(p: FormPaint, view: PetView): FormPieces {
   const flower = back
     ? outer + inner + sepals + face
     : sepals + outer + inner + face;
-  const grown = `<g transform="translate(${x} ${y}) scale(${GROW}) translate(${-x} ${-y})">${defs + flower}</g>`;
+  // Turned, its head has thickness: its green back shows past its face on
+  // the side away from you (the art faces left, so behind it is +x).
+  const turnedBy = 1 - TURN[view];
+  const thick =
+    !back && turnedBy > 0
+      ? `<ellipse cx="${f(x + turnedBy * DEPTH)}" cy="${y}" rx="${f(5.8 + turnedBy * 4)}" ry="6.2" fill="${green}" stroke="${line}" stroke-width=".8"/>`
+      : "";
+  const grown = `<g transform="translate(${x} ${y}) scale(${GROW}) translate(${-x} ${-y})">${defs + thick + flower}</g>`;
   return { accTop: { over: turned(grown, x, TURN[view]) } };
 }
