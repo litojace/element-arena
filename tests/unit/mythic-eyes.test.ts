@@ -98,3 +98,33 @@ describe("Mythical eyes", () => {
     }
   });
 });
+
+/**
+ * A white four-point star: the shape `sparkle` (creature-design.ts) and the
+ * finish's `star` draw, four curves round a point, filled white.
+ */
+const WHITE_STAR =
+  /<path d="M[-\d. ]+(?:Q[-\d. ]+){4}Z" fill="#(?:ffffff|fff)" stroke="none"\/>/g;
+
+describe("One white star per eye (owner, 14 Dec: never two stacked)", () => {
+  it("draws exactly one white star in each open Mythical eye, front and side", () => {
+    for (const [skin] of mythicals) {
+      // Sunbara's eyes are closed in bliss: no catchlight at all.
+      if (championOf(skin) === "sunbara") continue;
+      for (const [dir, count] of [
+        ["down", 2],
+        ["left", 1],
+      ] as const)
+        for (const stage of [1, 3])
+          expect(
+            eyes(skin, dir, stage).match(WHITE_STAR)?.length ?? 0,
+            `${skin} ${dir} stage ${stage}`,
+          ).toBe(count);
+    }
+  });
+
+  it("keeps a champion's own star catchlights when no finish is worn", () => {
+    const own = creatureLayers("voltkit", "down", "normal").layers.eyes;
+    expect(own.match(WHITE_STAR)?.length).toBe(4);
+  });
+});

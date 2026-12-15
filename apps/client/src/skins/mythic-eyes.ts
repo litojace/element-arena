@@ -91,7 +91,15 @@ type Box = readonly [number, number, number, number];
  */
 const SHAPE: Record<
   EyeStyle | "glow",
-  { iris: Box | null; lid: number; bead?: Box }
+  {
+    iris: Box | null;
+    lid: number;
+    bead?: Box;
+    /** The star catchlight's radius, in w (0.52 unless the eye needs less). */
+    star?: number;
+    /** Where the star sits, [dx in w, dy in h], if not over the upper glint. */
+    starAt?: readonly [number, number];
+  }
 > = {
   round: { iris: [0, 0.3, 0.74, 0.52], lid: 1 },
   sparkle: { iris: [0, 0.3, 0.74, 0.52], lid: 1 },
@@ -106,7 +114,13 @@ const SHAPE: Record<
   frost: { iris: [0, 0.3, 0.74, 0.52], lid: 1 },
   keen: { iris: [0, 0.3, 0.74, 0.52], lid: 1 },
   content: { iris: null, lid: 0.1 },
-  star: { iris: [0, 0.15, 0.77, 0.71], lid: 1 },
+  // Its yellow star is its pupil: the white star stays small, clear of it.
+  star: {
+    iris: [0, 0.15, 0.77, 0.71],
+    lid: 1,
+    star: 0.32,
+    starAt: [-0.46, -0.52],
+  },
   // Small beady eyes, drawn 6 units up from the eye line.
   bead: { iris: null, lid: 0.62, bead: [0, -0.45, 0.72, 0.62] },
   leaf: { iris: [0, 0.3, 0.74, 0.52], lid: 1 },
@@ -160,10 +174,13 @@ export function eyeFinish(eye: OpenEye, ink: EyeInk | null): string {
     // The big catchlight as a star, white over the round one, kept under
     // a lowered lid (Terradon's, Mossloth's): smaller and lower there.
     const room = Math.min(1, shape.lid / 0.7);
+    const [sx, sy] = shape.starAt
+      ? [x + shape.starAt[0] * w, y + shape.starAt[1] * h]
+      : [x - w * 0.3, y - Math.min(h * 0.36, top * 0.2)];
     out += star(
-      x - w * 0.3,
-      y - Math.min(h * 0.36, top * 0.2),
-      w * Math.max(0.22, 0.52 * room),
+      sx,
+      sy,
+      w * Math.max(0.22, (shape.star ?? 0.52) * room),
       "#ffffff",
     );
   } else if (shape.bead) {
