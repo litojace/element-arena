@@ -145,8 +145,9 @@ decides, merges and coordinates on its own, without waiting to be asked:
   and production settings outside this repo.
 - **Model and effort for a new session** (owner, 8 Dec). By default a
   session you start with `create_session` runs model `opus`, effort
-  `medium`. Fixing main red runs model `fable`, effort `high` (already
-  approved: "A fresh session fixes main", below). A session on model
+  `medium`. Fixing main red runs model `fable`, effort `medium`, raised
+  to `high` on the signs in "A fresh session fixes main", below (already
+  approved). A session on model
   `fable` or effort `high` starts its title with "🟣 " and its model and
   effort in capitals ("🟣 FABLE HIGH · <task>"), and keeps that prefix
   when it renames itself, so the owner spots it. Never raise the model or
@@ -820,11 +821,18 @@ specs)`): wait for it to be green too, since CI's renderer is far slower
   **A fresh session fixes main** (owner, 7 Dec): when the issue opens,
   the coordinator (or the first session that sees it, if none) starts a
   new session for it with `create_session`, model `fable`, effort
-  `high` (owner, 8 Dec), whose one task is to find the cause and fix it
+  `medium` (owner, 15 Dec), whose one task is to find the cause and fix it
   at the root (a test loosened or rerun only when the record shows the
   game is right). It takes the 🔴🟣 title, says on the issue that it owns the fix,
   and talks with the sessions whose PRs are suspects: they answer its
   questions and measure on request, but don't open competing fixes.
+  **Raise it to effort `high`** (owner, 15 Dec) when the cause is still
+  not found after about 1–2 hours, the first hypothesis is disproved, or
+  the failure happens only on CI and can't be reproduced locally (a
+  timing or ordering race). The coordinator then starts a new session
+  (`create_session`, model `fable`, effort `high`) with the 🔴 title. The
+  first session hands it everything it found (runs, logs, hypotheses
+  ruled out) and stops, so two sessions never work the same fix.
   Judge the cost before you start (owner, 7 Dec): if the fix would
   likely bring this account near its usage limit, or a session's
   `rate_limit_info` already reads `allowed_warning` or worse, start no
