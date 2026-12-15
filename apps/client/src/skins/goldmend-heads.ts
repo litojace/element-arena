@@ -50,28 +50,32 @@ const mid = (b: Rect): [number, number] => [
   (b.y0 + b.y1) / 2,
 ];
 
-/** Voltkit's goggles, re-made: porcelain lenses in gold rims on a gold strap, pushed up on the brow. */
-const goggles: HeadDesign = ({ k, light, hot }) => {
+/**
+ * Voltkit's goggles gone for Goldmend's own piece (owner, 15 Dec: every base
+ * accessory replaced, not re-made): a gold circlet on the brow with a
+ * porcelain lightning bolt rising from its front, lit with its light.
+ */
+const boltCirclet: HeadDesign = ({ k, light, hot }) => {
   const top = skullTop(k),
     brow = browLine(k);
-  const y = top + (brow - top) * 0.55,
-    h = 4.4;
-  const lens = ([x, ly]: [number, number]) =>
-    k.circle(x, ly, 9, GLAZE.white, k.ink, 1) +
-    k.circle(x, ly, 7.4, "none", GLAZE.gilt, 2.6) +
-    k.lume("pulse", k.circle(x, ly, 5, light, "none", 0), 2, light) +
-    k.circle(x - 1.6, ly - 1.8, 1.3, hot, "none", 0);
-  const lenses = k.back
-    ? k.path(
-        `M${r1(k.hx - 4)} ${r1(y + 0.5)}h8v${h}h-8Z`,
-        GLAZE.gilt,
-        k.ink,
-        0.8,
-      )
+  const y = top + (brow - top) * 0.5,
+    h = 3.6;
+  /** A lightning bolt standing on (x, by), `s` tall. */
+  const bolt = (x: number, by: number, s: number) => {
+    const d = `M${r1(x - s * 0.16)} ${r1(by)}L${r1(x + s * 0.22)} ${r1(by - s * 0.5)}L${r1(x + s * 0.02)} ${r1(by - s * 0.5)}L${r1(x + s * 0.18)} ${r1(by - s)}L${r1(x - s * 0.24)} ${r1(by - s * 0.42)}L${r1(x - s * 0.04)} ${r1(by - s * 0.42)}Z`;
+    return (
+      k.path(d, GLAZE.white, k.ink, 0.9) +
+      k.lume("pulse", k.path(d, "none", light, 1.2), 2, light) +
+      k.circle(x, by + 1, 2, GLAZE.gilt, k.ink, 0.6) +
+      k.circle(x - 0.4, by + 0.6, 0.6, hot, "none", 0)
+    );
+  };
+  const crest = k.back
+    ? ""
     : k.side
-      ? lens(bandFront(k, y, h))
-      : lens(onWrapBand(k, y, h, -0.4)) + lens(onWrapBand(k, y, h, 0.4));
-  return { flame: goldBand(k, y, h) + lenses };
+      ? bolt(...bandFront(k, y, h), 26)
+      : bolt(...onWrapBand(k, y, h, 0), 30);
+  return { flame: goldBand(k, y, h) + crest };
 };
 
 /** Cindrake's three-tongue crest, re-made as three gold and porcelain flame-feathers, tips lit. */
@@ -303,29 +307,39 @@ const starStitch: HeadDesign = ({ k, light }) => {
   return { flame: stars + clasp };
 };
 
-/** Coilemur's horseshoe magnet, re-made in gold with porcelain poles, sparking with its light. */
-const goldClip: HeadDesign = (h) => {
+/**
+ * Coilemur's horseshoe magnet gone for Goldmend's own piece (owner, 15 Dec:
+ * "coilemur vẫn còn thanh nam châm"): a porcelain orb floating where the
+ * magnet sat, a tilted gold ring orbiting it, a spark of its light riding
+ * the ring. Its far half of the ring behind the orb, its near half in front.
+ */
+const orbitSigil: HeadDesign = (h) => {
   const { k, light, hot } = h;
   const b = boxOf(h.own);
   if (!b) return halo(h);
-  const [x] = mid(b),
-    w = (b.x1 - b.x0) / 2,
-    yb = b.y1,
-    yt = b.y0;
-  const shoe = `M${x - w} ${yb}V${(yt + yb) / 2}Q${x - w} ${yt} ${x} ${yt}Q${x + w} ${yt} ${x + w} ${(yt + yb) / 2}V${yb}H${x + w * 0.45}V${(yt + yb) / 2}Q${x + w * 0.45} ${yt + w * 0.55} ${x} ${yt + w * 0.55}Q${x - w * 0.45} ${yt + w * 0.55} ${x - w * 0.45} ${(yt + yb) / 2}V${yb}Z`;
+  const [x, cy] = mid(b),
+    r = Math.min(7.5, (b.x1 - b.x0) / 2),
+    y = cy - 2;
+  const rx = r * 2.1,
+    ry = r * 0.7,
+    tilt = -14;
+  const arc = (far: boolean) =>
+    `<path transform="rotate(${tilt} ${r1(x)} ${r1(y)})" d="M${r1(x - rx)} ${r1(y)}A${r1(rx)} ${r1(ry)} 0 0 ${far ? 1 : 0} ${r1(x + rx)} ${r1(y)}" fill="none" stroke-linecap="round"`;
+  const ring = (far: boolean) =>
+    `${arc(far)} stroke="${k.ink}" stroke-width="2.6"/>${arc(far)} stroke="${GLAZE.gilt}" stroke-width="1.5"/>`;
+  const sparkX = x + rx * 0.92,
+    sparkY = y - rx * 0.92 * Math.tan((-tilt * Math.PI) / 180);
   return {
     flame:
-      k.path(shoe, GLAZE.gilt, k.ink, 0.9) +
-      k.path(
-        `M${x - w} ${yb}h${w * 0.55}v3.5h${-w * 0.55}ZM${x + w * 0.45} ${yb}h${w * 0.55}v3.5h${-w * 0.55}Z`,
-        GLAZE.white,
-        k.ink,
-        0.7,
-      ) +
+      ring(true) +
+      k.circle(x, y, r, GLAZE.white, k.ink, 0.9) +
+      k.lume("pulse", k.circle(x, y, r * 0.55, light, "none", 0), 2, light) +
+      k.circle(x - r * 0.35, y - r * 0.35, r * 0.22, "#ffffff", "none", 0) +
+      ring(false) +
       k.lume(
         "twinkle",
-        k.path(k.star(x + w + 4, yt - 2, 3.6, 4, 0.35), light, "none", 0) +
-          k.circle(x + w + 4, yt - 2, 1, hot, "none", 0),
+        k.path(k.star(sparkX, sparkY, 3.2, 4, 0.35), light, "none", 0) +
+          k.circle(sparkX, sparkY, 0.9, hot, "none", 0),
         6,
         light,
       ),
@@ -365,37 +379,42 @@ const frostCrown: HeadDesign = (ctx) => {
 };
 
 /**
- * Halcyra keeps its beak; its forehead gem becomes a Goldmend gem and its
- * visor's ring a gold ring round a porcelain-tinted lens, each where it was.
+ * Halcyra's monocle gone for Goldmend's own piece (owner, 15 Dec: every base
+ * accessory replaced): a gold circlet with three porcelain feathers fanned
+ * above its brow, the middle one set with a gem of its light. Its own crest
+ * is kept; the monocle and its gem (`data-swap`) are taken off.
  */
-const goldVisor: HeadDesign = (h) => {
+const featherCirclet: HeadDesign = (h) => {
   const { k, light, hot } = h;
-  const swap = /<g data-swap="1">[\s\S]*?<\/g>/.exec(h.own)?.[0];
   const kept = h.own.replace(/<g data-swap="1">[\s\S]*?<\/g>/g, "");
-  // On the face: from behind only the kept art.
-  if (!swap || k.back) return { flame: kept };
-  // The swapped pieces sit inside the head's own wrapper: measure them in it.
-  const wrap = /^<g transform="[^"]+">/.exec(h.own)?.[0] ?? "";
-  const gemBox = boxOf(wrap + swap);
-  const ring = /<(circle|ellipse)\b[^>]*fill="none"[^>]*>/.exec(swap)?.[0];
-  const visor = ring ? boxOf(wrap + ring) : null;
-  let art = kept;
-  if (visor) {
-    const [x, y] = mid(visor),
-      r = (visor.x1 - visor.x0) / 2;
-    art +=
-      k
-        .circle(x, y, r, light, "none", 0)
-        .replace("<circle", '<circle opacity=".18"') +
-      k.circle(x, y, r, "none", k.ink, 3.6) +
-      k.circle(x, y, r, "none", GLAZE.gilt, 2.2) +
-      k.circle(x, y, r - 1.4, "none", GLAZE.white, 0.6);
+  const top = skullTop(k),
+    brow = browLine(k);
+  const y = top + (brow - top) * 0.6,
+    hh = 3.4;
+  /** A porcelain feather standing on (x, by), leaning `lean` degrees. */
+  const feather = (x: number, by: number, len: number, lean: number) =>
+    `<g transform="rotate(${lean} ${r1(x)} ${r1(by)})">` +
+    k.path(
+      `M${r1(x)} ${r1(by)}C${r1(x - 4.4)} ${r1(by - len * 0.4)} ${r1(x - 3.2)} ${r1(by - len * 0.85)} ${r1(x)} ${r1(by - len)}C${r1(x + 3.2)} ${r1(by - len * 0.85)} ${r1(x + 4.4)} ${r1(by - len * 0.4)} ${r1(x)} ${r1(by)}Z`,
+      GLAZE.white,
+      k.ink,
+      0.8,
+    ) +
+    k.line(`M${r1(x)} ${r1(by)}V${r1(by - len * 0.9)}`, GLAZE.gilt, 0.9) +
+    `</g>`;
+  let crest = "";
+  if (!k.back) {
+    const [x, by] = k.side ? bandFront(k, y, hh) : onWrapBand(k, y, hh, 0);
+    const spread = k.side ? [0] : [-1, 0, 1];
+    crest =
+      spread
+        .filter((u) => u !== 0)
+        .map((u) => feather(x + u * 5, by, 18, u * 28))
+        .join("") +
+      feather(x, by, 24, k.side * 10) +
+      gem(k, x, by - 1, 2.4, light, hot);
   }
-  if (gemBox) {
-    const [x, y] = mid(gemBox);
-    art += gem(k, x, y + 1, 4, light, hot);
-  }
-  return { flame: art };
+  return { flame: kept + goldBand(k, y, hh) + crest };
 };
 
 /**
@@ -603,7 +622,7 @@ const ASTRABUN_HALO = 9.5;
 const ASTRABUN_LIFT = 18;
 
 const HEADS: Record<CharacterId, HeadDesign> = {
-  voltkit: goggles,
+  voltkit: boltCirclet,
   cindrake: flameFeathers,
   tidefin: bandana,
   auralynx: diadem,
@@ -612,10 +631,10 @@ const HEADS: Record<CharacterId, HeadDesign> = {
   mystowl: crescentGem,
   terradon: porcelainSprout,
   duskveil: starStitch,
-  coilemur: goldClip,
+  coilemur: orbitSigil,
   pyranda: (h) => halo(h, emberMark(h)),
   glacelle: frostCrown,
-  halcyra: goldVisor,
+  halcyra: featherCirclet,
   sunbara: gildedYuzu,
   // Its moon mark is anatomy: kept, with a halo of crescents.
   astrabun: (h) => ({
