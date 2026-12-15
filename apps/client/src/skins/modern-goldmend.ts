@@ -4,7 +4,7 @@ import type { CreaturePart } from "../creature-design";
 import { GOLDMEND_LOOK, ELEMENT_LIGHT, GLAZE } from "./goldmend-look";
 import { r1, stageKit } from "./goldmend-kit";
 import { goldmendHeld } from "./goldmend-held";
-import { goldmendMotifSvg } from "./goldmend-motifs";
+import { goldmendCloisonne } from "./goldmend-cloisonne";
 import {
   DESIGNS,
   backUnder,
@@ -82,7 +82,8 @@ function stageGold(k: Kit, light: string) {
   const seal = { x, y: k.T + 6 };
   const rays = [-2, -1, 1, 2]
     .map((i) => {
-      const a = Math.PI / 2 + i * 0.42;
+      // Out to the sides, clear of the cloisonné bib below the seal.
+      const a = Math.PI / 2 + Math.sign(i) * (0.75 + Math.abs(i) * 0.4);
       const p = (d: number) =>
         `${r1(seal.x + Math.cos(a) * d)} ${r1(seal.y + Math.sin(a) * d)}`;
       return `M${p(7)}L${p(13)}`;
@@ -136,9 +137,8 @@ export function goldmendStageSvg(
   const out: [CreaturePart, string][] = [];
   const k = stageKit(id, dir, head, out);
   const el = ELEMENT_LIGHT[look.element];
-  // Ornament on the cuirass (proposal: goldmend-motifs.ts), under the stage gold.
-  const motif = goldmendMotifSvg(id, dir, stage, k, el);
-  if (motif) k.put("body", motif);
+  // Cloisonné on the cuirass (goldmend-cloisonne.ts), under the stage gold.
+  k.put("body", goldmendCloisonne(id, dir, stage, k, el).svg);
   if (stage >= 3) k.put("body", stageGold(k, el.light));
   return out;
 }

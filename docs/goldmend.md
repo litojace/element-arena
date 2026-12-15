@@ -44,6 +44,16 @@ Shop's rows: `20261214170000_goldmend_mythicals.sql`.
   skin mythic mới ko cần thiết lắm, bỏ đi"): no kintsugi pattern on any
   part and no crack seams on the cuirass, at any stage, in any view
   (`goldmend-no-cracks.test.ts`; before and after in `goldmend/no-cracks/`).
+- **Cloisonné in place of the cracks** (owner, 15 Dec: "bỏ vết nứt thì
+  áo quần của tướng nhìn đơn giản quá. thiết kế thêm họa tiết bù lại";
+  direction 3 of [goldmend/motifs/](goldmend/motifs/README.md)): a bib of
+  enamel petals in gold wire below the collar, hung under any V-neck, and
+  enamel scallops along the hem, front, side and back; Stage III a second
+  row of petals, beads and glints. Placed by and clipped to the champion's
+  own garment cut; only curves, nothing crack-like; the enamel is the
+  element's light round a deeper shade, warm lights deepened further so they
+  never melt into the gold (`goldmend-cloisonne.test.ts`). A back split down
+  the middle (Lumoth's, Cindrake's) keeps only the hem.
 - **Nothing covers a halo** (owner, 14 Dec), and a halo is on a layer the
   battle rig draws (`goldmend-art.test.ts`). Pieces on or beside the head
   stay clear of the eyes and under no other part
@@ -63,6 +73,7 @@ Shop's rows: `20261214170000_goldmend_mythicals.sql`.
 | The restyle steps on marked shapes                      | `skins/goldmend-restyle.ts`, `art/marks.ts`                                            |
 | Swapped pieces and Stage III emblems                    | `skins/goldmend-pieces*.ts`, `skins/goldmend-emblems.ts`                               |
 | The cracks, kept off the face and trim                  | `skins/goldmend-cracks.ts`, `art/pattern-over.ts`, `art/face.ts`, `art/costume-cut.ts` |
+| The cloisonné on the cuirass                            | `skins/goldmend-cloisonne.ts`, `skins/cut-outline.ts`                                  |
 | Head pieces and halos                                   | `skins/goldmend-heads.ts`, `skins/goldmend-head-kit.ts`                                |
 | Held pieces                                             | `skins/goldmend-held.ts`                                                               |
 | Effects (halo, entrance, victory, ultimates by element) | `skins/goldmend-fx.ts`                                                                 |

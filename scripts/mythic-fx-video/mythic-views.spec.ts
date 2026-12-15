@@ -87,12 +87,6 @@ test("mythic rig views", async ({ browser }) => {
       lift,
     });
   }
-  // MOTIF=filigree|painted|cloisonne draws a Goldmend ornament direction (proposal).
-  if (process.env.MOTIF)
-    await page.addInitScript(
-      (m) => ((window as any).__motif = m),
-      process.env.MOTIF,
-    );
   await page.goto("/");
   mkdirSync(OUT, { recursive: true });
   for (const skin of SKINS) {
@@ -136,13 +130,6 @@ test("mythic rig views", async ({ browser }) => {
             (
               await import(`/@fs${root}/apps/client/src/skins/goldmend-fx.ts`)
             ).setHaloFit(halo);
-          const motif = (window as any).__motif;
-          if (motif)
-            (
-              await import(
-                `/@fs${root}/apps/client/src/skins/goldmend-motifs.ts`
-              )
-            ).setGoldmendMotif(motif);
           const assets = rigAssets(champion, look, [
             "down",
             "left",
