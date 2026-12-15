@@ -2243,6 +2243,8 @@ export function petLayers(
   skin: PetSkin,
   scope: string,
   view: PetView = "front",
+  /** `live`: for a canvas drawing its Mythical sprites live (FormPaint). */
+  o: { live?: boolean } = {},
 ) {
   const c = skin.colors;
   const id = (name: string) => `pet-${scope}-${name}`;
@@ -2362,7 +2364,10 @@ export function petLayers(
       )
     : layers;
   const formed = skin.mythic
-    ? withFormPieces(pieced, mythicFormPieces(skin.mythic.form, p, view))
+    ? withFormPieces(
+        pieced,
+        mythicFormPieces(skin.mythic.form, { ...p, live: o.live }, view),
+      )
     : pieced;
   const body2 = c.body2 ?? dark(c.body, 0.16);
   const defs = `<defs>

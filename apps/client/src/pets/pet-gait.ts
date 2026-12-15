@@ -61,6 +61,16 @@ export function trickLift(gait: PetGait | null | undefined, lift: number) {
   return gait?.flies ? lift * 0.45 : lift;
 }
 
+/**
+ * How much of a pet's ground shadow (and its Mythic aura's glow) is left
+ * at `lift` art units up: whole on the ground, shrinking and fading as it
+ * rises, never under 0.4 (owner, 15 Dec: "lúc pet nhảy nhảy lên thì shadow
+ * được thu nhỏ lại rồi to ra như thực tế"). Every place a pet stands reads
+ * this one rule: the Lobby, the Shop and Pets stage, the Plaza and battle.
+ */
+export const petShade = (lift: number) =>
+  Math.max(0.4, 1 - Math.max(0, lift) / 30);
+
 /** A pet's flight, frame to frame: a flier always aloft, higher while its person goes. */
 export class PetGait {
   /** 0 on the ground … 1 aloft (a flier: 1 once it is up). */

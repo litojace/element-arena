@@ -95,13 +95,20 @@ const definitions: Record<Part, { bounds: number[]; pivot: number[] }> = {
  * crop a wider box (art units, before proportions) so nothing is cut off.
  */
 const COSTUME_BOUNDS: Partial<Record<Part, number[]>> = {
-  body: [0, 0, 200, 190],
+  // A costume's coat reaches past the art's right edge (Voltkit's Hồn
+  // Việt, Pangrove's Wa no Kokoro: rig-crops.spec.ts, 15 Dec).
+  body: [-10, 0, 220, 190],
   scarf: [0, -20, 200, 210],
   wings: [0, -60, 200, 250],
   backpiece: [0, -60, 200, 250],
   flame: [0, -14, 200, 204],
   hat: [0, -14, 200, 204],
-  armR: [0, 50, 200, 140],
+  // Both arms: a skin's pieces reach past either paw (Halcyra's and
+  // Glacelle's Goldmend wing-arms were cut on the left, 15 Dec). Checked by
+  // tests/visual/rig-crops.spec.ts.
+  // A held prop rises past the paw (Astrabun's Nova Vanguard).
+  armL: [-10, 40, 220, 150],
+  armR: [-10, 40, 220, 150],
 };
 const COSTUMES = /^(modern-|vanguard$|sky-pirates$)/;
 const wearsCostume = (look: SkinLook | null) =>

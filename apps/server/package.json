@@ -8,6 +8,7 @@
     "build": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@apple/app-store-server-library": "3.1.0",
     "@arena/shared": "*",
     "@supabase/supabase-js": "^2.117.3",
     "dotenv": "^16.6.0",

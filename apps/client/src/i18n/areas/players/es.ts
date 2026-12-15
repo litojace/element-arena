@@ -137,6 +137,8 @@ const lines: Lines<typeof players> = {
     "Tu pase de invitado, estadísticas, títulos y todo lo que ganaste se borran para siempre. No se puede deshacer.",
   "players.delete.account":
     "Tu inicio de sesión, estadísticas, títulos, monedas, skins y amigos se borran para siempre. Las partidas y raids que jugaste se quedan para los demás, como “Jugador eliminado”. No se puede deshacer.",
+  "players.delete.purchases":
+    "Tu Pack Fundador también se va: ninguna tienda puede restaurarlo en otra cuenta.",
   "players.delete.type": "Escribe {word} para confirmar",
   "players.delete.forever": "Borrar para siempre",
   "players.delete.typeToDelete": "Escribe {word} para borrar tu cuenta.",
