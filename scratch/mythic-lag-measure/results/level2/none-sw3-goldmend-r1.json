@@ -1,0 +1,31 @@
+{
+ "scene": "lobby",
+ "vp": "phone3",
+ "gpu": false,
+ "skin": "voltkit-goldmend",
+ "stage": 3,
+ "pet": true,
+ "den": "hidden",
+ "frames": 90,
+ "cycles": 4,
+ "info": {
+  "champion": "voltkit",
+  "canvases": [
+   ":1138x1444",
+   "lobby-pet:537x537"
+  ],
+  "plaza": null,
+  "cut": null
+ },
+ "msPerFrame": {
+  "(all on)": {
+   "wall": 16.55,
+   "script": 1.21,
+   "commit": 0,
+   "paint": 0.16,
+   "style": 0.06,
+   "rendererCpu": 12.5,
+   "gpuCpu": 1.94
+  }
+ }
+}

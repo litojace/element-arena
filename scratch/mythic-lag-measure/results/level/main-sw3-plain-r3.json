@@ -1,0 +1,31 @@
+{
+ "scene": "lobby",
+ "vp": "phone3",
+ "gpu": false,
+ "skin": "plain (no skin)",
+ "stage": 3,
+ "pet": true,
+ "den": "hidden",
+ "frames": 90,
+ "cycles": 4,
+ "info": {
+  "champion": "voltkit",
+  "canvases": [
+   ":1138x1444",
+   "lobby-pet:537x537"
+  ],
+  "plaza": null,
+  "cut": null
+ },
+ "msPerFrame": {
+  "(all on)": {
+   "wall": 17.72,
+   "script": 2.37,
+   "commit": 0,
+   "paint": 0.21,
+   "style": 0.05,
+   "rendererCpu": 18.78,
+   "gpuCpu": 2.11
+  }
+ }
+}

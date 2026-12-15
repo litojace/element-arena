@@ -1,0 +1,31 @@
+{
+ "scene": "lobby",
+ "vp": "phone3",
+ "gpu": false,
+ "skin": "voltkit-stormcrown",
+ "stage": 3,
+ "pet": true,
+ "den": "hidden",
+ "frames": 90,
+ "cycles": 4,
+ "info": {
+  "champion": "voltkit",
+  "canvases": [
+   ":1138x1444",
+   "lobby-pet:537x537"
+  ],
+  "plaza": null,
+  "cut": null
+ },
+ "msPerFrame": {
+  "(all on)": {
+   "wall": 24.96,
+   "script": 1.62,
+   "commit": 0,
+   "paint": 0.19,
+   "style": 0.04,
+   "rendererCpu": 26.44,
+   "gpuCpu": 2.28
+  }
+ }
+}

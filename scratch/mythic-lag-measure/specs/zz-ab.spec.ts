@@ -25,14 +25,14 @@ test("stage A/B", async ({ page }) => {
   const skin = E.SKIN ?? "voltkit-goldmend";
   const champ = skin.split("-")[0];
   await page.addInitScript(() => ((globalThis as any).__off = {}));
-  await shopServer(page, { looks: E.NOSKIN ? {} : { [champ]: { skin, stage: Number(E.STAGE ?? 3) } } } as any);
+  await shopServer(page, { looks: E.NOSKIN || E.PLAIN ? {} : { [champ]: { skin, stage: Number(E.STAGE ?? 3) } }, ...(E.PLAIN ? { cleared: [champ] } : {}) } as any);
   await openLobby(page);
   const art = page.locator("#lobby-fighter-art");
   await expect(art).toHaveClass(/is-ready/, { timeout: 120_000 });
   await page.waitForTimeout(1500);
   const out = E.OUTDIR ?? "/tmp/ab";
   mkdirSync(out, { recursive: true });
-  const name = `${E.NOSKIN ? champ + "-own" : skin}-${E.VP ?? "phone3"}`;
+  const name = `${E.PLAIN ? champ + "-plain" : E.NOSKIN ? champ + "-own" : skin}-${E.VP ?? "phone3"}`;
   const stats: any[] = [];
   const times = (E.TIMES ?? "0,350,700,1050,1400").split(",").map(Number);
   for (const dt of times) {
