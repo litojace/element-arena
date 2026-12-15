@@ -56,6 +56,10 @@
   aspect-ratio: 5;
   top: var(--pet-floor);
   transform: translateY(-50%);
+  /* Smaller and fainter as its pet rises (a hop: --pet-shade, set by
+     pets/lobby-pet-rig.ts), as a real shadow does. */
+  scale: var(--pet-shade, 1);
+  opacity: var(--pet-shade, 1);
   border-radius: 50%;
   background: var(
     --lobby-shadow,
@@ -83,7 +87,7 @@
    smaller and fainter than a pet standing there casts. */
 :root[data-ui="poster"] .lobby-layer .lobby-pet-shadow[data-flies] {
   --w: calc(var(--pet) * 0.4);
-  opacity: 0.65;
+  opacity: calc(0.65 * var(--pet-shade, 1));
 }
 
 /* A friend's pet stands beside them the same way: its host lies over the

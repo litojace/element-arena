@@ -15,18 +15,41 @@ import { mul, type Mat } from "./pet-rig";
 /** A curtain ray's light, its foot to its tip (as on the canvases). */
 const RAY_FADE = [0.5, 0.32, 0.17, 0.06] as const;
 
-/** Draw a frame's sprites: `base` takes the art's units to the world; `accTop` is its ornament's bone. */
+/**
+ * Draw a frame's sprites: `base` takes the art's units to the world, with
+ * its pose; `accTop` is its ornament's bone. What is drawn where it stands
+ * (MythicSprite `space`: its aura) goes by `ground`, its spot and facing
+ * only, never its pose (owner, 15 Dec), a flier's lifted by `lift` (world
+ * px); without `ground`, by `base`.
+ */
 export function drawMythicInFight(
   fx: Fx,
   sprites: readonly MythicSprite[],
   t: number,
   base: Mat,
   accTop: Mat | undefined,
+  ground?: Mat,
+  lift = 0,
 ) {
   const onTop = accTop ? mul(base, accTop) : base;
+  const float: Mat | undefined = ground && [
+    ground[0],
+    ground[1],
+    ground[2],
+    ground[3],
+    ground[4],
+    ground[5] - lift,
+  ];
   for (const s of sprites) {
     if (s.alpha <= 0.02 || s.r <= 0.05) continue;
-    const m = s.layer === "top" ? onTop : base;
+    const m =
+      s.space && ground
+        ? s.space === "float"
+          ? float!
+          : ground
+        : s.layer === "top"
+          ? onTop
+          : base;
     const x = m[0] * s.x + m[2] * s.y + m[4],
       y = m[1] * s.x + m[3] * s.y + m[5];
     const k = Math.hypot(m[0], m[1]);

@@ -31,7 +31,7 @@ import {
 } from "../pets/pet-paint";
 import { petShadowSpan, petStandX } from "../pets/pet-art";
 import { mythicSprites, type MythicSprite } from "../pets/mythic-fx";
-import { drawWithMythic } from "../pets/mythic-fx-canvas";
+import { drawWithMythic, standAt } from "../pets/mythic-fx-canvas";
 import {
   ENTRANCE_SECONDS,
   withEntrance,
@@ -47,7 +47,12 @@ import {
   type PetBone,
   type PetTrick,
 } from "../pets/pet-rig";
-import { PET_FOLLOW_SCALE, PetGait, trickLift } from "../pets/pet-gait";
+import {
+  PET_FOLLOW_SCALE,
+  PetGait,
+  petShade,
+  trickLift,
+} from "../pets/pet-gait";
 import { PET_FX_FRAME, petFrameVars } from "../pets/pet-frame";
 
 /** On the stage's svg once the canvas draws its pet. */
@@ -221,7 +226,7 @@ export function createPetStageRig(env: StageEnv) {
     g.clearRect(0, 0, px, pxH);
     g.setTransform(k, 0, 0, k, -PET_FX_FRAME.x * k, -PET_FX_FRAME.y * k);
     // Its shadow on the ground, smaller as it rises (the svg's, moved here).
-    const shade = Math.max(0.4, 1 - lift / 30);
+    const shade = petShade(lift);
     const span = petShadowSpan(skin!, anim!.view);
     const rx = span?.rx ?? 24;
     // As the svg's (pet-art.ts): a Shellkin's its shell's on the floor.
@@ -240,6 +245,11 @@ export function createPetStageRig(env: StageEnv) {
       7,
     );
     g.fill();
+    // Where it stands: its spot and facing, never its pose (its aura).
+    const stand = {
+      ground: standAt(g, anim!.face, petStandX(skin!, anim!.view)),
+      lift,
+    };
     g.translate(50, 92 - lift);
     if (pose.tilt) g.rotate(pose.tilt);
     g.scale(anim!.face * pose.sx * q.sx, pose.sy * q.sy);
@@ -260,17 +270,24 @@ export function createPetStageRig(env: StageEnv) {
       },
       sprites,
     );
-    drawWithMythic(g, sprites, t, m.accTop, () => {
-      for (const part of partsInOrder(rig, anim!, order)) {
-        const tr = m[part.layer];
-        if (tr) {
-          g!.save();
-          g!.transform(tr[0], tr[1], tr[2], tr[3], tr[4], tr[5]);
-          g!.drawImage(part.image, part.x, part.y, part.w, part.h);
-          g!.restore();
-        } else g!.drawImage(part.image, part.x, part.y, part.w, part.h);
-      }
-    });
+    drawWithMythic(
+      g,
+      sprites,
+      t,
+      m.accTop,
+      () => {
+        for (const part of partsInOrder(rig, anim!, order)) {
+          const tr = m[part.layer];
+          if (tr) {
+            g!.save();
+            g!.transform(tr[0], tr[1], tr[2], tr[3], tr[4], tr[5]);
+            g!.drawImage(part.image, part.x, part.y, part.w, part.h);
+            g!.restore();
+          } else g!.drawImage(part.image, part.x, part.y, part.w, part.h);
+        }
+      },
+      stand,
+    );
   }
   // Visual tests drive and read it (development builds only).
   if (import.meta.env.DEV)

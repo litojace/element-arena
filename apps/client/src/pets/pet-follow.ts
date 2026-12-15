@@ -47,7 +47,13 @@ import {
   type PetTrick,
 } from "./pet-rig";
 import { PetRoam, stroll } from "./pet-roam";
-import { PET_FOLLOW_SCALE, PetGait, petLift, trickLift } from "./pet-gait";
+import {
+  PET_FOLLOW_SCALE,
+  PetGait,
+  petLift,
+  petShade,
+  trickLift,
+} from "./pet-gait";
 export { preparePets } from "./pet-paint";
 import { addCanvasTexture } from "../canvas-texture";
 import { reducedMotion } from "../reduced-motion";
@@ -584,7 +590,7 @@ export class PetFollower {
       else img.clearTint();
     }
     // Its shadow on the ground, smaller as it rises.
-    const shade = Math.max(0.4, 1 - lift / 30);
+    const shade = petShade(lift);
     // A Shellkin's its shell's on the floor, as in the Lobby (pet-art.ts,
     // SHELLKIN_SHADOW); the others' as always.
     const span = petShadowSpan(this.skin, parts ? this.anim.view : drawn),
@@ -754,7 +760,25 @@ export class PetFollower {
         { view: this.anim.view, moving: this.going },
         this.sprites,
       );
-      drawMythicInFight(f.fx, this.sprites, f.fx.time, base, mats.accTop);
+      // Its aura where it stands: its spot and facing, never its pose
+      // (translate(x, y) · scale(face k, k) · translate(-50, -92)).
+      const ground: Mat = [
+        this.anim.face * k,
+        0,
+        0,
+        k,
+        this.x - this.anim.face * k * 50,
+        this.y - k * 92,
+      ];
+      drawMythicInFight(
+        f.fx,
+        this.sprites,
+        f.fx.time,
+        base,
+        mats.accTop,
+        ground,
+        lift,
+      );
     }
   }
   destroy() {

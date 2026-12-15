@@ -306,16 +306,70 @@ export function drawMythicSprites(
   sprites: readonly MythicSprite[],
   layer: MythicSprite["layer"],
   t: number,
+  /** Leave out what is drawn where it stands (`space`): drawn on its own. */
+  posedOnly = false,
 ) {
   const prev = g.globalAlpha;
-  for (const s of sprites) if (s.layer === layer) sprite(g, s, t);
+  for (const s of sprites)
+    if (s.layer === layer && !(posedOnly && s.space)) sprite(g, s, t);
+  g.globalAlpha = prev;
+}
+
+/**
+ * Where a pet stands on a canvas, for what is drawn there and never with
+ * its pose (MythicSprite `space`): `ground` the canvas's transform to the
+ * art's units at its spot (its facing, never its hop, squash, tilt or lean),
+ * `lift` how high a flier hovers (art units).
+ */
+export interface PetStand {
+  ground: DOMMatrix;
+  lift: number;
+}
+/**
+ * The ground's transform for a pet drawn in the canvas's current space (the
+ * art's units, its foot at 50, 92), facing `face`, standing `standX` off its
+ * box's middle (pet-art.ts petStandX): its spot and facing, never its pose.
+ * The canvas's own transform is left as it was.
+ */
+export function standAt(
+  g: CanvasRenderingContext2D,
+  face: number,
+  standX = 0,
+): DOMMatrix {
+  g.save();
+  g.translate(50, 92);
+  g.scale(face, 1);
+  g.translate(-50 - standX, -92);
+  const m = g.getTransform();
+  g.restore();
+  return m;
+}
+/** Its sprites drawn where it stands (`space`), in one layer. */
+function drawStanding(
+  g: CanvasRenderingContext2D,
+  sprites: readonly MythicSprite[],
+  layer: MythicSprite["layer"],
+  t: number,
+  stand: PetStand,
+) {
+  const prev = g.globalAlpha;
+  for (const s of sprites) {
+    if (!s.space || s.layer !== layer) continue;
+    g.save();
+    g.setTransform(stand.ground);
+    if (s.space === "float") g.translate(0, -stand.lift);
+    sprite(g, s, t);
+    g.restore();
+  }
   g.globalAlpha = prev;
 }
 
 /**
  * A rigged pet's parts with its Mythical sprites round them: `back`, then
  * the parts (the caller's), then `front`, then `top` on its ornament's bone
- * (`accTop`, its matrix in the art's units, from the rig).
+ * (`accTop`, its matrix in the art's units, from the rig). What is drawn
+ * where it stands (its aura on the ground) goes in `stand`'s place, never
+ * with its pose (owner, 15 Dec); without `stand`, with its parts.
  */
 export function drawWithMythic(
   g: CanvasRenderingContext2D,
@@ -323,11 +377,14 @@ export function drawWithMythic(
   t: number,
   accTop: readonly number[] | undefined,
   parts: () => void,
+  stand?: PetStand,
 ) {
   if (!sprites.length) return parts();
-  drawMythicSprites(g, sprites, "back", t);
+  if (stand) drawStanding(g, sprites, "back", t, stand);
+  drawMythicSprites(g, sprites, "back", t, !!stand);
   parts();
-  drawMythicSprites(g, sprites, "front", t);
+  drawMythicSprites(g, sprites, "front", t, !!stand);
+  if (stand) drawStanding(g, sprites, "front", t, stand);
   g.save();
   if (accTop)
     g.transform(
@@ -338,6 +395,6 @@ export function drawWithMythic(
       accTop[4]!,
       accTop[5]!,
     );
-  drawMythicSprites(g, sprites, "top", t);
+  drawMythicSprites(g, sprites, "top", t, !!stand);
   g.restore();
 }

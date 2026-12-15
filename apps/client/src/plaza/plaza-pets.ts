@@ -43,7 +43,7 @@ import {
   type PetFx,
 } from "../pets/pet-fx";
 import { mythicSprites, type MythicSprite } from "../pets/mythic-fx";
-import { drawWithMythic } from "../pets/mythic-fx-canvas";
+import { drawWithMythic, type PetStand } from "../pets/mythic-fx-canvas";
 import {
   stepPlazaView,
   type PlazaView,
@@ -65,6 +65,7 @@ import {
   PET_FOLLOW_SCALE,
   PetGait,
   petLift,
+  petShade,
   trickLift,
 } from "../pets/pet-gait";
 export { petLift } from "../pets/pet-gait";
@@ -418,7 +419,7 @@ export class PlazaPet {
     const rig = !reduced && !flat ? this.parts?.[this.anim.view] : undefined;
     const s = PLAZA_PET_PX,
       lift = this.lift,
-      shade = Math.max(0.4, 1 - lift / 30);
+      shade = petShade(lift);
     // Its shadow: a Shellkin's its shell's on the floor, as in the Lobby
     // (pet-art.ts, SHELLKIN_SHADOW), the others' as always.
     const span = petShadowSpan(
@@ -485,6 +486,17 @@ export class PlazaPet {
       drawPetGlow(g, this.skin, this.fx, time, still, fxLift);
       g.restore();
     }
+    // Where it stands: its spot and facing, never its pose (its aura; the
+    // canvas is the Plaza's, s px to its 100 art units).
+    let stand: PetStand | undefined;
+    if (rig) {
+      g.save();
+      g.translate(this.x, this.y);
+      g.scale((this.anim.face * s) / 100, s / 100);
+      g.translate(-50, -92);
+      stand = { ground: g.getTransform(), lift: (lift * 100) / s };
+      g.restore();
+    }
     g.save();
     g.translate(this.x, this.y - lift);
     if (tilt) g.rotate(tilt);
@@ -510,17 +522,24 @@ export class PlazaPet {
         this.sprites,
       );
       if (reduced) this.sprites.length = 0;
-      drawWithMythic(g, this.sprites, time, m.accTop, () => {
-        for (const p of partsInOrder(rig, this.anim, this.order)) {
-          const t = m[p.layer];
-          if (t) {
-            g.save();
-            g.transform(t[0], t[1], t[2], t[3], t[4], t[5]);
-            g.drawImage(p.image, p.x, p.y, p.w, p.h);
-            g.restore();
-          } else g.drawImage(p.image, p.x, p.y, p.w, p.h);
-        }
-      });
+      drawWithMythic(
+        g,
+        this.sprites,
+        time,
+        m.accTop,
+        () => {
+          for (const p of partsInOrder(rig, this.anim, this.order)) {
+            const t = m[p.layer];
+            if (t) {
+              g.save();
+              g.transform(t[0], t[1], t[2], t[3], t[4], t[5]);
+              g.drawImage(p.image, p.x, p.y, p.w, p.h);
+              g.restore();
+            } else g.drawImage(p.image, p.x, p.y, p.w, p.h);
+          }
+        },
+        stand,
+      );
     } else {
       g.scale(((turn?.flip ?? this.flip) ? -1 : 1) * sx, sy);
       // The art's feet are at 92% of its box (pet-art.ts).

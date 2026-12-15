@@ -33,7 +33,13 @@ import {
   type PetParts,
 } from "./pet-paint";
 import { petParticleSpots, petStandX, type PetView } from "./pet-art";
-import { PET_UNITS_PER_PX, PetGait, petFlies, trickLift } from "./pet-gait";
+import {
+  PET_UNITS_PER_PX,
+  PetGait,
+  petFlies,
+  petShade,
+  trickLift,
+} from "./pet-gait";
 import {
   drawPetGlow,
   drawPetParticles,
@@ -41,7 +47,7 @@ import {
   type PetFx,
 } from "./pet-fx";
 import { mythicSprites, type MythicSprite } from "./mythic-fx";
-import { drawWithMythic } from "./mythic-fx-canvas";
+import { drawWithMythic, standAt } from "./mythic-fx-canvas";
 import { withEntrance, type WholePose } from "./mythic-entrance";
 import { reducedMotion, reducedMotionQuery } from "../reduced-motion";
 import { lowGraphics } from "../graphics-quality";
@@ -85,6 +91,14 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
   let skin: PetSkin | null = null;
   let canvas: HTMLCanvasElement | null = null;
   let shadow: HTMLSpanElement | null = null;
+  /** Its shadow's size and light for how high it is, written when it changes. */
+  let shaded = 1;
+  const setShade = (v: number) => {
+    const k = Math.round(v * 100) / 100;
+    if (k === shaded || !shadow) return;
+    shaded = k;
+    shadow.style.setProperty("--pet-shade", String(k));
+  };
   let g: CanvasRenderingContext2D | null = null;
   let anim: PetAnimator | null = null;
   let parts: PetParts | undefined;
@@ -176,6 +190,16 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
     const rig = live && anim ? parts?.[anim.view] : undefined;
     // Its skin's glow behind it (pets/pet-fx.ts), steady when still.
     drawPetGlow(c, skin, fx, clock, !live, lift);
+    // Its shadow on the floor, smaller and fainter as it rises (a hop).
+    setShade(petShade(lift));
+    // Where it stands: its spot and facing, never its pose (its aura).
+    const stand =
+      rig && anim
+        ? {
+            ground: standAt(c, anim.face, petStandX(skin, anim.view)),
+            lift,
+          }
+        : undefined;
     c.save();
     c.translate(50, 92 - lift);
     if (pose.tilt) c.rotate(pose.tilt);
@@ -199,17 +223,24 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
         },
         sprites,
       );
-      drawWithMythic(c, sprites, clock, m.accTop, () => {
-        for (const p of partsInOrder(rig, a, order)) {
-          const t = m[p.layer];
-          if (t) {
-            c.save();
-            c.transform(t[0], t[1], t[2], t[3], t[4], t[5]);
-            c.drawImage(p.image, p.x, p.y, p.w, p.h);
-            c.restore();
-          } else c.drawImage(p.image, p.x, p.y, p.w, p.h);
-        }
-      });
+      drawWithMythic(
+        c,
+        sprites,
+        clock,
+        m.accTop,
+        () => {
+          for (const p of partsInOrder(rig, a, order)) {
+            const t = m[p.layer];
+            if (t) {
+              c.save();
+              c.transform(t[0], t[1], t[2], t[3], t[4], t[5]);
+              c.drawImage(p.image, p.x, p.y, p.w, p.h);
+              c.restore();
+            } else c.drawImage(p.image, p.x, p.y, p.w, p.h);
+          }
+        },
+        stand,
+      );
     } else if (still) {
       // Facing straight ahead, as when it moves.
       // (Its room round it: PET_STILL_BOX.)

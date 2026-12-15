@@ -72,6 +72,13 @@ export interface MythicSprite {
    */
   sx?: number;
   sy?: number;
+  /**
+   * Drawn where the pet stands, never moved by its pose (owner, 15 Dec:
+   * "mọi hành động cử chỉ của pet m đừng có động tới aura"): "ground" on the
+   * floor at its shadow (no hop, squash, tilt or lean), "float" with a
+   * flier's hover only. Left out, it moves with its parts as before.
+   */
+  space?: "ground" | "float";
 }
 
 /** The most sprites an aura draws a frame, and a head piece. */
@@ -237,6 +244,7 @@ function mythicAura(
     const sig = put("sigil", up.layer, up.x, up.y, R, t * 0.22, breath, glow);
     sig.sx = up.sx;
     sig.sy = SIGIL_UP_SY;
+    sig.space = "float";
     for (let i = 0; i < 2; i++) {
       const a = t * 0.8 + i * Math.PI;
       put(
@@ -248,7 +256,7 @@ function mythicAura(
         0,
         0.85,
         light(glow, 0.5),
-      );
+      ).space = "float";
     }
     for (let i = 0; i < 2; i++) {
       const q = frac(t * 0.32 + i / 2);
@@ -262,7 +270,7 @@ function mythicAura(
         0,
         hump(q) * 0.7,
         glow,
-      );
+      ).space = "float";
     }
     return;
   }
@@ -276,6 +284,7 @@ function mythicAura(
   const sig = put("sigil", "back", cx, cy, rx, t * 0.22, breath, glow);
   sig.sx = 1;
   sig.sy = SIGIL_ASPECT;
+  sig.space = "ground";
   for (let i = 0; i < 2; i++) {
     const a = t * 0.8 + i * Math.PI;
     put(
@@ -287,7 +296,7 @@ function mythicAura(
       0,
       lerp(0.5, 1, (1 + Math.sin(a)) / 2),
       light(glow, 0.5),
-    );
+    ).space = "ground";
   }
   for (let i = 0; i < 2; i++) {
     const q = frac(t * 0.32 + i / 2);
@@ -301,7 +310,7 @@ function mythicAura(
       0,
       hump(q) * 0.7,
       glow,
-    );
+    ).space = "ground";
   }
 }
 
@@ -355,6 +364,8 @@ export function mythicSprites(
     s.a = a;
     s.alpha = alpha;
     s.color = color;
+    s.space = undefined;
+    s.sx = s.sy = undefined;
     n++;
     return s;
   };
