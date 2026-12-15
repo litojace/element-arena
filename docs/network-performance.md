@@ -1935,7 +1935,8 @@ texture is already made at the size it is drawn (within 5%), so the two
 differ only on outlines: of one frozen frame's fighter pixels, 6 to 8%
 differ by more than 8 of 255, about 1.3% by more than 32 and under 0.1% by
 more than 64 (Goldmend III, a Void Knight III and a plain champion, at
-844×390 3× and at 1440×900).
+844×390 3× and at 1440×900). Strips of the same frame drawn both ways, with
+the difference and a 3× zoom: `docs/perf/stage-rig-painted/`.
 
 Tests: `tests/visual/stage-rig-pixels.spec.ts` counts what each frame draws
 onto the Lobby's canvas (no SVG image, for a Goldmend III, a Void Knight III
