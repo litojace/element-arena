@@ -1,4 +1,4 @@
-# Mythical eyes
+# Mythical and Legendary eyes
 
 A Mythical skin finishes its champion's eyes so the top rarity reads on the
 face too (owner, 14 Dec: "thiết kế mắt của tướng skin mythic nên design lại
@@ -49,3 +49,29 @@ front, side and back close-ups at Stages I, II and III, then battle size
 at 1× and 2×. Current sheets: `docs/mythic-eyes/void-all18.webp`,
 `docs/mythic-eyes/goldmend-all18.webp`. Tested by
 `tests/unit/mythic-eyes.test.ts`.
+
+## Legendary eyes
+
+A Legendary skin's eyes take the same finish a step lighter, so the rank
+still reads (owner, 14 Dec: "làm lại mắt legendary luôn, nhẹ hơn mythic";
+picked "L4" from a proposal on `claude/legendary-eyes-proposal-1214`, never
+merged). One entry, `SET_EYES.legendary`, for all 162 (9 collections × 18):
+
+- **The same arc, about 70%:** 1.55 wide (a Void Knight's is 2.2), at 70%
+  of its brightness, with the core's light rising from the iris's bottom.
+- **A smaller star:** three quarters of a Mythical's, in the same place,
+  over the upper glint, which steps aside for it (one white star per eye).
+- **The collection's accent**, never a new colour: the first colour of the
+  pieces its skills throw (`LEGEND_TOUCH`: Hồn Việt's mai yellow, Sky
+  Pirates' doubloon gold, Alma Mexicana's rosa mexicano...), or the skin's
+  skill colour where the collection names none (Nova Vanguard).
+- **A dark edge where the accent melts in.** The accent is the
+  collection's, whatever the champion's eyes, so where it is close to the
+  iris's own colour (`colourGap` under `CLOSE_GAP`: Sun Dynasty's gold on
+  Coilemur's gold eyes) a thin dark edge goes under the arc's brightest
+  part. A rule on the two colours, never a list of champions.
+
+The same rules as the Mythicals': open eyes only, never a ring, nothing
+from behind. Sheets: `docs/legendary-eyes/<collection>-all18.webp`, made
+with `npx tsx scripts/skins/mythic-eyes-sheet.ts <collection> <out.png>`.
+Tested by `tests/unit/legendary-eyes.test.ts`.

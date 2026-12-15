@@ -21,7 +21,7 @@ import type { CharacterId } from "@arena/shared";
 import { MENU_GROUND_FLAT, groundDrop, menuFootprint } from "./ground";
 import type { Facing } from "./animation/controller";
 import { awakeningSvg } from "./skins/mythic-art";
-import { eyeFinish, mythicEyeInk } from "./skins/mythic-eyes";
+import { eyeFinish, legendEyeInk, mythicEyeInk } from "./skins/mythic-eyes";
 import { goldmendStageSvg } from "./skins/modern-goldmend";
 import { wearGoldmendAngel } from "./skins/goldmend-angel";
 import { goldmendHead } from "./skins/goldmend-heads";
@@ -389,8 +389,8 @@ export function creatureLayers(
   // Each champion draws it in its own shape (EYE_STYLE) so faces read apart.
   const style = EYE_STYLE[id] ?? "round";
   const n = (v: number) => +v.toFixed(2);
-  // A Mythical's eyes: its set's iris and finish (skins/mythic-eyes.ts).
-  const eyeInk = mythicEyeInk(id, art);
+  // A Mythical's or Legendary's eyes: its finish (skins/mythic-eyes.ts).
+  const eyeInk = mythicEyeInk(id, art) ?? legendEyeInk(look?.skin, art);
   /**
    * The eye's own big catchlight (round, a star, a drop, a leaf, diamonds).
    * Under a finish, the finish's star takes its place as the eye's one
@@ -516,7 +516,8 @@ export function creatureLayers(
     w: number,
     h: number,
     shape: EyeStyle | "glow",
-  ) => eyeFinish({ x, y, w, h, profile, style: shape }, eyeInk);
+    ring = p.glow,
+  ) => eyeFinish({ x, y, w, h, profile, style: shape, ring }, eyeInk);
   const eye = (x: number, ring = p.glow, w0 = 9, h0 = 11) => {
     const w = w0 * 1.3,
       h = h0 * 1.22,
@@ -525,7 +526,7 @@ export function creatureLayers(
     const open = styledEye(x, y, w, h, ring);
     return (
       (mood === "focus" ? open + brow(x, w, h) : open) +
-      finish(x, y, w, h, style)
+      finish(x, y, w, h, style, ring)
     );
   };
   const frontEyes = (ring = p.glow, w = 9, h = 11) =>
