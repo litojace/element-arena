@@ -1286,8 +1286,6 @@ export const shop = {
   "shop.founder.blurb": "Back the game early and wear it forever.",
   "shop.founder.inside": "What's inside",
   "shop.founder.coins": "{coins} coins",
-  "shop.founder.frame": "Founder frame",
-  "shop.founder.aura": "Founder aura",
   "shop.founder.titleLine": "“{title}” title",
   "shop.founder.buy": "Buy {price}",
   "shop.founder.restore": "Restore purchases",

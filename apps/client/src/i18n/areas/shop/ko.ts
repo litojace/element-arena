@@ -1204,8 +1204,6 @@ const lines: Lines<typeof shop> = {
   "shop.founder.blurb": "초창기부터 응원하고 평생 자랑하세요.",
   "shop.founder.inside": "구성품",
   "shop.founder.coins": "코인 {coins}",
-  "shop.founder.frame": "창립 프레임",
-  "shop.founder.aura": "창립 오라",
   "shop.founder.titleLine": "‘{title}’ 칭호",
   "shop.founder.buy": "{price} 구매",
   "shop.founder.restore": "구매 복원",

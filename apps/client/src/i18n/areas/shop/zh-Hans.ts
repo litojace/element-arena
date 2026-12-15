@@ -1151,8 +1151,6 @@ const lines: Lines<typeof shop> = {
   "shop.founder.blurb": "早早支持游戏，永久炫耀。",
   "shop.founder.inside": "礼包内容",
   "shop.founder.coins": "{coins} 金币",
-  "shop.founder.frame": "创始头像框",
-  "shop.founder.aura": "创始光环",
   "shop.founder.titleLine": "「{title}」称号",
   "shop.founder.buy": "购买 {price}",
   "shop.founder.restore": "恢复购买",

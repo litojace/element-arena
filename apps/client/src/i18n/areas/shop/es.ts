@@ -1291,8 +1291,6 @@ const lines: Lines<typeof shop> = {
     "Apoya el juego desde el principio y presúmelo para siempre.",
   "shop.founder.inside": "Qué trae",
   "shop.founder.coins": "{coins} monedas",
-  "shop.founder.frame": "Marco Fundador",
-  "shop.founder.aura": "Aura Fundadora",
   "shop.founder.titleLine": "Título «{title}»",
   "shop.founder.buy": "Comprar {price}",
   "shop.founder.restore": "Restaurar compras",

@@ -1252,8 +1252,6 @@ const lines: Lines<typeof shop> = {
   "shop.founder.blurb": "Ủng hộ game từ sớm, khoe mãi mãi.",
   "shop.founder.inside": "Bên trong có",
   "shop.founder.coins": "{coins} xu",
-  "shop.founder.frame": "Khung Sáng Lập",
-  "shop.founder.aura": "Hào quang Sáng Lập",
   "shop.founder.titleLine": "Danh hiệu “{title}”",
   "shop.founder.buy": "Mua {price}",
   "shop.founder.restore": "Khôi phục giao dịch",
