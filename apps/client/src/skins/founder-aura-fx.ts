@@ -49,8 +49,8 @@ function heart(g: G, x: number, y: number, s: number) {
 
 /** A keystone gem (wide at the top) in two tones, a platinum heart inside. */
 function keystone(g: G, x: number, y: number, d: number, f: number) {
-  const w = 9.6 * d,
-    h = 13.2 * d;
+  const w = 12 * d,
+    h = 16.5 * d;
   g.fillStyle(deep, 0.95 * f)
     .fillTriangle(x - w, y - h * 0.55, x + w, y - h * 0.55, x, y + h)
     .fillTriangle(x - w, y - h * 0.55, x - w * 0.55, y - h, x + w * 0.55, y - h)
@@ -88,7 +88,7 @@ function keystone(g: G, x: number, y: number, d: number, f: number) {
       y - h * 0.5,
     );
   g.fillStyle(shine, 0.95 * f);
-  heart(g, x, y - h * 0.18, 2.9 * d);
+  heart(g, x, y - h * 0.18, 3.6 * d);
 }
 
 /** The layers High and Medium add (see above). */
@@ -152,8 +152,9 @@ export function drawFounderAura(c: Ctx, now: number, lavish: boolean) {
   // A faint tint inside the ring; the ring itself with a deep edge, so it
   // reads on a light court as on a dark one; a platinum pinstripe inside.
   g.fillStyle(main, 0.1).fillEllipse(x, y, 104, 104 * flat);
-  g.lineStyle(6, deep, 0.75).strokeEllipse(x, y, 106, 106 * flat);
-  g.lineStyle(3.4, main, 0.95).strokeEllipse(x, y, 106, 106 * flat);
+  g.lineStyle(8, deep, 0.8).strokeEllipse(x, y, 106, 106 * flat);
+  g.lineStyle(4.6, main, 1).strokeEllipse(x, y, 106, 106 * flat);
+  g.lineStyle(2, shine, 0.8).strokeEllipse(x, y, 120, 120 * flat);
   g.lineStyle(1.4, shine, 0.85).strokeEllipse(x, y, 92, 92 * flat);
   // Platinum ticks on the ring, turning with the gems.
   const turn = auraTurn(c.t);
@@ -174,7 +175,14 @@ export function drawFounderAura(c: Ctx, now: number, lavish: boolean) {
     keystone(gg, px, py - bob, d, f);
     // A glint on the gem passing nearest the camera.
     if (rich && d > 1.12)
-      sparkle(gg, px + 5.8 * d, py - bob - 9.2 * d, 3 * d, 0xffffff, 0.9 * f);
+      sparkle(
+        gg,
+        px + 7.2 * d,
+        py - bob - 11.5 * d,
+        3.4 * d,
+        0xffffff,
+        0.9 * f,
+      );
   });
   return true;
 }

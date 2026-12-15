@@ -301,7 +301,14 @@ import {
   createRoom,
   pushUntilBattle,
 } from "../../tests/visual/helpers";
-for (const option of ["keystone", "heart", "sprout", "reference"])
+for (const option of [
+  "keystone",
+  "heart",
+  "sprout",
+  "reference",
+  "founder",
+  "none",
+])
   for (const size of [
     { name: "667x375", width: 667, height: 375, phone: true },
     { name: "1440x900", width: 1440, height: 900, phone: false },
@@ -314,7 +321,8 @@ for (const option of ["keystone", "heart", "sprout", "reference"])
           viewport: { width: size.width, height: size.height },
           isMobile: size.phone,
           hasTouch: size.phone,
-          deviceScaleFactor: 2,
+          // DPR=1: as a player's screen shows it (the LEAD's check, 15 Dec).
+          deviceScaleFactor: Number(process.env.DPR ?? 2),
         });
         const page = await context.newPage();
         await page.route(
@@ -354,7 +362,13 @@ for (const option of ["keystone", "heart", "sprout", "reference"])
           },
           {
             aura:
-              option === "reference" ? "solar-aura" : `founder-aura-${option}`,
+              option === "none"
+                ? null
+                : option === "reference"
+                  ? "solar-aura"
+                  : option === "founder"
+                    ? "founder-aura"
+                    : `founder-aura-${option}`,
             champion,
           },
         );
