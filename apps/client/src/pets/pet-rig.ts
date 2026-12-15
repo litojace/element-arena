@@ -634,6 +634,20 @@ export const PET_MOVES: Record<
   {
     /** Its lengths a stride (shorter: quicker little steps). */
     stride: number;
+    /**
+     * Its feet while it stands (owner, 15 Dec: "phần chân của cả rùa và nhím
+     * ko di chuyển vậy cứng đơ"): every so many seconds (between the two) a
+     * foot lifts this high (art units), steps this far forward and sets down
+     * again over `dur` seconds, now and then the other straight after (a
+     * shift of its weight). None for a flier (its feet hang and paddle).
+     */
+    feet: {
+      every: readonly [number, number];
+      lift: number;
+      step: number;
+      dur: number;
+      again: number;
+    } | null;
     /** What it does of its own accord while it stands. */
     idle: readonly Fidget[];
     /** A tap on it, in turn. */
@@ -652,6 +666,7 @@ export const PET_MOVES: Record<
 > = {
   sproutling: {
     stride: 1.7,
+    feet: null,
     idle: ["look", "wag", "stretch", "flutter"],
     tap: ["hop", "cheer", "giggle"],
     power: "cheer",
@@ -661,6 +676,8 @@ export const PET_MOVES: Record<
   },
   quillpup: {
     stride: 1.15,
+    // Quick little taps, a hop from foot to foot.
+    feet: { every: [1.4, 3], lift: 2.2, step: 0.8, dur: 0.3, again: 0.45 },
     idle: ["look", "nose", "ruffle", "stretch"],
     tap: ["curl", "shake", "sniff"],
     power: "curl",
@@ -670,6 +687,8 @@ export const PET_MOVES: Record<
   },
   shellkin: {
     stride: 2.4,
+    // A slow shuffle: a foot lifts low and plods a little forward.
+    feet: { every: [2.4, 4.6], lift: 1.5, step: 1.4, dur: 0.62, again: 0.35 },
     idle: ["look", "peek", "stretch"],
     tap: ["tuck", "love", "sniff"],
     power: "tuck",
@@ -1017,6 +1036,10 @@ export class PetAnimator {
   private gaze = 0;
   private gazeTo = 0;
   private gazeIn: number;
+  /** Its feet while it stands: the next step's wait, which foot, how far in. */
+  private footIn = 1.2;
+  private footSide: 0 | 1 = 0;
+  private footT = -1;
   private fidget: Fidget | null = null;
   private fidgetT = 0;
   private fidgetIn: number;
@@ -1221,6 +1244,41 @@ export class PetAnimator {
     Object.assign(P.footL, { x: fl.x, y: fl.y });
     Object.assign(P.footR, { x: fr.x, y: fr.y });
     const air = clamp(i.air ?? (i.airborne ? 1 : 0), 0, 1);
+    // Standing, its feet are never frozen: now and then one lifts and sets
+    // down, sometimes the other straight after (PET_MOVES feet).
+    const stand = (1 - w) * (1 - air) * (i.trick ? 0 : 1);
+    const feet = PET_MOVES[species].feet;
+    if (feet) {
+      if (this.footT < 0) {
+        this.footIn -= dt;
+        if (this.footIn <= 0 && stand > 0.5) {
+          this.footT = 0;
+          this.footSide = this.rnd() < 0.5 ? 0 : 1;
+        }
+      } else {
+        this.footT += dt / feet.dur;
+        if (this.footT >= 1) {
+          // Its weight shifts: the other foot straight after, now and then.
+          const again = this.rnd() < feet.again;
+          this.footT = again ? 0 : -1;
+          this.footSide = (1 - this.footSide) as 0 | 1;
+          if (!again)
+            this.footIn =
+              feet.every[0] + this.rnd() * (feet.every[1] - feet.every[0]);
+        }
+      }
+      if (this.footT >= 0) {
+        const up = Math.sin(Math.PI * this.footT) * stand;
+        const foot = this.footSide ? P.footR : P.footL;
+        foot.y -= up * feet.lift;
+        // Forward is -x (the art faces left); seen from the front or back,
+        // only up, a little out.
+        foot.x += side ? -up * feet.step : (this.footSide ? 1 : -1) * up * 0.3;
+        foot.r += (this.footSide ? 1 : -1) * up * 0.12;
+        // The other foot takes its weight.
+        P.body.r += (this.footSide ? -1 : 1) * up * 0.012;
+      }
+    }
     if (air) {
       // Feet hang and paddle a little in the air.
       const d = Math.sin(t * 5) * 0.8;
