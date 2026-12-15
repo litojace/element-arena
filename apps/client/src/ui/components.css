@@ -253,11 +253,6 @@
   border: 1px solid var(--glass-rim);
   border-radius: var(--rad-xl);
   overflow: hidden;
-  /* Clip, never scroll: their own list scrolls inside. Hidden can still be
-     scrolled by a script or a focus (a click scrolling the Shop's deal into
-     view moved the whole column, Close and the head with it: 14 Dec,
-     tests/visual/split-panel-clip.spec.ts). Hidden stays as the fallback. */
-  overflow: clip;
 }
 .ui-split-stage {
   background: radial-gradient(
