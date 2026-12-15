@@ -1286,9 +1286,11 @@ export const shop = {
   "shop.founder.buy": "Buy {price}",
   "shop.founder.restore": "Restore purchases",
   "shop.founder.owned": "Yours! Thanks for backing the game.",
-  "shop.founder.guest": "Save your account first, so your pack can never get lost.",
+  "shop.founder.guest":
+    "Save your account first, so your pack can never get lost.",
   "shop.founder.busy": "Talking to the store…",
-  "shop.founder.pending": "Waiting for approval. It lands here once it's approved.",
+  "shop.founder.pending":
+    "Waiting for approval. It lands here once it's approved.",
   "shop.founder.done": "Founder pack unlocked! {coins} coins just landed.",
   "shop.founder.restored": "Your Founder pack is back.",
   "shop.founder.nothing": "No Founder pack on this store account.",

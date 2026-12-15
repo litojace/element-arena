@@ -319,8 +319,9 @@ const lines: Lines<typeof server> = {
   "server.db.petFreeDay": "この無料の日はもう使ったよ",
   "server.db.petAhead": "それだと{days}日分より先のパワーになっちゃうよ",
   "server.db.petSkin": "このペットのそのスキンは持ってないよ",
-  "server.founder.deleteWarn": "このアカウントはファウンダーパックを持っています。削除するとパックと中身はすべて永久に失われ、ストアから新しいアカウントに復元することもできません。",
-  "server.founder.notPack": "それはファウンダーパックではありません。",
+  "server.founder.deleteWarn":
+    "このアカウントは創設パックを持っています。削除するとパックと中身はすべて永久に失われ、ストアから新しいアカウントに復元することもできません。",
+  "server.founder.notPack": "それは創設パックではありません。",
   "server.founder.refunded": "この購入は返金済みです。",
   "server.founder.notLinked": "この購入はアカウントに紐づいていません。",
   "server.founder.notSetUp": "このサーバーではまだ購入を設定していません。",

@@ -335,7 +335,8 @@ export const server = {
   "server.db.petFreeDay": "You have already had this free day",
   "server.db.petAhead": "That is more than {days} days of power ahead",
   "server.db.petSkin": "You don't own that skin for this pet",
-  "server.founder.deleteWarn": "This account owns the Founder pack. Deleting it loses the pack and everything in it for good, and the store can't restore it to a new account.",
+  "server.founder.deleteWarn":
+    "This account owns the Founder pack. Deleting it loses the pack and everything in it for good, and the store can't restore it to a new account.",
   "server.founder.notPack": "That isn't the Founder pack.",
   "server.founder.refunded": "This purchase was refunded.",
   "server.founder.notLinked": "This purchase isn't linked to an account.",

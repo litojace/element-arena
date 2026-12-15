@@ -70,14 +70,29 @@
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  overflow: hidden;
+  width: 44px;
+  height: 44px;
   color: var(--paper);
 }
 :root[data-ui="poster"] .founder-pic > :is(svg, img, canvas) {
   max-width: 100%;
   max-height: 100%;
+}
+/* An aura's picture fills its box, as a Shop tile's does. */
+:root[data-ui="poster"]
+  .founder-pic
+  > .raid-cosmetic-preview:not(.portrait-frame) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* The frame worn round your portrait: the portrait smaller than the box,
+   so the ring's reach and the crest above it stay inside (as the Shop's
+   frame tiles keep room on every side). */
+:root[data-ui="poster"] .founder-pic > :is(.portrait-frame, .portrait-disc) {
+  display: block;
+  width: 62%;
+  height: 62%;
 }
 :root[data-ui="poster"] .founder-pic .menu-option-icon {
   width: 24px;
