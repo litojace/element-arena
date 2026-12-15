@@ -1,0 +1,264 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import type { Locale } from "../../apps/client/src/i18n/all";
+import { openLobby, settle, snap } from "./helpers";
+import { expectMarksWhole } from "./marks-cut";
+import { shopServer } from "./shop-server";
+import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
+
+// The Founder pack's card at the top of the Shop's Today tab
+// (docs/founder-pack.md): shown only when the server's switch is on and the
+// app has a store; its contents before buying, a gold Buy with the store's
+// own price, Restore Purchases beside it; after buying, "Yours!". The store
+// and the server are stand-ins (window.__storeFake, window.__founder).
+const SIZES = [
+  { width: 667, height: 375, phone: true, island: false },
+  { width: 844, height: 390, phone: true, island: false },
+  { width: 852, height: 393, phone: true, island: true },
+  { width: 1440, height: 900, phone: false, island: false },
+];
+type Size = (typeof SIZES)[number];
+const label = (s: Size) => `${s.width}x${s.height}${s.island ? "-island" : ""}`;
+
+/** The phone's store, as founder-purchase.ts sees it. */
+async function fakeStore(page: Page, price = "$9.99") {
+  await page.addInitScript((p) => {
+    const w = window as any;
+    w.__storeCalls = [];
+    w.__storeFake = {
+      price: async () => p,
+      buy: async (token: string) => {
+        w.__storeCalls.push(["buy", token]);
+        return {
+          kind: "bought",
+          receipt: {
+            store: "apple",
+            transactionId: "2000000001",
+            jws: "h.p.s",
+          },
+        };
+      },
+      restore: async () => [],
+      unfinished: async () => [],
+      finish: async (r: { transactionId: string }) => {
+        w.__storeCalls.push(["finish", r.transactionId]);
+      },
+      onUpdate: () => {},
+    };
+  }, price);
+}
+async function founderServer(page: Page, on = true) {
+  await page.addInitScript((enabled) => {
+    (window as any).__founder = {
+      enabled,
+      owned: false,
+      canBuy: enabled,
+      accountToken: enabled ? "6f1c2a8e-3b4d-4e5f-8a9b-0c1d2e3f4a5b" : null,
+    };
+  }, on);
+}
+async function openShop(page: Page, size: Size, lang: Locale) {
+  await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
+  await shopServer(page, {});
+  const errors = await openLobby(page);
+  if (size.island) await setInsets(page, ISLAND);
+  await page.click('.lobby-rail [data-lobby-action="shop"]');
+  await expect(page.locator(".fit-room")).toBeVisible();
+  return errors;
+}
+
+/**
+ * A title drawn by titleTag: cut words ("…"), or a star alone on a line
+ * (each star must sit on the same line as the words next to it).
+ */
+function titleProblems(tag: Locator) {
+  return tag.evaluate((e) => {
+    const out: string[] = [];
+    const words = e.querySelector(":scope > span")!;
+    if (words.scrollWidth > words.clientWidth + 1) out.push("cut");
+    const lines = Array.from(words.getClientRects());
+    const stars = Array.from(e.querySelectorAll(":scope > i"));
+    stars.forEach((star, n) => {
+      const r = star.getBoundingClientRect();
+      const line = n === 0 ? lines[0] : lines[lines.length - 1];
+      const mid = r.top + r.height / 2;
+      if (!line || mid < line.top - 2 || mid > line.bottom + 2)
+        out.push(`star ${n} alone on a line`);
+    });
+    return out;
+  });
+}
+
+for (const lang of ["en", "es", "vi"] as Locale[])
+  for (const size of SIZES)
+    test(`the Founder card in ${lang} at ${label(size)}`, async ({
+      browser,
+    }, info) => {
+      test.setTimeout(180_000);
+      const context = await browser.newContext({
+        viewport: { width: size.width, height: size.height },
+        isMobile: size.phone,
+        hasTouch: size.phone,
+      });
+      try {
+        const page = await context.newPage();
+        await fakeStore(page);
+        await founderServer(page);
+        const errors = await openShop(page, size, lang);
+        const card = page.locator(".founder-card");
+        await expect(card).toBeVisible();
+        await card.scrollIntoViewIfNeeded();
+        await settle(page);
+        // Contents before buying: coins, frame, aura and title.
+        await expect(card.locator(".founder-item")).toHaveCount(4);
+        // The title reads whole in the card, never cut to "…", and no star
+        // drops onto a line of its own when it wraps.
+        expect(
+          await titleProblems(card.locator(".founder-item .title-tag")),
+        ).toEqual([]);
+        const buy = card.locator("[data-founder-buy]");
+        await expect(buy).toContainText("$9.99");
+        await expect(buy).toHaveClass(/is-primary/);
+        const restore = card.locator("[data-founder-restore]");
+        // Neighbours one height, 44 px touch targets, labels on one line.
+        const [b, r] = [
+          (await buy.boundingBox())!,
+          (await restore.boundingBox())!,
+        ];
+        expect(b.height).toBeGreaterThanOrEqual(44);
+        expect(Math.abs(b.height - r.height)).toBeLessThanOrEqual(1);
+        for (const btn of [buy, restore]) {
+          const one = await btn.evaluate((e) => {
+            const span = e.querySelector("span")!;
+            const lh = parseFloat(getComputedStyle(span).lineHeight) || 20;
+            return (
+              span.getBoundingClientRect().height < lh * 1.6 &&
+              span.scrollWidth <= span.clientWidth + 1
+            );
+          });
+          expect(one, await btn.innerText()).toBe(true);
+        }
+        // Gold room round the label (CLAUDE.md, rule 5): 1.1 em each side.
+        const room = await buy.evaluate((e) => {
+          const span = e.querySelector("span")!.getBoundingClientRect();
+          const icon = e.querySelector("svg")?.getBoundingClientRect();
+          const outer = e.getBoundingClientRect();
+          const em = parseFloat(getComputedStyle(e).fontSize);
+          const left = (icon ? icon.left : span.left) - outer.left;
+          return { left: left / em, right: (outer.right - span.right) / em };
+        });
+        expect(room.left).toBeGreaterThanOrEqual(1.05);
+        expect(room.right).toBeGreaterThanOrEqual(1.05);
+        expect(
+          await layoutProblems(page, {
+            inset: size.island ? ISLAND : undefined,
+            phone: size.phone,
+          }),
+        ).toEqual([]);
+        await expectMarksWhole(page, `founder-${lang}-${label(size)}`);
+        await snap(page, info, `founder-${lang}-${label(size)}`);
+        await buy.scrollIntoViewIfNeeded();
+        await settle(page);
+        await snap(page, info, `founder-${lang}-buttons-${label(size)}`);
+        // Each piece the game can draw opens the item preview (owner, 15
+        // Dec): the title always, under your name in its lettering; the
+        // frame and aura once the Founder art is registered under their ids.
+        for (const piece of ["title", "frame", "aura"]) {
+          const open = card.locator(`[data-founder-preview="${piece}"]`);
+          if (piece === "title") await expect(open).toHaveCount(1);
+          if (!(await open.count())) continue;
+          await open.click();
+          const preview = page.locator("[data-item-preview] .item-preview");
+          await expect(preview).toBeVisible();
+          if (piece === "title")
+            await expect(
+              preview.locator(".ip-title-art .title-tag"),
+            ).toBeVisible();
+          await settle(page);
+          expect(
+            await layoutProblems(page, {
+              inset: size.island ? ISLAND : undefined,
+              phone: size.phone,
+            }),
+          ).toEqual([]);
+          await snap(
+            page,
+            info,
+            `founder-${lang}-preview-${piece}-${label(size)}`,
+          );
+          await page.keyboard.press("Escape");
+          await expect(page.locator("[data-item-preview]")).toHaveCount(0);
+        }
+        // Buy: the store's sheet, the server, then the store finishes it.
+        await buy.click();
+        await expect(card.locator(".founder-owned")).toBeVisible();
+        await expect(card.locator("[data-founder-buy]")).toHaveCount(0);
+        // Owned: "Yours!" is enough; Restore Purchases goes.
+        await expect(card.locator("[data-founder-restore]")).toHaveCount(0);
+        expect(await page.evaluate(() => (window as any).__storeCalls)).toEqual(
+          [
+            ["buy", "6f1c2a8e-3b4d-4e5f-8a9b-0c1d2e3f4a5b"],
+            ["finish", "2000000001"],
+          ],
+        );
+        await settle(page);
+        await snap(page, info, `founder-${lang}-owned-${label(size)}`);
+        expect(errors).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
+
+test("no card while the server's switch is off, or without a store", async ({
+  browser,
+}) => {
+  for (const [on, store] of [
+    [false, true],
+    [true, false],
+  ] as const) {
+    const context = await browser.newContext({
+      viewport: { width: 844, height: 390 },
+    });
+    try {
+      const page = await context.newPage();
+      if (store) await fakeStore(page);
+      await founderServer(page, on);
+      await openShop(page, SIZES[1], "en");
+      await expect(
+        page.locator(".fit-room [data-section='today']"),
+      ).toBeVisible();
+      await page.waitForTimeout(300);
+      await expect(page.locator(".founder-card")).toHaveCount(0);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test("a guest sees why they can't buy yet, and Restore", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 667, height: 375 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    await fakeStore(page);
+    await page.addInitScript(() => {
+      (window as any).__founder = {
+        enabled: true,
+        owned: false,
+        canBuy: false,
+        accountToken: null,
+      };
+    });
+    await openShop(page, SIZES[0], "en");
+    const card = page.locator(".founder-card");
+    await expect(card.locator(".founder-guest")).toBeVisible();
+    await expect(card.locator("[data-founder-buy]")).toHaveCount(0);
+    await expect(card.locator("[data-founder-restore]")).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});

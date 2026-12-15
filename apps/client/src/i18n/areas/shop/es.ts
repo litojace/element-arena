@@ -1260,6 +1260,7 @@ const lines: Lines<typeof shop> = {
   "shop.title.good-sport": "Buen Deportista",
   "shop.title.rival-slayer": "Vencerrivales",
   "shop.title.twice-mythic": "Doble Mítico",
+  "shop.title.founder": "Miembro Fundador",
   "shop.title.weekend-champion": "Campeón del Finde",
   "shop.title.newbie": "Novato",
   "shop.title.pupil": "Aprendiz",
@@ -1278,5 +1279,29 @@ const lines: Lines<typeof shop> = {
   "shop.title.harvest-legend": "Leyenda de la Cosecha",
   "shop.title.elemental-farmer": "Granjero Elemental",
   "shop.title.elemental-botanist": "Botánico Elemental",
+  "shop.founder.title": "Pack Fundador",
+  "shop.founder.tag": "Pack de apoyo · uno por cuenta",
+  "shop.founder.blurb":
+    "Apoya el juego desde el principio y presúmelo para siempre.",
+  "shop.founder.inside": "Qué trae",
+  "shop.founder.coins": "{coins} monedas",
+  "shop.founder.frame": "Marco Fundador",
+  "shop.founder.aura": "Aura Fundadora",
+  "shop.founder.titleLine": "Título «{title}»",
+  "shop.founder.buy": "Comprar {price}",
+  "shop.founder.restore": "Restaurar compras",
+  "shop.founder.owned": "¡Es tuyo! Gracias por apoyar el juego.",
+  "shop.founder.guest":
+    "Primero guarda tu cuenta, así tu pack nunca se pierde.",
+  "shop.founder.busy": "Hablando con la tienda…",
+  "shop.founder.pending":
+    "Esperando aprobación. Llegará aquí en cuanto la aprueben.",
+  "shop.founder.done":
+    "¡Pack Fundador desbloqueado! Acaban de llegar {coins} monedas.",
+  "shop.founder.restored": "Tu Pack Fundador ha vuelto.",
+  "shop.founder.nothing": "No hay Pack Fundador en esta cuenta de la tienda.",
+  "shop.founder.failed":
+    "No pudimos conectar con la tienda. Inténtalo en un momento.",
+  "shop.founder.noPrice": "Precio no disponible",
 };
 export default lines;
