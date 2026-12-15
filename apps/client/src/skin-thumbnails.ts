@@ -1,6 +1,7 @@
 import type { CharacterId } from "@arena/shared";
 import { fighterArt } from "./fighter-art";
 import { canvasPng, idle, sizedSvg } from "./svg-raster";
+import { fighterFrame, frameViewBox } from "./fighter-frame";
 
 /**
  * Skin thumbnails (the Shop and Wardrobe catalogue, Roster → Skins, reward
@@ -42,12 +43,11 @@ import { canvasPng, idle, sizedSvg } from "./svg-raster";
 
 /**
  * The frame a skin's thumbnail is drawn in: every skin and Awakening stage
- * whole, with a little room. Measured: all their ink lies within x -1…200,
- * y -19…186; the fighter's usual frame (0 -12 200 202) cut the crests and
- * crowns of 27 of them. The champion's ground ellipse (ground.ts) reaches
- * lower, to y 197 under Shadopus, so the frame goes down to 200.
+ * whole, from the front. Measured, never set by hand (fighter-frame.ts):
+ * every look's measured rig parts and every champion's ground shadow. The
+ * fighter's usual frame (0 -12 200 202) cut the crests and crowns of some.
  */
-const THUMB_FRAME = "-12 -26 224 226";
+const THUMB_FRAME = frameViewBox(fighterFrame(["down"]));
 /** Device pixels drawn per device pixel shown (see above). */
 const OVERSAMPLE = 1.5;
 /**

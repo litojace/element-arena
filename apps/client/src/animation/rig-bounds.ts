@@ -64,3 +64,18 @@ export function widestBox(id: string, dir: Facing, part: Part): Box | null {
   widest.set(name, out);
   return out;
 }
+
+/**
+ * Where any look's parts reach in the given views (art units): every
+ * measured box of every look, joined. A frame that shows whole fighters
+ * (fighter-frame.ts) is built from it.
+ */
+export function inkExtent(dirs: readonly Facing[]): Box {
+  let out: Box | null = null;
+  for (const views of Object.values(looks))
+    for (const dir of dirs)
+      for (const b of Object.values(views[dir] ?? {}))
+        if (b) out = out ? boxUnion(out, b) : b;
+  if (!out) throw new Error("rig-bounds.json holds no measured boxes");
+  return out;
+}
