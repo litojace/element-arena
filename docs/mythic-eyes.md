@@ -5,7 +5,8 @@ face too (owner, 14 Dec: "thiết kế mắt của tướng skin mythic nên des
 cho đẹp và hợp với ranking"). The champion keeps its own eye shape, iris
 colour and expression; the set adds one finish, the same on all 18
 champions, from the set's data (`SET_EYES` in
-`apps/client/src/skins/mythic-eyes.ts`).
+`apps/client/src/skins/mythic-eyes.ts`). The finish sits on top of the
+depth every iris has by rank ([eye-depth.md](eye-depth.md)).
 
 |              | Void Knight                                                                    | Goldmend                                                                 |
 | ------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
