@@ -141,7 +141,7 @@ import {
   restPose,
 } from "./plaza-emote-moves";
 import { gaitPose } from "./plaza-gait";
-import { stepPlazaView } from "./plaza-view";
+import { shownView, stepPlazaView } from "./plaza-view";
 import type { PlazaView } from "./plaza-view";
 import type { PlazaRig } from "./plaza-rig";
 import type { Drawable } from "./plaza-depth";
@@ -5329,6 +5329,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     b.bob = bob;
     const gait = move ? null : gaitMove(b, time, rot, sq);
     b.gait = !!gait;
+    // The view this frame really shows (effects follow it, not the turn).
+    b.shown = shownView(b.view, !!gait || sp !== b.img?.sprite);
     // What they wear shows here as everywhere: the Aura's ring, the Colors'
     // motif, a skin's own effects, entrances and victories behind, their
     // near half in front (plaza-cosmetics.ts).

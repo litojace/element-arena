@@ -22,7 +22,8 @@ vi.mock("../../apps/client/src/skins/skin-fx", async (importOriginal) => {
 
 const { drawWornBehind } =
   await import("../../apps/client/src/plaza/plaza-cosmetics");
-const { plazaFxAngle } = await import("../../apps/client/src/plaza/plaza-view");
+const { plazaFxAngle, shownView } =
+  await import("../../apps/client/src/plaza/plaza-view");
 
 /** A canvas that ignores every call. */
 const canvas = new Proxy({} as Record<string, unknown>, {
@@ -35,7 +36,8 @@ const canvas = new Proxy({} as Record<string, unknown>, {
   set: (t, k: string, v) => ((t[k] = v), true),
 }) as unknown as CanvasRenderingContext2D;
 
-function facingIn(view: "down" | "up" | "left", face: number) {
+type View = "down" | "up" | "left";
+function facingIn(view: View, face: number, shown?: View) {
   seen.length = 0;
   drawWornBehind(
     canvas,
@@ -47,6 +49,7 @@ function facingIn(view: "down" | "up" | "left", face: number) {
       skin: { skin: "astrabun-goldmend", stage: 3 },
       view,
       face,
+      shown,
     },
     { now: 1000, reduced: false, low: false, full: true },
   );
@@ -65,6 +68,20 @@ describe("Plaza: skin effects face the way the art does", () => {
     expect(Math.sin(facingIn("up", 1))).toBeLessThan(-0.9);
     expect(Math.cos(facingIn("left", 1))).toBeGreaterThan(0.9);
     expect(Math.cos(facingIn("left", -1))).toBeLessThan(-0.9);
+  });
+  // LEAD's review, 15 Dec: walking up, the ring was drawn over a face still
+  // shown, while the back's own picture was not painted yet.
+  it("follows the view actually drawn, not the one turned to", () => {
+    expect(Math.sin(facingIn("up", 1, "down"))).toBeGreaterThan(0.9);
+    expect(Math.sin(facingIn("up", 1, "up"))).toBeLessThan(-0.9);
+    expect(Math.sin(facingIn("left", 1, "down"))).toBeGreaterThan(0.9);
+  });
+  it("shows the front until a turned view's own art is drawn", () => {
+    expect(shownView("up", false)).toBe("down");
+    expect(shownView("up", true)).toBe("up");
+    expect(shownView("left", true)).toBe("left");
+    expect(shownView("down", true)).toBe("down");
+    expect(shownView(undefined, true)).toBe("down");
   });
   it("plazaFxAngle follows the battle rig's convention", () => {
     expect(plazaFxAngle("down", -1)).toBeCloseTo(Math.PI / 2);

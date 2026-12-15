@@ -132,8 +132,15 @@ export interface Wearer {
   stun?: number;
   /** How far the walk lifts the picture this frame (px). */
   bob?: number;
-  /** The view drawn: front, back or side (plaza-view.ts). */
+  /** The view the fighter turns to: front, back or side (plaza-view.ts). */
   view?: PlazaView;
+  /**
+   * The view actually drawn this frame: the front until the turned view's
+   * own picture or walking rig is ready (plaza-scene.ts `spriteOf`,
+   * `gaitMove`). Effects follow this, so a halo never goes over a face
+   * still shown. Falls back to `view`.
+   */
+  shown?: PlazaView;
   /** The champion, whose skins are its own. */
   character?: string;
   /** A champion skin (wins over Colors). */
@@ -415,7 +422,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         now: o.now,
         dt,
         // The view drawn, not the step's heading (plaza-view.ts).
-        angle: plazaFxAngle(b.view ?? "down", b.face ?? -1),
+        angle: plazaFxAngle(b.shown ?? b.view ?? "down", b.face ?? -1),
         moving,
         dashing: !!b.dash,
         hurt: !!b.stun,
@@ -429,7 +436,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
           artPoint(b, ax, ay),
         // The view the Plaza draws (plaza-view.ts): marks on the art sit
         // where that view has them; artPoint mirrors them with the sprite.
-        facing: b.view ?? "down",
+        facing: b.shown ?? b.view ?? "down",
         flat: PLAZA_AURA_FLAT,
         drop,
       },
