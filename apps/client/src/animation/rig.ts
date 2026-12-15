@@ -341,6 +341,14 @@ export class FighterRig {
   get behind() {
     return this.under;
   }
+  /**
+   * Whether the last render drew anything on the layer behind the fighter
+   * (a halo's far side, a ring on the ground, a rock pile, particles): what
+   * a stage must keep off the Lobby's pet (pets/lobby-pet-cutout.ts).
+   */
+  get drewBehind() {
+    return this.under.commandBuffer.length > 0;
+  }
   /** Sort the fighter (with its effects and ground layer) among other objects. */
   setDepth(depth: number) {
     this.under.setDepth(depth + RIG_TIER.under);

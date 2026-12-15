@@ -8,7 +8,7 @@ import {
   LOOK_ITEM_BY_ID,
 } from "../../../packages/shared/src/shop";
 import { rigAssets, skinSuffix, type RigAsset } from "./animation/assets";
-import { PreviewCutout } from "./pets/lobby-pet-cutout";
+import { PreviewCutout, type WorldBox } from "./pets/lobby-pet-cutout";
 import { RIG_TIER } from "./animation/rig-depth";
 import { FighterRig } from "./animation/rig";
 import { loadRigTextures, setRigTextureScale } from "./animation/rig-textures";
@@ -145,6 +145,8 @@ export function mountShopPreview(
   /** What is cut out of the layers behind the fighter (the Lobby's pet). */
   let cutoutEl: HTMLCanvasElement | null = null;
   let cutout: PreviewCutout | undefined;
+  /** The fighter's contact shadow on the floor, in the scene's world. */
+  let shadow: WorldBox | null = null;
   /** Made once there is something to cut out (only the Lobby has a pet). */
   const syncCutout = () => {
     if (!cutout && scene && cutoutEl)
@@ -846,6 +848,7 @@ export function mountShopPreview(
     }
     paintFloor() {
       this.floor.clear();
+      shadow = null;
       if (selection) return;
       const feet = framing.y + WORLD_ART.fighterFeet * framing.scale;
       // The light itself (glow, lit disc and ring) is the stage's own layer
@@ -858,14 +861,17 @@ export function mountShopPreview(
       // The rig stands raised onto the stage's floor line (stageLift), so
       // its ground lies there too: the standard feet line, moved only by
       // how far that line lies from it.
+      const height = width * MENU_GROUND_FLAT,
+        ground = feet + (groundDrop(champion) - raise()) * art;
       this.floor
         .fillStyle(0x040d20, 0.4)
-        .fillEllipse(
-          framing.x,
-          feet + (groundDrop(champion) - raise()) * art,
-          width,
-          width * MENU_GROUND_FLAT,
-        );
+        .fillEllipse(framing.x, ground, width, height);
+      shadow = {
+        x: framing.x - width / 2,
+        y: ground - height / 2,
+        w: width,
+        h: height,
+      };
     }
     update(_time: number, delta: number) {
       if (
@@ -921,7 +927,6 @@ export function mountShopPreview(
       this.cameras.main
         .setZoom(view.zoom * resolution)
         .centerOn(framing.x, view.centerY);
-      cutout?.sync();
       this.aura.clear();
       this.auraFront.clear();
       const auraId = look.aura;
@@ -966,6 +971,10 @@ export function mountShopPreview(
       rig.fadeBounds = lobbyBounds;
       rig.root.setScale(framing.scale);
       rig.render(pose, x, y, clock, 1, paused && motion.matches);
+      // The pet is cut out of what this frame drew behind the fighter
+      // (pets/lobby-pet-cutout.ts): an aura, or anything on the rig's own
+      // layer behind, can lie anywhere; its contact shadow only in its box.
+      cutout?.sync(auraId || rig.drewBehind ? "anywhere" : shadow);
       if (!drawn) {
         drawn = true;
         const selected = revision;
