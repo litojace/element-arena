@@ -48,14 +48,18 @@ interface SetEyes {
   /**
    * Draw a thin dark edge under the arc where its colour is close to the
    * iris's own, so it still reads (a Legendary's accent is the collection's,
-   * whatever the champion's eyes; a Mythical's trim is chosen with them).
+   * whatever the champion's eyes; a Void Knight's rune is often the iris's
+   * own colour).
    */
   edgeWhenClose?: boolean;
 }
 
 /** Each set's eyes, the data every champion of the set reads. */
 export const SET_EYES: Record<EyeSet, SetEyes> = {
-  void: { arc: 2.2 },
+  // A Void Knight's rune is often the iris's own colour (Stormcrown,
+  // Sunforged...), so its arc took the Legendary's dark edge too (owner,
+  // 15 Dec: "Thêm viền Void").
+  void: { arc: 2.2, edgeWhenClose: true },
   // Gold reads heavier than a rune: a slimmer arc keeps the iris's colour.
   goldmend: { arc: 1.2, blend: GLAZE.amber },
   // A step under a Mythical (owner, 14 Dec: "làm lại mắt legendary luôn,

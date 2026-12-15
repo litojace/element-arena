@@ -71,6 +71,9 @@ merged). One entry, `SET_EYES.legendary`, for all 162 (9 collections × 18):
   iris's own colour (`colourGap` under `CLOSE_GAP`: Sun Dynasty's gold on
   Coilemur's gold eyes) a thin dark edge goes under the arc's brightest
   part. A rule on the two colours, never a list of champions.
+  The Void Knights take the same edge (owner, 15 Dec): a Void Knight's
+  rune is often its champion's iris colour (Stormcrown, Sunforged,
+  Starweaver...), and without it the arc only made the iris look thicker.
 
 The same rules as the Mythicals': open eyes only, never a ring, nothing
 from behind. Sheets: `docs/legendary-eyes/<collection>-all18.webp`, made
