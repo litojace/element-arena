@@ -168,6 +168,13 @@ export const HALO_SCALE = 0.8;
  */
 export const HALO_FLOOR_GAP = -6;
 
+/**
+ * Segments in each of the back halo's rings, rebuilt every frame: 96, twice
+ * the 48 that showed facets on the ellipse's ends and no more (lead, 15 Dec:
+ * the ring's cost is what lags), smooth at 3x zoom.
+ */
+export const RING_SEGMENTS = 96;
+
 export function haloCentre(ctx: FxContext, scale = 1) {
   const sc = ctx.sc * HALO_SCALE;
   const r = 40 * sc * scale;
@@ -210,28 +217,31 @@ function backHalo(
   };
   /** The layer the part at angle `ang` round the ring goes on. */
   const layerAt = (ang: number) => (haloNear(view, ang) ? ctx.g : ctx.under);
-  /** A ring of radius `rad` stroked in runs, each on its layer. */
   /**
    * A ring of radius `rad`, each run on its layer, smooth and unbroken
-   * (owner, 15 Dec: ellipse ends looked broken and spliced): segments a few
-   * pixels long, so no facets show; one closed loop when it is all on one
-   * layer; and, where it passes from one layer to the other, a near-opaque
-   * stroke runs one segment on, so the two runs meet with no notch.
+   * (owner, 15 Dec: ellipse ends looked broken and spliced): RING_SEGMENTS
+   * segments; one closed loop when it is all on one layer; and, where it
+   * passes from one layer to the other, a near-opaque stroke runs one
+   * segment on, so the two runs meet with no notch. Rings of one radius
+   * share their points and layers (seven rings, four radii).
    */
-  const strokeRing = (rad: number, width: number, c: number, al: number) => {
-    const n = Math.min(360, Math.max(96, Math.ceil((Math.PI * 2 * rad) / 3)));
-    const angle = (i: number) => (i / n) * Math.PI * 2;
-    const layers = Array.from({ length: n }, (_, i) => layerAt(angle(i)));
-    const start = layers.findIndex((l, i) => i > 0 && l !== layers[i - 1]);
-    if (start < 0) {
-      layers[0].lineStyle(width, c, al).strokePoints(
-        Array.from({ length: n }, (_, i) => at(angle(i), rad)),
-        true,
-      );
-      return;
+  const n = RING_SEGMENTS;
+  const angle = (i: number) => (i / n) * Math.PI * 2;
+  const layers = Array.from({ length: n }, (_, i) => layerAt(angle(i)));
+  const ringPts = new Map<number, Pt[]>();
+  const pointsAt = (rad: number) => {
+    let pts = ringPts.get(rad);
+    if (!pts) {
+      pts = Array.from({ length: n }, (_, i) => at(angle(i), rad));
+      ringPts.set(rad, pts);
     }
-    // Runs of samples, each ending on the next run's first sample.
-    const runs: number[][] = [];
+    return pts;
+  };
+  // Runs of samples on one layer, each ending on the next run's first
+  // sample; none when the whole ring is on one layer.
+  const runs: number[][] = [];
+  const start = layers.findIndex((l, i) => i > 0 && l !== layers[i - 1]);
+  if (start >= 0) {
     let run = [start];
     for (let k = 1; k <= n; k++) {
       const i = (start + k) % n;
@@ -240,6 +250,13 @@ function backHalo(
         runs.push(run);
         run = [i];
       }
+    }
+  }
+  const strokeRing = (rad: number, width: number, c: number, al: number) => {
+    const pts = pointsAt(rad);
+    if (!runs.length) {
+      layers[0].lineStyle(width, c, al).strokePoints(pts, true);
+      return;
     }
     // Where two runs meet, the run behind the fighter reaches one segment
     // under the run in front, and the front run's gold and light (never its
@@ -252,7 +269,7 @@ function backHalo(
         ? [(r[0] - 1 + n) % n, ...r, (r[r.length - 1] + 1) % n]
         : r;
       layer.lineStyle(width, c, al).strokePoints(
-        idx.map((i) => at(angle(i), rad)),
+        idx.map((i) => pts[i]),
         false,
       );
     }
