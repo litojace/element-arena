@@ -64,6 +64,44 @@ const heart = (g: G, x: number, y: number, s: number) =>
     .fillCircle(x + s * 0.5, y - s * 0.25, s * 0.56)
     .fillTriangle(x - s * 1.04, y - s * 0.05, x + s * 1.04, y - s * 0.05, x, y + s * 1.15);
 
+
+/**
+ * The layers a Founder aura adds on High and Medium (owner, 15 Dec: paid
+ * rewards look richer, with layered motion): a light that runs round the
+ * ring, motes rising from it and, every few seconds, a thin pulse ring
+ * going out from the feet. Lines and small dots only, never a filled disc,
+ * so the court's skill warnings stay readable under it.
+ */
+function richLayers(g: G, front: G | undefined, now: number, flat: number, p: FounderPalette, mote: (gg: G, x: number, y: number, s: number, a: number) => void) {
+  // The running light: a short bright arc, brighter at its head.
+  const head = (now / 1400) % 1 * TAU;
+  for (let k = 0; k < 7; k++) {
+    const a0 = head - k * 0.09,
+      a1 = a0 - 0.09;
+    const near = Math.sin(a0) > 0;
+    (near && front ? front : g)
+      .lineStyle(2.6 - k * 0.25, p.shine, 0.95 - k * 0.12)
+      .lineBetween(Math.cos(a0) * 52, Math.sin(a0) * 52 * flat, Math.cos(a1) * 52, Math.sin(a1) * 52 * flat);
+  }
+  // Motes rising from the ring and fading by chest height.
+  for (let i = 0; i < 7; i++) {
+    const life = (now / 2600 + i / 7) % 1;
+    const a = i * 2.4 + Math.floor(now / 2600 + i / 7) * 1.3;
+    const near = Math.sin(a);
+    const x = Math.cos(a) * 46,
+      y = near * 46 * flat - life * 44;
+    const fade = Math.min(1, life * 4) * (1 - life);
+    mote(near > 0 && front ? front : g, x, y, 1.6 + 1.2 * (1 - life), fade);
+  }
+  // A pulse every 3 s: a thin ring that widens and fades.
+  const pulse = (now / 3000) % 1;
+  if (pulse < 0.5) {
+    const k = pulse / 0.5,
+      w = 60 + 70 * k;
+    g.lineStyle(1.6, p.main, 0.55 * (1 - k)).strokeEllipse(0, 0, w, w * flat);
+  }
+}
+
 export type AuraOption = (
   g: G,
   now: number,
@@ -94,6 +132,15 @@ export const keystoneAura =
         x1 = Math.cos(a) * 52,
         y1 = Math.sin(a) * 52 * flat;
       g.lineBetween(x0, y0, x1, y1);
+    }
+    if (lavish && !reduced) {
+      // An inner ring of dashes turning the other way.
+      g.lineStyle(1.2, p.main, 0.6);
+      for (let i = 0; i < 12; i++) {
+        const a = -turn * 1.5 + (i / 12) * TAU;
+        g.lineBetween(Math.cos(a) * 40, Math.sin(a) * 40 * flat, Math.cos(a + 0.22) * 40, Math.sin(a + 0.22) * 40 * flat);
+      }
+      richLayers(g, front, now, flat, p, (gg, x, y, s, a) => sparkle(gg, x, y, s, p.shine, a));
     }
     orbit(g, front, t, 4, 50, flat, (gg, px, py, i, d, f) => {
       const bob = reduced ? 0 : Math.sin(now / 640 + i * 1.7) * 2.5;
@@ -129,6 +176,11 @@ export const heartAura =
     if (lavish && !reduced)
       g.lineStyle(1.4, p.main, 0.45 * (1 - beat)).strokeEllipse(0, 0, 100 + 18 * beat, (100 + 18 * beat) * flat);
     const t = reduced ? 0 : now;
+    if (lavish && !reduced)
+      richLayers(g, front, now, flat, p, (gg, x, y, s, a) => {
+        gg.fillStyle(p.shine, a);
+        heart(gg, x, y, s);
+      });
     orbit(g, front, t, 6, 48, flat, (gg, px, py, i, d, f) => {
       // Each heart rises over 2.4 s, offset so one leaves the ring at a time.
       const life = reduced ? 0.45 : ((now / 2400 + i / 6) % 1);
@@ -154,6 +206,8 @@ export const sproutAura =
     g.lineStyle(2, p.main, 0.7).strokeEllipse(0, 0, 102, 102 * flat);
     g.lineStyle(1, p.shine, 0.6).strokeEllipse(0, 0, 92, 92 * flat);
     const t = reduced ? 0 : now;
+    if (lavish && !reduced)
+      richLayers(g, front, now, flat, p, (gg, x, y, s, a) => gg.fillStyle(p.shine, a).fillCircle(x, y, s * 0.8));
     orbit(g, front, t, 6, 49, flat, (gg, px, py, i, d, f) => {
       const sway = reduced ? 0 : Math.sin(now / 520 + i * 1.1);
       const cy = py - (8 + (i % 3) * 7 + sway * 2) * d;

@@ -64,9 +64,16 @@ const uri = (s: string) => `url("data:image/svg+xml;utf8,${encodeURIComponent(s)
 function frameCss(option: keyof typeof FRAMES) {
   const art = FRAMES[option]((PALETTES as any)[option]);
   const sel = '.raid-cosmetic-preview[data-cosmetic="founder-frame"]';
+  // The sweep (owner, 15 Dec: paid rewards shine): a band of light crosses
+  // the ring and the crest, cut to their own shapes by a mask, three times
+  // as the frame appears, then rests (Poster: nothing runs for ever; frames
+  // never turn, owner 18 Nov).
+  const band = "linear-gradient(115deg, transparent 38%, rgba(255,255,255,.95) 48%, rgba(255,255,255,.95) 50%, transparent 60%)";
   return `${sel}{box-shadow:none}
-${sel}::before{content:"";position:absolute;inset:-20%;z-index:1;background:center/100% 100% no-repeat;pointer-events:none;background-image:${uri(art.ring)}}
-${sel}::after{content:"";position:absolute;z-index:2;background:center/contain no-repeat;pointer-events:none;top:-30%;left:50%;width:44%;height:31%;transform:translateX(-50%);background-image:${uri(art.crest)}}`;
+@keyframes founder-sweep{from{background-position:120% 0,0 0}to{background-position:-20% 0,0 0}}
+${sel}::before,${sel}::after{content:"";position:absolute;pointer-events:none;background-repeat:no-repeat;background-size:300% 100%,100% 100%;-webkit-mask:var(--art) center/100% 100% no-repeat;mask:var(--art) center/100% 100% no-repeat;animation:founder-sweep 1.6s ease-in-out .3s 3 both}
+${sel}::before{--art:${uri(art.ring)};inset:-20%;z-index:1;background-image:${band},${uri(art.ring)}}
+${sel}::after{--art:${uri(art.crest)};z-index:2;top:-30%;left:50%;width:44%;height:31%;transform:translateX(-50%);background-image:${band},${uri(art.crest)};background-size:300% 100%,contain;animation-delay:.55s}`;
 }
 const SIZES = [
   { name: "667x375", width: 667, height: 375, phone: true },
@@ -120,6 +127,25 @@ for (const [option, name] of FRAME_OPTIONS)
       await page.locator(".profile-panel").waitFor();
       await page.waitForTimeout(1200);
       await page.screenshot({ path: `${OUT}/frame-${option}-card-${size.name}.png` });
+      if (size.phone) {
+        // The sweep, frame by frame: every animation held at one moment.
+        const portrait = page.locator('.profile-panel .pf-card [data-cosmetic="founder-frame"]').first();
+        for (let i = 0; i < 8; i++) {
+          await page.evaluate((ms) => {
+            for (const a of document.getAnimations()) {
+              a.pause();
+              a.currentTime = ms;
+            }
+          }, 300 + i * 200);
+          // The ring reaches 20% past the portrait, the crest 30% above it.
+          const b = (await portrait.boundingBox())!;
+          const m = b.width * 0.4;
+          await page.screenshot({
+            path: `${OUT}/frame-${option}-sweep-${i}.png`,
+            clip: { x: b.x - m, y: b.y - m, width: b.width + 2 * m, height: b.height + 2 * m },
+          });
+        }
+      }
       void name;
       await context.close();
     });
@@ -165,6 +191,20 @@ const TITLE_OPTIONS: Record<string, Record<string, string>> = {
   },
 };
 const TITLE_COLOR = process.env.TITLE_COLOR ?? "#8c9bff";
+/** A supporter title's paint: its colour with a pale light, a sweep three
+ * times as it shows, then still; a heart either side. */
+function supporterTitleCss(color: string) {
+  const heart = `url("data:image/svg+xml;utf8,${encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 18'><path d='M10 17C2 11 0 7.5 0 5A5 5 0 0 1 10 3A5 5 0 0 1 20 5C20 7.5 18 11 10 17Z' fill='${color}' stroke='#0d0d0f' stroke-width='1.6'/></svg>`,
+  )}")`;
+  const t = ':root[data-ui="poster"] .title-tag[data-look="supporter"]';
+  return `@keyframes supporter-sweep{from{background-position:110% 0,0 0}to{background-position:-10% 0,0 0}}
+${t} > span{-webkit-text-fill-color:transparent;-webkit-background-clip:text;background-clip:text;
+background-image:linear-gradient(100deg,transparent 40%,#fff 49%,#fff 51%,transparent 60%),linear-gradient(180deg,color-mix(in srgb,var(--title) 30%,#fff),var(--title) 55%,color-mix(in srgb,var(--title) 80%,#fff) 100%);
+background-size:300% 100%,100% 100%;background-repeat:no-repeat;animation:supporter-sweep 1.8s ease-in-out .4s 3 both}
+${t} > i:not(.supporter-mark){display:none}
+${t} > .supporter-mark{flex:none;width:.85em;height:.78em;background:${heart} center/contain no-repeat}`;
+}
 for (const [option, words] of Object.entries(TITLE_OPTIONS))
   for (const [lang, word] of Object.entries(words))
     test(`title sheet ${option} ${lang}`, async ({ browser }) => {
@@ -188,16 +228,40 @@ for (const [option, words] of Object.entries(TITLE_OPTIONS))
       await page.locator(".profile-panel .pf-card").waitFor();
       // The candidate's words in the title's Epic look (a glint): the title
       // isn't in the game yet, so its words are put in place here.
+      await page.addStyleTag({ content: supporterTitleCss(TITLE_COLOR) });
       await page.evaluate((word) => {
         for (const tag of document.querySelectorAll<HTMLElement>(".profile-panel .title-tag")) {
-          tag.dataset.tier = "epic";
+          tag.dataset.look = "supporter";
           tag.querySelector(":scope > span")!.textContent = word;
           const edge = tag.querySelector<HTMLElement>(".title-edge");
           if (edge) (edge.textContent = word), (edge.dataset.edge = word);
+          // A heart either side, drawn (no font has one: CLAUDE.md rule 9).
+          for (const end of ["afterbegin", "beforeend"] as const)
+            tag.insertAdjacentHTML(end, '<i class="supporter-mark" aria-hidden="true"></i>');
         }
       }, word);
-      await page.waitForTimeout(3500);
+      // At rest (after its three sweeps), as most players will see it.
+      await page.waitForTimeout(500);
+      await page.evaluate(() => {
+        for (const a of document.getAnimations()) a.finish();
+      });
       await page.locator(".profile-panel .pf-card").screenshot({ path: `${OUT}/title-${option}-${lang}.png` });
+      if (option === "founder" && (lang === "vi" || lang === "en")) {
+        const tag = page.locator(".profile-panel .pf-card .title-tag").first();
+        for (let i = 0; i < 6; i++) {
+          await page.evaluate((ms) => {
+            for (const a of document.getAnimations()) {
+              a.pause();
+              a.currentTime = ms;
+            }
+          }, 400 + i * 350);
+          const b = (await tag.boundingBox())!;
+          await page.screenshot({
+            path: `${OUT}/title-shimmer-${lang}-${i}.png`,
+            clip: { x: b.x - 12, y: b.y - 10, width: b.width + 24, height: b.height + 20 },
+          });
+        }
+      }
       await context.close();
     });
 

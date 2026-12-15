@@ -104,3 +104,21 @@ grid(
 )
 for key, _ in OPTIONS:
     shutil.copy(src / f"aura-{key}.png", out / f"aura-{key}.png")
+
+# Motion: the frame's sweep and the title's shimmer, frame by frame.
+grid(
+    [n for _, n in OPTIONS],
+    [f"{0.3 + i * 0.2:.1f} s" for i in range(8)],
+    [[load(f"frame-{k}-sweep-{i}.png") for i in range(8)] for k, _ in OPTIONS],
+    200,
+    "Frame motion — the sweep as the card opens (plays 3×, then rests)",
+    out / "frame-motion.png",
+)
+grid(
+    ["English", "Vietnamese"],
+    [f"{0.4 + i * 0.35:.2f} s" for i in range(6)],
+    [[load(f"title-shimmer-{l}-{i}.png") for i in range(6)] for l in ["en", "vi"]],
+    300,
+    "Title motion — the shimmer as it shows (plays 3×, then rests)",
+    out / "title-motion.png",
+)
