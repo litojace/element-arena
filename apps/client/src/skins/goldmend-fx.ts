@@ -158,14 +158,24 @@ export const HALO_SCALE = 0.8;
  * never so low that its lowest point (the fleurons' tips, 16 out) reaches
  * the floor (it seemed to pass through the ground).
  */
-function haloCentre(ctx: FxContext, scale = 1) {
+/**
+ * How far above the feet the halo's lowest fleuron may come, in rig units:
+ * below them, 6 (the owner's pick, 15 Dec: "thử dời vòng hào quang sau lưng
+ * ... xuống dưới tí xíu", option C of docs/goldmend/halo-options/
+ * halo-lower-options.webp). The halo already rested on this floor for every
+ * champion; 2 above the feet before, it now sits 8 lower. From the front its
+ * lowest part is behind the body; from behind it stays over the legs.
+ */
+export const HALO_FLOOR_GAP = -6;
+
+export function haloCentre(ctx: FxContext, scale = 1) {
   const sc = ctx.sc * HALO_SCALE;
   const r = 40 * sc * scale;
   return {
     x: ctx.headX - Math.cos(ctx.angle) * 26 * ctx.sc,
     y: Math.min(
       (ctx.headRestY ?? ctx.headY) + 18 * ctx.sc,
-      ctx.y - (r + 16 * sc) - 2 * ctx.sc,
+      ctx.y - (r + 16 * sc) - HALO_FLOOR_GAP * ctx.sc,
     ),
   };
 }

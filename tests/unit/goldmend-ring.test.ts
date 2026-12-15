@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import type { CharacterId } from "@arena/shared";
 import type { FxContext } from "../../apps/client/src/skins/skin-fx";
 import {
+  HALO_FLOOR_GAP,
+  HALO_SCALE,
   drawGoldmendFx,
+  haloCentre,
   haloNear,
 } from "../../apps/client/src/skins/goldmend-fx";
 import { GOLDMEND_LOOK } from "../../apps/client/src/skins/goldmend-look";
@@ -148,6 +151,17 @@ describe("the Goldmend halo's place", () => {
     expect(drawn({ headY: 150, headRestY: 120 })).toBe(
       drawn({ headY: 120, headRestY: 120 }),
     );
+  });
+
+  it("rests on its floor, its lowest fleuron 6 units past the feet", () => {
+    // The owner's pick (15 Dec, option C): 8 lower than before. With the
+    // head low, the floor sets the place: its lowest point (the ring's
+    // radius and the fleurons, 16, at 80%) HALO_FLOOR_GAP from the feet.
+    expect(HALO_FLOOR_GAP).toBe(-6);
+    const at = { ...ctx(recorder().g, recorder().g, FACING.front), y: 300 };
+    const sc = at.sc * HALO_SCALE;
+    const { y } = haloCentre({ ...at, headY: 290, headRestY: 290 });
+    expect(y + 40 * sc + 16 * sc).toBeCloseTo(300 + 6 * at.sc);
   });
 
   it("never reaches the floor, however low the head", () => {
