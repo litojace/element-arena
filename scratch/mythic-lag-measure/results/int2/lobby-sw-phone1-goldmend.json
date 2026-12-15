@@ -1,0 +1,128 @@
+{
+ "scene": "lobby",
+ "vp": "phone1",
+ "gpu": false,
+ "skin": "voltkit-goldmend",
+ "stage": 3,
+ "pet": true,
+ "den": "hidden",
+ "frames": 90,
+ "cycles": 4,
+ "info": {
+  "champion": "voltkit",
+  "canvases": [
+   ":650x825",
+   "lobby-pet:179x179"
+  ]
+ },
+ "msPerFrame": {
+  "(all on)": {
+   "wall": 16.61,
+   "script": 1.11,
+   "commit": 0,
+   "paint": 0.09,
+   "style": 0,
+   "rendererCpu": 6.72,
+   "gpuCpu": 1.72
+  },
+  "svg,noRingPics": {
+   "wall": 16.53,
+   "script": 1.6,
+   "commit": 0,
+   "paint": 0.18,
+   "style": 0.02,
+   "rendererCpu": 12.22,
+   "gpuCpu": 1.61
+  },
+  "noRingPics": {
+   "wall": 16.6,
+   "script": 1.12,
+   "commit": 0,
+   "paint": 0.11,
+   "style": 0.01,
+   "rendererCpu": 7.33,
+   "gpuCpu": 1.67
+  },
+  "noGroundPics": {
+   "wall": 16.59,
+   "script": 1.04,
+   "commit": 0,
+   "paint": 0.09,
+   "style": 0,
+   "rendererCpu": 7,
+   "gpuCpu": 1.67
+  },
+  "halo": {
+   "wall": 16.61,
+   "script": 0.98,
+   "commit": 0,
+   "paint": 0.12,
+   "style": 0.02,
+   "rendererCpu": 6.56,
+   "gpuCpu": 1.67
+  },
+  "haloOrn": {
+   "wall": 16.61,
+   "script": 1.03,
+   "commit": 0,
+   "paint": 0.12,
+   "style": 0.01,
+   "rendererCpu": 6.33,
+   "gpuCpu": 1.67
+  },
+  "haloLight": {
+   "wall": 16.61,
+   "script": 0.99,
+   "commit": 0,
+   "paint": 0.08,
+   "style": 0,
+   "rendererCpu": 6.89,
+   "gpuCpu": 1.61
+  },
+  "gring": {
+   "wall": 16.59,
+   "script": 0.99,
+   "commit": 0,
+   "paint": 0.12,
+   "style": 0.02,
+   "rendererCpu": 6.44,
+   "gpuCpu": 1.61
+  },
+  "skinfx": {
+   "wall": 16.61,
+   "script": 0.86,
+   "commit": 0,
+   "paint": 0.1,
+   "style": 0.01,
+   "rendererCpu": 6,
+   "gpuCpu": 1.72
+  },
+  "fighter": {
+   "wall": 16.59,
+   "script": 1,
+   "commit": 0,
+   "paint": 0.1,
+   "style": 0,
+   "rendererCpu": 4.94,
+   "gpuCpu": 1.56
+  },
+  "pet": {
+   "wall": 16.61,
+   "script": 0.88,
+   "commit": 0,
+   "paint": 0.13,
+   "style": 0.02,
+   "rendererCpu": 6.17,
+   "gpuCpu": 1.61
+  },
+  "fighter,skinfx,lume,pet": {
+   "wall": 16.6,
+   "script": 0.56,
+   "commit": 0,
+   "paint": 0.11,
+   "style": 0,
+   "rendererCpu": 3.11,
+   "gpuCpu": 1.67
+  }
+ }
+}
