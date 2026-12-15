@@ -1,0 +1,176 @@
+// Founder aura candidates for the owner's design review (docs/founder/).
+// Sheet-only prototypes: the picked one moves into
+// apps/client/src/skins/collection-fx.ts like every other aura, and this
+// file goes. Drawn with the same Graphics calls and the same orbit rules as
+// the shipped auras (collection-fx.ts `ring`): a ground ring on `g`, items
+// circling at one speed (aura-turn.ts), near half on `front`.
+import { auraTurn } from "../../apps/client/src/skins/aura-turn";
+
+type G = {
+  fillStyle(c: number, a?: number): G;
+  lineStyle(w: number, c: number, a?: number): G;
+  fillEllipse(x: number, y: number, w: number, h: number): G;
+  strokeEllipse(x: number, y: number, w: number, h: number): G;
+  fillCircle(x: number, y: number, r: number): G;
+  fillTriangle(...p: number[]): G;
+  lineBetween(a: number, b: number, c: number, d: number): G;
+};
+const TAU = Math.PI * 2;
+
+export interface FounderPalette {
+  /** The light colour: words, edges and items on ink. */
+  main: number;
+  /** Its deep twin: shading and the ground's tint. */
+  deep: number;
+  /** The metal or highlight that goes with it. */
+  shine: number;
+}
+
+/** One orbit, as collection-fx.ts `ring` places it. */
+function orbit(
+  g: G,
+  front: G | undefined,
+  t: number,
+  n: number,
+  rx: number,
+  flat: number,
+  draw: (gg: G, px: number, py: number, i: number, d: number, f: number) => void,
+  lift = 0,
+) {
+  for (let i = 0; i < n; i++) {
+    const a = auraTurn(t) + (i / n) * TAU;
+    const near = Math.sin(a);
+    draw(
+      front && near > 0 ? front : g,
+      Math.cos(a) * rx,
+      -lift + near * rx * flat,
+      i,
+      1 + 0.16 * near,
+      0.82 + 0.18 * near,
+    );
+  }
+}
+const sparkle = (g: G, x: number, y: number, s: number, c: number, a = 1) =>
+  g
+    .fillStyle(c, a)
+    .fillTriangle(x - s * 0.3, y, x + s * 0.3, y, x, y - s * 1.3)
+    .fillTriangle(x - s * 0.3, y, x + s * 0.3, y, x, y + s * 1.3)
+    .fillTriangle(x, y - s * 0.3, x, y + s * 0.3, x - s * 1.3, y)
+    .fillTriangle(x, y - s * 0.3, x, y + s * 0.3, x + s * 1.3, y);
+/** A small heart, point down, centred on (x, y). */
+const heart = (g: G, x: number, y: number, s: number) =>
+  g
+    .fillCircle(x - s * 0.5, y - s * 0.25, s * 0.56)
+    .fillCircle(x + s * 0.5, y - s * 0.25, s * 0.56)
+    .fillTriangle(x - s * 1.04, y - s * 0.05, x + s * 1.04, y - s * 0.05, x, y + s * 1.15);
+
+export type AuraOption = (
+  g: G,
+  now: number,
+  reduced: boolean,
+  front: G | undefined,
+  flat: number,
+  lavish: boolean,
+) => void;
+
+/**
+ * A · Keystone: a platinum ring on the ground, and four keystone gems
+ * floating round at knee height, each holding a small heart. On High and
+ * Medium (lavish) a glint crosses the gem nearest the camera.
+ */
+export const keystoneAura =
+  (p: FounderPalette): AuraOption =>
+  (g, now, reduced, front, flat, lavish) => {
+    const t = reduced ? 0 : now;
+    g.lineStyle(2, p.main, 0.75).strokeEllipse(0, 0, 104, 104 * flat);
+    g.lineStyle(1, p.shine, 0.7).strokeEllipse(0, 0, 94, 94 * flat);
+    // Four short platinum ticks on the ring, turning with the gems.
+    const turn = auraTurn(t);
+    g.lineStyle(1.6, p.shine, 0.85);
+    for (let i = 0; i < 8; i++) {
+      const a = turn + (i / 8) * TAU + TAU / 16;
+      const x0 = Math.cos(a) * 47,
+        y0 = Math.sin(a) * 47 * flat,
+        x1 = Math.cos(a) * 52,
+        y1 = Math.sin(a) * 52 * flat;
+      g.lineBetween(x0, y0, x1, y1);
+    }
+    orbit(g, front, t, 4, 50, flat, (gg, px, py, i, d, f) => {
+      const bob = reduced ? 0 : Math.sin(now / 640 + i * 1.7) * 2.5;
+      const cy = py - (18 + bob) * d;
+      const w = 8.4 * d,
+        h = 11.6 * d;
+      // The keystone: wider at the top, a cut gem in the founder colour.
+      gg.fillStyle(p.deep, 0.95 * f)
+        .fillTriangle(px - w, cy - h * 0.55, px + w, cy - h * 0.55, px, cy + h)
+        .fillTriangle(px - w, cy - h * 0.55, px - w * 0.55, cy - h, px + w * 0.55, cy - h)
+        .fillTriangle(px - w, cy - h * 0.55, px + w * 0.55, cy - h, px + w, cy - h * 0.55);
+      gg.fillStyle(p.main, 0.95 * f)
+        .fillTriangle(px - w * 0.78, cy - h * 0.5, px + w * 0.78, cy - h * 0.5, px, cy + h * 0.78)
+        .fillTriangle(px - w * 0.78, cy - h * 0.5, px - w * 0.42, cy - h * 0.82, px + w * 0.42, cy - h * 0.82)
+        .fillTriangle(px - w * 0.78, cy - h * 0.5, px + w * 0.42, cy - h * 0.82, px + w * 0.78, cy - h * 0.5);
+      gg.fillStyle(p.shine, 0.95 * f);
+      heart(gg, px, cy - h * 0.18, 2.9 * d);
+      if (lavish && d > 1.12 && !reduced) sparkle(gg, px + w * 0.6, cy - h * 0.7, 2.6 * d, 0xffffff, 0.9 * f);
+    });
+  };
+
+/**
+ * B · Heartbeat: a soft ring on the ground pulses once a second, and small
+ * hearts rise from it and fade by shoulder height, one at a time round the
+ * circle. Lavish adds a second, fainter ring on the beat.
+ */
+export const heartAura =
+  (p: FounderPalette): AuraOption =>
+  (g, now, reduced, front, flat, lavish) => {
+    const beat = reduced ? 0.5 : Math.pow(Math.max(0, Math.sin((now / 1000) * Math.PI)), 6);
+    g.lineStyle(2 + beat, p.main, 0.6 + 0.3 * beat).strokeEllipse(0, 0, 100, 100 * flat);
+    g.lineStyle(1, p.shine, 0.5).strokeEllipse(0, 0, 90, 90 * flat);
+    if (lavish && !reduced)
+      g.lineStyle(1.4, p.main, 0.45 * (1 - beat)).strokeEllipse(0, 0, 100 + 18 * beat, (100 + 18 * beat) * flat);
+    const t = reduced ? 0 : now;
+    orbit(g, front, t, 6, 48, flat, (gg, px, py, i, d, f) => {
+      // Each heart rises over 2.4 s, offset so one leaves the ring at a time.
+      const life = reduced ? 0.45 : ((now / 2400 + i / 6) % 1);
+      const rise = 6 + life * 30,
+        fade = Math.min(1, life * 5) * (1 - life);
+      const s = (4.2 + life * 1.8) * d;
+      gg.fillStyle(p.deep, 0.5 * fade * f);
+      heart(gg, px, py - rise * d + 0.8, s + 0.9);
+      gg.fillStyle(p.main, 0.95 * fade * f);
+      heart(gg, px, py - rise * d, s);
+      gg.fillStyle(p.shine, 0.8 * fade * f).fillCircle(px - s * 0.45, py - rise * d - s * 0.35, s * 0.2);
+    });
+  };
+
+/**
+ * C · First sprout: a ring of soil-gold light, leaves spiralling up round
+ * you, and a small gold seed glinting as it passes in front. Lavish adds
+ * the seed's glint.
+ */
+export const sproutAura =
+  (p: FounderPalette): AuraOption =>
+  (g, now, reduced, front, flat, lavish) => {
+    g.lineStyle(2, p.main, 0.7).strokeEllipse(0, 0, 102, 102 * flat);
+    g.lineStyle(1, p.shine, 0.6).strokeEllipse(0, 0, 92, 92 * flat);
+    const t = reduced ? 0 : now;
+    orbit(g, front, t, 6, 49, flat, (gg, px, py, i, d, f) => {
+      const sway = reduced ? 0 : Math.sin(now / 520 + i * 1.1);
+      const cy = py - (8 + (i % 3) * 7 + sway * 2) * d;
+      const L = 9.5 * d,
+        W = 4.2 * d,
+        tilt = 0.6 * sway;
+      const ax = px - L * Math.cos(tilt),
+        ay = cy - L * Math.sin(tilt) * 0.4,
+        bx = px + L * Math.cos(tilt),
+        by = cy + L * Math.sin(tilt) * 0.4;
+      gg.fillStyle(i % 2 ? p.main : p.deep, 0.95 * f)
+        .fillTriangle(ax, ay, bx, by, px, cy - W)
+        .fillTriangle(ax, ay, bx, by, px, cy + W);
+      gg.lineStyle(0.8 * d, p.shine, 0.8 * f).lineBetween(ax, ay, bx, by);
+    });
+    orbit(g, front, t + 4500, 1, 44, flat, (gg, px, py, _i, d, f) => {
+      gg.fillStyle(p.shine, 0.95 * f).fillCircle(px, py - 4 * d, 2.6 * d);
+      if (lavish && !reduced && d > 1.08) sparkle(gg, px, py - 4 * d, 3 * d, 0xffffff, 0.9 * f);
+    });
+  };
