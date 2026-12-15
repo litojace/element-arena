@@ -213,8 +213,8 @@ it("steps up at a steady 60 fps timed with a wobble, as Android phones measure i
 });
 
 it("does not step up while frames are missed, however even", () => {
-  // A 60 Hz phone missing every fifth refresh: 50 fps, no stutter over
-  // 34 ms. Not comfortable.
+  // A 60 Hz phone missing a refresh every fourth frame: about 48 fps
+  // (20.9 ms on average), no stutter over 34 ms. Not comfortable.
   const { g, run } = governor("auto", "low");
   expect(run(90, (i) => (i % 4 === 3 ? 33.3 : 16.7))).toEqual([]);
   expect(g.current()).toBe("low");
