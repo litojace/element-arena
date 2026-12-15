@@ -277,6 +277,14 @@ const LOOK_BY_NAME = new Map<string, TitleLook>(
 export const titleLook = (
   name: string | null | undefined,
 ): TitleLook | undefined => (name ? LOOK_BY_NAME.get(name) : undefined);
+/**
+ * A look's colour where no colour comes with the title (a preview before
+ * it is owned, a reward card): the Founder colour (--founder), never the
+ * UI gold every other title falls back to.
+ */
+export const TITLE_LOOK_COLORS: Record<TitleLook, string> = {
+  supporter: "#8c9bff",
+};
 
 /** 0 (Common) to 4 (Mythical). */
 export const titleTierRank = (name: string | null | undefined) =>

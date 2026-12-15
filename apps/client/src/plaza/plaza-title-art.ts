@@ -33,6 +33,7 @@ import {
   tierRank,
 } from "../../../../packages/shared/src/cosmetic-tier";
 import {
+  TITLE_LOOK_COLORS,
   titleLook,
   titleTier,
   type TitleLook,
@@ -335,7 +336,13 @@ export function plazaTitleArt(
   const res = Math.max(1, Math.min(4, Math.ceil(scale * 2) / 2));
   // A webfont that arrives later repaints (its key changes once it's there).
   const loaded = document.fonts?.check?.(font()) ? 1 : 0;
-  const c = color && /^#[0-9a-fA-F]{6}$/.test(color) ? color : "#ffd65b";
+  const look = titleLook(title);
+  const c =
+    color && /^#[0-9a-fA-F]{6}$/.test(color)
+      ? color
+      : look
+        ? TITLE_LOOK_COLORS[look]
+        : "#ffd65b";
   // Its tier is part of the key: an administrator's tier for a title they
   // made can arrive, or change, after the title was first painted.
   const tier = titleTier(title);

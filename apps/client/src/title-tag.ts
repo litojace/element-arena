@@ -1,4 +1,8 @@
-import { titleLook, titleTier } from "../../../packages/shared/src/title-tier";
+import {
+  TITLE_LOOK_COLORS,
+  titleLook,
+  titleTier,
+} from "../../../packages/shared/src/title-tier";
 import { titleName } from "./cosmetic-names";
 import { t } from "./i18n";
 import { rarityName } from "./ui/components";
@@ -48,7 +52,12 @@ export function titleTag(
 ) {
   const tier = titleTier(title),
     look = titleLook(title),
-    c = color && HEX.test(color) ? color : "#ffd65b",
+    c =
+      color && HEX.test(color)
+        ? color
+        : look
+          ? TITLE_LOOK_COLORS[look]
+          : "#ffd65b",
     // A supporter's title has a drawn heart at each end (no font has one:
     // CLAUDE.md, no font fallback), the others from Legendary a star.
     star = look

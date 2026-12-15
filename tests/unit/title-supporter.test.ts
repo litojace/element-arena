@@ -33,6 +33,11 @@ describe("a supporter's title", () => {
     expect(other).toContain("✦");
   });
 
+  it("falls back to the Founder colour, not the UI gold, with no colour", () => {
+    expect(titleTag(FOUNDER_PACK.title, null)).toContain("--title:#8c9bff");
+    expect(titleTag("Mythic Champion", null)).toContain("--title:#ffd65b");
+  });
+
   it("paints in the title's colour, never the tier's gold", () => {
     const css = read("apps/client/src/themes/poster/title-supporter.css");
     expect(css).not.toMatch(/--r-legendary|--gold|#ffd65b|#ffe08a/i);
