@@ -120,11 +120,13 @@ export function halo(
   gems?: (x: number, y: number) => string,
   /** The ring's widest half-width, to sit between tall ears (Astrabun's). */
   maxRx = 24,
+  /** How much higher than usual it floats, where tall ears open wider. */
+  lift = 0,
 ): Partial<HeadPieces> {
   const top = skullTop(k);
   const [a, b] = headSpan(k, top + 6);
   const cx = layerX(k, (a + b) / 2),
-    cy = top - 10,
+    cy = top - 10 - lift,
     rx = Math.min(maxRx, Math.max(Math.min(16, maxRx), (b - a) * 0.75)),
     ry = rx * 0.3;
   const arc = (far: boolean) =>

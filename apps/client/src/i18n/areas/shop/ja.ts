@@ -95,7 +95,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.alma-mexicana.skinText":
     "物語の小道具を持ったメキシコの装いフルセットの姿、光る刺しゅうとパペル・ピカド、マリーゴールドの登場とパペル・ピカドの勝利演出",
   "shop.collection.goldmend.skinText":
-    "ひび割れて金で継いだら、なぜかもっとかわいく：白い磁器に、自分の小物を磁器と金で作り直し。覚醒IIで自分のパーツが天使仕様に、IIIで金が輝く",
+    "金で縁どった白い磁器、なぜかもっとかわいく：自分の小物を磁器と金で作り直し。覚醒IIで自分のパーツが天使仕様に、IIIで金が輝く",
 
   "shop.skin.voltkit-wayfarer": "琥珀の探索者",
   "shop.skin.voltkit-moonlit-tea": "ゆず茶",

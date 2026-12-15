@@ -8,14 +8,13 @@ import {
   GLAZE_LIFT,
 } from "./goldmend-look";
 import { holdsGoldmend } from "./goldmend-held";
-import { GOLDMEND_CONCEPTS } from "./goldmend-concepts";
 
 /**
  * The Goldmend Mythicals' skin data (first pass, proposal): the champion's
  * own colours under a porcelain glaze (lighter, never erased: its markings,
- * face and `accent` anatomy stay its own), cracks lit by the element (the
- * `kintsugi` pattern), the costume (`modern-goldmend`) and
- * its stage pieces (`goldmend`). Keyed `<champion>-goldmend`; not in the
+ * face and `accent` anatomy stay its own), no cracks on the body (owner,
+ * 15 Dec), the costume (`modern-goldmend`) and its stage pieces
+ * (`goldmend`). Keyed `<champion>-goldmend`; not in the
  * Shop until the set ships.
  */
 /** Mix a colour toward white by t (0 keeps it, 1 is white). */
@@ -53,34 +52,9 @@ export const GOLDMEND_ART: Record<string, SkinArt> = Object.fromEntries(
       `${id}-goldmend`,
       {
         palette: glazed(id),
-        pattern: {
-          // Bold amber-gold lines (goldmend-cracks.ts), off the face.
-          kind: "kintsugi",
-          color: GLAZE.amber,
-          color2: "#fff2c4",
-          opacity: 1,
-          avoidFace: true,
-          overCostume: true,
-          // Not on wings, a shell or a back its concept gilds (there the gold
-          // rims and mended seams are its cracks), nor on a limb it swaps for
-          // a Goldmend piece from Stage II (goldmend-concepts.ts).
-          parts: (
-            [
-              "head",
-              "body",
-              "tail",
-              "armL",
-              "armR",
-              "legL",
-              "legR",
-              "wings",
-            ] as const
-          ).filter(
-            (part) =>
-              !GOLDMEND_CONCEPTS[id]?.restyle?.[part] &&
-              !GOLDMEND_CONCEPTS[id]?.swap?.[part],
-          ),
-        },
+        // No cracks on the body any more (owner, 15 Dec: "t thấy vết nứt
+        // trên người skin mythic mới ko cần thiết lắm, bỏ đi"): the glaze,
+        // the gold pieces and the halo carry the set.
         accessories: ["modern-goldmend"],
         // Its own head-top piece is re-made, or kept under a halo, by the
         // Goldmend block (goldmend-heads.ts), which measures it first.

@@ -114,3 +114,50 @@ describe("the Goldmend Stage III ring", () => {
     expect(haloNear("front", 1)).toBe(false);
   });
 });
+
+/** A Graphics stand-in that records every call with its arguments. */
+function recorder() {
+  const calls: string[] = [];
+  const g: any = new Proxy(
+    {},
+    {
+      get: (_, m) =>
+        m === "then"
+          ? undefined
+          : (...a: unknown[]) => (
+              calls.push(`${String(m)}(${a.join(",")})`),
+              g
+            ),
+    },
+  );
+  return { g, calls };
+}
+const drawn = (over: Partial<FxContext>) => {
+  const a = recorder(),
+    b = recorder();
+  // Feet 300 down: the ring (radius 40 and fleurons 16, at 80%) fits above.
+  const at = { ...ctx(a.g, b.g, FACING.front), y: 300, ...over };
+  drawGoldmendFx(at, "astrabun", 3);
+  return [...a.calls, ...b.calls].join("\n");
+};
+
+describe("the Goldmend halo's place", () => {
+  it("stands on the head at rest, not the frame's moving head", () => {
+    // owner, 15 Dec: on their screen the ring sat a head lower, at eye
+    // level, down to the floor. Its place comes from the head at rest.
+    expect(drawn({ headY: 150, headRestY: 120 })).toBe(
+      drawn({ headY: 120, headRestY: 120 }),
+    );
+  });
+
+  it("never reaches the floor, however low the head", () => {
+    // Head tops near the feet are lifted to the same place: the clamp.
+    expect(drawn({ headY: 250, headRestY: 250 })).toBe(
+      drawn({ headY: 280, headRestY: 280 }),
+    );
+    // Higher up, the head sets the place.
+    expect(drawn({ headY: 120, headRestY: 120 })).not.toBe(
+      drawn({ headY: 160, headRestY: 160 }),
+    );
+  });
+});
