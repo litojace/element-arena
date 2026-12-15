@@ -71,6 +71,18 @@ export function plazaView(heading: BossView | undefined): PlazaView {
 }
 
 /**
+ * The view a fighter really shows this frame: the one it turned to once
+ * that view's own picture or walking rig is drawn (`ownDrawn`), the front
+ * until then (a turned view's art is made on first use, plaza-scene.ts).
+ */
+export function shownView(
+  view: PlazaView | undefined,
+  ownDrawn: boolean,
+): PlazaView {
+  return view && view !== "down" && ownDrawn ? view : "down";
+}
+
+/**
  * The facing angle a fighter's skin effects take in the Plaza (the battle
  * rig's convention: x across the screen, y toward the camera): the view the
  * Plaza draws, so effects agree with the art. A side view looks the way its
