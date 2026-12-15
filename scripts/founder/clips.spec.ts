@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync } from "node:fs";
-import { test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import {
   createRoom,
   openHub,
@@ -166,16 +166,18 @@ for (const [id, name] of AURAS)
     const video = page.video()!;
     await context.close();
     const raw = await video.path();
-    // The last stretch (the walk), round the fighter, zoomed 2.5x.
+    // The walk's last 5 s round the fighter (the camera follows them),
+    // zoomed 3x and labelled (the clip's length, measured, as a check).
+    expect(length).toBeGreaterThan(5.6);
     ff([
       "-sseof",
-      `-${length.toFixed(1)}`,
+      "-5.6",
       "-i",
       raw,
       "-t",
       "5",
       "-vf",
-      `crop=240:160:250:120,scale=600:400:flags=neighbor,drawtext=text='${name.replace(/'/g, "")}':x=10:y=10:fontsize=22:fontcolor=white:box=1:boxcolor=black@0.6`,
+      `crop=200:134:232:118,scale=600:402:flags=neighbor,drawtext=text='${name.replace(/[^A-Za-z ]/g, "")}':x=10:y=370:fontsize=24:fontcolor=white:box=1:boxcolor=black@0.65:boxborderw=6`,
       "-c:v",
       "libx264",
       "-pix_fmt",
