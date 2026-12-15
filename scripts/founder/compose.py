@@ -86,20 +86,25 @@ rows, cells = [], []
 for name, label in [("founder", "Founder"), ("solar", "Solar (Lv 80)")]:
     row, counts = [], []
     for c in ["auralynx", "shadopus"]:
-        base = load(sheets, f"duel-none-{c}.png").crop(ZOOM)
         im = load(sheets, f"duel-{name}-{c}.png").crop(ZOOM)
-        counts.append(strong_pixels(im, base))
+        # Each of eight moments against the no-aura duel's shot at the same
+        # moment (the fighter idles too), averaged: both auras move.
+        pairs = [
+            (load(sheets, f"duel-{name}-{c}-{i}.png").crop(ZOOM), load(sheets, f"duel-none-{c}-{i}.png").crop(ZOOM))
+            for i in range(8)
+        ]
+        counts.append(round(sum(strong_pixels(a, b) for a, b in pairs) / len(pairs)))
         row.append(im.resize((im.width * 3, im.height * 3), Image.NEAREST))
-    print(f"{label}: {counts} pixels changed strongly round the feet (auralynx, shadopus)")
+    print(f"{label}: {counts} pixels changed strongly round the feet, mean of 8 moments (auralynx, shadopus)")
     row.append(load(sheets, f"duel-{name}-shadopus.png"))
-    rows.append(f"{label}\n{counts[0]} / {counts[1]} px")
+    rows.append(f"{label}\n{counts[0]} / {counts[1]} px*")
     cells.append(row)
 grid(
     rows,
     ["auralynx 1x, zoom 3x", "shadopus 1x, zoom 3x", "shadopus, whole screen 1x"],
     cells,
     440,
-    "Founder aura in a duel at a phone's 1x, next to the Solar aura",
+    "Founder aura vs Solar in a duel at 1x (*px changed round the feet, 8 moments)",
     out / "aura-battle.png",
 )
 shutil.copy(sheets / "aura-sides.png", out / "aura-sides.png")

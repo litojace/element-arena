@@ -105,5 +105,13 @@ for (const [name, aura] of [
         await page.waitForTimeout(400);
       }
       await page.screenshot({ path: `${OUT}/duel-${name}-${champion}.png` });
+      // Eight more moments, for compose.py's average (both auras move).
+      for (let i = 0; i < 8; i++) {
+        await page.waitForTimeout(450);
+        await page.evaluate(() => (window as any).__push());
+        await page.screenshot({
+          path: `${OUT}/duel-${name}-${champion}-${i}.png`,
+        });
+      }
       await context.close();
     });
