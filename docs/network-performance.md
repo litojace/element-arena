@@ -152,8 +152,10 @@ frame gaps over 250 ms (loading, stalls, background tabs) and every frame
 while a menu or dialog is open or the round is not being played. It steps
 down after two consecutive slow 4 s windows (median slower than ~45 fps, or
 a tenth of the window's time spent in frames missing 30 fps) and steps up
-after five comfortable ones (90% of frames at ~58 fps or better and at most
-2% of the time stuttering). A level it had to leave is not tried again on
+after five comfortable ones (an average of 57 fps or better, 90% of frames
+at ~45 fps or better and at most 2% of the time stuttering; until 15 Dec
+2026 it asked 90% of frames at ~58 fps, which frames timed after their work
+never show on Android, so no Android phone on Auto ever stepped up). A level it had to leave is not tried again on
 that device for a week. The level is remembered per device. Before it has
 learned a device, Auto starts at Low when the device reports 2 GB of memory
 or less, or Auto already found it slow in the Plaza (the Plaza's own rule,
