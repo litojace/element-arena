@@ -1,0 +1,194 @@
+diff --git a/apps/client/src/animation/rig.ts b/apps/client/src/animation/rig.ts
+index cb01a4c..2d13191 100644
+--- a/apps/client/src/animation/rig.ts
++++ b/apps/client/src/animation/rig.ts
+@@ -1172,7 +1172,8 @@ export class FighterRig {
+     if (pose.mound)
+       for (const image of this.images.values()) image.setVisible(false);
+     this.syncWash(pose.wash);
+-    this.syncGlow(now, pose.ambient !== false, reduced);
++    if (((globalThis as any).__off ?? {}).fighter) for (const image of this.images.values()) image.setVisible(false);
++    this.syncGlow(now, pose.ambient !== false && !((globalThis as any).__off ?? {}).lume, reduced);
+     this.effects.clear();
+     this.under.clear();
+     if (pose.mound) this.drawMound(pose.mound, x, y, alpha, reduced);
+@@ -1654,7 +1655,7 @@ export class FighterRig {
+       });
+     }
+     // ---- Shop skin extras (trails, details, Mythical Awakening effects).
+-    if (art) {
++    if (art && !((globalThis as any).__off ?? {}).skinfx) {
+       const top = at("head", 100, 55);
+       drawSkinFx(
+         {
+@@ -1775,7 +1776,7 @@ export class FighterRig {
+         fade *= Math.max(0, Math.min(1, room / 28));
+         if (fade <= 0) continue;
+       }
+-      drawAnyParticle(p.behind ? this.under : g, p, fade);
++      if (!((globalThis as any).__off ?? {}).particles) drawAnyParticle(p.behind ? this.under : g, p, fade);
+     }
+     // ---- Duskveil's wisps orbit; dizzy stars circle a fainted head.
+     if (this.character === "duskveil" && state !== "defeat")
+diff --git a/apps/client/src/pets/lobby-pet-rig.ts b/apps/client/src/pets/lobby-pet-rig.ts
+index 2058e3b..dce9be1 100644
+--- a/apps/client/src/pets/lobby-pet-rig.ts
++++ b/apps/client/src/pets/lobby-pet-rig.ts
+@@ -152,6 +152,8 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
+   function draw() {
+     if (!g || !canvas || !skin) return;
+     const c = g;
++    const off = ((globalThis as any).__off ?? {});
++    if (off.pet) { if (!(c as any).__cleared) { (c as any).__cleared = 1; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, canvas.width, canvas.height); } return; }
+     c.setTransform(1, 0, 0, 1, 0, 0);
+     c.clearRect(0, 0, canvas.width, canvas.height);
+     c.setTransform(k, 0, 0, k, -FRAME.x * k, -FRAME.y * k);
+@@ -175,7 +177,7 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
+     // (Its shadow is the page's, under the canvas: .lobby-pet-shadow.)
+     const rig = live && anim ? parts?.[anim.view] : undefined;
+     // Its skin's glow behind it (pets/pet-fx.ts), steady when still.
+-    drawPetGlow(c, skin, fx, clock, !live, lift);
++    if (!off.petGlow) drawPetGlow(c, skin, fx, clock, !live, lift);
+     c.save();
+     c.translate(50, 92 - lift);
+     if (pose.tilt) c.rotate(pose.tilt);
+@@ -199,6 +201,7 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
+         },
+         sprites,
+       );
++      if (off.petMythic) sprites.length = 0;
+       drawWithMythic(c, sprites, clock, m.accTop, () => {
+         for (const p of partsInOrder(rig, a, order)) {
+           const t = m[p.layer];
+@@ -223,7 +226,7 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
+     }
+     c.restore();
+     // ...and its particles round it, in front.
+-    drawPetParticles(
++    if (!off.petParticles) drawPetParticles(
+       c,
+       fx,
+       clock,
+diff --git a/apps/client/src/skins/goldmend-fx.ts b/apps/client/src/skins/goldmend-fx.ts
+index dfb905a..f45001b 100644
+--- a/apps/client/src/skins/goldmend-fx.ts
++++ b/apps/client/src/skins/goldmend-fx.ts
+@@ -179,7 +179,7 @@ function backHalo(
+   spin = 1,
+ ) {
+   const { now } = ctx;
+-  if (alpha <= 0.01) return;
++  if (alpha <= 0.01 || ((globalThis as any).__off ?? {}).halo) return;
+   // Every size in it follows HALO_SCALE: one scale for the whole.
+   const sc = ctx.sc * HALO_SCALE;
+   // Facing: x across the screen, y toward the camera (as runeSeal).
+@@ -202,6 +202,7 @@ function backHalo(
+   const layerAt = (ang: number) => (haloNear(view, ang) ? ctx.g : ctx.under);
+   /** A ring of radius `rad` stroked in runs, each on its layer. */
+   const strokeRing = (rad: number, width: number, c: number, al: number) => {
++    if (((globalThis as any).__off ?? {}).haloRings) return;
+     const steps = 48;
+     let layer = layerAt(0),
+       pts: Pt[] = [at(0, rad)];
+@@ -243,7 +244,7 @@ function backHalo(
+     (_, i) => t * 0.25 + (i / 6) * Math.PI * 2,
+   );
+   // A soft light behind it, in the element's colour.
+-  ctx.under
++  if (!((globalThis as any).__off ?? {}).haloLight) ctx.under
+     .fillStyle(color, 0.16 * a)
+     .fillEllipse(cx, cy, r * 2.3 * kx, r * 2.3);
+   // The outer gilded band: a dark bevel, the gold, a bright edge.
+@@ -254,7 +255,7 @@ function backHalo(
+   // tall petal between two small ones, with a bright spine and an element
+   // gem cut as a diamond at its root (lead's review, 12 Dec: round beads
+   // read as bubbles).
+-  for (const ang of angles) {
++  for (const ang of ((globalThis as any).__off ?? {}).haloOrn ? [] : angles) {
+     const layer = layerAt(ang);
+     layer.fillStyle(GILT, a);
+     for (const k of fleuron(ang)) layer.fillPoints(k, true);
+@@ -270,7 +271,7 @@ function backHalo(
+   const rm = r * 0.76;
+   strokeRing(rm, 2.6 * sc, GILT_DARK, 0.9 * a);
+   strokeRing(rm, 1.4 * sc, GILT, 0.95 * a);
+-  for (let i = 0; i < 6; i++) {
++  for (let i = 0; i < (((globalThis as any).__off ?? {}).haloOrn ? 0 : 6); i++) {
+     const ang = -t * 0.4 + ((i + 0.5) / 6) * Math.PI * 2;
+     layerAt(ang)
+       .fillStyle(GILT, a)
+@@ -280,7 +281,7 @@ function backHalo(
+   const ri = r * 0.5;
+   strokeRing(ri, 3 * sc, color, 0.55 * a);
+   strokeRing(ri, 1.1 * sc, hot, 0.95 * a);
+-  for (let i = 0; i < 8; i++) {
++  for (let i = 0; i < (((globalThis as any).__off ?? {}).haloOrn ? 0 : 8); i++) {
+     const ang = t * 0.7 + (i / 8) * Math.PI * 2;
+     const p0 = at(ang, ri),
+       p1 = at(ang, rm - 3 * sc);
+@@ -295,7 +296,7 @@ function backHalo(
+ function idle(ctx: FxContext, color: number, hot: number, stage: number) {
+   const { x, y, sc, now } = ctx;
+   // Motes of light rise off the cracks (budgeted).
+-  if (ctx.ambient && ctx.chance(stage >= 3 ? 6 : 4, ctx.dt))
++  if (!((globalThis as any).__off ?? {}).motes && ctx.ambient && ctx.chance(stage >= 3 ? 6 : 4, ctx.dt))
+     ctx.emit({
+       x: x + (Math.random() - 0.5) * 30 * sc,
+       y: y - (4 + Math.random() * 26) * sc,
+@@ -309,7 +310,7 @@ function idle(ctx: FxContext, color: number, hot: number, stage: number) {
+       fadeIn: 0.25,
+       grow: 0.4,
+     });
+-  if (stage >= 2) {
++  if (stage >= 2 && !((globalThis as any).__off ?? {}).gring) {
+     // A ring of gold on the floor, the element's light in its studs.
+     const w = 56 * sc;
+     const k = 0.5 + Math.sin(now / 700) * 0.5;
+diff --git a/apps/client/src/skins/skin-fx.ts b/apps/client/src/skins/skin-fx.ts
+index 2d50754..a245dcb 100644
+--- a/apps/client/src/skins/skin-fx.ts
++++ b/apps/client/src/skins/skin-fx.ts
+@@ -332,6 +332,7 @@ function detail(ctx: FxContext, art: SkinArt) {
+  */
+ function runeSeal(ctx: FxContext, color: number, hot: number) {
+   const { sc, now } = ctx;
++  if (((globalThis as any).__off ?? {}).halo) return;
+   // Facing: x across the screen, y toward the camera (angle π/2 = facing it).
+   const fx = Math.cos(ctx.angle),
+     fy = Math.sin(ctx.angle);
+@@ -391,7 +392,7 @@ function mythic(ctx: FxContext, art: SkinArt, stage: number) {
+   const color = art.skill ?? 0xffffff;
+   const hot = hexToNumber(knight.hot);
+   const mid = y - 10 * sc;
+-  if (ctx.ambient && ctx.chance(stage >= 2 ? 9 : 6, ctx.dt))
++  if (!((globalThis as any).__off ?? {}).motes && ctx.ambient && ctx.chance(stage >= 2 ? 9 : 6, ctx.dt))
+     ctx.emit({
+       x: x + (Math.random() - 0.5) * 34 * sc,
+       y: mid + (Math.random() - 0.1) * 22 * sc,
+@@ -403,7 +404,7 @@ function mythic(ctx: FxContext, art: SkinArt, stage: number) {
+       shape: "puff",
+       behind: true,
+     });
+-  if (ctx.ambient && ctx.chance(stage >= 3 ? 7 : 3, ctx.dt))
++  if (!((globalThis as any).__off ?? {}).motes && ctx.ambient && ctx.chance(stage >= 3 ? 7 : 3, ctx.dt))
+     ctx.emit({
+       x: x + (Math.random() - 0.5) * 30 * sc,
+       y: mid + (Math.random() - 0.3) * 24 * sc,
+@@ -414,7 +415,7 @@ function mythic(ctx: FxContext, art: SkinArt, stage: number) {
+       color: Math.random() < 0.6 ? color : hot,
+       shape: "spark",
+     });
+-  if (stage >= 2) {
++  if (stage >= 2 && !((globalThis as any).__off ?? {}).gring) {
+     // A rune circle: a ring with glyph ticks that turns slowly.
+     const k = 0.5 + Math.sin(now / 520) * 0.5;
+     const w = 56 * sc;
+@@ -440,7 +441,7 @@ function mythic(ctx: FxContext, art: SkinArt, stage: number) {
+   if (stage >= 3) {
+     runeSeal(ctx, color, hot);
+     // Three rune shards orbit at chest height.
+-    for (let i = 0; i < 3; i++) {
++    for (let i = 0; i < (((globalThis as any).__off ?? {}).shards ? 0 : 3); i++) {
+       const o = orbit(ctx, i, 3, 1100, 30, 10, -14);
+       const tgt = o.front ? g : under;
+       const s = 3.4 * sc;

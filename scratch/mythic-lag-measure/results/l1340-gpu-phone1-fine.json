@@ -1,0 +1,119 @@
+{
+ "scene": "lobby",
+ "vp": "phone1",
+ "gpu": true,
+ "skin": "voltkit-goldmend",
+ "stage": 3,
+ "pet": true,
+ "den": "hidden",
+ "frames": 40,
+ "cycles": 3,
+ "info": {
+  "champion": "voltkit",
+  "canvases": [
+   ":650x825",
+   "lobby-pet:179x179"
+  ]
+ },
+ "msPerFrame": {
+  "(all on)": {
+   "wall": 51.83,
+   "script": 1.57,
+   "commit": 0,
+   "paint": 0.2,
+   "style": 0.04,
+   "rendererCpu": 5.25,
+   "gpuCpu": 174.5
+  },
+  "halo": {
+   "wall": 24.04,
+   "script": 1.1,
+   "commit": 0,
+   "paint": 0.17,
+   "style": 0.06,
+   "rendererCpu": 3.25,
+   "gpuCpu": 83.5
+  },
+  "haloRings": {
+   "wall": 34.13,
+   "script": 1.26,
+   "commit": 0,
+   "paint": 0.11,
+   "style": 0,
+   "rendererCpu": 3.75,
+   "gpuCpu": 115.5
+  },
+  "haloOrn": {
+   "wall": 41.9,
+   "script": 1.27,
+   "commit": 0,
+   "paint": 0.19,
+   "style": 0.04,
+   "rendererCpu": 4.25,
+   "gpuCpu": 148.5
+  },
+  "haloLight": {
+   "wall": 47.15,
+   "script": 1.55,
+   "commit": 0,
+   "paint": 0.12,
+   "style": 0.01,
+   "rendererCpu": 4.75,
+   "gpuCpu": 164.5
+  },
+  "motes": {
+   "wall": 46.84,
+   "script": 1.47,
+   "commit": 0,
+   "paint": 0.2,
+   "style": 0.03,
+   "rendererCpu": 5,
+   "gpuCpu": 159.5
+  },
+  "particles": {
+   "wall": 49,
+   "script": 1.36,
+   "commit": 0,
+   "paint": 0.14,
+   "style": 0,
+   "rendererCpu": 4.25,
+   "gpuCpu": 168
+  },
+  "skinfx": {
+   "wall": 16.5,
+   "script": 0.93,
+   "commit": 0,
+   "paint": 0.11,
+   "style": 0,
+   "rendererCpu": 2.5,
+   "gpuCpu": 40
+  },
+  "petMythic": {
+   "wall": 44,
+   "script": 1.27,
+   "commit": 0,
+   "paint": 0.27,
+   "style": 0.09,
+   "rendererCpu": 4.75,
+   "gpuCpu": 154.75
+  },
+  "petGlow": {
+   "wall": 47.88,
+   "script": 1.34,
+   "commit": 0,
+   "paint": 0.11,
+   "style": 0,
+   "rendererCpu": 4.5,
+   "gpuCpu": 163.75
+  },
+  "petParticles": {
+   "wall": 48.62,
+   "script": 1.46,
+   "commit": 0,
+   "paint": 0.24,
+   "style": 0.07,
+   "rendererCpu": 4.75,
+   "gpuCpu": 167.75
+  }
+ }
+}

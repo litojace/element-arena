@@ -1,0 +1,81 @@
+{
+ "scene": "plaza",
+ "vp": "phone1",
+ "gpu": false,
+ "skin": "voltkit-goldmend",
+ "stage": 3,
+ "pet": true,
+ "den": "moving",
+ "frames": 90,
+ "cycles": 4,
+ "info": {
+  "canvases": [
+   "pz-cv:844x390"
+  ]
+ },
+ "msPerFrame": {
+  "(all on)": {
+   "wall": 16.91,
+   "script": 11.19,
+   "commit": 0,
+   "paint": 0.08,
+   "style": 0.01,
+   "rendererCpu": 14.83,
+   "gpuCpu": 1
+  },
+  "noRingPics": {
+   "wall": 16.82,
+   "script": 11.38,
+   "commit": 0,
+   "paint": 0.08,
+   "style": 0.02,
+   "rendererCpu": 14.67,
+   "gpuCpu": 1
+  },
+  "skinfx": {
+   "wall": 17.77,
+   "script": 11.44,
+   "commit": 0,
+   "paint": 0.08,
+   "style": 0.02,
+   "rendererCpu": 15.61,
+   "gpuCpu": 1.06
+  },
+  "pet": {
+   "wall": 17.79,
+   "script": 11.06,
+   "commit": 0,
+   "paint": 0.1,
+   "style": 0.03,
+   "rendererCpu": 16.39,
+   "gpuCpu": 1
+  },
+  "petMythic": {
+   "wall": 17.4,
+   "script": 10.95,
+   "commit": 0,
+   "paint": 0.08,
+   "style": 0.02,
+   "rendererCpu": 15.17,
+   "gpuCpu": 1.11
+  },
+  "fighter": {
+   "wall": 16.71,
+   "script": 10.5,
+   "commit": 0,
+   "paint": 0.08,
+   "style": 0.01,
+   "rendererCpu": 13.67,
+   "gpuCpu": 1
+  },
+  "fighter,skinfx,pet": {
+   "wall": 16.95,
+   "script": 10.32,
+   "commit": 0,
+   "paint": 0.09,
+   "style": 0.02,
+   "rendererCpu": 14.11,
+   "gpuCpu": 1.06
+  }
+ }
+}

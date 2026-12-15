@@ -1,0 +1,119 @@
+{
+ "scene": "lobby",
+ "vp": "phone1",
+ "gpu": false,
+ "skin": "voltkit-goldmend",
+ "stage": 3,
+ "pet": true,
+ "den": "hidden",
+ "frames": 90,
+ "cycles": 4,
+ "info": {
+  "champion": "voltkit",
+  "canvases": [
+   ":650x825",
+   "lobby-pet:179x179"
+  ]
+ },
+ "msPerFrame": {
+  "(all on)": {
+   "wall": 16.59,
+   "script": 1.17,
+   "commit": 0,
+   "paint": 0.1,
+   "style": 0.01,
+   "rendererCpu": 7.39,
+   "gpuCpu": 1.61
+  },
+  "svg": {
+   "wall": 16.57,
+   "script": 1.49,
+   "commit": 0,
+   "paint": 0.19,
+   "style": 0.03,
+   "rendererCpu": 12.28,
+   "gpuCpu": 1.61
+  },
+  "lume": {
+   "wall": 16.61,
+   "script": 1.03,
+   "commit": 0,
+   "paint": 0.1,
+   "style": 0.01,
+   "rendererCpu": 6.61,
+   "gpuCpu": 1.67
+  },
+  "svg,lume": {
+   "wall": 16.56,
+   "script": 1.32,
+   "commit": 0,
+   "paint": 0.13,
+   "style": 0,
+   "rendererCpu": 10.94,
+   "gpuCpu": 1.56
+  },
+  "halo": {
+   "wall": 16.61,
+   "script": 0.88,
+   "commit": 0,
+   "paint": 0.13,
+   "style": 0.03,
+   "rendererCpu": 6.5,
+   "gpuCpu": 1.67
+  },
+  "gring": {
+   "wall": 16.61,
+   "script": 0.98,
+   "commit": 0,
+   "paint": 0.11,
+   "style": 0.01,
+   "rendererCpu": 6.67,
+   "gpuCpu": 1.61
+  },
+  "motes": {
+   "wall": 16.58,
+   "script": 1.07,
+   "commit": 0,
+   "paint": 0.08,
+   "style": 0,
+   "rendererCpu": 7.06,
+   "gpuCpu": 1.67
+  },
+  "particles": {
+   "wall": 16.61,
+   "script": 1.05,
+   "commit": 0,
+   "paint": 0.14,
+   "style": 0.03,
+   "rendererCpu": 7.22,
+   "gpuCpu": 1.67
+  },
+  "fighter": {
+   "wall": 16.61,
+   "script": 1.02,
+   "commit": 0,
+   "paint": 0.12,
+   "style": 0.02,
+   "rendererCpu": 5.56,
+   "gpuCpu": 1.72
+  },
+  "pet": {
+   "wall": 16.59,
+   "script": 0.87,
+   "commit": 0,
+   "paint": 0.09,
+   "style": 0,
+   "rendererCpu": 6.56,
+   "gpuCpu": 1.67
+  },
+  "fighter,skinfx,particles,lume,pet": {
+   "wall": 16.61,
+   "script": 0.48,
+   "commit": 0,
+   "paint": 0.13,
+   "style": 0.02,
+   "rendererCpu": 3.06,
+   "gpuCpu": 1.67
+  }
+ }
+}

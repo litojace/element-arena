@@ -1,0 +1,63 @@
+{
+ "scene": "plaza",
+ "vp": "phone1",
+ "gpu": true,
+ "skin": "voltkit-goldmend",
+ "stage": 3,
+ "pet": true,
+ "den": "moving",
+ "frames": 30,
+ "cycles": 3,
+ "info": {
+  "canvases": [
+   "pz-cv:844x390"
+  ]
+ },
+ "msPerFrame": {
+  "(all on)": {
+   "wall": 256.15,
+   "script": 10.45,
+   "commit": 0,
+   "paint": 0.7,
+   "style": 0.37,
+   "rendererCpu": 21.33,
+   "gpuCpu": 381.33
+  },
+  "noRingPics": {
+   "wall": 296.9,
+   "script": 10.08,
+   "commit": 0,
+   "paint": 0.43,
+   "style": 0.4,
+   "rendererCpu": 24.67,
+   "gpuCpu": 472.67
+  },
+  "skinfx": {
+   "wall": 224.26,
+   "script": 7.96,
+   "commit": 0,
+   "paint": 0.33,
+   "style": 0.16,
+   "rendererCpu": 16,
+   "gpuCpu": 350.67
+  },
+  "pet": {
+   "wall": 248.38,
+   "script": 7.83,
+   "commit": 0,
+   "paint": 0.43,
+   "style": 0.38,
+   "rendererCpu": 19,
+   "gpuCpu": 406
+  },
+  "fighter,skinfx,pet": {
+   "wall": 215.15,
+   "script": 5.79,
+   "commit": 0,
+   "paint": 0.24,
+   "style": 0.22,
+   "rendererCpu": 16,
+   "gpuCpu": 351.33
+  }
+ }
+}

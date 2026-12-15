@@ -1,0 +1,164 @@
+{
+ "scene": "lobby",
+ "vp": "phone1",
+ "gpu": false,
+ "skin": "voltkit-goldmend",
+ "stage": 3,
+ "pet": true,
+ "den": "hidden",
+ "frames": 90,
+ "cycles": 4,
+ "info": {
+  "champion": "voltkit",
+  "canvases": [
+   ":650x825",
+   "lobby-pet:179x179"
+  ]
+ },
+ "msPerFrame": {
+  "(all on)": {
+   "wall": 18.2,
+   "script": 1.65,
+   "commit": 0,
+   "paint": 0.2,
+   "style": 0.03,
+   "rendererCpu": 19,
+   "gpuCpu": 1.72
+  },
+  "halo": {
+   "wall": 16.64,
+   "script": 1.36,
+   "commit": 0,
+   "paint": 0.14,
+   "style": 0,
+   "rendererCpu": 16.67,
+   "gpuCpu": 1.56
+  },
+  "haloRings": {
+   "wall": 17.5,
+   "script": 1.56,
+   "commit": 0,
+   "paint": 0.19,
+   "style": 0.03,
+   "rendererCpu": 18.44,
+   "gpuCpu": 1.83
+  },
+  "haloOrn": {
+   "wall": 18.17,
+   "script": 1.55,
+   "commit": 0,
+   "paint": 0.21,
+   "style": 0.03,
+   "rendererCpu": 19.67,
+   "gpuCpu": 1.72
+  },
+  "haloLight": {
+   "wall": 17.61,
+   "script": 1.58,
+   "commit": 0,
+   "paint": 0.15,
+   "style": 0,
+   "rendererCpu": 18.11,
+   "gpuCpu": 1.67
+  },
+  "gring": {
+   "wall": 17.1,
+   "script": 1.44,
+   "commit": 0,
+   "paint": 0.2,
+   "style": 0.06,
+   "rendererCpu": 17.39,
+   "gpuCpu": 1.67
+  },
+  "motes": {
+   "wall": 17.23,
+   "script": 1.52,
+   "commit": 0,
+   "paint": 0.18,
+   "style": 0.02,
+   "rendererCpu": 18.28,
+   "gpuCpu": 1.67
+  },
+  "lume": {
+   "wall": 16.55,
+   "script": 1.37,
+   "commit": 0,
+   "paint": 0.12,
+   "style": 0,
+   "rendererCpu": 11.94,
+   "gpuCpu": 1.67
+  },
+  "particles": {
+   "wall": 17.18,
+   "script": 1.5,
+   "commit": 0,
+   "paint": 0.2,
+   "style": 0.03,
+   "rendererCpu": 18.06,
+   "gpuCpu": 1.67
+  },
+  "skinfx": {
+   "wall": 16.65,
+   "script": 1.25,
+   "commit": 0,
+   "paint": 0.2,
+   "style": 0.03,
+   "rendererCpu": 16.94,
+   "gpuCpu": 1.67
+  },
+  "fighter": {
+   "wall": 16.61,
+   "script": 1,
+   "commit": 0,
+   "paint": 0.09,
+   "style": 0,
+   "rendererCpu": 5.11,
+   "gpuCpu": 1.67
+  },
+  "pet": {
+   "wall": 17.54,
+   "script": 1.38,
+   "commit": 0,
+   "paint": 0.16,
+   "style": 0.02,
+   "rendererCpu": 18.11,
+   "gpuCpu": 1.61
+  },
+  "petGlow": {
+   "wall": 17.64,
+   "script": 1.54,
+   "commit": 0,
+   "paint": 0.21,
+   "style": 0.03,
+   "rendererCpu": 18.72,
+   "gpuCpu": 1.78
+  },
+  "petMythic": {
+   "wall": 17.66,
+   "script": 1.61,
+   "commit": 0,
+   "paint": 0.18,
+   "style": 0.02,
+   "rendererCpu": 18.72,
+   "gpuCpu": 1.72
+  },
+  "petParticles": {
+   "wall": 17.58,
+   "script": 1.56,
+   "commit": 0,
+   "paint": 0.15,
+   "style": 0,
+   "rendererCpu": 18.44,
+   "gpuCpu": 1.67
+  },
+  "fighter,skinfx,particles,lume,pet": {
+   "wall": 16.61,
+   "script": 0.45,
+   "commit": 0,
+   "paint": 0.14,
+   "style": 0.03,
+   "rendererCpu": 3,
+   "gpuCpu": 1.72
+  }
+ }
+}

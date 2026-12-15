@@ -1,0 +1,63 @@
+{
+ "scene": "plaza",
+ "vp": "phone1",
+ "gpu": false,
+ "skin": "voltkit-stormcrown",
+ "stage": 3,
+ "pet": true,
+ "den": "moving",
+ "frames": 90,
+ "cycles": 4,
+ "info": {
+  "canvases": [
+   "pz-cv:844x390"
+  ]
+ },
+ "msPerFrame": {
+  "(all on)": {
+   "wall": 16.59,
+   "script": 9.18,
+   "commit": 0,
+   "paint": 0.07,
+   "style": 0.01,
+   "rendererCpu": 13.94,
+   "gpuCpu": 1.11
+  },
+  "noRingPics": {
+   "wall": 16.79,
+   "script": 9.19,
+   "commit": 0,
+   "paint": 0.07,
+   "style": 0.01,
+   "rendererCpu": 15.28,
+   "gpuCpu": 1.11
+  },
+  "skinfx": {
+   "wall": 16.71,
+   "script": 8.6,
+   "commit": 0,
+   "paint": 0.08,
+   "style": 0.01,
+   "rendererCpu": 13.33,
+   "gpuCpu": 1.17
+  },
+  "pet": {
+   "wall": 16.62,
+   "script": 9.54,
+   "commit": 0,
+   "paint": 0.08,
+   "style": 0.02,
+   "rendererCpu": 15.06,
+   "gpuCpu": 1.17
+  },
+  "fighter,skinfx,pet": {
+   "wall": 16.61,
+   "script": 8.96,
+   "commit": 0,
+   "paint": 0.07,
+   "style": 0.01,
+   "rendererCpu": 13.28,
+   "gpuCpu": 1.11
+  }
+ }
+}

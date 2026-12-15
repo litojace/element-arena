@@ -1,0 +1,74 @@
+{
+ "scene": "lobby",
+ "vp": "phone1",
+ "gpu": false,
+ "skin": "voltkit-stormcrown",
+ "stage": 3,
+ "pet": true,
+ "den": "hidden",
+ "frames": 90,
+ "cycles": 4,
+ "info": {
+  "champion": "voltkit",
+  "canvases": [
+   ":650x825",
+   "lobby-pet:179x179"
+  ]
+ },
+ "msPerFrame": {
+  "(all on)": {
+   "wall": 16.55,
+   "script": 1.25,
+   "commit": 0,
+   "paint": 0.17,
+   "style": 0.03,
+   "rendererCpu": 7,
+   "gpuCpu": 1.56
+  },
+  "svg,noRingPics": {
+   "wall": 16.55,
+   "script": 1.81,
+   "commit": 0,
+   "paint": 0.19,
+   "style": 0,
+   "rendererCpu": 12.06,
+   "gpuCpu": 1.5
+  },
+  "noRingPics": {
+   "wall": 16.59,
+   "script": 1.24,
+   "commit": 0,
+   "paint": 0.16,
+   "style": 0.03,
+   "rendererCpu": 6.5,
+   "gpuCpu": 1.61
+  },
+  "skinfx": {
+   "wall": 16.58,
+   "script": 0.94,
+   "commit": 0,
+   "paint": 0.22,
+   "style": 0.03,
+   "rendererCpu": 5.61,
+   "gpuCpu": 1.61
+  },
+  "pet": {
+   "wall": 16.56,
+   "script": 0.91,
+   "commit": 0,
+   "paint": 0.09,
+   "style": 0,
+   "rendererCpu": 5.94,
+   "gpuCpu": 1.5
+  },
+  "fighter,skinfx,lume,pet": {
+   "wall": 16.62,
+   "script": 0.75,
+   "commit": 0,
+   "paint": 0.18,
+   "style": 0.03,
+   "rendererCpu": 2.78,
+   "gpuCpu": 1.44
+  }
+ }
+}

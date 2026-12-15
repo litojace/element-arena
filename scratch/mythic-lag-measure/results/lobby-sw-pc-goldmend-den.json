@@ -1,0 +1,38 @@
+{
+ "scene": "lobby",
+ "vp": "pc",
+ "gpu": false,
+ "skin": "voltkit-goldmend",
+ "stage": 3,
+ "pet": true,
+ "den": "moving",
+ "frames": 90,
+ "cycles": 4,
+ "info": {
+  "champion": "voltkit",
+  "canvases": [
+   ":975x1238",
+   "lobby-pet:470x470"
+  ]
+ },
+ "msPerFrame": {
+  "(all on)": {
+   "wall": 24.87,
+   "script": 1.28,
+   "commit": 0,
+   "paint": 0.85,
+   "style": 0.63,
+   "rendererCpu": 14.67,
+   "gpuCpu": 23.83
+  },
+  "svg,noRingPics": {
+   "wall": 24.95,
+   "script": 1.88,
+   "commit": 0,
+   "paint": 0.86,
+   "style": 0.65,
+   "rendererCpu": 21.67,
+   "gpuCpu": 23.83
+  }
+ }
+}
