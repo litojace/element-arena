@@ -119,16 +119,18 @@ export class PreviewCutout {
     const a = cam.getWorldPoint(box.x, box.y),
       b = cam.getWorldPoint(box.x + box.w, box.y + box.h);
     // The pet's pixels to a world unit, and how far its shape grows: GROW
-    // game px each way, in its own pixels.
+    // game px each way, to the nearest whole pixel of its own. On whole
+    // pixels a copy is a plain copy; between them every pixel of it is
+    // smoothed, most of the painting's cost on a phone at 3x.
     const kx = el.width / (b.x - a.x),
       ky = el.height / (b.y - a.y);
     const grow = GROW / cam.zoom;
-    const padX = Math.ceil(grow * kx),
-      padY = Math.ceil(grow * ky);
+    const gx = Math.max(1, Math.round(grow * kx)),
+      gy = Math.max(1, Math.round(grow * ky));
     // The grown shape's canvas lies over the pet's, its margin round it.
-    this.paint(el, padX, padY, grow * kx, grow * ky)
-      ?.setPosition(a.x - padX / kx, a.y - padY / ky)
-      .setDisplaySize((el.width + 2 * padX) / kx, (el.height + 2 * padY) / ky)
+    this.paint(el, gx, gy)
+      ?.setPosition(a.x - gx / kx, a.y - gy / ky)
+      .setDisplaySize((el.width + 2 * gx) / kx, (el.height + 2 * gy) / ky)
       .setVisible(true);
   }
 
@@ -142,20 +144,14 @@ export class PreviewCutout {
   }
 
   /**
-   * Paints the pet's latest frame, grown (`gx`, `gy` of its pixels each
-   * way), on a canvas `padX`, `padY` wider than the pet's each side, and
-   * gives the picture that erases with it. The canvas and its picture are
-   * made again when the pet's canvas changes size.
+   * Paints the pet's latest frame, grown (`gx`, `gy` whole pixels of its
+   * own each way), on a canvas that much wider than the pet's each side,
+   * and gives the picture that erases with it. The canvas and its picture
+   * are made again when the pet's canvas changes size.
    */
-  private paint(
-    el: HTMLCanvasElement,
-    padX: number,
-    padY: number,
-    gx: number,
-    gy: number,
-  ) {
-    const w = el.width + 2 * padX,
-      h = el.height + 2 * padY;
+  private paint(el: HTMLCanvasElement, gx: number, gy: number) {
+    const w = el.width + 2 * gx,
+      h = el.height + 2 * gy;
     if (!this.grown || this.grown.width !== w || this.grown.height !== h)
       this.make(w, h);
     const g = this.grown?.getContext("2d");
@@ -169,8 +165,7 @@ export class PreviewCutout {
       return undefined;
     }
     g.clearRect(0, 0, w, h);
-    for (const [dx, dy] of OFFSETS)
-      g.drawImage(el, padX + dx * gx, padY + dy * gy);
+    for (const [dx, dy] of OFFSETS) g.drawImage(el, gx + dx * gx, gy + dy * gy);
     return this.image;
   }
 

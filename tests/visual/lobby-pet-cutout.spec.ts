@@ -9,23 +9,28 @@ import { RIG_TIER } from "../../apps/client/src/animation/rig-depth";
  * fighter (pets/lobby-pet-cutout.ts). The cut-out was five ERASE draws of
  * the pet's whole canvas a frame, a quarter of a Lobby frame (owner, 15 Dec:
  * Mythic skins lagged), and is now one draw of the pet's grown shape, laid
- * only where the frame has something behind the fighter. It must erase what
+ * only in a frame that has something behind the fighter. It must erase what
  * the five draws erased.
  *
  * So one frame of the stage is drawn twice, with and without the cut-out,
  * and the frame without it is erased here by five copies of the pet's
- * canvas, the way the cut-out used to: the two must match, but for the
- * smoothing of the shape's edge (one scaled draw of a grown shape against
- * five scaled draws). Only the layers behind the fighter are drawn, so what
- * is erased shows.
+ * canvas, the way the cut-out used to. Only the layers behind the fighter
+ * are drawn, so what is erased shows. Twice:
+ *  - With the copies as far apart as the cut-out's own (its reach to the
+ *    nearest whole pixel of the pet's canvas): the two must match, but for
+ *    the smoothing of the shape's edge (one scaled draw of a grown shape
+ *    against five scaled draws).
+ *  - With the copies exactly GROW apart, as the cut-out was: the reach
+ *    moved by under a pixel of the pet's canvas, so a thin line of the
+ *    shape's edge may differ, and no more.
  *
  * CUTOUT_SHOTS=<folder> saves each frame as a strip: the stage's own
- * cut-out, the five draws, and their difference.
+ * cut-out, the five draws as they were, and their difference.
  */
 const SHOTS = process.env.CUTOUT_SHOTS;
 /** The preview's layers behind the rig end below this depth (rig at 2). */
 const BEHIND = 2 + RIG_TIER.under / 2;
-/** The old cut-out's reach past the pet's edge (game canvas px). */
+/** The cut-out's reach past the pet's edge (game canvas px). */
 const GROW = 6;
 const PET = "sproutling";
 
@@ -84,11 +89,13 @@ interface Frame {
   laid: boolean;
   /** Pixels behind the fighter that the five draws erase at all. */
   erased: number;
-  /** Pixels whose largest channel differs by over 96, by 24 to 96, and the
-   *  largest difference. */
+  /** Against five copies at the cut-out's own reach: pixels whose largest
+   *  channel differs by over 96, by 24 to 96, and the largest difference. */
   far: number;
   near: number;
   most: number;
+  /** The same against five copies exactly GROW apart, as the cut-out was. */
+  was: { far: number; near: number; most: number };
   /** The strip, as a PNG (only when asked for). */
   png?: string;
 }
@@ -155,57 +162,71 @@ const compare = (
         const bare = draw();
         for (const o of cuts) o.setVisible(true);
         for (const o of front) o.setVisible(true);
-        // The frame without its cut-out, erased by five copies of the pet.
-        const ref = document.createElement("canvas");
-        ref.width = W;
-        ref.height = H;
-        const r = ref.getContext("2d", { willReadFrequently: true })!;
-        r.putImageData(bare, 0, 0);
         const c = stage.getBoundingClientRect(),
           p = pet.getBoundingClientRect(),
           k = W / c.width;
-        r.imageSmoothingEnabled = ctx.imageSmoothingEnabled;
-        r.globalCompositeOperation = "destination-out";
-        for (const [dx, dy] of [
-          [0, 0],
-          [1, 0],
-          [-1, 0],
-          [0, 1],
-          [0, -1],
-        ])
-          r.drawImage(
-            pet,
-            (p.left - c.left) * k + dx * GROW,
-            (p.top - c.top) * k + dy * GROW,
-            p.width * k,
-            p.height * k,
-          );
-        const five = r.getImageData(0, 0, W, H);
-        let far = 0,
-          near = 0,
-          most = 0,
-          erased = 0;
-        const diff = shots ? new ImageData(W, H) : undefined;
-        const a = own.data,
-          b = five.data,
-          z = bare.data;
-        for (let i = 0; i < a.length; i += 4) {
-          // Colours as they show: weighed by their alpha.
-          let d = Math.abs(a[i + 3] - b[i + 3]);
-          for (let j = 0; j < 3; j++)
-            d = Math.max(
-              d,
-              Math.abs(a[i + j] * a[i + 3] - b[i + j] * b[i + 3]) / 255,
+        /** The frame without its cut-out, erased by five copies of the
+         *  pet's canvas `reach` game px apart. */
+        const five = (reach: number) => {
+          const ref = document.createElement("canvas");
+          ref.width = W;
+          ref.height = H;
+          const r = ref.getContext("2d", { willReadFrequently: true })!;
+          r.putImageData(bare, 0, 0);
+          r.imageSmoothingEnabled = ctx.imageSmoothingEnabled;
+          r.globalCompositeOperation = "destination-out";
+          for (const [dx, dy] of [
+            [0, 0],
+            [1, 0],
+            [-1, 0],
+            [0, 1],
+            [0, -1],
+          ])
+            r.drawImage(
+              pet,
+              (p.left - c.left) * k + dx * reach,
+              (p.top - c.top) * k + dy * reach,
+              p.width * k,
+              p.height * k,
             );
-          if (z[i + 3] !== b[i + 3]) erased++;
-          most = Math.max(most, d);
-          if (d > 96) far++;
-          else if (d > 24) near++;
-          if (diff) {
-            const v = Math.min(255, d * 4);
-            diff.data.set([v, v, v, 255], i);
+          return r.getImageData(0, 0, W, H);
+        };
+        /** How far two frames are apart, a pixel by its largest channel as
+         *  it shows (colour weighed by alpha). */
+        const apart = (b: Uint8ClampedArray, diff?: ImageData) => {
+          const a = own.data;
+          let far = 0,
+            near = 0,
+            most = 0;
+          for (let i = 0; i < a.length; i += 4) {
+            let d = Math.abs(a[i + 3] - b[i + 3]);
+            for (let j = 0; j < 3; j++)
+              d = Math.max(
+                d,
+                Math.abs(a[i + j] * a[i + 3] - b[i + j] * b[i + 3]) / 255,
+              );
+            most = Math.max(most, d);
+            if (d > 96) far++;
+            else if (d > 24) near++;
+            if (diff) {
+              const v = Math.min(255, d * 4);
+              diff.data.set([v, v, v, 255], i);
+            }
           }
-        }
+          return { far, near, most };
+        };
+        // The cut-out's own reach: GROW to the nearest whole pixel of the
+        // pet's canvas (pets/lobby-pet-cutout.ts), in game px.
+        const petPx = pet.width / (p.width * k);
+        const reach = Math.max(1, Math.round(GROW * petPx)) / petPx;
+        const same = five(reach).data,
+          before = five(GROW);
+        let erased = 0;
+        for (let i = 3; i < same.length; i += 4)
+          if (bare.data[i] !== same[i]) erased++;
+        const diff = shots ? new ImageData(W, H) : undefined;
+        const { far, near, most } = apart(same);
+        const was = apart(before.data, diff);
         let png: string | undefined;
         if (diff) {
           const out = document.createElement("canvas");
@@ -222,11 +243,20 @@ const compare = (
             o.drawImage(t, x, 0);
           };
           put(own, 0);
-          put(five, W);
+          put(before, W);
           put(diff, W * 2);
           png = out.toDataURL("image/png").split(",")[1];
         }
-        return { move, laid: cuts.length > 0, erased, far, near, most, png };
+        return {
+          move,
+          laid: cuts.length > 0,
+          erased,
+          far,
+          near,
+          most,
+          was,
+          png,
+        };
       };
       const frames: ReturnType<typeof sample>[] = [];
       const next = () =>
@@ -252,15 +282,12 @@ const compare = (
 
 /** The frames' worst numbers, for the run's log. */
 function report(name: string, frames: Frame[]) {
-  const worst = (k: "erased" | "far" | "near" | "most") =>
-    Math.max(...frames.map((f) => f[k]));
-  const share = Math.max(
-    ...frames.map((f) => (f.erased ? (100 * f.near) / f.erased : 0)),
-  );
+  const worst = (of: (f: Frame) => number) => Math.max(...frames.map(of));
   console.log(
-    `${name}: ${frames.length} frames, ${frames.filter((f) => f.laid).length} with the cut-out laid; ` +
-      `erased up to ${worst("erased")}, far ${worst("far")}, near ${worst("near")} ` +
-      `(${share.toFixed(1)}% of a frame's erased at most), most ${Math.round(worst("most"))}`,
+    `${name}: ${frames.length} frames, ${frames.filter((f) => f.laid).length} with the cut-out laid, ` +
+      `erased up to ${worst((f) => f.erased)}. ` +
+      `Against five copies at its own reach: far ${worst((f) => f.far)}, near ${worst((f) => f.near)}, most ${Math.round(worst((f) => f.most))}. ` +
+      `Against five copies as they were: far ${worst((f) => f.was.far)}, near ${worst((f) => f.was.near)}, most ${Math.round(worst((f) => f.was.most))}`,
   );
 }
 
@@ -300,17 +327,25 @@ const MOVES: [string, number][] = [
   ["skill3", 700],
 ];
 /**
- * What a frame may differ by from the five draws, a pixel counted by its
- * largest channel difference as it shows (colour weighed by alpha): none
- * far off (over 96 of 255), and only the shape's edge a little (24 to 96).
- * Measured on 15 Dec over three runs: none far off, the largest difference
- * 75; a little off at most 128 pixels of a frame, where the cut-out erased
- * up to 27,700. A cut-out one or two pixels out of place (the pet's place
- * read while the Lobby's fighter still floated) was far off in 5 to 228
- * pixels of a frame, up to 255.
+ * What a frame may differ by from five copies at the cut-out's own reach, a
+ * pixel counted by its largest channel difference as it shows: none far off
+ * (over 96 of 255), and only the shape's edge a little (24 to 96). Measured
+ * on 15 Dec over two runs: none far off, the largest difference 51, a
+ * little off at most 32 pixels of a frame. A cut-out one or two pixels out
+ * of place (the pet's place read while the Lobby's fighter still floated)
+ * was far off in 5 to 228 pixels of a frame, up to 255.
  */
-const EDGE_PIXELS = 200,
-  EDGE_SHARE = 0.05;
+const EDGE_PIXELS = 120,
+  EDGE_SHARE = 0.02;
+/**
+ * And from five copies exactly GROW apart, as the cut-out was: its reach
+ * moved by under a pixel of the pet's canvas (0.4 of a game pixel at
+ * 844x390, none at 1280x720), so a line of the shape's edge differs.
+ * Measured over the same runs: far off at most 15 pixels of a frame at 3x
+ * (the largest difference 122) and none at 1x; a little off at most 803,
+ * where the cut-out erased up to 27,200.
+ */
+const WAS = { far: 60, farShare: 0.004, near: 1500, nearShare: 0.1 };
 
 for (const size of SIZES)
   test.describe(`at ${size.name}`, () => {
@@ -340,6 +375,13 @@ for (const size of SIZES)
           expect(f.near, `a little off (${at})`).toBeLessThanOrEqual(
             Math.max(EDGE_PIXELS, f.erased * EDGE_SHARE),
           );
+          expect(f.was.far, `far off what it was (${at})`).toBeLessThanOrEqual(
+            Math.max(WAS.far, f.erased * WAS.farShare),
+          );
+          expect(
+            f.was.near,
+            `a little off what it was (${at})`,
+          ).toBeLessThanOrEqual(Math.max(WAS.near, f.erased * WAS.nearShare));
         }
         if (nudge[0])
           expect(
