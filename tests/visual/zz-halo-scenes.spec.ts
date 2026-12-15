@@ -5,12 +5,16 @@ import { shopServer } from "./shop-server";
 const E = process.env;
 const OUT = E.OUT ?? ".";
 const CHAMP = E.CHAMP ?? "voltkit";
-const VARIANTS = [
-  ["today", `${CHAMP}-goldmend`, {}],
-  ["a", `${CHAMP}-goldmend`, { at: "seal" }],
-  ["b", `${CHAMP}-goldmend`, { at: "seal", scale: Number(E.B ?? 0.82) }],
-  ["void", E.VOID ?? "voltkit-stormcrown", {}],
-] as const;
+const B = Number(E.B ?? 0.82);
+const ALL = {
+  today: ["today", `${CHAMP}-goldmend`, {}],
+  a: ["a", `${CHAMP}-goldmend`, { at: "seal" }],
+  b: ["b", `${CHAMP}-goldmend`, { at: "seal", scale: B }],
+  c: ["c", `${CHAMP}-goldmend`, { at: "seal", scale: 0.75 }],
+  d: ["d", `${CHAMP}-goldmend`, { at: "seal", scale: 0.64 }],
+  void: ["void", E.VOID ?? "voltkit-stormcrown", {}],
+} as const;
+const VARIANTS = (E.VARIANTS ?? "today,a,b,void").split(",").map((k) => ALL[k as keyof typeof ALL]);
 test.use({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
 async function start(page: Page, skin: string, t: object, phase: string) {
   await page.addInitScript(([t, champ]) => { (globalThis as any).__haloTest = t; (window as any).__savedFighter = champ; }, [t, CHAMP] as const);
@@ -45,20 +49,30 @@ for (const [name, skin, t] of VARIANTS) {
     test.setTimeout(300_000);
     await start(page, skin, t, "playing");
     await pushUntilBattle(page);
+    // The other fighter wears the look and stands near: it faces where the
+    // snapshot says (front = toward the camera).
     for (const [view, angle] of [["front", Math.PI / 2], ["side", Math.PI], ["back", -Math.PI / 2]] as const) {
-      const at = await page.evaluate(([skin, champ, angle]) => {
+      await page.evaluate(([skin, champ, angle]) => {
         const w = window as any;
-        const p = w.__snap.players.find((p: any) => p.id === "me") ?? w.__snap.players[0];
+        const me = w.__snap.players.find((p: any) => p.id === "me");
+        const p = w.__snap.players.find((p: any) => p.id !== "me");
+        me.championLooks = { [me.character]: { skin, stage: 3 } };
         p.character = champ; p.championLooks = { [champ]: { skin, stage: 3 } };
-        p.angle = angle; p.aim = angle; p.vx = 0; p.vy = 0;
-        for (let i = 0; i < 6; i++) w.__push();
-        return { x: p.x, y: p.y, n: w.__snap.players.length };
+        p.x = me.x + 170; p.y = me.y - 95; p.vx = 0; p.vy = 0; p.angle = angle;
+        for (let i = 0; i < 4; i++) w.__push();
       }, [skin, CHAMP, angle] as const);
-      await page.waitForTimeout(1800);
-      await page.evaluate(() => (window as any).__push());
-      await page.waitForTimeout(400);
-      console.log(`BATTLE ${name} ${view} ` + JSON.stringify(at));
-      await page.screenshot({ path: `${OUT}/battle-${CHAMP}-${name}-${view}.png` });
+      for (let i = 0; i < 6; i++) { await page.waitForTimeout(250); await page.evaluate(() => (window as any).__push()); }
+      await page.waitForTimeout(500);
+      const plate = await page.evaluate(() => {
+        const e = [...document.querySelectorAll<HTMLElement>(".battle-nameplate")].filter((e) => !e.hidden && !/YOU/.test(e.textContent ?? ""))[0];
+        if (!e) return null;
+        const r = e.getBoundingClientRect();
+        return { cx: r.left + r.width / 2, bottom: r.bottom, t: e.textContent };
+      });
+      console.log(`BATTLE3 ${name} ${view} plate=${JSON.stringify(plate)}`);
+      if (!plate) { await page.screenshot({ path: `${OUT}/battle3-${CHAMP}-${name}-${view}-full.png` }); continue; }
+      // Native pixels: the page is drawn at 3x, the clip is in CSS px.
+      await page.screenshot({ path: `${OUT}/battle3-${CHAMP}-${name}-${view}.png`, clip: { x: Math.round(plate.cx - 62), y: Math.round(plate.bottom - 34), width: 124, height: 128 } });
     }
   });
 }

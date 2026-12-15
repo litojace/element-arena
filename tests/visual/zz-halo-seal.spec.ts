@@ -165,6 +165,50 @@ async function sheet(
   ) as Promise<{ voidSkin?: string; seen: Seen[]; png?: string }>;
 }
 
+/** SCALES=0.75,0.64: the halo at the seal's place at each of these sizes (the owner's second ask). */
+test("the Goldmend halo at the Void Knight's seal, smaller", async ({ page }) => {
+  test.skip(!process.env.SCALES, "SCALES not given");
+  test.setTimeout(1_500_000);
+  mkdirSync(OUT, { recursive: true });
+  const scales = process.env.SCALES!.split(",").map(Number);
+  await page.route("**/halo-seal-page", (r) =>
+    r.fulfill({ contentType: "text/html", body: "<body></body>" }),
+  );
+  await page.goto("/halo-seal-page");
+  await page.evaluate("window.__name = (f) => f");
+  const champs: string[] = await page.evaluate(async (root) => {
+    const { GOLDMEND_LOOK } = await import(
+      `/@fs${root}/apps/client/src/skins/goldmend-look.ts`
+    );
+    return Object.keys(GOLDMEND_LOOK);
+  }, ROOT);
+  const rows = scales.map((scale) => ({ tag: `s${scale}`, look: "goldmend" as const, test: { at: "seal", scale } }));
+  const measured: Record<string, any> = {};
+  for (const c of champs) {
+    const r = await sheet(page, c, rows, false);
+    measured[c] = {};
+    for (const scale of scales) {
+      const seen = r.seen.filter((s) => s.tag?.startsWith(`s${scale}|`));
+      // The drawn tip is 54 halo units from the centre (the tall petal's point).
+      measured[c][scale] = {
+        clear: +Math.min(...seen.map((s) => (s.groundY - (s.cy + 54 * scale * s.sc)) / s.sc)).toFixed(1),
+        headToGround: +((seen[0].groundY - seen[0].headY) / seen[0].sc).toFixed(1),
+      };
+    }
+    console.log("SMALLER " + c + " " + JSON.stringify(measured[c]));
+  }
+  writeFileSync(join(OUT, "measured-smaller.json"), JSON.stringify({ scales, tipUnits: Object.fromEntries(scales.map((x) => [x, +(54 * x).toFixed(1)])), bandUnits: Object.fromEntries(scales.map((x) => [x, +(40 * x).toFixed(1)])), measured }, null, 1));
+  for (const c of (process.env.SHEETS ?? "").split(",").filter(Boolean)) {
+    const r = await sheet(
+      page,
+      c,
+      [{ tag: "today", look: "goldmend" }, ...rows, { tag: "void", look: "void" }],
+      true,
+    );
+    writeFileSync(join(OUT, `smaller-sheet-${c}.png`), Buffer.from(r.png!, "base64"));
+  }
+});
+
 test("the Goldmend halo at the Void Knight's seal", async ({ page }) => {
   test.setTimeout(1_500_000);
   mkdirSync(OUT, { recursive: true });

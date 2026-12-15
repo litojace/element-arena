@@ -1,0 +1,196 @@
+{
+ "scales": [
+  0.75,
+  0.64
+ ],
+ "tipUnits": {
+  "0.75": 40.5,
+  "0.64": 34.6
+ },
+ "bandUnits": {
+  "0.75": 30,
+  "0.64": 25.6
+ },
+ "measured": {
+  "voltkit": {
+   "0.75": {
+    "clear": 5.6,
+    "headToGround": 64.2
+   },
+   "0.64": {
+    "clear": 11.5,
+    "headToGround": 64.2
+   }
+  },
+  "terradon": {
+   "0.75": {
+    "clear": 6.9,
+    "headToGround": 65.7
+   },
+   "0.64": {
+    "clear": 12.8,
+    "headToGround": 65.7
+   }
+  },
+  "duskveil": {
+   "0.75": {
+    "clear": 13.9,
+    "headToGround": 72.4
+   },
+   "0.64": {
+    "clear": 19.8,
+    "headToGround": 72.4
+   }
+  },
+  "shadopus": {
+   "0.75": {
+    "clear": 12.8,
+    "headToGround": 71.5
+   },
+   "0.64": {
+    "clear": 18.8,
+    "headToGround": 71.5
+   }
+  },
+  "wombolder": {
+   "0.75": {
+    "clear": 7.6,
+    "headToGround": 66.2
+   },
+   "0.64": {
+    "clear": 13.5,
+    "headToGround": 66.2
+   }
+  },
+  "pangrove": {
+   "0.75": {
+    "clear": 6.6,
+    "headToGround": 65.2
+   },
+   "0.64": {
+    "clear": 12.5,
+    "headToGround": 65.2
+   }
+  },
+  "mossloth": {
+   "0.75": {
+    "clear": 7.6,
+    "headToGround": 66.2
+   },
+   "0.64": {
+    "clear": 13.5,
+    "headToGround": 66.2
+   }
+  },
+  "lumoth": {
+   "0.75": {
+    "clear": 13.3,
+    "headToGround": 72
+   },
+   "0.64": {
+    "clear": 19.3,
+    "headToGround": 72
+   }
+  },
+  "mystowl": {
+   "0.75": {
+    "clear": 9.9,
+    "headToGround": 68.5
+   },
+   "0.64": {
+    "clear": 15.8,
+    "headToGround": 68.5
+   }
+  },
+  "cindrake": {
+   "0.75": {
+    "clear": 5.6,
+    "headToGround": 64.2
+   },
+   "0.64": {
+    "clear": 11.5,
+    "headToGround": 64.2
+   }
+  },
+  "halcyra": {
+   "0.75": {
+    "clear": 9.1,
+    "headToGround": 67.7
+   },
+   "0.64": {
+    "clear": 15,
+    "headToGround": 67.7
+   }
+  },
+  "tidefin": {
+   "0.75": {
+    "clear": 5.6,
+    "headToGround": 64.2
+   },
+   "0.64": {
+    "clear": 11.5,
+    "headToGround": 64.2
+   }
+  },
+  "auralynx": {
+   "0.75": {
+    "clear": 12.2,
+    "headToGround": 70.8
+   },
+   "0.64": {
+    "clear": 18.1,
+    "headToGround": 70.8
+   }
+  },
+  "coilemur": {
+   "0.75": {
+    "clear": 5.6,
+    "headToGround": 64.2
+   },
+   "0.64": {
+    "clear": 11.5,
+    "headToGround": 64.2
+   }
+  },
+  "pyranda": {
+   "0.75": {
+    "clear": 5.6,
+    "headToGround": 64.2
+   },
+   "0.64": {
+    "clear": 11.5,
+    "headToGround": 64.2
+   }
+  },
+  "glacelle": {
+   "0.75": {
+    "clear": 14.9,
+    "headToGround": 73.5
+   },
+   "0.64": {
+    "clear": 20.8,
+    "headToGround": 73.5
+   }
+  },
+  "sunbara": {
+   "0.75": {
+    "clear": 6.6,
+    "headToGround": 65.2
+   },
+   "0.64": {
+    "clear": 12.5,
+    "headToGround": 65.2
+   }
+  },
+  "astrabun": {
+   "0.75": {
+    "clear": 5.6,
+    "headToGround": 64.2
+   },
+   "0.64": {
+    "clear": 11.5,
+    "headToGround": 64.2
+   }
+  }
+ }
+}
