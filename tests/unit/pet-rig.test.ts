@@ -13,6 +13,7 @@ import {
   TURN_STEP,
   IDENTITY,
   PetAnimator,
+  PET_MOVES,
   decompose,
   mul,
   partsInOrder,
@@ -991,5 +992,34 @@ describe("a Mythical's ornament", () => {
     frame(a, 1.2);
     expect(a.pose.accTop.r).toBe(0);
     expect(a.pose.accTop.y).toBe(0);
+  });
+});
+
+describe("its feet while it stands", () => {
+  // Owner, 15 Dec: "phần chân của cả rùa và nhím ko di chuyển vậy cứng đơ.
+  // chỉ có mỗi trong plaza là thấy có cử động": its feet moved only on a
+  // walk. Standing (the Lobby, the stage, a fight's waits) they lift now
+  // and then, smoothly.
+  for (const id of ["pet-quillpup-classic", "pet-shellkin-classic"])
+    it(`${id}: a foot lifts and sets down within 10 s, never jumping`, () => {
+      const a = new PetAnimator(skin(id), 2);
+      let lifted = 0,
+        prev = { l: 0, r: 0 };
+      // A quick tap moves a foot under 0.6 a frame; a pop would be its
+      // whole lift (3 or so) in one.
+      for (let t = 0; t < 10; t += 1 / 60) {
+        frame(a, t);
+        const l = a.pose.footL.y,
+          r = a.pose.footR.y;
+        lifted = Math.min(lifted, l, r);
+        expect(Math.abs(l - prev.l), `t=${t.toFixed(2)}`).toBeLessThan(0.6);
+        expect(Math.abs(r - prev.r), `t=${t.toFixed(2)}`).toBeLessThan(0.6);
+        prev = { l, r };
+      }
+      expect(lifted).toBeLessThan(-1);
+    });
+
+  it("a flier's feet hang as before (none of this)", () => {
+    expect(PET_MOVES.sproutling.feet).toBeNull();
   });
 });

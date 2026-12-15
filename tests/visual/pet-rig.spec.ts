@@ -23,12 +23,14 @@ test("a pet's parts at rest are its picture, for every skin and view", async ({
   test.setTimeout(360_000);
   await page.goto("/");
   const result = await page.evaluate(async (m) => {
-    const { paintPet, paintPetParts, PET_TEXTURE, PET_PART_SCALE } =
+    const { paintPet, paintPetParts, PET_PART_SCALE, PET_STILL_BOX } =
       await import(m.paint);
     const { PET_SKIN_BY_ID } = await import(m.pets);
     const PET_SKINS = Object.values(PET_SKIN_BY_ID) as any[];
     const VIEWS = ["front", "front3q", "side", "back3q", "back"];
-    const n = PET_TEXTURE;
+    // The still picture with its room round it (PET_STILL_BOX).
+    const n = Math.round(PET_STILL_BOX.size * PET_PART_SCALE),
+      pad = -PET_STILL_BOX.x;
     const out: {
       id: string;
       parts: number;
@@ -47,8 +49,8 @@ test("a pet's parts at rest are its picture, for every skin and view", async ({
         for (const p of parts)
           g.drawImage(
             p.image,
-            Math.round(p.x * PET_PART_SCALE),
-            Math.round(p.y * PET_PART_SCALE),
+            Math.round((p.x + pad) * PET_PART_SCALE),
+            Math.round((p.y + pad) * PET_PART_SCALE),
           );
         const a = flat.getContext("2d")!.getImageData(0, 0, n, n).data,
           b = g.getImageData(0, 0, n, n).data;

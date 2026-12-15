@@ -40,8 +40,12 @@ const SKINS = process.env.PETS_SKINS
       "pet-shellkin-fortress",
     ];
 const VIEW = { width: 844, height: 390 };
-const FRAMES = 8;
-const GAP = 300; // ms between frames: 8 frames over about 2.4 s
+// 8 frames over about 2.4 s; PETS_FRAMES and PETS_GAP (ms) for a denser
+// strip (a motion check: 40 at 100 is 4 s at 10 fps).
+const FRAMES = Number(process.env.PETS_FRAMES) || 8;
+const GAP = Number(process.env.PETS_GAP) || 300;
+/** PETS_BATTLE_WAIT=1: in a fight the champion stands, its pet waiting by it. */
+const BATTLE_WAIT = process.env.PETS_BATTLE_WAIT === "1";
 
 type Clip = { x: number; y: number; width: number; height: number };
 
@@ -490,28 +494,29 @@ for (const skin of SKINS)
         .poll(async () => (await battlePet(page))?.inParts, { timeout: 20_000 })
         .toBe(true);
       // The champion runs round a circle (as a player steering would), so
-      // the pet trots after it, its trail showing.
-      await page.evaluate(() => {
-        const w = window as any,
-          me = w.__snap.players.find((p: any) => p.id === "me"),
-          cx = me.x,
-          cy = me.y,
-          R = 90,
-          speed = 150;
-        let a = 0;
-        w.__run = setInterval(() => {
-          const step = (speed * 0.05) / R;
-          a += step;
-          const nx = cx + R * Math.cos(a) - R,
-            ny = cy + R * Math.sin(a);
-          me.vx = (nx - me.x) / 0.05;
-          me.vy = (ny - me.y) / 0.05;
-          me.x = nx;
-          me.y = ny;
-          me.angle = Math.atan2(me.vy, me.vx);
-          w.__push();
-        }, 50);
-      });
+      // the pet trots after it, its trail showing; or stands (BATTLE_WAIT).
+      if (!BATTLE_WAIT)
+        await page.evaluate(() => {
+          const w = window as any,
+            me = w.__snap.players.find((p: any) => p.id === "me"),
+            cx = me.x,
+            cy = me.y,
+            R = 90,
+            speed = 150;
+          let a = 0;
+          w.__run = setInterval(() => {
+            const step = (speed * 0.05) / R;
+            a += step;
+            const nx = cx + R * Math.cos(a) - R,
+              ny = cy + R * Math.sin(a);
+            me.vx = (nx - me.x) / 0.05;
+            me.vy = (ny - me.y) / 0.05;
+            me.x = nx;
+            me.y = ny;
+            me.angle = Math.atan2(me.vy, me.vx);
+            w.__push();
+          }, 50);
+        });
       await page.waitForTimeout(1200);
       let side = 0;
       await frames(page, "battle", skin, async () => {

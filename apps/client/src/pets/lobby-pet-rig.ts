@@ -19,6 +19,8 @@
  * does). With Reduce motion, at Low graphics, or before its parts are
  * painted, it is one still picture, drawn once.
  */
+import { PET_FX_FRAME, petFrameVars } from "./pet-frame";
+import { PET_STILL_BOX } from "./pet-paint";
 import type { PetSkin } from "../../../../packages/shared/src/pets";
 import { lobbyPetSkin, type LobbyPetHandle } from "./lobby-pet";
 import {
@@ -30,7 +32,7 @@ import {
   type PetPart,
   type PetParts,
 } from "./pet-paint";
-import { petParticleSpots, type PetView } from "./pet-art";
+import { petParticleSpots, petStandX, type PetView } from "./pet-art";
 import { PET_UNITS_PER_PX, PetGait, petFlies, trickLift } from "./pet-gait";
 import {
   drawPetGlow,
@@ -56,13 +58,17 @@ import {
 
 /**
  * The canvas, in the art's units (its box is 100, the ground at y 92):
- * room round the pet for a hover, a hop and raised arms.
+ * room round the pet for a hover, a hop, raised arms and every effect it
+ * draws (pet-frame.ts).
  */
-const FRAME = { x: -15, y: -30, size: 130 } as const;
+const FRAME = PET_FX_FRAME;
 /** Where the ground is on the canvas, from its top (share of its height). */
 export const LOBBY_PET_GROUND = (92 - FRAME.y) / FRAME.size;
-/** Never more pixels than this a side (a desktop at 2×: still sharp enough). */
-const MAX_PX = 480;
+/**
+ * Never more pixels than this a side: as sharp per art unit as it was over
+ * its old 130-unit frame at 480 (a desktop at 2×: still sharp enough).
+ */
+const MAX_PX = Math.round((480 / 130) * FRAME.size);
 /** How long it looks at you, and how long between looks (s). */
 /**
  * It stays in its one spot (owner, 5 Dec 2026: "đừng cho nó chạy lung
@@ -175,7 +181,8 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
     if (pose.tilt) c.rotate(pose.tilt);
     if (rig && anim) {
       c.scale(anim.face * pose.sx, pose.sy);
-      c.translate(-50, -92);
+      // Where it stands, not its box's middle, on its spot (petStandX).
+      c.translate(-50 - petStandX(skin, anim.view), -92);
       const m = anim.matrices(mats);
       // A Mythical's aura and head sprites round its parts (mythic-fx.ts).
       const a = anim;
@@ -188,6 +195,7 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
           trick: live ? trick : null,
           trickP: trick ? 1 - trickT / trickLen : 0,
           entranceT: entering,
+          idle: true,
         },
         sprites,
       );
@@ -204,7 +212,14 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
       });
     } else if (still) {
       // Facing straight ahead, as when it moves.
-      c.drawImage(still, -50, -92, 100, 100);
+      // (Its room round it: PET_STILL_BOX.)
+      c.drawImage(
+        still,
+        -50 + PET_STILL_BOX.x,
+        -92 + PET_STILL_BOX.y,
+        PET_STILL_BOX.size,
+        PET_STILL_BOX.size,
+      );
     }
     c.restore();
     // ...and its particles round it, in front.
@@ -308,6 +323,7 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
     anim.reset(false, "front");
     canvas = document.createElement("canvas");
     canvas.className = "lobby-pet";
+    petFrameVars(canvas);
     // Its shadow, the same as its champion's (themes/poster/lobby-pet.css
     // paints it with the Lobby's --lobby-shadow).
     shadow = document.createElement("span");

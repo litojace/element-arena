@@ -20,6 +20,23 @@ import {
 /** Canvas size (px) of the usual paint: a match's and the Plaza's pets. */
 export const PET_TEXTURE = 160;
 /**
+ * Room round a pet's painted pictures (art units), its still picture and
+ * each of its parts: a pet may reach past its art's 100-unit box (Nebula
+ * Shell's ring, Void Howler's moon) and is never cut there (owner, 15 Dec:
+ * "như có một hình chữ nhật limit vậy đó").
+ */
+export const PET_PART_PAD = 20;
+/**
+ * Where a still picture (paintPet) lies, in the art's units: its corner
+ * PET_PART_PAD outside the art box's, its side the box's and the room on
+ * both sides. Draw it there (its 100-unit box where the art's would be).
+ */
+export const PET_STILL_BOX = {
+  x: -PET_PART_PAD,
+  y: -PET_PART_PAD,
+  size: 100 + 2 * PET_PART_PAD,
+} as const;
+/**
  * How finely a pet can be painted (px per art unit; its box is 100). A
  * place asks for the one its pet shows at on the screen (petPaintRes): a
  * picture painted at 1.6 and stretched over 2.6 to 7.5 device pixels a unit
@@ -47,14 +64,20 @@ export function paintPet(
   res: PetPaintRes = PET_PAINT_RES[0],
 ) {
   const key = `${skin.id}:${view}@${res}`;
-  const size = Math.round(100 * res);
+  // With its room round it (PET_STILL_BOX).
+  const size = Math.round(PET_STILL_BOX.size * res);
   let job = painting.get(key);
   if (!job) {
     job = (async () => {
       const svg = petSvg(skin, {
         scope: `tex-${skin.id}-${view}`,
         view,
-      }).replace("<svg ", `<svg width="${size}" height="${size}" `);
+      })
+        .replace(
+          'viewBox="0 0 100 100"',
+          `viewBox="${PET_STILL_BOX.x} ${PET_STILL_BOX.y} ${PET_STILL_BOX.size} ${PET_STILL_BOX.size}"`,
+        )
+        .replace("<svg ", `<svg width="${size}" height="${size}" `);
       const url = URL.createObjectURL(
         new Blob([svg], { type: "image/svg+xml;charset=utf-8" }),
       );
@@ -121,6 +144,8 @@ export const PET_PART_SCALE = PET_TEXTURE / 100;
 /** A skin's parts in each view, back to front. */
 export type PetParts = Record<PetView, PetPart[]>;
 const COLS = 6;
+/** A cell's side with its room (art units). */
+const CELL = PET_STILL_BOX.size;
 const parting = new Map<string, Promise<PetParts | undefined>>();
 /**
  * Paint a skin's parts (pet-art.ts, `petLayers`) in every view once, `res`
@@ -159,21 +184,22 @@ async function paintView(
   out: PetPart[],
 ) {
   const { defs, layers } = petLayers(skin, `rig-${skin.id}-${view}`, view);
-  const cell = Math.round(100 * res);
+  const cell = Math.round(CELL * res);
   const cols = Math.min(COLS, layers.length),
     rows = Math.ceil(layers.length / cols);
+  // Each part in its own cell, the art's box PET_PART_PAD in from its corner.
   const cells = layers
     .map(
       ([, svg], i) =>
-        `<g transform="translate(${(i % cols) * 100} ${Math.floor(i / cols) * 100})"><g clip-path="url(#pet-rig-cell)">${svg}</g></g>`,
+        `<g transform="translate(${(i % cols) * CELL + PET_PART_PAD} ${Math.floor(i / cols) * CELL + PET_PART_PAD})"><g clip-path="url(#pet-rig-cell)">${svg}</g></g>`,
     )
     .join("");
   const w = cols * cell,
     h = rows * cell;
   const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${cols * 100} ${rows * 100}">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${cols * CELL} ${rows * CELL}">` +
     defs +
-    `<defs><clipPath id="pet-rig-cell"><rect width="100" height="100"/></clipPath></defs>` +
+    `<defs><clipPath id="pet-rig-cell"><rect x="${-PET_PART_PAD}" y="${-PET_PART_PAD}" width="${CELL}" height="${CELL}"/></clipPath></defs>` +
     cells +
     `</svg>`;
   const url = URL.createObjectURL(
@@ -231,8 +257,9 @@ async function paintView(
       out.push({
         layer,
         image: part,
-        x: box.x / res,
-        y: box.y / res,
+        // (In the art's units: its cell's corner is PET_PART_PAD outside.)
+        x: box.x / res - PET_PART_PAD,
+        y: box.y / res - PET_PART_PAD,
         w: box.w / res,
         h: box.h / res,
       });

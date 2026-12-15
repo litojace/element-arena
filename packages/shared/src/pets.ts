@@ -292,10 +292,12 @@ export type PetMythicForm =
 export type PetMythicAura =
   | "orbit-comet"
   | "aurora-curtain"
-  | "orbit-fish"
+  /** Bubbles rising off its reef (owner, 15 Dec: no fish round it). */
+  | "reef-bubbles"
   | "orbit-seeds"
   | "moonlight"
-  | "orbit-planets";
+  /** Its two small worlds riding its shell's ring, round and round. */
+  | "ring-worlds";
 /** Its signature move, idle and on a tap (step 5). */
 export type PetMythicSignature =
   "stargaze" | "bloom" | "tide-call" | "seed-shower" | "howl" | "starmap";
@@ -1242,7 +1244,7 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
         motif: "galaxy",
         mythic: {
           form: "nebula-rings",
-          aura: "orbit-planets",
+          aura: "ring-worlds",
           signature: "starmap",
           entrance: "warp",
         },
@@ -1270,7 +1272,7 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
         accessory: undefined,
         mythic: {
           form: "reef-crest",
-          aura: "orbit-fish",
+          aura: "reef-bubbles",
           signature: "tide-call",
           entrance: "tide-rise",
         },
