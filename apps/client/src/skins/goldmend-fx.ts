@@ -222,11 +222,13 @@ function haloAt(f: HaloFrame, ang: number, rad: number, off = 0): Pt {
 const haloLayer = (f: HaloFrame, ang: number) =>
   haloNear(f.view, ang) ? f.g : f.under;
 
+/** How far the halo's soft light reaches, in its band's radius. */
+const HALO_LIGHT = 1.15;
 /** A soft light behind it, in the element's colour, behind the fighter. */
 function haloLight(f: HaloFrame, color: number) {
   f.under
     .fillStyle(color, 0.16 * f.a)
-    .fillEllipse(f.cx, f.cy, f.r * 2.3 * f.kx, f.r * 2.3);
+    .fillEllipse(f.cx, f.cy, f.r * 2 * HALO_LIGHT * f.kx, f.r * 2 * HALO_LIGHT);
 }
 
 /**
@@ -375,10 +377,11 @@ function haloTurning(f: HaloFrame, color: number, hot: number) {
 }
 
 /**
- * The halo's bands as a picture painted once for this look, view and size
- * (ring-bake.ts), on the layers this view puts them on (`haloBands`): all
- * behind the fighter from the front, all over it from behind, an edge-on
- * side's halves one on each. `sc`: world units per unit of the halo.
+ * The halo's still parts as a picture painted once for this look, view and
+ * size (ring-bake.ts): its soft light, behind the fighter in every view,
+ * and over it its bands on the layers this view puts them on (`haloBands`):
+ * all behind the fighter from the front, all over it from behind, an
+ * edge-on side's halves one on each. `sc`: world units per unit of the halo.
  */
 function haloRing(
   sink: RingSink,
@@ -388,29 +391,29 @@ function haloRing(
 ) {
   // Pixels per unit of the halo's drawing.
   const k = f.sc * sink.res;
-  // Out to the outer band's edge (half its 5.6 width) and a unit more.
-  const reach = 2.8 + 1;
+  // Out to the light's rim (HALO_LIGHT of the radius), or the outer band's
+  // edge (half its 5.6 width), whichever is further, and a unit more.
+  const out = (kx: number) => Math.max(40 * HALO_LIGHT * kx, 40 * kx + 2.8) + 1;
   return sink.ring(
     `goldmend-halo|${color}|${hot}|${f.view}|${f.kx}|${ringSize(k)}`,
-    (40 * f.kx + reach) * k,
-    (40 + reach) * k,
-    (under, front, cx, cy) =>
-      haloBands(
-        {
-          under,
-          g: front,
-          cx,
-          cy,
-          kx: f.kx,
-          view: f.view,
-          sc: k,
-          r: 40 * k,
-          t: 0,
-          a: 1,
-        },
-        color,
-        hot,
-      ),
+    out(f.kx) * k,
+    out(1) * k,
+    (under, front, cx, cy) => {
+      const painted: HaloFrame = {
+        under,
+        g: front,
+        cx,
+        cy,
+        kx: f.kx,
+        view: f.view,
+        sc: k,
+        r: 40 * k,
+        t: 0,
+        a: 1,
+      };
+      haloLight(painted, color);
+      haloBands(painted, color, hot);
+    },
   );
 }
 
@@ -469,14 +472,15 @@ function backHalo(
     a: alpha,
   });
   const f = frame();
-  haloLight(f, color);
   const sink = ctx.rings;
   if (sink && alpha === 1 && scale === 1 && spin === 1 && haloStands(kx)) {
+    // Its light and its bands, one picture.
     sink.place(haloRing(sink, f, color, hot), cx, cy, 1);
     // The sink has moved the frame on to the layers over the bands.
     haloTurning(frame(), color, hot);
     return;
   }
+  haloLight(f, color);
   haloBands(f, color, hot);
   haloTurning(f, color, hot);
 }
