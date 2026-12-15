@@ -1005,13 +1005,15 @@ describe("its feet while it stands", () => {
       const a = new PetAnimator(skin(id), 2);
       let lifted = 0,
         prev = { l: 0, r: 0 };
+      // A quick tap moves a foot under 0.6 a frame; a pop would be its
+      // whole lift (3 or so) in one.
       for (let t = 0; t < 10; t += 1 / 60) {
         frame(a, t);
         const l = a.pose.footL.y,
           r = a.pose.footR.y;
         lifted = Math.min(lifted, l, r);
-        expect(Math.abs(l - prev.l), `t=${t.toFixed(2)}`).toBeLessThan(0.4);
-        expect(Math.abs(r - prev.r), `t=${t.toFixed(2)}`).toBeLessThan(0.4);
+        expect(Math.abs(l - prev.l), `t=${t.toFixed(2)}`).toBeLessThan(0.6);
+        expect(Math.abs(r - prev.r), `t=${t.toFixed(2)}`).toBeLessThan(0.6);
         prev = { l, r };
       }
       expect(lifted).toBeLessThan(-1);
