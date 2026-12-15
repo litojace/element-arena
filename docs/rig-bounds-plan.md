@@ -10,7 +10,7 @@ art may be cut by a fixed frame.
   measured every Mythical and Legendary layer against its crop.
 - **Measured rig boxes** (docs/rig-bounds.md): every rig part's crop is
   measured from its drawings (`scripts/rig-bounds`,
-  `animation/rig-bounds.json`). `COSTUME_BOUNDS`, `GOLDMEND_BOUNDS`,
+  `animation/rig-bounds.data.ts`). `COSTUME_BOUNDS`, `GOLDMEND_BOUNDS`,
   `FAN_FROM_BEHIND`, the default part boxes and the per-champion exceptions
   (`frontPartBounds`, `profilePartBounds`) are gone. The guard covers every
   champion's own look and every Legendary, Mythical and Goldmend skin, every

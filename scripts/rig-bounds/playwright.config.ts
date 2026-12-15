@@ -4,7 +4,7 @@ import visual from "../../tests/visual/playwright.config";
 /**
  * Measure every rig part's drawn extent (docs/rig-bounds.md): each
  * champion × look × view × part, into
- * apps/client/src/animation/rig-bounds.json. Run after changing any
+ * apps/client/src/animation/rig-bounds.data.ts. Run after changing any
  * champion or skin drawing, and commit what it writes:
  *
  *   npx playwright test --config scripts/rig-bounds/playwright.config.ts

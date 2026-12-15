@@ -15,7 +15,7 @@ set by hand any more: each is measured from what the part really draws.
   expression, with each light layer and its glow (`lumeDrawings`), in the
   visual harness's Chromium, into a wide box at 1 px per art unit. It saves
   where any pixel (alpha above 0) reaches, plus a 2-unit margin, to
-  `apps/client/src/animation/rig-bounds.json`, and each look's fingerprint
+  `apps/client/src/animation/rig-bounds.data.ts`, and each look's fingerprint
   to `scripts/rig-bounds/rig-bounds.inputs.json`.
 - **`animation/rig-drawings.ts`** lists the looks and their drawings: the
   one source for the script, the guard and the freshness test.

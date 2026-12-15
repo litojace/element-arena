@@ -8,21 +8,21 @@ import {
 } from "../../apps/client/src/animation/rig-drawings";
 import { partsFor } from "../../apps/client/src/animation/assets";
 import {
-  BOUNDS_FILE,
   INPUTS_FILE,
   MEASURE_COMMAND,
+  readBounds,
 } from "../../scripts/rig-bounds/files";
 
 // Each rig part is cropped to the box its drawings were measured to reach
 // (animation/rig-bounds.ts, docs/rig-bounds.md). A drawing changed since it
 // was measured could reach further and be cut, so every look's drawings must
 // be the ones measured.
-const bounds = JSON.parse(readFileSync(BOUNDS_FILE, "utf8"));
+const bounds = readBounds();
 const noted: Record<string, string> = JSON.parse(
   readFileSync(INPUTS_FILE, "utf8"),
 ).looks;
 const looks = rigLooks();
-const AGAIN = `Measure the rig again with \`${MEASURE_COMMAND}\` (CHAMPIONS=<ids> for some) and commit animation/rig-bounds.json and scripts/rig-bounds/rig-bounds.inputs.json`;
+const AGAIN = `Measure the rig again with \`${MEASURE_COMMAND}\` (CHAMPIONS=<ids> for some) and commit animation/rig-bounds.data.ts and scripts/rig-bounds/rig-bounds.inputs.json`;
 
 describe("the rig's measured crop boxes", () => {
   it("cover every look the game draws, and no other", () => {

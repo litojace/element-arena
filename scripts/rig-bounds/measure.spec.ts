@@ -2,7 +2,7 @@
 // (playwright.config.ts here says how to run it; docs/rig-bounds.md). The
 // drawings are the client's own (animation/rig-drawings.ts), drawn in the
 // visual harness's page as the game draws them; this saves each part's box,
-// with a margin, to animation/rig-bounds.json, and each look's fingerprint
+// with a margin, to animation/rig-bounds.data.ts, and each look's fingerprint
 // to rig-bounds.inputs.json for tests/unit/rig-bounds-fresh.test.ts.
 import { test, type BrowserContext, type Page } from "@playwright/test";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -14,6 +14,8 @@ import {
   ALPHA,
   compactLooks,
   expandLooks,
+  readBounds,
+  writeBounds,
   type RigBoundsFile,
 } from "./files";
 
@@ -88,12 +90,12 @@ test("measure every rig part", async ({ context }) => {
   );
   const bounds: RigBoundsFile =
     existsSync(BOUNDS_FILE) && only
-      ? JSON.parse(readFileSync(BOUNDS_FILE, "utf8"))
+      ? readBounds()
       : { margin: MARGIN, alpha: ALPHA, looks: {} };
   bounds.looks = expandLooks(bounds.looks);
   if (bounds.margin !== MARGIN || bounds.alpha !== ALPHA)
     throw new Error(
-      `rig-bounds.json was measured with margin ${bounds.margin} and alpha ${bounds.alpha}, not ${MARGIN} and ${ALPHA}: measure every champion (no CHAMPIONS)`,
+      `rig-bounds.data.ts was measured with margin ${bounds.margin} and alpha ${bounds.alpha}, not ${MARGIN} and ${ALPHA}: measure every champion (no CHAMPIONS)`,
     );
   const inputs: Record<string, string> =
     existsSync(INPUTS_FILE) && only
@@ -134,11 +136,7 @@ test("measure every rig part", async ({ context }) => {
         .sort()
         .map((k) => [k, o[k]]),
     );
-  writeFileSync(
-    BOUNDS_FILE,
-    JSON.stringify({ ...bounds, looks: sorted(compactLooks(bounds.looks)) }) +
-      "\n",
-  );
+  writeBounds({ ...bounds, looks: sorted(compactLooks(bounds.looks)) });
   writeFileSync(
     INPUTS_FILE,
     JSON.stringify({ looks: sorted(inputs) }, null, 1) + "\n",
