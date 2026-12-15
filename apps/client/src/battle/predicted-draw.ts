@@ -15,14 +15,38 @@
  * a step sent late or two in one wake doesn't show (until it comes, the
  * fighter goes on as the last step went, for at most one step), and it
  * trails the newest step by one step (33 ms), as the ease did (τ 30 ms).
+ *
+ * Going on past a late step is a guess. When the step then comes in shorter
+ * (a stop, or a snapshot taking back a step the server folded), the guess
+ * was ahead of it, and drawing the step as it is pulled the fighter back a
+ * fraction of a pixel in one frame, mid-run (fighter-draw-smooth.spec.ts,
+ * 15 Dec 2026). So the drawing never goes back along the way it is running:
+ * it waits where it is until the steps catch up, and once the fighter stops
+ * it settles onto the step within about one step's time.
  */
 interface Step {
   t: number;
   x: number;
   y: number;
 }
+/** A place between the steps, and the way the steps there go. */
+interface Place {
+  x: number;
+  y: number;
+  /** The steps' direction there (unit); 0, 0 where they stand still. */
+  ux: number;
+  uy: number;
+  /** A jump drawn at once (a respawn, a blink, the first step). */
+  jump: boolean;
+}
+/** Settling onto a stop ends this close to it (world px). */
+const SETTLED = 0.05;
 export class PredictedDraw {
   private steps: Step[] = [];
+  /** What the last sample drew, and when (the `at` clock). */
+  private drawn?: { x: number; y: number; at: number };
+  /** The way it last ran, and when the steps last went that way. */
+  private heading?: { ux: number; uy: number; at: number };
   constructor(
     /** One prediction step, in ms (1000 / RULES.tick). */
     private readonly period: number,
@@ -33,46 +57,103 @@ export class PredictedDraw {
   step(x: number, y: number, t: number) {
     const last = this.steps.at(-1);
     // A clock started afresh (a pause, a new fight): start from here.
-    if (last && t <= last.t) this.steps.length = 0;
+    if (last && t <= last.t) this.forget();
     this.steps.push({ t, x, y });
     if (this.steps.length > 12) this.steps.splice(0, this.steps.length - 12);
   }
   /** Where to draw it at `now`; undefined before the first step. */
   sample(now: number): { x: number; y: number } | undefined {
+    const at = now - this.period;
+    const place = this.place(at);
+    if (!place) return undefined;
+    const drawn = this.noBacktrack(place, at);
+    this.drawn = { ...drawn, at };
+    return drawn;
+  }
+  /** A new match, round or fighter: the next step is drawn where it is. */
+  reset() {
+    this.forget();
+  }
+  private forget() {
+    this.steps.length = 0;
+    this.drawn = undefined;
+    this.heading = undefined;
+  }
+  /**
+   * The drawing never goes back against the way the fighter runs: a step
+   * that came in shorter than the guess past the last one waits where it is
+   * drawn until the steps catch up. Sideways it follows the steps. Once the
+   * steps have stood still for a step's time, it settles onto
+   * them, easing over about one step.
+   */
+  private noBacktrack(place: Place, at: number): { x: number; y: number } {
+    const { drawn } = this;
+    if (place.ux || place.uy) this.heading = { ux: place.ux, uy: place.uy, at };
+    if (place.jump || !drawn) {
+      if (place.jump) this.heading = undefined;
+      return { x: place.x, y: place.y };
+    }
+    const heading = this.heading;
+    const dx = place.x - drawn.x,
+      dy = place.y - drawn.y;
+    if (!heading) return { x: place.x, y: place.y };
+    const along = dx * heading.ux + dy * heading.uy;
+    if (along >= 0) return { x: place.x, y: place.y };
+    // Behind where it is drawn, on the way it runs.
+    if (at - heading.at <= this.period)
+      return {
+        x: place.x - along * heading.ux,
+        y: place.y - along * heading.uy,
+      };
+    // Stopped a step's time: settle onto the steps, and rest on them once
+    // a hair away.
+    if (Math.hypot(dx, dy) < SETTLED) return { x: place.x, y: place.y };
+    const k = 1 - Math.exp(-Math.max(0, at - drawn.at) / this.period);
+    return { x: drawn.x + dx * k, y: drawn.y + dy * k };
+  }
+  /** Between the steps either side of `at` (the guess past the last). */
+  private place(at: number): Place | undefined {
     const steps = this.steps;
     if (!steps.length) return undefined;
-    const at = now - this.period;
     const first = steps[0],
       last = steps.at(-1)!;
-    if (at <= first.t) return { x: first.x, y: first.y };
+    if (at <= first.t) return still(first, true);
     if (at >= last.t) {
       // The step due next is late (a busy page): go on as the last step
       // went, for up to one step, so the wait doesn't show as a halt and a
       // double step. Stopped, the steps keep coming at the same place, so
       // the last step went nowhere and so does this.
       const prev = steps.at(-2);
-      if (
-        !prev ||
-        Math.hypot(last.x - prev.x, last.y - prev.y) > this.snapBeyond
-      )
-        return { x: last.x, y: last.y };
+      if (!prev) return still(last, false);
+      if (Math.hypot(last.x - prev.x, last.y - prev.y) > this.snapBeyond)
+        return still(last, true);
       const k = Math.min(at - last.t, this.period) / (last.t - prev.t);
-      return {
-        x: last.x + (last.x - prev.x) * k,
-        y: last.y + (last.y - prev.y) * k,
-      };
+      return between(prev, last, 1 + k);
     }
     let i = steps.length - 2;
     while (i > 0 && steps[i].t > at) i--;
     const a = steps[i],
       b = steps[i + 1];
     if (Math.hypot(b.x - a.x, b.y - a.y) > this.snapBeyond)
-      return { x: b.x, y: b.y };
-    const k = (at - a.t) / (b.t - a.t);
-    return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
+      return still(b, true);
+    return between(a, b, (at - a.t) / (b.t - a.t));
   }
-  /** A new match, round or fighter: the next step is drawn where it is. */
-  reset() {
-    this.steps.length = 0;
-  }
+}
+
+function still(s: Step, jump: boolean): Place {
+  return { x: s.x, y: s.y, ux: 0, uy: 0, jump };
+}
+
+/** `k` of the way from `a` to `b` (past `b` when k > 1). */
+function between(a: Step, b: Step, k: number): Place {
+  const dx = b.x - a.x,
+    dy = b.y - a.y,
+    len = Math.hypot(dx, dy);
+  return {
+    x: a.x + dx * k,
+    y: a.y + dy * k,
+    ux: len ? dx / len : 0,
+    uy: len ? dy / len : 0,
+    jump: false,
+  };
 }

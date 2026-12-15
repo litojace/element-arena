@@ -76,3 +76,59 @@ describe("drawing your own fighter between prediction steps", () => {
     expect(draw.sample(400 + STEP)).toEqual({ x: 500, y: 0 });
   });
 });
+
+/**
+ * Steps every STEP ms, each handed over `late` ms after it is due, the
+ * fighter moving `moves[n]` px on step n; drawn every `frame` ms. The drawn
+ * x each frame (from 300 ms in, once running).
+ */
+function drawnRun(moves: (n: number) => number, late: number, frame = 16.4) {
+  const draw = new PredictedDraw(STEP);
+  const xs: number[] = [];
+  let x = 0,
+    due = 0,
+    n = 0;
+  for (let now = 0; now < 1500; now += frame) {
+    while (due + late <= now) {
+      x += moves(n++);
+      draw.step(x, 450, due);
+      due += STEP;
+    }
+    if (now > 300) xs.push(draw.sample(now)!.x);
+  }
+  return xs;
+}
+
+describe("drawing your own fighter past a late step", () => {
+  // Recorded 15 Dec 2026 (fighter-draw-smooth.spec.ts, 2 of 52 runs on a
+  // busy page): steps handed over about 12 ms late, so the drawing ran on
+  // past the last one; a snapshot then took back a step the server had
+  // folded, the next step went nowhere, and the fighter was drawn 0.23 and
+  // 0.39 px back in one frame, mid-run.
+  it("never draws it going back while it runs, when a step comes in short", () => {
+    for (const late of [12, 24]) {
+      const xs = drawnRun((n) => (n === 30 ? 0 : 9), late);
+      for (let i = 1; i < xs.length; i++)
+        expect(xs[i] - xs[i - 1]).toBeGreaterThanOrEqual(0);
+      // …and it still runs at its speed: 9 px a step, on the whole.
+      expect((xs.at(-1)! - xs[0]) / ((xs.length - 1) * 16.4)).toBeGreaterThan(
+        (9 / STEP) * 0.9,
+      );
+    }
+  });
+  it("comes to rest on the last step when it stops, without a jump back", () => {
+    // Steps 24 ms late: it had run on 2/3 of a step (6 px) past the last
+    // one; drawn back in one frame, that was a 4.5 px jerk.
+    const xs = drawnRun((n) => (n < 30 ? 9 : 0), 24);
+    for (let i = 1; i < xs.length; i++)
+      expect(xs[i] - xs[i - 1]).toBeGreaterThan(-2);
+    expect(xs.at(-1)).toBeCloseTo(270, 5);
+  });
+  it("turns back at once when the steps turn back", () => {
+    const xs = drawnRun((n) => (n < 30 ? 9 : -9), 12);
+    // Step 30 (the first back) is due at 1000 ms and drawn from 1033 ms.
+    const turn = xs.findIndex((_, i) => i > 0 && xs[i] < xs[i - 1]);
+    const frameAt = 300 + 16.4 * (turn + 1);
+    expect(frameAt).toBeLessThan(30 * STEP + STEP * 2 + 20);
+  });
+});
