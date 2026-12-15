@@ -323,6 +323,23 @@ Crops: [ring-crops.webp](redesign/ring-crops.webp) (Lumoth, Terradon,
 Glacelle, Auralynx, Stage III, front, side and back, two frames of the
 turning ring).
 
+**Where it sits, and how big** (owner, 15 Dec: "chuyển xuống chỗ vòng
+Void cỡ 0,78 y như void luôn"). The ring sits exactly where the Void
+Knights' rune seal does: 26 rig units behind the head across the screen
+(seen in profile) and 18 below the head top (`skins/seal-place.ts`, read by
+both `runeSeal` and `haloCentre`), at 78% of its first size
+(`HALO_SCALE`). At 78% its fleurons' tips (54 halo units, 42) land on the
+seal's glow (42) and its gold band (31) sits inside the seal's ring (36),
+so the two Stage III looks share one place and one size. Unlike the seal,
+it takes the head top at rest (`headRestY`: no bob, tilt or squash), so it
+holds still as the fighter bobs; a ring that followed the moving head once
+sat a head lower on the owner's phone. A guard keeps its lowest tip above
+the champion's drawn ground (`fx-ground.ts`); at 78% none of the 18 comes
+near it. Earlier places, for the record: 80% at the seal's place, then 88%
+centred on the middle of the head (#1339; sheets in
+[halo-options/](halo-options/)). Before and after:
+[halo-options/seal-78/](halo-options/seal-78/).
+
 ## 1. The theme
 
 **"The Void cracked them. Gold mended them."** The Void Knights are what the
