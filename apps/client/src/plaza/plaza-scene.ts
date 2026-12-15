@@ -126,7 +126,7 @@ import {
   photoDay,
   pictureName,
 } from "./plaza-album";
-import { bakeSprite, bakeView } from "./plaza-sprite";
+import { bakeSprite, bakeView, placeSprite, cardSprite } from "./plaza-sprite";
 import type { BakedSprite } from "./plaza-sprite";
 import {
   drawPlazaRig,
@@ -226,7 +226,6 @@ import {
 import {
   PLAZA_SPRITE_PX,
   plazaGround,
-  PLAZA_SPRITE_TALL,
   PLAZA_SPRITE_TOP,
   cheerWearer,
   drawWornBehind,
@@ -4333,7 +4332,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       (q) => {
         if (best) {
           // The fighter, then who, and what they did.
-          if (bestSpr) q.drawImage(bestSpr, 20, 6, h * 0.99, h * 1.0);
+          if (bestSpr) cardSprite(q, bestSpr, 20, 6, h * 0.99, h * 1.0);
           const room = w - h - 54;
           q.textAlign = "left";
           q.fillStyle = "#ff9bd2";
@@ -4368,7 +4367,7 @@ export function openPlaza(options: PlazaScreenOptions) {
             fitText(q, what, (s) => `700 ${s}px ${canvasBody()}`, 20, 15, room),
           );
         } else if (star && spr) {
-          q.drawImage(spr, 20, 6, h * 0.99, h * 1.0);
+          cardSprite(q, spr, 20, 6, h * 0.99, h * 1.0);
           q.textAlign = "left";
           q.fillStyle = "#ff9bd2";
           const room = w - h - 54,
@@ -5584,7 +5583,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     g.translate(x, y);
     if (rot) g.rotate(rot);
     g.scale((face > 0 ? -1 : 1) * (1 + sq), 1 - sq);
-    g.drawImage(im, -s / 2, -s * PLAZA_SPRITE_TOP, s, s * PLAZA_SPRITE_TALL);
+    placeSprite(g, im, s);
     g.restore();
   }
   function drawBall(g: CanvasRenderingContext2D) {
