@@ -105,7 +105,7 @@ function drawnRun(
 }
 
 describe("drawing your own fighter past a late step", () => {
-  // Recorded 15 Dec 2026 (fighter-draw-smooth.spec.ts, 5 of 40 runs on a
+  // Recorded 15 Dec 2026 (fighter-draw-smooth.spec.ts, 4 of 40 runs on a
   // busy page): steps handed over about 12 ms late, so the drawing ran on
   // past the last one; a snapshot then took back a step the server had
   // folded, the next step went nowhere, and the fighter was drawn 0.2 to
