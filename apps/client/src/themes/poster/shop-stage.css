@@ -115,9 +115,10 @@
   }
 }
 /* The Wardrobe's six slots: with the wider stage a sixth of the right side
-   is under 80 px on phones up to 900 px wide, and "ENTRANCE" was cut to
-   "ENTRA…" (852×393). Three a row there, as the narrowest phones have. */
-@media (max-height: 500px) and (max-width: 900px) {
+   is under 80 px on a phone held sideways, and "ENTRANCE" was cut to
+   "ENTRA…" (852×393, and still at 932×430). Three a row on every phone
+   held sideways, as the narrowest phones have. */
+@media (max-height: 500px) {
   :root[data-ui="poster"] .fit-room .fit-slots {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

@@ -96,6 +96,52 @@ for (const size of SIZES)
       expect(await layoutProblems(page, { inset, phone: size.phone })).toEqual(
         [],
       );
+      // The lit block is a slanted cream block behind the button
+      // (::before): the name keeps 2 px of it past each end, where the
+      // slanted edge crosses the name's top and foot.
+      const lit = await page.locator(rail("wardrobe")).evaluate((b) => {
+        const box = b.getBoundingClientRect();
+        const name = b.querySelector("span")!.getBoundingClientRect();
+        const block = getComputedStyle(b, "::before");
+        const left = box.left + parseFloat(block.left);
+        const right = box.right - parseFloat(block.right);
+        const top = box.top + parseFloat(block.top);
+        const bottom = box.bottom - parseFloat(block.bottom);
+        // skewX about the block's middle: x moves by -tan * (y - middle).
+        const m = new DOMMatrix(block.transform);
+        const lean = m.c;
+        const mid = (top + bottom) / 2;
+        const at = (y: number) => ({
+          l: left + lean * (y - mid),
+          r: right + lean * (y - mid),
+        });
+        const ys = [name.top, name.bottom];
+        return {
+          room: Math.min(
+            ...ys.flatMap((y) => [name.left - at(y).l, at(y).r - name.right]),
+          ),
+          inside: Math.min(
+            ...[top, bottom].flatMap((y) => [
+              at(y).l - box.left,
+              box.right - at(y).r,
+            ]),
+          ),
+        };
+      });
+      expect(lit.room, "cream past the name's ends").toBeGreaterThanOrEqual(2);
+      expect(
+        lit.inside,
+        "the block's corners in the button",
+      ).toBeGreaterThanOrEqual(-0.5);
+      // Every slot's name reads in full (ENTRANCE was cut at 932×430).
+      const cut = await room
+        .locator(".fit-slot :is(small, b)")
+        .evaluateAll((els) =>
+          els
+            .filter((e) => e.scrollWidth > e.clientWidth + 1)
+            .map((e) => e.textContent),
+        );
+      expect(cut, "slot names cut").toEqual([]);
       await snap(page, info, `wardrobe-rail-outfit-${label(size)}`);
 
       // My Pets: the second tab, the same screen, the Wardrobe still lit.
