@@ -68,7 +68,7 @@ async function fixtures(page: Page, loadout: Record<string, string> = {}) {
     });
   await instrument(/\/skins\/collection-fx\.ts(?:\?|$)/, [
     [
-      "if (!drawCollectionAuraBase(g, id, x, y, now, reduced, front, flat, lift)) return false;",
+      "if (!drawCollectionAuraBase(g, id, x, y, now, reduced, front, flat, lift, lavish)) return false;",
       "aura",
     ],
     // Served as plain JavaScript (Vite strips the types).

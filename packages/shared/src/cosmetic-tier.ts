@@ -1,6 +1,7 @@
 import {
   COLLECTION_FRAMES,
   CUP_FRAME,
+  FOUNDER_ITEMS,
   JOURNEY_ITEM_BY_ID,
   itemLevel,
 } from "./journey.js";
@@ -84,6 +85,9 @@ export function cosmeticTier(
   }
   // The Weekend Cup's frame: one winner a weekend, never sold.
   if (id === CUP_FRAME.id) return "legendary";
+  // The Founder pack's frame and aura: the pack's exclusives, Legendary as
+  // its shop rows are (migration 20261215120000); bought, so never Mythical.
+  if (FOUNDER_ITEMS.some((i) => i.id === id)) return "legendary";
   // Collection frames take their set's rarity: Void Knights are Mythical.
   const setFrame = COLLECTION_FRAMES.find((f) => f.id === id);
   if (setFrame) return setFrame.collection === "void" ? "mythic" : "epic";

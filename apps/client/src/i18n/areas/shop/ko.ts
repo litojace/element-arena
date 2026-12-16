@@ -1002,6 +1002,12 @@ const lines: Lines<typeof shop> = {
   "shop.reward.weekend-cup-frame": "주말 컵 프레임",
   "shop.reward.weekend-cup-frame.text":
     "금빛 월계수, 빨간 리본, 맨 위엔 컵. 주말 컵에서 우승해요",
+  "shop.reward.founder-frame": "창립 프레임",
+  "shop.reward.founder-frame.text":
+    "한밤의 인디고와 플래티넘, 하트를 품은 쐐기돌 보석. 이 게임을 함께 만들어 준 증표예요",
+  "shop.reward.founder-aura": "창립 오라",
+  "shop.reward.founder-aura.text":
+    "작은 보석 여덟 개가 왕관처럼 빙글빙글 돌아요. 하트를 품은 쐐기돌 보석과 플래티넘 브릴리언트가 번갈아 반짝여요. 응원해 준 당신은 주인공이에요",
 
   "shop.arcade.crown-chase": "왕관 쟁탈전",
   "shop.arcade.meteor-mayhem": "메테오 대소동",
@@ -1198,8 +1204,6 @@ const lines: Lines<typeof shop> = {
   "shop.founder.blurb": "초창기부터 응원하고 평생 자랑하세요.",
   "shop.founder.inside": "구성품",
   "shop.founder.coins": "코인 {coins}",
-  "shop.founder.frame": "창립 프레임",
-  "shop.founder.aura": "창립 오라",
   "shop.founder.titleLine": "‘{title}’ 칭호",
   "shop.founder.buy": "{price} 구매",
   "shop.founder.restore": "구매 복원",

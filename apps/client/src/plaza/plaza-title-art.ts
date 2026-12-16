@@ -33,7 +33,10 @@ import {
   tierRank,
 } from "../../../../packages/shared/src/cosmetic-tier";
 import {
+  TITLE_LOOK_COLORS,
+  titleLook,
   titleTier,
+  type TitleLook,
   type TitleTier,
 } from "../../../../packages/shared/src/title-tier";
 import { titleName } from "../cosmetic-names";
@@ -66,6 +69,8 @@ const STAR = 14;
 
 export interface PlazaTitleArt {
   tier: TitleTier;
+  /** A look on top of the tier (a supporter's title: title-tier.ts). */
+  look: TitleLook | undefined;
   /** The whole title as it stands still. */
   still: HTMLCanvasElement;
   /** The letters alone in light (the glint) or in their other colours
@@ -138,12 +143,38 @@ function starEdge(
   g.lineCap = "butt";
 }
 
+/** A heart's path, point down, centred on (x, y), `r` its half width. */
+function heart(g: CanvasRenderingContext2D, x: number, y: number, r: number) {
+  g.beginPath();
+  g.moveTo(x, y + r * 0.9);
+  g.bezierCurveTo(
+    x - r * 1.5,
+    y - r * 0.1,
+    x - r * 0.9,
+    y - r * 1.2,
+    x,
+    y - r * 0.45,
+  );
+  g.bezierCurveTo(
+    x + r * 0.9,
+    y - r * 1.2,
+    x + r * 1.5,
+    y - r * 0.1,
+    x,
+    y + r * 0.9,
+  );
+  g.closePath();
+}
+
 function paint(
   title: string,
   color: string,
   tier: TitleTier,
   res: number,
 ): PlazaTitleArt {
+  // A supporter's title: its own colour where the tier paints gold, and a
+  // heart at each end for the stars (the tag's, title-supporter.css).
+  const look = titleLook(title);
   // In the player's language (the tier and the cache key stay the English name).
   const text = titleName(title).toUpperCase();
   const FONT = font();
@@ -212,6 +243,14 @@ function paint(
     gr.addColorStop(1, color);
     return gr;
   };
+  /** A supporter's letters: the title's colour, lit at the top and foot. */
+  const supporter = (g: CanvasRenderingContext2D) => {
+    const gr = g.createLinearGradient(0, MY + 1, 0, MY + H - 2);
+    gr.addColorStop(0, lighten(color, 0.7));
+    gr.addColorStop(0.55, color);
+    gr.addColorStop(1, lighten(color, 0.2));
+    return gr;
+  };
   /** Mythical's colours along the line, as the tag shows them at rest: the
    *  title's own, the tier's pink, a pale light; `shift` is the next stretch
    *  of the same band (light, pink, the title's), for the other painting. */
@@ -228,7 +267,8 @@ function paint(
   // The outlines, widest first: the tier's own, then the dark one every
   // name has.
   if (rank === 2) stroke(g, lighten(color, 0.15), 4.2);
-  if (rank === 3) stroke(g, TIER_COLORS.legendary, 4.2);
+  if (rank === 3)
+    stroke(g, look ? lighten(color, 0.15) : TIER_COLORS.legendary, 4.2);
   if (rank === 4) stroke(g, "#fff6fb", 4.4);
   stroke(g, INK, rank >= 2 ? 2.8 : 2.4);
   fill(
@@ -237,9 +277,11 @@ function paint(
       ? color
       : rank === 4
         ? drift(g, false)
-        : rank === 3
-          ? golden(g)
-          : shaded(g),
+        : look
+          ? supporter(g)
+          : rank === 3
+            ? golden(g)
+            : shaded(g),
   );
   if (rank >= 3) {
     // A star at each end, outlined as the letters are.
@@ -249,9 +291,15 @@ function paint(
     for (const sx of [M + 4.5, M + pw - 4.5]) {
       g.lineWidth = 2;
       g.strokeStyle = INK;
-      starEdge(g, sx, sy, 4.4);
-      star(g, sx, sy, 4.4);
-      g.fillStyle = rank >= 4 ? "#fff3c4" : "#ffe08a";
+      if (look) {
+        heart(g, sx, sy - 0.6, 4.2);
+        g.stroke();
+        g.fillStyle = color;
+      } else {
+        starEdge(g, sx, sy, 4.4);
+        star(g, sx, sy, 4.4);
+        g.fillStyle = rank >= 4 ? "#fff3c4" : "#ffe08a";
+      }
       g.fill();
     }
   }
@@ -272,7 +320,7 @@ function paint(
       a * Math.PI * 2,
     ]);
   }
-  return { tier, still, over, w, h, pw, res, sparks };
+  return { tier, look, still, over, w, h, pw, res, sparks };
 }
 
 /**
@@ -288,7 +336,13 @@ export function plazaTitleArt(
   const res = Math.max(1, Math.min(4, Math.ceil(scale * 2) / 2));
   // A webfont that arrives later repaints (its key changes once it's there).
   const loaded = document.fonts?.check?.(font()) ? 1 : 0;
-  const c = color && /^#[0-9a-fA-F]{6}$/.test(color) ? color : "#ffd65b";
+  const look = titleLook(title);
+  const c =
+    color && /^#[0-9a-fA-F]{6}$/.test(color)
+      ? color
+      : look
+        ? TITLE_LOOK_COLORS[look]
+        : "#ffd65b";
   // Its tier is part of the key: an administrator's tier for a title they
   // made can arrive, or change, after the title was first painted.
   const tier = titleTier(title);
@@ -378,7 +432,8 @@ export function drawPlazaTitle(
     }
   }
   if (rank >= 3) {
-    g.fillStyle = rank >= 4 ? "#ffffff" : "#ffe9a8";
+    // A supporter's sparks are platinum, never the tier's gold.
+    g.fillStyle = rank >= 4 ? "#ffffff" : art.look ? "#eef2fb" : "#ffe9a8";
     for (const [sx, sy, sp] of art.sparks) {
       const a = Math.sin(time * 2.1 + sp);
       if (a <= 0.15) continue;

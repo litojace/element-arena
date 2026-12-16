@@ -1019,6 +1019,12 @@ const lines: Lines<typeof shop> = {
   "shop.reward.weekend-cup-frame": "週末カップ・フレーム",
   "shop.reward.weekend-cup-frame.text":
     "金の月桂樹、赤いリボン、てっぺんにカップ。週末カップで優勝しよう",
+  "shop.reward.founder-frame": "創設フレーム",
+  "shop.reward.founder-frame.text":
+    "真夜中のインディゴとプラチナ、ハートを抱くキーストーン。このゲームはキミと一緒につくったんだ",
+  "shop.reward.founder-aura": "創設オーラ",
+  "shop.reward.founder-aura.text":
+    "8つの小さな宝石が王冠みたいにキミのまわりをまわるよ。ハートを抱くキーストーンとプラチナのブリリアントが交互に。応援ありがとうの証",
 
   "shop.arcade.crown-chase": "クラウンチェイス",
   "shop.arcade.meteor-mayhem": "メテオパニック",
@@ -1219,8 +1225,6 @@ const lines: Lines<typeof shop> = {
   "shop.founder.blurb": "早くから応援して、ずっと自慢しよう。",
   "shop.founder.inside": "中身",
   "shop.founder.coins": "{coins} コイン",
-  "shop.founder.frame": "創設フレーム",
-  "shop.founder.aura": "創設オーラ",
   "shop.founder.titleLine": "称号「{title}」",
   "shop.founder.buy": "{price}で購入",
   "shop.founder.restore": "購入を復元",

@@ -669,6 +669,14 @@ must stay within what we already ship. Details and measurements:
   `tests/visual/match-nothing-loads.spec.ts`: it counts the textures made,
   canvas read-backs, files fetched and audio decoded while a fight runs,
   and all must be none.
+- **A canvas never gets an SVG image in a frame** (owner, 15 Dec: Mythic
+  skins lagged in the Lobby). A 2D canvas renders an SVG image's vectors
+  again on every `drawImage`, and in the browser's GPU process, where the
+  game's frame timer doesn't see it. Paint it once and draw the pixels: the
+  stages' rigs (`animation/rig-raster.ts`), battles (`fighter-prepaint.ts`),
+  the Plaza (`plaza/plaza-sprite.ts`). After changing what a stage draws,
+  run `tests/visual/stage-rig-pixels.spec.ts`
+  ([docs/network-performance.md](docs/network-performance.md), section 28).
 - **Skill effects draw through the effects engine** (`fx-engine.ts`: `fx.g`,
   `fx.floor`, `fx.glow`, `fx.soft`, `fx.burst`, `fx.trail`, or `shot`),
   never with their own scene objects (`tests/unit/effect-rules.test.ts`).

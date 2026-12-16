@@ -29,12 +29,12 @@
  */
 import type Phaser from "phaser";
 import {
+  AURA_LIFT,
   drawCollectionAura,
   drawCollectionAuraBase,
 } from "../skins/collection-fx";
 import { drawColorsFx, isColors } from "../skins/colors-fx";
 import { canvasGraphics } from "../skins/fx-canvas";
-import { headMiddle } from "../skins/head-fit";
 import { plazaHaloMask } from "./halo-mask";
 import {
   FX_GRAVITY,
@@ -200,6 +200,9 @@ function aura(g: Ctx, b: Wearer, o: WornOptions, front: boolean) {
     o.reduced,
     front ? G : NONE,
     PLAZA_AURA_FLAT,
+    AURA_LIFT,
+    // Extra layers (the Founder aura's) off on Low, with the flourish.
+    !o.low,
   );
   g.restore();
 }
@@ -380,12 +383,12 @@ function artPoint(b: Wearer, ax: number, ay: number) {
     y: feet - PLAZA_SPRITE_PX * PLAZA_SPRITE_TOP + ay * ky,
   };
 }
-/** The middle of the wearer's head at rest (head-fit.ts headMiddle): the
- *  step's bob taken back out, which artPoint adds. */
-function headMidY(b: Wearer) {
-  const id = knownCharacter(b.character);
-  return id && artPoint(b, 100, headMiddle(id)).y + (b.bob ?? 0);
-}
+/** The head top in art units, where skin effects take the head's place. */
+const HEAD_TOP_ART = 55;
+/** The wearer's head top at rest: the step's bob taken back out, which
+ *  artPoint adds. */
+const headRestY = (b: Wearer) =>
+  artPoint(b, 100, HEAD_TOP_ART).y + (b.bob ?? 0);
 /** Runs a skin's effects, entrance and victory for this frame: draws the
  *  back layer, keeps the front layer's calls for skinFxFront. */
 function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
@@ -407,7 +410,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
   s.at = o.now;
   const sc = PLAZA_COLORS_SCALE;
   const origin = artPoint(b, RIG_ART.x, RIG_ART.y),
-    head = artPoint(b, 100, 55),
+    head = artPoint(b, 100, HEAD_TOP_ART),
     x = origin.x,
     y = origin.y,
     // The champion's ground (ground.ts), where its shadow and aura lie (its
@@ -446,7 +449,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         y,
         headX: head.x,
         headY: head.y,
-        headMidY: headMidY(b),
+        headRestY: headRestY(b),
         sc,
         now: o.now,
         dt,

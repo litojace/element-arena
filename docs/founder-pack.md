@@ -9,7 +9,7 @@ are done and `FOUNDER_PACK_ENABLED=on` is set on Render.
 | Price        | $9.99 USD. The game shows the store's own localized price string.      |
 | Type         | Non-consumable, once per account                                       |
 | Product id   | `com.litojace.elementarena.founder` (the same in both stores)          |
-| Contents     | 5,000 coins, the Founder frame, the Founder aura, the "Founder" title  |
+| Contents     | 6,000 coins, the Founder frame, the Founder aura, the "Founder" title  |
 | Where to buy | The iPhone app and the Android app. The website and the PWA sell none. |
 
 The numbers and ids live in one place, `packages/shared/src/founder-pack.ts`
@@ -47,8 +47,9 @@ once that PR registers their art in `REWARD_ITEMS`.
    already owns the pack is recorded but grants nothing.
 5. **Refunds**: Apple's Server Notifications (`REFUND`, `REVOKE`) and
    Google Play's voided purchases list (read every hour) take the frame, aura
-   and title back, and the 5,000 coins as far as the balance allows; the rest
-   is kept as `clawback_due` on the purchase. Wallets never go below 0.
+   and title back, and the coins that purchase was granted (6,000 since
+   15 Dec; `arena_iap_purchases.coins`) as far as the balance allows; the
+   rest is kept as `clawback_due` on the purchase. Wallets never go below 0.
 6. **Coins from the pack are not "coins earned"**: ledger reason
    `iap-founder` (refunds `iap-founder-refund`). No daily cap or reward
    statistic counts them (each sums its own reason); economy reviews leave
@@ -60,7 +61,8 @@ once that PR registers their art in `REWARD_ITEMS`.
 
 Code: `apps/server/src/iap/` (routes, Apple and Google checks, the voided
 list), `apps/client/src/iap/` (the store plugin, the purchase flow, the
-card), `supabase/migrations/20261215120000_founder_pack.sql`. Tests:
+card), `supabase/migrations/20261215120000_founder_pack.sql` and
+`20261215160000_founder_pack_6000_coins.sql` (the grant at 6,000). Tests:
 `tests/integration/founder-pack.test.ts` (the database),
 `tests/integration/founder-routes.test.ts` (the routes),
 `tests/unit/founder-pack.test.ts`, `tests/visual/founder-pack.spec.ts`.
@@ -201,14 +203,14 @@ before it is entered.
 
 - **Display Name** (Apple: 2–30 characters): `Founder Pack`
 - **Description** (Apple: up to 45 characters):
-  `5,000 coins, a Founder frame, aura and title`
+  `6,000 coins, a Founder frame, aura and title`
 - **Google title**: `Founder Pack`
-- **Google description**: `Back TussleTails early: 5,000 coins plus the
+- **Google description**: `Back TussleTails early: 6,000 coins plus the
 Founder frame, the Founder aura and the Founder title. One per account.`
 
 ## Testing checklist (sandbox, before turning it on)
 
-- [ ] Sandbox purchase on an iPhone build: coins +5,000, frame, aura and
+- [ ] Sandbox purchase on an iPhone build: coins +6,000, frame, aura and
       title owned, ledger `iap-founder`, the transaction finished.
 - [ ] Send the same receipt again: `duplicate: true`, nothing added.
 - [ ] Kill the app right after Apple's sheet: at the next sign-in the pack

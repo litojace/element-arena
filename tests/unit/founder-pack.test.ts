@@ -26,12 +26,26 @@ const founderSql = () => {
     throw new Error("No *_founder_pack.sql migration in supabase/migrations");
   return readFileSync(join(migrations, file), "utf8");
 };
+/** The newest migration that (re)defines the grant: the one in production. */
+const latestGrantSql = () => {
+  const file = readdirSync(migrations)
+    .filter((f) => f.endsWith(".sql"))
+    .sort()
+    .reverse()
+    .find((f) =>
+      readFileSync(join(migrations, f), "utf8").includes(
+        "function public.arena_iap_founder_grant(",
+      ),
+    );
+  if (!file) throw new Error("No migration defines arena_iap_founder_grant");
+  return readFileSync(join(migrations, file), "utf8");
+};
 
-it("is one store product: 5,000 coins, a frame, an aura and a title", () => {
+it("is one store product: 6,000 coins, a frame, an aura and a title", () => {
   // Apple and Google both allow letters, digits, dots and underscores; Apple
   // up to 100 characters. The id can never be changed or reused once made.
   expect(FOUNDER_PACK.productId).toMatch(/^[a-z0-9._]{1,100}$/);
-  expect(FOUNDER_PACK.coins).toBe(5000);
+  expect(FOUNDER_PACK.coins).toBe(6000); // owner, 15 Dec (was 5,000)
   expect(FOUNDER_ITEM_IDS).toEqual(["founder-frame", "founder-aura"]);
   expect(FOUNDER_PACK.title).toBe("Founder");
 });
@@ -49,9 +63,14 @@ it("matches the migration: its pieces are not for sale and its numbers are the s
   expect(sql).toMatch(/0, false\)/); // price 0, active false: arena_buy_item refuses them
   expect(sql).toContain(`'${FOUNDER_PACK.title}'`);
   expect(sql).toContain(`'${FOUNDER_PACK.productId}'`);
-  expect(sql).toContain(String(FOUNDER_PACK.coins));
   expect(sql).toContain(`'${IAP_LEDGER.grant}'`);
   expect(sql).toContain(`'${IAP_LEDGER.refund}'`);
+});
+
+it("grants the shared number of coins in the newest grant migration", () => {
+  // A change of FOUNDER_PACK.coins needs a new migration that replaces
+  // arena_iap_founder_grant; a migration that already ran is never edited.
+  expect(latestGrantSql()).toContain(`coins integer = ${FOUNDER_PACK.coins};`);
 });
 
 it("keeps purchases out of the coins-earned reasons", () => {
