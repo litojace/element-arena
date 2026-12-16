@@ -552,22 +552,17 @@ for (const size of [
           w.__snap.phase = "playing";
           w.__push();
         });
-        // The whole court (a court-wide mechanic) refits to the new size.
+        // The steady zoom refits to the new size (a court-wide mechanic
+        // marked or not), the raider still on screen.
         await courtWarning(page, true);
+        const zooms: number[] = [];
         for (const height of [280, 390]) {
           await page.setViewportSize({ width: size.width, height });
           await expect.poll(() => floorHudGap(page)).toBeGreaterThanOrEqual(5);
-          await expect
-            .poll(() =>
-              page.evaluate(() => {
-                const c = (window as any).__raidLayoutGame.scene.getScene(
-                  "arena",
-                ).cameras.main;
-                return c.worldView.width >= 1599 && c.worldView.height >= 899;
-              }),
-            )
-            .toBe(true);
+          await expect.poll(() => heroOnScreen(page)).toBe(true);
+          zooms.push((await cameraSignature(page))[0]);
         }
+        expect(zooms[0]).not.toBe(zooms[1]);
       }
       expect(errors).toEqual([]);
     } finally {
