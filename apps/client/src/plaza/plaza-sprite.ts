@@ -17,11 +17,94 @@
  * for every person on screen, sixty times a second.
  */
 
-import type { Flat } from "../creature-design";
+import { CREATURE_VIEWBOX, type Flat } from "../creature-design";
+import { fighterFrame, frameViewBox } from "../animation/fighter-frame";
+import { PLAZA_SPRITE_TOP } from "./plaza-cosmetics";
 
-/** The fighter viewBox (CREATURE_VIEWBOX, 200×202), one pixel per unit. */
-export const SPRITE_W = 200;
-export const SPRITE_H = 202;
+/** The frame the art's pictures are drawn in (cards and the feed show it). */
+const CARD = CREATURE_VIEWBOX.split(" ").map(Number);
+/**
+ * The frame a sprite is painted in: every look's measured reach in every
+ * view (animation/fighter-frame.ts), so no crest or crown is cut (owner,
+ * 15 Dec: no frame limits), one pixel per unit. The card frame (CARD) lies
+ * inside it; the sprite is drawn so the art keeps its scale and its feet.
+ */
+const FRAME = fighterFrame(["down", "left", "right", "up"]);
+export const SPRITE_W = FRAME[2];
+export const SPRITE_H = FRAME[3];
+/** An art picture's URL (its SVG in CARD) redrawn in the sprite's FRAME. */
+export function inSpriteFrame(url: string) {
+  const comma = url.indexOf(",");
+  const head = url.slice(0, comma + 1),
+    body = url.slice(comma + 1);
+  const svg = head.includes(";base64,") ? atob(body) : decodeURIComponent(body);
+  const card = `viewBox="${CREATURE_VIEWBOX}"`;
+  const framed = svg.includes(card)
+    ? svg.replace(card, `viewBox="${frameViewBox(FRAME)}"`)
+    : cardInFrame(url, svg);
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(framed);
+}
+let warnedFrame = false;
+/**
+ * A picture not drawn in the card frame (no art does today) keeps its own
+ * frame, placed where the card sits in the sprite: never stretched.
+ */
+function cardInFrame(url: string, svg: string) {
+  if (!warnedFrame) {
+    warnedFrame = true;
+    const tag = svg.slice(0, svg.indexOf(">") + 1).slice(0, 160);
+    console.warn(
+      `plaza-sprite: a fighter picture isn't in the card frame (${CREATURE_VIEWBOX}), so its reach past the card stays cut: ${tag}`,
+    );
+  }
+  const [x, y, w, h] = CARD;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${frameViewBox(FRAME)}"><image href="${url.replace(/"/g, "&quot;")}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/></svg>`;
+}
+/**
+ * Where a sprite `s` px wide (the art's usual width) is drawn from the feet:
+ * the card frame's place as before (its top PLAZA_SPRITE_TOP·s above
+ * them), grown to the sprite's frame round it.
+ */
+export function spriteRect(s: number) {
+  const k = s / CARD[2];
+  return {
+    x: -s / 2 + (FRAME[0] - CARD[0]) * k,
+    y: -s * PLAZA_SPRITE_TOP + (FRAME[1] - CARD[1]) * k,
+    w: FRAME[2] * k,
+    h: FRAME[3] * k,
+  };
+}
+/** Draw a sprite `s` px wide with its feet at the origin (spriteRect). */
+export function placeSprite(
+  g: CanvasRenderingContext2D,
+  sprite: CanvasImageSource,
+  s: number,
+) {
+  const r = spriteRect(s);
+  g.drawImage(sprite, r.x, r.y, r.w, r.h);
+}
+/** Draw only a sprite's card frame into a box (the leaderboard's picture). */
+export function cardSprite(
+  g: CanvasRenderingContext2D,
+  sprite: CanvasImageSource & { width: number },
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+) {
+  const k = sprite.width / FRAME[2];
+  g.drawImage(
+    sprite,
+    (CARD[0] - FRAME[0]) * k,
+    (CARD[1] - FRAME[1]) * k,
+    CARD[2] * k,
+    CARD[3] * k,
+    x,
+    y,
+    w,
+    h,
+  );
+}
 /**
  * Pixels per viewBox unit the sprite is painted at. The Plaza shows a
  * fighter 84 units tall, times its zoom and the screen's pixel ratio: on a
@@ -136,14 +219,16 @@ export async function bakeSprite(
       full.addEventListener("load", resolve, { once: true });
       full.addEventListener("error", reject, { once: true });
     });
-  if (flatOnly) return handOver(paint(await load(flatUrl)));
+  if (flatOnly) return handOver(paint(await load(inSpriteFrame(flatUrl))));
+  // Painted in the sprite's frame, wider than the card's `full` shows.
+  const framed = await load(inSpriteFrame(full.src));
   // No masks left to fail (a fighter with no skin pattern): one paint,
   // nothing to compare.
-  if (full.getAttribute("src") === flatUrl) return handOver(paint(full));
-  const fullSprite = paint(full);
+  if (full.getAttribute("src") === flatUrl) return handOver(paint(framed));
+  const fullSprite = paint(framed);
   let flat: HTMLImageElement;
   try {
-    flat = await load(flatUrl);
+    flat = await load(inSpriteFrame(flatUrl));
   } catch {
     return handOver(fullSprite);
   }
@@ -171,5 +256,5 @@ export async function bakeView(
   /** The view's image URL, at a level of Flat. */
   art: (flat: Flat) => string,
 ): Promise<BakedSprite> {
-  return handOver(paint(await load(art(flatOnly))));
+  return handOver(paint(await load(inSpriteFrame(art(flatOnly)))));
 }
