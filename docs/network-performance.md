@@ -2071,34 +2071,38 @@ recorders, which the Plaza's mask erases where a pet behind its person
 stands (`plaza/halo-mask.ts`). A ring on the ground stays on the effect's
 own two layers.
 
-**Measured** (the ring branch at 4bd9e60: main bffb76a + #1339 + #1340 +
-section 28 + the pictures; "before" is the same tree with parts as SVG
-images and every ring live; 844×390 at 1×, the Lobby's den hidden;
-variants interleaved in one page; headless Chromium, not a phone):
+**Measured** (main at 97ceb6c, every ring drawn live, against the same with
+this change; one Voltkit at Stage III, in the Lobby with a Mythical pet
+beside it; 844×390 at 1×, the Lobby's den hidden; two checkouts, so two
+pages, measured in turn three times, the middle value of each; headless
+Chromium, not a phone):
 
-| A frame's raster work               | Before      | Parts painted once (section 28) | And the rings as pictures | Nothing of the fighter drawn |
-| ----------------------------------- | ----------- | ------------------------------- | ------------------------- | ---------------------------- |
-| Lobby, Goldmend III, GPU path\*     | 497         | 249                             | **122**                   | 36                           |
-| Lobby, Void Knight III, GPU path\*  | 380         | 165                             | **124**                   | 37                           |
-| Lobby, Goldmend III, software       | 15.8 ms     | 10.4 ms                         | 9.6 ms                    | 5.7 ms                       |
-| Lobby, Void Knight III, software    | 13.8 ms     | 9.4 ms                          | 9.3 ms                    | 5.6 ms                       |
-| Plaza, one Goldmend III, GPU path\* | 575 and 590 | (the Plaza has no SVG parts)    | **439 and 448**           | 426 and 420                  |
-| Plaza, one Goldmend III, software   | 14.8 ms     |                                 | 15.2 ms                   | 13.4 ms                      |
+| A frame's raster work                  | Rings live (main) | Still rings as pictures |
+| -------------------------------------- | ----------------- | ----------------------- |
+| Lobby, Goldmend III, GPU path\*        | 207               | **84**                  |
+| Lobby, Void Knight III, GPU path\*     | 110               | **89**                  |
+| Plaza, one Goldmend III, GPU path\*    | 551               | **416**                 |
+| Plaza, one Void Knight III, GPU path\* | 444               | 452                     |
+| Lobby, Goldmend III, software          | 7.3 ms            | 6.9 ms                  |
+| Lobby, Void Knight III, software       | 6.4 ms            | 6.5 ms                  |
+| Plaza, one Goldmend III, software      | 17.4 ms           | 16.2 ms                 |
+| Plaza, one Void Knight III, software   | 14.8 ms           | 14.6 ms                 |
 
-\*The GPU process's CPU a frame on a software Vulkan device: ratios only
-(the Plaza on that path measured twice). In software raster the pictures
-change little (under a millisecond either way, in the Lobby and the Plaza
-at 1×); the gain is on the GPU path. Every Lobby column here includes the
-pet's cut-out (`pets/lobby-pet-cutout.ts`), about 2.4 ms of a software
-frame and 33 on the GPU path with a pet beside the fighter.
+\*The GPU process's CPU a frame on a software Vulkan device: ratios only.
+The gain is on that path, and it is the Goldmend halo's: its seven bands
+and light are most of what a picture replaces. A Void Knight has only the
+two thin rings on the ground to paint: a fifth less in the Lobby, and in
+the Plaza no gain this measure can see (its three runs: 444 to 455 live,
+413 to 479 with pictures). In software raster the pictures change less
+than the runs spread.
 
 **The picture.** Painted by the code that draws the ring live, on the same
 kind of surface, at the size on screen. Compared pixel by pixel in four
 views at four turns (`tests/visual/ring-bake.spec.ts`): no pixel differs
-by more than 96 of 255; on the stage's renderer at most 1,104 of 239,200
-differ by more than 24 (the largest 68), all edge smoothing where a
+by more than 96 of 255; on the stage's renderer at most 809 of 239,200
+differ by more than 24 (the largest 60), all edge smoothing where a
 picture lies between pixels; in the Plaza and for the Void Knight's circle
-the largest difference is 10. A sheet of both lines, live, painted and
+the largest difference is 2. A sheet of both lines, live, painted and
 their difference: `docs/perf/ring-pictures/`.
 
 Tests: `tests/visual/ring-bake.spec.ts` (the comparison, that the pictures
