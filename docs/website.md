@@ -444,6 +444,43 @@ main (d5cfe8f), not against the last round:
   the strip's link lands on it. It replaced the second Void Knight piece
   (Abyssal Reaver, still in Tidefin's panel).
 - **The Spire** takes a crew of up to 4 (`PARTY_SIZE`), not "your bestie".
+- **Every picture of the game was taken again on main.** The art had
+  changed since the last takes (7 Dec; the Goldmend loops 14 Dec): the eyes
+  (#1312, #1316, #1317, #1328), hats on the head's outline (#1320), the
+  Goldmend halo (#1339, #1353), the Mythical pets (#1284 to #1297) and the
+  painted dens (#1074, #1081).
+  - All skin loops (`skins.spec.ts`, 2.0 h on four workers;
+    `make-skin-clips.py`): 24.1 MB, the largest 428 KB.
+  - The modes, raid fights, Plaza places, pets and dens (`scenes.spec.ts`,
+    `plaza.spec.ts`, `extras.spec.ts`; `make-scenes.py`), with the frames
+    picked before, except:
+    - Cragmuff and Inkpurr are cut wider, so no player's name is cut at
+      the edge;
+    - the Storm Twins take frame 64, raised over the static field;
+    - the pets' crops moved up for their taller Mythical parts.
+  - The Mobile phone's duel, raid, Plaza and 2v2.
+- **A recording gap, closed.** Goldmend replaced Hồn Việt as each
+  champion's featured skin on 14 Dec, so the recorder stopped recording
+  the Hồn Việt skins. The Heritage tab still played Halcyra's, which kept
+  its 7 Dec look.
+  - The loops' list moved to `scripts/site-clips/skin-clips.ts`, a module
+    without Playwright. It now names every heritage figure, each loop
+    recorded once.
+  - `site.test.ts` fails on a loop the page plays that the recorder
+    doesn't list, and on a loop or poster the page doesn't play. The 17
+    unused Hồn Việt loops (about 4 MB) went.
+- **Zoom-checked** (CLAUDE.md rule 11): every poster on a sheet, then 3–4×
+  crops (nearest-neighbour) of:
+  - the posters' edges;
+  - Goldmend's crests and ear tips, Mystowl's stars, Sunbara's eclipse,
+    Astrabun's ears and the Hồn Việt headdress;
+  - the pets' tops and feet;
+  - every name and bar at the raid pictures' edges.
+
+  What still meets a poster's edge is a skin's own effect, from the sky
+  or across it: Goldmend's lightning (Voltkit, Coilemur), the hanabi, the
+  papel-picado garland, Borealis. The Volt Boba picture's corner cuts the
+  Runway screen's scrolling words behind it, as before.
 - **Unchanged and still true:**
   - the link preview (`og.jpg`);
   - the iPhone beta on TestFlight with 100 places (`IPHONE_BETA`; whether
