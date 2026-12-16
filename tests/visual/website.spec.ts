@@ -914,6 +914,48 @@ test.describe("website", () => {
       );
       expect(small).toEqual([]);
     });
+  // A pick's name stays inside its pick (CLAUDE.md rule 5: nothing cut or
+  // overlapping). From 640 to 899 px wide the Pets tab's three picks stood
+  // in the side column beside the picture, 49 px each, and "Sproutling"
+  // (77 px) ran into "Quillpup" (16 Dec). The raid picker's names are read
+  // out only under 760 px (visually hidden), so they don't count there.
+  for (const [w, h] of [
+    [390, 844],
+    [667, 375],
+    [760, 400],
+    [844, 390],
+    [852, 393],
+    [1440, 900],
+  ])
+    test(`every pick's name fits its pick, ${w}x${h}`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      const cut = await page.evaluate(() => {
+        for (const panel of document.querySelectorAll<HTMLElement>(
+          "[role=tabpanel]",
+        ))
+          panel.hidden = false;
+        return [
+          ...document.querySelectorAll<HTMLElement>(
+            ".plaza-pick span, .shop-pick span, .pick .n",
+          ),
+        ]
+          .filter((s) => getComputedStyle(s).clipPath === "none")
+          .flatMap((s) => {
+            const pick = s.closest("button")!.getBoundingClientRect();
+            const range = document.createRange();
+            range.selectNodeContents(s);
+            const text = range.getBoundingClientRect();
+            return pick.width &&
+              (text.left < pick.left - 1 || text.right > pick.right + 1)
+              ? [
+                  `${s.textContent?.trim()}: ${Math.round(text.width)} px in ${Math.round(pick.width)}`,
+                ]
+              : [];
+          });
+      });
+      expect(cut).toEqual([]);
+    });
   // Support and Privacy (the game's pages, copied by legal-pages.mjs) in
   // Poster, as the rest of the site (owner, 28 Nov): every word at AA, no
   // sideways scroll, every control a finger wide, with a question open.
