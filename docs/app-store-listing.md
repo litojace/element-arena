@@ -297,7 +297,7 @@ something; and type its email and password only in App Store Connect.
 Never put them in this repo. It must **not own the Founder Pack** yet, so
 the reviewer sees Buy.
 
-### Notes for the reviewer (2040 / 4,000)
+### Notes for the reviewer (2,040 / 4,000)
 
 **DRAFT, OWNER: approve before pasting.** The Founder Pack paragraph
 (16 Dec 2026) is store text; it goes into App Store Connect only with
