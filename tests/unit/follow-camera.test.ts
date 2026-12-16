@@ -458,55 +458,42 @@ describe("on a court with a phone's controls", () => {
   });
 });
 
-it("puts a lifted focus below the screen's middle, inside the court (a round's end)", () => {
-  const camera = new FollowCamera();
+it("stands a focus at its first spot the court lets the view reach (a round's break)", () => {
   const focus = { x: 800, y: 450, vx: 0, vy: 0 };
-  const mid = camera.update(1688, 780, true, focus, "k", 16, true);
-  const lifted = new FollowCamera().update(
+  const view = new FollowCamera().update(
     1688,
     780,
     true,
-    { ...focus, lift: 0.27 },
+    { ...focus, spots: [0.8, 0.3] },
     "k",
     16,
     true,
   );
-  const screenY = (v: typeof mid) => (450 - v.y) * v.zoomY + 780 / 2;
-  expect(screenY(mid)).toBeCloseTo(390, 0);
-  expect(screenY(lifted) / 780).toBeCloseTo(0.77, 2);
-  expect(lifted.zoomY).toBe(mid.zoomY);
+  const screenY = (v: typeof view) => (450 - v.y) * v.zoomY + 780 / 2;
+  expect(screenY(view) / 780).toBeCloseTo(0.8, 2);
 });
 
-it("a lifted focus at the court's top may look up past the painted world", () => {
-  const focus = { x: 800, y: 20, vx: 0, vy: 0 };
-  const args = [1688, 780, true] as const;
-  const plain = new FollowCamera().update(
-    ...args,
-    focus,
-    "k",
-    16,
-    true,
-    96,
-    1.2,
-    0,
-    60,
-    192,
-  );
-  const lifted = new FollowCamera().update(
-    ...args,
-    { ...focus, lift: 0.35 },
-    "k",
-    16,
-    true,
-    96,
-    1.2,
-    0,
-    60,
-    192,
-  );
-  const screenY = (v: typeof plain) => (20 - v.y) * v.zoomY + 780 / 2;
-  // Played: no further up than the painted world (the fighter high on screen).
-  expect(screenY(plain) / 780).toBeLessThan(0.5);
-  // After play: where the lift puts it.
-  expect(screenY(lifted) / 780).toBeCloseTo(0.85, 2);
+it("never looks past the painted world for a spot: near the top it takes the next", () => {
+  const top = (y: number) =>
+    new FollowCamera().update(
+      1688,
+      780,
+      true,
+      { x: 800, y, vx: 0, vy: 0, spots: [0.85, 0.3] },
+      "k",
+      16,
+      true,
+      96,
+      1.2,
+      0,
+      60,
+      192,
+    );
+  const screen = (y: number, v: ReturnType<typeof top>) =>
+    ((y - v.y) * v.zoomY + 390) / 780;
+  // 0.85 would look above the stands: it takes 0.3.
+  expect(screen(200, top(200))).toBeCloseTo(0.3, 2);
+  // At the wall neither fits: the view stops at the world's edge.
+  const wall = top(20);
+  expect(wall.y - 780 / wall.zoomY / 2).toBeCloseTo(-96 - 60 / wall.zoomY, 3);
 });

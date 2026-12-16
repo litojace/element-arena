@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  AFTER_PLAY_LIFT,
-  afterPlayLift,
   BREAK_GAP,
+  breakSpots,
   CameraSubject,
-  FEET_ROOM,
 } from "../../apps/client/src/battle/camera-subject";
 
 describe("who the PvP camera frames", () => {
@@ -53,18 +51,30 @@ describe("who the PvP camera frames", () => {
   });
 });
 
-describe("your fighter under the break's words", () => {
-  it("stands so the plate's top is just under the words", () => {
-    // 390 px tall: the words end at 240, the plate's top is 70 px above the feet.
-    const lift = afterPlayLift(240, 70, 390);
-    const feet = (0.5 + lift) * 390;
-    expect(feet - 70).toBeCloseTo(240 + BREAK_GAP, 6);
+describe("where your fighter stands in a round's break", () => {
+  // A 390 px arena: the words from 150 to 240, the score down to 40.
+  const base = {
+    words: { top: 150, bottom: 240 },
+    hudBottom: 40,
+    plateAbove: 70,
+    bodyAbove: 40,
+    feetBelow: 10,
+    height: 390,
+  };
+  it("prefers under the words with the plate, then above the banner", () => {
+    const [under, over] = breakSpots(base);
+    expect(under * 390 - 70).toBeCloseTo(240 + BREAK_GAP, 6);
+    expect(over * 390 + 10).toBeCloseTo(150 - BREAK_GAP, 6);
   });
-  it("keeps the feet on screen when the words reach low (rites)", () => {
-    expect(afterPlayLift(370, 70, 390)).toBeCloseTo(0.5 - FEET_ROOM, 6);
+  it("offers the fighter alone (plate faded) when the plate fits nowhere", () => {
+    const spots = breakSpots({ ...base, plateAbove: 140, hudBottom: 80 });
+    // Under with the plate: 240 + 10 + 140 + 10 > 390; over: 130 - 140 < 90.
+    expect(spots.map((s) => Math.round(s * 390))).toEqual([290, 130]);
   });
-  it("falls back to a fixed lift when nothing was measured", () => {
-    expect(afterPlayLift(undefined, 70, 390)).toBe(AFTER_PLAY_LIFT);
-    expect(afterPlayLift(240, undefined, 390)).toBe(AFTER_PLAY_LIFT);
+  it("keeps the words clear last of all, even under the score", () => {
+    // Nothing fits under the words or between them and the score: above
+    // the words all the same (feet at 70 - 10 - 10).
+    const spots = breakSpots({ ...base, words: { top: 70, bottom: 370 } });
+    expect(spots.map((s) => Math.round(s * 390))).toEqual([50]);
   });
 });

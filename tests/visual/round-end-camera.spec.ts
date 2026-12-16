@@ -11,10 +11,11 @@ import { ISLAND, setInsets } from "./ui-measure";
 
 /*
  * A PvP round's end (owner, 16 Dec 2026): the camera stays on your fighter,
- * in every mode, and your fighter and their name plate sit clear of the
- * break's words (the round line, "… TAKES THE ROUND", "Next round in…"),
- * near the court's top edge, at its top wall and mid-court
- * (battle/camera-subject.ts, battle/break-banner.ts).
+ * in every mode (Arcade included), your fighter clear of the break's words
+ * (the round line, "… TAKES THE ROUND", "Next round in…") and their name
+ * plate too unless it has faded for the break, near the court's top edge,
+ * at its top wall and mid-court, and the view never past the court's
+ * painted world (battle/camera-subject.ts, battle/break-banner.ts).
  */
 const SIZES = [
   { name: "667x375", width: 667, height: 375, phone: true },
@@ -61,11 +62,14 @@ function overlaps(page: Page) {
     });
     // The fighter's body, from about its head to under its feet.
     const a = toCss(me.x - 32, me.y - 64),
-      b = toCss(me.x + 32, me.y + 14);
+      b = toCss(me.x + 32, me.y + 24);
     const body = { left: a.x, top: a.y, right: b.x, bottom: b.y };
-    const plate = document
-      .querySelector('.battle-nameplate[data-fighter="me"]')!
-      .getBoundingClientRect();
+    const plateEl = document.querySelector<HTMLElement>(
+      '.battle-nameplate[data-fighter="me"]',
+    )!;
+    const plate = plateEl.getBoundingClientRect();
+    // A plate faded for the break may sit on the words.
+    const plateShown = Number(getComputedStyle(plateEl).opacity) > 0;
     const hit = (
       p: { left: number; top: number; right: number; bottom: number },
       q: DOMRect,
@@ -76,10 +80,13 @@ function overlaps(page: Page) {
       q.top < p.bottom;
     const out: string[] = [];
     for (const r of words) {
-      if (hit(plate, r)) out.push("name plate");
+      if (plateShown && hit(plate, r)) out.push("name plate");
       if (hit(body, r)) out.push("fighter");
     }
     if (body.bottom > game.bottom) out.push("feet off screen");
+    // Never past the court's painted world (its stands and what lies
+    // beyond them: arena-courts.ts STANDS + COURT_BEYOND).
+    if (v.y < -(96 + 192) - 0.5) out.push("view past the painted world");
     if (body.left < game.left || body.right > game.right)
       out.push("fighter off the side");
     return [...new Set(out)].join(", ");
@@ -87,7 +94,7 @@ function overlaps(page: Page) {
 }
 
 for (const size of SIZES)
-  for (const mode of ["duel", "teams"] as const)
+  for (const mode of ["duel", "teams", "arcade"] as const)
     test(`a ${mode} round's end keeps your fighter clear of its words at ${size.name}`, async ({
       browser,
     }, info) => {
@@ -104,7 +111,7 @@ for (const size of SIZES)
         await page.evaluate(
           (mode) =>
             (window as any).__room("pvp", {
-              mode,
+              mode: mode === "arcade" ? "duel" : mode,
               phase: "playing",
               arena: "classic",
             }),
@@ -116,18 +123,28 @@ for (const size of SIZES)
         if (size.island) await setInsets(page, ISLAND);
         for (const spot of SPOTS) {
           // In play, there…
-          await page.evaluate((at) => {
-            const w = window as any,
-              s = w.__snap;
-            s.phase = "playing";
-            s.remaining = 60;
-            for (const p of s.players) p.hp = 100;
-            Object.assign(
-              s.players.find((p: any) => p.id === "me"),
-              { x: at[0], y: at[1], vx: 0, vy: 0 },
-            );
-            w.__push();
-          }, spot.at);
+          await page.evaluate(
+            ([at, arcade]) => {
+              const w = window as any,
+                s = w.__snap;
+              s.phase = "playing";
+              s.remaining = 60;
+              // Arcade (owner, 16 Dec 2026): it follows your fighter too.
+              if (arcade)
+                s.arcade = {
+                  id: "meteor-mayhem",
+                  week: "2026-12-14",
+                  meteors: [],
+                };
+              for (const p of s.players) p.hp = 100;
+              Object.assign(
+                s.players.find((p: any) => p.id === "me"),
+                { x: at[0], y: at[1], vx: 0, vy: 0 },
+              );
+              w.__push();
+            },
+            [spot.at, mode === "arcade"] as const,
+          );
           await beats(page, 8);
           // …and your side takes the round.
           await page.evaluate(() => {

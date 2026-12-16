@@ -141,8 +141,13 @@ import { newestStep } from "../predict-fighter";
 import { prismatailAim } from "../prismatail-controls";
 import type { IllustratedRaidFloor } from "../raid-arena-art";
 import { RaidCamera, raidDreaming, underControls } from "../raid-camera";
-import { breakBannerBottom } from "./break-banner";
-import { afterPlayLift, CameraSubject } from "./camera-subject";
+import { breakWords, touchesWords, type WordsBox } from "./break-banner";
+import {
+  BODY_ABOVE,
+  breakSpots,
+  CameraSubject,
+  FEET_BELOW,
+} from "./camera-subject";
 import type { PillarRig } from "../raid-grumble-pillars-rig";
 import type { LayerAt } from "../raid-layers";
 import { raidTargets } from "../raid-targets";
@@ -314,6 +319,8 @@ interface PlateBox {
   bottom: number;
   w: number;
   h: number;
+  /** How far above the fighter's feet the plate's bottom sits (CSS px), before any floor pushes it down. */
+  above: number;
 }
 
 /**
@@ -1301,6 +1308,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   private selfDraw = new PredictedDraw(1000 / RULES.tick);
   private raidCamera = new RaidCamera();
   private cameraSubject = new CameraSubject();
+  /** The break's words while a break shows (break-banner.ts). */
+  private breakWords: WordsBox | undefined;
   private allyBearings = new AllyBearings(
     () => document.getElementById("game")?.parentElement ?? null,
   );
@@ -2543,24 +2552,23 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     }
   }
   /**
-   * Once play stops: how far below the screen's middle the framed fighter
-   * stands, so their name plate sits under the break's words
-   * (camera-subject.ts, afterPlayLift). The plate is where the last frame
-   * put it (this.plates, CSS px), never measured here.
+   * Once play stops: where the framed fighter's feet may stand, clear of
+   * the break's words (camera-subject.ts, breakSpots). The plate is where
+   * the last frame drew it (this.plates), never measured here.
    */
-  private breakLift(id: string, y: number, now: number) {
+  private breakSpotsFor(id: string) {
+    if (!this.breakWords) return undefined;
     const css = this.scale.zoom,
-      last = this.aimView,
+      zoom = (this.aimView?.zoomY ?? 1) * css,
       plate = this.plates.get(id);
-    const feet =
-      last && ((y - last.y) * last.zoomY + this.scale.height / 2) * css;
-    return afterPlayLift(
-      breakBannerBottom(now, state?.phase === "intermission"),
-      plate?.h && feet !== undefined
-        ? feet - (plate.bottom - plate.h)
-        : undefined,
-      this.scale.height * css,
-    );
+    return breakSpots({
+      words: this.breakWords,
+      hudBottom: badgeClear?.bottom ?? 0,
+      plateAbove: plate?.h ? plate.above + plate.h : undefined,
+      bodyAbove: BODY_ABOVE * zoom,
+      feetBelow: FEET_BELOW * zoom,
+      height: this.scale.height * css,
+    });
   }
   update(_time: number, smoothed: number) {
     // Art found blank goes first, so its fighter is asked for again below.
@@ -2650,6 +2658,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
                 Math.hypot(b.x - raidFocus.x, b.y - raidFocus.y),
             )[0]
         : undefined;
+    this.breakWords = breakWords(feelNow, state?.phase === "intermission");
     // PvP: who the camera frames, in play and once play stops (the round's
     // end, the match's end), one rule for every mode (camera-subject.ts).
     const pvpKey = `${state?.code ?? "menu"}:${state?.round ?? 0}:${myId ?? ""}`;
@@ -2659,7 +2668,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       ((touch.enabled && landscape) || fill || !!spectated) &&
         follow &&
         presented &&
-        !state?.arcade &&
         !state?.raid
         ? follow.id
         : undefined,
@@ -2672,17 +2680,17 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       framed && follow && framed.id === follow.id
         ? { ...follow, x: presented!.x, y: presented!.y }
         : framed && framedAt
-          ? // Once play stops, no look-ahead, and the fighter below the
-            // round's heading.
+          ? // Once play stops, no look-ahead, and the fighter clear of
+            // the break's words.
             {
               x: framedAt.x,
               y: framedAt.y,
               vx: 0,
               vy: 0,
-              lift:
+              spots:
                 state?.phase === "playing"
-                  ? 0
-                  : this.breakLift(framed.id, framedAt.y, feelNow),
+                  ? undefined
+                  : this.breakSpotsFor(framed.id),
             }
           : undefined;
     let view = state?.raid
@@ -3375,7 +3383,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       ) {
         const plate = this.labels.get(p.id);
         if (plate) setHudHidden(plate, true);
-        this.plates.set(p.id, { x: 0, bottom: 0, w: 0, h: 0 });
+        this.plates.set(p.id, { x: 0, bottom: 0, w: 0, h: 0, above: 0 });
         continue;
       }
       const serverTime = state.time;
@@ -4221,7 +4229,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         ) ||
         shown <= 0;
       setHudHidden(label, hidden);
-      setHudStyle(label, "opacity", p.hp > 0 ? "1" : "0.4");
       label.classList.toggle(
         "team-ally",
         isTeams() && p.id !== myId && teamOf(p) === myTeam,
@@ -4232,7 +4239,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       );
       if (hidden) {
         // Takes no room: the off-screen arrow ignores a plate with no width.
-        this.plates.set(p.id, { x: labelX, bottom: labelY, w: 0, h: 0 });
+        this.plates.set(p.id, {
+          x: labelX,
+          bottom: labelY,
+          w: 0,
+          h: 0,
+          above: 0,
+        });
         continue;
       }
       const plateBottom = Math.max(
@@ -4241,11 +4254,22 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       );
       label.style.transform = `translate3d(${labelX}px, ${plateBottom}px, 0) translate(-50%, -100%)`;
       const plateSize = nameplateSize(label, p.title ?? "");
+      // In a round's break, a plate that would touch the break's words
+      // fades (the words name the winner; break-banner.ts).
+      const underWords = touchesWords(this.breakWords, {
+        left: labelX - plateSize.w / 2,
+        top: plateBottom - plateSize.h,
+        right: labelX + plateSize.w / 2,
+        bottom: plateBottom,
+      });
+      setHudStyle(label, "opacity", underWords ? "0" : p.hp > 0 ? "1" : "0.4");
       this.plates.set(p.id, {
         x: labelX,
         bottom: plateBottom,
         w: plateSize.w,
         h: plateSize.h,
+        above:
+          ((y - view.y) * view.zoomY + this.scale.height / 2) * css - labelY,
       });
     }
     if (touch.enabled) return;

@@ -11,10 +11,10 @@ export interface CameraFocus {
   y: number;
   vx: number;
   vy: number;
-  /** Share of the screen's height the fighter sits below its middle
-   * (a round's end: below the round's heading, camera-subject.ts); the view
-   * may then look up past the painted world. */
-  lift?: number;
+  /** Once play stops: where the fighter's feet may stand, as shares of
+   * the screen's height, best first (camera-subject.ts, breakSpots). The
+   * camera takes the first it can reach inside the painted world. */
+  spots?: readonly number[];
 }
 export interface CameraView {
   x: number;
@@ -96,14 +96,12 @@ export class FollowCamera {
     }
     const tx = xLo <= xHi ? clamp(wantX, xLo, xHi) : 800;
     const maxY = 900 + bottom - halfH + over;
-    // Once play stops (a lifted focus), the view may look up past the
-    // painted world to keep your fighter under the break's words.
-    const minY = focus?.lift
-      ? -Infinity
-      : halfH - top - Math.min(coveredLimit, Math.max(0, coveredTop) / zoomY);
-    const lift = focus?.lift ? (focus.lift * Math.max(1, height)) / zoomY : 0;
+    const minY =
+      halfH - top - Math.min(coveredLimit, Math.max(0, coveredTop) / zoomY);
     const ty = clamp(
-      focus ? focus.y + aheadY - lift : 450 - top / 2,
+      focus
+        ? spotCentre(focus, Math.max(1, height) / zoomY, minY, maxY) + aheadY
+        : 450 - top / 2,
       minY,
       maxY,
     );
@@ -122,6 +120,29 @@ export class FollowCamera {
       fighterY: base.fighterY,
     };
   }
+}
+/**
+ * The camera's centre (world y) that stands the focus at the first of its
+ * spots the view can reach between minY and maxY; with no spots, on it.
+ * None reachable: the spot the bounds move least.
+ */
+function spotCentre(
+  focus: CameraFocus,
+  viewHeight: number,
+  minY: number,
+  maxY: number,
+) {
+  if (!focus.spots?.length) return focus.y;
+  const centres = focus.spots.map((s) => focus.y - (s - 0.5) * viewHeight);
+  return (
+    centres.find((c) => c >= minY - 0.5 && c <= maxY + 0.5) ??
+    centres.reduce((best, c) =>
+      Math.abs(clamp(c, minY, maxY) - c) <
+      Math.abs(clamp(best, minY, maxY) - best)
+        ? c
+        : best,
+    )
+  );
 }
 export function screenToWorld(
   x: number,

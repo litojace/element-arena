@@ -10,35 +10,54 @@ const AFTER_PLAY: ReadonlySet<Phase> = new Set([
   "paused",
 ]);
 
-/**
- * Once play stops, your fighter sits this share of the screen's height below
- * its middle when the break's words can't be measured (a pause): the
- * round's heading sits over the middle (match-overlays.ts), and there it
- * hid the fighter.
- */
-export const AFTER_PLAY_LIFT = 0.35;
-/** Room kept between the break's words and your name plate (CSS px). */
+/** Room kept between the break's words and your fighter or plate (CSS px). */
 export const BREAK_GAP = 10;
-/** Share of the screen's height kept below your fighter's feet. */
-export const FEET_ROOM = 0.1;
+/** A fighter's art above its feet, and its ring below them (world px). */
+export const BODY_ABOVE = 72;
+export const FEET_BELOW = 24;
+
+/** The break's words, and what the camera knows of your fighter (CSS px). */
+export interface BreakLayout {
+  /** The break's words' top and bottom (break-banner.ts). */
+  words: { top: number; bottom: number };
+  /** The bottom of the score badge over the arena's top. */
+  hudBottom: number;
+  /** From your fighter's feet up to the top of their name plate; undefined: not shown yet. */
+  plateAbove: number | undefined;
+  /** BODY_ABOVE and FEET_BELOW at the current zoom. */
+  bodyAbove: number;
+  feetBelow: number;
+  /** The arena's height. */
+  height: number;
+}
 
 /**
- * Once play stops: how far below the screen's middle (a share of its
- * height) your fighter stands so their name plate sits under the break's
- * words (owner, 16 Dec 2026: nothing overlapping), their feet still on
- * screen. All in CSS px: the bottom of the break's words (break-banner.ts),
- * how far the plate's top is above the fighter's feet, and the screen's
- * height. Unmeasured: AFTER_PLAY_LIFT.
+ * Once play stops, where your fighter's feet may stand (shares of the
+ * screen's height, best first) so neither they nor their name plate touch
+ * the break's words (owner, 16 Dec 2026: nothing overlapping): under the
+ * words, else above the banner (under the score), each with the plate, then
+ * each with the fighter alone (the plate then fades for the break; the
+ * words already name the winner), and last above the banner whatever the
+ * score covers. The camera takes the first it can reach inside the painted
+ * world (follow-camera.ts).
  */
-export function afterPlayLift(
-  bannerBottom: number | undefined,
-  plateAbove: number | undefined,
-  height: number,
-) {
-  if (bannerBottom === undefined || !plateAbove || height <= 0)
-    return AFTER_PLAY_LIFT;
-  const feet = (bannerBottom + BREAK_GAP + plateAbove) / height;
-  return Math.min(feet, 1 - FEET_ROOM) - 0.5;
+export function breakSpots(o: BreakLayout): number[] {
+  const { words, hudBottom, bodyAbove, feetBelow, height } = o;
+  if (height <= 0) return [];
+  const below = (above: number) => words.bottom + BREAK_GAP + above;
+  const fitsBelow = (feet: number) => feet + feetBelow <= height;
+  const over = words.top - BREAK_GAP - feetBelow;
+  const fitsOver = (above: number) => over - above >= hudBottom + BREAK_GAP;
+  const spots: number[] = [];
+  const plate = o.plateAbove;
+  if (plate !== undefined && fitsBelow(below(plate))) spots.push(below(plate));
+  if (plate !== undefined && fitsOver(plate)) spots.push(over);
+  if (fitsBelow(below(bodyAbove))) spots.push(below(bodyAbove));
+  if (fitsOver(bodyAbove)) spots.push(over);
+  // Last: above the banner even if the head reaches under the score, so
+  // the words themselves stay clear.
+  if (over > 0) spots.push(over);
+  return [...new Set(spots)].map((feet) => feet / height);
 }
 
 /**
