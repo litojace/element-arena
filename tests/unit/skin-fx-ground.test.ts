@@ -134,8 +134,10 @@ describe("a skin's floor effects lie on the champion's shadow", () => {
     expect(rig).not.toMatch(/y \+ FEET \* sc/);
     // The Plaza draws worn skins itself.
     const plaza = read("plaza/plaza-cosmetics.ts");
-    expect(plaza).toMatch(/drop = plazaGround\(b\.character\)\.drop \/ sc/);
-    expect(plaza).toMatch(/flat: PLAZA_AURA_FLAT,\s*drop,/);
+    // On the shadow's own ground point, which the breath and jump never
+    // move (plaza-ground-pinned.test.ts).
+    expect(plaza).toMatch(/ground = plazaGroundY\(b\)/);
+    expect(plaza).toMatch(/flat: PLAZA_AURA_FLAT,\s*groundY: ground,/);
     // Skin effects read the ground through fx-ground.ts, never the bare
     // feet line.
     for (const file of ["skins/skin-fx.ts", "skins/epic-signature-fx.ts"]) {

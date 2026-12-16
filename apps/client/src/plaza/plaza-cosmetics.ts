@@ -84,14 +84,14 @@ export const PLAZA_AURA_SCALE = auraScale(PLAZA_PX_PER_ART) * PLAZA_AURA_BOOST;
  * flatness (ground.ts), shadow and aura alike.
  */
 export const PLAZA_AURA_FLAT = BATTLE_GROUND_FLAT;
+/** The champion a wearer's id names, if it names one. */
+const knownCharacter = (id?: string | null) =>
+  id && id in CHARACTERS ? (id as CharacterId) : undefined;
 /**
  * A champion's ground on the Plaza (ground.ts): how far below the feet its
  * shadow and aura sit (Plaza px), and how much wider they are than the
  * standard footprint. The Plaza's own shadow uses it too (plaza-scene.ts).
  */
-/** The champion a wearer's id names, if it names one. */
-const knownCharacter = (id?: string | null) =>
-  id && id in CHARACTERS ? (id as CharacterId) : undefined;
 export const plazaGround = (id?: string | null) => {
   const known = knownCharacter(id);
   return {
@@ -99,6 +99,15 @@ export const plazaGround = (id?: string | null) => {
     wide: known ? footprintScale(known) : 1,
   };
 };
+/**
+ * Where a fighter's shadow is centred on the Plaza (world px): its spot,
+ * lowered by its champion's drop. Its shadow, its Aura and its skin's floor
+ * rings all lie here, never on the drawn body, which rises and falls with
+ * each breath, step and jump (owner, 16 Dec: "aura luôn được pin down ở mặt
+ * đất ngang level với shadow").
+ */
+export const plazaGroundY = (b: { y: number; character?: string | null }) =>
+  b.y + plazaGround(b.character).drop;
 /** Colors' scale (Plaza px per rig unit; a rig unit is two art units). */
 export const PLAZA_COLORS_SCALE = PLAZA_PX_PER_ART * 2;
 /** At most this many Colors particles per fighter. */
@@ -187,7 +196,7 @@ function aura(g: Ctx, b: Wearer, o: WornOptions, front: boolean) {
   g.save();
   // The champion's ground point and footprint, as everywhere (ground.ts).
   const ground = plazaGround(b.character);
-  g.translate(b.x, b.y + ground.drop);
+  g.translate(b.x, plazaGroundY(b));
   g.scale(PLAZA_AURA_SCALE * ground.wide, PLAZA_AURA_SCALE * ground.wide);
   const G = gfx(g);
   const draw = o.low ? drawCollectionAuraBase : drawCollectionAura;
@@ -413,13 +422,12 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
   const origin = artPoint(b, RIG_ART.x, RIG_ART.y),
     head = artPoint(b, 100, HEAD_TOP_ART),
     x = origin.x,
+    // The body's origin: it rises and falls with the breath and the jump.
     y = origin.y,
-    // The champion's ground (ground.ts), where its shadow and aura lie (its
-    // drop in rig units: Plaza px over the rig's scale).
-    drop = plazaGround(b.character).drop / sc,
-    ground = y + (WORLD_ART.fighterFeet + drop) * sc,
-    // Entrances and finales take the feet as their origin.
-    floor = y + drop * sc;
+    // The ground, where its shadow and Aura lie: it stays down.
+    ground = plazaGroundY(b),
+    // Entrances and finales take the feet as their origin, on that ground.
+    floor = ground - WORLD_ART.fighterFeet * sc;
   const emit = (p: FxParticle) => {
     if (s.particles.length < PLAZA_SKIN_FX_CAP)
       s.particles.push({ ...p, age: 0 });
@@ -471,7 +479,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         // where that view has them; artPoint mirrors them with the sprite.
         facing: b.shown ?? b.view ?? "down",
         flat: PLAZA_AURA_FLAT,
-        drop,
+        groundY: ground,
         // A Mythical's still rings as painted pictures, at the canvas's
         // size on screen (ring-bake.ts).
         rings: canvasRingSink(g, { under: s.back, front: s.front }, o.now, {
