@@ -44,6 +44,7 @@ import {
   fillLiveSeconds,
   LIVE_COUNTDOWN,
   LIVE_SECONDS,
+  setOverlayMarks,
   setOverlayMarkup,
 } from "../overlay";
 import {
@@ -159,22 +160,6 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
   // the same .countdown-card, so the full-screen rules apply to both. The
   // Reveal is the players' briefing; watchers have their own.
   const player = !!myId || !watching;
-  overlay.classList.toggle(
-    "is-reveal",
-    player && state.phase === "briefing" && !state.practice,
-  );
-  overlay.classList.toggle("is-countdown", state.phase === "countdown");
-  // The break between rounds and the results take the whole screen too,
-  // as the Reveal and the countdown do (match-sheet.css): the match opens
-  // and ends in the same style (owner, 22 Nov 2026).
-  overlay.classList.toggle(
-    "is-break",
-    player && state.phase === "intermission" && !state.practice,
-  );
-  overlay.classList.toggle(
-    "is-sheet",
-    player && state.phase === "finished" && !state.practice,
-  );
   // Solo test mode starts straight away, with no briefing to load behind:
   // its own cover until this device has the arena, so the court and the
   // fighters never pop in (arenaLoading gives up after its cap).
@@ -183,7 +168,17 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
     !!state.practice &&
     state.phase === "playing" &&
     arenaLoading(state);
-  overlay.classList.toggle("is-practice-loading", practiceLoading);
+  // Every mark at once (overlay.ts): what a raid left on the overlay goes.
+  setOverlayMarks(overlay, {
+    "is-reveal": player && state.phase === "briefing" && !state.practice,
+    "is-countdown": state.phase === "countdown",
+    // The break between rounds and the results take the whole screen too,
+    // as the Reveal and the countdown do (match-sheet.css): the match opens
+    // and ends in the same style (owner, 22 Nov 2026).
+    "is-break": player && state.phase === "intermission" && !state.practice,
+    "is-sheet": player && state.phase === "finished" && !state.practice,
+    "is-practice-loading": practiceLoading,
+  });
   if (!myId && watching) {
     renderWatchOverlay(overlay);
     return;

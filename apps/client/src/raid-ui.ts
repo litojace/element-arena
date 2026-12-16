@@ -81,6 +81,7 @@ import {
   drawLanternYard,
 } from "./raid-gloomshade-art";
 import {
+  setOverlayMarks,
   setOverlayMarkup,
   LIVE_COUNTDOWN,
   LIVE_NUMBER,
@@ -146,22 +147,8 @@ export function renderRaidUI(
       void loadProgress().catch(() => {});
     }
   } else resultProgress.delete(overlay);
-  // Reveal results after the collapse, without restarting when reward status updates.
-  if (r.result === "victory" && state.phase === "finished") {
-    const id = r.resultId ?? String(r.seed);
-    if (overlay.dataset.raidVictory !== id) {
-      overlay.dataset.raidVictory = id;
-      overlay.classList.add("raid-victory-reveal");
-    }
-  } else {
-    delete overlay.dataset.raidVictory;
-    overlay.classList.remove("raid-victory-reveal");
-  }
-
   if (state.phase === "playing") {
-    overlay.classList.remove("is-rites");
-    document.body.classList.remove("raid-rites-open");
-    overlay.classList.remove("is-countdown", "is-sheet");
+    setOverlayMarks(overlay, {});
     setOverlayMarkup(overlay, "");
     overlay.style.pointerEvents = "none";
     const banner = document.getElementById("spectate")!;
@@ -294,17 +281,24 @@ export function renderRaidUI(
   // (screens/raid-rites.css); so do the Spire's blessings (spire-ui.ts).
   const rites =
     state.phase === "intermission" && (!spire || spire.screen !== undefined);
-  overlay.classList.toggle("is-rites", rites);
-  // The countdown (3, 2, 1) is the PvP one, raids and the Spire alike: the
-  // whole screen, one big number, no card (style.css, .is-countdown). Marked
-  // with the markup, in the same step (main.ts says why).
-  overlay.classList.toggle("is-countdown", state.phase === "countdown");
-  // The briefing ("I'm ready") and the results take the whole screen in the
-  // PvP Reveal's style, raids and the Spire alike (match-sheet.css): every
-  // mode opens and ends the same way (owner, 22 Nov 2026).
-  overlay.classList.toggle("is-sheet", shared);
-  overlay.classList.remove("is-break"); // (PvP's, main.ts)
-  document.body.classList.toggle("raid-rites-open", rites);
+  // Every mark at once (overlay.ts setOverlayMarks, which says why): what
+  // a PvP match left on the overlay goes, and what the raid sets here goes
+  // when a PvP match writes its own.
+  setOverlayMarks(overlay, {
+    // (And body's raid-rites-open with it: the HUD steps aside.)
+    "is-rites": rites,
+    // The countdown (3, 2, 1) is the PvP one, raids and the Spire alike:
+    // the whole screen, one big number, no card (style.css, .is-countdown).
+    "is-countdown": state.phase === "countdown",
+    // The briefing ("I'm ready") and the results take the whole screen in
+    // the PvP Reveal's style, raids and the Spire alike (match-sheet.css):
+    // every mode opens and ends the same way (owner, 22 Nov 2026).
+    "is-sheet": shared,
+    // A clear: the results wait for the boss's collapse (style.css). The
+    // mark stays while the results show, so the wait never starts again
+    // when the reward status updates.
+    "raid-victory-reveal": r.result === "victory" && state.phase === "finished",
+  });
   const replaced = setOverlayMarkup(
     overlay,
     rites

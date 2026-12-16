@@ -53,10 +53,53 @@ function popOf(card: Element | null | undefined) {
     );
 }
 /**
+ * Every mark a battle puts on #arena-overlay: the whole-screen looks
+ * (style.css, match-sheet.css, screens/raid-rites.css), Solo test's cover,
+ * and a raid victory's wait for the fallen boss (`raid-victory-reveal`,
+ * style.css: the overlay is invisible for its first 2.4 s).
+ */
+export const OVERLAY_MARKS = [
+  "is-reveal",
+  "is-countdown",
+  "is-break",
+  "is-sheet",
+  "is-rites",
+  "is-practice-loading",
+  "raid-victory-reveal",
+] as const;
+export type OverlayMark = (typeof OVERLAY_MARKS)[number];
+/** On body while the rites show: the HUD and the controls step aside. */
+const RITES_OPEN = "raid-rites-open";
+/** (Only when it changes: setting a class as it is still writes the attribute.) */
+function setClass(element: HTMLElement, name: string, on: boolean) {
+  if (element.classList.contains(name) !== on)
+    element.classList.toggle(name, on);
+}
+/**
+ * The battle overlay's marks, all of them at once: those named true are
+ * on, every other one is off. The one place they are written, before the
+ * markup, in the same step (a rule that waits on the markup can apply a
+ * frame late in Safari, the arena showing first).
+ *
+ * PvP, a watcher's overlay and the raid's each used to toggle the marks
+ * they knew, so one mode's marks outlived it into the next: a raid won and
+ * left from its results kept `raid-victory-reveal`, and every PvP battle
+ * after it showed the court for 2.4 s before the Reveal, the countdown and
+ * the results (owner, 16 Dec 2026); a raid left during its rites kept the
+ * HUD and the controls hidden.
+ */
+export function setOverlayMarks(
+  overlay: HTMLElement,
+  marks: Partial<Record<OverlayMark, boolean>>,
+) {
+  for (const mark of OVERLAY_MARKS) setClass(overlay, mark, !!marks[mark]);
+  setClass(document.body, RITES_OPEN, !!marks["is-rites"]);
+}
+/**
  * The battle overlays that take the whole screen (match-sheet.css), by the
- * class main.ts and raid-ui.ts mark #arena-overlay with before they write
- * it: the results (and a raid's or the Spire's briefing), the rites, the
- * break between rounds and the Reveal. One at a time.
+ * mark on #arena-overlay (setOverlayMarks) when it is written: the results
+ * (and a raid's or the Spire's briefing), the rites, the break between
+ * rounds and the Reveal. One at a time.
  */
 const WHOLE_SCREEN = ["sheet", "rites", "break", "reveal"] as const;
 let shownOverlay = "";
