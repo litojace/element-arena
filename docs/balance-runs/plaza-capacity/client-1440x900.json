@@ -1,0 +1,77 @@
+{
+  "seconds": 6,
+  "rows": [
+    {
+      "visitors": 40,
+      "throttle": 1,
+      "population": 40,
+      "frames": 221,
+      "frameMsMean": 27.16,
+      "frameMsP50": 33.3,
+      "frameMsP95": 33.4,
+      "fps": 36.8,
+      "scriptMsPerFrame": 7.71,
+      "taskMsPerFrame": 27.35
+    },
+    {
+      "visitors": 40,
+      "throttle": 4,
+      "population": 40,
+      "frames": 40,
+      "frameMsMean": 152.89,
+      "frameMsP50": 150,
+      "frameMsP95": 233.3,
+      "fps": 6.5,
+      "scriptMsPerFrame": 52.59,
+      "taskMsPerFrame": 160.19
+    },
+    {
+      "visitors": 60,
+      "throttle": 1,
+      "population": 60,
+      "frames": 199,
+      "frameMsMean": 30.19,
+      "frameMsP50": 33.3,
+      "frameMsP95": 49.9,
+      "fps": 33.1,
+      "scriptMsPerFrame": 8.06,
+      "taskMsPerFrame": 30.48
+    },
+    {
+      "visitors": 60,
+      "throttle": 4,
+      "population": 60,
+      "frames": 38,
+      "frameMsMean": 160.94,
+      "frameMsP50": 166.6,
+      "frameMsP95": 233.4,
+      "fps": 6.2,
+      "scriptMsPerFrame": 58.52,
+      "taskMsPerFrame": 170.14
+    },
+    {
+      "visitors": 80,
+      "throttle": 1,
+      "population": 80,
+      "frames": 182,
+      "frameMsMean": 33.05,
+      "frameMsP50": 33.3,
+      "frameMsP95": 50,
+      "fps": 30.3,
+      "scriptMsPerFrame": 8.6,
+      "taskMsPerFrame": 33.4
+    },
+    {
+      "visitors": 80,
+      "throttle": 4,
+      "population": 80,
+      "frames": 32,
+      "frameMsMean": 194.07,
+      "frameMsP50": 183.4,
+      "frameMsP95": 266.7,
+      "fps": 5.2,
+      "scriptMsPerFrame": 68.37,
+      "taskMsPerFrame": 206.02
+    }
+  ]
+}
