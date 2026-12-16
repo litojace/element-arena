@@ -454,7 +454,7 @@ export function actor(c: Ctx, id: CharacterId, o: Actor) {
   const lift = (o.air ?? 0) * c.u;
   const z = o.z ?? 5;
   clearOfSeams(c, id, figureBox(x, ground - lift, h));
-  if (o.y >= floorTop(c)) shadowOnFloor(c, id, x, ground, h);
+  if (o.y >= floorTop(c)) shadowOnFloor(c, id, x, ground, h, lift);
   castOnce(c, id, o.pose, o.mood ?? "happy");
   const held = heldPart(id, o.dir ?? "down", o.look);
   const turnOf = (v: Pose[keyof Pose]) =>
@@ -559,9 +559,17 @@ export function clearOfSeams(c: Ctx, what: string, box: Box) {
 }
 
 /**
+ * How high a figure over the floor may be, in its own heights, above the
+ * shadow it casts there: higher, the shadow reads as an orphan under a
+ * floating figure (owner's LEAD, 16 Dec: Sunbara on the FFA shot).
+ */
+export const MAX_JUMP = 1.2;
+/**
  * Throws unless the floor shadow a figure h tall casts from its feet at
  * (x, ground) lies whole on the floor, in sight: below the floor's
- * horizon (never up the wall behind it) and clear of the seam medallions.
+ * horizon (never up the wall behind it) and clear of the seam medallions,
+ * and the figure `lift` px over it is no more than MAX_JUMP of its height
+ * up.
  */
 function shadowOnFloor(
   c: Ctx,
@@ -569,7 +577,12 @@ function shadowOnFloor(
   x: number,
   ground: number,
   h: number,
+  lift: number,
 ) {
+  if (lift > MAX_JUMP * h)
+    throw new Error(
+      `app store shot ${c.index + 1}: ${id} is ${(lift / h).toFixed(2)} of its height above its shadow (at most ${MAX_JUMP}, ${c.width}x${c.height}): bring it down, or up above the floor's horizon, where it casts none`,
+    );
   const box = shadowBox(x, ground, h);
   if (box.y0 < floorTop(c) * c.height)
     throw new Error(
@@ -645,7 +658,7 @@ export function petActor(c: Ctx, skin: string, o: PetActor) {
   const z = o.z ?? 6;
   clearOfSeams(c, skin, figureBox(x, ground - lift, h * 0.9));
   if (o.air !== "off" && o.y >= floorTop(c))
-    shadowOnFloor(c, skin, x, ground, h * 0.8);
+    shadowOnFloor(c, skin, x, ground, h * 0.8, lift);
   if (o.air !== "off") placed(c, skin, x, ground - lift, h * 0.9);
   logCast(c, skin, o.air === "off" ? "peeking" : "pet", x, ground - lift, h);
   const draw = (fx: number, fy: number, zz: number) => {

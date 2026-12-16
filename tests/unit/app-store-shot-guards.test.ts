@@ -77,9 +77,24 @@ describe("a champion's shadow", () => {
         h: 20,
         pose: ACTS.leap,
         mood: "focus",
-        air: 34,
+        air: 20,
       }),
     ).toThrow(/coilemur's shadow .* overlaps the medallion on seam 4/);
+  });
+  it("throws when the figure is too high above it to read as its own", () => {
+    const c = ipad(4);
+    startShot(c);
+    // Sunbara on the FFA shot, round 9: 34 u up at 20 u tall.
+    expect(() =>
+      actor(c, "sunbara", {
+        x: 0.91,
+        y: 0.93,
+        h: 20,
+        pose: ACTS.tuck,
+        mood: "happy",
+        air: 34,
+      }),
+    ).toThrow(/sunbara is 1\.70 of its height above its shadow/);
   });
   it("draws one whole on the open floor", () => {
     const c = ipad(4);

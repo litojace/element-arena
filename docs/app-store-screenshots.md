@@ -53,7 +53,7 @@ read from the tokens, never retyped).
 | 2   | A diagonal VS split, a gold lightning seam: Cindrake (fire) leaps at the screen in three-quarter view, paw reaching, speed lines behind; Glacelle (ice) floats on the other side, guard up                                        | 1V1 ME, BESTIE               | `mode-duel`     |
 | 3   | A group photo of every champion in rows on the floor, each with an act and a mood of its own (`ROLL_CALL`: a stretch, a high five between neighbours, sitting, a kick, thinking, a bow, a dance, sneaking, jumps in the back row) | 18 FIGHTERS. 9 ELEMENTS.     | `el-psychic`    |
 | 4   | The blue duo fired up on its spot (Voltkit jumping in, waving); the red duo squares up, hands on hips, Mystowl flying over Pangrove to call them out                                                                              | BRING YOUR DUO               | `mode-teams`    |
-| 5   | Four ways in to the closing ring round the screen: Coilemur and Sunbara jump in high off the floor, Pyranda charges along it, Shadopus flinches                                                                                   | EVERYONE VS. EVERYONE        | `mode-ffa`      |
+| 5   | Four ways in to the closing ring round the screen: Coilemur and Sunbara jump in off the floor, Pyranda charges along it, Shadopus flinches                                                                                        | EVERYONE VS. EVERYONE        | `mode-ffa`      |
 | 6   | A tower climbing floors 1 to 70 under a gold medal, Astrabun bounding up it, a dizzy Mossloth at its foot pointing up                                                                                                             | CLIMB 70 FLOORS              | `mode-spire`    |
 | 7   | The Plaza with chat bubbles, hearts and a star round it, Sunbara hopping up to wave: edge to edge on the iPhone, on a screen of its own on the iPad (its HUD runs down both sides, so no fade washes over it)                     | THE PLAZA IS THE VIBE        | `el-nature`     |
 | 8   | Pyranda in four skins (Rare, Epic, Legendary, Mythical) on spotlights: hands on hips, a salute, a jump, a dance                                                                                                                   | FITS FOR DAYS                | `el-fire`       |
@@ -91,7 +91,11 @@ bad, and each sticker has only one pose"). `scripts/app-store/figures.ts`:
   `petActor` throw when one would climb above the horizon (up the wall
   behind) or lie under a seam's medallion (16 Dec: Coilemur's on the FFA
   shot, Mystowl's on Teams). A figure further back on the floor casts its
-  shadow higher up it, nearer the horizon.
+  shadow higher up it, nearer the horizon. A figure in the air is at most
+  1.2 of its own height above its shadow (`MAX_JUMP`): higher, the shadow
+  reads as an orphan under a floating figure (round 9, Sunbara on the
+  FFA shot). One that must go higher flies above the horizon instead,
+  where it casts none (the Pets shot's Sproutlings, Mystowl on Teams).
 - **Real-world physics, even in a cartoon** (owner, 16 Dec). A figure
   standing on the floor leans 10 degrees at most, or `actor` throws (it
   would fall); only champions and pets that fly or float stay up (Lumoth,
@@ -154,15 +158,23 @@ frames the same Plaza:
 - the page's `Math.random` is seeded (`__seed`), and its clock moved by
   under 15 minutes so it stands 7 minutes before the next Orb Shower,
   never in one (`__showerIn`; time still runs);
+- on the iPhone the player stands 265 world units left of where it
+  arrives (`__standAt`), so the camera shows the PLAZA MAP board clear of
+  the headline, the player beside a jump pad, not on one (one standing on
+  a pad bounces);
 - the Stroller, the Sightseer and the Dancer stand at fixed spots near the
-  player (`__folkSpots`), clear of the banner, the Orb Shower line, the
-  jump pads (one standing on a pad bounces) and the stickers; both Runway
-  Models stand off the top, out of the Orb Shower line; everyone else
-  stands still, and so do the pitch bots (their goals flash on the pitch
-  and post to the feed);
+  player (`__folkSpots`, with a device's own in `__folkSpotsOn`, since
+  each camera frames its own patch), clear of the banner, the Orb Shower
+  line, the jump pads, the lamp posts, the fountain and the stickers; both
+  Runway Models stand off the top, out of the Orb Shower line; everyone
+  else stands still, and so do the pitch bots (their goals flash on the
+  pitch and post to the feed); on the iPhone the corgi is held on a spot
+  of open paving (`__petSpot`: it wedged itself against the Sightseer, or
+  sat under the GIFTS button);
 - the capture waits until the browser draws each townsperson on its spot
   (it walks them over, rather than jumping), then for a calm moment: every
-  pigeon on the ground and clear of the people, no emote bubble fading in
+  pigeon on the ground and clear of the people from their feet up past
+  their name tags, the corgi clear of them too, no emote bubble fading in
   or out, no feed line and no event banner. It throws after 30 s, naming
   what never settled.
 

@@ -92,6 +92,9 @@ const MOMENTS: Record<string, Record<string, unknown>> = {
   plaza: {
     __seed: 7,
     __showerIn: 7 * 60,
+    // On the iPhone the player stands further left, so the camera shows
+    // the PLAZA MAP board clear of the headline (round 9).
+    __standAt: { "iphone-medium": [-265, 0] },
     __folkSpots: {
       Stroller: [80, -60],
       Sightseer: [296, -83],
@@ -99,6 +102,13 @@ const MOMENTS: Record<string, Record<string, unknown>> = {
       // Both runway walkers off the top, out of the Orb Shower line.
       "Runway Model": [0, -700],
     },
+    // The iPhone's own, round its panned camera: the Stroller out of the
+    // fountain and the tabs, the Dancer clear of a lamp post.
+    __folkSpotsOn: {
+      "iphone-medium": { Stroller: [111, -101], Dancer: [-165, -110] },
+    },
+    // And the corgi on open paving, off the Sightseer.
+    __petSpot: { "iphone-medium": [181, -49] },
   },
 };
 /**
@@ -165,10 +175,10 @@ async function captureScene(browser: any, device: Device, scene: Scene) {
         }),
       );
     await player(page);
-    await page.addInitScript(
-      (moment) => Object.assign(window, moment),
-      MOMENTS[scene.name] ?? {},
-    );
+    await page.addInitScript((moment) => Object.assign(window, moment), {
+      ...MOMENTS[scene.name],
+      __device: device.name,
+    });
     // A still scene whose look follows chance (the Plaza's pigeons and
     // walkers): the page's Math.random seeded, so every run frames the same.
     if (MOMENTS[scene.name]?.__seed !== undefined)

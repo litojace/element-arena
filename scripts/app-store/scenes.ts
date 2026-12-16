@@ -465,11 +465,29 @@ export const SCENES: Scene[] = [
       // stands under the game's own banner or a sticker
       // (screenshots.spec.ts MOMENTS); everyone else stands still where
       // they are.
+      // The player moved [dx, dy] world units from where it arrived, on
+      // the devices the shot names (MOMENTS.plaza.__standAt), so the
+      // camera frames the Plaza round the shot's words.
+      const moved = await page.evaluate(() => {
+        const w = window as any;
+        const by: [number, number] | undefined = w.__standAt?.[w.__device];
+        if (!by) return false;
+        const me = w.__plazaWorld.bodyOf("local");
+        me.x += by[0];
+        me.y += by[1];
+        w.__plaza.place({ x: me.x, y: me.y });
+        return true;
+      });
+      if (moved) await page.waitForTimeout(1500);
       await page.evaluate(() => {
         const w = window as any;
-        const spots: Record<string, [number, number]> | undefined =
-          w.__folkSpots;
-        if (!spots) return;
+        if (!w.__folkSpots) return;
+        // This device's own spots over the shared ones (its camera frames a
+        // different patch of the Plaza: __standAt).
+        const spots: Record<string, [number, number]> = (w.__folkSpots = {
+          ...w.__folkSpots,
+          ...w.__folkSpotsOn?.[w.__device],
+        });
         const me = w.__plazaWorld.bodyOf("local");
         for (const o of w.__plazaWorld.copies.get(1)?.folk ?? []) {
           const at = spots[o.profile?.name];
@@ -479,6 +497,14 @@ export const SCENES: Scene[] = [
           }
           o.tx = null;
           o.wait = 600;
+        }
+        // The corgi goes to its spot on the devices that give one
+        // (MOMENTS.plaza.__petSpot) and stays there: it can wedge itself
+        // against a townsperson, or sit under a HUD button.
+        const pet: [number, number] | undefined = w.__petSpot?.[w.__device];
+        if (pet) {
+          w.__petAt = [me.x + pet[0], me.y + pet[1]];
+          w.__plaza.sendPet(...w.__petAt, ...w.__petAt);
         }
         // The pitch bots stand still too: their goals flash on the pitch
         // and post to the feed.
@@ -509,20 +535,34 @@ export const SCENES: Scene[] = [
         { timeout: 20_000, polling: 250 },
       );
       // Then a calm moment: every pigeon on the ground and clear of the
-      // people (one walks or flutters over a head otherwise), and no
+      // people (one walks or flutters over a head otherwise), the corgi
+      // clear of them too, and no
       // emote bubble halfway in or out (plaza-scene.ts, the bubble's fade).
       let blockers: string[] = [];
       for (let t = 0; t < 300; t++) {
         blockers = await page.evaluate(() => {
-          const d = (window as any).__plaza;
+          const w = window as any;
+          const d = w.__plaza;
+          // The corgi kept on its spot (it trots off again otherwise).
+          if (w.__petAt) d.sendPet(...w.__petAt, ...w.__petAt);
           const people = [d.P, ...d.others.values()];
           const out: string[] = [];
-          d.animals().pigeons.forEach((b: any, i: number) => {
+          const animals = d.animals();
+          animals.pigeons.forEach((b: any, i: number) => {
             if (b.fly) out.push(`pigeon ${i} flying`);
+            // Clear of each person, from the feet up past the name tag.
             for (const o of people)
-              if (Math.hypot(b.x - o.x, b.y - o.y) <= 70)
+              if (
+                Math.abs(b.x - o.x) <= 70 &&
+                b.y > o.y - 130 &&
+                b.y < o.y + 50
+              )
                 out.push(`pigeon ${i} by ${o.name}`);
           });
+          // The corgi too: it trots round the square on its own.
+          for (const o of people)
+            if (Math.hypot(animals.pet.x - o.x, animals.pet.y - o.y) <= 70)
+              out.push(`the corgi by ${o.name}`);
           for (const o of people)
             // (The bubble fades in over its first 0.15 s and out over its
             // last 0.3 s; at or under 0 it is gone.)

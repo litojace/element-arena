@@ -659,26 +659,27 @@ function plazaIphone(c: Ctx) {
   return [
     `<img src="${c.shot}" style="position:absolute;inset:0;width:100%;height:100%;-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);z-index:1">`,
     `<div style="position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(0deg, ${INK}aa, transparent);z-index:2"></div>`,
-    // Chat and hearts over the open plaza, clear of the game's own
-    // buttons and labels (TODAY, MAP, the LOBBY | PLAZA tabs, the PLAZA
-    // MAP sign) and of every name tag: each spot looked at.
-    bubble(c, "gg!! rematch?", { x: 0.05, y: 0.38, rot: -4 }),
-    bubble(c, "ur pet is so cute", { x: 0.6, y: 0.13, rot: 3 }),
+    // Chat down the left over the track, clear of the game's own buttons
+    // and labels (TODAY, the PLAZA MAP board) and of every name tag: each
+    // spot looked at.
+    bubble(c, "ur pet is so cute", { x: 0.04, y: 0.305, rot: 3 }),
+    bubble(c, "gg!! rematch?", { x: 0.05, y: 0.415, rot: -4 }),
     bubble(c, "meet @ the fountain", {
       x: 0.1,
-      y: 0.5,
+      y: 0.525,
       rot: -3,
       tail: "right",
     }),
-    // Hearts over the grass and trees at the edges, clear of the paving
-    // the pigeons walk.
-    token2(c, "heart", { x: 0.035, y: 0.33, s: 8, rot: -12, fill: pink }),
+    // Hearts over the grass and trees, clear of the paving the pigeons
+    // walk.
+    token2(c, "heart", { x: 0.31, y: 0.67, s: 7, rot: -12, fill: pink }),
     token2(c, "heart", { x: 0.965, y: 0.49, s: 10, rot: 14, fill: pink }),
-    plazaHello(c, { x: 0.56, y: 0.99, h: 34 }),
+    // On the path right of the PLAZA MAP board, clear of it.
+    plazaHello(c, { x: 0.67, y: 0.99, h: 34 }),
     headline(c, {
       ...PLAZA_HEADLINE,
       x: 0.03,
-      y: 0.655,
+      y: 0.675,
       size: 10.5,
       rot: -3,
     }),
@@ -1034,13 +1035,13 @@ export const SHOTS: Shot[] = [
         // (On the iPad its ground is further back, by the horizon: nearer,
         // its shadow lay under the seam's medallion.)
         actor(c, "coilemur", {
-          x: c.ipad ? 0.1 : 0.15,
+          x: c.ipad ? 0.1 : 0.14,
           y: c.ipad ? 0.73 : 0.93,
           h: c.ipad ? 18 : 24,
           mood: "focus",
           pose: ACTS.leap,
           rot: 18,
-          air: c.ipad ? 14 : 40,
+          air: c.ipad ? 14 : 28,
         }),
         actor(c, "sunbara", {
           x: c.ipad ? 0.91 : 0.87,
@@ -1050,7 +1051,8 @@ export const SHOTS: Shot[] = [
           mood: "happy",
           pose: ACTS.tuck,
           rot: -18,
-          air: c.ipad ? 34 : 40,
+          // Within MAX_JUMP of its height over its shadow.
+          air: c.ipad ? 22 : 30,
         }),
         // Charging along the floor under the screen's corners.
         speedLines(c, {
@@ -1140,13 +1142,13 @@ export const SHOTS: Shot[] = [
           // Beside the tower, clear of its floor numbers, jumping up off the
           // floor (its shadow down on it).
           x: c.ipad ? 0.33 : 0.29,
-          y: 0.88,
+          y: c.ipad ? 0.86 : 0.88,
           h: c.ipad ? 17 : 26,
           mood: "happy",
           // A hop up the tower, one paw holding on to its mallet.
           pose: ACTS.hop,
           rot: -14,
-          air: c.ipad ? 22 : 28,
+          air: c.ipad ? 20 : 28,
           z: 6,
         }),
         actor(c, "mossloth", {
@@ -1303,10 +1305,12 @@ export const SHOTS: Shot[] = [
           // Up in the clear air left of the screen (on the iPad over the
           // back of the floor, its shadow clear of the seam's medallion).
           x: 0.12,
-          y: c.ipad ? 0.72 : 0.97,
+          // (On the iPhone it flies above the floor's horizon, too high
+          // over the floor for a shadow on it to read as its own.)
+          y: c.ipad ? 0.72 : 0.57,
           h: c.ipad ? 12 : 15,
           rot: 8,
-          air: c.ipad ? 11 : 40,
+          air: c.ipad ? 11 : 0,
         }),
         // On the floor: Tidefin strolls in with its Shellkin trotting
         // after it (neither flies), and a Sproutling, which does, bobbing
@@ -1329,12 +1333,12 @@ export const SHOTS: Shot[] = [
         }),
         petActor(c, "pet-sproutling-classic", {
           x: c.ipad ? 0.8 : 0.805,
-          y: 0.97,
+          y: c.ipad ? 0.65 : 0.61,
           h: c.ipad ? 11 : 14,
           rot: -8,
-          // A Sproutling flies (PETS.sproutling.flies): up over the floor,
-          // its shadow faint on it below.
-          air: c.ipad ? 32 : 36,
+          // A Sproutling flies (PETS.sproutling.flies): high up, above the
+          // floor's horizon, so no shadow.
+          air: 0,
           z: 7,
         }),
         headline(c, {
@@ -1382,9 +1386,10 @@ export const SHOTS: Shot[] = [
           y1: qy * c.height + qr * 1.25 * c.u,
         }),
         ""),
-        ...ROULETTE_SPIN.map(({ id, ...o }) =>
+        ...ROULETTE_SPIN.map(({ id, ipad, ...o }) =>
           actor(c, id, {
             ...o,
+            ...(c.ipad ? ipad : {}),
             x: qx + o.x,
             h: c.ipad ? o.h * 0.7 : o.h,
           }),
@@ -1416,29 +1421,36 @@ export const SHOTS: Shot[] = [
 const ROULETTE_SPIN: (Pick<
   Actor,
   "x" | "y" | "h" | "mood" | "pose" | "rot" | "air" | "flip"
-> & { id: CharacterId })[] = [
+> & {
+  id: CharacterId;
+  /** Its spot on the floor and its height over it on the iPad, where the
+   * figures are smaller (h × 0.7) and the floor starts higher. */
+  ipad?: Pick<Actor, "y" | "air">;
+})[] = [
+  // The two flung out of the dice stay within MAX_JUMP of their height
+  // over their shadows: each one's spot on the floor is just under it.
   {
     id: "auralynx",
     x: -0.14,
-    // Its spot on the floor is near us, so its shadow lands clear of the
-    // ribbon, where it reads.
-    y: 0.95,
+    y: 0.87,
     h: 22,
     mood: "normal",
     pose: ACTS.tuck,
     rot: -28,
-    air: 33,
+    air: 25,
+    ipad: { y: 0.78, air: 16 },
   },
   {
     id: "terradon",
     x: 0.14,
-    y: 0.88,
+    y: 0.85,
     h: 22,
     mood: "hurt",
     pose: ACTS.leap,
     rot: 30,
-    air: 34,
+    air: 26,
     flip: true,
+    ipad: { y: 0.725, air: 18 },
   },
   {
     id: "duskveil",
@@ -1449,6 +1461,8 @@ const ROULETTE_SPIN: (Pick<
     pose: ACTS.cheer,
     rot: 8,
     air: 12,
+    // Nearer on the iPad, clear of Terradon's shadow behind it.
+    ipad: { y: 0.97, air: 12 },
   },
   {
     id: "coilemur",
