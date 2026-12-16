@@ -395,10 +395,10 @@ function artPoint(b: Wearer, ax: number, ay: number) {
 }
 /** The head top in art units, where skin effects take the head's place. */
 const HEAD_TOP_ART = 55;
-/** The wearer's head top at rest: the step's bob taken back out, which
- *  artPoint adds. */
-const headRestY = (b: Wearer) =>
-  artPoint(b, 100, HEAD_TOP_ART).y + (b.bob ?? 0);
+/** How tall the wearer stands: its ground to its head top at rest, the
+ *  step's bob and the jump taken back out, which artPoint adds. */
+const standing = (b: Wearer) =>
+  plazaGroundY(b) - (artPoint(b, 100, HEAD_TOP_ART).y + (b.bob ?? 0) + b.z);
 /** Runs a skin's effects, entrance and victory for this frame: draws the
  *  back layer, keeps the front layer's calls for skinFxFront. */
 function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
@@ -458,7 +458,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         y,
         headX: head.x,
         headY: head.y,
-        headRestY: headRestY(b),
+        standing: standing(b),
         sc,
         now: o.now,
         dt,
