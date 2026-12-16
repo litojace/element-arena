@@ -1,0 +1,27 @@
+The Founder Pack (com.litojace.elementarena.founder) is a Non-Consumable in-app purchase: one per account, bought once, never used up, and restorable.
+
+WHAT IT GIVES
+- 6,000 in-game coins, spent in the Shop (coins are also earned by playing).
+- Founder frame: a portrait frame (Legendary).
+- Founder aura: an aura worn around the player's fighter (Legendary).
+- "Founder" title shown with the player's name.
+The frame, aura and title are cosmetic and only available from this pack.
+
+WHERE TO FIND IT (from launch)
+1. Open the app and confirm a birth month and year (13 or older).
+2. Tap "Log in" and sign in with the demo account in the Sign-In Information above. A guest pass cannot buy: purchases are tied to an account so they can't be lost, and a guest sees "Save your account first, so your pack can never get lost." instead of Buy.
+3. In the Lobby, tap "Shop" on the left menu.
+4. The Shop opens on the "Today" tab. The "Founder pack" card is at the top: "Supporter pack · one per account", what's inside, "Restore purchases" and a gold "Buy" button showing the App Store's price ($9.99 in the US storefront).
+Tapping the frame, aura or title on the card opens a preview of it.
+
+HOW TO TEST
+1. Tap "Buy $9.99". The App Store purchase sheet opens; confirm with the reviewer's Sandbox Apple Account.
+2. The app sends the signed transaction to our game server, which verifies it with Apple's signature chain (Sandbox transactions are accepted) and grants the pack to the signed-in account. Only after the server confirms is the transaction finished.
+3. Result: the message "Founder pack unlocked! 6,000 coins just landed.", the coin balance at the top right rises by 6,000, and the card now reads "Yours! Thanks for backing the game." with no Buy button. The pack cannot be bought twice on the same account.
+4. Restore: on another device (or after reinstalling), sign in to the same game account and tap "Restore purchases" on the card. A purchase that was already granted is never granted twice.
+
+If the app closes during the purchase, the pack is delivered the next time the player signs in.
+
+The pack is sold only in the iPhone/iPad app through Apple's In-App Purchase. The web version sells nothing, and there are no other purchases, ads or tracking.
+
+The game needs an internet connection: the purchase is verified by our game server, which is running during review.
