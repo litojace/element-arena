@@ -58,11 +58,14 @@ const actionsFor = (rarity: string): Action[] =>
 /**
  * The heritage sets' figures on the website (gen-data.ts HERITAGE), picked
  * by eye from two or three recorded of each set. HERITAGE_TRY=a,b,c records
- * others to choose from.
+ * others to choose from. Every set is listed, Hồn Việt too: its figures
+ * were featured skins until Goldmend took their place (14 Dec), and the
+ * page's Hồn Việt loop then went unrecorded. A figure that is also a
+ * featured skin is recorded once (CLIPS).
  */
 const HERITAGE = (
   process.env.HERITAGE_TRY ??
-  "auralynx-wa-no-kokoro,mystowl-arirang,cindrake-hua-yun,coilemur-alma-mexicana"
+  "halcyra-hon-viet,auralynx-wa-no-kokoro,mystowl-arirang,cindrake-hua-yun,coilemur-alma-mexicana"
 ).split(",");
 /**
  * The Shop spotlight's pieces (gen-data.ts SHOWCASE) that are not featured
@@ -75,7 +78,7 @@ export const SPOTLIGHT_EXTRA: Clip[] = [
     item: "sunbara-sun-dynasty",
     actions: ["victory"],
   },
-  // The four heritage sets (owner, 4 Dec: promote what's new), one figure
+  // The five heritage sets (owner, 4 Dec: promote what's new), one figure
   // each in the Shop's "Make it yours" stage.
   ...HERITAGE.map((item) => ({
     name: item,
@@ -95,6 +98,7 @@ export const SPOTLIGHT_EXTRA: Clip[] = [
   },
 ];
 
+/** Every loop, each name once (a heritage figure can be a featured skin). */
 export const CLIPS: Clip[] = [
   ...champions.flatMap((c) => [
     // The Classic look shows the champion's own moves: its entrance, then
@@ -112,4 +116,4 @@ export const CLIPS: Clip[] = [
     })),
   ]),
   ...SPOTLIGHT_EXTRA,
-];
+].filter((c, i, all) => all.findIndex((o) => o.name === c.name) === i);
