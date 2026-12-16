@@ -2,9 +2,9 @@ import type Phaser from "phaser";
 import { sparkle } from "./skin-fx";
 import { auraTurn } from "./aura-turn";
 import {
-  fadeInOut,
   passingLight,
   riseThenThin,
+  smoothstep,
 } from "../animation/fade-curves";
 import { cycleColour, mixColour } from "../animation/colour-cycle";
 
@@ -114,10 +114,16 @@ function stormTwins(c: Ctx) {
       .fillCircle(px + 2 * d, py + (bob - 2) * d, 0.9 * d);
   });
   // The crackle between them, behind the fighter, now and then.
-  // Each crackle flares and dies within its 140 ms, never popping.
-  const flash = hash(Math.floor(t / 140)),
-    spark = fadeInOut((t / 140) % 1, 0.3, 0.3);
-  if (!c.reduced && flash > 0.45 && at.length === 2) {
+  // Each 140 ms either crackles or not, as before; the change from one to
+  // the next eases over the end of the slot (about 5 frames) rather than
+  // switching, so crackles in a row stay one crackle.
+  const slot = Math.floor(t / 140),
+    blend = smoothstep(0.4, 1, (t / 140) % 1),
+    now = hash(slot),
+    next = hash(slot + 1),
+    spark = (now > 0.45 ? 1 - blend : 0) + (next > 0.45 ? blend : 0),
+    flash = blend < 0.5 ? now : next;
+  if (!c.reduced && spark > 0.01 && at.length === 2) {
     const pts: Pt[] = [];
     for (let k = 0; k <= 6; k++) {
       const s = k / 6;
