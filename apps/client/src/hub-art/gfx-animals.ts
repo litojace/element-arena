@@ -1,6 +1,6 @@
 import { rim } from "./tree-line";
 import { canvasDisplay } from "../canvas-fonts";
-import { riseThenThin } from "../fade-curves";
+import { riseThenThin } from "../animation/fade-curves";
 /**
  * The Plaza's animals (owner, 5 Dec 2026: "thêm nhiều chi tiết và chuyên
  * nghiệp hơn"): the corgi and the other dogs, the cat on the bench, the

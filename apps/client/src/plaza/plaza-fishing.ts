@@ -41,7 +41,7 @@ import { buzz } from "../game-feel";
 import { t, type MessageKey } from "../i18n";
 import { fishElement, fishName, fishRarity } from "./plaza-words";
 import { canvasDisplay } from "../canvas-fonts";
-import { fadeInOut } from "../fade-curves";
+import { fadeInOut } from "../animation/fade-curves";
 
 /** A line in the player's language (createFishing keeps its own `t`, the
  * phase's clock). */

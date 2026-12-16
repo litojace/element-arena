@@ -11,7 +11,7 @@
  */
 import { onHidden, onWindowBlur } from "../app/lifecycle";
 import { BATTLE_GROUND_FLAT } from "../ground";
-import { riseThenThin, smoothstep } from "../fade-curves";
+import { riseThenThin, smoothstep } from "../animation/fade-curves";
 import { CHAT_EMOTES } from "../../../../packages/shared/src/chat";
 import type { ChatQuick } from "../../../../packages/shared/src/chat";
 import type { Reply } from "@arena/shared";

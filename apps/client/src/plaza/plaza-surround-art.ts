@@ -31,7 +31,7 @@ import {
 } from "./plaza-surround";
 import { spot, type Drawable } from "./plaza-depth";
 import { pathCobble } from "./plaza-ground-art";
-import { smoothstep } from "../fade-curves";
+import { smoothstep } from "../animation/fade-curves";
 
 // The hub art is ported, untyped drawing code.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

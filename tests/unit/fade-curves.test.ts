@@ -3,7 +3,7 @@ import {
   fadeInOut,
   riseThenThin,
   smoothstep,
-} from "../../apps/client/src/fade-curves";
+} from "../../apps/client/src/animation/fade-curves";
 
 // Blinks fade (owner, 16 Dec): nothing goes from nothing to full in a frame.
 

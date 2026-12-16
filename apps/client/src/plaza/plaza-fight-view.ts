@@ -26,7 +26,7 @@
 import { PLAZA_FISH_RARITY } from "../../../../packages/shared/src/plaza";
 import type { FightView } from "./plaza-fishing";
 import { FISH_TIER_COLOR } from "./fish-tier-color";
-import { riseThenThin, smoothstep } from "../fade-curves";
+import { riseThenThin, smoothstep } from "../animation/fade-curves";
 
 /** Where the gauge stands (CSS px in the scene): over the Leave button. */
 export interface FightRoom {

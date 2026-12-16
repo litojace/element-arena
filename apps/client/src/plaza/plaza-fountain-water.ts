@@ -24,7 +24,7 @@
  */
 import { GFX } from "../hub-art/gfx";
 import { waterOf } from "./plaza-fountain-art";
-import { riseThenThin } from "../fade-curves";
+import { riseThenThin } from "../animation/fade-curves";
 
 /** The lower bowl and the top bowl (fountainTiers): lip height and radii. */
 export const BOWLS = [
