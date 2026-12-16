@@ -1283,6 +1283,8 @@ export const shop = {
   "shop.title.elemental-botanist": "Elemental Botanist",
   "shop.founder.title": "Founder pack",
   "shop.founder.tag": "Supporter pack · one per account",
+  "shop.founder.ribbon": "Supporter pack",
+  "shop.founder.once": "One per account",
   "shop.founder.blurb": "Back the game early and wear it forever.",
   "shop.founder.inside": "What's inside",
   "shop.founder.coins": "{coins} coins",

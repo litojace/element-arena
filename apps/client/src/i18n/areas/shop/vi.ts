@@ -1249,6 +1249,8 @@ const lines: Lines<typeof shop> = {
   "shop.title.elemental-botanist": "Nhà Thực Vật Nguyên Tố",
   "shop.founder.title": "Gói Sáng Lập",
   "shop.founder.tag": "Gói ủng hộ · mỗi tài khoản một lần",
+  "shop.founder.ribbon": "Gói ủng hộ",
+  "shop.founder.once": "Mỗi tài khoản một lần",
   "shop.founder.blurb": "Ủng hộ game từ sớm, khoe mãi mãi.",
   "shop.founder.inside": "Bên trong có",
   "shop.founder.coins": "{coins} xu",

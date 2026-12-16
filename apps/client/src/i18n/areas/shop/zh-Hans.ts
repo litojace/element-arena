@@ -1148,6 +1148,8 @@ const lines: Lines<typeof shop> = {
   "shop.title.elemental-botanist": "元素植物学家",
   "shop.founder.title": "创始礼包",
   "shop.founder.tag": "支持者礼包 · 每个账号限一次",
+  "shop.founder.ribbon": "支持者礼包",
+  "shop.founder.once": "每个账号限一次",
   "shop.founder.blurb": "早早支持游戏，永久炫耀。",
   "shop.founder.inside": "礼包内容",
   "shop.founder.coins": "{coins} 金币",

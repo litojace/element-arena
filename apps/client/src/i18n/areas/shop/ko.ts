@@ -1201,6 +1201,8 @@ const lines: Lines<typeof shop> = {
   "shop.title.elemental-botanist": "원소 식물학자",
   "shop.founder.title": "창립 팩",
   "shop.founder.tag": "후원 팩 · 계정당 1회",
+  "shop.founder.ribbon": "후원 팩",
+  "shop.founder.once": "계정당 1회",
   "shop.founder.blurb": "초창기부터 응원하고 평생 자랑하세요.",
   "shop.founder.inside": "구성품",
   "shop.founder.coins": "코인 {coins}",
