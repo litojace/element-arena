@@ -297,7 +297,7 @@ something; and type its email and password only in App Store Connect.
 Never put them in this repo. It must **not own the Founder Pack** yet, so
 the reviewer sees Buy.
 
-### Notes for the reviewer (1,988 / 4,000)
+### Notes for the reviewer (2040 / 4,000)
 
 **DRAFT, OWNER: approve before pasting.** The Founder Pack paragraph
 (16 Dec 2026) is store text; it goes into App Store Connect only with
@@ -315,13 +315,13 @@ How to try it quickly:
 3. In the Lobby, tap PLAY. "Vs AI" (Easy, Normal or Hard) plays a full match alone against a bot, with no other players needed. Quick Match, 2v2 and Free-for-all fill empty seats with bots if nobody else is searching.
 4. Move with the left joystick; aim and cast with the skill buttons on the right.
 
-Also in the app: Raids and the Spire (co-op against bosses, playable alone), the Plaza (a shared hangout), the Shop (skins and pets bought only with in-game coins), Friends and chat.
+Also in the app: Raids and the Spire (co-op against bosses, playable alone), the Plaza (a shared hangout), the Shop (skins and pets for in-game coins and Void Shards), Friends and chat.
 
 Accounts: guests play without any personal data. An account (email and password, or Sign in with Apple) keeps progress across devices and the web version. Account deletion is in Settings > Player card > Delete account and removes the account and its data at once.
 
 Safety: chat text is filtered on the server, links and contact details are refused, guests and strangers get quick chat only. Every message and player picture can be reported, and players can block and mute. Reports reach the developer, who acts on them.
 
-In-app purchase: one Non-Consumable, the Founder Pack (product ID com.litojace.elementarena.founder), once per account. It gives 6,000 in-game coins plus three cosmetics only the pack gives: the Founder frame, the Founder aura and the "Founder" title. To find it, log in with the demo account above, then in the Lobby tap Shop > Today: the Founder card is at the top, with "Buy" and "Restore purchases". Guests can't buy: the card asks them to save their account first, so a purchase is never lost. Everything else in the Shop is bought only with in-game coins, earned by playing.
+In-app purchase: one Non-Consumable, the Founder Pack (product ID com.litojace.elementarena.founder), once per account. It gives 6,000 in-game coins plus three cosmetics only the pack gives: the Founder frame, the Founder aura and the "Founder" title. To find it, log in with the demo account above, then in the Lobby tap Shop > Today: the Founder card is at the top, with "Buy" and "Restore purchases". Guests can't buy: the card asks them to save their account first, so a purchase is never lost. Everything else in the Shop is paid for with in-game coins and Void Shards earned by playing; nothing else is sold for real money.
 
 There are no ads, no loot boxes and no tracking.
 
