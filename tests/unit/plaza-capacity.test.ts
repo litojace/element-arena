@@ -13,19 +13,19 @@ const profile = (name: string) => ({
 const QUIET = Date.parse("2026-11-02T21:16:00.000Z");
 const DT = 1 / PLAZA.tick;
 
-/** One Plaza copy holds 60 (docs/network-performance.md, "Plaza capacity"). */
+/** One Plaza copy holds 50 (docs/network-performance.md, "Plaza capacity"). */
 describe("Plaza capacity", () => {
-  it("holds 60 in one copy and opens Plaza 2 for the 61st", () => {
-    expect(PLAZA.capacity).toBe(60);
+  it("holds 50 in one copy and opens Plaza 2 for the 51st", () => {
+    expect(PLAZA.capacity).toBe(50);
     const world = new PlazaWorld(() => 0.5);
-    for (let i = 0; i < 60; i++)
+    for (let i = 0; i < 50; i++)
       expect(
         world.join(`k${i}`, `acc-${i}`, profile(`P${i}`), QUIET).plaza,
       ).toBe(1);
     expect(world.join("late", "acc-late", profile("Late"), QUIET).plaza).toBe(
       2,
     );
-    expect(world.population(1)).toBe(60);
+    expect(world.population(1)).toBe(50);
   });
 
   it("keeps a full copy, all in view round the fountain, far inside a 50 ms tick", () => {
@@ -44,7 +44,7 @@ describe("Plaza capacity", () => {
         y: PLAZA_SQUARE.y + Math.sin(a) * 100,
       });
     }
-    // Everyone is in everyone's view: a full copy sends 60 walkers to each.
+    // Everyone is in everyone's view: a full copy sends 50 walkers to each.
     expect(world.view("k0")!.state.walkers.length).toBeGreaterThanOrEqual(
       PLAZA.capacity,
     );
