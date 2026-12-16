@@ -173,7 +173,10 @@ describe("the ground a champion stands on", () => {
     expect(preview).toContain("flat = MENU_GROUND_FLAT");
     expect(preview).toContain("menuFootprintScale(champion)");
     expect(preview).not.toMatch(/flat = shadow\.ry \/ shadow\.rx/);
-    expect(preview).toContain("groundDrop(champion)");
+    // The stages' one ground point (shadow, aura and rig) takes its drop
+    // from ground.ts.
+    expect(read("shop-preview-layout.ts")).toContain("groundDrop(champion)");
+    expect(preview).toContain("stageGroundPoint(");
     // main.ts and the folders its code moves to (source-files.ts).
     const battle = mainSourceText();
     expect(battle).toContain("groundDrop(p.character)");
