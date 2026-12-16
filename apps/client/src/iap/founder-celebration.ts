@@ -14,6 +14,9 @@
 import type { CharacterId } from "@arena/shared";
 import { FOUNDER_PACK } from "../../../../packages/shared/src/founder-pack";
 import { cosmeticName, titleName } from "../cosmetic-names";
+import { cosmeticPicture } from "../cosmetic-picture";
+import { fighterArt, fighterAvatar, scopeIds } from "../fighter-art";
+import { framePortrait } from "../portraits";
 import { t } from "../i18n";
 import type { RevealItem } from "../reward-reveal";
 import { showRewardPack } from "../results/reward-pack";
@@ -25,8 +28,26 @@ export interface FounderCelebrationDeps extends FounderWearDeps {
   champion(): CharacterId;
 }
 
+/**
+ * The pieces as you will wear them, as on the Shop's Founder card
+ * (founder-card.ts): the frame round your fighter's portrait, and your
+ * fighter standing on the aura.
+ */
+function wornFrame(champion: CharacterId) {
+  return `<span class="reveal-worn-frame">${framePortrait(fighterAvatar(champion, "reveal-founder-frame"), FOUNDER_PACK.frameId)}</span>`;
+}
+function wornAura(champion: CharacterId) {
+  const aura = cosmeticPicture(
+    FOUNDER_PACK.auraId,
+    champion,
+    "reveal-founder-aura",
+  );
+  const fighter = scopeIds(fighterArt(champion), "reveal-founder-fighter");
+  return `<span class="reveal-worn-aura">${aura}<span class="reveal-worn-fighter">${fighter}</span></span>`;
+}
+
 /** The pack as cards: the coins, then the frame, the aura and the title. */
-export function founderRewards(): RevealItem[] {
+export function founderRewards(champion: CharacterId): RevealItem[] {
   const founder = "var(--founder)";
   const source = "";
   return [
@@ -43,6 +64,7 @@ export function founderRewards(): RevealItem[] {
       name: cosmeticName(FOUNDER_PACK.frameId) ?? FOUNDER_PACK.frameId,
       source,
       color: founder,
+      art: wornFrame(champion),
     },
     {
       id: FOUNDER_PACK.auraId,
@@ -50,6 +72,7 @@ export function founderRewards(): RevealItem[] {
       name: cosmeticName(FOUNDER_PACK.auraId) ?? FOUNDER_PACK.auraId,
       source,
       color: founder,
+      art: wornAura(champion),
     },
     {
       id: `title:${FOUNDER_PACK.title}`,
@@ -64,11 +87,12 @@ export function founderRewards(): RevealItem[] {
 
 /** Thank the player and hand the pack over. Resolves when closed. */
 export function celebrateFounder(deps: FounderCelebrationDeps) {
+  const champion = deps.champion();
   return showRewardPack({
     heading: t("shop.founder.welcome"),
     line: t("shop.founder.thanks"),
-    items: founderRewards(),
-    champion: deps.champion(),
+    items: founderRewards(champion),
+    champion,
     wearAll: () => wearFounder(deps),
   });
 }

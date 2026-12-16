@@ -7,7 +7,7 @@ import {
   type RaidSlot,
 } from "../../../packages/shared/src/raid";
 import { itemPicture } from "./shop-ui";
-import { tierChip } from "./tier-chip";
+import { tierChip, titleTierChip } from "./tier-chip";
 import { titleColorOf } from "./title-colors";
 import { titleTag } from "./title-tag";
 import { iconLabel, menuIcon } from "./menu-icons";
@@ -97,6 +97,9 @@ export interface RevealItem {
   /** A title's English name (its tier and colour go by it; `name` is the
    *  player's language). */
   title?: string;
+  /** A picture of its own instead of the item's (markup): the Founder
+   *  frame round your portrait, your fighter on the aura. */
+  art?: string;
 }
 /** A raid reward as the reveal shows it: its boss and its goal. */
 export function raidRevealItem(r: RaidReward): RevealItem {
@@ -119,6 +122,7 @@ export const wearableSlot = (slot: RevealItem["slot"]): slot is RaidSlot =>
 
 /** A card's picture: a title in its lettering, coins, or the item. */
 function cardArt(r: RevealItem, champion: CharacterId) {
+  if (r.art) return r.art;
   if (r.slot === "title")
     // In its tier's look, as it will show on you (title-tag.ts).
     return `<span class="reveal-title-art">${titleTag(r.title ?? r.name, titleColorOf(r.title ?? r.name), { wrap: true })}</span>`;
@@ -132,7 +136,12 @@ export function rewardCard(
   champion: CharacterId,
 ) {
   const r = asReveal(item);
-  const chip = wearableSlot(r.slot) ? tierChip(r.id) : "";
+  // Its rarity: an item's, or a title's tier (none for coins).
+  const chip = wearableSlot(r.slot)
+    ? tierChip(r.id)
+    : r.slot === "title"
+      ? titleTierChip(r.title ?? r.name)
+      : "";
   const source = r.source
     ? `<small class="reveal-source">${escape(r.source)}</small>`
     : "";

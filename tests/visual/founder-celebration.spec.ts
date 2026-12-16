@@ -112,6 +112,35 @@ async function packLayoutProblems(
   }
 }
 
+/**
+ * The four cards line up: each type label on one line, inside its card,
+ * and the pictures and names on the same rows.
+ */
+function rowProblems(pack: Locator) {
+  return pack.evaluate((root) => {
+    const out: string[] = [];
+    const cards = [...root.querySelectorAll(".reveal-card")];
+    const top = (card: Element, sel: string) =>
+      card.querySelector(sel)!.getBoundingClientRect();
+    for (const card of cards) {
+      const slot = card.querySelector(".reveal-slot")!;
+      const r = slot.getBoundingClientRect();
+      const lh = parseFloat(getComputedStyle(slot).lineHeight);
+      if (r.height > lh * 1.5 + 4)
+        out.push(`"${slot.textContent}" on two lines`);
+      const face = card.getBoundingClientRect();
+      if (r.left < face.left || r.right > face.right)
+        out.push(`"${slot.textContent}" wider than its card`);
+    }
+    for (const sel of [".reveal-art", ".reveal-name"]) {
+      const tops = cards.map((c) => top(c, sel).top);
+      if (Math.max(...tops) - Math.min(...tops) > 1)
+        out.push(`${sel} rows ${tops.map((t) => t.toFixed(0)).join(", ")}`);
+    }
+    return out;
+  });
+}
+
 /** Buttons one size, 44 px tall, labels on one line (rule 5). */
 async function buttonProblems(buttons: Locator[]) {
   const out: string[] = [];
@@ -202,6 +231,32 @@ for (const [lang, size] of RUNS)
       }
       const wear = pack.locator(".reveal-wear");
       const later = pack.locator(".reveal-next");
+      // The pieces as worn: your portrait in the frame, your fighter on
+      // the aura (LEAD's review, 16 Dec: not empty pictures).
+      await expect(
+        cards.nth(1).locator(".portrait-frame .portrait-disc svg"),
+      ).toHaveCount(1);
+      await expect(
+        cards.nth(2).locator(".reveal-worn-fighter svg[data-fighter]"),
+      ).toHaveCount(1);
+      // Every piece has its rarity, the title too; the coins have none.
+      for (const i of [1, 2, 3])
+        await expect(cards.nth(i).locator(".tier-chip")).toHaveText(
+          "Legendary",
+          { ignoreCase: true },
+        );
+      await expect(cards.nth(0).locator(".tier-chip")).toHaveCount(0);
+      expect(await rowProblems(pack)).toEqual([]);
+      // On a large screen it grows (LEAD's review: 8 px words at 1440).
+      if (!size.phone) {
+        const px = await cards
+          .nth(1)
+          .locator(".reveal-name")
+          .evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+        expect(px, "a card's name on a desktop").toBeGreaterThanOrEqual(20);
+        const row = (await pack.locator(".reveal-row").boundingBox())!;
+        expect(row.height / size.height).toBeGreaterThanOrEqual(0.4);
+      }
       // The heading, the buttons and the hint on screen too.
       for (const part of [
         pack.locator(".reveal-heading"),
