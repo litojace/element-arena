@@ -12,7 +12,7 @@ import type { CharacterId } from "../../packages/shared/src/index";
 import type { Mood, SkinLook } from "../../apps/client/src/creature-design";
 import { petSvgById } from "../../apps/client/src/pets/pet-art";
 import type { Pose } from "../store-art/pose";
-import { fig, px } from "../store-art/v7/kit";
+import { INK, fig, px } from "../store-art/v7/kit";
 import { noGroundShadow, raised } from "../store-art/v8/perform";
 import { castShadows, figureShadows, type Cast } from "../store-art/v8/shadows";
 import type { Ctx } from "./compose";
@@ -69,7 +69,124 @@ export const ACTS = {
   },
   /** Head tipped, a paw out: "huh?" */
   shrug: { armL: up("armL", 60), armR: up("armR", 60), head: 12 },
+  /** Sat on the floor, legs folded in, paws on the knees. */
+  sit: {
+    legL: -80,
+    legR: 80,
+    body: { dy: 8 },
+    head: { dy: 8 },
+    armL: { dy: 8 },
+    armR: { dy: 8 },
+    tail: { dy: 8 },
+    wings: { dy: 8 },
+  },
+  /** A paw up high to our right, for a neighbour's (mirror the neighbour). */
+  highFive: { armR: up("armR", 100), armL: up("armL", 25), head: 10 },
+  /** Knees tucked, paws up: a jump for joy. */
+  tuck: {
+    armL: up("armL", 95),
+    armR: up("armR", 95),
+    legL: -35,
+    legR: 35,
+    head: -8,
+  },
+  /**
+   * Three-quarter view, leaning into a leap to our right: the near paw
+   * reaching out, the legs and tail trailing (looked at against profile
+   * views, 16 Dec: from the side these champions' limbs hide under the head).
+   */
+  reach: {
+    armR: up("armR", 95),
+    armL: up("armL", 50),
+    legL: 40,
+    legR: 10,
+    tail: -30,
+    head: 10,
+  },
+  /** A paw to the brow: "reporting for duty". */
+  salute: { armR: up("armR", 105), head: -4 },
+  /** Paws on the hips, head cocked: confident. */
+  hips: { armL: { r: -25, dx: 4 }, armR: { r: 25, dx: -4 }, head: 8 },
+  /** A dance move: one paw up, the other out, a foot kicked up. */
+  dance: {
+    armR: up("armR", 100),
+    armL: up("armL", 35),
+    legL: -30,
+    legR: 8,
+    head: 14,
+  },
+  /** A little bow, head down, paws at the sides. */
+  bow: {
+    head: { r: 0, dy: 10 },
+    armL: { r: -20 },
+    armR: { r: 20 },
+    body: { dy: 4 },
+  },
+  /** A big stretch, both paws up, head back. */
+  stretch: {
+    armL: up("armL", 100),
+    armR: up("armR", 100),
+    head: -14,
+    legL: 10,
+    legR: -10,
+  },
+  /** A foot stamped up, paws out: "let's go". */
+  stomp: { legL: -40, armL: up("armL", 60), armR: up("armR", 80), head: -6 },
+  /** In profile: tiptoeing, paws forward, head low. */
+  sneak: { armL: -60, armR: -40, legL: -20, legR: 25, head: 10 },
+  /** In profile: walking, mid-step. */
+  walk: { legL: -18, legR: 14, armL: 20, head: -6 },
+  /** A paw at the chin, head tipped: thinking it over. */
+  think: { armR: { r: -60, dx: -2, dy: 2 }, head: 12 },
+  /** Paws up, flinching back. */
+  scared: {
+    armL: up("armL", 90),
+    armR: up("armR", 90),
+    legL: 10,
+    legR: -10,
+    head: -10,
+  },
 } satisfies Record<string, Pose>;
+
+/** Each act's name, for the checks below and their messages. */
+const ACT_NAME = new Map<Pose, string>(
+  Object.entries(ACTS).map(([name, pose]) => [pose as Pose, name]),
+);
+const actName = (pose: Pose | undefined) =>
+  (pose && ACT_NAME.get(pose)) ?? JSON.stringify(pose ?? {});
+
+/**
+ * Every figure in a set acts its own way (owner, 16 Dec: "biểu cảm và hành
+ * động ... đa dạng và unique, đừng bị lặp lại"): no two champions on one
+ * device's ten shots share an act and a mood. Keyed by the canvas size,
+ * so the iPhone and iPad sets are checked apart; a shot laid out again
+ * (startShot) clears its own entries first.
+ */
+const CAST = new Map<string, Map<string, string>>();
+export function startShot(c: Ctx) {
+  const set = CAST.get(`${c.width}x${c.height}`);
+  if (!set) return;
+  for (const [key, where] of set)
+    if (where.startsWith(`shot ${c.index + 1}:`)) set.delete(key);
+}
+function castOnce(c: Ctx, id: string, pose: Pose | undefined, mood: Mood) {
+  const device = `${c.width}x${c.height}`;
+  const set = CAST.get(device) ?? new Map<string, string>();
+  CAST.set(device, set);
+  const key = `${actName(pose)} / ${mood}`;
+  const here = `shot ${c.index + 1}: ${id}`;
+  const before = set.get(key);
+  if (before)
+    throw new Error(
+      `app store shots (${device}): ${here} repeats "${key}", already ${before}; give it an act or mood of its own`,
+    );
+  set.set(key, here);
+}
+/**
+ * Physics: a figure standing on the floor leans no more than this (degrees)
+ * or it would topple; one in the air may turn as it likes.
+ */
+const STANDING_LEAN = 10;
 
 export type Actor = {
   /** Centre of its feet (or, in the air, of the floor under it), as fractions of the canvas. */
@@ -85,22 +202,33 @@ export type Actor = {
   look?: SkinLook;
   /** Lean, in degrees, round its feet. */
   rot?: number;
-  /** How high off the floor, in u: in the air it casts no shadow. */
+  /**
+   * How high off the floor, in u. Over the floor its shadow stays on the
+   * floor under it, fainter the higher it goes; above the floor's horizon
+   * (nothing under it in the picture) it casts none.
+   */
   air?: number;
-  /** Its shadows, when it stands (LIGHT unless given; [] for none). */
+  /** Its shadows (LIGHT unless given; [] for none). */
   casts?: Cast[];
   z?: number;
 };
 
-/** A champion acting: its own art, posed, with its shadow on the floor when it stands. */
+/** A champion acting: its own art, posed, with its shadow on the floor under it. */
 export function actor(c: Ctx, id: CharacterId, o: Actor) {
   const h = o.h * c.u;
   const x = o.x * c.width;
-  const y = o.y * c.height - (o.air ?? 0) * c.u;
+  const ground = o.y * c.height;
+  const lift = (o.air ?? 0) * c.u;
   const z = o.z ?? 5;
+  clearOfSeams(c, id, x, ground - lift, h);
+  castOnce(c, id, o.pose, o.mood ?? "happy");
+  if (!o.air && Math.abs(o.rot ?? 0) > STANDING_LEAN)
+    throw new Error(
+      `app store shot ${c.index + 1}: ${id} stands leaning ${o.rot} degrees and would fall (at most ${STANDING_LEAN} on the floor)`,
+    );
   const look = {
     x,
-    y,
+    y: ground - lift,
     h,
     dir: o.dir ?? "down",
     flip: o.flip,
@@ -113,11 +241,93 @@ export function actor(c: Ctx, id: CharacterId, o: Actor) {
     whole: true,
     shadow: false,
   };
-  const standing = !o.air;
+  const overFloor = o.y >= floorTop(c);
+  // In the air, the shadow is the figure's own, on the floor under it,
+  // fading as it rises.
+  const fade = Math.max(0.3, 1 - lift / h);
+  const casts = (o.casts ?? [LIGHT]).map((k) => ({
+    ...k,
+    dark: k.dark * fade,
+  }));
   return (
-    (standing ? figureShadows(id, look, o.casts ?? [LIGHT], z - 1) : "") +
+    (overFloor ? figureShadows(id, { ...look, y: ground }, casts, z - 1) : "") +
     fig(id, { ...look, z })
   );
+}
+
+/** The gold medallion on seam k (between shot k and k + 1), in the strip's px. */
+export const seamMedallion = (
+  c: Pick<Ctx, "width" | "height" | "u">,
+  k: number,
+) => ({
+  x: (k + 1) * c.width,
+  y: k % 2 ? c.height * 0.9 : c.height * 0.08,
+  r: 15 * c.u,
+});
+/**
+ * Throws when a figure h tall with its feet at (x, y) in this shot would
+ * stand on one of its seams' medallions, so the strip joins cleanly
+ * (owner's LEAD, 16 Dec). Its box: the art's width either side, its height up.
+ */
+function clearOfSeams(c: Ctx, id: string, x: number, y: number, h: number) {
+  for (const k of [c.index - 1, c.index]) {
+    if (k < 0 || k > c.count - 2) continue;
+    const m = seamMedallion(c, k);
+    const mx = m.x - c.index * c.width;
+    const near = {
+      x: Math.max(x - h * 0.45, Math.min(mx, x + h * 0.45)),
+      y: Math.max(y - h, Math.min(m.y, y)),
+    };
+    if (Math.hypot(near.x - mx, near.y - m.y) < m.r + 1.5 * c.u)
+      throw new Error(
+        `app store shot ${c.index + 1}: ${id} at (${(x / c.width).toFixed(3)}, ${(y / c.height).toFixed(3)}) overlaps the medallion on seam ${k + 1} (${c.width}x${c.height})`,
+      );
+  }
+}
+
+/**
+ * How far in from this shot's left or right edge (a share of its width) a
+ * figure h u tall must stand to clear that seam's medallion, if the
+ * medallion sits low, by the floor; 0 when it sits at the top.
+ */
+export function seamRoom(c: Ctx, side: "left" | "right", h: number) {
+  const k = side === "left" ? c.index - 1 : c.index;
+  if (k < 0 || k > c.count - 2) return 0;
+  const m = seamMedallion(c, k);
+  if (m.y < c.height / 2) return 0;
+  return (m.r + 2 * c.u + 0.45 * h * c.u) / c.width;
+}
+
+/**
+ * Speed lines behind something moving: n ink strokes trailing from (x, y)
+ * (fractions) the opposite way to `angle` (degrees, 0 = to the right, the
+ * way it moves), each `len` u long.
+ */
+export function speedLines(
+  c: Ctx,
+  o: {
+    x: number;
+    y: number;
+    angle: number;
+    len: number;
+    n?: number;
+    z?: number;
+  },
+) {
+  const a = (o.angle * Math.PI) / 180;
+  const [dx, dy] = [Math.cos(a), Math.sin(a)];
+  const [nx, ny] = [-dy, dx];
+  const n = o.n ?? 4;
+  const u = c.u;
+  const lines = Array.from({ length: n }, (_, i) => {
+    const off = (i - (n - 1) / 2) * 3.2 * u;
+    const back = (i % 2) * 2.5 * u;
+    const len = o.len * u * (i % 2 ? 0.7 : 1);
+    const x0 = o.x * c.width + nx * off - dx * back;
+    const y0 = o.y * c.height + ny * off - dy * back;
+    return `<line x1="${x0.toFixed(0)}" y1="${y0.toFixed(0)}" x2="${(x0 - dx * len).toFixed(0)}" y2="${(y0 - dy * len).toFixed(0)}" stroke-width="${(0.9 * u).toFixed(1)}"/>`;
+  }).join("");
+  return `<svg width="${c.width}" height="${c.height}" style="position:absolute;inset:0;overflow:visible;z-index:${o.z ?? 4}"><g stroke="${INK}" stroke-linecap="round" opacity=".75">${lines}</g></svg>`;
 }
 
 let scope = 0;
@@ -129,33 +339,35 @@ export type PetActor = {
   h: number;
   flip?: boolean;
   rot?: number;
-  /** How high off the floor, in u; or "off" for a pet on no floor at all (peeking round the screen): neither casts a shadow. */
+  /** How high off the floor, in u (its shadow stays on the floor, fainter); or "off" for a pet on no floor at all (peeking round the screen, clinging to a word): no shadow. */
   air?: number | "off";
   z?: number;
 };
-/** A pet: its own art (petSvgById), with its shadow on the floor when it sits on it. */
+/** A pet: its own art (petSvgById), with its shadow on the floor under it. */
 export function petActor(c: Ctx, skin: string, o: PetActor) {
   const h = o.h * c.u;
   const lift = typeof o.air === "number" ? o.air * c.u : 0;
   const x = o.x * c.width;
-  const y = o.y * c.height - lift;
+  const ground = o.y * c.height;
   const z = o.z ?? 6;
+  clearOfSeams(c, skin, x, ground - lift, h * 0.9);
   const draw = (fx: number, fy: number, zz: number) => {
     const svg = petSvgById(skin, { scope: `as${++scope}`, fx: true });
     if (!svg) throw new Error(`app store shots: no pet skin "${skin}"`);
     // The art's box is 100 x 100 with the ground at y = 92.
     return `<img src="data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}" style="position:absolute;left:${px(fx - h / 2)};top:${px(fy - h * 0.92)};width:${px(h)};height:${px(h)};transform:rotate(${o.rot ?? 0}deg)${o.flip ? " scaleX(-1)" : ""};transform-origin:50% 92%;z-index:${zz}">`;
   };
-  const standing = o.air === undefined || o.air === 0;
+  const onFloor = o.air !== "off" && o.y >= floorTop(c);
+  const fade = Math.max(0.3, 1 - lift / h);
   return (
-    (standing
+    (onFloor
       ? castShadows(
           (fx, fy) => draw(fx, fy, 0),
-          { x, y },
+          { x, y: ground },
           h * 0.8,
-          [LIGHT],
+          [{ ...LIGHT, dark: LIGHT.dark * fade }],
           z - 1,
         )
-      : "") + draw(x, y, z)
+      : "") + draw(x, ground - lift, z)
   );
 }

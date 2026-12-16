@@ -1,6 +1,6 @@
 # App Store screenshots
 
-Nine landscape screenshots of the real game, at the sizes App Store Connect
+Ten landscape screenshots of the real game, at the sizes App Store Connect
 asks for, each laid out as a marketing shot in the style of the big App
 Store games: one composition per shot (a big headline, a sticker or two,
 the game's own champions acting round the real game screen at its best
@@ -47,17 +47,18 @@ voice (docs/localization.md, "English (en)"); each background takes the
 colour the game already gives that mode or element (`--mode-*`, `--el-*`,
 read from the tokens, never retyped).
 
-| #   | Composition (around a real screen)                                                                                                                                    | Headline                 | Colour       |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ------------ |
-| 1   | The wordmark; Lumiwick's raid painting fills half the frame; the squad on its danger zone: Wombolder braced, Tidefin pointing, Lumoth up in the air, Mystowl cheering | SQUAD UP. BOSS DOWN.     | `mode-raids` |
-| 2   | A diagonal VS split, a gold lightning seam: Cindrake (fire) leaps at the screen fist first, Glacelle (ice) floats on the other side, guard up                         | 1V1 ME, BESTIE           | `mode-duel`  |
-| 3   | A group photo of every champion in rows on the floor, each doing its own thing (`ROLL_CALL`), the real Fighters screen above                                          | 18 FIGHTERS. 9 ELEMENTS. | `el-psychic` |
-| 4   | The blue duo high-fives on its spot (Voltkit jumps up to Halcyra); the red duo (Pangrove, Mystowl) squares up and calls them out                                      | BRING YOUR DUO           | `mode-teams` |
-| 5   | Four ways in to the closing ring round the screen: Coilemur and Sunbara jump in from the top corners, Pyranda and Shadopus charge along the floor                     | EVERYONE VS. EVERYONE    | `mode-ffa`   |
-| 6   | A tower climbing floors 1 to 70 under a gold medal, Astrabun bounding up it, a dizzy Mossloth at its foot pointing up                                                 | CLIMB 70 FLOORS          | `mode-spire` |
-| 7   | The Plaza edge to edge, chat bubbles, hearts and stars flying out, Sunbara hopping up to wave                                                                         | THE PLAZA IS THE VIBE    | `el-nature`  |
-| 8   | Pyranda in four skins (Rare, Epic, Legendary, Mythical) on spotlights, each striking its own pose                                                                     | FITS FOR DAYS            | `el-fire`    |
-| 9   | Pets peeking round the screen and clinging to the headline; Tidefin strolls in with its Shellkin, a Sproutling bobbing overhead                                       | PETS THAT TAG ALONG      | `el-aura`    |
+| #   | Composition (around a real screen)                                                                                                                                                                                                | Headline                     | Colour          |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | --------------- |
+| 1   | The wordmark; Lumiwick's raid painting fills half the frame; the squad on its danger zone: Wombolder stamping, Tidefin pointing, Lumoth (a moth) flying up, Mystowl saluting                                                      | SQUAD UP. BOSS DOWN.         | `mode-raids`    |
+| 2   | A diagonal VS split, a gold lightning seam: Cindrake (fire) leaps at the screen in three-quarter view, paw reaching, speed lines behind; Glacelle (ice) floats on the other side, guard up                                        | 1V1 ME, BESTIE               | `mode-duel`     |
+| 3   | A group photo of every champion in rows on the floor, each with an act and a mood of its own (`ROLL_CALL`: a stretch, a high five between neighbours, sitting, a kick, thinking, a bow, a dance, sneaking, jumps in the back row) | 18 FIGHTERS. 9 ELEMENTS.     | `el-psychic`    |
+| 4   | The blue duo fired up on its spot (Voltkit jumping in, waving); the red duo squares up, hands on hips, Mystowl flying over Pangrove to call them out                                                                              | BRING YOUR DUO               | `mode-teams`    |
+| 5   | Four ways in to the closing ring round the screen: Coilemur and Sunbara jump in high off the floor, Pyranda charges along it, Shadopus flinches                                                                                   | EVERYONE VS. EVERYONE        | `mode-ffa`      |
+| 6   | A tower climbing floors 1 to 70 under a gold medal, Astrabun bounding up it, a dizzy Mossloth at its foot pointing up                                                                                                             | CLIMB 70 FLOORS              | `mode-spire`    |
+| 7   | The Plaza edge to edge, chat bubbles, hearts and stars flying out, Sunbara hopping up to wave                                                                                                                                     | THE PLAZA IS THE VIBE        | `el-nature`     |
+| 8   | Pyranda in four skins (Rare, Epic, Legendary, Mythical) on spotlights: hands on hips, a salute, a jump, a dance                                                                                                                   | FITS FOR DAYS                | `el-fire`       |
+| 9   | Pets peeking round the screen; Tidefin strolls in with its Shellkin, a Sproutling (which flies) bobbing overhead                                                                                                                  | PETS THAT TAG ALONG          | `el-aura`       |
+| 10  | Roulette (NEW): the real PLAY screen with its Roulette card; a big "?" spins champions out, and Coilemur has landed, dizzy                                                                                                        | RANDOM FIGHTER. EVERY ROUND. | `mode-roulette` |
 
 ## The champions round the screens
 
@@ -69,20 +70,38 @@ bad, and each sticker has only one pose"). `scripts/app-store/figures.ts`:
 - **The game's own art and line.** `creatureSvg` and `petSvgById`, with
   their own 0.8 outline (`OUTLINE_WEIGHT`), no sticker edge and no drop
   shadow on the figure; the menu art's flat ground ellipse is taken out.
-- **Each one acts.** Poses turn the arms, legs, tail and head round the
-  joints the match rig uses (`store-art/pose.ts`), from a small set of
-  acts (`ACTS`: cheer, wave, point, guard, punch, kick, leap, shrug),
-  with moods, leans, jumps and front or side views, so no two neighbours
-  stand the same way. An arm turns no further than about 100 degrees: past
+- **Each one acts, its own way.** Poses turn the arms, legs, tail and head
+  round the joints the match rig uses (`store-art/pose.ts`), from a set of
+  acts (`ACTS`: cheer, wave, point, guard, kick, leap, shrug, sit, high
+  five, tuck, reach, salute, hips, dance, bow, stretch, stomp, sneak, walk,
+  think, scared), each with a mood (the game's five faces). No two figures
+  on one device's set share an act and a mood (owner, 16 Dec: "đa dạng và
+  unique, đừng bị lặp lại"): `actor` throws on a repeat, naming both. An arm turns no further than about 100 degrees: past
   that, the paw goes behind the head on these champions.
 - **A shadow only on a floor.** The panorama has a floor (`floor` in
   `compose.ts`): one shade across the whole strip below a horizon, so it
   joins at the seams; a shot with its own backdrop lays it again over that.
-  A figure standing on it casts its silhouette on it from one light, high
-  in front and to the left (`LIGHT`, through `store-art/v8/shadows.ts`);
-  the Shop's line-up is lit from straight above (`SPOTLIT`). Anything in
-  the air (a jump, Glacelle floating, a flying Sproutling, a pet peeking
-  round the screen) casts none.
+  A figure over it casts its silhouette on it from one light, high in front
+  and to the left (`LIGHT`, through `store-art/v8/shadows.ts`); the Shop's
+  line-up is lit from straight above (`SPOTLIT`). A figure jumping or
+  flying over the floor leaves its shadow on the floor under it, fainter
+  the higher it is; one with no floor under it in the picture (above the
+  horizon, a pet peeking round the screen or clinging to a word) casts
+  none.
+- **Real-world physics, even in a cartoon** (owner, 16 Dec). A figure
+  standing on the floor leans 10 degrees at most, or `actor` throws (it
+  would fall); only champions and pets that fly or float stay up (Lumoth,
+  Mystowl, Glacelle, Duskveil, a Sproutling), the rest are mid-jump off the
+  floor with their shadow under them; nothing hangs off a word; and one
+  light casts every shadow.
+- **Three-quarter for a leap.** From the side these champions' limbs hide
+  under their big heads, so a leap or a charge is drawn three-quarter
+  (`ACTS.reach`: leaning in, the near paw reaching, legs and tail
+  trailing), with ink speed lines behind (`speedLines`).
+- **Clear of the seams.** No figure stands on a seam's medallion, so the
+  strip joins cleanly: `actor` and `petActor` throw when one would, naming
+  the shot, figure and seam, and `seamRoom` says how far in from an edge a
+  figure must stand where the medallion sits by the floor.
 - **Skills stay in the screens.** The battle draws its effects as light for
   a dark court; laid on the bright poster colours outside the screen they
   wash out (tried 16 Dec with Crest Flare and Frost Breath, captured as the
@@ -94,6 +113,11 @@ an 8-frame burst (saved to `raw/<device>/burst/`), and the frame with the
 most effects is kept unless `PICK` names one (`PICK=raid:3`); the picks
 made by eye are in the script. Every real screen is shown whole, at its own aspect, inside a device frame whose bezel keeps the rounded corners off the HUD (owner, 8 Dec). No character's face is covered or
 turned away, and no word sits on busy art.
+
+Roulette (shot 10) is a free-for-all where nobody picks: everyone gets a
+random fighter each round (`FILL_MATCH.roulette`, the `random` rule), and
+it is marked NEW on the PLAY screen; its colour is `--mode-roulette`, as on
+that screen's card.
 
 Every number is checked against the code (18 `FIGHTER_IDS` in 9
 elements, 70 `SPIRE_FLOORS`, seven raid bosses, `RULES.roundsToWin` 3, a
@@ -126,7 +150,7 @@ touch, as in `tests/visual/ipad-app-screens.spec.ts`) at the iPad Pro 13"
 size, 1376 × 1032 points at 2x, with only the home bar's inset (an iPad
 has no notch). See [the iOS app, iPad](ios-app.md#ipad).
 
-To change a shot's words, colour or composition, edit `SHOTS` in `scripts/app-store/compose.ts`; to change the screen, its scene in `scripts/app-store/scenes.ts` (the Spire, Shop and Pets scenes live there too, shared with the README). The README's pictures use the same scenes (`scripts/readme/`, [development](development.md#readme-pictures)).
+To change a shot's words, colour or composition, edit `SHOTS` in `scripts/app-store/compose.ts`; to change the screen, its scene in `scripts/app-store/scenes.ts` (the Spire, Shop, Pets and Roulette scenes live there too; all but Roulette are shared with the README). The README's pictures use the same scenes (`scripts/readme/`, [development](development.md#readme-pictures)).
 `SCENES=duel,ffa` renders only those (by scene name); `RAID_BOSS` and `RAID_ATTACK` try
 another boss.
 

@@ -25,6 +25,7 @@ import {
   middayZone,
   pets,
   play,
+  roulette,
   player,
   shop,
   spire,
@@ -125,7 +126,7 @@ function fxScore(png: Buffer) {
 
 /** Every scene the set uses, by name. */
 const BY_NAME: Record<string, Scene> = Object.fromEntries(
-  [...SCENES, spire, shop, pets].map((s) => [s.name, s]),
+  [...SCENES, spire, shop, pets, roulette].map((s) => [s.name, s]),
 );
 
 async function captureScene(browser: any, device: Device, scene: Scene) {

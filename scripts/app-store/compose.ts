@@ -28,6 +28,10 @@ import {
   actor,
   floorTop,
   petActor,
+  seamMedallion,
+  seamRoom,
+  speedLines,
+  startShot,
   type Actor,
 } from "./figures";
 
@@ -343,9 +347,7 @@ function panorama(c: Ctx, colors: string[]) {
   }
   const line = `M${pts.join(" L")}`;
   const seams = Array.from({ length: n - 1 }, (_, k) => {
-    const x = (k + 1) * c.width;
-    const y = k % 2 ? H * 0.9 : H * 0.08;
-    const r = 15 * u;
+    const { x, y, r } = seamMedallion(c, k);
     return `<circle cx="${x}" cy="${y}" r="${r}" fill="${GOLD}" stroke="${INK}" stroke-width="${0.5 * u}"/><circle cx="${x}" cy="${y}" r="${r * 0.55}" fill="${PAPER}" stroke="${INK}" stroke-width="${0.5 * u}"/>`;
   }).join("");
   return `<div style="position:absolute;top:0;left:${px(-c.index * c.width)};width:${px(W)};height:${px(H)};z-index:0;
@@ -514,10 +516,11 @@ const RAID_SQUAD: (Pick<
     x: 0.64,
     y: 0.93,
     mood: "focus",
-    pose: ACTS.guard,
+    pose: ACTS.stomp,
     rot: -4,
   },
   { id: "tidefin", x: 0.71, y: 0.97, mood: "focus", pose: ACTS.point, rot: 6 },
+  // Lumoth is a moth: it flies.
   {
     id: "lumoth",
     x: 0.82,
@@ -525,28 +528,49 @@ const RAID_SQUAD: (Pick<
     mood: "happy",
     pose: ACTS.leap,
     rot: -8,
-    air: 5,
+    air: 7,
   },
-  { id: "mystowl", x: 0.89, y: 0.93, mood: "happy", pose: ACTS.cheer, rot: 5 },
+  {
+    id: "mystowl",
+    x: 0.89,
+    y: 0.93,
+    mood: "normal",
+    pose: ACTS.salute,
+    rot: 4,
+  },
 ];
 
+/** What a champion does in the group photo (shot 3). */
+type Beat = Pick<Actor, "dir" | "flip" | "mood" | "pose" | "rot" | "air"> & {
+  /** A step towards a neighbour (in slots): the high-five pair. */
+  nudge?: number;
+};
 /**
- * What each champion does in the group photo (shot 3), dealt round the
- * roster in order, so a new champion joins the photo with no change here.
+ * The group photo's beats, one per champion in FIGHTER_IDS order, each an
+ * act and a mood no one else in the set has (figures.ts checks it). The
+ * high five is a pair of neighbours in one row on both devices (slots 1
+ * and 2); the jumps are in the back row on both (slots 13 and 15). A new
+ * champion needs a beat of its own here: the check names it.
  */
-const ROLL_CALL: Pick<
-  Actor,
-  "dir" | "flip" | "mood" | "pose" | "rot" | "air"
->[] = [
-  { pose: ACTS.cheer, mood: "happy", rot: -4 },
-  { pose: ACTS.point, mood: "focus", rot: 6 },
-  { pose: ACTS.leap, mood: "happy", rot: 8, air: 6 },
-  { pose: ACTS.wave, mood: "happy", rot: 3 },
-  { pose: ACTS.guard, mood: "focus" },
-  { pose: ACTS.shrug, mood: "dizzy", rot: -6 },
-  { dir: "left", flip: true, pose: ACTS.kick, mood: "focus", rot: 10 },
-  { pose: ACTS.cheer, mood: "happy", rot: 5, air: 4 },
-  { pose: ACTS.wave, mood: "happy", rot: -5, flip: true },
+const ROLL_CALL: Beat[] = [
+  { pose: ACTS.stretch, mood: "normal" },
+  { pose: ACTS.highFive, mood: "happy", rot: 6, nudge: 0.12 },
+  { pose: ACTS.highFive, mood: "normal", rot: -6, flip: true, nudge: -0.12 },
+  { pose: ACTS.sit, mood: "happy" },
+  { dir: "left", flip: true, pose: ACTS.kick, mood: "focus", rot: 6 },
+  { pose: ACTS.think, mood: "normal", rot: 3 },
+  { pose: ACTS.bow, mood: "happy" },
+  { pose: ACTS.point, mood: "happy", rot: 5 },
+  { pose: ACTS.shrug, mood: "dizzy", rot: -5 },
+  { pose: ACTS.dance, mood: "normal", rot: -6 },
+  { pose: ACTS.guard, mood: "normal", rot: 3 },
+  { dir: "left", flip: true, pose: ACTS.sneak, mood: "focus", rot: 4 },
+  { pose: ACTS.sit, mood: "normal", flip: true },
+  { pose: ACTS.tuck, mood: "focus", rot: 8, air: 8 },
+  { pose: ACTS.stomp, mood: "happy", rot: 4 },
+  { pose: ACTS.leap, mood: "dizzy", rot: -14, air: 7 },
+  { pose: ACTS.salute, mood: "happy", rot: -3 },
+  { pose: ACTS.think, mood: "focus", rot: -4 },
 ];
 
 export const SHOTS: Shot[] = [
@@ -571,8 +595,8 @@ export const SHOTS: Shot[] = [
           kind: "gold",
         }),
         // The squad on the danger zone, each ready its own way: Wombolder
-        // braced, Tidefin pointing the boss out, Lumoth up in the air,
-        // Mystowl cheering them on.
+        // stamping, Tidefin pointing the boss out, Lumoth (a moth) flying
+        // up, Mystowl saluting.
         ...RAID_SQUAD.map((m) =>
           actor(c, m.id, {
             ...m,
@@ -616,24 +640,33 @@ export const SHOTS: Shot[] = [
         // The lightning seam.
         `<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;z-index:2"><polyline points="58,0 52,38 57,40 46,100" fill="none" stroke="${INK}" stroke-width="1.6" vector-effect="non-scaling-stroke" style="stroke-width:${px(3.4 * c.u)}"/><polyline points="58,0 52,38 57,40 46,100" fill="none" stroke="${GOLD}" vector-effect="non-scaling-stroke" style="stroke-width:${px(1.6 * c.u)}"/></svg>`,
         screen(c, { x, y, w }),
-        // Cindrake leaps out of the screen's corner at Glacelle, fist
-        // first; Glacelle floats on the other side, guard up, unbothered.
+        // Cindrake leaps at the screen and at Glacelle, in three-quarter
+        // view so its body, reaching paw and trailing legs read (from the
+        // side its limbs hide under its head), speed lines behind it;
+        // Glacelle floats on the other side, guard up, unbothered.
+        speedLines(c, {
+          x: c.ipad ? 0.06 : 0.07,
+          y: c.ipad ? 0.8 : 0.72,
+          angle: -28,
+          len: c.ipad ? 11 : 14,
+          n: 4,
+          z: 5,
+        }),
         actor(c, "cindrake", {
-          x: c.ipad ? 0.17 : 0.16,
+          // On the iPad, clear of the screen's corner.
+          x: c.ipad ? 0.11 : 0.12,
           y: 0.985,
-          h: c.ipad ? 32 : 50,
-          dir: "left",
-          flip: true,
+          h: c.ipad ? 30 : 48,
           mood: "focus",
-          pose: ACTS.punch,
-          rot: 18,
-          air: c.ipad ? 10 : 14,
+          pose: ACTS.reach,
+          rot: 26,
+          air: c.ipad ? 9 : 12,
           z: 6,
         }),
         actor(c, "glacelle", {
-          x: c.ipad ? 0.87 : 0.875,
+          x: 1 - Math.max(0.125, seamRoom(c, "right", c.ipad ? 30 : 48)),
           y: 0.985,
-          h: c.ipad ? 32 : 50,
+          h: c.ipad ? 30 : 48,
           mood: "focus",
           pose: { ...ACTS.guard, head: 8 },
           rot: -7,
@@ -667,33 +700,50 @@ export const SHOTS: Shot[] = [
       const ids = FIGHTER_IDS as readonly CharacterId[];
       const rows = c.ipad ? 3 : 2;
       const perRow = Math.ceil(ids.length / rows);
-      const cards = ids
-        .map((id, i) => {
-          const row = Math.floor(i / perRow);
-          const k = i % perRow;
-          // Row 0 is the front: lowest on the canvas, biggest, drawn over the rest.
-          const depth = row;
-          const beat = ROLL_CALL[i % ROLL_CALL.length];
-          // Each row back stands higher on the floor and a little smaller, so
-          // every face clears the heads in front.
-          const h = (c.ipad ? 22 : 27) * (1 - depth * 0.1);
-          const left = c.ipad ? 0.07 : 0.05;
-          const span = 1 - 2 * left;
-          // Each row stands in the gaps of the one in front.
-          const x = left + (span * (k + 0.5 * (depth % 2) + 0.25)) / perRow;
-          const y = 0.985 - depth * (c.ipad ? 0.105 : 0.15);
-          // Only the back row jumps: nobody stands behind it to be hidden.
-          const air = depth === rows - 1 ? beat.air : undefined;
-          return actor(c, id, {
-            ...beat,
-            x,
-            y,
-            h,
-            air,
-            z: 20 - depth * 5 + (k % 2),
-          });
-        })
-        .join("");
+      // Row 0 is the front: lowest on the canvas, biggest, drawn over the
+      // rest. Each row back stands higher on the floor and a little
+      // smaller, so every face clears the heads in front.
+      const size = (depth: number) => (c.ipad ? 22 : 26) * (1 - depth * 0.1);
+      // Clear of the seams' medallions where they sit by the floor.
+      const left = Math.max(c.ipad ? 0.07 : 0.05, seamRoom(c, "left", size(0)));
+      const right = Math.max(
+        c.ipad ? 0.07 : 0.05,
+        seamRoom(c, "right", size(0)),
+      );
+      const span = 1 - left - right;
+      const cards = Array.from({ length: rows }, (_, depth) => {
+        const start = depth * perRow;
+        const row = ids.slice(start, start + perRow);
+        return row
+          .map((id, k) => {
+            const dealt = ROLL_CALL[start + k];
+            if (!dealt)
+              throw new Error(
+                `app store shot 3: no beat for ${id} (ROLL_CALL has ${ROLL_CALL.length}); give it one of its own`,
+              );
+            const { nudge = 0, ...beat } = dealt;
+            // A jump in front of a row would hide a face behind it.
+            if (beat.air && depth < rows - 1)
+              throw new Error(
+                `app store shot 3: ${id} jumps in row ${depth + 1} of ${rows}; only the back row jumps`,
+              );
+            // On the iPad the back row stands just under the screen: a
+            // small hop keeps the screen whole.
+            const act = { ...beat, air: beat.air && (c.ipad ? 3 : beat.air) };
+            // Each row stands in the gaps of the one in front.
+            const x =
+              left + (span * (k + nudge + 0.5 * (depth % 2) + 0.25)) / perRow;
+            const y = 0.985 - depth * (c.ipad ? 0.105 : 0.15);
+            return actor(c, id, {
+              ...act,
+              x,
+              y,
+              h: size(depth),
+              z: 20 - depth * 5 + (k % 2),
+            });
+          })
+          .join("");
+      }).join("");
       const w = c.ipad ? 0.49 : 0.44;
       return [
         screen(c, {
@@ -726,9 +776,9 @@ export const SHOTS: Shot[] = [
     scene: "teams",
     color: "mode-teams",
     compose: (c) => {
-      const w = c.ipad ? 0.54 : 0.5;
+      const w = c.ipad ? 0.5 : 0.5;
       const x = (1 - w) / 2;
-      const y = c.ipad ? 0.3 : 0.27;
+      const y = c.ipad ? 0.27 : 0.27;
       // Each duo's spot on the floor, inside the canvas: a cut disc would
       // run into the next shot, which has none.
       const discW = c.ipad ? 30 : 44;
@@ -736,17 +786,23 @@ export const SHOTS: Shot[] = [
         `<div style="position:absolute;left:${px(cx * c.width - (discW / 2) * c.u)};top:${px(0.84 * c.height)};width:${px(discW * c.u)};height:${px(discW * 0.3 * c.u)};border-radius:50%;background:${col}aa;border:${px(0.7 * c.u)} solid ${INK};z-index:4"></div>`;
       const blue = token("el-water");
       const red = token("tx-hot");
+      // The red duo's anchor stands clear of the seam's medallion.
+      // The red duo's anchor, and its spot, stand clear of the seam's
+      // medallion (seamRoom measures a figure's half width as 0.45 h).
+      const pangroveH = c.ipad ? 20 : 36;
+      const pangroveX =
+        1 - seamRoom(c, "right", Math.max(pangroveH, discW / 2 / 0.45));
       return [
         screen(c, { x, y, w, tilt: -1.5 }),
         disc(c.ipad ? 0.125 : 0.12, blue),
-        // The blue duo high-fives, Voltkit jumping up to meet Halcyra's
-        // wing; across the screen the red duo squares up and calls them out.
+        // The blue duo fired up, Voltkit jumping in waving; across the
+        // screen the red duo squares up and calls them out.
         actor(c, "halcyra", {
           x: c.ipad ? 0.07 : 0.06,
           y: 0.9,
           h: c.ipad ? 22 : 36,
-          mood: "happy",
-          pose: ACTS.wave,
+          mood: "focus",
+          pose: ACTS.cheer,
           rot: 6,
           z: 5,
         }),
@@ -755,40 +811,42 @@ export const SHOTS: Shot[] = [
           y: 0.93,
           h: c.ipad ? 24 : 40,
           flip: true,
-          mood: "happy",
-          pose: { ...ACTS.wave, legL: -18, legR: 14 },
+          mood: "focus",
+          pose: ACTS.wave,
           rot: -10,
           air: c.ipad ? 5 : 7,
           z: 6,
         }),
-        disc(c.ipad ? 0.875 : 0.88, red),
+        disc(pangroveX, red),
         actor(c, "pangrove", {
-          x: c.ipad ? 0.82 : 0.83,
+          x: pangroveX,
           y: 0.93,
-          h: c.ipad ? 24 : 40,
+          h: pangroveH,
           mood: "focus",
-          pose: ACTS.guard,
+          pose: ACTS.hips,
           rot: -3,
           z: 6,
         }),
+        // Mystowl flies up over its partner, its shadow on the floor below.
         actor(c, "mystowl", {
-          x: c.ipad ? 0.925 : 0.925,
-          y: 0.9,
-          h: c.ipad ? 22 : 36,
+          x: c.ipad ? 0.9 : 0.905,
+          y: 0.93,
+          h: c.ipad ? 20 : 32,
           flip: true,
-          mood: "focus",
+          mood: "normal",
           pose: ACTS.point,
-          rot: -6,
-          z: 5,
+          rot: -10,
+          air: c.ipad ? 22 : 21,
+          z: 7,
         }),
         sticker(c, "Blue team", {
           x: c.ipad ? 0.17 : 0.13,
-          y: c.ipad ? 0.52 : 0.4,
+          y: c.ipad ? 0.45 : 0.3,
           rot: -8,
         }),
         sticker(c, "Red team", {
           x: c.ipad ? 0.83 : 0.87,
-          y: c.ipad ? 0.52 : 0.4,
+          y: c.ipad ? 0.45 : 0.3,
           rot: 8,
         }),
         headline(c, {
@@ -817,47 +875,59 @@ export const SHOTS: Shot[] = [
       const frameW = w * c.width;
       const frameH = ((frameW - 2 * bezel) * c.height) / c.width + 2 * bezel;
       const frameCy = (y * c.height + frameH / 2) / c.height;
+      // Pyranda charges in low from the left, clear of the seam's medallion.
+      const pyrandaX = Math.max(
+        c.ipad ? 0.14 : 0.16,
+        seamRoom(c, "left", c.ipad ? 30 : 42),
+      );
       return [
         // The owner's pick (8 Dec): B, the closing ring round the frame.
         ffaBackdrop(c, process.env.FFA_FX ?? "B", frameCy, frameW, frameH),
         screen(c, { x, y, w, tilt: 1.5 }),
         // Four ways in: two jump in from the top corners, two charge
         // along the floor, everyone at the ring in the middle.
+        // Jumped up off the floor, their shadows down on it.
         actor(c, "coilemur", {
           x: c.ipad ? 0.12 : 0.13,
-          y: 0.56,
+          y: 0.9,
           h: c.ipad ? 22 : 30,
           mood: "focus",
           pose: ACTS.leap,
           rot: 18,
-          air: 4,
+          air: c.ipad ? 30 : 38,
         }),
         actor(c, "sunbara", {
           x: c.ipad ? 0.88 : 0.87,
-          y: 0.56,
+          y: 0.9,
           h: c.ipad ? 22 : 30,
           flip: true,
           mood: "happy",
-          pose: ACTS.leap,
+          pose: ACTS.tuck,
           rot: -18,
-          air: 4,
+          air: c.ipad ? 30 : 38,
+        }),
+        speedLines(c, {
+          x: pyrandaX - 0.035,
+          y: 0.86,
+          angle: -12,
+          len: c.ipad ? 9 : 12,
+          n: 3,
         }),
         actor(c, "pyranda", {
-          x: c.ipad ? 0.14 : 0.16,
+          x: pyrandaX,
           y: 0.985,
           h: c.ipad ? 30 : 42,
-          dir: "left",
-          flip: true,
-          mood: "focus",
-          pose: ACTS.punch,
-          rot: 8,
+          mood: "normal",
+          pose: ACTS.reach,
+          rot: 14,
+          air: 3,
         }),
         actor(c, "shadopus", {
           x: c.ipad ? 0.86 : 0.84,
           y: 0.985,
           h: c.ipad ? 30 : 42,
-          mood: "focus",
-          pose: ACTS.guard,
+          mood: "hurt",
+          pose: ACTS.scared,
           rot: -6,
         }),
         headline(c, {
@@ -926,7 +996,7 @@ export const SHOTS: Shot[] = [
           y: 0.62,
           h: c.ipad ? 20 : 26,
           mood: "happy",
-          pose: { ...ACTS.cheer, legL: -20, legR: 16 },
+          pose: ACTS.cheer,
           rot: -14,
           air: 3,
           z: 6,
@@ -995,7 +1065,7 @@ export const SHOTS: Shot[] = [
           y: 0.99,
           h: c.ipad ? 24 : 34,
           mood: "happy",
-          pose: { ...ACTS.wave, legL: -16, legR: 12 },
+          pose: ACTS.wave,
           rot: -8,
           air: 5,
         }),
@@ -1027,25 +1097,25 @@ export const SHOTS: Shot[] = [
           skin: "pyranda-chestnut-grove",
           label: "Rare",
           rarity: "r-rare",
-          act: { mood: "happy", pose: ACTS.wave, rot: -5 },
+          act: { mood: "happy", pose: ACTS.hips, rot: -5 },
         },
         {
           skin: "pyranda-afterburner",
           label: "Epic",
           rarity: "r-epic",
-          act: { mood: "focus", pose: ACTS.guard, rot: 4 },
+          act: { mood: "focus", pose: ACTS.salute, rot: 4 },
         },
         {
           skin: "pyranda-nova-vanguard",
           label: "Legendary",
           rarity: "r-legendary",
-          act: { mood: "happy", pose: ACTS.leap, rot: -8, air: 4 },
+          act: { mood: "normal", pose: ACTS.leap, rot: -8, air: 4 },
         },
         {
           skin: "pyranda-harvest-moon",
           label: "Mythical",
           rarity: "r-mythic",
-          act: { mood: "happy", pose: ACTS.cheer, rot: 5, flip: true },
+          act: { mood: "happy", pose: ACTS.dance, rot: 5, flip: true },
         },
       ];
       const w = c.ipad ? 0.43 : 0.4;
@@ -1126,14 +1196,15 @@ export const SHOTS: Shot[] = [
           z: 6,
         }),
         // On the floor: Tidefin strolls in with its Shellkin trotting
-        // after it, and a Sproutling, which flies, bobbing overhead.
+        // after it (neither flies), and a Sproutling, which does, bobbing
+        // overhead.
         actor(c, "tidefin", {
           x: c.ipad ? 0.88 : 0.87,
           y: 0.975,
           h: c.ipad ? 24 : 34,
           dir: "left",
           mood: "happy",
-          pose: { legL: -18, legR: 14, armL: 20, head: -6 },
+          pose: ACTS.walk,
           rot: -4,
           z: 6,
         }),
@@ -1145,10 +1216,12 @@ export const SHOTS: Shot[] = [
         }),
         petActor(c, "pet-sproutling-classic", {
           x: c.ipad ? 0.8 : 0.805,
-          y: 0.62,
+          y: 0.97,
           h: c.ipad ? 11 : 14,
           rot: -8,
-          air: c.ipad ? 2 : 3,
+          // A Sproutling flies (PETS.sproutling.flies): up over the floor,
+          // its shadow faint on it below.
+          air: c.ipad ? 32 : 36,
           z: 7,
         }),
         headline(c, {
@@ -1159,15 +1232,6 @@ export const SHOTS: Shot[] = [
           align: "center",
           size: c.ipad ? 8 : 10,
         }),
-        // Clinging to the headline's end.
-        petActor(c, "pet-quillpup-classic", {
-          x: c.ipad ? 0.82 : 0.715,
-          y: c.ipad ? 0.215 : 0.215,
-          h: c.ipad ? 11 : 13,
-          rot: 14,
-          air: "off",
-          z: 11,
-        }),
         sticker(c, "Follows you everywhere", {
           x: c.ipad ? 0.2 : 0.14,
           y: c.ipad ? 0.93 : 0.9,
@@ -1176,10 +1240,105 @@ export const SHOTS: Shot[] = [
       ].join("");
     },
   },
+  {
+    // Roulette (NEW): nobody picks, everyone gets a random fighter each
+    // round. The real PLAY screen with its Roulette card; a big "?" spins
+    // champions out like a slot reel, and one has landed, dizzy.
+    scene: "roulette",
+    color: "mode-roulette",
+    compose: (c) => {
+      const w = c.ipad ? 0.56 : 0.5;
+      const qx = c.ipad ? 0.8 : 0.79;
+      const qy = c.ipad ? 0.6 : 0.62;
+      const qr = c.ipad ? 8 : 11;
+      return [
+        screen(c, { x: 0.045, y: c.ipad ? 0.3 : 0.27, w, tilt: -2 }),
+        // The Roulette card's own dice (themes/poster/play-modes.css
+        // .pm-dice): an ink tile tipped back, the mode's yellow "?", a cream
+        // edge; round and soft behind it, a glow (owner, 16 Dec: no spikes).
+        `<div style="position:absolute;left:${px(qx * c.width - qr * 2.2 * c.u)};top:${px(qy * c.height - qr * 2.2 * c.u)};width:${px(qr * 4.4 * c.u)};height:${px(qr * 4.4 * c.u)};border-radius:50%;background:radial-gradient(circle, ${PAPER}e6 0, ${PAPER}80 34%, ${PAPER}00 70%);z-index:3"></div>`,
+        `<div style="position:absolute;left:${px(qx * c.width - qr * c.u)};top:${px(qy * c.height - qr * c.u)};width:${px(2 * qr * c.u)};height:${px(2 * qr * c.u)};transform:rotate(-8deg);background:${INK};border:${px(0.55 * c.u)} solid ${PAPER};border-radius:${px(0.6 * c.u)};box-shadow:${px(0.8 * c.u)} ${px(0.8 * c.u)} 0 ${INK}99;display:grid;place-items:center;font:400 ${px(qr * 1.45 * c.u)}/1 Anton, sans-serif;color:${token("mode-roulette")};z-index:4">?</div>`,
+        ...ROULETTE_SPIN.map(({ id, ...o }) =>
+          actor(c, id, {
+            ...o,
+            x: qx + o.x * (c.ipad ? 1.15 : 1),
+            h: c.ipad ? o.h * 0.7 : o.h,
+            air: o.air,
+          }),
+        ),
+        headline(c, {
+          text: "Random fighter.\nEvery round.",
+          kicker: "Roulette · no picking",
+          x: 0.96,
+          y: c.ipad ? 0.06 : 0.05,
+          align: "right",
+          size: c.ipad ? 8 : 9.5,
+          rot: 2,
+        }),
+        sticker(c, "New", {
+          x: c.ipad ? 0.08 : 0.07,
+          y: c.ipad ? 0.26 : 0.25,
+          rot: -10,
+          kind: "new",
+        }),
+      ].join("");
+    },
+  },
+];
+
+/**
+ * Who the Roulette "?" spins out (shot 10): x is from the "?" (a share of
+ * the canvas), the rest as figures.ts takes it, on the iPhone.
+ */
+const ROULETTE_SPIN: (Pick<
+  Actor,
+  "x" | "y" | "h" | "mood" | "pose" | "rot" | "air" | "flip"
+> & { id: CharacterId })[] = [
+  {
+    id: "auralynx",
+    x: -0.115,
+    y: 0.88,
+    h: 22,
+    mood: "normal",
+    pose: ACTS.tuck,
+    rot: -28,
+    air: 22,
+  },
+  {
+    id: "terradon",
+    x: 0.12,
+    y: 0.88,
+    h: 22,
+    mood: "hurt",
+    pose: ACTS.leap,
+    rot: 30,
+    air: 26,
+    flip: true,
+  },
+  {
+    id: "duskveil",
+    x: 0.005,
+    y: 0.88,
+    h: 18,
+    mood: "normal",
+    pose: ACTS.cheer,
+    rot: 8,
+    air: 41,
+  },
+  {
+    id: "coilemur",
+    x: -0.02,
+    y: 0.985,
+    h: 30,
+    mood: "dizzy",
+    pose: ACTS.sit,
+    rot: -6,
+  },
 ];
 
 /** One upload: the panorama slice, then the shot's own composition. */
 export function page(c: Ctx) {
+  startShot(c);
   const colors = SHOTS.map((s) => s.color);
   return `<!doctype html><meta charset="utf-8"><style>
     @font-face { font-family: Anton; src: url(data:font/woff2;base64,${ANTON}) format("woff2"); unicode-range: ${LATIN_RANGE}; }

@@ -17,6 +17,7 @@ import {
   openHub,
   openLobby,
   openPlaza,
+  openPlayModes,
   openPlayPanel,
   pushUntilBattle,
   settle,
@@ -569,6 +570,21 @@ export const pets: Scene = {
     await page.click('[data-ui-section="pets"]');
     await page.click('[data-pet-species="quillpup"]');
     await page.click('.pet-grid [data-pet-skin="pet-quillpup-cometking"]');
+    await settle(page);
+    await page.waitForTimeout(1500);
+  },
+};
+/**
+ * PLAY's mode screen, Solo: every way to play, with Roulette (NEW) among
+ * the big cards and its reel of fighters spinning behind the "?".
+ */
+export const roulette: Scene = {
+  name: "roulette",
+  caption: "",
+  async capture(page) {
+    await openLobby(page);
+    await phone(page);
+    await openPlayModes(page);
     await settle(page);
     await page.waitForTimeout(1500);
   },
