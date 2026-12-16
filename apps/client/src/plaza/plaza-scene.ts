@@ -3368,7 +3368,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     },
     posOf: (id) => {
       const b = id === meId ? P : others.get(id);
-      return b ? { x: b.x, y: b.y } : null;
+      return b ? { x: b.x, y: b.y, character: b.character } : null;
     },
     bodies: () => [
       { id: meId, x: P.x, y: P.y },

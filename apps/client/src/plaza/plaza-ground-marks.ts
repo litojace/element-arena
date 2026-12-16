@@ -22,6 +22,8 @@ export interface GroundMarked {
 export const SHADOW_R = 24;
 export const YOU_RING_R = 29;
 export const BUFF_RING_R = 36;
+/** The rainbow ring round someone a rainbow gift box lit (plaza-gifts.ts). */
+export const GIFT_RING_R = 30;
 
 /** An ellipse on the fighter's ground, `r` wide before its footprint. */
 export function onPlazaGround(b: GroundMarked, r: number) {

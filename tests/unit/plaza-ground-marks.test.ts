@@ -11,6 +11,8 @@ import {
   plazaGroundY,
 } from "../../apps/client/src/plaza/plaza-cosmetics";
 import { BATTLE_GROUND_FLAT } from "../../apps/client/src/ground";
+import { PlazaGifts } from "../../apps/client/src/plaza/plaza-gifts";
+import { GIFT_RING_R } from "../../apps/client/src/plaza/plaza-ground-marks";
 
 /** A 2D context that records its ellipses. */
 function recorder() {
@@ -71,4 +73,34 @@ describe("a Plaza fighter's ground marks", () => {
     );
     expect(r.ellipses).toHaveLength(1);
   });
+
+  it.each(Object.keys(CHARACTERS))(
+    "%s: a rainbow gift's ring lies on the same ground",
+    (character) => {
+      // Lit by a rainbow box (plaza-gifts.ts): its arcs share the shadow's
+      // ground point and footprint, as your ring does.
+      const at = { x: 300, y: 200 };
+      const gifts = new PlazaGifts({
+        fx: [],
+        me: () => 1,
+        now: () => 0,
+        low: () => false,
+        reduced: () => true,
+        caught: () => {},
+        posOf: () => ({ ...at, character }),
+        bodies: () => [],
+      } as any);
+      (gifts as any).auras.set(7, 60_000);
+      const r = recorder();
+      gifts.shadows(r.g);
+      expect(r.ellipses.length).toBeGreaterThan(0);
+      const wide = plazaGround(character).wide;
+      for (const e of r.ellipses) {
+        expect(e.x).toBe(300);
+        expect(e.y).toBeCloseTo(plazaGroundY({ ...at, character }), 9);
+        expect(e.rx).toBeCloseTo(GIFT_RING_R * wide, 9);
+        expect(e.ry / e.rx).toBeCloseTo(BATTLE_GROUND_FLAT, 9);
+      }
+    },
+  );
 });
