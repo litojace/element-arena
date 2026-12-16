@@ -141,6 +141,7 @@ import { newestStep } from "../predict-fighter";
 import { prismatailAim } from "../prismatail-controls";
 import type { IllustratedRaidFloor } from "../raid-arena-art";
 import { RaidCamera, raidFrame, underControls } from "../raid-camera";
+import { CameraSubject } from "./camera-subject";
 import type { PillarRig } from "../raid-grumble-pillars-rig";
 import type { LayerAt } from "../raid-layers";
 import { raidTargets } from "../raid-targets";
@@ -1298,6 +1299,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** Your own fighter drawn between its prediction steps (battle/predicted-draw.ts). */
   private selfDraw = new PredictedDraw(1000 / RULES.tick);
   private raidCamera = new RaidCamera();
+  private cameraSubject = new CameraSubject();
   private allyBearings = new AllyBearings(
     () => document.getElementById("game")?.parentElement ?? null,
   );
@@ -2627,6 +2629,31 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
                 Math.hypot(b.x - raidFocus.x, b.y - raidFocus.y),
             )[0]
         : undefined;
+    // PvP: who the camera frames, in play and once play stops (the round's
+    // end, the match's end), one rule for every mode (camera-subject.ts).
+    const pvpKey = `${state?.code ?? "menu"}:${state?.round ?? 0}:${myId ?? ""}`;
+    const framedId = this.cameraSubject.pick(
+      pvpKey,
+      state?.phase,
+      ((touch.enabled && landscape) || fill || !!spectated) &&
+        follow &&
+        presented &&
+        !state?.arcade &&
+        !state?.raid
+        ? follow.id
+        : undefined,
+    );
+    const framed = framedId
+      ? state?.players.find((p) => p.id === framedId)
+      : undefined;
+    const framedAt = framed && (this.positions.get(framed.id) ?? framed);
+    const pvpFocus =
+      framed && follow && framed.id === follow.id
+        ? { ...follow, x: presented!.x, y: presented!.y }
+        : framed && framedAt
+          ? // Once play stops, no look-ahead: the view holds still.
+            { x: framedAt.x, y: framedAt.y, vx: 0, vy: 0 }
+          : undefined;
     let view = state?.raid
       ? this.raidCamera.update(
           this.scale.width,
@@ -2671,18 +2698,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             document.body.classList.contains("battle-active") &&
             landscape) ||
             fill,
-          ((touch.enabled && landscape) || fill || !!spectated) &&
-            follow &&
-            presented &&
-            !state?.arcade &&
-            !state?.raid
-            ? {
-                ...follow,
-                x: presented.x,
-                y: presented.y,
-              }
-            : undefined,
-          `${state?.code ?? "menu"}:${state?.round ?? 0}:${myId ?? ""}`,
+          pvpFocus,
+          pvpKey,
           delta,
           reducedMotion,
           this.activeCourt && !this.courtRaid ? kit.STANDS : 0,
