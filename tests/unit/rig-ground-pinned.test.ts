@@ -101,16 +101,25 @@ const anything = (): any => {
   return proxy;
 };
 
-/** A Graphics that records each strokeEllipse's centre y. */
+/** A Graphics that records each strokeEllipse's centre y, and where each
+ * path starts: a ring on the ground drawn in halves (fx-ground.ts
+ * strokeGroundRing) starts each half at a side point, on its centre line.
+ * Each Graphics knows its layer, so a test can tell the far half behind the
+ * fighter from the near half in front. */
 const ellipses: number[] = [];
+const halves: { y: number; layer: number }[] = [];
+let layers = 0;
 function graphics(): any {
+  const layer = layers++;
   const g: any = new Proxy(
     {},
     {
       get: (_t, k) =>
         k === "strokeEllipse"
           ? (_x: number, y: number) => (ellipses.push(y), g)
-          : () => g,
+          : k === "moveTo"
+            ? (_x: number, y: number) => (halves.push({ y, layer }), g)
+            : () => g,
     },
   );
   return g;
@@ -202,6 +211,7 @@ beforeEach(() => {
   seen.skin.length = 0;
   seen.floors.length = 0;
   ellipses.length = 0;
+  halves.length = 0;
   placed.length = 0;
 });
 
@@ -263,16 +273,16 @@ describe("a fighter's floor effects stay on its shadow while it jumps", () => {
           false,
           shadowY(id),
         );
-      ellipses.length = 0;
+      halves.length = 0;
       sweep(
         rig,
         id,
         (lift) => basePose(null, { jump: lift > 0, ultReady: true }),
         (lift) => {
-          // Its two rings (pulse and rim), each frame.
-          const ring = ellipses.splice(0);
-          expect(ring.length, `${id} lifted ${lift}`).toBeGreaterThanOrEqual(2);
-          for (const y of ring)
+          // Its two rings (pulse and rim), each in two halves, each frame.
+          const ring = halves.splice(0);
+          expect(ring.length, `${id} lifted ${lift}`).toBeGreaterThanOrEqual(4);
+          for (const { y } of ring)
             expect(y, `${id} lifted ${lift}`).toBeCloseTo(shadowY(id), 6);
         },
       );
@@ -292,11 +302,54 @@ describe("a fighter's floor effects stay on its shadow while it jumps", () => {
         false,
         shadowY(id),
       );
-      shown.push(ellipses.splice(0).length);
+      shown.push(halves.splice(0).length);
     }
     // No ring on the frame it fills; then both of its rings, once it shows.
     expect(shown[0]).toBe(0);
-    expect(shown.at(-1)).toBeGreaterThanOrEqual(2);
+    expect(shown.at(-1)).toBeGreaterThanOrEqual(4);
+  });
+
+  it("the ultimate-ready ring shows with Reduce motion too (a signal in play), still and on the ground", () => {
+    const id: CharacterId = "voltkit";
+    const rig = rigFor(id, null);
+    for (let at = BREATH_UP - 300; at <= BREATH_UP; at += 50)
+      rig.render(
+        basePose(null, { ultReady: true }),
+        X,
+        Y,
+        at,
+        1,
+        true,
+        shadowY(id),
+      );
+    const drawn = halves.splice(0);
+    expect(drawn.length).toBeGreaterThanOrEqual(4);
+    for (const { y } of drawn) expect(y).toBeCloseTo(shadowY(id), 6);
+  });
+
+  it("the ultimate-ready ring lies on the ground: its far half behind the fighter, its near half in front", () => {
+    const id: CharacterId = "terradon";
+    const rig = rigFor(id, null);
+    for (let at = BREATH_UP - 300; at <= BREATH_UP; at += 50)
+      rig.render(
+        basePose(null, { ultReady: true }),
+        X,
+        Y,
+        at,
+        1,
+        false,
+        shadowY(id),
+      );
+    const drawn = halves.splice(0);
+    // Each ring's two halves go to two layers: one under the fighter and
+    // one over it (none of it is drawn whole on the layer over the body).
+    expect(new Set(drawn.map((h) => h.layer)).size).toBe(2);
+    const counts = [...new Set(drawn.map((h) => h.layer))].map(
+      (layer) => drawn.filter((h) => h.layer === layer).length,
+    );
+    expect(counts[0]).toBe(counts[1]);
+    // And no whole ellipse over the fighter, as it was once drawn.
+    expect(ellipses.splice(0)).toEqual([]);
   });
 
   it("an entrance and a victory finale start from the shadow's ground", () => {
