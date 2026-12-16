@@ -206,6 +206,9 @@ for (const lang of ["en", "es", "vi"] as Locale[])
         }
         // Buy: the store's sheet, the server, then the store finishes it.
         await buy.click();
+        // The thank-you first (founder-celebration.spec.ts): Later.
+        await page.locator("#reward-reveal.is-pack .reveal-next").click();
+        await expect(page.locator("#reward-reveal")).toHaveCount(0);
         await expect(card.locator(".founder-owned")).toBeVisible();
         await expect(card.locator("[data-founder-buy]")).toHaveCount(0);
         // Owned: "Yours!" is enough; Restore Purchases goes.

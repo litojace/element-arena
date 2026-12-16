@@ -10,7 +10,7 @@ import { itemPicture } from "./shop-ui";
 import { tierChip } from "./tier-chip";
 import { titleColorOf } from "./title-colors";
 import { titleTag } from "./title-tag";
-import { iconLabel } from "./menu-icons";
+import { iconLabel, menuIcon } from "./menu-icons";
 import { t, type MessageKey } from "./i18n";
 import { rewardGoal, rewardName } from "./raid-words";
 import "./reward-reveal.css";
@@ -67,6 +67,7 @@ const SLOT_LABEL: Record<string, MessageKey> = {
   aura: "results.slot.aura",
   entrance: "results.slot.entrance",
   victory: "results.slot.victory",
+  coins: "results.slot.coins",
 };
 /** A slot's name ("Portrait frame") in the player's language. */
 const slotLabel = (slot: string) =>
@@ -87,7 +88,8 @@ const escape = (s: string) =>
  */
 export interface RevealItem {
   id: string;
-  slot: RaidSlot | "title";
+  /** "coins": an amount handed over with cosmetics (a pack), never worn. */
+  slot: RaidSlot | "title" | "coins";
   name: string;
   /** Where it came from: "Cragmuff · Clear 3 times", "Level 10 reward". */
   source: string;
@@ -108,20 +110,33 @@ export function raidRevealItem(r: RaidReward): RevealItem {
     title: r.slot === "title" ? r.name : undefined,
   };
 }
-const asReveal = (r: RaidReward | RevealItem): RevealItem =>
+export const asReveal = (r: RaidReward | RevealItem): RevealItem =>
   "rule" in r ? raidRevealItem(r) : r;
+/** Whether Equip now can put it on a fighter (titles go on from the
+ *  profile; coins aren't worn). */
+export const wearableSlot = (slot: RevealItem["slot"]): slot is RaidSlot =>
+  slot !== "title" && slot !== "coins";
+
+/** A card's picture: a title in its lettering, coins, or the item. */
+function cardArt(r: RevealItem, champion: CharacterId) {
+  if (r.slot === "title")
+    // In its tier's look, as it will show on you (title-tag.ts).
+    return `<span class="reveal-title-art">${titleTag(r.title ?? r.name, titleColorOf(r.title ?? r.name), { wrap: true })}</span>`;
+  if (r.slot === "coins")
+    return `<span class="reveal-coin-art">${menuIcon("coin")}</span>`;
+  return itemPicture(r.id, champion, `reveal-${r.id}`);
+}
 
 export function rewardCard(
   item: RaidReward | RevealItem,
   champion: CharacterId,
 ) {
   const r = asReveal(item);
-  const art =
-    r.slot === "title"
-      ? // In its tier's look, as it will show on you (title-tag.ts).
-        `<span class="reveal-title-art">${titleTag(r.title ?? r.name, titleColorOf(r.title ?? r.name), { wrap: true })}</span>`
-      : itemPicture(r.id, champion, `reveal-${r.id}`);
-  return `<div class="reveal-card" data-slot="${r.slot}" style="--reveal:${r.color ?? "#ffd76a"}"><div class="reveal-face reveal-back" aria-hidden="true"><span>?</span></div><div class="reveal-face reveal-front"><span class="reveal-slot">${escape(slotLabel(r.slot))}</span>${r.slot === "title" ? "" : tierChip(r.id)}<span class="reveal-art">${art}</span><b class="reveal-name">${escape(r.name)}</b><small class="reveal-source">${escape(r.source)}</small></div></div>`;
+  const chip = wearableSlot(r.slot) ? tierChip(r.id) : "";
+  const source = r.source
+    ? `<small class="reveal-source">${escape(r.source)}</small>`
+    : "";
+  return `<div class="reveal-card" data-slot="${r.slot}" style="--reveal:${r.color ?? "#ffd76a"}"><div class="reveal-face reveal-back" aria-hidden="true"><span>?</span></div><div class="reveal-face reveal-front"><span class="reveal-slot">${escape(slotLabel(r.slot))}</span>${chip}<span class="reveal-art">${cardArt(r, champion)}</span><b class="reveal-name">${escape(r.name)}</b>${source}</div></div>`;
 }
 
 /**
@@ -151,7 +166,7 @@ export function showRewardReveal(
     const show = () => {
       const r = rewards[index];
       const last = index === rewards.length - 1;
-      const wearable = !!wear && r.slot !== "title";
+      const wearable = !!wear && wearableSlot(r.slot);
       const eyebrow =
         rewards.length > 1
           ? t("results.reveal.count", { i: index + 1, n: rewards.length })
