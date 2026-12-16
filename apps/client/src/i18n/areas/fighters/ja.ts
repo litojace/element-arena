@@ -133,7 +133,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.look.owned": "所持",
   "fighters.look.inShop": "ショップ",
   "fighters.look.note":
-    "見た目 {have}/{all} 所持。ショップと着替えで全部試着できるよ。",
+    "見た目 {have}/{all} 所持。ショップとクローゼットで全部試着できるよ。",
   "fighters.look.original": "初期の見た目",
   "fighters.look.kicker": "{name} · 見た目",
   "fighters.look.kind": "見た目",
@@ -150,8 +150,9 @@ const lines: Lines<typeof fighters> = {
   "fighters.skin.howShop": "ショップで{coins}コイン",
 
   "fighters.shop": "ショップ",
-  "fighters.wardrobe": "着替え",
-  "fighters.mode.label": "ショップ、着替え、マイペット",
+  "fighters.wardrobe": "クローゼット",
+  "fighters.mode.label": "コーデかマイペット",
+  "fighters.outfit": "コーデ",
   "fighters.sections": "ショップのコーナー",
   "fighters.section.today": "今日",
   "fighters.section.mythic": "神話の間",
@@ -374,7 +375,6 @@ const lines: Lines<typeof fighters> = {
   "fighters.needCoins": "あと{n}コイン必要",
   "fighters.haveAfter": "所持{balance} · 購入後{after}",
   "fighters.playAs": "{name}で遊ぶ",
-  "fighters.takeOff": "外す",
   "fighters.equip": "装備",
   "fighters.revert": "元に戻す",
   "fighters.unlock": "解放",
@@ -409,7 +409,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.toast.setYours": "{name}：全パーツゲット！",
   "fighters.toast.wornFail": "{name}はゲットしたけど、着られなかった：{why}",
   "fighters.toast.tryEquip": "もう一回装備してみてね。",
-  "fighters.toast.tryWardrobe": "着替えで装備してみてね。",
+  "fighters.toast.tryWardrobe": "クローゼットで装備してみてね。",
   "fighters.toast.tryAgain": "もう一回試してね。",
   "fighters.toast.and": "{list}と{last}",
   "fighters.toast.partial.one":
@@ -427,7 +427,6 @@ const lines: Lines<typeof fighters> = {
   "fighters.toast.saved.other": "{fighter}：{n}件の変更を保存。",
   "fighters.toast.equippedOn": "{name}を{fighter}に装備したよ。",
   "fighters.toast.equippedAll": "{name}を全キャラに装備したよ。",
-  "fighters.toast.takenOff": "{name}を外したよ。",
   "fighters.toast.playing":
     "{name}で遊ぶよ。このキャラでレイド、塔、試合に出ると虚空のカケラが集まるよ。",
 

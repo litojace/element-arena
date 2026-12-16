@@ -111,14 +111,6 @@
 :root[data-ui="poster"] .journey-room .ui-panel-head .ui-tabs {
   margin-left: auto;
 }
-/* The Shop's stand 6 px after Shop | Wardrobe above a phone's height
-   (fitting-room.css); not on a tablet, where they have their own row
-   (screens.css). */
-@media (min-height: 501px) {
-  :root[data-ui="poster"] .fit-head .ui-tabs {
-    --tabs-start: 6px;
-  }
-}
 /* A masthead tab is the block under its row's top 8 px: the chosen one's
    ink block, which runs into the page below, with its label in the middle.
    The strip above it (::before) still catches a finger, so the tab keeps a
@@ -498,7 +490,7 @@
   z-index: 3;
 }
 
-/* A switch on the masthead (Shop | Wardrobe, Everyone | Friends): an ink
+/* A switch on the masthead (Outfit | My Pets, Everyone | Friends): an ink
    block with slanted ends; the chosen half is a slanted block in the element
    colour, its label upright in the middle of its box. Both slants are cut
    with clip-path, inside their boxes, with no transform: a skewed switch

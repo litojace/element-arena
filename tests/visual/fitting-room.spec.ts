@@ -185,7 +185,7 @@ for (const size of SIZES)
       }
 
       // The Wardrobe: same stage and action bar, owned items only.
-      await page.click('[data-ui-mode="wardrobe"]');
+      await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
       await expect(room).toHaveAttribute("data-fit-mode", "wardrobe");
       // The rail's Shop button stays lit on both tabs.
       await expect(
@@ -209,7 +209,7 @@ for (const size of SIZES)
       await snap(page, info, `fitting-room-wardrobe-frame-${size.name}`);
 
       // The purchase confirmation fits too.
-      await page.click('[data-ui-mode="shop"]');
+      await page.click('.lobby-rail [data-lobby-action="shop"]');
       await page.click('[data-ui-section="today"]');
       await page.click(".fit-deal");
       await page.click("[data-fit-buy]");
@@ -529,8 +529,8 @@ test("opening another screen from the rail replaces the fitting room", async ({
   const errors = await openLobby(page);
   await page.click('.lobby-rail [data-lobby-action="shop"]');
   await expect(page.locator(".fit-room")).toBeVisible();
-  // Shop ⇄ Wardrobe switches in place.
-  await page.click('.fit-room [data-ui-mode="wardrobe"]');
+  // Shop ⇄ Wardrobe (each on the rail) switches in place.
+  await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
   await expect(page.locator(".fit-room")).toHaveAttribute(
     "data-fit-mode",
     "wardrobe",
@@ -589,15 +589,16 @@ test("a slow first load can't undo a purchase that finished before it", async ({
   await page.locator("[data-ui-confirm] [data-fit-wear]").uncheck();
   await page.click("[data-ui-confirm-ok]");
   await expect(page.locator("#account-coins")).toContainText("1,140");
+  // Owned: the Shop's way to wear it is the Wardrobe (16 Dec).
   await expect(
-    page.locator('[data-fit-equip="cindrake-blue-flame"]'),
+    page.locator('[data-fit-to-wardrobe="cindrake-blue-flame"]'),
   ).toBeVisible();
   // Now the old answer arrives: it must not put the coins or Buy back.
   await page.evaluate(() => (window as any).__shop.release());
   await page.waitForTimeout(800);
   await expect(page.locator("#account-coins")).toContainText("1,140");
   await expect(
-    page.locator('[data-fit-equip="cindrake-blue-flame"]'),
+    page.locator('[data-fit-to-wardrobe="cindrake-blue-flame"]'),
   ).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -632,11 +633,21 @@ test("the open screen's rail icon lights up, and a second tap on it closes the s
   // Once its 0.15 s colour transition has run.
   await expect.poll(() => rim("shop")).toBe("rgb(244, 234, 213)");
   expect(await rim("fighters")).not.toBe("rgb(244, 234, 213)");
-  // Still lit on the Wardrobe tab, and a second tap there closes it too.
-  await page.click('.fit-room [data-ui-mode="wardrobe"]');
-  await expect(shop).toHaveAttribute("aria-current", "page");
-  await shop.click();
+  // The Wardrobe has its own place on the rail (16 Dec): the light moves
+  // there, on both its tabs, and a second tap on it closes the screen.
+  const wardrobe = page.locator('.lobby-rail [data-lobby-action="wardrobe"]');
+  await wardrobe.click();
+  await expect(page.locator(".fit-room")).toHaveAttribute(
+    "data-fit-mode",
+    "wardrobe",
+  );
+  await expect(wardrobe).toHaveAttribute("aria-current", "page");
+  await expect(shop).not.toHaveAttribute("aria-current", "page");
+  await page.click('.fit-room [data-ui-mode="pets"]');
+  await expect(wardrobe).toHaveAttribute("aria-current", "page");
+  await wardrobe.click();
   await expect(page.locator(".fit-room:not([data-ui-leaving])")).toHaveCount(0);
+  await expect(wardrobe).not.toHaveAttribute("aria-current", "page");
   await expect(shop).not.toHaveAttribute("aria-current", "page");
   // A sheet too.
   const missions = page.locator('.lobby-rail [data-lobby-action="missions"]');
@@ -1148,8 +1159,7 @@ for (const size of [
       });
       await openLobby(page);
       if ("island" in size && size.island) await setInsets(page, ISLAND);
-      await page.click('.lobby-rail [data-lobby-action="shop"]');
-      await page.click('[data-ui-mode="wardrobe"]');
+      await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
       await page.click('[data-fit-slot="frame"]');
       for (const id of [
         "borealis-frame",

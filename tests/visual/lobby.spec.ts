@@ -1944,7 +1944,7 @@ test("the Lobby has no Spire card nor Raids on the rail; PLAY's Spire tile carri
     await expect(
       page.locator('.lobby-rail [data-lobby-action="raids"]'),
     ).toHaveCount(0);
-    await expect(page.locator(".lobby-rail > button")).toHaveCount(5);
+    await expect(page.locator(".lobby-rail > button")).toHaveCount(6);
     await openPlayModes(page);
     const tile = page.locator('.play-modes [data-play="spire"]');
     await expect(tile.locator(".pm-new")).toBeVisible();

@@ -150,7 +150,7 @@ test("the Shop's and the Wardrobe's fighter rows stay where you scrolled them", 
   await page.click('.lobby-rail [data-lobby-action="shop"]');
   await page.click('.fit-room [role="tab"]:has-text("Skins")');
   await tapAlongRow(page);
-  await page.click('.fit-room [data-ui-mode="wardrobe"]');
+  await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
   await tapAlongRow(page);
   expect(errors).toEqual([]);
 });

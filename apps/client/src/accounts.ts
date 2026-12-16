@@ -27,7 +27,7 @@ import { identityPortrait } from "./portraits";
 import { AVATAR_BY_ID, isAvatar } from "../../../packages/shared/src/avatars";
 import { preparePhoto } from "./avatar-photo";
 import { idle } from "./svg-raster";
-import type { FittingRoom } from "./screens/fitting-room";
+import type { FitFocus, FittingRoom } from "./screens/fitting-room";
 import {
   founderState,
   loadFounder,
@@ -35,7 +35,11 @@ import {
   resetFounder,
   type FounderDeps,
 } from "./iap/founder-purchase";
-import type { FitMode, ShopSection } from "./screens/fitting-room-view";
+import type {
+  FitMode,
+  ShopSection,
+  WardrobeTab,
+} from "./screens/fitting-room-view";
 import type { JourneyScreen } from "./screens/journey";
 import type { JourneyTab } from "./screens/journey-view";
 import {
@@ -1890,9 +1894,13 @@ export class AccountUI {
     this.syncAvatar();
     this.hooks.onChange();
   }
-  /** The Wardrobe: the fitting room on your items (owner's decision 3). */
-  async showWardrobe() {
-    return this.showFittingRoom("wardrobe");
+  /**
+   * The Wardrobe, its own place on the Lobby rail (owner, 16 Dec): the
+   * fitting room on what you own, on its Outfit tab or My Pets; `focus`
+   * opens it on one item you own (or a fighter's own look).
+   */
+  async showWardrobe(tab: WardrobeTab = "wardrobe", focus?: FitFocus) {
+    return this.showFittingRoom(tab, undefined, focus?.champion, focus);
   }
   /** The Shop: Today, Skins, the Mythic Hall and Collections. */
   async showShop(section?: ShopSection, champion?: CharacterId) {
@@ -1924,6 +1932,7 @@ export class AccountUI {
     mode: FitMode,
     section?: ShopSection,
     champion?: CharacterId,
+    focus?: FitFocus,
   ) {
     if (!this.ensurePlayer()) return;
     // On the Plaza it opens over it, as your card does (owner, 2 Dec);
@@ -1940,12 +1949,13 @@ export class AccountUI {
     if (this.fittingRoom?.isOpen && this.fitHost !== host)
       this.fittingRoom.close();
     this.fitHost = host;
-    if (this.fittingRoom?.isOpen) this.fittingRoom.show(mode, section);
+    if (this.fittingRoom?.isOpen) this.fittingRoom.show(mode, section, focus);
     else {
       this.fitLoading = !this.economy;
       this.fitProblem = "";
       this.fittingRoom = openFittingRoom(mode, this.fitHooks(), {
         section,
+        focus,
         champion: champion ?? this.hooks.selectedCharacter?.() ?? "voltkit",
         host,
       });

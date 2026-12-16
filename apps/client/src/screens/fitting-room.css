@@ -332,15 +332,12 @@
 .fit-head .ui-seg {
   flex: none;
 }
-.fit-head .ui-tabs {
-  margin-left: 6px;
-}
 .fit-head .ui-tabs .ui-tag {
   margin-left: 2px;
 }
-/* Tablet-wide screens (an iPad held sideways, 1024–1200px): the four Shop
+/* Tablet-wide screens (an iPad held sideways, 1024–1200px): the Shop's
    tabs scroll sideways with no scrollbar, so the last one looked cut off.
-   Tighter tabs fit all four beside Shop | Wardrobe and the close button. */
+   Tighter tabs fit them all beside the close button. */
 @media (max-width: 1200px) and (min-height: 501px) {
   .fit-head .ui-tabs > button[role="tab"] {
     padding-inline: 7px;

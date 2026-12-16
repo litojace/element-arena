@@ -151,7 +151,8 @@ const lines: Lines<typeof fighters> = {
 
   "fighters.shop": "商店",
   "fighters.wardrobe": "衣橱",
-  "fighters.mode.label": "商店、衣橱或我的宠物",
+  "fighters.mode.label": "装扮或我的宠物",
+  "fighters.outfit": "装扮",
   "fighters.sections": "商店分区",
   "fighters.section.today": "今日",
   "fighters.section.mythic": "神话殿堂",
@@ -367,7 +368,6 @@ const lines: Lines<typeof fighters> = {
   "fighters.needCoins": "还差 {n} 金币",
   "fighters.haveAfter": "你有 {balance} · 买后剩 {after}",
   "fighters.playAs": "使用{name}",
-  "fighters.takeOff": "脱下",
   "fighters.equip": "装备",
   "fighters.revert": "还原",
   "fighters.unlock": "解锁",
@@ -416,7 +416,6 @@ const lines: Lines<typeof fighters> = {
   "fighters.toast.saved.other": "{fighter}：已保存 {n} 处改动。",
   "fighters.toast.equippedOn": "已给{fighter}装备{name}。",
   "fighters.toast.equippedAll": "已为全英雄装备{name}。",
-  "fighters.toast.takenOff": "已脱下{name}。",
   "fighters.toast.playing":
     "现在使用{name}。用它打团本、尖塔和对战就能收集它的虚空碎片。",
 

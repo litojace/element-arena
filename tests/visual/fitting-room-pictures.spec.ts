@@ -258,7 +258,7 @@ for (const size of SIZES)
       }
       expect(thumbs).toBeGreaterThan(5);
 
-      await page.click('[data-ui-mode="wardrobe"]');
+      await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
       for (const slot of ["champion", "aura", "frame"]) {
         await page.click(`.fit-slot[data-fit-slot="${slot}"]`);
         await settle(page);

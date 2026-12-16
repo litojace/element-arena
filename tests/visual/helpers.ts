@@ -274,10 +274,9 @@ export async function hubMenu(page: Page, action: string) {
   await page.click(`.lobby-rail [data-lobby-action="${action}"]`);
 }
 
-/** The Wardrobe: the Shop's other tab. */
+/** The Wardrobe: its own place on the rail, under the Shop (16 Dec). */
 export async function openWardrobe(page: Page) {
-  await page.click('.lobby-rail [data-lobby-action="shop"]');
-  await page.click('.fit-room [data-ui-mode="wardrobe"]');
+  await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
   await expect(page.locator(".fit-room")).toHaveAttribute(
     "data-fit-mode",
     "wardrobe",
