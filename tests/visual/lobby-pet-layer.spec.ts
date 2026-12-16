@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { holdClock, shownAsDrawn } from "./canvas-on-top";
 import { openLobby } from "./helpers";
 import { shopServer } from "./shop-server";
@@ -27,8 +27,9 @@ const MOVES: [string, number][] = [
 const LOOKS = 3;
 /**
  * At most this share of a pet's solid pixels may read as covered: the
- * browser's own resampling at the pet's outlines (0 seen; a pet under a
- * halo reads a third).
+ * browser's own resampling of its thin dark lines (0 to 13 of about 1,510
+ * seen in the cloud container, 0 to 10 on CI, most at a blink, 16 Dec; a
+ * pet under a halo reads a third).
  */
 const STRAY = 0.02;
 const YOURS = "#lobby-fighter > .lobby-pet";
@@ -67,31 +68,27 @@ const stacking = (page: Page, pet: string) =>
     };
   }, pet);
 
-async function expectOnTop(page: Page, pet: string, when: string) {
+async function expectOnTop(
+  page: Page,
+  pet: string,
+  when: string,
+  info: TestInfo,
+) {
   const r = await shownAsDrawn(page, pet);
-  // DIAGNOSTIC (#1370): what CI's renderer shows when this fails.
-  console.log(`[pet-layer] ${pet} ${when}: ${r.covered}/${r.solid}`);
-  if (r.covered > r.solid * STRAY) {
-    console.log(`[pet-layer] FAIL ${when} box=${r.box} ${r.state}`);
-    console.log(`[pet-layer] DREW ${r.drew.toString("base64")}`);
-    console.log(`[pet-layer] SHOWN ${r.shown.toString("base64")}`);
-    const again = await shownAsDrawn(page, pet);
-    console.log(
-      `[pet-layer] AGAIN at once: ${again.covered}/${again.solid} box=${again.box} ${again.state}`,
-    );
-    console.log(`[pet-layer] SHOWN2 ${again.shown.toString("base64")}`);
-    await new Promise((done) => setTimeout(done, 700));
-    const later = await shownAsDrawn(page, pet);
-    console.log(
-      `[pet-layer] LATER 0.7 s: ${later.covered}/${later.solid} box=${later.box} ${later.state}`,
-    );
-    console.log(`[pet-layer] DREW3 ${later.drew.toString("base64")}`);
-    console.log(`[pet-layer] SHOWN3 ${later.shown.toString("base64")}`);
-  }
   expect(r.solid, `${pet} is drawn (${when})`).toBeGreaterThan(100);
+  // Over the limit: the two pictures go in the report, to see what covers it.
+  if (r.covered > r.solid * STRAY)
+    for (const [name, body] of [
+      ["drew", r.drew],
+      ["shown", r.shown],
+    ] as const)
+      await info.attach(`${when}: the pet as the page ${name} it`, {
+        body,
+        contentType: "image/png",
+      });
   expect(
     r.covered,
-    `something covers ${pet} (${when}): ${r.covered} of its ${r.solid} solid pixels`,
+    `something covers ${pet} (${when}): ${r.covered} of its ${r.solid} solid pixels, ${r.where}`,
   ).toBeLessThanOrEqual(r.solid * STRAY);
 }
 
@@ -104,7 +101,7 @@ test.use({
 for (const champ of CHAMPS)
   test(`nothing covers the pet beside ${champ}'s Goldmend`, async ({
     page,
-  }) => {
+  }, info) => {
     test.setTimeout(180_000);
     await page.addInitScript(
       (champ) => ((window as any).__savedFighter = champ),
@@ -138,14 +135,14 @@ for (const champ of CHAMPS)
         ).toBe(true);
       for (let look = 0; look < LOOKS; look++) {
         await page.clock.runFor(ms / LOOKS);
-        await expectOnTop(page, YOURS, `${move}, look ${look + 1}`);
+        await expectOnTop(page, YOURS, `${move}, look ${look + 1}`, info);
       }
     }
   });
 
 test("nothing covers a friend's pet by their seat, on either side of you", async ({
   page,
-}) => {
+}, info) => {
   test.setTimeout(180_000);
   await page.addInitScript(() => ((window as any).__savedFighter = "voltkit"));
   await shopServer(page, wearing("voltkit"));
@@ -226,6 +223,7 @@ test("nothing covers a friend's pet by their seat, on either side of you", async
   await holdClock(page);
   for (let look = 0; look < LOOKS; look++) {
     await page.clock.runFor(300);
-    for (const pet of pets) await expectOnTop(page, pet, `look ${look + 1}`);
+    for (const pet of pets)
+      await expectOnTop(page, pet, `look ${look + 1}`, info);
   }
 });
