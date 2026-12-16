@@ -1222,6 +1222,8 @@ const lines: Lines<typeof shop> = {
   "shop.title.elemental-botanist": "属性植物学者",
   "shop.founder.title": "創設パック",
   "shop.founder.tag": "サポーターパック・1アカウント1回",
+  "shop.founder.ribbon": "サポーターパック",
+  "shop.founder.once": "1アカウント1回",
   "shop.founder.blurb": "早くから応援して、ずっと自慢しよう。",
   "shop.founder.inside": "中身",
   "shop.founder.coins": "{coins} コイン",

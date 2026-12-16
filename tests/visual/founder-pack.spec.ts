@@ -19,13 +19,16 @@ const SIZES = [
 type Size = (typeof SIZES)[number];
 const label = (s: Size) => `${s.width}x${s.height}${s.island ? "-island" : ""}`;
 
-/** The phone's store, as founder-purchase.ts sees it. */
-async function fakeStore(page: Page, price = "$9.99") {
+/** The phone's store, as founder-purchase.ts sees it (no price: it fails). */
+async function fakeStore(page: Page, price: string | null = "$9.99") {
   await page.addInitScript((p) => {
     const w = window as any;
     w.__storeCalls = [];
     w.__storeFake = {
-      price: async () => p,
+      price: async () => {
+        if (p === null) throw new Error("the store has no price");
+        return p;
+      },
       buy: async (token: string) => {
         w.__storeCalls.push(["buy", token]);
         return {
@@ -88,6 +91,24 @@ function titleProblems(tag: Locator) {
   });
 }
 
+/** The title's plate: one line, and inside the stage it stands on. */
+function plateProblems(card: Locator) {
+  return card.evaluate((c) => {
+    const out: string[] = [];
+    const words = c.querySelector(".founder-plate .title-tag > span")!;
+    const lh = parseFloat(getComputedStyle(words).lineHeight) || 18;
+    if (words.getBoundingClientRect().height > lh * 1.5)
+      out.push("plate on two lines");
+    const plate = c.querySelector(".founder-plate")!.getBoundingClientRect();
+    const stage = c.querySelector(".founder-stage")!.getBoundingClientRect();
+    if (plate.left < stage.left - 0.5 || plate.right > stage.right + 0.5)
+      out.push(
+        `plate ${plate.left.toFixed(0)}–${plate.right.toFixed(0)} past the stage ${stage.left.toFixed(0)}–${stage.right.toFixed(0)}`,
+      );
+    return out;
+  });
+}
+
 for (const lang of ["en", "es", "vi"] as Locale[])
   for (const size of SIZES)
     test(`the Founder card in ${lang} at ${label(size)}`, async ({
@@ -106,16 +127,25 @@ for (const lang of ["en", "es", "vi"] as Locale[])
         const errors = await openShop(page, size, lang);
         const card = page.locator(".founder-card");
         await expect(card).toBeVisible();
+        await settle(page);
+        const buy = card.locator("[data-founder-buy]");
+        // The card stands out at the top of Today (owner, 15 Dec: "A ·
+        // Spotlight"): on the phones it is made for, Buy is in the first
+        // screen, before any scrolling.
+        if (size.phone && size.width >= 844) {
+          const bottom = (await buy.boundingBox())!;
+          expect(bottom.y + bottom.height).toBeLessThanOrEqual(size.height);
+        }
         await card.scrollIntoViewIfNeeded();
         await settle(page);
         // Contents before buying: coins, frame, aura and title.
         await expect(card.locator(".founder-item")).toHaveCount(4);
-        // The title reads whole in the card, never cut to "…", and no star
-        // drops onto a line of its own when it wraps.
-        expect(
-          await titleProblems(card.locator(".founder-item .title-tag")),
-        ).toEqual([]);
-        const buy = card.locator("[data-founder-buy]");
+        // The title on its plate reads whole, never cut to "…", on one line
+        // in every language (owner, 15 Dec: Vietnamese went onto two), and
+        // inside the stage.
+        const tag = card.locator(".founder-plate .title-tag");
+        expect(await titleProblems(tag)).toEqual([]);
+        expect(await plateProblems(card)).toEqual([]);
         await expect(buy).toContainText("$9.99");
         await expect(buy).toHaveClass(/is-primary/);
         const restore = card.locator("[data-founder-restore]");
@@ -166,7 +196,11 @@ for (const lang of ["en", "es", "vi"] as Locale[])
           const open = card.locator(`[data-founder-preview="${piece}"]`);
           if (piece === "title") await expect(open).toHaveCount(1);
           if (!(await open.count())) continue;
-          await open.click();
+          // The aura is the stage's floor, under the frame and the plate:
+          // a tap on the stage round them (its top corner) opens it.
+          await open.click(
+            piece === "aura" ? { position: { x: 8, y: 8 } } : undefined,
+          );
           const preview = page.locator("[data-item-preview] .item-preview");
           await expect(preview).toBeVisible();
           if (piece === "title")
@@ -234,30 +268,65 @@ test("no card while the server's switch is off, or without a store", async ({
   }
 });
 
-test("a guest sees why they can't buy yet, and Restore", async ({
+for (const [lang, size] of [
+  ["en", SIZES[0]],
+  ["vi", SIZES[1]],
+] as const)
+  test(`a guest sees why they can't buy yet, and Restore (${lang} at ${label(size)})`, async ({
+    browser,
+  }, info) => {
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      await fakeStore(page);
+      await page.addInitScript(() => {
+        (window as any).__founder = {
+          enabled: true,
+          owned: false,
+          canBuy: false,
+          accountToken: null,
+        };
+      });
+      await openShop(page, size, lang);
+      const card = page.locator(".founder-card");
+      await expect(card.locator(".founder-guest")).toBeVisible();
+      await expect(card.locator("[data-founder-buy]")).toHaveCount(0);
+      await expect(card.locator("[data-founder-restore]")).toBeVisible();
+      await card.scrollIntoViewIfNeeded();
+      await settle(page);
+      expect(await layoutProblems(page, { phone: true })).toEqual([]);
+      await snap(page, info, `founder-${lang}-guest-${label(size)}`);
+    } finally {
+      await context.close();
+    }
+  });
+
+test("no price from the store: Buy says so and waits", async ({
   browser,
-}) => {
+}, info) => {
+  const size = SIZES[1];
   const context = await browser.newContext({
-    viewport: { width: 667, height: 375 },
+    viewport: { width: size.width, height: size.height },
     isMobile: true,
     hasTouch: true,
   });
   try {
     const page = await context.newPage();
-    await fakeStore(page);
-    await page.addInitScript(() => {
-      (window as any).__founder = {
-        enabled: true,
-        owned: false,
-        canBuy: false,
-        accountToken: null,
-      };
-    });
-    await openShop(page, SIZES[0], "en");
+    await fakeStore(page, null);
+    await founderServer(page);
+    await openShop(page, size, "vi");
     const card = page.locator(".founder-card");
-    await expect(card.locator(".founder-guest")).toBeVisible();
-    await expect(card.locator("[data-founder-buy]")).toHaveCount(0);
-    await expect(card.locator("[data-founder-restore]")).toBeVisible();
+    const buy = card.locator("[data-founder-buy]");
+    await expect(buy).toBeDisabled();
+    await expect(buy).toContainText("Chưa có giá");
+    await expect(card.locator("[data-founder-restore]")).toBeEnabled();
+    await settle(page);
+    expect(await layoutProblems(page, { phone: true })).toEqual([]);
+    await snap(page, info, `founder-vi-no-price-${label(size)}`);
   } finally {
     await context.close();
   }

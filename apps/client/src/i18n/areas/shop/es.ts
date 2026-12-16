@@ -1287,6 +1287,8 @@ const lines: Lines<typeof shop> = {
   "shop.title.elemental-botanist": "Botánico Elemental",
   "shop.founder.title": "Pack Fundador",
   "shop.founder.tag": "Pack de apoyo · uno por cuenta",
+  "shop.founder.ribbon": "Pack de apoyo",
+  "shop.founder.once": "Uno por cuenta",
   "shop.founder.blurb":
     "Apoya el juego desde el principio y presúmelo para siempre.",
   "shop.founder.inside": "Qué trae",

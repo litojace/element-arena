@@ -1,118 +1,251 @@
 /* The Founder pack's card at the top of the Shop's Today tab
-   (iap/founder-card.ts, docs/founder-pack.md).
+   (iap/founder-card.ts, docs/founder-pack.md): "A · Spotlight", the
+   owner's pick (15 Dec 2026, docs/founder/card-redesign/).
 
    Colour (docs/ui-themes.md, "Colour that means something"):
-   - the card is an ink panel with one thick edge in the Legendary rarity
-     colour, its pieces' rarity (the colour Legendary has on every screen);
+   - the card wears the Founder colour, the one its frame, aura and title
+     wear on every screen (--founder, --founder-deep): an ink panel with a
+     Founder edge, the stage on the Founder's deep indigo, the ribbon in
+     the Founder colour with ink words;
    - Buy is the kit's gold primary button and carries the store's price;
      Restore Purchases is the plain kit button beside it, the same size;
-   - the coins it gives read in gold, as every coin amount does;
+   - the coins it gives read in gold, one big number, as every coin
+     amount does;
    - "Yours!" is a state: the joinable/online green (--tx-ok).
-   Words are cream on ink; the blurb and the list need no box of their own. */
+   Words are cream or the Founder colour on ink, with no box of their own;
+   the ribbon and the title's plate are the pack's own marks. Still: no
+   motion of its own (owner, 15 Dec: no shine). */
 :root[data-ui="poster"] .founder-card {
-  display: grid;
-  gap: 10px;
+  container: founder-card / inline-size;
   margin: 0 0 14px;
-  padding: 12px 14px;
-  background: var(--ink-1);
-  border-left: 6px solid var(--r-legendary);
-  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.4);
+  background:
+    radial-gradient(
+      90% 80% at 100% 0%,
+      color-mix(in srgb, var(--founder-deep) 45%, transparent),
+      transparent 70%
+    ),
+    var(--ink-1);
+  box-shadow:
+    inset 0 0 0 2px var(--founder),
+    5px 5px 0 rgba(0, 0, 0, 0.45);
   color: var(--paper);
 }
-:root[data-ui="poster"] .founder-head {
+/* The stage on the left, the words on the right, the buttons along the
+   foot (narrow cards: the end of this file). */
+:root[data-ui="poster"] .founder-layout {
   display: grid;
-  /* Room for a Vietnamese heading's marks under the tag (clearance.ts). */
-  gap: 6px;
-  min-width: 0;
+  /* The stage is as wide as the title's plate on one line, at least. */
+  grid-template-columns: minmax(max-content, 40%) minmax(0, 1fr);
+  grid-template-areas:
+    "stage text"
+    "actions actions"
+    "note note";
 }
-:root[data-ui="poster"] .founder-tag {
+
+/* ---- The stage: your fighter as the pack dresses them ---- */
+:root[data-ui="poster"] .founder-stage {
+  grid-area: stage;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  min-width: 212px;
+  /* Room above the frame's crest and under its foot (they reach past the
+     portrait's box). */
+  padding: 22px 8px 10px;
+  background:
+    radial-gradient(
+      70% 55% at 50% 42%,
+      color-mix(in srgb, var(--founder) 45%, transparent),
+      transparent 70%
+    ),
+    var(--founder-deep);
+}
+:root[data-ui="poster"] .founder-stage .founder-preview {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+:root[data-ui="poster"] .founder-stage .founder-preview:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
+}
+:root[data-ui="poster"] .founder-stage > :is(.founder-preview, span) > span {
+  display: grid;
+  place-items: center;
+}
+/* The aura: the floor the frame stands on, filling the stage behind it
+   (its own picture has no disc here: it stands on the stage). Tapping the
+   ring round the frame opens its preview. */
+:root[data-ui="poster"] .founder-stage-aura {
+  position: absolute;
+  inset: 22px 0 8px;
+  z-index: 0;
+}
+:root[data-ui="poster"] .founder-stage-aura > span,
+:root[data-ui="poster"] .founder-stage-aura .raid-cosmetic-preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* The live thumbnail's own round stage (cosmetic-fx.css, set !important)
+   is cleared, as the Shop's tiles clear it (fitting-room.css). */
+:root[data-ui="poster"] .founder-stage-aura .raid-cosmetic-preview {
+  border: 0;
+  border-radius: 0;
+  background: none !important;
+  box-shadow: none !important;
+}
+:root[data-ui="poster"] .founder-stage-frame,
+:root[data-ui="poster"] .founder-stage-title {
+  position: relative;
+  z-index: 1;
+}
+:root[data-ui="poster"] .founder-stage > .founder-stage-frame > span {
+  width: 88px;
+  height: 88px;
+}
+:root[data-ui="poster"]
+  .founder-stage-frame
+  :is(.portrait-frame, .portrait-disc) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* The title on its plate, as it shows under your name: one line in every
+   language (owner, 15 Dec: Vietnamese went onto two). */
+:root[data-ui="poster"] .founder-plate {
+  display: block;
+  max-width: 100%;
+  padding: 4px 8px;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--founder);
+}
+:root[data-ui="poster"] .founder-plate .title-tag {
+  /* Never shrunk to "…": the stage widens to the plate instead. */
+  max-width: none;
+  overflow: visible;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+:root[data-ui="poster"] .founder-plate .title-tag > span {
+  overflow: visible;
+}
+
+/* ---- The words: what it is and what is inside ---- */
+:root[data-ui="poster"] .founder-text {
+  grid-area: text;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+  padding: 12px 14px 0;
+}
+:root[data-ui="poster"] .founder-tagline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0;
   font-family: var(--font-body);
   font-size: var(--fs-small);
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--r-legendary);
+}
+/* The ribbon: the Founder colour with ink words, its tail cut. */
+:root[data-ui="poster"] .founder-ribbon {
+  padding: 3px 16px 3px 8px;
+  background: var(--founder);
+  color: var(--ink);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+:root[data-ui="poster"] .founder-once {
+  color: var(--founder);
 }
 :root[data-ui="poster"] .founder-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--fs-h2);
+  font-size: calc(var(--fs-h2) * 1.2);
   line-height: 1.1;
   text-transform: uppercase;
   color: var(--paper);
   overflow-wrap: anywhere;
 }
-:root[data-ui="poster"] .founder-blurb {
-  margin: 0;
-  font-size: var(--fs-body);
-  color: var(--paper);
-}
-/* What is inside, before buying: two columns, each line its picture and
-   its name, pictures in one column. */
+/* The coins as one big gold number, then the pieces by name, each after a
+   plus, in the Founder colour. */
 :root[data-ui="poster"] .founder-items {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-:root[data-ui="poster"] .founder-item {
+:root[data-ui="poster"] .founder-item.is-coins {
   display: flex;
+  flex: 1 0 100%;
   align-items: center;
-  gap: 8px;
-  min-width: 0;
-  min-height: 36px;
-  font-size: var(--fs-body);
-  line-height: 1.2;
+  gap: 6px;
+  color: var(--gold);
+  font-weight: 700;
 }
-:root[data-ui="poster"] .founder-pic {
+:root[data-ui="poster"] .founder-coin {
   display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  color: var(--paper);
+  flex: none;
+  width: 30px;
+  height: 30px;
 }
-:root[data-ui="poster"] .founder-pic > :is(svg, img, canvas) {
-  max-width: 100%;
-  max-height: 100%;
-}
-/* An aura's picture fills its box, as a Shop tile's does. */
-:root[data-ui="poster"]
-  .founder-pic
-  > .raid-cosmetic-preview:not(.portrait-frame) {
-  display: block;
+:root[data-ui="poster"] .founder-coin > svg {
   width: 100%;
   height: 100%;
 }
-/* The frame worn round your portrait: the portrait smaller than the box,
-   so the ring's reach and the crest above it stay inside (as the Shop's
-   frame tiles keep room on every side). */
-:root[data-ui="poster"] .founder-pic > :is(.portrait-frame, .portrait-disc) {
-  display: block;
-  width: 62%;
-  height: 62%;
-}
-:root[data-ui="poster"] .founder-pic .menu-option-icon {
-  width: 24px;
-  height: 24px;
-}
-:root[data-ui="poster"] .founder-item.is-coins .founder-pic,
 :root[data-ui="poster"] .founder-coins {
-  color: var(--gold);
-}
-:root[data-ui="poster"] .founder-name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
   min-width: 0;
-  overflow-wrap: anywhere;
 }
-/* Restore and Buy: one row, one height, the main action last (right). */
+:root[data-ui="poster"] .founder-coins-num {
+  font-family: var(--font-display);
+  font-size: calc(var(--fs-h2) * 1.25);
+  font-weight: 400;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-ui="poster"] .founder-item.is-piece {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--founder);
+}
+:root[data-ui="poster"] .founder-item.is-piece::before {
+  content: "+ ";
+}
+:root[data-ui="poster"] .founder-blurb {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--paper);
+}
+
+/* ---- Restore and Buy: one row, one height, the main action last ---- */
 /* Equal widths (the wider label's); when two don't fit side by side they
    stack, full width, Buy last. */
 :root[data-ui="poster"] .founder-actions {
+  grid-area: actions;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr));
   gap: 8px;
+  padding: 12px 14px;
 }
 :root[data-ui="poster"] .founder-actions .ui-btn {
   justify-content: center;
@@ -132,53 +265,60 @@
   color: var(--tx-ok);
 }
 :root[data-ui="poster"] .founder-guest {
-  flex: 1 1 14em;
   font-weight: 400;
   color: var(--paper);
 }
 :root[data-ui="poster"] .founder-note {
+  grid-area: note;
   margin: 0;
+  padding: 0 14px 12px;
   color: var(--paper);
 }
-/* Very narrow: one column of contents. */
-@media (max-width: 420px) {
-  :root[data-ui="poster"] .founder-items {
-    grid-template-columns: minmax(0, 1fr);
+
+/* ---- Narrow cards ---- */
+/* A phone with the Dynamic Island's inset (852 × 393: the card is about
+   376 px): the same spotlight, with a smaller frame and plate, so the
+   title still reads on one line. */
+@container founder-card (max-width: 430px) {
+  :root[data-ui="poster"] .founder-stage {
+    min-width: 0;
+    gap: 10px;
+    padding-inline: 6px;
+  }
+  :root[data-ui="poster"] .founder-stage > .founder-stage-frame > span {
+    width: 72px;
+    height: 72px;
+  }
+  :root[data-ui="poster"] .founder-plate {
+    padding: 3px 6px;
+  }
+  :root[data-ui="poster"] .founder-text {
+    gap: 4px;
+    padding: 10px 12px 0;
+  }
+  :root[data-ui="poster"] .founder-coins-num {
+    font-size: calc(var(--fs-h2) * 1.1);
+  }
+  :root[data-ui="poster"] .founder-coin {
+    width: 26px;
+    height: 26px;
+  }
+  :root[data-ui="poster"] .founder-actions {
+    padding: 10px 12px;
+  }
+  :root[data-ui="poster"] .founder-plate .title-tag {
+    font-size: 10px;
+    letter-spacing: 0.02em;
   }
 }
-/* A piece that can be previewed is a button over its whole line: tapping
-   it opens the item preview (the aura live, the frame worn, the title as
-   worn). No box of its own: the line reads as the list; a cream ring
-   shows focus and the pressed state, as the Shop's tiles do. */
-:root[data-ui="poster"] .founder-preview {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  margin: 0;
-  padding: 0 4px 0 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-:root[data-ui="poster"] .founder-preview:focus-visible {
-  outline: 2px solid var(--paper);
-  outline-offset: 2px;
-}
-:root[data-ui="poster"] .founder-preview .founder-name {
-  text-decoration: underline dotted;
-  text-underline-offset: 3px;
-}
-:root[data-ui="poster"] .founder-item .title-tag {
-  font-weight: 700;
-}
-/* The title's line spans both columns, so a long title (Vietnamese,
-   Spanish) has room and wraps only when it must. */
-:root[data-ui="poster"] .founder-item.is-title {
-  grid-column: 1 / -1;
+/* The smallest phones (667 × 375: about 327 px): the stage over the
+   words. */
+@container founder-card (max-width: 340px) {
+  :root[data-ui="poster"] .founder-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "stage" "text" "actions" "note";
+  }
+  :root[data-ui="poster"] .founder-stage {
+    padding-block: 20px 8px;
+  }
 }
