@@ -159,6 +159,7 @@ import type { SpireCourtRig, SpireCourtView } from "../spire-court-rig";
 import { stormTarget } from "../storm-twins-controls";
 import { escapeAim } from "../touch-escape-aim";
 import { drawTargetReticle, type Targetable } from "../target-lock";
+import { teamColor } from "../team-colors";
 import {
   calloutX,
   ultimateFeel,
@@ -3136,7 +3137,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           Math.hypot(pair[0].x - pair[1].x, pair[0].y - pair[1].y) <=
             TEAMUP.range
         )
-          g.lineStyle(4, team === 0 ? 0x5ab0ff : 0xff5d6c, 0.35).lineBetween(
+          g.lineStyle(4, teamColor(team), 0.35).lineBetween(
             pair[0].x,
             pair[0].y + 12,
             pair[1].x,
@@ -3152,9 +3153,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         const color =
           state!.mode === "ffa" && owner
             ? CHARACTERS[owner.character].color
-            : side === 0
-              ? 0x5ab0ff
-              : 0xff5d6c;
+            : teamColor(side);
         g.fillStyle(color, 0.12).fillCircle(goal.x, goal.y, RUSH.goalRadius);
         g.lineStyle(3, color, 0.7).strokeCircle(
           goal.x,
@@ -3196,9 +3195,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         if (held <= 0) return;
         const holder = state!.players.find((p) => teamOf(p) === side);
         const color = isTeams()
-          ? side === 0
-            ? 0x5ab0ff
-            : 0xff5d6c
+          ? teamColor(side)
           : holder
             ? CHARACTERS[holder.character].color
             : 0xffffff;
@@ -3490,9 +3487,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             : serverPlayer.echo
               ? 0xff5d6c
               : isTeams()
-                ? teamOf(p) === myTeam
-                  ? 0x5ab0ff
-                  : 0xff5d6c
+                ? // Each fighter in its team's colour, yours or not
+                  // (owner, 16 Dec 2026: one colour per team).
+                  teamColor(teamOf(p))
                 : c.color,
           (isTeams() || serverPlayer.echo ? 0.8 : 0.55) * shown,
         ).strokeEllipse(x, feetY, 72, groundHeight(72));
@@ -4188,14 +4185,17 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         shown <= 0;
       setHudHidden(label, hidden);
       setHudStyle(label, "opacity", p.hp > 0 ? "1" : "0.4");
+      // A team match: each plate glows in its fighter's team colour;
+      // a Spire Echo in the rivals' red.
       label.classList.toggle(
-        "team-ally",
-        isTeams() && p.id !== myId && teamOf(p) === myTeam,
+        "team-blue",
+        isTeams() && p.id !== myId && teamOf(p) === 0,
       );
       label.classList.toggle(
-        "team-enemy",
-        (isTeams() && teamOf(p) !== myTeam) || !!serverPlayer.echo,
+        "team-red",
+        isTeams() && p.id !== myId && teamOf(p) === 1,
       );
+      label.classList.toggle("team-enemy", !!serverPlayer.echo);
       if (hidden) {
         // Takes no room: the off-screen arrow ignores a plate with no width.
         this.plates.set(p.id, { x: labelX, bottom: labelY, w: 0, h: 0 });

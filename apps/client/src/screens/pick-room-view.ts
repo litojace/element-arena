@@ -445,7 +445,10 @@ function roulette(d: PickRoomData) {
 /** Every fighter, small; a tap puts one in the middle. */
 function grid(d: PickRoomData) {
   const lockedOut = d.me.ready || d.me.saving;
-  return `<div class="pr-grid" role="group" aria-label="${t("hub.pick.fighters")}">${FIGHTER_IDS.map(
+  // Your teammate's pick in your team's colour (themes/poster/pick-room.css).
+  const red =
+    d.room.mode === "teams" && d.room.seats.find((s) => s.me)?.team === 1;
+  return `<div class="pr-grid${red ? " is-red-team" : ""}" role="group" aria-label="${t("hub.pick.fighters")}">${FIGHTER_IDS.map(
     (c) => {
       const f = CHARACTERS[c];
       const mate = d.mates[c];
