@@ -1,0 +1,32 @@
+[
+ {
+  "shot": 1,
+  "before": {
+   "ms": 1091,
+   "cls": "raid-victory-reveal is-reveal",
+   "opacity": "0",
+   "visibility": "hidden"
+  },
+  "after": {
+   "ms": 3723,
+   "cls": "raid-victory-reveal is-reveal",
+   "opacity": "0",
+   "visibility": "hidden"
+  }
+ },
+ {
+  "shot": 2,
+  "before": {
+   "ms": 6388,
+   "cls": "raid-victory-reveal is-reveal",
+   "opacity": "1",
+   "visibility": "visible"
+  },
+  "after": {
+   "ms": 7150,
+   "cls": "raid-victory-reveal is-reveal",
+   "opacity": "1",
+   "visibility": "visible"
+  }
+ }
+]

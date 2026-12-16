@@ -1,0 +1,32 @@
+[
+ {
+  "shot": 1,
+  "before": {
+   "ms": 2113,
+   "cls": "is-reveal",
+   "opacity": "1",
+   "visibility": "visible"
+  },
+  "after": {
+   "ms": 2981,
+   "cls": "is-reveal",
+   "opacity": "1",
+   "visibility": "visible"
+  }
+ },
+ {
+  "shot": 2,
+  "before": {
+   "ms": 5649,
+   "cls": "is-reveal",
+   "opacity": "1",
+   "visibility": "visible"
+  },
+  "after": {
+   "ms": 6311,
+   "cls": "is-reveal",
+   "opacity": "1",
+   "visibility": "visible"
+  }
+ }
+]
