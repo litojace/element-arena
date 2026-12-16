@@ -5,9 +5,11 @@ import { ISLAND, setInsets } from "./ui-measure";
 
 // The pet you take along stands with your fighter in the Lobby
 // (pets/lobby-pet.ts, docs/pets.md "In the Lobby"): beside it on its left,
-// a little behind, never over the fighter, a button, a card or a safe area,
-// and moving part by part. With friends the row makes room for it. None
-// without a pet; Take along and Put away in the Shop show at once.
+// level with it (owner, 15 Dec: "Pet ngang hàng"), clear of its body, never
+// over a button, a card or a safe area, and moving part by part. With
+// friends the row makes room for it. None without a pet; Take along and Put
+// away in the Shop show at once. That nothing covers it:
+// lobby-pet-layer.spec.ts.
 const SIZES = [
   {
     name: "667x375",
@@ -142,17 +144,44 @@ for (const size of SIZES)
       const long = Math.max(ink.b - ink.t, ink.r - ink.l);
       expect(long).toBeGreaterThan(fw * 0.22);
       expect(long).toBeLessThan(fw * 0.5);
-      // Close beside the fighter, on its left (owner, 5 Dec: "đứng sát sát
-      // vô tướng"), behind its edge: never into the middle of it.
-      expect(ink.r).toBeLessThan(fighter.l + fw * 0.25);
-      expect(ink.l).toBeGreaterThan(fighter.l - fw * 0.3);
+      // Beside the fighter on its left, clear of its body (the middle 70%
+      // of its box, as for a friend's fighter below).
+      expect(ink.r, "clear of the fighter's body").toBeLessThan(
+        fighter.l + fw * 0.15,
+      );
+      expect(ink.l, "close beside the fighter").toBeGreaterThan(
+        fighter.l - fw * 0.4,
+      );
       expect(
-        await pet.evaluate((e) => getComputedStyle(e).zIndex),
-        "drawn under the fighter",
-      ).toBe("0");
-      // A little behind: its feet above the fighter's shadow, never below
-      // the fighter's box.
-      expect(ink.b).toBeLessThan(fighter.t + fw * 0.93);
+        await pet.evaluate(
+          (e) =>
+            Number(getComputedStyle(e).zIndex) -
+            Number(
+              getComputedStyle(document.querySelector("#lobby-fighter-art")!)
+                .zIndex,
+            ),
+        ),
+        "drawn in front of the fighter's canvas",
+      ).toBeGreaterThan(0);
+      // Level with the fighter (owner, 15 Dec: "Pet ngang hàng"): the pet's
+      // ground line is the fighter's, 93% down the figure, where the
+      // fighter's shadow lies.
+      const ground = await pet.evaluate((e) => {
+        const r = e.getBoundingClientRect();
+        const part = (name: string) =>
+          Number((e as HTMLElement).style.getPropertyValue(name));
+        return (
+          r.top + (r.height * part("--pet-fx-ground")) / part("--pet-fx-size")
+        );
+      });
+      expect(
+        Math.abs(ground - (fighter.t + (fighter.b - fighter.t) * 0.93)),
+        "the pet's ground line on the fighter's",
+      ).toBeLessThan(1.5);
+      // What it draws ends there: a flier hovers a little over the line, a
+      // skin's glow on the floor reaches a little under it.
+      expect(ink.b).toBeGreaterThan(fighter.t + fw * 0.84);
+      expect(ink.b).toBeLessThan(fighter.t + fw * 0.99);
       // Clear of the rail, the star, PLAY, the mode button, the nameplate,
       // the top bar and the screen's edges and safe areas.
       for (const s of [
@@ -284,10 +313,12 @@ for (const size of [SIZES[1], SIZES[3]])
           const ink = await petInk(page, `${owner} .lobby-pet`);
           const box = (await rects(page, owner))[0];
           const w = box.r - box.l;
-          expect(ink.r, `${owner}'s pet close beside it`).toBeLessThan(
-            box.l + w * 0.25,
+          expect(ink.r, `${owner}'s pet clear of their body`).toBeLessThan(
+            box.l + w * 0.15,
           );
-          expect(ink.l).toBeGreaterThan(box.l - w * 0.3);
+          expect(ink.l, `${owner}'s pet close beside them`).toBeGreaterThan(
+            box.l - w * 0.4,
+          );
           for (const r of arts) {
             if (Math.abs(r.l - box.l) < 1) continue;
             const rw = r.r - r.l;

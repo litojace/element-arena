@@ -7,8 +7,8 @@ import { PlazaHaloMask } from "../../apps/client/src/plaza/halo-mask";
 // A pet always draws above its fighter's back halo (owner, 15 Dec: "nhớ là
 // vòng nằm sau pet nha"). In battle by depth tiers (animation/rig-depth.ts),
 // in the Plaza by erasing the halo where a pet behind its person stands
-// (plaza/halo-mask.ts), in the Lobby by a cut-out (pets/lobby-pet-cutout.ts,
-// lobby-pet-layer.spec.ts).
+// (plaza/halo-mask.ts), in the Lobby by the pet's canvas lying over its
+// fighter's (themes/poster/lobby-pet.css, lobby-pet-layer.spec.ts).
 
 /** A Graphics stand-in that counts its drawing calls. */
 function graphics() {
