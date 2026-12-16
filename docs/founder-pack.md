@@ -47,6 +47,13 @@ once that PR registers their art in `REWARD_ITEMS`.
 3. **Only after the server's 200** does the app finish the store
    transaction. A purchase the server couldn't take yet stays unfinished and
    is sent again at the next sign-in (`recoverFounder`).
+   A grant new to the account (the server's answer has `duplicate: false`)
+   then opens the thank-you (owner, 16 Dec): the reward reveal's cards, all
+   four at once (the coins, the frame, the aura, the title), with a gold
+   Equip all beside Later (`iap/founder-celebration.ts`,
+   `results/reward-pack.ts`). Equip all wears the frame and the aura
+   (`/api/raids/equip`) and the title (`/api/account/title`). A restore or
+   a resend the server had already counted shows none.
 4. **Once per account and once per transaction**: a resent receipt or a
    restore never pays twice, and a second purchase for an account that
    already owns the pack is recorded but grants nothing.
