@@ -138,6 +138,28 @@ describe("raid camera on phones", () => {
       expect(follow(cam, p, { frames: 60 }).zoomX).toBe(zoom);
   });
 
+  it("keeps its zoom when the HUD grows a line for a cast's callout; a resize changes it", () => {
+    const cam = new RaidCamera();
+    const step = (hud: number, w = W, h = H) =>
+      cam.update(
+        w,
+        h,
+        hud,
+        true,
+        { x: 300, y: 700, vx: 0, vy: 0 },
+        { x: 800, y: 300 },
+        "room:1:me",
+        16,
+        false,
+      );
+    let view = step(HUD);
+    const zoom = view.zoomX;
+    for (let i = 0; i < 200; i++) view = step(HUD + 40);
+    expect(view.zoomX).toBe(zoom);
+    for (let i = 0; i < 400; i++) view = step(HUD, W * 1.2, H);
+    expect(view.zoomX).toBeCloseTo(raidFollowZoom(W * 1.2, H, HUD), 6);
+  });
+
   it("holds its view between chapters and at the end, instead of pulling out", () => {
     const cam = new RaidCamera();
     const playing = follow(cam, { x: 300, y: 700 }, { frames: 200 });

@@ -247,6 +247,12 @@ export class RaidCamera {
   private y = 450;
   private zoom = 0;
   private identity = "";
+  /**
+   * The fight's steady zoom, worked out once per fight and screen size, from
+   * the first measured HUD: the HUD grows a line when a cast's callout shows,
+   * and following that nudged the zoom on every cast.
+   */
+  private steady = { size: "", zoom: 0, measured: false };
   update(
     width: number,
     height: number,
@@ -268,6 +274,18 @@ export class RaidCamera {
     const top = Math.max(0, Math.min(height - 1, hudBottom));
     const overview = raidCameraView(width, height, top);
     const fresh = key !== this.identity || this.zoom <= 0;
+    const size = `${width}x${height}`;
+    if (
+      fresh ||
+      this.steady.size !== size ||
+      (!this.steady.measured && top > 0)
+    )
+      this.steady = {
+        size,
+        zoom: raidFollowZoom(width, height, top),
+        measured: top > 0,
+      };
+    const steadyZoom = this.steady.zoom;
     this.identity = key;
     const hold = !focus && !fresh;
     if (!follow || reduced || (!focus && !hold)) {
@@ -285,7 +303,7 @@ export class RaidCamera {
               width,
               height,
               top,
-              raidFollowZoom(width, height, top),
+              steadyZoom,
               focus,
               {
                 x: clamp(focus.vx * 0.16, -65, 65),
@@ -294,9 +312,9 @@ export class RaidCamera {
               boss,
               sides,
             ),
-            zoomX: raidFollowZoom(width, height, top),
+            zoomX: steadyZoom,
           }
-        : { x: this.x, y: this.y, zoomX: raidFollowZoom(width, height, top) };
+        : { x: this.x, y: this.y, zoomX: steadyZoom };
     if (fresh) {
       this.x = target.x;
       this.y = target.y;
