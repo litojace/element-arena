@@ -20,6 +20,7 @@ import {
 } from "../../apps/client/src/creature-design";
 import { petSvgById } from "../../apps/client/src/pets/pet-art";
 import { token } from "./tokens";
+import { ACTS, actor, floorTop, type Actor } from "./figures";
 
 export { token };
 
@@ -295,6 +296,25 @@ function logo(c: Ctx, o: { x: number; y: number; h: number }) {
 /* ---------- the panorama ---------- */
 
 /**
+ * The floor the strip stands on: one ground under every shot, a shade
+ * over whatever colour is under it, so it runs on across the seams and a
+ * champion standing on it has somewhere to cast its shadow (figures.ts).
+ * A shot that paints its own backdrop lays it again over that (`z`).
+ */
+export function floor(
+  c: Ctx,
+  o: { left?: number; width?: number; z?: number } = {},
+) {
+  const top = floorTop(c) * c.height;
+  const u = c.u;
+  return `<div style="position:absolute;left:${px(o.left ?? 0)};top:${px(top)};width:${px(o.width ?? c.width)};height:${px(c.height - top)};z-index:${o.z ?? 0};
+      background:
+        linear-gradient(180deg, ${PAPER}26 0, transparent ${px(3 * u)}),
+        linear-gradient(180deg, ${INK}38, ${INK}70);
+      border-top:${px(0.45 * u)} solid ${PAPER}59"></div>`;
+}
+
+/**
  * The strip under all the shots: each shot's colour blending into the next,
  * diagonal stripes and halftone running straight across, a gold ribbon
  * that waves from one shot into the next, and bursts sitting on the seams
@@ -339,8 +359,8 @@ function panorama(c: Ctx, colors: string[]) {
         <path d="${line}" fill="none" stroke="${INK}" stroke-width="${4.2 * u}" stroke-linecap="round" opacity=".55"/>
         <path d="${line}" fill="none" stroke="${GOLD}" stroke-width="${2.4 * u}" stroke-linecap="round" opacity=".8"/>
         <path d="${line}" fill="none" stroke="${PAPER}" stroke-width="${0.7 * u}" stroke-linecap="round" stroke-dasharray="${3 * u} ${4 * u}" opacity=".9"/>
-        ${seams}
-      </svg></div>`;
+      </svg>${floor(c, { width: c.width * n })}
+      <svg width="${W}" height="${H}" style="position:absolute;inset:0;overflow:visible">${seams}</svg></div>`;
 }
 
 /* ---------- the shots ---------- */
@@ -482,6 +502,25 @@ function ffaBackdrop(
   );
 }
 
+/**
+ * What each champion does in the group photo (shot 3), dealt round the
+ * roster in order, so a new champion joins the photo with no change here.
+ */
+const ROLL_CALL: Pick<
+  Actor,
+  "dir" | "flip" | "mood" | "pose" | "rot" | "air"
+>[] = [
+  { pose: ACTS.cheer, mood: "happy", rot: -4 },
+  { pose: ACTS.point, mood: "focus", rot: 6 },
+  { pose: ACTS.leap, mood: "happy", rot: 8, air: 6 },
+  { pose: ACTS.wave, mood: "happy", rot: 3 },
+  { pose: ACTS.guard, mood: "focus" },
+  { pose: ACTS.shrug, mood: "dizzy", rot: -6 },
+  { dir: "left", flip: true, pose: ACTS.kick, mood: "focus", rot: 10 },
+  { pose: ACTS.cheer, mood: "happy", rot: 5, air: 4 },
+  { pose: ACTS.wave, mood: "happy", rot: -5, flip: true },
+];
+
 export const SHOTS: Shot[] = [
   {
     // The hook: Lumiwick's painting filling half the frame, its fire
@@ -551,27 +590,32 @@ export const SHOTS: Shot[] = [
       return [
         `<div style="position:absolute;inset:0;background:linear-gradient(135deg, ${token("el-fire")}, color-mix(in srgb, ${token("el-fire")} 60%, ${INK}));-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 12%);z-index:1"></div>`,
         `<div style="position:absolute;inset:0;clip-path:${seam};background:linear-gradient(135deg, ${token("el-water")}, color-mix(in srgb, ${token("el-water")} 55%, ${INK}));-webkit-mask-image:linear-gradient(270deg, transparent 0, #000 12%);z-index:1"></div>`,
+        floor(c, { z: 1 }),
         // The lightning seam.
         `<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;z-index:2"><polyline points="58,0 52,38 57,40 46,100" fill="none" stroke="${INK}" stroke-width="1.6" vector-effect="non-scaling-stroke" style="stroke-width:${px(3.4 * c.u)}"/><polyline points="58,0 52,38 57,40 46,100" fill="none" stroke="${GOLD}" vector-effect="non-scaling-stroke" style="stroke-width:${px(1.6 * c.u)}"/></svg>`,
         screen(c, { x, y, w }),
-        champ(c, "cindrake", {
-          x: c.ipad ? 0.11 : 0.115,
-          y: 0.98,
-          h: c.ipad ? 34 : 54,
-          facing: "left",
+        // Cindrake leaps out of the screen's corner at Glacelle, fist
+        // first; Glacelle floats on the other side, guard up, unbothered.
+        actor(c, "cindrake", {
+          x: c.ipad ? 0.17 : 0.16,
+          y: 0.985,
+          h: c.ipad ? 32 : 50,
+          dir: "left",
           flip: true,
           mood: "focus",
-          rot: 6,
-          glow: token("el-fire"),
+          pose: ACTS.punch,
+          rot: 18,
+          air: c.ipad ? 10 : 14,
+          z: 6,
         }),
-        champ(c, "glacelle", {
-          x: c.ipad ? 0.89 : 0.885,
-          y: 0.98,
-          h: c.ipad ? 34 : 54,
-          facing: "left",
+        actor(c, "glacelle", {
+          x: c.ipad ? 0.87 : 0.875,
+          y: 0.985,
+          h: c.ipad ? 32 : 50,
           mood: "focus",
-          rot: -6,
-          glow: token("el-water"),
+          pose: { ...ACTS.guard, head: 8 },
+          rot: -7,
+          air: c.ipad ? 3 : 5,
         }),
         `<div style="position:absolute;left:${px(0.5 * c.width)};top:${px((c.ipad ? 0.05 : 0.06) * c.height)};transform:translateX(-50%) rotate(-6deg);font:400 ${px(12 * c.u)}/1 Anton, sans-serif;color:${GOLD};-webkit-text-stroke:${px(1 * c.u)} ${INK};paint-order:stroke fill;text-shadow:${px(0.7 * c.u)} ${px(0.8 * c.u)} 0 ${INK};z-index:9">VS</div>`,
         headline(c, {
@@ -592,41 +636,40 @@ export const SHOTS: Shot[] = [
     },
   },
   {
-    // All 18 champions fanned like a hand of cards across the bottom, a
-    // wide flat arc so each card's face and name sit in the part the next
-    // card leaves showing (its left side); the real Fighters screen above.
+    // Every champion in one group photo on the floor, rows standing back
+    // to front, each doing its own thing (ROLL_CALL): cheering, waving,
+    // pointing up at the real Fighters screen, a few mid-jump.
     scene: "roster",
     color: "el-psychic",
     compose: (c) => {
       const ids = FIGHTER_IDS as readonly CharacterId[];
-      const n = ids.length;
-      const cardH = (c.ipad ? 30 : 40) * c.u;
-      const cardW = cardH * 0.56;
-      // The arc: its span across the canvas, its radius, its top's height.
-      const span = (c.ipad ? 0.86 : 0.87) * c.width;
-      const radius = (c.ipad ? 2.2 : 3) * c.height;
-      const total =
-        2 * Math.asin(span / 2 / (radius + cardH)) * (180 / Math.PI);
-      const top = (c.ipad ? 0.56 : 0.5) * c.height;
-      const pivotY = top + cardH + radius;
+      const rows = c.ipad ? 3 : 2;
+      const perRow = Math.ceil(ids.length / rows);
       const cards = ids
         .map((id, i) => {
-          const a = -total / 2 + (total * i) / (n - 1);
-          const ch = (
-            CHARACTERS as Record<string, { name: string; element: string }>
-          )[id];
-          const el = token(`el-${ch.element.toLowerCase()}`);
-          const svg = creatureSvg(
-            id,
-            "down",
-            undefined,
-            undefined,
-            i % 4 === 2 ? "focus" : "happy",
-          )
-            .replace(/id="/g, `id="r${i}-`)
-            .replace(/url\(#/g, `url(#r${i}-`)
-            .replace(/href="#/g, `href="#r${i}-`);
-          return `<div style="position:absolute;left:${px(c.width / 2 - cardW / 2)};top:${px(pivotY - radius - cardH)};width:${px(cardW)};height:${px(cardH)};transform-origin:50% ${px(radius + cardH)};transform:rotate(${a}deg);background:linear-gradient(170deg, ${el}, color-mix(in srgb, ${el} 70%, ${INK}));border:${px(0.6 * c.u)} solid ${INK};border-radius:${px(1.6 * c.u)};box-shadow:${px(0.8 * c.u)} ${px(1 * c.u)} 0 ${INK}aa;overflow:hidden;z-index:${4 + i}"><img src="data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}" style="position:absolute;left:-16%;top:2%;width:96%"><div style="position:absolute;left:6%;top:52%;writing-mode:vertical-rl;transform:rotate(180deg);font:400 ${px(cardH * 0.085)}/1 Anton, sans-serif;color:${INK};text-transform:uppercase;letter-spacing:.02em">${ch.name}</div></div>`;
+          const row = Math.floor(i / perRow);
+          const k = i % perRow;
+          // Row 0 is the front: lowest on the canvas, biggest, drawn over the rest.
+          const depth = row;
+          const beat = ROLL_CALL[i % ROLL_CALL.length];
+          // Each row back stands higher on the floor and a little smaller, so
+          // every face clears the heads in front.
+          const h = (c.ipad ? 22 : 27) * (1 - depth * 0.1);
+          const left = c.ipad ? 0.07 : 0.05;
+          const span = 1 - 2 * left;
+          // Each row stands in the gaps of the one in front.
+          const x = left + (span * (k + 0.5 * (depth % 2) + 0.25)) / perRow;
+          const y = 0.985 - depth * (c.ipad ? 0.105 : 0.15);
+          // Only the back row jumps: nobody stands behind it to be hidden.
+          const air = depth === rows - 1 ? beat.air : undefined;
+          return actor(c, id, {
+            ...beat,
+            x,
+            y,
+            h,
+            air,
+            z: 20 - depth * 5 + (k % 2),
+          });
         })
         .join("");
       const w = c.ipad ? 0.49 : 0.44;
@@ -640,7 +683,7 @@ export const SHOTS: Shot[] = [
         }),
         cards,
         headline(c, {
-          text: "18 fighters.\n9 elements.",
+          text: `${ids.length} fighters.\n${new Set(ids.map((id) => CHARACTERS[id].element)).size} elements.`,
           kicker: "Find your main",
           x: 0.04,
           y: c.ipad ? 0.06 : 0.07,
