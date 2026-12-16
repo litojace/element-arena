@@ -304,6 +304,7 @@ export function startShot(c: Ctx) {
       log.filter((e) => e.shot !== c.index + 1),
     );
   PROPS.delete(`${c.width}x${c.height}#${c.index}`);
+  FIGURES.delete(`${c.width}x${c.height}#${c.index}`);
   const set = CAST.get(`${c.width}x${c.height}`);
   if (!set) return;
   for (const [key, where] of set)
@@ -328,9 +329,9 @@ const PROPS = new Map<
   { name: string; x0: number; y0: number; x1: number; y1: number }[]
 >();
 /**
- * A prop (the Roulette dice) that figures keep clear of by at least 2 u
- * (about 24 px on the iPhone): a figure touching it would look as if it
- * held it up. Call before the figures; actor and petActor check.
+ * A prop (a sticker, a speech bubble, the Roulette dice) that figures keep
+ * clear of by at least 2 u (about 24 px on the iPhone): a figure touching
+ * it would look as if it held it up or hid behind it. finishShot checks.
  */
 export function keepClear(
   c: Ctx,
@@ -340,18 +341,35 @@ export function keepClear(
   const key = `${c.width}x${c.height}#${c.index}`;
   PROPS.set(key, [...(PROPS.get(key) ?? []), { name, ...r }]);
 }
-function clearOfProps(c: Ctx, id: string, x: number, y: number, h: number) {
+/** The figures laid in this shot, to check against its props once it is whole. */
+const FIGURES = new Map<
+  string,
+  { id: string; x: number; y: number; h: number }[]
+>();
+function placed(c: Ctx, id: string, x: number, y: number, h: number) {
+  const key = `${c.width}x${c.height}#${c.index}`;
+  FIGURES.set(key, [...(FIGURES.get(key) ?? []), { id, x, y, h }]);
+}
+/**
+ * Once a shot is laid out (compose.ts page): throws when a figure touches
+ * one of its props (a sticker, a bubble, a heart, the Roulette dice) with
+ * less than 2 u of air between them. A figure's box: 0.45 of its height
+ * either side of its feet, its height up.
+ */
+export function finishShot(c: Ctx) {
+  const key = `${c.width}x${c.height}#${c.index}`;
   const m = 2 * c.u;
-  for (const p of PROPS.get(`${c.width}x${c.height}#${c.index}`) ?? [])
-    if (
-      x + h * 0.45 > p.x0 - m &&
-      x - h * 0.45 < p.x1 + m &&
-      y > p.y0 - m &&
-      y - h < p.y1 + m
-    )
-      throw new Error(
-        `app store shot ${c.index + 1}: ${id} touches the ${p.name}; keep ${(m / c.u).toFixed(0)} u of air round it`,
-      );
+  for (const f of FIGURES.get(key) ?? [])
+    for (const p of PROPS.get(key) ?? [])
+      if (
+        f.x + f.h * 0.45 > p.x0 - m &&
+        f.x - f.h * 0.45 < p.x1 + m &&
+        f.y > p.y0 - m &&
+        f.y - f.h < p.y1 + m
+      )
+        throw new Error(
+          `app store shot ${c.index + 1} (${c.width}x${c.height}): ${f.id} touches the ${p.name}; keep ${(m / c.u).toFixed(0)} u of air round it`,
+        );
 }
 /**
  * Physics: a figure standing on the floor leans no more than this (degrees)
@@ -400,7 +418,7 @@ export function actor(c: Ctx, id: CharacterId, o: Actor) {
     throw new Error(
       `app store shot ${c.index + 1}: ${id} holds its prop in ${held}, and "${actName(o.pose)}" turns it ${turnOf(o.pose?.[held as keyof Pose])} degrees: the prop would swing behind its head; use mirrored() with flip, or an act that keeps that paw low`,
     );
-  clearOfProps(c, id, x, ground - lift, h);
+  placed(c, id, x, ground - lift, h);
   logCast(
     c,
     id,
@@ -538,6 +556,7 @@ export function petActor(c: Ctx, skin: string, o: PetActor) {
   const ground = o.y * c.height;
   const z = o.z ?? 6;
   clearOfSeams(c, skin, x, ground - lift, h * 0.9);
+  if (o.air !== "off") placed(c, skin, x, ground - lift, h * 0.9);
   logCast(c, skin, o.air === "off" ? "peeking" : "pet", x, ground - lift, h);
   const draw = (fx: number, fy: number, zz: number) => {
     const svg = petSvgById(skin, { scope: `as${++scope}`, fx: true });

@@ -93,9 +93,12 @@ bad, and each sticker has only one pose"). `scripts/app-store/figures.ts`:
   would fall); only champions and pets that fly or float stay up (Lumoth,
   Mystowl, Glacelle, Duskveil, a Sproutling), the rest are mid-jump off the
   floor with their shadow under them; nothing hangs off a word; and one
-  light casts every shadow. Nothing touches a prop such as the Roulette
-  dice: `keepClear` gives it 2 u of air (about 24 px on the iPhone), or
-  `actor` throws.
+  light casts every shadow. Nothing touches a prop: every sticker, speech
+  bubble, heart and star registers its box (`keepClear`), as does the
+  Roulette dice, and once a shot is laid out `finishShot` throws if a
+  figure comes within 2 u (about 24 px on the iPhone) of one. Stickers and
+  bubbles also stay off the real screen's buttons, labels and name tags
+  (placed by eye on both devices: the Plaza's are).
 - **Props stay in the paw.** A champion that holds something (Tidefin's
   fin-blade, Pyranda's chestnut, Astrabun's mallet: `data-held` in its
   art) keeps that paw within 45 degrees of where it holds it: turned

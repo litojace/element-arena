@@ -99,9 +99,11 @@ const PICK: Record<string, number> = {
   // its first ultimate: keep the frame with the Sunfire Pillar's name.
   spire: 1,
   // The brightest 2v2 frame is a white flash; keep Skyline Lance's, with
-  // its bolts in colour. FFA: Chestnut Storm's, its burst mid-screen.
+  // its bolts in colour. FFA: the frame after Chestnut Storm's name, its
+  // burst mid-screen (frame 4 shows the name, but a rival's health bar,
+  // drawn over the battle, crosses it).
   teams: 5,
-  ffa: 4,
+  ffa: 5,
   ...Object.fromEntries(
     (process.env.PICK ?? "")
       .split(",")
