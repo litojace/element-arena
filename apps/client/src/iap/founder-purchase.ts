@@ -159,14 +159,21 @@ async function deliver(
 
 /**
  * After receipts the server took: reload what changed, then celebrate a
- * pack that is new to this account (never one it already had).
+ * pack that is new to this account (never one it already had). Says what
+ * happened: "none" (nothing owned), "owned" (already counted) or
+ * "celebrated" (the thank-you is open, so the card adds no note under it:
+ * the LEAD's review, 16 Dec, saw it read through the backdrop).
  */
-async function afterGrant(deps: FounderDeps, outcomes: Delivery[]) {
-  if (!outcomes.some(owns)) return false;
+async function afterGrant(
+  deps: FounderDeps,
+  outcomes: Delivery[],
+): Promise<"none" | "owned" | "celebrated"> {
+  if (!outcomes.some(owns)) return "none";
   deps.granted();
   await loadFounder(deps);
-  if (outcomes.includes("granted")) deps.celebrate();
-  return true;
+  if (!outcomes.includes("granted")) return "owned";
+  deps.celebrate();
+  return "celebrated";
 }
 
 /** Tap Buy: the store's sheet, then the server, then finish. */
@@ -182,7 +189,9 @@ export async function buyFounder(deps: FounderDeps) {
       return setBusy(null, t("shop.founder.pending"));
     const outcome = await deliver(deps, plugin, result.receipt);
     if (outcome === "pending") return setBusy(null, t("shop.founder.pending"));
-    if (!(await afterGrant(deps, [outcome]))) return setBusy(null, state.note);
+    const after = await afterGrant(deps, [outcome]);
+    if (after === "none") return setBusy(null, state.note);
+    if (after === "celebrated") return setBusy(null);
     setBusy(
       null,
       t("shop.founder.done", { coins: FOUNDER_PACK.coins.toLocaleString() }),
@@ -202,9 +211,10 @@ export async function restoreFounder(deps: FounderDeps) {
     if (!receipts.length) return setBusy(null, t("shop.founder.nothing"));
     const outcomes: Delivery[] = [];
     for (const r of receipts) outcomes.push(await deliver(deps, plugin, r));
-    if (!(await afterGrant(deps, outcomes)))
+    const after = await afterGrant(deps, outcomes);
+    if (after === "none")
       return setBusy(null, state.note || t("shop.founder.nothing"));
-    setBusy(null, t("shop.founder.restored"));
+    setBusy(null, after === "celebrated" ? "" : t("shop.founder.restored"));
   } catch {
     setBusy(null, t("shop.founder.failed"));
   }

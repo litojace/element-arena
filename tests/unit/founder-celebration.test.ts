@@ -65,6 +65,11 @@ describe("the Founder pack's thank-you", () => {
       await m.buyFounder(d);
       expect(d.granted).toHaveBeenCalledTimes(1);
       expect(d.celebrate).toHaveBeenCalledTimes(duplicate ? 0 : 1);
+      // The thank-you says it all: no note on the card under it; without
+      // it, the card says the pack is in.
+      expect(m.founderState().note).toBe(
+        duplicate ? "Founder pack unlocked! 6,000 coins just landed." : "",
+      );
       // Either way the store's transaction is finished.
       expect(calls).toEqual(["finish 2000000001"]);
     });
@@ -77,6 +82,9 @@ describe("the Founder pack's thank-you", () => {
       await m.restoreFounder(d);
       expect(d.granted).toHaveBeenCalledTimes(1);
       expect(d.celebrate).toHaveBeenCalledTimes(duplicate ? 0 : 1);
+      expect(m.founderState().note).toBe(
+        duplicate ? "Your Founder pack is back." : "",
+      );
     });
 
     it(`for a purchase left unfinished: ${what}`, async () => {

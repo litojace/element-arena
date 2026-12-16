@@ -228,6 +228,56 @@ async function panelLeaks(page: Page, pack: Locator) {
   );
 }
 
+/**
+ * Nothing from the screen under the thank-you reads through its backdrop
+ * (LEAD's review, 16 Dec: the Shop card's "Founder pack unlocked!" and
+ * "Yours!" showed beside Later): the band of the buttons and the hint,
+ * shot with the Shop under it and again with the Shop hidden, is the same
+ * picture. Returns the largest difference of a colour channel, 0-255.
+ */
+async function showsThrough(page: Page, pack: Locator) {
+  const band = await pack.evaluate((root) => {
+    const a = root.querySelector(".reveal-actions")!.getBoundingClientRect();
+    const h = root.querySelector(".reveal-hint")!.getBoundingClientRect();
+    return {
+      x: 0,
+      y: Math.max(0, a.top - 4),
+      width: innerWidth,
+      height: Math.min(innerHeight, h.bottom + 4) - Math.max(0, a.top - 4),
+    };
+  });
+  const shot = async () =>
+    (await page.screenshot({ clip: band, animations: "disabled" })).toString(
+      "base64",
+    );
+  const under = page.locator(".fit-room");
+  const withShop = await shot();
+  await under.evaluate((e) => ((e as HTMLElement).style.visibility = "hidden"));
+  const without = await shot();
+  await under.evaluate((e) => ((e as HTMLElement).style.visibility = ""));
+  return page.evaluate(
+    async ([a, b]) => {
+      const pixels = async (png: string) => {
+        const img = new Image();
+        img.src = `data:image/png;base64,${png}`;
+        await img.decode();
+        const c = document.createElement("canvas");
+        c.width = img.width;
+        c.height = img.height;
+        const g = c.getContext("2d")!;
+        g.drawImage(img, 0, 0);
+        return g.getImageData(0, 0, c.width, c.height).data;
+      };
+      const [p, q] = await Promise.all([pixels(a), pixels(b)]);
+      let most = 0;
+      for (let i = 0; i < p.length; i++)
+        if (i % 4 !== 3) most = Math.max(most, Math.abs(p[i] - q[i]));
+      return most;
+    },
+    [withShop, without],
+  );
+}
+
 /** Buttons one size, 44 px tall, labels on one line (rule 5). */
 async function buttonProblems(buttons: Locator[]) {
   const out: string[] = [];
@@ -335,6 +385,13 @@ for (const [lang, size] of RUNS)
       await expect(cards.nth(0).locator(".tier-chip")).toHaveCount(0);
       expect(await rowProblems(pack)).toEqual([]);
       expect(await panelLeaks(page, pack)).toEqual([]);
+      // The card under it adds no note (the thank-you says it), and
+      // nothing under the backdrop reads through.
+      await expect(page.locator(".founder-card .founder-note")).toHaveCount(0);
+      expect(
+        await showsThrough(page, pack),
+        "Shop through the backdrop",
+      ).toBeLessThanOrEqual(4);
       // The hearts round the title as big beside its letters on every
       // screen, and on the letters' middle (LEAD's review: dots on the
       // baseline at 1440×900).

@@ -176,6 +176,10 @@
    fills about as much of the screen as on a 932×430 phone. */
 :root[data-ui="poster"] #reward-reveal.is-pack {
   --k: 1;
+  /* The reveal's backdrop (reward-reveal.css), nearly opaque: the screen
+     under it (the Shop's Founder card, "Yours!") read through beside the
+     buttons (LEAD's review, 16 Dec). */
+  background: radial-gradient(circle at 50% 45%, #1b2a4dfc, #050912fe 70%);
   display: flex;
   flex-direction: column;
   align-items: center;
