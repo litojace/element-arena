@@ -211,6 +211,75 @@ async function artLooksOver(page: Page) {
   );
 }
 
+/**
+ * A fighter's art found blank and loaded again before the fight (rig-health.ts:
+ * a canvas's pixels lost, or a renderer that came up slow; CI's raid, 15 Dec,
+ * made all 48 of Pyranda's Skin layers again in the fight). Here Pyranda's
+ * Skin layers are blanked and the art looked at: the repair takes them away,
+ * and they must be made again before the fight, as they were the first time.
+ */
+async function repairBeforeTheFight(page: Page, repairs: string[]) {
+  const keys: string[] = await page.evaluate(() => {
+    const w = window as any;
+    const game = w.__perfGame;
+    const keys = Object.keys(game.textures.list).filter((k: string) =>
+      /-colours:rig-pyranda-/.test(k),
+    );
+    for (const key of keys) {
+      const source = game.textures.get(key).getSourceImage() as
+        HTMLCanvasElement | undefined;
+      source?.getContext?.("2d")?.clearRect(0, 0, source.width, source.height);
+    }
+    game.scene.getScene("arena").checkArtSoon("renderer");
+    return keys;
+  });
+  // CI's raid made all of Pyranda's Skin layers in the fight (15 Dec): if
+  // none are made yet, say what the scene knows of her art.
+  const state =
+    keys.length > 20
+      ? ""
+      : await page.evaluate(() => {
+          const w = window as any;
+          const scene = w.__perfGame.scene.getScene("arena");
+          const list = Object.keys(w.__perfGame.textures.list);
+          const looks = [...scene.looks.keys()].filter((n: string) =>
+            n.startsWith("pyranda"),
+          );
+          return JSON.stringify({
+            base: list.filter((k) => k.startsWith("rig-pyranda-")).length,
+            styled: list.filter((k) => /-colours:rig-/.test(k)).length,
+            looks: looks.map((n: string) => ({
+              name: n,
+              hasArt: scene.fighters.hasArt(n),
+              ready: scene.fighters.isReady(n),
+              gaveUp: scene.fighters.gaveUp(n),
+            })),
+            restyled: [...scene.restyled],
+            skins: (w.__arena.players as any[]).map(
+              (p) => `${p.character}:${p.raidLook?.skin}`,
+            ),
+            phase: w.__arena.phase,
+          });
+        });
+  expect(
+    keys.length,
+    `Pyranda's Skin layers before the repair ${state}`,
+  ).toBeGreaterThan(20);
+  await expect
+    .poll(() => repairs.length, { timeout: 20_000, message: "art repairs" })
+    .toBeGreaterThan(0);
+  await artLooksOver(page);
+  // Made again before the fight: every layer back, while it hasn't started.
+  await page.waitForFunction(
+    (keys) => {
+      const list = (window as any).__perfGame.textures.list;
+      return keys.every((k: string) => k in list);
+    },
+    keys,
+    { timeout: 30_000 },
+  );
+}
+
 /** The loading screen has let go: "I'm ready" is no longer held (a
  * practice room: its cover is off). */
 async function loaded(page: Page, mode: Mode) {
@@ -337,8 +406,16 @@ const FIGHTERS = Object.keys(CHARACTERS);
 async function madeDuring(page: Page, ms: number) {
   await page.evaluate((BETWEEN) => {
     const w = window as any;
+    w.__made.from = [] as string[];
     w.__perfGame.textures.on("addtexture", (key: string) => {
-      if (w.__live) w.__made.textures.push(key + (w.__between ? BETWEEN : ""));
+      if (!w.__live) return;
+      w.__made.textures.push(key + (w.__between ? BETWEEN : ""));
+      // Where the first few came from, for the failure's message.
+      if (w.__made.from.length < 3)
+        w.__made.from.push(
+          `${key} < ` +
+            (new Error().stack ?? "").split("\n").slice(3, 9).join(" < "),
+        );
     });
     w.__live = true;
   }, BETWEEN);
@@ -355,6 +432,8 @@ async function madeDuring(page: Page, ms: number) {
         reads: string[];
         fetched: string[];
         decodes: number;
+        /** The first few textures made, each with where it was made. */
+        from: string[];
       },
       // What the fight had ready, for the report.
       floor: w.__floor as number | undefined,
@@ -407,17 +486,18 @@ const SLOW = {
 /** Frames from the first restyled layer to the last, on SLOW.frames. */
 const RESTYLE_FRAMES_MAX = 40;
 
-for (const [mode, slow] of [
+for (const [mode, slow, repaired] of [
   ["ffa"],
   ["duel"],
   ["duel", "restyle"],
   ["duel", "frames"],
   ["teams"],
   ["raid"],
+  ["raid", undefined, true],
   ["spire"],
   ["practice"],
-] as [Mode, (keyof typeof SLOW)?][])
-  test(`nothing is made or fetched once the fight has started (${mode}${slow ? `, loaded on a device with slow ${slow}` : ""})`, async ({
+] as [Mode, (keyof typeof SLOW)?, boolean?][])
+  test(`nothing is made or fetched once the fight has started (${mode}${slow ? `, loaded on a device with slow ${slow}` : ""}${repaired ? ", a fighter's art repaired before the fight" : ""})`, async ({
     browser,
   }) => {
     test.setTimeout(180_000);
@@ -429,6 +509,12 @@ for (const [mode, slow] of [
     });
     try {
       const page = await context.newPage();
+      // A fighter's art found blank and loaded again (arena-scene.ts
+      // runArtChecks): named when something is made in the fight.
+      const repairs: string[] = [];
+      page.on("console", (m) => {
+        if (m.text().startsWith("battle-art:")) repairs.push(m.text());
+      });
       await instrument(page);
       const errors = await openHub(page);
       if (slow)
@@ -497,6 +583,7 @@ for (const [mode, slow] of [
           ).toBeLessThanOrEqual(RESTYLE_FRAMES_MAX);
         }
       }
+      if (repaired) await repairBeforeTheFight(page, repairs);
       await fight(page, mode);
       // The round starts (its countdown, the camera).
       await page.waitForTimeout(1500);
@@ -544,7 +631,7 @@ for (const [mode, slow] of [
       ).toBeGreaterThan(0);
       expect(
         r.made.textures.filter((k) => !label(k)).sort(),
-        "textures made in the fight",
+        `textures made in the fight (art repairs: ${repairs.join("; ") || "none"}; made by: ${r.made.from.join(" | ") || "nothing"})`,
       ).toEqual(
         mode === "spire"
           ? // The second floor's own, painted while the stairs were open.

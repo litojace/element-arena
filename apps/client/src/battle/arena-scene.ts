@@ -1374,6 +1374,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       for (const [name, f] of this.looks)
         if (f.character === character) this.fighters.forget(name);
     }
+    // One line where a player's device shows it (no account: the server's
+    // "arena-art-blank" log has that).
+    console.warn(
+      `battle-art: ${character}'s art came back blank (${health.keys.length} of ${health.total} layers, after ${this.artTrigger}); ${repaired ? "loading it again" : "repaired twice already"}`,
+    );
     if (connected)
       socket.emit("battle-art", {
         character,
