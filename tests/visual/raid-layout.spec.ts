@@ -273,7 +273,19 @@ for (const size of [
           // zoom on the raider that a court-wide cast never changes (owner,
           // 16 Dec 2026: no zooming out to the whole court on a boss's cast).
           if (mobile) {
-            const steady = await cameraSignature(page);
+            // Settled first: Snoozaku's harness dream glides the view out to
+            // the whole court (raid-camera.ts, raidDreaming), slowly on CI.
+            let steady = await cameraSignature(page);
+            await expect
+              .poll(
+                async () => {
+                  const last = steady[0];
+                  steady = await cameraSignature(page);
+                  return steady[0] === last;
+                },
+                { intervals: [400], timeout: 20_000 },
+              )
+              .toBe(true);
             await courtWarning(page, true);
             for (let i = 0; i < 6; i++) {
               await page.waitForTimeout(250);
