@@ -1866,6 +1866,150 @@ an ordinary frame and in one forced to 1.3 s; each fails with its rule
 taken out). The lamp post test there also leaves out a walk
 with a frame over a second now, as the first test always did.
 
+### 28. A stage's rig is painted once (15 Dec 2026)
+
+The owner, 15 Dec: Mythic skins (Goldmend and the Void Knights, Stage III
+most of all) make the Lobby lag, on a PC (3440×1440, 164 Hz) and on phones.
+The PC's read-out in the Lobby said where not to look: page 164 Hz, fighter
+59 fps, a quarter of its frames late, our own drawing 0.4 ms a frame. The
+time was not in the game's script.
+
+**Cause.** The menus' stages (`shop-preview.ts`: the Lobby, the Shop, the
+Wardrobe, the pick room) draw a fighter's rig with Phaser's canvas renderer,
+and their parts came from Phaser's SVG loader, which leaves each texture an
+`<img>` whose source is the SVG. WebGL uploads such an image once. A 2D
+canvas renders its vectors again on every `drawImage`: every part's paths,
+masks, patterns and filters, sixty times a second. Battles never did this
+(`fighter-prepaint.ts` paints each layer once), nor the Plaza
+(`plaza/plaza-sprite.ts`, for the same reason); the stages did.
+
+Measured in Chromium, four draws a frame of one 300×300 SVG image against a
+painted copy of it:
+
+| Paths in the image | SVG image, software raster | SVG image, GPU raster\* | Painted copy |
+| ------------------ | -------------------------- | ----------------------- | ------------ |
+| 10                 | 2.0 ms                     | 35 ms                   | 3 / 34 ms    |
+| 300                | 13.3 ms                    | 299 ms                  | 3 / 34 ms    |
+| 3,000              | 123 ms                     | 2,764 ms                | 3 / 34 ms    |
+
+Software raster: the page's own CPU time a frame. \*GPU raster: the
+browser's GPU process, here a software Vulkan device (SwiftShader), so only
+the ratios mean anything. There the page's script stayed at 2 to 5 ms
+whatever the image held: the work lands where the game's frame timer cannot
+see it, which is what the PC's read-out showed.
+
+On the Lobby's canvas, 30 frames drew 496 SVG images with a Goldmend at
+Stage III (its light layers are extra images, each with a blur filter) and
+390 with a Void Knight or a champion's own look.
+
+**Fix.** A stage asks for its rig parts to be kept as pixels
+(`animation/rig-raster.ts`, `keepRigPartsAsPixels`): each part is painted
+once into a canvas the moment its texture is added, handed over as an
+`ImageBitmap`, and drawn from that. The SVG image is kept beside it, and
+every part is painted again when the page is shown after being hidden,
+because Safari may let a canvas's pixels go meanwhile (`rig-health.ts`).
+
+It needs the rig's crop boxes measured from the art (`docs/rig-bounds.md`).
+With the hand-set boxes before them, a Goldmend's parts were cropped to
+340 × 270 art units each: painted at a 3× phone's scale, the Lobby's three
+looks (the one on show and its two neighbours) held 100 MB of pixels, and
+drawing such a bitmap cost as much as rendering its SVG. With measured
+boxes they hold 14 MB at 3× and 7 MB at 2×.
+
+**Measured** (the Lobby, Voltkit in Goldmend at Stage III with a Mythical
+pet, 844×390 at 1×, the den hidden, variants interleaved in one page,
+medians; headless Chromium, not a phone):
+
+| A frame's raster work               | Parts as SVG images | Parts painted once | Nothing of the fighter drawn |
+| ----------------------------------- | ------------------- | ------------------ | ---------------------------- |
+| Software raster, the page's CPU     | 12.3 ms             | 7.4 ms             | 3.0 ms                       |
+| GPU raster\*, the GPU process's CPU | 403 ms              | 160 ms             | 12.5 ms                      |
+
+What is left on the GPU path is mostly a Mythical's effects drawn as
+vectors every frame (the back halo, the ground ring), which is why their
+still parts are painted once too (`skins/ring-bake.ts`).
+
+**The picture.** A part painted once is a bitmap placed with smoothing; a
+live SVG image was rendered again at each frame's exact place and turn. The
+texture is already made at the size it is drawn (within 5%), so the two
+differ only on outlines. Of one frozen frame's fighter pixels (Voltkit, at
+844×390 3× and at 1440×900, measured on main at 0d0176e with this change):
+
+| Differ by more than | Goldmend III | Void Knight III (3× only) | Its own look |
+| ------------------- | ------------ | ------------------------- | ------------ |
+| 8 of 255            | 6.9 to 8.3%  | 5.9 to 6.2%               | 9.6 to 11.1% |
+| 32                  | 1.0 to 1.4%  | 0.8 to 0.9%               | 1.8 to 2.1%  |
+| 64                  | 0.04 to 0.1% | 0.02 to 0.03%             | 0.1 to 0.16% |
+
+A champion's own look has the largest share because it has the fewest
+pixels: no robe, wings or light round its outlines. Strips of the same
+frame drawn both ways, with the difference and a 3× zoom:
+`docs/perf/stage-rig-painted/`.
+
+Tests: `tests/visual/stage-rig-pixels.spec.ts` counts what each frame draws
+onto the Lobby's canvas (no SVG image, for a Goldmend III, a Void Knight III
+and a champion's own look; 496, 390 and 390 without the fix),
+`tests/unit/rig-raster.test.ts` (painted once at the texture's size, handed
+over, painted again when the page is shown, let go with its texture) and
+`tests/unit/shop-preview.test.ts` (a stage asks for it).
+
+### 29. The Lobby pet stands over its fighter's canvas: no cut-out (15 Dec 2026)
+
+A pet draws above its fighter's halo everywhere (owner, 15 Dec: "vòng nằm
+sau pet"). In the Lobby the pet's canvas used to lie under the fighter's
+(the pet stood a step behind, under the fighter's edge), so the stage cut
+the pet's shape out of what it drew behind the fighter
+(`pets/lobby-pet-cutout.ts`, #1339): the pet's whole canvas drawn five
+times a frame with ERASE (the pet and four copies a little off it, to grow
+its shape). That canvas is a fifth of the stage (336 by 336 of the stage's
+650 by 825 pixels at 844×390), so the five draws were more pixels than the
+stage has, every frame, for every look with a pet beside it, whether or not
+anything lay behind the fighter.
+
+**Now there is nothing to cut.** The owner chose the pet level with its
+fighter (15 Dec: "Pet ngang hàng"): it stands on the fighter's ground line,
+clear of the body, and its canvas lies over the fighter's
+(`themes/poster/lobby-pet.css`; [pets.md](pets.md), "In the Lobby"). The
+page puts the pet over everything the fighter's canvas draws, so the stage
+does no work for it: the cut-out, its place reading and its calls are gone
+from `shop-preview.ts` and `lobby-screen.ts`. A friend's pet by their seat
+sorts against that friend's canvas the same way.
+
+**Measured** (main with the five draws, against the same with this change:
+both with the rig's parts painted once, section 28, and the Goldmend halo
+at the Void seal's place; Voltkit with a Mythical pet, 844×390, the den
+hidden; two checkouts, so two pages, measured in turn three times, the
+middle value of each; headless Chromium, not a phone):
+
+| A Lobby frame's raster work     | Main (five erase draws) | This change (no cut-out) |
+| ------------------------------- | ----------------------- | ------------------------ |
+| Goldmend III, software, 1×      | 10.0 ms                 | **7.3 ms**               |
+| Void Knight III, software, 1×   | 9.2 ms                  | **7.2 ms**               |
+| Its own look, software, 1×      | 8.3 ms                  | **5.8 ms**               |
+| Goldmend III, software, 3×      | 18.9 ms                 | **12.8 ms**              |
+| Void Knight III, software, 3×   | 18.4 ms                 | **12.2 ms**              |
+| Its own look, software, 3×      | 17.4 ms                 | **10.0 ms**              |
+| Goldmend III, GPU path\*, 1×    | 225                     | **215**                  |
+| Void Knight III, GPU path\*, 1× | 152                     | **114**                  |
+| Its own look, GPU path\*, 1×    | 53                      | **36**                   |
+
+Software: the page's own CPU time a frame. \*The GPU process's CPU a frame
+on a software Vulkan device: ratios only. Before the rig's parts were
+painted once, the same comparison (main at 000e5fd) read 18.3 against
+17.3 ms, 17.1 against 13.4 and 10.5 against 8.1 at 1×, and the GPU path's
+runs spread too wide to tell the Mythics apart: the SVG parts were most of
+every frame then.
+
+Tests: `tests/visual/lobby-pet-layer.spec.ts` holds the page's clock and
+compares a screenshot of the pet's box with the pet's own canvas
+(`tests/visual/canvas-on-top.ts`): every solid pixel of the pet shows as
+the pet drew it, beside each champion's Goldmend at Stage III through the
+Lobby's moves, and for friends' pets on both sides of you. With the pet put
+back under the canvas and moved into the halo, a third of its pixels read
+as covered (571 of 1,698). `tests/visual/lobby-pet.spec.ts` checks its
+place (the fighter's ground line, clear of the body, in front of the
+canvas).
+
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 
 All measurements were taken on one Linux container (Intel Xeon 2.8 GHz). The

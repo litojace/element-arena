@@ -20,6 +20,7 @@ import {
 export { dressUp } from "../../../scripts/perf/workloads";
 export { resultXp } from "../../../apps/client/src/adventure-ui";
 import { createRaidArena } from "../../../apps/server/src/raid-bosses";
+import { phaseRefusal } from "../../../apps/server/src/room-phases";
 import {
   CHARACTERS,
   SnapshotDeltaEncoder,
@@ -294,6 +295,15 @@ w.__room = (
 ) => {
   const a = room(kind, o);
   w.__reply = (ev: string, data: unknown) => {
+    // As the server: a pick or Ready after the lobby is refused (the client
+    // sends "browse" with the Lobby's fighter on entering any room). Let
+    // through, it changed "me" to that fighter in a room already in its
+    // briefing: a raid's fight then began on a fighter still loading
+    // (match-nothing-loads.spec.ts, 15 Dec 2026).
+    if (ev === "select" || ev === "browse" || ev === "ready") {
+      const refused = phaseRefusal(w.__snap, ev);
+      if (refused) return { ok: false, error: refused };
+    }
     if (ev === "select") {
       const me = w.__snap.players.find((p: any) => p.id === "me");
       me.character = data;

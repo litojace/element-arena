@@ -143,24 +143,30 @@ decides, merges and coordinates on its own, without waiting to be asked:
   outside the game: real-money prices and in-app purchases, store listings
   and legal text, deleting or exposing player data, secrets and accounts,
   and production settings outside this repo.
-- **Model and effort for a new session** (owner, 8 Dec). By default a
-  session you start with `create_session` runs model `opus`, effort
-  `medium`. Fixing main red runs model `fable`, effort `high` (already
-  approved: "A fresh session fixes main", below). A session on model
-  `fable` or effort `high` starts its title with "🟣 " and its model and
-  effort in capitals ("🟣 FABLE HIGH · <task>"), and keeps that prefix
-  when it renames itself, so the owner spots it. Never raise the model or
-  effort of a session on your own (owner: "đừng tự ý tăng effort khi chưa
-  có t dặn trước"): propose it to the owner, with the reason, and wait for
-  their yes. Signs it is time to propose: a check finds a session's report
-  wrong, a fix failed twice, or the work touches something that can't be
-  taken back. What to propose:
+- **Model and effort for a new session** (owner, 8 Dec; 15 Dec). By
+  default a session you start with `create_session` runs model `opus`,
+  effort `medium`. Fixing main red runs model `fable`, effort `medium`,
+  raised to `high` on the signs in "A fresh session fixes main", below.
+  The coordinator picks the model and effort of each session it starts,
+  and raises a task by starting a new session at a higher level, without
+  asking (owner, 15 Dec: "usage limit còn nhiều nên khi m thấy cần thiết
+  thì cứ tự pick model và effort hợp lý cho công việc được trót lọt nhá
+  ko cần hỏi t"). It names its choice and the reason in its summary.
+  When to raise:
   - model `fable` for a bug whose root cause a session on the default
     model has already tried and failed to find;
   - effort `high` for a security fix, a migration that touches player
     data, a large change across several systems (the game server's match
     handling, the economy and rewards), or a session that keeps getting
     the same thing wrong or analyses shallowly.
+
+  The cost rule still holds (owner, 7 Dec): if a session's
+  `rate_limit_info` reads `allowed_warning` or worse, pick lower and tell
+  the owner. A worker session never raises its own model or effort: it
+  asks the coordinator. A session on model `fable` or effort `high`
+  starts its title with "🟣 " and its model and effort in capitals
+  ("🟣 FABLE HIGH · <task>"), and keeps that prefix when it renames
+  itself, so the owner spots it.
 - **Fix security holes without asking** (owner, 4 Dec): a hole in the
   game's own code or database (a function players can call that only the
   server should, a check the client can skip) is fixed like any bug, in
@@ -663,6 +669,14 @@ must stay within what we already ship. Details and measurements:
   `tests/visual/match-nothing-loads.spec.ts`: it counts the textures made,
   canvas read-backs, files fetched and audio decoded while a fight runs,
   and all must be none.
+- **A canvas never gets an SVG image in a frame** (owner, 15 Dec: Mythic
+  skins lagged in the Lobby). A 2D canvas renders an SVG image's vectors
+  again on every `drawImage`, and in the browser's GPU process, where the
+  game's frame timer doesn't see it. Paint it once and draw the pixels: the
+  stages' rigs (`animation/rig-raster.ts`), battles (`fighter-prepaint.ts`),
+  the Plaza (`plaza/plaza-sprite.ts`). After changing what a stage draws,
+  run `tests/visual/stage-rig-pixels.spec.ts`
+  ([docs/network-performance.md](docs/network-performance.md), section 28).
 - **Skill effects draw through the effects engine** (`fx-engine.ts`: `fx.g`,
   `fx.floor`, `fx.glow`, `fx.soft`, `fx.burst`, `fx.trail`, or `shot`),
   never with their own scene objects (`tests/unit/effect-rules.test.ts`).
@@ -820,11 +834,18 @@ specs)`): wait for it to be green too, since CI's renderer is far slower
   **A fresh session fixes main** (owner, 7 Dec): when the issue opens,
   the coordinator (or the first session that sees it, if none) starts a
   new session for it with `create_session`, model `fable`, effort
-  `high` (owner, 8 Dec), whose one task is to find the cause and fix it
+  `medium` (owner, 15 Dec), whose one task is to find the cause and fix it
   at the root (a test loosened or rerun only when the record shows the
   game is right). It takes the 🔴🟣 title, says on the issue that it owns the fix,
   and talks with the sessions whose PRs are suspects: they answer its
   questions and measure on request, but don't open competing fixes.
+  **Raise it to effort `high`** (owner, 15 Dec) when the cause is still
+  not found after about 1–2 hours, the first hypothesis is disproved, or
+  the failure happens only on CI and can't be reproduced locally (a
+  timing or ordering race). The coordinator then starts a new session
+  (`create_session`, model `fable`, effort `high`) with the 🔴 title. The
+  first session hands it everything it found (runs, logs, hypotheses
+  ruled out) and stops, so two sessions never work the same fix.
   Judge the cost before you start (owner, 7 Dec): if the fix would
   likely bring this account near its usage limit, or a session's
   `rate_limit_info` already reads `allowed_warning` or worse, start no
