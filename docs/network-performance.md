@@ -1932,11 +1932,19 @@ still parts are painted once too (`skins/ring-bake.ts`).
 **The picture.** A part painted once is a bitmap placed with smoothing; a
 live SVG image was rendered again at each frame's exact place and turn. The
 texture is already made at the size it is drawn (within 5%), so the two
-differ only on outlines: of one frozen frame's fighter pixels, 6 to 8%
-differ by more than 8 of 255, about 1.3% by more than 32 and under 0.1% by
-more than 64 (Goldmend III, a Void Knight III and a plain champion, at
-844×390 3× and at 1440×900). Strips of the same frame drawn both ways, with
-the difference and a 3× zoom: `docs/perf/stage-rig-painted/`.
+differ only on outlines. Of one frozen frame's fighter pixels (Voltkit, at
+844×390 3× and at 1440×900, measured on main at 0d0176e with this change):
+
+| Differ by more than | Goldmend III | Void Knight III (3× only) | Its own look |
+| ------------------- | ------------ | ------------------------- | ------------ |
+| 8 of 255            | 6.9 to 8.3%  | 5.9 to 6.2%               | 9.6 to 11.1% |
+| 32                  | 1.0 to 1.4%  | 0.8 to 0.9%               | 1.8 to 2.1%  |
+| 64                  | 0.04 to 0.1% | 0.02 to 0.03%             | 0.1 to 0.16% |
+
+A champion's own look has the largest share because it has the fewest
+pixels: no robe, wings or light round its outlines. Strips of the same
+frame drawn both ways, with the difference and a 3× zoom:
+`docs/perf/stage-rig-painted/`.
 
 Tests: `tests/visual/stage-rig-pixels.spec.ts` counts what each frame draws
 onto the Lobby's canvas (no SVG image, for a Goldmend III, a Void Knight III
@@ -1945,7 +1953,64 @@ and a champion's own look; 496, 390 and 390 without the fix),
 over, painted again when the page is shown, let go with its texture) and
 `tests/unit/shop-preview.test.ts` (a stage asks for it).
 
-### 29. A Mythical's still rings are pictures, where a canvas draws (15 Dec 2026)
+### 29. The Lobby pet stands over its fighter's canvas: no cut-out (15 Dec 2026)
+
+A pet draws above its fighter's halo everywhere (owner, 15 Dec: "vòng nằm
+sau pet"). In the Lobby the pet's canvas used to lie under the fighter's
+(the pet stood a step behind, under the fighter's edge), so the stage cut
+the pet's shape out of what it drew behind the fighter
+(`pets/lobby-pet-cutout.ts`, #1339): the pet's whole canvas drawn five
+times a frame with ERASE (the pet and four copies a little off it, to grow
+its shape). That canvas is a fifth of the stage (336 by 336 of the stage's
+650 by 825 pixels at 844×390), so the five draws were more pixels than the
+stage has, every frame, for every look with a pet beside it, whether or not
+anything lay behind the fighter.
+
+**Now there is nothing to cut.** The owner chose the pet level with its
+fighter (15 Dec: "Pet ngang hàng"): it stands on the fighter's ground line,
+clear of the body, and its canvas lies over the fighter's
+(`themes/poster/lobby-pet.css`; [pets.md](pets.md), "In the Lobby"). The
+page puts the pet over everything the fighter's canvas draws, so the stage
+does no work for it: the cut-out, its place reading and its calls are gone
+from `shop-preview.ts` and `lobby-screen.ts`. A friend's pet by their seat
+sorts against that friend's canvas the same way.
+
+**Measured** (main with the five draws, against the same with this change:
+both with the rig's parts painted once, section 28, and the Goldmend halo
+at the Void seal's place; Voltkit with a Mythical pet, 844×390, the den
+hidden; two checkouts, so two pages, measured in turn three times, the
+middle value of each; headless Chromium, not a phone):
+
+| A Lobby frame's raster work     | Main (five erase draws) | This change (no cut-out) |
+| ------------------------------- | ----------------------- | ------------------------ |
+| Goldmend III, software, 1×      | 10.0 ms                 | **7.3 ms**               |
+| Void Knight III, software, 1×   | 9.2 ms                  | **7.2 ms**               |
+| Its own look, software, 1×      | 8.3 ms                  | **5.8 ms**               |
+| Goldmend III, software, 3×      | 18.9 ms                 | **12.8 ms**              |
+| Void Knight III, software, 3×   | 18.4 ms                 | **12.2 ms**              |
+| Its own look, software, 3×      | 17.4 ms                 | **10.0 ms**              |
+| Goldmend III, GPU path\*, 1×    | 225                     | **215**                  |
+| Void Knight III, GPU path\*, 1× | 152                     | **114**                  |
+| Its own look, GPU path\*, 1×    | 53                      | **36**                   |
+
+Software: the page's own CPU time a frame. \*The GPU process's CPU a frame
+on a software Vulkan device: ratios only. Before the rig's parts were
+painted once, the same comparison (main at 000e5fd) read 18.3 against
+17.3 ms, 17.1 against 13.4 and 10.5 against 8.1 at 1×, and the GPU path's
+runs spread too wide to tell the Mythics apart: the SVG parts were most of
+every frame then.
+
+Tests: `tests/visual/lobby-pet-layer.spec.ts` holds the page's clock and
+compares a screenshot of the pet's box with the pet's own canvas
+(`tests/visual/canvas-on-top.ts`): every solid pixel of the pet shows as
+the pet drew it, beside each champion's Goldmend at Stage III through the
+Lobby's moves, and for friends' pets on both sides of you. With the pet put
+back under the canvas and moved into the halo, a third of its pixels read
+as covered (571 of 1,698). `tests/visual/lobby-pet.spec.ts` checks its
+place (the fighter's ground line, clear of the body, in front of the
+canvas).
+
+### 30. A Mythical's still rings are pictures, where a canvas draws (15 Dec 2026)
 
 Section 28 took the fighter's parts out of each frame's vector work on the
 stages. What a Mythical still drew as vectors every frame was its effects:

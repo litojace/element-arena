@@ -17,7 +17,7 @@ import { canvasGraphics, type CanvasGraphics } from "./fx-canvas";
  * rasterizes again each frame, and a picture is a copy. A fight draws with
  * WebGL, where the same strokes are a few triangles: measured with four
  * Goldmends at Stage III, pictures made a fight's frame slower, not faster,
- * so fights draw their rings live (docs/network-performance.md, section 29).
+ * so fights draw their rings live (docs/network-performance.md, section 30).
  *
  * A ring is painted by the same code that draws it live, on the same kind
  * of surface the frame is drawn on (Phaser's own canvas renderer for a rig,

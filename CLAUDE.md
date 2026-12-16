@@ -678,7 +678,7 @@ must stay within what we already ship. Details and measurements:
   run `tests/visual/stage-rig-pixels.spec.ts`
   ([docs/network-performance.md](docs/network-performance.md), section 28).
 - **A Mythical's still rings are pictures on a canvas, live in a fight**
-  (`skins/ring-bake.ts`, section 29 of docs/network-performance.md). A
+  (`skins/ring-bake.ts`, section 30 of docs/network-performance.md). A
   stage or the Plaza paints a ring once if it never turns and keeps its
   size and colour (`groundRing(…, still)`, the Goldmend halo's bands); a
   fight's WebGL draws the same strokes cheaper live. A new still ring
