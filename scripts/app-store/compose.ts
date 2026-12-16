@@ -32,6 +32,7 @@ import {
   seamRoom,
   speedLines,
   keepClear,
+  mirrored,
   startShot,
   type Actor,
 } from "./figures";
@@ -520,7 +521,16 @@ const RAID_SQUAD: (Pick<
     pose: ACTS.stomp,
     rot: -4,
   },
-  { id: "tidefin", x: 0.71, y: 0.97, mood: "focus", pose: ACTS.point, rot: 6 },
+  // Tidefin's fin-blade is in its right paw: it points with the left.
+  {
+    id: "tidefin",
+    x: 0.71,
+    y: 0.97,
+    mood: "focus",
+    pose: mirrored(ACTS.point),
+    flip: true,
+    rot: 6,
+  },
   // Lumoth is a moth: it flies.
   {
     id: "lumoth",
@@ -555,19 +565,24 @@ type Beat = Pick<Actor, "dir" | "flip" | "mood" | "pose" | "rot" | "air"> & {
  */
 const ROLL_CALL: Beat[] = [
   { pose: ACTS.stretch, mood: "normal" },
-  { pose: ACTS.highFive, mood: "happy", rot: 6, nudge: 0.12 },
-  { pose: ACTS.highFive, mood: "normal", rot: -6, flip: true, nudge: -0.12 },
+  // Only the partner steps in: Cindrake stepping right would put its
+  // flame over the face behind it.
+  { pose: ACTS.highFive, mood: "happy", rot: 6 },
+  // Tidefin high-fives with its free paw: its fin-blade is in the other.
+  { pose: mirrored(ACTS.highFive), mood: "normal", rot: -6, nudge: -0.2 },
   { pose: ACTS.sit, mood: "happy" },
   { dir: "left", flip: true, pose: ACTS.kick, mood: "focus", rot: 6 },
   { pose: ACTS.think, mood: "normal", rot: 3 },
   { pose: ACTS.bow, mood: "happy" },
   { pose: ACTS.point, mood: "happy", rot: 5 },
   { pose: ACTS.shrug, mood: "dizzy", rot: -5 },
-  { pose: ACTS.dance, mood: "normal", rot: -6 },
+  // Pyranda dances with its free paw up: the chestnut stays in the other.
+  { pose: mirrored(ACTS.dance), mood: "normal", rot: -6, flip: true },
   { pose: ACTS.guard, mood: "normal", rot: 3 },
   { dir: "left", flip: true, pose: ACTS.sneak, mood: "focus", rot: 4 },
   { pose: ACTS.sit, mood: "normal", flip: true },
-  { pose: ACTS.tuck, mood: "focus", rot: 8, air: 8 },
+  // Astrabun hops holding on to its mallet.
+  { pose: ACTS.hop, mood: "focus", rot: 8, air: 8 },
   { pose: ACTS.stomp, mood: "happy", rot: 4 },
   { pose: ACTS.leap, mood: "dizzy", rot: -14, air: 7 },
   { pose: ACTS.salute, mood: "happy", rot: -3 },
@@ -669,7 +684,7 @@ export const SHOTS: Shot[] = [
           y: 0.985,
           h: c.ipad ? 30 : 48,
           mood: "focus",
-          pose: { ...ACTS.guard, head: 8 },
+          pose: ACTS.guard,
           rot: -7,
           air: c.ipad ? 3 : 5,
         }),
@@ -704,7 +719,7 @@ export const SHOTS: Shot[] = [
       // Row 0 is the front: lowest on the canvas, biggest, drawn over the
       // rest. Each row back stands higher on the floor and a little
       // smaller, so every face clears the heads in front.
-      const size = (depth: number) => (c.ipad ? 22 : 26) * (1 - depth * 0.1);
+      const size = (depth: number) => (c.ipad ? 21 : 26) * (1 - depth * 0.1);
       // Clear of the seams' medallions where they sit by the floor.
       const left = Math.max(c.ipad ? 0.07 : 0.05, seamRoom(c, "left", size(0)));
       const right = Math.max(
@@ -734,7 +749,7 @@ export const SHOTS: Shot[] = [
             // Each row stands in the gaps of the one in front.
             const x =
               left + (span * (k + nudge + 0.5 * (depth % 2) + 0.25)) / perRow;
-            const y = 0.985 - depth * (c.ipad ? 0.105 : 0.15);
+            const y = 0.985 - depth * (c.ipad ? 0.113 : 0.15);
             return actor(c, id, {
               ...act,
               x,
@@ -808,7 +823,7 @@ export const SHOTS: Shot[] = [
           z: 5,
         }),
         actor(c, "voltkit", {
-          x: c.ipad ? 0.205 : 0.185,
+          x: c.ipad ? 0.215 : 0.195,
           y: 0.93,
           h: c.ipad ? 24 : 40,
           flip: true,
@@ -919,7 +934,9 @@ export const SHOTS: Shot[] = [
           y: 0.985,
           h: c.ipad ? 30 : 42,
           mood: "normal",
-          pose: ACTS.reach,
+          // Its chestnut is in its right paw: it reaches with the left.
+          pose: mirrored(ACTS.charge),
+          flip: true,
           rot: 14,
           air: 3,
         }),
@@ -997,7 +1014,8 @@ export const SHOTS: Shot[] = [
           y: 0.62,
           h: c.ipad ? 20 : 26,
           mood: "happy",
-          pose: ACTS.cheer,
+          // A hop up the tower, one paw holding on to its mallet.
+          pose: ACTS.hop,
           rot: -14,
           air: 3,
           z: 6,
@@ -1104,19 +1122,30 @@ export const SHOTS: Shot[] = [
           skin: "pyranda-afterburner",
           label: "Epic",
           rarity: "r-epic",
-          act: { mood: "focus", pose: ACTS.salute, rot: 4 },
+          act: {
+            mood: "focus",
+            pose: mirrored(ACTS.salute),
+            flip: true,
+            rot: 4,
+          },
         },
         {
           skin: "pyranda-nova-vanguard",
           label: "Legendary",
           rarity: "r-legendary",
-          act: { mood: "normal", pose: ACTS.leap, rot: -8, air: 4 },
+          act: {
+            mood: "normal",
+            pose: mirrored(ACTS.leap),
+            flip: true,
+            rot: -8,
+            air: 4,
+          },
         },
         {
           skin: "pyranda-harvest-moon",
           label: "Mythical",
           rarity: "r-mythic",
-          act: { mood: "happy", pose: ACTS.dance, rot: 5, flip: true },
+          act: { mood: "happy", pose: mirrored(ACTS.dance), rot: 5 },
         },
       ];
       const w = c.ipad ? 0.43 : 0.4;

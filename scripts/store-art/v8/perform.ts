@@ -120,7 +120,7 @@ export function reach(
 }
 
 /** Where a group of the drawing starts and ends: `<g class="name" ...>` to its own `</g>`. */
-function groupSpan(svg: string, name: string) {
+export function groupSpan(svg: string, name: string) {
   const start = svg.indexOf(`<g class="${name}"`);
   if (start < 0)
     throw new Error(

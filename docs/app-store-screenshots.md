@@ -96,6 +96,13 @@ bad, and each sticker has only one pose"). `scripts/app-store/figures.ts`:
   light casts every shadow. Nothing touches a prop such as the Roulette
   dice: `keepClear` gives it 2 u of air (about 24 px on the iPhone), or
   `actor` throws.
+- **Props stay in the paw.** A champion that holds something (Tidefin's
+  fin-blade, Pyranda's chestnut, Astrabun's mallet: `data-held` in its
+  art) keeps that paw within 45 degrees of where it holds it: turned
+  further, the prop swings behind the head, which is drawn over the arms,
+  and reads as stuck to the head (owner, 16 Dec). `actor` throws on it; an
+  act that needs that paw up is done with the free one (`mirrored(act)`
+  with `flip`, the same look).
 - **Three-quarter for a leap.** From the side these champions' limbs hide
   under their big heads, so a leap or a charge is drawn three-quarter
   (`ACTS.reach`: leaning in, the near paw reaching, legs and tail
@@ -158,3 +165,14 @@ another boss.
 
 App Review Guideline 2.3.3 asks that screenshots "show the app in use";
 text overlays are allowed. Keep every shot a real screen of the game.
+
+## Checking the cast
+
+After the shots are made, `npx tsx scripts/app-store/cast-sheet.ts` crops
+every champion and pet alone from the finished files and lays them out on
+one sheet per device (`app-store-screenshots/cast-<device>.png`), enlarged
+nearest-neighbour up to 4×, each with its shot, act and mood. Look at every
+figure on it before the pictures go out: props in the paw and clear of the
+head, ears, tails, wings, crests and capes whole, not hidden behind their
+own body or poking through it, no face covered, and nothing cut by a
+seam, a screen or a prop.

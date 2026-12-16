@@ -9,11 +9,15 @@
  * the air casts none.
  */
 import type { CharacterId } from "../../packages/shared/src/index";
-import type { Mood, SkinLook } from "../../apps/client/src/creature-design";
+import {
+  creatureSvg,
+  type Mood,
+  type SkinLook,
+} from "../../apps/client/src/creature-design";
 import { petSvgById } from "../../apps/client/src/pets/pet-art";
 import type { Pose } from "../store-art/pose";
 import { INK, fig, px } from "../store-art/v7/kit";
-import { noGroundShadow, raised } from "../store-art/v8/perform";
+import { groupSpan, noGroundShadow, raised } from "../store-art/v8/perform";
 import { castShadows, figureShadows, type Cast } from "../store-art/v8/shadows";
 import type { Ctx } from "./compose";
 
@@ -103,6 +107,18 @@ export const ACTS = {
     tail: -30,
     head: 10,
   },
+  /**
+   * Three-quarter view, charging to our right: the near paw out ahead, the
+   * other held low (and holding on, for a champion with a prop in it).
+   */
+  charge: {
+    armR: up("armR", 95),
+    armL: { r: 15 },
+    legL: 40,
+    legR: 10,
+    tail: -30,
+    head: 10,
+  },
   /** A paw to the brow: "reporting for duty". */
   salute: { armR: up("armR", 105), head: -4 },
   /** Paws on the hips, head cocked: confident. */
@@ -138,6 +154,17 @@ export const ACTS = {
   walk: { legL: -18, legR: 14, armL: 20, head: -6 },
   /** A paw at the chin, head tipped: thinking it over. */
   think: { armR: { r: -60, dx: -2, dy: 2 }, head: 12 },
+  /**
+   * A hop with one paw up, knees tucked, the other paw low and holding on
+   * (to a prop, for a champion that carries one).
+   */
+  hop: {
+    armL: up("armL", 100),
+    armR: { r: 15 },
+    legL: -35,
+    legR: 35,
+    head: -6,
+  },
   /** Paws up, flinching back. */
   scared: {
     armL: up("armL", 90),
@@ -152,6 +179,75 @@ export const ACTS = {
 const ACT_NAME = new Map<Pose, string>(
   Object.entries(ACTS).map(([name, pose]) => [pose as Pose, name]),
 );
+const MIRRORED = new Map<Pose, Pose>();
+/**
+ * An act done with the other side (left arm for right, left leg for
+ * right): the same act, so it counts as one in the repeat check. With
+ * `flip` it looks the same way round, its other paw doing the work, for a
+ * champion whose prop is in the paw the act would raise.
+ */
+export function mirrored(pose: Pose): Pose {
+  const done = MIRRORED.get(pose);
+  if (done) return done;
+  const turn = (v: Pose[keyof Pose]) =>
+    v === undefined
+      ? undefined
+      : typeof v === "number"
+        ? -v
+        : {
+            ...v,
+            r: v.r === undefined ? undefined : -v.r,
+            dx: v.dx === undefined ? undefined : -v.dx,
+          };
+  const swap: Record<string, string> = {
+    armL: "armR",
+    armR: "armL",
+    legL: "legR",
+    legR: "legL",
+  };
+  const out: Pose = {};
+  for (const [part, v] of Object.entries(pose) as [
+    keyof Pose,
+    Pose[keyof Pose],
+  ][])
+    out[(swap[part] ?? part) as keyof Pose] = swap[part]
+      ? turn(v)
+      : (v as never);
+  MIRRORED.set(pose, out);
+  ACT_NAME.set(out, ACT_NAME.get(pose) ?? JSON.stringify(pose));
+  return out;
+}
+
+/**
+ * The part a champion holds its prop in (`data-held` in its art: Tidefin's
+ * fin-blade, Pyranda's chestnut and Astrabun's mallet in the right paw,
+ * Duskveil's lantern on its tail), or none: the prop turns with that part.
+ */
+const HELD = new Map<string, string | null>();
+function heldPart(
+  id: CharacterId,
+  dir: "down" | "left" | "up",
+  look?: SkinLook,
+) {
+  const key = `${id}|${dir}|${look?.skin ?? ""}`;
+  if (HELD.has(key)) return HELD.get(key)!;
+  const svg = creatureSvg(id, dir, undefined, undefined, "happy", look ?? null);
+  let found: string | null = null;
+  for (const part of ["armR", "armL", "tail"]) {
+    if (!svg.includes(`<g class="fighter-${part}"`)) continue;
+    const g = groupSpan(svg, `fighter-${part}`);
+    if (svg.slice(g.start, g.end).includes('data-held="1"')) found = part;
+  }
+  HELD.set(key, found);
+  return found;
+}
+/**
+ * Physics for a prop in a paw: turned further than this (degrees) from
+ * where the champion holds it, it swings behind the head, which is drawn
+ * over the arms, and reads as stuck to the head (owner, 16 Dec, Astrabun's
+ * mallet). A pose that needs that paw up uses the other one (mirrored).
+ */
+const PROP_SWING = 45;
 const actName = (pose: Pose | undefined) =>
   (pose && ACT_NAME.get(pose)) ?? JSON.stringify(pose ?? {});
 
@@ -163,7 +259,50 @@ const actName = (pose: Pose | undefined) =>
  * (startShot) clears its own entries first.
  */
 const CAST = new Map<string, Map<string, string>>();
+/**
+ * Where every figure of a set was laid, per canvas size, for the cast sheet
+ * (cast-sheet.ts): its shot, name, act and mood, and its box in px.
+ */
+export const CAST_LOG = new Map<
+  string,
+  {
+    shot: number;
+    id: string;
+    act: string;
+    x0: number;
+    y0: number;
+    x1: number;
+    y1: number;
+  }[]
+>();
+function logCast(
+  c: Ctx,
+  id: string,
+  act: string,
+  x: number,
+  y: number,
+  h: number,
+) {
+  const device = `${c.width}x${c.height}`;
+  const log = CAST_LOG.get(device) ?? [];
+  CAST_LOG.set(device, log);
+  log.push({
+    shot: c.index + 1,
+    id,
+    act,
+    x0: x - h * 0.62,
+    x1: x + h * 0.62,
+    y0: y - h * 1.08,
+    y1: y + h * 0.08,
+  });
+}
 export function startShot(c: Ctx) {
+  const log = CAST_LOG.get(`${c.width}x${c.height}`);
+  if (log)
+    CAST_LOG.set(
+      `${c.width}x${c.height}`,
+      log.filter((e) => e.shot !== c.index + 1),
+    );
   PROPS.delete(`${c.width}x${c.height}#${c.index}`);
   const set = CAST.get(`${c.width}x${c.height}`);
   if (!set) return;
@@ -254,7 +393,22 @@ export function actor(c: Ctx, id: CharacterId, o: Actor) {
   const z = o.z ?? 5;
   clearOfSeams(c, id, x, ground - lift, h);
   castOnce(c, id, o.pose, o.mood ?? "happy");
+  const held = heldPart(id, o.dir ?? "down", o.look);
+  const turnOf = (v: Pose[keyof Pose]) =>
+    v === undefined ? 0 : typeof v === "number" ? v : (v.r ?? 0);
+  if (held && Math.abs(turnOf(o.pose?.[held as keyof Pose])) > PROP_SWING)
+    throw new Error(
+      `app store shot ${c.index + 1}: ${id} holds its prop in ${held}, and "${actName(o.pose)}" turns it ${turnOf(o.pose?.[held as keyof Pose])} degrees: the prop would swing behind its head; use mirrored() with flip, or an act that keeps that paw low`,
+    );
   clearOfProps(c, id, x, ground - lift, h);
+  logCast(
+    c,
+    id,
+    `${actName(o.pose)} / ${o.mood ?? "happy"}`,
+    x,
+    ground - lift,
+    h,
+  );
   if (!o.air && Math.abs(o.rot ?? 0) > STANDING_LEAN)
     throw new Error(
       `app store shot ${c.index + 1}: ${id} stands leaning ${o.rot} degrees and would fall (at most ${STANDING_LEAN} on the floor)`,
@@ -384,6 +538,7 @@ export function petActor(c: Ctx, skin: string, o: PetActor) {
   const ground = o.y * c.height;
   const z = o.z ?? 6;
   clearOfSeams(c, skin, x, ground - lift, h * 0.9);
+  logCast(c, skin, o.air === "off" ? "peeking" : "pet", x, ground - lift, h);
   const draw = (fx: number, fy: number, zz: number) => {
     const svg = petSvgById(skin, { scope: `as${++scope}`, fx: true });
     if (!svg) throw new Error(`app store shots: no pet skin "${skin}"`);
