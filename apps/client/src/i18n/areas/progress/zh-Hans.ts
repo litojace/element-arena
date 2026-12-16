@@ -124,13 +124,13 @@ const lines: Lines<typeof progress> = {
   "progress.missionHelp.feat":
     "赢下团本，同时完成该首领的特殊挑战。下面的挑战必须在同一次挑战内完成。",
   "progress.missionHelp.hard-bot-win":
-    "在主界面把人机难度选为困难，然后选择与AI人机对战，并完整赢下对战。打完的对战不限时长都算。简单和普通人机不算。",
+    "点「开打」，在「单人」页签的「人机」卡片上点「困难」，完整赢下对战。打完的对战不限时长都算。简单和普通人机不算。",
   "progress.missionHelp.wins-with":
     "选择{champions}，然后赢下一场与人机或其他玩家的对战。人机对战没有最短时长要求；玩家对战至少要持续20秒。团本通关不算。",
   "progress.missionHelp.teams-unharmed":
     "完整赢下一场2v2组队对战，且你的英雄在任何回合都没被击倒。队友被击倒没关系。人机对战没有最短时长要求；玩家对战至少要持续20秒。",
   "progress.missionHelp.bot-wins":
-    "选择与AI人机对战，在任意难度下完整赢下对战。打完的对战不限时长都算。赢玩家不计入这个任务。",
+    "点「开打」，在「单人」页签的「人机」卡片上点「简单」「普通」或「困难」，完整赢下对战。打完的对战不限时长都算。赢玩家不计入这个任务。",
   "progress.missionHelp.minutes":
     "打完对战或团本。已完成对局的战斗时间会累计，短局剩下的秒数也算；进度按整分钟显示。菜单里的时间不算。不需要一局内达成目标。",
   "progress.missionHelp.raid-play":

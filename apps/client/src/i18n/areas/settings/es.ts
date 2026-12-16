@@ -70,7 +70,8 @@ const lines: Lines<typeof settings> = {
   "settings.howto.note": "Luchadores, habilidades, modos y la Plaza.",
   "settings.controls": "Controles",
   "settings.controlsKeys": "Controles y teclas",
-  "settings.controls.touchNote": "Mueve tus botones y cambia su tamaño.",
+  "settings.controls.touchNote":
+    "Vista de raids, más teclado, mouse y control.",
   "settings.controls.keysNote": "Teclado, mouse, control y pantalla táctil.",
   "settings.guide": "Primeros pasos",
   "settings.guide.note": "Tus primeros pasos, y cada uno trae premio.",

@@ -129,13 +129,13 @@ const lines: Lines<typeof progress> = {
   "progress.missionHelp.feat":
     "Gana un raid cumpliendo la hazaña especial de ese jefe. Los retos de abajo se completan en una sola partida.",
   "progress.missionHelp.hard-bot-win":
-    "En la pantalla principal elige Difícil como dificultad del bot, luego elige pelear contra un bot de IA y gana la partida completa. Las partidas terminadas cuentan sin importar su duración. Los bots en Fácil y Normal no cuentan.",
+    "Toca JUGAR y, en la pestaña Solo, toca Difícil en la casilla Vs IA. Gana la partida completa. Las partidas terminadas cuentan sin importar su duración. Los bots en Fácil y Normal no cuentan.",
   "progress.missionHelp.wins-with":
     "Elige a {champions} y gana una partida contra un bot u otros jugadores. Las partidas contra bots no tienen duración mínima; las de jugadores deben durar al menos 20 segundos. Los raids superados no cuentan.",
   "progress.missionHelp.teams-unharmed":
     "Gana una partida completa de 2v2 por equipos sin que noqueen a tu luchador en ninguna ronda. Tu compañero sí puede caer. Las partidas contra bots no tienen duración mínima; las de jugadores deben durar al menos 20 segundos.",
   "progress.missionHelp.bot-wins":
-    "Elige pelear contra un bot de IA y gana partidas completas en cualquier dificultad. Las partidas terminadas cuentan sin importar su duración. Las victorias contra jugadores no cuentan para esta misión.",
+    "Toca JUGAR y, en la pestaña Solo, toca Fácil, Normal o Difícil en la casilla Vs IA. Gana partidas completas. Las partidas terminadas cuentan sin importar su duración. Las victorias contra jugadores no cuentan para esta misión.",
   "progress.missionHelp.minutes":
     "Termina partidas o raids. El tiempo de combate se suma entre partidas terminadas, incluidos los segundos sueltos de partidas cortas; el progreso muestra minutos completos. El tiempo en menús no cuenta. No necesitas llegar a la meta en una sola partida.",
   "progress.missionHelp.raid-play":
