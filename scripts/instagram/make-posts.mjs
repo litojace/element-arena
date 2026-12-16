@@ -41,6 +41,7 @@ import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { DENS } from "../../packages/shared/src/lobby-dens";
 import { PETS, PET_POWERS } from "../../packages/shared/src/pets";
 import { WEEKEND_CUP } from "../../packages/shared/src/weekend-cup";
+import { PLAZA, ORB_SHOWER } from "../../packages/shared/src/plaza";
 import { assertNoFontFallback } from "../../tests/visual/font-fallback";
 import { POSTER_FONTS } from "../shared/poster-fonts.mjs";
 
@@ -271,9 +272,9 @@ const POSTS = [
     kind: "shot",
     el: EL.shadow,
     art: ui("plaza/12.png"),
-    eyebrow: "The Plaza · up to 40 players",
+    eyebrow: `The Plaza · up to ${PLAZA.capacity} players`,
     title: "Hang out between fights.",
-    line: "Bounce pads, a ball pitch, a dash track, a photo spot, and an Orb Shower every 15 minutes.",
+    line: `Bounce pads, a ball pitch, a dash track, a photo spot, and an Orb Shower every ${ORB_SHOWER.everyMs / 60_000} minutes.`,
   },
   {
     id: 13,
