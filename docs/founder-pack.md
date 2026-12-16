@@ -94,8 +94,11 @@ outside the repo. Nothing here was done by a session.
    - Price: **$9.99** (USD), availability as the app's;
    - Display Name and Description: the store text below, once approved;
    - **Review screenshot**: the Shop's Founder card in the app, at an iPhone
-     screenshot size (e.g. 2796 × 1290 landscape). A session can take it
-     from the visual harness on request.
+     screenshot size: `docs/founder/iap-review/founder-iap-2868x1320.png`
+     (6.9") or `founder-iap-2688x1242.png` (6.5"), RGB PNG, English, $9.99.
+     Retake them with
+     `npx playwright test --config scripts/founder/playwright.config.ts scripts/founder/iap-review.spec.ts --trace off`
+     (the pack on in the visual harness only, the price faked).
    - Review notes: where the card is (Lobby › Shop › Today) and a demo
      account that is signed in (not a guest).
 4. **Submit it with an app version**: the first In-App Purchase goes to
