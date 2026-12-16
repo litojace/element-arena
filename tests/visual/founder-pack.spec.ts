@@ -244,15 +244,24 @@ for (const lang of ["en", "es", "vi"] as Locale[])
 
 /** The card's shine animations (founder.css, "The shine"). */
 function shines(page: Page) {
-  return page.evaluate(() =>
-    document
+  return page.evaluate(() => {
+    const w = window as { __shinesSeen?: Animation[] };
+    const now = document
       .getAnimations()
-      .filter((a) => (a as CSSAnimation).animationName === "founder-shine")
-      .map((a) => ({
+      .filter((a) => (a as CSSAnimation).animationName === "founder-shine");
+    // Each run is told by its own Animation object, never by its start
+    // time: on a slow renderer the first look can come before the run has
+    // started (its startTime still null).
+    const seen = (w.__shinesSeen ??= []);
+    const runs = now.map((a) => {
+      if (!seen.includes(a)) seen.push(a);
+      return {
         iterations: a.effect?.getTiming().iterations,
-        start: a.startTime,
-      })),
-  );
+        run: seen.indexOf(a),
+      };
+    });
+    return runs;
+  });
 }
 
 // The shine (owner, 15 Dec: "thêm vệt sáng lướt qua thẻ luôn đi"): once as
@@ -286,8 +295,9 @@ for (const reduced of [false, true])
       expect(await card.evaluate((e) => (e as any).__kept)).toBe(true);
       const after = await shines(page);
       // The same run, or none left once it ended: never a new one.
-      expect(after.length).toBeLessThanOrEqual(1);
-      if (after.length) expect(after[0].start).toBe(first[0].start);
+      expect(after.map((s) => s.run)).toEqual(
+        after.length ? [first[0].run] : [],
+      );
     } finally {
       await context.close();
     }
