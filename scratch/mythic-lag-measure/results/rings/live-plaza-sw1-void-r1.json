@@ -1,0 +1,36 @@
+{
+ "scene": "plaza",
+ "vp": "phone1",
+ "gpu": false,
+ "skin": "voltkit-stormcrown",
+ "stage": 3,
+ "pet": true,
+ "den": "hidden",
+ "frames": 90,
+ "cycles": 4,
+ "info": {
+  "canvases": [
+   "pz-cv:844x390"
+  ],
+  "plaza": {
+   "me": [
+    1361,
+    1066
+   ],
+   "pet": null,
+   "petBehind": null
+  },
+  "cut": null
+ },
+ "msPerFrame": {
+  "(all on)": {
+   "wall": 16.69,
+   "script": 8.73,
+   "commit": 0,
+   "paint": 0.09,
+   "style": 0.05,
+   "rendererCpu": 14.06,
+   "gpuCpu": 1.17
+  }
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "scene": "plaza",
+ "vp": "phone1",
+ "gpu": false,
+ "skin": "voltkit-goldmend",
+ "stage": 3,
+ "pet": true,
+ "den": "hidden",
+ "frames": 90,
+ "cycles": 4,
+ "info": {
+  "canvases": [
+   "pz-cv:844x390"
+  ],
+  "plaza": {
+   "me": [
+    1341,
+    1076
+   ],
+   "pet": null,
+   "petBehind": null
+  },
+  "cut": null
+ },
+ "msPerFrame": {
+  "(all on)": {
+   "wall": 16.71,
+   "script": 8.78,
+   "commit": 0,
+   "paint": 0.09,
+   "style": 0.06,
+   "rendererCpu": 14,
+   "gpuCpu": 1.06
+  }
+ }
+}
