@@ -2100,9 +2100,10 @@ than the runs spread.
 kind of surface, at the size on screen. Compared pixel by pixel in four
 views at four turns (`tests/visual/ring-bake.spec.ts`): no pixel differs
 by more than 96 of 255; on the stage's renderer at most 809 of 239,200
-differ by more than 24 (the largest 60), all edge smoothing where a
-picture lies between pixels; in the Plaza and for the Void Knight's circle
-the largest difference is 2. A sheet of both lines, live, painted and
+differ by more than 24 (the largest 60) in the cloud container's Chrome
+158, and 1,309 (the largest 74) in CI's Chromium 141, all edge smoothing
+where a picture lies between pixels; in the Plaza and for the Void
+Knight's circle the largest difference is 2 (Chrome 158). A sheet of both lines, live, painted and
 their difference: `docs/perf/ring-pictures/`.
 
 Tests: `tests/visual/ring-bake.spec.ts` (the comparison, that the pictures

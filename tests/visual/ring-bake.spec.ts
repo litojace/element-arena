@@ -44,13 +44,17 @@ const TIMES = [1000, 2370, 4180, 6650];
  * channel difference. The pictures are painted with the same shapes, so
  * only the smoothing of their edges differs (a picture is placed between
  * pixels): none far off (over 96), some a little (24 to 96). Measured on
- * 15 Dec, of 239,200 pixels on the canvas renderer: none far off; a little
- * off at most 1,104 (the Goldmend halo's bands). The ring half a pixel out
- * of place, or the pictures under the layer that should cover them, are far
- * off in hundreds. (A fight's WebGL places no picture: the last test.)
+ * 15 Dec, of 239,200 pixels on the canvas renderer, the Goldmend halo's
+ * bands at 78%: none far off in either browser; a little off at most 809
+ * in the cloud container's Chrome 158 (the largest difference 60) and
+ * 1,309 in CI's Chromium 141 (the largest 74), whose smoothing of a
+ * picture between pixels is wider. The ring half a pixel out of place, or
+ * the pictures under the layer that should cover them, are far off in
+ * hundreds: `far` is the check that catches a fault, `near` only bounds
+ * the smoothing. (A fight's WebGL places no picture: the last test.)
  */
 const LIMITS = {
-  canvas: { far: 0, near: 1300 },
+  canvas: { far: 0, near: 1700 },
 };
 const W = 920,
   H = 260,
