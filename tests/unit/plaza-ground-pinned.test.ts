@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
+import { CHAMPION_SKINS, LOOK_ITEMS } from "../../packages/shared/src/shop";
+import { REWARD_ITEMS } from "../../packages/shared/src/journey";
+import { RAID_COSMETICS } from "../../packages/shared/src/raid";
 import { FOUNDER_PACK } from "../../packages/shared/src/founder-pack";
 import type { FxContext } from "../../apps/client/src/skins/skin-fx";
 import { fxGroundY } from "../../apps/client/src/skins/fx-ground";
@@ -118,7 +120,22 @@ beforeEach(() => {
 });
 
 describe("Plaza: what lies on the ground stays at the shadow's level", () => {
-  const auras = [FOUNDER_PACK.auraId, "halo-aura", "solar-aura", "galaxy-aura"];
+  // Every aura in the game: the Shop's, the rewards' (the Founder's among
+  // them) and the raids'.
+  const auras = [
+    ...new Set([
+      ...[...LOOK_ITEMS, ...REWARD_ITEMS]
+        .filter((i) => i.slot === "aura")
+        .map((i) => i.id),
+      ...Object.entries(RAID_COSMETICS)
+        .filter(([, c]) => c.slot === "aura")
+        .map(([id]) => id),
+    ]),
+  ];
+  it("covers every aura", () => {
+    expect(auras).toContain(FOUNDER_PACK.auraId);
+    expect(auras.length).toBeGreaterThan(20);
+  });
   for (const aura of auras)
     it(`the ${aura} draws the same whatever the body's breath or jump`, () => {
       const frames = POSES.map((pose) => {
@@ -132,14 +149,17 @@ describe("Plaza: what lies on the ground stays at the shadow's level", () => {
       for (const f of frames.slice(1)) expect(f).toBe(frames[0]);
     });
 
-  // Every champion's Mythical (whose Awakening rings lie on the floor), at
-  // its last stage.
-  const mythicals = CHAMPION_SKINS.filter(
-    (s) => s.rarity === "mythical" && SKIN_ART[s.id]?.mythic,
-  );
-  it("covers every Mythical", () =>
-    expect(mythicals.length).toBeGreaterThan(10));
-  for (const skin of mythicals)
+  // Every champion skin with effects (a Mythical's Awakening rings, an
+  // Epic's signature floor, a Goldmend's), at its last stage.
+  const skins = CHAMPION_SKINS.filter((s) => SKIN_ART[s.id]);
+  it("covers every Mythical and every skin with effects", () => {
+    expect(
+      skins.filter((s) => s.rarity === "mythical" && SKIN_ART[s.id].mythic)
+        .length,
+    ).toBeGreaterThan(10);
+    expect(skins.length).toBeGreaterThan(50);
+  });
+  for (const skin of skins)
     it(`${skin.id}: its floor lies on the shadow, never on the breath`, () => {
       for (const pose of POSES) {
         const b = at(

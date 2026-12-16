@@ -27,6 +27,9 @@ export interface FighterVisual {
     now: number,
     alpha?: number,
     reduced?: boolean,
+    /** Screen y of the fighter's ground (its shadow's centre) while `y`
+     * is lifted off it: its floor effects stay there (FighterRig.render). */
+    groundY?: number,
   ): void;
   setVisible(visible: boolean): void;
   /** Draw order (the coliseum courts sort fighters by where they stand). */
