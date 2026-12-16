@@ -405,6 +405,18 @@ and check:
 Details: `docs/fashion-collections.md` ("The Legendary finish",
 "Legendary headwear and props", "A hat is worn: the side view first").
 
+## Effects fade in and out, never blink
+
+Visual effects (sparkles, glints, flashes, icons, highlights) appear and
+disappear with a fade, an alpha ramp in canvas or CSS, never a hard switch
+on or off at full strength (owner, 16 Dec: "những hiệu ứng chớp hiện/tắt
+trong game từ giờ nên được thiết kế fade sẽ thẫm mỹ hơn"). A flash meant
+as a warning may still be quick, but it ramps in and out over a few
+frames. Reduce motion keeps its own rules. Example: the Founder aura's
+front-gem glint (`frontGlint`, `risingGlint` in
+`apps/client/src/skins/founder-aura-fx.ts`; `tests/unit/founder-aura.test.ts`
+checks its alpha never jumps between frames).
+
 ## Courts have no background ambience
 
 Courts have no background sound (owner, 10 Dec: "bỏ hết mấy cái tiếng
