@@ -312,10 +312,11 @@ about new builds.
      awake and healthy while Apple reviews.
    - **Support URL:** `https://play.tussletails.com/support.html`
      (`apps/client/public/support.html`). App Store Connect requires one.
-   - **Pricing:** Free. The app has no in-app purchases: selling coins was
-     looked at and put off until there are more players
-     ([iap-research.md](iap-research.md)). Free apps need no Paid Apps
-     Agreement, tax or banking forms.
+   - **Pricing:** Free, with one In-App Purchase, the Founder Pack
+     (Non-Consumable, $9.99, once per account; [founder-pack.md](founder-pack.md)).
+     Selling it needs the Paid Apps Agreement, tax and banking forms
+     (founder-pack.md, "What the owner must do"); selling coins on their
+     own was put off ([iap-research.md](iap-research.md)).
    - Screenshots in landscape, made by the script in
      [app-store-screenshots.md](app-store-screenshots.md). App Store Connect
      shows which iPhone sizes it requires. Since the app runs on iPad, it

@@ -25,6 +25,7 @@ which reads the fenced fields below.
 | Description      | 4,000 characters                          |
 | Keywords         | 100 bytes, each keyword over 2 characters |
 | What's New       | 4,000 characters                          |
+| Review notes     | 4,000 characters                          |
 | URLs, copyright  | no length limit stated                    |
 
 The name, subtitle, description, keywords and screenshots change only with
@@ -90,7 +91,7 @@ pictures players upload. The Kids category would forbid all of that.
 Squad up against giant raid bosses, 1v1 your bestie in real-time duels, or battle it out in 2v2 and free-for-all. 18 cute fighters, 9 elements, zero chill.
 ```
 
-### Description (2,251 / 4,000)
+### Description (2,232 / 4,000)
 
 ```description
 Cute fighters. Real-time chaos. Your squad.
@@ -130,7 +131,7 @@ LEVEL UP
 
 Built for phones in landscape, with touch controls made for thumbs, and a layout of its own on iPad. Play as a guest straight away, or sign in with Apple or email to keep your progress across devices and on the web at play.tussletails.com.
 
-No ads. No trackers. Every coin is earned in the game.
+No ads. No trackers. No loot boxes.
 
 Six languages: English, Vietnamese, Spanish, Simplified Chinese, Japanese and Korean.
 
@@ -223,9 +224,11 @@ shows the rating it computes, and you can choose a higher one there.
 Apple moved regulatory declarations to this page on 16 Nov 2026.
 
 - **EU Digital Services Act: "This is not a trader account."** The
-  owner's choice (8 Dec): a free game with nothing sold. A trader shows
-  an address, phone and email on the EU store. Revisit if real-money
-  items arrive.
+  owner's choice (8 Dec), made when the game sold nothing. A trader shows
+  an address, phone and email on the EU store. **OWNER:** revisit before
+  the Founder Pack goes on sale (section 9): selling an In-App Purchase
+  may make the account a trader under the DSA. This is a legal call, not
+  checked here.
 - **China mainland** (ICP, game licence, AI-generated content, Security
   Assessment): not needed, because China mainland is left out of
   availability (section 9). Games there need a Chinese game licence.
@@ -249,9 +252,10 @@ Capacitor, Supabase, Phaser, Socket.IO and a QR code library), no tracking.
 | Identifiers → User ID               | The account ID (and the friend code made from it)                                                              | Yes                | App Functionality |
 | Diagnostics → Performance Data      | Frame rates (`arena-perf`, without the account) and battle load times (`arena-load`, with it)                  | Yes                | App Functionality |
 | Diagnostics → Other Diagnostic Data | Connection drop logs with the account ID; the phone model and iOS version in match reports (`native.ts`)       | Yes                | App Functionality |
+| Purchases → Purchase History        | The Founder Pack purchase: store, transaction ID, product, date, coins, refund (`arena_iap_purchases`)         | Yes                | App Functionality |
 
 Not collected: Health, Financial Info, Location, Sensitive Info, Contacts,
-Browsing or Search History, Purchases (there are none), Usage Data for
+Browsing or Search History, Usage Data for
 analytics, Crash Data, Device ID (no IDFA, no IDFV), audio, phone number,
 physical address.
 
@@ -283,14 +287,24 @@ Tracking Transparency (no `NSUserTrackingUsageDescription`, no ad SDK).
 | Password         | **OWNER:** the demo account's password               |
 
 **Demo account: give one.** Guests play every mode, but friends, typed
-chat, the player picture and keeping progress need an account, and the
-reviewer must be able to reach every feature without making one (Guideline
-2.1). **OWNER:** make a normal email account for Apple (not your own), play
-a few matches on it so it has progress, add a friend so the Friends tab and
-messages show something, and type its email and password only in App Store
-Connect. Never put them in this repo.
+chat, the player picture, keeping progress and the Founder Pack need an
+account, and the reviewer must be able to reach every feature without
+making one (Guideline 2.1). **OWNER:** make a normal email account for
+Apple (not your own), signed in, not a guest; play it to **level 5 or
+higher**, where the Shop opens (`feature-unlocks.ts`), so the reviewer can
+reach the Founder card; add a friend so the Friends tab and messages show
+something; and type its email and password only in App Store Connect.
+Never put them in this repo. It must **not own the Founder Pack** yet, so
+the reviewer sees Buy.
 
-### Notes for the reviewer (1,457 / 4,000)
+### Notes for the reviewer (1,988 / 4,000)
+
+**DRAFT, OWNER: approve before pasting.** The Founder Pack paragraph
+(16 Dec 2026) is store text; it goes into App Store Connect only with
+your OK. The pack is off in production (`FOUNDER_PACK_ENABLED`,
+[founder-pack.md](founder-pack.md)) until your sandbox test: turn it on
+before you submit the build with the In-App Purchase, or the reviewer
+finds no card.
 
 ```notes
 TussleTails is a real-time online battle game for iPhone and iPad, played in landscape only.
@@ -301,13 +315,15 @@ How to try it quickly:
 3. In the Lobby, tap PLAY. "Vs AI" (Easy, Normal or Hard) plays a full match alone against a bot, with no other players needed. Quick Match, 2v2 and Free-for-all fill empty seats with bots if nobody else is searching.
 4. Move with the left joystick; aim and cast with the skill buttons on the right.
 
-Also in the app: Raids and the Spire (co-op against bosses, playable alone), the Plaza (a shared hangout), the Shop (skins and pets bought only with coins earned in the game), Friends and chat.
+Also in the app: Raids and the Spire (co-op against bosses, playable alone), the Plaza (a shared hangout), the Shop (skins and pets bought only with in-game coins), Friends and chat.
 
 Accounts: guests play without any personal data. An account (email and password, or Sign in with Apple) keeps progress across devices and the web version. Account deletion is in Settings > Player card > Delete account and removes the account and its data at once.
 
 Safety: chat text is filtered on the server, links and contact details are refused, guests and strangers get quick chat only. Every message and player picture can be reported, and players can block and mute. Reports reach the developer, who acts on them.
 
-There are no in-app purchases, ads or tracking. All items are earned with in-game coins.
+In-app purchase: one Non-Consumable, the Founder Pack (product ID com.litojace.elementarena.founder), once per account. It gives 6,000 in-game coins plus three cosmetics only the pack gives: the Founder frame, the Founder aura and the "Founder" title. To find it, log in with the demo account above, then in the Lobby tap Shop > Today: the Founder card is at the top, with "Buy" and "Restore purchases". Guests can't buy: the card asks them to save their account first, so a purchase is never lost. Everything else in the Shop is bought only with in-game coins, earned by playing.
+
+There are no ads, no loot boxes and no tracking.
 
 The game needs an internet connection: it talks to our game server for matches.
 ```
@@ -343,14 +359,19 @@ the Advertising Identifier (IDFA)?" **No.**
 
 - **Price: Free** (tier 0), every territory except **China mainland**
   (games there need a Chinese game licence).
-- **No in-app purchases** in this build. Coins and Void Shards are earned
-  in the game, never sold (privacy policy; `apps/server/src/app-store.ts`
-  only asks Apple which version is on sale, for the update notice). Selling
-  coins was researched and put off ([iap-research.md](iap-research.md)).
-- **OWNER:** real-money items are your decision. If you add them later,
-  they need the Paid Apps Agreement, tax and banking forms, products in App
-  Store Connect, and a new app version (Guideline 3.1.1; iap-research.md
-  has the plan).
+- **One In-App Purchase: the Founder Pack** (owner, 15 Dec 2026;
+  [founder-pack.md](founder-pack.md)). Non-Consumable, product ID
+  `com.litojace.elementarena.founder`, $9.99, once per account: 6,000
+  coins, the Founder frame, the Founder aura and the "Founder" title
+  (`packages/shared/src/founder-pack.ts`). Sold in the app
+  (Lobby › Shop › Today; the website sells none), with Restore purchases on the same card; guests
+  must save their account first. Coins and Void Shards are otherwise
+  earned in the game, and nothing else is sold.
+- **Off until the owner's sandbox test**: the server switch
+  `FOUNDER_PACK_ENABLED` is off in production. App Review tests it on.
+- **OWNER:** the Paid Apps Agreement, tax and banking forms, the product in
+  App Store Connect, its review screenshot and the new app version it goes
+  with: founder-pack.md, "What the owner must do" (Guideline 3.1.1).
 
 ## 10. Sign in with Apple (Guideline 4.8)
 
@@ -369,7 +390,7 @@ token first (ios-app.md, "Account deletion and Apple"), as Apple asks
 - [ ] Screenshots: the iPhone medium set (2622 × 1206, required) and the iPad 13" set (2752 × 2064, required), from the script ([app-store-screenshots.md](app-store-screenshots.md)). The iPhone large set is optional.
 - [ ] Name, subtitle, promotional text, description, keywords, What's New, URLs (above).
 - [ ] Category, copyright, content rights, age rating, Made for Kids: No.
-- [ ] App Privacy answered as in section 5 (the privacy policy names pictures and phone model since 8 Dec).
+- [ ] App Privacy answered as in section 5, Purchase History included (the privacy policy names pictures and phone model since 8 Dec).
 - [ ] App Review contact, demo account and notes (**OWNER** for contact and account).
-- [ ] Price Free, every territory but China mainland, no IAP; App Compliance: not a trader.
+- [ ] Price Free, every territory but China mainland; the Founder Pack In-App Purchase added to this version, `FOUNDER_PACK_ENABLED` on; App Compliance: trader status revisited (section 4b).
 - [ ] Game server awake; then Add for Review and Submit.
