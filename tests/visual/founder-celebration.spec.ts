@@ -141,6 +141,30 @@ function rowProblems(pack: Locator) {
   });
 }
 
+/**
+ * The title's hearts: their size against the letters', and how far their
+ * middle is from the letters' middle (both in em of the words).
+ */
+function heartFit(card: Locator) {
+  return card.evaluate((c) => {
+    const words = c.querySelector(".title-tag > span")!;
+    const em = parseFloat(getComputedStyle(words).fontSize);
+    const range = document.createRange();
+    range.selectNodeContents(words);
+    const lines = [...range.getClientRects()];
+    return [...c.querySelectorAll(".title-tag > .title-heart")].map((h, n) => {
+      const r = h.getBoundingClientRect();
+      // The line the heart sits on: the first for the first heart, the
+      // last for the last.
+      const line = n === 0 ? lines[0] : lines[lines.length - 1];
+      return {
+        size: r.height / em,
+        offset: (r.top + r.height / 2 - (line.top + line.height / 2)) / em,
+      };
+    });
+  });
+}
+
 /** Buttons one size, 44 px tall, labels on one line (rule 5). */
 async function buttonProblems(buttons: Locator[]) {
   const out: string[] = [];
@@ -247,6 +271,19 @@ for (const [lang, size] of RUNS)
         );
       await expect(cards.nth(0).locator(".tier-chip")).toHaveCount(0);
       expect(await rowProblems(pack)).toEqual([]);
+      // The hearts round the title as big beside its letters on every
+      // screen, and on the letters' middle (LEAD's review: dots on the
+      // baseline at 1440×900).
+      const hearts = await heartFit(cards.nth(3));
+      expect(hearts).toHaveLength(2);
+      for (const h of hearts) {
+        expect(h.size, "heart size (em)").toBeGreaterThanOrEqual(0.5);
+        expect(h.size, "heart size (em)").toBeLessThanOrEqual(0.75);
+        expect(
+          Math.abs(h.offset),
+          "heart off the letters' middle (em)",
+        ).toBeLessThanOrEqual(0.15);
+      }
       // On a large screen it grows (LEAD's review: 8 px words at 1440).
       if (!size.phone) {
         const px = await cards

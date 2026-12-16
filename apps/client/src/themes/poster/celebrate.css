@@ -295,6 +295,18 @@
   font-size: calc(14px * var(--k) * var(--text-scale, 1));
   line-height: 1.45;
 }
+/* Its stars or hearts (title-tag.ts) are sized from their own 10 px on an
+   18 px line (plaza.css): they grow with the pack too, or on a large screen
+   they shrink beside the letters and sit on the baseline (LEAD's review,
+   16 Dec: dots at 1440×900). */
+:root[data-ui="poster"]
+  #reward-reveal.is-pack
+  .reveal-title-art
+  .title-tag
+  > i {
+  font-size: calc(10px * var(--k) * var(--text-scale, 1));
+  line-height: calc(18px * var(--k));
+}
 /* The pieces as worn (iap/founder-celebration.ts). The frame round your
    portrait: its crest and tassels hang past the ring, so the ring takes
    two thirds of the box and they clear the chip above and the name below. */
