@@ -442,8 +442,7 @@ const pirates: Record<CharacterId, Signature> = {
       f.g.fillStyle(0xfff6e0, 1).fillCircle(cx, cy, r).lineStyle(1.6 * f.s, 0xc89a3a, 1).strokeCircle(cx, cy, r);
       const a = Math.sin(f.t / 260) * 1.2 + f.t / 900;
       f.g.fillStyle(0xd8323a, 1).fillTriangle(cx + Math.cos(a) * r * 0.8, cy + Math.sin(a) * r * 0.8, cx + Math.cos(a + 1.6) * 1.4 * f.s, cy + Math.sin(a + 1.6) * 1.4 * f.s, cx + Math.cos(a - 1.6) * 1.4 * f.s, cy + Math.sin(a - 1.6) * 1.4 * f.s);
-      const crackle = fadeInOut(((f.t / 450) % 1) / 0.15, 0.3, 0.3);
-      if (f.full && crackle > 0) sparkle(f.g, cx + r, cy - r, 2 * f.s, f.h, crackle);
+      if (f.full && (f.t / 450) % 1 < 0.15) sparkle(f.g, cx + r, cy - r, 2 * f.s, f.h);
     },
   },
   cindrake: {
@@ -723,7 +722,7 @@ const pirates: Record<CharacterId, Signature> = {
       f.under.fillStyle(0x3a3a44, 1).fillRect(cx - 7 * s, cy - 5 * s, 12 * s, 6 * s).fillCircle(cx - 4 * s, cy + 1 * s, 2.6 * s).fillCircle(cx + 3 * s, cy + 1 * s, 2.6 * s);
       const k = (f.t / 1800) % 1;
       const mx = cx + side * 6 * s;
-      if (k < 0.08) f.under.fillStyle(f.h, 0.9 * fadeInOut(k / 0.08, 0.3, 0.7)).fillCircle(mx, cy - 3 * s, 4 * s);
+      if (k < 0.08) f.under.fillStyle(f.h, 0.9).fillCircle(mx, cy - 3 * s, 4 * s);
       if (k < 0.7)
         for (let i = 0; i < (f.full ? 3 : 2); i++) {
           const r = (2.4 + k * 8 + i * 1.6) * s;
