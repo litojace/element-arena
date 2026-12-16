@@ -1,6 +1,8 @@
 import type Phaser from "phaser";
 import { sparkle } from "./skin-fx";
 import { auraTurn } from "./aura-turn";
+import { fadeInOut, riseThenThin } from "../animation/fade-curves";
+import { cycleColour, mixColour } from "../animation/colour-cycle";
 
 /**
  * The raid bosses' auras, each in its boss's own look since the bosses were
@@ -108,7 +110,9 @@ function stormTwins(c: Ctx) {
       .fillCircle(px + 2 * d, py + (bob - 2) * d, 0.9 * d);
   });
   // The crackle between them, behind the fighter, now and then.
-  const flash = hash(Math.floor(t / 140));
+  // Each crackle flares and dies within its 140 ms, never popping.
+  const flash = hash(Math.floor(t / 140)),
+    spark = fadeInOut((t / 140) % 1, 0.3, 0.3);
   if (!c.reduced && flash > 0.45 && at.length === 2) {
     const pts: Pt[] = [];
     for (let k = 0; k <= 6; k++) {
@@ -122,9 +126,11 @@ function stormTwins(c: Ctx) {
           (k % 6 ? (hash(Math.floor(t / 70) * 7 + k) - 0.5) * 8 : 0),
       });
     }
-    g.lineStyle(1.4, flash > 0.75 ? 0xffe18b : 0x8edfff, 0.75).strokePoints(
-      pts,
-    );
+    g.lineStyle(
+      1.4,
+      flash > 0.75 ? 0xffe18b : 0x8edfff,
+      0.75 * spark,
+    ).strokePoints(pts);
   }
 }
 
@@ -167,7 +173,7 @@ function lumiwick(c: Ctx) {
   for (let i = 0; i < 5; i++) {
     const k = c.reduced ? 0.4 : (t / 1800 + i / 5) % 1;
     const p = onGround(c, i * 1.7 + Math.floor(t / 1800 + i / 5) * 2.3, 46);
-    g.fillStyle(i % 2 ? 0xffd28b : 0xff8a4f, 0.9 * (1 - k)).fillCircle(
+    g.fillStyle(i % 2 ? 0xffd28b : 0xff8a4f, 0.9 * riseThenThin(k)).fillCircle(
       p.x + Math.sin(k * 9 + i) * 2,
       p.y - k * 30,
       1.3 * (1 - k * 0.5),
@@ -182,17 +188,20 @@ const BANDS = [0xff7d9c, 0xffb36b, 0xffe27a, 0x8ff0b5, 0x7fd8ff, 0xb59bff];
  */
 function prismell(c: Ctx) {
   const { g, x, y, t, flat } = c;
-  const shift = c.reduced ? 0 : Math.floor(t / 400);
+  // The rings' colours blend round the rainbow rather than stepping.
+  const shift = c.reduced ? 0 : t / 400;
   for (let r = 0; r < 3; r++) {
     const w = 96 + r * 7;
-    g.lineStyle(1.4, BANDS[(r * 2 + shift) % 6], 0.6).strokeEllipse(
+    g.lineStyle(1.4, cycleColour(BANDS, r * 2 + shift), 0.6).strokeEllipse(
       x,
       y,
       w,
       w * flat,
     );
   }
-  const lit = c.reduced ? 0 : Math.floor(t / 260) % 6;
+  // The light runs from crystal to crystal, each sparkle rising and fading
+  // over its turn (never on or off in one frame).
+  const run = c.reduced ? -1 : t / 260;
   orbit(c, 6, 50, 6500, 10, (gg, px, py, i, _a, d, f) => {
     d *= 1.3; // Big enough to read at a fighter's feet on a phone.
     const h = 7 * d,
@@ -221,7 +230,9 @@ function prismell(c: Ctx) {
       px + 0.6 * d,
       py,
     );
-    if (i === lit) sparkle(gg, px, py - h * 0.4, 3.4 * d, 0xffffff, 0.95 * f);
+    const lit = run < 0 ? 0 : fadeInOut((((run - i) % 6) + 6) % 6, 0.3, 0.3);
+    if (lit > 0)
+      sparkle(gg, px, py - h * 0.4, 3.4 * d * lit, 0xffffff, 0.95 * f * lit);
   });
 }
 
@@ -289,7 +300,7 @@ function tidelotl(c: Ctx) {
   for (let i = 0; i < 4; i++) {
     const k = c.reduced ? 0.3 : (t / 2200 + i / 4) % 1;
     const p = onGround(c, i * 1.9 + Math.floor(t / 2200 + i / 4) * 2.7, 47);
-    g.lineStyle(1, 0xe6fbff, 0.85 * (1 - k)).strokeCircle(
+    g.lineStyle(1, 0xe6fbff, 0.85 * riseThenThin(k)).strokeCircle(
       p.x,
       p.y - 4 - k * 26,
       1.6 + k * 1.2,
@@ -406,15 +417,33 @@ function zee(
 function snoozaku(c: Ctx) {
   const { g, x, y, t, flat } = c;
   g.lineStyle(1.2, 0xc9a3ff, 0.45).strokeEllipse(x, y, 100, 100 * flat);
-  const lit = c.reduced ? -1 : Math.floor(t / 450) % RUNES.length;
+  // The light passes from rune to rune, each lighting and dimming over its
+  // turn rather than switching.
+  const run = c.reduced ? -1 : t / 450;
   const turn = c.reduced ? 0 : auraTurn(t);
   RUNES.forEach((rune, i) => {
     const p = onGround(c, turn + (i / RUNES.length) * TAU, 48);
-    const on = i === lit,
+    const on =
+        run < 0
+          ? 0
+          : fadeInOut(
+              (((run - i) % RUNES.length) + RUNES.length) % RUNES.length,
+              0.25,
+              0.25,
+            ),
       k = 1.7; // Big enough to read at a fighter's feet on a phone.
-    if (on)
-      g.fillStyle(0xfff1c2, 0.22).fillEllipse(p.x, p.y, 16, 16 * flat * 1.6);
-    g.lineStyle(on ? 2.4 : 1.8, on ? 0xfff1c2 : 0xb48cff, on ? 1 : 0.85);
+    if (on > 0)
+      g.fillStyle(0xfff1c2, 0.22 * on).fillEllipse(
+        p.x,
+        p.y,
+        16,
+        16 * flat * 1.6,
+      );
+    g.lineStyle(
+      1.8 + 0.6 * on,
+      mixColour(0xb48cff, 0xfff1c2, on),
+      0.85 + 0.15 * on,
+    );
     for (const [x0, y0, x1, y1] of rune)
       g.lineBetween(
         p.x + x0 * k,

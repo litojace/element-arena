@@ -8,6 +8,7 @@ import { RAID_DRAWN_ENTRANCES, type DrawnEntrance } from "./raid-entrance-fx";
 import { drawRaidAura } from "./raid-aura-fx";
 import { drawFounderAura, FOUNDER_AURA_ID } from "./founder-aura-fx";
 import { auraTurn } from "./aura-turn";
+import { mixColour } from "../animation/colour-cycle";
 import { drawRaidVictory, drawRaidVictoryBackdrop } from "./raid-victory-fx";
 
 /**
@@ -799,7 +800,8 @@ function baseVictory(
     }
     case "retro-victory": {
       const pop = t < 0.25 ? t / 0.25 : 1;
-      const blink = Math.floor(t * 6) % 2 ? 0xffd65b : 0x2ff3ff;
+      // The arcade colours swing between gold and cyan, never cut.
+      const blink = mixColour(0x2ff3ff, 0xffd65b, 0.5 - 0.5 * Math.cos(t * 6 * Math.PI));
       pixelText(under, "LEVEL UP!", x, y - 86 * sc - (1 - pop) * 10 * sc, 3 * sc, blink, fade);
       if (chance(14, dt)) emit({ x: x + rnd(-40, 40) * sc, y: y - rnd(0, 60) * sc, vx: 0, vy: -40, life: 0.5, size: 2.4 * sc, color: [0xff4fd8, 0x2ff3ff, 0xffd65b][Math.floor(rnd(0, 3))], shape: "pixel" });
       return true;
