@@ -1,4 +1,6 @@
-import { MENU_GROUND_FLAT } from "./ground";
+import { groundDrop, MENU_GROUND_FLAT } from "./ground";
+import { menuShadow } from "./fighter-art";
+import type { CharacterId } from "@arena/shared";
 import { WORLD_ART } from "../../../packages/shared/src/world-art";
 import { auraScale } from "./aura-size";
 /** Shared framing for the static loading art and the battle rig. */
@@ -20,6 +22,36 @@ export const SELECTION_PREVIEW = {
   scale: 4,
   cameraY: 250,
 } as const;
+
+/**
+ * A preview stage's ground point (its canvas px): the centre of the
+ * fighter's shadow, where its Aura and its skin's floor effects (Mythical
+ * rings, seals, entrance and victory floors) lie too (owner, 16 Dec: one
+ * ground, at the shadow's level). `raise` lifts the fighter onto the
+ * stage's floor line (art units, fighter-art.ts stageLift), and its ground
+ * with it. The selection stages (`selection`: the Lobby, the fighter
+ * select) draw the shadow in their SVG frame (-20 -40 240 250) at two
+ * canvas px per art unit; the Shop's stage paints it on the canvas, where
+ * the rig draws an art unit at half the framing's scale.
+ */
+export function stageGroundPoint(
+  framing: { x: number; y: number; scale: number },
+  champion: CharacterId,
+  raise: number,
+  selection: boolean,
+) {
+  if (selection) {
+    const shadow = menuShadow(champion);
+    return { x: (shadow.cx + 20) * 2, y: (shadow.cy - raise + 40) * 2 };
+  }
+  return {
+    x: framing.x,
+    y:
+      framing.y +
+      WORLD_ART.fighterFeet * framing.scale +
+      ((groundDrop(champion) - raise) * framing.scale) / 2,
+  };
+}
 
 /** Room around the fighter on the Lobby's canvas, in the framing's pixels. */
 export interface LobbyPad {
