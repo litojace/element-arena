@@ -165,6 +165,69 @@ function heartFit(card: Locator) {
   });
 }
 
+/**
+ * Each card is a solid panel (owner, 16 Dec: the backdrop's rays showed
+ * inside the cards): pixels inside each card, in its padding beside the
+ * words and the picture, are the panel's own colour. Read from a
+ * screenshot, so whatever paints over the panel (another card's light)
+ * counts.
+ */
+async function panelLeaks(page: Page, pack: Locator) {
+  const spots = await pack.evaluate((root) =>
+    [...root.querySelectorAll(".reveal-front")].map((face) => {
+      const r = face.getBoundingClientRect();
+      const ink = getComputedStyle(face).backgroundColor;
+      // In from the 3 px border, inside the padding: both sides, at the
+      // top, the middle and the foot.
+      const xs = [r.left + 5, r.right - 6];
+      const ys = [0.12, 0.5, 0.9].map((f) => r.top + r.height * f);
+      return { ink, at: xs.flatMap((x) => ys.map((y) => [x, y])) };
+    }),
+  );
+  const shot = (await page.screenshot({ animations: "disabled" })).toString(
+    "base64",
+  );
+  return page.evaluate(
+    async ({ shot, spots }) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${shot}`;
+      await img.decode();
+      const c = document.createElement("canvas");
+      c.width = img.width;
+      c.height = img.height;
+      const g = c.getContext("2d")!;
+      g.drawImage(img, 0, 0);
+      const scale = img.width / innerWidth;
+      // The panel's colour as the page paints it (oklch resolved).
+      const probe = document.createElement("canvas").getContext("2d")!;
+      const rgb = (css: string) => {
+        probe.fillStyle = css;
+        probe.fillRect(0, 0, 1, 1);
+        return [...probe.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+      };
+      const out: string[] = [];
+      spots.forEach(({ ink, at }, card) => {
+        const want = rgb(ink);
+        for (const [x, y] of at) {
+          const d = g.getImageData(
+            Math.round(x * scale),
+            Math.round(y * scale),
+            1,
+            1,
+          ).data;
+          const off = Math.max(...want.map((v, i) => Math.abs(v - d[i])));
+          if (off > 6)
+            out.push(
+              `card ${card} at ${x.toFixed(0)},${y.toFixed(0)}: rgb(${d[0]},${d[1]},${d[2]}) not the panel's rgb(${want.join(",")})`,
+            );
+        }
+      });
+      return out;
+    },
+    { shot, spots },
+  );
+}
+
 /** Buttons one size, 44 px tall, labels on one line (rule 5). */
 async function buttonProblems(buttons: Locator[]) {
   const out: string[] = [];
@@ -271,6 +334,7 @@ for (const [lang, size] of RUNS)
         );
       await expect(cards.nth(0).locator(".tier-chip")).toHaveCount(0);
       expect(await rowProblems(pack)).toEqual([]);
+      expect(await panelLeaks(page, pack)).toEqual([]);
       // The hearts round the title as big beside its letters on every
       // screen, and on the letters' middle (LEAD's review: dots on the
       // baseline at 1440×900).
