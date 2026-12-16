@@ -8,6 +8,7 @@ import {
   STRIKE_OF,
   type StrikeKind,
 } from "./goldmend-look";
+import { ringSize, type RingSink } from "./ring-bake";
 import { SEAL_ACROSS, SEAL_BELOW_HEAD_TOP } from "./seal-place";
 import type { FxContext } from "./skin-fx";
 
@@ -188,55 +189,79 @@ export function haloCentre(ctx: FxContext, scale = 1) {
   };
 }
 
-function backHalo(
-  ctx: FxContext,
-  color: number,
-  hot: number,
-  alpha: number,
-  scale = 1,
-  spin = 1,
-) {
-  const { now } = ctx;
-  if (alpha <= 0.01) return;
-  // Every size in it follows HALO_SCALE: one scale for the whole.
-  const sc = ctx.sc * HALO_SCALE;
+/** One frame of the back halo: where it is, how it is turned, its layers. */
+interface HaloFrame {
+  /** Behind the fighter and over it. */
+  under: Phaser.GameObjects.Graphics;
+  g: Phaser.GameObjects.Graphics;
+  cx: number;
+  cy: number;
+  /** Its width as it turns with the fighter (1 facing the camera). */
+  kx: number;
+  view: HaloView;
+  /** The halo's own scale (HALO_SCALE times the fighter's), and radius. */
+  sc: number;
+  r: number;
+  /** Seconds of turning, and its alpha. */
+  t: number;
+  a: number;
+}
+
+/** The halo is never narrower than this, edge-on (kept readable). */
+const HALO_KX_FLOOR = 0.3;
+/** Its width as the fighter turns, and which of it is near the camera. */
+function haloTurn(angle: number) {
   // Facing: x across the screen, y toward the camera (as runeSeal).
-  const fx = Math.cos(ctx.angle),
-    fy = Math.sin(ctx.angle);
-  const kx = Math.max(0.3, Math.abs(fy));
+  const fx = Math.cos(angle),
+    fy = Math.sin(angle);
+  const kx = Math.max(HALO_KX_FLOOR, Math.abs(fy));
   const view: HaloView =
     fy > 0.2 ? "front" : fy < -0.2 ? "back" : fx >= 0 ? "right" : "left";
-  const r = 40 * sc * scale;
-  const { x: cx, y: cy } = haloCentre(ctx, scale);
-  const t = (now / 1000) * spin;
-  const a = alpha;
-  /** A point at radius `rad`, `off` across it, on a ray at angle `ang`. */
-  const at = (ang: number, rad: number, off = 0): Pt => {
-    const c = Math.cos(ang),
-      s = Math.sin(ang);
-    return { x: cx + (c * rad - s * off) * kx, y: cy + s * rad + c * off };
-  };
-  /** Its layers in front of the fighter and behind it (skin-fx.ts). */
-  const front = ctx.halo ?? ctx.g,
-    behind = ctx.haloBehind ?? ctx.under;
-  /** The layer the part at angle `ang` round the ring goes on. */
-  const layerAt = (ang: number) => (haloNear(view, ang) ? front : behind);
-  /**
-   * A ring of radius `rad`, each run on its layer, smooth and unbroken
-   * (owner, 15 Dec: ellipse ends looked broken and spliced): RING_SEGMENTS
-   * segments; one closed loop when it is all on one layer; and, where it
-   * passes from one layer to the other, a near-opaque stroke runs one
-   * segment on, so the two runs meet with no notch. Rings of one radius
-   * share their points and layers (seven rings, four radii).
-   */
+  return { kx, view };
+}
+
+/** A point at radius `rad`, `off` across it, on a ray at angle `ang`. */
+function haloAt(f: HaloFrame, ang: number, rad: number, off = 0): Pt {
+  const c = Math.cos(ang),
+    s = Math.sin(ang);
+  return { x: f.cx + (c * rad - s * off) * f.kx, y: f.cy + s * rad + c * off };
+}
+/** The layer the part at angle `ang` round the ring goes on. */
+const haloLayer = (f: HaloFrame, ang: number) =>
+  haloNear(f.view, ang) ? f.g : f.under;
+
+/** How far the halo's soft light reaches, in its band's radius. */
+const HALO_LIGHT = 1.15;
+/** A soft light behind it, in the element's colour, behind the fighter. */
+function haloLight(f: HaloFrame, color: number) {
+  f.under
+    .fillStyle(color, 0.16 * f.a)
+    .fillEllipse(f.cx, f.cy, f.r * 2 * HALO_LIGHT * f.kx, f.r * 2 * HALO_LIGHT);
+}
+
+/**
+ * The halo's still parts: its seven bands, which never turn (the outer
+ * gilded band, the clean inner band, the inner ring of the element's
+ * light). Nothing that turns crosses another group's band, so they draw
+ * first, together: painted once (ring-bake.ts) or live.
+ *
+ * Each ring is drawn smooth and unbroken (owner, 15 Dec: ellipse ends
+ * looked broken and spliced): RING_SEGMENTS segments; one closed loop when
+ * it is all on one layer; and, where it passes from one layer to the other,
+ * a near-opaque stroke runs one segment on, so the two runs meet with no
+ * notch. Rings of one radius share their points and layers (seven rings,
+ * four radii).
+ */
+function haloBands(f: HaloFrame, color: number, hot: number) {
+  const { sc, r, a } = f;
   const n = RING_SEGMENTS;
   const angle = (i: number) => (i / n) * Math.PI * 2;
-  const layers = Array.from({ length: n }, (_, i) => layerAt(angle(i)));
+  const layers = Array.from({ length: n }, (_, i) => haloLayer(f, angle(i)));
   const ringPts = new Map<number, Pt[]>();
   const pointsAt = (rad: number) => {
     let pts = ringPts.get(rad);
     if (!pts) {
-      pts = Array.from({ length: n }, (_, i) => at(angle(i), rad));
+      pts = Array.from({ length: n }, (_, i) => haloAt(f, angle(i), rad));
       ringPts.set(rad, pts);
     }
     return pts;
@@ -266,18 +291,41 @@ function backHalo(
     // under the run in front, and the front run's gold and light (never its
     // dark edge, which would cross the gold behind) one segment over it, so
     // the seam closes with no gap and no dark hairline.
-    for (const r of runs) {
-      const layer = layers[r[0]];
-      const reach = al >= 0.85 && (layer === behind || c !== GILT_DARK);
+    for (const run of runs) {
+      const layer = layers[run[0]];
+      const reach = al >= 0.85 && (layer === f.under || c !== GILT_DARK);
       const idx = reach
-        ? [(r[0] - 1 + n) % n, ...r, (r[r.length - 1] + 1) % n]
-        : r;
+        ? [(run[0] - 1 + n) % n, ...run, (run[run.length - 1] + 1) % n]
+        : run;
       layer.lineStyle(width, c, al).strokePoints(
         idx.map((i) => pts[i]),
         false,
       );
     }
   };
+  // The outer gilded band: a dark bevel, the gold, a bright edge.
+  strokeRing(r, 5.6 * sc, GILT_DARK, a);
+  strokeRing(r, 3.6 * sc, GILT, a);
+  strokeRing(r - 1.2 * sc, 1.1 * sc, WHITE, 0.9 * a);
+  // The clean inner band.
+  const rm = r * 0.76;
+  strokeRing(rm, 2.6 * sc, GILT_DARK, 0.9 * a);
+  strokeRing(rm, 1.4 * sc, GILT, 0.95 * a);
+  // The inner ring of the element's light.
+  const ri = r * 0.5;
+  strokeRing(ri, 3 * sc, color, 0.55 * a);
+  strokeRing(ri, 1.1 * sc, hot, 0.95 * a);
+}
+
+/**
+ * What turns, over the bands: six filigree fleurons with their element
+ * gems round the outside, slowly; six small gold diamonds on the inner band
+ * the other way; the element's spokes, faster. Always drawn live, so their
+ * strokes keep their width on screen at every turn of the fighter.
+ */
+function haloTurning(f: HaloFrame, color: number, hot: number) {
+  const { sc, r, t, a } = f;
+  const at = (ang: number, rad: number, off = 0) => haloAt(f, ang, rad, off);
   /** A filigree petal: a kite pointing outward from the band, `k` its size. */
   const lobe = (ang: number, k = 1) => [
     at(ang, r - 3 * sc * k),
@@ -297,22 +345,13 @@ function backHalo(
     at(ang, rad + size),
     at(ang, rad, -size * 0.7),
   ];
-  const angles = Array.from(
-    { length: 6 },
-    (_, i) => t * 0.25 + (i / 6) * Math.PI * 2,
-  );
-  // A soft light behind it, in the element's colour.
-  behind.fillStyle(color, 0.16 * a).fillEllipse(cx, cy, r * 2.3 * kx, r * 2.3);
-  // The outer gilded band: a dark bevel, the gold, a bright edge.
-  strokeRing(r, 5.6 * sc, GILT_DARK, a);
-  strokeRing(r, 3.6 * sc, GILT, a);
-  strokeRing(r - 1.2 * sc, 1.1 * sc, WHITE, 0.9 * a);
   // Goldwork: six large fleurons round the outside, turning slowly, each a
   // tall petal between two small ones, with a bright spine and an element
   // gem cut as a diamond at its root (lead's review, 12 Dec: round beads
   // read as bubbles).
-  for (const ang of angles) {
-    const layer = layerAt(ang);
+  for (let i = 0; i < 6; i++) {
+    const ang = t * 0.25 + (i / 6) * Math.PI * 2;
+    const layer = haloLayer(f, ang);
     layer.fillStyle(GILT, a);
     for (const k of fleuron(ang)) layer.fillPoints(k, true);
     layer.lineStyle(1.3 * sc, GILT_DARK, a).strokePoints(lobe(ang), true);
@@ -323,30 +362,137 @@ function backHalo(
       .lineBetween(p0.x, p0.y, p1.x, p1.y);
     layer.fillStyle(color, 0.95 * a).fillPoints(gem(ang, r, 3 * sc), true);
   }
-  // A clean inner band, six small gold diamonds on it turning the other way.
+  // Six small gold diamonds on the inner band, turning the other way.
   const rm = r * 0.76;
-  strokeRing(rm, 2.6 * sc, GILT_DARK, 0.9 * a);
-  strokeRing(rm, 1.4 * sc, GILT, 0.95 * a);
   for (let i = 0; i < 6; i++) {
     const ang = -t * 0.4 + ((i + 0.5) / 6) * Math.PI * 2;
-    layerAt(ang)
+    haloLayer(f, ang)
       .fillStyle(GILT, a)
       .fillPoints(gem(ang, rm, 2.4 * sc), true);
   }
-  // The inner ring of the element's light, and its spokes, turning faster.
+  // The element's spokes from the inner light ring, turning faster.
   const ri = r * 0.5;
-  strokeRing(ri, 3 * sc, color, 0.55 * a);
-  strokeRing(ri, 1.1 * sc, hot, 0.95 * a);
   for (let i = 0; i < 8; i++) {
     const ang = t * 0.7 + (i / 8) * Math.PI * 2;
     const p0 = at(ang, ri),
       p1 = at(ang, rm - 3 * sc);
-    const layer = layerAt(ang);
+    const layer = haloLayer(f, ang);
     layer
       .lineStyle(2.4 * sc, color, 0.5 * a)
       .lineBetween(p0.x, p0.y, p1.x, p1.y);
     layer.lineStyle(0.9 * sc, hot, 0.9 * a).lineBetween(p0.x, p0.y, p1.x, p1.y);
   }
+}
+
+/**
+ * The halo's still parts as a picture painted once for this look, view and
+ * size (ring-bake.ts): its soft light, behind the fighter in every view,
+ * and over it its bands on the layers this view puts them on (`haloBands`):
+ * all behind the fighter from the front, all over it from behind, an
+ * edge-on side's halves one on each. `sc`: world units per unit of the halo.
+ */
+function haloRing(
+  sink: RingSink,
+  f: Pick<HaloFrame, "kx" | "view" | "sc">,
+  color: number,
+  hot: number,
+) {
+  // Pixels per unit of the halo's drawing.
+  const k = f.sc * sink.res;
+  // Out to the light's rim (HALO_LIGHT of the radius), or the outer band's
+  // edge (half its 5.6 width), whichever is further, and a unit more.
+  const out = (kx: number) => Math.max(40 * HALO_LIGHT * kx, 40 * kx + 2.8) + 1;
+  return sink.ring(
+    `goldmend-halo|${color}|${hot}|${f.view}|${f.kx}|${ringSize(k)}`,
+    out(f.kx) * k,
+    out(1) * k,
+    (under, front, cx, cy) => {
+      const painted: HaloFrame = {
+        under,
+        g: front,
+        cx,
+        cy,
+        kx: f.kx,
+        view: f.view,
+        sc: k,
+        r: 40 * k,
+        t: 0,
+        a: 1,
+      };
+      haloLight(painted, color);
+      haloBands(painted, color, hot);
+    },
+  );
+}
+
+/**
+ * Whether the halo's bands can be a picture this frame: facing the camera
+ * or away (full width), or edge-on (its narrowest), which is every view of
+ * a stage and of the Plaza. Turned part-way, its width is any value between
+ * and a picture would be painted for each: it draws live.
+ */
+const haloStands = (kx: number) => kx === 1 || kx === HALO_KX_FLOOR;
+
+/**
+ * The halo behind the back (Stage III; the owner's "vầng hào quang xoay sau
+ * lưng"): a gilded band with six filigree fleurons and their element gems
+ * turning round the outside, a clean inner band with small gold diamonds
+ * turning the other way, and the element's light in its inner ring and
+ * spokes. `scale` and `spin` let the entrance bloom it and the victory spin
+ * it up.
+ *
+ * It lies in the plane of the back, so every part of it is drawn where it
+ * really is (owner, 14 Dec: from behind, loops of the ring were missing):
+ * from the front the whole ring behind the fighter (`under`); from behind
+ * the whole ring, every band and loop, in front of the fighter (`g`), the
+ * nearest thing to the camera, over the body, the head, the wings and the
+ * back; in profile an edge-on ellipse, its near half in front and its far
+ * half behind (`haloNear`). Only the soft light behind it stays behind the
+ * fighter in every view, so it never tints a face.
+ *
+ * At rest (Stage III, no moment) its bands are a painted picture where the
+ * frame has a ring sink (ring-bake.ts; owner, 15 Dec: the ring lagged), and
+ * drawn live otherwise and in the moments, which grow and spin it.
+ */
+function backHalo(
+  ctx: FxContext,
+  color: number,
+  hot: number,
+  alpha: number,
+  scale = 1,
+  spin = 1,
+) {
+  if (alpha <= 0.01) return;
+  // Every size in it follows HALO_SCALE: one scale for the whole.
+  const sc = ctx.sc * HALO_SCALE;
+  const { kx, view } = haloTurn(ctx.angle);
+  const { x: cx, y: cy } = haloCentre(ctx, scale);
+  // Its layers behind the fighter and in front of it (skin-fx.ts), read
+  // each time: placing its picture moves the frame on to the layers over it.
+  const frame = (): HaloFrame => ({
+    under: ctx.haloBehind ?? ctx.under,
+    g: ctx.halo ?? ctx.g,
+    cx,
+    cy,
+    kx,
+    view,
+    sc,
+    r: 40 * sc * scale,
+    t: (ctx.now / 1000) * spin,
+    a: alpha,
+  });
+  const f = frame();
+  const sink = ctx.rings;
+  if (sink && alpha === 1 && scale === 1 && spin === 1 && haloStands(kx)) {
+    // Its light and its bands, one picture.
+    sink.place(haloRing(sink, f, color, hot), cx, cy, 1, "halo");
+    // The sink has moved the frame on to the layers over the bands.
+    haloTurning(frame(), color, hot);
+    return;
+  }
+  haloLight(f, color);
+  haloBands(f, color, hot);
+  haloTurning(f, color, hot);
 }
 
 function idle(ctx: FxContext, color: number, hot: number, stage: number) {
@@ -370,8 +516,9 @@ function idle(ctx: FxContext, color: number, hot: number, stage: number) {
     // A ring of gold on the floor, the element's light in its studs.
     const w = 56 * sc;
     const k = 0.5 + Math.sin(now / 700) * 0.5;
-    groundRing(ctx, w, GILT, 0.6 + k * 0.2, 2 * sc);
-    groundRing(ctx, w * 0.82, color, 0.3 + k * 0.2, 1.2 * sc);
+    // (Still rings: pictures on a stage and in the Plaza, ring-bake.ts.)
+    groundRing(ctx, w, GILT, 0.6 + k * 0.2, 2 * sc, true);
+    groundRing(ctx, w * 0.82, color, 0.3 + k * 0.2, 1.2 * sc, true);
     for (let i = 0; i < 8; i++) {
       const p = onGround(ctx, now / 3200 + (i / 8) * Math.PI * 2, w * 0.455);
       (p.front ? ctx.g : ctx.under)

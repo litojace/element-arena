@@ -35,6 +35,7 @@ import {
 } from "../skins/collection-fx";
 import { drawColorsFx, isColors } from "../skins/colors-fx";
 import { canvasGraphics } from "../skins/fx-canvas";
+import { canvasRingSink } from "../skins/ring-bake";
 import { plazaHaloMask } from "./halo-mask";
 import {
   FX_GRAVITY,
@@ -471,6 +472,12 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         facing: b.shown ?? b.view ?? "down",
         flat: PLAZA_AURA_FLAT,
         drop,
+        // A Mythical's still rings as painted pictures, at the canvas's
+        // size on screen (ring-bake.ts).
+        rings: canvasRingSink(g, { under: s.back, front: s.front }, o.now, {
+          under: s.haloBack,
+          front: s.haloFront,
+        }),
       },
       art,
       b.skin?.stage ?? 1,

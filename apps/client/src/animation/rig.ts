@@ -33,6 +33,7 @@ import {
   type Facing,
 } from "./controller";
 import { loadRigTextures, textureResolution } from "./rig-textures";
+import { drawnOnCanvas, RigRings } from "./rig-rings";
 import {
   moodKey,
   parts,
@@ -57,6 +58,7 @@ import {
   drawAnyParticle,
   stepParticle,
   drawSkinFx,
+  type FxContext,
   type FxShape,
 } from "../skins/skin-fx";
 import {
@@ -226,6 +228,11 @@ export class FighterRig {
   private pileT = 0;
   /** Drawn under the fighter (the victory rock pile). */
   private under: Phaser.GameObjects.Graphics;
+  /**
+   * A Mythical's ring pictures and the layers over them, on a stage (drawn
+   * on a 2D canvas: rig-rings.ts). A fight draws its rings live.
+   */
+  private rings?: RigRings;
   /** A back halo in front of the fighter, under its pet (rig-depth.ts). */
   private halo: Phaser.GameObjects.Graphics;
   /** This frame's steady hover lift, rig units, its bob left out. */
@@ -295,6 +302,7 @@ export class FighterRig {
     this.effects = battleCurves(scene.add.graphics());
     this.under = battleCurves(scene.add.graphics());
     this.halo = battleCurves(scene.add.graphics());
+    if (drawnOnCanvas(scene)) this.rings = new RigRings(scene);
     this.setDepth(2);
     for (const part of partsFor(character)) {
       const asset = this.layer("down", part)!;
@@ -342,17 +350,19 @@ export class FighterRig {
     this.effects.setVisible(visible);
     this.under.setVisible(visible);
     this.halo.setVisible(visible);
+    this.rings?.setVisible(visible);
   }
   /**
    * The layer drawn over the fighter (world coordinates), cleared at the
-   * start of each render: draw on it after render() to pass in front.
+   * start of each render: draw on it after render() to pass in front. It
+   * is the end of the frame's drawing, over a Mythic ring's picture.
    */
   get front() {
-    return this.effects;
+    return this.rings?.top("over") ?? this.effects;
   }
   /** The layer just under the fighter, cleared like `front`. */
   get behind() {
-    return this.under;
+    return this.rings?.top("under") ?? this.under;
   }
   /** Sort the fighter (with its effects and ground layer) among other objects. */
   setDepth(depth: number) {
@@ -360,12 +370,18 @@ export class FighterRig {
     this.root.setDepth(depth);
     this.halo.setDepth(depth + RIG_TIER.halo);
     this.effects.setDepth(depth + RIG_TIER.front);
+    this.rings?.setDepths({
+      under: depth + RIG_TIER.under,
+      halo: depth + RIG_TIER.halo,
+      over: depth + RIG_TIER.front,
+    });
   }
   destroy() {
     this.root.destroy(true);
     this.effects.destroy();
     this.under.destroy();
     this.halo.destroy();
+    this.rings?.destroy();
   }
   /** Kick every spring (a landing thump, a hit). */
   private kick(amount: number) {
@@ -1199,6 +1215,7 @@ export class FighterRig {
     this.effects.clear();
     this.under.clear();
     this.halo.clear();
+    this.rings?.begin();
     if (pose.mound) this.drawMound(pose.mound, x, y, alpha, reduced);
     if (!this.suffix && pose.look?.skin === "starlit-skin") {
       for (let i = 0; i < 5; i++) {
@@ -1514,7 +1531,8 @@ export class FighterRig {
     moving: boolean,
     dir: Facing,
   ) {
-    const g = this.effects;
+    let g = this.effects,
+      under = this.under;
     const art = wornArt(this.character, pose.skin);
     const stage = pose.skin?.stage ?? 1;
     // Epic and Mythical skins recolour the cast glyph, rings and sparks.
@@ -1680,39 +1698,46 @@ export class FighterRig {
     // ---- Shop skin extras (trails, details, Mythical Awakening effects).
     if (art) {
       const top = at("head", 100, HEAD_TOP_ART);
-      drawSkinFx(
-        {
-          g,
-          under: this.under,
-          halo: this.halo,
-          emit: (p) => this.emit(p),
-          chance: (rate, d) => this.chance(rate, d),
-          x,
-          y,
-          headX: top.x,
-          headY: top.y,
-          headRestY: this.headPointAtRest(dir, y, HEAD_TOP_ART),
-          sc,
-          now,
-          dt,
-          angle: pose.angle,
-          moving,
-          dashing: state === "dash",
-          hurt: state === "hurt",
-          defeated: state === "defeat",
-          greeting: state === "wave" && this.fxState !== "wave",
-          celebrating: state === "victory" && this.fxState !== "victory",
-          knockedOut: state === "defeat" && this.fxState !== "defeat",
-          ultimate: skill === 3 && this.lastProgress < 0.3 && progress >= 0.3,
-          ambient: pose.ambient !== false,
-          mount,
-          facing: dir,
-          flat: this.groundFlat,
-          drop: this.drop,
-        },
-        art,
-        stage,
+      const fx: FxContext = {
+        g,
+        under,
+        halo: this.halo,
+        emit: (p) => this.emit(p),
+        chance: (rate, d) => this.chance(rate, d),
+        x,
+        y,
+        headX: top.x,
+        headY: top.y,
+        headRestY: this.headPointAtRest(dir, y, HEAD_TOP_ART),
+        sc,
+        now,
+        dt,
+        angle: pose.angle,
+        moving,
+        dashing: state === "dash",
+        hurt: state === "hurt",
+        defeated: state === "defeat",
+        greeting: state === "wave" && this.fxState !== "wave",
+        celebrating: state === "victory" && this.fxState !== "victory",
+        knockedOut: state === "defeat" && this.fxState !== "defeat",
+        ultimate: skill === 3 && this.lastProgress < 0.3 && progress >= 0.3,
+        ambient: pose.ambient !== false,
+        mount,
+        facing: dir,
+        flat: this.groundFlat,
+        drop: this.drop,
+      };
+      // A stage places a Mythical's still rings as pictures (rig-rings.ts).
+      fx.rings = this.rings?.sink(
+        fx,
+        Math.max(this.scene.cameras.main.zoomX, this.scene.cameras.main.zoomY),
+        now,
       );
+      drawSkinFx(fx, art, stage);
+      // The rest of the frame draws over any ring picture it placed
+      // (rig-rings.ts): on the layers the effects ended on.
+      g = fx.g;
+      under = fx.under;
     }
     // ---- Colors (all-fighter palettes): their motif and tier extras. A
     // champion skin wins over Colors, so it draws only without one.
@@ -1720,7 +1745,7 @@ export class FighterRig {
       drawColorsFx(
         {
           g,
-          under: this.under,
+          under,
           emit: (p) => this.emit(p),
           chance: (rate, d) => this.chance(rate, d),
           x,
@@ -1747,11 +1772,11 @@ export class FighterRig {
       );
     // An entrance that draws as well (Rainbow's arch), behind the fighter.
     if (state === "wave" && pose.look?.entrance)
-      drawCollectionEntrance(this.under, pose.look.entrance, x, floor, sc, t);
+      drawCollectionEntrance(under, pose.look.entrance, x, floor, sc, t);
     if (state === "victory" && pose.look?.victory)
       drawCollectionVictory(
         g,
-        this.under,
+        under,
         (p) => this.emit(p),
         (rate, d) => this.chance(rate, d),
         pose.look.victory,
@@ -1800,7 +1825,7 @@ export class FighterRig {
         fade *= Math.max(0, Math.min(1, room / 28));
         if (fade <= 0) continue;
       }
-      drawAnyParticle(p.behind ? this.under : g, p, fade);
+      drawAnyParticle(p.behind ? under : g, p, fade);
     }
     // ---- Duskveil's wisps orbit; dizzy stars circle a fainted head.
     if (this.character === "duskveil" && state !== "defeat")
@@ -1810,7 +1835,7 @@ export class FighterRig {
           wy = y - 12 * sc + Math.sin(a) * 10 * sc;
         // The near half of the circle passes in front, the far half behind.
         const near = Math.sin(a),
-          layer = near > 0 ? g : this.under,
+          layer = near > 0 ? g : under,
           d = 1 + 0.18 * near;
         layer.fillStyle(glow ?? 0x7dffe1, 0.18).fillCircle(wx, wy, 5 * sc * d);
         layer
