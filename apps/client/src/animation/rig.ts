@@ -440,6 +440,15 @@ export class FighterRig {
     for (const [part, image] of this.images)
       image.setTexture(rigKey(this.character, this.dir, part, suffix));
   }
+  /**
+   * Pose and draw the fighter standing at (x, y), its feet line's origin.
+   * `groundY` is the screen y of its ground point (its shadow's centre)
+   * where the caller lifts `y` off it (a jump or glide in a match): the
+   * floor effects lie there (skin rings, seals, the ultimate-ready ring,
+   * entrance and victory floors), pinned with the shadow and the Aura
+   * while the body rises (owner, 16 Dec). Unset, it is the ground under
+   * `y` (`groundPointY`).
+   */
   render(
     pose: AnimationPose,
     x: number,
@@ -447,6 +456,7 @@ export class FighterRig {
     now: number,
     alpha = 1,
     reduced = false,
+    groundY?: number,
   ) {
     for (const [part, image] of this.images)
       this.previousRotations.set(
@@ -466,6 +476,7 @@ export class FighterRig {
       this.baseX = this.root.scaleX;
       this.baseY = this.root.scaleY;
     }
+    const ground = groundY ?? this.groundPointY(y);
     // Smoothed on-screen velocity drives the follow-through.
     if (dt > 0 && Number.isFinite(this.lastX)) {
       const k = 1 - Math.exp(-dt / 0.08);
@@ -997,8 +1008,9 @@ export class FighterRig {
       // Pebbles burst when the pile lands, and with each flex.
       const pumps = (v: number) =>
         Math.floor((Math.max(0, v - 0.4) * 7) / Math.PI);
-      if (lastPileT < 0.35 && t >= 0.35) this.pebbles(x, y, 16);
-      else if (t < 2.6 && pumps(t) > pumps(lastPileT)) this.pebbles(x, y, 3);
+      if (lastPileT < 0.35 && t >= 0.35) this.pebbles(x, ground, 16);
+      else if (t < 2.6 && pumps(t) > pumps(lastPileT))
+        this.pebbles(x, ground, 3);
     }
     // An upright prop stays upright: its arm never swings overhead.
     const prop = this.propHold();
@@ -1230,7 +1242,7 @@ export class FighterRig {
           .lineBetween(sx, sy - 3 * this.baseY, sx, sy + 3 * this.baseY);
       }
     }
-    if (this.pile > 0) this.drawPile(x, y);
+    if (this.pile > 0) this.drawPile(x, ground);
     if (reduced) {
       this.particles.length = 0;
       return;
@@ -1240,6 +1252,7 @@ export class FighterRig {
       state,
       x,
       y,
+      ground,
       now,
       dt,
       t,
@@ -1341,15 +1354,24 @@ export class FighterRig {
         if (!shown.has(key)) twin.setVisible(false);
   }
 
-  /** A burst of bouncing pebbles from the top of the victory rock pile. */
-  private pebbles(x: number, y: number, count: number) {
+  /**
+   * The ground under a fighter whose feet line's origin is at `y`: the
+   * feet line lowered by its champion's drop (ground.ts), where its shadow
+   * and aura lie.
+   */
+  private groundPointY(y: number) {
+    return y + (FEET + this.drop) * this.baseX;
+  }
+  /** A burst of bouncing pebbles from the top of the victory rock pile,
+   * which stands on the ground at `ground`. */
+  private pebbles(x: number, ground: number, count: number) {
     const sc = this.baseX;
     for (let i = 0; i < count; i++) {
       const a = -Math.PI * (0.15 + Math.random() * 0.7);
       const speed = 70 + Math.random() * 120;
       this.emit({
         x: x + (Math.random() - 0.5) * 34 * sc,
-        y: y + (FEET - this.pile) * sc,
+        y: ground - (this.drop + this.pile) * sc,
         vx: Math.cos(a) * speed,
         vy: Math.sin(a) * speed - 40,
         life: 0.7 + Math.random() * 0.4,
@@ -1359,11 +1381,12 @@ export class FighterRig {
       });
     }
   }
-  /** The Rockslide Flex pile: chunky stones stacked under the fighter's feet. */
-  private drawPile(x: number, y: number) {
+  /** The Rockslide Flex pile: chunky stones stacked on the ground at
+   * `ground`, under the fighter's feet. */
+  private drawPile(x: number, ground: number) {
     const g = this.under,
       sc = this.baseX,
-      base = y + (FEET + this.drop) * sc,
+      base = ground,
       h = this.pile * sc,
       w = 30 * sc;
     const stones: [number, number, number, number, number][] = [
@@ -1522,6 +1545,7 @@ export class FighterRig {
     state: AnimationState,
     x: number,
     y: number,
+    ground: number,
     now: number,
     dt: number,
     t: number,
@@ -1577,7 +1601,7 @@ export class FighterRig {
         const speed = 90 + Math.random() * 150;
         this.emit({
           x: x + (Math.random() - 0.5) * 30 * sc,
-          y: y + (FEET + this.drop) * sc,
+          y: ground,
           vx: Math.cos(a) * speed,
           vy: Math.sin(a) * speed - 60,
           life: 0.8 + Math.random() * 0.4,
@@ -1726,6 +1750,7 @@ export class FighterRig {
         facing: dir,
         flat: this.groundFlat,
         drop: this.drop,
+        groundY: ground,
       };
       // A stage places a Mythical's still rings as pictures (rig-rings.ts).
       fx.rings = this.rings?.sink(
@@ -1759,7 +1784,7 @@ export class FighterRig {
       );
     // ---- Shop collection pieces: entrance burst and victory finale.
     // Their floors (bursts, Rainbow's clouds) stand on the champion's ground.
-    const floor = y + this.drop * sc;
+    const floor = ground - FEET * sc;
     if (state === "wave" && this.fxState !== "wave" && pose.look?.entrance)
       playCollectionEntrance(
         (p) => this.emit({ ...p, held: true }),
@@ -1861,13 +1886,13 @@ export class FighterRig {
       const pulse = (now / 900) % 1;
       g.lineStyle(2.5, color, 0.55 * (1 - pulse)).strokeEllipse(
         x,
-        y + (FEET + this.drop) * sc,
+        ground,
         (44 + pulse * 26) * sc,
         groundHeight((44 + pulse * 26) * sc),
       );
       g.lineStyle(1.5, 0xffffff, 0.35).strokeEllipse(
         x,
-        y + (FEET + this.drop) * sc,
+        ground,
         44 * sc,
         groundHeight(44 * sc),
       );

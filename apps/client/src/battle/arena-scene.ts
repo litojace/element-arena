@@ -3586,6 +3586,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           (serverPlayer.statuses.some((s) => s.kind === "stealth") ? 0.5 : 1) *
             shown,
           reducedMotion,
+          // Its floor effects (skin rings, seals, the ultimate-ready ring)
+          // stay on the shadow's ground while a jump or glide lifts it.
+          feetY,
         );
         if ((this.flashUntil.get(p.id) ?? 0) > feelNow) flashWhite(rig.root);
         // The captain: a crown of violet crystals over its head (in front

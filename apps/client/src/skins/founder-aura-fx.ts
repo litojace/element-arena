@@ -39,6 +39,29 @@ const ORBIT = 50,
   LIFT = 20,
   GEMS = 8;
 
+/** Hermite ease from 0 at `lo` to 1 at `hi`, flat at both ends. */
+function smoothstep(lo: number, hi: number, v: number) {
+  const k = Math.min(1, Math.max(0, (v - lo) / (hi - lo)));
+  return k * k * (3 - 2 * k);
+}
+
+/**
+ * How strongly the white glint shows on a gem of nearness `d` (orbit()'s
+ * scale, 0.84 at the back to 1.16 at the very front): nothing until the gem
+ * is well round to the front, then it swells to full as the gem passes
+ * nearest the camera and fades as it turns away. A ramp, never a step, so
+ * the glint never pops on or off (owner, 16 Dec 2026: "blinks on and blinks
+ * off, which looks cheap").
+ */
+export const frontGlint = (d: number) => smoothstep(1.12, 1.16, d);
+
+/**
+ * How strongly the gold glint shows `k` of the way through its rise (0 to
+ * 1): a quick fade in, then fading as it rises, 0 at both ends.
+ */
+export const risingGlint = (k: number) =>
+  k <= 0 || k >= 1 ? 0 : smoothstep(0, 0.35, k) * (1 - k);
+
 /** A small heart, point down, centred on (x, y). */
 function heart(g: G, x: number, y: number, s: number) {
   g.fillCircle(x - s * 0.5, y - s * 0.25, s * 0.56)
@@ -142,9 +165,17 @@ export function drawFounderAura(c: Ctx, now: number, lavish: boolean) {
       }
     if (i % 2) brilliant(gg, px, gy, d, f);
     else keystone(gg, px, gy, d, f);
-    // A glint on the gem passing nearest the camera.
-    if (rich && d > 1.14)
-      sparkle(gg, px + 3.6 * d, gy - 5.8 * d, 2.2 * d, 0xffffff, 0.9 * f);
+    // A glint on the gem passing nearest the camera, swelling in and out.
+    const w = rich ? frontGlint(d) : 0;
+    if (w > 0.01)
+      sparkle(
+        gg,
+        px + 3.6 * d,
+        gy - 5.8 * d,
+        2.2 * d * (0.55 + 0.45 * w),
+        0xffffff,
+        0.9 * f * w,
+      );
   });
   if (rich) {
     // Now and then a gold glint rises from one gem.
@@ -158,7 +189,7 @@ export function drawFounderAura(c: Ctx, now: number, lavish: boolean) {
         y + Math.sin(a) * ORBIT * flat - LIFT - k * 30,
         3,
         GLINT,
-        1 - k / 0.3,
+        risingGlint(k / 0.3),
       );
     }
   }
