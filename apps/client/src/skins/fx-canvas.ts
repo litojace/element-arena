@@ -187,6 +187,43 @@ export function canvasGraphics(ctx: CanvasRenderingContext2D) {
       ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
       return g;
     },
+    /**
+     * A painted picture (a Mythic ring's, ring-bake.ts), its point (ox, oy)
+     * on (x, y), `scale` world units per pixel, at `alpha`.
+     */
+    image(
+      src: CanvasImageSource & { width: number; height: number },
+      x: number,
+      y: number,
+      ox: number,
+      oy: number,
+      scale: number,
+      alpha = 1,
+    ) {
+      const was = ctx.globalAlpha;
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(
+        src,
+        x - ox * scale,
+        y - oy * scale,
+        src.width * scale,
+        src.height * scale,
+      );
+      ctx.globalAlpha = was;
+      return g;
+    },
   };
   return g as unknown as Phaser.GameObjects.Graphics;
 }
+/** The stand-in's own calls, past Phaser's: placing a painted picture. */
+export type CanvasGraphics = Phaser.GameObjects.Graphics & {
+  image(
+    src: CanvasImageSource & { width: number; height: number },
+    x: number,
+    y: number,
+    ox: number,
+    oy: number,
+    scale: number,
+    alpha?: number,
+  ): CanvasGraphics;
+};

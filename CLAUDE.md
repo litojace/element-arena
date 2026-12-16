@@ -677,6 +677,13 @@ must stay within what we already ship. Details and measurements:
   the Plaza (`plaza/plaza-sprite.ts`). After changing what a stage draws,
   run `tests/visual/stage-rig-pixels.spec.ts`
   ([docs/network-performance.md](docs/network-performance.md), section 28).
+- **A Mythical's still rings are pictures on a canvas, live in a fight**
+  (`skins/ring-bake.ts`, section 30 of docs/network-performance.md). A
+  stage or the Plaza paints a ring once if it never turns and keeps its
+  size and colour (`groundRing(…, still)`, the Goldmend halo's bands); a
+  fight's WebGL draws the same strokes cheaper live. A new still ring
+  takes the same path; one that grows or turns never does. After changing
+  one, run `tests/visual/ring-bake.spec.ts`.
 - **Skill effects draw through the effects engine** (`fx-engine.ts`: `fx.g`,
   `fx.floor`, `fx.glow`, `fx.soft`, `fx.burst`, `fx.trail`, or `shot`),
   never with their own scene objects (`tests/unit/effect-rules.test.ts`).

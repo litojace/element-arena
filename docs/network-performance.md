@@ -2010,6 +2010,110 @@ as covered (571 of 1,698). `tests/visual/lobby-pet.spec.ts` checks its
 place (the fighter's ground line, clear of the body, in front of the
 canvas).
 
+### 30. A Mythical's still rings are pictures, where a canvas draws (15 Dec 2026)
+
+Section 28 took the fighter's parts out of each frame's vector work on the
+stages. What a Mythical still drew as vectors every frame was its effects:
+the Goldmend halo's seven bands (96 segments each) and soft light, and the
+two rings on the ground that both lines have from Stage II. In the Plaza
+they were the whole of a Mythical's cost: its fighters are sprites already.
+
+**Measured per layer first** (one Voltkit at Stage III with a Mythical pet;
+the browser's GPU process's CPU a frame on a software Vulkan device, so
+only shares mean anything; main efc72df):
+
+| The Plaza, one Mythical on screen | Of the frame | Its layers                                                                         |
+| --------------------------------- | ------------ | ---------------------------------------------------------------------------------- |
+| Goldmend III                      | 109 of 530   | halo bands 58, its turning ornaments 35, ground ring 48, particles 31              |
+| Void Knight III                   | 88 of 529    | ground rune circle 74, orbiting shards 45, rune seal 21, smoke and sparks about 20 |
+
+(The layers of one row are measured one at a time and need not add up.)
+
+**What is painted once** (`skins/ring-bake.ts`): what never turns and keeps
+its size and colour. The halo's light and bands, one picture for each view
+it stands in (facing the camera, away from it, edge-on to either side); a
+still ring on the ground, its alpha the frame's. What turns (fleurons,
+gems, diamonds, spokes, studs, rune ticks, the seal's hexagram, shards) is
+still drawn live, so its strokes keep their width at every angle. A ring
+that grows or moves (a shockwave) is never a picture.
+
+**Only where a 2D canvas draws:** the stages (`animation/rig-rings.ts`) and
+the Plaza. Tried and left out, with the numbers:
+
+- **A fight.** WebGL draws these strokes as a few triangles. Four Goldmends
+  at Stage III (`battle-performance`, pvp4, two runs each): the scene's
+  update took 3.0 and 3.1 ms a frame with the rings drawn live, 4.0 and
+  5.4 ms with pictures. Fights draw their rings live, and nothing is
+  painted for them.
+- **The Void Knight's rune seal.** Three thin rings in a picture as big as
+  the seal: no gain on the GPU path (105 against 102 in the Lobby, 500
+  against 481 in the Plaza: noise) and slower in software raster at 3×
+  (13.6 ms against 11.9), where a picture costs its whole box and a thin
+  stroke only its own pixels.
+- **The halo turned part-way.** Its width is then any value, and each would
+  be its own picture: it draws live (a fight's turns; the stages and the
+  Plaza only show the four views).
+
+**Order.** A rig draws its effects on three layers: behind the fighter, a
+back halo's own layer just over the body, and the front effects
+(`animation/rig-depth.ts`). Each picture placed on a side opens a tier
+there: the picture, then a fresh layer for what the frame draws next on
+that side. So the frame's drawing order is kept by construction, however
+many pictures it places. A picture is asked for only once the size on
+screen has held for a quarter of a second: a zoom still easing would paint
+one for every size on the way.
+
+**A halo's picture stays under the pet.** A pet draws above its fighter's
+halo everywhere (owner, 15 Dec). So the halo's picture goes where the live
+halo goes (`RingSink.place(…, "halo")`): in a rig on the halo's layer, its
+tiers a tenth of the pet's step apart; in the Plaza on the halo's own two
+recorders, which the Plaza's mask erases where a pet behind its person
+stands (`plaza/halo-mask.ts`). A ring on the ground stays on the effect's
+own two layers.
+
+**Measured** (main at 97ceb6c, every ring drawn live, against the same with
+this change; one Voltkit at Stage III, in the Lobby with a Mythical pet
+beside it; 844×390 at 1×, the Lobby's den hidden; two checkouts, so two
+pages, measured in turn three times, the middle value of each; headless
+Chromium, not a phone):
+
+| A frame's raster work                  | Rings live (main) | Still rings as pictures |
+| -------------------------------------- | ----------------- | ----------------------- |
+| Lobby, Goldmend III, GPU path\*        | 207               | **84**                  |
+| Lobby, Void Knight III, GPU path\*     | 110               | **89**                  |
+| Plaza, one Goldmend III, GPU path\*    | 551               | **416**                 |
+| Plaza, one Void Knight III, GPU path\* | 444               | 452                     |
+| Lobby, Goldmend III, software          | 7.3 ms            | 6.9 ms                  |
+| Lobby, Void Knight III, software       | 6.4 ms            | 6.5 ms                  |
+| Plaza, one Goldmend III, software      | 17.4 ms           | 16.2 ms                 |
+| Plaza, one Void Knight III, software   | 14.8 ms           | 14.6 ms                 |
+
+\*The GPU process's CPU a frame on a software Vulkan device: ratios only.
+The gain is on that path, and it is the Goldmend halo's: its seven bands
+and light are most of what a picture replaces. A Void Knight has only the
+two thin rings on the ground to paint: a fifth less in the Lobby, and in
+the Plaza no gain this measure can see (its three runs: 444 to 455 live,
+413 to 479 with pictures). In software raster the pictures change less
+than the runs spread.
+
+**The picture.** Painted by the code that draws the ring live, on the same
+kind of surface, at the size on screen. Compared pixel by pixel in four
+views at four turns (`tests/visual/ring-bake.spec.ts`): no pixel differs
+by more than 96 of 255; on the stage's renderer at most 809 of 239,200
+differ by more than 24 (the largest 60) in the cloud container's Chrome
+158, and 1,309 (the largest 74) in CI's Chromium 141, all edge smoothing
+where a picture lies between pixels; in the Plaza and for the Void
+Knight's circle the largest difference is 2 (Chrome 158). A sheet of both lines, live, painted and
+their difference: `docs/perf/ring-pictures/`.
+
+Tests: `tests/visual/ring-bake.spec.ts` (the comparison, that the pictures
+were really placed, and that a WebGL scene places none),
+`tests/unit/ring-bake.test.ts` (which rings ask for a picture, the views
+the halo stands in, the layers a halo's picture goes on, pictures kept and
+let go, the Plaza's wait for a settled zoom), `tests/unit/rig-rings.test.ts`
+(a rig's tiers: a halo's picture over the halo's layer and under the
+pet's, a side's pictures in the order they were placed).
+
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 
 All measurements were taken on one Linux container (Intel Xeon 2.8 GHz). The
@@ -2149,3 +2253,39 @@ input timestamp tuyệt đối, người chơi hoặc room id. Nested schema str
 và export whitelist áp dụng cho từng hàng. Xem
 [báo cáo đợt 3](battle-input-hit-session-3.md) cho reproducer, chi phí wire,
 negative control và giới hạn trước khi có trace thiết bị thật.
+
+## Plaza capacity: 40 → 50 (16 Dec 2026)
+
+One Plaza copy held 40 players (`PLAZA.capacity`); the owner asked for more
+room. Measured with 40, 50, 60 and 80 visitors standing round the fountain,
+all in each other's view (the worst case), walking with a wandering stick.
+Raw numbers: branch `claude/plaza-capacity-data`,
+`docs/balance-runs/plaza-capacity/`. Tools: `scripts/perf/plaza-capacity-server.ts`
+(the real `PlazaWorld`), `scripts/perf/plaza-capacity-client.spec.ts` (the
+visual harness with a CDP CPU throttle; run it with
+`--config scripts/perf/plaza-capacity-playwright.config.ts`).
+
+**Server** (20 Hz step, every view at 10 Hz, one core of the cloud container;
+the budget is 50 ms a tick): `step` averages 1.4 ms at 40, 1.7 ms at 60 and
+2.3 ms at 80 (p95 2.1 / 2.6 / 3.1); sending all views 0.4 / 0.7 / 1.0 ms;
+bytes a second to one player 9.8 / 13.7 / 17.8 KB (JSON, with each player's
+one-time profiles, 6.8 / 9.4 / 12.0 KB, inside). The server is not the limit.
+
+**Client** (Chromium on the CPU renderer, so read it against the 40 row, not
+as a phone's fps; the harness's server shares the page's thread, so its cost
+is inside). A first 6 s sample looked like 60 cost +5%; it was noise. The
+real test is 1440×900, 20 s samples, three repeats in alternating order,
+median of the three:
+
+|                             | 40      | 60               | 40 (again) | 50              |
+| --------------------------- | ------- | ---------------- | ---------- | --------------- |
+| frame, unthrottled          | 25.4 ms | 28.1 ms (+10.5%) | 24.9 ms    | 25.3 ms (+1.6%) |
+| script a frame, unthrottled | 7.2 ms  | 7.9 ms (+9.6%)   | 6.9 ms     | 7.0 ms (+1.9%)  |
+| frame, 4× throttle          | 139 ms  | 177 ms (+27%)    | 145 ms     | 144 ms (−1%)    |
+
+On a phone-sized view (844×390) the cost does not move with the crowd. 60 is
+over the 10% rule on a big view, 50 is inside the noise, so the capacity is 50. Not measured: a real GPU or phone (the CPU renderer dominates desktop
+frame time), and account 1's finding that the 2× sprites'
+`imageSmoothingQuality = "high"` draws are about 70% of Plaza script time;
+the script cost is roughly 0.2 ms a visitor unthrottled, and that is the
+first place to look to go past 50.

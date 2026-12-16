@@ -12,6 +12,7 @@ import type Phaser from "phaser";
 import { hexToNumber, type SkinArt, type Trail } from "./skin-art";
 import { VOID_KNIGHTS } from "./mythic-art";
 import { drawGoldmendFx } from "./goldmend-fx";
+import type { RingSink } from "./ring-bake";
 import { SEAL_ACROSS, SEAL_BELOW_HEAD_TOP } from "./seal-place";
 
 /**
@@ -145,6 +146,12 @@ export interface FxContext {
    * below the feet line, and their shadow and aura lie that much lower.
    */
   drop?: number;
+  /**
+   * Where a Mythical's still rings go as painted pictures (ring-bake.ts):
+   * a stage rig's layers, the Plaza's canvas. Unset, they draw live (a
+   * fight). Placing one moves `g` and `under` on to the layers over it.
+   */
+  rings?: RingSink;
 }
 
 const TRAIL_SHAPE: Record<Trail, FxShape> = {
@@ -397,7 +404,7 @@ function runeSeal(ctx: FxContext, color: number, hot: number) {
  * Stage III: a rune seal turns behind its shoulders and rune shards orbit it.
  */
 function mythic(ctx: FxContext, art: SkinArt, stage: number) {
-  const { g, under, x, y, sc, now } = ctx;
+  const { x, y, sc, now } = ctx;
   const knight = art.mythic ? VOID_KNIGHTS[art.mythic] : undefined;
   if (!knight) return;
   const color = art.skill ?? 0xffffff;
@@ -430,15 +437,18 @@ function mythic(ctx: FxContext, art: SkinArt, stage: number) {
     // A rune circle: a ring with glyph ticks that turns slowly.
     const k = 0.5 + Math.sin(now / 520) * 0.5;
     const w = 56 * sc;
-    groundRing(ctx, w, color, 0.3 + k * 0.25, 1.8 * sc);
-    groundRing(ctx, w * 0.78, color, 0.18 + k * 0.12, 1.2 * sc);
+    // (Still rings: a stage or the Plaza places them as pictures, and the
+    // frame moves on to the layers over them, ring-bake.ts. So what is
+    // drawn from here on takes its layers from `ctx`, as they are now.)
+    groundRing(ctx, w, color, 0.3 + k * 0.25, 1.8 * sc, true);
+    groundRing(ctx, w * 0.78, color, 0.18 + k * 0.12, 1.2 * sc, true);
     const cy = groundY(ctx),
       flat = groundFlat(ctx);
     for (let i = 0; i < 8; i++) {
       const a = now / 2600 + (i / 8) * Math.PI * 2;
       const r0 = w * 0.39,
         r1 = w * 0.5;
-      const layer = Math.sin(a) > 0 ? g : under;
+      const layer = Math.sin(a) > 0 ? ctx.g : ctx.under;
       layer
         .lineStyle(1.6 * sc, i % 2 ? color : hot, 0.55 + k * 0.3)
         .lineBetween(
@@ -454,7 +464,7 @@ function mythic(ctx: FxContext, art: SkinArt, stage: number) {
     // Three rune shards orbit at chest height.
     for (let i = 0; i < 3; i++) {
       const o = orbit(ctx, i, 3, 1100, 30, 10, -14);
-      const tgt = o.front ? g : under;
+      const tgt = o.front ? ctx.g : ctx.under;
       const s = 3.4 * sc;
       tgt.fillStyle(color, 0.3).fillCircle(o.x, o.y, s * 1.8);
       tgt
