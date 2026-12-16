@@ -2006,7 +2006,11 @@ compares a screenshot of the pet's box with the pet's own canvas
 the pet drew it, beside each champion's Goldmend at Stage III through the
 Lobby's moves, and for friends' pets on both sides of you. With the pet put
 back under the canvas and moved into the halo, a third of its pixels read
-as covered (571 of 1,698). `tests/visual/lobby-pet.spec.ts` checks its
+as covered (571 of 1,698). Holding the clock also waits out the frames the
+page had already asked the browser for (`holdClock`): one of those ran
+late on CI, after the canvas was copied, and a pet mid-blink then read as
+37 to 104 pixels covered (the issue #1370, 16 Dec;
+`tests/visual/hold-clock.spec.ts`). `tests/visual/lobby-pet.spec.ts` checks its
 place (the fighter's ground line, clear of the body, in front of the
 canvas).
 
