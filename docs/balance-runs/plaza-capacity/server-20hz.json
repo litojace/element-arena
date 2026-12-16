@@ -1,0 +1,67 @@
+{
+  "node": "v22.23.5",
+  "tickHz": 20,
+  "sendHz": 10,
+  "results": [
+    {
+      "visitors": 40,
+      "plazaPopulation": 40,
+      "seconds": 20,
+      "stepMs": {
+        "mean": 1.392,
+        "p95": 2.118,
+        "max": 7.114
+      },
+      "sendMs": {
+        "mean": 0.4,
+        "p95": 0.841,
+        "max": 2.378
+      },
+      "busyMsPerSecond": 31.84,
+      "walkersInViewMean": 30.4,
+      "bytesPerSecondPerPlayer": 9789,
+      "profileBytesTotalPerPlayer": 6796,
+      "heapDeltaMB": 3.2
+    },
+    {
+      "visitors": 60,
+      "plazaPopulation": 60,
+      "seconds": 20,
+      "stepMs": {
+        "mean": 1.729,
+        "p95": 2.613,
+        "max": 3.736
+      },
+      "sendMs": {
+        "mean": 0.675,
+        "p95": 1.058,
+        "max": 2.697
+      },
+      "busyMsPerSecond": 41.32,
+      "walkersInViewMean": 44.3,
+      "bytesPerSecondPerPlayer": 13664,
+      "profileBytesTotalPerPlayer": 9361,
+      "heapDeltaMB": 19.2
+    },
+    {
+      "visitors": 80,
+      "plazaPopulation": 80,
+      "seconds": 20,
+      "stepMs": {
+        "mean": 2.115,
+        "p95": 2.708,
+        "max": 4.939
+      },
+      "sendMs": {
+        "mean": 0.992,
+        "p95": 1.876,
+        "max": 3.704
+      },
+      "busyMsPerSecond": 52.21,
+      "walkersInViewMean": 59.1,
+      "bytesPerSecondPerPlayer": 17800,
+      "profileBytesTotalPerPlayer": 11978,
+      "heapDeltaMB": 19.5
+    }
+  ]
+}
