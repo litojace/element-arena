@@ -69,6 +69,25 @@ const stacking = (page: Page, pet: string) =>
 
 async function expectOnTop(page: Page, pet: string, when: string) {
   const r = await shownAsDrawn(page, pet);
+  // DIAGNOSTIC (#1370): what CI's renderer shows when this fails.
+  console.log(`[pet-layer] ${pet} ${when}: ${r.covered}/${r.solid}`);
+  if (r.covered > r.solid * STRAY) {
+    console.log(`[pet-layer] FAIL ${when} box=${r.box} ${r.state}`);
+    console.log(`[pet-layer] DREW ${r.drew.toString("base64")}`);
+    console.log(`[pet-layer] SHOWN ${r.shown.toString("base64")}`);
+    const again = await shownAsDrawn(page, pet);
+    console.log(
+      `[pet-layer] AGAIN at once: ${again.covered}/${again.solid} box=${again.box} ${again.state}`,
+    );
+    console.log(`[pet-layer] SHOWN2 ${again.shown.toString("base64")}`);
+    await new Promise((done) => setTimeout(done, 700));
+    const later = await shownAsDrawn(page, pet);
+    console.log(
+      `[pet-layer] LATER 0.7 s: ${later.covered}/${later.solid} box=${later.box} ${later.state}`,
+    );
+    console.log(`[pet-layer] DREW3 ${later.drew.toString("base64")}`);
+    console.log(`[pet-layer] SHOWN3 ${later.shown.toString("base64")}`);
+  }
   expect(r.solid, `${pet} is drawn (${when})`).toBeGreaterThan(100);
   expect(
     r.covered,
