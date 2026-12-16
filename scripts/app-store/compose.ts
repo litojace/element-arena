@@ -674,8 +674,10 @@ function plazaIphone(c: Ctx) {
     // walk.
     token2(c, "heart", { x: 0.31, y: 0.67, s: 7, rot: -12, fill: pink }),
     token2(c, "heart", { x: 0.965, y: 0.49, s: 10, rot: 14, fill: pink }),
-    // On the path right of the PLAZA MAP board, clear of it.
-    plazaHello(c, { x: 0.67, y: 0.99, h: 34 }),
+    // Right of the PLAZA MAP board, between two lamp posts (the one
+    // behind ends above its head, the one in front clears its paw), so no
+    // pole seems to run through it.
+    plazaHello(c, { x: 0.635, y: 0.99, h: 26 }),
     headline(c, {
       ...PLAZA_HEADLINE,
       x: 0.03,
