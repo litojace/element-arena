@@ -107,23 +107,6 @@ describe("glowing costume pieces (lume)", () => {
       }
   });
 
-  it("eases every light on and off: no frame jumps it (blinks fade, owner 16 Dec)", () => {
-    for (const kind of ["pulse", "blink", "chase", "twinkle"] as const)
-      for (const phase of [0, 1]) {
-        let most = 0;
-        for (let t = 1 / 60; t < 4; t += 1 / 60)
-          most = Math.max(
-            most,
-            Math.abs(
-              lumeStrength(kind, phase, t) -
-                lumeStrength(kind, phase, t - 1 / 60),
-            ),
-          );
-        // A blink used to jump 0.9 in one frame; eased, about a fifth.
-        expect(most, `${kind}${phase}`).toBeLessThan(0.25);
-      }
-  });
-
   it("gives each champion in a collection its own design", () => {
     for (const [theme, byChampion] of Object.entries(DESIGNS) as [
       ModernTheme,

@@ -62,7 +62,7 @@ import {
   type FxShape,
 } from "../skins/skin-fx";
 import { approach, eased } from "./presence-fade";
-import { fadeInOut, riseThenThin } from "./fade-curves";
+import { riseThenThin } from "./fade-curves";
 import {
   drawCollectionEntrance,
   drawCollectionVictory,
@@ -1964,13 +1964,11 @@ export function lumeStrength(kind: LumeKind, phase: number, t: number) {
   switch (kind) {
     case "pulse":
       return 0.1 + 0.9 * (0.5 - 0.5 * Math.cos((TAU * t) / 2.2));
-    case "blink": {
+    case "blink":
       // One flash a second, the odd lights half a second after the even.
-      // Each comes on and goes off over 0.1 s (blinks fade, owner 16 Dec),
-      // bright for about 0.3 s in all.
-      const u = (((t + phase * 0.5) % 1) + 1) % 1;
-      return 0.1 + 0.9 * fadeInOut(u / 0.4, 0.25, 0.25);
-    }
+      // A costume LED switches hard, as real ones do (owner, 16 Dec: real
+      // lights keep their hard blink).
+      return (t + phase * 0.5) % 1 < 0.3 ? 1 : 0.1;
     case "chase":
       // Even and odd lights take turns, like marquee bulbs.
       return (

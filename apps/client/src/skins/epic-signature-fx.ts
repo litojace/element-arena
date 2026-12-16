@@ -2425,14 +2425,13 @@ const hua: Record<CharacterId, Signature> = {
         x = f.x + 22 * f.s,
         top = f.headY - 8 * f.s,
         n = f.full ? 6 : 4,
-        pop = f.t / 140;
+        pop = Math.floor(f.t / 140) % n;
       f.under.lineStyle(0.8 * f.s, HUA_GOLD, 1).lineBetween(x, top, x, top + n * 6 * s);
       for (let i = 0; i < n; i++) {
         const y = top + 3 * s + i * 6 * s,
           side = i % 2 ? 1 : -1;
         f.under.fillStyle(f.c, 1).fillRect(x + side * 4 * s - 2.5 * s, y - 1.4 * s, 5 * s, 2.8 * s);
-        const lit = fadeInOut((((pop - i) % n) + n) % n, 0.3, 0.3);
-        if (lit > 0) sparkle(f.under, x + side * 7 * s, y, 3 * f.s, f.h, lit);
+        if (i === pop) sparkle(f.under, x + side * 7 * s, y, 3 * f.s, f.h);
       }
     },
   },
