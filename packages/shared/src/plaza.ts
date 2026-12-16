@@ -14,7 +14,7 @@ export const PLAZA = {
   width: 2700,
   height: 1700,
   /** Players per Plaza copy; more open "Plaza 2", "Plaza 3"… */
-  capacity: 40,
+  capacity: 60,
   /** Walking speed (px/s), the same for every fighter. */
   speed: 240,
   /** Bodies collide as a circle of this radius. */

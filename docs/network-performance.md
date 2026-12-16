@@ -2149,3 +2149,45 @@ input timestamp tuyệt đối, người chơi hoặc room id. Nested schema str
 và export whitelist áp dụng cho từng hàng. Xem
 [báo cáo đợt 3](battle-input-hit-session-3.md) cho reproducer, chi phí wire,
 negative control và giới hạn trước khi có trace thiết bị thật.
+
+## Plaza capacity: 40 → 60 (16 Dec 2026)
+
+One Plaza copy held 40 players (`PLAZA.capacity`); the owner asked for more
+room. Measured with 40, 60 and 80 visitors standing round the fountain, all
+in each other's view (the worst case), walking with a wandering stick. Raw
+numbers: branch `claude/plaza-capacity-data`, `docs/balance-runs/plaza-capacity/`.
+Tools: `scripts/perf/plaza-capacity-server.ts` (the real `PlazaWorld`),
+`scripts/perf/plaza-capacity-client.spec.ts` (the visual harness, CDP CPU
+throttle; run with `--config scripts/perf/plaza-capacity-playwright.config.ts`).
+
+**Server** (20 Hz step, view for everyone at 10 Hz, one core of the cloud
+container; the budget is 50 ms a tick):
+
+| visitors | `step` mean / p95 | send work (all views) mean / p95 | bytes/s to one player (JSON) |
+| -------- | ----------------- | -------------------------------- | ---------------------------- |
+| 40       | 1.4 / 2.1 ms      | 0.4 / 0.8 ms                     | 9.8 KB                       |
+| 60       | 1.7 / 2.6 ms      | 0.7 / 1.1 ms                     | 13.7 KB                      |
+| 80       | 2.3 / 3.1 ms      | 1.0 / 1.9 ms                     | 17.8 KB                      |
+
+(The bytes include the one-time profiles of everyone met in the 20 s run:
+about 6.8, 9.4 and 12.0 KB per player; steady state is the rest.)
+
+**Client** (Chromium, CPU renderer, so read it against the 40 row, not as a
+phone's absolute fps; the harness's server shares the page's thread, so its
+cost is inside these numbers). Frame time at 4× CPU throttle, mean of a
+6–8 s window:
+
+| viewport                 | 40     | 60           | 80            |
+| ------------------------ | ------ | ------------ | ------------- |
+| 1440×900 (all on screen) | 153 ms | 161 ms (+5%) | 194 ms (+27%) |
+| 844×390                  | 88 ms  | 73 ms        | 70 ms         |
+
+Script time per frame at 4×: 52.6 / 58.5 / 68.4 ms at 1440×900 (about 0.4 ms
+a visitor); unthrottled it is 7.7 / 8.1 / 8.6 ms. On the phone-sized view the
+cost does not move with the crowd (what is off screen is not drawn). 60 stays
+within the 10% rule at 4× throttle; 80 does not on a big view. So the
+capacity is 60. Not measured: a real GPU or a real phone (the CPU renderer
+dominates desktop frame time). Account 1's earlier finding that the 2×
+sprites' `imageSmoothingQuality = "high"` draws are about 70% of Plaza script
+time was not re-measured here; it is the first place to look if a real phone
+shows more than these numbers.
