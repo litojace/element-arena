@@ -23,7 +23,7 @@ async function fixtures(page: Page) {
       const response = await route.fetch();
       let body = await response.text();
       const marker =
-        "rig.render(pose, x, y, clock, 1, paused && motion.matches);";
+        "rig.render(pose, x, y, clock, 1, paused && motion.matches, ground.y);";
       expect(body).toContain(marker);
       body = body
         .replace(
