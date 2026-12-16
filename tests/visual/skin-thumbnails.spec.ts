@@ -67,8 +67,10 @@ const thumbs = (page: Page) =>
       document.querySelectorAll<HTMLImageElement>(".roster-looks img"),
       (img) => {
         const r = img.getBoundingClientRect();
-        // object-fit: contain draws it in the frame's shape (212:216).
-        const shown = Math.min(r.width / 212, r.height / 216) * 216;
+        // object-fit: contain draws it in the frame's shape (its size).
+        const fw = Number(img.getAttribute("width")),
+          fh = Number(img.getAttribute("height"));
+        const shown = Math.min(r.width / fw, r.height / fh) * fh;
         return {
           src: img.getAttribute("src")!.slice(0, 5),
           box: [r.x, r.y, r.width, r.height].map((v) => v.toFixed(2)).join(),
