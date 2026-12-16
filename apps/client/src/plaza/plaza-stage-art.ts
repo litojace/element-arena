@@ -11,7 +11,6 @@
  * their upper left.
  */
 import { GFX, type Sprite } from "../hub-art/gfx";
-import { smoothstep } from "../animation/fade-curves";
 
 const { sprite, memo } = GFX;
 
@@ -201,47 +200,18 @@ export function ledShade(w: number, h: number) {
   );
 }
 
-/** How long the wall takes to crossfade from one picture to the next. */
-export const LED_SWAP_S = 0.4;
-
 /**
- * The screen's words and picture. `paint` keeps a picture until what it
- * says changes, and paints it at the screen's top-left (0, 0) in screen px.
- * `show` draws it, crossfading from the one before over LED_SWAP_S whenever
- * it changes (owner, 16 Dec: blinks fade), rather than cutting; `time` is
- * the scene's clock in seconds.
+ * The screen's words and picture, kept until what they say changes. draw
+ * paints them at the screen's top-left (0, 0) in screen px.
  */
 export function ledWords(w: number, h: number) {
   let key: string | null = null,
-    pic: Sprite | null = null,
-    shown: Sprite | null = null,
-    before: Sprite | null = null,
-    at = -Infinity;
-  return {
-    paint(want: string, draw: (g: CanvasRenderingContext2D) => void) {
-      if (want !== key || !pic) {
-        key = want;
-        pic = sprite(w, h, 0, 0, draw);
-      }
-      return pic;
-    },
-    show(
-      g: CanvasRenderingContext2D,
-      now: Sprite,
-      x: number,
-      y: number,
-      time: number,
-    ) {
-      if (now !== shown) {
-        before = shown;
-        shown = now;
-        at = time;
-      }
-      const swap = smoothstep(0, LED_SWAP_S, time - at);
-      if (before && swap < 1) {
-        GFX.blit(g, before, x, y, 1, false, 1 - swap);
-        GFX.blit(g, now, x, y, 1, false, swap);
-      } else GFX.blit(g, now, x, y);
-    },
+    pic: Sprite | null = null;
+  return (want: string, draw: (g: CanvasRenderingContext2D) => void) => {
+    if (want !== key || !pic) {
+      key = want;
+      pic = sprite(w, h, 0, 0, draw);
+    }
+    return pic;
   };
 }

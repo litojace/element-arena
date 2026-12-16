@@ -11,7 +11,7 @@
  */
 import { onHidden, onWindowBlur } from "../app/lifecycle";
 import { BATTLE_GROUND_FLAT } from "../ground";
-import { riseThenThin, smoothstep } from "../animation/fade-curves";
+import { riseThenThin } from "../animation/fade-curves";
 import { CHAT_EMOTES } from "../../../../packages/shared/src/chat";
 import type { ChatQuick } from "../../../../packages/shared/src/chat";
 import type { Reply } from "@arena/shared";
@@ -4286,7 +4286,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     );
   }
   /** The screen's words, painted again only when they change. */
-  const led = ledWords(LED.x1 - LED.x0, LED.y1 - LED.y0);
+  const ledPic = ledWords(LED.x1 - LED.x0, LED.y1 - LED.y0);
   /** What the wall shows: "star", "best" (the play of the day) or "idle". */
   let ledShown = "idle";
   function drawLED(g: CanvasRenderingContext2D, time: number) {
@@ -4329,7 +4329,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           : `idle|${ev.on}`;
     ledShown = words.slice(0, words.indexOf("|"));
     // (Painted again once the fonts have loaded, too.)
-    const pic = led.paint(
+    const pic = ledPic(
       `${words}|${spr ? spr.width : 0}|${document.fonts?.status}`,
       (q) => {
         if (best) {
@@ -4435,7 +4435,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         }
       },
     );
-    led.show(g, pic, x0, y0, time);
+    GFX.blit(g, pic, x0, y0);
     // Scanlines, the glass's sheen and its darker edges (baked).
     GFX.blit(g, ledGlass(w, h), x0, y0);
   }
@@ -6321,7 +6321,6 @@ export function openPlaza(options: PlazaScreenOptions) {
       if (n <= 0 && b.chase != null) continue;
       g.fillStyle = BULB[b.c];
       g.globalAlpha = n > 0 ? (0.4 + 0.6 * n) * (0.75 + 0.25 * b.k) : 0.45;
-      if (b.chase != null) g.globalAlpha *= smoothstep(0, 0.1, n); // dusk fade
       g.beginPath();
       g.arc(b.x, b.y, b.chase != null ? 2.8 : 3.2, 0, 7);
       g.fill();

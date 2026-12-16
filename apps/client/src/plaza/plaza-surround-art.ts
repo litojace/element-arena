@@ -906,7 +906,7 @@ export function drawRiverLights(
     if (l.x < vx0 - 60 || l.x > vx1 + 60) continue;
     for (let k = 0; k < 6; k++) {
       const w = 12 - k * 1.4 + Math.sin(t * 4 + k * 1.3 + l.x) * 3;
-      g.fillStyle = `rgba(255,214,140,${(0.42 - k * 0.06) * n * smoothstep(0.2, 0.35, n)})`;
+      g.fillStyle = `rgba(255,214,140,${(0.42 - k * 0.06) * n})`;
       g.fillRect(
         l.x - w / 2 + Math.sin(t * 3 + k) * 2,
         RIVER.y0 + 22 + k * 12,

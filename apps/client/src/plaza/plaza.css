@@ -591,19 +591,14 @@
   pointer-events: none;
   z-index: 6;
 }
-/* The camera's flash rises over two frames and fades; never a one-frame
-   white screen. With Reduce motion there is no flash. */
 @keyframes pz-flash {
-  0% {
-    opacity: 0;
-  }
-  8% {
-    opacity: 0.85;
-  }
-  100% {
+  to {
     opacity: 0;
   }
 }
+/* A camera's flash is a real light: it fires at once and fades (owner,
+   16 Dec: real lights keep their hard switch). With Reduce motion there is
+   no white screen at all. */
 :where(:root[data-motion="reduced"]) .plaza-layer :where(.pz) .flash {
   display: none;
 }

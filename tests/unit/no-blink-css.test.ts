@@ -4,9 +4,21 @@ import { execSync } from "node:child_process";
 
 /**
  * Blinks fade (owner, 16 Dec: "những hiệu ứng chớp hiện/tắt trong game từ
- * giờ nên được thiết kế fade sẽ thẫm mỹ hơn"). A light, a ping or a badge
+ * giờ nên được thiết kế fade sẽ thẫm mỹ hơn"). A sparkle, a ping or a badge
  * that goes on or off comes and goes over a few frames, never in one.
+ * Lights that switch hard in real life keep their hard blink (owner, 16 Dec:
+ * "nếu nói về DEN thì những ánh đèn nào mà thực tế nó ko fade in/out thì m
+ * đừng chỉnh cứ để nó chớp tắt cho giống thực tế"; CLAUDE.md, "Effects fade
+ * in and out, never blink"): those are listed in REAL_LIGHTS, each with why.
  */
+
+/** Stepped animations allowed: real-world lights, by the selector's class. */
+const REAL_LIGHTS: Record<string, string> = {
+  "den-blink":
+    "den LEDs, the arcade sign and button, marquee bulbs, the plane's light: real lights switch hard",
+  "den-window": "a den's windows: a room's light switches on and off",
+  "den-neon": "neon signs stutter hard, as real neon does",
+};
 const cssFiles = () =>
   execSync("git ls-files 'apps/client/src/*.css' 'apps/client/src/**/*.css'", {
     encoding: "utf8",
@@ -35,16 +47,34 @@ function startOpacity(body: string) {
 }
 
 describe("blinks fade, never cut", () => {
-  it("no client stylesheet steps an animation (steps() switches in one frame)", () => {
+  it("no client stylesheet steps an animation (steps() switches in one frame), but for real lights", () => {
     const found: string[] = [];
     for (const file of cssFiles()) {
       const css = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-      css.split("\n").forEach((line, i) => {
-        if (/steps\(|step-start|step-end/.test(line))
-          found.push(`${file}:${i + 1}: ${line.trim()}`);
-      });
+      // Each rule, with the selector it belongs to.
+      for (const rule of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        if (!/steps\(|step-start|step-end/.test(rule[2])) continue;
+        const selector = rule[1].trim();
+        if (Object.keys(REAL_LIGHTS).some((c) => selector.includes(`.${c}`)))
+          continue;
+        found.push(`${file}: ${selector}`);
+      }
     }
-    expect(found, "use eased keyframes with short ramps instead").toEqual([]);
+    expect(
+      found,
+      "use eased keyframes with short ramps, or list a real light in REAL_LIGHTS",
+    ).toEqual([]);
+  });
+
+  it("the real lights it lets blink hard are still there (a stale list hides nothing)", () => {
+    const css = readFileSync(
+      "apps/client/src/themes/poster/lobby-dens.css",
+      "utf8",
+    );
+    for (const light of Object.keys(REAL_LIGHTS))
+      expect(css, light).toMatch(
+        new RegExp(`\\.${light} \\{[^}]*steps\\(1\\)`),
+      );
   });
 
   it("each ping ring rises out of nothing rather than starting at full", () => {
@@ -53,8 +83,6 @@ describe("blinks fade, never cut", () => {
       ["apps/client/src/chat/chat.css", "chat-unread-ping"],
       ["apps/client/src/plaza/plaza.css", "pz-map-ping"],
       ["apps/client/src/plaza/plaza.css", "pz-fish-ring"],
-      ["apps/client/src/plaza/plaza.css", "pz-flash"],
-      ["apps/client/src/themes/poster/lobby-dens.css", "den-beacon"],
     ];
     for (const [file, name] of pings) {
       const body = keyframes(readFileSync(file, "utf8"), name);
