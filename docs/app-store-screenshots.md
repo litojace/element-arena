@@ -3,11 +3,11 @@
 Nine landscape screenshots of the real game, at the sizes App Store Connect
 asks for, each laid out as a marketing shot in the style of the big App
 Store games: one composition per shot (a big headline, a sticker or two,
-the game's own champion art, the real game screen at its best moment) over
-a panorama whose colours, gold ribbon and seam medallions run on from one
-shot into the next, so the row reads as one long strip when swiped. They
-are rendered by a script, so they can be made again whenever the game
-changes:
+the game's own champions acting round the real game screen at its best
+moment) over a panorama whose colours, gold ribbon, floor and seam
+medallions run on from one shot into the next, so the row reads as one
+long strip when swiped. They are rendered by a script, so they can be made
+again whenever the game changes:
 
 ```bash
 npx playwright test --config scripts/app-store/playwright.config.ts
@@ -47,17 +47,46 @@ voice (docs/localization.md, "English (en)"); each background takes the
 colour the game already gives that mode or element (`--mode-*`, `--el-*`,
 read from the tokens, never retyped).
 
-| #   | Composition (around a real screen)                                                                         | Headline                 | Colour       |
-| --- | ---------------------------------------------------------------------------------------------------------- | ------------------------ | ------------ |
-| 1   | The wordmark; Lumiwick's raid painting fills half the frame; the squad faces the camera in its danger zone | SQUAD UP. BOSS DOWN.     | `mode-raids` |
-| 2   | A diagonal VS split, Cindrake (fire) against Glacelle (ice), a gold lightning seam                         | 1V1 ME, BESTIE           | `mode-duel`  |
-| 3   | All 18 champions fanned as a hand of cards, every face and name showing                                    | 18 FIGHTERS. 9 ELEMENTS. | `el-psychic` |
-| 4   | The blue duo (Halcyra, Voltkit) and the red duo (Pangrove, Mystowl) back to back                           | BRING YOUR DUO           | `mode-teams` |
-| 5   | Four champions charging in from the corners; the closing ring round the screen                             | EVERYONE VS. EVERYONE    | `mode-ffa`   |
-| 6   | A tower climbing floors 1 to 70 under a gold medal, Astrabun leaping up it                                 | CLIMB 70 FLOORS          | `mode-spire` |
-| 7   | The Plaza edge to edge, chat bubbles, hearts and stars flying out                                          | THE PLAZA IS THE VIBE    | `el-nature`  |
-| 8   | Pyranda in four skins (Rare, Epic, Legendary, Mythical) on spotlights                                      | FITS FOR DAYS            | `el-fire`    |
-| 9   | Pets peeking round the screen, one sitting on the headline                                                 | PETS THAT TAG ALONG      | `el-aura`    |
+| #   | Composition (around a real screen)                                                                                                                                    | Headline                 | Colour       |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ------------ |
+| 1   | The wordmark; Lumiwick's raid painting fills half the frame; the squad on its danger zone: Wombolder braced, Tidefin pointing, Lumoth up in the air, Mystowl cheering | SQUAD UP. BOSS DOWN.     | `mode-raids` |
+| 2   | A diagonal VS split, a gold lightning seam: Cindrake (fire) leaps at the screen fist first, Glacelle (ice) floats on the other side, guard up                         | 1V1 ME, BESTIE           | `mode-duel`  |
+| 3   | A group photo of every champion in rows on the floor, each doing its own thing (`ROLL_CALL`), the real Fighters screen above                                          | 18 FIGHTERS. 9 ELEMENTS. | `el-psychic` |
+| 4   | The blue duo high-fives on its spot (Voltkit jumps up to Halcyra); the red duo (Pangrove, Mystowl) squares up and calls them out                                      | BRING YOUR DUO           | `mode-teams` |
+| 5   | Four ways in to the closing ring round the screen: Coilemur and Sunbara jump in from the top corners, Pyranda and Shadopus charge along the floor                     | EVERYONE VS. EVERYONE    | `mode-ffa`   |
+| 6   | A tower climbing floors 1 to 70 under a gold medal, Astrabun bounding up it, a dizzy Mossloth at its foot pointing up                                                 | CLIMB 70 FLOORS          | `mode-spire` |
+| 7   | The Plaza edge to edge, chat bubbles, hearts and stars flying out, Sunbara hopping up to wave                                                                         | THE PLAZA IS THE VIBE    | `el-nature`  |
+| 8   | Pyranda in four skins (Rare, Epic, Legendary, Mythical) on spotlights, each striking its own pose                                                                     | FITS FOR DAYS            | `el-fire`    |
+| 9   | Pets peeking round the screen and clinging to the headline; Tidefin strolls in with its Shellkin, a Sproutling bobbing overhead                                       | PETS THAT TAG ALONG      | `el-aura`    |
+
+## The champions round the screens
+
+The champions are drawn as the v8 key art draws them
+([creative assets](store/creative-assets.md)), never as die-cut stickers
+(owner, 16 Dec: "the shadow baked straight into the sticker looks quite
+bad, and each sticker has only one pose"). `scripts/app-store/figures.ts`:
+
+- **The game's own art and line.** `creatureSvg` and `petSvgById`, with
+  their own 0.8 outline (`OUTLINE_WEIGHT`), no sticker edge and no drop
+  shadow on the figure; the menu art's flat ground ellipse is taken out.
+- **Each one acts.** Poses turn the arms, legs, tail and head round the
+  joints the match rig uses (`store-art/pose.ts`), from a small set of
+  acts (`ACTS`: cheer, wave, point, guard, punch, kick, leap, shrug),
+  with moods, leans, jumps and front or side views, so no two neighbours
+  stand the same way. An arm turns no further than about 100 degrees: past
+  that, the paw goes behind the head on these champions.
+- **A shadow only on a floor.** The panorama has a floor (`floor` in
+  `compose.ts`): one shade across the whole strip below a horizon, so it
+  joins at the seams; a shot with its own backdrop lays it again over that.
+  A figure standing on it casts its silhouette on it from one light, high
+  in front and to the left (`LIGHT`, through `store-art/v8/shadows.ts`);
+  the Shop's line-up is lit from straight above (`SPOTLIT`). Anything in
+  the air (a jump, Glacelle floating, a flying Sproutling, a pet peeking
+  round the screen) casts none.
+- **Skills stay in the screens.** The battle draws its effects as light for
+  a dark court; laid on the bright poster colours outside the screen they
+  wash out (tried 16 Dec with Crest Flare and Frost Breath, captured as the
+  v6 key art did). Every fight screen is caught at its ultimates instead.
 
 The fights (1, 2, 4, 5, 6) are captured at their peak: ultimates go off in
 the last ticks (`MOMENTS` in `screenshots.spec.ts`), the battle runs on in
@@ -66,10 +95,12 @@ most effects is kept unless `PICK` names one (`PICK=raid:3`); the picks
 made by eye are in the script. Every real screen is shown whole, at its own aspect, inside a device frame whose bezel keeps the rounded corners off the HUD (owner, 8 Dec). No character's face is covered or
 turned away, and no word sits on busy art.
 
-Every number is checked against the code (18 `FIGHTER_IDS`, 70
-`SPIRE_FLOORS`, seven raid bosses, `RULES.roundsToWin` 3): recheck them
-when the game changes (CLAUDE.md, "What goes out uses the latest
-information"). The store build has no Beta mark, and the script hides
+Every number is checked against the code (18 `FIGHTER_IDS` in 9
+elements, 70 `SPIRE_FLOORS`, seven raid bosses, `RULES.roundsToWin` 3, a
+party of 4, 504 champion skins; checked 16 Dec): the champions, elements,
+Spire floors, raid bosses and pet names are read from the code by
+`compose.ts`; recheck the rest when the game changes (CLAUDE.md, "What
+goes out uses the latest information"). The store build has no Beta mark, and the script hides
 `.beta-tag` in case a screen shows one.
 
 ## How they are made
@@ -84,8 +115,8 @@ points at its scale, touch, and the safe-area insets. Each capture is then
 laid out by `scripts/app-store/compose.ts` with Poster's faces (Anton
 headlines, kickers, tags and stickers; Archivo in the speech bubbles; the
 wordmark keeps its own Barlow tagline), the game's colour
-tokens and its own art (`creatureSvg`, skins, `petSvgById`, the raid splash
-paintings). The App Store rounds the corners, so nothing that matters sits
+tokens (`scripts/app-store/tokens.ts`) and its own art (the champions and
+pets through `figures.ts`, skins, the raid splash paintings). The App Store rounds the corners, so nothing that matters sits
 in them. The wordmark is `scripts/app-store/wordmark.svg` (owner, 8 Dec):
 swap that file to change it.
 

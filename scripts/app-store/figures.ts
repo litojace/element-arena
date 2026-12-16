@@ -25,9 +25,12 @@ export const floorTop = (c: Pick<Ctx, "ipad">) => (c.ipad ? 0.68 : 0.78);
 
 /**
  * The strip's one light: high, in front and to the left of the camera, so
- * every shadow falls back across the floor and a little to the right.
+ * every shadow falls back across the floor and a little to the right
+ * (shadows.ts leans a shadow left for a positive lean).
  */
-export const LIGHT: Cast = { lean: 0.42, length: 0.22, dark: 0.42 };
+export const LIGHT: Cast = { lean: -0.42, length: 0.22, dark: 0.42 };
+/** A spotlight right overhead (the Shop's line-up): a short shadow straight back. */
+export const SPOTLIT: Cast = { lean: 0, length: 0.12, dark: 0.5 };
 
 /**
  * Arm turns that keep the paw in sight: past about 100 degrees a raised

@@ -3,8 +3,8 @@
  * composition per shot over a panorama that runs on from one shot into the
  * next, so the row reads as one long strip when swiped. Every shot keeps a
  * real screen of the game (App Review Guideline 2.3.3); what is around it is
- * decoration drawn from the game's own art: champions (creatureSvg), their
- * skins, pets (petSvgById) and the raid splash paintings.
+ * decoration drawn from the game's own art: champions and pets acting on
+ * the strip's floor (figures.ts), skins and the raid splash paintings.
  *
  * Positions are fractions of the canvas (x of its width, y of its height);
  * sizes are in u, a hundredth of its height, so one layout serves every
@@ -12,21 +12,33 @@
  */
 import { readFileSync } from "node:fs";
 import { CHARACTERS, FIGHTER_IDS } from "../../packages/shared/src/index";
+import { RAID_BOSS_ORDER } from "../../packages/shared/src/raid-roster";
+import { SPIRE_FLOORS } from "../../packages/shared/src/spire";
+import { PETS, PET_SPECIES_IDS } from "../../packages/shared/src/pets";
 import type { CharacterId } from "../../packages/shared/src/index";
 import {
   creatureSvg,
   type Mood,
   type SkinLook,
 } from "../../apps/client/src/creature-design";
-import { petSvgById } from "../../apps/client/src/pets/pet-art";
 import { token } from "./tokens";
-import { ACTS, actor, floorTop, type Actor } from "./figures";
+import {
+  ACTS,
+  SPOTLIT,
+  actor,
+  floorTop,
+  petActor,
+  type Actor,
+} from "./figures";
 
 export { token };
 
 const INK = token("ink");
 const PAPER = token("paper");
 const GOLD = token("gold");
+
+/** The Spire's top floor (shot 6), from its floors. */
+const SPIRE_TOP = Math.max(...Object.keys(SPIRE_FLOORS).map(Number));
 
 const b64 = (path: string) => readFileSync(path).toString("base64");
 // Each font in both halves, Latin and Vietnamese, with Poster's unicode
@@ -106,6 +118,11 @@ type ChampOpts = {
   z?: number;
 };
 let scope = 0;
+/**
+ * A champion as a sticker with an ink edge and a drop shadow: the v1 key
+ * art's look (store-art/creative-assets.ts). The screenshots draw theirs
+ * through figures.ts instead, posed and shadowed on the floor.
+ */
 export function champ(c: Ctx, id: CharacterId, o: ChampOpts) {
   const svg = creatureSvg(
     id,
@@ -142,23 +159,6 @@ export function champ(c: Ctx, id: CharacterId, o: ChampOpts) {
     `<img src="data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}" style="position:absolute;left:${px(x - h * 0.5)};top:${px(y - lift - h * 0.97)};height:${px(h)};width:${px(h * 0.99)};transform:rotate(${o.rot ?? 0}deg)${o.flip ? " scaleX(-1)" : ""};filter:${edge(c.u)} drop-shadow(${px(c.u)} ${px(1.2 * c.u)} 0 ${INK}88);z-index:${o.z ?? 5}">`,
   );
   return parts.join("");
-}
-
-export function pet(
-  c: Ctx,
-  skin: string,
-  o: {
-    x: number;
-    y: number;
-    h: number;
-    rot?: number;
-    flip?: boolean;
-    z?: number;
-  },
-) {
-  const svg = petSvgById(skin, { scope: `p${++scope}`, fx: true });
-  const h = o.h * c.u;
-  return `<img src="data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}" style="position:absolute;left:${px(o.x * c.width - h / 2)};top:${px(o.y * c.height - h)};width:${px(h)};height:${px(h)};transform:rotate(${o.rot ?? 0}deg)${o.flip ? " scaleX(-1)" : ""};filter:${edge(c.u, 0.4)} drop-shadow(${px(0.8 * c.u)} ${px(c.u)} 0 ${INK}88);z-index:${o.z ?? 6}">`;
 }
 
 /** The real screen: x, y its top-left corner, w its width (fractions). */
@@ -502,6 +502,34 @@ function ffaBackdrop(
   );
 }
 
+/** The raid squad (shot 1), on the danger zone: x on the iPhone canvas. */
+const RAID_SQUAD: (Pick<
+  Actor,
+  "x" | "y" | "mood" | "pose" | "rot" | "air" | "flip"
+> & {
+  id: CharacterId;
+})[] = [
+  {
+    id: "wombolder",
+    x: 0.64,
+    y: 0.93,
+    mood: "focus",
+    pose: ACTS.guard,
+    rot: -4,
+  },
+  { id: "tidefin", x: 0.71, y: 0.97, mood: "focus", pose: ACTS.point, rot: 6 },
+  {
+    id: "lumoth",
+    x: 0.82,
+    y: 0.97,
+    mood: "happy",
+    pose: ACTS.leap,
+    rot: -8,
+    air: 5,
+  },
+  { id: "mystowl", x: 0.89, y: 0.93, mood: "happy", pose: ACTS.cheer, rot: 5 },
+];
+
 /**
  * What each champion does in the group photo (shot 3), dealt round the
  * roster in order, so a new champion joins the photo with no change here.
@@ -532,6 +560,7 @@ export const SHOTS: Shot[] = [
       const sy = c.ipad ? 0.47 : 0.52;
       return [
         `<img src="${splash("emberwing")}" style="position:absolute;right:0;top:0;height:100%;width:${px((c.ipad ? 0.75 : 0.62) * c.width)};object-fit:cover;object-position:52% 30%;-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 22%);z-index:1">`,
+        floor(c, { z: 1 }),
         // The danger zone on the arena floor, under the boss.
         `<div style="position:absolute;left:${px((c.ipad ? 0.63 : 0.6) * c.width)};top:${px(0.7 * c.height)};width:${px((c.ipad ? 0.35 : 0.34) * c.width)};height:${px(0.24 * c.height)};border-radius:50%;background:repeating-linear-gradient(135deg, ${token("hot")}bb 0 ${px(1.4 * c.u)}, ${token("hot")}55 ${px(1.4 * c.u)} ${px(2.8 * c.u)});border:${px(0.7 * c.u)} solid ${token("hot")};box-shadow:0 0 ${px(4 * c.u)} ${token("hot")};z-index:2"></div>`,
         sticker(c, "Danger zone", {
@@ -541,22 +570,15 @@ export const SHOTS: Shot[] = [
           size: 3.6,
           kind: "gold",
         }),
-        ...(
-          [
-            ["wombolder", 0.64, 0.93],
-            ["tidefin", 0.71, 0.97],
-            ["lumoth", 0.82, 0.97],
-            ["mystowl", 0.89, 0.93],
-          ] as const
-        ).map(([id, x, y], i) =>
-          champ(c, id, {
-            x: c.ipad ? 0.67 + (x - 0.64) : x,
-            y,
-            h: 15,
-            facing: "down",
-            mood: i % 2 ? "focus" : "happy",
-            rot: i % 2 ? 4 : -4,
-            jump: i === 1 ? 3 : 0,
+        // The squad on the danger zone, each ready its own way: Wombolder
+        // braced, Tidefin pointing the boss out, Lumoth up in the air,
+        // Mystowl cheering them on.
+        ...RAID_SQUAD.map((m) =>
+          actor(c, m.id, {
+            ...m,
+            x: c.ipad ? 0.67 + (m.x - 0.64) : m.x,
+            h: c.ipad ? 13 : 17,
+            z: 4,
           }),
         ),
         screen(c, { x: 0.035, y: sy, w, tilt: -2.5 }),
@@ -568,7 +590,7 @@ export const SHOTS: Shot[] = [
           y: c.ipad ? 0.19 : 0.06,
           size: c.ipad ? 8 : 9.5,
         }),
-        sticker(c, "7 giant bosses", {
+        sticker(c, `${RAID_BOSS_ORDER.length} giant bosses`, {
           x: c.ipad ? 0.83 : 0.52,
           y: c.ipad ? 0.53 : 0.42,
           rot: 7,
@@ -707,46 +729,56 @@ export const SHOTS: Shot[] = [
       const w = c.ipad ? 0.54 : 0.5;
       const x = (1 - w) / 2;
       const y = c.ipad ? 0.3 : 0.27;
+      // Each duo's spot on the floor, inside the canvas: a cut disc would
+      // run into the next shot, which has none.
+      const discW = c.ipad ? 30 : 44;
       const disc = (cx: number, col: string) =>
-        `<div style="position:absolute;left:${px(cx * c.width - 26 * c.u)};top:${px(0.83 * c.height)};width:${px(52 * c.u)};height:${px(16 * c.u)};border-radius:50%;background:${col}aa;border:${px(0.7 * c.u)} solid ${INK};z-index:4"></div>`;
+        `<div style="position:absolute;left:${px(cx * c.width - (discW / 2) * c.u)};top:${px(0.84 * c.height)};width:${px(discW * c.u)};height:${px(discW * 0.3 * c.u)};border-radius:50%;background:${col}aa;border:${px(0.7 * c.u)} solid ${INK};z-index:4"></div>`;
       const blue = token("el-water");
       const red = token("tx-hot");
       return [
         screen(c, { x, y, w, tilt: -1.5 }),
-        disc(c.ipad ? 0.12 : 0.11, blue),
-        champ(c, "halcyra", {
-          x: c.ipad ? 0.065 : 0.065,
+        disc(c.ipad ? 0.125 : 0.12, blue),
+        // The blue duo high-fives, Voltkit jumping up to meet Halcyra's
+        // wing; across the screen the red duo squares up and calls them out.
+        actor(c, "halcyra", {
+          x: c.ipad ? 0.07 : 0.06,
           y: 0.9,
           h: c.ipad ? 22 : 36,
-          facing: "left",
-          mood: "focus",
+          mood: "happy",
+          pose: ACTS.wave,
+          rot: 6,
           z: 5,
         }),
-        champ(c, "voltkit", {
-          x: c.ipad ? 0.17 : 0.15,
-          y: 0.92,
+        actor(c, "voltkit", {
+          x: c.ipad ? 0.205 : 0.185,
+          y: 0.93,
           h: c.ipad ? 24 : 40,
-          facing: "left",
           flip: true,
-          mood: "focus",
+          mood: "happy",
+          pose: { ...ACTS.wave, legL: -18, legR: 14 },
+          rot: -10,
+          air: c.ipad ? 5 : 7,
           z: 6,
         }),
-        disc(c.ipad ? 0.88 : 0.89, red),
-        champ(c, "pangrove", {
-          x: c.ipad ? 0.83 : 0.85,
-          y: 0.92,
+        disc(c.ipad ? 0.875 : 0.88, red),
+        actor(c, "pangrove", {
+          x: c.ipad ? 0.82 : 0.83,
+          y: 0.93,
           h: c.ipad ? 24 : 40,
-          facing: "left",
           mood: "focus",
+          pose: ACTS.guard,
+          rot: -3,
           z: 6,
         }),
-        champ(c, "mystowl", {
-          x: c.ipad ? 0.935 : 0.935,
+        actor(c, "mystowl", {
+          x: c.ipad ? 0.925 : 0.925,
           y: 0.9,
           h: c.ipad ? 22 : 36,
-          facing: "left",
           flip: true,
           mood: "focus",
+          pose: ACTS.point,
+          rot: -6,
           z: 5,
         }),
         sticker(c, "Blue team", {
@@ -789,41 +821,44 @@ export const SHOTS: Shot[] = [
         // The owner's pick (8 Dec): B, the closing ring round the frame.
         ffaBackdrop(c, process.env.FFA_FX ?? "B", frameCy, frameW, frameH),
         screen(c, { x, y, w, tilt: 1.5 }),
-        champ(c, "coilemur", {
+        // Four ways in: two jump in from the top corners, two charge
+        // along the floor, everyone at the ring in the middle.
+        actor(c, "coilemur", {
           x: c.ipad ? 0.12 : 0.13,
-          y: 0.5,
+          y: 0.56,
           h: c.ipad ? 22 : 30,
-          facing: "left",
-          flip: true,
           mood: "focus",
+          pose: ACTS.leap,
           rot: 18,
-          jump: 4,
+          air: 4,
         }),
-        champ(c, "sunbara", {
+        actor(c, "sunbara", {
           x: c.ipad ? 0.88 : 0.87,
-          y: 0.5,
+          y: 0.56,
           h: c.ipad ? 22 : 30,
-          facing: "left",
-          mood: "focus",
+          flip: true,
+          mood: "happy",
+          pose: ACTS.leap,
           rot: -18,
-          jump: 4,
+          air: 4,
         }),
-        champ(c, "pyranda", {
+        actor(c, "pyranda", {
           x: c.ipad ? 0.14 : 0.16,
-          y: 1.0,
+          y: 0.985,
           h: c.ipad ? 30 : 42,
-          facing: "left",
+          dir: "left",
           flip: true,
           mood: "focus",
-          rot: 10,
+          pose: ACTS.punch,
+          rot: 8,
         }),
-        champ(c, "shadopus", {
+        actor(c, "shadopus", {
           x: c.ipad ? 0.86 : 0.84,
-          y: 1.0,
+          y: 0.985,
           h: c.ipad ? 30 : 42,
-          facing: "left",
           mood: "focus",
-          rot: -10,
+          pose: ACTS.guard,
+          rot: -6,
         }),
         headline(c, {
           text: "Everyone vs. everyone",
@@ -852,7 +887,14 @@ export const SHOTS: Shot[] = [
       const topW = bottomW * 0.42;
       const tTop = 0.26 * c.height;
       const tH = c.height - tTop;
-      const floors = [1, 10, 20, 30, 40, 50, 60, 70];
+      // Floor 1, then every tenth up to the top floor.
+      const floors = [
+        1,
+        ...Array.from(
+          { length: Math.floor(SPIRE_TOP / 10) },
+          (_, k) => (k + 1) * 10,
+        ),
+      ];
       const band = (i: number) => {
         // Floors bunch up toward the top (perspective).
         const f = (k: number) => 1 - Math.pow(1 - k / floors.length, 1.35);
@@ -876,22 +918,33 @@ export const SHOTS: Shot[] = [
           points: 12,
           z: 4,
         }),
-        `<div style="position:absolute;left:${px(tx * c.width)};top:${px(tTop - 0.12 * c.height)};transform:translate(-50%,-52%);font:400 ${px(7.5 * c.u)}/1 Anton, sans-serif;color:${INK};z-index:5">70</div>`,
-        champ(c, "astrabun", {
+        `<div style="position:absolute;left:${px(tx * c.width)};top:${px(tTop - 0.12 * c.height)};transform:translate(-50%,-52%);font:400 ${px(7.5 * c.u)}/1 Anton, sans-serif;color:${INK};z-index:5">${SPIRE_TOP}</div>`,
+        // Astrabun bounds up the tower, paws up; Mossloth, at its foot,
+        // points out how far there is to go.
+        actor(c, "astrabun", {
           x: tx + (c.ipad ? 0.07 : 0.05),
           y: 0.62,
           h: c.ipad ? 20 : 26,
-          facing: "left",
-          flip: false,
-          mood: "focus",
+          mood: "happy",
+          pose: { ...ACTS.cheer, legL: -20, legR: 16 },
           rot: -14,
-          jump: 3,
+          air: 3,
+          z: 6,
+        }),
+        actor(c, "mossloth", {
+          x: c.ipad ? 0.37 : 0.33,
+          y: 0.985,
+          h: c.ipad ? 20 : 27,
+          flip: true,
+          mood: "dizzy",
+          pose: ACTS.point,
+          rot: -8,
           z: 6,
         }),
         screen(c, { x: sx, y: sy, w, tilt: 2 }),
         // The boss, big: the real Prismell from the fight, popped out.
         headline(c, {
-          text: "Climb 70 floors",
+          text: `Climb ${SPIRE_TOP} floors`,
           kicker: "The Spire · up to 4 players",
           x: c.ipad ? 0.62 : 0.64,
           y: 0.04,
@@ -935,14 +988,16 @@ export const SHOTS: Shot[] = [
         token2(c, "heart", { x: 0.57, y: 0.06, s: 6, rot: 8, fill: pink }),
         token2(c, "star", { x: 0.03, y: 0.47, s: 9, rot: -10, fill: GOLD }),
         token2(c, "star", { x: 0.48, y: 0.3, s: 6, rot: 12, fill: GOLD }),
-        // On the path at the bottom, clear of every HUD button.
-        champ(c, "sunbara", {
+        // On the path at the bottom, clear of every HUD button: Sunbara
+        // hops up waving hello.
+        actor(c, "sunbara", {
           x: 0.56,
           y: 0.99,
           h: c.ipad ? 24 : 34,
           mood: "happy",
+          pose: { ...ACTS.wave, legL: -16, legR: 12 },
           rot: -8,
-          jump: 5,
+          air: 5,
         }),
         headline(c, {
           text: "The Plaza\nis the vibe",
@@ -960,30 +1015,58 @@ export const SHOTS: Shot[] = [
     scene: "shop",
     color: "el-fire",
     compose: (c) => {
-      const skins: [string, string, string][] = [
-        ["pyranda-chestnut-grove", "Rare", "r-rare"],
-        ["pyranda-afterburner", "Epic", "r-epic"],
-        ["pyranda-nova-vanguard", "Legendary", "r-legendary"],
-        ["pyranda-harvest-moon", "Mythical", "r-mythic"],
+      // Each skin strikes its own pose on its spotlight; the Legendary
+      // one jumps for it.
+      const skins: {
+        skin: string;
+        label: string;
+        rarity: string;
+        act: Pick<Actor, "mood" | "pose" | "rot" | "air" | "flip">;
+      }[] = [
+        {
+          skin: "pyranda-chestnut-grove",
+          label: "Rare",
+          rarity: "r-rare",
+          act: { mood: "happy", pose: ACTS.wave, rot: -5 },
+        },
+        {
+          skin: "pyranda-afterburner",
+          label: "Epic",
+          rarity: "r-epic",
+          act: { mood: "focus", pose: ACTS.guard, rot: 4 },
+        },
+        {
+          skin: "pyranda-nova-vanguard",
+          label: "Legendary",
+          rarity: "r-legendary",
+          act: { mood: "happy", pose: ACTS.leap, rot: -8, air: 4 },
+        },
+        {
+          skin: "pyranda-harvest-moon",
+          label: "Mythical",
+          rarity: "r-mythic",
+          act: { mood: "happy", pose: ACTS.cheer, rot: 5, flip: true },
+        },
       ];
       const w = c.ipad ? 0.43 : 0.4;
       const step = c.ipad ? 0.14 : 0.135;
       const x0 = c.ipad ? 0.09 : 0.1;
       return [
         screen(c, { x: 1 - w - 0.035, y: c.ipad ? 0.12 : 0.1, w, tilt: 3 }),
-        ...skins.map(([skin, label, rarity], i) => {
+        ...skins.map(({ skin, label, rarity, act }, i) => {
           const x = x0 + i * step;
           const col = token(rarity);
           return (
             `<div style="position:absolute;left:${px(x * c.width - 9 * c.u)};top:${px(0.86 * c.height)};width:${px(18 * c.u)};height:${px(5 * c.u)};border-radius:50%;background:${col};border:${px(0.5 * c.u)} solid ${INK};z-index:3"></div>` +
             `<div style="position:absolute;left:${px(x * c.width - 9 * c.u)};top:${px(0.3 * c.height)};width:${px(18 * c.u)};height:${px(0.6 * c.height)};background:linear-gradient(180deg, transparent, ${col}66);clip-path:polygon(35% 0, 65% 0, 100% 100%, 0 100%);z-index:2"></div>` +
-            champ(c, "pyranda", {
+            actor(c, "pyranda", {
+              ...act,
               x,
               y: 0.89,
               h: c.ipad ? 28 : 40,
               look: { skin, stage: 3 },
-              rot: i % 2 ? 4 : -4,
-              jump: i === 2 ? 3 : 0,
+              // The spotlight is right overhead: a short shadow straight back.
+              casts: [SPOTLIT],
               z: 5,
             }) +
             `<div style="position:absolute;left:${px(x * c.width)};top:${px(0.93 * c.height)};transform:translateX(-50%);font:400 ${px(3.4 * c.u)}/1 Anton, sans-serif;text-transform:uppercase;letter-spacing:.05em;color:${INK};background:${col};padding:${px(0.5 * c.u)} ${px(1 * c.u)} ${px(0.35 * c.u)};border:${px(0.4 * c.u)} solid ${INK};z-index:6">${label}</div>`
@@ -1016,51 +1099,73 @@ export const SHOTS: Shot[] = [
       const h = w * c.height;
       return [
         // Behind the screen: only their tops show over its edge.
-        pet(c, "pet-sproutling-grove", {
+        petActor(c, "pet-sproutling-grove", {
           x: x + 0.07,
           y: y + 0.025,
           h: c.ipad ? 18 : 22,
           rot: -10,
+          air: "off",
           z: 2,
         }),
-        pet(c, "pet-shellkin-captain", {
+        petActor(c, "pet-shellkin-captain", {
           x: x + w - 0.08,
           y: y + 0.02,
           h: c.ipad ? 18 : 22,
           rot: 8,
+          air: "off",
           z: 2,
         }),
         screen(c, { x, y, w, tilt: -1 }),
-        // From the sides, over the frame.
-        pet(c, "pet-quillpup-cometking", {
+        // Climbing over the frame's corner.
+        petActor(c, "pet-quillpup-cometking", {
           x: x - 0.01,
           y: y + (h / c.height) * 0.85,
           h: c.ipad ? 22 : 28,
           rot: 12,
+          air: "off",
           z: 6,
         }),
-        pet(c, "pet-shellkin-classic", {
-          x: x + w + 0.02,
-          y: y + (h / c.height) * 0.9,
-          h: c.ipad ? 20 : 26,
-          rot: -12,
-          flip: true,
+        // On the floor: Tidefin strolls in with its Shellkin trotting
+        // after it, and a Sproutling, which flies, bobbing overhead.
+        actor(c, "tidefin", {
+          x: c.ipad ? 0.88 : 0.87,
+          y: 0.975,
+          h: c.ipad ? 24 : 34,
+          dir: "left",
+          mood: "happy",
+          pose: { legL: -18, legR: 14, armL: 20, head: -6 },
+          rot: -4,
           z: 6,
+        }),
+        petActor(c, "pet-shellkin-classic", {
+          x: c.ipad ? 0.945 : 0.94,
+          y: 0.985,
+          h: c.ipad ? 14 : 18,
+          z: 6,
+        }),
+        petActor(c, "pet-sproutling-classic", {
+          x: c.ipad ? 0.8 : 0.805,
+          y: 0.62,
+          h: c.ipad ? 11 : 14,
+          rot: -8,
+          air: c.ipad ? 2 : 3,
+          z: 7,
         }),
         headline(c, {
           text: "Pets that tag along",
-          kicker: "Sproutling · Quillpup · Shellkin",
+          kicker: PET_SPECIES_IDS.map((id) => PETS[id].name).join(" · "),
           x: 0.5,
           y: c.ipad ? 0.09 : 0.06,
           align: "center",
           size: c.ipad ? 8 : 10,
         }),
         // Clinging to the headline's end.
-        pet(c, "pet-quillpup-classic", {
+        petActor(c, "pet-quillpup-classic", {
           x: c.ipad ? 0.82 : 0.715,
           y: c.ipad ? 0.215 : 0.215,
           h: c.ipad ? 11 : 13,
           rot: 14,
+          air: "off",
           z: 11,
         }),
         sticker(c, "Follows you everywhere", {
