@@ -99,8 +99,7 @@ every touch control's box.
 | ---------------------------------------------------------------- | ------- | ------- | ------- | ------- |
 | The way out (nearest safe spot) in view                          | 100%    | 100%    | 100%    | 100%    |
 | Long lines and cones: share of their area in view (lowest kinds) | 78–91%  | 87–95%  | 81–92%  | 88–95%  |
-| Court-wide casts: nearest pillar, island or pad in view          | 87–100% | 96–100% | 90–100% | 96–100% |
-| Snoozaku's dream: all four rune pads in view                     | 34%     | 69%     | 63%     | 69%     |
+| Court-wide casts: nearest pillar or island in view               | 87–100% | 96–100% | 90–100% | 96–100% |
 | Tidelotl's High Tide: every island in view                       | 38%     | 68%     | 54%     | 54%     |
 
 The lowest kinds are Prismell's Fan Display (650 px long), Cragmuff's Charge,
