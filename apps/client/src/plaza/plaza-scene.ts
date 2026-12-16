@@ -226,6 +226,7 @@ import {
 import {
   PLAZA_SPRITE_PX,
   plazaGround,
+  plazaGroundY,
   PLAZA_SPRITE_TOP,
   cheerWearer,
   drawWornBehind,
@@ -5301,7 +5302,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     const ground = plazaGround(b.character);
     g.ellipse(
       b.x,
-      b.y + ground.drop,
+      plazaGroundY(b),
       24 * sh * ground.wide,
       24 * BATTLE_GROUND_FLAT * sh * ground.wide,
       0,

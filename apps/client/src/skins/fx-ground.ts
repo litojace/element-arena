@@ -10,9 +10,15 @@ import type { FxContext } from "./skin-fx";
  * units; `rigGroundDrop`). Skin rings, signature floors and Awakening seals
  * lie here, on the champion's shadow and aura, never on the bare feet line:
  * Shadopus's Mythical rings floated over its shadow that way (owner, 6 Dec).
+ * A caller whose `y` moves off the ground (the Plaza's breath and jump)
+ * gives the ground itself as `groundY`, so the rings never ride the body.
  */
-export const fxGroundY = (ctx: { y: number; sc: number; drop?: number }) =>
-  ctx.y + (WORLD_ART.fighterFeet + (ctx.drop ?? 0)) * ctx.sc;
+export const fxGroundY = (ctx: {
+  y: number;
+  sc: number;
+  drop?: number;
+  groundY?: number;
+}) => ctx.groundY ?? ctx.y + (WORLD_ART.fighterFeet + (ctx.drop ?? 0)) * ctx.sc;
 
 /** Points around an ellipse, for orbiting motes. */
 export const orbit = (

@@ -147,6 +147,13 @@ export interface FxContext {
    */
   drop?: number;
   /**
+   * Screen y of the champion's ground point (its shadow's centre), where it
+   * is not `y`'s feet line lowered by `drop`: the Plaza moves the whole
+   * picture, and so `y`, with each breath and jump, while the ground stays
+   * down (owner, 16 Dec). Unset, the ground is worked out from `y`.
+   */
+  groundY?: number;
+  /**
    * Where a Mythical's still rings go as painted pictures (ring-bake.ts):
    * a stage rig's layers, the Plaza's canvas. Unset, they draw live (a
    * fight). Placing one moves `g` and `under` on to the layers over it.
