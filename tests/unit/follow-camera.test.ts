@@ -476,3 +476,37 @@ it("puts a lifted focus below the screen's middle, inside the court (a round's e
   expect(screenY(lifted) / 780).toBeCloseTo(0.77, 2);
   expect(lifted.zoomY).toBe(mid.zoomY);
 });
+
+it("a lifted focus at the court's top may look up past the painted world", () => {
+  const focus = { x: 800, y: 20, vx: 0, vy: 0 };
+  const args = [1688, 780, true] as const;
+  const plain = new FollowCamera().update(
+    ...args,
+    focus,
+    "k",
+    16,
+    true,
+    96,
+    1.2,
+    0,
+    60,
+    192,
+  );
+  const lifted = new FollowCamera().update(
+    ...args,
+    { ...focus, lift: 0.35 },
+    "k",
+    16,
+    true,
+    96,
+    1.2,
+    0,
+    60,
+    192,
+  );
+  const screenY = (v: typeof plain) => (20 - v.y) * v.zoomY + 780 / 2;
+  // Played: no further up than the painted world (the fighter high on screen).
+  expect(screenY(plain) / 780).toBeLessThan(0.5);
+  // After play: where the lift puts it.
+  expect(screenY(lifted) / 780).toBeCloseTo(0.85, 2);
+});

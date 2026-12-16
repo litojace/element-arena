@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { CameraSubject } from "../../apps/client/src/battle/camera-subject";
+import {
+  AFTER_PLAY_LIFT,
+  afterPlayLift,
+  BREAK_GAP,
+  CameraSubject,
+  FEET_ROOM,
+} from "../../apps/client/src/battle/camera-subject";
 
 describe("who the PvP camera frames", () => {
   it("keeps the fighter it followed in play once the round ends (owner, 16 Dec 2026)", () => {
@@ -44,5 +50,21 @@ describe("who the PvP camera frames", () => {
     ).toBeUndefined();
     subject.pick("OTHER:1:me", "playing", "me");
     expect(subject.pick("OTHER:1:me", "lobby", undefined)).toBeUndefined();
+  });
+});
+
+describe("your fighter under the break's words", () => {
+  it("stands so the plate's top is just under the words", () => {
+    // 390 px tall: the words end at 240, the plate's top is 70 px above the feet.
+    const lift = afterPlayLift(240, 70, 390);
+    const feet = (0.5 + lift) * 390;
+    expect(feet - 70).toBeCloseTo(240 + BREAK_GAP, 6);
+  });
+  it("keeps the feet on screen when the words reach low (rites)", () => {
+    expect(afterPlayLift(370, 70, 390)).toBeCloseTo(0.5 - FEET_ROOM, 6);
+  });
+  it("falls back to a fixed lift when nothing was measured", () => {
+    expect(afterPlayLift(undefined, 70, 390)).toBe(AFTER_PLAY_LIFT);
+    expect(afterPlayLift(240, undefined, 390)).toBe(AFTER_PLAY_LIFT);
   });
 });

@@ -141,7 +141,8 @@ import { newestStep } from "../predict-fighter";
 import { prismatailAim } from "../prismatail-controls";
 import type { IllustratedRaidFloor } from "../raid-arena-art";
 import { RaidCamera, raidDreaming, underControls } from "../raid-camera";
-import { AFTER_PLAY_LIFT, CameraSubject } from "./camera-subject";
+import { breakBannerBottom } from "./break-banner";
+import { afterPlayLift, CameraSubject } from "./camera-subject";
 import type { PillarRig } from "../raid-grumble-pillars-rig";
 import type { LayerAt } from "../raid-layers";
 import { raidTargets } from "../raid-targets";
@@ -2541,6 +2542,26 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       });
     }
   }
+  /**
+   * Once play stops: how far below the screen's middle the framed fighter
+   * stands, so their name plate sits under the break's words
+   * (camera-subject.ts, afterPlayLift). The plate is where the last frame
+   * put it (this.plates, CSS px), never measured here.
+   */
+  private breakLift(id: string, y: number, now: number) {
+    const css = this.scale.zoom,
+      last = this.aimView,
+      plate = this.plates.get(id);
+    const feet =
+      last && ((y - last.y) * last.zoomY + this.scale.height / 2) * css;
+    return afterPlayLift(
+      breakBannerBottom(now, state?.phase === "intermission"),
+      plate?.h && feet !== undefined
+        ? feet - (plate.bottom - plate.h)
+        : undefined,
+      this.scale.height * css,
+    );
+  }
   update(_time: number, smoothed: number) {
     // Art found blank goes first, so its fighter is asked for again below.
     this.runArtChecks(performance.now());
@@ -2658,7 +2679,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
               y: framedAt.y,
               vx: 0,
               vy: 0,
-              lift: state?.phase === "playing" ? 0 : AFTER_PLAY_LIFT,
+              lift:
+                state?.phase === "playing"
+                  ? 0
+                  : this.breakLift(framed.id, framedAt.y, feelNow),
             }
           : undefined;
     let view = state?.raid

@@ -12,10 +12,34 @@ const AFTER_PLAY: ReadonlySet<Phase> = new Set([
 
 /**
  * Once play stops, your fighter sits this share of the screen's height below
- * its middle: the round's heading and the rites sit over the middle
- * (match-overlays.ts), and at the middle they hid the fighter.
+ * its middle when the break's words can't be measured (a pause): the
+ * round's heading sits over the middle (match-overlays.ts), and there it
+ * hid the fighter.
  */
 export const AFTER_PLAY_LIFT = 0.35;
+/** Room kept between the break's words and your name plate (CSS px). */
+export const BREAK_GAP = 10;
+/** Share of the screen's height kept below your fighter's feet. */
+export const FEET_ROOM = 0.1;
+
+/**
+ * Once play stops: how far below the screen's middle (a share of its
+ * height) your fighter stands so their name plate sits under the break's
+ * words (owner, 16 Dec 2026: nothing overlapping), their feet still on
+ * screen. All in CSS px: the bottom of the break's words (break-banner.ts),
+ * how far the plate's top is above the fighter's feet, and the screen's
+ * height. Unmeasured: AFTER_PLAY_LIFT.
+ */
+export function afterPlayLift(
+  bannerBottom: number | undefined,
+  plateAbove: number | undefined,
+  height: number,
+) {
+  if (bannerBottom === undefined || !plateAbove || height <= 0)
+    return AFTER_PLAY_LIFT;
+  const feet = (bannerBottom + BREAK_GAP + plateAbove) / height;
+  return Math.min(feet, 1 - FEET_ROOM) - 0.5;
+}
 
 /**
  * Who the PvP camera frames, one rule for every PvP mode (duel, 2v2,

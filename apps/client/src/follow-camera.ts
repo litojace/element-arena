@@ -12,7 +12,8 @@ export interface CameraFocus {
   vx: number;
   vy: number;
   /** Share of the screen's height the fighter sits below its middle
-   * (a round's end: below the round's heading, camera-subject.ts). */
+   * (a round's end: below the round's heading, camera-subject.ts); the view
+   * may then look up past the painted world. */
   lift?: number;
 }
 export interface CameraView {
@@ -95,8 +96,11 @@ export class FollowCamera {
     }
     const tx = xLo <= xHi ? clamp(wantX, xLo, xHi) : 800;
     const maxY = 900 + bottom - halfH + over;
-    const minY =
-      halfH - top - Math.min(coveredLimit, Math.max(0, coveredTop) / zoomY);
+    // Once play stops (a lifted focus), the view may look up past the
+    // painted world to keep your fighter under the break's words.
+    const minY = focus?.lift
+      ? -Infinity
+      : halfH - top - Math.min(coveredLimit, Math.max(0, coveredTop) / zoomY);
     const lift = focus?.lift ? (focus.lift * Math.max(1, height)) / zoomY : 0;
     const ty = clamp(
       focus ? focus.y + aheadY - lift : 450 - top / 2,

@@ -151,6 +151,8 @@ function clampCentre(
   return { x, y: visY - lift };
 }
 
+/** How gently the view glides into and out of a dream's whole court (ms, the ease's time constant). */
+export const DREAM_GLIDE_MS = 600;
 /** The warnings that are a dream: their answer is on the rune pads. */
 const DREAMS: ReadonlySet<string> = new Set([
   "dream-sequence",
@@ -302,11 +304,13 @@ export class RaidCamera {
     } else {
       // Eased: a camera locked to the raider jerks with every step of a
       // network snapshot, and a dream's view comes and goes gently.
-      const move = 1 - Math.exp(-ms / 180),
-        zoomBlend = 1 - Math.exp(-ms / 300);
-      this.x += (target.x - this.x) * move;
-      this.y += (target.y - this.y) * move;
-      this.zoom += (target.zoomX - this.zoom) * zoomBlend;
+      // While the zoom changes (into or out of a dream) the view glides,
+      // about 2 s to settle, and pans with it; otherwise it follows briskly.
+      const gliding = Math.abs(target.zoomX - this.zoom) > 1e-3;
+      const blend = 1 - Math.exp(-ms / (gliding ? DREAM_GLIDE_MS : 180));
+      this.x += (target.x - this.x) * blend;
+      this.y += (target.y - this.y) * blend;
+      this.zoom += (target.zoomX - this.zoom) * blend;
       // Settle exactly once there (a blend alone only ever gets closer).
       if (Math.abs(target.x - this.x) < 0.05) this.x = target.x;
       if (Math.abs(target.y - this.y) < 0.05) this.y = target.y;
