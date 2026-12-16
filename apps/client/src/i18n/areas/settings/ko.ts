@@ -67,7 +67,7 @@ const lines: Lines<typeof settings> = {
   "settings.howto.note": "캐릭터, 스킬, 모드, 광장까지 한 번에.",
   "settings.controls": "조작",
   "settings.controlsKeys": "조작과 키",
-  "settings.controls.touchNote": "버튼 위치도 크기도 내 맘대로.",
+  "settings.controls.touchNote": "레이드 시야, 키보드, 마우스, 컨트롤러.",
   "settings.controls.keysNote": "키보드, 마우스, 컨트롤러, 터치.",
   "settings.guide": "시작 가이드",
   "settings.guide.note": "첫걸음마다 보상이 팡팡!",
