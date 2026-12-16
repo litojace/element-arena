@@ -22,7 +22,7 @@ describe("mission completion instructions", () => {
     expect(missionHelp("play-2")).toContain("Wins and losses count");
     expect(missionHelp("play-2")).toContain("at least 20 seconds");
     expect(missionHelp("pvp-wins-2")).toContain("room with no bots");
-    expect(missionHelp("hard-bot")).toContain("Choose Hard");
+    expect(missionHelp("hard-bot")).toContain("pick Hard on the Vs AI tile");
     expect(missionHelp("hard-bot")).toContain(
       "Easy and Normal bots don't count",
     );

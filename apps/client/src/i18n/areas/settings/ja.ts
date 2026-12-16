@@ -68,7 +68,8 @@ const lines: Lines<typeof settings> = {
   "settings.howto.note": "キャラ、スキル、モード、プラザをまるっと解説。",
   "settings.controls": "操作",
   "settings.controlsKeys": "操作とキー",
-  "settings.controls.touchNote": "ボタンの位置もサイズも自由自在。",
+  "settings.controls.touchNote":
+    "レイドの視点、キーボード、マウス、コントローラー。",
   "settings.controls.keysNote": "キーボード、マウス、コントローラー、タッチ。",
   "settings.guide": "はじめてガイド",
   "settings.guide.note": "最初の一歩、どれもごほうび付き！",

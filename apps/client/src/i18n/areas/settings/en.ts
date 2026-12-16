@@ -68,7 +68,7 @@ export const settings = {
   "settings.howto.note": "Fighters, skills, modes and the Plaza.",
   "settings.controls": "Controls",
   "settings.controlsKeys": "Controls & keys",
-  "settings.controls.touchNote": "Move and resize your buttons.",
+  "settings.controls.touchNote": "Raid view, plus keys, mouse and controller.",
   "settings.controls.keysNote": "Keys, mouse, controller and touch.",
   "settings.guide": "Getting started",
   "settings.guide.note": "Your first steps, each with a reward.",
