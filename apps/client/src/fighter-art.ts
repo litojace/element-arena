@@ -83,9 +83,14 @@ export function fighterArt(
    * (the Plaza turns fighters with how they walk, plaza-view.ts). */
   dir: Facing = "down",
 ) {
+  // The whole fighter (its usual frame) paints all it draws, even past its
+  // box: a crest or a crown above the frame isn't cut (owner, 15 Dec: no
+  // frame limits). The box still sets its size and place on the page. A
+  // crop asked for (an avatar's head and shoulders) stays cut.
+  const whole = viewBox === undefined ? 'overflow="visible" ' : "";
   return creatureSvg(id, dir, undefined, viewBox, "normal", look, flat).replace(
     "<svg ",
-    `<svg role="img" data-fighter="${id}" aria-label="${CHARACTERS[id].name}" `,
+    `<svg role="img" data-fighter="${id}" aria-label="${CHARACTERS[id].name}" ${whole}`,
   );
 }
 /** Centred head-and-shoulders portrait for avatars. */

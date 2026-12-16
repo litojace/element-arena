@@ -261,6 +261,31 @@ export function titleTier(name: string | null | undefined): TitleTier {
   return (name && (BY_NAME.get(name) ?? stored.get(name))) || "common";
 }
 
+/**
+ * A title with a look of its own on top of its tier: "supporter" for the
+ * titles bought to support the game (the Founder pack's): the title's own
+ * colour where its tier would paint gold, and a heart at each end for the
+ * stars (title-tag.ts, plaza-title-art.ts). Read from the table's source.
+ */
+export type TitleLook = "supporter";
+const LOOK_BY_NAME = new Map<string, TitleLook>(
+  TITLE_TIER_ROWS.filter((r) => r.source === "supporter").map((r) => [
+    r.name,
+    "supporter",
+  ]),
+);
+export const titleLook = (
+  name: string | null | undefined,
+): TitleLook | undefined => (name ? LOOK_BY_NAME.get(name) : undefined);
+/**
+ * A look's colour where no colour comes with the title (a preview before
+ * it is owned, a reward card): the Founder colour (--founder), never the
+ * UI gold every other title falls back to.
+ */
+export const TITLE_LOOK_COLORS: Record<TitleLook, string> = {
+  supporter: "#8c9bff",
+};
+
 /** 0 (Common) to 4 (Mythical). */
 export const titleTierRank = (name: string | null | undefined) =>
   tierRank(titleTier(name));

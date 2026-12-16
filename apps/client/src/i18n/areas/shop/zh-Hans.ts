@@ -959,6 +959,12 @@ const lines: Lines<typeof shop> = {
   "shop.reward.weekend-cup-frame": "周末杯头像框",
   "shop.reward.weekend-cup-frame.text":
     "金色月桂、红丝带，顶上一座奖杯：赢下一次周末杯",
+  "shop.reward.founder-frame": "创始头像框",
+  "shop.reward.founder-frame.text":
+    "午夜靛蓝配铂金，一颗拱心宝石护着一颗心。这个游戏有你的一份功劳",
+  "shop.reward.founder-aura": "创始光环",
+  "shop.reward.founder-aura.text":
+    "八颗小宝石像旋转的王冠一样绕着你转，护着心形的拱心宝石和铂金钻交替闪耀。支持我们的你，主角光环拉满",
 
   "shop.arcade.crown-chase": "王冠争夺",
   "shop.arcade.meteor-mayhem": "流星乱斗",
@@ -1145,8 +1151,6 @@ const lines: Lines<typeof shop> = {
   "shop.founder.blurb": "早早支持游戏，永久炫耀。",
   "shop.founder.inside": "礼包内容",
   "shop.founder.coins": "{coins} 金币",
-  "shop.founder.frame": "创始头像框",
-  "shop.founder.aura": "创始光环",
   "shop.founder.titleLine": "「{title}」称号",
   "shop.founder.buy": "购买 {price}",
   "shop.founder.restore": "恢复购买",

@@ -12,6 +12,7 @@
  */
 import type { CharacterId } from "@arena/shared";
 import { FOUNDER_PACK } from "../../../../packages/shared/src/founder-pack";
+import { cosmeticName } from "../cosmetic-names";
 import { cosmeticPicture } from "../cosmetic-picture";
 import { fighterAvatar } from "../fighter-art";
 import { framePortrait } from "../portraits";
@@ -68,7 +69,7 @@ export function founderCard(champion: CharacterId) {
             )
           : "",
         "star",
-        esc(t("shop.founder.frame")),
+        esc(cosmeticName(FOUNDER_PACK.frameId) ?? ""),
       ),
     ),
     piece(
@@ -76,7 +77,7 @@ export function founderCard(champion: CharacterId) {
       face(
         cosmeticPicture(FOUNDER_PACK.auraId, champion, "founder-aura"),
         "sparkle",
-        esc(t("shop.founder.aura")),
+        esc(cosmeticName(FOUNDER_PACK.auraId) ?? ""),
       ),
     ),
     // The title in its tier's lettering, as it is worn, in the title

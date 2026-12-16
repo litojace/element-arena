@@ -1037,6 +1037,12 @@ const lines: Lines<typeof shop> = {
   "shop.reward.weekend-cup-frame": "Khung Cúp Cuối Tuần",
   "shop.reward.weekend-cup-frame.text":
     "Nguyệt quế vàng, ruy băng đỏ và chiếc cúp trên đỉnh: vô địch một Cúp Cuối Tuần",
+  "shop.reward.founder-frame": "Khung Sáng Lập",
+  "shop.reward.founder-frame.text":
+    "Chàm nửa đêm và bạch kim, viên đá đỉnh vòm ôm trái tim. Bạn đã góp tay xây game này, ai nhìn cũng biết",
+  "shop.reward.founder-aura": "Hào quang Sáng Lập",
+  "shop.reward.founder-aura.text":
+    "Tám viên ngọc nhỏ xoay quanh bạn như một chiếc vương miện, đá đỉnh vòm ôm trái tim xen kim cương bạch kim. Xịn xò vì đã ủng hộ tụi mình",
 
   "shop.arcade.crown-chase": "Săn Vương Miện",
   "shop.arcade.meteor-mayhem": "Mưa Thiên Thạch",
@@ -1246,8 +1252,6 @@ const lines: Lines<typeof shop> = {
   "shop.founder.blurb": "Ủng hộ game từ sớm, khoe mãi mãi.",
   "shop.founder.inside": "Bên trong có",
   "shop.founder.coins": "{coins} xu",
-  "shop.founder.frame": "Khung Sáng Lập",
-  "shop.founder.aura": "Hào quang Sáng Lập",
   "shop.founder.titleLine": "Danh hiệu “{title}”",
   "shop.founder.buy": "Mua {price}",
   "shop.founder.restore": "Khôi phục giao dịch",

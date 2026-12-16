@@ -1067,6 +1067,12 @@ export const shop = {
   "shop.reward.weekend-cup-frame": "Weekend Cup frame",
   "shop.reward.weekend-cup-frame.text":
     "Gold laurels, a red ribbon and the Cup on top: win a Weekend Cup",
+  "shop.reward.founder-frame": "Founder frame",
+  "shop.reward.founder-frame.text":
+    "Midnight indigo and platinum, a keystone gem holding a heart. You helped build this game, and it shows",
+  "shop.reward.founder-aura": "Founder aura",
+  "shop.reward.founder-aura.text":
+    "Eight small gems circle you like a turning crown, keystones holding a heart and platinum brilliants. Main character energy, earned by having our back",
 
   // The weekly arcade's names (arcade.ts).
   "shop.arcade.crown-chase": "Crown Chase",
@@ -1280,8 +1286,6 @@ export const shop = {
   "shop.founder.blurb": "Back the game early and wear it forever.",
   "shop.founder.inside": "What's inside",
   "shop.founder.coins": "{coins} coins",
-  "shop.founder.frame": "Founder frame",
-  "shop.founder.aura": "Founder aura",
   "shop.founder.titleLine": "“{title}” title",
   "shop.founder.buy": "Buy {price}",
   "shop.founder.restore": "Restore purchases",
