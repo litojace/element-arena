@@ -12,9 +12,9 @@ const AFTER_PLAY: ReadonlySet<Phase> = new Set([
 
 /** Room kept between the break's words and your fighter or plate (CSS px). */
 export const BREAK_GAP = 10;
-/** A fighter's art above its feet, and its ring below them (world px). */
+/** A fighter's art above its position, and its ring below it (world px: the feet's offset and the ring's half-height). */
 export const BODY_ABOVE = 72;
-export const FEET_BELOW = 24;
+export const FEET_BELOW = 40;
 
 /** The break's words, and what the camera knows of your fighter (CSS px). */
 export interface BreakLayout {

@@ -11,10 +11,11 @@ import { ISLAND, setInsets } from "./ui-measure";
 
 /*
  * A PvP round's end (owner, 16 Dec 2026): the camera stays on your fighter,
- * in every mode (Arcade included), your fighter clear of the break's words
- * (the round line, "… TAKES THE ROUND", "Next round in…") and their name
- * plate too unless it has faded for the break, near the court's top edge,
- * at its top wall and mid-court, and the view never past the court's
+ * in every mode (Arcade included), near the court's top edge, at its top
+ * wall and mid-court. Your fighter and its ring keep 8 px from the break's
+ * words (the round line, "… TAKES THE ROUND", "Next round in…"); the name
+ * plate is whole, 8 px from the words and the score and off the fighter's
+ * art, or hidden for the break; the view never goes past the court's
  * painted world (battle/camera-subject.ts, battle/break-banner.ts).
  */
 const SIZES = [
@@ -42,55 +43,64 @@ async function beats(page: Page, n: number) {
   }
 }
 
-/** What overlaps the break's words ("" when nothing does). */
+/** Room kept from the break's words and the score (CSS px; LEAD's review, 16 Dec 2026). */
+const CLEAR = 8;
+
+/** What is too close to the break's words or the score ("" when nothing). */
 function overlaps(page: Page) {
-  return page.evaluate(() => {
+  return page.evaluate((CLEAR) => {
     const w = window as any;
     const scene = w.__roundEndGame.scene.getScene("arena"),
       v = scene.cameras.main.worldView,
       game = document.getElementById("game")!.getBoundingClientRect(),
       me = w.__snap.players.find((p: any) => p.id === "me");
-    const words = Array.from(
-      document.querySelectorAll("#arena-overlay.is-break > .round-break > *"),
-    )
-      .map((e) => e.getBoundingClientRect())
-      .filter((r) => r.height > 0);
+    type Box = { left: number; top: number; right: number; bottom: number };
+    const boxes = (selector: string): Box[] =>
+      Array.from(document.querySelectorAll(selector))
+        .map((e) => e.getBoundingClientRect())
+        .filter((r) => r.height > 0 && r.width > 0);
+    const words = boxes("#arena-overlay.is-break > .round-break > *");
     if (!words.length) return "no break words";
+    // The score badge and the phase chip under it.
+    const score = boxes("#hud, #phase-label");
     const toCss = (x: number, y: number) => ({
       x: game.left + ((x - v.x) / v.width) * game.width,
       y: game.top + ((y - v.y) / v.height) * game.height,
     });
-    // The fighter's body, from about its head to under its feet.
-    const a = toCss(me.x - 32, me.y - 64),
-      b = toCss(me.x + 32, me.y + 24);
+    // The fighter: its art from the head down, and its ring under the feet.
+    const a = toCss(me.x - 36, me.y - 60),
+      b = toCss(me.x + 36, me.y + 34);
     const body = { left: a.x, top: a.y, right: b.x, bottom: b.y };
+    const near = (p: Box, q: Box, room: number) =>
+      p.left < q.right + room &&
+      q.left - room < p.right &&
+      p.top < q.bottom + room &&
+      q.top - room < p.bottom;
+    const out: string[] = [];
+    for (const r of words) if (near(body, r, CLEAR)) out.push("fighter");
+    // The plate: whole and clear, or hidden for the break (never faded).
     const plateEl = document.querySelector<HTMLElement>(
       '.battle-nameplate[data-fighter="me"]',
     )!;
     const plate = plateEl.getBoundingClientRect();
-    // A plate faded for the break may sit on the words.
-    const plateShown = Number(getComputedStyle(plateEl).opacity) > 0;
-    const hit = (
-      p: { left: number; top: number; right: number; bottom: number },
-      q: DOMRect,
-    ) =>
-      p.left < q.right &&
-      q.left < p.right &&
-      p.top < q.bottom &&
-      q.top < p.bottom;
-    const out: string[] = [];
-    for (const r of words) {
-      if (plateShown && hit(plate, r)) out.push("name plate");
-      if (hit(body, r)) out.push("fighter");
+    if (!plateEl.hidden && plate.height > 0) {
+      if (Number(getComputedStyle(plateEl).opacity) < 1)
+        out.push("plate half shown");
+      for (const r of words)
+        if (near(plate, r, CLEAR)) out.push("name plate on the words");
+      for (const r of score)
+        if (near(plate, r, CLEAR)) out.push("name plate on the score");
+      // Its health bar never covers the fighter's art.
+      if (plate.bottom > body.top + 0.5) out.push("name plate on the fighter");
     }
     if (body.bottom > game.bottom) out.push("feet off screen");
+    if (body.left < game.left || body.right > game.right)
+      out.push("fighter off the side");
     // Never past the court's painted world (its stands and what lies
     // beyond them: arena-courts.ts STANDS + COURT_BEYOND).
     if (v.y < -(96 + 192) - 0.5) out.push("view past the painted world");
-    if (body.left < game.left || body.right > game.right)
-      out.push("fighter off the side");
     return [...new Set(out)].join(", ");
-  });
+  }, CLEAR);
 }
 
 for (const size of SIZES)

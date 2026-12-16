@@ -141,7 +141,7 @@ import { newestStep } from "../predict-fighter";
 import { prismatailAim } from "../prismatail-controls";
 import type { IllustratedRaidFloor } from "../raid-arena-art";
 import { RaidCamera, raidDreaming, underControls } from "../raid-camera";
-import { breakWords, touchesWords, type WordsBox } from "./break-banner";
+import { breakWords, plateFitsBreak, type WordsBox } from "./break-banner";
 import {
   BODY_ABOVE,
   breakSpots,
@@ -4228,7 +4228,21 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           (s) => s.kind === "stealth" && p.id !== myId,
         ) ||
         shown <= 0;
-      setHudHidden(label, hidden);
+      // In a round's break a plate shows whole where it stands, clear of
+      // the break's words and the score, or not at all (break-banner.ts).
+      const breakSize =
+        !hidden && this.breakWords
+          ? nameplateSize(label, p.title ?? "")
+          : undefined;
+      const hiddenForBreak =
+        !!breakSize &&
+        !plateFitsBreak(this.breakWords, badgeClear?.bottom ?? 0, {
+          left: labelX - breakSize.w / 2,
+          top: labelY - breakSize.h,
+          right: labelX + breakSize.w / 2,
+          bottom: labelY,
+        });
+      setHudHidden(label, hidden || hiddenForBreak);
       label.classList.toggle(
         "team-ally",
         isTeams() && p.id !== myId && teamOf(p) === myTeam,
@@ -4237,14 +4251,19 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         "team-enemy",
         (isTeams() && teamOf(p) !== myTeam) || !!serverPlayer.echo,
       );
-      if (hidden) {
+      // Where the plate's bottom sits above the fighter's position.
+      const above =
+        ((y - view.y) * view.zoomY + this.scale.height / 2) * css - labelY;
+      if (hidden || hiddenForBreak) {
         // Takes no room: the off-screen arrow ignores a plate with no width.
+        // Hidden for a break it keeps its height for the camera's spots
+        // (breakSpots), which would otherwise change as it shows and hides.
         this.plates.set(p.id, {
           x: labelX,
           bottom: labelY,
           w: 0,
-          h: 0,
-          above: 0,
+          h: breakSize?.h ?? 0,
+          above,
         });
         continue;
       }
@@ -4254,22 +4273,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       );
       label.style.transform = `translate3d(${labelX}px, ${plateBottom}px, 0) translate(-50%, -100%)`;
       const plateSize = nameplateSize(label, p.title ?? "");
-      // In a round's break, a plate that would touch the break's words
-      // fades (the words name the winner; break-banner.ts).
-      const underWords = touchesWords(this.breakWords, {
-        left: labelX - plateSize.w / 2,
-        top: plateBottom - plateSize.h,
-        right: labelX + plateSize.w / 2,
-        bottom: plateBottom,
-      });
-      setHudStyle(label, "opacity", underWords ? "0" : p.hp > 0 ? "1" : "0.4");
+      setHudStyle(label, "opacity", p.hp > 0 ? "1" : "0.4");
       this.plates.set(p.id, {
         x: labelX,
         bottom: plateBottom,
         w: plateSize.w,
         h: plateSize.h,
-        above:
-          ((y - view.y) * view.zoomY + this.scale.height / 2) * css - labelY,
+        above,
       });
     }
     if (touch.enabled) return;

@@ -54,16 +54,27 @@ function measure(): WordsBox | undefined {
   return found;
 }
 
-/** Does a box (CSS px, the arena's top-left) touch the break's words? */
-export function touchesWords(
+/** Room a name plate keeps from the break's words and the score in a break (CSS px). */
+export const PLATE_CLEAR = 8;
+
+/**
+ * In a break, does a name plate fit where it would stand (CSS px, the
+ * arena's top-left), PLATE_CLEAR from the break's words and under the
+ * score? If not it hides, name and bar together, for the break (LEAD's
+ * review, 16 Dec 2026: half-faded read as a smudge; the words name the
+ * winner). Outside a break (no words), always.
+ */
+export function plateFitsBreak(
   words: WordsBox | undefined,
+  hudBottom: number,
   b: { left: number; top: number; right: number; bottom: number },
 ) {
-  return (
-    !!words &&
-    b.left < words.right &&
-    words.left < b.right &&
-    b.top < words.bottom &&
-    words.top < b.bottom
-  );
+  if (!words) return true;
+  const c = PLATE_CLEAR;
+  const onWords =
+    b.left < words.right + c &&
+    words.left - c < b.right &&
+    b.top < words.bottom + c &&
+    words.top - c < b.bottom;
+  return !onWords && b.top >= hudBottom + c;
 }
