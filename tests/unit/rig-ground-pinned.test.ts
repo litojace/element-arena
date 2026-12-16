@@ -251,6 +251,19 @@ describe("a fighter's floor effects stay on its shadow while it jumps", () => {
   for (const id of CHAMPIONS)
     it(`${id}: the ultimate-ready ring lies on the shadow`, () => {
       const rig = rigFor(id, null);
+      // The ring eases in over 200 ms once the ultimate fills (blinks fade):
+      // a few frames first, so it is there in full.
+      for (let at = BREATH_UP - 300; at < BREATH_UP; at += 50)
+        rig.render(
+          basePose(null, { ultReady: true }),
+          X,
+          Y,
+          at,
+          1,
+          false,
+          shadowY(id),
+        );
+      ellipses.length = 0;
       sweep(
         rig,
         id,
@@ -264,6 +277,27 @@ describe("a fighter's floor effects stay on its shadow while it jumps", () => {
         },
       );
     });
+
+  it("the ultimate-ready ring eases in from nothing when the ultimate fills", () => {
+    const id: CharacterId = "voltkit";
+    const rig = rigFor(id, null);
+    const shown: number[] = [];
+    for (let f = 0; f < 6; f++) {
+      rig.render(
+        basePose(null, { ultReady: true }),
+        X,
+        Y,
+        BREATH_UP + f * 50,
+        1,
+        false,
+        shadowY(id),
+      );
+      shown.push(ellipses.splice(0).length);
+    }
+    // No ring on the frame it fills; then both of its rings, once it shows.
+    expect(shown[0]).toBe(0);
+    expect(shown.at(-1)).toBeGreaterThanOrEqual(2);
+  });
 
   it("an entrance and a victory finale start from the shadow's ground", () => {
     const id: CharacterId = "pyranda";

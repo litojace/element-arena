@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import type { Ability, Projectile, Zone } from "@arena/shared";
 import { fxFor, type Fx } from "./fx-engine";
+import { cycleColour } from "./animation/colour-cycle";
 import {
   TAU,
   ease,
@@ -191,10 +192,12 @@ function prismShot(g: G, pr: Projectile, now: number) {
   // Light refracting off the gem onto the floor.
   fx.glow(pr.x + Math.cos(now / 200) * 10, pr.y + 4, r * 1.6, PINK, 0.25, true);
   fx.glow(pr.x - Math.cos(now / 200) * 10, pr.y + 4, r * 1.6, CYAN, 0.25, true);
-  if (hash(Math.floor(now / 90) + pr.id) > 0.6) {
+  // A glint that twinkles up and down (it never flicks on and off).
+  const tw = Math.max(0, Math.sin(now / 70 + pr.id * 1.7)) ** 2;
+  if (tw > 0.02) {
     const s = r * 1.6;
     fx.g
-      .lineStyle(2, 0xffffff, 0.9)
+      .lineStyle(2, 0xffffff, 0.9 * tw)
       .lineBetween(x - s, y - s * 0.4, x + s, y + s * 0.4)
       .lineBetween(x - s * 0.3, y + s, x + s * 0.3, y - s);
   }
@@ -529,7 +532,7 @@ function crystalCage(g: G, z: Zone, progress: number, now: number) {
     for (let i = 0; i < n; i++) {
       const a0 = tip(i),
         a1 = tip((i + 1) % n),
-        c = [PINK, CYAN, GOLD][(i + Math.floor(now / 180)) % 3];
+        c = cycleColour([PINK, CYAN, GOLD], i + now / 180);
       fx.g.lineStyle(2, c, 0.45 * lit).lineBetween(a0.x, a0.y, a1.x, a1.y);
     }
   }
@@ -977,7 +980,12 @@ function focusWindup(
           hx = x + Math.cos(aa) * hr,
           hy = sy - 40 + Math.sin(aa) * hr * 0.35;
         fx.g
-          .lineStyle(4, i % 2 ? KING : GLASS, 0.45 + k * 0.5)
+          // It gathers from nothing over the wind-up's first frames.
+          .lineStyle(
+            4,
+            i % 2 ? KING : GLASS,
+            (0.45 + k * 0.5) * Math.min(1, k / 0.08),
+          )
           .lineBetween(hx, hy, hx + Math.cos(aa) * 12, hy - 10);
       }
       // Where the lance will stop: four marks closing on the lane's end.
