@@ -4286,15 +4286,9 @@ export function openPlaza(options: PlazaScreenOptions) {
     );
   }
   /** The screen's words, painted again only when they change. */
-  const ledPic = ledWords(LED.x1 - LED.x0, LED.y1 - LED.y0);
+  const led = ledWords(LED.x1 - LED.x0, LED.y1 - LED.y0);
   /** What the wall shows: "star", "best" (the play of the day) or "idle". */
   let ledShown = "idle";
-  /** The wall's picture now and the one before: a change crossfades over
-   *  LED_SWAP_S rather than cutting (blinks fade, owner 16 Dec). */
-  const LED_SWAP_S = 0.4;
-  let ledNow: Sprite | null = null,
-    ledBefore: Sprite | null = null,
-    ledSwappedAt = -Infinity;
   function drawLED(g: CanvasRenderingContext2D, time: number) {
     const { x0, x1, y0, y1 } = LED,
       w = x1 - x0,
@@ -4335,7 +4329,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           : `idle|${ev.on}`;
     ledShown = words.slice(0, words.indexOf("|"));
     // (Painted again once the fonts have loaded, too.)
-    const pic = ledPic(
+    const pic = led.paint(
       `${words}|${spr ? spr.width : 0}|${document.fonts?.status}`,
       (q) => {
         if (best) {
@@ -4441,16 +4435,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         }
       },
     );
-    if (pic !== ledNow) {
-      ledBefore = ledNow;
-      ledNow = pic;
-      ledSwappedAt = time;
-    }
-    const swap = smoothstep(0, LED_SWAP_S, time - ledSwappedAt);
-    if (ledBefore && swap < 1) {
-      GFX.blit(g, ledBefore, x0, y0, 1, false, 1 - swap);
-      GFX.blit(g, pic, x0, y0, 1, false, swap);
-    } else GFX.blit(g, pic, x0, y0);
+    led.show(g, pic, x0, y0, time);
     // Scanlines, the glass's sheen and its darker edges (baked).
     GFX.blit(g, ledGlass(w, h), x0, y0);
   }
@@ -6335,10 +6320,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     for (const b of lit) {
       if (n <= 0 && b.chase != null) continue;
       g.fillStyle = BULB[b.c];
-      g.globalAlpha =
-        (n > 0 ? (0.4 + 0.6 * n) * (0.75 + 0.25 * b.k) : 0.45) *
-        // Chase bulbs come on with the dusk, fading in, never at once.
-        (b.chase != null ? smoothstep(0, 0.1, n) : 1);
+      g.globalAlpha = n > 0 ? (0.4 + 0.6 * n) * (0.75 + 0.25 * b.k) : 0.45;
+      if (b.chase != null) g.globalAlpha *= smoothstep(0, 0.1, n); // dusk fade
       g.beginPath();
       g.arc(b.x, b.y, b.chase != null ? 2.8 : 3.2, 0, 7);
       g.fill();
