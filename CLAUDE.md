@@ -63,6 +63,17 @@ call it done:
    ([docs/ui-themes.md](docs/ui-themes.md), "Fonts: no fallback").
 10. **Screenshots** at 667×375, 844×390, 852×393 and desktop, looked at
     box by box.
+11. **Zoom in on every small mark before a picture goes out** (owner,
+    15 Dec, after the Founder title's hearts went to them cut flat on top
+    through several rounds of screenshots: "Từ giờ về sau phải kiểm tra kĩ
+    lưỡng những cái này để t đỡ phải bảo m check lại và sửa chửa tốn
+    token"). Crop each icon, heart, star, badge, ring, frame edge,
+    diacritic and the two ends of each label, scale it 3–4× with
+    nearest-neighbour, and check it is whole: no flat or cut top or side,
+    nothing clipped by its box, viewBox, mask, overflow or line-height,
+    nothing touching its border. Name the crops you looked at in the
+    report. A coordinator does the same on every picture it passes on
+    ([docs/ui-themes.md](docs/ui-themes.md), "Whole marks").
 
 Every PR that changes UI has a **Design check** section: how its buttons
 and colours map to rules 2 and 3, which ink boxes it dropped, and which
@@ -267,6 +278,8 @@ them box by box:
   game (leave a room, a match, a screen's way out) is red (`--hot-fill`
   with white icon or words), so it is recognised at a glance. A plain
   "close" (×) on a sheet is not an exit.
+- Every small mark is whole at 3–4× zoom (rule 11 above): icons,
+  hearts, stars, badges, rings, frame edges, marks and label ends.
 - The game world agrees with its art: what looks solid (a wall, a basin, a
   dock's edge) is solid for walking, and props in hand (a rod, a cup) sit in
   the hand, clear of the face.

@@ -109,6 +109,26 @@ function plateProblems(card: Locator) {
   });
 }
 
+/**
+ * The frame's crest (its ::after, above the portrait) inside the card, clear
+ * of its edge: the card keeps the shine in (overflow: hidden), so a crest
+ * past its top is cut flat.
+ */
+function crestProblems(card: Locator) {
+  return card.evaluate((c) => {
+    const frame = c.querySelector(".founder-stage .portrait-frame");
+    if (!frame) return [];
+    const crest = getComputedStyle(frame, "::after");
+    const top = frame.getBoundingClientRect().top + parseFloat(crest.top);
+    const edge = c.getBoundingClientRect().top + 2;
+    return top < edge
+      ? [
+          `crest top ${top.toFixed(1)} above the card's inner edge ${edge.toFixed(1)}`,
+        ]
+      : [];
+  });
+}
+
 for (const lang of ["en", "es", "vi"] as Locale[])
   for (const size of SIZES)
     test(`the Founder card in ${lang} at ${label(size)}`, async ({
@@ -146,6 +166,7 @@ for (const lang of ["en", "es", "vi"] as Locale[])
         const tag = card.locator(".founder-plate .title-tag");
         expect(await titleProblems(tag)).toEqual([]);
         expect(await plateProblems(card)).toEqual([]);
+        expect(await crestProblems(card)).toEqual([]);
         await expect(buy).toContainText("$9.99");
         await expect(buy).toHaveClass(/is-primary/);
         const restore = card.locator("[data-founder-restore]");
