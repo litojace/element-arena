@@ -4154,6 +4154,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             ? "ally"
             : "enemy",
         p.id === myId && this.lowHealth,
+        isTeams() ? teamOf(p) : undefined,
       );
       // Canvas pixels → CSS pixels for the HTML nameplates.
       const css = this.scale.zoom;
