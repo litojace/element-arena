@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { RULES } from "../../packages/shared/src/index";
+import { CHARACTERS, RULES } from "../../packages/shared/src/index";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { PET_SKIN_BY_ID } from "../../packages/shared/src/pets";
 import {
@@ -170,6 +170,7 @@ async function openMatch(page: Page, mode: Mode) {
         p.pet = pets[i % pets.length];
       });
       if (champions.length) a.start();
+      w.__seated = champions;
       // The boss stays in its first chapter (a chapter's own art is
       // another matter: the Storm Twins and Tidelotl repaint theirs).
       w.__bossHp = a.players.find((p: any) => p.raidBoss)?.hp;
@@ -330,6 +331,8 @@ async function fight(page: Page, mode: Mode) {
   );
 }
 
+/** Every fighter in the game, by id (whose art a battle may load). */
+const FIGHTERS = Object.keys(CHARACTERS);
 /** What was made between `fight` taking hold and `ms` later. */
 async function madeDuring(page: Page, ms: number) {
   await page.evaluate((BETWEEN) => {
@@ -340,7 +343,7 @@ async function madeDuring(page: Page, ms: number) {
     w.__live = true;
   }, BETWEEN);
   await page.waitForTimeout(ms);
-  return page.evaluate(() => {
+  return page.evaluate((fighters) => {
     const w = window as any;
     w.__live = false;
     clearInterval(w.__fight);
@@ -359,6 +362,12 @@ async function madeDuring(page: Page, ms: number) {
         (p) => p.echo && p.hp > 0,
       ).length,
       restyled: keys.filter((k) => /-colours:/.test(k)).length,
+      // Whose art the battle loaded, and whom this test seated (none: the
+      // harness's own room).
+      loaded: fighters.filter((id) =>
+        keys.some((k) => k.startsWith(`rig-${id}-`)),
+      ),
+      seated: w.__seated as string[],
       pets: keys.filter((k) => k.startsWith("pet-")).length,
       facings: [
         ...new Set(
@@ -368,7 +377,7 @@ async function madeDuring(page: Page, ms: number) {
         ),
       ].length,
     };
-  });
+  }, FIGHTERS);
 }
 /** A floating label's own canvas (Phaser names it with a UUID). */
 const label = (key: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(key);
@@ -516,6 +525,18 @@ for (const [mode, slow] of [
           layersAtLoad,
           "restyled layers when the loading screen let go",
         ).toBe(r.restyled);
+      // The room the game saw is the one seated here, from its first
+      // snapshot: no other fighter's art was ever loaded. (The harness's
+      // fake server once let the client's "browse" through in a briefing,
+      // as the real one never does: "me" was the Lobby's Voltkit until
+      // loaded() pushed the arena's own snapshot, and Pyranda only then.
+      // "I'm ready" was still open from Voltkit's load, so the fight began
+      // while Pyranda's art was coming in, and CI's slower renderer made
+      // her 48 Skin layers in it: main's raid, 15 Dec.)
+      if (r.seated.length)
+        expect(r.loaded.sort(), "fighters whose art the battle loaded").toEqual(
+          [...new Set(r.seated)].sort(),
+        );
       expect(r.pets, "pet textures in the game").toBeGreaterThan(4);
       expect(
         r.made.textures.filter(label).length,
