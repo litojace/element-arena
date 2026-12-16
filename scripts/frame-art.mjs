@@ -1,5 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { frameFiles } from "./frame-files.mjs";
+import { founderCrest, founderRing } from "./founder-frame-art.mjs";
 // Generates apps/client/src/collection-frames.css: the Candy, Garden,
 // Festival and Winter portrait frames, drawn as SVG files in
 // apps/client/src/frames/ (frame-files.mjs).
@@ -717,12 +718,15 @@ const out = {
   crown: pictures.url("crown", crown()),
   cupRing: pictures.url("cup-ring", cupRing()),
   cupTrophy: pictures.url("cup-trophy", cupTrophy()),
+  founderRing: pictures.url("founder-ring", founderRing()),
+  founderCrest: pictures.url("founder-crest", founderCrest()),
 };
 
 const a = out;
 const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Seaside,
    Steamworks, Borealis; the reward frames for owning every Void Knight,
-   Cyber Mecha or Arcade skin; and the Weekend Cup's, for its winner).
+   Cyber Mecha or Arcade skin; the Weekend Cup's, for its winner; and the
+   Founder pack's).
    Artwork is drawn as scalable SVG so the same frame reads clearly from a
    small identity portrait up to the large fitting-room review. ::before is
    the ring (viewBox -70…70 around a radius-50 portrait, hence inset -20%),
@@ -740,7 +744,8 @@ const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Sea
     [data-cosmetic="borealis-frame"],
     [data-cosmetic="laurel-frame"],
     [data-cosmetic="crown-frame"],
-    [data-cosmetic="weekend-cup-frame"]
+    [data-cosmetic="weekend-cup-frame"],
+    [data-cosmetic="founder-frame"]
   ) {
   box-shadow: none;
 }
@@ -757,7 +762,8 @@ const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Sea
     [data-cosmetic="borealis-frame"],
     [data-cosmetic="laurel-frame"],
     [data-cosmetic="crown-frame"],
-    [data-cosmetic="weekend-cup-frame"]
+    [data-cosmetic="weekend-cup-frame"],
+    [data-cosmetic="founder-frame"]
   )::before {
   content: "";
   position: absolute;
@@ -779,7 +785,8 @@ const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Sea
     [data-cosmetic="borealis-frame"],
     [data-cosmetic="laurel-frame"],
     [data-cosmetic="crown-frame"],
-    [data-cosmetic="weekend-cup-frame"]
+    [data-cosmetic="weekend-cup-frame"],
+    [data-cosmetic="founder-frame"]
   )::after {
   content: "";
   position: absolute;
@@ -999,6 +1006,37 @@ const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Sea
     #ff2e4d,
     #d99a1e,
     #ffd65b
+  );
+}
+
+/* Founder (the Founder pack's, never sold for coins; docs/founder/):
+   midnight indigo and platinum, a keystone gem holding a heart on top.
+   Still: no effect (owner, 15 Dec). Its rarity edge and halo take the
+   Founder colours (--founder, poster tokens.css), never the gold of what to
+   press. */
+.raid-cosmetic-preview[data-cosmetic="founder-frame"]::before {
+  background-image: ${a.founderRing};
+}
+.raid-cosmetic-preview[data-cosmetic="founder-frame"]::after {
+  top: -30%;
+  left: 50%;
+  width: 44%;
+  height: 31%;
+  transform: translateX(-50%);
+  background-image: ${a.founderCrest};
+}
+.raid-cosmetic-preview[data-cosmetic="founder-frame"] {
+  --frame-glow: color-mix(in srgb, var(--founder, #8c9bff) 67%, transparent);
+}
+.raid-cosmetic-preview[data-cosmetic="founder-frame"][data-tier="legendary"]
+  > .tier-fx {
+  background: conic-gradient(
+    from var(--tier-turn),
+    var(--founder, #8c9bff),
+    #eef2fb,
+    var(--founder-deep, #2b3480),
+    #eef2fb,
+    var(--founder, #8c9bff)
   );
 }
 

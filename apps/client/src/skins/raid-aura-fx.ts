@@ -14,9 +14,9 @@ import { auraTurn } from "./aura-turn";
  * (tests/unit/raid-aura.test.ts). Items circle in depth as every aura's do:
  * on `front` on the near half, behind the fighter on the far half.
  */
-type G = Phaser.GameObjects.Graphics;
+export type G = Phaser.GameObjects.Graphics;
 type Pt = { x: number; y: number };
-type Item = (
+export type Item = (
   gg: G,
   px: number,
   py: number,
@@ -31,7 +31,8 @@ const hash = (n: number) => {
   return s - Math.floor(s);
 };
 
-interface Ctx {
+/** One aura's drawing context (the Founder aura's too: founder-aura-fx.ts). */
+export interface Ctx {
   g: G;
   front?: G;
   x: number;
@@ -43,7 +44,7 @@ interface Ctx {
   lift: number;
 }
 /** `n` items round an ellipse `rx` wide, `up` higher than the aura's items. */
-function orbit(
+export function orbit(
   c: Ctx,
   n: number,
   rx: number,
@@ -68,7 +69,7 @@ function orbit(
   }
 }
 /** A point on the aura's ground ellipse. */
-const onGround = (c: Ctx, a: number, r: number): Pt => ({
+export const onGround = (c: Ctx, a: number, r: number): Pt => ({
   x: c.x + Math.cos(a) * r,
   y: c.y + Math.sin(a) * r * c.flat,
 });

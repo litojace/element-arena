@@ -1062,6 +1062,12 @@ const lines: Lines<typeof shop> = {
   "shop.reward.weekend-cup-frame": "Marco de la Copa de Finde",
   "shop.reward.weekend-cup-frame.text":
     "Laureles dorados, un lazo rojo y la Copa arriba: gana una Copa de Finde",
+  "shop.reward.founder-frame": "Marco Fundador",
+  "shop.reward.founder-frame.text":
+    "Índigo de medianoche y platino, una gema angular con un corazón. Ayudaste a construir este juego y se nota",
+  "shop.reward.founder-aura": "Aura Fundadora",
+  "shop.reward.founder-aura.text":
+    "Ocho gemas pequeñas giran a tu alrededor como una corona, gemas angulares con un corazón y brillantes de platino. Puro protagonismo por apoyarnos",
 
   "shop.arcade.crown-chase": "Caza de la Corona",
   "shop.arcade.meteor-mayhem": "Lluvia de Meteoros",
@@ -1285,8 +1291,6 @@ const lines: Lines<typeof shop> = {
     "Apoya el juego desde el principio y presúmelo para siempre.",
   "shop.founder.inside": "Qué trae",
   "shop.founder.coins": "{coins} monedas",
-  "shop.founder.frame": "Marco Fundador",
-  "shop.founder.aura": "Aura Fundadora",
   "shop.founder.titleLine": "Título «{title}»",
   "shop.founder.buy": "Comprar {price}",
   "shop.founder.restore": "Restaurar compras",
