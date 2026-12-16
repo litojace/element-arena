@@ -1,0 +1,29 @@
+{
+  "seconds": 20,
+  "rows": [
+    {
+      "visitors": 40,
+      "throttle": 1,
+      "population": 40,
+      "frames": 816,
+      "frameMsMean": 24.52,
+      "frameMsP50": 16.7,
+      "frameMsP95": 33.4,
+      "fps": 40.8,
+      "scriptMsPerFrame": 6.93,
+      "taskMsPerFrame": 24.49
+    },
+    {
+      "visitors": 40,
+      "throttle": 4,
+      "population": 40,
+      "frames": 138,
+      "frameMsMean": 145.48,
+      "frameMsP50": 149.9,
+      "frameMsP95": 216.7,
+      "fps": 6.9,
+      "scriptMsPerFrame": 48,
+      "taskMsPerFrame": 146.98
+    }
+  ]
+}
