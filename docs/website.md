@@ -412,6 +412,92 @@ are written by `gen-data.ts` between the `raids` and `bosses` markers, so
 the names, stars, reward counts (as the boss cards count them), signature
 tricks and blurbs come from the game.
 
+## Round 11: the game as of 16 Dec (owner, 16 Dec: "cập nhật tất cả website của game luôn chưa")
+
+Through the LEAD: bring every page of the site up to date. Every claim on
+Home, Support, Privacy, Account, Stats and /iphone/ was checked against
+main (d5cfe8f), not against the last round:
+
+- **Generated parts were current.** `gen-data.ts` on main changed nothing
+  (roster, kits, raids, Plaza numbers: 50 players since #1365, Shop words).
+- **Support** had five stale answers and one wrong name:
+  - "Element Arena has no real-money purchases": the wrong name, and no
+    longer true once the Founder pack went on sale (`FOUNDER_PACK_ENABLED`
+    on, 16 Dec). That answer is rewritten in its own pull request (#1373,
+    with the Privacy policy's purchase records, for the owner to approve),
+    so this round leaves it alone.
+  - A bot match is PLAY → Solo → Vs AI (Easy, Normal or Hard). "Battle an
+    AI bot" is hidden in the drawer and never shown.
+  - The phone's buttons are 3 skills, the ultimate, Dash, Jump and the
+    crosshair. They fit the screen on their own: resizing went on 22 Nov.
+  - Report a problem is under the gear's Help. No "Menu" has it.
+  - In a battle the button is **Mute others**. "Mute rivals" is gone.
+  - Two additions: Continue with Apple for Apple accounts, and Delete
+    account at the bottom of the player card's Overview.
+  - A new answer on the six languages and where to switch.
+- **The New strip** is today's news, written by `gen-data.ts` (`newItems`):
+  Goldmend Mythicals (every champion's second Mythical, #1273, #1277),
+  Mythical pets (their own entrance, aura and signature move, #1284 to
+  #1297), Plaza for 50 and Roulette. Squad up, Heritage sets and the
+  Weekend Cup left it, so it stays two rows on a phone held upright; the
+  Cup's tab keeps its New. The Shop's Skins and Pets tabs carry New;
+  Heritage sets and Dens no longer do. `website.spec.ts` now opens
+  whatever the strip lists, not a fixed list of tabs.
+- **Pick names fit their picks.** From 640 to 899 px wide the Pets tab's
+  three picks stood in the side column beside the picture, 49 px each, and
+  "Sproutling" ran into "Quillpup" (on the live site too); they now stand
+  under the picture. "Mexicana" ran past its heritage pick's edges on a
+  phone held upright; it now has a smaller name and less padding under
+  480 px. `website.spec.ts` ("every pick's name fits its pick") checks
+  every pick at 390 × 844, 667 × 375, 760 × 400, 844 × 390, 852 × 393 and
+  1440 × 900.
+- **The Shop spotlight** opens on Thunderglaze (Voltkit's Goldmend), so
+  the strip's link lands on it. It replaced the second Void Knight piece
+  (Abyssal Reaver, still in Tidefin's panel).
+- **The Spire** takes a crew of up to 4 (`PARTY_SIZE`), not "your bestie".
+- **Every picture of the game was taken again on main.** The art had
+  changed since the last takes (7 Dec; the Goldmend loops 14 Dec): the eyes
+  (#1312, #1316, #1317, #1328), hats on the head's outline (#1320), the
+  Goldmend halo (#1339, #1353), the Mythical pets (#1284 to #1297) and the
+  painted dens (#1074, #1081).
+  - All skin loops (`skins.spec.ts`, 2.0 h on four workers;
+    `make-skin-clips.py`): 24.1 MB, the largest 428 KB.
+  - The modes, raid fights, Plaza places, pets and dens (`scenes.spec.ts`,
+    `plaza.spec.ts`, `extras.spec.ts`; `make-scenes.py`), with the frames
+    picked before, except:
+    - Cragmuff and Inkpurr are cut wider, so no player's name is cut at
+      the edge;
+    - the Storm Twins take frame 64, raised over the static field;
+    - the pets' crops moved up for their taller Mythical parts.
+  - The Mobile phone's duel, raid, Plaza and 2v2.
+- **A recording gap, closed.** Goldmend replaced Hồn Việt as each
+  champion's featured skin on 14 Dec, so the recorder stopped recording
+  the Hồn Việt skins. The Heritage tab still played Halcyra's, which kept
+  its 7 Dec look.
+  - The loops' list moved to `scripts/site-clips/skin-clips.ts`, a module
+    without Playwright. It now names every heritage figure, each loop
+    recorded once.
+  - `site.test.ts` fails on a loop the page plays that the recorder
+    doesn't list, and on a loop or poster the page doesn't play. The 17
+    unused Hồn Việt loops (about 4 MB) went.
+- **Zoom-checked** (CLAUDE.md rule 11): every poster on a sheet, then 3–4×
+  crops (nearest-neighbour) of:
+  - the posters' edges;
+  - Goldmend's crests and ear tips, Mystowl's stars, Sunbara's eclipse,
+    Astrabun's ears and the Hồn Việt headdress;
+  - the pets' tops and feet;
+  - every name and bar at the raid pictures' edges.
+
+  What still meets a poster's edge is a skin's own effect, from the sky
+  or across it: Goldmend's lightning (Voltkit, Coilemur), the hanabi, the
+  papel-picado garland, Borealis. The Volt Boba picture's corner cuts the
+  Runway screen's scrolling words behind it, as before.
+- **Unchanged and still true:**
+  - the link preview (`og.jpg`);
+  - the iPhone beta on TestFlight with 100 places (`IPHONE_BETA`; whether
+    it is full was not checked);
+  - "Free to play" and "No ads".
+
 ## Round 10: the game as of 7 Dec (owner, 7 Dec: "cập nhật instagram với website nha")
 
 The owner, about 1:50 AM PT through the LEAD: the game's UI is in good

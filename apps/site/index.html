@@ -492,11 +492,10 @@
           <p class="new-tag" id="new-title">New</p>
           <ul class="new-list" aria-labelledby="new-title">
             <!-- new:start -->
-            <li><a href="#play">Squad up</a></li>
+            <li><a href="#skins">Goldmend Mythicals</a></li>
+            <li><a href="#pets">Mythical pets</a></li>
+            <li><a href="#plaza">Plaza for 50</a></li>
             <li><a href="#ffa">Roulette</a></li>
-            <li><a href="#pets">Pets</a></li>
-            <li><a href="#heritage">Heritage sets</a></li>
-            <li><a href="#cup">Weekend Cup</a></li>
             <!-- new:end -->
           </ul>
         </div>
@@ -1899,7 +1898,7 @@
                 <h3>The Spire</h3>
                 <p>
                   7 zones, 10 floors each, with an elite halfway up and a boss
-                  at the top. Climb solo or bring your bestie.
+                  at the top. Climb solo or bring your crew, up to 4.
                 </p>
               </div>
             </div>
@@ -2398,7 +2397,7 @@
               tabindex="0"
               data-tabs="shop"
             >
-              <span>Skins</span>
+              <span>Skins</span><span class="tab-new">New</span>
             </button>
             <button
               type="button"
@@ -2410,7 +2409,7 @@
               tabindex="-1"
               data-tabs="shop"
             >
-              <span>Heritage sets</span><span class="tab-new">New</span>
+              <span>Heritage sets</span>
             </button>
             <button
               type="button"
@@ -2434,7 +2433,7 @@
               tabindex="-1"
               data-tabs="shop"
             >
-              <span>Dens</span><span class="tab-new">New</span></button
+              <span>Dens</span></button
             ><!-- shop-tabs:end -->
           </div>
           <div
@@ -2447,10 +2446,80 @@
               <div class="spot-wrap">
                 <!-- spotlight:start -->
                 <article
+                  class="spot r-mythical"
+                  id="spot-thunderglaze"
+                  role="tabpanel"
+                  aria-labelledby="pick-shop-thunderglaze"
+                >
+                  <div class="stage">
+                    <span class="stage-rays" aria-hidden="true"></span>
+                    <video
+                      muted
+                      loop
+                      playsinline
+                      preload="none"
+                      poster="img/skins/voltkit-goldmend.webp"
+                      width="720"
+                      height="720"
+                      aria-label="Thunderglaze in the game's fitting room, casting its ultimate at Stage III"
+                    >
+                      <source
+                        src="media/skins/voltkit-goldmend.mp4"
+                        type="video/mp4"
+                      />
+                    </video>
+                    <span class="stage-sparks" aria-hidden="true"></span>
+                    <span class="stage-slash" aria-hidden="true"></span>
+                    <button
+                      type="button"
+                      class="motion"
+                      data-motion-toggle
+                      aria-label="Pause motion"
+                    >
+                      <svg
+                        class="i-pause"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M7 5h4v14H7zM13 5h4v14h-4z"
+                          fill="currentColor"
+                        /></svg
+                      ><svg
+                        class="i-play"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path d="M8 5l11 7-11 7z" fill="currentColor" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="spot-tx">
+                    <p class="spot-r">Mythical · Goldmend</p>
+                    <h3>Thunderglaze</h3>
+                    <p class="spot-k">Voltkit skin</p>
+                    <p class="spot-d">
+                      Glazed porcelain trimmed in gold, somehow even prettier:
+                      its own pieces re-made, its own parts turned angelic at
+                      Awakening II and the gold aglow at III
+                    </p>
+                    <p class="spot-note">
+                      Unlocks with 750 of Voltkit's Void Shards, won in raids,
+                      the Spire and matches, then awakens as you keep winning.
+                    </p>
+                    <a
+                      class="btn btn-play spot-go"
+                      href="https://play.tussletails.com/"
+                      >Try it on in the Shop</a
+                    >
+                  </div>
+                </article>
+                <article
                   class="spot r-legendary"
                   id="spot-cinder-medic"
                   role="tabpanel"
                   aria-labelledby="pick-shop-cinder-medic"
+                  hidden
                 >
                   <div class="stage">
                     <span class="stage-rays" aria-hidden="true"></span>
@@ -2720,75 +2789,6 @@
                 </article>
                 <article
                   class="spot r-mythical"
-                  id="spot-abyssal-reaver"
-                  role="tabpanel"
-                  aria-labelledby="pick-shop-abyssal-reaver"
-                  hidden
-                >
-                  <div class="stage">
-                    <span class="stage-rays" aria-hidden="true"></span>
-                    <video
-                      muted
-                      loop
-                      playsinline
-                      preload="none"
-                      poster="img/skins/tidefin-moontide.webp"
-                      width="720"
-                      height="720"
-                      aria-label="Abyssal Reaver in the game's fitting room, casting its ultimate at Stage III"
-                    >
-                      <source
-                        src="media/skins/tidefin-moontide.mp4"
-                        type="video/mp4"
-                      />
-                    </video>
-                    <span class="stage-sparks" aria-hidden="true"></span>
-                    <span class="stage-slash" aria-hidden="true"></span>
-                    <button
-                      type="button"
-                      class="motion"
-                      data-motion-toggle
-                      aria-label="Pause motion"
-                    >
-                      <svg
-                        class="i-pause"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M7 5h4v14H7zM13 5h4v14h-4z"
-                          fill="currentColor"
-                        /></svg
-                      ><svg
-                        class="i-play"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                      >
-                        <path d="M8 5l11 7-11 7z" fill="currentColor" />
-                      </svg>
-                    </button>
-                  </div>
-                  <div class="spot-tx">
-                    <p class="spot-r">Mythical · Void Knight</p>
-                    <h3>Abyssal Reaver</h3>
-                    <p class="spot-k">Tidefin skin</p>
-                    <p class="spot-d">
-                      Deep-sea armor with a steel dorsal fin and tide-green
-                      runes
-                    </p>
-                    <p class="spot-note">
-                      Unlocks with 750 of Tidefin's Void Shards, won in raids,
-                      the Spire and matches, then awakens as you keep winning.
-                    </p>
-                    <a
-                      class="btn btn-play spot-go"
-                      href="https://play.tussletails.com/"
-                      >Try it on in the Shop</a
-                    >
-                  </div>
-                </article>
-                <article
-                  class="spot r-mythical"
                   id="spot-sky-curtain"
                   role="tabpanel"
                   aria-labelledby="pick-shop-sky-curtain"
@@ -2858,12 +2858,31 @@
                 <!-- picks:start -->
                 <button
                   type="button"
+                  class="shop-pick r-mythical"
+                  role="tab"
+                  id="pick-shop-thunderglaze"
+                  aria-controls="spot-thunderglaze"
+                  aria-selected="true"
+                  tabindex="0"
+                >
+                  <img
+                    src="img/skins/voltkit-goldmend-thumb.webp"
+                    alt=""
+                    width="384"
+                    height="384"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span>Thunderglaze</span>
+                </button>
+                <button
+                  type="button"
                   class="shop-pick r-legendary"
                   role="tab"
                   id="pick-shop-cinder-medic"
                   aria-controls="spot-cinder-medic"
-                  aria-selected="true"
-                  tabindex="0"
+                  aria-selected="false"
+                  tabindex="-1"
                 >
                   <img
                     src="img/skins/pyranda-nova-vanguard-thumb.webp"
@@ -2931,25 +2950,6 @@
                     decoding="async"
                   />
                   <span>Hellforge</span>
-                </button>
-                <button
-                  type="button"
-                  class="shop-pick r-mythical"
-                  role="tab"
-                  id="pick-shop-abyssal-reaver"
-                  aria-controls="spot-abyssal-reaver"
-                  aria-selected="false"
-                  tabindex="-1"
-                >
-                  <img
-                    src="img/skins/tidefin-moontide-thumb.webp"
-                    alt=""
-                    width="384"
-                    height="384"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <span>Abyssal Reaver</span>
                 </button>
                 <button
                   type="button"
@@ -3451,7 +3451,8 @@
                   A tiny sidekick follows your champion into battle and around
                   the Plaza, joins your emotes and dances when your side takes a
                   round. 3 kinds, 63 looks to dress them in, and a free day to
-                  try each one.
+                  try each one. A Mythical look brings its own entrance, aura
+                  and signature move.
                 </p>
                 <p class="extra-note">
                   Powers work against bots, bosses and the Spire, and bots bring

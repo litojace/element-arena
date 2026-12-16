@@ -25,6 +25,7 @@ import { PETS, PET_SPECIES_IDS } from "../../packages/shared/src/pets";
 import { DENS, DEN_IDS } from "../../packages/shared/src/lobby-dens";
 import { WEEKEND_CUP } from "../../packages/shared/src/weekend-cup";
 import { CUP_FRAME } from "../../packages/shared/src/journey";
+import { CLIPS } from "../../scripts/site-clips/skin-clips";
 
 /** A skin loop and its pictures (scripts/site-clips/skins.spec.ts). */
 function expectLoop(name: string) {
@@ -272,6 +273,32 @@ describe("website", () => {
         ),
       );
     }
+  });
+
+  it("records every loop the page plays, and keeps no loop it doesn't (skins.spec.ts)", () => {
+    // The champion panel plays each champion's Classic look and featured
+    // skins (data/champions.json); the page itself plays the Shop's and
+    // heritage pieces. A loop the recorder doesn't list keeps an old look
+    // (Hồn Việt's, after Goldmend became the featured skin on 14 Dec).
+    const champions: { id: string; skins: { id: string }[] }[] = JSON.parse(
+      readFileSync(path.join(SITE, "data/champions.json"), "utf8"),
+    );
+    const played = new Set([
+      ...champions.flatMap((c) => [c.id, ...c.skins.map((s) => s.id)]),
+      ...[...html.matchAll(/src="media\/skins\/([\w-]+)\.mp4"/g)].map(
+        (m) => m[1],
+      ),
+    ]);
+    const recorded = new Set(CLIPS.map((c) => c.name));
+    for (const name of played) expect(recorded, name).toContain(name);
+    const files = readdirSync(path.join(SITE, "media/skins")).map((f) =>
+      f.replace(/\.mp4$/, ""),
+    );
+    for (const name of files) expect(played, `${name}.mp4`).toContain(name);
+    const pictures = readdirSync(path.join(SITE, "img/skins")).map((f) =>
+      f.replace(/(-thumb)?\.webp$/, ""),
+    );
+    for (const name of pictures) expect(played, `${name}.webp`).toContain(name);
   });
 
   it("its Plaza band has a picture for every place on the Plaza's map, with the game's own names and lines (npx tsx apps/site/tools/gen-data.ts)", () => {
