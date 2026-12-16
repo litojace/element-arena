@@ -318,16 +318,16 @@ for (const view of [
 }
 
 // The rail keeps 12px under the player card (its frame's star row hangs
-// below the card) and runs down to PLAY's bottom line: five buttons (Raids
-// moved to PLAY on 6 Dec 2026), each a finger (44 pt) tall, on the
-// shortest phone too.
+// below the card) and runs down to PLAY's bottom line: six buttons (Raids
+// moved to PLAY on 6 Dec 2026, the Wardrobe came under the Shop on 16 Dec),
+// each a finger (44 pt) tall, on the shortest phone too.
 for (const view of [
   { width: 932, height: 430, inset: { left: 59, right: 59, bottom: 21 } },
   { width: 852, height: 393, inset: { left: 59, right: 59, bottom: 21 } },
   { width: 667, height: 375, inset: null },
   { width: 1024, height: 768, inset: null },
 ]) {
-  test(`the rail's five buttons are a finger tall at ${view.width}x${view.height}`, async ({
+  test(`the rail's six buttons are a finger tall at ${view.width}x${view.height}`, async ({
     browser,
   }) => {
     const touch = view.width < 1100;
@@ -365,7 +365,7 @@ for (const view of [
       const heights = await page
         .locator(".lobby-rail button")
         .evaluateAll((bs) => bs.map((b) => b.getBoundingClientRect().height));
-      expect(heights).toHaveLength(5);
+      expect(heights).toHaveLength(6);
       for (const h of heights)
         expect(h, "a rail button's height").toBeGreaterThanOrEqual(44);
       expect(errors).toEqual([]);

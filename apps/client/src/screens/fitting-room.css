@@ -344,14 +344,6 @@
     letter-spacing: 0.02em;
   }
 }
-/* An older 9.7-inch iPad in Safari (1024px wide) needs a size smaller. */
-@media (max-width: 1060px) and (min-height: 501px) {
-  .fit-head .ui-tabs > button[role="tab"] {
-    padding-inline: 5px;
-    font-size: calc(14px * var(--text-scale, 1));
-    letter-spacing: 0;
-  }
-}
 .fit-hint {
   flex: 1;
   min-width: 0;

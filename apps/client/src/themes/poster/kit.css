@@ -95,7 +95,7 @@
      row asks for no more room: the Shop's row fits to the pixel at
      852 x 393 with the Dynamic Island, the Profile's at 812 x 375. A screen
      that places the row with a margin of its own says so through
-     --tabs-start (the Shop), or sets its margin again after this rule (the
+     --tabs-start, or sets its margin again after this rule (the
      Journey's auto). */
   --tab-lean: 5px;
   padding-inline: var(--tab-lean);

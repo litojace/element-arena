@@ -133,7 +133,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.look.owned": "所持",
   "fighters.look.inShop": "ショップ",
   "fighters.look.note":
-    "見た目 {have}/{all} 所持。ショップとクローゼットで全部試着できるよ。",
+    "見た目 {have}/{all} 所持。ショップと着替えで全部試着できるよ。",
   "fighters.look.original": "初期の見た目",
   "fighters.look.kicker": "{name} · 見た目",
   "fighters.look.kind": "見た目",
@@ -150,7 +150,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.skin.howShop": "ショップで{coins}コイン",
 
   "fighters.shop": "ショップ",
-  "fighters.wardrobe": "クローゼット",
+  "fighters.wardrobe": "着替え",
   "fighters.mode.label": "コーデかマイペット",
   "fighters.outfit": "コーデ",
   "fighters.sections": "ショップのコーナー",
@@ -409,7 +409,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.toast.setYours": "{name}：全パーツゲット！",
   "fighters.toast.wornFail": "{name}はゲットしたけど、着られなかった：{why}",
   "fighters.toast.tryEquip": "もう一回装備してみてね。",
-  "fighters.toast.tryWardrobe": "クローゼットで装備してみてね。",
+  "fighters.toast.tryWardrobe": "着替えで装備してみてね。",
   "fighters.toast.tryAgain": "もう一回試してね。",
   "fighters.toast.and": "{list}と{last}",
   "fighters.toast.partial.one":

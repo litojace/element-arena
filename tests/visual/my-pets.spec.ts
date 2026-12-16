@@ -67,10 +67,9 @@ for (const size of SIZES)
       const errors = await openMyPets(page, size.island);
       const inset = size.island ? ISLAND : undefined;
       const fit = page.locator(".fit-room");
-      // Its switch sits beside the Wardrobe's, chosen.
+      // The Wardrobe's second tab, beside Outfit, chosen.
       await expect(fit.locator(".fit-head .ui-seg > button")).toHaveText([
-        "Shop",
-        "Wardrobe",
+        "Outfit",
         "My Pets",
       ]);
       await expect(fit.locator('[data-ui-mode="pets"]')).toHaveAttribute(

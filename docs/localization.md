@@ -285,7 +285,8 @@ Casual and friendly (だよ, してね), no keigo in game lines, never rude
 | Bot Easy / Normal / Hard | Dễ / Thường / Khó           | Fácil / Normal / Difícil             | 简单 / 普通 / 困难 | かんたん / ふつう / むずかしい | 쉬움 / 보통 / 어려움 |
 | Coins                    | xu                          | monedas                              | 金币               | コイン                         | 코인                 |
 | Daily gift               | Quà mỗi ngày                | Regalo diario                        | 每日礼物           | デイリーギフト                 | 일일 선물            |
-| Wardrobe                 | Tủ đồ                       | Vestidor                             | 衣橱               | クローゼット                   | 옷장                 |
+| Wardrobe                 | Tủ đồ                       | Vestidor                             | 衣橱               | 着替え                         | 옷장                 |
+| Outfit (Wardrobe tab)    | Trang phục                  | Atuendo                              | 装扮               | コーデ                         | 코디                 |
 | Equip                    | Trang bị                    | Equipar                              | 装备               | 装備                           | 장착                 |
 | Pets                     | Thú cưng                    | Mascotas                             | 宠物               | ペット                         | 펫                   |
 | Skin                     | skin                        | aspecto                              | 皮肤               | スキン                         | 스킨                 |

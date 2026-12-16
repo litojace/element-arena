@@ -187,9 +187,9 @@ for (const size of SIZES)
       // The Wardrobe: same stage and action bar, owned items only.
       await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
       await expect(room).toHaveAttribute("data-fit-mode", "wardrobe");
-      // The rail's Shop button stays lit on both tabs.
+      // The rail lights the Wardrobe now, not the Shop.
       await expect(
-        page.locator('.lobby-rail [data-lobby-action="shop"]'),
+        page.locator('.lobby-rail [data-lobby-action="wardrobe"]'),
       ).toHaveAttribute("aria-current", "page");
       await expect(page.locator(".fit-slot")).toHaveCount(6);
       await page.click('[data-fit-fighter="voltkit"]');
@@ -282,7 +282,12 @@ for (const size of [SIZES[0], SIZES[3]])
       await page.click("[data-ui-confirm-ok]");
       await expect(page.locator("#toast")).toContainText("Blue Flame is yours");
       await expect(page.locator("#account-coins")).toContainText("1,140");
-      await expect(page.locator("[data-fit-unequip]")).toBeVisible();
+      // Worn: the Shop's one button just opens the Wardrobe on it.
+      await expect(
+        page.locator(
+          '[data-fit-to-wardrobe="cindrake-blue-flame"]:not([data-fit-to-wardrobe-equip])',
+        ),
+      ).toBeVisible();
       expect(await calls(page)).toEqual([
         ["buy", "cindrake-blue-flame"],
         ["buy", "cindrake-blue-flame"],
@@ -1078,14 +1083,23 @@ for (const phone of [
         expect(t.inRow, `${t.name} on the tab row`).toBe(true);
         expect(t.clearOfClose, `${t.name} clear of Close`).toBe(true);
       }
-      // One edge: the Shop | Wardrobe switch, the portraits, the filters
-      // and the cards start on the same pixel; the stage is wider than the
-      // 210 px it was wherever the screen has the width.
+      // One edge: the Shop's tabs, the portraits, the filters and the
+      // cards start on the same pixel (the tab row's content edge: its
+      // padding is the chosen tab's slanted lean, kit.css); the stage is
+      // wider than the 210 px it was wherever the screen has the width.
       const edges = await page.evaluate(() =>
-        [".fit-head .ui-seg", ".fit-fighters", ".fit-filters", ".fit-grid"].map(
-          (s) =>
-            Math.round(document.querySelector(s)!.getBoundingClientRect().left),
-        ),
+        [
+          ".fit-head .ui-tabs",
+          ".fit-fighters",
+          ".fit-filters",
+          ".fit-grid",
+        ].map((s) => {
+          const e = document.querySelector(s)!;
+          return Math.round(
+            e.getBoundingClientRect().left +
+              parseFloat(getComputedStyle(e).paddingLeft),
+          );
+        }),
       );
       expect(new Set(edges).size, `left edges ${edges}`).toBe(1);
       const stage = await box(page, ".fit-stage");
