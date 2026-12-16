@@ -421,10 +421,11 @@ main (d5cfe8f), not against the last round:
 - **Generated parts were current.** `gen-data.ts` on main changed nothing
   (roster, kits, raids, Plaza numbers: 50 players since #1365, Shop words).
 - **Support** had five stale answers and one wrong name:
-  - "Element Arena has no real-money purchases": the game is TussleTails.
-    The answer stays "no" until the Founder pack goes on sale; its wording
-    for then waits in a separate pull request (#1373, merge only when
-    `FOUNDER_PACK_ENABLED` is on and the owner approves).
+  - "Element Arena has no real-money purchases": the wrong name, and no
+    longer true once the Founder pack went on sale (`FOUNDER_PACK_ENABLED`
+    on, 16 Dec). That answer is rewritten in its own pull request (#1373,
+    with the Privacy policy's purchase records, for the owner to approve),
+    so this round leaves it alone.
   - A bot match is PLAY → Solo → Vs AI (Easy, Normal or Hard). "Battle an
     AI bot" is hidden in the drawer and never shown.
   - The phone's buttons are 3 skills, the ultimate, Dash, Jump and the
