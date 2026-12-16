@@ -493,7 +493,12 @@ it("never looks past the painted world for a spot: near the top it takes the nex
     ((y - v.y) * v.zoomY + 390) / 780;
   // 0.85 would look above the stands: it takes 0.3.
   expect(screen(200, top(200))).toBeCloseTo(0.3, 2);
-  // At the wall neither fits: the view stops at the world's edge.
-  const wall = top(20);
-  expect(wall.y - 780 / wall.zoomY / 2).toBeCloseTo(-96 - 60 / wall.zoomY, 3);
+  // At the wall too, and the view never past the painted world's edge.
+  for (const y of [20, 200, 600]) {
+    const v = top(y);
+    expect(v.y - 780 / v.zoomY / 2).toBeGreaterThanOrEqual(-96 - 192 - 0.01);
+  }
+  expect(screen(20, top(20))).toBeCloseTo(0.3, 2);
+  // Mid-court, the first spot.
+  expect(screen(600, top(600))).toBeCloseTo(0.85, 2);
 });

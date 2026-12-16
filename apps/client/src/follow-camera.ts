@@ -96,8 +96,15 @@ export class FollowCamera {
     }
     const tx = xLo <= xHi ? clamp(wantX, xLo, xHi) : 800;
     const maxY = 900 + bottom - halfH + over;
+    // Once play stops (a focus with spots), the view may look as far up as
+    // the painted world goes, to keep your fighter clear of the break's
+    // words; in play, only as far as the badge needs.
     const minY =
-      halfH - top - Math.min(coveredLimit, Math.max(0, coveredTop) / zoomY);
+      halfH -
+      top -
+      (focus?.spots && Number.isFinite(coveredLimit)
+        ? coveredLimit
+        : Math.min(coveredLimit, Math.max(0, coveredTop) / zoomY));
     const ty = clamp(
       focus
         ? spotCentre(focus, Math.max(1, height) / zoomY, minY, maxY) + aheadY
