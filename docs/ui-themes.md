@@ -478,6 +478,14 @@ game was yellow):
   A bot's level (Easy, Normal, Hard) follows the severity ramp
   (`--sev-ok`, `--sev-warn`, `--tx-hot`), not three new hues.
 
+- **The Founder colour** (owner's pick, 15 Dec 2026; docs/founder/). The
+  Founder pack's frame, aura and title share one colour, `--founder`
+  (indigo `#8c9bff`, its deep twin `--founder-deep` `#2b3480`, with
+  platinum `#eef2fb`), in `tokens.css`. Nothing else had it: it sits
+  between Rare's blue and the Spire's violet, and the deep band with
+  platinum tells it apart. It means "supported the game" and nothing else;
+  never a button or a price (gold), never a rarity.
+
 - **Text colour** (owner, 28 Nov 2026: "more colour in text than plain
   cream, above all what needs the player's attention, should stand out or
   feel lively"; 29 Nov, from a demo of a light and a strong version: "the

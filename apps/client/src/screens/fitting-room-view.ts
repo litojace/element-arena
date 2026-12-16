@@ -54,6 +54,7 @@ import {
 import {
   COLLECTION_FRAMES,
   CUP_FRAME,
+  FOUNDER_ITEMS,
   JOURNEY_ITEM_BY_ID,
   REWARD_ITEMS,
 } from "../../../../packages/shared/src/journey";
@@ -293,7 +294,9 @@ export function fitItem(id: string): FitItem | undefined {
           })
         : id === CUP_FRAME.id
           ? t("fighters.item.cupReward")
-          : t("fighters.item.journeyReward"),
+          : FOUNDER_ITEMS.some((i) => i.id === id)
+            ? t("fighters.item.founderReward")
+            : t("fighters.item.journeyReward"),
     };
   }
 }

@@ -6,6 +6,7 @@ import { sparkle } from "./skin-fx";
 import { auraFlourish, entranceFlourish, victoryFlourish } from "./tier-fx";
 import { RAID_DRAWN_ENTRANCES, type DrawnEntrance } from "./raid-entrance-fx";
 import { drawRaidAura } from "./raid-aura-fx";
+import { drawFounderAura, FOUNDER_AURA_ID } from "./founder-aura-fx";
 import { auraTurn } from "./aura-turn";
 import { drawRaidVictory, drawRaidVictoryBackdrop } from "./raid-victory-fx";
 
@@ -30,10 +31,17 @@ export const AURA_LIFT = 3;
  * it on the far half, a little smaller and fainter, so the ring has depth.
  * Without it everything draws on `g`. Returns false if the id is unknown.
  */
-/** The piece's own ring and items, without its rarity flourish. */
-export function drawCollectionAuraBase(g: G, id: string, x: number, y: number, now: number, reduced: boolean, front?: G, flat: number = WORLD_ART.groundY, lift = AURA_LIFT) {
+/**
+ * The piece's own ring and items, without its rarity flourish. `lavish`:
+ * draw an aura's extra layers (the effects engine's switch, fx-engine.ts:
+ * High and Medium); only the Founder aura has any.
+ */
+export function drawCollectionAuraBase(g: G, id: string, x: number, y: number, now: number, reduced: boolean, front?: G, flat: number = WORLD_ART.groundY, lift = AURA_LIFT, lavish = true) {
   // The raid bosses' auras, in their bosses' looks (raid-aura-fx.ts).
   if (drawRaidAura(g, id, x, y, now, reduced, front, flat, lift)) return true;
+  // The Founder pack's (founder-aura-fx.ts), before the Journey's generic
+  // look, whose list it shares.
+  if (id === FOUNDER_AURA_ID) return drawFounderAura({ g, front, x, y, t: reduced ? 0 : now, reduced, flat, lift }, now, lavish);
   const t = reduced ? 0 : now;
   /** Height of a floor ellipse this wide, on the aura's plane. */
   const groundHeight = (w: number) => w * flat;
@@ -1057,12 +1065,17 @@ function baseVictory(
 }
 
 /**
+ * Auras whose own layers are their rarity's finish, drawn instead of the
+ * generic flourish (the Founder aura: founder-aura-fx.ts).
+ */
+const OWN_FINISH = new Set<string>([FOUNDER_AURA_ID]);
+/**
  * Auras: the piece's own ring and items, then its rarity flourish
  * (tier-fx.ts). Returns false if the id is unknown.
  */
-export function drawCollectionAura(g: G, id: string, x: number, y: number, now: number, reduced: boolean, front?: G, flat: number = WORLD_ART.groundY, lift = AURA_LIFT) {
-  if (!drawCollectionAuraBase(g, id, x, y, now, reduced, front, flat, lift)) return false;
-  auraFlourish(g, id, x, y, now, reduced, flat, front);
+export function drawCollectionAura(g: G, id: string, x: number, y: number, now: number, reduced: boolean, front?: G, flat: number = WORLD_ART.groundY, lift = AURA_LIFT, lavish = true) {
+  if (!drawCollectionAuraBase(g, id, x, y, now, reduced, front, flat, lift, lavish)) return false;
+  if (!OWN_FINISH.has(id)) auraFlourish(g, id, x, y, now, reduced, flat, front);
   return true;
 }
 /**

@@ -1,3 +1,4 @@
+import { FOUNDER_PACK } from "./founder-pack.js";
 import type { RaidSlot } from "./raid.js";
 
 export const MAX_PLAYER_LEVEL = 100;
@@ -357,11 +358,35 @@ export const CUP_FRAME = rewardItem(
   "#ffc83d",
   "#e0303a",
 );
-/** Every reward-only item: the Journey's, the collection frames and the Cup's. */
+/**
+ * The Founder pack's frame and aura (FOUNDER_PACK, docs/founder/): never
+ * sold for coins, granted with the pack. Indigo and platinum, the Founder
+ * colours (--founder in the client's tokens). Legendary (cosmetic-tier.ts).
+ */
+export const FOUNDER_ITEMS = [
+  rewardItem(
+    FOUNDER_PACK.frameId,
+    "Founder frame",
+    "frame",
+    "Midnight indigo and platinum, a keystone gem holding a heart. You helped build this game, and it shows",
+    "#8c9bff",
+    "#eef2fb",
+  ),
+  rewardItem(
+    FOUNDER_PACK.auraId,
+    "Founder aura",
+    "aura",
+    "Eight small gems circle you like a turning crown, keystones holding a heart and platinum brilliants. Main character energy, earned by having our back",
+    "#8c9bff",
+    "#eef2fb",
+  ),
+];
+/** Every reward-only item: the Journey's, the collection frames, the Cup's and the Founder pack's. */
 export const REWARD_ITEMS: JourneyItem[] = [
   ...JOURNEY_ITEMS,
   ...COLLECTION_FRAMES,
   CUP_FRAME,
+  ...FOUNDER_ITEMS,
 ];
 export const JOURNEY_ITEM_BY_ID: Record<string, JourneyItem> =
   Object.fromEntries(REWARD_ITEMS.map((i) => [i.id, i]));

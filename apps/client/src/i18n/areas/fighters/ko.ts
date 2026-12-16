@@ -182,6 +182,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.item.collectionReward": "컬렉션 보상 · {collection}",
   "fighters.item.journeyReward": "여정 보상",
   "fighters.item.cupReward": "주말 컵 보상 · 1위",
+  "fighters.item.founderReward": "창립 팩 · 고마워요!",
 
   "fighters.stage.label": "피팅 무대",
   "fighters.stage.yourPortrait": "내 초상화",
