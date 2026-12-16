@@ -38,6 +38,9 @@
    foot (narrow cards: the end of this file). */
 :root[data-ui="poster"] .founder-layout {
   display: grid;
+  /* Everything inside the card's 2 px Founder edge, so the stage never
+     covers it. */
+  padding: 2px;
   /* The stage is as wide as the title's plate on one line, at least. */
   grid-template-columns: minmax(max-content, 40%) minmax(0, 1fr);
   grid-template-areas:
@@ -55,9 +58,12 @@
   align-content: center;
   gap: 12px;
   min-width: 212px;
-  /* Room above the frame's crest and under its foot (they reach past the
-     portrait's box). */
-  padding: 22px 8px 10px;
+  /* The frame's size, and the room above it: its crest stands 30% of the
+     frame above the portrait (collection-frames.css, the Founder crest's
+     top: -30%), plus a few pixels, so the card's edge never cuts it. */
+  --frame-size: 88px;
+  --crest-room: calc(var(--frame-size) * 0.3 + 6px);
+  padding: var(--crest-room) 8px 10px;
   background:
     radial-gradient(
       70% 55% at 50% 42%,
@@ -92,7 +98,7 @@
    ring round the frame opens its preview. */
 :root[data-ui="poster"] .founder-stage-aura {
   position: absolute;
-  inset: 22px 0 8px;
+  inset: var(--crest-room) 0 8px;
   z-index: 0;
 }
 :root[data-ui="poster"] .founder-stage-aura > span,
@@ -115,8 +121,8 @@
   z-index: 1;
 }
 :root[data-ui="poster"] .founder-stage > .founder-stage-frame > span {
-  width: 88px;
-  height: 88px;
+  width: var(--frame-size);
+  height: var(--frame-size);
 }
 :root[data-ui="poster"]
   .founder-stage-frame
@@ -327,13 +333,10 @@
    title still reads on one line. */
 @container founder-card (max-width: 430px) {
   :root[data-ui="poster"] .founder-stage {
+    --frame-size: 72px;
     min-width: 0;
     gap: 10px;
     padding-inline: 6px;
-  }
-  :root[data-ui="poster"] .founder-stage > .founder-stage-frame > span {
-    width: 72px;
-    height: 72px;
   }
   :root[data-ui="poster"] .founder-plate {
     padding: 3px 6px;
@@ -365,6 +368,6 @@
     grid-template-areas: "stage" "text" "actions" "note";
   }
   :root[data-ui="poster"] .founder-stage {
-    padding-block: 20px 8px;
+    padding-bottom: 8px;
   }
 }
