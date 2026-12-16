@@ -412,7 +412,12 @@ disappear with a fade, an alpha ramp in canvas or CSS, never a hard switch
 on or off at full strength (owner, 16 Dec: "những hiệu ứng chớp hiện/tắt
 trong game từ giờ nên được thiết kế fade sẽ thẫm mỹ hơn"). A flash meant
 as a warning may still be quick, but it ramps in and out over a few
-frames. Reduce motion keeps its own rules. Example: the Founder aura's
+frames. Reduce motion keeps its own rules. The rule is for magic and soft
+effects (sparkles, glints, auras, rings, skill effects) and UI pops:
+lights that blink hard in real life (neon signs, LEDs, arcade or marquee
+chase lights, aircraft beacons, in the Lobby dens and scenery) keep their
+hard blink, to look real (owner, 16 Dec). Nothing flashes more than about
+3 times a second, for players sensitive to flashing light. Example: the Founder aura's
 front-gem glint (`frontGlint`, `risingGlint` in
 `apps/client/src/skins/founder-aura-fx.ts`; `tests/unit/founder-aura.test.ts`
 checks its alpha never jumps between frames).
