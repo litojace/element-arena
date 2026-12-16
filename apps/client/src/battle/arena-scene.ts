@@ -74,6 +74,7 @@ import {
 } from "../app/app-state";
 import type { CourtId } from "../arena-courts";
 import { restyleBudget } from "../arena-wait";
+import { PHONE_PVP_ZOOM } from "../arena-viewport";
 import { BattleInputClock } from "../battle-input-clock";
 import { battleNumber } from "../battle-numbers";
 import { BUILD, deviceKind, perfMode } from "../battle-perf";
@@ -83,7 +84,6 @@ import {
   battleStill,
   frameWork,
   raidCameraHudBottom,
-  raidControlBoxes,
   raidControlSides,
   setBattleDensity,
   setBattleStill,
@@ -140,7 +140,7 @@ import { updateNameplate, updateNameplateHealth } from "../player-nameplate";
 import { newestStep } from "../predict-fighter";
 import { prismatailAim } from "../prismatail-controls";
 import type { IllustratedRaidFloor } from "../raid-arena-art";
-import { RaidCamera, raidFrame, underControls } from "../raid-camera";
+import { RaidCamera, underControls } from "../raid-camera";
 import { CameraSubject } from "./camera-subject";
 import type { PillarRig } from "../raid-grumble-pillars-rig";
 import type { LayerAt } from "../raid-layers";
@@ -2669,23 +2669,12 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
               }
             : undefined,
           raidBoss ? (this.positions.get(raidBoss.id) ?? raidBoss) : undefined,
-          raidFrame(
-            state.raid,
-            state.time,
-            state.players
-              .filter(
-                (p) => !p.out && (p.hp > 0 || !!state!.raid!.downed[p.id]),
-              )
-              .map((p) => this.positions.get(p.id) ?? p),
-          ),
           `${state.code}:${state.round ?? 0}:${myId ?? ""}`,
           delta,
-          feelNow / 1000,
           reducedMotion,
           raidFollow
             ? (raidControlSides ?? setRaidControlSides(measureRaidControls()))
             : undefined,
-          raidFollow ? raidControlBoxes : undefined,
         )
       : this.followCamera.update(
           this.scale.width,
@@ -2705,7 +2694,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           this.activeCourt && !this.courtRaid ? kit.STANDS : 0,
           // A computer's window shows a match's field of view in practice
           // too: 1.65 there put the fighter a quarter of the screen tall.
-          state?.practice && !fill ? 1.65 : 1.2,
+          state?.practice && !fill ? 1.65 : PHONE_PVP_ZOOM,
           (!ringside &&
             touch.enabled &&
             landscape &&

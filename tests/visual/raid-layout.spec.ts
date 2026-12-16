@@ -114,6 +114,19 @@ async function cameraSignature(page: Page) {
   });
 }
 
+/** The whole court below the raid HUD's zoom (raid-camera.ts, raidCameraView). */
+async function wholeCourtZoom(page: Page) {
+  return page.evaluate(() => {
+    const scene = (window as any).__raidLayoutGame.scene.getScene("arena"),
+      game = document.getElementById("game")!,
+      frame = game.parentElement!.getBoundingClientRect(),
+      hud = document.getElementById("raid-hud")!.getBoundingClientRect(),
+      dpr = scene.scale.width / game.clientWidth,
+      top = Math.max(0, hud.bottom - frame.top + 6) * dpr;
+    return Math.min(scene.scale.width / 1600, (scene.scale.height - top) / 900);
+  });
+}
+
 for (const size of [
   { width: 1440, height: 900 },
   { width: 1280, height: 1024 },
@@ -161,8 +174,6 @@ for (const size of [
         )
         .toBe(true);
 
-      /** The whole-court zoom, read while a court-wide warning shows. */
-      let overviewZoom = 1;
       for (const boss of [
         "grumblecrag",
         "tidewyrm",
@@ -258,29 +269,34 @@ for (const size of [
           expect(
             Math.abs(clock.x + clock.width / 2 - gear.x - gear.width / 2),
           ).toBeLessThanOrEqual(2);
-          // All four arena corners are visible: always on desktop; on phones
-          // while a court-wide mechanic is marked.
-          if (mobile) await courtWarning(page, true);
-          await expect
-            .poll(() =>
-              page.evaluate(() => {
-                const c = (window as any).__raidLayoutGame.scene.getScene(
-                  "arena",
-                ).cameras.main;
-                const r = c.worldView;
-                return (
-                  r.x <= 0.5 &&
-                  r.y <= 0.5 &&
-                  r.right >= 1599.5 &&
-                  r.bottom >= 899.5
-                );
-              }),
-            )
-            .toBe(true);
+          // Desktop: all four arena corners are visible. Phones: one steady
+          // zoom on the raider that a court-wide cast never changes (owner,
+          // 16 Dec 2026: no zooming out to the whole court on a boss's cast).
           if (mobile) {
-            overviewZoom = (await cameraSignature(page))[0];
+            const steady = await cameraSignature(page);
+            await courtWarning(page, true);
+            for (let i = 0; i < 6; i++) {
+              await page.waitForTimeout(250);
+              expect((await cameraSignature(page))[0]).toBe(steady[0]);
+            }
             await courtWarning(page, false);
-          }
+          } else
+            await expect
+              .poll(() =>
+                page.evaluate(() => {
+                  const c = (window as any).__raidLayoutGame.scene.getScene(
+                    "arena",
+                  ).cameras.main;
+                  const r = c.worldView;
+                  return (
+                    r.x <= 0.5 &&
+                    r.y <= 0.5 &&
+                    r.right >= 1599.5 &&
+                    r.bottom >= 899.5
+                  );
+                }),
+              )
+              .toBe(true);
           for (const selector of [
             "#raid-prism-controls",
             "#raid-dream-panel",
@@ -376,46 +392,18 @@ for (const size of [
         // Desktop fits the whole court: a raider running to a corner
         // doesn't move it. Phones follow the raider there, closer up.
         await heroTo(page, 1500, 800);
-        // Prismatail's light relay (mirrors) is one court-wide puzzle: phones
-        // frame its skylight, mirrors, heart and raiders, no closer.
-        const relay = await page.evaluate(
-          () => !!(window as any).__snap.raid.mirrors?.length,
-        );
-        if (mobile && !relay) {
+        if (mobile) {
           await expect.poll(() => cameraSignature(page)).not.toEqual(camera);
           await expect.poll(() => heroOnScreen(page)).toBe(true);
-          // Fighters larger than the whole-court view drew them, but the
-          // swing kept gentle on phones (owner, 22 Nov 2026: a big swing each
-          // court-wide skill was tiring): the court fills the space below the
-          // HUD, about 1.3× on a 1024×500 phone and 1.4× on 844×390. (A squat
-          // 844×280 swings more, by how tall its HUD is that moment.)
-          const swing = () =>
-            cameraSignature(page).then((c) => c[0] / overviewZoom);
-          await expect.poll(swing).toBeGreaterThan(1.25);
-          if (size.height >= 300) expect(await swing()).toBeLessThan(1.5);
-        } else if (mobile) {
-          await expect.poll(() => heroOnScreen(page)).toBe(true);
-          await expect
-            .poll(() =>
-              page.evaluate(() => {
-                const w = window as any,
-                  r =
-                    w.__raidLayoutGame.scene.getScene("arena").cameras.main
-                      .worldView;
-                return w.__snap.raid.mirrors.every(
-                  (m: any) =>
-                    m.x > r.x && m.x < r.right && m.y > r.y && m.y < r.bottom,
-                );
-              }),
-            )
-            .toBe(true);
-          // Never further out than the overview. The camera may sit right on
-          // it (a court-wide frame is held a while, raid-camera.ts
-          // RAID_WIDE_HOLD), and the overview moves a hair with the HUD's
-          // height since overviewZoom was read (0.08% on 844×280).
-          expect((await cameraSignature(page))[0]).toBeGreaterThanOrEqual(
-            overviewZoom * 0.995,
-          );
+          // Fighters larger than the whole-court view draws them, not as
+          // close as PvP: halfway between the two (raid-camera.ts,
+          // raidFollowZoom), about 1.25× the whole court on a 1024×500
+          // phone and 1.3× on 844×390. (A squat 844×280 under its tall HUD
+          // more.)
+          const swing = async () =>
+            (await cameraSignature(page))[0] / (await wholeCourtZoom(page));
+          await expect.poll(swing).toBeGreaterThan(1.15);
+          if (size.height >= 300) expect(await swing()).toBeLessThan(1.45);
         } else await expect.poll(() => cameraSignature(page)).toEqual(camera);
         if (boss === "prismatail") {
           // Review screenshots show the loaded floor art and the boss's vector rig.
