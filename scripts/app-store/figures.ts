@@ -164,6 +164,7 @@ const actName = (pose: Pose | undefined) =>
  */
 const CAST = new Map<string, Map<string, string>>();
 export function startShot(c: Ctx) {
+  PROPS.delete(`${c.width}x${c.height}#${c.index}`);
   const set = CAST.get(`${c.width}x${c.height}`);
   if (!set) return;
   for (const [key, where] of set)
@@ -181,6 +182,37 @@ function castOnce(c: Ctx, id: string, pose: Pose | undefined, mood: Mood) {
       `app store shots (${device}): ${here} repeats "${key}", already ${before}; give it an act or mood of its own`,
     );
   set.set(key, here);
+}
+/** Props in this shot no figure may touch (keepClear), in px. */
+const PROPS = new Map<
+  string,
+  { name: string; x0: number; y0: number; x1: number; y1: number }[]
+>();
+/**
+ * A prop (the Roulette dice) that figures keep clear of by at least 2 u
+ * (about 24 px on the iPhone): a figure touching it would look as if it
+ * held it up. Call before the figures; actor and petActor check.
+ */
+export function keepClear(
+  c: Ctx,
+  name: string,
+  r: { x0: number; y0: number; x1: number; y1: number },
+) {
+  const key = `${c.width}x${c.height}#${c.index}`;
+  PROPS.set(key, [...(PROPS.get(key) ?? []), { name, ...r }]);
+}
+function clearOfProps(c: Ctx, id: string, x: number, y: number, h: number) {
+  const m = 2 * c.u;
+  for (const p of PROPS.get(`${c.width}x${c.height}#${c.index}`) ?? [])
+    if (
+      x + h * 0.45 > p.x0 - m &&
+      x - h * 0.45 < p.x1 + m &&
+      y > p.y0 - m &&
+      y - h < p.y1 + m
+    )
+      throw new Error(
+        `app store shot ${c.index + 1}: ${id} touches the ${p.name}; keep ${(m / c.u).toFixed(0)} u of air round it`,
+      );
 }
 /**
  * Physics: a figure standing on the floor leans no more than this (degrees)
@@ -222,6 +254,7 @@ export function actor(c: Ctx, id: CharacterId, o: Actor) {
   const z = o.z ?? 5;
   clearOfSeams(c, id, x, ground - lift, h);
   castOnce(c, id, o.pose, o.mood ?? "happy");
+  clearOfProps(c, id, x, ground - lift, h);
   if (!o.air && Math.abs(o.rot ?? 0) > STANDING_LEAN)
     throw new Error(
       `app store shot ${c.index + 1}: ${id} stands leaning ${o.rot} degrees and would fall (at most ${STANDING_LEAN} on the floor)`,
@@ -244,7 +277,7 @@ export function actor(c: Ctx, id: CharacterId, o: Actor) {
   const overFloor = o.y >= floorTop(c);
   // In the air, the shadow is the figure's own, on the floor under it,
   // fading as it rises.
-  const fade = Math.max(0.3, 1 - lift / h);
+  const fade = lift ? Math.max(0.5, 1 - lift / (2 * h)) : 1;
   const casts = (o.casts ?? [LIGHT]).map((k) => ({
     ...k,
     dark: k.dark * fade,

@@ -31,6 +31,7 @@ import {
   seamMedallion,
   seamRoom,
   speedLines,
+  keepClear,
   startShot,
   type Actor,
 } from "./figures";
@@ -1247,10 +1248,11 @@ export const SHOTS: Shot[] = [
     scene: "roulette",
     color: "mode-roulette",
     compose: (c) => {
-      const w = c.ipad ? 0.56 : 0.5;
-      const qx = c.ipad ? 0.8 : 0.79;
-      const qy = c.ipad ? 0.6 : 0.62;
-      const qr = c.ipad ? 8 : 11;
+      // On the iPad a narrower screen leaves the spin room beside it.
+      const w = c.ipad ? 0.5 : 0.5;
+      const qx = c.ipad ? 0.78 : 0.79;
+      const qy = c.ipad ? 0.5 : 0.5;
+      const qr = c.ipad ? 7 : 9;
       return [
         screen(c, { x: 0.045, y: c.ipad ? 0.3 : 0.27, w, tilt: -2 }),
         // The Roulette card's own dice (themes/poster/play-modes.css
@@ -1258,12 +1260,19 @@ export const SHOTS: Shot[] = [
         // edge; round and soft behind it, a glow (owner, 16 Dec: no spikes).
         `<div style="position:absolute;left:${px(qx * c.width - qr * 2.2 * c.u)};top:${px(qy * c.height - qr * 2.2 * c.u)};width:${px(qr * 4.4 * c.u)};height:${px(qr * 4.4 * c.u)};border-radius:50%;background:radial-gradient(circle, ${PAPER}e6 0, ${PAPER}80 34%, ${PAPER}00 70%);z-index:3"></div>`,
         `<div style="position:absolute;left:${px(qx * c.width - qr * c.u)};top:${px(qy * c.height - qr * c.u)};width:${px(2 * qr * c.u)};height:${px(2 * qr * c.u)};transform:rotate(-8deg);background:${INK};border:${px(0.55 * c.u)} solid ${PAPER};border-radius:${px(0.6 * c.u)};box-shadow:${px(0.8 * c.u)} ${px(0.8 * c.u)} 0 ${INK}99;display:grid;place-items:center;font:400 ${px(qr * 1.45 * c.u)}/1 Anton, sans-serif;color:${token("mode-roulette")};z-index:4">?</div>`,
+        // Nobody touches the dice: it would look held up by an ear.
+        (keepClear(c, "dice", {
+          x0: qx * c.width - qr * 1.25 * c.u,
+          x1: qx * c.width + qr * 1.25 * c.u,
+          y0: qy * c.height - qr * 1.25 * c.u,
+          y1: qy * c.height + qr * 1.25 * c.u,
+        }),
+        ""),
         ...ROULETTE_SPIN.map(({ id, ...o }) =>
           actor(c, id, {
             ...o,
-            x: qx + o.x * (c.ipad ? 1.15 : 1),
+            x: qx + o.x,
             h: c.ipad ? o.h * 0.7 : o.h,
-            air: o.air,
           }),
         ),
         headline(c, {
@@ -1296,40 +1305,42 @@ const ROULETTE_SPIN: (Pick<
 > & { id: CharacterId })[] = [
   {
     id: "auralynx",
-    x: -0.115,
-    y: 0.88,
+    x: -0.14,
+    // Its spot on the floor is near us, so its shadow lands clear of the
+    // ribbon, where it reads.
+    y: 0.95,
     h: 22,
     mood: "normal",
     pose: ACTS.tuck,
     rot: -28,
-    air: 22,
+    air: 33,
   },
   {
     id: "terradon",
-    x: 0.12,
+    x: 0.14,
     y: 0.88,
     h: 22,
     mood: "hurt",
     pose: ACTS.leap,
     rot: 30,
-    air: 26,
+    air: 34,
     flip: true,
   },
   {
     id: "duskveil",
-    x: 0.005,
-    y: 0.88,
-    h: 18,
+    x: 0.13,
+    y: 0.9,
+    h: 17,
     mood: "normal",
     pose: ACTS.cheer,
     rot: 8,
-    air: 41,
+    air: 12,
   },
   {
     id: "coilemur",
     x: -0.02,
     y: 0.985,
-    h: 30,
+    h: 28,
     mood: "dizzy",
     pose: ACTS.sit,
     rot: -6,

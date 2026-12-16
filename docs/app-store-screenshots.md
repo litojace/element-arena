@@ -93,7 +93,9 @@ bad, and each sticker has only one pose"). `scripts/app-store/figures.ts`:
   would fall); only champions and pets that fly or float stay up (Lumoth,
   Mystowl, Glacelle, Duskveil, a Sproutling), the rest are mid-jump off the
   floor with their shadow under them; nothing hangs off a word; and one
-  light casts every shadow.
+  light casts every shadow. Nothing touches a prop such as the Roulette
+  dice: `keepClear` gives it 2 u of air (about 24 px on the iPhone), or
+  `actor` throws.
 - **Three-quarter for a leap.** From the side these champions' limbs hide
   under their big heads, so a leap or a charge is drawn three-quarter
   (`ACTS.reach`: leaning in, the near paw reaching, legs and tail
