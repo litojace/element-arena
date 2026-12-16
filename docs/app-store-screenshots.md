@@ -55,7 +55,7 @@ read from the tokens, never retyped).
 | 4   | The blue duo fired up on its spot (Voltkit jumping in, waving); the red duo squares up, hands on hips, Mystowl flying over Pangrove to call them out                                                                              | BRING YOUR DUO               | `mode-teams`    |
 | 5   | Four ways in to the closing ring round the screen: Coilemur and Sunbara jump in high off the floor, Pyranda charges along it, Shadopus flinches                                                                                   | EVERYONE VS. EVERYONE        | `mode-ffa`      |
 | 6   | A tower climbing floors 1 to 70 under a gold medal, Astrabun bounding up it, a dizzy Mossloth at its foot pointing up                                                                                                             | CLIMB 70 FLOORS              | `mode-spire`    |
-| 7   | The Plaza edge to edge, chat bubbles, hearts and stars flying out, Sunbara hopping up to wave                                                                                                                                     | THE PLAZA IS THE VIBE        | `el-nature`     |
+| 7   | The Plaza with chat bubbles, hearts and a star round it, Sunbara hopping up to wave: edge to edge on the iPhone, on a screen of its own on the iPad (its HUD runs down both sides, so no fade washes over it)                     | THE PLAZA IS THE VIBE        | `el-nature`     |
 | 8   | Pyranda in four skins (Rare, Epic, Legendary, Mythical) on spotlights: hands on hips, a salute, a jump, a dance                                                                                                                   | FITS FOR DAYS                | `el-fire`       |
 | 9   | Pets peeking round the screen; Tidefin strolls in with its Shellkin, a Sproutling (which flies) bobbing overhead                                                                                                                  | PETS THAT TAG ALONG          | `el-aura`       |
 | 10  | Roulette (NEW): the real PLAY screen with its Roulette card; a big "?" spins champions out, and Coilemur has landed, dizzy                                                                                                        | RANDOM FIGHTER. EVERY ROUND. | `mode-roulette` |
@@ -87,7 +87,11 @@ bad, and each sticker has only one pose"). `scripts/app-store/figures.ts`:
   flying over the floor leaves its shadow on the floor under it, fainter
   the higher it is; one with no floor under it in the picture (above the
   horizon, a pet peeking round the screen or clinging to a word) casts
-  none.
+  none. Every shadow lies whole on the floor, in sight: `actor` and
+  `petActor` throw when one would climb above the horizon (up the wall
+  behind) or lie under a seam's medallion (16 Dec: Coilemur's on the FFA
+  shot, Mystowl's on Teams). A figure further back on the floor casts its
+  shadow higher up it, nearer the horizon.
 - **Real-world physics, even in a cartoon** (owner, 16 Dec). A figure
   standing on the floor leans 10 degrees at most, or `actor` throws (it
   would fall); only champions and pets that fly or float stay up (Lumoth,
@@ -96,9 +100,11 @@ bad, and each sticker has only one pose"). `scripts/app-store/figures.ts`:
   light casts every shadow. Nothing touches a prop: every sticker, speech
   bubble, heart and star registers its box (`keepClear`), as does the
   Roulette dice, and once a shot is laid out `finishShot` throws if a
-  figure comes within 2 u (about 24 px on the iPhone) of one. Stickers and
-  bubbles also stay off the real screen's buttons, labels and name tags
-  (placed by eye on both devices: the Plaza's are).
+  figure comes within 2 u (about 24 px on the iPhone) of one; the FFA
+  ring's triangles are props too. A sticker reaches at most 2.5 u into a
+  real screen's playfield (`gameScreen`, `label`: over its frame, never
+  over its play), and stickers and bubbles stay off the screen's buttons,
+  labels and name tags (placed by eye on both devices: the Plaza's are).
 - **Props stay in the paw.** A champion that holds something (Tidefin's
   fin-blade, Pyranda's chestnut, Astrabun's mallet: `data-held` in its
   art) keeps that paw within 45 degrees of where it holds it: turned
@@ -110,10 +116,11 @@ bad, and each sticker has only one pose"). `scripts/app-store/figures.ts`:
   under their big heads, so a leap or a charge is drawn three-quarter
   (`ACTS.reach`: leaning in, the near paw reaching, legs and tail
   trailing), with ink speed lines behind (`speedLines`).
-- **Clear of the seams.** No figure stands on a seam's medallion, so the
-  strip joins cleanly: `actor` and `petActor` throw when one would, naming
-  the shot, figure and seam, and `seamRoom` says how far in from an edge a
-  figure must stand where the medallion sits by the floor.
+- **Clear of the seams.** No figure, shadow, sticker or bubble lies on a
+  seam's medallion, so the strip joins cleanly: `clearOfSeams` throws when
+  one would, naming the shot, the thing and the seam, and `seamRoom` says
+  how far in from an edge a figure must stand where the medallion sits by
+  the floor.
 - **Skills stay in the screens.** The battle draws its effects as light for
   a dark court; laid on the bright poster colours outside the screen they
   wash out (tried 16 Dec with Crest Flare and Frost Breath, captured as the
@@ -136,11 +143,30 @@ elements, 70 `SPIRE_FLOORS`, seven raid bosses, `RULES.roundsToWin` 3, a
 party of 4, 504 champion skins; checked 16 Dec): the champions, elements,
 Spire floors, raid bosses and pet names are read from the code by
 `compose.ts`; recheck the rest when the game changes (CLAUDE.md, "What
-goes out uses the latest information"). The Plaza follows the clock (its walkers wander, its Orb Shower comes and
-goes, its pigeons land at random), so the shot places the two townsfolk by
-the fountain at fixed spots near the player and stands everyone else
-still (`MOMENTS.plaza`, `__folkSpots` in `scenes.ts`), and its hearts sit
-over the grass and trees, where no pigeon walks. The store build has no Beta mark, and the script hides
+goes out uses the latest information").
+
+The Plaza follows the clock and chance (its walkers wander, its pitch bots
+score, its Orb Shower comes every quarter hour, its pigeons walk and fly
+at random), so its capture pins them (`MOMENTS.plaza` in
+`screenshots.spec.ts`, the `plaza` scene in `scenes.ts`), and every run
+frames the same Plaza:
+
+- the page's `Math.random` is seeded (`__seed`), and its clock moved by
+  under 15 minutes so it stands 7 minutes before the next Orb Shower,
+  never in one (`__showerIn`; time still runs);
+- the Stroller, the Sightseer and the Dancer stand at fixed spots near the
+  player (`__folkSpots`), clear of the banner, the Orb Shower line, the
+  jump pads (one standing on a pad bounces) and the stickers; both Runway
+  Models stand off the top, out of the Orb Shower line; everyone else
+  stands still, and so do the pitch bots (their goals flash on the pitch
+  and post to the feed);
+- the capture waits until the browser draws each townsperson on its spot
+  (it walks them over, rather than jumping), then for a calm moment: every
+  pigeon on the ground and clear of the people, no emote bubble fading in
+  or out, no feed line and no event banner. It throws after 30 s, naming
+  what never settled.
+
+Its hearts sit over the grass and trees, where no pigeon walks. The store build has no Beta mark, and the script hides
 `.beta-tag` in case a screen shows one.
 
 ## How they are made

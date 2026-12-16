@@ -480,8 +480,66 @@ export const SCENES: Scene[] = [
           o.tx = null;
           o.wait = 600;
         }
+        // The pitch bots stand still too: their goals flash on the pitch
+        // and post to the feed.
+        w.__plazaWorld.botStick = () => ({ x: 0, y: 0 });
       });
-      await page.waitForTimeout(2500);
+      // The browser walks a townsperson over to a new spot it hears of,
+      // rather than jumping: wait until it draws each one where it stands.
+      await page.waitForFunction(
+        () => {
+          const w = window as any;
+          const spots = w.__folkSpots;
+          if (!spots) return true;
+          const drawn = [...(w.__plaza?.others?.values() ?? [])];
+          return (
+            (w.__plazaWorld.copies.get(1)?.folk ?? [])
+              // (A spot past the server's view, PLAZA.view, is never drawn.)
+              .filter((o: any) => spots[o.profile?.name]?.[1] > -580)
+              .every((o: any) =>
+                drawn.some(
+                  (b: any) =>
+                    b.name === o.profile.name &&
+                    Math.hypot(b.x - o.body.x, b.y - o.body.y) < 3,
+                ),
+              )
+          );
+        },
+        undefined,
+        { timeout: 20_000, polling: 250 },
+      );
+      // Then a calm moment: every pigeon on the ground and clear of the
+      // people (one walks or flutters over a head otherwise), and no
+      // emote bubble halfway in or out (plaza-scene.ts, the bubble's fade).
+      let blockers: string[] = [];
+      for (let t = 0; t < 300; t++) {
+        blockers = await page.evaluate(() => {
+          const d = (window as any).__plaza;
+          const people = [d.P, ...d.others.values()];
+          const out: string[] = [];
+          d.animals().pigeons.forEach((b: any, i: number) => {
+            if (b.fly) out.push(`pigeon ${i} flying`);
+            for (const o of people)
+              if (Math.hypot(b.x - o.x, b.y - o.y) <= 70)
+                out.push(`pigeon ${i} by ${o.name}`);
+          });
+          for (const o of people)
+            // (The bubble fades in over its first 0.15 s and out over its
+            // last 0.3 s; at or under 0 it is gone.)
+            if (o.emoteT > 0 && (o.emoteT < 0.35 || o.emoteT > 2.4))
+              out.push(`${o.name}'s emote fading`);
+          // The feed (a goal, a lap) and the event banner come and go.
+          if (document.querySelector("#pz-feed > *")) out.push("a feed line");
+          if (document.querySelector("#pz-banner.on")) out.push("the banner");
+          return out;
+        });
+        if (!blockers.length) break;
+        await page.waitForTimeout(100);
+      }
+      if (blockers.length)
+        throw new Error(
+          `plaza: no calm moment in 30 s (${blockers.join(", ")})`,
+        );
     },
   },
 ];

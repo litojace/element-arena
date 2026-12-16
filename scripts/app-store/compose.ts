@@ -32,10 +32,13 @@ import {
   seamRoom,
   speedLines,
   finishShot,
+  gameScreen,
   keepClear,
+  label,
   mirrored,
   startShot,
   type Actor,
+  clearOfSeams,
 } from "./figures";
 
 export { token };
@@ -191,6 +194,14 @@ export function screen(
   const h = innerH + 2 * bezel;
   const outer = o.bare ? 0.8 * c.u : 2.4 * c.u;
   const inner = o.bare ? outer : Math.max(0.4 * c.u, outer - bezel);
+  // Its playfield, for the check that keeps stickers off it (the tilt of a
+  // degree or two is within the edge a sticker may take).
+  gameScreen(c, {
+    x0: o.x * c.width + bezel,
+    x1: o.x * c.width + bezel + innerW,
+    y0: o.y * c.height + bezel,
+    y1: o.y * c.height + bezel + innerH,
+  });
   return `<div style="position:absolute;left:${px(o.x * c.width)};top:${px(o.y * c.height)};width:${px(w)};height:${px(h)};transform:rotate(${o.tilt ?? 0}deg);border-radius:${px(outer)};box-shadow:${px(1.4 * c.u)} ${px(1.6 * c.u)} 0 ${INK}cc;background:${INK};z-index:${o.z ?? 3}"><div style="position:absolute;left:${px(bezel)};top:${px(bezel)};width:${px(innerW)};height:${px(innerH)};border-radius:${px(inner)};overflow:hidden"><img src="${c.shot}" style="display:block;width:100%;height:100%"></div></div>`;
 }
 
@@ -241,12 +252,15 @@ export function sticker(
   // the padding and border, a little more for the tilt): figures keep clear.
   const w = (text.length * 0.6 + 1.4) * size * 1.08;
   const h = size * 1.9;
-  keepClear(c, `"${text}" sticker`, {
+  const box = {
     x0: o.x * c.width - w / 2,
     x1: o.x * c.width + w / 2,
     y0: o.y * c.height - h / 2,
     y1: o.y * c.height + h / 2,
-  });
+  };
+  keepClear(c, `"${text}" sticker`, box);
+  label(c, `"${text}" sticker`, box);
+  clearOfSeams(c, `"${text}" sticker`, box);
   return `<div style="position:absolute;left:${px(o.x * c.width)};top:${px(o.y * c.height)};transform:translate(-50%,-50%) rotate(${o.rot ?? -8}deg);font:400 ${px(size)}/1 Anton, sans-serif;text-transform:uppercase;letter-spacing:.05em;color:${INK};background:${bg};padding:${px(size * 0.3)} ${px(size * 0.5)} ${px(size * 0.22)};border:${px(0.5 * c.u)} solid ${INK};border-radius:${px(size * 0.25)};box-shadow:${px(0.7 * c.u)} ${px(0.8 * c.u)} 0 ${INK};white-space:nowrap;z-index:10">${text}</div>`;
 }
 
@@ -284,12 +298,14 @@ function bubble(
 ) {
   const size = 4 * c.u;
   const tail = o.tail ?? "left";
-  keepClear(c, `"${text}" bubble`, {
+  const box = {
     x0: o.x * c.width,
     x1: o.x * c.width + (text.length * 0.62 + 1.6) * size,
     y0: o.y * c.height,
     y1: o.y * c.height + size * 2.4,
-  });
+  };
+  keepClear(c, `"${text}" bubble`, box);
+  clearOfSeams(c, `"${text}" bubble`, box);
   return `<div style="position:absolute;left:${px(o.x * c.width)};top:${px(o.y * c.height)};transform:rotate(${o.rot ?? 0}deg);font:800 ${px(size)}/1 Archivo, sans-serif;color:${INK};background:${PAPER};padding:${px(size * 0.45)} ${px(size * 0.7)} ${px(size * 0.35)};border:${px(0.5 * c.u)} solid ${INK};border-radius:${px(size)};box-shadow:${px(0.7 * c.u)} ${px(0.8 * c.u)} 0 ${INK};white-space:nowrap;z-index:10">${text}<span style="position:absolute;${tail}:${px(size * 0.9)};bottom:${px(-size * 0.62)};width:${px(size * 0.7)};height:${px(size * 0.7)};background:${PAPER};border-right:${px(0.5 * c.u)} solid ${INK};border-bottom:${px(0.5 * c.u)} solid ${INK};transform:rotate(${tail === "left" ? 45 : 45}deg)"></span></div>`;
 }
 
@@ -460,6 +476,13 @@ function ffaBackdrop(
           const a = (Math.PI * 2 * i) / 8 + Math.PI / 8;
           const x = cx + Math.cos(a) * (rx + 7 * u);
           const y = cy + Math.sin(a) * (ry + 6 * u);
+          // Each of the ring's triangles is a prop: no ear or paw on it.
+          keepClear(c, "ring's triangle", {
+            x0: x - 2.2 * u,
+            x1: x + 2.2 * u,
+            y0: y - 2.2 * u,
+            y1: y + 2.2 * u,
+          });
           const deg = (a * 180) / Math.PI + 90;
           return `<polygon points="0,${f(2.2 * u)} ${f(-2 * u)},${f(-1.2 * u)} ${f(2 * u)},${f(-1.2 * u)}" transform="translate(${f(x)} ${f(y)}) rotate(${f(deg + 180)})" fill="${GOLD}" stroke="${INK}" stroke-width="${f(0.4 * u)}"/>`;
         }).join(""),
@@ -612,6 +635,85 @@ const ROLL_CALL: Beat[] = [
   { pose: ACTS.think, mood: "focus", rot: -4 },
 ];
 
+/** Sunbara hops up, waving hello. */
+function plazaHello(c: Ctx, o: { x: number; y: number; h: number }) {
+  return actor(c, "sunbara", {
+    x: o.x,
+    y: o.y,
+    h: o.h,
+    mood: "happy",
+    pose: ACTS.wave,
+    rot: -8,
+    air: 5,
+  });
+}
+
+const PLAZA_HEADLINE = {
+  text: "The Plaza\nis the vibe",
+  kicker: "Hang out · play · make friends",
+};
+
+/** The iPhone's Plaza: the capture edge to edge, faded into the strip. */
+function plazaIphone(c: Ctx) {
+  const pink = token("mode-ffa");
+  return [
+    `<img src="${c.shot}" style="position:absolute;inset:0;width:100%;height:100%;-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);z-index:1">`,
+    `<div style="position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(0deg, ${INK}aa, transparent);z-index:2"></div>`,
+    // Chat and hearts over the open plaza, clear of the game's own
+    // buttons and labels (TODAY, MAP, the LOBBY | PLAZA tabs, the PLAZA
+    // MAP sign) and of every name tag: each spot looked at.
+    bubble(c, "gg!! rematch?", { x: 0.05, y: 0.38, rot: -4 }),
+    bubble(c, "ur pet is so cute", { x: 0.6, y: 0.13, rot: 3 }),
+    bubble(c, "meet @ the fountain", {
+      x: 0.1,
+      y: 0.5,
+      rot: -3,
+      tail: "right",
+    }),
+    // Hearts over the grass and trees at the edges, clear of the paving
+    // the pigeons walk.
+    token2(c, "heart", { x: 0.035, y: 0.33, s: 8, rot: -12, fill: pink }),
+    token2(c, "heart", { x: 0.965, y: 0.49, s: 10, rot: 14, fill: pink }),
+    plazaHello(c, { x: 0.56, y: 0.99, h: 34 }),
+    headline(c, {
+      ...PLAZA_HEADLINE,
+      x: 0.03,
+      y: 0.655,
+      size: 10.5,
+      rot: -3,
+    }),
+  ].join("");
+}
+
+/** The iPad's Plaza: the capture on a screen of its own, whole and
+ * unfaded (its HUD runs down both sides), clear of the seam medallions at
+ * its top-right and bottom-left corners, the chat round it. */
+function plazaIpad(c: Ctx) {
+  const pink = token("mode-ffa");
+  return [
+    headline(c, { ...PLAZA_HEADLINE, x: 0.03, y: 0.04, size: 8, rot: -3 }),
+    screen(c, { x: 0.34, y: 0.25, w: 0.62, tilt: 1.5, bare: true }),
+    bubble(c, "meet @ the fountain", {
+      x: 0.47,
+      y: 0.08,
+      rot: 3,
+      tail: "right",
+    }),
+    bubble(c, "gg!! rematch?", { x: 0.02, y: 0.33, rot: -4 }),
+    bubble(c, "ur pet is so cute", {
+      x: 0.55,
+      y: 0.86,
+      rot: 3,
+      tail: "right",
+    }),
+    token2(c, "heart", { x: 0.31, y: 0.29, s: 6, rot: -12, fill: pink }),
+    token2(c, "heart", { x: 0.92, y: 0.93, s: 6, rot: 14, fill: pink }),
+    token2(c, "star", { x: 0.44, y: 0.93, s: 6, rot: 12, fill: GOLD }),
+    // On the back of the floor, its shadow clear of the seam's medallion.
+    plazaHello(c, { x: 0.18, y: 0.745, h: 20 }),
+  ].join("");
+}
+
 export const SHOTS: Shot[] = [
   {
     // The hook: Lumiwick's painting filling half the frame, its fire
@@ -722,7 +824,7 @@ export const SHOTS: Shot[] = [
           rot: -2,
         }),
         sticker(c, "Best of five", {
-          x: c.ipad ? 0.2 : 0.16,
+          x: c.ipad ? 0.29 : 0.19,
           y: c.ipad ? 0.12 : 0.14,
           rot: -9,
         }),
@@ -772,7 +874,9 @@ export const SHOTS: Shot[] = [
             // Each row stands in the gaps of the one in front.
             const x =
               left + (span * (k + nudge + 0.5 * (depth % 2) + 0.25)) / perRow;
-            const y = 0.985 - depth * (c.ipad ? 0.113 : 0.15);
+            // (On the iPhone a step of 0.14: the back row's shadows stay below
+            // the floor's horizon.)
+            const y = 0.985 - depth * (c.ipad ? 0.113 : 0.14);
             return actor(c, id, {
               ...act,
               x,
@@ -866,27 +970,30 @@ export const SHOTS: Shot[] = [
           rot: -3,
           z: 6,
         }),
-        // Mystowl flies up over its partner, its shadow on the floor below.
+        // Mystowl flies up over its partner, high above the floor's
+        // horizon, so no shadow: lower, its shadow fell on the seam's
+        // medallion or behind Pangrove.
         actor(c, "mystowl", {
-          x: c.ipad ? 0.9 : 0.905,
-          y: 0.93,
-          h: c.ipad ? 20 : 32,
+          x: c.ipad ? 0.9 : 0.895,
+          y: c.ipad ? 0.6 : 0.55,
+          h: c.ipad ? 18 : 22,
           flip: true,
           mood: "normal",
           pose: ACTS.point,
           rot: -10,
-          air: c.ipad ? 22 : 21,
+          air: 2,
           z: 7,
         }),
+        // Over the screen's top corners on the iPad, off its play.
         sticker(c, "Blue team", {
-          x: c.ipad ? 0.17 : 0.13,
-          y: c.ipad ? 0.41 : 0.3,
-          rot: -8,
+          x: c.ipad ? 0.2 : 0.15,
+          y: c.ipad ? 0.26 : 0.24,
+          rot: c.ipad ? -4 : -8,
         }),
         sticker(c, "Red team", {
-          x: c.ipad ? 0.83 : 0.87,
-          y: c.ipad ? 0.41 : 0.3,
-          rot: 8,
+          x: c.ipad ? 0.8 : 0.85,
+          y: c.ipad ? 0.26 : 0.24,
+          rot: c.ipad ? 4 : 8,
         }),
         headline(c, {
           text: "Bring your duo",
@@ -905,59 +1012,58 @@ export const SHOTS: Shot[] = [
     scene: "ffa",
     color: "mode-ffa",
     compose: (c) => {
-      // On the iPad a little narrower, so Pyranda, held clear of the seam's
-      // medallion, stays clear of the screen's corner too.
-      const w = c.ipad ? 0.46 : 0.48;
+      // The screen sits high, so the floor below has room: the two who
+      // charge stand under its corners, and the two who jump in from the
+      // sides have open floor under them for their shadows.
+      const w = c.ipad ? 0.42 : 0.44;
       const x = (1 - w) / 2;
-      const y = c.ipad ? 0.32 : 0.33;
+      const y = c.ipad ? 0.27 : 0.26;
       // The device frame's measured centre and size (screen(): the
       // capture's aspect inside a 1.5u bezel): the ring is centred on it.
       const bezel = 1.5 * c.u;
       const frameW = w * c.width;
       const frameH = ((frameW - 2 * bezel) * c.height) / c.width + 2 * bezel;
       const frameCy = (y * c.height + frameH / 2) / c.height;
-      // Pyranda charges in low from the left, clear of the seam's medallion.
-      const pyrandaX = Math.max(
-        c.ipad ? 0.14 : 0.16,
-        seamRoom(c, "left", c.ipad ? 22 : 42),
-      );
+      // Sized and placed between the ring's triangles (props, keepClear).
+      const below = c.ipad ? 18 : 28;
       return [
         // The owner's pick (8 Dec): B, the closing ring round the frame.
         ffaBackdrop(c, process.env.FFA_FX ?? "B", frameCy, frameW, frameH),
         screen(c, { x, y, w, tilt: 1.5 }),
-        // Four ways in: two jump in from the top corners, two charge
-        // along the floor, everyone at the ring in the middle.
-        // Jumped up off the floor, their shadows down on it.
+        // Jumped up off the floor at the sides, their shadows down on it.
+        // (On the iPad its ground is further back, by the horizon: nearer,
+        // its shadow lay under the seam's medallion.)
         actor(c, "coilemur", {
-          x: c.ipad ? 0.12 : 0.13,
-          y: 0.9,
-          h: c.ipad ? 22 : 30,
+          x: c.ipad ? 0.1 : 0.15,
+          y: c.ipad ? 0.73 : 0.93,
+          h: c.ipad ? 18 : 24,
           mood: "focus",
           pose: ACTS.leap,
           rot: 18,
-          air: c.ipad ? 30 : 38,
+          air: c.ipad ? 14 : 40,
         }),
         actor(c, "sunbara", {
-          x: c.ipad ? 0.88 : 0.87,
-          y: 0.9,
-          h: c.ipad ? 22 : 30,
+          x: c.ipad ? 0.91 : 0.87,
+          y: 0.93,
+          h: c.ipad ? 20 : 28,
           flip: true,
           mood: "happy",
           pose: ACTS.tuck,
           rot: -18,
-          air: c.ipad ? 30 : 38,
+          air: c.ipad ? 34 : 40,
         }),
+        // Charging along the floor under the screen's corners.
         speedLines(c, {
-          x: pyrandaX - 0.035,
-          y: 0.86,
+          x: c.ipad ? 0.23 : 0.255,
+          y: 0.9,
           angle: -12,
-          len: c.ipad ? 9 : 12,
+          len: c.ipad ? 8 : 10,
           n: 3,
         }),
         actor(c, "pyranda", {
-          x: pyrandaX,
+          x: c.ipad ? 0.275 : 0.3,
           y: 0.985,
-          h: c.ipad ? 22 : 42,
+          h: below,
           mood: "normal",
           // Its chestnut is in its right paw: it reaches with the left.
           pose: mirrored(ACTS.charge),
@@ -966,9 +1072,9 @@ export const SHOTS: Shot[] = [
           air: 3,
         }),
         actor(c, "shadopus", {
-          x: c.ipad ? 0.86 : 0.84,
+          x: c.ipad ? 0.725 : 0.7,
           y: 0.985,
-          h: c.ipad ? 30 : 42,
+          h: below,
           mood: "hurt",
           pose: ACTS.scared,
           rot: -6,
@@ -981,11 +1087,7 @@ export const SHOTS: Shot[] = [
           align: "center",
           size: c.ipad ? 7.5 : 9.5,
         }),
-        sticker(c, "4 players", {
-          x: c.ipad ? 0.8 : 0.3,
-          y: c.ipad ? 0.225 : 0.255,
-          rot: -10,
-        }),
+        sticker(c, "4 players", { x: 0.5, y: 0.93, rot: -4 }),
       ].join("");
     },
   },
@@ -1072,76 +1174,12 @@ export const SHOTS: Shot[] = [
     },
   },
   {
-    // The Plaza, edge to edge, with chat, emotes and hearts flying out.
+    // The Plaza with chat, emotes and hearts flying out: edge to edge on
+    // the iPhone; on the iPad a screen of its own, so no fade washes over
+    // the game's HUD down its sides.
     scene: "plaza",
     color: "el-nature",
-    compose: (c) => {
-      const pink = token("mode-ffa");
-      return [
-        `<img src="${c.shot}" style="position:absolute;inset:0;width:100%;height:100%;-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);z-index:1">`,
-        `<div style="position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(0deg, ${INK}aa, transparent);z-index:2"></div>`,
-        // Chat and hearts over the open plaza, clear of the game's own
-        // buttons and labels (TODAY, MAP, the LOBBY | PLAZA tabs) and of
-        // every name tag: each spot looked at on both devices.
-        bubble(c, "gg!! rematch?", {
-          x: c.ipad ? 0.04 : 0.05,
-          y: c.ipad ? 0.21 : 0.4,
-          rot: -4,
-        }),
-        bubble(c, "ur pet is so cute", {
-          x: 0.62,
-          y: 0.2,
-          rot: 3,
-          tail: "right",
-        }),
-        bubble(c, "meet @ the fountain", {
-          x: c.ipad ? 0.3 : 0.19,
-          y: c.ipad ? 0.29 : 0.52,
-          rot: -3,
-          tail: "right",
-        }),
-        // Hearts over the grass and trees at the edges: the plaza's paving
-        // is where its pigeons walk (placed at random each visit).
-        token2(c, "heart", {
-          x: c.ipad ? 0.62 : 0.035,
-          y: c.ipad ? 0.62 : 0.33,
-          s: 8,
-          rot: -12,
-          fill: pink,
-        }),
-        token2(c, "heart", {
-          x: c.ipad ? 0.95 : 0.965,
-          y: c.ipad ? 0.36 : 0.49,
-          s: 10,
-          rot: 14,
-          fill: pink,
-        }),
-        // A star on the iPad's grass; the iPhone's view has no clear spot
-        // for one (its paving is the pigeons' and the pets').
-        c.ipad
-          ? token2(c, "star", { x: 0.8, y: 0.45, s: 6, rot: 12, fill: GOLD })
-          : "",
-        // On the path at the bottom, clear of every HUD button: Sunbara
-        // hops up waving hello.
-        actor(c, "sunbara", {
-          x: 0.56,
-          y: 0.99,
-          h: c.ipad ? 24 : 34,
-          mood: "happy",
-          pose: ACTS.wave,
-          rot: -8,
-          air: 5,
-        }),
-        headline(c, {
-          text: "The Plaza\nis the vibe",
-          kicker: "Hang out · play · make friends",
-          x: 0.03,
-          y: c.ipad ? 0.72 : 0.655,
-          size: c.ipad ? 8 : 10.5,
-          rot: -3,
-        }),
-      ].join("");
-    },
+    compose: (c) => (c.ipad ? plazaIpad(c) : plazaIphone(c)),
   },
   {
     // One champion in four skins, a line-up on spotlights.
@@ -1229,8 +1267,8 @@ export const SHOTS: Shot[] = [
           rot: -2,
         }),
         sticker(c, "Try on free", {
-          x: c.ipad ? 0.44 : 0.47,
-          y: c.ipad ? 0.3 : 0.32,
+          x: c.ipad ? 0.38 : 0.47,
+          y: c.ipad ? 0.33 : 0.32,
           rot: 8,
         }),
       ].join("");
@@ -1251,23 +1289,24 @@ export const SHOTS: Shot[] = [
         // A Quillpup and a Shellkin on the floor, a Sproutling (it flies)
         // up to the left, its shadow on the floor below it.
         petActor(c, "pet-quillpup-cometking", {
-          x: c.ipad ? 0.5 : 0.39,
+          x: c.ipad ? 0.62 : 0.46,
           y: 0.975,
           h: c.ipad ? 16 : 20,
           flip: true,
         }),
         petActor(c, "pet-shellkin-captain", {
-          x: c.ipad ? 0.6 : 0.5,
+          x: c.ipad ? 0.71 : 0.56,
           y: 0.98,
           h: c.ipad ? 14 : 18,
         }),
         petActor(c, "pet-sproutling-grove", {
-          // Up in the clear air left of the screen.
+          // Up in the clear air left of the screen (on the iPad over the
+          // back of the floor, its shadow clear of the seam's medallion).
           x: 0.12,
-          y: 0.97,
+          y: c.ipad ? 0.72 : 0.97,
           h: c.ipad ? 12 : 15,
           rot: 8,
-          air: c.ipad ? 36 : 40,
+          air: c.ipad ? 11 : 40,
         }),
         // On the floor: Tidefin strolls in with its Shellkin trotting
         // after it (neither flies), and a Sproutling, which does, bobbing
@@ -1306,11 +1345,12 @@ export const SHOTS: Shot[] = [
           align: "center",
           size: c.ipad ? 8 : 10,
         }),
+        // Clear of the seam's medallion at the bottom-left.
         sticker(c, "Follows you everywhere", {
-          x: c.ipad ? 0.2 : 0.14,
+          x: c.ipad ? 0.335 : 0.24,
           y: c.ipad ? 0.93 : 0.9,
           rot: -6,
-          size: c.ipad ? 3.8 : 4.6,
+          size: c.ipad ? 3.4 : 4.4,
         }),
       ].join("");
     },
@@ -1359,7 +1399,7 @@ export const SHOTS: Shot[] = [
           rot: 2,
         }),
         sticker(c, "New", {
-          x: c.ipad ? 0.08 : 0.07,
+          x: c.ipad ? 0.13 : 0.09,
           y: c.ipad ? 0.26 : 0.25,
           rot: -10,
           kind: "new",

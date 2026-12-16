@@ -304,6 +304,8 @@ export function startShot(c: Ctx) {
       log.filter((e) => e.shot !== c.index + 1),
     );
   PROPS.delete(`${c.width}x${c.height}#${c.index}`);
+  SCREENS.delete(`${c.width}x${c.height}#${c.index}`);
+  LABELS.delete(`${c.width}x${c.height}#${c.index}`);
   FIGURES.delete(`${c.width}x${c.height}#${c.index}`);
   const set = CAST.get(`${c.width}x${c.height}`);
   if (!set) return;
@@ -341,6 +343,36 @@ export function keepClear(
   const key = `${c.width}x${c.height}#${c.index}`;
   PROPS.set(key, [...(PROPS.get(key) ?? []), { name, ...r }]);
 }
+/**
+ * The real game screens in this shot (their playfield, inside the bezel)
+ * and the words laid over the shot (stickers), to keep the words off the
+ * game: a sticker may sit on a screen's edge or corner, not over its play.
+ */
+const SCREENS = new Map<
+  string,
+  { x0: number; y0: number; x1: number; y1: number }[]
+>();
+const LABELS = new Map<
+  string,
+  { name: string; x0: number; y0: number; x1: number; y1: number }[]
+>();
+export function gameScreen(
+  c: Ctx,
+  r: { x0: number; y0: number; x1: number; y1: number },
+) {
+  const key = `${c.width}x${c.height}#${c.index}`;
+  SCREENS.set(key, [...(SCREENS.get(key) ?? []), r]);
+}
+export function label(
+  c: Ctx,
+  name: string,
+  r: { x0: number; y0: number; x1: number; y1: number },
+) {
+  const key = `${c.width}x${c.height}#${c.index}`;
+  LABELS.set(key, [...(LABELS.get(key) ?? []), { name, ...r }]);
+}
+/** How far into a game screen a sticker may reach (its frame and corner), in u. */
+const ON_SCREEN_EDGE = 2.5;
 /** The figures laid in this shot, to check against its props once it is whole. */
 const FIGURES = new Map<
   string,
@@ -358,6 +390,18 @@ function placed(c: Ctx, id: string, x: number, y: number, h: number) {
  */
 export function finishShot(c: Ctx) {
   const key = `${c.width}x${c.height}#${c.index}`;
+  const edge = ON_SCREEN_EDGE * c.u;
+  for (const l of LABELS.get(key) ?? [])
+    for (const g of SCREENS.get(key) ?? [])
+      if (
+        l.x1 > g.x0 + edge &&
+        l.x0 < g.x1 - edge &&
+        l.y1 > g.y0 + edge &&
+        l.y0 < g.y1 - edge
+      )
+        throw new Error(
+          `app store shot ${c.index + 1} (${c.width}x${c.height}): the ${l.name} covers the game screen's play; keep it on the frame's edge at most`,
+        );
   const m = 2 * c.u;
   for (const f of FIGURES.get(key) ?? [])
     for (const p of PROPS.get(key) ?? [])
@@ -409,7 +453,8 @@ export function actor(c: Ctx, id: CharacterId, o: Actor) {
   const ground = o.y * c.height;
   const lift = (o.air ?? 0) * c.u;
   const z = o.z ?? 5;
-  clearOfSeams(c, id, x, ground - lift, h);
+  clearOfSeams(c, id, figureBox(x, ground - lift, h));
+  if (o.y >= floorTop(c)) shadowOnFloor(c, id, x, ground, h);
   castOnce(c, id, o.pose, o.mood ?? "happy");
   const held = heldPart(id, o.dir ?? "down", o.look);
   const turnOf = (v: Pose[keyof Pose]) =>
@@ -469,25 +514,68 @@ export const seamMedallion = (
   y: k % 2 ? c.height * 0.9 : c.height * 0.08,
   r: 15 * c.u,
 });
+/** A box in this shot's px. */
+export type Box = { x0: number; x1: number; y0: number; y1: number };
+/** The box of a figure h tall with its feet at (x, y): the art's width either side, its height up. */
+const figureBox = (x: number, y: number, h: number): Box => ({
+  x0: x - h * 0.45,
+  x1: x + h * 0.45,
+  y0: y - h,
+  y1: y,
+});
 /**
- * Throws when a figure h tall with its feet at (x, y) in this shot would
- * stand on one of its seams' medallions, so the strip joins cleanly
- * (owner's LEAD, 16 Dec). Its box: the art's width either side, its height up.
+ * The box of the floor shadow a figure h tall casts from its feet at
+ * (x, y) by LIGHT: the figure flattened to LIGHT.length of its height and
+ * leant back by LIGHT.lean (castShadows), plus its soft edge.
  */
-function clearOfSeams(c: Ctx, id: string, x: number, y: number, h: number) {
+const shadowBox = (x: number, y: number, h: number): Box => {
+  const rise = h * LIGHT.length * 1.15;
+  return {
+    x0: x - h * 0.45 + Math.min(0, LIGHT.lean) * rise,
+    x1: x + h * 0.45 + Math.max(0, LIGHT.lean) * rise,
+    y0: y - rise,
+    y1: y + h * 0.03,
+  };
+};
+/**
+ * Throws when a figure, its floor shadow, a sticker or a bubble would lie
+ * on one of this shot's seam medallions, so the strip joins cleanly and
+ * nothing hides under one or covers one (owner's LEAD, 16 Dec).
+ */
+export function clearOfSeams(c: Ctx, what: string, box: Box) {
   for (const k of [c.index - 1, c.index]) {
     if (k < 0 || k > c.count - 2) continue;
     const m = seamMedallion(c, k);
     const mx = m.x - c.index * c.width;
     const near = {
-      x: Math.max(x - h * 0.45, Math.min(mx, x + h * 0.45)),
-      y: Math.max(y - h, Math.min(m.y, y)),
+      x: Math.max(box.x0, Math.min(mx, box.x1)),
+      y: Math.max(box.y0, Math.min(m.y, box.y1)),
     };
     if (Math.hypot(near.x - mx, near.y - m.y) < m.r + 1.5 * c.u)
       throw new Error(
-        `app store shot ${c.index + 1}: ${id} at (${(x / c.width).toFixed(3)}, ${(y / c.height).toFixed(3)}) overlaps the medallion on seam ${k + 1} (${c.width}x${c.height})`,
+        `app store shot ${c.index + 1}: ${what} at x ${(box.x0 / c.width).toFixed(3)}–${(box.x1 / c.width).toFixed(3)}, y ${(box.y0 / c.height).toFixed(3)}–${(box.y1 / c.height).toFixed(3)} overlaps the medallion on seam ${k + 1} (${c.width}x${c.height})`,
       );
   }
+}
+
+/**
+ * Throws unless the floor shadow a figure h tall casts from its feet at
+ * (x, ground) lies whole on the floor, in sight: below the floor's
+ * horizon (never up the wall behind it) and clear of the seam medallions.
+ */
+function shadowOnFloor(
+  c: Ctx,
+  id: string,
+  x: number,
+  ground: number,
+  h: number,
+) {
+  const box = shadowBox(x, ground, h);
+  if (box.y0 < floorTop(c) * c.height)
+    throw new Error(
+      `app store shot ${c.index + 1}: ${id}'s shadow reaches y ${(box.y0 / c.height).toFixed(3)}, above the floor's horizon at ${floorTop(c)} (${c.width}x${c.height}): stand it nearer`,
+    );
+  clearOfSeams(c, `${id}'s shadow`, box);
 }
 
 /**
@@ -555,7 +643,9 @@ export function petActor(c: Ctx, skin: string, o: PetActor) {
   const x = o.x * c.width;
   const ground = o.y * c.height;
   const z = o.z ?? 6;
-  clearOfSeams(c, skin, x, ground - lift, h * 0.9);
+  clearOfSeams(c, skin, figureBox(x, ground - lift, h * 0.9));
+  if (o.air !== "off" && o.y >= floorTop(c))
+    shadowOnFloor(c, skin, x, ground, h * 0.8);
   if (o.air !== "off") placed(c, skin, x, ground - lift, h * 0.9);
   logCast(c, skin, o.air === "off" ? "peeking" : "pet", x, ground - lift, h);
   const draw = (fx: number, fy: number, zz: number) => {
