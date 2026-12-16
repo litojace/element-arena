@@ -536,13 +536,13 @@ ${denPicks}
 // The "New" strip under the hero's buttons: what changed lately, each a
 // link to where the page shows it. Only what is merged on main. 16 Dec:
 // Goldmend (the Shop spotlight opens on one), Mythical pets, the Plaza for
-// PLAZA.capacity.
+// PLAZA.capacity; the Weekend Cup (4 Dec) left so the strip stays two rows
+// on a phone held upright (website.spec.ts, "the first screen").
 const newItems = [
   ["#skins", "Goldmend Mythicals"],
   ["#pets", "Mythical pets"],
   ["#plaza", `Plaza for ${PLAZA.capacity}`],
   ["#ffa", "Roulette"],
-  ["#cup", "Weekend Cup"],
 ] as const;
 const newList = newItems
   .map(([href, label]) =>

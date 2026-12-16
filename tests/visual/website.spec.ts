@@ -357,9 +357,8 @@ test.describe("website", () => {
       expect(screens).toBeLessThanOrEqual(most);
     });
 
-  // Each "New" link opens its tab and brings it into view: pets and the
-  // heritage sets in the Shop, Roulette's Free-for-all and the Weekend Cup
-  // in Ways to play.
+  // Each "New" link opens its tab and brings it into view, whatever the
+  // strip lists today (gen-data.ts newItems), in the Shop or Ways to play.
   for (const [w, h] of [
     [390, 844],
     [844, 390],
@@ -370,7 +369,11 @@ test.describe("website", () => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.setViewportSize({ width: w, height: h });
       await openSite(page);
-      for (const id of ["ffa", "pets", "heritage", "cup"]) {
+      const news = await page
+        .locator(".new-list a")
+        .evaluateAll((as) => as.map((a) => a.getAttribute("href")!.slice(1)));
+      expect(news.length).toBeGreaterThanOrEqual(4);
+      for (const id of news) {
         await page.locator(`.new-list a[href="#${id}"]`).click();
         const panel = page.locator(`#${id}`);
         await expect(panel).toBeVisible();

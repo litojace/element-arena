@@ -435,11 +435,22 @@ main (d5cfe8f), not against the last round:
   - Two additions: Continue with Apple for Apple accounts, and Delete
     account at the bottom of the player card's Overview.
   - A new answer on the six languages and where to switch.
-- **The New strip** is today's news: Goldmend Mythicals (every champion's
-  second Mythical, #1273, #1277), Mythical pets (their own entrance, aura
-  and signature move, #1284 to #1297), Plaza for 50, Roulette, the Weekend
-  Cup. Squad up and Heritage sets left it. The Shop's Skins and Pets tabs
-  carry New; Heritage sets and Dens no longer do.
+- **The New strip** is today's news, written by `gen-data.ts` (`newItems`):
+  Goldmend Mythicals (every champion's second Mythical, #1273, #1277),
+  Mythical pets (their own entrance, aura and signature move, #1284 to
+  #1297), Plaza for 50 and Roulette. Squad up, Heritage sets and the
+  Weekend Cup left it, so it stays two rows on a phone held upright; the
+  Cup's tab keeps its New. The Shop's Skins and Pets tabs carry New;
+  Heritage sets and Dens no longer do. `website.spec.ts` now opens
+  whatever the strip lists, not a fixed list of tabs.
+- **Pick names fit their picks.** From 640 to 899 px wide the Pets tab's
+  three picks stood in the side column beside the picture, 49 px each, and
+  "Sproutling" ran into "Quillpup" (on the live site too); they now stand
+  under the picture. "Mexicana" ran past its heritage pick's edges on a
+  phone held upright; it now has a smaller name and less padding under
+  480 px. `website.spec.ts` ("every pick's name fits its pick") checks
+  every pick at 390 × 844, 667 × 375, 760 × 400, 844 × 390, 852 × 393 and
+  1440 × 900.
 - **The Shop spotlight** opens on Thunderglaze (Voltkit's Goldmend), so
   the strip's link lands on it. It replaced the second Void Knight piece
   (Abyssal Reaver, still in Tidefin's panel).
