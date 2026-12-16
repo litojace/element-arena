@@ -1,5 +1,4 @@
 import type { RaidState } from "../../../packages/shared/src/raid";
-import { somnaraPads } from "../../../packages/shared/src/raid-somnara";
 import { arenaViewport, PHONE_PVP_ZOOM } from "./arena-viewport";
 import type { CameraView } from "./follow-camera";
 
@@ -152,12 +151,6 @@ function clampCentre(
   return { x, y: visY - lift };
 }
 
-/**
- * What the view leans toward (raidLean): a point, and how far toward it
- * (0: none, 1: centred on it; RAID_BOSS_PULL when unsaid).
- */
-export type RaidLeanPoint = Point & { pull?: number };
-
 /** The warnings that are a dream: their answer is on the rune pads. */
 const DREAMS: ReadonlySet<string> = new Set([
   "dream-sequence",
@@ -166,34 +159,24 @@ const DREAMS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * During a dream, the rune pads are the whole fight: the view leans all the
- * way to their middle (as far as the raider's margin allows), so the pads sit
- * where the dream was laid out to be read, clear of its panel and the touch
- * controls, without a zoom. Otherwise it leans toward the nearest boss.
+ * Is a dream on? Snoozaku's rune pads are then the whole fight, laid out to
+ * be read clear of the dream panel and the touch controls in the whole-court
+ * view, so a phone shows the whole court for the dream (9 to 14 s), easing
+ * out once and back in once. Every other cast keeps the steady zoom.
  */
-export function raidLean(
-  raid: Pick<RaidState, "dream" | "variant" | "warnings">,
+export function raidDreaming(
+  raid: Pick<RaidState, "dream" | "warnings">,
   now: number,
-  boss: Point | undefined,
-): RaidLeanPoint | undefined {
-  if (
-    (raid.dream && raid.dream.until > now) ||
+) {
+  return (
+    (!!raid.dream && raid.dream.until > now) ||
     raid.warnings.some((w) => DREAMS.has(w.kind))
-  ) {
-    const pads = somnaraPads(raid.variant);
-    return {
-      x: pads.reduce((n, p) => n + p.x, 0) / pads.length,
-      y: pads.reduce((n, p) => n + p.y, 0) / pads.length,
-      pull: 1,
-    };
-  }
-  return boss;
+  );
 }
 
 /**
  * Where the follow camera aims: the raider (and where they're heading),
- * leaning toward the boss (or what raidLean names), but never so far that
- * the raider nears the edge.
+ * leaning toward the boss, but never so far that the raider nears the edge.
  * On a phone the raider always stands clear of the joystick and the skill
  * buttons (the court may scroll past the screen's edge for it), and the boss
  * does too when both fit.
@@ -205,7 +188,7 @@ export function raidFollowCentre(
   zoom: number,
   raider: Point,
   ahead: Point,
-  boss?: RaidLeanPoint,
+  boss?: Point,
   sides: ControlSides = NO_SIDES,
 ): Point {
   const lift = top / zoom / 2;
@@ -214,9 +197,8 @@ export function raidFollowCentre(
   const fx = raider.x + ahead.x,
     fy = raider.y + ahead.y;
   // The point the visible area (below the HUD) centres on.
-  const pull = boss?.pull ?? RAID_BOSS_PULL;
-  let vx = boss ? fx + (boss.x - fx) * pull : fx;
-  let vy = boss ? fy + (boss.y - fy) * pull : fy;
+  let vx = boss ? fx + (boss.x - fx) * RAID_BOSS_PULL : fx;
+  let vy = boss ? fy + (boss.y - fy) * RAID_BOSS_PULL : fy;
   let [lo, hi] = clearBand(raider.x, zoom, width, sides);
   lo = Math.max(lo, raider.x - halfW * RAIDER_MARGIN);
   hi = Math.min(hi, raider.x + halfW * RAIDER_MARGIN);
@@ -253,9 +235,10 @@ export interface RaidCameraFocus extends Point {
  * boss's cast never changes (owner, 16 Dec 2026: "nên giữ một mức zoom vào
  * tướng của mình nhẹ nhàng ... tránh zoom out toàn cảnh khi boss xài chiêu
  * vì có thể gây confusing"). It used to pull out to the whole court for
- * court-wide warnings and mechanics, and back in after. Between chapters and
- * at the end, with nobody to follow, it holds where it was. Presentation
- * only: combat stays in world coordinates.
+ * every court-wide warning and mechanic, and back in after; now only a
+ * dream does (raidDreaming). Between chapters and at the end, with nobody
+ * to follow, it holds where it was. Presentation only: combat stays in
+ * world coordinates.
  */
 export class RaidCamera {
   private x = 800;
@@ -268,14 +251,15 @@ export class RaidCamera {
     hudBottom: number,
     follow: boolean,
     focus: RaidCameraFocus | undefined,
-    /** What the view leans toward (raidLean). */
-    boss: RaidLeanPoint | undefined,
+    boss: Point | undefined,
     key: string,
     /** Milliseconds since the last frame. */
     delta: number,
     reduced: boolean,
     /** Phones: where the touch controls sit (ControlSides). */
     sides: ControlSides = NO_SIDES,
+    /** A dream is on (raidDreaming): the whole court, eased. */
+    dreaming = false,
   ): CameraView {
     width = Math.max(1, width);
     height = Math.max(1, height);
@@ -290,32 +274,46 @@ export class RaidCamera {
       this.zoom = overview.zoomX;
       return overview;
     }
-    const zoom = raidFollowZoom(width, height, top);
-    if (focus) {
-      const target = raidFollowCentre(
-        width,
-        height,
-        top,
-        zoom,
-        focus,
-        {
-          x: clamp(focus.vx * 0.16, -65, 65),
-          y: clamp(focus.vy * 0.16, -65, 65),
-        },
-        boss,
-        sides,
-      );
+    const ms = clamp(delta, 0, 100);
+    const target = dreaming
+      ? overview
+      : focus
+        ? {
+            ...raidFollowCentre(
+              width,
+              height,
+              top,
+              raidFollowZoom(width, height, top),
+              focus,
+              {
+                x: clamp(focus.vx * 0.16, -65, 65),
+                y: clamp(focus.vy * 0.16, -65, 65),
+              },
+              boss,
+              sides,
+            ),
+            zoomX: raidFollowZoom(width, height, top),
+          }
+        : { x: this.x, y: this.y, zoomX: raidFollowZoom(width, height, top) };
+    if (fresh) {
+      this.x = target.x;
+      this.y = target.y;
+      this.zoom = target.zoomX;
+    } else {
       // Eased: a camera locked to the raider jerks with every step of a
-      // network snapshot.
-      const blend = 1 - Math.exp(-clamp(delta, 0, 100) / 180);
-      this.x = fresh ? target.x : this.x + (target.x - this.x) * blend;
-      this.y = fresh ? target.y : this.y + (target.y - this.y) * blend;
+      // network snapshot, and a dream's view comes and goes gently.
+      const move = 1 - Math.exp(-ms / 180),
+        zoomBlend = 1 - Math.exp(-ms / 300);
+      this.x += (target.x - this.x) * move;
+      this.y += (target.y - this.y) * move;
+      this.zoom += (target.zoomX - this.zoom) * zoomBlend;
       // Settle exactly once there (a blend alone only ever gets closer).
       if (Math.abs(target.x - this.x) < 0.05) this.x = target.x;
       if (Math.abs(target.y - this.y) < 0.05) this.y = target.y;
+      if (Math.abs(target.zoomX - this.zoom) < 1e-4) this.zoom = target.zoomX;
     }
-    // The zoom is the screen's alone: only a resize or a turn changes it.
-    this.zoom = zoom;
+    // Never further out than the whole court.
+    const zoom = Math.max(this.zoom, overview.zoomX);
     const c = clampCentre(
       { x: this.x, y: this.y },
       zoom,

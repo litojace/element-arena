@@ -35,6 +35,14 @@ On a landscape phone (touch, at most 600 CSS px tall; tablets keep the overview)
   844×390 from zoom 0.53 to 0.37. The attacks whose answer may lie anywhere
   keep `view: "court"` in `RAID_ATTACKS` (`packages/shared/src/raid.ts`):
   they are the candidates for an off-screen marker (below).
+- **Snoozaku's dreams are the one exception** (`raidDreaming`: a running
+  dream, or a Dream Sequence, Twin Dream or Dream Tide warning). For the 9
+  to 14 s a dream lasts the phone shows the whole court, eased out once and
+  back in once: the rune pads, the eclipse icon and the dream panel were laid
+  out to be read in that view, clear of the touch controls
+  (`tests/visual/ascendant-snoozaku.spec.ts`). Leaning the steady view toward
+  the pads still put the eclipse icon off screen at 844×390 and a pad's ring
+  under the joystick at 667×375.
 - **What the steady view shows, measured.** Bots played every boss (the
   balance simulator's stand-ins, two runs each alone and in a party of four,
   sampled every quarter second), and each warning that reached the followed
@@ -102,10 +110,11 @@ copies (which one casts a shadow) and the Ascendants' own mechanics. Compared
 with the old cover zoom, the steady view shows more of every long shape and
 answer piece on the modern sizes (High Tide's islands 29% → 68% at 844×390).
 
-Where a mechanic's answer can be off screen (the rune pads, the islands,
-Split's copies: the `view: "court"` attacks), the next step proposed is a
-marker at the screen's edge pointing to it, as allies have, rather than a
-zoom.
+Where a mechanic's answer can be off screen (High Tide's islands, Split's
+copies: the `view: "court"` attacks), the next step proposed is a marker at
+the screen's edge pointing to it, as allies have, rather than a zoom. (In the
+steady view all four of a dream's rune pads showed only 63–69% of the time on
+the modern sizes, which is why dreams keep the whole court.)
 
 ## Phones: the shared top corners
 

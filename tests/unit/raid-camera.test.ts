@@ -5,10 +5,9 @@ import {
   raidCameraView,
   raidFollowCentre,
   raidFollowZoom,
-  raidLean,
+  raidDreaming,
   RAID_OVERSCROLL,
 } from "../../apps/client/src/raid-camera";
-import { somnaraPads } from "../../packages/shared/src/raid-somnara";
 import {
   arenaViewport,
   PHONE_PVP_ZOOM,
@@ -161,41 +160,50 @@ describe("raid camera on phones", () => {
   });
 });
 
-describe("what the view leans toward", () => {
-  const boss = { x: 1200, y: 300 };
+describe("a dream on a phone", () => {
   const dream = { until: 20 } as never;
-  it("is the boss, or the rune pads' middle all the way while a dream runs", () => {
+  it("is a running dream or a dream's warning, nothing else", () => {
     const none = { warnings: [] };
-    expect(raidLean(none, 10, boss)).toBe(boss);
-    expect(raidLean({ ...none, dream }, 25, boss)).toBe(boss);
-    const tide = { warnings: [{ kind: "dream-tide" }] } as never;
-    for (const variant of [undefined, "ascendant"] as const) {
-      const pads = somnaraPads(variant);
-      expect(raidLean({ ...none, dream, variant }, 10, boss)).toEqual(
-        raidLean({ ...(tide as object), variant } as never, 30, boss),
-      );
-      expect(raidLean({ ...none, dream, variant }, 10, boss)).toEqual({
-        x: pads.reduce((n, p) => n + p.x, 0) / pads.length,
-        y: pads.reduce((n, p) => n + p.y, 0) / pads.length,
-        pull: 1,
-      });
-    }
+    expect(raidDreaming(none, 10)).toBe(false);
+    expect(raidDreaming({ ...none, dream }, 10)).toBe(true);
+    expect(raidDreaming({ ...none, dream }, 25)).toBe(false);
+    for (const kind of ["dream-sequence", "twin-dream", "dream-tide"])
+      expect(raidDreaming({ warnings: [{ kind }] } as never, 30)).toBe(true);
+    for (const kind of ["hightide", "volley", "wave", "breaker"])
+      expect(raidDreaming({ warnings: [{ kind }] } as never, 30)).toBe(false);
   });
-  it("centres a dream's pads at the steady zoom when the raider is near them", () => {
-    const zoom = raidFollowZoom(W, H, HUD);
-    const pads = raidLean({ warnings: [], dream }, 10, boss)!;
-    const c = raidFollowCentre(
-      W,
-      H,
-      HUD,
-      zoom,
-      { x: 640, y: 520 },
-      { x: 0, y: 0 },
-      pads,
-    );
-    // The visible area's middle (below the HUD) on the pads' middle.
-    expect(c.x).toBeCloseTo(pads.x, 6);
-    expect(c.y + HUD / zoom / 2).toBeCloseTo(pads.y, 6);
+  it("shows the whole court for the dream, eased out once and back in once", () => {
+    const cam = new RaidCamera();
+    const overview = raidCameraView(W, H, HUD);
+    const steady = raidFollowZoom(W, H, HUD);
+    const step = (dreaming: boolean) =>
+      cam.update(
+        W,
+        H,
+        HUD,
+        true,
+        { x: 300, y: 700, vx: 0, vy: 0 },
+        { x: 800, y: 300 },
+        "room:1:me",
+        16,
+        false,
+        undefined,
+        dreaming,
+      );
+    let view = step(false);
+    expect(view.zoomX).toBe(steady);
+    let last = view.zoomX,
+      biggest = 0;
+    for (let i = 0; i < 300; i++) {
+      view = step(true);
+      biggest = Math.max(biggest, last / view.zoomX);
+      last = view.zoomX;
+    }
+    expect(view).toEqual(overview);
+    // No jump: at most a few per cent a frame.
+    expect(biggest).toBeLessThan(1.06);
+    for (let i = 0; i < 300; i++) view = step(false);
+    expect(view.zoomX).toBe(steady);
   });
 });
 

@@ -140,7 +140,7 @@ import { updateNameplate, updateNameplateHealth } from "../player-nameplate";
 import { newestStep } from "../predict-fighter";
 import { prismatailAim } from "../prismatail-controls";
 import type { IllustratedRaidFloor } from "../raid-arena-art";
-import { RaidCamera, raidLean, underControls } from "../raid-camera";
+import { RaidCamera, raidDreaming, underControls } from "../raid-camera";
 import { AFTER_PLAY_LIFT, CameraSubject } from "./camera-subject";
 import type { PillarRig } from "../raid-grumble-pillars-rig";
 import type { LayerAt } from "../raid-layers";
@@ -2675,19 +2675,14 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
                 vy: (follow ?? me)?.vy ?? 0,
               }
             : undefined,
-          raidLean(
-            state.raid,
-            state.time,
-            raidBoss
-              ? (this.positions.get(raidBoss.id) ?? raidBoss)
-              : undefined,
-          ),
+          raidBoss ? (this.positions.get(raidBoss.id) ?? raidBoss) : undefined,
           `${state.code}:${state.round ?? 0}:${myId ?? ""}`,
           delta,
           reducedMotion,
           raidFollow
             ? (raidControlSides ?? setRaidControlSides(measureRaidControls()))
             : undefined,
+          raidDreaming(state.raid, state.time),
         )
       : this.followCamera.update(
           this.scale.width,

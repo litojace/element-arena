@@ -15,7 +15,7 @@ const AFTER_PLAY: ReadonlySet<Phase> = new Set([
  * its middle: the round's heading and the rites sit over the middle
  * (match-overlays.ts), and at the middle they hid the fighter.
  */
-export const AFTER_PLAY_LIFT = 0.27;
+export const AFTER_PLAY_LIFT = 0.35;
 
 /**
  * Who the PvP camera frames, one rule for every PvP mode (duel, 2v2,
