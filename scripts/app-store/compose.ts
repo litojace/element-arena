@@ -846,14 +846,14 @@ export const SHOTS: Shot[] = [
           z: 5,
         }),
         actor(c, "voltkit", {
-          x: c.ipad ? 0.225 : 0.205,
+          x: c.ipad ? 0.22 : 0.193,
           y: 0.93,
-          h: c.ipad ? 24 : 40,
+          h: c.ipad ? 24 : 37,
           flip: true,
           mood: "focus",
           pose: ACTS.wave,
           rot: -10,
-          air: c.ipad ? 5 : 7,
+          air: c.ipad ? 3 : 4,
           z: 6,
         }),
         disc(pangroveX, red),
@@ -1084,8 +1084,8 @@ export const SHOTS: Shot[] = [
         // buttons and labels (TODAY, MAP, the LOBBY | PLAZA tabs) and of
         // every name tag: each spot looked at on both devices.
         bubble(c, "gg!! rematch?", {
-          x: c.ipad ? 0.06 : 0.05,
-          y: c.ipad ? 0.26 : 0.4,
+          x: c.ipad ? 0.04 : 0.05,
+          y: c.ipad ? 0.21 : 0.4,
           rot: -4,
         }),
         bubble(c, "ur pet is so cute", {
@@ -1095,14 +1095,16 @@ export const SHOTS: Shot[] = [
           tail: "right",
         }),
         bubble(c, "meet @ the fountain", {
-          x: c.ipad ? 0.27 : 0.19,
-          y: c.ipad ? 0.32 : 0.52,
+          x: c.ipad ? 0.3 : 0.19,
+          y: c.ipad ? 0.29 : 0.52,
           rot: -3,
           tail: "right",
         }),
+        // Hearts over the grass and trees at the edges: the plaza's paving
+        // is where its pigeons walk (placed at random each visit).
         token2(c, "heart", {
-          x: c.ipad ? 0.34 : 0.31,
-          y: 0.18,
+          x: c.ipad ? 0.62 : 0.035,
+          y: c.ipad ? 0.62 : 0.33,
           s: 8,
           rot: -12,
           fill: pink,
@@ -1114,20 +1116,11 @@ export const SHOTS: Shot[] = [
           rot: 14,
           fill: pink,
         }),
-        token2(c, "heart", {
-          x: c.ipad ? 0.7 : 0.635,
-          y: c.ipad ? 0.36 : 0.1,
-          s: 6,
-          rot: 8,
-          fill: pink,
-        }),
-        token2(c, "star", {
-          x: c.ipad ? 0.62 : 0.48,
-          y: c.ipad ? 0.42 : 0.3,
-          s: 6,
-          rot: 12,
-          fill: GOLD,
-        }),
+        // A star on the iPad's grass; the iPhone's view has no clear spot
+        // for one (its paving is the pigeons' and the pets').
+        c.ipad
+          ? token2(c, "star", { x: 0.8, y: 0.45, s: 6, rot: 12, fill: GOLD })
+          : "",
         // On the path at the bottom, clear of every HUD button: Sunbara
         // hops up waving hello.
         actor(c, "sunbara", {

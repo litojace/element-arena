@@ -86,6 +86,10 @@ const MOMENTS: Record<string, Record<string, unknown>> = {
     ],
   },
   spire: { __spireUlts: true },
+  // The two townsfolk by the fountain on fixed spots near the player,
+  // clear of the game's banner and the shot's stickers (the Plaza's
+  // walkers and its Orb Shower otherwise follow the clock).
+  plaza: { __folkSpots: { Stroller: [80, -60], Sightseer: [215, -40] } },
 };
 /**
  * Then the peak: the battle runs on a few frames at a time and the frame
@@ -162,7 +166,11 @@ async function captureScene(browser: any, device: Device, scene: Scene) {
     });
     // No word on the screen in a fallback font (font-fallback.ts).
     await assertNoFontFallback(page, `${device.name} ${scene.name}`);
-    if (!(scene.name in MOMENTS)) return (await page.screenshot()) as Buffer;
+    // Only the fights run on in a burst for their peak; a still scene
+    // (the Plaza's moved townsfolk too) is one capture.
+    const moment = MOMENTS[scene.name] ?? {};
+    if (!moment.__ults && !moment.__spireUlts)
+      return (await page.screenshot()) as Buffer;
     const frames: Buffer[] = [(await page.screenshot()) as Buffer];
     for (let k = 1; k < BURST; k++) {
       if (scene.name === "spire")

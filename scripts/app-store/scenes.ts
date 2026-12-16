@@ -460,6 +460,27 @@ export const SCENES: Scene[] = [
     async capture(page) {
       await openPlaza(page);
       await phone(page);
+      // The App Store set places townsfolk by name, at [dx, dy] world units
+      // from the player, so every run frames the same Plaza and nobody
+      // stands under the game's own banner or a sticker
+      // (screenshots.spec.ts MOMENTS); everyone else stands still where
+      // they are.
+      await page.evaluate(() => {
+        const w = window as any;
+        const spots: Record<string, [number, number]> | undefined =
+          w.__folkSpots;
+        if (!spots) return;
+        const me = w.__plazaWorld.bodyOf("local");
+        for (const o of w.__plazaWorld.copies.get(1)?.folk ?? []) {
+          const at = spots[o.profile?.name];
+          if (at) {
+            o.body.x = me.x + at[0];
+            o.body.y = me.y + at[1];
+          }
+          o.tx = null;
+          o.wait = 600;
+        }
+      });
       await page.waitForTimeout(2500);
     },
   },

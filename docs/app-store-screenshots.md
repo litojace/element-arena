@@ -136,7 +136,11 @@ elements, 70 `SPIRE_FLOORS`, seven raid bosses, `RULES.roundsToWin` 3, a
 party of 4, 504 champion skins; checked 16 Dec): the champions, elements,
 Spire floors, raid bosses and pet names are read from the code by
 `compose.ts`; recheck the rest when the game changes (CLAUDE.md, "What
-goes out uses the latest information"). The store build has no Beta mark, and the script hides
+goes out uses the latest information"). The Plaza follows the clock (its walkers wander, its Orb Shower comes and
+goes, its pigeons land at random), so the shot places the two townsfolk by
+the fountain at fixed spots near the player and stands everyone else
+still (`MOMENTS.plaza`, `__folkSpots` in `scenes.ts`), and its hearts sit
+over the grass and trees, where no pigeon walks. The store build has no Beta mark, and the script hides
 `.beta-tag` in case a screen shows one.
 
 ## How they are made
