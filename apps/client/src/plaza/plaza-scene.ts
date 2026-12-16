@@ -10,7 +10,6 @@
  * line; the typed entry point is plaza-screen.ts.
  */
 import { onHidden, onWindowBlur } from "../app/lifecycle";
-import { BATTLE_GROUND_FLAT } from "../ground";
 import { CHAT_EMOTES } from "../../../../packages/shared/src/chat";
 import type { ChatQuick } from "../../../../packages/shared/src/chat";
 import type { Reply } from "@arena/shared";
@@ -223,10 +222,9 @@ import {
   createFishing,
   fishBook,
 } from "./plaza-fishing";
+import { drawGroundMarks } from "./plaza-ground-marks";
 import {
   PLAZA_SPRITE_PX,
-  plazaGround,
-  plazaGroundY,
   PLAZA_SPRITE_TOP,
   cheerWearer,
   drawWornBehind,
@@ -5295,34 +5293,9 @@ export function openPlaza(options: PlazaScreenOptions) {
     photo: boolean,
   ) {
     const s = PLAZA_SPRITE_PX;
-    const sh = 1 - Math.min(0.6, b.z / 220);
-    g.fillStyle = "rgba(0,0,0,.28)";
-    g.beginPath();
-    // The champion's ground point and footprint, as everywhere (ground.ts).
-    const ground = plazaGround(b.character);
-    g.ellipse(
-      b.x,
-      plazaGroundY(b),
-      24 * sh * ground.wide,
-      24 * BATTLE_GROUND_FLAT * sh * ground.wide,
-      0,
-      0,
-      7,
-    );
-    g.fill();
-    if (b.me && !photo) {
-      g.strokeStyle = b.buff > 0 ? "#ffd84a" : "#ffd65b";
-      g.lineWidth = 2.5;
-      g.beginPath();
-      g.ellipse(b.x, b.y, 29, 11, 0, 0, 7);
-      g.stroke();
-      if (b.buff > 0) {
-        g.strokeStyle = `rgba(255,216,74,${0.4 + 0.3 * Math.sin(time * 10)})`;
-        g.beginPath();
-        g.ellipse(b.x, b.y, 36, 14, 0, 0, 7);
-        g.stroke();
-      }
-    }
+    // Its shadow and your ring, on the champion's ground point and
+    // footprint, where its Aura lies (plaza-ground-marks.ts).
+    drawGroundMarks(g, b, { me: !!b.me && !photo, buff: b.buff, time });
     const sp = spriteOf(b);
     if (!sp) return;
     const move = rigMove(b);
