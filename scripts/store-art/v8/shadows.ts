@@ -4,7 +4,8 @@
  * touches the floor, is foreshortened into the floor's perspective, leans
  * away from the lamp's side, and fades and softens the further it falls.
  */
-import { px } from "../v7/kit";
+import type { CharacterId } from "../../../packages/shared/src/index";
+import { fig, px, type Fig } from "../v7/kit";
 
 /** One lamp's shadow of a figure. */
 export type Cast = {
@@ -67,4 +68,32 @@ export function boxShadow(
   const len = w * 1.5 * c.length;
   const dx = c.lean * len;
   return `<defs><linearGradient id="${id}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#000" stop-opacity="${c.dark}"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient><filter id="${id}b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${(w * 0.03).toFixed(1)}"/></filter></defs><polygon points="${(x - w / 2).toFixed(0)},${y.toFixed(0)} ${(x + w / 2).toFixed(0)},${y.toFixed(0)} ${(x + w / 2 + dx).toFixed(0)},${(y - len).toFixed(0)} ${(x - w / 2 + dx).toFixed(0)},${(y - len).toFixed(0)}" fill="url(#${id})" filter="url(#${id}b)"/>`;
+}
+
+/**
+ * A champion's shadows, for a figure fig() draws with `o`: its silhouette
+ * in black from its feet, which stand 5% of its height above the y fig()
+ * places it by (the art's box runs a little below the paws).
+ */
+export function figureShadows(
+  id: CharacterId,
+  o: Fig,
+  casts: Cast[],
+  z: number,
+) {
+  return castShadows(
+    (x, y) =>
+      fig(id, {
+        ...o,
+        x,
+        y: y + o.h * 0.05,
+        edge: "none",
+        filter: undefined,
+        z: 0,
+      }),
+    { x: o.x, y: o.y - o.h * 0.05 },
+    o.h,
+    casts,
+    z,
+  );
 }

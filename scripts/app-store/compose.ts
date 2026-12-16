@@ -19,22 +19,10 @@ import {
   type SkinLook,
 } from "../../apps/client/src/creature-design";
 import { petSvgById } from "../../apps/client/src/pets/pet-art";
+import { token } from "./tokens";
 
-/** The game's own colours, read from its tokens, never retyped here. */
-const TOKENS: Record<string, string> = {};
-for (const file of [
-  "apps/client/src/ui/tokens.css",
-  "apps/client/src/themes/poster/tokens.css",
-])
-  for (const [, name, hex] of readFileSync(file, "utf8").matchAll(
-    /--([\w-]+):\s*(#[0-9a-fA-F]{6})\b/g,
-  ))
-    TOKENS[name] = hex;
-export function token(name: string) {
-  const hex = TOKENS[name];
-  if (!hex) throw new Error(`no colour token --${name}`);
-  return hex;
-}
+export { token };
+
 const INK = token("ink");
 const PAPER = token("paper");
 const GOLD = token("gold");
