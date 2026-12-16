@@ -13,10 +13,14 @@
      amount does;
    - "Yours!" is a state: the joinable/online green (--tx-ok).
    Words are cream or the Founder colour on ink, with no box of their own;
-   the ribbon and the title's plate are the pack's own marks. Still: no
-   motion of its own (owner, 15 Dec: no shine). */
+   the ribbon and the title's plate are the pack's own marks.
+   Motion: one slow platinum shine across the card as it shows (owner,
+   15 Dec: "thêm vệt sáng lướt qua thẻ luôn đi"), below. */
 :root[data-ui="poster"] .founder-card {
   container: founder-card / inline-size;
+  position: relative;
+  /* Keeps the shine inside the card (its own shadow is drawn outside). */
+  overflow: hidden;
   margin: 0 0 14px;
   background:
     radial-gradient(
@@ -273,6 +277,48 @@
   margin: 0;
   padding: 0 14px 12px;
   color: var(--paper);
+}
+
+/* ---- The shine ---- */
+/* A streak of platinum light sweeps
+   across the card once, when it shows: the Shop opening on Today, or the
+   pack coming on sale while it is open. The Shop patches its markup in
+   place (fitting-room.ts), so a redraw keeps the card and never plays it
+   again. It moves by transform only, over everything and catching no
+   taps, and rests off the card. Reduce motion leaves it out. */
+:root[data-ui="poster"] .founder-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  width: 40%;
+  pointer-events: none;
+  /* Platinum: the Founder colour lifted to cream. */
+  --shine: color-mix(in srgb, var(--founder) 20%, var(--paper));
+  background: linear-gradient(
+    112deg,
+    transparent 30%,
+    color-mix(in srgb, var(--shine) 22%, transparent) 42%,
+    color-mix(in srgb, var(--shine) 62%, transparent) 50%,
+    color-mix(in srgb, var(--shine) 22%, transparent) 58%,
+    transparent 70%
+  );
+  transform: translateX(-110%);
+  animation: founder-shine 1.6s cubic-bezier(0.45, 0, 0.25, 1) 0.45s 1 both;
+}
+@keyframes founder-shine {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}
+:root[data-ui="poster"]:where([data-motion="reduced"]) .founder-card::after {
+  content: none;
+  animation: none;
 }
 
 /* ---- Narrow cards ---- */

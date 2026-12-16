@@ -34,7 +34,8 @@ once that PR registers their art in `REWARD_ITEMS`.
    store's price, and **Restore Purchases**. Its layout is "A · Spotlight"
    (owner's pick, 15 Dec): your fighter in the Founder frame on the Founder
    aura with the title's plate, 6,000 coins as one big gold number, the card
-   in the Founder colour; the options and the pictures as built are in
+   in the Founder colour, and one slow platinum shine across it as it shows
+   (none with Reduce motion); the options and the pictures as built are in
    [founder/card-redesign/](founder/card-redesign/). Guests see why they must save
    their account first (a guest login can't be recovered, so a purchase on
    it could be lost).

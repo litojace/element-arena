@@ -242,6 +242,57 @@ for (const lang of ["en", "es", "vi"] as Locale[])
       }
     });
 
+/** The card's shine animations (founder.css, "The shine"). */
+function shines(page: Page) {
+  return page.evaluate(() =>
+    document
+      .getAnimations()
+      .filter((a) => (a as CSSAnimation).animationName === "founder-shine")
+      .map((a) => ({
+        iterations: a.effect?.getTiming().iterations,
+        start: a.startTime,
+      })),
+  );
+}
+
+// The shine (owner, 15 Dec: "thêm vệt sáng lướt qua thẻ luôn đi"): once as
+// the card shows, never again on a redraw (the Shop patches its markup in
+// place), and none with Reduce motion.
+for (const reduced of [false, true])
+  test(`the shine plays once as the card shows${reduced ? ": none with Reduce motion" : ", not again on a redraw"}`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 844, height: 390 },
+      reducedMotion: reduced ? "reduce" : "no-preference",
+    });
+    try {
+      const page = await context.newPage();
+      await fakeStore(page);
+      await founderServer(page);
+      await openShop(page, SIZES[1], "en");
+      const card = page.locator(".founder-card");
+      await expect(card).toBeVisible();
+      if (reduced) {
+        expect(await shines(page)).toEqual([]);
+        return;
+      }
+      const first = await shines(page);
+      expect(first.map((s) => s.iterations)).toEqual([1]);
+      // A redraw: Restore asks the store, then says what it found.
+      await card.evaluate((e) => ((e as any).__kept = true));
+      await card.locator("[data-founder-restore]").click();
+      await expect(card.locator(".founder-note")).toBeVisible();
+      expect(await card.evaluate((e) => (e as any).__kept)).toBe(true);
+      const after = await shines(page);
+      // The same run, or none left once it ended: never a new one.
+      expect(after.length).toBeLessThanOrEqual(1);
+      if (after.length) expect(after[0].start).toBe(first[0].start);
+    } finally {
+      await context.close();
+    }
+  });
+
 test("no card while the server's switch is off, or without a store", async ({
   browser,
 }) => {
