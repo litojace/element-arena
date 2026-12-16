@@ -41,6 +41,7 @@ import { buzz } from "../game-feel";
 import { t, type MessageKey } from "../i18n";
 import { fishElement, fishName, fishRarity } from "./plaza-words";
 import { canvasDisplay } from "../canvas-fonts";
+import { fadeInOut } from "../fade-curves";
 
 /** A line in the player's language (createFishing keeps its own `t`, the
  * phase's clock). */
@@ -716,7 +717,8 @@ export function createFishing(deps: FishingDeps) {
         for (let i = 0; i < 5; i++) {
           const a = clock * 6 + (i * Math.PI * 2) / 5,
             r = 30 + Math.sin(clock * 9 + i) * 4;
-          g.globalAlpha = 0.8;
+          // They gather as it leaps and fade as it lands (never pop).
+          g.globalAlpha = 0.8 * fadeInOut(k, 0.1, 0.15);
           g.beginPath();
           g.arc(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r * 0.7, 2.5, 0, 7);
           g.fill();

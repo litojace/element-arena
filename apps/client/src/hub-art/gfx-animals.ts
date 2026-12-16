@@ -1,5 +1,6 @@
 import { rim } from "./tree-line";
 import { canvasDisplay } from "../canvas-fonts";
+import { riseThenThin } from "../fade-curves";
 /**
  * The Plaza's animals (owner, 5 Dec 2026: "thêm nhiều chi tiết và chuyên
  * nghiệp hơn"): the corgi and the other dogs, the cat on the bench, the
@@ -1203,7 +1204,7 @@ export function makeAnimals(K: AnimalKit) {
         hy - 10 - k * 16,
         0.6 + k * 0.45,
         false,
-        1 - k,
+        riseThenThin(k),
       );
     }
     g.restore();
@@ -1637,7 +1638,7 @@ export function makeAnimals(K: AnimalKit) {
     g.scale(face * s, s);
     // Ripples.
     const k = (t * 0.8) % 1;
-    g.strokeStyle = `rgba(255,255,255,${0.45 * (1 - k)})`;
+    g.strokeStyle = `rgba(255,255,255,${0.45 * riseThenThin(k)})`;
     g.lineWidth = 1.2;
     ell(g, 0, 1, (dab ? 9 : 14) + k * 16, 4 + k * 4);
     g.stroke();

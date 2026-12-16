@@ -218,17 +218,17 @@
 :root[data-ui="poster"] .den-plane .den-blink {
   animation-name: den-blink;
   animation-duration: 1.6s;
-  animation-timing-function: steps(1);
+  animation-timing-function: ease-in-out;
 }
 :root[data-ui="poster"] .den-plane .den-window {
   animation-name: den-window;
   animation-duration: 9s;
-  animation-timing-function: steps(1);
+  animation-timing-function: ease-in-out;
 }
 :root[data-ui="poster"] .den-plane .den-neon {
   animation-name: den-neon;
   animation-duration: calc(11s * var(--s, 1));
-  animation-timing-function: steps(1);
+  animation-timing-function: ease-in-out;
 }
 :root[data-ui="poster"] .den-plane .den-beacon {
   animation-name: den-beacon;
@@ -651,44 +651,68 @@
     opacity: calc(var(--o, 1) * 0.25);
   }
 }
+/* Lights never snap on or off (owner, 16 Dec: blinks fade): each change
+   eases over about a tenth of its turn. */
 @keyframes den-blink {
-  0% {
+  0%,
+  40% {
     opacity: calc(var(--o, 1) * 1);
   }
-  50% {
+  50%,
+  90% {
     opacity: calc(var(--o, 1) * 0.25);
+  }
+  100% {
+    opacity: calc(var(--o, 1) * 1);
   }
 }
 @keyframes den-window {
-  0% {
+  0%,
+  57% {
     opacity: calc(var(--o, 1) * 1);
   }
-  60% {
+  63%,
+  97% {
     opacity: calc(var(--o, 1) * 0.08);
   }
+  100% {
+    opacity: calc(var(--o, 1) * 1);
+  }
 }
-/* A neon tube holds, then stutters: twice in each turn, never alike. */
+/* A neon tube holds, then stutters: twice in each turn, never alike. Each
+   dip dims and comes back over about three frames, never in one. */
 @keyframes den-neon {
   0%,
-  30.5%,
-  32.5%,
-  34%,
-  71.5%,
-  73.5% {
+  29.55%,
+  30.95%,
+  31.55%,
+  32.95%,
+  34.45%,
+  70.55%,
+  71.95%,
+  100% {
     opacity: 1;
   }
   30%,
+  30.5%,
   32%,
-  33.4% {
+  32.5%,
+  33.4%,
+  34% {
     opacity: 0.3;
   }
-  71% {
+  71%,
+  71.5% {
     opacity: 0.5;
   }
 }
+/* A ring rises out of nothing, then spreads and thins. */
 @keyframes den-beacon {
-  from {
+  0% {
     transform: scale(0.6);
+    opacity: 0;
+  }
+  12% {
     opacity: 0.7;
   }
   to {

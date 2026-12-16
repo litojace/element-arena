@@ -11,6 +11,7 @@
  */
 import { onHidden, onWindowBlur } from "../app/lifecycle";
 import { BATTLE_GROUND_FLAT } from "../ground";
+import { riseThenThin, smoothstep } from "../fade-curves";
 import { CHAT_EMOTES } from "../../../../packages/shared/src/chat";
 import type { ChatQuick } from "../../../../packages/shared/src/chat";
 import type { Reply } from "@arena/shared";
@@ -4288,6 +4289,12 @@ export function openPlaza(options: PlazaScreenOptions) {
   const ledPic = ledWords(LED.x1 - LED.x0, LED.y1 - LED.y0);
   /** What the wall shows: "star", "best" (the play of the day) or "idle". */
   let ledShown = "idle";
+  /** The wall's picture now and the one before: a change crossfades over
+   *  LED_SWAP_S rather than cutting (blinks fade, owner 16 Dec). */
+  const LED_SWAP_S = 0.4;
+  let ledNow: Sprite | null = null,
+    ledBefore: Sprite | null = null,
+    ledSwappedAt = -Infinity;
   function drawLED(g: CanvasRenderingContext2D, time: number) {
     const { x0, x1, y0, y1 } = LED,
       w = x1 - x0,
@@ -4434,7 +4441,16 @@ export function openPlaza(options: PlazaScreenOptions) {
         }
       },
     );
-    GFX.blit(g, pic, x0, y0);
+    if (pic !== ledNow) {
+      ledBefore = ledNow;
+      ledNow = pic;
+      ledSwappedAt = time;
+    }
+    const swap = smoothstep(0, LED_SWAP_S, time - ledSwappedAt);
+    if (ledBefore && swap < 1) {
+      GFX.blit(g, ledBefore, x0, y0, 1, false, 1 - swap);
+      GFX.blit(g, pic, x0, y0, 1, false, swap);
+    } else GFX.blit(g, pic, x0, y0);
     // Scanlines, the glass's sheen and its darker edges (baked).
     GFX.blit(g, ledGlass(w, h), x0, y0);
   }
@@ -5664,7 +5680,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         const k = (time * 0.35 + i * 0.27) % 1,
           [ox, oy] = POND_RINGS[i];
         if (k > 0.75) continue;
-        g.strokeStyle = `rgba(255,255,255,${0.5 * (1 - k / 0.75)})`;
+        g.strokeStyle = `rgba(255,255,255,${0.5 * riseThenThin(k / 0.75)})`;
         g.lineWidth = 1.4;
         g.beginPath();
         g.ellipse(x + ox, y + oy, 4 + k * 40, 2 + k * 16, 0, 0, 7);
@@ -6319,7 +6335,10 @@ export function openPlaza(options: PlazaScreenOptions) {
     for (const b of lit) {
       if (n <= 0 && b.chase != null) continue;
       g.fillStyle = BULB[b.c];
-      g.globalAlpha = n > 0 ? (0.4 + 0.6 * n) * (0.75 + 0.25 * b.k) : 0.45;
+      g.globalAlpha =
+        (n > 0 ? (0.4 + 0.6 * n) * (0.75 + 0.25 * b.k) : 0.45) *
+        // Chase bulbs come on with the dusk, fading in, never at once.
+        (b.chase != null ? smoothstep(0, 0.1, n) : 1);
       g.beginPath();
       g.arc(b.x, b.y, b.chase != null ? 2.8 : 3.2, 0, 7);
       g.fill();
@@ -6867,7 +6886,8 @@ export function openPlaza(options: PlazaScreenOptions) {
       } else if (f.flash) {
         drawFlash(g, f as PlazaFlash);
       } else if (f.g) {
-        g.globalAlpha = 1 - k;
+        // A glyph rises in over its first frames, then fades (never pops).
+        g.globalAlpha = riseThenThin(k, 0.12);
         g.fillStyle = f.c || "#fff";
         g.font = "800 20px sans-serif";
         g.textAlign = "center";
