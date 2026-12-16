@@ -1,3 +1,5 @@
+import type { RaidState } from "../../../packages/shared/src/raid";
+import { somnaraPads } from "../../../packages/shared/src/raid-somnara";
 import { arenaViewport, PHONE_PVP_ZOOM } from "./arena-viewport";
 import type { CameraView } from "./follow-camera";
 
@@ -109,7 +111,7 @@ export const RAID_OVERSCROLL = 120;
  * casts round your raider stay in sight, never as far out as the whole
  * court nor as close as PvP (owner, 16 Dec 2026: "ko xa quá cũng ko nên quá
  * gần như pvp để còn thấy được chiêu của boss"). Measured with bots on every
- * boss (docs/raid-camera.md): the way out of each warning that reaches you
+ * boss (docs/raid-viewport.md): the way out of each warning that reaches you
  * is in view at 844×390, 852×393, 932×430 and 667×375. Earlier the court
  * covered the space below the HUD (owner, 20 Nov 2026: the whole court made
  * fighters tiny) and pulled out to the whole court for court-wide casts.
@@ -151,8 +153,47 @@ function clampCentre(
 }
 
 /**
+ * What the view leans toward (raidLean): a point, and how far toward it
+ * (0: none, 1: centred on it; RAID_BOSS_PULL when unsaid).
+ */
+export type RaidLeanPoint = Point & { pull?: number };
+
+/** The warnings that are a dream: their answer is on the rune pads. */
+const DREAMS: ReadonlySet<string> = new Set([
+  "dream-sequence",
+  "twin-dream",
+  "dream-tide",
+]);
+
+/**
+ * During a dream, the rune pads are the whole fight: the view leans all the
+ * way to their middle (as far as the raider's margin allows), so the pads sit
+ * where the dream was laid out to be read, clear of its panel and the touch
+ * controls, without a zoom. Otherwise it leans toward the nearest boss.
+ */
+export function raidLean(
+  raid: Pick<RaidState, "dream" | "variant" | "warnings">,
+  now: number,
+  boss: Point | undefined,
+): RaidLeanPoint | undefined {
+  if (
+    (raid.dream && raid.dream.until > now) ||
+    raid.warnings.some((w) => DREAMS.has(w.kind))
+  ) {
+    const pads = somnaraPads(raid.variant);
+    return {
+      x: pads.reduce((n, p) => n + p.x, 0) / pads.length,
+      y: pads.reduce((n, p) => n + p.y, 0) / pads.length,
+      pull: 1,
+    };
+  }
+  return boss;
+}
+
+/**
  * Where the follow camera aims: the raider (and where they're heading),
- * leaning toward the boss, but never so far that the raider nears the edge.
+ * leaning toward the boss (or what raidLean names), but never so far that
+ * the raider nears the edge.
  * On a phone the raider always stands clear of the joystick and the skill
  * buttons (the court may scroll past the screen's edge for it), and the boss
  * does too when both fit.
@@ -164,7 +205,7 @@ export function raidFollowCentre(
   zoom: number,
   raider: Point,
   ahead: Point,
-  boss?: Point,
+  boss?: RaidLeanPoint,
   sides: ControlSides = NO_SIDES,
 ): Point {
   const lift = top / zoom / 2;
@@ -173,8 +214,9 @@ export function raidFollowCentre(
   const fx = raider.x + ahead.x,
     fy = raider.y + ahead.y;
   // The point the visible area (below the HUD) centres on.
-  let vx = boss ? fx + (boss.x - fx) * RAID_BOSS_PULL : fx;
-  let vy = boss ? fy + (boss.y - fy) * RAID_BOSS_PULL : fy;
+  const pull = boss?.pull ?? RAID_BOSS_PULL;
+  let vx = boss ? fx + (boss.x - fx) * pull : fx;
+  let vy = boss ? fy + (boss.y - fy) * pull : fy;
   let [lo, hi] = clearBand(raider.x, zoom, width, sides);
   lo = Math.max(lo, raider.x - halfW * RAIDER_MARGIN);
   hi = Math.min(hi, raider.x + halfW * RAIDER_MARGIN);
@@ -226,7 +268,8 @@ export class RaidCamera {
     hudBottom: number,
     follow: boolean,
     focus: RaidCameraFocus | undefined,
-    boss: Point | undefined,
+    /** What the view leans toward (raidLean). */
+    boss: RaidLeanPoint | undefined,
     key: string,
     /** Milliseconds since the last frame. */
     delta: number,

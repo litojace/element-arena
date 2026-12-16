@@ -11,6 +11,13 @@ const AFTER_PLAY: ReadonlySet<Phase> = new Set([
 ]);
 
 /**
+ * Once play stops, your fighter sits this share of the screen's height below
+ * its middle: the round's heading and the rites sit over the middle
+ * (match-overlays.ts), and at the middle they hid the fighter.
+ */
+export const AFTER_PLAY_LIFT = 0.27;
+
+/**
  * Who the PvP camera frames, one rule for every PvP mode (duel, 2v2,
  * free-for-all, Arcade, Roulette, ranked or not; owner, 16 Dec 2026: "khi
  * kết thúc một trận đấu thì camera zoom như thế nào thì nên áp dụng chung

@@ -11,6 +11,9 @@ export interface CameraFocus {
   y: number;
   vx: number;
   vy: number;
+  /** Share of the screen's height the fighter sits below its middle
+   * (a round's end: below the round's heading, camera-subject.ts). */
+  lift?: number;
 }
 export interface CameraView {
   x: number;
@@ -94,7 +97,12 @@ export class FollowCamera {
     const maxY = 900 + bottom - halfH + over;
     const minY =
       halfH - top - Math.min(coveredLimit, Math.max(0, coveredTop) / zoomY);
-    const ty = clamp(focus ? focus.y + aheadY : 450 - top / 2, minY, maxY);
+    const lift = focus?.lift ? (focus.lift * Math.max(1, height)) / zoomY : 0;
+    const ty = clamp(
+      focus ? focus.y + aheadY - lift : 450 - top / 2,
+      minY,
+      maxY,
+    );
     // Eased either way: a camera locked to the fighter jerks with every
     // step of a network snapshot.
     this.x = snap ? tx : this.x + (tx - this.x) * blend;

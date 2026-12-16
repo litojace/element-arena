@@ -457,3 +457,22 @@ describe("on a court with a phone's controls", () => {
     expect(view.y).toBeCloseTo(900 + COURT_APRON - halfH, 6);
   });
 });
+
+it("puts a lifted focus below the screen's middle, inside the court (a round's end)", () => {
+  const camera = new FollowCamera();
+  const focus = { x: 800, y: 450, vx: 0, vy: 0 };
+  const mid = camera.update(1688, 780, true, focus, "k", 16, true);
+  const lifted = new FollowCamera().update(
+    1688,
+    780,
+    true,
+    { ...focus, lift: 0.27 },
+    "k",
+    16,
+    true,
+  );
+  const screenY = (v: typeof mid) => (450 - v.y) * v.zoomY + 780 / 2;
+  expect(screenY(mid)).toBeCloseTo(390, 0);
+  expect(screenY(lifted) / 780).toBeCloseTo(0.77, 2);
+  expect(lifted.zoomY).toBe(mid.zoomY);
+});

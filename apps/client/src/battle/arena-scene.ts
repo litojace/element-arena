@@ -140,8 +140,8 @@ import { updateNameplate, updateNameplateHealth } from "../player-nameplate";
 import { newestStep } from "../predict-fighter";
 import { prismatailAim } from "../prismatail-controls";
 import type { IllustratedRaidFloor } from "../raid-arena-art";
-import { RaidCamera, underControls } from "../raid-camera";
-import { CameraSubject } from "./camera-subject";
+import { RaidCamera, raidLean, underControls } from "../raid-camera";
+import { AFTER_PLAY_LIFT, CameraSubject } from "./camera-subject";
 import type { PillarRig } from "../raid-grumble-pillars-rig";
 import type { LayerAt } from "../raid-layers";
 import { raidTargets } from "../raid-targets";
@@ -2651,8 +2651,15 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       framed && follow && framed.id === follow.id
         ? { ...follow, x: presented!.x, y: presented!.y }
         : framed && framedAt
-          ? // Once play stops, no look-ahead: the view holds still.
-            { x: framedAt.x, y: framedAt.y, vx: 0, vy: 0 }
+          ? // Once play stops, no look-ahead, and the fighter below the
+            // round's heading.
+            {
+              x: framedAt.x,
+              y: framedAt.y,
+              vx: 0,
+              vy: 0,
+              lift: state?.phase === "playing" ? 0 : AFTER_PLAY_LIFT,
+            }
           : undefined;
     let view = state?.raid
       ? this.raidCamera.update(
@@ -2668,7 +2675,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
                 vy: (follow ?? me)?.vy ?? 0,
               }
             : undefined,
-          raidBoss ? (this.positions.get(raidBoss.id) ?? raidBoss) : undefined,
+          raidLean(
+            state.raid,
+            state.time,
+            raidBoss
+              ? (this.positions.get(raidBoss.id) ?? raidBoss)
+              : undefined,
+          ),
           `${state.code}:${state.round ?? 0}:${myId ?? ""}`,
           delta,
           reducedMotion,
