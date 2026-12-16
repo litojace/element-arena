@@ -29,3 +29,15 @@ export function riseThenThin(k: number, rise = 0.15): number {
 export function fadeInOut(k: number, rise: number, fall: number): number {
   return Math.min(smoothstep(0, rise, k), 1 - smoothstep(1 - fall, 1, k));
 }
+
+/**
+ * A light passed round `n` lamps, one lamp a step of `run`: lamp `i`'s
+ * strength. Each holds full through the middle of its turn and crossfades
+ * with its neighbours at the hand-over (both at half), so the light never
+ * jumps and never leaves a dark gap.
+ */
+export function passingLight(run: number, i: number, n: number): number {
+  let d = (((run - i - 0.5) % n) + n) % n;
+  if (d > n / 2) d -= n;
+  return 1 - smoothstep(0.35, 0.65, Math.abs(d));
+}

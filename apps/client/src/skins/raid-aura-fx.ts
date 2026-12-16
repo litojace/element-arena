@@ -1,7 +1,11 @@
 import type Phaser from "phaser";
 import { sparkle } from "./skin-fx";
 import { auraTurn } from "./aura-turn";
-import { fadeInOut, riseThenThin } from "../animation/fade-curves";
+import {
+  fadeInOut,
+  passingLight,
+  riseThenThin,
+} from "../animation/fade-curves";
 import { cycleColour, mixColour } from "../animation/colour-cycle";
 
 /**
@@ -230,7 +234,7 @@ function prismell(c: Ctx) {
       px + 0.6 * d,
       py,
     );
-    const lit = run < 0 ? 0 : fadeInOut((((run - i) % 6) + 6) % 6, 0.3, 0.3);
+    const lit = run < 0 ? 0 : passingLight(run, i, 6);
     if (lit > 0)
       sparkle(gg, px, py - h * 0.4, 3.4 * d * lit, 0xffffff, 0.95 * f * lit);
   });
@@ -423,14 +427,7 @@ function snoozaku(c: Ctx) {
   const turn = c.reduced ? 0 : auraTurn(t);
   RUNES.forEach((rune, i) => {
     const p = onGround(c, turn + (i / RUNES.length) * TAU, 48);
-    const on =
-        run < 0
-          ? 0
-          : fadeInOut(
-              (((run - i) % RUNES.length) + RUNES.length) % RUNES.length,
-              0.25,
-              0.25,
-            ),
+    const on = run < 0 ? 0 : passingLight(run, i, RUNES.length),
       k = 1.7; // Big enough to read at a fighter's feet on a phone.
     if (on > 0)
       g.fillStyle(0xfff1c2, 0.22 * on).fillEllipse(
