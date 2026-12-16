@@ -412,6 +412,43 @@ are written by `gen-data.ts` between the `raids` and `bosses` markers, so
 the names, stars, reward counts (as the boss cards count them), signature
 tricks and blurbs come from the game.
 
+## Round 11: the game as of 16 Dec (owner, 16 Dec: "cập nhật tất cả website của game luôn chưa")
+
+Through the LEAD: bring every page of the site up to date. Every claim on
+Home, Support, Privacy, Account, Stats and /iphone/ was checked against
+main (d5cfe8f), not against the last round:
+
+- **Generated parts were current.** `gen-data.ts` on main changed nothing
+  (roster, kits, raids, Plaza numbers: 50 players since #1365, Shop words).
+- **Support** had five stale answers and one wrong name:
+  - "Element Arena has no real-money purchases": the game is TussleTails.
+    The answer stays "no" until the Founder pack goes on sale; its wording
+    for then waits in a separate pull request (#1373, merge only when
+    `FOUNDER_PACK_ENABLED` is on and the owner approves).
+  - A bot match is PLAY → Solo → Vs AI (Easy, Normal or Hard). "Battle an
+    AI bot" is hidden in the drawer and never shown.
+  - The phone's buttons are 3 skills, the ultimate, Dash, Jump and the
+    crosshair. They fit the screen on their own: resizing went on 22 Nov.
+  - Report a problem is under the gear's Help. No "Menu" has it.
+  - In a battle the button is **Mute others**. "Mute rivals" is gone.
+  - Two additions: Continue with Apple for Apple accounts, and Delete
+    account at the bottom of the player card's Overview.
+  - A new answer on the six languages and where to switch.
+- **The New strip** is today's news: Goldmend Mythicals (every champion's
+  second Mythical, #1273, #1277), Mythical pets (their own entrance, aura
+  and signature move, #1284 to #1297), Plaza for 50, Roulette, the Weekend
+  Cup. Squad up and Heritage sets left it. The Shop's Skins and Pets tabs
+  carry New; Heritage sets and Dens no longer do.
+- **The Shop spotlight** opens on Thunderglaze (Voltkit's Goldmend), so
+  the strip's link lands on it. It replaced the second Void Knight piece
+  (Abyssal Reaver, still in Tidefin's panel).
+- **The Spire** takes a crew of up to 4 (`PARTY_SIZE`), not "your bestie".
+- **Unchanged and still true:**
+  - the link preview (`og.jpg`);
+  - the iPhone beta on TestFlight with 100 places (`IPHONE_BETA`; whether
+    it is full was not checked);
+  - "Free to play" and "No ads".
+
 ## Round 10: the game as of 7 Dec (owner, 7 Dec: "cập nhật instagram với website nha")
 
 The owner, about 1:50 AM PT through the LEAD: the game's UI is in good
