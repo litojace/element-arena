@@ -268,7 +268,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.foot.arriving": "もうすぐ届くよ",
   "progress.journey.foot.keepLevelling": "レベル上げを続けよう",
   "progress.journey.foot.seasonXp": "{source} · シーズンXP {xp}",
-  "progress.journey.wardrobe": "クローゼット",
+  "progress.journey.wardrobe": "着替え",
   "progress.journey.equip": "装備",
   "progress.journey.equipped": "装備中",
   "progress.journey.equipping": "装備中…",

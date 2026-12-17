@@ -133,7 +133,7 @@ window.fetch=async(input,init)=>{
       await expect(stage).toHaveClass(/is-ready/);
       await expect(stage).not.toHaveClass(/is-item/);
       // The Wardrobe: effect pieces show their own effect, Colors a fighter.
-      await page.click('[data-ui-mode="wardrobe"]');
+      await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
       await expect(
         page.locator('.fit-room[data-fit-mode="wardrobe"]'),
       ).toBeVisible();

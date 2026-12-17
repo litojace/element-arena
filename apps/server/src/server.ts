@@ -137,6 +137,7 @@ import {
   installFounderRoutes,
   type FounderOptions,
 } from "./iap/routes.js";
+import { installMailRoutes } from "./mail/routes.js";
 import { ZodError } from "zod";
 import type { Request, Response, NextFunction } from "express";
 import {
@@ -1389,6 +1390,19 @@ export function createArenaServer(
     connectionLog,
     options.autoTick !== false,
   );
+  // System mail (mail/routes.ts): open games hear that mail came.
+  installMailRoutes(app, accounts, {
+    notify(target) {
+      if (target === "all") return void io.emit("mail");
+      for (const socket of io.sockets.sockets.values())
+        if (
+          (socket.data.account as Account | undefined)?.id === target.accountId
+        )
+          socket.emit("mail");
+    },
+    onPlayerChanged: playerChanged,
+    log: connectionLog,
+  });
   /** Signed-in players with a live connection, merged per account. */
   function listOnline(): OnlineList {
     const byAccount = new Map<string, OnlinePlayer>();

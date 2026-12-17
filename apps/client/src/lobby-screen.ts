@@ -258,11 +258,6 @@ export type LobbyAction =
   | "guide"
   | "spire"
   | "more-play";
-/**
- * Six, so each is a finger (44 pt) tall on every phone. The Wardrobe is the
- * Shop's other tab (the same screen), and the Journey has its star in the
- * Lobby's top-right corner at every size.
- */
 /** The corner's entrance (the star, the guide card), by keyframes name
  * (themes/poster/lobby.css). */
 const CARD_ENTRANCE = new Set([
@@ -270,9 +265,16 @@ const CARD_ENTRANCE = new Set([
   "poster-card-pop",
   "poster-card-fill",
 ]);
-const RAIL: [LobbyAction, string, Parameters<typeof menuIcon>[0]][] = [
+/**
+ * Six at most, so each is a finger (44 pt) tall on every phone. The
+ * Wardrobe sits under the Shop (owner, 16 Dec): the Shop sells, the
+ * Wardrobe holds what you own (your outfit and My Pets). The Journey has
+ * its star in the Lobby's top-right corner at every size.
+ */
+export const RAIL: [LobbyAction, string, Parameters<typeof menuIcon>[0]][] = [
   ["fighters", t("hub.rail.fighters"), "user"],
   ["shop", t("hub.rail.shop"), "shop"],
+  ["wardrobe", t("hub.rail.wardrobe"), "wardrobe"],
   ["missions", t("hub.rail.missions"), "missions"],
   ["ranks", t("hub.rail.ranks"), "leaderboard"],
   ["friends", t("hub.rail.friends"), "friends"],

@@ -165,7 +165,7 @@ for (const size of SIZES)
         "after the flow",
       ).toEqual([]);
       // Back to a fighter's tab: the fighter is on the stage again.
-      await page.click('.fit-room [data-ui-mode="shop"]');
+      await page.click('.lobby-rail [data-lobby-action="shop"]');
       await page.click('[data-ui-section="skins"]');
       await expect(page.locator(".fit-stage .shop-live-stage")).toHaveCount(1);
       expect(errors).toEqual([]);
@@ -199,7 +199,8 @@ test("a pet plan asks first, and the 120-day limit greys out a plan", async ({
       },
     });
     const errors = await openPets(page);
-    // Renewed in My Pets (the Shop's Pets tab adopts).
+    // Renewed in My Pets, the Wardrobe's tab (the Shop's Pets tab adopts).
+    await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
     await page.click('.fit-room [data-ui-mode="pets"]');
     await expect(page.locator('[data-pet-rent="month"]')).toBeDisabled();
     await expect(page.locator('[data-pet-rent="week"]')).toBeEnabled();

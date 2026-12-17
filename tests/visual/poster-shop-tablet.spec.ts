@@ -123,7 +123,7 @@ for (const size of [
     try {
       const page = await context.newPage();
       const errors = await openShop(page);
-      await page.click(".fit-head .ui-seg button:nth-child(2)");
+      await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
       await expect(
         page.locator(".fit-room[data-fit-mode='wardrobe']"),
       ).toBeVisible();

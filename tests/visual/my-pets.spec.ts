@@ -42,7 +42,7 @@ const PETS = () => ({
 async function openMyPets(page: Page, island = false) {
   const errors = await openLobby(page);
   if (island) await setInsets(page, ISLAND);
-  await page.click('.lobby-rail [data-lobby-action="shop"]');
+  await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
   await expect(page.locator(".fit-room")).toBeVisible();
   await page.click('.fit-room [data-ui-mode="pets"]');
   await expect(page.locator(".fit-room")).toHaveAttribute(
@@ -67,10 +67,9 @@ for (const size of SIZES)
       const errors = await openMyPets(page, size.island);
       const inset = size.island ? ISLAND : undefined;
       const fit = page.locator(".fit-room");
-      // Its switch sits beside the Wardrobe's, chosen.
+      // The Wardrobe's second tab, beside Outfit, chosen.
       await expect(fit.locator(".fit-head .ui-seg > button")).toHaveText([
-        "Shop",
-        "Wardrobe",
+        "Outfit",
         "My Pets",
       ]);
       await expect(fit.locator('[data-ui-mode="pets"]')).toHaveAttribute(
@@ -299,6 +298,8 @@ for (const lang of ["es", "vi", "zh-Hans", "ja", "ko"] as Locale[])
         await layoutProblems(page, { phone: true }),
         "the Shop's Pets",
       ).toEqual([]);
+      // My Pets: the Wardrobe's second tab (16 Dec).
+      await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
       await page.click('.fit-room [data-ui-mode="pets"]');
       await expect(fit.locator('[data-ui-mode="pets"]')).toHaveText(
         m["fighters.myPets"],

@@ -10,7 +10,10 @@ import { hubMenu, openHub, skipTour, leaveRaids } from "./helpers";
 // So slabs drawn with pseudo-elements, gradients and art all count.
 // Not covered yet: the battle, the result and the raid screens. Words
 // whose own element or a parent is aria-hidden, and SVG text, are skipped:
-// they are decoration or have a label.
+// they are decoration or have a label. So are the words of a disabled
+// control (the Wardrobe's Equip with nothing to save): WCAG sets no
+// contrast for an inactive control (SC 1.4.3, "Incidental"), and its
+// dimness is what says it can't be pressed yet.
 // Words drawn in a 2 px ink outline (eight opaque ink drop-shadows, 1 px
 // each way twice: the top bar's balance, themes/poster/lobby.css) are
 // measured against the ink: an outline that wide is the letters' backdrop,
@@ -66,6 +69,7 @@ const words = (page: Page) =>
       if (!el || seen.has(el) || !text) continue;
       seen.add(el);
       if (el.closest("svg, [aria-hidden='true']")) continue;
+      if (el.closest("button:disabled, [aria-disabled='true']")) continue;
       // The text's own box, not its element's (padding, icons).
       const range = document.createRange();
       range.selectNodeContents(t);
@@ -234,6 +238,7 @@ test("Poster: words keep AA contrast in every element colour", async ({
     for (const action of [
       "fighters",
       "shop",
+      "wardrobe",
       "missions",
       "ranks",
       "friends",

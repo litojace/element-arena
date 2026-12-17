@@ -15,36 +15,40 @@ On a landscape phone (touch, at most 600 CSS px tall; tablets keep the overview)
 (owner, 20 Nov 2026), so raids and the Spire follow the raider there
 (`RaidCamera` in `apps/client/src/raid-camera.ts`):
 
-- The court covers the space below the HUD, then 1.2× closer (as in mobile
-  PvP): fighters draw about 1.5–1.7× the size of the whole-court view. The
-  court's top edge never goes under the HUD.
+- **One steady zoom, whatever the boss casts** (owner, 16 Dec 2026: "nên
+  giữ một mức zoom vào tướng của mình nhẹ nhàng chứ ko xa quá cũng ko nên
+  quá gần như pvp để còn thấy được chiêu của boss ... tránh zoom out toàn
+  cảnh khi boss xài chiêu vì có thể gây confusing"). The zoom is halfway, in
+  scale, between the whole-court overview and a phone's PvP zoom
+  (`raidFollowZoom`: the geometric mean of the two, from the shared
+  `PHONE_PVP_ZOOM`), and only a resize or a turn of the phone changes it. On
+  844×390 that is zoom 0.49 against the overview's 0.37 and PvP's 0.63:
+  fighters about 1.3× the size of the whole-court view, PvP's about 1.3× that.
+  The court's top edge never goes under the HUD.
 - The view leans 35% of the way toward the nearest boss, but the raider always
-  stays inside the middle 62% of the view. A downed raider's camera stays on them.
-- **Court-wide mechanics pull out** while they are marked, and the camera
-  comes back in half a second after the last one. It frames only what the
-  moment needs (`raidFrame`): every raider and boss, every marked warning, and
-  the pieces its answer lies on (rune pads, islands, mirrors and skylights,
-  braziers, the Quiet Zone, the polarity pad, lanterns and moonlight), padded
-  for a fighter's art and name and keeping 7% of the screen clear at each side
-  for the controls. The middle of every marked warning and moonlight pool
-  (`FRAME_CORE`, 65% of its radius: icon, order dots, crescent) also stays
-  clear of the touch controls themselves: when the framed view would put one
-  under the joystick or a button, the camera pans across the room the frame
-  leaves and, if it must, pulls out toward the whole court's zoom
-  (`raidFramePlacement`), keeping your raider clear of the controls' columns
-  (below) throughout. Each control's box is measured with `ControlSides`. When those span the court it is the whole court; sweeps
-  (Breaker, Tidal Wave) and dreams (their rune pads are laid out clear of the
-  dream panel in the whole-court view) always are. The zoom stays between the whole court's
-  and the follow camera's. Which moments are court-wide is
-  data, not per-boss code: `view: "court"` on the attack in `RAID_ATTACKS`
-  (`packages/shared/src/raid.ts`), any warning at least 400 px across, and
-  running mechanics whose answer may be anywhere (a dream's rune pads, the
-  Quiet Zone, polarity partners, Mirror Charge, an airborne Lumiwick's braziers,
-  Prismatail's light-relay mirrors, so that fight is always framed). A new attack whose safe spot
-  can be off screen (islands, pads, a marked raider, braziers, a chain of
-  leaps that chases a raider like Shade Pounce, a row of geysers running on from
-  them like Geyser Line) gets
-  `view: "court"`; a dodge that only needs the floor around the raider does not.
+  stays inside the middle 62% of the view. A downed raider's camera stays on
+  them. Between chapters and at the end, with nobody to follow, the view holds
+  where it was.
+- **Court-wide casts no longer pull out.** Until 16 Dec the camera framed
+  every court-wide warning and mechanic (`raidFrame`), out to the whole court
+  for sweeps and dreams, and eased back in after: Cragmuff's Volley took
+  844×390 from zoom 0.53 to 0.37. The attacks whose answer may lie anywhere
+  keep `view: "court"` in `RAID_ATTACKS` (`packages/shared/src/raid.ts`):
+  they are the candidates for an off-screen marker (below).
+- **Snoozaku's dreams are the one exception** (`raidDreaming`: a running
+  dream, or a Dream Sequence, Twin Dream or Dream Tide warning). For the 9
+  to 14 s a dream lasts the phone shows the whole court, gliding out once and
+  back in once (about 2 s each, `DREAM_GLIDE_MS`): the rune pads, the eclipse icon and the dream panel were laid
+  out to be read in that view, clear of the touch controls
+  (`tests/visual/ascendant-snoozaku.spec.ts`). Leaning the steady view toward
+  the pads still put the eclipse icon off screen at 844×390 and a pad's ring
+  under the joystick at 667×375.
+- **What the steady view shows, measured.** Bots played every boss (the
+  balance simulator's stand-ins, two runs each alone and in a party of four,
+  sampled every quarter second), and each warning that reached the followed
+  raider was checked against the view at 667×375, 844×390, 852×393 and
+  932×430, with the HUD and every touch control's box as measured on those
+  screens. See "Measured coverage" below.
 - The off-screen boss gets the PvP arrow circling the raider. Off-screen allies
   get a small arrow in the allies' blue (as on their nameplates, whatever their
   champion's colour) at the screen's edge (`ally-bearings.ts`); a downed ally's
@@ -55,8 +59,7 @@ On a landscape phone (touch, at most 600 CSS px tall; tablets keep the overview)
   `TouchControls.onLayout`). Your raider always stands between them, with
   about a fighter's half-width to spare; the court may scroll past the screen's
   edge for that, showing the dim scenery round it. The boss is kept clear too
-  when both fit. A court-wide frame keeps your raider clear as well, zooming out
-  only as far as that needs.
+  when both fit.
   When the boss still ends up under the buttons or the joystick, it gets the
   off-screen arrow, and right-side ally arrows sit by the buttons (never under
   them or over the clock).
@@ -81,8 +84,36 @@ practice camera and desktop HUD placement.
 
 The visual layout checks cover all seven bosses in normal and skill-practice
 states, small phone/browser-bar sizes and desktop shapes. They verify the HUD gap,
-all four fighting-floor corners, unchanged camera position when a learner moves
-to the edge, mechanic-control alignment, and the scene's shared floor textures.
+all four fighting-floor corners on desktop, a phone's zoom held through a
+court-wide warning, unchanged camera position when a learner moves to the edge
+on desktop, mechanic-control alignment, and the scene's shared floor textures.
+
+## Measured coverage (16 Dec 2026)
+
+How much of each boss's warnings the steady phone view shows (`raidFollowZoom`),
+measured as above: every warning that reached within 150 px of the followed
+raider, on the court's 25 px grid, against the view below the HUD and outside
+every touch control's box.
+
+| What                                                             | 667×375 | 844×390 | 852×393 | 932×430 |
+| ---------------------------------------------------------------- | ------- | ------- | ------- | ------- |
+| The way out (nearest safe spot) in view                          | 100%    | 100%    | 100%    | 100%    |
+| Long lines and cones: share of their area in view (lowest kinds) | 78–91%  | 87–95%  | 81–92%  | 88–95%  |
+| Court-wide casts: nearest pillar or island in view               | 87–100% | 96–100% | 90–100% | 96–100% |
+| Tidelotl's High Tide: every island in view                       | 38%     | 68%     | 54%     | 54%     |
+
+The lowest kinds are Prismell's Fan Display (650 px long), Cragmuff's Charge,
+Inkpurr's Lunge, Prism Lance and the Storm Twins' Twin Rush: what is off
+screen is their far end, away from the raider. Not measured: Inkpurr's Split
+copies (which one casts a shadow) and the Ascendants' own mechanics. Compared
+with the old cover zoom, the steady view shows more of every long shape and
+answer piece on the modern sizes (High Tide's islands 29% → 68% at 844×390).
+
+Where a mechanic's answer can be off screen (High Tide's islands, Split's
+copies: the `view: "court"` attacks), the next step proposed is a marker at
+the screen's edge pointing to it, as allies have, rather than a zoom. (In the
+steady view all four of a dream's rune pads showed only 63–69% of the time on
+the modern sizes, which is why dreams keep the whole court.)
 
 ## Phones: the shared top corners
 

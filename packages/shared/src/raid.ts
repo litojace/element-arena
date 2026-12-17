@@ -297,8 +297,9 @@ export const RAID_ATTACKS: Record<
     summary: string;
     /**
      * "court": the answer may lie anywhere on the court (islands, pads, a
-     * pillar's shadow, the marked raider), so a phone's follow camera pulls
-     * out to the whole court while it is marked (apps/client/src/raid-camera.ts).
+     * pillar's shadow, the marked raider). A phone's raid camera keeps its
+     * one zoom whatever is marked (owner, 16 Dec 2026), so these are the
+     * attacks whose answer can be off its screen (docs/raid-viewport.md).
      */
     view?: "court";
   }

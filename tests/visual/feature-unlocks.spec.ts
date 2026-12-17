@@ -150,7 +150,9 @@ for (const size of SIZES) {
         // Still a finger tall.
         expect(b.height).toBeGreaterThanOrEqual(size.height < 380 ? 40 : 44);
       }
-      for (const action of ["fighters", "friends"])
+      // The Wardrobe is open from the start (16 Dec): a new player who
+      // earns a look (a boss's drop at Lv 2) can put it on.
+      for (const action of ["fighters", "wardrobe", "friends"])
         await expect(rail(action)).not.toHaveClass(/is-locked/);
       // The Plaza's tab: locked, its pill inside the switch.
       const plaza = page.locator('#hub-scenes [data-hub-scene="plaza"]');

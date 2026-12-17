@@ -14,6 +14,8 @@ import {
   cartLines,
   cartShown,
   dropUnownedTryOns,
+  fitPlace,
+  fitTitle,
   fitView,
   fittingRoomMarkup,
   fittingRoomParts,
@@ -286,7 +288,7 @@ describe("fixes from review", () => {
       },
     ]);
     expect(fittingRoomParts(view, data(worn)).foot).toContain("Skin: Stage II");
-    // In the Shop the bar offers Equip instead of Take off.
+    // In the Shop the bar offers Equip (into the Wardrobe), not Take off.
     const shopFoot = fittingRoomParts(
       shop({
         selected: "voltkit-stormcrown",
@@ -295,7 +297,8 @@ describe("fixes from review", () => {
       }),
       data(worn),
     ).foot;
-    expect(shopFoot).toContain('data-fit-equip="voltkit-stormcrown"');
+    expect(shopFoot).toContain('data-fit-to-wardrobe="voltkit-stormcrown"');
+    expect(shopFoot).toContain("data-fit-to-wardrobe-equip");
     expect(shopFoot).not.toContain("data-fit-unequip");
     // The stage already worn is no change.
     expect(pendingChanges({ ...view, stage: 3 }, data(worn))).toEqual([]);
@@ -406,23 +409,51 @@ describe("the Shop's catalogue", () => {
     );
     expect(body).toContain('data-ui-item="galaxy-set"');
   });
-  it("offers Equip for owned items and Take off for what is worn", () => {
+  // The Shop only sells (owner, 16 Dec): an owned item's one button leads
+  // into the Wardrobe on it; Equip puts it on as it goes, and one already
+  // worn just opens the Wardrobe. No Equip or Take off of its own.
+  it("leads an owned item in the Shop into the Wardrobe", () => {
     const e = economy({
       owned: ["voltkit-midnight", "candy-aura"],
       looks: { voltkit: { skin: "voltkit-midnight", stage: 1 } },
     });
-    expect(
-      fittingRoomParts(shop({ selected: "voltkit-midnight" }), data(e)).foot,
-    ).toContain('data-fit-unequip="voltkit-midnight"');
-    expect(
-      fittingRoomParts(shop({ selected: "candy-aura" }), data(e)).foot,
-    ).toContain('data-fit-equip="candy-aura"');
-    expect(
-      fittingRoomParts(
-        shop({ selected: "candy-aura" }),
-        data(e, { look: { aura: "candy-aura" } }),
-      ).foot,
-    ).toContain('data-fit-unequip="candy-aura"');
+    const foot = (selected: string) =>
+      fittingRoomParts(shop({ selected }), data(e)).foot;
+    for (const id of ["voltkit-midnight", "candy-aura"]) {
+      expect(foot(id)).toContain(`data-fit-to-wardrobe="${id}"`);
+      expect(foot(id)).not.toMatch(/data-fit-(un)?equip=/);
+    }
+    // Not worn: Equip, which also puts it on.
+    expect(foot("candy-aura")).toContain("data-fit-to-wardrobe-equip");
+    expect(foot("candy-aura")).toContain(">Equip<");
+    // Worn: the Wardrobe, nothing to put on.
+    expect(foot("voltkit-midnight")).not.toContain(
+      "data-fit-to-wardrobe-equip",
+    );
+    expect(foot("voltkit-midnight")).toContain(">Wardrobe<");
+  });
+  it("shows the Wardrobe's Outfit | My Pets switch, and none on the Shop", () => {
+    const modes = (html: string) =>
+      [...html.matchAll(/data-ui-mode="([^"]+)"/g)].map((m) => m[1]);
+    const d = data();
+    expect(modes(fittingRoomParts(shop(), d).head)).toEqual([]);
+    expect(fittingRoomParts(shop(), d).head).not.toContain("fit-modes");
+    for (const mode of ["wardrobe", "pets"] as const) {
+      const head = fittingRoomParts(fitView(mode, "voltkit"), d).head;
+      expect(modes(head)).toEqual(["wardrobe", "pets"]);
+      // The tab you are on is the pressed one.
+      expect(head.match(/aria-pressed="true" data-ui-mode="(\w+)"/)?.[1]).toBe(
+        mode,
+      );
+      expect(head).toContain(">Outfit<");
+      expect(head).toContain(">My Pets<");
+    }
+    // Named for the rail's place it belongs to.
+    expect(fitPlace("shop")).toBe("shop");
+    expect(fitPlace("wardrobe")).toBe("wardrobe");
+    expect(fitPlace("pets")).toBe("wardrobe");
+    expect(fitTitle("pets")).toBe("Wardrobe");
+    expect(fittingRoomMarkup(shop(), d)).toContain('aria-label="Shop"');
   });
   it("renders every section and the Wardrobe cleanly, signed out or still loading too", () => {
     const states: FitData[] = [
