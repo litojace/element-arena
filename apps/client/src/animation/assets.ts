@@ -254,36 +254,54 @@ const LUME =
  * right (owner, 17 Dec: "vùng glowing bị cắt mất 1 phần bên phải"); a body
  * crop lower than 1.5 times its height lost its glow entirely.
  *
- * The light falls round the lit pieces, never on them: the blur with the
- * pieces themselves cut out (`out` SourceAlpha). The rig adds this layer
- * over the part, and the part already shows the pieces in their lit
+ * The light falls round the lit pieces, never on them. The rig adds this
+ * layer over the part, and the part already shows the pieces in their lit
  * colours, so adding a piece onto itself, as the layer did, washed a light
  * piece to white at the pulse's peak: Cindrake's Neon Campus flask lost its
- * green and its label (owner, 17 Dec: "Lọ chemical chói quá"). All the
- * layer's pieces are filtered as one (`lumeLayerSvg`), so one piece's glow
- * never lands on its neighbour.
+ * green and its label (owner, 17 Dec: "Lọ chemical chói quá"). So the
+ * blur's own pieces are cut out of it (`out` SourceAlpha), and so is every
+ * other glowing piece of the part, of any layer (`lumeCut`): pieces that
+ * light in turn (a chase of tiles, Glacelle's Hua Yun bib) never light each
+ * other white.
  */
-export function lumeStyle(viewBox: string) {
+export function lumeStyle(viewBox: string, cut: string) {
   const [x, y, w, h] = viewBox.trim().split(/[\s,]+/);
+  const box = `x="${x}" y="${y}" width="${w}" height="${h}"`;
   return (
-    `<defs><filter id="lume-glow" filterUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}"><feGaussianBlur in="SourceGraphic" stdDeviation="2.6" result="b"/>` +
+    `<defs><filter id="lume-glow" filterUnits="userSpaceOnUse" ${box}><feGaussianBlur in="SourceGraphic" stdDeviation="2.6" result="b"/>` +
     `<feMerge result="m"><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="b"/></feMerge>` +
-    `<feComposite in="m" in2="SourceAlpha" operator="out"/></filter></defs>` +
+    `<feComposite in="m" in2="SourceAlpha" operator="out"/></filter>` +
+    `<mask id="lume-cut" maskUnits="userSpaceOnUse" ${box}><image ${box} preserveAspectRatio="none" href="${cut}"/></mask></defs>` +
     `<style>*{visibility:hidden}clipPath *,mask *{visibility:visible}.lume-on,.lume-on *{visibility:visible}</style>`
   );
 }
 /**
- * A part's drawing as one light layer: only the marked pieces show, and the
- * whole drawing goes through the glow at once, so the pieces are cut out of
- * the light together.
+ * Every glowing piece of a part, black on white, as a picture a mask can
+ * use: the part's own drawing, so each piece keeps its place, transforms
+ * and clips.
  */
-function lumeLayerSvg(marked: string, viewBox: string) {
+function lumeCut(svg: string, viewBox: string) {
+  const [x, y, w, h] = viewBox.trim().split(/[\s,]+/);
+  const open = svg.indexOf(">", svg.indexOf("<svg")) + 1;
+  const doc =
+    svg.slice(0, open) +
+    `<style>*{visibility:hidden}clipPath *,mask *{visibility:visible}.lume,.lume *{visibility:visible;fill:#000!important;stroke:#000!important}.lume-paper{visibility:visible}</style>` +
+    `<rect class="lume-paper" x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff"/>` +
+    svg.slice(open);
+  return "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(doc)));
+}
+/**
+ * A part's drawing as one light layer: only the marked pieces show, and the
+ * whole drawing goes through the glow at once, then through the cut of all
+ * the part's glowing pieces.
+ */
+function lumeLayerSvg(marked: string, viewBox: string, cut: string) {
   const open = marked.indexOf(">", marked.indexOf("<svg")) + 1;
   const close = marked.lastIndexOf("</svg>");
   return (
     marked.slice(0, open) +
-    lumeStyle(viewBox) +
-    `<g filter="url(#lume-glow)">${marked.slice(open, close)}</g>` +
+    lumeStyle(viewBox, cut) +
+    `<g mask="url(#lume-cut)"><g filter="url(#lume-glow)">${marked.slice(open, close)}</g></g>` +
     marked.slice(close)
   );
 }
@@ -301,18 +319,19 @@ export function lumeDrawings(svg: string): { layer: LumeLayer; svg: string }[] {
     const key = `~lume-${kind}${phase}`;
     found.set(key, { key, kind, phase });
   }
+  const viewBox = VIEW_BOX.exec(svg)?.[1];
+  if (!viewBox)
+    throw new Error(
+      `lumeDrawings: a drawing with light layers (${[...found.keys()].join(", ")}) has no viewBox on its <svg>`,
+    );
+  const cut = lumeCut(svg, viewBox);
   return [...found.values()].map((layer) => {
     const marked = svg.replace(LUME, (all, kind: string, i: string) =>
       kind === layer.kind && (kind === "pulse" ? 0 : +i % 2) === layer.phase
         ? all.replace('class="lume"', 'class="lume lume-on"')
         : all,
     );
-    const viewBox = VIEW_BOX.exec(marked)?.[1];
-    if (!viewBox)
-      throw new Error(
-        `lumeDrawings: the drawing for light layer ${layer.key} has no viewBox on its <svg>`,
-      );
-    return { layer, svg: lumeLayerSvg(marked, viewBox) };
+    return { layer, svg: lumeLayerSvg(marked, viewBox, cut) };
   });
 }
 function lumeAssets(base: RigAsset, svg: string): RigAsset[] {

@@ -10,9 +10,11 @@ import { CHARACTERS } from "../../packages/shared/src/characters";
  * piece again washed it to white at the pulse's peak: Cindrake's Neon
  * Campus flask lost its green liquid and its label, Pangrove's Arirang
  * chest panel and Sunbara's paint palette went blank (animation/assets.ts
- * `lumeStyle`). Here every light layer of every look, in every view, is
- * drawn next to its pieces alone: where a piece is solid, the layer must
- * add next to nothing.
+ * `lumeStyle`). Pieces that light in turn must not light each other either:
+ * Glacelle's Hua Yun bib, a checkerboard of tiles in two chase layers, went
+ * blank white. Here every light layer of every look, in every view, is
+ * drawn next to all its part's glowing pieces: where a piece is solid, the
+ * layer must add next to nothing.
  */
 const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 
@@ -54,30 +56,41 @@ for (const id of Object.keys(CHARACTERS).sort())
             const W = Math.ceil(a.width * S),
               H = Math.ceil(a.height * S);
             const layer = svgOf(a.url);
-            // The same layer without its glow: only its pieces, solid.
-            const pieces = layer.replace(
-              /<g filter="url\(#lume-glow\)">/,
-              "<g>",
-            );
+            // The part's glowing pieces of every layer, solid, without glow or cut.
+            const pieces = layer
+              .replace(/<g mask="url\(#lume-cut\)">/, "<g>")
+              .replace(/<g filter="url\(#lume-glow\)">/, "<g>")
+              .replaceAll('class="lume"', 'class="lume lume-on"');
             const [glow, solid] = await Promise.all([
               draw(layer, W, H),
               draw(pieces, W, H),
             ]);
             let inside = 0,
               washed = 0;
-            for (let i = 3; i < solid.length; i += 4) {
-              if (solid[i] < 250) continue;
-              inside++;
-              if (glow[i] > 24) washed++;
-            }
-            // A sliver of a pixel at a piece's anti-aliased edge may keep
-            // some light; the piece's body may not.
-            if (inside && washed / inside > 0.05)
-              out.push(`${a.key}: ${washed} of ${inside} solid pixels lit`);
+            // A piece's body: a pixel inside it whose four neighbours are
+            // too. Its anti-aliased edge may keep a sliver of light.
+            const at = (x: number, y: number) => solid[(y * W + x) * 4 + 3];
+            for (let y = 1; y < H - 1; y++)
+              for (let x = 1; x < W - 1; x++) {
+                if (
+                  at(x, y) < 128 ||
+                  at(x - 1, y) < 128 ||
+                  at(x + 1, y) < 128 ||
+                  at(x, y - 1) < 128 ||
+                  at(x, y + 1) < 128
+                )
+                  continue;
+                inside++;
+                if (glow[(y * W + x) * 4 + 3] > 24) washed++;
+              }
+            // A few pixels where the cut and a tiny piece rasterize apart
+            // are no wash: a washed piece lights hundreds.
+            if (washed > 8 && washed / inside > 0.02)
+              out.push(`${a.key}: ${washed} of ${inside} piece pixels lit`);
           }
         return out;
       },
       { root: ROOT, id },
     );
-    expect(lit, "light layers drawing over their own pieces").toEqual([]);
+    expect(lit, "light layers drawing over glowing pieces").toEqual([]);
   });

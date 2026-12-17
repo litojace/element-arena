@@ -109,6 +109,18 @@ export function roundedNumbers(svg: string) {
     String(Math.round(+n * 1000) / 1000),
   );
 }
+/**
+ * The drawing without a light layer's embedded cut (assets.ts `lumeCut`):
+ * the cut is the part's own drawing as base64, which the fingerprint
+ * already reads in plain text, and base64 hides its numbers from
+ * `roundedNumbers`, so Node's and the browser's last digits differed.
+ */
+export function withoutLumeCut(svg: string) {
+  return svg.replace(
+    /(<mask id="lume-cut"[^>]*><image [^>]*href=")[^"]*"/g,
+    '$1(cut)"',
+  );
+}
 /** The viewBox drawings are fingerprinted at (any fixed one would do). */
 const PRINT_BOX = "-200 -200 600 600";
 /**
@@ -129,7 +141,7 @@ export function lookFingerprint(look: RigLook): string {
   for (const { dir, part, draw } of lookDrawings(look)) {
     add(`${dir}/${part}\0`);
     for (const d of draw)
-      add(roundedNumbers(canonicalIds(d(PRINT_BOX))) + "\0");
+      add(roundedNumbers(canonicalIds(withoutLumeCut(d(PRINT_BOX)))) + "\0");
   }
   h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507);
   h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
