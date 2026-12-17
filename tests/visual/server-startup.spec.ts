@@ -393,6 +393,12 @@ test("the startup runner's legs keep pace with its glide, at the fill's end", as
     await page.goto("/");
     const runner = page.locator("#server-startup .server-startup-runner");
     await expect(runner.locator("svg .fighter-character")).toHaveCount(1);
+    // Its shadow stays (owner, 17 Dec: "it looks good and fits"): the hard
+    // drop shadow and the drawing's floor shadow on the bar.
+    expect(await runner.evaluate((el) => getComputedStyle(el).filter)).toBe(
+      "drop-shadow(rgba(13, 13, 15, 0.28) 4px 4px 0px)",
+    );
+    await expect(runner.locator(".fighter-shadow")).toHaveCount(1);
     const leg = await page.evaluate(
       async (path) =>
         (await import(/* @vite-ignore */ path)).runnerLeg("voltkit"),
