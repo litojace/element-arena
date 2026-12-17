@@ -3,7 +3,11 @@
    the stage (lobby-dens.css), the cards are cream clippings. Everything else
    here is the fixed chrome (tokens.css). */
 :root[data-ui="poster"] .lobby-layer {
-  --lobby-rail: 132px;
+  /* Wide enough for its longest name in every language, lit: Japanese
+     ミッション is 96 px after the icon's 46 px, and the lit block keeps
+     cream past its end (wardrobe-rail.spec, every rail item lit in the
+     six languages). It was 132 px, which ミッション ran out of. */
+  --lobby-rail: 150px;
   background: var(--field);
   font-family: var(--font-body);
   color: var(--ink);
@@ -30,10 +34,12 @@
   );
 }
 :root[data-ui="poster"] {
-  /* Where the slab's slanted edge starts: past the notch on an iPhone. */
+  /* Where the slab's slanted edge starts: past the notch on an iPhone. It
+     leans from --slab-top to --slab-bottom, 18 px past the 150 px rail, so
+     the rail stands on ink all the way down. */
   --slab-x: max(0px, calc(var(--safe-left, 0px) - 14px));
-  --slab-top: 196px;
-  --slab-bottom: 150px;
+  --slab-top: 214px;
+  --slab-bottom: 168px;
 }
 /* The ink slab that carries the rail, and the white stripe along its edge. */
 :root[data-ui="poster"] .lobby-layer::after {
@@ -244,7 +250,7 @@
   border: 0;
   padding: 0;
   gap: 2px;
-  width: 132px;
+  width: var(--lobby-rail);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-rail button {
   display: flex;
