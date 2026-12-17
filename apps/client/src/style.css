@@ -5691,15 +5691,6 @@ body.battle-raid:not(.touch-mode) #battle {
   width: 44px;
   height: 44px;
 }
-.raid-cosmetic-preview[data-cosmetic="cragbound"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="cragbound"]
-  > svg {
-  filter: sepia(1) saturate(0.8) brightness(0.96);
-}
 .raid-cosmetic-preview[data-cosmetic="mountain-aura"],
 :is(
   .raid-party-avatar,
@@ -6094,29 +6085,7 @@ body.lobby-active::before {
   }
 }
 
-/* ---- Raid rewards: Cragstone skin, Conqueror frame ---- */
-.crag-cracks {
-  display: none;
-}
-.raid-cosmetic-preview[data-cosmetic="cragstone"] .crag-cracks,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="cragstone"]
-  .crag-cracks {
-  display: inline;
-}
-.raid-cosmetic-preview[data-cosmetic="cragstone"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="cragstone"]
-  > svg {
-  filter: grayscale(0.55) sepia(0.25) brightness(0.92)
-    drop-shadow(0 0 2px #ff9a2e55);
-}
+/* ---- Raid rewards: Conqueror frame ---- */
 .raid-cosmetic-preview[data-cosmetic="mountainborn"] {
   border-radius: 50%;
   box-shadow: inset 0 -10px 12px -6px #a99782;
@@ -6288,64 +6257,7 @@ button.small .button-icon {
   transform: translateY(-3px);
 }
 
-/* ---- Shop collection pieces (Colours, Aura, Entrance, Frame, Victory) ----
-   Colours restyle the portrait (in play, the rig recolours the textures).
-   A worn champion skin wins over Colours, so portraits drop them then. */
-.raid-cosmetic-preview[data-cosmetic="candy-colours"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="candy-colours"]
-  > svg {
-  filter: sepia(0.35) saturate(1.5) hue-rotate(290deg) brightness(1.12);
-}
-.raid-cosmetic-preview[data-cosmetic="galaxy-colours"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="galaxy-colours"]
-  > svg {
-  filter: grayscale(0.4) sepia(0.6) hue-rotate(200deg) saturate(2.2)
-    brightness(0.78);
-}
-.raid-cosmetic-preview[data-cosmetic="retro-colours"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="retro-colours"]
-  > svg {
-  filter: contrast(1.45) saturate(1.6);
-}
-.raid-cosmetic-preview[data-cosmetic="festival-colours"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="festival-colours"]
-  > svg {
-  filter: sepia(0.8) hue-rotate(-30deg) saturate(2.4) brightness(0.95);
-}
-.raid-cosmetic-preview[data-cosmetic="garden-colours"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="garden-colours"]
-  > svg {
-  filter: sepia(0.6) hue-rotate(50deg) saturate(1.6);
-}
-.raid-cosmetic-preview[data-cosmetic="winter-colours"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="winter-colours"]
-  > svg {
-  filter: grayscale(0.6) sepia(0.3) hue-rotate(170deg) brightness(1.15);
-}
+/* ---- Shop collection pieces (Aura, Entrance, Frame, Victory) ---- */
 
 /* Auras: a ring under the portrait in the collection's style. */
 .raid-cosmetic-preview:is([data-cosmetic$="-aura"]):not(
@@ -6797,25 +6709,6 @@ button.small .button-icon {
 }
 
 /* ---- Gloomshade raid rewards ---- */
-.raid-cosmetic-preview[data-cosmetic="dusk-colors"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="dusk-colors"]
-  > svg {
-  filter: sepia(0.45) hue-rotate(220deg) saturate(1.4) brightness(1.02);
-}
-.raid-cosmetic-preview[data-cosmetic="moonlit-skin"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="moonlit-skin"]
-  > svg {
-  filter: saturate(0.45) hue-rotate(200deg) brightness(1.15)
-    drop-shadow(0 0 3px #f4f6ffaa);
-}
 .raid-cosmetic-preview[data-cosmetic="nightmote"] {
   border-radius: 50%;
   box-shadow:
@@ -6842,25 +6735,6 @@ button.small .button-icon {
 }
 
 /* ---- Tidewyrm raid rewards ---- */
-.raid-cosmetic-preview[data-cosmetic="seafoam"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="seafoam"]
-  > svg {
-  filter: sepia(0.5) hue-rotate(130deg) saturate(1.6) brightness(1.05);
-}
-.raid-cosmetic-preview[data-cosmetic="pearlscale"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="pearlscale"]
-  > svg {
-  filter: sepia(0.4) hue-rotate(150deg) saturate(1.3) brightness(1.12)
-    drop-shadow(0 0 3px #fff3f8aa);
-}
 .raid-cosmetic-preview[data-cosmetic="tidal-aura"] {
   border-radius: 50%;
   box-shadow:
@@ -7858,24 +7732,6 @@ dialog:is(:has(.admin-tabs), :has(#admin-message)) {
   }
 }
 /* Somnara's earned cosmetics, also represented in combat's layered rig. */
-.raid-cosmetic-preview[data-cosmetic="twilight-colors"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="twilight-colors"]
-  svg {
-  filter: hue-rotate(225deg) saturate(0.55) brightness(1.08);
-}
-.raid-cosmetic-preview[data-cosmetic="starlit-skin"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="starlit-skin"]
-  svg {
-  filter: hue-rotate(240deg) saturate(0.4) drop-shadow(0 0 4px #e6ddff88);
-}
 .raid-cosmetic-preview[data-cosmetic="lullaby-aura"] {
   border-radius: 50%;
   box-shadow:
@@ -8340,25 +8196,6 @@ dialog.framed-dialog > .dialog-content:focus-visible {
   background: radial-gradient(ellipse, #aaa0d8d9, #414065ed);
   backdrop-filter: blur(6px);
 }
-.raid-cosmetic-preview[data-cosmetic="dawn-colors"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="dawn-colors"]
-  svg {
-  filter: sepia(0.5) saturate(0.85) hue-rotate(325deg) brightness(1.15);
-}
-.raid-cosmetic-preview[data-cosmetic="prismatic-skin"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="prismatic-skin"]
-  svg {
-  filter: saturate(0.45) brightness(1.3) drop-shadow(-2px 0 2px #ff899e88)
-    drop-shadow(2px 0 2px #80e1ff99);
-}
 .raid-cosmetic-preview[data-cosmetic="halo-aura"] {
   border-radius: 50%;
   box-shadow:
@@ -8396,25 +8233,6 @@ dialog.framed-dialog > .dialog-content:focus-visible {
 }
 
 /* Emberwing rewards keep portraits stable; moving effects render in the combat rig. */
-.raid-cosmetic-preview[data-cosmetic="ember-colors"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="ember-colors"]
-  svg {
-  filter: sepia(0.5) saturate(1.1) hue-rotate(335deg);
-}
-.raid-cosmetic-preview[data-cosmetic="cinderplume"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="cinderplume"]
-  svg {
-  filter: sepia(0.25) saturate(0.6) brightness(0.7)
-    drop-shadow(0 0 3px #ff985a77);
-}
 .raid-cosmetic-preview[data-cosmetic="ember-aura"] {
   border-radius: 50%;
   box-shadow:
@@ -8534,24 +8352,6 @@ dialog.framed-dialog > .dialog-content:focus-visible {
     font-size: calc(8px * var(--text-scale, 1));
   }
 }
-.raid-cosmetic-preview[data-cosmetic="static-colors"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="static-colors"]
-  svg {
-  filter: sepia(0.25) saturate(0.6) hue-rotate(145deg) brightness(1.1);
-}
-.raid-cosmetic-preview[data-cosmetic="thundercell"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="thundercell"]
-  svg {
-  filter: saturate(0.35) brightness(1.25) drop-shadow(0 0 3px #8edfff88);
-}
 .raid-cosmetic-preview[data-cosmetic="spark-aura"] {
   border-radius: 50%;
   box-shadow:
@@ -8612,24 +8412,6 @@ dialog.framed-dialog > .dialog-content:focus-visible {
   background: radial-gradient(ellipse at 50% 80%, #d2b0ff55, transparent 65%);
   box-shadow: 0 0 14px #ffb5da44;
 }
-.raid-cosmetic-preview[data-cosmetic="aurora-colors"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="aurora-colors"]
-  svg {
-  filter: sepia(0.5) saturate(0.8) hue-rotate(130deg) brightness(1.08);
-}
-.raid-cosmetic-preview[data-cosmetic="starlit-colors"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="starlit-colors"]
-  svg {
-  filter: sepia(0.5) saturate(1.2) hue-rotate(195deg) brightness(0.8);
-}
 .raid-cosmetic-preview[data-cosmetic="season-aurora-frame"],
 :is(
   .raid-party-avatar,
@@ -8651,15 +8433,6 @@ dialog.framed-dialog > .dialog-content:focus-visible {
   border-radius: 50%;
   background: radial-gradient(ellipse at 50% 80%, #9ff3d855, transparent 65%);
   box-shadow: 0 0 14px #b6a0ff44;
-}
-.raid-cosmetic-preview[data-cosmetic="season-aurora-colors"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="season-aurora-colors"]
-  svg {
-  filter: sepia(0.5) saturate(0.8) hue-rotate(140deg) brightness(1.08);
 }
 .raid-cosmetic-preview[data-cosmetic="season-ember-frame"],
 :is(
@@ -8683,15 +8456,6 @@ dialog.framed-dialog > .dialog-content:focus-visible {
   background: radial-gradient(ellipse at 50% 80%, #ffb98055, transparent 65%);
   box-shadow: 0 0 14px #ffe39d44;
 }
-.raid-cosmetic-preview[data-cosmetic="season-ember-colors"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="season-ember-colors"]
-  svg {
-  filter: sepia(0.5) saturate(0.8) hue-rotate(335deg) brightness(1.08);
-}
 .raid-cosmetic-preview[data-cosmetic="season-tide-frame"],
 :is(
   .raid-party-avatar,
@@ -8714,15 +8478,6 @@ dialog.framed-dialog > .dialog-content:focus-visible {
   background: radial-gradient(ellipse at 50% 80%, #86deff55, transparent 65%);
   box-shadow: 0 0 14px #b9f5e944;
 }
-.raid-cosmetic-preview[data-cosmetic="season-tide-colors"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="season-tide-colors"]
-  svg {
-  filter: sepia(0.5) saturate(0.8) hue-rotate(165deg) brightness(1.08);
-}
 .raid-cosmetic-preview[data-cosmetic="season-astral-frame"],
 :is(
   .raid-party-avatar,
@@ -8744,15 +8499,6 @@ dialog.framed-dialog > .dialog-content:focus-visible {
   border-radius: 50%;
   background: radial-gradient(ellipse at 50% 80%, #d2b0ff55, transparent 65%);
   box-shadow: 0 0 14px #ffb5da44;
-}
-.raid-cosmetic-preview[data-cosmetic="season-astral-colors"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="season-astral-colors"]
-  svg {
-  filter: sepia(0.5) saturate(0.8) hue-rotate(245deg) brightness(1.08);
 }
 
 .nav-level {

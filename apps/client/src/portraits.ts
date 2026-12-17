@@ -1,6 +1,5 @@
 import type { Fighter } from "@arena/shared";
 import { fighterAvatar, svgPicture } from "./fighter-art";
-import { wornArt } from "./skins/skin-art";
 import {
   FRAME_MAX_STARS,
   frameStars,
@@ -49,15 +48,6 @@ type Portrait = Pick<
   Fighter,
   "character" | "raidLook" | "championLooks" | "raidClears"
 >;
-/** Equipped appearance items as a list for data-raid-cosmetic~="…". A worn
- * champion skin wins over the all-fighter Skin slot (design §10.5.2). */
-export function portraitCosmetics(p: Portrait) {
-  const skinned = !!wornArt(p.character, p.championLooks?.[p.character]);
-  const look = skinned ? { ...p.raidLook, skin: null } : p.raidLook;
-  return Object.values(look ?? {})
-    .filter(Boolean)
-    .join(" ");
-}
 /**
  * A player's portrait, in the champion skin they wear. `picture`: as one
  * shared picture rather than inline SVG (svgPicture), for lists of players.

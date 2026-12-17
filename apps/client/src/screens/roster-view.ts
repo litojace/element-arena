@@ -298,16 +298,14 @@ function cardArt(c: CharacterId, d: RosterData) {
   // One picture per fighter and look, drawn once (svgBackdrop): inline, the
   // grid's 18 fighters were 3,500 SVG elements (masks, gradients) built,
   // styled and laid out on every open, three quarters of a second on a 4×
-  // slowed CPU (Nov 2026). The page's rule hiding the Cragstone reward's
-  // cracks goes with the picture.
+  // slowed CPU (Nov 2026).
   return svgBackdrop(
     `roster-card ${c} ${skin ? JSON.stringify(skin) : ""}`,
-    () => art().replace(/<svg [^>]*>/, (open) => open + CARD_PAGE_RULES),
+    art,
     c,
     art,
   );
 }
-const CARD_PAGE_RULES = "<style>.crag-cracks{display:none}</style>";
 /** The teammate who locked in this fighter (it is theirs), if any. */
 export const takenBy = (c: CharacterId, d: RosterData) => {
   const mate = d.room?.mates?.[c];

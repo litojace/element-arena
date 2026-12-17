@@ -1401,7 +1401,7 @@ export class FighterRig {
         Math.max(1, rh * 0.15),
       );
     }
-    // A thin amber glint, like Cragstone's cracks.
+    // A thin amber glint.
     g.lineStyle(1.4 * sc, 0xffc46b, 0.8).lineBetween(
       x - 6 * sc,
       base - h * 0.55,

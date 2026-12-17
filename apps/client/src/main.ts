@@ -119,7 +119,6 @@ import { LobbySelection } from "./lobby-selection";
 import { setupBattleDock } from "./battle-dock";
 import "./fighter-prepaint";
 import "./skins/skin-art";
-import "./colour-preview";
 import { stadiumCrowd } from "./stadium";
 import { setupPWA } from "./pwa";
 import { AppOutdated } from "./app-outdated";
