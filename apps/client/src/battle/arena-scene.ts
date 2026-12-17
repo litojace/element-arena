@@ -48,6 +48,7 @@ import {
   WORLD_ART,
 } from "../../../../packages/shared/src/world-art";
 import { AllyBearings } from "../ally-bearings";
+import { answerMark } from "./answer-bearing";
 import { RIG_TIER } from "../animation/rig-depth";
 import { rigAssets, skinSuffix } from "../animation/assets";
 import {
@@ -1270,6 +1271,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   private allyBearings = new AllyBearings(
     () => document.getElementById("game")?.parentElement ?? null,
   );
+  /** A court-wide attack's answer off a phone's screen (answer-bearing.ts). */
+  private answerBearing = new AllyBearings(
+    () => document.getElementById("game")?.parentElement ?? null,
+    "answer-bearing",
+  );
   private enemyBearing = document.createElement("div");
   /** Its arrow and name, found once (they are written every frame). */
   private enemyBearingArrow!: HTMLElement;
@@ -1593,6 +1599,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       this.perfOverlay = undefined;
       this.enemyBearing.remove();
       this.allyBearings.clear();
+      this.answerBearing.clear();
       for (const label of this.labels.values()) label.remove();
       this.labels.clear();
       for (const pet of this.pets.values()) pet.destroy();
@@ -2813,6 +2820,16 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         `#${CHARACTERS[opponent.character].color.toString(16).padStart(6, "0")}`,
       );
     }
+    // Where the edge arrows sit: inside the court's view, by the skill
+    // buttons on the right, never under them or over the clock in the corner.
+    const edgeBox = {
+      left: 18,
+      top: raidCameraHudBottom * this.scale.zoom + 18,
+      right:
+        (this.scale.width - (raidControlSides?.right ?? 0)) * this.scale.zoom -
+        18,
+      bottom: this.scale.height * this.scale.zoom - 18,
+    };
     this.allyBearings.update(
       raidFollow && me && state?.phase === "playing"
         ? state.players
@@ -2845,18 +2862,21 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
               };
             })
         : [],
-      {
-        left: 18,
-        top: raidCameraHudBottom * this.scale.zoom + 18,
-        // Right-side arrows sit by the skill buttons, never under them or
-        // over the clock in the corner.
-        right:
-          (this.scale.width - (raidControlSides?.right ?? 0)) *
-            this.scale.zoom -
-          18,
-        bottom: this.scale.height * this.scale.zoom - 18,
-      },
+      edgeBox,
     );
+    // The answer to a court-wide attack, when it is off the screen.
+    const answer =
+      raidFollow && me && state?.phase === "playing" && state.raid
+        ? answerMark(state.raid, state.time, this.positions.get(me.id) ?? me, {
+            view,
+            width: this.scale.width,
+            height: this.scale.height,
+            css: this.scale.zoom,
+            hudBottom: raidCameraHudBottom,
+            sides: raidControlSides,
+          })
+        : undefined;
+    this.answerBearing.update(answer ? [answer] : [], edgeBox);
     for (const [id, label] of this.labels)
       if (!state?.players.some((p) => p.id === id)) {
         label.remove();

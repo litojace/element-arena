@@ -133,3 +133,15 @@
 :root[data-ui="poster"] .battle-nameplate .fighter-health[data-side="1"] {
   --health-color: var(--team-red);
 }
+
+/* A raid on a phone: the arrow at the screen's edge toward a court-wide
+   attack's answer when it is off the screen (an island to stand on, a
+   brazier to light, the Quiet Zone: answer-bearing.ts). The ally arrow's
+   shape and fade (match-badge.css) in the "ok" green: where it is safe to
+   go, kept apart from the allies' blue and a downed ally's red. */
+:root[data-ui="poster"] .answer-bearing span {
+  filter: drop-shadow(0 0 3px var(--tx-ok)) drop-shadow(0 1px 1px var(--ink));
+}
+:root[data-ui="poster"] .answer-bearing span::before {
+  border-left-color: var(--tx-ok);
+}

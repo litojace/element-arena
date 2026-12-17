@@ -226,8 +226,11 @@ body.battle-active.touch-mode #battle #hud.hud-badge {
 /* Raid allies off a phone's follow camera (ally-bearings.ts): an arrow at
    the screen's edge in the allies' blue (as on their nameplates, whatever
    their champion's colour, so a red champion never reads as downed); a
-   downed ally's turns red and pulses a "!". */
-.ally-bearing {
+   downed ally's turns red and pulses a "!". The arrow toward a court-wide
+   attack's answer off the screen (answer-bearing.ts) is the same arrow,
+   coloured in the Poster theme (battle-frame.css). */
+.ally-bearing,
+.answer-bearing {
   position: absolute;
   top: 0;
   left: 0;
@@ -240,7 +243,8 @@ body.battle-active.touch-mode #battle #hud.hud-badge {
   animation: bearing-in 0.14s ease-out;
   transition: opacity 0.14s ease-out;
 }
-.ally-bearing.is-leaving {
+.ally-bearing.is-leaving,
+.answer-bearing.is-leaving {
   opacity: 0;
 }
 @keyframes bearing-in {
@@ -248,7 +252,8 @@ body.battle-active.touch-mode #battle #hud.hud-badge {
     opacity: 0;
   }
 }
-.ally-bearing span {
+.ally-bearing span,
+.answer-bearing span {
   position: absolute;
   left: -11px;
   top: -11px;
@@ -258,14 +263,16 @@ body.battle-active.touch-mode #battle #hud.hud-badge {
   height: 22px;
   filter: drop-shadow(0 0 3px #5ab0ff) drop-shadow(0 1px 1px #000c);
 }
-.ally-bearing span::before {
+.ally-bearing span::before,
+.answer-bearing span::before {
   content: "";
   margin-left: 3px;
   border-left: 12px solid #5ab0ff;
   border-top: 7px solid transparent;
   border-bottom: 7px solid transparent;
 }
-.ally-bearing b {
+.ally-bearing b,
+.answer-bearing b {
   display: none;
 }
 .ally-bearing.is-downed span::before {

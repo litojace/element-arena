@@ -1,3 +1,5 @@
+import type { RaidAnswer } from "./raid-answers.js";
+export * from "./raid-answers.js";
 import { stormTwinsPattern } from "./raid-storm-twins.js";
 export * from "./raid-storm-twins.js";
 import { emberwingPattern } from "./raid-emberwing.js";
@@ -302,6 +304,9 @@ export const RAID_ATTACKS: Record<
      * attacks whose answer can be off its screen (docs/raid-viewport.md).
      */
     view?: "court";
+    /** What answers it on the court: the pieces a raider must reach, which
+     * a phone points at when they are off its screen (raid-answers.ts). */
+    answer?: RaidAnswer;
   }
 > = {
   "prism-lance": {
@@ -335,6 +340,7 @@ export const RAID_ATTACKS: Record<
   "light-relay": {
     name: "Light Relay",
     view: "court",
+    answer: "mirrors",
     tip: "Stand between the skylight and a mirror. Hit mirrors to rotate them 45\u00b0. Chain light into the heart. Hold a connected chain for 1.2 seconds (solo 1 second, 2 in the final phase); in the final phase teams need both paths within 3 seconds. Mirrors that carried the light flash and turn after each exposure.",
     summary:
       "Connect skylight \u2192 raider \u2192 mirrors \u2192 heart. Hit a mirror to turn its arrow.",
@@ -374,6 +380,7 @@ export const RAID_ATTACKS: Record<
   "brazier-lighting": {
     name: "Brazier Lighting",
     view: "court",
+    answer: "unlit-braziers",
     tip: "Stand inside a brazier ring for 2 seconds. Light all three together to ground Lumiwick. Solo flames last 11 seconds. Fireproof halves the lighting time.",
     summary:
       "Run the triangle and light all three braziers before the first goes out.",
@@ -403,6 +410,7 @@ export const RAID_ATTACKS: Record<
   polarity: {
     name: "Polarity",
     view: "court",
+    answer: "polarity-pad",
     tip: inMeters(
       "Stand within 125px of an opposite sign before the 4-second timer ends. Same signs together take double damage. Solo: enter your opposite-sign floor pad. Terradon's Shell Up blocks the blast.",
     ),
@@ -472,6 +480,7 @@ export const RAID_ATTACKS: Record<
   nightfall: {
     name: "Nightfall",
     view: "court",
+    answer: "light",
     tip: "The dark swallows the yard: only lit lanterns and the glowing pools of moonlight are safe. Walk into one before the dark closes. It can't be jumped, and it adds a curse.",
     summary: "The yard goes dark. Stand in a moonlit pool or lantern light.",
   },
@@ -493,6 +502,7 @@ export const RAID_ATTACKS: Record<
   dive: {
     name: "Dive & Surface",
     view: "court",
+    answer: "islands",
     tip: "When the ripple follows you, lead it onto an island, then step off before it locks. It surfaces stranded on dry land.",
     summary:
       "A ripple follows you, then locks. Lead it onto an island and step off.",
@@ -500,6 +510,7 @@ export const RAID_ATTACKS: Record<
   wave: {
     name: "Tidal Wave",
     view: "court",
+    answer: "high-islands",
     tip: "A low wave (chapter 1) can be jumped. A high wave can't: be standing on an island when it passes.",
     summary:
       "A wave sweeps the arena. Jump a low one; stand on an island for a high one.",
@@ -512,6 +523,7 @@ export const RAID_ATTACKS: Record<
   hightide: {
     name: "High Tide",
     view: "court",
+    answer: "islands",
     tip: "Get onto an island before the water rises. Two fit on an island; a third gets pushed off.",
     summary: "The floor floods for a few seconds. Stand on an island.",
   },
@@ -581,6 +593,7 @@ export const RAID_ATTACKS: Record<
   "whale-song": {
     name: "Thunder Snore",
     view: "court",
+    answer: "quiet-zone",
     tip: "Stay inside the moving teal Quiet Zone until the snore ends. Everyone fits, but it's small.",
     summary: "Follow the moving Quiet Zone for four seconds.",
   },
@@ -613,12 +626,14 @@ export const RAID_ATTACKS: Record<
   "snuff-gale": {
     name: "Snuffing Gale",
     view: "court",
+    answer: "warned-braziers",
     tip: "Lumiwick blows a cold gale down the lane through a brazier: if nobody stands in that brazier's ring, its flame goes out. Anyone standing in a brazier's ring is sheltered; anyone else in the lane is hit and blown along it.",
     summary: "Hold the flame: stand in the brazier's ring, or leave the lane.",
   },
   "bound-wicks": {
     name: "Bound Wicks",
     view: "court",
+    answer: "warned-braziers",
     tip: "A burning wick ties braziers together: they only catch while every bound ring has a raider in it. Light them together before the fuse burns out, or the wick snaps: a Backdraft bursts from each bound brazier and every flame goes out.",
     summary:
       "Stand in every bound ring at once. Step out if the fuse runs out.",
@@ -639,6 +654,7 @@ export const RAID_ATTACKS: Record<
   "umbral-prism": {
     name: "Umbral Prism",
     view: "court",
+    answer: "mirrors",
     tip: "A dark prism on a raider blocks the light through them. A teammate or a mirror must shine the beam on them from a step away (alone: stand in the skylight's reach) before its timer runs out, or it shatters and the relay's hold is lost.",
     summary: "Hand the light to the marked raider before the prism shatters.",
   },

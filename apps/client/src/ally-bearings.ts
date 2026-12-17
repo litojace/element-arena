@@ -37,13 +37,20 @@ export interface AllyMark {
  * so a reviver knows where to run. Only allies off screen get one. An arrow
  * fades in when it appears (match-badge.css) and out over LEAVE_MS when its
  * ally comes on screen, rather than popping (blinks fade, owner 16 Dec).
+ *
+ * The same arrows point at a court-wide attack's answer off the screen (an
+ * island, a brazier: raid-answers.ts), under their own class
+ * (`answer-bearing`, styled in the Poster theme).
  */
 const LEAVE_MS = 150;
 export class AllyBearings {
   private marks = new Map<string, HTMLElement>();
   /** Arrows fading out, with the timer that removes each. */
   private leaving = new Map<string, ReturnType<typeof setTimeout>>();
-  constructor(private parent: () => HTMLElement | null) {}
+  constructor(
+    private parent: () => HTMLElement | null,
+    private className = "ally-bearing",
+  ) {}
   update(allies: AllyMark[], box: EdgeBox) {
     const seen = new Set<string>();
     for (const ally of allies) {
@@ -53,7 +60,7 @@ export class AllyBearings {
         const parent = this.parent();
         if (!parent) continue;
         mark = document.createElement("div");
-        mark.className = "ally-bearing";
+        mark.className = this.className;
         mark.dataset.player = ally.id;
         mark.innerHTML = '<span aria-hidden="true"></span><b>!</b>';
         parent.append(mark);
