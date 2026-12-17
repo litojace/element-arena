@@ -277,10 +277,12 @@ export async function hubMenu(page: Page, action: string) {
 /** The Wardrobe: its own place on the rail, under the Shop (16 Dec). */
 export async function openWardrobe(page: Page) {
   await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
-  await expect(page.locator(".fit-room")).toHaveAttribute(
-    "data-fit-mode",
-    "wardrobe",
-  );
+  // The live screen: a Shop opened before may still be leaving or parked.
+  await expect(
+    page.locator(
+      ".ui-panel-host:not([data-ui-parked]) > .fit-room:not([data-ui-leaving])",
+    ),
+  ).toHaveAttribute("data-fit-mode", "wardrobe");
 }
 
 /**
