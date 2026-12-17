@@ -27,7 +27,7 @@ const ctx = (over: Partial<FxContext>): FxContext =>
     y: 300,
     headX: 200,
     headY: 150,
-    headRestY: 162,
+    standing: 162,
     sc: 1,
     now: 10_000,
     dt: 0.05,

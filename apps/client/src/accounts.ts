@@ -35,6 +35,7 @@ import {
   resetFounder,
   type FounderDeps,
 } from "./iap/founder-purchase";
+import { celebrateFounder } from "./iap/founder-celebration";
 import type { FitMode, ShopSection } from "./screens/fitting-room-view";
 import type { JourneyScreen } from "./screens/journey";
 import type { JourneyTab } from "./screens/journey-view";
@@ -2122,7 +2123,26 @@ export class AccountUI {
         void this.loadFittingRoom();
         void this.refresh();
       },
+      // A new pack: thank them, with Equip all (founder-celebration.ts).
+      celebrate: () =>
+        void celebrateFounder({
+          champion: () => this.hooks.selectedCharacter?.() ?? "voltkit",
+          wearLook: (slot, item) => this.wearLook(slot, item),
+          wearTitle: (name) => this.wearTitleNamed(name),
+        }),
     };
+  }
+  /**
+   * Wear an owned title by its name (Equip all on a pack): its id from the
+   * account, read again once if the grant is newer than our copy.
+   */
+  private async wearTitleNamed(name: string) {
+    const find = () => this.account?.ownedTitles.find((x) => x.name === name);
+    if (!find()) await this.refresh();
+    const title = find();
+    if (!title) throw new Error(`wear title: "${name}" is not on the account`);
+    await this.api("/api/account/title", { titleId: title.id });
+    await this.refresh();
   }
   /** The open Journey panel, if any (UI remodel step 4). */
   private journeyScreen?: JourneyScreen;

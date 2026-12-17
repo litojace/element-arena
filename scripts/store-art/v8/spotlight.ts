@@ -14,7 +14,7 @@
 import type { CharacterId } from "../../../packages/shared/src/index";
 import { EL, GOLD, INK, PAPER, el, fig, mix, px } from "../v7/kit";
 import type { Fig, Format } from "../v7/kit";
-import { token } from "../../app-store/compose";
+import { token } from "../../app-store/tokens";
 import { crowd } from "./crowd";
 import { at, cutBySides, frame, pet, svgLayer, type Frame } from "./kit";
 import {
@@ -22,6 +22,7 @@ import {
   both,
   inPaw,
   noGroundShadow,
+  raised,
   reach,
   singing,
   type Note,
@@ -46,25 +47,12 @@ import {
   truss,
   washLight,
 } from "./scenery";
-import { boxShadow, castShadows, type Cast } from "./shadows";
+import { boxShadow, castShadows, figureShadows, type Cast } from "./shadows";
 
 const HERO: CharacterId = "cindrake";
 const NIGHT = mix(EL("shadow"), 22, INK);
 /** A side singer's widest part (Tidefin's gills), as a share of its height, from its centre. */
 const ACT_REACH = 0.5;
-/**
- * A champion's arm is drawn out from its side, so turned up at the rig's
- * joint it would hang in the air beside the body. This brings a raised arm
- * back onto its shoulder: art units towards the body and down, measured on
- * renders of the three singers.
- */
-const ONTO_SHOULDER = { dx: 11, dy: 5 };
-/** A raised arm's pose: its turn, and the nudge onto the shoulder (mirrored for the arm on our right). */
-const raised = (arm: "armL" | "armR", turn: number) => ({
-  r: turn,
-  dx: arm === "armL" ? ONTO_SHOULDER.dx : -ONTO_SHOULDER.dx,
-  dy: ONTO_SHOULDER.dy,
-});
 /** The party's colours: confetti, wash lights and the crowd's sparkles. */
 const PARTY = [
   GOLD,
@@ -229,25 +217,7 @@ export function spotlight(f: Format) {
       whole: true,
       shadow: false,
     };
-    const feet = { x: o.x, y: o.y - o.h * 0.05 };
-    parts.push(
-      castShadows(
-        (x, y) =>
-          fig(id, {
-            ...look,
-            x,
-            y: y + o.h * 0.05,
-            edge: "none",
-            filter: undefined,
-            z: 0,
-          }),
-        feet,
-        o.h,
-        casts(o.x),
-        3,
-      ),
-      fig(id, { ...look, z }),
-    );
+    parts.push(figureShadows(id, look, casts(o.x), 3), fig(id, { ...look, z }));
     return look;
   };
   /** A singer: posed, its mouth open, with whatever it holds in its paw. */

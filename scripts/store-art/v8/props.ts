@@ -4,7 +4,7 @@
  * night. Positions and sizes are in px.
  */
 import { EL, INK, PAPER, mix } from "../v7/kit";
-import { token } from "../../app-store/compose";
+import { token } from "../../app-store/tokens";
 
 const n = (v: number) => v.toFixed(0);
 const ink = (w: number) =>
