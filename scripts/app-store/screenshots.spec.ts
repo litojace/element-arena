@@ -25,6 +25,7 @@ import {
   middayZone,
   pets,
   play,
+  roulette,
   player,
   shop,
   spire,
@@ -85,6 +86,30 @@ const MOMENTS: Record<string, Record<string, unknown>> = {
     ],
   },
   spire: { __spireUlts: true },
+  // Townsfolk on fixed spots near the player, clear of the game's banner,
+  // its Orb Shower line and the shot's stickers (the Plaza's walkers
+  // otherwise follow the clock), and its pigeons seeded.
+  plaza: {
+    __seed: 7,
+    __showerIn: 7 * 60,
+    // On the iPhone the player stands further left, so the camera shows
+    // the PLAZA MAP board clear of the headline (round 9).
+    __standAt: { "iphone-medium": [-265, 0] },
+    __folkSpots: {
+      Stroller: [80, -60],
+      Sightseer: [296, -83],
+      Dancer: [-200, -120],
+      // Both runway walkers off the top, out of the Orb Shower line.
+      "Runway Model": [0, -700],
+    },
+    // The iPhone's own, round its panned camera: the Stroller out of the
+    // fountain and the tabs, the Dancer clear of a lamp post.
+    __folkSpotsOn: {
+      "iphone-medium": { Stroller: [111, -101], Dancer: [-165, -110] },
+    },
+    // And the corgi on open paving, off the Sightseer.
+    __petSpot: { "iphone-medium": [181, -49] },
+  },
 };
 /**
  * Then the peak: the battle runs on a few frames at a time and the frame
@@ -98,9 +123,11 @@ const PICK: Record<string, number> = {
   // its first ultimate: keep the frame with the Sunfire Pillar's name.
   spire: 1,
   // The brightest 2v2 frame is a white flash; keep Skyline Lance's, with
-  // its bolts in colour. FFA: Chestnut Storm's, its burst mid-screen.
+  // its bolts in colour. FFA: the frame after Chestnut Storm's name, its
+  // burst mid-screen (frame 4 shows the name, but a rival's health bar,
+  // drawn over the battle, crosses it).
   teams: 5,
-  ffa: 4,
+  ffa: 5,
   ...Object.fromEntries(
     (process.env.PICK ?? "")
       .split(",")
@@ -125,7 +152,7 @@ function fxScore(png: Buffer) {
 
 /** Every scene the set uses, by name. */
 const BY_NAME: Record<string, Scene> = Object.fromEntries(
-  [...SCENES, spire, shop, pets].map((s) => [s.name, s]),
+  [...SCENES, spire, shop, pets, roulette].map((s) => [s.name, s]),
 );
 
 async function captureScene(browser: any, device: Device, scene: Scene) {
@@ -148,18 +175,61 @@ async function captureScene(browser: any, device: Device, scene: Scene) {
         }),
       );
     await player(page);
-    await page.addInitScript(
-      (moment) => Object.assign(window, moment),
-      MOMENTS[scene.name] ?? {},
-    );
+    await page.addInitScript((moment) => Object.assign(window, moment), {
+      ...MOMENTS[scene.name],
+      __device: device.name,
+    });
+    // A still scene whose look follows chance (the Plaza's pigeons and
+    // walkers): the page's Math.random seeded, so every run frames the same.
+    if (MOMENTS[scene.name]?.__seed !== undefined)
+      await page.addInitScript((seed: number) => {
+        let a = seed >>> 0;
+        Math.random = () => {
+          a = (a + 0x6d2b79f5) >>> 0;
+          let t = a;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }, MOMENTS[scene.name].__seed as number);
+    // A scene that follows the quarter-hour clock (the Plaza's Orb Shower,
+    // the first minute of each quarter hour): the page's clock moved by
+    // under 15 minutes, so it always stands `__showerIn` seconds before the
+    // next shower and never in one. Time still runs.
+    if (MOMENTS[scene.name]?.__showerIn !== undefined)
+      await page.addInitScript((showerIn: number) => {
+        const Real = Date,
+          quarter = 15 * 60_000,
+          now = Real.now(),
+          shift = Math.ceil(now / quarter) * quarter - showerIn * 1000 - now;
+        class Shifted extends Real {
+          constructor(...a: unknown[]) {
+            if (a.length) super(...(a as []));
+            else super(Real.now() + shift);
+          }
+          static now() {
+            return Real.now() + shift;
+          }
+        }
+        (window as unknown as { Date: DateConstructor }).Date =
+          Shifted as unknown as DateConstructor;
+      }, MOMENTS[scene.name].__showerIn as number);
     await scene.capture(page);
     // The store build has no beta mark: neither may its screenshots.
     await page.addStyleTag({
       content: ".beta-tag { display: none !important; }",
     });
-    // No word on the screen in a fallback font (font-fallback.ts).
+    // Only the fights run on in a burst for their peak; a still scene
+    // (the Plaza's moved townsfolk too) is one capture, taken at once: the
+    // scene waited for its moment (the Plaza's pigeons clear of the people).
+    const moment = MOMENTS[scene.name] ?? {};
+    if (!moment.__ults && !moment.__spireUlts) {
+      const still = (await page.screenshot()) as Buffer;
+      // No word on the screen in a fallback font (font-fallback.ts).
+      await assertNoFontFallback(page, `${device.name} ${scene.name}`);
+      return still;
+    }
     await assertNoFontFallback(page, `${device.name} ${scene.name}`);
-    if (!(scene.name in MOMENTS)) return (await page.screenshot()) as Buffer;
     const frames: Buffer[] = [(await page.screenshot()) as Buffer];
     for (let k = 1; k < BURST; k++) {
       if (scene.name === "spire")

@@ -7,6 +7,8 @@ import {
 import {
   FOUNDER_AURA_ID,
   FOUNDER_COLOURS,
+  frontGlint,
+  risingGlint,
 } from "../../apps/client/src/skins/founder-aura-fx";
 import { FOUNDER_PACK } from "../../packages/shared/src/founder-pack";
 import {
@@ -162,5 +164,49 @@ describe("the Founder aura", () => {
       inFront += front.calls.length;
     }
     expect(inFront).toBeGreaterThan(0);
+  });
+
+  it("fades its glints in and out, never popping on or off", () => {
+    // orbit() gives a gem's nearness d = 1 + 0.16·sin(angle): 0.84 to 1.16.
+    // Step a gem round its orbit in 1° steps (25 ms at one turn in 9 s,
+    // under two frames) and the white glint's strength never jumps.
+    let prev = frontGlint(1 + 0.16 * Math.sin(0));
+    let peak = 0;
+    for (let deg = 1; deg <= 360; deg++) {
+      const w = frontGlint(1 + 0.16 * Math.sin((deg * Math.PI) / 180));
+      expect(Math.abs(w - prev)).toBeLessThan(0.06);
+      peak = Math.max(peak, w);
+      prev = w;
+    }
+    expect(peak).toBe(1);
+    // Nothing until the gem is well round to the front; full at the front.
+    expect(frontGlint(0.84)).toBe(0);
+    expect(frontGlint(1.12)).toBe(0);
+    expect(frontGlint(1.16)).toBe(1);
+    // The gold glint starts and ends unseen, and eases in: its rise lasts
+    // 660 ms, so a 16 ms frame is 1/41 of it.
+    expect(risingGlint(0)).toBe(0);
+    expect(risingGlint(1)).toBe(0);
+    const step = 16 / 660;
+    for (let k = 0; k < 1; k += step)
+      expect(Math.abs(risingGlint(k + step) - risingGlint(k))).toBeLessThan(
+        0.1,
+      );
+  });
+
+  it("draws the white glints at the ramp's strength, frame to frame", () => {
+    // Some gem is always near the front, so a glint always shows and hands
+    // over from one gem to the next. Sum every white glint's alpha in a
+    // frame: a glint popping on or off jumps the sum; a fade never does.
+    const white = (now: number) =>
+      draw(now)
+        .calls.filter((c) => c.key === "fillStyle" && c.args[0] === 0xffffff)
+        .reduce((sum, c) => sum + c.args[1], 0);
+    let prev = white(0);
+    for (let now = 16; now < 9000; now += 16) {
+      const a = white(now);
+      expect(Math.abs(a - prev)).toBeLessThan(0.08);
+      prev = a;
+    }
   });
 });

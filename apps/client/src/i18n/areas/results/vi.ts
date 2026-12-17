@@ -73,6 +73,7 @@ const lines: Lines<typeof results> = {
   "results.slot.aura": "Hào quang",
   "results.slot.entrance": "Màn ra sân",
   "results.slot.victory": "Dáng chiến thắng",
+  "results.slot.coins": "Xu",
   "results.reveal.bossRaids": "Raid boss",
   "results.reveal.aria": "Mở khóa quà mới",
   "results.reveal.count": "Mở khóa quà mới · {i} / {n}",
@@ -88,6 +89,12 @@ const lines: Lines<typeof results> = {
   "results.reveal.equippedHint": "Xong! Tướng nào của bạn cũng diện nó luôn.",
   "results.reveal.failed":
     "Chưa mặc được lúc này. Thử lại, hoặc vào Tủ đồ nha.",
+  // A pack handed over at once (results/reward-pack.ts).
+  "results.pack.equipAll": "Trang bị hết",
+  "results.pack.hint": "Hoặc để sau, mặc trong Tủ đồ nha.",
+  "results.pack.equippedHint": "Diện hết rồi! Ra Sảnh khoe liền nha.",
+  "results.pack.failed":
+    "Chưa trang bị hết được lúc này. Thử lại, hoặc vào Tủ đồ nha.",
 
   "results.recap.you": "bạn",
   "results.recap.player": "Người chơi",

@@ -1220,5 +1220,9 @@ const lines: Lines<typeof shop> = {
   "shop.founder.failed":
     "스토어에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.",
   "shop.founder.noPrice": "가격 정보 없음",
+  // The thank-you once the pack lands (iap/founder-celebration.ts).
+  "shop.founder.welcome": "창립 멤버가 된 걸 환영해요!",
+  "shop.founder.thanks":
+    "이렇게 일찍 게임을 응원해 줘서 고마워요. 보상 받아 가세요!",
 };
 export default lines;
