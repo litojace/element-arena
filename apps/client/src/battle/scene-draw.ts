@@ -268,10 +268,12 @@ export function drawComboMark(
   color: number,
   time: number,
   mine: boolean,
+  /** Its presence (0..1) as it eases in or out. */
+  lit = 1,
 ) {
   const spin = reducedMotion ? 0 : time / 380;
   const r = mine ? 11 : 9;
-  const alpha = mine ? 0.95 : 0.6;
+  const alpha = (mine ? 0.95 : 0.6) * lit;
   g.lineStyle(2.5, color, alpha).strokeCircle(x, y, r);
   g.fillStyle(0xffffff, alpha).fillCircle(x, y, 2.5);
   for (let k = 0; k < 4; k++) {

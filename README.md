@@ -41,7 +41,7 @@ Best-of-five 1v1 against a player or a bot (Easy, Normal or Hard). Eight courts,
 </tr>
 <tr>
 <td valign="top">
-<img src="docs/readme/teams.webp" alt="A 2v2 battle in Toy Box: by the toy chest in the middle of a play-rug town, Pyranda calls Chestnut Storm, its name over its head, as the landing marks close on the red team; its blue teammate Glacelle stays close.">
+<img src="docs/readme/teams.webp" alt="A 2v2 battle in Toy Box: by the toy chest in the middle of a play-rug town, Pyranda calls Chestnut Storm, its name over its head, as the landing marks close on the red team; its blue teammate Glacelle stays close, and every health bar wears its team's colour, blue for yours and red for theirs.">
 <br><b>2v2 teams</b><br>
 Team up with a friend: partners who stick close hit harder. Searching alone? Bots fill the empty seats.
 </td>
@@ -91,7 +91,7 @@ A rank road that pays every month, levels 1 to 100, daily missions, titles and r
 <td valign="top">
 <img src="docs/readme/party.webp" alt="A party of four in the Lobby's Space Deck den: Juno's Astrabun, the player's Pyranda with the leader's crown, Mika's Tidefin and Bo's Glacelle in a row on the deck's glowing pad, the camera pulled back to show more of the deck and its portholes onto space, Juno's crowned Quillpup, Pyranda's Sproutling and Mika's Shellkin each standing beside them, with the party chip (its icon, four faces and 4/4) in the bottom-left corner, the Play button in the bottom right and the Journey's star in the top-right corner.">
 <br><b>Friends, parties and dens</b><br>
-Party up with three friends in the leader's den, chat, or watch a friend's match live. Eight dens to choose from.
+Party up with three friends in the leader's den, chat, or watch a friend's match live. Eight dens to choose from. The chat's System tab brings notices and gifts from the team: tap Claim and they're yours.
 </td>
 <td valign="top">
 <img src="docs/readme/languages.webp" alt="The Lobby in Japanese: the menu and the big 対戦 (Battle) button in Japanese, the Journey's star in the corner, with Pyranda and her Sproutling on the stage.">

@@ -22,6 +22,7 @@ import {
   layoutOf,
   MOSS,
   MUTATOR_RULES,
+  type Orb,
   PET_POWERS,
   PET_SKIN_BY_ID,
   PLATES,
@@ -136,6 +137,7 @@ import type { PetFollower } from "../pets/pet-follow";
 import { kit, whenPhaser } from "../phaser-runtime";
 import { legendCast, legendHit } from "./legend-fx";
 import { updateNameplate, updateNameplateHealth } from "../player-nameplate";
+import { PresenceFades } from "../animation/presence-fade";
 import { newestStep } from "../predict-fighter";
 import { prismatailAim } from "../prismatail-controls";
 import type { IllustratedRaidFloor } from "../raid-arena-art";
@@ -165,6 +167,7 @@ import type { SpireCourtRig, SpireCourtView } from "../spire-court-rig";
 import { stormTarget } from "../storm-twins-controls";
 import { escapeAim } from "../touch-escape-aim";
 import { drawTargetReticle, type Targetable } from "../target-lock";
+import { teamColor } from "./team-colors";
 import {
   calloutX,
   ultimateFeel,
@@ -1146,6 +1149,14 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
    * champion and skin.
    */
   private looks = new Map<string, FighterLook>();
+  /** Status marks (shield, counter, roots, empower, combo marks, the pips
+   *  over a head) ease in and out by fighter and kind: blinks fade. */
+  private statusFades = new PresenceFades(100, 150);
+  /** Orbs grow in when they appear and fade where they were when taken. */
+  private orbFades = new PresenceFades(150, 150);
+  private orbsShown = new Map<number, Orb>();
+  /** The last combo mark's colour per fighter, so it can fade out. */
+  private markColor = new Map<string, { color: number; mine: boolean }>();
   private fighters = new FighterLoading<string>({
     build: (name) => {
       const f = this.looks.get(name)!;
@@ -3077,31 +3088,49 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     shotTimeline.keep(state.projectiles.map((pr) => pr.id));
     // Healing orbs: a soft green glow with a white cross, gently pulsing.
     // Energy orbs: gold with a lightning bolt (they charge the ultimate).
-    for (const orb of state.orbs ?? []) {
+    // Each grows in when it appears and fades where it was when taken.
+    const orbsNow = state.orbs ?? [];
+    for (const orb of orbsNow) this.orbsShown.set(orb.id, orb);
+    for (const [id, orb] of this.orbsShown) {
+      const here = orbsNow.some((o) => o.id === id);
+      const lit = this.orbFades.step(`orb:${id}`, here, _time);
+      if (lit <= 0) {
+        if (!here) this.orbsShown.delete(id);
+        continue;
+      }
+      const s = 0.6 + 0.4 * lit;
       const pulse = reducedMotion ? 1 : 1 + Math.sin(_time / 220) * 0.12;
       if (orb.kind === "energy") {
-        g.fillStyle(0xffd166, 0.2).fillCircle(orb.x, orb.y, 34 * pulse);
-        g.fillStyle(0xe0a020, 0.92).fillCircle(orb.x, orb.y, 17);
-        g.lineStyle(3, 0xfff1c2, 0.95).strokeCircle(orb.x, orb.y, 17);
-        g.fillStyle(0xffffff, 1).fillPoints(
+        g.fillStyle(0xffd166, 0.2 * lit).fillCircle(
+          orb.x,
+          orb.y,
+          34 * pulse * s,
+        );
+        g.fillStyle(0xe0a020, 0.92 * lit).fillCircle(orb.x, orb.y, 17 * s);
+        g.lineStyle(3, 0xfff1c2, 0.95 * lit).strokeCircle(orb.x, orb.y, 17 * s);
+        g.fillStyle(0xffffff, lit).fillPoints(
           [
-            { x: orb.x + 3, y: orb.y - 12 },
-            { x: orb.x - 7, y: orb.y + 2 },
-            { x: orb.x - 1, y: orb.y + 2 },
-            { x: orb.x - 4, y: orb.y + 12 },
-            { x: orb.x + 7, y: orb.y - 3 },
-            { x: orb.x + 1, y: orb.y - 3 },
-          ],
+            [3, -12],
+            [-7, 2],
+            [-1, 2],
+            [-4, 12],
+            [7, -3],
+            [1, -3],
+          ].map(([dx, dy]) => ({ x: orb.x + dx * s, y: orb.y + dy * s })),
           true,
         );
         continue;
       }
-      g.fillStyle(0x7dffb0, 0.18).fillCircle(orb.x, orb.y, 34 * pulse);
-      g.fillStyle(0x3ccf7a, 0.9).fillCircle(orb.x, orb.y, 17);
-      g.lineStyle(3, 0xd9ffe9, 0.9).strokeCircle(orb.x, orb.y, 17);
-      g.fillStyle(0xffffff, 1)
-        .fillRect(orb.x - 3, orb.y - 10, 6, 20)
-        .fillRect(orb.x - 10, orb.y - 3, 20, 6);
+      g.fillStyle(0x7dffb0, 0.18 * lit).fillCircle(
+        orb.x,
+        orb.y,
+        34 * pulse * s,
+      );
+      g.fillStyle(0x3ccf7a, 0.9 * lit).fillCircle(orb.x, orb.y, 17 * s);
+      g.lineStyle(3, 0xd9ffe9, 0.9 * lit).strokeCircle(orb.x, orb.y, 17 * s);
+      g.fillStyle(0xffffff, lit)
+        .fillRect(orb.x - 3 * s, orb.y - 10 * s, 6 * s, 20 * s)
+        .fillRect(orb.x - 10 * s, orb.y - 3 * s, 20 * s, 6 * s);
     }
     // 2v2 team-up: a soft link between partners standing close together.
     if (isTeams() && state.phase === "playing")
@@ -3114,7 +3143,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           Math.hypot(pair[0].x - pair[1].x, pair[0].y - pair[1].y) <=
             TEAMUP.range
         )
-          g.lineStyle(4, team === 0 ? 0x5ab0ff : 0xff5d6c, 0.35).lineBetween(
+          g.lineStyle(4, teamColor(team), 0.35).lineBetween(
             pair[0].x,
             pair[0].y + 12,
             pair[1].x,
@@ -3130,9 +3159,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         const color =
           state!.mode === "ffa" && owner
             ? CHARACTERS[owner.character].color
-            : side === 0
-              ? 0x5ab0ff
-              : 0xff5d6c;
+            : teamColor(side);
         g.fillStyle(color, 0.12).fillCircle(goal.x, goal.y, RUSH.goalRadius);
         g.lineStyle(3, color, 0.7).strokeCircle(
           goal.x,
@@ -3174,9 +3201,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         if (held <= 0) return;
         const holder = state!.players.find((p) => teamOf(p) === side);
         const color = isTeams()
-          ? side === 0
-            ? 0x5ab0ff
-            : 0xff5d6c
+          ? teamColor(side)
           : holder
             ? CHARACTERS[holder.character].color
             : 0xffffff;
@@ -3264,6 +3289,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // Out of play (a new round, the results), your fighter is drawn where
     // it is, and its first step in play starts from there.
     if (state.phase !== "playing" || !local) this.selfDraw.reset();
+    // Marks of fighters no longer drawn (gone, or a new match) are dropped.
+    this.statusFades.prune(_time - 3000);
     for (const serverPlayer of state.players) {
       const p = serverPlayer.id === myId && local ? local : serverPlayer;
       let pos = this.positions.get(p.id);
@@ -3468,9 +3495,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             : serverPlayer.echo
               ? 0xff5d6c
               : isTeams()
-                ? teamOf(p) === myTeam
-                  ? 0x5ab0ff
-                  : 0xff5d6c
+                ? // Each fighter in its team's colour, yours or not
+                  // (owner, 16 Dec 2026: one colour per team).
+                  teamColor(teamOf(p))
                 : c.color,
           (isTeams() || serverPlayer.echo ? 0.8 : 0.55) * shown,
         ).strokeEllipse(x, feetY, 72, groundHeight(72));
@@ -3538,6 +3565,21 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           38,
         );
       }
+      // Ink Cloud as an ally or yourself sees it (an enemy's vanish stays a
+      // cut, above: no extra frames of sight), and a knocked-out fighter's
+      // pet dimming: both ease rather than snap.
+      const veil =
+        1 -
+        0.5 *
+          this.statusFades.step(
+            `${p.id}:stealth`,
+            serverPlayer.statuses.some((s) => s.kind === "stealth"),
+            _time,
+          );
+      const downDim =
+        1 -
+        0.4 *
+          this.statusFades.step(`${p.id}:down`, serverPlayer.hp <= 0, _time);
       const rig = shown > 0 ? this.readyRig(p) : undefined;
       if (rig) {
         // The rig keeps this as its base scale (squash and stretch multiply it).
@@ -3561,8 +3603,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           x,
           y - jump,
           this.feelClock,
-          (serverPlayer.statuses.some((s) => s.kind === "stealth") ? 0.5 : 1) *
-            shown,
+          veil * shown,
           reducedMotion,
           // Its floor effects (skin rings, seals, the ultimate-ready ring)
           // stay on the shadow's ground while a jump or glide lifts it.
@@ -3620,9 +3661,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       } else if (shown > 0) {
         // Its art is still loading (or failed): a plain stand-in in the
         // fighter's colour where the rig would stand, never missing textures.
-        const alpha = serverPlayer.statuses.some((s) => s.kind === "stealth")
-          ? 0.5
-          : 1;
+        const alpha = veil;
         const r = 24 * giant * view.fighterX;
         g.fillStyle(c.color, 0.85 * alpha).fillEllipse(
           x,
@@ -3654,12 +3693,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             (this.activeCourt || state?.raid
               ? fighterDepth(feetY)
               : 2 + (feetY - y) * 1e-5) + RIG_TIER.pet,
-          alpha:
-            (serverPlayer.statuses.some((s) => s.kind === "stealth")
-              ? 0.5
-              : serverPlayer.hp > 0
-                ? 1
-                : 0.6) * shown,
+          alpha: Math.min(veil, downDim) * shown,
           reduced: reducedMotion,
           fx,
           ambient: fx.density >= 0.6,
@@ -3674,23 +3708,40 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           victory: victory && state.phase === "intermission",
         });
       }
-      if (serverPlayer.statuses.some((s) => s.kind === "shield")) {
-        g.fillStyle(c.color, 0.1).fillCircle(x, y - jump - 10, 46);
-        g.lineStyle(3, c.color, 0.8).strokeCircle(x, y - jump - 10, 46);
+      // Each status mark eases in and out (statusFades), never pops.
+      const statusLit = (kind: string, on: boolean) =>
+        this.statusFades.step(`${p.id}:${kind}`, on, _time);
+      const shieldLit = statusLit(
+        "shield",
+        serverPlayer.statuses.some((s) => s.kind === "shield"),
+      );
+      if (shieldLit > 0) {
+        g.fillStyle(c.color, 0.1 * shieldLit).fillCircle(x, y - jump - 10, 46);
+        g.lineStyle(3, c.color, 0.8 * shieldLit).strokeCircle(
+          x,
+          y - jump - 10,
+          46,
+        );
       }
-      if (serverPlayer.statuses.some((s) => s.kind === "counter"))
+      const counterLit = statusLit(
+        "counter",
+        serverPlayer.statuses.some((s) => s.kind === "counter"),
+      );
+      if (counterLit > 0)
         g.lineStyle(
           3,
           0xffffff,
-          0.55 + Math.sin(_time / 60) * 0.25,
+          (0.55 + Math.sin(_time / 60) * 0.25) * counterLit,
         ).strokeCircle(x, y - jump - 10, 40);
       // Rooted: bark roots coil up round the feet until it wears off.
-      if (
+      const rootLit = statusLit(
+        "root",
         serverPlayer.statuses.some(
           (s) => s.kind === "root" && s.until > state!.time,
-        )
-      ) {
-        g.lineStyle(3, 0x7fcf6a, 0.7).strokeEllipse(
+        ),
+      );
+      if (rootLit > 0) {
+        g.lineStyle(3, 0x7fcf6a, 0.7 * rootLit).strokeEllipse(
           x,
           feetY,
           70,
@@ -3701,18 +3752,27 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             bx = x + Math.cos(a) * 30,
             by = feetY + Math.sin(a) * groundHeight(30),
             lean = -Math.cos(a) * 8;
-          g.lineStyle(5, 0x2a1a0e, 0.85).lineBetween(
+          g.lineStyle(5, 0x2a1a0e, 0.85 * rootLit).lineBetween(
             bx,
             by,
             bx + lean,
             by - 20,
           );
-          g.lineStyle(3, 0x8a5a30, 1).lineBetween(bx, by, bx + lean, by - 20);
-          g.fillStyle(0x7fcf6a, 1).fillCircle(bx + lean, by - 21, 2.6);
+          g.lineStyle(3, 0x8a5a30, rootLit).lineBetween(
+            bx,
+            by,
+            bx + lean,
+            by - 20,
+          );
+          g.fillStyle(0x7fcf6a, rootLit).fillCircle(bx + lean, by - 21, 2.6);
         }
       }
-      if (serverPlayer.statuses.some((s) => s.kind === "empower"))
-        g.lineStyle(2, 0xffb347, 0.7).strokeEllipse(
+      const empowerLit = statusLit(
+        "empower",
+        serverPlayer.statuses.some((s) => s.kind === "empower"),
+      );
+      if (empowerLit > 0)
+        g.lineStyle(2, 0xffb347, 0.7 * empowerLit).strokeEllipse(
           x,
           feetY,
           84,
@@ -3771,21 +3831,20 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           );
       }
       // Combo marks: a spinning target over whoever is primed for a payoff.
+      // It eases in and out (in its last colour as it goes).
+      let mark: { color: number; mine: boolean } | undefined;
       for (const s of serverPlayer.statuses)
         if (s.kind === "mark" && s.until > state.time) {
           const marker = state.players.find((q) => q.id === s.by);
           if (marker)
-            drawComboMark(
-              g,
-              x,
-              y - jump - 84,
-              CHARACTERS[marker.character].color,
-              _time,
-              s.by === myId || p.id === myId,
-            );
+            mark = {
+              color: CHARACTERS[marker.character].color,
+              mine: s.by === myId || p.id === myId,
+            };
         }
       // A combo that pays off on any harmful status (anyDebuff): show it to them.
       if (
+        !mark &&
         me &&
         p.id !== myId &&
         COMBOS[me.character].anyDebuff &&
@@ -3794,13 +3853,19 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           (s) => s.until > state!.time && DEBUFFS.includes(s.kind),
         )
       )
+        mark = { color: CHARACTERS[me.character].color, mine: true };
+      if (mark) this.markColor.set(p.id, mark);
+      const markLit = statusLit("mark", !!mark);
+      const markShown = mark ?? this.markColor.get(p.id);
+      if (markLit > 0 && markShown)
         drawComboMark(
           g,
           x,
           y - jump - 84,
-          CHARACTERS[me.character].color,
+          markShown.color,
           _time,
-          true,
+          markShown.mine,
+          markLit,
         );
       for (const [i, s] of serverPlayer.statuses.entries()) {
         const colors = {
@@ -3834,11 +3899,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           mark: 0xffffff,
           giant: 0xc79a5b,
         };
-        g.fillStyle(colors[s.kind]).fillCircle(
-          x - 18 + i * 10,
-          y - 60 - jump,
-          4,
-        );
+        g.fillStyle(
+          colors[s.kind],
+          statusLit(`pip:${s.kind}`, s.until > state.time),
+        ).fillCircle(x - 18 + i * 10, y - 60 - jump, 4);
       }
       // Leaf Storm: the blades circling it (down with it while it tunnels).
       if (
@@ -4132,6 +4196,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             ? "ally"
             : "enemy",
         p.id === myId && this.lowHealth,
+        isTeams() ? teamOf(p) : undefined,
       );
       // Canvas pixels → CSS pixels for the HTML nameplates.
       const css = this.scale.zoom;
@@ -4178,14 +4243,17 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           bottom: labelY,
         });
       setHudHidden(label, hidden || hiddenForBreak);
+      // A team match: each plate glows in its fighter's team colour;
+      // a Spire Echo in the rivals' red.
       label.classList.toggle(
-        "team-ally",
-        isTeams() && p.id !== myId && teamOf(p) === myTeam,
+        "team-blue",
+        isTeams() && p.id !== myId && teamOf(p) === 0,
       );
       label.classList.toggle(
-        "team-enemy",
-        (isTeams() && teamOf(p) !== myTeam) || !!serverPlayer.echo,
+        "team-red",
+        isTeams() && p.id !== myId && teamOf(p) === 1,
       );
+      label.classList.toggle("team-enemy", !!serverPlayer.echo);
       // Where the plate's bottom sits above the fighter's position.
       const above =
         ((y - view.y) * view.zoomY + this.scale.height / 2) * css - labelY;

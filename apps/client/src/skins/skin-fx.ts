@@ -6,6 +6,7 @@ import {
   orbit,
 } from "./fx-ground";
 import { drawEpicSignature } from "./epic-signature-fx";
+import { smoothstep } from "../animation/fade-curves";
 import type { CreaturePart } from "../creature-design";
 import type { Facing } from "../animation/controller";
 import type Phaser from "phaser";
@@ -737,9 +738,15 @@ function voidMoments(ctx: FxContext, art: SkinArt, stage: number) {
         break;
       }
       case "bolts":
-        if (k < 0.55 && Math.floor(now / 60) % 2 === 0)
+        // The bolts hold and shimmer, then fade (once an 8 Hz on-off
+        // strobe: blinks fade, and a strobe that fast is a photosensitivity
+        // risk).
+        if (k < 0.55) {
+          const lit =
+            (0.7 + 0.3 * Math.sin(now / 40)) * (1 - smoothstep(0.42, 0.55, k));
           for (const dx of [-30, 0, 30])
-            bolt(g, x + dx * sc, y - 110 * sc, feet, sc, color, fade);
+            bolt(g, x + dx * sc, y - 110 * sc, feet, sc, color, fade * lit);
+        }
         break;
       case "flames":
         for (let i = 0; i < 9; i++) {
