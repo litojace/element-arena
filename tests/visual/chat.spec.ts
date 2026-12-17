@@ -1,6 +1,7 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import {
   openHub,
+  settle,
   openPlayPanel,
   snap,
   pickRoomMode,
@@ -1155,6 +1156,106 @@ for (const size of [
       expect(mode.x).toBe(push.x);
       await drawer.evaluate(showSwitches);
       await snap(page, info, `chat-poster-settings-${size.name}`);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
+// A toast while the chat is open (chat.css, body.chat-open #toast): where
+// it sits at the bottom (the Plaza, a room) it moves into the room beside
+// the drawer, never over the typing box, Send or the chips (it covered them
+// at 667 x 375 in a room, on main too: LEAD, 17 Dec 2026). The Lobby keeps
+// its toast at the top, between its side columns, clear of the typing box.
+for (const size of [
+  { name: "667x375", width: 667, height: 375 },
+  { name: "844x390", width: 844, height: 390 },
+])
+  test(`a toast clears the open chat (${size.name})`, async ({
+    browser,
+  }, info) => {
+    test.setTimeout(180_000);
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      const errors = await openHub(page);
+      await page.evaluate(() => localStorage.setItem("ea-plaza-help", "1"));
+      // In a party, so the drawer has its typing box everywhere.
+      await page.evaluate(
+        ([me, pal]) => {
+          const w = window as any;
+          w.__sock.fire("chat-config", { freeText: true });
+          w.__sock.fire("party", {
+            code: "PARTY2",
+            leader: me,
+            members: [
+              { id: me, name: "tester", character: "voltkit" },
+              { id: pal, name: "Pal", character: "tidefin" },
+            ],
+          });
+        },
+        [ME, PAL],
+      );
+      const honored = async () => {
+        await page.evaluate(() =>
+          (window as any).__sock.fire("honored", { from: "Pal", count: 3 }),
+        );
+        await expect(page.locator("#toast.show")).toBeVisible();
+        await settle(page);
+      };
+      const clears = async (where: string) => {
+        const [toast, drawer, form, chips] = await Promise.all([
+          box(page, "#toast"),
+          box(page, "#chat-drawer"),
+          box(page, "#chat-drawer .chat-form"),
+          box(page, "#chat-drawer .chat-quick"),
+        ]);
+        expect(toast.x, where).toBeGreaterThanOrEqual(drawer.x + drawer.width);
+        expect(toast.x + toast.width, where).toBeLessThanOrEqual(size.width);
+        for (const part of [form, chips])
+          expect(part.x + part.width, where).toBeLessThanOrEqual(toast.x);
+        await snap(page, info, `chat-toast-${where}-${size.name}`);
+      };
+      // The Lobby: the toast in its own place, clear of the typing box.
+      await page.click("#chat-button");
+      await expect(page.locator("#chat-drawer")).toBeVisible();
+      await honored();
+      const [lobbyToast, lobbyForm] = await Promise.all([
+        box(page, "#toast"),
+        box(page, "#chat-drawer .chat-form"),
+      ]);
+      expect(lobbyToast.y + lobbyToast.height).toBeLessThanOrEqual(lobbyForm.y);
+      await snap(page, info, `chat-toast-lobby-${size.name}`);
+      await page.click("#chat-drawer .chat-close");
+      // The Plaza: at the bottom, so it moves past the drawer.
+      await scene(page, "plaza");
+      await page.click("#chat-button");
+      await expect(page.locator("#chat-drawer .chat-form")).toBeVisible();
+      await honored();
+      await clears("plaza");
+      await page.click("#chat-drawer .chat-close");
+      // A 2v2 room (the LEAD's screenshot).
+      await scene(page, "lobby");
+      await page.evaluate(() =>
+        (window as any).__room("pvp", { mode: "teams", phase: "lobby" }),
+      );
+      await openPlayPanel(page);
+      await pickRoomMode(page, "teams");
+      await createRoom(page);
+      await expect
+        .poll(async () => {
+          await page.evaluate(() => (window as any).__push());
+          return page.locator(".room-screen .pick-room").count();
+        })
+        .toBe(1);
+      await page.click("#chat-button");
+      await expect(page.locator("#chat-drawer .chat-form")).toBeVisible();
+      await honored();
+      await clears("room");
       expect(errors).toEqual([]);
     } finally {
       await context.close();
