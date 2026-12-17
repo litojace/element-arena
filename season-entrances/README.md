@@ -12,6 +12,7 @@ Files:
 - compare-festival-entrance-epic-*.gif: an existing Epic entrance at the same crop, with #1400.
 - wardrobe-entrances-*.png, wardrobe-entrance-tiles-*.png: the Wardrobe's Entrance tab at 1440x900 and 844x390, 2x.
 - zooms/strip-frame26-wood.png, zooms/strip-frame26-neon.png: the four seasons side by side at GIF frame 26.
+- zooms/health-bar-3x.png: Voltkit's bar at 3x, 7 cells (its real duel health).
 - zooms/<season>-{first-frames,stars-landing,ring-arcs,last-frames}.png: 3x nearest-neighbour (16 crops). zooms/ember-tile-1440.png: the Ember tile at 1.5x.
 
 The countdown card and its dim backdrop are hidden for filming only; the match itself is unchanged. Every GIF is under 2.5 MB. Data only: never merged.
