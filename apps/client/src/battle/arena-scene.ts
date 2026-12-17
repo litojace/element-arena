@@ -169,8 +169,8 @@ import { stormTarget } from "../storm-twins-controls";
 import { escapeAim } from "../touch-escape-aim";
 import { drawTargetReticle, type Targetable } from "../target-lock";
 import { teamColor } from "./team-colors";
+import { UltCallout } from "./ult-callout";
 import {
-  calloutX,
   ultimateFeel,
   type UltimateFeel,
   ultimateRole,
@@ -2402,9 +2402,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   }
   /**
    * An ultimate's name over its caster, in the champion's colour: it
-   * sweeps in, holds a beat and rises away in about a second. Drawn in the
-   * world above the fighter, never over the controls or the middle of the
-   * screen, and nothing waits for it.
+   * sweeps in, holds a beat and rises away in about a second. HTML over
+   * the canvas, above the name plates (battle/ult-callout.ts), never over
+   * the controls or the middle of the screen, and nothing waits for it.
    */
   ultimateCallout(owner: Fighter, name: string, color: number) {
     const pos = this.positions.get(owner.id) ?? { x: owner.x, y: owner.y };
@@ -2413,85 +2413,30 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // about 46 CSS px at any zoom, and half the word.
     const zoom = (this.aimView?.zoomY ?? 1) * (this.scale.zoom || 1);
     const plate = fighterPack(owner.character)?.kind === "layered" ? 68 : 90;
-    const y = pos.y - plate - 46 / Math.max(0.2, zoom) - 16;
-    const dark = Ph.Display.Color.IntegerToColor(color).darken(55).color;
-    const css = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
-    const label = kit
-      .addBattleText(
-        this,
-        0,
-        0,
-        name.toUpperCase(),
-        {
-          fontFamily: canvasBody(),
-          fontStyle: "italic 900",
-          fontSize: "26px",
-          color: "#ffffff",
-          stroke: css(dark),
-          strokeThickness: 7,
-        },
-        renderScale(),
-      )
-      .setOrigin(0.5);
-    // The name, its band and its tag move as one, kept inside the view
-    // every frame (they reach 28 past the word): over a caster at the
-    // court's edge it would be cut in half, the more as a knockout's
-    // push-in or your ultimate's punch narrows the view while it shows.
-    const half = label.width / 2 + 28;
-    const box = this.add
-      .container(calloutX(pos.x, half, this.cameras.main.worldView), y)
-      .setDepth(47);
-    const keep = () =>
-      box.setX(calloutX(pos.x, half, this.cameras.main.worldView));
-    this.events.on(Ph.Scenes.Events.POST_UPDATE, keep);
-    box.once(Ph.GameObjects.Events.DESTROY, () =>
-      this.events.off(Ph.Scenes.Events.POST_UPDATE, keep),
+    const x = pos.x,
+      y = pos.y - plate - 46 / Math.max(0.2, zoom) - 16;
+    const callout = new UltCallout(
+      $("game").parentElement!,
+      name,
+      color,
+      Ph.Display.Color.IntegerToColor(color).darken(55).color,
+      reducedMotion,
     );
-    box.add(label);
-    if (reducedMotion) {
-      this.time.delayedCall(1000, () => box.destroy());
-      return;
-    }
-    // A band of its colour behind the name, drawn across and then away.
-    const band = this.add
-      .rectangle(0, 2, label.width + 36, label.height * 0.7, color, 0.42)
-      .setScale(0, 1);
-    const tag = this.add
-      .rectangle(-label.width / 2 - 22, 2, 6, label.height * 0.7, 0xffffff, 0.9)
-      .setAlpha(0);
-    box.addAt([band, tag], 0);
-    label.setAlpha(0).setPosition(-36, 0).setScale(1.35, 0.8);
-    this.tweens.add({
-      targets: band,
-      scaleX: 1,
-      duration: 180,
-      ease: "Cubic.Out",
-    });
-    this.tweens.add({
-      targets: tag,
-      alpha: 0.9,
-      x: -label.width / 2 - 14,
-      duration: 220,
-      ease: "Cubic.Out",
-    });
-    this.tweens.add({
-      targets: label,
-      x: 0,
-      alpha: 1,
-      scaleX: 1,
-      scaleY: 1,
-      duration: 240,
-      ease: "Back.Out",
-    });
-    this.tweens.add({
-      targets: box,
-      y: `-=26`,
-      alpha: 0,
-      delay: 820,
-      duration: 360,
-      ease: "Cubic.In",
-      onComplete: () => box.destroy(),
-    });
+    // Kept over the caster's spot and inside the view every frame: over a
+    // caster at the court's edge it would be cut in half, the more as your
+    // ultimate's punch narrows the view while it shows.
+    const keep = () => {
+      if (this.aimView) callout.place(x, y, this.aimView, this.scale);
+    };
+    keep();
+    const end = () => {
+      this.events.off(Ph.Scenes.Events.POST_UPDATE, keep);
+      this.events.off(Ph.Scenes.Events.SHUTDOWN, end);
+      callout.remove();
+    };
+    this.events.on(Ph.Scenes.Events.POST_UPDATE, keep);
+    this.events.once(Ph.Scenes.Events.SHUTDOWN, end);
+    this.time.delayedCall(callout.lifeMs, end);
   }
   /** On a painted court, hits, landings and dashes kick up its ground. */
   surfaceEffect(event: Snapshot["events"][number]) {
