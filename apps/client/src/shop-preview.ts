@@ -1,5 +1,4 @@
 import { onVisibilityChange } from "./app/lifecycle";
-import { WORLD_ART } from "../../../packages/shared/src/world-art";
 import { JOURNEY_ITEM_BY_ID } from "../../../packages/shared/src/journey";
 import Phaser from "phaser";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
@@ -14,12 +13,11 @@ import { keepRigPartsAsPixels } from "./animation/rig-raster";
 import { SKINS } from "./animation/cosmetics";
 import { DRAWN_ENTRANCES, drawCollectionAura } from "./skins/collection-fx";
 import { auraScale as auraSizeFor } from "./aura-size";
-import { liftedViewBox, menuShadow, stageLift } from "./fighter-art";
+import { liftedViewBox, stageLift } from "./fighter-art";
 import {
   MENU_GROUND_FLAT,
   LOBBY_FLOOR_Y,
   STAGE_FLOOR_Y,
-  groundDrop,
   menuFootprint,
   menuFootprintScale,
 } from "./ground";
@@ -43,6 +41,7 @@ import {
   previewAuraScale,
   stageSideRoom,
   stageSideZoom,
+  stageGroundPoint,
 } from "./shop-preview-layout";
 
 /** "lobby": the selection framing with room around the fighter (LOBBY_PREVIEW). */
@@ -814,7 +813,6 @@ export function mountShopPreview(
     paintFloor() {
       this.floor.clear();
       if (selection) return;
-      const feet = framing.y + WORLD_ART.fighterFeet * framing.scale;
       // The light itself (glow, lit disc and ring) is the stage's own layer
       // behind the canvas (stage-light.ts, owner's option C): the rig draws
       // only the fighter's contact shadow, the champion's ground ellipse
@@ -823,16 +821,11 @@ export function mountShopPreview(
       const art = framing.scale / 2,
         width = 2 * menuFootprint(champion) * art;
       // The rig stands raised onto the stage's floor line (stageLift), so
-      // its ground lies there too: the standard feet line, moved only by
-      // how far that line lies from it.
+      // its ground lies there too (stageGroundPoint).
+      const ground = stageGroundPoint(framing, champion, raise(), false);
       this.floor
         .fillStyle(0x040d20, 0.4)
-        .fillEllipse(
-          framing.x,
-          feet + (groundDrop(champion) - raise()) * art,
-          width,
-          width * MENU_GROUND_FLAT,
-        );
+        .fillEllipse(ground.x, ground.y, width, width * MENU_GROUND_FLAT);
     }
     update(_time: number, delta: number) {
       if (
@@ -891,27 +884,25 @@ export function mountShopPreview(
       this.aura.clear();
       this.auraFront.clear();
       const auraId = look.aura;
+      // The stage's one ground point, the shadow's centre: the aura and
+      // the skin's floor effects lie on it (stageGroundPoint).
+      const ground = stageGroundPoint(framing, champion, raise(), selection);
       // The aura lies on the fighter's own shadow: same centre, same
       // flatness, a ring a little wider than the shadow.
       let auraScale = previewAuraScale(framing),
-        auraX = x,
-        auraY = y + WORLD_ART.fighterFeet * framing.scale,
         flat = MENU_GROUND_FLAT,
         lift: number | undefined;
       if (selection) {
-        const shadow = menuShadow(champion);
-        // SVG frame (-20 -40 240 250) at two canvas pixels per art unit;
-        // the size is the game's one aura size (aura-size.ts), against this
-        // fighter's shadow.
-        auraX = (shadow.cx + 20) * 2;
-        auraY = (shadow.cy - raise() + 40) * 2;
+        // The game's one aura size (aura-size.ts) at two canvas pixels per
+        // art unit, against this fighter's shadow.
         auraScale = auraSizeFor(2) * menuFootprintScale(champion);
         lift = 0;
       } else {
-        // The Shop's stage: the same ground point and footprint.
-        auraY += (groundDrop(champion) * framing.scale) / 2;
+        // The Shop's stage: the same footprint.
         auraScale *= menuFootprintScale(champion);
       }
+      const auraX = ground.x,
+        auraY = ground.y;
       this.aura.setScale(auraScale);
       this.auraFront.setScale(auraScale);
       if (auraId)
@@ -931,7 +922,7 @@ export function mountShopPreview(
       // The Lobby's canvas edges: particles fade out before them.
       rig.fadeBounds = lobbyBounds;
       rig.root.setScale(framing.scale);
-      rig.render(pose, x, y, clock, 1, paused && motion.matches);
+      rig.render(pose, x, y, clock, 1, paused && motion.matches, ground.y);
       if (!drawn) {
         drawn = true;
         const selected = revision;

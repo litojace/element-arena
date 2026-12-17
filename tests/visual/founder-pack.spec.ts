@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
 import { openLobby, settle, snap } from "./helpers";
+import { fakeStore, founderServer } from "./founder-fakes";
 import { expectMarksWhole } from "./marks-cut";
 import { shopServer } from "./shop-server";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
@@ -19,46 +20,6 @@ const SIZES = [
 type Size = (typeof SIZES)[number];
 const label = (s: Size) => `${s.width}x${s.height}${s.island ? "-island" : ""}`;
 
-/** The phone's store, as founder-purchase.ts sees it (no price: it fails). */
-async function fakeStore(page: Page, price: string | null = "$9.99") {
-  await page.addInitScript((p) => {
-    const w = window as any;
-    w.__storeCalls = [];
-    w.__storeFake = {
-      price: async () => {
-        if (p === null) throw new Error("the store has no price");
-        return p;
-      },
-      buy: async (token: string) => {
-        w.__storeCalls.push(["buy", token]);
-        return {
-          kind: "bought",
-          receipt: {
-            store: "apple",
-            transactionId: "2000000001",
-            jws: "h.p.s",
-          },
-        };
-      },
-      restore: async () => [],
-      unfinished: async () => [],
-      finish: async (r: { transactionId: string }) => {
-        w.__storeCalls.push(["finish", r.transactionId]);
-      },
-      onUpdate: () => {},
-    };
-  }, price);
-}
-async function founderServer(page: Page, on = true) {
-  await page.addInitScript((enabled) => {
-    (window as any).__founder = {
-      enabled,
-      owned: false,
-      canBuy: enabled,
-      accountToken: enabled ? "6f1c2a8e-3b4d-4e5f-8a9b-0c1d2e3f4a5b" : null,
-    };
-  }, on);
-}
 async function openShop(page: Page, size: Size, lang: Locale) {
   await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
   await shopServer(page, {});
@@ -245,6 +206,9 @@ for (const lang of ["en", "es", "vi"] as Locale[])
         }
         // Buy: the store's sheet, the server, then the store finishes it.
         await buy.click();
+        // The thank-you first (founder-celebration.spec.ts): Later.
+        await page.locator("#reward-reveal.is-pack .reveal-next").click();
+        await expect(page.locator("#reward-reveal")).toHaveCount(0);
         await expect(card.locator(".founder-owned")).toBeVisible();
         await expect(card.locator("[data-founder-buy]")).toHaveCount(0);
         // Owned: "Yours!" is enough; Restore Purchases goes.

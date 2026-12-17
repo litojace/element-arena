@@ -72,6 +72,7 @@ const lines: Lines<typeof results> = {
   "results.slot.aura": "オーラ",
   "results.slot.entrance": "登場演出",
   "results.slot.victory": "勝利ポーズ",
+  "results.slot.coins": "コイン",
   "results.reveal.bossRaids": "ボスレイド",
   "results.reveal.aria": "新しい報酬をゲット",
   "results.reveal.count": "新しい報酬をゲット · {i} / {n}",
@@ -87,6 +88,12 @@ const lines: Lines<typeof results> = {
   "results.reveal.equippedHint": "装備したよ！全キャラに反映されるよ。",
   "results.reveal.failed":
     "今は装備できなかったよ。もう一度試すか、着替えを使ってね。",
+  // A pack handed over at once (results/reward-pack.ts).
+  "results.pack.equipAll": "まとめて装備",
+  "results.pack.hint": "あとで着替えから装備してもOK。",
+  "results.pack.equippedHint": "ぜんぶ装備したよ！ロビーで見せびらかそう。",
+  "results.pack.failed":
+    "今はぜんぶ装備できなかったよ。もう一度試すか、着替えを使ってね。",
 
   "results.recap.you": "自分",
   "results.recap.player": "プレイヤー",

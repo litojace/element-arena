@@ -1165,5 +1165,8 @@ const lines: Lines<typeof shop> = {
   "shop.founder.nothing": "此商店账号中没有创始礼包。",
   "shop.founder.failed": "无法连接商店，请稍后再试。",
   "shop.founder.noPrice": "暂无价格",
+  // The thank-you once the pack lands (iap/founder-celebration.ts).
+  "shop.founder.welcome": "欢迎你，创始元老！",
+  "shop.founder.thanks": "谢谢你这么早就来支持游戏。奖励请收好！",
 };
 export default lines;
