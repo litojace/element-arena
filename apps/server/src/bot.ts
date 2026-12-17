@@ -2729,8 +2729,9 @@ export class BotBrain {
    * - "orb": to where a healing orb is about to appear (ORB_SOON), if it
    *   gets there well before its rivals and lives to (an orb already on
    *   the court is healingOrb's);
-   * - "crowd" (2v2): out of a fight with two dangerous rivals or more,
-   *   toward its teammate;
+   * - "crowd": in 2v2, out of a fight with two dangerous rivals or more,
+   *   toward its teammate; in a free-for-all, away from a rival clearly
+   *   healthier than it or hitting it (a brawler only to cover);
    * - "wait" (a brawler): out of reach while it is outgunned (its damaging
    *   skills spent and the rival's ready, or the rival's ready hits would
    *   finish it and its own would not finish the rival). Against a shooter
@@ -2806,15 +2807,19 @@ export class BotBrain {
       return stop("can't get away");
     // A crowd (2v2): two rivals or more about it that are a danger to it
     // (no lower than it, or hitting it lately); it falls back to its
-    // teammate. Not in free-for-all, where everyone is a rival: leaving
-    // every crowd there sank the brawlers (24.0 -> 21.3% of the wins).
+    // teammate. In a free-for-all everyone is a rival, so one is enough: a
+    // rival clearly healthier than it, or one hitting it lately (FFA_TUNING
+    // was retuned with this: it costs the brawlers, whom low shooters now
+    // get away from).
     const hitBy = new Set(
       this.hitsOn.filter((h) => h.t > t - 2).map((h) => h.src),
     );
     const crowd =
-      arena.mode === "teams" &&
-      threats.filter((p) => share(p) >= s.hpRatio || hitBy.has(p.id)).length >=
-        2;
+      arena.mode === "teams"
+        ? threats.filter((p) => share(p) >= s.hpRatio || hitBy.has(p.id))
+            .length >= 2
+        : arena.mode === "ffa" &&
+          threats.some((p) => share(p) >= s.hpRatio + 0.1 || hitBy.has(p.id));
     // A back-off under way runs its course: BACK_OFF_MIN at least, then
     // until its time is up or its reason is gone.
     if (was && t < was.until) {
@@ -2898,9 +2903,12 @@ export class BotBrain {
       return;
     }
     // Waiting out a shooter takes cover: in the open it only feeds it
-    // free shots.
+    // free shots. So does a brawler leaving a free-for-all crowd (backing
+    // off in the open as well left brawlers 18.3% of the wins, 19.3% with
+    // cover, before the retune).
     if (
-      why === "wait" &&
+      (why === "wait" ||
+        (why === "crowd" && arena.mode === "ffa" && s.melee)) &&
       threats.some((p) => {
         const k = arena.kit(p).basic.kind;
         return k !== "melee" && k !== "cone";
