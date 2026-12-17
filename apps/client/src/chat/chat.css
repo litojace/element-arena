@@ -122,18 +122,23 @@ body {
     --chat-w: calc(min(360px, 46vw) + 44px);
   }
 }
-/* A toast while the chat is open sits in the room beside the drawer,
-   centred there, so it never covers the typing box, Send or the quick
-   chips (it did at 667 x 375 in a room, as on main before: LEAD, 17 Dec
-   2026). Where it sits at the bottom: a room, the Plaza. The Lobby keeps
-   its own place, at the top between its side columns (components.css),
+/* A toast while the chat is open sits inside the drawer, under its tabs
+   and as wide as its column: where it sat at the bottom (a room, the
+   Plaza) it covered the typing box, Send and the chips (667 x 375, on main
+   too), and beside the drawer a phone has no room left: in a room it lay
+   on the team column's cards (LEAD, 17 Dec 2026). Under the tabs it covers
+   the oldest lines for its few seconds (the newest are at the foot); its
+   own ink block, edge and mark keep it apart from the lines. The Lobby
+   keeps its toast at the top between its side columns (components.css),
    clear of the typing box already. A fight on a touch screen keeps its
    place between the controls (a more specific rule there). */
 body.chat-open:not([data-hub-scene="lobby"]) #toast {
-  --toast-l: calc(var(--chat-w) + var(--safe-left, 0px) + 8px);
-  --toast-r: calc(var(--safe-right, 0px) + 8px);
-  left: calc((var(--toast-l) + 100vw - var(--toast-r)) / 2);
-  max-width: calc(100vw - var(--toast-l) - var(--toast-r));
+  left: calc(var(--safe-left, 0px) + var(--chat-w) / 2);
+  top: calc(max(8px, calc(var(--safe-top, 0px) + 6px)) + 62px);
+  bottom: auto;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(var(--chat-w) - 20px);
 }
 .chat-drawer {
   position: fixed;
