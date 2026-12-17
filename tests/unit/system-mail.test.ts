@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   giftIsEmpty,
+  mailText,
   mailState,
   mailUnseen,
   sendMailSchema,
@@ -21,6 +22,7 @@ const mail = (over: Partial<Mail> = {}): Mail => ({
   read: false,
   claimedAt: null,
   given: null,
+  translations: {},
   ...over,
 });
 
@@ -62,6 +64,20 @@ describe("mailState", () => {
     expect(giftIsEmpty({})).toBe(true);
     expect(giftIsEmpty({ items: [] })).toBe(true);
     expect(giftIsEmpty({ coins: 1 })).toBe(false);
+  });
+});
+
+describe("mailText", () => {
+  it("shows the player's language, or the English", () => {
+    const m = mail({
+      translations: { vi: { title: "Xin lỗi!", body: "Cảm ơn." } },
+    });
+    expect(mailText(m, "vi")).toEqual({ title: "Xin lỗi!", body: "Cảm ơn." });
+    expect(mailText(m, "es")).toEqual({
+      title: "Sorry for the wait!",
+      body: "Maintenance ran long.",
+    });
+    expect(mailText(m, "en").title).toBe("Sorry for the wait!");
   });
 });
 

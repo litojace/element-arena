@@ -5,18 +5,20 @@
  * done) or "Expired" (dim, nothing to press). Tap a row's head to read
  * its message.
  *
- * The team writes the title and body: they go in as textContent, never as
- * markup. Our own words come through t().
+ * The team writes the title and body, in English and, if they like, in the
+ * other five languages (mailText picks the player's): they go in as
+ * textContent, never as markup. Our own words come through t().
  */
 import {
   mailState,
+  mailText,
   type Mail,
   type MailGiftView,
 } from "../../../../packages/shared/src/mail";
 import { CHARACTERS } from "../../../../packages/shared/src/characters";
 import { price, shardPrice } from "../ui/components";
 import { menuIcon } from "../menu-icons";
-import { t } from "../i18n";
+import { locale, t } from "../i18n";
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -77,8 +79,16 @@ export function giftChips(
 }
 
 /** One mail's row. `open`: its message shows. */
-export function mailRow(mail: Mail, now: number, open: boolean): HTMLElement {
+export function mailRow(
+  mail: Mail,
+  now: number,
+  open: boolean,
+  /** Whose words: the player's language (the team's translation), or
+   *  the English (the admin preview picks one). */
+  lang: string = locale(),
+): HTMLElement {
   const state = mailState(mail, now);
+  const words = mailText(mail, lang);
   const li = document.createElement("li");
   li.className = "mail-row";
   li.dataset.mail = String(mail.id);
@@ -92,7 +102,7 @@ export function mailRow(mail: Mail, now: number, open: boolean): HTMLElement {
   head.setAttribute("aria-expanded", String(open));
   const title = document.createElement("b");
   title.className = "mail-title";
-  title.textContent = mail.title;
+  title.textContent = words.title;
   const meta = document.createElement("small");
   meta.className = "mail-meta";
   const from = document.createElement("span");
@@ -111,7 +121,7 @@ export function mailRow(mail: Mail, now: number, open: boolean): HTMLElement {
   const body = document.createElement("p");
   body.className = "mail-body";
   body.hidden = !open;
-  body.textContent = mail.body;
+  body.textContent = words.body;
   li.append(body);
 
   const foot = document.createElement("div");

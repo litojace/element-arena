@@ -20,7 +20,8 @@ type Size = (typeof SIZES)[number];
 const label = (s: Size) => `${s.width}x${s.height}${s.island ? "-island" : ""}`;
 const TITLE = "33333333-3333-4333-8333-333333333333";
 
-/** The team's words: in one language, as written (here the run's own). */
+/** The team's words: English, and its own for Spanish and Vietnamese
+ *  (the notice below has English only: every language reads it). */
 const WORDS: Record<string, { title: string; body: string }> = {
   en: {
     title: "Sorry for the long maintenance!",
@@ -49,8 +50,9 @@ async function fakeMail(page: Page, lang: string) {
         mail: [
           {
             id: 4,
-            title: words.title,
-            body: words.body,
+            title: words.en.title,
+            body: words.en.body,
+            translations: { es: words.es, vi: words.vi },
             gift: {
               coins: 500,
               shards: { champion: "pangrove", amount: 120 },
@@ -142,7 +144,7 @@ async function fakeMail(page: Page, lang: string) {
       // The server says mail came: the game loads it.
       w.__sock.fire("mail");
     },
-    { words: WORDS[lang], TITLE },
+    { words: WORDS, TITLE },
   );
 }
 
@@ -193,6 +195,11 @@ for (const lang of LANGS)
         await expect(gift.locator(".mail-gift-owned")).toHaveCount(1);
         await settle(page);
         await snap(page, info, `system-mail-unread-${lang}-${label(size)}`);
+        // The player's language, or the English where none was written.
+        await expect(gift.locator(".mail-title")).toHaveText(WORDS[lang].title);
+        await expect(rows.nth(1).locator(".mail-title")).toHaveText(
+          "Season 3 starts Friday",
+        );
         // The team's words as written, never markup. Opening reads it, on
         // the server; the gift still counts on the button until claimed.
         await gift.locator(".mail-head").click();

@@ -20,9 +20,13 @@ Notices and gifts from the team, in the chat's **System** tab (owner,
 - Read and claimed are kept on the server, so they follow the account
   across devices. Claimed and expired mail stays listed 30 days.
 
-The team writes the title and body in one language, shown as written:
-plain text, never HTML. Our own words go through `t()` (`chat.mail.*`,
-and the database's refusals under `server.db.mail*`).
+The team writes the title and body in English, and may add its own for
+Spanish, Vietnamese, Simplified Chinese, Japanese and Korean (the admin
+form's _Translations_): each player reads their language's, or the English
+where none was written (`mailText` in `packages/shared/src/mail.ts`). The
+team's words are shown as written: plain text, never HTML. Our own words
+go through `t()` (`chat.mail.*`, and the database's refusals under
+`server.db.mail*`).
 
 ## Sending (admins)
 
@@ -32,6 +36,7 @@ and the database's refusals under `server.db.mail*`).
 | ------------ | ---------------------------------------------------------- |
 | `title`      | 3–60 characters                                            |
 | `body`       | 1–1,000 characters                                         |
+| `translations` | optional: `{ "vi": { "title", "body" }, … }` for es, vi, zh-Hans, ja, ko, the same lengths; an empty one is left out |
 | `gift`       | `null`, or any of `coins`, `shards: {champion, amount}`, `items: [shop item ids]`, `titles: [title ids]` |
 | `audience`   | `"all"` or `"player"`                                      |
 | `playerId`   | the one account for `"player"`, else `null`                |
@@ -59,7 +64,8 @@ select public.arena_server_send_mail(
   p_body   => 'The Colours are gone: here are your coins.',
   p_gift   => '{"coins": 250}',
   p_ref    => 'colours-refund:<account id>',  -- once per ref, ever
-  p_hours  => 720                              -- 30 days to claim
+  p_hours  => 720,                             -- 30 days to claim
+  p_translations => '{"vi": {"title": "Trả lại xu", "body": "…"}}'  -- optional
 );  -- returns the mail's id (the same id when the ref was sent before)
 ```
 

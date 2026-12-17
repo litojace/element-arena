@@ -7,7 +7,10 @@
 --    means the accounts that exist when it is sent (a maintenance gift),
 --    or, with include_new, also accounts made later, until it expires.
 --    `ref` makes a mail the game server sends once per reason (a refund)
---    impossible to send twice.
+--    impossible to send twice. The title and body are English, shown to
+--    every player whose language has no translation; `translations` holds
+--    the team's own for es, vi, zh-Hans, ja and ko ({"vi": {"title",
+--    "body"}}), each optional.
 -- 2. arena_mail_state: per account and mail, when it was read and claimed
 --    and what the claim gave. Kept on the server, so it follows the account
 --    across devices.
@@ -32,6 +35,8 @@ create table if not exists public.arena_mail (
   id bigint generated always as identity primary key,
   title text not null check (char_length(title) between 3 and 60),
   body text not null check (char_length(body) between 1 and 1000),
+  translations jsonb not null default '{}'::jsonb
+    check (jsonb_typeof(translations) = 'object'),
   gift jsonb check (gift is null or jsonb_typeof(gift) = 'object'),
   player_id uuid references public.arena_profiles(id) on delete cascade,
   include_new boolean not null default false,
@@ -157,6 +162,34 @@ begin
   return nullif(out, '{}'::jsonb);
 end; $$;
 
+-- The team's translations as written, checked: only the game's other five
+-- languages, each a title and a body as long as the English may be. Empty
+-- ones are dropped; {} when there are none.
+create or replace function public.arena_mail_check_translations(p jsonb)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare out jsonb = '{}'::jsonb; lang text; v jsonb; t text; b text;
+begin
+  if p is null or p = 'null'::jsonb then return out; end if;
+  if jsonb_typeof(p) <> 'object' then raise exception 'Translations are an object'; end if;
+  for lang, v in select * from jsonb_each(p) loop
+    if lang not in ('es', 'vi', 'zh-Hans', 'ja', 'ko') then
+      raise exception 'Unknown language: %', lang;
+    end if;
+    if jsonb_typeof(v) <> 'object' then raise exception 'A translation is a title and a body'; end if;
+    t = trim(coalesce(v->>'title', ''));
+    b = trim(coalesce(v->>'body', ''));
+    if t = '' and b = '' then continue; end if;
+    if char_length(t) < 3 or char_length(t) > 60 then
+      raise exception 'Title (%): 3 to 60 characters', lang;
+    end if;
+    if char_length(b) < 1 or char_length(b) > 1000 then
+      raise exception 'Message (%): 1 to 1,000 characters', lang;
+    end if;
+    out = out || jsonb_build_object(lang, jsonb_build_object('title', t, 'body', b));
+  end loop;
+  return out;
+end; $$;
+
 -- A gift with names, as players see it; `owned` marks an item or title
 -- this account already has (pid null: the admin's view, no marks).
 create or replace function public.arena_mail_gift_view(p_gift jsonb, pid uuid)
@@ -181,6 +214,7 @@ $$;
 create or replace function public.arena_mail_json(m public.arena_mail, s public.arena_mail_state, pid uuid)
 returns jsonb language sql stable security definer set search_path = '' as $$
   select jsonb_build_object('id', m.id, 'title', m.title, 'body', m.body,
+    'translations', m.translations,
     'gift', public.arena_mail_gift_view(m.gift, pid),
     'createdAt', m.created_at, 'expiresAt', m.expires_at,
     'ended', m.ended_at is not null,
@@ -316,6 +350,7 @@ $$;
 create or replace function public.arena_mail_admin_json(m public.arena_mail)
 returns jsonb language sql stable security definer set search_path = '' as $$
   select jsonb_build_object('id', m.id, 'title', m.title, 'body', m.body,
+    'translations', m.translations,
     'gift', public.arena_mail_gift_view(m.gift, null),
     'audience', case when m.player_id is null then 'all' else 'player' end,
     'player', (select p.display_name from public.arena_profiles p where p.id = m.player_id),
@@ -329,10 +364,12 @@ $$;
 
 -- The checks every send shares; returns the new (or, by ref, existing) row.
 create or replace function public.arena_mail_insert(p_title text, p_body text, p_gift jsonb,
-  p_player uuid, p_hours integer, p_include_new boolean, p_ref text, p_by uuid)
+  p_player uuid, p_hours integer, p_include_new boolean, p_ref text, p_by uuid,
+  p_translations jsonb)
 returns public.arena_mail language plpgsql security definer set search_path = '' as $$
 declare v_title text = trim(coalesce(p_title, '')); v_body text = trim(coalesce(p_body, ''));
   v_gift jsonb = public.arena_mail_check_gift(p_gift); v_row public.arena_mail;
+  v_translations jsonb = public.arena_mail_check_translations(p_translations);
 begin
   if char_length(v_title) < 3 or char_length(v_title) > 60 then
     raise exception 'A title is 3 to 60 characters';
@@ -346,8 +383,10 @@ begin
   if p_player is not null and not exists (select 1 from public.arena_profiles where id = p_player) then
     raise exception 'No such player';
   end if;
-  insert into public.arena_mail(title, body, gift, player_id, include_new, ref, created_by, expires_at)
-  values (v_title, v_body, v_gift, p_player, p_player is null and coalesce(p_include_new, false),
+  insert into public.arena_mail(title, body, translations, gift, player_id, include_new, ref,
+    created_by, expires_at)
+  values (v_title, v_body, v_translations, v_gift, p_player,
+    p_player is null and coalesce(p_include_new, false),
     p_ref, p_by, now() + make_interval(hours => p_hours))
   on conflict (ref) do nothing
   returning * into v_row;
@@ -357,18 +396,21 @@ end; $$;
 
 -- Admins: send one (to everyone when p_player is null).
 create or replace function public.arena_admin_send_mail(p_title text, p_body text, p_gift jsonb,
-  p_player uuid, p_hours integer, p_include_new boolean default false)
+  p_player uuid, p_hours integer, p_include_new boolean default false,
+  p_translations jsonb default '{}'::jsonb)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare v_row public.arena_mail;
 begin
   perform public.arena_require_admin();
   v_row = public.arena_mail_insert(p_title, p_body, p_gift, p_player, p_hours,
-    p_include_new, null, auth.uid());
+    p_include_new, null, auth.uid(), p_translations);
   insert into public.arena_admin_audit(actor_id, action, target_id, details)
   values (auth.uid(), 'send_mail', p_player, jsonb_build_object('id', v_row.id,
     'title', v_row.title, 'gift', v_row.gift, 'hours', p_hours,
     'audience', case when p_player is null then 'all' else 'player' end,
-    'includeNew', v_row.include_new, 'reach', public.arena_mail_reach(v_row)));
+    'includeNew', v_row.include_new, 'reach', public.arena_mail_reach(v_row),
+    'languages', (select coalesce(jsonb_agg(k order by k), '[]'::jsonb)
+      from jsonb_object_keys(v_row.translations) k)));
   return public.arena_mail_admin_json(v_row);
 end; $$;
 
@@ -408,7 +450,8 @@ end; $$;
 
 -- The game server: one account, once per ref (a refund, a fix). Its id.
 create or replace function public.arena_server_send_mail(p_player uuid, p_title text,
-  p_body text, p_gift jsonb, p_ref text, p_hours integer)
+  p_body text, p_gift jsonb, p_ref text, p_hours integer,
+  p_translations jsonb default '{}'::jsonb)
 returns bigint language plpgsql security definer set search_path = '' as $$
 begin
   if p_player is null then raise exception 'Choose one player'; end if;
@@ -416,34 +459,35 @@ begin
     raise exception 'A server mail needs a ref of 3 to 120 characters';
   end if;
   return (public.arena_mail_insert(p_title, p_body, p_gift, p_player, p_hours,
-    false, p_ref, null)).id;
+    false, p_ref, null, p_translations)).id;
 end; $$;
 
 -- Who may call what. Helpers: nobody but the functions above.
 revoke all on function public.arena_mail_rule(text),
   public.arena_mail_for(uuid, public.arena_mail),
   public.arena_mail_check_gift(jsonb),
+  public.arena_mail_check_translations(jsonb),
   public.arena_mail_gift_view(jsonb, uuid),
   public.arena_mail_json(public.arena_mail, public.arena_mail_state, uuid),
   public.arena_mail_player(),
   public.arena_mail_reach(public.arena_mail),
   public.arena_mail_admin_json(public.arena_mail),
-  public.arena_mail_insert(text, text, jsonb, uuid, integer, boolean, text, uuid),
-  public.arena_server_send_mail(uuid, text, text, jsonb, text, integer),
+  public.arena_mail_insert(text, text, jsonb, uuid, integer, boolean, text, uuid, jsonb),
+  public.arena_server_send_mail(uuid, text, text, jsonb, text, integer, jsonb),
   public.arena_my_mail(), public.arena_mail_read(bigint[]), public.arena_mail_claim(bigint),
-  public.arena_admin_send_mail(text, text, jsonb, uuid, integer, boolean),
+  public.arena_admin_send_mail(text, text, jsonb, uuid, integer, boolean, jsonb),
   public.arena_admin_mail(), public.arena_admin_end_mail(bigint),
   public.arena_admin_mail_catalog()
   from public, anon, authenticated, service_role;
 -- Players (admins checked inside the admin ones).
 grant execute on function public.arena_my_mail(), public.arena_mail_read(bigint[]),
   public.arena_mail_claim(bigint),
-  public.arena_admin_send_mail(text, text, jsonb, uuid, integer, boolean),
+  public.arena_admin_send_mail(text, text, jsonb, uuid, integer, boolean, jsonb),
   public.arena_admin_mail(), public.arena_admin_end_mail(bigint),
   public.arena_admin_mail_catalog()
   to authenticated;
 -- The game server only.
-grant execute on function public.arena_server_send_mail(uuid, text, text, jsonb, text, integer)
+grant execute on function public.arena_server_send_mail(uuid, text, text, jsonb, text, integer, jsonb)
   to service_role;
 
 commit;

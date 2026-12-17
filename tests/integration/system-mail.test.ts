@@ -222,6 +222,51 @@ it("keeps read state on the server, for your own mail only", async () => {
   ).toEqual([]);
 });
 
+it("carries the team's own words per language, English as the fallback", async () => {
+  const sent = await call(
+    admin,
+    "public.arena_admin_send_mail($1, $2, null, null, 24, false, $3::jsonb)",
+    [
+      "Sorry for the wait!",
+      "Maintenance ran long.",
+      JSON.stringify({
+        vi: {
+          title: "  Xin lỗi vì bảo trì lâu!  ",
+          body: "Cảm ơn bạn đã chờ.",
+        },
+        es: { title: "", body: "" },
+      }),
+    ],
+  );
+  // Trimmed, and an empty language left out (it reads the English).
+  expect(sent.translations).toEqual({
+    vi: { title: "Xin lỗi vì bảo trì lâu!", body: "Cảm ơn bạn đã chờ." },
+  });
+  const mine = (await myMail(nova)).find((m) => m.id === sent.id)!;
+  expect(mine.title).toBe("Sorry for the wait!");
+  expect(mine.translations.vi.title).toBe("Xin lỗi vì bảo trì lâu!");
+  const [row] = await su<{ details: any }>(
+    "select details from public.arena_admin_audit where action = 'send_mail' and (details->>'id')::bigint = $1",
+    [sent.id],
+  );
+  expect(row.details.languages).toEqual(["vi"]);
+  const bad = (translations: unknown) =>
+    call(
+      admin,
+      "public.arena_admin_send_mail('Hello all', 'Hi.', null, null, 24, false, $1::jsonb)",
+      [JSON.stringify(translations)],
+    );
+  await expect(
+    bad({ fr: { title: "Bonjour", body: "Salut" } }),
+  ).rejects.toThrow("Unknown language: fr");
+  await expect(
+    bad({ ja: { title: "x".repeat(61), body: "a" } }),
+  ).rejects.toThrow("Title (ja): 3 to 60 characters");
+  await expect(bad({ ko: { title: "안녕하세요", body: "" } })).rejects.toThrow(
+    "Message (ko): 1 to 1,000 characters",
+  );
+});
+
 it("checks a gift against its caps and the catalog", async () => {
   await expect(send({ coins: 50_001 })).rejects.toThrow(
     "Coins: 1 to 50000 a mail",
@@ -281,7 +326,7 @@ it("lets no player send mail, grant gifts or touch the tables", async () => {
   );
   for (const sql of [
     `public.arena_server_send_mail('${nova}'::uuid, 'Free', 'Coins', '{"coins":5}'::jsonb, 'ref-1', 24)`,
-    `public.arena_mail_insert('Free', 'Coins', '{"coins":5}'::jsonb, '${nova}'::uuid, 24, false, null, null)`,
+    `public.arena_mail_insert('Free', 'Coins', '{"coins":5}'::jsonb, '${nova}'::uuid, 24, false, null, null, '{}'::jsonb)`,
     `public.arena_grant('${nova}'::uuid, 5, 'mail', 'x', current_date)`,
     `public.arena_grant_shards('${nova}'::uuid, 'pangrove', 5, 'mail', 'x', current_date)`,
   ])
@@ -313,9 +358,10 @@ it("lets the game server send one account a mail once per ref", async () => {
       '{"coins":250}',
       "colours-refund:ana",
       720,
+      '{"vi":{"title":"Trả lại xu","body":"Gửi bạn số xu của Colours."}}',
     ];
     const sql =
-      "select public.arena_server_send_mail($1::uuid, $2, $3, $4::jsonb, $5, $6) as id";
+      "select public.arena_server_send_mail($1::uuid, $2, $3, $4::jsonb, $5, $6, $7::jsonb) as id";
     const first = (await db.query<{ id: number }>(sql, args)).rows[0].id;
     const again = (await db.query<{ id: number }>(sql, args)).rows[0].id;
     expect(again).toBe(first);
@@ -324,5 +370,6 @@ it("lets the game server send one account a mail once per ref", async () => {
   }
   const refunds = (await myMail(ana)).filter((m) => m.title === "Coins back");
   expect(refunds).toHaveLength(1);
+  expect(refunds[0].translations.vi.title).toBe("Trả lại xu");
   expect((await claim(ana, refunds[0].id)).coins).toBe(250);
 });

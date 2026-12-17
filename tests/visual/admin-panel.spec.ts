@@ -992,6 +992,25 @@ test("the Mail section previews, confirms and sends", async ({
       .locator('#adm-root textarea[name="body"]')
       .fill("Maintenance ran long. <b>Thanks</b> for waiting.");
     await page.locator('#adm-root input[name="coins"]').fill("500");
+    // A Vietnamese translation, seen in the preview's own language.
+    await page.locator("#adm-root .adm-mail-langs-fold > summary").click();
+    await page
+      .locator('#adm-root input[name="title-vi"]')
+      .fill("Xin lỗi vì để bạn chờ!");
+    await page
+      .locator('#adm-root textarea[name="body-vi"]')
+      .fill("Bảo trì hơi lâu. Cảm ơn bạn đã chờ.");
+    await page
+      .locator('#adm-root [data-act="mail-preview-lang"][data-lang="vi"]')
+      .click();
+    await expect(
+      page.locator("#adm-root [data-mail-preview] .mail-title"),
+    ).toHaveText("Xin lỗi vì để bạn chờ!");
+    await settle(page);
+    await snap(page, info, "admin-mail-preview-vi-844x390");
+    await page
+      .locator('#adm-root [data-act="mail-preview-lang"][data-lang="en"]')
+      .click();
     await page
       .locator('#adm-root select[data-act="mail-pick-item"]')
       .selectOption("candy-frame");
@@ -1016,6 +1035,7 @@ test("the Mail section previews, confirms and sends", async ({
     );
     await expect(modal).toContainText("Every account that exists now");
     await expect(modal).toContainText("500 coins, Candy Frame");
+    await expect(modal).toContainText("English + Tiếng Việt");
     await settle(page);
     await snap(page, info, "admin-mail-confirm-844x390");
     await modal.locator("[data-ui-confirm-ok]").click();
@@ -1028,6 +1048,12 @@ test("the Mail section previews, confirms and sends", async ({
       audience: "all",
       playerId: null,
       includeNew: false,
+      translations: {
+        vi: {
+          title: "Xin lỗi vì để bạn chờ!",
+          body: "Bảo trì hơi lâu. Cảm ơn bạn đã chờ.",
+        },
+      },
       hours: 72,
     });
     expect(errors).toEqual([]);

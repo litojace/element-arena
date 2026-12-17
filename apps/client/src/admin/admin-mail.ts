@@ -10,6 +10,7 @@
  * the typo caps (MAIL_LIMITS) and checks the catalog.
  */
 import {
+  MAIL_LANGS,
   MAIL_LIMITS,
   adminMailSchema,
   mailCatalogSchema,
@@ -19,6 +20,8 @@ import {
   type MailCatalog,
   type MailGift,
   type MailGiftView,
+  type MailLang,
+  type MailTranslations,
 } from "../../../../packages/shared/src/mail";
 import { CHARACTERS } from "../../../../packages/shared/src/characters";
 import type { PlayerDirectory } from "../../../../packages/shared/src/accounts";
@@ -65,9 +68,22 @@ const inDialog = () =>
 const championName = (id: string) =>
   (CHARACTERS as Record<string, { name: string } | undefined>)[id]?.name ?? id;
 
+/** Each language's name in the form, in its own words. */
+const LANG_NAMES: Record<MailLang, string> = {
+  es: "Español",
+  vi: "Tiếng Việt",
+  "zh-Hans": "简体中文",
+  ja: "日本語",
+  ko: "한국어",
+};
+type PreviewLang = "en" | MailLang;
+
 interface Draft {
   title: string;
   body: string;
+  /** The team's own words per language (empty: that language reads the
+   *  English). */
+  translations: Record<MailLang, { title: string; body: string }>;
   coins: string;
   shardChampion: string;
   shards: string;
@@ -81,6 +97,9 @@ interface Draft {
 const emptyDraft = (): Draft => ({
   title: "",
   body: "",
+  translations: Object.fromEntries(
+    MAIL_LANGS.map((l) => [l, { title: "", body: "" }]),
+  ) as Draft["translations"],
   coins: "",
   shardChampion: "",
   shards: "",
@@ -104,6 +123,8 @@ export class AdminMailSection {
   private draft = emptyDraft();
   /** Players found for "One player" (null: not searched yet). */
   private found: PlayerDirectory["players"] | null = null;
+  /** The language the preview shows. */
+  private previewLang: PreviewLang = "en";
 
   constructor(private host: MailSectionHost) {}
 
@@ -155,6 +176,24 @@ export class AdminMailSection {
     if (d.titles.length) gift.titles = d.titles;
     return Object.keys(gift).length ? gift : null;
   }
+  /** The translations as the server takes them: only filled languages. */
+  private translations(): MailTranslations {
+    const out: MailTranslations = {};
+    for (const lang of MAIL_LANGS) {
+      const t = this.draft.translations[lang];
+      if (t.title.trim() || t.body.trim())
+        out[lang] = { title: t.title.trim(), body: t.body.trim() };
+    }
+    return out;
+  }
+  /** "es, vi" or "English only". */
+  private languageWords(translations: Record<string, unknown>) {
+    const langs = Object.keys(translations);
+    return langs.length
+      ? `English + ${langs.map((l) => LANG_NAMES[l as MailLang] ?? l).join(", ")}`
+      : "English only (every language reads it)";
+  }
+
   /** The gift with names, as a player's row shows it. */
   private giftView(gift: MailGift | null): MailGiftView | null {
     if (!gift) return null;
@@ -234,7 +273,20 @@ export class AdminMailSection {
       .map((t) => `<option value="${t.id}">${escape(t.name)}</option>`)
       .join("");
     const gift = `<fieldset class="adm-mail-gift"><legend>Gift <small>optional · the team's choice, no defaults</small></legend><div class="adm-mail-grid"><label><span>Coins</span><input name="coins" type="number" inputmode="numeric" min="1" max="${MAIL_LIMITS.coinsMax}" step="1" placeholder="None" value="${escape(d.coins)}"></label><label><span>Void Shards</span><input name="shards" type="number" inputmode="numeric" min="1" max="${MAIL_LIMITS.shardsMax}" step="1" placeholder="None" value="${escape(d.shards)}"></label><label><span>For champion</span><select name="shardChampion"><option value="">Choose…</option>${champions}</select></label></div><div class="adm-mail-picks"><select data-act="mail-pick-item" aria-label="Add an item"><option value="">+ Add item…</option>${itemOptions}</select>${picked(d.items, "item")}</div><div class="adm-mail-picks"><select data-act="mail-pick-title" aria-label="Add a title"><option value="">+ Add title…</option>${titleOptions}</select>${picked(d.titles, "title")}</div><small class="adm-mail-caps">At most ${MAIL_LIMITS.coinsMax.toLocaleString()} coins and ${MAIL_LIMITS.shardsMax} Void Shards a mail (a typo guard): send two mails for more. An item or title a player already has stays as it is.</small></fieldset>`;
-    return `<form class="adm-panel adm-mail" data-form="mail"><label class="adm-field-block"><span>Title</span><input name="title" maxlength="${MAIL_LIMITS.titleMax}" required placeholder="e.g. Sorry for the wait!" value="${escape(d.title)}" autocomplete="off"><small data-mail-count="title">${d.title.length} / ${MAIL_LIMITS.titleMax}</small></label><label class="adm-field-block"><span>Message</span><textarea name="body" rows="3" maxlength="${MAIL_LIMITS.bodyMax}" required placeholder="What happened, and what this is for. Shown as written.">${escape(d.body)}</textarea><small data-mail-count="body">${d.body.length} / ${MAIL_LIMITS.bodyMax}</small></label>${gift}<div class="adm-announce-row"><div class="adm-chips" role="group" aria-label="Send to">${audience}</div><label class="adm-hours"><span>Claim within</span><select name="hours" aria-label="Claim within">${MAIL_HOURS.map((h) => `<option value="${h.hours}"${h.hours === d.hours ? " selected" : ""}>${h.label}</option>`).join("")}</select></label></div>${who}<div class="adm-mail-preview"><span class="adm-mail-preview-label">Players see</span><ol class="adm-mail-row" data-mail-preview></ol></div><div class="adm-actions"><button class="adm-btn adm-btn-primary">${icon("send")}<span>Review &amp; send</span></button><button type="button" class="adm-btn" data-act="mail-clear">Clear</button></div></form>`;
+    return `<form class="adm-panel adm-mail" data-form="mail"><label class="adm-field-block"><span>Title</span><input name="title" maxlength="${MAIL_LIMITS.titleMax}" required placeholder="e.g. Sorry for the wait!" value="${escape(d.title)}" autocomplete="off"><small data-mail-count="title">${d.title.length} / ${MAIL_LIMITS.titleMax}</small></label><label class="adm-field-block"><span>Message</span><textarea name="body" rows="3" maxlength="${MAIL_LIMITS.bodyMax}" required placeholder="What happened, and what this is for. Shown as written.">${escape(d.body)}</textarea><small data-mail-count="body">${d.body.length} / ${MAIL_LIMITS.bodyMax}</small></label>${this.translationFields()}${gift}<div class="adm-announce-row"><div class="adm-chips" role="group" aria-label="Send to">${audience}</div><label class="adm-hours"><span>Claim within</span><select name="hours" aria-label="Claim within">${MAIL_HOURS.map((h) => `<option value="${h.hours}"${h.hours === d.hours ? " selected" : ""}>${h.label}</option>`).join("")}</select></label></div>${who}<div class="adm-mail-preview"><span class="adm-mail-preview-label">Players see</span><div class="adm-chips adm-mail-langs" role="group" aria-label="Preview language">${(["en", ...MAIL_LANGS] as PreviewLang[]).map((l) => `<button type="button" class="${this.previewLang === l ? "active" : ""}" data-act="mail-preview-lang" data-lang="${l}" aria-pressed="${this.previewLang === l}">${l === "en" ? "English" : LANG_NAMES[l]}</button>`).join("")}</div><ol class="adm-mail-row" data-mail-preview></ol></div><div class="adm-actions"><button class="adm-btn adm-btn-primary">${icon("send")}<span>Review &amp; send</span></button><button type="button" class="adm-btn" data-act="mail-clear">Clear</button></div></form>`;
+  }
+
+  /** The team's own words in the other five languages, folded away. */
+  private translationFields() {
+    const d = this.draft;
+    const filled = MAIL_LANGS.filter(
+      (l) => d.translations[l].title.trim() || d.translations[l].body.trim(),
+    ).length;
+    const rows = MAIL_LANGS.map((l) => {
+      const t = d.translations[l];
+      return `<fieldset class="adm-mail-lang" lang="${l}"><legend>${LANG_NAMES[l]}</legend><input name="title-${l}" maxlength="${MAIL_LIMITS.titleMax}" placeholder="Title (empty: English)" value="${escape(t.title)}" autocomplete="off" aria-label="Title, ${LANG_NAMES[l]}"><textarea name="body-${l}" rows="2" maxlength="${MAIL_LIMITS.bodyMax}" placeholder="Message (empty: English)" aria-label="Message, ${LANG_NAMES[l]}">${escape(t.body)}</textarea></fieldset>`;
+    }).join("");
+    return `<details class="adm-mail-langs-fold"${filled ? " open" : ""}><summary>Translations <small>optional · ${filled ? `${filled} of ${MAIL_LANGS.length} written` : "players in other languages read the English"}</small></summary>${rows}</details>`;
   }
 
   private playerPicker() {
@@ -276,7 +328,7 @@ export class AdminMailSection {
               ? "Everyone, new accounts too"
               : "Everyone then";
         const by = m.by ? escape(m.by) : m.ref ? "Game server" : "Admin";
-        return `<article class="adm-panel adm-sent${running ? "" : " is-ended"}" data-mail-sent="${m.id}"><header><span class="adm-tone tone-event">${to}</span><small>${by} · ${new Date(m.createdAt).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}</small><span class="${running ? "adm-running" : "adm-done-tag"}">${running ? "Running" : m.endedAt ? "Ended" : "Expired"}</span></header><p><b>${escape(m.title)}</b></p><p class="adm-mail-gift-line">${escape(this.giftWords(m.gift))}</p><p class="adm-sub">Reaches ${plural(m.reach, "account")} · ${m.read.toLocaleString()} read · ${m.claimed.toLocaleString()} claimed</p>${running ? `<div class="adm-actions"><button type="button" class="adm-btn adm-btn-danger" data-act="mail-end" data-id="${m.id}">${icon("cancel")}<span>End now</span></button></div>` : ""}</article>`;
+        return `<article class="adm-panel adm-sent${running ? "" : " is-ended"}" data-mail-sent="${m.id}"><header><span class="adm-tone tone-event">${to}</span><small>${by} · ${new Date(m.createdAt).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}</small><span class="${running ? "adm-running" : "adm-done-tag"}">${running ? "Running" : m.endedAt ? "Ended" : "Expired"}</span></header><p><b>${escape(m.title)}</b></p><p class="adm-sub">${escape(this.languageWords(m.translations))}</p><p class="adm-mail-gift-line">${escape(this.giftWords(m.gift))}</p><p class="adm-sub">Reaches ${plural(m.reach, "account")} · ${m.read.toLocaleString()} read · ${m.claimed.toLocaleString()} claimed</p>${running ? `<div class="adm-actions"><button type="button" class="adm-btn adm-btn-danger" data-act="mail-end" data-id="${m.id}">${icon("cancel")}<span>End now</span></button></div>` : ""}</article>`;
       })
       .join("")}</div>`;
   }
@@ -293,6 +345,7 @@ export class AdminMailSection {
       id: 1,
       title: d.title.trim() || "Your title",
       body: d.body.trim() || "Your message",
+      translations: this.translations(),
       gift: this.giftView(this.gift()),
       createdAt: new Date(now).toISOString(),
       expiresAt: new Date(now + d.hours * 3_600_000).toISOString(),
@@ -301,7 +354,7 @@ export class AdminMailSection {
       claimedAt: null,
       given: null,
     };
-    const row = mailRow(sample, now, true);
+    const row = mailRow(sample, now, true, this.previewLang);
     // A picture of the row, not a control.
     row.querySelectorAll("button").forEach((b) => (b.tabIndex = -1));
     preview.replaceChildren(row);
@@ -332,6 +385,11 @@ export class AdminMailSection {
     d.shards = String(f.get("shards") ?? "");
     d.shardChampion = String(f.get("shardChampion") ?? "");
     d.hours = Number(f.get("hours")) || d.hours;
+    for (const lang of MAIL_LANGS)
+      d.translations[lang] = {
+        title: String(f.get(`title-${lang}`) ?? ""),
+        body: String(f.get(`body-${lang}`) ?? ""),
+      };
     if (d.audience === "all") d.includeNew = f.get("includeNew") === "on";
   }
 
@@ -402,6 +460,9 @@ export class AdminMailSection {
       case "mail-unplayer":
         d.player = null;
         return this.host.redraw();
+      case "mail-preview-lang":
+        this.previewLang = (button.dataset.lang ?? "en") as PreviewLang;
+        return this.host.redraw();
       case "mail-clear":
         this.draft = emptyDraft();
         this.found = null;
@@ -458,6 +519,7 @@ export class AdminMailSection {
       audience: d.audience,
       playerId: d.audience === "player" ? (d.player?.id ?? null) : null,
       includeNew: d.audience === "all" && d.includeNew,
+      translations: this.translations(),
       hours: d.hours,
     });
     if (!request.success) {
@@ -497,6 +559,7 @@ export class AdminMailSection {
           ],
           ["Gift", escape(this.giftWords(this.giftView(request.data.gift)))],
           ["Claim within", escape(hours)],
+          ["Languages", escape(this.languageWords(request.data.translations))],
         ],
         extra: `<p class="adm-mail-confirm-note">${everyone ? "It can't be unsent: End now stops new claims, but gifts already claimed stay claimed." : "It can't be unsent: End now stops the claim."}</p>`,
         confirm: "Send",
