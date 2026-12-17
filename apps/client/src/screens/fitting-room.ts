@@ -50,6 +50,7 @@ import {
   type FitView,
   type ShopSection,
 } from "./fitting-room-view";
+import type { FitPlace } from "./fit-places";
 import {
   PETS,
   PET_PLAN_BY_ID,
@@ -63,6 +64,7 @@ import {
 import {
   petPicture,
   petPlanCheck,
+  petFollowsLine,
   petSkinCheck,
   petSkinOf,
   petSpeciesOf,
@@ -115,6 +117,15 @@ export const PARKED_MS = 60_000;
  * (two Shops in the page, one hidden, until the next close).
  */
 let openShops = 0;
+/**
+ * Fitting rooms open over the Plaza: while any is, body has
+ * `plaza-shop-open`, and the toast moves up onto the header row, off the
+ * panel's words, as it does over a Lobby screen (plaza.css). Counted, so a
+ * Shop still leaving doesn't take the class from the one that replaced it.
+ */
+let plazaShops = 0;
+const syncPlazaShop = () =>
+  document.body.classList.toggle("plaza-shop-open", plazaShops > 0);
 /** Drop what a parked Shop holds (its renderer, its screen). */
 const drop = (p: Omit<Parked, "timer" | "watch"> | undefined) => {
   p?.preview?.();
@@ -227,6 +238,7 @@ const FOCUS_KEYS = [
   "data-ui-item",
   "data-ui-section",
   "data-ui-mode",
+  "data-fit-place",
   "data-ui-own",
   "data-ui-rarity",
   "data-fit-slot",
@@ -264,6 +276,8 @@ export function openFittingRoom(
   const view = fitView(mode, options.champion, {
     section: options.section ?? "today",
   });
+  // Over the Plaza no rail stands beside it: its own Shop | Wardrobe tabs.
+  view.places = !!options.host;
   const low = lowGraphics();
   let seen = seenDay();
   // A phone held sideways gets the one-fighter Mythic Hall; turning a
@@ -932,10 +946,7 @@ export function openFittingRoom(
       const skin = PET_SKIN_BY_ID[d.petWear];
       void work(t, async () => {
         await hooks.pets("choose", { species: skin.species, skin: skin.id });
-        return tr("fighters.pet.follows", {
-          pet: PETS[skin.species].name,
-          skin: petSkinName(skin),
-        });
+        return petFollowsLine(skin);
       });
       return true;
     } else if (d.petHide !== undefined) {
@@ -1090,10 +1101,15 @@ export function openFittingRoom(
     );
     if (!t || !root().contains(t) || (t as HTMLButtonElement).disabled) return;
     const d = t.dataset;
-    if (busy && !d.uiSection && !d.uiMode) return;
+    if (busy && !d.uiSection && !d.uiMode && !d.fitPlace) return;
     let scroll = false;
     if (petClick(t)) return;
-    if (d.uiMode) {
+    if (d.fitPlace) {
+      // The place you are in (the Wardrobe on My Pets too) stays as it is.
+      if (d.fitPlace === fitPlace(view.mode)) return;
+      setMode(d.fitPlace as FitPlace);
+      scroll = true;
+    } else if (d.uiMode) {
       setMode(d.uiMode as FitMode);
       scroll = true;
     } else if (d.uiSection) {
@@ -1357,12 +1373,16 @@ export function openFittingRoom(
     ["keyup", onKeyUp],
   ] as const;
   openShops++;
+  if (options.host) plazaShops++;
+  syncPlazaShop();
   panel = openHubPanel(html, {
     host: options.host,
     reuse: keptRoot ? kept?.wrap : undefined,
     onClose: () => {
       closed = true;
       openShops--;
+      if (options.host) plazaShops--;
+      syncPlazaShop();
       stopFounder();
       compactQuery.removeEventListener("change", onCompact);
       stageSize.disconnect();

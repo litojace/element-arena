@@ -532,3 +532,15 @@ export function petsFoot(
 export const isPetSkinId = (id: string | undefined) =>
   !!id && !!PET_SKIN_BY_ID[id];
 export { isPetSpecies };
+
+/**
+ * The toast after Take along: the pet and the look it wears, or the pet
+ * alone in its own Classic look, whose name is the pet's ("Quillpup tags
+ * along, in Quillpup" read oddly; LEAD for the owner, 17 Dec).
+ */
+export function petFollowsLine(skin: PetSkin) {
+  const pet = PETS[skin.species].name;
+  return skin.id === classicPetSkin(skin.species)
+    ? t("fighters.pet.followsClassic", { pet })
+    : t("fighters.pet.follows", { pet, skin: petSkinName(skin) });
+}

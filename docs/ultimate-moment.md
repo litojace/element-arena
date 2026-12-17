@@ -33,7 +33,10 @@ all the ultimates. Two decisions came with it:
   (in the canvas it went under them, #320); its place follows the plates'
   world-to-page conversion every frame, written through `hud-dom.ts`, and
   its width is measured on a canvas, never from the page's layout. Its look
-  is `themes/poster/ult-callout.css`.
+  is `themes/poster/ult-callout.css`. It goes after its time on the real
+  clock (`battle/ult-callout-board.ts`), never the scene's, which a slow
+  renderer counts short (on CI about twenty names piled up in one fight),
+  and a caster shows one name at a time: a new ultimate's replaces the last.
 - **Camera punch**: only your own, and not in raids or while watching. It is
   applied to the camera's view itself, so aim, name plates and the off-screen
   arrow follow what is drawn.
@@ -44,7 +47,8 @@ all the ultimates. Two decisions came with it:
   buzz is Settings → Vibration's to stop, not Reduce motion's.
 - **Never** slow motion or a freeze: the server keeps running.
 
-Tests: `tests/unit/ultimate-moment.test.ts`, `tests/unit/ult-callout.test.ts`;
+Tests: `tests/unit/ultimate-moment.test.ts`, `tests/unit/ult-callout.test.ts`,
+`tests/unit/ult-callout-board.test.ts`;
 `tests/visual/ult-callout.spec.ts` sees the name over the other fighters'
 plates, under the touch controls and clear of its caster's plate, at
 667×375, 844×390, 852×393 and desktop, in Vietnamese and Spanish too;

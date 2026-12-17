@@ -152,6 +152,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.shop": "商店",
   "fighters.wardrobe": "衣橱",
   "fighters.mode.label": "装扮或我的宠物",
+  "fighters.places.label": "商店或衣橱",
   "fighters.outfit": "装扮",
   "fighters.sections": "商店分区",
   "fighters.section.today": "今日",
@@ -417,6 +418,7 @@ const lines: Lines<typeof fighters> = {
 
   "fighters.pet.trial": "{pet}免费醒来一天，陪你一起上战场。",
   "fighters.pet.follows": "{pet}穿着{skin}跟着你啦。",
+  "fighters.pet.followsClassic": "{pet}跟着你啦。",
   "fighters.pet.home": "宠物在家休息。选择带上就能再带它出门。",
   "fighters.pet.needCoins": "还差 {n} 金币。",
   "fighters.pet.wake": "唤醒能力",
