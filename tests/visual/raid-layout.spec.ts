@@ -286,10 +286,18 @@ for (const size of [
                 { intervals: [400], timeout: 20_000 },
               )
               .toBe(true);
+            // No pull-out: the old camera went to the whole court (a quarter
+            // further out on 844x390). Within 2% allows CI's slow renderer
+            // to finish easing a hair (0.5% seen on CI, none locally).
+            const court = await wholeCourtZoom(page);
             await courtWarning(page, true);
             for (let i = 0; i < 6; i++) {
               await page.waitForTimeout(250);
-              expect((await cameraSignature(page))[0]).toBe(steady[0]);
+              const zoom = (await cameraSignature(page))[0];
+              expect(Math.abs(zoom / steady[0] - 1)).toBeLessThan(0.02);
+              // (Snoozaku's harness dream shows the whole court on purpose:
+              // raid-camera.ts, raidDreaming.)
+              if (boss !== "somnara") expect(zoom / court).toBeGreaterThan(1.1);
             }
             await courtWarning(page, false);
           } else
