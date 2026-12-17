@@ -19,31 +19,9 @@ async function openShop(page: Page) {
   await page.click('.lobby-rail [data-lobby-action="shop"]');
   await expect(page.locator(".fit-room[data-fit-mode='shop']")).toBeVisible();
   await page.waitForTimeout(600);
-  // DIAG (temporary, removed before merge): where the open animation is.
-  console.log(
-    "[diag shop-tablet]",
-    await page.evaluate(() => {
-      const room = document.querySelector(".fit-room")!;
-      const tabs = [
-        ...document.querySelectorAll<HTMLElement>(
-          ".fit-head .ui-tabs > button[role='tab']",
-        ),
-      ];
-      return JSON.stringify({
-        transform: getComputedStyle(room).transform,
-        open: room
-          .getAnimations()
-          .map((a) => `${a.playState}@${a.currentTime}`),
-        running: document
-          .getAnimations()
-          .filter((a) => a.effect?.getTiming().iterations !== Infinity).length,
-        narrowest: Math.min(
-          ...tabs.map((t) => t.getBoundingClientRect().width),
-        ),
-        laidOut: Math.min(...tabs.map((t) => t.offsetWidth)),
-      });
-    }),
-  );
+  // The Shop opens from scale(0.985), and on CI its open animation can
+  // still stand at its first frame 600 ms on: a 48 px tab then measures
+  // 47.28 px (main's full run 50140776778 and the issue #1419, 17 Dec 2026).
   await settle(page);
   return errors;
 }

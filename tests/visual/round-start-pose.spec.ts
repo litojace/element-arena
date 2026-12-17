@@ -14,7 +14,7 @@ import {
 //   them on your fighter at every snapshot;
 // - a velocity the server left in the snapshot (it stops a round's
 //   movement, it doesn't clear it), drawn as a run.
-// `__steps`: the game's whole steps so far (every scene updated). The loop's
+// `__steps` counts the game's whole steps (every scene updated). The loop's
 // own frame count also counts the frames the frame cap skips.
 const exposeGame = (page: Page) =>
   exposeBattleGame(
@@ -35,15 +35,14 @@ const poses = (page: Page) =>
       .join(" ");
   });
 const push = (page: Page) => page.evaluate(() => (window as any).__push());
-const steps = (page: Page) =>
-  page.evaluate(() => (window as any).__steps as number);
 /**
  * Send the room's snapshot, give it `ms`, and come back once the court has
  * taken a whole step since it arrived. A pose is the court's, changed on
- * its next step: a time alone read the poses of the step before whenever
- * CI's renderer took longer than that over one frame (main's full run
- * 50140776778, 17 Dec 2026: "me:run p2:run" 300 ms into the countdown, on
- * both tries, on a runner whose battles ran a tenth to a quarter slower).
+ * its next step, and a time alone doesn't promise one. On CI's renderer a
+ * battle's first steps come seconds apart with the page's script idle
+ * (1.7 s and about 5 s between two steps in #1423's runs), so 300 ms into the
+ * countdown the court could still show the round's poses: "me:run p2:run",
+ * on both tries of main's full run 50140776778 (17 Dec 2026).
  */
 async function pushAndStep(page: Page, ms: number) {
   const sent = await page.evaluate(() => {
@@ -52,17 +51,9 @@ async function pushAndStep(page: Page, ms: number) {
     return w.__steps as number;
   });
   await page.waitForTimeout(ms);
-  // DIAG (temporary, removed before merge): what CI's renderer does here.
-  const at = await page.evaluate(() => {
-    const w = window as any;
-    return { steps: w.__steps as number, t: Math.round(performance.now()) };
-  });
-  console.log(
-    `[diag round-start] steps since the snapshot after ${ms} ms: ${at.steps - sent} (step ${at.steps}, t ${at.t} ms) poses ${await poses(page)}`,
-  );
   await expect
-    .poll(() => steps(page), {
-      message: "the court takes a step after the snapshot",
+    .poll(() => page.evaluate(() => (window as any).__steps as number), {
+      message: `the court takes a step after the snapshot (it had taken ${sent})`,
       timeout: 30_000,
       intervals: [50],
     })
@@ -89,26 +80,6 @@ test("the countdown before a round shows greetings, not a run on the spot", asyn
 
   // A round under way: you run right (the harness never answers inputs,
   // as the server doesn't once the round has ended), the opponent runs.
-  // DIAG (temporary, removed before merge): long tasks and steps from here.
-  await page.evaluate(() => {
-    const w = window as any;
-    w.__diag = [];
-    const t = () => Math.round(performance.now());
-    new PerformanceObserver((l) => {
-      for (const e of l.getEntries())
-        w.__diag.push(
-          `task ${Math.round(e.startTime)}+${Math.round(e.duration)}`,
-        );
-    }).observe({ entryTypes: ["longtask"] });
-    w.__g.events.on("prestep", () => w.__diag.push(`step ${t()}`));
-    w.__g.events.on("poststep", () => w.__diag.push(`stepped ${t()}`));
-    w.__g.events.on("postrender", () => w.__diag.push(`drawn ${t()}`));
-    w.__mark = (name: string) =>
-      w.__diag.push(
-        `${name} ${t()} ground=${document.getElementById("game")?.dataset.ground ?? "none"}`,
-      );
-    w.__mark("playing");
-  });
   await page.evaluate(() => {
     const w = window as any;
     w.__snap.phase = "playing";
@@ -129,7 +100,6 @@ test("the countdown before a round shows greetings, not a run on the spot", asyn
   // still in the snapshot, and your last inputs unanswered.
   await page.evaluate(() => {
     const w = window as any;
-    w.__mark("countdown");
     w.__snap.phase = "countdown";
     w.__snap.remaining = 3;
     w.__push();
@@ -138,11 +108,6 @@ test("the countdown before a round shows greetings, not a run on the spot", asyn
   for (let i = 0; i < 4; i++) {
     await pushAndStep(page, 300);
     expect(await poses(page)).toBe("me:wave p2:wave");
-    await page.evaluate((i) => (window as any).__mark(`check${i}`), i);
   }
-  console.log(
-    "[diag round-start timeline]",
-    (await page.evaluate(() => (window as any).__diag)).join(" | "),
-  );
   expect(errors).toEqual([]);
 });
