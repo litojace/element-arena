@@ -105,6 +105,19 @@
   display: none;
 }
 
+/* The drawer's width, read here and by the results sheet that sits beside
+   it (themes/poster/plaza.css). On a phone, a drawer with four tabs or more
+   (a party, a room, Friends and System) takes one tab more (44 px), so
+   every tab stays whole and clear of the gear; chat-ui.ts sets
+   data-chat-tabs on <body> only when the count changes. */
+body {
+  --chat-w: min(360px, 46vw);
+}
+@media (max-width: 640px), (max-height: 500px) {
+  body:is([data-chat-tabs="4"], [data-chat-tabs="5"], [data-chat-tabs="6"]) {
+    --chat-w: calc(min(360px, 46vw) + 44px);
+  }
+}
 .chat-drawer {
   position: fixed;
   top: 0;
@@ -114,7 +127,7 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  width: calc(min(360px, 46vw) + var(--safe-left, 0px));
+  width: calc(var(--chat-w) + var(--safe-left, 0px));
   padding: max(8px, calc(var(--safe-top, 0px) + 6px)) 10px
     max(8px, calc(var(--safe-bottom, 0px) + 4px))
     calc(var(--safe-left, 0px) + 10px);

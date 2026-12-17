@@ -31,6 +31,25 @@ async function fakeAdmin(page: Page) {
             by: "Boss",
           },
         ] as any[],
+        mail: [
+          {
+            id: 1,
+            title: "Sorry for the long maintenance!",
+            body: "Servers are back. Thanks for waiting.",
+            gift: { coins: 500 },
+            audience: "all",
+            player: null,
+            includeNew: false,
+            ref: null,
+            by: "Boss",
+            createdAt: at(60 * 3),
+            expiresAt: at(-60 * 24 * 3),
+            endedAt: null,
+            reach: 3,
+            read: 2,
+            claimed: 1,
+          },
+        ] as any[],
         wallets: { [NOVA]: 250 } as Record<string, number>,
         chat: {} as Record<string, { until: string; reason: string }>,
         ledger: {
@@ -309,6 +328,67 @@ async function fakeAdmin(page: Page) {
             : p.titleIds.filter((t) => t !== body.titleId);
           return reply({ ok: true });
         }
+        // System mail (admin/admin-mail.ts).
+        if (path === "/api/admin/mail/catalog")
+          return reply({
+            items: [
+              {
+                id: "candy-frame",
+                name: "Candy Frame",
+                kind: "look",
+                slot: "frame",
+                champion: null,
+                active: true,
+              },
+              {
+                id: "candy-aura",
+                name: "Candy Aura",
+                kind: "look",
+                slot: "aura",
+                champion: null,
+                active: true,
+              },
+            ],
+            titles: state.titles.map((t) => ({
+              id: t.id,
+              name: t.name,
+              color: t.color,
+            })),
+            champions: ["pangrove", "voltkit"],
+          });
+        if (path === "/api/admin/mail" && !body) return reply(state.mail);
+        if (path === "/api/admin/mail") {
+          const sent = {
+            id: state.mail.length + 1,
+            title: body.title,
+            body: body.body,
+            gift: body.gift && {
+              ...body.gift,
+              items: body.gift.items?.map((id: string) => ({ id, name: id })),
+              titles: body.gift.titles?.map((id: string) => ({ id, name: id })),
+            },
+            audience: body.audience,
+            player: null,
+            includeNew: body.includeNew,
+            ref: null,
+            by: "Boss",
+            createdAt: new Date().toISOString(),
+            expiresAt: new Date(
+              Date.now() + body.hours * 3_600_000,
+            ).toISOString(),
+            endedAt: null,
+            reach: 3,
+            read: 0,
+            claimed: 0,
+          };
+          state.mail.unshift(sent);
+          return reply(sent);
+        }
+        if (path === "/api/admin/mail/end") {
+          state.mail.find((m) => m.id === body.id)!.endedAt =
+            new Date().toISOString();
+          return reply({ ok: true });
+        }
         return reply({ ok: true });
       };
     },
@@ -396,6 +476,7 @@ for (const size of [
         "reports",
         "titles",
         "announce",
+        "mail",
       ]) {
         await tab(page, name).click();
         await expect(page.locator("#adm-root")).toHaveAttribute(
@@ -883,6 +964,72 @@ test("players see an announcement once, never over a battle", async ({
       (window as any).__sock.fire("announcement-ended", { id: 42 }),
     );
     await expect(banner).toHaveCount(0);
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
+// System mail (admin/admin-mail.ts): write, see the row players will see,
+// confirm in the shared modal (red for everyone), and the sent list.
+test("the Mail section previews, confirms and sends", async ({
+  browser,
+}, info) => {
+  const context = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    const errors = await openAdmin(page);
+    await tab(page, "mail").click();
+    await expect(page.locator("#adm-root .adm-mail")).toBeVisible();
+    await page
+      .locator('#adm-root input[name="title"]')
+      .fill("Sorry for the wait!");
+    await page
+      .locator('#adm-root textarea[name="body"]')
+      .fill("Maintenance ran long. <b>Thanks</b> for waiting.");
+    await page.locator('#adm-root input[name="coins"]').fill("500");
+    await page
+      .locator('#adm-root select[data-act="mail-pick-item"]')
+      .selectOption("candy-frame");
+    // The preview is the System tab's row, the text as written (no markup).
+    const preview = page.locator("#adm-root [data-mail-preview] .mail-row");
+    await expect(preview.locator(".mail-title")).toHaveText(
+      "Sorry for the wait!",
+    );
+    await expect(preview.locator(".mail-body")).toHaveText(
+      "Maintenance ran long. <b>Thanks</b> for waiting.",
+    );
+    await expect(preview.locator(".mail-gift-part")).toHaveCount(2);
+    await expect(preview.locator(".mail-claim")).toBeVisible();
+    await settle(page);
+    await snap(page, info, "admin-mail-form-844x390");
+    await page.locator("#adm-root .adm-mail .adm-btn-primary").click();
+    const modal = page.locator("[data-ui-confirm] .ui-modal");
+    await expect(modal).toBeVisible();
+    // Everyone: it can't be unsent, so the confirm is the danger kind.
+    await expect(modal.locator("[data-ui-confirm-ok]")).toHaveClass(
+      /is-danger/,
+    );
+    await expect(modal).toContainText("Every account that exists now");
+    await expect(modal).toContainText("500 coins, Candy Frame");
+    await settle(page);
+    await snap(page, info, "admin-mail-confirm-844x390");
+    await modal.locator("[data-ui-confirm-ok]").click();
+    await expect(page.locator("#adm-root [data-mail-sent]")).toHaveCount(2);
+    const sent = (await calls(page)).find((c) => c.path === "/api/admin/mail");
+    expect(sent?.body).toEqual({
+      title: "Sorry for the wait!",
+      body: "Maintenance ran long. <b>Thanks</b> for waiting.",
+      gift: { coins: 500, items: ["candy-frame"] },
+      audience: "all",
+      playerId: null,
+      includeNew: false,
+      hours: 72,
+    });
     expect(errors).toEqual([]);
   } finally {
     await context.close();

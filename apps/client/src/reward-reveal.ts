@@ -190,12 +190,15 @@ export function showRewardReveal(
           ? t("results.reveal.later")
           : t("results.reveal.awesome")
         : t("results.reveal.next");
+      // Coins and Void Shards are spent, not worn: no Wardrobe hint.
       const hint =
         r.slot === "title"
           ? t("results.reveal.hint.title")
-          : wearable
-            ? t("results.reveal.hint.later")
-            : t("results.reveal.hint.wardrobe");
+          : r.slot === "coins" || r.slot === "shards"
+            ? ""
+            : wearable
+              ? t("results.reveal.hint.later")
+              : t("results.reveal.hint.wardrobe");
       root.innerHTML = `<div class="reveal-stage"><p class="reveal-eyebrow">${escape(eyebrow)}</p>${rewardCard(r, champion)}<div class="reveal-actions">${wearable ? `<button type="button" class="primary reveal-wear">${iconLabel("wardrobe", escape(t("results.reveal.equip")))}</button>` : ""}<button type="button" class="${wearable ? "secondary" : "primary"} reveal-next">${escape(next)}</button></div><p class="reveal-hint" role="status">${escape(hint)}</p></div>`;
       // Flip on the next frame so the turn animates.
       requestAnimationFrame(() =>

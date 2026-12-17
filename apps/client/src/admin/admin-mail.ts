@@ -58,6 +58,10 @@ const escape = (text: string) =>
 const icon = buttonIcon;
 const plural = (n: number, word: string) =>
   `${n.toLocaleString()} ${word}${n === 1 ? "" : "s"}`;
+/** The admin panel's open dialog: a confirm shows inside it, or it would
+ *  sit under the panel (the top layer). */
+const inDialog = () =>
+  document.querySelector<HTMLElement>("dialog[open]") ?? document.body;
 const championName = (id: string) =>
   (CHARACTERS as Record<string, { name: string } | undefined>)[id]?.name ?? id;
 
@@ -405,17 +409,20 @@ export class AdminMailSection {
       case "mail-end": {
         const id = Number(button.dataset.id);
         const mail = this.list.find((m) => m.id === id);
-        const sure = await askConfirm({
-          kicker: "End mail",
-          title: mail?.title ?? "This mail",
-          lines: [
-            ["Claimed so far", mail ? mail.claimed.toLocaleString() : "?"],
-            ["After this", "Unclaimed gifts can't be claimed"],
-          ],
-          confirm: "End now",
-          confirmIcon: "cancel",
-          danger: true,
-        });
+        const sure = await askConfirm(
+          {
+            kicker: "End mail",
+            title: mail?.title ?? "This mail",
+            lines: [
+              ["Claimed so far", mail ? mail.claimed.toLocaleString() : "?"],
+              ["After this", "Unclaimed gifts can't be claimed"],
+            ],
+            confirm: "End now",
+            confirmIcon: "cancel",
+            danger: true,
+          },
+          inDialog(),
+        );
         if (!sure) return;
         button.disabled = true;
         try {
@@ -473,28 +480,31 @@ export class AdminMailSection {
     const everyone = d.audience === "all";
     const hours =
       MAIL_HOURS.find((h) => h.hours === d.hours)?.label ?? `${d.hours} hours`;
-    const sure = await askConfirm({
-      kicker: everyone ? "Send to every player" : "Send to one player",
-      title: request.data.title,
-      lines: [
-        [
-          "To",
-          escape(
-            everyone
-              ? d.includeNew
-                ? "Every account, and accounts made before it expires"
-                : "Every account that exists now"
-              : (d.player?.name ?? ""),
-          ),
+    const sure = await askConfirm(
+      {
+        kicker: everyone ? "Send to every player" : "Send to one player",
+        title: request.data.title,
+        lines: [
+          [
+            "To",
+            escape(
+              everyone
+                ? d.includeNew
+                  ? "Every account, and accounts made before it expires"
+                  : "Every account that exists now"
+                : (d.player?.name ?? ""),
+            ),
+          ],
+          ["Gift", escape(this.giftWords(this.giftView(request.data.gift)))],
+          ["Claim within", escape(hours)],
         ],
-        ["Gift", escape(this.giftWords(this.giftView(request.data.gift)))],
-        ["Claim within", escape(hours)],
-      ],
-      extra: `<p class="adm-mail-confirm-note">${everyone ? "It can't be unsent: End now stops new claims, but gifts already claimed stay claimed." : "It can't be unsent: End now stops the claim."}</p>`,
-      confirm: "Send",
-      confirmIcon: "send",
-      danger: everyone,
-    });
+        extra: `<p class="adm-mail-confirm-note">${everyone ? "It can't be unsent: End now stops new claims, but gifts already claimed stay claimed." : "It can't be unsent: End now stops the claim."}</p>`,
+        confirm: "Send",
+        confirmIcon: "send",
+        danger: everyone,
+      },
+      inDialog(),
+    );
     if (!sure) return;
     const button = form.querySelector<HTMLButtonElement>(
       "button:not([type=button])",

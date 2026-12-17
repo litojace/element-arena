@@ -360,16 +360,21 @@ export function mountChat(hooks: ChatHooks): ChatView {
         )
         .join("") +
       (hasMail()
-        ? `<button type="button" role="tab" class="chat-tab" data-chat-tab="system" aria-selected="${mailActive}" aria-label="${t("chat.mail.tab")}">${menuIcon("mail")}<span>${t("chat.mail.tab")}</span>${count(hooks.mailbox!.unseen())}</button>`
+        ? `<button type="button" role="tab" class="chat-tab" data-chat-tab="system" aria-selected="${mailActive}" aria-label="${t("chat.mail.tab")}">${menuIcon("mail")}<span>${t("chat.mail.tab")}</span>${mailActive ? "" : count(hooks.mailbox!.unseen())}</button>`
         : "");
+    // How many tabs: a phone's drawer widens for four or more (chat.css).
+    // Written only when it changes (hud-dom.ts), so a line never restyles.
+    setHudAttribute(
+      document.body,
+      "data-chat-tabs",
+      String(open.length + (hasMail() ? 1 : 0)),
+    );
   }
-  /** The System tab's rows; mail on screen is read (on the server). */
+  /** The System tab's rows (a mail is read once its row is opened). */
   function renderMail() {
     const box = hooks.mailbox;
     if (!box) return;
     mailList.replaceChildren(...mailRows(box.mail(), box.now(), mailOpenId));
-    if (mailActive && !drawer.hidden)
-      box.markRead((box.mail() ?? []).map((m) => m.id));
   }
 
   /** The Friends tab without a conversation open: your friends. */
@@ -737,6 +742,8 @@ export function mountChat(hooks: ChatHooks): ChatView {
     if (head) {
       const id = Number(head.dataset.mailOpen);
       mailOpenId = mailOpenId === id ? null : id;
+      // Opened: read, on the server (its count and mark go).
+      if (mailOpenId !== null) hooks.mailbox?.markRead([id]);
       renderMail();
       return;
     }

@@ -37,7 +37,8 @@
 }
 
 /* One mail: an ink panel. Its left edge says what it waits for: gold, a
-   gift to claim; violet, not opened yet; none once it's done. */
+   gift to claim; violet, not opened yet (opening its row reads it); none
+   once it's done. */
 :root[data-ui="poster"] .mail-row {
   flex: none;
   display: flex;
