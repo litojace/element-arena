@@ -1,6 +1,7 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import {
   openHub,
+  settle,
   openPlayPanel,
   snap,
   pickRoomMode,
@@ -1160,3 +1161,133 @@ for (const size of [
       await context.close();
     }
   });
+
+// A toast while the chat is open (chat.css, body.chat-open #toast): where
+// it sat at the bottom (the Plaza, a room) it covered the typing box, Send
+// and the chips (667 x 375, on main too), and beside the drawer it lay on a
+// room's team column (LEAD, 17 Dec 2026). It sits inside the drawer, under
+// its tabs, above the chips, clear of the room's cards. The Lobby keeps its
+// toast at the top between its side columns, clear of the typing box.
+for (const lang of ["en", "es", "vi"])
+  for (const size of [
+    { name: "667x375", width: 667, height: 375 },
+    { name: "844x390", width: 844, height: 390 },
+  ])
+    test(`a toast clears the open chat and the room (${lang}, ${size.name})`, async ({
+      browser,
+    }, info) => {
+      test.setTimeout(180_000);
+      const context = await browser.newContext({
+        viewport: { width: size.width, height: size.height },
+        isMobile: true,
+        hasTouch: true,
+      });
+      try {
+        const page = await context.newPage();
+        await page.addInitScript((id) => {
+          localStorage.setItem("ea-locale", id);
+          localStorage.setItem("ea-plaza-help", "1");
+        }, lang);
+        const errors = await openHub(page);
+        // In a party, so the drawer has its typing box everywhere.
+        await page.evaluate(
+          ([me, pal]) => {
+            const w = window as any;
+            w.__sock.fire("chat-config", { freeText: true });
+            w.__sock.fire("party", {
+              code: "PARTY2",
+              leader: me,
+              members: [
+                { id: me, name: "tester", character: "voltkit" },
+                { id: pal, name: "Pal", character: "tidefin" },
+              ],
+            });
+          },
+          [ME, PAL],
+        );
+        const honored = async () => {
+          await page.evaluate(() =>
+            (window as any).__sock.fire("honored", { from: "Pal", count: 3 }),
+          );
+          await expect(page.locator("#toast.show")).toBeVisible();
+          await settle(page);
+        };
+        const apart = (
+          a: { x: number; y: number; width: number; height: number },
+          b: typeof a,
+        ) =>
+          a.x + a.width <= b.x ||
+          b.x + b.width <= a.x ||
+          a.y + a.height <= b.y ||
+          b.y + b.height <= a.y;
+        const clears = async (where: string, also: string[] = []) => {
+          const [toast, drawer, head, chips] = await Promise.all([
+            box(page, "#toast"),
+            box(page, "#chat-drawer"),
+            box(page, "#chat-drawer .chat-head"),
+            box(page, "#chat-drawer .chat-quick"),
+          ]);
+          // Inside the drawer, between its tabs and its chips.
+          expect(toast.x, where).toBeGreaterThanOrEqual(drawer.x);
+          expect(toast.x + toast.width, where).toBeLessThanOrEqual(
+            drawer.x + drawer.width,
+          );
+          expect(toast.y, where).toBeGreaterThanOrEqual(head.y + head.height);
+          expect(toast.y + toast.height, where).toBeLessThanOrEqual(chips.y);
+          // Clear of the screen's own cards beside the drawer.
+          for (const selector of also)
+            for (const card of await page.locator(selector).all()) {
+              const b = await card.boundingBox();
+              if (b && b.width > 0)
+                expect(apart(toast, b), `${where}: ${selector}`).toBe(true);
+            }
+          await snap(page, info, `chat-toast-${where}-${lang}-${size.name}`);
+        };
+        // The Lobby: the toast in its own place, clear of the typing box.
+        await page.click("#chat-button");
+        await expect(page.locator("#chat-drawer .chat-form")).toBeVisible();
+        await honored();
+        const [lobbyToast, lobbyForm] = await Promise.all([
+          box(page, "#toast"),
+          box(page, "#chat-drawer .chat-form"),
+        ]);
+        expect(lobbyToast.y + lobbyToast.height).toBeLessThanOrEqual(
+          lobbyForm.y,
+        );
+        await snap(page, info, `chat-toast-lobby-${lang}-${size.name}`);
+        await page.click("#chat-drawer .chat-close");
+        // The Plaza.
+        await scene(page, "plaza");
+        await page.click("#chat-button");
+        await expect(page.locator("#chat-drawer .chat-form")).toBeVisible();
+        await honored();
+        await clears("plaza");
+        await page.click("#chat-drawer .chat-close");
+        // A 2v2 room (the LEAD's screenshot): clear of the fighter grid and
+        // the other team's column too.
+        await scene(page, "lobby");
+        await page.evaluate(() =>
+          (window as any).__room("pvp", { mode: "teams", phase: "lobby" }),
+        );
+        await openPlayPanel(page);
+        await pickRoomMode(page, "teams");
+        await createRoom(page);
+        await expect
+          .poll(async () => {
+            await page.evaluate(() => (window as any).__push());
+            return page.locator(".room-screen .pick-room").count();
+          })
+          .toBe(1);
+        await page.click("#chat-button");
+        await expect(page.locator("#chat-drawer .chat-form")).toBeVisible();
+        await honored();
+        await clears("room", [
+          ".room-screen .pr-grid > *",
+          ".room-screen .pr-side.is-theirs",
+          ".room-screen .pr-top",
+        ]);
+        expect(errors).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
