@@ -12,9 +12,9 @@ import {
 /**
  * A battle scene's ground pictures, painted across frames
  * (docs/match-preload.md, "The court is painted across frames"). Asked for,
- * each waits in a queue; a frame paints it on the page, a later frame adds
- * it as a texture, and a frame takes on more only while it has budget left
- * (groundBudget): a floor has its painting and its upload to itself.
+ * each waits in a queue and a frame paints it on the page and adds it as a
+ * texture, taking on more only while it has budget left (groundBudget): a
+ * floor has its painting and its upload in frames of their own.
  * The scene's `pending` set (ArenaScene.floorPending) holds what the court
  * on show still waits for: the loading screen waits for it to empty
  * (arenaLoading).
@@ -87,27 +87,26 @@ export class GroundTextures {
   }
 
   /**
-   * This frame's share: add a painted picture as a texture, or else paint
-   * the next one asked for, and go on while the frame has budget left. A
-   * picture is painted in one frame and added in a later one, so a floor's
-   * painting and its upload never share a frame.
+   * This frame's share: add a picture painted in an earlier frame, else
+   * paint the next one asked for and add it at once if the frame has budget
+   * left (a block, the stands), or in the next frame if its painting spent
+   * it (a floor: its painting and its upload never share a frame). Then go
+   * on while the frame has budget left.
    */
   step(frameMs: number, now = () => performance.now()) {
     const start = now(),
       budget = groundBudget(frameMs);
-    const paintedNow = new Set<PaintJob>();
     for (;;) {
-      const ready = this.painted.findIndex((p) => !paintedNow.has(p.job));
-      if (ready >= 0) {
-        const [{ job, canvas }] = this.painted.splice(ready, 1);
-        this.add(job, canvas);
-      } else {
+      const painted = this.painted.shift();
+      if (painted) this.add(painted.job, painted.canvas);
+      else {
         const job = this.queue.shift();
         if (!job) return;
         const canvas = this.paint(job);
-        if (canvas) {
+        if (canvas && now() - start < budget) this.add(job, canvas);
+        else if (canvas) {
           this.painted.push({ job, canvas });
-          paintedNow.add(job);
+          return;
         }
       }
       if (now() - start >= budget) return;
