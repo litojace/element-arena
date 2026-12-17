@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   giftIsEmpty,
+  mailSchema,
   mailText,
   mailState,
   mailUnseen,
@@ -78,6 +79,23 @@ describe("mailText", () => {
       body: "Maintenance ran long.",
     });
     expect(mailText(m, "en").title).toBe("Sorry for the wait!");
+  });
+
+  it("keeps the English where translations are unknown, both ways", () => {
+    // An older answer with no translations: parsed, and read in English.
+    const old: Record<string, unknown> = { ...mail() };
+    delete old.translations;
+    const parsed = mailSchema.parse(old);
+    expect(parsed.translations).toEqual({});
+    expect(mailText(parsed, "vi").title).toBe("Sorry for the wait!");
+    // An older app reads only title and body: always the English.
+    const sent = mailSchema.parse(
+      mail({ translations: { vi: { title: "Xin lỗi!", body: "Cảm ơn." } } }),
+    );
+    expect([sent.title, sent.body]).toEqual([
+      "Sorry for the wait!",
+      "Maintenance ran long.",
+    ]);
   });
 });
 
