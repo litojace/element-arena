@@ -103,3 +103,5 @@ export {
   STANDS,
 } from "./arena-courts";
 export { PetFollower, preparePets, PET_POWER_COLORS } from "./pets/pet-follow";
+export { GroundTextures, release as releasePicture } from "./court-paint/ground-textures";
+export { isPaintedFloor } from "./court-paint/jobs";
