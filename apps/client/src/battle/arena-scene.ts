@@ -74,6 +74,7 @@ import {
 } from "../app/app-state";
 import type { CourtId } from "../arena-courts";
 import { restyleBudget } from "../arena-wait";
+import { PHONE_PVP_ZOOM } from "../arena-viewport";
 import { BattleInputClock } from "../battle-input-clock";
 import { battleNumber } from "../battle-numbers";
 import { BUILD, deviceKind, perfMode } from "../battle-perf";
@@ -83,7 +84,6 @@ import {
   battleStill,
   frameWork,
   raidCameraHudBottom,
-  raidControlBoxes,
   raidControlSides,
   setBattleDensity,
   setBattleStill,
@@ -140,7 +140,14 @@ import { updateNameplate, updateNameplateHealth } from "../player-nameplate";
 import { newestStep } from "../predict-fighter";
 import { prismatailAim } from "../prismatail-controls";
 import type { IllustratedRaidFloor } from "../raid-arena-art";
-import { RaidCamera, raidFrame, underControls } from "../raid-camera";
+import { RaidCamera, raidDreaming, underControls } from "../raid-camera";
+import { breakWords, plateFitsBreak, type WordsBox } from "./break-banner";
+import {
+  BODY_ABOVE,
+  breakSpots,
+  CameraSubject,
+  FEET_BELOW,
+} from "./camera-subject";
 import type { PillarRig } from "../raid-grumble-pillars-rig";
 import type { LayerAt } from "../raid-layers";
 import { raidTargets } from "../raid-targets";
@@ -313,6 +320,8 @@ interface PlateBox {
   bottom: number;
   w: number;
   h: number;
+  /** How far above the fighter's feet the plate's bottom sits (CSS px), before any floor pushes it down. */
+  above: number;
 }
 
 /**
@@ -1299,6 +1308,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** Your own fighter drawn between its prediction steps (battle/predicted-draw.ts). */
   private selfDraw = new PredictedDraw(1000 / RULES.tick);
   private raidCamera = new RaidCamera();
+  private cameraSubject = new CameraSubject();
+  /** The break's words while a break shows (break-banner.ts). */
+  private breakWords: WordsBox | undefined;
   private allyBearings = new AllyBearings(
     () => document.getElementById("game")?.parentElement ?? null,
   );
@@ -2540,6 +2552,25 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       });
     }
   }
+  /**
+   * Once play stops: where the framed fighter's feet may stand, clear of
+   * the break's words (camera-subject.ts, breakSpots). The plate is where
+   * the last frame drew it (this.plates), never measured here.
+   */
+  private breakSpotsFor(id: string) {
+    if (!this.breakWords) return undefined;
+    const css = this.scale.zoom,
+      zoom = (this.aimView?.zoomY ?? 1) * css,
+      plate = this.plates.get(id);
+    return breakSpots({
+      words: this.breakWords,
+      hudBottom: badgeClear?.bottom ?? 0,
+      plateAbove: plate?.h ? plate.above + plate.h : undefined,
+      bodyAbove: BODY_ABOVE * zoom,
+      feetBelow: FEET_BELOW * zoom,
+      height: this.scale.height * css,
+    });
+  }
   update(_time: number, smoothed: number) {
     // Art found blank goes first, so its fighter is asked for again below.
     this.runArtChecks(performance.now());
@@ -2628,6 +2659,41 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
                 Math.hypot(b.x - raidFocus.x, b.y - raidFocus.y),
             )[0]
         : undefined;
+    this.breakWords = breakWords(feelNow, state?.phase === "intermission");
+    // PvP: who the camera frames, in play and once play stops (the round's
+    // end, the match's end), one rule for every mode (camera-subject.ts).
+    const pvpKey = `${state?.code ?? "menu"}:${state?.round ?? 0}:${myId ?? ""}`;
+    const framedId = this.cameraSubject.pick(
+      pvpKey,
+      state?.phase,
+      ((touch.enabled && landscape) || fill || !!spectated) &&
+        follow &&
+        presented &&
+        !state?.raid
+        ? follow.id
+        : undefined,
+    );
+    const framed = framedId
+      ? state?.players.find((p) => p.id === framedId)
+      : undefined;
+    const framedAt = framed && (this.positions.get(framed.id) ?? framed);
+    const pvpFocus =
+      framed && follow && framed.id === follow.id
+        ? { ...follow, x: presented!.x, y: presented!.y }
+        : framed && framedAt
+          ? // Once play stops, no look-ahead, and the fighter clear of
+            // the break's words.
+            {
+              x: framedAt.x,
+              y: framedAt.y,
+              vx: 0,
+              vy: 0,
+              spots:
+                state?.phase === "playing"
+                  ? undefined
+                  : this.breakSpotsFor(framed.id),
+            }
+          : undefined;
     let view = state?.raid
       ? this.raidCamera.update(
           this.scale.width,
@@ -2643,23 +2709,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
               }
             : undefined,
           raidBoss ? (this.positions.get(raidBoss.id) ?? raidBoss) : undefined,
-          raidFrame(
-            state.raid,
-            state.time,
-            state.players
-              .filter(
-                (p) => !p.out && (p.hp > 0 || !!state!.raid!.downed[p.id]),
-              )
-              .map((p) => this.positions.get(p.id) ?? p),
-          ),
           `${state.code}:${state.round ?? 0}:${myId ?? ""}`,
           delta,
-          feelNow / 1000,
           reducedMotion,
           raidFollow
             ? (raidControlSides ?? setRaidControlSides(measureRaidControls()))
             : undefined,
-          raidFollow ? raidControlBoxes : undefined,
+          raidDreaming(state.raid, state.time),
         )
       : this.followCamera.update(
           this.scale.width,
@@ -2672,24 +2728,14 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             document.body.classList.contains("battle-active") &&
             landscape) ||
             fill,
-          ((touch.enabled && landscape) || fill || !!spectated) &&
-            follow &&
-            presented &&
-            !state?.arcade &&
-            !state?.raid
-            ? {
-                ...follow,
-                x: presented.x,
-                y: presented.y,
-              }
-            : undefined,
-          `${state?.code ?? "menu"}:${state?.round ?? 0}:${myId ?? ""}`,
+          pvpFocus,
+          pvpKey,
           delta,
           reducedMotion,
           this.activeCourt && !this.courtRaid ? kit.STANDS : 0,
           // A computer's window shows a match's field of view in practice
           // too: 1.65 there put the fighter a quarter of the screen tall.
-          state?.practice && !fill ? 1.65 : 1.2,
+          state?.practice && !fill ? 1.65 : PHONE_PVP_ZOOM,
           (!ringside &&
             touch.enabled &&
             landscape &&
@@ -3334,7 +3380,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       ) {
         const plate = this.labels.get(p.id);
         if (plate) setHudHidden(plate, true);
-        this.plates.set(p.id, { x: 0, bottom: 0, w: 0, h: 0 });
+        this.plates.set(p.id, { x: 0, bottom: 0, w: 0, h: 0, above: 0 });
         continue;
       }
       const serverTime = state.time;
@@ -4183,8 +4229,21 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           (s) => s.kind === "stealth" && p.id !== myId,
         ) ||
         shown <= 0;
-      setHudHidden(label, hidden);
-      setHudStyle(label, "opacity", p.hp > 0 ? "1" : "0.4");
+      // In a round's break a plate shows whole where it stands, clear of
+      // the break's words and the score, or not at all (break-banner.ts).
+      const breakSize =
+        !hidden && this.breakWords
+          ? nameplateSize(label, p.title ?? "")
+          : undefined;
+      const hiddenForBreak =
+        !!breakSize &&
+        !plateFitsBreak(this.breakWords, badgeClear?.bottom ?? 0, {
+          left: labelX - breakSize.w / 2,
+          top: labelY - breakSize.h,
+          right: labelX + breakSize.w / 2,
+          bottom: labelY,
+        });
+      setHudHidden(label, hidden || hiddenForBreak);
       // A team match: each plate glows in its fighter's team colour;
       // a Spire Echo in the rivals' red.
       label.classList.toggle(
@@ -4196,9 +4255,20 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         isTeams() && p.id !== myId && teamOf(p) === 1,
       );
       label.classList.toggle("team-enemy", !!serverPlayer.echo);
-      if (hidden) {
+      // Where the plate's bottom sits above the fighter's position.
+      const above =
+        ((y - view.y) * view.zoomY + this.scale.height / 2) * css - labelY;
+      if (hidden || hiddenForBreak) {
         // Takes no room: the off-screen arrow ignores a plate with no width.
-        this.plates.set(p.id, { x: labelX, bottom: labelY, w: 0, h: 0 });
+        // Hidden for a break it keeps its height for the camera's spots
+        // (breakSpots), which would otherwise change as it shows and hides.
+        this.plates.set(p.id, {
+          x: labelX,
+          bottom: labelY,
+          w: 0,
+          h: breakSize?.h ?? 0,
+          above,
+        });
         continue;
       }
       const plateBottom = Math.max(
@@ -4207,11 +4277,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       );
       label.style.transform = `translate3d(${labelX}px, ${plateBottom}px, 0) translate(-50%, -100%)`;
       const plateSize = nameplateSize(label, p.title ?? "");
+      setHudStyle(label, "opacity", p.hp > 0 ? "1" : "0.4");
       this.plates.set(p.id, {
         x: labelX,
         bottom: plateBottom,
         w: plateSize.w,
         h: plateSize.h,
+        above,
       });
     }
     if (touch.enabled) return;
