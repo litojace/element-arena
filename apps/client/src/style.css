@@ -3126,9 +3126,6 @@ dialog.has-dialog-tabs {
     grid-row: auto;
   }
 }
-.player-nameplate.team-ally {
-  filter: drop-shadow(0 0 3px #5ab0ff) drop-shadow(0 2px 2px #080f24);
-}
 .player-nameplate.team-enemy {
   filter: drop-shadow(0 0 3px #ff5d6c) drop-shadow(0 2px 2px #080f24);
 }
