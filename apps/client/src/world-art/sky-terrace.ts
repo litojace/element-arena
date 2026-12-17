@@ -42,6 +42,7 @@ import {
   glow,
   blob,
   texture,
+  textureStages,
   speckle,
   drum,
   layer,
@@ -388,8 +389,9 @@ function heatAt(x: number, y: number) {
   return clamp01((n - 0.42) * 2.6) * (0.45 + 0.55 * f) * mid;
 }
 
-function courtBase(c: Ctx) {
-  texture(c, 0, 0, W, H, 2.5, (x, y) => {
+/** The slabs, in three stages (StagedPaint): a third of their texels each. */
+function* courtBase(c: Ctx) {
+  yield* textureStages(c, 0, 0, W, H, 2.5, 3, (x, y) => {
     const [id, jd, lit] = slabAt(x, y);
     const tone = h2(id, 3, 91);
     const r = Math.hypot(x - CX, y - CY);
@@ -870,13 +872,14 @@ function courtLight(c: Ctx) {
   c.fillRect(0, 0, W, H);
 }
 
-function court(c: Ctx) {
+function* court(c: Ctx) {
   c.save();
   c.beginPath();
   c.rect(0, 0, W, H);
   c.clip();
-  courtBase(c);
+  yield* courtBase(c);
   courtJoints(c);
+  yield;
   courtMarks(c);
   courtLight(c);
   c.restore();
@@ -930,14 +933,15 @@ const smooth = (a: number, b: number, v: number) => {
   return t * t * (3 - 2 * t);
 };
 
-function field(c: Ctx) {
+/** The lava field: its texels in three stages, then its rivers (StagedPaint). */
+function* field(c: Ctx) {
   const { x, y, width, height } = WORLD;
   const tw = Math.ceil(width / FCELL),
     th = Math.ceil(height / FCELL);
   // The river level at each texel (1 at a river's edge, below 1 inside),
   // kept for the vector pass that draws the edges and the crust.
   const vn = new Float32Array(tw * th).fill(9);
-  texture(c, x, y, width, height, FCELL, (wx, wy) => {
+  yield* textureStages(c, x, y, width, height, FCELL, 3, (wx, wy) => {
     if (underTerrace(wx, wy, -12)) return [24, 18, 16];
     const n = fbm(wx / 260, wy / 260, 611, 3);
     const fine = valueNoise(wx / 14, wy / 14, 612);
@@ -999,6 +1003,7 @@ function field(c: Ctx) {
     col = mix(col, hex("#2a1b16"), far * 0.4);
     return col;
   });
+  yield;
   rivers(c, vn, tw, th);
 }
 
@@ -2623,11 +2628,13 @@ function air(c: Ctx) {
   c.restore();
 }
 
-function world(c: Ctx) {
+function* world(c: Ctx) {
   c.fillStyle = "#241c1a";
   c.fillRect(0, 0, W, H);
-  field(c);
+  yield* field(c);
+  yield;
   fieldProps(c, false);
+  yield;
   terrace(c);
   fieldProps(c, true);
   air(c);
@@ -2643,9 +2650,9 @@ function world(c: Ctx) {
   vignette(c, EDGE, 1000, 2100, 0.6);
 }
 
-function paint(c: Ctx, part: Part) {
-  if (part === "court") court(c);
-  else world(c);
+function* paint(c: Ctx, part: Part) {
+  if (part === "court") yield* court(c);
+  else yield* world(c);
 }
 
 export const skyTerrace: WorldPainter = { paint, edge: css(EDGE) };

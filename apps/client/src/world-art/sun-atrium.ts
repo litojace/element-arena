@@ -32,8 +32,8 @@ import {
   valueNoise,
   courtEdgeShadow,
   vignette,
-  withCourtClip,
   inGrown,
+  withCourtClipStages,
 } from "./kit";
 import {
   SUN,
@@ -43,6 +43,7 @@ import {
   glow,
   blob,
   texture,
+  textureStages,
   leaf,
   grade,
 } from "./brush";
@@ -405,9 +406,10 @@ function courtScatter(c: Ctx) {
   }
 }
 
-function court(c: Ctx) {
-  withCourtClip(c, () => {
-    texture(c, 0, 0, W, H, 3, courtMarble);
+function* court(c: Ctx) {
+  yield* withCourtClipStages(c, function* () {
+    yield* textureStages(c, 0, 0, W, H, 3, 2, courtMarble);
+    yield;
     refractions(c);
     seams(c);
     innerBand(c);
@@ -1533,9 +1535,9 @@ function light(c: Ctx) {
   }
 }
 
-function paint(c: Ctx, part: Part) {
+function* paint(c: Ctx, part: Part) {
   if (part === "court") {
-    court(c);
+    yield* court(c);
     return;
   }
   // The court's interior is never seen in the world painting: a flat fill.

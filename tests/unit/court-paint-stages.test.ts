@@ -57,6 +57,10 @@ const fakeCanvas = () => {
       }),
       putImageData: (img: { data: Uint8ClampedArray }) =>
         log.push(`put ${Array.from(img.data).join(",")}`),
+      // The runner's flush between stages: one pixel of the picture copied.
+      drawImage: (from: unknown) =>
+        log.push(`flush ${canvases.indexOf(from as never)}`),
+      getImageData: () => ({ data: new Uint8ClampedArray(4) }),
     }),
   });
   canvases.push(canvas);
@@ -112,16 +116,23 @@ describe("a staged ground picture", () => {
     const { ground, pending, added, frame } = setUp();
     expect(ground.ready([floor, block])).toBe(false);
     frame();
-    expect(log).toEqual(["floor stage 1"]);
+    // Each stage draws in its own frame (flushed), the last at its add.
+    expect(log).toEqual(["floor stage 1", "flush 0"]);
     frame();
     frame();
-    expect(log).toEqual(["floor stage 1", "floor stage 2", "floor stage 3"]);
+    expect(log).toEqual([
+      "floor stage 1",
+      "flush 0",
+      "floor stage 2",
+      "flush 0",
+      "floor stage 3",
+    ]);
     // Not added in the frame its last stage spent: its upload gets a frame.
     expect(added).toEqual([]);
     expect(pending.has("arena-floor-court-sandstorm-canyon")).toBe(true);
     frame();
     // Added, then the block (one stage, cheap) painted and added in the same frame.
-    expect(log.slice(3)).toEqual([
+    expect(log.slice(5)).toEqual([
       "add arena-floor-court-sandstorm-canyon",
       "paint block",
       "add court-block-classic-0",
@@ -152,7 +163,7 @@ describe("a staged ground picture", () => {
     expect(canvases[0].width).toBe(0);
     frame();
     // Nothing more is painted or added after the scene went.
-    expect(log).toEqual(["floor stage 1"]);
+    expect(log).toEqual(["floor stage 1", "flush 0"]);
   });
 });
 
@@ -167,19 +178,10 @@ describe("a texture worked out over stages", () => {
         drawImage: (_: unknown, ...at: number[]) =>
           calls.push(`draw ${at.join(",")}`),
       } as unknown as CanvasRenderingContext2D;
-      const stages = textureStages(
-        ctx,
-        10,
-        20,
-        14,
-        9,
-        2,
-        (x, y) => {
-          calls.push(`${x},${y}`);
-          return [x, y, (x * y) % 256];
-        },
-        parts,
-      );
+      const stages = textureStages(ctx, 10, 20, 14, 9, 2, parts, (x, y) => {
+        calls.push(`${x},${y}`);
+        return [x, y, (x * y) % 256];
+      });
       let steps = 0;
       while (!stages.next().done) steps++;
       return { steps, calls, put: log.slice() };

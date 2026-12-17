@@ -220,23 +220,59 @@ test("with the smallest budget on a slow CPU, each picture is still whole", asyn
   expect(all).toEqual(allZero(all));
 });
 
-test("a raid's floor and world are the same to the bit as painted in one frame", async ({
-  page,
-}) => {
-  test.setTimeout(180_000);
-  await page.setViewportSize({ width: 844, height: 390 });
-  await exposeBattleGame(page, "__pixelGame");
-  await openHub(page);
-  await page.evaluate(() =>
-    (window as any).__room("raid", { boss: "tidewyrm" }),
-  );
-  await openPlayPanel(page);
-  await createRoom(page);
-  await pushUntilBattle(page);
-  await groundShows(page, "lagoon");
-  const all = await compare(page);
-  expect(Object.keys(all)).toEqual(
-    expect.arrayContaining(["arena-floor-lagoon", "raid-world-lagoon"]),
-  );
-  expect(all).toEqual(allZero(all));
-});
+/** Count the stages each picture's last painting took (window.__stages). */
+async function countStages(page: Page) {
+  await page.route("**/court-paint/ground-textures.ts*", async (route) => {
+    const response = await route.fetch(),
+      body = await response.text();
+    expect(body, "GroundTextures.paintStage").toContain("paintStage(painting)");
+    await route.fulfill({
+      response,
+      body:
+        body +
+        "\n{ const stage = GroundTextures.prototype.paintStage, last = {}; window.__stages = {};" +
+        " GroundTextures.prototype.paintStage = function (p) { const key = paintJobKey(p.job);" +
+        " window.__stages[key] = last[key] === p ? window.__stages[key] + 1 : 1; last[key] = p;" +
+        " return stage.call(this, p); }; }",
+    });
+  });
+}
+
+// Raids paint their floor, and most their world, in stages (StagedPaint):
+// the Lagoon (textures and its reef in parts), the Sun Atrium (a clipped
+// court in stages), the Lantern Yard (its own stone loop in parts) and the
+// Cloud Deck (its cloud banks in parts). The Sun Atrium's and the Lantern
+// Yard's worlds stay one stage: drawn in parts, a few of their pixels came
+// out different (docs/match-preload.md, "A big picture in stages").
+for (const [boss, ground, floorStages, worldStages] of [
+  ["tidewyrm", "lagoon", 7, 5],
+  ["prismatail", "sun-atrium", 5, 1],
+  ["gloomshade", "lantern-yard", 5, 1],
+  ["somnara", "cloud-deck", 5, 6],
+] as const)
+  test(`a raid's floor and world are the same to the bit as painted in one frame (${ground})`, async ({
+    page,
+  }) => {
+    test.setTimeout(180_000);
+    await countStages(page);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await exposeBattleGame(page, "__pixelGame");
+    await openHub(page);
+    await page.evaluate(
+      (boss) => (window as any).__room("raid", { boss }),
+      boss,
+    );
+    await openPlayPanel(page);
+    await createRoom(page);
+    await pushUntilBattle(page);
+    await groundShows(page, ground);
+    const all = await compare(page);
+    expect(Object.keys(all)).toEqual(
+      expect.arrayContaining([`arena-floor-${ground}`, `raid-world-${ground}`]),
+    );
+    expect(await page.evaluate(() => (window as any).__stages)).toMatchObject({
+      [`arena-floor-${ground}`]: floorStages,
+      [`raid-world-${ground}`]: worldStages,
+    });
+    expect(all).toEqual(allZero(all));
+  });

@@ -204,7 +204,7 @@ function makeStones(): Stone[] {
  * the stones' texture laid everywhere, then the joints' texture through a
  * clip of everything that isn't stone.
  */
-function materials(c: Ctx, stones: Stone[], cell: number) {
+function* materials(c: Ctx, stones: Stone[], cell: number) {
   const tw = Math.ceil(W / cell),
     th = Math.ceil(H / cell);
   const a = document.createElement("canvas"),
@@ -215,7 +215,9 @@ function materials(c: Ctx, stones: Stone[], cell: number) {
     gb = b.getContext("2d")!;
   const ia = ga.createImageData(tw, th),
     ib = gb.createImageData(tw, th);
-  for (let jy = 0; jy < th; jy++)
+  for (let jy = 0; jy < th; jy++) {
+    // Half the rows in each of two stages (StagedPaint).
+    if (jy === th >> 1) yield;
     for (let ix = 0; ix < tw; ix++) {
       const x = (ix + 0.5) * cell,
         y = (jy + 0.5) * cell;
@@ -269,6 +271,7 @@ function materials(c: Ctx, stones: Stone[], cell: number) {
       ib.data[k + 2] = bed[2];
       ib.data[k + 3] = 255;
     }
+  }
   ga.putImageData(ia, 0, 0);
   gb.putImageData(ib, 0, 0);
   c.save();
@@ -701,13 +704,14 @@ function petals(c: Ctx) {
   }
 }
 
-function court(c: Ctx) {
+function* court(c: Ctx) {
   c.save();
   c.beginPath();
   c.rect(0, 0, W, H);
   c.clip();
   const stones = makeStones();
-  materials(c, stones, 4);
+  yield* materials(c, stones, 4);
+  yield;
   stoneDetail(c, stones);
   jointMoss(c);
   // Ink: Inkpurr has been walking about.
@@ -1199,9 +1203,9 @@ function garden(c: Ctx) {
   }
 }
 
-function paint(c: Ctx, part: Part) {
+function* paint(c: Ctx, part: Part) {
   if (part === "court") {
-    court(c);
+    yield* court(c);
     return;
   }
   garden(c);

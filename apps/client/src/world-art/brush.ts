@@ -192,42 +192,10 @@ export function glow(
 }
 
 /**
- * A texture painted texel by texel over a world rect, at `cell` world px per
- * texel, smoothed up (big areas stay cheap to bake).
+ * A texture painted texel by texel over a world rect (the court kit's: the
+ * same function, so its stages too, textureStages).
  */
-export function texture(
-  c: Ctx,
-  x0: number,
-  y0: number,
-  w: number,
-  h: number,
-  cell: number,
-  color: (wx: number, wy: number) => RGB | [number, number, number, number],
-) {
-  const tw = Math.max(1, Math.ceil(w / cell)),
-    th = Math.max(1, Math.ceil(h / cell));
-  const cv = document.createElement("canvas");
-  cv.width = tw;
-  cv.height = th;
-  const g = cv.getContext("2d")!;
-  const img = g.createImageData(tw, th);
-  for (let j = 0; j < th; j++)
-    for (let i = 0; i < tw; i++) {
-      const col = color(x0 + (i + 0.5) * cell, y0 + (j + 0.5) * cell);
-      const k = (j * tw + i) * 4;
-      img.data[k] = col[0];
-      img.data[k + 1] = col[1];
-      img.data[k + 2] = col[2];
-      img.data[k + 3] = col.length > 3 ? (col as number[])[3] : 255;
-    }
-  g.putImageData(img, 0, 0);
-  c.save();
-  c.imageSmoothingEnabled = true;
-  c.imageSmoothingQuality = "high";
-  c.drawImage(cv, x0, y0, tw * cell, th * cell);
-  c.restore();
-  cv.width = cv.height = 0;
-}
+export { texture, textureStages } from "../courts/kit";
 
 /** Fine speckle over a rect: n dots of the two colours (dust, grit, pores). */
 export function speckle(

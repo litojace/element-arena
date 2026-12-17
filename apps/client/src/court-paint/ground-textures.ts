@@ -201,6 +201,7 @@ export class GroundTextures {
     const { job, canvas } = painting;
     try {
       const done = !!painting.stages.next().done;
+      if (!done) settle(canvas);
       this.movedAt = this.clock();
       return done;
     } catch (error) {
@@ -232,6 +233,23 @@ export class GroundTextures {
     this.painted = [];
     this.queue = [];
   }
+}
+
+/**
+ * Have the canvas draw what its stage asked for now, in the stage's frame.
+ * Chromium queues a canvas's drawing and does it when the canvas is next
+ * read: a raid floor's whole drawing used to land in its last stage, at
+ * finishPainting's read (60–70% of its time at a 6x CPU throttle). Copying
+ * one pixel of it onto a scratch canvas makes it draw, without reading the
+ * picture itself back.
+ */
+function settle(canvas: HTMLCanvasElement) {
+  const scratch = document.createElement("canvas");
+  scratch.width = scratch.height = 1;
+  const g = scratch.getContext("2d");
+  g?.drawImage(canvas, 0, 0, 1, 1, 0, 0, 1, 1);
+  g?.getImageData(0, 0, 1, 1);
+  scratch.width = scratch.height = 0;
 }
 
 /**

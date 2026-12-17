@@ -6,6 +6,8 @@
  * whatever density the screen needs.
  */
 
+import type { StagedPaint } from "../courts/types";
+
 export type Ctx = CanvasRenderingContext2D;
 export const W = 1600,
   H = 900;
@@ -25,7 +27,8 @@ export const WORLD = { x: -1000, y: -450, width: 3600, height: 1800 } as const;
 /** What a painter draws: the whole world, or only the court rectangle. */
 export type Part = "all" | "court";
 export interface WorldPainter {
-  paint(c: Ctx, part: Part): void;
+  /** Painted in one go, or in stages (StagedPaint, courts/types.ts). */
+  paint(c: Ctx, part: Part): StagedPaint;
   /** The colour the painting fades to at its edges (the camera's background). */
   edge: string;
 }
@@ -644,5 +647,14 @@ export function withCourtClip(c: Ctx, draw: () => void) {
   c.rect(0, 0, W, H);
   c.clip();
   draw();
+  c.restore();
+}
+/** withCourtClip for a painter in stages (StagedPaint): its stages, clipped. */
+export function* withCourtClipStages(c: Ctx, draw: () => Iterable<void>) {
+  c.save();
+  c.beginPath();
+  c.rect(0, 0, W, H);
+  c.clip();
+  yield* draw();
   c.restore();
 }

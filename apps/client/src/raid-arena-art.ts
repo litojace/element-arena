@@ -7,7 +7,8 @@ import { paintRingInlay } from "./raid-ring-pieces";
 import { engravedRing } from "./raid-emberwing-terrace";
 import { paintConstellationInlay } from "./raid-cloud-deck-pieces";
 import { paintAtriumInlay } from "./raid-prismatail-atrium";
-import { RAID_WORLDS, finishPainting, paintRaidWorld } from "./world-art";
+import { paintEveryStage } from "./courts/kit";
+import { RAID_WORLDS, finishPainting, raidWorldStages } from "./world-art";
 
 /**
  * The raid courts with their own world (world-art/): painted in code when a
@@ -34,11 +35,22 @@ export function paintIllustratedRaidFloor(
   c: CanvasRenderingContext2D,
   id: IllustratedRaidFloor,
 ) {
+  paintEveryStage(illustratedRaidFloorStages(c, id));
+}
+/**
+ * The same floor, one stage per step (StagedPaint, courts/types.ts): the
+ * court's own stages, then the landmarks.
+ */
+export function* illustratedRaidFloorStages(
+  c: CanvasRenderingContext2D,
+  id: IllustratedRaidFloor,
+) {
   const { width: W, height: H } = RULES;
   c.save();
   c.globalAlpha = 1;
   c.globalCompositeOperation = "source-over";
-  paintRaidWorld(c, id, "court");
+  yield* raidWorldStages(c, id, "court");
+  yield;
   // Keep white/cyan warnings readable over bright marble and water caustics.
   c.fillStyle = id === "lagoon" ? "#062c3a28" : "#0c112317";
   c.fillRect(0, 0, W, H);
@@ -47,6 +59,7 @@ export function paintIllustratedRaidFloor(
     [70, 0.3],
     [4, 0.2],
   ]);
+  yield;
   const ring = (x: number, y: number, r: number, color: string, width = 2) => {
     c.strokeStyle = color;
     c.lineWidth = width;

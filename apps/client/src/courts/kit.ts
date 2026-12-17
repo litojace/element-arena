@@ -208,7 +208,7 @@ export function texture(
   cell: number,
   color: (wx: number, wy: number) => RGB | [number, number, number, number],
 ) {
-  paintEveryStage(textureStages(c, x0, y0, w, h, cell, color));
+  paintEveryStage(textureStages(c, x0, y0, w, h, cell, 1, color));
 }
 /**
  * texture() in `parts` stages (StagedPaint): its texels worked out a band
@@ -222,8 +222,8 @@ export function* textureStages(
   w: number,
   h: number,
   cell: number,
+  parts: number,
   color: (wx: number, wy: number) => RGB | [number, number, number, number],
-  parts = 1,
 ): Generator<void, void, undefined> {
   const tw = Math.max(1, Math.ceil(w / cell)),
     th = Math.max(1, Math.ceil(h / cell));

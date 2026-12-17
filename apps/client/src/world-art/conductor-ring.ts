@@ -22,7 +22,7 @@ import {
   noiseLayer,
   grade,
   vignette,
-  withCourtClip,
+  withCourtClipStages,
 } from "./kit";
 import {
   type RGB,
@@ -38,7 +38,7 @@ import {
   poly,
   blob,
   glow,
-  texture,
+  textureStages,
   shadowLayer,
 } from "./brush";
 import {
@@ -328,8 +328,8 @@ function pictogram(
   c.restore();
 }
 
-function court(c: Ctx) {
-  withCourtClip(c, () => {
+function* court(c: Ctx) {
+  yield* withCourtClipStages(c, function* () {
     const r = rng(131);
     // Plate joints.
     c.fillStyle = "#151c28";
@@ -351,7 +351,7 @@ function court(c: Ctx) {
         c.fillRect(x + 1.6, y + 1.6, PW - 3.2, PH - 3.2);
       }
     // Brushed grain, each plate brushed along or across.
-    texture(c, 0, 0, W, H, 1.5, (wx, wy) => {
+    yield* textureStages(c, 0, 0, W, H, 1.5, 3, (wx, wy) => {
       const i = Math.min(COLS - 1, (wx / PW) | 0),
         j = Math.min(ROWS - 1, (wy / PH) | 0);
       const hz = hash(i, j, 2) < 0.6;
@@ -363,6 +363,7 @@ function court(c: Ctx) {
       const v = s * 0.55 + f * 0.3 + sheen * 0.45;
       return v > 0 ? [205, 218, 236, v * 70] : [8, 12, 20, -v * 85];
     });
+    yield;
     // Tarnish and wear at a larger scale.
     noiseLayer(c, 0, 0, W, H, 6, 230, 132, (n, wx, wy) => {
       const m = valueNoise(wx / 70, wy / 70, 133);
@@ -371,6 +372,7 @@ function court(c: Ctx) {
       if (n < 0.4) return [16, 24, 38, Math.min(70, (0.4 - n) * 240)];
       return [0, 0, 0, 0];
     });
+    yield;
     // Bevels: lit top-left edges, shaded bottom-right.
     c.lineWidth = 1.4;
     c.strokeStyle = "rgba(200,214,234,0.24)";
@@ -1532,9 +1534,9 @@ function world(c: Ctx) {
   void STEEL;
 }
 
-function paint(c: Ctx, part: Part) {
+function* paint(c: Ctx, part: Part) {
   if (part === "court") {
-    court(c);
+    yield* court(c);
     return;
   }
   world(c);

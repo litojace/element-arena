@@ -36,7 +36,7 @@ import {
   glows,
   grade,
   vignette,
-  withCourtClip,
+  withCourtClipStages,
 } from "./kit";
 import {
   K,
@@ -48,6 +48,7 @@ import {
   contact,
   glow,
   texture,
+  textureStages,
 } from "./brush";
 import {
   P,
@@ -199,8 +200,9 @@ function stoneAt(x: number, y: number) {
   return { row, j, k };
 }
 
-function stones(c: Ctx) {
-  texture(c, 0, 0, W, H, 2, (x, y) => {
+/** The court's stones, in three stages (StagedPaint): a third of their texels each. */
+function* stones(c: Ctx) {
+  yield* textureStages(c, 0, 0, W, H, 2, 3, (x, y) => {
     // Gentle wander of the joints, and a rough chipped edge on top of it.
     const X =
         x +
@@ -586,12 +588,14 @@ function sills(c: Ctx) {
   c.fillRect(MAIN_X0, H - 8, MAIN_X1 - MAIN_X0, 2);
 }
 
-function court(c: Ctx) {
-  withCourtClip(c, () => {
-    stones(c);
+function* court(c: Ctx) {
+  yield* withCourtClipStages(c, function* () {
+    yield* stones(c);
+    yield;
     sand(c);
     sills(c);
     courtDetail(c);
+    yield;
     // Sunlight: warm from the upper left, a touch cooler toward the lower right.
     c.save();
     c.globalCompositeOperation = "soft-light";
@@ -2200,12 +2204,14 @@ function scrub(c: Ctx) {
 
 // ───────────────────────────── world ─────────────────────────────
 
-function world(c: Ctx) {
+function* world(c: Ctx) {
   ground(c);
+  yield;
   scrub(c);
   const drawProps = surroundProps(c);
   // Outer wall, its shadow and buttresses, the stands, the inner wall.
   buttresses(c);
+  yield;
   outerWall(c);
   standsBase(c);
   aisles(c);
@@ -2229,6 +2235,7 @@ function world(c: Ctx) {
     "40,24,10",
   );
   imperialBox(c);
+  yield;
   drawCrowd();
   corners(c);
   awnings(c);
@@ -2301,12 +2308,12 @@ function world(c: Ctx) {
   vignette(c, EDGE);
 }
 
-function paint(c: Ctx, part: Part) {
+function* paint(c: Ctx, part: Part) {
   if (part === "court") {
-    court(c);
+    yield* court(c);
     return;
   }
-  world(c);
+  yield* world(c);
 }
 
 export const coliseum: WorldPainter = { paint, edge: css(EDGE) };

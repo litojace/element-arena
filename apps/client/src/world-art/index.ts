@@ -3,6 +3,7 @@
  * floor's court and everything round it, out to WORLD's edges. The Spire's
  * boss floors paint the same courts, under their summit grade.
  */
+import { paintEveryStage, stagesOf } from "../courts/kit";
 import type { Ctx, Part, WorldPainter } from "./kit";
 import { coliseum } from "./coliseum";
 import { lagoon } from "./lagoon";
@@ -34,7 +35,11 @@ export type RaidWorldId = keyof typeof RAID_WORLDS;
 export const WORLD_DENSITY = 0.45;
 
 export function paintRaidWorld(c: Ctx, id: RaidWorldId, part: Part) {
-  RAID_WORLDS[id].paint(c, part);
+  paintEveryStage(raidWorldStages(c, id, part));
+}
+/** The same painting, one stage per step (StagedPaint, courts/types.ts). */
+export function* raidWorldStages(c: Ctx, id: RaidWorldId, part: Part) {
+  yield* stagesOf(RAID_WORLDS[id].paint(c, part));
   if (part === "all") finishPainting(c);
 }
 

@@ -17,8 +17,8 @@ import {
 } from "../arena-courts";
 import { paintEveryStage } from "../courts/kit";
 import {
+  illustratedRaidFloorStages,
   isIllustratedRaidFloor,
-  paintIllustratedRaidFloor,
 } from "../raid-arena-art";
 import {
   isSpireFloorId,
@@ -26,7 +26,7 @@ import {
   paintSpireFloorId,
   spireSummitArt,
 } from "../spire-court-rig";
-import { WORLD, WORLD_DENSITY, paintRaidWorld } from "../world-art";
+import { WORLD, WORLD_DENSITY, raidWorldStages } from "../world-art";
 import type { RaidWorldId } from "../world-art";
 
 /**
@@ -157,8 +157,8 @@ export function paintJob(ctx: CanvasRenderingContext2D, job: PaintJob) {
 
 /**
  * The same picture, one stage per step (StagedPaint, courts/types.ts): a
- * staged court floor or surround pauses between its stages; every other
- * picture is one step. The steps paint the one context in order, so the picture is the
+ * staged court floor or surround, raid floor or raid world pauses between
+ * its stages; every other picture is one step. The steps paint the one context in order, so the picture is the
  * same however many frames they are spread over.
  */
 export function* paintJobStages(
@@ -168,8 +168,7 @@ export function* paintJobStages(
   const d = paintJobDensity(job);
   if (job.kind === "raid-world") {
     ctx.setTransform(d, 0, 0, d, -WORLD.x * d, -WORLD.y * d);
-    paintRaidWorld(ctx, job.world, "all");
-    return;
+    return yield* raidWorldStages(ctx, job.world, "all");
   }
   ctx.scale(d, d);
   switch (job.kind) {
@@ -200,10 +199,11 @@ function* floorStages(
   // The Spire's boss floor: its raid's court with the summit grade.
   const summit = isSpireSummitFloorId(id) ? spireSummitArt(id) : null;
   if (summit) {
-    paintIllustratedRaidFloor(ctx, summit.picture);
+    yield* illustratedRaidFloorStages(ctx, summit.picture);
     summit.grade(ctx);
     return;
   }
-  if (isIllustratedRaidFloor(id)) return paintIllustratedRaidFloor(ctx, id);
+  if (isIllustratedRaidFloor(id))
+    return yield* illustratedRaidFloorStages(ctx, id);
   throw new Error(`court-paint: no painter for floor "${id}"`);
 }

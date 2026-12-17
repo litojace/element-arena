@@ -537,16 +537,18 @@ function edgeShade(c: Ctx) {
   }
 }
 
-function court(c: Ctx) {
+function* court(c: Ctx) {
   c.save();
   c.beginPath();
   c.rect(0, 0, W, H);
   c.clip();
   marbleBase(c);
+  yield;
   medallion(c);
   slabs(c);
   frieze(c);
   fineVeins(c);
+  yield;
   stardust(c);
   lightPools(c);
   edgeShade(c);
@@ -584,7 +586,8 @@ function sky(c: Ctx) {
 }
 
 /** Banks of cumulus: positions on a jittered grid, kept where slow noise is high. */
-function cloudLayer(
+/** A bank of clouds, in two stages (StagedPaint): half its clouds each. */
+function* cloudLayer(
   c: Ctx,
   seed: number,
   step: number,
@@ -610,7 +613,10 @@ function cloudLayer(
       list.push([px, py, w, h]);
     }
   list.sort((a, b) => a[1] - b[1]);
-  for (const [px, py, w, h] of list) cumulus(c, r, px, py, w, h, toneOf(py));
+  for (const [i, [px, py, w, h]] of list.entries()) {
+    if (i === list.length >> 1) yield;
+    cumulus(c, r, px, py, w, h, toneOf(py));
+  }
 }
 
 // ───────────────────────────── the deck ─────────────────────────────
@@ -1523,16 +1529,17 @@ const ISLETS: [number, number, number, number, IsletKind][] = [
   [1110, 1960, 1240, 140, "bare"],
 ];
 
-function world(c: Ctx) {
+function* world(c: Ctx) {
   sky(c);
   moon(c, MOON.x, MOON.y, MOON.r);
+  yield;
   const deckZone = (x: number, y: number, w: number) =>
     x + w / 2 < DECK.x - 40 ||
     x - w / 2 > DECK.x + DECK.w + 40 ||
     y < DECK.y - 20 ||
     y > DECK.y + DECK.h + FACE + 120;
   // Far banks: dim, many.
-  cloudLayer(
+  yield* cloudLayer(
     c,
     1201,
     170,
@@ -1544,8 +1551,9 @@ function world(c: Ctx) {
   // Far islets.
   for (const [seed, x, y, s, k] of ISLETS.slice(0, 3))
     islet(c, seed, x, y, s, k);
+  yield;
   // Mid banks.
-  cloudLayer(
+  yield* cloudLayer(
     c,
     1202,
     230,
@@ -1555,7 +1563,7 @@ function world(c: Ctx) {
     () => true,
   );
   // Near banks, kept clear of the deck.
-  cloudLayer(
+  yield* cloudLayer(
     c,
     1203,
     300,
@@ -1651,9 +1659,9 @@ function world(c: Ctx) {
   worldVignette(c, EDGE, 1150, 2150, 0.6);
 }
 
-function paint(c: Ctx, part: Part) {
-  if (part === "court") court(c);
-  else world(c);
+function* paint(c: Ctx, part: Part) {
+  if (part === "court") yield* court(c);
+  else yield* world(c);
 }
 
 export const cloudDeck: WorldPainter = { paint, edge: css(EDGE) };

@@ -32,6 +32,7 @@ import {
   poly,
   blob,
   texture,
+  textureStages,
   shadowLayer,
   grade,
   vignette,
@@ -300,8 +301,9 @@ const busy = (x: number, y: number) => {
 // ───────────────────────────── court ─────────────────────────────
 
 /** Stone, grout, sand and algae in one pass, seen through the water. */
-function floorBase(c: Ctx) {
-  texture(c, 0, 0, W, H, 3, (x, y) => {
+/** The tiles, in three stages (StagedPaint): a third of their texels each. */
+function* floorBase(c: Ctx) {
+  yield* textureStages(c, 0, 0, W, H, 3, 3, (x, y) => {
     tileAt(x, y);
     const id = T[0],
       e = T[1],
@@ -833,15 +835,17 @@ function edgeShade(c: Ctx) {
   sh(0, H, 0, H - 14, 0.2);
 }
 
-function court(c: Ctx) {
+function* court(c: Ctx) {
   c.save();
   c.beginPath();
   c.rect(0, 0, W, H);
   c.clip();
-  floorBase(c);
+  yield* floorBase(c);
+  yield;
   joints(c);
   mosaics(c);
   floorDetails(c);
+  yield;
   waterLight(c);
   edgeShade(c);
   c.restore();
@@ -1851,12 +1855,13 @@ function sparkle(c: Ctx) {
   c.restore();
 }
 
-function world(c: Ctx) {
+function* world(c: Ctx) {
   seaFloor(c);
   farReef(c);
   const items = reefItems();
   ruinFloor(c, -680, 320, -200, 720, 461);
   ruinFloor(c, 1860, 300, 2260, 700, 462);
+  yield;
   // A bed of coral rubble and darker sand under each bommie.
   for (const [px, py, R] of patches) {
     blob(c, px + 8, py + 6, R * 1.5, R * K * 1.4, [40, 76, 70], 0.25);
@@ -1871,6 +1876,7 @@ function world(c: Ctx) {
     16,
     "3,30,46",
   );
+  yield;
   // Shallow light lapping round the rim.
   c.save();
   c.globalCompositeOperation = "screen";
@@ -1886,8 +1892,13 @@ function world(c: Ctx) {
   );
   c.stroke();
   c.restore();
-  for (const it of items) it.draw(c);
+  // The reef's pieces in two stages (StagedPaint), in the same order.
+  for (const [i, it] of items.entries()) {
+    if (i === items.length >> 1) yield;
+    it.draw(c);
+  }
   rim(c);
+  yield;
   // The water's veil thickens with depth, softening the far reef into blue.
   const { x, y, width, height } = WORLD;
   texture(c, x, y, width, height, 16, (wx, wy) => {
@@ -1943,9 +1954,9 @@ function world(c: Ctx) {
   }
 }
 
-function paint(c: Ctx, part: Part) {
-  if (part === "court") court(c);
-  else world(c);
+function* paint(c: Ctx, part: Part) {
+  if (part === "court") yield* court(c);
+  else yield* world(c);
 }
 
 export const lagoon: WorldPainter = { paint, edge: css(EDGE) };

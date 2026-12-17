@@ -94,45 +94,36 @@ function* planks(c: Ctx) {
       joints.push(joints[joints.length - 1] + 230 + r() * 280);
     rows.push({ joints, tone: joints.map(() => r()) });
   }
-  yield* textureStages(
-    c,
-    0,
-    0,
-    W,
-    H,
-    2,
-    (x, y) => {
-      const j = Math.min(rows.length - 1, Math.floor(y / PLANK)),
-        v = (y - j * PLANK) / PLANK;
-      const row = rows[j];
-      let k = 0;
-      while (k + 1 < row.joints.length && row.joints[k + 1] <= x) k++;
-      const seg = j * 31 + k;
-      const u = x - row.joints[k];
-      // Long streaks along the board, slow growth rings, fine pores.
-      const streak = valueNoise(u / 150 + seg * 7.1, y / 2.4, 5);
-      const ring =
-        0.5 +
-        0.5 *
-          Math.sin(
-            y * 0.6 + valueNoise(u / 210, y / 36 + seg, 9) * 16 + seg * 2.3,
-          );
-      const pore = valueNoise(x / 7, y / 1.3, 13);
-      const patch = fbm(x / 420, y / 260, 21, 3);
-      let t =
-        0.16 +
-        row.tone[k] * 0.56 +
-        (streak - 0.5) * 0.36 +
-        (ring - 0.5) * 0.14 +
-        (pore - 0.5) * 0.1 +
-        (patch - 0.5) * 0.25;
-      // Each board's edges are eased off, so they catch less light.
-      const edge = Math.min(v, 1 - v);
-      if (edge < 0.1) t -= (0.1 - edge) * 2.2;
-      return ramp(WOOD, t);
-    },
-    2,
-  );
+  yield* textureStages(c, 0, 0, W, H, 2, 2, (x, y) => {
+    const j = Math.min(rows.length - 1, Math.floor(y / PLANK)),
+      v = (y - j * PLANK) / PLANK;
+    const row = rows[j];
+    let k = 0;
+    while (k + 1 < row.joints.length && row.joints[k + 1] <= x) k++;
+    const seg = j * 31 + k;
+    const u = x - row.joints[k];
+    // Long streaks along the board, slow growth rings, fine pores.
+    const streak = valueNoise(u / 150 + seg * 7.1, y / 2.4, 5);
+    const ring =
+      0.5 +
+      0.5 *
+        Math.sin(
+          y * 0.6 + valueNoise(u / 210, y / 36 + seg, 9) * 16 + seg * 2.3,
+        );
+    const pore = valueNoise(x / 7, y / 1.3, 13);
+    const patch = fbm(x / 420, y / 260, 21, 3);
+    let t =
+      0.16 +
+      row.tone[k] * 0.56 +
+      (streak - 0.5) * 0.36 +
+      (ring - 0.5) * 0.14 +
+      (pore - 0.5) * 0.1 +
+      (patch - 0.5) * 0.25;
+    // Each board's edges are eased off, so they catch less light.
+    const edge = Math.min(v, 1 - v);
+    if (edge < 0.1) t -= (0.1 - edge) * 2.2;
+    return ramp(WOOD, t);
+  });
   // Seams between boards: a dark gap, the next board's lit edge below it.
   c.fillStyle = "rgba(42,22,10,0.62)";
   for (let y = PLANK; y < H; y += PLANK) c.fillRect(0, y - 0.6, W, 1.3);
@@ -1343,28 +1334,19 @@ function* surround(c: Ctx) {
   const far = (x: number, y: number) =>
     Math.hypot(Math.max(0, -x, x - W), Math.max(0, y - (H + 96)));
   // Moss and leaf litter.
-  yield* textureStages(
-    c,
-    0,
-    0,
-    SR.w,
-    SR.h,
-    6,
-    (lx, ly) => {
-      const x = lx + SR.x,
-        y = ly + SR.y;
-      const n = fbm(x / 160, y / 160, 3, 3),
-        fine = valueNoise(x / 9, y / 9, 5);
-      const col = ramp(
-        [hex("#2a3a17"), hex("#3e5424"), hex("#58702f"), hex("#6f8636")],
-        n * 0.9 + (fine - 0.5) * 0.35,
-      );
-      // Litter: dry bamboo leaves in drifts.
-      const litter = clamp01((valueNoise(x / 46, y / 46, 9) - 0.62) * 4) * fine;
-      return mix(col, hex("#9a8550"), litter * 0.7);
-    },
-    3,
-  );
+  yield* textureStages(c, 0, 0, SR.w, SR.h, 6, 3, (lx, ly) => {
+    const x = lx + SR.x,
+      y = ly + SR.y;
+    const n = fbm(x / 160, y / 160, 3, 3),
+      fine = valueNoise(x / 9, y / 9, 5);
+    const col = ramp(
+      [hex("#2a3a17"), hex("#3e5424"), hex("#58702f"), hex("#6f8636")],
+      n * 0.9 + (fine - 0.5) * 0.35,
+    );
+    // Litter: dry bamboo leaves in drifts.
+    const litter = clamp01((valueNoise(x / 46, y / 46, 9) - 0.62) * 4) * fine;
+    return mix(col, hex("#9a8550"), litter * 0.7);
+  });
   yield;
   // Raked gravel in a band round the deck.
   const G = 74;

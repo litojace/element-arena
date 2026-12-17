@@ -103,8 +103,25 @@ Now (`apps/client/src/court-paint/`):
   lays them on the canvas once. Staged so far: Sandstorm Canyon's floor
   (five stages; 1.25–1.5 s in one piece at a 6x CPU throttle, 0.15–0.4 s a
   stage) and the Bamboo Dojo's floor (three) and surround (four), each about
-  1 s in one piece. A new picture over about half a second at 6x is staged
-  the same way.
+  1 s in one piece; every raid floor (and so the Spire's summits) and the
+  Coliseum's, Lagoon's, Cloud Deck's and Sky Terrace's worlds (1.1–2.1 s
+  in one piece, at most about 0.55 s a stage). A new picture over about
+  half a second at 6x is staged the same way.
+- **The canvas draws each stage in its frame.** Chromium queues a canvas's
+  drawing and draws it when the canvas is next read (a raid floor's whole
+  drawing used to land at `finishPainting`'s read, 60–70% of its time).
+  After each stage that isn't the last, `GroundTextures` copies one pixel
+  of the picture onto a scratch canvas (`settle`), which makes it draw then,
+  without reading the picture back.
+- **Where a stage may end is checked, not assumed.** Drawing a queue part
+  way through (at a frame's end, or `settle`) gave a few different pixels at
+  some places in some painters: tens to hundreds of bytes in the Lantern
+  Yard's and Sun Atrium's worlds at almost any point, and at one point each
+  in the Lantern Yard's floor and Sky Terrace's world. Those stay one piece
+  or lose that stage end. Before adding a stage end, paint the picture with
+  a frame (or `settle`) after every stage and compare it with `paintJob` to
+  the bit; `court-paint-pixels.spec.ts` does it for the courts and four
+  raids in the game.
 - **Not in a worker.** A worker would paint on an OffscreenCanvas, which
   never antialiases a clip (Chromium reads that setting only for a page's
   canvas), and the painters clip hundreds of times: slab, snow-cap and
