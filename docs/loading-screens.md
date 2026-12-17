@@ -216,15 +216,24 @@ places (`startup-curtain.spec`, "hands over without moving").
 device showed last (`arena-featured-fighter`; Voltkit on a first start), in
 the skin it wears once the profile or this device's copy of it names one,
 in the game's own side view facing right (`creatureSvg(id, "right")`, the
-battle rig's profile art, so nothing is downloaded). It stands on the bar
-at the end of the fill and glides with it; while the bar moves it runs
-(the rig's own swing of arms and legs, lean and bounce, slower), and it
-stands and breathes while the bar waits. It is drawn by the game's code,
-so the boot screen has none: it steps onto the bar when the curtain
-arrives. Reduced motion and Low graphics (`data-ui-effects="light"`): it
-stands still and only glides. A stopped start (failed, offline) shows no
-runner. `loading-preview.html?p=0.6&f=pyranda&art=rest-hoi-an` holds the
-curtain still to look at.
+battle rig's profile art, so nothing is downloaded), with no shadow under
+or behind it (owner, 17 Dec). It stands on the bar at the end of the fill,
+and its legs keep pace with its glide (owner, 17 Dec:
+`startup-runner-gait.ts`, moved frame by frame by
+`startup-runner-motion.ts`): it makes its way to the bar's value no faster
+than a run (eight steps a second, each two of its own leg lengths, so the
+same in its own heights on every screen), its legs step once per stride
+covered, so a slow glide walks and a fast one runs, and the fill is drawn
+from where it is, so it never runs ahead of the fill. While a waking server
+only creeps the bar, it stands and breathes and takes a step once the bar
+is half a stride ahead, never running on the spot; it always runs to the
+bar's end. The swing fades in and out with its speed. It is drawn by the
+game's code, so the boot screen has none: it steps onto the bar when the
+curtain arrives. Reduced motion: it stands where the bar is, no glide. Low
+graphics (`data-ui-effects="light"`): it glides with its legs still. A
+stopped start (failed, offline) shows no runner.
+`loading-preview.html?p=0.6&f=pyranda&art=rest-hoi-an` shows the curtain
+to look at (the runner runs to `p`, then stands).
 
 ## Adding to the first screen
 

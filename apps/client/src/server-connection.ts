@@ -5,7 +5,14 @@ import { t } from "./i18n";
 import type { CharacterId } from "@arena/shared";
 import type { SkinLook } from "./creature-design";
 import type { LoadingArt } from "./loading-art";
-import { runnerKey, runnerMarkup } from "./startup-runner";
+import { runnerKey, runnerLeg, runnerMarkup } from "./startup-runner";
+import {
+  runnerArrivesInMs,
+  runnerBar,
+  runnerLegIs,
+  runnerShown,
+  runnerTo,
+} from "./startup-runner-motion";
 
 let retry: (() => void) | undefined;
 let panel: HTMLElement | undefined;
@@ -31,15 +38,10 @@ let entering = false;
 
 /**
  * The runner on the bar (startup-runner.ts): the player's fighter stands at
- * the end of the fill and runs while the bar moves. `runnerAt` is the
- * furthest the bar has been, so only a real advance sets it running; it
- * stands again RUNNER_REST_MS after the last one (the fill's own glide,
- * server-connection.css, is 600 ms).
+ * the end of the fill and runs while the bar moves. Where it is and how its
+ * legs go is startup-runner-motion.ts's, which draws the fill with it.
  */
-const RUNNER_REST_MS = 700;
 let runner: { id: CharacterId; look?: SkinLook | null } = { id: "voltkit" };
-let runnerAt = 0;
-let runnerRest: ReturnType<typeof setTimeout> | undefined;
 function drawRunner() {
   const box = panel?.querySelector<HTMLElement>(".server-startup-runner");
   if (!box) return;
@@ -47,18 +49,7 @@ function drawRunner() {
   if (box.dataset.runner === key) return;
   box.dataset.runner = key;
   box.innerHTML = runnerMarkup(runner.id, runner.look);
-}
-function runnerMoved(amount: number) {
-  if (amount <= runnerAt + 0.0005) return;
-  runnerAt = amount;
-  const box = panel?.querySelector<HTMLElement>(".server-startup-runner");
-  if (!box) return;
-  box.classList.add("is-running");
-  clearTimeout(runnerRest);
-  runnerRest = setTimeout(
-    () => box.classList.remove("is-running"),
-    RUNNER_REST_MS,
-  );
+  runnerLegIs(runnerLeg(runner.id));
 }
 /**
  * Who runs on the bar: the fighter this device showed last, in the skin it
@@ -134,14 +125,11 @@ function updateProgress() {
       );
   if (held) shownProgress = amount;
   meter.style.setProperty("--startup-progress", String(amount));
-  runnerMoved(amount);
-  // The percentage beside the status (the owner, 20 Nov), once the server
-  // has answered: while it wakes up the bar is only an estimate, and the
-  // status says so instead. Read out by the bar itself, not the line.
-  const percent = panel?.querySelector<HTMLElement>(".server-startup-percent");
-  if (percent)
-    percent.textContent =
-      currentStatus === "ready" ? `${Math.round(amount * 100)}%` : "";
+  runnerTo(amount);
+  showPercent(
+    panel?.querySelector<HTMLElement>(".server-startup-percent"),
+    runnerShown(),
+  );
   meter.setAttribute(
     "aria-valuetext",
     held && currentStatus === "ready"
@@ -162,6 +150,19 @@ function updateProgress() {
       "aria-valuenow",
       held ? String(Math.round(amount * 100)) : "100",
     );
+}
+
+/**
+ * The percentage beside the status (the owner, 20 Nov), once the server has
+ * answered: while it wakes up the bar is only an estimate, and the status
+ * says so instead. It reads what the bar shows (`shown`: the fill, at the
+ * runner, startup-runner-motion.ts), so it counts up as the fill grows. Read
+ * out by the bar itself, not the line.
+ */
+function showPercent(percent: HTMLElement | null | undefined, shown: number) {
+  if (!percent) return;
+  const text = currentStatus === "ready" ? `${Math.round(shown * 100)}%` : "";
+  if (percent.textContent !== text) percent.textContent = text;
 }
 
 function syncProgressTimer() {
@@ -223,7 +224,13 @@ function renderStatus() {
     // The bar carries the runner; the status line follows it (under the
     // bar over a painting, server-connection.css).
     panel.innerHTML = `<img class="server-startup-painting" alt="" decoding="async" draggable="false" hidden><div class="server-startup-card"><header class="server-startup-brand"><h1>${wordmark({ small: true })}</h1></header><div class="server-startup-loading"><h2>${t("front.curtain.title")}</h2><div class="server-startup-progress" role="progressbar" aria-label="${t("front.curtain.bar")}" aria-valuemin="0" aria-valuemax="100"><i></i><span class="server-startup-track" aria-hidden="true"><span class="server-startup-runner"></span></span></div><p role="status" aria-live="polite"><b class="server-startup-percent" aria-hidden="true"></b></p><button type="button" hidden>${t("front.curtain.retry")}</button></div></div>`;
-    runnerAt = 0;
+    const percent = panel.querySelector<HTMLElement>(".server-startup-percent");
+    runnerBar(
+      panel.querySelector<HTMLElement>(".server-startup-progress")!,
+      panel.querySelector<HTMLElement>(".server-startup-runner")!,
+      runnerLeg(runner.id),
+      (shown) => showPercent(percent, shown),
+    );
     drawRunner();
     panel.querySelector("button")!.onclick = () => retry?.();
     if (entering) panel.classList.add("is-entering");
@@ -347,15 +354,15 @@ export function releaseStartupCurtain(now = false) {
   // of its own rather than this fading one.
   panel = undefined;
   clearTimeout(leaving);
-  // A beat at full, then the fade: the game is already drawn underneath,
-  // and it takes taps as soon as the fade starts.
+  // A beat at full, once the runner is there, then the fade: the game is
+  // already drawn underneath, and it takes taps as soon as the fade starts.
   leaving = setTimeout(() => {
     leavingPanel.classList.add("is-leaving");
     leaving = setTimeout(() => {
       leavingPanel.remove();
       leaving = undefined;
     }, 470);
-  }, 400);
+  }, 400 + runnerArrivesInMs());
 }
 
 /**

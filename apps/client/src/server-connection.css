@@ -189,12 +189,16 @@
   background: var(--startup-ink);
   box-shadow: 4px 4px 0 rgba(13, 13, 15, 0.35);
 }
+/* The fill is drawn from where the runner is (`--startup-shown`,
+   startup-runner-motion.ts), not from the bar's value, so the two never
+   part: the runner stands at its end however busy the page is. */
 .server-startup-progress > i {
   display: block;
-  width: calc(var(--startup-progress, 0.08) * 100%);
+  width: 100%;
   height: 100%;
   background: #f4ead5;
-  transition: width 600ms ease-out;
+  transform: scaleX(var(--startup-shown, 0));
+  transform-origin: left;
 }
 .server-startup[data-status="failed"] .server-startup-progress > i {
   background: #8d8d96;
@@ -217,12 +221,15 @@
 
 /* ── The runner (startup-runner.ts): the player's fighter in the game's
       side view, standing on the bar at the end of the fill, so it crosses
-      the screen as the game loads. It glides with the fill (the same 600
-      ms) and runs while it does (.is-running, server-connection.ts): the
-      battle rig's run (animation/rig.ts: arms 0.48 rad, legs 0.28 rad and
-      a step up and down, the body leaning 0.055 rad, a bounce on every
-      step), played slower. Standing, it breathes. The curtain is taken off
-      the page when the game is in, and the running stops with it. ── */
+      the screen as the game loads. startup-runner-motion.ts moves it and
+      its fill together and swings its legs with the distance it covers
+      (startup-runner-gait.ts: a slow glide walks, a fast one runs, still it
+      stands), writing the pose here as numbers from -1 to 1: `--gait-step`
+      swings the arms and legs (the battle rig's run, animation/rig.ts: arms
+      0.48 rad, legs 0.28 rad and a step up and down), `--gait-lift` is a
+      bounce on every step and `--gait-lean` leans the body forward. All
+      fade with its speed. It breathes all the while. The curtain is taken
+      off the page when the game is in, and the running stops with it. ── */
 /* The track the runner rides: as wide as the bar, slid along it by
    transform (a percentage of its own width, so of the bar's), on a layer of
    its own. Never moved by `left`: on iPhone Safari (owner, 15 Dec) a
@@ -235,9 +242,8 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  transform: translateX(calc(var(--startup-progress, 0.08) * 100%));
+  transform: translateX(calc(var(--startup-shown, 0) * 100%));
   will-change: transform;
-  transition: transform 600ms ease-out;
 }
 .server-startup-runner {
   position: absolute;
@@ -245,16 +251,21 @@
   bottom: calc(100% - var(--startup-runner) * 0.085);
   width: var(--startup-runner);
   height: var(--startup-runner);
-  /* Its feet stand just behind the end of the fill. */
+  /* Its feet stand just behind the end of the fill. No shadow under or
+     behind it (owner, 17 Dec): the drawing's floor shadow is left out
+     (startup-runner.ts), and so is the hard drop shadow it once had. */
   margin-left: calc(var(--startup-runner) * -0.64);
   pointer-events: none;
-  filter: drop-shadow(4px 4px 0 rgba(13, 13, 15, 0.28));
 }
+/* The bounce: up once a step, about 5 units of the drawing's 202. */
 .server-startup-runner svg {
   display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
+  transform: translateY(
+    calc(var(--gait-lift, 0) * var(--startup-runner) * -0.025)
+  );
 }
 /* Arms, legs and the tail turn about their joints (the shoulder, the hip,
    the tail's root), which startup-runner.ts writes on each part in the
@@ -277,25 +288,25 @@
 .server-startup-runner .fighter-tail {
   animation: server-runner-tail 1.05s ease-in-out infinite alternate;
 }
-.server-startup-runner.is-running .fighter-armL {
-  animation: server-runner-arm 0.2s ease-in-out infinite alternate;
+/* Each arm swings with the opposite leg. */
+.server-startup-runner .fighter-armL {
+  transform: rotate(calc(var(--gait-step, 0) * 27.5deg));
 }
-.server-startup-runner.is-running .fighter-armR {
-  animation: server-runner-arm 0.2s ease-in-out infinite alternate-reverse;
+.server-startup-runner .fighter-armR {
+  transform: rotate(calc(var(--gait-step, 0) * -27.5deg));
 }
-.server-startup-runner.is-running .fighter-legL {
-  animation: server-runner-leg 0.2s ease-in-out infinite alternate-reverse;
+.server-startup-runner .fighter-legL {
+  transform: translateY(calc(var(--gait-step, 0) * -2px))
+    rotate(calc(var(--gait-step, 0) * -16deg));
 }
-.server-startup-runner.is-running .fighter-legR {
-  animation: server-runner-leg 0.2s ease-in-out infinite alternate;
+.server-startup-runner .fighter-legR {
+  transform: translateY(calc(var(--gait-step, 0) * 2px))
+    rotate(calc(var(--gait-step, 0) * 16deg));
 }
-.server-startup-runner.is-running .fighter-torso {
-  transform: rotate(3.2deg);
+.server-startup-runner .fighter-torso {
+  transform: rotate(calc(var(--gait-lean, 0) * 3.2deg));
 }
-.server-startup-runner.is-running .fighter-character {
-  animation: server-runner-bounce 0.1s ease-out infinite alternate;
-}
-.server-startup-runner:not(.is-running) .fighter-character {
+.server-startup-runner .fighter-character {
   animation: server-runner-breathe 0.9s ease-in-out infinite alternate;
 }
 /* A stopped start (failed, offline): no runner; the line and the retry
@@ -308,30 +319,6 @@
   .server-startup-loading
   h2 {
   margin-bottom: 0;
-}
-@keyframes server-runner-arm {
-  from {
-    transform: rotate(-27.5deg);
-  }
-  to {
-    transform: rotate(27.5deg);
-  }
-}
-@keyframes server-runner-leg {
-  from {
-    transform: translateY(-2px) rotate(-16deg);
-  }
-  to {
-    transform: translateY(2px) rotate(16deg);
-  }
-}
-@keyframes server-runner-bounce {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-5px);
-  }
 }
 @keyframes server-runner-breathe {
   from {
