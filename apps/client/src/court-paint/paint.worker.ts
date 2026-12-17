@@ -24,6 +24,9 @@ self.onmessage = (event: MessageEvent<PaintRequest>) => {
   }
 };
 
+// Running: the page stops waiting for this worker to start.
+post({ started: true });
+
 function paint(job: PaintJob) {
   const { width, height } = paintJobSize(job);
   const canvas = new OffscreenCanvas(width, height);

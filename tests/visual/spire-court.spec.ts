@@ -88,12 +88,12 @@ async function climb(page: Page, floor: number, ceiling?: number) {
 }
 /** What the scene shows of the Spire's court, once its floor is drawn. */
 async function court(page: Page) {
-  // Floor 10's court is the Cragmuff picture: it may still be decoding a
-  // moment after the battle opens, so wait for the floor itself.
-  await page.waitForFunction(
-    () =>
-      !!(window as any).__spireGame?.scene.getScene("arena")?.floor?.texture,
-  );
+  // The court is painted off the frame (court-paint/) and shows once every
+  // picture of it is in: wait for that, not only for the battle.
+  await page.waitForFunction(() => {
+    const scene = (window as any).__spireGame?.scene.getScene("arena");
+    return !!scene?.floorArena && scene.floorPending.size === 0;
+  });
   return page.evaluate(() => {
     const scene = (window as any).__spireGame.scene.getScene("arena");
     const named = (prefix: string) =>

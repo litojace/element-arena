@@ -139,9 +139,17 @@ function startupScriptList(): Plugin {
         startupScripts.add(file);
         queue.push(...(byFile.get(file)?.imports ?? []));
       }
+      // The court-paint worker (court-paint/paint-pool.ts): every battle
+      // paints its court in it, offline too. A worker is its own file, not
+      // an import of the battle kit's.
+      for (const file of Object.values(bundle))
+        if (COURT_PAINT_WORKER.test(file.fileName))
+          startupScripts.add(file.fileName);
     },
   };
 }
+/** The court-paint worker's built file (assets/paint.worker-<hash>.js). */
+const COURT_PAINT_WORKER = /^assets\/paint\.worker-[^/]+\.js$/;
 /**
  * Hashed artwork installed ahead of time (scripts/verify-pwa.mjs checks it):
  * the bosses' spell flipbook, so a raid starts without downloading it. (The

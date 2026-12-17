@@ -9,6 +9,12 @@ export type PaintedPicture = ImageBitmap | HTMLCanvasElement;
  * itself (a worker that never started, a phone that stopped it).
  */
 export const WORKER_PAINT_TIMEOUT_MS = 20_000;
+/**
+ * How long a new worker may take to start (fetch and run its script) before
+ * the page paints instead: a WebView that never runs it must not hold the
+ * loading screen for a whole WORKER_PAINT_TIMEOUT_MS per picture.
+ */
+export const WORKER_START_TIMEOUT_MS = 8_000;
 /** A worker with nothing to do for this long is stopped (its memory back). */
 export const WORKER_IDLE_MS = 30_000;
 
@@ -64,9 +70,23 @@ class PaintPool {
           new URL("./paint.worker.ts", import.meta.url),
           { type: "module", name: "court-paint" },
         );
-        worker.onmessage = (event: MessageEvent<PaintReply>) =>
-          this.answer(event.data);
-        worker.onerror = (event) => this.broken(worker, event.message);
+        const start = setTimeout(
+          () =>
+            this.broken(
+              worker,
+              `not started after ${WORKER_START_TIMEOUT_MS} ms`,
+            ),
+          WORKER_START_TIMEOUT_MS,
+        );
+        worker.onmessage = (event: MessageEvent<PaintReply>) => {
+          const reply = event.data;
+          if (reply.started) clearTimeout(start);
+          else this.answer(reply);
+        };
+        worker.onerror = (event) => {
+          clearTimeout(start);
+          this.broken(worker, event.message);
+        };
         this.workers.push(worker);
       } catch (error) {
         this.workersWork = false;
@@ -77,7 +97,7 @@ class PaintPool {
     return this.workers[this.next++ % this.workers.length];
   }
 
-  private answer(reply: PaintReply) {
+  private answer(reply: Exclude<PaintReply, { started: true }>) {
     const waiting = this.waiting.get(reply.id);
     if (!waiting) {
       reply.bitmap?.close();
