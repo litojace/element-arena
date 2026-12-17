@@ -1,9 +1,13 @@
 # Match reports
 
-Newest report: 2026-12-15 00:38 UTC. From the game server's log (`scripts/perf/export-perf-reports.mjs` on `main`). One row per player's device per match; times are UTC. No accounts or names are kept.
+Newest report: 2026-12-16 19:23 UTC. From the game server's log (`scripts/perf/export-perf-reports.mjs` on `main`). One row per player's device per match; times are UTC. No accounts or names are kept.
 
 ## Needs attention
 
+- **2026-12-16 19:17**, shadopus against grumblecrag (raid boss) (match `cwgoe4`):
+  - Wi-Fi held the phone's inputs 69.1 times a minute (up to 2 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
+- **2026-12-16 19:15**, shadopus against coilemur (bot, hard) (match `jgbmiu`):
+  - Wi-Fi held the phone's inputs 27.2 times a minute (up to 1 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 - **2026-12-15 00:38**, voltkit against wombolder (bot, hard) (match `1ptrs6`):
   - 15.4 unexplained jumps a minute: the phone's prediction disagrees with the server for no reason. Reproduce with `npx tsx scripts/perf/correction-sim.ts 120 45 voltkit wombolder`.
   - Wi-Fi held the phone's inputs 153.9 times a minute (up to 18 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
@@ -142,19 +146,15 @@ Newest report: 2026-12-15 00:38 UTC. From the game server's log (`scripts/perf/e
 - **2026-12-05 00:46**, pyranda against lumoth (bot, hard) (match `zijjo4`):
   - 4 hit(s) landed while you were drawn over 24 px away (largest 74 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
   - Wi-Fi held the phone's inputs 100.5 times a minute (up to 3 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-- **2026-12-04 02:58**, cindrake against halcyra (bot, hard) (match `v7t3fi`):
-  - Wi-Fi held the phone's inputs 20.3 times a minute (up to 2 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-- **2026-12-04 02:56**, cindrake against cindrake (bot, normal) (match `4jfvb4`):
-  - 9 hit(s) landed while you were drawn over 24 px away (largest 98 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
-  - Wi-Fi held the phone's inputs 13.9 times a minute (up to 14 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-- **2026-12-02 18:18**, voltkit against lumoth (bot, easy) (match `rbr5t7`):
-  - slow connection: ping 211 ms, slowest 5% 269 ms. The player's network: compare other players at the same time before changing the game.
-  - Wi-Fi held the phone's inputs 18.6 times a minute (up to 1 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 
 ## Latest matches
 
 | Time (UTC) | Match | Mode | You | Against | Ping (slowest 5%) | Lead | Late updates | Jumps | Hits off-screen | Skill confirm | FPS | Stutter | Graphics | Device | Build |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-16 19:23 | `7fvrau` | duel vs bot | shadopus | sunbara (bot, normal) | 54 ms 🟢 (56) | 60 ms | 0.0% | 53.1/min (max 96 px) | 0 | 69 ms | 58.8 | 0.1% | high (auto) | ios, 4 cores, 59 Hz | a0fb52f |
+| 2026-12-16 19:21 | `rvaqpv` | duel vs bot | shadopus | sunbara (bot, normal) | 54 ms 🟢 (57) | 53 ms | 0.0% | 41/min (max 89 px) | 0 | 65 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | a0fb52f |
+| 2026-12-16 19:17 | `cwgoe4` | raid | shadopus | grumblecrag (raid boss) | 54 ms 🟢 (56) | 49 ms | 0.0% | 0/min | 0 | 63 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | a0fb52f |
+| 2026-12-16 19:15 | `jgbmiu` | duel vs bot | shadopus | coilemur (bot, hard) | 55 ms 🟢 (56) | 56 ms | 0.0% | 66.6/min (max 146 px) | 0 | 60 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | a0fb52f |
 | 2026-12-15 00:38 | `1ptrs6` | duel vs bot | voltkit | wombolder (bot, hard) | 89 ms 🟡 (113) | 102 ms | 0.3% | 57.9/min (max 181 px), ⚠️ 15.4 unexplained | 0 | 118 ms | 59.9 | 0.5% | low (auto) | android, 10 cores, 8 GB, 60 Hz | 6f463fe |
 | 2026-12-15 00:35 | `98ydov` | duel vs bot | voltkit | mossloth (bot, easy) | 88 ms 🟡 (104) | 90 ms | 0.2% | 28.7/min (max 239 px), ⚠️ 1.6 unexplained | 0 | 132 ms | 59.9 | 0.7% | low (auto) | android, 10 cores, 8 GB, 60 Hz | 6f463fe |
 | 2026-12-15 00:34 | `k1geth` | duel vs bot | voltkit | mossloth (bot, easy) | 90 ms 🟡 (135) | 92 ms | 0.1% | 25.6/min (max 470 px) | 0 | 112 ms | 56.8 | 19.9% | low (auto) | android, 10 cores, 8 GB, 60 Hz | 6f463fe |
@@ -201,15 +201,12 @@ Newest report: 2026-12-15 00:38 UTC. From the game server's log (`scripts/perf/e
 | 2026-12-09 02:36 | `he4937` | duel | shadopus | astrabun | 45 ms 🟢 (55) | 54 ms | 0.1% | 39.8/min (max 172 px), ⚠️ 1 unexplained | 0 | 83 ms | 59.9 | 0.3% | medium (auto) | android, 8 cores, 8 GB, 120 Hz | 2afe158 |
 | 2026-12-06 10:26 | `x4rtc9` | duel vs bot | voltkit | sunbara (bot, hard) | 53 ms 🟢 (58) | 142 ms | 0.0% | 42.2/min (max 170 px) | 0 | 63 ms | 58.8 | 0.2% | high (auto) | ios, 4 cores, 59 Hz | 8b3202f |
 | 2026-12-05 00:46 | `zijjo4` | duel vs bot | pyranda | lumoth (bot, hard) | 54 ms 🟢 (59) | 151 ms | 0.0% | 30.6/min (max 170 px) | ⚠️ 4 (max 74 px) | 87 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | 242003e |
-| 2026-12-04 02:58 | `v7t3fi` | duel vs bot | cindrake | halcyra (bot, hard) | 52 ms 🟢 (54) | 144 ms | 0.0% | 43.8/min (max 160 px) | 0 | 64 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | b0a1316 |
-| 2026-12-04 02:56 | `4jfvb4` | duel vs bot | cindrake | cindrake (bot, normal) | 61 ms 🟢 (135) | 151 ms | 0.2% | 41.7/min (max 90 px) | ⚠️ 9 (max 98 px) | 133 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | b0a1316 |
-| 2026-12-04 02:55 | `cne10e` | duel vs bot | cindrake | tidefin (bot, easy) | 52 ms 🟢 (69) | 150 ms | 0.1% | 33.5/min (max 22 px), ⚠️ 1.8 unexplained | 0 | 63 ms | 58.8 | 0.2% | high (auto) | ios, 4 cores, 59 Hz | b0a1316 |
-| 2026-12-02 18:18 | `rbr5t7` | duel vs bot | voltkit | lumoth (bot, easy) | 211 ms 🔴 (269) | 288 ms | 0.0% | 18.6/min (max 61 px), ⚠️ 1.4 unexplained | 0 | 222 ms | 75.2 | 1.2% | high (auto) | windows, 12 cores, 16 GB, 75 Hz | 7957870 |
 
 ## By day
 
 | Day (UTC) | Reports | Needs attention | Ping, median | Ping, worst 10% | Lead, median | Jumps/min, median | Skill confirm, median | FPS, median | Stutter, median | Dropped connections |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-16 | 4 | 2 | 54 ms | 55 ms | 53 ms | 41 | 63 ms | 58.8 | 0.0% | 1 client namespace disconnect |
 | 2026-12-15 | 3 | 3 | 89 ms | 90 ms | 92 ms | 28.7 | 118 ms | 59.9 | 0.7% | 0 |
 | 2026-12-14 | 2 | 2 | 51 ms | 61 ms | 53 ms | 32.1 | 0 ms | 58.8 | 0.0% | 0 |
 | 2026-12-12 | 1 | 1 | 275 ms | 275 ms | 284 ms | 77 | 294 ms | 25.6 | 78.0% | 1 client namespace disconnect |
