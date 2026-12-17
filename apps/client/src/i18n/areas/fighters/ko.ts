@@ -152,6 +152,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.shop": "상점",
   "fighters.wardrobe": "옷장",
   "fighters.mode.label": "코디 또는 내 펫",
+  "fighters.places.label": "상점 또는 옷장",
   "fighters.outfit": "코디",
   "fighters.sections": "상점 코너",
   "fighters.section.today": "오늘",
@@ -426,6 +427,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.pet.trial":
     "{pet}이(가) 하루 동안 무료로 깨어났어요. 전투에 따라와요.",
   "fighters.pet.follows": "{pet}이(가) {skin} 입고 따라와요.",
+  "fighters.pet.followsClassic": "{pet}이(가) 따라와요.",
   "fighters.pet.home": "펫은 집에서 쉬어요. 데려가기를 누르면 다시 함께해요.",
   "fighters.pet.needCoins": "{n}코인이 더 필요해요.",
   "fighters.pet.wake": "힘 깨우기",

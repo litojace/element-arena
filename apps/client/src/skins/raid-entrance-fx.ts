@@ -30,7 +30,20 @@ export interface DrawnEntrance {
   reach: { w: number; h: number; feet: number };
   /** The moment a catalogue tile shows. */
   still: number;
-  draw: (under: G, x: number, y: number, sc: number, t: number) => void;
+  /**
+   * Draw it `t` seconds in. `front`: a layer over the fighter, for what
+   * lies on the near half of the ground (a match passes it; elsewhere it is
+   * `under`). `flat`: the ground plane's flatness where the caller knows it.
+   */
+  draw: (
+    under: G,
+    x: number,
+    y: number,
+    sc: number,
+    t: number,
+    front?: G,
+    flat?: number,
+  ) => void;
 }
 
 const clamp01 = (k: number) => Math.max(0, Math.min(1, k));

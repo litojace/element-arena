@@ -674,11 +674,8 @@ const lines: Lines<typeof raidData> = {
   "raid.skill.grudge-thump": "Cú Đấm Thù Dai",
 
   "raid.reward.stormsplitter": "Kẻ Xé Bão",
-  "raid.reward.static-colors": "Bộ màu Tĩnh Điện",
-  "raid.reward.static-colors.description": "Xanh bão điểm vàng nắng",
-  "raid.reward.thundercell": "Skin Mây Sấm",
-  "raid.reward.thundercell.description":
-    "Vân trắng mây lấm tấm tia sét xanh điện",
+  "raid.reward.static-colors": "Tích Điện",
+  "raid.reward.thundercell": "Pin Sấm Sét",
   "raid.reward.lightning-strike": "Màn ra sân Sét Đánh",
   "raid.reward.lightning-strike.description":
     "Xuất hiện giữa hai tia sáng vàng và xanh",
@@ -700,11 +697,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.perfect-pair.goal":
     "Triệt tiêu 40 dấu phân cực bằng dấu ngược (thắng hay thua đều tính)",
   "raid.reward.skyfeller": "Kẻ Hạ Trời",
-  "raid.reward.ember-colors": "Bộ màu Than Hồng",
-  "raid.reward.ember-colors.description": "Cam bóng điểm vàng ấm",
-  "raid.reward.cinderplume": "Skin Lông Tro",
-  "raid.reward.cinderplume.description":
-    "Lông than chì lấm tấm đốm lửa phát sáng",
+  "raid.reward.ember-colors": "Sinh Từ Tàn Lửa",
+  "raid.reward.cinderplume": "Lông Vũ Tro Than",
   "raid.reward.firefall": "Màn ra sân Lửa Rơi",
   "raid.reward.firefall.description":
     "Xuất hiện giữa cơn mưa lông vũ phát sáng",
@@ -723,10 +717,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.torchbearer": "Người Cầm Đuốc",
   "raid.reward.torchbearer.goal": "Thắp 60 lư lửa (thắng hay thua đều tính)",
   "raid.reward.prismbreaker": "Kẻ Phá Lăng Kính",
-  "raid.reward.dawn-colors": "Bộ màu Bình Minh",
-  "raid.reward.dawn-colors.description": "Vàng ấm điểm hồng và đào",
-  "raid.reward.prismatic-skin": "Skin Lăng Kính",
-  "raid.reward.prismatic-skin.description": "Da trắng pha lê viền ánh cầu vồng",
+  "raid.reward.dawn-colors": "Kẻ Đuổi Bình Minh",
+  "raid.reward.prismatic-skin": "Trái Tim Lăng Kính",
   "raid.reward.sunburst": "Màn ra sân Nắng Bừng",
   "raid.reward.sunburst.description": "Xuất hiện giữa chùm tia nắng vàng",
   "raid.reward.sunshatter": "Kẻ Vỡ Nắng",
@@ -745,10 +737,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.lightkeeper.goal":
     "Chuyền sáng 80 lần (thắng hay thua đều tính)",
   "raid.reward.cragbreaker": "Kẻ Phá Núi",
-  "raid.reward.cragbound": "Bộ màu Núi Đá",
-  "raid.reward.cragbound.description": "Màu vàng đất",
-  "raid.reward.cragstone": "Skin Đá Núi",
-  "raid.reward.cragstone.description": "Vân đá với vết nứt hổ phách phát sáng",
+  "raid.reward.cragbound": "Hồn Đá Núi",
+  "raid.reward.cragstone": "Đá Núi Sống",
   "raid.reward.mountainborn": "Màn ra sân Con Của Núi",
   "raid.reward.mountainborn.description": "Xuất hiện giữa chùm sỏi đá mỗi hiệp",
   "raid.reward.mountain-conqueror": "Kẻ Chinh Phục Núi",
@@ -773,11 +763,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.mountain-guardian.goal":
     "Giúp hồi sinh đồng đội 20 lần (thắng hay thua đều tính)",
   "raid.reward.tidebreaker": "Kẻ Phá Sóng",
-  "raid.reward.seafoam": "Bộ màu Bọt Biển",
-  "raid.reward.seafoam.description":
-    "Xanh ngọc thủy tinh biển và trắng bọt sóng",
-  "raid.reward.pearlscale": "Skin Vảy Ngọc",
-  "raid.reward.pearlscale.description": "Vảy lấp lánh điểm tàn nhang ngọc trai",
+  "raid.reward.seafoam": "Kẻ Lướt Bọt Biển",
+  "raid.reward.pearlscale": "Thợ Lặn Vảy Ngọc",
   "raid.reward.riptide": "Màn ra sân Sóng Dữ",
   "raid.reward.riptide.description": "Vọt lên từ làn nước bắn tung mỗi hiệp",
   "raid.reward.leviathans-bane": "Khắc Tinh Thủy Quái",
@@ -796,10 +783,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.shipwright.goal":
     "Cho Tidelotl mắc cạn 30 lần (thắng hay thua đều tính)",
   "raid.reward.lightbringer": "Người Mang Ánh Sáng",
-  "raid.reward.dusk-colors": "Bộ màu Hoàng Hôn",
-  "raid.reward.dusk-colors.description": "Tím chạng vạng và vàng đèn lồng",
-  "raid.reward.moonlit-skin": "Skin Ánh Trăng",
-  "raid.reward.moonlit-skin.description": "Ánh trăng bạc với những vì sao trôi",
+  "raid.reward.dusk-colors": "Kẻ Dạo Hoàng Hôn",
+  "raid.reward.moonlit-skin": "Lữ Khách Ánh Trăng",
   "raid.reward.shadowstep": "Màn ra sân Bước Bóng",
   "raid.reward.shadowstep.description": "Trồi lên từ vũng bóng tối mỗi hiệp",
   "raid.reward.nights-end": "Đêm Tàn",
@@ -822,12 +807,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.boss-hunter": "Thợ Săn Boss",
   "raid.reward.boss-hunter.goal": "Hạ 100 lần, cộng mọi boss",
   "raid.reward.dreamwaker": "Kẻ Đánh Thức Giấc Mơ",
-  "raid.reward.twilight-colors": "Bộ màu Chạng Vạng",
-  "raid.reward.twilight-colors.description":
-    "Tím oải hương chiều tà điểm hồng dịu",
-  "raid.reward.starlit-skin": "Skin Ánh Sao",
-  "raid.reward.starlit-skin.description":
-    "Oải hương nửa đêm lấm tấm sao lấp lánh",
+  "raid.reward.twilight-colors": "Ngủ Gật Chạng Vạng",
+  "raid.reward.starlit-skin": "Kẻ Mơ Dưới Sao",
   "raid.reward.dreamdrift": "Màn ra sân Mộng Trôi",
   "raid.reward.dreamdrift.description":
     "Xuất hiện trên đám mây bong bóng mơ lấp lánh",

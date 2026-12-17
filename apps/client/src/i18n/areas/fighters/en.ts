@@ -157,6 +157,7 @@ export const fighters = {
   "fighters.shop": "Shop",
   "fighters.wardrobe": "Wardrobe",
   "fighters.mode.label": "Outfit or My Pets",
+  "fighters.places.label": "Shop or Wardrobe",
   "fighters.outfit": "Outfit",
   "fighters.sections": "Shop sections",
   "fighters.section.today": "Today",
@@ -441,6 +442,7 @@ export const fighters = {
   "fighters.pet.trial":
     "{pet} is awake for a free day and tags along into battle.",
   "fighters.pet.follows": "{pet} tags along, in {skin}.",
+  "fighters.pet.followsClassic": "{pet} tags along.",
   "fighters.pet.home":
     "Your pet's chilling at home. Choose Take along to bring it back.",
   "fighters.pet.needCoins": "You need {n} more coins.",

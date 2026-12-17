@@ -186,7 +186,7 @@ for (const size of SIZES)
       );
       // The next cosmetic to earn is picked and named in the action bar.
       await expect(room.locator(".journey-foot-text b")).toHaveText(
-        "Tidal Voyage colors",
+        "Tidal Voyage entrance",
       );
       expect(await closeSpot(page)).toEqual([
         size.phone

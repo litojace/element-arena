@@ -48,6 +48,12 @@ import {
   WORLD_ART,
 } from "../../../../packages/shared/src/world-art";
 import { AllyBearings } from "../ally-bearings";
+import {
+  ANSWER_REACH,
+  AnswerBearing,
+  answerOrbit,
+  answerTarget,
+} from "./answer-bearing";
 import { RIG_TIER } from "../animation/rig-depth";
 import { rigAssets, skinSuffix } from "../animation/assets";
 import {
@@ -169,8 +175,8 @@ import { stormTarget } from "../storm-twins-controls";
 import { escapeAim } from "../touch-escape-aim";
 import { drawTargetReticle, type Targetable } from "../target-lock";
 import { teamColor } from "./team-colors";
+import { UltCallout } from "./ult-callout";
 import {
-  calloutX,
   ultimateFeel,
   type UltimateFeel,
   ultimateRole,
@@ -1282,6 +1288,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   private allyBearings = new AllyBearings(
     () => document.getElementById("game")?.parentElement ?? null,
   );
+  /** A court-wide attack's answer off a phone's screen (answer-bearing.ts). */
+  private answerBearing = new AnswerBearing(
+    () => document.getElementById("game")?.parentElement ?? null,
+  );
   private enemyBearing = document.createElement("div");
   /** Its arrow and name, found once (they are written every frame). */
   private enemyBearingArrow!: HTMLElement;
@@ -1616,6 +1626,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       this.perfOverlay = undefined;
       this.enemyBearing.remove();
       this.allyBearings.clear();
+      this.answerBearing.clear();
       for (const label of this.labels.values()) label.remove();
       this.labels.clear();
       for (const pet of this.pets.values()) pet.destroy();
@@ -2371,9 +2382,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   }
   /**
    * An ultimate's name over its caster, in the champion's colour: it
-   * sweeps in, holds a beat and rises away in about a second. Drawn in the
-   * world above the fighter, never over the controls or the middle of the
-   * screen, and nothing waits for it.
+   * sweeps in, holds a beat and rises away in about a second. HTML over
+   * the canvas, above the name plates (battle/ult-callout.ts), never over
+   * the controls or the middle of the screen, and nothing waits for it.
    */
   ultimateCallout(owner: Fighter, name: string, color: number) {
     const pos = this.positions.get(owner.id) ?? { x: owner.x, y: owner.y };
@@ -2382,85 +2393,30 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // about 46 CSS px at any zoom, and half the word.
     const zoom = (this.aimView?.zoomY ?? 1) * (this.scale.zoom || 1);
     const plate = fighterPack(owner.character)?.kind === "layered" ? 68 : 90;
-    const y = pos.y - plate - 46 / Math.max(0.2, zoom) - 16;
-    const dark = Ph.Display.Color.IntegerToColor(color).darken(55).color;
-    const css = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
-    const label = kit
-      .addBattleText(
-        this,
-        0,
-        0,
-        name.toUpperCase(),
-        {
-          fontFamily: canvasBody(),
-          fontStyle: "italic 900",
-          fontSize: "26px",
-          color: "#ffffff",
-          stroke: css(dark),
-          strokeThickness: 7,
-        },
-        renderScale(),
-      )
-      .setOrigin(0.5);
-    // The name, its band and its tag move as one, kept inside the view
-    // every frame (they reach 28 past the word): over a caster at the
-    // court's edge it would be cut in half, the more as a knockout's
-    // push-in or your ultimate's punch narrows the view while it shows.
-    const half = label.width / 2 + 28;
-    const box = this.add
-      .container(calloutX(pos.x, half, this.cameras.main.worldView), y)
-      .setDepth(47);
-    const keep = () =>
-      box.setX(calloutX(pos.x, half, this.cameras.main.worldView));
-    this.events.on(Ph.Scenes.Events.POST_UPDATE, keep);
-    box.once(Ph.GameObjects.Events.DESTROY, () =>
-      this.events.off(Ph.Scenes.Events.POST_UPDATE, keep),
+    const x = pos.x,
+      y = pos.y - plate - 46 / Math.max(0.2, zoom) - 16;
+    const callout = new UltCallout(
+      $("game").parentElement!,
+      name,
+      color,
+      Ph.Display.Color.IntegerToColor(color).darken(55).color,
+      reducedMotion,
     );
-    box.add(label);
-    if (reducedMotion) {
-      this.time.delayedCall(1000, () => box.destroy());
-      return;
-    }
-    // A band of its colour behind the name, drawn across and then away.
-    const band = this.add
-      .rectangle(0, 2, label.width + 36, label.height * 0.7, color, 0.42)
-      .setScale(0, 1);
-    const tag = this.add
-      .rectangle(-label.width / 2 - 22, 2, 6, label.height * 0.7, 0xffffff, 0.9)
-      .setAlpha(0);
-    box.addAt([band, tag], 0);
-    label.setAlpha(0).setPosition(-36, 0).setScale(1.35, 0.8);
-    this.tweens.add({
-      targets: band,
-      scaleX: 1,
-      duration: 180,
-      ease: "Cubic.Out",
-    });
-    this.tweens.add({
-      targets: tag,
-      alpha: 0.9,
-      x: -label.width / 2 - 14,
-      duration: 220,
-      ease: "Cubic.Out",
-    });
-    this.tweens.add({
-      targets: label,
-      x: 0,
-      alpha: 1,
-      scaleX: 1,
-      scaleY: 1,
-      duration: 240,
-      ease: "Back.Out",
-    });
-    this.tweens.add({
-      targets: box,
-      y: `-=26`,
-      alpha: 0,
-      delay: 820,
-      duration: 360,
-      ease: "Cubic.In",
-      onComplete: () => box.destroy(),
-    });
+    // Kept over the caster's spot and inside the view every frame: over a
+    // caster at the court's edge it would be cut in half, the more as your
+    // ultimate's punch narrows the view while it shows.
+    const keep = () => {
+      if (this.aimView) callout.place(x, y, this.aimView, this.scale);
+    };
+    keep();
+    const end = () => {
+      this.events.off(Ph.Scenes.Events.POST_UPDATE, keep);
+      this.events.off(Ph.Scenes.Events.SHUTDOWN, end);
+      callout.remove();
+    };
+    this.events.on(Ph.Scenes.Events.POST_UPDATE, keep);
+    this.events.once(Ph.Scenes.Events.SHUTDOWN, end);
+    this.time.delayedCall(callout.lifeMs, end);
   }
   /** On a painted court, hits, landings and dashes kick up its ground. */
   surfaceEffect(event: Snapshot["events"][number]) {
@@ -2790,6 +2746,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // Desktop raids show the whole court, so their named chip rarely shows.
     const orbit = !state?.raid || raidFollow;
     this.enemyBearing.classList.toggle("is-orbit", orbit);
+    let enemyAngle: number | undefined;
     if (opponent && presented && !this.enemyBearing.hidden) {
       // Every frame: the same name must not become a new text node
       // (hud-dom.ts).
@@ -2819,6 +2776,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             (opponent.y - view.y) * view.zoomY,
             (opponent.x - view.x) * view.zoomX,
           );
+      if (orbit) enemyAngle = angle;
       // A hundredth of a degree: the arrow does not turn for less.
       setHudStyle(
         this.enemyBearingArrow,
@@ -2841,6 +2799,37 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         `#${CHARACTERS[opponent.character].color.toString(16).padStart(6, "0")}`,
       );
     }
+    // A phone raid: an arrow circling your raider toward a court-wide
+    // attack's answer when none of it is in sight (answer-bearing.ts).
+    const answer =
+      raidFollow && presented && state?.phase === "playing" && state.raid
+        ? answerTarget(state.raid, state.time, presented, {
+            view,
+            width: this.scale.width,
+            height: this.scale.height,
+            hudBottom: raidCameraHudBottom,
+            sides: raidControlSides,
+          })
+        : undefined;
+    if (answer && presented) {
+      const css = this.scale.zoom,
+        toCss = (x: number, y: number) => ({
+          x: ((x - view.x) * view.zoomX + this.scale.width / 2) * css,
+          y: ((y - view.y) * view.zoomY + this.scale.height / 2) * css,
+        });
+      const centre = toCss(presented.x, presented.y - BEARING_LIFT),
+        target = toCss(answer.x, answer.y),
+        plate = follow ? this.plates.get(follow.id) : undefined;
+      // On the inner ring; on the outer one (same line) if that touches your
+      // name plate; lifted clear of it as the enemy arrow is, last.
+      let at = answerOrbit(centre, target, enemyAngle);
+      let spot = bearingSpot(at.x, at.y, plate, ANSWER_REACH);
+      if (spot.x !== at.x || spot.y !== at.y) {
+        at = answerOrbit(centre, target, enemyAngle, true);
+        spot = bearingSpot(at.x, at.y, plate, ANSWER_REACH);
+      }
+      this.answerBearing.update({ ...spot, angle: at.angle }, feelNow);
+    } else this.answerBearing.update(undefined, feelNow);
     this.allyBearings.update(
       raidFollow && me && state?.phase === "playing"
         ? state.players

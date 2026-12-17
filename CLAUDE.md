@@ -287,6 +287,19 @@ them box by box:
 Fix what the screenshots show before merging, and say in the PR what you
 looked at.
 
+**Pictures for the owner to approve look like the game** (owner, 17 Dec:
+"lúc làm hình minh hoạ cho t duyệt thì phải xài hình gần giống trong game
+thật để dễ cho t xét duyệt và ko bị confused"). Every picture sent to the
+owner for approval (a skin, a pet, art, a screen) is taken from the game
+itself or drawn the way the game draws it: the live rig, the Lobby, a
+fight or the screen in the visual harness, with the game's own layer
+order in each view, its sizes, background and effects. Never a
+hand-stacked contact sheet or a drawing path the game doesn't use: a
+first-round Cindrake sheet stacked every view in the front's order and
+showed a horn under a flame and arms over the back that the game never
+draws (#1401). Zoomed crops are fine when cut from such a picture. Label
+each picture with what it shows (main or the PR, the view, the stage).
+
 **Keep the README current** (owner, 27 Nov): README.md is the game's public
 face. When a change alters what a player sees (a screen, the HUD, the
 Lobby, the Plaza, a raid, a new mode, fighter or feature), update the

@@ -124,6 +124,7 @@ import {
 } from "../ui/components";
 import { t, translated } from "../i18n";
 import { founderCard } from "../iap/founder-card";
+import { fitPlacesMarkup } from "./fit-places";
 
 /** A mastery tier's name (Bronze…) in the player's language. */
 const tierName = (name: string) =>
@@ -190,6 +191,11 @@ export interface FitView extends PetsView {
   collection: Collection;
   /** The Shop shows the cart in place of its catalogue. */
   cart?: boolean;
+  /**
+   * Its own Shop | Wardrobe tabs down the left side: where no Lobby rail
+   * stands beside it, over the Plaza (fit-places.ts).
+   */
+  places?: boolean;
 }
 export interface FitData {
   /** null: not loaded (yet), or the Shop isn't available. */
@@ -2141,5 +2147,6 @@ export const fitTitle = (mode: FitMode) =>
 /** The whole screen: the stage beside the catalogue, in one panel. */
 export function fittingRoomMarkup(view: FitView, d: FitData) {
   const p = fittingRoomParts(view, d);
-  return `<section class="ui-panel is-split fit-room" role="dialog" aria-label="${fitTitle(view.mode)}" data-fit-mode="${view.mode}">${p.stage}<div class="ui-split-main">${p.head}${p.body}${p.foot}</div></section>`;
+  const places = view.places ? fitPlacesMarkup(fitPlace(view.mode)) : "";
+  return `<section class="ui-panel is-split fit-room${places ? " has-places" : ""}" role="dialog" aria-label="${fitTitle(view.mode)}" data-fit-mode="${view.mode}">${places}${p.stage}<div class="ui-split-main">${p.head}${p.body}${p.foot}</div></section>`;
 }

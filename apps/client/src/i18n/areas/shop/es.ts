@@ -976,8 +976,6 @@ const lines: Lines<typeof shop> = {
     "Un cometa cae y se deshace en una estela de estrellas doradas",
   "shop.reward.trailblazer-aura": "Aura Pionera",
   "shop.reward.trailblazer-aura.text": "Chispas de brújula orbitan tus pies",
-  "shop.reward.aurora-colors": "Colores Aurora",
-  "shop.reward.aurora-colors.text": "Menta, lavanda y luz de estrellas cálida",
   "shop.reward.meteor-finale": "Final Meteoro",
   "shop.reward.meteor-finale.text":
     "Tres estrellas fugaces estallan en tu celebración",
@@ -993,9 +991,6 @@ const lines: Lines<typeof shop> = {
   "shop.reward.nova-entrance": "Entrada Nova",
   "shop.reward.nova-entrance.text":
     "Una estrella se junta en un punto de luz y estalla en nova",
-  "shop.reward.starlit-colors": "Colores Estrellados",
-  "shop.reward.starlit-colors.text":
-    "Azul medianoche salpicado de estrellas doradas",
   "shop.reward.solar-aura": "Aura Solar",
   "shop.reward.solar-aura.text":
     "Un aro de sol ardiente con rayos de corona que giran y llamaradas en órbita",
@@ -1013,21 +1008,22 @@ const lines: Lines<typeof shop> = {
     "Un escudo iluminado con los colores de esta temporada",
   "shop.reward.season-aurora-aura": "Aura Senderos Aurora",
   "shop.reward.season-aura.text": "Diamantes en órbita y un halo de dos tonos",
-  "shop.reward.season-aurora-colors": "Colores Senderos Aurora",
-  "shop.reward.season-colors.text": "Una paleta completa para cada luchador",
+  "shop.reward.season-aurora-entrance": "Entrada Senderos Aurora",
+  "shop.reward.season-entrance.text":
+    "Llega entre una lluvia de estrellas de esta temporada",
   "shop.reward.season-aurora-victory": "Final Senderos Aurora",
   "shop.reward.season-victory.text": "Una constelación de estrellas fugaces",
   "shop.reward.season-ember-frame": "Marco Feria de Brasas",
   "shop.reward.season-ember-aura": "Aura Feria de Brasas",
-  "shop.reward.season-ember-colors": "Colores Feria de Brasas",
+  "shop.reward.season-ember-entrance": "Entrada Feria de Brasas",
   "shop.reward.season-ember-victory": "Final Feria de Brasas",
   "shop.reward.season-tide-frame": "Marco Viaje de Mareas",
   "shop.reward.season-tide-aura": "Aura Viaje de Mareas",
-  "shop.reward.season-tide-colors": "Colores Viaje de Mareas",
+  "shop.reward.season-tide-entrance": "Entrada Viaje de Mareas",
   "shop.reward.season-tide-victory": "Final Viaje de Mareas",
   "shop.reward.season-astral-frame": "Marco Carnaval Astral",
   "shop.reward.season-astral-aura": "Aura Carnaval Astral",
-  "shop.reward.season-astral-colors": "Colores Carnaval Astral",
+  "shop.reward.season-astral-entrance": "Entrada Carnaval Astral",
   "shop.reward.season-astral-victory": "Final Carnaval Astral",
   "shop.reward.void-frame": "Marco Caballero del Vacío",
   "shop.reward.void-frame.text":

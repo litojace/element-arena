@@ -1,3 +1,5 @@
+import type { RaidAnswer } from "./raid-answers.js";
+export * from "./raid-answers.js";
 import { stormTwinsPattern } from "./raid-storm-twins.js";
 export * from "./raid-storm-twins.js";
 import { emberwingPattern } from "./raid-emberwing.js";
@@ -302,6 +304,9 @@ export const RAID_ATTACKS: Record<
      * attacks whose answer can be off its screen (docs/raid-viewport.md).
      */
     view?: "court";
+    /** What answers it on the court: the pieces a raider must reach, which
+     * a phone points at when they are off its screen (raid-answers.ts). */
+    answer?: RaidAnswer;
   }
 > = {
   "prism-lance": {
@@ -335,6 +340,7 @@ export const RAID_ATTACKS: Record<
   "light-relay": {
     name: "Light Relay",
     view: "court",
+    answer: "mirrors",
     tip: "Stand between the skylight and a mirror. Hit mirrors to rotate them 45\u00b0. Chain light into the heart. Hold a connected chain for 1.2 seconds (solo 1 second, 2 in the final phase); in the final phase teams need both paths within 3 seconds. Mirrors that carried the light flash and turn after each exposure.",
     summary:
       "Connect skylight \u2192 raider \u2192 mirrors \u2192 heart. Hit a mirror to turn its arrow.",
@@ -374,6 +380,7 @@ export const RAID_ATTACKS: Record<
   "brazier-lighting": {
     name: "Brazier Lighting",
     view: "court",
+    answer: "unlit-braziers",
     tip: "Stand inside a brazier ring for 2 seconds. Light all three together to ground Lumiwick. Solo flames last 11 seconds. Fireproof halves the lighting time.",
     summary:
       "Run the triangle and light all three braziers before the first goes out.",
@@ -403,6 +410,7 @@ export const RAID_ATTACKS: Record<
   polarity: {
     name: "Polarity",
     view: "court",
+    answer: "polarity-pad",
     tip: inMeters(
       "Stand within 125px of an opposite sign before the 4-second timer ends. Same signs together take double damage. Solo: enter your opposite-sign floor pad. Terradon's Shell Up blocks the blast.",
     ),
@@ -472,6 +480,7 @@ export const RAID_ATTACKS: Record<
   nightfall: {
     name: "Nightfall",
     view: "court",
+    answer: "light",
     tip: "The dark swallows the yard: only lit lanterns and the glowing pools of moonlight are safe. Walk into one before the dark closes. It can't be jumped, and it adds a curse.",
     summary: "The yard goes dark. Stand in a moonlit pool or lantern light.",
   },
@@ -493,6 +502,7 @@ export const RAID_ATTACKS: Record<
   dive: {
     name: "Dive & Surface",
     view: "court",
+    answer: "islands",
     tip: "When the ripple follows you, lead it onto an island, then step off before it locks. It surfaces stranded on dry land.",
     summary:
       "A ripple follows you, then locks. Lead it onto an island and step off.",
@@ -500,6 +510,7 @@ export const RAID_ATTACKS: Record<
   wave: {
     name: "Tidal Wave",
     view: "court",
+    answer: "high-islands",
     tip: "A low wave (chapter 1) can be jumped. A high wave can't: be standing on an island when it passes.",
     summary:
       "A wave sweeps the arena. Jump a low one; stand on an island for a high one.",
@@ -512,6 +523,7 @@ export const RAID_ATTACKS: Record<
   hightide: {
     name: "High Tide",
     view: "court",
+    answer: "islands",
     tip: "Get onto an island before the water rises. Two fit on an island; a third gets pushed off.",
     summary: "The floor floods for a few seconds. Stand on an island.",
   },
@@ -581,6 +593,7 @@ export const RAID_ATTACKS: Record<
   "whale-song": {
     name: "Thunder Snore",
     view: "court",
+    answer: "quiet-zone",
     tip: "Stay inside the moving teal Quiet Zone until the snore ends. Everyone fits, but it's small.",
     summary: "Follow the moving Quiet Zone for four seconds.",
   },
@@ -613,12 +626,14 @@ export const RAID_ATTACKS: Record<
   "snuff-gale": {
     name: "Snuffing Gale",
     view: "court",
+    answer: "warned-braziers",
     tip: "Lumiwick blows a cold gale down the lane through a brazier: if nobody stands in that brazier's ring, its flame goes out. Anyone standing in a brazier's ring is sheltered; anyone else in the lane is hit and blown along it.",
     summary: "Hold the flame: stand in the brazier's ring, or leave the lane.",
   },
   "bound-wicks": {
     name: "Bound Wicks",
     view: "court",
+    answer: "warned-braziers",
     tip: "A burning wick ties braziers together: they only catch while every bound ring has a raider in it. Light them together before the fuse burns out, or the wick snaps: a Backdraft bursts from each bound brazier and every flame goes out.",
     summary:
       "Stand in every bound ring at once. Step out if the fuse runs out.",
@@ -639,6 +654,7 @@ export const RAID_ATTACKS: Record<
   "umbral-prism": {
     name: "Umbral Prism",
     view: "court",
+    answer: "mirrors",
     tip: "A dark prism on a raider blocks the light through them. A teammate or a mirror must shine the beam on them from a step away (alone: stand in the skylight's reach) before its timer runs out, or it shatters and the relay's hold is lost.",
     summary: "Hand the light to the marked raider before the prism shatters.",
   },
@@ -1473,44 +1489,30 @@ export const WORN_SLOTS: WornSlot[] = ["aura", "entrance", "frame", "victory"];
 export const isWornSlot = (slot: string): slot is WornSlot =>
   (WORN_SLOTS as string[]).includes(slot);
 export type RaidCosmetic =
-  | "cragbound"
-  | "cragstone"
   | "mountain-aura"
   | "mountainborn"
   | "conqueror"
   | "rockslide-flex"
-  | "seafoam"
-  | "pearlscale"
   | "riptide"
   | "reef"
   | "tidal-aura"
   | "splashdown"
-  | "dusk-colors"
-  | "moonlit-skin"
   | "shadowstep"
   | "crescent"
   | "nightmote"
   | "crescent-bow"
-  | "twilight-colors"
-  | "starlit-skin"
   | "dreamdrift"
   | "moonglass"
   | "lullaby-aura"
   | "sweet-dreams"
-  | "dawn-colors"
-  | "prismatic-skin"
   | "sunburst"
   | "stained-glass"
   | "halo-aura"
   | "rainbow-fan"
-  | "ember-colors"
-  | "cinderplume"
   | "firefall"
   | "brazier-frame"
   | "ember-aura"
   | "feather-fall"
-  | "static-colors"
-  | "thundercell"
   | "lightning-strike"
   | "conductor-frame"
   | "spark-aura"
@@ -1558,18 +1560,18 @@ export const RAID_REWARDS: RaidReward[] = [
   {
     id: "static-colors",
     boss: "storm-twins",
-    slot: "skin",
-    name: "Static colors",
-    description: "Storm blue with sunny yellow highlights",
+    slot: "title",
+    name: "Static Charge",
+    description: "Title",
     goal: "5 clears",
     rule: { kind: "clears", n: 5 },
   },
   {
     id: "thundercell",
     boss: "storm-twins",
-    slot: "skin",
-    name: "Thundercell skin",
-    description: "Cloud-white markings with electric blue lightning flecks",
+    slot: "title",
+    name: "Thundercell",
+    description: "Title",
     goal: "10 clears",
     rule: { kind: "clears", n: 10 },
   },
@@ -1658,18 +1660,18 @@ export const RAID_REWARDS: RaidReward[] = [
   {
     id: "ember-colors",
     boss: "emberwing",
-    slot: "skin",
-    name: "Ember colors",
-    description: "Burnished orange with warm golden highlights",
+    slot: "title",
+    name: "Emberborn",
+    description: "Title",
     goal: "5 clears",
     rule: { kind: "clears", n: 5 },
   },
   {
     id: "cinderplume",
     boss: "emberwing",
-    slot: "skin",
-    name: "Cinderplume skin",
-    description: "Charcoal feathers with glowing ember flecks",
+    slot: "title",
+    name: "Cinderplume",
+    description: "Title",
     goal: "10 clears",
     rule: { kind: "clears", n: 10 },
   },
@@ -1760,18 +1762,18 @@ export const RAID_REWARDS: RaidReward[] = [
   {
     id: "dawn-colors",
     boss: "prismatail",
-    slot: "skin",
-    name: "Dawn colors",
-    description: "Warm gold with rose and peach highlights",
+    slot: "title",
+    name: "Dawnchaser",
+    description: "Title",
     goal: "5 clears",
     rule: { kind: "clears", n: 5 },
   },
   {
     id: "prismatic-skin",
     boss: "prismatail",
-    slot: "skin",
-    name: "Prismatic skin",
-    description: "Crystal-white skin edged in rainbow light",
+    slot: "title",
+    name: "Prism Heart",
+    description: "Title",
     goal: "10 clears",
     rule: { kind: "clears", n: 10 },
   },
@@ -1860,18 +1862,18 @@ export const RAID_REWARDS: RaidReward[] = [
   {
     id: "cragbound",
     boss: "grumblecrag",
-    slot: "skin",
-    name: "Cragbound colors",
-    description: "Earthy gold colors",
+    slot: "title",
+    name: "Cragbound",
+    description: "Title",
     goal: "5 clears",
     rule: { kind: "clears", n: 5 },
   },
   {
     id: "cragstone",
     boss: "grumblecrag",
-    slot: "skin",
-    name: "Cragstone skin",
-    description: "Stone markings with glowing amber cracks",
+    slot: "title",
+    name: "Living Cragstone",
+    description: "Title",
     goal: "10 clears",
     rule: { kind: "clears", n: 10 },
   },
@@ -1978,18 +1980,18 @@ export const RAID_REWARDS: RaidReward[] = [
   {
     id: "seafoam",
     boss: "tidewyrm",
-    slot: "skin",
-    name: "Seafoam colors",
-    description: "Sea-glass teal and foam white",
+    slot: "title",
+    name: "Seafoam Rider",
+    description: "Title",
     goal: "5 clears",
     rule: { kind: "clears", n: 5 },
   },
   {
     id: "pearlscale",
     boss: "tidewyrm",
-    slot: "skin",
-    name: "Pearlscale skin",
-    description: "Shimmering scales with pearl freckles",
+    slot: "title",
+    name: "Pearlscale Diver",
+    description: "Title",
     goal: "10 clears",
     rule: { kind: "clears", n: 10 },
   },
@@ -2077,18 +2079,18 @@ export const RAID_REWARDS: RaidReward[] = [
   {
     id: "dusk-colors",
     boss: "gloomshade",
-    slot: "skin",
-    name: "Dusk colors",
-    description: "Twilight violet and lantern gold",
+    slot: "title",
+    name: "Duskwalker",
+    description: "Title",
     goal: "5 clears",
     rule: { kind: "clears", n: 5 },
   },
   {
     id: "moonlit-skin",
     boss: "gloomshade",
-    slot: "skin",
-    name: "Moonlit skin",
-    description: "A silver moon-glow with drifting stars",
+    slot: "title",
+    name: "Moonlit Wanderer",
+    description: "Title",
     goal: "10 clears",
     rule: { kind: "clears", n: 10 },
   },
@@ -2185,18 +2187,18 @@ export const RAID_REWARDS: RaidReward[] = [
   {
     id: "twilight-colors",
     boss: "somnara",
-    slot: "skin",
-    name: "Twilight colors",
-    description: "Lavender dusk with soft rose highlights",
+    slot: "title",
+    name: "Twilight Dozer",
+    description: "Title",
     goal: "5 clears",
     rule: { kind: "clears", n: 5 },
   },
   {
     id: "starlit-skin",
     boss: "somnara",
-    slot: "skin",
-    name: "Starlit skin",
-    description: "Midnight lavender with twinkling star flecks",
+    slot: "title",
+    name: "Starlit Dreamer",
+    description: "Title",
     goal: "10 clears",
     rule: { kind: "clears", n: 10 },
   },
@@ -2894,7 +2896,6 @@ export function raidLookOf(
 ): RaidLoadout {
   if (!progress) return {};
   if (progress.loadout) return { ...progress.loadout };
-  if (progress.equipped === "cragbound") return { skin: "cragbound" };
   if (progress.equipped === "mountain-aura") return { aura: "mountain-aura" };
   return {};
 }

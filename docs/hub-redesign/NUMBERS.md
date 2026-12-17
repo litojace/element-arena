@@ -24,7 +24,7 @@ Lv 1→50 is exactly the live game today (`packages/shared/src/journey.ts`: step
 | 90    | 10,575           | 322,500           | 100               |
 | 99    | 11,250           | 420,375           | 100               |
 
-Total XP to Lv 100: **431,625**. Level rewards (cosmetics/titles): Lv 15 Comet arrival · Lv 20 Trailblazer aura · Lv 25 Aurora colors · Lv 30 Title: Arena Vanguard · Lv 35 Meteor finale · Lv 40 Champion laurel · Lv 45 Astral aura · Lv 50 Title: Elemental Legend · Lv 55 Prism frame · Lv 60 Title: Arena Veteran · Lv 65 Nova entrance · Lv 70 Starlit colors · Lv 75 Title: Mythic Champion · Lv 80 Solar aura · Lv 85 Eclipse finale · Lv 90 Title: Ascendant · Lv 95 Prismatic laurel · Lv 100 Title: Element Master + prismatic frame.
+Total XP to Lv 100: **431,625**. Level rewards (cosmetics/titles): Lv 15 Comet arrival · Lv 20 Trailblazer aura · Lv 25 500 coins · Lv 30 Title: Arena Vanguard · Lv 35 Meteor finale · Lv 40 Champion laurel · Lv 45 Astral aura · Lv 50 Title: Elemental Legend · Lv 55 Prism frame · Lv 60 Title: Arena Veteran · Lv 65 Nova entrance · Lv 70 1,500 coins · Lv 75 Title: Mythic Champion · Lv 80 Solar aura · Lv 85 Eclipse finale · Lv 90 Title: Ascendant · Lv 95 Prismatic laurel · Lv 100 Title: Element Master + prismatic frame.
 
 ## Missions, Daily Spark, season
 
