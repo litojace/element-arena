@@ -15,7 +15,7 @@ import {
  * each waits in a queue and a frame paints it on the page and adds it as a
  * texture, taking on more only while it has budget left (groundBudget): a
  * floor has its painting and its upload in frames of their own, and a
- * staged floor (FloorPaint, courts/types.ts) one stage of its painting a
+ * staged floor (StagedPaint, courts/types.ts) one stage of its painting a
  * frame.
  * The scene's `pending` set (ArenaScene.floorPending) holds what the court
  * on show still waits for: the loading screen waits for it to empty

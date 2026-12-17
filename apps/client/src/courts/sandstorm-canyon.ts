@@ -2110,7 +2110,7 @@ function sandField(...args: Parameters<typeof sandFieldStages>) {
  * Sand over a world rect, texel by texel at `cell` px: the swell worked out
  * once per texel, its light from the neighbours. `skip` leaves texels clear.
  * With `fine`, the ripples are laid over it at `fine` px per texel. Three
- * stages (FloorPaint): the field, its ripples, the bands' ripples.
+ * stages (StagedPaint): the field, its ripples, the bands' ripples.
  */
 function* sandFieldStages(
   c: Ctx,
@@ -2581,10 +2581,10 @@ function edgeFade(c: Ctx) {
 }
 
 /**
- * The floor in five stages of about equal time (FloorPaint): the sand's
- * three passes, then its grain and cracks, then what lies on it. Painted in
- * one go it was the largest picture of any court (1.3–1.5 s at a 6x CPU
- * throttle; about 0.35 s per stage now).
+ * The floor in five stages (StagedPaint): the sand's three passes, then
+ * its grain and cracks, then what lies on it. Painted in one go it was the
+ * largest picture of any court (1.25–1.5 s at a 6x CPU throttle; 0.15–0.4 s
+ * a stage now).
  */
 function* floor(c: Ctx, layout: CourtLayout) {
   const blocks = layout.obstacles;

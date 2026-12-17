@@ -3,14 +3,14 @@ import type { CourtLayout } from "@arena/shared";
 export type Ctx = CanvasRenderingContext2D;
 export type Rect = { x: number; y: number; w: number; h: number };
 /**
- * What a floor painter returns: nothing (painted in one go), or its stages
- * (a generator that yields between them). The battle paints a staged floor
- * one stage a frame on the same canvas (court-paint/ground-textures.ts), so
- * no frame holds all of a big floor; anything else paints it whole
- * (paintCourtFloor). A stage ends only where the canvas's state is back to
- * where it began (every save restored).
+ * What a big picture's painter returns: nothing (painted in one go), or its
+ * stages (a generator that yields between them). The battle paints a
+ * staged picture one stage a frame on the same canvas
+ * (court-paint/ground-textures.ts), so no frame holds all of it; anything
+ * else paints it whole (paintEveryStage). Nothing else draws on the canvas
+ * between stages, so the picture is the same either way.
  */
-export type FloorPaint = void | Iterable<void>;
+export type StagedPaint = void | Iterable<void>;
 
 /**
  * One PvP court's pictures, each baked once into a canvas (arena-courts.ts
@@ -19,7 +19,7 @@ export type FloorPaint = void | Iterable<void>;
  */
 export interface CourtArt {
   /** The court's floor (1600 × 900): ground, hazards at rest, block shadows. */
-  floor(c: Ctx, layout: CourtLayout): FloorPaint;
+  floor(c: Ctx, layout: CourtLayout): StagedPaint;
   /**
    * One block, drawn in world px inside its footprint (the picture fills the
    * footprint exactly; BLOCK_PAD of room round it for chips and glints).
@@ -32,5 +32,5 @@ export interface CourtArt {
   /** Above the stands: COURT_BEYOND tall, ending at world y -STANDS. */
   beyond(c: Ctx): void;
   /** Round everything (SURROUND_RECT, from its corner). */
-  surround(c: Ctx): void;
+  surround(c: Ctx): StagedPaint;
 }

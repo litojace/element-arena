@@ -1,7 +1,7 @@
 import { WORLD_ART } from "../../../packages/shared/src/world-art";
 import { ARENAS, RULES, type CourtLayout } from "@arena/shared";
 import { COURT_ART } from "./courts";
-import { paintEveryStage } from "./courts/kit";
+import { paintEveryStage, stagesOf } from "./courts/kit";
 
 /**
  * The duel courts' plumbing (Bamboo Dojo, Lily Marsh, Sweet Kitchen, Toy Box:
@@ -382,17 +382,9 @@ function grade(c: Ctx, warm: number, vignette: number) {
 export function paintCourtFloor(c: Ctx, id: CourtId, layout: CourtLayout) {
   paintEveryStage(courtFloorStages(c, id, layout));
 }
-/**
- * The same floor, one stage per step (FloorPaint): a floor painted in one
- * go is one step.
- */
-export function* courtFloorStages(
-  c: Ctx,
-  id: CourtId,
-  layout: CourtLayout,
-): Generator<void, void, undefined> {
-  const stages = COURT_ART[id].floor(c, layout);
-  if (stages) yield* stages;
+/** The same floor, one stage per step (StagedPaint, courts/types.ts). */
+export function* courtFloorStages(c: Ctx, id: CourtId, layout: CourtLayout) {
+  yield* stagesOf(COURT_ART[id].floor(c, layout));
 }
 
 /** How much room a block's picture has around its footprint (for chips and the gem's glow). */
@@ -494,7 +486,11 @@ export const SURROUND_STRIPS = [
  * apron and the world beyond the stands are drawn over it.
  */
 export function paintCourtSurround(c: Ctx, id: CourtId) {
-  COURT_ART[id].surround(c);
+  paintEveryStage(courtSurroundStages(c, id));
+}
+/** The same surround, one stage per step (StagedPaint, courts/types.ts). */
+export function* courtSurroundStages(c: Ctx, id: CourtId) {
+  yield* stagesOf(COURT_ART[id].surround(c));
 }
 /**
  * The far side of each court above its stands, a W×COURT_BEYOND picture

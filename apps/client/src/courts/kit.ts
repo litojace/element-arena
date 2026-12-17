@@ -12,7 +12,7 @@ import {
   clamp01,
   type RGB,
 } from "../world-art/kit";
-import type { Ctx, Rect } from "./types";
+import type { Ctx, Rect, StagedPaint } from "./types";
 
 /**
  * Painting tools the redesigned courts share: the same camera and sun as the
@@ -184,9 +184,15 @@ export function glow(
   c.restore();
 }
 
-/** Paint all of a staged picture now (FloorPaint, types.ts). */
+/** Paint all of a staged picture now (StagedPaint, types.ts). */
 export function paintEveryStage(stages: Iterator<void>) {
   while (!stages.next().done) continue;
+}
+/** A painter's stages: one step for a picture painted in one go (StagedPaint). */
+export function* stagesOf(
+  painted: StagedPaint,
+): Generator<void, void, undefined> {
+  if (painted) yield* painted;
 }
 
 /**
@@ -202,6 +208,23 @@ export function texture(
   cell: number,
   color: (wx: number, wy: number) => RGB | [number, number, number, number],
 ) {
+  paintEveryStage(textureStages(c, x0, y0, w, h, cell, color));
+}
+/**
+ * texture() in `parts` stages (StagedPaint): its texels worked out a band
+ * of rows at a time, in the same order, then laid on the canvas at once in
+ * the last, so the picture is the same.
+ */
+export function* textureStages(
+  c: Ctx,
+  x0: number,
+  y0: number,
+  w: number,
+  h: number,
+  cell: number,
+  color: (wx: number, wy: number) => RGB | [number, number, number, number],
+  parts = 1,
+): Generator<void, void, undefined> {
   const tw = Math.max(1, Math.ceil(w / cell)),
     th = Math.max(1, Math.ceil(h / cell));
   const cv = document.createElement("canvas");
@@ -209,15 +232,19 @@ export function texture(
   cv.height = th;
   const g = cv.getContext("2d")!;
   const img = g.createImageData(tw, th);
-  for (let j = 0; j < th; j++)
-    for (let i = 0; i < tw; i++) {
-      const col = color(x0 + (i + 0.5) * cell, y0 + (j + 0.5) * cell);
-      const k = (j * tw + i) * 4;
-      img.data[k] = col[0];
-      img.data[k + 1] = col[1];
-      img.data[k + 2] = col[2];
-      img.data[k + 3] = col.length > 3 ? (col as number[])[3] : 255;
-    }
+  for (let part = 0; part < parts; part++) {
+    if (part) yield;
+    const j1 = Math.round((th * (part + 1)) / parts);
+    for (let j = Math.round((th * part) / parts); j < j1; j++)
+      for (let i = 0; i < tw; i++) {
+        const col = color(x0 + (i + 0.5) * cell, y0 + (j + 0.5) * cell);
+        const k = (j * tw + i) * 4;
+        img.data[k] = col[0];
+        img.data[k + 1] = col[1];
+        img.data[k + 2] = col[2];
+        img.data[k + 3] = col.length > 3 ? (col as number[])[3] : 255;
+      }
+  }
   g.putImageData(img, 0, 0);
   c.save();
   c.imageSmoothingEnabled = true;

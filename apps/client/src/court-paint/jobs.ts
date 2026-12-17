@@ -12,7 +12,7 @@ import {
   paintCourtBlock,
   courtFloorStages,
   paintCourtStands,
-  paintCourtSurround,
+  courtSurroundStages,
   type CourtId,
 } from "../arena-courts";
 import { paintEveryStage } from "../courts/kit";
@@ -156,9 +156,9 @@ export function paintJob(ctx: CanvasRenderingContext2D, job: PaintJob) {
 }
 
 /**
- * The same picture, one stage per step (FloorPaint, courts/types.ts): a
- * staged court floor pauses between its stages; every other picture is one
- * step. The steps paint the one context in order, so the picture is the
+ * The same picture, one stage per step (StagedPaint, courts/types.ts): a
+ * staged court floor or surround pauses between its stages; every other
+ * picture is one step. The steps paint the one context in order, so the picture is the
  * same however many frames they are spread over.
  */
 export function* paintJobStages(
@@ -180,7 +180,7 @@ export function* paintJobStages(
     case "beyond":
       return paintCourtBeyond(ctx, job.court);
     case "surround":
-      return paintCourtSurround(ctx, job.court);
+      return yield* courtSurroundStages(ctx, job.court);
     case "floor":
       return yield* floorStages(ctx, job.id, job.layout);
     case "block":
