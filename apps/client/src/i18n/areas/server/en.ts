@@ -57,6 +57,7 @@ export const server = {
   "server.account.photoSave":
     "Your picture couldn't be saved. Please try again in a moment.",
   "server.account.slot": "That item belongs in another slot.",
+  "server.account.unknownItem": "Unknown item.",
   "server.account.page": "Invalid page.",
   "server.account.player": "Invalid player.",
   "server.account.matchGone": "That match is no longer available.",

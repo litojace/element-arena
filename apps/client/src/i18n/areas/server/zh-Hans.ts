@@ -38,6 +38,7 @@ const lines: Lines<typeof server> = {
   "server.account.photoRead": "无法读取这张图片。",
   "server.account.photoSave": "图片没能保存，请稍后再试。",
   "server.account.slot": "这件物品属于别的栏位。",
+  "server.account.unknownItem": "未知的物品。",
   "server.account.page": "无效的页面。",
   "server.account.player": "无效的玩家。",
   "server.account.matchGone": "这场对战已无法查看。",

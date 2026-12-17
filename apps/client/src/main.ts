@@ -88,7 +88,6 @@ import {
   stopWatching,
 } from "./party/party";
 import {
-  arenaWait,
   battleLoadMarks,
   bindBattleRenderer,
   floorBake,
@@ -1490,7 +1489,6 @@ const arenaSceneDeps = {
   pvpSpectator,
   coach,
   battleLoadMarks,
-  arenaWait,
   moundChurn,
   raidAttackKey,
   measureRaidControls,
@@ -1554,7 +1552,6 @@ const battleHudDeps = {
   syncRevealFlip,
   scheduleRevealEnd,
   skinOf,
-  identityOf,
   rushLabel,
   crownLabel,
   renderWatchOverlay,

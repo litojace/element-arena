@@ -43,6 +43,7 @@ const lines: Lines<typeof server> = {
   "server.account.photoRead": "Không đọc được ảnh đó.",
   "server.account.photoSave": "Chưa lưu được ảnh của bạn. Lát nữa thử lại nha.",
   "server.account.slot": "Món đó thuộc ô khác cơ.",
+  "server.account.unknownItem": "Món này lạ hoắc à.",
   "server.account.page": "Trang không hợp lệ.",
   "server.account.player": "Người chơi không hợp lệ.",
   "server.account.matchGone": "Trận đó không còn xem được nữa.",

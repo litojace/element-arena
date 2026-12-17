@@ -37,11 +37,7 @@ function wornFrame(champion: CharacterId) {
   return `<span class="reveal-worn-frame">${framePortrait(fighterAvatar(champion, "reveal-founder-frame"), FOUNDER_PACK.frameId)}</span>`;
 }
 function wornAura(champion: CharacterId) {
-  const aura = cosmeticPicture(
-    FOUNDER_PACK.auraId,
-    champion,
-    "reveal-founder-aura",
-  );
+  const aura = cosmeticPicture(FOUNDER_PACK.auraId);
   const fighter = scopeIds(fighterArt(champion), "reveal-founder-fighter");
   return `<span class="reveal-worn-aura">${aura}<span class="reveal-worn-fighter">${fighter}</span></span>`;
 }

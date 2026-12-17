@@ -142,8 +142,8 @@ describe("a canvas-drawn stage keeps its rig parts as pixels", () => {
     const { textures } = stage();
     const other = texture(new FakeImage("court"));
     textures.emit("addtexture", "court-floor", other);
-    const restyled = texture(new FakeCanvas());
-    textures.emit("addtexture", `galaxy-colours:${KEY}`, restyled);
+    const painted = texture(new FakeCanvas());
+    textures.emit("addtexture", KEY, painted);
     expect(canvases).toHaveLength(0);
     expect(other.source[0].image).toBeInstanceOf(FakeImage);
   });

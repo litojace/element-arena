@@ -83,7 +83,6 @@ test("the Shop and Wardrobe catalogue shows still effects; the stage plays them"
         "galaxy-entrance",
         "galaxy-victory",
         "galaxy-frame",
-        "galaxy-colours",
         "candy-frame",
       ],
       raids: {
@@ -110,7 +109,6 @@ test("the Shop and Wardrobe catalogue shows still effects; the stage plays them"
         "galaxy-aura",
         "galaxy-entrance",
         "galaxy-victory",
-        "galaxy-colours",
       ]),
     );
     await page.waitForTimeout(800);

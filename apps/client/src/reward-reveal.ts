@@ -128,7 +128,7 @@ function cardArt(r: RevealItem, champion: CharacterId) {
     return `<span class="reveal-title-art">${titleTag(r.title ?? r.name, titleColorOf(r.title ?? r.name), { wrap: true })}</span>`;
   if (r.slot === "coins")
     return `<span class="reveal-coin-art">${menuIcon("coin")}</span>`;
-  return itemPicture(r.id, champion, `reveal-${r.id}`);
+  return itemPicture(r.id, `reveal-${r.id}`);
 }
 
 export function rewardCard(

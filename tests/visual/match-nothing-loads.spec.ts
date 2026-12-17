@@ -1,6 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 import { CHARACTERS, RULES } from "../../packages/shared/src/index";
-import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { PET_SKIN_BY_ID } from "../../packages/shared/src/pets";
 import {
   openHub,
@@ -18,14 +17,9 @@ import {
  * room's first snapshot in its briefing, the loading screen (arenaLoading),
  * then a fight in which everyone runs in circles (every facing), casts every
  * skill and their ultimate, with what the loading screen used to leave for
- * the fight:
- *
- * - all-fighter Skins (a raid clear's colours) and no Shop skin: each
- *   layer's restyled copy was made the first time it was drawn, so a
- *   fighter's first turn to each side made a dozen in that frame (on main,
- *   8 Dec: 36 textures and 36 canvas read-backs in twelve seconds of each
- *   of these fights);
- * - pets: their pictures and parts are painted and added off the frame loop.
+ * the fight: pets, whose pictures and parts are painted and added off the
+ * frame loop. (All-fighter Skins, Colors, were restyled ahead here too until
+ * they were removed, owner 16 Dec 2026.)
  *
  * Counted while the fight runs, and all must be none: textures added to the
  * game (but a floating label's own canvas), canvas read-backs
@@ -41,7 +35,6 @@ import {
 const FIGHT_MS = 12_000;
 /** The Spire: a floor, the stairs, the cards and some of the next floor. */
 const CLIMB_MS = 24_000;
-const SKINS = LOOK_ITEMS.filter((i) => i.slot === "skin").map((i) => i.id);
 /**
  * MNL_LEGEND=<collection> (e.g. hon-viet): every fighter also wears its
  * Legendary of that collection, so a Legendary's own effects in a fight are
@@ -79,21 +72,6 @@ async function instrument(page: Page) {
       // (Not the one pixel Phaser reads from every new canvas texture, a
       // floating label's own among them: CanvasTexture's constructor.)
       const [, , width, height] = args;
-      // A device slow to restyle (SLOW below): a Skin layer's read-back
-      // (cosmeticLayer) takes this much longer.
-      const slow = w.__slowRestyle;
-      if (
-        slow?.left > 0 &&
-        width * height > 4 &&
-        /cosmetics/.test(new Error().stack ?? "")
-      ) {
-        if (slow.skip > 0) slow.skip--;
-        else {
-          slow.left--;
-          const from = performance.now();
-          while (performance.now() - from < slow.ms);
-        }
-      }
       if (w.__live && width * height > 4)
         w.__made.reads.push(
           `${width}x${height} ` +
@@ -123,11 +101,11 @@ type Mode = "ffa" | "duel" | "teams" | "raid" | "spire" | "practice";
 /**
  * A room of the real Arena in its briefing (a PvP mode, a raid on Cragmuff,
  * the Spire's first floor with two climbers) or a practice room, every
- * fighter in an all-fighter Skin with a pet, and no Shop skin.
+ * fighter with a pet, and no Shop skin.
  */
 async function openMatch(page: Page, mode: Mode) {
   await page.evaluate(
-    async ({ mode, skins, pets, legend }) => {
+    async ({ mode, pets, legend }) => {
       const w = window as any;
       const m = await import("/rooms.ts");
       let a: any;
@@ -166,7 +144,6 @@ async function openMatch(page: Page, mode: Mode) {
         p.championLooks = legend
           ? { [p.character]: { skin: `${p.character}-${legend}`, stage: 3 } }
           : {};
-        p.raidLook = { skin: skins[(i * 2 + 1) % skins.length] };
         p.pet = pets[i % pets.length];
       });
       if (champions.length) a.start();
@@ -178,7 +155,7 @@ async function openMatch(page: Page, mode: Mode) {
       w.__pack = () => m.packSnapshot(a.snapshot());
       w.__snap = w.__pack();
     },
-    { mode, skins: SKINS, pets: PETS, legend: LEGEND },
+    { mode, pets: PETS, legend: LEGEND },
   );
   await openPlayPanel(page);
   if (mode === "practice") await startPractice(page);
@@ -214,27 +191,32 @@ async function artLooksOver(page: Page) {
 /**
  * A fighter's art found blank and loaded again before the fight (rig-health.ts:
  * a canvas's pixels lost, or a renderer that came up slow; CI's raid, 15 Dec,
- * made all 48 of Pyranda's Skin layers again in the fight). Here Pyranda's
- * Skin layers are blanked and the art looked at: the repair takes them away,
- * and they must be made again before the fight, as they were the first time.
+ * made all 48 of Pyranda's layers again in the fight). Here Pyranda's
+ * painted layers are blanked and the art looked at: the repair takes them
+ * away, and they must be made again before the fight, as they were the first
+ * time.
  */
 async function repairBeforeTheFight(page: Page, repairs: string[]) {
   const keys: string[] = await page.evaluate(() => {
     const w = window as any;
     const game = w.__perfGame;
     const keys = Object.keys(game.textures.list).filter((k: string) =>
-      /-colours:rig-pyranda-/.test(k),
+      k.startsWith("rig-pyranda-"),
     );
+    const blanked: string[] = [];
     for (const key of keys) {
       const source = game.textures.get(key).getSourceImage() as
         HTMLCanvasElement | undefined;
-      source?.getContext?.("2d")?.clearRect(0, 0, source.width, source.height);
+      const g = source?.getContext?.("2d");
+      if (!g) continue;
+      g.clearRect(0, 0, source!.width, source!.height);
+      blanked.push(key);
     }
     game.scene.getScene("arena").checkArtSoon("renderer");
-    return keys;
+    return blanked;
   });
-  // CI's raid made all of Pyranda's Skin layers in the fight (15 Dec): if
-  // none are made yet, say what the scene knows of her art.
+  // CI's raid made all of Pyranda's layers in the fight (15 Dec): if none
+  // are painted yet, say what the scene knows of her art.
   const state =
     keys.length > 20
       ? ""
@@ -247,23 +229,18 @@ async function repairBeforeTheFight(page: Page, repairs: string[]) {
           );
           return JSON.stringify({
             base: list.filter((k) => k.startsWith("rig-pyranda-")).length,
-            styled: list.filter((k) => /-colours:rig-/.test(k)).length,
             looks: looks.map((n: string) => ({
               name: n,
               hasArt: scene.fighters.hasArt(n),
               ready: scene.fighters.isReady(n),
               gaveUp: scene.fighters.gaveUp(n),
             })),
-            restyled: [...scene.restyled],
-            skins: (w.__arena.players as any[]).map(
-              (p) => `${p.character}:${p.raidLook?.skin}`,
-            ),
             phase: w.__arena.phase,
           });
         });
   expect(
     keys.length,
-    `Pyranda's Skin layers before the repair ${state}`,
+    `Pyranda's painted layers before the repair ${state}`,
   ).toBeGreaterThan(20);
   await expect
     .poll(() => repairs.length, { timeout: 20_000, message: "art repairs" })
@@ -440,7 +417,6 @@ async function madeDuring(page: Page, ms: number) {
       echoes: (w.__arena.players as { echo?: boolean; hp: number }[]).filter(
         (p) => p.echo && p.hp > 0,
       ).length,
-      restyled: keys.filter((k) => /-colours:/.test(k)).length,
       // Whose art the battle loaded, and whom this test seated (none: the
       // harness's own room).
       loaded: fighters.filter((id) =>
@@ -463,41 +439,16 @@ const label = (key: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(key);
 /** Marks a texture made between two Spire floors (no fight on). */
 const BETWEEN = " (between floors)";
 
-/**
- * A slow device while the match loads (arena-wait.ts). The loading screen
- * once let go 20 s after it began, whatever was still coming in, and
- * restyled Skins in 4 ms of each frame, however long the frame: on CI's
- * renderer a Spire climb's hundred layers were not done in time and 27
- * were made in the fight (main red, 10 Dec). Two such devices, made the
- * same on any machine:
- *
- * - "restyle": slow at the restyling itself. Fifty layers take half a
- *   second each, 25 s in all, a frame at a time (after the thirty the
- *   fighters' first drawing makes at once): the loading screen holds while
- *   they keep coming, past the old 20 s, until every layer is made.
- * - "frames": four frames a second, and a layer takes 5 ms (so the old
- *   4 ms a frame fitted one: a hundred frames, 25 s). A frame now gives
- *   its share of the time it really takes, a dozen layers each.
- */
-const SLOW = {
-  restyle: { skip: 30, left: 50, ms: 500, frameMs: 0 },
-  frames: { skip: 0, left: 1e6, ms: 5, frameMs: 250 },
-} as const;
-/** Frames from the first restyled layer to the last, on SLOW.frames. */
-const RESTYLE_FRAMES_MAX = 40;
-
-for (const [mode, slow, repaired] of [
+for (const [mode, repaired] of [
   ["ffa"],
   ["duel"],
-  ["duel", "restyle"],
-  ["duel", "frames"],
   ["teams"],
   ["raid"],
-  ["raid", undefined, true],
+  ["raid", true],
   ["spire"],
   ["practice"],
-] as [Mode, (keyof typeof SLOW)?, boolean?][])
-  test(`nothing is made or fetched once the fight has started (${mode}${slow ? `, loaded on a device with slow ${slow}` : ""}${repaired ? ", a fighter's art repaired before the fight" : ""})`, async ({
+] as [Mode, boolean?][])
+  test(`nothing is made or fetched once the fight has started (${mode}${repaired ? ", a fighter's art repaired before the fight" : ""})`, async ({
     browser,
   }) => {
     test.setTimeout(180_000);
@@ -517,72 +468,9 @@ for (const [mode, slow, repaired] of [
       });
       await instrument(page);
       const errors = await openHub(page);
-      if (slow)
-        await page.evaluate((slow) => {
-          const w = window as any;
-          w.__slowRestyle = { skip: slow.skip, left: slow.left, ms: slow.ms };
-          // Each frame: how many restyled layers the game has, and no
-          // frame sooner than frameMs after the one before.
-          const load = (w.__slowLoad = {
-            on: true,
-            frames: 0,
-            first: -1,
-            last: -1,
-            layers: 0,
-          });
-          const tick = (at: number) => {
-            if (!load.on) return;
-            load.frames++;
-            const list = w.__perfGame?.textures.list ?? {};
-            let layers = 0;
-            for (const key in list) if (key.includes("-colours:")) layers++;
-            if (layers !== load.layers) {
-              if (load.first < 0) load.first = load.frames;
-              load.last = load.frames;
-              load.layers = layers;
-            }
-            while (performance.now() - at < slow.frameMs);
-            requestAnimationFrame(tick);
-          };
-          requestAnimationFrame(tick);
-        }, SLOW[slow]);
-      const loadFrom = Date.now();
-      let layersAtLoad = -1;
       await openMatch(page, mode);
       await loaded(page, mode);
       await artLooksOver(page);
-      if (slow) {
-        // The fight itself runs at the machine's own pace.
-        const load = await page.evaluate(() => {
-          const w = window as any;
-          w.__slowLoad.on = false;
-          w.__slowRestyle.left = 0;
-          return w.__slowLoad as {
-            frames: number;
-            first: number;
-            last: number;
-            layers: number;
-          };
-        });
-        const ms = Date.now() - loadFrom;
-        layersAtLoad = load.layers;
-        console.log("SLOW_LOAD", mode, slow, JSON.stringify({ ...load, ms }));
-        // With MNL_LEGEND the champion's Legendary wins over the raid Skin,
-        // so nothing is restyled: the restyle premises don't apply.
-        if (slow === "restyle") {
-          // The premise: longer than the loading screen once waited.
-          if (!LEGEND)
-            expect(ms, "ms the match took to load").toBeGreaterThan(20_000);
-        } else {
-          expect(ms / load.frames, "ms a frame").toBeGreaterThanOrEqual(
-            SLOW.frames.frameMs - 1,
-          );
-          expect(
-            load.last - load.first,
-            "frames the restyling took",
-          ).toBeLessThanOrEqual(RESTYLE_FRAMES_MAX);
-        }
-      }
       if (repaired) await repairBeforeTheFight(page, repairs);
       await fight(page, mode);
       // The round starts (its countdown, the camera).
@@ -592,7 +480,6 @@ for (const [mode, slow, repaired] of [
         "NOTHING_LOADS",
         mode,
         JSON.stringify({
-          restyled: r.restyled,
           pets: r.pets,
           ...(mode === "spire" ? { floor: r.floor, echoes: r.echoes } : {}),
           textures: r.made.textures.filter((k) => !label(k)),
@@ -602,16 +489,6 @@ for (const [mode, slow, repaired] of [
           decodes: r.made.decodes,
         }),
       );
-      // The scenario is what it says: Skins restyled and pets in the game
-      // (not with MNL_LEGEND: a Legendary wins over the raid Skin).
-      if (!LEGEND)
-        expect(r.restyled, "restyled layers in the game").toBeGreaterThan(20);
-      // A slow device's loading screen held until every one was made.
-      if (slow)
-        expect(
-          layersAtLoad,
-          "restyled layers when the loading screen let go",
-        ).toBe(r.restyled);
       // The room the game saw is the one seated here, from its first
       // snapshot: no other fighter's art was ever loaded. (The harness's
       // fake server once let the client's "browse" through in a briefing,
@@ -619,7 +496,7 @@ for (const [mode, slow, repaired] of [
       // loaded() pushed the arena's own snapshot, and Pyranda only then.
       // "I'm ready" was still open from Voltkit's load, so the fight began
       // while Pyranda's art was coming in, and CI's slower renderer made
-      // her 48 Skin layers in it: main's raid, 15 Dec.)
+      // her 48 layers in it: main's raid, 15 Dec.)
       if (r.seated.length)
         expect(r.loaded.sort(), "fighters whose art the battle loaded").toEqual(
           [...new Set(r.seated)].sort(),

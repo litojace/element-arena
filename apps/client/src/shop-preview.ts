@@ -10,7 +10,6 @@ import { rigAssets, skinSuffix, type RigAsset } from "./animation/assets";
 import { FighterRig } from "./animation/rig";
 import { loadRigTextures, setRigTextureScale } from "./animation/rig-textures";
 import { keepRigPartsAsPixels } from "./animation/rig-raster";
-import { SKINS } from "./animation/cosmetics";
 import { DRAWN_ENTRANCES, drawCollectionAura } from "./skins/collection-fx";
 import { auraScale as auraSizeFor } from "./aura-size";
 import { liftedViewBox, stageLift } from "./fighter-art";
@@ -800,13 +799,8 @@ export function mountShopPreview(
       for (const key of [...cached.keys()]) {
         if (cached.size <= cap) break;
         if (keep.has(key)) continue;
-        for (const asset of cached.get(key)!) {
-          for (const texture of [
-            asset.key,
-            ...SKINS.map((skin) => `${skin}:${asset.key}`),
-          ])
-            if (this.textures.exists(texture)) this.textures.remove(texture);
-        }
+        for (const asset of cached.get(key)!)
+          if (this.textures.exists(asset.key)) this.textures.remove(asset.key);
         cached.delete(key);
       }
     }

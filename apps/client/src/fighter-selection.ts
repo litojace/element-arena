@@ -14,7 +14,6 @@ import {
 } from "./fighter-art";
 import { STAGE_FLOOR_Y } from "./ground";
 import { CREATURE_VIEWBOX } from "./creature-design";
-import { colourPreview } from "./colour-preview";
 import type { RaidLoadout } from "../../../packages/shared/src/raid";
 /** Your equipped Shop skins, shown on the roster cards and detail art. */
 let worn: Partial<Record<CharacterId, { skin: string; stage: number }>> = {};
@@ -47,10 +46,9 @@ function art(
   const svg = fighterArt(id, large ? undefined : rosterPortraitFrame(id), skin);
   const framed = large ? withSoftGround(svg, id) : svg;
   const scope = scopeName ?? (large ? "detail" : "card");
-  // As the Wardrobe shows it: the fighter skin, else the shared Colors. No
-  // element aura: the Shop, Wardrobe and battle rigs don't wear one either.
-  const palette = !skin && look.skin ? look.skin : "";
-  return scopeIds(palette ? colourPreview(framed, palette) : framed, scope);
+  // As the Wardrobe shows it, in the fighter skin. No element aura: the
+  // Shop, Wardrobe and battle rigs don't wear one either.
+  return scopeIds(framed, scope);
 }
 /**
  * The padded frame the large fighter art is shown in wherever the live rig

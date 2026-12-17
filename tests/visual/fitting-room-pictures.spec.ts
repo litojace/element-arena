@@ -221,7 +221,6 @@ for (const size of SIZES)
           "voltkit-midnight",
           "voltkit-stormcrown",
           "galaxy-aura",
-          "candy-colours",
           // Every frame, for the Wardrobe's frame grid.
           ...["candy", "galaxy", "retro", "festival", "garden", "winter"].map(
             (set) => `${set}-frame`,

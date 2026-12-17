@@ -208,7 +208,7 @@ const seasonSlot = (slot: string) =>
   translated(`progress.journey.slot.${slot}`, `Season ${slot}`);
 const crown = `<svg class="journey-crown" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 29h24l-2-15-6 6-4-10-4 10-6-6z" fill="var(--ui-accent)"/><path d="M9 33h22" stroke="var(--ui-accent)" stroke-width="2.5" stroke-linecap="round"/></svg>`;
 const picture = (id: string, d: JourneyData, scope: string) =>
-  itemPicture(id, d.champion, scope);
+  itemPicture(id, scope);
 
 function spark(j: Journey | undefined) {
   if (!j?.spark) return "";

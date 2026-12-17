@@ -1,7 +1,6 @@
 import type { Fighter } from "@arena/shared";
-import { fighterAvatar, scopeIds, svgPicture } from "./fighter-art";
+import { fighterAvatar, svgPicture } from "./fighter-art";
 import { wornArt } from "./skins/skin-art";
-import { colourPreview } from "./colour-preview";
 import {
   FRAME_MAX_STARS,
   frameStars,
@@ -65,17 +64,10 @@ export function portraitCosmetics(p: Portrait) {
  */
 export function portraitAvatar(p: Portrait, scope: string, picture = false) {
   const skin = p.championLooks?.[p.character];
-  // Use the same palette as the live rig; equipped champion skins take priority.
-  const colours = !wornArt(p.character, skin) ? p.raidLook?.skin : null;
-  const inline = () => {
-    const art = fighterAvatar(p.character, scope, skin);
-    return colours
-      ? scopeIds(colourPreview(art, colours), `${scope}-colors`)
-      : art;
-  };
+  const inline = () => fighterAvatar(p.character, scope, skin);
   return picture
     ? svgPicture(
-        `${p.character} ${JSON.stringify(skin ?? null)} ${colours ?? ""}`,
+        `${p.character} ${JSON.stringify(skin ?? null)}`,
         inline,
         p.character,
       )

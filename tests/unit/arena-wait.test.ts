@@ -3,8 +3,6 @@ import {
   ARENA_WAIT_MAX_MS,
   ARENA_WAIT_TOTAL_MAX_MS,
   ArenaWait,
-  RESTYLE_MS_MIN,
-  restyleBudget,
 } from "../../apps/client/src/arena-wait";
 
 describe("how long a match's loading screen waits", () => {
@@ -57,25 +55,5 @@ describe("how long a match's loading screen waits", () => {
     expect(wait.waiting).toBe(false);
     expect(wait.holds(90_000, "a")).toBe(true);
     expect(wait.holds(90_000 + ARENA_WAIT_MAX_MS - 1, "a")).toBe(true);
-  });
-});
-
-describe("the time a frame gives to restyling Skins ahead", () => {
-  it("is 4 ms at 60 frames a second, as it was", () => {
-    expect(restyleBudget(1000 / 60)).toBe(RESTYLE_MS_MIN);
-    expect(restyleBudget(0)).toBe(RESTYLE_MS_MIN);
-    expect(restyleBudget(8)).toBe(RESTYLE_MS_MIN);
-  });
-
-  it("is the same share of a slow frame, so the work takes the same time on the clock", () => {
-    // 100 layers of 12 ms each on a phone at 5 frames a second: 20 s at
-    // one layer in each frame's 4 ms (the whole of the old wait); now 5 s.
-    const per = (frameMs: number) => {
-      const layers = Math.max(1, Math.ceil(restyleBudget(frameMs) / 12));
-      return (100 / layers) * frameMs;
-    };
-    expect(restyleBudget(200)).toBeCloseTo(48, 6);
-    expect(per(200)).toBeLessThanOrEqual(5000);
-    expect(per(200)).toBeLessThan(per(1000 / 60) * 3.1);
   });
 });

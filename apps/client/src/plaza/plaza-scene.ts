@@ -1361,28 +1361,22 @@ export function openPlaza(options: PlazaScreenOptions) {
   const art = new Map<string, FighterImage>();
   // The <img> (its src shows in cards and the feed) carries `sprite`, the
   // bitmap the canvas draws once it is painted (see plaza-sprite.ts).
-  // `colour`: the all-fighter Skin slot (a palette such as candy-colours),
-  // shown when no champion skin is worn, as in battle and on portraits.
-  const imageFor = (
-    character: string,
-    skin: SkinLook | null,
-    colour: string | null = null,
-  ) => {
-    const key = `${character}:${skin?.skin ?? ""}:${skin?.stage ?? 1}:${colour ?? ""}`;
+  const imageFor = (character: string, skin: SkinLook | null) => {
+    const key = `${character}:${skin?.skin ?? ""}:${skin?.stage ?? 1}`;
     let im = art.get(key);
     if (!im) {
       im = new Image() as FighterImage;
       im.decoding = "async";
-      im.src = options.art(character, skin, false, colour);
+      im.src = options.art(character, skin, false);
       im.sprite = null;
-      bakeSprite(im, options.art(character, skin, true, colour)).then(
+      bakeSprite(im, options.art(character, skin, true)).then(
         (sprite) => ((im as FighterImage).sprite = sprite),
         () => {},
       );
       // The back and side views, painted the first time someone shows them
       // (plaza-view.ts): most fighters on screen stand facing the camera.
       im.views = new Map();
-      im.look = [character, skin, colour];
+      im.look = [character, skin];
       art.set(key, im);
     }
     return im;
@@ -1428,11 +1422,11 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (!v) {
       v = { sprite: null };
       im.views.set(b.view, v);
-      const [character, skin, colour] = im.look,
+      const [character, skin] = im.look,
         view = b.view;
       viewQueue.push({
         v,
-        art: (flat: Flat) => options.art(character, skin, flat, colour, view),
+        art: (flat: Flat) => options.art(character, skin, flat, view),
       });
       paintNextView();
     }
@@ -1461,7 +1455,6 @@ export function openPlaza(options: PlazaScreenOptions) {
       name: options.playerName(),
       character: options.character,
       skin: null,
-      colour: null,
       img: imageFor(options.character, null),
       emote: null,
       emoteT: 0,
@@ -2832,8 +2825,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     b.emoteT = PLAZA.emoteSeconds;
     // An emote with a move plays on the fighter's parts (plaza-rig.ts),
     // painted the first time this look emotes.
-    if (EMOTE_MOVES[e])
-      b.rig = plazaRig(b.character, b.skin, b.colour, "down", true);
+    if (EMOTE_MOVES[e]) b.rig = plazaRig(b.character, b.skin, "down", true);
     // Their pet joins in (plaza-pets.ts): a hop for a wave, hearts for a
     // heart, a giggle, a dance as long as theirs, a cheer for the rest.
     b.pet?.play(petTrickFor(e), e === "💃" ? PLAZA.emoteSeconds : undefined);
@@ -2852,7 +2844,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     b.pairT = PLAZA_PAIR.playSeconds;
     b.partner = null;
     if (EMOTE_MOVES[pair.id])
-      b.rig = plazaRig(b.character, b.skin, b.colour, "down", true);
+      b.rig = plazaRig(b.character, b.skin, "down", true);
     b.emote = pair.icon;
     b.emoteT = PLAZA_PAIR.playSeconds;
     b.dance = pair.id === "dance" ? PLAZA_PAIR.playSeconds : 0;
@@ -3928,11 +3920,10 @@ export function openPlaza(options: PlazaScreenOptions) {
           bot: !!p.bot,
           character: p.character,
           skin: p.skin,
-          colour: p.look?.skin ?? null,
           aura: p.look?.aura ?? null,
           entrance: p.look?.entrance ?? null,
           victory: p.look?.victory ?? null,
-          img: imageFor(p.character, p.skin, p.look?.skin ?? null),
+          img: imageFor(p.character, p.skin),
           pet: petFor(b.pet, p.pet),
         });
         // Their wardrobe comes a moment after they do.
@@ -4046,17 +4037,12 @@ export function openPlaza(options: PlazaScreenOptions) {
           bot: !!p?.bot,
           character: p?.character ?? "voltkit",
           skin: p?.skin ?? null,
-          colour: p?.look?.skin ?? null,
           aura: p?.look?.aura ?? null,
           entrance: p?.look?.entrance ?? null,
           victory: p?.look?.victory ?? null,
           // Arrived while you're here (not in the crowd you joined).
           arrived: performance.now() - enteredAt > 1500 ? performance.now() : 0,
-          img: imageFor(
-            p?.character ?? "voltkit",
-            p?.skin ?? null,
-            p?.look?.skin ?? null,
-          ),
+          img: imageFor(p?.character ?? "voltkit", p?.skin ?? null),
           pet: petFor(null, p?.pet),
           emoteIdx: 0,
         });
@@ -5550,7 +5536,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (rot || sq || !gaitSet.has(b)) return null;
     const view = b.view ?? "down",
       // (Yours first: others' parts wait their turn.)
-      rig = plazaRig(b.character, b.skin, b.colour, view, b === P);
+      rig = plazaRig(b.character, b.skin, view, b === P);
     if (!rig.ready) return null;
     b.gaitPose = gaitPose(
       {
@@ -6982,16 +6968,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     }
   }
   function starSkin(b: Figure) {
-    if (b.skin?.skin) return options.skinName(b.skin.skin) ?? "";
-    // A palette from the Skin slot: "candy-colours" → "Candy Colours".
-    return b.colour
-      ? (options.skinName(b.colour) ??
-          b.colour.replace(
-            /(^|-)(\w)/g,
-            (_: string, d: string, c: string) =>
-              (d ? " " : "") + c.toUpperCase(),
-          ))
-      : "";
+    return b.skin?.skin ? (options.skinName(b.skin.skin) ?? "") : "";
   }
 
   /* ---------- loop ---------- */
@@ -7606,10 +7583,10 @@ export function openPlaza(options: PlazaScreenOptions) {
     () => running && (viewBusy || viewQueue.length > 0),
   );
   plazaRigsRunning(true);
-  P.rig = plazaRig(P.character, P.skin, P.colour, "down", true);
+  P.rig = plazaRig(P.character, P.skin, "down", true);
   // ... and the side and back it walks in (plaza-gait.ts).
-  plazaRig(P.character, P.skin, P.colour, "left", true);
-  plazaRig(P.character, P.skin, P.colour, "up", true);
+  plazaRig(P.character, P.skin, "left", true);
+  plazaRig(P.character, P.skin, "up", true);
   options
     .loadProgress()
     .then(setProgress)
@@ -7678,23 +7655,20 @@ export function openPlaza(options: PlazaScreenOptions) {
     look(
       character: string,
       skin: SkinLook | null,
-      colour: string | null = null,
       aura: string | null = null,
       entrance: string | null = null,
       victory = null,
     ) {
       P.character = character;
       P.skin = skin ?? null;
-      P.colour = colour ?? null;
       // Your Aura shows at once; others' come with their profiles.
       P.aura = aura ?? null;
       P.entrance = entrance ?? null;
       P.victory = victory ?? null;
-      P.fx = [];
-      P.img = imageFor(character, skin ?? null, colour ?? null);
-      P.rig = plazaRig(character, skin ?? null, colour ?? null, "down", true);
+      P.img = imageFor(character, skin ?? null);
+      P.rig = plazaRig(character, skin ?? null, "down", true);
       for (const view of ["left", "up"] as const)
-        plazaRig(character, skin ?? null, colour ?? null, view, true);
+        plazaRig(character, skin ?? null, view, true);
       // Arriving, or changing fighter or outfit: your entrance plays.
       greetWearer(P);
     },
@@ -7854,8 +7828,8 @@ export function openPlaza(options: PlazaScreenOptions) {
         if (typeof b === "string")
           b = {
             face: 1,
-            img: imageFor(b, skin, null),
-            rig: plazaRig(b, skin, null, view),
+            img: imageFor(b, skin),
+            rig: plazaRig(b, skin, view),
             view,
           };
         const sp = spriteOf(b),
@@ -7930,7 +7904,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         calm = false,
         skin: SkinLook | null = null,
       ) {
-        const rig = plazaRig(character, skin, null),
+        const rig = plazaRig(character, skin),
           m = EMOTE_MOVES[key],
           s = PLAZA_SPRITE_PX;
         if (!rig.ready || !m) return null;
@@ -7970,7 +7944,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         times: number[],
         { walk = 1, k = 3, calm = false, skin = null, face = 1 } = {},
       ) {
-        const rig = plazaRig(character, skin, null, view),
+        const rig = plazaRig(character, skin, view),
           s = PLAZA_SPRITE_PX;
         if (!rig.ready) return null;
         const cw = s * 1.3,
