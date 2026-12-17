@@ -11,6 +11,7 @@
  */
 import { onHidden, onWindowBlur } from "../app/lifecycle";
 import { BATTLE_GROUND_FLAT } from "../ground";
+import { riseThenThin } from "../animation/fade-curves";
 import { CHAT_EMOTES } from "../../../../packages/shared/src/chat";
 import type { ChatQuick } from "../../../../packages/shared/src/chat";
 import type { Reply } from "@arena/shared";
@@ -5650,7 +5651,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         const k = (time * 0.35 + i * 0.27) % 1,
           [ox, oy] = POND_RINGS[i];
         if (k > 0.75) continue;
-        g.strokeStyle = `rgba(255,255,255,${0.5 * (1 - k / 0.75)})`;
+        g.strokeStyle = `rgba(255,255,255,${0.5 * riseThenThin(k / 0.75)})`;
         g.lineWidth = 1.4;
         g.beginPath();
         g.ellipse(x + ox, y + oy, 4 + k * 40, 2 + k * 16, 0, 0, 7);
@@ -6853,7 +6854,8 @@ export function openPlaza(options: PlazaScreenOptions) {
       } else if (f.flash) {
         drawFlash(g, f as PlazaFlash);
       } else if (f.g) {
-        g.globalAlpha = 1 - k;
+        // A glyph rises in over its first frames, then fades (never pops).
+        g.globalAlpha = riseThenThin(k, 0.12);
         g.fillStyle = f.c || "#fff";
         g.font = "800 20px sans-serif";
         g.textAlign = "center";

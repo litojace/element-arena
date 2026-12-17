@@ -31,6 +31,7 @@ import {
 } from "./plaza-surround";
 import { spot, type Drawable } from "./plaza-depth";
 import { pathCobble } from "./plaza-ground-art";
+import { smoothstep } from "../animation/fade-curves";
 
 // The hub art is ported, untyped drawing code.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -824,7 +825,8 @@ export function drawRiver(
       const k = Math.floor(x / step) + r * 31;
       const pulse = 0.5 + 0.5 * Math.sin(t * 2.2 + k);
       if (pulse < 0.25) continue;
-      const len = 16 + ((k * 7919) % 17);
+      // A ripple grows out of the water and shrinks back, never pops.
+      const len = (16 + ((k * 7919) % 17)) * smoothstep(0.25, 0.45, pulse);
       g.moveTo(x, y);
       g.quadraticCurveTo(x + len / 2, y - 2.5, x + len, y);
     }

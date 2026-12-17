@@ -1138,6 +1138,11 @@
   text-overflow: ellipsis;
   transform: skewX(-10deg);
   box-shadow: 3px 3px 0 var(--hot);
+  /* It fades in, and turns gold, rather than popping (blinks fade). */
+  animation: indicator-in 0.2s ease-out;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
 }
 :root[data-ui="poster"] .lobby-layer .lobby-golden[hidden] {
   display: none;
