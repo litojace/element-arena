@@ -59,6 +59,10 @@ for (const size of [
           w.__push();
         }, boss);
         await expect(page.locator(".rc-steps > li")).toHaveCount(3);
+        // The card as first drawn, before its pictures are painted.
+        await page
+          .locator(".rc-card.is-briefing")
+          .evaluate((el) => ((el as any).__firstDrawn = true));
         await expect(page.locator(".rc-goal")).toBeVisible();
         await expect(page.locator("#raid-instructions"))
           .toBeEnabled()
@@ -118,6 +122,20 @@ for (const size of [
             ),
           )
           .toBe(true);
+        // With its pictures in, the next snapshots draw the same card: its
+        // markup doesn't change when a picture arrives, so it isn't built
+        // again (it faded in again, and a test measuring it then read a
+        // detached card as 0×0: #1407).
+        for (let i = 0; i < 2; i++) {
+          await page.evaluate(() => (window as any).__push());
+          await page.waitForTimeout(300);
+        }
+        expect(
+          await page
+            .locator(".rc-card.is-briefing")
+            .evaluate((el) => !!(el as any).__firstDrawn),
+          `${boss}: the briefing card was built again after its pictures came`,
+        ).toBe(true);
         // Decode the same atlases used by SVG <image>, including cold-cache phones.
         await sprites.evaluateAll(async (images) => {
           await Promise.all(
