@@ -47,19 +47,24 @@ async function beats(page: Page, n: number) {
 function problems(page: Page) {
   return page.evaluate(() => {
     const callout = document.querySelector<HTMLElement>(".ult-callout");
-    if (!callout) return { out: "no callout", crossed: 0 };
+    if (!callout) return { out: "no callout", crossed: 0, boxes: "" };
     const name = callout.querySelector(".ult-callout-name")!;
     const box = name.getBoundingClientRect();
     const game = document.getElementById("game")!.getBoundingClientRect();
     const z = (e: Element) => Number(getComputedStyle(e).zIndex);
     const out: string[] = [];
     let crossed = 0;
+    // Where each box was, for a failure's message.
+    const at = (r: DOMRect) =>
+      [r.left, r.top, r.right, r.bottom].map(Math.round).join(",");
+    const boxes = [`name ${at(box)}`];
     for (const plate of document.querySelectorAll<HTMLElement>(
       ".battle-nameplate",
     )) {
       if (plate.hidden) continue;
       const r = plate.getBoundingClientRect();
       if (r.width === 0) continue;
+      boxes.push(`${plate.dataset.fighter} ${at(r)}`);
       if (plate.dataset.fighter === "me" && box.bottom > r.top + 0.5)
         out.push("on its caster's plate");
       const meets =
@@ -86,7 +91,7 @@ function problems(page: Page) {
       out.push("over the touch controls");
     if (box.left < game.left - 0.5 || box.right > game.right + 0.5)
       out.push("off the side");
-    return { out: out.join(", "), crossed };
+    return { out: out.join(", "), crossed, boxes: boxes.join("; ") };
   });
 }
 
@@ -147,6 +152,36 @@ for (const { size, mode, lang } of CASES)
         w.__push();
       });
       await beats(page, 6);
+      // Every fighter drawn at its spot and the camera at rest before the
+      // cast: both move there on the game's clock, which on CI's slow
+      // renderer runs behind the wall's, and the name and the plates are
+      // placed from what is drawn (a plate near the top is also pushed
+      // below the HUD, so where it sits depends on the camera).
+      let lastView = "";
+      await expect
+        .poll(
+          async () => {
+            await beats(page, 1);
+            const now = await page.evaluate(() => {
+              const w = window as any,
+                scene = w.__ultGame.scene.getScene("arena"),
+                at = scene.positions,
+                v = scene.aimView;
+              const placed = w.__snap.players.every((p: any) => {
+                const d = at.get(p.id);
+                return !!d && Math.hypot(d.x - p.x, d.y - p.y) < 2;
+              });
+              return placed && v
+                ? [v.x, v.y, v.zoomX, v.zoomY].map((n) => n.toFixed(1)).join()
+                : "";
+            });
+            const still = !!now && now === lastView;
+            lastView = now;
+            return still;
+          },
+          { timeout: 30_000, message: "fighters at their spots, camera still" },
+        )
+        .toBe(true);
       await page.evaluate(() => {
         const w = window as any;
         w.__ultGame.scene
@@ -159,8 +194,17 @@ for (const { size, mode, lang } of CASES)
       await page.evaluate(() => {
         (window as any).__ultGame.scene.getScene("arena").time.paused = true;
       });
-      // Swept in (240 ms), holding until 820 ms.
-      await page.waitForTimeout(400);
+      // Its motion stopped at 400 ms: swept in (240 ms), holding until
+      // 820 ms. The motion runs on the wall's clock, so the measure and the
+      // picture see the same frame on any renderer.
+      await page.evaluate(() => {
+        for (const a of document
+          .querySelector(".ult-callout")!
+          .getAnimations({ subtree: true })) {
+          a.pause();
+          a.currentTime = 400;
+        }
+      });
       const found = await problems(page);
       // A picture of the moment (snap() would finish its animations, which
       // end with it faded away).
@@ -179,7 +223,11 @@ for (const { size, mode, lang } of CASES)
       }
       expect(found.out).toBe("");
       // The case is real: its name crosses another fighter's plate.
-      if (mode === "teams") expect(found.crossed).toBeGreaterThan(0);
+      if (mode === "teams")
+        expect(
+          found.crossed,
+          `plates crossed (${found.boxes})`,
+        ).toBeGreaterThan(0);
       if (lang !== "en") {
         await expectNoFontFallback(page, "ult-callout", {
           root: ".ult-callout",
