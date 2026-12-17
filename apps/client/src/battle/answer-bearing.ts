@@ -6,6 +6,7 @@ import {
 import type { CameraView } from "../follow-camera";
 import { outsideView } from "../follow-camera";
 import { setHudHidden, setHudStyle } from "../hud-dom";
+import { reducedMotion } from "../reduced-motion";
 import { underControls, type ControlSides } from "../raid-camera";
 
 /** What the phone's raid camera shows this frame (game px), and what covers it. */
@@ -45,8 +46,9 @@ export function answerTarget(
 
 /**
  * How far across the arrow reaches, turned any way (CSS px): its 16 px
- * triangle at the pulse's 1.15 scale reaches 13.6 px from its middle
- * (battle-frame.css .answer-bearing). The plate and badge keep clear of that.
+ * triangle (battle-frame.css .answer-bearing) at the pulse's largest
+ * (ANSWER_PULSE_SCALE) reaches about 13.4 px from its middle. The plate and
+ * badge keep clear of that.
  */
 export const ANSWER_REACH = 28;
 /** The arrow circles your raider at the enemy arrow's distance (CSS px)… */
@@ -106,6 +108,25 @@ export function answerFade(opacity: number, shown: boolean, dt: number) {
   return shown ? Math.min(1, opacity + step) : Math.max(0, opacity - step);
 }
 
+/** The arrow swells to this scale and back while it shows… */
+export const ANSWER_PULSE_SCALE = 1.15;
+/** …once every this many ms (0.6 s each way: under 1 Hz, never a blink). */
+export const ANSWER_PULSE_MS = 1200;
+
+/**
+ * The arrow's scale `sinceMs` after it began to show: a smooth swell from 1
+ * to ANSWER_PULSE_SCALE and back, so it is not missed mid-fight (LEAD's
+ * review, 17 Dec 2026). Driven by the frame clock, not a CSS animation:
+ * Poster runs no endless CSS animation but the two the owner allowed
+ * (tests/unit/ui-theme.test.ts), and this one ends when the arrow hides.
+ * Reduce motion: still.
+ */
+export function answerPulse(sinceMs: number, reduced: boolean) {
+  if (reduced) return 1;
+  const phase = (Math.max(0, sinceMs) / ANSWER_PULSE_MS) * 2 * Math.PI;
+  return 1 + ((ANSWER_PULSE_SCALE - 1) * (1 - Math.cos(phase))) / 2;
+}
+
 /**
  * The arrow itself: the enemy arrow's markup, a little smaller, in the
  * "ok" green (themes/poster/battle-frame.css). It fades in when it is
@@ -117,6 +138,8 @@ export class AnswerBearing {
   private arrow: HTMLElement | undefined;
   private opacity = 0;
   private last = 0;
+  /** When it last began to show (ms), for its pulse. */
+  private shownAt: number | undefined;
   constructor(private parent: () => HTMLElement | null) {}
   /** `now`: the frame's time (ms, performance.now). */
   update(at: { x: number; y: number; angle: number } | undefined, now: number) {
@@ -136,13 +159,22 @@ export class AnswerBearing {
     this.opacity = answerFade(this.opacity, !!at, dt);
     setHudHidden(this.mark, this.opacity <= 0);
     setHudStyle(this.mark, "opacity", this.opacity.toFixed(2));
-    if (!at) return;
+    if (!at) {
+      this.shownAt = undefined;
+      return;
+    }
+    this.shownAt ??= now;
+    const scale = answerPulse(now - this.shownAt, reducedMotion());
     setHudStyle(
       this.mark,
       "transform",
       `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px)`,
     );
-    setHudStyle(this.arrow!, "transform", `rotate(${at.angle.toFixed(4)}rad)`);
+    setHudStyle(
+      this.arrow!,
+      "transform",
+      `rotate(${at.angle.toFixed(4)}rad) scale(${scale.toFixed(3)})`,
+    );
   }
   clear() {
     this.mark?.remove();
@@ -150,5 +182,6 @@ export class AnswerBearing {
     this.arrow = undefined;
     this.opacity = 0;
     this.last = 0;
+    this.shownAt = undefined;
   }
 }

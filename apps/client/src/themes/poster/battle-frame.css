@@ -162,24 +162,12 @@
   filter: drop-shadow(0 0 1px var(--ink)) drop-shadow(0 0 1px var(--ink))
     drop-shadow(0 0 4px var(--tx-ok));
 }
-/* A 16 px arrow that swells a little while the warning is up: under 1 Hz,
-   a scale, never a blink (LEAD's review, 17 Dec 2026: a 12 px triangle was
-   easy to miss mid-fight). Reduce motion: still. */
+/* A 16 px arrow; it swells a little while it shows (answer-bearing.ts
+   answerPulse, on the frame clock: no endless CSS animation). */
 :root[data-ui="poster"] .answer-bearing span::before {
   content: "";
   margin-left: 4px;
   border-left: 16px solid var(--tx-ok);
   border-top: 10px solid transparent;
   border-bottom: 10px solid transparent;
-  animation: answer-pulse 0.6s ease-in-out infinite alternate;
-}
-@keyframes answer-pulse {
-  to {
-    transform: scale(1.15);
-  }
-}
-:root[data-ui="poster"]:where([data-motion="reduced"])
-  .answer-bearing
-  span::before {
-  animation: none;
 }

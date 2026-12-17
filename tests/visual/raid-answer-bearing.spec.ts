@@ -93,7 +93,7 @@ function bearing(page: Page) {
       // span's own box grows with its turn, by empty corners.
       const cx = r.left + r.width / 2,
         cy = r.top + r.height / 2,
-        reach = 13.6;
+        reach = 14;
       const touching = (list: DOMRect[]) =>
         list.some(
           (b) =>

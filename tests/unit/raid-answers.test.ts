@@ -14,7 +14,10 @@ import {
   answerFade,
   ANSWER_ORBIT,
   ANSWER_ORBIT_CLEAR,
+  ANSWER_PULSE_MS,
+  ANSWER_PULSE_SCALE,
   ANSWER_REACH,
+  answerPulse,
   answerOrbit,
   answerTarget,
 } from "../../apps/client/src/battle/answer-bearing";
@@ -272,5 +275,23 @@ describe("the answer arrow keeps clear of your name plate", () => {
     expect(bearingSpot(400, 213, plate)).toEqual({ x: 400, y: 213 });
     const spot = bearingSpot(400, 213, plate, ANSWER_REACH);
     expect(spot.y).toBeLessThanOrEqual(200 - 24 - ANSWER_REACH / 2);
+  });
+});
+
+describe("the answer arrow's pulse", () => {
+  it("swells from 1 to ANSWER_PULSE_SCALE and back, smoothly, and is still under Reduce motion", () => {
+    expect(answerPulse(0, false)).toBe(1);
+    expect(answerPulse(ANSWER_PULSE_MS / 2, false)).toBeCloseTo(
+      ANSWER_PULSE_SCALE,
+      6,
+    );
+    expect(answerPulse(ANSWER_PULSE_MS, false)).toBeCloseTo(1, 6);
+    // Under 1 Hz, and never a jump: at most a small step a 60 fps frame.
+    expect(ANSWER_PULSE_MS).toBeGreaterThanOrEqual(1000);
+    for (let t = 0; t < 3 * ANSWER_PULSE_MS; t += 16)
+      expect(
+        Math.abs(answerPulse(t + 16, false) - answerPulse(t, false)),
+      ).toBeLessThan(0.01);
+    for (const t of [0, 300, 600, 900]) expect(answerPulse(t, true)).toBe(1);
   });
 });
