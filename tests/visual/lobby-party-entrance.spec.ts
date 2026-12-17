@@ -108,10 +108,18 @@ test("a friend who joins arrives with their entrance, once", async ({
 // counted 50 ms at most, so under 20 frames a second everything it plays
 // ran slowed: 70 frames for a greeting, however long each was. On CI's
 // renderer that was 7 to 10 s and then over the 10 s the test above waits
-// (main red, 10 Dec). Here no frame comes sooner than 120 ms after the one
-// before, whatever the machine, and the greeting's length is counted from
-// the frames themselves: each up to the 250 ms a frame may cover
-// (frame-time.ts), so a machine slower still is not judged for it.
+// (main red, 10 Dec). Here each frame spins 120 ms from the moment it
+// starts, so none starts sooner than 120 ms after the one before, whatever
+// the machine, and the greeting's length is counted from the frames' own
+// timestamps: each up to the 250 ms a frame may cover (frame-time.ts), so a
+// machine slower still is not judged for it.
+//
+// The spin is timed from when the frame's callback runs, not from its
+// timestamp: a frame's timestamp snaps to the display's refresh and can
+// fall a refresh before the frame starts, so frames spun from it came
+// 116.7 ms apart now and then, and the test's own premise (frames at least
+// 120 ms apart) failed with the greeting right (#1403's CI, 17 Dec: 117.8
+// ms on average; locally 5 of 10 runs on main under load).
 const SLOW_FRAME_MS = 120;
 const GREET_MS = 3500;
 const FRAME_MS_MAX = 250;
@@ -132,17 +140,19 @@ test("at eight frames a second the greeting still lasts its 3.5 s", async ({
     });
     // Each frame's time and what seat 0's rig plays in it.
     await page.evaluate((ms) => {
-      const frames: { at: number; state: string }[] = [];
+      const frames: { at: number; ran: number; state: string }[] = [];
       (window as any).__greetFrames = frames;
       const tick = (at: number) => {
+        const ran = performance.now();
         frames.push({
           at,
+          ran,
           state:
             document.querySelector<HTMLElement>(
               "#lobby-slot-0 .lobby-member-art",
             )?.dataset.rigState ?? "none",
         });
-        while (performance.now() - at < ms);
+        while (performance.now() - ran < ms);
         requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
@@ -150,8 +160,9 @@ test("at eight frames a second the greeting still lasts its 3.5 s", async ({
     await fireParty(page, [pal]);
     const greeting = () =>
       page.evaluate(() => {
-        const frames: { at: number; state: string }[] = (window as any)
-          .__greetFrames;
+        const frames: { at: number; ran: number; state: string }[] = (
+          window as any
+        ).__greetFrames;
         const from = frames.findIndex((f) => f.state === "wave");
         const to =
           from < 0
@@ -169,6 +180,8 @@ test("at eight frames a second the greeting still lasts its 3.5 s", async ({
     expect(frames.at(-1)!.state).toBe("idle");
     const gaps = frames.slice(1).map((f, i) => f.at - frames[i].at);
     const real = frames.at(-1)!.at - frames[0].at;
+    // How far apart the frames really started (their callbacks' own time).
+    const ranGaps = frames.slice(1).map((f, i) => f.ran - frames[i].ran);
     // What those frames may count: each whole, up to FRAME_MS_MAX.
     const counted = gaps.reduce((sum, g) => sum + Math.min(g, FRAME_MS_MAX), 0);
     const all = JSON.stringify({
@@ -176,10 +189,12 @@ test("at eight frames a second the greeting still lasts its 3.5 s", async ({
       real: Math.round(real),
       counted: Math.round(counted),
       slowest: Math.round(Math.max(...gaps)),
+      quickestRun: Math.round(Math.min(...ranGaps)),
     });
     console.log("GREETING_FRAMES", all);
-    // The premise: slow frames, each longer than the old 50 ms.
-    expect(real / gaps.length, all).toBeGreaterThanOrEqual(SLOW_FRAME_MS - 1);
+    // The premise: slow frames, each starting at least 120 ms after the one
+    // before (far over the old 50 ms).
+    expect(Math.min(...ranGaps), all).toBeGreaterThanOrEqual(SLOW_FRAME_MS);
     // The greeting took its 3.5 s of them, a frame or two either way (at
     // 50 ms a frame it took 70 frames: 8.4 s at this pace).
     expect(counted, all).toBeGreaterThan(GREET_MS - 2 * FRAME_MS_MAX);
