@@ -275,14 +275,16 @@ it("broadcasts an equipped cosmetic and its removal to an existing room immediat
   const created = await emit(host, "create", { name: "Raider", mode: "raid" });
   const address = server!.http.address() as { port: number };
   // Decode as the client does: appearance arrives in versioned meta blocks.
+  // The old one-cosmetic route still equips the Mountain Aura; Cragbound is a
+  // title now and no longer worn.
   const meta = new MetaCache();
-  for (const cosmetic of ["cragbound", null]) {
+  for (const cosmetic of ["mountain-aura", null]) {
     const update = new Promise<void>((resolve) => {
       const listener = (wire: WireSnapshot) => {
         const state = unpackSnapshot(wire, meta);
         if (
           (state.players.find((p: any) => p.id === created.id)?.raidLook
-            ?.skin ?? null) === cosmetic
+            ?.aura ?? null) === cosmetic
         ) {
           host.off("state", listener);
           resolve();
@@ -305,7 +307,7 @@ it("broadcasts an equipped cosmetic and its removal to an existing room immediat
     await update;
     expect(
       server!.rooms.get(created.code!)!.players.find((p) => p.id === created.id)
-        ?.raidLook?.skin ?? null,
+        ?.raidLook?.aura ?? null,
     ).toBe(cosmetic);
   }
 });
