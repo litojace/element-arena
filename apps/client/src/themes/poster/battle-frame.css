@@ -134,14 +134,42 @@
   --health-color: var(--team-red);
 }
 
-/* A raid on a phone: the arrow at the screen's edge toward a court-wide
+/* A raid on a phone: an arrow circling your raider toward a court-wide
    attack's answer when it is off the screen (an island to stand on, a
-   brazier to light, the Quiet Zone: answer-bearing.ts). The ally arrow's
-   shape and fade (match-badge.css) in the "ok" green: where it is safe to
-   go, kept apart from the allies' blue and a downed ally's red. */
+   brazier to light, the Quiet Zone: answer-bearing.ts). The enemy arrow's
+   shape (match-badge.css .enemy-bearing.is-orbit), a little smaller, in the
+   "ok" green: where it is safe to go. An ink edge keeps it readable on the
+   lagoon's teal, the terrace's lava and the yard's dark. It fades in and
+   out (blinks fade, owner 16 Dec 2026). */
+:root[data-ui="poster"] .answer-bearing {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 22;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease-out;
+}
+:root[data-ui="poster"] .answer-bearing.is-shown {
+  opacity: 1;
+}
 :root[data-ui="poster"] .answer-bearing span {
-  filter: drop-shadow(0 0 3px var(--tx-ok)) drop-shadow(0 1px 1px var(--ink));
+  position: absolute;
+  left: -10px;
+  top: -10px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  filter: drop-shadow(0 0 1px var(--ink)) drop-shadow(0 0 1px var(--ink))
+    drop-shadow(0 0 4px var(--tx-ok));
 }
 :root[data-ui="poster"] .answer-bearing span::before {
-  border-left-color: var(--tx-ok);
+  content: "";
+  margin-left: 3px;
+  border-left: 12px solid var(--tx-ok);
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
 }

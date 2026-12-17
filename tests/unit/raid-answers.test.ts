@@ -7,7 +7,12 @@ import {
   type RaidState,
   type RaidWarning,
 } from "../../packages/shared/src/raid";
-import { answerMark } from "../../apps/client/src/battle/answer-bearing";
+import {
+  ANSWER_ORBIT,
+  ANSWER_ORBIT_CLEAR,
+  answerOrbit,
+  answerTarget,
+} from "../../apps/client/src/battle/answer-bearing";
 
 const warning = (kind: RaidAttack, more: Partial<RaidWarning> = {}) =>
   ({
@@ -175,12 +180,11 @@ describe("court-wide raid attacks and their answers", () => {
       view: { x: 800, y: 450, zoomX: 1, zoomY: 1, fighterX: 0, fighterY: 0 },
       width: 844,
       height: 390,
-      css: 1,
       hudBottom: 60,
       sides: { left: 150, right: 200 },
     };
     const at = (x: number, y: number) =>
-      answerMark(
+      answerTarget(
         raid({
           quietZone: { x, y, radius: 90, startedAt: 0, until: 8 },
           warnings: [warning("whale-song")],
@@ -189,12 +193,39 @@ describe("court-wide raid attacks and their answers", () => {
         { x: 800, y: 450 },
         v,
       );
-    // In the open middle: in sight, no arrow.
+    // In the open middle: in sight, nothing to point at.
     expect(at(800, 450)).toBeUndefined();
-    // Under the HUD (screen y 40), under the joystick (screen x 50), under
-    // the skill buttons (screen x 800): an arrow, at its screen position.
-    expect(at(800, 295)).toMatchObject({ id: "answer", x: 422, y: 40 });
-    expect(at(428, 450)).toMatchObject({ x: 50, y: 195 });
-    expect(at(1178, 450)).toMatchObject({ x: 800, y: 195 });
+    // Under the HUD (screen y 40), the joystick (screen x 50) or the skill
+    // buttons (screen x 800): pointed at.
+    expect(at(800, 295)).toEqual({ x: 800, y: 295 });
+    expect(at(428, 450)).toEqual({ x: 428, y: 450 });
+    expect(at(1178, 450)).toEqual({ x: 1178, y: 450 });
+  });
+
+  it("circles your raider toward the answer, further out when the enemy arrow points the same way", () => {
+    const centre = { x: 400, y: 200 };
+    // The answer straight to the right: the arrow sits on the inner ring.
+    expect(answerOrbit(centre, { x: 900, y: 200 })).toEqual({
+      x: 400 + ANSWER_ORBIT,
+      y: 200,
+      angle: 0,
+    });
+    // The enemy arrow points the other way: still the inner ring.
+    expect(answerOrbit(centre, { x: 900, y: 200 }, Math.PI).x).toBe(
+      400 + ANSWER_ORBIT,
+    );
+    // The enemy arrow points nearly the same way (20°): the outer ring.
+    const out = answerOrbit(centre, { x: 900, y: 200 }, (20 * Math.PI) / 180);
+    expect(out.x).toBe(400 + ANSWER_ORBIT + ANSWER_ORBIT_CLEAR);
+    expect(out.angle).toBe(0);
+    // Asked for (the inner ring touches your name plate): the outer ring,
+    // on the same line.
+    expect(answerOrbit(centre, { x: 900, y: 200 }, undefined, true).x).toBe(
+      400 + ANSWER_ORBIT + ANSWER_ORBIT_CLEAR,
+    );
+    // Angles wrap round: 350° is 10° from 0°.
+    expect(
+      answerOrbit(centre, { x: 900, y: 200 }, (350 * Math.PI) / 180).x,
+    ).toBe(400 + ANSWER_ORBIT + ANSWER_ORBIT_CLEAR);
   });
 });
