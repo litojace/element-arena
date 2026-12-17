@@ -273,31 +273,47 @@ for (const size of [
           // zoom on the raider that a court-wide cast never changes (owner,
           // 16 Dec 2026: no zooming out to the whole court on a boss's cast).
           if (mobile) {
-            // Settled first: Snoozaku's harness dream glides the view out to
-            // the whole court (raid-camera.ts, raidDreaming), slowly on CI.
-            let steady = await cameraSignature(page);
-            await expect
-              .poll(
-                async () => {
-                  const last = steady[0];
-                  steady = await cameraSignature(page);
-                  return steady[0] === last;
-                },
-                { intervals: [400], timeout: 20_000 },
-              )
-              .toBe(true);
-            // No pull-out: the old camera went to the whole court (a quarter
-            // further out on 844x390). Within 2% allows CI's slow renderer
-            // to finish easing a hair (0.5% seen on CI, none locally).
+            // The fight's steady zoom, as the camera worked it out
+            // (raid-camera.ts, RaidCamera's steady), and the zoom on screen.
+            const zooms = () =>
+              page.evaluate(() => {
+                const scene = (window as any).__raidLayoutGame.scene.getScene(
+                  "arena",
+                );
+                return {
+                  target: scene.raidCamera.steady.zoom as number,
+                  shown: scene.cameras.main.zoomX as number,
+                };
+              });
+            // Snoozaku's harness dream shows the whole court on purpose
+            // (raidDreaming): its view is the whole court's, not the target.
+            const dream = boss === "somnara";
+            // Settled on the target first (CI renders a frame or two a
+            // second, so the camera may still be easing from the last boss).
+            const before = await zooms();
+            if (!dream)
+              await expect
+                .poll(
+                  async () => {
+                    const z = await zooms();
+                    return Math.abs(z.shown - z.target);
+                  },
+                  { timeout: 30_000 },
+                )
+                .toBeLessThan(1e-6);
             const court = await wholeCourtZoom(page);
             await courtWarning(page, true);
             for (let i = 0; i < 6; i++) {
               await page.waitForTimeout(250);
-              const zoom = (await cameraSignature(page))[0];
-              expect(Math.abs(zoom / steady[0] - 1)).toBeLessThan(0.02);
-              // (Snoozaku's harness dream shows the whole court on purpose:
-              // raid-camera.ts, raidDreaming.)
-              if (boss !== "somnara") expect(zoom / court).toBeGreaterThan(1.1);
+              const z = await zooms();
+              // The warning moves neither the target nor the view.
+              expect(z.target).toBe(before.target);
+              if (!dream) {
+                expect(Math.abs(z.shown - z.target)).toBeLessThan(1e-6);
+                // No pull-out toward the whole court (the old camera went a
+                // quarter further out on 844x390).
+                expect(z.shown / court).toBeGreaterThan(1.1);
+              }
             }
             await courtWarning(page, false);
           } else
