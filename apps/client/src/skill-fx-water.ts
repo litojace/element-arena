@@ -366,9 +366,11 @@ function rimeShard(g: G, pr: Projectile, now: number) {
     .lineBetween(x - Math.cos(dir) * 60, y - Math.sin(dir) * 60, x, y);
   fx.glow(x, y, r * 2.6, c, 0.4);
   crystal(fx, x, y, r * 0.85, dir, c);
-  if (hash(Math.floor(now / 80) + pr.id) > 0.55)
+  // A glint that twinkles up and down (it never flicks on and off).
+  const tw = Math.max(0, Math.sin(now / 65 + pr.id * 1.7)) ** 2;
+  if (tw > 0.02)
     fx.g
-      .lineStyle(1.5, 0xffffff, 0.9)
+      .lineStyle(1.5, 0xffffff, 0.9 * tw)
       .lineBetween(x - r, y, x + r, y)
       .lineBetween(x, y - r * 0.8, x, y + r * 0.8);
   fx.trail(`rs${pr.id}`, 0.035, () =>

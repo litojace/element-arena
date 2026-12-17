@@ -436,6 +436,12 @@
   font-family: var(--font-body);
   font-weight: 700;
 }
+/* Inside the open chat drawer (chat.css): the drawer is ink too, so the
+   toast takes the lighter ink of the drawer's chips, a block apart from the
+   lines under it, with its edge and mark as everywhere. */
+:root[data-ui="poster"] body.chat-open:not([data-hub-scene="lobby"]) #toast {
+  background: var(--ink-3);
+}
 /* Watching a fight on a touch screen: no joystick and no skills, so the
    toast keeps no gutters for them (ui/components.css). Squeezed between
    them, "Watching room …" took three lines and rose into the countdown's

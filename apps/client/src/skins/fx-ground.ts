@@ -46,9 +46,10 @@ export const groundFlat = (ctx: FxContext) => ctx.flat ?? WORLD_ART.groundY;
 /**
  * A ring on the ground round (x, cy), `rx` by `ry`: split at its side points
  * so its far arc is occluded. Near half in front (`g`), far half behind
- * (`under`), closed up at the sides.
+ * (`under`), closed up at the sides. The fighter's own floor rings (the
+ * ultimate-ready ring, animation/rig.ts) lie on the ground the same way.
  */
-function strokeGroundRing(
+export function strokeGroundRing(
   g: Phaser.GameObjects.Graphics,
   under: Phaser.GameObjects.Graphics,
   x: number,

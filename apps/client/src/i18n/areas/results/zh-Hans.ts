@@ -71,6 +71,7 @@ const lines: Lines<typeof results> = {
   "results.slot.entrance": "入场特效",
   "results.slot.victory": "胜利姿势",
   "results.slot.coins": "金币",
+  "results.slot.shards": "虚空碎片",
   "results.reveal.bossRaids": "首领团本",
   "results.reveal.aria": "解锁新奖励",
   "results.reveal.count": "解锁新奖励 · {i} / {n}",

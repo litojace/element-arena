@@ -1213,9 +1213,10 @@ dialog.framed-dialog .adm-tabs > .admin-tab {
     padding: 10px 12px;
   }
 }
-/* Narrow screens: icons only in the tab bar, except the open section
-   (six sections fit a 667 px phone held sideways). */
-@media (max-width: 700px) {
+/* Narrow screens and every phone held sideways: icons only in the tab
+   bar, except the open section (seven sections: with words, they ran past
+   an 852 px phone's Dynamic Island). */
+@media (max-width: 700px), (max-height: 500px) {
   dialog.framed-dialog .adm-tabs > .admin-tab {
     padding: 8px 10px 10px;
   }

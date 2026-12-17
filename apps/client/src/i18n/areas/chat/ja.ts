@@ -102,6 +102,28 @@ const lines: Lines<typeof chat> = {
   "chat.battle.mutePlayers": "プレイヤーをミュート",
   "chat.battle.playersMuted": "プレイヤーをミュート中",
   "chat.time.yesterday": "昨日 {time}",
+
+  // System mail (mailbox-view.ts): notices and gifts from the team.
+  "chat.mail.tab": "システム",
+  "chat.mail.from": "運営チームより",
+  "chat.mail.left.days": "残り{n}日",
+  "chat.mail.left.hours": "残り{n}時間",
+  "chat.mail.left.soon": "1時間以内に終了",
+  "chat.mail.gift": "プレゼント",
+  "chat.mail.claim": "受け取る",
+  "chat.mail.claimed": "受け取り済み",
+  "chat.mail.expired": "期限切れ",
+  "chat.mail.loading": "メールを確認中…",
+  "chat.mail.empty":
+    "まだメールはないよ。運営からのお知らせやプレゼントがここに届くよ。",
+  "chat.mail.failed":
+    "メールを読み込めなかったよ。少ししてからもう一度試してね。",
+  "chat.mail.claimFailed": "受け取れなかったよ。もう一度試してね。",
+  "chat.mail.got.coins": "+{n}コイン",
+  "chat.mail.got.nothing": "受け取ったよ！もう全部持ってたみたい。",
+  "chat.mail.got.shardsFor": "{name}の虚空のカケラ +{n}",
+  "chat.mail.got.alreadyYours": "もう持ってるから増えないよ：{names}",
+  "chat.mail.owned": "所持済み",
 };
 
 export default lines;
