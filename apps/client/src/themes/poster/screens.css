@@ -1133,15 +1133,19 @@
 /* Phones (667–800 px wide, and any phone held sideways): the rail folds to
    icons with small labels. The text rail is 150 px; on an 844 or 852 px
    phone it took 68 px or more from every screen beside it, so tab rows ran
-   under Close ("GUIDE", "MYTHIC HALL") and the Shop's tabs scrolled. 72 px
-   fits the longest small name lit (Japanese ミッション, 59 px), with cream
-   past its ends; 64 px left it touching the lit block's edge. */
+   under Close ("GUIDE", "MYTHIC HALL") and the Shop's tabs scrolled. The
+   screens beside it make room for 64 px (--lobby-rail); the rail itself
+   reaches 8 px further, into the 12 px gap before them, so the longest
+   small name lit (Japanese ミッション, 59 px) keeps cream past its ends.
+   At 64 px it touched the lit block's edge, and 72 px for every screen
+   pushed a sheet over PLAY and a fighter's tabs under Close (667 px). It
+   grows to the right only: its left edge is the notch's safe area. */
 @media (max-width: 800px), (max-height: 500px) {
   :root[data-ui="poster"] .lobby-layer {
-    --lobby-rail: 72px;
+    --lobby-rail: 64px;
   }
   :root[data-ui="poster"] .lobby-layer .lobby-rail {
-    width: var(--lobby-rail);
+    width: calc(var(--lobby-rail) + 8px);
   }
   :root[data-ui="poster"] .lobby-layer .lobby-rail button {
     flex-direction: column;
