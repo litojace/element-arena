@@ -3,8 +3,8 @@
  * composition per shot over a panorama that runs on from one shot into the
  * next, so the row reads as one long strip when swiped. Every shot keeps a
  * real screen of the game (App Review Guideline 2.3.3); what is around it is
- * decoration drawn from the game's own art: champions (creatureSvg), their
- * skins, pets (petSvgById) and the raid splash paintings.
+ * decoration drawn from the game's own art: champions and pets acting on
+ * the strip's floor (figures.ts), skins and the raid splash paintings.
  *
  * Positions are fractions of the canvas (x of its width, y of its height);
  * sizes are in u, a hundredth of its height, so one layout serves every
@@ -12,32 +12,43 @@
  */
 import { readFileSync } from "node:fs";
 import { CHARACTERS, FIGHTER_IDS } from "../../packages/shared/src/index";
+import { RAID_BOSS_ORDER } from "../../packages/shared/src/raid-roster";
+import { SPIRE_FLOORS } from "../../packages/shared/src/spire";
+import { PETS, PET_SPECIES_IDS } from "../../packages/shared/src/pets";
 import type { CharacterId } from "../../packages/shared/src/index";
 import {
   creatureSvg,
   type Mood,
   type SkinLook,
 } from "../../apps/client/src/creature-design";
-import { petSvgById } from "../../apps/client/src/pets/pet-art";
+import { token } from "./tokens";
+import {
+  ACTS,
+  SPOTLIT,
+  actor,
+  floorTop,
+  petActor,
+  seamMedallion,
+  seamRoom,
+  speedLines,
+  finishShot,
+  gameScreen,
+  keepClear,
+  label,
+  mirrored,
+  startShot,
+  type Actor,
+  clearOfSeams,
+} from "./figures";
 
-/** The game's own colours, read from its tokens, never retyped here. */
-const TOKENS: Record<string, string> = {};
-for (const file of [
-  "apps/client/src/ui/tokens.css",
-  "apps/client/src/themes/poster/tokens.css",
-])
-  for (const [, name, hex] of readFileSync(file, "utf8").matchAll(
-    /--([\w-]+):\s*(#[0-9a-fA-F]{6})\b/g,
-  ))
-    TOKENS[name] = hex;
-export function token(name: string) {
-  const hex = TOKENS[name];
-  if (!hex) throw new Error(`no colour token --${name}`);
-  return hex;
-}
+export { token };
+
 const INK = token("ink");
 const PAPER = token("paper");
 const GOLD = token("gold");
+
+/** The Spire's top floor (shot 6), from its floors. */
+const SPIRE_TOP = Math.max(...Object.keys(SPIRE_FLOORS).map(Number));
 
 const b64 = (path: string) => readFileSync(path).toString("base64");
 // Each font in both halves, Latin and Vietnamese, with Poster's unicode
@@ -117,6 +128,11 @@ type ChampOpts = {
   z?: number;
 };
 let scope = 0;
+/**
+ * A champion as a sticker with an ink edge and a drop shadow: the v1 key
+ * art's look (store-art/creative-assets.ts). The screenshots draw theirs
+ * through figures.ts instead, posed and shadowed on the floor.
+ */
 export function champ(c: Ctx, id: CharacterId, o: ChampOpts) {
   const svg = creatureSvg(
     id,
@@ -155,23 +171,6 @@ export function champ(c: Ctx, id: CharacterId, o: ChampOpts) {
   return parts.join("");
 }
 
-export function pet(
-  c: Ctx,
-  skin: string,
-  o: {
-    x: number;
-    y: number;
-    h: number;
-    rot?: number;
-    flip?: boolean;
-    z?: number;
-  },
-) {
-  const svg = petSvgById(skin, { scope: `p${++scope}`, fx: true });
-  const h = o.h * c.u;
-  return `<img src="data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}" style="position:absolute;left:${px(o.x * c.width - h / 2)};top:${px(o.y * c.height - h)};width:${px(h)};height:${px(h)};transform:rotate(${o.rot ?? 0}deg)${o.flip ? " scaleX(-1)" : ""};filter:${edge(c.u, 0.4)} drop-shadow(${px(0.8 * c.u)} ${px(c.u)} 0 ${INK}88);z-index:${o.z ?? 6}">`;
-}
-
 /** The real screen: x, y its top-left corner, w its width (fractions). */
 export function screen(
   c: Ctx,
@@ -195,6 +194,14 @@ export function screen(
   const h = innerH + 2 * bezel;
   const outer = o.bare ? 0.8 * c.u : 2.4 * c.u;
   const inner = o.bare ? outer : Math.max(0.4 * c.u, outer - bezel);
+  // Its playfield, for the check that keeps stickers off it (the tilt of a
+  // degree or two is within the edge a sticker may take).
+  gameScreen(c, {
+    x0: o.x * c.width + bezel,
+    x1: o.x * c.width + bezel + innerW,
+    y0: o.y * c.height + bezel,
+    y1: o.y * c.height + bezel + innerH,
+  });
   return `<div style="position:absolute;left:${px(o.x * c.width)};top:${px(o.y * c.height)};width:${px(w)};height:${px(h)};transform:rotate(${o.tilt ?? 0}deg);border-radius:${px(outer)};box-shadow:${px(1.4 * c.u)} ${px(1.6 * c.u)} 0 ${INK}cc;background:${INK};z-index:${o.z ?? 3}"><div style="position:absolute;left:${px(bezel)};top:${px(bezel)};width:${px(innerW)};height:${px(innerH)};border-radius:${px(inner)};overflow:hidden"><img src="${c.shot}" style="display:block;width:100%;height:100%"></div></div>`;
 }
 
@@ -241,6 +248,19 @@ export function sticker(
   const bg =
     o.kind === "new" ? token("tx-new") : o.kind === "gold" ? GOLD : PAPER;
   const size = (o.size ?? 4.6) * c.u;
+  // Its box, near enough (Anton's capitals about 0.6 em with the tracking,
+  // the padding and border, a little more for the tilt): figures keep clear.
+  const w = (text.length * 0.6 + 1.4) * size * 1.08;
+  const h = size * 1.9;
+  const box = {
+    x0: o.x * c.width - w / 2,
+    x1: o.x * c.width + w / 2,
+    y0: o.y * c.height - h / 2,
+    y1: o.y * c.height + h / 2,
+  };
+  keepClear(c, `"${text}" sticker`, box);
+  label(c, `"${text}" sticker`, box);
+  clearOfSeams(c, `"${text}" sticker`, box);
   return `<div style="position:absolute;left:${px(o.x * c.width)};top:${px(o.y * c.height)};transform:translate(-50%,-50%) rotate(${o.rot ?? -8}deg);font:400 ${px(size)}/1 Anton, sans-serif;text-transform:uppercase;letter-spacing:.05em;color:${INK};background:${bg};padding:${px(size * 0.3)} ${px(size * 0.5)} ${px(size * 0.22)};border:${px(0.5 * c.u)} solid ${INK};border-radius:${px(size * 0.25)};box-shadow:${px(0.7 * c.u)} ${px(0.8 * c.u)} 0 ${INK};white-space:nowrap;z-index:10">${text}</div>`;
 }
 
@@ -278,6 +298,14 @@ function bubble(
 ) {
   const size = 4 * c.u;
   const tail = o.tail ?? "left";
+  const box = {
+    x0: o.x * c.width,
+    x1: o.x * c.width + (text.length * 0.62 + 1.6) * size,
+    y0: o.y * c.height,
+    y1: o.y * c.height + size * 2.4,
+  };
+  keepClear(c, `"${text}" bubble`, box);
+  clearOfSeams(c, `"${text}" bubble`, box);
   return `<div style="position:absolute;left:${px(o.x * c.width)};top:${px(o.y * c.height)};transform:rotate(${o.rot ?? 0}deg);font:800 ${px(size)}/1 Archivo, sans-serif;color:${INK};background:${PAPER};padding:${px(size * 0.45)} ${px(size * 0.7)} ${px(size * 0.35)};border:${px(0.5 * c.u)} solid ${INK};border-radius:${px(size)};box-shadow:${px(0.7 * c.u)} ${px(0.8 * c.u)} 0 ${INK};white-space:nowrap;z-index:10">${text}<span style="position:absolute;${tail}:${px(size * 0.9)};bottom:${px(-size * 0.62)};width:${px(size * 0.7)};height:${px(size * 0.7)};background:${PAPER};border-right:${px(0.5 * c.u)} solid ${INK};border-bottom:${px(0.5 * c.u)} solid ${INK};transform:rotate(${tail === "left" ? 45 : 45}deg)"></span></div>`;
 }
 
@@ -292,6 +320,12 @@ function token2(
       ? "M50 88 C20 66 4 48 4 30 C4 14 16 4 30 4 C40 4 46 10 50 18 C54 10 60 4 70 4 C84 4 96 14 96 30 C96 48 80 66 50 88Z"
       : "M50 4 L62 36 L96 38 L69 59 L79 93 L50 73 L21 93 L31 59 L4 38 L38 36Z";
   const s = o.s * c.u;
+  keepClear(c, kind, {
+    x0: o.x * c.width - s / 2,
+    x1: o.x * c.width + s / 2,
+    y0: o.y * c.height - s / 2,
+    y1: o.y * c.height + s / 2,
+  });
   return `<svg viewBox="0 0 100 100" style="position:absolute;left:${px(o.x * c.width - s / 2)};top:${px(o.y * c.height - s / 2)};width:${px(s)};height:${px(s)};transform:rotate(${o.rot ?? 0}deg);overflow:visible;filter:drop-shadow(${px(0.6 * c.u)} ${px(0.7 * c.u)} 0 ${INK});z-index:10"><path d="${path}" fill="${o.fill}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/></svg>`;
 }
 
@@ -305,6 +339,25 @@ function logo(c: Ctx, o: { x: number; y: number; h: number }) {
 }
 
 /* ---------- the panorama ---------- */
+
+/**
+ * The floor the strip stands on: one ground under every shot, a shade
+ * over whatever colour is under it, so it runs on across the seams and a
+ * champion standing on it has somewhere to cast its shadow (figures.ts).
+ * A shot that paints its own backdrop lays it again over that (`z`).
+ */
+export function floor(
+  c: Ctx,
+  o: { left?: number; width?: number; z?: number } = {},
+) {
+  const top = floorTop(c) * c.height;
+  const u = c.u;
+  return `<div style="position:absolute;left:${px(o.left ?? 0)};top:${px(top)};width:${px(o.width ?? c.width)};height:${px(c.height - top)};z-index:${o.z ?? 0};
+      background:
+        linear-gradient(180deg, ${PAPER}26 0, transparent ${px(3 * u)}),
+        linear-gradient(180deg, ${INK}38, ${INK}70);
+      border-top:${px(0.45 * u)} solid ${PAPER}59"></div>`;
+}
 
 /**
  * The strip under all the shots: each shot's colour blending into the next,
@@ -335,9 +388,7 @@ function panorama(c: Ctx, colors: string[]) {
   }
   const line = `M${pts.join(" L")}`;
   const seams = Array.from({ length: n - 1 }, (_, k) => {
-    const x = (k + 1) * c.width;
-    const y = k % 2 ? H * 0.9 : H * 0.08;
-    const r = 15 * u;
+    const { x, y, r } = seamMedallion(c, k);
     return `<circle cx="${x}" cy="${y}" r="${r}" fill="${GOLD}" stroke="${INK}" stroke-width="${0.5 * u}"/><circle cx="${x}" cy="${y}" r="${r * 0.55}" fill="${PAPER}" stroke="${INK}" stroke-width="${0.5 * u}"/>`;
   }).join("");
   return `<div style="position:absolute;top:0;left:${px(-c.index * c.width)};width:${px(W)};height:${px(H)};z-index:0;
@@ -351,8 +402,8 @@ function panorama(c: Ctx, colors: string[]) {
         <path d="${line}" fill="none" stroke="${INK}" stroke-width="${4.2 * u}" stroke-linecap="round" opacity=".55"/>
         <path d="${line}" fill="none" stroke="${GOLD}" stroke-width="${2.4 * u}" stroke-linecap="round" opacity=".8"/>
         <path d="${line}" fill="none" stroke="${PAPER}" stroke-width="${0.7 * u}" stroke-linecap="round" stroke-dasharray="${3 * u} ${4 * u}" opacity=".9"/>
-        ${seams}
-      </svg></div>`;
+      </svg>${floor(c, { width: c.width * n })}
+      <svg width="${W}" height="${H}" style="position:absolute;inset:0;overflow:visible">${seams}</svg></div>`;
 }
 
 /* ---------- the shots ---------- */
@@ -425,6 +476,13 @@ function ffaBackdrop(
           const a = (Math.PI * 2 * i) / 8 + Math.PI / 8;
           const x = cx + Math.cos(a) * (rx + 7 * u);
           const y = cy + Math.sin(a) * (ry + 6 * u);
+          // Each of the ring's triangles is a prop: no ear or paw on it.
+          keepClear(c, "ring's triangle", {
+            x0: x - 2.2 * u,
+            x1: x + 2.2 * u,
+            y0: y - 2.2 * u,
+            y1: y + 2.2 * u,
+          });
           const deg = (a * 180) / Math.PI + 90;
           return `<polygon points="0,${f(2.2 * u)} ${f(-2 * u)},${f(-1.2 * u)} ${f(2 * u)},${f(-1.2 * u)}" transform="translate(${f(x)} ${f(y)}) rotate(${f(deg + 180)})" fill="${GOLD}" stroke="${INK}" stroke-width="${f(0.4 * u)}"/>`;
         }).join(""),
@@ -494,6 +552,171 @@ function ffaBackdrop(
   );
 }
 
+/** The raid squad (shot 1), on the danger zone: x on the iPhone canvas. */
+const RAID_SQUAD: (Pick<
+  Actor,
+  "x" | "y" | "mood" | "pose" | "rot" | "air" | "flip"
+> & {
+  id: CharacterId;
+})[] = [
+  {
+    id: "wombolder",
+    x: 0.64,
+    y: 0.93,
+    mood: "focus",
+    pose: ACTS.stomp,
+    rot: -4,
+  },
+  // Tidefin's fin-blade is in its right paw: it points with the left.
+  {
+    id: "tidefin",
+    x: 0.71,
+    y: 0.97,
+    mood: "focus",
+    pose: mirrored(ACTS.point),
+    flip: true,
+    rot: 6,
+  },
+  // Lumoth is a moth: it flies.
+  {
+    id: "lumoth",
+    x: 0.82,
+    y: 0.97,
+    mood: "happy",
+    pose: ACTS.leap,
+    rot: -8,
+    air: 7,
+  },
+  {
+    id: "mystowl",
+    x: 0.89,
+    y: 0.93,
+    mood: "normal",
+    pose: ACTS.salute,
+    rot: 4,
+  },
+];
+
+/** What a champion does in the group photo (shot 3). */
+type Beat = Pick<Actor, "dir" | "flip" | "mood" | "pose" | "rot" | "air"> & {
+  /** A step towards a neighbour (in slots): the high-five pair. */
+  nudge?: number;
+};
+/**
+ * The group photo's beats, one per champion in FIGHTER_IDS order, each an
+ * act and a mood no one else in the set has (figures.ts checks it). The
+ * high five is a pair of neighbours in one row on both devices (slots 1
+ * and 2); the jumps are in the back row on both (slots 13 and 15). A new
+ * champion needs a beat of its own here: the check names it.
+ */
+const ROLL_CALL: Beat[] = [
+  { pose: ACTS.stretch, mood: "normal" },
+  // Only the partner steps in: Cindrake stepping right would put its
+  // flame over the face behind it.
+  { pose: ACTS.highFive, mood: "happy", rot: 6 },
+  // Tidefin high-fives with its free paw: its fin-blade is in the other.
+  { pose: mirrored(ACTS.highFive), mood: "normal", rot: -6, nudge: -0.2 },
+  { pose: ACTS.sit, mood: "happy" },
+  { dir: "left", flip: true, pose: ACTS.kick, mood: "focus", rot: 6 },
+  { pose: ACTS.think, mood: "normal", rot: 3 },
+  { pose: ACTS.bow, mood: "happy" },
+  { pose: ACTS.point, mood: "happy", rot: 5 },
+  { pose: ACTS.shrug, mood: "dizzy", rot: -5 },
+  // Pyranda dances with its free paw up: the chestnut stays in the other.
+  { pose: mirrored(ACTS.dance), mood: "normal", rot: -6, flip: true },
+  { pose: ACTS.guard, mood: "normal", rot: 3 },
+  { dir: "left", flip: true, pose: ACTS.sneak, mood: "focus", rot: 4 },
+  { pose: ACTS.sit, mood: "normal", flip: true },
+  // Astrabun hops holding on to its mallet.
+  { pose: ACTS.hop, mood: "focus", rot: 8, air: 8 },
+  { pose: ACTS.stomp, mood: "happy", rot: 4 },
+  { pose: ACTS.leap, mood: "dizzy", rot: -14, air: 7 },
+  { pose: ACTS.salute, mood: "happy", rot: -3 },
+  { pose: ACTS.think, mood: "focus", rot: -4 },
+];
+
+/** Sunbara hops up, waving hello. */
+function plazaHello(c: Ctx, o: { x: number; y: number; h: number }) {
+  return actor(c, "sunbara", {
+    x: o.x,
+    y: o.y,
+    h: o.h,
+    mood: "happy",
+    pose: ACTS.wave,
+    rot: -8,
+    air: 5,
+  });
+}
+
+const PLAZA_HEADLINE = {
+  text: "The Plaza\nis the vibe",
+  kicker: "Hang out · play · make friends",
+};
+
+/** The iPhone's Plaza: the capture edge to edge, faded into the strip. */
+function plazaIphone(c: Ctx) {
+  const pink = token("mode-ffa");
+  return [
+    `<img src="${c.shot}" style="position:absolute;inset:0;width:100%;height:100%;-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);z-index:1">`,
+    `<div style="position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(0deg, ${INK}aa, transparent);z-index:2"></div>`,
+    // Chat down the left over the track, clear of the game's own buttons
+    // and labels (TODAY, the PLAZA MAP board) and of every name tag: each
+    // spot looked at.
+    bubble(c, "ur pet is so cute", { x: 0.04, y: 0.305, rot: 3 }),
+    bubble(c, "gg!! rematch?", { x: 0.05, y: 0.415, rot: -4 }),
+    bubble(c, "meet @ the fountain", {
+      x: 0.1,
+      y: 0.525,
+      rot: -3,
+      tail: "right",
+    }),
+    // Hearts over the grass and trees, clear of the paving the pigeons
+    // walk.
+    token2(c, "heart", { x: 0.31, y: 0.67, s: 7, rot: -12, fill: pink }),
+    token2(c, "heart", { x: 0.965, y: 0.49, s: 10, rot: 14, fill: pink }),
+    // Right of the PLAZA MAP board, between two lamp posts (the one
+    // behind ends above its head, the one in front clears its paw), so no
+    // pole seems to run through it.
+    plazaHello(c, { x: 0.635, y: 0.99, h: 26 }),
+    headline(c, {
+      ...PLAZA_HEADLINE,
+      x: 0.03,
+      y: 0.675,
+      size: 10.5,
+      rot: -3,
+    }),
+  ].join("");
+}
+
+/** The iPad's Plaza: the capture on a screen of its own, whole and
+ * unfaded (its HUD runs down both sides), clear of the seam medallions at
+ * its top-right and bottom-left corners, the chat round it. */
+function plazaIpad(c: Ctx) {
+  const pink = token("mode-ffa");
+  return [
+    headline(c, { ...PLAZA_HEADLINE, x: 0.03, y: 0.04, size: 8, rot: -3 }),
+    screen(c, { x: 0.34, y: 0.25, w: 0.62, tilt: 1.5, bare: true }),
+    bubble(c, "meet @ the fountain", {
+      x: 0.47,
+      y: 0.08,
+      rot: 3,
+      tail: "right",
+    }),
+    bubble(c, "gg!! rematch?", { x: 0.02, y: 0.33, rot: -4 }),
+    bubble(c, "ur pet is so cute", {
+      x: 0.55,
+      y: 0.86,
+      rot: 3,
+      tail: "right",
+    }),
+    token2(c, "heart", { x: 0.31, y: 0.29, s: 6, rot: -12, fill: pink }),
+    token2(c, "heart", { x: 0.92, y: 0.93, s: 6, rot: 14, fill: pink }),
+    token2(c, "star", { x: 0.44, y: 0.93, s: 6, rot: 12, fill: GOLD }),
+    // On the back of the floor, its shadow clear of the seam's medallion.
+    plazaHello(c, { x: 0.18, y: 0.745, h: 20 }),
+  ].join("");
+}
+
 export const SHOTS: Shot[] = [
   {
     // The hook: Lumiwick's painting filling half the frame, its fire
@@ -505,31 +728,25 @@ export const SHOTS: Shot[] = [
       const sy = c.ipad ? 0.47 : 0.52;
       return [
         `<img src="${splash("emberwing")}" style="position:absolute;right:0;top:0;height:100%;width:${px((c.ipad ? 0.75 : 0.62) * c.width)};object-fit:cover;object-position:52% 30%;-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 22%);z-index:1">`,
+        floor(c, { z: 1 }),
         // The danger zone on the arena floor, under the boss.
         `<div style="position:absolute;left:${px((c.ipad ? 0.63 : 0.6) * c.width)};top:${px(0.7 * c.height)};width:${px((c.ipad ? 0.35 : 0.34) * c.width)};height:${px(0.24 * c.height)};border-radius:50%;background:repeating-linear-gradient(135deg, ${token("hot")}bb 0 ${px(1.4 * c.u)}, ${token("hot")}55 ${px(1.4 * c.u)} ${px(2.8 * c.u)});border:${px(0.7 * c.u)} solid ${token("hot")};box-shadow:0 0 ${px(4 * c.u)} ${token("hot")};z-index:2"></div>`,
         sticker(c, "Danger zone", {
           x: c.ipad ? 0.71 : 0.77,
-          y: 0.69,
+          y: c.ipad ? 0.69 : 0.63,
           rot: -4,
           size: 3.6,
           kind: "gold",
         }),
-        ...(
-          [
-            ["wombolder", 0.64, 0.93],
-            ["tidefin", 0.71, 0.97],
-            ["lumoth", 0.82, 0.97],
-            ["mystowl", 0.89, 0.93],
-          ] as const
-        ).map(([id, x, y], i) =>
-          champ(c, id, {
-            x: c.ipad ? 0.67 + (x - 0.64) : x,
-            y,
-            h: 15,
-            facing: "down",
-            mood: i % 2 ? "focus" : "happy",
-            rot: i % 2 ? 4 : -4,
-            jump: i === 1 ? 3 : 0,
+        // The squad on the danger zone, each ready its own way: Wombolder
+        // stamping, Tidefin pointing the boss out, Lumoth (a moth) flying
+        // up, Mystowl saluting.
+        ...RAID_SQUAD.map((m) =>
+          actor(c, m.id, {
+            ...m,
+            x: c.ipad ? 0.67 + (m.x - 0.64) : m.x,
+            h: c.ipad ? 13 : 17,
+            z: 4,
           }),
         ),
         screen(c, { x: 0.035, y: sy, w, tilt: -2.5 }),
@@ -541,7 +758,7 @@ export const SHOTS: Shot[] = [
           y: c.ipad ? 0.19 : 0.06,
           size: c.ipad ? 8 : 9.5,
         }),
-        sticker(c, "7 giant bosses", {
+        sticker(c, `${RAID_BOSS_ORDER.length} giant bosses`, {
           x: c.ipad ? 0.83 : 0.52,
           y: c.ipad ? 0.53 : 0.42,
           rot: 7,
@@ -563,27 +780,41 @@ export const SHOTS: Shot[] = [
       return [
         `<div style="position:absolute;inset:0;background:linear-gradient(135deg, ${token("el-fire")}, color-mix(in srgb, ${token("el-fire")} 60%, ${INK}));-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 12%);z-index:1"></div>`,
         `<div style="position:absolute;inset:0;clip-path:${seam};background:linear-gradient(135deg, ${token("el-water")}, color-mix(in srgb, ${token("el-water")} 55%, ${INK}));-webkit-mask-image:linear-gradient(270deg, transparent 0, #000 12%);z-index:1"></div>`,
+        floor(c, { z: 1 }),
         // The lightning seam.
         `<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;z-index:2"><polyline points="58,0 52,38 57,40 46,100" fill="none" stroke="${INK}" stroke-width="1.6" vector-effect="non-scaling-stroke" style="stroke-width:${px(3.4 * c.u)}"/><polyline points="58,0 52,38 57,40 46,100" fill="none" stroke="${GOLD}" vector-effect="non-scaling-stroke" style="stroke-width:${px(1.6 * c.u)}"/></svg>`,
         screen(c, { x, y, w }),
-        champ(c, "cindrake", {
-          x: c.ipad ? 0.11 : 0.115,
-          y: 0.98,
-          h: c.ipad ? 34 : 54,
-          facing: "left",
-          flip: true,
-          mood: "focus",
-          rot: 6,
-          glow: token("el-fire"),
+        // Cindrake leaps at the screen and at Glacelle, in three-quarter
+        // view so its body, reaching paw and trailing legs read (from the
+        // side its limbs hide under its head), speed lines behind it;
+        // Glacelle floats on the other side, guard up, unbothered.
+        speedLines(c, {
+          x: c.ipad ? 0.06 : 0.07,
+          y: c.ipad ? 0.8 : 0.72,
+          angle: -28,
+          len: c.ipad ? 11 : 14,
+          n: 4,
+          z: 5,
         }),
-        champ(c, "glacelle", {
-          x: c.ipad ? 0.89 : 0.885,
-          y: 0.98,
-          h: c.ipad ? 34 : 54,
-          facing: "left",
+        actor(c, "cindrake", {
+          // On the iPad, clear of the screen's corner.
+          x: c.ipad ? 0.11 : 0.12,
+          y: 0.985,
+          h: c.ipad ? 30 : 48,
           mood: "focus",
-          rot: -6,
-          glow: token("el-water"),
+          pose: ACTS.reach,
+          rot: 26,
+          air: c.ipad ? 9 : 12,
+          z: 6,
+        }),
+        actor(c, "glacelle", {
+          x: 1 - Math.max(0.125, seamRoom(c, "right", c.ipad ? 30 : 48)),
+          y: 0.985,
+          h: c.ipad ? 30 : 48,
+          mood: "focus",
+          pose: ACTS.guard,
+          rot: -7,
+          air: c.ipad ? 3 : 5,
         }),
         `<div style="position:absolute;left:${px(0.5 * c.width)};top:${px((c.ipad ? 0.05 : 0.06) * c.height)};transform:translateX(-50%) rotate(-6deg);font:400 ${px(12 * c.u)}/1 Anton, sans-serif;color:${GOLD};-webkit-text-stroke:${px(1 * c.u)} ${INK};paint-order:stroke fill;text-shadow:${px(0.7 * c.u)} ${px(0.8 * c.u)} 0 ${INK};z-index:9">VS</div>`,
         headline(c, {
@@ -596,7 +827,7 @@ export const SHOTS: Shot[] = [
           rot: -2,
         }),
         sticker(c, "Best of five", {
-          x: c.ipad ? 0.2 : 0.16,
+          x: c.ipad ? 0.29 : 0.19,
           y: c.ipad ? 0.12 : 0.14,
           rot: -9,
         }),
@@ -604,43 +835,61 @@ export const SHOTS: Shot[] = [
     },
   },
   {
-    // All 18 champions fanned like a hand of cards across the bottom, a
-    // wide flat arc so each card's face and name sit in the part the next
-    // card leaves showing (its left side); the real Fighters screen above.
+    // Every champion in one group photo on the floor, rows standing back
+    // to front, each doing its own thing (ROLL_CALL): cheering, waving,
+    // pointing up at the real Fighters screen, a few mid-jump.
     scene: "roster",
     color: "el-psychic",
     compose: (c) => {
       const ids = FIGHTER_IDS as readonly CharacterId[];
-      const n = ids.length;
-      const cardH = (c.ipad ? 30 : 40) * c.u;
-      const cardW = cardH * 0.56;
-      // The arc: its span across the canvas, its radius, its top's height.
-      const span = (c.ipad ? 0.86 : 0.87) * c.width;
-      const radius = (c.ipad ? 2.2 : 3) * c.height;
-      const total =
-        2 * Math.asin(span / 2 / (radius + cardH)) * (180 / Math.PI);
-      const top = (c.ipad ? 0.56 : 0.5) * c.height;
-      const pivotY = top + cardH + radius;
-      const cards = ids
-        .map((id, i) => {
-          const a = -total / 2 + (total * i) / (n - 1);
-          const ch = (
-            CHARACTERS as Record<string, { name: string; element: string }>
-          )[id];
-          const el = token(`el-${ch.element.toLowerCase()}`);
-          const svg = creatureSvg(
-            id,
-            "down",
-            undefined,
-            undefined,
-            i % 4 === 2 ? "focus" : "happy",
-          )
-            .replace(/id="/g, `id="r${i}-`)
-            .replace(/url\(#/g, `url(#r${i}-`)
-            .replace(/href="#/g, `href="#r${i}-`);
-          return `<div style="position:absolute;left:${px(c.width / 2 - cardW / 2)};top:${px(pivotY - radius - cardH)};width:${px(cardW)};height:${px(cardH)};transform-origin:50% ${px(radius + cardH)};transform:rotate(${a}deg);background:linear-gradient(170deg, ${el}, color-mix(in srgb, ${el} 70%, ${INK}));border:${px(0.6 * c.u)} solid ${INK};border-radius:${px(1.6 * c.u)};box-shadow:${px(0.8 * c.u)} ${px(1 * c.u)} 0 ${INK}aa;overflow:hidden;z-index:${4 + i}"><img src="data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}" style="position:absolute;left:-16%;top:2%;width:96%"><div style="position:absolute;left:6%;top:52%;writing-mode:vertical-rl;transform:rotate(180deg);font:400 ${px(cardH * 0.085)}/1 Anton, sans-serif;color:${INK};text-transform:uppercase;letter-spacing:.02em">${ch.name}</div></div>`;
-        })
-        .join("");
+      const rows = c.ipad ? 3 : 2;
+      const perRow = Math.ceil(ids.length / rows);
+      // Row 0 is the front: lowest on the canvas, biggest, drawn over the
+      // rest. Each row back stands higher on the floor and a little
+      // smaller, so every face clears the heads in front.
+      const size = (depth: number) => (c.ipad ? 21 : 26) * (1 - depth * 0.1);
+      // Clear of the seams' medallions where they sit by the floor.
+      const left = Math.max(c.ipad ? 0.07 : 0.05, seamRoom(c, "left", size(0)));
+      const right = Math.max(
+        c.ipad ? 0.07 : 0.05,
+        seamRoom(c, "right", size(0)),
+      );
+      const span = 1 - left - right;
+      const cards = Array.from({ length: rows }, (_, depth) => {
+        const start = depth * perRow;
+        const row = ids.slice(start, start + perRow);
+        return row
+          .map((id, k) => {
+            const dealt = ROLL_CALL[start + k];
+            if (!dealt)
+              throw new Error(
+                `app store shot 3: no beat for ${id} (ROLL_CALL has ${ROLL_CALL.length}); give it one of its own`,
+              );
+            const { nudge = 0, ...beat } = dealt;
+            // A jump in front of a row would hide a face behind it.
+            if (beat.air && depth < rows - 1)
+              throw new Error(
+                `app store shot 3: ${id} jumps in row ${depth + 1} of ${rows}; only the back row jumps`,
+              );
+            // On the iPad the back row stands just under the screen: a
+            // small hop keeps the screen whole.
+            const act = { ...beat, air: beat.air && (c.ipad ? 3 : beat.air) };
+            // Each row stands in the gaps of the one in front.
+            const x =
+              left + (span * (k + nudge + 0.5 * (depth % 2) + 0.25)) / perRow;
+            // (On the iPhone a step of 0.14: the back row's shadows stay below
+            // the floor's horizon.)
+            const y = 0.985 - depth * (c.ipad ? 0.113 : 0.14);
+            return actor(c, id, {
+              ...act,
+              x,
+              y,
+              h: size(depth),
+              z: 20 - depth * 5 + (k % 2),
+            });
+          })
+          .join("");
+      }).join("");
       const w = c.ipad ? 0.49 : 0.44;
       return [
         screen(c, {
@@ -652,7 +901,7 @@ export const SHOTS: Shot[] = [
         }),
         cards,
         headline(c, {
-          text: "18 fighters.\n9 elements.",
+          text: `${ids.length} fighters.\n${new Set(ids.map((id) => CHARACTERS[id].element)).size} elements.`,
           kicker: "Find your main",
           x: 0.04,
           y: c.ipad ? 0.06 : 0.07,
@@ -673,60 +922,81 @@ export const SHOTS: Shot[] = [
     scene: "teams",
     color: "mode-teams",
     compose: (c) => {
-      const w = c.ipad ? 0.54 : 0.5;
+      const w = c.ipad ? 0.5 : 0.5;
       const x = (1 - w) / 2;
-      const y = c.ipad ? 0.3 : 0.27;
+      const y = c.ipad ? 0.27 : 0.27;
+      // Each duo's spot on the floor, inside the canvas: a cut disc would
+      // run into the next shot, which has none.
+      const discW = c.ipad ? 30 : 44;
       const disc = (cx: number, col: string) =>
-        `<div style="position:absolute;left:${px(cx * c.width - 26 * c.u)};top:${px(0.83 * c.height)};width:${px(52 * c.u)};height:${px(16 * c.u)};border-radius:50%;background:${col}aa;border:${px(0.7 * c.u)} solid ${INK};z-index:4"></div>`;
+        `<div style="position:absolute;left:${px(cx * c.width - (discW / 2) * c.u)};top:${px(0.84 * c.height)};width:${px(discW * c.u)};height:${px(discW * 0.3 * c.u)};border-radius:50%;background:${col}aa;border:${px(0.7 * c.u)} solid ${INK};z-index:4"></div>`;
       const blue = token("el-water");
       const red = token("tx-hot");
+      // The red duo's anchor stands clear of the seam's medallion.
+      // The red duo's anchor, and its spot, stand clear of the seam's
+      // medallion (seamRoom measures a figure's half width as 0.45 h).
+      const pangroveH = c.ipad ? 20 : 36;
+      const pangroveX =
+        1 - seamRoom(c, "right", Math.max(pangroveH, discW / 2 / 0.45));
       return [
         screen(c, { x, y, w, tilt: -1.5 }),
-        disc(c.ipad ? 0.12 : 0.11, blue),
-        champ(c, "halcyra", {
-          x: c.ipad ? 0.065 : 0.065,
+        disc(c.ipad ? 0.125 : 0.12, blue),
+        // The blue duo fired up, Voltkit jumping in waving; across the
+        // screen the red duo squares up and calls them out.
+        actor(c, "halcyra", {
+          x: c.ipad ? 0.07 : 0.06,
           y: 0.9,
           h: c.ipad ? 22 : 36,
-          facing: "left",
           mood: "focus",
+          pose: ACTS.cheer,
+          rot: 6,
           z: 5,
         }),
-        champ(c, "voltkit", {
-          x: c.ipad ? 0.17 : 0.15,
-          y: 0.92,
-          h: c.ipad ? 24 : 40,
-          facing: "left",
+        actor(c, "voltkit", {
+          x: c.ipad ? 0.22 : 0.193,
+          y: 0.93,
+          h: c.ipad ? 24 : 37,
           flip: true,
           mood: "focus",
+          pose: ACTS.wave,
+          rot: -10,
+          air: c.ipad ? 3 : 4,
           z: 6,
         }),
-        disc(c.ipad ? 0.88 : 0.89, red),
-        champ(c, "pangrove", {
-          x: c.ipad ? 0.83 : 0.85,
-          y: 0.92,
-          h: c.ipad ? 24 : 40,
-          facing: "left",
+        disc(pangroveX, red),
+        actor(c, "pangrove", {
+          x: pangroveX,
+          y: 0.93,
+          h: pangroveH,
           mood: "focus",
+          pose: ACTS.hips,
+          rot: -3,
           z: 6,
         }),
-        champ(c, "mystowl", {
-          x: c.ipad ? 0.935 : 0.935,
-          y: 0.9,
-          h: c.ipad ? 22 : 36,
-          facing: "left",
+        // Mystowl flies up over its partner, high above the floor's
+        // horizon, so no shadow: lower, its shadow fell on the seam's
+        // medallion or behind Pangrove.
+        actor(c, "mystowl", {
+          x: c.ipad ? 0.9 : 0.895,
+          y: c.ipad ? 0.6 : 0.55,
+          h: c.ipad ? 18 : 22,
           flip: true,
-          mood: "focus",
-          z: 5,
+          mood: "normal",
+          pose: ACTS.point,
+          rot: -10,
+          air: 2,
+          z: 7,
         }),
+        // Over the screen's top corners on the iPad, off its play.
         sticker(c, "Blue team", {
-          x: c.ipad ? 0.17 : 0.13,
-          y: c.ipad ? 0.52 : 0.4,
-          rot: -8,
+          x: c.ipad ? 0.2 : 0.15,
+          y: c.ipad ? 0.26 : 0.24,
+          rot: c.ipad ? -4 : -8,
         }),
         sticker(c, "Red team", {
-          x: c.ipad ? 0.83 : 0.87,
-          y: c.ipad ? 0.52 : 0.4,
-          rot: 8,
+          x: c.ipad ? 0.8 : 0.85,
+          y: c.ipad ? 0.26 : 0.24,
+          rot: c.ipad ? 4 : 8,
         }),
         headline(c, {
           text: "Bring your duo",
@@ -745,54 +1015,73 @@ export const SHOTS: Shot[] = [
     scene: "ffa",
     color: "mode-ffa",
     compose: (c) => {
-      const w = c.ipad ? 0.5 : 0.48;
+      // The screen sits high, so the floor below has room: the two who
+      // charge stand under its corners, and the two who jump in from the
+      // sides have open floor under them for their shadows.
+      const w = c.ipad ? 0.42 : 0.44;
       const x = (1 - w) / 2;
-      const y = c.ipad ? 0.3 : 0.33;
+      const y = c.ipad ? 0.27 : 0.26;
       // The device frame's measured centre and size (screen(): the
       // capture's aspect inside a 1.5u bezel): the ring is centred on it.
       const bezel = 1.5 * c.u;
       const frameW = w * c.width;
       const frameH = ((frameW - 2 * bezel) * c.height) / c.width + 2 * bezel;
       const frameCy = (y * c.height + frameH / 2) / c.height;
+      // Sized and placed between the ring's triangles (props, keepClear).
+      const below = c.ipad ? 18 : 28;
       return [
         // The owner's pick (8 Dec): B, the closing ring round the frame.
         ffaBackdrop(c, process.env.FFA_FX ?? "B", frameCy, frameW, frameH),
         screen(c, { x, y, w, tilt: 1.5 }),
-        champ(c, "coilemur", {
-          x: c.ipad ? 0.12 : 0.13,
-          y: 0.5,
-          h: c.ipad ? 22 : 30,
-          facing: "left",
-          flip: true,
+        // Jumped up off the floor at the sides, their shadows down on it.
+        // (On the iPad its ground is further back, by the horizon: nearer,
+        // its shadow lay under the seam's medallion.)
+        actor(c, "coilemur", {
+          x: c.ipad ? 0.1 : 0.14,
+          y: c.ipad ? 0.73 : 0.93,
+          h: c.ipad ? 18 : 24,
           mood: "focus",
+          pose: ACTS.leap,
           rot: 18,
-          jump: 4,
+          air: c.ipad ? 14 : 28,
         }),
-        champ(c, "sunbara", {
-          x: c.ipad ? 0.88 : 0.87,
-          y: 0.5,
-          h: c.ipad ? 22 : 30,
-          facing: "left",
-          mood: "focus",
-          rot: -18,
-          jump: 4,
-        }),
-        champ(c, "pyranda", {
-          x: c.ipad ? 0.14 : 0.16,
-          y: 1.0,
-          h: c.ipad ? 30 : 42,
-          facing: "left",
+        actor(c, "sunbara", {
+          x: c.ipad ? 0.91 : 0.87,
+          y: 0.93,
+          h: c.ipad ? 20 : 28,
           flip: true,
-          mood: "focus",
-          rot: 10,
+          mood: "happy",
+          pose: ACTS.tuck,
+          rot: -18,
+          // Within MAX_JUMP of its height over its shadow.
+          air: c.ipad ? 22 : 30,
         }),
-        champ(c, "shadopus", {
-          x: c.ipad ? 0.86 : 0.84,
-          y: 1.0,
-          h: c.ipad ? 30 : 42,
-          facing: "left",
-          mood: "focus",
-          rot: -10,
+        // Charging along the floor under the screen's corners.
+        speedLines(c, {
+          x: c.ipad ? 0.23 : 0.255,
+          y: 0.9,
+          angle: -12,
+          len: c.ipad ? 8 : 10,
+          n: 3,
+        }),
+        actor(c, "pyranda", {
+          x: c.ipad ? 0.275 : 0.3,
+          y: 0.985,
+          h: below,
+          mood: "normal",
+          // Its chestnut is in its right paw: it reaches with the left.
+          pose: mirrored(ACTS.charge),
+          flip: true,
+          rot: 14,
+          air: 3,
+        }),
+        actor(c, "shadopus", {
+          x: c.ipad ? 0.725 : 0.7,
+          y: 0.985,
+          h: below,
+          mood: "hurt",
+          pose: ACTS.scared,
+          rot: -6,
         }),
         headline(c, {
           text: "Everyone vs. everyone",
@@ -802,11 +1091,7 @@ export const SHOTS: Shot[] = [
           align: "center",
           size: c.ipad ? 7.5 : 9.5,
         }),
-        sticker(c, "4 players", {
-          x: c.ipad ? 0.8 : 0.235,
-          y: c.ipad ? 0.225 : 0.29,
-          rot: -10,
-        }),
+        sticker(c, "4 players", { x: 0.5, y: 0.93, rot: -4 }),
       ].join("");
     },
   },
@@ -821,7 +1106,14 @@ export const SHOTS: Shot[] = [
       const topW = bottomW * 0.42;
       const tTop = 0.26 * c.height;
       const tH = c.height - tTop;
-      const floors = [1, 10, 20, 30, 40, 50, 60, 70];
+      // Floor 1, then every tenth up to the top floor.
+      const floors = [
+        1,
+        ...Array.from(
+          { length: Math.floor(SPIRE_TOP / 10) },
+          (_, k) => (k + 1) * 10,
+        ),
+      ];
       const band = (i: number) => {
         // Floors bunch up toward the top (perspective).
         const f = (k: number) => 1 - Math.pow(1 - k / floors.length, 1.35);
@@ -845,22 +1137,36 @@ export const SHOTS: Shot[] = [
           points: 12,
           z: 4,
         }),
-        `<div style="position:absolute;left:${px(tx * c.width)};top:${px(tTop - 0.12 * c.height)};transform:translate(-50%,-52%);font:400 ${px(7.5 * c.u)}/1 Anton, sans-serif;color:${INK};z-index:5">70</div>`,
-        champ(c, "astrabun", {
-          x: tx + (c.ipad ? 0.07 : 0.05),
-          y: 0.62,
-          h: c.ipad ? 20 : 26,
-          facing: "left",
-          flip: false,
-          mood: "focus",
+        `<div style="position:absolute;left:${px(tx * c.width)};top:${px(tTop - 0.12 * c.height)};transform:translate(-50%,-52%);font:400 ${px(7.5 * c.u)}/1 Anton, sans-serif;color:${INK};z-index:5">${SPIRE_TOP}</div>`,
+        // Astrabun bounds up the tower, paws up; Mossloth, at its foot,
+        // points out how far there is to go.
+        actor(c, "astrabun", {
+          // Beside the tower, clear of its floor numbers, jumping up off the
+          // floor (its shadow down on it).
+          x: c.ipad ? 0.33 : 0.29,
+          y: c.ipad ? 0.86 : 0.88,
+          h: c.ipad ? 17 : 26,
+          mood: "happy",
+          // A hop up the tower, one paw holding on to its mallet.
+          pose: ACTS.hop,
           rot: -14,
-          jump: 3,
+          air: c.ipad ? 20 : 28,
+          z: 6,
+        }),
+        actor(c, "mossloth", {
+          x: c.ipad ? 0.37 : 0.33,
+          y: 0.985,
+          h: c.ipad ? 20 : 27,
+          flip: true,
+          mood: "dizzy",
+          pose: ACTS.point,
+          rot: -8,
           z: 6,
         }),
         screen(c, { x: sx, y: sy, w, tilt: 2 }),
         // The boss, big: the real Prismell from the fight, popped out.
         headline(c, {
-          text: "Climb 70 floors",
+          text: `Climb ${SPIRE_TOP} floors`,
           kicker: "The Spire · up to 4 players",
           x: c.ipad ? 0.62 : 0.64,
           y: 0.04,
@@ -868,91 +1174,89 @@ export const SHOTS: Shot[] = [
           size: c.ipad ? 8 : 10,
           rot: 2,
         }),
-        sticker(c, "New", {
-          x: c.ipad ? 0.3 : 0.28,
-          y: 0.12,
-          rot: 10,
-          kind: "new",
-        }),
       ].join("");
     },
   },
   {
-    // The Plaza, edge to edge, with chat, emotes and hearts flying out.
+    // The Plaza with chat, emotes and hearts flying out: edge to edge on
+    // the iPhone; on the iPad a screen of its own, so no fade washes over
+    // the game's HUD down its sides.
     scene: "plaza",
     color: "el-nature",
-    compose: (c) => {
-      const pink = token("mode-ffa");
-      return [
-        `<img src="${c.shot}" style="position:absolute;inset:0;width:100%;height:100%;-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);z-index:1">`,
-        `<div style="position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(0deg, ${INK}aa, transparent);z-index:2"></div>`,
-        bubble(c, "gg!! rematch?", { x: 0.06, y: 0.26, rot: -4 }),
-        bubble(c, "ur pet is so cute", {
-          x: 0.62,
-          y: 0.2,
-          rot: 3,
-          tail: "right",
-        }),
-        bubble(c, "meet @ the fountain", {
-          x: 0.29,
-          y: 0.36,
-          rot: -3,
-          tail: "right",
-        }),
-        token2(c, "heart", { x: 0.34, y: 0.18, s: 8, rot: -12, fill: pink }),
-        token2(c, "heart", { x: 0.95, y: 0.36, s: 10, rot: 14, fill: pink }),
-        token2(c, "heart", { x: 0.57, y: 0.06, s: 6, rot: 8, fill: pink }),
-        token2(c, "star", { x: 0.03, y: 0.47, s: 9, rot: -10, fill: GOLD }),
-        token2(c, "star", { x: 0.48, y: 0.3, s: 6, rot: 12, fill: GOLD }),
-        // On the path at the bottom, clear of every HUD button.
-        champ(c, "sunbara", {
-          x: 0.56,
-          y: 0.99,
-          h: c.ipad ? 24 : 34,
-          mood: "happy",
-          rot: -8,
-          jump: 5,
-        }),
-        headline(c, {
-          text: "The Plaza\nis the vibe",
-          kicker: "Hang out · play · make friends",
-          x: 0.03,
-          y: c.ipad ? 0.72 : 0.655,
-          size: c.ipad ? 8 : 10.5,
-          rot: -3,
-        }),
-      ].join("");
-    },
+    compose: (c) => (c.ipad ? plazaIpad(c) : plazaIphone(c)),
   },
   {
     // One champion in four skins, a line-up on spotlights.
     scene: "shop",
     color: "el-fire",
     compose: (c) => {
-      const skins: [string, string, string][] = [
-        ["pyranda-chestnut-grove", "Rare", "r-rare"],
-        ["pyranda-afterburner", "Epic", "r-epic"],
-        ["pyranda-nova-vanguard", "Legendary", "r-legendary"],
-        ["pyranda-harvest-moon", "Mythical", "r-mythic"],
+      // Each skin strikes its own pose on its spotlight; the Legendary
+      // one jumps for it.
+      const skins: {
+        skin: string;
+        label: string;
+        rarity: string;
+        act: Pick<Actor, "mood" | "pose" | "rot" | "air" | "flip">;
+      }[] = [
+        {
+          skin: "pyranda-chestnut-grove",
+          label: "Rare",
+          rarity: "r-rare",
+          act: { mood: "happy", pose: ACTS.hips, rot: -5 },
+        },
+        {
+          skin: "pyranda-afterburner",
+          label: "Epic",
+          rarity: "r-epic",
+          act: {
+            mood: "focus",
+            pose: mirrored(ACTS.salute),
+            flip: true,
+            rot: 4,
+          },
+        },
+        {
+          skin: "pyranda-nova-vanguard",
+          label: "Legendary",
+          rarity: "r-legendary",
+          act: {
+            mood: "normal",
+            pose: mirrored(ACTS.leap),
+            flip: true,
+            rot: -8,
+            air: 4,
+          },
+        },
+        {
+          skin: "pyranda-harvest-moon",
+          label: "Mythical",
+          rarity: "r-mythic",
+          act: { mood: "happy", pose: mirrored(ACTS.dance), rot: 5 },
+        },
       ];
-      const w = c.ipad ? 0.43 : 0.4;
-      const step = c.ipad ? 0.14 : 0.135;
-      const x0 = c.ipad ? 0.09 : 0.1;
+      // Where each stands: a wider gap before the Legendary one, so Cinder
+      // Medic's drone (floating at its shoulder) has air before the Epic
+      // one's ear.
+      const w = c.ipad ? 0.43 : 0.36;
+      const spots = c.ipad
+        ? [0.075, 0.22, 0.405, 0.555]
+        : [0.085, 0.225, 0.395, 0.545];
       return [
         screen(c, { x: 1 - w - 0.035, y: c.ipad ? 0.12 : 0.1, w, tilt: 3 }),
-        ...skins.map(([skin, label, rarity], i) => {
-          const x = x0 + i * step;
+        ...skins.map(({ skin, label, rarity, act }, i) => {
+          const x = spots[i];
           const col = token(rarity);
           return (
             `<div style="position:absolute;left:${px(x * c.width - 9 * c.u)};top:${px(0.86 * c.height)};width:${px(18 * c.u)};height:${px(5 * c.u)};border-radius:50%;background:${col};border:${px(0.5 * c.u)} solid ${INK};z-index:3"></div>` +
             `<div style="position:absolute;left:${px(x * c.width - 9 * c.u)};top:${px(0.3 * c.height)};width:${px(18 * c.u)};height:${px(0.6 * c.height)};background:linear-gradient(180deg, transparent, ${col}66);clip-path:polygon(35% 0, 65% 0, 100% 100%, 0 100%);z-index:2"></div>` +
-            champ(c, "pyranda", {
+            actor(c, "pyranda", {
+              ...act,
               x,
               y: 0.89,
               h: c.ipad ? 28 : 40,
               look: { skin, stage: 3 },
-              rot: i % 2 ? 4 : -4,
-              jump: i === 2 ? 3 : 0,
+              // The spotlight is right overhead: a short shadow straight back.
+              casts: [SPOTLIT],
               z: 5,
             }) +
             `<div style="position:absolute;left:${px(x * c.width)};top:${px(0.93 * c.height)};transform:translateX(-50%);font:400 ${px(3.4 * c.u)}/1 Anton, sans-serif;text-transform:uppercase;letter-spacing:.05em;color:${INK};background:${col};padding:${px(0.5 * c.u)} ${px(1 * c.u)} ${px(0.35 * c.u)};border:${px(0.4 * c.u)} solid ${INK};z-index:6">${label}</div>`
@@ -967,8 +1271,8 @@ export const SHOTS: Shot[] = [
           rot: -2,
         }),
         sticker(c, "Try on free", {
-          x: c.ipad ? 0.44 : 0.47,
-          y: c.ipad ? 0.3 : 0.32,
+          x: c.ipad ? 0.38 : 0.47,
+          y: c.ipad ? 0.33 : 0.32,
           rot: 8,
         }),
       ].join("");
@@ -979,72 +1283,206 @@ export const SHOTS: Shot[] = [
     scene: "pets",
     color: "el-aura",
     compose: (c) => {
-      const w = c.ipad ? 0.6 : 0.56;
+      // The screen ends above the floor, so every pet stands (or flies)
+      // on the floor below it, nothing hanging off the frame (owner, 16 Dec).
+      const w = 0.5;
       const x = (1 - w) / 2;
-      const y = c.ipad ? 0.33 : 0.31;
-      const h = w * c.height;
+      const y = c.ipad ? 0.25 : 0.26;
       return [
-        // Behind the screen: only their tops show over its edge.
-        pet(c, "pet-sproutling-grove", {
-          x: x + 0.07,
-          y: y + 0.025,
-          h: c.ipad ? 18 : 22,
-          rot: -10,
-          z: 2,
-        }),
-        pet(c, "pet-shellkin-captain", {
-          x: x + w - 0.08,
-          y: y + 0.02,
-          h: c.ipad ? 18 : 22,
-          rot: 8,
-          z: 2,
-        }),
         screen(c, { x, y, w, tilt: -1 }),
-        // From the sides, over the frame.
-        pet(c, "pet-quillpup-cometking", {
-          x: x - 0.01,
-          y: y + (h / c.height) * 0.85,
-          h: c.ipad ? 22 : 28,
-          rot: 12,
+        // A Quillpup and a Shellkin on the floor, a Sproutling (it flies)
+        // up to the left, its shadow on the floor below it.
+        petActor(c, "pet-quillpup-cometking", {
+          x: c.ipad ? 0.62 : 0.46,
+          y: 0.975,
+          h: c.ipad ? 16 : 20,
+          flip: true,
+        }),
+        petActor(c, "pet-shellkin-captain", {
+          x: c.ipad ? 0.71 : 0.56,
+          y: 0.98,
+          h: c.ipad ? 14 : 18,
+        }),
+        petActor(c, "pet-sproutling-grove", {
+          // Up in the clear air left of the screen (on the iPad over the
+          // back of the floor, its shadow clear of the seam's medallion).
+          x: 0.12,
+          // (On the iPhone it flies above the floor's horizon, too high
+          // over the floor for a shadow on it to read as its own.)
+          y: c.ipad ? 0.72 : 0.57,
+          h: c.ipad ? 12 : 15,
+          rot: 8,
+          air: c.ipad ? 11 : 0,
+        }),
+        // On the floor: Tidefin strolls in with its Shellkin trotting
+        // after it (neither flies), and a Sproutling, which does, bobbing
+        // overhead.
+        actor(c, "tidefin", {
+          x: c.ipad ? 0.88 : 0.87,
+          y: 0.975,
+          h: c.ipad ? 24 : 34,
+          dir: "left",
+          mood: "happy",
+          pose: ACTS.walk,
+          rot: -4,
           z: 6,
         }),
-        pet(c, "pet-shellkin-classic", {
-          x: x + w + 0.02,
-          y: y + (h / c.height) * 0.9,
-          h: c.ipad ? 20 : 26,
-          rot: -12,
-          flip: true,
+        petActor(c, "pet-shellkin-classic", {
+          x: c.ipad ? 0.945 : 0.94,
+          y: 0.985,
+          h: c.ipad ? 14 : 18,
           z: 6,
+        }),
+        petActor(c, "pet-sproutling-classic", {
+          x: c.ipad ? 0.8 : 0.805,
+          y: c.ipad ? 0.65 : 0.61,
+          h: c.ipad ? 11 : 14,
+          rot: -8,
+          // A Sproutling flies (PETS.sproutling.flies): high up, above the
+          // floor's horizon, so no shadow.
+          air: 0,
+          z: 7,
         }),
         headline(c, {
           text: "Pets that tag along",
-          kicker: "Sproutling · Quillpup · Shellkin",
+          kicker: PET_SPECIES_IDS.map((id) => PETS[id].name).join(" · "),
           x: 0.5,
           y: c.ipad ? 0.09 : 0.06,
           align: "center",
           size: c.ipad ? 8 : 10,
         }),
-        // Clinging to the headline's end.
-        pet(c, "pet-quillpup-classic", {
-          x: c.ipad ? 0.82 : 0.715,
-          y: c.ipad ? 0.215 : 0.215,
-          h: c.ipad ? 11 : 13,
-          rot: 14,
-          z: 11,
-        }),
+        // Clear of the seam's medallion at the bottom-left.
         sticker(c, "Follows you everywhere", {
-          x: c.ipad ? 0.2 : 0.14,
+          x: c.ipad ? 0.335 : 0.24,
           y: c.ipad ? 0.93 : 0.9,
           rot: -6,
+          size: c.ipad ? 3.4 : 4.4,
+        }),
+      ].join("");
+    },
+  },
+  {
+    // Roulette (NEW): nobody picks, everyone gets a random fighter each
+    // round. The real PLAY screen with its Roulette card; a big "?" spins
+    // champions out like a slot reel, and one has landed, dizzy.
+    scene: "roulette",
+    color: "mode-roulette",
+    compose: (c) => {
+      // On the iPad a narrower screen leaves the spin room beside it.
+      const w = c.ipad ? 0.5 : 0.5;
+      const qx = c.ipad ? 0.78 : 0.79;
+      const qy = c.ipad ? 0.5 : 0.5;
+      const qr = c.ipad ? 7 : 9;
+      return [
+        screen(c, { x: 0.045, y: c.ipad ? 0.3 : 0.27, w, tilt: -2 }),
+        // The Roulette card's own dice (themes/poster/play-modes.css
+        // .pm-dice): an ink tile tipped back, the mode's yellow "?", a cream
+        // edge; round and soft behind it, a glow (owner, 16 Dec: no spikes).
+        `<div style="position:absolute;left:${px(qx * c.width - qr * 2.2 * c.u)};top:${px(qy * c.height - qr * 2.2 * c.u)};width:${px(qr * 4.4 * c.u)};height:${px(qr * 4.4 * c.u)};border-radius:50%;background:radial-gradient(circle, ${PAPER}e6 0, ${PAPER}80 34%, ${PAPER}00 70%);z-index:3"></div>`,
+        `<div style="position:absolute;left:${px(qx * c.width - qr * c.u)};top:${px(qy * c.height - qr * c.u)};width:${px(2 * qr * c.u)};height:${px(2 * qr * c.u)};transform:rotate(-8deg);background:${INK};border:${px(0.55 * c.u)} solid ${PAPER};border-radius:${px(0.6 * c.u)};box-shadow:${px(0.8 * c.u)} ${px(0.8 * c.u)} 0 ${INK}99;display:grid;place-items:center;font:400 ${px(qr * 1.45 * c.u)}/1 Anton, sans-serif;color:${token("mode-roulette")};z-index:4">?</div>`,
+        // Nobody touches the dice: it would look held up by an ear.
+        (keepClear(c, "dice", {
+          x0: qx * c.width - qr * 1.25 * c.u,
+          x1: qx * c.width + qr * 1.25 * c.u,
+          y0: qy * c.height - qr * 1.25 * c.u,
+          y1: qy * c.height + qr * 1.25 * c.u,
+        }),
+        ""),
+        ...ROULETTE_SPIN.map(({ id, ipad, ...o }) =>
+          actor(c, id, {
+            ...o,
+            ...(c.ipad ? ipad : {}),
+            x: qx + o.x,
+            h: c.ipad ? o.h * 0.7 : o.h,
+          }),
+        ),
+        headline(c, {
+          text: "Random fighter.\nEvery round.",
+          kicker: "Roulette · no picking",
+          x: 0.96,
+          y: c.ipad ? 0.06 : 0.05,
+          align: "right",
+          size: c.ipad ? 8 : 9.5,
+          rot: 2,
+        }),
+        sticker(c, "New", {
+          x: c.ipad ? 0.13 : 0.09,
+          y: c.ipad ? 0.26 : 0.25,
+          rot: -10,
+          kind: "new",
         }),
       ].join("");
     },
   },
 ];
 
+/**
+ * Who the Roulette "?" spins out (shot 10): x is from the "?" (a share of
+ * the canvas), the rest as figures.ts takes it, on the iPhone.
+ */
+const ROULETTE_SPIN: (Pick<
+  Actor,
+  "x" | "y" | "h" | "mood" | "pose" | "rot" | "air" | "flip"
+> & {
+  id: CharacterId;
+  /** Its spot on the floor and its height over it on the iPad, where the
+   * figures are smaller (h × 0.7) and the floor starts higher. */
+  ipad?: Pick<Actor, "y" | "air">;
+})[] = [
+  // The two flung out of the dice stay within MAX_JUMP of their height
+  // over their shadows: each one's spot on the floor is just under it.
+  {
+    id: "auralynx",
+    x: -0.14,
+    y: 0.87,
+    h: 22,
+    mood: "normal",
+    pose: ACTS.tuck,
+    rot: -28,
+    air: 25,
+    ipad: { y: 0.78, air: 16 },
+  },
+  {
+    id: "terradon",
+    x: 0.14,
+    y: 0.85,
+    h: 22,
+    mood: "hurt",
+    pose: ACTS.leap,
+    rot: 30,
+    air: 26,
+    flip: true,
+    ipad: { y: 0.725, air: 18 },
+  },
+  {
+    id: "duskveil",
+    x: 0.13,
+    y: 0.9,
+    h: 17,
+    mood: "normal",
+    pose: ACTS.cheer,
+    rot: 8,
+    air: 12,
+    // Nearer on the iPad, clear of Terradon's shadow behind it.
+    ipad: { y: 0.97, air: 12 },
+  },
+  {
+    id: "coilemur",
+    x: -0.02,
+    y: 0.985,
+    h: 28,
+    mood: "dizzy",
+    pose: ACTS.sit,
+    rot: -6,
+  },
+];
+
 /** One upload: the panorama slice, then the shot's own composition. */
 export function page(c: Ctx) {
+  startShot(c);
   const colors = SHOTS.map((s) => s.color);
+  const shot = SHOTS[c.index].compose(c);
+  finishShot(c);
   return `<!doctype html><meta charset="utf-8"><style>
     @font-face { font-family: Anton; src: url(data:font/woff2;base64,${ANTON}) format("woff2"); unicode-range: ${LATIN_RANGE}; }
     @font-face { font-family: Anton; src: url(data:font/woff2;base64,${ANTON_VI}) format("woff2"); unicode-range: ${VI_RANGE}; }
@@ -1055,5 +1493,5 @@ export function page(c: Ctx) {
     html, body { margin: 0; width: ${c.width}px; height: ${c.height}px; overflow: hidden; background: ${INK}; }
     body { position: relative; }
     img { display: block; }
-  </style>${panorama(c, colors)}${SHOTS[c.index].compose(c)}`;
+  </style>${panorama(c, colors)}${shot}`;
 }

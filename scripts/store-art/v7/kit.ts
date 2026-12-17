@@ -10,7 +10,7 @@ import {
   type Mood,
   type SkinLook,
 } from "../../../apps/client/src/creature-design";
-import { token } from "../../app-store/compose";
+import { token } from "../../app-store/tokens";
 import { posedSvg, type Pose } from "../pose";
 
 export const INK = token("ink");

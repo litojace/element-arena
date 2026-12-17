@@ -173,8 +173,9 @@ const haloReach = (sc: number, scale = 1) =>
 /**
  * The halo's centre: the Void Knights' seal's (skin-fx.ts `runeSeal`), 26
  * behind the head across the screen in profile and 18 below the head top,
- * taken at rest (`headRestY`: the frame's bob, tilt and squash left out),
- * so it holds still as the fighter bobs and turns. It never sinks so low
+ * the head as drawn this frame, so the halo moves with the body as it bobs,
+ * leans, attacks and jumps, as the seal does (owner, 16 Dec: the halo stayed
+ * in one spot while the champion acted). It never sinks so low
  * that its lowest tip passes the champion's drawn ground (fx-ground.ts,
  * where its shadow lies); at 78% no champion's halo comes down that far.
  */
@@ -183,7 +184,7 @@ export function haloCentre(ctx: FxContext, scale = 1) {
   return {
     x: ctx.headX - Math.cos(ctx.angle) * SEAL_ACROSS * ctx.sc,
     y: Math.min(
-      (ctx.headRestY ?? ctx.headY) + SEAL_BELOW_HEAD_TOP * ctx.sc,
+      ctx.headY + SEAL_BELOW_HEAD_TOP * ctx.sc,
       fxGroundY(ctx) - reach,
     ),
   };

@@ -120,7 +120,7 @@ export function reach(
 }
 
 /** Where a group of the drawing starts and ends: `<g class="name" ...>` to its own `</g>`. */
-function groupSpan(svg: string, name: string) {
+export function groupSpan(svg: string, name: string) {
   const start = svg.indexOf(`<g class="${name}"`);
   if (start < 0)
     throw new Error(
@@ -156,3 +156,17 @@ export const both =
   (...tweaks: ((svg: string) => string)[]) =>
   (svg: string) =>
     tweaks.reduce((s, t) => t(s), svg);
+
+/**
+ * A champion's arm is drawn out from its side, so turned up at the rig's
+ * joint it would hang in the air beside the body. This brings a raised arm
+ * back onto its shoulder: art units towards the body and down, measured on
+ * renders of the three singers.
+ */
+const ONTO_SHOULDER = { dx: 11, dy: 5 };
+/** A raised arm's pose: its turn, and the nudge onto the shoulder (mirrored for the arm on our right). */
+export const raised = (arm: "armL" | "armR", turn: number) => ({
+  r: turn,
+  dx: arm === "armL" ? ONTO_SHOULDER.dx : -ONTO_SHOULDER.dx,
+  dy: ONTO_SHOULDER.dy,
+});

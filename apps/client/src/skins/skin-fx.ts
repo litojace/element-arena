@@ -118,10 +118,12 @@ export interface FxContext {
   headX: number;
   headY: number;
   /**
-   * The head top at rest (no bob, tilt or squash), for pieces that stand
-   * still behind the head (the Goldmend halo). Falls back to `headY`.
+   * How tall the champion stands, in screen pixels: from its ground to its
+   * head top at rest (no bob, tilt, squash or jump). Only a measure: pieces
+   * are placed from the moving head, so they follow the body
+   * (epic-signature-fx.ts). Unset, it is taken from this frame's head.
    */
-  headRestY?: number;
+  standing?: number;
   sc: number;
   now: number;
   dt: number;
