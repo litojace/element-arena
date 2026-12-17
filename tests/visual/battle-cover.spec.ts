@@ -257,6 +257,77 @@ test("back from a battle on a slow phone, your fighter fades in over several fra
   await expect(art).not.toHaveClass(/is-arriving/);
 });
 
+// Past ARRIVE_MS the still artwork shows, and the live rig comes later
+// (a slow phone, #1391's record: ready 3 s after the still at 6x). It used
+// to pop in over the still in one frame, in a slightly different pose; it
+// now fades in over it, the still drawn under it until the fade is over
+// (owner, 16 Dec 2026: effects fade, never blink).
+test("back from a battle, a live rig that comes after the still artwork fades in over it", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  // The Lobby's live rig can't load until released: the still artwork shows
+  // once ARRIVE_MS is up, and the rig only after it.
+  const release = await hold(page, /\/shop-preview\.ts/);
+  await openHub(page);
+  await page.evaluate(() =>
+    (window as any).__room("pvp", { mode: "duel", phase: "playing" }),
+  );
+  await openPlayPanel(page);
+  await pickRoomMode(page, "duel");
+  await createRoom(page);
+  await pushUntilBattle(page);
+  await page.click("#battle-menu");
+  await page.click("#exit-room");
+  const art = page.locator("#lobby-fighter-art");
+  await expect(art).not.toHaveClass(/is-arriving/, { timeout: 10_000 });
+  await expect(art).not.toHaveClass(/is-ready/);
+  // Every frame from the rig being ready until it is whole: its canvas's
+  // opacity, and whether the still fighter is still drawn under it.
+  await page.evaluate(() => {
+    const w = window as any;
+    w.__swap = [];
+    const look = () => {
+      const el = document.querySelector<HTMLElement>("#lobby-fighter-art");
+      const canvas = el?.querySelector<HTMLCanvasElement>(":scope > canvas");
+      const still = el?.querySelector(".fighter-character");
+      if (el?.classList.contains("is-ready") && canvas && still) {
+        const a = Number(getComputedStyle(canvas).opacity);
+        const shown =
+          getComputedStyle(still).display !== "none" &&
+          getComputedStyle(still).visibility !== "hidden";
+        w.__swap.push({ a, still: shown });
+        if (a >= 1 && !shown) return;
+      }
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  release();
+  await expect(art).toHaveClass(/is-ready/, { timeout: 20_000 });
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const last = (window as any).__swap.at(-1);
+          return !!last && last.a >= 1 && !last.still;
+        }),
+      { timeout: 15_000 },
+    )
+    .toBe(true);
+  const swap: { a: number; still: boolean }[] = await page.evaluate(
+    () => (window as any).__swap,
+  );
+  // Part-way on at least four frames, never fading back, and the still
+  // fighter under it on every one of them.
+  const partWay = swap.filter((f) => f.a > 0 && f.a < 1);
+  expect(partWay.length).toBeGreaterThanOrEqual(4);
+  for (const f of partWay) expect(f.still).toBe(true);
+  for (let i = 1; i < swap.length; i++)
+    expect(swap[i].a).toBeGreaterThanOrEqual(swap[i - 1].a);
+  await snap(page, info, "lobby-rig-after-still-844x390");
+});
+
 test("back from the Plaza, your fighter is there at once, already moving", async ({
   page,
 }, info) => {

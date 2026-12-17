@@ -43,7 +43,8 @@ class PaintPool {
     return new Promise<PaintedPicture>((resolve, reject) => {
       const id = ++this.serial;
       const timer = setTimeout(
-        () => this.fallBack(id, `timed out after ${WORKER_PAINT_TIMEOUT_MS} ms`),
+        () =>
+          this.fallBack(id, `timed out after ${WORKER_PAINT_TIMEOUT_MS} ms`),
         WORKER_PAINT_TIMEOUT_MS,
       );
       this.waiting.set(id, { job, resolve, reject, timer, worker });
@@ -94,7 +95,9 @@ class PaintPool {
 
   /** A worker failed as a whole (it couldn't load, or threw outside a job). */
   private broken(worker: Worker, message: string) {
-    console.warn(`court-paint: worker failed (${message}), painting on the page`);
+    console.warn(
+      `court-paint: worker failed (${message}), painting on the page`,
+    );
     this.workersWork = false;
     worker.terminate();
     this.workers = this.workers.filter((w) => w !== worker);
