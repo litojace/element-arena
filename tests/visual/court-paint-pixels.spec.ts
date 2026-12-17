@@ -72,11 +72,6 @@ const compare = (page: Page) =>
         };
       } else continue;
       const { width, height } = jobs.paintJobSize(job);
-      const fresh = document.createElement("canvas");
-      fresh.width = width;
-      fresh.height = height;
-      jobs.paintJob(fresh.getContext("2d"), job);
-      const shown = scene.textures.get(key).getSourceImage();
       const read = (image: CanvasImageSource) => {
         const c = document.createElement("canvas");
         c.width = width;
@@ -85,10 +80,26 @@ const compare = (page: Page) =>
         x.drawImage(image, 0, 0);
         return x.getImageData(0, 0, width, height).data;
       };
-      const a = read(shown),
-        b = read(fresh);
-      let differ = 0;
-      for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) differ++;
+      const painted = (options?: CanvasRenderingContext2DSettings) => {
+        const fresh = document.createElement("canvas");
+        fresh.width = width;
+        fresh.height = height;
+        jobs.paintJob(fresh.getContext("2d", options), job);
+        return read(fresh);
+      };
+      const differing = (a: Uint8ClampedArray, b: Uint8ClampedArray) => {
+        let n = 0;
+        for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) n++;
+        return n;
+      };
+      const shown = read(scene.textures.get(key).getSourceImage());
+      // Chromium draws a canvas on the GPU or in memory as it sees fit (GPU
+      // memory in use, its size), and an image smoothed up comes out a
+      // little different in each: the picture matches its painter in one
+      // of the two, as the court painted in one frame did.
+      let differ = differing(shown, painted());
+      if (differ)
+        differ = differing(shown, painted({ willReadFrequently: true }));
       out[key] = differ;
     }
     return out;
