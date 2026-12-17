@@ -1,6 +1,7 @@
 import { WORLD_ART } from "../../../packages/shared/src/world-art";
 import { ARENAS, RULES, type CourtLayout } from "@arena/shared";
 import { COURT_ART } from "./courts";
+import { paintEveryStage } from "./courts/kit";
 
 /**
  * The duel courts' plumbing (Bamboo Dojo, Lily Marsh, Sweet Kitchen, Toy Box:
@@ -379,7 +380,19 @@ function grade(c: Ctx, warm: number, vignette: number) {
 
 /** Paint a court's floor as laid out: everything but its blocks (see paintCourtBlock). */
 export function paintCourtFloor(c: Ctx, id: CourtId, layout: CourtLayout) {
-  COURT_ART[id].floor(c, layout);
+  paintEveryStage(courtFloorStages(c, id, layout));
+}
+/**
+ * The same floor, one stage per step (FloorPaint): a floor painted in one
+ * go is one step.
+ */
+export function* courtFloorStages(
+  c: Ctx,
+  id: CourtId,
+  layout: CourtLayout,
+): Generator<void, void, undefined> {
+  const stages = COURT_ART[id].floor(c, layout);
+  if (stages) yield* stages;
 }
 
 /** How much room a block's picture has around its footprint (for chips and the gem's glow). */

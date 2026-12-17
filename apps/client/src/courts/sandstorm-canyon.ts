@@ -21,6 +21,7 @@ import {
   hull,
   shadowLayer,
   blob,
+  paintEveryStage,
   texture,
   clamp01,
 } from "./kit";
@@ -2101,12 +2102,17 @@ function rippleShade(
   return rgba(74, 42, 26, Math.round(Math.min(1, -lum * 0.9 + dark) * 255));
 }
 
+/** Sand over a world rect, all of it now (sandFieldStages). */
+function sandField(...args: Parameters<typeof sandFieldStages>) {
+  paintEveryStage(sandFieldStages(...args));
+}
 /**
  * Sand over a world rect, texel by texel at `cell` px: the swell worked out
  * once per texel, its light from the neighbours. `skip` leaves texels clear.
- * With `fine`, the ripples are laid over it at `fine` px per texel.
+ * With `fine`, the ripples are laid over it at `fine` px per texel. Three
+ * stages (FloorPaint): the field, its ripples, the bands' ripples.
  */
-function sandField(
+function* sandFieldStages(
   c: Ctx,
   x0: number,
   y0: number,
@@ -2117,7 +2123,7 @@ function sandField(
   skip?: (x: number, y: number) => boolean,
   court = true,
   fine = 0,
-) {
+): Generator<void, void, undefined> {
   const tw = Math.max(1, Math.ceil(w / cell)),
     th = Math.max(1, Math.ceil(h / cell));
   const hw = tw + 2;
@@ -2145,6 +2151,7 @@ function sandField(
     return col;
   });
   if (!fine) return;
+  yield;
   /** A coarse field read back smoothly at (x, y). */
   const read = (a: Float32Array, x: number, y: number) => {
     const u = clamp((x - x0) / cell - 0.5, 0, tw - 1.001),
@@ -2165,6 +2172,7 @@ function sandField(
     if (a < 0.01) return CLEAR;
     return rippleShade(x, y, a, 0, undefined);
   });
+  yield;
   for (const b of bands) {
     const bx0 = Math.max(x0, b.x - 12),
       by0 = Math.max(y0, b.y - 12),
@@ -2572,13 +2580,21 @@ function edgeFade(c: Ctx) {
   c.restore();
 }
 
-function floor(c: Ctx, layout: CourtLayout) {
+/**
+ * The floor in five stages of about equal time (FloorPaint): the sand's
+ * three passes, then its grain and cracks, then what lies on it. Painted in
+ * one go it was the largest picture of any court (1.3–1.5 s at a 6x CPU
+ * throttle; about 0.35 s per stage now).
+ */
+function* floor(c: Ctx, layout: CourtLayout) {
   const blocks = layout.obstacles;
   const bands = bandsOf(layout);
-  sandField(c, 0, 0, W, H, 6, bands, undefined, true, 2);
+  yield* sandFieldStages(c, 0, 0, W, H, 6, bands, undefined, true, 2);
+  yield;
   grain(c, 0, 0, W, H);
   edgeFade(c);
   PANS.forEach(([x, y, r], i) => crackPatch(c, x, y, r, 1401 + i * 7));
+  yield;
   footprints(c, blocks, bands);
   bandDetails(c, bands);
   floorProps(c, blocks, bands);

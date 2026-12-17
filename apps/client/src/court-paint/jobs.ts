@@ -10,11 +10,12 @@ import {
   paintCourtApron,
   paintCourtBeyond,
   paintCourtBlock,
-  paintCourtFloor,
+  courtFloorStages,
   paintCourtStands,
   paintCourtSurround,
   type CourtId,
 } from "../arena-courts";
+import { paintEveryStage } from "../courts/kit";
 import {
   isIllustratedRaidFloor,
   paintIllustratedRaidFloor,
@@ -149,8 +150,21 @@ export function isRaidArtwork(id: string) {
   return isIllustratedRaidFloor(id) || isSpireSummitFloorId(id);
 }
 
-/** Paint a job into a 2D context already sized by paintJobSize. */
+/** Paint a job into a 2D context already sized by paintJobSize: all of it, now. */
 export function paintJob(ctx: CanvasRenderingContext2D, job: PaintJob) {
+  paintEveryStage(paintJobStages(ctx, job));
+}
+
+/**
+ * The same picture, one stage per step (FloorPaint, courts/types.ts): a
+ * staged court floor pauses between its stages; every other picture is one
+ * step. The steps paint the one context in order, so the picture is the
+ * same however many frames they are spread over.
+ */
+export function* paintJobStages(
+  ctx: CanvasRenderingContext2D,
+  job: PaintJob,
+): Generator<void, void, undefined> {
   const d = paintJobDensity(job);
   if (job.kind === "raid-world") {
     ctx.setTransform(d, 0, 0, d, -WORLD.x * d, -WORLD.y * d);
@@ -168,19 +182,20 @@ export function paintJob(ctx: CanvasRenderingContext2D, job: PaintJob) {
     case "surround":
       return paintCourtSurround(ctx, job.court);
     case "floor":
-      return paintFloor(ctx, job.id, job.layout);
+      return yield* floorStages(ctx, job.id, job.layout);
     case "block":
       return paintCourtBlock(ctx, job.foot, job.index, job.court, job.shifting);
   }
 }
 
-function paintFloor(
+function* floorStages(
   ctx: CanvasRenderingContext2D,
   id: string,
   layout: CourtLayout | undefined,
-) {
+): Generator<void, void, undefined> {
   const court = courtOfFloor(id);
-  if (court) return paintCourtFloor(ctx, court, layout ?? ARENAS[court]);
+  if (court)
+    return yield* courtFloorStages(ctx, court, layout ?? ARENAS[court]);
   if (isSpireFloorId(id)) return paintSpireFloorId(ctx, id);
   // The Spire's boss floor: its raid's court with the summit grade.
   const summit = isSpireSummitFloorId(id) ? spireSummitArt(id) : null;

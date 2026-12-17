@@ -2,6 +2,15 @@ import type { CourtLayout } from "@arena/shared";
 
 export type Ctx = CanvasRenderingContext2D;
 export type Rect = { x: number; y: number; w: number; h: number };
+/**
+ * What a floor painter returns: nothing (painted in one go), or its stages
+ * (a generator that yields between them). The battle paints a staged floor
+ * one stage a frame on the same canvas (court-paint/ground-textures.ts), so
+ * no frame holds all of a big floor; anything else paints it whole
+ * (paintCourtFloor). A stage ends only where the canvas's state is back to
+ * where it began (every save restored).
+ */
+export type FloorPaint = void | Iterable<void>;
 
 /**
  * One PvP court's pictures, each baked once into a canvas (arena-courts.ts
@@ -10,7 +19,7 @@ export type Rect = { x: number; y: number; w: number; h: number };
  */
 export interface CourtArt {
   /** The court's floor (1600 × 900): ground, hazards at rest, block shadows. */
-  floor(c: Ctx, layout: CourtLayout): void;
+  floor(c: Ctx, layout: CourtLayout): FloorPaint;
   /**
    * One block, drawn in world px inside its footprint (the picture fills the
    * footprint exactly; BLOCK_PAD of room round it for chips and glints).

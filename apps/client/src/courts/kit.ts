@@ -184,6 +184,11 @@ export function glow(
   c.restore();
 }
 
+/** Paint all of a staged picture now (FloorPaint, types.ts). */
+export function paintEveryStage(stages: Iterator<void>) {
+  while (!stages.next().done) continue;
+}
+
 /**
  * A texture painted texel by texel over a world rect, at `cell` world px per
  * texel, smoothed up (big areas stay cheap to bake).
