@@ -12,7 +12,11 @@ background. BEFORE is main at 394ac05; AFTER is branch
 - `<size>-stills-before-after.png`: 2x screenshots at three moments (server
   waking 2.5 s in; 0.7 s and 1.4 s after it answers).
 - `<size>-runner-zoom-4x.png`: the runner cut from those stills, 4x CSS
-  pixels, nearest-neighbour (waking and running): before has a hard drop
-  shadow and a floor ellipse on the bar, after has neither.
+  pixels, nearest-neighbour (waking and running). The shadow is the same
+  in both (the owner keeps it): a hard drop shadow, and the drawing's
+  floor ellipse, the grey patch on the bar under its paws.
+
+Second round (17 Dec, after the owner kept the shadow): the after
+pictures were retaken on the PR's commit 14c494b.
 
 Sizes: 667x375, 844x390, 852x393, 1440x900.
