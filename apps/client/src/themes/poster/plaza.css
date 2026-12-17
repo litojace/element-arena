@@ -625,7 +625,7 @@
 :root[data-ui="poster"]
   body.battle-active.chat-open[data-battle-overlay="sheet"]
   #arena-overlay#arena-overlay.is-sheet:not(:empty) {
-  left: calc(min(360px, 46vw) + var(--safe-left, 0px));
+  left: calc(var(--chat-w) + var(--safe-left, 0px));
 }
 :root[data-ui="poster"]
   body.battle-active.chat-open[data-battle-overlay="sheet"]

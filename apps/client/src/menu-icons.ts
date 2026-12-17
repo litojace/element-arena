@@ -28,6 +28,8 @@ const paths = {
   // in the middle of a round button.
   settings:
     '<path d="m10 2.5-.5 3-2 1-3-.5-2 3 2 2v2l-2 2 2 3 3-.5 2 1 .5 3h4l.5-3 2-1 3 .5 2-3-2-2v-2l2-2-2-3-3 .5-2-1L14 2.5Z"/><circle cx="12" cy="12" r="3"/>',
+  // A letter: the chat's System tab (mail from the team).
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
   friends:
     '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2"/>',
   leaderboard:
