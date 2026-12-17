@@ -17,8 +17,6 @@ export interface PlazaScreenOptions {
   socket: Socket;
   character: CharacterId;
   skin: { skin: string; stage?: number } | null;
-  /** The all-fighter Skin slot you wear (a palette id), if any. */
-  colour?: string | null;
   /** Your Aura slot (an aura id), shown round your fighter. */
   aura?: string | null;
   /** Your Entrance and Victory slots, played as you arrive and score. */
@@ -31,8 +29,6 @@ export interface PlazaScreenOptions {
     character: string,
     skin: { skin: string; stage?: number } | null,
     flat?: Flat,
-    /** The Skin slot's palette (ignored under a champion skin). */
-    colour?: string | null,
     /** Which way it faces (plaza-view.ts); the front when left out. */
     view?: PlazaView,
   ): string;
@@ -75,7 +71,6 @@ export interface PlazaScreen {
   look(
     character: CharacterId,
     skin: { skin: string; stage?: number } | null,
-    colour?: string | null,
     aura?: string | null,
     entrance?: string | null,
     victory?: string | null,
@@ -95,7 +90,6 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
     look(
       character: string,
       skin: unknown,
-      colour?: string | null,
       aura?: string | null,
       entrance?: string | null,
       victory?: string | null,
@@ -111,7 +105,6 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
   scene.look(
     options.character,
     options.skin,
-    options.colour ?? null,
     options.aura ?? null,
     options.entrance ?? null,
     options.victory ?? null,
@@ -153,15 +146,8 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
   join();
   return {
     say: (accountId, text) => scene.say(accountId, text),
-    look(next, skin, colour, aura, entrance, victory) {
-      scene.look(
-        next,
-        skin,
-        colour ?? null,
-        aura ?? null,
-        entrance ?? null,
-        victory ?? null,
-      );
+    look(next, skin, aura, entrance, victory) {
+      scene.look(next, skin, aura ?? null, entrance ?? null, victory ?? null);
       character = next;
       // The server reloads the saved skin and wardrobe itself.
       options.socket.emit("plaza-look", { character: next }, () => {});

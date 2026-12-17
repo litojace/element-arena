@@ -160,18 +160,15 @@ const lines: Lines<typeof fighters> = {
   "fighters.section.collections": "合集",
   "fighters.section.pets": "宠物",
   "fighters.slot.champion": "皮肤",
-  "fighters.slot.skin": "配色",
   "fighters.slot.aura": "光环",
   "fighters.slot.entrance": "入场",
   "fighters.slot.victory": "胜利",
   "fighters.slot.frame": "头像框",
-  "fighters.slot.none.skin": "无配色",
   "fighters.slot.none.aura": "无光环",
   "fighters.slot.none.entrance": "无入场",
   "fighters.slot.none.victory": "无胜利动作",
   "fighters.slot.none.frame": "无头像框",
   "fighters.slot.more.champion": "还有 {n} 款{fighter}皮肤",
-  "fighters.slot.more.skin": "还有 {n} 款配色",
   "fighters.slot.more.aura": "还有 {n} 款光环",
   "fighters.slot.more.entrance": "还有 {n} 款入场",
   "fighters.slot.more.victory": "还有 {n} 款胜利动作",
@@ -258,7 +255,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.fighter": "英雄",
   "fighters.noSkins.title": "暂无皮肤",
   "fighters.noSkins.text":
-    "{name}在商店里还没有皮肤。合集里的配色和特效全英雄都能用哦。",
+    "{name}在商店里还没有皮肤。合集里的特效全英雄都能用哦。",
   "fighters.skinSets": "皮肤套装",
   "fighters.skinSets.note": "全英雄同款设计 · 未拥有的皮肤打8折",
   "fighters.reward.yours": "{frame}已归你（{collection}皮肤 {have}/{all}）。",
@@ -307,8 +304,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.collections.label": "合集",
   "fighters.collections.singles":
     "单独出售的部件，各有主题 · 正在{fighter}身上试穿。",
-  "fighters.collections.note":
-    "全英雄通用的配色和特效 · 正在{fighter}身上试穿。",
+  "fighters.collections.note": "全英雄通用的特效 · 正在{fighter}身上试穿。",
   "fighters.collections.bonus":
     "集齐 {all} 款{collection}英雄皮肤，头像框免费送你（{have}/{all}）。",
 

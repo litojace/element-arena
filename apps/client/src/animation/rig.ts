@@ -3,7 +3,6 @@ import {
   groundHeight,
   WORLD_ART,
 } from "../../../../packages/shared/src/world-art";
-import { cosmeticLayer, originalOf, type Skin } from "./cosmetics";
 import {
   profilePartOrder,
   profileEmissionPoint,
@@ -52,7 +51,6 @@ import {
 import { HOVERING, paletteFor, type SkinLook } from "../creature-design";
 import { rigGroundDrop } from "../ground";
 import { hexToNumber, wornArt } from "../skins/skin-art";
-import { drawColorsFx } from "../skins/colors-fx";
 import { RIG_TIER } from "./rig-depth";
 import {
   drawAnyParticle,
@@ -61,6 +59,9 @@ import {
   type FxContext,
   type FxShape,
 } from "../skins/skin-fx";
+import { approach, eased } from "./presence-fade";
+import { strokeGroundRing } from "../skins/fx-ground";
+import { riseThenThin } from "./fade-curves";
 import {
   drawCollectionEntrance,
   drawCollectionVictory,
@@ -87,7 +88,7 @@ function sizeByResolution(image: Phaser.GameObjects.Image) {
     f.source.resolution = r;
     this.width = f.realWidth / r;
     this.height = f.realHeight / r;
-    const origin = artOrigins.get(originalOf(f.texture.key));
+    const origin = artOrigins.get(f.texture.key);
     // After the size: the display origin is measured in it.
     if (origin) this.setOrigin(origin[0], origin[1]);
     return this;
@@ -261,6 +262,11 @@ export class FighterRig {
   private glows?: Map<string, Phaser.GameObjects.Image>;
   /** Auralynx's ring keeps its phase when its speed or the scene clock changes. */
   private auraRingAngle = 0;
+  /** The cast glyph's and the ultimate-ready ring's presence (0..1): they
+   *  ease in and out rather than popping (presence-fade.ts). */
+  private castLit = 0;
+  private castRadius = 6;
+  private ultLit = 0;
   /** Height/width of the ground plane skin rings lie on. The fitting room's
    * floor is flatter than the arena's, so its preview sets its own. */
   groundFlat: number = WORLD_ART.groundY;
@@ -1158,15 +1164,6 @@ export class FighterRig {
     this.setY = this.root.scaleY;
     this.root.x += offsetX * this.baseX;
     this.root.y += offsetY * this.baseY + FEET * this.baseY * (1 - sy);
-    for (const image of this.images.values()) {
-      const texture = cosmeticLayer(
-        this.scene,
-        image.texture.key,
-        // A champion skin wins over an all-fighter Skin (design §10.5.2).
-        (this.suffix ? null : (pose.look?.skin ?? null)) as Skin | null,
-      );
-      if (image.texture.key !== texture) image.setTexture(texture);
-    }
     // A skin's back piece on a champion whose own wings aren't a back layer
     // (Auralynx's spinning ring, Mystowl's folded wing: creature-design
     // BACK_PIECE_LAYER) is worn on the body: it moves, leans and breathes
@@ -1229,22 +1226,12 @@ export class FighterRig {
     this.halo.clear();
     this.rings?.begin();
     if (pose.mound) this.drawMound(pose.mound, x, y, alpha, reduced);
-    if (!this.suffix && pose.look?.skin === "starlit-skin") {
-      for (let i = 0; i < 5; i++) {
-        const sx = x + ((i % 3) - 1) * 14 * this.baseX,
-          sy = y - (12 + Math.floor(i / 3) * 23) * this.baseY;
-        const alpha = reduced
-          ? 0.6
-          : 0.35 + Math.sin(now / 900 + i * 1.8) ** 2 * 0.55;
-        this.effects
-          .lineStyle(1.2 * this.baseX, 0xf6e8ff, alpha)
-          .lineBetween(sx - 3 * this.baseX, sy, sx + 3 * this.baseX, sy)
-          .lineBetween(sx, sy - 3 * this.baseY, sx, sy + 3 * this.baseY);
-      }
-    }
     if (this.pile > 0) this.drawPile(x, ground);
     if (reduced) {
       this.particles.length = 0;
+      // The ultimate being ready is a signal in play: it shows with less
+      // motion too, as a still ring.
+      this.drawUltReady(pose, state, x, ground, now, dt, true);
       return;
     }
     this.drawEffects(
@@ -1381,6 +1368,63 @@ export class FighterRig {
       });
     }
   }
+  /**
+   * The ultimate-ready ring on the ground at the feet. It eases in when the
+   * ultimate fills and out when it is spent; each pulse rises from nothing.
+   * Like every floor ring it lies on the ground: its far arc behind the
+   * fighter (`under`), its near arc in front (fx-ground.ts). With less
+   * motion it stands still: no pulse, the ring at rest.
+   */
+  private drawUltReady(
+    pose: AnimationPose,
+    state: AnimationState,
+    x: number,
+    ground: number,
+    now: number,
+    dt: number,
+    reduced: boolean,
+  ) {
+    this.ultLit = approach(
+      this.ultLit,
+      !!pose.ultReady && state !== "defeat",
+      dt * 1000,
+      200,
+      200,
+    );
+    if (this.ultLit <= 0) return;
+    const g = this.effects,
+      under = this.under,
+      sc = this.baseX,
+      lit = eased(this.ultLit),
+      color =
+        wornArt(this.character, pose.skin)?.skill ??
+        CHARACTERS[this.character].color;
+    const pulse = reduced ? 0.3 : (now / 900) % 1,
+      wide = (44 + pulse * 26) * sc,
+      rim = 44 * sc;
+    strokeGroundRing(
+      g,
+      under,
+      x,
+      ground,
+      wide / 2,
+      groundHeight(wide) / 2,
+      color,
+      (reduced ? 0.5 : 0.55 * riseThenThin(pulse)) * lit,
+      2.5,
+    );
+    strokeGroundRing(
+      g,
+      under,
+      x,
+      ground,
+      rim / 2,
+      groundHeight(rim) / 2,
+      0xffffff,
+      0.35 * lit,
+      1.5,
+    );
+  }
   /** The Rockslide Flex pile: chunky stones stacked on the ground at
    * `ground`, under the fighter's feet. */
   private drawPile(x: number, ground: number) {
@@ -1425,7 +1469,7 @@ export class FighterRig {
         Math.max(1, rh * 0.15),
       );
     }
-    // A thin amber glint, like Cragstone's cracks.
+    // A thin amber glint.
     g.lineStyle(1.4 * sc, 0xffc46b, 0.8).lineBetween(
       x - 6 * sc,
       base - h * 0.55,
@@ -1691,9 +1735,11 @@ export class FighterRig {
       }
     }
     if (pose.ultReady && this.chance(4, dt)) {
-      // Charged ultimate: motes rise around the fighter.
+      // Charged ultimate: motes rise around the fighter, those from the far
+      // side behind it.
       const a = Math.random() * Math.PI * 2;
       this.emit({
+        behind: Math.sin(a) < 0,
         x: x + Math.cos(a) * 22 * sc,
         y: y + 14 * sc + Math.sin(a) * 6 * sc,
         vx: 0,
@@ -1765,24 +1811,6 @@ export class FighterRig {
       g = fx.g;
       under = fx.under;
     }
-    // ---- Colors (all-fighter palettes): their motif and tier extras. A
-    // champion skin wins over Colors, so it draws only without one.
-    if (!this.suffix && !art && pose.look?.skin)
-      drawColorsFx(
-        {
-          g,
-          under,
-          emit: (p) => this.emit(p),
-          chance: (rate, d) => this.chance(rate, d),
-          x,
-          y,
-          sc,
-          now,
-          dt,
-          moving,
-        },
-        pose.look.skin,
-      );
     // ---- Shop collection pieces: entrance burst and victory finale.
     // Their floors (bursts, Rainbow's clouds) stand on the champion's ground.
     const floor = ground - FEET * sc;
@@ -1882,26 +1910,16 @@ export class FighterRig {
           .fillTriangle(sx, sy - s * 0.4, sx, sy + s * 0.4, sx + s * 1.2, sy);
       }
     }
-    // ---- Ultimate ready: a pulsing ring at the feet.
-    if (pose.ultReady && state !== "defeat") {
-      const pulse = (now / 900) % 1;
-      g.lineStyle(2.5, color, 0.55 * (1 - pulse)).strokeEllipse(
-        x,
-        ground,
-        (44 + pulse * 26) * sc,
-        groundHeight((44 + pulse * 26) * sc),
-      );
-      g.lineStyle(1.5, 0xffffff, 0.35).strokeEllipse(
-        x,
-        ground,
-        44 * sc,
-        groundHeight(44 * sc),
-      );
-    }
-    // ---- Cast glyph (unchanged): the element sigil where the move leaves.
-    if (attack || pose.charging) {
-      const radius = skill === 3 ? 12 : skill === 1 ? 9 : 6;
-      g.lineStyle(2, color, 0.65).strokeCircle(
+    this.drawUltReady(pose, state, x, ground, now, dt, false);
+    // ---- Cast glyph: the element sigil where the move leaves. It eases in
+    // over about 80 ms and out over 120 ms (keeping its size as it goes).
+    const casting = attack || !!pose.charging;
+    if (casting) this.castRadius = skill === 3 ? 12 : skill === 1 ? 9 : 6;
+    this.castLit = approach(this.castLit, casting, dt * 1000, 80, 120);
+    if (this.castLit > 0) {
+      const lit = eased(this.castLit);
+      const radius = this.castRadius;
+      g.lineStyle(2, color, 0.65 * lit).strokeCircle(
         x + Math.cos(pose.angle) * 25,
         y + Math.sin(pose.angle) * 25 - 10,
         radius + Math.sin(now / 65) * 2,
@@ -1913,11 +1931,11 @@ export class FighterRig {
         y + Math.sin(pose.angle) * 25 - 10,
         radius,
         color,
-        0.7,
+        0.7 * lit,
         now,
       );
       if (this.character === "cindrake" && state === "basic") {
-        g.fillStyle(color, 0.3).fillTriangle(
+        g.fillStyle(color, 0.3 * lit).fillTriangle(
           x,
           y - 12,
           x + Math.cos(pose.angle) * 45 + Math.sin(pose.angle) * 9,

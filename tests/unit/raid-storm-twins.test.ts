@@ -31,7 +31,6 @@ import {
   drawStormWarning,
   drawStormTwins,
 } from "../../apps/client/src/raid-storm-twins-art";
-import { SKINS, tonePixels } from "../../apps/client/src/animation/cosmetics";
 import {
   drawCollectionAura,
   drawCollectionEntrance,
@@ -551,7 +550,7 @@ describe("Storm Twins attacks and presentation", () => {
     }
   });
 });
-it("renders all Storm Twins cosmetic effects, with different skin palettes", () => {
+it("renders all Storm Twins cosmetic effects", () => {
   const commands: unknown[] = [];
   const g: any = new Proxy(
       {},
@@ -591,14 +590,6 @@ it("renders all Storm Twins cosmetic effects, with different skin palettes", () 
       false,
     ),
   ).toBe(true);
-  const palettes = [];
-  for (const skin of ["static-colors", "thundercell"] as const) {
-    expect(SKINS).toContain(skin);
-    const p = new Uint8ClampedArray([120, 140, 160, 255]);
-    tonePixels(p, skin);
-    palettes.push([...p]);
-  }
-  expect(palettes[0]).not.toEqual(palettes[1]);
 });
 
 describe("Storm Twins AI: smart polarity, aimed rushes and sweeping beams", () => {

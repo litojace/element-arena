@@ -36,6 +36,7 @@ import {
 import type { RaidBossCue } from "./raid-boss-motion";
 import type { LayerAt } from "./raid-layers";
 import { fxFor } from "./fx-engine";
+import { smoothstep } from "./animation/fade-curves";
 import { dropAtlas, pieceAtlas, stageOn } from "./raid-piece-stage";
 import {
   BALL_RADIUS,
@@ -546,29 +547,47 @@ export function drawGloomshadeWarning(
     return true;
   }
   if (w.kind === "hands") {
-    // Dark tiles grab. On Peril 2+ the board flips once: the tiles flicker
-    // just before it does, so the safe ones are never a surprise.
+    // Dark tiles grab. On Peril 2+ the board flips once: over the last
+    // 0.3 s before it does, the tiles it will flip to fade in beside the
+    // dark ones (once a strobe at 8 Hz; blinks fade, and a board-wide
+    // strobe is a photosensitivity risk), so the safe ones are never a
+    // surprise.
     const shifting = w.shiftAt !== undefined;
     const before = shifting && t < (w.shiftAt ?? 0);
     const parity = before || !shifting ? (w.parity ?? 0) : 1 - (w.parity ?? 0);
-    const flicker =
-      before &&
-      (w.shiftAt ?? 0) - t < 0.3 &&
-      !reduced &&
-      Math.floor(t * 16) % 2 === 0;
-    const showing = flicker ? 1 - parity : parity;
+    const preview = before ? smoothstep(0.3, 0.05, (w.shiftAt ?? 0) - t) : 0;
+    const showing = parity;
     const cols = GLOOMSHADE.hands.cols,
       rows = GLOOMSHADE.hands.rows;
     const tw = 1600 / cols,
       th = 900 / rows;
     for (let c = 0; c < cols; c++)
       for (let rr = 0; rr < rows; rr++) {
-        if (!handsTileDark((c + 0.5) * tw, (rr + 0.5) * th, showing)) continue;
+        const dark = handsTileDark((c + 0.5) * tw, (rr + 0.5) * th, showing);
+        const next =
+          preview > 0 &&
+          !dark &&
+          handsTileDark((c + 0.5) * tw, (rr + 0.5) * th, 1 - showing);
+        if (!dark && !next) continue;
         // Kept inside the yard's kerb (nobody can stand beyond it).
         const x = Math.max(36, c * tw),
           y = Math.max(36, rr * th),
           w = Math.min(1600 - 36, (c + 1) * tw) - x,
           h = Math.min(900 - 36, (rr + 1) * th) - y;
+        if (next) {
+          // A tile the board flips to: its outline and shade fade in.
+          g.fillStyle(
+            0x2a0d3d,
+            (0.35 + progress * 0.25) * pulse * preview,
+          ).fillRect(x + 3, y + 3, w - 6, h - 6);
+          g.lineStyle(3, 0xffd982, 0.85 * preview).strokeRect(
+            x + 3,
+            y + 3,
+            w - 6,
+            h - 6,
+          );
+          continue;
+        }
         g.fillStyle(0x2a0d3d, (0.35 + progress * 0.25) * pulse).fillRect(
           x + 3,
           y + 3,

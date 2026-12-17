@@ -14,7 +14,6 @@ import {
   cosmeticTier,
   tierRank,
 } from "../../packages/shared/src/cosmetic-tier";
-import { isColors } from "../../apps/client/src/skins/colors-fx";
 import { framePortrait } from "../../apps/client/src/portraits";
 import { mainSourceText } from "./source-files";
 import { levelBar, resultXp } from "../../apps/client/src/adventure-ui";
@@ -29,12 +28,6 @@ import {
 // Everything the Wardrobe (the fitting room) lists for a fighter, all slots.
 const wardrobeOwned = (e: any, p: null, champion: any) =>
   FIT_SLOTS.flatMap(([slot]) => ownedFor(slot, champion, e, p));
-import {
-  SKINS,
-  TONES,
-  tonePixels,
-  type Skin,
-} from "../../apps/client/src/animation/cosmetics";
 import {
   ECLIPSE_TOTALITY,
   drawCollectionAura,
@@ -112,19 +105,10 @@ it.each(JOURNEY_ITEMS.filter((i) => i.slot === "victory"))(
     expect(emit).toHaveBeenCalledTimes(12);
   },
 );
-it("implements the Comet arrival entrance and every earned color palette", () => {
+it("implements the Comet arrival entrance", () => {
   const emit = vi.fn();
   expect(playCollectionEntrance(emit, "comet-arrival", 0, 0, 1)).toBe(true);
   expect(emit).toHaveBeenCalledTimes(18);
-  for (const item of JOURNEY_ITEMS.filter((i) => i.slot === "skin")) {
-    expect(SKINS).toContain(item.id);
-    expect(TONES[item.id as Skin]).toBeDefined();
-    const pixels = new Uint8ClampedArray([220, 140, 60, 255, 90, 40, 80, 127]);
-    tonePixels(pixels, item.id as Skin);
-    expect([...pixels]).not.toEqual([220, 140, 60, 255, 90, 40, 80, 127]);
-    expect(pixels[3]).toBe(255);
-    expect(pixels[7]).toBe(127);
-  }
 });
 
 // ── The Lv 55–100 rewards (docs/hub-redesign/PLAN.md decision 10). ──
@@ -303,18 +287,6 @@ it("plays the Eclipse finale: the moon covers the sun at totality, with one burs
     first = false;
   }
   expect(emit).toHaveBeenCalledTimes(12 + 16);
-});
-
-it("gives Starlit colors a midnight palette of its own, with its motif and tier effects", () => {
-  expect(SKINS).toContain("starlit-colors");
-  expect(isColors("starlit-colors")).toBe(true);
-  expect(TONES["starlit-colors"]).not.toEqual(TONES["starlit-skin"]);
-  // A bright yellow body turns blue; shadows turn midnight.
-  const px = new Uint8ClampedArray([255, 214, 91, 255, 40, 30, 20, 255]);
-  tonePixels(px, "starlit-colors");
-  expect(px[2]).toBeGreaterThan(px[0] + 40);
-  expect(Math.max(px[4], px[5], px[6])).toBeLessThan(90);
-  expect(px[6]).toBeGreaterThan(px[4] + 30);
 });
 
 it("frames the portrait with each new frame's own artwork", () => {

@@ -74,6 +74,7 @@ const lines: Lines<typeof results> = {
   "results.slot.entrance": "Màn ra sân",
   "results.slot.victory": "Dáng chiến thắng",
   "results.slot.coins": "Xu",
+  "results.slot.shards": "Mảnh Hư Không",
   "results.reveal.bossRaids": "Raid boss",
   "results.reveal.aria": "Mở khóa quà mới",
   "results.reveal.count": "Mở khóa quà mới · {i} / {n}",

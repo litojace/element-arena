@@ -22,6 +22,8 @@ import { request } from "../net/request";
 import { t } from "../i18n";
 import { teamOf } from "../room/teams";
 import { toast } from "./toast";
+import { mailbox } from "./mail-wiring";
+import { sayClaimed } from "./mail-claimed";
 import type { ChatDeps as Deps } from "../main";
 
 /*
@@ -104,6 +106,10 @@ export function chatHooks(socket: Socket): ChatHooks {
         return false;
       }
     },
+    // System mail (mail-wiring.ts): the System tab's store, and what a
+    // claim gave, as a toast.
+    mailbox: mailbox(),
+    claimed: sayClaimed,
     report: (channel, id, to) =>
       request("chat-report", { channel, id, ...(to ? { to } : {}) }),
     // The chat's gear: on, quick chat only, off (kept on this device).

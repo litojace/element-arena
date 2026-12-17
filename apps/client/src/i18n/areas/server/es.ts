@@ -48,6 +48,7 @@ const lines: Lines<typeof server> = {
   "server.account.photoSave":
     "No se pudo guardar tu imagen. Intenta de nuevo en un momento.",
   "server.account.slot": "Ese objeto va en otra ranura.",
+  "server.account.unknownItem": "Objeto desconocido.",
   "server.account.page": "Página no válida.",
   "server.account.player": "Jugador no válido.",
   "server.account.matchGone": "Esa partida ya no está disponible.",
