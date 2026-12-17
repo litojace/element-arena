@@ -7,6 +7,7 @@ import {
 import { TONES } from "../animation/cosmetics";
 import type { FxParticle, FxShape } from "./skin-fx";
 import { sparkle } from "./skin-fx";
+import { cycleColour } from "../animation/colour-cycle";
 
 /**
  * Colors (all-fighter palettes) come alive, the way chromas and "reactive"
@@ -179,7 +180,7 @@ export function drawColorsFx(ctx: ColorsFxContext, id: string) {
   const band = (t * 0.6) % 1;
   const by = y - band * 64 * sc;
   for (let i = 0; i < 5; i++) {
-    const c = PRISM[(i + Math.floor(t * 3)) % PRISM.length];
+    const c = cycleColour(PRISM, i + t * 3);
     g.fillStyle(c, 0.5 * Math.sin(band * Math.PI)).fillCircle(
       x + (i - 2) * 6 * sc,
       by + Math.sin(t * 5 + i) * 2 * sc,

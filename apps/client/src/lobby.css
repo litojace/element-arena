@@ -1019,10 +1019,14 @@
 .lobby-card[hidden] {
   display: none;
 }
+/* Each ping rises out of nothing, never starts at full (blinks fade). */
 @keyframes lobby-badge-ping {
   0% {
-    opacity: 1;
+    opacity: 0;
     transform: scale(0.8);
+  }
+  15% {
+    opacity: 1;
   }
   100% {
     opacity: 0;
