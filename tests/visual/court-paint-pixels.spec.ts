@@ -1,0 +1,156 @@
+import { expect, test, type Page } from "@playwright/test";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  createRoom,
+  exposeBattleGame,
+  openHub,
+  openPlayPanel,
+  pushUntilBattle,
+} from "./helpers";
+
+/**
+ * The court painted across frames is the court painted before
+ * (docs/match-preload.md, "The court is painted across frames"): every
+ * ground picture a battle shows (each court's floor, stands, apron, beyond,
+ * surround and blocks; a raid's floor and world) is read back from its
+ * texture and compared with the same picture painted straight onto a new
+ * canvas by the court's own painter, as the scene painted it in one frame
+ * before. They must be the same to the bit.
+ */
+const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
+const COURTS = [
+  "classic",
+  "tide-pools",
+  "ember-forge",
+  "shifting-ruins",
+  "crystal-hollow",
+  "neon-rooftop",
+  "frostbite-lake",
+  "sandstorm-canyon",
+];
+
+/** Each ground texture the scene has, against its picture painted afresh: differing bytes. */
+const compare = (page: Page) =>
+  page.evaluate(async (root) => {
+    const src = `/@fs${root}/apps/client/src`;
+    const jobs = await import(`${src}/court-paint/jobs.ts`);
+    const courts = await import(`${src}/arena-courts.ts`);
+    const { ARENAS } = await import(`/@fs${root}/packages/shared/src/index.ts`);
+    const scene = (window as any).__pixelGame.scene.getScene("arena");
+    const out: Record<string, number> = {};
+    for (const key of scene.textures.getTextureKeys() as string[]) {
+      const density = scene.floorScale.get(key) ?? 1;
+      let job: unknown;
+      let m: RegExpMatchArray | null;
+      if ((m = key.match(/^arena-floor-(.+)$/))) {
+        const court = jobs.courtOfFloor(m[1]);
+        job = {
+          kind: "floor",
+          id: m[1],
+          layout: court ? ARENAS[court] : undefined,
+          bake: density,
+        };
+      } else if ((m = key.match(/^court-(stands|apron)-(.+)$/)))
+        job = { kind: m[1], court: m[2], bake: density };
+      else if ((m = key.match(/^court-(beyond|surround)-(.+)$/)))
+        job = { kind: m[1], court: m[2] };
+      else if ((m = key.match(/^raid-world-(.+)$/)))
+        job = { kind: "raid-world", world: m[1] };
+      else if ((m = key.match(/^court-block-(.+)-(\d+)$/))) {
+        const court = m[1];
+        const index = Number(m[2]);
+        const piece = courts.courtBlocks(ARENAS[court])[index];
+        job = {
+          kind: "block",
+          court,
+          layoutKey: court,
+          index,
+          foot: piece.o,
+          shifting: piece.shifting,
+          bake: density,
+        };
+      } else continue;
+      const { width, height } = jobs.paintJobSize(job);
+      const fresh = document.createElement("canvas");
+      fresh.width = width;
+      fresh.height = height;
+      jobs.paintJob(fresh.getContext("2d"), job);
+      const shown = scene.textures.get(key).getSourceImage();
+      const read = (image: CanvasImageSource) => {
+        const c = document.createElement("canvas");
+        c.width = width;
+        c.height = height;
+        const x = c.getContext("2d")!;
+        x.drawImage(image, 0, 0);
+        return x.getImageData(0, 0, width, height).data;
+      };
+      const a = read(shown),
+        b = read(fresh);
+      let differ = 0;
+      for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) differ++;
+      out[key] = differ;
+    }
+    return out;
+  }, ROOT);
+
+const groundShows = (page: Page, prefix: string) =>
+  expect
+    .poll(
+      () =>
+        page.evaluate((prefix) => {
+          (window as any).__push();
+          const s = (window as any).__pixelGame.scene.getScene("arena");
+          return s.floorArena.startsWith(prefix) && s.floorPending.size === 0;
+        }, prefix),
+      { timeout: 60_000 },
+    )
+    .toBe(true);
+
+test("every court's pictures are the same to the bit as painted in one frame", async ({
+  page,
+}) => {
+  test.setTimeout(300_000);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await exposeBattleGame(page, "__pixelGame");
+  await openHub(page);
+  await page.evaluate(() =>
+    (window as any).__room("pvp", { mode: "duel", phase: "playing" }),
+  );
+  await openPlayPanel(page);
+  await createRoom(page);
+  await pushUntilBattle(page);
+  const all: Record<string, number> = {};
+  for (const arena of COURTS) {
+    await page.evaluate((arena) => {
+      (window as any).__snap.arena = arena;
+      (window as any).__push();
+    }, arena);
+    await groundShows(page, `court-${arena}`);
+    Object.assign(all, await compare(page));
+  }
+  // Floor, stands, apron, beyond and surround of each, and their blocks.
+  expect(Object.keys(all).length).toBeGreaterThanOrEqual(8 * 6);
+  expect(all).toEqual(Object.fromEntries(Object.keys(all).map((k) => [k, 0])));
+});
+
+test("a raid's floor and world are the same to the bit as painted in one frame", async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await exposeBattleGame(page, "__pixelGame");
+  await openHub(page);
+  await page.evaluate(() =>
+    (window as any).__room("raid", { boss: "tidewyrm" }),
+  );
+  await openPlayPanel(page);
+  await createRoom(page);
+  await pushUntilBattle(page);
+  await groundShows(page, "lagoon");
+  const all = await compare(page);
+  expect(Object.keys(all)).toEqual(
+    expect.arrayContaining(["arena-floor-lagoon", "raid-world-lagoon"]),
+  );
+  expect(all).toEqual(Object.fromEntries(Object.keys(all).map((k) => [k, 0])));
+});

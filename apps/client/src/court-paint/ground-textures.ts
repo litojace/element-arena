@@ -14,8 +14,7 @@ import {
  * (docs/match-preload.md, "The court is painted across frames"). Asked for,
  * each waits in a queue; a frame paints it on the page, a later frame adds
  * it as a texture, and a frame takes on more only while it has budget left
- * (GROUND_FRAME_BUDGET_MS): a floor has its painting and its upload to
- * itself.
+ * (groundBudget): a floor has its painting and its upload to itself.
  * The scene's `pending` set (ArenaScene.floorPending) holds what the court
  * on show still waits for: the loading screen waits for it to empty
  * (arenaLoading).
@@ -23,12 +22,27 @@ import {
  * On the page's own <canvas>, as before: an OffscreenCanvas (a worker's)
  * never antialiases a clip, and the court painters clip hundreds of times.
  */
+/** The least a frame gives to the ground after its first picture (ms): a long task's threshold. */
+export const GROUND_MS_MIN = 50;
+/** The share of the frame before's real time it gives otherwise. */
+export const GROUND_SHARE = 0.5;
+/** The longest frame time that share is taken of (ms). */
+export const GROUND_FRAME_MS_MAX = 1000;
+
 /**
- * How long a frame keeps painting and adding pictures after its first: a
- * long task's threshold, so the small ones (a block, the stands) go several
- * to a frame while a floor has its frame to itself.
+ * How long a frame goes on painting and adding pictures after its first,
+ * from the time the frame before really took (ms; 0: there was none). A
+ * phone at a quarter of the CPU (frames of about 120 ms) gives 60 ms, so its
+ * small pictures share frames and a floor has a frame to itself; a renderer
+ * drawing a frame a second (CI's) gives half a second, so a court is in
+ * after a handful of frames rather than two dozen.
  */
-export const GROUND_FRAME_BUDGET_MS = 50;
+export function groundBudget(frameMs: number) {
+  return Math.max(
+    GROUND_MS_MIN,
+    GROUND_SHARE * Math.min(GROUND_FRAME_MS_MAX, frameMs),
+  );
+}
 
 export class GroundTextures {
   /** Asked for and not yet a texture, in the order asked. */
@@ -78,8 +92,9 @@ export class GroundTextures {
    * picture is painted in one frame and added in a later one, so a floor's
    * painting and its upload never share a frame.
    */
-  step(now = () => performance.now()) {
-    const start = now();
+  step(frameMs: number, now = () => performance.now()) {
+    const start = now(),
+      budget = groundBudget(frameMs);
     const paintedNow = new Set<PaintJob>();
     for (;;) {
       const ready = this.painted.findIndex((p) => !paintedNow.has(p.job));
@@ -95,7 +110,7 @@ export class GroundTextures {
           paintedNow.add(job);
         }
       }
-      if (now() - start >= GROUND_FRAME_BUDGET_MS) return;
+      if (now() - start >= budget) return;
     }
   }
 

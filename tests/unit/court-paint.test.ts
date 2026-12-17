@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { groundBudget } from "../../apps/client/src/court-paint/ground-textures";
 import {
   isPaintedFloor,
   isRaidArtwork,
@@ -109,5 +110,15 @@ describe("court-paint jobs", () => {
       "paintRaidWorld",
     ])
       expect(scene, painter).not.toContain(painter);
+  });
+
+  it("give a frame a long task's threshold, or half of a slow frame", () => {
+    // A quick device, and a phone at a quarter of the CPU: 50 to 60 ms.
+    expect(groundBudget(0)).toBe(50);
+    expect(groundBudget(16)).toBe(50);
+    expect(groundBudget(120)).toBe(60);
+    // CI's software renderer, a frame a second: half of it, never more.
+    expect(groundBudget(1000)).toBe(500);
+    expect(groundBudget(5000)).toBe(500);
   });
 });
