@@ -177,17 +177,15 @@ describe("the Goldmend halo's place", () => {
     }
   });
 
-  it("stands on the head at rest, not the frame's moving head", () => {
-    // owner, 15 Dec: on their screen the ring once sat a head lower, at eye
-    // level. Its place comes from the head top at rest (headRestY).
+  it("moves with the head as drawn this frame, as the Void seal does", () => {
+    // owner, 16 Dec: as a champion acts, the halo behind its back moves with
+    // the body, like the Void Knights' seal; it used to stay in one spot.
     const at = { ...ctx(recorder().g, recorder().g, FACING.front), y: 300 };
-    expect(haloCentre({ ...at, headY: 150, headRestY: 120 }).y).toBeCloseTo(
-      120 + 18 * at.sc,
-    );
-    expect(drawn({ headY: 150, headRestY: 120 })).toBe(
-      drawn({ headY: 120, headRestY: 120 }),
-    );
-    expect(drawn({ headRestY: 120 })).not.toBe(drawn({ headRestY: 140 }));
+    for (const headY of [120, 132, 150])
+      expect(haloCentre({ ...at, headY }).y).toBeCloseTo(headY + 18 * at.sc);
+    // A rest height handed along is only a measure: it never pins the halo.
+    expect(drawn({ headY: 150, standing: 160 })).toBe(drawn({ headY: 150 }));
+    expect(drawn({ headY: 120 })).not.toBe(drawn({ headY: 140 }));
   });
 
   it("never lets its lowest tip pass the drawn ground", () => {
@@ -195,8 +193,8 @@ describe("the Goldmend halo's place", () => {
     // the ground is where the champion's shadow lies (fx-ground.ts).
     const at = { ...ctx(recorder().g, recorder().g, FACING.front), y: 300 };
     const sc = at.sc * HALO_SCALE;
-    const low = haloCentre({ ...at, headRestY: 290 }).y;
+    const low = haloCentre({ ...at, headY: 290 }).y;
     expect(low + 40 * sc + 16 * sc).toBeCloseTo(fxGroundY(at));
-    expect(drawn({ headRestY: 280 })).toBe(drawn({ headRestY: 290 }));
+    expect(drawn({ headY: 280 })).toBe(drawn({ headY: 290 }));
   });
 });
