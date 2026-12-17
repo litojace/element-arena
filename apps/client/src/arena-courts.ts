@@ -1,7 +1,7 @@
 import { WORLD_ART } from "../../../packages/shared/src/world-art";
 import { ARENAS, RULES, type CourtLayout } from "@arena/shared";
 import { COURT_ART } from "./courts";
-import { paintEveryStage, stagesOf } from "./courts/kit";
+import type { Prepare } from "./courts/types";
 
 /**
  * The duel courts' plumbing (Bamboo Dojo, Lily Marsh, Sweet Kitchen, Toy Box:
@@ -380,11 +380,16 @@ function grade(c: Ctx, warm: number, vignette: number) {
 
 /** Paint a court's floor as laid out: everything but its blocks (see paintCourtBlock). */
 export function paintCourtFloor(c: Ctx, id: CourtId, layout: CourtLayout) {
-  paintEveryStage(courtFloorStages(c, id, layout));
+  COURT_ART[id].floor(c, layout);
 }
-/** The same floor, one stage per step (StagedPaint, courts/types.ts). */
-export function* courtFloorStages(c: Ctx, id: CourtId, layout: CourtLayout) {
-  yield* stagesOf(COURT_ART[id].floor(c, layout));
+/**
+ * The same floor's pure work over frames, then its drawing (Prepare,
+ * courts/types.ts): none ahead for a floor that has no big work.
+ */
+export function* prepareCourtFloor(id: CourtId, layout: CourtLayout): Prepare {
+  const art = COURT_ART[id];
+  if (art.prepareFloor) return yield* art.prepareFloor(layout);
+  return (c) => art.floor(c, layout);
 }
 
 /** How much room a block's picture has around its footprint (for chips and the gem's glow). */
@@ -486,11 +491,13 @@ export const SURROUND_STRIPS = [
  * apron and the world beyond the stands are drawn over it.
  */
 export function paintCourtSurround(c: Ctx, id: CourtId) {
-  paintEveryStage(courtSurroundStages(c, id));
+  COURT_ART[id].surround(c);
 }
-/** The same surround, one stage per step (StagedPaint, courts/types.ts). */
-export function* courtSurroundStages(c: Ctx, id: CourtId) {
-  yield* stagesOf(COURT_ART[id].surround(c));
+/** The same surround's pure work over frames, then its drawing (Prepare). */
+export function* prepareCourtSurround(id: CourtId): Prepare {
+  const art = COURT_ART[id];
+  if (art.prepareSurround) return yield* art.prepareSurround();
+  return (c) => art.surround(c);
 }
 /**
  * The far side of each court above its stands, a W×COURT_BEYOND picture

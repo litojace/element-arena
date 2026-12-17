@@ -12,7 +12,7 @@ import {
   clamp01,
   type RGB,
 } from "../world-art/kit";
-import type { Ctx, Rect, StagedPaint } from "./types";
+import type { Ctx, Rect } from "./types";
 
 /**
  * Painting tools the redesigned courts share: the same camera and sun as the
@@ -184,17 +184,6 @@ export function glow(
   c.restore();
 }
 
-/** Paint all of a staged picture now (StagedPaint, types.ts). */
-export function paintEveryStage(stages: Iterator<void>) {
-  while (!stages.next().done) continue;
-}
-/** A painter's stages: one step for a picture painted in one go (StagedPaint). */
-export function* stagesOf(
-  painted: StagedPaint,
-): Generator<void, void, undefined> {
-  if (painted) yield* painted;
-}
-
 /**
  * A texture painted texel by texel over a world rect, at `cell` world px per
  * texel, smoothed up (big areas stay cheap to bake).
@@ -208,30 +197,32 @@ export function texture(
   cell: number,
   color: (wx: number, wy: number) => RGB | [number, number, number, number],
 ) {
-  paintEveryStage(textureStages(c, x0, y0, w, h, cell, color));
+  drawTexels(c, finish(texelStages(x0, y0, w, h, cell, 1, color)));
+}
+
+/** A texture's texels, worked out (texelStages) and not yet drawn. */
+export interface Texels {
+  x0: number;
+  y0: number;
+  cell: number;
+  img: ImageData;
 }
 /**
- * texture() in `parts` stages (StagedPaint): its texels worked out a band
- * of rows at a time, in the same order, then laid on the canvas at once in
- * the last, so the picture is the same.
+ * texture()'s pure work in `parts` stages (Prepare): its texels a band of
+ * rows at a time, in the same order. No canvas is touched.
  */
-export function* textureStages(
-  c: Ctx,
+export function* texelStages(
   x0: number,
   y0: number,
   w: number,
   h: number,
   cell: number,
+  parts: number,
   color: (wx: number, wy: number) => RGB | [number, number, number, number],
-  parts = 1,
-): Generator<void, void, undefined> {
+): Generator<void, Texels, undefined> {
   const tw = Math.max(1, Math.ceil(w / cell)),
     th = Math.max(1, Math.ceil(h / cell));
-  const cv = document.createElement("canvas");
-  cv.width = tw;
-  cv.height = th;
-  const g = cv.getContext("2d")!;
-  const img = g.createImageData(tw, th);
+  const img = new ImageData(tw, th);
   for (let part = 0; part < parts; part++) {
     if (part) yield;
     const j1 = Math.round((th * (part + 1)) / parts);
@@ -245,13 +236,28 @@ export function* textureStages(
         img.data[k + 3] = col.length > 3 ? (col as number[])[3] : 255;
       }
   }
+  return { x0, y0, cell, img };
+}
+/** texture()'s canvas calls: worked-out texels smoothed up onto the picture. */
+export function drawTexels(c: Ctx, { x0, y0, cell, img }: Texels) {
+  const cv = document.createElement("canvas");
+  cv.width = img.width;
+  cv.height = img.height;
+  const g = cv.getContext("2d")!;
   g.putImageData(img, 0, 0);
   c.save();
   c.imageSmoothingEnabled = true;
   c.imageSmoothingQuality = "high";
-  c.drawImage(cv, x0, y0, tw * cell, th * cell);
+  c.drawImage(cv, x0, y0, img.width * cell, img.height * cell);
   c.restore();
   cv.width = cv.height = 0;
+}
+/** Run pure work over frames to its end now (Prepare): what it returns. */
+export function finish<T>(stages: Generator<void, T, undefined>): T {
+  for (;;) {
+    const step = stages.next();
+    if (step.done) return step.value;
+  }
 }
 
 /** Fine speckle over a rect: n dots of the two colours (dust, grit, pores). */

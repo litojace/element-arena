@@ -2,15 +2,19 @@ import type { CourtLayout } from "@arena/shared";
 
 export type Ctx = CanvasRenderingContext2D;
 export type Rect = { x: number; y: number; w: number; h: number };
+/** Every canvas call of a picture, made in one go. */
+export type Draw = (c: Ctx) => void;
 /**
- * What a big picture's painter returns: nothing (painted in one go), or its
- * stages (a generator that yields between them). The battle paints a
- * staged picture one stage a frame on the same canvas
- * (court-paint/ground-textures.ts), so no frame holds all of it; anything
- * else paints it whole (paintEveryStage). Nothing else draws on the canvas
- * between stages, so the picture is the same either way.
+ * A big picture's pure work (no canvas: texels worked out into ImageData),
+ * done over frames: a generator that yields between its parts and returns
+ * the picture's drawing. The battle runs the parts a frame each
+ * (court-paint/ground-textures.ts), then draws the picture in one step, with
+ * the same canvas calls in the same order as painting it in one go, so the
+ * pixels are the same on any browser. A canvas's queued drawing done part
+ * way through gave a few different pixels on CI (#1412), so a part never
+ * draws on the picture.
  */
-export type StagedPaint = void | Iterable<void>;
+export type Prepare = Generator<void, Draw, undefined>;
 
 /**
  * One PvP court's pictures, each baked once into a canvas (arena-courts.ts
@@ -19,7 +23,9 @@ export type StagedPaint = void | Iterable<void>;
  */
 export interface CourtArt {
   /** The court's floor (1600 × 900): ground, hazards at rest, block shadows. */
-  floor(c: Ctx, layout: CourtLayout): StagedPaint;
+  floor(c: Ctx, layout: CourtLayout): void;
+  /** The floor's pure work over frames, when it is big (Prepare). */
+  prepareFloor?(layout: CourtLayout): Prepare;
   /**
    * One block, drawn in world px inside its footprint (the picture fills the
    * footprint exactly; BLOCK_PAD of room round it for chips and glints).
@@ -32,5 +38,7 @@ export interface CourtArt {
   /** Above the stands: COURT_BEYOND tall, ending at world y -STANDS. */
   beyond(c: Ctx): void;
   /** Round everything (SURROUND_RECT, from its corner). */
-  surround(c: Ctx): StagedPaint;
+  surround(c: Ctx): void;
+  /** The surround's pure work over frames, when it is big (Prepare). */
+  prepareSurround?(): Prepare;
 }

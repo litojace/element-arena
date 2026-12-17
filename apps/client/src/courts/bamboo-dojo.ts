@@ -1,5 +1,5 @@
 import type { CourtLayout } from "@arena/shared";
-import type { CourtArt } from "./types";
+import type { CourtArt, Draw, Prepare } from "./types";
 import {
   type Ctx,
   type Rect,
@@ -23,7 +23,10 @@ import {
   contact,
   glow,
   texture,
-  textureStages,
+  texelStages,
+  drawTexels,
+  finish,
+  type Texels,
   speckle,
   grade,
   vignette,
@@ -84,8 +87,8 @@ function heightOf(f: Rect): number {
 
 // ───────────────────────────── floor ─────────────────────────────
 
-/** The boards, in two stages (StagedPaint): their grain is most of the floor's time. */
-function* planks(c: Ctx) {
+/** The boards' pure work over frames (Prepare): their grain's texels in two parts. */
+function* preparePlanks(): Prepare {
   const r = rng(11);
   const rows: { joints: number[]; tone: number[] }[] = [];
   for (let y = 0; y < H; y += PLANK) {
@@ -94,45 +97,44 @@ function* planks(c: Ctx) {
       joints.push(joints[joints.length - 1] + 230 + r() * 280);
     rows.push({ joints, tone: joints.map(() => r()) });
   }
-  yield* textureStages(
-    c,
-    0,
-    0,
-    W,
-    H,
-    2,
-    (x, y) => {
-      const j = Math.min(rows.length - 1, Math.floor(y / PLANK)),
-        v = (y - j * PLANK) / PLANK;
-      const row = rows[j];
-      let k = 0;
-      while (k + 1 < row.joints.length && row.joints[k + 1] <= x) k++;
-      const seg = j * 31 + k;
-      const u = x - row.joints[k];
-      // Long streaks along the board, slow growth rings, fine pores.
-      const streak = valueNoise(u / 150 + seg * 7.1, y / 2.4, 5);
-      const ring =
-        0.5 +
-        0.5 *
-          Math.sin(
-            y * 0.6 + valueNoise(u / 210, y / 36 + seg, 9) * 16 + seg * 2.3,
-          );
-      const pore = valueNoise(x / 7, y / 1.3, 13);
-      const patch = fbm(x / 420, y / 260, 21, 3);
-      let t =
-        0.16 +
-        row.tone[k] * 0.56 +
-        (streak - 0.5) * 0.36 +
-        (ring - 0.5) * 0.14 +
-        (pore - 0.5) * 0.1 +
-        (patch - 0.5) * 0.25;
-      // Each board's edges are eased off, so they catch less light.
-      const edge = Math.min(v, 1 - v);
-      if (edge < 0.1) t -= (0.1 - edge) * 2.2;
-      return ramp(WOOD, t);
-    },
-    2,
-  );
+  const grain = yield* texelStages(0, 0, W, H, 2, 2, (x, y) => {
+    const j = Math.min(rows.length - 1, Math.floor(y / PLANK)),
+      v = (y - j * PLANK) / PLANK;
+    const row = rows[j];
+    let k = 0;
+    while (k + 1 < row.joints.length && row.joints[k + 1] <= x) k++;
+    const seg = j * 31 + k;
+    const u = x - row.joints[k];
+    // Long streaks along the board, slow growth rings, fine pores.
+    const streak = valueNoise(u / 150 + seg * 7.1, y / 2.4, 5);
+    const ring =
+      0.5 +
+      0.5 *
+        Math.sin(
+          y * 0.6 + valueNoise(u / 210, y / 36 + seg, 9) * 16 + seg * 2.3,
+        );
+    const pore = valueNoise(x / 7, y / 1.3, 13);
+    const patch = fbm(x / 420, y / 260, 21, 3);
+    let t =
+      0.16 +
+      row.tone[k] * 0.56 +
+      (streak - 0.5) * 0.36 +
+      (ring - 0.5) * 0.14 +
+      (pore - 0.5) * 0.1 +
+      (patch - 0.5) * 0.25;
+    // Each board's edges are eased off, so they catch less light.
+    const edge = Math.min(v, 1 - v);
+    if (edge < 0.1) t -= (0.1 - edge) * 2.2;
+    return ramp(WOOD, t);
+  });
+  return (c) => drawPlanks(c, rows, grain);
+}
+function drawPlanks(
+  c: Ctx,
+  rows: { joints: number[]; tone: number[] }[],
+  grain: Texels,
+) {
+  drawTexels(c, grain);
   // Seams between boards: a dark gap, the next board's lit edge below it.
   c.fillStyle = "rgba(42,22,10,0.62)";
   for (let y = PLANK; y < H; y += PLANK) c.fillRect(0, y - 0.6, W, 1.3);
@@ -390,13 +392,15 @@ function pieceShadow(s: Ctx, f: Rect) {
 }
 
 /**
- * The floor in three stages of about equal time (StagedPaint): the boards'
- * grain in two, then everything on it. Painted in one go it was about 1 s at
- * a 6x CPU throttle.
+ * The floor's pure work over frames (Prepare): the boards' grain. Painted in
+ * one go the floor was about 1 s at a 6x CPU throttle.
  */
-function* floor(c: Ctx, layout: CourtLayout) {
-  yield* planks(c);
-  yield;
+function* prepareFloor(layout: CourtLayout): Prepare {
+  const planks = yield* preparePlanks();
+  return (c) => drawFloor(c, layout, planks);
+}
+function drawFloor(c: Ctx, layout: CourtLayout, planks: Draw) {
+  planks(c);
   polish(c);
   markings(c);
   const pieces = layout.obstacles;
@@ -1330,55 +1334,80 @@ function gravelEdge(c: Ctx, d: number, ox: number, oy: number) {
 
 /** Everything round the court: raked gravel by the deck, an edging of stones, moss and the bamboo grove. */
 /**
- * Round the court in four stages of about equal time (StagedPaint): the
- * moss in three, then the gravel, the grove and the lanterns. Painted in one
- * go it was 0.9–1.3 s at a 6x CPU throttle.
+ * Round the court, its pure work over frames (Prepare): the moss's texels in
+ * three parts, then the gravel's and the grove's shade. Painted in one go it
+ * was 0.9–1.3 s at a 6x CPU throttle.
  */
-function* surround(c: Ctx) {
+function* prepareSurround(): Prepare {
   const SR = { x: -800, y: -288, w: 3200, h: 288 + 900 + 96 + 800 };
-  const r = rng(17);
   // Local px from the surround's corner: world = local + (SR.x, SR.y).
   const ox = -SR.x,
     oy = -SR.y;
   const far = (x: number, y: number) =>
     Math.hypot(Math.max(0, -x, x - W), Math.max(0, y - (H + 96)));
   // Moss and leaf litter.
-  yield* textureStages(
-    c,
-    0,
-    0,
-    SR.w,
-    SR.h,
-    6,
-    (lx, ly) => {
-      const x = lx + SR.x,
-        y = ly + SR.y;
-      const n = fbm(x / 160, y / 160, 3, 3),
-        fine = valueNoise(x / 9, y / 9, 5);
-      const col = ramp(
-        [hex("#2a3a17"), hex("#3e5424"), hex("#58702f"), hex("#6f8636")],
-        n * 0.9 + (fine - 0.5) * 0.35,
-      );
-      // Litter: dry bamboo leaves in drifts.
-      const litter = clamp01((valueNoise(x / 46, y / 46, 9) - 0.62) * 4) * fine;
-      return mix(col, hex("#9a8550"), litter * 0.7);
-    },
-    3,
-  );
+  const moss = yield* texelStages(0, 0, SR.w, SR.h, 6, 3, (lx, ly) => {
+    const x = lx + SR.x,
+      y = ly + SR.y;
+    const n = fbm(x / 160, y / 160, 3, 3),
+      fine = valueNoise(x / 9, y / 9, 5);
+    const col = ramp(
+      [hex("#2a3a17"), hex("#3e5424"), hex("#58702f"), hex("#6f8636")],
+      n * 0.9 + (fine - 0.5) * 0.35,
+    );
+    // Litter: dry bamboo leaves in drifts.
+    const litter = clamp01((valueNoise(x / 46, y / 46, 9) - 0.62) * 4) * fine;
+    return mix(col, hex("#9a8550"), litter * 0.7);
+  });
   yield;
   // Raked gravel in a band round the deck.
   const G = 74;
-  c.save();
-  gravelEdge(c, G, ox, oy);
-  c.clip();
   const raked = (lx: number, ly: number) => gravelAt(lx + SR.x, ly + SR.y);
   // Only round the deck (the floor, stands and apron cover the rest).
   const bandH = oy + H + 96 + G + 4;
   // Each band reaches 8 px under the strips beside it, so their edges blend
   // into gravel, not moss.
-  texture(c, ox - G - 4, 0, G + 12, bandH, 2, raked);
-  texture(c, ox + W - 8, 0, G + 12, bandH, 2, raked);
-  texture(c, ox, oy + H + 96 - 8, W, G + 12, 2, raked);
+  const gravel = [
+    yield* texelStages(ox - G - 4, 0, G + 12, bandH, 2, 1, raked),
+    yield* texelStages(ox + W - 8, 0, G + 12, bandH, 2, 1, raked),
+    yield* texelStages(ox, oy + H + 96 - 8, W, G + 12, 2, 1, raked),
+  ];
+  // The grove darkens away from the court.
+  const shade = yield* texelStages(0, 0, SR.w, SR.h, 8, 1, (lx, ly) => {
+    const d = far(lx + SR.x, ly + SR.y);
+    return [8, 14, 6, Math.round(clamp01((d - 200) / 560) * 0.66 * 255)];
+  });
+  return (c) => drawSurround(c, { SR, ox, oy, far, G, moss, gravel, shade });
+}
+/** Round the court: every canvas call, in one go. */
+function drawSurround(
+  c: Ctx,
+  {
+    SR,
+    ox,
+    oy,
+    far,
+    G,
+    moss,
+    gravel,
+    shade,
+  }: {
+    SR: Rect;
+    ox: number;
+    oy: number;
+    far: (x: number, y: number) => number;
+    G: number;
+    moss: Texels;
+    gravel: Texels[];
+    shade: Texels;
+  },
+) {
+  const r = rng(17);
+  drawTexels(c, moss);
+  c.save();
+  gravelEdge(c, G, ox, oy);
+  c.clip();
+  for (const t of gravel) drawTexels(c, t);
   c.restore();
   // Edging stones along the gravel's edge.
   const edge: [number, number][] = [];
@@ -1478,19 +1507,17 @@ function* surround(c: Ctx) {
     [W + 38, H + 96 + 40],
   ] as const)
     lantern(c, { x: x + ox - 30, y: y + oy - 60, w: 60, h: 60 }, x);
-  // The grove darkens away from the court.
-  texture(c, 0, 0, SR.w, SR.h, 8, (lx, ly) => {
-    const d = far(lx + SR.x, ly + SR.y);
-    return [8, 14, 6, Math.round(clamp01((d - 200) / 560) * 0.66 * 255)];
-  });
+  drawTexels(c, shade);
 }
 
 export const BAMBOO_DOJO: CourtArt = {
-  floor,
+  floor: (c, layout) => finish(prepareFloor(layout))(c),
+  prepareFloor,
   block: (c, f, i) => block(c, f, i),
   stands,
   apron,
   beyond,
-  surround,
+  surround: (c) => finish(prepareSurround())(c),
+  prepareSurround,
 };
 export const DOJO_PIECE = { pieceOf, heightOf };

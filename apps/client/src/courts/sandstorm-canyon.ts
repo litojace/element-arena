@@ -1,9 +1,10 @@
 import type { CourtLayout, Hazard } from "@arena/shared";
-import type { CourtArt } from "./types";
+import type { CourtArt, Draw, Prepare } from "./types";
 import {
   type Ctx,
   type Rect,
   type RGB,
+  type Texels,
   W,
   H,
   K,
@@ -21,8 +22,10 @@ import {
   hull,
   shadowLayer,
   blob,
-  paintEveryStage,
   texture,
+  texelStages,
+  drawTexels,
+  finish,
   clamp01,
 } from "./kit";
 
@@ -2102,18 +2105,20 @@ function rippleShade(
   return rgba(74, 42, 26, Math.round(Math.min(1, -lum * 0.9 + dark) * 255));
 }
 
-/** Sand over a world rect, all of it now (sandFieldStages). */
-function sandField(...args: Parameters<typeof sandFieldStages>) {
-  paintEveryStage(sandFieldStages(...args));
-}
 /**
  * Sand over a world rect, texel by texel at `cell` px: the swell worked out
  * once per texel, its light from the neighbours. `skip` leaves texels clear.
- * With `fine`, the ripples are laid over it at `fine` px per texel. Three
- * stages (StagedPaint): the field, its ripples, the bands' ripples.
+ * With `fine`, the ripples are laid over it at `fine` px per texel.
  */
-function* sandFieldStages(
-  c: Ctx,
+function sandField(c: Ctx, ...args: Parameters<typeof prepareSandField>) {
+  finish(prepareSandField(...args))(c);
+}
+/**
+ * sandField's pure work over frames (Prepare): the field's texels in
+ * `parts`, then its ripples', then each band's, then the drawing of all
+ * three in that order.
+ */
+function* prepareSandField(
   x0: number,
   y0: number,
   w: number,
@@ -2123,7 +2128,8 @@ function* sandFieldStages(
   skip?: (x: number, y: number) => boolean,
   court = true,
   fine = 0,
-): Generator<void, void, undefined> {
+  parts = 1,
+): Prepare {
   const tw = Math.max(1, Math.ceil(w / cell)),
     th = Math.max(1, Math.ceil(h / cell));
   const hw = tw + 2;
@@ -2138,7 +2144,7 @@ function* sandFieldStages(
     }
   const amp = new Float32Array(tw * th);
   const k = 14 / (2 * cell);
-  texture(c, x0, y0, w, h, cell, (x, y) => {
+  const field = yield* texelStages(x0, y0, w, h, cell, parts, (x, y) => {
     if (skip && skip(x, y)) return CLEAR;
     const i = Math.min(tw - 1, Math.floor((x - x0) / cell)) + 1,
       j = Math.min(th - 1, Math.floor((y - y0) / cell)) + 1;
@@ -2150,7 +2156,7 @@ function* sandFieldStages(
     amp[q] = AMP_F;
     return col;
   });
-  if (!fine) return;
+  if (!fine) return (c) => drawTexels(c, field);
   yield;
   /** A coarse field read back smoothly at (x, y). */
   const read = (a: Float32Array, x: number, y: number) => {
@@ -2167,24 +2173,40 @@ function* sandFieldStages(
     return a0 + (a1 - a0) * fv;
   };
   // The court's ripple fields, then each band's finer ripples.
-  texture(c, x0, y0, w, h, fine, (x, y) => {
+  const ripples = yield* texelStages(x0, y0, w, h, fine, parts, (x, y) => {
     const a = read(amp, x, y);
     if (a < 0.01) return CLEAR;
     return rippleShade(x, y, a, 0, undefined);
   });
   yield;
+  const bandRipples: Texels[] = [];
   for (const b of bands) {
     const bx0 = Math.max(x0, b.x - 12),
       by0 = Math.max(y0, b.y - 12),
       bx1 = Math.min(x0 + w, b.x + b.w + 12),
       by1 = Math.min(y0 + h, b.y + b.h + 12);
     if (bx1 <= bx0 || by1 <= by0) continue;
-    texture(c, bx0, by0, bx1 - bx0, by1 - by0, fine * 0.7, (x, y) => {
-      const m = bandMask(b, x, y);
-      if (m < 0.01) return CLEAR;
-      return rippleShade(x, y, 0, m, b);
-    });
+    bandRipples.push(
+      yield* texelStages(
+        bx0,
+        by0,
+        bx1 - bx0,
+        by1 - by0,
+        fine * 0.7,
+        1,
+        (x, y) => {
+          const m = bandMask(b, x, y);
+          if (m < 0.01) return CLEAR;
+          return rippleShade(x, y, 0, m, b);
+        },
+      ),
+    );
   }
+  return (c) => {
+    drawTexels(c, field);
+    drawTexels(c, ripples);
+    for (const t of bandRipples) drawTexels(c, t);
+  };
 }
 
 /** Value noise that repeats every px cells across and py down. */
@@ -2581,20 +2603,37 @@ function edgeFade(c: Ctx) {
 }
 
 /**
- * The floor in five stages (StagedPaint): the sand's three passes, then
- * its grain and cracks, then what lies on it. Painted in one go it was the
- * largest picture of any court (1.25–1.5 s at a 6x CPU throttle; 0.15–0.4 s
- * a stage now).
+ * The floor's pure work over frames (Prepare): the sand's texels, its
+ * ripples' and its bands', in parts. Painted in one go the floor was the
+ * largest picture of any court (1.25–1.5 s at a 6x CPU throttle).
  */
-function* floor(c: Ctx, layout: CourtLayout) {
+function* prepareFloor(layout: CourtLayout): Prepare {
   const blocks = layout.obstacles;
   const bands = bandsOf(layout);
-  yield* sandFieldStages(c, 0, 0, W, H, 6, bands, undefined, true, 2);
-  yield;
+  const sand = yield* prepareSandField(
+    0,
+    0,
+    W,
+    H,
+    6,
+    bands,
+    undefined,
+    true,
+    2,
+    2,
+  );
+  return (c) => drawFloor(c, blocks, bands, sand);
+}
+function drawFloor(
+  c: Ctx,
+  blocks: CourtLayout["obstacles"],
+  bands: readonly Band[],
+  sand: Draw,
+) {
+  sand(c);
   grain(c, 0, 0, W, H);
   edgeFade(c);
   PANS.forEach(([x, y, r], i) => crackPatch(c, x, y, r, 1401 + i * 7));
-  yield;
   footprints(c, blocks, bands);
   bandDetails(c, bands);
   floorProps(c, blocks, bands);
@@ -3572,7 +3611,8 @@ function surround(c: Ctx) {
 }
 
 export const SANDSTORM_CANYON: CourtArt = {
-  floor,
+  floor: (c, layout) => finish(prepareFloor(layout))(c),
+  prepareFloor,
   block: (c, f, i) => block(c, f, i),
   stands,
   apron,

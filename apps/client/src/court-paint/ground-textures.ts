@@ -14,9 +14,9 @@ import {
  * (docs/match-preload.md, "The court is painted across frames"). Asked for,
  * each waits in a queue and a frame paints it on the page and adds it as a
  * texture, taking on more only while it has budget left (groundBudget): a
- * floor has its painting and its upload in frames of their own, and a
- * staged floor (StagedPaint, courts/types.ts) one stage of its painting a
- * frame.
+ * floor has its painting and its upload in frames of their own, and a big
+ * picture's pure work (Prepare, courts/types.ts) a part a frame before the
+ * frame that draws it.
  * The scene's `pending` set (ArenaScene.floorPending) holds what the court
  * on show still waits for: the loading screen waits for it to empty
  * (arenaLoading).
@@ -58,7 +58,7 @@ export const GROUND_STALL_MS = 4000;
 export class GroundTextures {
   /** Asked for and not yet a texture, in the order asked. */
   private queue: PaintJob[] = [];
-  /** Being painted, a stage at a time: its canvas and the stages still to come. */
+  /** Being worked out a step at a time: its canvas and the steps still to come. */
   private painting:
     | { job: PaintJob; canvas: HTMLCanvasElement; stages: Iterator<void> }
     | undefined;
