@@ -227,6 +227,22 @@
   }
 }
 
+/* Tablets held sideways (an iPad, 1024–1200 px wide; fitting-room.css
+   tightens the tabs there): every tab keeps a finger's room, 48 px, past
+   the 44 px floor (the Pets tab, the shortest word, sat at 43–44 px and
+   failed poster-shop-tablet on CI, 17 Dec). Mythic Hall says its short
+   word here, as on phones, which pays for that room and keeps the five
+   tabs clear of Close in Vietnamese too (at 1024 px "Điện Thần thoại"
+   pushed the row 20 px past it). All five share the one rule. */
+@media (max-width: 1200px) and (min-height: 501px) {
+  :root[data-ui="poster"] .fit-room .fit-head .ui-tabs > button[role="tab"] {
+    min-width: 48px;
+  }
+  :root[data-ui="poster"] .fit-room .fit-head .fit-tab-more {
+    display: none;
+  }
+}
+
 /* Hold to compare, on the stage: a bare icon and word, no block
    (docs/ui-themes.md, "Bare icons"; owner, 29 Nov: option B). The stage is
    dark art, where cream with the ink outline reads; the button keeps its
