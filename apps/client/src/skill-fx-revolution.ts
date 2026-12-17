@@ -679,8 +679,13 @@ function stormCloud(
   fx.soft(x - r * 0.4 - drift, y, r, 0x1f1f38, 0.7 * a, 0.42);
   fx.soft(x + r * 0.45 + drift, y + 6, r * 0.9, 0x2b2b48, 0.65 * a, 0.42);
   fx.soft(x, y - 10, r * 0.8, 0x26263f, 0.6 * a, 0.4);
-  const flicker =
-    after > 0 ? 1 - after : hash(Math.floor(now / 70) + id) > 0.6 ? 1 : 0.25;
+  // Lightning in the cloud: it flares and dies over a few frames, at
+  // random, rather than switching between two levels each 70 ms.
+  const flare = Math.max(
+    0,
+    Math.sin(now / 45 + id) * Math.sin(now / 113 + id * 2.3),
+  );
+  const flicker = after > 0 ? 1 - after : 0.25 + 0.75 * flare;
   fx.glow(x, y + 4, r * 0.6, c, 0.35 * a * flicker, false, 0.5);
 }
 

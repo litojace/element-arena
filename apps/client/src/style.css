@@ -1275,14 +1275,23 @@ dialog input[type="range"] {
 .touch-buttons button.is-behind {
   opacity: calc(var(--hud-opacity, 0.85) * 0.47);
 }
-/* Back from its cooldown: one flash. */
+/* Back from its cooldown: one flash, rising over a few frames (never a
+   one-frame jump), and the icon brightening rather than snapping back. */
 :where(:root:not([data-motion="reduced"])) .touch-buttons button.skill-ready {
   animation: skill-ready 0.5s ease-out;
 }
+.touch-buttons .skill-icon,
+.ability .skill-icon {
+  transition: opacity 0.12s ease-out;
+}
 @keyframes skill-ready {
   0% {
+    filter: brightness(1);
+    box-shadow: 0 0 0 0 #fff3a600;
+  }
+  14% {
     filter: brightness(1.8);
-    box-shadow: 0 0 0 0 #fff3a6ee;
+    box-shadow: 0 0 0 2px #fff3a6ee;
   }
   100% {
     box-shadow: 0 0 0 14px #fff3a600;
@@ -2336,6 +2345,8 @@ body.battle-still .spectator {
   color: #ffe083;
   background: #101c35de;
   font-size: calc(12px * var(--text-scale, 1));
+  /* It fades in when it shows (match-badge.css bearing-in), never pops. */
+  animation: bearing-in 0.14s ease-out;
 }
 .enemy-bearing[hidden] {
   display: none;
@@ -2419,6 +2430,8 @@ body.battle-still .spectator {
   width: 14px;
   height: 14px;
   margin-left: -57px;
+  /* It fades in as health drops low (match-badge.css bearing-in). */
+  animation: bearing-in 0.16s ease-out;
 }
 @media (max-height: 500px) {
   .battle-nameplate .fighter-health {
@@ -4157,13 +4170,30 @@ button.small {
 :where(:root:not([data-motion="reduced"]))
   .touch-buttons
   button.ult-ready::before {
-  animation: ult-spin 1.6s linear infinite;
+  animation:
+    ult-spin 1.6s linear infinite,
+    ult-in 0.2s ease-out;
 }
 :where(:root:not([data-motion="reduced"])) .ability.ult-ready::after,
 :where(:root:not([data-motion="reduced"]))
   .touch-buttons
   button.ult-ready::after {
-  animation: ult-sweep 2.4s ease-in-out infinite;
+  animation:
+    ult-sweep 2.4s ease-in-out infinite,
+    ult-in 0.2s ease-out;
+}
+/* The ready ring and its dark panel fade in when the ultimate fills, with
+   less motion too (blinks fade: never a one-frame switch). */
+:where(:root[data-motion="reduced"])
+  :is(.ability.ult-ready, .touch-buttons button.ult-ready)::before,
+:where(:root[data-motion="reduced"])
+  :is(.ability.ult-ready, .touch-buttons button.ult-ready)::after {
+  animation: ult-in 0.2s ease-out;
+}
+@keyframes ult-in {
+  from {
+    opacity: 0;
+  }
 }
 :where(:root:not([data-motion="reduced"])) .ability.ult-ready .skill-icon,
 :where(:root:not([data-motion="reduced"]))
@@ -8184,6 +8214,13 @@ dialog.framed-dialog > .dialog-content:focus-visible {
   background: #665635;
   box-shadow: 0 0 12px #ffe2a03b;
 }
+/* The glare warning lights the button over a few frames, not in one. */
+#raid-prism-controls [data-prism-away] {
+  transition:
+    border-color 0.1s ease-out,
+    background-color 0.1s ease-out,
+    box-shadow 0.1s ease-out;
+}
 .battle-raid .prism-blinded #game::after {
   content: "";
   position: absolute;
@@ -8192,6 +8229,8 @@ dialog.framed-dialog > .dialog-content:focus-visible {
   pointer-events: none;
   background: radial-gradient(ellipse, #aaa0d8d9, #414065ed);
   backdrop-filter: blur(6px);
+  /* The glare washes in over a few frames rather than in one. */
+  animation: bearing-in 0.15s ease-out;
 }
 .raid-cosmetic-preview[data-cosmetic="halo-aura"] {
   border-radius: 50%;

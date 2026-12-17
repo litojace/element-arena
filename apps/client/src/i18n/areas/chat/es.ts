@@ -106,6 +106,27 @@ const lines: Lines<typeof chat> = {
   "chat.battle.mutePlayers": "Silenciar jugadores",
   "chat.battle.playersMuted": "Jugadores silenciados",
   "chat.time.yesterday": "Ayer {time}",
+
+  // System mail (mailbox-view.ts): notices and gifts from the team.
+  "chat.mail.tab": "Sistema",
+  "chat.mail.from": "Del equipo",
+  "chat.mail.left.days": "Quedan {n} d",
+  "chat.mail.left.hours": "Quedan {n} h",
+  "chat.mail.left.soon": "Termina en menos de 1 h",
+  "chat.mail.gift": "Regalo",
+  "chat.mail.claim": "Reclamar",
+  "chat.mail.claimed": "Reclamado",
+  "chat.mail.expired": "Caducado",
+  "chat.mail.loading": "Revisando tu correo…",
+  "chat.mail.empty":
+    "Aún no hay correo. Aquí llegan los avisos y regalos del equipo.",
+  "chat.mail.failed": "No se pudo cargar tu correo. Inténtalo en un rato.",
+  "chat.mail.claimFailed": "No se pudo reclamar. Inténtalo otra vez.",
+  "chat.mail.got.coins": "+{n} monedas",
+  "chat.mail.got.nothing": "¡Reclamado! Ya lo tenías todo.",
+  "chat.mail.got.shardsFor": "+{n} Fragmentos del Vacío para {name}",
+  "chat.mail.got.alreadyYours": "Ya era tuyo, así que nada nuevo: {names}",
+  "chat.mail.owned": "Ya es tuyo",
 };
 
 export default lines;

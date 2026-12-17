@@ -153,8 +153,8 @@ test("chat on a 568x320 phone: no room beside the card, so the button sits under
         name,
       ).toBe(true);
     }
-    // The most tabs at once (a party on the Plaza, and Friends) stay in
-    // their row, clear of the gear, with nothing scrolled out of sight.
+    // The most tabs at once (a party on the Plaza, Friends and System) stay
+    // in their row, clear of the gear, with nothing scrolled out of sight.
     await scene(page, "plaza");
     await expect(page.locator(".plaza-layer #pz-cv")).toBeVisible();
     await page.evaluate(
@@ -173,7 +173,7 @@ test("chat on a 568x320 phone: no room beside the card, so the button sits under
     await expect
       .poll(async () => Math.round((await box(page, "#chat-drawer")).x))
       .toBe(0);
-    await expect(page.locator("#chat-drawer .chat-tab")).toHaveCount(3);
+    await expect(page.locator("#chat-drawer .chat-tab")).toHaveCount(4);
     const row = await page.evaluate(() => {
       const tabs = document.querySelector("#chat-drawer .chat-tabs")!;
       return {
@@ -219,10 +219,12 @@ for (const size of SIZES)
       await scene(page, "lobby");
       await expect(page.locator("#lobby-play")).toBeVisible();
 
-      // No party: only Friends, and no friends yet, so it says how.
+      // No party: Friends and System (mail from the team), and no friends
+      // yet, so it says how.
       await page.click("#chat-button");
       await expect(page.locator("#chat-drawer .chat-tab")).toHaveText([
         "Friends",
+        "System",
       ]);
       await expect(page.locator("#chat-drawer .chat-empty")).toContainText(
         "Add friends from Friends on the Lobby's left to message them here.",
@@ -362,9 +364,9 @@ for (const size of SIZES)
       await expect(drawer.locator(".chat-empty")).toContainText(
         "Only your team reads this",
       );
-      // Four tabs in a room: each one whole, clear of the settings gear
-      // (the fourth read "FRIEN" under it at 844 x 390 and was gone at
-      // 667: UI audit, 27 Nov 2026).
+      // Five tabs in a room (Party, Team, Room, Friends, System): each one
+      // whole, clear of the settings gear (the fourth read "FRIEN" under it
+      // at 844 x 390 and was gone at 667: UI audit, 27 Nov 2026).
       const tabRow = await page.evaluate(() => {
         const tabs = document.querySelector("#chat-drawer .chat-tabs")!;
         const gear = document
@@ -381,7 +383,7 @@ for (const size of SIZES)
           }).length,
         };
       });
-      expect(tabRow.count).toBe(4);
+      expect(tabRow.count).toBe(5);
       expect(tabRow.overflow).toBeLessThanOrEqual(0);
       expect(tabRow.cut).toBe(0);
       expect(tabRow.gap).toBeGreaterThanOrEqual(4);

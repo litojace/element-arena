@@ -75,6 +75,7 @@ export const results = {
   "results.slot.entrance": "Entrance",
   "results.slot.victory": "Victory pose",
   "results.slot.coins": "Coins",
+  "results.slot.shards": "Void Shards",
   "results.reveal.bossRaids": "Boss raids",
   "results.reveal.aria": "New reward unlocked",
   "results.reveal.count": "New reward unlocked · {i} of {n}",

@@ -34,10 +34,15 @@ export interface AllyMark {
 /**
  * Raid allies off a phone's follow camera: a small arrow in the allies' blue at
  * the screen's edge, pointing at them; a downed ally's pulses red with "!",
- * so a reviver knows where to run. Only allies off screen get one.
+ * so a reviver knows where to run. Only allies off screen get one. An arrow
+ * fades in when it appears (match-badge.css) and out over LEAVE_MS when its
+ * ally comes on screen, rather than popping (blinks fade, owner 16 Dec).
  */
+const LEAVE_MS = 150;
 export class AllyBearings {
   private marks = new Map<string, HTMLElement>();
+  /** Arrows fading out, with the timer that removes each. */
+  private leaving = new Map<string, ReturnType<typeof setTimeout>>();
   constructor(private parent: () => HTMLElement | null) {}
   update(allies: AllyMark[], box: EdgeBox) {
     const seen = new Set<string>();
@@ -54,6 +59,12 @@ export class AllyBearings {
         parent.append(mark);
         this.marks.set(ally.id, mark);
       }
+      const going = this.leaving.get(ally.id);
+      if (going !== undefined) {
+        clearTimeout(going);
+        this.leaving.delete(ally.id);
+        mark.classList.remove("is-leaving");
+      }
       const spot = edgeSpot(ally.x, ally.y, box);
       mark.hidden = false;
       mark.classList.toggle("is-downed", ally.downed);
@@ -65,12 +76,21 @@ export class AllyBearings {
       );
     }
     for (const [id, mark] of this.marks)
-      if (!seen.has(id)) {
-        mark.remove();
-        this.marks.delete(id);
+      if (!seen.has(id) && !this.leaving.has(id)) {
+        mark.classList.add("is-leaving");
+        this.leaving.set(
+          id,
+          setTimeout(() => {
+            mark.remove();
+            this.marks.delete(id);
+            this.leaving.delete(id);
+          }, LEAVE_MS),
+        );
       }
   }
   clear() {
+    for (const timer of this.leaving.values()) clearTimeout(timer);
+    this.leaving.clear();
     for (const mark of this.marks.values()) mark.remove();
     this.marks.clear();
   }

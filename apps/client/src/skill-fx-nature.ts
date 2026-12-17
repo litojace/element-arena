@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import { type Ability, type Projectile, type Zone } from "@arena/shared";
 import { fxFor, type Fx } from "./fx-engine";
+import { smoothstep } from "./animation/fade-curves";
 import {
   TAU,
   ease,
@@ -703,7 +704,15 @@ function seedlingZone(g: G, z: Zone, progress: number, now: number) {
   // The mound.
   fx.floorSolid.fillStyle(BARK_DARK, 0.5).fillEllipse(x, y, 30, 30 * SQ);
   fx.floorSolid.fillStyle(BARK, 0.9).fillEllipse(x, y - 1, 24, 24 * SQ);
-  const h = [10, 18, 26][stage] ?? 26;
+  // Each stage grows out of the one before over its first fifth (the
+  // sprout out of the mound), rather than jumping to its new height.
+  const into = age / seed.grow - stage,
+    grow = smoothstep(0, 0.2, into),
+    heights = [10, 18, 26],
+    h =
+      (stage ? (heights[stage - 1] ?? 26) : 0) +
+      ((heights[stage] ?? 26) - (stage ? (heights[stage - 1] ?? 26) : 0)) *
+        grow;
   const top = { x: x + sway * h, y: y - h };
   fx.solid.lineStyle(4, BARK_DARK, 0.7).lineBetween(x, y - 2, top.x, top.y);
   fx.solid.lineStyle(3, 0x3f7a34, 1).lineBetween(x, y - 2, top.x, top.y);
@@ -722,22 +731,30 @@ function seedlingZone(g: G, z: Zone, progress: number, now: number) {
     );
   }
   if (stage === 1) {
-    fx.solid.fillStyle(0x3f7a34, 1).fillEllipse(top.x, top.y - 3, 9, 12);
-    fx.solid.fillStyle(BLOOM, 1).fillEllipse(top.x, top.y - 6, 5, 7);
+    fx.solid.fillStyle(0x3f7a34, grow).fillEllipse(top.x, top.y - 3, 9, 12);
+    fx.solid.fillStyle(BLOOM, grow).fillEllipse(top.x, top.y - 6, 5, 7);
   } else if (stage >= 2) {
+    // The bud opens: petals spread out from its middle as they appear.
+    const open = 0.4 + 0.6 * grow;
     for (let i = 0; i < 5; i++) {
       const ang = (i * TAU) / 5 + now / 1500;
       fx.solid
-        .fillStyle(BLOOM, 1)
+        .fillStyle(BLOOM, grow)
         .fillEllipse(
-          top.x + Math.cos(ang) * 6,
-          top.y - 4 + Math.sin(ang) * 5,
-          9,
-          7,
+          top.x + Math.cos(ang) * 6 * open,
+          top.y - 4 + Math.sin(ang) * 5 * open,
+          9 * open,
+          7 * open,
         );
     }
     fx.solid.fillStyle(SAP, 1).fillCircle(top.x, top.y - 4, 3.4);
-    fx.glow(top.x, top.y - 4, 22, BLOOM, 0.35 + Math.sin(now / 200) * 0.1);
+    fx.glow(
+      top.x,
+      top.y - 4,
+      22,
+      BLOOM,
+      (0.35 + Math.sin(now / 200) * 0.1) * grow,
+    );
   }
 }
 /**
