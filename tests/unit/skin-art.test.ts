@@ -20,7 +20,6 @@ import {
   rigAssets,
   skinSuffix,
 } from "../../apps/client/src/animation/assets";
-import { SKINS } from "../../apps/client/src/animation/cosmetics";
 import {
   drawCollectionAura,
   drawCollectionVictory,
@@ -337,7 +336,6 @@ describe("collection pieces", () => {
       const g = graphics();
       const emitted: unknown[] = [];
       const emit = (p: unknown) => emitted.push(p);
-      if (item.slot === "skin") expect(SKINS, item.id).toContain(item.id);
       if (item.slot === "aura")
         expect(drawCollectionAura(g, item.id, 0, 0, 1000, false), item.id).toBe(
           true,
@@ -381,11 +379,11 @@ describe("raid cosmetics", () => {
   it("every raid reward in an appearance slot is drawn somewhere", async () => {
     const { RAID_REWARDS } = await import("../../packages/shared/src/raid");
     for (const r of RAID_REWARDS) {
-      if (r.slot === "title" || special.includes(r.id)) continue;
+      if (r.slot === "title" || r.slot === "skin" || special.includes(r.id))
+        continue;
       const g = graphics();
       const emitted: unknown[] = [];
       const emit = (p: unknown) => emitted.push(p);
-      if (r.slot === "skin") expect(SKINS, r.id).toContain(r.id);
       if (r.slot === "aura")
         expect(drawCollectionAura(g, r.id, 0, 0, 1000, false), r.id).toBe(true);
       if (r.slot === "entrance") {

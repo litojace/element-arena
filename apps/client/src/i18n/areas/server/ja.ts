@@ -50,6 +50,7 @@ const lines: Lines<typeof server> = {
   "server.account.photoSave":
     "画像を保存できなかったよ。少し待ってからもう一度試してね。",
   "server.account.slot": "そのアイテムは別の枠のものだよ。",
+  "server.account.unknownItem": "知らないアイテムだよ。",
   "server.account.page": "無効なページだよ。",
   "server.account.player": "無効なプレイヤーだよ。",
   "server.account.matchGone": "その試合はもう見られないよ。",

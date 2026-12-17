@@ -44,7 +44,6 @@ import {
 import { renderBattle } from "../battle/battle-hud";
 import { syncBattleLoop } from "../battle/battle-renderer";
 import type { ChatPlace } from "../chat/chat-ui";
-import { colourPreview } from "../colour-preview";
 import { actionLabel, controlPrefs, skillLabels } from "../controls";
 import { skinName } from "../cosmetic-names";
 import {
@@ -121,7 +120,6 @@ import { matchesFinished, myRating } from "../results/match-results";
 import { showRewardReveal } from "../reward-reveal";
 import { watchSceneSwitch } from "../scene-switch-place";
 import { openRoster, type RosterScreen } from "../screens/roster";
-import { wornArt } from "../skins/skin-art";
 import { loadSpireSeen, spireLobbyCard } from "../spire-nudge";
 import { startStartupCurtain } from "../startup-curtain";
 import {
@@ -586,7 +584,6 @@ function syncPlaza(want: boolean, hub = want) {
       plaza.look(
         selected,
         skin,
-        accountsUI().raidLook?.skin ?? null,
         accountsUI().raidLook?.aura ?? null,
         accountsUI().raidLook?.entrance ?? null,
         accountsUI().raidLook?.victory ?? null,
@@ -606,24 +603,18 @@ function syncPlaza(want: boolean, hub = want) {
     socket,
     character: selected,
     skin,
-    colour: accountsUI().raidLook?.skin ?? null,
     aura: accountsUI().raidLook?.aura ?? null,
     entrance: accountsUI().raidLook?.entrance ?? null,
     victory: accountsUI().raidLook?.victory ?? null,
     reduced: reducedMotion,
     low: plazaLow,
-    art: (character, worn, flat, colour, view) => {
+    art: (character, worn, flat, view) => {
       const id = (
         Object.hasOwn(CHARACTERS, character) ? character : "voltkit"
       ) as CharacterId;
-      const svg = fighterArt(id, undefined, worn, flat, view);
-      // The Skin slot's palette shows unless a champion skin is worn, the
-      // same rule as battle and portraits (portraits.ts).
       return (
         "data:image/svg+xml;charset=utf-8," +
-        encodeURIComponent(
-          colour && !wornArt(id, worn) ? colourPreview(svg, colour) : svg,
-        )
+        encodeURIComponent(fighterArt(id, undefined, worn, flat, view))
       );
     },
     skinName: (id) =>

@@ -36,6 +36,7 @@ import type {
 import type { setupPWA } from "../pwa";
 import type { RoomInvites } from "../room-invites";
 import type { TouchControls } from "../touch-controls";
+import { refreshMail } from "../app/mail-wiring";
 
 /*
  * The connection itself and what the server says to every open game: the
@@ -234,6 +235,8 @@ export function registerSessionEvents(
   // Announcements from the admins (announcements.ts): at once to every open game.
   socket.on("announcement", (data: unknown) => announcements.receive(data));
   socket.on("announcement-ended", (data: unknown) => announcements.end(data));
+  // System mail (mail-wiring.ts): the team sent or ended one.
+  socket.on("mail", () => refreshMail(true));
   // A deploy is replacing the server (docs/server-updates.md). A newer server
   // already takes new connections: this one moves there as soon as it is out
   // of a room (a match, its results, a watched one), so every new match starts

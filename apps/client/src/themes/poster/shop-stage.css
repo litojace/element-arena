@@ -114,10 +114,12 @@
     padding-inline: 0;
   }
 }
-/* The Wardrobe's six slots: with the wider stage a sixth of the right side
-   is under 80 px on a phone held sideways, and "ENTRANCE" was cut to
-   "ENTRA…" (852×393, and still at 932×430). Three a row on every phone
-   held sideways, as the narrowest phones have. */
+
+/* The Wardrobe's five slots: with the wider stage a fifth of the right side
+   is under 70 px on a phone held sideways behind its safe area, and "Chiến
+   thắng" was cut (852×393 with the Dynamic Island, 17 Dec 2026; with six
+   slots "ENTRANCE" was cut to "ENTRA…"). Three a row on every phone held
+   sideways. */
 @media (max-height: 500px) {
   :root[data-ui="poster"] .fit-room .fit-slots {
     grid-template-columns: repeat(3, minmax(0, 1fr));

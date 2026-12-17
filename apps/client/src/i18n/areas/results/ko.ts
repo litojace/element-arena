@@ -74,6 +74,7 @@ const lines: Lines<typeof results> = {
   "results.slot.entrance": "등장 효과",
   "results.slot.victory": "승리 포즈",
   "results.slot.coins": "코인",
+  "results.slot.shards": "공허의 조각",
   "results.reveal.bossRaids": "보스 레이드",
   "results.reveal.aria": "새 보상 획득",
   "results.reveal.count": "새 보상 획득 · {i} / {n}",

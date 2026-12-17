@@ -5,9 +5,12 @@
  * keeps your fighter clear of it (camera-subject.ts, breakSpots), and a name
  * plate that would touch it fades for the break.
  *
- * Read only while a break shows, at most every quarter second (its words
- * and rites come in with an animation, and the language changes its size),
- * never while a round is played: a battle frame reads no layout.
+ * Read only while a break shows, at most every quarter second once found
+ * (its rites come in later, and the language changes its size), never
+ * while a round is played: a battle frame reads no layout. Until the words
+ * are laid out it looks again each frame: waiting a quarter second there
+ * left the camera and the name plates unaware of the words for the
+ * break's first frames, a plate touching the round line.
  */
 export interface WordsBox {
   left: number;
@@ -25,9 +28,9 @@ export function breakWords(now: number, showing: boolean) {
     box = undefined;
     return undefined;
   }
-  if (now - at >= EVERY_MS) {
-    at = now;
+  if (!box || now - at >= EVERY_MS) {
     box = measure();
+    if (box) at = now;
   }
   return box;
 }

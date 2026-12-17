@@ -191,7 +191,7 @@ for (const size of SIZES.filter((s) => s.all || !s.phone))
       await page.click("[data-ui-section=collections]");
       for (const set of LOOK_SETS) {
         await page.click(`[data-fit-collection=${set}]`);
-        for (const piece of ["colours", "aura", "entrance", "victory"]) {
+        for (const piece of ["aura", "entrance", "victory"]) {
           const id = `${set}-${piece}`;
           const tile = page.locator(`.fit-room [data-ui-item="${id}"]`);
           await tile.scrollIntoViewIfNeeded();

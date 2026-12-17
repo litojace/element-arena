@@ -74,7 +74,6 @@ import {
   watching,
 } from "../app/app-state";
 import type { CourtId } from "../arena-courts";
-import { restyleBudget } from "../arena-wait";
 import { PHONE_PVP_ZOOM } from "../arena-viewport";
 import { BattleInputClock } from "../battle-input-clock";
 import { battleNumber } from "../battle-numbers";
@@ -121,7 +120,7 @@ import {
   outsideView,
   screenToWorld,
 } from "../follow-camera";
-import { FRAME_MS_MAX, frameTime } from "../frame-time";
+import { frameTime } from "../frame-time";
 import { hitFeel, hitStrength, KO_FEEL, rumble } from "../game-feel";
 import { softwareRendering } from "../gpu-check";
 import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
@@ -223,7 +222,6 @@ let audio!: Deps["audio"],
   pvpSpectator!: Deps["pvpSpectator"],
   coach!: Deps["coach"],
   battleLoadMarks!: Deps["battleLoadMarks"],
-  arenaWait!: Deps["arenaWait"],
   moundChurn!: Deps["moundChurn"],
   raidAttackKey!: Deps["raidAttackKey"],
   measureRaidControls!: Deps["measureRaidControls"],
@@ -282,7 +280,6 @@ export function bindArenaScene(deps: Deps) {
     pvpSpectator,
     coach,
     battleLoadMarks,
-    arenaWait,
     moundChurn,
     raidAttackKey,
     measureRaidControls,
@@ -1190,55 +1187,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   fightersReady(s: Snapshot) {
     return this.fighters.allReady(this.sceneLooks(s));
   }
-  /** Looks whose all-fighter Skin is restyled on every layer (restyleAhead). */
-  private restyled = new Set<string>();
-  /** Layers restyleAhead has made: how far it is (loadMark). */
-  restyledLayers = 0;
-  /**
-   * An all-fighter Skin (a raid clear's colours: Cragbound, Galaxy...) is a
-   * restyled copy of each layer of the wearer's rig, made the first time
-   * the layer is drawn (cosmeticLayer: a canvas read, a pass over its
-   * pixels, a write). Only the facing on screen was ever drawn, so each
-   * fighter's first turn to another side made a dozen copies in that frame
-   * of the fight. Here every facing's layers are restyled ahead, a share of
-   * each frame (`budgetMs`, restyleBudget; 0 only asks), while the battle
-   * loads. Returns true once nothing is left for this snapshot's fighters.
-   */
-  restyleAhead(s: Snapshot, budgetMs: number) {
-    const start = performance.now();
-    let done = true;
-    for (const p of s.players) {
-      const skin = p.raidLook?.skin;
-      // A champion skin wins over an all-fighter Skin (FighterRig.update).
-      if (!skin || p.raidBoss || skinSuffix(p.character, lookOf(p))) continue;
-      const name = this.lookName(p),
-        id = `${name}|${skin}`;
-      if (this.restyled.has(id)) continue;
-      // Its art first (fightersReady); art that gave up has none to restyle.
-      if (!this.fighters.hasArt(name)) {
-        if (!this.fighters.isReady(name)) done = false;
-        continue;
-      }
-      let left = false;
-      for (const key of kit.fighterTextureKeys(
-        p.character,
-        this.fighters.assetsFor(name),
-      )) {
-        if (!this.textures.exists(key)) continue;
-        const styled = kit.cosmeticLayerKey(key, skin);
-        if (styled === key || this.textures.exists(styled)) continue;
-        if (performance.now() - start >= budgetMs) {
-          left = true;
-          break;
-        }
-        kit.restyleLayer(this, key, skin);
-        this.restyledLayers++;
-      }
-      if (left) return false;
-      this.restyled.add(id);
-    }
-    return done;
-  }
   /** Every pet in the battle has its picture and parts (PetFollower.ready). */
   petsReady() {
     for (const pet of this.pets.values()) if (!pet.ready) return false;
@@ -1247,8 +1195,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /**
    * How far this scene's load is, as text that changes whenever something
    * more is in (the loading screen's wait counts from the last change:
-   * arena-wait.ts): fighters ready, files loaded, the floor, Skin layers
-   * restyled, pets ready.
+   * arena-wait.ts): fighters ready, files loaded, the floor, pets ready.
    */
   loadMark(s: Snapshot) {
     const { ready, total } = this.fighterProgress(s);
@@ -1259,7 +1206,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       total,
       this.load.totalComplete + this.load.totalFailed,
       this.floorPending.size,
-      this.restyledLayers,
       pets,
     ].join(" ");
   }
@@ -2587,20 +2533,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // A fighter still loading is drawn as a stand-in (readyRig) while its
     // art loads; nothing else waits for it.
     if (state) this.requestFighters(state);
-    // All-fighter Skins restyled for every facing, a share of each frame,
-    // while the battle loads and between rounds: never while a round is
-    // played (unless this device is still loading it: practice, behind its
-    // cover).
-    if (state && (state.phase !== "playing" || arenaWait.waiting)) {
-      // A share of the time the frame before really took (arena-wait.ts).
-      const at = performance.now();
-      this.restyleAhead(
-        state,
-        restyleBudget(
-          this.lastFrameAt ? Math.min(FRAME_MS_MAX, at - this.lastFrameAt) : 0,
-        ),
-      );
-    }
     if (!this.loadReported && state && this.fightersReady(state)) {
       this.loadReported = true;
       reportBattleLoad(sceneFighters(state).length);
@@ -4302,14 +4234,17 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         !hidden && this.breakWords
           ? nameplateSize(label, p.title ?? "")
           : undefined;
+      // A plate whose size isn't known yet stays hidden for the break
+      // rather than show to be measured over the words.
       const hiddenForBreak =
         !!breakSize &&
-        !plateFitsBreak(this.breakWords, badgeClear?.bottom ?? 0, {
-          left: labelX - breakSize.w / 2,
-          top: labelY - breakSize.h,
-          right: labelX + breakSize.w / 2,
-          bottom: labelY,
-        });
+        (breakSize.h <= 0 ||
+          !plateFitsBreak(this.breakWords, badgeClear?.bottom ?? 0, {
+            left: labelX - breakSize.w / 2,
+            top: labelY - breakSize.h,
+            right: labelX + breakSize.w / 2,
+            bottom: labelY,
+          }));
       setHudHidden(label, hidden || hiddenForBreak);
       // A team match: each plate glows in its fighter's team colour;
       // a Spire Echo in the rivals' red.

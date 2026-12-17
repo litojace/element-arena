@@ -381,6 +381,10 @@
 :root[data-ui="poster"] .reveal-card[data-slot="coins"] .reveal-name {
   color: var(--tx-coin);
 }
+/* Void Shards: the shop's gem at the coin's size (its 0.78em of 64 px). */
+:root[data-ui="poster"] .reveal-shard-art .ui-shard {
+  font-size: calc(64px * var(--k, 1));
+}
 /* One after another: each card's light, sunburst and shine wait for its
    turn as well. */
 :root[data-ui="poster"] #reward-reveal.is-pack .reveal-card.is-flipped::after {

@@ -8,6 +8,7 @@ import {
   snap,
 } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
+import { holdClock } from "./canvas-on-top";
 
 /*
  * A PvP round's end (owner, 16 Dec 2026): the camera stays on your fighter,
@@ -192,3 +193,117 @@ for (const size of SIZES)
         await context.close();
       }
     });
+
+/*
+ * Every frame of a break's start, as the camera moves your fighter clear of
+ * the words: no name plate ever touches them (a plate shows whole and clear
+ * of them, or not at all). The break used to measure its words a quarter
+ * second late, and a hidden plate measured 0 × 0, so it "fitted", showed,
+ * overlapped and hid again, frame after frame.
+ */
+test("no name plate touches the break's words on any frame while the camera moves", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    await exposeBattleGame(page, "__roundEndGame");
+    await openHub(page);
+    await page.evaluate(() =>
+      (window as any).__room("pvp", {
+        mode: "duel",
+        phase: "playing",
+        arena: "classic",
+      }),
+    );
+    await openPlayPanel(page);
+    await createRoom(page);
+    await pushUntilBattle(page);
+    await page.evaluate(() => {
+      const w = window as any,
+        s = w.__snap;
+      s.phase = "playing";
+      s.remaining = 60;
+      const me = s.players.find((p: any) => p.id === "me");
+      const rival = s.players.find((p: any) => p.id !== "me");
+      Object.assign(me, { x: 760, y: 470, vx: 0, vy: 0, hp: 40 });
+      Object.assign(rival, { x: 900, y: 450, vx: 0, vy: 0, hp: 20 });
+      w.__push();
+    });
+    await beats(page, 8);
+    await holdClock(page);
+    // The knockout and the round's end in one snapshot, as the server
+    // sends them.
+    await page.evaluate(() => {
+      const w = window as any,
+        s = w.__snap,
+        rival = s.players.find((p: any) => p.id !== "me");
+      rival.hp = 0;
+      s.phase = "intermission";
+      s.remaining = 6;
+      s.roundWinner = "me";
+      s.roundWinnerTeam = s.players.find((p: any) => p.id === "me").team ?? 0;
+      s.events = [
+        ...(s.events ?? []),
+        {
+          id: 900001,
+          kind: "hit",
+          x: rival.x,
+          y: rival.y,
+          color: 0xffffff,
+          source: "me",
+          target: rival.id,
+          value: 40,
+          ko: true,
+          at: s.time,
+        },
+      ];
+      w.__push();
+    });
+    const touching: string[] = [];
+    // Two seconds, a frame every 40 ms of the page's own clock.
+    for (let frame = 0; frame < 50; frame++) {
+      await page.clock.runFor(40);
+      if (frame % 5 === 4)
+        await page.evaluate(() => {
+          const w = window as any;
+          w.__snap.time += 0.2;
+          w.__push();
+        });
+      const found = await page.evaluate((CLEAR) => {
+        const rects = (selector: string) =>
+          Array.from(document.querySelectorAll<HTMLElement>(selector))
+            .map((e) => ({ e, r: e.getBoundingClientRect() }))
+            .filter(({ r }) => r.width > 0 && r.height > 0);
+        const words = rects("#arena-overlay.is-break > .round-break > *");
+        // What the scene measured of the words (break-banner.ts), for the log.
+        const measured = (window as any).__roundEndGame.scene.getScene(
+          "arena",
+        ).breakWords;
+        const out: string[] = [];
+        for (const { e, r } of rects(".battle-nameplate")) {
+          if (e.hidden) continue;
+          for (const { r: q } of words)
+            if (
+              r.left < q.right + CLEAR &&
+              q.left - CLEAR < r.right &&
+              r.top < q.bottom + CLEAR &&
+              q.top - CLEAR < r.bottom
+            )
+              out.push(
+                `${e.dataset.fighter ?? "?"}'s plate ${Math.round(r.top)}-${Math.round(r.bottom)}, words ${Math.round(q.top)}-${Math.round(q.bottom)}, measured ${JSON.stringify(measured)}`,
+              );
+        }
+        return [...new Set(out)];
+      }, CLEAR);
+      for (const what of found) touching.push(`frame ${frame}: ${what}`);
+    }
+    expect(touching).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});

@@ -100,6 +100,26 @@ const lines: Lines<typeof chat> = {
   "chat.battle.mutePlayers": "플레이어 음소거",
   "chat.battle.playersMuted": "플레이어 음소거됨",
   "chat.time.yesterday": "어제 {time}",
+
+  // System mail (mailbox-view.ts): notices and gifts from the team.
+  "chat.mail.tab": "시스템",
+  "chat.mail.from": "운영팀이 보냄",
+  "chat.mail.left.days": "{n}일 남음",
+  "chat.mail.left.hours": "{n}시간 남음",
+  "chat.mail.left.soon": "1시간 안에 종료",
+  "chat.mail.gift": "선물",
+  "chat.mail.claim": "받기",
+  "chat.mail.claimed": "받음",
+  "chat.mail.expired": "만료됨",
+  "chat.mail.loading": "우편함 확인 중…",
+  "chat.mail.empty": "아직 우편이 없어요. 운영팀의 공지와 선물이 여기로 와요.",
+  "chat.mail.failed": "우편을 불러오지 못했어요. 잠시 후 다시 해 봐요.",
+  "chat.mail.claimFailed": "받지 못했어요. 다시 해 봐요.",
+  "chat.mail.got.coins": "+{n} 코인",
+  "chat.mail.got.nothing": "받았어요! 이미 다 갖고 있었네요.",
+  "chat.mail.got.shardsFor": "{name} 공허의 조각 +{n}",
+  "chat.mail.got.alreadyYours": "이미 갖고 있어서 새로 받은 건 없어요: {names}",
+  "chat.mail.owned": "보유 중",
 };
 
 export default lines;

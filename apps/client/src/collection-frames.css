@@ -439,36 +439,6 @@
     0 0 10px 3px #b48cff66;
 }
 
-/* Colours restyle the portrait (in play, the rig recolours the textures). */
-.raid-cosmetic-preview[data-cosmetic="seaside-colours"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="seaside-colours"]
-  > svg {
-  filter: sepia(0.75) hue-rotate(-22deg) saturate(1.9) brightness(1.06);
-}
-.raid-cosmetic-preview[data-cosmetic="steamworks-colours"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="steamworks-colours"]
-  > svg {
-  filter: sepia(0.95) saturate(1.7) brightness(0.92);
-}
-.raid-cosmetic-preview[data-cosmetic="borealis-colours"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="borealis-colours"]
-  > svg {
-  filter: grayscale(0.3) sepia(0.6) hue-rotate(105deg) saturate(2)
-    brightness(0.9);
-}
-
 /* Auras: a ring under the portrait in the set's style. */
 .raid-cosmetic-preview[data-cosmetic="seaside-aura"] {
   box-shadow:

@@ -74,6 +74,7 @@ const lines: Lines<typeof results> = {
   "results.slot.entrance": "Entrada",
   "results.slot.victory": "Pose de victoria",
   "results.slot.coins": "Monedas",
+  "results.slot.shards": "Fragmentos del Vacío",
   "results.reveal.bossRaids": "Raids de jefes",
   "results.reveal.aria": "Nueva recompensa desbloqueada",
   "results.reveal.count": "Nueva recompensa · {i} de {n}",
