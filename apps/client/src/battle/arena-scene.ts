@@ -176,6 +176,7 @@ import { escapeAim } from "../touch-escape-aim";
 import { drawTargetReticle, type Targetable } from "../target-lock";
 import { teamColor } from "./team-colors";
 import { UltCallout } from "./ult-callout";
+import { CalloutBoard } from "./ult-callout-board";
 import {
   ultimateFeel,
   type UltimateFeel,
@@ -393,6 +394,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   floorPending = new Set<string>();
   /** Paints the ground across frames (court-paint/). */
   ground?: GroundTextures;
+  /** The ultimates' names on show, each ended by real time (ult-callout-board.ts). */
+  private callouts = new CalloutBoard();
   /**
    * The ground this snapshot's battle shows is painted and on show: not
    * before the scene's next frame has shown it (a new boss's briefing
@@ -1616,8 +1619,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       this.floorScale,
       this.floorPending,
     );
+    // The ultimates' names: placed after each frame's camera, or ended.
+    const calloutFrame = () => this.callouts.frame();
+    this.events.on(Ph.Scenes.Events.POST_UPDATE, calloutFrame);
     const clearDom = () => {
       this.stopInputClock();
+      this.events.off(Ph.Scenes.Events.POST_UPDATE, calloutFrame);
+      this.callouts.clear();
       this.ground?.destroy();
       this.ground = undefined;
       this.floorPending.clear();
@@ -2404,19 +2412,15 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     );
     // Kept over the caster's spot and inside the view every frame: over a
     // caster at the court's edge it would be cut in half, the more as your
-    // ultimate's punch narrows the view while it shows.
-    const keep = () => {
-      if (this.aimView) callout.place(x, y, this.aimView, this.scale);
-    };
-    keep();
-    const end = () => {
-      this.events.off(Ph.Scenes.Events.POST_UPDATE, keep);
-      this.events.off(Ph.Scenes.Events.SHUTDOWN, end);
-      callout.remove();
-    };
-    this.events.on(Ph.Scenes.Events.POST_UPDATE, keep);
-    this.events.once(Ph.Scenes.Events.SHUTDOWN, end);
-    this.time.delayedCall(callout.lifeMs, end);
+    // ultimate's punch narrows the view while it shows. It goes after its
+    // time on the real clock (battle/ult-callout-board.ts).
+    this.callouts.show(owner.id, {
+      lifeMs: callout.lifeMs,
+      place: () => {
+        if (this.aimView) callout.place(x, y, this.aimView, this.scale);
+      },
+      remove: () => callout.remove(),
+    });
   }
   /** On a painted court, hits, landings and dashes kick up its ground. */
   surfaceEffect(event: Snapshot["events"][number]) {
