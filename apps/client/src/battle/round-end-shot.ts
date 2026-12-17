@@ -13,11 +13,12 @@ import type { Phase } from "../../../../packages/shared/src/index";
  * break's words and inside the painted world (breakSpots).
  */
 export const ROUND_END_SHOT = {
-  /** Zoom on the play framing for a round won, and for the match won. */
-  round: 1.1,
+  /** Zoom on the play framing for a round won, and for the match won
+   * (×1.10 over 2.4 s barely showed: LEAD's review, 17 Dec 2026). */
+  round: 1.2,
   match: 1.2,
   /** How long the push takes, eased out (ms). */
-  pushMs: 2400,
+  pushMs: 1400,
 };
 
 /** The push's zoom `sinceMs` after it started from `from`, toward `target`. */

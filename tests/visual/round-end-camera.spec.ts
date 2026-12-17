@@ -113,6 +113,9 @@ function overlaps(page: Page) {
       // Its health bar never covers the fighter's art.
       if (plate.bottom > body.top + 0.5) out.push("name plate on the fighter");
     }
+    // Never under the touch controls (the joystick, the skill buttons).
+    for (const r of boxes(".touch-pad .joystick, .touch-buttons > button"))
+      if (near(body, r, 0)) out.push("fighter under the controls");
     if (body.bottom > game.bottom) out.push("feet off screen");
     if (body.left < game.left || body.right > game.right)
       out.push("fighter off the side");
