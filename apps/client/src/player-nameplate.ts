@@ -82,6 +82,9 @@ export function updateNameplateHealth(
   maxHp: number,
   relation: "self" | "ally" | "enemy",
   low = false,
+  /** A team match: the fighter's team (0 Blue, 1 Red); its bar takes that
+   * team's colour. Undefined in every other mode. */
+  side?: number,
 ) {
   let track = el.children[2] as HTMLElement | undefined;
   if (!track) {
@@ -102,6 +105,8 @@ export function updateNameplateHealth(
   if (track.getAttribute("aria-valuenow") !== currentText)
     track.setAttribute("aria-valuenow", currentText);
   if (track.dataset.team !== relation) track.dataset.team = relation;
+  const sideText = side === undefined ? "" : String(side);
+  if ((track.dataset.side ?? "") !== sideText) track.dataset.side = sideText;
   // One division represents 25 HP in this game's smaller health pool.
   const step = `${(100 * 25) / maximum}%`;
   if (track.style.getPropertyValue("--health-step") !== step)

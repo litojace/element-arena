@@ -7,6 +7,7 @@ import {
 import { JOURNEY_ITEM_BY_ID } from "../../../../packages/shared/src/journey";
 import type { FxParticle } from "./skin-fx";
 import { sparkle } from "./skin-fx";
+import { floorShock } from "./entrance-floor";
 import { cycleColour } from "../animation/colour-cycle";
 
 /**
@@ -186,7 +187,7 @@ export function entranceFlourish(emit: Emit, id: string, x: number, y: number, s
   const tier = cosmeticTier(id);
   if (!at(tier, "epic")) return;
   const [main, accent] = palette(id);
-  emit({ x, y, vx: 0, vy: 0, life: 0.55, size: 7 * sc, color: accent, shape: "shock" });
+  floorShock(emit, x, y, sc, { life: 0.55, size: 7 * sc, color: accent });
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * TAU;
     emit({ x: x + Math.cos(a) * 20 * sc, y: y - 30 * sc, vx: Math.cos(a) * 70, vy: Math.sin(a) * 50 - 40, life: 0.8, size: 2.6 * sc, color: i % 2 ? main : 0xffffff, shape: "star" });
@@ -196,8 +197,8 @@ export function entranceFlourish(emit: Emit, id: string, x: number, y: number, s
   for (let i = 0; i < 10; i++)
     emit({ x: x + (Math.random() - 0.5) * 30 * sc, y: y - Math.random() * 20 * sc, vx: (Math.random() - 0.5) * 20, vy: -120 - Math.random() * 80, life: 0.9, size: 2.4 * sc, color: i % 2 ? 0xffffff : accent, shape: "star" });
   if (!at(tier, "mythic")) return;
-  emit({ x, y, vx: 0, vy: 0, life: 0.75, size: 5 * sc, color: PRISM[1], shape: "shock" });
-  emit({ x, y, vx: 0, vy: 0, life: 1.0, size: 10 * sc, color: PRISM[3], shape: "shock" });
+  floorShock(emit, x, y, sc, { life: 0.75, size: 5 * sc, color: PRISM[1] });
+  floorShock(emit, x, y, sc, { life: 1.0, size: 10 * sc, color: PRISM[3] });
   for (let i = 0; i < 24; i++) {
     const a = (i / 24) * TAU;
     emit({ x, y: y - 40 * sc, vx: Math.cos(a) * 160, vy: Math.sin(a) * 120, life: 0.8, size: 3 * sc, color: PRISM[i % PRISM.length], shape: "spark" });
