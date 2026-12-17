@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { bearingSpot } from "../../apps/client/src/battle/hud-layout";
 import {
   RAID_ATTACKS,
   offScreenAnswer,
@@ -8,10 +9,12 @@ import {
   type RaidWarning,
 } from "../../packages/shared/src/raid";
 import {
+  ANSWER_APART,
   ANSWER_FADE_MS,
   answerFade,
   ANSWER_ORBIT,
   ANSWER_ORBIT_CLEAR,
+  ANSWER_REACH,
   answerOrbit,
   answerTarget,
 } from "../../apps/client/src/battle/answer-bearing";
@@ -204,31 +207,35 @@ describe("court-wide raid attacks and their answers", () => {
     expect(at(1178, 450)).toEqual({ x: 1178, y: 450 });
   });
 
-  it("circles your raider toward the answer, further out when the enemy arrow points the same way", () => {
+  it("circles your raider toward the answer, and round from the enemy arrow when they would point the same way", () => {
     const centre = { x: 400, y: 200 };
-    // The answer straight to the right: the arrow sits on the inner ring.
+    const deg = (d: number) => (d * Math.PI) / 180;
+    const on = (a: number, r = ANSWER_ORBIT) => ({
+      x: 400 + Math.cos(a) * r,
+      y: 200 + Math.sin(a) * r,
+    });
+    // The answer straight to the right: on the line toward it.
     expect(answerOrbit(centre, { x: 900, y: 200 })).toEqual({
-      x: 400 + ANSWER_ORBIT,
-      y: 200,
+      ...on(0),
       angle: 0,
     });
-    // The enemy arrow points the other way: still the inner ring.
-    expect(answerOrbit(centre, { x: 900, y: 200 }, Math.PI).x).toBe(
-      400 + ANSWER_ORBIT,
+    // The enemy arrow points the other way: still on the line.
+    expect(answerOrbit(centre, { x: 900, y: 200 }, Math.PI)).toMatchObject(
+      on(0),
     );
-    // The enemy arrow points nearly the same way (20°): the outer ring.
-    const out = answerOrbit(centre, { x: 900, y: 200 }, (20 * Math.PI) / 180);
-    expect(out.x).toBe(400 + ANSWER_ORBIT + ANSWER_ORBIT_CLEAR);
-    expect(out.angle).toBe(0);
-    // Asked for (the inner ring touches your name plate): the outer ring,
-    // on the same line.
-    expect(answerOrbit(centre, { x: 900, y: 200 }, undefined, true).x).toBe(
-      400 + ANSWER_ORBIT + ANSWER_ORBIT_CLEAR,
-    );
-    // Angles wrap round: 350° is 10° from 0°.
+    // The enemy arrow 20° below it: the answer's arrow sits 60° round from
+    // it, on the answer's side (above), still pointing at the answer.
+    const near = answerOrbit(centre, { x: 900, y: 200 }, deg(20));
+    expect(near.x).toBeCloseTo(on(deg(20) - ANSWER_APART).x, 6);
+    expect(near.y).toBeCloseTo(on(deg(20) - ANSWER_APART).y, 6);
+    expect(near.angle).toBe(0);
+    // Angles wrap round: an enemy arrow at 350° is 10° above it.
+    const wrap = answerOrbit(centre, { x: 900, y: 200 }, deg(350));
+    expect(wrap.y).toBeCloseTo(on(deg(350) + ANSWER_APART).y, 6);
+    // The inner ring touches your plate: the outer ring, on the same line.
     expect(
-      answerOrbit(centre, { x: 900, y: 200 }, (350 * Math.PI) / 180).x,
-    ).toBe(400 + ANSWER_ORBIT + ANSWER_ORBIT_CLEAR);
+      answerOrbit(centre, { x: 900, y: 200 }, undefined, true),
+    ).toMatchObject(on(0, ANSWER_ORBIT + ANSWER_ORBIT_CLEAR));
   });
 
   it("fades in and out over ANSWER_FADE_MS, never popping", () => {
@@ -253,5 +260,17 @@ describe("court-wide raid attacks and their answers", () => {
     expect(answerFade(o, false, ANSWER_FADE_MS)).toBe(0);
     // A first frame (no time passed) changes nothing.
     expect(answerFade(0, true, 0)).toBe(0);
+  });
+});
+
+describe("the answer arrow keeps clear of your name plate", () => {
+  // A plate 60 px wide and 24 tall, its bottom at y 200, round x 400.
+  const plate = { x: 400, bottom: 200, w: 60, h: 24, above: 40 };
+  it("by its whole reach, not the enemy arrow's 24 px box", () => {
+    // 13 px below the plate's bottom: clear of a 24 px box, not of the
+    // pulsing 16 px triangle's 13.6 px reach.
+    expect(bearingSpot(400, 213, plate)).toEqual({ x: 400, y: 213 });
+    const spot = bearingSpot(400, 213, plate, ANSWER_REACH);
+    expect(spot.y).toBeLessThanOrEqual(200 - 24 - ANSWER_REACH / 2);
   });
 });

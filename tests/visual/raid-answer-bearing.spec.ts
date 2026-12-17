@@ -88,13 +88,19 @@ function bearing(page: Page) {
           .filter((e) => !e.closest("[hidden]"))
           .map((e) => e.getBoundingClientRect())
           .filter((b) => b.width > 0);
+      // What the arrow covers, turned any way and at its pulse's largest
+      // (answer-bearing.ts ANSWER_REACH), round the span's middle: the
+      // span's own box grows with its turn, by empty corners.
+      const cx = r.left + r.width / 2,
+        cy = r.top + r.height / 2,
+        reach = 13.6;
       const touching = (list: DOMRect[]) =>
         list.some(
           (b) =>
-            r.left < b.right &&
-            b.left < r.right &&
-            r.top < b.bottom &&
-            b.top < r.bottom,
+            cx - reach < b.right &&
+            b.left < cx + reach &&
+            cy - reach < b.bottom &&
+            b.top < cy + reach,
         );
       return {
         shown: !mark.hidden,
@@ -115,6 +121,15 @@ function bearing(page: Page) {
         onEnemyArrow: touching(boxes(".enemy-bearing.is-orbit span")),
         onPlate: touching(boxes('.battle-nameplate[data-fighter="me"]')),
         color: getComputedStyle(arrow, "::before").borderLeftColor,
+        // The enemy arrow round your raider, when it shows.
+        enemy: (() => {
+          const e = document.querySelector<HTMLElement>(
+            ".enemy-bearing.is-orbit",
+          );
+          if (!e || e.hidden) return null;
+          const q = e.querySelector("span")!.getBoundingClientRect();
+          return { x: q.left + q.width / 2, y: q.top + q.height / 2 };
+        })(),
         // Which way the arrow points: its rotation (matrix(a, b, …)).
         turned: (() => {
           const m = new DOMMatrix(getComputedStyle(arrow).transform);
@@ -124,6 +139,105 @@ function bearing(page: Page) {
     },
     { answer: ANSWER, LIFT },
   );
+}
+
+/**
+ * A raid on `court` at `size`: your raider in the court's left half, the
+ * answer far to the right, the attack on its way; with `bossAway`, the boss
+ * off the screen the same way (its arrow shows too).
+ */
+async function openRaid(
+  page: Page,
+  size: (typeof SIZES)[number],
+  court: (typeof COURTS)[number],
+  bossAway = false,
+) {
+  await exposeBattleGame(page, "__answerGame");
+  const errors = await openHub(page);
+  await page.evaluate((boss) => {
+    const w = window as any;
+    w.__room("raid", { boss });
+    // The harness starts the raid already in play, where the server
+    // refuses the Lobby fighter the client sends on entering ("browse"):
+    // a test-only toast over the court. Let it through here.
+    const reply = w.__reply;
+    w.__reply = (ev: string, data: unknown) =>
+      ev === "browse" ? { ok: true } : reply(ev, data);
+  }, court.boss);
+  await openPlayPanel(page);
+  await createRoom(page);
+  await pushUntilBattle(page);
+  if (size.island) await setInsets(page, ISLAND);
+  await page.evaluate(
+    ({ court, bossAway }) => {
+      const w = window as any,
+        s = w.__snap;
+      s.phase = "playing";
+      Object.assign(s.raid, court.raid);
+      const me = s.players.find((p: any) => p.id === "me");
+      Object.assign(me, { x: 420, y: 470, vx: 0, vy: 0 });
+      if (bossAway)
+        Object.assign(
+          s.players.find((p: any) => p.raidBoss),
+          { x: 1480, y: 420, vx: 0, vy: 0 },
+        );
+      s.raid.warnings = [
+        {
+          id: 4242,
+          kind: court.attack,
+          x: 800,
+          y: 450,
+          tx: 800,
+          ty: 450,
+          radius: 950,
+          at: s.time + 60,
+          startedAt: s.time,
+          ...court.warning,
+        },
+      ];
+      w.__push();
+    },
+    { court, bossAway },
+  );
+  await beats(page, 6);
+  return errors;
+}
+
+/** The arrow is shown, beside your raider, pointing at the answer, clear of everything. */
+async function expectArrow(page: Page) {
+  // It fades in (answer-bearing.ts ANSWER_FADE_MS): shown, then fully opaque.
+  await expect.poll(async () => (await bearing(page))?.shown).toBe(true);
+  await expect.poll(async () => (await bearing(page))!.opacity).toBe(1);
+  const b = (await bearing(page))!;
+  const round = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+  // Beside your raider (on a ring, or lifted clear of your plate as the
+  // enemy arrow is: hud-layout.ts bearingSpot), pointing at the answer.
+  const off = Math.hypot(b.centre.x - b.raider.x, b.centre.y - b.raider.y);
+  expect(off).toBeGreaterThan(ANSWER_ORBIT - 8);
+  expect(off).toBeLessThan(ANSWER_ORBIT + ANSWER_ORBIT_CLEAR + 40);
+  const toAnswer = Math.atan2(b.target.y - b.raider.y, b.target.x - b.raider.x);
+  expect(Math.abs(round(b.turned - toAnswer))).toBeLessThan(0.05);
+  const at = Math.atan2(b.centre.y - b.raider.y, b.centre.x - b.raider.x);
+  if (b.enemy) {
+    // Both arrows round your raider: two marks well apart, never one
+    // double arrow (LEAD's review, 17 Dec 2026).
+    const enemyAt = Math.atan2(b.enemy.y - b.raider.y, b.enemy.x - b.raider.x);
+    expect(Math.abs(round(at - enemyAt))).toBeGreaterThan(0.75);
+    expect(
+      Math.hypot(b.centre.x - b.enemy.x, b.centre.y - b.enemy.y),
+    ).toBeGreaterThan(30);
+  } else expect(Math.abs(round(at - toAnswer))).toBeLessThan(0.3);
+  // Whole on the screen, clear of the controls, the enemy arrow and your
+  // name plate, in the "ok" green (--tx-ok).
+  expect(b.box.left).toBeGreaterThanOrEqual(b.game.left);
+  expect(b.box.right).toBeLessThanOrEqual(b.game.right);
+  expect(b.box.top).toBeGreaterThanOrEqual(b.game.top);
+  expect(b.box.bottom).toBeLessThanOrEqual(b.game.bottom);
+  expect(b.underControls).toBe(false);
+  expect(b.onEnemyArrow).toBe(false);
+  expect(b.onPlate).toBe(false);
+  expect(b.color).toBe("rgb(62, 224, 122)");
+  return b;
 }
 
 for (const court of COURTS)
@@ -139,42 +253,7 @@ for (const court of COURTS)
       });
       try {
         const page = await context.newPage();
-        await exposeBattleGame(page, "__answerGame");
-        const errors = await openHub(page);
-        await page.evaluate(
-          (boss) => (window as any).__room("raid", { boss }),
-          court.boss,
-        );
-        await openPlayPanel(page);
-        await createRoom(page);
-        await pushUntilBattle(page);
-        if (size.island) await setInsets(page, ISLAND);
-        // Your raider in the court's left half, the answer far to the
-        // right, and the attack on its way.
-        await page.evaluate((court) => {
-          const w = window as any,
-            s = w.__snap;
-          s.phase = "playing";
-          Object.assign(s.raid, court.raid);
-          const me = s.players.find((p: any) => p.id === "me");
-          Object.assign(me, { x: 420, y: 470, vx: 0, vy: 0 });
-          s.raid.warnings = [
-            {
-              id: 4242,
-              kind: court.attack,
-              x: 800,
-              y: 450,
-              tx: 800,
-              ty: 450,
-              radius: 950,
-              at: s.time + 60,
-              startedAt: s.time,
-              ...court.warning,
-            },
-          ];
-          w.__push();
-        }, court);
-        await beats(page, 6);
+        const errors = await openRaid(page, size, court);
         const name = `raid-answer-bearing-${court.boss}-${size.name}`;
         if (!size.phone) {
           // The whole court is on a computer's screen: nothing to point at.
@@ -183,50 +262,7 @@ for (const court of COURTS)
           expect(errors).toEqual([]);
           return;
         }
-        // It fades in (answer-bearing.ts ANSWER_FADE_MS): shown, then fully
-        // opaque.
-        await expect.poll(async () => (await bearing(page))?.shown).toBe(true);
-        await expect.poll(async () => (await bearing(page))!.opacity).toBe(1);
-        const b = (await bearing(page))!;
-        // Beside your raider (on its ring, or lifted clear of your name
-        // plate as the enemy arrow is: hud-layout.ts bearingSpot), pointing
-        // at the answer.
-        const off = Math.hypot(
-          b.centre.x - b.raider.x,
-          b.centre.y - b.raider.y,
-        );
-        expect(off).toBeGreaterThan(ANSWER_ORBIT - 8);
-        expect(off).toBeLessThan(ANSWER_ORBIT + ANSWER_ORBIT_CLEAR + 40);
-        const toAnswer = Math.atan2(
-          b.target.y - b.raider.y,
-          b.target.x - b.raider.x,
-        );
-        expect(
-          Math.abs(
-            Math.atan2(
-              Math.sin(b.turned - toAnswer),
-              Math.cos(b.turned - toAnswer),
-            ),
-          ),
-        ).toBeLessThan(0.05);
-        // And on the line toward it (the outer ring when the inner one
-        // touches your plate).
-        const onLine = Math.atan2(
-          b.centre.y - b.raider.y,
-          b.centre.x - b.raider.x,
-        );
-        expect(Math.abs(onLine - toAnswer)).toBeLessThan(0.3);
-        // Whole on the screen, clear of the controls, the enemy arrow and
-        // your name plate.
-        expect(b.box.left).toBeGreaterThanOrEqual(b.game.left);
-        expect(b.box.right).toBeLessThanOrEqual(b.game.right);
-        expect(b.box.top).toBeGreaterThanOrEqual(b.game.top);
-        expect(b.box.bottom).toBeLessThanOrEqual(b.game.bottom);
-        expect(b.underControls).toBe(false);
-        expect(b.onEnemyArrow).toBe(false);
-        expect(b.onPlate).toBe(false);
-        // The "ok" green (--tx-ok).
-        expect(b.color).toBe("rgb(62, 224, 122)");
+        await expectArrow(page);
         await snap(page, info, name);
         // Your raider walks onto the answer: it is in sight, the arrow fades.
         await page.evaluate((to) => {
@@ -242,3 +278,31 @@ for (const court of COURTS)
         await context.close();
       }
     });
+
+// The boss off the screen the same way as the answer: its arrow and the
+// answer's both circle your raider, as two marks well apart.
+for (const size of SIZES.filter((s) => s.phone))
+  test(`brazier terrace with the boss the same way: two arrows apart at ${size.name}`, async ({
+    browser,
+  }, info) => {
+    test.setTimeout(180_000);
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      const errors = await openRaid(page, size, COURTS[1], true);
+      const b = await expectArrow(page);
+      expect(b.enemy).not.toBeNull();
+      await snap(
+        page,
+        info,
+        `raid-answer-bearing-emberwing-boss-away-${size.name}`,
+      );
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });

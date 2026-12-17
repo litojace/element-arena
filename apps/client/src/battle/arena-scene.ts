@@ -48,7 +48,12 @@ import {
   WORLD_ART,
 } from "../../../../packages/shared/src/world-art";
 import { AllyBearings } from "../ally-bearings";
-import { AnswerBearing, answerOrbit, answerTarget } from "./answer-bearing";
+import {
+  ANSWER_REACH,
+  AnswerBearing,
+  answerOrbit,
+  answerTarget,
+} from "./answer-bearing";
 import { RIG_TIER } from "../animation/rig-depth";
 import { rigAssets, skinSuffix } from "../animation/assets";
 import {
@@ -2845,10 +2850,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       // On the inner ring; on the outer one (same line) if that touches your
       // name plate; lifted clear of it as the enemy arrow is, last.
       let at = answerOrbit(centre, target, enemyAngle);
-      let spot = bearingSpot(at.x, at.y, plate);
+      let spot = bearingSpot(at.x, at.y, plate, ANSWER_REACH);
       if (spot.x !== at.x || spot.y !== at.y) {
         at = answerOrbit(centre, target, enemyAngle, true);
-        spot = bearingSpot(at.x, at.y, plate);
+        spot = bearingSpot(at.x, at.y, plate, ANSWER_REACH);
       }
       this.answerBearing.update({ ...spot, angle: at.angle }, feelNow);
     } else this.answerBearing.update(undefined, feelNow);

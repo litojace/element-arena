@@ -43,19 +43,30 @@ export function answerTarget(
   return offScreenAnswer(raid, now, from, seen);
 }
 
+/**
+ * How far across the arrow reaches, turned any way (CSS px): its 16 px
+ * triangle at the pulse's 1.15 scale reaches 13.6 px from its middle
+ * (battle-frame.css .answer-bearing). The plate and badge keep clear of that.
+ */
+export const ANSWER_REACH = 28;
 /** The arrow circles your raider at the enemy arrow's distance (CSS px)… */
 export const ANSWER_ORBIT = 46;
-/** …and this much further out when the two would point the same way. */
+/** …and this much further out when the inner ring touches your name plate. */
 export const ANSWER_ORBIT_CLEAR = 30;
-/** Closer than this (radians, about 40°) to the enemy arrow's way, it moves out. */
+/** Closer than this (radians, about 40°) to the enemy arrow's way, it moves round. */
 const SAME_WAY = 0.7;
+/** How far round the ring from the enemy arrow it then sits (radians, 60°). */
+export const ANSWER_APART = Math.PI / 3;
 
 /**
  * Where the arrow sits on its orbit round `centre` (your raider's middle, CSS
- * px) and which way it points: toward `target`, both in CSS px. When the
- * enemy arrow (`enemyAngle`) points nearly the same way, or `outer` asks
- * (the inner ring touches your name plate), it takes the outer ring: still
- * on the line toward the answer, clear of the other.
+ * px) and which way it points: toward `target`, both in CSS px. It sits on
+ * the line toward the answer, unless the enemy arrow (`enemyAngle`) points
+ * nearly the same way: then it moves ANSWER_APART round the ring, on the
+ * answer's side of the enemy arrow, still pointing at the answer, so the two
+ * read as two marks rather than one double arrow (LEAD's review, 17 Dec
+ * 2026). `outer` (the inner ring touches your name plate) takes the outer
+ * ring.
  */
 export function answerOrbit(
   centre: { x: number; y: number },
@@ -64,22 +75,18 @@ export function answerOrbit(
   outer = false,
 ) {
   const angle = Math.atan2(target.y - centre.y, target.x - centre.x);
-  const apart =
+  const diff =
     enemyAngle === undefined
       ? Math.PI
-      : Math.abs(
-          Math.atan2(
-            Math.sin(angle - enemyAngle),
-            Math.cos(angle - enemyAngle),
-          ),
-        );
-  const radius =
-    outer || apart < SAME_WAY
-      ? ANSWER_ORBIT + ANSWER_ORBIT_CLEAR
-      : ANSWER_ORBIT;
+      : Math.atan2(Math.sin(angle - enemyAngle), Math.cos(angle - enemyAngle));
+  const at =
+    Math.abs(diff) < SAME_WAY
+      ? enemyAngle! + (diff < 0 ? -ANSWER_APART : ANSWER_APART)
+      : angle;
+  const radius = outer ? ANSWER_ORBIT + ANSWER_ORBIT_CLEAR : ANSWER_ORBIT;
   return {
-    x: centre.x + Math.cos(angle) * radius,
-    y: centre.y + Math.sin(angle) * radius,
+    x: centre.x + Math.cos(at) * radius,
+    y: centre.y + Math.sin(at) * radius,
     angle,
   };
 }
