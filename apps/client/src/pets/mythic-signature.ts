@@ -303,7 +303,8 @@ export function signatureSprites(
             py + 8 + (GROUND - 3 - py - 8) * u * u,
             2.8,
             0,
-            q > s ? 1 : 0,
+            // Each seed fades in as it drops from the canopy (never pops).
+            clamp((q - s) / 0.06, 0, 1),
             c.trim,
           );
         else {

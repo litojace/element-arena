@@ -218,12 +218,19 @@ test("back from a battle on a slow phone, your fighter fades in over several fra
   // blinked in (owner, 24 Nov 2026).
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  // What the player sees from the moment the fighter stops waiting hidden
+  // (is-arriving comes off): the live rig once ready, or the still artwork
+  // when the rig takes past ARRIVE_MS, as it does on a slow runner. Sampled
+  // only once the rig was ready, the fade had already run on the artwork
+  // there, and the test saw its last frames or none (#1383, 16 Dec).
   await page.evaluate(() => {
     const w = window as any;
     w.__fade = [];
+    let waited = false;
     const look = () => {
       const el = document.querySelector<HTMLElement>("#lobby-fighter-art");
-      if (el?.classList.contains("is-ready")) {
+      if (el?.classList.contains("is-arriving")) waited = true;
+      else if (el && waited) {
         const a = Number(getComputedStyle(el).opacity);
         w.__fade.push(a);
         if (a >= 1) return;

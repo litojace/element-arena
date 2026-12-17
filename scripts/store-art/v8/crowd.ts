@@ -10,7 +10,7 @@
 import type { CharacterId } from "../../../packages/shared/src/index";
 import { EL, GOLD, INK, fig, mix } from "../v7/kit";
 import type { Fig } from "../v7/kit";
-import { token } from "../../app-store/compose";
+import { token } from "../../app-store/tokens";
 import { at, type Frame } from "./kit";
 import { artPoint, noGroundShadow, reach } from "./perform";
 import { neonSticks, type Neon } from "./props";
