@@ -35,9 +35,14 @@ const championName = (id: string) =>
   (CHARACTERS as Record<string, { name: string } | undefined>)[id]?.name ?? id;
 
 /** The gift's parts as chips: coins and shards as prices, names as text. */
-export function giftChips(gift: MailGiftView): HTMLElement[] {
+export function giftChips(
+  gift: MailGiftView,
+  /** Mark what the player already has (before a claim; after it, what
+   *  they own includes the gift itself). */
+  marks = true,
+): HTMLElement[] {
   const chips: HTMLElement[] = [];
-  const chip = (kind: string, html: string, words?: string) => {
+  const chip = (kind: string, html: string, words?: string, owned = false) => {
     const el = document.createElement("span");
     el.className = `mail-gift-part is-${kind}`;
     el.innerHTML = html;
@@ -46,6 +51,14 @@ export function giftChips(gift: MailGiftView): HTMLElement[] {
       name.className = "mail-gift-name";
       name.textContent = words;
       el.append(name);
+    }
+    // Yours already: a claim leaves it as it is (nothing in its place).
+    if (owned) {
+      el.classList.add("is-owned");
+      const note = document.createElement("small");
+      note.className = "mail-gift-owned";
+      note.textContent = t("chat.mail.owned");
+      el.append(note);
     }
     chips.push(el);
   };
@@ -57,9 +70,9 @@ export function giftChips(gift: MailGiftView): HTMLElement[] {
       championName(gift.shards.champion),
     );
   for (const item of gift.items ?? [])
-    chip("item", menuIcon("wardrobe"), item.name);
+    chip("item", menuIcon("wardrobe"), item.name, !!item.owned && marks);
   for (const title of gift.titles ?? [])
-    chip("title", menuIcon("star"), title.name);
+    chip("title", menuIcon("star"), title.name, !!title.owned && marks);
   return chips;
 }
 
@@ -107,7 +120,7 @@ export function mailRow(mail: Mail, now: number, open: boolean): HTMLElement {
     const gift = document.createElement("div");
     gift.className = "mail-gift";
     gift.setAttribute("aria-label", t("chat.mail.gift"));
-    gift.append(...giftChips(mail.gift));
+    gift.append(...giftChips(mail.gift, state === "claimable"));
     foot.append(gift);
   }
   if (state === "claimable") {

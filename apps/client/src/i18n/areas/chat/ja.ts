@@ -119,14 +119,11 @@ const lines: Lines<typeof chat> = {
   "chat.mail.failed":
     "メールを読み込めなかったよ。少ししてからもう一度試してね。",
   "chat.mail.claimFailed": "受け取れなかったよ。もう一度試してね。",
-  "chat.mail.got": "受け取ったよ！{gift}",
   "chat.mail.got.coins": "+{n}コイン",
-  "chat.mail.got.shards": "+{n} 虚空のカケラ",
-  "chat.mail.got.item": "+1アイテム",
-  "chat.mail.got.items": "+{n}アイテム",
-  "chat.mail.got.title": "+1称号",
-  "chat.mail.got.titles": "+{n}称号",
   "chat.mail.got.nothing": "受け取ったよ！もう全部持ってたみたい。",
+  "chat.mail.got.shardsFor": "{name}の虚空のカケラ +{n}",
+  "chat.mail.got.alreadyYours": "もう持ってるから増えないよ：{names}",
+  "chat.mail.owned": "所持済み",
 };
 
 export default lines;

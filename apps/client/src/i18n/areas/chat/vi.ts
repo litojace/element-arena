@@ -116,14 +116,11 @@ const lines: Lines<typeof chat> = {
     "Chưa có thư nào. Thông báo và quà từ đội ngũ game sẽ về đây nha.",
   "chat.mail.failed": "Không tải được thư. Thử lại chút nữa nha.",
   "chat.mail.claimFailed": "Chưa nhận được quà này. Thử lại nha.",
-  "chat.mail.got": "Nhận rồi! {gift}",
   "chat.mail.got.coins": "+{n} xu",
-  "chat.mail.got.shards": "+{n} Mảnh Hư Không",
-  "chat.mail.got.item": "+1 vật phẩm",
-  "chat.mail.got.items": "+{n} vật phẩm",
-  "chat.mail.got.title": "+1 danh hiệu",
-  "chat.mail.got.titles": "+{n} danh hiệu",
   "chat.mail.got.nothing": "Nhận rồi! Bạn đã có đủ hết rồi nè.",
+  "chat.mail.got.shardsFor": "+{n} Mảnh Hư Không cho {name}",
+  "chat.mail.got.alreadyYours": "Bạn có sẵn rồi nên không nhận thêm: {names}",
+  "chat.mail.owned": "Đã có",
 };
 
 export default lines;

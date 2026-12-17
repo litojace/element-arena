@@ -10,9 +10,9 @@
 import {
   mailUnseen,
   mailboxSchema,
-  mailClaimResultSchema,
+  mailGivenSchema,
   type Mail,
-  type MailClaimResult,
+  type MailGiven,
 } from "../../../../packages/shared/src/mail";
 
 export interface MailApi {
@@ -36,7 +36,7 @@ export interface MailboxStore {
   /** These are on screen now: read on the server. */
   markRead(ids: number[]): void;
   /** Take one mail's gift; resolves with what it gave. */
-  claim(id: number): Promise<MailClaimResult>;
+  claim(id: number): Promise<MailGiven>;
   /** Forget everything (signed out). */
   clear(): void;
   /** Called after every change. */
@@ -91,8 +91,12 @@ export function createMailbox(api: MailApi): MailboxStore {
       void api.read(unread).catch(() => {});
     },
     async claim(id) {
-      const given = mailClaimResultSchema.parse(await api.claim(id));
-      replace(id, { read: true, claimedAt: new Date(now()).toISOString() });
+      const given = mailGivenSchema.parse(await api.claim(id));
+      replace(id, {
+        read: true,
+        claimedAt: new Date(now()).toISOString(),
+        given,
+      });
       changed();
       return given;
     },

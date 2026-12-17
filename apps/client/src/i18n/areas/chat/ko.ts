@@ -115,14 +115,11 @@ const lines: Lines<typeof chat> = {
   "chat.mail.empty": "아직 우편이 없어요. 운영팀의 공지와 선물이 여기로 와요.",
   "chat.mail.failed": "우편을 불러오지 못했어요. 잠시 후 다시 해 봐요.",
   "chat.mail.claimFailed": "받지 못했어요. 다시 해 봐요.",
-  "chat.mail.got": "받았어요! {gift}",
   "chat.mail.got.coins": "+{n} 코인",
-  "chat.mail.got.shards": "+{n} 공허의 조각",
-  "chat.mail.got.item": "+1 아이템",
-  "chat.mail.got.items": "+{n} 아이템",
-  "chat.mail.got.title": "+1 칭호",
-  "chat.mail.got.titles": "+{n} 칭호",
   "chat.mail.got.nothing": "받았어요! 이미 다 갖고 있었네요.",
+  "chat.mail.got.shardsFor": "{name} 공허의 조각 +{n}",
+  "chat.mail.got.alreadyYours": "이미 갖고 있어서 새로 받은 건 없어요: {names}",
+  "chat.mail.owned": "보유 중",
 };
 
 export default lines;

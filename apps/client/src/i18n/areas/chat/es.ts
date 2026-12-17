@@ -122,14 +122,11 @@ const lines: Lines<typeof chat> = {
     "Aún no hay correo. Aquí llegan los avisos y regalos del equipo.",
   "chat.mail.failed": "No se pudo cargar tu correo. Inténtalo en un rato.",
   "chat.mail.claimFailed": "No se pudo reclamar. Inténtalo otra vez.",
-  "chat.mail.got": "¡Reclamado! {gift}",
   "chat.mail.got.coins": "+{n} monedas",
-  "chat.mail.got.shards": "+{n} Fragmentos del Vacío",
-  "chat.mail.got.item": "+1 objeto",
-  "chat.mail.got.items": "+{n} objetos",
-  "chat.mail.got.title": "+1 título",
-  "chat.mail.got.titles": "+{n} títulos",
   "chat.mail.got.nothing": "¡Reclamado! Ya lo tenías todo.",
+  "chat.mail.got.shardsFor": "+{n} Fragmentos del Vacío para {name}",
+  "chat.mail.got.alreadyYours": "Ya era tuyo, así que nada nuevo: {names}",
+  "chat.mail.owned": "Ya es tuyo",
 };
 
 export default lines;

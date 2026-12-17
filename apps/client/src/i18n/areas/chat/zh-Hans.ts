@@ -110,14 +110,11 @@ const lines: Lines<typeof chat> = {
   "chat.mail.empty": "还没有邮件。官方的通知和礼物都会送到这里。",
   "chat.mail.failed": "邮件加载失败，稍后再试吧。",
   "chat.mail.claimFailed": "没领到，再试一次吧。",
-  "chat.mail.got": "领取成功！{gift}",
   "chat.mail.got.coins": "+{n} 金币",
-  "chat.mail.got.shards": "+{n} 虚空碎片",
-  "chat.mail.got.item": "+1 件物品",
-  "chat.mail.got.items": "+{n} 件物品",
-  "chat.mail.got.title": "+1 个称号",
-  "chat.mail.got.titles": "+{n} 个称号",
   "chat.mail.got.nothing": "领取成功！这些你都已经有啦。",
+  "chat.mail.got.shardsFor": "{name} +{n} 虚空碎片",
+  "chat.mail.got.alreadyYours": "这些你已经有了，不会重复发放：{names}",
+  "chat.mail.owned": "已拥有",
 };
 
 export default lines;

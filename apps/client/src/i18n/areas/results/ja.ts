@@ -73,6 +73,7 @@ const lines: Lines<typeof results> = {
   "results.slot.entrance": "登場演出",
   "results.slot.victory": "勝利ポーズ",
   "results.slot.coins": "コイン",
+  "results.slot.shards": "虚空のカケラ",
   "results.reveal.bossRaids": "ボスレイド",
   "results.reveal.aria": "新しい報酬をゲット",
   "results.reveal.count": "新しい報酬をゲット · {i} / {n}",

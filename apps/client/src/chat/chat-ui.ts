@@ -36,6 +36,7 @@ import { setHudAttribute, setHudHidden, setHudText } from "../hud-dom";
 import { needsStamp, stampLong, stampText } from "./chat-time";
 import type { PushState } from "./push-setup";
 import type { MailboxStore } from "./mailbox";
+import type { Mail, MailGiven } from "../../../../packages/shared/src/mail";
 import { mailRows } from "./mailbox-view";
 import { quickLine, refusalLine } from "./quick-line";
 import { locale, t } from "../i18n";
@@ -73,10 +74,8 @@ export interface ChatHooks {
   setMode(mode: ChatMode): void;
   /** System mail (signed-in players): the System tab shows it. */
   mailbox?: MailboxStore;
-  /** A claim gave this: say so (the game's toast). */
-  claimed?(
-    given: import("../../../../packages/shared/src/mail").MailClaimResult,
-  ): void;
+  /** A claim gave this: show it (the reward reveal). */
+  claimed?(given: MailGiven, mail: Mail): void;
   /**
    * Notifications of friends' messages on this device (push-setup.ts):
    * what it can do, and turning them on or off (from the tap itself).
@@ -744,10 +743,11 @@ export function mountChat(hooks: ChatHooks): ChatView {
     const claim = target.closest<HTMLButtonElement>("[data-mail-claim]");
     if (!claim || claim.disabled || !hooks.mailbox) return;
     claim.disabled = true;
+    const id = Number(claim.dataset.mailClaim);
+    const mail = hooks.mailbox.mail()?.find((m) => m.id === id);
     try {
-      hooks.claimed?.(
-        await hooks.mailbox.claim(Number(claim.dataset.mailClaim)),
-      );
+      const given = await hooks.mailbox.claim(id);
+      if (mail) hooks.claimed?.(given, mail);
     } catch (error) {
       claim.disabled = false;
       say(error instanceof Error ? error.message : t("chat.mail.claimFailed"));

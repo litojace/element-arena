@@ -19,9 +19,10 @@ export const MAIL_LIMITS = {
   /** Expiry: 1 hour to 60 days. */
   hoursMin: 1,
   hoursMax: 24 * 60,
-  /** One gift's ceilings, a guard against a typo (an extra zero or three). */
-  coinsMax: 100_000,
-  shardsMax: 750,
+  /** One mail's ceilings, a guard against a typo (an extra zero); send
+   *  two mails to give more (LEAD, 16 Dec). */
+  coinsMax: 50_000,
+  shardsMax: 500,
   itemsMax: 10,
   titlesMax: 3,
   /** Claimed or expired mail stays listed this long. */
@@ -80,41 +81,66 @@ export const sendMailSchema = z
     audience: z.enum(MAIL_AUDIENCES),
     /** The one account, for audience "player". */
     playerId: z.string().uuid().nullable(),
+    /**
+     * Everyone: also accounts made after it is sent, until it expires.
+     * Off by default: a maintenance gift is for the players who were here.
+     */
+    includeNew: z.boolean().default(false),
     hours: z.number().int().min(MAIL_LIMITS.hoursMin).max(MAIL_LIMITS.hoursMax),
   })
   .strict()
   .refine((m) => (m.audience === "player") === (m.playerId !== null), {
     message: "Choose one player for a personal mail, none for everyone",
     path: ["playerId"],
+  })
+  .refine((m) => m.audience === "all" || !m.includeNew, {
+    message: "Only mail to everyone can include new accounts",
+    path: ["includeNew"],
   });
 export type SendMail = z.infer<typeof sendMailSchema>;
 
-/** A gift's parts with their names, as the database returns them. */
+const namedItem = z.object({
+  id: z.string(),
+  name: z.string(),
+  slot: z.string().nullable().optional(),
+});
+const namedTitle = z.object({
+  id: z.string(),
+  name: z.string(),
+  color: z.string().nullable().optional(),
+});
+const shardGift = z.object({ champion: z.string(), amount: z.number().int() });
+
+/**
+ * A gift's parts with their names, as the database returns them. `owned`:
+ * this account already has that item or title (claiming leaves it as it
+ * is, nothing in its place: the row says "already yours").
+ */
 export const mailGiftViewSchema = z.object({
   coins: z.number().int().optional(),
-  shards: z
-    .object({ champion: z.string(), amount: z.number().int() })
-    .optional(),
+  shards: shardGift.optional(),
   items: z
-    .array(
-      z.object({
-        id: z.string(),
-        name: z.string(),
-        slot: z.string().nullable().optional(),
-      }),
-    )
+    .array(namedItem.extend({ owned: z.boolean().optional() }))
     .optional(),
   titles: z
-    .array(
-      z.object({
-        id: z.string(),
-        name: z.string(),
-        color: z.string().nullable().optional(),
-      }),
-    )
+    .array(namedTitle.extend({ owned: z.boolean().optional() }))
     .optional(),
 });
 export type MailGiftView = z.infer<typeof mailGiftViewSchema>;
+
+/**
+ * Exactly what a claim gave (arena_mail_claim): shards stop at what the
+ * champion's Mythical still needs, and an item or title the player already
+ * had is listed by name in `alreadyOwned`, not given again.
+ */
+export const mailGivenSchema = z.object({
+  coins: z.number().int(),
+  shards: shardGift.nullable(),
+  items: z.array(namedItem),
+  titles: z.array(namedTitle),
+  alreadyOwned: z.array(z.string()),
+});
+export type MailGiven = z.infer<typeof mailGivenSchema>;
 
 /** One mail in a player's System tab. */
 export const mailSchema = z.object({
@@ -128,6 +154,8 @@ export const mailSchema = z.object({
   ended: z.boolean(),
   read: z.boolean(),
   claimedAt: z.string().nullable(),
+  /** What the claim gave (null before it). */
+  given: mailGivenSchema.nullable(),
 });
 export type Mail = z.infer<typeof mailSchema>;
 
@@ -146,15 +174,6 @@ export const mailReadSchema = z
 export const mailClaimSchema = z
   .object({ id: z.number().int().positive() })
   .strict();
-
-/** What a claim actually gave (shards stop at the Mythical's need). */
-export const mailClaimResultSchema = z.object({
-  coins: z.number().int(),
-  shards: z.number().int(),
-  items: z.number().int(),
-  titles: z.number().int(),
-});
-export type MailClaimResult = z.infer<typeof mailClaimResultSchema>;
 
 /** A mail's state as the player sees it. */
 export type MailState = "claimable" | "claimed" | "expired" | "notice";

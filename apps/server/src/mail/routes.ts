@@ -2,7 +2,7 @@ import type { Express, NextFunction, Request, Response } from "express";
 import type { Account } from "../../../../packages/shared/src/accounts.js";
 import {
   giftIsEmpty,
-  mailClaimResultSchema,
+  mailGivenSchema,
   mailClaimSchema,
   mailReadSchema,
   mailboxSchema,
@@ -82,12 +82,19 @@ export function installMailRoutes(
     "/api/mail/claim",
     route(false, async (req, res, token, account) => {
       const { id } = mailClaimSchema.parse(req.body);
-      const given = mailClaimResultSchema.parse(
+      const given = mailGivenSchema.parse(
         await provider.rpc(token, "arena_mail_claim", { p_id: id }),
       );
       // Which mail paid how much (no account: the database row is the
       // per-account record).
-      hooks.log("arena-mail-claim", { mail: id, ...given });
+      hooks.log("arena-mail-claim", {
+        mail: id,
+        coins: given.coins,
+        shards: given.shards?.amount ?? 0,
+        items: given.items.length,
+        titles: given.titles.length,
+        alreadyOwned: given.alreadyOwned.length,
+      });
       hooks.onPlayerChanged(account.id);
       res.json(given);
     }),
@@ -105,7 +112,7 @@ export function installMailRoutes(
       const data = sendMailSchema.parse(req.body);
       const gift = giftIsEmpty(data.gift) ? null : data.gift;
       const sent = z
-        .object({ id: z.number().int().positive() })
+        .object({ id: z.number().int().positive(), reach: z.number().int() })
         .passthrough()
         .parse(
           await provider.rpc(token, "arena_admin_send_mail", {
@@ -114,11 +121,14 @@ export function installMailRoutes(
             p_gift: gift,
             p_player: data.playerId,
             p_hours: data.hours,
+            p_include_new: data.includeNew,
           }),
         );
       hooks.log("arena-mail-send", {
         mail: sent.id,
         audience: data.audience,
+        includeNew: data.includeNew,
+        reach: sent.reach,
         hours: data.hours,
         gift: gift ? Object.keys(gift) : [],
       });

@@ -1,7 +1,9 @@
-import type { MailClaimResult } from "../../../../packages/shared/src/mail";
+import type { Mail, MailGiven } from "../../../../packages/shared/src/mail";
+import { CHARACTERS } from "../../../../packages/shared/src/characters";
+import { showRewardReveal, type RevealItem } from "../reward-reveal";
 import { createMailbox, type MailboxStore } from "../chat/mailbox";
 import { t } from "../i18n";
-import { accountsUI } from "./app-state";
+import { accountsUI, selected } from "./app-state";
 import { toast } from "./toast";
 
 /*
@@ -10,6 +12,9 @@ import { toast } from "./toast";
  * says. The chat's System tab draws it (chat-ui.ts); net/session-events.ts
  * reloads it when the server says mail came, and on sign-in.
  */
+
+const championName = (id: string) =>
+  (CHARACTERS as Record<string, { name: string } | undefined>)[id]?.name ?? id;
 
 let store: MailboxStore | undefined;
 /** The account whose mail the store holds. */
@@ -43,28 +48,58 @@ export function refreshMail(force = false) {
   void box.load().catch(() => {});
 }
 
-/** "Claimed! +500 coins · +1 title", from what the server gave. */
-export function claimWords(given: MailClaimResult): string {
-  const parts: string[] = [];
-  if (given.coins) parts.push(t("chat.mail.got.coins", { n: given.coins }));
-  if (given.shards) parts.push(t("chat.mail.got.shards", { n: given.shards }));
-  if (given.items)
-    parts.push(
-      given.items === 1
-        ? t("chat.mail.got.item")
-        : t("chat.mail.got.items", { n: given.items }),
-    );
-  if (given.titles)
-    parts.push(
-      given.titles === 1
-        ? t("chat.mail.got.title")
-        : t("chat.mail.got.titles", { n: given.titles }),
-    );
-  return parts.length
-    ? t("chat.mail.got", { gift: parts.join(" · ") })
-    : t("chat.mail.got.nothing");
+/** A claim's coins, shards, items and titles as reward cards (the reward
+ *  reveal every other reward uses), each with the mail it came from. */
+export function claimCards(given: MailGiven, from: string): RevealItem[] {
+  const cards: RevealItem[] = [];
+  if (given.coins)
+    cards.push({
+      id: "mail-coins",
+      slot: "coins",
+      name: t("chat.mail.got.coins", { n: given.coins.toLocaleString() }),
+      source: from,
+      color: "var(--gold)",
+    });
+  if (given.shards)
+    cards.push({
+      id: "mail-shards",
+      slot: "shards",
+      name: t("chat.mail.got.shardsFor", {
+        n: given.shards.amount.toLocaleString(),
+        name: championName(given.shards.champion),
+      }),
+      source: from,
+      color: "var(--tx-new)",
+    });
+  for (const item of given.items)
+    cards.push({
+      id: item.id,
+      slot: (item.slot ?? "skin") as RevealItem["slot"],
+      name: item.name,
+      source: from,
+    });
+  for (const title of given.titles)
+    cards.push({
+      id: title.id,
+      slot: "title",
+      name: title.name,
+      title: title.name,
+      source: from,
+    });
+  return cards;
 }
 
-export function sayClaimed(given: MailClaimResult) {
-  toast(claimWords(given), "ok");
+/** Show what a claim gave; say what was already yours. */
+export function sayClaimed(given: MailGiven, mail: Mail) {
+  const cards = claimCards(given, mail.title);
+  const owned = given.alreadyOwned.length
+    ? t("chat.mail.got.alreadyYours", { names: given.alreadyOwned.join(", ") })
+    : "";
+  if (!cards.length) {
+    toast(owned || t("chat.mail.got.nothing"), "ok");
+    return;
+  }
+  void showRewardReveal(cards, selected).then(() => {
+    if (owned) toast(owned);
+  });
 }
