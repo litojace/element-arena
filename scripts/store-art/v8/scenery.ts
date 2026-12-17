@@ -5,7 +5,7 @@
  * and tokens; positions and sizes in px.
  */
 import { GOLD, INK, mix } from "../v7/kit";
-import { token } from "../../app-store/compose";
+import { token } from "../../app-store/tokens";
 
 const n = (v: number) => v.toFixed(0);
 

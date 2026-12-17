@@ -17,6 +17,7 @@ import {
   openHub,
   openLobby,
   openPlaza,
+  openPlayModes,
   openPlayPanel,
   pushUntilBattle,
   settle,
@@ -459,7 +460,126 @@ export const SCENES: Scene[] = [
     async capture(page) {
       await openPlaza(page);
       await phone(page);
-      await page.waitForTimeout(2500);
+      // The App Store set places townsfolk by name, at [dx, dy] world units
+      // from the player, so every run frames the same Plaza and nobody
+      // stands under the game's own banner or a sticker
+      // (screenshots.spec.ts MOMENTS); everyone else stands still where
+      // they are.
+      // The player moved [dx, dy] world units from where it arrived, on
+      // the devices the shot names (MOMENTS.plaza.__standAt), so the
+      // camera frames the Plaza round the shot's words.
+      const moved = await page.evaluate(() => {
+        const w = window as any;
+        const by: [number, number] | undefined = w.__standAt?.[w.__device];
+        if (!by) return false;
+        const me = w.__plazaWorld.bodyOf("local");
+        me.x += by[0];
+        me.y += by[1];
+        w.__plaza.place({ x: me.x, y: me.y });
+        return true;
+      });
+      if (moved) await page.waitForTimeout(1500);
+      await page.evaluate(() => {
+        const w = window as any;
+        if (!w.__folkSpots) return;
+        // This device's own spots over the shared ones (its camera frames a
+        // different patch of the Plaza: __standAt).
+        const spots: Record<string, [number, number]> = (w.__folkSpots = {
+          ...w.__folkSpots,
+          ...w.__folkSpotsOn?.[w.__device],
+        });
+        const me = w.__plazaWorld.bodyOf("local");
+        for (const o of w.__plazaWorld.copies.get(1)?.folk ?? []) {
+          const at = spots[o.profile?.name];
+          if (at) {
+            o.body.x = me.x + at[0];
+            o.body.y = me.y + at[1];
+          }
+          o.tx = null;
+          o.wait = 600;
+        }
+        // The corgi goes to its spot on the devices that give one
+        // (MOMENTS.plaza.__petSpot) and stays there: it can wedge itself
+        // against a townsperson, or sit under a HUD button.
+        const pet: [number, number] | undefined = w.__petSpot?.[w.__device];
+        if (pet) {
+          w.__petAt = [me.x + pet[0], me.y + pet[1]];
+          w.__plaza.sendPet(...w.__petAt, ...w.__petAt);
+        }
+        // The pitch bots stand still too: their goals flash on the pitch
+        // and post to the feed.
+        w.__plazaWorld.botStick = () => ({ x: 0, y: 0 });
+      });
+      // The browser walks a townsperson over to a new spot it hears of,
+      // rather than jumping: wait until it draws each one where it stands.
+      await page.waitForFunction(
+        () => {
+          const w = window as any;
+          const spots = w.__folkSpots;
+          if (!spots) return true;
+          const drawn = [...(w.__plaza?.others?.values() ?? [])];
+          return (
+            (w.__plazaWorld.copies.get(1)?.folk ?? [])
+              // (A spot past the server's view, PLAZA.view, is never drawn.)
+              .filter((o: any) => spots[o.profile?.name]?.[1] > -580)
+              .every((o: any) =>
+                drawn.some(
+                  (b: any) =>
+                    b.name === o.profile.name &&
+                    Math.hypot(b.x - o.body.x, b.y - o.body.y) < 3,
+                ),
+              )
+          );
+        },
+        undefined,
+        { timeout: 20_000, polling: 250 },
+      );
+      // Then a calm moment: every pigeon on the ground and clear of the
+      // people (one walks or flutters over a head otherwise), the corgi
+      // clear of them too, and no
+      // emote bubble halfway in or out (plaza-scene.ts, the bubble's fade).
+      let blockers: string[] = [];
+      for (let t = 0; t < 300; t++) {
+        blockers = await page.evaluate(() => {
+          const w = window as any;
+          const d = w.__plaza;
+          // The corgi kept on its spot (it trots off again otherwise).
+          if (w.__petAt) d.sendPet(...w.__petAt, ...w.__petAt);
+          const people = [d.P, ...d.others.values()];
+          const out: string[] = [];
+          const animals = d.animals();
+          animals.pigeons.forEach((b: any, i: number) => {
+            if (b.fly) out.push(`pigeon ${i} flying`);
+            // Clear of each person, from the feet up past the name tag.
+            for (const o of people)
+              if (
+                Math.abs(b.x - o.x) <= 70 &&
+                b.y > o.y - 130 &&
+                b.y < o.y + 50
+              )
+                out.push(`pigeon ${i} by ${o.name}`);
+          });
+          // The corgi too: it trots round the square on its own.
+          for (const o of people)
+            if (Math.hypot(animals.pet.x - o.x, animals.pet.y - o.y) <= 70)
+              out.push(`the corgi by ${o.name}`);
+          for (const o of people)
+            // (The bubble fades in over its first 0.15 s and out over its
+            // last 0.3 s; at or under 0 it is gone.)
+            if (o.emoteT > 0 && (o.emoteT < 0.35 || o.emoteT > 2.4))
+              out.push(`${o.name}'s emote fading`);
+          // The feed (a goal, a lap) and the event banner come and go.
+          if (document.querySelector("#pz-feed > *")) out.push("a feed line");
+          if (document.querySelector("#pz-banner.on")) out.push("the banner");
+          return out;
+        });
+        if (!blockers.length) break;
+        await page.waitForTimeout(100);
+      }
+      if (blockers.length)
+        throw new Error(
+          `plaza: no calm moment in 30 s (${blockers.join(", ")})`,
+        );
     },
   },
 ];
@@ -569,6 +689,21 @@ export const pets: Scene = {
     await page.click('[data-ui-section="pets"]');
     await page.click('[data-pet-species="quillpup"]');
     await page.click('.pet-grid [data-pet-skin="pet-quillpup-cometking"]');
+    await settle(page);
+    await page.waitForTimeout(1500);
+  },
+};
+/**
+ * PLAY's mode screen, Solo: every way to play, with Roulette (NEW) among
+ * the big cards and its reel of fighters spinning behind the "?".
+ */
+export const roulette: Scene = {
+  name: "roulette",
+  caption: "",
+  async capture(page) {
+    await openLobby(page);
+    await phone(page);
+    await openPlayModes(page);
     await settle(page);
     await page.waitForTimeout(1500);
   },
