@@ -2,7 +2,14 @@ import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { MOODS, creatureSvgRenderer, type SkinLook } from "../creature-design";
 import { SKIN_ART } from "../skins/skin-art";
 import type { Facing } from "./controller";
-import { lumeDrawings, partsFor, skinSuffix, type Part } from "./assets";
+import {
+  LUME_CUT_CLOSE,
+  LUME_CUT_OPEN,
+  lumeDrawings,
+  partsFor,
+  skinSuffix,
+  type Part,
+} from "./assets";
 
 /**
  * Everything a rig texture is made from, drawn: the input to the measured
@@ -110,16 +117,15 @@ export function roundedNumbers(svg: string) {
   );
 }
 /**
- * The drawing without a light layer's embedded cut (assets.ts `lumeCut`):
- * the cut is the part's own drawing as base64, which the fingerprint
- * already reads in plain text, and base64 hides its numbers from
- * `roundedNumbers`, so Node's and the browser's last digits differed.
+ * The drawing without a light layer's cut (assets.ts `lumeCut`): a copy of
+ * the part's own drawing, which the fingerprint already reads, so it adds
+ * nothing to it.
  */
 export function withoutLumeCut(svg: string) {
-  return svg.replace(
-    /(<mask id="lume-cut"[^>]*><image [^>]*href=")[^"]*"/g,
-    '$1(cut)"',
-  );
+  const open = svg.indexOf(LUME_CUT_OPEN);
+  if (open < 0) return svg;
+  const close = svg.indexOf(LUME_CUT_CLOSE, open) + LUME_CUT_CLOSE.length;
+  return svg.slice(0, open) + svg.slice(close);
 }
 /** The viewBox drawings are fingerprinted at (any fixed one would do). */
 const PRINT_BOX = "-200 -200 600 600";

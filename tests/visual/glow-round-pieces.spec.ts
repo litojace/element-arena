@@ -56,35 +56,51 @@ for (const id of Object.keys(CHARACTERS).sort())
             const W = Math.ceil(a.width * S),
               H = Math.ceil(a.height * S);
             const layer = svgOf(a.url);
-            // The part's glowing pieces of every layer, solid, without glow or cut.
-            const pieces = layer
+            // This layer's pieces, then the part's of every layer, solid,
+            // without glow or cut.
+            const own = layer
               .replace(/<g mask="url\(#lume-cut\)">/, "<g>")
-              .replace(/<g filter="url\(#lume-glow\)">/, "<g>")
-              .replaceAll('class="lume"', 'class="lume lume-on"');
-            const [glow, solid] = await Promise.all([
+              .replace(/<g filter="url\(#lume-glow\)">/, "<g>");
+            const pieces = own.replaceAll(
+              'class="lume"',
+              'class="lume lume-on"',
+            );
+            const [glow, solid, mine] = await Promise.all([
               draw(layer, W, H),
               draw(pieces, W, H),
+              draw(own, W, H),
             ]);
             let inside = 0,
-              washed = 0;
-            // A piece's body: a pixel inside it whose four neighbours are
-            // too. Its anti-aliased edge may keep a sliver of light.
+              washed = 0,
+              light = 0;
+            let shown = 0;
+            for (let i = 3; i < glow.length; i += 4) {
+              light += glow[i];
+              if (mine[i] >= 128) shown++;
+            }
+            // A piece's body: a pixel at least `EDGE` pixels inside it, in
+            // every direction. The light may reach a piece's edge (the cut
+            // is pulled in and softened there, assets.ts `CUT_SOFTEN`), not
+            // its body.
+            const EDGE = 3;
             const at = (x: number, y: number) => solid[(y * W + x) * 4 + 3];
-            for (let y = 1; y < H - 1; y++)
-              for (let x = 1; x < W - 1; x++) {
-                if (
-                  at(x, y) < 128 ||
-                  at(x - 1, y) < 128 ||
-                  at(x + 1, y) < 128 ||
-                  at(x, y - 1) < 128 ||
-                  at(x, y + 1) < 128
-                )
-                  continue;
+            const body = (x: number, y: number) => {
+              for (let d = -EDGE; d <= EDGE; d++)
+                if (at(x + d, y) < 128 || at(x, y + d) < 128) return false;
+              return true;
+            };
+            for (let y = EDGE; y < H - EDGE; y++)
+              for (let x = EDGE; x < W - EDGE; x++) {
+                if (!body(x, y)) continue;
                 inside++;
                 if (glow[(y * W + x) * 4 + 3] > 24) washed++;
               }
             // A few pixels where the cut and a tiny piece rasterize apart
             // are no wash: a washed piece lights hundreds.
+            // A layer whose pieces show must still glow round them: a cut
+            // that failed to draw would hide the light and pass the rest.
+            if (shown > 50 && light === 0)
+              out.push(`${a.key}: draws no light round ${shown} piece pixels`);
             if (washed > 8 && washed / inside > 0.02)
               out.push(`${a.key}: ${washed} of ${inside} piece pixels lit`);
           }
