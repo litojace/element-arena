@@ -259,7 +259,20 @@ for (const size of SIZES)
           ),
         )
         .toEqual(["quillpup"]);
+      // Its toast: in its own Classic look, no "in Quillpup"; and up on the
+      // header row, clear of the panel's words.
+      const toast = page.locator("#toast.show");
+      await expect(toast).toHaveText(
+        MESSAGES.en["fighters.pet.followsClassic"].replace("{pet}", "Quillpup"),
+      );
       await settle(page);
+      const said = (await toast.boundingBox())!;
+      const panel = (await room.boundingBox())!;
+      expect(
+        said.y + said.height,
+        "the toast above the panel",
+      ).toBeLessThanOrEqual(panel.y + 0.5);
+      expect(said.y).toBeGreaterThanOrEqual(0);
       expect(await layoutProblems(page, { inset, phone: size.phone })).toEqual(
         [],
       );

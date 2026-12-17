@@ -855,6 +855,20 @@
     bottom: calc(max(14px, var(--safe-bottom, 0px)) + 88px + 10px);
   }
 }
+/* The Shop open over the Plaza (screens/fitting-room.ts sets the class):
+   the toast sits on the header row above it, over the Lobby / Plaza
+   switch for a moment, as over a Lobby screen (ui/components.css). Low, it
+   covered the panel's words ("Quillpup tags along" over a pet's power,
+   17 Dec). It never takes taps, so the switch still works. */
+body.hub-plaza.plaza-shop-open #toast {
+  top: calc(var(--safe-top) + 18px);
+  bottom: auto;
+}
+@media (max-height: 500px) {
+  body.hub-plaza.plaza-shop-open #toast {
+    top: calc(var(--safe-top) + 10px);
+  }
+}
 /* The update ask (pwa.ts: Update now, Later) heads the row under the
    header, over the event pill. At the bottom, placed beside the Lobby's
    PLAY, it covered the action button left of Dash and Jump (Fish, Take

@@ -64,6 +64,7 @@ import {
 import {
   petPicture,
   petPlanCheck,
+  petFollowsLine,
   petSkinCheck,
   petSkinOf,
   petSpeciesOf,
@@ -116,6 +117,15 @@ export const PARKED_MS = 60_000;
  * (two Shops in the page, one hidden, until the next close).
  */
 let openShops = 0;
+/**
+ * Fitting rooms open over the Plaza: while any is, body has
+ * `plaza-shop-open`, and the toast moves up onto the header row, off the
+ * panel's words, as it does over a Lobby screen (plaza.css). Counted, so a
+ * Shop still leaving doesn't take the class from the one that replaced it.
+ */
+let plazaShops = 0;
+const syncPlazaShop = () =>
+  document.body.classList.toggle("plaza-shop-open", plazaShops > 0);
 /** Drop what a parked Shop holds (its renderer, its screen). */
 const drop = (p: Omit<Parked, "timer" | "watch"> | undefined) => {
   p?.preview?.();
@@ -936,10 +946,7 @@ export function openFittingRoom(
       const skin = PET_SKIN_BY_ID[d.petWear];
       void work(t, async () => {
         await hooks.pets("choose", { species: skin.species, skin: skin.id });
-        return tr("fighters.pet.follows", {
-          pet: PETS[skin.species].name,
-          skin: petSkinName(skin),
-        });
+        return petFollowsLine(skin);
       });
       return true;
     } else if (d.petHide !== undefined) {
@@ -1366,12 +1373,16 @@ export function openFittingRoom(
     ["keyup", onKeyUp],
   ] as const;
   openShops++;
+  if (options.host) plazaShops++;
+  syncPlazaShop();
   panel = openHubPanel(html, {
     host: options.host,
     reuse: keptRoot ? kept?.wrap : undefined,
     onClose: () => {
       closed = true;
       openShops--;
+      if (options.host) plazaShops--;
+      syncPlazaShop();
       stopFounder();
       compactQuery.removeEventListener("change", onCompact);
       stageSize.disconnect();

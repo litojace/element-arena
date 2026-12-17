@@ -418,6 +418,7 @@ const lines: Lines<typeof fighters> = {
 
   "fighters.pet.trial": "{pet}免费醒来一天，陪你一起上战场。",
   "fighters.pet.follows": "{pet}穿着{skin}跟着你啦。",
+  "fighters.pet.followsClassic": "{pet}跟着你啦。",
   "fighters.pet.home": "宠物在家休息。选择带上就能再带它出门。",
   "fighters.pet.needCoins": "还差 {n} 金币。",
   "fighters.pet.wake": "唤醒能力",

@@ -435,6 +435,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.pet.trial":
     "{pet} thức dậy một ngày, miễn phí. Bé theo bạn vô trận luôn.",
   "fighters.pet.follows": "{pet} đi theo bạn, diện {skin}.",
+  "fighters.pet.followsClassic": "{pet} đi theo bạn.",
   "fighters.pet.home": "Bé ở nhà nha. Chọn Dẫn theo để rủ bé đi tiếp.",
   "fighters.pet.needCoins": "Bạn cần thêm {n} xu.",
   "fighters.pet.wake": "Đánh thức sức mạnh",

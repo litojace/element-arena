@@ -429,6 +429,7 @@ const lines: Lines<typeof fighters> = {
 
   "fighters.pet.trial": "{pet}が1日無料で起きたよ。バトルについてくるよ。",
   "fighters.pet.follows": "{pet}が{skin}でついてくるよ。",
+  "fighters.pet.followsClassic": "{pet}がついてくるよ。",
   "fighters.pet.home":
     "ペットはおうちでお留守番。連れていくを選ぶとまた一緒だよ。",
   "fighters.pet.needCoins": "あと{n}コイン必要だよ。",

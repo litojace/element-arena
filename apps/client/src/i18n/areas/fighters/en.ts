@@ -442,6 +442,7 @@ export const fighters = {
   "fighters.pet.trial":
     "{pet} is awake for a free day and tags along into battle.",
   "fighters.pet.follows": "{pet} tags along, in {skin}.",
+  "fighters.pet.followsClassic": "{pet} tags along.",
   "fighters.pet.home":
     "Your pet's chilling at home. Choose Take along to bring it back.",
   "fighters.pet.needCoins": "You need {n} more coins.",
