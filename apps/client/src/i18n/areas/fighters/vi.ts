@@ -152,7 +152,8 @@ const lines: Lines<typeof fighters> = {
 
   "fighters.shop": "Shop",
   "fighters.wardrobe": "Tủ đồ",
-  "fighters.mode.label": "Shop, Tủ đồ hay Pet của bạn",
+  "fighters.mode.label": "Trang phục hay Pet của bạn",
+  "fighters.outfit": "Trang phục",
   "fighters.sections": "Mục Shop",
   "fighters.section.today": "Hôm nay",
   "fighters.section.mythic": "Điện Thần thoại",
@@ -376,7 +377,6 @@ const lines: Lines<typeof fighters> = {
   "fighters.needCoins": "Bạn cần thêm {n} xu",
   "fighters.haveAfter": "Bạn có {balance} · còn {after}",
   "fighters.playAs": "Chơi {name}",
-  "fighters.takeOff": "Cởi ra",
   "fighters.equip": "Trang bị",
   "fighters.revert": "Hoàn tác",
   "fighters.unlock": "Mở khóa",
@@ -431,7 +431,6 @@ const lines: Lines<typeof fighters> = {
   "fighters.toast.saved.other": "{fighter}: đã lưu {n} thay đổi.",
   "fighters.toast.equippedOn": "Đã mặc {name} cho {fighter}.",
   "fighters.toast.equippedAll": "Đã trang bị {name} cho mọi tướng.",
-  "fighters.toast.takenOff": "Đã cởi {name}.",
   "fighters.toast.playing":
     "Bạn chơi {name} nha. Raid, Tháp và trận đấu với tướng này sẽ gom Mảnh Hư Không cho nó.",
 

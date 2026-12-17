@@ -127,8 +127,9 @@ for (const size of SIZES) {
           return { w: r.width, h: r.height };
         }),
       );
-      // Five: Raids opens from PLAY since 6 Dec 2026.
-      expect(rail).toHaveLength(5);
+      // Six: Raids opens from PLAY since 6 Dec 2026; the Wardrobe came
+      // under the Shop on 16 Dec.
+      expect(rail).toHaveLength(6);
       for (const r of rail)
         expect(Math.min(r.w, r.h)).toBeGreaterThanOrEqual(44);
       // The Journey's star is a finger tall, above PLAY.
@@ -186,6 +187,7 @@ for (const size of SIZES) {
       for (const action of [
         "fighters",
         "shop",
+        "wardrobe",
         "missions",
         "ranks",
         "friends",
@@ -412,9 +414,9 @@ for (const size of [
             };
           }),
         );
-      expect(rail).toHaveLength(5);
-      // Shop, Missions and Ranks open by level; Fighters and Friends never
-      // lock. (Raids open from PLAY since 6 Dec 2026.)
+      expect(rail).toHaveLength(6);
+      // Shop, Missions and Ranks open by level; Fighters, the Wardrobe and
+      // Friends never lock. (Raids open from PLAY since 6 Dec 2026.)
       expect(rail.filter((b) => b.pill).map((b) => b.action)).toEqual([
         "shop",
         "missions",

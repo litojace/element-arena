@@ -152,7 +152,8 @@ const lines: Lines<typeof fighters> = {
 
   "fighters.shop": "Tienda",
   "fighters.wardrobe": "Vestidor",
-  "fighters.mode.label": "Tienda, Vestidor o Mis mascotas",
+  "fighters.mode.label": "Atuendo o Mis mascotas",
+  "fighters.outfit": "Atuendo",
   "fighters.sections": "Secciones de la Tienda",
   "fighters.section.today": "Hoy",
   "fighters.section.mythic": "Salón Mítico",
@@ -380,7 +381,6 @@ const lines: Lines<typeof fighters> = {
   "fighters.needCoins": "Te faltan {n} monedas",
   "fighters.haveAfter": "Tienes {balance} · {after} después",
   "fighters.playAs": "Jugar con {name}",
-  "fighters.takeOff": "Quitar",
   "fighters.equip": "Equipar",
   "fighters.revert": "Deshacer",
   "fighters.unlock": "Desbloquear",
@@ -433,7 +433,6 @@ const lines: Lines<typeof fighters> = {
   "fighters.toast.saved.other": "{fighter}: {n} cambios guardados.",
   "fighters.toast.equippedOn": "{name} equipado en {fighter}.",
   "fighters.toast.equippedAll": "{name} equipado para todos.",
-  "fighters.toast.takenOff": "{name} quitado.",
   "fighters.toast.playing":
     "Juegas con {name}. Los raids, la Torre y las partidas con este luchador juntan sus Fragmentos del Vacío.",
 

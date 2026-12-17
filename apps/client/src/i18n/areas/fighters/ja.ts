@@ -151,7 +151,8 @@ const lines: Lines<typeof fighters> = {
 
   "fighters.shop": "ショップ",
   "fighters.wardrobe": "着替え",
-  "fighters.mode.label": "ショップ、着替え、マイペット",
+  "fighters.mode.label": "コーデかマイペット",
+  "fighters.outfit": "コーデ",
   "fighters.sections": "ショップのコーナー",
   "fighters.section.today": "今日",
   "fighters.section.mythic": "神話の間",
@@ -374,7 +375,6 @@ const lines: Lines<typeof fighters> = {
   "fighters.needCoins": "あと{n}コイン必要",
   "fighters.haveAfter": "所持{balance} · 購入後{after}",
   "fighters.playAs": "{name}で遊ぶ",
-  "fighters.takeOff": "外す",
   "fighters.equip": "装備",
   "fighters.revert": "元に戻す",
   "fighters.unlock": "解放",
@@ -427,7 +427,6 @@ const lines: Lines<typeof fighters> = {
   "fighters.toast.saved.other": "{fighter}：{n}件の変更を保存。",
   "fighters.toast.equippedOn": "{name}を{fighter}に装備したよ。",
   "fighters.toast.equippedAll": "{name}を全キャラに装備したよ。",
-  "fighters.toast.takenOff": "{name}を外したよ。",
   "fighters.toast.playing":
     "{name}で遊ぶよ。このキャラでレイド、塔、試合に出ると虚空のカケラが集まるよ。",
 
