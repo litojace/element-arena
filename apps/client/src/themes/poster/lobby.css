@@ -1050,7 +1050,10 @@
 /* The rail button of the open screen: a skewed block in the element colour,
    drawn behind the button and inside its box. Skewing the button itself
    pushed its corner 4 px past its box: on an 844 px iPhone, into the notch's
-   safe area (phone-fit.spec). */
+   safe area (phone-fit.spec). It leans 5° and reaches 2 px from the
+   button's sides, so the longest names ("Wardrobe", "Nhiệm vụ") keep 2 px
+   or more of cream past their ends instead of meeting the slanted edge,
+   and its corners stay on the button's edge (wardrobe-rail.spec). */
 :root[data-ui="poster"] .lobby-layer .lobby-rail button[aria-current="page"] {
   position: relative;
   isolation: isolate;
@@ -1062,10 +1065,10 @@
   button[aria-current="page"]::before {
   content: "";
   position: absolute;
-  inset: 0 4px;
+  inset: 0 2px;
   z-index: -1;
   background: var(--el);
-  transform: skewX(-10deg);
+  transform: skewX(-5deg);
   pointer-events: none;
 }
 :root[data-ui="poster"]
@@ -1074,20 +1077,6 @@
   button[aria-current="page"]
   :is(span, svg) {
   color: var(--ink);
-}
-/* The phones' rail (icons over names, 64 px): the block leans less and
-   reaches 2 px further each side, so the longest names ("Wardrobe",
-   "Nhiệm vụ") keep 2 px or more of cream past their ends instead of
-   meeting the slanted edge; its corners stay on the button's edge
-   (wardrobe-rail.spec). */
-@media (max-width: 800px), (max-height: 500px) {
-  :root[data-ui="poster"]
-    .lobby-layer
-    .lobby-rail
-    button[aria-current="page"]::before {
-    inset: 0 2px;
-    transform: skewX(-5deg);
-  }
 }
 
 /* Phones held sideways: the guide card is narrower (the Lobby's own widths),
