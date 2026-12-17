@@ -133,7 +133,7 @@ function cardArt(r: RevealItem, champion: CharacterId) {
   // Void Shards: the shop's violet gem (components.ts shardPrice), big.
   if (r.slot === "shards")
     return `<span class="reveal-coin-art reveal-shard-art"><i class="ui-shard" aria-hidden="true"></i></span>`;
-  return itemPicture(r.id, champion, `reveal-${r.id}`);
+  return itemPicture(r.id, `reveal-${r.id}`);
 }
 
 export function rewardCard(

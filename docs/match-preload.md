@@ -24,14 +24,14 @@ not hold a match for good), and for a minute at most
 | The boss's atlas, the arena's pieces              | `create()` (`prewarmBossAtlas`, `prewarmRaidArena`, ...) | the scene existing (it is set in `create`) |
 | **The court and its ground**                      | one picture a frame (`court-paint/`)                     | `scene.groundReady()` (since 17 Dec)       |
 | Effect sprites, the additive blend, surface marks | `create()` (`fxFor`, `prepareSurfaceTextures`)           | the same                                   |
-| **All-fighter Skins, every facing**               | `scene.restyleAhead`, a share of each frame              | `matchWarm` (since 8 Dec)                  |
 | **Each pet's picture and parts**                  | `PetFollower.load`, off the frame loop                   | `matchWarm`: `scene.petsReady`             |
 | **The match's music, decoded**                    | `audio.prepare(matchMusic(state))`                       | `matchWarm`: `audio.prepared`, 4 s at most |
 
-The last three were added on 8 Dec 2026:
+The last two were added on 8 Dec 2026, with a third, all-fighter Skins,
+that left the game with Colors (owner, 16 Dec 2026):
 
-- **All-fighter Skins** (a raid clear's colours: Galaxy, Winter, Cragbound
-  and the rest). A Skin is a restyled copy of each layer of the wearer's
+- **All-fighter Skins** (removed 17 Dec 2026; a raid clear's colours:
+  Galaxy, Winter, Cragbound and the rest). A Skin is a restyled copy of each layer of the wearer's
   rig, made the first time the layer is drawn (`cosmeticLayer`: a canvas
   read, a pass over its pixels, a write, a new texture). Only the facing on
   screen was ever drawn, so each fighter's first turn to another side made
@@ -104,9 +104,9 @@ court shows.
 ## A slow device
 
 Until 10 Dec 2026 the loading screen let go 20 seconds after it began,
-whatever was still coming in, and Skins were restyled for 4 ms of every
-frame, however long the frame. A slow device ran out of the 20 seconds
-with layers left, and they were made in the fight after all:
+whatever was still coming in, and Skins (removed with Colors, 17 Dec 2026) were restyled for 4 ms of every frame, however long the frame. A
+slow device ran out of the 20 seconds with layers left, and they were
+made in the fight after all:
 
 - Measured in Chromium with the CPU at a quarter, a Spire climb of two in
   all-fighter Skins: "I'm ready" opened 28 s in with none of the 100
@@ -120,15 +120,11 @@ with layers left, and they were made in the fight after all:
 Now (`apps/client/src/arena-wait.ts`):
 
 - **The wait counts from the last thing that loaded.** `scene.loadMark`
-  says how far the load is (fighters ready, files loaded, the floor, Skin
-  layers restyled, pets ready, the music); each change starts the 20
+  says how far the load is (fighters ready, files loaded, the floor, pets
+  ready, the music); each change starts the 20
   seconds again. Nothing new for 20 seconds, or a minute in all, ends the
   wait. Once it has ended it stays ended until everything is in: "I'm
   ready" never closes again under a finger.
-- **Restyling takes a share of the frame's real time**: 4 ms of a 60 fps
-  frame as before, 48 ms of a frame that took 200 ms. A slow device gets
-  through its layers in the same time on the clock, not the same number of
-  frames.
 
 ## What is still made in a fight, on purpose
 
@@ -164,8 +160,8 @@ Now (`apps/client/src/arena-wait.ts`):
 `tests/visual/match-nothing-loads.spec.ts` plays a match in its real order
 (the room's first snapshot in its briefing, the loading screen, then a
 fight in which everyone runs in circles, so every facing is shown, and
-casts every skill and their ultimate), with every fighter in an
-all-fighter Skin, no Shop skin, and a pet. While the fight runs it counts:
+casts every skill and their ultimate), with every fighter in no Shop skin
+and with a pet. While the fight runs it counts:
 
 - textures added to the game (but a floating label's own canvas),
 - canvas read-backs (`getImageData`, but Phaser's one pixel per new
@@ -175,8 +171,8 @@ all-fighter Skin, no Shop skin, and a pet. While the fight runs it counts:
 
 and all four must be none, in a duel, a 2v2, a free-for-all, a raid
 (Cragmuff, kept in its first chapter), a practice room and a Spire climb.
-On `main` before the change it fails in each PvP mode with the 36 restyled
-layers.
+On `main` before the change it failed in each PvP mode with the 36
+restyled layers of all-fighter Skins (since removed).
 
 The Spire's is a climb of two floors (two climbers; the first floor's
 Echoes fall four seconds in, everyone takes a blessing, the second floor

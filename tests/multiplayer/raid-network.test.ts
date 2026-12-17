@@ -366,7 +366,8 @@ it("only reports an equipped slot after the database really kept it", async () =
   expect((await ok.json()).progress.loadout.aura).toBe("mountain-aura");
   expect((await equip({ slot: "aura", item: "cragbound" })).status).toBe(400);
   upToDate = false;
-  const stale = await equip({ slot: "skin", item: "cragbound" });
+  // A slot that still saves: the retired Colors slot ("skin") never reaches the database.
+  const stale = await equip({ slot: "aura", item: "mountain-aura" });
   expect(stale.status).toBe(503);
   expect((await stale.json()).error).toContain(RAID_FUNCTIONS_MIGRATION);
 });

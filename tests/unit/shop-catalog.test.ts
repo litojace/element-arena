@@ -120,7 +120,26 @@ describe("shop catalog", () => {
       ].map(([, name, id]) => [id, name]),
     );
     expect(voidKnights.size).toBe(18);
+    // 20261217120000 takes Colors out of the nine Look sets in place.
+    const colorsOff = readFileSync(
+      "supabase/migrations/20261217120000_colors_off_sale.sql",
+      "utf8",
+    );
+    const setItems = new Map(
+      [
+        ...colorsOff.matchAll(
+          /set items = (array\[[^\]]+\]) where id = '([a-z-]+)';/g,
+        ),
+      ].map(([, items, id]) => [id, items]),
+    );
+    expect(setItems.size).toBe(SHOP_BUNDLES.length);
     for (const line of shopItemsSql.split("\n")) {
+      const set = line.match(/^ {2}\('([a-z-]+)', 'bundle'/)?.[1];
+      if (set && setItems.has(set)) {
+        expect(line).toContain(setItems.get(set)!);
+        expect(migration).toContain(`('${set}', 'bundle'`);
+        continue;
+      }
       const knight = line.match(/^ {2}\('([a-z-]+)', 'champion'/)?.[1];
       if (knight && voidKnights.has(knight)) {
         expect(line).toContain(
@@ -245,10 +264,12 @@ describe("shop catalog", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("has nine collections of five pieces, one per appearance slot, and fourteen singles", () => {
-    expect(LOOK_ITEMS).toHaveLength(45 + 14);
+  it("has nine collections of four pieces, one per worn slot, and fourteen singles", () => {
+    expect(LOOK_ITEMS).toHaveLength(36 + 14);
+    // Colors (the "skin" slot) are no longer sold (owner, 16 Dec 2026).
+    expect(LOOK_ITEMS.filter((i) => i.slot === "skin")).toEqual([]);
     expect(SHOP_BUNDLES).toHaveLength(9);
-    // The singles: two of each kind but Colors, never in a set, priced like
+    // The singles: two of each kind, never in a set, priced like
     // a set's piece of their slot and tier (LOOK_SLOTS x 1, 1.6 or 2.5).
     const singles = LOOK_ITEMS.filter((i) => i.collection === "singles");
     expect(singles.map((i) => [i.id, i.slot, i.rarity, i.price])).toEqual([
@@ -274,7 +295,7 @@ describe("shop catalog", () => {
       const slots = b.items
         .map((id) => LOOK_ITEMS.find((i) => i.id === id)!.slot)
         .sort();
-      expect(slots).toEqual(["aura", "entrance", "frame", "skin", "victory"]);
+      expect(slots).toEqual(["aura", "entrance", "frame", "victory"]);
     }
   });
 

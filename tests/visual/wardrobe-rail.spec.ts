@@ -19,7 +19,7 @@ const SIZES = [
 ];
 const label = (s: (typeof SIZES)[number]) =>
   `${s.width}x${s.height}${s.island ? "-island" : ""}`;
-const OWNED = ["voltkit-midnight", "galaxy-aura", "candy-colours"];
+const OWNED = ["voltkit-midnight", "galaxy-aura", "candy-frame"];
 const rail = (action: string) => `.lobby-rail [data-lobby-action="${action}"]`;
 
 for (const size of SIZES)

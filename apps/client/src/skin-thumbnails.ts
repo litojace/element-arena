@@ -79,12 +79,6 @@ const MAX_SIDE = 648;
  * catalogue (270 skins in all). About 65 KB of PNG each on a 3× phone.
  */
 const MAX_BITMAPS = 160;
-/**
- * Page rules the art obeys on the page, which a picture of it must carry
- * itself: style.css hides the Cragstone reward's cracks. (A fighter's own
- * look draws nothing in them, checked for every fighter; this keeps it so.)
- */
-const PAGE_RULES = "<style>.crag-cracks{display:none}</style>";
 
 /** Each picture's art as a picture of its own (no ids to scope), by key. */
 const sources = new Map<string, () => string>();
@@ -174,12 +168,7 @@ export const skinThumbnail = (
  * sharpness there, 0.99 a row lower; the same bitmaps, painted exactly).
  */
 export const originalThumbnail = (champion: CharacterId) =>
-  thumbnail(`look:${champion}`, () =>
-    fighterArt(champion, THUMB_FRAME).replace(
-      /<svg [^>]*>/,
-      (open) => open + PAGE_RULES,
-    ),
-  );
+  thumbnail(`look:${champion}`, () => fighterArt(champion, THUMB_FRAME));
 
 /**
  * Phones keep their pictures as SVG, painted by the browser on its own

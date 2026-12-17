@@ -45,6 +45,7 @@ const lines: Lines<typeof server> = {
   "server.account.photoSave":
     "사진을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.",
   "server.account.slot": "그 아이템은 다른 칸에 들어가요.",
+  "server.account.unknownItem": "알 수 없는 아이템이에요.",
   "server.account.page": "잘못된 페이지예요.",
   "server.account.player": "잘못된 플레이어예요.",
   "server.account.matchGone": "그 매치는 더 이상 볼 수 없어요.",

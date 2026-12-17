@@ -50,7 +50,8 @@ import {
   rewardBoss,
   type RaidLoadout,
   type RaidProgress,
-  type RaidSlot,
+  isWornSlot,
+  type WornSlot,
 } from "../../../../packages/shared/src/raid";
 import {
   COLLECTION_FRAMES,
@@ -82,7 +83,6 @@ import {
 } from "../fighter-art";
 import { STAGE_FLOOR_Y } from "../ground";
 import { creatureSvg, type SkinLook } from "../creature-design";
-import { colourPreview, hasColourPalette } from "../colour-preview";
 import { previewViewBox } from "../shop-preview-layout";
 import { GOLDEN_HOUR } from "../../../../packages/shared/src/golden-hour";
 import { MASTERY_REWARDS } from "../../../../packages/shared/src/accounts";
@@ -143,11 +143,10 @@ export const SHOP_SECTIONS: [ShopSection, string][] = [
   ["collections", t("fighters.section.collections")],
   ["pets", t("fighters.section.pets")],
 ];
-/** The six things a fighter wears. "champion" is the fighter's own skin. */
-export type FitSlot = "champion" | RaidSlot;
+/** The five things a fighter wears. "champion" is the fighter's own skin. */
+export type FitSlot = "champion" | WornSlot;
 export const FIT_SLOTS: [FitSlot, string][] = [
   ["champion", t("fighters.slot.champion")],
-  ["skin", t("fighters.slot.skin")],
   ["aura", t("fighters.slot.aura")],
   ["entrance", t("fighters.slot.entrance")],
   ["victory", t("fighters.slot.victory")],
@@ -261,8 +260,9 @@ export function fitItem(id: string): FitItem | undefined {
         name: CHARACTERS[skin.champion].name,
       }),
     };
+  // Retired Colors (the "skin" slot) are no item of the Wardrobe's.
   const piece = LOOK_ITEM_BY_ID[id];
-  if (piece)
+  if (piece && isWornSlot(piece.slot))
     return {
       id,
       name: lookName(piece),
@@ -273,7 +273,7 @@ export function fitItem(id: string): FitItem | undefined {
       }),
     };
   const raid = RAID_COSMETICS[id as keyof typeof RAID_COSMETICS];
-  if (raid)
+  if (raid && isWornSlot(raid.slot))
     return {
       id,
       name: raidRewardName(raid.name) ?? raid.name,
@@ -284,7 +284,7 @@ export function fitItem(id: string): FitItem | undefined {
         : t("fighters.item.bossReward"),
     };
   const journey = JOURNEY_ITEM_BY_ID[id];
-  if (journey) {
+  if (journey && isWornSlot(journey.slot)) {
     const set = COLLECTION_FRAMES.find((f) => f.id === id);
     return {
       id,
@@ -692,7 +692,6 @@ function pictureOf(id: string, view: FitView, d: FitData, scope: string) {
     );
   return itemPicture(
     id,
-    skin?.champion ?? view.champion,
     scope,
     skin ? stageOf(id, { ...view, stage: undefined }, d) : 1,
     starsOf(id, d),
@@ -702,27 +701,20 @@ function pictureOf(id: string, view: FitView, d: FitData, scope: string) {
 function stillFighter(
   champion: CharacterId,
   skin: SkinLook | null,
-  palette: string,
   action: string,
   scope: string,
 ) {
   return scopeIds(
-    colourPreview(
-      creatureSvg(
-        champion,
-        "down",
-        undefined,
-        // Raised onto the stage light's floor, as the live rig is
-        // (fighter-art.ts stageLift): the feet on the rings' centre.
-        liftedViewBox(
-          previewViewBox(action),
-          stageLift(champion, STAGE_FLOOR_Y),
-        ),
-        "normal",
-        skin,
-      ).replace("<svg ", '<svg aria-hidden="true" '),
-      palette,
-    ),
+    creatureSvg(
+      champion,
+      "down",
+      undefined,
+      // Raised onto the stage light's floor, as the live rig is
+      // (fighter-art.ts stageLift): the feet on the rings' centre.
+      liftedViewBox(previewViewBox(action), stageLift(champion, STAGE_FLOOR_Y)),
+      "normal",
+      skin,
+    ).replace("<svg ", '<svg aria-hidden="true" '),
     scope,
   );
 }
@@ -740,7 +732,6 @@ function stageMarkup(view: FitView, d: FitData) {
     view = { ...view, selected: null };
   const frameView = selected?.slot === "frame";
   const name = CHARACTERS[view.champion].name;
-  const palette = outfit.skin ? "" : (outfit.look.skin ?? "");
   const clears = bossClears(d.progress);
   let live: string;
   let extra = "";
@@ -782,20 +773,8 @@ function stageMarkup(view: FitView, d: FitData) {
     }
   } else {
     const look = outfit.skin;
-    const still = stillFighter(
-      view.champion,
-      look,
-      palette,
-      view.action,
-      "fit-stage",
-    );
-    const colours =
-      palette && hasColourPalette(palette)
-        ? " raid-cosmetic-preview is-colour-matched"
-        : palette
-          ? " raid-cosmetic-preview"
-          : "";
-    live = `<div class="shop-live-stage fit-live${d.low ? " is-still" : ""}" data-preview-champion="${view.champion}" data-preview-item="${esc(view.selected ?? look?.skin ?? "")}" data-preview-skin="${esc(look?.skin ?? "")}" data-preview-stage="${look?.stage ?? 1}" data-preview-look="${encodeURIComponent(JSON.stringify(outfit.look))}" data-preview-action="${view.action}" role="img" aria-label="${esc(look?.skin ? t("fighters.stage.wearing", { name, skin: nameOf(look.skin) }) : name)}">${stageLight(previewViewBox(view.action), "fit")}<div class="shop-preview-fallback${colours}"${palette ? ` data-cosmetic="${esc(palette)}"` : ""}>${still}</div>${d.low ? `<div class="shop-preview-fallback fit-original" hidden>${stillFighter(view.champion, null, "", view.action, "fit-original")}</div>` : ""}</div>`;
+    const still = stillFighter(view.champion, look, view.action, "fit-stage");
+    live = `<div class="shop-live-stage fit-live${d.low ? " is-still" : ""}" data-preview-champion="${view.champion}" data-preview-item="${esc(view.selected ?? look?.skin ?? "")}" data-preview-skin="${esc(look?.skin ?? "")}" data-preview-stage="${look?.stage ?? 1}" data-preview-look="${encodeURIComponent(JSON.stringify(outfit.look))}" data-preview-action="${view.action}" role="img" aria-label="${esc(look?.skin ? t("fighters.stage.wearing", { name, skin: nameOf(look.skin) }) : name)}">${stageLight(previewViewBox(view.action), "fit")}<div class="shop-preview-fallback">${still}</div>${d.low ? `<div class="shop-preview-fallback fit-original" hidden>${stillFighter(view.champion, null, view.action, "fit-original")}</div>` : ""}</div>`;
   }
   // Top: the animations that only play on the stage. (No portrait frame
   // badge: portraits are preset avatars, and the Frame slot picks frames.)
@@ -838,7 +817,7 @@ function stageMarkup(view: FitView, d: FitData) {
         : t("fighters.state.yoursTrying")
       : t("fighters.state.trying");
   const compare =
-    !frameView && (outfit.skin || (palette && hasColourPalette(palette)))
+    !frameView && outfit.skin
       ? button(t("fighters.compare"), {
           icon: "swap",
           size: "s",
@@ -1697,7 +1676,7 @@ function wardrobeBody(view: FitView, d: FitData) {
       : itemTile({
           id: "none",
           art: `<i class="fit-none" aria-hidden="true">—</i>`,
-          name: t(`fighters.slot.none.${view.slot as RaidSlot}`),
+          name: t(`fighters.slot.none.${view.slot as WornSlot}`),
           sub: t("fighters.wardrobe.takeItOff"),
           foot: worn
             ? ""

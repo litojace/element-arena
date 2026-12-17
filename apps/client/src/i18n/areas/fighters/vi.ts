@@ -161,18 +161,15 @@ const lines: Lines<typeof fighters> = {
   "fighters.section.collections": "Set",
   "fighters.section.pets": "Thú cưng",
   "fighters.slot.champion": "Skin",
-  "fighters.slot.skin": "Màu",
   "fighters.slot.aura": "Hào quang",
   "fighters.slot.entrance": "Xuất trận",
   "fighters.slot.victory": "Chiến thắng",
   "fighters.slot.frame": "Khung",
-  "fighters.slot.none.skin": "Không màu",
   "fighters.slot.none.aura": "Không hào quang",
   "fighters.slot.none.entrance": "Không xuất trận",
   "fighters.slot.none.victory": "Không ăn mừng",
   "fighters.slot.none.frame": "Không khung",
   "fighters.slot.more.champion": "Thêm {n} skin {fighter}",
-  "fighters.slot.more.skin": "Thêm {n} bộ màu",
   "fighters.slot.more.aura": "Thêm {n} hào quang",
   "fighters.slot.more.entrance": "Thêm {n} kiểu xuất trận",
   "fighters.slot.more.victory": "Thêm {n} kiểu ăn mừng",
@@ -260,7 +257,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.fighter": "Tướng",
   "fighters.noSkins.title": "Chưa có skin",
   "fighters.noSkins.text":
-    "{name} chưa có skin nào trong Shop. Màu và hiệu ứng ở mục Set hợp với mọi tướng nè.",
+    "{name} chưa có skin nào trong Shop. Hiệu ứng ở mục Set hợp với mọi tướng nè.",
   "fighters.skinSets": "Bộ skin",
   "fighters.skinSets.note":
     "Cả đội chung một thiết kế · giảm 20% skin bạn chưa có",
@@ -314,7 +311,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.collections.singles":
     "Món bán lẻ, mỗi món một chủ đề riêng · đang thử trên {fighter}.",
   "fighters.collections.note":
-    "Màu và hiệu ứng cho mọi tướng · đang thử trên {fighter}.",
+    "Hiệu ứng cho mọi tướng · đang thử trên {fighter}.",
   "fighters.collections.bonus":
     "Gom đủ {all} skin tướng {collection} là khung về tay miễn phí ({have}/{all}).",
 

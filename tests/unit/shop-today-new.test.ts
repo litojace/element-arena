@@ -113,7 +113,6 @@ describe("Today's New in the Shop", () => {
       "galaxy-frame",
       "galaxy-victory",
       "voltkit-stars-stripes",
-      "galaxy-colours",
     ]);
     expect(ids).not.toContain("galaxy-aura");
     expect(newInShop(shop(), data(), undefined, 3)).toHaveLength(3);

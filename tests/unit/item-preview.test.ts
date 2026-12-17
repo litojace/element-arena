@@ -118,7 +118,8 @@ describe("the preview window's markup", () => {
       kind: "Aura",
     });
     expect(itemFacts("mountain-aura").kind).toBe("Aura");
-    expect(itemFacts("cragbound").kind).toBe("Colors");
+    // Retired Colors (the "skin" slot) are no kind of their own.
+    expect(itemFacts("cragbound").kind).toBe("Item");
   });
 });
 

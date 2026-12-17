@@ -3,6 +3,7 @@ import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
   BUNDLE_BY_ID,
   CHAMPION_SKIN_BY_ID,
+  SHOP_BUNDLES,
   isSkinBundle,
 } from "../../../../packages/shared/src/shop";
 import {
@@ -649,9 +650,9 @@ export function openFittingRoom(
     const skin = CHAMPION_SKIN_BY_ID[id];
     const art = set
       ? `<span class="fit-confirm-set">${setPreview(id, view.champion)
-          .map((i) => itemPicture(i, view.champion, `fit-confirm-${i}`))
+          .map((i) => itemPicture(i, `fit-confirm-${i}`))
           .join("")}</span>`
-      : itemPicture(id, skin?.champion ?? view.champion, `fit-confirm-${id}`);
+      : itemPicture(id, `fit-confirm-${id}`);
     const answer = askConfirm({
       kicker: p.shards
         ? tr("fighters.confirm.unlock")
@@ -1175,7 +1176,10 @@ export function openFittingRoom(
     } else if (d.fitStars !== undefined) view.frameStars = Number(d.fitStars);
     else if (d.fitCollection) {
       view.collection = d.fitCollection as FitView["collection"];
-      tryOn(`${view.collection}-colours`);
+      // The chip shows its set on your fighter: the set's first piece.
+      const first = SHOP_BUNDLES.find((b) => b.collection === view.collection)
+        ?.items[0];
+      if (first) tryOn(first);
     } else if (d.fitSort) view.sort = d.fitSort as FitView["sort"];
     else if (d.uiOwn) view.ownership = d.uiOwn as FitView["ownership"];
     else if (d.uiRarity) view.rarity = d.uiRarity as FitView["rarity"];

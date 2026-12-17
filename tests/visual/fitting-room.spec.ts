@@ -51,7 +51,7 @@ for (const size of SIZES)
           "voltkit-midnight",
           "voltkit-stormcrown",
           "galaxy-aura",
-          "candy-colours",
+          "candy-entrance",
         ],
         raids: {
           cosmetics: ["conqueror"],
@@ -191,7 +191,8 @@ for (const size of SIZES)
       await expect(
         page.locator('.lobby-rail [data-lobby-action="wardrobe"]'),
       ).toHaveAttribute("aria-current", "page");
-      await expect(page.locator(".fit-slot")).toHaveCount(6);
+      // Five slots: Colors were removed (owner, 16 Dec 2026).
+      await expect(page.locator(".fit-slot")).toHaveCount(5);
       await page.click('[data-fit-fighter="voltkit"]');
       await page.click('[data-fit-slot="champion"]');
       await expect(page.locator(".fit-grid [data-ui-item]")).toHaveCount(3); // original, Midnight, Storm Revenant
@@ -311,7 +312,7 @@ test("the Wardrobe: try several things, then Equip once or Revert", async ({
       "voltkit-midnight",
       "voltkit-stormcrown",
       "galaxy-aura",
-      "candy-colours",
+      "candy-entrance",
     ],
   });
   const errors = await openLobby(page);
@@ -335,8 +336,8 @@ test("the Wardrobe: try several things, then Equip once or Revert", async ({
   expect(await calls(page)).toEqual([]);
   // Try again and Equip: one call per changed slot.
   await page.click('[data-ui-item="galaxy-aura"]');
-  await page.click('[data-fit-slot="skin"]');
-  await page.click('[data-ui-item="candy-colours"]');
+  await page.click('[data-fit-slot="entrance"]');
+  await page.click('[data-ui-item="candy-entrance"]');
   await page.click('[data-fit-slot="champion"]');
   await page.click('[data-ui-item="voltkit-midnight"]');
   await page.locator("[data-fit-save]").focus();
@@ -348,8 +349,8 @@ test("the Wardrobe: try several things, then Equip once or Revert", async ({
   ).toBe(true);
   expect(await calls(page)).toEqual([
     ["equip", { champion: "voltkit", skin: "voltkit-midnight", stage: 1 }],
-    ["look", { slot: "skin", item: "candy-colours" }],
     ["look", { slot: "aura", item: "galaxy-aura" }],
+    ["look", { slot: "entrance", item: "candy-entrance" }],
   ]);
   await expect(page.locator(".ui-panel-foot")).toContainText("No changes");
   await expect(page.locator('[data-fit-slot="aura"]')).toContainText(
@@ -1286,16 +1287,16 @@ for (const size of [
       // One item: Buy sells it, no cart button beside it.
       await page.click(".fit-deal");
       await expect(page.locator("[data-fit-cart]")).toHaveCount(0);
-      // The Borealis chip tries its Colors on; then the aura and the frame.
+      // The Borealis chip tries its first piece on (the aura); then the frame.
       await page.click('[data-ui-section="collections"]');
       await page.click('[data-fit-collection="borealis"]');
-      for (const id of ["borealis-aura", "borealis-frame"]) {
-        const tile = page.locator(`.fit-body [data-ui-item="${id}"]`).first();
-        await tile.scrollIntoViewIfNeeded();
-        await tile.click();
-      }
+      const frame = page
+        .locator('.fit-body [data-ui-item="borealis-frame"]')
+        .first();
+      await frame.scrollIntoViewIfNeeded();
+      await frame.click();
       const cart = page.locator("[data-fit-cart]");
-      await expect(cart.locator(".fit-cart-count")).toHaveText("4");
+      await expect(cart.locator(".fit-cart-count")).toHaveText("3");
       // The item's name reads in full beside the cart and Buy.
       const name = page.locator(".ui-panel-foot .fit-foot-text .ui-h");
       await expect(name).toHaveText("Polar-star frame", { ignoreCase: true });
@@ -1308,12 +1309,13 @@ for (const size of [
 
       await cart.click();
       const rows = page.locator(".fit-cart-row");
-      await expect(rows).toHaveCount(4);
+      await expect(rows).toHaveCount(3);
       // The stage wears the whole outfit (not the frame alone).
       await expect(page.locator(".fit-stage .shop-live-stage")).not.toHaveClass(
         /is-frame/,
       );
-      await expect(page.locator("[data-fit-buy-all]")).toContainText("6,200");
+      // The deal (1,200), the aura (2,250) and the frame (2,000).
+      await expect(page.locator("[data-fit-buy-all]")).toContainText("5,450");
       await measured(page, size, "the cart");
       // Rows line up: the pictures in one column, the prices' right edges
       // on one line, Take off 44 px.
@@ -1335,7 +1337,7 @@ for (const size of [
 
       // Take the aura off: it leaves the cart and the fighter.
       await page.click('[data-fit-uncart="borealis-aura"]');
-      await expect(rows).toHaveCount(3);
+      await expect(rows).toHaveCount(2);
       expect(
         decodeURIComponent(
           (await page
@@ -1343,7 +1345,7 @@ for (const size of [
             .getAttribute("data-preview-look"))!,
         ),
       ).not.toContain("borealis-aura");
-      await expect(page.locator("[data-fit-buy-all]")).toContainText("3,950");
+      await expect(page.locator("[data-fit-buy-all]")).toContainText("3,200");
 
       await page.click("[data-fit-buy-all]");
       await expect(page.locator(".ui-modal")).toBeVisible();
@@ -1354,11 +1356,10 @@ for (const size of [
       const sent = await calls(page);
       expect(sent.filter((c: any) => c[0] === "buy")).toEqual([
         ["buy", "cindrake-blue-flame"],
-        ["buy", "borealis-colours"],
         ["buy", "borealis-frame"],
       ]);
-      // Then worn: the skin and the two looks.
-      expect(sent.filter((c: any) => c[0] !== "buy")).toHaveLength(3);
+      // Then worn: the skin and the frame.
+      expect(sent.filter((c: any) => c[0] !== "buy")).toHaveLength(2);
       await expect(page.locator("[data-fit-cart]")).toHaveCount(0);
       expect(errors).toEqual([]);
     } finally {
