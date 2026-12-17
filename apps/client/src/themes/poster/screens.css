@@ -1131,15 +1131,17 @@
     var(--field);
 }
 /* Phones (667–800 px wide, and any phone held sideways): the rail folds to
-   icons with small labels. The text rail is 132 px; on an 844 or 852 px
-   phone it took 68 px from every screen beside it, so tab rows ran under
-   Close ("GUIDE", "MYTHIC HALL") and the Shop's tabs scrolled. */
+   icons with small labels. The text rail is 150 px; on an 844 or 852 px
+   phone it took 68 px or more from every screen beside it, so tab rows ran
+   under Close ("GUIDE", "MYTHIC HALL") and the Shop's tabs scrolled. 72 px
+   fits the longest small name lit (Japanese ミッション, 59 px), with cream
+   past its ends; 64 px left it touching the lit block's edge. */
 @media (max-width: 800px), (max-height: 500px) {
   :root[data-ui="poster"] .lobby-layer {
-    --lobby-rail: 64px;
+    --lobby-rail: 72px;
   }
   :root[data-ui="poster"] .lobby-layer .lobby-rail {
-    width: 64px;
+    width: var(--lobby-rail);
   }
   :root[data-ui="poster"] .lobby-layer .lobby-rail button {
     flex-direction: column;
@@ -1153,8 +1155,8 @@
     text-transform: none;
   }
   :root[data-ui="poster"] {
-    --slab-top: 118px;
-    --slab-bottom: 88px;
+    --slab-top: 126px;
+    --slab-bottom: 96px;
   }
   :root[data-ui="poster"] .lobby-layer .lobby-slot small {
     letter-spacing: 0.03em;
