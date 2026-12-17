@@ -97,7 +97,7 @@ function bearing(page: Page) {
             b.top < r.bottom,
         );
       return {
-        shown: mark.classList.contains("is-shown"),
+        shown: !mark.hidden,
         opacity: Number(getComputedStyle(mark).opacity),
         centre: { x: r.left + r.width / 2, y: r.top + r.height / 2 },
         box: { left: r.left, top: r.top, right: r.right, bottom: r.bottom },
@@ -183,7 +183,8 @@ for (const court of COURTS)
           expect(errors).toEqual([]);
           return;
         }
-        // It fades in: shown, then fully opaque.
+        // It fades in (answer-bearing.ts ANSWER_FADE_MS): shown, then fully
+        // opaque.
         await expect.poll(async () => (await bearing(page))?.shown).toBe(true);
         await expect.poll(async () => (await bearing(page))!.opacity).toBe(1);
         const b = (await bearing(page))!;
@@ -235,8 +236,7 @@ for (const court of COURTS)
           w.__push();
         }, ANSWER);
         await beats(page, 6);
-        expect((await bearing(page))!.shown).toBe(false);
-        await expect.poll(async () => (await bearing(page))!.opacity).toBe(0);
+        await expect.poll(async () => (await bearing(page))!.shown).toBe(false);
         expect(errors).toEqual([]);
       } finally {
         await context.close();

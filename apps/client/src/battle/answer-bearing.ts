@@ -5,7 +5,7 @@ import {
 } from "../../../../packages/shared/src/raid";
 import type { CameraView } from "../follow-camera";
 import { outsideView } from "../follow-camera";
-import { setHudStyle } from "../hud-dom";
+import { setHudHidden, setHudStyle } from "../hud-dom";
 import { underControls, type ControlSides } from "../raid-camera";
 
 /** What the phone's raid camera shows this frame (game px), and what covers it. */
@@ -84,31 +84,51 @@ export function answerOrbit(
   };
 }
 
+/** How long the arrow takes to fade in or out (ms). */
+export const ANSWER_FADE_MS = 180;
+
+/**
+ * The arrow's opacity `dt` ms on from `opacity`, toward shown or not: a
+ * straight ramp over ANSWER_FADE_MS, so it never pops in or out (blinks
+ * fade, owner 16 Dec 2026). Driven by the game's own frame time, not a CSS
+ * transition: an arrow inserted at full strength skipped its fade.
+ */
+export function answerFade(opacity: number, shown: boolean, dt: number) {
+  const step = Math.max(0, dt) / ANSWER_FADE_MS;
+  return shown ? Math.min(1, opacity + step) : Math.max(0, opacity - step);
+}
+
 /**
  * The arrow itself: the enemy arrow's markup, a little smaller, in the
  * "ok" green (themes/poster/battle-frame.css). It fades in when it is
- * needed and out when it is not, never popping; written through hud-dom so
- * an unchanged frame writes nothing.
+ * needed and out where it last stood when it is not, then hides; written
+ * through hud-dom so an unchanged frame writes nothing.
  */
 export class AnswerBearing {
   private mark: HTMLElement | undefined;
   private arrow: HTMLElement | undefined;
+  private opacity = 0;
+  private last = 0;
   constructor(private parent: () => HTMLElement | null) {}
-  update(at: { x: number; y: number; angle: number } | undefined) {
-    if (!at) {
-      this.mark?.classList.remove("is-shown");
-      return;
-    }
+  /** `now`: the frame's time (ms, performance.now). */
+  update(at: { x: number; y: number; angle: number } | undefined, now: number) {
+    const dt = this.last ? now - this.last : 0;
+    this.last = now;
+    if (!at && !this.mark) return;
     if (!this.mark) {
       const parent = this.parent();
       if (!parent) return;
       this.mark = document.createElement("div");
       this.mark.className = "answer-bearing";
+      this.mark.style.opacity = "0";
       this.mark.innerHTML = '<span aria-hidden="true"></span>';
       this.arrow = this.mark.firstElementChild as HTMLElement;
       parent.append(this.mark);
     }
-    this.mark.classList.add("is-shown");
+    this.opacity = answerFade(this.opacity, !!at, dt);
+    setHudHidden(this.mark, this.opacity <= 0);
+    setHudStyle(this.mark, "opacity", this.opacity.toFixed(2));
+    if (!at) return;
     setHudStyle(
       this.mark,
       "transform",
@@ -120,5 +140,7 @@ export class AnswerBearing {
     this.mark?.remove();
     this.mark = undefined;
     this.arrow = undefined;
+    this.opacity = 0;
+    this.last = 0;
   }
 }

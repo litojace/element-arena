@@ -140,7 +140,8 @@
    shape (match-badge.css .enemy-bearing.is-orbit), a little smaller, in the
    "ok" green: where it is safe to go. An ink edge keeps it readable on the
    lagoon's teal, the terrace's lava and the yard's dark. It fades in and
-   out (blinks fade, owner 16 Dec 2026). */
+   out over 180 ms, its opacity set each frame by answer-bearing.ts
+   (blinks fade, owner 16 Dec 2026). */
 :root[data-ui="poster"] .answer-bearing {
   position: absolute;
   top: 0;
@@ -149,11 +150,6 @@
   height: 0;
   z-index: 22;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.18s ease-out;
-}
-:root[data-ui="poster"] .answer-bearing.is-shown {
-  opacity: 1;
 }
 :root[data-ui="poster"] .answer-bearing span {
   position: absolute;

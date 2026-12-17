@@ -8,6 +8,8 @@ import {
   type RaidWarning,
 } from "../../packages/shared/src/raid";
 import {
+  ANSWER_FADE_MS,
+  answerFade,
   ANSWER_ORBIT,
   ANSWER_ORBIT_CLEAR,
   answerOrbit,
@@ -227,5 +229,29 @@ describe("court-wide raid attacks and their answers", () => {
     expect(
       answerOrbit(centre, { x: 900, y: 200 }, (350 * Math.PI) / 180).x,
     ).toBe(400 + ANSWER_ORBIT + ANSWER_ORBIT_CLEAR);
+  });
+
+  it("fades in and out over ANSWER_FADE_MS, never popping", () => {
+    const frame = 1000 / 60;
+    let o = 0;
+    const seen: number[] = [];
+    for (let t = 0; t < ANSWER_FADE_MS + 2 * frame; t += frame) {
+      o = answerFade(o, true, frame);
+      seen.push(o);
+    }
+    // Several frames on the way, each a small step, ending fully shown.
+    expect(seen.filter((v) => v > 0 && v < 1).length).toBeGreaterThanOrEqual(
+      Math.floor(ANSWER_FADE_MS / frame) - 1,
+    );
+    expect(Math.max(...seen.slice(1).map((v, i) => v - seen[i]))).toBeLessThan(
+      0.2,
+    );
+    expect(o).toBe(1);
+    // And out the same way.
+    o = answerFade(o, false, frame);
+    expect(o).toBeGreaterThan(0.8);
+    expect(answerFade(o, false, ANSWER_FADE_MS)).toBe(0);
+    // A first frame (no time passed) changes nothing.
+    expect(answerFade(0, true, 0)).toBe(0);
   });
 });

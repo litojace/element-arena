@@ -2850,8 +2850,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         at = answerOrbit(centre, target, enemyAngle, true);
         spot = bearingSpot(at.x, at.y, plate);
       }
-      this.answerBearing.update({ ...spot, angle: at.angle });
-    } else this.answerBearing.update(undefined);
+      this.answerBearing.update({ ...spot, angle: at.angle }, feelNow);
+    } else this.answerBearing.update(undefined, feelNow);
     this.allyBearings.update(
       raidFollow && me && state?.phase === "playing"
         ? state.players
