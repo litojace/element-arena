@@ -141,7 +141,7 @@ test("the Shop and Wardrobe catalogue shows still effects; the stage plays them"
 
     // The Wardrobe: the frames and effect tiles keep still there too.
     await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
-    for (const slot of ["frame", "aura", "entrance", "victory", "skin"]) {
+    for (const slot of ["frame", "aura", "entrance", "victory"]) {
       await page.click(`.fit-slots [data-fit-slot="${slot}"]`);
       await expect(page.locator(".fit-grid [data-ui-item]")).not.toHaveCount(0);
       await expect

@@ -191,7 +191,8 @@ for (const size of SIZES)
       await expect(
         page.locator('.lobby-rail [data-lobby-action="wardrobe"]'),
       ).toHaveAttribute("aria-current", "page");
-      await expect(page.locator(".fit-slot")).toHaveCount(6);
+      // Five slots: Colors were removed (owner, 16 Dec 2026).
+      await expect(page.locator(".fit-slot")).toHaveCount(5);
       await page.click('[data-fit-fighter="voltkit"]');
       await page.click('[data-fit-slot="champion"]');
       await expect(page.locator(".fit-grid [data-ui-item]")).toHaveCount(3); // original, Midnight, Storm Revenant

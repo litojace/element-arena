@@ -169,6 +169,8 @@ window.fetch=async(input,init)=>{
         if (suffix === "aura")
           await snap(page, info, `item-only-wardrobe-aura-${size.width}`);
       }
+      // Back off the Frame tab: the stage shows the fighter again.
+      await page.click('[data-fit-slot="aura"]');
       await expect(stage).toHaveClass(/is-ready/);
       await page.evaluate(
         () =>
