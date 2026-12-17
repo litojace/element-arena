@@ -112,8 +112,9 @@ export function playerLevel(xp: number) {
 }
 /**
  * Each season's look: `color` and `accent` for its pieces, `dark` for its
- * backdrops and ink, and `entrance` for its entrance's first colour (the
- * stars and ring of light, which must read on light courts as well).
+ * backdrops and ink, and `entrance` and `entranceCore` for its entrance's
+ * first colour and the hot core of its stars and ring of light, which must
+ * read on light courts as well.
  */
 export const SEASON_THEMES = {
   aurora: {
@@ -122,15 +123,18 @@ export const SEASON_THEMES = {
     accent: "#b6a0ff",
     dark: "#25364d",
     entrance: "#9ff3d8",
+    entranceCore: "#f2fff9",
   },
   ember: {
     name: "Ember Festival",
     color: "#ffb980",
     accent: "#ffe39d",
     dark: "#422a38",
-    // Deeper than its peach: the entrance's stars and ring must read on a
-    // light court too (the pale one all but vanished on the wooden court).
-    entrance: "#ff8a3d",
+    // Deeper and hotter than its peach, with a yellow core: the entrance's
+    // stars and ring must read as fire on a light wooden court too (the
+    // peach, then a plain orange, melted into the wood).
+    entrance: "#ff6a1f",
+    entranceCore: "#ffd23f",
   },
   tide: {
     name: "Tidal Voyage",
@@ -138,6 +142,7 @@ export const SEASON_THEMES = {
     accent: "#b9f5e9",
     dark: "#20354d",
     entrance: "#86deff",
+    entranceCore: "#f0fbff",
   },
   astral: {
     name: "Astral Carnival",
@@ -145,6 +150,7 @@ export const SEASON_THEMES = {
     accent: "#ffb5da",
     dark: "#302a50",
     entrance: "#d2b0ff",
+    entranceCore: "#fff3fd",
   },
 } as const;
 export type SeasonTheme = keyof typeof SEASON_THEMES;

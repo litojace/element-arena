@@ -24,9 +24,10 @@ import { sparkle } from "./skin-fx";
  * front (`front`), so the ring never crosses the body (owner, 16 Dec: rings
  * over bodies were turned down twice). Everything fades in and out.
  *
- * Readable on light courts as well as dark: each ring has an ink edge in
- * the season's dark under its colour and a light core over it, and each
- * star a soft glow and a light core.
+ * Readable on light courts as well as dark: each ring has a glow, a thin
+ * edge in the season's dark under its colour and a hot core over it, and
+ * each star a soft glow, an edge and the same core (SEASON_THEMES:
+ * `entrance`, `entranceCore`, `dark`).
  */
 type G = Phaser.GameObjects.Graphics;
 
@@ -77,9 +78,11 @@ function colours(id: string) {
   return {
     color: hex(item.color),
     accent: hex(item.accent),
-    ink: hex(season.dark),
+    look: { ink: hex(season.dark), core: hex(season.entranceCore) },
   };
 }
+/** A ring's or star's edge (the season's dark) and light core. */
+type Look = { ink: number; core: number };
 
 /** Where star `i` lands, and when it starts to fall (in fives, near and
  * far stars mixed). */
@@ -97,7 +100,7 @@ function groundRing(
   flat: number,
   line: number,
   color: number,
-  ink: number,
+  look: Look,
   alpha: number,
 ) {
   const rx = width / 2,
@@ -112,10 +115,12 @@ function groundRing(
       );
       layer.strokePath();
     };
-    stroke(line * 3, color, 0.25 * alpha);
-    stroke(line * 2, ink, 0.75 * alpha);
+    // Glow, a thin edge so it reads on light courts, the colour, and a
+    // hot core so it reads as light, not as a line drawn on the floor.
+    stroke(line * 3, color, 0.3 * alpha);
+    stroke(line * 1.5, look.ink, 0.45 * alpha);
     stroke(line, color, alpha);
-    stroke(line * 0.4, 0xfff8e6, 0.9 * alpha);
+    stroke(line * 0.5, look.core, alpha);
   }
 }
 
@@ -127,14 +132,14 @@ function star(
   y: number,
   s: number,
   color: number,
-  ink: number,
+  look: Look,
   alpha: number,
 ) {
   if (alpha <= 0.01) return;
-  g.fillStyle(color, 0.28 * alpha).fillCircle(x, y, s * 2.1);
-  sparkle(g, x, y, s * 1.3, ink, 0.6 * alpha);
+  g.fillStyle(color, 0.3 * alpha).fillCircle(x, y, s * 2.1);
+  sparkle(g, x, y, s * 1.2, look.ink, 0.45 * alpha);
   sparkle(g, x, y, s, color, alpha);
-  sparkle(g, x, y, s * 0.45, 0xfff8e6, alpha);
+  sparkle(g, x, y, s * 0.5, look.core, alpha);
 }
 
 /**
@@ -153,7 +158,7 @@ function drawSeasonEntrance(
   front: G = under,
   flat = BATTLE_GROUND_FLAT,
 ) {
-  const { color, accent, ink } = colours(id);
+  const { color, accent, look } = colours(id);
   const gy = y + WORLD_ART.fighterFeet * sc;
   // The ring: opens from the first landing, then fades.
   const ringAlpha = life(t, RING.open, RING.open + 0.12, RING.fade, RING.gone);
@@ -169,7 +174,7 @@ function drawSeasonEntrance(
       flat,
       3.2 * sc,
       color,
-      ink,
+      look,
       ringAlpha,
     );
     groundRing(
@@ -181,7 +186,7 @@ function drawSeasonEntrance(
       flat,
       2 * sc,
       accent,
-      ink,
+      look,
       0.85 * ringAlpha,
     );
   }
@@ -202,7 +207,7 @@ function drawSeasonEntrance(
       layer
         .lineStyle(2.6 * sc, c, 0.5 * alpha)
         .lineBetween(lx, ly - height - 16 * sc * k, lx, ly - height);
-      star(layer, lx, ly - height, (i % 3 ? 6.5 : 8.5) * sc, c, ink, alpha);
+      star(layer, lx, ly - height, (i % 3 ? 6.5 : 8.5) * sc, c, look, alpha);
       continue;
     }
     // Landed: a twinkle that swells and fades out.
@@ -210,7 +215,7 @@ function drawSeasonEntrance(
     if (after >= 1) continue;
     const swell = Math.sin(Math.PI * Math.min(1, after * 1.6));
     const s = (7 + 5 * swell) * sc;
-    star(layer, lx, ly - 2 * sc, s, c, ink, 1 - after * after);
+    star(layer, lx, ly - 2 * sc, s, c, look, 1 - after * after);
   }
 }
 
