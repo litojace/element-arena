@@ -57,6 +57,7 @@ import { shareResult } from "../share-card";
 import { fighterRole } from "../skill-words";
 import { avatar, elementName } from "../ui/components";
 import { arenaLoading, arenaProgress } from "./battle-renderer";
+import { fillLoadBar, loadBarMarkup } from "./load-bar";
 import { resultSerial } from "./battle-state";
 import type { BattleHudDeps as Deps } from "../main";
 
@@ -184,14 +185,13 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
     return;
   }
   if (practiceLoading) {
-    const progress = arenaProgress(state);
-    const percent = Math.round(progress * 100);
     setOverlayMarkup(
       overlay,
-      `<div class="practice-loading" role="status"><span class="eyebrow">${t("hub.drawer.practice")}</span><div class="rv-load is-loading"><span>${t("match.loading", { percent })}</span><i role="progressbar" aria-label="${t("match.loading.aria")}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><b style="width:${(progress * 100).toFixed(1)}%"></b></i></div></div>`,
+      `<div class="practice-loading" role="status"><span class="eyebrow">${t("hub.drawer.practice")}</span>${loadBarMarkup(true)}</div>`,
       "practice-loading",
       "practice-loading",
     );
+    fillLoadBar(overlay, arenaProgress(state));
     overlay.style.pointerEvents = "auto";
   } else if (state.phase === "playing") {
     // Its own element: a non-empty overlay dims the whole screen on phones.
@@ -332,10 +332,10 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
       // card lands (scheduleRevealEnd draws the Reveal again then).
       const flipping = !!flips && !loading;
       if (flipping && !decoding) scheduleRevealEnd(state.players.length);
-      const progress = arenaProgress(state);
       const readyCount = state.instructionsReady.length;
+      // While loading, the bar's number and width are filled in place.
       const status = loading
-        ? t("match.loading", { percent: Math.round(progress * 100) })
+        ? ""
         : confirmed
           ? t("match.brief.waiting", {
               ready: readyCount,
@@ -344,7 +344,7 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
           : flipping
             ? t("match.brief.revealing")
             : t("match.brief.loaded");
-      actions = `<div class="rv-foot"><div class="rv-load${loading ? " is-loading" : ""}"><span>${status}</span><i role="progressbar" aria-label="${t("match.loading.aria")}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progress * 100)}"><b style="width:${(progress * 100).toFixed(1)}%"></b></i></div><button class="primary btn-primary" id="instructions-ready" ${confirmed || loading || flipping ? "disabled" : ""}>${confirmed ? t("match.brief.readyDone") : loading ? t("match.brief.loadingButton") : t("match.brief.ready")}</button></div>`;
+      actions = `<div class="rv-foot">${loadBarMarkup(loading, status)}<button class="primary btn-primary" id="instructions-ready" ${confirmed || loading || flipping ? "disabled" : ""}>${confirmed ? t("match.brief.readyDone") : loading ? t("match.brief.loadingButton") : t("match.brief.ready")}</button></div>`;
     }
     if (state.phase === "countdown") {
       heading = LIVE_COUNTDOWN;
@@ -536,6 +536,7 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
     if (redrawn && finished)
       syncRewardMotion(overlay, `${state.code}:${resultSerial}`);
     if (redrawn && state.phase === "briefing") syncRevealFlip(overlay);
+    if (state.phase === "briefing") fillLoadBar(overlay, arenaProgress(state));
     if (finished) revealWon(me.character);
     fillLiveSeconds(
       overlay,

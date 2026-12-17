@@ -385,8 +385,16 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
    * I'm ready waits for them (arenaLoading).
    */
   floorPending = new Set<string>();
-  /** Paints the ground across frames: one picture a frame. */
+  /** Paints the ground across frames (court-paint/). */
   ground?: GroundTextures;
+  /**
+   * This battle's ground is painted and on show. Not before the scene's
+   * first frame has asked for it: until then nothing is pending, yet
+   * nothing is in either.
+   */
+  groundReady() {
+    return this.floorArena !== "" && this.floorPending.size === 0;
+  }
   /**
    * Each duel court's stone blocks, as pictures that sort with the fighters
    * by where they stand (so you can be in front of or behind one). The
@@ -1216,6 +1224,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       total,
       this.load.totalComplete + this.load.totalFailed,
       this.floorPending.size,
+      this.floorArena,
       this.restyledLayers,
       pets,
     ].join(" ");

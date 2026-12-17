@@ -639,3 +639,9 @@
   color: var(--ink);
   font-weight: 400;
 }
+/* A briefing's ready button sits in its own slot (briefing-ready.ts, so
+   the card isn't built again as the arena loads): the slot takes no box of
+   its own, the button stands in the action row as before. */
+:root[data-ui="poster"] .briefing-ready {
+  display: contents;
+}

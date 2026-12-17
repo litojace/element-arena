@@ -22,7 +22,7 @@ not hold a match for good), and for a minute at most
 | Every fighter's rig, in its Shop skin             | `preload()`, or painted ahead (`fighter-prepaint.ts`)    | `scene.fightersReady`                      |
 | A Spire climb's Echoes                            | the same (they are in `sceneLooks`)                      | `scene.fightersReady`                      |
 | The boss's atlas, the arena's pieces              | `create()` (`prewarmBossAtlas`, `prewarmRaidArena`, ...) | the scene existing (it is set in `create`) |
-| **The court and its ground**                      | one picture a frame (`court-paint/`)                     | `scene.floorPending` (since 17 Dec)        |
+| **The court and its ground**                      | one picture a frame (`court-paint/`)                     | `scene.groundReady()` (since 17 Dec)       |
 | Effect sprites, the additive blend, surface marks | `create()` (`fxFor`, `prepareSurfaceTextures`)           | the same                                   |
 | **All-fighter Skins, every facing**               | `scene.restyleAhead`, a share of each frame              | `matchWarm` (since 8 Dec)                  |
 | **Each pet's picture and parts**                  | `PetFollower.load`, off the frame loop                   | `matchWarm`: `scene.petsReady`             |
@@ -80,8 +80,12 @@ Now (`apps/client/src/court-paint/`):
   picture of its ground; each frame paints the next on the page's own
   canvas and adds it as a texture. The court shows once all are in; until
   then the last ground stays. What it still waits for is in
-  `scene.floorPending`, which `arenaLoading` (the Reveal, the briefings,
-  practice's cover) waits for and counts in its bar. The Spire's next boss
+  `scene.floorPending`; `arenaLoading` (the Reveal, the briefings,
+  practice's cover) waits for `scene.groundReady()` (a ground on show and
+  nothing pending: not before the scene's first frame has asked for it) and
+  counts it in its bar. Their load bars fill in place, so the panels are
+  not built again as the load moves on (a scroll under a finger went on
+  being cut short). The Spire's next boss
   floor is asked for ahead, while its stairs are open, as before.
 - **Not in a worker.** A worker would paint on an OffscreenCanvas, which
   never antialiases a clip (Chromium reads that setting only for a page's
