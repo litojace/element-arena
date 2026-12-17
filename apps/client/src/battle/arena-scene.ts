@@ -737,6 +737,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (this.courtRaid)
       this.pillarRig ??= new kit.PillarRig(this, fighterDepth);
     this.pillarRig?.setVisible(this.courtRaid);
+    // Which ground shows, on the game's frame: the visual tests wait for it
+    // (helpers.ts pushUntilBattle), and the inspector shows it.
+    $("game").dataset.ground = id;
     // The frame grows to show the stands on desktop (see .court-view in CSS).
     document.body.classList.toggle("court-view", standsOn);
     // A court on a computer fills the window, the camera following you as
@@ -1584,6 +1587,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // whole extra full-court canvas per battle.
     this.floor = this.add.image(0, 0, "__DEFAULT").setOrigin(0).setDepth(-10);
     this.floorArena = "";
+    $("game").dataset.ground = "";
     this.ground = new kit.GroundTextures(
       this.textures,
       this.floorScale,
@@ -1594,6 +1598,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       this.ground?.destroy();
       this.ground = undefined;
       this.floorPending.clear();
+      delete $("game").dataset.ground;
       this.perfOverlay?.remove();
       this.perfOverlay = undefined;
       this.enemyBearing.remove();

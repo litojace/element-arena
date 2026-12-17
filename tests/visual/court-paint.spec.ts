@@ -3,7 +3,6 @@ import {
   exposeBattleGame,
   openHub,
   openPlayPanel,
-  pushUntilBattle,
   snap,
   startPractice,
 } from "./helpers";
@@ -68,8 +67,18 @@ test("the court is painted in a worker, and the loading screen waits for it", as
   );
   await openPlayPanel(page);
   await startPractice(page);
-  await pushUntilBattle(page);
-  await expect.poll(() => arenaScene(page)).toBeTruthy();
+  // Into the battle (not pushUntilBattle, which waits for the court).
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          (window as any).__push();
+          return document.body.classList.contains("battle-active");
+        }),
+      { timeout: 60_000 },
+    )
+    .toBe(true);
+  await expect.poll(() => arenaScene(page), { timeout: 30_000 }).toBeTruthy();
   await page.waitForTimeout(1500);
   // Asked for, not painted on the page meanwhile, and the cover stays.
   const waiting = (await arenaScene(page))!;
