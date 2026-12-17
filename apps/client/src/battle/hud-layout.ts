@@ -57,14 +57,17 @@ export function scheduleBattleLayout() {
 }
 /** A nameplate's size, measured again only when its title changes (the
  * labels move every frame by transform alone). A hidden plate is never
- * measured: it reads as 0, is not cached, and each read forces a layout. */
+ * measured (each read would force a layout): it keeps the size last
+ * measured for its title, or 0 × 0 if it has none. Reading 0 × 0 for a
+ * plate hidden during a round's break made it "fit" clear of the break's
+ * words, show, overlap them and hide again, frame after frame. */
 const nameplateSizes = new WeakMap<
   HTMLElement,
   { title: string; w: number; h: number }
 >();
 export function nameplateSize(label: HTMLElement, title: string) {
-  if (label.hidden) return { w: 0, h: 0 };
   let size = nameplateSizes.get(label);
+  if (label.hidden) return size && size.title === title ? size : { w: 0, h: 0 };
   if (!size || size.title !== title) {
     const w = label.offsetWidth,
       h = label.offsetHeight;
