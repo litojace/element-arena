@@ -89,6 +89,26 @@ test("the countdown before a round shows greetings, not a run on the spot", asyn
 
   // A round under way: you run right (the harness never answers inputs,
   // as the server doesn't once the round has ended), the opponent runs.
+  // DIAG (temporary, removed before merge): long tasks and steps from here.
+  await page.evaluate(() => {
+    const w = window as any;
+    w.__diag = [];
+    const t = () => Math.round(performance.now());
+    new PerformanceObserver((l) => {
+      for (const e of l.getEntries())
+        w.__diag.push(
+          `task ${Math.round(e.startTime)}+${Math.round(e.duration)}`,
+        );
+    }).observe({ entryTypes: ["longtask"] });
+    w.__g.events.on("prestep", () => w.__diag.push(`step ${t()}`));
+    w.__g.events.on("poststep", () => w.__diag.push(`stepped ${t()}`));
+    w.__g.events.on("postrender", () => w.__diag.push(`drawn ${t()}`));
+    w.__mark = (name: string) =>
+      w.__diag.push(
+        `${name} ${t()} ground=${document.getElementById("game")?.dataset.ground ?? "none"}`,
+      );
+    w.__mark("playing");
+  });
   await page.evaluate(() => {
     const w = window as any;
     w.__snap.phase = "playing";
@@ -109,6 +129,7 @@ test("the countdown before a round shows greetings, not a run on the spot", asyn
   // still in the snapshot, and your last inputs unanswered.
   await page.evaluate(() => {
     const w = window as any;
+    w.__mark("countdown");
     w.__snap.phase = "countdown";
     w.__snap.remaining = 3;
     w.__push();
@@ -117,6 +138,11 @@ test("the countdown before a round shows greetings, not a run on the spot", asyn
   for (let i = 0; i < 4; i++) {
     await pushAndStep(page, 300);
     expect(await poses(page)).toBe("me:wave p2:wave");
+    await page.evaluate((i) => (window as any).__mark(`check${i}`), i);
   }
+  console.log(
+    "[diag round-start timeline]",
+    (await page.evaluate(() => (window as any).__diag)).join(" | "),
+  );
   expect(errors).toEqual([]);
 });
