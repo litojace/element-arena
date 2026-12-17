@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   fadeInOut,
+  passingLight,
   riseThenThin,
   smoothstep,
 } from "../../apps/client/src/animation/fade-curves";
@@ -40,5 +41,26 @@ describe("fade curves", () => {
     expect(fadeInOut(1, 0.1, 0.2)).toBe(0);
     expect(fadeInOut(0.5, 0.1, 0.2)).toBe(1);
     expect(largestStep((k) => fadeInOut(k, 0.1, 0.2), 120)).toBeLessThan(0.15);
+  });
+
+  it("a light passed round lamps crossfades, never jumps or leaves a gap", () => {
+    const n = 6;
+    // In the middle of its turn, one lamp is full and the rest dark.
+    expect(passingLight(2.5, 2, n)).toBe(1);
+    expect(passingLight(2.5, 3, n)).toBe(0);
+    // At a hand-over both are at half.
+    expect(passingLight(3, 2, n)).toBeCloseTo(0.5);
+    expect(passingLight(3, 3, n)).toBeCloseTo(0.5);
+    // Round the loop at 60 fps over 450 ms a lamp: small steps, and the
+    // lamps together never drop below about full.
+    for (let i = 0; i < n; i++)
+      expect(
+        largestStep((k) => passingLight(k * n, i, n), n * 27),
+      ).toBeLessThan(0.2);
+    for (let r = 0; r < n; r += 0.01) {
+      let sum = 0;
+      for (let i = 0; i < n; i++) sum += passingLight(r, i, n);
+      expect(sum).toBeGreaterThan(0.99);
+    }
   });
 });
