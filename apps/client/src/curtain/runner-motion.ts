@@ -33,6 +33,8 @@ let target = 0;
 let gait: RunnerGait = standingAt(0);
 let frame = 0;
 let last = 0;
+/** Whether the new bar's runner has been put where the bar starts. */
+let placed = false;
 
 /** A new bar (a new curtain): the runner starts standing at its start. */
 export function runnerBar(
@@ -46,6 +48,7 @@ export function runnerBar(
   bar = { meter, runner, leg, shown };
   target = 0;
   finishBy = 0;
+  placed = false;
   gait = standingAt(0);
   draw();
 }
@@ -59,7 +62,10 @@ export function runnerLegIs(leg: number) {
 export function runnerTo(progress: number) {
   target = Math.min(1, Math.max(0, progress));
   if (!bar) return;
-  if (reducedMotion()) {
+  // A new bar starts where its value is, as it always did: the runner
+  // walks from there, never in from beyond the bar's start.
+  if (!placed || reducedMotion()) {
+    placed = true;
     gait = standingAt(target);
     return draw();
   }

@@ -56,6 +56,7 @@ describe("the runner's driver (curtain/runner-motion.ts)", () => {
   // phone it then stood at 94% while the curtain faded (17 Dec).
   it("keeps going when its first frame is stamped before it was asked", () => {
     runnerBar(element(426, 120), element(120, 120), 0.0851);
+    runnerTo(0.04);
     clock = performance.now();
     runnerTo(0.94);
     // The first frame began 5 ms before the call.
@@ -70,5 +71,19 @@ describe("the runner's driver (curtain/runner-motion.ts)", () => {
     frame(now - 3);
     for (let i = 1; i <= 30; i++) frame(now + i * (1000 / 60));
     expect(runnerShown()).toBe(1);
+  });
+
+  // A curtain's bar starts at its first value (4%) at once, as it always
+  // did. Walking in from 0, the runner stood past the bar's start for its
+  // first moments, off the left of a painting's layout (CI, 17 Dec).
+  it("puts a new bar's runner at the bar's first value", () => {
+    runnerBar(element(426, 120), element(120, 120), 0.0851);
+    runnerTo(0.04);
+    expect(runnerShown()).toBe(0.04);
+    expect(frames.length).toBe(0);
+    // After that it walks.
+    runnerTo(0.3);
+    expect(runnerShown()).toBe(0.04);
+    expect(frames.length).toBe(1);
   });
 });
