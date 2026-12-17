@@ -2519,8 +2519,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     }
   }
   update(_time: number, smoothed: number) {
-    // The ground is painted across frames: one picture a frame.
-    this.ground?.paintOne();
+    // The ground is painted across frames (court-paint/ground-textures.ts).
+    this.ground?.step();
     // Art found blank goes first, so its fighter is asked for again below.
     this.runArtChecks(performance.now());
     // A fighter still loading is drawn as a stand-in (readyRig) while its
