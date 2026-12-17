@@ -108,7 +108,8 @@ for (const size of SIZES)
 // at least 48 px across (the Pets tab sat at 43-44 px and failed above on
 // CI, 17 Dec), and all five fit beside Close without the row scrolling
 // (Vietnamese's "Điện Thần thoại" pushed it 20 px past Close at 1024 px).
-// Mythic Hall says its short word on a tablet, as on a phone.
+// Mythic Hall says its short word on a tablet, as on a phone, and each
+// word sits in the middle of its tab, so the gaps between them are even.
 for (const size of SIZES)
   for (const lang of ["en", "es", "vi"])
     test(`the tablet Shop's tabs each keep 48 px and fit beside Close (${lang}, ${size.width}x${size.height})`, async ({
@@ -157,12 +158,34 @@ for (const size of SIZES)
                 (b) => b.getBoundingClientRect().right - close.left,
               ),
             ),
+            // Each word's middle against its tab's (the words' own boxes,
+            // read through a range over the button's text).
+            offCentre: buttons
+              .map((b) => {
+                const range = document.createRange();
+                range.selectNodeContents(b);
+                const words = [...range.getClientRects()].filter(
+                  (r) => r.width > 0,
+                );
+                const left = Math.min(...words.map((r) => r.left)),
+                  right = Math.max(...words.map((r) => r.right)),
+                  box = b.getBoundingClientRect();
+                return {
+                  name: b.innerText.trim(),
+                  off:
+                    Math.round(
+                      ((left + right) / 2 - (box.left + box.right) / 2) * 10,
+                    ) / 10,
+                };
+              })
+              .filter((b) => Math.abs(b.off) > 1),
             more: [...tabs.querySelectorAll<HTMLElement>(".fit-tab-more")].some(
               (m) => m.getBoundingClientRect().width > 0,
             ),
           };
         });
         expect(row.narrow, "tabs under 48 px").toEqual([]);
+        expect(row.offCentre, "words off their tab's middle").toEqual([]);
         // Neighbouring tabs: one height.
         expect(row.heights).toHaveLength(1);
         expect(row.scrolls, "the tab row scrolls").toBeLessThanOrEqual(0);

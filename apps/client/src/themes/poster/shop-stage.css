@@ -233,10 +233,14 @@
    failed poster-shop-tablet on CI, 17 Dec). Mythic Hall says its short
    word here, as on phones, which pays for that room and keeps the five
    tabs clear of Close in Vietnamese too (at 1024 px "Điện Thần thoại"
-   pushed the row 20 px past it). All five share the one rule. */
+   pushed the row 20 px past it). All five share the one rule, each word
+   centred in its tab. */
 @media (max-width: 1200px) and (min-height: 501px) {
   :root[data-ui="poster"] .fit-room .fit-head .ui-tabs > button[role="tab"] {
     min-width: 48px;
+    /* A word narrower than that sits in the middle of its tab, so the
+       gaps between the five words stay even ("SET" sat at the left). */
+    justify-content: center;
   }
   :root[data-ui="poster"] .fit-room .fit-head .fit-tab-more {
     display: none;
