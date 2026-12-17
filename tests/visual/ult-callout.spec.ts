@@ -156,12 +156,9 @@ for (const { size, mode, lang } of CASES)
       await expect(page.locator(".ult-callout")).toHaveCount(1);
       // Kept on the page while it is measured and checked (a slow renderer
       // can take longer than it shows), then let go.
-      const hold = (paused: boolean) =>
-        page.evaluate((paused) => {
-          (window as any).__ultGame.scene.getScene("arena").time.paused =
-            paused;
-        }, paused);
-      await hold(true);
+      await page.evaluate(() => {
+        (window as any).__ultGame.scene.getScene("arena").time.paused = true;
+      });
       // Swept in (240 ms), holding until 820 ms.
       await page.waitForTimeout(400);
       const found = await problems(page);
@@ -188,11 +185,24 @@ for (const { size, mode, lang } of CASES)
           root: ".ult-callout",
         });
       }
-      await hold(false);
-      // Gone again after about a second: nothing stays in the way.
-      await expect(page.locator(".ult-callout")).toHaveCount(0, {
-        timeout: 3000,
+      // Gone again after about a second (1.18 s) of the game's clock, which
+      // lives it: nothing stays in the way. Measured on that clock, not the
+      // wall's: Phaser smooths and caps each frame's step, so on CI's slow
+      // desktop renderer a game second takes several real ones.
+      await page.evaluate(() => {
+        const w = window as any,
+          scene = w.__ultGame.scene.getScene("arena");
+        w.__ultDue = false;
+        scene.time.paused = false;
+        scene.time.delayedCall(1300, () => (w.__ultDue = true));
       });
+      await expect
+        .poll(() => page.evaluate(() => (window as any).__ultDue), {
+          timeout: 30_000,
+        })
+        .toBe(true);
+      // Checked once, now (a locator's timeout of 0 would wait forever).
+      expect(await page.locator(".ult-callout").count()).toBe(0);
       expect(errors).toEqual([]);
     } finally {
       await context.close();
