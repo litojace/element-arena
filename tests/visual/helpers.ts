@@ -306,7 +306,7 @@ export async function pushUntilBattle(page: Page) {
       { timeout: 60_000, intervals: [400] },
     )
     .toBe(true);
-  // The ground is painted off the frame (court-paint/): once the battle's
+  // The ground is painted across frames (court-paint/): once the battle's
   // renderer is up, wait until its scene shows the court (#game's
   // data-ground). A test that holds the renderer back never has one.
   await expect

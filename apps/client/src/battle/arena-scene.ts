@@ -371,12 +371,12 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   floorArena: string = "classic";
   floorScale = new Map<string, number>();
   /**
-   * The court on show's pictures still being painted off the frame
+   * The court on show's pictures still being painted across frames
    * (court-paint/): it switches once all are in, and the loading screen's
    * I'm ready waits for them (arenaLoading).
    */
   floorPending = new Set<string>();
-  /** Paints the ground off the frame and adds it a texture a frame. */
+  /** Paints the ground across frames: one picture a frame. */
   ground?: GroundTextures;
   /**
    * Each duel court's stone blocks, as pictures that sort with the fighters
@@ -416,7 +416,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   spirePrepared = "";
   /**
    * An arena's floor (2x on dense screens): a painted floor's job, painted
-   * off the frame by `ground` (court-paint/). An old Graphics floor has no
+   * across frames by `ground` (court-paint/). An old Graphics floor has no
    * job: it is baked here at once.
    */
   floorJob(id: string, layout?: CourtLayout): PaintJob | undefined {
@@ -491,7 +491,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       this.cameras.main.setBackgroundColor(ARENA_BACKGROUND);
       return;
     }
-    // Painted off the frame before showArena shows this court (court-paint/).
+    // Painted across frames before showArena shows this court (court-paint/).
     const key = `raid-world-${id}`;
     const s = kit.WORLD_DENSITY;
     const texture = this.textures.get(key);
@@ -553,7 +553,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       bake: floorBake(),
     }));
   }
-  /** Place a court's blocks, painted off the frame (once per court and layout). */
+  /** Place a court's blocks, painted across frames (once per court and layout). */
   private ensureBlocks(id: CourtId, layout: CourtLayout) {
     const name = kit.courtLayoutKey(id, layout);
     if (this.courtBlocks.has(name)) return this.courtBlocks.get(name)!;
@@ -616,9 +616,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             ? arena
             : undefined
         : undefined;
-    // Every picture of this ground is painted off the frame (court-paint/):
+    // Every picture of this ground is painted across frames (court-paint/):
     // until all are in, the last ground stays (under the loading screen,
-    // which waits for floorPending), and no frame freezes to paint it.
+    // which waits for floorPending), and no frame paints more than one.
     const floorJob = this.floorJob(
       floorId,
       court ? (layout ?? ARENAS[court]) : undefined,
@@ -1581,9 +1581,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // (the first hit, the first skill, the first pillar to crumble).
     kit.fxFor(this);
     kit.prepareSurfaceTextures(this);
-    // The floor picture: showArena has the room's court painted off the
-    // frame (once per arena, at floorBake's density, court-paint/) and shows
-    // it once it is in. No stand-in court is painted first: that was a
+    // The floor picture: showArena has the room's court painted across
+    // frames (once per arena, at floorBake's density, court-paint/) and
+    // shows it once it is in. No stand-in court is painted first: that was a
     // whole extra full-court canvas per battle.
     this.floor = this.add.image(0, 0, "__DEFAULT").setOrigin(0).setDepth(-10);
     this.floorArena = "";
@@ -2519,8 +2519,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     }
   }
   update(_time: number, smoothed: number) {
-    // A ground picture painted off the frame becomes a texture: one a frame.
-    this.ground?.addOne();
+    // The ground is painted across frames: one picture a frame.
+    this.ground?.paintOne();
     // Art found blank goes first, so its fighter is asked for again below.
     this.runArtChecks(performance.now());
     // A fighter still loading is drawn as a stand-in (readyRig) while its

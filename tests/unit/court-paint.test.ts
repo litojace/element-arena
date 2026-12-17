@@ -10,8 +10,8 @@ import {
 } from "../../apps/client/src/court-paint/jobs";
 
 /*
- * A match's ground is painted off the frame (court-paint/,
- * docs/match-preload.md "The court is painted off the frame"): the first
+ * A match's ground is painted across frames (court-paint/,
+ * docs/match-preload.md "The court is painted across frames"): the first
  * show of a court used to paint and upload its floor and the pieces round
  * it in one frame on the page (3.6 s frozen at a 4x CPU throttle, #1391).
  */
@@ -93,9 +93,9 @@ describe("court-paint jobs", () => {
     expect(isRaidArtwork("spire-z1")).toBe(false);
   });
 
-  it("the battle scene paints no ground on the page itself", () => {
-    // Its ground goes through the worker's jobs (court-paint/jobs.ts); a
-    // painter called straight from the scene would freeze a frame again.
+  it("the battle scene paints no ground itself", () => {
+    // Its ground goes through the jobs (court-paint/), one picture a frame:
+    // a painter called straight from the scene would freeze a frame again.
     const scene = readFileSync("apps/client/src/battle/arena-scene.ts", "utf8");
     for (const painter of [
       "paintCourtFloor",

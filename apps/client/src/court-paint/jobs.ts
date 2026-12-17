@@ -30,10 +30,9 @@ import type { RaidWorldId } from "../world-art";
 
 /**
  * One baked picture of a match's ground (docs/match-preload.md, "The
- * court is painted off the frame"): a court's floor and the pieces round
- * it, a raid's or the Spire's floor, a raid's world. The same table paints
- * it in the court-paint worker and, where there is no worker, on the page,
- * so both make the same picture.
+ * court is painted across frames"): a court's floor and the pieces round
+ * it, a raid's or the Spire's floor, a raid's world, a court's block. One
+ * picture is painted a frame (ground-textures.ts).
  */
 export type PaintJob =
   | {

@@ -1,26 +1,30 @@
 import type Phaser from "phaser";
+import { addCanvasTexture } from "../canvas-texture";
 import {
   isRaidArtwork,
+  paintJob,
   paintJobDensity,
   paintJobKey,
+  paintJobSize,
   type PaintJob,
 } from "./jobs";
-import { paintPool, type PaintedPicture } from "./paint-pool";
 
 /**
- * A battle scene's ground pictures as textures (docs/match-preload.md, "The
- * court is painted off the frame"). Asked for, each is painted off the
- * frame (paint-pool.ts), then added as a texture at most one a frame, so
- * no frame pays for more than one GPU upload. The scene's `pending` set
- * (ArenaScene.floorPending) holds what the court on show still waits for:
- * the loading screen waits for it to empty (arenaLoading).
+ * A battle scene's ground pictures, painted across frames
+ * (docs/match-preload.md, "The court is painted across frames"). Asked for,
+ * each waits in a queue; each frame paints one on the page and adds it as a
+ * texture, so no frame paints or uploads more than one. The scene's
+ * `pending` set (ArenaScene.floorPending) holds what the court on show
+ * still waits for: the loading screen waits for it to empty (arenaLoading).
+ *
+ * On the page's own <canvas>, as before: an OffscreenCanvas (a worker's)
+ * never antialiases a clip, and the court painters clip hundreds of times.
  */
 export class GroundTextures {
-  /** Asked for and not yet a texture, by key. */
-  private asked = new Map<string, PaintJob>();
-  /** Painted, waiting for their frame to be added. */
-  private painted: { job: PaintJob; picture: PaintedPicture }[] = [];
-  private gone = false;
+  /** Asked for and not yet a texture, in the order asked. */
+  private queue: PaintJob[] = [];
+  /** Pictures that failed to paint: not asked for again in this scene. */
+  private failed = new Set<string>();
 
   constructor(
     private textures: Phaser.Textures.TextureManager,
@@ -32,90 +36,65 @@ export class GroundTextures {
 
   /**
    * Are all these pictures textures yet? Those that aren't are asked for
-   * (once) and stay in `pending` until they are.
+   * (once) and stay in `pending` until they are. One that failed to paint
+   * counts as done (its error is logged): the court shows without it rather
+   * than never.
    */
   ready(jobs: readonly PaintJob[]) {
     this.pending.clear();
     for (const job of jobs) {
       const key = paintJobKey(job);
-      if (this.textures.exists(key)) continue;
+      if (this.textures.exists(key) || this.failed.has(key)) continue;
       this.pending.add(key);
       this.ask(job);
     }
     return this.pending.size === 0;
   }
 
-  /** Paint this picture ahead (the Spire's next floor), waiting for nothing. */
+  /** Paint this picture in a coming frame (the Spire's next floor), waiting for nothing. */
   ask(job: PaintJob) {
     const key = paintJobKey(job);
-    if (this.asked.has(key) || this.textures.exists(key)) return;
-    this.asked.set(key, job);
-    paintPool.paint(job).then(
-      (picture) => {
-        if (this.gone || this.asked.get(key) !== job) {
-          release(picture);
-          return;
-        }
-        this.painted.push({ job, picture });
-      },
-      (error: unknown) => {
-        // Painted on the page too and still failed: say so, and ask again
-        // the next time this picture is wanted.
-        console.error(error);
-        if (this.asked.get(key) === job) this.asked.delete(key);
-      },
-    );
+    if (this.textures.exists(key)) return;
+    if (this.queue.some((queued) => paintJobKey(queued) === key)) return;
+    this.queue.push(job);
   }
 
-  /** Add the next painted picture as a texture: one a frame. */
-  addOne() {
-    const next = this.painted.shift();
-    if (!next) return;
-    const { job, picture } = next;
+  /** This frame's picture: paint the next one asked for and add it as a texture. */
+  paintOne() {
+    const job = this.queue.shift();
+    if (!job) return;
     const key = paintJobKey(job);
-    this.asked.delete(key);
-    if (this.textures.exists(key)) {
-      release(picture);
-      return;
+    if (this.textures.exists(key)) return;
+    try {
+      const { width, height } = paintJobSize(job);
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      paintJob(canvas.getContext("2d")!, job);
+      // Raid floors say which artwork they are (the tests read it).
+      if (job.kind === "floor" && isRaidArtwork(job.id))
+        canvas.dataset.raidArtwork = job.id;
+      this.scale.set(key, paintJobDensity(job));
+      addCanvasTexture(this.textures, key, canvas);
+    } catch (error) {
+      this.failed.add(key);
+      console.error(
+        `court-paint: ${key} failed to paint (${job.kind}): ${error instanceof Error ? error.message : String(error)}`,
+      );
     }
-    this.scale.set(key, paintJobDensity(job));
-    // Raid floors say which artwork they are (the tests read it).
-    if (job.kind === "floor" && isRaidArtwork(job.id))
-      markArtwork(picture, job.id);
-    this.textures.addImage(key, picture as unknown as HTMLImageElement);
     this.pending.delete(key);
   }
 
-  /** The scene is going: drop what is still on its way. */
+  /** The scene is going: drop what is still asked for. */
   destroy() {
-    this.gone = true;
-    for (const { picture } of this.painted) release(picture);
-    this.painted = [];
-    this.asked.clear();
+    this.queue = [];
   }
 }
 
 /**
  * Give a picture's memory back now (a phone can't wait for a collection):
- * an ImageBitmap is closed, a canvas emptied.
+ * a canvas emptied.
  */
 export function release(picture: unknown) {
-  if (typeof ImageBitmap === "function" && picture instanceof ImageBitmap)
-    picture.close();
-  else if (picture instanceof HTMLCanvasElement)
-    picture.width = picture.height = 0;
-}
-
-/**
- * The artwork a raid floor's picture shows, as `dataset.raidArtwork` (as a
- * floor canvas carried it before the worker): the visual tests read it off
- * the floor's texture source.
- */
-function markArtwork(picture: PaintedPicture, id: string) {
-  if (picture instanceof HTMLCanvasElement) picture.dataset.raidArtwork = id;
-  else
-    Object.defineProperty(picture, "dataset", {
-      value: { raidArtwork: id },
-      configurable: true,
-    });
+  if (picture instanceof HTMLCanvasElement) picture.width = picture.height = 0;
 }
