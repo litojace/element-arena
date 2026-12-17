@@ -12,6 +12,7 @@ import {
   spireCourtLayout,
 } from "../../packages/shared/src/spire-court";
 import { SPIRE_BUILT_TOP } from "../../packages/shared/src/spire";
+import { RAID_OVERSCROLL } from "../../apps/client/src/raid-camera";
 import { somnaraPads } from "../../packages/shared/src/raid-somnara";
 import { ASCENDANT_SNOOZAKU } from "../../packages/shared/src/raid-ascendant";
 import { PRISMATAIL } from "../../packages/shared/src/raid-prismatail";
@@ -154,11 +155,13 @@ for (const size of SIZES)
         await page.waitForTimeout(600);
         const c = await court(page);
         // Desktop and tablets: the whole court is in view (the raid camera).
-        // Phones follow the raider: the court covers the screen, never past
-        // its edges (at most its full width: RAID_FOLLOW_ZOOM is 1).
+        // Phones follow the raider, halfway between the whole court and
+        // PvP's zoom (raid-camera.ts, raidFollowZoom): never further out
+        // than the whole court, which a phone's wide screen shows with its
+        // sky past the side walls.
         if (size.phone && size.height <= 600) {
-          expect(c.view.w).toBeLessThanOrEqual(1600.5);
-          expect(c.view.h).toBeLessThanOrEqual(900.5);
+          expect(c.view.w).toBeLessThanOrEqual(1600 + 2 * RAID_OVERSCROLL);
+          expect(c.view.h).toBeLessThan(899);
         } else {
           expect(c.view.w).toBeGreaterThanOrEqual(1599);
           expect(c.view.h).toBeGreaterThanOrEqual(899);
