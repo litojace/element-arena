@@ -1,3 +1,4 @@
+import { refreshMail } from "../app/mail-wiring";
 import type { Socket } from "socket.io-client";
 import type { Reply } from "../../../../packages/shared/src/index";
 import { HONOR_REWARDS } from "../../../../packages/shared/src/accounts";
@@ -234,6 +235,8 @@ export function registerSessionEvents(
   // Announcements from the admins (announcements.ts): at once to every open game.
   socket.on("announcement", (data: unknown) => announcements.receive(data));
   socket.on("announcement-ended", (data: unknown) => announcements.end(data));
+  // System mail (mail-wiring.ts): the team sent or ended one.
+  socket.on("mail", () => refreshMail(true));
   // A deploy is replacing the server (docs/server-updates.md). A newer server
   // already takes new connections: this one moves there as soon as it is out
   // of a room (a match, its results, a watched one), so every new match starts

@@ -183,17 +183,17 @@
     font-size: calc(13px * var(--text-scale, 1));
     letter-spacing: 0.04em;
   }
-  .chat-tab[data-chat-tab="friend"] {
+  .chat-tab:is([data-chat-tab="friend"], [data-chat-tab="system"]) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-width: 44px;
     padding: 0 8px;
   }
-  .chat-tab[data-chat-tab="friend"] svg {
+  .chat-tab:is([data-chat-tab="friend"], [data-chat-tab="system"]) svg {
     display: block;
   }
-  .chat-tab[data-chat-tab="friend"] span {
+  .chat-tab:is([data-chat-tab="friend"], [data-chat-tab="system"]) span {
     display: none;
   }
 }
@@ -223,18 +223,18 @@
     letter-spacing: 0.04em;
   }
   .chat-tab:first-child:nth-last-child(n + 4)
-    ~ .chat-tab[data-chat-tab="friend"] {
+    ~ .chat-tab:is([data-chat-tab="friend"], [data-chat-tab="system"]) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
   }
   .chat-tab:first-child:nth-last-child(n + 4)
-    ~ .chat-tab[data-chat-tab="friend"]
+    ~ .chat-tab:is([data-chat-tab="friend"], [data-chat-tab="system"])
     svg {
     display: block;
   }
   .chat-tab:first-child:nth-last-child(n + 4)
-    ~ .chat-tab[data-chat-tab="friend"]
+    ~ .chat-tab:is([data-chat-tab="friend"], [data-chat-tab="system"])
     span {
     display: none;
   }

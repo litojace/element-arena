@@ -131,4 +131,27 @@ export const chat = {
 
   // The stamp before a line said yesterday ("Yesterday 9:42 PM").
   "chat.time.yesterday": "Yesterday {time}",
+
+  // System mail (mailbox-view.ts): notices and gifts from the team.
+  "chat.mail.tab": "System",
+  "chat.mail.from": "From the team",
+  "chat.mail.left.days": "{n}d left",
+  "chat.mail.left.hours": "{n}h left",
+  "chat.mail.left.soon": "Ends within the hour",
+  "chat.mail.gift": "Gift",
+  "chat.mail.claim": "Claim",
+  "chat.mail.claimed": "Claimed",
+  "chat.mail.expired": "Expired",
+  "chat.mail.loading": "Checking your mail…",
+  "chat.mail.empty": "No mail yet. Notices and gifts from the team land here.",
+  "chat.mail.failed": "Couldn't load your mail. Try again in a bit.",
+  "chat.mail.claimFailed": "Couldn't claim that one. Try again.",
+  "chat.mail.got": "Claimed! {gift}",
+  "chat.mail.got.coins": "+{n} coins",
+  "chat.mail.got.shards": "+{n} Void Shards",
+  "chat.mail.got.item": "+1 item",
+  "chat.mail.got.items": "+{n} items",
+  "chat.mail.got.title": "+1 title",
+  "chat.mail.got.titles": "+{n} titles",
+  "chat.mail.got.nothing": "Claimed! You already had all of it.",
 };

@@ -14,6 +14,9 @@
  * - With the keyboard up (iPhone), the drawer shrinks to the room above it:
  *   measured from visualViewport when it resizes, never every frame.
  *
+ * - System (signed-in players): mail from the team, notices and gifts
+ *   (mailbox.ts, mailbox-view.ts; docs/system-mail.md), after Friends.
+ *
  * Lines are built with textContent: nothing a player types becomes markup.
  */
 import {
@@ -32,6 +35,8 @@ import { serverText } from "../i18n/server-text";
 import { setHudAttribute, setHudHidden, setHudText } from "../hud-dom";
 import { needsStamp, stampLong, stampText } from "./chat-time";
 import type { PushState } from "./push-setup";
+import type { MailboxStore } from "./mailbox";
+import { mailRows } from "./mailbox-view";
 import { quickLine, refusalLine } from "./quick-line";
 import { locale, t } from "../i18n";
 
@@ -66,6 +71,12 @@ export interface ChatHooks {
   report(channel: ChatChannel, lineId: number, to?: string): Promise<Reply>;
   /** The player picked a chat setting (keep it, tell the server). */
   setMode(mode: ChatMode): void;
+  /** System mail (signed-in players): the System tab shows it. */
+  mailbox?: MailboxStore;
+  /** A claim gave this: say so (the game's toast). */
+  claimed?(
+    given: import("../../../../packages/shared/src/mail").MailClaimResult,
+  ): void;
   /**
    * Notifications of friends' messages on this device (push-setup.ts):
    * what it can do, and turning them on or off (from the tap itself).
@@ -91,6 +102,8 @@ export interface ChatView {
   setUnread(byFriend: Record<string, number>): void;
   /** Open the chat on a conversation with this friend (the Friends list). */
   openFriend(id: string, name: string): void;
+  /** Open the chat on the System tab (mail from the team). */
+  openMail(): void;
   /** Put the hub button at this spot (px from the top left). */
   placeButton(x: number, y: number): void;
   isOpen(): boolean;
@@ -160,7 +173,7 @@ export function mountChat(hooks: ChatHooks): ChatView {
     )
     .join(
       "",
-    )}</div><p class="chat-mode-note"></p><div class="chat-push" hidden><button type="button" role="switch" class="chat-push-toggle" aria-checked="false">${t("chat.push.toggle")}</button><p class="chat-push-note"></p><button type="button" role="switch" class="chat-news-toggle" aria-checked="true" hidden>${t("chat.news.toggle")}</button></div></div><div class="chat-with" hidden><button type="button" class="chat-back" aria-label="${t("chat.back")}">${menuIcon("back")}</button><b></b></div><ol class="chat-lines" aria-live="polite"></ol><p class="chat-empty" hidden></p><div class="chat-quick" role="group" aria-label="${t("chat.quickChat")}">${CHIPS.map((q) => `<button type="button" class="chat-chip" data-chat-quick="${q}">${quickLine(q)}</button>`).join("")}</div><form class="chat-form"><input id="chat-input" class="chat-input" type="text" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" maxlength="${CHAT_LIMITS.length}" aria-label="${t("chat.input")}"><button type="submit" class="chat-send" aria-label="${t("chat.send")}">${iconLabel("send", t("chat.send"))}</button></form><p class="chat-note" role="status"></p>`;
+    )}</div><p class="chat-mode-note"></p><div class="chat-push" hidden><button type="button" role="switch" class="chat-push-toggle" aria-checked="false">${t("chat.push.toggle")}</button><p class="chat-push-note"></p><button type="button" role="switch" class="chat-news-toggle" aria-checked="true" hidden>${t("chat.news.toggle")}</button></div></div><div class="chat-with" hidden><button type="button" class="chat-back" aria-label="${t("chat.back")}">${menuIcon("back")}</button><b></b></div><ol class="chat-lines" aria-live="polite"></ol><ol class="chat-mail" aria-label="${t("chat.mail.tab")}" hidden></ol><p class="chat-empty" hidden></p><div class="chat-quick" role="group" aria-label="${t("chat.quickChat")}">${CHIPS.map((q) => `<button type="button" class="chat-chip" data-chat-quick="${q}">${quickLine(q)}</button>`).join("")}</div><form class="chat-form"><input id="chat-input" class="chat-input" type="text" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" maxlength="${CHAT_LIMITS.length}" aria-label="${t("chat.input")}"><button type="submit" class="chat-send" aria-label="${t("chat.send")}">${iconLabel("send", t("chat.send"))}</button></form><p class="chat-note" role="status"></p>`;
   document.body.append(button, drawer);
   const tabs = drawer.querySelector<HTMLElement>(".chat-tabs")!;
   const list = drawer.querySelector<HTMLOListElement>(".chat-lines")!;
@@ -171,6 +184,7 @@ export function mountChat(hooks: ChatHooks): ChatView {
   const note = drawer.querySelector<HTMLElement>(".chat-note")!;
   const gear = drawer.querySelector<HTMLButtonElement>(".chat-gear")!;
   const prefs = drawer.querySelector<HTMLElement>(".chat-prefs")!;
+  const mailList = drawer.querySelector<HTMLOListElement>(".chat-mail")!;
 
   const lines: Record<ChatChannel, ChatLine[]> = {
     party: [],
@@ -213,6 +227,13 @@ export function mountChat(hooks: ChatHooks): ChatView {
   let place: ChatPlace = "none";
   let freeText = false;
   let mode: ChatMode = "free";
+  /** The System tab is the one showing (`active` keeps the channel to
+   *  go back to). */
+  let mailActive = false;
+  /** The mail whose message is open. */
+  let mailOpenId: number | null = null;
+  /** The System tab shows for a signed-in player, wherever they are. */
+  const hasMail = () => !!hooks.mailbox && !!hooks.me();
   /** Players muted on this device for this session (their lines hidden). */
   const muted = new Set<string>();
   let noteTimer = 0;
@@ -329,13 +350,27 @@ export function mountChat(hooks: ChatHooks): ChatView {
     li.after(menu);
   }
 
+  const count = (n: number) =>
+    n ? `<i>${Math.min(n, 9)}${n > 9 ? "+" : ""}</i>` : "";
   function renderTabs() {
-    tabs.innerHTML = open
-      .map(
-        (c) =>
-          `<button type="button" role="tab" class="chat-tab" data-chat-tab="${c}" aria-selected="${c === active}"${c === "friend" ? ` aria-label="${LABEL[c]}"` : ""}>${c === "friend" ? `${menuIcon("friends")}<span>${LABEL[c]}</span>` : LABEL[c]}${unseen[c] && c !== active ? `<i>${Math.min(unseen[c], 9)}${unseen[c] > 9 ? "+" : ""}</i>` : ""}</button>`,
-      )
-      .join("");
+    tabs.innerHTML =
+      open
+        .map(
+          (c) =>
+            `<button type="button" role="tab" class="chat-tab" data-chat-tab="${c}" aria-selected="${c === active && !mailActive}"${c === "friend" ? ` aria-label="${LABEL[c]}"` : ""}>${c === "friend" ? `${menuIcon("friends")}<span>${LABEL[c]}</span>` : LABEL[c]}${c !== active || mailActive ? count(unseen[c]) : ""}</button>`,
+        )
+        .join("") +
+      (hasMail()
+        ? `<button type="button" role="tab" class="chat-tab" data-chat-tab="system" aria-selected="${mailActive}" aria-label="${t("chat.mail.tab")}">${menuIcon("mail")}<span>${t("chat.mail.tab")}</span>${count(hooks.mailbox!.unseen())}</button>`
+        : "");
+  }
+  /** The System tab's rows; mail on screen is read (on the server). */
+  function renderMail() {
+    const box = hooks.mailbox;
+    if (!box) return;
+    mailList.replaceChildren(...mailRows(box.mail(), box.now(), mailOpenId));
+    if (mailActive && !drawer.hidden)
+      box.markRead((box.mail() ?? []).map((m) => m.id));
   }
 
   /** The Friends tab without a conversation open: your friends. */
@@ -377,6 +412,9 @@ export function mountChat(hooks: ChatHooks): ChatView {
   }
 
   function renderLines() {
+    drawer.classList.toggle("is-mail", mailActive);
+    mailList.hidden = !mailActive;
+    if (mailActive) return renderMail();
     const listing = active === "friend" && !friendTo && mode !== "off";
     drawer.classList.toggle("is-listing", listing);
     const head = drawer.querySelector<HTMLElement>(".chat-with")!;
@@ -445,8 +483,12 @@ export function mountChat(hooks: ChatHooks): ChatView {
     const total = open.reduce(
       // (Friends counts every friend's unread, the open one aside.)
       (n, c) =>
-        n + (drawer.hidden || c !== active || c === "friend" ? unseen[c] : 0),
-      0,
+        n +
+        (drawer.hidden || c !== active || mailActive || c === "friend"
+          ? unseen[c]
+          : 0),
+      // Mail: unread, or a gift still waiting (even with the tab open).
+      hasMail() ? hooks.mailbox!.unseen() : 0,
     );
     // Called with every battle snapshot (main.ts syncChat): the same count
     // must write nothing (hud-dom.ts).
@@ -516,6 +558,7 @@ export function mountChat(hooks: ChatHooks): ChatView {
   }
 
   function select(c: ChatChannel | null) {
+    mailActive = false;
     active = c;
     if (c === "friend") {
       // The list is read again each time (a friend added a moment ago).
@@ -530,6 +573,21 @@ export function mountChat(hooks: ChatHooks): ChatView {
     renderLines();
     renderForm();
     renderBadge();
+  }
+
+  /** The System tab: the mail as last loaded, then asked for again. */
+  function selectMail() {
+    if (!hasMail()) return select(active);
+    mailActive = true;
+    input.blur();
+    renderTabs();
+    renderLines();
+    renderBadge();
+    void hooks.mailbox!.load().catch(() => {
+      // Offline, or the server's database isn't updated yet: the note.
+      if (mailActive && hooks.mailbox!.mail() === null)
+        say(t("chat.mail.failed"));
+    });
   }
 
   // The keyboard (iPhone): the drawer keeps to the room above it.
@@ -551,7 +609,8 @@ export function mountChat(hooks: ChatHooks): ChatView {
     button.setAttribute("aria-expanded", String(want));
     document.body.classList.toggle("chat-open", want);
     if (want) {
-      if (!active || !open.includes(active)) select(open[0] ?? null);
+      if (mailActive && hasMail()) selectMail();
+      else if (!active || !open.includes(active)) select(open[0] ?? null);
       else select(active);
       fitKeyboard();
     } else {
@@ -668,7 +727,38 @@ export function mountChat(hooks: ChatHooks): ChatView {
     const tab = (e.target as HTMLElement).closest<HTMLElement>(
       "[data-chat-tab]",
     );
-    if (tab) select(tab.dataset.chatTab as ChatChannel);
+    if (!tab) return;
+    if (tab.dataset.chatTab === "system") selectMail();
+    else select(tab.dataset.chatTab as ChatChannel);
+  });
+  // System mail: a row's head opens its message; CLAIM takes its gift.
+  mailList.addEventListener("click", async (e) => {
+    const target = e.target as HTMLElement;
+    const head = target.closest<HTMLElement>("[data-mail-open]");
+    if (head) {
+      const id = Number(head.dataset.mailOpen);
+      mailOpenId = mailOpenId === id ? null : id;
+      renderMail();
+      return;
+    }
+    const claim = target.closest<HTMLButtonElement>("[data-mail-claim]");
+    if (!claim || claim.disabled || !hooks.mailbox) return;
+    claim.disabled = true;
+    try {
+      hooks.claimed?.(
+        await hooks.mailbox.claim(Number(claim.dataset.mailClaim)),
+      );
+    } catch (error) {
+      claim.disabled = false;
+      say(error instanceof Error ? error.message : t("chat.mail.claimFailed"));
+      // It may have expired or been taken on another device: ask again.
+      void hooks.mailbox.load().catch(() => {});
+    }
+  });
+  hooks.mailbox?.onChange(() => {
+    renderTabs();
+    if (mailActive) renderMail();
+    renderBadge();
   });
   quick.addEventListener("click", async (e) => {
     const chip = (e.target as HTMLElement).closest<HTMLElement>(
@@ -761,11 +851,19 @@ export function mountChat(hooks: ChatHooks): ChatView {
         (c) => c !== "friend" && !was.split(",").includes(c),
       );
       if (fresh && was) active = fresh;
+      if (mailActive && !hasMail()) mailActive = false;
       setHudHidden(button, place === "none" || !hooks.me());
       if (button.dataset.place !== place) button.dataset.place = place;
       if (button.hidden) setOpen(false);
-      if (open.join() !== was && !drawer.hidden)
-        select(active && open.includes(active) ? active : (open[0] ?? null));
+      if (open.join() !== was && !drawer.hidden) {
+        const next =
+          active && open.includes(active) ? active : (open[0] ?? null);
+        // The System tab stays open; it goes back to this channel later.
+        if (mailActive) {
+          active = next;
+          renderTabs();
+        } else select(next);
+      }
       renderBadge();
     },
     receive(line) {
@@ -830,6 +928,11 @@ export function mountChat(hooks: ChatHooks): ChatView {
       countFriends();
       renderTabs();
       renderBadge();
+    },
+    openMail() {
+      if (!hasMail() || button.hidden) return;
+      mailActive = true;
+      setOpen(true);
     },
     openFriend(id, name) {
       if (!open.includes("friend")) return;

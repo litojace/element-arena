@@ -1,3 +1,4 @@
+import { refreshMail } from "./mail-wiring";
 import { invitedFriends } from "../party/party";
 import {
   denHooks,
@@ -256,6 +257,8 @@ export function accountHooks(): ConstructorParameters<typeof AccountUI>[0] {
     },
     onChange: () => {
       loadMastery();
+      // System mail: loaded once per signed-in account (mail-wiring.ts).
+      refreshMail();
       rosterScreen?.refresh();
       // The account's level arrived: the iPhone beta may be due (from level 2).
       iphoneBeta.sync();
