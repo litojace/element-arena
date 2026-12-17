@@ -159,7 +159,7 @@ import type { SpireCourtRig, SpireCourtView } from "../spire-court-rig";
 import { stormTarget } from "../storm-twins-controls";
 import { escapeAim } from "../touch-escape-aim";
 import { drawTargetReticle, type Targetable } from "../target-lock";
-import { teamColor } from "../team-colors";
+import { teamColor } from "./team-colors";
 import {
   calloutX,
   ultimateFeel,

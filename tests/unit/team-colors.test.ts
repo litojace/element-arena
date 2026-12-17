@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { TEAM_COLOR, teamColor } from "../../apps/client/src/team-colors";
+import {
+  TEAM_COLOR,
+  teamColor,
+} from "../../apps/client/src/battle/team-colors";
 
 const css = (file: string) =>
   readFileSync(
