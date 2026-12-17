@@ -79,38 +79,36 @@ export function nameplateSize(label: HTMLElement, title: string) {
 }
 /** The off-screen arrow, BEARING_SIZE across and placed by its middle. */
 const BEARING_SIZE = 24;
-const overlapsPlate = (x: number, y: number, plate?: PlateBox) => {
-  const half = BEARING_SIZE / 2;
-  return (
-    !!plate &&
-    plate.w > 0 &&
-    x + half > plate.x - plate.w / 2 &&
-    x - half < plate.x + plate.w / 2 &&
-    y + half > plate.bottom - plate.h &&
-    y - half < plate.bottom
-  );
-};
-const underBadge = (x: number, y: number) => {
-  const half = BEARING_SIZE / 2;
-  return (
-    !!badgeClear &&
-    x + half > badgeClear.left &&
-    x - half < badgeClear.right &&
-    y - half < badgeClear.bottom
-  );
-};
+const overlapsPlate = (x: number, y: number, half: number, plate?: PlateBox) =>
+  !!plate &&
+  plate.w > 0 &&
+  x + half > plate.x - plate.w / 2 &&
+  x - half < plate.x + plate.w / 2 &&
+  y + half > plate.bottom - plate.h &&
+  y - half < plate.bottom;
+const underBadge = (x: number, y: number, half: number) =>
+  !!badgeClear &&
+  x + half > badgeClear.left &&
+  x - half < badgeClear.right &&
+  y - half < badgeClear.bottom;
 /** Where the arrow goes: its spot on the circle, kept out from under the
  * PvP badge (just below it) and off your own name (above the name, or
- * beside it when above would be under the badge). */
-export function bearingSpot(x: number, y: number, plate?: PlateBox) {
-  const half = BEARING_SIZE / 2;
-  if (underBadge(x, y)) y = badgeClear!.bottom + half;
-  if (plate && overlapsPlate(x, y, plate)) {
+ * beside it when above would be under the badge). `size` is how far across
+ * the arrow reaches, turned any way (BEARING_SIZE for the enemy arrow). */
+export function bearingSpot(
+  x: number,
+  y: number,
+  plate?: PlateBox,
+  size = BEARING_SIZE,
+) {
+  const half = size / 2;
+  if (underBadge(x, y, half)) y = badgeClear!.bottom + half;
+  if (plate && overlapsPlate(x, y, half, plate)) {
     const above = plate.bottom - plate.h - half - 3;
-    if (!underBadge(x, above)) y = above;
+    if (!underBadge(x, above, half)) y = above;
     else x = plate.x + (x >= plate.x ? 1 : -1) * (plate.w / 2 + half + 3);
   }
-  if (underBadge(x, y)) y = badgeClear!.bottom + half;
+  if (underBadge(x, y, half)) y = badgeClear!.bottom + half;
   return { x, y };
 }
 /** How high a nameplate's bottom may go: 54 px, or below the badge for a

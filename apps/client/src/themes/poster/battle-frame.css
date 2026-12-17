@@ -133,3 +133,41 @@
 :root[data-ui="poster"] .battle-nameplate .fighter-health[data-side="1"] {
   --health-color: var(--team-red);
 }
+
+/* A raid on a phone: an arrow circling your raider toward a court-wide
+   attack's answer when it is off the screen (an island to stand on, a
+   brazier to light, the Quiet Zone: answer-bearing.ts). The enemy arrow's
+   shape (match-badge.css .enemy-bearing.is-orbit), a little smaller, in the
+   "ok" green: where it is safe to go. An ink edge keeps it readable on the
+   lagoon's teal, the terrace's lava and the yard's dark. It fades in and
+   out over 180 ms, its opacity set each frame by answer-bearing.ts
+   (blinks fade, owner 16 Dec 2026). */
+:root[data-ui="poster"] .answer-bearing {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 22;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .answer-bearing span {
+  position: absolute;
+  left: -12px;
+  top: -12px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  filter: drop-shadow(0 0 1px var(--ink)) drop-shadow(0 0 1px var(--ink))
+    drop-shadow(0 0 4px var(--tx-ok));
+}
+/* A 16 px arrow; it swells a little while it shows (answer-bearing.ts
+   answerPulse, on the frame clock: no endless CSS animation). */
+:root[data-ui="poster"] .answer-bearing span::before {
+  content: "";
+  margin-left: 4px;
+  border-left: 16px solid var(--tx-ok);
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+}
