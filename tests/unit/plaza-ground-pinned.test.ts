@@ -172,8 +172,12 @@ describe("Plaza: what lies on the ground stays at the shadow's level", () => {
           shadowY(b),
           6,
         );
-        // What it wears on the body still moves with the body.
-        expect(ctx.headRestY! - ctx.headY).toBeCloseTo(pose.bob, 6);
+        // What it wears on the body moves with the body: the head rises
+        // with the breath and the jump, its height at rest does not.
+        expect(fxGroundY(ctx) - ctx.headY - ctx.standing!).toBeCloseTo(
+          pose.bob + pose.z,
+          6,
+        );
       }
     });
 

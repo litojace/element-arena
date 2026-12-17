@@ -70,6 +70,7 @@ const lines: Lines<typeof results> = {
   "results.slot.aura": "光环",
   "results.slot.entrance": "入场特效",
   "results.slot.victory": "胜利姿势",
+  "results.slot.coins": "金币",
   "results.reveal.bossRaids": "首领团本",
   "results.reveal.aria": "解锁新奖励",
   "results.reveal.count": "解锁新奖励 · {i} / {n}",
@@ -84,6 +85,11 @@ const lines: Lines<typeof results> = {
   "results.reveal.equipped": "已装备 ✓",
   "results.reveal.equippedHint": "装好啦！所有英雄都换上了。",
   "results.reveal.failed": "暂时装备不了。再试一次，或者去衣橱看看。",
+  // A pack handed over at once (results/reward-pack.ts).
+  "results.pack.equipAll": "全部装备",
+  "results.pack.hint": "也可以稍后去衣橱装备。",
+  "results.pack.equippedHint": "全都装上啦！去大厅炫一下吧。",
+  "results.pack.failed": "暂时没能全部装备。再试一次，或者去衣橱看看。",
 
   "results.recap.you": "你",
   "results.recap.player": "玩家",

@@ -430,8 +430,18 @@ test("the Reveal covers the court at once in a duel that follows a raid clear", 
       document.querySelector<HTMLButtonElement>("#bot-match")!.click();
     });
     await expect(overlay.locator(".match-reveal")).toHaveCount(1);
-    // Past the 2.4 s the mark kept the overlay invisible for.
+    // Past the 2.4 s the mark kept the overlay invisible for, and then until
+    // more than five frames of the battle have been looked at. Counted in
+    // frames, not time: the first time a court shows, its floor and
+    // surround are painted in one long task (about 0.9 s here, several
+    // seconds on a slow CI runner), so a 3 s window saw only the four
+    // frames before it (#1383, #1386, 16 Dec).
     await page.waitForTimeout(3000);
+    await expect
+      .poll(() => page.evaluate(() => (window as any).__briefingFrames), {
+        timeout: 90_000,
+      })
+      .toBeGreaterThan(5);
     const seen = await page.evaluate(() => {
       const w = window as any;
       cancelAnimationFrame(w.__watchFrame);

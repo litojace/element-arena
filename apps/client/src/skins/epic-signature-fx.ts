@@ -3438,6 +3438,19 @@ function heritageMoments(f: Frame, h: Heritage) {
  *    champion's own motif summoned with a pop on its ultimate, landing and
  *    victory, then gone.
  */
+/**
+ * Where a Legendary's body and chest lines are. The rig gives the ground and
+ * the head top; a chibi champion's head is a little over half its height,
+ * the chest just under it. Its height is taken at rest (`standing`), and
+ * the body and chest hang from the moving head, so pieces on the back follow
+ * the body as it bobs, leans, attacks and jumps (owner, 16 Dec), while the
+ * ground stays down.
+ */
+export function signatureBody(ctx: FxContext, ground: number) {
+  const tall = Math.max(10, ctx.standing ?? ground - ctx.headY);
+  return { tall, body: ctx.headY + tall * 0.7, chest: ctx.headY + tall * 0.64 };
+}
+
 export function drawEpicSignature(ctx: FxContext, skin: string) {
   const sig = EPIC_SIGNATURES[skin];
   if (!sig || ctx.defeated) return;
@@ -3546,9 +3559,7 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
     }
     ctx.emit({ x: ctx.x, y: ground, vx: 0, vy: 0, life: 0.6, size: 10 * sc, color: sig.c, shape: "shock" });
   }
-  // The rig gives the feet line and the head top; a chibi champion's head is
-  // a little over half its height, the chest just under it.
-  const tall = Math.max(10, ground - ctx.headY);
+  const { tall, body, chest } = signatureBody(ctx, ground);
   const headR = tall * 0.28;
   const frame: Frame = {
     ctx,
@@ -3556,8 +3567,8 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
     under: ctx.under,
     x: ctx.x,
     y: ctx.y,
-    body: ground - tall * 0.3,
-    chest: ground - tall * 0.36,
+    body,
+    chest,
     ground,
     headX: ctx.headX,
     headY: ctx.headY,
