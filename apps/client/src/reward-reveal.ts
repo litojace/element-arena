@@ -68,6 +68,7 @@ const SLOT_LABEL: Record<string, MessageKey> = {
   entrance: "results.slot.entrance",
   victory: "results.slot.victory",
   coins: "results.slot.coins",
+  shards: "results.slot.shards",
 };
 /** A slot's name ("Portrait frame") in the player's language. */
 const slotLabel = (slot: string) =>
@@ -88,8 +89,9 @@ const escape = (s: string) =>
  */
 export interface RevealItem {
   id: string;
-  /** "coins": an amount handed over with cosmetics (a pack), never worn. */
-  slot: RaidSlot | "title" | "coins";
+  /** "coins" and "shards": an amount handed over with cosmetics (a pack,
+   *  a gift from the team), never worn. */
+  slot: RaidSlot | "title" | "coins" | "shards";
   name: string;
   /** Where it came from: "Cragmuff · Clear 3 times", "Level 10 reward". */
   source: string;
@@ -116,9 +118,9 @@ export function raidRevealItem(r: RaidReward): RevealItem {
 export const asReveal = (r: RaidReward | RevealItem): RevealItem =>
   "rule" in r ? raidRevealItem(r) : r;
 /** Whether Equip now can put it on a fighter (titles go on from the
- *  profile; coins aren't worn). */
+ *  profile; coins and shards aren't worn). */
 export const wearableSlot = (slot: RevealItem["slot"]): slot is RaidSlot =>
-  slot !== "title" && slot !== "coins";
+  slot !== "title" && slot !== "coins" && slot !== "shards";
 
 /** A card's picture: a title in its lettering, coins, or the item. */
 function cardArt(r: RevealItem, champion: CharacterId) {
@@ -128,6 +130,9 @@ function cardArt(r: RevealItem, champion: CharacterId) {
     return `<span class="reveal-title-art">${titleTag(r.title ?? r.name, titleColorOf(r.title ?? r.name), { wrap: true })}</span>`;
   if (r.slot === "coins")
     return `<span class="reveal-coin-art">${menuIcon("coin")}</span>`;
+  // Void Shards: the shop's violet gem (components.ts shardPrice), big.
+  if (r.slot === "shards")
+    return `<span class="reveal-coin-art reveal-shard-art"><i class="ui-shard" aria-hidden="true"></i></span>`;
   return itemPicture(r.id, champion, `reveal-${r.id}`);
 }
 
@@ -185,12 +190,15 @@ export function showRewardReveal(
           ? t("results.reveal.later")
           : t("results.reveal.awesome")
         : t("results.reveal.next");
+      // Coins and Void Shards are spent, not worn: no Wardrobe hint.
       const hint =
         r.slot === "title"
           ? t("results.reveal.hint.title")
-          : wearable
-            ? t("results.reveal.hint.later")
-            : t("results.reveal.hint.wardrobe");
+          : r.slot === "coins" || r.slot === "shards"
+            ? ""
+            : wearable
+              ? t("results.reveal.hint.later")
+              : t("results.reveal.hint.wardrobe");
       root.innerHTML = `<div class="reveal-stage"><p class="reveal-eyebrow">${escape(eyebrow)}</p>${rewardCard(r, champion)}<div class="reveal-actions">${wearable ? `<button type="button" class="primary reveal-wear">${iconLabel("wardrobe", escape(t("results.reveal.equip")))}</button>` : ""}<button type="button" class="${wearable ? "secondary" : "primary"} reveal-next">${escape(next)}</button></div><p class="reveal-hint" role="status">${escape(hint)}</p></div>`;
       // Flip on the next frame so the turn animates.
       requestAnimationFrame(() =>

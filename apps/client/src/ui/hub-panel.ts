@@ -365,7 +365,13 @@ export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
  * Escape or a tap outside. The amounts shown are a preview: the server sets
  * the price and checks the balance when the purchase is sent.
  */
-export function askConfirm(o: ConfirmOptions): Promise<boolean> {
+export function askConfirm(
+  o: ConfirmOptions,
+  /** Where it shows: the page, or an open modal <dialog> it asks from (a
+   *  modal dialog is in the top layer: anything outside it sits under it
+   *  and can't be pressed). */
+  host: HTMLElement = document.body,
+): Promise<boolean> {
   return new Promise((resolve) => {
     const returnFocus = document.activeElement as HTMLElement | null;
     const wrap = document.createElement("div");
@@ -417,7 +423,7 @@ export function askConfirm(o: ConfirmOptions): Promise<boolean> {
       else if (t.closest("[data-ui-confirm-ok]")) done(true);
     });
     document.addEventListener("keydown", onKey, true);
-    document.body.append(scrim);
+    host.append(scrim);
     // The backdrop fades in and the dialog pops up from just below.
     fadeIn([scrim]);
     const modal = scrim.querySelector(".ui-modal");
