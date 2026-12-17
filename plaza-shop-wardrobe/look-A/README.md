@@ -1,7 +1,7 @@
 # The Plaza Shop's Shop | Wardrobe tabs, look A (the owner's pick, 17 Dec)
 
 Every picture is the real game in the visual harness, PR #1411 at commit
-`a8ec1a3` (look A: a straight cream block on the chosen tab, ink icon and word).
+`b6e9cce` (look A: a straight cream block on the chosen tab, ink icon and word).
 
 - `plaza-wardrobe-1-shop-<size>`: the Plaza's coins open the Shop; Shop chosen.
 - `-2-outfit-`: the Wardrobe tab, on Outfit.
