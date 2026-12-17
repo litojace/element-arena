@@ -40,6 +40,7 @@ import {
 import { t } from "./i18n";
 import { elementName } from "./ui/components";
 import { aimDen, denCamera, placeGusts, showDen, stirDen } from "./lobby-dens";
+import { fadeInByFrames } from "./lobby/frame-fade";
 import {
   lobbyPetSkin,
   mountLobbyPet,
@@ -1161,11 +1162,13 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
    * way (back from a battle, the Lobby is built again) the still artwork
    * stays hidden instead of showing and then being swapped for the rig in
    * a slightly different pose (docs/loading-screens.md). Never for long:
-   * past ARRIVE_MS the still artwork shows, as on Low graphics.
+   * past ARRIVE_MS the still artwork shows, as on Low graphics, and the
+   * rig fades in over it when it is ready (swapToRig), never popping in.
    */
   let arriveTimer: ReturnType<typeof setTimeout> | undefined;
   let arriveWatch: MutationObserver | undefined;
-  let revealFrame = 0;
+  let stopReveal = () => {};
+  let stopSwap = () => {};
   const arrived = () => {
     clearTimeout(arriveTimer);
     arriveWatch?.disconnect();
@@ -1173,42 +1176,58 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     const art = layer.querySelector<HTMLElement>("#lobby-fighter-art");
     if (!art?.classList.contains("is-arriving")) return;
     art.classList.remove("is-arriving");
+    // The still artwork shows: the rig, still on its way, swaps in softly.
+    if (!closed && !art.classList.contains("is-ready")) watchForRig(art);
     if (closed || !uiMotion()) return;
     reveal(art);
   };
+  /** Once the live rig is ready over the still artwork, fade it in. */
+  const watchForRig = (art: HTMLElement) => {
+    arriveWatch = new MutationObserver(() => {
+      if (!art.classList.contains("is-ready")) return;
+      arriveWatch?.disconnect();
+      arriveWatch = undefined;
+      if (!closed && uiMotion()) swapToRig(art);
+    });
+    arriveWatch.observe(art, { attributes: true, attributeFilter: ["class"] });
+  };
   /**
-   * The fade-in, paced by frames drawn rather than by the clock: the live
-   * rig is ready in the Lobby's busiest moment (the renderer booting, its
-   * first poses painted), and a phone then draws a frame every 100–250 ms,
-   * so a 0.22 s CSS transition was over in one or two frames and the
-   * fighter seemed to blink in (owner, back from the Plaza, 24 Nov 2026).
-   * Each frame moves at most 1/REVEAL_FRAMES of the way, so the fade always
-   * shows; on a quick device it takes REVEAL_MS. Opacity only (the
-   * compositor's work), no layout read.
+   * The rig fades in over the still artwork (owner, 16 Dec 2026: effects
+   * fade, never blink): the still stays drawn under it (.is-swapping) while
+   * the rig's canvas comes up, paced by frames as reveal() is, then steps
+   * aside as it does once the rig is ready.
+   */
+  const swapToRig = (art: HTMLElement) => {
+    const canvas = art.querySelector<HTMLCanvasElement>(":scope > canvas");
+    if (!canvas) return;
+    stopSwap();
+    art.classList.add("is-swapping");
+    stopSwap = fadeInByFrames({
+      ms: REVEAL_MS,
+      frames: REVEAL_FRAMES,
+      apply: (opacity) => (canvas.style.opacity = opacity),
+      live: () =>
+        !closed && art.isConnected && art.classList.contains("is-ready"),
+      done: () => {
+        art.classList.remove("is-swapping");
+        canvas.style.removeProperty("opacity");
+      },
+    });
+  };
+  /**
+   * The fade-in, paced by frames drawn (fadeInByFrames): the live rig is
+   * ready in the Lobby's busiest moment (the renderer booting, its first
+   * poses painted), when a phone draws a frame every 100–250 ms.
    */
   const reveal = (art: HTMLElement) => {
-    cancelAnimationFrame(revealFrame);
-    let shown = 0;
-    let last: number | undefined;
-    art.style.opacity = "0";
-    const step = (now: number) => {
-      if (closed || !art.isConnected) return;
-      // The first frame only starts the clock: it is often the long one.
-      if (last !== undefined)
-        shown = Math.min(
-          1,
-          shown + Math.min((now - last) / REVEAL_MS, 1 / REVEAL_FRAMES),
-        );
-      last = now;
-      if (shown >= 1) {
-        art.style.removeProperty("opacity");
-        return;
-      }
-      // Ease out: quick to show, soft to land.
-      art.style.opacity = (1 - (1 - shown) ** 3).toFixed(3);
-      revealFrame = requestAnimationFrame(step);
-    };
-    revealFrame = requestAnimationFrame(step);
+    stopReveal();
+    stopReveal = fadeInByFrames({
+      ms: REVEAL_MS,
+      frames: REVEAL_FRAMES,
+      apply: (opacity) => (art.style.opacity = opacity),
+      live: () => !closed && art.isConnected,
+      done: () => art.style.removeProperty("opacity"),
+    });
   };
   const arrive = () => {
     const art = $("lobby-fighter-art");
@@ -1724,7 +1743,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       for (const timer of greetTimers) clearTimeout(timer);
       greetTimers.clear();
       arrived();
-      cancelAnimationFrame(revealFrame);
+      stopReveal();
+      stopSwap();
       releaseParkedLobbyRig();
       // Only a rig already drawn: one still loading would go on painting
       // the fighter's parts while the Plaza starts, for nothing.

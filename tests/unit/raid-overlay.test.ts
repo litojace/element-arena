@@ -137,7 +137,11 @@ it.each(["finished", "briefing", "intermission"])(
     else a.heroes()[0].ready = !a.heroes()[0].ready;
     render();
     expect(position).toBe(120);
-    expect(scrollWrites).toBe(1);
+    // The briefing's ready button lives in its own slot (briefing-ready.ts):
+    // being ready redraws only the button, and the card, scroll and all,
+    // stays as it is. The results and the rites are drawn again, their
+    // scroll put back once.
+    expect(scrollWrites).toBe(phase === "briefing" ? 0 : 1);
   },
 );
 

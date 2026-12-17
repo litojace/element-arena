@@ -16,15 +16,16 @@ seconds (`ARENA_WAIT_MAX_MS` in `arena-wait.ts`: art that never loads must
 not hold a match for good), and for a minute at most
 (`ARENA_WAIT_TOTAL_MAX_MS`). See "A slow device" below.
 
-| What                                              | Made where                                                                             | Waited for by                              |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------ |
-| The engine and the battle kit                     | warmed from the hub (`warmPhaser`)                                                     | `phaserWaitStarted`                        |
-| Every fighter's rig, in its Shop skin             | `preload()`, or painted ahead (`fighter-prepaint.ts`)                                  | `scene.fightersReady`                      |
-| A Spire climb's Echoes                            | the same (they are in `sceneLooks`)                                                    | `scene.fightersReady`                      |
-| The boss's atlas, the arena's pieces, the court   | `create()` (`prewarmBossAtlas`, `prewarmRaidArena`, ...), the floor on the first frame | the scene existing (it is set in `create`) |
-| Effect sprites, the additive blend, surface marks | `create()` (`fxFor`, `prepareSurfaceTextures`)                                         | the same                                   |
-| **Each pet's picture and parts**                  | `PetFollower.load`, off the frame loop                                                 | `matchWarm`: `scene.petsReady`             |
-| **The match's music, decoded**                    | `audio.prepare(matchMusic(state))`                                                     | `matchWarm`: `audio.prepared`, 4 s at most |
+| What                                              | Made where                                               | Waited for by                              |
+| ------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------ |
+| The engine and the battle kit                     | warmed from the hub (`warmPhaser`)                       | `phaserWaitStarted`                        |
+| Every fighter's rig, in its Shop skin             | `preload()`, or painted ahead (`fighter-prepaint.ts`)    | `scene.fightersReady`                      |
+| A Spire climb's Echoes                            | the same (they are in `sceneLooks`)                      | `scene.fightersReady`                      |
+| The boss's atlas, the arena's pieces              | `create()` (`prewarmBossAtlas`, `prewarmRaidArena`, ...) | the scene existing (it is set in `create`) |
+| **The court and its ground**                      | one picture a frame (`court-paint/`)                     | `scene.groundReady()` (since 17 Dec)       |
+| Effect sprites, the additive blend, surface marks | `create()` (`fxFor`, `prepareSurfaceTextures`)           | the same                                   |
+| **Each pet's picture and parts**                  | `PetFollower.load`, off the frame loop                   | `matchWarm`: `scene.petsReady`             |
+| **The match's music, decoded**                    | `audio.prepare(matchMusic(state))`                       | `matchWarm`: `audio.prepared`, 4 s at most |
 
 The last two were added on 8 Dec 2026, with a third, all-fighter Skins,
 that left the game with Colors (owner, 16 Dec 2026):
@@ -60,11 +61,58 @@ that left the game with Colors (owner, 16 Dec 2026):
   the music off, or after a failed download or decode (that fight is
   quiet; asked for again from the hub).
 
+## The court is painted across frames
+
+Until 17 Dec 2026 the first frame a court showed painted its floor, stands,
+apron, the world beyond, its surround and its blocks, and uploaded them,
+all in that one frame (`ArenaScene.showArena`). The Reveal and its loading
+bar froze over it: 0.9 s on a fast machine, 3.6 s at a 4x CPU throttle and
+5.3 s at 8x on the Bamboo Dojo at a phone's pixel density (#1391's record;
+every court 1.9 to 5.9 s at 4x). A raid's floor and world and the Spire's
+floors were painted the same way.
+
+Now (`apps/client/src/court-paint/`):
+
+- **One table of jobs** (`jobs.ts`) names each picture (its texture key,
+  size and density, the keys the scene always used) and paints it with the
+  court's own painters.
+- **One picture a frame** (`ground-textures.ts`): `showArena` asks for every
+  picture of its ground; each frame paints the next on the page's own
+  canvas and adds it as a texture. The court shows once all are in; until
+  then the last ground stays. What it still waits for is in
+  `scene.floorPending`; `arenaLoading` (the Reveal, the briefings,
+  practice's cover) waits for `scene.groundReady(snapshot)` (the ground
+  that snapshot's battle shows is on show with nothing pending: a new
+  boss's briefing never opens on the last boss's court) and counts it in
+  its bar. A ground that stops moving (nothing asked, painted or added for
+  `GROUND_STALL_MS`, 4 s: no frame came, or a picture never finished) is
+  let go with a warning naming it and the boss (`GroundTextures.stalled`),
+  so no player is left on "Loading the arena"; the court comes in when
+  frames do. Their load bars fill in place, so the panels are
+  not built again as the load moves on (a scroll under a finger went on
+  being cut short). The Spire's next boss
+  floor is asked for ahead, while its stairs are open, as before.
+- **Not in a worker.** A worker would paint on an OffscreenCanvas, which
+  never antialiases a clip (Chromium reads that setting only for a page's
+  canvas), and the painters clip hundreds of times: slab, snow-cap and
+  shadow edges came out stair-stepped. Emulating soft clips there made the
+  worker's painting 2.5 to 5 times the page's, so a slow phone's loading
+  screen waited longer than before (measured 17 Dec, PR #1395).
+
+Measured in the visual harness at a pixel density of 2, a duel's start at a
+4x CPU throttle: the longest task went from 3.6 s to about 0.7 s on the
+Bamboo Dojo (the biggest picture, the floor, painted in its frame), and the
+court is ready about when it was. `tests/visual/court-paint.spec.ts` checks
+that no frame adds more than one picture and that the cover holds until the
+court shows; `court-paint-pixels.spec.ts` that every picture is the same to
+the bit as its painter's, also on a 1 ms budget at a 6x CPU throttle (each
+picture painted and added in frames of its own); `battle-cover.spec.ts`
+that a briefing whose court stops painting lets "I'm ready" go in seconds.
+
 ## A slow device
 
 Until 10 Dec 2026 the loading screen let go 20 seconds after it began,
-whatever was still coming in, and Skins (removed with Colors, 17 Dec
-2026) were restyled for 4 ms of every frame, however long the frame. A
+whatever was still coming in, and Skins (removed with Colors, 17 Dec 2026) were restyled for 4 ms of every frame, however long the frame. A
 slow device ran out of the 20 seconds with layers left, and they were
 made in the fight after all:
 
