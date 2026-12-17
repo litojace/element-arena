@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import {
   openHub,
   openPlayPanel,
@@ -98,7 +98,8 @@ const holdArenaStill = (page: Page) =>
     content: "#game canvas { visibility: hidden !important; }",
   });
 
-/** A photo of the whole badge: its CSS box, the clip and the pixels. */
+/** A photo of the whole badge: its CSS box, the clip, the pixels and the
+ * PNG itself (attached to the report when a check on it fails). */
 async function badgeShot(page: Page) {
   const box = (await page.locator("#hud").boundingBox())!;
   const clip = {
@@ -107,10 +108,8 @@ async function badgeShot(page: Page) {
     width: box.width + 4,
     height: box.height + 4,
   };
-  const pixels = decodePng(
-    await page.screenshot({ clip, animations: "disabled" }),
-  );
-  return { box, clip, pixels };
+  const png = await page.screenshot({ clip, animations: "disabled" });
+  return { box, clip, pixels: decodePng(png), png };
 }
 
 /** The badge photographed again with `hide` hidden, and where that differs
@@ -147,14 +146,21 @@ async function inkByColumns(
     content:
       "#hud .hud-fighter, #hud .timer-wrap { visibility: hidden !important; }",
   });
-  const bare = decodePng(
-    await page.screenshot({ clip: shown.clip, animations: "disabled" }),
-  );
+  const barePng = await page.screenshot({
+    clip: shown.clip,
+    animations: "disabled",
+  });
+  const bare = decodePng(barePng);
   await tag.evaluate((e) => e.remove());
   await still.evaluate((e) => e.remove());
   const { box, pixels: on } = shown;
   const scale = on.height / (box.height + 4);
   const out: Record<string, { mid: number; bottom: number } | null> = {};
+  // Where each range's ink was found (photo px), for the report.
+  const spans: Record<
+    string,
+    { x0: number; x1: number; y0: number; y1: number }
+  > = {};
   for (const [key, [left, right]] of Object.entries(ranges)) {
     const x0 = Math.max(0, Math.round((left - (box.x - 2)) * scale));
     const x1 = Math.min(on.width, Math.round((right - (box.x - 2)) * scale));
@@ -172,6 +178,7 @@ async function inkByColumns(
           y1 = Math.max(y1, y);
         }
       }
+    spans[key] = { x0, x1, y0, y1 };
     out[key] =
       y1 < 0
         ? null
@@ -180,7 +187,51 @@ async function inkByColumns(
             bottom: box.y - 2 + (y1 + 1) / scale,
           };
   }
-  return out;
+  return {
+    ink: out,
+    // What the measurement saw: the badge's box at the photos, both photos
+    // and each range's ink. A test attaches it when a check fails (#1420:
+    // a name read 17.5 px off its middle once on CI, never locally).
+    evidence: { box, on: shown.png, bare: barePng, ranges, spans },
+  };
+}
+
+/**
+ * Runs `checks` on a badge measurement; if one fails, attaches what the
+ * measurement saw to the report (both photos, the badge's box when first
+ * measured and at the photos, each range and the ink found in it), then
+ * fails as before. CI keeps no screenshot of a failed try otherwise.
+ */
+async function withEvidence(
+  info: TestInfo,
+  evidence: {
+    early: { x: number; y: number; width: number; height: number };
+    box: { x: number; y: number; width: number; height: number };
+    on: Buffer;
+    bare: Buffer;
+    ranges: Record<string, readonly [number, number]>;
+    spans: Record<string, { x0: number; x1: number; y0: number; y1: number }>;
+  },
+  checks: () => void,
+) {
+  try {
+    checks();
+  } catch (error) {
+    const { on, bare, ...numbers } = evidence;
+    await info.attach("badge-photo.png", {
+      body: on,
+      contentType: "image/png",
+    });
+    await info.attach("badge-photo-bare.png", {
+      body: bare,
+      contentType: "image/png",
+    });
+    await info.attach("badge-measures.json", {
+      body: JSON.stringify(numbers, null, 1),
+      contentType: "application/json",
+    });
+    throw error;
+  }
 }
 
 // The free-for-all's round line ("R7 · FIRST TO 3") in the longest
@@ -336,28 +387,48 @@ for (const size of SIZES)
         const calm = await page.addStyleTag({
           content: "#game, #arena-overlay { visibility: hidden !important; }",
         });
-        const inks = await inkByColumns(page, ranges);
+        const { ink: inks, evidence } = await inkByColumns(page, ranges);
         await calm.evaluate((e) => e.remove());
-        for (let i = 0; i < cards; i++) {
-          const name = inks[`name${i}`]!;
-          const score = inks[`score${i}`];
-          baselines.push(name.bottom);
-          if (score) baselines.push(score.bottom);
-          for (const [label, part] of [
-            ["name", name],
-            ["score", score],
-          ] as const)
-            if (part)
-              expect(
-                Math.abs(part.mid - middle),
-                `card ${i} ${label}`,
-              ).toBeLessThanOrEqual(1.5);
-        }
-        expect(Math.max(...baselines) - Math.min(...baselines)).toBeLessThan(
-          0.6,
-        );
-        const clock = inks.clock!;
-        expect(Math.abs(clock.mid - middle)).toBeLessThanOrEqual(1);
+        // A failed check below attaches the photos it was read from (#1420).
+        await withEvidence(info, { early: box, ...evidence }, () => {
+          // The photos are of the badge measured above: same place, same
+          // height. A badge that moves between the two would put every part
+          // off the middle measured first.
+          expect(
+            Math.abs(evidence.box.y - box.y),
+            "the badge moved between its first measurement and the photos",
+          ).toBeLessThan(0.5);
+          expect(
+            Math.abs(evidence.box.height - box.height),
+            "the badge changed height between its first measurement and the photos",
+          ).toBeLessThan(0.5);
+          for (let i = 0; i < cards; i++) {
+            const name = inks[`name${i}`];
+            expect(
+              name,
+              `card ${i} name: no ink in its columns`,
+            ).not.toBeNull();
+            if (!name) return;
+            const score = inks[`score${i}`];
+            baselines.push(name.bottom);
+            if (score) baselines.push(score.bottom);
+            for (const [label, part] of [
+              ["name", name],
+              ["score", score],
+            ] as const)
+              if (part)
+                expect(
+                  Math.abs(part.mid - middle),
+                  `card ${i} ${label}`,
+                ).toBeLessThanOrEqual(1.5);
+          }
+          expect(Math.max(...baselines) - Math.min(...baselines)).toBeLessThan(
+            0.6,
+          );
+          const clock = inks.clock;
+          expect(clock, "the clock: no ink in its columns").not.toBeNull();
+          expect(Math.abs(clock!.mid - middle)).toBeLessThanOrEqual(1);
+        });
         // No coloured dots (owner, 10 Nov), and the right half mirrors the
         // left: name then score on the left, score then name on the right,
         // so the scores sit on either side of the clock, as far from it.
