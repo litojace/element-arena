@@ -1309,5 +1309,9 @@ const lines: Lines<typeof shop> = {
   "shop.founder.failed":
     "No pudimos conectar con la tienda. Inténtalo en un momento.",
   "shop.founder.noPrice": "Precio no disponible",
+  // The thank-you once the pack lands (iap/founder-celebration.ts).
+  "shop.founder.welcome": "¡Ya eres Miembro Fundador!",
+  "shop.founder.thanks":
+    "Gracias por apoyar el juego desde tan pronto. ¡Aquí tienes tu botín!",
 };
 export default lines;
