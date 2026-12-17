@@ -385,12 +385,12 @@ function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) 
     burst(12, (i) => {
       const a = (i / 12) * TAU + 0.26;
       const r = (i % 2 ? 22 : 34) * sc;
-      return { x: x + Math.cos(a) * r, y: y - (64 + (i % 3) * 10) * sc, vx: -Math.cos(a) * 14, vy: 130 + (i % 4) * 14, life: 0.5 + (i % 3) * 0.08, size: (i % 3 ? 3 : 4.6) * sc, color: i % 2 ? color : accent, shape: "star", spin: i % 2 ? 2.5 : -2.5, fadeIn: 0.25 };
+      return { x: x + Math.cos(a) * r, y: y - (64 + (i % 3) * 10) * sc, vx: -Math.cos(a) * 14, vy: 130 + (i % 4) * 14, life: 0.5 + (i % 3) * 0.08, size: (i % 3 ? 3.8 : 5.6) * sc, color: i % 2 ? color : accent, shape: "star", spin: i % 2 ? 2.5 : -2.5, fadeIn: 0.25 };
     });
     emit({ x, y, vx: 0, vy: 0, life: 0.8, size: 10 * sc, color: accent, shape: "shock", fadeIn: 0.3 });
     burst(10, (i) => {
       const a = (i / 10) * TAU;
-      return { x, y, vx: Math.cos(a) * rnd(70, 100), vy: Math.sin(a) * rnd(22, 34), life: rnd(0.55, 0.75), size: 2.4 * sc, color: i % 2 ? color : 0xfff6d6, shape: "star", fadeIn: 0.35 };
+      return { x, y, vx: Math.cos(a) * rnd(70, 100), vy: Math.sin(a) * rnd(22, 34), life: rnd(0.55, 0.75), size: 3 * sc, color: i % 2 ? color : 0xfff6d6, shape: "star", fadeIn: 0.35 };
     });
     return true;
   }
