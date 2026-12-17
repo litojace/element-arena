@@ -1473,44 +1473,30 @@ export const WORN_SLOTS: WornSlot[] = ["aura", "entrance", "frame", "victory"];
 export const isWornSlot = (slot: string): slot is WornSlot =>
   (WORN_SLOTS as string[]).includes(slot);
 export type RaidCosmetic =
-  | "cragbound"
-  | "cragstone"
   | "mountain-aura"
   | "mountainborn"
   | "conqueror"
   | "rockslide-flex"
-  | "seafoam"
-  | "pearlscale"
   | "riptide"
   | "reef"
   | "tidal-aura"
   | "splashdown"
-  | "dusk-colors"
-  | "moonlit-skin"
   | "shadowstep"
   | "crescent"
   | "nightmote"
   | "crescent-bow"
-  | "twilight-colors"
-  | "starlit-skin"
   | "dreamdrift"
   | "moonglass"
   | "lullaby-aura"
   | "sweet-dreams"
-  | "dawn-colors"
-  | "prismatic-skin"
   | "sunburst"
   | "stained-glass"
   | "halo-aura"
   | "rainbow-fan"
-  | "ember-colors"
-  | "cinderplume"
   | "firefall"
   | "brazier-frame"
   | "ember-aura"
   | "feather-fall"
-  | "static-colors"
-  | "thundercell"
   | "lightning-strike"
   | "conductor-frame"
   | "spark-aura"
@@ -1558,18 +1544,18 @@ export const RAID_REWARDS: RaidReward[] = [
   {
     id: "static-colors",
     boss: "storm-twins",
-    slot: "skin",
-    name: "Static colors",
-    description: "Storm blue with sunny yellow highlights",
+    slot: "title",
+    name: "Static Charge",
+    description: "Title",
     goal: "5 clears",
     rule: { kind: "clears", n: 5 },
   },
   {
     id: "thundercell",
     boss: "storm-twins",
-    slot: "skin",
-    name: "Thundercell skin",
-    description: "Cloud-white markings with electric blue lightning flecks",
+    slot: "title",
+    name: "Thundercell",
+    description: "Title",
     goal: "10 clears",
     rule: { kind: "clears", n: 10 },
   },
@@ -1658,18 +1644,18 @@ export const RAID_REWARDS: RaidReward[] = [
   {
     id: "ember-colors",
     boss: "emberwing",
-    slot: "skin",
-    name: "Ember colors",
-    description: "Burnished orange with warm golden highlights",
+    slot: "title",
+    name: "Emberborn",
+    description: "Title",
     goal: "5 clears",
     rule: { kind: "clears", n: 5 },
   },
   {
     id: "cinderplume",
     boss: "emberwing",
-    slot: "skin",
-    name: "Cinderplume skin",
-    description: "Charcoal feathers with glowing ember flecks",
+    slot: "title",
+    name: "Cinderplume",
+    description: "Title",
     goal: "10 clears",
     rule: { kind: "clears", n: 10 },
   },
@@ -1760,18 +1746,18 @@ export const RAID_REWARDS: RaidReward[] = [
   {
     id: "dawn-colors",
     boss: "prismatail",
-    slot: "skin",
-    name: "Dawn colors",
-    description: "Warm gold with rose and peach highlights",
+    slot: "title",
+    name: "Dawnchaser",
+    description: "Title",
     goal: "5 clears",
     rule: { kind: "clears", n: 5 },
   },
   {
     id: "prismatic-skin",
     boss: "prismatail",
-    slot: "skin",
-    name: "Prismatic skin",
-    description: "Crystal-white skin edged in rainbow light",
+    slot: "title",
+    name: "Prism Heart",
+    description: "Title",
     goal: "10 clears",
     rule: { kind: "clears", n: 10 },
   },
@@ -1860,18 +1846,18 @@ export const RAID_REWARDS: RaidReward[] = [
   {
     id: "cragbound",
     boss: "grumblecrag",
-    slot: "skin",
-    name: "Cragbound colors",
-    description: "Earthy gold colors",
+    slot: "title",
+    name: "Cragbound",
+    description: "Title",
     goal: "5 clears",
     rule: { kind: "clears", n: 5 },
   },
   {
     id: "cragstone",
     boss: "grumblecrag",
-    slot: "skin",
-    name: "Cragstone skin",
-    description: "Stone markings with glowing amber cracks",
+    slot: "title",
+    name: "Living Cragstone",
+    description: "Title",
     goal: "10 clears",
     rule: { kind: "clears", n: 10 },
   },
@@ -1978,18 +1964,18 @@ export const RAID_REWARDS: RaidReward[] = [
   {
     id: "seafoam",
     boss: "tidewyrm",
-    slot: "skin",
-    name: "Seafoam colors",
-    description: "Sea-glass teal and foam white",
+    slot: "title",
+    name: "Seafoam Rider",
+    description: "Title",
     goal: "5 clears",
     rule: { kind: "clears", n: 5 },
   },
   {
     id: "pearlscale",
     boss: "tidewyrm",
-    slot: "skin",
-    name: "Pearlscale skin",
-    description: "Shimmering scales with pearl freckles",
+    slot: "title",
+    name: "Pearlscale Diver",
+    description: "Title",
     goal: "10 clears",
     rule: { kind: "clears", n: 10 },
   },
@@ -2077,18 +2063,18 @@ export const RAID_REWARDS: RaidReward[] = [
   {
     id: "dusk-colors",
     boss: "gloomshade",
-    slot: "skin",
-    name: "Dusk colors",
-    description: "Twilight violet and lantern gold",
+    slot: "title",
+    name: "Duskwalker",
+    description: "Title",
     goal: "5 clears",
     rule: { kind: "clears", n: 5 },
   },
   {
     id: "moonlit-skin",
     boss: "gloomshade",
-    slot: "skin",
-    name: "Moonlit skin",
-    description: "A silver moon-glow with drifting stars",
+    slot: "title",
+    name: "Moonlit Wanderer",
+    description: "Title",
     goal: "10 clears",
     rule: { kind: "clears", n: 10 },
   },
@@ -2185,18 +2171,18 @@ export const RAID_REWARDS: RaidReward[] = [
   {
     id: "twilight-colors",
     boss: "somnara",
-    slot: "skin",
-    name: "Twilight colors",
-    description: "Lavender dusk with soft rose highlights",
+    slot: "title",
+    name: "Twilight Dozer",
+    description: "Title",
     goal: "5 clears",
     rule: { kind: "clears", n: 5 },
   },
   {
     id: "starlit-skin",
     boss: "somnara",
-    slot: "skin",
-    name: "Starlit skin",
-    description: "Midnight lavender with twinkling star flecks",
+    slot: "title",
+    name: "Starlit Dreamer",
+    description: "Title",
     goal: "10 clears",
     rule: { kind: "clears", n: 10 },
   },
@@ -2894,7 +2880,6 @@ export function raidLookOf(
 ): RaidLoadout {
   if (!progress) return {};
   if (progress.loadout) return { ...progress.loadout };
-  if (progress.equipped === "cragbound") return { skin: "cragbound" };
   if (progress.equipped === "mountain-aura") return { aura: "mountain-aura" };
   return {};
 }

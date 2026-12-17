@@ -6,6 +6,7 @@ import {
 import { canvasGraphics } from "../../apps/client/src/skins/fx-canvas";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { RAID_COSMETICS } from "../../packages/shared/src/raid";
+import { JOURNEY_ITEMS } from "../../packages/shared/src/journey";
 import {
   drawWornBehind,
   greetWearer,
@@ -89,14 +90,21 @@ describe("entrances that draw", () => {
   const raid = Object.entries(RAID_COSMETICS)
     .filter(([, v]) => v.slot === "entrance")
     .map(([id]) => id);
-  it("are the Rainbow and every raid boss's entrance, and only they draw", () => {
+  // The four seasons' entrances draw their falling stars and ring of
+  // light (season-entrance-fx.ts), pinned to the ground under the fighter.
+  const seasons = JOURNEY_ITEMS.filter(
+    (i) => i.slot === "entrance" && i.id.startsWith("season-"),
+  ).map((i) => i.id);
+  it("are the Rainbow, every raid boss's and every season's entrance, and only they draw", () => {
     const entrances = [
       ...LOOK_ITEMS.filter((i) => i.slot === "entrance").map((i) => i.id),
       ...raid,
+      ...seasons,
     ];
     expect(raid).toHaveLength(7);
+    expect(seasons).toHaveLength(4);
     expect(Object.keys(DRAWN_ENTRANCES).sort()).toEqual(
-      ["rainbow-entrance", ...raid].sort(),
+      ["rainbow-entrance", ...raid, ...seasons].sort(),
     );
     for (const id of Object.keys(DRAWN_ENTRANCES))
       expect(entrances, id).toContain(id);
