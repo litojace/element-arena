@@ -18,8 +18,8 @@ import {
  * then a fight in which everyone runs in circles (every facing), casts every
  * skill and their ultimate, with what the loading screen used to leave for
  * the fight: pets, whose pictures and parts are painted and added off the
- * frame loop. (All-fighter Skins, Colors, were restyled ahead here too until
- * they were removed, owner 16 Dec 2026.)
+ * frame loop. Every fighter also has a saved Colors (OLD_COLORS): removed,
+ * so nothing is made for it. (Colors were restyled ahead here until then.)
  *
  * Counted while the fight runs, and all must be none: textures added to the
  * game (but a floating label's own canvas), canvas read-backs
@@ -33,6 +33,18 @@ import {
  * textures). Those two are the only things made, and only then.
  */
 const FIGHT_MS = 12_000;
+/**
+ * Colors were removed (owner, 16 Dec 2026), but saved loadouts and older
+ * apps still carry their ids until the reward change sets them to none.
+ * Every fighter here wears one: drawn as its own look, with nothing made,
+ * fetched or logged for it.
+ */
+const OLD_COLORS = [
+  "candy-colours",
+  "cragbound",
+  "season-tide-colors",
+  "aurora-colors",
+];
 /** The Spire: a floor, the stairs, the cards and some of the next floor. */
 const CLIMB_MS = 24_000;
 /**
@@ -105,7 +117,7 @@ type Mode = "ffa" | "duel" | "teams" | "raid" | "spire" | "practice";
  */
 async function openMatch(page: Page, mode: Mode) {
   await page.evaluate(
-    async ({ mode, pets, legend }) => {
+    async ({ mode, pets, legend, oldColors }) => {
       const w = window as any;
       const m = await import("/rooms.ts");
       let a: any;
@@ -144,6 +156,7 @@ async function openMatch(page: Page, mode: Mode) {
         p.championLooks = legend
           ? { [p.character]: { skin: `${p.character}-${legend}`, stage: 3 } }
           : {};
+        p.raidLook = { skin: oldColors[i % oldColors.length] };
         p.pet = pets[i % pets.length];
       });
       if (champions.length) a.start();
@@ -155,7 +168,7 @@ async function openMatch(page: Page, mode: Mode) {
       w.__pack = () => m.packSnapshot(a.snapshot());
       w.__snap = w.__pack();
     },
-    { mode, pets: PETS, legend: LEGEND },
+    { mode, pets: PETS, legend: LEGEND, oldColors: OLD_COLORS },
   );
   await openPlayPanel(page);
   if (mode === "practice") await startPractice(page);
@@ -466,8 +479,15 @@ for (const [mode, repaired] of [
       // A fighter's art found blank and loaded again (arena-scene.ts
       // runArtChecks): named when something is made in the fight.
       const repairs: string[] = [];
+      // And any warning or error that names a saved Colors.
+      const colorNoise: string[] = [];
       page.on("console", (m) => {
         if (m.text().startsWith("battle-art:")) repairs.push(m.text());
+        if (
+          (m.type() === "error" || m.type() === "warning") &&
+          OLD_COLORS.some((id) => m.text().includes(id))
+        )
+          colorNoise.push(m.text());
       });
       await instrument(page);
       const errors = await openHub(page);
@@ -529,6 +549,7 @@ for (const [mode, repaired] of [
         "files fetched in the fight",
       ).toEqual([]);
       expect(r.made.decodes, "audio decoded in the fight").toBe(0);
+      expect(colorNoise, "console lines about a saved Colors").toEqual([]);
       expect(errors).toEqual([]);
     } finally {
       await context.close();
