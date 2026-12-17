@@ -694,12 +694,8 @@ const lines: Lines<typeof raidData> = {
   "raid.skill.grudge-thump": "Golpe Rencoroso",
 
   "raid.reward.stormsplitter": "Partetormentas",
-  "raid.reward.static-colors": "Colores Estáticos",
-  "raid.reward.static-colors.description":
-    "Azul tormenta con toques amarillo sol",
-  "raid.reward.thundercell": "Aspecto Nubetrueno",
-  "raid.reward.thundercell.description":
-    "Marcas blanco nube con motas de rayo azul eléctrico",
+  "raid.reward.static-colors": "Carga Estática",
+  "raid.reward.thundercell": "Célula de Trueno",
   "raid.reward.lightning-strike": "Entrada Relámpago",
   "raid.reward.lightning-strike.description":
     "Llega entre dos rayos de luz amarilla y azul",
@@ -721,12 +717,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.perfect-pair.goal":
     "Anula 40 marcas de polaridad con un signo contrario (victorias y derrotas)",
   "raid.reward.skyfeller": "Derribacielos",
-  "raid.reward.ember-colors": "Colores Brasa",
-  "raid.reward.ember-colors.description":
-    "Naranja bruñido con toques dorados cálidos",
-  "raid.reward.cinderplume": "Aspecto Plumaceniza",
-  "raid.reward.cinderplume.description":
-    "Plumas carbón con motas de brasa brillantes",
+  "raid.reward.ember-colors": "Nacido de Brasas",
+  "raid.reward.cinderplume": "Pluma de Ceniza",
   "raid.reward.firefall": "Entrada Lluvia de Fuego",
   "raid.reward.firefall.description":
     "Llega en una lluvia de plumas brillantes",
@@ -747,12 +739,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.torchbearer": "Portaantorchas",
   "raid.reward.torchbearer.goal": "Enciende 60 braseros (victorias y derrotas)",
   "raid.reward.prismbreaker": "Rompeprismas",
-  "raid.reward.dawn-colors": "Colores Alba",
-  "raid.reward.dawn-colors.description":
-    "Dorado cálido con toques rosa y melocotón",
-  "raid.reward.prismatic-skin": "Aspecto Prismático",
-  "raid.reward.prismatic-skin.description":
-    "Piel blanco cristal bordeada de luz arcoíris",
+  "raid.reward.dawn-colors": "Cazador del Alba",
+  "raid.reward.prismatic-skin": "Corazón de Prisma",
   "raid.reward.sunburst": "Entrada Estallido Solar",
   "raid.reward.sunburst.description": "Llega en un estallido de rayos dorados",
   "raid.reward.sunshatter": "Rompesoles",
@@ -773,11 +761,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.lightkeeper.goal":
     "Haz 80 relevos de luz (victorias y derrotas)",
   "raid.reward.cragbreaker": "Rompepeñas",
-  "raid.reward.cragbound": "Colores Peñasco",
-  "raid.reward.cragbound.description": "Colores dorado tierra",
-  "raid.reward.cragstone": "Aspecto Piedra Viva",
-  "raid.reward.cragstone.description":
-    "Marcas de piedra con grietas ámbar brillantes",
+  "raid.reward.cragbound": "Alma de Roca",
+  "raid.reward.cragstone": "Roca Viviente",
   "raid.reward.mountainborn": "Entrada Hijo de la Montaña",
   "raid.reward.mountainborn.description":
     "Llega en un estallido de piedrecitas cada ronda",
@@ -803,10 +788,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.mountain-guardian.goal":
     "Ayuda a reanimar compañeros 20 veces (victorias y derrotas)",
   "raid.reward.tidebreaker": "Rompemareas",
-  "raid.reward.seafoam": "Colores Espuma",
-  "raid.reward.seafoam.description": "Turquesa vidrio marino y blanco espuma",
-  "raid.reward.pearlscale": "Aspecto Escamaperla",
-  "raid.reward.pearlscale.description": "Escamas brillantes con pecas de perla",
+  "raid.reward.seafoam": "Jinete de Espuma",
+  "raid.reward.pearlscale": "Buzo Perlado",
   "raid.reward.riptide": "Entrada Corriente",
   "raid.reward.riptide.description": "Sal disparado de un chapuzón cada ronda",
   "raid.reward.leviathans-bane": "Azote del Leviatán",
@@ -826,11 +809,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.shipwright.goal":
     "Deja varado a Tidelotl 30 veces (victorias y derrotas)",
   "raid.reward.lightbringer": "Portaluz",
-  "raid.reward.dusk-colors": "Colores Ocaso",
-  "raid.reward.dusk-colors.description": "Violeta crepúsculo y dorado farol",
-  "raid.reward.moonlit-skin": "Aspecto Luz de Luna",
-  "raid.reward.moonlit-skin.description":
-    "Un brillo lunar plateado con estrellas a la deriva",
+  "raid.reward.dusk-colors": "Caminante del Ocaso",
+  "raid.reward.moonlit-skin": "Vagabundo Lunar",
   "raid.reward.shadowstep": "Entrada Paso Sombrío",
   "raid.reward.shadowstep.description":
     "Surge de un charco de sombra cada ronda",
@@ -854,12 +834,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.boss-hunter.goal":
     "100 victorias de raid sumando todos los jefes",
   "raid.reward.dreamwaker": "Despiertasueños",
-  "raid.reward.twilight-colors": "Colores Crepúsculo",
-  "raid.reward.twilight-colors.description":
-    "Lavanda atardecer con suaves toques rosa",
-  "raid.reward.starlit-skin": "Aspecto Estrellado",
-  "raid.reward.starlit-skin.description":
-    "Lavanda medianoche con motas de estrellas centelleantes",
+  "raid.reward.twilight-colors": "Dormilón del Crepúsculo",
+  "raid.reward.starlit-skin": "Soñador Estelar",
   "raid.reward.dreamdrift": "Entrada Deriva Onírica",
   "raid.reward.dreamdrift.description":
     "Llega sobre una nube de burbujas de sueño brillantes",

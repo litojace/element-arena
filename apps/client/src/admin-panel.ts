@@ -141,6 +141,8 @@ const COIN_REASONS: Record<string, string> = {
   raid: "Raid",
   spire: "Spire",
   level: "Level up",
+  "level-bonus": "Level milestone",
+  refund: "Refund",
   "daily-first": "First win of the day",
   streak: "Mission streak",
   mission: "Mission",

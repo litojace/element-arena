@@ -118,18 +118,24 @@ it("pays the new levels once to a player already past Lv 50, even when 035 runs 
     ",",
   );
   expect(await levelRows()).toBe(expected);
-  expect(await balance(veteran)).toBe(2000);
+  // Lv 51–70 at 100 each, and the one-time 500 at Lv 25 and 1,500 at Lv 70
+  // (20261217130000, Colors' replacement).
+  const PAID = 2000 + 500 + 1500;
+  expect(await balance(veteran)).toBe(PAID);
   await login(veteran);
   const titles = (
     await db.query<{ m: any }>("select public.arena_me() m")
   ).rows[0].m.ownedTitles.map((t: any) => t.name);
   expect(titles).toContain("Arena Veteran");
   expect(titles).not.toContain("Mythic Champion");
-  await db.exec(
-    "reset role;" + (await readFile("supabase/migrations/" + LATEST, "utf8")),
-  );
+  // 035 again, then the latest versions of the functions it replaces
+  // (20261217130000's season and level grants), as production has them.
+  for (const f of [LATEST, "20261217130000_colors_rewards.sql"])
+    await db.exec(
+      "reset role;" + (await readFile("supabase/migrations/" + f, "utf8")),
+    );
   expect(await levelRows()).toBe(expected);
-  expect(await balance(veteran)).toBe(2000);
+  expect(await balance(veteran)).toBe(PAID);
 });
 
 it("doubles exactly the first 500 XP of each Pacific day, once per result", async () => {
@@ -254,7 +260,7 @@ it("keeps 20 × 400 for the month in progress and runs 30 × 800 from the next m
     ).rows.map((r) => r.item_id);
   await db.exec("reset role");
   expect(await owned()).toEqual(
-    ["aura", "colors", "frame"].map((s) => `season-${theme}-${s}`),
+    ["aura", "entrance", "frame"].map((s) => `season-${theme}-${s}`),
   );
   await grant(seasoned, 10000, "next-2", nextDay);
   expect(await tiers()).toBe(SEASON_RULES.tiers);

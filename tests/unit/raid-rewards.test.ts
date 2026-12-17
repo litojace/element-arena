@@ -59,6 +59,17 @@ for (const [, name, id] of later.matchAll(
   const row = seeded.find((r) => r.id === id);
   if (row) row.name = name.replace(/''/g, "'");
 }
+// ...or move many to another slot at once (20261217130000: the raid Colors
+// became titles), as `update … set slot = '…', name = v.name from (values …)`.
+for (const [, slot, pairs] of later.matchAll(
+  /update public\.arena_raid_rewards w set slot = '([a-z]+)', name = v\.name\s+from \(values([\s\S]*?)\) v\(id, name\)/g,
+))
+  for (const [, id, name] of pairs.matchAll(
+    /\('([a-z-]+)', '((?:[^']|'')+)'\)/g,
+  )) {
+    const row = seeded.find((r) => r.id === id);
+    if (row) Object.assign(row, { slot, name: name.replace(/''/g, "'") });
+  }
 const bossNames = new Map(
   [
     ...later.matchAll(

@@ -165,8 +165,8 @@ export function arenaProgress(s: Snapshot) {
   if (!arenaLoading(s)) return 1;
   if (!scene) return 0.05;
   const { ready, total } = scene.fighterProgress(s);
-  // An illustrated raid floor still on its way counts as one more piece.
-  const floor = scene.floorPending.size ? 1 : 0;
+  // The ground still being painted counts as one more piece.
+  const floor = scene.groundReady(s) ? 0 : 1;
   return 0.2 + (0.75 * ready) / Math.max(1, total + floor);
 }
 /**
@@ -179,7 +179,7 @@ export function arenaProgress(s: Snapshot) {
 export function arenaLoading(s: Snapshot) {
   if (
     (!gameInstance && !phaserWaitStarted) ||
-    (scene?.fightersReady(s) && !scene.floorPending.size && matchWarm(s))
+    (scene?.fightersReady(s) && scene.groundReady(s) && matchWarm(s))
   ) {
     arenaWait.done();
     return false;

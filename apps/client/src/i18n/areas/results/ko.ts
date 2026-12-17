@@ -68,7 +68,6 @@ const lines: Lines<typeof results> = {
   "results.source.season": "시즌 티어 {tier} 보상",
 
   "results.slot.title": "칭호",
-  "results.slot.skin": "색상",
   "results.slot.frame": "프로필 테두리",
   "results.slot.aura": "오라",
   "results.slot.entrance": "등장 효과",

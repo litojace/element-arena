@@ -80,13 +80,15 @@ const pet = (page: Page) =>
           height: box.bottom - box.top,
           x: (box.left + box.right) / 2,
           me: me ? { x: me.x as number } : null,
-          // Popups float on their own or in a group (an ultimate's name
-          // rides in a container with its band, kept inside the view).
-          texts: scene.children.list
-            .flatMap((c: any) =>
-              c.type === "Container" && c.active ? c.list : [c],
-            )
-            .filter((c: any) => c.type === "Text" && c.active).length as number,
+          // Popups float on their own or in a group.
+          texts:
+            scene.children.list
+              .flatMap((c: any) =>
+                c.type === "Container" && c.active ? c.list : [c],
+              )
+              .filter((c: any) => c.type === "Text" && c.active).length +
+            // The ultimate's name is HTML over the plates (ult-callout.ts).
+            document.querySelectorAll(".ult-callout").length,
         }
       : null;
   });

@@ -68,7 +68,6 @@ const lines: Lines<typeof results> = {
   "results.source.season": "Quà bậc {tier} mùa giải",
 
   "results.slot.title": "Danh hiệu",
-  "results.slot.skin": "Bộ màu",
   "results.slot.frame": "Khung avatar",
   "results.slot.aura": "Hào quang",
   "results.slot.entrance": "Màn ra sân",

@@ -48,6 +48,12 @@ import {
   WORLD_ART,
 } from "../../../../packages/shared/src/world-art";
 import { AllyBearings } from "../ally-bearings";
+import {
+  ANSWER_REACH,
+  AnswerBearing,
+  answerOrbit,
+  answerTarget,
+} from "./answer-bearing";
 import { RIG_TIER } from "../animation/rig-depth";
 import { rigAssets, skinSuffix } from "../animation/assets";
 import {
@@ -74,6 +80,8 @@ import {
   watching,
 } from "../app/app-state";
 import type { CourtId } from "../arena-courts";
+import type { GroundTextures } from "../court-paint/ground-textures";
+import type { PaintJob } from "../court-paint/jobs";
 import { PHONE_PVP_ZOOM } from "../arena-viewport";
 import { BattleInputClock } from "../battle-input-clock";
 import { battleNumber } from "../battle-numbers";
@@ -105,7 +113,6 @@ import {
   skillColorOf,
 } from "./scene-draw";
 import { canvasBody } from "../canvas-fonts";
-import { addCanvasTexture } from "../canvas-texture";
 import {
   canBasic,
   canCastSkill,
@@ -168,8 +175,8 @@ import { stormTarget } from "../storm-twins-controls";
 import { escapeAim } from "../touch-escape-aim";
 import { drawTargetReticle, type Targetable } from "../target-lock";
 import { teamColor } from "./team-colors";
+import { UltCallout } from "./ult-callout";
 import {
-  calloutX,
   ultimateFeel,
   type UltimateFeel,
   ultimateRole,
@@ -379,10 +386,28 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   floorArena: string = "classic";
   floorScale = new Map<string, number>();
   /**
-   * Illustrated raid floors still downloading (their stand-in floor shows
-   * meanwhile): the briefing's I'm ready waits for them (arenaLoading).
+   * The court on show's pictures still being painted across frames
+   * (court-paint/): it switches once all are in, and the loading screen's
+   * I'm ready waits for them (arenaLoading).
    */
   floorPending = new Set<string>();
+  /** Paints the ground across frames (court-paint/). */
+  ground?: GroundTextures;
+  /**
+   * The ground this snapshot's battle shows is painted and on show: not
+   * before the scene's next frame has shown it (a new boss's briefing
+   * comes with the last boss's court still up). Or that ground stopped
+   * moving for a few seconds (GroundTextures.stalled): the loading screen
+   * never waits on it for good.
+   */
+  groundReady(s: Snapshot) {
+    const wanted = this.groundOfSnapshot(s).id;
+    if (wanted === this.floorArena && this.floorPending.size === 0) return true;
+    return !!this.ground?.stalled(
+      wanted,
+      s.raid ? ` (raid boss ${s.raid.boss})` : "",
+    );
+  }
   /**
    * Each duel court's stone blocks, as pictures that sort with the fighters
    * by where they stand (so you can be in front of or behind one). The
@@ -419,64 +444,29 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** The Spire floor on show, and the next one already painted. */
   spireView?: SpireCourtView;
   spirePrepared = "";
-  /** Bake an arena's floor once (2x on dense screens); returns its texture key. */
-  floorTexture(id: string, layout?: CourtLayout) {
+  /**
+   * An arena's floor (2x on dense screens): a painted floor's job, painted
+   * across frames by `ground` (court-paint/). An old Graphics floor has no
+   * job: it is baked here at once.
+   */
+  floorJob(id: string, layout?: CourtLayout): PaintJob | undefined {
+    if (kit.isPaintedFloor(id))
+      return { kind: "floor", id, layout, bake: floorBake() };
     const key = `arena-floor-${id}`;
-    const bake = floorBake();
     if (!this.textures.exists(key)) {
+      const bake = floorBake();
       this.floorScale.set(key, bake);
-      // A court's floor: `court-<courtLayoutKey>`, painted as laid out.
-      const court = id.startsWith("court-") ? id.slice(6).split("~")[0] : "";
-      if (kit.isCourt(court)) {
-        const canvas = document.createElement("canvas");
-        canvas.width = RULES.width * bake;
-        canvas.height = RULES.height * bake;
-        const ctx = canvas.getContext("2d")!;
-        ctx.scale(bake, bake);
-        kit.paintCourtFloor(ctx, court, layout ?? ARENAS[court]);
-        addCanvasTexture(this.textures, key, canvas);
-      } else if (kit.isSpireFloorId(id)) {
-        const canvas = document.createElement("canvas");
-        canvas.width = RULES.width * bake;
-        canvas.height = RULES.height * bake;
-        const ctx = canvas.getContext("2d")!;
-        ctx.scale(bake, bake);
-        kit.paintSpireFloorId(ctx, id);
-        addCanvasTexture(this.textures, key, canvas);
-      } else if (
-        kit.isIllustratedRaidFloor(id) ||
-        kit.isSpireSummitFloorId(id)
-      ) {
-        // The Spire's boss floor: its raid's court with the summit grade.
-        const summit = kit.isSpireSummitFloorId(id)
-          ? kit.spireSummitArt(id)
-          : null;
-        const picture: IllustratedRaidFloor = summit
-          ? summit.picture
-          : (id as IllustratedRaidFloor);
-        const canvas = document.createElement("canvas");
-        canvas.width = RULES.width * bake;
-        canvas.height = RULES.height * bake;
-        const ctx = canvas.getContext("2d")!;
-        ctx.scale(bake, bake);
-        // Painted in code (world-art/): ready at once, nothing to fetch.
-        kit.paintIllustratedRaidFloor(ctx, picture);
-        summit?.grade(ctx);
-        canvas.dataset.raidArtwork = id;
-        addCanvasTexture(this.textures, key, canvas);
-      } else {
-        const g = this.make.graphics({}, false);
-        kit.paintArenaFloor(kit.scaledPainter(g, bake), ARENAS[id as ArenaId]);
-        kit.generateGraphicsTexture(
-          g,
-          key,
-          RULES.width * bake,
-          RULES.height * bake,
-        );
-        g.destroy();
-      }
+      const g = this.make.graphics({}, false);
+      kit.paintArenaFloor(kit.scaledPainter(g, bake), ARENAS[id as ArenaId]);
+      kit.generateGraphicsTexture(
+        g,
+        key,
+        RULES.width * bake,
+        RULES.height * bake,
+      );
+      g.destroy();
     }
-    return key;
+    return undefined;
   }
   /**
    * Drop a floor no picture shows any more (the stand-in "classic" floor
@@ -499,8 +489,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       const source = this.textures.get(k).getSourceImage();
       this.textures.remove(k);
       this.floorScale.delete(k);
-      // Give WebKit the canvas memory back now, not at some later collection.
-      if (source instanceof HTMLCanvasElement) source.width = source.height = 0;
+      // Give WebKit the memory back now, not at some later collection.
+      kit.releasePicture(source);
     }
   }
   /**
@@ -525,21 +515,16 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (old && this.textures.exists(old)) {
       const source = this.textures.get(old).getSourceImage();
       this.textures.remove(old);
-      if (source instanceof HTMLCanvasElement) source.width = source.height = 0;
+      kit.releasePicture(source);
     }
     if (!id) {
       this.cameras.main.setBackgroundColor(ARENA_BACKGROUND);
       return;
     }
+    // Painted across frames before showArena shows this court (court-paint/).
     const key = `raid-world-${id}`;
     const s = kit.WORLD_DENSITY;
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(kit.WORLD.width * s);
-    canvas.height = Math.round(kit.WORLD.height * s);
-    const ctx = canvas.getContext("2d")!;
-    ctx.setTransform(s, 0, 0, s, -kit.WORLD.x * s, -kit.WORLD.y * s);
-    kit.paintRaidWorld(ctx, id, "all");
-    const texture = addCanvasTexture(this.textures, key, canvas);
+    const texture = this.textures.get(key);
     // The four bands, in world px: everything in WORLD but the court.
     const { width: W, height: H } = RULES;
     const right = kit.WORLD.x + kit.WORLD.width,
@@ -572,27 +557,43 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     });
     this.cameras.main.setBackgroundColor(kit.RAID_WORLDS[id].edge);
   }
-  /** Bake and place a court's blocks (once per court and layout). */
+  /** This court's stands, apron, beyond or surround is already placed. */
+  private courtStandsMade(
+    court: CourtId,
+    kind: "stands" | "apron" | "beyond" | "surround",
+  ) {
+    const placed = {
+      stands: this.stands,
+      apron: this.courtAprons,
+      beyond: this.courtBeyond,
+      surround: this.courtSurrounds,
+    }[kind];
+    return placed.has(court);
+  }
+  /** A court's blocks as pictures to paint (once per court and layout). */
+  private blockJobs(court: CourtId, layout: CourtLayout): PaintJob[] {
+    const layoutKey = kit.courtLayoutKey(court, layout);
+    return kit.courtBlocks(layout).map(({ o, shifting }, index) => ({
+      kind: "block",
+      court,
+      layoutKey,
+      index,
+      foot: o,
+      shifting,
+      bake: floorBake(),
+    }));
+  }
+  /** Place a court's blocks, painted across frames (once per court and layout). */
   private ensureBlocks(id: CourtId, layout: CourtLayout) {
     const name = kit.courtLayoutKey(id, layout);
     if (this.courtBlocks.has(name)) return this.courtBlocks.get(name)!;
-    const bake = floorBake();
     const made = kit.courtBlocks(layout).map(({ o, shifting }, i) => {
       const frame = kit.courtBlockFrame(o),
         key = `court-block-${name}-${i}`;
-      if (!this.textures.exists(key)) {
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.ceil(frame.w * bake);
-        canvas.height = Math.ceil(frame.h * bake);
-        const ctx = canvas.getContext("2d")!;
-        ctx.scale(bake, bake);
-        kit.paintCourtBlock(ctx, o, i, id, shifting);
-        addCanvasTexture(this.textures, key, canvas);
-      }
       const img = this.add
         .image(frame.x, frame.y, key)
         .setOrigin(0)
-        .setScale(1 / bake)
+        .setScale(1 / (this.floorScale.get(key) ?? 1))
         // Sorts by its front edge, in the same band as the fighters (see fighterDepth).
         .setDepth(fighterDepth(o.y + o.h))
         .setVisible(false);
@@ -602,7 +603,12 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     return made;
   }
   /** Duels play on the painted courts; raids keep their own floors. */
-  showArena(
+  /**
+   * The ground a battle in this arena shows: its id (floorArena once on
+   * show), the court it is (a duel court, or the Coliseum under
+   * Grumblecrag's raid) and that court as laid out.
+   */
+  groundOf(
     arena: ArenaId,
     raid: boolean,
     spire?: SpireCourtView,
@@ -625,12 +631,73 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       : court
         ? `court-${laid || court}${raid ? ":raid" : ""}`
         : `${arena}${raid ? ":raid" : ""}`;
-    if (id === this.floorArena || !this.floor) return;
+    return { id, court, laid, spireCourt };
+  }
+  /** The ground this snapshot's battle shows (groundOf, as update shows it). */
+  groundOfSnapshot(s: Snapshot) {
+    return this.groundOf(
+      s.arena ?? "classic",
+      !!s.raid,
+      kit.spireCourtView(s.raid),
+      layoutOf(s),
+    );
+  }
+  showArena(
+    arena: ArenaId,
+    raid: boolean,
+    spire?: SpireCourtView,
+    layout?: CourtLayout,
+  ) {
+    const { id, court, laid, spireCourt } = this.groundOf(
+      arena,
+      raid,
+      spire,
+      layout,
+    );
+    if (id === this.floorArena || !this.floor || !this.ground) return;
+    const courtRaid = !!court && raid;
+    const standsOn = !!court && !raid;
+    const floorId = spireCourt
+      ? kit.spireFloorId(spireCourt)
+      : spire && (courtRaid || kit.hasSpireSummitArena(arena))
+        ? kit.spireSummitFloorOf(arena)
+        : courtRaid
+          ? "raid-coliseum"
+          : court
+            ? `court-${laid}`
+            : arena;
+    const world =
+      raid && !spire
+        ? courtRaid
+          ? "raid-coliseum"
+          : kit.isIllustratedRaidFloor(arena)
+            ? arena
+            : undefined
+        : undefined;
+    // Every picture of this ground is painted across frames (court-paint/):
+    // until all are in, the last ground stays (under the loading screen,
+    // which waits for floorPending), and no frame paints more than one.
+    const floorJob = this.floorJob(
+      floorId,
+      court ? (layout ?? ARENAS[court]) : undefined,
+    );
+    const jobs: PaintJob[] = floorJob ? [floorJob] : [];
+    if (world && world !== this.raidWorldId)
+      jobs.push({ kind: "raid-world", world });
+    if (standsOn && court)
+      for (const kind of ["stands", "apron"] as const)
+        if (!this.courtStandsMade(court, kind))
+          jobs.push({ kind, court, bake: floorBake() });
+    if (standsOn && court)
+      for (const kind of ["beyond", "surround"] as const)
+        if (!this.courtStandsMade(court, kind)) jobs.push({ kind, court });
+    if (standsOn && court && !this.courtBlocks.has(laid))
+      jobs.push(...this.blockJobs(court, layout ?? ARENAS[court]));
+    if (!this.ground.ready(jobs)) return;
     this.floorArena = id;
     this.spireView = spire;
     this.activeCourt = court;
-    this.courtRaid = !!court && raid;
-    const standsOn = !!court && !raid;
+    this.courtRaid = courtRaid;
     const label = document.querySelector<HTMLElement>(".map-label");
     if (label) {
       label.hidden = !!court || !!spire;
@@ -639,18 +706,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           ? "CLOUD DECK <span>SNOOZAKU’S DREAM</span>"
           : `${arenaInfo(arena).name.toUpperCase()} <span>TUSSLETAILS</span>`;
     }
-    const key = this.floorTexture(
-      spireCourt
-        ? kit.spireFloorId(spireCourt)
-        : spire && (this.courtRaid || kit.hasSpireSummitArena(arena))
-          ? kit.spireSummitFloorOf(arena)
-          : this.courtRaid
-            ? "raid-coliseum"
-            : court
-              ? `court-${laid}`
-              : arena,
-      court ? (layout ?? ARENAS[court]) : undefined,
-    );
+    const key = `arena-floor-${floorId}`;
     const previous = this.floor.texture.key;
     this.floor
       .setTexture(key)
@@ -667,15 +723,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     this.spireRig?.show(spire);
     // Round a raid court: its own painted world, out past anything the
     // camera shows. The Spire keeps its sky instead.
-    this.showRaidWorld(
-      raid && !spire
-        ? this.courtRaid
-          ? "raid-coliseum"
-          : kit.isIllustratedRaidFloor(arena)
-            ? arena
-            : undefined
-        : undefined,
-    );
+    this.showRaidWorld(world);
     // Grumblecrag's raid shows its own pillars, not the court's blocks.
     if (court && !raid) this.ensureBlocks(court, layout ?? ARENAS[court]);
     this.activeBlocks = court && !raid ? laid : undefined;
@@ -683,46 +731,26 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       for (const b of list)
         b.img.setVisible(name === this.activeBlocks && !b.shifting);
     if (standsOn && court && !this.stands.has(court)) {
-      const bake = floorBake(),
-        skey = `court-stands-${court}`;
-      if (!this.textures.exists(skey)) {
-        const canvas = document.createElement("canvas");
-        canvas.width = RULES.width * bake;
-        canvas.height = kit.STANDS * bake;
-        const ctx = canvas.getContext("2d")!;
-        ctx.scale(bake, bake);
-        kit.paintCourtStands(ctx, court);
-        addCanvasTexture(this.textures, skey, canvas);
-      }
+      const skey = `court-stands-${court}`;
       this.stands.set(
         court,
         this.add
           .image(0, -kit.STANDS, skey)
           .setOrigin(0)
-          .setScale(1 / bake)
+          .setScale(1 / (this.floorScale.get(skey) ?? 1))
           .setDepth(-10),
       );
     }
     for (const [cid, img] of this.stands)
       img.setVisible(standsOn && cid === court);
     if (standsOn && court && !this.courtAprons.has(court)) {
-      const bake = floorBake(),
-        akey = `court-apron-${court}`;
-      if (!this.textures.exists(akey)) {
-        const canvas = document.createElement("canvas");
-        canvas.width = RULES.width * bake;
-        canvas.height = kit.COURT_APRON * bake;
-        const ctx = canvas.getContext("2d")!;
-        ctx.scale(bake, bake);
-        kit.paintCourtApron(ctx, court);
-        addCanvasTexture(this.textures, akey, canvas);
-      }
+      const akey = `court-apron-${court}`;
       this.courtAprons.set(
         court,
         this.add
           .image(0, RULES.height, akey)
           .setOrigin(0)
-          .setScale(1 / bake)
+          .setScale(1 / (this.floorScale.get(akey) ?? 1))
           .setDepth(-10),
       );
     }
@@ -731,13 +759,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (standsOn && court && !this.courtBeyond.has(court)) {
       // Far off and mostly under the badge: baked at 1×, whatever the floor's density.
       const bkey = `court-beyond-${court}`;
-      if (!this.textures.exists(bkey)) {
-        const canvas = document.createElement("canvas");
-        canvas.width = RULES.width;
-        canvas.height = kit.COURT_BEYOND;
-        kit.paintCourtBeyond(canvas.getContext("2d")!, court);
-        addCanvasTexture(this.textures, bkey, canvas);
-      }
       this.courtBeyond.set(
         court,
         this.add
@@ -753,15 +774,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       const r = kit.SURROUND_RECT,
         d = kit.SURROUND_DENSITY,
         key = `court-surround-${court}`;
-      if (!this.textures.exists(key)) {
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.ceil(r.w * d);
-        canvas.height = Math.ceil(r.h * d);
-        const ctx = canvas.getContext("2d")!;
-        ctx.scale(d, d);
-        kit.paintCourtSurround(ctx, court);
-        addCanvasTexture(this.textures, key, canvas);
-      }
       // Only round the court, never under its own pictures (a phone's
       // whole screen filled once more each frame): one baked picture shown
       // as cropped strips.
@@ -783,6 +795,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (this.courtRaid)
       this.pillarRig ??= new kit.PillarRig(this, fighterDepth);
     this.pillarRig?.setVisible(this.courtRaid);
+    // Which ground shows, on the game's frame: the visual tests wait for it
+    // (helpers.ts pushUntilBattle), and the inspector shows it.
+    $("game").dataset.ground = id;
     // The frame grows to show the stands on desktop (see .court-view in CSS).
     document.body.classList.toggle("court-view", standsOn);
     // A court on a computer fills the window, the camera following you as
@@ -818,8 +833,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       if (next && ahead !== this.spirePrepared) {
         this.spirePrepared = ahead;
         this.spireRig.prepare(next);
-        if (next.kind === "boss")
-          this.floorTexture(kit.spireSummitFloorId(next.zone));
+        if (next.kind === "boss") {
+          const job = this.floorJob(kit.spireSummitFloorId(next.zone));
+          if (job) this.ground?.ask(job);
+        }
       }
       if (spire.kind !== "boss") {
         kit.fxFor(this).setOccluders(this.spireRig.fronts, fighterDepth);
@@ -1206,6 +1223,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       total,
       this.load.totalComplete + this.load.totalFailed,
       this.floorPending.size,
+      this.floorArena,
       pets,
     ].join(" ");
   }
@@ -1268,6 +1286,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** The break's words while a break shows (break-banner.ts). */
   private breakWords: WordsBox | undefined;
   private allyBearings = new AllyBearings(
+    () => document.getElementById("game")?.parentElement ?? null,
+  );
+  /** A court-wide attack's answer off a phone's screen (answer-bearing.ts). */
+  private answerBearing = new AnswerBearing(
     () => document.getElementById("game")?.parentElement ?? null,
   );
   private enemyBearing = document.createElement("div");
@@ -1582,17 +1604,29 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // (the first hit, the first skill, the first pillar to crumble).
     kit.fxFor(this);
     kit.prepareSurfaceTextures(this);
-    // The floor picture: showArena bakes the room's court (once per arena,
-    // at floorBake's density) on the first frame. No stand-in court is
-    // painted first: that was a whole extra full-court canvas per battle.
+    // The floor picture: showArena has the room's court painted across
+    // frames (once per arena, at floorBake's density, court-paint/) and
+    // shows it once it is in. No stand-in court is painted first: that was a
+    // whole extra full-court canvas per battle.
     this.floor = this.add.image(0, 0, "__DEFAULT").setOrigin(0).setDepth(-10);
     this.floorArena = "";
+    $("game").dataset.ground = "";
+    this.ground = new kit.GroundTextures(
+      this.textures,
+      this.floorScale,
+      this.floorPending,
+    );
     const clearDom = () => {
       this.stopInputClock();
+      this.ground?.destroy();
+      this.ground = undefined;
+      this.floorPending.clear();
+      delete $("game").dataset.ground;
       this.perfOverlay?.remove();
       this.perfOverlay = undefined;
       this.enemyBearing.remove();
       this.allyBearings.clear();
+      this.answerBearing.clear();
       for (const label of this.labels.values()) label.remove();
       this.labels.clear();
       for (const pet of this.pets.values()) pet.destroy();
@@ -2348,9 +2382,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   }
   /**
    * An ultimate's name over its caster, in the champion's colour: it
-   * sweeps in, holds a beat and rises away in about a second. Drawn in the
-   * world above the fighter, never over the controls or the middle of the
-   * screen, and nothing waits for it.
+   * sweeps in, holds a beat and rises away in about a second. HTML over
+   * the canvas, above the name plates (battle/ult-callout.ts), never over
+   * the controls or the middle of the screen, and nothing waits for it.
    */
   ultimateCallout(owner: Fighter, name: string, color: number) {
     const pos = this.positions.get(owner.id) ?? { x: owner.x, y: owner.y };
@@ -2359,85 +2393,30 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // about 46 CSS px at any zoom, and half the word.
     const zoom = (this.aimView?.zoomY ?? 1) * (this.scale.zoom || 1);
     const plate = fighterPack(owner.character)?.kind === "layered" ? 68 : 90;
-    const y = pos.y - plate - 46 / Math.max(0.2, zoom) - 16;
-    const dark = Ph.Display.Color.IntegerToColor(color).darken(55).color;
-    const css = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
-    const label = kit
-      .addBattleText(
-        this,
-        0,
-        0,
-        name.toUpperCase(),
-        {
-          fontFamily: canvasBody(),
-          fontStyle: "italic 900",
-          fontSize: "26px",
-          color: "#ffffff",
-          stroke: css(dark),
-          strokeThickness: 7,
-        },
-        renderScale(),
-      )
-      .setOrigin(0.5);
-    // The name, its band and its tag move as one, kept inside the view
-    // every frame (they reach 28 past the word): over a caster at the
-    // court's edge it would be cut in half, the more as a knockout's
-    // push-in or your ultimate's punch narrows the view while it shows.
-    const half = label.width / 2 + 28;
-    const box = this.add
-      .container(calloutX(pos.x, half, this.cameras.main.worldView), y)
-      .setDepth(47);
-    const keep = () =>
-      box.setX(calloutX(pos.x, half, this.cameras.main.worldView));
-    this.events.on(Ph.Scenes.Events.POST_UPDATE, keep);
-    box.once(Ph.GameObjects.Events.DESTROY, () =>
-      this.events.off(Ph.Scenes.Events.POST_UPDATE, keep),
+    const x = pos.x,
+      y = pos.y - plate - 46 / Math.max(0.2, zoom) - 16;
+    const callout = new UltCallout(
+      $("game").parentElement!,
+      name,
+      color,
+      Ph.Display.Color.IntegerToColor(color).darken(55).color,
+      reducedMotion,
     );
-    box.add(label);
-    if (reducedMotion) {
-      this.time.delayedCall(1000, () => box.destroy());
-      return;
-    }
-    // A band of its colour behind the name, drawn across and then away.
-    const band = this.add
-      .rectangle(0, 2, label.width + 36, label.height * 0.7, color, 0.42)
-      .setScale(0, 1);
-    const tag = this.add
-      .rectangle(-label.width / 2 - 22, 2, 6, label.height * 0.7, 0xffffff, 0.9)
-      .setAlpha(0);
-    box.addAt([band, tag], 0);
-    label.setAlpha(0).setPosition(-36, 0).setScale(1.35, 0.8);
-    this.tweens.add({
-      targets: band,
-      scaleX: 1,
-      duration: 180,
-      ease: "Cubic.Out",
-    });
-    this.tweens.add({
-      targets: tag,
-      alpha: 0.9,
-      x: -label.width / 2 - 14,
-      duration: 220,
-      ease: "Cubic.Out",
-    });
-    this.tweens.add({
-      targets: label,
-      x: 0,
-      alpha: 1,
-      scaleX: 1,
-      scaleY: 1,
-      duration: 240,
-      ease: "Back.Out",
-    });
-    this.tweens.add({
-      targets: box,
-      y: `-=26`,
-      alpha: 0,
-      delay: 820,
-      duration: 360,
-      ease: "Cubic.In",
-      onComplete: () => box.destroy(),
-    });
+    // Kept over the caster's spot and inside the view every frame: over a
+    // caster at the court's edge it would be cut in half, the more as your
+    // ultimate's punch narrows the view while it shows.
+    const keep = () => {
+      if (this.aimView) callout.place(x, y, this.aimView, this.scale);
+    };
+    keep();
+    const end = () => {
+      this.events.off(Ph.Scenes.Events.POST_UPDATE, keep);
+      this.events.off(Ph.Scenes.Events.SHUTDOWN, end);
+      callout.remove();
+    };
+    this.events.on(Ph.Scenes.Events.POST_UPDATE, keep);
+    this.events.once(Ph.Scenes.Events.SHUTDOWN, end);
+    this.time.delayedCall(callout.lifeMs, end);
   }
   /** On a painted court, hits, landings and dashes kick up its ground. */
   surfaceEffect(event: Snapshot["events"][number]) {
@@ -2528,6 +2507,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     });
   }
   update(_time: number, smoothed: number) {
+    // The ground is painted across frames (court-paint/ground-textures.ts),
+    // a share of the time the frame before really took.
+    this.ground?.step(
+      this.lastFrameAt ? performance.now() - this.lastFrameAt : 0,
+    );
     // Art found blank goes first, so its fighter is asked for again below.
     this.runArtChecks(performance.now());
     // A fighter still loading is drawn as a stand-in (readyRig) while its
@@ -2762,6 +2746,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // Desktop raids show the whole court, so their named chip rarely shows.
     const orbit = !state?.raid || raidFollow;
     this.enemyBearing.classList.toggle("is-orbit", orbit);
+    let enemyAngle: number | undefined;
     if (opponent && presented && !this.enemyBearing.hidden) {
       // Every frame: the same name must not become a new text node
       // (hud-dom.ts).
@@ -2791,6 +2776,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             (opponent.y - view.y) * view.zoomY,
             (opponent.x - view.x) * view.zoomX,
           );
+      if (orbit) enemyAngle = angle;
       // A hundredth of a degree: the arrow does not turn for less.
       setHudStyle(
         this.enemyBearingArrow,
@@ -2813,6 +2799,37 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         `#${CHARACTERS[opponent.character].color.toString(16).padStart(6, "0")}`,
       );
     }
+    // A phone raid: an arrow circling your raider toward a court-wide
+    // attack's answer when none of it is in sight (answer-bearing.ts).
+    const answer =
+      raidFollow && presented && state?.phase === "playing" && state.raid
+        ? answerTarget(state.raid, state.time, presented, {
+            view,
+            width: this.scale.width,
+            height: this.scale.height,
+            hudBottom: raidCameraHudBottom,
+            sides: raidControlSides,
+          })
+        : undefined;
+    if (answer && presented) {
+      const css = this.scale.zoom,
+        toCss = (x: number, y: number) => ({
+          x: ((x - view.x) * view.zoomX + this.scale.width / 2) * css,
+          y: ((y - view.y) * view.zoomY + this.scale.height / 2) * css,
+        });
+      const centre = toCss(presented.x, presented.y - BEARING_LIFT),
+        target = toCss(answer.x, answer.y),
+        plate = follow ? this.plates.get(follow.id) : undefined;
+      // On the inner ring; on the outer one (same line) if that touches your
+      // name plate; lifted clear of it as the enemy arrow is, last.
+      let at = answerOrbit(centre, target, enemyAngle);
+      let spot = bearingSpot(at.x, at.y, plate, ANSWER_REACH);
+      if (spot.x !== at.x || spot.y !== at.y) {
+        at = answerOrbit(centre, target, enemyAngle, true);
+        spot = bearingSpot(at.x, at.y, plate, ANSWER_REACH);
+      }
+      this.answerBearing.update({ ...spot, angle: at.angle }, feelNow);
+    } else this.answerBearing.update(undefined, feelNow);
     this.allyBearings.update(
       raidFollow && me && state?.phase === "playing"
         ? state.players

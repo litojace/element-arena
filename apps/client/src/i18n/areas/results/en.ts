@@ -70,7 +70,6 @@ export const results = {
 
   // The reward reveal (reward-reveal.ts).
   "results.slot.title": "Title",
-  "results.slot.skin": "Colors",
   "results.slot.frame": "Portrait frame",
   "results.slot.aura": "Aura",
   "results.slot.entrance": "Entrance",

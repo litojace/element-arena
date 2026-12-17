@@ -332,7 +332,7 @@ export function levelUpLine(a: XpAward) {
   if (a.after <= a.before) return "";
   const milestones = LEVEL_MILESTONES.filter(
     (m) => m.level > a.before && m.level <= a.after,
-  ).flatMap(milestoneWords);
+  ).flatMap((m) => milestoneWords(m, false));
   const opened = unlocksBetween(a.before, a.after).map((u) => u.name);
   const parts = [
     t("results.coins.gain", { n: levelUpCoins(a.before, a.after) }),

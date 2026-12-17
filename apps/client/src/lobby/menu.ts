@@ -699,15 +699,15 @@ export function renderMenu(revealSelection = false) {
   document.body.classList.toggle("home-active", home);
   document.body.classList.toggle("lobby-active", !home);
   // Home and lobby share a mounted shell; only returning from battle fades in.
+  // The menu was hidden (display: none) then, so its entrance starts when it
+  // shows: no layout forced here to restart it, which built the whole Lobby's
+  // style and layout once more inside the leave (back from a battle,
+  // 16 Dec 2026).
   const arriving = $("menu").hidden;
   $("battle").hidden = true;
   syncBattleLoop();
   $("menu").hidden = false;
-  $("menu").classList.remove("screen-enter");
-  if (arriving) {
-    void $("menu").offsetWidth;
-    $("menu").classList.add("screen-enter");
-  }
+  $("menu").classList.toggle("screen-enter", arriving);
   const wornKey = wornLooksKey();
   const wornChanged = wornKey !== lastWornKey;
   setLastWornKey(wornKey);

@@ -400,6 +400,16 @@ async function madeDuring(page: Page, ms: number) {
   await page.evaluate((BETWEEN) => {
     const w = window as any;
     w.__made.from = [] as string[];
+    // An ultimate's name is HTML over the plates (battle/ult-callout.ts),
+    // no canvas label: counted as shown words too.
+    w.__made.callouts = 0;
+    new MutationObserver((changes) => {
+      if (!w.__live) return;
+      for (const c of changes)
+        for (const n of c.addedNodes)
+          if ((n as Element).classList?.contains("ult-callout"))
+            w.__made.callouts++;
+    }).observe(document.body, { childList: true, subtree: true });
     w.__perfGame.textures.on("addtexture", (key: string) => {
       if (!w.__live) return;
       w.__made.textures.push(key + (w.__between ? BETWEEN : ""));
@@ -425,6 +435,8 @@ async function madeDuring(page: Page, ms: number) {
         reads: string[];
         fetched: string[];
         decodes: number;
+        /** Ultimates' names shown (HTML, battle/ult-callout.ts). */
+        callouts: number;
         /** The first few textures made, each with where it was made. */
         from: string[];
       },
@@ -507,6 +519,7 @@ for (const [mode, repaired] of [
           ...(mode === "spire" ? { floor: r.floor, echoes: r.echoes } : {}),
           textures: r.made.textures.filter((k) => !label(k)),
           labels: r.made.textures.filter(label).length,
+          callouts: r.made.callouts,
           reads: r.made.reads.length,
           fetched: r.made.fetched,
           decodes: r.made.decodes,
@@ -525,8 +538,10 @@ for (const [mode, repaired] of [
           [...new Set(r.seated)].sort(),
         );
       expect(r.pets, "pet textures in the game").toBeGreaterThan(4);
+      // Words shown in the fight: floating labels (their own canvases), or
+      // an ultimate's name (HTML; in a teams fight, often the only words).
       expect(
-        r.made.textures.filter(label).length,
+        r.made.textures.filter(label).length + r.made.callouts,
         "labels shown",
       ).toBeGreaterThan(0);
       expect(

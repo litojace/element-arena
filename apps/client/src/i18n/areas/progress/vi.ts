@@ -179,7 +179,6 @@ const lines: Lines<typeof progress> = {
   "progress.journey.tier.itemLabel": "Bậc {tier}: {name}, {state}",
   "progress.journey.slot.frame": "Khung",
   "progress.journey.slot.aura": "Hào quang",
-  "progress.journey.slot.skin": "Bộ màu",
   "progress.journey.slot.victory": "Kết màn",
   "progress.journey.slot.entrance": "Ra sân",
   "progress.journey.goal.paid": "Đã nhận · +{xp} XP mùa",

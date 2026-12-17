@@ -35,11 +35,16 @@ export function levelThreshold(level: number) {
 export function levelCoins(level: number) {
   return level < 50 ? 30 : 100;
 }
-/** Coins for every level-up from `from` (exclusive) to `to` (inclusive). */
+/**
+ * Coins for every level-up from `from` (exclusive) to `to` (inclusive), with
+ * the milestones' one-time coins (Lv 25, Lv 70: arena_add_xp pays both).
+ */
 export function levelUpCoins(from: number, to: number) {
   let coins = 0;
   for (let l = Math.max(1, from) + 1; l <= Math.min(MAX_PLAYER_LEVEL, to); l++)
     coins += levelCoins(l);
+  for (const m of LEVEL_MILESTONES)
+    if (m.level > from && m.level <= to) coins += milestoneCoins(m);
   return coins;
 }
 /** Daily Spark: the first 500 XP each Pacific day count double. */
@@ -47,7 +52,7 @@ export const DAILY_SPARK_XP = 500;
 export interface SeasonRules {
   tiers: number;
   tierXp: number;
-  /** The tiers that give the season's frame, aura, colors and finale, in that order. */
+  /** The tiers that give the season's frame, aura, entrance and finale, in that order. */
   itemTiers: readonly [number, number, number, number];
 }
 /** Seasons up to November 2026: 20 tiers of 400 XP. */
@@ -105,30 +110,47 @@ export function playerLevel(xp: number) {
         : ((total - floor) / (ceiling - floor)) * 100,
   };
 }
+/**
+ * Each season's look: `color` and `accent` for its pieces, `dark` for its
+ * backdrops and ink, and `entrance` and `entranceCore` for its entrance's
+ * first colour and the hot core of its stars and ring of light, which must
+ * read on light courts as well.
+ */
 export const SEASON_THEMES = {
   aurora: {
     name: "Aurora Trails",
     color: "#9ff3d8",
     accent: "#b6a0ff",
     dark: "#25364d",
+    entrance: "#9ff3d8",
+    entranceCore: "#f2fff9",
   },
   ember: {
     name: "Ember Festival",
     color: "#ffb980",
     accent: "#ffe39d",
     dark: "#422a38",
+    // Deeper and hotter than its peach, with a yellow core: the entrance's
+    // stars and ring must read as fire on a light wooden court too (the
+    // peach, then a plain orange, melted into the wood).
+    entrance: "#ff6a1f",
+    entranceCore: "#ffd23f",
   },
   tide: {
     name: "Tidal Voyage",
     color: "#86deff",
     accent: "#b9f5e9",
     dark: "#20354d",
+    entrance: "#86deff",
+    entranceCore: "#f0fbff",
   },
   astral: {
     name: "Astral Carnival",
     color: "#d2b0ff",
     accent: "#ffb5da",
     dark: "#302a50",
+    entrance: "#d2b0ff",
+    entranceCore: "#fff3fd",
   },
 } as const;
 export type SeasonTheme = keyof typeof SEASON_THEMES;
@@ -176,14 +198,6 @@ export const LEVEL_ITEMS: JourneyItem[] = [
     "Compass sparks orbit your feet",
   ),
   rewardItem(
-    "aurora-colors",
-    "Aurora colors",
-    "skin",
-    "Mint, lavender and warm starlight",
-    "#9ff3d8",
-    "#b6a0ff",
-  ),
-  rewardItem(
     "meteor-finale",
     "Meteor finale",
     "victory",
@@ -222,14 +236,6 @@ export const LEVEL_ITEMS: JourneyItem[] = [
     "A star gathers into a point of light, then bursts into a nova",
     "#ffe7a3",
     "#b6a0ff",
-  ),
-  rewardItem(
-    "starlit-colors",
-    "Starlit colors",
-    "skin",
-    "Midnight blue scattered with golden stars",
-    "#8fb4ff",
-    "#ffe7a3",
   ),
   rewardItem(
     "solar-aura",
@@ -287,11 +293,11 @@ export const SEASON_ITEMS: JourneyItem[] = (
     p.accent,
   ),
   rewardItem(
-    `season-${theme}-colors`,
-    `${p.name} colors`,
-    "skin",
-    "A full color palette for every fighter",
-    p.color,
+    `season-${theme}-entrance`,
+    `${p.name} entrance`,
+    "entrance",
+    "Arrive in a fall of this season’s stars",
+    p.entrance,
     p.accent,
   ),
   rewardItem(
@@ -395,7 +401,10 @@ export const LEVEL_MILESTONES = [
   { level: 10, title: null, item: "wayfarer-frame" },
   { level: 15, title: null, item: "comet-arrival" },
   { level: 20, title: null, item: "trailblazer-aura" },
-  { level: 25, title: null, item: "aurora-colors" },
+  // Lv 25 and 70 gave Colors until they were removed (owner, 16 Dec 2026):
+  // now a Common and a Rare champion skin's price, once (migration
+  // 20261217130000, arena_level_bonus).
+  { level: 25, title: null, item: null, coins: 500 },
   { level: 30, title: "Arena Vanguard", item: null },
   { level: 35, title: null, item: "meteor-finale" },
   { level: 40, title: null, item: "champion-laurel" },
@@ -404,7 +413,7 @@ export const LEVEL_MILESTONES = [
   { level: 55, title: null, item: "prism-frame" },
   { level: 60, title: "Arena Veteran", item: null },
   { level: 65, title: null, item: "nova-entrance" },
-  { level: 70, title: null, item: "starlit-colors" },
+  { level: 70, title: null, item: null, coins: 1500 },
   { level: 75, title: "Mythic Champion", item: null },
   { level: 80, title: null, item: "solar-aura" },
   { level: 85, title: null, item: "eclipse-finale" },
@@ -421,6 +430,9 @@ export function milestoneNames(m: LevelMilestone): string[] {
   if (m.item) names.push(JOURNEY_ITEM_BY_ID[m.item]?.name ?? m.item);
   return names;
 }
+/** The coins a milestone pays once, on top of its level-up coins (0: none). */
+export const milestoneCoins = (m: LevelMilestone): number =>
+  "coins" in m ? m.coins : 0;
 /** The level a journey cosmetic unlocks at (undefined for season pieces). */
 export function itemLevel(id: string): number | undefined {
   return LEVEL_MILESTONES.find((m) => m.item === id)?.level;
@@ -451,7 +463,7 @@ export interface Journey {
   /** Cosmetics unlocked through account levels or any previous season. */
   unlocked: string[];
 }
-const SEASON_ITEM_SLOTS = ["frame", "aura", "colors", "victory"] as const;
+const SEASON_ITEM_SLOTS = ["frame", "aura", "entrance", "victory"] as const;
 export function seasonReward(
   tier: number,
   season: string,

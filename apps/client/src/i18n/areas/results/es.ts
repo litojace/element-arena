@@ -68,7 +68,6 @@ const lines: Lines<typeof results> = {
   "results.source.season": "Premio del tier {tier} de temporada",
 
   "results.slot.title": "Título",
-  "results.slot.skin": "Colores",
   "results.slot.frame": "Marco de retrato",
   "results.slot.aura": "Aura",
   "results.slot.entrance": "Entrada",
