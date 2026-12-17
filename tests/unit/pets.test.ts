@@ -10,6 +10,7 @@ import {
   PET_SKIN_BY_ID,
   PET_SKIN_PRICES,
   PET_SPECIES_IDS,
+  classicPetSkin,
   petLoadoutOf,
   petPowerLeft,
   petSkinPrice,
@@ -19,6 +20,7 @@ import {
 import { CHAMPION_SKINS, LOOK_ITEMS } from "../../packages/shared/src/shop";
 import {
   ownsPetSkin,
+  petFollowsLine,
   petPlanCheck,
   petSkinOf,
   petsBody,
@@ -310,5 +312,17 @@ describe("a Shellkin's shadow is the Lobby's B4 everywhere", () => {
       expect(petShadowSpan(shellkin, view)!.rx, view).toBeGreaterThanOrEqual(
         43,
       );
+  });
+});
+
+describe("the Take along toast", () => {
+  it("names the look only when it isn't the pet's own Classic", () => {
+    const classic = PET_SKIN_BY_ID[classicPetSkin("quillpup")];
+    // Its Classic look is named after the pet: "in Quillpup" read oddly.
+    expect(classic.name).toBe(PETS.quillpup.name);
+    expect(petFollowsLine(classic)).toBe("Quillpup tags along.");
+    expect(petFollowsLine(PET_SKIN_BY_ID["pet-quillpup-dj"])).toMatch(
+      /^Quillpup tags along, in .+\.$/,
+    );
   });
 });
