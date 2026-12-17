@@ -307,6 +307,20 @@ export async function pushUntilBattle(page: Page) {
       { timeout: 60_000, intervals: [400] },
     )
     .toBe(true);
+  // The ground is painted across frames (court-paint/): once the battle's
+  // renderer is up, wait until its scene shows the court (#game's
+  // data-ground). A test that holds the renderer back never has one.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          (window as any).__push();
+          const game = document.getElementById("game");
+          return !game?.querySelector("canvas") || !!game.dataset.ground;
+        }),
+      { timeout: 60_000, intervals: [200], message: "the ground shows" },
+    )
+    .toBe(true);
   // A few more frames so the floor and fighters settle.
   for (let i = 0; i < 4; i++) {
     await page.evaluate(() => (window as any).__push());

@@ -100,9 +100,12 @@ export async function leave(returnToHub = true) {
   setPending([]);
   setOwedSteps(0);
   setScreen("");
-  renderMenu();
+  // The battle menu closes first: closing a dialog moves focus back, which
+  // lays the page out at once, and after renderMenu that was the whole new
+  // Lobby laid out inside the leave, on top of its own frame.
   $<HTMLDialogElement>("dialog").close();
   setMenuOpen(false);
+  renderMenu();
   if (returnToRaidHub)
     await accountsUI.showRaids(
       returnToRaidHub.boss,

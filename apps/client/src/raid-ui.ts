@@ -28,7 +28,7 @@ import {
 } from "./raid-somnara-art";
 import { menuIcon } from "./menu-icons";
 import { actions as uiActions, button as uiButton } from "./ui/components";
-import { readyButton, type ArenaLoad } from "./briefing-ready";
+import { fillReadyButton, readyButton, type ArenaLoad } from "./briefing-ready";
 import "./screens/raid-cards.css";
 import "./screens/raid-rites.css";
 import { paintRaidParty } from "./raid-party";
@@ -161,7 +161,7 @@ export function renderRaidUI(
     body = "",
     actions = "";
   // A Spire climb: its own briefing, blessing cards and results.
-  const spire = r.spire ? spireOverlay(state, me, arena) : undefined;
+  const spire = r.spire ? spireOverlay(state, me) : undefined;
   const kicker = spire?.kicker ?? t("raid.brief.kicker");
   if (state.phase === "briefing" && arena?.auto) {
     // A solo start, its tips already read in the start's confirm: only the
@@ -189,12 +189,11 @@ export function renderRaidUI(
       trait: traitName(r.trait),
       boss: raidBossTitle(r),
     });
-    const waiting = state.instructionsReady.includes(me.id);
     const signals = (Object.keys(RAID_PINGS) as RaidPingKind[])
       .map((k) => `<b>${RAID_PINGS[k].key}</b> ${escape(raidPing(k, r.boss))}`)
       .join(" · ");
     body = `<div class="rc-body" tabindex="0" role="region" aria-label="${escape(t("raid.brief.instructions"))}">${raidBriefingGuide(r.boss, me.character, r.partySize === 1)}<details class="rc-extra" id="raid-briefing-extra"><summary>${escape(t("raid.brief.extra"))}</summary><p><b>${escape(traitName(r.trait))}</b> · ${escape(traitText(r.trait))}</p>${perkLines(state, me.id)}${r.partySize > 1 ? `<p class="raid-signals">${t("raid.brief.signals", { signals })}</p>` : ""}</details></div>`;
-    actions = `<p class="ui-note rc-meta">${escape(t(r.partySize === 1 ? (soloRevives(r.boss, r.variant) ? "raid.brief.meta.soloRevive" : "raid.brief.meta.solo") : "raid.brief.meta.team"))}</p>${r.partySize === 1 && !soloRevives(r.boss, r.variant) ? `<p class="raid-solo-warning" role="note">${escape(SOLO_NO_REVIVE)}</p>` : ""}${uiActions(readyButton(waiting, arena, t("raid.brief.ready"), t("raid.brief.readyLabel")))}`;
+    actions = `<p class="ui-note rc-meta">${escape(t(r.partySize === 1 ? (soloRevives(r.boss, r.variant) ? "raid.brief.meta.soloRevive" : "raid.brief.meta.solo") : "raid.brief.meta.team"))}</p>${r.partySize === 1 && !soloRevives(r.boss, r.variant) ? `<p class="raid-solo-warning" role="note">${escape(SOLO_NO_REVIVE)}</p>` : ""}${uiActions(readyButton(t("raid.brief.ready"), t("raid.brief.readyLabel")))}`;
   } else if (state.phase === "countdown") {
     title = LIVE_COUNTDOWN;
     body = `<p>${escape(raidChapterLine(r).objective)}</p>`;
@@ -345,6 +344,8 @@ export function renderRaidUI(
         .join(""),
     );
   fillLiveSeconds(overlay, state.remaining);
+  // The ready button, in its slot (the briefing isn't built again for it).
+  fillReadyButton(overlay, state.instructionsReady.includes(me.id), arena);
   if (state.phase === "countdown") fillLiveCountdown(overlay, state.remaining);
   if (rites) fillLiveNumber(overlay, state.remaining);
   overlay

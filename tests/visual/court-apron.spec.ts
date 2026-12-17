@@ -117,15 +117,21 @@ for (const size of [
         expect(geometry.zoom).toBe(true);
         await snap(page, info, `court-bottom-${arena}-${size.height}`);
       }
-      // A different mode must hide all the cached foreground strips.
-      expect(
-        await page.evaluate(() => {
-          const w = window as any,
-            s = w.__edgeGame.scene.getScene("arena");
-          s.showArena("classic", true);
-          return [...s.courtAprons.values()].some((i: any) => i.visible);
-        }),
-      ).toBe(false);
+      // A different mode must hide all the cached foreground strips. Its
+      // ground is painted off the frame first (court-paint/): asked for
+      // until it is in, then switched to and looked at in the same call (the
+      // battle's next frame shows the room's court again).
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const w = window as any,
+              s = w.__edgeGame.scene.getScene("arena");
+            s.showArena("classic", true);
+            if (s.floorArena !== "court-classic:raid") return "painting";
+            return [...s.courtAprons.values()].some((i: any) => i.visible);
+          }),
+        )
+        .toBe(false);
       expect(errors).toEqual([]);
     } finally {
       await context.close();
