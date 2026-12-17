@@ -5,7 +5,6 @@ import {
   playCollectionEntrance,
   drawCollectionVictory,
 } from "../../apps/client/src/skins/collection-fx";
-import { SKINS, tonePixels } from "../../apps/client/src/animation/cosmetics";
 import { describe, it, expect, vi } from "vitest";
 import {
   CHARACTERS,
@@ -669,7 +668,7 @@ it("keeps lances locked onto stationary targets near every arena edge", () => {
   }
 });
 
-it("renders every Prismatail appearance reward, with distinct palettes and animated aura/victory geometry", () => {
+it("renders every Prismatail appearance reward, with animated aura/victory geometry", () => {
   const commands: unknown[] = [];
   const g: any = new Proxy(
     {},
@@ -707,12 +706,4 @@ it("renders every Prismatail appearance reward, with distinct palettes and anima
       false,
     ),
   ).toBe(true);
-  const palettes = [];
-  for (const skin of ["dawn-colors", "prismatic-skin"] as const) {
-    expect(SKINS).toContain(skin);
-    const pixels = new Uint8ClampedArray([120, 140, 160, 255]);
-    tonePixels(pixels, skin);
-    palettes.push([...pixels]);
-  }
-  expect(palettes[0]).not.toEqual(palettes[1]);
 });

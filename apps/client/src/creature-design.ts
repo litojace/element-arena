@@ -1248,8 +1248,10 @@ export function creatureLayers(
     Object.assign(layers, painted.layers);
     defs += painted.defs;
   }
-  // Cragstone skin (menus): glowing cracks, hidden unless the skin is worn.
-  // The rig paints its own cracks, and display="none" keeps them out of it.
+  // Cragstone's cracks (a raid Colors, retired 16 Dec 2026): drawn hidden
+  // (display="none") and never shown since. They stay until the rig's
+  // crop boxes are measured again (rig-bounds-fresh.test.ts fingerprints
+  // every drawing); then they can go.
   const crack = (d: string) =>
     `<g class="crag-cracks" display="none" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="#ff9a2e" stroke-width="4.5" opacity=".35"/><path d="${d}" stroke="#ffcf7a" stroke-width="1.7"/></g>`;
   if (layers.body && !back)

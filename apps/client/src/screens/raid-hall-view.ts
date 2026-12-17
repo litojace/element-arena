@@ -408,7 +408,7 @@ function rewardCard(g: RaidGoal, d: RaidData, scope: string) {
   const art =
     r.slot === "title"
       ? `<span class="rh-title-art" aria-hidden="true">${menuIcon("leaderboard")}</span>`
-      : itemPicture(r.id, d.me.character, `${scope}-${r.id}`, 1, stars);
+      : itemPicture(r.id, `${scope}-${r.id}`, 1, stars);
   const rarity =
     r.slot === "title"
       ? ""

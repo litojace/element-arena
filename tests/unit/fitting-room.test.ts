@@ -126,10 +126,11 @@ describe("prices and the purchase confirmation", () => {
       unlimited: false,
       locked: false,
     });
-    // The database test expects 3,120 for a Candy set when the aura is owned.
+    // The database charges 2,880 for a Candy set when the aura is owned
+    // (colors-off-sale.test.ts).
     const set = purchase("candy-set", economy({ owned: ["candy-aura"] }))!;
-    expect(set.price).toBe(3120);
-    expect(set.was).toBe(3900);
+    expect(set.price).toBe(2880);
+    expect(set.was).toBe(3600);
     // Owned items and complete sets have nothing to buy.
     expect(
       purchase("voltkit-snowcap", economy({ owned: ["voltkit-snowcap"] })),
@@ -405,7 +406,7 @@ describe("the Shop's catalogue", () => {
       SHOP_BUNDLES.find((b) => b.collection === "galaxy")!.items,
     );
     expect(body).toMatch(
-      /data-fit-collection="galaxy"[^>]*aria-pressed="true">Galaxy<span class="ui-tag">2\/5/,
+      /data-fit-collection="galaxy"[^>]*aria-pressed="true">Galaxy<span class="ui-tag">2\/4/,
     );
     expect(body).toContain('data-ui-item="galaxy-set"');
   });
@@ -473,7 +474,6 @@ describe("the Shop's catalogue", () => {
       }
       for (const slot of [
         "champion",
-        "skin",
         "aura",
         "entrance",
         "victory",
@@ -488,15 +488,12 @@ describe("the Shop's catalogue", () => {
 });
 
 describe("the stage", () => {
-  it("offers Hold to compare for skins and Colors, not for frames or effects", () => {
-    for (const [slot, id] of [
-      ["champion", "voltkit-snowcap"],
-      ["skin", "candy-colours"],
-    ] as const)
-      expect(
-        fittingRoomParts(shop({ selected: id, tryOn: { [slot]: id } }), data())
-          .stage,
-      ).toContain('data-preview-compare="hold"');
+  it("offers Hold to compare for skins, not for frames or effects", () => {
+    const id = "voltkit-snowcap";
+    expect(
+      fittingRoomParts(shop({ selected: id, tryOn: { champion: id } }), data())
+        .stage,
+    ).toContain('data-preview-compare="hold"');
     for (const [slot, id] of [
       ["aura", "galaxy-aura"],
       ["frame", "galaxy-frame"],
@@ -528,7 +525,8 @@ describe("the stage", () => {
       const sent = JSON.parse(
         decodeURIComponent(stage.match(/data-preview-look="([^"]+)"/)![1]),
       );
-      expect(sent).toEqual({ ...look, [slot]: `galaxy-${slot}` });
+      // A saved Colors (retired, owner 16 Dec 2026) isn't handed on.
+      expect(sent).toEqual({ frame: "conqueror", [slot]: `galaxy-${slot}` });
     }
     expect(JSON.stringify({ e, look })).toBe(saved);
   });
@@ -607,7 +605,8 @@ describe("the Wardrobe", () => {
       "conqueror",
     ]);
   });
-  it("shows six slot tabs with what is worn, and a fighter row instead of a dropdown", () => {
+  it("shows five slot tabs with what is worn, and a fighter row instead of a dropdown", () => {
+    // Owned and saved Colors (retired, owner 16 Dec 2026) get no tab.
     const e = economy({
       owned: ["voltkit-stormcrown", "candy-colours"],
       looks: { voltkit: { skin: "voltkit-stormcrown", stage: 1 } },
@@ -616,9 +615,10 @@ describe("the Wardrobe", () => {
       wardrobe(),
       data(e, { look: { skin: "candy-colours" } }),
     ).body;
-    expect(body.match(/data-fit-slot="/g)).toHaveLength(6);
+    expect(body.match(/data-fit-slot="/g)).toHaveLength(5);
     expect(body).toMatch(/data-fit-slot="champion"[\s\S]*?Storm Revenant/);
-    expect(body).toMatch(/data-fit-slot="skin"[\s\S]*?Candy colors/);
+    expect(body).not.toContain('data-fit-slot="skin"');
+    expect(body).not.toContain("Candy colors");
     expect(body.match(/data-fit-fighter="/g)).toHaveLength(
       Object.keys(CHARACTERS).length,
     );
@@ -828,7 +828,6 @@ describe("ids this build doesn't know", () => {
       fittingRoomMarkup(shop({ section, ...extra }), d);
     for (const slot of [
       "champion",
-      "skin",
       "aura",
       "entrance",
       "victory",

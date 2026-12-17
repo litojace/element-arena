@@ -1,4 +1,3 @@
-import type { CharacterId } from "@arena/shared";
 import { CHAMPION_SKIN_BY_ID } from "../../../packages/shared/src/shop";
 import { nextPacificDayAt } from "../../../packages/shared/src/raid-roster";
 import { serverNow } from "./server-clock";
@@ -48,16 +47,10 @@ export function picksCountdown(now = serverNow()) {
  */
 export { countdownText as countdownWords } from "./ui/countdown";
 
-/** A small picture of the actual item; only skins and Colors use a fighter. */
-export function itemPicture(
-  id: string,
-  champion: CharacterId,
-  scope: string,
-  stage = 1,
-  stars = 0,
-) {
+/** A small picture of the actual item; only skins show a fighter. */
+export function itemPicture(id: string, scope: string, stage = 1, stars = 0) {
   const skin = CHAMPION_SKIN_BY_ID[id];
   if (skin)
     return skinThumbnail(id, skin.champion, stage, thumbSlot(scope, id));
-  return cosmeticPicture(id, champion, scope, stars);
+  return cosmeticPicture(id, stars);
 }
