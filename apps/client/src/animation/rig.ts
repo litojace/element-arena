@@ -1754,9 +1754,10 @@ export class FighterRig {
         // The rig bursts Mountainborn's pebbles itself; add only its flourish.
         pose.look.entrance === "mountainborn",
       );
-    // An entrance that draws as well (Rainbow's arch), behind the fighter.
+    // An entrance that draws as well (Rainbow's arch), behind the fighter;
+    // what lies on the ground's near half (a season's ring) in front of it.
     if (state === "wave" && pose.look?.entrance)
-      drawCollectionEntrance(under, pose.look.entrance, x, floor, sc, t);
+      drawCollectionEntrance(under, pose.look.entrance, x, floor, sc, t, g);
     if (state === "victory" && pose.look?.victory)
       drawCollectionVictory(
         g,

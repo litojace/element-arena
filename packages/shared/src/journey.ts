@@ -110,30 +110,41 @@ export function playerLevel(xp: number) {
         : ((total - floor) / (ceiling - floor)) * 100,
   };
 }
+/**
+ * Each season's look: `color` and `accent` for its pieces, `dark` for its
+ * backdrops and ink, and `entrance` for its entrance's first colour (the
+ * stars and ring of light, which must read on light courts as well).
+ */
 export const SEASON_THEMES = {
   aurora: {
     name: "Aurora Trails",
     color: "#9ff3d8",
     accent: "#b6a0ff",
     dark: "#25364d",
+    entrance: "#9ff3d8",
   },
   ember: {
     name: "Ember Festival",
     color: "#ffb980",
     accent: "#ffe39d",
     dark: "#422a38",
+    // Deeper than its peach: the entrance's stars and ring must read on a
+    // light court too (the pale one all but vanished on the wooden court).
+    entrance: "#ff8a3d",
   },
   tide: {
     name: "Tidal Voyage",
     color: "#86deff",
     accent: "#b9f5e9",
     dark: "#20354d",
+    entrance: "#86deff",
   },
   astral: {
     name: "Astral Carnival",
     color: "#d2b0ff",
     accent: "#ffb5da",
     dark: "#302a50",
+    entrance: "#d2b0ff",
   },
 } as const;
 export type SeasonTheme = keyof typeof SEASON_THEMES;
@@ -280,7 +291,7 @@ export const SEASON_ITEMS: JourneyItem[] = (
     `${p.name} entrance`,
     "entrance",
     "Arrive in a fall of this season’s stars",
-    p.color,
+    p.entrance,
     p.accent,
   ),
   rewardItem(
