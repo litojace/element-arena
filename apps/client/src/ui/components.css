@@ -734,7 +734,10 @@
 :is(.rc-foot, .ui-panel-foot) > .ui-actions {
   grid-auto-columns: minmax(var(--act-w), 1fr);
 }
-.ui-actions > .ui-btn {
+/* (A briefing's ready button stands in its slot, a box-less span:
+   briefing-ready.ts, themes/poster/kit.css.) */
+.ui-actions > .ui-btn,
+.ui-actions > .briefing-ready > .ui-btn {
   width: 100%;
   min-width: 0;
 }

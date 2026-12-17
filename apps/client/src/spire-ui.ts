@@ -4,7 +4,7 @@
  * raid rite flow and its "rite" message), the countdown, and the results.
  */
 import { CHARACTERS, type Fighter, type Snapshot } from "@arena/shared";
-import { readyButton, type ArenaLoad } from "./briefing-ready";
+import { readyButton } from "./briefing-ready";
 import { RAID_ATTACKS } from "../../../packages/shared/src/raid";
 import {
   SPIRE_BLESSING_IDS,
@@ -185,7 +185,7 @@ let offered: {
  * The overlay for a climb in this phase: its title, body and actions (the
  * same ids and data attributes as a raid's, so raid-ui.ts binds them).
  */
-export function spireOverlay(state: Snapshot, me: Fighter, arena?: ArenaLoad) {
+export function spireOverlay(state: Snapshot, me: Fighter) {
   const r = state.raid!,
     s = r.spire!;
   const floor = SPIRE_FLOORS[s.floor];
@@ -199,7 +199,6 @@ export function spireOverlay(state: Snapshot, me: Fighter, arena?: ArenaLoad) {
     screen: string | undefined;
   if (state.phase === "briefing" && floor?.kind === "boss") {
     // The top of the zone: the Ascendant, what is new, then ready (on a clock).
-    const waiting = state.instructionsReady.includes(me.id);
     const solo = r.partySize === 1;
     const revive = t(
       solo
@@ -214,9 +213,8 @@ export function spireOverlay(state: Snapshot, me: Fighter, arena?: ArenaLoad) {
       name: escape(ascendantOf(floor)),
     });
     body = `<div class="rc-body spire-briefing spire-boss-briefing" tabindex="0" role="region" aria-label="${t("spire.brief.bossLabel")}"><p class="spire-lead">${t("spire.brief.bossLead", { zone: escape(spireZoneName(zone)), lead: escape(spireBossLead(zone)) })}</p>${ascendantNew(floor).length ? `<span class="ui-kicker">${t("spire.brief.newAttacks")}</span>${spireFloorPlan(floor)}` : ""}<ul class="spire-rules"><li>${menuIcon("motion")}<span><b>${t("spire.brief.readsYou")}</b> ${escape(spireBossReads(zone))}</span></li><li>${menuIcon("sparkle")}<span>${t("spire.brief.blessingsFight", { blessings: `<b>${t("spire.brief.blessingsWord")}</b>` })}</span></li><li>${menuIcon("again")}<span>${revive} ${t("spire.brief.defeatEnds")}</span></li></ul><details class="rc-extra" id="raid-briefing-extra"><summary>${escape(spireGuideTitle(zone))}</summary>${raidBriefingGuide(r.boss, me.character, solo)}</details></div>`;
-    acts = `<p class="ui-note rc-meta">${t("spire.brief.bossMeta", { time: `<span class="spire-briefing-timer">${LIVE_SECONDS}</span>`, who: who(r.partySize) })}</p>${actions(readyButton(waiting, arena, t("spire.brief.ready"), t("spire.brief.readyBoss", { boss: ascendantOf(floor) })))}`;
+    acts = `<p class="ui-note rc-meta">${t("spire.brief.bossMeta", { time: `<span class="spire-briefing-timer">${LIVE_SECONDS}</span>`, who: who(r.partySize) })}</p>${actions(readyButton(t("spire.brief.ready"), t("spire.brief.readyBoss", { boss: ascendantOf(floor) })))}`;
   } else if (state.phase === "briefing") {
-    const waiting = state.instructionsReady.includes(me.id);
     title = t("spire.floorTitle", {
       floor: s.floor,
       name: escape(floor ? floorName(floor) : t("spire.name")),
@@ -229,7 +227,7 @@ export function spireOverlay(state: Snapshot, me: Fighter, arena?: ArenaLoad) {
           blessing: `<b>${t("spire.brief.blessingWord")}</b>`,
         });
     body = `<div class="rc-body spire-briefing" tabindex="0" role="region" aria-label="${t("spire.brief.floorLabel")}"><p class="spire-lead">${t("spire.brief.lead")}</p>${spireFloorPlan(floor)}<ul class="spire-rules"><li>${menuIcon("sparkle")}<span>${blessings}</span></li><li>${menuIcon("save")}<span>${t("spire.brief.saved", { saved: `<b>${t("spire.brief.savedWord")}</b>` })}</span></li><li>${menuIcon("again")}<span>${t(r.partySize > 1 ? "spire.brief.reviveAlly" : "spire.brief.reviveFloor")} ${t("spire.brief.defeatRestart", { floor: nextClimb(s) })}${eliteCheckpointLine(s)}</span></li></ul></div>`;
-    acts = `<p class="ui-note rc-meta">${t("spire.brief.climbMeta", { floor: s.startFloor, who: who(r.partySize) })}</p>${actions(readyButton(waiting, arena, t("spire.brief.ready"), t("spire.brief.readyClimb")))}`;
+    acts = `<p class="ui-note rc-meta">${t("spire.brief.climbMeta", { floor: s.startFloor, who: who(r.partySize) })}</p>${actions(readyButton(t("spire.brief.ready"), t("spire.brief.readyClimb")))}`;
   } else if (state.phase === "intermission") {
     const offers = s.offers[me.id] ?? [];
     const mine = s.blessings[me.id] ?? {};

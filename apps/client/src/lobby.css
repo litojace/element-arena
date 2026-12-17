@@ -1720,3 +1720,12 @@ body.hub-active #account-coins > * {
 .ai-pips > i.on {
   background: var(--ai);
 }
+/* The live rig fading in over the still artwork it replaces, when the rig
+   was ready only after the still had shown (lobby-screen.ts swapToRig): the
+   still stays drawn under the canvas until the fade is over, so the fighter
+   never pops from one pose to the other. */
+.lobby-fighter-art.is-ready.is-swapping
+  :is(.fighter-character, .fighter-scarf) {
+  display: inline;
+  visibility: visible;
+}

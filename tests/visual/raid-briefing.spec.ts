@@ -29,6 +29,14 @@ for (const size of [
     try {
       const page = await context.newPage(),
         errors = await openHub(page);
+      // A court the loading screen gave up on (court-paint/ground-textures.ts,
+      // stalled) passes here but goes in the log, for CI's renderer.
+      page.on("console", (m) => {
+        if (m.type() === "warning" && m.text().startsWith("court-paint:"))
+          console.log(
+            `[raid-briefing ${size.width}x${size.height}] ${m.text()}`,
+          );
+      });
       await page.evaluate(() =>
         (window as any).__room("raid", { boss: "prismatail" }),
       );
@@ -52,7 +60,21 @@ for (const size of [
         }, boss);
         await expect(page.locator(".rc-steps > li")).toHaveCount(3);
         await expect(page.locator(".rc-goal")).toBeVisible();
-        await expect(page.locator("#raid-instructions")).toBeEnabled();
+        await expect(page.locator("#raid-instructions"))
+          .toBeEnabled()
+          .catch(async (error: Error) => {
+            // What still held Start (the ground on show, the load bar's
+            // percent), for a failure seen only on CI's renderer.
+            const held = await page.evaluate(() => ({
+              ground: document.getElementById("game")?.dataset.ground,
+              label: document
+                .getElementById("raid-instructions")
+                ?.textContent?.trim(),
+            }));
+            throw new Error(
+              `${boss} at ${size.width}x${size.height}: Start still held, ${JSON.stringify(held)}, page errors: ${errors.join(" | ") || "none"}\n${error.message}`,
+            );
+          });
         const diagrams = page.locator(".rc-steps > li > .raid-guide-scene");
         await expect(diagrams).toHaveCount(3);
         for (const diagram of await diagrams.all()) {
