@@ -254,7 +254,18 @@ for (const lang of LANGS)
           );
           await settle(page);
           await snap(page, info, `system-mail-reveal-${lang}-${label(size)}`);
-          for (let i = 0; i < 3; i++)
+          // The Void Shards card: the gem, its amount and its champion.
+          await reveal.locator(".reveal-next").click();
+          await expect(reveal.locator(".reveal-card")).toHaveAttribute(
+            "data-slot",
+            "shards",
+          );
+          await expect(reveal.locator(".reveal-name")).toContainText(
+            "Pangrove",
+          );
+          await settle(page);
+          await snap(page, info, `system-mail-shards-${lang}-${label(size)}`);
+          for (let i = 0; i < 2; i++)
             await reveal.locator(".reveal-next").click();
           await expect(reveal).toHaveCount(0);
           expect(

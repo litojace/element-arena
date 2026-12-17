@@ -1,20 +1,14 @@
-import type { Mail, MailGiven } from "../../../../packages/shared/src/mail";
-import { CHARACTERS } from "../../../../packages/shared/src/characters";
-import { showRewardReveal, type RevealItem } from "../reward-reveal";
 import { createMailbox, type MailboxStore } from "../chat/mailbox";
-import { t } from "../i18n";
-import { accountsUI, selected } from "./app-state";
-import { toast } from "./toast";
+import { accountsUI } from "./app-state";
 
 /*
  * System mail's wiring (docs/system-mail.md): the one mailbox store, asked
- * with the signed-in account's login (accounts.ts api()), and what a claim
- * says. The chat's System tab draws it (chat-ui.ts); net/session-events.ts
- * reloads it when the server says mail came, and on sign-in.
+ * with the signed-in account's login (accounts.ts api()). The chat's System
+ * tab draws it (chat-ui.ts); net/session-events.ts reloads it when the
+ * server says mail came, and account-wiring.ts on sign-in. What a claim
+ * shows is mail-claimed.ts. No stylesheet comes through here: it is
+ * imported early, and the cascade's order is fixed (css-order.txt).
  */
-
-const championName = (id: string) =>
-  (CHARACTERS as Record<string, { name: string } | undefined>)[id]?.name ?? id;
 
 let store: MailboxStore | undefined;
 /** The account whose mail the store holds. */
@@ -46,60 +40,4 @@ export function refreshMail(force = false) {
   if (!id) return;
   // Offline or an older database: the tab says so when it's opened.
   void box.load().catch(() => {});
-}
-
-/** A claim's coins, shards, items and titles as reward cards (the reward
- *  reveal every other reward uses), each with the mail it came from. */
-export function claimCards(given: MailGiven, from: string): RevealItem[] {
-  const cards: RevealItem[] = [];
-  if (given.coins)
-    cards.push({
-      id: "mail-coins",
-      slot: "coins",
-      name: t("chat.mail.got.coins", { n: given.coins.toLocaleString() }),
-      source: from,
-      color: "var(--gold)",
-    });
-  if (given.shards)
-    cards.push({
-      id: "mail-shards",
-      slot: "shards",
-      name: t("chat.mail.got.shardsFor", {
-        n: given.shards.amount.toLocaleString(),
-        name: championName(given.shards.champion),
-      }),
-      source: from,
-      color: "var(--tx-new)",
-    });
-  for (const item of given.items)
-    cards.push({
-      id: item.id,
-      slot: (item.slot ?? "skin") as RevealItem["slot"],
-      name: item.name,
-      source: from,
-    });
-  for (const title of given.titles)
-    cards.push({
-      id: title.id,
-      slot: "title",
-      name: title.name,
-      title: title.name,
-      source: from,
-    });
-  return cards;
-}
-
-/** Show what a claim gave; say what was already yours. */
-export function sayClaimed(given: MailGiven, mail: Mail) {
-  const cards = claimCards(given, mail.title);
-  const owned = given.alreadyOwned.length
-    ? t("chat.mail.got.alreadyYours", { names: given.alreadyOwned.join(", ") })
-    : "";
-  if (!cards.length) {
-    toast(owned || t("chat.mail.got.nothing"), "ok");
-    return;
-  }
-  void showRewardReveal(cards, selected).then(() => {
-    if (owned) toast(owned);
-  });
 }

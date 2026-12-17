@@ -1,4 +1,3 @@
-import { refreshMail } from "../app/mail-wiring";
 import type { Socket } from "socket.io-client";
 import type { Reply } from "../../../../packages/shared/src/index";
 import { HONOR_REWARDS } from "../../../../packages/shared/src/accounts";
@@ -37,6 +36,7 @@ import type {
 import type { setupPWA } from "../pwa";
 import type { RoomInvites } from "../room-invites";
 import type { TouchControls } from "../touch-controls";
+import { refreshMail } from "../app/mail-wiring";
 
 /*
  * The connection itself and what the server says to every open game: the

@@ -1,4 +1,3 @@
-import { refreshMail } from "./mail-wiring";
 import { invitedFriends } from "../party/party";
 import {
   denHooks,
@@ -60,6 +59,7 @@ import { toast } from "./toast";
 import { turnPushOff } from "../chat/push-setup";
 import { waitForServer } from "../server-connection";
 import type { AccountWiringDeps as Deps } from "../main";
+import { refreshMail } from "./mail-wiring";
 
 /*
  * What your account's side of the game (accounts.ts, AccountUI) asks of

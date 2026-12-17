@@ -22,7 +22,8 @@ import { request } from "../net/request";
 import { t } from "../i18n";
 import { teamOf } from "../room/teams";
 import { toast } from "./toast";
-import { mailbox, sayClaimed } from "./mail-wiring";
+import { mailbox } from "./mail-wiring";
+import { sayClaimed } from "./mail-claimed";
 import type { ChatDeps as Deps } from "../main";
 
 /*
