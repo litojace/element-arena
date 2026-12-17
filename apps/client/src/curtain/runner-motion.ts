@@ -1,17 +1,16 @@
-import { reducedMotion } from "./reduced-motion";
+import { reducedMotion } from "../reduced-motion";
 import {
   advanceRunner,
-  runnerEta,
   runnerPose,
   runnerResting,
   standingAt,
   type RunnerGait,
   type RunnerScale,
-} from "./startup-runner-gait";
+} from "./runner-gait";
 
 /**
  * Moves the runner on the startup bar, frame by frame, while it has
- * somewhere to go (startup-runner-gait.ts says how). Each frame writes one
+ * somewhere to go (runner-gait.ts says how). Each frame writes one
  * value on the bar, `--startup-shown` (how far the fill and the runner have
  * got, server-connection.css draws both from it), and the pose on the
  * runner (`--gait-step`, `--gait-lift`, `--gait-lean`). At rest it stops
@@ -46,6 +45,7 @@ export function runnerBar(
   frame = 0;
   bar = { meter, runner, leg, shown };
   target = 0;
+  finishBy = 0;
   gait = standingAt(0);
   draw();
 }
@@ -64,7 +64,7 @@ export function runnerTo(progress: number) {
     return draw();
   }
   if (!frame) {
-    last = performance.now();
+    last = 0;
     frame = requestAnimationFrame(tick);
   }
 }
@@ -73,16 +73,14 @@ export function runnerTo(progress: number) {
 export const runnerShown = () => gait.at;
 
 /**
- * About how long until the runner reaches the bar's value, in ms, at most
- * RUNNER_ARRIVAL_CAP_MS: the curtain waits for it before it fades, so it
- * never lifts with the runner halfway along (releaseStartupCurtain).
+ * The curtain lifts in `ms` (releaseStartupCurtain): the runner reaches the
+ * bar's value by then, dashing if it must, so the game never waits for it.
  */
-export function runnerArrivesInMs() {
-  if (!bar || reducedMotion()) return 0;
-  const scale = sizes(bar);
-  return Math.min(RUNNER_ARRIVAL_CAP_MS, 1000 * runnerEta(gait, target, scale));
+export function runnerFinish(ms: number) {
+  finishBy = performance.now() + ms;
 }
-const RUNNER_ARRIVAL_CAP_MS = 1500;
+/** When the runner must be there (a lifting curtain), or 0. */
+let finishBy = 0;
 
 function sizes(on: Bar): RunnerScale {
   // Read live: the runner's height follows the screen's (vh).
@@ -95,13 +93,17 @@ function sizes(on: Bar): RunnerScale {
 function tick(now: number) {
   frame = 0;
   if (!bar || !bar.meter.isConnected) return;
-  const dt = (now - last) / 1000;
+  // The first frame only starts the clock: its time can be earlier than the
+  // call that asked for it, and a step of no time must not read as at rest
+  // (the runner then stood still short of the end until the curtain went).
+  const dt = last ? Math.max(0, (now - last) / 1000) : 0;
   last = now;
   const scale = sizes(bar);
   const legs = document.documentElement.dataset.uiEffects !== "light";
-  gait = advanceRunner(gait, target, dt, scale, legs);
+  const within = finishBy ? Math.max(0, (finishBy - now) / 1000) : undefined;
+  gait = advanceRunner(gait, target, dt, scale, legs, within);
   draw();
-  if (!runnerResting(gait)) frame = requestAnimationFrame(tick);
+  if (dt === 0 || !runnerResting(gait)) frame = requestAnimationFrame(tick);
 }
 
 function draw() {

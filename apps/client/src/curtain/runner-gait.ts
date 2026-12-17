@@ -3,15 +3,18 @@
  * match how fast it goes). One model gives both where it stands and how its
  * legs swing, so the two can never disagree:
  *
- * - It glides toward the bar's value no faster than its legs can carry it
- *   (`runnerTopSpeed`), speeding up and slowing down over RUNNER_GAIT.ease
- *   seconds, and arrives without overshooting. The bar's fill is drawn from
- *   the same value (server-connection.css), so the runner never runs ahead
- *   of the fill or behind it.
+ * - It glides toward the bar's value at a run (`runnerTopSpeed`), speeding
+ *   up and slowing down over RUNNER_GAIT.ease seconds, and arrives without
+ *   overshooting. It is never more than RUNNER_GAIT.behind seconds behind
+ *   the bar (the game never waits for it): far behind, it dashes, its
+ *   strides growing longer rather than its steps faster. The bar's fill is
+ *   drawn from the same value (server-connection.css), so the runner never
+ *   runs ahead of the fill or behind it.
  * - Its legs move with the distance covered: one step for each stride, and a
  *   stride is a few of its own leg lengths (from the drawing,
  *   startup-runner.ts runnerLeg). A slow glide is a slow walk, a fast one a
- *   run; standing still, the legs stop.
+ *   run, never more than RUNNER_GAIT.cadence steps a second; standing still,
+ *   the legs stop.
  * - While the bar only creeps (a server waking up), it stands and breathes,
  *   then takes a step once the bar has gained RUNNER_GAIT.stepAt of a stride,
  *   rather than running on the spot. The end of the bar it always reaches.
@@ -29,6 +32,8 @@ export const RUNNER_GAIT = {
   cadence: 10,
   /** Seconds to reach full speed from standing, and to stop from it. */
   ease: 0.3,
+  /** The most seconds it may be behind the bar's value (then it dashes). */
+  behind: 1,
   /** Standing, it sets off once the bar is this share of a running stride ahead. */
   stepAt: 0.5,
   /** Seconds the swing takes to follow the speed (about two-thirds of the way). */
@@ -74,8 +79,9 @@ export const stepLength = (scale: RunnerScale, swing: number) =>
 /**
  * One frame: `target` is the bar's value (0 to 1), `dt` the frame's seconds.
  * `legs`: false where the gait is off (Low graphics) — it still glides, its
- * legs still. Never past the target; a target behind it (a new bar) is
- * taken at once.
+ * legs still. `within`: the seconds it has to get there at most (the
+ * curtain lifting: it arrives by then). Never past the target; a target
+ * behind it (a new bar) is taken at once.
  */
 export function advanceRunner(
   gait: RunnerGait,
@@ -83,6 +89,7 @@ export function advanceRunner(
   dt: number,
   scale: RunnerScale,
   legs = true,
+  within: number = RUNNER_GAIT.behind,
 ): RunnerGait {
   const t = Math.min(Math.max(dt, 0), RUNNER_GAIT.longestFrame);
   // Not on screen (no size yet, or hidden): it is simply there.
@@ -95,8 +102,6 @@ export function advanceRunner(
       speed: 0,
       swing: settle(gait.swing, 0, t),
     };
-  const top = runnerTopSpeed(scale);
-  const brake = top / RUNNER_GAIT.ease;
   const ahead = (target - gait.at) * scale.bar;
   // Standing: the bar must be part of a stride ahead before a step starts
   // (the end of the bar is always run to).
@@ -106,43 +111,38 @@ export function advanceRunner(
     ahead < RUNNER_GAIT.stepAt * runningStride(scale)
   )
     return { ...gait, swing: settle(gait.swing, 0, t) };
-  // The speed it heads for: full speed, or less in time to stop on the
-  // target. Its legs swing toward that speed's stride ahead of its body, and
-  // the body never goes more steps a second than its cadence at the stride
-  // they swing now.
-  const wanted = Math.min(top, Math.sqrt(2 * brake * ahead));
-  const swing = settle(gait.swing, legs ? wanted / top : 0, t);
-  const step = stepLength(scale, swing);
-  const speed = Math.min(
-    gait.speed + brake * t,
-    legs ? RUNNER_GAIT.cadence * step : top,
-    wanted,
-  );
+  const top = runnerTopSpeed(scale);
+  // A run, or a dash where a run would leave it more than `within` behind.
+  const left = Math.max(within, t, 0.02);
+  const fast = Math.max(top, ahead / left);
+  // It gets up to speed in RUNNER_GAIT.ease, or quicker when time is short.
+  const brake = fast / Math.min(RUNNER_GAIT.ease, left / 2);
+  // The speed it heads for: that, or less in time to stop on the target.
+  // Its legs swing toward that speed ahead of its body.
+  const wanted = Math.min(fast, Math.sqrt(2 * brake * ahead));
+  const swing = settle(gait.swing, legs ? Math.min(1, wanted / top) : 0, t);
+  const speed = Math.min(gait.speed + brake * t, wanted);
   const reach = speed * t;
   const arrived = reach >= ahead - 0.25;
   const moved = arrived ? ahead : reach;
   return {
     at: arrived ? target : gait.at + moved / scale.bar,
     speed: arrived ? 0 : speed,
-    steps: gait.steps + (legs ? moved / step : 0),
+    steps: gait.steps + (legs ? moved / runnerStride(scale, swing, speed) : 0),
     swing,
   };
 }
 
 /**
- * About how many seconds until it stands on `target`: the distance at its
- * top speed, plus the time it loses getting up to speed and slowing down.
+ * How far one step carries it, in pixels: its swing's step length, or longer
+ * where that would take more than RUNNER_GAIT.cadence steps a second (a
+ * dash's long strides).
  */
-export function runnerEta(
-  gait: RunnerGait,
-  target: number,
+export const runnerStride = (
   scale: RunnerScale,
-) {
-  const ahead = Math.max(0, target - gait.at) * scale.bar;
-  const top = runnerTopSpeed(scale);
-  if (ahead === 0 || !(top > 0)) return 0;
-  return ahead / top + RUNNER_GAIT.ease;
-}
+  swing: number,
+  speed: number,
+) => Math.max(stepLength(scale, swing), speed / RUNNER_GAIT.cadence);
 
 function settle(from: number, to: number, dt: number) {
   const next = to + (from - to) * Math.exp(-dt / RUNNER_GAIT.settle);

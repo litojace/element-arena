@@ -247,7 +247,7 @@ test("the startup runner's arms and legs swing from their joints", async ({
       const found: string[] = [];
       for (const id of Object.keys(CHARACTERS)) {
         box.innerHTML = runnerMarkup(id);
-        // Each end of the swing (startup-runner-motion.ts writes the pose).
+        // Each end of the swing (curtain/runner-motion.ts writes the pose).
         for (const at of [-1, 1]) {
           box.style.setProperty("--gait-step", String(at));
           for (const part of ["armL", "armR", "legL", "legR"]) {
@@ -322,7 +322,7 @@ test("one startup runner rides the bar on its own layer, never by layout", async
   });
   expect(layer, "the runner rides a .server-startup-track").not.toBeNull();
   expect(layer!.willChange).toContain("transform");
-  // Moved frame by frame (startup-runner-motion.ts), by no transition.
+  // Moved frame by frame (curtain/runner-motion.ts), by no transition.
   expect(layer!.glide).toBe("0s");
   expect(layer!.runnerGlide).toBe("0s");
   await page.evaluate(() => {
@@ -376,8 +376,7 @@ test("one startup runner rides the bar on its own layer, never by layout", async
 // 900 px a second when a startup step jumped it, and the runner (slid on the
 // compositor) ran up to 150 px ahead of the fill (sized on the busy main
 // thread). Watched on every frame of a start at 667×375: the runner at the
-// fill's end, no legs swinging while it stands, no gliding past its stride,
-// and no shadow under or behind it.
+// fill's end, no legs swinging while it stands, no gliding past its stride.
 test("the startup runner's legs keep pace with its glide, at the fill's end", async ({
   browser,
 }) => {
@@ -394,10 +393,6 @@ test("the startup runner's legs keep pace with its glide, at the fill's end", as
     await page.goto("/");
     const runner = page.locator("#server-startup .server-startup-runner");
     await expect(runner.locator("svg .fighter-character")).toHaveCount(1);
-    expect(await runner.evaluate((el) => getComputedStyle(el).filter)).toBe(
-      "none",
-    );
-    expect(await runner.locator(".fighter-shadow").count()).toBe(0);
     const leg = await page.evaluate(
       async (path) =>
         (await import(/* @vite-ignore */ path)).runnerLeg("voltkit"),
@@ -424,6 +419,8 @@ test("the startup runner's legs keep pace with its glide, at the fill's end", as
             fill: fill.getBoundingClientRect().width,
             leg: (Math.atan2(m.b, m.a) * 180) / Math.PI,
             height: box.getBoundingClientRect().height,
+            bar: track.getBoundingClientRect().width,
+            leaving: panel.classList.contains("is-leaving"),
           });
         }
         requestAnimationFrame(sample);
@@ -441,10 +438,18 @@ test("the startup runner's legs keep pace with its glide, at the fill's end", as
       fill: number;
       leg: number;
       height: number;
+      bar: number;
+      leaving: boolean;
     }[] = await page.evaluate(() => (window as any).__gaitFrames);
     expect(frames.length).toBeGreaterThan(30);
     // At the fill's end on every frame.
     for (const f of frames) expect(Math.abs(f.x - f.fill)).toBeLessThan(1.5);
+    // The curtain never waits for it (it fades when it always did), and the
+    // runner is at the bar's end as it fades. (A page too busy to draw in
+    // the beat before the fade shows it there on the next frames it draws.)
+    const fading = frames.filter((f) => f.leaving);
+    expect(fading.length, "the curtain fades").toBeGreaterThan(0);
+    expect(Math.min(...fading.map((f) => f.bar - f.x))).toBeLessThan(1.5);
     // It crossed the bar, and ran to do it.
     expect(frames.at(-1)!.x - frames[0].x).toBeGreaterThan(300);
     expect(Math.max(...frames.map((f) => Math.abs(f.leg)))).toBeGreaterThan(8);
@@ -459,7 +464,10 @@ test("the startup runner's legs keep pace with its glide, at the fill's end", as
       start += 100
     ) {
       const w = frames.filter((f) => f.t >= start && f.t <= start + 500);
-      if (w.length < 3) continue;
+      // Legs are seen only on the frames drawn: a busy page's long frames
+      // hide the steps between them.
+      if (w.length < 3 || w.some((f, i) => i > 0 && f.t - w[i - 1].t > 50))
+        continue;
       const px = w.at(-1)!.x - w[0].x;
       let swung = 0;
       for (let i = 1; i < w.length; i++)

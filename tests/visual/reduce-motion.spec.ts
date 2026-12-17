@@ -204,7 +204,7 @@ window.fetch = async (input, init) => {
           ),
         );
       // Its legs, swung frame by frame as it steps along the bar
-      // (startup-runner-motion.ts): the widest swing over `ms`.
+      // (curtain/runner-motion.ts): the widest swing over `ms`.
       const widestSwing = (ms: number) =>
         runner.evaluate(
           (box, ms) =>

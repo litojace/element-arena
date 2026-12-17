@@ -3,15 +3,15 @@ import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
   RUNNER_GAIT,
   advanceRunner,
-  runnerEta,
   runnerPose,
   runnerResting,
+  runnerStride,
   runnerTopSpeed,
   standingAt,
   stepLength,
   type RunnerGait,
   type RunnerScale,
-} from "../../apps/client/src/startup-runner-gait";
+} from "../../apps/client/src/curtain/runner-gait";
 import { runnerLeg, runnerMarkup } from "../../apps/client/src/startup-runner";
 
 // The runner on the startup bar at 667×375 (measured on main, 17 Dec): a
@@ -36,7 +36,7 @@ function run(
   return frames;
 }
 
-describe("the startup runner's gait (startup-runner-gait.ts)", () => {
+describe("the startup runner's gait (curtain/runner-gait.ts)", () => {
   // On main the legs stepped five times a second whatever the bar did: on
   // the spot while a waking server crept the bar 2 px a second, and racing
   // past at 880 px a second when a startup step jumped it (17 Dec).
@@ -46,25 +46,41 @@ describe("the startup runner's gait (startup-runner-gait.ts)", () => {
     for (const { gait } of frames) {
       const moved = (gait.at - prev.at) * PHONE.bar;
       const stepped = gait.steps - prev.steps;
-      expect(stepped * stepLength(PHONE, gait.swing)).toBeCloseTo(moved, 6);
+      expect(
+        stepped * runnerStride(PHONE, gait.swing, gait.speed || prev.speed),
+      ).toBeCloseTo(moved, 6);
       prev = gait;
     }
     expect(frames.at(-1)!.gait.at).toBe(0.84);
   });
 
-  it("never glides faster than its legs carry it, nor steps faster than its cadence", () => {
+  it("runs at most its cadence, and at a run's speed unless it falls a second behind", () => {
     const top = runnerTopSpeed(PHONE);
-    const frames = run((t) => (t < 0.3 ? 0.3 : t < 0.6 ? 0.72 : 0.88), 5);
+    // A slow climb: a run's speed is enough.
     let prev = standingAt(0);
-    for (const { gait } of frames) {
+    for (const { gait } of run((t) => Math.min(0.9, t * 0.3), 4)) {
       expect(gait.speed).toBeLessThanOrEqual(top + 1e-9);
       expect((gait.steps - prev.steps) / FRAME).toBeLessThanOrEqual(
         RUNNER_GAIT.cadence + 1e-6,
       );
       prev = gait;
     }
-    // A run across most of the bar is a run, not a shuffle.
+    // A jump across most of the bar: it dashes, its steps no faster.
+    const frames = run((t) => (t < 0.3 ? 0.3 : t < 0.6 ? 0.72 : 0.88), 5);
+    prev = standingAt(0);
+    for (const { gait } of frames) {
+      expect((gait.steps - prev.steps) / FRAME).toBeLessThanOrEqual(
+        RUNNER_GAIT.cadence + 1e-6,
+      );
+      prev = gait;
+    }
+    expect(Math.max(...frames.map((f) => f.gait.speed))).toBeGreaterThan(top);
     expect(Math.max(...frames.map((f) => f.gait.swing))).toBeGreaterThan(0.9);
+    // Never far behind: it reaches 0.88 about a second after the bar does.
+    const there = frames.find((f) => f.gait.at === 0.88)!.t;
+    expect(there).toBeLessThan(
+      0.6 + RUNNER_GAIT.behind + RUNNER_GAIT.ease + 0.2,
+    );
   });
 
   it("never passes the bar's value, and stops on it", () => {
@@ -132,8 +148,13 @@ describe("the startup runner's gait (startup-runner-gait.ts)", () => {
       1.2,
       PHONE,
     );
+    // At most a dash's speed (a second behind) for a tenth of a second.
+    const dash = Math.max(
+      runnerTopSpeed(PHONE),
+      (0.8 * PHONE.bar) / RUNNER_GAIT.behind,
+    );
     expect((gait.at - 0.1) * PHONE.bar).toBeLessThanOrEqual(
-      runnerTopSpeed(PHONE) * RUNNER_GAIT.longestFrame + 1e-6,
+      dash * RUNNER_GAIT.longestFrame + 1e-6,
     );
   });
 
@@ -156,20 +177,24 @@ describe("the startup runner's gait (startup-runner-gait.ts)", () => {
     }
   });
 
-  // The curtain waits this long for it before fading (releaseStartupCurtain).
-  it("says about when it will arrive, close to when it does", () => {
-    for (const [from, to] of [
-      [0.1, 1],
-      [0.6, 1],
-      [0.96, 1],
-    ]) {
-      const frames = run(() => to, 5, PHONE, standingAt(from));
-      const arrived = frames.find((f) => f.gait.at === to)!.t;
-      const eta = runnerEta(standingAt(from), to, PHONE);
-      expect(eta).toBeGreaterThanOrEqual(arrived - 0.05);
-      expect(eta).toBeLessThan(arrived + 0.35);
+  // The curtain lifts on time (releaseStartupCurtain): the runner is at the
+  // end of the bar by then, from wherever it was.
+  it("reaches the end by the time it is given, from anywhere on the bar", () => {
+    for (const from of [0.05, 0.4, 0.9]) {
+      let gait = standingAt(from);
+      for (let t = FRAME; t <= 0.35 + 1e-9; t += FRAME)
+        gait = advanceRunner(
+          gait,
+          1,
+          FRAME,
+          PHONE,
+          true,
+          Math.max(0, 0.35 - t),
+        );
+      // Within a pixel by then, and there on the next frame.
+      expect((1 - gait.at) * PHONE.bar).toBeLessThan(1);
+      expect(advanceRunner(gait, 1, FRAME, PHONE, true, 0).at).toBe(1);
     }
-    expect(runnerEta(standingAt(1), 1, PHONE)).toBe(0);
   });
 
   it("takes a value behind it (a new bar) at once", () => {
@@ -188,10 +213,10 @@ describe("the startup runner's gait (startup-runner-gait.ts)", () => {
 });
 
 describe("the startup runner's drawing (startup-runner.ts)", () => {
-  // Owner, 17 Dec: no shadow on the runner on the loading bar.
-  it("has no floor shadow", () => {
+  // Owner, 17 Dec: its shadow looks good and stays.
+  it("keeps the drawing's floor shadow, and legs to swing", () => {
     for (const id of Object.keys(CHARACTERS) as CharacterId[]) {
-      expect(runnerMarkup(id)).not.toContain("fighter-shadow");
+      expect(runnerMarkup(id)).toContain("fighter-shadow");
       expect(runnerMarkup(id)).toContain('class="fighter-legL"');
     }
   });

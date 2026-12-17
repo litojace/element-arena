@@ -216,15 +216,19 @@ places (`startup-curtain.spec`, "hands over without moving").
 device showed last (`arena-featured-fighter`; Voltkit on a first start), in
 the skin it wears once the profile or this device's copy of it names one,
 in the game's own side view facing right (`creatureSvg(id, "right")`, the
-battle rig's profile art, so nothing is downloaded), with no shadow under
-or behind it (owner, 17 Dec). It stands on the bar at the end of the fill,
-and its legs keep pace with its glide (owner, 17 Dec:
-`startup-runner-gait.ts`, moved frame by frame by
-`startup-runner-motion.ts`): it makes its way to the bar's value no faster
-than a run (eight steps a second, each two of its own leg lengths, so the
-same in its own heights on every screen), its legs step once per stride
-covered, so a slow glide walks and a fast one runs, and the fill is drawn
-from where it is, so it never runs ahead of the fill. While a waking server
+battle rig's profile art, so nothing is downloaded), with its floor shadow
+and a hard drop shadow (owner, 17 Dec: they look good and stay). It stands
+on the bar at the end of the fill, and its legs keep pace with its glide
+(owner, 17 Dec: `curtain/runner-gait.ts`, moved frame by frame by
+`curtain/runner-motion.ts`): it makes its way to the bar's value at a run
+(ten steps a second, each two of its own leg lengths, so the same in its
+own heights on every screen), its legs step once per stride covered, so a
+slow glide walks and a fast one runs, and the fill is drawn from where it
+is, so it never runs ahead of the fill. The game never waits for it: it is
+never more than a second behind the bar's value (further back it dashes,
+longer strides at the same ten steps a second), and when the curtain is
+released it reaches the end within the beat at full, so the curtain lifts
+when it always did. While a waking server
 only creeps the bar, it stands and breathes and takes a step once the bar
 is half a stride ahead, never running on the spot; it always runs to the
 bar's end. The swing fades in and out with its speed. It is drawn by the

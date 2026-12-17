@@ -190,7 +190,7 @@
   box-shadow: 4px 4px 0 rgba(13, 13, 15, 0.35);
 }
 /* The fill is drawn from where the runner is (`--startup-shown`,
-   startup-runner-motion.ts), not from the bar's value, so the two never
+   curtain/runner-motion.ts), not from the bar's value, so the two never
    part: the runner stands at its end however busy the page is. */
 .server-startup-progress > i {
   display: block;
@@ -221,9 +221,9 @@
 
 /* ── The runner (startup-runner.ts): the player's fighter in the game's
       side view, standing on the bar at the end of the fill, so it crosses
-      the screen as the game loads. startup-runner-motion.ts moves it and
+      the screen as the game loads. curtain/runner-motion.ts moves it and
       its fill together and swings its legs with the distance it covers
-      (startup-runner-gait.ts: a slow glide walks, a fast one runs, still it
+      (curtain/runner-gait.ts: a slow glide walks, a fast one runs, still it
       stands), writing the pose here as numbers from -1 to 1: `--gait-step`
       swings the arms and legs (the battle rig's run, animation/rig.ts: arms
       0.48 rad, legs 0.28 rad and a step up and down), `--gait-lift` is a
@@ -251,11 +251,10 @@
   bottom: calc(100% - var(--startup-runner) * 0.085);
   width: var(--startup-runner);
   height: var(--startup-runner);
-  /* Its feet stand just behind the end of the fill. No shadow under or
-     behind it (owner, 17 Dec): the drawing's floor shadow is left out
-     (startup-runner.ts), and so is the hard drop shadow it once had. */
+  /* Its feet stand just behind the end of the fill. */
   margin-left: calc(var(--startup-runner) * -0.64);
   pointer-events: none;
+  filter: drop-shadow(4px 4px 0 rgba(13, 13, 15, 0.28));
 }
 /* The bounce: up once a step, about 5 units of the drawing's 202. */
 .server-startup-runner svg {

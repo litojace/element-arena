@@ -37,7 +37,7 @@ export function runnerJoints(id: CharacterId) {
 /**
  * The runner's leg, hip to paw, as a share of the drawing's height (so of
  * the runner's on screen): its stride is measured in these
- * (startup-runner-gait.ts). From the drawing's own hip (the rig's pivot)
+ * (curtain/runner-gait.ts). From the drawing's own hip (the rig's pivot)
  * and the ground its paws stand on (creature-design.ts groundEllipse).
  */
 export function runnerLeg(id: CharacterId) {
@@ -51,15 +51,13 @@ export function runnerLeg(id: CharacterId) {
  * The runner on the startup bar (the owner's idea, 27 Nov 2026): the
  * player's fighter in the game's own side view, facing right, in the skin
  * it wears. It stands at the end of the bar's fill and runs while the bar
- * moves (startup-runner-motion.ts moves it and swings its parts; the pose
+ * moves (curtain/runner-motion.ts moves it and swings its parts; the pose
  * is CSS on the drawing's parts, server-connection.css). The drawing is the
  * battle rig's profile art (creature-design.ts), so every champion and
- * skin has one and nothing is downloaded for it. Without the drawing's
- * floor shadow (owner, 17 Dec): it stands on the bar, not on a floor.
+ * skin has one and nothing is downloaded for it.
  */
 export function runnerMarkup(id: CharacterId, look?: SkinLook | null) {
   let svg = creatureSvg(id, "right", undefined, undefined, "normal", look);
-  svg = svg.replace(/<ellipse class="fighter-shadow"[^>]*\/>/, "");
   for (const [part, [x, y]] of Object.entries(runnerJoints(id)))
     svg = svg.replace(
       `<g class="fighter-${part}">`,

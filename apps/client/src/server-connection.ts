@@ -7,12 +7,12 @@ import type { SkinLook } from "./creature-design";
 import type { LoadingArt } from "./loading-art";
 import { runnerKey, runnerLeg, runnerMarkup } from "./startup-runner";
 import {
-  runnerArrivesInMs,
   runnerBar,
+  runnerFinish,
   runnerLegIs,
   runnerShown,
   runnerTo,
-} from "./startup-runner-motion";
+} from "./curtain/runner-motion";
 
 let retry: (() => void) | undefined;
 let panel: HTMLElement | undefined;
@@ -39,7 +39,7 @@ let entering = false;
 /**
  * The runner on the bar (startup-runner.ts): the player's fighter stands at
  * the end of the fill and runs while the bar moves. Where it is and how its
- * legs go is startup-runner-motion.ts's, which draws the fill with it.
+ * legs go is curtain/runner-motion.ts's, which draws the fill with it.
  */
 let runner: { id: CharacterId; look?: SkinLook | null } = { id: "voltkit" };
 function drawRunner() {
@@ -156,7 +156,7 @@ function updateProgress() {
  * The percentage beside the status (the owner, 20 Nov), once the server has
  * answered: while it wakes up the bar is only an estimate, and the status
  * says so instead. It reads what the bar shows (`shown`: the fill, at the
- * runner, startup-runner-motion.ts), so it counts up as the fill grows. Read
+ * runner, curtain/runner-motion.ts), so it counts up as the fill grows. Read
  * out by the bar itself, not the line.
  */
 function showPercent(percent: HTMLElement | null | undefined, shown: number) {
@@ -327,6 +327,8 @@ export function curtainHeld() {
  * retry button (the server's status decides, as before the curtain).
  */
 let releasing = false;
+/** The beat at full before the curtain fades. */
+const CURTAIN_BEAT_MS = 400;
 export function releaseStartupCurtain(now = false) {
   if (!held || (releasing && !now)) return;
   // The status on screen (and one waiting for its turn) has its time first,
@@ -354,15 +356,17 @@ export function releaseStartupCurtain(now = false) {
   // of its own rather than this fading one.
   panel = undefined;
   clearTimeout(leaving);
-  // A beat at full, once the runner is there, then the fade: the game is
-  // already drawn underneath, and it takes taps as soon as the fade starts.
+  // A beat at full, then the fade: the game is already drawn underneath,
+  // and it takes taps as soon as the fade starts. The runner is at the end
+  // by then (it dashes if it must): the curtain never waits for it.
+  runnerFinish(CURTAIN_BEAT_MS - 50);
   leaving = setTimeout(() => {
     leavingPanel.classList.add("is-leaving");
     leaving = setTimeout(() => {
       leavingPanel.remove();
       leaving = undefined;
     }, 470);
-  }, 400 + runnerArrivesInMs());
+  }, CURTAIN_BEAT_MS);
 }
 
 /**
