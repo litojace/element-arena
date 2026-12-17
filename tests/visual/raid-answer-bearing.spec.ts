@@ -222,7 +222,8 @@ async function expectArrow(page: Page) {
     // Both arrows round your raider: two marks well apart, never one
     // double arrow (LEAD's review, 17 Dec 2026).
     const enemyAt = Math.atan2(b.enemy.y - b.raider.y, b.enemy.x - b.raider.x);
-    expect(Math.abs(round(at - enemyAt))).toBeGreaterThan(0.75);
+    // ANSWER_APART (45°) round the ring, give or take a lift off the plate.
+    expect(Math.abs(round(at - enemyAt))).toBeGreaterThan(0.6);
     expect(
       Math.hypot(b.centre.x - b.enemy.x, b.centre.y - b.enemy.y),
     ).toBeGreaterThan(30);

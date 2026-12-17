@@ -55,8 +55,9 @@ export const ANSWER_ORBIT = 46;
 export const ANSWER_ORBIT_CLEAR = 30;
 /** Closer than this (radians, about 40°) to the enemy arrow's way, it moves round. */
 const SAME_WAY = 0.7;
-/** How far round the ring from the enemy arrow it then sits (radians, 60°). */
-export const ANSWER_APART = Math.PI / 3;
+/** How far round the ring from the enemy arrow it then sits (radians, 45°):
+ * at 60° it sat up beside an ally's health bar and could read as theirs. */
+export const ANSWER_APART = Math.PI / 4;
 
 /**
  * Where the arrow sits on its orbit round `centre` (your raider's middle, CSS

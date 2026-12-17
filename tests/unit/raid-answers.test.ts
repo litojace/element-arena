@@ -223,7 +223,7 @@ describe("court-wide raid attacks and their answers", () => {
     expect(answerOrbit(centre, { x: 900, y: 200 }, Math.PI)).toMatchObject(
       on(0),
     );
-    // The enemy arrow 20° below it: the answer's arrow sits 60° round from
+    // The enemy arrow 20° below it: the answer's arrow sits ANSWER_APART round from
     // it, on the answer's side (above), still pointing at the answer.
     const near = answerOrbit(centre, { x: 900, y: 200 }, deg(20));
     expect(near.x).toBeCloseTo(on(deg(20) - ANSWER_APART).x, 6);
