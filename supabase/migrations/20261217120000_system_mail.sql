@@ -19,7 +19,8 @@
 --    added once. An item or title the player already has is left as it
 --    is, nothing in its place, and the claim says so.
 -- 4. Admins: arena_admin_send_mail, arena_admin_mail, arena_admin_end_mail,
---    each written to arena_admin_audit (who sent what to how many).
+--    each written to arena_admin_audit (who sent what to how many), and
+--    arena_admin_mail_catalog for the form's pickers.
 -- 5. The game server (service role only): arena_server_send_mail, one
 --    account, idempotent on its ref.
 --
@@ -389,6 +390,22 @@ begin
   values (auth.uid(), 'end_mail', null, jsonb_build_object('id', p_id));
 end; $$;
 
+-- What a gift can hold, for the admin form's pickers: every shop item
+-- (bundles too), every title, every champion with a Mythical.
+create or replace function public.arena_admin_mail_catalog() returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  perform public.arena_require_admin();
+  return jsonb_build_object(
+    'items', coalesce((select jsonb_agg(jsonb_build_object('id', i.id, 'name', i.name,
+        'kind', i.kind, 'slot', i.slot, 'champion', i.champion, 'active', i.active)
+        order by i.name, i.id) from public.arena_shop_items i where i.kind <> 'champion'), '[]'::jsonb),
+    'titles', coalesce((select jsonb_agg(jsonb_build_object('id', t.id, 'name', t.name,
+        'color', t.color) order by t.name) from public.arena_titles t), '[]'::jsonb),
+    'champions', coalesce((select jsonb_agg(distinct i.champion) from public.arena_shop_items i
+        where i.kind = 'champion' and i.rarity = 'mythical' and i.champion is not null), '[]'::jsonb));
+end; $$;
+
 -- The game server: one account, once per ref (a refund, a fix). Its id.
 create or replace function public.arena_server_send_mail(p_player uuid, p_title text,
   p_body text, p_gift jsonb, p_ref text, p_hours integer)
@@ -415,13 +432,15 @@ revoke all on function public.arena_mail_rule(text),
   public.arena_server_send_mail(uuid, text, text, jsonb, text, integer),
   public.arena_my_mail(), public.arena_mail_read(bigint[]), public.arena_mail_claim(bigint),
   public.arena_admin_send_mail(text, text, jsonb, uuid, integer, boolean),
-  public.arena_admin_mail(), public.arena_admin_end_mail(bigint)
+  public.arena_admin_mail(), public.arena_admin_end_mail(bigint),
+  public.arena_admin_mail_catalog()
   from public, anon, authenticated, service_role;
 -- Players (admins checked inside the admin ones).
 grant execute on function public.arena_my_mail(), public.arena_mail_read(bigint[]),
   public.arena_mail_claim(bigint),
   public.arena_admin_send_mail(text, text, jsonb, uuid, integer, boolean),
-  public.arena_admin_mail(), public.arena_admin_end_mail(bigint)
+  public.arena_admin_mail(), public.arena_admin_end_mail(bigint),
+  public.arena_admin_mail_catalog()
   to authenticated;
 -- The game server only.
 grant execute on function public.arena_server_send_mail(uuid, text, text, jsonb, text, integer)

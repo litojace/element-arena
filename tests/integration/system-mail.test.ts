@@ -253,6 +253,12 @@ it("writes every send and end to the admin log, with how many it reaches", async
     reach: 4,
     gift: { coins: 5 },
   });
+  const catalog = await call(admin, "public.arena_admin_mail_catalog()");
+  expect(catalog.champions).toContain("pangrove");
+  expect(catalog.items.some((i: any) => i.id === "candy-aura")).toBe(true);
+  expect(catalog.titles.some((t: any) => t.name === "First Victory")).toBe(
+    true,
+  );
   const list = await call(admin, "public.arena_admin_mail()");
   expect(list[0]).toMatchObject({ id: sent.id, by: "Boss", claimed: 0 });
 });
@@ -265,6 +271,9 @@ it("lets no player send mail, grant gifts or touch the tables", async () => {
     ),
   ).rejects.toThrow("Admin access required");
   await expect(call(nova, "public.arena_admin_mail()")).rejects.toThrow(
+    "Admin access required",
+  );
+  await expect(call(nova, "public.arena_admin_mail_catalog()")).rejects.toThrow(
     "Admin access required",
   );
   await expect(call(nova, "public.arena_admin_end_mail(1)")).rejects.toThrow(

@@ -21,7 +21,8 @@ import { authorize, type AccountProvider } from "../accounts.js";
  * - POST /api/mail/claim       take one mail's gift (once an account);
  * - GET  /api/admin/mail       the latest sent, with read and claim counts;
  * - POST /api/admin/mail       send one (to everyone or one account);
- * - POST /api/admin/mail/end   end one early.
+ * - POST /api/admin/mail/end   end one early;
+ * - GET  /api/admin/mail/catalog  what a gift can hold (the form's pickers).
  *
  * The database decides everything a player may do (who a mail is for,
  * expiry, one claim) with the player's own login; these routes check
@@ -134,6 +135,13 @@ export function installMailRoutes(
       });
       hooks.notify(data.playerId ? { accountId: data.playerId } : "all");
       res.json(sent);
+    }),
+  );
+  // What a gift can hold: shop items, titles, champions (the form's pickers).
+  app.get(
+    "/api/admin/mail/catalog",
+    route(true, async (_req, res, token) => {
+      res.json(await provider.rpc(token, "arena_admin_mail_catalog", {}));
     }),
   );
   app.post(

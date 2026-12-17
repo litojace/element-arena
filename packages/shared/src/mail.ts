@@ -203,3 +203,42 @@ export function mailUnseen(mail: readonly Mail[], now: number): number {
     return !m.read || state === "claimable";
   }).length;
 }
+
+/** What a gift can hold, for the admin form (GET /api/admin/mail/catalog). */
+export const mailCatalogSchema = z.object({
+  items: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      kind: z.string(),
+      slot: z.string().nullable(),
+      champion: z.string().nullable(),
+      active: z.boolean(),
+    }),
+  ),
+  titles: z.array(
+    z.object({ id: z.string(), name: z.string(), color: z.string() }),
+  ),
+  champions: z.array(z.string()),
+});
+export type MailCatalog = z.infer<typeof mailCatalogSchema>;
+
+/** A mail in the admin list (GET /api/admin/mail). */
+export const adminMailSchema = z.object({
+  id: z.number().int(),
+  title: z.string(),
+  body: z.string(),
+  gift: mailGiftViewSchema.nullable(),
+  audience: z.enum(MAIL_AUDIENCES),
+  player: z.string().nullable(),
+  includeNew: z.boolean(),
+  ref: z.string().nullable(),
+  by: z.string().nullable(),
+  createdAt: z.string(),
+  expiresAt: z.string(),
+  endedAt: z.string().nullable(),
+  reach: z.number().int(),
+  read: z.number().int(),
+  claimed: z.number().int(),
+});
+export type AdminMail = z.infer<typeof adminMailSchema>;
