@@ -246,11 +246,23 @@ const LUME =
  * tall) left too little room above and below for the blur, which was cut
  * flat at the top and bottom (owner, 15 Dec: "ánh sáng bị cắt lẹm trên và
  * dưới").
+ *
+ * The region is the picture's own viewBox, in its own numbers. Percentages
+ * can't say that: in user space they count from the user origin (0, 0), not
+ * from the viewBox's corner, so "-50%, 200%" of a crop at x 65 that is 70
+ * wide ended at x 105, and a head halo's glow was cut in a hard line on its
+ * right (owner, 17 Dec: "vùng glowing bị cắt mất 1 phần bên phải"); a body
+ * crop lower than 1.5 times its height lost its glow entirely.
  */
-export const LUME_STYLE =
-  `<defs><filter id="lume-glow" filterUnits="userSpaceOnUse" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/>` +
-  `<feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>` +
-  `<style>*{visibility:hidden}clipPath *,mask *{visibility:visible}.lume-on,.lume-on *{visibility:visible}.lume-on{filter:url(#lume-glow)}</style>`;
+export function lumeStyle(viewBox: string) {
+  const [x, y, w, h] = viewBox.trim().split(/[\s,]+/);
+  return (
+    `<defs><filter id="lume-glow" filterUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}"><feGaussianBlur stdDeviation="2.6" result="b"/>` +
+    `<feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>` +
+    `<style>*{visibility:hidden}clipPath *,mask *{visibility:visible}.lume-on,.lume-on *{visibility:visible}.lume-on{filter:url(#lume-glow)}</style>`
+  );
+}
+const VIEW_BOX = /<svg\b[^>]*\bviewBox="([^"]+)"/;
 /**
  * A part's light layers, drawn: for each way its glowing pieces glow, the
  * part's drawing with only those pieces showing, softened by the glow.
@@ -271,9 +283,14 @@ export function lumeDrawings(svg: string): { layer: LumeLayer; svg: string }[] {
         : all,
     );
     const open = marked.indexOf(">", marked.indexOf("<svg")) + 1;
+    const viewBox = VIEW_BOX.exec(marked)?.[1];
+    if (!viewBox)
+      throw new Error(
+        `lumeDrawings: the drawing for light layer ${layer.key} has no viewBox on its <svg>`,
+      );
     return {
       layer,
-      svg: marked.slice(0, open) + LUME_STYLE + marked.slice(open),
+      svg: marked.slice(0, open) + lumeStyle(viewBox) + marked.slice(open),
     };
   });
 }
