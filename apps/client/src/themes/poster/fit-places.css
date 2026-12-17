@@ -5,8 +5,10 @@
    giống bên lobby nha cho đồng bộ"): on a phone 72 × 44 px, the icon over
    its word; above a phone's height 150 × 44 px, the icon left of the word
    in Anton (themes/poster/lobby.css, screens.css "Phones"). The place you
-   are in is lit as the rail lights it: a cream block leaning 5°, 2 px in
-   from the button's sides, ink words. plaza-shop-wardrobe.spec measures
+   are in is a straight cream block across the column's whole width, ink
+   icon and word (owner, 17 Dec, picking it over the rail's leaning block,
+   which looked odd in the Shop: "A đi cho đơn giản dễ làm"; the Lobby
+   rail keeps its own). plaza-shop-wardrobe.spec measures
    them against the Lobby's rail at each size, so the two stay one. They
    stand in a column of the masthead's ink beside the stage.
 
@@ -55,8 +57,6 @@
 }
 /* A phone: the rail's folded buttons (screens.css). */
 :root[data-ui="poster"] .fit-room .fit-places > button {
-  position: relative;
-  isolation: isolate;
   display: flex;
   flex: none;
   flex-direction: column;
@@ -98,23 +98,15 @@
     text-transform: uppercase;
   }
 }
-/* The place you are in: drawn behind the tab and inside its box, as the
-   rail's (skewing the button itself pushed its corners out). */
+/* The place you are in: a straight cream block, the tab's whole box. (The
+   rail's --el is cream there; in the Shop --el can be a fighter's colour,
+   so the cream is named.) A tap on it does nothing, so it never lights up
+   under the finger: the game's button:hover brightening (style.css) stayed
+   on after a tap on a phone, and the chosen Wardrobe read a paler cream
+   than the chosen Shop. */
 :root[data-ui="poster"] .fit-room .fit-places > button[aria-current="page"] {
-  color: var(--ink);
-  cursor: default;
-}
-:root[data-ui="poster"]
-  .fit-room
-  .fit-places
-  > button[aria-current="page"]::before {
-  content: "";
-  position: absolute;
-  inset: 0 2px;
-  z-index: -1;
-  /* The rail's --el is cream there; in the Shop --el can be a fighter's
-     colour, so the cream is named. */
   background: var(--head-ink);
-  transform: skewX(-5deg);
-  pointer-events: none;
+  color: var(--ink);
+  filter: none;
+  cursor: default;
 }

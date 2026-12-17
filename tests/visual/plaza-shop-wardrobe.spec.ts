@@ -85,50 +85,47 @@ async function expectLit(page: Page, here: "shop" | "wardrobe") {
 }
 
 /**
- * The lit tab's cream block (a leaning ::before) keeps 2 px or more of
- * cream past each end of its word, where its slanted edge crosses the
- * word's top and foot, and its corners stay inside the tab.
+ * The owner's look A (17 Dec): the lit tab is a straight cream block, its
+ * whole box (no leaning block drawn over it), with ink icon and word; the
+ * other tab has no block. Colours are compared as the browser resolves the
+ * theme's own tokens (--head-ink, --ink) on a probe in the same column.
  */
 async function expectLitFits(page: Page) {
-  const lit = await page
-    .locator(`${ROOM} .fit-places > button[aria-current="page"]`)
-    .evaluate((b) => {
-      const box = b.getBoundingClientRect();
-      const word = b.querySelector("span")!;
-      const range = document.createRange();
-      range.selectNodeContents(word);
-      const name = range.getBoundingClientRect();
-      const block = getComputedStyle(b, "::before");
-      const left = box.left + parseFloat(block.left);
-      const right = box.right - parseFloat(block.right);
-      const top = box.top + parseFloat(block.top);
-      const bottom = box.bottom - parseFloat(block.bottom);
-      // skewX about the block's middle: x moves by -tan * (y - middle).
-      const lean = new DOMMatrix(block.transform).c;
-      const mid = (top + bottom) / 2;
-      const at = (y: number) => ({
-        l: left + lean * (y - mid),
-        r: right + lean * (y - mid),
-      });
-      return {
-        room: Math.min(
-          ...[name.top, name.bottom].flatMap((y) => [
-            name.left - at(y).l,
-            at(y).r - name.right,
-          ]),
-        ),
-        inside: Math.min(
-          ...[top, bottom].flatMap((y) => [
-            at(y).l - box.left,
-            box.right - at(y).r,
-          ]),
-        ),
-      };
-    });
+  const lit = await page.locator(`${ROOM} .fit-places`).evaluate((column) => {
+    const tone = (value: string, prop: "background-color" | "color") => {
+      const probe = document.createElement("i");
+      probe.style.setProperty(prop, value);
+      column.append(probe);
+      const c = getComputedStyle(probe).getPropertyValue(prop);
+      probe.remove();
+      return c;
+    };
+    const on = column.querySelector<HTMLElement>('[aria-current="page"]')!;
+    const off = column.querySelector<HTMLElement>(
+      "button:not([aria-current])",
+    )!;
+    const box = on.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(on.querySelector("span")!);
+    const word = range.getBoundingClientRect();
+    return {
+      cream:
+        getComputedStyle(on).backgroundColor ===
+        tone("var(--head-ink)", "background-color"),
+      ink: getComputedStyle(on).color === tone("var(--ink)", "color"),
+      drawnOver: getComputedStyle(on, "::before").content,
+      // Just tapped, the finger still over it: one cream, never brighter.
+      filter: getComputedStyle(on).filter,
+      offBlock: getComputedStyle(off).backgroundColor,
+      room: Math.min(word.left - box.left, box.right - word.right),
+    };
+  });
+  expect(lit.cream, "the lit tab is cream").toBe(true);
+  expect(lit.ink, "its icon and word are ink").toBe(true);
+  expect(lit.drawnOver, "no block drawn over it").toBe("none");
+  expect(lit.filter, "no hover brightening on it").toBe("none");
+  expect(lit.offBlock, "the other tab has none").toBe("rgba(0, 0, 0, 0)");
   expect(lit.room, "cream past the word's ends").toBeGreaterThanOrEqual(2);
-  expect(lit.inside, "the block's corners in the tab").toBeGreaterThanOrEqual(
-    -0.5,
-  );
 }
 
 /** Each button's size and what it shows: the icon and the word's font. */
