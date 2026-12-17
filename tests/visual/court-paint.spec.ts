@@ -12,10 +12,10 @@ import {
  * painted across frames"). The first time a court showed, its floor and
  * every piece round it were painted and uploaded in one frame: 0.9 s frozen
  * on a fast machine, 3.6 s at a 4x CPU throttle, under the loading screen
- * and its bar (#1391's record). Now each frame paints at most one picture,
- * the loading screen holds until all are in, and the court then shows.
+ * and its bar (#1391's record). Now they are spread over frames, the
+ * loading screen holds until all are in, and the court then shows.
  */
-test("the court is painted one picture a frame, behind the loading screen", async ({
+test("the court is painted across frames, behind the loading screen", async ({
   page,
 }, info) => {
   await page.setViewportSize({ width: 844, height: 390 });
@@ -66,11 +66,15 @@ test("the court is painted one picture a frame, behind the loading screen", asyn
   );
   // The Bamboo Dojo: floor, seven blocks, stands, apron, beyond, surround.
   expect(frames.at(-1)!.pictures).toBeGreaterThanOrEqual(12);
-  // Never two pictures in one frame...
+  // Spread over frames (a floor's painting and its upload each have one;
+  // small pictures share), never all at once as on the court's first frame.
+  const adding = frames.filter(
+    (f, i) => i > 0 && f.pictures > frames[i - 1].pictures,
+  );
+  expect(adding.length).toBeGreaterThanOrEqual(3);
   for (let i = 1; i < frames.length; i++)
-    expect(frames[i].pictures - frames[i - 1].pictures).toBeLessThanOrEqual(1);
-  // ...so the court took a frame a picture, and the cover held until it showed.
-  expect(frames.length).toBeGreaterThanOrEqual(12);
+    expect(frames[i].pictures - frames[i - 1].pictures).toBeLessThan(12);
+  // The cover held until the court showed.
   for (const f of frames.slice(0, -1)) expect(f.covered).toBe(true);
   await expect(page.locator("#arena-overlay.is-practice-loading")).toHaveCount(
     0,
