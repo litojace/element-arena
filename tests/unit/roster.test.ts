@@ -265,27 +265,16 @@ describe("the roster dresses fighters as the Wardrobe does", () => {
     const handed = html.match(/data-preview-look="([^"]*)"/)![1];
     expect(JSON.parse(decodeURIComponent(handed))).toEqual(look);
     expect(html).not.toContain("trait-aura");
-    // No fighter skin on Tidefin: your Colors tint its still art.
-    expect(html).toContain("preview-palette-candy-colours");
   });
-  it("lets a fighter skin win over Colors, on the stage and the cards", () => {
-    const detail = rosterMarkup(
-      rosterView("voltkit", { mode: "detail" }),
-      data({ look }),
-    );
-    expect(detail).not.toMatch(
-      /data-roster-region="stage"[\s\S]*preview-palette/,
-    );
-    const grid = rosterMarkup(rosterView("voltkit"), data({ look }));
-    const card = (c: string) =>
-      grid.match(new RegExp(`data-roster-card="${c}"[\\s\\S]*?</button>`))![0];
-    // A card's art is one picture (svgBackdrop) named after its dressing;
-    // inline where pictures can't be made.
-    const tinted = (c: string) =>
-      /preview-palette-candy-colours|data-picture="[^"]* candy-colours"/.test(
-        card(c),
+  it("tints no card or stage with a saved Colors (retired, owner 16 Dec 2026)", () => {
+    for (const c of ["voltkit", "tidefin"] as const) {
+      const detail = rosterMarkup(
+        rosterView(c, { mode: "detail" }),
+        data({ look }),
       );
-    expect(tinted("voltkit")).toBe(false);
-    expect(tinted("tidefin")).toBe(true);
+      expect(detail, c).not.toContain("preview-palette");
+    }
+    const grid = rosterMarkup(rosterView("voltkit"), data({ look }));
+    expect(grid).not.toMatch(/preview-palette|candy-colours"/);
   });
 });

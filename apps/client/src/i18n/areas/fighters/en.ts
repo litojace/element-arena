@@ -165,18 +165,15 @@ export const fighters = {
   "fighters.section.collections": "Collections",
   "fighters.section.pets": "Pets",
   "fighters.slot.champion": "Skin",
-  "fighters.slot.skin": "Colors",
   "fighters.slot.aura": "Aura",
   "fighters.slot.entrance": "Entrance",
   "fighters.slot.victory": "Victory",
   "fighters.slot.frame": "Frame",
-  "fighters.slot.none.skin": "No colors",
   "fighters.slot.none.aura": "No aura",
   "fighters.slot.none.entrance": "No entrance",
   "fighters.slot.none.victory": "No victory",
   "fighters.slot.none.frame": "No frame",
   "fighters.slot.more.champion": "{n} more {fighter} skins",
-  "fighters.slot.more.skin": "{n} more Colors",
   "fighters.slot.more.aura": "{n} more auras",
   "fighters.slot.more.entrance": "{n} more entrances",
   "fighters.slot.more.victory": "{n} more victories",
@@ -264,7 +261,7 @@ export const fighters = {
   "fighters.fighter": "Fighter",
   "fighters.noSkins.title": "No skins yet",
   "fighters.noSkins.text":
-    "{name} has no skins in the Shop yet, but Colors and effects in Collections fit every fighter.",
+    "{name} has no skins in the Shop yet, but the effects in Collections fit every fighter.",
   "fighters.skinSets": "Skin sets",
   "fighters.skinSets.note":
     "Every fighter in one design · 20% off the skins you don't own",
@@ -319,7 +316,7 @@ export const fighters = {
   "fighters.collections.singles":
     "Pieces sold on their own, each a theme of its own · trying on {fighter}.",
   "fighters.collections.note":
-    "Colors and effects for every fighter · trying on {fighter}.",
+    "Effects for every fighter · trying on {fighter}.",
   "fighters.collections.bonus":
     "Own all {all} {collection} fighter skins and the frame is yours free ({have}/{all}).",
 

@@ -160,18 +160,15 @@ const lines: Lines<typeof fighters> = {
   "fighters.section.collections": "컬렉션",
   "fighters.section.pets": "펫",
   "fighters.slot.champion": "스킨",
-  "fighters.slot.skin": "컬러",
   "fighters.slot.aura": "오라",
   "fighters.slot.entrance": "입장",
   "fighters.slot.victory": "승리",
   "fighters.slot.frame": "프레임",
-  "fighters.slot.none.skin": "컬러 없음",
   "fighters.slot.none.aura": "오라 없음",
   "fighters.slot.none.entrance": "입장 없음",
   "fighters.slot.none.victory": "승리 연출 없음",
   "fighters.slot.none.frame": "프레임 없음",
   "fighters.slot.more.champion": "{fighter} 스킨 {n}개 더",
-  "fighters.slot.more.skin": "컬러 {n}개 더",
   "fighters.slot.more.aura": "오라 {n}개 더",
   "fighters.slot.more.entrance": "입장 {n}개 더",
   "fighters.slot.more.victory": "승리 연출 {n}개 더",
@@ -258,7 +255,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.fighter": "캐릭터",
   "fighters.noSkins.title": "아직 스킨이 없어요",
   "fighters.noSkins.text":
-    "{name} 스킨은 아직 상점에 없어요. 컬렉션의 컬러와 이펙트는 모든 캐릭터에게 어울려요.",
+    "{name} 스킨은 아직 상점에 없어요. 컬렉션의 이펙트는 모든 캐릭터에게 어울려요.",
   "fighters.skinSets": "스킨 세트",
   "fighters.skinSets.note": "모든 캐릭터가 한 디자인 · 없는 스킨 20% 할인",
   "fighters.reward.yours":
@@ -310,7 +307,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.collections.singles":
     "따로 파는 아이템, 하나하나 다른 테마 · {fighter}에게 입어보는 중.",
   "fighters.collections.note":
-    "모든 캐릭터용 컬러와 이펙트 · {fighter}에게 입어보는 중.",
+    "모든 캐릭터용 이펙트 · {fighter}에게 입어보는 중.",
   "fighters.collections.bonus":
     "{collection} 캐릭터 스킨 {all}개를 다 모으면 프레임을 공짜로 받아요 ({have}/{all}).",
 

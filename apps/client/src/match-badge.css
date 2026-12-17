@@ -235,6 +235,18 @@ body.battle-active.touch-mode #battle #hud.hud-badge {
   height: 0;
   z-index: 22;
   pointer-events: none;
+  /* It fades in when it appears and out as it goes (ally-bearings.ts
+     LEAVE_MS), never popping. */
+  animation: bearing-in 0.14s ease-out;
+  transition: opacity 0.14s ease-out;
+}
+.ally-bearing.is-leaving {
+  opacity: 0;
+}
+@keyframes bearing-in {
+  from {
+    opacity: 0;
+  }
 }
 .ally-bearing span {
   position: absolute;
@@ -273,7 +285,9 @@ body.battle-active.touch-mode #battle #hud.hud-badge {
   font:
     800 11px/1 system-ui,
     sans-serif;
-  animation: ally-down-pulse 0.9s ease-in-out infinite alternate;
+  animation:
+    bearing-in 0.12s ease-out,
+    ally-down-pulse 0.9s ease-in-out infinite alternate;
 }
 @keyframes ally-down-pulse {
   to {
@@ -281,5 +295,5 @@ body.battle-active.touch-mode #battle #hud.hud-badge {
   }
 }
 :where(:root[data-motion="reduced"]) .ally-bearing.is-downed b {
-  animation: none;
+  animation: bearing-in 0.12s ease-out;
 }

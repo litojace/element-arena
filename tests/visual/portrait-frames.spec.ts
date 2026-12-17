@@ -235,7 +235,7 @@ for (const size of [
           pal.championLooks = {
             duskveil: { skin: "duskveil-eclipse", stage: 3 },
           };
-          pal.raidLook = { frame: "conqueror", skin: "candy-colours" };
+          pal.raidLook = { frame: "conqueror" };
           pal.raidClears = { grumblecrag: 50 };
         }, kind);
         await openPlayPanel(page);
@@ -295,17 +295,19 @@ for (const size of [
           info,
           `wardrobe-${kind}-circles-${size.width}x${size.height}`,
         );
-        // A local Colors change updates every mounted identity immediately.
+        // A local change updates every mounted identity immediately: off
+        // with the skin, your own fighter shows. (A saved Colors, retired
+        // 16 Dec 2026, tints nothing.)
         await page.evaluate(() => {
           const a = (window as any).__account;
           a.economy.looks = {};
           a.raidLook = { skin: "candy-colours", frame: "conqueror" };
           a.hooks.onChange();
         });
-        await expect(
-          ownFighter.locator('filter[id*="preview-palette-candy-colours"]'),
-        ).toHaveCount(1);
-        // Colors dress the fighter, not your avatar in the header.
+        await expect
+          .poll(() => ownFighter.innerHTML())
+          .not.toContain("voltkit-stormcrown");
+        expect(await ownFighter.innerHTML()).not.toContain("preview-palette");
         await expect(
           page.locator(".account-avatar img.portrait-avatar"),
         ).toHaveCount(1);

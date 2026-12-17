@@ -88,7 +88,6 @@ import {
   stopWatching,
 } from "./party/party";
 import {
-  arenaWait,
   battleLoadMarks,
   bindBattleRenderer,
   floorBake,
@@ -120,7 +119,6 @@ import { LobbySelection } from "./lobby-selection";
 import { setupBattleDock } from "./battle-dock";
 import "./fighter-prepaint";
 import "./skins/skin-art";
-import "./colour-preview";
 import { stadiumCrowd } from "./stadium";
 import { setupPWA } from "./pwa";
 import { AppOutdated } from "./app-outdated";
@@ -1490,7 +1488,6 @@ const arenaSceneDeps = {
   pvpSpectator,
   coach,
   battleLoadMarks,
-  arenaWait,
   moundChurn,
   raidAttackKey,
   measureRaidControls,
@@ -1554,7 +1551,6 @@ const battleHudDeps = {
   syncRevealFlip,
   scheduleRevealEnd,
   skinOf,
-  identityOf,
   rushLabel,
   crownLabel,
   renderWatchOverlay,

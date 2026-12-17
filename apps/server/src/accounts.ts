@@ -9,6 +9,7 @@ import type {
 import {
   RAID_COSMETICS,
   RAID_SLOTS,
+  isWornSlot,
   type RaidCosmetic,
   type RaidProgress,
   type RaidReceipt,
@@ -1465,14 +1466,27 @@ export function installAccountRoutes(
           slot: z.enum(
             RAID_SLOTS as [(typeof RAID_SLOTS)[number], ...typeof RAID_SLOTS],
           ),
-          item: z
-            .string()
-            .max(64)
-            .refine((id: string) => !!slotOf(id), "Unknown item.")
-            .nullable(),
+          item: z.string().max(64).nullable(),
         })
         .strict()
+        // Colors (the retired "skin" slot) may name an id no longer listed.
+        .refine((d) => !isWornSlot(d.slot) || !d.item || !!slotOf(d.item), {
+          message: "Unknown item.",
+          path: ["item"],
+        })
         .parse(req.body);
+      // Colors (the "skin" slot) are retired (owner, 16 Dec 2026). Older
+      // apps may still put them on or take them off: accept it, keep
+      // nothing, and answer with the appearance as saved.
+      if (!isWornSlot(data.slot)) {
+        const progress = (await provider.rpc(
+          token,
+          "arena_raid_progress",
+          {},
+        )) as RaidProgress;
+        res.json({ ok: true, progress });
+        return;
+      }
       if (data.item && slotOf(data.item) !== data.slot)
         throw new AccountError(400, "That item belongs in another slot.");
       try {

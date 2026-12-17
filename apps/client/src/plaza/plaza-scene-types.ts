@@ -84,7 +84,7 @@ export interface PavedSegment {
 export interface FighterImage extends HTMLImageElement {
   sprite: BakedSprite | null;
   views: Map<PlazaView, { sprite: BakedSprite | null }>;
-  look: [string, SkinLook | null, string | null];
+  look: [string, SkinLook | null];
 }
 /** A dash trail's ghost. */
 export interface TrailMark {
@@ -116,7 +116,6 @@ export interface Figure extends PlazaViewState, Wearer {
   bot?: boolean;
   character: string;
   skin: SkinLook | null;
-  colour: string | null;
   aura?: string | null;
   entrance?: string | null;
   victory?: string | null;
