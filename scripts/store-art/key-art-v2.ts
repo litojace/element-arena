@@ -9,7 +9,7 @@
 import type { ArenaId, CharacterId } from "../../packages/shared/src/index";
 import { ARENAS, CHARACTERS } from "../../packages/shared/src/index";
 import { creatureSvg, type Mood } from "../../apps/client/src/creature-design";
-import { token } from "../app-store/compose";
+import { token } from "../app-store/tokens";
 import { posedSvg, type Pose } from "./pose";
 import type { Format } from "./creative-assets";
 

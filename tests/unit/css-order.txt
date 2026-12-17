@@ -15,8 +15,8 @@ spire-battle.css
 how-to-play.css
 hub-tour.css
 apple-sign-in.css
-screens/missions.css
 reward-reveal.css
+screens/missions.css
 server-connection.css
 guest-warning.css
 admin-panel.css
