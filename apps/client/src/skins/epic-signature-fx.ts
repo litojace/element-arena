@@ -5,6 +5,8 @@ import { fxGroundY } from "./fx-ground";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import { groundHalfRing } from "./ground-arc";
 import { auraTurn } from "./aura-turn";
+import { fadeInOut, riseThenThin, smoothstep } from "../animation/fade-curves";
+import { mixColour } from "../animation/colour-cycle";
 import { drawLegendProp } from "./legend-props";
 import { faceBox, faceGuard } from "./face-guard";
 
@@ -501,7 +503,10 @@ const pirates: Record<CharacterId, Signature> = {
       f.g.lineStyle(5 * s, 0x6a4a2a, 1).lineBetween(sx, sy, ex, ey);
       f.g.lineStyle(3.4 * s, f.c, 1).lineBetween(sx + side * 6 * s, sy - 2.2 * s, ex, ey);
       f.g.fillStyle(0xbfe8ff, 1).fillCircle(ex, ey, 2.4 * s);
-      if ((f.t / 1600) % 1 < 0.2) sparkle(f.g, ex, ey, (2.4 + 2 * Math.sin(((f.t / 1600) % 1 / 0.2) * Math.PI)) * f.s, f.h);
+      if ((f.t / 1600) % 1 < 0.2) {
+        const glint = Math.sin((((f.t / 1600) % 1) / 0.2) * Math.PI);
+        sparkle(f.g, ex, ey, (2.4 + 2 * glint) * f.s, f.h, glint);
+      }
     },
   },
   lumoth: {
@@ -721,7 +726,7 @@ const pirates: Record<CharacterId, Signature> = {
       if (k < 0.7)
         for (let i = 0; i < (f.full ? 3 : 2); i++) {
           const r = (2.4 + k * 8 + i * 1.6) * s;
-          f.under.fillStyle(f.c, 0.6 * (1 - k / 0.7)).fillCircle(mx + side * (k * 16 + i * 4) * s, cy - 4 * s - k * 12 * s - i * 2 * s, r);
+          f.under.fillStyle(f.c, 0.6 * riseThenThin(k / 0.7, 0.1)).fillCircle(mx + side * (k * 16 + i * 4) * s, cy - 4 * s - k * 12 * s - i * 2 * s, r);
         }
     },
   },
@@ -764,7 +769,7 @@ const pirates: Record<CharacterId, Signature> = {
       f.g.fillStyle(f.c, 1).fillTriangle(bx - 6 * s, by + 5 * s, bx + 6 * s, by + 5 * s, bx, by - 6 * s).fillCircle(bx, by - 2 * s, 4 * s);
       f.g.fillStyle(0xa8823a, 1).fillCircle(bx + Math.sin(swing) * 3 * s, by + 5.5 * s, 1.4 * s);
       if (f.full && k < 0.4)
-        for (const d of [1, -1]) f.g.lineStyle(1 * f.s, f.h, 0.8 * (1 - k / 0.4)).beginPath().arc(bx, by, (9 + k * 10) * s, d > 0 ? -0.6 : Math.PI - 0.6, d > 0 ? 0.6 : Math.PI + 0.6).strokePath();
+        for (const d of [1, -1]) f.g.lineStyle(1 * f.s, f.h, 0.8 * riseThenThin(k / 0.4)).beginPath().arc(bx, by, (9 + k * 10) * s, d > 0 ? -0.6 : Math.PI - 0.6, d > 0 ? 0.6 : Math.PI + 0.6).strokePath();
     },
   },
   mossloth: {
@@ -1302,11 +1307,12 @@ const stars: Record<CharacterId, Signature> = {
     burst: "leaf",
     draw: (f) => {
       // A football spirals over in an arc.
-      const k = (f.t / 1200) % 1;
+      const k = (f.t / 1200) % 1,
+        seen = fadeInOut(k, 0.08, 0.08);
       const x = f.x - 40 * f.s + k * 80 * f.s,
         y = f.headY - Math.sin(k * Math.PI) * 24 * f.s;
-      f.under.fillStyle(f.c, 1).fillEllipse(x, y, 10 * f.s * f.boost, 6 * f.s * f.boost);
-      f.under.lineStyle(0.8 * f.s, f.h, 1).lineBetween(x - 2 * f.s, y, x + 2 * f.s, y);
+      f.under.fillStyle(f.c, seen).fillEllipse(x, y, 10 * f.s * f.boost, 6 * f.s * f.boost);
+      f.under.lineStyle(0.8 * f.s, f.h, seen).lineBetween(x - 2 * f.s, y, x + 2 * f.s, y);
     },
   },
   shadopus: {
@@ -1969,10 +1975,12 @@ const wa: Record<CharacterId, Signature> = {
         x = f.x + 22 * f.s,
         y = f.headY - 6 * f.s;
       f.under.fillStyle(f.c, 1).fillCircle(x, y, 11 * s).fillStyle(f.h, 1).fillCircle(x, y, 8 * s).fillStyle(f.c, 1).fillCircle(x, y, 5.4 * s).fillStyle(f.h, 1).fillCircle(x, y, 2.6 * s);
-      const k = Math.min(1, ((f.t / 1200) % 1) / 0.4);
+      const k = Math.min(1, ((f.t / 1200) % 1) / 0.4),
+        // The arrow fades in as it flies and out before the next one.
+        seen = fadeInOut((f.t / 1200) % 1, 0.06, 0.08);
       const ax = x - (1 - k) * 46 * s;
-      f.under.lineStyle(1.4 * f.s, 0xd9a868, 1).lineBetween(ax - 14 * s, y, ax, y);
-      f.under.fillStyle(0xc890ff, 1).fillTriangle(ax - 14 * s, y, ax - 18 * s, y - 3 * s, ax - 18 * s, y + 3 * s);
+      f.under.lineStyle(1.4 * f.s, 0xd9a868, seen).lineBetween(ax - 14 * s, y, ax, y);
+      f.under.fillStyle(0xc890ff, seen).fillTriangle(ax - 14 * s, y, ax - 18 * s, y - 3 * s, ax - 18 * s, y + 3 * s);
     },
   },
   sunbara: {
@@ -2155,10 +2163,12 @@ const han: Record<CharacterId, Signature> = {
         y = f.body - 6 * f.s,
         k = (f.t / 1100) % 1,
         gap = k < 0.3 ? 0 : (k - 0.3) * 14 * s;
+      // The board fades in whole and its halves fade as they fly.
+      const seen = fadeInOut(k, 0.06, 0.12);
       for (const side of [-1, 1]) {
-        f.under.fillStyle(f.c, 1).fillRect(x + side * (gap + 0.5 * s) - (side < 0 ? 9 * s : 0), y - 4 * s - gap * 0.5, 9 * s, 8 * s);
+        f.under.fillStyle(f.c, seen).fillRect(x + side * (gap + 0.5 * s) - (side < 0 ? 9 * s : 0), y - 4 * s - gap * 0.5, 9 * s, 8 * s);
       }
-      if (k >= 0.3 && k < 0.5) sparkle(f.under, x, y, 3.4 * f.s, f.h, 1 - (k - 0.3) / 0.2);
+      if (k >= 0.3 && k < 0.5) sparkle(f.under, x, y, 3.4 * f.s, f.h, riseThenThin((k - 0.3) / 0.2, 0.2));
     },
   },
   lumoth: {
@@ -2187,10 +2197,13 @@ const han: Record<CharacterId, Signature> = {
     draw: (f) => {
       // A brush stroke of ink sweeps an arc behind, a plum twig at its end.
       const s = f.s * f.boost,
-        k = Math.min(1, ((f.t / 1600) % 1) / 0.6);
-      f.under.lineStyle(3.2 * f.s, f.c, 0.9).strokePoints(curve(10, (u) => ({ x: f.x - 26 * s + u * k * 52 * s, y: f.headY - 4 * s - Math.sin(u * k * Math.PI) * 18 * s })));
+        u = (f.t / 1600) % 1,
+        k = Math.min(1, u / 0.6),
+        // The stroke dries away before the next is drawn.
+        dry = 1 - smoothstep(0.85, 1, u);
+      f.under.lineStyle(3.2 * f.s, f.c, 0.9 * dry).strokePoints(curve(10, (u) => ({ x: f.x - 26 * s + u * k * 52 * s, y: f.headY - 4 * s - Math.sin(u * k * Math.PI) * 18 * s })));
       if (k >= 1) {
-        f.under.fillStyle(0xff8ab8, 1).fillCircle(f.x + 26 * s, f.headY - 6 * s, 2.4 * f.s).fillCircle(f.x + 22 * s, f.headY - 9 * s, 2 * f.s);
+        f.under.fillStyle(0xff8ab8, smoothstep(0.6, 0.68, u) * dry).fillCircle(f.x + 26 * s, f.headY - 6 * s, 2.4 * f.s).fillCircle(f.x + 22 * s, f.headY - 9 * s, 2 * f.s);
       }
       sparkle(f.under, f.x - 26 * s + k * 52 * s, f.headY - 4 * s - Math.sin(k * Math.PI) * 18 * s, 2 * f.s, f.h);
     },
@@ -2287,7 +2300,7 @@ const han: Record<CharacterId, Signature> = {
         beat = (f.t / 600) % 1;
       f.under.fillStyle(f.c, 1).fillCircle(x, y, 10 * s);
       f.under.fillStyle(0xf0e0c0, 1).fillCircle(x, y, 7 * s);
-      f.under.lineStyle(1.2 * f.s, f.h, 1 - beat).strokeCircle(x, y, (10 + beat * 10) * s);
+      f.under.lineStyle(1.2 * f.s, f.h, riseThenThin(beat, 0.12)).strokeCircle(x, y, (10 + beat * 10) * s);
       const open = 0.4 + 0.6 * wave(f.t / 1400);
       f.under.fillStyle(0xf4ead2, 1).fillTriangle(f.x + 22 * f.s, y + 8 * s, f.x + 22 * f.s - 12 * s * open, y - 6 * s, f.x + 22 * f.s + 12 * s * open, y - 6 * s);
     },
@@ -2992,11 +3005,13 @@ const mex: Record<CharacterId, Signature> = {
       // Marimba bars stand behind and light up one after another, as played.
       const s = f.s * f.boost,
         n = f.full ? 8 : 5,
-        hit = Math.floor(f.t / 150) % n;
+        hit = f.t / 150;
       for (let i = 0; i < n; i++) {
         const x = f.x - 28 * s + i * (56 / (n - 1)) * s,
           h = (16 - i * 1.2) * s;
-        f.under.fillStyle(i === hit ? f.h : f.c, 1).fillRect(x - 2.6 * s, f.headY - 10 * f.s - h / 2, 5.2 * s, h);
+        // Each bar lights as it is struck and dims as the next one sounds.
+        const lit = fadeInOut((((hit - i) % n) + n) % n, 0.2, 0.5);
+        f.under.fillStyle(mixColour(f.c, f.h, lit), 1).fillRect(x - 2.6 * s, f.headY - 10 * f.s - h / 2, 5.2 * s, h);
       }
     },
   },
@@ -3438,6 +3453,19 @@ function heritageMoments(f: Frame, h: Heritage) {
  *    champion's own motif summoned with a pop on its ultimate, landing and
  *    victory, then gone.
  */
+/**
+ * Where a Legendary's body and chest lines are. The rig gives the ground and
+ * the head top; a chibi champion's head is a little over half its height,
+ * the chest just under it. Its height is taken at rest (`standing`), and
+ * the body and chest hang from the moving head, so pieces on the back follow
+ * the body as it bobs, leans, attacks and jumps (owner, 16 Dec), while the
+ * ground stays down.
+ */
+export function signatureBody(ctx: FxContext, ground: number) {
+  const tall = Math.max(10, ctx.standing ?? ground - ctx.headY);
+  return { tall, body: ctx.headY + tall * 0.7, chest: ctx.headY + tall * 0.64 };
+}
+
 export function drawEpicSignature(ctx: FxContext, skin: string) {
   const sig = EPIC_SIGNATURES[skin];
   if (!sig || ctx.defeated) return;
@@ -3546,9 +3574,7 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
     }
     ctx.emit({ x: ctx.x, y: ground, vx: 0, vy: 0, life: 0.6, size: 10 * sc, color: sig.c, shape: "shock" });
   }
-  // The rig gives the feet line and the head top; a chibi champion's head is
-  // a little over half its height, the chest just under it.
-  const tall = Math.max(10, ground - ctx.headY);
+  const { tall, body, chest } = signatureBody(ctx, ground);
   const headR = tall * 0.28;
   const frame: Frame = {
     ctx,
@@ -3556,8 +3582,8 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
     under: ctx.under,
     x: ctx.x,
     y: ctx.y,
-    body: ground - tall * 0.3,
-    chest: ground - tall * 0.36,
+    body,
+    chest,
     ground,
     headX: ctx.headX,
     headY: ctx.headY,
@@ -3751,12 +3777,14 @@ function novaSuit(f: Frame) {
   };
   const k = (f.t / 2200) % 1;
   if (k < 0.55) {
-    const head = k / 0.55;
+    const head = k / 0.55,
+      // The run of light fades in as it sets off and out as it arrives.
+      lit = fadeInOut(head, 0.1, 0.15);
     for (let i = 0; i < (f.full ? 4 : 2); i++) {
       const q = head - i * 0.06;
       if (q < 0) continue;
       const p = at(q);
-      dot(f.g, p.x, p.y, (1.6 - i * 0.3) * s, i ? f.c : f.h, 0.9 - i * 0.2);
+      dot(f.g, p.x, p.y, (1.6 - i * 0.3) * s, i ? f.c : f.h, (0.9 - i * 0.2) * lit);
     }
   }
   // With the ambient budget, motes lift off the emblem and slow in the air.

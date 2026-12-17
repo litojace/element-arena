@@ -1234,6 +1234,12 @@
   color: var(--ink);
   font-weight: 700;
 }
+/* Its star in its words' colour, ink or cream, on either sheet: the old
+   look's pale accent vanished on a win's light sheet (sheets.css has the
+   defeat's cream). */
+:root[data-ui="poster"] #arena-overlay#arena-overlay .rw-gift svg {
+  color: inherit;
+}
 /* The narrowest phones (667 px): a masthead's tabs take 6 px a side, not 8,
    so a row of six (the profile's) ends before Share instead of 1 px under
    it. The old look sets them 5 px there. They touch, with no 2 px gap: a

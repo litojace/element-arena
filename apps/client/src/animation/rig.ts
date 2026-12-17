@@ -1708,7 +1708,8 @@ export class FighterRig {
         y,
         headX: top.x,
         headY: top.y,
-        headRestY: this.headPointAtRest(dir, y, HEAD_TOP_ART),
+        standing:
+          this.groundPointY(y) - this.headPointAtRest(dir, y, HEAD_TOP_ART),
         sc,
         now,
         dt,

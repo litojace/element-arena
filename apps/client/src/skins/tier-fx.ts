@@ -7,6 +7,7 @@ import {
 import { JOURNEY_ITEM_BY_ID } from "../../../../packages/shared/src/journey";
 import type { FxParticle } from "./skin-fx";
 import { sparkle } from "./skin-fx";
+import { cycleColour } from "../animation/colour-cycle";
 
 /**
  * Rarity flourishes layered on top of each aura, entrance and victory, so a
@@ -166,7 +167,7 @@ export function auraFlourish(
   if (!at(tier, "mythic")) return;
   // Mythic: prismatic rings that shift colour, and a comet orbiting with a tail.
   for (let r = 0; r < 2; r++) {
-    const c = PRISM[Math.floor(t * 2 + r * 2) % PRISM.length];
+    const c = cycleColour(PRISM, t * 2 + r * 2);
     const w = 104 + r * 16 + Math.sin(t * 3 + r) * 3;
     g.lineStyle(2 - r * 0.6, c, 0.75 - r * 0.25).strokeEllipse(x, y, w, w * flat);
   }

@@ -2,10 +2,12 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   openHub,
   pushUntilBattle,
+  settle,
   skipTour,
   snap,
   startPractice,
 } from "./helpers";
+import { setInsets } from "./ui-measure";
 import { SEASON_THEMES, seasonTheme } from "../../packages/shared/src/journey";
 import { MASTERY_TIERS } from "../../packages/shared/src/accounts";
 
@@ -445,6 +447,120 @@ test("a loss against a bot: no confetti, no rank, Play again", async ({
     await context.close();
   }
 });
+
+// The daily gift's line under the tiles ("Tomorrow's gift: …"): its words
+// and its star read on the sheet, a win's element-colour one and a
+// defeat's ink one. Poster set the words in ink, so on a defeat only the
+// cream star showed: a lone star under the Season tile (owner, 16 Dec).
+// Each part's colour is compared with the middle of the pixels drawn under
+// it, the line hidden (as poster-contrast.spec does).
+async function giftContrast(page: Page) {
+  const line = page.locator(".rw-gift");
+  // The sheet scrolls on a small phone: the line where it can be seen.
+  await line.scrollIntoViewIfNeeded();
+  await settle(page);
+  const hide = await page.addStyleTag({
+    content:
+      ".rw-gift, .rw-gift * { color: transparent !important; text-shadow: none !important; }",
+  });
+  const png = (await page.screenshot()).toString("base64");
+  await hide.evaluate((el) => (el as Element).remove());
+  return line.evaluate(async (row, png) => {
+    const img = new Image();
+    img.src = `data:image/png;base64,${png}`;
+    await img.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = img.width;
+    canvas.height = img.height;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+    ctx.drawImage(img, 0, 0);
+    const k = img.width / innerWidth;
+    const lum = (c: ArrayLike<number>) => {
+      const f = (v: number) => {
+        v /= 255;
+        return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+      };
+      return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+    };
+    const ratio = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      const px = ctx.getImageData(
+        Math.round(r.left * k),
+        Math.round(r.top * k),
+        Math.max(1, Math.round(r.width * k)),
+        Math.max(1, Math.round(r.height * k)),
+      ).data;
+      const under: number[] = [];
+      for (let i = 0; i < px.length; i += 4)
+        under.push(lum(px.slice(i, i + 3)));
+      under.sort((a, b) => a - b);
+      const bg = under[Math.floor(under.length / 2)];
+      // Its colour, resolved through a canvas (oklch too).
+      ctx.fillStyle = getComputedStyle(el).color;
+      ctx.fillRect(0, 0, 1, 1);
+      const fg = lum(ctx.getImageData(0, 0, 1, 1).data);
+      const [hi, lo] = fg > bg ? [fg, bg] : [bg, fg];
+      return (hi + 0.05) / (lo + 0.05);
+    };
+    return {
+      words: ratio(row.querySelector("span")!),
+      star: ratio(row.querySelector("svg")!),
+    };
+  }, png);
+}
+for (const [won, size] of [
+  ...SIZES.map((size) => [false, size] as const),
+  [true, SIZES[1]] as const,
+])
+  test(`the daily gift's line reads under the tiles after a ${won ? "win" : "loss"} (${size.width}x${size.height})`, async ({
+    browser,
+  }, info) => {
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: size.phone,
+      hasTouch: size.phone,
+    });
+    try {
+      const page = await context.newPage();
+      await prepare(page, { seasonXp: 745 });
+      await page.addInitScript(() => {
+        (window as any).__gift = {
+          today: new Date().toISOString().slice(0, 10),
+          day: 2,
+          claimed: true,
+          weeks: 0,
+          ownsItem: false,
+        };
+      });
+      const errors = await openHub(page);
+      if ("inset" in size && size.inset) await setInsets(page, size.inset);
+      await finish(page, { won, bot: true });
+      await saved(page);
+      await expect(page.locator(".rw-gift")).toContainText("Tomorrow's gift");
+      await page.evaluate(() => {
+        for (const a of document.getAnimations())
+          if (a.effect?.getTiming().iterations !== Infinity) a.finish();
+      });
+      const c = await giftContrast(page);
+      // Words 4.5:1 (AA); the star, a graphic, 3:1 (WCAG 1.4.11).
+      expect(
+        c.words,
+        "the gift's words against the sheet",
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        c.star,
+        "the gift's star against the sheet",
+      ).toBeGreaterThanOrEqual(3);
+      await snap(
+        page,
+        info,
+        `rewards-gift-${won ? "win" : "loss"}-${size.width}x${size.height}`,
+      );
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
 
 // The rank road (docs/rank-road.md): what a rated match did to your rank
 // is said once, in the Rank tile and in a toast.
