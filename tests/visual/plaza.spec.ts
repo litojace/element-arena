@@ -1946,7 +1946,7 @@ test("the Plaza plays skins' effects, entrances and victories", async ({
   expect(errors).toEqual([]);
 });
 
-test("the Plaza shows the skins players wear: yours at once, others' palettes and auras", async ({
+test("the Plaza shows the skins players wear: yours at once, others' skins and auras", async ({
   page,
 }, info) => {
   await page.setViewportSize({ width: 1280, height: 800 });

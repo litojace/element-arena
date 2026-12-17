@@ -203,13 +203,16 @@ async function repairBeforeTheFight(page: Page, repairs: string[]) {
     const keys = Object.keys(game.textures.list).filter((k: string) =>
       k.startsWith("rig-pyranda-"),
     );
+    // Each layer's picture swapped for a transparent one of its size: what
+    // the art check reads (rig-health.ts) when a canvas's pixels are lost.
     const blanked: string[] = [];
     for (const key of keys) {
-      const source = game.textures.get(key).getSourceImage() as
-        HTMLCanvasElement | undefined;
-      const g = source?.getContext?.("2d");
-      if (!g) continue;
-      g.clearRect(0, 0, source!.width, source!.height);
+      const source = game.textures.get(key).source?.[0];
+      if (!source?.image) continue;
+      const blank = document.createElement("canvas");
+      blank.width = source.image.width || 1;
+      blank.height = source.image.height || 1;
+      source.image = blank;
       blanked.push(key);
     }
     game.scene.getScene("arena").checkArtSoon("renderer");
