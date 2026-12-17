@@ -97,6 +97,7 @@ it("sends to everyone and tells every open game", async () => {
         p_player: null,
         p_hours: 72,
         p_include_new: false,
+        p_translations: {},
       },
     ],
   ]);
@@ -141,6 +142,8 @@ it("refuses bad mail before the database, and is for admins only", async () => {
     { ...MAIL, gift: { coins: 50_001 } },
     { ...MAIL, gift: { shards: { champion: "pangrove", amount: 501 } } },
     { ...MAIL, gift: { gems: 5 } },
+    { ...MAIL, translations: { fr: { title: "Bonjour", body: "Salut" } } },
+    { ...MAIL, translations: { vi: { title: "Xin lỗi", body: "" } } },
     { ...MAIL, audience: "player" },
     { ...MAIL, playerId: "00000000-0000-4000-8000-000000000001" },
     {

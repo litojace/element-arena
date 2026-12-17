@@ -123,12 +123,14 @@ export function installMailRoutes(
             p_player: data.playerId,
             p_hours: data.hours,
             p_include_new: data.includeNew,
+            p_translations: data.translations,
           }),
         );
       hooks.log("arena-mail-send", {
         mail: sent.id,
         audience: data.audience,
         includeNew: data.includeNew,
+        languages: Object.keys(data.translations),
         reach: sent.reach,
         hours: data.hours,
         gift: gift ? Object.keys(gift) : [],

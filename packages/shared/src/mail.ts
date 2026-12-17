@@ -31,6 +31,47 @@ export const MAIL_LIMITS = {
   listMax: 50,
 } as const;
 
+/**
+ * The languages a mail may carry besides English (the game's other five,
+ * apps/client/src/i18n). English is the mail's own title and body, shown
+ * to anyone whose language has none.
+ */
+export const MAIL_LANGS = ["es", "vi", "zh-Hans", "ja", "ko"] as const;
+export type MailLang = (typeof MAIL_LANGS)[number];
+/** One language's title and body, written by the team. */
+export const mailTextSchema = z
+  .object({
+    title: z
+      .string()
+      .trim()
+      .min(MAIL_LIMITS.titleMin)
+      .max(MAIL_LIMITS.titleMax),
+    body: z.string().trim().min(MAIL_LIMITS.bodyMin).max(MAIL_LIMITS.bodyMax),
+  })
+  .strict();
+export const mailTranslationsSchema = z
+  .object(
+    Object.fromEntries(
+      MAIL_LANGS.map((l) => [l, mailTextSchema.optional()]),
+    ) as {
+      [L in MailLang]: z.ZodOptional<typeof mailTextSchema>;
+    },
+  )
+  .strict();
+export type MailTranslations = z.infer<typeof mailTranslationsSchema>;
+
+/** A mail's title and body in this language, or its English. */
+export function mailText(
+  mail: { title: string; body: string; translations?: MailTranslations },
+  locale: string,
+): { title: string; body: string } {
+  const own = (
+    mail.translations as
+      Record<string, { title: string; body: string } | undefined> | undefined
+  )?.[locale];
+  return own ?? { title: mail.title, body: mail.body };
+}
+
 export const MAIL_AUDIENCES = ["all", "player"] as const;
 export type MailAudience = (typeof MAIL_AUDIENCES)[number];
 
@@ -86,6 +127,8 @@ export const sendMailSchema = z
      * Off by default: a maintenance gift is for the players who were here.
      */
     includeNew: z.boolean().default(false),
+    /** The team's translations (optional; English is the fallback). */
+    translations: mailTranslationsSchema.default({}),
     hours: z.number().int().min(MAIL_LIMITS.hoursMin).max(MAIL_LIMITS.hoursMax),
   })
   .strict()
@@ -147,6 +190,10 @@ export const mailSchema = z.object({
   id: z.number().int().positive(),
   title: z.string(),
   body: z.string(),
+  /** By language (MAIL_LANGS): mailText() picks the player's. */
+  translations: z
+    .record(z.string(), z.object({ title: z.string(), body: z.string() }))
+    .default({}),
   gift: mailGiftViewSchema.nullable(),
   createdAt: z.string(),
   expiresAt: z.string(),
@@ -228,6 +275,9 @@ export const adminMailSchema = z.object({
   id: z.number().int(),
   title: z.string(),
   body: z.string(),
+  translations: z
+    .record(z.string(), z.object({ title: z.string(), body: z.string() }))
+    .default({}),
   gift: mailGiftViewSchema.nullable(),
   audience: z.enum(MAIL_AUDIENCES),
   player: z.string().nullable(),
