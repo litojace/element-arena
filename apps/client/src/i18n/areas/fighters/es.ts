@@ -153,6 +153,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.shop": "Tienda",
   "fighters.wardrobe": "Vestidor",
   "fighters.mode.label": "Atuendo o Mis mascotas",
+  "fighters.places.label": "Tienda o Vestidor",
   "fighters.outfit": "Atuendo",
   "fighters.sections": "Secciones de la Tienda",
   "fighters.section.today": "Hoy",

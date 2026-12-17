@@ -152,6 +152,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.shop": "상점",
   "fighters.wardrobe": "옷장",
   "fighters.mode.label": "코디 또는 내 펫",
+  "fighters.places.label": "상점 또는 옷장",
   "fighters.outfit": "코디",
   "fighters.sections": "상점 코너",
   "fighters.section.today": "오늘",

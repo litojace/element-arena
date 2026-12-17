@@ -157,6 +157,7 @@ export const fighters = {
   "fighters.shop": "Shop",
   "fighters.wardrobe": "Wardrobe",
   "fighters.mode.label": "Outfit or My Pets",
+  "fighters.places.label": "Shop or Wardrobe",
   "fighters.outfit": "Outfit",
   "fighters.sections": "Shop sections",
   "fighters.section.today": "Today",

@@ -50,6 +50,7 @@ import {
   type FitView,
   type ShopSection,
 } from "./fitting-room-view";
+import type { FitPlace } from "./fit-places";
 import {
   PETS,
   PET_PLAN_BY_ID,
@@ -227,6 +228,7 @@ const FOCUS_KEYS = [
   "data-ui-item",
   "data-ui-section",
   "data-ui-mode",
+  "data-fit-place",
   "data-ui-own",
   "data-ui-rarity",
   "data-fit-slot",
@@ -264,6 +266,8 @@ export function openFittingRoom(
   const view = fitView(mode, options.champion, {
     section: options.section ?? "today",
   });
+  // Over the Plaza no rail stands beside it: its own Shop | Wardrobe tabs.
+  view.places = !!options.host;
   const low = lowGraphics();
   let seen = seenDay();
   // A phone held sideways gets the one-fighter Mythic Hall; turning a
@@ -1090,10 +1094,15 @@ export function openFittingRoom(
     );
     if (!t || !root().contains(t) || (t as HTMLButtonElement).disabled) return;
     const d = t.dataset;
-    if (busy && !d.uiSection && !d.uiMode) return;
+    if (busy && !d.uiSection && !d.uiMode && !d.fitPlace) return;
     let scroll = false;
     if (petClick(t)) return;
-    if (d.uiMode) {
+    if (d.fitPlace) {
+      // The place you are in (the Wardrobe on My Pets too) stays as it is.
+      if (d.fitPlace === fitPlace(view.mode)) return;
+      setMode(d.fitPlace as FitPlace);
+      scroll = true;
+    } else if (d.uiMode) {
       setMode(d.uiMode as FitMode);
       scroll = true;
     } else if (d.uiSection) {
