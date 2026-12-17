@@ -388,12 +388,19 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** Paints the ground across frames (court-paint/). */
   ground?: GroundTextures;
   /**
-   * This battle's ground is painted and on show. Not before the scene's
-   * first frame has asked for it: until then nothing is pending, yet
-   * nothing is in either.
+   * The ground this snapshot's battle shows is painted and on show: not
+   * before the scene's next frame has shown it (a new boss's briefing
+   * comes with the last boss's court still up). Or that ground stopped
+   * moving for a few seconds (GroundTextures.stalled): the loading screen
+   * never waits on it for good.
    */
-  groundReady() {
-    return this.floorArena !== "" && this.floorPending.size === 0;
+  groundReady(s: Snapshot) {
+    const wanted = this.groundOfSnapshot(s).id;
+    if (wanted === this.floorArena && this.floorPending.size === 0) return true;
+    return !!this.ground?.stalled(
+      wanted,
+      s.raid ? ` (raid boss ${s.raid.boss})` : "",
+    );
   }
   /**
    * Each duel court's stone blocks, as pictures that sort with the fighters
@@ -590,7 +597,12 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     return made;
   }
   /** Duels play on the painted courts; raids keep their own floors. */
-  showArena(
+  /**
+   * The ground a battle in this arena shows: its id (floorArena once on
+   * show), the court it is (a duel court, or the Coliseum under
+   * Grumblecrag's raid) and that court as laid out.
+   */
+  groundOf(
     arena: ArenaId,
     raid: boolean,
     spire?: SpireCourtView,
@@ -613,6 +625,29 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       : court
         ? `court-${laid || court}${raid ? ":raid" : ""}`
         : `${arena}${raid ? ":raid" : ""}`;
+    return { id, court, laid, spireCourt };
+  }
+  /** The ground this snapshot's battle shows (groundOf, as update shows it). */
+  groundOfSnapshot(s: Snapshot) {
+    return this.groundOf(
+      s.arena ?? "classic",
+      !!s.raid,
+      kit.spireCourtView(s.raid),
+      layoutOf(s),
+    );
+  }
+  showArena(
+    arena: ArenaId,
+    raid: boolean,
+    spire?: SpireCourtView,
+    layout?: CourtLayout,
+  ) {
+    const { id, court, laid, spireCourt } = this.groundOf(
+      arena,
+      raid,
+      spire,
+      layout,
+    );
     if (id === this.floorArena || !this.floor || !this.ground) return;
     const courtRaid = !!court && raid;
     const standsOn = !!court && !raid;

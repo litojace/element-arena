@@ -44,6 +44,15 @@ export function groundBudget(frameMs: number) {
   );
 }
 
+/**
+ * The loading screen's safety net (groundStalled): how long a ground may go
+ * with nothing asked, painted or added before the loading screen stops
+ * waiting for it (ms). A frame that paints a floor on a phone at a quarter
+ * of the CPU takes about 1 s; four with no progress at all means no frame
+ * is coming (a stopped loop) or a picture never finishes.
+ */
+export const GROUND_STALL_MS = 4000;
+
 export class GroundTextures {
   /** Asked for and not yet a texture, in the order asked. */
   private queue: PaintJob[] = [];
@@ -51,6 +60,12 @@ export class GroundTextures {
   private painted: { job: PaintJob; canvas: HTMLCanvasElement }[] = [];
   /** Pictures that failed to paint: not asked for again in this scene. */
   private failed = new Set<string>();
+  /** When a picture was last asked for, painted or added (ms, `clock`). */
+  private movedAt: number;
+  /** The ground the loading screen waits for (stalled), since `movedAt`. */
+  private waitingFor: string | undefined;
+  /** …and gave up waiting for. */
+  private gaveUpOn: string | undefined;
 
   constructor(
     private textures: Phaser.Textures.TextureManager,
@@ -58,7 +73,10 @@ export class GroundTextures {
     private scale: Map<string, number>,
     /** What the court on show still waits for (ArenaScene.floorPending). */
     private pending: Set<string>,
-  ) {}
+    private clock: () => number = () => performance.now(),
+  ) {
+    this.movedAt = clock();
+  }
 
   /**
    * Are all these pictures textures yet? Those that aren't are asked for
@@ -67,6 +85,7 @@ export class GroundTextures {
    * than never.
    */
   ready(jobs: readonly PaintJob[]) {
+    const waited = this.pending.size > 0;
     this.pending.clear();
     for (const job of jobs) {
       const key = paintJobKey(job);
@@ -74,6 +93,8 @@ export class GroundTextures {
       this.pending.add(key);
       this.ask(job);
     }
+    // A new wait starts now (stalled), even for pictures asked for earlier.
+    if (!waited && this.pending.size > 0) this.movedAt = this.clock();
     return this.pending.size === 0;
   }
 
@@ -84,6 +105,33 @@ export class GroundTextures {
     if (this.queue.some((j) => paintJobKey(j) === key)) return;
     if (this.painted.some((p) => paintJobKey(p.job) === key)) return;
     this.queue.push(job);
+    this.movedAt = this.clock();
+  }
+
+  /**
+   * Whether the loading screen stops waiting for the ground `wanted` (the
+   * ground the battle wants on show, `context` saying whose): once nothing
+   * was asked for, painted or added for GROUND_STALL_MS since it was first
+   * wanted. A player is never left on "Loading the arena" by a ground that
+   * stopped; the court then comes in when frames do. Logged once, and true
+   * for that ground from then on, so "I'm ready" never closes again under
+   * a finger.
+   */
+  stalled(wanted: string, context = "") {
+    if (wanted !== this.waitingFor) {
+      this.waitingFor = wanted;
+      this.gaveUpOn = undefined;
+      this.movedAt = this.clock();
+      return false;
+    }
+    if (this.gaveUpOn === wanted) return true;
+    const idle = this.clock() - this.movedAt;
+    if (idle < GROUND_STALL_MS) return false;
+    this.gaveUpOn = wanted;
+    console.warn(
+      `court-paint: ${wanted}${context} made no progress for ${Math.round(idle)} ms, still waiting for ${[...this.pending].join(", ") || "a frame to ask for its pictures"}; the loading screen lets go`,
+    );
+    return true;
   }
 
   /**
@@ -103,6 +151,7 @@ export class GroundTextures {
         const job = this.queue.shift();
         if (!job) return;
         const canvas = this.paint(job);
+        if (canvas) this.movedAt = this.clock();
         if (canvas && now() - start < budget) this.add(job, canvas);
         else if (canvas) {
           this.painted.push({ job, canvas });
@@ -142,6 +191,7 @@ export class GroundTextures {
     this.scale.set(key, paintJobDensity(job));
     addCanvasTexture(this.textures, key, canvas);
     this.pending.delete(key);
+    this.movedAt = this.clock();
   }
 
   /** The scene is going: drop what is still asked for or painted. */

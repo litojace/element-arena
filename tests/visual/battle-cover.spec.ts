@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
   createRoom,
+  exposeBattleGame,
   openHub,
   openLobby,
   openPlayPanel,
@@ -62,6 +63,60 @@ test("a raid briefing is ready at once: the court is painted in code, nothing to
   await expect(ready).toContainText("I'm ready");
   await snap(page, info, "raid-briefing-ready");
   expect(pictures).toEqual([]);
+});
+
+test("a briefing whose court stops painting lets I'm ready go in seconds, with a warning", async ({
+  page,
+}) => {
+  // The loading screen waits for the court (scene.groundReady), so a court
+  // that never finishes must not hold "Loading the arena" for good: after
+  // GROUND_STALL_MS with nothing painted (court-paint/ground-textures.ts)
+  // it lets go and says which ground and boss it gave up on.
+  await page.setViewportSize({ width: 844, height: 280 });
+  await exposeBattleGame(page, "__bg");
+  await openHub(page);
+  const warnings: string[] = [];
+  page.on("console", (m) => {
+    if (m.type() === "warning" && m.text().startsWith("court-paint:"))
+      warnings.push(m.text());
+  });
+  await page.evaluate(() =>
+    (window as any).__room("raid", { boss: "prismatail" }),
+  );
+  await openPlayPanel(page);
+  await createRoom(page);
+  await pushUntilBattle(page);
+  // The ground's painting stops (as if its pictures never finished), then
+  // the next boss's briefing comes.
+  const sent = await page.evaluate(() => {
+    const w = window as any;
+    w.__bg.scene.getScene("arena").ground.step = () => {};
+    w.__room("raid", { boss: "emberwing" });
+    w.__snap.phase = "briefing";
+    w.__push();
+    return performance.now();
+  });
+  const ready = page.locator("#raid-instructions");
+  await page.waitForTimeout(1500);
+  await expect(ready).toBeDisabled();
+  await expect(ready).toBeEnabled({ timeout: 10_000 });
+  const waited = (await page.evaluate(() => performance.now())) - sent;
+  expect(waited).toBeGreaterThan(3500);
+  expect(warnings).toEqual([
+    expect.stringMatching(
+      /^court-paint: sky-terrace:raid \(raid boss emberwing\) made no progress for \d+ ms, still waiting for .*arena-floor-sky-terrace.*; the loading screen lets go$/,
+    ),
+  ]);
+  // Painting again, the court comes in, and Start stays open.
+  await page.evaluate(() => {
+    delete (window as any).__bg.scene.getScene("arena").ground.step;
+  });
+  await expect(page.locator("#game")).toHaveAttribute(
+    "data-ground",
+    "sky-terrace:raid",
+  );
+  await expect(ready).toBeEnabled();
+  expect(warnings).toHaveLength(1);
 });
 
 test("Solo test mode is covered until the arena has loaded", async ({

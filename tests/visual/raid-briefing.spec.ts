@@ -29,6 +29,14 @@ for (const size of [
     try {
       const page = await context.newPage(),
         errors = await openHub(page);
+      // A court the loading screen gave up on (court-paint/ground-textures.ts,
+      // stalled) passes here but goes in the log, for CI's renderer.
+      page.on("console", (m) => {
+        if (m.type() === "warning" && m.text().startsWith("court-paint:"))
+          console.log(
+            `[raid-briefing ${size.width}x${size.height}] ${m.text()}`,
+          );
+      });
       await page.evaluate(() =>
         (window as any).__room("raid", { boss: "prismatail" }),
       );

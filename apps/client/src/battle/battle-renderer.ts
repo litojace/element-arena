@@ -166,7 +166,7 @@ export function arenaProgress(s: Snapshot) {
   if (!scene) return 0.05;
   const { ready, total } = scene.fighterProgress(s);
   // The ground still being painted counts as one more piece.
-  const floor = scene.groundReady() ? 0 : 1;
+  const floor = scene.groundReady(s) ? 0 : 1;
   return 0.2 + (0.75 * ready) / Math.max(1, total + floor);
 }
 /**
@@ -179,7 +179,7 @@ export function arenaProgress(s: Snapshot) {
 export function arenaLoading(s: Snapshot) {
   if (
     (!gameInstance && !phaserWaitStarted) ||
-    (scene?.fightersReady(s) && scene.groundReady() && matchWarm(s))
+    (scene?.fightersReady(s) && scene.groundReady(s) && matchWarm(s))
   ) {
     arenaWait.done();
     return false;

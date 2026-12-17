@@ -118,10 +118,12 @@ const groundShows = (page: Page, prefix: string) =>
     )
     .toBe(true);
 
-test("every court's pictures are the same to the bit as painted in one frame", async ({
-  page,
-}) => {
-  test.setTimeout(300_000);
+/**
+ * Paint these courts in a duel, one after another, and compare every
+ * picture. `slow`: the CPU that much slower while they paint (not while
+ * they are compared).
+ */
+async function courtsMatch(page: Page, courts: readonly string[], slow = 1) {
   await page.setViewportSize({ width: 844, height: 390 });
   await exposeBattleGame(page, "__pixelGame");
   await openHub(page);
@@ -131,18 +133,74 @@ test("every court's pictures are the same to the bit as painted in one frame", a
   await openPlayPanel(page);
   await createRoom(page);
   await pushUntilBattle(page);
+  const cdp = await page.context().newCDPSession(page);
   const all: Record<string, number> = {};
-  for (const arena of COURTS) {
+  for (const arena of courts) {
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: slow });
     await page.evaluate((arena) => {
       (window as any).__snap.arena = arena;
       (window as any).__push();
     }, arena);
     await groundShows(page, `court-${arena}`);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
     Object.assign(all, await compare(page));
   }
+  return all;
+}
+
+const allZero = (all: Record<string, number>) =>
+  Object.fromEntries(Object.keys(all).map((k) => [k, 0]));
+
+test("every court's pictures are the same to the bit as painted in one frame", async ({
+  page,
+}) => {
+  test.setTimeout(300_000);
+  const all = await courtsMatch(page, COURTS);
   // Floor, stands, apron, beyond and surround of each, and their blocks.
   expect(Object.keys(all).length).toBeGreaterThanOrEqual(8 * 6);
-  expect(all).toEqual(Object.fromEntries(Object.keys(all).map((k) => [k, 0])));
+  expect(all).toEqual(allZero(all));
+});
+
+test("with the smallest budget on a slow CPU, each picture is still whole", async ({
+  page,
+}) => {
+  // The frame budget only decides how many whole pictures a frame paints
+  // or adds (GroundTextures.step): a picture is painted in one call and
+  // added after. Here the budget is 1 ms, so every picture is painted in a
+  // frame of its own and added in the next, on a CPU six times slower: the
+  // most a court is ever split. Tide Pools first (its surround differed on
+  // CI on 17 Dec), then the Coliseum and the court with the most blocks.
+  test.setTimeout(360_000);
+  await page.route("**/court-paint/ground-textures.ts*", async (route) => {
+    const response = await route.fetch(),
+      body = await response.text();
+    for (const set of ["GROUND_MS_MIN = 50", "GROUND_SHARE = 0.5"])
+      expect(body, `${set} not in ${route.request().url()}`).toContain(set);
+    await route.fulfill({
+      response,
+      body:
+        body
+          .replace("GROUND_MS_MIN = 50", "GROUND_MS_MIN = 1")
+          .replace("GROUND_SHARE = 0.5", "GROUND_SHARE = 0") +
+        "\nwindow.__groundBudget = groundBudget;",
+    });
+  });
+  const all = await courtsMatch(
+    page,
+    ["tide-pools", "classic", "frostbite-lake"],
+    6,
+  );
+  // The game ran on the 1 ms budget.
+  expect(await page.evaluate(() => (window as any).__groundBudget(1000))).toBe(
+    1,
+  );
+  expect(Object.keys(all)).toEqual(
+    expect.arrayContaining([
+      "court-surround-tide-pools",
+      "arena-floor-court-tide-pools",
+    ]),
+  );
+  expect(all).toEqual(allZero(all));
 });
 
 test("a raid's floor and world are the same to the bit as painted in one frame", async ({
@@ -163,5 +221,5 @@ test("a raid's floor and world are the same to the bit as painted in one frame",
   expect(Object.keys(all)).toEqual(
     expect.arrayContaining(["arena-floor-lagoon", "raid-world-lagoon"]),
   );
-  expect(all).toEqual(Object.fromEntries(Object.keys(all).map((k) => [k, 0])));
+  expect(all).toEqual(allZero(all));
 });

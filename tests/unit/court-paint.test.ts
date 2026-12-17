@@ -1,6 +1,11 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
-import { groundBudget } from "../../apps/client/src/court-paint/ground-textures";
+import type Phaser from "phaser";
+import { describe, expect, it, vi } from "vitest";
+import {
+  GROUND_STALL_MS,
+  GroundTextures,
+  groundBudget,
+} from "../../apps/client/src/court-paint/ground-textures";
 import {
   isPaintedFloor,
   isRaidArtwork,
@@ -120,5 +125,99 @@ describe("court-paint jobs", () => {
     // CI's software renderer, a frame a second: half of it, never more.
     expect(groundBudget(1000)).toBe(500);
     expect(groundBudget(5000)).toBe(500);
+  });
+});
+
+/*
+ * The loading screen's safety net: a ground that stops moving (no frame
+ * comes, a picture never finishes) lets "I'm ready" go after a few seconds,
+ * with a warning naming the ground and the boss, never "Loading the arena"
+ * for good (the LEAD's ask on #1395, after a 20 s hold seen on CI).
+ */
+describe("a ground that stops moving", () => {
+  const floor: PaintJob = { kind: "floor", id: "lagoon", bake: 1 };
+  const world: PaintJob = { kind: "raid-world", world: "lagoon" };
+  const setUp = () => {
+    let now = 1000;
+    const textures = {
+      exists: () => false,
+    } as unknown as Phaser.Textures.TextureManager;
+    const pending = new Set<string>();
+    const ground = new GroundTextures(textures, new Map(), pending, () => now);
+    return { ground, pending, tick: (ms: number) => (now += ms) };
+  };
+
+  it("lets the loading screen go once nothing moved for GROUND_STALL_MS, and says so once", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const { ground, pending, tick } = setUp();
+      // The briefing asks first (arenaLoading), then the frame asks for the pictures.
+      expect(ground.stalled("lagoon:raid")).toBe(false);
+      expect(ground.ready([floor, world])).toBe(false);
+      expect(pending.size).toBe(2);
+      tick(GROUND_STALL_MS - 1);
+      expect(ground.stalled("lagoon:raid", " (raid boss tidewyrm)")).toBe(
+        false,
+      );
+      expect(warn).not.toHaveBeenCalled();
+      tick(1);
+      expect(ground.stalled("lagoon:raid", " (raid boss tidewyrm)")).toBe(true);
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(String(warn.mock.calls[0][0])).toMatch(
+        /lagoon:raid \(raid boss tidewyrm\) made no progress for 4000 ms, still waiting for arena-floor-lagoon, raid-world-lagoon/,
+      );
+      // It stays let go for that ground (Start never closes again), quietly.
+      ground.ready([floor, world]);
+      expect(ground.stalled("lagoon:raid")).toBe(true);
+      expect(warn).toHaveBeenCalledTimes(1);
+      // Another ground waits afresh, and so does this one when wanted again.
+      expect(ground.stalled("sky-terrace:raid")).toBe(false);
+      expect(ground.stalled("lagoon:raid")).toBe(false);
+      expect(warn).toHaveBeenCalledTimes(1);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it("waits as long as pictures keep being asked for", () => {
+    const { ground, tick } = setUp();
+    ground.stalled("lagoon:raid");
+    ground.ready([floor]);
+    tick(GROUND_STALL_MS - 500);
+    ground.ready([floor, world]);
+    tick(GROUND_STALL_MS - 500);
+    expect(ground.stalled("lagoon:raid")).toBe(false);
+  });
+
+  it("starts a new wait when a ground is wanted after a long quiet fight", () => {
+    const { ground, tick } = setUp();
+    expect(ground.ready([])).toBe(true);
+    tick(10 * 60_000);
+    // Asked for earlier (the Spire's next floor), wanted only now.
+    ground.ask(floor);
+    tick(10 * 60_000);
+    expect(ground.stalled("spire-1-2-wave")).toBe(false);
+    tick(1000);
+    expect(ground.ready([floor])).toBe(false);
+    expect(ground.stalled("spire-1-2-wave")).toBe(false);
+  });
+
+  it("gives up on a ground no frame ever asks for (the battle loop stopped)", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const { ground, tick } = setUp();
+      expect(ground.stalled("sky-terrace:raid", " (raid boss emberwing)")).toBe(
+        false,
+      );
+      tick(GROUND_STALL_MS);
+      expect(ground.stalled("sky-terrace:raid", " (raid boss emberwing)")).toBe(
+        true,
+      );
+      expect(String(warn.mock.calls[0][0])).toContain(
+        "still waiting for a frame to ask for its pictures",
+      );
+    } finally {
+      warn.mockRestore();
+    }
   });
 });

@@ -81,9 +81,14 @@ Now (`apps/client/src/court-paint/`):
   canvas and adds it as a texture. The court shows once all are in; until
   then the last ground stays. What it still waits for is in
   `scene.floorPending`; `arenaLoading` (the Reveal, the briefings,
-  practice's cover) waits for `scene.groundReady()` (a ground on show and
-  nothing pending: not before the scene's first frame has asked for it) and
-  counts it in its bar. Their load bars fill in place, so the panels are
+  practice's cover) waits for `scene.groundReady(snapshot)` (the ground
+  that snapshot's battle shows is on show with nothing pending: a new
+  boss's briefing never opens on the last boss's court) and counts it in
+  its bar. A ground that stops moving (nothing asked, painted or added for
+  `GROUND_STALL_MS`, 4 s: no frame came, or a picture never finished) is
+  let go with a warning naming it and the boss (`GroundTextures.stalled`),
+  so no player is left on "Loading the arena"; the court comes in when
+  frames do. Their load bars fill in place, so the panels are
   not built again as the load moves on (a scroll under a finger went on
   being cut short). The Spire's next boss
   floor is asked for ahead, while its stairs are open, as before.
@@ -99,7 +104,10 @@ Measured in the visual harness at a pixel density of 2, a duel's start at a
 Bamboo Dojo (the biggest picture, the floor, painted in its frame), and the
 court is ready about when it was. `tests/visual/court-paint.spec.ts` checks
 that no frame adds more than one picture and that the cover holds until the
-court shows.
+court shows; `court-paint-pixels.spec.ts` that every picture is the same to
+the bit as its painter's, also on a 1 ms budget at a 6x CPU throttle (each
+picture painted and added in frames of its own); `battle-cover.spec.ts`
+that a briefing whose court stops painting lets "I'm ready" go in seconds.
 
 ## A slow device
 
