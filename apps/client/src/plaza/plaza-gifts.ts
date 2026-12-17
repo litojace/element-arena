@@ -16,6 +16,7 @@
  * which); this file only plays it, on the server's clock. Low graphics and
  * reduced motion spray a fraction of the confetti and no glow.
  */
+import { GIFT_RING_R, onPlazaGround } from "./plaza-ground-marks";
 import { COIN_MARK } from "../menu-icons";
 import {
   PLAZA_GIFT,
@@ -154,8 +155,10 @@ export interface GiftHost {
   /** You caught an orb from a box (the scene shows the +1); `lucky` for
    * its lucky coin orb. */
   caught: (x: number, y: number, lucky: boolean) => void;
-  /** Where a player stands now (profile id), if in view. */
-  posOf: (id: number) => { x: number; y: number } | null;
+  /** Where a player stands now (profile id), and its champion, if in view. */
+  posOf: (
+    id: number,
+  ) => { x: number; y: number; character?: string | null } | null;
   /** Everyone in view: profile id and where they stand. */
   bodies: () => { id: number; x: number; y: number }[];
   /** Someone caught an orb from your box (once per box and catcher). */
@@ -487,13 +490,16 @@ export class PlazaGifts {
         // Fades over its last 3 s; turns slowly (still with reduced motion).
         const a = Math.min(1, (until - now) / 3000),
           turn = this.host.reduced() ? 0 : time * 1.5;
+        // On the champion's ground point and footprint, with its shadow
+        // and your ring (plaza-ground-marks.ts).
+        const ring = onPlazaGround({ ...p, z: 0 }, GIFT_RING_R);
         g.lineWidth = 4;
         for (let i = 0; i < RAINBOW.length; i++) {
           const s = turn + (i / RAINBOW.length) * Math.PI * 2;
           g.strokeStyle = RAINBOW[i];
           g.globalAlpha = 0.75 * a;
           g.beginPath();
-          g.ellipse(p.x, p.y, 30, 11, 0, s, s + Math.PI / 3);
+          g.ellipse(ring.x, ring.y, ring.rx, ring.ry, 0, s, s + Math.PI / 3);
           g.stroke();
         }
         g.globalAlpha = 1;

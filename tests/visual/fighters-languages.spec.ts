@@ -230,9 +230,8 @@ for (const lang of LANGS)
         await page.click('.lobby-rail [data-lobby-action="shop"]');
         const fit = page.locator(".fit-room");
         await expect(fit).toBeVisible();
-        await expect(fit.locator('[data-ui-mode="shop"]')).toHaveText(
-          m["fighters.shop"],
-        );
+        // The Shop only sells: no Outfit | My Pets switch on it.
+        await expect(fit.locator(".fit-modes")).toHaveCount(0);
         await page.click(".fit-deal");
         await expect(page.locator("[data-fit-buy]")).toBeVisible();
         await check(page, size, info, at("shop-today"));
@@ -266,7 +265,7 @@ for (const lang of LANGS)
         }
 
         // The Wardrobe: your skins, then the frame slot.
-        await page.click('.fit-room [data-ui-mode="wardrobe"]');
+        await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
         await expect(fit).toHaveAttribute("data-fit-mode", "wardrobe");
         await page.click('[data-fit-fighter="voltkit"]');
         await page.click('[data-fit-slot="champion"]');

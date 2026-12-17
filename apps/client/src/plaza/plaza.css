@@ -596,6 +596,12 @@
     opacity: 0;
   }
 }
+/* A camera's flash is a real light: it fires at once and fades (owner,
+   16 Dec: real lights keep their hard switch). With Reduce motion there is
+   no white screen at all. */
+:where(:root[data-motion="reduced"]) .plaza-layer :where(.pz) .flash {
+  display: none;
+}
 .plaza-layer.phone .pz-act {
   width: 4.6em;
   height: 4.6em;
@@ -1619,11 +1625,14 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
   }
 }
 @keyframes pz-fish-ring {
-  from {
+  0% {
     scale: 1;
+    opacity: 0;
+  }
+  15% {
     opacity: 0.9;
   }
-  to {
+  100% {
     scale: 1.55;
     opacity: 0;
   }
@@ -2218,12 +2227,19 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
   border: 2px solid #ffd65b;
   animation: pz-map-ping 1.6s ease-out infinite;
 }
+:where(:root[data-motion="reduced"]) .plaza-layer .pz-map-dots i.me::after {
+  animation: none;
+}
+/* Each ping rises out of nothing, never starts at full (blinks fade). */
 @keyframes pz-map-ping {
-  from {
+  0% {
     transform: scale(0.5);
+    opacity: 0;
+  }
+  15% {
     opacity: 1;
   }
-  to {
+  100% {
     transform: scale(1.8);
     opacity: 0;
   }

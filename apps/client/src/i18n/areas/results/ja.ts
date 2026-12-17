@@ -82,19 +82,19 @@ const lines: Lines<typeof results> = {
   "results.reveal.awesome": "最高！",
   "results.reveal.next": "次の報酬",
   "results.reveal.hint.title": "プロフィールから装備してね。",
-  "results.reveal.hint.later": "あとでクローゼットから装備してもOK。",
-  "results.reveal.hint.wardrobe": "クローゼットで装備してね。",
+  "results.reveal.hint.later": "あとで着替えから装備してもOK。",
+  "results.reveal.hint.wardrobe": "着替えで装備してね。",
   "results.reveal.equipping": "装備中…",
   "results.reveal.equipped": "装備済み ✓",
   "results.reveal.equippedHint": "装備したよ！全キャラに反映されるよ。",
   "results.reveal.failed":
-    "今は装備できなかったよ。もう一度試すか、クローゼットを使ってね。",
+    "今は装備できなかったよ。もう一度試すか、着替えを使ってね。",
   // A pack handed over at once (results/reward-pack.ts).
   "results.pack.equipAll": "まとめて装備",
-  "results.pack.hint": "あとでクローゼットから装備してもOK。",
+  "results.pack.hint": "あとで着替えから装備してもOK。",
   "results.pack.equippedHint": "ぜんぶ装備したよ！ロビーで見せびらかそう。",
   "results.pack.failed":
-    "今はぜんぶ装備できなかったよ。もう一度試すか、クローゼットを使ってね。",
+    "今はぜんぶ装備できなかったよ。もう一度試すか、着替えを使ってね。",
 
   "results.recap.you": "自分",
   "results.recap.player": "プレイヤー",

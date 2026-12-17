@@ -94,12 +94,13 @@ for (const size of [
         (window as any).__shop.balance = 2340;
         await (window as any).__account.loadEconomy();
       });
-      // Buy without wearing it: Equip is offered, the renderer stays.
+      // Buy without wearing it: Equip (into the Wardrobe) is offered, the
+      // renderer stays.
       await page.click('[data-fit-buy="tidefin-bubblegum"]');
       await page.locator("[data-ui-confirm] [data-fit-wear]").uncheck();
       await page.click("[data-ui-confirm-ok]");
       await expect(
-        page.locator('[data-fit-equip="tidefin-bubblegum"]'),
+        page.locator('[data-fit-to-wardrobe="tidefin-bubblegum"]'),
       ).toBeEnabled();
       expect((await same())[0]).toBe(true);
       await page.click('.fit-room [data-ui-item="tidefin-abyss"]');

@@ -186,9 +186,11 @@ describe("the ground a champion stands on", () => {
     expect(battle).not.toMatch(/MENU_GROUND|menuFootprint/);
     expect(battle).not.toMatch(/\b18 \/ 48\b/);
     // The Plaza, seen from above like the court: the battle's ground.
-    const plaza = read("plaza/plaza-scene.ts");
+    // Its shadow and your rings come from one module (plaza-ground-marks.ts).
+    expect(read("plaza/plaza-scene.ts")).toContain("drawGroundMarks(");
+    const plaza = read("plaza/plaza-ground-marks.ts");
     expect(plaza).toContain("plazaGround(b.character)");
-    expect(plaza).toContain("24 * BATTLE_GROUND_FLAT");
+    expect(plaza).toContain("r * BATTLE_GROUND_FLAT");
     const worn = read("plaza/plaza-cosmetics.ts");
     expect(worn).toContain("plazaGround(b.character)");
     expect(worn).toContain("PLAZA_AURA_FLAT = BATTLE_GROUND_FLAT");

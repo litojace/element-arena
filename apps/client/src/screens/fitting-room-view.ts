@@ -1,9 +1,10 @@
 /**
  * The fitting room (UI remodel step 2, docs/ui-remodel/PLAN.md): the Shop
  * and the Wardrobe in one screen. The fighter stands on a stage on the left,
- * the catalogue is on the right and the action sits bottom right. The
- * Shop | Wardrobe switch only changes the catalogue; the stage, what you are
- * trying on and the action bar stay.
+ * the catalogue is on the right and the action sits bottom right. The Shop
+ * and the Wardrobe each have their own button on the Lobby rail (owner,
+ * 16 Dec); going from one to the other only changes the catalogue: the
+ * stage, what you are trying on and the action bar stay.
  *
  * This module is markup and rules only (no DOM, no network), so it can be
  * tested as plain functions. screens/fitting-room.ts wires it up. Every price
@@ -90,7 +91,7 @@ import { avatarImage, framePortrait } from "../portraits";
 import { itemPicture, picksCountdown } from "../shop-ui";
 import { originalThumbnail } from "../skin-thumbnails";
 import { isNewArrival } from "../shop-arrivals";
-import { coinIcon, menuIcon, type IconName } from "../menu-icons";
+import { coinIcon, menuIcon } from "../menu-icons";
 import {
   petStageMarkup,
   petsBody,
@@ -132,6 +133,8 @@ const tierName = (name: string) =>
 
 /** The fitting room's three places: buy, dress your fighter, your pets. */
 export type FitMode = "shop" | "wardrobe" | "pets";
+/** The Wardrobe's two tabs: the outfit, and My Pets. */
+export type WardrobeTab = Exclude<FitMode, "shop">;
 export type ShopSection = "today" | "skins" | "mythic" | "collections" | "pets";
 export const SHOP_SECTIONS: [ShopSection, string][] = [
   ["today", t("fighters.section.today")],
@@ -931,19 +934,27 @@ const MYTHIC_TAB = (() => {
 const tierWord = (tier: keyof typeof TIER_NAMES) =>
   rarityName(tier as RarityName);
 
-/** The fitting room's switch: each place with its icon (the phones' Shop
- * shows the two you're not on as icons alone: shop-stage.css). */
-const MODES: [FitMode, IconName, string][] = [
-  ["shop", "shop", t("fighters.shop")],
-  ["wardrobe", "wardrobe", t("fighters.wardrobe")],
-  // My Pets (owner, 6 Dec): beside the Wardrobe, the pets you have.
-  ["pets", "paw", t("fighters.myPets")],
+/**
+ * The Wardrobe's switch: what you own, in two tabs (owner, 16 Dec). The
+ * Shop only sells and has its own place on the Lobby rail, so it shows no
+ * switch; an owned item there jumps here (itemFoot's data-fit-to-wardrobe).
+ */
+const WARDROBE_TABS: [WardrobeTab, string][] = [
+  ["wardrobe", t("fighters.outfit")],
+  // My Pets (owner, 6 Dec): beside the outfit, the pets you have.
+  ["pets", t("fighters.myPets")],
 ];
+/** The Lobby rail's place a mode belongs to: the Shop, or the Wardrobe. */
+export const fitPlace = (mode: FitMode): "shop" | "wardrobe" =>
+  mode === "shop" ? "shop" : "wardrobe";
 function headMarkup(view: FitView, d: FitData) {
-  const mode = `<div class="ui-seg is-display fit-modes" role="group" aria-label="${esc(t("fighters.mode.label"))}">${MODES.map(
-    ([id, icon, label]) =>
-      `<button type="button" aria-pressed="${view.mode === id}" data-ui-mode="${id}" aria-label="${esc(label)}" title="${esc(label)}">${menuIcon(icon)}<span>${esc(label)}</span></button>`,
-  ).join("")}</div>`;
+  const mode =
+    view.mode === "shop"
+      ? ""
+      : `<div class="ui-seg is-display fit-modes" role="group" aria-label="${esc(t("fighters.mode.label"))}">${WARDROBE_TABS.map(
+          ([id, label]) =>
+            `<button type="button" aria-pressed="${view.mode === id}" data-ui-mode="${id}">${esc(label)}</button>`,
+        ).join("")}</div>`;
   const fresh = d.economy && d.seenDay !== d.economy.picks.day;
   const sections =
     view.mode === "shop"
@@ -1921,16 +1932,18 @@ function itemFoot(view: FitView, d: FitData) {
     return actionBar(
       `${art}${footText(name, worn ? t("fighters.state.equipped") : t("fighters.foot.inCollection"), top)}${status}`,
       actions(
-        worn
-          ? button(t("fighters.takeOff"), {
-              icon: "cancel",
-              attrs: { "data-fit-unequip": id },
-            })
-          : button(t("fighters.equip"), {
-              kind: "ok",
-              icon: "check",
-              attrs: { "data-fit-equip": id },
-            }),
+        // The Shop only sells (owner, 16 Dec): what you own is worn in the
+        // Wardrobe. One button there, on this item: Equip puts it on as it
+        // goes; one already worn just opens it. (The Wardrobe's own bar
+        // saves its changes: wardrobeFoot.)
+        button(t(worn ? "fighters.wardrobe" : "fighters.equip"), {
+          kind: worn ? undefined : "ok",
+          icon: "wardrobe",
+          attrs: {
+            "data-fit-to-wardrobe": id,
+            "data-fit-to-wardrobe-equip": worn ? undefined : true,
+          },
+        }),
       ),
     );
   }
@@ -2143,15 +2156,9 @@ export function fittingRoomParts(view: FitView, d: FitData): FitParts {
     ),
   };
 }
-/** The screen's name, as its switch says it. */
+/** The screen's name, as the Lobby rail says it: the Shop or the Wardrobe. */
 export const fitTitle = (mode: FitMode) =>
-  t(
-    mode === "shop"
-      ? "fighters.shop"
-      : mode === "wardrobe"
-        ? "fighters.wardrobe"
-        : "fighters.myPets",
-  );
+  t(fitPlace(mode) === "shop" ? "fighters.shop" : "fighters.wardrobe");
 /** The whole screen: the stage beside the catalogue, in one panel. */
 export function fittingRoomMarkup(view: FitView, d: FitData) {
   const p = fittingRoomParts(view, d);

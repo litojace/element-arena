@@ -61,7 +61,7 @@ for (const size of [
           ),
         )
         .toBe(true);
-      await page.click('[data-ui-mode="wardrobe"]');
+      await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
       await expect(page.locator(".fit-room")).toHaveAttribute(
         "data-fit-mode",
         "wardrobe",

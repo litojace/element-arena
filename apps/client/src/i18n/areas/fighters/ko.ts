@@ -151,7 +151,8 @@ const lines: Lines<typeof fighters> = {
 
   "fighters.shop": "상점",
   "fighters.wardrobe": "옷장",
-  "fighters.mode.label": "상점, 옷장 또는 내 펫",
+  "fighters.mode.label": "코디 또는 내 펫",
+  "fighters.outfit": "코디",
   "fighters.sections": "상점 코너",
   "fighters.section.today": "오늘",
   "fighters.section.mythic": "신화의 전당",
@@ -372,7 +373,6 @@ const lines: Lines<typeof fighters> = {
   "fighters.needCoins": "{n}코인이 더 필요해요",
   "fighters.haveAfter": "보유 {balance} · 구매 후 {after}",
   "fighters.playAs": "{name}(으)로 플레이",
-  "fighters.takeOff": "벗기",
   "fighters.equip": "장착",
   "fighters.revert": "되돌리기",
   "fighters.unlock": "해제",
@@ -423,7 +423,6 @@ const lines: Lines<typeof fighters> = {
   "fighters.toast.saved.other": "{fighter}: 변경 {n}개 저장했어요.",
   "fighters.toast.equippedOn": "{fighter}에게 {name} 장착!",
   "fighters.toast.equippedAll": "모든 캐릭터에 {name} 장착!",
-  "fighters.toast.takenOff": "{name} 벗었어요.",
   "fighters.toast.playing":
     "{name}(으)로 플레이해요. 이 캐릭터로 레이드, 탑, 매치를 하면 공허의 조각이 모여요.",
 

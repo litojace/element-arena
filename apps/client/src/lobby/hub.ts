@@ -1165,6 +1165,8 @@ export function openRosterScreen() {
       syncHub();
     },
     skins: (id) => void accountsUI().showShop("skins", id),
+    wardrobe: (id, look) =>
+      void accountsUI().showWardrobe("wardrobe", { champion: id, item: look }),
     // Test skills: this fighter becomes yours, then Solo test starts with it.
     practice: (id) => {
       if (id !== selected) {

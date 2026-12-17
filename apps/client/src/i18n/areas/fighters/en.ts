@@ -156,7 +156,8 @@ export const fighters = {
 
   "fighters.shop": "Shop",
   "fighters.wardrobe": "Wardrobe",
-  "fighters.mode.label": "Shop, Wardrobe or My Pets",
+  "fighters.mode.label": "Outfit or My Pets",
+  "fighters.outfit": "Outfit",
   "fighters.sections": "Shop sections",
   "fighters.section.today": "Today",
   "fighters.section.mythic": "Mythic Hall",
@@ -383,7 +384,6 @@ export const fighters = {
   "fighters.needCoins": "You need {n} more coins",
   "fighters.haveAfter": "You have {balance} · {after} after",
   "fighters.playAs": "Play as {name}",
-  "fighters.takeOff": "Take off",
   "fighters.equip": "Equip",
   "fighters.revert": "Revert",
   "fighters.unlock": "Unlock",
@@ -438,7 +438,6 @@ export const fighters = {
   "fighters.toast.saved.other": "{fighter}: {n} changes saved.",
   "fighters.toast.equippedOn": "{name} equipped on {fighter}.",
   "fighters.toast.equippedAll": "{name} equipped for every fighter.",
-  "fighters.toast.takenOff": "{name} taken off.",
   "fighters.toast.playing":
     "{name} it is! Raids, the Spire and matches with them collect their Void Shards.",
 

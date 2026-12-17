@@ -168,6 +168,7 @@ const lines: Lines<typeof hub> = {
   "hub.rail.aria": "メインメニュー",
   "hub.rail.fighters": "キャラ",
   "hub.rail.shop": "ショップ",
+  "hub.rail.wardrobe": "着替え",
   "hub.rail.raids": "レイド",
   "hub.rail.missions": "ミッション",
   "hub.rail.ranks": "ランク",
