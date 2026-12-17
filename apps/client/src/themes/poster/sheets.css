@@ -771,6 +771,15 @@
 :root[data-ui="poster"] :is(.journey-prize, .rh-reward-text) b .title-tag {
   font-size: 0.86em;
 }
+/* A level milestone that pays coins (Lv 25, Lv 70): its coin the size of the
+   season road's coin tiles (journey.css .journey-tier-art .ui-coin). */
+:root[data-ui="poster"]
+  .journey-room
+  :is(.journey-prize-art, .journey-lvl-art)
+  > .ui-coin {
+  width: 30px;
+  height: 30px;
+}
 :root[data-ui="poster"] .journey-prize.is-title b {
   display: -webkit-box;
   -webkit-box-orient: vertical;
