@@ -61,8 +61,11 @@ test("your gold ring shares the shadow's and the Aura's centre", async ({
     });
     const ring = drawn.find((e) => e.stroke === "#ffd65b");
     expect(ring, `${character}: your ring drawn`).toBeTruthy();
+    // Only marks centred on this fighter: others walk by (a passer-by's
+    // shadow 73 px off was once taken for yours). The off-centre ring this
+    // guards against sat 2–6 px from its shadow, well inside this window.
     const near = drawn.filter(
-      (e) => Math.abs(e.cx - ring!.cx) < 80 && Math.abs(e.cy - ring!.cy) < 60,
+      (e) => Math.abs(e.cx - ring!.cx) < 20 && Math.abs(e.cy - ring!.cy) < 20,
     );
     const shadow = near.find((e) => e.fill.startsWith("rgba(0, 0, 0, 0.28"));
     // The Halo aura's rings: the widest strokes round the fighter.
