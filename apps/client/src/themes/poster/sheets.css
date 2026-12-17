@@ -49,6 +49,15 @@
   :is(.panel-actions, .rc-foot) {
   border-top-color: var(--ink-3);
 }
+/* The daily gift's line under the tiles ("Tomorrow's gift: …"): ink on a
+   win's element-colour sheet (screens.css), cream here, where its ink words
+   vanished and left its star alone under the tiles (owner, 16 Dec). */
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .is-defeat
+  .rw-gift {
+  color: var(--paper);
+}
 :root[data-ui="poster"]
   #arena-overlay#arena-overlay.is-sheet
   .is-defeat
