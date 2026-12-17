@@ -1,6 +1,7 @@
 import type { CharacterId } from "@arena/shared";
 import { fighterArt } from "./fighter-art";
 import { canvasPng, idle, sizedSvg } from "./svg-raster";
+import { fighterFrame, frameViewBox } from "./animation/fighter-frame";
 
 /**
  * Skin thumbnails (the Shop and Wardrobe catalogue, Roster → Skins, reward
@@ -21,8 +22,8 @@ import { canvasPng, idle, sizedSvg } from "./svg-raster";
  * cost far more than it saved.
  *
  * Looking the same:
- * - A skin's bitmap keeps the frame's exact shape (212:216, a whole number
- *   of 53×54 px), so the picture lays out exactly as the SVG did (in some
+ * - A skin's bitmap keeps the frame's exact shape (THUMB_FRAME, grown to a
+ *   whole number of size steps: STEP divides its width and height), so the picture lays out exactly as the SVG did (in some
  *   boxes the picture's own shape sets the row's height), and
  *   `object-fit: contain` (`.skin-thumb`) puts it where the SVG's own
  *   fitting put the drawing.
@@ -42,19 +43,35 @@ import { canvasPng, idle, sizedSvg } from "./svg-raster";
 
 /**
  * The frame a skin's thumbnail is drawn in: every skin and Awakening stage
- * whole, with a little room. Measured: all their ink lies within x -1…200,
- * y -19…186; the fighter's usual frame (0 -12 200 202) cut the crests and
- * crowns of 27 of them. The champion's ground ellipse (ground.ts) reaches
- * lower, to y 197 under Shadopus, so the frame goes down to 200.
+ * whole, from the front. Measured, never set by hand (animation/fighter-frame.ts):
+ * every look's measured rig parts and every champion's ground shadow. The
+ * fighter's usual frame (0 -12 200 202) cut the crests and crowns of some.
  */
-const THUMB_FRAME = "-12 -26 224 226";
-/** Device pixels drawn per device pixel shown (see above). */
-const OVERSAMPLE = 1.5;
 /**
  * Sizes go in steps of device pixels per art unit: quarters (a bitmap is
- * then 53×54 px times a whole number).
+ * then the frame's size over STEP, in px, times a whole number).
  */
 const STEP = 4;
+/**
+ * The measured frame grown evenly round to a multiple of STEP units a side,
+ * so every size step is whole pixels and a bitmap has the SVG's exact shape.
+ */
+export function thumbFrame(frame: Readonly<Frame>, step = STEP): Frame {
+  const grow = (v: number) => Math.ceil(v / step) * step - v;
+  const gw = grow(frame[2]),
+    gh = grow(frame[3]);
+  return [
+    frame[0] - Math.floor(gw / 2),
+    frame[1] - Math.floor(gh / 2),
+    frame[2] + gw,
+    frame[3] + gh,
+  ];
+}
+type Frame = [x: number, y: number, w: number, h: number];
+const FRAME = thumbFrame(fighterFrame(["down"]));
+const THUMB_FRAME = frameViewBox(FRAME);
+/** Device pixels drawn per device pixel shown (see above). */
+const OVERSAMPLE = 1.5;
 /** At most 648 px a side (1.6 MB once decoded); bigger stays SVG. */
 const MAX_SIDE = 648;
 /**
@@ -62,15 +79,7 @@ const MAX_SIDE = 648;
  * catalogue (270 skins in all). About 65 KB of PNG each on a 3× phone.
  */
 const MAX_BITMAPS = 160;
-/**
- * Page rules the art obeys on the page, which a picture of it must carry
- * itself: style.css hides the Cragstone reward's cracks. (A fighter's own
- * look draws nothing in them, checked for every fighter; this keeps it so.)
- */
-const PAGE_RULES = "<style>.crag-cracks{display:none}</style>";
 
-type Frame = [x: number, y: number, w: number, h: number];
-const FRAME = THUMB_FRAME.split(" ").map(Number) as Frame;
 /** Each picture's art as a picture of its own (no ids to scope), by key. */
 const sources = new Map<string, () => string>();
 /** What a picture needs: device px per art unit. */
@@ -131,10 +140,10 @@ function bitmapFor(key: string, need: Need | undefined) {
 function thumbnail(key: string, svg: () => string, slot?: string) {
   if (!sources.has(key)) sources.set(key, svg);
   if (!slot)
-    return `<img class="skin-thumb" src="${svgUrl(key)}" alt="" aria-hidden="true" width="212" height="216" loading="lazy" decoding="async" data-thumb="${key}">`;
+    return `<img class="skin-thumb" src="${svgUrl(key)}" alt="" aria-hidden="true" width="${FRAME[2]}" height="${FRAME[3]}" loading="lazy" decoding="async" data-thumb="${key}">`;
   watch();
   const src = bitmapFor(key, slotNeeds.get(slot))?.url ?? svgUrl(key);
-  return `<img class="skin-thumb" src="${src}" alt="" aria-hidden="true" width="212" height="216" loading="lazy" decoding="async" data-thumb="${key}" data-thumb-slot="${slot}">`;
+  return `<img class="skin-thumb" src="${src}" alt="" aria-hidden="true" width="${FRAME[2]}" height="${FRAME[3]}" loading="lazy" decoding="async" data-thumb="${key}" data-thumb-slot="${slot}">`;
 }
 
 export const skinThumbnail = (
@@ -159,12 +168,7 @@ export const skinThumbnail = (
  * sharpness there, 0.99 a row lower; the same bitmaps, painted exactly).
  */
 export const originalThumbnail = (champion: CharacterId) =>
-  thumbnail(`look:${champion}`, () =>
-    fighterArt(champion, THUMB_FRAME).replace(
-      /<svg [^>]*>/,
-      (open) => open + PAGE_RULES,
-    ),
-  );
+  thumbnail(`look:${champion}`, () => fighterArt(champion, THUMB_FRAME));
 
 /**
  * Phones keep their pictures as SVG, painted by the browser on its own

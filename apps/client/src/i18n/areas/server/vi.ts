@@ -43,6 +43,7 @@ const lines: Lines<typeof server> = {
   "server.account.photoRead": "Không đọc được ảnh đó.",
   "server.account.photoSave": "Chưa lưu được ảnh của bạn. Lát nữa thử lại nha.",
   "server.account.slot": "Món đó thuộc ô khác cơ.",
+  "server.account.unknownItem": "Món này lạ hoắc à.",
   "server.account.page": "Trang không hợp lệ.",
   "server.account.player": "Người chơi không hợp lệ.",
   "server.account.matchGone": "Trận đó không còn xem được nữa.",
@@ -294,6 +295,10 @@ const lines: Lines<typeof server> = {
   "server.db.avatar": "Chọn avatar trong thư viện nha.",
   "server.db.reports": "Bạn báo cáo nhiều quá. Đợi vài phút nha.",
   "server.db.gift": "Quà hôm nay bạn nhận rồi. Mai quay lại nha.",
+  "server.db.mailMissing": "Thư này không có trong hộp thư của bạn.",
+  "server.db.mailExpired": "Thư này hết hạn rồi.",
+  "server.db.mailNoGift": "Thư này không kèm quà.",
+  "server.db.mailClaimed": "Bạn nhận quà này rồi nha.",
   "server.db.changes5": "Hôm nay bạn đã dùng hết 5 lượt đổi nhiệm vụ miễn phí",
   "server.db.changes3": "Hôm nay bạn đã dùng hết 3 lượt đổi nhiệm vụ miễn phí",
   "server.db.rerolled": "Hôm nay bạn đã đổi nhiệm vụ rồi",
@@ -304,5 +309,12 @@ const lines: Lines<typeof server> = {
   "server.db.petFreeDay": "Bạn đã dùng ngày miễn phí này rồi",
   "server.db.petAhead": "Vậy là quá {days} ngày năng lượng rồi",
   "server.db.petSkin": "Bạn chưa có skin đó cho thú cưng này",
+  "server.founder.deleteWarn":
+    "Tài khoản này có Gói Sáng Lập. Xoá tài khoản là mất vĩnh viễn gói và mọi thứ trong đó, và cửa hàng không khôi phục được sang tài khoản mới.",
+  "server.founder.notPack": "Đây không phải Gói Sáng Lập.",
+  "server.founder.refunded": "Giao dịch này đã được hoàn tiền.",
+  "server.founder.notLinked": "Giao dịch này chưa gắn với tài khoản nào.",
+  "server.founder.notSetUp": "Máy chủ này chưa bật mua hàng.",
+  "server.founder.refused": "Không kiểm tra được giao dịch này với cửa hàng.",
 };
 export default lines;

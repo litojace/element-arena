@@ -218,12 +218,14 @@ writeFileSync(indexPath, page2);
 // its poster and thumbnail in img/skins/). No prices: the website never
 // names an amount of the game's money (owner, 27 Nov). The first piece is
 // shown before any script runs.
+// The newest piece first (16 Dec: Goldmend, every champion's second Mythical,
+// #1273 and #1277), so the hero's New strip opens on it.
 const SHOWCASE: [picture: string, item: string][] = [
+  ["thunderglaze", "voltkit-goldmend"],
   ["cinder-medic", "pyranda-nova-vanguard"],
   ["storm-corsair", "voltkit-sky-pirates"],
   ["sun-sovereign", "sunbara-sun-dynasty"],
   ["hellforge", "cindrake-sunforged"],
-  ["abyssal-reaver", "tidefin-moontide"],
   ["sky-curtain", "borealis-victory"],
 ];
 const SLOT_NAMES: Record<string, string> = {
@@ -387,11 +389,12 @@ const wayTabs = tabs("ways", [
   ["spire", "Spire"],
   ["plaza", "Plaza"],
 ]);
+// New since 14 Dec: Goldmend, the second Mythical (Skins), and Mythical pets.
 const shopTabs = tabs("shop", [
-  ["skins", "Skins"],
-  ["heritage", "Heritage sets", true],
+  ["skins", "Skins", true],
+  ["heritage", "Heritage sets"],
   ["pets", "Pets", true],
-  ["dens", "Dens", true],
+  ["dens", "Dens"],
 ]);
 
 // Golden Hour's days and hours, Pacific (never a weekday's full name: the
@@ -480,7 +483,7 @@ const pets = `<div class="shop-panel" id="pets" role="tabpanel" aria-labelledby=
   <div class="extra">
     <div class="extra-tx">
       <h3>A pet at your side</h3>
-      <p>A tiny sidekick follows your champion into battle and around the Plaza, joins your emotes and dances when your side takes a round. ${PET_SPECIES_IDS.length} kinds, ${petLooks} looks to dress them in, and a free day to try each one.</p>
+      <p>A tiny sidekick follows your champion into battle and around the Plaza, joins your emotes and dances when your side takes a round. ${PET_SPECIES_IDS.length} kinds, ${petLooks} looks to dress them in, and a free day to try each one. A Mythical look brings its own entrance, aura and signature move.</p>
       <p class="extra-note">${esc(PET_FAIR_NOTE)}</p>
     </div>
     <div class="plaza-show pet-show">
@@ -531,13 +534,15 @@ ${denPicks}
 </div>`;
 
 // The "New" strip under the hero's buttons: what changed lately, each a
-// link to where the page shows it. Only what is merged on main.
+// link to where the page shows it. Only what is merged on main. 16 Dec:
+// Goldmend (the Shop spotlight opens on one), Mythical pets, the Plaza for
+// PLAZA.capacity; the Weekend Cup (4 Dec) left so the strip stays two rows
+// on a phone held upright (website.spec.ts, "the first screen").
 const newItems = [
-  ["#play", "Squad up"],
+  ["#skins", "Goldmend Mythicals"],
+  ["#pets", "Mythical pets"],
+  ["#plaza", `Plaza for ${PLAZA.capacity}`],
   ["#ffa", "Roulette"],
-  ["#pets", "Pets"],
-  ["#heritage", "Heritage sets"],
-  ["#cup", "Weekend Cup"],
 ] as const;
 const newList = newItems
   .map(([href, label]) =>

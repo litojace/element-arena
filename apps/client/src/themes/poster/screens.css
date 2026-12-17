@@ -1131,15 +1131,21 @@
     var(--field);
 }
 /* Phones (667–800 px wide, and any phone held sideways): the rail folds to
-   icons with small labels. The text rail is 132 px; on an 844 or 852 px
-   phone it took 68 px from every screen beside it, so tab rows ran under
-   Close ("GUIDE", "MYTHIC HALL") and the Shop's tabs scrolled. */
+   icons with small labels. The text rail is 150 px; on an 844 or 852 px
+   phone it took 68 px or more from every screen beside it, so tab rows ran
+   under Close ("GUIDE", "MYTHIC HALL") and the Shop's tabs scrolled. The
+   screens beside it make room for 64 px (--lobby-rail); the rail itself
+   reaches 8 px further, into the 12 px gap before them, so the longest
+   small name lit (Japanese ミッション, 59 px) keeps cream past its ends.
+   At 64 px it touched the lit block's edge, and 72 px for every screen
+   pushed a sheet over PLAY and a fighter's tabs under Close (667 px). It
+   grows to the right only: its left edge is the notch's safe area. */
 @media (max-width: 800px), (max-height: 500px) {
   :root[data-ui="poster"] .lobby-layer {
     --lobby-rail: 64px;
   }
   :root[data-ui="poster"] .lobby-layer .lobby-rail {
-    width: 64px;
+    width: calc(var(--lobby-rail) + 8px);
   }
   :root[data-ui="poster"] .lobby-layer .lobby-rail button {
     flex-direction: column;
@@ -1153,8 +1159,8 @@
     text-transform: none;
   }
   :root[data-ui="poster"] {
-    --slab-top: 118px;
-    --slab-bottom: 88px;
+    --slab-top: 126px;
+    --slab-bottom: 96px;
   }
   :root[data-ui="poster"] .lobby-layer .lobby-slot small {
     letter-spacing: 0.03em;
@@ -1233,6 +1239,12 @@
 :root[data-ui="poster"] #arena-overlay#arena-overlay .rw-gift {
   color: var(--ink);
   font-weight: 700;
+}
+/* Its star in its words' colour, ink or cream, on either sheet: the old
+   look's pale accent vanished on a win's light sheet (sheets.css has the
+   defeat's cream). */
+:root[data-ui="poster"] #arena-overlay#arena-overlay .rw-gift svg {
+  color: inherit;
 }
 /* The narrowest phones (667 px): a masthead's tabs take 6 px a side, not 8,
    so a row of six (the profile's) ends before Share instead of 1 px under
@@ -1811,49 +1823,6 @@
   color: rgba(255, 255, 255, 0.45);
 }
 
-/* The Shop's head on a tablet (an iPad held sideways, 1024-1200 px wide):
-   Shop | Wardrobe, four Anton tabs and the close button do not fit one
-   row, and Collections sat hidden under the close button. The tabs take a
-   44 px row of their own under Shop | Wardrobe, still on the masthead.
-   With My Pets the third place (6 Dec), a desktop's row ran out too
-   ("Mascotas" 101 px past Close at 1440×900): every screen taller than a
-   phone held sideways gets the second row. */
-@media (min-height: 501px) {
-  :root[data-ui="poster"] .fit-room[data-fit-mode="shop"] .fit-head {
-    display: grid;
-    grid-template-columns: max-content;
-    grid-template-rows: var(--head-h) 44px;
-    align-items: center;
-    height: auto;
-    row-gap: 0;
-  }
-  :root[data-ui="poster"] .fit-room[data-fit-mode="shop"] .fit-head .ui-tabs {
-    grid-row: 2;
-    grid-column: 1 / -1;
-    align-self: stretch;
-    height: 44px;
-    /* No 6 px after Shop | Wardrobe here (kit.css takes back only the
-       row's lean room). */
-    --tabs-start: 0px;
-  }
-  /* With a row to themselves the tabs have room for a finger each. */
-  :root[data-ui="poster"]
-    .fit-room[data-fit-mode="shop"]
-    .fit-head
-    .ui-tabs
-    > button[role="tab"] {
-    min-width: 44px;
-    padding-inline: 12px;
-  }
-  /* Shop | Wardrobe alone on the top row: each a 44 px target. */
-  :root[data-ui="poster"]
-    .fit-room[data-fit-mode="shop"]
-    .fit-head
-    .ui-seg
-    > button {
-    height: 44px;
-  }
-}
 /* The Wardrobe's hint sits on the masthead: its quiet cream, not the pale
    grey of the look underneath. */
 :root[data-ui="poster"] .fit-head .fit-hint {

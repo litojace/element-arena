@@ -295,6 +295,83 @@ test("the startup runner's arms and legs swing from their joints", async ({
   expect(moved).toEqual([]);
 });
 
+// The runner never moves through layout (owner, 15 Dec: on iPhone Safari a
+// runner slid by `left` under its drop shadow left stale copies of itself on
+// the curtain, a row of tails at 88% and a stack of half runners at 100%).
+// It rides a track slid by transform on a layer of its own, so its pixels are
+// never painted into the curtain behind it. Watched on every frame from the
+// first step to the curtain lifting: one runner, one drawing, its layout box
+// never moving while the track carries it along the bar.
+test("one startup runner rides the bar on its own layer, never by layout", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 852, height: 393 });
+  await coldServer(page);
+  await page.goto("/");
+  const runner = page.locator("#server-startup .server-startup-runner");
+  await expect(runner.locator("svg .fighter-character")).toHaveCount(1);
+  const layer = await page.evaluate(() => {
+    const track = document.querySelector(
+      "#server-startup .server-startup-track",
+    );
+    if (!track) return null;
+    const runner = track.querySelector(".server-startup-runner")!;
+    return {
+      willChange: getComputedStyle(track).willChange,
+      transition: getComputedStyle(track).transitionProperty,
+      runnerGlide: getComputedStyle(runner).transitionDuration,
+    };
+  });
+  expect(layer, "the runner rides a .server-startup-track").not.toBeNull();
+  expect(layer!.willChange).toContain("transform");
+  expect(layer!.transition).toBe("transform");
+  expect(layer!.runnerGlide).toBe("0s");
+  await page.evaluate(() => {
+    const w = window as any;
+    w.__runnerFrames = [];
+    const sample = () => {
+      const panel = document.querySelector("#server-startup");
+      if (!panel) return;
+      const box = panel.querySelector<HTMLElement>(".server-startup-runner");
+      const fill = panel.querySelector(".server-startup-progress > i");
+      w.__runnerFrames.push({
+        runners: document.querySelectorAll(".server-startup-runner").length,
+        drawings: document.querySelectorAll(
+          ".server-startup-runner svg .fighter-character",
+        ).length,
+        offsetLeft: box?.offsetLeft ?? null,
+        x: box?.getBoundingClientRect().x ?? null,
+        fillEnd: fill?.getBoundingClientRect().right ?? null,
+      });
+      requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+  });
+  await page.waitForTimeout(400);
+  await page.evaluate(() => (window as any).__releaseStartup());
+  await enterHub(page);
+  const frames: {
+    runners: number;
+    drawings: number;
+    offsetLeft: number | null;
+    x: number | null;
+    fillEnd: number | null;
+  }[] = await page.evaluate(() => (window as any).__runnerFrames);
+  expect(frames.length).toBeGreaterThan(10);
+  for (const frame of frames) {
+    expect(frame.runners).toBe(1);
+    expect(frame.drawings).toBe(1);
+  }
+  // Its layout box stays put; the track's transform carries it.
+  expect(new Set(frames.map((f) => f.offsetLeft)).size).toBe(1);
+  const xs = frames.map((f) => f.x!);
+  expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(200);
+  // And it still stands at the end of the fill once the bar is full.
+  const last = frames[frames.length - 1];
+  expect(Math.abs(last.fillEnd! - last.x!)).toBeLessThan(140);
+});
+
 test("the startup runner respects reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await coldServer(page);

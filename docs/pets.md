@@ -415,15 +415,28 @@ space cho tướng"), so a glance says which pet comes into the match.
   routes ask the server to read the player again). In someone else's
   party, their leader stands in the middle with their pet, and yours stands
   by your seat. An older app ignores the field.
-- **Where** (`themes/poster/lobby-pet.css`): close on your fighter's left
-  (owner, 5 Dec: "đứng sát sát vô tướng xíu để tiết kiệm space"), a little
-  behind: its feet a step up the floor from the fighter's shadow, drawn
-  under the fighter's edge, so it never covers the fighter; its box 40% of
-  the fighter's (it draws about a third of the fighter's height). Alone, it
-  stands in the room the left seat leaves; the INVITE keeps the right. With
-  friends the row takes 0.18 of a fighter more on the left of everyone with
-  a pet (`--pets`, set by `lobby-screen.ts`), everyone a little smaller; a
-  member without one keeps the row as it was beside them.
+- **Where** (`themes/poster/lobby-pet.css`): on your fighter's left, level
+  with it (owner, 15 Dec: "Pet ngang hàng"). Its feet are on the fighter's
+  ground line (93% down the figure, where the fighter's shadow lies), its
+  middle 9% of the figure outside the figure's left edge, clear of the
+  fighter's body; its box 40% of the fighter's (it draws about a third of
+  the fighter's height). This replaces the first place (owner, 5 Dec: "đứng
+  sát sát vô tướng xíu để tiết kiệm space": a step behind the fighter,
+  drawn under its edge). Alone, it stands in the room the left seat leaves;
+  the INVITE keeps the right. With friends the row takes 0.3 of a fighter
+  more on the left of everyone with a pet (`--pet-room`, times `--pets`, set
+  by `lobby-screen.ts`), everyone a little smaller; a member without one
+  keeps the row as it was beside them. It was 0.18 while the pets stood
+  0.12 of a fighter closer in.
+- **In front of the fighter's canvas** (owner, 15 Dec: "vòng nằm sau pet"):
+  the pet's canvas lies over its fighter's, so nothing that canvas draws (a
+  Mythic's halo, a ring on the ground, a glow, a move's effects) ever
+  covers the pet, and the stage does no work for it. A friend's pet sorts
+  against that friend's canvas the same way. The pet's shadow stays on the
+  floor, under the fighter. Before, the pet's canvas lay under the
+  fighter's and the stage cut the pet's shape out of what it drew behind
+  the fighter, every frame ([network-performance.md](network-performance.md),
+  section 29).
 - **Moving** (`pets/lobby-pet.ts`): in one spot, never wandering (owner,
   5 Dec: "đừng cho nó chạy lung tung, chỉ cần đứng 1 chỗ lâu lâu làm mấy
   hành động"). Part by part as in the Plaza: it faces straight ahead, as
@@ -448,12 +461,16 @@ space cho tướng"), so a glance says which pet comes into the match.
   (0.12 ms a frame), the frame rate unchanged at 60. With Reduce motion or
   at Low graphics it is one still picture, drawn once, facing ahead.
 - **Tests:** `tests/visual/lobby-pet.spec.ts` at 667×375, 844×390,
-  852×393 with the Dynamic Island and 1280×720: its size and place, close
-  beside its fighter and drawn under it, in one spot, never over a button,
-  a card, another fighter, another pet or a safe area; that it moves;
+  852×393 with the Dynamic Island and 1280×720: its size and place, beside
+  its fighter on the fighter's ground line, clear of its body and drawn in
+  front of its canvas, in one spot, never over a button, a card, another
+  fighter, another pet or a safe area; that it moves;
   parties of two to four with friends' pets; a guest's pet by their seat;
   none without a pet; Take along and Put away in the Shop; Reduce motion
-  and Low graphics. `tests/multiplayer/party.test.ts` checks that each
+  and Low graphics. `tests/visual/lobby-pet-layer.spec.ts`: nothing covers
+  the pet, on the page as the player sees it, beside each champion's
+  Goldmend at Stage III through the Lobby's moves, and for friends' pets
+  on both sides of you. `tests/multiplayer/party.test.ts` checks that each
   member's pet is read from their own account and only its look is sent.
 
 ## In the Plaza and on cards

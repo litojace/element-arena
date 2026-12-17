@@ -172,7 +172,10 @@ export const HANDLER_PHASES = {
 export type RoomEvent = keyof typeof HANDLER_PHASES;
 
 /** Why `event` is refused in `a`'s phase, or undefined when it may act. */
-export function phaseRefusal(a: Arena, event: RoomEvent): string | undefined {
+export function phaseRefusal(
+  a: Pick<Arena, "phase">,
+  event: RoomEvent,
+): string | undefined {
   const rule: { in: readonly Phase[]; message: string } = HANDLER_PHASES[event];
   return rule.in.includes(a.phase) ? undefined : rule.message;
 }

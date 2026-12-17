@@ -1,5 +1,4 @@
 import { onVisibilityChange } from "./app/lifecycle";
-import { WORLD_ART } from "../../../packages/shared/src/world-art";
 import { JOURNEY_ITEM_BY_ID } from "../../../packages/shared/src/journey";
 import Phaser from "phaser";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
@@ -10,19 +9,19 @@ import {
 import { rigAssets, skinSuffix, type RigAsset } from "./animation/assets";
 import { FighterRig } from "./animation/rig";
 import { loadRigTextures, setRigTextureScale } from "./animation/rig-textures";
-import { SKINS } from "./animation/cosmetics";
+import { keepRigPartsAsPixels } from "./animation/rig-raster";
 import { DRAWN_ENTRANCES, drawCollectionAura } from "./skins/collection-fx";
 import { auraScale as auraSizeFor } from "./aura-size";
-import { liftedViewBox, menuShadow, stageLift } from "./fighter-art";
+import { liftedViewBox, stageLift } from "./fighter-art";
 import {
   MENU_GROUND_FLAT,
   LOBBY_FLOOR_Y,
   STAGE_FLOOR_Y,
-  groundDrop,
   menuFootprint,
   menuFootprintScale,
 } from "./ground";
 import { previewFrameTime } from "./frame-time";
+import { capGameFrames } from "./frame-cap";
 import { lowGraphics } from "./graphics-quality";
 import { reducedMotionQuery } from "./reduced-motion";
 import { previewDensity } from "./render-budget";
@@ -41,6 +40,7 @@ import {
   previewAuraScale,
   stageSideRoom,
   stageSideZoom,
+  stageGroundPoint,
 } from "./shop-preview-layout";
 
 /** "lobby": the selection framing with room around the fighter (LOBBY_PREVIEW). */
@@ -62,6 +62,13 @@ export interface ShopPreviewHandle {
   /** Plays one move now (a Lobby tap); false while the rig is not ready. */
   play(state: AnimationState, ms: number): boolean;
   /**
+   * Make these looks' textures ahead, in quiet moments, one look at a time
+   * (the Lobby's neighbours on its arrows): showing one later takes no
+   * building, and the last frame stays up until it is posed. Replaces the
+   * previous list; they are kept beside the look on show.
+   */
+  prepare(looks: readonly PreparedLook[]): void;
+  /**
    * The top of the fighter's drawn pixels in its middle third (viewport
    * px), from the last frame; undefined before the rig is drawn.
    */
@@ -74,6 +81,12 @@ export interface ShopPreviewHandle {
     resolution: number;
     textures: number;
   };
+}
+
+/** A champion in a Shop skin (or none), as a stage shows it. */
+export interface PreparedLook {
+  champion: CharacterId;
+  skin: SkinLook | null;
 }
 
 type Framing = {
@@ -300,13 +313,39 @@ export function mountShopPreview(
   // No catalog-sized texture cache, and all of it is released when the
   // preview is disposed.
   const cached = new Map<string, RigAsset[]>();
-  const assets = (skin: SkinLook | null) => {
-    const key = champion + skinSuffix(champion, skin);
+  const assets = (skin: SkinLook | null, id: CharacterId = champion) => {
+    const key = id + skinSuffix(id, skin);
     const found = cached.get(key);
     cached.delete(key);
-    const value = found ?? rigAssets(champion, skin, ["down"]);
+    const value = found ?? rigAssets(id, skin, ["down"]);
     cached.set(key, value);
     return value;
+  };
+  /** The cache entries a look draws from: its champion's own parts, and
+   *  its skin's (a skin draws over the champion's own rig). */
+  const lookKeys = ({ champion: id, skin }: PreparedLook) =>
+    skin ? [id, id + skinSuffix(id, skin)] : [id];
+  /** Looks to make ahead (prepare), and the quiet moment that makes the next. */
+  let prepared: readonly PreparedLook[] = [];
+  let prepareTask: number | undefined;
+  const cancelPrepare = () => {
+    if (prepareTask === undefined) return;
+    if (typeof cancelIdleCallback === "function")
+      cancelIdleCallback(prepareTask);
+    else clearTimeout(prepareTask);
+    prepareTask = undefined;
+  };
+  /** Next quiet moment (a timer where the browser has no idle callback). */
+  const schedulePrepare = () => {
+    if (prepareTask !== undefined || disposed || !prepared.length) return;
+    const run = () => {
+      prepareTask = undefined;
+      scene?.prepareNext();
+    };
+    prepareTask =
+      typeof requestIdleCallback === "function"
+        ? requestIdleCallback(run, { timeout: 2000 })
+        : window.setTimeout(run, 400);
   };
   const syncControls = () => {
     if (compare) compare.disabled = !ready;
@@ -399,11 +438,13 @@ export function mountShopPreview(
     if (disposed) return;
     // Keep the last fully posed rig visible while the next look decodes. Hiding
     // it first caused a static-art flash on every skin/champion switch.
+    const showing = !!rig && !!host?.classList.contains("is-ready");
     const retainPose =
       ((placement === "shop" && nextPlacement === "shop") ||
         (keepPose && placement === nextPlacement)) &&
-      !!rig &&
-      !!host?.classList.contains("is-ready");
+      showing;
+    const lobbyStep =
+      showing && placement === "lobby" && nextPlacement === "lobby";
     // The same look in a new panel (the Lobby built again around a parked
     // rig): only the canvas moves. The rig, its pose and its clock carry on,
     // with no rebuild before the new panel's first frame.
@@ -485,6 +526,13 @@ export function mountShopPreview(
     worn = CHAMPION_SKIN_BY_ID[modelSkin]
       ? { skin: modelSkin, stage: Number(host.dataset.previewStage) }
       : null;
+    // The Lobby's arrows onto a look made ahead (prepare): it is posed
+    // within a frame or two, so the last frame stays up until then and the
+    // still art stays out of the way (lobby.css), instead of being styled
+    // and drawn for those frames (about 85 ms on a 4× slowed CPU, 15 Dec
+    // 2026). A look not made yet shows the still art while it loads.
+    const madeAhead =
+      lobbyStep && !!scene?.loaded({ champion, skin: worn ?? null });
     piece = LOOK_ITEM_BY_ID[id] ?? JOURNEY_ITEM_BY_ID[id];
     look =
       selection || host.dataset.previewLook !== undefined
@@ -582,14 +630,19 @@ export function mountShopPreview(
       host.removeAttribute("aria-busy");
       game?.canvas?.remove();
     } else {
-      if (retainPose) host.classList.add("is-ready");
+      if (retainPose || madeAhead) host.classList.add("is-ready");
       host.setAttribute("aria-busy", "true");
       if (game?.canvas) {
         host.appendChild(game.canvas);
         // Phaser also keeps its own parent for resize/bounds calculations.
         game.scale.parent = host;
-        game.scale.refresh();
-        resizeStage();
+        // Measured once the page is laid out: the size observer, observing
+        // the new host, calls resizeStage, which refreshes Phaser's scale
+        // first. Measuring here, in the middle of a switch (a Lobby arrow,
+        // a Shop card), made the browser restyle and lay out the page
+        // inside the tap: about 100 ms of a 4× slowed CPU's 200–300 ms
+        // switch (15 Dec 2026).
+        refreshScale = true;
       }
       // Let the selected card and matching fallback paint before generating
       // any uncached SVG parts. Rapid taps coalesce into the newest selection.
@@ -615,6 +668,9 @@ export function mountShopPreview(
     create() {
       if (disposed) return;
       scene = this;
+      // A canvas renders an SVG image's vectors on every draw: each part
+      // is painted once and drawn from its pixels (animation/rig-raster.ts).
+      keepRigPartsAsPixels(this);
       this.floor = this.add.graphics().setDepth(0);
       this.aura = this.add
         .graphics()
@@ -688,24 +744,69 @@ export function mountShopPreview(
       });
       this.load.start();
     }
+    /** Whether a look's parts are all textures already (no building). */
+    loaded(look: PreparedLook) {
+      return lookKeys(look).every((key) =>
+        cached.get(key)?.every((a) => this.textures.exists(a.key)),
+      );
+    }
+    /**
+     * Make the next prepared look not made yet: its parts' SVG and their
+     * textures, at the scale the look on show was loaded at. Only while
+     * that look is on show and nothing else loads; a selection made
+     * meanwhile is shown once this load ends.
+     */
+    prepareNext() {
+      if (
+        disposed ||
+        this.loading ||
+        !ready ||
+        !drawn ||
+        !visible ||
+        suspended ||
+        document.hidden
+      )
+        return schedulePrepare();
+      // How many are made, on the stage for the visual tests.
+      host.dataset.prepared = String(
+        prepared.filter((l) => this.loaded(l)).length,
+      );
+      const look = prepared.find((l) => !this.loaded(l));
+      if (!look) return;
+      const missing = [
+        ...assets(null, look.champion),
+        ...(look.skin ? assets(look.skin, look.champion) : []),
+      ].filter((a) => !this.textures.exists(a.key));
+      if (!missing.length) return schedulePrepare();
+      this.loading = true;
+      loadRigTextures(this, missing);
+      this.load.once("complete", () => {
+        this.loading = false;
+        if (disposed) return;
+        if (this.selection !== revision) this.select();
+        else schedulePrepare();
+      });
+      this.load.start();
+    }
     /** A discarded rig no longer pins textures, even if image decoding failed. */
     trimCache() {
-      while (cached.size > (loadedScale >= 3 ? 3 : 8)) {
-        const key = cached.keys().next().value!;
-        for (const asset of cached.get(key)!) {
-          for (const texture of [
-            asset.key,
-            ...SKINS.map((skin) => `${skin}:${asset.key}`),
-          ])
-            if (this.textures.exists(texture)) this.textures.remove(texture);
-        }
+      // The look on show and the looks made ahead stay; the oldest others
+      // go once the cache holds more than its cap.
+      const keep = new Set(
+        [{ champion, skin: worn }, ...prepared].flatMap(lookKeys),
+      );
+      const cap = Math.max(loadedScale >= 3 ? 3 : 8, keep.size);
+      for (const key of [...cached.keys()]) {
+        if (cached.size <= cap) break;
+        if (keep.has(key)) continue;
+        for (const asset of cached.get(key)!)
+          if (this.textures.exists(asset.key)) this.textures.remove(asset.key);
         cached.delete(key);
       }
     }
     paintFloor() {
       this.floor.clear();
       if (selection) return;
-      const feet = framing.y + WORLD_ART.fighterFeet * framing.scale;
       // The light itself (glow, lit disc and ring) is the stage's own layer
       // behind the canvas (stage-light.ts, owner's option C): the rig draws
       // only the fighter's contact shadow, the champion's ground ellipse
@@ -714,16 +815,11 @@ export function mountShopPreview(
       const art = framing.scale / 2,
         width = 2 * menuFootprint(champion) * art;
       // The rig stands raised onto the stage's floor line (stageLift), so
-      // its ground lies there too: the standard feet line, moved only by
-      // how far that line lies from it.
+      // its ground lies there too (stageGroundPoint).
+      const ground = stageGroundPoint(framing, champion, raise(), false);
       this.floor
         .fillStyle(0x040d20, 0.4)
-        .fillEllipse(
-          framing.x,
-          feet + (groundDrop(champion) - raise()) * art,
-          width,
-          width * MENU_GROUND_FLAT,
-        );
+        .fillEllipse(ground.x, ground.y, width, width * MENU_GROUND_FLAT);
     }
     update(_time: number, delta: number) {
       if (
@@ -782,27 +878,25 @@ export function mountShopPreview(
       this.aura.clear();
       this.auraFront.clear();
       const auraId = look.aura;
+      // The stage's one ground point, the shadow's centre: the aura and
+      // the skin's floor effects lie on it (stageGroundPoint).
+      const ground = stageGroundPoint(framing, champion, raise(), selection);
       // The aura lies on the fighter's own shadow: same centre, same
       // flatness, a ring a little wider than the shadow.
       let auraScale = previewAuraScale(framing),
-        auraX = x,
-        auraY = y + WORLD_ART.fighterFeet * framing.scale,
         flat = MENU_GROUND_FLAT,
         lift: number | undefined;
       if (selection) {
-        const shadow = menuShadow(champion);
-        // SVG frame (-20 -40 240 250) at two canvas pixels per art unit;
-        // the size is the game's one aura size (aura-size.ts), against this
-        // fighter's shadow.
-        auraX = (shadow.cx + 20) * 2;
-        auraY = (shadow.cy - raise() + 40) * 2;
+        // The game's one aura size (aura-size.ts) at two canvas pixels per
+        // art unit, against this fighter's shadow.
         auraScale = auraSizeFor(2) * menuFootprintScale(champion);
         lift = 0;
       } else {
-        // The Shop's stage: the same ground point and footprint.
-        auraY += (groundDrop(champion) * framing.scale) / 2;
+        // The Shop's stage: the same footprint.
         auraScale *= menuFootprintScale(champion);
       }
+      const auraX = ground.x,
+        auraY = ground.y;
       this.aura.setScale(auraScale);
       this.auraFront.setScale(auraScale);
       if (auraId)
@@ -822,7 +916,7 @@ export function mountShopPreview(
       // The Lobby's canvas edges: particles fade out before them.
       rig.fadeBounds = lobbyBounds;
       rig.root.setScale(framing.scale);
-      rig.render(pose, x, y, clock, 1, paused && motion.matches);
+      rig.render(pose, x, y, clock, 1, paused && motion.matches, ground.y);
       if (!drawn) {
         drawn = true;
         const selected = revision;
@@ -832,6 +926,8 @@ export function mountShopPreview(
           host.classList.add("is-ready");
           host.removeAttribute("aria-busy");
           syncControls();
+          // Shown: now the looks around it, in quiet moments.
+          schedulePrepare();
         });
       }
       host.dataset.animationTime = String(Math.round(clock));
@@ -873,12 +969,25 @@ export function mountShopPreview(
         // Measures each frame for the frame-rate line once it asks.
         postBoot: (booted) => {
           const step = booted.step.bind(booted);
+          // Our drawing, timed: only the frames the cap lets through.
           booted.step = (time: number, delta: number) => {
             if (!measure) return step(time, delta);
-            measure.frame(time);
             const start = performance.now();
             step(time, delta);
             measure.draw(time, performance.now() - start);
+          };
+          // About 60 a second on any screen, evenly (frame-cap.ts), as the
+          // Plaza and battles are. Uncapped, Phaser drew at every refresh:
+          // on a 164 Hz screen the browser then dropped frames unevenly,
+          // and the fighter came at 59 a second with a quarter of its
+          // frames late (owner's PC read-out, 15 Dec 2026). Skipped
+          // frames' time goes to the next frame drawn.
+          capGameFrames(booted);
+          // Every refresh, drawn or not: the screen's own rate.
+          const capped = booted.step;
+          booted.step = (time: number, delta: number) => {
+            measure?.frame(time);
+            capped(time, delta);
           };
         },
       },
@@ -891,6 +1000,7 @@ export function mountShopPreview(
   const dispose: ShopPreviewHandle = Object.assign(
     () => {
       disposed = true;
+      cancelPrepare();
       cancelAnimationFrame(settleFrame);
       host.classList.remove("is-ready");
       cancelSelection();
@@ -950,6 +1060,16 @@ export function mountShopPreview(
           resolution,
           textures: loadedScale,
         };
+      },
+      prepare(looks: readonly PreparedLook[]) {
+        // As a stage names its skin (updatePanel): a Shop skin or none.
+        prepared = looks.map((l) => ({
+          champion: l.champion,
+          skin: l.skin && CHAMPION_SKIN_BY_ID[l.skin.skin] ? l.skin : null,
+        }));
+        cancelPrepare();
+        host.dataset.prepared = "0";
+        if (ready && drawn) schedulePrepare();
       },
       play(state: AnimationState, ms: number) {
         // Reduced motion: a still fighter (the clock does not run).

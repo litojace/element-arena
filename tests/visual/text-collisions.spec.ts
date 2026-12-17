@@ -35,8 +35,10 @@ const SCREENS = [
 // (CI, 18 Nov 2026).
 const SERVER_TIME = Date.parse("2026-11-22T08:01:00Z");
 // Text painted over a picture on purpose: a fighter card's name and element
-// over its art, a raid trophy's name over its painting.
-const OVER_ART = ".roster-card-art, .pf-trophy";
+// over its art, a raid trophy's name over its painting, and the Lobby's top
+// bar over the den behind it (docs/lobby-dens.md: no band over the room; its
+// moving pieces are small boxes of their own, "Moving pieces, composited").
+const OVER_ART = ".roster-card-art, .pf-trophy, .den-art";
 
 async function collisions(page: Page, where: string) {
   await page.waitForTimeout(500);

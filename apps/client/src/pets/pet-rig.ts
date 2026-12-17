@@ -32,12 +32,33 @@
  */
 import type {
   PetAccessory,
+  PetLegendPiece,
+  PetMythicForm,
   PetSkin,
   PetSpecies,
 } from "../../../../packages/shared/src/pets";
 import {
+  BLOSSOM_PIN,
+  LURE_BAND,
+  STAFF_TOP,
+  MOSS,
+  SUNFLOWER,
+  TURRET_POLE_TOP,
+  WING_ROOT,
+} from "./legend";
+import { VOID_MOON } from "./mythic/void-mane";
+import { SHELL_CROWN } from "./pet-bodies";
+import {
+  SIGNATURE_SECONDS,
+  isSignature,
+  signatureBody,
+  signatureParts,
+  type PetSignature,
+} from "./mythic-signature";
+import {
   PET_STAND_DROP,
   PET_VIEWS,
+  petHead,
   type PetLayerName,
   type PetView,
 } from "./pet-art";
@@ -107,7 +128,8 @@ export type PetBone =
   | "legBL"
   | "legBR"
   | "accBack"
-  | "accFront";
+  | "accFront"
+  | "accTop";
 interface Bone {
   pivot: [number, number];
   /** What carries it (none: the ground). */
@@ -303,6 +325,7 @@ const WORN_ON_HEAD: ReadonlySet<PetAccessory> = new Set<PetAccessory>([
   "bandana",
   "goggles",
   "knight-helm",
+  "paladin-helm",
   "headphones",
   "flame-mane",
   "dragon-horns",
@@ -315,14 +338,13 @@ const WORN_ON_HEAD: ReadonlySet<PetAccessory> = new Set<PetAccessory>([
   "nebula-crown",
 ]);
 /** Accessories that move of themselves (the part behind the pet). */
-type AccMove = "flap" | "cape" | "flicker" | "halo" | "streak";
+type AccMove = "flap" | "cape" | "flicker" | "halo";
 const ACC_MOVES: Partial<Record<PetAccessory, AccMove>> = {
   "bee-wings": "flap",
   "vine-cape": "cape",
   "hero-cape": "cape",
   "flame-mane": "flicker",
   "starlit-halo": "halo",
-  "comet-crown": "streak",
 };
 /** Where each accessory's own move turns (art units), from the front... */
 const ACC_PIVOT: Partial<Record<PetAccessory, [number, number]>> = {
@@ -342,6 +364,144 @@ const ACC_PIVOT_SIDE: Partial<Record<PetAccessory, [number, number]>> = {
   "starlit-halo": [51.5, 12],
   "comet-crown": [51, 20.5],
 };
+
+/**
+ * A Mythical's ornament or a Legendary's piece (the `accTop` layer,
+ * pet-art.ts): how it moves on its own and where it turns, by view (art
+ * units, before PET_STAND_DROP). By its form or its Legendary piece, else
+ * by what it wears (docs/pets/mythic.md, docs/pets/legendary.md).
+ */
+export type TopMove =
+  | "comet"
+  | "bloom"
+  | "fan"
+  | "halo"
+  | "moon"
+  | "twinkle"
+  | "sway"
+  | "flutter"
+  | "flag"
+  | "rock"
+  | "lure"
+  | "sunturn"
+  | "wobble"
+  | "flicker"
+  | "beat";
+const TOP_BY_FORM: Partial<Record<PetMythicForm, TopMove>> = {
+  "aurora-veil": "bloom",
+  "reef-crest": "fan",
+  "world-canopy": "halo",
+  "void-mane": "moon",
+};
+const TOP_BY_LEGEND: Record<PetLegendPiece, TopMove> = {
+  "blossom-pin": "sway",
+  "winged-helm": "flutter",
+  "fortress-turret": "flag",
+  "moon-staff": "rock",
+  "lure-crown": "lure",
+  "sunflower-crown": "sunturn",
+  "moss-crown": "wobble",
+  "flame-crest": "flicker",
+  "dragon-wings": "beat",
+};
+/**
+ * What carries a Legendary piece, where it isn't what its skin wears: a
+ * crown on the head, wings on the back (the rest ride what their skin
+ * wears, or the body).
+ */
+const LEGEND_CARRIER: Partial<Record<PetLegendPiece, "head" | "body">> = {
+  "lure-crown": "head",
+  "dragon-wings": "body",
+};
+const TOP_BY_ACC: Partial<Record<PetAccessory, TopMove>> = {
+  "comet-crown": "comet",
+  "nebula-crown": "twinkle",
+};
+/** Over its shell's centre scute (pet-bodies.ts SHELL_CROWN), `dy` down. */
+function crownPivots(dy: number) {
+  return Object.fromEntries(
+    Object.entries(SHELL_CROWN).map(([v, { x, y }]) => [v, [x, y + dy]]),
+  ) as Record<PetView, [number, number]>;
+}
+function legendCarrier(
+  skin: PetSkin,
+  base: Skeleton,
+): "head" | "body" | undefined {
+  const want = skin.legend && LEGEND_CARRIER[skin.legend.piece];
+  return want && base[want] ? want : undefined;
+}
+const TOP_PIVOT: Record<
+  TopMove,
+  { front: [number, number] } & Partial<Record<PetView, [number, number]>>
+> = {
+  // The comet's star.
+  comet: { front: [50, 20], side: [51, 20.5], front3q: [50.5, 20.3] },
+  // The bloom's base, on its crown.
+  bloom: { front: [50, 37], side: [51.5, 37], front3q: [50.5, 37] },
+  // World Seed's halo over its canopy (it only bobs: no turn).
+  halo: { front: [50, 17] },
+  // Void Howler's moon (pet-mythic forms: mythic/void-mane.ts).
+  moon: VOID_MOON,
+  // The star over a nebula crown, its crown grown 1.25 on a Shellkin's
+  // small head (pet-art.ts): its head's anchor less 11.2 × 1.25.
+  twinkle: {
+    front: [50, 37.4],
+    front3q: [31, 38.8],
+    side: [14.4, 30.9],
+    back3q: [31, 38.8],
+    back: [50, 37.4],
+  },
+  // The sea fan's foot: where a piece stands on the shell.
+  fan: crownPivots(0),
+  // Spring Festival's blossom pin, on its crown (legend/blossom-pin.ts).
+  sway: Object.fromEntries(
+    Object.entries(BLOSSOM_PIN).map(([v, { x, y }]) => [v, [x, y]]),
+  ) as Record<PetView, [number, number]>,
+  // Sky Paladin's helm's middle: its wings and plume flutter from there.
+  flutter: { front: [50, 35], side: [51, 35.5], front3q: [50.5, 35] },
+  // Golden Fortress's pole top, over the turret on its centre scute.
+  flag: crownPivots(-(TURRET_POLE_TOP - 2.5)),
+  // Moon Tide's staff top, on its centre scute: its moon rocks there.
+  rock: crownPivots(-STAFF_TOP),
+  // Abyssal Emperor's crown band on its head (legend/lure-crown.ts).
+  lure: Object.fromEntries(
+    PET_VIEWS.map((v) => {
+      const h = petHead("shellkin", v);
+      return [v, [h.x, h.y + LURE_BAND]];
+    }),
+  ) as Record<PetView, [number, number]>,
+  // Sunflower Sovereign's flower's middle (legend/sunflower-crown.ts).
+  sunturn: SUNFLOWER,
+  // Ancient Grove's mossy mound (legend/moss-crown.ts).
+  wobble: MOSS,
+  // Inferno Mane's flames' foot on its crown (legend/flame-crest.ts).
+  flicker: Object.fromEntries(
+    PET_VIEWS.map((v) => {
+      const h = petHead("quillpup", v);
+      return [v, [h.x, h.y + 2]];
+    }),
+  ) as Record<PetView, [number, number]>,
+  // Dragonling's wings' roots on its back (legend/dragon-wings.ts).
+  beat: WING_ROOT,
+};
+export function topMoveOf(skin: PetSkin): TopMove | undefined {
+  return (
+    (skin.mythic && TOP_BY_FORM[skin.mythic.form]) ||
+    (skin.legend && TOP_BY_LEGEND[skin.legend.piece]) ||
+    (skin.accessory && TOP_BY_ACC[skin.accessory]) ||
+    undefined
+  );
+}
+export function topPivot(
+  skin: PetSkin,
+  view: PetView,
+  fallback: [number, number],
+): [number, number] {
+  const move = topMoveOf(skin);
+  if (!move) return fallback;
+  const [x, y] = TOP_PIVOT[move][view] ?? TOP_PIVOT[move].front;
+  return [x, y + PET_STAND_DROP[skin.species]];
+}
 
 /** The bone each layer turns on. */
 export function boneOf(layer: PetLayerName): PetBone {
@@ -389,6 +549,11 @@ export function skeletonFor(skin: PetSkin, view: PetView = "front"): Skeleton {
     ...base,
     accBack: { pivot: accPivot, parent: carrier },
     accFront: { pivot: accPivot, parent: carrier },
+    accTop: {
+      pivot: topPivot(skin, view, accPivot),
+      // A Legendary piece worn on the head rides it, whatever it wears.
+      parent: legendCarrier(skin, base) ?? carrier,
+    },
   };
 }
 /** Parents before children: the order to work out each bone's matrix. */
@@ -410,6 +575,7 @@ const BONE_ORDER: readonly PetBone[] = [
   "legBR",
   "accBack",
   "accFront",
+  "accTop",
 ];
 
 /* --------------------------------------------------------------- tricks */
@@ -417,9 +583,11 @@ const BONE_ORDER: readonly PetBone[] = [
 /**
  * Something a pet does for a moment: a tap on it, its person's emote or
  * pair emote, a catch, another pet met on the way, a power in a match; or
- * on its own, a sniff at the ground round its person (pet-roam.ts).
+ * on its own, a sniff at the ground round its person (pet-roam.ts); or a
+ * Mythical's signature move (pets/mythic-signature.ts).
  */
 export type PetTrick =
+  | PetSignature
   | "hop"
   | "spin"
   | "dance"
@@ -429,7 +597,9 @@ export type PetTrick =
   | "sniff"
   | "curl"
   | "shake"
-  | "tuck";
+  | "tuck"
+  /** A Legendary showing off its own piece (docs/pets/legendary.md). */
+  | "flaunt";
 /** How long each trick lasts (s); a dance lasts as long as its person's. */
 export const PET_TRICK_SECONDS: Record<PetTrick, number> = {
   hop: 0.9,
@@ -442,6 +612,8 @@ export const PET_TRICK_SECONDS: Record<PetTrick, number> = {
   curl: 1.6,
   shake: 0.9,
   tuck: 1.8,
+  flaunt: 1.2,
+  ...SIGNATURE_SECONDS,
 };
 
 /**
@@ -462,6 +634,27 @@ export const PET_MOVES: Record<
   {
     /** Its lengths a stride (shorter: quicker little steps). */
     stride: number;
+    /**
+     * Its feet while it stands (owner, 15 Dec: "phần chân của cả rùa và nhím
+     * ko di chuyển vậy cứng đơ"): every so many seconds (between the two) a
+     * foot lifts this high (art units), steps this far forward and sets down
+     * again over `dur` seconds, now and then the other straight after (a
+     * shift of its weight). None for a flier (its feet hang and paddle).
+     */
+    feet: {
+      every: readonly [number, number];
+      lift: number;
+      step: number;
+      /**
+       * Seen from the front or back: how far the foot swings out and turns
+       * at its hip (a Shellkin's legs lift into its shell's shade, so its
+       * shuffle shows by the swing).
+       */
+      out: number;
+      turn: number;
+      dur: number;
+      again: number;
+    } | null;
     /** What it does of its own accord while it stands. */
     idle: readonly Fidget[];
     /** A tap on it, in turn. */
@@ -480,6 +673,7 @@ export const PET_MOVES: Record<
 > = {
   sproutling: {
     stride: 1.7,
+    feet: null,
     idle: ["look", "wag", "stretch", "flutter"],
     tap: ["hop", "cheer", "giggle"],
     power: "cheer",
@@ -489,6 +683,16 @@ export const PET_MOVES: Record<
   },
   quillpup: {
     stride: 1.15,
+    // Quick little taps, a hop from foot to foot.
+    feet: {
+      every: [1.2, 2.6],
+      lift: 3.2,
+      step: 1,
+      out: 0.3,
+      turn: 0.12,
+      dur: 0.34,
+      again: 0.5,
+    },
     idle: ["look", "nose", "ruffle", "stretch"],
     tap: ["curl", "shake", "sniff"],
     power: "curl",
@@ -498,6 +702,16 @@ export const PET_MOVES: Record<
   },
   shellkin: {
     stride: 2.4,
+    // A slow shuffle: a foot lifts low and plods a little forward.
+    feet: {
+      every: [1.8, 3.6],
+      lift: 2.2,
+      step: 1.8,
+      out: 1.6,
+      turn: 0.3,
+      dur: 0.62,
+      again: 0.4,
+    },
     idle: ["look", "peek", "stretch"],
     tap: ["tuck", "love", "sniff"],
     power: "tuck",
@@ -506,6 +720,34 @@ export const PET_MOVES: Record<
     greet: "love",
   },
 };
+
+type PetMoves = (typeof PET_MOVES)[PetSpecies];
+const ownMoves = new Map<string, PetMoves>();
+/**
+ * A pet's moves: its species', and besides them a Mythical's signature
+ * move (pets/mythic-signature.ts) or a Legendary's flaunt of its own piece:
+ * first in its taps, among what it does while it waits, and (a Mythical's)
+ * its hello on the stage.
+ */
+export function petMoves(skin: PetSkin): PetMoves {
+  const own = PET_MOVES[skin.species];
+  // A Legendary's own move: it flaunts its piece.
+  const sig = skin.mythic?.signature ?? (skin.legend ? "flaunt" : undefined);
+  if (!sig) return own;
+  let moves = ownMoves.get(skin.id);
+  if (!moves)
+    ownMoves.set(
+      skin.id,
+      (moves = {
+        ...own,
+        tap: [sig, ...own.tap],
+        show: [sig, ...own.show],
+        // (A Legendary's hello stays its species'.)
+        greet: skin.mythic ? sig : own.greet,
+      }),
+    );
+  return moves;
+}
 /**
  * Its sides on a turntable, an eighth of a turn each: face, three-quarters
  * left, its left, its back three-quarters left, its back, and the same on
@@ -700,6 +942,13 @@ export function trickPose(trick: PetTrick, p: number, t: number) {
       const c = holdIn(q);
       return { lift: 0, tilt: 0, sx: 1 + c * 0.03, sy: 1 - c * 0.06 };
     }
+    case "flaunt": {
+      // Up proud as its piece shows off.
+      const on = holdIn(q);
+      return { lift: 2 * on, tilt: 0, sx: 1 - 0.02 * on, sy: 1 + 0.05 * on };
+    }
+    default:
+      return signatureBody(trick, q, t);
   }
 }
 /** 0 → 1 over its first quarter, held, → 0 over its last quarter. */
@@ -810,6 +1059,10 @@ export class PetAnimator {
   private gaze = 0;
   private gazeTo = 0;
   private gazeIn: number;
+  /** Its feet while it stands: the next step's wait, which foot, how far in. */
+  private footIn = 1.2;
+  private footSide: 0 | 1 = 0;
+  private footT = -1;
   private fidget: Fidget | null = null;
   private fidgetT = 0;
   private fidgetIn: number;
@@ -1014,6 +1267,43 @@ export class PetAnimator {
     Object.assign(P.footL, { x: fl.x, y: fl.y });
     Object.assign(P.footR, { x: fr.x, y: fr.y });
     const air = clamp(i.air ?? (i.airborne ? 1 : 0), 0, 1);
+    // Standing, its feet are never frozen: now and then one lifts and sets
+    // down, sometimes the other straight after (PET_MOVES feet).
+    const stand = (1 - w) * (1 - air) * (i.trick ? 0 : 1);
+    const feet = PET_MOVES[species].feet;
+    if (feet) {
+      if (this.footT < 0) {
+        this.footIn -= dt;
+        if (this.footIn <= 0 && stand > 0.5) {
+          this.footT = 0;
+          this.footSide = this.rnd() < 0.5 ? 0 : 1;
+        }
+      } else {
+        this.footT += dt / feet.dur;
+        if (this.footT >= 1) {
+          // Its weight shifts: the other foot straight after, now and then.
+          const again = this.rnd() < feet.again;
+          this.footT = again ? 0 : -1;
+          this.footSide = (1 - this.footSide) as 0 | 1;
+          if (!again)
+            this.footIn =
+              feet.every[0] + this.rnd() * (feet.every[1] - feet.every[0]);
+        }
+      }
+      if (this.footT >= 0) {
+        const up = Math.sin(Math.PI * this.footT) * stand;
+        const foot = this.footSide ? P.footR : P.footL;
+        foot.y -= up * feet.lift;
+        // Forward is -x (the art faces left); seen from the front or back,
+        // only up, a little out.
+        foot.x += side
+          ? -up * feet.step
+          : (this.footSide ? 1 : -1) * up * feet.out;
+        foot.r += (this.footSide ? 1 : -1) * up * feet.turn;
+        // The other foot takes its weight.
+        P.body.r += (this.footSide ? -1 : 1) * up * 0.012;
+      }
+    }
     if (air) {
       // Feet hang and paddle a little in the air.
       const d = Math.sin(t * 5) * 0.8;
@@ -1313,9 +1603,85 @@ export class PetAnimator {
       P.accBack.y = h;
       P.accFront.y = h;
     }
-    if (move === "streak") {
-      P.accBack.r = swayBack * 0.5 + Math.sin(t * 4) * 0.04;
+    // A Mythical's ornament: the comet flies, bobbing, its tail
+    // stretching as it goes; a bloom sways and breathes; a sea fan sways
+    // as if under water.
+    const top = topMoveOf(this.skin);
+    if (top === "comet") {
+      P.accTop.y = Math.sin(t * 3.1) * 1.1 - (moving ? 0.6 : 0);
+      P.accTop.r = Math.sin(t * 2.3) * 0.05 + (moving ? -0.08 : 0);
+      P.accTop.sx = 1 + Math.sin(t * 7) * 0.03 + (moving ? 0.06 : 0);
+    } else if (top === "bloom") {
+      P.accTop.r = Math.sin(t * 1.7) * 0.07;
+      P.accTop.sx = P.accTop.sy = 1 + Math.sin(t * 2.4) * 0.035;
+    } else if (top === "halo") {
+      // World Seed's halo: both its halves (far on accBack, near on accTop).
+      const h = Math.sin(t * 2.2) * 1.2;
+      P.accBack.y = h;
+      P.accTop.y = h;
+    } else if (top === "moon") {
+      // Void Howler's moon rocks and bobs over its head.
+      P.accTop.r = Math.sin(t * 1.4) * 0.1;
+      P.accTop.y = Math.sin(t * 2) * 1.3;
+    } else if (top === "twinkle") {
+      // The star over Nebula Shell's crown flares now and then, turning.
+      P.accTop.sx = P.accTop.sy = 1 + 0.2 * Math.max(0, Math.sin(t * 3));
+      P.accTop.r = Math.sin(t * 0.8) * 0.15;
+    } else if (top === "fan") {
+      P.accTop.r = Math.sin(t * 1.3) * 0.09 + Math.sin(t * 2.9) * 0.03;
+    } else if (top === "sway") {
+      // Spring Festival's blossom pin and strands sway, more on the move.
+      P.accTop.r = Math.sin(t * 2.1) * (moving ? 0.09 : 0.05);
+    } else if (top === "flutter") {
+      // Sky Paladin's wings and plume flutter, faster on the move.
+      P.accTop.sy = 1 + Math.sin(t * (moving ? 14 : 5)) * 0.05;
+      P.accTop.r = Math.sin(t * 1.9) * 0.03;
+    } else if (top === "flag") {
+      // Golden Fortress's pennant waves in the wind.
+      P.accTop.sx = 1 + Math.sin(t * 6) * 0.08;
+      P.accTop.sy = 1 + Math.sin(t * 6 + 1.3) * 0.06;
+      P.accTop.r = Math.sin(t * 3) * 0.06;
+    } else if (top === "rock") {
+      // Moon Tide's moon rocks on its staff, a boat on the tide.
+      P.accTop.r = Math.sin(t * 1.6) * 0.14;
+    } else if (top === "lure") {
+      // Abyssal Emperor's lures bob.
+      P.accTop.y = Math.sin(t * 2.2) * 1;
+      P.accTop.r = Math.sin(t * 1.5 + 0.5) * 0.05;
+    } else if (top === "sunturn") {
+      // Sunflower Sovereign's flower slowly turns, its petals breathing.
+      P.accTop.sx = 1 - 0.14 * (0.5 + 0.5 * Math.sin(t * 0.7));
+      P.accTop.sy = 1 + Math.sin(t * 2.2) * 0.03;
+      P.accTop.r = Math.sin(t * 0.9) * 0.05;
+    } else if (top === "wobble") {
+      // Ancient Grove's mushrooms wobble in their moss.
+      P.accTop.r = Math.sin(t * 2.6) * 0.08;
+      P.accTop.sy = 1 + Math.sin(t * 3.1) * 0.03;
+    } else if (top === "flicker") {
+      // Inferno Mane's crest of flames flickers.
+      P.accTop.sy = 1 + 0.1 * Math.sin(t * 11) + 0.05 * Math.sin(t * 17);
+      P.accTop.sx = 1 - 0.04 * Math.sin(t * 13);
+      P.accTop.r = Math.sin(t * 5) * 0.04;
+    } else if (top === "beat") {
+      // Dragonling's wings beat, faster on the move.
+      const k = moving ? 0.3 : 0.18;
+      P.accTop.sx = 1 - k * (0.5 + 0.5 * Math.sin(t * (moving ? 12 : 6)));
     }
+
+    // ---- a Legendary flaunting its piece: its own move, bigger ----
+    if (trick === "flaunt") {
+      const on = holdIn(q),
+        k = 1 + 2.5 * on;
+      P.accTop.r *= k;
+      P.accTop.y *= k;
+      P.accTop.sx = 1 + (P.accTop.sx - 1) * k;
+      P.accTop.sy = 1 + (P.accTop.sy - 1) * k;
+      P.head.r += 0.1 * on;
+      P.eyes.sy *= 1 - 0.4 * on;
+    }
+
+    // ---- a Mythical's signature move, over what it wears ----
+    if (isSignature(trick)) signatureParts(P, trick, q, t, view);
 
     // ---- a spin: what trails (ears, tail, the sprout) lags the turn ----
     if (spin) {

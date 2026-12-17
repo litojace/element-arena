@@ -12,6 +12,8 @@
  * effects engine (fx-engine.ts), so the graphics levels thin them out
  * like any effect; Low and reduced motion draw none.
  */
+import { mythicSprites, type MythicSprite } from "./mythic-fx";
+import { drawMythicInFight } from "./mythic-fx-battle";
 import type Phaser from "phaser";
 import type { Fx, ParticleKind } from "../fx-engine";
 import {
@@ -22,6 +24,7 @@ import {
 } from "../../../../packages/shared/src/pets";
 import { PET_VIEWS, colorNumber, petShadowSpan, type PetView } from "./pet-art";
 import {
+  PET_STILL_BOX,
   PET_TEXTURE as TEXTURE,
   paintPetParts,
   paintPetViews,
@@ -44,7 +47,13 @@ import {
   type PetTrick,
 } from "./pet-rig";
 import { PetRoam, stroll } from "./pet-roam";
-import { PET_FOLLOW_SCALE, PetGait, petLift, trickLift } from "./pet-gait";
+import {
+  PET_FOLLOW_SCALE,
+  PetGait,
+  petLift,
+  petShade,
+  trickLift,
+} from "./pet-gait";
 export { preparePets } from "./pet-paint";
 import { addCanvasTexture } from "../canvas-texture";
 import { reducedMotion } from "../reduced-motion";
@@ -172,6 +181,10 @@ export class PetFollower {
   private partsAsked = false;
   private readonly anim: PetAnimator;
   private mats: Partial<Record<PetBone, Mat>> = {};
+  /** A Mythical's sprites this frame (mythic-fx.ts), reused. */
+  private sprites: MythicSprite[] = [];
+  /** Whether it went anywhere this frame. */
+  private going = false;
   private order: PetPart[] = [];
   /** The parts drawn last frame (one view's). */
   private shown?: readonly PetPart[];
@@ -256,7 +269,11 @@ export class PetFollower {
     if (this.image) return;
     this.image = this.scene.add
       .image(0, 0, this.keyOf((this.texView = this.view)))
-      .setOrigin(0.5, 0.92)
+      // Its feet where the art's are, inside the room round it (PET_STILL_BOX).
+      .setOrigin(
+        (50 - PET_STILL_BOX.x) / PET_STILL_BOX.size,
+        (92 - PET_STILL_BOX.y) / PET_STILL_BOX.size,
+      )
       .setVisible(false);
     // Its parts with it, while the battle loads: they used to be made on
     // the first frame the battle had room for them, which on a phone that
@@ -428,6 +445,7 @@ export class PetFollower {
     this.trickT = trick ? Math.max(0, this.trickT - sec) : 0;
     if (this.trickT === 0) this.trick = null;
     const moving = Math.hypot(dx, dy) / Math.max(1, f.delta) > 0.02;
+    this.going = moving;
     // Its pace in its own lengths a second (its feet step to it).
     const pace = moving
       ? ((Math.hypot(dx, dy) / Math.max(1, f.delta)) * 1000) / PET_SIZE
@@ -572,7 +590,7 @@ export class PetFollower {
       else img.clearTint();
     }
     // Its shadow on the ground, smaller as it rises.
-    const shade = Math.max(0.4, 1 - lift / 30);
+    const shade = petShade(lift);
     // A Shellkin's its shell's on the floor, as in the Lobby (pet-art.ts,
     // SHELLKIN_SHADOW); the others' as always.
     const span = petShadowSpan(this.skin, parts ? this.anim.view : drawn),
@@ -607,7 +625,8 @@ export class PetFollower {
         : colorNumber(this.skin.glow);
       f.fx.glow(this.x, this.y - lift - 6, 21, color, 0.32 * pulse, true);
     }
-    const effect = this.skin.effect;
+    // (A Mythical's head sprites take the place of its particles.)
+    const effect = this.skin.mythic ? undefined : this.skin.effect;
     if (effect) {
       const look = PARTICLES[effect];
       f.fx.trail(
@@ -725,6 +744,41 @@ export class PetFollower {
         .setDepth(f.depth + i++ * 1e-7);
       if (tint) image.setTint(tint);
       else image.clearTint();
+    }
+    // A Mythical's aura and head sprites (mythic-fx.ts), on High and
+    // Medium, where the battle has room for its skin's effects.
+    if (
+      this.skin.mythic &&
+      !f.reduced &&
+      f.ambient &&
+      f.alpha >= 1 &&
+      f.fx.lavish
+    ) {
+      mythicSprites(
+        this.skin,
+        f.fx.time,
+        { view: this.anim.view, moving: this.going },
+        this.sprites,
+      );
+      // Its aura where it stands: its spot and facing, never its pose
+      // (translate(x, y) · scale(face k, k) · translate(-50, -92)).
+      const ground: Mat = [
+        this.anim.face * k,
+        0,
+        0,
+        k,
+        this.x - this.anim.face * k * 50,
+        this.y - k * 92,
+      ];
+      drawMythicInFight(
+        f.fx,
+        this.sprites,
+        f.fx.time,
+        base,
+        { accTop: mats.accTop, body: mats.body },
+        ground,
+        lift,
+      );
     }
   }
   destroy() {

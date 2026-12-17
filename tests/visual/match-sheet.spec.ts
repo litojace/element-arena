@@ -422,11 +422,24 @@ for (const size of SIZES) {
           .evaluateAll((cells) =>
             cells.map((c) => getComputedStyle(c).boxShadow),
           );
+        // Read from the --team-* tokens, so the test follows the one pair.
+        const [blue, red] = await page.evaluate(() =>
+          ["--team-blue", "--team-red"].map((token) => {
+            const probe = document.createElement("i");
+            probe.style.color = `var(${token})`;
+            document.body.append(probe);
+            const rgb = getComputedStyle(probe).color;
+            probe.remove();
+            return rgb;
+          }),
+        );
+        expect(blue).toMatch(/^rgb\(/);
+        expect(red).toMatch(/^rgb\(/);
         expect(edges).toHaveLength(4);
-        expect(edges[1]).toContain("rgb(124, 196, 255)");
-        expect(edges[2]).toContain("rgb(255, 138, 150)");
-        expect(edges[3]).toContain("rgb(255, 138, 150)");
-        expect(edges[0]).not.toContain("rgb(124, 196, 255)");
+        expect(edges[1]).toContain(blue);
+        expect(edges[2]).toContain(red);
+        expect(edges[3]).toContain(red);
+        expect(edges[0]).not.toContain(blue);
         // The content never needs dragging sideways.
         expect(
           await overlay

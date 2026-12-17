@@ -131,6 +131,13 @@ import {
   type OnlinePlayer,
 } from "../../../packages/shared/src/accounts.js";
 import { TickClock } from "./tick-clock.js";
+import {
+  FOUNDER_API,
+  founderBodies,
+  installFounderRoutes,
+  type FounderOptions,
+} from "./iap/routes.js";
+import { installMailRoutes } from "./mail/routes.js";
 import { ZodError } from "zod";
 import type { Request, Response, NextFunction } from "express";
 import {
@@ -211,6 +218,8 @@ export function createArenaServer(
     chatFreeText?: boolean;
     autoTick?: boolean;
     accounts?: AccountProvider;
+    /** The Founder pack's store checks and records (tests pass fakes). */
+    founder?: FounderOptions;
     /** Collect tick/broadcast/CPU/memory/byte measurements (see diagnostics.ts). */
     diagnostics?: boolean;
     /**
@@ -392,6 +401,7 @@ export function createArenaServer(
   const refusedLogins = new WindowLimits(20, 60000);
   app.use("/api", apiCors(clientOrigins()));
   app.use("/api", apiClock());
+  app.use(FOUNDER_API, founderBodies());
   app.use(express.json({ limit: "4kb" }));
   const http = createServer(app);
   const io = new Server(http, {
@@ -1371,6 +1381,28 @@ export function createArenaServer(
     (event, payload) => io.emit(event, payload),
     announcePush,
   );
+  // The Founder pack's purchases (iap/routes.ts), after the account
+  // routes' origin and rate checks.
+  const founder = installFounderRoutes(
+    app,
+    accounts,
+    options.founder ?? {},
+    connectionLog,
+    options.autoTick !== false,
+  );
+  // System mail (mail/routes.ts): open games hear that mail came.
+  installMailRoutes(app, accounts, {
+    notify(target) {
+      if (target === "all") return void io.emit("mail");
+      for (const socket of io.sockets.sockets.values())
+        if (
+          (socket.data.account as Account | undefined)?.id === target.accountId
+        )
+          socket.emit("mail");
+    },
+    onPlayerChanged: playerChanged,
+    log: connectionLog,
+  });
   /** Signed-in players with a live connection, merged per account. */
   function listOnline(): OnlineList {
     const byAccount = new Map<string, OnlinePlayer>();
@@ -3384,6 +3416,7 @@ export function createArenaServer(
       if (playOfDayTimer) clearInterval(playOfDayTimer);
       if (accountTimer) clearInterval(accountTimer);
       if (diagnosticsTimer) clearInterval(diagnosticsTimer);
+      founder.stop();
       diagnostics.close();
       await new Promise<void>((resolve) => io.close(() => resolve()));
       await presenceHistory.flush();

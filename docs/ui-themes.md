@@ -351,6 +351,24 @@ game was yellow):
     just below (its words' letters and its painted boxes, not empty
     padding). Every language spec runs it on each screen through
     `expectMarksWhole` (`marks-cut.ts`), in every language.
+- **Whole marks** (owner, 15 Dec 2026: "Từ giờ về sau phải kiểm tra kĩ
+  lưỡng những cái này để t đỡ phải bảo m check lại và sửa chửa tốn token",
+  after the Founder title's hearts reached them cut flat on top, missed in
+  several rounds of screenshots). A full screenshot hides a mark a few
+  pixels short. Before a picture goes to the coordinator or the owner,
+  and before a coordinator passes one on:
+  - **Crop and zoom** each small mark (icons, hearts, stars, badges,
+    rings, frame edges, diacritics, the first and last letter of a label)
+    3–4× with nearest-neighbour scaling, so no smoothing hides a cut edge.
+    Each is whole: no flat or cut top or side, nothing clipped by its box,
+    viewBox, mask, `overflow` or `line-height`, nothing touching its
+    border. The report names the crops looked at.
+  - **Inline SVG and CSS masks:** a path's bounds lie inside its
+    `viewBox`, or the box cuts it. Watch arcs: when an arc's two ends are
+    further apart than 2r, SVG scales its radius up until it reaches them
+    (SVG 1.1, F.6.6), and the bigger arc can leave the box. For a mark
+    shared across screens, prefer a unit test that checks its path's
+    bounds against its `viewBox`.
 - **Fonts: no fallback** (owner, 8 Dec 2026: "check kỹ xem có bị lỗi font
   ko nha, rồi xài font ko bị lỗi xuyên suốt luôn", after the 20-heritage
   post drew Đ, ồ, ộ in another face because its generator loaded only
@@ -477,6 +495,14 @@ game was yellow):
   block and a 3 px edge on top, so the row reads as a set, not a rainbow.
   A bot's level (Easy, Normal, Hard) follows the severity ramp
   (`--sev-ok`, `--sev-warn`, `--tx-hot`), not three new hues.
+
+- **The Founder colour** (owner's pick, 15 Dec 2026; docs/founder/). The
+  Founder pack's frame, aura and title share one colour, `--founder`
+  (indigo `#8c9bff`, its deep twin `--founder-deep` `#2b3480`, with
+  platinum `#eef2fb`), in `tokens.css`. Nothing else had it: it sits
+  between Rare's blue and the Spire's violet, and the deep band with
+  platinum tells it apart. It means "supported the game" and nothing else;
+  never a button or a price (gold), never a rarity.
 
 - **Text colour** (owner, 28 Nov 2026: "more colour in text than plain
   cream, above all what needs the player's attention, should stand out or

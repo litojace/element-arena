@@ -28,7 +28,7 @@ import {
 } from "./raid-somnara-art";
 import { menuIcon } from "./menu-icons";
 import { actions as uiActions, button as uiButton } from "./ui/components";
-import { readyButton, type ArenaLoad } from "./briefing-ready";
+import { fillReadyButton, readyButton, type ArenaLoad } from "./briefing-ready";
 import "./screens/raid-cards.css";
 import "./screens/raid-rites.css";
 import { paintRaidParty } from "./raid-party";
@@ -81,6 +81,7 @@ import {
   drawLanternYard,
 } from "./raid-gloomshade-art";
 import {
+  setOverlayMarks,
   setOverlayMarkup,
   LIVE_COUNTDOWN,
   LIVE_NUMBER,
@@ -100,7 +101,7 @@ const time = (s: number) =>
   `${Math.floor(s / 60)}:${Math.floor(s % 60)
     .toString()
     .padStart(2, "0")}`;
-export { portraitAvatar, portraitCosmetics } from "./portraits";
+export { portraitAvatar } from "./portraits";
 /** The result whose saved progress was already fetched, per overlay. */
 const resultProgress = new WeakMap<HTMLElement, string>();
 export function renderRaidUI(
@@ -146,22 +147,8 @@ export function renderRaidUI(
       void loadProgress().catch(() => {});
     }
   } else resultProgress.delete(overlay);
-  // Reveal results after the collapse, without restarting when reward status updates.
-  if (r.result === "victory" && state.phase === "finished") {
-    const id = r.resultId ?? String(r.seed);
-    if (overlay.dataset.raidVictory !== id) {
-      overlay.dataset.raidVictory = id;
-      overlay.classList.add("raid-victory-reveal");
-    }
-  } else {
-    delete overlay.dataset.raidVictory;
-    overlay.classList.remove("raid-victory-reveal");
-  }
-
   if (state.phase === "playing") {
-    overlay.classList.remove("is-rites");
-    document.body.classList.remove("raid-rites-open");
-    overlay.classList.remove("is-countdown", "is-sheet");
+    setOverlayMarks(overlay, {});
     setOverlayMarkup(overlay, "");
     overlay.style.pointerEvents = "none";
     const banner = document.getElementById("spectate")!;
@@ -174,7 +161,7 @@ export function renderRaidUI(
     body = "",
     actions = "";
   // A Spire climb: its own briefing, blessing cards and results.
-  const spire = r.spire ? spireOverlay(state, me, arena) : undefined;
+  const spire = r.spire ? spireOverlay(state, me) : undefined;
   const kicker = spire?.kicker ?? t("raid.brief.kicker");
   if (state.phase === "briefing" && arena?.auto) {
     // A solo start, its tips already read in the start's confirm: only the
@@ -202,12 +189,11 @@ export function renderRaidUI(
       trait: traitName(r.trait),
       boss: raidBossTitle(r),
     });
-    const waiting = state.instructionsReady.includes(me.id);
     const signals = (Object.keys(RAID_PINGS) as RaidPingKind[])
       .map((k) => `<b>${RAID_PINGS[k].key}</b> ${escape(raidPing(k, r.boss))}`)
       .join(" · ");
     body = `<div class="rc-body" tabindex="0" role="region" aria-label="${escape(t("raid.brief.instructions"))}">${raidBriefingGuide(r.boss, me.character, r.partySize === 1)}<details class="rc-extra" id="raid-briefing-extra"><summary>${escape(t("raid.brief.extra"))}</summary><p><b>${escape(traitName(r.trait))}</b> · ${escape(traitText(r.trait))}</p>${perkLines(state, me.id)}${r.partySize > 1 ? `<p class="raid-signals">${t("raid.brief.signals", { signals })}</p>` : ""}</details></div>`;
-    actions = `<p class="ui-note rc-meta">${escape(t(r.partySize === 1 ? (soloRevives(r.boss, r.variant) ? "raid.brief.meta.soloRevive" : "raid.brief.meta.solo") : "raid.brief.meta.team"))}</p>${r.partySize === 1 && !soloRevives(r.boss, r.variant) ? `<p class="raid-solo-warning" role="note">${escape(SOLO_NO_REVIVE)}</p>` : ""}${uiActions(readyButton(waiting, arena, t("raid.brief.ready"), t("raid.brief.readyLabel")))}`;
+    actions = `<p class="ui-note rc-meta">${escape(t(r.partySize === 1 ? (soloRevives(r.boss, r.variant) ? "raid.brief.meta.soloRevive" : "raid.brief.meta.solo") : "raid.brief.meta.team"))}</p>${r.partySize === 1 && !soloRevives(r.boss, r.variant) ? `<p class="raid-solo-warning" role="note">${escape(SOLO_NO_REVIVE)}</p>` : ""}${uiActions(readyButton(t("raid.brief.ready"), t("raid.brief.readyLabel")))}`;
   } else if (state.phase === "countdown") {
     title = LIVE_COUNTDOWN;
     body = `<p>${escape(raidChapterLine(r).objective)}</p>`;
@@ -294,17 +280,24 @@ export function renderRaidUI(
   // (screens/raid-rites.css); so do the Spire's blessings (spire-ui.ts).
   const rites =
     state.phase === "intermission" && (!spire || spire.screen !== undefined);
-  overlay.classList.toggle("is-rites", rites);
-  // The countdown (3, 2, 1) is the PvP one, raids and the Spire alike: the
-  // whole screen, one big number, no card (style.css, .is-countdown). Marked
-  // with the markup, in the same step (main.ts says why).
-  overlay.classList.toggle("is-countdown", state.phase === "countdown");
-  // The briefing ("I'm ready") and the results take the whole screen in the
-  // PvP Reveal's style, raids and the Spire alike (match-sheet.css): every
-  // mode opens and ends the same way (owner, 22 Nov 2026).
-  overlay.classList.toggle("is-sheet", shared);
-  overlay.classList.remove("is-break"); // (PvP's, main.ts)
-  document.body.classList.toggle("raid-rites-open", rites);
+  // Every mark at once (overlay.ts setOverlayMarks, which says why): what
+  // a PvP match left on the overlay goes, and what the raid sets here goes
+  // when a PvP match writes its own.
+  setOverlayMarks(overlay, {
+    // (And body's raid-rites-open with it: the HUD steps aside.)
+    "is-rites": rites,
+    // The countdown (3, 2, 1) is the PvP one, raids and the Spire alike:
+    // the whole screen, one big number, no card (style.css, .is-countdown).
+    "is-countdown": state.phase === "countdown",
+    // The briefing ("I'm ready") and the results take the whole screen in
+    // the PvP Reveal's style, raids and the Spire alike (match-sheet.css):
+    // every mode opens and ends the same way (owner, 22 Nov 2026).
+    "is-sheet": shared,
+    // A clear: the results wait for the boss's collapse (style.css). The
+    // mark stays while the results show, so the wait never starts again
+    // when the reward status updates.
+    "raid-victory-reveal": r.result === "victory" && state.phase === "finished",
+  });
   const replaced = setOverlayMarkup(
     overlay,
     rites
@@ -351,6 +344,8 @@ export function renderRaidUI(
         .join(""),
     );
   fillLiveSeconds(overlay, state.remaining);
+  // The ready button, in its slot (the briefing isn't built again for it).
+  fillReadyButton(overlay, state.instructionsReady.includes(me.id), arena);
   if (state.phase === "countdown") fillLiveCountdown(overlay, state.remaining);
   if (rites) fillLiveNumber(overlay, state.remaining);
   overlay

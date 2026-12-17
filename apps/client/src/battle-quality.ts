@@ -29,15 +29,18 @@
  * Settings → Graphics: High always draws everything; Low always draws the
  * lightest level; Auto (default) adapts. Before it has learned a device it
  * starts at Low on one with 2 GB of memory or less (or one Auto found slow
- * in the Plaza), at Medium on an Android phone or tablet (their graphics
- * chips vary the most: the match reports' one Android phone stuttered even
- * at Low), and at High otherwise. Picking Auto again forgets what it
+ * in the Plaza) or on an Android phone or tablet (their graphics chips vary
+ * the most: one 8 GB phone stuttered 31% of its first battle's opening at
+ * Medium, another ran Medium smoothly; a capable one climbs to Medium in
+ * about 23 s of comfortable play and High in about 46 s, once, since the
+ * level it reaches is remembered; 15 Dec 2026), and at High otherwise. Picking Auto again forgets what it
  * learned. Reduced motion keeps its own, stricter effect limits at every
  * level.
  */
 import {
-  autoChoosesLow,
+  autoLowReason,
   graphicsSetting,
+  type AutoLowReason,
   type GraphicsSetting,
 } from "./graphics-quality";
 
@@ -116,8 +119,16 @@ export const BATTLE_PROBE = {
    * 18% of the time, at Low, and Auto would never have left High.) */
   jankShare: 0.1,
   jank: 34,
-  /** Comfortable: 90% of frames within this (≈58 fps)… */
-  fastP90: 1000 / 58,
+  /** Comfortable: the window's average pace at least this fast… (Judged
+   * by the average, not a tight percentile: frames are timed with
+   * performance.now() after each frame's work, not at the screen's
+   * refresh, so a steady 60 fps reads with a wobble, a late frame then an
+   * early one. Android phones at 59.9 fps measured p95 18–22 ms, and with
+   * 90% of frames within 17.2 ms required, no Android phone on Auto ever
+   * stepped up (arena_perf_reports, 8–14 Dec 2026). */
+  fastPace: 1000 / 57,
+  /** …90% of frames within this (≈45 fps: no uneven pace)… */
+  fastP90: 1000 / 45,
   /** …and at most this share of the time stuttering. (Pace alone let a
    * 120 Hz phone count as comfortable while it stuttered.) */
   fastJank: 0.02,
@@ -135,7 +146,7 @@ const CEILING_KEY = "ea-battle-ceiling";
  * (docs/network-performance.md, section 20), so Auto stepped phones down,
  * and held them there for a week, for stutter their graphics chip did not
  * cause. Raising this number forgets, once per device, what Auto learned
- * under an older build: it starts again from `autoStartLevel` and steps
+ * under an older build: it starts again from `AUTO_START_LEVEL` and steps
  * down within seconds if the device really cannot keep up.
  */
 export const LEARNED_GENERATION = "2";
@@ -162,15 +173,17 @@ function read() {
   forgetOlderLearning();
   try {
     const v = localStorage.getItem(KEY);
-    return v === "medium" || v === "low" ? v : null;
+    return v === "high" || v === "medium" || v === "low" ? v : null;
   } catch {
     return null;
   }
 }
+/** Remember the level Auto settled on, High included: an Android phone that
+ *  climbed to High used to start each session at Medium again and climb
+ *  back, since High was stored as nothing (15 Dec 2026). */
 function write(level: BattleQuality) {
   try {
-    if (level === "high") localStorage.removeItem(KEY);
-    else localStorage.setItem(KEY, level);
+    localStorage.setItem(KEY, level);
   } catch {
     /* Optional. */
   }
@@ -225,13 +238,31 @@ export function isAndroid(
 ) {
   return /\bAndroid\b/i.test(nav?.userAgent ?? "");
 }
+/** Why Auto starts a device it has not learned yet where it does. */
+export type AutoStartWhy = AutoLowReason | "android" | "default";
 /** Where Auto starts on a device it has not learned yet (see the top). */
-export function autoStartLevel(
-  startsLow: () => boolean = autoChoosesLow,
+export const AUTO_START_LEVEL: Record<AutoStartWhy, BattleQuality> = {
+  plaza: "low",
+  memory: "low",
+  software: "low",
+  android: "low",
+  default: "high",
+};
+export function autoStartWhy(
+  lowReason: () => AutoLowReason | null = () => autoLowReason(),
   android: () => boolean = isAndroid,
-): BattleQuality {
-  if (startsLow()) return "low";
-  return android() ? "medium" : "high";
+): AutoStartWhy {
+  return lowReason() ?? (android() ? "android" : "default");
+}
+/**
+ * Why a match started at its level, for the match report ("arena-perf"):
+ * where Auto starts a new device (AutoStartWhy), a level it `learned` in an
+ * earlier session, one it `measured` this session, or the week's `ceiling`.
+ */
+export type BattleStartWhy = AutoStartWhy | "learned" | "measured" | "ceiling";
+export interface BattleStart {
+  level: BattleQuality;
+  why: BattleStartWhy;
 }
 
 export class BattleQualityGovernor {
@@ -244,18 +275,23 @@ export class BattleQualityGovernor {
   private fast = 0;
   /** Levels this session had to leave, and how often. */
   private left = new Map<BattleQuality, number>();
+  /** Why the current level was chosen. */
+  private why: BattleStartWhy;
+  /** The level the current match started at, and why (restart()). */
+  matchStart: BattleStart;
   constructor(
     private setting: () => GraphicsSetting = graphicsSetting,
     remembered: BattleQuality | null = read(),
     private remember: (level: BattleQuality) => void = write,
     /**
-     * Where Auto starts before it has learned this device (autoStartLevel):
+     * Why Auto starts where it does before it has learned this device
+     * (autoStartWhy, AUTO_START_LEVEL):
      * Low when the device reports 2 GB of memory or less, or Auto already
      * found it slow in the Plaza (graphics-quality.ts), so an older phone's
-     * first battle does not lag while Auto measures; Medium on Android. It
-     * steps up after a comfortable stretch if the device copes.
+     * first battle does not lag while Auto measures; Low on Android too.
+     * It steps up after a comfortable stretch if the device copes.
      */
-    private startAt: () => BattleQuality = autoStartLevel,
+    private startWhy: () => AutoStartWhy = autoStartWhy,
     /** The level Auto had to leave lately, and storing a new one. */
     private ceilingStore: {
       read: () => BattleCeiling | null;
@@ -263,10 +299,24 @@ export class BattleQualityGovernor {
     } = { read: readCeiling, write: writeCeiling },
     private clock: () => number = Date.now,
   ) {
-    this.level = this.capped(remembered ?? this.firstLevel());
+    const first = remembered
+      ? { level: remembered, why: "learned" as const }
+      : this.firstLevel();
+    this.level = first.level;
+    this.why = first.why;
+    this.applyCeiling();
+    this.matchStart = { level: this.level, why: this.why };
   }
-  private firstLevel(): BattleQuality {
-    return this.startAt();
+  private firstLevel(): BattleStart {
+    const why = this.startWhy();
+    return { level: AUTO_START_LEVEL[why], why };
+  }
+  /** Hold the level under the week's ceiling, saying so. */
+  private applyCeiling() {
+    const capped = this.capped(this.level);
+    if (capped === this.level) return;
+    this.level = capped;
+    this.why = "ceiling";
   }
   /** The highest level allowed now (a level left within the week is not). */
   private ceiling(): BattleQuality {
@@ -295,7 +345,8 @@ export class BattleQualityGovernor {
   /** Forget the learned level (Settings → Auto picked again). */
   reset(forget: () => void) {
     forget();
-    this.level = this.capped(this.firstLevel());
+    ({ level: this.level, why: this.why } = this.firstLevel());
+    this.applyCeiling();
     this.left.clear();
     this.slow = this.fast = 0;
     this.restart();
@@ -306,6 +357,7 @@ export class BattleQualityGovernor {
   }
   /** Start over after a scene (re)start: warm up again before judging. */
   restart() {
+    this.matchStart = { level: this.current(), why: this.why };
     this.last = undefined;
     this.warm = 0;
     this.intervals = [];
@@ -341,12 +393,16 @@ export class BattleQualityGovernor {
       sorted
         .filter((s) => s > BATTLE_PROBE.jank)
         .reduce((sum, s) => sum + s, 0) / this.counted;
+    const pace = this.counted / sorted.length;
     this.intervals = [];
     this.counted = 0;
     const isSlow =
       median > BATTLE_PROBE.slowMedian || jank >= BATTLE_PROBE.jankShare;
     const isFast =
-      !isSlow && p90 <= BATTLE_PROBE.fastP90 && jank <= BATTLE_PROBE.fastJank;
+      !isSlow &&
+      pace <= BATTLE_PROBE.fastPace &&
+      p90 <= BATTLE_PROBE.fastP90 &&
+      jank <= BATTLE_PROBE.fastJank;
     this.slow = isSlow ? this.slow + 1 : 0;
     this.fast = isFast ? this.fast + 1 : 0;
     const index = BATTLE_LEVELS.indexOf(this.level);
@@ -367,6 +423,7 @@ export class BattleQualityGovernor {
   }
   private change(level: BattleQuality) {
     this.level = level;
+    this.why = "measured";
     this.slow = this.fast = 0;
     // Judge the new level from a clean start.
     this.warm = BATTLE_PROBE.warmup / 2;

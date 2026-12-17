@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
   createRoom,
+  exposeBattleGame,
   openHub,
   openLobby,
   openPlayPanel,
@@ -62,6 +63,60 @@ test("a raid briefing is ready at once: the court is painted in code, nothing to
   await expect(ready).toContainText("I'm ready");
   await snap(page, info, "raid-briefing-ready");
   expect(pictures).toEqual([]);
+});
+
+test("a briefing whose court stops painting lets I'm ready go in seconds, with a warning", async ({
+  page,
+}) => {
+  // The loading screen waits for the court (scene.groundReady), so a court
+  // that never finishes must not hold "Loading the arena" for good: after
+  // GROUND_STALL_MS with nothing painted (court-paint/ground-textures.ts)
+  // it lets go and says which ground and boss it gave up on.
+  await page.setViewportSize({ width: 844, height: 280 });
+  await exposeBattleGame(page, "__bg");
+  await openHub(page);
+  const warnings: string[] = [];
+  page.on("console", (m) => {
+    if (m.type() === "warning" && m.text().startsWith("court-paint:"))
+      warnings.push(m.text());
+  });
+  await page.evaluate(() =>
+    (window as any).__room("raid", { boss: "prismatail" }),
+  );
+  await openPlayPanel(page);
+  await createRoom(page);
+  await pushUntilBattle(page);
+  // The ground's painting stops (as if its pictures never finished), then
+  // the next boss's briefing comes.
+  const sent = await page.evaluate(() => {
+    const w = window as any;
+    w.__bg.scene.getScene("arena").ground.step = () => {};
+    w.__room("raid", { boss: "emberwing" });
+    w.__snap.phase = "briefing";
+    w.__push();
+    return performance.now();
+  });
+  const ready = page.locator("#raid-instructions");
+  await page.waitForTimeout(1500);
+  await expect(ready).toBeDisabled();
+  await expect(ready).toBeEnabled({ timeout: 10_000 });
+  const waited = (await page.evaluate(() => performance.now())) - sent;
+  expect(waited).toBeGreaterThan(3500);
+  expect(warnings).toEqual([
+    expect.stringMatching(
+      /^court-paint: sky-terrace:raid \(raid boss emberwing\) made no progress for \d+ ms, still waiting for .*arena-floor-sky-terrace.*; the loading screen lets go$/,
+    ),
+  ]);
+  // Painting again, the court comes in, and Start stays open.
+  await page.evaluate(() => {
+    delete (window as any).__bg.scene.getScene("arena").ground.step;
+  });
+  await expect(page.locator("#game")).toHaveAttribute(
+    "data-ground",
+    "sky-terrace:raid",
+  );
+  await expect(ready).toBeEnabled();
+  expect(warnings).toHaveLength(1);
 });
 
 test("Solo test mode is covered until the arena has loaded", async ({
@@ -218,12 +273,19 @@ test("back from a battle on a slow phone, your fighter fades in over several fra
   // blinked in (owner, 24 Nov 2026).
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  // What the player sees from the moment the fighter stops waiting hidden
+  // (is-arriving comes off): the live rig once ready, or the still artwork
+  // when the rig takes past ARRIVE_MS, as it does on a slow runner. Sampled
+  // only once the rig was ready, the fade had already run on the artwork
+  // there, and the test saw its last frames or none (#1383, 16 Dec).
   await page.evaluate(() => {
     const w = window as any;
     w.__fade = [];
+    let waited = false;
     const look = () => {
       const el = document.querySelector<HTMLElement>("#lobby-fighter-art");
-      if (el?.classList.contains("is-ready")) {
+      if (el?.classList.contains("is-arriving")) waited = true;
+      else if (el && waited) {
         const a = Number(getComputedStyle(el).opacity);
         w.__fade.push(a);
         if (a >= 1) return;
@@ -248,6 +310,77 @@ test("back from a battle on a slow phone, your fighter fades in over several fra
   for (let i = 1; i < fade.length; i++)
     expect(fade[i]).toBeGreaterThanOrEqual(fade[i - 1]);
   await expect(art).not.toHaveClass(/is-arriving/);
+});
+
+// Past ARRIVE_MS the still artwork shows, and the live rig comes later
+// (a slow phone, #1391's record: ready 3 s after the still at 6x). It used
+// to pop in over the still in one frame, in a slightly different pose; it
+// now fades in over it, the still drawn under it until the fade is over
+// (owner, 16 Dec 2026: effects fade, never blink).
+test("back from a battle, a live rig that comes after the still artwork fades in over it", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  // The Lobby's live rig can't load until released: the still artwork shows
+  // once ARRIVE_MS is up, and the rig only after it.
+  const release = await hold(page, /\/shop-preview\.ts/);
+  await openHub(page);
+  await page.evaluate(() =>
+    (window as any).__room("pvp", { mode: "duel", phase: "playing" }),
+  );
+  await openPlayPanel(page);
+  await pickRoomMode(page, "duel");
+  await createRoom(page);
+  await pushUntilBattle(page);
+  await page.click("#battle-menu");
+  await page.click("#exit-room");
+  const art = page.locator("#lobby-fighter-art");
+  await expect(art).not.toHaveClass(/is-arriving/, { timeout: 10_000 });
+  await expect(art).not.toHaveClass(/is-ready/);
+  // Every frame from the rig being ready until it is whole: its canvas's
+  // opacity, and whether the still fighter is still drawn under it.
+  await page.evaluate(() => {
+    const w = window as any;
+    w.__swap = [];
+    const look = () => {
+      const el = document.querySelector<HTMLElement>("#lobby-fighter-art");
+      const canvas = el?.querySelector<HTMLCanvasElement>(":scope > canvas");
+      const still = el?.querySelector(".fighter-character");
+      if (el?.classList.contains("is-ready") && canvas && still) {
+        const a = Number(getComputedStyle(canvas).opacity);
+        const shown =
+          getComputedStyle(still).display !== "none" &&
+          getComputedStyle(still).visibility !== "hidden";
+        w.__swap.push({ a, still: shown });
+        if (a >= 1 && !shown) return;
+      }
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  release();
+  await expect(art).toHaveClass(/is-ready/, { timeout: 20_000 });
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const last = (window as any).__swap.at(-1);
+          return !!last && last.a >= 1 && !last.still;
+        }),
+      { timeout: 15_000 },
+    )
+    .toBe(true);
+  const swap: { a: number; still: boolean }[] = await page.evaluate(
+    () => (window as any).__swap,
+  );
+  // Part-way on at least four frames, never fading back, and the still
+  // fighter under it on every one of them.
+  const partWay = swap.filter((f) => f.a > 0 && f.a < 1);
+  expect(partWay.length).toBeGreaterThanOrEqual(4);
+  for (const f of partWay) expect(f.still).toBe(true);
+  for (let i = 1; i < swap.length; i++)
+    expect(swap[i].a).toBeGreaterThanOrEqual(swap[i - 1].a);
+  await snap(page, info, "lobby-rig-after-still-844x390");
 });
 
 test("back from the Plaza, your fighter is there at once, already moving", async ({

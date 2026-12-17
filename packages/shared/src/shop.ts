@@ -833,6 +833,9 @@ export const ALMA_MEXICANA_SKINS: ChampionSkin[] = (
     "A beloved figure of Mexican heritage in full costume with props from its story, glowing embroidery and papel picado, a marigold landing and a papel-picado victory",
 }));
 
+/** The title for owning both Mythicals of one champion (migration 20261214120000). */
+export const TWICE_MYTHIC_TITLE = "Twice Mythic";
+
 export type Collection =
   | FashionCollection
   | "nova-vanguard"
@@ -855,6 +858,7 @@ export type Collection =
   | "garden"
   | "arcade"
   | "void"
+  | "goldmend"
   | "cyber"
   | "candy"
   | "galaxy"
@@ -887,6 +891,7 @@ export const COLLECTION_NAMES: Record<Collection, string> = {
   garden: "Garden",
   arcade: "Arcade",
   void: "Void Knight",
+  goldmend: "Goldmend",
   cyber: "Cyber Mecha",
   candy: "Candy",
   galaxy: "Galaxy",
@@ -921,7 +926,47 @@ const skin = (
   ...(collection ? { collection } : {}),
 });
 
-/** 14 per champion: 3 Common, 5 Rare, 5 Epic, 1 Mythical. */
+/** 3 Common, 5 Rare, 5 Epic and 2 Mythical per champion, besides the collections. */
+/**
+ * Goldmend, every champion's second Mythical (owner, 12 Dec 2026; the art
+ * redesigned 14 Dec, docs/goldmend.md; no cracks since 15 Dec): an angel in
+ * glazed porcelain trimmed in gold, the champion's own colours under a pastel glaze; its own
+ * pieces re-made in porcelain and gold, its own parts turned angelic at
+ * Awakening II, the gold aglow at III. Unlocked with the champion's Void
+ * Shards, like its Void Knight.
+ */
+export const GOLDMEND_NAMES = {
+  voltkit: "Thunderglaze",
+  cindrake: "Kilnheart",
+  tidefin: "Celadon Tide",
+  auralynx: "Prism Reliquary",
+  lumoth: "Lumen Relic",
+  mystowl: "Oracle Porcelain",
+  terradon: "Mended Mountain",
+  duskveil: "Crescent Vessel",
+  coilemur: "Arcglaze",
+  pyranda: "Emberkiln",
+  glacelle: "Frostglaze",
+  halcyra: "Halo Herald",
+  sunbara: "Dawnglaze",
+  astrabun: "Starlit Relic",
+  wombolder: "Bedrock Relic",
+  shadopus: "Inkglaze",
+  pangrove: "Bloomglaze",
+  mossloth: "Lotus Relic",
+} as const satisfies Record<CharacterId, string>;
+export const GOLDMEND_SKINS: ChampionSkin[] = (
+  Object.keys(GOLDMEND_NAMES) as CharacterId[]
+).map((champion) => ({
+  id: `${champion}-goldmend`,
+  champion,
+  name: GOLDMEND_NAMES[champion],
+  rarity: "mythical",
+  collection: "goldmend",
+  description:
+    "Glazed porcelain trimmed in gold, somehow even prettier: its own pieces re-made, its own parts turned angelic at Awakening II and the gold aglow at III",
+}));
+
 export const CHAMPION_SKINS: ChampionSkin[] = [
   ...FASHION_SKINS,
   ...VANGUARD_SKINS,
@@ -1809,6 +1854,8 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "Rotwood armor, ram horns, crystal crest and mint runes",
     "void",
   ),
+  // Each champion's second Mythical, after its Void Knight in the catalogue.
+  ...GOLDMEND_SKINS,
 ];
 
 /** All-fighter collection pieces for the five appearance slots. */
@@ -1821,8 +1868,12 @@ export interface LookItem {
   description: string;
   price: number;
 }
+/**
+ * The slots a Look set fills, in its order. Colors (the "skin" slot) are no
+ * longer sold (owner, 16 Dec 2026): a champion skin already changes the
+ * colours. Migration 20261217120000 takes them off sale and out of the sets.
+ */
 const LOOK_SLOTS: [RaidSlot, string, Rarity, number][] = [
-  ["skin", "colours", "common", 300],
   ["aura", "aura", "rare", 900],
   ["entrance", "entrance", "rare", 1000],
   ["frame", "frame", "rare", 800],
@@ -1832,7 +1883,6 @@ const LOOK_SETS: [Collection, [string, string][]][] = [
   [
     "candy",
     [
-      ["Candy colors", "Pastel swirls"],
       ["Sprinkle aura", "A ring of rainbow sprinkles"],
       ["Gift-box entrance", "Pop out of a gift box"],
       ["Cookie frame", "A frosted-cookie border"],
@@ -1842,7 +1892,6 @@ const LOOK_SETS: [Collection, [string, string][]][] = [
   [
     "galaxy",
     [
-      ["Galaxy colors", "A deep-space tint"],
       ["Nebula aura", "A slow, glowing nebula ring"],
       ["Star-tunnel entrance", "Warp in through a tunnel of stars"],
       ["Planet-ring frame", "A border with a ringed planet"],
@@ -1852,7 +1901,6 @@ const LOOK_SETS: [Collection, [string, string][]][] = [
   [
     "retro",
     [
-      ["Retro colors", "An 8-bit palette"],
       ["Pixel-heart aura", "A ring of pixel hearts"],
       ["Player One entrance", "A blocky pixel spawn"],
       ["Cartridge frame", "A game-cartridge border"],
@@ -1862,7 +1910,6 @@ const LOOK_SETS: [Collection, [string, string][]][] = [
   [
     "festival",
     [
-      ["Festival colors", "Lantern red and gold"],
       ["Lantern aura", "Floating paper lanterns"],
       ["Firecracker entrance", "Arrive with a firecracker pop"],
       ["Tassel frame", "A knot-and-tassel border"],
@@ -1872,7 +1919,6 @@ const LOOK_SETS: [Collection, [string, string][]][] = [
   [
     "garden",
     [
-      ["Spring colors", "Fresh spring greens"],
       ["Petal aura", "A ring of drifting petals"],
       ["Bloom entrance", "Bloom out of a flower"],
       ["Vine frame", "A leafy vine border"],
@@ -1882,7 +1928,6 @@ const LOOK_SETS: [Collection, [string, string][]][] = [
   [
     "winter",
     [
-      ["Frost colors", "A frosty tint"],
       ["Snowflake aura", "A ring of snowflakes"],
       ["Flurry entrance", "Arrive in a snow flurry"],
       ["Icicle frame", "An icicle border"],
@@ -1892,7 +1937,6 @@ const LOOK_SETS: [Collection, [string, string][]][] = [
   [
     "seaside",
     [
-      ["Seaside colors", "Sun-warmed sand and coral"],
       ["Seashell aura", "Shells and starfish circle on a ring of foam"],
       ["Sandcastle entrance", "Burst out of a sandcastle"],
       ["Shell frame", "A rope border of shells and a starfish"],
@@ -1902,7 +1946,6 @@ const LOOK_SETS: [Collection, [string, string][]][] = [
   [
     "steamworks",
     [
-      ["Brass colors", "Polished brass and copper"],
       ["Gear aura", "Brass gears turn around a clock face"],
       ["Wind-up entrance", "Arrive in a puff of steam and cogs"],
       ["Cog frame", "A toothed brass border with a wind-up key"],
@@ -1912,7 +1955,6 @@ const LOOK_SETS: [Collection, [string, string][]][] = [
   [
     "borealis",
     [
-      ["Borealis colors", "Night ice lit green and violet"],
       ["Northern-lights aura", "Curtains of light rise around you"],
       ["Skyfall entrance", "Ribbons of light fall from the sky"],
       ["Polar-star frame", "A night-sky border under a ribbon of light"],
@@ -1924,8 +1966,7 @@ const LOOK_SETS: [Collection, [string, string][]][] = [
  * Collection tiers (migration 031): Candy, Garden, Retro and Seaside are the
  * standard sets; Winter, Festival and Steamworks are premium (Epic pieces,
  * about 1.6× the price); Galaxy and Borealis are the showcase sets (Mythical
- * pieces, 2.5×). Colours stay one step
- * below the set's other pieces. Pricier, rarer pieces get grander effects.
+ * pieces, 2.5×). Pricier, rarer pieces get grander effects.
  */
 export const COLLECTION_TIER: Record<Collection, 0 | 1 | 2> = {
   "nova-vanguard": 1,
@@ -1952,6 +1993,7 @@ export const COLLECTION_TIER: Record<Collection, 0 | 1 | 2> = {
   retro: 0,
   arcade: 0,
   void: 0,
+  goldmend: 0,
   cyber: 0,
   winter: 1,
   festival: 1,
@@ -1963,11 +2005,8 @@ export const COLLECTION_TIER: Record<Collection, 0 | 1 | 2> = {
   singles: 0,
 };
 const TIER_PRICE = [1, 1.6, 2.5] as const;
-const lookRarity = (base: Rarity, slug: string, tier: 0 | 1 | 2): Rarity => {
-  if (tier === 0) return base;
-  if (tier === 1) return slug === "colours" ? "rare" : "epic";
-  return slug === "colours" ? "epic" : "mythical";
-};
+const lookRarity = (base: Rarity, tier: 0 | 1 | 2): Rarity =>
+  tier === 0 ? base : tier === 1 ? "epic" : "mythical";
 /**
  * Look pieces sold on their own, outside any set (docs/shop-new-items.md,
  * item 9): each has a theme, a slot and a tier of its own, and is priced
@@ -2089,7 +2128,7 @@ const LOOK_SET_ITEMS: LookItem[] = LOOK_SETS.flatMap(([collection, items]) =>
       id: `${collection}-${slug}`,
       slot,
       name,
-      rarity: lookRarity(rarity, slug, tier),
+      rarity: lookRarity(rarity, tier),
       collection,
       description,
       price: Math.round((price * TIER_PRICE[tier]) / 10) * 10,
@@ -2100,12 +2139,12 @@ const LOOK_SET_ITEMS: LookItem[] = LOOK_SETS.flatMap(([collection, items]) =>
 export const LOOK_ITEMS: LookItem[] = [
   ...LOOK_SET_ITEMS,
   ...LOOK_SINGLES.map(([id, slot, tier, name, description]): LookItem => {
-    const [, slug, rarity, price] = LOOK_SLOTS.find(([s]) => s === slot)!;
+    const [, , rarity, price] = LOOK_SLOTS.find(([s]) => s === slot)!;
     return {
       id,
       slot,
       name,
-      rarity: lookRarity(rarity, slug, tier),
+      rarity: lookRarity(rarity, tier),
       collection: "singles",
       description,
       price: Math.round((price * TIER_PRICE[tier]) / 10) * 10,
@@ -2179,6 +2218,15 @@ export const skinPrice = (s: ChampionSkin) => SKIN_PRICES[s.rarity];
 export const CHAMPION_SKIN_BY_ID = Object.fromEntries(
   CHAMPION_SKINS.map((s) => [s.id, s]),
 ) as Record<string, ChampionSkin>;
+/**
+ * A champion's Mythicals, in catalog order: the Void Knight, then the
+ * Goldmend once it is in the Shop. A champion can have more than one, so
+ * read this list, never the first match.
+ */
+export const mythicalsOf = (champion: CharacterId): ChampionSkin[] =>
+  CHAMPION_SKINS.filter(
+    (s) => s.champion === champion && s.rarity === "mythical",
+  );
 export const LOOK_ITEM_BY_ID = Object.fromEntries(
   LOOK_ITEMS.map((i) => [i.id, i]),
 ) as Record<string, LookItem>;

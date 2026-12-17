@@ -11,14 +11,9 @@ import {
   type Mood,
   type SkinLook,
 } from "../creature-design";
-import { FAN_STAGE } from "../skins/mythic-art";
-import { SKIN_ART } from "../skins/skin-art";
-import {
-  frontPartBounds,
-  profilePartBounds,
-  profilePivot,
-  profileArtX,
-} from "../creature-profile";
+import { SKIN_ART, isMythicArt } from "../skins/skin-art";
+import { profilePivot } from "../creature-profile";
+import { measuredBox, widestBox } from "./rig-bounds";
 import type { Facing } from "./controller";
 export type Part = CreaturePart;
 export const parts = creatureParts;
@@ -55,7 +50,8 @@ export function skinSuffix(id: CharacterId, worn?: SkinLook | null) {
   const stage = look.stage ?? 1;
   const art = SKIN_ART[look.skin];
   const staged =
-    !!art.mythic || (art.stageAccessories ?? []).some((s) => stage >= s.stage);
+    isMythicArt(art) ||
+    (art.stageAccessories ?? []).some((s) => stage >= s.stage);
   return `~${look.skin}${staged ? `~${stage}` : ""}`;
 }
 export function rigKey(id: CharacterId, dir: Facing, part: Part, suffix = "") {
@@ -67,107 +63,58 @@ export function moodKey(id: CharacterId, dir: Facing, mood: Mood, suffix = "") {
     ? rigKey(id, dir, "eyes", suffix)
     : `${rigKey(id, dir, "eyes")}-${mood}${suffix}`;
 }
-const definitions: Record<Part, { bounds: number[]; pivot: number[] }> = {
-  tail: { bounds: [0, 40, 200, 140], pivot: [130, 137] },
-  wings: { bounds: [0, 30, 200, 145], pivot: [100, 115] },
-  // A skin's back piece over a spinning ring: the wings' box, and the body's
-  // joint, since it moves with the body (it never spins).
-  backpiece: { bounds: [0, 30, 200, 145], pivot: [100, 130] },
-  legL: { bounds: [50, 135, 90, 45], pivot: [78, 151] },
-  legR: { bounds: [60, 135, 90, 45], pivot: [122, 151] },
-  body: { bounds: [44, 103, 112, 76], pivot: [100, 130] },
-  armL: { bounds: [39, 114, 101, 52], pivot: [65, 122] },
-  // Tall enough for Tidefin's fin-blade.
-  armR: { bounds: [60, 84, 110, 86], pivot: [135, 122] },
-  head: { bounds: [35, 8, 130, 123], pivot: [100, 100] },
-  earFar: { bounds: [5, 0, 190, 115], pivot: [100, 65] },
-  ears: { bounds: [5, 0, 190, 115], pivot: [100, 65] },
-  eyes: { bounds: [52, 68, 96, 44], pivot: [100, 93] },
-  scarf: { bounds: [35, 90, 150, 84], pivot: [100, 118] },
-  flame: { bounds: [30, -2, 140, 110], pivot: [100, 65] },
-  // Headwear riding the head over an animated crest: the crest's own box.
-  hat: { bounds: [30, -2, 140, 110], pivot: [100, 65] },
+/** Each part's joint in the front view (art units, before proportions). */
+const definitions: Record<Part, { pivot: number[] }> = {
+  tail: { pivot: [130, 137] },
+  wings: { pivot: [100, 115] },
+  // A skin's back piece over a spinning ring: the body's joint, since it
+  // moves with the body (it never spins).
+  backpiece: { pivot: [100, 130] },
+  legL: { pivot: [78, 151] },
+  legR: { pivot: [122, 151] },
+  body: { pivot: [100, 130] },
+  armL: { pivot: [65, 122] },
+  armR: { pivot: [135, 122] },
+  head: { pivot: [100, 100] },
+  earFar: { pivot: [100, 65] },
+  ears: { pivot: [100, 65] },
+  eyes: { pivot: [100, 93] },
+  scarf: { pivot: [100, 118] },
+  flame: { pivot: [100, 65] },
+  // Headwear riding the head over an animated crest: the crest's joint.
+  hat: { pivot: [100, 65] },
 };
+const unmeasured = new Set<string>();
 /**
- * Costumes reach past the champion's own outline (a surfboard on the back,
- * a lantern on a pole, a cape's hem, a hat's brim): with one on, these parts
- * crop a wider box (art units, before proportions) so nothing is cut off.
+ * A part's crop box (art units, x y w h): where its drawings really reach,
+ * measured (rig-bounds.ts), grown to hold its joint so the pivot lies in
+ * the texture. A part that draws nothing in a view gets a 2-unit box at its
+ * joint.
  */
-const COSTUME_BOUNDS: Partial<Record<Part, number[]>> = {
-  body: [0, 0, 200, 190],
-  scarf: [0, -20, 200, 210],
-  wings: [0, -60, 200, 250],
-  backpiece: [0, -60, 200, 250],
-  flame: [0, -14, 200, 204],
-  hat: [0, -14, 200, 204],
-  armR: [0, 50, 200, 140],
-};
-const COSTUMES = /^(modern-|vanguard$|sky-pirates$)/;
-const wearsCostume = (look: SkinLook | null) =>
-  !!look &&
-  (SKIN_ART[look.skin]?.accessories ?? []).some((a) => COSTUMES.test(a));
-/**
- * From behind, a Void Knight's sword fan is the nearest piece and goes on
- * `scarf` (skins/mythic-art.ts, FAN_STAGE): that layer crops the wings' box
- * then, so the blades aren't cut off.
- */
-const FAN_FROM_BEHIND: Partial<Record<Part, number[]>> = {
-  scarf: definitions.wings.bounds,
-};
-/** The wider crops a look's parts take in a view, if any. */
-function lookBounds(look: SkinLook | null, dir: Facing) {
-  if (wearsCostume(look)) return COSTUME_BOUNDS;
-  const fan =
-    !!look &&
-    dir === "up" &&
-    !!SKIN_ART[look.skin]?.mythic &&
-    (look.stage ?? 1) >= FAN_STAGE;
-  return fan ? FAN_FROM_BEHIND : undefined;
-}
-/** A part's crop box once its proportion transform is applied. */
 function box(
   id: CharacterId,
   part: Part,
   dir: Facing,
-  bounds?: Partial<Record<Part, number[]>>,
+  look: SkinLook | null,
+  joint: readonly number[],
 ) {
-  const profile = dir === "left" || dir === "right";
-  // Side headbands trail behind the gills; keep their ribbons in the crop.
-  const [sourceX, y, w, h] =
-    profile && (part === "flame" || part === "hat")
-      ? [10, -2, 180, 110]
-      : definitions[part].bounds;
-  // Tidefin's blade projects forward in profile; its crop follows the turn.
-  const x = dir === "left" && part === "armR" ? 200 - sourceX - w : sourceX;
-  const [x0, y0] = proportioned(part, x, y),
-    [x1, y1] = proportioned(part, x + w, y + h);
-  const own =
-    dir !== "down"
-      ? profilePartBounds(id, dir, part)
-      : frontPartBounds(id, part);
-  const wide = bounds?.[part];
-  const extra =
-    own && wide
-      ? (() => {
-          const ux = Math.min(own[0], wide[0]),
-            uy = Math.min(own[1], wide[1]);
-          return [
-            ux,
-            uy,
-            Math.max(own[0] + own[2], wide[0] + wide[2]) - ux,
-            Math.max(own[1] + own[3], wide[1] + wide[3]) - uy,
-          ];
-        })()
-      : (own ?? wide);
-  const [ex0, ey0] = extra ? proportioned(part, extra[0], extra[1]) : [x0, y0];
-  const [ex1, ey1] = extra
-    ? proportioned(part, extra[0] + extra[2], extra[1] + extra[3])
-    : [x1, y1];
-  const minX = profileArtX(dir, part, Math.min(x0, ex0 - 2)),
-    minY = Math.min(y0, ey0 - 2),
-    maxX = profileArtX(dir, part, Math.max(x1, ex1 + 2)),
-    maxY = Math.max(y1, ey1 + 2);
-  return [minX, minY, maxX - minX, maxY - minY].map((v) => +v.toFixed(2));
+  const key = id + skinSuffix(id, look);
+  let drawn = measuredBox(key, dir, part);
+  if (drawn === undefined) {
+    if (!unmeasured.has(key)) {
+      unmeasured.add(key);
+      console.warn(
+        `rig: look "${key}" has no measured crops (run scripts/rig-bounds); its parts crop the champion's widest`,
+      );
+    }
+    drawn = widestBox(id, dir, part);
+  }
+  const jx = Math.floor(joint[0]),
+    jy = Math.floor(joint[1]);
+  const [x, y, w, h] = drawn ?? [jx - 1, jy - 1, 2, 2];
+  const x0 = Math.min(x, jx - 1),
+    y0 = Math.min(y, jy - 1);
+  return [x0, y0, Math.max(x + w, jx + 1) - x0, Math.max(y + h, jy + 1) - y0];
 }
 const pivot = (part: Part, x: number, y: number) => proportioned(part, x, y);
 /**
@@ -182,12 +129,12 @@ export function partLayout(
   dir: Facing = "down",
   look: SkinLook | null = null,
 ) {
-  const b = box(id, part, dir, lookBounds(look, dir));
   const joint =
     dir === "down"
       ? definitions[part].pivot
       : (profilePivot(id, dir, part) ?? definitions[part].pivot);
   const q = pivot(part, joint[0], joint[1]);
+  const b = box(id, part, dir, look, q);
   return {
     box: b,
     originX: (q[0] - b[0]) / b[2],
@@ -238,8 +185,8 @@ export function rigAnchorsFor(id: CharacterId, dir: Facing) {
 export const artWidths = new Map<string, number>();
 /**
  * Each rig texture's pivot as a fraction of its crop (Phaser's origin), by
- * key. A costume crops some parts in a wider box than the champion's own
- * (COSTUME_BOUNDS), so the same pivot sits at another fraction of it: the
+ * key. Each look crops a part to what it draws (rig-bounds.ts), so the same
+ * pivot sits at another fraction of each look's box: the
  * rig sets this whenever a part changes texture (rig.ts), or the part would
  * keep the default crop's fractions and be drawn tens of units off its joint.
  */
@@ -293,36 +240,61 @@ export interface LumeLayer {
 export const lumeLayers = new Map<string, LumeLayer[]>();
 const LUME =
   /<g class="lume" data-lume="(pulse|blink|chase|twinkle)" data-i="(\d+)"/g;
-const LUME_STYLE =
-  `<defs><filter id="lume-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.6" result="b"/>` +
+/**
+ * The glow's region is the whole picture (userSpaceOnUse), never a share of
+ * the glowing piece's own box: a flat piece (a halo's ellipse, a few units
+ * tall) left too little room above and below for the blur, which was cut
+ * flat at the top and bottom (owner, 15 Dec: "ánh sáng bị cắt lẹm trên và
+ * dưới").
+ */
+export const LUME_STYLE =
+  `<defs><filter id="lume-glow" filterUnits="userSpaceOnUse" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/>` +
   `<feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>` +
   `<style>*{visibility:hidden}clipPath *,mask *{visibility:visible}.lume-on,.lume-on *{visibility:visible}.lume-on{filter:url(#lume-glow)}</style>`;
-function lumeAssets(base: RigAsset, svg: string): RigAsset[] {
+/**
+ * A part's light layers, drawn: for each way its glowing pieces glow, the
+ * part's drawing with only those pieces showing, softened by the glow.
+ */
+export function lumeDrawings(svg: string): { layer: LumeLayer; svg: string }[] {
   if (!svg.includes('class="lume"')) return [];
   const found = new Map<string, LumeLayer>();
   for (const m of svg.matchAll(LUME)) {
     const kind = m[1] as LumeKind;
     const phase = kind === "pulse" ? 0 : +m[2] % 2;
-    const key = `${base.key}~lume-${kind}${phase}`;
+    const key = `~lume-${kind}${phase}`;
     found.set(key, { key, kind, phase });
   }
-  const layers = [...found.values()];
-  lumeLayers.set(base.key, layers);
-  return layers.map((l) => {
+  return [...found.values()].map((layer) => {
     const marked = svg.replace(LUME, (all, kind: string, i: string) =>
-      kind === l.kind && (kind === "pulse" ? 0 : +i % 2) === l.phase
+      kind === layer.kind && (kind === "pulse" ? 0 : +i % 2) === layer.phase
         ? all.replace('class="lume"', 'class="lume lume-on"')
         : all,
     );
     const open = marked.indexOf(">", marked.indexOf("<svg")) + 1;
-    const only = marked.slice(0, open) + LUME_STYLE + marked.slice(open);
-    artWidths.set(l.key, base.width);
-    artOrigins.set(l.key, [base.originX, base.originY]);
+    return {
+      layer,
+      svg: marked.slice(0, open) + LUME_STYLE + marked.slice(open),
+    };
+  });
+}
+function lumeAssets(base: RigAsset, svg: string): RigAsset[] {
+  const drawn = lumeDrawings(svg).map(({ layer, svg }) => ({
+    layer: { ...layer, key: base.key + layer.key },
+    svg,
+  }));
+  if (!drawn.length) return [];
+  lumeLayers.set(
+    base.key,
+    drawn.map((d) => d.layer),
+  );
+  return drawn.map(({ layer, svg }) => {
+    artWidths.set(layer.key, base.width);
+    artOrigins.set(layer.key, [base.originX, base.originY]);
     return {
       ...base,
-      key: l.key,
+      key: layer.key,
       url:
-        "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(only))),
+        "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svg))),
     };
   });
 }

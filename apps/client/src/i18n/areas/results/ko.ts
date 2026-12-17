@@ -73,6 +73,8 @@ const lines: Lines<typeof results> = {
   "results.slot.aura": "오라",
   "results.slot.entrance": "등장 효과",
   "results.slot.victory": "승리 포즈",
+  "results.slot.coins": "코인",
+  "results.slot.shards": "공허의 조각",
   "results.reveal.bossRaids": "보스 레이드",
   "results.reveal.aria": "새 보상 획득",
   "results.reveal.count": "새 보상 획득 · {i} / {n}",
@@ -88,6 +90,12 @@ const lines: Lines<typeof results> = {
   "results.reveal.equippedHint": "장착 완료! 모든 캐릭터에 적용돼요.",
   "results.reveal.failed":
     "지금은 장착할 수 없어요. 다시 시도하거나 옷장을 이용해 주세요.",
+  // A pack handed over at once (results/reward-pack.ts).
+  "results.pack.equipAll": "모두 장착",
+  "results.pack.hint": "나중에 옷장에서 장착해도 돼요.",
+  "results.pack.equippedHint": "전부 장착 완료! 로비에서 뽐내 보세요.",
+  "results.pack.failed":
+    "지금은 전부 장착하지 못했어요. 다시 시도하거나 옷장을 이용해 주세요.",
 
   "results.recap.you": "나",
   "results.recap.player": "플레이어",

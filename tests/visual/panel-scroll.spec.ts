@@ -10,6 +10,7 @@ import {
 } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 import { fingerWorks, scrollSweep } from "./scroll-sweep";
+import { pinShopClock } from "./shop-clock";
 
 // Every panel across the game: when its content is longer than the panel,
 // a finger can scroll to the end of it, and nothing is cut off by a box
@@ -390,6 +391,9 @@ async function start(
   });
   const page = await context.newPage();
   page.setDefaultTimeout(10_000);
+  // The Shop's Today tab is as long as its "New in the Shop" row, which
+  // shrinks as arrivals age on the wall clock (#1200): sweep it at one time.
+  await pinShopClock(page);
   const errors = await openHub(page);
   if (size.island) await setInsets(page, ISLAND);
   expect(await fingerWorks(page), "the swipe itself").toBe(true);

@@ -57,6 +57,7 @@ export const server = {
   "server.account.photoSave":
     "Your picture couldn't be saved. Please try again in a moment.",
   "server.account.slot": "That item belongs in another slot.",
+  "server.account.unknownItem": "Unknown item.",
   "server.account.page": "Invalid page.",
   "server.account.player": "Invalid player.",
   "server.account.matchGone": "That match is no longer available.",
@@ -326,6 +327,10 @@ export const server = {
   "server.db.avatar": "Choose an avatar from the library.",
   "server.db.reports": "Too many reports. Please wait a few minutes.",
   "server.db.gift": "Today's gift is already yours. Come back tomorrow.",
+  "server.db.mailMissing": "That mail is not in your mailbox.",
+  "server.db.mailExpired": "This mail has expired.",
+  "server.db.mailNoGift": "This mail has no gift.",
+  "server.db.mailClaimed": "You already claimed this gift.",
   "server.db.changes5": "You have used all 5 free mission changes today",
   "server.db.changes3": "You have used all 3 free mission changes today",
   "server.db.rerolled": "You already re-rolled a mission today",
@@ -335,4 +340,11 @@ export const server = {
   "server.db.petFreeDay": "You have already had this free day",
   "server.db.petAhead": "That is more than {days} days of power ahead",
   "server.db.petSkin": "You don't own that skin for this pet",
+  "server.founder.deleteWarn":
+    "This account owns the Founder pack. Deleting it loses the pack and everything in it for good, and the store can't restore it to a new account.",
+  "server.founder.notPack": "That isn't the Founder pack.",
+  "server.founder.refunded": "This purchase was refunded.",
+  "server.founder.notLinked": "This purchase isn't linked to an account.",
+  "server.founder.notSetUp": "Purchases aren't set up on this server yet.",
+  "server.founder.refused": "This purchase couldn't be checked with the store.",
 };

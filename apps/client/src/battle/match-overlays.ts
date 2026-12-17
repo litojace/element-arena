@@ -21,7 +21,6 @@ import {
   LOSS_STREAK_HINT,
   recordBotOutcome,
 } from "../bot-ladder";
-import { colourPreview } from "../colour-preview";
 import { arcadeName } from "../cosmetic-names";
 import { arenaName, arenaTip } from "../court-names";
 import {
@@ -44,6 +43,7 @@ import {
   fillLiveSeconds,
   LIVE_COUNTDOWN,
   LIVE_SECONDS,
+  setOverlayMarks,
   setOverlayMarkup,
 } from "../overlay";
 import {
@@ -56,6 +56,7 @@ import { shareResult } from "../share-card";
 import { fighterRole } from "../skill-words";
 import { avatar, elementName } from "../ui/components";
 import { arenaLoading, arenaProgress } from "./battle-renderer";
+import { fillLoadBar, loadBarMarkup } from "./load-bar";
 import { resultSerial } from "./battle-state";
 import type { BattleHudDeps as Deps } from "../main";
 
@@ -93,7 +94,6 @@ let $!: Deps["$"],
   syncRevealFlip!: Deps["syncRevealFlip"],
   scheduleRevealEnd!: Deps["scheduleRevealEnd"],
   skinOf!: Deps["skinOf"],
-  identityOf!: Deps["identityOf"],
   renderWatchOverlay!: Deps["renderWatchOverlay"],
   teamUpNote!: Deps["teamUpNote"],
   partyRulesNote!: Deps["partyRulesNote"],
@@ -128,7 +128,6 @@ export function bindMatchOverlays(deps: Deps, redraw: () => void) {
     syncRevealFlip,
     scheduleRevealEnd,
     skinOf,
-    identityOf,
     renderWatchOverlay,
     teamUpNote,
     partyRulesNote,
@@ -159,22 +158,6 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
   // the same .countdown-card, so the full-screen rules apply to both. The
   // Reveal is the players' briefing; watchers have their own.
   const player = !!myId || !watching;
-  overlay.classList.toggle(
-    "is-reveal",
-    player && state.phase === "briefing" && !state.practice,
-  );
-  overlay.classList.toggle("is-countdown", state.phase === "countdown");
-  // The break between rounds and the results take the whole screen too,
-  // as the Reveal and the countdown do (match-sheet.css): the match opens
-  // and ends in the same style (owner, 22 Nov 2026).
-  overlay.classList.toggle(
-    "is-break",
-    player && state.phase === "intermission" && !state.practice,
-  );
-  overlay.classList.toggle(
-    "is-sheet",
-    player && state.phase === "finished" && !state.practice,
-  );
   // Solo test mode starts straight away, with no briefing to load behind:
   // its own cover until this device has the arena, so the court and the
   // fighters never pop in (arenaLoading gives up after its cap).
@@ -183,20 +166,29 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
     !!state.practice &&
     state.phase === "playing" &&
     arenaLoading(state);
-  overlay.classList.toggle("is-practice-loading", practiceLoading);
+  // Every mark at once (overlay.ts): what a raid left on the overlay goes.
+  setOverlayMarks(overlay, {
+    "is-reveal": player && state.phase === "briefing" && !state.practice,
+    "is-countdown": state.phase === "countdown",
+    // The break between rounds and the results take the whole screen too,
+    // as the Reveal and the countdown do (match-sheet.css): the match opens
+    // and ends in the same style (owner, 22 Nov 2026).
+    "is-break": player && state.phase === "intermission" && !state.practice,
+    "is-sheet": player && state.phase === "finished" && !state.practice,
+    "is-practice-loading": practiceLoading,
+  });
   if (!myId && watching) {
     renderWatchOverlay(overlay);
     return;
   }
   if (practiceLoading) {
-    const progress = arenaProgress(state);
-    const percent = Math.round(progress * 100);
     setOverlayMarkup(
       overlay,
-      `<div class="practice-loading" role="status"><span class="eyebrow">${t("hub.drawer.practice")}</span><div class="rv-load is-loading"><span>${t("match.loading", { percent })}</span><i role="progressbar" aria-label="${t("match.loading.aria")}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><b style="width:${(progress * 100).toFixed(1)}%"></b></i></div></div>`,
+      `<div class="practice-loading" role="status"><span class="eyebrow">${t("hub.drawer.practice")}</span>${loadBarMarkup(true)}</div>`,
       "practice-loading",
       "practice-loading",
     );
+    fillLoadBar(overlay, arenaProgress(state));
     overlay.style.pointerEvents = "auto";
   } else if (state.phase === "playing") {
     // Its own element: a non-empty overlay dims the whole screen on phones.
@@ -223,8 +215,8 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
       reveal = true;
       const confirmed = state.instructionsReady.includes(myId);
       const loading = arenaLoading(state);
-      // Each fighter dressed as their Wardrobe shows: the skin, else their
-      // Colors; no element aura, as in the roster and the Lobby.
+      // Each fighter dressed as their Wardrobe shows, in their skin; no
+      // element aura, as in the roster and the Lobby.
       // As one picture each, drawn and decoded before the cards turn: the
       // inline art (thousands of elements) was first painted at the very
       // moment its card turned over, and the face showed empty for a frame.
@@ -232,12 +224,8 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
       let decoding = false;
       for (const p of state.players) {
         const skin = skinOf(p, p.character);
-        const palette = skin ? "" : (identityOf(p).raidLook?.skin ?? "");
-        const art = () => {
-          const drawn = fighterArt(p.character, undefined, skin);
-          return palette ? colourPreview(drawn, palette) : drawn;
-        };
-        const key = `reveal ${p.character} ${JSON.stringify(skin ?? null)} ${palette}`;
+        const art = () => fighterArt(p.character, undefined, skin);
+        const key = `reveal ${p.character} ${JSON.stringify(skin ?? null)}`;
         arts.set(
           p.id,
           svgBackdrop(key, art, p.character, () =>
@@ -337,10 +325,10 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
       // card lands (scheduleRevealEnd draws the Reveal again then).
       const flipping = !!flips && !loading;
       if (flipping && !decoding) scheduleRevealEnd(state.players.length);
-      const progress = arenaProgress(state);
       const readyCount = state.instructionsReady.length;
+      // While loading, the bar's number and width are filled in place.
       const status = loading
-        ? t("match.loading", { percent: Math.round(progress * 100) })
+        ? ""
         : confirmed
           ? t("match.brief.waiting", {
               ready: readyCount,
@@ -349,7 +337,7 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
           : flipping
             ? t("match.brief.revealing")
             : t("match.brief.loaded");
-      actions = `<div class="rv-foot"><div class="rv-load${loading ? " is-loading" : ""}"><span>${status}</span><i role="progressbar" aria-label="${t("match.loading.aria")}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progress * 100)}"><b style="width:${(progress * 100).toFixed(1)}%"></b></i></div><button class="primary btn-primary" id="instructions-ready" ${confirmed || loading || flipping ? "disabled" : ""}>${confirmed ? t("match.brief.readyDone") : loading ? t("match.brief.loadingButton") : t("match.brief.ready")}</button></div>`;
+      actions = `<div class="rv-foot">${loadBarMarkup(loading, status)}<button class="primary btn-primary" id="instructions-ready" ${confirmed || loading || flipping ? "disabled" : ""}>${confirmed ? t("match.brief.readyDone") : loading ? t("match.brief.loadingButton") : t("match.brief.ready")}</button></div>`;
     }
     if (state.phase === "countdown") {
       heading = LIVE_COUNTDOWN;
@@ -541,6 +529,7 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
     if (redrawn && finished)
       syncRewardMotion(overlay, `${state.code}:${resultSerial}`);
     if (redrawn && state.phase === "briefing") syncRevealFlip(overlay);
+    if (state.phase === "briefing") fillLoadBar(overlay, arenaProgress(state));
     if (finished) revealWon(me.character);
     fillLiveSeconds(
       overlay,

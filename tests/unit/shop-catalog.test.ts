@@ -64,6 +64,10 @@ const migration =
   readFileSync("supabase/migrations/20261205090000_arirang.sql", "utf8") +
   readFileSync("supabase/migrations/20261205100000_hua_yun.sql", "utf8") +
   readFileSync("supabase/migrations/20261205110000_alma_mexicana.sql", "utf8") +
+  readFileSync(
+    "supabase/migrations/20261214170000_goldmend_mythicals.sql",
+    "utf8",
+  ) +
   readFileSync("supabase/migrations/20261125200000_look_singles.sql", "utf8") +
   readFileSync("supabase/migrations/20261126023000_more_singles.sql", "utf8");
 /** Missions are re-seeded (with the solo flag) by 014. */
@@ -116,7 +120,26 @@ describe("shop catalog", () => {
       ].map(([, name, id]) => [id, name]),
     );
     expect(voidKnights.size).toBe(18);
+    // 20261217120000 takes Colors out of the nine Look sets in place.
+    const colorsOff = readFileSync(
+      "supabase/migrations/20261217120000_colors_off_sale.sql",
+      "utf8",
+    );
+    const setItems = new Map(
+      [
+        ...colorsOff.matchAll(
+          /set items = (array\[[^\]]+\]) where id = '([a-z-]+)';/g,
+        ),
+      ].map(([, items, id]) => [id, items]),
+    );
+    expect(setItems.size).toBe(SHOP_BUNDLES.length);
     for (const line of shopItemsSql.split("\n")) {
+      const set = line.match(/^ {2}\('([a-z-]+)', 'bundle'/)?.[1];
+      if (set && setItems.has(set)) {
+        expect(line).toContain(setItems.get(set)!);
+        expect(migration).toContain(`('${set}', 'bundle'`);
+        continue;
+      }
       const knight = line.match(/^ {2}\('([a-z-]+)', 'champion'/)?.[1];
       if (knight && voidKnights.has(knight)) {
         expect(line).toContain(
@@ -193,7 +216,8 @@ describe("shop catalog", () => {
       expect(missionMigration, m.metric).toContain(`'${m.metric}'`);
   });
 
-  it("has 27 skins for every champion: 4 Common, 6 Rare, 7 Epic, 9 Legendary, 1 Mythical", () => {
+  // Two Mythicals: the Void Knight and the Goldmend (owner, 12 Dec).
+  it("has 28 skins for every champion: 4 Common, 6 Rare, 7 Epic, 9 Legendary, 2 Mythical", () => {
     for (const id of Object.keys(CHARACTERS)) {
       const mine = CHAMPION_SKINS.filter((s) => s.champion === id);
       const count = (r: string) => mine.filter((s) => s.rarity === r).length;
@@ -207,9 +231,9 @@ describe("shop catalog", () => {
           count("mythical"),
         ],
         id,
-      ).toEqual([27, 4, 6, 7, 9, 1]);
+      ).toEqual([28, 4, 6, 7, 9, 2]);
     }
-    expect(CHAMPION_SKINS).toHaveLength(27 * Object.keys(CHARACTERS).length);
+    expect(CHAMPION_SKINS).toHaveLength(28 * Object.keys(CHARACTERS).length);
     // Each champion has one Cyber Mecha Epic.
     for (const id of Object.keys(CHARACTERS))
       expect(
@@ -218,9 +242,16 @@ describe("shop catalog", () => {
         ),
         id,
       ).toHaveLength(1);
-    // Every Mythical belongs to the Void Knight collection.
-    for (const s of CHAMPION_SKINS.filter((s) => s.rarity === "mythical"))
-      expect(s.collection, s.id).toBe("void");
+    // Each champion's two Mythicals: a Void Knight and a Goldmend.
+    for (const id of Object.keys(CHARACTERS))
+      expect(
+        CHAMPION_SKINS.filter(
+          (s) => s.champion === id && s.rarity === "mythical",
+        )
+          .map((s) => s.collection)
+          .sort(),
+        id,
+      ).toEqual(["goldmend", "void"]);
   });
 
   it("uses unique ids across skins, collection pieces and bundles", () => {
@@ -233,10 +264,12 @@ describe("shop catalog", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("has nine collections of five pieces, one per appearance slot, and fourteen singles", () => {
-    expect(LOOK_ITEMS).toHaveLength(45 + 14);
+  it("has nine collections of four pieces, one per worn slot, and fourteen singles", () => {
+    expect(LOOK_ITEMS).toHaveLength(36 + 14);
+    // Colors (the "skin" slot) are no longer sold (owner, 16 Dec 2026).
+    expect(LOOK_ITEMS.filter((i) => i.slot === "skin")).toEqual([]);
     expect(SHOP_BUNDLES).toHaveLength(9);
-    // The singles: two of each kind but Colors, never in a set, priced like
+    // The singles: two of each kind, never in a set, priced like
     // a set's piece of their slot and tier (LOOK_SLOTS x 1, 1.6 or 2.5).
     const singles = LOOK_ITEMS.filter((i) => i.collection === "singles");
     expect(singles.map((i) => [i.id, i.slot, i.rarity, i.price])).toEqual([
@@ -262,7 +295,7 @@ describe("shop catalog", () => {
       const slots = b.items
         .map((id) => LOOK_ITEMS.find((i) => i.id === id)!.slot)
         .sort();
-      expect(slots).toEqual(["aura", "entrance", "frame", "skin", "victory"]);
+      expect(slots).toEqual(["aura", "entrance", "frame", "victory"]);
     }
   });
 

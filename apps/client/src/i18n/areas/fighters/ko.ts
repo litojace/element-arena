@@ -151,7 +151,8 @@ const lines: Lines<typeof fighters> = {
 
   "fighters.shop": "상점",
   "fighters.wardrobe": "옷장",
-  "fighters.mode.label": "상점, 옷장 또는 내 펫",
+  "fighters.mode.label": "코디 또는 내 펫",
+  "fighters.outfit": "코디",
   "fighters.sections": "상점 코너",
   "fighters.section.today": "오늘",
   "fighters.section.mythic": "신화의 전당",
@@ -159,18 +160,15 @@ const lines: Lines<typeof fighters> = {
   "fighters.section.collections": "컬렉션",
   "fighters.section.pets": "펫",
   "fighters.slot.champion": "스킨",
-  "fighters.slot.skin": "컬러",
   "fighters.slot.aura": "오라",
   "fighters.slot.entrance": "입장",
   "fighters.slot.victory": "승리",
   "fighters.slot.frame": "프레임",
-  "fighters.slot.none.skin": "컬러 없음",
   "fighters.slot.none.aura": "오라 없음",
   "fighters.slot.none.entrance": "입장 없음",
   "fighters.slot.none.victory": "승리 연출 없음",
   "fighters.slot.none.frame": "프레임 없음",
   "fighters.slot.more.champion": "{fighter} 스킨 {n}개 더",
-  "fighters.slot.more.skin": "컬러 {n}개 더",
   "fighters.slot.more.aura": "오라 {n}개 더",
   "fighters.slot.more.entrance": "입장 {n}개 더",
   "fighters.slot.more.victory": "승리 연출 {n}개 더",
@@ -182,6 +180,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.item.collectionReward": "컬렉션 보상 · {collection}",
   "fighters.item.journeyReward": "여정 보상",
   "fighters.item.cupReward": "주말 컵 보상 · 1위",
+  "fighters.item.founderReward": "창립 팩 · 고마워요!",
 
   "fighters.stage.label": "피팅 무대",
   "fighters.stage.yourPortrait": "내 초상화",
@@ -256,7 +255,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.fighter": "캐릭터",
   "fighters.noSkins.title": "아직 스킨이 없어요",
   "fighters.noSkins.text":
-    "{name} 스킨은 아직 상점에 없어요. 컬렉션의 컬러와 이펙트는 모든 캐릭터에게 어울려요.",
+    "{name} 스킨은 아직 상점에 없어요. 컬렉션의 이펙트는 모든 캐릭터에게 어울려요.",
   "fighters.skinSets": "스킨 세트",
   "fighters.skinSets.note": "모든 캐릭터가 한 디자인 · 없는 스킨 20% 할인",
   "fighters.reward.yours":
@@ -308,7 +307,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.collections.singles":
     "따로 파는 아이템, 하나하나 다른 테마 · {fighter}에게 입어보는 중.",
   "fighters.collections.note":
-    "모든 캐릭터용 컬러와 이펙트 · {fighter}에게 입어보는 중.",
+    "모든 캐릭터용 이펙트 · {fighter}에게 입어보는 중.",
   "fighters.collections.bonus":
     "{collection} 캐릭터 스킨 {all}개를 다 모으면 프레임을 공짜로 받아요 ({have}/{all}).",
 
@@ -371,7 +370,6 @@ const lines: Lines<typeof fighters> = {
   "fighters.needCoins": "{n}코인이 더 필요해요",
   "fighters.haveAfter": "보유 {balance} · 구매 후 {after}",
   "fighters.playAs": "{name}(으)로 플레이",
-  "fighters.takeOff": "벗기",
   "fighters.equip": "장착",
   "fighters.revert": "되돌리기",
   "fighters.unlock": "해제",
@@ -422,7 +420,6 @@ const lines: Lines<typeof fighters> = {
   "fighters.toast.saved.other": "{fighter}: 변경 {n}개 저장했어요.",
   "fighters.toast.equippedOn": "{fighter}에게 {name} 장착!",
   "fighters.toast.equippedAll": "모든 캐릭터에 {name} 장착!",
-  "fighters.toast.takenOff": "{name} 벗었어요.",
   "fighters.toast.playing":
     "{name}(으)로 플레이해요. 이 캐릭터로 레이드, 탑, 매치를 하면 공허의 조각이 모여요.",
 

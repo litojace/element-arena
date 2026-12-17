@@ -332,27 +332,16 @@
 .fit-head .ui-seg {
   flex: none;
 }
-.fit-head .ui-tabs {
-  margin-left: 6px;
-}
 .fit-head .ui-tabs .ui-tag {
   margin-left: 2px;
 }
-/* Tablet-wide screens (an iPad held sideways, 1024–1200px): the four Shop
+/* Tablet-wide screens (an iPad held sideways, 1024–1200px): the Shop's
    tabs scroll sideways with no scrollbar, so the last one looked cut off.
-   Tighter tabs fit all four beside Shop | Wardrobe and the close button. */
+   Tighter tabs fit them all beside the close button. */
 @media (max-width: 1200px) and (min-height: 501px) {
   .fit-head .ui-tabs > button[role="tab"] {
     padding-inline: 7px;
     letter-spacing: 0.02em;
-  }
-}
-/* An older 9.7-inch iPad in Safari (1024px wide) needs a size smaller. */
-@media (max-width: 1060px) and (min-height: 501px) {
-  .fit-head .ui-tabs > button[role="tab"] {
-    padding-inline: 5px;
-    font-size: calc(14px * var(--text-scale, 1));
-    letter-spacing: 0;
   }
 }
 .fit-hint {
@@ -662,10 +651,11 @@
 .fit-collections .ui-chip .ui-tag {
   height: 16px;
 }
-/* Wardrobe: what each of the six slots holds, as tabs. */
+/* Wardrobe: what each of the five slots holds, as tabs (six until Colors
+   were removed, owner 16 Dec 2026). */
 .fit-slots {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
 }
 .fit-slot {
@@ -1223,19 +1213,11 @@
     display: none;
   }
 }
-/* A tablet held sideways (1024-1200 px): six slots a row left 53-79 px
-   each, too narrow for "ENTRANCE" beside "VICTORY" or a skin's name
-   ("Storm Revenant" read "Storm …"): three a row, as on the narrowest
-   phones. */
-@media (min-height: 501px) and (max-width: 1200px) {
-  .fit-slots {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-/* The narrowest phones: "ENTRANCE" at the 11 px floor is wider than a sixth
-   of the Wardrobe (it ran into "VICTORY" at 667x375): the six slots go
-   three a row. */
+/* The narrowest phones: "ENTRANCE" at the 11 px floor is wider than a fifth
+   of the Wardrobe (62 px at 667x375; "Chiến thắng" too): the five slots go
+   three a row (Poster does so on every phone held sideways: shop-stage.css).
+   A tablet keeps them on one row (77 px a slot at 1024x768, enough in en,
+   es, vi and ja; measured 17 Dec 2026). */
 @media (max-height: 500px) and (max-width: 720px) {
   .fit-slots {
     grid-template-columns: repeat(3, minmax(0, 1fr));

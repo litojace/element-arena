@@ -148,6 +148,38 @@ export const skullTop = (k: Pick<Kit, "id" | "side" | "back">) =>
 /** The top of the eyes (from behind, the front's): a brim or band stays above it. */
 export const browLine = (k: Pick<Kit, "id" | "side" | "back">) =>
   headOutline(k).brow;
+/**
+ * The head's lowest point in the kit's view (the last measured row): what
+ * grows from the back (a Goldmend's wings) roots below it.
+ */
+export function headBottom(k: Pick<Kit, "id" | "side" | "back">) {
+  const o = headOutline(k);
+  const rows = rowsOf(o);
+  let last = 0;
+  rows.forEach(([a, b], i) => {
+    if (a || b) last = i;
+  });
+  return o.top + last * HEAD_ROW_STEP;
+}
+
+/**
+ * Where a piece that rises behind the head (a lantern on a pole slung across
+ * the back, a sword's hilt over the shoulder) shows past it (owner, 15 Dec:
+ * Voltkit's star lantern sat right behind its head in profile and vanished):
+ * x moved out, on side s (-1 the picture's left, 1 its right), until it is
+ * `reach` past the head's measured outline at height y. A spot already
+ * clear of the head stays where it is.
+ */
+export function clearOfHead(
+  k: Pick<Kit, "id" | "side" | "back">,
+  x: number,
+  y: number,
+  s: number,
+  reach: number,
+) {
+  const [a, b] = headSpan(k, y);
+  return s > 0 ? Math.max(x, b + reach) : Math.min(x, a - reach);
+}
 
 // ---- Hats.
 //
@@ -466,4 +498,31 @@ export function coneOn(
     on,
     ...hatLayer(k, false),
   };
+}
+
+/**
+ * Where a round backdrop of radius `r` (a full moon) sits behind the head,
+ * so in profile the head and its ears never hide more than about a third
+ * of it (lead, 14 Dec: Astrabun's moon was 70–90% behind its head and ears
+ * there and read as missing): from the front at `frontY`, centred on the
+ * head, rising behind it as designed; in profile at the brow's height, just past the back
+ * of the head's measured outline (the back is on the right facing left, on
+ * the left facing right), below the ears, its centre a third of its radius
+ * beyond the edge, so it stays tucked behind the head (measured: about a
+ * quarter hidden). `mark` marks it for the test
+ * (tests/visual/backdrop-behind-head.spec.ts).
+ */
+export function backdropBehindHead(
+  k: Pick<Kit, "id" | "side" | "back" | "hx">,
+  frontY: number,
+  r: number,
+): { x: number; y: number; mark: string } {
+  let x = k.hx,
+    y = frontY;
+  if (k.side) {
+    y = headOutline(k).brow;
+    const [left, right] = headSpan(k, y);
+    x = k.side < 0 ? right + r / 3 : left - r / 3;
+  }
+  return { x, y, mark: `data-backdrop="${r1(x)} ${r1(y)} ${r1(r)}"` };
 }

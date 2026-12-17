@@ -146,13 +146,13 @@ export const progress = {
   "progress.missionHelp.feat":
     "Win a raid while pulling off that boss's special feat. The challenges below must be done within one run.",
   "progress.missionHelp.hard-bot-win":
-    "Choose Hard under bot difficulty on the home screen, then select Battle an AI bot and win the full match. Completed matches count at any duration. Easy and Normal bots don't count.",
+    "Tap PLAY, then on the Solo tab pick Hard on the Vs AI tile and win the full match. Completed matches count at any duration. Easy and Normal bots don't count.",
   "progress.missionHelp.wins-with":
     "Choose {champions}, then win a match against a bot or other players. Completed bot matches have no minimum duration; matches against players must last at least 20 seconds. Raid clears don't count.",
   "progress.missionHelp.teams-unharmed":
     "Win a full 2v2 Teams match without your fighter being knocked out in any round. Your teammate may be knocked out. Completed bot matches have no minimum duration; matches against players must last at least 20 seconds.",
   "progress.missionHelp.bot-wins":
-    "Select Battle an AI bot and win full matches on any difficulty. Completed matches count at any duration. Wins against players don't count for this mission.",
+    "Tap PLAY, then on the Solo tab pick Easy, Normal or Hard on the Vs AI tile and win full matches. Completed matches count at any duration. Wins against players don't count for this mission.",
   "progress.missionHelp.minutes":
     "Finish matches or raids. Combat time adds up across finished games, including leftover seconds from short games; progress shows whole minutes. Time in menus doesn't count. You don't need to hit the target in one game.",
   "progress.missionHelp.raid-play":

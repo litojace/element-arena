@@ -129,13 +129,13 @@ const lines: Lines<typeof progress> = {
   "progress.missionHelp.feat":
     "Thắng raid và hoàn thành luôn thử thách đặc biệt của boss đó. Các thử thách bên dưới phải xong trong cùng một lượt.",
   "progress.missionHelp.hard-bot-win":
-    "Ở màn hình chính, chọn độ khó bot là Khó, rồi chọn đấu với bot AI và thắng trọn trận. Trận đánh xong thì dài bao lâu cũng tính. Bot Dễ và Thường không tính.",
+    "Bấm CHƠI, ở tab Solo bấm Khó trên ô Đấu AI, rồi thắng trọn trận. Trận đánh xong thì dài bao lâu cũng tính. Bot Dễ và Thường không tính.",
   "progress.missionHelp.wins-with":
     "Chọn {champions}, rồi thắng 1 trận với bot hoặc người chơi khác. Trận với bot không cần thời lượng tối thiểu; trận với người chơi phải kéo dài ít nhất 20 giây. Phá đảo raid không tính.",
   "progress.missionHelp.teams-unharmed":
     "Thắng trọn 1 trận 2v2 Đồng đội mà tướng của bạn không bị hạ gục ở hiệp nào. Đồng đội bị hạ thì không sao. Trận với bot không cần thời lượng tối thiểu; trận với người chơi phải kéo dài ít nhất 20 giây.",
   "progress.missionHelp.bot-wins":
-    "Chọn đấu với bot AI và thắng trọn trận ở độ khó bất kỳ. Trận đánh xong thì dài bao lâu cũng tính. Thắng người chơi không tính cho nhiệm vụ này.",
+    "Bấm CHƠI, ở tab Solo bấm Dễ, Thường hoặc Khó trên ô Đấu AI, rồi thắng trọn trận. Trận đánh xong thì dài bao lâu cũng tính. Thắng người chơi không tính cho nhiệm vụ này.",
   "progress.missionHelp.minutes":
     "Đánh xong các trận hoặc raid. Thời gian chiến đấu được cộng dồn qua các trận đã xong, kể cả số giây lẻ của trận ngắn; tiến độ hiện theo phút tròn. Thời gian ở menu không tính. Không cần đạt mục tiêu trong một trận.",
   "progress.missionHelp.raid-play":

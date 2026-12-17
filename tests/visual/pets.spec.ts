@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { box, openLobby, settle, snap } from "./helpers";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 import { shopServer } from "./shop-server";
+import { PET_FX_FRAME } from "../../apps/client/src/pets/pet-frame";
 
 // The Shop's Pets tab (docs/pets.md, screens/pets-view.ts): the three pets,
 // the picked pet's power plans (a pet you have is renewed in My Pets:
@@ -164,7 +165,7 @@ for (const size of SIZES)
         "after the flow",
       ).toEqual([]);
       // Back to a fighter's tab: the fighter is on the stage again.
-      await page.click('.fit-room [data-ui-mode="shop"]');
+      await page.click('.lobby-rail [data-lobby-action="shop"]');
       await page.click('[data-ui-section="skins"]');
       await expect(page.locator(".fit-stage .shop-live-stage")).toHaveCount(1);
       expect(errors).toEqual([]);
@@ -198,7 +199,8 @@ test("a pet plan asks first, and the 120-day limit greys out a plan", async ({
       },
     });
     const errors = await openPets(page);
-    // Renewed in My Pets (the Shop's Pets tab adopts).
+    // Renewed in My Pets, the Wardrobe's tab (the Shop's Pets tab adopts).
+    await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
     await page.click('.fit-room [data-ui-mode="pets"]');
     await expect(page.locator('[data-pet-rent="month"]')).toBeDisabled();
     await expect(page.locator('[data-pet-rent="week"]')).toBeEnabled();
@@ -283,8 +285,12 @@ test("the stage's pet fidgets once at a time, never for ever", async ({
           )
           .map((a) => a.effect!.getTiming().iterations),
       );
-    // A picked skin moves at once: its motion, glow, shimmer and particles.
-    await expect.poll(async () => (await running()).length).toBeGreaterThan(3);
+    // A picked skin moves at once: its motion, glow and shimmer. (A
+    // Mythical's particles are its own sprites on the canvas, not CSS:
+    // pets/mythic-fx.ts.)
+    await expect
+      .poll(async () => (await running()).length)
+      .toBeGreaterThanOrEqual(3);
     expect((await running()).every((n) => Number.isFinite(n))).toBe(true);
     // Then it rests until the next fidget.
     await expect
@@ -301,7 +307,7 @@ test("the stage's pet fidgets once at a time, never for ever", async ({
  * what it draws (to tell it moves).
  */
 const stageRig = (page: Page) =>
-  page.evaluate(() => {
+  page.evaluate((frame) => {
     const c = document.querySelector<HTMLCanvasElement>(
       ".pet-stage-show .pet-stage-rig",
     );
@@ -316,10 +322,10 @@ const stageRig = (page: Page) =>
         sum = (sum + a * (x + 1) * (y + 7)) % 1e9;
         if (a > 200) low = y;
       }
-    const k = c.width / 100;
-    // (The canvas reaches RIG_HEADROOM, 48 units, over the box.)
-    return { feet: low / k - 48, sum };
-  });
+    // (The canvas reaches past the box by its frame: pets/pet-frame.ts.)
+    const k = c.width / frame.size;
+    return { feet: low / k + frame.y, sum };
+  }, PET_FX_FRAME);
 
 // Owner, 5 Dec: "trong shop pet cứng đờ, tay chân body mắt mũi bộ phận cơ
 // thể ko cử động được sinh động như ở ngoài plaza". The stage's pet moves

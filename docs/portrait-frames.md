@@ -3,8 +3,8 @@
 Player identity uses one renderer (`framedAvatar` in `portraits.ts`) in the account
 header, PvP and spectator lobbies, raid parties, raid results, Friends, and Nearby
 player profile cards. Each renderer receives the equipped champion skin and
-awakening stage, Colors and frame, plus verified boss-clear counts. Champion skins
-take priority over Colors, just as they do on the battle rig. Full fighter models,
+awakening stage and frame, plus verified boss-clear counts. (Colors, the
+all-fighter palettes, were removed on 17 Dec 2026.) Full fighter models,
 roster cards and item-only cosmetic previews keep their respective layouts.
 
 The inner `portrait-disc` clips artwork to a circle. The outer circular frame

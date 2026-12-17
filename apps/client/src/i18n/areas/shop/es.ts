@@ -6,12 +6,10 @@ const lines: Lines<typeof shop> = {
   "shop.bundle.lookSet": "Set {collection}",
   "shop.bundle.skinSet": "Skins {collection}",
   "shop.preview.kind.skin": "Skin",
-  "shop.preview.kind.look": "Look",
   "shop.preview.kind.frame": "Marco",
   "shop.preview.kind.aura": "Aura",
   "shop.preview.kind.entrance": "Entrada",
   "shop.preview.kind.victory": "Final",
-  "shop.preview.kind.colors": "Colores",
   "shop.preview.kind.title": "Título",
   "shop.preview.kind.item": "Objeto",
   "shop.preview.newLook": "Un look nuevo para {champion}",
@@ -49,6 +47,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.garden": "Jardín",
   "shop.collection.arcade": "Arcade",
   "shop.collection.void": "Caballero del Vacío",
+  "shop.collection.goldmend": "Oro Remendado",
   "shop.collection.cyber": "Cyber Mecha",
   "shop.collection.candy": "Dulces",
   "shop.collection.galaxy": "Galaxia",
@@ -93,6 +92,8 @@ const lines: Lines<typeof shop> = {
     "Una figura de la tradición china con traje completo y los objetos de su historia, un nudo chino o farolillo que brilla, aterrizaje de papel recortado y victoria con dragón de seda",
   "shop.collection.alma-mexicana.skinText":
     "Una figura de la herencia mexicana con traje completo y los objetos de su historia, bordados y papel picado que brillan, aterrizaje entre cempasúchil y victoria con papel picado",
+  "shop.collection.goldmend.skinText":
+    "Porcelana esmaltada con ribetes de oro y, quién sabe cómo, aún más bonita: sus piezas rehechas, sus propias partes vueltas angelicales en el Despertar II y el oro brillando en el III",
 
   "shop.skin.voltkit-wayfarer": "Explorador Ámbar",
   "shop.skin.voltkit-moonlit-tea": "Té de Yuzu",
@@ -454,6 +455,24 @@ const lines: Lines<typeof shop> = {
   "shop.skin.shadopus-alma-mexicana": "Marimba",
   "shop.skin.pangrove-alma-mexicana": "Nopal",
   "shop.skin.mossloth-alma-mexicana": "Chinampa",
+  "shop.skin.voltkit-goldmend": "Esmalte Trueno",
+  "shop.skin.cindrake-goldmend": "Corazón de Horno",
+  "shop.skin.tidefin-goldmend": "Marea Celadón",
+  "shop.skin.auralynx-goldmend": "Relicario Prisma",
+  "shop.skin.lumoth-goldmend": "Reliquia Lumen",
+  "shop.skin.mystowl-goldmend": "Porcelana Oráculo",
+  "shop.skin.terradon-goldmend": "Montaña Remendada",
+  "shop.skin.duskveil-goldmend": "Vasija Creciente",
+  "shop.skin.coilemur-goldmend": "Esmalte Voltaico",
+  "shop.skin.pyranda-goldmend": "Horno de Brasas",
+  "shop.skin.glacelle-goldmend": "Esmalte Escarcha",
+  "shop.skin.halcyra-goldmend": "Heraldo del Halo",
+  "shop.skin.sunbara-goldmend": "Esmalte del Alba",
+  "shop.skin.astrabun-goldmend": "Reliquia Estelar",
+  "shop.skin.wombolder-goldmend": "Reliquia de Roca",
+  "shop.skin.shadopus-goldmend": "Esmalte de Tinta",
+  "shop.skin.pangrove-goldmend": "Esmalte en Flor",
+  "shop.skin.mossloth-goldmend": "Reliquia de Loto",
   "shop.skin.voltkit-midnight": "Medianoche",
   "shop.skin.voltkit-midnight.text": "Pelaje azul marino, mejillas cian",
   "shop.skin.voltkit-peach-fizz": "Durazno Burbujeante",
@@ -830,8 +849,6 @@ const lines: Lines<typeof shop> = {
   "shop.skin.mossloth-moonbloom.text":
     "Armadura de madera podrida, cuernos de carnero, cresta de cristal y runas menta",
 
-  "shop.look.candy-colours": "Colores Dulces",
-  "shop.look.candy-colours.text": "Remolinos pastel",
   "shop.look.candy-aura": "Aura de Chispitas",
   "shop.look.candy-aura.text": "Un aro de chispitas arcoíris",
   "shop.look.candy-entrance": "Entrada Caja de Regalo",
@@ -840,8 +857,6 @@ const lines: Lines<typeof shop> = {
   "shop.look.candy-frame.text": "Un borde de galleta glaseada",
   "shop.look.candy-victory": "Final Pastel",
   "shop.look.candy-victory.text": "Un pastel de confeti estalla detrás de ti",
-  "shop.look.galaxy-colours": "Colores Galaxia",
-  "shop.look.galaxy-colours.text": "Un tono de espacio profundo",
   "shop.look.galaxy-aura": "Aura Nebulosa",
   "shop.look.galaxy-aura.text": "Un aro de nebulosa que brilla lento",
   "shop.look.galaxy-entrance": "Entrada Túnel Estelar",
@@ -850,8 +865,6 @@ const lines: Lines<typeof shop> = {
   "shop.look.galaxy-frame.text": "Un borde con un planeta con anillos",
   "shop.look.galaxy-victory": "Final Supernova",
   "shop.look.galaxy-victory.text": "Una supernova florece detrás de ti",
-  "shop.look.retro-colours": "Colores Retro",
-  "shop.look.retro-colours.text": "Una paleta de 8 bits",
   "shop.look.retro-aura": "Aura Corazón Pixel",
   "shop.look.retro-aura.text": "Un aro de corazones pixelados",
   "shop.look.retro-entrance": "Entrada Player One",
@@ -860,8 +873,6 @@ const lines: Lines<typeof shop> = {
   "shop.look.retro-frame.text": "Un borde de cartucho de videojuego",
   "shop.look.retro-victory": "Final Level Up",
   "shop.look.retro-victory.text": "LEVEL UP! en píxeles gigantes",
-  "shop.look.festival-colours": "Colores Festival",
-  "shop.look.festival-colours.text": "Rojo farolillo y oro",
   "shop.look.festival-aura": "Aura de Farolillos",
   "shop.look.festival-aura.text": "Farolillos de papel flotando",
   "shop.look.festival-entrance": "Entrada Petardo",
@@ -870,8 +881,6 @@ const lines: Lines<typeof shop> = {
   "shop.look.festival-frame.text": "Un borde de nudos y borlas",
   "shop.look.festival-victory": "Final Fuegos Artificiales",
   "shop.look.festival-victory.text": "Un gran final de fuegos artificiales",
-  "shop.look.garden-colours": "Colores Primavera",
-  "shop.look.garden-colours.text": "Verdes frescos de primavera",
   "shop.look.garden-aura": "Aura de Pétalos",
   "shop.look.garden-aura.text": "Un aro de pétalos a la deriva",
   "shop.look.garden-entrance": "Entrada Floración",
@@ -880,8 +889,6 @@ const lines: Lines<typeof shop> = {
   "shop.look.garden-frame.text": "Un borde de enredadera frondosa",
   "shop.look.garden-victory": "Final Lluvia de Flores",
   "shop.look.garden-victory.text": "Llueven flores a tu alrededor",
-  "shop.look.winter-colours": "Colores Escarcha",
-  "shop.look.winter-colours.text": "Un tono escarchado",
   "shop.look.winter-aura": "Aura Copo de Nieve",
   "shop.look.winter-aura.text": "Un aro de copos de nieve",
   "shop.look.winter-entrance": "Entrada Ventisca",
@@ -890,8 +897,6 @@ const lines: Lines<typeof shop> = {
   "shop.look.winter-frame.text": "Un borde de carámbanos",
   "shop.look.winter-victory": "Final Bola de Nieve",
   "shop.look.winter-victory.text": "Una bola de nieve se agita a tu alrededor",
-  "shop.look.seaside-colours": "Colores Playa",
-  "shop.look.seaside-colours.text": "Arena tibia de sol y coral",
   "shop.look.seaside-aura": "Aura de Caracolas",
   "shop.look.seaside-aura.text":
     "Caracolas y estrellas de mar giran en un aro de espuma",
@@ -903,8 +908,6 @@ const lines: Lines<typeof shop> = {
   "shop.look.seaside-victory": "Final Atardecer",
   "shop.look.seaside-victory.text":
     "El sol se pone sobre las olas detrás de ti",
-  "shop.look.steamworks-colours": "Colores Latón",
-  "shop.look.steamworks-colours.text": "Latón y cobre pulidos",
   "shop.look.steamworks-aura": "Aura de Engranes",
   "shop.look.steamworks-aura.text":
     "Engranes de latón giran alrededor de una carátula de reloj",
@@ -915,9 +918,6 @@ const lines: Lines<typeof shop> = {
     "Un borde dentado de latón con llave de cuerda",
   "shop.look.steamworks-victory": "Final Torre del Reloj",
   "shop.look.steamworks-victory.text": "Un gran reloj da las doce detrás de ti",
-  "shop.look.borealis-colours": "Colores Boreales",
-  "shop.look.borealis-colours.text":
-    "Hielo nocturno iluminado de verde y violeta",
   "shop.look.borealis-aura": "Aura Aurora Boreal",
   "shop.look.borealis-aura.text": "Cortinas de luz se alzan a tu alrededor",
   "shop.look.borealis-entrance": "Entrada Cielo que Cae",
@@ -1041,6 +1041,12 @@ const lines: Lines<typeof shop> = {
   "shop.reward.weekend-cup-frame": "Marco de la Copa de Finde",
   "shop.reward.weekend-cup-frame.text":
     "Laureles dorados, un lazo rojo y la Copa arriba: gana una Copa de Finde",
+  "shop.reward.founder-frame": "Marco Fundador",
+  "shop.reward.founder-frame.text":
+    "Índigo de medianoche y platino, una gema angular con un corazón. Ayudaste a construir este juego y se nota",
+  "shop.reward.founder-aura": "Aura Fundadora",
+  "shop.reward.founder-aura.text":
+    "Ocho gemas pequeñas giran a tu alrededor como una corona, gemas angulares con un corazón y brillantes de platino. Puro protagonismo por apoyarnos",
 
   "shop.arcade.crown-chase": "Caza de la Corona",
   "shop.arcade.meteor-mayhem": "Lluvia de Meteoros",
@@ -1194,12 +1200,13 @@ const lines: Lines<typeof shop> = {
     "Le crecieron gemas en el caparazón. Los piratas mueren de envidia.",
   "shop.pet.pet-shellkin-abyssal": "Emperador Abisal",
   "shop.pet.pet-shellkin-abyssal.text":
-    "Surgió de las profundidades con una corona de coral brillante.",
+    "Surgió de las profundidades, iluminado por una corona de señuelos de pez abisal.",
   "shop.pet.pet-shellkin-fortress": "Fortaleza Dorada",
   "shop.pet.pet-shellkin-fortress.text":
     "Un caparazón de oro macizo con gemas incrustadas.",
   "shop.pet.pet-shellkin-moontide": "Marea Lunar",
-  "shop.pet.pet-shellkin-moontide.text": "Su farol sube y baja la marea.",
+  "shop.pet.pet-shellkin-moontide.text":
+    "Su báculo de luna sube y baja la marea.",
   "shop.pet.pet-shellkin-nebula": "Caparazón Nebulosa",
   "shop.pet.pet-shellkin-nebula.text":
     "Carga una galaxia en la espalda, y una corona de estrellas.",
@@ -1237,6 +1244,8 @@ const lines: Lines<typeof shop> = {
   "shop.title.elemental-master": "Amo Elemental",
   "shop.title.good-sport": "Buen Deportista",
   "shop.title.rival-slayer": "Vencerrivales",
+  "shop.title.twice-mythic": "Doble Mítico",
+  "shop.title.founder": "Miembro Fundador",
   "shop.title.weekend-champion": "Campeón del Finde",
   "shop.title.newbie": "Novato",
   "shop.title.pupil": "Aprendiz",
@@ -1255,5 +1264,33 @@ const lines: Lines<typeof shop> = {
   "shop.title.harvest-legend": "Leyenda de la Cosecha",
   "shop.title.elemental-farmer": "Granjero Elemental",
   "shop.title.elemental-botanist": "Botánico Elemental",
+  "shop.founder.title": "Pack Fundador",
+  "shop.founder.tag": "Pack de apoyo · uno por cuenta",
+  "shop.founder.ribbon": "Pack de apoyo",
+  "shop.founder.once": "Uno por cuenta",
+  "shop.founder.blurb":
+    "Apoya el juego desde el principio y presúmelo para siempre.",
+  "shop.founder.inside": "Qué trae",
+  "shop.founder.coins": "{coins} monedas",
+  "shop.founder.titleLine": "Título «{title}»",
+  "shop.founder.buy": "Comprar {price}",
+  "shop.founder.restore": "Restaurar compras",
+  "shop.founder.owned": "¡Es tuyo! Gracias por apoyar el juego.",
+  "shop.founder.guest":
+    "Primero guarda tu cuenta, así tu pack nunca se pierde.",
+  "shop.founder.busy": "Hablando con la tienda…",
+  "shop.founder.pending":
+    "Esperando aprobación. Llegará aquí en cuanto la aprueben.",
+  "shop.founder.done":
+    "¡Pack Fundador desbloqueado! Acaban de llegar {coins} monedas.",
+  "shop.founder.restored": "Tu Pack Fundador ha vuelto.",
+  "shop.founder.nothing": "No hay Pack Fundador en esta cuenta de la tienda.",
+  "shop.founder.failed":
+    "No pudimos conectar con la tienda. Inténtalo en un momento.",
+  "shop.founder.noPrice": "Precio no disponible",
+  // The thank-you once the pack lands (iap/founder-celebration.ts).
+  "shop.founder.welcome": "¡Ya eres Miembro Fundador!",
+  "shop.founder.thanks":
+    "Gracias por apoyar el juego desde tan pronto. ¡Aquí tienes tu botín!",
 };
 export default lines;

@@ -13,6 +13,7 @@ import {
   TURN_STEP,
   IDENTITY,
   PetAnimator,
+  PET_MOVES,
   decompose,
   mul,
   partsInOrder,
@@ -179,8 +180,10 @@ describe("what it wears", () => {
   it("roots a comet's tail at the star on its crown, in every view", () => {
     // The star sits at the head's top less 13 (quillpup front: 50, 20);
     // every plume of the tail starts there, not in the air beside it.
-    const tail = layer("pet-quillpup-cometking", "front", "accBack");
-    const starts = [...tail.matchAll(/<path d="M([\d.]+) ([\d.]+)/g)].map(
+    // The comet is its own ornament, over the crown (accTop: the rig moves
+    // it); its plumes are the paths drawn with curves (Q).
+    const tail = layer("pet-quillpup-cometking", "front", "accTop");
+    const starts = [...tail.matchAll(/<path d="M([\d.]+) ([\d.]+) Q/g)].map(
       (m) => [Number(m[1]), Number(m[2])],
     );
     expect(starts.length).toBeGreaterThan(2);
@@ -189,7 +192,7 @@ describe("what it wears", () => {
       expect(Math.abs(y - 20)).toBeLessThan(5);
     }
     for (const view of PET_VIEWS)
-      expect(layer("pet-quillpup-cometking", view, "accBack"), view).not.toBe(
+      expect(layer("pet-quillpup-cometking", view, "accTop"), view).not.toBe(
         "",
       );
   });
@@ -232,10 +235,14 @@ describe("what it wears", () => {
       // A plain shell paints none of it.
       expect(body("pet-shellkin-sandy", view)).not.toContain(SKY);
     }
-    // The moon in Moon Tide's lantern, not a flame; other lanterns keep theirs.
-    const lantern = (id: string) => layer(id, "front", "accFront");
-    expect(lantern("pet-shellkin-moontide")).toContain(" A 3.9 3.9 ");
-    expect(lantern("pet-shellkin-lantern")).not.toContain(" A 3.9 3.9 ");
+    // Moon Tide's moon is on its own staff now (a Legendary piece), its
+    // crescent the part that rocks; Lantern Keeper's lantern keeps its flame.
+    expect(layer("pet-shellkin-moontide", "front", "accTop")).toContain(
+      " A 7.2 7.2 ",
+    );
+    expect(layer("pet-shellkin-lantern", "front", "accFront")).not.toContain(
+      " A 3.9 3.9 ",
+    );
   });
 
   it("grows moss on Moss Stone and Mossy, as their names say, in every view", () => {
@@ -269,25 +276,24 @@ describe("what it wears", () => {
       "";
     const count = (svg: string, bit: string) => svg.split(bit).length - 1;
     for (const view of PET_VIEWS) {
-      // World Seed: "stars grow on its leaves" (two on each leaf).
+      // World Seed: "stars grow on its leaves": its canopy (its Mythical
+      // form, docs/pets/mythic.md) has stars on its leaves and star fruit.
       const seed = skin("pet-sproutling-worldseed");
-      expect(seed.motif).toBe("stars");
+      expect(seed.mythic?.form).toBe("world-canopy");
       expect(
         count(part(seed.id, view, "top"), `fill="${seed.colors.trim}"`),
         view,
-      ).toBe(4);
+      ).toBe(2);
       expect(count(part("pet-sproutling-fairy", view, "top"), "<polygon")).toBe(
         0,
       );
-      // Void Howler: "howls at a moon from another sky", behind its quills.
-      expect(skin("pet-quillpup-voidhowler").motif).toBe("voidmoon");
-      const quills = part("pet-quillpup-voidhowler", view, "quills");
-      expect(quills.indexOf(" A 11 11 "), view).toBeGreaterThan(-1);
-      // Drawn before its quills, so they cover its edge.
-      expect(quills.indexOf(" A 11 11 "), view).toBeLessThan(
-        // The quills' 1.6 line, at the game's 0.8 line weight (art-outline.ts).
-        quills.indexOf('stroke-width="1.28" stroke-linejoin="round"'),
-      );
+      // Void Howler: "howls at a moon from another sky": its moon floats
+      // over its head, clear of its quills, as its ornament (accTop).
+      expect(skin("pet-quillpup-voidhowler").mythic?.form).toBe("void-mane");
+      expect(
+        part("pet-quillpup-voidhowler", view, "accTop").indexOf(" A 11 11 "),
+        view,
+      ).toBeGreaterThan(-1);
       expect(part("pet-quillpup-dragonling", view, "quills")).not.toContain(
         " A 11 11 ",
       );
@@ -321,15 +327,22 @@ describe("what it wears", () => {
     expect((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255).toBeGreaterThan(0.55);
   });
 
-  it("opens Sunflower's crown as a sunflower: golden petals, not brown", () => {
+  it("gives Sunflower its own sunflower (a Legendary piece), golden, not Lotus Dream's lotus", () => {
     const sun = skin("pet-sproutling-sunflower");
-    const crown = layer(sun.id, "front", "accFront");
-    const petals = [...crown.matchAll(/<path [^>]*fill="(#[0-9a-f]{6})"/g)];
-    expect(petals.length).toBe(7);
-    for (const [, fill] of petals) expect(fill).not.toBe(sun.colors.trim);
-    // Its seeded heart is in the trim.
-    expect(crown).toContain(`r="5.2" fill="${sun.colors.trim}"`);
-    // A light trim keeps the lotus: petals in the trim.
+    expect(sun.accessory).toBeUndefined();
+    const flower = layer(sun.id, "front", "accTop");
+    // A real sunflower (owner, 15 Dec): two rings of 11 golden petals
+    // (shaded from their base), a collar of 12 green sepals, and a seed
+    // head of 64 florets in its spiral.
+    expect(flower.match(/fill="url\(#[^"]*sunPetal(In)?\)"/g)?.length).toBe(22);
+    expect(flower.match(/fill="url\(#[^"]*sunSeed\)"/g)?.length).toBe(1);
+    expect(flower.match(/r="0\.(2|3)\d?"/g)!.length).toBeGreaterThanOrEqual(60);
+    expect(
+      flower.match(
+        /<g transform="rotate\(\d+ [\d.]+ [\d.]+\)"><path d="M[^"]*Q/g,
+      )?.length,
+    ).toBe(12);
+    // Lotus Dream keeps its lotus: petals in its trim.
     const lotus = skin("pet-sproutling-lotus");
     expect(layer(lotus.id, "front", "accFront")).toContain(
       `fill="${lotus.colors.trim}"`,
@@ -959,5 +972,62 @@ describe("a flying Sproutling beats its leafy arms as little wings", () => {
         }
       }
     }
+  });
+});
+
+describe("a Mythical's ornament", () => {
+  it("moves on its own: the comet bobs, a bloom and a sea fan sway", () => {
+    for (const id of [
+      "pet-quillpup-cometking",
+      "pet-sproutling-aurora",
+      "pet-shellkin-leviathan",
+    ]) {
+      const a = new PetAnimator(skin(id), 1);
+      a.reset(false, "front");
+      const seen = new Set<string>();
+      for (const t of [0.3, 0.9, 1.5, 2.1]) {
+        frame(a, t);
+        const j = a.pose.accTop;
+        seen.add([j.y, j.r, j.sx].map((v) => v.toFixed(3)).join(","));
+      }
+      expect(seen.size, id).toBeGreaterThan(2);
+    }
+  });
+
+  it("leaves a pet without one still", () => {
+    const a = new PetAnimator(skin("pet-quillpup-classic"), 1);
+    a.reset(false, "front");
+    frame(a, 1.2);
+    expect(a.pose.accTop.r).toBe(0);
+    expect(a.pose.accTop.y).toBe(0);
+  });
+});
+
+describe("its feet while it stands", () => {
+  // Owner, 15 Dec: "phần chân của cả rùa và nhím ko di chuyển vậy cứng đơ.
+  // chỉ có mỗi trong plaza là thấy có cử động": its feet moved only on a
+  // walk. Standing (the Lobby, the stage, a fight's waits) they lift now
+  // and then, smoothly.
+  for (const id of ["pet-quillpup-classic", "pet-shellkin-classic"])
+    it(`${id}: a foot lifts and sets down within 10 s, never jumping`, () => {
+      const a = new PetAnimator(skin(id), 2);
+      let lifted = 0,
+        prev = { l: 0, r: 0 };
+      // A quick tap moves a foot under 0.6 a frame; a pop would be its
+      // whole lift (3 or so) in one.
+      for (let t = 0; t < 10; t += 1 / 60) {
+        frame(a, t);
+        const l = a.pose.footL.y,
+          r = a.pose.footR.y;
+        lifted = Math.min(lifted, l, r);
+        expect(Math.abs(l - prev.l), `t=${t.toFixed(2)}`).toBeLessThan(0.6);
+        expect(Math.abs(r - prev.r), `t=${t.toFixed(2)}`).toBeLessThan(0.6);
+        prev = { l, r };
+      }
+      expect(lifted).toBeLessThan(-1);
+    });
+
+  it("a flier's feet hang as before (none of this)", () => {
+    expect(PET_MOVES.sproutling.feet).toBeNull();
   });
 });

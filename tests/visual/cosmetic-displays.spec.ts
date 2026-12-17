@@ -40,7 +40,7 @@ window.fetch=async(input,init)=>{
  const response=await oldCosmeticFetch(input,init);
  if(path!=='/api/economy')return response;
  const body=await response.json();
- body.owned.push('galaxy-aura','galaxy-entrance','galaxy-victory','galaxy-frame','galaxy-colours','tidefin-moontide','cindrake-sunforged');
+ body.owned.push('galaxy-aura','galaxy-entrance','galaxy-victory','galaxy-frame','tidefin-moontide','cindrake-sunforged');
  body.mythicTesting=true;
  // Today's deal is an effect here (the shared fake's is a skin), so the
  // deal card shows the tile the owner asked about (25 Nov 2026).
@@ -129,11 +129,11 @@ window.fetch=async(input,init)=>{
       ).toHaveCount(1);
       await snap(page, info, `deal-effect-${size.width}`);
       await page.click("[data-ui-section=collections]");
-      await page.click(".fit-room [data-ui-item=galaxy-colours]");
+      await page.click(".fit-room [data-ui-item=galaxy-aura]");
       await expect(stage).toHaveClass(/is-ready/);
       await expect(stage).not.toHaveClass(/is-item/);
-      // The Wardrobe: effect pieces show their own effect, Colors a fighter.
-      await page.click('[data-ui-mode="wardrobe"]');
+      // The Wardrobe: effect pieces show their own effect.
+      await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
       await expect(
         page.locator('.fit-room[data-fit-mode="wardrobe"]'),
       ).toBeVisible();
@@ -169,12 +169,8 @@ window.fetch=async(input,init)=>{
         if (suffix === "aura")
           await snap(page, info, `item-only-wardrobe-aura-${size.width}`);
       }
-      await page.click('[data-fit-slot="skin"]');
-      await expect(
-        page.locator(
-          ".fit-grid [data-ui-item=galaxy-colours] .ui-tile-art img",
-        ),
-      ).toHaveCount(1);
+      // Back off the Frame tab: the stage shows the fighter again.
+      await page.click('[data-fit-slot="aura"]');
       await expect(stage).toHaveClass(/is-ready/);
       await page.evaluate(
         () =>

@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { RaidArena } from "../../apps/server/src/raid";
 import { renderRaidUI } from "../../apps/client/src/raid-ui";
+import { fakeClassList } from "../helpers/class-list";
 afterEach(() => vi.unstubAllGlobals());
 it("preserves raid choices during countdown and teammate picks, but redraws changed offers", () => {
   let writes = 0,
@@ -10,7 +11,7 @@ it("preserves raid choices during countdown and teammate picks, but redraws chan
   const overlay = {
     style: {},
     dataset: {},
-    classList: { remove: () => {}, toggle: () => {} },
+    classList: fakeClassList(),
     get innerHTML() {
       return html;
     },
@@ -32,7 +33,7 @@ it("preserves raid choices during countdown and teammate picks, but redraws chan
     querySelectorAll: () => [],
   };
   vi.stubGlobal("document", {
-    body: { classList: { toggle: vi.fn() } },
+    body: { classList: fakeClassList() },
     getElementById: (id: string) =>
       id === "raid-hud" ? hud : id === "arena-overlay" ? overlay : null,
   });
@@ -81,7 +82,7 @@ it.each(["finished", "briefing", "intermission"])(
     const overlay = {
       style: {},
       dataset: {},
-      classList: { remove: () => {}, toggle: () => {} },
+      classList: fakeClassList(),
       get innerHTML() {
         return html;
       },
@@ -111,7 +112,7 @@ it.each(["finished", "briefing", "intermission"])(
       querySelectorAll: () => [],
     };
     vi.stubGlobal("document", {
-      body: { classList: { toggle: vi.fn() } },
+      body: { classList: fakeClassList() },
       getElementById: (id: string) =>
         id === "raid-hud" ? hud : id === "arena-overlay" ? overlay : null,
     });
@@ -136,6 +137,67 @@ it.each(["finished", "briefing", "intermission"])(
     else a.heroes()[0].ready = !a.heroes()[0].ready;
     render();
     expect(position).toBe(120);
-    expect(scrollWrites).toBe(1);
+    // The briefing's ready button lives in its own slot (briefing-ready.ts):
+    // being ready redraws only the button, and the card, scroll and all,
+    // stays as it is. The results and the rites are drawn again, their
+    // scroll put back once.
+    expect(scrollWrites).toBe(phase === "briefing" ? 0 : 1);
   },
 );
+
+// The raid states every mark of the overlay at each write (overlay.ts
+// setOverlayMarks): a clear's results wait for the boss's fall
+// (raid-victory-reveal) only while they show, the rites hide the HUD
+// (body's raid-rites-open) only while they show, and a mark another mode
+// left there (PvP's Reveal) is gone at the raid's first write.
+it("marks the overlay for a clear only while its results show, and drops what another mode left", () => {
+  const overlay = {
+    style: {},
+    dataset: {},
+    // As a PvP match left during its Reveal leaves it.
+    classList: fakeClassList("is-reveal"),
+    innerHTML: "",
+    querySelector: () => null,
+    querySelectorAll: () => [],
+  };
+  const body = { classList: fakeClassList() };
+  const hud = {
+    innerHTML: "",
+    firstElementChild: null,
+    querySelectorAll: () => [],
+  };
+  vi.stubGlobal("document", {
+    body,
+    getElementById: (id: string) =>
+      id === "raid-hud" ? hud : id === "arena-overlay" ? overlay : null,
+  });
+  const a = new RaidArena("MARKS");
+  a.add("hero", "Hero");
+  a.start();
+  const render = () =>
+    renderRaidUI(a.snapshot(), a.heroes()[0], async () => {});
+  const marks = () => [...overlay.classList.names].sort();
+  render();
+  expect(marks()).toEqual(["is-sheet"]);
+  // The rites: the whole screen, the HUD aside.
+  a.acknowledgeInstructions("hero");
+  expect(a.phase).toBe("intermission");
+  render();
+  expect(marks()).toEqual(["is-rites"]);
+  expect(body.classList.contains("raid-rites-open")).toBe(true);
+  // The clear.
+  a.endRound(0);
+  render();
+  expect(marks()).toEqual(["is-sheet", "raid-victory-reveal"]);
+  expect(body.classList.contains("raid-rites-open")).toBe(false);
+  // The reward status arriving redraws the results: the mark is not
+  // written again (taking it off and on would start the wait afresh).
+  const written = overlay.classList.writes;
+  a.raid.rewardStatus = "saved";
+  render();
+  expect(overlay.classList.writes).toBe(written);
+  // Run again: a new briefing, no wait.
+  a.start();
+  render();
+  expect(marks()).toEqual(["is-sheet"]);
+});

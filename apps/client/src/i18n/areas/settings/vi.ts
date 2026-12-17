@@ -68,7 +68,7 @@ const lines: Lines<typeof settings> = {
   "settings.howto.note": "Tướng, chiêu, chế độ và Plaza, có đủ hết.",
   "settings.controls": "Điều khiển",
   "settings.controlsKeys": "Điều khiển & phím",
-  "settings.controls.touchNote": "Kéo nút đi đâu, to nhỏ tuỳ bạn.",
+  "settings.controls.touchNote": "Góc nhìn raid, cả phím, chuột và tay cầm.",
   "settings.controls.keysNote": "Phím, chuột, tay cầm và cảm ứng.",
   "settings.guide": "Hướng dẫn tân thủ",
   "settings.guide.note": "Mấy bước đầu tiên, bước nào cũng có quà.",

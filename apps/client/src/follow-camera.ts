@@ -11,8 +11,10 @@ export interface CameraFocus {
   y: number;
   vx: number;
   vy: number;
-  angle: number;
-  attacking: boolean;
+  /** Once play stops: where the fighter's feet may stand, as shares of
+   * the screen's height, best first (camera-subject.ts, breakSpots). The
+   * camera takes the first it can reach inside the painted world. */
+  spots?: readonly number[];
 }
 export interface CameraView {
   x: number;
@@ -78,16 +80,11 @@ export class FollowCamera {
       450 + (top + bottom) / 2,
       Math.max(1, height) / zoomY / 2,
     );
-    const aheadX =
-      focus && !reduced
-        ? clamp(focus.vx * 0.16, -65, 65) +
-          (focus.attacking ? Math.cos(focus.angle) * 45 : 0)
-        : 0;
-    const aheadY =
-      focus && !reduced
-        ? clamp(focus.vy * 0.16, -65, 65) +
-          (focus.attacking ? Math.sin(focus.angle) * 45 : 0)
-        : 0;
+    // Look ahead along the fighter's movement only. Attacks don't move the
+    // camera: leaning it toward the aim while a basic or skill played made
+    // the view lurch forward and back with every attack (owner, 14 Dec 2026).
+    const aheadX = focus && !reduced ? clamp(focus.vx * 0.16, -65, 65) : 0;
+    const aheadY = focus && !reduced ? clamp(focus.vy * 0.16, -65, 65) : 0;
     const apron = sides ? apronFor(sides, zoomX) : { left: 0, right: 0 };
     const over = sides ? RAID_OVERSCROLL : 0;
     const xLo = halfW - apron.left / zoomX - over,
@@ -99,9 +96,22 @@ export class FollowCamera {
     }
     const tx = xLo <= xHi ? clamp(wantX, xLo, xHi) : 800;
     const maxY = 900 + bottom - halfH + over;
+    // Once play stops (a focus with spots), the view may look as far up as
+    // the painted world goes, to keep your fighter clear of the break's
+    // words; in play, only as far as the badge needs.
     const minY =
-      halfH - top - Math.min(coveredLimit, Math.max(0, coveredTop) / zoomY);
-    const ty = clamp(focus ? focus.y + aheadY : 450 - top / 2, minY, maxY);
+      halfH -
+      top -
+      (focus?.spots && Number.isFinite(coveredLimit)
+        ? coveredLimit
+        : Math.min(coveredLimit, Math.max(0, coveredTop) / zoomY));
+    const ty = clamp(
+      focus
+        ? spotCentre(focus, Math.max(1, height) / zoomY, minY, maxY) + aheadY
+        : 450 - top / 2,
+      minY,
+      maxY,
+    );
     // Eased either way: a camera locked to the fighter jerks with every
     // step of a network snapshot.
     this.x = snap ? tx : this.x + (tx - this.x) * blend;
@@ -117,6 +127,29 @@ export class FollowCamera {
       fighterY: base.fighterY,
     };
   }
+}
+/**
+ * The camera's centre (world y) that stands the focus at the first of its
+ * spots the view can reach between minY and maxY; with no spots, on it.
+ * None reachable: the spot the bounds move least.
+ */
+function spotCentre(
+  focus: CameraFocus,
+  viewHeight: number,
+  minY: number,
+  maxY: number,
+) {
+  if (!focus.spots?.length) return focus.y;
+  const centres = focus.spots.map((s) => focus.y - (s - 0.5) * viewHeight);
+  return (
+    centres.find((c) => c >= minY - 0.5 && c <= maxY + 0.5) ??
+    centres.reduce((best, c) =>
+      Math.abs(clamp(c, minY, maxY) - c) <
+      Math.abs(clamp(best, minY, maxY) - best)
+        ? c
+        : best,
+    )
+  );
 }
 export function screenToWorld(
   x: number,

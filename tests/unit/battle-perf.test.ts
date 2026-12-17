@@ -102,6 +102,17 @@ describe("battle performance meter", () => {
       cores: 8,
     };
     expect(battlePerfSchema.safeParse(report).success).toBe(true);
+    // Where Auto started the match, and why (battle-quality.ts).
+    expect(
+      battlePerfSchema.safeParse({
+        ...report,
+        start: "medium",
+        startWhy: "android",
+      }).success,
+    ).toBe(true);
+    expect(
+      battlePerfSchema.safeParse({ ...report, startWhy: "hunch" }).success,
+    ).toBe(false);
     // Nothing unexpected (like a name) gets through.
     expect(
       battlePerfSchema.safeParse({ ...report, name: "someone" }).success,

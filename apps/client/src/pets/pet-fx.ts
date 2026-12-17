@@ -19,6 +19,7 @@ import {
   petParticleCount,
   petParticleSvg,
 } from "./pet-art";
+import { hex } from "./pet-colour";
 
 /** A skin's effects, painted. */
 export interface PetFx {
@@ -129,19 +130,6 @@ function glowColor(skin: PetSkin, t: number, still: boolean) {
   const mixed = a.map((v, i) => Math.round(v + (b[i] - v) * k));
   return `rgb(${mixed[0]},${mixed[1]},${mixed[2]})`;
 }
-function hex(c: string) {
-  const v = c.replace("#", "");
-  const n = parseInt(
-    v.length === 3
-      ? v
-          .split("")
-          .map((x) => x + x)
-          .join("")
-      : v.slice(0, 6),
-    16,
-  );
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
 
 /**
  * Its glow, behind it: in the art's units (the canvas set so its box is
@@ -180,12 +168,14 @@ export function drawPetParticles(
   t: number,
   still: boolean,
   lift = 0,
+  /** Its spots in the view it shows, off its face (pet-art.ts petParticleSpots). */
+  spots: readonly (readonly [number, number])[] = PET_PARTICLE_SPOTS,
 ) {
   const n = fx?.particles.length ?? 0;
   if (!n) return;
   const prev = g.globalAlpha;
   for (let i = 0; i < n; i++) {
-    const [x, y] = PET_PARTICLE_SPOTS[i % PET_PARTICLE_SPOTS.length]!;
+    const [x, y] = spots[i % spots.length]!;
     // (A little larger than the Shop's: over a lit floor, not a dark
     // stage, they read smaller.)
     let dy = 0,

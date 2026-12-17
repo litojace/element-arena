@@ -13,11 +13,11 @@ import {
 
 // The Journey's Lv 55–100 cosmetics (migration 051): each one in the
 // Wardrobe, in the Journey and worn in a real match, on a desktop and
-// on a phone in landscape.
+// on a phone in landscape. (Starlit colors left with Colors, owner 16 Dec
+// 2026; its replacement comes with the reward change.)
 const ITEMS = [
   { id: "prism-frame", slot: "frame", name: "Prism frame" },
   { id: "nova-entrance", slot: "entrance", name: "Nova entrance" },
-  { id: "starlit-colors", slot: "skin", name: "Starlit colors" },
   { id: "solar-aura", slot: "aura", name: "Solar aura" },
   { id: "eclipse-finale", slot: "victory", name: "Eclipse finale" },
   { id: "prismatic-laurel", slot: "frame", name: "Prismatic laurel" },
@@ -28,7 +28,6 @@ const FRAMES = ITEMS.filter((i) => i.slot === "frame").map((i) => i.id);
 const OUTFIT = {
   frame: "element-master-frame",
   entrance: "nova-entrance",
-  skin: "starlit-colors",
   aura: "solar-aura",
   victory: "eclipse-finale",
 };
@@ -68,15 +67,12 @@ async function fixtures(page: Page, loadout: Record<string, string> = {}) {
     });
   await instrument(/\/skins\/collection-fx\.ts(?:\?|$)/, [
     [
-      "if (!drawCollectionAuraBase(g, id, x, y, now, reduced, front, flat, lift)) return false;",
+      "if (!drawCollectionAuraBase(g, id, x, y, now, reduced, front, flat, lift, lavish)) return false;",
       "aura",
     ],
     // Served as plain JavaScript (Vite strips the types).
     ["for (const p of fitEntrance(own, extra)) emit0(p);", "entrance"],
     ["const emit0 = emit;", "victory"],
-  ]);
-  await instrument(/\/skins\/colors-fx\.ts(?:\?|$)/, [
-    ["if (!isColors(id)) return false;", "skin"],
   ]);
   await page.route(/\/fake-api\.ts(?:\?|$)/, async (route) => {
     const response = await route.fetch();
@@ -397,14 +393,10 @@ for (const size of SIZES) {
       await expect
         .poll(() => page.evaluate(() => [...(window as any).__fxSeen].sort()))
         .toEqual(
-          expect.arrayContaining([
-            "aura:solar-aura",
-            "entrance:nova-entrance",
-            "skin:starlit-colors",
-          ]),
+          expect.arrayContaining(["aura:solar-aura", "entrance:nova-entrance"]),
         );
       await snap(page, info, `level-cosmetic-match-entrance-${tag}`);
-      // In play: the Solar aura under the fighter, in Starlit colors.
+      // In play: the Solar aura under the fighter.
       await page.evaluate(() => {
         const w = window as any;
         w.__snap.phase = "playing";
@@ -417,7 +409,7 @@ for (const size of SIZES) {
           await page.evaluate(() => (window as any).__push());
           return page.evaluate(() => [...(window as any).__fxSeen].sort());
         })
-        .toEqual(["aura:solar-aura", "skin:starlit-colors"]);
+        .toEqual(["aura:solar-aura"]);
       await snap(page, info, `level-cosmetic-match-aura-${tag}`);
       // Winning the round plays the Eclipse finale.
       await page.evaluate(() => {

@@ -1946,7 +1946,7 @@ test("the Plaza plays skins' effects, entrances and victories", async ({
   expect(errors).toEqual([]);
 });
 
-test("the Plaza shows the skins players wear: yours at once, others' palettes and auras", async ({
+test("the Plaza shows the skins players wear: yours at once, others' skins and auras", async ({
   page,
 }, info) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -1970,8 +1970,8 @@ test("the Plaza shows the skins players wear: yours at once, others' palettes an
   expect(
     await page.evaluate(() => (window as any).__plaza.P.skin?.skin ?? null),
   ).toBe("voltkit-stormcrown");
-  // Someone in a Skin-slot palette, and someone in a champion skin over one
-  // (the champion skin wins, as in battle).
+  // Someone with a saved Colors (retired, owner 16 Dec 2026: drawn as their
+  // own fighter), and someone in a champion skin.
   await page.evaluate(() => {
     const w = window as any,
       me = w.__plazaWorld.bodyOf("local");
@@ -2020,7 +2020,8 @@ test("the Plaza shows the skins players wear: yours at once, others' palettes an
     }, name);
   await expect
     .poll(() => srcOf("Candy"), { timeout: 15_000 })
-    .toContain("preview-palette-candy-colours");
+    .toContain("<svg");
+  expect(await srcOf("Candy")).not.toContain("preview-palette");
   const crown = await srcOf("Crown");
   expect(crown).not.toContain("preview-palette");
   expect(crown).not.toBe(await srcOf("Candy"));

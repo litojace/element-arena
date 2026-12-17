@@ -1,6 +1,8 @@
 import type Phaser from "phaser";
 import { sparkle } from "./skin-fx";
 import { auraTurn } from "./aura-turn";
+import { passingLight, riseThenThin } from "../animation/fade-curves";
+import { cycleColour, mixColour } from "../animation/colour-cycle";
 
 /**
  * The raid bosses' auras, each in its boss's own look since the bosses were
@@ -14,9 +16,9 @@ import { auraTurn } from "./aura-turn";
  * (tests/unit/raid-aura.test.ts). Items circle in depth as every aura's do:
  * on `front` on the near half, behind the fighter on the far half.
  */
-type G = Phaser.GameObjects.Graphics;
+export type G = Phaser.GameObjects.Graphics;
 type Pt = { x: number; y: number };
-type Item = (
+export type Item = (
   gg: G,
   px: number,
   py: number,
@@ -31,7 +33,8 @@ const hash = (n: number) => {
   return s - Math.floor(s);
 };
 
-interface Ctx {
+/** One aura's drawing context (the Founder aura's too: founder-aura-fx.ts). */
+export interface Ctx {
   g: G;
   front?: G;
   x: number;
@@ -43,7 +46,7 @@ interface Ctx {
   lift: number;
 }
 /** `n` items round an ellipse `rx` wide, `up` higher than the aura's items. */
-function orbit(
+export function orbit(
   c: Ctx,
   n: number,
   rx: number,
@@ -68,7 +71,7 @@ function orbit(
   }
 }
 /** A point on the aura's ground ellipse. */
-const onGround = (c: Ctx, a: number, r: number): Pt => ({
+export const onGround = (c: Ctx, a: number, r: number): Pt => ({
   x: c.x + Math.cos(a) * r,
   y: c.y + Math.sin(a) * r * c.flat,
 });
@@ -166,7 +169,7 @@ function lumiwick(c: Ctx) {
   for (let i = 0; i < 5; i++) {
     const k = c.reduced ? 0.4 : (t / 1800 + i / 5) % 1;
     const p = onGround(c, i * 1.7 + Math.floor(t / 1800 + i / 5) * 2.3, 46);
-    g.fillStyle(i % 2 ? 0xffd28b : 0xff8a4f, 0.9 * (1 - k)).fillCircle(
+    g.fillStyle(i % 2 ? 0xffd28b : 0xff8a4f, 0.9 * riseThenThin(k)).fillCircle(
       p.x + Math.sin(k * 9 + i) * 2,
       p.y - k * 30,
       1.3 * (1 - k * 0.5),
@@ -181,17 +184,20 @@ const BANDS = [0xff7d9c, 0xffb36b, 0xffe27a, 0x8ff0b5, 0x7fd8ff, 0xb59bff];
  */
 function prismell(c: Ctx) {
   const { g, x, y, t, flat } = c;
-  const shift = c.reduced ? 0 : Math.floor(t / 400);
+  // The rings' colours blend round the rainbow rather than stepping.
+  const shift = c.reduced ? 0 : t / 400;
   for (let r = 0; r < 3; r++) {
     const w = 96 + r * 7;
-    g.lineStyle(1.4, BANDS[(r * 2 + shift) % 6], 0.6).strokeEllipse(
+    g.lineStyle(1.4, cycleColour(BANDS, r * 2 + shift), 0.6).strokeEllipse(
       x,
       y,
       w,
       w * flat,
     );
   }
-  const lit = c.reduced ? 0 : Math.floor(t / 260) % 6;
+  // The light runs from crystal to crystal, each sparkle rising and fading
+  // over its turn (never on or off in one frame).
+  const run = c.reduced ? -1 : t / 260;
   orbit(c, 6, 50, 6500, 10, (gg, px, py, i, _a, d, f) => {
     d *= 1.3; // Big enough to read at a fighter's feet on a phone.
     const h = 7 * d,
@@ -220,7 +226,9 @@ function prismell(c: Ctx) {
       px + 0.6 * d,
       py,
     );
-    if (i === lit) sparkle(gg, px, py - h * 0.4, 3.4 * d, 0xffffff, 0.95 * f);
+    const lit = run < 0 ? 0 : passingLight(run, i, 6);
+    if (lit > 0)
+      sparkle(gg, px, py - h * 0.4, 3.4 * d * lit, 0xffffff, 0.95 * f * lit);
   });
 }
 
@@ -288,7 +296,7 @@ function tidelotl(c: Ctx) {
   for (let i = 0; i < 4; i++) {
     const k = c.reduced ? 0.3 : (t / 2200 + i / 4) % 1;
     const p = onGround(c, i * 1.9 + Math.floor(t / 2200 + i / 4) * 2.7, 47);
-    g.lineStyle(1, 0xe6fbff, 0.85 * (1 - k)).strokeCircle(
+    g.lineStyle(1, 0xe6fbff, 0.85 * riseThenThin(k)).strokeCircle(
       p.x,
       p.y - 4 - k * 26,
       1.6 + k * 1.2,
@@ -405,15 +413,26 @@ function zee(
 function snoozaku(c: Ctx) {
   const { g, x, y, t, flat } = c;
   g.lineStyle(1.2, 0xc9a3ff, 0.45).strokeEllipse(x, y, 100, 100 * flat);
-  const lit = c.reduced ? -1 : Math.floor(t / 450) % RUNES.length;
+  // The light passes from rune to rune, each lighting and dimming over its
+  // turn rather than switching.
+  const run = c.reduced ? -1 : t / 450;
   const turn = c.reduced ? 0 : auraTurn(t);
   RUNES.forEach((rune, i) => {
     const p = onGround(c, turn + (i / RUNES.length) * TAU, 48);
-    const on = i === lit,
+    const on = run < 0 ? 0 : passingLight(run, i, RUNES.length),
       k = 1.7; // Big enough to read at a fighter's feet on a phone.
-    if (on)
-      g.fillStyle(0xfff1c2, 0.22).fillEllipse(p.x, p.y, 16, 16 * flat * 1.6);
-    g.lineStyle(on ? 2.4 : 1.8, on ? 0xfff1c2 : 0xb48cff, on ? 1 : 0.85);
+    if (on > 0)
+      g.fillStyle(0xfff1c2, 0.22 * on).fillEllipse(
+        p.x,
+        p.y,
+        16,
+        16 * flat * 1.6,
+      );
+    g.lineStyle(
+      1.8 + 0.6 * on,
+      mixColour(0xb48cff, 0xfff1c2, on),
+      0.85 + 0.15 * on,
+    );
     for (const [x0, y0, x1, y1] of rune)
       g.lineBetween(
         p.x + x0 * k,

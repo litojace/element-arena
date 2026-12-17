@@ -3,13 +3,22 @@ import {
   DESIGNS,
   backUnder,
   onPole,
+  overShoulder,
   putUnder,
+  slungProp,
   torso,
   type Design,
   type Kit,
 } from "./modern-designs";
-import { CHESTNUT, lanternSpot } from "./legend-details";
-import { onWrapBand, wrapBand, wrapBandLine } from "./head-fit";
+import { CHESTNUT, lanternSpot, poleInHand } from "./legend-details";
+import {
+  backdropBehindHead,
+  browLine,
+  clearOfHead,
+  onWrapBand,
+  wrapBand,
+  wrapBandLine,
+} from "./head-fit";
 
 /**
  * Wa no Kokoro (Legendary): Japanese heritage. Every figure wears cloth of
@@ -607,7 +616,8 @@ export const WA: Record<CharacterId, Design> = {
             )
         : carp,
     );
-    onPole(k, (px, py) => {
+    // In the paw, where its fin-blade was (legend-details.ts poleInHand).
+    poleInHand(k, "pinwheel", (px, py) => {
       const blades = [0, 1, 2, 3, 4, 5]
         .map((i) => {
           const a = (i / 6) * Math.PI * 2;
@@ -792,18 +802,21 @@ export const WA: Record<CharacterId, Design> = {
       );
       // The uchiwa tucked in the obi at the back peeks over the shoulder.
       const s = k.side ? -k.side : 1,
-        ux = k.C + s * (k.side ? 16 : 30),
-        uy = k.T - 14;
+        uy = k.T - 14,
+        ux = overShoulder(k, { side: 16, front: 30 }, s, uy, 6);
       k.put(
         "body",
         k.line(`M${k.C + s * 6} ${k.B - 12}L${ux} ${uy + 8}`, WOOD_D, 1.6) +
-          k.circle(ux, uy, 10, WHITE, k.ink, 0.8) +
-          k.circle(ux, uy, 7.4, "#7ab8ff", "none", 0) +
-          k.lume(
-            "blink",
-            k.circle(ux + 2, uy - 2, 1.6, "#d8ff6a", "none", 0),
-            4,
-            "#d8ff6a",
+          slungProp(
+            "uchiwa",
+            k.circle(ux, uy, 10, WHITE, k.ink, 0.8) +
+              k.circle(ux, uy, 7.4, "#7ab8ff", "none", 0) +
+              k.lume(
+                "blink",
+                k.circle(ux + 2, uy - 2, 1.6, "#d8ff6a", "none", 0),
+                4,
+                "#d8ff6a",
+              ),
           ),
       );
       // Fireflies resting on the wings' edges.
@@ -1506,11 +1519,13 @@ export const WA: Record<CharacterId, Design> = {
               0.7,
             ),
       );
-      k.put(
-        "body",
-        bow(k.side ? cx(k) - k.side * 20 : k.L - 12, k.side ? -k.side : -1),
-        true,
-      );
+      // Slung across the back: in profile its upper limb clears the back of
+      // the head (head-fit.ts clearOfHead), so the head doesn't hide it.
+      const s = k.side ? -k.side : -1;
+      const bx = k.side
+        ? clearOfHead(k, cx(k) - k.side * 20, browLine(k), s, 2)
+        : k.L - 12;
+      k.put("body", slungProp("bow", bow(bx, s)), true);
     }
   },
   // Yuzu Onsen, a hot-spring soak: a folded towel on the head with a yuzu
@@ -1658,13 +1673,15 @@ export const WA: Record<CharacterId, Design> = {
       );
     }
     if (!k.back) {
-      const mx = k.hx - (k.side ? k.side * 18 : 0),
-        my = k.ht - 18;
+      // Behind the head, past its back in profile (backdropBehindHead).
+      const { x: mx, y: my, mark } = backdropBehindHead(k, k.ht - 18, 15);
       k.put(
         "wings",
         k.lume(
           "pulse",
-          k.circle(mx, my, 15, "#fff3c4", "#f2c14e", 1),
+          k
+            .circle(mx, my, 15, "#fff3c4", "#f2c14e", 1)
+            .replace("<circle", `<circle ${mark}`),
           0,
           "#fff3c4",
         ) +

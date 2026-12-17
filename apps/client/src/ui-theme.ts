@@ -56,16 +56,18 @@ let fieldColour = "";
 /**
  * Poster's chrome has colours of its own (cream, ink, gold and red; owner,
  * 27 Nov 2026). Where it still shows the Lobby fighter's element
- * colour, as `--fighter`: the Lobby (its field, the name plate, the seats),
- * the raid room's backdrop and the battle's sheets (a win is the fighter's
- * colour). A rule in a style sheet of its own rather than a property on the
- * root: changing a custom property on the root restyles every element on
- * the page (about 59 ms on a throttled phone at each fighter switch, 27 Nov
- * 2026), while a rule's change reaches only what its selector names, and
- * what is made later still gets it.
+ * colour, as `--fighter`: the Lobby's name plate, the raid room's backdrop
+ * and the battle's sheets (a win is the fighter's colour). A rule in a
+ * style sheet of its own rather than a property on the root: changing a
+ * custom property on the root restyles every element on the page (about
+ * 59 ms on a throttled phone at each fighter switch, 27 Nov 2026), while a
+ * rule's change reaches only what its selector names, and what is made
+ * later still gets it. In the Lobby that is the name plate alone, the one
+ * thing there that reads it: on the whole Lobby layer each switch restyled
+ * its 320-odd elements (about 45 ms on a 4× slowed CPU, 15 Dec 2026).
  */
 export const FIGHTER_COLOUR_HOSTS =
-  ".lobby-layer, .room-screen, #arena-overlay";
+  ".lobby-layer .lobby-name, .room-screen, #arena-overlay";
 const FIGHTER_SHEET = "ui-fighter-colour";
 function paintElementColour() {
   if (typeof document === "undefined") return;
@@ -77,6 +79,31 @@ function paintElementColour() {
     document.head.append(sheet);
   }
   const rule = `${FIGHTER_COLOUR_HOSTS}{--fighter:${fieldColour}}`;
+  if (sheet.textContent !== rule) sheet.textContent = rule;
+}
+
+/**
+ * Your fighter's colour as the page's `--element`, for the screens that
+ * read it from the page: a room's backdrop and the battle's HUD and touch
+ * buttons. Not on the hub (`body.home-active`, the Lobby and the Plaza),
+ * where nothing on screen reads it (the Lobby gives its fighter, seats and
+ * name plate their own): there, a change only restyled the whole page, the
+ * Lobby's fighter art included, at each fighter switch (about 60 ms on a 4×
+ * slowed CPU, 15 Dec 2026), and the rule now matches nothing until a room
+ * or a battle takes `home-active` off. Written only when it changes.
+ */
+export const PAGE_ELEMENT_HOST = "body:not(.home-active)";
+const PAGE_ELEMENT_SHEET = "ui-page-element";
+export function setPageElementColour(colour: string) {
+  if (typeof document === "undefined") return;
+  if (!/^#[0-9a-f]{3,8}$/i.test(colour)) return;
+  let sheet = document.getElementById(PAGE_ELEMENT_SHEET);
+  if (!sheet) {
+    sheet = document.createElement("style");
+    sheet.id = PAGE_ELEMENT_SHEET;
+    document.head.append(sheet);
+  }
+  const rule = `${PAGE_ELEMENT_HOST}{--element:${colour}}`;
   if (sheet.textContent !== rule) sheet.textContent = rule;
 }
 /**

@@ -48,6 +48,7 @@ const lines: Lines<typeof server> = {
   "server.account.photoSave":
     "No se pudo guardar tu imagen. Intenta de nuevo en un momento.",
   "server.account.slot": "Ese objeto va en otra ranura.",
+  "server.account.unknownItem": "Objeto desconocido.",
   "server.account.page": "Página no válida.",
   "server.account.player": "Jugador no válido.",
   "server.account.matchGone": "Esa partida ya no está disponible.",
@@ -323,6 +324,10 @@ const lines: Lines<typeof server> = {
   "server.db.avatar": "Elige un avatar de la galería.",
   "server.db.reports": "Demasiados reportes. Espera unos minutos.",
   "server.db.gift": "Ya tienes el regalo de hoy. Vuelve mañana.",
+  "server.db.mailMissing": "Ese correo no está en tu buzón.",
+  "server.db.mailExpired": "Este correo ya caducó.",
+  "server.db.mailNoGift": "Este correo no trae regalo.",
+  "server.db.mailClaimed": "Ya reclamaste este regalo.",
   "server.db.changes5": "Ya usaste los 5 cambios de misión gratis de hoy",
   "server.db.changes3": "Ya usaste los 3 cambios de misión gratis de hoy",
   "server.db.rerolled": "Hoy ya cambiaste una misión",
@@ -333,5 +338,13 @@ const lines: Lines<typeof server> = {
   "server.db.petFreeDay": "Ya usaste este día gratis",
   "server.db.petAhead": "Eso es más de {days} días de poder por adelantado",
   "server.db.petSkin": "No tienes ese aspecto para esta mascota",
+  "server.founder.deleteWarn":
+    "Esta cuenta tiene el Pack Fundador. Si la borras, pierdes el pack y todo lo que trae para siempre, y la tienda no puede restaurarlo en otra cuenta.",
+  "server.founder.notPack": "Eso no es el Pack Fundador.",
+  "server.founder.refunded": "Esta compra fue reembolsada.",
+  "server.founder.notLinked": "Esta compra no está vinculada a ninguna cuenta.",
+  "server.founder.notSetUp":
+    "Las compras aún no están configuradas en este servidor.",
+  "server.founder.refused": "No pudimos verificar esta compra con la tienda.",
 };
 export default lines;

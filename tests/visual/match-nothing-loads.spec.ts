@@ -1,7 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { RULES } from "../../packages/shared/src/index";
-import { LOOK_ITEMS } from "../../packages/shared/src/shop";
-import { PET_SKINS } from "../../packages/shared/src/pets";
+import { CHARACTERS, RULES } from "../../packages/shared/src/index";
+import { PET_SKIN_BY_ID } from "../../packages/shared/src/pets";
 import {
   openHub,
   openPlayPanel,
@@ -18,14 +17,9 @@ import {
  * room's first snapshot in its briefing, the loading screen (arenaLoading),
  * then a fight in which everyone runs in circles (every facing), casts every
  * skill and their ultimate, with what the loading screen used to leave for
- * the fight:
- *
- * - all-fighter Skins (a raid clear's colours) and no Shop skin: each
- *   layer's restyled copy was made the first time it was drawn, so a
- *   fighter's first turn to each side made a dozen in that frame (on main,
- *   8 Dec: 36 textures and 36 canvas read-backs in twelve seconds of each
- *   of these fights);
- * - pets: their pictures and parts are painted and added off the frame loop.
+ * the fight: pets, whose pictures and parts are painted and added off the
+ * frame loop. Every fighter also has a saved Colors (OLD_COLORS): removed,
+ * so nothing is made for it. (Colors were restyled ahead here until then.)
  *
  * Counted while the fight runs, and all must be none: textures added to the
  * game (but a floating label's own canvas), canvas read-backs
@@ -39,12 +33,37 @@ import {
  * textures). Those two are the only things made, and only then.
  */
 const FIGHT_MS = 12_000;
+/**
+ * Colors were removed (owner, 16 Dec 2026), but saved loadouts and older
+ * apps still carry their ids until the reward change sets them to none.
+ * Every fighter here wears one: drawn as its own look, with nothing made,
+ * fetched or logged for it.
+ */
+const OLD_COLORS = [
+  "candy-colours",
+  "cragbound",
+  "season-tide-colors",
+  "aurora-colors",
+];
 /** The Spire: a floor, the stairs, the cards and some of the next floor. */
 const CLIMB_MS = 24_000;
-const SKINS = LOOK_ITEMS.filter((i) => i.slot === "skin").map((i) => i.id);
-const PETS = [0, 13, 27, 44].map((i) => ({
-  species: PET_SKINS[i].species,
-  skin: PET_SKINS[i].id,
+/**
+ * MNL_LEGEND=<collection> (e.g. hon-viet): every fighter also wears its
+ * Legendary of that collection, so a Legendary's own effects in a fight are
+ * held to the same rule (docs/fashion-collections.md, "Legendary signature
+ * effects"). None by default.
+ */
+const LEGEND = process.env.MNL_LEGEND ?? null;
+// Two everyday pets and two Mythicals, whose aura and head sprites draw
+// every frame (pets/mythic-fx.ts): nothing of theirs may load mid-fight.
+const PETS = [
+  "pet-sproutling-mint",
+  "pet-quillpup-cometking",
+  "pet-quillpup-pilot",
+  "pet-shellkin-leviathan",
+].map((id) => ({
+  species: PET_SKIN_BY_ID[id]!.species,
+  skin: id,
   power: false,
 }));
 
@@ -65,21 +84,6 @@ async function instrument(page: Page) {
       // (Not the one pixel Phaser reads from every new canvas texture, a
       // floating label's own among them: CanvasTexture's constructor.)
       const [, , width, height] = args;
-      // A device slow to restyle (SLOW below): a Skin layer's read-back
-      // (cosmeticLayer) takes this much longer.
-      const slow = w.__slowRestyle;
-      if (
-        slow?.left > 0 &&
-        width * height > 4 &&
-        /cosmetics/.test(new Error().stack ?? "")
-      ) {
-        if (slow.skip > 0) slow.skip--;
-        else {
-          slow.left--;
-          const from = performance.now();
-          while (performance.now() - from < slow.ms);
-        }
-      }
       if (w.__live && width * height > 4)
         w.__made.reads.push(
           `${width}x${height} ` +
@@ -109,11 +113,11 @@ type Mode = "ffa" | "duel" | "teams" | "raid" | "spire" | "practice";
 /**
  * A room of the real Arena in its briefing (a PvP mode, a raid on Cragmuff,
  * the Spire's first floor with two climbers) or a practice room, every
- * fighter in an all-fighter Skin with a pet, and no Shop skin.
+ * fighter with a pet, and no Shop skin.
  */
 async function openMatch(page: Page, mode: Mode) {
   await page.evaluate(
-    async ({ mode, skins, pets }) => {
+    async ({ mode, pets, legend, oldColors }) => {
       const w = window as any;
       const m = await import("/rooms.ts");
       let a: any;
@@ -149,11 +153,14 @@ async function openMatch(page: Page, mode: Mode) {
         a.add(i ? `p${i + 1}` : "me", `Player ${i + 1}`, c),
       );
       a.players.forEach((p: any, i: number) => {
-        p.championLooks = {};
-        p.raidLook = { skin: skins[(i * 2 + 1) % skins.length] };
+        p.championLooks = legend
+          ? { [p.character]: { skin: `${p.character}-${legend}`, stage: 3 } }
+          : {};
+        p.raidLook = { skin: oldColors[i % oldColors.length] };
         p.pet = pets[i % pets.length];
       });
       if (champions.length) a.start();
+      w.__seated = champions;
       // The boss stays in its first chapter (a chapter's own art is
       // another matter: the Storm Twins and Tidelotl repaint theirs).
       w.__bossHp = a.players.find((p: any) => p.raidBoss)?.hp;
@@ -161,7 +168,7 @@ async function openMatch(page: Page, mode: Mode) {
       w.__pack = () => m.packSnapshot(a.snapshot());
       w.__snap = w.__pack();
     },
-    { mode, skins: SKINS, pets: PETS },
+    { mode, pets: PETS, legend: LEGEND, oldColors: OLD_COLORS },
   );
   await openPlayPanel(page);
   if (mode === "practice") await startPractice(page);
@@ -190,6 +197,78 @@ async function artLooksOver(page: Page) {
       );
     },
     null,
+    { timeout: 30_000 },
+  );
+}
+
+/**
+ * A fighter's art found blank and loaded again before the fight (rig-health.ts:
+ * a canvas's pixels lost, or a renderer that came up slow; CI's raid, 15 Dec,
+ * made all 48 of Pyranda's layers again in the fight). Here Pyranda's
+ * painted layers are blanked and the art looked at: the repair takes them
+ * away, and they must be made again before the fight, as they were the first
+ * time.
+ */
+async function repairBeforeTheFight(page: Page, repairs: string[]) {
+  const keys: string[] = await page.evaluate(() => {
+    const w = window as any;
+    const game = w.__perfGame;
+    const keys = Object.keys(game.textures.list).filter((k: string) =>
+      k.startsWith("rig-pyranda-"),
+    );
+    // Each layer's picture swapped for a transparent one of its size: what
+    // the art check reads (rig-health.ts) when a canvas's pixels are lost.
+    const blanked: string[] = [];
+    for (const key of keys) {
+      const source = game.textures.get(key).source?.[0];
+      if (!source?.image) continue;
+      const blank = document.createElement("canvas");
+      blank.width = source.image.width || 1;
+      blank.height = source.image.height || 1;
+      source.image = blank;
+      blanked.push(key);
+    }
+    game.scene.getScene("arena").checkArtSoon("renderer");
+    return blanked;
+  });
+  // CI's raid made all of Pyranda's layers in the fight (15 Dec): if none
+  // are painted yet, say what the scene knows of her art.
+  const state =
+    keys.length > 20
+      ? ""
+      : await page.evaluate(() => {
+          const w = window as any;
+          const scene = w.__perfGame.scene.getScene("arena");
+          const list = Object.keys(w.__perfGame.textures.list);
+          const looks = [...scene.looks.keys()].filter((n: string) =>
+            n.startsWith("pyranda"),
+          );
+          return JSON.stringify({
+            base: list.filter((k) => k.startsWith("rig-pyranda-")).length,
+            looks: looks.map((n: string) => ({
+              name: n,
+              hasArt: scene.fighters.hasArt(n),
+              ready: scene.fighters.isReady(n),
+              gaveUp: scene.fighters.gaveUp(n),
+            })),
+            phase: w.__arena.phase,
+          });
+        });
+  expect(
+    keys.length,
+    `Pyranda's painted layers before the repair ${state}`,
+  ).toBeGreaterThan(20);
+  await expect
+    .poll(() => repairs.length, { timeout: 20_000, message: "art repairs" })
+    .toBeGreaterThan(0);
+  await artLooksOver(page);
+  // Made again before the fight: every layer back, while it hasn't started.
+  await page.waitForFunction(
+    (keys) => {
+      const list = (window as any).__perfGame.textures.list;
+      return keys.every((k: string) => k in list);
+    },
+    keys,
     { timeout: 30_000 },
   );
 }
@@ -314,17 +393,27 @@ async function fight(page: Page, mode: Mode) {
   );
 }
 
+/** Every fighter in the game, by id (whose art a battle may load). */
+const FIGHTERS = Object.keys(CHARACTERS);
 /** What was made between `fight` taking hold and `ms` later. */
 async function madeDuring(page: Page, ms: number) {
   await page.evaluate((BETWEEN) => {
     const w = window as any;
+    w.__made.from = [] as string[];
     w.__perfGame.textures.on("addtexture", (key: string) => {
-      if (w.__live) w.__made.textures.push(key + (w.__between ? BETWEEN : ""));
+      if (!w.__live) return;
+      w.__made.textures.push(key + (w.__between ? BETWEEN : ""));
+      // Where the first few came from, for the failure's message.
+      if (w.__made.from.length < 3)
+        w.__made.from.push(
+          `${key} < ` +
+            (new Error().stack ?? "").split("\n").slice(3, 9).join(" < "),
+        );
     });
     w.__live = true;
   }, BETWEEN);
   await page.waitForTimeout(ms);
-  return page.evaluate(() => {
+  return page.evaluate((fighters) => {
     const w = window as any;
     w.__live = false;
     clearInterval(w.__fight);
@@ -336,13 +425,20 @@ async function madeDuring(page: Page, ms: number) {
         reads: string[];
         fetched: string[];
         decodes: number;
+        /** The first few textures made, each with where it was made. */
+        from: string[];
       },
       // What the fight had ready, for the report.
       floor: w.__floor as number | undefined,
       echoes: (w.__arena.players as { echo?: boolean; hp: number }[]).filter(
         (p) => p.echo && p.hp > 0,
       ).length,
-      restyled: keys.filter((k) => /-colours:/.test(k)).length,
+      // Whose art the battle loaded, and whom this test seated (none: the
+      // harness's own room).
+      loaded: fighters.filter((id) =>
+        keys.some((k) => k.startsWith(`rig-${id}-`)),
+      ),
+      seated: w.__seated as string[],
       pets: keys.filter((k) => k.startsWith("pet-")).length,
       facings: [
         ...new Set(
@@ -352,47 +448,23 @@ async function madeDuring(page: Page, ms: number) {
         ),
       ].length,
     };
-  });
+  }, FIGHTERS);
 }
 /** A floating label's own canvas (Phaser names it with a UUID). */
 const label = (key: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(key);
 /** Marks a texture made between two Spire floors (no fight on). */
 const BETWEEN = " (between floors)";
 
-/**
- * A slow device while the match loads (arena-wait.ts). The loading screen
- * once let go 20 s after it began, whatever was still coming in, and
- * restyled Skins in 4 ms of each frame, however long the frame: on CI's
- * renderer a Spire climb's hundred layers were not done in time and 27
- * were made in the fight (main red, 10 Dec). Two such devices, made the
- * same on any machine:
- *
- * - "restyle": slow at the restyling itself. Fifty layers take half a
- *   second each, 25 s in all, a frame at a time (after the thirty the
- *   fighters' first drawing makes at once): the loading screen holds while
- *   they keep coming, past the old 20 s, until every layer is made.
- * - "frames": four frames a second, and a layer takes 5 ms (so the old
- *   4 ms a frame fitted one: a hundred frames, 25 s). A frame now gives
- *   its share of the time it really takes, a dozen layers each.
- */
-const SLOW = {
-  restyle: { skip: 30, left: 50, ms: 500, frameMs: 0 },
-  frames: { skip: 0, left: 1e6, ms: 5, frameMs: 250 },
-} as const;
-/** Frames from the first restyled layer to the last, on SLOW.frames. */
-const RESTYLE_FRAMES_MAX = 40;
-
-for (const [mode, slow] of [
+for (const [mode, repaired] of [
   ["ffa"],
   ["duel"],
-  ["duel", "restyle"],
-  ["duel", "frames"],
   ["teams"],
   ["raid"],
+  ["raid", true],
   ["spire"],
   ["practice"],
-] as [Mode, (keyof typeof SLOW)?][])
-  test(`nothing is made or fetched once the fight has started (${mode}${slow ? `, loaded on a device with slow ${slow}` : ""})`, async ({
+] as [Mode, boolean?][])
+  test(`nothing is made or fetched once the fight has started (${mode}${repaired ? ", a fighter's art repaired before the fight" : ""})`, async ({
     browser,
   }) => {
     test.setTimeout(180_000);
@@ -404,71 +476,25 @@ for (const [mode, slow] of [
     });
     try {
       const page = await context.newPage();
+      // A fighter's art found blank and loaded again (arena-scene.ts
+      // runArtChecks): named when something is made in the fight.
+      const repairs: string[] = [];
+      // And any warning or error that names a saved Colors.
+      const colorNoise: string[] = [];
+      page.on("console", (m) => {
+        if (m.text().startsWith("battle-art:")) repairs.push(m.text());
+        if (
+          (m.type() === "error" || m.type() === "warning") &&
+          OLD_COLORS.some((id) => m.text().includes(id))
+        )
+          colorNoise.push(m.text());
+      });
       await instrument(page);
       const errors = await openHub(page);
-      if (slow)
-        await page.evaluate((slow) => {
-          const w = window as any;
-          w.__slowRestyle = { skip: slow.skip, left: slow.left, ms: slow.ms };
-          // Each frame: how many restyled layers the game has, and no
-          // frame sooner than frameMs after the one before.
-          const load = (w.__slowLoad = {
-            on: true,
-            frames: 0,
-            first: -1,
-            last: -1,
-            layers: 0,
-          });
-          const tick = (at: number) => {
-            if (!load.on) return;
-            load.frames++;
-            const list = w.__perfGame?.textures.list ?? {};
-            let layers = 0;
-            for (const key in list) if (key.includes("-colours:")) layers++;
-            if (layers !== load.layers) {
-              if (load.first < 0) load.first = load.frames;
-              load.last = load.frames;
-              load.layers = layers;
-            }
-            while (performance.now() - at < slow.frameMs);
-            requestAnimationFrame(tick);
-          };
-          requestAnimationFrame(tick);
-        }, SLOW[slow]);
-      const loadFrom = Date.now();
-      let layersAtLoad = -1;
       await openMatch(page, mode);
       await loaded(page, mode);
       await artLooksOver(page);
-      if (slow) {
-        // The fight itself runs at the machine's own pace.
-        const load = await page.evaluate(() => {
-          const w = window as any;
-          w.__slowLoad.on = false;
-          w.__slowRestyle.left = 0;
-          return w.__slowLoad as {
-            frames: number;
-            first: number;
-            last: number;
-            layers: number;
-          };
-        });
-        const ms = Date.now() - loadFrom;
-        layersAtLoad = load.layers;
-        console.log("SLOW_LOAD", mode, slow, JSON.stringify({ ...load, ms }));
-        if (slow === "restyle")
-          // The premise: longer than the loading screen once waited.
-          expect(ms, "ms the match took to load").toBeGreaterThan(20_000);
-        else {
-          expect(ms / load.frames, "ms a frame").toBeGreaterThanOrEqual(
-            SLOW.frames.frameMs - 1,
-          );
-          expect(
-            load.last - load.first,
-            "frames the restyling took",
-          ).toBeLessThanOrEqual(RESTYLE_FRAMES_MAX);
-        }
-      }
+      if (repaired) await repairBeforeTheFight(page, repairs);
       await fight(page, mode);
       // The round starts (its countdown, the camera).
       await page.waitForTimeout(1500);
@@ -477,7 +503,6 @@ for (const [mode, slow] of [
         "NOTHING_LOADS",
         mode,
         JSON.stringify({
-          restyled: r.restyled,
           pets: r.pets,
           ...(mode === "spire" ? { floor: r.floor, echoes: r.echoes } : {}),
           textures: r.made.textures.filter((k) => !label(k)),
@@ -487,14 +512,18 @@ for (const [mode, slow] of [
           decodes: r.made.decodes,
         }),
       );
-      // The scenario is what it says: Skins restyled and pets in the game.
-      expect(r.restyled, "restyled layers in the game").toBeGreaterThan(20);
-      // A slow device's loading screen held until every one was made.
-      if (slow)
-        expect(
-          layersAtLoad,
-          "restyled layers when the loading screen let go",
-        ).toBe(r.restyled);
+      // The room the game saw is the one seated here, from its first
+      // snapshot: no other fighter's art was ever loaded. (The harness's
+      // fake server once let the client's "browse" through in a briefing,
+      // as the real one never does: "me" was the Lobby's Voltkit until
+      // loaded() pushed the arena's own snapshot, and Pyranda only then.
+      // "I'm ready" was still open from Voltkit's load, so the fight began
+      // while Pyranda's art was coming in, and CI's slower renderer made
+      // her 48 layers in it: main's raid, 15 Dec.)
+      if (r.seated.length)
+        expect(r.loaded.sort(), "fighters whose art the battle loaded").toEqual(
+          [...new Set(r.seated)].sort(),
+        );
       expect(r.pets, "pet textures in the game").toBeGreaterThan(4);
       expect(
         r.made.textures.filter(label).length,
@@ -502,7 +531,7 @@ for (const [mode, slow] of [
       ).toBeGreaterThan(0);
       expect(
         r.made.textures.filter((k) => !label(k)).sort(),
-        "textures made in the fight",
+        `textures made in the fight (art repairs: ${repairs.join("; ") || "none"}; made by: ${r.made.from.join(" | ") || "nothing"})`,
       ).toEqual(
         mode === "spire"
           ? // The second floor's own, painted while the stairs were open.
@@ -520,6 +549,7 @@ for (const [mode, slow] of [
         "files fetched in the fight",
       ).toEqual([]);
       expect(r.made.decodes, "audio decoded in the fight").toBe(0);
+      expect(colorNoise, "console lines about a saved Colors").toEqual([]);
       expect(errors).toEqual([]);
     } finally {
       await context.close();

@@ -65,7 +65,7 @@ const lines: Lines<typeof settings> = {
   "settings.howto.note": "英雄、技能、模式和广场，一网打尽。",
   "settings.controls": "操作",
   "settings.controlsKeys": "操作与按键",
-  "settings.controls.touchNote": "按钮想放哪就放哪，大小随你调。",
+  "settings.controls.touchNote": "团本视角，还有键盘、鼠标和手柄。",
   "settings.controls.keysNote": "键盘、鼠标、手柄和触屏。",
   "settings.guide": "新手指引",
   "settings.guide.note": "新手的每一步都有奖励～",

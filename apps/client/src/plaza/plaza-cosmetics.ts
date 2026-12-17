@@ -1,14 +1,11 @@
 /*
  * The Plaza: what each fighter wears, shown off. The Plaza is where players
  * meet, so the wardrobe's effects show here as in a match, the Lobby and the
- * Shop, drawn by the same code (collection-fx.ts, colors-fx.ts) through the
+ * Shop, drawn by the same code (collection-fx.ts) through the
  * plain-canvas stand-in for Phaser's Graphics (fx-canvas.ts):
  *
  * - the Aura slot: its ring on the fighter's shadow, its items circling
  *   behind the fighter on the far half and in front on the near half;
- * - Colors (the Skin slot's palettes, unless a champion skin is worn): their
- *   motif drifting up round the fighter, and their tier's extras.
- *
  * - a champion skin's own effects, as the match rig draws them
  *   (skin-fx.ts): Rare trails, Epic details and signatures, the Vanguard's
  *   marks, the Mythicals' Awakening;
@@ -29,13 +26,14 @@
  */
 import type Phaser from "phaser";
 import {
+  AURA_LIFT,
   drawCollectionAura,
   drawCollectionAuraBase,
 } from "../skins/collection-fx";
-import { drawColorsFx, isColors } from "../skins/colors-fx";
 import { canvasGraphics } from "../skins/fx-canvas";
+import { canvasRingSink } from "../skins/ring-bake";
+import { plazaHaloMask } from "./halo-mask";
 import {
-  FX_GRAVITY,
   drawAnyParticle,
   drawSkinFx,
   stepParticle,
@@ -52,7 +50,7 @@ import { auraScale } from "../aura-size";
 import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { CREATURE_VIEWBOX, type CreaturePart } from "../creature-design";
-import type { PlazaView } from "./plaza-view";
+import { plazaFxAngle, type PlazaView } from "./plaza-view";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 
 type G = Phaser.GameObjects.Graphics;
@@ -81,22 +79,32 @@ export const PLAZA_AURA_SCALE = auraScale(PLAZA_PX_PER_ART) * PLAZA_AURA_BOOST;
  * flatness (ground.ts), shadow and aura alike.
  */
 export const PLAZA_AURA_FLAT = BATTLE_GROUND_FLAT;
+/** The champion a wearer's id names, if it names one. */
+const knownCharacter = (id?: string | null) =>
+  id && id in CHARACTERS ? (id as CharacterId) : undefined;
 /**
  * A champion's ground on the Plaza (ground.ts): how far below the feet its
  * shadow and aura sit (Plaza px), and how much wider they are than the
  * standard footprint. The Plaza's own shadow uses it too (plaza-scene.ts).
  */
 export const plazaGround = (id?: string | null) => {
-  const known = id && id in CHARACTERS ? (id as CharacterId) : undefined;
+  const known = knownCharacter(id);
   return {
     drop: known ? groundDrop(known) * PLAZA_PX_PER_ART : 0,
     wide: known ? footprintScale(known) : 1,
   };
 };
-/** Colors' scale (Plaza px per rig unit; a rig unit is two art units). */
-export const PLAZA_COLORS_SCALE = PLAZA_PX_PER_ART * 2;
-/** At most this many Colors particles per fighter. */
-export const PLAZA_FX_CAP = 24;
+/**
+ * Where a fighter's shadow is centred on the Plaza (world px): its spot,
+ * lowered by its champion's drop. Its shadow, its Aura and its skin's floor
+ * rings all lie here, never on the drawn body, which rises and falls with
+ * each breath, step and jump (owner, 16 Dec: "aura luôn được pin down ở mặt
+ * đất ngang level với shadow").
+ */
+export const plazaGroundY = (b: { y: number; character?: string | null }) =>
+  b.y + plazaGround(b.character).drop;
+/** Effects' scale (Plaza px per rig unit; a rig unit is two art units). */
+export const PLAZA_RIG_SCALE = PLAZA_PX_PER_ART * 2;
 /** At most this many skin, entrance and victory particles per fighter. */
 export const PLAZA_SKIN_FX_CAP = 60;
 /** A victory finale plays this long (as the thumbnails loop it). */
@@ -132,24 +140,26 @@ export interface Wearer {
   stun?: number;
   /** How far the walk lifts the picture this frame (px). */
   bob?: number;
-  /** The view drawn: front, back or side (plaza-view.ts). */
+  /** The view the fighter turns to: front, back or side (plaza-view.ts). */
   view?: PlazaView;
+  /**
+   * The view actually drawn this frame: the front until the turned view's
+   * own picture or walking rig is ready (plaza-scene.ts `spriteOf`,
+   * `gaitMove`). Effects follow this, so a halo never goes over a face
+   * still shown. Falls back to `view`.
+   */
+  shown?: PlazaView;
   /** The champion, whose skins are its own. */
   character?: string;
-  /** A champion skin (wins over Colors). */
+  /** A champion skin. */
   skin?: { skin: string; stage?: number } | null;
   /** The Entrance and Victory slots. */
   entrance?: string | null;
   victory?: string | null;
   /** A skin's effects in play (skinFx). */
   sfx?: SkinFxState;
-  /** The Skin slot's palette (Colors). */
-  colour?: string | null;
   /** The Aura slot. */
   aura?: string | null;
-  /** Colors particles in flight (world px, around the fighter's feet). */
-  fx?: (FxParticle & { age: number })[];
-  fxAt?: number;
 }
 export interface WornOptions {
   /** ms */
@@ -160,11 +170,9 @@ export interface WornOptions {
    *  nearest few). */
   full?: boolean;
 }
-const colorsOn = (b: Wearer) => !b.skin?.skin && isColors(b.colour);
 /** Does this fighter wear anything that shows on the Plaza? */
 export const wearsFx = (b: Wearer) =>
   !!b.aura ||
-  colorsOn(b) ||
   !!b.entrance ||
   !!b.victory ||
   !!(b.character && wornArt(b.character, b.skin));
@@ -174,7 +182,7 @@ function aura(g: Ctx, b: Wearer, o: WornOptions, front: boolean) {
   g.save();
   // The champion's ground point and footprint, as everywhere (ground.ts).
   const ground = plazaGround(b.character);
-  g.translate(b.x, b.y + ground.drop);
+  g.translate(b.x, plazaGroundY(b));
   g.scale(PLAZA_AURA_SCALE * ground.wide, PLAZA_AURA_SCALE * ground.wide);
   const G = gfx(g);
   const draw = o.low ? drawCollectionAuraBase : drawCollectionAura;
@@ -188,62 +196,11 @@ function aura(g: Ctx, b: Wearer, o: WornOptions, front: boolean) {
     o.reduced,
     front ? G : NONE,
     PLAZA_AURA_FLAT,
+    AURA_LIFT,
+    // Extra layers (the Founder aura's) off on Low, with the flourish.
+    !o.low,
   );
   g.restore();
-}
-function colors(g: Ctx, b: Wearer, o: WornOptions, front: boolean) {
-  if (!colorsOn(b)) return;
-  const G = gfx(g);
-  const particles = (b.fx ??= []);
-  if (!front) {
-    // Move the particles on once a frame (here, before the fighter).
-    const dt = Math.min(0.05, Math.max(0, (o.now - (b.fxAt ?? o.now)) / 1000));
-    b.fxAt = o.now;
-    if (!o.reduced)
-      for (const p of particles) {
-        p.age += dt;
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.vy += (FX_GRAVITY[p.shape] ?? 0) * dt;
-      }
-    for (let i = particles.length - 1; i >= 0; i--)
-      if (particles[i].age >= particles[i].life) particles.splice(i, 1);
-    drawColorsFx(
-      {
-        g: NONE,
-        under: G,
-        emit: (p) => {
-          if (!o.low && particles.length < PLAZA_FX_CAP)
-            particles.push({ ...p, age: 0 });
-        },
-        chance: (rate, d) => !o.reduced && Math.random() < rate * d,
-        x: b.x,
-        y: b.y - b.z,
-        sc: PLAZA_COLORS_SCALE,
-        now: o.reduced ? 0 : o.now,
-        dt,
-        moving: (b.sp ?? 0) > 10,
-      },
-      b.colour!,
-    );
-  } else
-    drawColorsFx(
-      {
-        g: G,
-        under: NONE,
-        emit: () => {},
-        chance: () => false,
-        x: b.x,
-        y: b.y - b.z,
-        sc: PLAZA_COLORS_SCALE,
-        now: o.reduced ? 0 : o.now,
-        dt: 0,
-        moving: (b.sp ?? 0) > 10,
-      },
-      b.colour!,
-    );
-  for (const p of particles)
-    if (!!p.behind !== front) drawAnyParticle(G, p, 1 - p.age / p.life);
 }
 /* ---------- a champion skin's effects, entrances and victories ---------- */
 
@@ -278,6 +235,9 @@ function recorder(): G {
   });
   return rec;
 }
+/** Whether a recorder holds anything to draw. */
+const recorded = (rec: G) =>
+  (rec as unknown as Record<symbol, Op[]>)[OPS].length > 0;
 function replay(rec: G, to: G) {
   const ops = (rec as unknown as Record<symbol, Op[]>)[OPS];
   for (const [k, args] of ops)
@@ -288,6 +248,11 @@ export interface SkinFxState {
   /** The front layer (a recorder) and the back one (drawn at once). */
   front: G;
   back: G;
+  /** A back halo's layers in front and behind (recorders: halo-mask.ts). */
+  haloFront: G;
+  haloBack: G;
+  /** Whether it drew a halo last frame. */
+  halo: boolean;
   backOn: Ctx;
   particles: (FxParticle & { age: number })[];
   at: number;
@@ -305,6 +270,9 @@ const state = (g: Ctx, b: Wearer, now: number) => {
     s = b.sfx = {
       front: recorder(),
       back: canvasGraphics(g) as unknown as G,
+      haloFront: recorder(),
+      haloBack: recorder(),
+      halo: false,
       backOn: g,
       particles: [],
       at: now,
@@ -324,6 +292,9 @@ const pending = (b: Wearer) =>
   (b.sfx ??= {
     front: recorder(),
     back: undefined as unknown as G,
+    haloFront: recorder(),
+    haloBack: recorder(),
+    halo: false,
     backOn: undefined as unknown as Ctx,
     particles: [],
     at: 0,
@@ -354,6 +325,12 @@ function artPoint(b: Wearer, ax: number, ay: number) {
     y: feet - PLAZA_SPRITE_PX * PLAZA_SPRITE_TOP + ay * ky,
   };
 }
+/** The head top in art units, where skin effects take the head's place. */
+const HEAD_TOP_ART = 55;
+/** How tall the wearer stands: its ground to its head top at rest, the
+ *  step's bob and the jump taken back out, which artPoint adds. */
+const standing = (b: Wearer) =>
+  plazaGroundY(b) - (artPoint(b, 100, HEAD_TOP_ART).y + (b.bob ?? 0) + b.z);
 /** Runs a skin's effects, entrance and victory for this frame: draws the
  *  back layer, keeps the front layer's calls for skinFxFront. */
 function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
@@ -373,17 +350,16 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
   }
   const dt = Math.min(0.05, Math.max(0, (o.now - s.at) / 1000));
   s.at = o.now;
-  const sc = PLAZA_COLORS_SCALE;
+  const sc = PLAZA_RIG_SCALE;
   const origin = artPoint(b, RIG_ART.x, RIG_ART.y),
-    head = artPoint(b, 100, 55),
+    head = artPoint(b, 100, HEAD_TOP_ART),
     x = origin.x,
+    // The body's origin: it rises and falls with the breath and the jump.
     y = origin.y,
-    // The champion's ground (ground.ts), where its shadow and aura lie (its
-    // drop in rig units: Plaza px over the rig's scale).
-    drop = plazaGround(b.character).drop / sc,
-    ground = y + (WORLD_ART.fighterFeet + drop) * sc,
-    // Entrances and finales take the feet as their origin.
-    floor = y + drop * sc;
+    // The ground, where its shadow and Aura lie: it stays down.
+    ground = plazaGroundY(b),
+    // Entrances and finales take the feet as their origin, on that ground.
+    floor = ground - WORLD_ART.fighterFeet * sc;
   const emit = (p: FxParticle) => {
     if (s.particles.length < PLAZA_SKIN_FX_CAP)
       s.particles.push({ ...p, age: 0 });
@@ -405,21 +381,21 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
       {
         g: s.front,
         under: s.back,
+        // A halo's layers, recorded apart to keep them off pets (halo-mask.ts).
+        halo: s.haloFront,
+        haloBehind: s.haloBack,
         emit,
         chance,
         x,
         y,
         headX: head.x,
         headY: head.y,
+        standing: standing(b),
         sc,
         now: o.now,
         dt,
-        angle:
-          moving && (b.vx || b.vy)
-            ? Math.atan2(b.vy ?? 0, b.vx ?? 0)
-            : (b.face ?? -1) > 0
-              ? 0
-              : Math.PI,
+        // The view drawn, not the step's heading (plaza-view.ts).
+        angle: plazaFxAngle(b.shown ?? b.view ?? "down", b.face ?? -1),
         moving,
         dashing: !!b.dash,
         hurt: !!b.stun,
@@ -433,13 +409,22 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
           artPoint(b, ax, ay),
         // The view the Plaza draws (plaza-view.ts): marks on the art sit
         // where that view has them; artPoint mirrors them with the sprite.
-        facing: b.view ?? "down",
+        facing: b.shown ?? b.view ?? "down",
         flat: PLAZA_AURA_FLAT,
-        drop,
+        groundY: ground,
+        // A Mythical's still rings as painted pictures, at the canvas's
+        // size on screen (ring-bake.ts).
+        rings: canvasRingSink(g, { under: s.back, front: s.front }, o.now, {
+          under: s.haloBack,
+          front: s.haloFront,
+        }),
       },
       art,
       b.skin?.stage ?? 1,
     );
+  s.halo = recorded(s.haloBack) || recorded(s.haloFront);
+  // Its far side and soft light, behind the fighter as the rest of `back`.
+  plazaHaloMask.drawHalo(g, b, (to) => replay(s.haloBack, gfx(to)));
   if (greeting && b.entrance) {
     const rig = rigEntrance(emit, b.entrance, x, ground, sc);
     playCollectionEntrance(emit, b.entrance, x, floor, sc, rig);
@@ -490,20 +475,21 @@ function skinFxFront(g: Ctx, b: Wearer, o: WornOptions) {
   const s = b.sfx;
   if (!s || o.reduced) return;
   const G = gfx(g);
+  plazaHaloMask.drawHalo(g, b, (to) => replay(s.haloFront, gfx(to)));
   replay(s.front, G);
   for (const p of s.particles)
     if (!p.behind) drawAnyParticle(G, p, 1 - p.age / p.life);
 }
 
+/** Whether the wearer drew a halo last frame (halo-mask.ts). */
+export const wearsHalo = (b: Wearer) => !!b.sfx?.halo;
 /** What goes behind the fighter: call before drawing its sprite. */
 export function drawWornBehind(g: Ctx, b: Wearer, o: WornOptions) {
   aura(g, b, o, false);
-  colors(g, b, o, false);
   skinFx(g, b, o);
 }
 /** What comes round in front of the fighter: call after its sprite. */
 export function drawWornFront(g: Ctx, b: Wearer, o: WornOptions) {
   aura(g, b, o, true);
-  colors(g, b, o, true);
   skinFxFront(g, b, o);
 }

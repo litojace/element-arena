@@ -10,6 +10,11 @@
  * or the shell).
  */
 import { outlined, PET_LINE_MAX } from "../art-outline";
+import { dark, hex, light, mix } from "./pet-colour";
+// The battle reads it from here (pet-follow.ts).
+export { colorNumber } from "./pet-colour";
+import { legendBox, legendPieces } from "./legend";
+import { mythicFormPieces, withFormPieces } from "./pet-mythic-forms";
 import {
   PETS,
   PET_SKIN_BY_ID,
@@ -22,50 +27,13 @@ import {
 } from "../../../../packages/shared/src/pets";
 import {
   bodyDefs,
+  SHELL_CROWN,
   quillpupBody,
   shellkinBody,
   SPROUT_AT,
   sproutLeafY,
   sproutlingBody,
 } from "./pet-bodies";
-
-/* ---------------------------------------------------------------- colour */
-
-const hex = (c: string) => {
-  const v = c.replace("#", "");
-  const n = parseInt(
-    v.length === 3
-      ? v
-          .split("")
-          .map((x) => x + x)
-          .join("")
-      : v,
-    16,
-  );
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-};
-const toHex = (r: number, g: number, b: number) =>
-  "#" +
-  [r, g, b]
-    .map((x) =>
-      Math.max(0, Math.min(255, Math.round(x)))
-        .toString(16)
-        .padStart(2, "0"),
-    )
-    .join("");
-/** Mix `a` toward `b` by t (0..1). */
-export function mix(a: string, b: string, t: number) {
-  const [r1, g1, b1] = hex(a),
-    [r2, g2, b2] = hex(b);
-  return toHex(r1 + (r2 - r1) * t, g1 + (g2 - g1) * t, b1 + (b2 - b1) * t);
-}
-const light = (c: string, t: number) => mix(c, "#ffffff", t);
-const dark = (c: string, t: number) => mix(c, "#141026", t);
-/** A colour as a number (Phaser tints and glows). */
-export const colorNumber = (c: string) => {
-  const [r, g, b] = hex(c);
-  return (r << 16) | (g << 8) | b;
-};
 
 /* --------------------------------------------------------------- anchors */
 
@@ -87,6 +55,11 @@ interface Shape {
   back: Anchor;
   /** The eyes' line (masks, goggles). */
   eyes: Anchor;
+  /**
+   * A Shellkin's: where a piece stands on its shell, over its centre scute
+   * (SHELL_CROWN, measured from the scutes it draws).
+   */
+  crown?: Anchor;
 }
 const SHAPES: Record<PetSpecies, Record<PetView, Shape>> = {
   sproutling: {
@@ -155,34 +128,35 @@ const SHAPES: Record<PetSpecies, Record<PetView, Shape>> = {
   },
   shellkin: {
     front: {
-      // Hats rest on its crown: their brims clear its eyes (tops at 61.9).
+      crown: { ...SHELL_CROWN.front, w: 0 },
       head: { x: 50, y: 51.4, w: 26 },
       neck: { x: 50, y: 80, w: 22 },
       back: { x: 50, y: 50, w: 60 },
       eyes: { x: 50, y: 66, w: 14 },
     },
     front3q: {
+      crown: { ...SHELL_CROWN.front3q, w: 0 },
       head: { x: 31, y: 52.8, w: 23 },
       neck: { x: 38, y: 79, w: 17, r: -40 },
       back: { x: 55, y: 50, w: 60 },
       eyes: { x: 29.5, y: 67, w: 12 },
     },
     side: {
-      // Its head at the end of its neck, lifted forward (pet-bodies.ts).
+      crown: { ...SHELL_CROWN.side, w: 0 },
       head: { x: 14.4, y: 44.9, w: 18.4 },
       neck: { x: 21, y: 69.6, w: 12.6, r: -74 },
       back: { x: 60, y: 51, w: 60 },
       eyes: { x: 10.6, y: 58.8, w: 9.4 },
     },
     back3q: {
-      // Its head hidden in front of the shell, behind it on the left: only
-      // the top of a tall hat shows over it.
+      crown: { ...SHELL_CROWN.back3q, w: 0 },
       head: { x: 31, y: 52.8, w: 20 },
       neck: { x: 34, y: 79, w: 14, r: -40 },
       back: { x: 57, y: 50, w: 60 },
       eyes: { x: 30, y: 67, w: 10 },
     },
     back: {
+      crown: { ...SHELL_CROWN.back, w: 0 },
       head: { x: 50, y: 51.4, w: 26 },
       neck: { x: 50, y: 80, w: 22 },
       back: { x: 50, y: 50, w: 60 },
@@ -279,7 +253,8 @@ export type PetLayerName =
   | "head"
   | "eyes"
   | "top"
-  | "accFront";
+  | "accFront"
+  | "accTop";
 type Layers = [PetLayerName, string][];
 
 /* ------------------------------------------------------------ accessories */
@@ -431,6 +406,19 @@ function dewOnLeaf(p: Paint, view: PetView) {
  * helm, round the plume's foot, and icicles hanging from the brim at its
  * sides, clear of its eyes. `side`: the helm in profile (its face left).
  */
+/** The sun on Sky Paladin's helm: a gold disc and its rays. */
+function helmSun(p: Paint, x: number, y: number) {
+  const rays = Array.from({ length: 8 }, (_, i) => {
+    const a = (i / 8) * Math.PI * 2;
+    const c = Math.cos(a),
+      s = Math.sin(a);
+    return `M${(x + c * 2.9).toFixed(2)} ${(y + s * 2.9).toFixed(2)} L ${(x + c * 4.6).toFixed(2)} ${(y + s * 4.6).toFixed(2)}`;
+  }).join(" ");
+  return (
+    `<path d="${rays}" stroke="${dark(p.c.trim, 0.4)}" stroke-width="1.1" stroke-linecap="round"/>` +
+    `<circle cx="${x}" cy="${y}" r="2.4" fill="#fff3b0" stroke="${p.line}" stroke-width=".8"/>`
+  );
+}
 function helmFrost(p: Paint, h: { x: number; y: number }, side: boolean) {
   const snow = "#f4fbff",
     ice = "#9fd6f5",
@@ -721,36 +709,16 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
     back: [-1, 1].map((d) => beeWing(p, b.x + d * 15, b.y - 15, d)).join(""),
     front: beeStripes(p, "front"),
   }),
+  // Petals in its trim round a golden heart.
   "lotus-crown": (p, { head: h }) => {
-    // Petals in its trim round a golden heart; on a dark trim (a brown
-    // like Sunflower's) it opens as a sunflower instead: golden petals
-    // round a seeded disc in the trim, never brown petals.
-    const sun = luma(p.c.trim) < 0.4;
-    const tones = sun
-      ? [light(p.c.body, 0.25), mix(p.c.body, p.c.body2 ?? p.c.body, 0.5)]
-      : [p.c.trim, light(p.c.trim, 0.35)];
-    const petals = (sun ? [-3, -2, -1, 0, 1, 2, 3] : [-2, -1, 0, 1, 2])
+    const tones = [p.c.trim, light(p.c.trim, 0.35)];
+    const petals = [-2, -1, 0, 1, 2]
       .map((i) => {
-        const a = i * (sun ? 19 : 22);
+        const a = i * 22;
         return `<path d="M${h.x} ${h.y + 4} C ${h.x - 6} ${h.y - 4} ${h.x - 3} ${h.y - 12} ${h.x} ${h.y - 15} C ${h.x + 3} ${h.y - 12} ${h.x + 6} ${h.y - 4} ${h.x} ${h.y + 4} Z" fill="${tones[Math.abs(i) % 2]}" stroke="${p.line}" stroke-width="1.2" transform="rotate(${a} ${h.x} ${h.y + 4})"/>`;
       })
       .join("");
-    const heart = sun
-      ? `<circle cx="${h.x}" cy="${h.y + 1}" r="5.2" fill="${p.c.trim}" stroke="${p.line}" stroke-width="1"/>` +
-        [
-          [-2, -1.6],
-          [1, -2.4],
-          [2.6, 0],
-          [-0.4, 0.6],
-          [-2.8, 1.6],
-          [0.8, 2.8],
-        ]
-          .map(
-            ([dx, dy]) =>
-              `<circle cx="${n1(h.x + dx)}" cy="${n1(h.y + 1 + dy)}" r=".75" fill="${light(p.c.trim, 0.4)}"/>`,
-          )
-          .join("")
-      : `<circle cx="${h.x}" cy="${h.y + 1}" r="3.4" fill="#ffd84d" stroke="${p.line}" stroke-width="1"/>`;
+    const heart = `<circle cx="${h.x}" cy="${h.y + 1}" r="3.4" fill="#ffd84d" stroke="${p.line}" stroke-width="1"/>`;
     return { front: petals + heart };
   },
   // "Wears the forest": a cloak of leaves, its tips peeking out round its
@@ -818,6 +786,17 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
       `<path d="M${h.x - 20} ${h.y + 12} Q ${h.x} ${h.y + 7} ${h.x + 20} ${h.y + 12}" stroke="${dark(p.c.trim, 0.35)}" stroke-width="2.4" fill="none"/>` +
       `<path d="M${h.x} ${h.y - 3} C ${h.x - 3} ${h.y - 14} ${h.x + 8} ${h.y - 18} ${h.x + 14} ${h.y - 14} C ${h.x + 8} ${h.y - 13} ${h.x + 4} ${h.y - 8} ${h.x + 2} ${h.y - 2} Z" fill="${p.c.accent === p.c.trim ? "#e63946" : light(p.c.accent, 0.15)}" stroke="${p.line}" stroke-width="1.2"/>` +
       (p.skin.motif === "frost" ? helmFrost(p, h, false) : ""),
+  }),
+  // Sky Paladin's own (a Legendary): the knight's dome, but no crest (its
+  // plume is its legend piece's), a brow pointed between its eyes, and a
+  // sun on it. Clear of its eyes: the brow over each is higher than the
+  // knight's.
+  "paladin-helm": (p, { head: h }) => ({
+    front:
+      `<path d="M${h.x - 20} ${h.y + 13} C ${h.x - 21} ${h.y - 7} ${h.x + 21} ${h.y - 7} ${h.x + 20} ${h.y + 13} L ${h.x + 9} ${h.y + 9.6} L ${h.x} ${h.y + 11.4} L ${h.x - 9} ${h.y + 9.6} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.7" stroke-linejoin="round"/>` +
+      `<path d="M${h.x} ${h.y - 4} L ${h.x} ${h.y}" stroke="${dark(p.c.trim, 0.3)}" stroke-width="2"/>` +
+      `<path d="M${h.x - 20} ${h.y + 12} L ${h.x - 9} ${h.y + 8.6} L ${h.x} ${h.y + 10.4} L ${h.x + 9} ${h.y + 8.6} L ${h.x + 20} ${h.y + 12}" stroke="${dark(p.c.trim, 0.35)}" stroke-width="2.4" fill="none" stroke-linejoin="round"/>` +
+      helmSun(p, h.x, h.y + 3.6),
   }),
   "bow-tie": (p, { neck: n }) => ({
     front:
@@ -890,22 +869,44 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
       )
       .join(""),
   }),
-  "comet-crown": (p, { head: h }) => ({
-    // The comet is the star on its crown: its tail streams back from the
-    // star (tapering to points, a bright core down the middle), never a
-    // streak in the air beside it.
-    back: cometTail(p, h.x, h.y - 13),
-    front:
-      `<path d="M${h.x - 13} ${h.y + 7} L ${h.x - 15} ${h.y - 6} L ${h.x - 7} ${h.y + 1} L ${h.x} ${h.y - 9} L ${h.x + 7} ${h.y + 1} L ${h.x + 15} ${h.y - 6} L ${h.x + 13} ${h.y + 7} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.5" stroke-linejoin="round"/>` +
-      star(
-        h.x,
-        h.y - 13,
-        5,
-        "#fff",
-        ` stroke="${p.c.accent}" stroke-width="1"`,
-      ) +
-      `<circle cx="${h.x - 7}" cy="${h.y + 4}" r="1.6" fill="${p.c.accent}"/><circle cx="${h.x + 7}" cy="${h.y + 4}" r="1.6" fill="${p.c.accent}"/>`,
-  }),
+  "comet-crown": (p, { head: h }) => {
+    // Its own: a circlet of starlight, not a gold crown (a Legendary's
+    // look; lead's review, 14 Dec). A band of its accent with three short
+    // rays of light at its front and glints along it; over it, the comet,
+    // its own ornament that the rig bobs as if it flew (pet-rig.ts,
+    // "comet"): its tail streams back from the star, never beside it.
+    const band = `M${h.x - 15} ${h.y + 8} Q ${h.x} ${h.y - 1} ${h.x + 15} ${h.y + 8} L ${h.x + 14} ${h.y + 11.4} Q ${h.x} ${h.y + 3} ${h.x - 14} ${h.y + 11.4} Z`;
+    const ray = (dx: number, len: number) =>
+      `<path d="M${h.x + dx - 1.6} ${h.y + 4.6} L ${h.x + dx * 1.25} ${h.y + 4 - len} L ${h.x + dx + 1.6} ${h.y + 4.6} Z" fill="#ffffff" stroke="${p.line}" stroke-width="1.1" stroke-linejoin="round"/>`;
+    const glint = (x: number, y: number, r: number) =>
+      `<path d="M${x} ${y - r} L ${x + r * 0.3} ${y - r * 0.3} L ${x + r} ${y} L ${x + r * 0.3} ${y + r * 0.3} L ${x} ${y + r} L ${x - r * 0.3} ${y + r * 0.3} L ${x - r} ${y} L ${x - r * 0.3} ${y - r * 0.3} Z" fill="#fff"/>`;
+    return {
+      top:
+        cometTail(p, h.x, h.y - 13) +
+        star(
+          h.x,
+          h.y - 13,
+          5,
+          "#fff",
+          ` stroke="${p.c.accent}" stroke-width="1"`,
+        ),
+      front:
+        ray(-6, 6) +
+        ray(6, 6) +
+        ray(0, 9) +
+        `<path d="${band}" fill="${light(p.c.accent, 0.8)}" stroke="${p.line}" stroke-width="1.5" stroke-linejoin="round"/>` +
+        `<path d="M${h.x - 12} ${h.y + 7.6} Q ${h.x} ${h.y + 0.6} ${h.x + 12} ${h.y + 7.6}" fill="none" stroke="${p.c.accent}" stroke-width=".8" stroke-linecap="round" opacity=".9"/>` +
+        glint(h.x - 8, h.y + 6.6, 2).replace(
+          'fill="#fff"',
+          `fill="${dark(p.c.accent, 0.2)}"`,
+        ) +
+        glint(h.x + 8, h.y + 6.6, 2).replace(
+          'fill="#fff"',
+          `fill="${dark(p.c.accent, 0.2)}"`,
+        ) +
+        `<path d="M${h.x} ${h.y + 1} L ${h.x + 2.2} ${h.y + 4} L ${h.x} ${h.y + 7} L ${h.x - 2.2} ${h.y + 4} Z" fill="#fff" stroke="${p.line}" stroke-width=".9" stroke-linejoin="round"/>`,
+    };
+  },
 
   /* ---- Shellkin ---- */
   "sailor-cap": (p, { head: h }) => ({
@@ -941,18 +942,16 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
   // its neck tucked under it: SHELL_CHIN), never a bib hung on its face.
   "captain-scarf": (p) => ({ front: neckerchief(p, SHELL_CHIN.front) }),
   "pearl-necklace": (p) => ({ front: pearlStrand(p, SHELL_CHIN.front) }),
-  "shell-lantern": (p) => ({
-    front:
+  "shell-lantern": (p, { crown }) => ({
+    // Its pole stands over the centre scute (drawn about 50, 38; moved there).
+    front: `<g transform="translate(${n1(crown!.x - 50)} ${n1(crown!.y + 2.5 - 38)})">${
       `<path d="M50 38 L 50 33" stroke="${p.line}" stroke-width="1.4"/>` +
       `<circle cx="50" cy="28" r="9" fill="${p.c.trim}" opacity=".25"/>` +
       `<path d="M44 26 L 56 26 L 54 36 L 46 36 Z" fill="${url(p, "glass")}" stroke="${p.line}" stroke-width="1.3" stroke-linejoin="round"/>` +
-      // Moon Tide's lantern holds the moon that pulls its tide.
-      (p.skin.motif === "moon"
-        ? `<path d="M51.2 27.2 A 3.9 3.9 0 1 0 51.2 34.8 A 3 3 0 1 1 51.2 27.2 Z" fill="${p.c.trim}" stroke="${dark(p.c.trim, 0.3)}" stroke-width=".6"/>` +
-          star(53.4, 28.6, 0.9, "#fff")
-        : `<ellipse cx="50" cy="31" rx="2.6" ry="3.6" fill="${p.c.trim}"/>`) +
+      `<ellipse cx="50" cy="31" rx="2.6" ry="3.6" fill="${p.c.trim}"/>` +
       `<path d="M43 26 L 57 26 L 54 22 L 46 22 Z" fill="${dark(p.c.accent, 0.25)}" stroke="${p.line}" stroke-width="1.2"/>` +
-      `<path d="M46 22 Q 50 16 54 22" fill="none" stroke="${p.line}" stroke-width="1.3"/>`,
+      `<path d="M46 22 Q 50 16 54 22" fill="none" stroke="${p.line}" stroke-width="1.3"/>`
+    }</g>`,
   }),
   "coral-crown": (p, { head: h }) => {
     // A tiara of the sea: branching coral (thick at the root, forking
@@ -1043,10 +1042,11 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
       star(h.x - 1, h.y - 7, 2.6, "#ffd60a") +
       star(h.x + 4, h.y - 1, 1.8, "#fff"),
   }),
-  "gem-shell": (p, { back: b }) => {
-    // On the shell, clear of its head (which lies over the shell: from
-    // three-quarters round, out on the left, so the gems move right).
-    const q = b.x - 50;
+  "gem-shell": (p, { crown }) => {
+    // On the shell, its big gem over the centre scute, clear of its head
+    // (which lies over the shell: from three-quarters round, out on the
+    // left, so the gems move right).
+    const q = crown!.x - 50;
     return {
       front: [
         [50 + q, 49, 4.4, p.c.trim],
@@ -1061,33 +1061,71 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
         .join(""),
     };
   },
-  "nebula-crown": (p, { head: h }) => ({
-    // A small crown of starlight on its crown: three points over a band,
-    // a gem in the band and a star over the middle point.
-    front:
-      [-7, 0, 7]
-        .map((dx) => {
-          const tall = dx ? 5 : 8,
-            x = h.x + dx;
-          return `<path d="M${x - 3.4} ${h.y + 4} L ${x} ${h.y - tall} L ${x + 3.4} ${h.y + 4} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.2" stroke-linejoin="round"/>`;
-        })
-        .join("") +
-      `<path d="M${h.x - 11} ${h.y + 3.4} Q ${h.x} ${h.y + 1} ${h.x + 11} ${h.y + 3.4} L ${h.x + 10.4} ${h.y + 6.6} Q ${h.x} ${h.y + 4.2} ${h.x - 10.4} ${h.y + 6.6} Z" fill="${p.c.trim}" stroke="${p.line}" stroke-width="1"/>` +
-      gem(h.x, h.y + 4.2, 1.8, p.c.body2 ?? light(p.c.trim, 0.3), p.line) +
-      star(
+  "nebula-crown": (p, { head: h }) => {
+    // A crown of starlight on its crown, drawn rich (owner, 15 Dec: "vẽ
+    // lại và refine những chi tiết ví dụ như vương miện cho đẹp và sinh
+    // động hơn"): five faceted points over a band, each lit on its left and
+    // shaded on its right, pearls on the outer tips, a band with a lit top
+    // edge and a shaded foot, and three gems in it, the middle one large.
+    const lit = light(p.c.trim, 0.45),
+      shade = dark(p.c.trim, 0.3);
+    const points = (
+      [
+        [-9, 4.6, 2.5],
+        [-4.6, 6.8, 2.8],
+        [0, 8.6, 3.2],
+        [4.6, 6.8, 2.8],
+        [9, 4.6, 2.5],
+      ] as const
+    )
+      .map(([dx, tall, w]) => {
+        const x = h.x + dx,
+          base = h.y + 3.6 - Math.abs(dx) * 0.06,
+          tip = h.y - tall;
+        return (
+          `<path d="M${n1(x - w)} ${n1(base)} L ${n1(x)} ${n1(tip)} L ${n1(x + w)} ${n1(base)} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.1" stroke-linejoin="round"/>` +
+          // Its shaded right facet and the lit ridge up its left.
+          `<path d="M${n1(x)} ${n1(tip + 0.9)} L ${n1(x + w - 0.6)} ${n1(base - 0.3)} L ${n1(x)} ${n1(base - 0.3)} Z" fill="${shade}" opacity=".35"/>` +
+          `<path d="M${n1(x - w * 0.55)} ${n1(base - 0.8)} L ${n1(x - 0.25)} ${n1(tip + 1.6)}" stroke="#fff" stroke-width=".55" stroke-linecap="round" opacity=".75"/>` +
+          (Math.abs(dx) > 8
+            ? `<circle cx="${n1(x)}" cy="${n1(tip - 0.4)}" r="1" fill="${lit}" stroke="${p.line}" stroke-width=".5"/>`
+            : "")
+        );
+      })
+      .join("");
+    const band =
+      `<path d="M${h.x - 11.4} ${h.y + 3.2} Q ${h.x} ${h.y + 0.8} ${h.x + 11.4} ${h.y + 3.2} L ${h.x + 10.8} ${h.y + 6.8} Q ${h.x} ${h.y + 4.4} ${h.x - 10.8} ${h.y + 6.8} Z" fill="${p.c.trim}" stroke="${p.line}" stroke-width="1"/>` +
+      `<path d="M${h.x - 10.6} ${h.y + 3.9} Q ${h.x} ${h.y + 1.6} ${h.x + 10.6} ${h.y + 3.9}" fill="none" stroke="${lit}" stroke-width=".7" opacity=".9"/>` +
+      `<path d="M${h.x - 10.2} ${h.y + 6.1} Q ${h.x} ${h.y + 3.8} ${h.x + 10.2} ${h.y + 6.1}" fill="none" stroke="${shade}" stroke-width=".7" opacity=".7"/>`;
+    const gems =
+      gem(h.x - 6.2, h.y + 4.6, 1.15, p.c.accent, p.line) +
+      gem(h.x + 6.2, h.y + 4.6, 1.15, p.c.accent, p.line) +
+      gem(h.x, h.y + 4.2, 2.1, p.c.body2 ?? light(p.c.trim, 0.3), p.line) +
+      `<circle cx="${n1(h.x + 0.7)}" cy="${n1(h.y + 4.9)}" r=".45" fill="#fff" opacity=".6"/>`;
+    return {
+      front: points + band + gems,
+      // The star over its middle point is its ornament: the rig twinkles it
+      // (pet-rig.ts, "twinkle").
+      top: star(
         h.x,
         h.y - 11.2,
-        2.2,
+        2.3,
         "#fff",
         ` stroke="${p.line}" stroke-width=".5"`,
       ),
-  }),
+    };
+  },
 };
 
 /* ------------------------------------------------- accessories, turned */
 
 /** What each accessory is worn on: it decides how it looks turned. */
 type AccKind = "head" | "neck" | "back" | "shell" | "sprout";
+/** Helms that cover a Quillpup's crown: its hairline is hidden under them. */
+const HELMS: ReadonlySet<PetAccessory> = new Set<PetAccessory>([
+  "knight-helm",
+  "paladin-helm",
+]);
 const ACC_KIND: Record<PetAccessory, AccKind> = {
   "flower-crown": "head",
   "acorn-cap": "head",
@@ -1102,6 +1140,7 @@ const ACC_KIND: Record<PetAccessory, AccKind> = {
   bandana: "head",
   goggles: "head",
   "knight-helm": "head",
+  "paladin-helm": "head",
   "bow-tie": "neck",
   headphones: "head",
   "hero-cape": "back",
@@ -1128,6 +1167,11 @@ const ACC_KIND: Record<PetAccessory, AccKind> = {
 interface AccParts {
   back?: string;
   front?: string;
+  /**
+   * An ornament over all of it that moves on its own (the comet on a
+   * crown): on its own layer, `accTop`, so the rig can bob or sway it.
+   */
+  top?: string;
   over?: boolean;
 }
 type AccTurned = (p: Paint, s: Shape) => AccParts;
@@ -1324,6 +1368,14 @@ const ACC_TURNED: Partial<
         (p.skin.motif === "frost" ? helmFrost(p, h, true) : ""),
     }),
   },
+  "paladin-helm": {
+    side: (p, { head: h }) => ({
+      front:
+        `<path d="M${h.x - 16} ${h.y + 12} C ${h.x - 17} ${h.y - 7} ${h.x + 19} ${h.y - 7} ${h.x + 19} ${h.y + 15} Q ${h.x + 4} ${h.y + 9.5} ${h.x - 7} ${h.y + 9.4} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.7" stroke-linejoin="round"/>` +
+        `<path d="M${h.x - 15.5} ${h.y + 11} L ${h.x - 7} ${h.y + 8.4} Q ${h.x + 4} ${h.y + 8.5} ${h.x + 19} ${h.y + 14}" stroke="${dark(p.c.trim, 0.35)}" stroke-width="2.4" fill="none" stroke-linejoin="round"/>` +
+        helmSun(p, h.x - 5, h.y + 3.4),
+    }),
+  },
   "scuba-mask": {
     // From behind its head is under its shell, and the mask with it: only
     // a rim of glass would peek out, so nothing shows.
@@ -1439,29 +1491,26 @@ const ACC_TURNED: Partial<
   },
 
   /* ---- on the shell ---- */
-  "shell-lantern": {
-    side: (p) => ({
-      front: `<g transform="translate(10 4)">${ACCESSORIES["shell-lantern"](p, SHAPES.shellkin.front).front}</g>`,
-    }),
-  },
+
   "gem-shell": {
-    side: (p) => ({
+    side: (p, { crown }) => ({
       front: [
-        [59, 52, 4.4, p.c.trim],
-        [44, 61, 3.6, light(p.c.trim, 0.3)],
-        [74, 60, 3.6, mix(p.c.trim, "#ff4d6d", 0.5)],
-        [50, 46.5, 2.4, "#fff"],
-        [69, 46, 2.4, "#fff"],
+        [0, 52, 4.4, p.c.trim],
+        [-15, 61, 3.6, light(p.c.trim, 0.3)],
+        [15, 60, 3.6, mix(p.c.trim, "#ff4d6d", 0.5)],
+        [-9, 46.5, 2.4, "#fff"],
+        [10, 46, 2.4, "#fff"],
       ]
+        .map(([dx, y, r, fill]) => [crown!.x + (dx as number), y, r, fill])
         .map(([x, y, r, fill]) =>
           gem(x as number, y as number, r as number, fill as string, p.line),
         )
         .join(""),
     }),
-    back: (p) => ({
+    back: (p, shape) => ({
       front:
-        ACCESSORIES["gem-shell"](p, SHAPES.shellkin.front).front +
-        gem(50, 68, 3, light(p.c.trim, 0.3), p.line),
+        ACCESSORIES["gem-shell"](p, shape).front +
+        gem(shape.crown!.x, 68, 3, light(p.c.trim, 0.3), p.line),
     }),
   },
 };
@@ -1539,7 +1588,12 @@ function accessoryIn(
         ? `<g transform="rotate(${n.r} ${n.x} ${n.y})">${out}</g>`
         : out;
     };
-    return { ...drawn, back: narrow(drawn.back), front: narrow(drawn.front) };
+    return {
+      ...drawn,
+      back: narrow(drawn.back),
+      front: narrow(drawn.front),
+      top: narrow(drawn.top),
+    };
   }
   const own = ACC_TURNED[acc]?.[view as "side" | "back"];
   if (own) {
@@ -1557,6 +1611,7 @@ function accessoryIn(
     return {
       back: squeeze(drawn.back, shape.head.x, 0.84),
       front: squeeze(drawn.front, shape.head.x, 0.84),
+      top: squeeze(drawn.top, shape.head.x, 0.84),
     };
   return drawn;
 }
@@ -1575,9 +1630,94 @@ export const PET_PARTICLE_SPOTS: readonly (readonly [number, number])[] = [
   [78, 64],
   [50, 18],
 ];
+/** How far a particle rises (art units: 6 below its spot to 16 above) and its widest half. */
+export const PARTICLE_RISE = { below: 6, above: 16, half: 7.8 } as const;
+const spotsBy = new Map<string, readonly (readonly [number, number])[]>();
+/**
+ * What a skin's particles keep clear of in a view (art units): its face
+ * (petFaceBox), and a Legendary's own piece standing out round it
+ * (legend/index.ts legendBox).
+ */
+export function petKeepClear(skin: PetSkin, view: PetView) {
+  const boxes: { x0: number; x1: number; y0: number; y1: number }[] = [];
+  const face = petFaceBox(skin.species, view);
+  if (face) boxes.push(face);
+  const drop = PET_STAND_DROP[skin.species];
+  const piece =
+    skin.legend &&
+    legendBox(skin.legend.piece, view, SHAPES[skin.species][view].head);
+  if (piece) boxes.push({ ...piece, y0: piece.y0 + drop, y1: piece.y1 + drop });
+  return boxes;
+}
+/**
+ * Its particles' spots in a view, kept clear (petKeepClear): a spot whose
+ * rising path (PARTICLE_RISE) would cross its face or its Legendary piece
+ * moves out to the side, away from it (LEAD's review, 14 Dec: bubbles over
+ * eyes and over Moon Tide's moon).
+ */
+export function petParticleSpots(
+  skin: PetSkin,
+  view: PetView,
+  /** Drawn facing the other way (its picture mirrored, its particles not). */
+  mirrored = false,
+): readonly (readonly [number, number])[] {
+  const key = `${skin.id}:${view}`;
+  if (mirrored) {
+    let m = spotsBy.get(`${key}:m`);
+    if (!m)
+      spotsBy.set(
+        `${key}:m`,
+        (m = petParticleSpots(skin, view).map(
+          ([x, y]) => [100 - x, y] as const,
+        )),
+      );
+    return m;
+  }
+  let spots = spotsBy.get(key);
+  if (spots) return spots;
+  const boxes = petKeepClear(skin, view);
+  const { below, above, half } = PARTICLE_RISE;
+  const crossing = (x: number, y: number) =>
+    boxes.find(
+      (b) =>
+        x + half > b.x0 &&
+        x - half < b.x1 &&
+        y + below + half > b.y0 &&
+        y - above - half < b.y1,
+    );
+  // The nearest clear spot to each (searched once per skin and view, on a
+  // grid of whole units inside its box).
+  // The nearest clear spot to each (searched once per skin and view, on a
+  // grid of whole units inside its box), each in a space of its own: two
+  // close together read as a pair of eyes (LEAD's review, 14 Dec).
+  const APART = 14;
+  const chosen: (readonly [number, number])[] = PET_PARTICLE_SPOTS.filter(
+    ([x, y]) => !crossing(x, y),
+  );
+  const own = (x: number, y: number) =>
+    chosen.every(([cx, cy]) => (x - cx) ** 2 + (y - cy) ** 2 >= APART ** 2);
+  spots = PET_PARTICLE_SPOTS.map(([x0, y0]) => {
+    if (!crossing(x0, y0)) return [x0, y0] as const;
+    let best: readonly [number, number] = [x0, y0],
+      d = Infinity;
+    for (let y = 22; y <= 80; y++)
+      for (let x = 6; x <= 94; x++) {
+        const dd = (x - x0) ** 2 + (y - y0) ** 2;
+        if (dd < d && !crossing(x, y) && own(x, y)) {
+          d = dd;
+          best = [x, y];
+        }
+      }
+    chosen.push(best);
+    return best;
+  });
+  spotsBy.set(key, spots);
+  return spots;
+}
 /** How many particles a skin with an effect shows. */
 export const petParticleCount = (skin: PetSkin) =>
-  skin.effect ? (skin.rarity === "epic" ? 4 : 5) : 0;
+  // A Mythical's head sprites take their place (pets/mythic-fx.ts).
+  skin.effect && !skin.mythic ? (skin.rarity === "epic" ? 4 : 5) : 0;
 /**
  * One particle's picture alone, centred on (0, 0) within ±6 units (pets/
  * pet-fx.ts paints it for the canvases), or none for a skin without one.
@@ -1586,8 +1726,13 @@ export function petParticleSvg(skin: PetSkin, i: number) {
   if (!skin.effect) return "";
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 12 12">${particleShape(skin.effect, skin.colors, i)}</svg>`;
 }
-function particle(effect: PetEffect, c: PetColors, i: number) {
-  const [x, y] = PET_PARTICLE_SPOTS[i % PET_PARTICLE_SPOTS.length];
+function particle(
+  effect: PetEffect,
+  c: PetColors,
+  i: number,
+  spots: readonly (readonly [number, number])[],
+) {
+  const [x, y] = spots[i % spots.length]!;
   return `<g class="pet-particle" style="--i:${i}" transform="translate(${x} ${y})"><g>${particleShape(effect, c, i)}</g></g>`;
 }
 function particleShape(effect: PetEffect, c: PetColors, i: number) {
@@ -2098,6 +2243,8 @@ export function petLayers(
   skin: PetSkin,
   scope: string,
   view: PetView = "front",
+  /** `live`: for a canvas drawing its Mythical sprites live (FormPaint). */
+  o: { live?: boolean } = {},
 ) {
   const c = skin.colors;
   const id = (name: string) => `pet-${scope}-${name}`;
@@ -2136,7 +2283,7 @@ export function petLayers(
     skin.species === "sproutling"
       ? sproutlingBody(p, hatted, view)
       : skin.species === "quillpup"
-        ? quillpupBody(p, view)
+        ? quillpupBody(p, view, !!acc && HELMS.has(acc))
         : shellkinBody(p, view);
   const top = skin.motif && ON_TOP[skin.species]?.[skin.motif]?.(p, view);
   if (top) {
@@ -2148,7 +2295,9 @@ export function petLayers(
       ];
   }
   let back = scaled(drawn.back),
-    front = scaled(drawn.front);
+    front = scaled(drawn.front),
+    // From behind, a Shellkin's ornament on its head is hidden with it.
+    hideTop = false;
   if (
     skin.species === "shellkin" &&
     (view === "back" || view === "back3q") &&
@@ -2158,8 +2307,9 @@ export function petLayers(
     // there, but for the top of a tall hat; a collar doesn't show at all.
     const kind = ACC_KIND[acc];
     if (kind === "head") {
-      back = (back ?? "") + (front ?? "");
+      back = (back ?? "") + (front ?? "") + (scaled(drawn.top) ?? "");
       front = undefined;
+      hideTop = true;
     } else if (kind === "neck") back = front = undefined;
     // Straight from behind, a hat that only just clears the shell would
     // show as a stray sliver over its rim: it stays hidden.
@@ -2177,6 +2327,17 @@ export function petLayers(
           parts.findIndex(([n]) => n === "tail"),
         )
       : -1;
+  // A Quillpup from behind: its quills are its back, so what it wears on
+  // its head or round its neck goes under them (only what rises or hangs
+  // past them shows); a cape on its back stays over them.
+  const underQuills =
+    front &&
+    skin.species === "quillpup" &&
+    (view === "back" || view === "back3q") &&
+    acc &&
+    (ACC_KIND[acc] === "head" || ACC_KIND[acc] === "neck")
+      ? parts.findIndex(([n]) => n === "quills")
+      : -1;
   // Seen from the side, a collar goes round the body under the near arm.
   const collarAt =
     front && view === "side" && acc && ACC_KIND[acc] === "neck"
@@ -2185,11 +2346,29 @@ export function petLayers(
         )
       : -1;
   parts.forEach((part, i) => {
+    if (i === underQuills) layers.push(["accFront", front!]);
     layers.push(part);
     if (i === overAt) layers.push(["accBack", back!]);
     if (i === collarAt) layers.push(["accFront", front!]);
   });
-  if (front && collarAt < 0) layers.push(["accFront", front]);
+  if (front && collarAt < 0 && underQuills < 0)
+    layers.push(["accFront", front]);
+  const ornament = hideTop ? undefined : scaled(drawn.top);
+  if (ornament) layers.push(["accTop", ornament]);
+  // A Legendary's own piece (pets/legend/), and a Mythical's own parts
+  // (pet-mythic-forms.ts), on the layers they grow from.
+  const pieced = skin.legend
+    ? withFormPieces(
+        layers,
+        legendPieces(skin.legend.piece, p, view, shape.head),
+      )
+    : layers;
+  const formed = skin.mythic
+    ? withFormPieces(
+        pieced,
+        mythicFormPieces(skin.mythic.form, { ...p, live: o.live }, view),
+      )
+    : pieced;
   const body2 = c.body2 ?? dark(c.body, 0.16);
   const defs = `<defs>
 <linearGradient id="${id("body")}" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="${light(c.body, 0.28)}"/><stop offset=".5" stop-color="${c.body}"/><stop offset="1" stop-color="${body2}"/></linearGradient>
@@ -2206,7 +2385,7 @@ ${bodyDefs(c, id)}
   const drop = PET_STAND_DROP[skin.species];
   return {
     defs,
-    layers: layers.map(([name, svg]) => {
+    layers: formed.map(([name, svg]) => {
       // Lines at the weight the game draws them (art-outline.ts).
       const lined = outlined(svg, PET_LINE_MAX);
       return [
@@ -2263,6 +2442,28 @@ export const SHELLKIN_SHADOW: Record<PetView, { cx: number; rx: number }> = {
  * its half depth and how far it reaches past its feet); null
  * for the others, whose shadow each picture draws as always.
  */
+/** Its head's anchor in a view (drawing units: its crown's middle, and width). */
+export function petHead(species: PetSpecies, view: PetView) {
+  return SHAPES[species][view].head;
+}
+
+/**
+ * Its face in a view (art units, standing on the ground): a box round its
+ * eyes and mouth, from its eyes' anchor. Nothing that drifts round it
+ * (a Mythical's aura, pets/mythic-fx.ts) may cross it. None from behind.
+ */
+export function petFaceBox(species: PetSpecies, view: PetView) {
+  if (view === "back" || view === "back3q") return null;
+  const e = SHAPES[species][view].eyes;
+  const y = e.y + PET_STAND_DROP[species];
+  return {
+    x0: e.x - e.w / 2 - 8,
+    x1: e.x + e.w / 2 + 8,
+    y0: y - 9,
+    y1: y + 15,
+  };
+}
+
 export function petShadowSpan(skin: PetSkin, view: PetView = "front") {
   return skin.species === "shellkin"
     ? {
@@ -2272,6 +2473,18 @@ export function petShadowSpan(skin: PetSkin, view: PetView = "front") {
         front: SHELLKIN_SHADOW_FRONT,
       }
     : null;
+}
+
+/**
+ * Where a pet stands across its box in a view, from the box's middle (art
+ * units): its shadow's middle. A Shellkin turned is drawn off its box's
+ * middle (its shell 3 to 10 units to one side, its head out the other), so
+ * a place that stands a pet on one spot (the Shop's and Pets stage, the
+ * Lobby) puts this point there, not the box's middle (owner, 15 Dec: "là
+ * lỗi shop hay rùa vậy": the turtle stood off its stage's ring when turned).
+ */
+export function petStandX(skin: PetSkin, view: PetView) {
+  return petShadowSpan(skin, view)?.cx ?? 0;
 }
 
 /** The svg's shadow under its feet (pets/pet-paint.ts parts have none). */
@@ -2299,7 +2512,7 @@ export function petSvg(skin: PetSkin, o: PetSvgOptions) {
     o.fx && skin.effect
       ? `<g class="pet-particles" aria-hidden="true">${Array.from(
           { length: petParticleCount(skin) },
-          (_, i) => particle(skin.effect!, c, i),
+          (_, i) => particle(skin.effect!, c, i, petParticleSpots(skin, view)),
         ).join("")}</g>`
       : "";
   const label = o.label

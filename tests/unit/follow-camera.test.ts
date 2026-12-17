@@ -15,8 +15,6 @@ const focus = (x = 800, y = 450) => ({
   y,
   vx: 270,
   vy: 0,
-  angle: 0,
-  attacking: false,
 });
 describe("fighter follow camera", () => {
   it("can scroll under a covered top strip so the court starts below it (PvP badge, 7 Nov 2026)", () => {
@@ -83,6 +81,38 @@ describe("fighter follow camera", () => {
     expect(moved.x).toBeLessThan(1000);
     const reset = camera.update(800, 450, false, focus(1000), "b:1", 16, false);
     expect(reset.x).toBeGreaterThan(moved.x);
+  });
+  // Every attack leaned the camera 45 units toward the aim and back when
+  // the pose ended, so the view lurched forward and back with each hit
+  // (owner, 14 Dec 2026). Attacking and aiming must not move the camera.
+  it("holds still while a standing fighter attacks over and over", () => {
+    const [w, h] = [844, 390];
+    const still = { ...focus(800, 450), vx: 0, vy: 0 };
+    const camera = new FollowCamera();
+    const settle = () =>
+      camera.update(w, h, true, still, "duel:1", 16, false, 0, 1.2);
+    let rest = settle();
+    for (let i = 0; i < 200; i++) rest = settle();
+    // Attacks of 400 ms with 300 ms between, aimed round the compass.
+    for (let attack = 0; attack < 8; attack++) {
+      const aimed = { ...still, angle: (attack * Math.PI) / 4 };
+      for (let t = 0; t < 700; t += 16) {
+        const swinging = { ...aimed, attacking: t < 400 };
+        const view = camera.update(
+          w,
+          h,
+          true,
+          swinging,
+          "duel:1",
+          16,
+          false,
+          0,
+          1.2,
+        );
+        expect(view.x).toBeCloseTo(rest.x, 6);
+        expect(view.y).toBeCloseTo(rest.y, 6);
+      }
+    }
   });
   it("projects a stationary mouse into changing world coordinates", () => {
     const camera = new FollowCamera();
@@ -162,7 +192,7 @@ describe("fighter follow camera", () => {
       w,
       h,
       true,
-      { ...focus(800, 450), attacking: true },
+      focus(800, 450),
       "run",
       16,
       true,
@@ -426,4 +456,49 @@ describe("on a court with a phone's controls", () => {
     expect(view.x).toBeCloseTo(1600 - halfW, 6);
     expect(view.y).toBeCloseTo(900 + COURT_APRON - halfH, 6);
   });
+});
+
+it("stands a focus at its first spot the court lets the view reach (a round's break)", () => {
+  const focus = { x: 800, y: 450, vx: 0, vy: 0 };
+  const view = new FollowCamera().update(
+    1688,
+    780,
+    true,
+    { ...focus, spots: [0.8, 0.3] },
+    "k",
+    16,
+    true,
+  );
+  const screenY = (v: typeof view) => (450 - v.y) * v.zoomY + 780 / 2;
+  expect(screenY(view) / 780).toBeCloseTo(0.8, 2);
+});
+
+it("never looks past the painted world for a spot: near the top it takes the next", () => {
+  const top = (y: number) =>
+    new FollowCamera().update(
+      1688,
+      780,
+      true,
+      { x: 800, y, vx: 0, vy: 0, spots: [0.85, 0.3] },
+      "k",
+      16,
+      true,
+      96,
+      1.2,
+      0,
+      60,
+      192,
+    );
+  const screen = (y: number, v: ReturnType<typeof top>) =>
+    ((y - v.y) * v.zoomY + 390) / 780;
+  // 0.85 would look above the stands: it takes 0.3.
+  expect(screen(200, top(200))).toBeCloseTo(0.3, 2);
+  // At the wall too, and the view never past the painted world's edge.
+  for (const y of [20, 200, 600]) {
+    const v = top(y);
+    expect(v.y - 780 / v.zoomY / 2).toBeGreaterThanOrEqual(-96 - 192 - 0.01);
+  }
+  expect(screen(20, top(20))).toBeCloseTo(0.3, 2);
+  // Mid-court, the first spot.
+  expect(screen(600, top(600))).toBeCloseTo(0.85, 2);
 });

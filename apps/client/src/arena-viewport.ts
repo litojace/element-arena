@@ -17,3 +17,10 @@ export function arenaViewport(
     : Math.min(width / 1600, height / (900 + top));
   return { zoomX: zoom, zoomY: zoom, fighterX: 1, fighterY: 1 };
 }
+
+/**
+ * How much closer than arenaViewport's cover a phone's PvP camera sits on
+ * your fighter. The raid camera's steady zoom is read from it too
+ * (raid-camera.ts, raidFollowZoom).
+ */
+export const PHONE_PVP_ZOOM = 1.2;

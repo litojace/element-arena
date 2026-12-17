@@ -357,9 +357,8 @@ test.describe("website", () => {
       expect(screens).toBeLessThanOrEqual(most);
     });
 
-  // Each "New" link opens its tab and brings it into view: pets and the
-  // heritage sets in the Shop, Roulette's Free-for-all and the Weekend Cup
-  // in Ways to play.
+  // Each "New" link opens its tab and brings it into view, whatever the
+  // strip lists today (gen-data.ts newItems), in the Shop or Ways to play.
   for (const [w, h] of [
     [390, 844],
     [844, 390],
@@ -370,7 +369,11 @@ test.describe("website", () => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.setViewportSize({ width: w, height: h });
       await openSite(page);
-      for (const id of ["ffa", "pets", "heritage", "cup"]) {
+      const news = await page
+        .locator(".new-list a")
+        .evaluateAll((as) => as.map((a) => a.getAttribute("href")!.slice(1)));
+      expect(news.length).toBeGreaterThanOrEqual(4);
+      for (const id of news) {
         await page.locator(`.new-list a[href="#${id}"]`).click();
         const panel = page.locator(`#${id}`);
         await expect(panel).toBeVisible();
@@ -914,6 +917,48 @@ test.describe("website", () => {
       );
       expect(small).toEqual([]);
     });
+  // A pick's name stays inside its pick (CLAUDE.md rule 5: nothing cut or
+  // overlapping). From 640 to 899 px wide the Pets tab's three picks stood
+  // in the side column beside the picture, 49 px each, and "Sproutling"
+  // (77 px) ran into "Quillpup" (16 Dec). The raid picker's names are read
+  // out only under 760 px (visually hidden), so they don't count there.
+  for (const [w, h] of [
+    [390, 844],
+    [667, 375],
+    [760, 400],
+    [844, 390],
+    [852, 393],
+    [1440, 900],
+  ])
+    test(`every pick's name fits its pick, ${w}x${h}`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      const cut = await page.evaluate(() => {
+        for (const panel of document.querySelectorAll<HTMLElement>(
+          "[role=tabpanel]",
+        ))
+          panel.hidden = false;
+        return [
+          ...document.querySelectorAll<HTMLElement>(
+            ".plaza-pick span, .shop-pick span, .pick .n",
+          ),
+        ]
+          .filter((s) => getComputedStyle(s).clipPath === "none")
+          .flatMap((s) => {
+            const pick = s.closest("button")!.getBoundingClientRect();
+            const range = document.createRange();
+            range.selectNodeContents(s);
+            const text = range.getBoundingClientRect();
+            return pick.width &&
+              (text.left < pick.left - 1 || text.right > pick.right + 1)
+              ? [
+                  `${s.textContent?.trim()}: ${Math.round(text.width)} px in ${Math.round(pick.width)}`,
+                ]
+              : [];
+          });
+      });
+      expect(cut).toEqual([]);
+    });
   // Support and Privacy (the game's pages, copied by legal-pages.mjs) in
   // Poster, as the rest of the site (owner, 28 Nov): every word at AA, no
   // sideways scroll, every control a finger wide, with a question open.
@@ -1243,8 +1288,25 @@ test.describe("website", () => {
       // Then wait for those fades to end (0.6 s after a stagger of up to
       // 0.3 s), not a guessed time: on CI's slow renderer the last ones
       // start late, and 800 ms left two or three still fading at the top
-      // (#1221's run, shard 9). settle() skips the never-ending loops.
-      await settle(page);
+      // (#1221's run, shard 9). Only those fades: motion plays here, and a
+      // carousel in view (the hero, the Shop, the Plaza) restarts its turn
+      // bar every few seconds, so "every animation that ends has ended"
+      // never comes while one is on screen (#1310's run, shard 2).
+      await page.waitForFunction(
+        () =>
+          document
+            .getAnimations()
+            .every(
+              (a) =>
+                !(a instanceof CSSTransition) ||
+                a.playState !== "running" ||
+                !(
+                  a.effect as KeyframeEffect | null
+                )?.target?.classList.contains("reveal"),
+            ),
+        null,
+        { timeout: 20_000, polling: 100 },
+      );
       await still(page);
     });
 

@@ -54,7 +54,7 @@ export function demoPanel() {
   const grid = SKINS.map(([id, name, rarity, sub, state], i) =>
     itemTile({
       id,
-      art: itemPicture(id, "voltkit", `demo-${id}`),
+      art: itemPicture(id, `demo-${id}`),
       name,
       sub,
       rarity,

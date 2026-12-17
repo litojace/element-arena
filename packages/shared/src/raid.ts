@@ -297,8 +297,9 @@ export const RAID_ATTACKS: Record<
     summary: string;
     /**
      * "court": the answer may lie anywhere on the court (islands, pads, a
-     * pillar's shadow, the marked raider), so a phone's follow camera pulls
-     * out to the whole court while it is marked (apps/client/src/raid-camera.ts).
+     * pillar's shadow, the marked raider). A phone's raid camera keeps its
+     * one zoom whatever is marked (owner, 16 Dec 2026), so these are the
+     * attacks whose answer can be off its screen (docs/raid-viewport.md).
      */
     view?: "court";
   }
@@ -1452,7 +1453,12 @@ export const raidChapters = (
                 : undefined) ??
   RAID_BOSS_CHAPTERS[boss] ??
   RAID_CHAPTERS;
-/** Separate appearance slots; each is cosmetic only. */
+/**
+ * Separate appearance slots; each is cosmetic only. "skin" is the retired
+ * Colors slot (all-fighter palettes; removed, owner 16 Dec 2026: a champion
+ * skin already changes the colours). Saved loadouts and older apps may
+ * still name it, so it stays accepted, but nothing is worn or drawn in it.
+ */
 export type RaidSlot = "skin" | "aura" | "entrance" | "frame" | "victory";
 export const RAID_SLOTS: RaidSlot[] = [
   "skin",
@@ -1461,6 +1467,11 @@ export const RAID_SLOTS: RaidSlot[] = [
   "frame",
   "victory",
 ];
+/** The slots players wear and see: every appearance slot but retired Colors. */
+export type WornSlot = Exclude<RaidSlot, "skin">;
+export const WORN_SLOTS: WornSlot[] = ["aura", "entrance", "frame", "victory"];
+export const isWornSlot = (slot: string): slot is WornSlot =>
+  (WORN_SLOTS as string[]).includes(slot);
 export type RaidCosmetic =
   | "cragbound"
   | "cragstone"

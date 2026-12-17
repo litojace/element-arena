@@ -9,7 +9,7 @@
 Free in your browser, on a phone (best in landscape) or a computer, no download. Your progress carries over through every update. More about the game at [tussletails.com](https://tussletails.com). News and clips: [@tussletails on Instagram](https://www.instagram.com/tussletails/).
 
 <p align="center">
-  <img src="docs/readme/lobby.webp" width="100%" alt="The Lobby on a phone in landscape: Pyranda, a red panda, stands in a soft light ring in the Clubhouse den (pennants, a window, a cork board) with her pet, a leafy Grove Sproutling, beside her on the left and an Invite on her right, the Fighters, Shop, Missions, Ranks and Friends menu on the left, the Journey's star with its season tier in the top-right corner, and a big Play button reading 'Choose a mode' in the bottom right.">
+  <img src="docs/readme/lobby.webp" width="100%" alt="The Lobby on a phone in landscape: Pyranda, a red panda, stands in a soft light ring in the Clubhouse den (pennants, a window, a cork board) with her pet, a leafy Grove Sproutling, beside her on the left and an Invite on her right, the Fighters, Shop, Wardrobe, Missions, Ranks and Friends menu on the left, the Journey's star with its season tier in the top-right corner, and a big Play button reading 'Choose a mode' in the bottom right.">
 </p>
 
 ## What's in the game
@@ -41,7 +41,7 @@ Best-of-five 1v1 against a player or a bot (Easy, Normal or Hard). Eight courts,
 </tr>
 <tr>
 <td valign="top">
-<img src="docs/readme/teams.webp" alt="A 2v2 battle in Toy Box: by the toy chest in the middle of a play-rug town, Pyranda calls Chestnut Storm, its name over its head, as the landing marks close on the red team; its blue teammate Glacelle stays close.">
+<img src="docs/readme/teams.webp" alt="A 2v2 battle in Toy Box: by the toy chest in the middle of a play-rug town, Pyranda calls Chestnut Storm, its name over its head, as the landing marks close on the red team; its blue teammate Glacelle stays close, and every health bar wears its team's colour, blue for yours and red for theirs.">
 <br><b>2v2 teams</b><br>
 Team up with a friend: partners who stick close hit harder. Searching alone? Bots fill the empty seats.
 </td>
@@ -67,19 +67,19 @@ A 70-floor climb for up to 4 players: seven zones, an elite halfway up each, and
 <td valign="top">
 <img src="docs/readme/plaza.webp" alt="The Plaza at midday: a player's Pyranda by the fountain with two other players, each with a title over their name, the player's crowned Quillpup and Juno's Shellkin following them, the corgi and pigeons round the fountain and butterflies by the flowers, and bounce pads, lamp posts, benches, the Plaza map board, the clock with the Map under it, and the Emote, gifts, Album, Dash and Jump buttons.">
 <br><b>The Plaza</b><br>
-A hangout for up to 40 players: bounce pads, a ball pitch, a dash track, a photo spot, emotes, gift boxes and daily quests.
+A hangout for up to 50 players: bounce pads, a ball pitch, a dash track, a photo spot, emotes, gift boxes and daily quests.
 </td>
 <td valign="top">
 <img src="docs/readme/shop.webp" alt="The Shop's Skins tab: Pyranda in the Legendary Cinder Medic skin on a lit stage, with Legendary skins at 5,500 coins each in the grid beside it and a Buy button.">
-<br><b>Shop</b><br>
-Hundreds of skins in five rarities, all for coins you earn by playing. Try anything on for free; Mythicals unlock with Void Shards.
+<br><b>Shop and Wardrobe</b><br>
+Hundreds of skins in five rarities, all for coins you earn by playing. Try anything on for free; Mythicals unlock with Void Shards. What you own waits in the Wardrobe, right under the Shop.
 </td>
 </tr>
 <tr>
 <td valign="top">
-<img src="docs/readme/pets.webp" alt="The Shop's Pets tab: the Quillpup in its Mythical Comet King skin, a crown and a comet over its head, on the stage with its power Thorns awake for 5 days, beside the Quillpup skins grid.">
+<img src="docs/readme/pets.webp" alt="The Shop's Pets tab: the Quillpup in its Mythical Comet King skin, a circlet of starlight and a comet over its head, a comet for a tail and a small comet circling it, on the stage with its power Thorns awake for 5 days, beside the Quillpup skins grid.">
 <br><b>Pets</b><br>
-A Sproutling, Quillpup or Shellkin follows you everywhere (adopt and buy skins in the Shop, then renew and dress it up in My Pets, right beside the Wardrobe): the Sproutling hovers on fluttering leaves, the Quillpup scurries and curls into a spiky ball when you tap it, the Shellkin plods along and tucks into its shell, and in the Lobby it hangs out next to your fighter. Its power helps against bots, raids and the Spire; against people it's just company. In the pick room it has a row on your player card, with a green dot when its power works that match.
+A Sproutling, Quillpup or Shellkin follows you everywhere (adopt and buy skins in the Shop, then renew and dress it up in My Pets, the Wardrobe's second tab): the Sproutling hovers on fluttering leaves, the Quillpup scurries and curls into a spiky ball when you tap it, the Shellkin plods along and tucks into its shell, and in the Lobby it hangs out next to your fighter. Its power helps against bots, raids and the Spire; against people it's just company. In the pick room it has a row on your player card, with a green dot when its power works that match. Mythical skins grow parts of their own, wear a head piece that moves, and bring an aura: a comet circling Comet King, fish round Ancient Leviathan, a curtain of light behind Aurora Bloom. Legendary skins wear a piece of their own that moves, like Golden Fortress's castle turret with its waving pennant or Sky Paladin's winged helm, and leave a trail as they run.
 </td>
 <td valign="top">
 <img src="docs/readme/ranks.webp" alt="Ranks: the rank road from Sprout to Legend, each tier's rating and coin reward, the player at Flare III with 1,110 rating, and the Road, Everyone, Friends, Season and Cup tabs.">
@@ -91,7 +91,7 @@ A rank road that pays every month, levels 1 to 100, daily missions, titles and r
 <td valign="top">
 <img src="docs/readme/party.webp" alt="A party of four in the Lobby's Space Deck den: Juno's Astrabun, the player's Pyranda with the leader's crown, Mika's Tidefin and Bo's Glacelle in a row on the deck's glowing pad, the camera pulled back to show more of the deck and its portholes onto space, Juno's crowned Quillpup, Pyranda's Sproutling and Mika's Shellkin each standing beside them, with the party chip (its icon, four faces and 4/4) in the bottom-left corner, the Play button in the bottom right and the Journey's star in the top-right corner.">
 <br><b>Friends, parties and dens</b><br>
-Party up with three friends in the leader's den, chat, or watch a friend's match live. Eight dens to choose from.
+Party up with three friends in the leader's den, chat, or watch a friend's match live. Eight dens to choose from. The chat's System tab brings notices and gifts from the team: tap Claim and they're yours.
 </td>
 <td valign="top">
 <img src="docs/readme/languages.webp" alt="The Lobby in Japanese: the menu and the big 対戦 (Battle) button in Japanese, the Journey's star in the corner, with Pyranda and her Sproutling on the stage.">

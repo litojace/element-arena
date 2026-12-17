@@ -45,6 +45,7 @@ const lines: Lines<typeof server> = {
   "server.account.photoSave":
     "사진을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.",
   "server.account.slot": "그 아이템은 다른 칸에 들어가요.",
+  "server.account.unknownItem": "알 수 없는 아이템이에요.",
   "server.account.page": "잘못된 페이지예요.",
   "server.account.player": "잘못된 플레이어예요.",
   "server.account.matchGone": "그 매치는 더 이상 볼 수 없어요.",
@@ -302,6 +303,10 @@ const lines: Lines<typeof server> = {
   "server.db.avatar": "라이브러리에서 아바타를 골라 주세요.",
   "server.db.reports": "신고가 너무 많아요. 몇 분만 기다려 주세요.",
   "server.db.gift": "오늘 선물은 이미 받았어요. 내일 또 와요!",
+  "server.db.mailMissing": "그 우편은 우편함에 없어요.",
+  "server.db.mailExpired": "이 우편은 만료됐어요.",
+  "server.db.mailNoGift": "이 우편에는 선물이 없어요.",
+  "server.db.mailClaimed": "이 선물은 이미 받았어요.",
   "server.db.changes5": "오늘 무료 미션 변경 5회를 다 썼어요",
   "server.db.changes3": "오늘 무료 미션 변경 3회를 다 썼어요",
   "server.db.rerolled": "오늘은 이미 미션을 바꿨어요",
@@ -311,5 +316,12 @@ const lines: Lines<typeof server> = {
   "server.db.petFreeDay": "이 무료 날은 이미 썼어요",
   "server.db.petAhead": "{days}일 넘게 미리 채울 수는 없어요",
   "server.db.petSkin": "이 펫의 그 스킨이 없어요",
+  "server.founder.deleteWarn":
+    "이 계정에는 창립 팩이 있어요. 삭제하면 팩과 그 안의 모든 것이 영구히 사라지고, 스토어에서 새 계정으로 복원할 수도 없어요.",
+  "server.founder.notPack": "창립 팩이 아니에요.",
+  "server.founder.refunded": "환불된 구매예요.",
+  "server.founder.notLinked": "이 구매는 계정에 연결되어 있지 않아요.",
+  "server.founder.notSetUp": "이 서버에는 아직 구매가 설정되지 않았어요.",
+  "server.founder.refused": "스토어에서 이 구매를 확인하지 못했어요.",
 };
 export default lines;

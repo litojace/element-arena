@@ -21,11 +21,10 @@
  * frames, the stage's internal clock at each frame).
  */
 import { expect, test, type Page } from "@playwright/test";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { openHub } from "../../tests/visual/helpers";
 import { exposeAccount, shopServer } from "../../tests/visual/shop-server";
+import { CLIPS, CUT, TALL, type Action, type Clip } from "./skin-clips";
 
 const OUT = "site-clips/skins";
 /** The fitting room's showcase cycle (shop-preview.ts: clock % 4400). */
@@ -40,111 +39,6 @@ const CYCLE_MS = 4400;
 const STEP_MS = 16;
 /** Frames past the loop, blended into its start where the loop wraps. */
 const TAIL = 8;
-/**
- * The square cut round the fighter, as shares of the stage (CSS pixels):
- * room above the head for a move that hops (Voltkit's glide rises a third
- * of its height).
- */
-const CUT = { cx: 0.5, cy: 0.365, side: 0.78 };
-
-/**
- * Champions (or one look) whose moves need a taller picture:
- * Cindrake's crest flame and Astrabun's ears stand a head above them, and
- * their victory hops put the tips past the top.
- */
-const TALL: Record<string, Partial<typeof CUT>> = {
-  cindrake: { cy: 0.315, side: 0.96 },
-  astrabun: { cy: 0.331, side: 0.9 },
-  // One look: Sunbara's Mythical raises an eclipse over its head.
-  "sunbara-daybreak": { cy: 0.331, side: 0.9 },
-};
-
-type Action = "entrance" | "victory" | "ultimate";
-interface Clip {
-  /** File name on the website. */
-  name: string;
-  champion: string;
-  /** The Shop piece tried on; none for the Classic look. */
-  item?: string;
-  /** The Shop tab the piece is on (default: skins). */
-  section?: "skins" | "collections";
-  /** What the loop plays, one showcase cycle each, in this order. */
-  actions: Action[];
-  /** Another cut (a victory that fills the sky above the fighter). */
-  cut?: Partial<typeof CUT>;
-}
-
-/** Every champion's Classic look and featured skins (data/champions.json). */
-const champions = JSON.parse(
-  readFileSync(
-    path.resolve(
-      path.dirname(fileURLToPath(import.meta.url)),
-      "../../apps/site/data/champions.json",
-    ),
-    "utf8",
-  ),
-) as { id: string; skins: { id: string; rarity: string }[] }[];
-const actionsFor = (rarity: string): Action[] =>
-  rarity === "mythical" ? ["ultimate"] : ["victory"];
-
-/**
- * The heritage sets' figures on the website (gen-data.ts HERITAGE), picked
- * by eye from two or three recorded of each set. HERITAGE_TRY=a,b,c records
- * others to choose from.
- */
-const HERITAGE = (
-  process.env.HERITAGE_TRY ??
-  "auralynx-wa-no-kokoro,mystowl-arirang,cindrake-hua-yun,coilemur-alma-mexicana"
-).split(",");
-/**
- * The Shop spotlight's pieces (gen-data.ts SHOWCASE) that are not featured
- * skins already: their loops are made the same way, under the item's id.
- */
-export const SPOTLIGHT_EXTRA: Clip[] = [
-  {
-    name: "sunbara-sun-dynasty",
-    champion: "sunbara",
-    item: "sunbara-sun-dynasty",
-    actions: ["victory"],
-  },
-  // The four heritage sets (owner, 4 Dec: promote what's new), one figure
-  // each in the Shop's "Make it yours" stage.
-  ...HERITAGE.map((item) => ({
-    name: item,
-    champion: item.split("-")[0],
-    item,
-    actions: ["victory"] as Action[],
-  })),
-  // A victory for every fighter, shown on Voltkit: it fills the sky above
-  // the fighter, so its square is cut wider and higher.
-  {
-    name: "borealis-victory",
-    champion: "voltkit",
-    item: "borealis-victory",
-    section: "collections",
-    actions: ["victory"],
-    cut: { cy: 0.33, side: 1 },
-  },
-];
-
-export const CLIPS: Clip[] = [
-  ...champions.flatMap((c) => [
-    // The Classic look shows the champion's own moves: its entrance, then
-    // its victory (apps/client/src/animation/champion-moves.ts).
-    {
-      name: c.id,
-      champion: c.id,
-      actions: ["entrance", "victory"] as Action[],
-    },
-    ...c.skins.map((s) => ({
-      name: s.id,
-      champion: c.id,
-      item: s.id,
-      actions: actionsFor(s.rarity),
-    })),
-  ]),
-  ...SPOTLIGHT_EXTRA,
-];
 
 const ONLY = process.env.CLIPS?.split(",");
 

@@ -23,6 +23,7 @@
 @import "./match-panels.css";
 @import "./cards.css";
 @import "./plaza.css";
+@import "./title-supporter.css";
 @import "./plaza-album.css";
 @import "./plaza-lists.css";
 @import "./chat.css";
@@ -54,4 +55,7 @@
 @import "./rooms.css";
 @import "./pick-room.css";
 @import "./hub-cover.css";
+@import "./founder.css";
+@import "./mail.css";
+@import "./admin-mail.css";
 @import "./vietnamese.css";

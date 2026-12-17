@@ -15,38 +15,13 @@
  * parts in one picture.
  */
 import type { PetColors } from "../../../../packages/shared/src/pets";
+import { dark, light, mix } from "./pet-colour";
+
+/** A Shellkin's belly plate: its belly colour, shaded toward its body. */
+const plate = (c: PetColors) => mix(c.belly, c.body, 0.55);
 
 /* ---------------------------------------------------------------- colour */
 
-const hex = (c: string) => {
-  const v = c.replace("#", "");
-  const n = parseInt(
-    v.length === 3
-      ? v
-          .split("")
-          .map((x) => x + x)
-          .join("")
-      : v,
-    16,
-  );
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-};
-const toHex = (r: number, g: number, b: number) =>
-  "#" +
-  [r, g, b]
-    .map((x) =>
-      Math.max(0, Math.min(255, Math.round(x)))
-        .toString(16)
-        .padStart(2, "0"),
-    )
-    .join("");
-const mix = (a: string, b: string, t: number) => {
-  const [r1, g1, b1] = hex(a),
-    [r2, g2, b2] = hex(b);
-  return toHex(r1 + (r2 - r1) * t, g1 + (g2 - g1) * t, b1 + (b2 - b1) * t);
-};
-const light = (c: string, t: number) => mix(c, "#ffffff", t);
-const dark = (c: string, t: number) => mix(c, "#141026", t);
 const f = (n: number) => +n.toFixed(2);
 const RAD = Math.PI / 180;
 
@@ -185,11 +160,16 @@ export function bodyDefs(c: PetColors, id: (n: string) => string) {
       0.85,
       s(0, light(c.body, 0.3)) + s(0.6, c.body) + s(1, b2),
     ) +
+    // The Shellkin's belly plate, seen only from the side: its belly colour
+    // shaded toward its body, so on a dark shell it reads as the shell's
+    // underside, not a white stripe (owner, 16 Dec).
     lin(
       "plastron",
       0,
       1,
-      s(0, dark(c.belly, 0.25)) + s(0.45, c.belly) + s(1, dark(c.belly, 0.08)),
+      s(0, dark(plate(c), 0.25)) +
+        s(0.45, plate(c)) +
+        s(1, dark(plate(c), 0.08)),
     )
   );
 }
@@ -722,7 +702,13 @@ function quillCap(
   depth: number,
   beyond: string,
   rayFrom: number[],
+  helmed = false,
 ) {
+  const outline = `<path d="${headD}" fill="none" stroke="${p.line}" stroke-width="2" stroke-linejoin="round"/>`;
+  // Under a helm its hairline is hidden: the helm's own smooth edge meets
+  // its fur (LEAD's review, 14 Dec: the jags under Sky Paladin's helm read
+  // as a broken eggshell).
+  if (helmed) return outline;
   const pts = zig(from, to, bow, n, depth);
   const d =
     "M" +
@@ -748,7 +734,7 @@ function quillCap(
     `<path d="${r}" stroke="${dark(p.c.accent, 0.38)}" stroke-width=".8" stroke-linecap="round" opacity=".65"/>` +
     `<path d="${r}" stroke="${light(mix(p.c.belly, p.c.accent, 0.2), 0.3)}" stroke-width=".5" stroke-linecap="round" opacity=".55" transform="translate(.7 -.4)"/>` +
     `</g>` +
-    `<path d="${headD}" fill="none" stroke="${p.line}" stroke-width="2" stroke-linejoin="round"/>`
+    outline
   );
 }
 
@@ -761,7 +747,11 @@ const QP_HEAD_SIDE =
 const QP_HEAD_BACK =
   "M50 32.5 C 62.5 32.5 72 40.5 72 51.5 C 72 60.5 66 68 57 70.6 L 55.4 72.4 L 53 70.8 L 50 72.6 L 47 70.8 L 44.6 72.4 L 43 70.6 C 34 68 28 60.5 28 51.5 C 28 40.5 37.5 32.5 50 32.5 Z";
 
-export function quillpupBody(p: P, view: BodyView): BodyLayers {
+/**
+ * A Quillpup in a view. `helmed`: it wears a helm over its crown (pet-art.ts
+ * HELMS), which hides its hairline.
+ */
+export function quillpupBody(p: P, view: BodyView, helmed = false): BodyLayers {
   const { c, line } = p;
   const mask = mix(c.body, c.belly, 0.5);
   const tip = light(mix(c.belly, c.accent, 0.2), 0.3);
@@ -862,6 +852,7 @@ export function quillpupBody(p: P, view: BodyView): BodyLayers {
         3,
         "L 95 70 L 95 20 L 30 20",
         [80, 30],
+        helmed,
       ) +
       headShade(
         "M44 68.6 C 52 70.6 62 68 67.4 60.4 C 64 65.6 57 67.6 50.6 67.4 Z",
@@ -922,6 +913,7 @@ export function quillpupBody(p: P, view: BodyView): BodyLayers {
         3,
         "L 20 20 L 80 20",
         [44, 18],
+        helmed,
       ) +
       headShade(
         "M62 69 C 67 66.4 71 61 71.1 54 C 69.2 60.4 64.6 65 56.6 67 Z",
@@ -1026,9 +1018,12 @@ export function quillpupBody(p: P, view: BodyView): BodyLayers {
         ["footL", foot(42.5, 88.6, 6, u(p, "foot"))],
         ["armL", paw(35.5, 77.5, 20, u(p, "fur"))],
         ["head", head],
-        ["quills", quills],
+        // From behind its quills are its back: its ears (and anything on its
+        // head) go under them, only what pokes past them showing (owner,
+        // 14 Dec: from behind, nothing of the head covers the back).
         ["earR", ear(60, 36, 14, farFur, false, 0.8)],
         ["earL", ear(31, 41, -30, dark(c.body, 0.06), false)],
+        ["quills", quills],
         ["tail", backTail(58)],
       ];
     return [
@@ -1038,9 +1033,9 @@ export function quillpupBody(p: P, view: BodyView): BodyLayers {
       ["footR", foot(58, 88.6, 6, u(p, "foot"))],
       ["body", body],
       ["head", head],
-      ["quills", quills],
       ["earL", ear(31.4, 39.4, -28, dark(c.body, 0.06), false)],
       ["earR", ear(68.6, 39.4, 28, dark(c.body, 0.06), false)],
+      ["quills", quills],
       ["tail", backTail(50)],
     ];
   }
@@ -1070,6 +1065,7 @@ export function quillpupBody(p: P, view: BodyView): BodyLayers {
       3,
       "L 20 20 L 80 20",
       [50, 20],
+      helmed,
     ) +
     headShade("M62 69 C 67 66.4 71.4 61 71.6 54 C 69.6 60.4 65 65 57 67 Z") +
     nose(50, 57.6, 0.62) +
@@ -1430,13 +1426,37 @@ const SCUTES_SIDE: Scute[] = [
   },
 ];
 
+/** The crest of the shell's dome in each drawing (its outline's top). */
+const DOME_TOP = { front: 35.5, threeQ: 39.5, side: 41.5 } as const;
+/** The middle of a scute's flat top edge. */
+function topMiddle(s: Scute) {
+  const top = Math.min(...s.pts.map(([, y]) => y));
+  const xs = s.pts.filter(([, y]) => y === top).map(([x]) => x);
+  return xs.reduce((a, b) => a + b, 0) / xs.length;
+}
+/**
+ * Where a piece stands on the shell in each view (pets/pet-mythic-forms.ts
+ * and every piece on the shell): over the middle of its centre scute, on
+ * the dome's crest. From the scutes as drawn, so a piece never stands off
+ * the centre plate (owner, 14 Dec: a turret off it three-quarters round).
+ * From behind the shell is the front's, three-quarters from behind the
+ * three-quarters' (shellkinBody).
+ */
+export const SHELL_CROWN: Record<BodyView, { x: number; y: number }> = {
+  front: { x: topMiddle(SCUTES_FRONT[0]!), y: DOME_TOP.front },
+  front3q: { x: topMiddle(SCUTES_3Q[0]!), y: DOME_TOP.threeQ },
+  side: { x: topMiddle(SCUTES_SIDE[1]!), y: DOME_TOP.side },
+  back3q: { x: topMiddle(SCUTES_3Q[0]!), y: DOME_TOP.threeQ },
+  back: { x: topMiddle(SCUTES_FRONT[0]!), y: DOME_TOP.front },
+};
+
 export function shellkinBody(p: P, view: BodyView): BodyLayers {
   const { c, line } = p;
   const front = (inside = "") =>
     shell(
       p,
       p.id(`shell-${view}`),
-      "C 10.5 49 30 35.5 50 35.5 C 70 35.5 89.5 49 87.5 76",
+      `C 10.5 49 30 ${DOME_TOP.front} 50 ${DOME_TOP.front} C 70 ${DOME_TOP.front} 89.5 49 87.5 76`,
       12.5,
       87.5,
       76,
@@ -1451,7 +1471,7 @@ export function shellkinBody(p: P, view: BodyView): BodyLayers {
     shell(
       p,
       p.id(`shell-${view}`),
-      "C 17.5 48 36 39.5 53.5 39.5 C 71 39.5 89 48.5 87.5 77",
+      `C 17.5 48 36 ${DOME_TOP.threeQ} 53.5 ${DOME_TOP.threeQ} C 71 ${DOME_TOP.threeQ} 89 48.5 87.5 77`,
       19,
       87.5,
       77,
@@ -1484,7 +1504,7 @@ export function shellkinBody(p: P, view: BodyView): BodyLayers {
       shell(
         p,
         p.id("shell-side"),
-        "C 25 53 42 41.5 59.5 41.5 C 77 41.5 92 54 91 80",
+        `C 25 53 42 ${DOME_TOP.side} 59.5 ${DOME_TOP.side} C 77 ${DOME_TOP.side} 92 54 91 80`,
         25.5,
         91,
         80,
@@ -1664,11 +1684,11 @@ export function shellkinBody(p: P, view: BodyView): BodyLayers {
     ];
   }
   // Its face, over the front of its shell; the front legs either side, the
-  // back ones peeking out beyond them.
-  const body =
-    plastron(
-      "M39.6 72 C 39.6 79 41.6 84.6 50 85.2 C 58.4 84.6 60.4 79 60.4 72 Z",
-    ) + front(ao(50, 74));
+  // back ones peeking out beyond them. Head-on, a tortoise shows chin, neck
+  // and feet: no belly plate. Its plate peeked out under the neck as a pale
+  // crescent, a white collar on the dark skins (owner, 16 Dec: "Phần cổ con
+  // rùa có cái gì màu trắng vậy bỏ dc ko"). The side view keeps it.
+  const body = front(ao(50, 74));
   const head =
     `<path d="M42.6 77 C 43 80.6 45.6 83 50 83.2 C 54.4 83 57 80.6 57.4 77 Z" fill="${dark(c.body, 0.18)}" stroke="${line}" stroke-width="1.4"/>` +
     `<path d="M44.4 80.2 Q 50 82.2 55.6 80.2" fill="none" stroke="${dark(c.body, 0.45)}" stroke-width=".7" opacity=".6"/>` +

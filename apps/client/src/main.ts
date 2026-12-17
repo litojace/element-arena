@@ -1,9 +1,5 @@
-// First: before any schema parses (zod-jitless.ts).
-import { arenaName, arenaTip } from "./court-names";
 import "./zod-jitless";
-import { lowGraphics } from "./graphics-quality";
 import "./gpu-check";
-import { controlSidesRetry, type ControlSides } from "./raid-camera";
 import { BattleQualityGovernor } from "./battle-quality";
 import {
   BattlePerfMeter,
@@ -12,97 +8,60 @@ import {
   hitDrawTime,
 } from "./battle-perf";
 import { syncPerfHud } from "./perf-hud";
-import { setHudHidden } from "./hud-dom";
 import "./round-label";
 import { RoomInvites } from "./room-invites";
 import { AnnouncementBanner } from "./announcements";
 import { moveTo, newAddress } from "./domain-move";
 import "./server-clock";
 import { PvpSpectator } from "./pvp-spectator";
-import { predictFighter, stepRaidCarry } from "./predict-fighter";
 import { startPingBadge } from "./ping-badge";
 import "./target-lock";
-import "./touch-aim";
 import "./cast-prediction";
 import { isIOSDevice } from "./render-budget";
-import {
-  lastHomeFighter,
-  onHomeFighterRemembered,
-  rememberHomeFighter,
-} from "./home-screen";
+import { lastHomeFighter, onHomeFighterRemembered } from "./home-screen";
 import { setupHomeNavigation } from "./home-navigation";
-import { saveLobbyMode } from "./lobby-screen";
+// Its styles load here, before the daily gift's, as they always did (its
+// functions moved to room/rooms-list.ts, step D2).
+import "./lobby-screen";
 import "./daily-gift";
 import { featureLocked } from "./feature-unlocks";
 import "./play-modes";
-import { openRooms, type RoomKind as ListedKind } from "./rooms-browser";
 // The Plaza loads when first wanted (hub-worlds.ts).
 import { worldLoader, type World } from "./hub-worlds";
 import { type HubScene } from "./hub-scene";
 import "./plaza/plaza-outfit";
 import "./hub-cover";
-import { isRaider } from "../../../packages/shared/src/raid";
-import { raidBossTitle, raidPing } from "./raid-words";
-import { ARCADE_EVENTS } from "../../../packages/shared/src/arcade";
+import { raidPing } from "./raid-words";
 import { dreamRuneKey } from "./somnara-controls";
 import "./battle-music";
-import { closeOnOutsideTap, setDialogContent } from "./dialog";
+import { closeOnOutsideTap } from "./dialog";
 import "./menu-shell";
-import { parse, patch } from "./ui/patch";
 import { identityOf, looksOf, skinOf, syncMenuCosmetic } from "./app/identity";
 import { isFfa, isTeams, teamName, teamOf, teamTakesRound } from "./room/teams";
 import { allyToHeal, nearestEnemy, visibleEnemies } from "./battle/targeting";
 import { fullHealth } from "./battle/full-health";
-import { pickRoomMarkup, type PickPet } from "./screens/pick-room-view";
-import {
-  pickLocked,
-  pickMates,
-  pickPetSeats,
-  raidPickMates,
-  seatPickOf,
-} from "./room/pick-room-data";
 import {
   accountsUI,
   setAccountsUI,
   connected,
-  local,
   myId,
   screen,
   selected,
-  setLocal,
   setMenuOpen,
-  setMyId,
-  setPending,
-  setScreen,
   setSelected,
-  setSeq,
   setSettingsOpen,
-  setState,
   state,
-  lockAttempt,
-  nextLockAttempt,
-  raidCarryNow,
-  savingRoomPick,
-  setEventId,
-  setOwedSteps,
-  setSavingRoomPick,
-  inputSessionReady,
   replacedAccount,
-  setInputSessionReady,
   setQuickSearchStopped,
   setReplacedAccount,
   watching,
   noteReducedMotion,
-  reducedMotion,
   setLastPing,
   setFriendIds,
-  raidRoomReturn,
   quickSearch,
   setFriendToOpen,
-  setRaidRoomReturn,
   setInviteHinted,
   setRoomMode,
-  setWantedPlazaClosed,
   setQuickSearch,
 } from "./app/app-state";
 import {
@@ -114,39 +73,23 @@ import {
   onWindowBlur,
 } from "./app/lifecycle";
 import {
-  badgeClear,
   countMatchError,
-  raidControlSides,
-  setBadgeClear,
-  setRaidControlBoxes,
-  setRaidControlSides,
   setUsingPad,
   practiceEx,
 } from "./battle/battle-state";
-import { arenaClock } from "./battle/scene-draw";
-import { bindArenaScene, scene, type PlateBox } from "./battle/arena-scene";
+import { bindArenaScene, scene } from "./battle/arena-scene";
 import {
   acceptParty,
-  askToJoinParty,
   bindParty,
   followPartyRoom,
-  invitedFriends,
   invitesChanged,
-  inviteStands,
-  noteInviteSent,
   party,
-  partyLeader,
   roomInvitesSent,
-  setPartyCharacterSent,
-  setPartyRoomLeft,
   stopWatching,
-  watchRoom,
 } from "./party/party";
 import {
-  arenaWait,
   battleLoadMarks,
   bindBattleRenderer,
-  fitRenderer,
   floorBake,
   renderScale,
   reportBattleLoad,
@@ -154,15 +97,6 @@ import {
 } from "./battle/battle-renderer";
 import { followRoomSnapshots } from "./net/snapshot-intake";
 import { registerSessionEvents } from "./net/session-events";
-import { raidPick } from "./raid-pick";
-import {
-  roomKicker,
-  roomSeatsMarkup,
-  roomWatchMarkup,
-  type RoomData,
-  type RoomSeat,
-  type RoomMode as RoomKind,
-} from "./screens/room-view";
 import "./screens/room.css";
 // The raid's and the Spire's battle styles stay in the startup stylesheet,
 // at the place they always had in it (their modules are in the battle kit
@@ -180,22 +114,11 @@ import {
   type HelpTopicId,
 } from "./how-to-play";
 import "./hub-tour";
-import { buttonIcon, iconLabel, menuIcon } from "./menu-icons";
+import { menuIcon } from "./menu-icons";
 import { LobbySelection } from "./lobby-selection";
 import { setupBattleDock } from "./battle-dock";
-import type { FighterVisual } from "./animation/pipeline";
-import { petSvgById } from "./pets/pet-art";
 import "./fighter-prepaint";
-import {
-  setOverlayMarkup,
-  LIVE_SECONDS,
-  LIVE_COUNTDOWN,
-  fillLiveSeconds,
-  fillLiveCountdown,
-} from "./overlay";
-import { fighterArt, scopeIds } from "./fighter-art";
 import "./skins/skin-art";
-import "./colour-preview";
 import { stadiumCrowd } from "./stadium";
 import { setupPWA } from "./pwa";
 import { AppOutdated } from "./app-outdated";
@@ -211,41 +134,21 @@ import "./title-screen";
 import "./glint";
 import "./profile-copy";
 import "./app-icon-setting";
-import { t, translated } from "./i18n";
+import { t } from "./i18n";
 import { serverText } from "./i18n/server-text";
-import { arcadeName, petSkinName } from "./cosmetic-names";
 import "./ability-icons";
-import { shownComboName, shownSkillName, skillTitle } from "./skill-words";
 import { TouchControls } from "./touch-controls";
 import { afterPhaser, kit } from "./phaser-runtime";
 import { io } from "socket.io-client";
 import {
   CHARACTERS,
-  OBSTACLES,
-  CROWN,
-  giftFrom,
-  RUSH,
-  EX,
   MUTATORS,
   MUTATOR_RULES,
   roundsNeeded,
-  PET_POWERS,
-  PET_SKIN_BY_ID,
-  PETS,
-  wallsAt,
-  layoutOf,
   ABILITY_IDS,
-  useObstacles,
-  useSpeedScale,
   MetaCache,
   type SnapshotMeta,
-  type Ability,
-  type AbilityKind,
-  type CharacterId,
-  type Fighter,
-  type Input,
   type Reply,
-  type Snapshot,
 } from "../../../packages/shared/src/index";
 import { AudioManager } from "./audio";
 import { InterpolationBuffer } from "./networking/interpolation";
@@ -262,12 +165,7 @@ import {
   keptSession,
   remembersSession,
 } from "./accounts";
-import { framedAvatar, identityPortrait, portraitAvatar } from "./portraits";
-import {
-  curtainCovers,
-  waitForServer,
-  onServerStartupRetry,
-} from "./server-connection";
+import { waitForServer, onServerStartupRetry } from "./server-connection";
 import {
   curtainWaitsForMusic,
   startStartupCurtain,
@@ -291,24 +189,20 @@ import { watchRotation } from "./orientation-settle";
 import { watchNotchInsets } from "./notch-insets";
 import { watchScrollRows } from "./ui/scroll-rows";
 import { watchScreenPin } from "./screen-pin";
+import { pinSplitColumns } from "./ui/split-columns";
 import { watchCosmeticPreviews } from "./cosmetic-fx-preview";
-import { askConfirm, PANEL_EVENT } from "./ui/hub-panel";
-import { photoIdOf } from "../../../packages/shared/src/avatars";
+import { PANEL_EVENT } from "./ui/hub-panel";
 import { createGuide } from "./getting-started-screen";
 import "./quick-match";
 import "./bot-ladder";
 import { createCoach } from "./battle-coach";
 import { playerLevel } from "../../../packages/shared/src/journey";
 import "./adventure-ui";
-import { openRoster, type RosterScreen } from "./screens/roster";
+// Its styles load here, as they always did (the room's fighter picker
+// moved to room/room-view.ts, step D2).
+import "./screens/roster";
 import "./reward-reveal";
-import {
-  actionFor,
-  actionLabel,
-  controlPrefs,
-  onControlPrefs,
-  skillLabels,
-} from "./controls";
+import { actionFor, controlPrefs, onControlPrefs } from "./controls";
 import "./gamepad";
 import { controlsCapturing } from "./controls-screen";
 import { lockAppZoom, watchBattleZoom } from "./zoom-guard";
@@ -319,10 +213,8 @@ import {
   reducedMotionQuery,
 } from "./reduced-motion";
 import { captureInvite } from "./invite";
-import { lockScrollWhileOpen, setScrollLock } from "./scroll-lock";
+import { lockScrollWhileOpen } from "./scroll-lock";
 import { watchMenuMotion } from "./menu-motion";
-import { masteryTier } from "../../../packages/shared/src/accounts";
-import { recapMarkup, standingsMarkup } from "./match-recap";
 import "./result-rewards";
 import "./ui/components";
 import {
@@ -331,35 +223,18 @@ import {
   inviteDeclinedSchema,
   partyKickedSchema,
 } from "../../../packages/shared/src/accounts";
-import { masteryMatches } from "./fighter-selection";
 import "./share-card";
 import "./plaza/plaza-screen";
 import "./plaza/plaza.css";
 import "../../../packages/shared/src/spire";
-import { spireCourtWalls } from "../../../packages/shared/src/spire-court";
 import "./spire-nudge";
 import "./rite-icons";
 import { ConnectionWatch } from "./connection-loss";
 import { freezesWhenHidden, watchBackgroundExit } from "./background-exit";
 import "./scene-switch-place";
-import { mountChat, type ChatFriend } from "./chat/chat-ui";
-import {
-  pushNews,
-  pushState,
-  setPushNews,
-  turnPushOff,
-  turnPushOn,
-} from "./chat/push-setup";
+import { mountChat } from "./chat/chat-ui";
 import { mountBattleChat } from "./chat/battle-chat";
-import { quickLine } from "./chat/quick-line";
-import {
-  CHAT_MODES,
-  quickKind,
-  quickText,
-  type ChatMode,
-  type ChatLine,
-} from "../../../packages/shared/src/chat";
-import { PLAZA_EMOTES } from "../../../packages/shared/src/plaza";
+import { type ChatLine } from "../../../packages/shared/src/chat";
 import "./chat/chat.css";
 // Last: the hub's aero glass overrides the panels' own fills.
 import "./ui/aero.css";
@@ -369,11 +244,9 @@ import "./practice-meter";
 import "./practice-panel";
 import "./ui/phone-fit.css";
 import "./settings-screen.css";
-import { fighterPickerMarkup } from "./fighter-picker";
 import "./result-extras.css";
 import "./screens/friends-view";
 import "./party-sheet";
-import { refreshDenPicker } from "./lobby-den-picker";
 import { applyUiTheme } from "./ui-theme";
 // The modules that moved out of main.ts last (the battle HUD, the match
 // results, the menu, Settings, How to play, the controls, then the hub): their imports are main.ts's own, above, and the
@@ -384,7 +257,6 @@ import { bindBattleHud, renderBattle } from "./battle/battle-hud";
 import {
   bindMatchResults,
   chaseMatchXp,
-  loadMastery,
   markMatchStart,
   matchCoins,
   matchRecords,
@@ -397,9 +269,6 @@ import {
   lobbyPlay,
   playModes,
   renderMenu,
-  startAdventure,
-  startRaid,
-  startSpire,
   stepHomeFighter,
   syncFighterArt,
 } from "./lobby/menu";
@@ -451,27 +320,94 @@ import {
 } from "./input/controls";
 import {
   bindHub,
-  denHooks,
   giftNote,
-  giftState,
   hubScene,
   leaveTitle,
   levelNow,
   loadHubScene,
   lobby,
-  lobbySpire,
   maybeShowGift,
   maybeShowUnlocks,
   openDen,
-  plaza,
   rosterScreen,
   setHubScene,
-  showGift,
   syncHub,
   syncLobby,
   tellLocked,
-  warmPhaser,
 } from "./lobby/hub";
+import { bindPickRig, dropPickRig, pickRigHost } from "./room/pick-rig";
+import { bindPickRoom } from "./room/pick-room";
+import {
+  bindRoomView,
+  refreshRoom,
+  renderRoom,
+  reportPhoto,
+  roomMenuOpen,
+  setRoomMenu,
+} from "./room/room-view";
+import {
+  bindRoomsList,
+  joinByCode,
+  showRooms,
+  teamUpNote,
+} from "./room/rooms-list";
+import {
+  revealArtWaiting,
+  scheduleRevealEnd,
+  syncRevealFlip,
+  vsReveal,
+} from "./battle/vs-reveal";
+import {
+  bindWatchOverlay,
+  crownLabel,
+  renderWatchOverlay,
+  rushLabel,
+} from "./battle/watch-overlay";
+import { bindSpectator, renderPvpSpectator } from "./battle/spectator";
+import { bindMatchSync, syncCoach, syncHubInBattle } from "./battle/match-sync";
+import { HUD, comboWords, hudPhase, hudTitle } from "./battle/hud-words";
+import {
+  bindControlSides,
+  controlSidesNow,
+  desktopFill,
+  keepControlSides,
+  measureRaidControls,
+} from "./battle/control-sides";
+import {
+  BEARING_LIFT,
+  BEARING_RADIUS,
+  bearingSpot,
+  bindHudLayout,
+  nameplateFloor,
+  nameplateSize,
+  scheduleBattleLayout,
+} from "./battle/hud-layout";
+import { $, escape } from "./app/dom";
+import { toast } from "./app/toast";
+import { bindRequest, request } from "./net/request";
+import { predict, prepareBattlePrediction } from "./battle/prediction";
+import { syncFlair, syncStreak } from "./results/streak-flair";
+import { dialog } from "./app/dialog";
+import { showFighterPicker } from "./results/fighter-picker";
+import { leaveButton } from "./settings/leave-button";
+import {
+  bindChat,
+  chatHooks,
+  chatMode,
+  onChatConfig,
+  onChatLine,
+} from "./app/chat-wiring";
+import { accountHooks, bindAccountWiring } from "./app/account-wiring";
+import {
+  PREDICTED_CAST_KINDS,
+  abilityColor,
+  allAbilities,
+  gliding,
+  moundChurn,
+  raidAttackKey,
+} from "./battle/scene-tables";
+import { bindIdentity, identity } from "./net/identity";
+import { bindLeave, leave } from "./room/leave";
 // On the game's old address: go to the new one, signed in (domain-move.ts).
 // This runs first, before anything reads the address (an invite's ?room=)
 // or the account loads, so the page leaves with all of it untouched.
@@ -497,17 +433,6 @@ curtainWaitsForMusic(() => audio.prepared(["lobby"]));
 // Which songs are decoded, for the visual tests (startup-curtain.spec.ts).
 (window as unknown as Record<string, unknown>).__arenaMusic = () =>
   audio.decoded();
-const allAbilities = new Map(
-  Object.values(CHARACTERS)
-    .flatMap((c) => [c.basic, ...c.skills])
-    .map((a) => [a.id, a]),
-);
-/** The fighter colour that owns each move, for element-tinted hit sparks. */
-const abilityColor = new Map(
-  Object.values(CHARACTERS).flatMap((c) =>
-    [c.basic, ...c.skills].map((a) => [a.id, c.color] as const),
-  ),
-);
 const remoteFrames = new InterpolationBuffer();
 /** How far ahead of the last snapshot your fighter is drawn (timeline-lead.ts). */
 const timeline = new LocalTimeline();
@@ -546,54 +471,10 @@ addEventListener("error", () => countMatchError());
 addEventListener("unhandledrejection", () => countMatchError());
 /** The lead over a match, for its battle-perf report. */
 const leadSeen = { sum: 0, frames: 0 };
-/** The last round trip the ping badge measured (ms), for battle-perf. */
-/** Static Glide in progress, per fighter: when it started (server time). */
-const gliding = new Map<string, { until: number; start: number }>();
-/** Tunnelling mounds: how far each has churned (it churns as far as it travels). */
-const moundChurns = new Map<string, { churn: number; at: number }>();
-function moundChurn(id: string, speed: number, heading: number) {
-  const now = performance.now(),
-    last = moundChurns.get(id);
-  const dt = last ? Math.min(0.1, (now - last.at) / 1000) : 0;
-  const churn = (last?.churn ?? 0) + (speed * dt) / 18 + dt * 3;
-  moundChurns.set(id, { churn, at: now });
-  return { churn, heading };
-}
 /** Adapts optional battle decoration to the device (Settings → Graphics). */
 const battleQuality = new BattleQualityGovernor();
 /** How smoothly this match runs on this device (battle-perf.ts). */
 const battlePerf = new BattlePerfMeter();
-/** The raid's warned attacks as one key, worked out once per snapshot. */
-let attackKey: { warnings?: readonly { kind: string }[]; key: string } = {
-  key: "",
-};
-function raidAttackKey(warnings: readonly { kind: string }[]) {
-  if (attackKey.warnings !== warnings)
-    attackKey = {
-      warnings,
-      key: [...new Set(warnings.map((w) => w.kind))]
-        .filter((k) => /^[a-z0-9-]{1,32}$/.test(k))
-        .sort()
-        .join(","),
-    };
-  return attackKey.key;
-}
-/**
- * Moves whose cast effect plays on your press (predicted): it depends only on
- * where you stand and face. The rest wait for the server (see
- * ArenaScene.predictCastEffect).
- */
-const PREDICTED_CAST_KINDS = new Set<AbilityKind>([
-  "projectile",
-  "barrage",
-  "melee",
-  "cone",
-  "clone",
-  "counter",
-  "barrier",
-  "buff",
-  "rest",
-]);
 /** The network side of the same match: round trips, snapshot gaps, corrections. */
 const netMeter = new NetMeter();
 /** `?perf=1`: the read-out over the battle, and its numbers for tests. */
@@ -626,6 +507,26 @@ const socket = io(import.meta.env.VITE_SERVER_URL || undefined, {
   autoConnect: false,
   auth: socketAuth(null),
 });
+// Asking the server (net/request.ts) needs the socket: handed over at once.
+const requestDeps = { socket };
+export type RequestDeps = typeof requestDeps;
+bindRequest(requestDeps);
+/**
+ * What taking a seat and leaving (net/identity.ts, room/leave.ts) use of
+ * main.ts, handed over once, here: right after the socket is made, and
+ * before anything can join or leave.
+ */
+const sessionDeps = {
+  socket,
+  lobbySelection,
+  remoteFrames,
+  timeline,
+  shotTimeline,
+  impacts,
+};
+export type SessionDeps = typeof sessionDeps;
+bindIdentity(sessionDeps);
+bindLeave(sessionDeps);
 // The iPhone app behind the App Store ("A new version is out", with
 // Update), or behind the server with nothing newer to install yet ("An
 // update is on its way"): once, in the Lobby or the Plaza (app-outdated.ts).
@@ -679,8 +580,6 @@ const iphoneBeta = new IphoneBeta({
     $("iphone-beta-later").onclick = close;
   },
 });
-/** The server's key for notifications (null: it sends none). */
-let pushKey: string | null = null;
 /** A friend to open from a tapped notification (sw.ts), once signed in. */
 setFriendToOpen(
   (() => {
@@ -709,92 +608,7 @@ navigator.serviceWorker?.addEventListener("message", (event) => {
   setFriendToOpen({ id: friend.id, name: String(friend.name ?? "") });
   syncHub();
 });
-const chat = mountChat({
-  send: (channel, body, to) =>
-    request("chat-send", { channel, ...body, ...(to ? { to } : {}) }),
-  history: async (channel, to) => {
-    const reply = (await request("chat-history", {
-      channel,
-      ...(to ? { to } : {}),
-    })) as { lines?: ChatLine[] };
-    return Array.isArray(reply.lines) ? reply.lines : [];
-  },
-  friends: async () => {
-    const reply = (await request("chat-friends", {}, true)) as {
-      ok: boolean;
-      friends?: ChatFriend[];
-    };
-    return reply.ok && Array.isArray(reply.friends) ? reply.friends : null;
-  },
-  read: (to) => {
-    if (socket.connected) socket.emit("chat-read", { to });
-  },
-  // Notifications of friends' messages on this device (push-setup.ts). The
-  // server's key is fetched when the gear opens, so turning them on asks the
-  // browser straight from the tap.
-  push: {
-    state: async () => {
-      const reply = (await request("push-config", {}, true)) as {
-        ok: boolean;
-        key?: string | null;
-      };
-      pushKey = reply.ok && typeof reply.key === "string" ? reply.key : null;
-      return pushKey ? pushState() : "server-off";
-    },
-    toggle: (on) =>
-      on
-        ? pushKey
-          ? turnPushOn(pushKey, (event, data) => request(event, data, true))
-          : Promise.resolve({
-              ok: false,
-              error: t("hub.toast.pushOff"),
-            })
-        : turnPushOff((event, data) => request(event, data, true)),
-    news: pushNews,
-    setNews: (on) =>
-      setPushNews(on, (event, data) => request(event, data, true)),
-  },
-  me: () =>
-    accountsUI?.account
-      ? { id: accountsUI.account.id, guest: !!accountsUI.account.guest }
-      : null,
-  block: async (accountId, name) => {
-    try {
-      const done = await accountsUI.block(accountId, name);
-      if (done) toast(t("hub.toast.blocked", { name }), "ok");
-      return done;
-    } catch (error) {
-      toast(
-        error instanceof Error ? error.message : t("hub.toast.blockFailed"),
-        "error",
-      );
-      return false;
-    }
-  },
-  report: (channel, id, to) =>
-    request("chat-report", { channel, id, ...(to ? { to } : {}) }),
-  // The chat's gear: on, quick chat only, off (kept on this device).
-  setMode: (mode) => {
-    try {
-      localStorage.setItem(CHAT_MODE_KEY, mode);
-    } catch {
-      /* No storage: for this visit. */
-    }
-    void request("chat-mode", { mode });
-    chat.setMode(mode);
-    syncHub();
-  },
-});
-/** The chat setting: free, quick chat only, or off (kept on this device). */
-const CHAT_MODE_KEY = "ea-chat-mode";
-function chatMode(): ChatMode {
-  try {
-    const saved = localStorage.getItem(CHAT_MODE_KEY) as ChatMode | null;
-    return saved && CHAT_MODES.includes(saved) ? saved : "free";
-  } catch {
-    return "free";
-  }
-}
+const chat = mountChat(chatHooks(socket));
 chat.setMode(chatMode());
 /** The server learns the setting on every connection. */
 socket.on("connect", () => {
@@ -807,7 +621,10 @@ const battleChat = mountBattleChat({
   ping: (kind) => void request("raid-ping", { kind }),
   pingLabel: (kind) => raidPing(kind, state?.raid?.boss ?? "grumblecrag"),
 });
-let authConnectionAttempt = 0;
+// The chat's handlers (app/chat-wiring.ts) get both chats once made.
+const chatDeps = { chat, battleChat };
+export type ChatDeps = typeof chatDeps;
+bindChat(chatDeps);
 const connectionWatch = new ConnectionWatch();
 onVisibilityChange(() => {
   connectionWatch.visibility();
@@ -842,79 +659,9 @@ const backgroundExit = watchBackgroundExit({
 // Keep a displaced tab paused across reloads. Only an explicit button press
 // may reclaim the game; token refresh/focus must not kick the other device.
 setReplacedAccount(sessionStorage.getItem("arena-session-replaced"));
-function measureRaidControls(): ControlSides {
-  const frame = $("game").parentElement!.getBoundingClientRect(),
-    dpr = renderScale();
-  const joystick = document.querySelector<HTMLElement>(".touch-pad .joystick");
-  const buttons = Array.from(
-    // The cluster's own buttons and its contextual slot (left of skill 1),
-    // where a boss's action pops up: your raider stands clear of both.
-    document.querySelectorAll<HTMLElement>(
-      ".touch-buttons > button, .touch-buttons > .touch-context",
-    ),
-  ).filter((b) => b.offsetWidth);
-  setRaidControlBoxes(
-    [...buttons, ...(joystick?.offsetWidth ? [joystick] : [])]
-      .map((e) => e.getBoundingClientRect())
-      .map((r) => ({
-        x0: (r.left - frame.left) * dpr,
-        y0: (r.top - frame.top) * dpr,
-        x1: (r.right - frame.left) * dpr,
-        y1: (r.bottom - frame.top) * dpr,
-      })),
-  );
-  return {
-    left: joystick?.offsetWidth
-      ? Math.max(0, joystick.getBoundingClientRect().right - frame.left) * dpr
-      : 0,
-    right: buttons.length
-      ? Math.max(
-          0,
-          frame.right -
-            Math.min(...buttons.map((b) => b.getBoundingClientRect().left)),
-        ) * dpr
-      : 0,
-  };
-}
-/** The controls' sides, measured once they are laid out: a measure taken
- * before they show (the first frames of a match) is not kept, or a court's
- * camera would leave your fighter under them all match; until then it is
- * taken again every quarter second, not every frame. */
-const retryControlSides = controlSidesRetry(measureRaidControls, (sides) =>
-  setRaidControlSides(sides),
-);
-/**
- * A court match on a computer, played (not watched): the court fills the
- * window above the skill row, and the camera follows your fighter as a
- * phone's does (owner, 5 Dec).
- */
-function desktopFill(onCourt: boolean) {
-  return onCourt && !touch.enabled && !(!myId && !!watching);
-}
-function controlSidesNow(): ControlSides {
-  return raidControlSides ?? retryControlSides(performance.now());
-}
-/**
- * Measure the controls where the battle is laid out (fitRenderer, a touch
- * layout), not in the next frame: a camera measuring them mid-frame forced
- * a layout of about 30 reads each time the battle was laid out again (CI's
- * slow renderer caught one in a fight). A measure taken before they show
- * (hidden, or a touch layout still to come) is not kept: the camera's
- * quarter-second retry takes them once they do. Without touch controls,
- * nothing is ever to come, so their none is kept.
- */
-function keepControlSides() {
-  const sides = measureRaidControls();
-  setRaidControlSides(
-    !touch.enabled || (sides.left > 0 && sides.right > 0) ? sides : undefined,
-  );
-}
 // The shared core lives in app/app-state.ts; your fighter starts as the
 // one this device last chose, set here, where it always was.
 setSelected(lastHomeFighter());
-let accountShown = "";
-/** Your dens as the Lobby last showed them (accountsUI's onChange). */
-let densShown = "";
 const practiceExOn = () => practiceEx && !!state?.practice;
 // Settings → Reduce motion (reduced-motion.ts): the player's own choice, off
 // by default, never the device's setting. It can change in a match.
@@ -922,120 +669,8 @@ noteReducedMotion(reducedMotionChoice());
 reducedMotionQuery.addEventListener("change", () => {
   noteReducedMotion(reducedMotionChoice());
 });
-const $ = <T extends HTMLElement>(id: string) =>
-  document.getElementById(id) as T;
-const escape = (s: string) =>
-  s.replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ]!,
-  );
 document.querySelector("#app")!.innerHTML =
   `<header class="topbar"><nav class="hub-scenes" id="hub-scenes" role="group" aria-label="${t("hub.scenes.aria")}" hidden></nav><a class="brand" href="#"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="element-crest" x2="0" y2="1"><stop stop-color="#fff1a3"/><stop offset="1" stop-color="#d9a340"/></linearGradient></defs><path fill="url(#element-crest)" fill-rule="evenodd" d="M32 2 42 21 62 32 43 43 32 62 21 43 2 32 21 21Zm0 14L16 32l16 16 16-16Z"/></svg></span> ELEMENT<span>ARENA</span></a><div class="top-links"><div id="account-nav" class="account-nav"></div><button type="button" class="quiet home-settings" id="home-settings" aria-label="${t("settings.title")}" title="${t("settings.title")}">${menuIcon("settings")}</button></div></header><main><section id="menu"></section><section id="battle" hidden>${stadiumCrowd()}<div id="practice-controls" class="practice-controls" hidden></div><div id="hud" class="hud"></div><div class="arena-stage"><div class="arena-frame"><div id="game"></div><div id="arena-overlay"></div><div id="spectate" class="spectate-banner" role="status" hidden></div><span class="map-label">ELEMENTAL COLISEUM <span>01 / CHAMPIONS COURT</span></span></div></div><div id="mobile-controls"></div><div id="abilities" class="ability-bar"></div><div class="battle-footer"><span id="control-hints"></span><span id="network">AUTHORITATIVE ONLINE MATCH</span><button class="quiet" id="battle-menu" aria-label="${t("match.menu.aria")}" title="${t("match.menu.title")}">${menuIcon("settings")}</button></div></section></main><div id="toast" role="status"></div><dialog id="dialog"></dialog>`;
-let battleLayoutFrame = 0;
-/** Layout writes from a resize callback must wait until the next frame (Safari). */
-function scheduleBattleLayout() {
-  if (battleLayoutFrame) return;
-  battleLayoutFrame = requestAnimationFrame(() => {
-    battleLayoutFrame = 0;
-    if ($("battle").hidden) return;
-    const raidHud = document.getElementById("raid-hud");
-    if (raidHud)
-      $("battle").style.setProperty(
-        "--desktop-raid-hud-height",
-        `${Math.ceil(raidHud.getBoundingClientRect().height)}px`,
-      );
-    const panel = $("hud").getBoundingClientRect();
-    const callout = document
-      .getElementById("phase-label")
-      ?.getBoundingClientRect();
-    const height = Math.ceil(
-      Math.max(panel.bottom, callout?.bottom ?? panel.bottom) - panel.top,
-    );
-    $("battle").style.setProperty("--match-hud-height", `${height + 8}px`);
-    // Where the PvP badge (and its note) covers the arena, in the arena's
-    // own pixels: nameplates stay below it.
-    const frame = $("game").parentElement?.getBoundingClientRect();
-    if ($("hud").classList.contains("hud-badge") && frame && panel.width) {
-      const note =
-        callout && callout.height > 0 && !$("phase-label").hidden
-          ? callout
-          : panel;
-      setBadgeClear({
-        left: Math.min(panel.left, note.left) - frame.left,
-        right: Math.max(panel.right, note.right) - frame.left,
-        bottom: Math.max(panel.bottom, note.bottom) - frame.top + 4,
-      });
-    } else setBadgeClear(null);
-    fitRenderer();
-  });
-}
-/** A nameplate's size, measured again only when its title changes (the
- * labels move every frame by transform alone). A hidden plate is never
- * measured: it reads as 0, is not cached, and each read forces a layout. */
-const nameplateSizes = new WeakMap<
-  HTMLElement,
-  { title: string; w: number; h: number }
->();
-function nameplateSize(label: HTMLElement, title: string) {
-  if (label.hidden) return { w: 0, h: 0 };
-  let size = nameplateSizes.get(label);
-  if (!size || size.title !== title) {
-    const w = label.offsetWidth,
-      h = label.offsetHeight;
-    if (!w || !h) return { w: 0, h: 0 };
-    size = { title, w, h };
-    nameplateSizes.set(label, size);
-  }
-  return size;
-}
-/** The off-screen arrow, BEARING_SIZE across and placed by its middle. */
-const BEARING_SIZE = 24;
-const overlapsPlate = (x: number, y: number, plate?: PlateBox) => {
-  const half = BEARING_SIZE / 2;
-  return (
-    !!plate &&
-    plate.w > 0 &&
-    x + half > plate.x - plate.w / 2 &&
-    x - half < plate.x + plate.w / 2 &&
-    y + half > plate.bottom - plate.h &&
-    y - half < plate.bottom
-  );
-};
-const underBadge = (x: number, y: number) => {
-  const half = BEARING_SIZE / 2;
-  return (
-    !!badgeClear &&
-    x + half > badgeClear.left &&
-    x - half < badgeClear.right &&
-    y - half < badgeClear.bottom
-  );
-};
-/** Where the arrow goes: its spot on the circle, kept out from under the
- * PvP badge (just below it) and off your own name (above the name, or
- * beside it when above would be under the badge). */
-function bearingSpot(x: number, y: number, plate?: PlateBox) {
-  const half = BEARING_SIZE / 2;
-  if (underBadge(x, y)) y = badgeClear!.bottom + half;
-  if (plate && overlapsPlate(x, y, plate)) {
-    const above = plate.bottom - plate.h - half - 3;
-    if (!underBadge(x, above)) y = above;
-    else x = plate.x + (x >= plate.x ? 1 : -1) * (plate.w / 2 + half + 3);
-  }
-  if (underBadge(x, y)) y = badgeClear!.bottom + half;
-  return { x, y };
-}
-/** How high a nameplate's bottom may go: 54 px, or below the badge for a
- * plate that would reach under it. */
-function nameplateFloor(label: HTMLElement, title: string, x: number) {
-  if (!badgeClear) return 54;
-  const { w, h } = nameplateSize(label, title);
-  return x + w / 2 > badgeClear.left && x - w / 2 < badgeClear.right
-    ? Math.max(54, badgeClear.bottom + h)
-    : 54;
-}
 const battleHudSize = new ResizeObserver(scheduleBattleLayout);
 
 battleHudSize.observe($("hud"));
@@ -1081,117 +716,6 @@ document.addEventListener("pointerdown", (event) => {
     if (!button.closest(".touch-buttons")) audio.cue("ui");
   }
 });
-/**
- * A toast said while the startup curtain still covers the game waits for it
- * to go: the curtain sits over the toast, and the toast's 4.5 s ran out under
- * it on a slow start, so a waiting friend request was never seen (main's
- * full run, 21 Nov 2026). Only the latest one waits.
- */
-let toastTimer = 0;
-let toastWaiting = "";
-let toastWaitingKind: "ok" | "warn" | "error" | undefined;
-let toastWait = 0;
-/**
- * How serious a toast is (owner, 27 Nov 2026: colour by how dangerous or
- * important it is). Poster gives each its own edge and mark, a tick or a
- * warning sign, so the colour never carries the meaning alone
- * (themes/poster/severity.css). None: a plain note.
- */
-type ToastKind = "ok" | "warn" | "error";
-function toast(message: string, kind?: ToastKind) {
-  // Often the server's own words (a reply's error): in the player's language.
-  message = serverText(message);
-  if (curtainCovers()) {
-    toastWaiting = message;
-    toastWaitingKind = kind;
-    if (!toastWait)
-      toastWait = window.setInterval(() => {
-        if (curtainCovers()) return;
-        clearInterval(toastWait);
-        toastWait = 0;
-        toast(toastWaiting, toastWaitingKind);
-      }, 100);
-    return;
-  }
-  if (kind) $("toast").dataset.kind = kind;
-  else delete $("toast").dataset.kind;
-  $("toast").textContent = message;
-  $("toast").classList.add("show");
-  // In a desktop fight the toast sits in the footer row: its notes step
-  // aside (ui/components.css).
-  const footer = document.querySelector(".battle-footer");
-  footer?.classList.add("has-toast");
-  // A newer toast keeps its whole time (an older one's timer hid it early).
-  clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => {
-    $("toast").classList.remove("show");
-    footer?.classList.remove("has-toast");
-  }, 4500);
-}
-/** Ask the server; `quiet`: a background read that never shows a toast. */
-function request(
-  event: string,
-  data: unknown = {},
-  quiet = false,
-): Promise<Reply> {
-  if (!socket.connected) return Promise.resolve({ ok: false });
-  const connectionId = socket.id;
-  return new Promise((resolve) =>
-    socket
-      .timeout(5000)
-      .emit(event, data, (error: Error | null, reply: Reply) => {
-        // Auth switches and genuine reconnects invalidate old requests. Do not
-        // report their cancelled acknowledgements as a server failure.
-        if (!socket.connected || socket.id !== connectionId)
-          return resolve({ ok: false });
-        if (error) {
-          if (!quiet) toast(t("hub.toast.noResponse"), "error");
-          resolve({ ok: false });
-        } else {
-          if (!reply.ok && reply.error && !quiet) toast(reply.error, "error");
-          resolve(reply);
-        }
-      }),
-  );
-}
-function prepareBattlePrediction() {
-  if (!state) return;
-  // Walls for prediction (the Shifting Ruins block comes and goes) and the floor.
-  const court = state.raid
-    ? (spireCourtWalls(state.raid.spire) ??
-      (state.arena === "lagoon" ||
-      state.arena === "lantern-yard" ||
-      state.arena === "cloud-deck" ||
-      state.arena === "sun-atrium" ||
-      state.arena === "sky-terrace" ||
-      state.arena === "conductor-ring"
-        ? []
-        : OBSTACLES.filter((_, i) => !state!.raid!.pillars[i]?.broken)))
-    : wallsAt(layoutOf(state), arenaClock());
-  useObstacles(court);
-  useSpeedScale(state.mutators?.includes("speed") ? MUTATOR_RULES.speed : 1);
-}
-function identity(reply: Reply) {
-  if (!reply.ok) return;
-  lobbySelection.reset();
-  setMyId(reply.id!);
-  setSeq(0);
-  setPending([]);
-  setOwedSteps(0);
-  setEventId(0);
-  scene?.hydrateNextSnapshot();
-  // A resumed connection (often after the page was in the background):
-  // check the fighters' art is still there (rig-health.ts).
-  scene?.checkArtSoon("resume");
-  setLocal(undefined);
-  setInputSessionReady(true);
-  stopControls();
-  remoteFrames.clear();
-  timeline.clear();
-  shotTimeline.clear();
-  impacts.clear();
-  sessionStorage.setItem("arena-token", reply.token!);
-}
 const touch: TouchControls = new TouchControls(
   $("mobile-controls"),
   () => !!scene?.canControl(),
@@ -1215,6 +739,15 @@ const touch: TouchControls = new TouchControls(
     if (scene) scene.clearActions();
   },
 );
+/**
+ * What the battle HUD's layout and the raid's control sides (battle/) use
+ * of main.ts, handed over once, here: after the touch controls are made,
+ * and before anything lays the HUD out.
+ */
+const battleLayoutDeps = { $, touch };
+export type BattleLayoutDeps = typeof battleLayoutDeps;
+bindHudLayout(battleLayoutDeps);
+bindControlSides(battleLayoutDeps);
 /**
  * What the keyboard, mouse and controller code (input/controls.ts) uses of
  * main.ts, handed over once, here: after the last of it is made (touch,
@@ -1363,6 +896,7 @@ watchRotation();
 watchNotchInsets();
 watchScrollRows();
 watchScreenPin();
+pinSplitColumns();
 // The iPhone app (native.ts): iOS pauses it soon after you switch away, which
 // drops the game connection; coming back reconnects at once.
 void setupNativeShell(() => {
@@ -1376,621 +910,24 @@ watchCosmeticPreviews();
 // Remember a room from an invite link (?room=ABC123) before the first render.
 if (captureInvite()) setInviteHinted(false);
 /**
- * The room screen (UI remodel step 5): the seats column beside the roster,
- * which is the room's fighter picker (Lock in, Ready, the corner leaves).
+ * What the room and the pick room (room/) use of main.ts, handed over
+ * once, here, where their code was: after the last of them is made.
  */
-let roomPicker: RosterScreen | undefined;
-let openingRoomPicker = false;
-let roomSeatsTemplate: HTMLElement | undefined;
-let roomWatchTemplate: HTMLElement | undefined;
-/**
- * The PvP pick room (screens/pick-room-view.ts): the fighter on show in
- * its middle (yours until you tap another), the room it belongs to, its
- * markup as last drawn, and the pick clock's end (performance.now()).
- */
-let pickFocus: CharacterId | undefined;
-/** The skill whose words are open in the pick room (a tap on a phone). */
-let pickSkillOpen: import("./skills-window").SkillSlot | "combo" | undefined;
-/** The seat whose pet note is open in the pick room (a tap on its pet). */
-let pickPetOpen: string | undefined;
-let pickRoomCode = "";
-let pickTemplate: HTMLElement | undefined;
-let pickClockEnd: number | undefined;
-let pickClockSeen: Snapshot | undefined;
-let pickClockTimer: ReturnType<typeof setInterval> | undefined;
-/**
- * The pick room's live fighter (shop-preview.ts, as the roster's stage):
- * mounted once, moved to each new stage as the fighter on show changes,
- * dropped when the room goes. Not on Low graphics (the still fighter).
- */
-let pickRig: import("./shop-preview").ShopPreviewHandle | undefined;
-let pickRigHost: Element | null = null;
-let pickRigLoading = false;
-function dropPickRig() {
-  pickRig?.();
-  pickRig = undefined;
-  pickRigHost = null;
-}
-function syncPickRig(room: HTMLElement) {
-  if (lowGraphics()) return dropPickRig();
-  const stage = room.querySelector<HTMLElement>(".pr-stage");
-  const host = stage?.querySelector(".fighter-rig-stage") ?? null;
-  if (!stage || !host) return void pickRig?.suspend(true);
-  if (pickRig) {
-    if (host !== pickRigHost) {
-      pickRig.update(stage, "selection");
-      pickRigHost = host;
-    }
-    pickRig.suspend(false);
-    return;
-  }
-  if (pickRigLoading) return;
-  pickRigLoading = true;
-  void import("./shop-preview")
-    .then(({ mountShopPreview }) => {
-      pickRigLoading = false;
-      const now = $("menu").querySelector<HTMLElement>(
-        ":scope > .room-screen.is-pick .pr-stage",
-      );
-      if (!now || pickRig) return;
-      pickRig = mountShopPreview(now, "selection");
-      pickRigHost = now.querySelector(".fighter-rig-stage");
-    })
-    .catch(() => {
-      // The still fighter stays.
-      pickRigLoading = false;
-    });
-}
-/** In a PvP pick room, not yet locked in: the fighter you're looking at. */
-function pickShown() {
-  return pickFocus && state?.phase === "lobby" && !state.raid && !myLocked()
-    ? pickFocus
-    : selected;
-}
-/** The roster's data, shared by the hub's Fighters screen and the rooms. */
-function rosterData() {
-  const bindings = controlPrefs().bindings;
-  return {
-    playing: selected,
-    matches: masteryMatches,
-    owned: accountsUI.economy?.owned ?? [],
-    looks: accountsUI.economy?.looks ?? {},
-    look: accountsUI.raidLook ?? {},
-    keys: {
-      skills: skillLabels(bindings),
-      basic: actionLabel(bindings, "basic"),
-      dash: actionLabel(bindings, "dash"),
-      jump: actionLabel(bindings, "jump"),
-    },
-  };
-}
-/** What the room's seats column shows. */
-function roomData(watch: boolean): RoomData {
-  const s = state!;
-  const mode: RoomKind = s.raid
-    ? "raid"
-    : isFfa()
-      ? "ffa"
-      : isTeams()
-        ? "teams"
-        : "duel";
-  const players = s.players.filter((p) => isRaider(p));
-  const hostId = players[0]?.id;
-  const me = players.find((p) => p.id === myId);
-  return {
-    mode,
-    watch,
-    code: s.code,
-    boss: s.raid?.boss,
-    spire: s.raid?.spire
-      ? { problem: s.raid.spire.problem, zone: s.raid.spire.zone }
-      : undefined,
-    rounds: roundsNeeded(s.mutators, s.introRounds),
-    random: !!s.mutators?.includes("random"),
-    seats: players.map((p, i) => {
-      const character = p.id === myId ? selected : p.character;
-      const scope = `room-${watch ? "watch" : "seat"}-${i}`;
-      // PvP: the seat shows the player (frame and initial), and their pick
-      // beside it: yours and your teammate's, never another side's
-      // (docs/hidden-picks.md).
-      const pvp = mode !== "raid";
-      return {
-        id: p.id,
-        name: p.name,
-        character,
-        avatar: pvp
-          ? identityPortrait(identityOf(p, character))
-          : framedAvatar(identityOf(p, character), scope),
-        ready: p.ready,
-        connected: p.connected,
-        host: p.id === hostId,
-        me: p.id === myId,
-        team: mode === "teams" ? (teamOf(p) === 1 ? 1 : 0) : undefined,
-        // No mastery flair in a room: the seat is the player and their
-        // pick (owner, 18 Nov: nobody reads it).
-        pick: pvp ? seatPick(p, scope) : undefined,
-        reportPhoto:
-          p.id !== myId && !watch
-            ? (photoIdOf(p.avatar) ?? undefined)
-            : undefined,
-      };
-    }),
-    host: !watch && hostId === myId,
-    arcade: s.arcade
-      ? {
-          name: arcadeName(s.arcade.id),
-          text: translated(
-            `progress.journey.arcade.${s.arcade.id}.text`,
-            ARCADE_EVENTS[s.arcade.id].text,
-          ),
-        }
-      : undefined,
-    teamUp:
-      mode === "teams" && me
-        ? teamUpNote({ ...me, character: selected, locked: true })
-        : "",
-    watchers: s.watchers ?? [],
-    menu: roomMenuOpen,
-    listed: s.listing,
-    unranked: !!s.unranked,
-    botsFill: !!s.botsFill,
-  };
-}
-/**
- * A seat's pick in a PvP lobby: what you may see of it. Your own and your
- * teammate's fighter (looking at, or locked in); another side's is hidden.
- */
-// The pick room's rules live in room/pick-room-data.ts (pure, tested);
-// these pass in this page's room, seat and fighter.
-function seatPick(p: Fighter, scope: string): RoomSeat["pick"] {
-  return seatPickOf(p, myId, { shown: pickShown(), locked: myLocked() }, (c) =>
-    portraitAvatar(identityOf(p, c), `${scope}-pick`),
-  );
-}
-function myLocked() {
-  return pickLocked(state, myId, selected);
-}
-function mateData() {
-  return pickMates(state, myId);
-}
-function raidMates() {
-  return raidPickMates(state, myId);
-}
-/** The pets your side brings (pickPetSeats); their faces' art loads here,
- * before the match, never during it. */
-function pickPets(): Record<string, PickPet> {
-  const out: Record<string, PickPet> = {};
-  for (const { seat: p, skin, state: petState } of pickPetSeats(
-    state,
-    myId,
-    Date.now(),
-  )) {
-    const power = PETS[skin.species].power;
-    out[p.id] = {
-      art: pickPetFace(skin.id, p.id),
-      name: petSkinName(skin),
-      species: PETS[skin.species].name,
-      rarity: skin.rarity,
-      power: {
-        name: translated(
-          `progress.pets.power.${power}`,
-          PET_POWERS[power].name,
-        ),
-        text: translated(
-          `progress.pets.power.${power}.text`,
-          PET_POWERS[power].text,
-        ),
-      },
-      state: petState,
-    };
-  }
-  return out;
-}
-/** Where each species' face sits in its art (x y width height of 100). */
-const PET_FACE: Record<string, string> = {
-  sproutling: "16 24.5 68 68",
-  quillpup: "16 14 68 68",
-  shellkin: "22 40 60 60",
+const roomDeps = {
+  $,
+  audio,
+  escape,
+  identity,
+  leave,
+  lobbySelection,
+  request,
+  toast,
 };
-const pickPetFaces = new Map<string, string>();
-/** A pet's face for the pick room (the pets' art is in the startup script). */
-function pickPetFace(skin: string, seat: string) {
-  const key = `${skin}|${seat}`;
-  const known = pickPetFaces.get(key);
-  if (known !== undefined) return known;
-  // Its head fills the ring: the art's square, cut to where each species'
-  // face is (measured on the Classic look; the skins share its shape).
-  const species = PET_SKIN_BY_ID[skin]?.species;
-  const face = petSvgById(skin, {
-    scope: `pick-${pickPetFaces.size}`,
-    shadow: false,
-    className: "pr-pet-art",
-  }).replace(
-    'viewBox="0 0 100 100"',
-    `viewBox="${PET_FACE[species ?? ""] ?? "0 0 100 100"}"`,
-  );
-  pickPetFaces.set(key, face);
-  return face;
-}
-/** Tell your teammate which fighter you're looking at (a short pause first:
- * paging through cards sends only where you stop). */
-let browseTimer = 0;
-let browseSent: string | undefined;
-function browseFighter(c: CharacterId) {
-  window.clearTimeout(browseTimer);
-  browseTimer = window.setTimeout(() => {
-    const key = `${state?.code}:${c}`;
-    if (!myId || state?.phase !== "lobby" || state.raid || browseSent === key)
-      return;
-    browseSent = key;
-    void request("browse", c);
-  }, 250);
-}
-/**
- * The PvP pick room (owner, 5 Dec 2026): both sides, the fighter on show,
- * every fighter under it and one Lock in (screens/pick-room-view.ts).
- * Patched in place, so a button under a finger stays put.
- */
-function renderPickRoom() {
-  const s = state!;
-  if (pickRoomCode !== s.code) {
-    pickRoomCode = s.code;
-    pickFocus = selected;
-    pickPetOpen = undefined;
-  }
-  // The clock: the server says what is left with each snapshot; between
-  // them it runs here, a redraw a second.
-  if (s.pickLeft === undefined) pickClockEnd = undefined;
-  else if (pickClockSeen !== s)
-    pickClockEnd = performance.now() + s.pickLeft * 1000;
-  pickClockSeen = s;
-  if (pickClockEnd !== undefined && pickClockTimer === undefined)
-    pickClockTimer = setInterval(() => {
-      if (
-        pickClockEnd === undefined ||
-        !$("menu").querySelector(":scope > .room-screen.is-pick")
-      ) {
-        clearInterval(pickClockTimer);
-        pickClockTimer = undefined;
-        return;
-      }
-      refreshRoom();
-    }, 1000);
-  const me = s.players.find((p) => p.id === myId);
-  const room0 = roomData(false);
-  // A raid or the Spire: the same pick room, your whole party on one side
-  // and the boss on the other (owner, 7 Dec 2026). Every raider's pick is
-  // on show, as their seat's picture, ready when they are.
-  const raiders = s.raid ? s.players.filter(isRaider) : [];
-  if (s.raid)
-    room0.seats = room0.seats.map((seat, i) => {
-      const p = raiders.find((q) => q.id === seat.id);
-      if (!p) return seat;
-      const character = p.id === myId ? selected : p.character;
-      const who = identityOf(p, character);
-      return {
-        ...seat,
-        avatar: identityPortrait(who),
-        pick: {
-          locked: p.ready,
-          character,
-          art: portraitAvatar(who, `room-seat-${i}-pick`),
-        },
-      };
-    });
-  const markup = pickRoomMarkup({
-    room: room0,
-    raid: s.raid ? raidPick(s, raiders.length) : undefined,
-    focus: myLocked() ? selected : (pickFocus ?? selected),
-    looks: rosterData().looks,
-    me: {
-      ready: !!me?.ready,
-      locked: myLocked(),
-      saving: !!savingRoomPick,
-    },
-    mates: (s.raid ? raidMates() : mateData()) ?? {},
-    keys: rosterData().keys,
-    look: rosterData().look,
-    low: lowGraphics(),
-    skillOpen: pickSkillOpen,
-    pets: pickPets(),
-    petOpen: pickPetOpen,
-    clock:
-      pickClockEnd === undefined
-        ? undefined
-        : Math.max(0, (pickClockEnd - performance.now()) / 1000),
-  });
-  const menu = $("menu");
-  let room = menu.querySelector<HTMLElement>(":scope > .room-screen.is-pick");
-  if (!room) {
-    roomPicker?.close();
-    roomPicker = undefined;
-    dropPickRig();
-    menu.innerHTML = `<div class="room-screen is-pick ui" data-room-watch="false" data-graphics="${lowGraphics() ? "low" : "high"}">${markup}</div>`;
-    room = menu.querySelector<HTMLElement>(":scope > .room-screen")!;
-    room.addEventListener("click", onPickClick);
-    room.addEventListener("click", onRoomClick);
-    pickTemplate = parse(markup);
-    // Where the fighters' rows scroll (a small phone), your fighter in sight.
-    room
-      .querySelector(".pr-tile.is-focus")
-      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
-    syncPickRig(room);
-    pickCardsFit = "";
-    pickCardsResize?.disconnect();
-    pickCardsResize = new ResizeObserver(() => {
-      pickCardsFit = "";
-      fitPickCards(room!);
-    });
-    pickCardsResize.observe(room);
-    fitPickCards(room);
-    return;
-  }
-  const next = parse(markup);
-  // The live fighter's host is swapped whole when the fighter on show
-  // changes (its insides are the rig's canvas), then the rig moves to it.
-  patch(
-    room.querySelector(".pick-room")!,
-    pickTemplate!,
-    next,
-    ".shop-live-stage, .raid-cosmetic-preview, .fighter-rig-stage",
-  );
-  pickTemplate = next;
-  syncPickRig(room);
-  fitPickCards(room);
-}
-/**
- * A phone's player cards share their column's height and their picks take
- * what the words under them leave (pick-room.css). A card whose pet's
- * name or state wraps to a second line would get a smaller pick than its
- * neighbours: every pick of a column is held to the smallest (--pr-fig).
- * Measured only when the cards' words change or the room resizes, never
- * in a match (the pick room is gone by then).
- */
-let pickCardsFit = "";
-let pickCardsResize: ResizeObserver | undefined;
-function fitPickCards(room: HTMLElement) {
-  const sides = Array.from(room.querySelectorAll<HTMLElement>(".pr-side"));
-  const key = sides
-    .map((side) => side.querySelector(".pr-seats")?.textContent ?? "")
-    .join("|");
-  if (key === pickCardsFit) return;
-  pickCardsFit = key;
-  for (const side of sides) side.style.removeProperty("--pr-fig");
-  const least = sides.map((side) =>
-    Math.min(
-      ...Array.from(
-        side.querySelectorAll<HTMLElement>(".pr-seat-figure"),
-        (f) => f.getBoundingClientRect().height,
-      ),
-    ),
-  );
-  sides.forEach((side, i) => {
-    if (Number.isFinite(least[i]))
-      side.style.setProperty("--pr-fig", `${Math.floor(least[i])}px`);
-  });
-}
-/** The pick room's own buttons: look at a fighter, Lock in, Change, Leave. */
-function onPickClick(event: MouseEvent) {
-  const b = (event.target as Element).closest<HTMLButtonElement>("button");
-  if (!b || b.disabled) return;
-  const d = b.dataset;
-  // A skill: on a phone its words drop down under its row (no room for
-  // all five); a second tap, on the row or the words, puts them away.
-  if (d.pickSkill !== undefined) {
-    const slot = (
-      d.pickSkill === "basic" || d.pickSkill === "combo"
-        ? d.pickSkill
-        : Number(d.pickSkill)
-    ) as import("./skills-window").SkillSlot | "combo";
-    pickSkillOpen = pickSkillOpen === slot ? undefined : slot;
-    return refreshRoom();
-  }
-  // A pet on your side: its note (what it does in this match) opens
-  // under the seats; a tap on it, or on the pet again, puts it away.
-  if (d.pickPet !== undefined) {
-    pickPetOpen = pickPetOpen === d.pickPet ? undefined : d.pickPet;
-    return refreshRoom();
-  }
-  if (d.pickFocus) {
-    audio.unlock();
-    pickSkillOpen = undefined;
-    pickFocus = d.pickFocus as CharacterId;
-    browseFighter(pickFocus);
-    return refreshRoom();
-  }
-  if (d.pickLock) return void roomReady(d.pickLock as CharacterId);
-  // Roulette: Ready, with nothing to lock in.
-  if (d.pickReady !== undefined) {
-    audio.unlock();
-    return void request("ready");
-  }
-  if (d.pickChange !== undefined) {
-    audio.unlock();
-    return void request("ready");
-  }
-  if (d.pickLeave !== undefined) return void leave();
-}
-/** Draw the room (or a watched room): seats patched in place, the picker
- * opened once and refreshed after. */
-function renderRoom(watch: boolean) {
-  // A match follows: have the battle renderer ready (phaser-runtime.ts).
-  warmPhaser(0);
-  if (!watch) return renderPickRoom();
-  const menu = $("menu");
-  const d = roomData(watch);
-  const seats = roomSeatsMarkup(d);
-  let room = menu.querySelector<HTMLElement>(
-    ":scope > .room-screen:not(.is-pick)",
-  );
-  if (!room || room.dataset.roomWatch !== String(watch)) {
-    roomPicker?.close();
-    roomPicker = undefined;
-    menu.innerHTML = `<div class="room-screen ui" data-room-watch="${watch}" data-graphics="${lowGraphics() ? "low" : "high"}">${seats}${watch ? roomWatchMarkup(d) : ""}</div>`;
-    room = menu.querySelector<HTMLElement>(":scope > .room-screen")!;
-    room.addEventListener("click", onRoomClick);
-    roomSeatsTemplate = parse(seats);
-    roomWatchTemplate = watch ? parse(roomWatchMarkup(d)) : undefined;
-  } else {
-    const next = parse(seats);
-    patch(room.querySelector(".room-seats")!, roomSeatsTemplate!, next);
-    roomSeatsTemplate = next;
-    const panel = room.querySelector<HTMLElement>(":scope > .room-watch");
-    // Patched too: its buttons stay put under a finger.
-    if (watch && panel) {
-      const nextWatch = parse(roomWatchMarkup(d));
-      if (roomWatchTemplate) patch(panel, roomWatchTemplate, nextWatch);
-      else panel.replaceWith(nextWatch.cloneNode(true));
-      roomWatchTemplate = nextWatch;
-    }
-  }
-  if (watch) return;
-  // Friends stands in the picker's place until it closes (only the sheet
-  // opened in this room: one left over from the Lobby is closing).
-  // A sheet that is closing (fading out) has given the place back.
-  if (
-    !roomPicker &&
-    room.querySelector(
-      ":scope > .ui-panel-host:not([data-ui-leaving]) .friends-sheet",
-    )
-  )
-    return;
-  if (roomPicker?.isOpen) roomPicker.refresh();
-  // Opening the picker closes the screen it replaces (Friends, left open on
-  // the Lobby), and Friends closing draws the room again: that nested draw
-  // must not open a second picker before this one is stored.
-  else if (!openingRoomPicker) {
-    openingRoomPicker = true;
-    try {
-      roomPicker = openRoster(
-        {
-          data: () => {
-            const me = state?.players.find((p) => p.id === myId);
-            return {
-              ...rosterData(),
-              action: "lock" as const,
-              room: {
-                kicker: state
-                  ? roomKicker(roomData(false))
-                  : t("hub.room.fallback"),
-                saving: !!savingRoomPick,
-                ready: !!me?.ready,
-                canReady: state?.phase === "lobby" && !savingRoomPick,
-                locked: state?.raid ? undefined : myLocked(),
-                mates: mateData(),
-              },
-            };
-          },
-          choose: (c) => void lockIn(c),
-          skins: () => {},
-          ready: (c) => void roomReady(c),
-          browse: (c) => browseFighter(c),
-          leave: () => void leave(),
-          onClose: () => (roomPicker = undefined),
-        },
-        { focus: selected, room: { host: room } },
-      );
-    } finally {
-      openingRoomPicker = false;
-    }
-  }
-}
-/** Report another player's picture, after asking (three reporters hide it). */
-async function reportPhoto(photo: string, name: string) {
-  const sure = await askConfirm({
-    kicker: t("hub.report.kicker"),
-    title: t("hub.report.title", { name }),
-    art: identityPortrait({ avatar: `photo:${photo}` }),
-    lines: [[t("hub.report.what"), t("hub.report.whatNote")]],
-    confirm: t("hub.report.confirm"),
-    confirmIcon: "report",
-  });
-  if (!sure) return;
-  try {
-    await accountsUI.reportPhoto(photo);
-    toast(t("hub.report.done"), "ok");
-  } catch (error) {
-    toast(
-      error instanceof Error ? error.message : t("hub.toast.didntWork"),
-      "error",
-    );
-  }
-}
-/**
- * The briefing's reveal: when it started, for the match on show. Each
- * card's flip has a fixed delay (its turn in the row), and the overlay's
- * markup stays the same while the cards turn. When it is set again anyway
- * (someone is ready), syncRevealFlip sets the new cards' animations to the
- * reveal's own clock, so a card drawn again goes on from exactly where it
- * was. (Delays used to move in 200 ms steps, redrawing the cards five
- * times a second and setting each back by up to 200 ms: a face half turned
- * vanished and came back, a blink, 1 Dec 2026.) Once all have turned, no
- * flip. While the arena loads, or the fighters' pictures decode, the cards
- * wait face down ("wait"): the reveal starts when every face is ready to
- * paint and the phone is free to animate.
- */
-let vsRevealKey = "";
-let vsRevealAt = 0;
-const VS_FLIP_FIRST = 450,
-  VS_FLIP_STEP = 380,
-  VS_FLIP_MS = 700;
-function vsReveal(
-  s: Snapshot,
-  loading: boolean,
-): ((i: number) => number | "wait") | undefined {
-  if (s.raid || s.practice || reducedMotion) return undefined;
-  const key = `${s.code}:${s.players.map((p) => `${p.id}=${p.character}`).join(",")}`;
-  if (key !== vsRevealKey && loading) return () => "wait";
-  if (key !== vsRevealKey) {
-    vsRevealKey = key;
-    vsRevealAt = performance.now();
-  }
-  const elapsed = performance.now() - vsRevealAt;
-  // A frame's grace past the last card's end, so it lands before the cards
-  // are drawn without their flips.
-  const last =
-    VS_FLIP_FIRST + (s.players.length - 1) * VS_FLIP_STEP + VS_FLIP_MS + 100;
-  if (elapsed > last) return undefined;
-  return (i: number) => VS_FLIP_FIRST + i * VS_FLIP_STEP;
-}
-/** New Reveal cards take up their flips at the reveal's own time. */
-function syncRevealFlip(root: HTMLElement) {
-  if (!root.querySelector(".vs-flip:not(.is-waiting)")) return;
-  const now = performance.now() - vsRevealAt;
-  for (const a of root.getAnimations({ subtree: true }))
-    if (
-      a instanceof CSSAnimation &&
-      (a.animationName === "vs-front-in" || a.animationName === "vs-back-out")
-    )
-      a.currentTime = now;
-}
-/** Reveal pictures still decoding, each redrawing the Reveal once ready. */
-const revealArtWaiting = new Set<string>();
-/**
- * Draw the Reveal again just after its last card has turned over, so
- * "I'm ready" lights up then even if no snapshot arrives at that moment.
- */
-let vsRevealTimer: ReturnType<typeof setTimeout> | undefined;
-function scheduleRevealEnd(players: number) {
-  if (vsRevealTimer !== undefined) return;
-  const last = VS_FLIP_FIRST + (players - 1) * VS_FLIP_STEP + VS_FLIP_MS;
-  const wait = Math.max(0, vsRevealAt + last + 220 - performance.now());
-  vsRevealTimer = setTimeout(() => {
-    vsRevealTimer = undefined;
-    if (state?.phase === "briefing" && !state.raid) renderBattle();
-  }, wait);
-}
-/** The room's ⋯ menu (Settings, Invite, Leave) is open. */
-let roomMenuOpen = false;
-function setRoomMenu(open: boolean) {
-  if (roomMenuOpen === open) return;
-  roomMenuOpen = open;
-  refreshRoom();
-  if (open)
-    document
-      .querySelector<HTMLElement>(".room-menu .room-menu-item")
-      ?.focus({ preventScroll: true });
-}
+export type RoomDeps = typeof roomDeps;
+bindPickRig(roomDeps);
+bindPickRoom(roomDeps);
+bindRoomView(roomDeps);
+bindRoomsList(roomDeps);
 // A press anywhere else, or Escape, closes the room menu.
 document.addEventListener(
   "pointerdown",
@@ -2008,119 +945,11 @@ document.addEventListener("keydown", (event) => {
   setRoomMenu(false);
   document.querySelector<HTMLElement>(".room-more")?.focus();
 });
-/** Clicks on the seats column: invite, teams, shuffle, the ⋯ menu. */
-function onRoomClick(event: MouseEvent) {
-  const t = (event.target as Element).closest<HTMLElement>("button");
-  if (!t || t.closest(".ui-panel-host") || (t as HTMLButtonElement).disabled)
-    return;
-  audio.unlock();
-  const d = t.dataset;
-  if (d.roomMore !== undefined) return setRoomMenu(!roomMenuOpen);
-  if (d.roomMenu) {
-    setRoomMenu(false);
-    if (d.roomMenu === "settings") showSettings();
-    else if (d.roomMenu === "help") showHowToPlay();
-    else if (d.roomMenu === "invite") void accountsUI.showFriends();
-    else if (d.roomMenu === "leave") void leave();
-    else if (d.roomMenu === "stop-watching") void stopWatching();
-    else if (d.roomMenu === "bots") void request("room-bots");
-    else if (d.roomMenu.startsWith("kick:"))
-      void kickFromRoom(d.roomMenu.slice(5));
-    return;
-  }
-  if (d.roomReportPhoto)
-    return void reportPhoto(d.roomReportPhoto, d.roomReportName ?? "");
-  if (d.roomInvite !== undefined) void accountsUI.showFriends();
-  else if (d.team !== undefined) void request("team", { team: Number(d.team) });
-  else if (d.roomShuffle !== undefined) void request("shuffle");
-  else if (t.id === "stop-watching") void stopWatching();
-}
-/** Redraw the room's seats and picker in place. */
-function refreshRoom() {
-  if ($("menu").querySelector(":scope > .room-screen")) {
-    const watch = !myId;
-    renderRoom(watch);
-  }
-}
-/** Lock in a fighter for this room; the server's answer counts (a refusal
- * puts its pick back). */
-async function lockIn(choice: CharacterId) {
-  const me = state?.players.find((p) => p.id === myId);
-  if (!state || !me) return false;
-  audio.unlock();
-  const roomCode = state.code;
-  // Already the server's pick: nothing to send. In a PvP room only once it
-  // is locked: joining with the Lobby's fighter leaves `locked` unset, and
-  // Lock in on that fighter used to do nothing (owner, 19 Nov 2026). A raid
-  // room has no locking (unset): its pick is the pick.
-  const already = state.raid ? me.locked !== false : me.locked === true;
-  if (choice === selected && me.character === choice && already) {
-    refreshRoom();
-    return true;
-  }
-  const attempt = nextLockAttempt();
-  setSavingRoomPick(`${roomCode}:${choice}`);
-  setSelected(choice);
-  rememberHomeFighter(choice);
-  const revision = lobbySelection.choose(choice);
-  renderMenu(true);
-  // The pick room says Confirming… at once: renderMenu skips a redraw when
-  // nothing in its key moved (the fighter was already the one on show), and
-  // a slow phone then kept a live Lock in until the next snapshot.
-  refreshRoom();
-  const reply = await request("select", choice);
-  const mine = state?.players.find((p) => p.id === myId);
-  let ok = false;
-  if (attempt === lockAttempt) {
-    setSavingRoomPick("");
-    if (
-      reply.ok &&
-      state &&
-      state.code === roomCode &&
-      state.phase === "lobby"
-    ) {
-      ok = true;
-      // The pick room's own button says it (Locked in); the raid room's
-      // picker needs the word.
-      if (state.raid)
-        toast(t("hub.room.lockedIn", { fighter: CHARACTERS[choice].name }));
-    }
-    refreshRoom();
-  }
-  // The server said no (e.g. the match is starting): show its pick again.
-  if (
-    !reply.ok &&
-    revision !== undefined &&
-    lobbySelection.reject(revision) &&
-    mine
-  ) {
-    setSelected(mine.character);
-    renderMenu();
-  }
-  return ok;
-}
-/** Ready (or Cancel ready) with the fighter shown: locking it in first. */
-async function roomReady(choice: CharacterId) {
-  audio.unlock();
-  const me = state?.players.find((p) => p.id === myId);
-  if (!me) return;
-  if (
-    !me.ready &&
-    (choice !== selected || (!state?.raid && !myLocked())) &&
-    !(await lockIn(choice))
-  )
-    return;
-  void request("ready");
-}
 
 function syncHomePresentation() {
   accountsUI?.syncAvatar();
   homeNavigation.refresh();
 }
-/** The off-screen arrow circles the fighter at this distance (CSS px),
- * around a point this far (world px) above the feet. */
-const BEARING_RADIUS = 46;
-const BEARING_LIFT = 32;
 setRoomMode(
   (() => {
     try {
@@ -2133,287 +962,6 @@ setRoomMode(
     }
   })(),
 );
-/** Lobby panel: a duel list, or Blue/Red columns for 2v2. */
-/** A side's name for a watcher: Blue/Red in 2v2, else its fighter's name. */
-function sideName(team: number) {
-  if (isTeams()) return team === 1 ? HUD.red : team === 0 ? HUD.blue : "";
-  return (
-    state?.players.find((p) => teamOf(p) === team)?.name ?? ""
-  ).toUpperCase();
-}
-/** Watching: the leading side and the runner-up, for no one in particular. */
-function watchRace(label: string, totals: number[], target: number) {
-  const sides = totals
-    .map((n, team) => ({ n: Math.floor(n), team }))
-    .sort((a, b) => b.n - a.n)
-    .slice(0, 2);
-  return `${label} · ${sides.map((x) => `${sideName(x.team)} ${x.n}`).join(" · ")} / ${target}`;
-}
-/** Orb Rush HUD line: gems you carry, your side's bank and the best rival's. */
-function rushLabel(me: Fighter) {
-  if (!myId) return watchRace(HUD.rush, state?.banked ?? [], RUSH.target);
-  const banked = state?.banked ?? [];
-  const mine = banked[teamOf(me)] ?? 0;
-  const rival = Math.max(0, ...banked.filter((_, t) => t !== teamOf(me)));
-  return t("match.hud.rushLine", {
-    gems: me.gems ?? 0,
-    mine,
-    rival,
-    target: RUSH.target,
-  });
-}
-/** Crown Hill HUD line: your hold time against the best rival's. */
-function crownLabel(me: Fighter) {
-  if (!myId)
-    return watchRace(
-      HUD.crown,
-      state?.crown ?? [],
-      state?.arcade?.hill?.target ?? CROWN.holdSeconds,
-    );
-  const crown = state?.crown ?? [];
-  const mine = crown[teamOf(me)] ?? 0;
-  const rival = Math.max(0, ...crown.filter((_, t) => t !== teamOf(me)));
-  return t("match.hud.crownLine", {
-    mine: Math.floor(mine),
-    rival: Math.floor(rival),
-    target: state?.arcade?.hill?.target ?? CROWN.holdSeconds,
-  });
-}
-/** What a watcher sees over the arena: no buttons but "Stop watching". */
-function renderWatchOverlay(overlay: HTMLElement) {
-  const banner = $("spectate");
-  setHudHidden(banner, state!.phase !== "playing");
-  // Phones have no Esc: the gear (top right) holds "Stop watching".
-  const text = t(
-    touch.enabled ? "match.watch.bannerTouch" : "match.watch.bannerKeys",
-    {
-      code: state!.code,
-    },
-  );
-  if (banner.textContent !== text) banner.textContent = text;
-  if (state!.phase === "playing") {
-    setOverlayMarkup(overlay, "");
-    overlay.style.pointerEvents = "none";
-    return;
-  }
-  overlay.style.pointerEvents = "auto";
-  const name = (id: string | null) =>
-    escape(state!.players.find((p) => p.id === id)?.name ?? "");
-  let heading = "",
-    details = "",
-    actions = "";
-  const raid = state!.raid;
-  if (raid) {
-    // A raid: the raiders against the boss, its own words between fights.
-    const raiders = state!.players.filter((p) => isRaider(p) && !p.out);
-    if (state!.phase === "briefing") {
-      heading = t("match.watch.raidReady");
-      details = `<p>${t("match.watch.raidVs", { names: raiders.map((p) => `<b>${escape(p.name)}</b>`).join(" · "), boss: escape(raidBossTitle(raid)) })}</p>`;
-    } else if (state!.phase === "intermission") {
-      heading = t("match.watch.raidRites");
-      details = `<p class="rite-timer">${t("match.watch.nextPhase", { seconds: LIVE_SECONDS })}</p>`;
-    } else if (state!.phase === "finished") {
-      heading =
-        raid.result === "victory"
-          ? t("match.watch.raidWon", { boss: escape(raidBossTitle(raid)) })
-          : t("match.watch.raidLost", { boss: escape(raidBossTitle(raid)) });
-      details = `<p>${raiders.map((p) => `<b>${escape(p.name)}</b>`).join(" · ")} · ${Math.floor(raid.elapsed / 60)}:${String(Math.floor(raid.elapsed % 60)).padStart(2, "0")} · ${t("match.watch.revives", { n: raid.revives })}</p>`;
-      actions = `<div class="result-actions"><button class="secondary btn-secondary leave-button" id="watch-stop">${iconLabel("stop-watching", t("settings.stopWatching"))}</button></div>`;
-    }
-  } else if (state!.phase === "briefing") {
-    heading = t("match.watch.playersReady");
-    details = `<div class="briefing-versus${isFfa() ? " ffa" : ""}">${state!.players
-      .map(
-        (p, i) =>
-          `<div class="vs-fighter" style="--element:#${CHARACTERS[p.character].color.toString(16).padStart(6, "0")}">${scopeIds(fighterArt(p.character, undefined, skinOf(p, p.character)), `watchvs${i}`)}<b>${escape(p.name)}</b><span>${CHARACTERS[p.character].name}</span></div>`,
-      )
-      .join(
-        '<span class="vs-mark">VS</span>',
-      )}</div><p class="arena-brief"><b>${t("match.brief.arena", { name: escape(arenaName(state!.arena)) })}</b>${escape(arenaTip(state!.arena))}</p>${partyRulesNote()}`;
-  }
-  if (state!.phase === "countdown") {
-    heading = LIVE_COUNTDOWN;
-    details = t("match.watch.go");
-  }
-  if (state!.phase === "intermission" && !raid) {
-    heading = isTeams()
-      ? state!.roundWinnerTeam === null || state!.roundWinnerTeam === undefined
-        ? t("match.round.drawn")
-        : teamTakesRound(state!.roundWinnerTeam)
-      : state!.roundWinner
-        ? t("match.round.won", { name: name(state!.roundWinner) })
-        : t("match.round.drawn");
-    details = `<p class="rite-timer">${t("match.nextRound", { seconds: LIVE_SECONDS })}</p>`;
-  }
-  if (state!.phase === "paused") {
-    heading = t("match.paused.player");
-    details = t("match.paused.waiting", { seconds: LIVE_SECONDS });
-  }
-  if (state!.phase === "finished" && !raid) {
-    heading = isTeams()
-      ? (state!.winnerTeam ?? 0) === 1
-        ? t("match.win.red")
-        : t("match.win.blue")
-      : t("match.win.player", { name: name(state!.winner) });
-    details =
-      (isFfa() ? standingsMarkup(state!, "") : "") + recapMarkup(state!, "");
-    actions = `<div class="result-actions"><button class="secondary btn-secondary leave-button" id="watch-stop">${iconLabel("stop-watching", t("settings.stopWatching"))}</button></div>`;
-  }
-  setOverlayMarkup(
-    overlay,
-    `<div class="overlay-card${actions ? " action-overlay" : state!.phase === "countdown" ? " countdown-card" : ""}"><span class="eyebrow">${t("match.watch.eyebrow", { code: escape(state!.code) })}</span><h2>${heading}</h2><div${actions ? ` class="panel-scroll" tabindex="0" role="region" aria-label="${t("match.results.aria")}"` : ""}>${details}</div>${actions ? `<div class="panel-actions">${actions}</div>` : ""}</div>`,
-    actions
-      ? `${state!.code}:${state!.matchId ?? ""}:${state!.phase}`
-      : undefined,
-  );
-  fillLiveSeconds(
-    overlay,
-    state!.phase === "paused" ? state!.pauseRemaining : state!.remaining,
-  );
-  if (state!.phase === "countdown")
-    fillLiveCountdown(overlay, state!.remaining);
-  const stop = document.getElementById("watch-stop");
-  if (stop) stop.onclick = () => void stopWatching();
-}
-/** 2v2: what you and your partner give each other when side by side. */
-function teamUpNote(me: Fighter) {
-  if (!isTeams()) return "";
-  const partner = state!.players.find(
-    (p) => p.id !== me.id && teamOf(p) === teamOf(me),
-  );
-  if (!partner) return "";
-  // Before the match: the fighter your partner has locked in or is looking at.
-  const theirs =
-    state?.phase === "lobby"
-      ? partner.veiled
-        ? undefined
-        : partner.locked
-          ? partner.character
-          : partner.browse
-      : partner.character;
-  if (!theirs) return "";
-  const gift = giftFrom(theirs);
-  const giftMark = `<i title="${escape(gift.text)}">${escape(gift.name)}</i>`;
-  const from = escape(CHARACTERS[theirs].name);
-  return `<p class="teamup-note"><b>${t("match.teamup")}</b> ${me.id === myId ? t("match.teamup.you", { gift: giftMark, fighter: from }) : t("match.teamup.other", { name: escape(me.name), gift: giftMark, fighter: from })}</p>`;
-}
-/** Join a friend's room from the friends list. */
-async function joinByCode(code: string) {
-  return (await enterRoom("join", { code })).ok;
-}
-/**
- * Into a room: one you join (a friend's, or one in Rooms with its password)
- * or one you open (Rooms' Create). `quiet`: Rooms shows the refusal itself.
- */
-async function enterRoom(
-  event: "join" | "create",
-  data: Record<string, unknown>,
-  quiet = false,
-): Promise<Reply> {
-  if (!accountsUI.ensurePlayer()) return { ok: false };
-  if (myId) {
-    toast(t("hub.toast.leaveRoomFirst"), "warn");
-    return { ok: false };
-  }
-  if (!connected) {
-    toast(t("hub.toast.waitServer"), "warn");
-    return { ok: false };
-  }
-  if (watching) await stopWatching();
-  audio.unlock();
-  const reply = await request(
-    event,
-    { name: accountsUI.account?.displayName ?? "Player", ...data },
-    quiet,
-  );
-  identity(reply);
-  if (reply.ok) {
-    // Show your Lobby fighter in the room; Lock in (or Ready) picks it.
-    await request("browse", selected);
-    $<HTMLDialogElement>("dialog").close();
-    setMenuOpen(false);
-    setSettingsOpen(false);
-  }
-  return reply;
-}
-/**
- * The host of a listed room removes a player: it can't be taken back (they
- * can't come back into this room), so it asks first, in red.
- */
-async function kickFromRoom(playerId: string) {
-  const name = state?.players.find((p) => p.id === playerId)?.name ?? "";
-  const sure = await askConfirm({
-    kicker: t("hub.rooms.title"),
-    title: t("hub.room.kick.title", { name }),
-    lines: [[t("hub.room.kick.seat"), t("hub.room.kick.back")]],
-    confirm: t("hub.room.kick.confirm"),
-    confirmIcon: "block",
-    danger: true,
-  });
-  if (sure) await request("room-kick", { playerId });
-}
-/**
- * Rooms (rooms-browser.ts, owner 5 Dec 2026): the rooms players opened for
- * anyone, from PLAY's Rooms tile.
- */
-function showRooms(start?: "party") {
-  if (!accountsUI.ensurePlayer()) return;
-  openRooms({
-    start,
-    list: async () => {
-      if (!connected) return undefined;
-      const reply = await request("rooms-list", {}, true);
-      return reply.ok
-        ? { rooms: reply.rooms ?? [], parties: reply.parties ?? [] }
-        : undefined;
-    },
-    // Your party, open to everyone (docs/rooms.md): alone or its leader.
-    party: () => ({
-      canList: !party || partyLeader(),
-      plan: party?.listing?.plan,
-      size: party?.members.length ?? 0,
-    }),
-    listParty: async (plan) => {
-      const reply = await request("party-list", { plan, character: selected });
-      if (reply.ok) {
-        setPartyCharacterSent(selected);
-        toast(t("hub.rooms.partyListed"), "ok");
-      }
-      return reply;
-    },
-    joinParty: async (code) => {
-      const reply = await request("party-join", { code, character: selected });
-      if (reply.ok) {
-        setPartyCharacterSent(selected);
-        setHubScene("lobby");
-      }
-      return reply;
-    },
-    join: (code, password) =>
-      enterRoom(
-        "join",
-        { code, ...(password !== undefined ? { password } : {}) },
-        true,
-      ),
-    create: (kind: ListedKind, password) =>
-      enterRoom(
-        "create",
-        {
-          mode: kind === "roulette" ? "ffa" : kind,
-          ...(kind === "roulette" ? { random: true } : {}),
-          listed: true,
-          ...(password ? { password } : {}),
-        },
-        true,
-      ),
-    watch: watchRoom,
-    quickMatch: () => {
-      saveLobbyMode("quick");
-      void lobbyPlay("quick");
-    },
-    withCode: () => lobbyAction("more-play"),
-  });
-}
 
 const pvpSpectator = new PvpSpectator();
 /** Announcements from the admins, as a banner (announcements.ts). */
@@ -2562,108 +1110,6 @@ const hubDeps = {
 };
 export type HubDeps = typeof hubDeps;
 bindHub(hubDeps);
-async function leave(returnToHub = true) {
-  if (watching && !myId) {
-    await stopWatching();
-    return;
-  }
-  // Stop at the request, including a slow reply or raid-hall load. A failed
-  // leave can resume this same identity; a reconnect must earn its own gate.
-  const inputBeforeLeave = inputSessionReady;
-  const leavingConnection = socket.id;
-  const leavingPlayer = myId;
-  setInputSessionReady(false);
-  stopControls();
-  const returnToRaidHub = returnToHub
-    ? state?.raid
-      ? raidRoomReturn?.code === state.code
-        ? raidRoomReturn
-        : {
-            boss: state.raid.boss,
-            tab: "party" as const,
-            spire: state.raid.spire ? ("climb" as const) : undefined,
-          }
-      : undefined
-    : undefined;
-  const leftCode = state?.code;
-  // Back to the Raids screen: its code loads while the server answers, so
-  // the Lobby and the screen are drawn together (no Lobby on its own for a
-  // moment first, docs/loading-screens.md).
-  const raidHall = returnToRaidHub
-    ? accountsUI.loadRaids().catch(() => undefined)
-    : undefined;
-  const reply = await request("leave", {
-    token: sessionStorage.getItem("arena-token"),
-  });
-  await raidHall;
-  if (!reply.ok) {
-    if (socket.id === leavingConnection && myId === leavingPlayer)
-      setInputSessionReady(inputBeforeLeave);
-    scene?.syncInputClock();
-    toast(t("hub.toast.leaveFailed"), "error");
-    return;
-  }
-  // You stepped out of your party's room: you stay in the party, and the
-  // Lobby offers Rejoin instead of pulling you straight back in.
-  if (leftCode && party?.room?.code === leftCode && !partyLeader())
-    setPartyRoomLeft(leftCode);
-  setRaidRoomReturn(undefined);
-  sessionStorage.removeItem("arena-token");
-  lobbySelection.reset();
-  setSavingRoomPick("");
-  nextLockAttempt();
-  setState(undefined);
-  setMyId("");
-  setLocal(undefined);
-  setPending([]);
-  setOwedSteps(0);
-  setScreen("");
-  renderMenu();
-  $<HTMLDialogElement>("dialog").close();
-  setMenuOpen(false);
-  if (returnToRaidHub)
-    await accountsUI.showRaids(
-      returnToRaidHub.boss,
-      returnToRaidHub.tab,
-      returnToRaidHub.spire,
-      undefined,
-      true,
-    );
-}
-/** The spectator bar's arrows: drawn, not the ‹ › glyphs, which some
- * phones' fonts drew tiny and off centre in the big buttons. */
-const spectateArrow = (back: boolean) =>
-  `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${back ? "M15 5 8 12l7 7" : "M9 5l7 7-7 7"}"/></svg>`;
-/** What the bar last showed: rebuilt only when it changes, so a tap is
- * never lost to a button replaced under the finger. */
-let spectateShown = "";
-function renderPvpSpectator() {
-  const banner = $("spectate");
-  const target = state && pvpSpectator.target(state, myId);
-  banner.classList.toggle("pvp-spectator", !!target);
-  setHudHidden(banner, !target);
-  if (!state || !target) {
-    spectateShown = "";
-    return;
-  }
-  const candidates = pvpSpectator.candidates(state, myId);
-  const alive = state.players.filter((p) => p.hp > 0 && !p.out).length;
-  const off = candidates.length < 2 ? " disabled" : "";
-  const markup = `<button type="button" data-spectate-step="-1" aria-label="${t("match.spectate.previous")}"${off}>${spectateArrow(true)}</button><span class="spectator-copy"><small>${t("match.spectate.out", { n: alive })}</small><b>${t("match.spectate.watching", { name: escape(target.name) })}</b></span><button type="button" data-spectate-step="1" aria-label="${t("match.spectate.next")}"${off}>${spectateArrow(false)}</button>`;
-  if (spectateShown === markup && banner.querySelector(".spectator-copy"))
-    return;
-  spectateShown = markup;
-  banner.innerHTML = markup;
-  banner
-    .querySelectorAll<HTMLButtonElement>("[data-spectate-step]")
-    .forEach((button) => {
-      button.onclick = () => {
-        if (!state) return;
-        pvpSpectator.cycle(state, myId, Number(button.dataset.spectateStep));
-        renderPvpSpectator();
-      };
-    });
-}
 
 /** The first match's coach (battle-coach.ts), over the court. */
 const coach = createCoach({
@@ -2709,101 +1155,24 @@ const menuDeps = {
 };
 export type MenuDeps = typeof menuDeps;
 bindMenu(menuDeps);
-/** The room the coach was last decided for (once per room). */
-let coachRoom = "";
 /**
- * A new player's match against a bot, while Getting started still has it
- * to do: the coach runs until the match ends.
+ * What the match's watch overlay, spectator bar and coach (battle/) use of
+ * main.ts, handed over once, here, where their code was: after the coach
+ * is made.
  */
-function syncCoach() {
-  const live =
-    !!state &&
-    !!myId &&
-    !!state.vsBot &&
-    state.phase !== "lobby" &&
-    state.phase !== "finished";
-  if (!live) {
-    if (coach.running) coach.stop();
-    return;
-  }
-  if (coach.running || coachRoom === state!.code) return;
-  coachRoom = state!.code;
-  const g = guide.view();
-  if (g.active && !g.done.bot) coach.start();
-}
-/**
- * What the hub's own bookkeeping (syncHub) last saw from a battle. It runs
- * with every snapshot, 30 times a second, and nearly always finds nothing
- * new: it closes the Lobby and the Plaza, places the chat button, repaints
- * its badge. So in a battle it runs when something it reads changed, and
- * once a second besides (a setting changed in the battle menu, an account
- * that finished loading).
- */
-let battleHubSeen = "";
-function syncHubInBattle() {
-  const s = state;
-  const key = s
-    ? `${s.code}:${s.phase}:${!!s.practice}:${!!s.vsBot}:${s.mode ?? ""}:${s.players.length}:${s.watchers?.length ?? 0}:${s.raid ? s.raid.partySize : "-"}:${myId ?? ""}:${watching ?? ""}:${connected}:${!!party}:${!!accountsUI?.account}:${Math.floor(performance.now() / 1000)}`
-    : "";
-  if (s && key === battleHubSeen) return;
-  battleHubSeen = key;
-  syncHub();
-}
-/**
- * The battle HUD's words, read once: the HUD is written with every
- * snapshot, and a language change loads the game again.
- */
-const HUD = {
-  ready: t("match.hud.ready"),
-  exArmed: t("match.hud.exArmed"),
-  practice: t("match.hud.practice"),
-  overtime: t("match.hud.overtime"),
-  ring: t("match.hud.ring"),
-  raid: t("match.hud.raid"),
-  spire: t("spire.name"),
-  practiceKind: t("match.hud.practiceKind"),
-  boss: t("match.hud.boss"),
-  online: t("match.hud.online"),
-  dash: t("match.keys.dash"),
-  jump: t("match.keys.jump"),
-  blue: t("match.hud.blue"),
-  red: t("match.hud.red"),
-  rush: t("match.hud.rush"),
-  crown: t("match.hud.crown"),
-  exTitle: t("match.hud.exTitle", {
-    cost: EX.cost,
-    damage: Math.round((EX.damage - 1) * 100),
-    radius: Math.round((EX.radius - 1) * 100),
-  }),
+const matchSideDeps = {
+  $,
+  escape,
+  touch,
+  partyRulesNote,
+  pvpSpectator,
+  coach,
+  guide,
 };
-/**
- * A skill button's "Name: what it does", written with every snapshot:
- * worded once per ability (kitOf keeps the same objects), not per frame.
- */
-const hudTitles = new WeakMap<Ability, string>();
-function hudTitle(a: Ability) {
-  let title = hudTitles.get(a);
-  if (title === undefined) hudTitles.set(a, (title = skillTitle(a)));
-  return title;
-}
-/**
- * The words over a combo payoff, from what the server sends: a combo mark's
- * English name ("Soaked"), "REAPED" (Wraith Hunt), or "EX <skill>" for an
- * EX cast. Worded once per pop (comboText), never per frame.
- */
-function comboWords(abilityId: string | undefined, combo: string) {
-  if (abilityId === "ex-cast")
-    return t("battle.float.ex", {
-      name: shownSkillName(combo.replace(/^EX /, "")).toUpperCase(),
-    });
-  if (combo === "REAPED") return t("battle.float.reaped");
-  return t("battle.float.combo", {
-    name: shownComboName(combo).toUpperCase(),
-  });
-}
-/** The badge's phase word ("COUNTDOWN"...), by phase. */
-const hudPhase = (phase: string) =>
-  translated(`match.phase.${phase}`, phase.toUpperCase());
+export type MatchSideDeps = typeof matchSideDeps;
+bindWatchOverlay(matchSideDeps);
+bindSpectator(matchSideDeps);
+bindMatchSync(matchSideDeps);
 // The connection itself and what the server says to everyone
 // (net/session-events.ts).
 registerSessionEvents(socket, {
@@ -2868,67 +1237,10 @@ socket.on("invite-declined", (data: unknown) => {
   invitesChanged();
 });
 // In-game chat (docs/chat-plan.md).
-socket.on("chat", (line: ChatLine) => {
-  chat.receive(line);
-  // In a battle: a bubble over the speaker, and the feed under the button.
-  // A watcher's line has no fighter: it goes in the feed only.
-  if (line.channel === "room" && (line.fighter || line.watcher) && state) {
-    const speaker = state.players.find((p) => p.id === line.fighter);
-    const me = state.players.find((p) => p.id === myId);
-    const plate = line.fighter
-      ? document.querySelector<HTMLElement>(
-          `.battle-nameplate[data-fighter="${CSS.escape(line.fighter)}"]`,
-        )
-      : null;
-    const mine = line.from.id === accountsUI?.account?.id;
-    battleChat.receive(
-      line.quick ? quickLine(line.quick) : (line.text ?? ""),
-      line.from.name,
-      plate,
-      mine ||
-        (!line.watcher &&
-          (!!state.raid ||
-            (!!speaker &&
-              (me
-                ? teamOf(speaker) === teamOf(me)
-                : // Watching (no side): the name takes its side's colour,
-                  // Blue as a teammate's, Red as a rival's, like the score
-                  // badge (the server sends a watcher players' emotes only).
-                  teamOf(speaker) === 0)))),
-      !!line.quick && quickKind(line.quick) === "emote",
-      !!line.watcher && !mine,
-    );
-  }
-  // Nearby lines pop over the speaker's head. On the Plaza the server
-  // pops other players' Plaza emotes through the Plaza's state, which
-  // leaves out your own fighter: yours pops from your line here, so an
-  // emote sent from the chat's quick chips shows over you too (the Emote
-  // button's already has: the scene doesn't show it twice).
-  if (line.channel !== "place") return;
-  // The emote check reads the preset's own text; the bubble, its words in
-  // the player's language (quick-line.ts).
-  const said = line.quick ? quickText(line.quick) : (line.text ?? "");
-  const text = line.quick ? quickLine(line.quick) : said;
-  if (hubScene === "plaza") {
-    const mine = line.from.id === accountsUI?.account?.id;
-    if (
-      mine ||
-      !(line.quick && (PLAZA_EMOTES as readonly string[]).includes(said))
-    )
-      plaza?.say(line.from.id, text);
-  }
-});
-socket.on("chat-config", (data: { freeText?: unknown } | null) => {
-  chat.setFreeText(data?.freeText === true);
-  // Friends' messages that came while you were away (a dot on the chat).
-  const me = accountsUI?.account;
-  if (me && !me.guest)
-    void request("chat-unread", {}, true).then((reply) => {
-      const unread = (reply as { unread?: unknown }).unread;
-      if (reply.ok && unread && typeof unread === "object")
-        chat.setUnread(unread as Record<string, number>);
-    });
-});
+socket.on("chat", (line: ChatLine) => onChatLine(line));
+socket.on("chat-config", (data: { freeText?: unknown } | null) =>
+  onChatConfig(data),
+);
 socket.on("party-room", (data: unknown) => {
   const parsed = partyRoomSchema.safeParse(data);
   if (!parsed.success || !party) return;
@@ -2973,85 +1285,7 @@ afterPhaser(() => {
   kit.syncBossPrepaint(state);
   if (state.phase !== "lobby") renderBattle();
 });
-/** Your win streak's flame on your name (BOUNTY): asked once a room, the
- *  server reads it from the database. */
-let streakSent = "";
-function syncStreak() {
-  const key = state?.code ?? "";
-  if (!key || streakSent === key) return;
-  streakSent = key;
-  void request("streak", {});
-}
-/** Wear your best mastery tier for the fighter you've picked (lobby only). */
-let flairSent = "";
-function syncFlair(me: Fighter) {
-  const tier = masteryTier(masteryMatches(me.character))?.name ?? null;
-  const key = `${state?.code}:${me.character}:${tier}`;
-  if ((me.flair ?? null) === tier || flairSent === key) return;
-  flairSent = key;
-  void request("flair", { tier });
-}
-function predict(p: Fighter, input: Input, time: number) {
-  const run = p === local ? stepRaidCarry(p, raidCarryNow, input, time) : input;
-  predictFighter(p, run, time, !!state?.raid);
-}
 
-function dialog(html: string) {
-  setMenuOpen(true);
-  // Pin the page before showModal moves focus, rather than after its mutation.
-  setScrollLock(true);
-  setDialogContent($<HTMLDialogElement>("dialog"), html);
-  // Switching screens inside an open dialog (Settings → Controls) keeps it open.
-  if (!$<HTMLDialogElement>("dialog").open)
-    $<HTMLDialogElement>("dialog").showModal();
-  $("close-dialog").onclick = () => {
-    $<HTMLDialogElement>("dialog").close();
-    setSettingsOpen(false);
-    setMenuOpen(false);
-  };
-}
-/** Result screen → Change fighter: a pick is the rematch, with that fighter. */
-function showFighterPicker() {
-  const me = state?.players.find((p) => p.id === myId);
-  if (!me) return;
-  dialog(fighterPickerMarkup(me.character));
-  for (const b of Array.from(
-    document.querySelectorAll<HTMLButtonElement>("#dialog [data-fp-pick]"),
-  ))
-    b.onclick = async () => {
-      const id = b.dataset.fpPick as CharacterId;
-      $<HTMLDialogElement>("dialog").close();
-      setMenuOpen(false);
-      const reply = await request("rematch", { character: id });
-      if (!reply.ok)
-        return toast(reply.error ?? t("hub.toast.tryAgain"), "error");
-      // It is your fighter from now on, in the Lobby too.
-      setSelected(id);
-      rememberHomeFighter(id);
-    };
-}
-/**
- * The Settings leave button. Outlined red normally; bolder, with what it
- * costs, while a match is actually under way.
- */
-function leaveButton() {
-  if (state?.practice) return "";
-  const live =
-    !!state &&
-    !state.practice &&
-    ["briefing", "countdown", "playing", "intermission", "paused"].includes(
-      state.phase,
-    );
-  if (!live)
-    return `<button id="exit-room" class="secondary btn-secondary leave-button">${iconLabel("leave", t("settings.leave.room"))}</button>`;
-  if (state!.raid) {
-    const others = state!.players.filter(
-      (p) => isRaider(p) && !p.out && p.id !== myId,
-    ).length;
-    return `<button id="exit-room" class="secondary btn-secondary leave-button is-costly"><span>${buttonIcon("leave")}${t("settings.leave.raid")}</span><small>${others ? t("settings.leave.raidTeam") : t("settings.leave.raidEnds")}</small></button>`;
-  }
-  return `<button id="exit-room" class="secondary btn-secondary leave-button is-costly"><span>${buttonIcon("leave")}${t("settings.leave.match")}</span><small>${t("settings.leave.matchCost")}</small></button>`;
-}
 /** The server's state, for Settings → About (there only while it's off). */
 const connection = { text: t("hub.connection.connecting"), online: false };
 /**
@@ -3198,11 +1432,6 @@ document.addEventListener("keydown", (e) => {
 });
 renderMenu();
 
-/** A fighter's rig mid-attack (a basic or skill pose); no rig, no attack. */
-const attacking = (rig: FighterVisual | undefined) =>
-  !!rig &&
-  (rig.controller.state === "basic" ||
-    rig.controller.state.startsWith("skill"));
 /**
  * What the battle renderer (battle/battle-renderer.ts) uses of main.ts,
  * handed over once, here, where its code was.
@@ -3258,9 +1487,7 @@ const arenaSceneDeps = {
   BEARING_LIFT,
   pvpSpectator,
   coach,
-  attacking,
   battleLoadMarks,
-  arenaWait,
   moundChurn,
   raidAttackKey,
   measureRaidControls,
@@ -3324,7 +1551,6 @@ const battleHudDeps = {
   syncRevealFlip,
   scheduleRevealEnd,
   skinOf,
-  identityOf,
   rushLabel,
   crownLabel,
   renderWatchOverlay,
@@ -3378,205 +1604,23 @@ function startupStage(): StartupStage {
   return "account";
 }
 startStartupCurtain(startupStage);
-const accounts = new AccountUI({
-  selectedCharacter: () => selected,
-  giftState,
-  openGift: () => showGift(true),
-  reportPhoto: (photo, name) => reportPhoto(photo, name),
-  // Match history's "Play the Hard bot again": the bot bar's own start.
-  playBot: (level) => void lobbyPlay(`bot-${level}`),
-  chooseFighter: (id) => {
-    if (id === selected) return;
-    setSelected(id);
-    rememberHomeFighter(id);
-    renderMenu();
-    syncHub();
-  },
-  // Logged in on another device: its last pick, unless a room holds yours.
-  restoreFighter: (id) => {
-    if (id === selected || state) return;
-    setSelected(id);
-    rememberHomeFighter(id);
-    renderMenu();
-    syncHub();
-  },
-  toLobby: () => setHubScene("lobby"),
-  // On the Plaza your card opens over it, not back in the Lobby.
-  profileHost: () =>
-    hubScene === "plaza" && document.body.dataset.hubScene === "plaza"
-      ? (document.querySelector<HTMLElement>(".plaza-layer") ?? undefined)
-      : undefined,
-  openDialog: dialog,
-  startRaid: (boss, options) => void startRaid(boss, options),
-  startSpire: (options) => void startSpire(options),
-  // Back from Raids or the Spire opened from PLAY: PLAY again, unless it
-  // can't open now (a coached first match, a party member who follows).
-  playModes: (tab) => {
-    const g = guide.view();
-    const size = party?.members.length ?? 0;
-    if ((g.active && !g.done.bot) || (size > 1 && !partyLeader())) return;
-    playModes("quick", tab);
-  },
-  raidParty: () => {
-    const me = accountsUI.account?.id;
-    return {
-      party:
-        party && party.members.length > 1
-          ? party.members.map((m) => ({
-              id: m.id,
-              name: m.name,
-              character: (Object.hasOwn(CHARACTERS, m.character)
-                ? m.character
-                : "voltkit") as CharacterId,
-              leader: m.id === party!.leader,
-              me: m.id === me,
-            }))
-          : [],
-      leader: !party || party.members.length < 2 || partyLeader(),
-      inRoom: !!myId,
-    };
-  },
-  askToJoin: (playerId) => askToJoinParty(playerId),
-  inviteToParty: async (playerId) => {
-    const reply = await request("party-invite", {
-      playerId,
-      character: selected,
-    });
-    if (reply.ok) setPartyCharacterSent(selected);
-    if (inviteStands(reply)) noteInviteSent(playerId, false);
-    return { ok: !!reply.ok, error: reply.error };
-  },
-  invitedFriends,
-  startAdventure: (mode) => void startAdventure(mode),
-  joinRoom: (code) => void joinByCode(code),
-  friendsRoom: () => ({
-    code: myId && state?.phase === "lobby" ? state.code : undefined,
-    canCreate: !myId && !watching,
-    canInvite:
-      !!myId &&
-      state?.phase === "lobby" &&
-      !state.practice &&
-      !state.vsBot &&
-      state.players.length < ((state.mode ?? "duel") === "duel" ? 2 : 4),
-  }),
-  inviteFriend: async (playerId) => {
-    const reply = await request("room-invite", { playerId });
-    if (inviteStands(reply)) noteInviteSent(playerId, true);
-    return reply;
-  },
-  // In a private room Friends takes the picker's place; closing it brings
-  // the picker back (UI remodel step 6).
-  messageFriend: (id, name) => chat.openFriend(id, name),
-  friendsHost: () =>
-    myId && !watching
-      ? ($("menu").querySelector<HTMLElement>(":scope > .room-screen") ??
-        undefined)
-      : undefined,
-  onFriendsClosed: () => {
-    if (myId && !watching && $("menu").querySelector(":scope > .room-screen"))
-      renderRoom(false);
-  },
-  watchRoom: (code) => {
-    if (myId) return toast(t("hub.toast.leaveRoomFirst"), "warn");
-    void watchRoom(code);
-  },
-  notify: toast,
-  announce: (list) => announcements.receive(list),
-  beforeSignOut: async () => {
-    roomInvites.clear();
-    if (plaza) {
-      setWantedPlazaClosed(true);
-      plaza.close();
-      setWantedPlazaClosed(false);
-    }
-    if (myId) await leave(false);
-  },
-  onSession: (token, accountId) => {
-    const attempt = ++authConnectionAttempt;
-    if (!token) roomInvites.clear();
-    // Signed out: this device stops getting the last player's notifications.
-    if (!token) void turnPushOff();
-    if (!token || (accountId && accountId !== replacedAccount)) {
-      setReplacedAccount(null);
-      sessionStorage.removeItem("arena-session-replaced");
-    }
-    const previous = (
-      socket.auth as { accessToken?: string | null } | undefined
-    )?.accessToken;
-    socket.auth = socketAuth(token);
-    if (replacedAccount) return;
-    // Already connecting or connected with this login: nothing to do. A
-    // second connect() while the first waits for the server sends the
-    // CONNECT again on the same connection, which the server once took for
-    // another device ("Playing on another device" on the sign-up
-    // confirmation link, which announces the login twice; 25 Nov 2026).
-    if (previous === token && socket.active) return;
-    if (previous !== token) socket.disconnect();
-    void waitForServer()
-      .then(() => {
-        // A sign-out/auth switch cancels older attempts. Token refreshes keep
-        // this attempt and connect with the latest token in socket.auth.
-        if (!replacedAccount && authConnectionAttempt === attempt)
-          socket.connect();
-      })
-      .catch(() => {
-        /* The startup panel owns the retry action. */
-      });
-  },
-  onToken: (token) => {
-    // Keep the live connection's login fresh (tokens expire hourly) and use
-    // the new token if the socket ever has to reconnect.
-    socket.auth = socketAuth(token);
-    if (socket.connected) socket.emit("token", { token });
-    // A connection the server refused or closed (an hour-old token on a
-    // phone waking up) never retries by itself: without this, a player sat
-    // in the game offline to their friends until they reloaded.
-    // Not while closed for the background: coming back reconnects.
-    else if (!replacedAccount && !socket.active && !backgroundExit.away)
-      socket.connect();
-  },
-  onChange: () => {
-    loadMastery();
-    rosterScreen?.refresh();
-    // The account's level arrived: the iPhone beta may be due (from level 2).
-    iphoneBeta.sync();
-    // Re-render only when something the menu shows actually changed.
-    const shown = JSON.stringify([
-      accountsUI?.account ?? null,
-      !!accountsUI?.session,
-      accountsUI?.checked,
-      accountsUI?.raidLook ?? null,
-      accountsUI?.raidClears ?? null,
-      accountsUI?.economy?.looks ?? null,
-      accountsUI?.economy?.journey ?? null,
-      accountsUI ? (lobbySpire()?.key ?? null) : null,
-      // The pet that stands with your fighter (Take along in the Shop).
-      accountsUI?.companion ?? null,
-    ]);
-    // Your den, and the one the server has (accounts.ts chooseDen): only
-    // the Lobby's stage and what your party is told follow them, so a den
-    // tapped in the picker changes those in place. The whole menu drawn
-    // again for it was most of the wait between the tap and the den
-    // (owner, 9 Dec: switching dens had a delay).
-    const dens = JSON.stringify([
-      accountsUI?.dens ?? null,
-      accountsUI?.denSaved ?? null,
-    ]);
-    const denChanged = dens !== densShown;
-    densShown = dens;
-    // An open den sheet shows your new dens, level and coins.
-    refreshDenPicker(denHooks);
-    if (shown === accountShown) {
-      if (denChanged && (!state || state.phase === "lobby")) renderMenu();
-      return;
-    }
-    accountShown = shown;
-    if (!state || state.phase === "lobby") {
-      setScreen("");
-      renderMenu();
-    } else renderBattle();
-  },
-});
+/**
+ * What AccountUI's hooks (app/account-wiring.ts) use of main.ts, handed
+ * over once, here, just before AccountUI is made with them.
+ */
+const accountWiringDeps = {
+  announcements,
+  backgroundExit,
+  chat,
+  guide,
+  iphoneBeta,
+  leave,
+  roomInvites,
+  socket,
+};
+export type AccountWiringDeps = typeof accountWiringDeps;
+bindAccountWiring(accountWiringDeps);
+const accounts = new AccountUI(accountHooks());
 setAccountsUI(accounts);
 // Every fighter you pick is kept with your account too (migration 108).
 onHomeFighterRemembered((id) => accountsUI.saveFighter(id));

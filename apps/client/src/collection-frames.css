@@ -1,6 +1,7 @@
 /* Collection portrait frames (Candy, Garden, Festival, Winter, Seaside,
    Steamworks, Borealis; the reward frames for owning every Void Knight,
-   Cyber Mecha or Arcade skin; and the Weekend Cup's, for its winner).
+   Cyber Mecha or Arcade skin; the Weekend Cup's, for its winner; and the
+   Founder pack's).
    Artwork is drawn as scalable SVG so the same frame reads clearly from a
    small identity portrait up to the large fitting-room review. ::before is
    the ring (viewBox -70…70 around a radius-50 portrait, hence inset -20%),
@@ -18,7 +19,8 @@
   [data-cosmetic="borealis-frame"],
   [data-cosmetic="laurel-frame"],
   [data-cosmetic="crown-frame"],
-  [data-cosmetic="weekend-cup-frame"]
+  [data-cosmetic="weekend-cup-frame"],
+  [data-cosmetic="founder-frame"]
 ) {
   box-shadow: none;
 }
@@ -35,7 +37,8 @@
     [data-cosmetic="borealis-frame"],
     [data-cosmetic="laurel-frame"],
     [data-cosmetic="crown-frame"],
-    [data-cosmetic="weekend-cup-frame"]
+    [data-cosmetic="weekend-cup-frame"],
+    [data-cosmetic="founder-frame"]
   )::before {
   content: "";
   position: absolute;
@@ -57,7 +60,8 @@
     [data-cosmetic="borealis-frame"],
     [data-cosmetic="laurel-frame"],
     [data-cosmetic="crown-frame"],
-    [data-cosmetic="weekend-cup-frame"]
+    [data-cosmetic="weekend-cup-frame"],
+    [data-cosmetic="founder-frame"]
   )::after {
   content: "";
   position: absolute;
@@ -280,6 +284,37 @@
   );
 }
 
+/* Founder (the Founder pack's, never sold for coins; docs/founder/):
+   midnight indigo and platinum, a keystone gem holding a heart on top.
+   Still: no effect (owner, 15 Dec). Its rarity edge and halo take the
+   Founder colours (--founder, poster tokens.css), never the gold of what to
+   press. */
+.raid-cosmetic-preview[data-cosmetic="founder-frame"]::before {
+  background-image: url("./frames/collection-founder-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="founder-frame"]::after {
+  top: -30%;
+  left: 50%;
+  width: 44%;
+  height: 31%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-founder-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="founder-frame"] {
+  --frame-glow: color-mix(in srgb, var(--founder, #8c9bff) 67%, transparent);
+}
+.raid-cosmetic-preview[data-cosmetic="founder-frame"][data-tier="legendary"]
+  > .tier-fx {
+  background: conic-gradient(
+    from var(--tier-turn),
+    var(--founder, #8c9bff),
+    #eef2fb,
+    var(--founder-deep, #2b3480),
+    #eef2fb,
+    var(--founder, #8c9bff)
+  );
+}
+
 /* ---- The Look sets added on 25 Nov 2026 (docs/shop-new-items.md) ----
    Their frames, and the small pictures of their other pieces, live here
    rather than in style.css. */
@@ -402,36 +437,6 @@
     0 0 0 3px #14305a,
     0 0 0 4px #4dffb8,
     0 0 10px 3px #b48cff66;
-}
-
-/* Colours restyle the portrait (in play, the rig recolours the textures). */
-.raid-cosmetic-preview[data-cosmetic="seaside-colours"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="seaside-colours"]
-  > svg {
-  filter: sepia(0.75) hue-rotate(-22deg) saturate(1.9) brightness(1.06);
-}
-.raid-cosmetic-preview[data-cosmetic="steamworks-colours"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="steamworks-colours"]
-  > svg {
-  filter: sepia(0.95) saturate(1.7) brightness(0.92);
-}
-.raid-cosmetic-preview[data-cosmetic="borealis-colours"] > svg,
-:is(
-    .raid-party-avatar,
-    .raid-score-avatar,
-    .player-avatar
-  )[data-raid-cosmetic~="borealis-colours"]
-  > svg {
-  filter: grayscale(0.3) sepia(0.6) hue-rotate(105deg) saturate(2)
-    brightness(0.9);
 }
 
 /* Auras: a ring under the portrait in the set's style. */

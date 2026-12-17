@@ -1,9 +1,12 @@
 import { expect, test } from "@playwright/test";
 import {
   createRoom,
+  leaveRaids,
   openLobby,
   openPlayPanel,
   pickRoomMode,
+  pushUntilBattle,
+  skipTour,
   snap,
 } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
@@ -331,6 +334,123 @@ test("the Reveal and the countdown fill the whole screen on an iPhone held sidew
     });
     await expect(overlay).toBeEmpty();
     await expect(overlay).toBeHidden();
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
+// A duel that follows a raid clear (owner, 16 Dec 2026: "the Reveal and
+// I'm ready show after we are in the match, both sides in view"). A clear
+// marks the overlay to wait for the boss's fall (raid-victory-reveal: the
+// overlay invisible for 2.4 s whenever it shows), and only the raid took
+// the mark off again. Left from its results, the mark stayed: every PvP
+// battle after it opened on the court, the HUD and both fighters, and the
+// Reveal faded in over them. Each mode now states all the overlay's marks
+// (overlay.ts setOverlayMarks), so the Reveal covers the court in the very
+// frame the battle shows.
+test("the Reveal covers the court at once in a duel that follows a raid clear", async ({
+  browser,
+}, info) => {
+  test.setTimeout(180_000);
+  const context = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    await skipTour(page);
+    const errors = await openLobby(page);
+    await page.evaluate(() =>
+      (window as any).__room("raid", { boss: "grumblecrag" }),
+    );
+    await openPlayPanel(page);
+    await createRoom(page);
+    await pushUntilBattle(page);
+    const overlay = page.locator("#arena-overlay");
+    await page.evaluate(() => {
+      const w = window as any;
+      w.__snap.phase = "finished";
+      w.__snap.raid.result = "victory";
+      w.__push();
+    });
+    // The clear's results, after the boss's fall.
+    await expect(overlay).toHaveClass(/\braid-victory-reveal\b/);
+    await expect(overlay.locator(".rc-card.is-victory")).toBeVisible();
+    // Out by the results' own exit: the Raids screen, then the Lobby.
+    await page.locator("#raid-exit").tap();
+    await expect(page.locator("body")).not.toHaveClass(/\bbattle-active\b/);
+    await expect
+      .poll(async () => {
+        if (await page.locator(".raid-screen:not(.is-leaving)").count())
+          await leaveRaids(page);
+        return page.locator("#lobby-play").isVisible();
+      })
+      .toBe(true);
+
+    // The next room: a duel against a bot, straight into its briefing as
+    // the server starts one (the reply, then the room's snapshot). From
+    // here every frame is looked at: while the battle shows in its
+    // briefing, the Reveal is over it, whole and opaque.
+    await page.evaluate(() => {
+      const w = window as any;
+      w.__room("pvp", { mode: "duel", phase: "briefing" });
+      w.__snap.vsBot = "normal";
+      const reply = w.__reply;
+      w.__reply = (ev: string, data: unknown) => {
+        if (ev !== "bot-match") return reply(ev, data);
+        setTimeout(() => w.__push(), 0);
+        return { ok: true, id: "me", token: "t", code: w.__snap.code };
+      };
+      w.__briefingFrames = 0;
+      w.__courtShowed = [] as string[];
+      const tick = () => {
+        const ov = document.getElementById("arena-overlay")!;
+        if (document.body.classList.contains("battle-active")) {
+          w.__briefingFrames++;
+          const look = getComputedStyle(ov);
+          const r = ov.getBoundingClientRect();
+          const covers =
+            !!ov.querySelector(".match-reveal") &&
+            look.visibility === "visible" &&
+            Number(look.opacity) === 1 &&
+            r.left <= 0 &&
+            r.top <= 0 &&
+            r.right >= innerWidth &&
+            r.bottom >= innerHeight;
+          if (!covers && w.__courtShowed.length < 5)
+            w.__courtShowed.push(
+              `frame ${w.__briefingFrames}: "${ov.className}" opacity ${look.opacity} ${look.visibility}`,
+            );
+        }
+        w.__watchFrame = requestAnimationFrame(tick);
+      };
+      w.__watchFrame = requestAnimationFrame(tick);
+      document.querySelector<HTMLButtonElement>("#bot-match")!.click();
+    });
+    await expect(overlay.locator(".match-reveal")).toHaveCount(1);
+    // Past the 2.4 s the mark kept the overlay invisible for, and then until
+    // more than five frames of the battle have been looked at. Counted in
+    // frames, not time: the first time a court shows, its floor and
+    // surround are painted in one long task (about 0.9 s here, several
+    // seconds on a slow CI runner), so a 3 s window saw only the four
+    // frames before it (#1383, #1386, 16 Dec).
+    await page.waitForTimeout(3000);
+    await expect
+      .poll(() => page.evaluate(() => (window as any).__briefingFrames), {
+        timeout: 90_000,
+      })
+      .toBeGreaterThan(5);
+    const seen = await page.evaluate(() => {
+      const w = window as any;
+      cancelAnimationFrame(w.__watchFrame);
+      return { frames: w.__briefingFrames, court: w.__courtShowed };
+    });
+    expect(seen.frames).toBeGreaterThan(5);
+    expect(seen.court, "frames with the court in view").toEqual([]);
+    await expect(overlay).not.toHaveClass(/\braid-victory-reveal\b/);
+    await snap(page, info, "reveal-after-raid-clear-844x390");
     expect(errors).toEqual([]);
   } finally {
     await context.close();

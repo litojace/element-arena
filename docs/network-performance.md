@@ -152,13 +152,25 @@ frame gaps over 250 ms (loading, stalls, background tabs) and every frame
 while a menu or dialog is open or the round is not being played. It steps
 down after two consecutive slow 4 s windows (median slower than ~45 fps, or
 a tenth of the window's time spent in frames missing 30 fps) and steps up
-after five comfortable ones (90% of frames at ~58 fps or better and at most
-2% of the time stuttering). A level it had to leave is not tried again on
+after five comfortable ones (an average of 57 fps or better, 90% of frames
+at ~45 fps or better and at most 2% of the time stuttering; until 15 Dec
+2026 it asked 90% of frames at ~58 fps, which frames timed after their work
+never show on Android, so no Android phone on Auto ever stepped up). A level it had to leave is not tried again on
 that device for a week. The level is remembered per device. Before it has
 learned a device, Auto starts at Low when the device reports 2 GB of memory
-or less, or Auto already found it slow in the Plaza (the Plaza's own rule,
-`autoChoosesLow`), so an older phone's first battle does not lag while Auto
-measures; at Medium on Android; at High otherwise. It steps up after a
+or less, or Auto found it slow in the Plaza within the last week (the
+Plaza's own rule, `autoChoosesLow`; the verdict lasts `AUTO_LOW_DAYS`, 7,
+then the Plaza measures afresh, since 15 Dec 2026: before, one slow spell
+held a phone at Low for good), so an older phone's first battle does not lag
+while Auto measures; at Low on Android too (Medium until 15 Dec 2026: an
+8 GB Android phone stuttered 31% of its first battle's opening at Medium's
+2× density, 1.28 Mpx against Low's 0.52 Mpx, until Auto stepped down about
+11 s in; a capable phone climbs back to Medium in about 23 s and High in
+about 46 s, once, since the level is remembered); at High otherwise. On Auto each
+match report says where the match started (`start`) and why (`startWhy`:
+`plaza`, `memory`, `software`, `android`, `default` for a new device,
+`learned`, `measured` or `ceiling` after that), since `quality` is the level
+at the end. It steps up after a
 comfortable stretch if the device copes. Manual High/Low always win;
 choosing Auto again forgets what it learned and re-measures. Reduced motion
 keeps its own stricter limits at every level.
@@ -1854,6 +1866,258 @@ an ordinary frame and in one forced to 1.3 s; each fails with its rule
 taken out). The lamp post test there also leaves out a walk
 with a frame over a second now, as the first test always did.
 
+### 28. A stage's rig is painted once (15 Dec 2026)
+
+The owner, 15 Dec: Mythic skins (Goldmend and the Void Knights, Stage III
+most of all) make the Lobby lag, on a PC (3440×1440, 164 Hz) and on phones.
+The PC's read-out in the Lobby said where not to look: page 164 Hz, fighter
+59 fps, a quarter of its frames late, our own drawing 0.4 ms a frame. The
+time was not in the game's script.
+
+**Cause.** The menus' stages (`shop-preview.ts`: the Lobby, the Shop, the
+Wardrobe, the pick room) draw a fighter's rig with Phaser's canvas renderer,
+and their parts came from Phaser's SVG loader, which leaves each texture an
+`<img>` whose source is the SVG. WebGL uploads such an image once. A 2D
+canvas renders its vectors again on every `drawImage`: every part's paths,
+masks, patterns and filters, sixty times a second. Battles never did this
+(`fighter-prepaint.ts` paints each layer once), nor the Plaza
+(`plaza/plaza-sprite.ts`, for the same reason); the stages did.
+
+Measured in Chromium, four draws a frame of one 300×300 SVG image against a
+painted copy of it:
+
+| Paths in the image | SVG image, software raster | SVG image, GPU raster\* | Painted copy |
+| ------------------ | -------------------------- | ----------------------- | ------------ |
+| 10                 | 2.0 ms                     | 35 ms                   | 3 / 34 ms    |
+| 300                | 13.3 ms                    | 299 ms                  | 3 / 34 ms    |
+| 3,000              | 123 ms                     | 2,764 ms                | 3 / 34 ms    |
+
+Software raster: the page's own CPU time a frame. \*GPU raster: the
+browser's GPU process, here a software Vulkan device (SwiftShader), so only
+the ratios mean anything. There the page's script stayed at 2 to 5 ms
+whatever the image held: the work lands where the game's frame timer cannot
+see it, which is what the PC's read-out showed.
+
+On the Lobby's canvas, 30 frames drew 496 SVG images with a Goldmend at
+Stage III (its light layers are extra images, each with a blur filter) and
+390 with a Void Knight or a champion's own look.
+
+**Fix.** A stage asks for its rig parts to be kept as pixels
+(`animation/rig-raster.ts`, `keepRigPartsAsPixels`): each part is painted
+once into a canvas the moment its texture is added, handed over as an
+`ImageBitmap`, and drawn from that. The SVG image is kept beside it, and
+every part is painted again when the page is shown after being hidden,
+because Safari may let a canvas's pixels go meanwhile (`rig-health.ts`).
+
+It needs the rig's crop boxes measured from the art (`docs/rig-bounds.md`).
+With the hand-set boxes before them, a Goldmend's parts were cropped to
+340 × 270 art units each: painted at a 3× phone's scale, the Lobby's three
+looks (the one on show and its two neighbours) held 100 MB of pixels, and
+drawing such a bitmap cost as much as rendering its SVG. With measured
+boxes they hold 14 MB at 3× and 7 MB at 2×.
+
+**Measured** (the Lobby, Voltkit in Goldmend at Stage III with a Mythical
+pet, 844×390 at 1×, the den hidden, variants interleaved in one page,
+medians; headless Chromium, not a phone):
+
+| A frame's raster work               | Parts as SVG images | Parts painted once | Nothing of the fighter drawn |
+| ----------------------------------- | ------------------- | ------------------ | ---------------------------- |
+| Software raster, the page's CPU     | 12.3 ms             | 7.4 ms             | 3.0 ms                       |
+| GPU raster\*, the GPU process's CPU | 403 ms              | 160 ms             | 12.5 ms                      |
+
+What is left on the GPU path is mostly a Mythical's effects drawn as
+vectors every frame (the back halo, the ground ring), which is why their
+still parts are painted once too (`skins/ring-bake.ts`).
+
+**The picture.** A part painted once is a bitmap placed with smoothing; a
+live SVG image was rendered again at each frame's exact place and turn. The
+texture is already made at the size it is drawn (within 5%), so the two
+differ only on outlines. Of one frozen frame's fighter pixels (Voltkit, at
+844×390 3× and at 1440×900, measured on main at 0d0176e with this change):
+
+| Differ by more than | Goldmend III | Void Knight III (3× only) | Its own look |
+| ------------------- | ------------ | ------------------------- | ------------ |
+| 8 of 255            | 6.9 to 8.3%  | 5.9 to 6.2%               | 9.6 to 11.1% |
+| 32                  | 1.0 to 1.4%  | 0.8 to 0.9%               | 1.8 to 2.1%  |
+| 64                  | 0.04 to 0.1% | 0.02 to 0.03%             | 0.1 to 0.16% |
+
+A champion's own look has the largest share because it has the fewest
+pixels: no robe, wings or light round its outlines. Strips of the same
+frame drawn both ways, with the difference and a 3× zoom:
+`docs/perf/stage-rig-painted/`.
+
+Tests: `tests/visual/stage-rig-pixels.spec.ts` counts what each frame draws
+onto the Lobby's canvas (no SVG image, for a Goldmend III, a Void Knight III
+and a champion's own look; 496, 390 and 390 without the fix),
+`tests/unit/rig-raster.test.ts` (painted once at the texture's size, handed
+over, painted again when the page is shown, let go with its texture) and
+`tests/unit/shop-preview.test.ts` (a stage asks for it).
+
+### 29. The Lobby pet stands over its fighter's canvas: no cut-out (15 Dec 2026)
+
+A pet draws above its fighter's halo everywhere (owner, 15 Dec: "vòng nằm
+sau pet"). In the Lobby the pet's canvas used to lie under the fighter's
+(the pet stood a step behind, under the fighter's edge), so the stage cut
+the pet's shape out of what it drew behind the fighter
+(`pets/lobby-pet-cutout.ts`, #1339): the pet's whole canvas drawn five
+times a frame with ERASE (the pet and four copies a little off it, to grow
+its shape). That canvas is a fifth of the stage (336 by 336 of the stage's
+650 by 825 pixels at 844×390), so the five draws were more pixels than the
+stage has, every frame, for every look with a pet beside it, whether or not
+anything lay behind the fighter.
+
+**Now there is nothing to cut.** The owner chose the pet level with its
+fighter (15 Dec: "Pet ngang hàng"): it stands on the fighter's ground line,
+clear of the body, and its canvas lies over the fighter's
+(`themes/poster/lobby-pet.css`; [pets.md](pets.md), "In the Lobby"). The
+page puts the pet over everything the fighter's canvas draws, so the stage
+does no work for it: the cut-out, its place reading and its calls are gone
+from `shop-preview.ts` and `lobby-screen.ts`. A friend's pet by their seat
+sorts against that friend's canvas the same way.
+
+**Measured** (main with the five draws, against the same with this change:
+both with the rig's parts painted once, section 28, and the Goldmend halo
+at the Void seal's place; Voltkit with a Mythical pet, 844×390, the den
+hidden; two checkouts, so two pages, measured in turn three times, the
+middle value of each; headless Chromium, not a phone):
+
+| A Lobby frame's raster work     | Main (five erase draws) | This change (no cut-out) |
+| ------------------------------- | ----------------------- | ------------------------ |
+| Goldmend III, software, 1×      | 10.0 ms                 | **7.3 ms**               |
+| Void Knight III, software, 1×   | 9.2 ms                  | **7.2 ms**               |
+| Its own look, software, 1×      | 8.3 ms                  | **5.8 ms**               |
+| Goldmend III, software, 3×      | 18.9 ms                 | **12.8 ms**              |
+| Void Knight III, software, 3×   | 18.4 ms                 | **12.2 ms**              |
+| Its own look, software, 3×      | 17.4 ms                 | **10.0 ms**              |
+| Goldmend III, GPU path\*, 1×    | 225                     | **215**                  |
+| Void Knight III, GPU path\*, 1× | 152                     | **114**                  |
+| Its own look, GPU path\*, 1×    | 53                      | **36**                   |
+
+Software: the page's own CPU time a frame. \*The GPU process's CPU a frame
+on a software Vulkan device: ratios only. Before the rig's parts were
+painted once, the same comparison (main at 000e5fd) read 18.3 against
+17.3 ms, 17.1 against 13.4 and 10.5 against 8.1 at 1×, and the GPU path's
+runs spread too wide to tell the Mythics apart: the SVG parts were most of
+every frame then.
+
+Tests: `tests/visual/lobby-pet-layer.spec.ts` holds the page's clock and
+compares a screenshot of the pet's box with the pet's own canvas
+(`tests/visual/canvas-on-top.ts`): every solid pixel of the pet shows as
+the pet drew it, beside each champion's Goldmend at Stage III through the
+Lobby's moves, and for friends' pets on both sides of you. With the pet put
+back under the canvas and moved into the halo, a third of its pixels read
+as covered (571 of 1,698). Holding the clock also waits out the frames the
+page had already asked the browser for (`holdClock`): one of those ran
+late on CI, after the canvas was copied, and a pet mid-blink then read as
+37 to 104 pixels covered (the issue #1370, 16 Dec;
+`tests/visual/hold-clock.spec.ts`). `tests/visual/lobby-pet.spec.ts` checks its
+place (the fighter's ground line, clear of the body, in front of the
+canvas).
+
+### 30. A Mythical's still rings are pictures, where a canvas draws (15 Dec 2026)
+
+Section 28 took the fighter's parts out of each frame's vector work on the
+stages. What a Mythical still drew as vectors every frame was its effects:
+the Goldmend halo's seven bands (96 segments each) and soft light, and the
+two rings on the ground that both lines have from Stage II. In the Plaza
+they were the whole of a Mythical's cost: its fighters are sprites already.
+
+**Measured per layer first** (one Voltkit at Stage III with a Mythical pet;
+the browser's GPU process's CPU a frame on a software Vulkan device, so
+only shares mean anything; main efc72df):
+
+| The Plaza, one Mythical on screen | Of the frame | Its layers                                                                         |
+| --------------------------------- | ------------ | ---------------------------------------------------------------------------------- |
+| Goldmend III                      | 109 of 530   | halo bands 58, its turning ornaments 35, ground ring 48, particles 31              |
+| Void Knight III                   | 88 of 529    | ground rune circle 74, orbiting shards 45, rune seal 21, smoke and sparks about 20 |
+
+(The layers of one row are measured one at a time and need not add up.)
+
+**What is painted once** (`skins/ring-bake.ts`): what never turns and keeps
+its size and colour. The halo's light and bands, one picture for each view
+it stands in (facing the camera, away from it, edge-on to either side); a
+still ring on the ground, its alpha the frame's. What turns (fleurons,
+gems, diamonds, spokes, studs, rune ticks, the seal's hexagram, shards) is
+still drawn live, so its strokes keep their width at every angle. A ring
+that grows or moves (a shockwave) is never a picture.
+
+**Only where a 2D canvas draws:** the stages (`animation/rig-rings.ts`) and
+the Plaza. Tried and left out, with the numbers:
+
+- **A fight.** WebGL draws these strokes as a few triangles. Four Goldmends
+  at Stage III (`battle-performance`, pvp4, two runs each): the scene's
+  update took 3.0 and 3.1 ms a frame with the rings drawn live, 4.0 and
+  5.4 ms with pictures. Fights draw their rings live, and nothing is
+  painted for them.
+- **The Void Knight's rune seal.** Three thin rings in a picture as big as
+  the seal: no gain on the GPU path (105 against 102 in the Lobby, 500
+  against 481 in the Plaza: noise) and slower in software raster at 3×
+  (13.6 ms against 11.9), where a picture costs its whole box and a thin
+  stroke only its own pixels.
+- **The halo turned part-way.** Its width is then any value, and each would
+  be its own picture: it draws live (a fight's turns; the stages and the
+  Plaza only show the four views).
+
+**Order.** A rig draws its effects on three layers: behind the fighter, a
+back halo's own layer just over the body, and the front effects
+(`animation/rig-depth.ts`). Each picture placed on a side opens a tier
+there: the picture, then a fresh layer for what the frame draws next on
+that side. So the frame's drawing order is kept by construction, however
+many pictures it places. A picture is asked for only once the size on
+screen has held for a quarter of a second: a zoom still easing would paint
+one for every size on the way.
+
+**A halo's picture stays under the pet.** A pet draws above its fighter's
+halo everywhere (owner, 15 Dec). So the halo's picture goes where the live
+halo goes (`RingSink.place(…, "halo")`): in a rig on the halo's layer, its
+tiers a tenth of the pet's step apart; in the Plaza on the halo's own two
+recorders, which the Plaza's mask erases where a pet behind its person
+stands (`plaza/halo-mask.ts`). A ring on the ground stays on the effect's
+own two layers.
+
+**Measured** (main at 97ceb6c, every ring drawn live, against the same with
+this change; one Voltkit at Stage III, in the Lobby with a Mythical pet
+beside it; 844×390 at 1×, the Lobby's den hidden; two checkouts, so two
+pages, measured in turn three times, the middle value of each; headless
+Chromium, not a phone):
+
+| A frame's raster work                  | Rings live (main) | Still rings as pictures |
+| -------------------------------------- | ----------------- | ----------------------- |
+| Lobby, Goldmend III, GPU path\*        | 207               | **84**                  |
+| Lobby, Void Knight III, GPU path\*     | 110               | **89**                  |
+| Plaza, one Goldmend III, GPU path\*    | 551               | **416**                 |
+| Plaza, one Void Knight III, GPU path\* | 444               | 452                     |
+| Lobby, Goldmend III, software          | 7.3 ms            | 6.9 ms                  |
+| Lobby, Void Knight III, software       | 6.4 ms            | 6.5 ms                  |
+| Plaza, one Goldmend III, software      | 17.4 ms           | 16.2 ms                 |
+| Plaza, one Void Knight III, software   | 14.8 ms           | 14.6 ms                 |
+
+\*The GPU process's CPU a frame on a software Vulkan device: ratios only.
+The gain is on that path, and it is the Goldmend halo's: its seven bands
+and light are most of what a picture replaces. A Void Knight has only the
+two thin rings on the ground to paint: a fifth less in the Lobby, and in
+the Plaza no gain this measure can see (its three runs: 444 to 455 live,
+413 to 479 with pictures). In software raster the pictures change less
+than the runs spread.
+
+**The picture.** Painted by the code that draws the ring live, on the same
+kind of surface, at the size on screen. Compared pixel by pixel in four
+views at four turns (`tests/visual/ring-bake.spec.ts`): no pixel differs
+by more than 96 of 255; on the stage's renderer at most 809 of 239,200
+differ by more than 24 (the largest 60) in the cloud container's Chrome
+158, and 1,309 (the largest 74) in CI's Chromium 141, all edge smoothing
+where a picture lies between pixels; in the Plaza and for the Void
+Knight's circle the largest difference is 2 (Chrome 158). A sheet of both lines, live, painted and
+their difference: `docs/perf/ring-pictures/`.
+
+Tests: `tests/visual/ring-bake.spec.ts` (the comparison, that the pictures
+were really placed, and that a WebGL scene places none),
+`tests/unit/ring-bake.test.ts` (which rings ask for a picture, the views
+the halo stands in, the layers a halo's picture goes on, pictures kept and
+let go, the Plaza's wait for a settled zoom), `tests/unit/rig-rings.test.ts`
+(a rig's tiers: a halo's picture over the halo's layer and under the
+pet's, a side's pictures in the order they were placed).
+
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 
 All measurements were taken on one Linux container (Intel Xeon 2.8 GHz). The
@@ -1993,3 +2257,39 @@ input timestamp tuyệt đối, người chơi hoặc room id. Nested schema str
 và export whitelist áp dụng cho từng hàng. Xem
 [báo cáo đợt 3](battle-input-hit-session-3.md) cho reproducer, chi phí wire,
 negative control và giới hạn trước khi có trace thiết bị thật.
+
+## Plaza capacity: 40 → 50 (16 Dec 2026)
+
+One Plaza copy held 40 players (`PLAZA.capacity`); the owner asked for more
+room. Measured with 40, 50, 60 and 80 visitors standing round the fountain,
+all in each other's view (the worst case), walking with a wandering stick.
+Raw numbers: branch `claude/plaza-capacity-data`,
+`docs/balance-runs/plaza-capacity/`. Tools: `scripts/perf/plaza-capacity-server.ts`
+(the real `PlazaWorld`), `scripts/perf/plaza-capacity-client.spec.ts` (the
+visual harness with a CDP CPU throttle; run it with
+`--config scripts/perf/plaza-capacity-playwright.config.ts`).
+
+**Server** (20 Hz step, every view at 10 Hz, one core of the cloud container;
+the budget is 50 ms a tick): `step` averages 1.4 ms at 40, 1.7 ms at 60 and
+2.3 ms at 80 (p95 2.1 / 2.6 / 3.1); sending all views 0.4 / 0.7 / 1.0 ms;
+bytes a second to one player 9.8 / 13.7 / 17.8 KB (JSON, with each player's
+one-time profiles, 6.8 / 9.4 / 12.0 KB, inside). The server is not the limit.
+
+**Client** (Chromium on the CPU renderer, so read it against the 40 row, not
+as a phone's fps; the harness's server shares the page's thread, so its cost
+is inside). A first 6 s sample looked like 60 cost +5%; it was noise. The
+real test is 1440×900, 20 s samples, three repeats in alternating order,
+median of the three:
+
+|                             | 40      | 60               | 40 (again) | 50              |
+| --------------------------- | ------- | ---------------- | ---------- | --------------- |
+| frame, unthrottled          | 25.4 ms | 28.1 ms (+10.5%) | 24.9 ms    | 25.3 ms (+1.6%) |
+| script a frame, unthrottled | 7.2 ms  | 7.9 ms (+9.6%)   | 6.9 ms     | 7.0 ms (+1.9%)  |
+| frame, 4× throttle          | 139 ms  | 177 ms (+27%)    | 145 ms     | 144 ms (−1%)    |
+
+On a phone-sized view (844×390) the cost does not move with the crowd. 60 is
+over the 10% rule on a big view, 50 is inside the noise, so the capacity is 50. Not measured: a real GPU or phone (the CPU renderer dominates desktop
+frame time), and account 1's finding that the 2× sprites'
+`imageSmoothingQuality = "high"` draws are about 70% of Plaza script time;
+the script cost is roughly 0.2 ms a visitor unthrottled, and that is the
+first place to look to go past 50.

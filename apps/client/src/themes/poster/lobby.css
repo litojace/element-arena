@@ -3,7 +3,11 @@
    the stage (lobby-dens.css), the cards are cream clippings. Everything else
    here is the fixed chrome (tokens.css). */
 :root[data-ui="poster"] .lobby-layer {
-  --lobby-rail: 132px;
+  /* Wide enough for its longest name in every language, lit: Japanese
+     ミッション is 96 px after the icon's 46 px, and the lit block keeps
+     cream past its end (wardrobe-rail.spec, every rail item lit in the
+     six languages). It was 132 px, which ミッション ran out of. */
+  --lobby-rail: 150px;
   background: var(--field);
   font-family: var(--font-body);
   color: var(--ink);
@@ -30,10 +34,12 @@
   );
 }
 :root[data-ui="poster"] {
-  /* Where the slab's slanted edge starts: past the notch on an iPhone. */
+  /* Where the slab's slanted edge starts: past the notch on an iPhone. It
+     leans from --slab-top to --slab-bottom, 18 px past the 150 px rail, so
+     the rail stands on ink all the way down. */
   --slab-x: max(0px, calc(var(--safe-left, 0px) - 14px));
-  --slab-top: 196px;
-  --slab-bottom: 150px;
+  --slab-top: 214px;
+  --slab-bottom: 168px;
 }
 /* The ink slab that carries the rail, and the white stripe along its edge. */
 :root[data-ui="poster"] .lobby-layer::after {
@@ -244,7 +250,7 @@
   border: 0;
   padding: 0;
   gap: 2px;
-  width: 132px;
+  width: var(--lobby-rail);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-rail button {
   display: flex;
@@ -1050,7 +1056,10 @@
 /* The rail button of the open screen: a skewed block in the element colour,
    drawn behind the button and inside its box. Skewing the button itself
    pushed its corner 4 px past its box: on an 844 px iPhone, into the notch's
-   safe area (phone-fit.spec). */
+   safe area (phone-fit.spec). It leans 5° and reaches 2 px from the
+   button's sides, so the longest names ("Wardrobe", "Nhiệm vụ") keep 2 px
+   or more of cream past their ends instead of meeting the slanted edge,
+   and its corners stay on the button's edge (wardrobe-rail.spec). */
 :root[data-ui="poster"] .lobby-layer .lobby-rail button[aria-current="page"] {
   position: relative;
   isolation: isolate;
@@ -1062,10 +1071,10 @@
   button[aria-current="page"]::before {
   content: "";
   position: absolute;
-  inset: 0 4px;
+  inset: 0 2px;
   z-index: -1;
   background: var(--el);
-  transform: skewX(-10deg);
+  transform: skewX(-5deg);
   pointer-events: none;
 }
 :root[data-ui="poster"]
@@ -1135,6 +1144,11 @@
   text-overflow: ellipsis;
   transform: skewX(-10deg);
   box-shadow: 3px 3px 0 var(--hot);
+  /* It fades in, and turns gold, rather than popping (blinks fade). */
+  animation: indicator-in 0.2s ease-out;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
 }
 :root[data-ui="poster"] .lobby-layer .lobby-golden[hidden] {
   display: none;

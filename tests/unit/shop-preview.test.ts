@@ -4,7 +4,10 @@ import { setReducedMotion } from "../../apps/client/src/reduced-motion";
 import { CHAMPION_SKIN_BY_ID } from "../../packages/shared/src/shop";
 import { stageLift } from "../../apps/client/src/fighter-art";
 import { STAGE_FLOOR_Y } from "../../apps/client/src/ground";
-import { SHOP_PREVIEW } from "../../apps/client/src/shop-preview-layout";
+import {
+  SHOP_PREVIEW,
+  stageGroundPoint,
+} from "../../apps/client/src/shop-preview-layout";
 
 /** Where the Shop draws Voltkit: SHOP_PREVIEW's centre, raised onto the
  * stage light's floor line (fighter-art.ts stageLift; an art unit is half
@@ -35,6 +38,7 @@ const mock = vi.hoisted(() => ({
   finish: undefined as (() => void) | undefined,
   autoLoad: true,
   canvas: { setAttribute: vi.fn(), remove: vi.fn() },
+  keptAsPixels: vi.fn(),
 }));
 vi.mock("phaser", () => ({
   default: {
@@ -128,6 +132,9 @@ vi.mock("../../apps/client/src/animation/rig", () => ({
     render = mock.render;
     destroy = mock.rigDestroy;
   },
+}));
+vi.mock("../../apps/client/src/animation/rig-raster", () => ({
+  keepRigPartsAsPixels: mock.keptAsPixels,
 }));
 vi.mock("../../apps/client/src/skins/collection-fx", () => ({
   drawCollectionAura: vi.fn(),
@@ -365,6 +372,12 @@ describe("Shop live previews", () => {
     expect(p.compare.textContent).toBe("Compare original");
     dispose();
   });
+  it("keeps its rig parts as pixels: a canvas renders an SVG image again on every draw", () => {
+    // The Mythicals' lag in the Lobby (15 Dec 2026; animation/rig-raster.ts).
+    preview();
+    expect(mock.keptAsPixels).toHaveBeenCalledTimes(1);
+    expect(mock.keptAsPixels).toHaveBeenCalledWith(mock.scene);
+  });
   it("loads only the front-facing textures needed by the Shop", () => {
     const { dispose } = preview();
     for (const [, , directions] of mock.assets.mock.calls)
@@ -415,6 +428,23 @@ describe("Shop live previews", () => {
       expect(y).toBeCloseTo(VOLTKIT_Y, 6);
       expect(pose.greet || pose.victory).toBe(false);
     }
+    dispose();
+  });
+  it("hands the rig the stage's one ground point, the shadow's centre", () => {
+    // Its floor effects (skin rings, seals, entrance and victory floors)
+    // lie where the stage's shadow and aura do (owner, 16 Dec), not on
+    // the rig's rounded feet line.
+    const { dispose } = preview();
+    for (let i = 0; i < 20; i++) mock.scene.update(i * 50, 50);
+    const ground = stageGroundPoint(
+      SHOP_PREVIEW,
+      "voltkit",
+      stageLift("voltkit", STAGE_FLOOR_Y),
+      false,
+    ).y;
+    expect(mock.render).toHaveBeenCalled();
+    for (const call of mock.render.mock.calls)
+      expect(call[6]).toBeCloseTo(ground, 6);
     dispose();
   });
   it("reveals the canvas only after the first posed frame has actually rendered", () => {

@@ -95,6 +95,26 @@ const lines: Lines<typeof chat> = {
   "chat.battle.mutePlayers": "静音玩家",
   "chat.battle.playersMuted": "已静音玩家",
   "chat.time.yesterday": "昨天 {time}",
+
+  // System mail (mailbox-view.ts): notices and gifts from the team.
+  "chat.mail.tab": "系统",
+  "chat.mail.from": "来自官方团队",
+  "chat.mail.left.days": "剩 {n} 天",
+  "chat.mail.left.hours": "剩 {n} 小时",
+  "chat.mail.left.soon": "1 小时内结束",
+  "chat.mail.gift": "礼物",
+  "chat.mail.claim": "领取",
+  "chat.mail.claimed": "已领取",
+  "chat.mail.expired": "已过期",
+  "chat.mail.loading": "正在查看邮件…",
+  "chat.mail.empty": "还没有邮件。官方的通知和礼物都会送到这里。",
+  "chat.mail.failed": "邮件加载失败，稍后再试吧。",
+  "chat.mail.claimFailed": "没领到，再试一次吧。",
+  "chat.mail.got.coins": "+{n} 金币",
+  "chat.mail.got.nothing": "领取成功！这些你都已经有啦。",
+  "chat.mail.got.shardsFor": "{name} +{n} 虚空碎片",
+  "chat.mail.got.alreadyYours": "这些你已经有了，不会重复发放：{names}",
+  "chat.mail.owned": "已拥有",
 };
 
 export default lines;

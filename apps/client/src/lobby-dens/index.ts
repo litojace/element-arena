@@ -14,6 +14,7 @@ import {
 import { handAngles } from "./hand-angles";
 import {
   cameraTransform,
+  denScale,
   denView,
   STILL_CAMERA,
   type DenCamera,
@@ -239,16 +240,24 @@ export async function showDen(
  * The painted drawing in place of the ink one: the same <svg> element kept
  * (its camera transform, a glide still running), only what is inside it
  * changes, so nothing jumps and nothing holding the drawing loses it
- * (#1085).
+ * (#1085). Its moving pieces come in beside it (.den-plane,
+ * motion-layers.ts), where the camera already stands.
  */
 function paintIn(box: HTMLElement, id: DenId, art: string) {
   const svg = box.querySelector<SVGSVGElement>(":scope > svg");
   if (!svg || box.dataset.den !== id) return put(box, id, art);
   const tpl = document.createElement("template");
   tpl.innerHTML = ownIds(art);
-  const fresh = tpl.content.querySelector("svg");
-  if (!fresh) return;
+  // The template's top level: the drawing's <svg>, then its plane.
+  const [fresh, plane] = [
+    tpl.content.firstElementChild,
+    tpl.content.firstElementChild?.nextElementSibling,
+  ];
+  if (fresh?.localName !== "svg") return;
   svg.replaceChildren(...Array.from(fresh.childNodes));
+  box.querySelector(":scope > .den-plane")?.remove();
+  if (plane?.classList.contains("den-plane")) box.append(plane);
+  aim(box, cameras.get(box) ?? STILL_CAMERA);
   see(box);
   delete box.dataset.gusts;
   placeGusts(box);
@@ -259,6 +268,7 @@ function paintIn(box: HTMLElement, id: DenId, art: string) {
 function put(box: HTMLElement, id: DenId, art: string) {
   box.innerHTML = ownIds(art);
   box.dataset.den = id;
+  scaleWith(box);
   // A new drawing stands where the camera already is, without a move.
   aim(box, cameras.get(box) ?? STILL_CAMERA);
   see(box);
@@ -269,10 +279,40 @@ function put(box: HTMLElement, id: DenId, art: string) {
 }
 
 const cameras = new WeakMap<HTMLElement, DenCamera>();
+/** The camera on the drawing: its <svg> and its moving pieces' plane. */
 const aim = (box: HTMLElement, camera: DenCamera) => {
-  const svg = box.querySelector<SVGSVGElement>(":scope > svg");
-  if (svg) svg.style.transform = cameraTransform(camera);
+  const at = cameraTransform(camera);
+  for (const el of Array.from(
+    box.querySelectorAll<HTMLElement | SVGSVGElement>(
+      ":scope > :is(svg, .den-plane)",
+    ),
+  ))
+    el.style.transform = at;
 };
+
+/**
+ * The moving pieces' plane drawn at the <svg>'s scale (lobby-dens.css
+ * .den-k): `--k`, what its `xMidYMax slice` scales the 1600×720 drawing
+ * by, written when the box changes size. A ResizeObserver tells it after
+ * layout and before the frame is painted, so the pieces never show
+ * elsewhere for a frame, and it reads no layout of its own.
+ */
+const sizer =
+  typeof ResizeObserver === "undefined"
+    ? null
+    : new ResizeObserver((entries) => {
+        for (const { target, contentRect } of entries)
+          (target as HTMLElement).style.setProperty(
+            "--k",
+            String(denScale(contentRect.width, contentRect.height)),
+          );
+      });
+const sized = new WeakSet<HTMLElement>();
+function scaleWith(box: HTMLElement) {
+  if (!sizer || sized.has(box)) return;
+  sized.add(box);
+  sizer.observe(box);
+}
 const views = new WeakMap<HTMLElement, DenView>();
 /**
  * Tell the pieces that move across the whole den as seen (the dojo's
@@ -283,13 +323,16 @@ const views = new WeakMap<HTMLElement, DenView>();
  */
 function see(box: HTMLElement) {
   const v = views.get(box);
-  const g = v && box.querySelector<SVGGElement>(":scope > svg .den-petals");
-  if (!v || !g) return;
-  g.style.setProperty("--den-left", String(v.left));
-  g.style.setProperty("--den-width", String(v.width));
-  g.style.setProperty("--den-top", String(v.top));
-  g.style.setProperty("--den-lane-l", String(v.laneLeft));
-  g.style.setProperty("--den-lane-r", String(v.laneRight));
+  if (!v) return;
+  for (const g of Array.from(
+    box.querySelectorAll<HTMLElement | SVGGElement>(".den-petals"),
+  )) {
+    g.style.setProperty("--den-left", String(v.left));
+    g.style.setProperty("--den-width", String(v.width));
+    g.style.setProperty("--den-top", String(v.top));
+    g.style.setProperty("--den-lane-l", String(v.laneLeft));
+    g.style.setProperty("--den-lane-r", String(v.laneRight));
+  }
 }
 /**
  * Point the den's camera (camera.ts): the drawing moves there with the
@@ -338,7 +381,9 @@ export function placeGusts(box: HTMLElement) {
   const svg = box.querySelector<SVGSVGElement>(":scope > svg");
   const whole = svg?.getBoundingClientRect();
   if (!svg || !whole || whole.width < 1) return;
-  const pieces = Array.from(svg.querySelectorAll<SVGElement>(WINDBLOWN));
+  const pieces = Array.from(
+    box.querySelectorAll<HTMLElement | SVGElement>(WINDBLOWN),
+  );
   // Every box read first, then every --gx written: one layout, not one each.
   const at = pieces.map((piece) => {
     const r = piece.getBoundingClientRect();

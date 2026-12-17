@@ -43,6 +43,14 @@
   box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--pet-power) 55%, transparent);
   border-radius: 50%;
 }
+/* A Mythical pet draws its own magic circle round its feet (pets/mythic-fx.ts
+   mythicAura): the floor keeps its lit disc but drops its ring, so the two
+   never read as two rings (LEAD's review, 15 Dec). */
+:root[data-ui="poster"]
+  .pet-stage[data-rarity="mythical"]
+  .pet-stage-pet::before {
+  box-shadow: none;
+}
 :root[data-ui="poster"] .pet-stage-pet > .pet-art {
   position: relative;
   display: block;
@@ -660,16 +668,18 @@
 }
 
 /* ── the stage's pet, part by part (screens/pet-stage-rig.ts) ──
-   A canvas over the svg, as wide as its box and reaching 48 of its 100
-   units higher (RIG_HEADROOM) for a hop or a flight: a Sproutling hovers,
-   and hops from its hover. Once it draws, the
-   svg keeps its glow and particles and hides its own figure and shadow. */
+   A canvas over the svg, reaching past its box on every side by the frame
+   its rig sets on it (pets/pet-frame.ts: --pet-fx-size boxes a side, its
+   corner --pet-fx-left and --pet-fx-top outside the box's): room for a hop
+   or a flight (a Sproutling hovers, and hops from its hover) and for every
+   effect it draws, never cut (owner, 15 Dec). Once it draws, the svg keeps
+   its glow and particles and hides its own figure and shadow. */
 :root[data-ui="poster"] .pet-stage-pet > .pet-stage-rig {
   position: absolute;
-  left: 0;
-  width: 100%;
-  top: -48%;
-  height: 148%;
+  left: calc(var(--pet-fx-left) * -100%);
+  top: calc(var(--pet-fx-top) * -100%);
+  width: calc(var(--pet-fx-size) * 100%);
+  height: calc(var(--pet-fx-size) * 100%);
   pointer-events: none;
 }
 :root[data-ui="poster"] .pet-art.is-rigged .pet-figure,

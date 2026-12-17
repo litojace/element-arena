@@ -109,10 +109,13 @@ EXTRAS = ROOT / "site-clips/extras"
 PETS = {
     # The pet alone: clear of the stage's power badge and its name, and
     # its whole height in (7 Dec: the Sproutling's halo and the comet
-    # over Quillpup's crown sit higher than they did).
-    "sproutling": ("pet-pet-sproutling-worldseed", 0.50, 0.335, 1.0),
-    "quillpup": ("pet-pet-quillpup-cometking", 0.50, 0.38, 1.0),
-    "shellkin": ("pet-pet-shellkin-leviathan", 0.50, 0.42, 1.0),
+    # over Quillpup's crown sit higher than they did). 16 Dec: the Mythical
+    # pets' own parts (#1284 to #1297) stand taller again: World Seed's
+    # crown, Comet King's comet and the Leviathan's fan; the floor ring is
+    # cut, as before.
+    "sproutling": ("pet-pet-sproutling-worldseed", 0.50, 0.305, 1.0),
+    "quillpup": ("pet-pet-quillpup-cometking", 0.50, 0.325, 1.0),
+    "shellkin": ("pet-pet-shellkin-leviathan", 0.50, 0.345, 1.0),
 }
 # The den right of the Lobby's rail edge and under its top bar's strip.
 DENS = {
@@ -148,11 +151,13 @@ RAIDS = {
     # clearly, using a big skill"; the B pictures, picked from a sheet):
     # scene "boss-<id>" (BOSS_SKILL_SCENES), a frame of its attack. Frames
     # picked again on 7 Dec's main (the redesigned courts move the moment).
-    "grumblecrag": ("boss-grumblecrag", 56, 0.60, 0.50, 0.40),
+    # 16 Dec: Cragmuff's and Inkpurr's cut wider so every name is whole;
+    # the Storm Twins at frame 64, raised clear of the static field.
+    "grumblecrag": ("boss-grumblecrag", 56, 0.565, 0.53, 0.44),
     "tidewyrm": ("boss-tidewyrm", 59, 0.49, 0.47, 0.40),
-    "gloomshade": ("boss-gloomshade", 59, 0.60, 0.50, 0.40),
+    "gloomshade": ("boss-gloomshade", 59, 0.53, 0.50, 0.44),
     "emberwing": ("boss-emberwing", 35, 0.66, 0.42, 0.40),
-    "storm-twins": ("boss-storm-twins", 55, 0.57, 0.56, 0.40),
+    "storm-twins": ("boss-storm-twins", 64, 0.565, 0.56, 0.44),
     # Snoozaku's and Prismell's own attacks are quiet from above: their
     # pictures stay the 4 climbers' ultimates going off (RAID_SCENES).
     "somnara": ("raid-somnara", 6, 0.51, 0.54, 0.42),

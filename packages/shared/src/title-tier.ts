@@ -8,6 +8,8 @@ import {
 import { LEVEL_MILESTONES } from "./journey.js";
 import { PLAZA_FISH_TITLE } from "./plaza.js";
 import { RAID_REWARDS, type RaidRule } from "./raid.js";
+import { TWICE_MYTHIC_TITLE } from "./shop.js";
+import { FOUNDER_PACK } from "./founder-pack.js";
 import { SPIRE_REWARDS } from "./spire.js";
 
 /**
@@ -57,7 +59,8 @@ export type TitleSource =
   | "plaza"
   | "achievement"
   | "mastery"
-  | "legacy";
+  | "legacy"
+  | "supporter";
 
 export interface TitleTierRow {
   name: string;
@@ -196,6 +199,22 @@ export const TITLE_TIER_ROWS: readonly TitleTierRow[] = [
     source: "plaza",
     goal: "Every fish in the Fish book",
   },
+  // Both Mythicals of one champion (migration 20261214120000): time earns
+  // it, not skill or the hardest fights, so Legendary.
+  {
+    name: TWICE_MYTHIC_TITLE,
+    tier: "legendary",
+    source: "achievement",
+    goal: "Own both Mythicals of one champion",
+  },
+  // The Founder pack (migration 20261215120000): bought, not earned in a
+  // fight, so never Mythical; Legendary as the pack's exclusive.
+  {
+    name: FOUNDER_PACK.title,
+    tier: "legendary",
+    source: "supporter",
+    goal: "Support the game with the Founder pack",
+  },
   // Fighter mastery's Crystal titles (migration 20261202093000): time
   // earns them, so Epic.
   ...FIGHTER_IDS.map((id): TitleTierRow => ({
@@ -241,6 +260,31 @@ export const titleKnown = (name: string) => BY_NAME.has(name);
 export function titleTier(name: string | null | undefined): TitleTier {
   return (name && (BY_NAME.get(name) ?? stored.get(name))) || "common";
 }
+
+/**
+ * A title with a look of its own on top of its tier: "supporter" for the
+ * titles bought to support the game (the Founder pack's): the title's own
+ * colour where its tier would paint gold, and a heart at each end for the
+ * stars (title-tag.ts, plaza-title-art.ts). Read from the table's source.
+ */
+export type TitleLook = "supporter";
+const LOOK_BY_NAME = new Map<string, TitleLook>(
+  TITLE_TIER_ROWS.filter((r) => r.source === "supporter").map((r) => [
+    r.name,
+    "supporter",
+  ]),
+);
+export const titleLook = (
+  name: string | null | undefined,
+): TitleLook | undefined => (name ? LOOK_BY_NAME.get(name) : undefined);
+/**
+ * A look's colour where no colour comes with the title (a preview before
+ * it is owned, a reward card): the Founder colour (--founder), never the
+ * UI gold every other title falls back to.
+ */
+export const TITLE_LOOK_COLORS: Record<TitleLook, string> = {
+  supporter: "#8c9bff",
+};
 
 /** 0 (Common) to 4 (Mythical). */
 export const titleTierRank = (name: string | null | undefined) =>

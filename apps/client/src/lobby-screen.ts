@@ -14,7 +14,9 @@ import { LOBBY_FLOOR_Y } from "./ground";
 import { lowGraphics } from "./graphics-quality";
 import { reducedMotion } from "./reduced-motion";
 import { wakeGlint, watchGlint } from "./glint";
-import type { ShopPreviewHandle } from "./shop-preview";
+import type { PreparedLook, ShopPreviewHandle } from "./shop-preview";
+import { rosterStep } from "./lobby-selection";
+import { setHudAttribute, setHudHidden, setHudText } from "./hud-dom";
 import { QUIP_MOVE_MS, pickQuip } from "./lobby-quips";
 import { elementIcon } from "./element-icons";
 import {
@@ -38,6 +40,7 @@ import {
 import { t } from "./i18n";
 import { elementName } from "./ui/components";
 import { aimDen, denCamera, placeGusts, showDen, stirDen } from "./lobby-dens";
+import { fadeInByFrames } from "./lobby/frame-fade";
 import {
   lobbyPetSkin,
   mountLobbyPet,
@@ -255,11 +258,6 @@ export type LobbyAction =
   | "guide"
   | "spire"
   | "more-play";
-/**
- * Six, so each is a finger (44 pt) tall on every phone. The Wardrobe is the
- * Shop's other tab (the same screen), and the Journey has its star in the
- * Lobby's top-right corner at every size.
- */
 /** The corner's entrance (the star, the guide card), by keyframes name
  * (themes/poster/lobby.css). */
 const CARD_ENTRANCE = new Set([
@@ -267,9 +265,16 @@ const CARD_ENTRANCE = new Set([
   "poster-card-pop",
   "poster-card-fill",
 ]);
-const RAIL: [LobbyAction, string, Parameters<typeof menuIcon>[0]][] = [
+/**
+ * Six at most, so each is a finger (44 pt) tall on every phone. The
+ * Wardrobe sits under the Shop (owner, 16 Dec): the Shop sells, the
+ * Wardrobe holds what you own (your outfit and My Pets). The Journey has
+ * its star in the Lobby's top-right corner at every size.
+ */
+export const RAIL: [LobbyAction, string, Parameters<typeof menuIcon>[0]][] = [
   ["fighters", t("hub.rail.fighters"), "user"],
   ["shop", t("hub.rail.shop"), "shop"],
+  ["wardrobe", t("hub.rail.wardrobe"), "wardrobe"],
   ["missions", t("hub.rail.missions"), "missions"],
   ["ranks", t("hub.rail.ranks"), "leaderboard"],
   ["friends", t("hub.rail.friends"), "friends"],
@@ -580,6 +585,9 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   // (shop-preview.ts, "selection" framing) over its still artwork. Low
   // graphics keeps the still artwork, as in the Plaza.
   let rig: ShopPreviewHandle | undefined;
+  /** The looks one arrow away from your fighter, made ahead by the rig
+   *  (shop-preview.ts prepare); none under a leader's fighter. */
+  let neighbours: PreparedLook[] = [];
   let rigLoading = false;
   let closed = false;
   /** Each seat's live rig, and what it shows. */
@@ -1154,11 +1162,13 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
    * way (back from a battle, the Lobby is built again) the still artwork
    * stays hidden instead of showing and then being swapped for the rig in
    * a slightly different pose (docs/loading-screens.md). Never for long:
-   * past ARRIVE_MS the still artwork shows, as on Low graphics.
+   * past ARRIVE_MS the still artwork shows, as on Low graphics, and the
+   * rig fades in over it when it is ready (swapToRig), never popping in.
    */
   let arriveTimer: ReturnType<typeof setTimeout> | undefined;
   let arriveWatch: MutationObserver | undefined;
-  let revealFrame = 0;
+  let stopReveal = () => {};
+  let stopSwap = () => {};
   const arrived = () => {
     clearTimeout(arriveTimer);
     arriveWatch?.disconnect();
@@ -1166,42 +1176,58 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     const art = layer.querySelector<HTMLElement>("#lobby-fighter-art");
     if (!art?.classList.contains("is-arriving")) return;
     art.classList.remove("is-arriving");
+    // The still artwork shows: the rig, still on its way, swaps in softly.
+    if (!closed && !art.classList.contains("is-ready")) watchForRig(art);
     if (closed || !uiMotion()) return;
     reveal(art);
   };
+  /** Once the live rig is ready over the still artwork, fade it in. */
+  const watchForRig = (art: HTMLElement) => {
+    arriveWatch = new MutationObserver(() => {
+      if (!art.classList.contains("is-ready")) return;
+      arriveWatch?.disconnect();
+      arriveWatch = undefined;
+      if (!closed && uiMotion()) swapToRig(art);
+    });
+    arriveWatch.observe(art, { attributes: true, attributeFilter: ["class"] });
+  };
   /**
-   * The fade-in, paced by frames drawn rather than by the clock: the live
-   * rig is ready in the Lobby's busiest moment (the renderer booting, its
-   * first poses painted), and a phone then draws a frame every 100–250 ms,
-   * so a 0.22 s CSS transition was over in one or two frames and the
-   * fighter seemed to blink in (owner, back from the Plaza, 24 Nov 2026).
-   * Each frame moves at most 1/REVEAL_FRAMES of the way, so the fade always
-   * shows; on a quick device it takes REVEAL_MS. Opacity only (the
-   * compositor's work), no layout read.
+   * The rig fades in over the still artwork (owner, 16 Dec 2026: effects
+   * fade, never blink): the still stays drawn under it (.is-swapping) while
+   * the rig's canvas comes up, paced by frames as reveal() is, then steps
+   * aside as it does once the rig is ready.
+   */
+  const swapToRig = (art: HTMLElement) => {
+    const canvas = art.querySelector<HTMLCanvasElement>(":scope > canvas");
+    if (!canvas) return;
+    stopSwap();
+    art.classList.add("is-swapping");
+    stopSwap = fadeInByFrames({
+      ms: REVEAL_MS,
+      frames: REVEAL_FRAMES,
+      apply: (opacity) => (canvas.style.opacity = opacity),
+      live: () =>
+        !closed && art.isConnected && art.classList.contains("is-ready"),
+      done: () => {
+        art.classList.remove("is-swapping");
+        canvas.style.removeProperty("opacity");
+      },
+    });
+  };
+  /**
+   * The fade-in, paced by frames drawn (fadeInByFrames): the live rig is
+   * ready in the Lobby's busiest moment (the renderer booting, its first
+   * poses painted), when a phone draws a frame every 100–250 ms.
    */
   const reveal = (art: HTMLElement) => {
-    cancelAnimationFrame(revealFrame);
-    let shown = 0;
-    let last: number | undefined;
-    art.style.opacity = "0";
-    const step = (now: number) => {
-      if (closed || !art.isConnected) return;
-      // The first frame only starts the clock: it is often the long one.
-      if (last !== undefined)
-        shown = Math.min(
-          1,
-          shown + Math.min((now - last) / REVEAL_MS, 1 / REVEAL_FRAMES),
-        );
-      last = now;
-      if (shown >= 1) {
-        art.style.removeProperty("opacity");
-        return;
-      }
-      // Ease out: quick to show, soft to land.
-      art.style.opacity = (1 - (1 - shown) ** 3).toFixed(3);
-      revealFrame = requestAnimationFrame(step);
-    };
-    revealFrame = requestAnimationFrame(step);
+    stopReveal();
+    stopReveal = fadeInByFrames({
+      ms: REVEAL_MS,
+      frames: REVEAL_FRAMES,
+      apply: (opacity) => (art.style.opacity = opacity),
+      live: () => !closed && art.isConnected,
+      done: () => art.style.removeProperty("opacity"),
+    });
   };
   const arrive = () => {
     const art = $("lobby-fighter-art");
@@ -1233,6 +1259,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       stillWhy = "";
       rig.update($("lobby-fighter"), "lobby", kept.key === artKey);
       rig.suspend(layer.classList.contains("is-covered"));
+      rig.prepare(neighbours);
       arrive();
       return;
     }
@@ -1244,7 +1271,12 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         rigLoading = false;
         if (closed || rig || lowGraphics()) return arrived();
         rig = mountShopPreview($("lobby-fighter"), "lobby");
+        // Dev builds: the visual tests play its moves (lobby-pet-layer.spec.ts).
+        if (import.meta.env.DEV)
+          (window as unknown as { __lobbyPreview?: unknown }).__lobbyPreview =
+            rig;
         rig.suspend(layer.classList.contains("is-covered"));
+        rig.prepare(neighbours);
       })
       .catch((error: unknown) => {
         // The still artwork stays when the renderer can't load (the
@@ -1386,9 +1418,9 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       const play = $("lobby-play");
       const member = !!view.host;
       const rejoin = member && !!view.partyRoom;
-      play.hidden = member && !rejoin;
+      setHudHidden(play, member && !rejoin);
       play.classList.toggle("is-rejoin", rejoin);
-      $("lobby-play-status").hidden = !play.hidden;
+      setHudHidden($("lobby-play-status"), !play.hidden);
       if (play.hidden)
         setInner($("lobby-play-status-name"), escape(view.host!.name));
       setInner(
@@ -1403,9 +1435,12 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       );
       // "Choose a mode" under PLAY, unless PLAY goes straight in: a new
       // player's coached bot match. Rejoin's line names the room's mode.
-      $("lobby-play-sub").hidden = rejoin
-        ? !mode
-        : member || (!!view.guide?.active && !view.guide.done.bot);
+      setHudHidden(
+        $("lobby-play-sub"),
+        rejoin
+          ? !mode
+          : member || (!!view.guide?.active && !view.guide.done.bot),
+      );
       pet.set(view.pet);
       // The middle of the stage: your fighter, or your party's leader.
       const host = view.host;
@@ -1450,10 +1485,9 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       // bounty on you from 3. Not under a leader's fighter.
       const streak = host ? 0 : (view.economy?.pvpStreak?.now ?? 0);
       const streakChip = $("lobby-streak-chip");
-      streakChip.hidden = streak < 2;
+      setHudHidden(streakChip, streak < 2);
       if (streak >= 2) {
-        const text = t("hub.streak", { n: streak });
-        if (streakChip.textContent !== text) streakChip.textContent = text;
+        setHudText(streakChip, t("hub.streak", { n: streak }));
         const b = bountyFor(streak);
         streakChip.classList.toggle("is-wanted", b.coins > 0);
         streakChip.title = b.coins
@@ -1513,9 +1547,18 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
           `var(--el-${fighter.element.toLowerCase()})`,
         );
         art.classList.toggle("is-still", options.reduced);
+        // The arrows' next steps, made ahead so a switch only shows them.
+        neighbours = host
+          ? []
+          : ([-1, 1] as const).map((d) => {
+              const id = rosterStep(character, d);
+              return { champion: id, skin: wornSkin(id) ?? null };
+            });
         // New artwork: the rig re-attaches its canvas and poses the new look.
-        if (rig) rig.update($("lobby-fighter"), "lobby");
-        else mountRig();
+        if (rig) {
+          rig.update($("lobby-fighter"), "lobby");
+          rig.prepare(neighbours);
+        } else mountRig();
       }
       // The party changed size: everyone glides to their new place.
       const count = 1 + Math.min(3, view.party.length);
@@ -1608,8 +1651,12 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       void showDen(denBox, view.den);
       // A den drawn while hidden learns where its pieces stand once seen.
       if (denBox.dataset.gusts !== denBox.dataset.den) placeGusts(denBox);
-      // A camera that couldn't be measured (hidden, a battle) aims now.
-      if (cameraDue && !layer.classList.contains("is-covered")) aimCamera();
+      // A camera that couldn't be measured (hidden, a battle) aims now,
+      // unless a frame is already on its way to aim it (aimSoon): measuring
+      // here too made a fighter switch lay the page out inside the tap
+      // (about 70 ms on a 4× slowed CPU, 15 Dec 2026).
+      if (cameraDue && !cameraFrame && !layer.classList.contains("is-covered"))
+        aimCamera();
       const partyShown = view.partySize > 1 || !!view.partyListed;
       // A party of one open to everyone has the party's bar, so the Lobby
       // folds as for any party: the bar's corner is the folded slab's. Two
@@ -1624,14 +1671,15 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         if (!partyShown) unfold(null);
         aimCamera();
       }
-      $("lobby-party-bar").hidden = !partyShown;
+      setHudHidden($("lobby-party-bar"), !partyShown);
       $("lobby-party-bar").classList.toggle("is-listed", !!view.partyListed);
       // A party that ends folds its ticket: the next one starts as a chip.
       if (!partyShown && partyOpen) setPartyOpen(false);
       const sizeLine = t("hub.party.size", { n: view.partySize });
-      $("lobby-party-size").textContent = view.partyListed
-        ? `${sizeLine} · ${t("hub.party.listed")}`
-        : sizeLine;
+      setHudText(
+        $("lobby-party-size"),
+        view.partyListed ? `${sizeLine} · ${t("hub.party.listed")}` : sizeLine,
+      );
       const faces = (view.partyFaces ?? [])
         .map(
           (f) =>
@@ -1655,7 +1703,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       const star = guide
         ? guideStar(guide)
         : journeyStar(view.economy?.journey);
-      corner.dataset.lobbyAction = guide ? "guide" : "journey";
+      setHudAttribute(corner, "data-lobby-action", guide ? "guide" : "journey");
       corner.classList.toggle("is-guide", !!guide);
       corner.classList.toggle("has-spark", !!star.spark);
       if (corner.getAttribute("aria-label") !== star.label) {
@@ -1664,15 +1712,15 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       }
       setInner(corner, star.html);
       const guideEl = $("lobby-guide");
-      guideEl.hidden = !guide;
+      setHudHidden(guideEl, !guide);
       cardsColumn.classList.toggle("has-guide", !!guide);
       if (guide) setInner(guideEl, guideCard(guide));
       syncLocks(view);
       const badge = layer.querySelector<HTMLElement>(
         '[data-badge-for="friends"]',
       )!;
-      badge.hidden = !view.friendRequests;
-      badge.textContent = String(Math.min(99, view.friendRequests));
+      setHudHidden(badge, !view.friendRequests);
+      setHudText(badge, String(Math.min(99, view.friendRequests)));
       const missions = view.economy?.missions ?? [];
       const left = missions.filter((m) => !m.done).length;
       const missionBadge = layer.querySelector<HTMLElement>(
@@ -1681,9 +1729,11 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       // A plain red dot, no count: missions come back every day, so a
       // number would sit there all day and teach players to skip red. It
       // also says today's gift is waiting on top of Missions.
-      missionBadge.hidden =
+      setHudHidden(
+        missionBadge,
         ((!missions.length || !left) && !view.giftWaiting) ||
-        featureLocked("missions", view.level);
+          featureLocked("missions", view.level),
+      );
       missionBadge.classList.add("is-dot");
       aimSoon();
     },
@@ -1693,7 +1743,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       for (const timer of greetTimers) clearTimeout(timer);
       greetTimers.clear();
       arrived();
-      cancelAnimationFrame(revealFrame);
+      stopReveal();
+      stopSwap();
       releaseParkedLobbyRig();
       // Only a rig already drawn: one still loading would go on painting
       // the fighter's parts while the Plaza starts, for nothing.

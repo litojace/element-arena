@@ -50,6 +50,7 @@ const lines: Lines<typeof server> = {
   "server.account.photoSave":
     "画像を保存できなかったよ。少し待ってからもう一度試してね。",
   "server.account.slot": "そのアイテムは別の枠のものだよ。",
+  "server.account.unknownItem": "知らないアイテムだよ。",
   "server.account.page": "無効なページだよ。",
   "server.account.player": "無効なプレイヤーだよ。",
   "server.account.matchGone": "その試合はもう見られないよ。",
@@ -310,6 +311,10 @@ const lines: Lines<typeof server> = {
   "server.db.avatar": "ライブラリからアバターを選んでね。",
   "server.db.reports": "通報が多すぎるよ。数分待ってね。",
   "server.db.gift": "今日のギフトはもう受け取ったよ。また明日ね。",
+  "server.db.mailMissing": "そのメールは受信箱にないよ。",
+  "server.db.mailExpired": "このメールは期限切れだよ。",
+  "server.db.mailNoGift": "このメールにプレゼントはないよ。",
+  "server.db.mailClaimed": "このプレゼントはもう受け取ってるよ。",
   "server.db.changes5": "今日の無料ミッション変更5回を使い切ったよ",
   "server.db.changes3": "今日の無料ミッション変更3回を使い切ったよ",
   "server.db.rerolled": "今日はもうミッションを変更したよ",
@@ -319,5 +324,12 @@ const lines: Lines<typeof server> = {
   "server.db.petFreeDay": "この無料の日はもう使ったよ",
   "server.db.petAhead": "それだと{days}日分より先のパワーになっちゃうよ",
   "server.db.petSkin": "このペットのそのスキンは持ってないよ",
+  "server.founder.deleteWarn":
+    "このアカウントは創設パックを持っています。削除するとパックと中身はすべて永久に失われ、ストアから新しいアカウントに復元することもできません。",
+  "server.founder.notPack": "それは創設パックではありません。",
+  "server.founder.refunded": "この購入は返金済みです。",
+  "server.founder.notLinked": "この購入はアカウントに紐づいていません。",
+  "server.founder.notSetUp": "このサーバーではまだ購入を設定していません。",
+  "server.founder.refused": "ストアでこの購入を確認できませんでした。",
 };
 export default lines;

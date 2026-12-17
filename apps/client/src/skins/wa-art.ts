@@ -30,9 +30,12 @@ export const WA_ART: Record<string, SkinArt> = Object.fromEntries(
       trail: { kind: "dust", colors: [0xffb7c8, 0xfff0f4] },
       skill: 0xff8fae,
       signature: `${id}-wa-no-kokoro`,
+      // Tidefin holds its pinwheel where the fin-blade was (poleInHand).
       // The Chochin Obake's lantern becomes a red paper chochin with a face,
       // and the Taiyaki cook's chestnut a fresh taiyaki (modern-wa.ts).
-      ...(id === "duskveil" || id === "pyranda" ? { heldOff: true } : {}),
+      ...(id === "duskveil" || id === "tidefin" || id === "pyranda"
+        ? { heldOff: true }
+        : {}),
       // The Tsukimi Usagi's mallet is a wooden kine for pounding mochi.
       ...(id === "astrabun"
         ? { weapon: { handle: "#c89a5a", head: "#e8c88a" } }

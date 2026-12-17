@@ -25,11 +25,11 @@
     --fit-rail: 48px;
   }
   /* The fighter stands in the room left of the rail only when the rail
-     has buttons beside its body (a Mythical's Ultimate and awakening
-     stages: has-tall-rail, fitting-room-view.ts). With Entrance and
-     Victory alone, small icons in the corner above its head, it stands in
-     the middle of the stage: moved over it only looked off-centre (owner,
-     29 Nov). */
+     has buttons beside its body (a Mythical's awakening stages:
+     has-tall-rail, fitting-room-view.ts). With Entrance, Victory and a
+     Legendary's Ultimate alone, small icons in the corner above its head,
+     it stands in the middle of the stage: moved over it only looked
+     off-centre (owner, 29 Nov and 15 Dec). */
   :root[data-ui="poster"]
     .fit-room
     .fit-stage.has-tall-rail
@@ -103,8 +103,8 @@
     aspect-ratio: 9 / 5;
   }
 
-  /* One edge, 8 px in from the panel's: the Shop | Wardrobe switch starts
-     where the cards do, and the portraits scroll between the cards' two
+  /* One edge, 8 px in from the panel's: the head's first control (the
+     Shop's tabs, the Wardrobe's switch) starts where the cards do, and the portraits scroll between the cards' two
      edges (they ran to the panel's own edge, past the cards). */
   :root[data-ui="poster"] .fit-room .fit-head {
     padding-left: 8px;
@@ -114,10 +114,13 @@
     padding-inline: 0;
   }
 }
-/* The Wardrobe's six slots: with the wider stage a sixth of the right side
-   is under 80 px on phones up to 900 px wide, and "ENTRANCE" was cut to
-   "ENTRA…" (852×393). Three a row there, as the narrowest phones have. */
-@media (max-height: 500px) and (max-width: 900px) {
+
+/* The Wardrobe's five slots: with the wider stage a fifth of the right side
+   is under 70 px on a phone held sideways behind its safe area, and "Chiến
+   thắng" was cut (852×393 with the Dynamic Island, 17 Dec 2026; with six
+   slots "ENTRANCE" was cut to "ENTRA…"). Three a row on every phone held
+   sideways. */
+@media (max-height: 500px) {
   :root[data-ui="poster"] .fit-room .fit-slots {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -208,82 +211,17 @@
   }
 }
 
-/* Phones up to 900 px wide: with the wider stage, Shop | Wardrobe, four
-   tabs and Close have under 300 px, and Collections ran under Close
-   (852×393 with the island) or off the row (667×375). The switch and the
-   tabs stand closer and a size smaller, so all four tabs are on the row.
-   The row keeps its own 4 px at each end: the chosen tab's slanted block
-   leans into it (poster-masthead-tabs.spec). */
+/* Phones held sideways: the Shop's five tabs and Close share the row (the
+   Shop has no switch since 16 Dec; the Wardrobe's Outfit | My Pets has no
+   tabs beside it). "Mythic Hall" says "Mythic" up to 900 px wide, and the
+   tabs stand a touch closer there, so all five fit with a notch's inset
+   too (852×393), longest in Spanish and Vietnamese. The row keeps its own
+   4 px at each end: the chosen tab's slanted block leans into it
+   (poster-masthead-tabs.spec). */
 @media (max-height: 500px) and (max-width: 900px) {
-  :root[data-ui="poster"] .fit-room .fit-head .ui-seg.is-display > button {
-    padding: 0 6px;
-  }
   :root[data-ui="poster"] .fit-room .fit-head .ui-tabs > button[role="tab"] {
-    padding-inline: 4px;
-    font-size: calc(11px * var(--text-scale, 1));
-    letter-spacing: 0.01em;
+    padding-inline: 6px;
   }
-}
-/* The narrowest phones (667×375) need a few pixels more for Collections. */
-@media (max-height: 500px) and (max-width: 720px) {
-  :root[data-ui="poster"] .fit-room .fit-head .ui-seg.is-display > button {
-    padding: 0 4px;
-  }
-  :root[data-ui="poster"] .fit-room .fit-head .ui-tabs > button[role="tab"] {
-    padding-inline: 2px;
-    letter-spacing: 0;
-  }
-}
-/* The switch's icons (Shop, Wardrobe, My Pets) wait for a phone's Shop. */
-:root[data-ui="poster"] .fit-modes > button > svg {
-  display: none;
-}
-/* My Pets, the third place (6 Dec): on a phone held sideways the Shop's row
-   (the switch, five tabs and Close) had no room for three words, and the
-   last tab ran under Close (667×375 to 932×430, longest in Vietnamese and
-   Japanese). There the switch shows the three places as their icons (bag,
-   hanger, paw; named for touch and screen readers), the chosen one in its
-   cream: narrower than Shop | Wardrobe was. The Wardrobe and My Pets have
-   no tabs, so their switch keeps its words. */
-@media (max-height: 500px) {
-  :root[data-ui="poster"]
-    .fit-room[data-fit-mode="shop"]
-    .fit-head
-    .ui-seg.fit-modes.is-display
-    > button {
-    display: inline-grid;
-    place-items: center;
-    width: 28px;
-    min-width: 0;
-    padding: 0;
-  }
-  /* The icon in the button's own colour: ink on the chosen cream, cream
-     on the others (an icon's default accent vanished on the cream). */
-  :root[data-ui="poster"]
-    .fit-room[data-fit-mode="shop"]
-    .fit-head
-    .ui-seg.fit-modes.is-display
-    > button
-    > svg {
-    display: block;
-    width: 16px;
-    height: 16px;
-    color: inherit;
-    opacity: 1;
-  }
-  :root[data-ui="poster"]
-    .fit-room[data-fit-mode="shop"]
-    .fit-head
-    .ui-seg.fit-modes.is-display
-    > button
-    > span {
-    display: none;
-  }
-}
-/* With Pets, the fifth tab (3 Dec), Mythic Hall says "Mythic" on every
-   phone held sideways: all five then fit beside Shop | Wardrobe, with a
-   notch's inset too (852×393). */
-@media (max-height: 500px) and (max-width: 900px) {
   :root[data-ui="poster"] .fit-room .fit-head .fit-tab-more {
     display: none;
   }
@@ -326,9 +264,9 @@
   color: var(--bare-hot);
 }
 
-/* Phones: with the stage's right-hand rail up (a Mythical's awakening stages,
-   its Ultimate), Hold to compare keeps clear of it, and a label longer than
-   the room left breaks onto a second line instead of running under the
+/* Phones: with the stage's right-hand rail up (a Mythical's awakening
+   stages), Hold to compare keeps clear of it, and a label longer than the
+   room left breaks onto a second line instead of running under the
    rail: "MANTÉN PARA COMPARAR" went under the I button to read "COMPARA"
    (667×375, 10 Dec). The rail is 40 px wide, 8 px in. */
 @media (max-height: 500px) {

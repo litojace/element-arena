@@ -24,6 +24,7 @@
  */
 import { GFX } from "../hub-art/gfx";
 import { waterOf } from "./plaza-fountain-art";
+import { riseThenThin } from "../animation/fade-curves";
 
 /** The lower bowl and the top bowl (fountainTiers): lip height and radii. */
 export const BOWLS = [
@@ -152,7 +153,7 @@ function falls(
   for (const s of streams) {
     const h = hash(s.k * 3 + i * 5 + 1),
       ring = (t * (0.9 + h * 0.7) + h) % 1;
-    g.strokeStyle = `rgba(255,255,255,${0.5 * (1 - ring)})`;
+    g.strokeStyle = `rgba(255,255,255,${0.5 * riseThenThin(ring)})`;
     g.beginPath();
     g.ellipse(
       s.q[0],
@@ -209,7 +210,7 @@ function basinWater(g: CanvasRenderingContext2D, F: Basin, t: number, o: Opts) {
   // Rings spreading from under the falls toward the wall.
   for (let i = 0; i < 3; i++) {
     const k = (t * 0.32 + i / 3) % 1;
-    g.strokeStyle = `rgba(255,255,255,${0.42 * (1 - k)})`;
+    g.strokeStyle = `rgba(255,255,255,${0.42 * riseThenThin(k)})`;
     g.lineWidth = 1.6;
     g.beginPath();
     g.ellipse(0, w.dy + 2, 84 + k * 30, 52 + k * 19, 0, 0, 7);
@@ -248,7 +249,7 @@ function bowlRings(
   g.lineWidth = 1.1;
   for (let k = 0; k < n; k++) {
     const r = (t * 0.55 + k / n + i * 0.3) % 1;
-    g.strokeStyle = `rgba(255,255,255,${0.5 * (1 - r)})`;
+    g.strokeStyle = `rgba(255,255,255,${0.5 * riseThenThin(r)})`;
     g.beginPath();
     g.ellipse(
       0,

@@ -277,6 +277,16 @@ the duel's camera following its two fighters' distance, at most 1.45 times
 the whole screen (`reel.py`). It goes out Mon 14 Dec 9:40 AM PT with the
 same caption and cover (`25-duel-reel-repost`), once the owner has archived
 the old post by hand ("Để t archive"): `publish.mjs` holds it until then.
+Its cover (`25-duel-reel-cover.jpg`, also its story) was redone at the
+owner's request, 14 Dec, in the TikTok covers' look (docs/tiktok.md, on
+the branch of PR #1300): Sunbara and Cindrake as big cut-outs drawn by the
+game, each on its element's colour, a VS, and "BET ON THE HEALER?", with no
+winner or score. The owner approved it ("Ok duyệt cover reel 25, merge rồi
+đăng đi"). Remake it with `npx tsx scripts/instagram/duel-cover.ts`: names,
+elements, roles and the court come from `packages/shared`, and the script
+stops if a word leaves the grid's 3:4 or the Reel's and story's bars, or
+falls back to another font (`VIEWS=<folder>` writes the grid's crop and
+the 360 px view).
 
 **Posts 26 and 27, a whole free-for-all and a whole 2v2** (owner, 10 Dec,
 about 2:52 PM PT: "Ok duyệt reel"). Filmed after the bots' new opening and
@@ -300,8 +310,11 @@ live in one list, `scripts/pvp-video/names.json`: 10 characters or fewer
 (the game allows 20, and none clips on the HUD at 1080 wide), never a real
 person's name or handle, a brand, a streamer or anything rude. The recorder
 picks four from it by the match's seed and writes them into the master,
-where `reel.py` reads them; `NAMES=a,b,c,d` sets them by hand. Reels cut
-before 13 Dec (24 to 27, and 25's repost) keep their names.
+where `reel.py` reads them; `NAMES=a,b,c,d` sets them by hand. Reels 26 and 27 were
+re-recorded with them on 14 Dec (owner: "ok duyệt reel 26 27"): `sunnyyy`,
+`cloud_bean`, `noodlecat` and `moonpie_` in the free-for-all, `ghostie_` and
+`lil_ember` against `zzzbunny` and `nova_xo` in the 2v2. Reels cut before
+13 Dec (24, and 25 and its repost) keep their names.
 
 **Whole matches as Reels, postponed** (8 Dec). Three PvP matches filmed
 start to finish in the phone view (`scripts/pvp-video/`) were scheduled

@@ -1,14 +1,13 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   PLAZA_AURA_SCALE,
-  PLAZA_FX_CAP,
   drawWornBehind,
   drawWornFront,
   wearsFx,
   type Wearer,
 } from "../../apps/client/src/plaza/plaza-cosmetics";
 
-// The Plaza shows what players wear (their Aura, their Colors' motif), drawn
+// The Plaza shows what players wear (their Aura, their entrance), drawn
 // by the match's own effect code on the Plaza's canvas. A canvas that only
 // records what is drawn on it.
 function recorder() {
@@ -73,41 +72,6 @@ describe("Plaza: worn effects", () => {
       drawWornBehind(r.ctx, body({ aura: id }), opts);
       expect(paints(r.calls), id).toBeGreaterThan(0);
     }
-  });
-
-  it("Colors show their motif unless a champion skin is worn, particles capped", () => {
-    // The motif drifts off at random (0.9 a second for a Common set): with
-    // Math.random, about 1 run in 300 drew none in these 6.4 s and failed
-    // (main, after #297). A seeded sequence keeps the spread, not the luck.
-    let seed = 7;
-    const random = vi.spyOn(Math, "random").mockImplementation(() => {
-      seed = (seed * 16807) % 2147483647;
-      return (seed - 1) / 2147483646;
-    });
-    const b = body({ colour: "candy-colours", sp: 0 });
-    expect(wearsFx(b)).toBe(true);
-    let most = 0,
-      drawn = 0;
-    for (let i = 0; i < 400; i++) {
-      const r = recorder();
-      drawWornBehind(r.ctx, b, { ...opts, now: 1000 + i * 16 });
-      drawWornFront(r.ctx, b, { ...opts, now: 1000 + i * 16 });
-      most = Math.max(most, b.fx!.length);
-      drawn += paints(r.calls);
-    }
-    expect(drawn).toBeGreaterThan(0);
-    expect(most).toBeGreaterThan(0);
-    expect(most).toBeLessThanOrEqual(PLAZA_FX_CAP);
-    random.mockRestore();
-    const skinned = body({
-      colour: "candy-colours",
-      skin: { skin: "voltkit-stormcrown" },
-    });
-    expect(wearsFx(skinned)).toBe(false);
-    const r = recorder();
-    drawWornBehind(r.ctx, skinned, opts);
-    drawWornFront(r.ctx, skinned, opts);
-    expect(paints(r.calls)).toBe(0);
   });
 
   it("nothing worn, nothing drawn", () => {

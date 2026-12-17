@@ -1579,6 +1579,24 @@ a.btn-play:focus-visible::before {
 .plaza-picks-3 {
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
 }
+/* Five heritage sets to a row on a phone held upright: a smaller name and
+   less padding, so "Alma Mexicana" keeps clear of its pick's edges and
+   every column, and its picture, stays one size (16 Dec). */
+@media (max-width: 479px) {
+  .shop-picks-5 .shop-pick {
+    padding-inline: 3px;
+    font-size: 0.8rem;
+    letter-spacing: 0.02em;
+  }
+}
+/* A phone held sideways: the pets' three picks under the picture, not in
+   the side column beside it, where each was 49 px for a 77 px name
+   (16 Dec; the Plaza and the dens keep their side column). */
+@media (min-width: 640px) and (max-width: 899px) {
+  .plaza-show.pet-show {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 
 /* ---------- Raid bosses: a stage and a picker ---------- */
 /* A stage shows one boss's splash at a time (only its picture downloads);

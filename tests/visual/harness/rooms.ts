@@ -20,6 +20,7 @@ import {
 export { dressUp } from "../../../scripts/perf/workloads";
 export { resultXp } from "../../../apps/client/src/adventure-ui";
 import { createRaidArena } from "../../../apps/server/src/raid-bosses";
+import { phaseRefusal } from "../../../apps/server/src/room-phases";
 import {
   CHARACTERS,
   SnapshotDeltaEncoder,
@@ -241,6 +242,17 @@ function room(kind: "practice" | "raid" | "pvp" | "spire", o: RoomOptions) {
       const h = a.heroes();
       [h[0].x, h[0].y, h[1].x, h[1].y] = o.pos;
     }
+    // Run the real raid on (the boss casts for real), raiders kept up, and
+    // push the new snapshot: window.__raidStep(seconds).
+    w.__raidArena = a;
+    w.__raidStep = (s: number) => {
+      for (let t = 0; t < s; t += 1 / 30) {
+        for (const p of a.heroes()) if (p.hp > 0) p.hp = Math.max(p.hp, 60);
+        a.tick(1 / 30);
+      }
+      w.__snap = packSnapshot(a.snapshot());
+      w.__push();
+    };
     return a;
   }
   if (kind === "pvp") {
@@ -294,6 +306,15 @@ w.__room = (
 ) => {
   const a = room(kind, o);
   w.__reply = (ev: string, data: unknown) => {
+    // As the server: a pick or Ready after the lobby is refused (the client
+    // sends "browse" with the Lobby's fighter on entering any room). Let
+    // through, it changed "me" to that fighter in a room already in its
+    // briefing: a raid's fight then began on a fighter still loading
+    // (match-nothing-loads.spec.ts, 15 Dec 2026).
+    if (ev === "select" || ev === "browse" || ev === "ready") {
+      const refused = phaseRefusal(w.__snap, ev);
+      if (refused) return { ok: false, error: refused };
+    }
     if (ev === "select") {
       const me = w.__snap.players.find((p: any) => p.id === "me");
       me.character = data;

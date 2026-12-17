@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openHub, openRaidHall } from "./helpers";
+import { openHub, openRaidHall, settle } from "./helpers";
 import { setInsets, ISLAND } from "./ui-measure";
 
 // Every raid window that holds more than fits must scroll under a finger
@@ -60,6 +60,13 @@ async function finger(
 async function swipe(page: Page, sel: string, axis: "x" | "y" = "y") {
   const el = page.locator(sel).first();
   await expect(el).toBeVisible();
+  // Measured where it rests. A window's contents arrive from 10 px lower
+  // (ui/motion.ts), and until they land the scroller reads that much more
+  // to scroll than it will have: the hall read 120 px, swiped the 116 it
+  // really has and failed "reaches its end" on a slow CI runner, whose
+  // first frames came after the fixed wait that stood here (the issue
+  // #1363, 15 Dec).
+  await atRest(page);
   const box = await el.evaluate((node, axis) => {
     // The element itself, or the nearest ancestor, that scrolls.
     let s: HTMLElement | null = node as HTMLElement;
@@ -161,6 +168,14 @@ async function stillness(page: Page) {
       { timeout: 4000 },
     )
     .catch(() => {});
+}
+
+/** The screen at rest: its motion ends by itself, as a player meets it; what
+ * a stalled renderer still has running then jumps to its end (`settle`), so
+ * no measure is ever taken part-way through an arrival. */
+async function atRest(page: Page) {
+  await stillness(page);
+  await settle(page);
 }
 
 /**

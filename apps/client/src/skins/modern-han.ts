@@ -2,12 +2,11 @@ import type { CharacterId } from "@arena/shared";
 import {
   DESIGNS,
   backUnder,
-  onPole,
   torso,
   type Design,
   type Kit,
 } from "./modern-designs";
-import { lanternSpot, malletHead } from "./legend-details";
+import { lanternSpot, malletHead, poleInHand } from "./legend-details";
 import { hatOn, skullTop, wrapBand, wrapBandLine } from "./head-fit";
 
 /**
@@ -414,9 +413,11 @@ export const HAN: Record<CharacterId, Design> = {
           ),
       );
     }
-    // The float and its net on a strap over the shoulder.
-    onPole(
+    // The float and its net on a stick in the paw, where its fin-blade was
+    // (legend-details.ts poleInHand).
+    poleInHand(
       k,
+      "float",
       (px, py) =>
         k.lume(
           "pulse",

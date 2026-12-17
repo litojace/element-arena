@@ -361,15 +361,20 @@
   display: block;
   overflow: visible;
   text-align: center;
-  white-space: normal;
+  /* No break between a star and its word: the line can only break inside
+     the words, so a star never drops onto a line of its own. */
+  white-space: nowrap;
 }
 :root[data-ui="poster"] .title-tag.is-wrap > span {
+  white-space: normal;
   overflow: visible;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
 :root[data-ui="poster"] .title-tag.is-wrap > i {
-  display: inline-block;
+  /* Inline, not inline-block: Chromium breaks a line beside an
+     inline-block even under nowrap, which left a star on its own line. */
+  display: inline;
   margin: 0 0.35em;
 }
 /* Straight on a scene (a fighter's nameplate over the court): the outline
@@ -620,7 +625,7 @@
 :root[data-ui="poster"]
   body.battle-active.chat-open[data-battle-overlay="sheet"]
   #arena-overlay#arena-overlay.is-sheet:not(:empty) {
-  left: calc(min(360px, 46vw) + var(--safe-left, 0px));
+  left: calc(var(--chat-w) + var(--safe-left, 0px));
 }
 :root[data-ui="poster"]
   body.battle-active.chat-open[data-battle-overlay="sheet"]

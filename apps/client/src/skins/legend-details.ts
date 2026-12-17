@@ -1,5 +1,5 @@
 import type { CharacterId } from "@arena/shared";
-import { DESIGNS, type Design } from "./modern-designs";
+import { DESIGNS, slungProp, type Design, type Kit } from "./modern-designs";
 import type { ModernTheme } from "./modern-fashion";
 
 /**
@@ -45,11 +45,16 @@ export function malletHead(k: { back: boolean; side: number }) {
  * shoulder (turned 35 degrees round the paw), and the right-facing view is
  * the left one mirrored. Take the mallet off with SkinArt.heldOff.
  */
-export function inMalletFrame(k: { back: boolean; side: number }, draw: (x: number) => string) {
+export function inMalletFrame(
+  k: { back: boolean; side: number },
+  draw: (x: number) => string,
+) {
   if (k.back) return draw(140);
   if (!k.side) return draw(151);
   const lean = `<g transform="rotate(35 112 154)">${draw(112)}</g>`;
-  return k.side > 0 ? `<g transform="matrix(-1 0 0 1 200 0)">${lean}</g>` : lean;
+  return k.side > 0
+    ? `<g transform="matrix(-1 0 0 1 200 0)">${lean}</g>`
+    : lean;
 }
 
 /**
@@ -71,6 +76,62 @@ export function bladeLine(k: { back: boolean; side: number }) {
     return { hx: m(107), hy: 152, tx: m(99), ty: 106 };
   }
   return { hx: 134, hy: 153, tx: 151, ty: 92 };
+}
+/**
+ * Tidefin's right paw in the finished picture (the arm part's lowest shape,
+ * measured from the art), and where a stick held in it ends: below the chin
+ * and the gills, clear of the head (owner, 15 Dec). From behind the arm
+ * part is drawn mirrored, so there its own units are 200 - x.
+ */
+const TIDEFIN_HELD = {
+  // Out to the side.
+  down: { paw: [127, 154], top: [163, 121] },
+  // Leaning back toward the tail, past the body's back line.
+  right: { paw: [91, 155], top: [62, 130] },
+  left: { paw: [109, 155], top: [138, 130] },
+  // On the picture's left, past the body's outline, under the gills.
+  up: { paw: [76, 155], top: [46, 110] },
+} as const;
+/**
+ * Something on a short stick in Tidefin's right paw, where its fin-blade is
+ * (take the blade off with SkinArt.heldOff): its gills reach the picture's
+ * edges from the front, so a pole slung behind its shoulders (modern-designs
+ * onPole) is hidden there (owner, 15 Dec). The stick comes out of the paw
+ * (TIDEFIN_HELD): drawn under the arm, so the paw closes over it, its butt
+ * showing just below the fist, and `item(x, y)` at its top as onPole draws
+ * it, on the arm part, so it moves with the paw. The group carries
+ * `data-grip`, the grip in its own units, which
+ * tests/visual/prop-visibility.spec.ts checks lies inside the paw.
+ */
+export function poleInHand(
+  k: Kit,
+  name: string,
+  item: (x: number, y: number) => string,
+  /** The stick's own drawing along `d` (a wooden stick by default). */
+  stick: (d: string) => string = (d) => k.line(d, "#7a5a3a", 2.2),
+) {
+  const view = k.back
+    ? "up"
+    : k.side < 0
+      ? "left"
+      : k.side > 0
+        ? "right"
+        : "down";
+  const own = (x: number) => (k.back ? 200 - x : x);
+  const { paw, top } = TIDEFIN_HELD[view];
+  const [gx, gy, x, y] = [own(paw[0]), paw[1], own(top[0]), top[1]];
+  // The stick runs on through the fist a little, so its butt shows below.
+  const len = Math.hypot(gx - x, gy - y);
+  const bx = +(gx + ((gx - x) / len) * 8).toFixed(1),
+    by = +(gy + ((gy - y) / len) * 8).toFixed(1);
+  k.put(
+    "armR",
+    `<g data-grip="${gx} ${gy}">` +
+      stick(`M${bx} ${by}L${x} ${y + 6}`) +
+      "</g>",
+    true,
+  );
+  k.put("armR", slungProp(name, item(x, y)));
 }
 /** Pyranda's chestnut, in its right hand from the front. */
 export const CHESTNUT = { x: 143, y: 127 };

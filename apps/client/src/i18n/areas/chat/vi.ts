@@ -100,6 +100,27 @@ const lines: Lines<typeof chat> = {
   "chat.battle.mutePlayers": "Tắt tiếng người chơi",
   "chat.battle.playersMuted": "Đã tắt tiếng người chơi",
   "chat.time.yesterday": "Hôm qua {time}",
+
+  // System mail (mailbox-view.ts): notices and gifts from the team.
+  "chat.mail.tab": "Hệ thống",
+  "chat.mail.from": "Từ đội ngũ game",
+  "chat.mail.left.days": "Còn {n} ngày",
+  "chat.mail.left.hours": "Còn {n} giờ",
+  "chat.mail.left.soon": "Hết hạn trong 1 giờ",
+  "chat.mail.gift": "Quà",
+  "chat.mail.claim": "Nhận",
+  "chat.mail.claimed": "Đã nhận",
+  "chat.mail.expired": "Hết hạn",
+  "chat.mail.loading": "Đang mở hộp thư…",
+  "chat.mail.empty":
+    "Chưa có thư nào. Thông báo và quà từ đội ngũ game sẽ về đây nha.",
+  "chat.mail.failed": "Không tải được thư. Thử lại chút nữa nha.",
+  "chat.mail.claimFailed": "Chưa nhận được quà này. Thử lại nha.",
+  "chat.mail.got.coins": "+{n} xu",
+  "chat.mail.got.nothing": "Nhận rồi! Bạn đã có đủ hết rồi nè.",
+  "chat.mail.got.shardsFor": "+{n} Mảnh Hư Không cho {name}",
+  "chat.mail.got.alreadyYours": "Bạn có sẵn rồi nên không nhận thêm: {names}",
+  "chat.mail.owned": "Đã có",
 };
 
 export default lines;

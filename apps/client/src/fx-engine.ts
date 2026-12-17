@@ -1,6 +1,8 @@
 import { battleCurves } from "./battle-curves";
+import { drawToken, type TokenShape } from "./battle/fx-tokens";
 import { addCanvasTexture } from "./canvas-texture";
 import { reducedMotion } from "./reduced-motion";
+import { smoothstep } from "./animation/fade-curves";
 import type Phaser from "phaser";
 // Phaser constants as literals, so this module loads without Phaser (tests).
 const ADD = 1; // ADD
@@ -17,7 +19,15 @@ const SHUTDOWN = "shutdown"; // SHUTDOWN
  * instead of sliding flat across the screen.
  */
 export type ParticleKind =
-  "spark" | "mote" | "ember" | "smoke" | "debris" | "drop" | "flame";
+  | "spark"
+  | "mote"
+  | "ember"
+  | "smoke"
+  | "debris"
+  | "drop"
+  | "flame"
+  /** A themed piece (fx-tokens.ts): a coin, a petal, a star... */
+  | "token";
 interface Particle {
   kind: ParticleKind;
   x: number;
@@ -40,6 +50,8 @@ interface Particle {
   glow: number;
   /** Flames: white-hot core as dots on the additive layer (see dotCore). */
   dotCore: boolean;
+  /** Tokens: which piece (fx-tokens.ts). */
+  token?: TokenShape;
 }
 interface Decal {
   kind: "scorch" | "crack" | "wet" | "glyph" | "molten";
@@ -84,6 +96,14 @@ export interface BurstOptions {
    * burst keeps its shape; only the glow sprites are fewer.
    */
   shareGlow?: number;
+  /** Tokens: which piece to draw (kind "token"). */
+  token?: TokenShape;
+  /**
+   * The count as asked at every quality level (not thinned by Low's
+   * particle share): for a few pieces that are the effect itself, whose
+   * caller picks its own count for Low. Reduce motion still thins it.
+   */
+  fixed?: boolean;
 }
 const MAX_PARTICLES = 700;
 /** Frames the warm-up dot is drawn in (Fx.prewarm). */
@@ -528,7 +548,7 @@ export class Fx {
   burst(o: BurstOptions) {
     // Reduced motion keeps its own stricter limit at every quality level.
     const count = Math.round(
-      o.count * Math.min(this.reduced ? 0.35 : 1, this.density),
+      o.count * Math.min(this.reduced ? 0.35 : 1, o.fixed ? 1 : this.density),
     );
     // Each shared glow as wide as the light of the flames it stands for.
     const share = Math.max(1, Math.round(o.shareGlow ?? 1)),
@@ -559,6 +579,7 @@ export class Fx {
         spin: rand(-8, 8),
         glow: i % share ? 0 : shared,
         dotCore: !!o.dotCore,
+        token: o.token,
       });
     }
   }
@@ -687,6 +708,19 @@ export class Fx {
           g.fillStyle(0xffffff, 0.36 * hot).fillCircle(sx, sy, s * 0.09);
           break;
         }
+        case "token":
+          if (p.token)
+            drawToken(
+              this.solid,
+              p.token,
+              sx,
+              sy,
+              p.size * (k < 0.15 ? 0.6 + k * 2.7 : 1),
+              p.spin * p.age,
+              p.color,
+              Math.min(1, fade * 2.5),
+            );
+          break;
         case "drop":
           // Solid droplet with a glint; its floor shadow shows the height.
           if (p.z > 2)
@@ -919,7 +953,11 @@ export class Fx {
     }
   }
 
-  /** Expanding shockwave: bright leading edge with a soft wake. */
+  /**
+   * Expanding shockwave: bright leading edge with a soft wake. One that
+   * starts wide (not from its centre) passes `rise`, the share of its life
+   * it fades in over, so it never appears at full in one frame.
+   */
   shockwave(
     x: number,
     y: number,
@@ -929,8 +967,9 @@ export class Fx {
     width = 10,
     squash = 0.82,
     onFloor = true,
+    rise = 0,
   ) {
-    const a = 1 - k,
+    const a = (1 - k) * smoothstep(0, rise, k),
       g = onFloor ? this.floor : this.g;
     g.lineStyle(width * (1.6 - k), color, 0.25 * a).strokeEllipse(
       x,

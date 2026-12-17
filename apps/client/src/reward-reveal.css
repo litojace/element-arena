@@ -32,7 +32,11 @@
   position: relative;
   width: min(230px, 60vw);
   height: min(300px, 62dvh);
-  perspective: 900px;
+  /* No perspective here: it would make each card a stacking context, so
+     a card's light (its ::before and ::after, z-index below 0) painted over
+     the card before it (owner, 16 Dec: rays inside the Founder pack's
+     cards). Each face carries its own perspective instead, and every
+     card's light sits under all the cards. */
   /* Only a picture: its light burst must never cover the button. */
   pointer-events: none;
 }
@@ -51,15 +55,18 @@
   color: var(--reveal);
   font: 800 calc(72px * var(--text-scale, 1))/1 var(--display, sans-serif);
 }
+.reveal-back {
+  transform: perspective(900px) rotateY(0deg);
+}
 .reveal-front {
-  transform: rotateY(180deg);
+  transform: perspective(900px) rotateY(180deg);
   text-align: center;
 }
 .reveal-card.is-flipped .reveal-back {
-  transform: rotateY(-180deg);
+  transform: perspective(900px) rotateY(-180deg);
 }
 .reveal-card.is-flipped .reveal-front {
-  transform: rotateY(0deg);
+  transform: perspective(900px) rotateY(0deg);
 }
 .reveal-card.is-flipped::after {
   /* A burst of light as the card lands. */

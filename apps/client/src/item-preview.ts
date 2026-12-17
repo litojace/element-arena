@@ -12,7 +12,6 @@ import { fighterAvatar } from "./fighter-art";
 import { avatarImage, framePortrait } from "./portraits";
 import { titleColorOf } from "./title-colors";
 import { titleTag } from "./title-tag";
-import { isColors } from "./skins/colors-fx";
 import {
   bar,
   button,
@@ -124,7 +123,6 @@ const SLOT_KIND: Record<string, string> = {
   aura: "aura",
   entrance: "entrance",
   victory: "victory",
-  skin: "colors",
   title: "title",
 };
 
@@ -139,11 +137,7 @@ export function itemFacts(id: string, stars = 0) {
     RAID_COSMETICS[id as keyof typeof RAID_COSMETICS] ??
     JOURNEY_ITEM_BY_ID[id];
   const slot = skin ? "skin" : item?.slot;
-  const kind = skin
-    ? "skin"
-    : slot === "skin" && !isColors(id)
-      ? "look"
-      : (SLOT_KIND[slot ?? ""] ?? "item");
+  const kind = skin ? "skin" : (SLOT_KIND[slot ?? ""] ?? "item");
   return {
     name: cosmeticName(id) ?? item?.name ?? id,
     kind: t(`shop.preview.kind.${kind}` as "shop.preview.kind.item"),
@@ -182,7 +176,6 @@ function artMarkup(art: PreviewArt) {
   if ("cosmetic" in art)
     return itemPicture(
       art.cosmetic,
-      art.champion,
       `item-preview-${art.cosmetic}`,
       1,
       art.stars ?? 0,

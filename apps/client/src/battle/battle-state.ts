@@ -1,5 +1,4 @@
-import type { ControlSides, ScreenRect } from "../raid-camera";
-import type { AimSpec } from "../touch-aim";
+import type { ControlSides } from "../raid-camera";
 
 /*
  * What the battle keeps between frames and layouts that several of
@@ -47,20 +46,10 @@ export const setBadgeClear = (
   value: { left: number; right: number; bottom: number } | null,
 ) => (badgeClear = value);
 
-/** The local fighter's skills' drag-to-aim specs (touch-aim.ts), by slot. */
-export let aimSpecs: AimSpec[] = [];
-export const setAimSpecs = (value: AimSpec[]) => (aimSpecs = value);
-
 /** Phones in a raid: where the raid HUD ends, for the camera (game px). */
 export let raidCameraHudBottom: number = 0;
 export const setRaidCameraHudBottom = (value: number) =>
   (raidCameraHudBottom = value);
-
-/** Phones: each touch control's box over the arena (game px), measured with
- * raidControlSides: a court-wide moment's warnings stay clear of them. */
-export let raidControlBoxes: ScreenRect[] = [];
-export const setRaidControlBoxes = (value: ScreenRect[]) =>
-  (raidControlBoxes = value);
 
 /** Phones: how far the joystick and the skill buttons reach in from each side
  * of the arena (game px). Measured when the battle is laid out
