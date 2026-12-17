@@ -21,6 +21,8 @@ const SIZES = [
   { width: 667, height: 375, phone: true, island: false },
   { width: 844, height: 390, phone: true, island: false },
   { width: 852, height: 393, phone: true, island: true },
+  // A tablet: the rail's 150 px text buttons beside a narrower Shop.
+  { width: 1024, height: 768, phone: false, island: false },
   { width: 1440, height: 900, phone: false, island: false },
 ];
 const label = (s: (typeof SIZES)[number]) =>
@@ -200,6 +202,15 @@ for (const size of SIZES)
       const stage = (await room.locator(".ui-split-stage").boundingBox())!;
       expect(nav.x + nav.width).toBeLessThanOrEqual(stage.x + 0.5);
       expect(nav.x).toBeGreaterThanOrEqual((inset?.left ?? 0) - 0.5);
+      // Where the Shop's halves stand, to match the Lobby's (below).
+      const halves = () =>
+        room.evaluate((r) =>
+          [".fit-places", ".ui-split-stage", ".ui-split-main"].map((s) => {
+            const b = r.querySelector(s)?.getBoundingClientRect();
+            return b && [Math.round(b.left), Math.round(b.right)];
+          }),
+        );
+      const plazaHalves = await halves();
       await expectMarksWhole(page, `the Plaza's Shop at ${label(size)}`);
       await snap(page, info, `plaza-wardrobe-1-shop-${label(size)}`);
 
@@ -313,6 +324,26 @@ for (const size of SIZES)
         ),
       );
       expect(plazaTabs).toEqual(lobbyTabs);
+      // The column stands where the rail does, and the stage and the
+      // catalogue where the Lobby's Shop has them: the same room.
+      const rail = (await page.locator(".lobby-rail").boundingBox())!;
+      await page.click('.lobby-rail [data-lobby-action="shop"]');
+      await expect(room).toHaveCount(0);
+      const lobbyRoom = page.locator(
+        ".lobby-layer > .ui-panel-host > .fit-room:not([data-ui-leaving])",
+      );
+      await expect(lobbyRoom).toHaveAttribute("data-fit-mode", "shop");
+      await settle(page);
+      const lobbyHalves = await lobbyRoom.evaluate((r) =>
+        [".ui-split-stage", ".ui-split-main"].map((s) => {
+          const b = r.querySelector(s)!.getBoundingClientRect();
+          return [Math.round(b.left), Math.round(b.right)];
+        }),
+      );
+      expect(plazaHalves[0]![0], "the column at the rail's left").toBe(
+        Math.round(rail.x),
+      );
+      expect(plazaHalves.slice(1)).toEqual(lobbyHalves);
       expect(errors).toEqual([]);
     } finally {
       await context.close();

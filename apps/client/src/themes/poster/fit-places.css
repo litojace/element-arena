@@ -8,20 +8,41 @@
    are in is lit as the rail lights it: a cream block leaning 5°, 2 px in
    from the button's sides, ink words. plaza-shop-wardrobe.spec measures
    them against the Lobby's rail at each size, so the two stay one. They
-   stand in a column of the masthead's ink beside the stage. */
+   stand in a column of the masthead's ink beside the stage.
+
+   The column stands where the Lobby's rail stands, and the stage starts
+   where it starts in the Lobby, so the catalogue keeps the Lobby's width.
+   Over the Plaza the panel starts the rail's gap (--sp-3) in from the
+   screen's gutter, as if a rail of 0 px stood there (ui/components.css,
+   plaza.css): the column reaches back over that gap to the gutter, and
+   its grid track is the Lobby's --lobby-rail (64 px folded, 150 px; the
+   folded rail draws 8 px wider, screens.css) less the gap before the
+   stage. Without this the stage started 12–16 px later than in the Lobby,
+   and at 1024 x 768 the Shop's PETS tab met Close and the deal's
+   countdown was cut. */
 :root[data-ui="poster"] .ui-panel.is-split.fit-room.has-places {
   --fit-places-w: 72px;
-  grid-template-columns: var(--fit-places-w) var(--stage-w) minmax(0, 1fr);
+  --fit-places-rail: 64px;
+  --fit-places-gap: var(--sp-2);
+  gap: var(--fit-places-gap);
+  grid-template-columns:
+    calc(var(--fit-places-rail) - var(--fit-places-gap))
+    var(--stage-w) minmax(0, 1fr);
 }
 @media (min-width: 801px) and (min-height: 501px) {
   :root[data-ui="poster"] .ui-panel.is-split.fit-room.has-places {
     --fit-places-w: 150px;
+    --fit-places-rail: 150px;
+    --fit-places-gap: var(--sp-3);
     grid-template-columns:
-      var(--fit-places-w) minmax(var(--stage-w), 1fr)
-      minmax(0, var(--split-main));
+      calc(var(--fit-places-rail) - var(--fit-places-gap))
+      minmax(var(--stage-w), 1fr) minmax(0, var(--split-main));
   }
 }
 :root[data-ui="poster"] .fit-room .fit-places {
+  justify-self: start;
+  width: var(--fit-places-w);
+  margin-left: calc(-1 * var(--sp-3));
   display: flex;
   flex-direction: column;
   gap: 2px;
