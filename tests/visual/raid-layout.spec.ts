@@ -579,13 +579,39 @@ for (const size of [
         // The steady zoom refits to the new size (a court-wide mechanic
         // marked or not), the raider still on screen.
         await courtWarning(page, true);
-        const zooms: number[] = [];
+        // The camera's zoom once it has settled on its own target for the
+        // new size (raid-camera.ts, RaidCamera's steady). CI draws a frame
+        // or two a second, so a read straight after the resize still sees
+        // the old size's zoom.
+        const settled = () =>
+          page.evaluate(() => {
+            const scene = (window as any).__raidLayoutGame.scene.getScene(
+              "arena",
+            );
+            const target = scene.raidCamera.steady.zoom as number;
+            const shown = scene.cameras.main.zoomX as number;
+            return Math.abs(shown - target) < 1e-6 ? shown : null;
+          });
+        const zooms: (number | null)[] = [];
         for (const height of [280, 390]) {
+          await expect.poll(settled, { timeout: 30_000 }).not.toBeNull();
+          const before = await settled();
           await page.setViewportSize({ width: size.width, height });
+          await expect
+            .poll(
+              async () => {
+                const z = await settled();
+                return z !== null && z !== before;
+              },
+              { timeout: 30_000 },
+            )
+            .toBe(true);
           await expect.poll(() => floorHudGap(page)).toBeGreaterThanOrEqual(5);
           await expect.poll(() => heroOnScreen(page)).toBe(true);
-          zooms.push((await cameraSignature(page))[0]);
+          zooms.push(await settled());
         }
+        expect(zooms[0]).not.toBeNull();
+        expect(zooms[1]).not.toBeNull();
         expect(zooms[0]).not.toBe(zooms[1]);
       }
       expect(errors).toEqual([]);
