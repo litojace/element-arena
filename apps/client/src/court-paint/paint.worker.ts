@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
-import "./worker-canvas";
+import { softCanvas } from "./worker-canvas";
 import { paintJob, paintJobKey, paintJobSize, type PaintJob } from "./jobs";
+import { finishSoftClips } from "./soft-clip";
 import type { PaintReply, PaintRequest } from "./protocol";
 
 /**
@@ -29,9 +30,10 @@ post({ started: true });
 
 function paint(job: PaintJob) {
   const { width, height } = paintJobSize(job);
-  const canvas = new OffscreenCanvas(width, height);
+  const canvas = softCanvas(width, height);
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("no 2D context on an OffscreenCanvas");
   paintJob(ctx as unknown as CanvasRenderingContext2D, job);
+  finishSoftClips(ctx);
   return canvas.transferToImageBitmap();
 }
