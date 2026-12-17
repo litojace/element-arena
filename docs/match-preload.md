@@ -92,6 +92,19 @@ Now (`apps/client/src/court-paint/`):
   not built again as the load moves on (a scroll under a finger went on
   being cut short). The Spire's next boss
   floor is asked for ahead, while its stairs are open, as before.
+- **A big picture in stages** (`StagedPaint`, `courts/types.ts`). A
+  painter may be a generator that yields between its stages; the frame
+  paints one stage (more while its budget lasts) on the picture's canvas
+  and adds the picture only once every stage is in. Nothing else draws on
+  that canvas between stages, and the stages are the painter's own calls in
+  its own order, so the picture is the one painted in one go
+  (`paintEveryStage`, which every other caller uses). The court kit's
+  `textureStages` works out a texture's texels a band of rows at a time and
+  lays them on the canvas once. Staged so far: Sandstorm Canyon's floor
+  (five stages; 1.25–1.5 s in one piece at a 6x CPU throttle, 0.15–0.4 s a
+  stage) and the Bamboo Dojo's floor (three) and surround (four), each about
+  1 s in one piece. A new picture over about half a second at 6x is staged
+  the same way.
 - **Not in a worker.** A worker would paint on an OffscreenCanvas, which
   never antialiases a clip (Chromium reads that setting only for a page's
   canvas), and the painters clip hundreds of times: slab, snow-cap and

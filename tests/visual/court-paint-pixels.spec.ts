@@ -164,13 +164,16 @@ test("every court's pictures are the same to the bit as painted in one frame", a
 test("with the smallest budget on a slow CPU, each picture is still whole", async ({
   page,
 }) => {
-  // The frame budget only decides how many whole pictures a frame paints
-  // or adds (GroundTextures.step): a picture is painted in one call and
-  // added after. Here the budget is 1 ms, so every picture is painted in a
-  // frame of its own and added in the next, on a CPU six times slower: the
-  // most a court is ever split. Tide Pools first (its surround differed on
-  // CI on 17 Dec), then the Coliseum and the court with the most blocks.
-  test.setTimeout(360_000);
+  // The frame budget only decides how many whole pictures, or stages of a
+  // staged one (StagedPaint), a frame paints or adds (GroundTextures.step):
+  // a picture is added only once all its stages are painted. Here the
+  // budget is 1 ms, so every picture, and every stage of a staged one, is
+  // painted in a frame of its own and added in the next, on a CPU six times
+  // slower: the most a court is ever split. Tide Pools first (its surround
+  // differed on CI on 17 Dec), then the Coliseum (its floor and surround
+  // staged), the court with the most blocks, and Sandstorm Canyon (its
+  // floor in five stages).
+  test.setTimeout(480_000);
   await page.route("**/court-paint/ground-textures.ts*", async (route) => {
     const response = await route.fetch(),
       body = await response.text();
@@ -182,22 +185,36 @@ test("with the smallest budget on a slow CPU, each picture is still whole", asyn
         body
           .replace("GROUND_MS_MIN = 50", "GROUND_MS_MIN = 1")
           .replace("GROUND_SHARE = 0.5", "GROUND_SHARE = 0") +
-        "\nwindow.__groundBudget = groundBudget;",
+        "\nwindow.__groundBudget = groundBudget;" +
+        // Count the frames each picture's last painting took.
+        "\n{ const stage = GroundTextures.prototype.paintStage, last = {}; window.__stages = {};" +
+        " GroundTextures.prototype.paintStage = function (p) { const key = paintJobKey(p.job);" +
+        " window.__stages[key] = last[key] === p ? window.__stages[key] + 1 : 1; last[key] = p;" +
+        " return stage.call(this, p); }; }",
     });
   });
   const all = await courtsMatch(
     page,
-    ["tide-pools", "classic", "frostbite-lake"],
+    ["tide-pools", "classic", "frostbite-lake", "sandstorm-canyon"],
     6,
   );
-  // The game ran on the 1 ms budget.
+  // The game ran on the 1 ms budget, and painted the staged pictures a
+  // stage a frame.
   expect(await page.evaluate(() => (window as any).__groundBudget(1000))).toBe(
     1,
   );
+  expect(await page.evaluate(() => (window as any).__stages)).toMatchObject({
+    "arena-floor-court-sandstorm-canyon": 5,
+    "arena-floor-court-classic": 3,
+    "court-surround-classic": 4,
+    "arena-floor-court-tide-pools": 1,
+  });
   expect(Object.keys(all)).toEqual(
     expect.arrayContaining([
       "court-surround-tide-pools",
       "arena-floor-court-tide-pools",
+      "arena-floor-court-sandstorm-canyon",
+      "court-surround-classic",
     ]),
   );
   expect(all).toEqual(allZero(all));
