@@ -24,6 +24,7 @@ import {
 import {
   JOURNEY_ITEM_BY_ID,
   SEASON_THEMES,
+  milestoneCoins,
   type JourneyItem,
   type LevelMilestone,
   type SeasonTheme,
@@ -91,10 +92,19 @@ export function rewardItem(id: string): JourneyItem | undefined {
 }
 
 /** What a level milestone gives, by name (journey.ts milestoneNames). */
-export const milestoneWords = (m: LevelMilestone) => [
+export const milestoneWords = (m: LevelMilestone, withCoins = true) => [
   ...(m.title ? [titleName(m.title)] : []),
   ...(m.item && JOURNEY_ITEM_BY_ID[m.item]
     ? [rewardName(JOURNEY_ITEM_BY_ID[m.item])]
+    : []),
+  // A milestone's one-time coins (Lv 25, Lv 70). A level-up's line leaves
+  // them out: its coin total (levelUpCoins) already has them.
+  ...(withCoins && milestoneCoins(m)
+    ? [
+        t("progress.journey.tier.coins", {
+          coins: milestoneCoins(m).toLocaleString("en-US"),
+        }),
+      ]
     : []),
 ];
 

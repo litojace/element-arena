@@ -6,6 +6,7 @@ import type { FxParticle } from "./skin-fx";
 import { sparkle } from "./skin-fx";
 import { auraFlourish, entranceFlourish, victoryFlourish } from "./tier-fx";
 import { RAID_DRAWN_ENTRANCES, type DrawnEntrance } from "./raid-entrance-fx";
+import { SEASON_DRAWN_ENTRANCES } from "./season-entrance-fx";
 import { drawRaidAura } from "./raid-aura-fx";
 import { drawFounderAura, FOUNDER_AURA_ID } from "./founder-aura-fx";
 import { auraTurn } from "./aura-turn";
@@ -375,6 +376,8 @@ function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) 
     });
     return true;
   }
+  // A season's entrance draws its stars and ring (season-entrance-fx.ts).
+  if (id in SEASON_DRAWN_ENTRANCES) return true;
   if (id==='comet-arrival') {
     burst(18,i=>({x:x+(i-9)*3*sc,y:y-60*sc,vx:(i-9)*9,vy:-40+Math.abs(i-9)*10,life:.7+(i%3)*.15,size:(i%4===0?5:2)*sc,color:i%2?0xffd991:0x9ff3d8,shape:'star',spin:i%2?2:-2}));
     return true;
@@ -1218,6 +1221,7 @@ function drawRainbowArch(g: G, x: number, y0: number, sc: number, t: number) {
 export const DRAWN_ENTRANCES: Record<string, DrawnEntrance> = {
   "rainbow-entrance": { length: ARCH.clouds[1], reach: { w: 256, h: 136, feet: 0.74 }, still: 0.55, draw: drawRainbowArch },
   ...RAID_DRAWN_ENTRANCES,
+  ...SEASON_DRAWN_ENTRANCES,
 };
 /** The room an entrance's burst takes in a thumbnail (DrawnEntrance.reach). */
 export type EntranceReach = DrawnEntrance["reach"];
@@ -1255,10 +1259,10 @@ const BURST_REACH: Record<string, EntranceReach> = {
 export const entranceReach = (id: string): EntranceReach =>
   DRAWN_ENTRANCES[id]?.reach ?? BURST_REACH[id] ?? ENTRANCE_FRAME;
 /** Draw an entrance's drawn part. False when it has none or has played. */
-export function drawCollectionEntrance(under: G, id: string, x: number, y: number, sc: number, t: number) {
+export function drawCollectionEntrance(under: G, id: string, x: number, y: number, sc: number, t: number, front?: G) {
   const drawn = DRAWN_ENTRANCES[id];
   if (!drawn || t < 0 || t > drawn.length) return false;
-  drawn.draw(under, x, y, sc, t);
+  drawn.draw(under, x, y, sc, t, front);
   return true;
 }
 /**

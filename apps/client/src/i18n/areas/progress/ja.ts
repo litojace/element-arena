@@ -179,7 +179,6 @@ const lines: Lines<typeof progress> = {
   "progress.journey.tier.itemLabel": "ティア{tier}：{name}、{state}",
   "progress.journey.slot.frame": "フレーム",
   "progress.journey.slot.aura": "オーラ",
-  "progress.journey.slot.skin": "カラー",
   "progress.journey.slot.victory": "フィナーレ",
   "progress.journey.slot.entrance": "登場演出",
   "progress.journey.goal.paid": "受取済み · シーズンXP+{xp}",

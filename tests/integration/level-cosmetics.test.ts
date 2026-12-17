@@ -3,7 +3,6 @@ import { readFile, readdir } from "node:fs/promises";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import {
   JOURNEY_ITEM_BY_ID,
-  LEVEL_MILESTONES,
   levelThreshold,
   playerLevel,
 } from "../../packages/shared/src/journey";
@@ -20,6 +19,33 @@ const NEW_ITEMS = [
   "prismatic-laurel",
   "element-master-frame",
 ];
+/**
+ * The level cosmetics as 051 grants them. This file checks 051 as it was:
+ * 20261217130000 later replaced Lv 25's and Lv 70's Colors with coins
+ * (colors-rewards.test.ts checks today's milestones), so the shared data no
+ * longer matches 051 and these are frozen here.
+ */
+const ITEMS_AT_051: Record<number, string> = {
+  10: "wayfarer-frame",
+  15: "comet-arrival",
+  20: "trailblazer-aura",
+  25: "aurora-colors",
+  35: "meteor-finale",
+  40: "champion-laurel",
+  45: "astral-aura",
+  55: "prism-frame",
+  65: "nova-entrance",
+  70: "starlit-colors",
+  80: "solar-aura",
+  85: "eclipse-finale",
+  95: "prismatic-laurel",
+  100: "element-master-frame",
+};
+/** Their slot and name, as 051 seeds them (Starlit colors left the data). */
+const itemAt051 = (id: string) =>
+  id === "starlit-colors"
+    ? { slot: "skin", name: "Starlit colors" }
+    : JOURNEY_ITEM_BY_ID[id];
 let db: PGlite;
 const id = (n: number) =>
   `00000000-0000-4000-8000-0000000005${String(n).padStart(2, "0")}`;
@@ -49,8 +75,9 @@ const owned = async (pid: string) => {
 };
 /** The level cosmetics a player at this XP should own, from the shared data. */
 const expected = (xp: number) =>
-  LEVEL_MILESTONES.filter((m) => m.item && m.level <= playerLevel(xp).level)
-    .map((m) => m.item!)
+  Object.entries(ITEMS_AT_051)
+    .filter(([level]) => Number(level) <= playerLevel(xp).level)
+    .map(([, item]) => item)
     .sort();
 const run = async (file: string) =>
   db.exec(
@@ -112,11 +139,8 @@ it("names the same cosmetic for every level as the shared milestones", async () 
       "select l, public.arena_level_item(l) item from generate_series(1,100) l",
     )
   ).rows;
-  const byLevel = new Map<number, string>(
-    LEVEL_MILESTONES.filter((m) => m.item).map((m) => [m.level, m.item!]),
-  );
   for (const { l, item } of rows)
-    expect(item, `level ${l}`).toBe(byLevel.get(l) ?? null);
+    expect(item, `level ${l}`).toBe(ITEMS_AT_051[l] ?? null);
 });
 
 it("seeds the seven new cosmetics as reward-only items in their real slots", async () => {
@@ -136,11 +160,11 @@ it("seeds the seven new cosmetics as reward-only items in their real slots", asy
     ).rows;
     expect(rows).toEqual([
       {
-        slot: JOURNEY_ITEM_BY_ID[item].slot,
+        slot: itemAt051(item).slot,
         active: false,
         price: 0,
         kind: "look",
-        name: JOURNEY_ITEM_BY_ID[item].name,
+        name: itemAt051(item).name,
       },
     ]);
   }
@@ -229,8 +253,8 @@ it("grants each new cosmetic on the level-up that reaches it, never earlier", as
     const mine = await owned(p);
     expect(mine, `level ${level}`).toEqual(expected(xp));
     // The next cosmetic stays locked until its own level.
-    const next = LEVEL_MILESTONES.find((m) => m.item && m.level > level);
-    if (next) expect(mine).not.toContain(next.item);
+    const next = Object.entries(ITEMS_AT_051).find(([l]) => Number(l) > level);
+    if (next) expect(mine).not.toContain(next[1]);
   }
   await db.exec("reset role");
   expect(
@@ -273,7 +297,7 @@ it("hands a missing level cosmetic back the next time XP is saved", async () => 
 it("lets an owner equip each new cosmetic in its own slot, and nobody else", async () => {
   await login(players.max.id);
   for (const item of NEW_ITEMS) {
-    const slot = JOURNEY_ITEM_BY_ID[item].slot;
+    const slot = itemAt051(item).slot;
     await db.query("select public.arena_equip_raid_slot($1,$2)", [slot, item]);
     const progress = (
       await db.query<{ p: any }>("select public.arena_raid_progress() p")

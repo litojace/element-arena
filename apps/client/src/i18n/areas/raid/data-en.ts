@@ -692,12 +692,8 @@ export const raidData = {
   "raid.skill.focus-shot": "Focus Shot",
   "raid.skill.grudge-thump": "Grudge Thump",
   "raid.reward.stormsplitter": "Stormsplitter",
-  "raid.reward.static-colors": "Static colors",
-  "raid.reward.static-colors.description":
-    "Storm blue with sunny yellow highlights",
-  "raid.reward.thundercell": "Thundercell skin",
-  "raid.reward.thundercell.description":
-    "Cloud-white markings with electric blue lightning flecks",
+  "raid.reward.static-colors": "Static Charge",
+  "raid.reward.thundercell": "Thundercell",
   "raid.reward.lightning-strike": "Lightning-strike entrance",
   "raid.reward.lightning-strike.description":
     "Arrive between twin bolts of yellow and blue light",
@@ -719,12 +715,8 @@ export const raidData = {
   "raid.reward.perfect-pair.goal":
     "Cancel 40 polarity marks with an opposite sign (wins and losses)",
   "raid.reward.skyfeller": "Skyfeller",
-  "raid.reward.ember-colors": "Ember colors",
-  "raid.reward.ember-colors.description":
-    "Burnished orange with warm golden highlights",
-  "raid.reward.cinderplume": "Cinderplume skin",
-  "raid.reward.cinderplume.description":
-    "Charcoal feathers with glowing ember flecks",
+  "raid.reward.ember-colors": "Emberborn",
+  "raid.reward.cinderplume": "Cinderplume",
   "raid.reward.firefall": "Firefall entrance",
   "raid.reward.firefall.description": "Arrive in a shower of glowing feathers",
   "raid.reward.wingbreaker": "Wicksnuffer",
@@ -744,12 +736,8 @@ export const raidData = {
   "raid.reward.torchbearer": "Torchbearer",
   "raid.reward.torchbearer.goal": "Light 60 braziers (wins and losses)",
   "raid.reward.prismbreaker": "Prismbreaker",
-  "raid.reward.dawn-colors": "Dawn colors",
-  "raid.reward.dawn-colors.description":
-    "Warm gold with rose and peach highlights",
-  "raid.reward.prismatic-skin": "Prismatic skin",
-  "raid.reward.prismatic-skin.description":
-    "Crystal-white skin edged in rainbow light",
+  "raid.reward.dawn-colors": "Dawnchaser",
+  "raid.reward.prismatic-skin": "Prism Heart",
   "raid.reward.sunburst": "Sunburst entrance",
   "raid.reward.sunburst.description": "Arrive in a burst of golden rays",
   "raid.reward.sunshatter": "Sunshatter",
@@ -768,11 +756,8 @@ export const raidData = {
   "raid.reward.lightkeeper": "Lightkeeper",
   "raid.reward.lightkeeper.goal": "Relay light 80 times (wins and losses)",
   "raid.reward.cragbreaker": "Cragbreaker",
-  "raid.reward.cragbound": "Cragbound colors",
-  "raid.reward.cragbound.description": "Earthy gold colors",
-  "raid.reward.cragstone": "Cragstone skin",
-  "raid.reward.cragstone.description":
-    "Stone markings with glowing amber cracks",
+  "raid.reward.cragbound": "Cragbound",
+  "raid.reward.cragstone": "Living Cragstone",
   "raid.reward.mountainborn": "Mountainborn entrance",
   "raid.reward.mountainborn.description":
     "Arrive in a burst of pebbles each round",
@@ -798,10 +783,8 @@ export const raidData = {
   "raid.reward.mountain-guardian.goal":
     "Help revive teammates 20 times (wins and losses)",
   "raid.reward.tidebreaker": "Tidebreaker",
-  "raid.reward.seafoam": "Seafoam colors",
-  "raid.reward.seafoam.description": "Sea-glass teal and foam white",
-  "raid.reward.pearlscale": "Pearlscale skin",
-  "raid.reward.pearlscale.description": "Shimmering scales with pearl freckles",
+  "raid.reward.seafoam": "Seafoam Rider",
+  "raid.reward.pearlscale": "Pearlscale Diver",
   "raid.reward.riptide": "Riptide entrance",
   "raid.reward.riptide.description": "Burst up out of a splash each round",
   "raid.reward.leviathans-bane": "Leviathan's Bane",
@@ -819,11 +802,8 @@ export const raidData = {
   "raid.reward.shipwright": "Shipwright",
   "raid.reward.shipwright.goal": "Strand Tidelotl 30 times (wins and losses)",
   "raid.reward.lightbringer": "Lightbringer",
-  "raid.reward.dusk-colors": "Dusk colors",
-  "raid.reward.dusk-colors.description": "Twilight violet and lantern gold",
-  "raid.reward.moonlit-skin": "Moonlit skin",
-  "raid.reward.moonlit-skin.description":
-    "A silver moon-glow with drifting stars",
+  "raid.reward.dusk-colors": "Duskwalker",
+  "raid.reward.moonlit-skin": "Moonlit Wanderer",
   "raid.reward.shadowstep": "Shadowstep entrance",
   "raid.reward.shadowstep.description":
     "Rise out of a pool of shadow each round",
@@ -845,12 +825,8 @@ export const raidData = {
   "raid.reward.boss-hunter": "Boss Hunter",
   "raid.reward.boss-hunter.goal": "100 raid clears across every boss",
   "raid.reward.dreamwaker": "Dreamwaker",
-  "raid.reward.twilight-colors": "Twilight colors",
-  "raid.reward.twilight-colors.description":
-    "Lavender dusk with soft rose highlights",
-  "raid.reward.starlit-skin": "Starlit skin",
-  "raid.reward.starlit-skin.description":
-    "Midnight lavender with twinkling star flecks",
+  "raid.reward.twilight-colors": "Twilight Dozer",
+  "raid.reward.starlit-skin": "Starlit Dreamer",
   "raid.reward.dreamdrift": "Dreamdrift entrance",
   "raid.reward.dreamdrift.description":
     "Arrive on a cloud of shimmering dream bubbles",

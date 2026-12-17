@@ -197,7 +197,6 @@ export const progress = {
   "progress.journey.tier.itemLabel": "Tier {tier}: {name}, {state}",
   "progress.journey.slot.frame": "Season frame",
   "progress.journey.slot.aura": "Season aura",
-  "progress.journey.slot.skin": "Season colors",
   "progress.journey.slot.victory": "Season finale",
   "progress.journey.slot.entrance": "Season entrance",
   "progress.journey.goal.paid": "Paid · +{xp} season XP",

@@ -104,6 +104,103 @@ for (const size of SIZES)
     }
   });
 
+// Every Shop tab keeps a finger's room on a tablet, past the 44 px floor:
+// at least 48 px across (the Pets tab sat at 43-44 px and failed above on
+// CI, 17 Dec), and all five fit beside Close without the row scrolling
+// (Vietnamese's "Điện Thần thoại" pushed it 20 px past Close at 1024 px).
+// Mythic Hall says its short word on a tablet, as on a phone, and each
+// word sits in the middle of its tab, so the gaps between them are even.
+for (const size of SIZES)
+  for (const lang of ["en", "es", "vi"])
+    test(`the tablet Shop's tabs each keep 48 px and fit beside Close (${lang}, ${size.width}x${size.height})`, async ({
+      browser,
+    }, info) => {
+      const context = await browser.newContext({
+        viewport: size,
+        isMobile: true,
+        hasTouch: true,
+      });
+      try {
+        const page = await context.newPage();
+        if (lang !== "en")
+          await page.addInitScript(
+            (id) => localStorage.setItem("ea-locale", id),
+            lang,
+          );
+        const errors = await openShop(page);
+        const row = await page.evaluate(() => {
+          const tabs =
+            document.querySelector<HTMLElement>(".fit-head .ui-tabs")!;
+          const close = document
+            .querySelector(".fit-head .ui-close")!
+            .getBoundingClientRect();
+          const buttons = [
+            ...tabs.querySelectorAll<HTMLElement>("button[role='tab']"),
+          ];
+          return {
+            narrow: buttons
+              .map((b) => ({
+                name: b.innerText.trim(),
+                width: b.getBoundingClientRect().width,
+              }))
+              .filter((b) => b.width < 48 - 0.5),
+            heights: [
+              ...new Set(
+                buttons.map((b) =>
+                  Math.round(b.getBoundingClientRect().height),
+                ),
+              ),
+            ],
+            scrolls: tabs.scrollWidth - tabs.clientWidth,
+            pastClose: Math.max(
+              0,
+              ...buttons.map(
+                (b) => b.getBoundingClientRect().right - close.left,
+              ),
+            ),
+            // Each word's middle against its tab's (the words' own boxes,
+            // read through a range over the button's text).
+            offCentre: buttons
+              .map((b) => {
+                const range = document.createRange();
+                range.selectNodeContents(b);
+                const words = [...range.getClientRects()].filter(
+                  (r) => r.width > 0,
+                );
+                const left = Math.min(...words.map((r) => r.left)),
+                  right = Math.max(...words.map((r) => r.right)),
+                  box = b.getBoundingClientRect();
+                return {
+                  name: b.innerText.trim(),
+                  off:
+                    Math.round(
+                      ((left + right) / 2 - (box.left + box.right) / 2) * 10,
+                    ) / 10,
+                };
+              })
+              .filter((b) => Math.abs(b.off) > 1),
+            more: [...tabs.querySelectorAll<HTMLElement>(".fit-tab-more")].some(
+              (m) => m.getBoundingClientRect().width > 0,
+            ),
+          };
+        });
+        expect(row.narrow, "tabs under 48 px").toEqual([]);
+        expect(row.offCentre, "words off their tab's middle").toEqual([]);
+        // Neighbouring tabs: one height.
+        expect(row.heights).toHaveLength(1);
+        expect(row.scrolls, "the tab row scrolls").toBeLessThanOrEqual(0);
+        expect(
+          row.pastClose,
+          "a tab reaches past Close's left",
+        ).toBeLessThanOrEqual(0.5);
+        expect(row.more, "Mythic Hall's long words shown").toBe(false);
+        await snap(page, info, `poster-shop-tablet-tabs-${lang}-${size.width}`);
+        expect(errors).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
+
 // The Wardrobe, on a tablet and a phone: the bar's fighter name ends before
 // Revert (VOLTKIT ran under it at 1024x768), and the slot and fighter labels
 // read in full ("Storm …", "Wombol…", ENTRANCE touching VICTORY).
