@@ -437,7 +437,8 @@ export function drawPlazaTitle(
     for (const [sx, sy, sp] of art.sparks) {
       const a = Math.sin(time * 2.1 + sp);
       if (a <= 0.15) continue;
-      g.globalAlpha = Math.min(1, a);
+      // Each spark grows out of nothing rather than appearing at 0.15.
+      g.globalAlpha = (a - 0.15) / 0.85;
       star(g, x + sx, cy + sy, 1.2 + 2 * a);
       g.fill();
     }
