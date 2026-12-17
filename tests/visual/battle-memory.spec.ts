@@ -61,6 +61,16 @@ test("an iPhone battle keeps a small memory budget and hands its WebGL context b
       await page.evaluate(() => ((window as any).__snap.phase = "playing"));
     }
     await pushUntilBattle(page);
+    // The court is painted off the frame (court-paint/): read the budget
+    // once it shows.
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            (window as any).__memGame.scene.getScene("arena")?.floorArena ?? "",
+        ),
+      )
+      .toMatch(/^court-classic/);
     const budget = await page.evaluate(() => {
       const g = (window as any).__memGame;
       const floors = g.textures
