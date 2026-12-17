@@ -3,7 +3,6 @@ import {
   groundHeight,
   WORLD_ART,
 } from "../../../../packages/shared/src/world-art";
-import { cosmeticLayer, originalOf, type Skin } from "./cosmetics";
 import {
   profilePartOrder,
   profileEmissionPoint,
@@ -52,7 +51,6 @@ import {
 import { HOVERING, paletteFor, type SkinLook } from "../creature-design";
 import { rigGroundDrop } from "../ground";
 import { hexToNumber, wornArt } from "../skins/skin-art";
-import { drawColorsFx } from "../skins/colors-fx";
 import { RIG_TIER } from "./rig-depth";
 import {
   drawAnyParticle,
@@ -90,7 +88,7 @@ function sizeByResolution(image: Phaser.GameObjects.Image) {
     f.source.resolution = r;
     this.width = f.realWidth / r;
     this.height = f.realHeight / r;
-    const origin = artOrigins.get(originalOf(f.texture.key));
+    const origin = artOrigins.get(f.texture.key);
     // After the size: the display origin is measured in it.
     if (origin) this.setOrigin(origin[0], origin[1]);
     return this;
@@ -1166,15 +1164,6 @@ export class FighterRig {
     this.setY = this.root.scaleY;
     this.root.x += offsetX * this.baseX;
     this.root.y += offsetY * this.baseY + FEET * this.baseY * (1 - sy);
-    for (const image of this.images.values()) {
-      const texture = cosmeticLayer(
-        this.scene,
-        image.texture.key,
-        // A champion skin wins over an all-fighter Skin (design §10.5.2).
-        (this.suffix ? null : (pose.look?.skin ?? null)) as Skin | null,
-      );
-      if (image.texture.key !== texture) image.setTexture(texture);
-    }
     // A skin's back piece on a champion whose own wings aren't a back layer
     // (Auralynx's spinning ring, Mystowl's folded wing: creature-design
     // BACK_PIECE_LAYER) is worn on the body: it moves, leans and breathes
@@ -1237,19 +1226,6 @@ export class FighterRig {
     this.halo.clear();
     this.rings?.begin();
     if (pose.mound) this.drawMound(pose.mound, x, y, alpha, reduced);
-    if (!this.suffix && pose.look?.skin === "starlit-skin") {
-      for (let i = 0; i < 5; i++) {
-        const sx = x + ((i % 3) - 1) * 14 * this.baseX,
-          sy = y - (12 + Math.floor(i / 3) * 23) * this.baseY;
-        const alpha = reduced
-          ? 0.6
-          : 0.35 + Math.sin(now / 900 + i * 1.8) ** 2 * 0.55;
-        this.effects
-          .lineStyle(1.2 * this.baseX, 0xf6e8ff, alpha)
-          .lineBetween(sx - 3 * this.baseX, sy, sx + 3 * this.baseX, sy)
-          .lineBetween(sx, sy - 3 * this.baseY, sx, sy + 3 * this.baseY);
-      }
-    }
     if (this.pile > 0) this.drawPile(x, ground);
     if (reduced) {
       this.particles.length = 0;
@@ -1493,7 +1469,7 @@ export class FighterRig {
         Math.max(1, rh * 0.15),
       );
     }
-    // A thin amber glint, like Cragstone's cracks.
+    // A thin amber glint.
     g.lineStyle(1.4 * sc, 0xffc46b, 0.8).lineBetween(
       x - 6 * sc,
       base - h * 0.55,
@@ -1835,24 +1811,6 @@ export class FighterRig {
       g = fx.g;
       under = fx.under;
     }
-    // ---- Colors (all-fighter palettes): their motif and tier extras. A
-    // champion skin wins over Colors, so it draws only without one.
-    if (!this.suffix && !art && pose.look?.skin)
-      drawColorsFx(
-        {
-          g,
-          under,
-          emit: (p) => this.emit(p),
-          chance: (rate, d) => this.chance(rate, d),
-          x,
-          y,
-          sc,
-          now,
-          dt,
-          moving,
-        },
-        pose.look.skin,
-      );
     // ---- Shop collection pieces: entrance burst and victory finale.
     // Their floors (bursts, Rainbow's clouds) stand on the champion's ground.
     const floor = ground - FEET * sc;

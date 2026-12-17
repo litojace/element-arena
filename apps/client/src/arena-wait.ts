@@ -58,19 +58,3 @@ export class ArenaWait {
     return !this.over;
   }
 }
-
-/** The least a frame gives to restyling all-fighter Skins ahead (ms). */
-export const RESTYLE_MS_MIN = 4;
-/** The share of a frame's time it gives: 4 ms of a 60 fps frame. */
-export const RESTYLE_SHARE = 0.24;
-
-/**
- * The time one frame gives to restyling ahead (scene.restyleAhead), from
- * the time the frame before really took (ms; 0: there was none). 4 ms at
- * 60 frames a second, as it always was, and the same share of a longer
- * frame, so a slow device gets through its layers in the same time on the
- * clock rather than in the same number of frames.
- */
-export function restyleBudget(frameMs: number) {
-  return Math.max(RESTYLE_MS_MIN, RESTYLE_SHARE * frameMs);
-}

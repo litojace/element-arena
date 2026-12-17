@@ -21,7 +21,6 @@ import {
   LOSS_STREAK_HINT,
   recordBotOutcome,
 } from "../bot-ladder";
-import { colourPreview } from "../colour-preview";
 import { arcadeName } from "../cosmetic-names";
 import { arenaName, arenaTip } from "../court-names";
 import {
@@ -94,7 +93,6 @@ let $!: Deps["$"],
   syncRevealFlip!: Deps["syncRevealFlip"],
   scheduleRevealEnd!: Deps["scheduleRevealEnd"],
   skinOf!: Deps["skinOf"],
-  identityOf!: Deps["identityOf"],
   renderWatchOverlay!: Deps["renderWatchOverlay"],
   teamUpNote!: Deps["teamUpNote"],
   partyRulesNote!: Deps["partyRulesNote"],
@@ -129,7 +127,6 @@ export function bindMatchOverlays(deps: Deps, redraw: () => void) {
     syncRevealFlip,
     scheduleRevealEnd,
     skinOf,
-    identityOf,
     renderWatchOverlay,
     teamUpNote,
     partyRulesNote,
@@ -218,8 +215,8 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
       reveal = true;
       const confirmed = state.instructionsReady.includes(myId);
       const loading = arenaLoading(state);
-      // Each fighter dressed as their Wardrobe shows: the skin, else their
-      // Colors; no element aura, as in the roster and the Lobby.
+      // Each fighter dressed as their Wardrobe shows, in their skin; no
+      // element aura, as in the roster and the Lobby.
       // As one picture each, drawn and decoded before the cards turn: the
       // inline art (thousands of elements) was first painted at the very
       // moment its card turned over, and the face showed empty for a frame.
@@ -227,12 +224,8 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
       let decoding = false;
       for (const p of state.players) {
         const skin = skinOf(p, p.character);
-        const palette = skin ? "" : (identityOf(p).raidLook?.skin ?? "");
-        const art = () => {
-          const drawn = fighterArt(p.character, undefined, skin);
-          return palette ? colourPreview(drawn, palette) : drawn;
-        };
-        const key = `reveal ${p.character} ${JSON.stringify(skin ?? null)} ${palette}`;
+        const art = () => fighterArt(p.character, undefined, skin);
+        const key = `reveal ${p.character} ${JSON.stringify(skin ?? null)}`;
         arts.set(
           p.id,
           svgBackdrop(key, art, p.character, () =>

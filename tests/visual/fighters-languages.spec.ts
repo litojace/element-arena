@@ -181,7 +181,7 @@ for (const lang of LANGS)
       try {
         const page = await context.newPage();
         await shopServer(page, {
-          owned: ["voltkit-midnight", "galaxy-aura", "candy-colours"],
+          owned: ["voltkit-midnight", "galaxy-aura", "candy-frame"],
           raids: {
             cosmetics: ["conqueror"],
             bosses: { grumblecrag: { clears: 16 } },

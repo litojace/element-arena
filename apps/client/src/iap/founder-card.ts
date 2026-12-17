@@ -60,7 +60,7 @@ function stage(champion: CharacterId) {
         FOUNDER_PACK.frameId,
       )
     : "";
-  const aura = cosmeticPicture(FOUNDER_PACK.auraId, champion, "founder-aura");
+  const aura = cosmeticPicture(FOUNDER_PACK.auraId);
   // The title in its tier's lettering, in the title catalogue's colour (the
   // Founder colour, set by the Founder design's migration), never UI gold.
   const title = titleTag(FOUNDER_PACK.title, titleColorOf(FOUNDER_PACK.title), {
