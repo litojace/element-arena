@@ -4234,14 +4234,17 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         !hidden && this.breakWords
           ? nameplateSize(label, p.title ?? "")
           : undefined;
+      // A plate whose size isn't known yet stays hidden for the break
+      // rather than show to be measured over the words.
       const hiddenForBreak =
         !!breakSize &&
-        !plateFitsBreak(this.breakWords, badgeClear?.bottom ?? 0, {
-          left: labelX - breakSize.w / 2,
-          top: labelY - breakSize.h,
-          right: labelX + breakSize.w / 2,
-          bottom: labelY,
-        });
+        (breakSize.h <= 0 ||
+          !plateFitsBreak(this.breakWords, badgeClear?.bottom ?? 0, {
+            left: labelX - breakSize.w / 2,
+            top: labelY - breakSize.h,
+            right: labelX + breakSize.w / 2,
+            bottom: labelY,
+          }));
       setHudHidden(label, hidden || hiddenForBreak);
       // A team match: each plate glows in its fighter's team colour;
       // a Spire Echo in the rivals' red.
