@@ -3,10 +3,10 @@ import {
   levelUpCoins,
   LEVEL_MILESTONES,
   MAX_PLAYER_LEVEL,
-  milestoneNames,
   type Journey,
 } from "../../../packages/shared/src/journey";
 import { t } from "./i18n";
+import { milestoneWords } from "./cosmetic-names";
 
 /**
  * Player XP on result cards and the profile: the level bar and what a
@@ -24,7 +24,7 @@ const escape = (s: string) =>
 export function levelBar(j: Journey, compact = false) {
   const p = playerLevel(j.xp),
     next = LEVEL_MILESTONES.find((m) => m.level > p.level);
-  return `<div class="journey-level${compact ? " is-compact" : ""}"><span class="journey-level-badge"><small>${t("progress.journey.ring.level").toUpperCase()}</small><b>${p.level}</b></span><div><div class="journey-level-line"><b>${p.level === MAX_PLAYER_LEVEL ? "Element Master" : t("progress.journey.nextAdventure")}</b><small>${p.needed ? t("results.xp.progress", { into: p.into.toLocaleString(), needed: p.needed.toLocaleString() }) : t("progress.journey.maxLevel").toUpperCase()}</small></div><progress max="100" value="${p.percent}" aria-label="${t("progress.journey.playerLevelProgress", { level: p.level })}"></progress>${compact ? "" : `<small>${next ? t("progress.journey.nextMilestone", { level: next.level, names: milestoneNames(next).map(escape).join(" + ") }) : t("progress.journey.allMilestones")}</small>`}</div></div>`;
+  return `<div class="journey-level${compact ? " is-compact" : ""}"><span class="journey-level-badge"><small>${t("progress.journey.ring.level").toUpperCase()}</small><b>${p.level}</b></span><div><div class="journey-level-line"><b>${p.level === MAX_PLAYER_LEVEL ? "Element Master" : t("progress.journey.nextAdventure")}</b><small>${p.needed ? t("results.xp.progress", { into: p.into.toLocaleString(), needed: p.needed.toLocaleString() }) : t("progress.journey.maxLevel").toUpperCase()}</small></div><progress max="100" value="${p.percent}" aria-label="${t("progress.journey.playerLevelProgress", { level: p.level })}"></progress>${compact ? "" : `<small>${next ? t("progress.journey.nextMilestone", { level: next.level, names: milestoneWords(next).map(escape).join(" + ") }) : t("progress.journey.allMilestones")}</small>`}</div></div>`;
 }
 /** What a finished match or raid earned, from the journey's recent rows. */
 export interface XpAward {
@@ -114,7 +114,7 @@ export function resultXp(
   const { before, after, gained } = a;
   const milestones = LEVEL_MILESTONES.filter(
     (m) => m.level > before && m.level <= after,
-  ).flatMap(milestoneNames);
+  ).flatMap((m) => milestoneWords(m, false));
   const parts = xpParts(a);
   return `<section class="journey-result-xp" aria-label="${t("misc.xp.aria")}"><strong>${t("results.xp.gain", { n: gained })}</strong>${parts.length ? `<small class="journey-xp-breakdown">${parts.join(" · ")}</small>` : ""}${after > before ? `<p class="journey-level-up">${t("misc.xp.levelUp", { before, after })}<small>${t("results.coins.gain", { n: levelUpCoins(before, after) })}${milestones.length ? ` · ${milestones.map(escape).join(" · ")}` : ""}</small></p>` : ""}${levelBar(j, true)}</section>`;
 }

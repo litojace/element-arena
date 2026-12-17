@@ -141,10 +141,26 @@ describe("the briefing's boss pictures", () => {
       expect(somnaraGuideImage(true, false).url).toBe("");
       await vi.runAllTimersAsync();
       expect(somnaraGuideImage(true, false).url).toMatch(/^data:image\/png/);
-      // once painted, the next render carries it
-      expect(raidGuideSprite("somnara", true)).toContain(
-        'href="data:image/png',
-      );
+      // Once painted, the next render's markup is the same as before (a
+      // briefing drawn again with the picture in its markup was a new card,
+      // which faded in again: #1407), and the picture goes into the diagram
+      // just drawn, as an attribute.
+      const filled: { selector: string; href: string }[] = [];
+      g.document.querySelectorAll = (selector: string) => [
+        {
+          setAttribute: (name: string, value: string) =>
+            name === "href" && filled.push({ selector, href: value }),
+        },
+      ];
+      expect(raidGuideSprite("somnara", true)).toBe(markup);
+      await Promise.resolve();
+      expect(filled).toEqual([
+        {
+          selector:
+            'image[data-guide-art="somnara"][data-guide-look="exposed"]:not([href])',
+          href: somnaraGuideImage(true, false).url,
+        },
+      ]);
     } finally {
       vi.useRealTimers();
     }

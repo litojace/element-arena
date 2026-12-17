@@ -62,7 +62,6 @@ export function takeNewRewards(
 
 const SLOT_LABEL: Record<string, MessageKey> = {
   title: "results.slot.title",
-  skin: "results.slot.skin",
   frame: "results.slot.frame",
   aura: "results.slot.aura",
   entrance: "results.slot.entrance",

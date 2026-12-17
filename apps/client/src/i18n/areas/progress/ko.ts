@@ -178,7 +178,6 @@ const lines: Lines<typeof progress> = {
   "progress.journey.tier.itemLabel": "티어 {tier}: {name}, {state}",
   "progress.journey.slot.frame": "프레임",
   "progress.journey.slot.aura": "오라",
-  "progress.journey.slot.skin": "컬러",
   "progress.journey.slot.victory": "피날레",
   "progress.journey.slot.entrance": "등장",
   "progress.journey.goal.paid": "지급 완료 · 시즌 XP +{xp}",

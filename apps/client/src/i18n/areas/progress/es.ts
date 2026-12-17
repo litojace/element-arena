@@ -179,7 +179,6 @@ const lines: Lines<typeof progress> = {
   "progress.journey.tier.itemLabel": "Tier {tier}: {name}, {state}",
   "progress.journey.slot.frame": "Marco",
   "progress.journey.slot.aura": "Aura",
-  "progress.journey.slot.skin": "Colores",
   "progress.journey.slot.victory": "Final",
   "progress.journey.slot.entrance": "Entrada",
   "progress.journey.goal.paid": "Pagado · +{xp} XP de temporada",

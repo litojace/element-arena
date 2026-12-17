@@ -173,7 +173,6 @@ const lines: Lines<typeof progress> = {
   "progress.journey.tier.itemLabel": "第{tier}阶：{name}，{state}",
   "progress.journey.slot.frame": "头像框",
   "progress.journey.slot.aura": "光环",
-  "progress.journey.slot.skin": "配色",
   "progress.journey.slot.victory": "终结特效",
   "progress.journey.slot.entrance": "登场",
   "progress.journey.goal.paid": "已发放 · +{xp}赛季XP",

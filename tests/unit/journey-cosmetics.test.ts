@@ -7,6 +7,7 @@ import {
   LEVEL_MILESTONES,
   itemLevel,
   levelThreshold,
+  milestoneCoins,
   milestoneNames,
   type Journey,
 } from "../../packages/shared/src/journey";
@@ -115,7 +116,6 @@ it("implements the Comet arrival entrance", () => {
 const ENDGAME = [
   [55, "prism-frame", "Prism frame", "frame"],
   [65, "nova-entrance", "Nova entrance", "entrance"],
-  [70, "starlit-colors", "Starlit colors", "skin"],
   [80, "solar-aura", "Solar aura", "aura"],
   [85, "eclipse-finale", "Eclipse finale", "victory"],
   [95, "prismatic-laurel", "Prismatic laurel", "frame"],
@@ -179,6 +179,11 @@ it("matches the level rewards in the hub redesign numbers (NUMBERS.md)", () => {
       expect(JOURNEY_ITEM_BY_ID[m.item!].slot).toBe("frame");
       expect(JOURNEY_ITEM_BY_ID[m.item!].description).toMatch(/prismatic/i);
     } else if (text.startsWith("Title: ")) expect(m.title).toBe(text.slice(7));
+    // Lv 25 and 70 pay coins once (Colors' replacement, 16 Dec 2026).
+    else if (/^[\d,]+ coins$/.test(text))
+      expect(milestoneCoins(m), `level ${level}`).toBe(
+        Number(text.replace(/\D/g, "")),
+      );
     else expect(JOURNEY_ITEM_BY_ID[m.item!]?.name, `level ${level}`).toBe(text);
   }
 });
@@ -328,11 +333,19 @@ it("lists every Lv 55–100 reward in the Journey's Levels tab and names them on
   expect(html).toMatch(
     /<small>Level 100<\/small><b><span class="title-tag is-fit is-still" data-tier="\w+"[^>]*>(<i[^>]*>✦<\/i>)?<span>Element Master<\/span>/,
   );
-  // One card per title and per cosmetic.
+  // One card per title, per cosmetic and per coin milestone.
   const cards = LEVEL_MILESTONES.reduce(
-    (n, m) => n + (m.title ? 1 : 0) + (m.item ? 1 : 0),
+    (n, m) =>
+      n + (m.title ? 1 : 0) + (m.item ? 1 : 0) + (milestoneCoins(m) ? 1 : 0),
     0,
   );
+  for (const [level, coins] of [
+    [25, "500"],
+    [70, "1,500"],
+  ] as const)
+    expect(html).toContain(
+      `<small>Level ${level}</small><b>${coins} coins</b><em>✓ Earned</em>`,
+    );
   expect(html.match(/class="journey-prize[ "]/g)).toHaveLength(cards);
   expect(html.match(/✓ Earned/g)).toHaveLength(cards);
   expect(levelBar(journeyAt(levelThreshold(96)))).toContain(
@@ -340,6 +353,9 @@ it("lists every Lv 55–100 reward in the Journey's Levels tab and names them on
   );
   expect(levelBar(journeyAt(levelThreshold(52)))).toContain(
     "Next milestone · Level 55 · Prism frame",
+  );
+  expect(levelBar(journeyAt(levelThreshold(66)))).toContain(
+    "Next milestone · Level 70 · 1,500 coins",
   );
   const at = "2026-12-01T00:00:00Z";
   const card = resultXp(
@@ -351,6 +367,16 @@ it("lists every Lv 55–100 reward in the Journey's Levels tab and names them on
   );
   expect(card).toContain("LEVEL UP · 54 → 55");
   expect(card).toContain("+100 coins · Prism frame");
+  // Reaching Lv 70: its 1,500 come in the level-up's coins, listed once.
+  const seventy = resultXp(
+    journeyAt(levelThreshold(70) + 10, [
+      { ref: "match:y", source: "match", amount: 75, at },
+    ]),
+    "match:y",
+    "saved",
+  );
+  expect(seventy).toContain("+1600 coins");
+  expect(seventy).not.toContain("1,500 coins");
 });
 
 it("shows owned Journey rewards in the Wardrobe, for every fighter", () => {

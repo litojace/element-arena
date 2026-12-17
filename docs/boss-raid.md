@@ -57,6 +57,12 @@ The shared brain lives in `apps/server/src/raid.ts` (`RaidArena`) with its pure 
 
 A scripted dodger that reacts 0.45 s late at the slowest champion's speed must take no damage from single attacks, standing still or running straight into them.
 
+### The way out, on a phone
+
+A phone's raid camera keeps one zoom, so a court-wide attack's answer (an island, a brazier, a mirror, lit lanterns or moonlight, the Quiet Zone, the polarity pad) can be off the screen. While such an attack's warning is still to land and none of its answer is in sight (under the raid's top bar or the touch controls counts as out of sight), a small green arrow (`--tx-ok`, "safe, go here") circles your raider and points at the nearest piece. It fades in and out, and swells a little while it shows (still under Reduce motion). It sits 45° round from the boss arrow when the two would point the same way, and keeps clear of your name plate and the controls. On a computer the whole court is on screen, so there is no arrow.
+
+Each attack's answer is data: `answer` on its `RAID_ATTACKS` entry (`packages/shared/src/raid.ts`), with the pieces found by `raidAnswerSpots` (`packages/shared/src/raid-answers.ts`). A new court-wide attack whose answer is a place names it there; `tests/unit/raid-answers.test.ts` fails on one that neither names an answer nor is listed there as having none (`NO_PIECE`). The arrow itself: `apps/client/src/battle/answer-bearing.ts`.
+
 ### Measuring it
 
 `npx tsx scripts/balance/raid-sim.ts [runs] [bosses] [sizes] [reactions]` plays whole raids with the stand-in bots and prints, per boss, party size and reaction time (0.35 s typical, 0.15 s near-perfect): win rate, time-outs, time per chapter, clear time, downs and their causes, incoming damage per raider per minute, time under threat and free-damage time. Stand-ins are a proxy: compare with `arena_raid_balance()` from real runs. They are kept honest: against Gloomshade's copies a stand-in only knows the real one when it is revealed or casts a shadow in lantern light, and otherwise guesses (the engine would otherwise hand it the real body).
