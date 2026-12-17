@@ -67,7 +67,6 @@ const lines: Lines<typeof results> = {
   "results.source.season": "シーズンティア{tier}の報酬",
 
   "results.slot.title": "称号",
-  "results.slot.skin": "カラー",
   "results.slot.frame": "アイコン枠",
   "results.slot.aura": "オーラ",
   "results.slot.entrance": "登場演出",

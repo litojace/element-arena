@@ -226,7 +226,7 @@ it("completes weekly goals once and grants all twenty free season tiers automati
   await login(admin);
   const full = await journey(),
     theme = seasonTheme(full.season.id);
-  for (const suffix of ["frame", "aura", "colors", "victory"])
+  for (const suffix of ["frame", "aura", "entrance", "victory"])
     expect(full.unlocked).toContain(`season-${theme}-${suffix}`);
   await db.exec("reset role");
   expect(
@@ -268,17 +268,25 @@ it("does not let admins mint earned levels, and preserves progress when the migr
     ),
   ).rejects.toThrow("permission");
   // Reapplying 022 restores its older functions; 035 then brings back levels
-  // 1–100 and 051 the Lv 55–100 cosmetics.
+  // 1–100, 051 the Lv 55–100 cosmetics and 20261217130000 the rewards that
+  // replaced Colors.
   for (const f of [
     "022_player_journey.sql",
     "035_level_100_daily_spark.sql",
     "051_level_cosmetics.sql",
+    "20261217130000_colors_rewards.sql",
   ])
     await db.exec(
       "reset role;" + (await readFile("supabase/migrations/" + f, "utf8")),
     );
   await login(admin);
-  expect(await journey()).toEqual(before);
+  // (051's own backfill gives the Lv 25 Colors again: a retired row that
+  // nothing shows or wears.)
+  const after = await journey();
+  expect({
+    ...after,
+    unlocked: after.unlocked.filter((id: string) => id !== "aurora-colors"),
+  }).toEqual(before);
   const e = (await db.query<{ e: any }>("select public.arena_economy() e"))
     .rows[0].e;
   expect(e.unlimitedCoins).toBe(true);
@@ -321,7 +329,7 @@ it("keeps old seasonal cosmetics while a new month starts from its own XP total"
   expect(after.season.xp).toBe(before.season.xp);
   // That past day's Daily Spark was still unused.
   expect(after.xp - before.xp).toBe(8000 + DAILY_SPARK_XP);
-  for (const suffix of ["frame", "aura", "colors", "victory"])
+  for (const suffix of ["frame", "aura", "entrance", "victory"])
     expect(after.unlocked).toContain(`season-${oldTheme}-${suffix}`);
 });
 it("seeds every shared progression cosmetic as an earned-only item in its real equipment slot", async () => {

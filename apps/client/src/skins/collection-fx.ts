@@ -374,6 +374,26 @@ function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) 
     });
     return true;
   }
+  // A season's entrance (tier 20 of its road; it took the place of the
+  // season's Colors, 16 Dec 2026): the season's stars fall round the
+  // fighter in its two colours and land in a ring of light on the floor.
+  // Each star fades in as it falls and out as it lands.
+  const season = /^season-[a-z]+-entrance$/.test(id) ? JOURNEY_ITEM_BY_ID[id] : undefined;
+  if (season) {
+    const color = parseInt(season.color.slice(1), 16),
+      accent = parseInt(season.accent.slice(1), 16);
+    burst(12, (i) => {
+      const a = (i / 12) * TAU + 0.26;
+      const r = (i % 2 ? 22 : 34) * sc;
+      return { x: x + Math.cos(a) * r, y: y - (64 + (i % 3) * 10) * sc, vx: -Math.cos(a) * 14, vy: 130 + (i % 4) * 14, life: 0.5 + (i % 3) * 0.08, size: (i % 3 ? 3 : 4.6) * sc, color: i % 2 ? color : accent, shape: "star", spin: i % 2 ? 2.5 : -2.5, fadeIn: 0.25 };
+    });
+    emit({ x, y, vx: 0, vy: 0, life: 0.8, size: 10 * sc, color: accent, shape: "shock", fadeIn: 0.3 });
+    burst(10, (i) => {
+      const a = (i / 10) * TAU;
+      return { x, y, vx: Math.cos(a) * rnd(70, 100), vy: Math.sin(a) * rnd(22, 34), life: rnd(0.55, 0.75), size: 2.4 * sc, color: i % 2 ? color : 0xfff6d6, shape: "star", fadeIn: 0.35 };
+    });
+    return true;
+  }
   if (id==='comet-arrival') {
     burst(18,i=>({x:x+(i-9)*3*sc,y:y-60*sc,vx:(i-9)*9,vy:-40+Math.abs(i-9)*10,life:.7+(i%3)*.15,size:(i%4===0?5:2)*sc,color:i%2?0xffd991:0x9ff3d8,shape:'star',spin:i%2?2:-2}));
     return true;

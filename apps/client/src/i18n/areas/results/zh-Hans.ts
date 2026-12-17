@@ -65,7 +65,6 @@ const lines: Lines<typeof results> = {
   "results.source.season": "赛季第 {tier} 阶奖励",
 
   "results.slot.title": "称号",
-  "results.slot.skin": "配色",
   "results.slot.frame": "头像框",
   "results.slot.aura": "光环",
   "results.slot.entrance": "入场特效",

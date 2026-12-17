@@ -89,8 +89,11 @@ describe("player levels", () => {
       expect(xpToNextLevel(level)).toBe(next);
       expect(levelThreshold(level)).toBe(total);
     }
-    // 30 coins for each of Lv 2–49, 100 for each of Lv 50–100.
-    expect(levelUpCoins(1, 100)).toBe(48 * 30 + 51 * 100);
+    // 30 coins for each of Lv 2–49, 100 for each of Lv 50–100, and the
+    // one-time 500 at Lv 25 and 1,500 at Lv 70 (Colors' replacement).
+    expect(levelUpCoins(1, 100)).toBe(48 * 30 + 51 * 100 + 500 + 1500);
+    expect(levelUpCoins(24, 25)).toBe(30 + 500);
+    expect(levelUpCoins(25, 26)).toBe(30);
     expect(levelUpCoins(49, 50)).toBe(100);
   });
   it("provides distinct milestone rewards and a valid cosmetic catalog", () => {
@@ -137,7 +140,7 @@ describe("calendar rotations", () => {
         null,
         `season-${theme}-aura`,
         null,
-        `season-${theme}-colors`,
+        `season-${theme}-entrance`,
         `season-${theme}-victory`,
       ]);
     }
