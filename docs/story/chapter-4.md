@@ -723,7 +723,7 @@ EN: **Mystowl:** It wakes when someone walks through its dream. <br>
 bring the mochi! <br> ▸ I'll lead. <br> ▸ Why me?
 VI: **Mystowl:** Có ai đi qua giấc mơ của nó thì nó sẽ dậy. <br>
 **Mystowl:** Mình nhìn vô không được. Bạn là Người Mơ. <br> **Astrabun:**
-Mình mang mochi theo! <br> ▸ Để tui dẫn. <br> ▸ Sao lại là tui?
+Mình mang mochi theo! <br> ▸ Để mình dẫn. <br> ▸ Sao lại là mình?
 
 (After "Why me?": **Mystowl:** You were the only one awake. Again. · vi
 **Mystowl:** Tại bạn là người duy nhất còn thức. Lần nữa.)
@@ -825,7 +825,7 @@ Sound: a cup set down; then quiet.
 EN: **Wombolder:** Then something's making the Hum wrong. We find it. <br>
 **Tidefin:** And we stop it. <br> **Auralynx:** Something out there's a
 wrong note. <br> **Astrabun:** …The wrong note.
-VI: **Wombolder:** Vậy là có thứ làm Tiếng Ngân lệch. Mình đi tìm nó. <br>
+VI: **Wombolder:** Vậy là có thứ làm Tiếng Ngân lệch. Tụi mình đi tìm nó. <br>
 **Tidefin:** Rồi dập tắt nó. <br> **Auralynx:** Ngoài kia có một nốt sai.
 <br> **Astrabun:** …Nốt sai.
 
@@ -981,7 +981,8 @@ files changed between them):
   `vi.ts`); the reward table and Trailhead Camp (05-rewards.md).
 - The 4→5 seam with the chapters 5–7 session: this chapter's last three
   panels as sent to it (the Glare on the horizon, "Start where nobody's
-  slept in weeks", the fountain). Its reply: see the report to the lead.
+  slept in weeks", the fountain). It answered that its chapter 5 opens on the party's first move,
+  "ask the brightest one what it saw", with Wombolder and Tidefin along.
 
 **Not checked:** stage lengths (pars are starting points); Snoozaku's
 numbers beyond the chapter texts (its tuning lives outside `raid.ts`'s
