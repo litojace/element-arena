@@ -334,6 +334,63 @@ test.describe("website", () => {
     await expect(page.locator(".champ-stage")).toBeInViewport();
   });
 
+  // The corner's back-to-top button sat on the stage's Ult tab on a phone
+  // (lead, 18 Dec); it steps aside while the select screen shows.
+  for (const [w, h] of [
+    [390, 844],
+    [844, 390],
+  ])
+    test(`back to top keeps off the skill tabs, ${w}x${h}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      const toTop = page.locator(".to-top");
+      await page
+        .locator(".champ-info .mv")
+        .filter({ hasText: /ult/i })
+        .first()
+        .evaluate((tab) => {
+          const r = tab.getBoundingClientRect();
+          scrollTo(0, scrollY + r.bottom - innerHeight + 30);
+        });
+      await expect(page.locator(".to-top.is-shown")).toHaveCount(1);
+      await expect(toTop).toBeHidden();
+      await page.locator("#shop").evaluate((s) => s.scrollIntoView());
+      await expect(toTop).toBeVisible();
+    });
+
+  // "Beta on TestFlight" broke in two at 844 px (lead, 18 Dec).
+  for (const [w, h] of [
+    [390, 844],
+    [667, 375],
+    [844, 390],
+    [1440, 900],
+  ])
+    test(`each store sticker is one line, ${w}x${h}`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      await page.evaluate(() => document.fonts.ready);
+      for (const sticker of await page.locator(".store-k").all()) {
+        const fit = await sticker.evaluate((k) => {
+          const lineHeight = parseFloat(getComputedStyle(k).lineHeight);
+          const card = k.closest(".store")!.getBoundingClientRect();
+          const r = k.getBoundingClientRect();
+          return {
+            text: k.textContent!.trim(),
+            lines: Math.round(
+              (k.clientHeight -
+                parseFloat(getComputedStyle(k).paddingTop) -
+                parseFloat(getComputedStyle(k).paddingBottom)) /
+                lineHeight,
+            ),
+            inside: r.right <= card.right + 0.5,
+          };
+        });
+        expect(fit, fit.text).toMatchObject({ lines: 1, inside: true });
+      }
+    });
+
   // The first screen says what the game is, offers Play now and shows
   // what's new, at every size (owner, 4 Dec: "players don't have to scroll
   // down so much"); and the whole page stays within a screenful budget, about
