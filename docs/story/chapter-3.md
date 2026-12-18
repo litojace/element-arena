@@ -176,7 +176,7 @@ a bounce pad.
 - **Tells:** the topiary cats at every corner were Bramble's gift to
   Inkpurr, years ago; Inkpurr used to sit on each in turn. "It hasn't
   sat on one since the lanterns went out. I think it can't tell which is
-  its favourite any more."
+  its favorite any more."
 - **Pays:** 30 coins, 20 XP, the page **"Topiary"**.
 
 ### 4. Left Behind (side stage S2) · from Shadopus
@@ -319,7 +319,7 @@ throwing light 150 px (`GLOOMSHADE.lightRadius`).
   step onto a lit tile for the Grasping Hands, find lantern light when
   cursed and keep away from cursed friends, relight a dark lantern, and
   in Midnight pick a random body for 3 s unless the real one is revealed
-  or lit. New, one behaviour each:
+  or lit. New, one behavior each:
   1. **Never guess.** An ally hits only the body you are hitting, or the
      one that is revealed or casts a shadow in light. It never hits a
      copy on its own, so it never curses itself on a guess.
@@ -357,7 +357,7 @@ throwing light 150 px (`GLOOMSHADE.lightRadius`).
    hands: each swipe has its wind-up warning, as every raid hit has
    (`tests/unit/raid-fairness.test.ts`), and a swipe that lands knocks the
    lantern loose. On the ground it dims over 5 s; pick it up before it
-   goes out. Your allies keep the copies off you (behaviour 5).
+   goes out. Your allies keep the copies off you (behavior 5).
 4. **The move: carry.** Walk the light through the yard. In its light the
    copies show no shadow. One does: not in the middle, not grinning, but
    small, at the edge by the north wall, curled up. Nothing marks it but
@@ -468,7 +468,7 @@ Depth layers come from the Lantern Yard's art and its night garden
 (`world-art/lantern-yard.ts`: cobbled paths, clipped hedges with cats'
 eyes, topiary, a lily pond under a stone bridge, a teahouse, stone
 lanterns, paper lanterns). Lettered sound is cream with an ink edge and
-Shadow's colour as its hard shadow (`--el-shadow`), Inkpurr's in its
+Shadow's color as its hard shadow (`--el-shadow`), Inkpurr's in its
 roster violet (`#9c7bff`). The light in every panel is night: moonlight
 from above, cool, and warm only where a lantern is lit, so the chapter's
 pages get warmer as you relight it. Reduce motion: cuts, no slides, no
@@ -532,7 +532,7 @@ Draw: dark. Then a lantern rises from behind a hedge, lighting a hooded
 face from below: Duskveil, its Haunted Lantern under its chin, arms up,
 basic pose, doing its scariest. You on the right, blink. The copies on
 the hedge behind it, delighted. Far: the moon; middle: the hedge;
-near: the lantern's glow, warm, the only warm colour.
+near: the lantern's glow, warm, the only warm color.
 Motion: 0 s: black; 0.5 s: the lantern glow fades up from below (1 s);
 1.4 s: Duskveil plays skill0, lettered **BOO!** lands with its ramp, light
 shake. 2.0 s: you blink. Bubbles at 2.4 s and 3.2 s. Sound: a whoosh, then
@@ -591,7 +591,7 @@ Draw: a rock beside the path. Its outline wobbles; it is Shadopus, who
 unfolds into its octopus shape (land, then wave with every arm). You on
 the left, hurt pose for surprise.
 Far: the moon; middle: Shadopus; near: the path's edge.
-Motion: 0.2 s: the rock's colour fades to Shadopus's (0.8 s); 1.0 s:
+Motion: 0.2 s: the rock's color fades to Shadopus's (0.8 s); 1.0 s:
 lettered **sproing**; 1.2 s: Shadopus waves (wave). Bubbles at 1.4 s and
 2.4 s. Sound: a wet pop.
 EN: **Shadopus:** Was I that rock? Maybe. Maybe not. †
@@ -904,7 +904,7 @@ form the side quests' 120 coins and the lanterns' 60 wait for the region.
 **Checked** on origin/main `758ede8` (read at `29cdd54`; none of these
 files changed between them):
 
-- Inkpurr's roster entry, signature, blurb and colour (`raid-roster.ts`);
+- Inkpurr's roster entry, signature, blurb and color (`raid-roster.ts`);
   its raid chapters (`RAID_BOSS_CHAPTERS.gloomshade`), numbers
   (`GLOOMSHADE`: four lanterns, light 150 px, relight in two hits, the
   hands' 8 × 5 board, the curse's spread and cleanse) and its allies'
