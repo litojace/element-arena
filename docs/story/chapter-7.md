@@ -337,7 +337,7 @@ the Link Beam and the Thunderclap, cross Static Fields jumping, revive a
 downed raider, and aim at the healthier twin to keep the bars level
 (`botHint`, `apps/server/src/raid-storm-twins.ts`). New for the story:
 
-| Behaviour                                                                                              | Exists on main?       |
+| Behavior                                                                                               | Exists on main?       |
 | ------------------------------------------------------------------------------------------------------ | --------------------- |
 | Opposite sign or pad; spread from chains; leave rush lanes; jump the beam; keep the bars level         | yes (`botHint`)       |
 | **Opposite charge to the player:** a marked ally of the other sign walks to you, not to the pad        | new (an order change) |
@@ -565,7 +565,7 @@ VI: **Coilemur:** Bạn thân hả? Là người mình dính chặt đó hả? �
 #### Panel 4a · your reply · medium, over your shoulder · waits
 
 Draw: from behind your shoulder, the two of them on the roof's edge,
-Voltkit dangling, Coilemur not apologising.
+Voltkit dangling, Coilemur not apologizing.
 Motion: camera holds. The two choices fade in one after the other as ink
 blocks; the chosen one turns cream. Then Coilemur's bubble. Sound: none.
 EN: ▸ Can you let go? <br> ▸ You two are kind of cute. <br> **Coilemur:**
@@ -696,9 +696,10 @@ VI: **Fizz:** Có khách! Nói với Crackle là nó lệch tông đi! <br> **Cr
 #### Panel 12 · close · eye level · 4.5 s
 
 Draw: the middle of the ribbon, close: it is fraying, strands of light
-snapping and re-knitting. Coilemur's paw reaching into frame from below,
-not touching it. Then the twins' faces at either edge of the frame, both
-furious, both turned to Coilemur. Far: the storm sky; middle: the fraying ribbon; near: Coilemur's paw. Light: the ribbon's own crackle, yellow and blue; faces: Coilemur focus, both twins hurt (furious).
+snapping and re-knitting. Coilemur half in frame at the bottom edge,
+reaching up towards it, not touching it (a rig has no separate paw to
+draw alone). Then the twins' faces at either edge of the frame, both
+furious, both turned to Coilemur. Far: the storm sky; middle: the fraying ribbon; near: Coilemur, half in frame. Light: the ribbon's own crackle, yellow and blue; faces: Coilemur focus, both twins hurt (furious).
 Motion: camera holds close on the ribbon (2 s), then pulls back to show
 the two faces at the edges (1 s). Bubbles at 0.8 s (Coilemur) and 3.0 s
 (both, one bubble, two tags). Lettered at 3.0 s: none (the words are
