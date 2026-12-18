@@ -152,6 +152,8 @@ export const CHAPTER_1_OPENING: Comic = {
               at: 0.5,
               spot: { x: 32, bottom: 12, height: 52 },
               rise: { at: 300, ms: 300 },
+              // It stands in its hole, which is its mark on the ground.
+              noShadow: true,
             },
             {
               who: "you",

@@ -72,19 +72,20 @@ function placed(
   return copy;
 }
 
-function actor(a: ComicActor, cast: PanelCast, vale: boolean) {
+function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
   const painted = cast.pose(a);
   const out: HTMLElement[] = [];
-  // Its long morning shadow on the road, pointing east (the sun is low
-  // behind, to the west).
-  if (vale && !a.noShadow)
+  // A soft shadow on the ground, centred under the feet (the picture's
+  // foot is at spot.bottom), on every panel that shows the ground.
+  if (ground && !a.noShadow)
     out.push(
       el("span", "sc-shade", {
         left: `${a.spot.x}%`,
-        bottom: `${a.spot.bottom - 2}%`,
+        bottom: `${a.spot.bottom}%`,
         "--size": `${a.spot.height}%`,
       }),
     );
+  out.at(-1)?.setAttribute("data-who", a.who);
   if (painted) {
     const figure = placed(painted, "sc-actor", a.spot);
     figure.dataset.who = a.who;
@@ -183,7 +184,8 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
         p.tilt,
       ),
     );
-  for (const a of panel.actors) shot.append(...actor(a, cast, vale));
+  const ground = panel.backdrop !== "close";
+  for (const a of panel.actors) shot.append(...actor(a, cast, ground));
   if (layers.includes("near")) shot.append(layer("near"));
   shake.append(shot);
   figure.append(shake);

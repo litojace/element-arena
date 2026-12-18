@@ -194,10 +194,13 @@
   position: absolute;
   height: calc(var(--size) * 0.09);
   aspect-ratio: 5 / 1;
-  translate: -18% 50%;
+  /* Centred under the feet, a little more below them than above, so the
+     feet stand on it. Dark enough to read on the brown burst ground too. */
+  translate: -50% 40%;
   background: radial-gradient(
     closest-side,
-    rgba(13, 13, 15, 0.3),
+    rgba(13, 13, 15, 0.6),
+    rgba(13, 13, 15, 0.42) 50%,
     rgba(13, 13, 15, 0)
   );
   pointer-events: none;

@@ -193,6 +193,39 @@ function comicProblems(page: Page, inset: Insets | undefined) {
   }, inset ?? null);
 }
 
+/**
+ * Your fighter's shadow, on every shown panel where its feet are in frame:
+ * there, centred under the feet (owner, 18 Dec: only the shadow under your
+ * fighter, no skin ring). The picture's foot is its lowest painted row.
+ */
+function shadowProblems(page: Page) {
+  return page.evaluate(() => {
+    const out: string[] = [];
+    const panels = document.querySelectorAll(
+      ".story-comic .sc-page.is-current .sc-panel.is-shown",
+    );
+    panels.forEach((panel, i) => {
+      const frame = panel.getBoundingClientRect();
+      const you = panel.querySelector<HTMLElement>('.sc-actor[data-who="you"]');
+      if (!you) return;
+      const body = you.getBoundingClientRect();
+      if (body.bottom > frame.bottom - 2) return; // feet out of frame
+      const shade = panel.querySelector<HTMLElement>(
+        '.sc-shade[data-who="you"]',
+      );
+      if (!shade) return out.push(`panel ${i}: no shadow under you`);
+      const s = shade.getBoundingClientRect();
+      const dx = s.x + s.width / 2 - (body.x + body.width / 2);
+      const dy = s.y + s.height / 2 - body.bottom;
+      if (Math.abs(dx) > s.width * 0.1)
+        out.push(`panel ${i}: shadow ${dx.toFixed(1)} px off your middle`);
+      if (Math.abs(dy) > s.height * 0.25)
+        out.push(`panel ${i}: shadow ${dy.toFixed(1)} px off your feet`);
+    });
+    return out;
+  });
+}
+
 /** Every page of the comic, whole, checked; the reply that adds a page. */
 async function checkEveryPage(
   page: Page,
@@ -206,6 +239,7 @@ async function checkEveryPage(
     const id = await page.locator(".story-comic").getAttribute("data-page");
     pages.push(id!);
     expect(await comicProblems(page, size.inset), `${name} ${id}`).toEqual([]);
+    expect(await shadowProblems(page), `${name} ${id}`).toEqual([]);
     expect(
       await layoutProblems(page, { inset: size.inset, phone: size.phone }),
       `${name} ${id}`,
