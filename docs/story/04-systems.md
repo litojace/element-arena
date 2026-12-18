@@ -104,8 +104,9 @@ cap for new files (`tests/unit/file-size-cap.test.ts`):
   `{ kind: "no-ultimate" }`, `{ kind: "champion-of", ids: [...] }`…).
 - `quests.ts`: main and side quests as steps (`talk`, `reach`, `find`,
   `carry`, `stage`), each naming what must be done before it.
-- `rewards.ts`: every reward as a row with its ledger ref (the one table
-  the database is seeded from, as `SPIRE_REWARDS` is).
+- the rewards: every reward as a row with its ledger ref, inside the
+  chapters' rows. They are the one source: the database holds no copy of
+  them (the lead's decision, 18 Dec; section 2).
 - `regions/<id>.ts`: each map as data (section 5).
 - `progress.ts`: the progress a client is sent, and pure functions on it
   (what is open, how many stars, what the next step is).
@@ -115,8 +116,8 @@ points at them, so they are never renamed, as the raid boss ids never are.
 
 Tests: every reward ref is unique; the totals equal 05-rewards.md's; every
 quest step's prerequisite exists; every stage's court and champions exist;
-the database's reward rows equal `rewards.ts` (an integration test, as
-`tests/integration/plaza-rewards.test.ts` does for the Plaza).
+a stage's result pays each ref once, however often it is sent, and only
+through the service role (integration tests, as PR #1446 has them).
 
 ## 2. Progress save (database)
 
@@ -135,38 +136,47 @@ through `arena_add_xp`, whose ledger's primary key is (player, source,
 ref). The story uses the same two guards, with reason and source
 `'story'`.
 
-Tables (all keyed by player; row-level security as the Spire's tables
-have):
+**As built in step 1** (PR #1446, migration
+`20261218120000_story_progress.sql`, at `c8749b5`; the lead's decision,
+18 Dec: no seeded reward table). The rewards live in one place, the
+chapters' rows in `packages/shared/src/story/`; the game server sends a
+stage's result with the rewards now due, and the database guards "paid
+once" with the claim row per ref and the ledgers' unique refs. Only the
+service role can call the paying functions; a test shows `anon` and
+`authenticated` are refused.
 
-| Table                 | Key                   | Holds                                                                                                         |
-| --------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `arena_story_stages`  | (player_id, stage_id) | `stars` as three bits, best time, first-clear time                                                            |
-| `arena_story_steps`   | (player_id, quest_id) | the step reached; done-at                                                                                     |
-| `arena_story_found`   | (player_id, item_id)  | collectibles found, Notebook pages opened                                                                     |
-| `arena_story_claims`  | (player_id, ref)      | one row per reward ever paid: the first guard                                                                 |
-| `arena_story_friends` | (player_id, champion) | friendship level                                                                                              |
-| `arena_story_rewards` | (ref)                 | the reward rows, seeded from `rewards.ts`: kind (coins, xp, shards, title, item, pet-skin, den), amount, item |
+Tables (keyed by player; row-level security as the Spire's tables have):
+
+| Table                 | Key                   | Holds                                                            | When               |
+| --------------------- | --------------------- | ---------------------------------------------------------------- | ------------------ |
+| `arena_story_stages`  | (player_id, stage_id) | stars as three bits, clears, best time, first clear, `encore_at` | step 1 (built)     |
+| `arena_story_claims`  | (player_id, ref)      | one row per reward ever paid: the first guard                    | step 1 (built)     |
+| `arena_story_friends` | (player_id, champion) | friendship level                                                 | a later PR (below) |
+| `arena_story_steps`   | (player_id, quest_id) | the step reached; done-at                                        | with the region    |
+| `arena_story_found`   | (player_id, item_id)  | collectibles found, Notebook pages opened                        | with the region    |
 
 Refs, so a replay can never pay again: `stage:c1-t3` (first clear),
 `chest:c1:20` (a star chest), `quest:c1-sq2`, `set:c1` (all collectibles),
 `friend:wombolder:3`, `story:finale`, `story:all-sets`. One ref, one claim
 row, one ledger row.
 
-Functions:
+Functions (the built ones named as in the migration):
 
-- `arena_record_story_stage(p jsonb)`: called by the game server with the
-  service role when a stage room ends, as `arena_record_spire_floor` is. It
-  ors the new star bits into the row, then for every reward ref now due
-  (first clear, any chest whose star count is reached) inserts the claim
-  and pays. Stars only ever go up.
-- `arena_story_step(quest text, step int)` and `arena_story_find(item
-text)`: called through the game server with the player's own token (the
+- `arena_story_record_stage(p jsonb)`: called by the game server with the
+  service role when a stage room ends, as `arena_record_spire_floor` is.
+  It ors the new star bits into the row, sets `encore_at` the first time
+  an Encore is cleared (an Encore pays nothing), then for every reward ref
+  now due (first clear, any chest whose star count is reached) inserts the
+  claim and pays. Stars only ever go up.
+- `arena_story_state()` (the player's own token) and
+  `arena_story_progress_of(p_player uuid)` (service role): everything the
+  client needs to draw progress, in one read.
+- With the region (step 11), not built: `arena_story_step(quest text,
+step int)` and `arena_story_find(item text)`, called through the game server with the player's own token (the
   client never calls Supabase: docs/hub-redesign/PLAN.md). The game server
   checks the step against `quests.ts` (is it the next one, are its
   prerequisites done, is its stage cleared) before the call; the function
   checks again that the row moves forward by one.
-- `arena_story_state()`: everything the client needs to draw progress, in
-  one read.
 
 **What a walking step is worth, and why that is safe.** A stage is decided
 on the server, so a stage's reward can't be faked. A step like "talk to
@@ -190,7 +200,9 @@ walking steps. A champion's three levels:
 3. a Keeper stage cleared **as** that champion, or with it as an ally.
 
 Each is a ref (`friend:<champion>:<level>`) paid once, from
-`arena_record_story_stage`, so it needs no client step at all.
+`arena_story_record_stage`, so it needs no client step at all. Not in
+step 1: it comes in a PR of its own after it, with its table (the lead's
+decision, 18 Dec).
 
 Deleting or exporting a player's data already covers every `arena_*` table
 keyed by player; the migration's session checks the account-deletion
@@ -208,7 +220,18 @@ registration (it is capped at 3,522 lines).
     row's level, as the "bot-match" event in `handlers/new-room.ts` does,
     and the row's match rules in `arena.mutators` (as `openFilledRoom` in
     `server.ts` switches on a search's rules);
-  - an arcade rule (rockfall, Ultimates 4×, Crown Chase): `ArcadeArena`.
+  - an arcade rule (rockfall, Ultimates 4×, Crown Chase): `ArcadeArena`,
+    with **only the stage's own rules** (the lead's decision, 18 Dec).
+    Today `ArcadeArena`'s constructor copies the event's mutators from
+    `ARCADE_EVENTS` (Crown Chase brings Crown Hill, Quick match and Orb
+    rain; the other two bring Quick match and Orb rain); a story room sets
+    `arena.mutators` from its stage row instead, so chapter 7's T2 is
+    Double time with Ultimate Overload's ×4 charge and nothing else, and
+    the number of rounds comes from the row's `rounds`. One exception is part of
+    the rule itself: Crown Chase's moving hill is scored by Crown Hill's
+    own code (`Arena` checks `rule("crown")` before it counts a hold), so a
+    Crown Chase stage keeps `crown` (chapter 6's T5, which the budget
+    already counts as its "hold the hill").
     Two small changes to `apps/server/src/arcade.ts`: let a caller name the
     court (`start()` forces `conductor-ring` today) and skip the "this
     week's event" check for story rooms. Off the Conductor Ring, Crown
@@ -357,12 +380,12 @@ poses and change mood; bubbles that fade in in order; lettered sound that
 lands; a shake on a hit. Nothing is a video file, so every panel stays in
 six languages, in the player's own champion and skin, and small.
 
-- A **panel** is a row: a layout (wide, close, split, full-colour), a shot
+- A **panel** is a row: a layout (wide, close, split, full-color), a shot
   and angle (for the artist; 07-chapter-template.md, section 10), a
   backdrop in three layers (far, middle, near, each with a depth factor
   for parallax, from a region painting or a court's art), actors (who,
   pose, mood, facing, place; `"you"` for the player), bubbles (who, line
-  key, order), lettered sound (text, colour token, tilt, when), a caption,
+  key, order), lettered sound (text, color token, tilt, when), a caption,
   and a **timeline**: camera keyframes (from, to, seconds, easing), each
   actor's pose and mood changes by the second, when each bubble and each
   lettered sound comes in, a shake (none, light, strong), sound cues, and
@@ -389,13 +412,13 @@ six languages, in the player's own champion and skin, and small.
   the camera's, never the words'.
 - **Poster vocabulary it reuses:** the halftone (`--board-dots`), the ray
   burst (`play-modes.css`), ink panels, the lettering of the ultimate's
-  name (`battle/ult-callout.ts`: heavy italic with a stroke in a colour).
+  name (`battle/ult-callout.ts`: heavy italic with a stroke in a color).
   New: the panel frame, the bubble with its tail, lettered sound.
-- **Colour by the rules:** bubbles are cream with ink words (words are ink
+- **Color by the rules:** bubbles are cream with ink words (words are ink
   or cream). A speaker's name tag takes its element token (`--el-*`), a
-  Keeper's its roster colour. Lettered sound is cream with an ink edge and
-  the element's colour as its hard shadow (filled with the element's
-  colour it vanished on a panel of that colour: seen in the mock).
+  Keeper's its roster color. Lettered sound is cream with an ink edge and
+  the element's color as its hard shadow (filled with the element's
+  color it vanished on a panel of that color: seen in the mock).
   **Skip** is not leaving (it is a panel's own close) and stays an ink
   block; **Next** is gold (what to press). Reply choices are ink blocks;
   the chosen one turns cream.
@@ -520,39 +543,39 @@ canvas on a 4 GB Android (docs/performance-sweep-2026-11-25.md, L7). So:
   with its two champions, its comics to read again, and the chapter's
   stamp. Opened from the world map and from the Lobby's Journey.
 
-Colour: a done page's tick is `--tx-ok`; a new page's mark `--tx-new`;
+Color: a done page's tick is `--tx-ok`; a new page's mark `--tx-new`;
 coins on a reward line gold (`--tx-coin`). Locked pages are ink on ink
 with a plain line saying what opens them.
 
 ## 7. World map (client)
 
 A screen of the Raids and Spire family: PLAY's ray burst in the story's
-colour, the masthead (`raid-masthead.ts`) with a red Back (leaving), the
+color, the masthead (`raid-masthead.ts`) with a red Back (leaving), the
 gold kicker "STORY" and the title, and in the masthead's middle a switch:
 **Map | Notebook**.
 
 The map itself: one painted picture of the eight regions round the Spire,
-each a medallion in its Keeper's colour (the roster colours:
+each a medallion in its Keeper's color (the roster colors:
 `RAID_BOSSES[id].color`) with the Keeper's splash portrait
 (`art/raid-splash/`), its stars (n/30), and a lock that says what opens
-it. Two pairs of roster colours are close (Inkpurr `#9c7bff` and Snoozaku
+it. Two pairs of roster colors are close (Inkpurr `#9c7bff` and Snoozaku
 `#c9a3ff`; Prismell `#ffe27a` and the Storm Twins `#ffd65b`), so each
 medallion, Spire band and fountain jet also carries its note's letter
-(DO … TI): a second sign that keeps rule 3 (one thing, one colour) and
+(DO … TI): a second sign that keeps rule 3 (one thing, one color) and
 teaches the scale before the finale. The build checks the yellow
 medallions beside the gold Continue. In the stage-list form (step 5), a
 selected region opens its trail of ten stops, with the comic between. The selected region's card: the chapter's title, its leads, "Continue"
 in gold. A mock:
 [mockups/03-world-map-en.webp](mockups/03-world-map-en.webp).
 
-**A colour for the mode** (accepted by the owner, 17 Dec, as the lead
-relayed). The story had none (rule 3: pick a new colour only for what has
+**A color for the mode** (accepted by the owner, 17 Dec, as the lead
+relayed). The story had none (rule 3: pick a new color only for what has
 none, and say so): `--mode-story`, a
 leaf green (`#a6e06e`, near the Nature champions' own `#7fcf6a` and
-`#9bd36a`), light like every mode colour, so ink goes on it. It is not
+`#9bd36a`), light like every mode color, so ink goes on it. It is not
 red, gold or cream, and it is no element's token, and it quietly matches
 where the story ends. It is close in hue to `--tx-ok` (done, online), which
-is a word colour on ink while this is a field under ink words: the build
+is a word color on ink while this is a field under ink words: the build
 checks the two side by side on the PLAY screen.
 
 ## 8. Hooks into the Plaza and the Lobby
@@ -571,7 +594,7 @@ checks the two side by side on the PLAY screen.
   level-up brings something new" (`feature-unlocks.ts`: Raids 2, Missions
   3, the Plaza 4, the Shop 5, Ranks 6). Story takes the next free level,
   7: 975 XP from a new account, a few sessions.
-- **The fountain.** One jet per chapter finished, in the Keeper's colour
+- **The fountain.** One jet per chapter finished, in the Keeper's color
   (`plaza-fountain-water.ts`). It is drawn from the viewer's own progress,
   on the client.
 - **Visitors.** After a chapter, one resident of its region joins the
@@ -638,7 +661,7 @@ Shop doesn't sell, granted by the story's functions (section 2).
 | Pet looks (Sproutling, Quillpup, Shellkin) |     3 | `apps/client/src/pets/pet-art.ts`, each with its accessory and, being Epic, its particles (the Sproutling's: "notes", which pets already have) | Rows in `PET_SKINS` that the Shop doesn't list; owned through `arena_pet_skins_owned`; a name and a line each in six languages                                                                                                                                          | S each  |
 | Portrait frames                            |     9 | the frame scripts (`scripts/frame-art.mjs` and its kin)                                                                                        | Reward-only rows in `arena_shop_items`, as the level frames have                                                                                                                                                                                                        | S each  |
 | The aura and the entrance (Mythical tier)  |     2 | the effects engine (`fx-engine.ts`), in `skins/`                                                                                               | The effect budget (`tests/visual/effect-budget.spec.ts`); fades, never blinks; Reduce motion                                                                                                                                                                            | M       |
-| Chapter stamps                             |     8 | small marks in the Keepers' colours, with a gold state                                                                                         | A place on the player card (a small new thing: the game has no badge of this kind)                                                                                                                                                                                      | M, once |
+| Chapter stamps                             |     8 | small marks in the Keepers' colors, with a gold state                                                                                          | A place on the player card (a small new thing: the game has no badge of this kind)                                                                                                                                                                                      | M, once |
 | Comic portraits                            |    18 | painted by a script from the comic's rigs                                                                                                      | A place among the avatars (`packages/shared/src/avatars.ts`)                                                                                                                                                                                                            | S, once |
 | Titles                                     |     9 | rows                                                                                                                                           | A source `"story"` in `packages/shared/src/title-tier.ts`; six languages                                                                                                                                                                                                | S, once |
 
@@ -657,11 +680,12 @@ take (`scripts/merge-lane.mjs` decides).
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------- | ------------------------------ |
 | 0    | The owner approves the story, the decisions, the rewards, the mocks                                                                                                                                                                               |                |                 |                                |
 | 0.5  | `STORY_ENABLED` (off unless set); `STORY_CONTENT` sent by the client; the server's release list; the "needs the new version" card (section 0.5)                                                                                                   | 0              | M               | FULL (the game server's rooms) |
-| 1    | Story data, the migration (with the `story` match kind for missions, friendship, account deletion), `/api/story/*`, the state read                                                                                                                | 0.5            | M               | FULL (a migration)             |
+| 1    | Story data, the migration (stages and claims, the `story` match kind for missions, account deletion), `/api/story/*`, the state read: PR #1446                                                                                                    | 0.5            | M               | FULL (a migration)             |
+| 1b   | Friendship: its table, the three server-decided levels, its refs (section 2)                                                                                                                                                                      | 1              | S               | FULL (a migration)             |
 | 2    | Stage rooms: the factory, star goals, `no-ult`, objective hints for Orb Rush and Crown Hill, court data for the arcade rules, Spire rooms with a story floor list; playable from a plain list                                                     | 1              | L               | FULL (the battle, rooms)       |
 | 3    | The Keeper stage: the party rule, allies seated at the start, Cragmuff's story hint and tricks on cue, "Hold the Mountain" (section 3a)                                                                                                           | 2              | L               | FULL                           |
 | 4    | The comic: panels from data, with chapter 1's comic                                                                                                                                                                                               | 0              | L               | FAST (its own screen)          |
-| 5    | The world map with the chapter as a trail of stops, the Notebook (pages, stamps, clues), PLAY's tile, the Plaza gate, the mode colour                                                                                                             | 1              | M               | FULL (shared UI tokens)        |
+| 5    | The world map with the chapter as a trail of stops, the Notebook (pages, stamps, clues), PLAY's tile, the Plaza gate, the mode color                                                                                                              | 1              | M               | FULL (shared UI tokens)        |
 | 6    | Chapter 1's items (title, frame, stamp, Encore marks), six languages, README, balance runs (Expert, human-like, Hard; `raid-sim.ts` for T8); in an app build Apple approves; **chapter 1 ships as a stage list** when the owner turns the flag on | 2–5            | M               | FULL                           |
 | 7    | Players try chapter 1: read its play (aggregates only: clears, stars, where people stop), adjust                                                                                                                                                  | 6              |                 |                                |
 | 8    | Chapters 2–7 as stage lists, one App Store release each: `escort` (chapter 4), each Keeper's phase and story hint                                                                                                                                 | 6              | L each, falling | mixed                          |
