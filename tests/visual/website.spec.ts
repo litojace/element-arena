@@ -523,7 +523,8 @@ test.describe("website", () => {
   // The hero's paintings (owner, 4 Dec: "some have too much left over at
   // the bottom; fix the crop"): each is framed round its fighters with its
   // own --fx, --fy and --z, never zoomed past 1.15 (sharp from a 1536 px
-  // painting on a 2x desktop) and never leaving a gap at an edge.
+  // painting on a 2x desktop) and never leaving a gap at an edge but the
+  // left, which fades into the words' ink.
   test("each hero painting is framed round its fighters, with no gap", async ({
     page,
   }) => {
@@ -545,8 +546,10 @@ test.describe("website", () => {
         return {
           set: ["--fx", "--fy", "--z"].every((k) => cs.getPropertyValue(k)),
           z: Number(cs.getPropertyValue("--z")),
+          // Its left edge may stand inside the words' ink (it slides
+          // right to keep its fighters clear of them), never past half way.
           covers:
-            img.left <= art.left + 0.5 &&
+            img.left <= art.left + (art.right - art.left) / 2 &&
             img.top <= art.top + 0.5 &&
             img.right >= art.right - 0.5 &&
             img.bottom >= art.bottom - 0.5,
@@ -560,6 +563,61 @@ test.describe("website", () => {
       expect(s.covers, `slide ${i + 1}`).toBe(true);
     }
   });
+
+  // The fighters stay clear of the words (lead, 18 Dec: a New chip sat on
+  // a fighter's face). Held upright, the painting starts under the chips;
+  // wide or held sideways, each painting's fighters' middle (--mid) stands
+  // right of the words.
+  test("held upright, the hero's painting starts under its words", async ({
+    page,
+  }) => {
+    for (const [w, h] of [
+      [360, 740],
+      [390, 844],
+      [430, 932],
+    ]) {
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      const gap = await page.evaluate(
+        () =>
+          document.querySelector(".hero-art")!.getBoundingClientRect().top -
+          document.querySelector(".hero > .new")!.getBoundingClientRect()
+            .bottom,
+      );
+      // Its inked top (18%) may slide 14 px under the chips, no more.
+      expect(gap, `${w}x${h}`).toBeGreaterThanOrEqual(-14.5);
+    }
+  });
+
+  for (const [w, h] of [
+    [667, 375],
+    [844, 390],
+    [1440, 900],
+  ])
+    test(`each painting's fighters stand right of the words, ${w}x${h}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      const rows = await page.locator(".hero-slide").evaluateAll((els) => {
+        const words = Math.max(
+          ...[".hero h1", ".hero .cta"].map(
+            (s) => document.querySelector(s)!.getBoundingClientRect().right,
+          ),
+        );
+        return els.map((el) => {
+          const cs = getComputedStyle(el);
+          const mid = Number(
+            cs.getPropertyValue(innerHeight <= 500 ? "--mid-land" : "--mid") ||
+              cs.getPropertyValue("--mid"),
+          );
+          const img = el.querySelector("img")!.getBoundingClientRect();
+          return { at: Math.round(img.left + mid * img.width), words };
+        });
+      });
+      for (const [i, r] of rows.entries())
+        expect(r.at, `slide ${i + 1}`).toBeGreaterThan(r.words);
+    });
 
   // The game left open beta (owner, 8 Dec 2026): the hero keeps its one
   // "Free to play" sticker, and the line under it no longer says beta.

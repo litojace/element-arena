@@ -442,8 +442,13 @@ chose A, the cinematic page, with C's select screen as its roster.
 - **The painting is the first screen** (lead, 18 Dec: demo A, not the old
   page recoloured). The hero's painting covers the whole first screen at
   every size (`object-fit: cover`, each painting framed on its fighters by
-  its own focal point, `--fx`/`--fy`): beside the words on a wide screen or
-  a phone held sideways, under them on a phone held upright. An ink
+  its own focal point, `--fx`/`--fy`). On a wide screen or a phone held
+  sideways it lies behind the words and slides right until its fighters'
+  middle (`--mid`, from `make-images.py`; `--mid-land` for a wide pair on a
+  phone held sideways) stands at 72% (80% sideways), so no word covers a
+  face; its left edge fades into the ink. On a phone held upright it is the
+  hero's last row, starting under the New chips however tall a language
+  runs them (lead, 18 Dec: a chip sat on a fighter's face). An ink
   gradient lies under the words (from the left on a wide screen, from the
   top on a phone), the title is larger, the gallery crossfades slowly
   behind, and its controls sit small in the bottom corner. It sinks back
