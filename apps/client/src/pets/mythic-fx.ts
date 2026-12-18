@@ -17,7 +17,7 @@
  * its entrance ENTER_MAX more (pets/mythic-entrance.ts).
  */
 import { PETS, type PetSkin } from "../../../../packages/shared/src/pets";
-import { petFaceBox, petShadowSpan, type PetView } from "./pet-art";
+import { petFaceBox, petShadowShape, type PetView } from "./pet-art";
 import { dark, light } from "./pet-colour";
 import { ringOrbit, ringPoint } from "./mythic/nebula-rings";
 import { SHELL_CROWN } from "./pet-bodies";
@@ -324,11 +324,12 @@ function mythicAura(
   }
   // On the ground: its circle round its feet, patterned, turning slowly
   // (owner, 15 Dec: "aura có họa tiết đẹp xíu nào").
-  const span = petShadowSpan(skin, view);
-  const cx = 50 + (span?.cx ?? 0),
-    rx = (span?.rx ?? 24) * 1.18,
+  // On its shadow (pet-art.ts petShadowShape), a little wider.
+  const shadow = petShadowShape(skin, view);
+  const cx = 50 + shadow.cx,
+    rx = shadow.rx * 1.18,
     ry = rx * SIGIL_ASPECT,
-    cy = span ? 92 + span.front - span.ry : 93;
+    cy = shadow.cy;
   const sig = put("sigil", "back", cx, cy, rx, t * 0.22, breath, glow);
   sig.sx = 1;
   sig.sy = SIGIL_ASPECT;
