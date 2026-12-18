@@ -30,7 +30,7 @@ the tram line) is a panel here.
 | T5       | panel 9                                                    | T6   |        |
 | T6       | panel 10                                                   | T7   |        |
 | T7       | panels 11–12 (the Keepers)                                 | T8   |        |
-| T8       | panels 13–19, the cliffhanger 20–23, the next-chapter card |      | finale |
+| T8       | panels 13–19, the cliffhanger 20–22, the next-chapter card |      | finale |
 
 S1 and S2 open as side stops, each with a one-panel set-up: Old Ampere
 on the stopped tram's roof, stuck to it by its crown (S1); DJ Spike's
@@ -94,7 +94,7 @@ come up; any loose metal (a bucket, a key, a resident's hat badge) jumps
 and sticks to the nearest thing of the other sign. The sky is yellow
 lightning on one side and blue on the other, never crossing. After the
 chapter the whole town is lit at once, the tram runs, the sky's two
-colours cross and plait above the Ring, and every evening the band plays
+colors cross and plait above the Ring, and every evening the band plays
 with the Twins conducting, badly, together.
 
 ## 3. Who lives here
@@ -221,18 +221,18 @@ T6, the partner's stage, is a pair (02-chapters.md). Its rules from the
 budget: **Ultimates 4×** and **Double time** (together, T2), **Turbo**,
 **Quick match** and **Giants**.
 
-| Stage | Name                  | Kind   | Court                    | The fight                                                                                                                                                                   | Rule                                                                                                                                  | ★ 2 (skill)                       | ★ 3 (story)                                            |
-| ----- | --------------------- | ------ | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------ |
-| T1    | Attached              | duel   | Neon Rooftop             | Voltkit (Normal), first to two rounds. Coilemur is "attached" in the comic only: the fight is one on one                                                                    | none                                                                                                                                  | Win a round above half health     | Win a round without being paralysed by a rail          |
-| T2    | The Surge             | ffa    | Conductor Ring           | Four-way, each for itself: you and Echoes of Voltkit, Coilemur and Auralynx (Normal), first to two rounds                                                                   | **Ultimates 4×** (Ultimate Overload: "Ultimates charge four times faster") and **Double time** (`speed`: "Everyone runs 60% faster.") | Win both rounds                   | Land three ultimates in one round                      |
-| T3    | The Switchyard        | waves  | the Spire's zone 7 court | Three waves of Echoes (2, 3, 3) in the Spire's roles (Normal)                                                                                                               | none                                                                                                                                  | Never go down                     | Knock out an Echo with each of your three skills       |
-| T4    | Power's Back          | teams  | Neon Rooftop             | You and Coilemur against Echoes of Voltkit and Auralynx (Normal), first to two rounds                                                                                       | **Turbo** (`turbo`: "Skills recharge twice as fast; ultimates charge 50% faster.")                                                    | Coilemur never goes down          | Win a round in which a rail's zap hits both Echoes     |
-| T5    | Polarity              | elite  | the Spire's zone 7 court | You and Voltkit against Echo Captain Coilemur, who borrows the Twins' polarity; an Echo of Voltkit joins it at half health (Normal): the Spire's floor 65, "The Polar Ring" | the elite's polarity                                                                                                                  | Never take Polarity damage        | Cancel every mark beside Voltkit, never on the pad     |
-| T6    | Two Captains (lesson) | teams  | Conductor Ring           | You and Coilemur against Echo Captains of Auralynx and Voltkit (Hard), first to two rounds                                                                                  | an ally                                                                                                                               | Coilemur never goes down          | Finish both captains within five seconds of each other |
-| T7    | The Ring              | waves  | the Spire's zone 7 court | Three waves (3, 3, 4), the last at Hard                                                                                                                                     | none                                                                                                                                  | Never go down                     | Clear the last wave in under 30 s                      |
-| T8    | Two Hearts, One Storm | keeper | Conductor Ring           | Fizz and Crackle, with Coilemur and Voltkit beside you, then "In Sync" (section 8)                                                                                          | the raid, `story` variant                                                                                                             | Nobody goes down, allies included | Never let a fallen twin stand back up                  |
-| S1    | The Tram Race         | ffa    | Neon Rooftop             | Four-way: you and Echoes of Voltkit, Tidefin and Lumoth, the town's fastest (Normal), first to two rounds                                                                   | **Quick match** (`quick`: "First to 2 round wins instead of 3.")                                                                      | Win both rounds                   | Win a round in under 40 s                              |
-| S2    | Sound Check           | ffa    | Conductor Ring           | Four-way: you and three Echoes of the band's favourite fighters, Coilemur, Voltkit and Cindrake (Normal), first to two rounds, all of you on the big screen                 | **Giants** (`giants`: "Fighters look huge (looks only: hits are unchanged).")                                                         | Win both rounds                   | Hit all three Echoes within one second (a chord)       |
+| Stage | Name                  | Kind   | Court                    | The fight                                                                                                                                                                   | Rule                                                                                                                                  | ★ 2 (skill)                       | ★ 3 (story)                                                     |
+| ----- | --------------------- | ------ | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | --------------------------------------------------------------- |
+| T1    | Attached              | duel   | Neon Rooftop             | Voltkit (Normal), first to two rounds. Coilemur is "attached" in the comic only: the fight is one on one                                                                    | none                                                                                                                                  | Win a round above half health     | Win a round without being paralysed by a rail                   |
+| T2    | The Surge             | ffa    | Conductor Ring           | Four-way, each for itself: you and Echoes of Voltkit, Coilemur and Auralynx (Normal), first to two rounds                                                                   | **Ultimates 4×** (Ultimate Overload: "Ultimates charge four times faster") and **Double time** (`speed`: "Everyone runs 60% faster.") | Win both rounds                   | Land three ultimates in one round                               |
+| T3    | The Switchyard        | waves  | the Spire's zone 7 court | Three waves of Echoes (2, 3, 3) in the Spire's roles (Normal)                                                                                                               | none                                                                                                                                  | Never go down                     | Knock out an Echo with each of your three skills                |
+| T4    | Power's Back          | teams  | Neon Rooftop             | You and Coilemur against Echoes of Voltkit and Auralynx (Normal), first to two rounds                                                                                       | **Turbo** (`turbo`: "Skills recharge twice as fast; ultimates charge 50% faster.")                                                    | Coilemur never goes down          | Win a round in which a rail's zap hits both Echoes              |
+| T5    | Polarity              | elite  | the Spire's zone 7 court | You and Voltkit against Echo Captain Coilemur, who borrows the Twins' polarity; an Echo of Voltkit joins it at half health (Normal): the Spire's floor 65, "The Polar Ring" | the elite's polarity                                                                                                                  | Never take Polarity damage        | Cancel every mark beside Voltkit, never on the pad              |
+| T6    | Two Captains (lesson) | teams  | Conductor Ring           | You and Coilemur against Echo Captains of Auralynx and Voltkit (Hard), first to two rounds                                                                                  | an ally                                                                                                                               | Coilemur never goes down          | Finish both captains within five seconds of each other          |
+| T7    | The Ring              | waves  | the Spire's zone 7 court | Three waves (3, 3, 4), the last at Hard                                                                                                                                     | none                                                                                                                                  | Never go down                     | In the last wave, knock out two Echoes within 1 s of each other |
+| T8    | Two Hearts, One Storm | keeper | Conductor Ring           | Fizz and Crackle, with Coilemur and Voltkit beside you, then "In Sync" (section 8)                                                                                          | the raid, `story` variant                                                                                                             | Nobody goes down, allies included | Never let a fallen twin stand back up                           |
+| S1    | The Tram Race         | ffa    | Neon Rooftop             | Four-way: you and Echoes of Voltkit, Tidefin and Lumoth, the town's fastest (Normal), first to two rounds                                                                   | **Quick match** (`quick`: "First to 2 round wins instead of 3.")                                                                      | Win both rounds                   | Win a round knocking out the Voltkit Echo first                 |
+| S2    | Sound Check           | ffa    | Conductor Ring           | Four-way: you and three Echoes of the band's favorite fighters, Coilemur, Voltkit and Cindrake (Normal), first to two rounds, all of you on the big screen                  | **Giants** (`giants`: "Fighters look huge (looks only: hits are unchanged).")                                                         | Win both rounds                   | Hit all three Echoes within one second (a chord)                |
 
 Notes:
 
@@ -242,7 +242,7 @@ Notes:
   rails: "Two electric rails take turns zapping every 4 seconds"), Polarity
   damage taken and how each mark was cancelled (by a raider of the other
   sign, or by the pad: `apps/server/src/spire.ts`, `spirePolarityPlan`),
-  the time between two knockouts, a twin's revive, a round's length, and
+  the time between two knockouts, a twin's revive, knockout order, and
   hit times. None depends on the client.
 - **The lesson stage is T6.** Two captains, one window: finish both within
   five seconds of each other. The raid asks it of the Twins ("When one
@@ -308,8 +308,8 @@ other", `packages/shared/src/raid-roster.ts`), made a story stage.
   - Coilemur, **Electromagnet**: "Twins in its pull drift toward you,
     shortening the Link Beam." Cue: a Link Beam drawn longer than half the
     court. Line: "Electromagnet! Everybody, group hug!" † (its own Lobby
-    line, `quips.coilemur.electromagnet`; vi "Nam châm điện! Mọi người, ôm
-    tập thể nè!").
+    line, `quips.coilemur.electromagnet`; vi "Nam Châm Điện! Mọi người, ôm
+    tập thể!", word for word).
   - Voltkit, **Electric affinity**: "Absorb Chain Lightning: it stops on
     you and grants 15 ultimate charge." Cue: a Chain Lightning aimed at
     you. Voltkit steps into it first. Line: "Zzt! Mine!" (vi: "Xẹt! Của
@@ -354,8 +354,8 @@ ribbon between them swings.
    each other: Fizz pulls one way, Crackle the other, and the ribbon
    between them goes taut and starts to swing across the Ring like a
    skipping rope. Their bars read **Out of Sync** (vi: **Lệch Nhịp**).
-   The callout line: "Strike them together. Same moment." (vi: "Đánh cả
-   hai cùng lúc. Cùng một khoảnh khắc.")
+   The callout line: "Strike them together. Same moment." (vi: "Đánh hai
+   đứa cùng một lúc nha!")
 2. **The beat.** The ribbon brightens from dim to full over 2 s, an alpha
    ramp anyone can read, with a rising hum. At its fullest, Coilemur
    strikes Crackle; it winds up as the ribbon brightens, so you can see
@@ -407,7 +407,7 @@ callout row.
 the ribbon. The ribbon's brightening is a ramp over 2 s, then a fade back
 after the beat, never a blink; one beat every 4 s at the slowest, about
 3 s at the fastest: well under three flashes a second. The ring at the
-end is a wash of both colours over 1 s that holds and fades. Reduce
+end is a wash of both colors over 1 s that holds and fades. Reduce
 motion: the ribbon's sweep is shown as its warning band without the
 swing's motion, the beat is the brightness alone (no shake), and the
 ring is a still frame with a fade.
@@ -429,17 +429,17 @@ window stays half a second even after snaps.
     the Hum slipped." (vi: "Đâu phải thời tiết đâu cưng. Là Fizz với
     Crackle đó." / "Cãi nhau. Từ hồi Tiếng Ngân trật nhịp.")
   - **M2 points the way** (02's table: "ch7's cliffhanger points there"):
-    panel 21, Crackle: "From under the Coliseum." (vi: "Từ dưới Đấu
+    panel 20, Crackle: "From under the Coliseum." (vi: "Từ dưới Đấu
     Trường.").
   - **Kept alive:** M1 (panel 7, Auralynx: "Still a sentence missing its
     last word.", its own chapter 4 line, "The Hum sounds like a sentence
     missing its last word.", heard again; panels 19–20, TI hangs); M5 (panel 17, "something keeps
-    answering us"); **M6** (panel 22: Cindrake walking ahead to snuff it,
+    answering us"); **M6** (panel 21: Cindrake walking ahead to snuff it,
     Pyranda hurrying after it, Lumiwick's warning in its face); **M4**
-    (panel 22: Mystowl at the back of the gathering, looking into its tea,
+    (panel 21: Mystowl at the back of the gathering, looking into its tea,
     saying nothing; no line).
   - **Opened:** the short loop to the finale, _what is down there?_
-    (panels 21–23).
+    (panels 20–22).
 - **The clue,** said once, by Fizz (panel 17): "We're the last note, and
   something keeps answering us. Off." (vi: "Bọn ta là nốt cuối, mà có gì
   đó cứ đáp lại bọn ta. Lạc giọng."). Then, in the cliffhanger, Crackle:
@@ -451,7 +451,7 @@ window stays half a second even after snaps.
   Coliseum, back where it all started, and it has been answering the
   Keepers' notes, off. **Who wants to fight it:** Cindrake is already
   walking; Tidefin, Wombolder and Halcyra are with it. Pyranda goes too,
-  to keep its promise. Auralynx goes to listen. Mystowl goes and says
+  because of what Lumiwick asked of it. Auralynx goes to listen. Mystowl goes and says
   nothing.
 - **Left for hindsight, never pointed at:** the band's eighth chair (side
   quest 4), and the scale hanging on TI (panel 19), which every chapter
@@ -468,11 +468,12 @@ window stays half a second even after snaps.
   minute (every jet, a full second, then back); when it does, the Plaza's
   townsfolk look down at their feet. Buzz parks a Volt Boba cart by the
   fountain.
-- **The cliffhanger:** panels 19–23. TI rings and hangs. Silence, where
+- **The cliffhanger:** panels 20–22, after TI rings and hangs at the
+  closing's end (panel 19). Silence, where
   the next note should be. Then from far below, an answer, off. Crackle:
   "From under the Coliseum." The hunt gathers; Cindrake is already
   walking. On the world map the Spire flickers and Stonewool Vale's
-  medallion lights in no Keeper's colour. What is down there is the
+  medallion lights in no Keeper's color. What is down there is the
   finale. Then the finale's card.
 
 ## 10. The comic, panel by panel
@@ -487,7 +488,7 @@ keys. Depth layers come from the Conductor Ring's art
 (`world-art/conductor-ring.ts`: deck plate, copper barrier, cable runs,
 conduits, tesla coils) and the Neon Rooftop's for the depot roof. Night,
 always, lit by the storm: yellow lightning on the town's east side and
-blue on its west, never crossing until panel 18.
+blue on its west, never crossing until the quiet panel (14).
 
 **The Twins' lettering:** Fizz's bubbles have a yellow name tag and end in
 exclamation marks; Crackle's a blue one and begin with a sigh. When they
@@ -504,7 +505,7 @@ between them. Middle: Sparkside split down the middle: the west half's
 windows lit, the east half's dark; the stopped tram on its line. Near: the
 terminus's overhead wire, crossing the top of the frame, sparking.
 Lightning: yellow forks on the east, blue on the west.
-Motion: camera pushes slowly over the town towards the Ring (5 s). 2.0 s:
+Motion: camera pushes slowly over the town toward the Ring (5 s). 2.0 s:
 a surge runs along the storm line; the west windows go dark and the east
 come up (a 0.6 s cross-fade, not a cut). 3.0 s: a yellow fork, then a
 blue one, each a fade up and down over 0.4 s. Caption at 1.0 s. Shake:
@@ -516,7 +517,7 @@ VI: _Chú thích:_ Xưởng Cuộn Dây. Nửa thị trấn mang điện dương
 
 Draw: the laundry by the storm line. Auntie Rinse (a Lagoon Shellkin)
 hangs socks on a line; each sock it pegs jumps across to stick to a sock
-of the other half's colour. You at the gate, left, looking up at the
+of the other half's color. You at the gate, left, looking up at the
 sky. Far: the Ring and the twins; middle: Auntie Rinse and the line; near: a
 laundry basket, bottom right.
 Motion: camera holds, pans slightly to follow a sock (4 s). 0.5 s: a
@@ -533,7 +534,7 @@ Draw: the depot's roof, the Neon Rooftop's rails and signs. Voltkit
 streaks across the frame left to right at full speed (dash), antennae
 back, a trail of static. Coilemur at the right, sitting on the roof's
 edge, its ringed tail held up behind it like a lightning rod. You at the
-left on the roof's hatch.
+left on the roof's hatch. Far: the Ring and the storm; middle: the roof's rails and signs; near: a neon sign's edge, top right. Light: neon pink and blue, lightning; faces: Voltkit focus (speed), Coilemur focus (deadpan), you hurt (surprised).
 Motion: camera tracks Voltkit fast (0.8 s), then holds as it reaches
 Coilemur. 0.2 s: Voltkit's bubble, flying past. 0.9 s: Voltkit hits the
 tail and sticks: lettered **THWACK**, cream with a yellow shadow,
@@ -575,7 +576,7 @@ VI: ▸ Bạn buông ra được hông? <br> ▸ Hai bạn nhìn cũng dễ thư
 Draw: the roof after the duel. Voltkit dizzy (stars, a grin) on its back
 in the middle of the roof; a long, long stretch of Coilemur's tail runs
 from Voltkit across the roof to Coilemur, still sitting on the edge, which
-starts reeling it back in, paw over paw. You beside Voltkit.
+starts reeling it back in, paw over paw. You beside Voltkit. Far: the town's dark east half; middle: the long tail across the roof; near: a rail, bottom. Light: rain, the rails' glow; faces: Voltkit dizzy then happy, Coilemur focus.
 Motion: camera holds, then pans along the tail from Voltkit to Coilemur
 (4 s). 0.4 s: Voltkit mood dizzy → happy. 1.5 s: the tail starts to
 reel. Bubbles at 1.0 s (Coilemur), 2.4 s and 3.2 s (Voltkit). Shake:
@@ -611,7 +612,7 @@ antennae. Rain around it, not on it. You, Coilemur and Voltkit below,
 looking up. Far: the signal posts; middle: Auralynx; near: the
 transformer's warning stripes, bottom.
 Motion: camera pushes in slowly on Auralynx's ear tufts (5 s). 1.0 s: one
-tuft turns towards the Ring, then the other. Bubbles at 0.8 s, 2.4 s and
+tuft turns toward the Ring, then the other. Bubbles at 0.8 s, 2.4 s and
 3.6 s. Shake: none. Sound: a transformer's hum, and over it, faint, the
 twins' thunder, the two claps not quite together.
 EN: **Auralynx:** My ear tufts can hear your plans. † (`quips.auralynx.earTufts`)
@@ -640,7 +641,7 @@ VI: **Coilemur:** Hai đứa nó níu chặt quá, tới mức hổng thấy nha
 #### Panel 9 · wide · eye level · 4.5 s (after T5)
 
 Draw: the Magnet Yard's far gate after the elite. Voltkit, free for the
-whole stage, dashing back towards Coilemur across the yard, and snapping
+whole stage, dashing back toward Coilemur across the yard, and snapping
 onto its tail mid-air as the marks wear off. Coilemur at the right,
 braced. You at the left, watching. Far: the stuck carts; middle: the
 snap; near: a stuck bucket, bottom left.
@@ -670,11 +671,11 @@ cái đó. Hổng phải người thắng. Mà là một nhịp.
 
 ### The Keepers
 
-#### Panel 11 · full width · low angle · 5 s (after T7)
+#### Panel 11 · wide, full-width panel · low angle · 5 s (after T7)
 
 Draw: the top of the Conductor Ring, its copper-capped barrier and tesla
 coils. Fizz and Crackle above the ring, full size for the first time: two
-floating thunder-jelly besties in their roster colour (the raid's
+floating thunder-jelly besties in their roster color (the raid's
 `#ffd65b`, Fizz's yellow, Crackle's blue), the crackling ribbon taut
 between them; Fizz fizzing, Crackle drooping, each pulling away from the
 other. You, Coilemur and Voltkit on the deck below, small. Far: the storm;
@@ -693,7 +694,7 @@ VI: **Fizz:** Có khách! Nói với Crackle là nó lệch tông đi! <br> **Cr
 Draw: the middle of the ribbon, close: it is fraying, strands of light
 snapping and re-knitting. Coilemur's paw reaching into frame from below,
 not touching it. Then the twins' faces at either edge of the frame, both
-furious, both turned to Coilemur.
+furious, both turned to Coilemur. Far: the storm sky; middle: the fraying ribbon; near: Coilemur's paw. Light: the ribbon's own crackle, yellow and blue; faces: Coilemur focus, both twins hurt (furious).
 Motion: camera holds close on the ribbon (2 s), then pulls back to show
 the two faces at the edges (1 s). Bubbles at 0.8 s (Coilemur) and 3.0 s
 (both, one bubble, two tags). Lettered at 3.0 s: none (the words are
@@ -711,7 +712,7 @@ Draw: one panel, split into three tall frames side by side, drawn as one
 instant: left, your strike landing on Fizz (your champion's basic, at
 the contact frame); middle, Coilemur's strike landing on Crackle, Voltkit
 on its tail, eyes squeezed shut; right, the ribbon between the twins at
-its fullest light. One lettered word runs across all three frames.
+its fullest light. One lettered word runs across all three frames. Far, middle, near in each frame: the Ring's sky; the strike; your champion, Coilemur, the ribbon. Light: the ribbon at its fullest, white-gold; faces: you focus, Coilemur focus, Voltkit eyes shut.
 Motion: camera holds. 0.0 s: the three frames fade in together. 0.3 s:
 all three strikes land in the same frame; lettered **DING**, very large,
 across all three, cream with a yellow shadow on its left half and a blue
@@ -796,57 +797,53 @@ VI: _Chú thích:_ Lần đầu sau mấy tuần, Sparkside sáng đèn cả hai
 #### Panel 19 · wide · low angle · 5.5 s · the note
 
 Draw: the Ring. The twins ring, together, once more, for the town. The
-note rises out of the Ring over everyone's heads.
+note rises out of the Ring over everyone's heads. Far: the night sky, clearing; middle: the twins over the Ring; near: the barrier's copper cap. Light: the twins' glow, yellow and blue together, warm on everyone's faces; faces: the twins happy, everyone below happy, looking up.
 Motion: 0.5 s: the twins' glow swells together (an alpha ramp, 0.6 s).
 0.8 s: out of them rings, clean, lettered **TI~** (vi **SI~**), large,
 cream with a yellow shadow, and **holds**: it doesn't fade. Camera tilts
 up after it (3 s). 3.5 s: the caption. 4.5 s: a small cream **…** after
-the note, as if the line goes on. Sound: one clean note, held, and held.
+the note, as if the line goes on. Sound: one clean note, held, and held. Shake: none.
 EN: _Caption:_ Seven notes back in tune.
 VI: _Chú thích:_ Bảy nốt đã chuẩn tông.
 
 ### The cliffhanger
 
-#### Panel 20 · wide · eye level · 5 s
+#### Panel 20 · wide, then extreme close · eye level, then high · 8 s
 
-Draw: the same Ring, seconds later. Everyone on the deck and in the air
-has stopped, faces turned up, waiting for the next note: you, Coilemur,
-Voltkit, the twins, the band on its screen. The **TI~** still hangs over
-them, fading very slowly. Nothing follows it. Far: the clear sky; middle:
-everyone looking up; near: a tesla coil, silent.
-Motion: camera holds wide and still (5 s). 0.0–4.0 s: the TI lettering
-fades, slowly. 2.5 s: the caption. Shake: none. Sound: the held note
-fading into nothing; then silence, a whole second of it.
-EN: _Caption:_ Everyone waited for the next note.
-VI: _Chú thích:_ Ai cũng chờ nốt tiếp theo.
+Draw: the same Ring, seconds after the note. Everyone on the deck and in
+the air has stopped, faces turned up, waiting for the next note: you,
+Coilemur, Voltkit, the twins, the band on its screen. The **TI~** still
+hangs over them. Nothing follows it. Then, in the same panel, Crackle's
+face, extreme close, eyes wide open for the first time in the chapter,
+looking down through the floor, far past it. Far: the clear sky; middle:
+everyone looking up; near: a silent tesla coil, left. Light: starlight
+and the town's lamps from below, cool and still; faces: everyone focus,
+Crackle focus (wide awake).
+Motion: camera holds wide and still (4 s); the TI lettering fades slowly
+over those 4 s. 2.0 s: the caption. 4.2 s: from under the deck, small and
+flat, lettered **hmmm…**, cream with a gray shadow, rising and fading (as
+chapter 1's panel 16 letters it). 4.6 s: Auralynx's ear tufts, at the
+edge of the group, turn down toward the floor before anyone else moves:
+it hears it first. 5.2 s: the camera cuts in to Crackle (the panel's
+second keyframe). 5.8 s: Crackle's bubble; 7.0 s: Auralynx's, from
+off-panel (its name tag at the edge). Shake: none. Sound: the held note
+fading into nothing; a whole second of silence; then a flat hum from far
+below, once.
+EN: _Caption:_ Everyone waited for the next note. <br> **Crackle:** From under
+the Coliseum. <br> **Auralynx:** Then that's where we go.
+VI: _Chú thích:_ Ai cũng chờ nốt tiếp theo. <br> **Crackle:** Từ dưới Đấu
+Trường. <br> **Auralynx:** Vậy thì tụi mình tới đó.
 
-#### Panel 21 · close, then extreme close · high angle · 5.5 s
-
-Draw: the Ring's deck plate, close; then Crackle's face, close, eyes wide
-open for the first time in the chapter, looking down through the floor,
-far past it.
-Motion: camera holds on the deck (2 s), then cuts in to Crackle (the
-panel's second keyframe). 1.0 s: from under the deck, small and flat,
-lettered **hmmm…**, cream with a grey shadow, rising and fading (as
-chapter 1's panel 16 letters it). 2.6 s: Crackle's bubble. 3.8 s:
-Auralynx's, from off-panel (its name tag at the edge). Shake: none.
-Sound: a flat hum from far below, once.
-EN: **Crackle:** From under the Coliseum. <br> **Auralynx:** Then that's where
-we go.
-VI: **Crackle:** Từ dưới Đấu Trường. <br> **Auralynx:** Vậy thì tụi mình tới
-đó.
-
-#### Panel 22 · establishing · eye level · 6 s
+#### Panel 21 · establishing · eye level · 6 s
 
 Draw: the Ring's south stair at dawn, the whole hunt gathered: Tidefin and
-Wombolder arriving up the stair, Halcyra on the barrier's cap with its
-monocle, Lumoth, Coilemur with Voltkit (not stuck, standing beside it),
+Wombolder arriving up the stair, Halcyra on the barrier's cap, Lumoth, Coilemur with Voltkit (not stuck, standing beside it),
 Auralynx. Cindrake is already halfway down the stair, walking south,
 fists ready, not looking back. Pyranda hurries after it, tail tight, the
 way Lumiwick looked at it (hurt mood: worried). At the very back, by the
 band's empty chair, Mystowl, holding a teacup, looking into it, saying
-nothing. You at the top of the stair, centre. Far: the south, the long
-road down towards the Vale, the Coliseum a dot on the horizon; middle:
+nothing. You at the top of the stair, center. Far: the south, the long
+road down toward the Vale, the Coliseum a dot on the horizon; middle:
 the stair and everyone; near: the barrier's copper cap, framing the
 bottom.
 Motion: camera holds wide, then pans slowly from Mystowl (left, 0 s) to
@@ -856,16 +853,16 @@ steel; wind from the south.
 EN: **Cindrake:** Then let's go snuff it. <br> **Tidefin:** Fast. …All of us.
 VI: **Cindrake:** Vậy thì đi dập tắt nó thôi. <br> **Tidefin:** Lẹ. …Đi đủ hết nha.
 
-#### Panel 23 · establishing · top-down, the world map · 5 s
+#### Panel 22 · establishing · top-down, the world map · 5 s
 
 Draw: the world map as the player knows it, at night. The Spire in the
 middle flickers (a slow alpha dip, twice, never a blink). On the map's
 western edge, Stonewool Vale's medallion, chapter 1's, done and stamped
 long ago, lights up again from underneath: a pale cream light, in no
-Keeper's colour. A dotted line runs from Coilworks to it: the way the
-hunt is going.
+Keeper's color. A dotted line runs from Coilworks to it: the way the
+hunt is going. Far: the map's western edge and the Vale; middle: the Spire; near: the map's own frame. Light: the map's night palette, the medallion's cream glow; no faces.
 Motion: camera pulls back from the Spire to show the whole map (2 s),
-then pushes towards the Vale's medallion (3 s). 1.0 s and 2.6 s: the
+then pushes toward the Vale's medallion (3 s). 1.0 s and 2.6 s: the
 Spire's two dips. 3.0 s: the medallion's light fades up from beneath it.
 Caption at 3.6 s. Shake: none. Sound: a low, flat hum, once, from the
 map's west.
@@ -874,15 +871,15 @@ VI: _Chú thích:_ Trở về nơi mọi chuyện bắt đầu.
 
 **The next-chapter card:** the finale's title, "The Eighth Note" (vi:
 "Nốt Thứ Tám"), with a **"?"** in cream with an ink edge where a Keeper's
-silhouette would be (in no Keeper's colour, and never green: the wrong
-note has no colour yet), and its release date when one is set: "Finale ·
+silhouette would be (in no Keeper's color, and never green: the wrong
+note has no color yet), and its release date when one is set: "Finale ·
 The Eighth Note · out <day>" (vi: "Chương cuối · Nốt Thứ Tám · ra
 <ngày>"), or "Coming soon" (vi: "Sắp ra mắt").
 
 **Needs for the rigs:** the twins' "sheepish" in panel 16 is the boss
 rig's idle with its eyes; the split panel (13) is the comic player's
 split layout (04-systems.md, section 4: "a layout (wide, close, split,
-full-colour)"). Voltkit "stuck" on Coilemur's tail is two rigs placed
+full-color)"). Voltkit "stuck" on Coilemur's tail is two rigs placed
 together, Voltkit's rotated. Nothing else is new.
 
 ## 11. Vocabulary (từ vựng)
@@ -950,7 +947,7 @@ From [05-rewards.md](05-rewards.md), unchanged:
 | Star chest, 10 stars                     | 80        |                                                                                                            |
 | Star chest, 20 stars                     | 120       | the portrait frame **Coilworks** (Epic)                                                                    |
 | Star chest, 30 stars                     | 200       | the chapter's stamp turns gold                                                                             |
-| **The chapter, everything done**         | **1,200** | 1,180 XP, 26 shards, a title, a frame, five Notebook pages                                                 |
+| **The chapter, everything done**         | **1,200** | 1,180 XP, 26 shards, a title, a frame, a stamp, five Notebook pages                                        |
 | Friendship: Coilemur and Voltkit         |           | new Lobby lines, then a comic portrait, then 30 shards each for that champion                              |
 
 Each is paid once per account, ever. A replay pays what a bot match pays
@@ -971,7 +968,7 @@ Checked, in the code at `29cdd54` and unchanged at origin/main `758ede8`
   `quips.voltkit.fastest`, `quips.coilemur.stuckTogether`,
   `quips.coilemur.dontLetGo`, `quips.coilemur.electromagnet`,
   `quips.auralynx.earTufts`.
-- The Storm Twins: name, epithet "Fizz & Crackle", colour `#ffd65b`,
+- The Storm Twins: name, epithet "Fizz & Crackle", color `#ffd65b`,
   signature and blurb (`raid-roster.ts`); `STORM_TWINS` (link, chain,
   field, rush, polarity, clap), `twinKillWindow`, `stormTwinsPattern`
   (`packages/shared/src/raid-storm-twins.ts`); the traits "Bickering" and
@@ -999,7 +996,7 @@ Checked, in the code at `29cdd54` and unchanged at origin/main `758ede8`
   Auntie Rinse replace Captain and Blueberry, which its chapters 2 and 3
   use); its chapter 4, panel 4, Auralynx: "The Hum sounds like a sentence
   missing its last word.", echoed in panel 7; Tidefin's arc ("now it waits
-  for others"), paid in panel 22. Read from its message, not from its
+  for others"), paid in panel 21. Read from its message, not from its
   branch.
 - Rig poses and moods; the comic's split layout (04-systems.md, section 4);
   bubble lengths, by script on this file.
