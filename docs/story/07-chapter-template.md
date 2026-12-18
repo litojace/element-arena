@@ -19,12 +19,26 @@ Read, in this order:
    tone is funny with heart; Fawnfare's name; the Vietnamese names (Nốt
    Thứ Tám, Thú Giữ Nốt, Tiếng Ngân, lệch tông, vờn) and the seven region
    names; 9,440 coins; the Mythical-tier aura and entrance as the prize;
-   `--mode-story` green; level 7.
+   `--mode-story` green; level 7. And three from 18 Dec:
+   - **The story and its pictures are detailed, beautiful, gripping and
+     professional** (owner, 11:25 AM PT: "làm cho người chơi cứ muốn chơi
+     tiếp để xem câu chuyện đi tới đâu"). Every chapter ends on a
+     cliffhanger, answers a question an earlier chapter asked, and has one
+     moment no other chapter has (section 9).
+   - **No energy system** (owner, about 11:30 AM PT). The pace comes from
+     chapters released a few weeks apart, each release date announced in
+     the game, and from the cliffhangers. Write nothing that waits on a
+     timer or a refill.
+   - **The comic is a motion comic, drawn with the game's real rigs, not
+     a video** (owner, about 11:45 AM PT). Every panel has drawing notes
+     and motion notes (section 10).
 3. [01-world-bible.md](01-world-bible.md): the world, your Keeper, your
    champions' arcs.
 4. Your chapter's page in [02-chapters.md](02-chapters.md): its region,
    leads, the Keeper's fear, its ten stages, its story phase, its place in
-   the hunt and its clue. That page is the brief. Keep its stage kinds and
+   the hunt, its clue, its moment and its cliffhanger, and the mystery
+   thread table ("The mystery thread": which questions your chapter opens
+   and which it answers). That page is the brief. Keep its stage kinds and
    rules; you may rename, re-court or re-tune a stage.
 5. [03-chapter-1.md](03-chapter-1.md), to see the sections filled in.
 6. [04-systems.md](04-systems.md), sections 3 and 3a (what a stage room,
@@ -223,9 +237,35 @@ Then:
   stops (shake, slides) and what becomes a still frame.
 - **Encore:** the Keeper's harder setting for this stage.
 
-### 9. The hunt, in this chapter
+### 9. The hunt, the mystery and the cliffhanger
 
-A short section. The Keeper's fear (02's page). The chapter's one clue,
+What makes a player want the next chapter. Five parts, each short.
+
+1. **The questions.** From 02's mystery thread table: each question your
+   chapter **opens** (the panel that opens it, and the line, word for word
+   in English and Vietnamese) and each it **answers** (the panel and the
+   line). An answer is shown or said plainly, once; a question is felt,
+   not announced (no character says "I wonder what…").
+2. **The moment.** The one beat of this chapter a player will tell a
+   friend about, unlike any other chapter's (02 names it). Say what is
+   seen, what is heard, and which panel or which second of the story
+   phase it is. It is not a line of dialogue: it is something that
+   happens.
+3. **The rise.** What is worse, or bigger, at the chapter's end than at
+   its start, so the story climbs: the stakes in one sentence at the
+   start and one at the end. From chapter 4 the wobble reaches the Plaza
+   (02, "The hunt"); say what the player sees.
+4. **The cliffhanger.** The chapter's last one to three panels, after the
+   Keeper's note: a stinger that leaves one question open, answered in the
+   next chapter. It changes what the player thought they knew, or shows
+   something coming; it never ends on a joke. Then the **next-chapter
+   card**: the next chapter's title, its Keeper's silhouette in its
+   colour, and its release date when one is set ("Chapter 3 · out next
+   Friday"; vi "Chương 3 · ra thứ Sáu tuần sau"), or "Coming soon" when
+   none is.
+5. **The clue.** Below.
+
+The Keeper's fear (02's page). The Keeper's fear (02's page). The chapter's one clue,
 word for word in English and Vietnamese, and who says it. From chapter 4:
 what the party believes about the wrong note by the end of this chapter,
 who wants to fight it, and the Plaza change the player sees after (02,
@@ -234,30 +274,115 @@ wrong note green, new, newborn, young, a baby, a seed or a sprout, and
 never colour its lettering green. Hindsight clues stay small and are
 never pointed at.
 
-### 10. Sample panels: the comic's frame
+### 10. The comic, panel by panel
 
-The comic is the chapter's spine in the stage-list form, so write it in
-full: an **opening** of four to eight panels before T1, **two or three
-single panels** between stages, **the Keeper** (before and after T8,
-with one quiet panel and no joke in it), and a **closing** that letters
-the Keeper's note. Chapter 1 has fifteen; aim for fifteen to twenty.
+The comic is the chapter's spine in the stage-list form, and it is a
+**motion comic**: panels drawn from the game's real rigs, posed and
+painted once, then moved on the screen (a camera that pushes, pans and
+pulls; layers at different depths that slide at different speeds; rigs
+that play their poses and moods; bubbles that fade in in order; lettered
+sound that lands; a shake on a hit). It is never a video file: every
+panel is data, played by the comic player (04-systems.md, section 4), so
+it is in six languages, in the player's own skin, and light.
 
-One table per part: **# · Picture · English · Tiếng Việt**.
+**How many panels, and where.**
 
-- **Picture** names who is drawn, in the rig's real poses (`AnimationState` in
-  `apps/client/src/animation/controller.ts`: idle, walk, run, wave, hurt,
-  victory, defeat, dash, jump, basic, skill0–3) and moods (`Mood` in
-  `apps/client/src/creature-design.ts`: happy, hurt, dizzy, focus), the layout (wide, close, split, full width), and
-  any lettered sound (the same in every language). "You" is the player's
-  own champion in its own skin, and says nothing except in reply choices.
-- **Reply choices** (▸): two at most, each short; one may open a one-panel
-  aside.
+| Part                  | Panels | Must have                                                                                       |
+| --------------------- | -----: | ----------------------------------------------------------------------------------------------- |
+| Opening, before T1    |    5–8 | panel 1 is the **establishing shot**: the region wide, its landmark and its trouble in one view |
+| Between two stages    |    1–3 | each moves the plot or a character on; never only a joke                                        |
+| The Keeper, before T8 |    2–3 | the Keeper's first full appearance, full width                                                  |
+| The Keeper, after T8  |    4–6 | one **quiet panel**, no joke, no lettered sound                                                 |
+| Closing               |    2–3 | the Keeper's note lettered                                                                      |
+| Cliffhanger           |    1–3 | section 9, part 4; then the next-chapter card                                                   |
+
+About 18–25 panels a chapter. Lengths: the opening plays in under 60 s,
+a between-stages beat under 15 s, the after-T8 and closing parts under
+90 s together, at a reading pace (a player who taps on goes faster).
+
+**Each panel is a block**, not a table row, so the notes have room:
+
+```
+#### Panel 3 · wide · low angle · 3.5 s
+
+Draw: <who, where in the frame, facing which way; each one's pose and mood
+and what the face does; the background in three depths (far, middle,
+near) for parallax; the light and the time of day; what the eye goes to
+first>
+Motion: <camera: hold / push in / pull out / pan / tilt / track, from what
+to what, over how long>; <rigs: who plays which pose when, as "0.4 s:
+Wombolder victory">; <bubbles: their order>; <lettered sound: when, and
+how it lands>; <shake: none, light or strong>; <sound: what is heard>
+EN: **Wombolder:** Dug a tunnel just to say hi. Hi. †
+VI: **Wombolder:** Tui đào nguyên cái hầm để chào bạn. Chào. †
+```
+
+**The drawing notes** are what a professional page needs:
+
+- **Shot:** establishing (the whole place), wide (everyone, head to toe,
+  with ground), medium (waist up), close (a face), extreme close (an eye,
+  a hoof, an object). Vary them: no three panels in a row at one size.
+- **Angle:** eye level; low (looking up: big, strong, the Keeper's
+  entrance); high (looking down: small, lost); over the shoulder (one
+  character looking at another); a tilted frame only for a shock.
+- **Composition:** where each figure sits (left, centre, right; the
+  thirds), who is in front, and that the speaker faces into the frame
+  with room for its bubble. Keep who stands where from panel to panel
+  (a character on the left stays on the left in a conversation).
+- **Depth:** three layers named, far, middle and near, from the region's
+  art or the court's (`world-art/`), because the motion comic slides them
+  apart. A near layer (a branch, a rock, a lantern) frames the shot.
+- **Light and colour:** time of day, where the light comes from, and the
+  colour of the moment. Colour keeps its meaning (CLAUDE.md, rules 2 and
+  3): a Keeper in its roster colour, a champion in its element's token,
+  the story's green only for the story's own frame and buttons.
+- **Faces:** the rig's mood (`Mood` in `apps/client/src/creature-design.ts`:
+  happy, hurt, dizzy, focus) and what it means here ("dizzy: stars, but a
+  grin").
+
+**The motion notes**, in the rig's own terms:
+
+- **Camera:** hold, push in (towards the subject, for weight), pull out
+  (to reveal), pan or track (to follow or to cross a place), tilt (from
+  ground to sky). Say the start, the end and the seconds. Slow and calm
+  by default; fast only on a hit or a shock.
+- **Rigs:** the poses they play (`AnimationState` in
+  `apps/client/src/animation/controller.ts`: idle, blink, walk, run,
+  wave, hurt, defeat, victory, dash, jump, land, basic, skill0–3), when
+  each starts, and mood changes ("1.2 s: hurt → happy"). "You" is the
+  player's own champion in its own skin and does nothing a champion's rig
+  can't.
+- **Bubbles** fade in, one after another, in reading order; never all at
+  once, never blinking.
+- **Lettered sound** lands with a short scale ramp and fades out; say
+  when. It is cream with an ink edge and the element's colour as its hard
+  shadow (04-systems.md, section 4).
+- **Shake:** none, light (a footstep, a landing) or strong (KRUMP!).
+- **Sound:** what is heard, by what it is ("a ground thump", "a soft
+  chime"); the build maps it to the game's own sounds and lists any new
+  one. No background bed (CLAUDE.md, "Courts have no background
+  ambience", kept for the comic too).
+- **Duration:** how long the panel's motion takes. The panel then waits
+  for a tap.
+- **Rules that hold for every panel:** effects fade in and out, nothing
+  blinks, nothing flashes more than three times a second (CLAUDE.md,
+  "Effects fade in and out"). Under Reduce motion the camera cuts instead
+  of moving, layers don't slide, nothing shakes, and lettered sound
+  appears without its ramp; say if a panel needs anything else.
+
+**The words in a panel:**
+
+- **Reply choices** (▸): two at most, each short; one may open a
+  one-panel aside.
 - **Lengths:** no bubble or caption over 80 characters in any language;
   about 40 in a narrow panel. A longer thought is two bubbles. Count the
   Vietnamese, which runs longer.
 - **†** marks a champion's own Lobby line, word for word, with its key.
-- **The last panel** letters the Keeper's note (DO, RE, MI, FA, SOL, LA,
+- **The closing** letters the Keeper's note (DO, RE, MI, FA, SOL, LA,
   TI; vi ĐÔ, RÊ, MI, FA, SON, LA, SI), and nobody remarks on it.
+
+Chapter 1's fifteen panels in [03-chapter-1.md](03-chapter-1.md) carry
+these notes; use them as the pattern.
 
 ### 11. Vocabulary (từ vựng)
 
@@ -322,6 +447,14 @@ could not check.
 - [ ] The Keeper's AI list is complete for the fight and the phase.
 - [ ] The clue fits the hunt, and nothing names the wrong note green, new
       or young.
+- [ ] The questions opened and answered match 02's mystery thread table;
+      the moment is named; the chapter ends on a cliffhanger and the
+      next-chapter card.
+- [ ] Every panel has its shot, angle, depth, light, faces, and its
+      motion notes (camera, rigs, bubbles, lettered sound, shake, sound,
+      duration); panel 1 is the establishing shot; no three panels in a
+      row at one shot size.
+- [ ] Nothing waits on energy, a timer or a refill.
 - [ ] No bubble over 80 characters in English or Vietnamese.
 - [ ] Every game fact names its file on origin/main, with the commit at
       the top; "not checked" where you couldn't.
