@@ -220,7 +220,18 @@ registration (it is capped at 3,522 lines).
     row's level, as the "bot-match" event in `handlers/new-room.ts` does,
     and the row's match rules in `arena.mutators` (as `openFilledRoom` in
     `server.ts` switches on a search's rules);
-  - an arcade rule (rockfall, Ultimates 4×, Crown Chase): `ArcadeArena`.
+  - an arcade rule (rockfall, Ultimates 4×, Crown Chase): `ArcadeArena`,
+    with **only the stage's own rules** (the lead's decision, 18 Dec).
+    Today `ArcadeArena`'s constructor copies the event's mutators from
+    `ARCADE_EVENTS` (Crown Chase brings Crown Hill, Quick match and Orb
+    rain; the other two bring Quick match and Orb rain); a story room sets
+    `arena.mutators` from its stage row instead, so chapter 7's T2 is
+    Double time with Ultimate Overload's ×4 charge and nothing else, and
+    the number of rounds comes from the row's `rounds`. One exception is part of
+    the rule itself: Crown Chase's moving hill is scored by Crown Hill's
+    own code (`Arena` checks `rule("crown")` before it counts a hold), so a
+    Crown Chase stage keeps `crown` (chapter 6's T5, which the budget
+    already counts as its "hold the hill").
     Two small changes to `apps/server/src/arcade.ts`: let a caller name the
     court (`start()` forces `conductor-ring` today) and skip the "this
     week's event" check for story rooms. Off the Conductor Ring, Crown
@@ -369,12 +380,12 @@ poses and change mood; bubbles that fade in in order; lettered sound that
 lands; a shake on a hit. Nothing is a video file, so every panel stays in
 six languages, in the player's own champion and skin, and small.
 
-- A **panel** is a row: a layout (wide, close, split, full-colour), a shot
+- A **panel** is a row: a layout (wide, close, split, full-color), a shot
   and angle (for the artist; 07-chapter-template.md, section 10), a
   backdrop in three layers (far, middle, near, each with a depth factor
   for parallax, from a region painting or a court's art), actors (who,
   pose, mood, facing, place; `"you"` for the player), bubbles (who, line
-  key, order), lettered sound (text, colour token, tilt, when), a caption,
+  key, order), lettered sound (text, color token, tilt, when), a caption,
   and a **timeline**: camera keyframes (from, to, seconds, easing), each
   actor's pose and mood changes by the second, when each bubble and each
   lettered sound comes in, a shake (none, light, strong), sound cues, and
@@ -401,13 +412,13 @@ six languages, in the player's own champion and skin, and small.
   the camera's, never the words'.
 - **Poster vocabulary it reuses:** the halftone (`--board-dots`), the ray
   burst (`play-modes.css`), ink panels, the lettering of the ultimate's
-  name (`battle/ult-callout.ts`: heavy italic with a stroke in a colour).
+  name (`battle/ult-callout.ts`: heavy italic with a stroke in a color).
   New: the panel frame, the bubble with its tail, lettered sound.
-- **Colour by the rules:** bubbles are cream with ink words (words are ink
+- **Color by the rules:** bubbles are cream with ink words (words are ink
   or cream). A speaker's name tag takes its element token (`--el-*`), a
-  Keeper's its roster colour. Lettered sound is cream with an ink edge and
-  the element's colour as its hard shadow (filled with the element's
-  colour it vanished on a panel of that colour: seen in the mock).
+  Keeper's its roster color. Lettered sound is cream with an ink edge and
+  the element's color as its hard shadow (filled with the element's
+  color it vanished on a panel of that color: seen in the mock).
   **Skip** is not leaving (it is a panel's own close) and stays an ink
   block; **Next** is gold (what to press). Reply choices are ink blocks;
   the chosen one turns cream.
@@ -532,39 +543,39 @@ canvas on a 4 GB Android (docs/performance-sweep-2026-11-25.md, L7). So:
   with its two champions, its comics to read again, and the chapter's
   stamp. Opened from the world map and from the Lobby's Journey.
 
-Colour: a done page's tick is `--tx-ok`; a new page's mark `--tx-new`;
+Color: a done page's tick is `--tx-ok`; a new page's mark `--tx-new`;
 coins on a reward line gold (`--tx-coin`). Locked pages are ink on ink
 with a plain line saying what opens them.
 
 ## 7. World map (client)
 
 A screen of the Raids and Spire family: PLAY's ray burst in the story's
-colour, the masthead (`raid-masthead.ts`) with a red Back (leaving), the
+color, the masthead (`raid-masthead.ts`) with a red Back (leaving), the
 gold kicker "STORY" and the title, and in the masthead's middle a switch:
 **Map | Notebook**.
 
 The map itself: one painted picture of the eight regions round the Spire,
-each a medallion in its Keeper's colour (the roster colours:
+each a medallion in its Keeper's color (the roster colors:
 `RAID_BOSSES[id].color`) with the Keeper's splash portrait
 (`art/raid-splash/`), its stars (n/30), and a lock that says what opens
-it. Two pairs of roster colours are close (Inkpurr `#9c7bff` and Snoozaku
+it. Two pairs of roster colors are close (Inkpurr `#9c7bff` and Snoozaku
 `#c9a3ff`; Prismell `#ffe27a` and the Storm Twins `#ffd65b`), so each
 medallion, Spire band and fountain jet also carries its note's letter
-(DO … TI): a second sign that keeps rule 3 (one thing, one colour) and
+(DO … TI): a second sign that keeps rule 3 (one thing, one color) and
 teaches the scale before the finale. The build checks the yellow
 medallions beside the gold Continue. In the stage-list form (step 5), a
 selected region opens its trail of ten stops, with the comic between. The selected region's card: the chapter's title, its leads, "Continue"
 in gold. A mock:
 [mockups/03-world-map-en.webp](mockups/03-world-map-en.webp).
 
-**A colour for the mode** (accepted by the owner, 17 Dec, as the lead
-relayed). The story had none (rule 3: pick a new colour only for what has
+**A color for the mode** (accepted by the owner, 17 Dec, as the lead
+relayed). The story had none (rule 3: pick a new color only for what has
 none, and say so): `--mode-story`, a
 leaf green (`#a6e06e`, near the Nature champions' own `#7fcf6a` and
-`#9bd36a`), light like every mode colour, so ink goes on it. It is not
+`#9bd36a`), light like every mode color, so ink goes on it. It is not
 red, gold or cream, and it is no element's token, and it quietly matches
 where the story ends. It is close in hue to `--tx-ok` (done, online), which
-is a word colour on ink while this is a field under ink words: the build
+is a word color on ink while this is a field under ink words: the build
 checks the two side by side on the PLAY screen.
 
 ## 8. Hooks into the Plaza and the Lobby
@@ -583,7 +594,7 @@ checks the two side by side on the PLAY screen.
   level-up brings something new" (`feature-unlocks.ts`: Raids 2, Missions
   3, the Plaza 4, the Shop 5, Ranks 6). Story takes the next free level,
   7: 975 XP from a new account, a few sessions.
-- **The fountain.** One jet per chapter finished, in the Keeper's colour
+- **The fountain.** One jet per chapter finished, in the Keeper's color
   (`plaza-fountain-water.ts`). It is drawn from the viewer's own progress,
   on the client.
 - **Visitors.** After a chapter, one resident of its region joins the
@@ -650,7 +661,7 @@ Shop doesn't sell, granted by the story's functions (section 2).
 | Pet looks (Sproutling, Quillpup, Shellkin) |     3 | `apps/client/src/pets/pet-art.ts`, each with its accessory and, being Epic, its particles (the Sproutling's: "notes", which pets already have) | Rows in `PET_SKINS` that the Shop doesn't list; owned through `arena_pet_skins_owned`; a name and a line each in six languages                                                                                                                                          | S each  |
 | Portrait frames                            |     9 | the frame scripts (`scripts/frame-art.mjs` and its kin)                                                                                        | Reward-only rows in `arena_shop_items`, as the level frames have                                                                                                                                                                                                        | S each  |
 | The aura and the entrance (Mythical tier)  |     2 | the effects engine (`fx-engine.ts`), in `skins/`                                                                                               | The effect budget (`tests/visual/effect-budget.spec.ts`); fades, never blinks; Reduce motion                                                                                                                                                                            | M       |
-| Chapter stamps                             |     8 | small marks in the Keepers' colours, with a gold state                                                                                         | A place on the player card (a small new thing: the game has no badge of this kind)                                                                                                                                                                                      | M, once |
+| Chapter stamps                             |     8 | small marks in the Keepers' colors, with a gold state                                                                                          | A place on the player card (a small new thing: the game has no badge of this kind)                                                                                                                                                                                      | M, once |
 | Comic portraits                            |    18 | painted by a script from the comic's rigs                                                                                                      | A place among the avatars (`packages/shared/src/avatars.ts`)                                                                                                                                                                                                            | S, once |
 | Titles                                     |     9 | rows                                                                                                                                           | A source `"story"` in `packages/shared/src/title-tier.ts`; six languages                                                                                                                                                                                                | S, once |
 
@@ -674,7 +685,7 @@ take (`scripts/merge-lane.mjs` decides).
 | 2    | Stage rooms: the factory, star goals, `no-ult`, objective hints for Orb Rush and Crown Hill, court data for the arcade rules, Spire rooms with a story floor list; playable from a plain list                                                     | 1              | L               | FULL (the battle, rooms)       |
 | 3    | The Keeper stage: the party rule, allies seated at the start, Cragmuff's story hint and tricks on cue, "Hold the Mountain" (section 3a)                                                                                                           | 2              | L               | FULL                           |
 | 4    | The comic: panels from data, with chapter 1's comic                                                                                                                                                                                               | 0              | L               | FAST (its own screen)          |
-| 5    | The world map with the chapter as a trail of stops, the Notebook (pages, stamps, clues), PLAY's tile, the Plaza gate, the mode colour                                                                                                             | 1              | M               | FULL (shared UI tokens)        |
+| 5    | The world map with the chapter as a trail of stops, the Notebook (pages, stamps, clues), PLAY's tile, the Plaza gate, the mode color                                                                                                              | 1              | M               | FULL (shared UI tokens)        |
 | 6    | Chapter 1's items (title, frame, stamp, Encore marks), six languages, README, balance runs (Expert, human-like, Hard; `raid-sim.ts` for T8); in an app build Apple approves; **chapter 1 ships as a stage list** when the owner turns the flag on | 2–5            | M               | FULL                           |
 | 7    | Players try chapter 1: read its play (aggregates only: clears, stars, where people stop), adjust                                                                                                                                                  | 6              |                 |                                |
 | 8    | Chapters 2–7 as stage lists, one App Store release each: `escort` (chapter 4), each Keeper's phase and story hint                                                                                                                                 | 6              | L each, falling | mixed                          |
