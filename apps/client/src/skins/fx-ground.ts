@@ -85,6 +85,8 @@ export function groundRing(
   lineWidth: number,
   still = false,
 ) {
+  // A story comic draws no skin on the ground (FxContext.noGround).
+  if (ctx.noGround) return;
   const cy = fxGroundY(ctx),
     flat = groundFlat(ctx);
   const sink = still ? ctx.rings : undefined;

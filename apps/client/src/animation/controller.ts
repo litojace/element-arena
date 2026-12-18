@@ -73,6 +73,11 @@ export interface AnimationPose {
    * Unset everywhere else, so fights and stages keep their own faces.
    */
   mood?: Mood;
+  /**
+   * false: the skin draws nothing on the ground (its rings), a story
+   * comic's painted road (skin-fx.ts, FxContext.noGround). Unset elsewhere.
+   */
+  skinGround?: boolean;
   /** Round intro (countdown): each fighter greets with its own wave. */
   greet?: boolean;
   /** Shell Up: pulled into the shell, so only the shell shows. */
