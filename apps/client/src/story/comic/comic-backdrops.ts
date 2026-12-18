@@ -304,9 +304,13 @@ function far(w: number, h: number, col: BackdropColours, seed: number) {
     g.lineWidth = pen(h);
     g.stroke();
     const r = rng(seed * 31 + Math.round(x0));
+    // Amber crystals growing out of the cliff's flat top (their mound
+    // stands on rock, not on the sheer face, where it read as stuck on).
+    // The top runs from 0.2 to 0.72 of the cliff's width, falling 0.01 h.
     for (let i = 0; i < 2; i++) {
-      const x = x0 + d * (0.3 + i * 0.3 + rnd() * 0.06);
-      const y = top + (horizon - top) * (0.6 + rnd() * 0.2);
+      const k = 0.3 + i * 0.25 + rnd() * 0.06;
+      const x = x0 + d * k;
+      const y = top + h * 0.01 * ((k - 0.2) / 0.52) + h * 0.004;
       scaled(g, x, y, h / 900, () => crystals(g, r, 0, 0, 40));
     }
   };
