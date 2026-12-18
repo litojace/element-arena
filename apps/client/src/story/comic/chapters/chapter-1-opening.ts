@@ -85,6 +85,18 @@ export const CHAPTER_1_OPENING: Comic = {
               spot: { x: 50, bottom: -26, height: 96 },
               beats: [{ at: 400, pose: "blink" }],
             },
+            {
+              // Near: you at the left edge, mid-poke. The design asks for
+              // your paw alone; the rig has no arm apart from the champion,
+              // so you lean into the frame instead.
+              who: "you",
+              pose: "basic",
+              at: 0.2,
+              facing: "right",
+              noShadow: true,
+              spot: { x: -4, bottom: -30, height: 80 },
+              beats: [{ at: 150, pose: "basic" }],
+            },
           ],
           sounds: [
             {
@@ -135,7 +147,9 @@ export const CHAPTER_1_OPENING: Comic = {
               facing: "left",
               tag: true,
               spot: { x: 80, bottom: 9, height: 34 },
+              // Knocked a step back: surprised, not hurt (big eyes).
               beats: [{ at: 600, pose: "hurt" }],
+              moods: [{ at: 600, mood: "focus" }],
             },
           ],
           sounds: [

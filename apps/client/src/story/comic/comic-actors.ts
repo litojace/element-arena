@@ -10,7 +10,7 @@
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import type { FighterRig } from "../../animation/rig";
 import type { AnimationPose, AnimationState } from "../../animation/controller";
-import type { SkinLook } from "../../creature-design";
+import type { Mood, SkinLook } from "../../creature-design";
 
 /** One pose to paint: who, in which look, how far into which move. */
 export interface PoseOrder {
@@ -20,6 +20,8 @@ export interface PoseOrder {
   at: number;
   facing: "down" | "left" | "right" | "up";
   shell: boolean;
+  /** Its face at the panel's end (the still's), if not its pose's own. */
+  mood?: Mood;
 }
 
 /** The same pose is painted once, however many panels show it. */
@@ -32,6 +34,7 @@ export const poseKey = (p: PoseOrder) =>
     p.at,
     p.facing,
     p.shell ? "shell" : "",
+    p.mood ?? "",
   ].join("|");
 
 export const ANGLE = {
@@ -157,12 +160,15 @@ export const heldMove = (move: AnimationState) => HELD.includes(move);
 
 /**
  * The rig's pose for an order showing `move` (the still's or a live
- * panel's), walking at `speed` (rig units a second, 0 standing).
+ * panel's), walking at `speed` (rig units a second, 0 standing), with the
+ * face `mood` (undefined: the pose's own). A still passes `order.mood`, a
+ * live panel the actor's mood at that moment.
  */
 export function poseFor(
   order: PoseOrder,
   move: AnimationState,
-  speed = 0,
+  speed: number,
+  mood: Mood | undefined,
 ): AnimationPose {
   return {
     hp: CHARACTERS[order.champion].health,
@@ -174,6 +180,7 @@ export function poseFor(
     greet: move === "wave",
     victory: move === "victory",
     shell: order.shell,
+    mood,
   };
 }
 
@@ -189,7 +196,7 @@ export function holdStill(
   if (!heldMove(order.pose)) rig.trigger(order.pose, start, 700);
   const end = start + order.at * 1000;
   for (let now = start; ; now = Math.min(end, now + 1000 / 60)) {
-    rig.render(poseFor(order, order.pose), x, y, now, 1, false);
+    rig.render(poseFor(order, order.pose, 0, order.mood), x, y, now, 1, false);
     if (now >= end) return end;
   }
 }

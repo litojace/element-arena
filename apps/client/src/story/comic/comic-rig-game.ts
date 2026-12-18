@@ -232,7 +232,7 @@ export class ComicRigGame {
         p.height * (1 - spot.bottom / 100) - scale * box.bottom + f.dy * figure;
       c.rig.root.setScale(scale);
       c.rig.render(
-        poseFor(c.order, f.held, f.speed),
+        poseFor(c.order, f.held, f.speed, f.mood),
         x,
         y,
         now,

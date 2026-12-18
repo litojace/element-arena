@@ -21,6 +21,7 @@ import {
 } from "./comic-actors";
 import { ComicRigGame } from "./comic-rig-game";
 import { paintLayers, rgbOf, type LayerName } from "./comic-backdrops";
+import { finalMood } from "./comic-timing";
 import type {
   Comic,
   ComicActor,
@@ -47,6 +48,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     at: a.at ?? 0.3,
     facing: a.facing ?? "down",
     shell: a.shell ?? false,
+    mood: finalMood(a),
   };
 }
 

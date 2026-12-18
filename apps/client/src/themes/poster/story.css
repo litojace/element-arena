@@ -458,7 +458,10 @@
 }
 /* The playing panel's moving layers are their own compositor layers, so a
    camera move re-composites pictures rather than repainting them. */
-:root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-playing :is(.sc-shot, .sc-layer, .sc-shake) {
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-playing
+  :is(.sc-shot, .sc-layer, .sc-shake) {
   will-change: transform, translate;
 }
 :root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-layer {

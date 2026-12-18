@@ -23,6 +23,8 @@ import {
 import { STORY_MODE_ON } from "../../apps/client/src/story/story-flag";
 import {
   actorFrame,
+  finalMood,
+  moodAt,
   cameraOf,
   panelMs,
   readingMs,
@@ -193,6 +195,25 @@ describe("a panel playing (motion comic)", () => {
       held: "victory",
     });
     expect(actorFrame(cheer, 0, -1, heldMove).trigger).toBeUndefined();
+  });
+  it("an actor's face follows its mood timeline; the still shows the last", () => {
+    const you: ComicActor = {
+      who: "you",
+      pose: "idle",
+      spot: { x: 0, bottom: 0, height: 1 },
+      moods: [{ at: 600, mood: "focus" }],
+    };
+    expect(moodAt(you, 0)).toBeUndefined();
+    expect(actorFrame(you, 599, 580, heldMove).mood).toBeUndefined();
+    expect(actorFrame(you, 600, 590, heldMove).mood).toBe("focus");
+    expect(finalMood(you)).toBe("focus");
+    const dizzyThenHappy: ComicActor = {
+      ...you,
+      mood: "dizzy",
+      moods: [{ at: 1200, mood: "happy" }],
+    };
+    expect(moodAt(dizzyThenHappy, 0)).toBe("dizzy");
+    expect(moodAt(dizzyThenHappy, 1300)).toBe("happy");
   });
   it("a walk-in walks from its side to its spot; a rise fades in from below", () => {
     const walker: ComicActor = {

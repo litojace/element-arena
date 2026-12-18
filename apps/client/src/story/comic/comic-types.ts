@@ -11,6 +11,7 @@
  */
 import type { CharacterId } from "@arena/shared";
 import type { AnimationState } from "../../animation/controller";
+import type { Mood } from "../../creature-design";
 import type { MessageKey } from "../../i18n";
 
 /** Who stands in a panel: a champion, or "you" (your champion, your skin). */
@@ -47,6 +48,12 @@ export interface ComicActor {
    * stands from the start.
    */
   beats?: { at: number; pose: AnimationState }[];
+  /**
+   * Its face, if not the one its pose brings (the rig's Mood), and how it
+   * changes in the panel: each from `at` ms on. The still shows the last.
+   */
+  mood?: Mood;
+  moods?: { at: number; mood: Mood }[];
   /** No long morning shadow on the ground (a close-up, a figure cut off). */
   noShadow?: boolean;
   walkIn?: { from: number; ms: number };

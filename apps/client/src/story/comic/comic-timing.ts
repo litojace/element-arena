@@ -5,6 +5,7 @@
  * data, so the screen, the live rigs and the unit test agree.
  */
 import type { AnimationState } from "../../animation/controller";
+import type { Mood } from "../../creature-design";
 import type { CameraShot, ComicActor, ComicPanel } from "./comic-types";
 
 /** A panel with no camera of its own pushes in slowly. */
@@ -76,7 +77,19 @@ export interface ActorFrame {
   alpha: number;
   /** Walking speed (rig units a second): the rig's walk cycle while > 0. */
   speed: number;
+  /** Its face now, if the data gives one (else its pose's own). */
+  mood?: Mood;
 }
+
+/** An actor's face at `ms`: its last mood change by then, or its first mood. */
+export function moodAt(a: ComicActor, ms: number): Mood | undefined {
+  let mood = a.mood;
+  for (const m of a.moods ?? []) if (m.at <= ms) mood = m.mood;
+  return mood;
+}
+
+/** An actor's face once its panel has played (what its still shows). */
+export const finalMood = (a: ComicActor) => moodAt(a, Infinity);
 
 /** Rig units a second a walk-in plays its walk cycle at. */
 const WALK_SPEED = 180;
@@ -97,7 +110,14 @@ export function actorFrame(
 ): ActorFrame {
   const beats = a.beats ?? [];
   const base: AnimationState = held(a.pose) ? a.pose : "idle";
-  const frame: ActorFrame = { held: base, dx: 0, dy: 0, alpha: 1, speed: 0 };
+  const frame: ActorFrame = {
+    held: base,
+    dx: 0,
+    dy: 0,
+    alpha: 1,
+    speed: 0,
+    mood: moodAt(a, ms),
+  };
   // The pose itself, if triggered and given no beat, plays from the start.
   const cues =
     !held(a.pose) && !beats.length ? [{ at: 0, pose: a.pose }] : beats;
