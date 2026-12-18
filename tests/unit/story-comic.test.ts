@@ -329,10 +329,14 @@ describe("the comic's sounds", () => {
     vi.useFakeTimers();
     try {
       const played: string[] = [];
+      const held: boolean[] = [];
       const cues = new ComicCues({
         unlock: () => {},
         sfx: (call) => call && played.push(call.key),
+        holdMusic: (on) => held.push(on),
       });
+      // The song fades out while the comic is open.
+      expect(held).toEqual([true]);
       const burst = comic.pages[1].panels[1];
       cues.play(burst);
       expect(played).toEqual(["comic:turn"]);
@@ -346,6 +350,8 @@ describe("the comic's sounds", () => {
       vi.advanceTimersByTime(5000);
       expect(played.filter((k) => k === "comic:burst")).toHaveLength(1);
       expect(played).toContain("comic:hum");
+      cues.close();
+      expect(held).toEqual([true, false]);
     } finally {
       vi.useRealTimers();
     }

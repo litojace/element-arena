@@ -20,7 +20,10 @@ export function panelCues(panel: ComicPanel): [number, ComicCue, number][] {
 export class ComicCues {
   private timers: ReturnType<typeof setTimeout>[] = [];
 
-  constructor(private readonly audio: ComicAudio | undefined) {}
+  /** The song fades out while the comic is open (no bed under it). */
+  constructor(private readonly audio: ComicAudio | undefined) {
+    audio?.holdMusic(true);
+  }
 
   /** Play this panel's sounds from now (what was still to come is dropped). */
   play(panel: ComicPanel) {
@@ -31,6 +34,12 @@ export class ComicCues {
       if (at <= 0) play();
       else this.timers.push(setTimeout(play, at));
     }
+  }
+
+  /** The comic closes: drop what was still to come, the song comes back. */
+  close() {
+    this.stop();
+    this.audio?.holdMusic(false);
   }
 
   /** Drop the sounds still to come. */

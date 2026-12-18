@@ -184,7 +184,7 @@ export async function openComic(
     clearTimeout(autoTimer);
     clearTimeout(holdTimer);
     document.removeEventListener("keydown", onKey, true);
-    cues.stop();
+    cues.close();
     stage.close();
     layer.remove();
     finish({ picked: state.picked, skipped });

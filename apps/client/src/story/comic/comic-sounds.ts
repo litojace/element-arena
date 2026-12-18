@@ -22,6 +22,8 @@ export interface ComicAudio {
   /** Let a tap start the audio context (a page tap is not a button). */
   unlock(): void;
   sfx(call: SoundCall | null): void;
+  /** Fade the song out while the comic is open, back in when it closes. */
+  holdMusic(held: boolean): void;
 }
 
 export type ComicCue =
