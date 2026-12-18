@@ -78,15 +78,15 @@ warms a house, opens its door, and melts the wax above it.
    [T1]–[T8], [S1], [S2]  stage doors      (c1)–(c8)  wick charms
 ```
 
-| Area                   | What is there                                                                                                                       | Opens                      |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| **Hearthhollow**       | The village: nine stone houses with cold chimneys, Auntie Plum's soup kitchen, Old Bellows' forge, Granny Maple's porch, a woodpile | at once                    |
-| **The Wax Steps**      | The main climb: basalt steps between candle formations, blocked by three wax plugs                                                  | main quest 2 (wax plug W1) |
-| **The Chestnut Grove** | West: chestnut trees on a warm shelf, a hollow trunk, a bounce pad's worth of springy moss                                          | main quest 3               |
-| **The Wish Wall**      | East: a basalt cliff hung with this year's paper lanterns, each with a wish inside, none sent                                       | main quest 3               |
-| **The high steps**     | The last climb: a ring of old flagstones where the village used to light the festival fire                                          | main quest 4 (W2)          |
-| **The Terrace stair**  | The way up to the Sky Terrace itself: braziers on the piers, a gate of black stone                                                  | main quest 5 (W3)          |
-| Hidden: the hollow     | Inside the hollow chestnut trunk: Pyranda's hiding place since it was small (side quest 4)                                          | side quest 4               |
+| Area                   | What is there                                                                                                                        | Opens                      |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------- |
+| **Hearthhollow**       | The village: nine stone houses with cold chimneys, Auntie Ladle's soup kitchen, Old Bellows' forge, Granny Maple's porch, a woodpile | at once                    |
+| **The Wax Steps**      | The main climb: basalt steps between candle formations, blocked by three wax plugs                                                   | main quest 2 (wax plug W1) |
+| **The Chestnut Grove** | West: chestnut trees on a warm shelf, a hollow trunk, a bounce pad's worth of springy moss                                           | main quest 3               |
+| **The Wish Wall**      | East: a basalt cliff hung with this year's paper lanterns, each with a wish inside, none sent                                        | main quest 3               |
+| **The high steps**     | The last climb: a ring of old flagstones where the village used to light the festival fire                                           | main quest 4 (W2)          |
+| **The Terrace stair**  | The way up to the Sky Terrace itself: braziers on the piers, a gate of black stone                                                   | main quest 5 (W3)          |
+| Hidden: the hollow     | Inside the hollow chestnut trunk: Pyranda's hiding place since it was small (side quest 4)                                           | side quest 4               |
 
 How the Peaks show the trouble: no fire stays lit. Every hearth is cold,
 the soup is cold, the forge is cold, the lantern festival's poles stand
@@ -108,7 +108,7 @@ with the chapters 2–4 session; see section 14).
 | **Cindrake**     | the champion                | the soup kitchen, then you | "Small but spicy. Mostly spicy." Big-sibling energy: reheats everyone's tea, wants to fight the sky. vi: "mình"                                          |
 | **Lumoth**       | the champion                | flies up at night          | from chapter 5. Keeps Lumiwick company at night. Nobody asked it to                                                                                      |
 | **Granny Maple** | Sproutling, Autumn Maple    | her porch                  | "Turns red when the days get short." The village's eldest; ran the lantern festival for sixty years. Calls Pyranda "nhóc", everyone "con"                |
-| **Auntie Plum**  | Shellkin, Plum              | the soup kitchen           | "Ripe, round and in no hurry." Makes soup. Has made cold soup for weeks and calls it gazpacho                                                            |
+| **Auntie Ladle** | Shellkin, the classic look  | the soup kitchen           | "Slow, steady and very hard to dent." Makes soup. Has made cold soup for weeks and calls it gazpacho, and nothing has dented it                          |
 | **Old Bellows**  | Quillpup, Inferno Mane      | the forge                  | "A mane of living fire. Mind the quills." The blacksmith. Its mane is down to a pilot light and it is embarrassed                                        |
 | **Zip**          | Quillpup, Rocket Pup        | everywhere, fast           | "Leaves a puff of embers on every sprint." The courier: the only one who can carry a spark, and it runs out before it gets anywhere                      |
 | **Puff**         | Quillpup, Dragonling        | wherever Cindrake is       | "Probably a dragon. Definitely a good pup." Cindrake's biggest fan. Practises being spicy. Produces steam                                                |
@@ -434,7 +434,8 @@ warning at the raid's 1.2 s even after misses.
     gian." / "Nó bay lên cái đêm Tiếng Ngân trật nhịp. Từ đó chưa xuống.")
   - **Kept alive:** M2, what is under the Coliseum (panel 21, "…Under where
     you started."), and M5, what the wrong note is (panel 9, Lumoth:
-    Lumiwick "just watches one spot. Way down."; panel 14, the clue).
+    Lumiwick "just watches one spot. Way down."; panel 14, the clue); and M4, what Mystowl
+    knows (panel 18: "Neither will the owl.").
   - **Opened:** **M6**, why Lumiwick won't let them snuff it (panel 22,
     to Pyranda: "Don't let them snuff it."); and the short loop to
     chapter 7, _the storm_ (panel 23: the sky to the north goes black).
@@ -514,17 +515,17 @@ VI: _Chú thích:_ Núi Sáp Nến. Bếp nhà nào cũng lạnh. Có gì đó t
 
 Draw: the soup kitchen. Cindrake at the counter, crest flaring, holding a
 teapot in both paws and glowing it warm; a row of cold teapots waiting.
-Auntie Plum (a Plum Shellkin) behind the counter ladling cold soup, happy
+Auntie Ladle (a Shellkin in the classic look) behind the counter ladling cold soup, happy
 anyway. Puff the Dragonling at Cindrake's feet, puffing out its cheeks,
 producing only steam. You at the door, right. Far: a cold hearth; middle:
 the counter; near: a steaming teapot, bottom left.
 Motion: camera holds, then pans left to right along the teapots to you
 (4 s). 0.4 s: Cindrake plays skill1 (Crest Flare: a warm glow, not an
-attack). Bubbles at 0.8 s (Cindrake) and 2.4 s (Plum). 3.2 s: Puff puffs;
+attack). Bubbles at 0.8 s (Cindrake) and 2.4 s (Ladle). 3.2 s: Puff puffs;
 lettered **pff**, tiny. Shake: none. Sound: a kettle starting to sing.
 EN: **Cindrake:** Need your tea reheated? I got you. † (`quips.cindrake.tea`)
-<br> **Auntie Plum:** The soup's cold too, dear. I'm calling it gazpacho.
-VI: **Cindrake:** Trà nguội hả? Đưa đây mình hâm cho. † <br> **Dì Plum:** Súp
+<br> **Auntie Ladle:** The soup's cold too, dear. I'm calling it gazpacho.
+VI: **Cindrake:** Trà nguội hả? Đưa đây mình hâm cho. † <br> **Dì Ladle:** Súp
 cũng nguội luôn nè con. Dì gọi nó là súp lạnh kiểu Tây.
 
 #### Panel 3 · close · slightly low · 4 s
@@ -649,7 +650,7 @@ Draw: the village square at dusk, the first hearth lit: warm light pours
 out of an open door, smoke from its chimney, residents coming out of
 their houses towards it. Pyranda at centre, its tail held high, the last
 ember still glowing in its fluff. Cindrake beside it, impressed. Auntie
-Plum in the door with a bowl that steams. You right. Far: the slope with
+Ladle in the door with a bowl that steams. You right. Far: the slope with
 wax plug W2 melting and sliding (a slow sag); middle: the square; near:
 Zip, blurred, sprinting past the bottom of the frame.
 Motion: camera holds, then pulls out (4.5 s) to show doors opening.
@@ -788,12 +789,12 @@ Nhà ngươi la to dữ thần. <br> **Cindrake:** Cảm ơn nha.
 Draw: Cindrake, still holding the string, turns to Lumiwick, eager again
 (focus mood). Lumiwick, over its head, looks away, out across the world,
 and its grin goes thin.
-Motion: camera holds on the two (4 s). Bubbles at 0.5 s (Cindrake) and
-2.2 s (Lumiwick). Shake: none. Sound: wind.
+Motion: camera holds on the two (4 s). Bubbles at 0.5 s (Cindrake), 2.2 s
+and 3.2 s (Lumiwick). Shake: none. Sound: wind.
 EN: **Cindrake:** So. Where is it? The wrong note. <br> **Lumiwick:** Not
-telling you.
+telling you. <br> **Lumiwick:** Neither will the owl.
 VI: **Cindrake:** Rồi. Nó ở đâu? Cái nốt sai đó. <br> **Lumiwick:** Không
-nói với ngươi.
+nói với ngươi. <br> **Lumiwick:** Con cú cũng không nói đâu.
 
 ### Closing
 
@@ -889,7 +890,7 @@ is the rig's idle with a small tremble; Lumiwick's "upside down" in panel
 | the Wax Steps, the Chestnut Grove, the Wish Wall, the high steps, the Terrace stair                                                                                  | (working) Bậc Sáp, Rừng Hạt Dẻ, Tường Điều Ước, Bậc Cao, Cầu Thang Thiên Đài                                                                                                | places            | "the Terrace" is the Sky Terrace (vi Thiên Đài, as the Spire names it)                            |
 | wax plug                                                                                                                                                             | nút sáp                                                                                                                                                                     | term              | old candle-wax set hard across a path                                                             |
 | Sorry, Sorry · Ember Rain · The Wax Steps · Embers Home · The Brazier's Ring · Finally · Ember Dive at the Stair · Come Down · Unsent Wishes · Forty-Seven Chestnuts | (working) Xin Lỗi, Xin Lỗi · Mưa Than · Bậc Sáp · Than Hồng Về Nhà · Vòng Lư Lửa · Cuối Cùng · Bổ Nhào Ở Cầu Thang · Xuống Đây Đi · Điều Ước Chưa Gửi · Bốn Mươi Bảy Hạt Dẻ | stage names       | "Come Down" is said to Lumiwick, kindly                                                           |
-| Granny Maple, Auntie Plum, Old Bellows, Zip, Puff, Petal                                                                                                             | Bà Maple, Dì Plum, Lão Bễ, Zip, Puff, Petal                                                                                                                                 | residents         | each is a Shop look's name or pun on it (`pets.ts`); "Old Bellows" is the blacksmith (a bellows)  |
+| Granny Maple, Auntie Ladle, Old Bellows, Zip, Puff, Petal                                                                                                            | Bà Maple, Dì Ladle, Lão Bễ, Zip, Puff, Petal                                                                                                                                | residents         | each is a Shop look's name or pun on it (`pets.ts`); "Old Bellows" is the blacksmith (a bellows)  |
 | wick charm                                                                                                                                                           | bùa bấc                                                                                                                                                                     | item              | a braided wick tied in a knot, for luck                                                           |
 | ember (T4's gems)                                                                                                                                                    | than hồng                                                                                                                                                                   | item              |                                                                                                   |
 | lantern festival                                                                                                                                                     | hội thả đèn                                                                                                                                                                 | term              |                                                                                                   |
@@ -917,7 +918,7 @@ is the rig's idle with a small tremble; Lumiwick's "upside down" in panel
   Buttons stay plain. Vietnamese: "bạn" to the player; champions "mình";
   Lumiwick "ta", and "tụi bây" / "ngươi" to the party, an old spirit's
   grand, teasing register (never "mày"); Granny Maple "con" and "nhóc";
-  Auntie Plum "dì" and "con"; particles _nè, nha, ha, hông, hổng, xíu,
+  Auntie Ladle "dì" and "con"; particles _nè, nha, ha, hông, hổng, xíu,
   luôn_; no chat abbreviations. Pyranda's stammer is one letter and a
   hyphen ("Đ-đúng"), as its own Lobby line does it ("C-chào bạn").
 - **Lengths:** see the measured numbers below; no bubble or caption is
@@ -986,15 +987,18 @@ Checked, in the code at `29cdd54` and unchanged at origin/main `758ede8`
   (`packages/shared/src/arcade.ts`, `apps/server/src/arcade.ts`, which
   forces the Conductor Ring and adds Quick match and Orb rain); Orb Rush
   (`MUTATORS`).
-- Pet looks and Shop lines (`pets.ts`): Autumn Maple, Plum, Inferno Mane,
+- Pet looks and Shop lines (`pets.ts`): Autumn Maple, Shellkin (classic), Inferno Mane,
   Rocket Pup, Dragonling, Spring Festival. The Plaza's hurdles and bounce
   pads (`plaza.ts`).
+- With the chapters 2–4 session (its messages, 18 Dec, 12:11 and 12:33 PM
+  PT): no resident clashes after Auntie Ladle replaced the Plum look, which
+  its chapter 3 uses; Mystowl foresaw the wrong note and says nothing (its
+  chapters 3 and 4), which Lumiwick's "Neither will the owl." (panel 18)
+  leans on. Read from its message, not from its branch.
 - Rig poses and moods; bubble lengths, by script on this file.
 
 Not checked:
 
-- That the chapters 2–4 session hasn't also used these pet looks (claimed
-  by message, 18 Dec; its answer goes in my report to the lead).
 - How long each stage takes; whether the party rule's numbers balance at
   Lumiwick (no raid simulation run); whether the solo brazier lifetime
   with three bodies makes the fight's grounding too easy (to measure).
