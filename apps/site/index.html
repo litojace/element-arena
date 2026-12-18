@@ -12,6 +12,23 @@
       content="Real-time creature battles with your friends: 18 original creatures, 9 elements, duels, 2v2s, free-for-alls and raid bosses. Free in your browser."
     />
     <link rel="canonical" href="https://tussletails.com/" />
+    <!-- alternates:start -->
+    <link rel="alternate" hreflang="en" href="https://tussletails.com/" />
+    <link rel="alternate" hreflang="vi" href="https://tussletails.com/vi/" />
+    <link rel="alternate" hreflang="es" href="https://tussletails.com/es/" />
+    <link
+      rel="alternate"
+      hreflang="zh-Hans"
+      href="https://tussletails.com/zh-Hans/"
+    />
+    <link rel="alternate" hreflang="ja" href="https://tussletails.com/ja/" />
+    <link rel="alternate" hreflang="ko" href="https://tussletails.com/ko/" />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://tussletails.com/"
+    />
+    <!-- alternates:end -->
     <meta name="theme-color" content="#0d0d0f" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
@@ -65,6 +82,8 @@
     <link rel="stylesheet" href="site.css" />
     <link rel="stylesheet" href="backdrop.css" />
     <link rel="stylesheet" href="polish.css" />
+    <link rel="stylesheet" href="lang.css" />
+    <script src="lang.js"></script>
     <script src="site.js" defer></script>
     <script src="backdrop.js" defer></script>
     <script src="count-up.js" defer></script>
@@ -514,7 +533,7 @@
             />
           </p>
           <h1 id="hero-title">Pick an element. <br />Outplay your friends.</h1>
-          <p class="lede">
+          <p class="lede" data-i18n="block">
             <span data-count="18">18</span> creatures,
             <span data-count="9">9</span> elements and a lot of clutch plays.
             Dodge, dash and land your combo in live duels, 2v2s, raids and the
@@ -1184,7 +1203,9 @@
           </picture>
           <header class="head" data-n="02">
             <p class="eyebrow">Ways to play</p>
-            <h2 id="play-title">Duel, team up or take on a giant</h2>
+            <h2 class="lines-low" id="play-title">
+              Duel, team up or take on a giant
+            </h2>
             <p class="sub">
               It all starts from PLAY: go Solo and bots jump in when the queue's
               quiet, or flip to Party and bring your crew.
@@ -2057,9 +2078,11 @@
                 />
               </picture>
               <div class="way-tx">
-                <p class="count"><span data-count="70">70</span> floors</p>
+                <p class="count" data-i18n="block">
+                  <span data-count="70">70</span> floors
+                </p>
                 <h3>The Spire</h3>
-                <p>
+                <p data-i18n="block">
                   <span data-count="7">7</span> zones, 10 floors each, with an
                   elite halfway up and a boss at the top. Climb solo or bring
                   your crew, up to 4.
@@ -3224,7 +3247,7 @@
                   </div>
                   <div class="spot-tx">
                     <p class="spot-r">Legendary · Hồn Việt</p>
-                    <h3>Chim Lạc Đông Sơn</h3>
+                    <h3 class="lines-marks">Chim Lạc Đông Sơn</h3>
                     <p class="spot-k">Halcyra skin</p>
                     <p class="spot-d">
                       A beloved figure of Vietnamese heritage in full costume
@@ -4364,7 +4387,7 @@
                 />
                 <span class="store-k">Beta on TestFlight</span
                 ><span class="store-n">iPhone</span
-                ><span class="store-d"
+                ><span class="store-d" data-i18n="block"
                   >Install TestFlight from the App Store, then
                   <a href="https://testflight.apple.com/join/u7fQjwz3"
                     >join the beta</a
@@ -4423,6 +4446,22 @@
             >Instagram</a
           >
           <a href="mailto:privacy@tussletails.com">privacy@tussletails.com</a>
+        </nav>
+        <nav class="foot-langs" aria-label="Language">
+          <a href="/" hreflang="en" lang="en" data-lang="en" aria-current="true"
+            >English</a
+          >
+          <a href="/vi/" hreflang="vi" lang="vi" data-lang="vi">Tiếng Việt</a>
+          <a href="/es/" hreflang="es" lang="es" data-lang="es">Español</a>
+          <a
+            href="/zh-Hans/"
+            hreflang="zh-Hans"
+            lang="zh-Hans"
+            data-lang="zh-Hans"
+            >简体中文</a
+          >
+          <a href="/ja/" hreflang="ja" lang="ja" data-lang="ja">日本語</a>
+          <a href="/ko/" hreflang="ko" lang="ko" data-lang="ko">한국어</a>
         </nav>
         <p class="copy">
           © 2026 TussleTails. All creatures, art and names are original to the
