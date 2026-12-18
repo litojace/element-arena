@@ -419,7 +419,8 @@ body::before {
 }
 .btn-sm {
   min-height: 44px;
-  padding: 0 18px;
+  /* At least 1.1em of gold either side of the label (CLAUDE.md, rule 5). */
+  padding: 0 1.15em;
   font-size: 1.12rem;
   box-shadow: 4px 4px 0 var(--btn-shadow);
 }
@@ -759,7 +760,7 @@ body::before {
   .hero .cta .btn {
     min-width: 7.6em;
     min-height: 46px;
-    padding-inline: 18px;
+    padding-inline: 1.15em;
     font-size: 1.15rem;
   }
 }
