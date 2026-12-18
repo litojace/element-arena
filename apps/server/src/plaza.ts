@@ -523,6 +523,18 @@ const RUNWAY_STEPS = (side: number) =>
     [1350, 470],
     [1350 + side * 170, 690],
   ] as const;
+/** Seconds a Runway Model at its side spot looks again for its turn. */
+const RUNWAY_TURN_WAIT = 0.5;
+/** Another Runway Model is out on its walk (between leaving its side spot
+ * and coming back to it). One leaving the Plaza gives up its turn. */
+const runwayTaken = (f: Folk, folk: readonly Folk[]) =>
+  folk.some(
+    (o) =>
+      o !== f &&
+      o.ai === "runway" &&
+      !o.leaving &&
+      o.step % RUNWAY_STEPS(1).length !== 0,
+  );
 const emoteIndex = (e: (typeof PLAZA_EMOTES)[number]) =>
   PLAZA_EMOTES.indexOf(e) + 1;
 
@@ -1601,7 +1613,7 @@ export class PlazaWorld {
         f.pair = false;
       }
       this.folkSocial(c, f, players, now, events);
-      const stick = this.folkStick(f, dt, now, players);
+      const stick = this.folkStick(f, dt, now, players, c.folk);
       plazaStep(f.body, stick, dt);
       // Walking into a wall, a house or the fountain: try somewhere else.
       if (
@@ -1781,7 +1793,13 @@ export class PlazaWorld {
   }
   /** Townsfolk brains, after the prototype's (no orb chasing: they can't
    * catch orbs, and no news: they never post as players do). */
-  private folkStick(f: Folk, dt: number, now: number, players: Visitor[]) {
+  private folkStick(
+    f: Folk,
+    dt: number,
+    now: number,
+    players: Visitor[],
+    folk: readonly Folk[],
+  ) {
     const b = f.body,
       toward = (x: number, y: number) => {
         const dx = x - b.x,
@@ -1832,6 +1850,13 @@ export class PlazaWorld {
           [x, y] = steps[at],
           d = toward(x, y);
         if (d.d < 10) {
+          // One model on the runway at a time: the two walk the same line
+          // and pose on the same star, so together they were drawn one
+          // over the other, a model split in two (owner, 18 Dec).
+          if (at === 0 && runwayTaken(f, folk)) {
+            f.wait = RUNWAY_TURN_WAIT;
+            return d;
+          }
           if (at === 4) {
             f.wait = 3.2;
             this.folkEmote(f, this.random() < 0.5 ? "😎" : "💃", now);
