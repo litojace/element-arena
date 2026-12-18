@@ -30,16 +30,21 @@ SIZES = {"iphone": (1920, 886), "ipad": (1600, 1200)}
 # The cuts (cuts.json, shared with cast.ts): the filmed shot, where in it to
 # start and how long it runs, counting the crossfade into the next.
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cuts.json")) as f:
-    CUTS = [(c["shot"], c["from"], c["seconds"]) for c in json.load(f)["cuts"]]
-# The words: which overlay, over which cuts (first, last).
-CAPTIONS = [
-    ("hook", 0, 0),
-    ("duel", 1, 1),
-    ("modes", 2, 3),
-    ("raid", 4, 4),
-    ("spire", 5, 6),
-    ("fits", 7, 7),
-]
+    _cuts = json.load(f)["cuts"]
+CUTS = [(c["shot"], c["from"], c["seconds"]) for c in _cuts]
+
+
+def word_spans(cuts):
+    """Each word (an overlay), over which cuts (first, last), in the order first seen."""
+    spans = {}
+    for i, c in enumerate(cuts):
+        for name in c.get("words", []):
+            first, _ = spans.get(name, (i, i))
+            spans[name] = (first, i)
+    return [(name, first, last) for name, (first, last) in spans.items()]
+
+
+WORDS = word_spans(_cuts)
 
 
 def timeline():
@@ -77,7 +82,7 @@ def edit(device):
         chains.append(f"[{prev}][c{i}]xfade=transition=fade:duration={DISSOLVE}:offset={offset:.3f}[x{i}]")
         prev = f"x{i}"
     # The words, each faded in and out over its cuts.
-    words = [("wordmark", 0, 0)] + CAPTIONS
+    words = WORDS
     n = len(CUTS)
     for k, (name, first, last) in enumerate(words):
         a = spans[first][0] + (0.15 if first == 0 else DISSOLVE)
