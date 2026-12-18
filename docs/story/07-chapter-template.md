@@ -260,7 +260,7 @@ What makes a player want the next chapter. Five parts, each short.
    next chapter. It changes what the player thought they knew, or shows
    something coming; it never ends on a joke. Then the **next-chapter
    card**: the next chapter's title, its Keeper's silhouette in its
-   colour, and its release date when one is set ("Chapter 3 · out next
+   color, and its release date when one is set ("Chapter 3 · out next
    Friday"; vi "Chương 3 · ra thứ Sáu tuần sau"), or "Coming soon" when
    none is.
 5. **The clue.** Below.
@@ -271,7 +271,7 @@ what the party believes about the wrong note by the end of this chapter,
 who wants to fight it, and the Plaza change the player sees after (02,
 "The hunt"). The clue must fit the "culprit" reading; **never** call the
 wrong note green, new, newborn, young, a baby, a seed or a sprout, and
-never colour its lettering green. Hindsight clues stay small and are
+never color its lettering green. Hindsight clues stay small and are
 never pointed at.
 
 ### 10. The comic, panel by panel
@@ -332,9 +332,9 @@ VI: **Wombolder:** Tui đào nguyên cái hầm để chào bạn. Chào. †
 - **Depth:** three layers named, far, middle and near, from the region's
   art or the court's (`world-art/`), because the motion comic slides them
   apart. A near layer (a branch, a rock, a lantern) frames the shot.
-- **Light and colour:** time of day, where the light comes from, and the
-  colour of the moment. Colour keeps its meaning (CLAUDE.md, rules 2 and
-  3): a Keeper in its roster colour, a champion in its element's token,
+- **Light and color:** time of day, where the light comes from, and the
+  color of the moment. Color keeps its meaning (CLAUDE.md, rules 2 and
+  3): a Keeper in its roster color, a champion in its element's token,
   the story's green only for the story's own frame and buttons.
 - **Faces:** the rig's mood (`Mood` in `apps/client/src/creature-design.ts`:
   happy, hurt, dizzy, focus) and what it means here ("dizzy: stars, but a
@@ -355,7 +355,7 @@ VI: **Wombolder:** Tui đào nguyên cái hầm để chào bạn. Chào. †
 - **Bubbles** fade in, one after another, in reading order; never all at
   once, never blinking.
 - **Lettered sound** lands with a short scale ramp and fades out; say
-  when. It is cream with an ink edge and the element's colour as its hard
+  when. It is cream with an ink edge and the element's color as its hard
   shadow (04-systems.md, section 4).
 - **Shake:** none, light (a footstep, a landing) or strong (KRUMP!).
 - **Sound:** what is heard, by what it is ("a ground thump", "a soft
