@@ -61,3 +61,34 @@ for (const lang of ["en", "vi"])
     await page.screenshot({ path: `${OUT}/gate-${lang}-844.png` });
     await context.close();
   });
+
+for (const lang of ["en", "vi"])
+  for (const [w, h] of [
+    [844, 390],
+    [667, 375],
+  ])
+    test(`region ${lang} ${w}`, async ({ browser }) => {
+      test.setTimeout(240_000);
+      const context = await browser.newContext({
+        viewport: { width: w, height: h },
+        deviceScaleFactor: 2,
+        isMobile: true,
+        hasTouch: true,
+      });
+      const page = await context.newPage();
+      await page.addInitScript((lang) => {
+        try {
+          localStorage.setItem("ea-locale", lang);
+        } catch {}
+      }, lang);
+      await skipTour(page);
+      const errors = await openPlaza(page);
+      await page.evaluate(async (lang) => {
+        const m = await import("/story-region.ts");
+        await m.showRegion(lang as "en" | "vi");
+      }, lang);
+      await page.waitForTimeout(600);
+      await page.screenshot({ path: `${OUT}/region-${lang}-${w}.png` });
+      if (errors.length) console.log("page errors:", errors.join(" | "));
+      await context.close();
+    });
