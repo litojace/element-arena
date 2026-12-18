@@ -1,16 +1,21 @@
-# App Store app previews: third cut, for the owner's approval
+# App Store app previews: fourth cut, for the owner's approval
 
 Nothing is uploaded. Made by `scripts/app-store/preview/` (PR #1438,
 branch `claude/app-preview-videos`), in the real client, frame by frame.
 
 | File | Size | Length | Video | Audio |
 | --- | --- | --- | --- | --- |
-| `iphone/tussletails-preview-iphone.mp4` | 1920 x 886, filmed at that size | 29.000 s | H.264 High L4.0, progressive, 30 fps, 10.48 Mbps | AAC LC stereo 48 kHz, ~256 kbps |
-| `ipad/tussletails-preview-ipad.mp4` | 1600 x 1200, the game's iPad layout | 29.000 s | H.264 High L4.0, progressive, 30 fps, 10.39 Mbps | AAC LC stereo 48 kHz, ~256 kbps |
+| `iphone/tussletails-preview-iphone.mp4` | 1920 x 886, filmed at that size | 29.000 s | H.264 High L4.0, progressive, 30 fps, 10.54 Mbps | AAC LC stereo 48 kHz, ~256 kbps |
+| `ipad/tussletails-preview-ipad.mp4` | 1600 x 1200, the game's iPad layout | 29.000 s | H.264 High L4.0, progressive, 30 fps, 10.37 Mbps | AAC LC stereo 48 kHz, ~256 kbps |
 
 Apple's specification, read from the page's own HTML on 18 Dec 2026: 1920 x 886
 landscape (2868 x 1320 iPhones), 1600 x 1200 (2752 x 2064 iPads), High Profile
 Level 4.0, 30 fps max, 10–12 Mbps, 256 kbps AAC at 44.1 or 48 kHz, 15–30 s, 500 MB.
+
+Since the third cut:
+- **The PvP clock runs live:** it starts at 3:00 (the game's round length) and counts down in every duel, 2v2 and free-for-all clip (`checks/*-pvp-clock.png`). It was frozen at 01:24 by a stills trick in the fight code; a test now guards it.
+- **One coin balance:** 2,340 on every screen (Plaza and Wardrobe).
+- **No game text under a caption:** the Wardrobe's Hold to compare (a touch control) is hidden in the film like the joystick; on the iPad the plate sits in the stage's empty band (`zoom/ipad-fits-surround.png`).
 
 Since the second cut:
 - **Closer:** a director camera pushes the game's own camera in (up to 1.6x in
