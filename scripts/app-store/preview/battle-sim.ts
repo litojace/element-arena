@@ -10,7 +10,11 @@ import { createRaidArena } from "../../../apps/server/src/raid-bosses";
 import { createSpireArena } from "../../../apps/server/src/spire";
 import { spireZoneOf, spireZoneTop } from "../../../packages/shared/src/spire";
 import { BotBrain } from "../../../apps/server/src/bot";
-import { ULT_SLOT, blankInput } from "../../../packages/shared/src/index";
+import {
+  RULES,
+  ULT_SLOT,
+  blankInput,
+} from "../../../packages/shared/src/index";
 
 export type Battle = {
   kind: "pvp" | "raid" | "spire";
@@ -81,6 +85,9 @@ export function buildBattle(b: Battle, seed: number, serial = 0) {
   } else {
     a.start();
     a.phase = "playing";
+    // A PvP round's clock from the top, as the game starts one; it then
+    // runs down live (a raid and the Spire keep their own clocks).
+    if (b.kind === "pvp") a.deadline = a.time + RULES.roundSeconds;
   }
   if (b.kind === "raid") a.raid.gilded = false;
   // The fighters the bots play (a Spire's Echoes and a raid's boss are
@@ -119,7 +126,6 @@ export function buildBattle(b: Battle, seed: number, serial = 0) {
       damage.set(p.id, Math.max(0, (before.get(p.id) as number) - p.hp));
     for (const [i, h] of heroes.entries())
       h.hp = Math.max(h.hp, full[i] * (b.floors?.[i] ?? 0.3));
-    if (a.deadline !== undefined) a.deadline = a.time + 84;
     return damage;
   }
   return { arena: a, tick };

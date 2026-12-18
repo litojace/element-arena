@@ -24,13 +24,15 @@ import type { PreviewDevice } from "./devices";
 /**
  * What a player's thumbs are on, hidden in the film only (the game is
  * unchanged), as scripts/pvp-video's phone view: the touch controls, the
- * settings button and ping, toasts, chat. What a viewer reads stays: names,
+ * settings button and ping, toasts, chat, the Plaza's Dash and Jump, the
+ * Wardrobe stage's Hold to compare. What a viewer reads stays: names,
  * health, score and clock. The store build has no beta mark either.
  */
 export const FILM_CSS = `
   #mobile-controls, #abilities, #battle-menu, .ping-badge, #toast,
   #spectate, .mobile-howto, .brief-keys, #chat-button, #battle-chat,
-  .pz-actions, .pz-joy, .beta-tag { display: none !important; }
+  .pz-actions, .pz-joy, .beta-tag,
+  [data-preview-compare="hold"] { display: none !important; }
 `;
 
 export type Shot = {
@@ -114,7 +116,8 @@ export const SHOTS: Shot[] = [
     seconds: 5,
     warm: 30,
     async stage(page) {
-      await shopServer(page, { balance: 6240, owned: FITS.map((f) => f.id) });
+      // The Plaza's balance (the harness's 2,340): one balance on every screen.
+      await shopServer(page, { balance: 2340, owned: FITS.map((f) => f.id) });
       await openLobby(page);
       await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
       await expect(page.locator(".fit-room")).toBeVisible();
