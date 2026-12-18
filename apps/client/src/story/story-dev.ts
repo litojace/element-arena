@@ -31,10 +31,14 @@ export function openStoryComic(
         `story-dev: no comic "${id}" (have: ${COMICS.map((c) => c.id).join(", ")})`,
       ),
     );
-  return openComic(comic, {
-    champion: selected,
-    skin: wornSkin(selected) ?? null,
-  });
+  return openComic(
+    comic,
+    {
+      champion: selected,
+      skin: wornSkin(selected) ?? null,
+    },
+    audio,
+  );
 }
 
 /** The URL's comic, opened when the Lobby first shows. */

@@ -31,9 +31,11 @@ export type ComicCue =
 
 export const COMIC_SOUNDS: Record<ComicCue, SfxRecipe> = {
   // The Vale's hum: two low tones a few hertz apart, so it beats (flat,
-  // slightly wrong), swelling in and out.
+  // slightly wrong), swelling in and out. Quiet: low sines carry far more
+  // energy than they sound, and at +8 dB it out-weighed the KRUMP by 11 dB
+  // (recorded RMS, 18 Dec); the test holds it under the burst.
   hum: {
-    gain: fromDb(8),
+    gain: fromDb(-6),
     layers: [
       {
         tone: "sine",

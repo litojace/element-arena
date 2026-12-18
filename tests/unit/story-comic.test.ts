@@ -305,6 +305,23 @@ describe("the comic's sounds", () => {
         expect(layer.attack ?? 0.004, cue).toBeGreaterThanOrEqual(0.003);
     }
   });
+  it("the Vale's hum sits under the KRUMP, never over it", async () => {
+    const { COMIC_SOUNDS } =
+      await import("../../apps/client/src/story/comic/comic-sounds");
+    // Rough energy: gain² × level² × length, summed over layers. A long low
+    // hum carries far more than it sounds (at +8 dB it was 11 dB over the
+    // burst in a recording, 18 Dec).
+    const energy = (cue: keyof typeof COMIC_SOUNDS) => {
+      const r = COMIC_SOUNDS[cue];
+      const g = (r.gain ?? 1) ** 2;
+      return r.layers.reduce(
+        (sum, l) => sum + g * (l.level ?? 1) ** 2 * l.length,
+        0,
+      );
+    };
+    expect(energy("hum")).toBeLessThan(energy("burst") / 2);
+    expect(energy("breeze")).toBeLessThan(energy("burst") / 2);
+  });
   it("a panel plays a swish as it comes in, its cues, a pop per bubble, in order", async () => {
     const { panelCues } =
       await import("../../apps/client/src/story/comic/comic-cues");
