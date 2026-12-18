@@ -1,9 +1,8 @@
 # Story mode: the world bible
 
 Design only (step 0, 17–18 Dec 2026). Nothing here is in the game yet.
-Working title: **The Eighth Note** (vi: **Nốt Thứ Tám**); the lead's working
-title "Hành trình Nguyên tố" stays as the mode's subtitle if the owner
-prefers it.
+Title: **The Eighth Note** (vi: **Nốt Thứ Tám**), accepted by the owner
+("Decided", below).
 
 Words marked **NEW** are invented for the story. Everything else is quoted
 from the game as it is on main (`29cdd54`), with its source, and the story
@@ -283,10 +282,20 @@ fault. Not recommended.
 
 ## Decided
 
-The owner accepted the three recommendations on 17 Dec ("Làm theo đề
-xuất"), as the lead relayed from its session
-(`session_01DkYiJp9uLGw2TgND57cubm`; I did not read the owner's message
-myself). They are the design from here on.
+The owner accepted the recommendations on 17 Dec, in two answers in the
+lead's session (`session_01DkYiJp9uLGw2TgND57cubm`), as the lead relayed
+them; I did not read the owner's messages myself:
+
+- about 8:20 PM PT, "Làm theo đề xuất": the protagonist, the tone, and the
+  name Fawnfare (1 to 3 below);
+- 9:17 PM PT, "Theo đề xuất": the Vietnamese names and the seven region
+  names (4 below), 9,440 coins and the Mythical-tier aura and entrance in
+  place of a skin ([05-rewards.md](05-rewards.md)), the mode's colour and
+  level 7 ([04-systems.md](04-systems.md), sections 7 and 8).
+
+They are the design from here on. The four mock pictures were seen by the
+owner, in Vietnamese, and no change was asked; that is not an approval of
+screens, which the build brings back as real ones.
 
 ### 1. The protagonist is you, as the champion you walk in with
 
@@ -336,15 +345,25 @@ voice:
 The name is decided. Its look is not: see "Fawnfare" above and its work
 item in [04-systems.md](04-systems.md), section 10.
 
-## Still the owner's to confirm
+### 4. The names
 
-Smaller calls I made; say if any is wrong:
+The campaign is **The Eighth Note** (vi: **Nốt Thứ Tám**). The new words
+are Keeper (Thú Giữ Nốt), the Hum (Tiếng Ngân), out of tune (lệch tông)
+and to tussle (vờn). The seven regions keep the names in
+[02-chapters.md](02-chapters.md), in English and Vietnamese. The table at
+the end of this page has them all.
 
-- The mode's button says **Story** (vi: **Cốt truyện**); "The Eighth Note"
-  is the campaign's title on its own screen.
-- Keepers and the Hum are new names. Vietnamese: Thú Giữ Nốt, Tiếng Ngân,
-  lệch tông, vờn. The owner reads Vietnamese natively and
-  should overrule any of these that sounds off.
+## Still open
+
+- **Fawnfare's look.** Not drawn. It is designed later and comes to the
+  owner as pictures of the game's own rig (04-systems.md, section 10).
+- The mode's button says **Story** (vi: **Cốt truyện**), as on the mocks
+  the owner saw; "The Eighth Note" is the campaign's title on its own
+  screen.
+
+Two calls of mine inside the story, which nobody has been asked about; say
+if either is wrong:
+
 - Tidefin and Tidelotl are "probably not related". It stays a joke; the
   story never settles it.
 - The Spire stays a mystery. The story ends at its roots, not its top.

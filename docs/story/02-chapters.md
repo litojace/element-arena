@@ -419,8 +419,10 @@ vi: "Nốt Thứ Tám" · no Keeper to tussle; one to meet
 
 ## Region names
 
-Working names. Places are translated in the game (the courts are), so each
-needs all six languages at build time.
+Accepted by the owner on 17 Dec, in English and Vietnamese (as the lead
+relayed). Places are translated in the game (the courts are), so each
+still needs its Spanish, Chinese, Japanese and Korean at build time. The
+village names were not part of that answer and stay working names.
 
 | Ch.    | Region              | Vietnamese        | Village        |
 | ------ | ------------------- | ----------------- | -------------- |

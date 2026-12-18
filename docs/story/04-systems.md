@@ -331,15 +331,15 @@ it. The selected region's card: the chapter's title, its leads, "Continue"
 in gold. A mock:
 [mockups/03-world-map-en.webp](mockups/03-world-map-en.webp).
 
-**A colour for the mode.** The story has none yet (rule 3: pick a new
-colour only for what has none, and say so). Proposed: `--mode-story`, a
+**A colour for the mode** (accepted by the owner, 17 Dec, as the lead
+relayed). The story had none (rule 3: pick a new colour only for what has
+none, and say so): `--mode-story`, a
 leaf green (`#a6e06e`, near the Nature champions' own `#7fcf6a` and
 `#9bd36a`), light like every mode colour, so ink goes on it. It is not
 red, gold or cream, and it is no element's token, and it quietly matches
 where the story ends. It is close in hue to `--tx-ok` (done, online), which
-is a word colour on ink while this is a field under ink words; if the
-owner finds them too close, the alternative is a parchment tan, which sits
-near Practice's sand. The owner picks.
+is a word colour on ink while this is a field under ink words: the build
+checks the two side by side on the PLAY screen.
 
 ## 8. Hooks into the Plaza and the Lobby
 
@@ -353,12 +353,10 @@ near Practice's sand. The owner picks.
 - **PLAY.** A Story tile on PLAY's Solo tab with the other tiles (Vs AI,
   Practice, Raids, Spire), in `--mode-story` on its icon and top edge
   (`TILE_FIELD` in `play-modes.ts`). It opens the world map directly.
-- **When it opens: level 7.** Features open one a level, "so each early
+- **When it opens: level 7** (accepted by the owner, 17 Dec). Features open one a level, "so each early
   level-up brings something new" (`feature-unlocks.ts`: Raids 2, Missions
   3, the Plaza 4, the Shop 5, Ranks 6). Story takes the next free level,
-  7: 975 XP from a new account, a few sessions. The alternative is to open
-  it with the Plaza at level 4, as "the Plaza and its gate"; that breaks
-  one-a-level, so it is the owner's call.
+  7: 975 XP from a new account, a few sessions.
 - **The fountain.** One jet per chapter finished, in the Keeper's colour
   (`plaza-fountain-water.ts`). It is drawn from the viewer's own progress,
   on the client.

@@ -1,6 +1,9 @@
 # Story mode: the four mock pictures
 
-For the owner to approve the look. **None of this is in the game.** Each
+**Seen by the owner on 17 Dec** (the four Vietnamese pictures, mocks 2 and
+3 as fixed in `79d526a`; as the lead relayed): no change asked. That is
+not an approval of screens: the build sessions bring real screens back for
+that. **None of this is in the game.** Each
 picture was taken in the game's own client (the visual harness), drawn by
 the game's own renderers, at a phone in landscape (844 × 390, two pixels a
 point), in English and in Vietnamese. The strip under each picture says
@@ -40,11 +43,11 @@ How the mocks map to the design rules in CLAUDE.md.
 - **Rule 3, one thing, one colour.** A Keeper's stop wears the colour its
   raid already has. The story itself had no colour: `--mode-story`, a leaf
   green (`#a6e06e`), is proposed for it in 04-systems.md and is the only
-  new colour in the mocks. It is on the world map's rays and on its
+  new colour in the mocks, accepted by the owner on 17 Dec. It is on the
+  world map's rays and on its
   **Story** tag (the tag was gold in the first render; gold is for
   Continue, so the tag took the mode's colour). The gate in mock 4 carries
   no mode colour: its words are drawn by the Photo Spot's own sign recipe.
-  The colour is the owner's to accept or change.
 - **Rule 7, one control for one job.** The region has two maps and each
   has one button: the red **World** button goes out to the world map; the
   **Map** icon on the right is the Plaza's own and opens this region's map

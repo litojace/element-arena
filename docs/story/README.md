@@ -40,22 +40,30 @@ cho tướng bạn dùng, mỗi chương một danh hiệu "Bestie của <boss>"
 khung avatar và một con dấu; den mới ở giữa truyện; hào quang và màn ra
 sân Thần thoại khi xong. Chơi lại không được thêm xu.
 
-**Đã chốt** (chủ game đồng ý ngày 17/12, LEAD chuyển lời "Làm theo đề
-xuất"): nhân vật chính là chính bạn, trong hình tướng và skin bạn đang
-dùng; giọng kể vui nhộn mà có tình; Thú Giữ Nốt thứ tám tên là Fawnfare.
+**Đã chốt** (chủ game trả lời trong session của LEAD ngày 17/12, LEAD
+chuyển lời; tôi không đọc trực tiếp tin nhắn gốc):
 
-**Còn cần bạn quyết:**
+- khoảng 8:20 tối PT, "Làm theo đề xuất": nhân vật chính là chính bạn,
+  trong hình tướng và skin bạn đang dùng; giọng kể vui nhộn mà có tình;
+  Thú Giữ Nốt thứ tám tên là Fawnfare;
+- 9:17 tối PT, "Theo đề xuất":
+  - tên tiếng Việt: Nốt Thứ Tám, Thú Giữ Nốt, Tiếng Ngân, lệch tông, vờn,
+    và tên bảy vùng;
+  - xu: 9.440 (không lấy phương án gọn khoảng 6.200);
+  - thưởng khi xong truyện: hào quang và màn ra sân Thần thoại dùng cho
+    mọi tướng, không phải một skin;
+  - màu của chế độ: `--mode-story`, xanh lá;
+  - mở khoá ở cấp 7.
 
-1. Tên tiếng Việt: "Nốt Thứ Tám", Thú Giữ Nốt, Tiếng Ngân, lệch tông, vờn,
-   và tên bảy vùng. Bạn đọc tiếng Việt chuẩn hơn, thấy chỗ nào gượng thì
-   đổi.
-2. Mức xu (9.440) và việc thay skin Thần thoại bằng hào quang + màn ra sân
-   dùng được cho mọi tướng (05-rewards.md có lý do và phương án gọn hơn,
-   khoảng 6.200 xu).
-3. Màu của chế độ (`--mode-story`, xanh lá) và cấp mở khoá (cấp 7).
-4. Bốn hình mockup trong `mockups/` (bản tiếng Việt có đuôi `-vi`).
-5. Hình dáng Fawnfare: chưa vẽ. Sẽ có bản thiết kế riêng để bạn duyệt
-   (04-systems.md, mục 10); trong các hình hiện giờ nó chỉ là dấu "?".
+**Bốn hình mockup:** bạn đã xem bản tiếng Việt (hình 2 và 3 là bản đã sửa
+ở commit `79d526a`) và không yêu cầu sửa gì. Đây chưa phải là duyệt màn
+hình: khi xây, các session sẽ mang màn hình thật về cho bạn duyệt.
+
+**Còn mở:** hình dáng Fawnfare. Chưa vẽ; sẽ có bản thiết kế riêng, vẽ bằng
+rig của game, để bạn duyệt (04-systems.md, mục 10). Trong các hình hiện
+giờ nó chỉ là dấu "?".
+
+**Khi nào xây:** sau khi game lên App Store.
 
 ## The documents
 

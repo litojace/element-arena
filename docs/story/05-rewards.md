@@ -6,8 +6,12 @@ per account, ever; a replay pays what a bot match pays (25 XP) and can add
 stars.
 
 Numbers for the game as it is come from the code on main at `29cdd54`,
-named beside each. Numbers for the story are proposals. Times are
-estimates until the chapters can be played.
+named beside each. The story's numbers were accepted by the owner on
+17 Dec (9:17 PM PT, "Theo đề xuất", as the lead relayed from its session):
+9,440 coins in all, not the leaner option, and the Mythical-tier aura and
+entrance for every fighter in place of a skin. Times are estimates until
+the chapters can be played, so the coins-a-minute figures are still to be
+measured when chapter 1 exists.
 
 ## The table
 
@@ -199,9 +203,9 @@ player could take 6,200 coins in a long day: open one chapter per Pacific
 day per account. It costs one check in the function that opens a chapter,
 and changes no number above.
 
-## If the owner wants it leaner
+## The leaner option (not chosen)
 
-The same table at about two thirds: 35 a stage, 50 for the partner, 100
+Kept for the record. The same table at about two thirds: 35 a stage, 50 for the partner, 100
 for the Keeper, chests of 50, 80 and 120, side quests at 20, sets at 40.
 That is 790 a chapter, 5,530 for seven and about 6,200 with the finale: a
 Legendary and a little. Per minute a first pass then pays about 14, still
