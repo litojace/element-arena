@@ -590,7 +590,7 @@ cũng chưa ai đi ra hết. Mình bắt đầu lo rồi đó.
 #### Panel 11 · full width · low angle · 4 s
 
 Draw: inside the Coliseum, dust in the air. Cragmuff fills the frame, head
-down, amber horns glowing, steam from its nostrils, in its roster colour.
+down, amber horns glowing, steam from its nostrils, in its roster color.
 Wombolder tiny in the foreground, back to us, standing its ground.
 Motion: camera pulls back from Cragmuff's horns to show all of it (2 s),
 easing. 1.5 s: lettered **SNORT** and two puffs of steam; light shake.
@@ -683,7 +683,7 @@ VI: _Chữ trên cuộn giấy:_ **THEO LỆNH HOÀNG GIA: CẤM DÂN VỜN BÉN
 **Wombolder:** …Hoàng gia là ai dị?
 
 **The next-chapter card:** chapter 2's title, Tidelotl's silhouette in its
-colour, and its release date when one is set: "Chapter 2 · Tide's Out ·
+color, and its release date when one is set: "Chapter 2 · Tide's Out ·
 out <day>" (vi: "Chương 2 · Lúc Triều Rút · ra <ngày>"), or "Coming soon"
 (vi: "Sắp ra mắt").
 
