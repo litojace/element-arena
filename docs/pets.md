@@ -186,10 +186,11 @@ lifted every pet a pixel or two off its shadow.
 - **A walker standing**, moving part by part, has no lift at all: its body
   breathes and bobs by itself and its feet stay on its shadow.
 - **Its shadow stays on the ground** under it, smaller and fainter the
-  higher it is: in the Lobby a flier's shadow is 0.4 of the pet's box, not
-  0.52, and fainter (`.lobby-pet-shadow[data-flies]`); on the Shop's stage
-  drawn as one picture, its figure floats 11 units up and its shadow is
-  three-quarters size (`.pet-flies`).
+  higher it is (`petShade`, every place); on the Shop's stage drawn as one
+  picture, its figure floats 11 units up and its shadow is three-quarters
+  size (`.pet-flies`). The Lobby's extra shrink for fliers
+  (`.lobby-pet-shadow[data-flies]`, 0.4 of the box) went on 17 Dec: its
+  hover already shrinks it, as everywhere.
 - **With Reduce motion** a flier hovers at its fixed height, without its
   bob; a walker stays on the ground.
 - **Everywhere:** the Lobby, the Plaza, matches and the Shop's stage. The
@@ -243,10 +244,20 @@ the Shop's stage:
   ground depth: a match's ground is seen nearly from above, and a shadow
   that deep rose behind the shell, over its top. Its feet stand inside it, and its front
   edge reaches 5 units past them (`SHELLKIN_SHADOW_FRONT`), so the shell
-  reads as shading the floor round it. The Lobby draws the same shape in CSS
-  (`.lobby-pet-shadow[data-species="shellkin"]`). Sproutling's and
+  reads as shading the floor round it. Sproutling's and
   Quillpup's shadows keep their old size, now in the art's units so they
   scale with the pet.
+- **One shape, every place** (owner, 17 Dec: the turtle's shadow "cho
+  thống nhất"): `petShadowShape` in `pet-art.ts` is the shadow's middle and
+  size in a view, in art units. The svg, the Shop and Pets stage, a
+  Mythic's ground circle and the Lobby draw it; the Plaza and a match draw a
+  Shellkin's from `petShadowSpan` and the others' at their ground's depth.
+  The Lobby's is a page element in the fighters' ink (`--lobby-shadow-ink`,
+  a crisp ellipse) sized by `pets/lobby-pet-shadow.ts`. It used to be
+  `--lobby-shadow`'s core, 55% of its box, and when the fighters' lighter
+  rim went (7 Dec) a Shellkin's Lobby shadow shrank to 52 units under its
+  75-unit shell, the others' to 30 (`tests/visual/lobby-pet-shadow.spec.ts`
+  measures what is drawn).
 - **Tests:** `tests/unit/pet-gait.test.ts`, and in
   `tests/visual/plaza-pets.spec.ts` "fliers fly while you walk and land
   when you stop; a Shellkin walks" at the four sizes.

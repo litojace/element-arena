@@ -382,6 +382,7 @@ import {
   nameplateFloor,
   nameplateSize,
   scheduleBattleLayout,
+  setCourtLayout,
 } from "./battle/hud-layout";
 import { $, escape } from "./app/dom";
 import { toast } from "./app/toast";
@@ -1495,6 +1496,7 @@ const arenaSceneDeps = {
   desktopFill,
   controlSidesNow,
   scheduleBattleLayout,
+  setCourtLayout,
   nameplateSize,
   bearingSpot,
   nameplateFloor,

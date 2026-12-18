@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import {
   openHub,
   openPlayPanel,
@@ -98,7 +98,8 @@ const holdArenaStill = (page: Page) =>
     content: "#game canvas { visibility: hidden !important; }",
   });
 
-/** A photo of the whole badge: its CSS box, the clip and the pixels. */
+/** A photo of the whole badge: its CSS box, the clip, the pixels and the
+ * PNG itself (attached to the report when a check on it fails). */
 async function badgeShot(page: Page) {
   const box = (await page.locator("#hud").boundingBox())!;
   const clip = {
@@ -107,10 +108,8 @@ async function badgeShot(page: Page) {
     width: box.width + 4,
     height: box.height + 4,
   };
-  const pixels = decodePng(
-    await page.screenshot({ clip, animations: "disabled" }),
-  );
-  return { box, clip, pixels };
+  const png = await page.screenshot({ clip, animations: "disabled" });
+  return { box, clip, pixels: decodePng(png), png };
 }
 
 /** The badge photographed again with `hide` hidden, and where that differs
@@ -147,14 +146,21 @@ async function inkByColumns(
     content:
       "#hud .hud-fighter, #hud .timer-wrap { visibility: hidden !important; }",
   });
-  const bare = decodePng(
-    await page.screenshot({ clip: shown.clip, animations: "disabled" }),
-  );
+  const barePng = await page.screenshot({
+    clip: shown.clip,
+    animations: "disabled",
+  });
+  const bare = decodePng(barePng);
   await tag.evaluate((e) => e.remove());
   await still.evaluate((e) => e.remove());
   const { box, pixels: on } = shown;
   const scale = on.height / (box.height + 4);
   const out: Record<string, { mid: number; bottom: number } | null> = {};
+  // Where each range's ink was found (photo px), for the report.
+  const spans: Record<
+    string,
+    { x0: number; x1: number; y0: number; y1: number }
+  > = {};
   for (const [key, [left, right]] of Object.entries(ranges)) {
     const x0 = Math.max(0, Math.round((left - (box.x - 2)) * scale));
     const x1 = Math.min(on.width, Math.round((right - (box.x - 2)) * scale));
@@ -172,6 +178,7 @@ async function inkByColumns(
           y1 = Math.max(y1, y);
         }
       }
+    spans[key] = { x0, x1, y0, y1 };
     out[key] =
       y1 < 0
         ? null
@@ -180,7 +187,51 @@ async function inkByColumns(
             bottom: box.y - 2 + (y1 + 1) / scale,
           };
   }
-  return out;
+  return {
+    ink: out,
+    // What the measurement saw: the badge's box at the photos, both photos
+    // and each range's ink. A test attaches it when a check fails (#1420:
+    // a name read 17.5 px off its middle once on CI, never locally).
+    evidence: { box, on: shown.png, bare: barePng, ranges, spans },
+  };
+}
+
+/**
+ * Runs `checks` on a badge measurement; if one fails, attaches what the
+ * measurement saw to the report (both photos, the badge's box when first
+ * measured and at the photos, each range and the ink found in it), then
+ * fails as before. CI keeps no screenshot of a failed try otherwise.
+ */
+async function withEvidence(
+  info: TestInfo,
+  evidence: {
+    early: { x: number; y: number; width: number; height: number };
+    box: { x: number; y: number; width: number; height: number };
+    on: Buffer;
+    bare: Buffer;
+    ranges: Record<string, readonly [number, number]>;
+    spans: Record<string, { x0: number; x1: number; y0: number; y1: number }>;
+  },
+  checks: () => void,
+) {
+  try {
+    checks();
+  } catch (error) {
+    const { on, bare, ...numbers } = evidence;
+    await info.attach("badge-photo.png", {
+      body: on,
+      contentType: "image/png",
+    });
+    await info.attach("badge-photo-bare.png", {
+      body: bare,
+      contentType: "image/png",
+    });
+    await info.attach("badge-measures.json", {
+      body: JSON.stringify(numbers, null, 1),
+      contentType: "application/json",
+    });
+    throw error;
+  }
 }
 
 // The free-for-all's round line ("R7 · FIRST TO 3") in the longest
@@ -336,28 +387,48 @@ for (const size of SIZES)
         const calm = await page.addStyleTag({
           content: "#game, #arena-overlay { visibility: hidden !important; }",
         });
-        const inks = await inkByColumns(page, ranges);
+        const { ink: inks, evidence } = await inkByColumns(page, ranges);
         await calm.evaluate((e) => e.remove());
-        for (let i = 0; i < cards; i++) {
-          const name = inks[`name${i}`]!;
-          const score = inks[`score${i}`];
-          baselines.push(name.bottom);
-          if (score) baselines.push(score.bottom);
-          for (const [label, part] of [
-            ["name", name],
-            ["score", score],
-          ] as const)
-            if (part)
-              expect(
-                Math.abs(part.mid - middle),
-                `card ${i} ${label}`,
-              ).toBeLessThanOrEqual(1.5);
-        }
-        expect(Math.max(...baselines) - Math.min(...baselines)).toBeLessThan(
-          0.6,
-        );
-        const clock = inks.clock!;
-        expect(Math.abs(clock.mid - middle)).toBeLessThanOrEqual(1);
+        // A failed check below attaches the photos it was read from (#1420).
+        await withEvidence(info, { early: box, ...evidence }, () => {
+          // The photos are of the badge measured above: same place, same
+          // height. A badge that moves between the two would put every part
+          // off the middle measured first.
+          expect(
+            Math.abs(evidence.box.y - box.y),
+            "the badge moved between its first measurement and the photos",
+          ).toBeLessThan(0.5);
+          expect(
+            Math.abs(evidence.box.height - box.height),
+            "the badge changed height between its first measurement and the photos",
+          ).toBeLessThan(0.5);
+          for (let i = 0; i < cards; i++) {
+            const name = inks[`name${i}`];
+            expect(
+              name,
+              `card ${i} name: no ink in its columns`,
+            ).not.toBeNull();
+            if (!name) return;
+            const score = inks[`score${i}`];
+            baselines.push(name.bottom);
+            if (score) baselines.push(score.bottom);
+            for (const [label, part] of [
+              ["name", name],
+              ["score", score],
+            ] as const)
+              if (part)
+                expect(
+                  Math.abs(part.mid - middle),
+                  `card ${i} ${label}`,
+                ).toBeLessThanOrEqual(1.5);
+          }
+          expect(Math.max(...baselines) - Math.min(...baselines)).toBeLessThan(
+            0.6,
+          );
+          const clock = inks.clock;
+          expect(clock, "the clock: no ink in its columns").not.toBeNull();
+          expect(Math.abs(clock!.mid - middle)).toBeLessThanOrEqual(1);
+        });
         // No coloured dots (owner, 10 Nov), and the right half mirrors the
         // left: name then score on the left, score then name on the right,
         // so the scores sit on either side of the clock, as far from it.
@@ -425,6 +496,73 @@ for (const size of SIZES)
         await context.close();
       }
     });
+
+// On a computer the court fills the window once its ground shows (the scene
+// sets court-fill), and the badge and the gear are placed from where the
+// frame was measured. That measure used to come a layout frame later: until
+// then the badge sat 20.5 px low and the gear inside the old frame's width,
+// for a frame on a fast machine and for seconds on CI's slow renderer, where
+// the score-badge test above measured the badge there and photographed it
+// after it moved (a name 17.5 px off its middle, #1420). Now they are set in
+// the same step (hud-layout.ts, setCourtLayout).
+test("on a computer the badge and the gear are in place the moment the court fills the window", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: "reduce",
+  });
+  try {
+    const page = await context.newPage();
+    // Where they sit in the step that set court-fill: read by an observer
+    // of <body>'s class, which runs as that step ends, before any frame.
+    await page.addInitScript(() => {
+      const w = window as any;
+      const box = (selector: string) => {
+        const r = document.querySelector(selector)!.getBoundingClientRect();
+        return { x: r.x, y: r.y, width: r.width, height: r.height };
+      };
+      document.addEventListener("DOMContentLoaded", () =>
+        new MutationObserver(() => {
+          if (w.__atFill || !document.body.classList.contains("court-fill"))
+            return;
+          w.__atFill = {
+            badge: box("#hud"),
+            gear: box("#battle-menu"),
+            frame: box(".arena-frame"),
+          };
+        }).observe(document.body, {
+          attributes: true,
+          attributeFilter: ["class"],
+        }),
+      );
+    });
+    const errors = await match(page, "ffa");
+    await expect(page.locator("body")).toHaveClass(/court-fill/);
+    // Two frames on: the layout frame that used to move them has run.
+    await page.evaluate(
+      () =>
+        new Promise((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(done)),
+        ),
+    );
+    const atFill = await page.evaluate(() => (window as any).__atFill);
+    const settled = {
+      badge: (await page.locator("#hud").boundingBox())!,
+      gear: (await page.locator("#battle-menu").boundingBox())!,
+      frame: (await page.locator(".arena-frame").boundingBox())!,
+    };
+    for (const part of ["frame", "badge", "gear"] as const)
+      for (const side of ["x", "y", "width", "height"] as const)
+        expect(
+          Math.abs(atFill[part][side] - settled[part][side]),
+          `the ${part}'s ${side} as the court filled the window (${atFill[part][side]}) and settled (${settled[part][side]})`,
+        ).toBeLessThan(0.5);
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
 
 // Long names (owner, 10 Dec): the badge was placed at left 50% and pulled
 // back, so it was never wider than half the screen and a free-for-all's
@@ -712,18 +850,9 @@ test("a fighter's name never slides under the badge or its note", async ({
       kai.y = me.y - 200;
       w.__push();
     });
-    for (let i = 0; i < 6; i++) {
-      await page.evaluate(() => (window as any).__push());
-      await page.waitForTimeout(250);
-    }
     await expect(page.locator("#phase-label")).toBeVisible();
-    const covered = [
-      (await page.locator("#hud").boundingBox())!,
-      (await page.locator("#phase-label").boundingBox())!,
-    ];
-    const plates = await page
-      .locator(".battle-nameplate:not([hidden])")
-      .evaluateAll((all) =>
+    const read = () =>
+      page.locator(".battle-nameplate:not([hidden])").evaluateAll((all) =>
         all.map((e) => {
           const r = e.getBoundingClientRect();
           return {
@@ -735,6 +864,38 @@ test("a fighter's name never slides under the badge or its note", async ({
           };
         }),
       );
+    // Until a frame has drawn Kai where he now stands and nothing moves any
+    // more (the camera settling on you, the plates with it). A fixed second
+    // and a half was not that: on a slow renderer no frame had come in it,
+    // and the plates read were the ones drawn before Kai moved, yours alone,
+    // his still hidden off screen (#1421's run on CI, both tries; #1420).
+    let plates: Awaited<ReturnType<typeof read>> = [],
+      last = "";
+    await expect
+      .poll(
+        async () => {
+          await page.evaluate(() => (window as any).__push());
+          plates = await read();
+          const now = JSON.stringify(plates);
+          const still =
+            now === last &&
+            ["tester · YOU", "Kai"].every((name) =>
+              plates.some((p) => p.name === name),
+            );
+          last = now;
+          return still;
+        },
+        {
+          timeout: 40_000,
+          intervals: [500],
+          message: "your plate and Kai's on screen, and still",
+        },
+      )
+      .toBe(true);
+    const covered = [
+      (await page.locator("#hud").boundingBox())!,
+      (await page.locator("#phase-label").boundingBox())!,
+    ];
     // Both on screen, Kai's plate at the very top (where the old 54 px
     // limit let it slide under the badge).
     expect(plates.map((p) => p.name)).toEqual(
