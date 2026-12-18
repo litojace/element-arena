@@ -1,7 +1,8 @@
 /**
  * Chapter 1, Stonewool Vale (Earth; the Keeper Cragmuff): its ten stages
  * and three star chests, from docs/story/03-chapter-1.md ("The stages")
- * and docs/story/05-rewards.md ("Each of chapters 1–7").
+ * and docs/story/05-rewards.md ("Each of chapters 1–7"), as on
+ * claude/story-design at 5be2191 (18 Dec).
  *
  * A draft until chapter 1 ships: no app reports story content yet, so
  * these rows can still change with the design. Once an app build that
@@ -15,11 +16,11 @@
 import type { StoryChapter, StoryReward } from "../types.js";
 
 /** A trail stage's first clear (05-rewards.md). */
-const STAGE: StoryReward = { coins: 50, xp: 60, shards: 2 };
+const STAGE: StoryReward = { coins: 50, xp: 100, shards: 2 };
 /** The partner's stage (T6). */
-const PARTNER: StoryReward = { coins: 70, xp: 80, shards: 2 };
+const PARTNER: StoryReward = { coins: 70, xp: 100, shards: 2 };
 /** The Keeper (T8). */
-const KEEPER: StoryReward = { coins: 150, xp: 150, shards: 8 };
+const KEEPER: StoryReward = { coins: 150, xp: 200, shards: 8 };
 
 export const CHAPTER_1: StoryChapter = {
   id: "c1",
@@ -34,6 +35,7 @@ export const CHAPTER_1: StoryChapter = {
     {
       id: "c1-t1",
       trail: "main",
+      follows: null,
       kind: "duel",
       place: { court: "sandstorm-canyon" },
       foes: [{ champion: "wombolder", level: "easy" }],
@@ -44,31 +46,37 @@ export const CHAPTER_1: StoryChapter = {
         { kind: "ultimate", times: 1 },
       ],
       after: [],
+      encore: "hard",
       firstClear: STAGE,
       since: 1,
     },
     {
       id: "c1-t2",
       trail: "main",
-      kind: "rule",
+      follows: null,
+      kind: "ffa",
       place: { court: "crystal-hollow" },
       foes: [
-        { champion: "pangrove", level: "easy", echo: true, wave: 0 },
-        { champion: "terradon", level: "easy", echo: true, wave: 1 },
+        { champion: "pangrove", level: "easy", echo: true },
+        { champion: "terradon", level: "easy", echo: true },
+        { champion: "wombolder", level: "easy", echo: true },
       ],
+      rounds: 2,
       rules: [{ kind: "no-ultimate" }],
       goals: [
         { kind: "clear" },
-        { kind: "under", seconds: 90 },
-        { kind: "every-skill" },
+        { kind: "every-round" },
+        { kind: "all-kos-in-round" },
       ],
       after: ["c1-t1"],
+      encore: "hard",
       firstClear: STAGE,
       since: 1,
     },
     {
       id: "c1-t3",
       trail: "main",
+      follows: null,
       kind: "waves",
       place: { spireZone: 1 },
       foes: [
@@ -84,15 +92,17 @@ export const CHAPTER_1: StoryChapter = {
       goals: [
         { kind: "clear" },
         { kind: "no-down" },
-        { kind: "under", seconds: 120 },
+        { kind: "last-wave-under", seconds: 25 },
       ],
       after: ["c1-t2"],
+      encore: "hard",
       firstClear: STAGE,
       since: 1,
     },
     {
       id: "c1-t4",
       trail: "main",
+      follows: null,
       kind: "teams",
       place: { court: "sandstorm-canyon" },
       foes: [
@@ -104,31 +114,40 @@ export const CHAPTER_1: StoryChapter = {
       goals: [
         { kind: "clear" },
         { kind: "ally-no-down", allies: ["terradon"] },
-        { kind: "under", seconds: 90 },
+        { kind: "team-ultimates-in-round" },
       ],
       after: ["c1-t3"],
+      encore: "hard",
       firstClear: STAGE,
       since: 1,
     },
     {
       id: "c1-t5",
       trail: "main",
-      kind: "rule",
+      follows: null,
+      kind: "teams",
       place: { court: "sandstorm-canyon" },
-      foes: [{ champion: "terradon", level: "normal", echo: true }],
+      foes: [
+        { champion: "terradon", level: "normal", echo: true },
+        { champion: "wombolder", level: "normal", echo: true },
+      ],
+      allies: ["pangrove"],
+      rounds: 2,
       rules: [{ kind: "arcade", event: "meteor-mayhem" }],
       goals: [
         { kind: "clear" },
         { kind: "hazard-hits", most: 1 },
-        { kind: "hazard-on-enemy", times: 1 },
+        { kind: "hazard-on-enemy", times: 3 },
       ],
       after: ["c1-t4"],
+      encore: "hard",
       firstClear: STAGE,
       since: 1,
     },
     {
       id: "c1-t6",
       trail: "main",
+      follows: null,
       kind: "duel",
       place: { court: "crystal-hollow" },
       foes: [{ champion: "wombolder", level: "normal" }],
@@ -139,48 +158,53 @@ export const CHAPTER_1: StoryChapter = {
         { kind: "champion-of", ids: ["terradon", "wombolder", "pangrove"] },
       ],
       after: ["c1-t5"],
+      encore: "hard",
       firstClear: PARTNER,
       since: 1,
     },
     {
       id: "c1-t7",
       trail: "main",
-      kind: "rule",
+      follows: null,
+      kind: "ffa",
       place: { spireZone: 1 },
       foes: [
         { role: "front", level: "normal", echo: true },
         { role: "skirmisher", level: "normal", echo: true },
       ],
-      rules: [{ kind: "arcade", event: "crown-chase" }],
+      rules: [{ kind: "mutator", id: "crown" }],
       goals: [
         { kind: "clear" },
-        { kind: "hold", seconds: 8 },
+        { kind: "rounds-on-circle" },
         { kind: "under", seconds: 80 },
       ],
       after: ["c1-t6"],
+      encore: "hard",
       firstClear: STAGE,
       since: 1,
     },
     {
       id: "c1-t8",
       trail: "main",
+      follows: null,
       kind: "keeper",
       place: { raid: "grumblecrag" },
       foes: [],
       allies: ["wombolder", "terradon"],
-      rules: [{ kind: "story-phase" }],
       goals: [
         { kind: "clear" },
         { kind: "team-no-down" },
         { kind: "pillars", times: 3 },
       ],
       after: ["c1-t7"],
+      encore: "hard",
       firstClear: KEEPER,
       since: 1,
     },
     {
       id: "c1-s1",
       trail: "side",
+      follows: "c1-t2",
       kind: "waves",
       place: { spireZone: 1 },
       foes: [
@@ -189,21 +213,22 @@ export const CHAPTER_1: StoryChapter = {
         { role: "front", level: "normal", echo: true, wave: 2 },
         { role: "skirmisher", level: "normal", echo: true, wave: 3 },
       ],
-      rules: [{ kind: "arcade", event: "crown-chase" }],
       goals: [
         { kind: "clear" },
-        { kind: "ring-kept", seconds: 5 },
-        { kind: "under", seconds: 120 },
+        { kind: "no-down" },
+        { kind: "each-wave-under", seconds: 30 },
       ],
       after: ["c1-t2"],
+      encore: "hard",
       firstClear: STAGE,
       since: 1,
     },
     {
       id: "c1-s2",
       trail: "side",
+      follows: "c1-t4",
       kind: "elite",
-      place: { court: "sandstorm-canyon" },
+      place: { spireZone: 1 },
       foes: [
         {
           champion: "wombolder",
@@ -211,6 +236,7 @@ export const CHAPTER_1: StoryChapter = {
           echo: true,
           borrows: "eruption",
         },
+        { champion: "pangrove", level: "normal", echo: true },
       ],
       goals: [
         { kind: "clear" },
@@ -218,6 +244,7 @@ export const CHAPTER_1: StoryChapter = {
         { kind: "no-ultimate" },
       ],
       after: ["c1-t4"],
+      encore: "hard",
       firstClear: STAGE,
       since: 1,
     },

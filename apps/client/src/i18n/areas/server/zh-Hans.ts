@@ -135,6 +135,7 @@ const lines: Lines<typeof server> = {
   "server.story.notOut": "这个剧情关卡还没上线。",
   "server.story.locked": "先通关前面的关卡吧。",
   "server.story.update": "更新应用才能玩这个剧情关卡。",
+  "server.story.encore": "先拿满三颗星，才能挑战 Encore。",
 
   "server.friends.choose": "请选择一位好友。",
   "server.friends.chooseInvite": "请选择要邀请的好友。",

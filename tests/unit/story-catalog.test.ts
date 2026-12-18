@@ -12,10 +12,12 @@ import {
   storyStageReceipt,
 } from "../../packages/shared/src/story/rewards";
 import {
-  STORY_CONTENT_VERSION,
+  STORY_CONTENT,
   knownCatalog,
   storyContentOf,
+  storyReleaseProblems,
 } from "../../packages/shared/src/story/releases";
+import { buildStoryState } from "../../packages/shared/src/story/progress";
 import {
   ALL_STARS,
   isWinStars,
@@ -48,6 +50,7 @@ const chapterLike = (
     ...s,
     id: s.id.replace(/^c1-/, `${id}-`),
     after: s.after.map((a) => a.replace(/^c1-/, `${id}-`)),
+    follows: s.follows?.replace(/^c1-/, `${id}-`) ?? null,
     since,
   })),
 });
@@ -75,7 +78,7 @@ describe("the catalog", () => {
       c.since,
       ...c.stages.map((s) => s.since),
     ]);
-    expect(Math.max(...sinces)).toBe(STORY_CONTENT_VERSION);
+    expect(Math.max(...sinces)).toBe(STORY_CONTENT);
   });
 
   it("finds a stage with its chapter", () => {
@@ -157,13 +160,30 @@ describe("the catalog", () => {
 });
 
 describe("chapter 1's rewards (05-rewards.md)", () => {
-  it("pays its stages and chests 1,020 coins, 710 XP and 26 shards", () => {
-    // The chapter's 1,200 coins and 790 XP less its four side quests (120
+  it("pays its stages and chests 1,020 coins, 1,100 XP and 26 shards", () => {
+    // The chapter's 1,200 coins and 1,180 XP less its four side quests (120
     // coins, 80 XP) and collectibles (60 coins), which come with the region.
     expect(storyChapterTotals(CHAPTER_1)).toEqual({
       coins: 1020,
-      xp: 710,
+      xp: 1100,
       shards: 26,
+    });
+  });
+
+  it("pays 100 XP a stage, 200 the Keeper", () => {
+    expect(
+      Object.fromEntries(CHAPTER_1.stages.map((s) => [s.id, s.firstClear.xp])),
+    ).toEqual({
+      "c1-t1": 100,
+      "c1-t2": 100,
+      "c1-t3": 100,
+      "c1-t4": 100,
+      "c1-t5": 100,
+      "c1-t6": 100,
+      "c1-t7": 100,
+      "c1-t8": 200,
+      "c1-s1": 100,
+      "c1-s2": 100,
     });
   });
 
@@ -197,11 +217,12 @@ describe("chapter 1's rewards (05-rewards.md)", () => {
       stars: 0b011,
       seconds: 61,
       champion: "terradon",
+      encore: false,
     });
     expect(receipt.firstClear).toEqual({
       ref: "stage:c1-t6",
       coins: 70,
-      xp: 80,
+      xp: 100,
       shards: 2,
       titles: [],
       items: [],
@@ -270,5 +291,89 @@ describe("what an app is shown (06-review.md, point 5)", () => {
     const two = knownCatalog(catalog, 2);
     expect(two.map((c) => c.id)).toEqual(["c1", "c2"]);
     expect(two[0].stages.map((s) => s.id)).toContain("c1-s3");
+  });
+});
+
+describe("side stages and room rules", () => {
+  it("lists a side stage after a trail stage, and checks room rules exist", () => {
+    const stages = CHAPTER_1.stages.map((s) =>
+      s.id === "c1-s1"
+        ? { ...s, follows: "c1-s2" }
+        : s.id === "c1-t1"
+          ? {
+              ...s,
+              follows: "c1-t2",
+              rules: [{ kind: "mutator" as const, id: "nope" as never }],
+            }
+          : s,
+    );
+    const problems = storyCatalogProblems([{ ...CHAPTER_1, stages }]).join(
+      "\n",
+    );
+    expect(problems).toContain(
+      "stage c1-s1 must follow a trail stage before it",
+    );
+    expect(problems).toContain(
+      "stage c1-t1 must follow a trail stage before it",
+    );
+    expect(problems).toContain("c1-t1 has no such room rule: nope");
+  });
+});
+
+describe("the release list (04-systems.md, section 0.5)", () => {
+  const c2 = chapterLike(CHAPTER_1, "c2", 2, 2);
+  const catalog: StoryCatalog = [CHAPTER_1, c2];
+  const none = { stages: [], claims: [] };
+
+  it("names a gap, a wrong order, an unknown chapter and a bad date", () => {
+    expect(
+      storyReleaseProblems([{ chapter: "c1", released: true }], catalog),
+    ).toEqual([]);
+    expect(
+      storyReleaseProblems(
+        [
+          { chapter: "c1", released: false },
+          { chapter: "c2", released: true, date: "next Friday" },
+        ],
+        catalog,
+      ),
+    ).toEqual([
+      "release row 2 (c2): released after a chapter that isn't",
+      "release row 2 (c2): its date next Friday is not a day like 2027-01-15",
+    ]);
+    expect(
+      storyReleaseProblems([{ chapter: "c2", released: false }], catalog),
+    ).toEqual(["release row 1 (c2): out of order, place 1 is c1"]);
+    expect(
+      storyReleaseProblems([{ chapter: "c9", released: false }], catalog),
+    ).toEqual(["release row 1 (c9): not a chapter of the catalog"]);
+  });
+
+  it("tells an old app only the numbers of chapters it can't show, and the days ahead", () => {
+    const releases = [
+      { chapter: "c1", released: true },
+      { chapter: "c2", released: false, date: "2027-01-15" },
+    ];
+    const old = buildStoryState(none, releases, 0, catalog);
+    expect(old).toEqual({
+      content: 0,
+      chapters: [],
+      needsUpdate: [{ order: 1 }],
+      upcoming: [{ order: 2, date: "2027-01-15" }],
+    });
+    expect(JSON.stringify(old)).not.toMatch(/c1|c2/);
+    const now = buildStoryState(none, releases, 1, catalog);
+    expect(now.chapters.map((c) => c.id)).toEqual(["c1"]);
+    expect(now.needsUpdate).toEqual([]);
+  });
+
+  it("holds a chapter back from builds below its row's content", () => {
+    const releases = [{ chapter: "c1", released: true, minContent: 3 }];
+    expect(buildStoryState(none, releases, 2, catalog).needsUpdate).toEqual([
+      { order: 1 },
+    ]);
+    expect(buildStoryState(none, releases, 3, catalog).chapters).toHaveLength(
+      1,
+    );
   });
 });

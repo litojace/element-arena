@@ -4,7 +4,7 @@
  * a chapter. `storyCatalogProblems` is what the tests hold every catalog
  * to (tests/unit/story-catalog.test.ts).
  */
-import { FIGHTER_IDS, ARENAS } from "../index.js";
+import { FIGHTER_IDS, ARENAS, MUTATORS } from "../index.js";
 import { RAID_BOSSES } from "../raid-roster.js";
 import { CHAPTER_1 } from "./chapters/c1.js";
 import type {
@@ -41,7 +41,8 @@ export const STORY_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /**
  * What is wrong with a catalog, one line each (empty when it is sound):
  * ids well formed and unique, every stage named for its chapter, every
- * prerequisite an earlier stage of the same chapter, the finale a stage of
+ * prerequisite an earlier stage of the same chapter, each side stage listed
+ * after an earlier trail stage, room rules that exist, the finale a stage of
  * the chapter, three goals with "clear" first, courts, champions and
  * bosses that exist, chests in rising order within the chapter's stars,
  * and versions an older app can follow (releases.ts): nothing older than
@@ -98,6 +99,18 @@ export function storyCatalogProblems(catalog: StoryCatalog): string[] {
         else if (since > stage.since)
           out.push(`${s} opens after ${before}, which is newer than it`);
       }
+      if (
+        stage.trail === "main"
+          ? stage.follows !== null
+          : !earlier.has(stage.follows ?? "") ||
+            chapter.stages.find((x) => x.id === stage.follows)?.trail !== "main"
+      )
+        out.push(
+          `${s} must follow a trail stage before it if it is a side stage, and nothing if not`,
+        );
+      for (const rule of stage.rules ?? [])
+        if (rule.kind === "mutator" && !(rule.id in MUTATORS))
+          out.push(`${s} has no such room rule: ${rule.id}`);
       if (stage.goals.length !== 3 || stage.goals[0].kind !== "clear")
         out.push(`${s} needs three goals, "clear" first`);
       if ("court" in stage.place && !ARENAS[stage.place.court])

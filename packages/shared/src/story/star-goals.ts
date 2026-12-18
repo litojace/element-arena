@@ -16,30 +16,36 @@ export type StarGoal =
   | { kind: "clear" }
   /** Finish within this many seconds of fight. */
   | { kind: "under"; seconds: number }
+  /** Clear the last wave within this many seconds of its start. */
+  | { kind: "last-wave-under"; seconds: number }
+  /** Clear every wave within this many seconds of its start. */
+  | { kind: "each-wave-under"; seconds: number }
   /** Never go down. */
   | { kind: "no-down" }
-  /** Nobody on your side goes down, allies included. */
+  /** Nobody on your side goes down, allies included (a dizzy spell counts). */
   | { kind: "team-no-down" }
   /** These allies never go down. */
   | { kind: "ally-no-down"; allies: readonly CharacterId[] }
+  /** Win every round played (no round lost). */
+  | { kind: "every-round" }
   /** Win a round with more than this share of health left (0.5: above half). */
   | { kind: "round-above"; health: number }
   /** Win a round after losing more than this share of health (0.7: under 30% left). */
   | { kind: "round-from-below"; health: number }
+  /** Knock out every opponent yourself in one round. */
+  | { kind: "all-kos-in-round" }
+  /** Win every round on the circle (a room rule's objective), none by knockouts. */
+  | { kind: "rounds-on-circle" }
   /** Land your ultimate at least this many times. */
   | { kind: "ultimate"; times: number }
+  /** Win a round in which you and every ally each land an ultimate. */
+  | { kind: "team-ultimates-in-round" }
   /** Win without casting your ultimate. */
   | { kind: "no-ultimate" }
-  /** Use each of your three skills at least once. */
-  | { kind: "every-skill" }
   /** Be hit by the stage's hazard at most this many times. */
   | { kind: "hazard-hits"; most: number }
-  /** Lead an enemy into the stage's hazard at least this many times. */
+  /** The stage's hazard hits your opponents at least this many times. */
   | { kind: "hazard-on-enemy"; times: number }
-  /** Hold the ring this many seconds in a row without stepping out. */
-  | { kind: "hold"; seconds: number }
-  /** The ring is never left empty for this many seconds. */
-  | { kind: "ring-kept"; seconds: number }
   /** Bait the Keeper's charge into this many pillars. */
   | { kind: "pillars"; times: number }
   /** Never be hit by the elite's borrowed move. */

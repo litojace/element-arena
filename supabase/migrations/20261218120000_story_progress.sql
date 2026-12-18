@@ -1,12 +1,13 @@
 -- Story mode's progress (docs/story/04-systems.md, section 2). Run after
 -- 20261217130000_colors_rewards.sql. Safe to run again.
 --
--- Nothing calls these until the game server's STORY_MODE switch is on
+-- Nothing calls these until the game server's STORY_ENABLED switch is on
 -- and a chapter is released (apps/server/src/story/): on production both
 -- are off, so players see nothing and nothing is written.
 --
 --   - arena_story_stages: each stage a player has won, its stars as three
---     bits (only ever more), best time and clears;
+--     bits (only ever more), best time, clears, and when its Encore (the
+--     stage again at Hard, open after the third star) was first won;
 --   - arena_story_claims: one row per reward ever paid to a player, by its
 --     ref ("stage:c1-t3", "chest:c1:20"): the first guard against paying
 --     twice. Each ledger it pays through is the second (coins:
@@ -40,6 +41,7 @@ create table if not exists public.arena_story_stages (
   stars smallint not null check (stars between 1 and 7 and stars & 1 = 1),
   best_seconds numeric not null check (best_seconds > 0),
   clears integer not null default 1 check (clears >= 1),
+  encore_at timestamptz,
   first_cleared_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   primary key (player_id, stage_id)
@@ -66,7 +68,7 @@ language sql stable security definer set search_path = public as $$
   select jsonb_build_object(
     'stages', coalesce((select jsonb_agg(jsonb_build_object(
         'id', s.stage_id, 'stars', s.stars, 'bestSeconds', s.best_seconds,
-        'clears', s.clears) order by s.stage_id)
+        'clears', s.clears, 'encore', s.encore_at is not null) order by s.stage_id)
       from public.arena_story_stages s where s.player_id = p_player), '[]'::jsonb),
     'claims', coalesce((select jsonb_agg(c.ref order by c.ref)
       from public.arena_story_claims c where c.player_id = p_player), '[]'::jsonb));
@@ -142,7 +144,8 @@ revoke all on function public.arena_story_pay(uuid, text, jsonb, date)
 
 -- A won stage (the game server's receipt, packages/shared/src/story/rewards.ts):
 -- its stars are added, then its first clear and every chest the chapter's
--- stars now reach are paid, each once.
+-- stars now reach are paid, each once. A won Encore, open only once the
+-- stage has all three stars, is kept and pays nothing.
 create or replace function public.arena_story_record_stage(p jsonb) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
@@ -152,6 +155,7 @@ declare
   won smallint = (p->>'stars')::smallint;
   secs numeric = (p->>'seconds')::numeric;
   ch text = p->>'champion';
+  encore boolean = coalesce((p->>'encore')::boolean, false);
   d date = public.arena_today();
   old_stars smallint;
   new_stars smallint;
@@ -192,6 +196,15 @@ begin
                         where s.player_id = pid and s.stage_id = stage and s.chapter_id <> chapter) then
     raise exception 'Story stage %: saved under another chapter', stage;
   end if;
+  if encore then
+    update public.arena_story_stages s set
+      encore_at = coalesce(s.encore_at, now()), clears = s.clears + 1, updated_at = now()
+     where s.player_id = pid and s.stage_id = stage and s.stars = 7;
+    if not found then
+      raise exception 'Story stage %: its Encore opens with all three stars', stage;
+    end if;
+    return jsonb_build_object('stars', 7, 'added', 0, 'encore', true, 'paid', '[]'::jsonb);
+  end if;
   insert into public.arena_story_stages(player_id, stage_id, chapter_id, stars, best_seconds)
   values (pid, stage, chapter, won, secs)
   on conflict (player_id, stage_id) do update set
@@ -214,6 +227,8 @@ begin
     if given is not null then paid = paid || given; end if;
   end loop;
   return jsonb_build_object('stars', new_stars, 'added', new_stars & ~coalesce(old_stars, 0)::smallint,
+    'encore', exists (select 1 from public.arena_story_stages s
+                      where s.player_id = pid and s.stage_id = stage and s.encore_at is not null),
     'paid', paid);
 end; $$;
 revoke all on function public.arena_story_record_stage(jsonb) from public, anon, authenticated;

@@ -1409,7 +1409,7 @@ export function createArenaServer(
     onPlayerChanged: playerChanged,
     log: connectionLog,
   });
-  // Story mode (story/): off unless STORY_MODE=on; stage rooms save through it.
+  // Story mode (story/): off unless STORY_ENABLED=on; stage rooms save through it.
   const story = createStoryService(
     storyConfig(options.story),
     accounts,

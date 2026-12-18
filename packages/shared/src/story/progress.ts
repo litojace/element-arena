@@ -5,7 +5,7 @@
  * pure functions: what is open, how many stars, which chests are claimed.
  */
 import { z } from "zod";
-import { knownCatalog } from "./releases.js";
+import { contentNeeded, knownChapter, type StoryRelease } from "./releases.js";
 import { chestRef, stageRef } from "./rewards.js";
 import { CLEAR_STAR, starCount } from "./star-goals.js";
 import type {
@@ -25,6 +25,7 @@ export const storyProgressSchema = z
           stars: z.number().int().min(0).max(7),
           bestSeconds: z.number().nonnegative().nullable(),
           clears: z.number().int().nonnegative(),
+          encore: z.boolean(),
         })
         .strict(),
     ),
@@ -74,6 +75,8 @@ export interface StoryStageState {
   clears: number;
   /** The first clear's reward has been paid. */
   claimed: boolean;
+  /** Its Encore has been won (it opens with the third star). */
+  encore: boolean;
 }
 export interface StoryChapterState {
   id: StoryChapterId;
@@ -90,30 +93,36 @@ export interface StoryState {
   /** The content version the answer was cut to (the app's own). */
   content: number;
   chapters: StoryChapterState[];
-  /** Chapters out now that this app can't show: it needs an update. */
-  newer: number;
+  /** Chapters out that this app is too old to show, by number: "needs the new version". */
+  needsUpdate: { order: number }[];
+  /** Chapters announced but not out yet, by number, with their planned day if set. */
+  upcoming: { order: number; date: string | null }[];
 }
 
 /**
  * The state an app is sent: the released chapters (in catalog order) cut
  * to what an app with `content` can draw (releases.ts), with their stages'
- * stars, what is open and what was claimed; `newer` counts the released
- * chapters the app is too old for, by number only.
+ * stars, what is open and what was claimed. The chapters it is too old
+ * for, and those not out yet, go by their number only, never their ids.
  */
 export function buildStoryState(
   progress: StoryProgress,
-  released: readonly StoryChapterId[],
+  releases: readonly StoryRelease[],
   content: number,
   catalog: StoryCatalog,
 ): StoryState {
-  const live = catalog.filter((c) => released.includes(c.id));
-  const known = knownCatalog(live, content);
+  const rowOf = (c: StoryChapter) => releases.find((r) => r.chapter === c.id);
+  const live = catalog.filter((c) => rowOf(c)?.released);
+  const shows = (c: StoryChapter) => content >= contentNeeded(c, rowOf(c));
   const claims = new Set(progress.claims);
   return {
     content,
-    newer: live.length - known.length,
-    chapters: known.map((chapter) => {
-      const whole = live.find((c) => c.id === chapter.id)!;
+    needsUpdate: live.filter((c) => !shows(c)).map((c) => ({ order: c.order })),
+    upcoming: catalog
+      .filter((c) => rowOf(c) && !rowOf(c)!.released)
+      .map((c) => ({ order: c.order, date: rowOf(c)!.date ?? null })),
+    chapters: live.filter(shows).map((whole) => {
+      const chapter = knownChapter(whole, content)!;
       return {
         id: chapter.id,
         open: chapterOpen(progress, whole, live),
@@ -128,6 +137,7 @@ export function buildStoryState(
             bestSeconds: row?.bestSeconds ?? null,
             clears: row?.clears ?? 0,
             claimed: claims.has(stageRef(stage.id)),
+            encore: row?.encore ?? false,
           };
         }),
         chests: chapter.chests.map((c) => ({

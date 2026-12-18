@@ -8,16 +8,20 @@ production, and no chapter is released.
 
 ## The switches
 
-| Switch                             | Where                             | On production |
-| ---------------------------------- | --------------------------------- | ------------- |
-| `STORY_MODE=on`                    | the game server's environment     | not set: off  |
-| `STORY_RELEASED`, the chapters out | `apps/server/src/story/config.ts` | empty         |
+| Switch                                        | Where                               | On production |
+| --------------------------------------------- | ----------------------------------- | ------------- |
+| `STORY_ENABLED=on`, read once at start        | the game server's environment       | not set: off  |
+| `STORY_RELEASES`, a row per chapter announced | `apps/server/src/story/releases.ts` | empty         |
 
 Off, `GET /api/story` answers 404 like an unknown endpoint, before it
-looks at the login, and no stage is saved. Releasing a chapter is a pull
-request that adds its id to `STORY_RELEASED`, in story order, once the app
-build that draws it is in the stores. The server refuses to start with a
-list that skips a chapter or names one the catalog doesn't have.
+looks at the login, and no stage starts or is saved. Turning it on in
+production is the owner's call. A release row names a chapter, whether it
+is out, its planned day (US Pacific, shown on the world map while it
+isn't out: "Chapter 3 · out next Friday") and, if a build drew it wrong,
+the content version apps need for it. A chapter is released, in a pull
+request, once Apple has approved the build that carries it. The server
+refuses to start with rows out of story order, a released row after one
+that isn't, or a date that isn't a day.
 
 ## Content is data
 
@@ -26,6 +30,8 @@ list that skips a chapter or names one the catalog doesn't have.
 - `types.ts`: a chapter, its stages (kind, court, foes, allies, rules,
   three star goals, prerequisites, first-clear reward) and star chests;
 - `star-goals.ts`: the goals a stage's stars ask for, and star bits;
+- each stage also names its Encore's bot level: the stage again, at Hard,
+  once its three stars are won, paying no coins or XP of its own;
 - `chapters/c1.ts`: chapter 1's rows (a draft until it ships);
 - `catalog.ts`: every chapter, lookups, and `storyCatalogProblems`, the
   rules every catalog is held to (`tests/unit/story-catalog.test.ts`);
@@ -42,6 +48,8 @@ point at them.
 
 - `arena_story_stages` (player, stage): star bits (only ever more), best
   time, clears;
+- a won Encore is kept on the stage's row (`encore_at`), only once the
+  stage has three stars, and pays nothing;
 - `arena_story_claims` (player, ref): one row per reward ever paid.
 
 A won stage is saved by `arena_story_record_stage` (service role only),
@@ -68,16 +76,18 @@ from `arena_profiles`, so deleting an account removes them.
 
 The iPhone app carries its own copy of the game, so the server meets apps
 that don't know a chapter, a stage or a reward item. Each build carries
-`STORY_CONTENT_VERSION` and sends it with every story request
+`STORY_CONTENT` and sends it with every story request
 (`GET /api/story?content=<n>`). Every chapter, stage and reward item
 names the version that first carried it (`since`). The server shows an
-app only rows no newer than its version, and checks the same before a
-stage starts (`server.story.stageToStart`). An app that sends no version,
-every app built before story mode, is shown no chapter, only a count of
-the chapters out that it can't show (`newer`), for a "needs the new
-version" card.
+app only rows no newer than its version (and the chapter's release row's
+`minContent`), and checks the same before a stage starts
+(`server.story.stageToStart`). An app that sends no version, every app
+built before story mode, is shown no chapter. The chapters out that an
+app can't show come as their numbers only (`needsUpdate`), for a "needs
+the new version" card, and those announced as their numbers and days
+(`upcoming`): never their ids.
 
 The rule: a change that adds a row an app must draw raises
-`STORY_CONTENT_VERSION` and gives the row that version. A row an app build
-has shipped with never changes what an app must draw; a changed stage is
-a new stage id.
+`STORY_CONTENT` and gives the row that version. A row an app build has
+shipped with never changes what an app must draw; a changed stage is a
+new stage id.

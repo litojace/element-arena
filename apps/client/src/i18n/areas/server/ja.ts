@@ -158,6 +158,7 @@ const lines: Lines<typeof server> = {
   "server.story.notOut": "そのストーリーステージはまだ公開されてないよ。",
   "server.story.locked": "先に前のステージをクリアしてね。",
   "server.story.update": "このストーリーステージを遊ぶにはアプリを更新してね。",
+  "server.story.encore": "三つ星を全部取ったらアンコールに挑めるよ。",
 
   "server.friends.choose": "フレンドを選んでね。",
   "server.friends.chooseInvite": "招待するフレンドを選んでね。",

@@ -15,15 +15,23 @@ import { storyStage } from "../../../../packages/shared/src/story/catalog.js";
 import {
   buildStoryState,
   stageOpen,
+  stageStars,
   storyProgressSchema,
+  type StoryProgress,
   type StoryState,
 } from "../../../../packages/shared/src/story/progress.js";
-import { knownChapter } from "../../../../packages/shared/src/story/releases.js";
+import {
+  contentNeeded,
+  knownChapter,
+} from "../../../../packages/shared/src/story/releases.js";
 import {
   storyStageReceipt,
   type StoryStageRecorded,
 } from "../../../../packages/shared/src/story/rewards.js";
-import { isWinStars } from "../../../../packages/shared/src/story/star-goals.js";
+import {
+  ALL_STARS,
+  isWinStars,
+} from "../../../../packages/shared/src/story/star-goals.js";
 import type {
   StoryChapter,
   StoryStage,
@@ -33,14 +41,20 @@ import { AccountError, type AccountProvider } from "../accounts.js";
 import type { StoryConfig } from "./config.js";
 import type { StoryStore } from "./store.js";
 
-/** A stage the room won: who, which, the stars it earned, how long, with whom. */
+/**
+ * A stage the room won: who, which, the stars it earned, how long, with
+ * whom, and whether it was the stage's Encore (no rewards of its own).
+ */
 export interface StoryStageWon {
   accountId: string;
   stageId: StoryStageId;
   stars: number;
   seconds: number;
   champion: CharacterId;
+  encore?: boolean;
 }
+
+type Found = { chapter: StoryChapter; stage: StoryStage };
 
 export interface StoryService {
   readonly enabled: boolean;
@@ -48,14 +62,16 @@ export interface StoryService {
   state(token: string, content: number): Promise<StoryState>;
   /**
    * The stage, if this player may start it now from an app with `content`:
-   * story mode on, its chapter released and known to the app, the stage
-   * known to the app and open in their progress. Throws why not.
+   * story mode on, its chapter released and shown to the app, the stage
+   * known to the app and open in their progress (its Encore: its three
+   * stars won). Throws why not.
    */
   stageToStart(
     accountId: string,
     stageId: StoryStageId,
     content: number,
-  ): Promise<{ chapter: StoryChapter; stage: StoryStage }>;
+    encore?: boolean,
+  ): Promise<Found>;
   /** Save a won stage and pay what is due, once (the stage's room, at its end). */
   recordStage(won: StoryStageWon): Promise<StoryStageRecorded>;
 }
@@ -68,16 +84,19 @@ export function createStoryService(
   store: StoryStore | undefined,
   log: (event: string, details: Record<string, unknown>) => void,
 ): StoryService {
-  const { catalog, released } = config;
+  const { catalog, releases } = config;
+  const rowOf = (chapter: StoryChapter) =>
+    releases.find((r) => r.chapter === chapter.id);
+  const live = () => catalog.filter((c) => rowOf(c)?.released);
   // Refusals a player may read say what to do; the stage and its reason
   // go in `detail`, for the log.
   const closed = () =>
     new AccountError(404, "Story mode isn't open yet.", "story mode is off");
   /** A released stage and its chapter, or a refusal naming the stage. */
-  const releasedStage = (stageId: StoryStageId) => {
+  const releasedStage = (stageId: StoryStageId): Found => {
     if (!config.enabled) throw closed();
     const found = storyStage(stageId, catalog);
-    if (!found || !released.includes(found.chapter.id))
+    if (!found || !rowOf(found.chapter)?.released)
       throw new AccountError(
         404,
         "That story stage isn't out yet.",
@@ -90,19 +109,27 @@ export function createStoryService(
       throw new AccountError(503, "Story progress needs server storage.");
     return store;
   };
-  const live = () => catalog.filter((c) => released.includes(c.id));
-  /** Throws unless the stage is open in the player's saved progress. */
+  /** The player's progress, if the stage (or its Encore) is open in it; else a refusal. */
   const mustBeOpen = async (
     accountId: string,
-    found: { chapter: StoryChapter; stage: StoryStage },
-  ) => {
+    found: Found,
+    encore: boolean,
+  ): Promise<StoryProgress> => {
     const progress = await storage().progressOf(accountId);
-    if (!stageOpen(progress, found.chapter, found.stage, live()))
+    const open = stageOpen(progress, found.chapter, found.stage, live());
+    if (!open)
       throw new AccountError(
         409,
         "Clear the stages before this one first.",
         `story stage ${found.stage.id}: not open in the player's progress`,
       );
+    if (encore && stageStars(progress, found.stage.id) !== ALL_STARS)
+      throw new AccountError(
+        409,
+        "Win all three stars first to play the Encore.",
+        `story stage ${found.stage.id}: Encore before three stars`,
+      );
+    return progress;
   };
 
   return {
@@ -112,22 +139,25 @@ export function createStoryService(
       const progress = storyProgressSchema.parse(
         await provider.rpc(token, "arena_story_state", {}),
       );
-      return buildStoryState(progress, released, content, catalog);
+      return buildStoryState(progress, releases, content, catalog);
     },
-    async stageToStart(accountId, stageId, content) {
+    async stageToStart(accountId, stageId, content, encore = false) {
       const found = releasedStage(stageId);
-      const known = knownChapter(found.chapter, content);
+      const needs = contentNeeded(found.chapter, rowOf(found.chapter));
+      const known =
+        content >= needs ? knownChapter(found.chapter, content) : undefined;
       if (!known?.stages.some((s) => s.id === stageId))
         throw new AccountError(
           426,
           "Update the app to play this story stage.",
-          `story stage ${stageId}: needs content ${found.stage.since}, the app has ${content}`,
+          `story stage ${stageId}: needs content ${Math.max(needs, found.stage.since)}, the app has ${content}`,
         );
-      await mustBeOpen(accountId, found);
+      await mustBeOpen(accountId, found, encore);
       return found;
     },
     async recordStage(won) {
       const found = releasedStage(won.stageId);
+      const encore = won.encore === true;
       if (
         !isWinStars(won.stars) ||
         !(won.seconds > 0 && won.seconds <= 3600) ||
@@ -137,13 +167,14 @@ export function createStoryService(
         throw new Error(
           `Story stage ${won.stageId}: not a win (stars ${won.stars}, ${won.seconds} s, ${won.champion}).`,
         );
-      await mustBeOpen(won.accountId, found);
+      await mustBeOpen(won.accountId, found, encore);
       const recorded = await storage().recordStage(
-        storyStageReceipt(found.chapter, won),
+        storyStageReceipt(found.chapter, { ...won, encore }),
       );
       // Which stage paid what (no account: its rows are the per-player record).
       log("arena-story-stage", {
         stage: won.stageId,
+        encore,
         stars: recorded.stars,
         added: recorded.added,
         paid: recorded.paid.map((p) => p.ref),

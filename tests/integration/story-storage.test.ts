@@ -55,6 +55,7 @@ const won = (
     stars,
     seconds: 75,
     champion,
+    encore: false,
   });
 /**
  * What the story paid an account (its coin ledger's "story" rows: XP's
@@ -162,11 +163,12 @@ it("pays a first clear once, and a replay with any champion nothing", async () =
   expect(first).toEqual({
     stars: 0b001,
     added: 0b001,
+    encore: false,
     paid: [
       {
         ref: "stage:c1-t1",
         coins: 50,
-        xp: 60,
+        xp: 100,
         shards: 2,
         titles: [],
         items: [],
@@ -175,8 +177,8 @@ it("pays a first clear once, and a replay with any champion nothing", async () =
   });
   const after = await wealth(ana);
   expect(after.coins).toBe(start.coins + 50);
-  // 60 XP and the Daily Spark's bonus on a day's first XP (journey.ts).
-  expect(after.xp).toBeGreaterThanOrEqual(start.xp + 60);
+  // 100 XP and the Daily Spark's bonus on a day's first XP (journey.ts).
+  expect(after.xp).toBeGreaterThanOrEqual(start.xp + 100);
   expect(after.shards).toBe(start.shards + 2);
   // The same stage again, ten times, with the same champion and another:
   // stars may grow, nothing is paid.
@@ -205,7 +207,13 @@ it("pays a first clear once, and a replay with any champion nothing", async () =
       ),
     ).toBe(1);
   const row = (await state(ana)).stages[0];
-  expect(row).toEqual({ id: "c1-t1", stars: 1, bestSeconds: 75, clears: 11 });
+  expect(row).toEqual({
+    id: "c1-t1",
+    stars: 1,
+    bestSeconds: 75,
+    clears: 11,
+    encore: false,
+  });
 });
 
 it("only ever adds stars, and keeps the best time", async () => {
@@ -231,7 +239,39 @@ it("only ever adds stars, and keeps the best time", async () => {
     JSON.stringify({ ...won(ana, "c1-t2"), seconds: 300 }),
   ]);
   const t2 = (await state(ana)).stages.find((s) => s.id === "c1-t2");
-  expect(t2).toEqual({ id: "c1-t2", stars: 7, bestSeconds: 42.5, clears: 5 });
+  expect(t2).toEqual({
+    id: "c1-t2",
+    stars: 7,
+    bestSeconds: 42.5,
+    clears: 5,
+    encore: false,
+  });
+});
+
+it("keeps an Encore only after three stars, and pays nothing for it", async () => {
+  const encore = (stageId: string) => ({ ...won(ana, stageId), encore: true });
+  const before = await wealth(ana);
+  // c1-t1 has one star: no Encore yet, and nothing saved.
+  await expect(record(encore("c1-t1"))).rejects.toThrow(
+    /Encore opens with all three stars/,
+  );
+  // c1-t2 has all three (the test before): its Encore is kept, once and again.
+  for (let i = 0; i < 3; i++)
+    expect(await record(encore("c1-t2"))).toEqual({
+      stars: 7,
+      added: 0,
+      encore: true,
+      paid: [],
+    });
+  expect(await wealth(ana)).toEqual(before);
+  const rows = (await state(ana)).stages;
+  expect(rows.find((s) => s.id === "c1-t1")?.encore).toBe(false);
+  expect(rows.find((s) => s.id === "c1-t2")).toMatchObject({
+    encore: true,
+    clears: 8,
+  });
+  // A plain win after it keeps the Encore.
+  expect((await record(won(ana, "c1-t2", 0b111))).encore).toBe(true);
 });
 
 it("pays each star chest once, when the chapter's stars reach it", async () => {

@@ -146,6 +146,7 @@ const lines: Lines<typeof server> = {
   "server.story.notOut": "Màn cốt truyện này chưa ra mắt đâu.",
   "server.story.locked": "Qua các màn trước đã rồi mới tới màn này nha.",
   "server.story.update": "Cập nhật app để chơi màn cốt truyện này nha.",
+  "server.story.encore": "Lấy đủ ba sao trước rồi mới chơi Encore nha.",
 
   "server.friends.choose": "Chọn một người bạn nha.",
   "server.friends.chooseInvite": "Chọn một người bạn để mời nha.",

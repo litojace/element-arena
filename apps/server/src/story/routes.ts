@@ -8,7 +8,7 @@
  *
  * There is no route that saves a stage: only the game server decides a
  * stage was won, in the stage's room (service.ts, `recordStage`).
- * While story mode is off (STORY_MODE, config.ts) the route answers 404,
+ * While story mode is off (STORY_ENABLED, config.ts) the route answers 404,
  * before it looks at the login, as if it weren't there.
  */
 import type { Express, NextFunction, Request, Response } from "express";

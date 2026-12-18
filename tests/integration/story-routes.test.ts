@@ -1,10 +1,8 @@
 import { afterEach, expect, it } from "vitest";
 import { createArenaServer } from "../../apps/server/src/server";
-import {
-  STORY_RELEASED,
-  storyConfig,
-  storyReleaseProblems,
-} from "../../apps/server/src/story/config";
+import { storyConfig } from "../../apps/server/src/story/config";
+import { STORY_RELEASES } from "../../apps/server/src/story/releases";
+import { storyReleaseProblems } from "../../packages/shared/src/story/releases";
 import type { StoryStore } from "../../apps/server/src/story/store";
 import { fakeAccounts } from "../helpers/accounts";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
@@ -52,8 +50,9 @@ async function start(
       receipts.push(receipt);
       return {
         stars: receipt.stars,
-        added: receipt.stars,
-        paid: [receipt.firstClear],
+        added: receipt.encore ? 0 : receipt.stars,
+        encore: receipt.encore,
+        paid: receipt.encore ? [] : [receipt.firstClear],
       };
     },
   };
@@ -62,7 +61,16 @@ async function start(
     accounts: accounts.provider,
     autoTick: false,
     connectionLog: (event, details) => log.push([event, details]),
-    story: { ...story, store },
+    story: {
+      enabled: story.enabled,
+      catalog: story.catalog,
+      // The test names the chapters out; the release list's rows say so.
+      releases: (story.released ?? []).map((chapter) => ({
+        chapter,
+        released: true,
+      })),
+      store,
+    },
   });
   await new Promise<void>((resolve) =>
     server!.http.listen(0, "127.0.0.1", resolve),
@@ -88,20 +96,20 @@ const won = (accountId: string, stageId: string, stars = 0b001) => ({
 });
 
 it("is off on production: no switch, nothing released", () => {
-  const before = process.env.STORY_MODE;
-  delete process.env.STORY_MODE;
+  const before = process.env.STORY_ENABLED;
+  delete process.env.STORY_ENABLED;
   try {
-    expect(storyConfig()).toMatchObject({ enabled: false, released: [] });
-    process.env.STORY_MODE = "yes";
+    expect(storyConfig()).toMatchObject({ enabled: false, releases: [] });
+    process.env.STORY_ENABLED = "yes";
     expect(storyConfig().enabled).toBe(false);
-    process.env.STORY_MODE = "on";
+    process.env.STORY_ENABLED = "on";
     expect(storyConfig().enabled).toBe(true);
   } finally {
-    if (before === undefined) delete process.env.STORY_MODE;
-    else process.env.STORY_MODE = before;
+    if (before === undefined) delete process.env.STORY_ENABLED;
+    else process.env.STORY_ENABLED = before;
   }
-  expect(STORY_RELEASED).toEqual([]);
-  expect(storyReleaseProblems(STORY_RELEASED, STORY_CHAPTERS)).toEqual([]);
+  expect(STORY_RELEASES).toEqual([]);
+  expect(storyReleaseProblems(STORY_RELEASES, STORY_CHAPTERS)).toEqual([]);
 });
 
 it("answers as if it weren't there while switched off", async () => {
@@ -146,7 +154,7 @@ it("asks for a login, then shows the player's own state", async () => {
   const { status, body } = await json(await s.get("/api/story?content=1"));
   expect(status).toBe(200);
   const state = body as StoryState;
-  expect(state).toMatchObject({ content: 1, newer: 0 });
+  expect(state).toMatchObject({ content: 1, needsUpdate: [], upcoming: [] });
   expect(state.chapters.map((c) => [c.id, c.open, c.stars])).toEqual([
     ["c1", true, 0],
   ]);
@@ -165,7 +173,8 @@ it("shows nothing released, and an old app nothing it can't draw", async () => {
   expect((await json(await none.get("/api/story?content=1"))).body).toEqual({
     content: 1,
     chapters: [],
-    newer: 0,
+    needsUpdate: [],
+    upcoming: [],
   });
   await none.server.close();
   // An app from before story mode sends no content version: it is told
@@ -179,7 +188,8 @@ it("shows nothing released, and an old app nothing it can't draw", async () => {
     expect((await json(await s.get(path))).body, path).toEqual({
       content: 0,
       chapters: [],
-      newer: 1,
+      needsUpdate: [{ order: 1 }],
+      upcoming: [],
     });
 });
 
@@ -206,12 +216,12 @@ it("cuts a released chapter to the stages the app knows", async () => {
   const s = await start({ enabled: true, released: ["c1", "c2"], catalog });
   const old = (await json(await s.get("/api/story?content=1")))
     .body as StoryState;
-  expect(old.newer).toBe(1);
+  expect(old.needsUpdate).toEqual([{ order: 2 }]);
   expect(old.chapters.map((c) => c.id)).toEqual(["c1"]);
   expect(old.chapters[0].stages.map((x) => x.id)).not.toContain("c1-s3");
   const fresh = (await json(await s.get("/api/story?content=2")))
     .body as StoryState;
-  expect(fresh.newer).toBe(0);
+  expect(fresh.needsUpdate).toEqual([]);
   expect(fresh.chapters.map((c) => c.id)).toEqual(["c1", "c2"]);
   // Chapter 2 waits for chapter 1's Keeper.
   expect(fresh.chapters[1].open).toBe(false);
@@ -269,7 +279,8 @@ it("saves a stage only when it is released, open and won", async () => {
     chapterId: "c1",
     stars: 0b101,
     champion: "terradon",
-    firstClear: { ref: "stage:c1-t2", coins: 50, xp: 60, shards: 2 },
+    encore: false,
+    firstClear: { ref: "stage:c1-t2", coins: 50, xp: 100, shards: 2 },
   });
   expect(s.receipts[0].chests.map((c) => c.ref)).toEqual([
     "chest:c1:10",
@@ -280,6 +291,7 @@ it("saves a stage only when it is released, open and won", async () => {
   const line = s.log.find(([event]) => event === "arena-story-stage")!;
   expect(line[1]).toEqual({
     stage: "c1-t2",
+    encore: false,
     stars: 0b101,
     added: 0b101,
     paid: ["stage:c1-t2"],
@@ -288,15 +300,68 @@ it("saves a stage only when it is released, open and won", async () => {
   expect(JSON.stringify(line)).not.toContain(s.account.id);
 });
 
-it("refuses a release list with a gap or an unknown chapter", () => {
-  expect(storyReleaseProblems(["c2"], STORY_CHAPTERS)).toEqual([
-    "released chapter c2 is not in the catalog",
-  ]);
-  const c2 = { ...CHAPTER_1, id: "c2", order: 2, after: "c1" };
-  expect(storyReleaseProblems(["c2"], [CHAPTER_1, c2])).toEqual([
-    "released chapter c2 is out of order: place 1 is c1",
-  ]);
-  expect(() => storyConfig({ released: ["c9"] })).toThrow(
-    /release list: released chapter c9 is not in the catalog/,
+it("refuses to start with a release list that can't open", () => {
+  expect(() =>
+    storyConfig({ releases: [{ chapter: "c9", released: true }] }),
+  ).toThrow(/release list: release row 1 \(c9\): not a chapter of the catalog/);
+});
+
+it("announces a chapter not out yet by its number and day", async () => {
+  const accounts = fakeAccounts();
+  accounts.provider.rpc = async () => ({ stages: [], claims: [] });
+  server = createArenaServer({
+    accounts: accounts.provider,
+    autoTick: false,
+    story: {
+      enabled: true,
+      releases: [{ chapter: "c1", released: false, date: "2027-01-15" }],
+      store: null,
+    },
+  });
+  await new Promise<void>((resolve) =>
+    server!.http.listen(0, "127.0.0.1", resolve),
   );
+  const address = server.http.address();
+  if (!address || typeof address === "string") throw Error("No address");
+  const { token, account } = accounts.add(false);
+  const r = await fetch(
+    `http://127.0.0.1:${address.port}/api/story?content=1`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  expect(await r.json()).toEqual({
+    content: 1,
+    chapters: [],
+    needsUpdate: [],
+    upcoming: [{ order: 1, date: "2027-01-15" }],
+  });
+  await expect(
+    server.story.stageToStart(account.id, "c1-t1", 1),
+  ).rejects.toThrow(/That story stage isn't out yet/);
+});
+
+it("opens a stage's Encore only after its three stars", async () => {
+  const s = await start(
+    { enabled: true, released: ["c1"] },
+    {
+      stages: [
+        { id: "c1-t1", stars: 7, bestSeconds: 60, clears: 3, encore: false },
+        { id: "c1-t2", stars: 3, bestSeconds: 60, clears: 1, encore: false },
+      ],
+      claims: ["stage:c1-t1", "stage:c1-t2"],
+    },
+  );
+  const story = s.server.story;
+  expect(
+    (await story.stageToStart(s.account.id, "c1-t1", 1, true)).stage.id,
+  ).toBe("c1-t1");
+  await expect(
+    story.stageToStart(s.account.id, "c1-t2", 1, true),
+  ).rejects.toThrow(/Win all three stars first to play the Encore/);
+  await expect(
+    story.recordStage({ ...won(s.account.id, "c1-t2"), encore: true }),
+  ).rejects.toThrow(/Win all three stars first/);
+  await story.recordStage({ ...won(s.account.id, "c1-t1"), encore: true });
+  expect(s.receipts.map((r) => [r.stageId, r.encore])).toEqual([
+    ["c1-t1", true],
+  ]);
 });

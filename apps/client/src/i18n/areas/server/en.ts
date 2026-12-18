@@ -171,6 +171,7 @@ export const server = {
   "server.story.notOut": "That story stage isn't out yet.",
   "server.story.locked": "Clear the stages before this one first.",
   "server.story.update": "Update the app to play this story stage.",
+  "server.story.encore": "Win all three stars first to play the Encore.",
 
   // Friends, invitations and the party.
   "server.friends.choose": "Choose a friend.",

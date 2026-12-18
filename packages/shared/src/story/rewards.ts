@@ -62,6 +62,8 @@ export interface StoryStageReceipt {
   stars: number;
   seconds: number;
   champion: CharacterId;
+  /** The stage's Encore: saved, and pays nothing (its rewards are sets, later). */
+  encore: boolean;
   firstClear: StoryPayout;
   chests: (StoryPayout & { stars: number })[];
 }
@@ -75,6 +77,8 @@ export const storyStageRecordedSchema = z
   .object({
     stars: z.number().int().min(1).max(7),
     added: z.number().int().min(0).max(7),
+    /** The stage's Encore has been won (by this fight or before). */
+    encore: z.boolean(),
     paid: z.array(storyPayoutSchema),
   })
   .strict();
@@ -88,6 +92,7 @@ export function storyStageReceipt(
     stars: number;
     seconds: number;
     champion: CharacterId;
+    encore: boolean;
   },
 ): StoryStageReceipt {
   const stage = chapter.stages.find((s) => s.id === won.stageId);

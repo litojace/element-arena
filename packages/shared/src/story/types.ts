@@ -15,7 +15,7 @@
  * server never shows an app a row newer than the app says it knows.
  */
 import type { ArcadeId } from "../arcade.js";
-import type { ArenaId, CharacterId } from "../index.js";
+import type { ArenaId, CharacterId, MutatorId } from "../index.js";
 import type { RaidBossId } from "../raid-roster.js";
 import type { SpireEliteMechanic, SpireRole } from "../spire.js";
 import type { StarGoal } from "./star-goals.js";
@@ -30,11 +30,12 @@ export type StoryBotLevel = "easy" | "normal" | "hard";
 
 /**
  * What a stage is, which decides the room it runs in (04-systems.md,
- * section 3): a duel or a team fight in `Arena` with bots, a rule stage in
- * `ArcadeArena`, waves and an elite in a Spire room, the Keeper in its raid.
+ * section 3): a duel, a team fight or a free-for-all in `Arena` with bots,
+ * waves and an elite in a Spire room, the Keeper in its raid. A stage's
+ * rules (below) change any of them.
  */
 export type StoryStageKind =
-  "duel" | "teams" | "waves" | "rule" | "elite" | "keeper";
+  "duel" | "teams" | "ffa" | "waves" | "elite" | "keeper";
 
 /**
  * Where a stage is fought: one of the game's courts, the Spire's court of a
@@ -58,14 +59,15 @@ export interface StoryFoe {
 }
 
 /**
- * A rule a stage adds: an arcade event's rule on the stage's court, no
- * ultimates, a body to keep alive (`escort`), or the Keeper's story phase.
+ * A rule a stage adds: one of the game's room rules (`MUTATORS`), an
+ * arcade event's rule on the stage's court, no ultimates, or a body to
+ * keep alive (`escort`).
  */
 export type StoryRule =
+  | { kind: "mutator"; id: MutatorId }
   | { kind: "arcade"; event: ArcadeId }
   | { kind: "no-ultimate" }
-  | { kind: "escort" }
-  | { kind: "story-phase" };
+  | { kind: "escort" };
 
 /**
  * A reward: coins, XP, Void Shards (to the champion the stage was won
@@ -89,6 +91,8 @@ export interface StoryStage {
   id: StoryStageId;
   /** The main trail (T1…T8) or a side stage behind a side quest (S1, S2). */
   trail: "main" | "side";
+  /** A side stage's place in the stage list: after this trail stage (null on the trail). */
+  follows: StoryStageId | null;
   kind: StoryStageKind;
   place: StoryPlace;
   foes: readonly StoryFoe[];
@@ -101,6 +105,11 @@ export interface StoryStage {
   goals: readonly [StarGoal, StarGoal, StarGoal];
   /** Stages that must be cleared before this one opens. */
   after: readonly StoryStageId[];
+  /**
+   * The Encore's bot level: the stage again, harder, once its three stars
+   * are won. It pays no coins or XP of its own (05-rewards.md).
+   */
+  encore: StoryBotLevel;
   /** Paid once, at the first clear. */
   firstClear: StoryReward;
   since: number;

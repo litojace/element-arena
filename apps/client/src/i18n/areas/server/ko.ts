@@ -152,6 +152,7 @@ const lines: Lines<typeof server> = {
   "server.story.locked": "먼저 앞의 스테이지를 클리어해 주세요.",
   "server.story.update":
     "이 스토리 스테이지를 플레이하려면 앱을 업데이트해 주세요.",
+  "server.story.encore": "별 세 개를 모두 따야 앙코르를 플레이할 수 있어요.",
 
   "server.friends.choose": "친구를 골라 주세요.",
   "server.friends.chooseInvite": "초대할 친구를 골라 주세요.",
