@@ -49,6 +49,19 @@ const PET_PRICES = Object.fromEntries(
 const PLAN_PRICES = Object.fromEntries(
   PET_PLANS.map((p) => [p.id, { price: p.price, days: p.days }]),
 );
+/** An account that has adopted `skin`'s pet, wears that skin and takes it along. */
+export const taking = (skin: string): ShopServer => {
+  const species = skin.split("-")[1];
+  return {
+    pets: {
+      pets: { [species]: { adopted: true, trialUsed: true, powerUntil: null } },
+      skins: skin.endsWith("-classic") ? [] : [skin],
+      active: species,
+      wearing: skin.endsWith("-classic") ? {} : { [species]: skin },
+    },
+  };
+};
+
 export async function shopServer(page: Page, o: ShopServer = {}) {
   await page.route(/\/fake-api\.ts(?:\?|$)/, async (route) => {
     const response = await route.fetch();
