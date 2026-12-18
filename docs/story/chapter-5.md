@@ -4,10 +4,9 @@ vi: "Nhân Vật Chính" · Light · Keeper: Prismell (id `prismatail`) ·
 leads: Lumoth (arc) and Sunbara; Halcyra arrives fashionably late ·
 40–50 minutes on a first pass.
 
-Checked against `29cdd54` (main as cut into `claude/story-design`, 17 Dec,
-7:16 PM PT). GitHub answered 503 to every fetch of origin/main while this
-was written (18 Dec, about 12:10 PM PT), so newer main was not read: see
-section 14.
+Checked against origin/main `758ede8` (18 Dec, 11:44 AM PT). The facts
+were read at `29cdd54` while GitHub answered 503, then every source file
+named in section 14 was diffed against `758ede8`: none had changed.
 
 Design only. Reward numbers are [05-rewards.md](05-rewards.md)'s; fight
 numbers (health, pars) are starting points, to be measured with the
@@ -992,7 +991,8 @@ region.
 
 ## 14. What was checked, and what was not
 
-Checked, in the code as of `29cdd54`:
+Checked, in the code at `29cdd54` and unchanged at origin/main `758ede8`
+(every file below diffed, 18 Dec, about 12:40 PM PT):
 
 - Champions, elements, skills and descriptions (`packages/shared/src/characters.ts`):
   Lumoth (Light; Eyespot Flash stuns "those aiming at you"; Radiant
@@ -1026,10 +1026,6 @@ Checked, in the code as of `29cdd54`:
 
 Not checked:
 
-- **Newer main.** GitHub returned 503 to `git fetch origin main` all
-  through this session's writing (18 Dec, about 12:10–12:30 PM PT), so
-  these facts are as of `29cdd54` (17 Dec). The lead or the build should
-  re-check them against main.
 - That the chapters 2–4 session hasn't also used these pet looks: claimed
   by message to that session (18 Dec); its answer is in my report to the
   lead.
