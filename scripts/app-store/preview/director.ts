@@ -129,7 +129,11 @@ const CLEAR = {
   /** How far it may move up or down for a name, and by how much a try. */
   pan: 160,
   panStep: 4,
-  /** A 1 % draw back costs as much as a move of this many world units. */
+  /**
+   * What drawing back by the game's whole zoom would cost, in world units
+   * of moving up or down: a 1 % draw back (0.01) costs a hundredth of it,
+   * 2.5 units.
+   */
   zoomCost: 250,
 };
 
