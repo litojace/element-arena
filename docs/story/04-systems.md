@@ -196,7 +196,9 @@ Fairness: every Keeper's story stage keeps the raid's honesty rules
   New: the panel frame, the bubble with its tail, lettered sound.
 - **Colour by the rules:** bubbles are cream with ink words (words are ink
   or cream). A speaker's name tag takes its element token (`--el-*`), a
-  Keeper's its roster colour. Lettered sound takes the element's colour.
+  Keeper's its roster colour. Lettered sound is cream with an ink edge and
+  the element's colour as its hard shadow (filled with the element's
+  colour it vanished on a panel of that colour: seen in the mock).
   **Skip** is not leaving (it is a panel's own close) and stays an ink
   block; **Next** is gold (what to press). Reply choices are ink blocks;
   the chosen one turns cream.
@@ -293,6 +295,13 @@ canvas on a 4 GB Android (docs/performance-sweep-2026-11-25.md, L7). So:
   1/3") and a list behind it. A tap on a quest shows its place on the
   region's map (the Plaza's map sheet, `plaza-map.ts`, given the region's
   `WalkMap`).
+- **The region's HUD** (mock 2): the Plaza's, with the Plaza-only pieces
+  out (Today, gifts, the album, the Lobby | Plaza switch, chat) and the
+  story's in: a red **Map** button (leaving the region), the region's name
+  plate with its chapter and element, the chapter's stars, the quest chip,
+  and **Talk** where the Plaza's interact button sits. Coins, the gear, the
+  clock, the region's Map, Emote, Dash and Jump stay where players know
+  them.
 - **Bag:** what a quest has you carrying (three letters, an amber plug).
   It is small on purpose: a row of at most six, no numbers, nothing to
   manage. Collectibles don't go in it; they go to the Notebook.
@@ -318,7 +327,8 @@ each a medallion in its Keeper's colour (the roster colours:
 `RAID_BOSSES[id].color`) with the Keeper's splash portrait
 (`art/raid-splash/`), its stars (n/30), and a lock that says what opens
 it. The selected region's card: the chapter's title, its leads, "Continue"
-in gold. A mock: `mockups/03-world-map.png`.
+in gold. A mock:
+[mockups/03-world-map-en.webp](mockups/03-world-map-en.webp).
 
 **A colour for the mode.** The story has none yet (rule 3: pick a new
 colour only for what has none, and say so). Proposed: `--mode-story`, a
@@ -337,7 +347,8 @@ near Practice's sand. The owner picks.
   Đường): a signboard beside the arch, a new entry in `PLAZA_SPOTS` (reach,
   icon, label "Story") and in `PLAZA_PLACES` (so the Plaza's map and Today
   list show it), whose action opens the world map. Data, as the Plaza's
-  places already are. A mock: `mockups/04-plaza-gate.png`.
+  places already are. A mock:
+  [mockups/04-plaza-gate-en.webp](mockups/04-plaza-gate-en.webp).
 - **PLAY.** A Story tile on PLAY's Solo tab with the other tiles (Vs AI,
   Practice, Raids, Spire), in `--mode-story` on its icon and top edge
   (`TILE_FIELD` in `play-modes.ts`). It opens the world map directly.

@@ -43,7 +43,8 @@ three places, and the chapter is the work of opening it.
 ```
 
 A mock of one corner (Pillarfoot's square), drawn with the Plaza's art kit:
-`mockups/02-region-corner.png`.
+[mockups/02-region-corner-en.webp](mockups/02-region-corner-en.webp)
+([Vietnamese](mockups/02-region-corner-vi.webp)).
 
 | Area                  | What is there                                                                                                                                              | Opens                      |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
@@ -291,8 +292,9 @@ in and out").
 ## Sample panels
 
 Fifteen panels from the chapter, in English and Vietnamese, for the owner
-to judge the voice. A mock of panel 3 as it would look in the game:
-`mockups/01-comic-panel.png`.
+to judge the voice. A mock of panels 2 and 3 as they would look in the game:
+[mockups/01-comic-panel-en.webp](mockups/01-comic-panel-en.webp)
+([Vietnamese](mockups/01-comic-panel-vi.webp)).
 
 How to read them: **Picture** names who is drawn and in which of the rig's
 real poses (`AnimationState`: idle, wave, hurt, victory, dash, basic,

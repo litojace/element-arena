@@ -54,7 +54,7 @@ estimates until the chapters can be played.
 | The finale                         |                   890 |
 | All collectibles                   |                   150 |
 | **Everything**                     |             **9,440** |
-| of which a first pass of the trail |   about 5,900 (below) |
+| of which a first pass of the trail |   about 6,200 (below) |
 
 XP: 7 × 790 + 390 = **5,920**. Shards: 7 × 26 + 16 = **198** to whichever
 champions you played, and 18 × 30 = **540** from friendship, 30 to each
@@ -86,7 +86,7 @@ halves of the game.
 
 A first pass is the eight trail stages (520), one side stage (50), two
 side quests (60) and the 10- and 20-star chests (200): 830 coins. Seven of
-those and the finale's trail come to about 5,900.
+those and the finale's trail come to about 6,200 (7 × 830, and the finale's five stages, 430).
 
 So a story chapter pays per minute a little under a raid's five paid
 clears, well over missions and matches, and it has no daily cap, because
@@ -132,9 +132,9 @@ rare.
 What the XP does besides: 5,920 XP takes a level 7 account to level 21
 (420 coins of level-ups at 30 a level, with the level rewards on the way:
 `levelCoins`, `LEVEL_MILESTONES` in `packages/shared/src/journey.ts`) and
-is seven and a half Season tiers at 800 XP and 50 coins a tier (about 370
-coins, within the month's 30 tiers). So the story's real coin total for a
-new player is near 10,200.
+fills seven Season tiers at 800 XP and 50 coins a tier (350 coins, within
+the month's 30 tiers). So the story's real coin total for a new player is
+near 10,200.
 
 ### What farming could get
 
@@ -146,7 +146,7 @@ new player is near 10,200.
 | A friend carrying you                    | Stages are solo. If co-op stages come later, first-clear pay is per account and needs the player to have been in the fight, as a raid's does                                                                                                                                                            |
 | A script that beats Easy bots            | It would earn one account's coins, once, and nothing it can sell. The same script earns 25 XP a match from the menu today                                                                                                                                                                               |
 | Golden Hour, bounties, streaks, rank     | None apply: a story stage is a bot match, and those are for matches against people                                                                                                                                                                                                                      |
-| Doing the whole story in a day           | Possible once all chapters are out: about 6 hours for a first pass, about 5,900 coins. It is not abuse (it is playing the game a lot), and it can't be repeated. See "Pacing"                                                                                                                           |
+| Doing the whole story in a day           | Possible once all chapters are out: about 6 hours for a first pass, about 6,200 coins. It is not abuse (it is playing the game a lot), and it can't be repeated. See "Pacing"                                                                                                                           |
 
 ### Something only it gives
 
@@ -195,7 +195,7 @@ comes from two things instead:
 - each chapter opens only when the one before it is cleared.
 
 If the owner wants a dial for later, when all eight are out and a new
-player could take 5,900 coins in a long day: open one chapter per Pacific
+player could take 6,200 coins in a long day: open one chapter per Pacific
 day per account. It costs one check in the function that opens a chapter,
 and changes no number above.
 
