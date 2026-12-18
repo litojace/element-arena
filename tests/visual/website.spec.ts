@@ -36,7 +36,7 @@ let errors: string[] = [];
 async function openSite(
   page: Page,
   hash = "",
-  /** Rewrites site.css on its way to the page (a browser without a feature). */
+  /** Rewrites the stylesheets on their way to the page (a browser without a feature). */
   css?: (text: string) => string,
 ) {
   errors = [];
@@ -68,7 +68,8 @@ async function openSite(
       "content-type": TYPES[path.extname(file)] ?? "application/octet-stream",
       "content-security-policy": CSP,
     };
-    if (css && file.endsWith("site.css"))
+    // Every stylesheet of the page (site.css, polish.css, backdrop.css).
+    if (css && file.endsWith(".css"))
       return route.fulfill({
         body: css(readFileSync(file, "utf8")),
         headers,
@@ -259,14 +260,35 @@ async function lowContrast(page: Page, where: string) {
 test.describe("website", () => {
   test.afterEach(() => expect(errors).toEqual([]));
 
-  test("a champion opens with the loop of each look in the strip", async ({
+  // The roster is a select screen (owner, 18 Dec: "A kết hợp C"): the first
+  // champion is on show from the start, a card picks another, and the page's
+  // address stays clean until the reader picks.
+  test("the select screen shows the first champion, without a hash", async ({
+    page,
+  }) => {
+    await openSite(page);
+    await expect(page.locator("#champ-name")).toHaveText("Voltkit");
+    await expect(
+      page.locator('.roster [data-champion="voltkit"]'),
+    ).toHaveAttribute("aria-current", "true");
+    expect(new URL(page.url()).hash).toBe("");
+  });
+
+  test("a card shows its champion, with the loop of each look in the strip", async ({
     page,
   }) => {
     await openSite(page);
     await page.locator("#champions").scrollIntoViewIfNeeded();
-    await page.click('.roster [data-champion="voltkit"]');
-    const dialog = page.locator("#champ");
-    await expect(dialog).toHaveJSProperty("open", true);
+    await page.click('.roster [data-champion="coilemur"]');
+    await expect(page.locator("#champ-name")).toHaveText("Coilemur");
+    await expect(
+      page.locator('.roster [data-champion="coilemur"]'),
+    ).toHaveAttribute("aria-current", "true");
+    await expect(
+      page.locator('.roster [data-champion="voltkit"]'),
+    ).not.toHaveAttribute("aria-current", "true");
+    expect(new URL(page.url()).hash).toBe("#champion-coilemur");
+    await page.click('[data-step="-1"]');
     await expect(page.locator("#champ-name")).toHaveText("Voltkit");
     const video = page.locator("#champ-video");
     // The Classic look first, its poster shown until the loop plays.
@@ -304,14 +326,70 @@ test.describe("website", () => {
     await page.click('[data-step="1"]');
     await expect(page.locator("#champ-name")).toHaveText("Coilemur");
     await expect(video).toHaveAttribute("src", "media/skins/coilemur.mp4");
-    await page.keyboard.press("Escape");
-    await expect(dialog).toHaveJSProperty("open", false);
   });
 
-  test("a link to a champion opens their panel", async ({ page }) => {
+  test("a link to a champion shows them on the stage", async ({ page }) => {
     await openSite(page, "#champion-pangrove");
     await expect(page.locator("#champ-name")).toHaveText("Pangrove");
+    await expect(page.locator(".champ-stage")).toBeInViewport();
   });
+
+  // The corner's back-to-top button sat on the stage's Ult tab on a phone
+  // (lead, 18 Dec); it steps aside while the select screen shows.
+  for (const [w, h] of [
+    [390, 844],
+    [844, 390],
+  ])
+    test(`back to top keeps off the skill tabs, ${w}x${h}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      const toTop = page.locator(".to-top");
+      await page
+        .locator(".champ-info .mv")
+        .filter({ hasText: /ult/i })
+        .first()
+        .evaluate((tab) => {
+          const r = tab.getBoundingClientRect();
+          scrollTo(0, scrollY + r.bottom - innerHeight + 30);
+        });
+      await expect(page.locator(".to-top.is-shown")).toHaveCount(1);
+      await expect(toTop).toBeHidden();
+      await page.locator("#shop").evaluate((s) => s.scrollIntoView());
+      await expect(toTop).toBeVisible();
+    });
+
+  // "Beta on TestFlight" broke in two at 844 px (lead, 18 Dec).
+  for (const [w, h] of [
+    [390, 844],
+    [667, 375],
+    [844, 390],
+    [1440, 900],
+  ])
+    test(`each store sticker is one line, ${w}x${h}`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      await page.evaluate(() => document.fonts.ready);
+      for (const sticker of await page.locator(".store-k").all()) {
+        const fit = await sticker.evaluate((k) => {
+          const lineHeight = parseFloat(getComputedStyle(k).lineHeight);
+          const card = k.closest(".store")!.getBoundingClientRect();
+          const r = k.getBoundingClientRect();
+          return {
+            text: k.textContent!.trim(),
+            lines: Math.round(
+              (k.clientHeight -
+                parseFloat(getComputedStyle(k).paddingTop) -
+                parseFloat(getComputedStyle(k).paddingBottom)) /
+                lineHeight,
+            ),
+            inside: r.right <= card.right + 0.5,
+          };
+        });
+        expect(fit, fit.text).toMatchObject({ lines: 1, inside: true });
+      }
+    });
 
   // The first screen says what the game is, offers Play now and shows
   // what's new, at every size (owner, 4 Dec: "players don't have to scroll
@@ -406,6 +484,16 @@ test.describe("website", () => {
   // resolution"): every picture on show, in every tab, has at least the
   // pixels it is drawn at (its drawn size times the screen's density, a
   // little slack for rounding), on a 3x phone both ways and a 2x desktop.
+  //
+  // One exception, the full-bleed hero's paintings (.hero-slide): the
+  // game's loading paintings are at most 1536 px (make-images.py, no larger
+  // master), and covering the whole first screen draws them up to 1.9x past
+  // that on a 3x phone held sideways and a 2x desktop (1x desktops and
+  // upright phones are sharp). The owner approved #1439 with that hero
+  // (18 Dec, 6:12 AM PT, through the lead); they named no fix, so the lead
+  // chose to accept the upscale on the hero alone. It is still capped at 2x
+  // past its pixels, so it cannot quietly get worse.
+  const HERO_UPSCALE_CAP = 2;
   for (const [w, h, dpr] of [
     [390, 844, 3],
     [852, 393, 3],
@@ -425,34 +513,40 @@ test.describe("website", () => {
         await openSite(page);
         const soft = new Map<string, string>();
         const look = async () => {
-          const found = await page.evaluate(async (dpr) => {
-            const out: string[] = [];
-            for (const img of document.querySelectorAll("img")) {
-              if (!img.offsetParent || !img.currentSrc) continue;
-              if (img.currentSrc.endsWith(".svg")) continue;
-              const r = img.getBoundingClientRect();
-              if (r.width < 60) continue;
-              img.loading = "eager";
-              await img.decode().catch(() => {});
-              // The file's own pixels (naturalWidth is divided by the
-              // density srcset chose).
-              const file = new Image();
-              file.src = img.currentSrc;
-              await file.decode().catch(() => {});
-              const cover = getComputedStyle(img).objectFit === "cover";
-              const fileRatio = file.naturalWidth / file.naturalHeight;
-              // A picture cut to cover a wider box is drawn by its height.
-              const drawn =
-                cover && fileRatio > r.width / r.height
-                  ? r.height * fileRatio
-                  : r.width;
-              if (file.naturalWidth < drawn * dpr * 0.9)
-                out.push(
-                  `${img.currentSrc.split("/img/")[1]} ${file.naturalWidth} px, drawn ${Math.round(drawn * dpr)}`,
-                );
-            }
-            return out;
-          }, dpr);
+          const found = await page.evaluate(
+            async ([dpr, cap]) => {
+              const out: string[] = [];
+              for (const img of document.querySelectorAll("img")) {
+                if (!img.offsetParent || !img.currentSrc) continue;
+                if (img.currentSrc.endsWith(".svg")) continue;
+                const r = img.getBoundingClientRect();
+                if (r.width < 60) continue;
+                img.loading = "eager";
+                await img.decode().catch(() => {});
+                // The file's own pixels (naturalWidth is divided by the
+                // density srcset chose).
+                const file = new Image();
+                file.src = img.currentSrc;
+                await file.decode().catch(() => {});
+                const cover = getComputedStyle(img).objectFit === "cover";
+                const fileRatio = file.naturalWidth / file.naturalHeight;
+                // A picture cut to cover a wider box is drawn by its height.
+                const drawn =
+                  cover && fileRatio > r.width / r.height
+                    ? r.height * fileRatio
+                    : r.width;
+                const enough = img.closest(".hero-slide")
+                  ? file.naturalWidth * cap >= drawn * dpr
+                  : file.naturalWidth >= drawn * dpr * 0.9;
+                if (!enough)
+                  out.push(
+                    `${img.currentSrc.split("/img/")[1]} ${file.naturalWidth} px, drawn ${Math.round(drawn * dpr)}`,
+                  );
+              }
+              return out;
+            },
+            [dpr, HERO_UPSCALE_CAP] as const,
+          );
           for (const f of found) soft.set(f.split(" ")[0], f);
         };
         await look();
@@ -528,7 +622,8 @@ test.describe("website", () => {
   // The hero's paintings (owner, 4 Dec: "some have too much left over at
   // the bottom; fix the crop"): each is framed round its fighters with its
   // own --fx, --fy and --z, never zoomed past 1.15 (sharp from a 1536 px
-  // painting on a 2x desktop) and never leaving a gap at an edge.
+  // painting on a 2x desktop) and never leaving a gap at an edge but the
+  // left, which fades into the words' ink.
   test("each hero painting is framed round its fighters, with no gap", async ({
     page,
   }) => {
@@ -550,8 +645,10 @@ test.describe("website", () => {
         return {
           set: ["--fx", "--fy", "--z"].every((k) => cs.getPropertyValue(k)),
           z: Number(cs.getPropertyValue("--z")),
+          // Its left edge may stand inside the words' ink (it slides
+          // right to keep its fighters clear of them), never past half way.
           covers:
-            img.left <= art.left + 0.5 &&
+            img.left <= art.left + (art.right - art.left) / 2 &&
             img.top <= art.top + 0.5 &&
             img.right >= art.right - 0.5 &&
             img.bottom >= art.bottom - 0.5,
@@ -565,6 +662,61 @@ test.describe("website", () => {
       expect(s.covers, `slide ${i + 1}`).toBe(true);
     }
   });
+
+  // The fighters stay clear of the words (lead, 18 Dec: a New chip sat on
+  // a fighter's face). Held upright, the painting starts under the chips;
+  // wide or held sideways, each painting's fighters' middle (--mid) stands
+  // right of the words.
+  test("held upright, the hero's painting starts under its words", async ({
+    page,
+  }) => {
+    for (const [w, h] of [
+      [360, 740],
+      [390, 844],
+      [430, 932],
+    ]) {
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      const gap = await page.evaluate(
+        () =>
+          document.querySelector(".hero-art")!.getBoundingClientRect().top -
+          document.querySelector(".hero > .new")!.getBoundingClientRect()
+            .bottom,
+      );
+      // Its inked top (18%) may slide 14 px under the chips, no more.
+      expect(gap, `${w}x${h}`).toBeGreaterThanOrEqual(-14.5);
+    }
+  });
+
+  for (const [w, h] of [
+    [667, 375],
+    [844, 390],
+    [1440, 900],
+  ])
+    test(`each painting's fighters stand right of the words, ${w}x${h}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      const rows = await page.locator(".hero-slide").evaluateAll((els) => {
+        const words = Math.max(
+          ...[".hero h1", ".hero .cta"].map(
+            (s) => document.querySelector(s)!.getBoundingClientRect().right,
+          ),
+        );
+        return els.map((el) => {
+          const cs = getComputedStyle(el);
+          const mid = Number(
+            cs.getPropertyValue(innerHeight <= 500 ? "--mid-land" : "--mid") ||
+              cs.getPropertyValue("--mid"),
+          );
+          const img = el.querySelector("img")!.getBoundingClientRect();
+          return { at: Math.round(img.left + mid * img.width), words };
+        });
+      });
+      for (const [i, r] of rows.entries())
+        expect(r.at, `slide ${i + 1}`).toBeGreaterThan(r.words);
+    });
 
   // The game left open beta (owner, 8 Dec 2026): the hero keeps its one
   // "Free to play" sticker, and the line under it no longer says beta.
@@ -868,13 +1020,20 @@ test.describe("website", () => {
             new RegExp(id, "i"),
           );
           await settle(page);
+          await page.evaluate(() =>
+            document
+              .querySelector(".champ-stage")!
+              .scrollIntoView({ block: "start" }),
+          );
+          await settle(page);
           low.push(...(await lowContrast(page, `${id}:top`)));
           await page.evaluate(() =>
-            document.querySelector("#champ")!.scrollTo(0, 1e5),
+            document
+              .querySelector(".champ-info")!
+              .scrollIntoView({ block: "end" }),
           );
+          await settle(page);
           low.push(...(await lowContrast(page, `${id}:end`)));
-          await page.click(".champ-x");
-          await expect(page.locator("#champ")).toHaveJSProperty("open", false);
         }
         expect(low).toEqual([]);
       });
