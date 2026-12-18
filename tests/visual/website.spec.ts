@@ -36,7 +36,7 @@ let errors: string[] = [];
 async function openSite(
   page: Page,
   hash = "",
-  /** Rewrites site.css on its way to the page (a browser without a feature). */
+  /** Rewrites the stylesheets on their way to the page (a browser without a feature). */
   css?: (text: string) => string,
 ) {
   errors = [];
@@ -68,7 +68,8 @@ async function openSite(
       "content-type": TYPES[path.extname(file)] ?? "application/octet-stream",
       "content-security-policy": CSP,
     };
-    if (css && file.endsWith("site.css"))
+    // Every stylesheet of the page (site.css, polish.css, backdrop.css).
+    if (css && file.endsWith(".css"))
       return route.fulfill({
         body: css(readFileSync(file, "utf8")),
         headers,

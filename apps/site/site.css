@@ -3463,6 +3463,22 @@ a.btn-play:focus-visible::before {
 ::view-transition-new(root) {
   animation-duration: 0.28s;
 }
+/* A champion or a look swapped on the select screen: only the stage and the
+   details move. The page round them cuts over at once, so it never dims
+   between its old and new picture (a cross-fade there darkened the whole
+   page for two frames: effects fade, the page never blinks). */
+:root:is(
+    [data-vt="next"],
+    [data-vt="prev"],
+    [data-vt="look"]
+  )::view-transition-old(root),
+:root:is(
+    [data-vt="next"],
+    [data-vt="prev"],
+    [data-vt="look"]
+  )::view-transition-new(root) {
+  animation: none;
+}
 /* A panel cuts over the one before it: the old picture stays whole under
    the new one (no see-through middle, no added-up colours), so these pairs
    blend normally instead of the cross-fade's plus-lighter. */

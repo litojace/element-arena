@@ -605,6 +605,8 @@
     if ("IntersectionObserver" in window)
       new IntersectionObserver((entries) => {
         visible = entries.some((e) => e.isIntersecting);
+        // The embers and light (polish.css) sleep off screen.
+        heroArt.classList.toggle("in-view", visible);
         wait();
       }).observe(heroArt);
     document.addEventListener("visibilitychange", wait);
@@ -855,6 +857,11 @@
     $("#champ-count").textContent =
       `Showing ${c.skins.length} of ${c.skinCount} skins · see them all in the Shop`;
     wear(c, null);
+    // Their element's colour washes over the stage (polish.css).
+    const stage = $(".champ-stage");
+    stage.classList.remove("wash");
+    void stage.offsetWidth; // restart the wash (once per pick, not per frame)
+    stage.classList.add("wash");
     $$(".roster [data-champion]").forEach((a) => {
       if (a.dataset.champion === c.id) a.setAttribute("aria-current", "true");
       else a.removeAttribute("aria-current");

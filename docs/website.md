@@ -463,6 +463,23 @@ chose A, the cinematic page, with C's select screen as its roster.
   frames and counts in their mode's colour, the Mobile slab the ink's lift.
   The store tiles' "Beta on TestFlight" is `--tx-new` and "Coming soon"
   `--tx-time`, with ink words (cream on the old red read 4.06:1).
+- **The finish** (owner, 18 Dec: "trao chuốt bóng bẩy và có thêm nhiều
+  animation hiện đại"), in `polish.css` and `count-up.js`: the bar is
+  see-through over the hero and fills with ink over the first 120 px of
+  scroll; embers rise and a soft light crosses the hero's painting (asleep
+  off screen, `.in-view`); the chapters' paintings fade in and drift a
+  little slower than the page; the select screen washes the new champion's
+  element colour over the stage; gold buttons and cards spring under the
+  finger; 18, 9, 70 and 7 count up once in view. Transform and opacity
+  only, every effect fading in and out, all of it still under the pause
+  switch. A swap's view transition no longer cross-fades the page round
+  the stage (it dimmed the whole page for two frames). A slow bob of the
+  stage was tried and left out.
+- **Media:** every skin loop the site had still plays: the select screen
+  plays the 90 champion looks (Classic and featured skins) one at a time,
+  the Shop spotlight its 11; the mode, raid, Plaza, pet and den pictures
+  stay; nothing in `media/` or `img/` stopped being shown, and
+  `social/` (the Instagram reels) is untouched.
 - **Kept:** the New strip, the account and legal links, the Mobile section
   as it is (the iPhone beta on TestFlight, Android coming, no store badge),
   the page's screenful budget (`website.spec.ts`).

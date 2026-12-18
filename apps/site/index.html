@@ -64,8 +64,10 @@
     />
     <link rel="stylesheet" href="site.css" />
     <link rel="stylesheet" href="backdrop.css" />
+    <link rel="stylesheet" href="polish.css" />
     <script src="site.js" defer></script>
     <script src="backdrop.js" defer></script>
+    <script src="count-up.js" defer></script>
     <script src="/config.js" defer></script>
     <script src="/visit.js" defer></script>
     <script type="application/ld+json">
@@ -132,6 +134,29 @@
             aria-roledescription="carousel"
             aria-label="Paintings from the game"
           >
+            <span class="hero-fx" aria-hidden="true"
+              ><i style="--x: 8%; --s: 6px; --t: 7s; --d: 0s; --dx: 18px"></i
+              ><i
+                style="--x: 19%; --s: 4px; --t: 8.5s; --d: 1.6s; --dx: -12px"
+              ></i
+              ><i
+                style="--x: 33%; --s: 7px; --t: 6.5s; --d: 3.1s; --dx: 26px"
+              ></i
+              ><i
+                style="--x: 47%; --s: 5px; --t: 9s; --d: 0.8s; --dx: -20px"
+              ></i
+              ><i
+                style="--x: 58%; --s: 4px; --t: 7.5s; --d: 4.2s; --dx: 14px"
+              ></i
+              ><i
+                style="--x: 71%; --s: 6px; --t: 8s; --d: 2.4s; --dx: -16px"
+              ></i
+              ><i style="--x: 84%; --s: 5px; --t: 6.8s; --d: 5s; --dx: 22px"></i
+              ><i
+                style="--x: 93%; --s: 4px; --t: 9s; --d: 3.6s; --dx: -10px"
+              ></i
+              ><b></b
+            ></span>
             <picture
               class="hero-slide hero-slide-first is-on"
               style="--fx: 0.653; --fy: 0.189; --z: 1.15"
@@ -466,8 +491,10 @@
           </p>
           <h1 id="hero-title">Pick an element. <br />Outplay your friends.</h1>
           <p class="lede">
-            18 creatures, 9 elements and a lot of clutch plays. Dodge, dash and
-            land your combo in live duels, 2v2s, raids and the Spire.
+            <span data-count="18">18</span> creatures,
+            <span data-count="9">9</span> elements and a lot of clutch plays.
+            Dodge, dash and land your combo in live duels, 2v2s, raids and the
+            Spire.
           </p>
           <div class="cta">
             <a class="btn btn-play" href="https://play.tussletails.com/"
@@ -2006,11 +2033,12 @@
                 />
               </picture>
               <div class="way-tx">
-                <p class="count">70 floors</p>
+                <p class="count"><span data-count="70">70</span> floors</p>
                 <h3>The Spire</h3>
                 <p>
-                  7 zones, 10 floors each, with an elite halfway up and a boss
-                  at the top. Climb solo or bring your crew, up to 4.
+                  <span data-count="7">7</span> zones, 10 floors each, with an
+                  elite halfway up and a boss at the top. Climb solo or bring
+                  your crew, up to 4.
                 </p>
               </div>
             </div>
