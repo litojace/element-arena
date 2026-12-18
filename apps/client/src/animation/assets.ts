@@ -246,11 +246,105 @@ const LUME =
  * tall) left too little room above and below for the blur, which was cut
  * flat at the top and bottom (owner, 15 Dec: "ánh sáng bị cắt lẹm trên và
  * dưới").
+ *
+ * The region is the picture's own viewBox, in its own numbers. Percentages
+ * can't say that: in user space they count from the user origin (0, 0), not
+ * from the viewBox's corner, so "-50%, 200%" of a crop at x 65 that is 70
+ * wide ended at x 105, and a head halo's glow was cut in a hard line on its
+ * right (owner, 17 Dec: "vùng glowing bị cắt mất 1 phần bên phải"); a body
+ * crop lower than 1.5 times its height lost its glow entirely.
+ *
+ * The light falls round the lit pieces, never on them. The rig adds this
+ * layer over the part, and the part already shows the pieces in their lit
+ * colours, so adding a piece onto itself, as the layer did, washed a light
+ * piece to white at the pulse's peak: Cindrake's Neon Campus flask lost its
+ * green and its label (owner, 17 Dec: "Lọ chemical chói quá"). So the
+ * blur's own pieces are cut out of it (`out` SourceAlpha), and so is every
+ * other glowing piece of the part, of any layer, and the light on the
+ * part's other pixels is dimmed (`lumeCut`): pieces that light in turn (a
+ * chase of tiles, Glacelle's Hua Yun bib) never light each other white.
  */
-export const LUME_STYLE =
-  `<defs><filter id="lume-glow" filterUnits="userSpaceOnUse" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/>` +
-  `<feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>` +
-  `<style>*{visibility:hidden}clipPath *,mask *{visibility:visible}.lume-on,.lume-on *{visibility:visible}.lume-on{filter:url(#lume-glow)}</style>`;
+export function lumeStyle(viewBox: string) {
+  const [x, y, w, h] = viewBox.trim().split(/[\s,]+/);
+  const box = `x="${x}" y="${y}" width="${w}" height="${h}"`;
+  return (
+    `<defs><filter id="lume-glow" filterUnits="userSpaceOnUse" ${box}><feGaussianBlur in="SourceGraphic" stdDeviation="2.6" result="b"/>` +
+    `<feMerge result="m"><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="b"/></feMerge>` +
+    `<feComposite in="m" in2="SourceAlpha" operator="out"/></filter></defs>` +
+    `<style>*{visibility:hidden}clipPath *,mask *{visibility:visible}.lume-on,.lume-on *{visibility:visible}${CUT_STYLE}</style>`
+  );
+}
+/**
+ * How strongly a light layer lands on its own part's other drawn pixels (a
+ * hand or a tail over a lit flask, the grid between lit tiles): a share of
+ * the light, which falls in full only past the part's edge. Full strength
+ * on a light piece next to the glow washed it white (owner, 17 Dec).
+ */
+export const LIGHT_ON_OWN_PART = 0.35;
+/**
+ * How far the cut's edge is pulled in and then softened, in art units
+ * (`lumeCut`): less hatches on a texture drawn one pixel per unit.
+ */
+const CUT_SOFTEN = 0.6;
+/**
+ * In the cut (`lumeCut`), the second copy of the part shows only its
+ * glowing pieces.
+ */
+const CUT_STYLE =
+  "#lume-cut-pieces *{visibility:hidden}" +
+  "#lume-cut-pieces .lume,#lume-cut-pieces .lume *{visibility:visible}";
+/**
+ * Where a part's light may fall: a mask that is white past the part, grey
+ * on its drawn pixels (`LIGHT_ON_OWN_PART`) and black on every glowing piece
+ * of any layer. Two copies of the part's own drawing, inline (a picture
+ * inside the picture can load after the layer is painted, and a stage
+ * paints it once) and placed last so every id they repeat still names the
+ * part's own: the whole part flattened to grey, then its glowing pieces
+ * flattened to black, each by a filter, so a piece's real shape (its
+ * strokes, clips and opacity as drawn) is what is cut.
+ */
+function lumeCut(svg: string, viewBox: string) {
+  const [x, y, w, h] = viewBox.trim().split(/[\s,]+/);
+  const box = `x="${x}" y="${y}" width="${w}" height="${h}"`;
+  const open = svg.indexOf(">", svg.indexOf("<svg")) + 1;
+  const art = svg.slice(open, svg.lastIndexOf("</svg>"));
+  const grey = LIGHT_ON_OWN_PART.toFixed(3);
+  // Flat colour, the alpha raised so a faint piece is still cut whole, the
+  // edge softened a little (a hard cut stair-steps on a texture drawn one
+  // pixel per unit and scaled up, and read as dashes round a halo) after
+  // pulling it in as far, so the light still reaches the piece's edge (a
+  // cut softened outward left a dark band between a halo and its glow).
+  const flat = (id: string, c: string) =>
+    `<filter id="${id}" filterUnits="userSpaceOnUse" ${box}><feMorphology operator="erode" radius="${CUT_SOFTEN}"/><feGaussianBlur stdDeviation="${CUT_SOFTEN}"/><feColorMatrix values="0 0 0 0 ${c} 0 0 0 0 ${c} 0 0 0 0 ${c} 0 0 0 2 0"/></filter>`;
+  return (
+    `${LUME_CUT_OPEN}<defs>${flat("lume-cut-grey", grey)}${flat("lume-cut-black", "0")}` +
+    `<mask id="lume-cut" maskUnits="userSpaceOnUse" ${box}>` +
+    `<rect ${box} fill="#fff"/>` +
+    `<g filter="url(#lume-cut-grey)">${art}</g>` +
+    `<g id="lume-cut-pieces" filter="url(#lume-cut-black)">${art}</g>` +
+    `</mask></defs>${LUME_CUT_CLOSE}`
+  );
+}
+/** Marks round the cut's copy of the part (rig-drawings.ts `withoutLumeCut`). */
+export const LUME_CUT_OPEN = "<!--lume-cut-->";
+export const LUME_CUT_CLOSE = "<!--/lume-cut-->";
+/**
+ * A part's drawing as one light layer: only the marked pieces show, and the
+ * whole drawing goes through the glow at once, then through the cut of all
+ * the part's glowing pieces.
+ */
+function lumeLayerSvg(marked: string, viewBox: string, cut: string) {
+  const open = marked.indexOf(">", marked.indexOf("<svg")) + 1;
+  const close = marked.lastIndexOf("</svg>");
+  return (
+    marked.slice(0, open) +
+    lumeStyle(viewBox) +
+    `<g mask="url(#lume-cut)"><g filter="url(#lume-glow)">${marked.slice(open, close)}</g></g>` +
+    cut +
+    marked.slice(close)
+  );
+}
+const VIEW_BOX = /<svg\b[^>]*\bviewBox="([^"]+)"/;
 /**
  * A part's light layers, drawn: for each way its glowing pieces glow, the
  * part's drawing with only those pieces showing, softened by the glow.
@@ -264,17 +358,19 @@ export function lumeDrawings(svg: string): { layer: LumeLayer; svg: string }[] {
     const key = `~lume-${kind}${phase}`;
     found.set(key, { key, kind, phase });
   }
+  const viewBox = VIEW_BOX.exec(svg)?.[1];
+  if (!viewBox)
+    throw new Error(
+      `lumeDrawings: a drawing with light layers (${[...found.keys()].join(", ")}) has no viewBox on its <svg>`,
+    );
+  const cut = lumeCut(svg, viewBox);
   return [...found.values()].map((layer) => {
     const marked = svg.replace(LUME, (all, kind: string, i: string) =>
       kind === layer.kind && (kind === "pulse" ? 0 : +i % 2) === layer.phase
         ? all.replace('class="lume"', 'class="lume lume-on"')
         : all,
     );
-    const open = marked.indexOf(">", marked.indexOf("<svg")) + 1;
-    return {
-      layer,
-      svg: marked.slice(0, open) + LUME_STYLE + marked.slice(open),
-    };
+    return { layer, svg: lumeLayerSvg(marked, viewBox, cut) };
   });
 }
 function lumeAssets(base: RigAsset, svg: string): RigAsset[] {

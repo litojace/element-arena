@@ -55,15 +55,18 @@ describe("glowing costume pieces (lume)", () => {
     }
   });
 
-  it("lets a glow fall off fully: its region is the whole picture, not the piece's box", () => {
+  it("lets a glow fall off fully: its region is the whole picture, in the picture's own numbers", () => {
     // A head halo is a flat ring a few units tall: a region cut from its own
     // box left no room for the blur, which was cut flat top and bottom
-    // (owner, 15 Dec). Every Goldmend skin, every view, Stages II and III.
-    const pct = (v: string) => (v.endsWith("%") ? parseFloat(v) : NaN);
+    // (owner, 15 Dec). A region in percentages counted from user space's
+    // (0, 0), not the crop's corner, so a crop away from it lost its glow's
+    // right side or bottom: Mossloth's Goldmend halo was cut in a hard line
+    // (owner, 17 Dec). Every Goldmend skin, every view, Stages II and III.
     const ids = Object.keys(SKIN_ART)
       .filter((k) => (SKIN_ART as any)[k].goldmend)
       .map((k) => k.split("-")[0] as "astrabun");
     expect(ids).toHaveLength(18);
+    let checked = 0;
     for (const id of ids)
       for (const stage of [2, 3])
         for (const a of rigAssets(
@@ -72,21 +75,28 @@ describe("glowing costume pieces (lume)", () => {
           ["down", "left", "up"],
         ).filter((x) => x.key.includes("~lume-"))) {
           const svg = decodeURIComponent(escape(atob(a.url.split(",")[1])));
+          const [vx, vy, vw, vh] = svg
+            .match(/<svg\b[^>]*\bviewBox="([^"]+)"/)![1]
+            .split(/[\s,]+/)
+            .map(Number);
           const f = svg.match(/<filter id="lume-glow"([^>]*)>/)![1];
-          const attr = (n: string) =>
-            f.match(new RegExp(` ${n}="([^"]+)"`))?.[1] ?? "";
-          expect(attr("filterUnits"), a.key).toBe("userSpaceOnUse");
-          expect(pct(attr("x")), a.key).toBeLessThanOrEqual(0);
-          expect(pct(attr("y")), a.key).toBeLessThanOrEqual(0);
-          expect(
-            pct(attr("x")) + pct(attr("width")),
-            a.key,
-          ).toBeGreaterThanOrEqual(100);
-          expect(
-            pct(attr("y")) + pct(attr("height")),
-            a.key,
-          ).toBeGreaterThanOrEqual(100);
+          const attr = (n: string) => {
+            const v = f.match(new RegExp(` ${n}="([^"]+)"`))?.[1] ?? "";
+            expect(v, `${a.key} ${n}`).toMatch(/^-?[\d.]+$/);
+            return Number(v);
+          };
+          expect(f, a.key).toContain('filterUnits="userSpaceOnUse"');
+          expect(attr("x"), a.key).toBeLessThanOrEqual(vx);
+          expect(attr("y"), a.key).toBeLessThanOrEqual(vy);
+          expect(attr("x") + attr("width"), a.key).toBeGreaterThanOrEqual(
+            vx + vw,
+          );
+          expect(attr("y") + attr("height"), a.key).toBeGreaterThanOrEqual(
+            vy + vh,
+          );
+          checked++;
         }
+    expect(checked).toBeGreaterThan(100);
   });
 
   it("keeps every glow in range and blinks well under three flashes a second", () => {
