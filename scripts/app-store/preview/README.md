@@ -8,6 +8,8 @@ folder only makes the files.
 
 ```bash
 export PW_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome
+# 0. Cast the fights (about 20 s): cast-picks.json and app-preview/dumps/.
+npx tsx scripts/app-store/preview/cast.ts 60
 # 1. Film every shot on both devices (about 15 min a device).
 npx playwright test --config scripts/app-store/preview/playwright.config.ts record.spec.ts --trace off
 # 2. Draw the words and the end card (seconds; fails on a fallback font).
@@ -21,8 +23,10 @@ the filming. Everything goes to `app-preview/` (not committed).
 
 ## Apple's specification
 
-From developer.apple.com, "App preview specifications" (read 18 Dec 2026;
-check it again before an upload, the table moves):
+From developer.apple.com, "App preview specifications"
+(`/help/app-store-connect/reference/app-information/app-preview-specifications`),
+read from the page's own HTML on 18 Dec 2026; check it again before an
+upload, the table moves:
 
 - 15 to 30 seconds, at most 500 MB.
 - H.264 up to High profile, level 4.0, progressive, 10–12 Mbps, at most
@@ -36,20 +40,34 @@ check it again before an upload, the table moves):
 
 ## How it is filmed
 
-- `devices.ts`: the iPhone is filmed as an iPhone Pro Max held sideways
-  (956 × 440 points, its insets) at 2×, 1912 × 880, scaled in the edit to
-  1920 × 886 (0.4 % wider, 0.7 % taller). The iPad is an iPad Pro 13"
-  (1376 × 1032 points, iPadOS's web view, the game's own iPad layout) at the
-  pixel ratio that lands on 1600 × 1200, so it is framed for 4:3 and never
-  letterboxed.
+- `devices.ts`: the iPhone is filmed at 960 × 443 points at 2×, exactly
+  1920 × 886 with no scaling: an iPhone Pro Max held sideways (956 × 440
+  points, the same shape within 0.3 %) with its insets. The iPad is an
+  iPad Pro 13" (1376 × 1032 points, iPadOS's web view, the game's own iPad
+  layout) at the pixel ratio that lands on 1600 × 1200, so it is framed
+  for 4:3 and never letterboxed.
 - `film.ts`: the page runs on Playwright's clock; each frame steps it by
   1/30 s (the game loop, the arena's tick and the CSS animations) and the
   screenshot goes to ffmpeg, so the footage is smooth however slow this
   machine draws (as `scripts/ult-video` and `scripts/pvp-video`).
-- `battles.ts`: the fights are the server's simulation in the page, every
-  fighter the game's own bot at Hard, one tick a frame; health is held over
-  a floor so no round ends mid-shot, and an ultimate is cued where the cut
-  wants one (that seat's bot steps aside for one tick).
+- `battle-sim.ts`: a fight is the server's simulation, every fighter the
+  game's own bot at Hard, one tick a frame; health is held over a floor so
+  no round ends mid-shot, and an ultimate is cued where the cut wants one
+  (that seat's bot steps aside for one tick).
+- `fights.ts`: who fights where, for how long, and the ultimate cues.
+- `cast.ts`: each fight played in Node with many seeds (60, in about
+  20 s), scored on the seconds the edit uses (`cuts.json`): damage on
+  screen a second, the cued ultimates landing, and fighters near the one
+  the camera follows. The best is played once more and every tick's
+  snapshot dumped to `app-preview/dumps/<fight>.json`; its seed and score
+  go to `cast-picks.json`.
+- `battles.ts`: the recorder replays a dump, one snapshot a frame, as the
+  server would send them; it never simulates again. A fight simulated
+  twice is not always the same fight: Node's and Chromium's floating point
+  differ in the last bits and drift apart after a hundred ticks or so (an
+  FFA did), and a raid rolls some of its choices with
+  `crypto.getRandomValues` (`raid.ts`). A replay films exactly what was
+  cast.
 - `shots.ts`: what each shot stages. The touch controls, the settings
   button and the ping are hidden in the film only (as `scripts/pvp-video`'s
   phone view); names, health, the score and the clock stay. The Fitting
@@ -58,11 +76,14 @@ check it again before an upload, the table moves):
 - `overlays.ts`: the words in Anton capitals, ink on a cream plate whose
   left edge is the mode's own colour (`--mode-*`, one thing one colour),
   the TUSSLETAILS wordmark, and the end card on rays in Pyranda's element.
-- `edit.py`: dissolves between the cuts, the words faded in and out
-  (0.3 s), the match song (`apps/client/src/music/pvp.m4a`) from its top,
-  faded out over the last 2 s, levelled to about −16 LUFS. Two-pass x264 at
-  11 Mbps, High profile level 4.0. Courts have no ambience (CLAUDE.md), and
-  the game's synthesized effects are not in this cut: only the song.
+  A caption goes high where the low spot covers what the shot is about
+  (`high`: the iPad's Wardrobe writes the skin's name there).
+- `edit.py`: crossfades between the cuts of `cuts.json` (xfade `fade`;
+  its `dissolve` is a pixel dither), the words faded in and out (0.3 s),
+  the match song (`apps/client/src/music/pvp.m4a`) from its top, faded out
+  over the last 2 s, levelled to about −16 LUFS. Two-pass x264 at 11 Mbps,
+  High profile level 4.0. Courts have no ambience (CLAUDE.md), and the
+  game's synthesized effects are not in this cut: only the song.
 
 ## The script
 

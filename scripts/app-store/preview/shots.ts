@@ -13,7 +13,8 @@ import {
 } from "../../../tests/visual/helpers";
 import { shopServer } from "../../../tests/visual/shop-server";
 import { spire as spireScene } from "../scenes";
-import { startBattle, tick, type Battle } from "./battles";
+import { show, startBattle } from "./battles";
+import { FIGHTS, WARM } from "./fights";
 import { FPS } from "./film";
 import type { PreviewDevice } from "./devices";
 
@@ -35,119 +36,42 @@ export type Shot = {
   seconds: number;
   /** Stages the scene; the page's clock is installed, still running. */
   stage: (page: Page, device: PreviewDevice) => Promise<void>;
-  /** Real-time warm-up after staging (art loads), in frames of game time. */
+  /**
+   * Frames of game time played before filming (art loads, a fight's bots
+   * close in): beforeFrame gets -warm to -1 for them.
+   */
   warm?: number;
   beforeFrame?: (page: Page, f: number) => Promise<void>;
 };
 
 const at = (s: number) => Math.round(s * FPS);
 
-/** A bot fight shot: warm-up ticks, then a tick a frame, ultimates on cue. */
-function fight(
-  name: string,
-  battle: Battle,
-  seconds: number,
-  ults: [seconds: number, seat: string][] = [],
-): Shot {
+/**
+ * A fight shot (fights.ts): the snapshots cast.ts dumped, one a frame, the
+ * warm-up's first (the bots close in, the art loads), then the filmed part.
+ */
+function fight(name: string): Shot {
+  const f = FIGHTS[name];
   return {
     name,
-    seconds,
-    warm: 75,
+    seconds: f.seconds,
+    warm: WARM,
     async stage(page) {
       await openHub(page);
-      await startBattle(page, battle);
+      await startBattle(page, f.battle, name);
     },
-    async beforeFrame(page, f) {
-      await tick(
-        page,
-        ults.filter(([s]) => at(s) === f).map(([, seat]) => seat),
-      );
+    // Frames count from the filmed part's start; the warm-up's are negative.
+    async beforeFrame(page, frame) {
+      await show(page, WARM + frame);
     },
   };
 }
 
 export const SHOTS: Shot[] = [
-  // Free-for-all: the hook (0–3 s) and the chaos after the 2v2.
-  fight(
-    "ffa",
-    {
-      kind: "pvp",
-      mode: "ffa",
-      arena: "ember-forge",
-      fighters: [
-        ["Blaze", "pyranda"],
-        ["Zap", "voltkit"],
-        ["Frost", "glacelle"],
-        ["Ink", "shadopus"],
-      ],
-      seed: 11,
-    },
-    8,
-    [
-      [1.2, "p2"],
-      [4.6, "p3"],
-      [5.4, "me"],
-    ],
-  ),
-  // Duel ending on Pyranda's Chestnut Storm.
-  fight(
-    "duel",
-    {
-      kind: "pvp",
-      mode: "duel",
-      arena: "tide-pools",
-      fighters: [
-        ["Blaze", "pyranda"],
-        ["Frost", "cindrake"],
-      ],
-      floors: [0.45, 0.2],
-      seed: 3,
-    },
-    8,
-    [[5.2, "me"]],
-  ),
-  fight(
-    "teams",
-    {
-      kind: "pvp",
-      mode: "teams",
-      arena: "shifting-ruins",
-      fighters: [
-        ["Blaze", "pyranda"],
-        ["Zap", "voltkit"],
-        ["Moss", "halcyra"],
-        ["Hoot", "tidefin"],
-      ],
-      seed: 5,
-    },
-    5,
-    [
-      [1.0, "p3"],
-      [2.6, "p2"],
-    ],
-  ),
-  // Cragmuff (id grumblecrag) and a party of four.
-  fight(
-    "raid",
-    {
-      kind: "raid",
-      boss: "grumblecrag",
-      fighters: [
-        ["Blaze", "pyranda"],
-        ["Frost", "glacelle"],
-        ["Moss", "wombolder"],
-        ["Hoot", "lumoth"],
-      ],
-      floors: [0.5, 0.5, 0.5, 0.5],
-      seed: 9,
-    },
-    7,
-    [
-      [2.0, "p2"],
-      [3.4, "me"],
-      [4.6, "p4"],
-    ],
-  ),
+  fight("ffa"),
+  fight("duel"),
+  fight("teams"),
+  fight("raid"),
   {
     // The Spire: floor 50's boss fight (scenes.ts), stepped a frame at a time.
     name: "spire",

@@ -1,0 +1,59 @@
+{
+  "_doc": "The previews' cuts, in order: the filmed shot, where in it to start and how long it runs (seconds, counting the crossfade into the next). Read by edit.py and cast.ts.",
+  "cuts": [
+    {
+      "shot": "ffa",
+      "from": 0.4,
+      "seconds": 3.0,
+      "note": "Zap's ultimate at 0.8 s"
+    },
+    {
+      "shot": "duel",
+      "from": 1.0,
+      "seconds": 6.0,
+      "note": "Pyranda's Chestnut Storm named at 4.6 s, lands by 5.4 s"
+    },
+    {
+      "shot": "teams",
+      "from": 0.4,
+      "seconds": 2.8,
+      "note": "two ultimates at 0.6 and 2.2 s"
+    },
+    {
+      "shot": "ffa",
+      "from": 4.0,
+      "seconds": 2.9,
+      "note": "Frost's and Blaze's at 0.6 and 1.4 s"
+    },
+    {
+      "shot": "raid",
+      "from": 1.6,
+      "seconds": 4.6,
+      "note": "three ultimates at the boss"
+    },
+    {
+      "shot": "spire",
+      "from": 0.4,
+      "seconds": 2.8,
+      "note": ""
+    },
+    {
+      "shot": "plaza",
+      "from": 0.2,
+      "seconds": 2.2,
+      "note": "the stroll down from the fountain"
+    },
+    {
+      "shot": "fitting",
+      "from": 0.2,
+      "seconds": 4.3,
+      "note": "Rare, then Epic, Legendary, Mythical each 1.2 s"
+    },
+    {
+      "shot": "end",
+      "from": 0.0,
+      "seconds": 3.2,
+      "note": ""
+    }
+  ]
+}

@@ -27,20 +27,10 @@ FADE = 0.3
 MUSIC = "apps/client/src/music/pvp.m4a"
 SIZES = {"iphone": (1920, 886), "ipad": (1600, 1200)}
 
-# Each cut: the filmed shot, where in it to start and how long it runs
-# (seconds, counting the dissolve into the next). The fights' ultimates are
-# cued in shots.ts; the cuts keep them in (comments: when they land here).
-CUTS = [
-    ("ffa", 0.4, 3.0),  # Zap's ultimate at 0.8 s
-    ("duel", 1.0, 6.0),  # Pyranda's Chestnut Storm named at 4.6 s, lands by 5.4 s
-    ("teams", 0.4, 2.8),  # two ultimates at 0.6 and 2.2 s
-    ("ffa", 4.0, 2.9),  # Frost's and Blaze's at 0.6 and 1.4 s
-    ("raid", 1.6, 4.6),  # three ultimates at the boss
-    ("spire", 0.4, 2.8),
-    ("plaza", 0.2, 2.2),  # the stroll down from the fountain
-    ("fitting", 0.2, 4.3),  # Rare, then Epic, Legendary, Mythical each 1.2 s
-    ("end", 0.0, 3.2),
-]
+# The cuts (cuts.json, shared with cast.ts): the filmed shot, where in it to
+# start and how long it runs, counting the crossfade into the next.
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cuts.json")) as f:
+    CUTS = [(c["shot"], c["from"], c["seconds"]) for c in json.load(f)["cuts"]]
 # The words: which overlay, over which cuts (first, last).
 CAPTIONS = [
     ("hook", 0, 0),

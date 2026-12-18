@@ -54,8 +54,9 @@ for (const device of PREVIEW_DEVICES.filter(
         }, device.inset);
         await page.addStyleTag({ content: FILM_CSS });
         // Warm-up in game time (art, the court, the bots closing in): not filmed.
-        for (let f = 0; f < (shot.warm ?? 0); f++) {
-          await shot.beforeFrame?.(page, -1 - f);
+        const warm = shot.warm ?? 0;
+        for (let f = -warm; f < 0; f++) {
+          await shot.beforeFrame?.(page, f);
           await page.clock.runFor(1000 / FPS);
         }
         await page.waitForTimeout(1500);

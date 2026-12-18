@@ -4,9 +4,9 @@
  * lands on App Store Connect's accepted preview size for that display
  * (developer.apple.com, "App preview specifications", read 18 Dec 2026):
  *
- * - iPhone with Dynamic Island: 1920 x 886. Filmed as an iPhone Pro Max
- *   (956 x 440 points, its insets), 1912 x 880, scaled up by 0.4 % and
- *   0.7 % in the edit (edit.py).
+ * - iPhone with Dynamic Island: 1920 x 886. Filmed at 960 x 443 points at
+ *   2x, exactly 1920 x 886 with no scaling: an iPhone Pro Max held sideways
+ *   (956 x 440 points, the same 2.17:1 within 0.3 %) with its insets.
  * - iPad 13": 1600 x 1200. Filmed as an iPad Pro 13" (1376 x 1032 points,
  *   its web view a Mac with touch, as scripts/app-store/scenes.ts), at the
  *   pixel ratio 1600 / 1376, so it is framed for 4:3, never letterboxed.
@@ -27,7 +27,7 @@ export type PreviewDevice = {
 export const PREVIEW_DEVICES: readonly PreviewDevice[] = [
   {
     name: "iphone",
-    viewport: { width: 956, height: 440 },
+    viewport: { width: 960, height: 443 },
     scale: 2,
     ipad: false,
     inset: { left: 62, right: 62, bottom: 21, top: 0 },
