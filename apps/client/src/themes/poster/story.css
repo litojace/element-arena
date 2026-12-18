@@ -1,0 +1,383 @@
+/* The story mode's comic (story/comic/comic-screen.ts): a page of panels on
+   halftone paper, read one panel at a time.
+   Colour by the rules (docs/ui-themes.md): the panels and a speaker's name
+   tag take the element (--el, the comic's: Earth for chapter 1), bubbles
+   are cream with ink words, Next is gold (what to press), Back and Skip are
+   ink blocks (Skip is the comic's own close, not leaving), replies are ink
+   blocks and the picked one turns cream. Words that are only read (the
+   chapter's name, the caption, "You") stand bare, without an ink box. */
+
+:root[data-ui="poster"] .story-comic {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: calc(var(--safe-top) + 8px) calc(var(--safe-right) + 14px)
+    calc(var(--safe-bottom) + 10px) calc(var(--safe-left) + 14px);
+  background:
+    radial-gradient(circle, rgba(13, 13, 15, 0.14) 1.3px, transparent 1.8px) 0
+      0 / 9px 9px,
+    var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ── the head: chapter, name, page, Skip ── */
+:root[data-ui="poster"] .story-comic .sc-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+:root[data-ui="poster"] .story-comic .sc-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+:root[data-ui="poster"] .story-comic .sc-kicker {
+  flex: none;
+  font: 400 13px / 1.3 var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  opacity: 0.72;
+}
+:root[data-ui="poster"] .story-comic .sc-title {
+  margin: 0;
+  min-width: 0;
+  font: 400 22px / 1.3 var(--font-display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+:root[data-ui="poster"] .story-comic .sc-pageno {
+  flex: none;
+  font: 800 13px / 1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── buttons: one height, Back and Next one width ── */
+:root[data-ui="poster"] .story-comic .ui-btn {
+  min-height: 44px;
+  padding-inline: 18px;
+  font-size: 15px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+}
+:root[data-ui="poster"] .story-comic .ui-btn.is-primary {
+  padding-left: calc(4px + 1.1em);
+  padding-right: calc(8px + 1.1em);
+  box-shadow: none;
+}
+:root[data-ui="poster"] .story-comic .ui-btn:disabled {
+  opacity: 0.45;
+}
+:root[data-ui="poster"] .story-comic :is(.sc-back, .sc-next) {
+  min-width: 8.5em;
+}
+:root[data-ui="poster"] .story-comic .sc-skip {
+  flex: none;
+}
+
+/* ── the page of panels ── */
+:root[data-ui="poster"] .story-comic .sc-pages {
+  display: grid;
+  min-height: 0;
+  /* Room for the panels' hard shadow. */
+  padding: 0 5px 5px 0;
+  cursor: pointer;
+}
+:root[data-ui="poster"] .story-comic .sc-page {
+  display: grid;
+  gap: 12px;
+  min-height: 0;
+}
+:root[data-ui="poster"] .story-comic .sc-page[hidden] {
+  display: none;
+}
+:root[data-ui="poster"] .story-comic .sc-panel {
+  position: relative;
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  border: 4px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+  background:
+    radial-gradient(circle, rgba(13, 13, 15, 0.16) 1.4px, transparent 1.9px) 0
+      0 / 8px 8px,
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--el) 38%, var(--paper)) 0 62%,
+      color-mix(in oklab, var(--el) 78%, var(--paper)) 62%
+    );
+  /* Panels not shown yet keep their place, so the page never jumps. */
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 260ms ease-out,
+    visibility 0s linear 260ms;
+}
+:root[data-ui="poster"] .story-comic .sc-panel.is-shown {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 260ms ease-out,
+    visibility 0s;
+}
+:root[data-ui="poster"]:where([data-motion="reduced"]) .story-comic .sc-panel {
+  transition: none;
+}
+:root[data-ui="poster"] .story-comic .sc-panel.is-burst {
+  background:
+    radial-gradient(circle, rgba(13, 13, 15, 0.16) 1.4px, transparent 1.9px) 0
+      0 / 8px 8px,
+    repeating-conic-gradient(
+      from -8deg at 66% 64%,
+      color-mix(in oklab, var(--el) 82%, var(--paper)) 0 11deg,
+      color-mix(in oklab, var(--el) 40%, var(--paper)) 11deg 22deg
+    );
+}
+:root[data-ui="poster"] .story-comic .sc-panel.is-close {
+  background:
+    radial-gradient(circle, rgba(13, 13, 15, 0.16) 1.4px, transparent 1.9px) 0
+      0 / 8px 8px,
+    color-mix(in oklab, var(--el) 42%, var(--paper));
+}
+:root[data-ui="poster"] .story-comic .sc-ground {
+  position: absolute;
+  inset: auto 0 0;
+  height: 22%;
+  background: color-mix(in oklab, var(--el) 70%, var(--ink));
+  border-top: 3px solid var(--ink);
+}
+:root[data-ui="poster"] .story-comic .sc-hole {
+  position: absolute;
+  bottom: 9%;
+  aspect-ratio: 4 / 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--el) 30%, var(--ink));
+  border: 3px solid var(--ink);
+}
+/* Painted figures and props: centred on their x, standing on their foot. */
+:root[data-ui="poster"] .story-comic :is(.sc-actor, .sc-prop) {
+  position: absolute;
+  width: auto;
+  translate: -50% 0;
+  rotate: var(--tilt, 0deg);
+  pointer-events: none;
+}
+
+/* ── lettered sound: cream, ink edge, the element as its hard shadow ── */
+:root[data-ui="poster"] .story-comic .sc-sound {
+  position: absolute;
+  padding: 6px 10px;
+  rotate: var(--tilt, 0deg);
+  font: italic 900 clamp(22px, 3.7vw, 34px) / 1 var(--font-body);
+  font-synthesis: style;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: var(--paper);
+  -webkit-text-stroke: 7px var(--ink);
+  paint-order: stroke fill;
+  filter: drop-shadow(4px 4px 0 color-mix(in oklab, var(--el) 55%, var(--ink)));
+  pointer-events: none;
+}
+:root[data-ui="poster"] .story-comic .sc-sound.is-soft {
+  font-size: clamp(16px, 2.4vw, 22px);
+  -webkit-text-stroke-width: 5px;
+}
+
+/* ── bubbles: cream, ink words, the speaker's name in its element ── */
+:root[data-ui="poster"] .story-comic .sc-bubble {
+  position: absolute;
+  margin: 0;
+  padding: 7px 10px 8px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  font: 700 13px / 1.3 var(--font-body);
+  overflow-wrap: break-word;
+}
+:root[data-ui="poster"] .story-comic .sc-bubble::before,
+:root[data-ui="poster"] .story-comic .sc-bubble::after {
+  content: "";
+  position: absolute;
+  left: var(--tail, 30%);
+  border-style: solid;
+  border-color: transparent;
+}
+:root[data-ui="poster"] .story-comic .sc-bubble::before {
+  bottom: -14px;
+  margin-left: -12px;
+  border-width: 14px 12px 0;
+  border-top-color: var(--ink);
+}
+:root[data-ui="poster"] .story-comic .sc-bubble::after {
+  bottom: -8px;
+  margin-left: -8px;
+  border-width: 9px 8px 0;
+  border-top-color: var(--paper);
+}
+:root[data-ui="poster"] .story-comic .sc-who {
+  position: absolute;
+  left: -3px;
+  bottom: 100%;
+  padding: 2px 7px 1px;
+  background: var(--el);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  font: 400 11px / 1.3 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+:root[data-ui="poster"] .story-comic .sc-words {
+  display: block;
+}
+
+/* ── bare words on the panel ──
+   The caption is the narrator, over the light sky at the panel's top: ink
+   words, no box (a light scene's bare recipe). "You" stands on the dark
+   ground under your fighter: cream with the ink edge. */
+:root[data-ui="poster"] .story-comic :is(.sc-caption, .sc-you) {
+  position: absolute;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .story-comic .sc-caption {
+  inset: 5% 4% auto;
+  color: var(--ink);
+  font: 400 17px / 1.35 var(--font-display);
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+:root[data-ui="poster"] .story-comic .sc-you {
+  translate: -50% 0;
+  color: var(--paper);
+  text-shadow: var(--bare-word-edge);
+  font: 400 12px / 1.3 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ── the foot: Back left; Next, or the replies, right ── */
+:root[data-ui="poster"] .story-comic .sc-foot {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+:root[data-ui="poster"] .story-comic .sc-go {
+  display: flex;
+  min-width: 0;
+}
+:root[data-ui="poster"] .story-comic .sc-go > [hidden] {
+  display: none;
+}
+:root[data-ui="poster"] .story-comic .sc-replies {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+:root[data-ui="poster"] .story-comic .sc-reply {
+  text-transform: none;
+  font: 800 14px / 1.2 var(--font-body);
+  letter-spacing: 0;
+  --btn-tracking: 0;
+}
+:root[data-ui="poster"] .story-comic .sc-reply::before {
+  content: "▸";
+  margin-right: 8px;
+  color: var(--gold);
+}
+/* Cream is what is chosen (going back to a page whose reply was picked). */
+:root[data-ui="poster"] .story-comic .sc-reply[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 3px var(--ink),
+    4px 4px 0 rgba(0, 0, 0, 0.35);
+}
+:root[data-ui="poster"] .story-comic .sc-reply[aria-pressed="true"]::before {
+  color: var(--ink);
+}
+
+/* Small phones held sideways: tighter type, so a three-panel page keeps
+   its bubbles to three lines (667 × 375, 03-chapter-1.md). */
+@media (max-height: 430px) {
+  :root[data-ui="poster"] .story-comic {
+    gap: 6px;
+  }
+  :root[data-ui="poster"] .story-comic .sc-title {
+    font-size: 19px;
+  }
+  :root[data-ui="poster"] .story-comic .sc-page {
+    gap: 10px;
+  }
+  :root[data-ui="poster"] .story-comic .sc-bubble {
+    padding: 5px 8px 6px;
+    font-size: 12px;
+  }
+  :root[data-ui="poster"] .story-comic .sc-caption {
+    font-size: 15px;
+  }
+}
+
+/* Tall screens (a desktop, a tablet): the page keeps a phone's landscape
+   shape, about 2.4 wide to 1 tall, in the middle of the screen, and the
+   words grow with it, so panels never turn into tall strips with small
+   type. */
+@media (min-height: 520px) {
+  :root[data-ui="poster"] .story-comic {
+    grid-template-rows: auto auto auto;
+    align-content: center;
+    gap: 14px;
+  }
+  :root[data-ui="poster"] .story-comic .sc-pages {
+    height: min(
+      calc(100dvh - 210px),
+      calc((100vw - var(--safe-left) - var(--safe-right) - 34px) / 2.4)
+    );
+  }
+}
+@media (min-height: 520px) and (min-width: 1000px) {
+  :root[data-ui="poster"] .story-comic .sc-kicker {
+    font-size: 16px;
+  }
+  :root[data-ui="poster"] .story-comic .sc-title {
+    font-size: 30px;
+  }
+  :root[data-ui="poster"] .story-comic .sc-pageno {
+    font-size: 16px;
+  }
+  :root[data-ui="poster"] .story-comic .ui-btn {
+    min-height: 52px;
+    font-size: 18px;
+  }
+  :root[data-ui="poster"] .story-comic .sc-reply {
+    font-size: 17px;
+  }
+  :root[data-ui="poster"] .story-comic .sc-bubble {
+    padding: 9px 13px 10px;
+    font-size: 17px;
+  }
+  :root[data-ui="poster"] .story-comic .sc-who {
+    font-size: 14px;
+  }
+  :root[data-ui="poster"] .story-comic .sc-caption {
+    font-size: 24px;
+  }
+  :root[data-ui="poster"] .story-comic .sc-you {
+    font-size: 16px;
+  }
+}

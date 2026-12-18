@@ -23,6 +23,7 @@ import { spire } from "./areas/spire/en";
 import { welcome } from "./areas/welcome/en";
 import { plaza } from "./areas/plaza/en";
 import { chat } from "./areas/chat/en";
+import { story } from "./areas/story/en";
 import type { Lines, Locale } from "./define";
 
 /**
@@ -51,6 +52,7 @@ const AREAS = [
   shop,
   raid,
   spire,
+  story,
 ] as const;
 
 type Area = (typeof AREAS)[number];

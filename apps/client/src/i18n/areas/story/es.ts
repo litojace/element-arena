@@ -1,0 +1,24 @@
+/** Spanish: every line of en.ts, in the same order. */
+import type { Lines } from "../../define";
+import type { story } from "./en";
+
+const lines: Lines<typeof story> = {
+  "story.comic.label": "Historia",
+  "story.comic.skip": "Saltar",
+  "story.comic.back": "Atrás",
+  "story.comic.next": "Seguir",
+  "story.comic.you": "Tú",
+  "story.comic.page": "{page} / {pages}",
+
+  "story.ch1.kicker": "Capítulo 1",
+  "story.ch1.title": "Una montaña no pregunta",
+  "story.ch1.opening.road":
+    "Valle Lanapiedra. El camino al este está cerrado. Por una roca.",
+  "story.ch1.opening.newOnes":
+    "Cara nueva, ¿eh? A las caras nuevas les toca una ronda. Son modales.",
+  "story.ch1.opening.bringIt": "¡Dale!",
+  "story.ch1.opening.rockOkay": "…¿La roca está bien?",
+  "story.ch1.opening.itsFine":
+    "Es Terradon. Está bien. Lleva doscientos años bien.",
+};
+export default lines;
