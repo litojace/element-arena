@@ -497,6 +497,73 @@ for (const size of SIZES)
       }
     });
 
+// On a computer the court fills the window once its ground shows (the scene
+// sets court-fill), and the badge and the gear are placed from where the
+// frame was measured. That measure used to come a layout frame later: until
+// then the badge sat 20.5 px low and the gear inside the old frame's width,
+// for a frame on a fast machine and for seconds on CI's slow renderer, where
+// the score-badge test above measured the badge there and photographed it
+// after it moved (a name 17.5 px off its middle, #1420). Now they are set in
+// the same step (hud-layout.ts, setCourtLayout).
+test("on a computer the badge and the gear are in place the moment the court fills the window", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: "reduce",
+  });
+  try {
+    const page = await context.newPage();
+    // Where they sit in the step that set court-fill: read by an observer
+    // of <body>'s class, which runs as that step ends, before any frame.
+    await page.addInitScript(() => {
+      const w = window as any;
+      const box = (selector: string) => {
+        const r = document.querySelector(selector)!.getBoundingClientRect();
+        return { x: r.x, y: r.y, width: r.width, height: r.height };
+      };
+      document.addEventListener("DOMContentLoaded", () =>
+        new MutationObserver(() => {
+          if (w.__atFill || !document.body.classList.contains("court-fill"))
+            return;
+          w.__atFill = {
+            badge: box("#hud"),
+            gear: box("#battle-menu"),
+            frame: box(".arena-frame"),
+          };
+        }).observe(document.body, {
+          attributes: true,
+          attributeFilter: ["class"],
+        }),
+      );
+    });
+    const errors = await match(page, "ffa");
+    await expect(page.locator("body")).toHaveClass(/court-fill/);
+    // Two frames on: the layout frame that used to move them has run.
+    await page.evaluate(
+      () =>
+        new Promise((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(done)),
+        ),
+    );
+    const atFill = await page.evaluate(() => (window as any).__atFill);
+    const settled = {
+      badge: (await page.locator("#hud").boundingBox())!,
+      gear: (await page.locator("#battle-menu").boundingBox())!,
+      frame: (await page.locator(".arena-frame").boundingBox())!,
+    };
+    for (const part of ["frame", "badge", "gear"] as const)
+      for (const side of ["x", "y", "width", "height"] as const)
+        expect(
+          Math.abs(atFill[part][side] - settled[part][side]),
+          `the ${part}'s ${side} as the court filled the window (${atFill[part][side]}) and settled (${settled[part][side]})`,
+        ).toBeLessThan(0.5);
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
 // Long names (owner, 10 Dec): the badge was placed at left 50% and pulled
 // back, so it was never wider than half the screen and a free-for-all's
 // 17-letter name read "MaximilianoGa…" at 667x375 with room to spare. Now
@@ -783,18 +850,9 @@ test("a fighter's name never slides under the badge or its note", async ({
       kai.y = me.y - 200;
       w.__push();
     });
-    for (let i = 0; i < 6; i++) {
-      await page.evaluate(() => (window as any).__push());
-      await page.waitForTimeout(250);
-    }
     await expect(page.locator("#phase-label")).toBeVisible();
-    const covered = [
-      (await page.locator("#hud").boundingBox())!,
-      (await page.locator("#phase-label").boundingBox())!,
-    ];
-    const plates = await page
-      .locator(".battle-nameplate:not([hidden])")
-      .evaluateAll((all) =>
+    const read = () =>
+      page.locator(".battle-nameplate:not([hidden])").evaluateAll((all) =>
         all.map((e) => {
           const r = e.getBoundingClientRect();
           return {
@@ -806,6 +864,38 @@ test("a fighter's name never slides under the badge or its note", async ({
           };
         }),
       );
+    // Until a frame has drawn Kai where he now stands and nothing moves any
+    // more (the camera settling on you, the plates with it). A fixed second
+    // and a half was not that: on a slow renderer no frame had come in it,
+    // and the plates read were the ones drawn before Kai moved, yours alone,
+    // his still hidden off screen (#1421's run on CI, both tries; #1420).
+    let plates: Awaited<ReturnType<typeof read>> = [],
+      last = "";
+    await expect
+      .poll(
+        async () => {
+          await page.evaluate(() => (window as any).__push());
+          plates = await read();
+          const now = JSON.stringify(plates);
+          const still =
+            now === last &&
+            ["tester · YOU", "Kai"].every((name) =>
+              plates.some((p) => p.name === name),
+            );
+          last = now;
+          return still;
+        },
+        {
+          timeout: 40_000,
+          intervals: [500],
+          message: "your plate and Kai's on screen, and still",
+        },
+      )
+      .toBe(true);
+    const covered = [
+      (await page.locator("#hud").boundingBox())!,
+      (await page.locator("#phase-label").boundingBox())!,
+    ];
     // Both on screen, Kai's plate at the very top (where the old 54 px
     // limit let it slide under the badge).
     expect(plates.map((p) => p.name)).toEqual(
