@@ -262,9 +262,10 @@ Notes:
   the same box, for its T5); T5's Crown Chase needs Sky Terrace's hill
   path, four points round the terrace's ritual circle, as court data
   (`ArcadeArena.crownZone` reads the Ring's points today). A story arcade
-  room takes only the stage's own rule: the arcade events also switch on
+  room takes only the stage's own rules: the arcade events also switch on
   Quick match and Orb rain (`ARCADE_EVENTS[].mutators`), which this
-  chapter doesn't use.
+  chapter doesn't use. T5 keeps `crown`, because Crown Hill's own code
+  scores Crown Chase's moving hill (04-systems.md, section 3).
 - **T4's bots** take Orb Rush's objective hint (bots don't play gems on
   main: 04-systems.md, section 3). The gems are drawn as embers in this
   stage only (a look, not a rule).
@@ -338,7 +339,7 @@ Lumiwick is airborne, each claim a different unlit brazier and go to it
 (`botHint`, `brazierTargets`, `apps/server/src/raid-emberwing.ts`). New
 for the story:
 
-| Behaviour                                                                                         | Exists on main?                   |
+| Behavior                                                                                          | Exists on main?                   |
 | ------------------------------------------------------------------------------------------------- | --------------------------------- |
 | Step out of dive lanes; jump flame rings; leave others' heat marks                                | yes (`botHint`)                   |
 | Claim a brazier each while it flies                                                               | yes (`brazierTargets`)            |
@@ -567,8 +568,9 @@ VI: **Lumiwick:** HA! Lên đây mà bắt nè! À quên. Tụi bây đâu có l
 
 Draw: the woodpile by the first house. A big red-panda tail is sticking
 out of it, its fire-tip glowing like a night-light. Then Pyranda's face,
-peeking out from inside its own tail, hurt mood (shy, not hurt). You at
-the left edge, a paw out, mid-poke. Cindrake behind you, out of focus. Far: the village square, cold chimneys; middle: the woodpile and the tail; near: your paw, left. Light: dusk from the lava below, orange on the tail's fire-tip.
+peeking out from inside its own tail, hurt mood (shy, not hurt). You, half in
+frame at the left edge, leaning in mid-poke (a rig has no separate paw
+to draw alone). Cindrake behind you, out of focus. Far: the village square, cold chimneys; middle: the woodpile and the tail; near: you, half in frame, left. Light: dusk from the lava below, orange on the tail's fire-tip.
 Motion: camera holds on the tail (1.5 s); 1.2 s: you poke (basic, small);
 1.5 s: the tail curls and Pyranda's face appears (blink, then hurt mood).
 Bubbles at 1.8 s (Pyranda), 2.8 s (Cindrake), 3.4 s (Pyranda). Shake:
