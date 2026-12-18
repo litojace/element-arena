@@ -1,0 +1,78 @@
+// TEMPORARY probe (not committed): the pet at heel by the Spire's cover, every layout and zone.
+import { test, type Page } from "@playwright/test";
+import { RULES } from "../../packages/shared/src/index";
+import { spireCourtWalls } from "../../packages/shared/src/spire-court";
+import { createRoom, exposeBattleGame, openHub, openPlayPanel, pushUntilBattle } from "./helpers";
+
+const OUT = process.env.PROBE_OUT ?? "/tmp/probe";
+type Rect = { x: number; y: number; w: number; h: number };
+const FEET = 14.7, HEEL = 4, BEHIND = 44;
+const kindOf = (f: number) => (f % 10 === 5 ? "elite" : "wave");
+const hit = (x: number, y: number, r: number, list: readonly Rect[]) =>
+  x < r || y < r || x > RULES.width - r || y > RULES.height - r ||
+  list.some((o) => Math.hypot(x - Math.max(o.x, Math.min(x, o.x + o.w)), y - Math.max(o.y, Math.min(y, o.y + o.h))) < r);
+function spots(list: readonly Rect[]) {
+  return list.flatMap((o, i) => {
+    const y = o.y + o.h - 10 - HEEL - FEET;
+    for (const [x, face, end] of [[o.x + o.w - 19 + BEHIND, 0, "right"], [o.x + 19 - BEHIND, Math.PI, "left"]] as const)
+      if (!hit(x, y, RULES.radius, list)) return [{ i, block: o, me: [x, y] as [number, number], face, end }];
+    return [];
+  });
+}
+const FLOORS = [1, 2, 3, 4, 5, 12, 23, 34, 45, 51, 62];
+const PETS = [
+  { species: "shellkin", skin: "pet-shellkin-classic" },
+  { species: "quillpup", skin: "pet-quillpup-cometking" },
+  { species: "sproutling", skin: "pet-sproutling-mint" },
+];
+async function enter(page: Page, floor: number, pet: (typeof PETS)[number]) {
+  await exposeBattleGame(page, "__g");
+  await openHub(page);
+  await page.evaluate((floor) => (window as any).__room("spire", { stage: "playing", floor }), floor);
+  await page.evaluate((pet) => {
+    const me = (window as any).__snap.players.find((p: any) => p.id === "me");
+    me.character = "voltkit";
+    me.pet = { species: pet.species, skin: pet.skin, power: false };
+  }, pet);
+  await openPlayPanel(page);
+  await createRoom(page);
+  await pushUntilBattle(page);
+  await page.waitForTimeout(1500);
+}
+for (const floor of FLOORS)
+  test(`spire floor ${floor}`, async ({ browser }) => {
+    test.setTimeout(400_000);
+    const walls = spireCourtWalls({ floor, kind: kindOf(floor) as any })!;
+    for (const pet of PETS) {
+      const context = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+      const page = await context.newPage();
+      await enter(page, floor, pet);
+      for (const c of spots(walls)) {
+        const info = await page.evaluate(async (c) => {
+          const w = window as any, scene = w.__g.scene.getScene("arena"), f = scene.pets.get("me");
+          const me = w.__snap.players.find((p: any) => p.id === "me");
+          if (!f) return null;
+          f.roam.reset(); f.roam.step = () => null;
+          f.__u ??= f.update.bind(f);
+          f.update = (fr: any) => f.__u({ ...fr, angle: c.face, speed: 0 });
+          me.x = c.me[0] > 800 ? 300 : 1300; me.y = 120; w.__push();
+          await new Promise((r) => setTimeout(r, 200));
+          me.x = c.me[0]; me.y = c.me[1]; me.vx = me.vy = 0; w.__push();
+          await new Promise((r) => setTimeout(r, 1400));
+          const imgs = [f.image, ...(f.images?.values() ?? [])].filter((i: any) => i?.visible);
+          const blocks = scene.children.list.filter((o: any) => o.visible && /^spire-(block|stairs)/.test(o.name ?? "")).map((o: any) => ({ name: o.name, depth: o.depth }));
+          const cam = scene.cameras.main, cv = scene.game.canvas.getBoundingClientRect();
+          const S = (x: number, y: number) => ({ x: cv.left + ((x - cam.worldView.x) * cam.zoom * cv.width) / scene.scale.width, y: cv.top + ((y - cam.worldView.y) * cam.zoom * cv.height) / scene.scale.height });
+          return { pet: f.where(), depth: Math.max(...imgs.map((i: any) => i.depth)), blocks: blocks.length, tl: S(c.me[0] - 150, c.me[1] - 110), br: S(c.me[0] + 150, c.me[1] + 80) };
+        }, c);
+        if (!info?.pet) { console.log("SPIRE", floor, pet.species, c.i, "NO-PET"); continue; }
+        const p = info.pet;
+        const inside = walls.filter((o) => p.x > o.x && p.x < o.x + o.w && p.y > o.y && p.y < o.y + o.h);
+        const verdict = inside.length ? "BUG-inside" : "open-ground";
+        console.log("SPIRE", floor, pet.species, `wall${c.i}-${c.end}`, verdict, JSON.stringify({ block: c.block, me: c.me, pet: p, depth: info.depth, blocksDrawn: info.blocks }));
+        const clip = { x: Math.max(0, info.tl.x), y: Math.max(0, info.tl.y), width: Math.min(844, info.br.x) - Math.max(0, info.tl.x), height: Math.min(390, info.br.y) - Math.max(0, info.tl.y) };
+        if (clip.width > 10 && clip.height > 10) await page.screenshot({ path: `${OUT}/f${floor}-${pet.species}-wall${c.i}-${verdict}.png`, clip });
+      }
+      await context.close();
+    }
+  });
