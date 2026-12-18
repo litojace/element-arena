@@ -20,7 +20,10 @@ import { expect, type Page } from "@playwright/test";
 export async function cameraAtRest(
   page: Page,
   game: string,
-  { timeout = 60_000 } = {},
+  // Exact rest takes 65–70 frames once a frame takes 100 ms or more
+  // (measured: 4 s at full speed, 8 s at a frame every 150 ms, 40 s at
+  // 600 ms, 69 s at a second): this allows a frame every 1.7 s.
+  { timeout = 120_000 } = {},
 ) {
   const look = () =>
     page.evaluate((game) => {

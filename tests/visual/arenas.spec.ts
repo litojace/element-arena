@@ -157,9 +157,10 @@ for (const frameMs of [0, 150])
   test(`a block's picture is exactly its solid area${frameMs ? ` (a frame every ${frameMs} ms)` : ""}`, async ({
     page,
   }, info) => {
-    // The camera's last parts of a pixel take about 6 s of frames to settle,
-    // 10 s at a frame every 150 ms, and longer on a runner slower than that.
-    test.setTimeout(180_000);
+    // The camera's last parts of a pixel take 65–70 frames to settle: about
+    // 4 s here, 8 s at a frame every 150 ms, over a minute on a runner
+    // drawing a frame a second (camera-rest.ts waits up to 120 s).
+    test.setTimeout(300_000);
     if (frameMs) await slowFrames(page, frameMs);
     // Expose the battle's game, to read the follow camera's view (as
     // tap-target.spec.ts does, through the route).
