@@ -454,6 +454,13 @@ chose A, the cinematic page, with C's select screen as its roster.
   behind, and its controls sit small in the bottom corner. It sinks back
   with the page's scroll from the top (`scroll(root)`, 0 to 85vh). Free to
   play is a cream clipping, the New strip the game's `--tx-new`.
+- **Sharpness and the hero:** the game's loading paintings are at most
+  1536 px, so covering the first screen draws them up to 1.9x past their
+  pixels on a 3x phone held sideways and a 2x desktop. The owner approved
+  the page with that hero (18 Dec, through the lead), so the sharpness
+  check (`website.spec.ts`) lets the hero's paintings alone stretch, at
+  most 2x past their pixels; every other picture stays as strict as
+  before. Larger paintings would remove the exception.
 - **The roster is a select screen** (above).
 - **Chapters:** a painting from the game sits behind the titles of Ways
   to play (the Ember Forge) and the Shop (Hoi An). On a wide screen (900 px

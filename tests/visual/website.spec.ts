@@ -484,6 +484,16 @@ test.describe("website", () => {
   // resolution"): every picture on show, in every tab, has at least the
   // pixels it is drawn at (its drawn size times the screen's density, a
   // little slack for rounding), on a 3x phone both ways and a 2x desktop.
+  //
+  // One exception, the full-bleed hero's paintings (.hero-slide): the
+  // game's loading paintings are at most 1536 px (make-images.py, no larger
+  // master), and covering the whole first screen draws them up to 1.9x past
+  // that on a 3x phone held sideways and a 2x desktop (1x desktops and
+  // upright phones are sharp). The owner approved #1439 with that hero
+  // (18 Dec, 6:12 AM PT, through the lead); they named no fix, so the lead
+  // chose to accept the upscale on the hero alone. It is still capped at 2x
+  // past its pixels, so it cannot quietly get worse.
+  const HERO_UPSCALE_CAP = 2;
   for (const [w, h, dpr] of [
     [390, 844, 3],
     [852, 393, 3],
@@ -503,34 +513,40 @@ test.describe("website", () => {
         await openSite(page);
         const soft = new Map<string, string>();
         const look = async () => {
-          const found = await page.evaluate(async (dpr) => {
-            const out: string[] = [];
-            for (const img of document.querySelectorAll("img")) {
-              if (!img.offsetParent || !img.currentSrc) continue;
-              if (img.currentSrc.endsWith(".svg")) continue;
-              const r = img.getBoundingClientRect();
-              if (r.width < 60) continue;
-              img.loading = "eager";
-              await img.decode().catch(() => {});
-              // The file's own pixels (naturalWidth is divided by the
-              // density srcset chose).
-              const file = new Image();
-              file.src = img.currentSrc;
-              await file.decode().catch(() => {});
-              const cover = getComputedStyle(img).objectFit === "cover";
-              const fileRatio = file.naturalWidth / file.naturalHeight;
-              // A picture cut to cover a wider box is drawn by its height.
-              const drawn =
-                cover && fileRatio > r.width / r.height
-                  ? r.height * fileRatio
-                  : r.width;
-              if (file.naturalWidth < drawn * dpr * 0.9)
-                out.push(
-                  `${img.currentSrc.split("/img/")[1]} ${file.naturalWidth} px, drawn ${Math.round(drawn * dpr)}`,
-                );
-            }
-            return out;
-          }, dpr);
+          const found = await page.evaluate(
+            async ([dpr, cap]) => {
+              const out: string[] = [];
+              for (const img of document.querySelectorAll("img")) {
+                if (!img.offsetParent || !img.currentSrc) continue;
+                if (img.currentSrc.endsWith(".svg")) continue;
+                const r = img.getBoundingClientRect();
+                if (r.width < 60) continue;
+                img.loading = "eager";
+                await img.decode().catch(() => {});
+                // The file's own pixels (naturalWidth is divided by the
+                // density srcset chose).
+                const file = new Image();
+                file.src = img.currentSrc;
+                await file.decode().catch(() => {});
+                const cover = getComputedStyle(img).objectFit === "cover";
+                const fileRatio = file.naturalWidth / file.naturalHeight;
+                // A picture cut to cover a wider box is drawn by its height.
+                const drawn =
+                  cover && fileRatio > r.width / r.height
+                    ? r.height * fileRatio
+                    : r.width;
+                const enough = img.closest(".hero-slide")
+                  ? file.naturalWidth * cap >= drawn * dpr
+                  : file.naturalWidth >= drawn * dpr * 0.9;
+                if (!enough)
+                  out.push(
+                    `${img.currentSrc.split("/img/")[1]} ${file.naturalWidth} px, drawn ${Math.round(drawn * dpr)}`,
+                  );
+              }
+              return out;
+            },
+            [dpr, HERO_UPSCALE_CAP] as const,
+          );
           for (const f of found) soft.set(f.split(" ")[0], f);
         };
         await look();
