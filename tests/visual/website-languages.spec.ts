@@ -94,6 +94,56 @@ test.describe("website languages", () => {
       expect(tight).toEqual([]);
     });
 
+  // Korean's overflow-wrap once squeezed the "NEW" sticker into a column of
+  // letters, and the Chinese hero title broke inside a word ("操\n作").
+  for (const [w, h] of [
+    [667, 375],
+    [844, 390],
+    [390, 844],
+  ])
+    test(`CJK hero: one-line sticker, the title breaks at its stops, ${w}x${h}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: w, height: h });
+      for (const lang of ["zh-Hans", "ja", "ko"]) {
+        await openSite(page, `${lang}/`);
+        await page.evaluate(() => document.fonts.ready);
+        const tag = await page.locator(".new-tag").evaluate((el) => {
+          const s = getComputedStyle(el);
+          const inner =
+            el.clientHeight -
+            parseFloat(s.paddingTop) -
+            parseFloat(s.paddingBottom);
+          return Math.round(inner / parseFloat(s.lineHeight));
+        });
+        expect(tag, `${lang} .new-tag lines`).toBe(1);
+      }
+      await openSite(page, "zh-Hans/");
+      await page.evaluate(() => document.fonts.ready);
+      // The character before each line break is a stop or a comma.
+      const breaks = await page.locator(".hero h1").evaluate((h1) => {
+        const text = h1.textContent!;
+        const node = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT);
+        const tops: [string, number][] = [];
+        for (let n = node.nextNode(); n; n = node.nextNode())
+          for (let i = 0; i < n.textContent!.length; i++) {
+            const r = document.createRange();
+            r.setStart(n, i);
+            r.setEnd(n, i + 1);
+            const box = r.getBoundingClientRect();
+            if (box.width) tops.push([n.textContent![i], Math.round(box.top)]);
+          }
+        const before: string[] = [];
+        for (let i = 1; i < tops.length; i++)
+          if (tops[i][1] > tops[i - 1][1] + 4) before.push(tops[i - 1][0]);
+        return { text, before };
+      });
+      for (const c of breaks.before)
+        expect("。，！？、 ", `${breaks.text}: breaks after "${c}"`).toContain(
+          c,
+        );
+    });
+
   test("a first visit from a phone in Vietnamese lands on Vietnamese", async ({
     browser,
   }) => {

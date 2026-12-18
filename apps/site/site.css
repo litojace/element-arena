@@ -586,6 +586,10 @@ body::before {
   display: contents;
 }
 .new-tag {
+  /* One sticker, never squeezed: Korean's overflow-wrap (lang.css) let
+     the row shrink it to a column of letters. */
+  flex: none;
+  white-space: nowrap;
   padding: 6px 10px 5px;
   background: var(--tx-new);
   color: var(--ink);

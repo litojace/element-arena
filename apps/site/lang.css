@@ -116,3 +116,9 @@
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
+/* The hero's title breaks at its full stops, not inside a word ("操作"),
+   and still wraps anywhere if a phrase is wider than its column. */
+:root:lang(zh) .hero h1 {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
