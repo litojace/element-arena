@@ -668,7 +668,7 @@ EN: **Duskveil:** Nobody's ever been scared of me. Not once. <br>
 ▸ Your lantern found me first. <br> ▸ You were a bit scary.
 VI: **Duskveil:** Chưa ai sợ mình hết. Chưa lần nào. <br> **Duskveil:**
 Mình muốn làm thứ trong bóng tối. Chứ hổng phải đứa bị lạc. <br> ▸ Đèn
-của bạn tìm thấy tui trước mà. <br> ▸ Bạn cũng hơi đáng sợ.
+của bạn tìm thấy mình trước mà. <br> ▸ Bạn cũng hơi đáng sợ.
 
 (After "Your lantern found me first.": **Duskveil:** …Oh. · vi
 **Duskveil:** …Ờ ha. After "You were a bit scary.": **Duskveil:** A
@@ -864,8 +864,7 @@ turned), "Aww" (the copies are charmed, not scared).
   ("spoil", "spoilers" are Mystowl's own Lobby words). Buttons stay plain
   ("Skip", "Next": vi "Bỏ qua", "Tiếp"). Vietnamese: "bạn" to the player;
   "mình" for the champions; "bọn ta"/"ta" for Inkpurr; Old Plum's "nhóc";
-  the player's own replies say "tui" (panel 11's "tìm thấy tui"), as a
-  friend talking; particles _nè, nha, hông, hổng, luôn, xỉu, ghê_; no chat
+  the player's own replies say "mình" ("tui" is Wombolder's alone); particles _nè, nha, hông, hổng, luôn, xỉu, ghê_; no chat
   abbreviations. "Sợ xỉu" is playful, not literal.
 - **Lengths** (characters, counted by script over the 48 bubbles and
   captions in each language, plus panel 4b's two branches by hand): the
