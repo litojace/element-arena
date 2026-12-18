@@ -10,6 +10,9 @@ import {
   startPractice,
   exposeBattleGame,
 } from "./helpers";
+import { cameraAtRest } from "./camera-rest";
+import { pictureDiff } from "./picture-diff";
+import { slowFrames } from "./slow-frames";
 
 const COURTS = [
   "classic",
@@ -146,106 +149,120 @@ test("Grumblecrag raid plays on the court with broken pillars", async ({
 // the block's footprint and nothing behind it. A shot flying just behind a
 // block shows on the open sand there and leaves the stone untouched (it used
 // to be drawn over the stone's raised top, looking like it passed through).
-test("a block's picture is exactly its solid area", async ({ page }, info) => {
-  // Expose the battle's game, to read the follow camera's view (as
-  // tap-target.spec.ts does, through the route).
-  await exposeBattleGame(page, "__targetGame");
-  const errors = await openHub(page);
-  // The top folding screen's footprint is 540–740 × 220–280; the shot is just behind it.
-  const shot: [number, number] = [640, 192];
-  const enter = async (shots: [number, number][]) => {
-    await page.evaluate(
-      (shots) =>
-        (window as any).__room("practice", {
-          arena: "classic",
-          character: "tidefin",
-          // You stand just below the block, so the follow camera (desktop
-          // duels fill the window and follow you, as on phones) has the
-          // block and the shot behind it in view.
-          pos: [640, 420, 1300, 760],
-          shots,
-        }),
-      shots,
-    );
-  };
-  await enter([shot]);
-  await openPlayPanel(page);
-  await startPractice(page);
-  await pushUntilBattle(page);
-  await page.waitForTimeout(1500);
-  // World → screen through the follow camera's view (it rests on you).
-  const clip = (x0: number, y0: number, x1: number, y1: number) =>
-    page.evaluate(
-      ([x0, y0, x1, y1]) => {
-        const v = (window as any).__targetGame.scene.getScene("arena").cameras
-          .main.worldView;
-        const c = document
-          .querySelector("#game canvas")!
-          .getBoundingClientRect();
-        const sx = c.width / v.width,
-          sy = c.height / v.height;
-        return {
-          x: c.left + (x0 - v.x) * sx,
-          y: c.top + (y0 - v.y) * sy,
-          width: (x1 - x0) * sx,
-          height: (y1 - y0) * sy,
-        };
-      },
-      [x0, y0, x1, y1],
-    );
-  // On a cold harness server the game can start late: wait for the arena
-  // scene to run before reading its camera.
-  await expect
-    .poll(
-      () =>
-        page.evaluate(
-          () =>
-            !!(window as any).__targetGame?.scene
-              ?.getScene("arena")
-              ?.sys.isActive(),
-        ),
-      { timeout: 30_000, message: "the arena scene runs" },
-    )
-    .toBe(true);
-  // The camera eases its zoom in over a few frames (a slow renderer draws
-  // only a few a second): measure once it has come to rest.
-  const resting = async () => {
-    let last = JSON.stringify(await clip(545, 230, 735, 275));
+//
+// Also at a frame every 150 ms, a slow runner's pace: the two pictures are
+// compared pixel for pixel, so each is taken with the camera at rest, and
+// the camera takes longer to rest there (camera-rest.ts, the issue #1442).
+for (const frameMs of [0, 150])
+  test(`a block's picture is exactly its solid area${frameMs ? ` (a frame every ${frameMs} ms)` : ""}`, async ({
+    page,
+  }, info) => {
+    // The camera's last parts of a pixel take about 6 s of frames to settle,
+    // 10 s at a frame every 150 ms, and longer on a runner slower than that.
+    test.setTimeout(180_000);
+    if (frameMs) await slowFrames(page, frameMs);
+    // Expose the battle's game, to read the follow camera's view (as
+    // tap-target.spec.ts does, through the route).
+    await exposeBattleGame(page, "__targetGame");
+    const errors = await openHub(page);
+    // The top folding screen's footprint is 540–740 × 220–280; the shot is just behind it.
+    const shot: [number, number] = [640, 192];
+    const enter = async (shots: [number, number][]) => {
+      await page.evaluate(
+        (shots) =>
+          (window as any).__room("practice", {
+            arena: "classic",
+            character: "tidefin",
+            // You stand just below the block, so the follow camera (desktop
+            // duels fill the window and follow you, as on phones) has the
+            // block and the shot behind it in view.
+            pos: [640, 420, 1300, 760],
+            shots,
+          }),
+        shots,
+      );
+    };
+    await enter([shot]);
+    await openPlayPanel(page);
+    await startPractice(page);
+    await pushUntilBattle(page);
+    await page.waitForTimeout(1500);
+    // World → screen through the follow camera's view (it rests on you).
+    const clip = (x0: number, y0: number, x1: number, y1: number) =>
+      page.evaluate(
+        ([x0, y0, x1, y1]) => {
+          const v = (window as any).__targetGame.scene.getScene("arena").cameras
+            .main.worldView;
+          const c = document
+            .querySelector("#game canvas")!
+            .getBoundingClientRect();
+          const sx = c.width / v.width,
+            sy = c.height / v.height;
+          return {
+            x: c.left + (x0 - v.x) * sx,
+            y: c.top + (y0 - v.y) * sy,
+            width: (x1 - x0) * sx,
+            height: (y1 - y0) * sy,
+          };
+        },
+        [x0, y0, x1, y1],
+      );
+    // On a cold harness server the game can start late: wait for the arena
+    // scene to run before reading its camera.
     await expect
       .poll(
-        async () => {
-          const now = JSON.stringify(await clip(545, 230, 735, 275));
-          const same = now === last;
-          last = now;
-          return same;
-        },
-        { timeout: 20_000, intervals: [400], message: "the camera rests" },
+        () =>
+          page.evaluate(
+            () =>
+              !!(window as any).__targetGame?.scene
+                ?.getScene("arena")
+                ?.sys.isActive(),
+          ),
+        { timeout: 30_000, message: "the arena scene runs" },
       )
       .toBe(true);
-  };
-  await resting();
-  const stone = await clip(545, 230, 735, 275);
-  const behind = await clip(615, 176, 665, 214);
-  const withShot = {
-    stone: await page.screenshot({ clip: stone }),
-    behind: await page.screenshot({ clip: behind }),
-  };
-  await snap(page, info, "shot-behind-block");
-  await enter([]);
-  for (let i = 0; i < 4; i++) {
-    await page.evaluate(() => (window as any).__push());
-    await page.waitForTimeout(400);
-  }
-  await page.waitForTimeout(1200);
-  await resting();
-  // The camera rests in the same place in the second room (you stand on
-  // the same spot), so the same clips frame the same court.
-  expect(await clip(545, 230, 735, 275)).toEqual(stone);
-  const without = {
-    stone: await page.screenshot({ clip: stone }),
-    behind: await page.screenshot({ clip: behind }),
-  };
-  expect(withShot.behind.equals(without.behind)).toBe(false);
-  expect(withShot.stone.equals(without.stone)).toBe(true);
-  expect(errors).toEqual([]);
-});
+    // The camera eases its zoom in over many frames (a slow renderer draws
+    // only a few a second): measure once it has come to rest, to the last
+    // part of a pixel (worldView is rounded, and settles long before).
+    const resting = () => cameraAtRest(page, "__targetGame");
+    await resting();
+    const stone = await clip(545, 230, 735, 275);
+    const behind = await clip(615, 176, 665, 214);
+    const withShot = {
+      stone: await page.screenshot({ clip: stone }),
+      behind: await page.screenshot({ clip: behind }),
+    };
+    await snap(page, info, "shot-behind-block");
+    await enter([]);
+    for (let i = 0; i < 4; i++) {
+      await page.evaluate(() => (window as any).__push());
+      await page.waitForTimeout(400);
+    }
+    await page.waitForTimeout(1200);
+    await resting();
+    // The camera rests in the same place in the second room (you stand on
+    // the same spot), so the same clips frame the same court.
+    expect(await clip(545, 230, 735, 275)).toEqual(stone);
+    const without = {
+      stone: await page.screenshot({ clip: stone }),
+      behind: await page.screenshot({ clip: behind }),
+    };
+    expect(withShot.behind.equals(without.behind)).toBe(false);
+    // Not one pixel of the stone differs. If any does, the report holds both
+    // pictures and the failure says how many, by how much and where.
+    const stoneDiff = await pictureDiff(page, withShot.stone, without.stone);
+    if (stoneDiff.pixels || stoneDiff.sizes) {
+      await info.attach("stone-with-shot.png", { body: withShot.stone });
+      await info.attach("stone-without-shot.png", { body: without.stone });
+    }
+    expect(
+      stoneDiff,
+      "the stone's picture with a shot behind it, against without one",
+    ).toEqual({
+      width: stoneDiff.width,
+      height: stoneDiff.height,
+      pixels: 0,
+      largest: 0,
+    });
+    expect(errors).toEqual([]);
+  });
