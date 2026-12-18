@@ -5,6 +5,7 @@ import type { story } from "./en";
 const lines: Lines<typeof story> = {
   "story.comic.label": "剧情",
   "story.comic.skip": "跳过",
+  "story.comic.auto": "自动",
   "story.comic.back": "上一步",
   "story.comic.next": "继续",
   "story.comic.you": "你",

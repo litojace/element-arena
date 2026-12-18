@@ -1,25 +1,15 @@
 /**
- * A comic's cast, painted once as pictures when it opens: each champion is
- * the game's own rig (animation/rig.ts) in its own pose, held still, in
- * the skin it wears ("you" is your champion in your skin). The panels show
- * these canvases; nothing is drawn again while the comic is read (CLAUDE.md,
- * "A canvas never gets an SVG image in a frame": the rig's SVG parts are
- * drawn into Phaser's canvas once, then only its pixels are used).
- *
- * One small Phaser game (loaded on demand, phaser-runtime.ts) with the
- * canvas renderer draws every pose side by side in one frame, as the stages' previews draw a fighter
- * (shop-preview.ts), and is destroyed once each pose is cut out.
+ * A comic's cast as pictures: each champion is the game's own rig
+ * (animation/rig.ts) in its own pose, held still, in the skin it wears
+ * ("you" is your champion in your skin). What a pose is, how it is held
+ * still and how its picture is cut out of the rig game's canvas
+ * (comic-rig-game.ts draws them all in one frame, once, when the comic
+ * opens). The panels show these canvases; a panel that plays shows its
+ * live rigs instead (comic-live.ts).
  */
-import type PhaserLib from "phaser";
-import { loadPhaser } from "../../phaser-runtime";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
-import { FighterRig } from "../../animation/rig";
-import { rigAssets } from "../../animation/assets";
-import {
-  loadRigTextures,
-  setRigTextureScale,
-} from "../../animation/rig-textures";
-import type { AnimationState } from "../../animation/controller";
+import type { FighterRig } from "../../animation/rig";
+import type { AnimationPose, AnimationState } from "../../animation/controller";
 import type { SkinLook } from "../../creature-design";
 
 /** One pose to paint: who, in which look, how far into which move. */
@@ -44,9 +34,9 @@ export const poseKey = (p: PoseOrder) =>
     p.shell ? "shell" : "",
   ].join("|");
 
-const ANGLE = { down: Math.PI / 2, right: 0, left: Math.PI };
+export const ANGLE = { down: Math.PI / 2, right: 0, left: Math.PI };
 /** Rig units per pose's cell: a champion and its pose's reach fit in it. */
-const CELL = 200;
+export const CELL = 200;
 /** Moves the rig plays by itself from its pose flags, not from trigger(). */
 const HELD: readonly AnimationState[] = [
   "idle",
@@ -61,7 +51,7 @@ const TRIM_ROOM = 6;
 /** Most pixels per rig unit: six poses at 6 are a 4800 × 2400 canvas. */
 const MAX_ZOOM = 6;
 /** Poses per row of the painting canvas. */
-const ROW = 4;
+export const ROW = 4;
 
 /**
  * Pixels per rig unit: sharp at the size a panel shows a figure on this
@@ -77,8 +67,33 @@ export function comicZoom(
   return Math.min(MAX_ZOOM, Math.max(3, Math.ceil((dpr * page) / 100)));
 }
 
+/**
+ * Where a painted pose's picture lies round the rig's anchor (the point
+ * render() was given), in rig units: a live rig (comic-live.ts) stands
+ * exactly where its still picture stood.
+ */
+export interface PoseBox {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+export interface PaintedPose {
+  canvas: HTMLCanvasElement;
+  box: PoseBox;
+}
+
+/** Where a rig stands in its cell: across the middle, 70% down. */
+export const ANCHOR_X = 0.5;
+export const ANCHOR_Y = 0.7;
+
 /** The figure cut out of its cell, trimmed to its drawing (feet at its foot). */
-function cutOut(source: HTMLCanvasElement, cell: number, index: number) {
+export function cutOut(
+  source: HTMLCanvasElement,
+  cell: number,
+  index: number,
+  zoom: number,
+): PaintedPose {
   const sx = (index % ROW) * cell,
     sy = Math.floor(index / ROW) * cell;
   const whole = document.createElement("canvas");
@@ -121,105 +136,55 @@ function cutOut(source: HTMLCanvasElement, cell: number, index: number) {
       out.height,
     );
   whole.width = whole.height = 0;
-  return out;
+  return {
+    canvas: out,
+    box: {
+      left: (x0 - ANCHOR_X * cell) / zoom,
+      right: (x1 + 1 - ANCHOR_X * cell) / zoom,
+      top: (y0 - ANCHOR_Y * cell) / zoom,
+      bottom: (y1 + 1 - ANCHOR_Y * cell) / zoom,
+    },
+  };
+}
+
+/** Whether the rig plays this move from its pose flags, not trigger(). */
+export const heldMove = (move: AnimationState) => HELD.includes(move);
+
+/**
+ * The rig's pose for an order showing `move` (the still's or a live
+ * panel's), walking at `speed` (rig units a second, 0 standing).
+ */
+export function poseFor(
+  order: PoseOrder,
+  move: AnimationState,
+  speed = 0,
+): AnimationPose {
+  return {
+    hp: CHARACTERS[order.champion].health,
+    speed,
+    angle: ANGLE[order.facing],
+    dash: false,
+    jump: false,
+    skin: order.skin,
+    greet: move === "wave",
+    victory: move === "victory",
+    shell: order.shell,
+  };
 }
 
 /** Hold each rig still `at` seconds into its pose, as its own frames would. */
-function pose(rig: FighterRig, order: PoseOrder, x: number, y: number) {
+export function holdStill(
+  rig: FighterRig,
+  order: PoseOrder,
+  x: number,
+  y: number,
+) {
   const start = 5000;
   rig.controller.reset();
-  if (!HELD.includes(order.pose)) rig.trigger(order.pose, start, 700);
+  if (!heldMove(order.pose)) rig.trigger(order.pose, start, 700);
   const end = start + order.at * 1000;
   for (let now = start; ; now = Math.min(end, now + 1000 / 60)) {
-    rig.render(
-      {
-        hp: CHARACTERS[order.champion].health,
-        speed: 0,
-        angle: ANGLE[order.facing],
-        dash: false,
-        jump: false,
-        skin: order.skin,
-        greet: order.pose === "wave",
-        victory: order.pose === "victory",
-        shell: order.shell,
-      },
-      x,
-      y,
-      now,
-      1,
-      false,
-    );
+    rig.render(poseFor(order, order.pose), x, y, now, 1, false);
     if (now >= end) return end;
-  }
-}
-
-/**
- * Paint every pose once, each cut out to a canvas, by its key (poseKey).
- * Rejects with which pose failed, so the screen can say so and close.
- */
-export async function paintPoses(
-  orders: readonly PoseOrder[],
-  zoom = comicZoom(),
-): Promise<Map<string, HTMLCanvasElement>> {
-  const Phaser: typeof PhaserLib = await loadPhaser();
-  const unique = [...new Map(orders.map((o) => [poseKey(o), o])).values()];
-  const rigs: FighterRig[] = [];
-  let ready!: () => void;
-  const loaded = new Promise<void>((resolve) => (ready = resolve));
-  class ComicPoses extends Phaser.Scene {
-    preload() {
-      setRigTextureScale(this, zoom);
-      for (const o of unique)
-        loadRigTextures(this, rigAssets(o.champion, o.skin));
-    }
-    create() {
-      this.cameras.main.setZoom(zoom).setOrigin(0, 0);
-      for (const o of unique)
-        rigs.push(
-          new FighterRig(this, o.champion, rigAssets(o.champion, o.skin)),
-        );
-      ready();
-    }
-  }
-  const host = document.createElement("div");
-  host.style.cssText = "position:fixed;left:-99999px;top:0;pointer-events:none";
-  document.body.append(host);
-  const cell = CELL * zoom;
-  const game = new Phaser.Game({
-    type: Phaser.CANVAS,
-    parent: host,
-    width: Math.min(ROW, unique.length) * cell,
-    height: Math.ceil(unique.length / ROW) * cell,
-    transparent: true,
-    banner: false,
-    audio: { noAudio: true },
-    input: { keyboard: false, mouse: false, touch: false, gamepad: false },
-    scale: { mode: Phaser.Scale.NONE },
-    scene: [ComicPoses],
-  });
-  try {
-    await loaded;
-    game.loop.sleep();
-    let last = 0;
-    unique.forEach((o, i) => {
-      const x = (i % ROW) * CELL + CELL / 2,
-        y = Math.floor(i / ROW) * CELL + CELL * 0.7;
-      last = Math.max(last, pose(rigs[i], o, x, y));
-    });
-    game.step(last, 0);
-    const out = new Map<string, HTMLCanvasElement>();
-    unique.forEach((o, i) => {
-      try {
-        out.set(poseKey(o), cutOut(game.canvas, cell, i));
-      } catch (error) {
-        throw new Error(
-          `comic-actors: ${poseKey(o)}: ${error instanceof Error ? error.message : String(error)}`,
-        );
-      }
-    });
-    return out;
-  } finally {
-    game.destroy(true);
-    host.remove();
   }
 }

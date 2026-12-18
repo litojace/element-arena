@@ -24,6 +24,9 @@
   font-family: var(--font-body);
   -webkit-user-select: none;
   user-select: none;
+  /* A tap on the page turns it: no grey or blue flash over the panels
+     (a phone's tap highlight blinked over the whole page). */
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* ── the head: chapter, name, page, Skip ── */
@@ -82,8 +85,21 @@
 :root[data-ui="poster"] .story-comic :is(.sc-back, .sc-next) {
   min-width: 8.5em;
 }
-:root[data-ui="poster"] .story-comic .sc-skip {
+:root[data-ui="poster"] .story-comic .sc-tools {
+  display: flex;
   flex: none;
+  gap: 10px;
+}
+:root[data-ui="poster"] .story-comic :is(.sc-auto, .sc-skip) {
+  min-width: 7em;
+}
+/* Cream is what is on. */
+:root[data-ui="poster"] .story-comic .sc-auto[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 3px var(--ink),
+    4px 4px 0 rgba(0, 0, 0, 0.35);
 }
 
 /* ── the page of panels ── */
@@ -96,11 +112,19 @@
 }
 :root[data-ui="poster"] .story-comic .sc-page {
   display: grid;
+  grid-area: 1 / 1;
   gap: 12px;
   min-height: 0;
 }
-:root[data-ui="poster"] .story-comic .sc-page[hidden] {
-  display: none;
+/* Every page is laid out in the same place, the others out of sight, so
+   each panel has its size from the start (its backdrop is painted to it)
+   and turning a page moves nothing. */
+:root[data-ui="poster"] .story-comic .sc-page:not(.is-current) {
+  visibility: hidden;
+}
+:root[data-ui="poster"] .story-comic .sc-page:not(.is-current) .sc-panel {
+  visibility: hidden;
+  transition: none;
 }
 :root[data-ui="poster"] .story-comic .sc-panel {
   position: relative;
@@ -149,6 +173,36 @@
     radial-gradient(circle, rgba(13, 13, 15, 0.16) 1.4px, transparent 1.9px) 0
       0 / 8px 8px,
     color-mix(in oklab, var(--el) 42%, var(--paper));
+}
+:root[data-ui="poster"] .story-comic :is(.sc-shake, .sc-shot, .sc-layer) {
+  position: absolute;
+  inset: 0;
+}
+:root[data-ui="poster"] .story-comic .sc-layer > canvas,
+:root[data-ui="poster"] .story-comic .sc-live {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* A ground panel's sky; its far mesas and near hills are painted layers
+   (comic-backdrops.ts), the ground band is the band below. */
+:root[data-ui="poster"] .story-comic .sc-panel.is-ground {
+  background:
+    radial-gradient(circle, rgba(13, 13, 15, 0.12) 1.4px, transparent 1.9px) 0
+      0 / 8px 8px,
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--el) 16%, var(--paper)),
+      color-mix(in oklab, var(--el) 40%, var(--paper)) 62%
+    );
+}
+/* A playing panel's live rigs stand where its stills stood: its stills
+   go from the start (the panel is still fading in), so no figure shows
+   twice or jumps for a frame. */
+:root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-playing .sc-actor {
+  visibility: hidden;
 }
 :root[data-ui="poster"] .story-comic .sc-ground {
   position: absolute;
@@ -379,5 +433,113 @@
   }
   :root[data-ui="poster"] .story-comic .sc-you {
     font-size: 16px;
+  }
+}
+
+/* ── motion (comic-screen.ts adds .is-moving unless Reduce motion or Low
+   graphics is on): the camera's slow move with parallax, words popping in
+   when the data says, a loud sound's jolt. Every move eases in and out;
+   nothing blinks. ── */
+:root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-shot {
+  animation: sc-camera var(--cam-ms) cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-layer.is-far {
+  animation: sc-far var(--cam-ms) cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-layer.is-mid {
+  animation: sc-mid var(--cam-ms) cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+@keyframes sc-camera {
+  from {
+    transform: translate(var(--cam-x0), var(--cam-y0)) scale(var(--cam-z0));
+  }
+  to {
+    transform: translate(var(--cam-x1), var(--cam-y1)) scale(var(--cam-z1));
+  }
+}
+/* The far mesas keep most of their place as the camera drifts, the hills
+   some: depth. */
+@keyframes sc-far {
+  from {
+    translate: calc(var(--cam-x0) * -0.7) 0;
+  }
+  to {
+    translate: calc(var(--cam-x1) * -0.7) 0;
+  }
+}
+@keyframes sc-mid {
+  from {
+    translate: calc(var(--cam-x0) * -0.35) 0;
+  }
+  to {
+    translate: calc(var(--cam-x1) * -0.35) 0;
+  }
+}
+:root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-bubble {
+  transform-origin: var(--tail) 100%;
+  animation: sc-pop 340ms cubic-bezier(0.2, 1.3, 0.4, 1) var(--at) both;
+}
+:root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-you {
+  animation: sc-fade 300ms ease-out var(--at) both;
+}
+@keyframes sc-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sc-fade {
+  from {
+    opacity: 0;
+  }
+}
+:root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-sound {
+  animation: sc-stamp 300ms cubic-bezier(0.2, 1.2, 0.4, 1) var(--at) both;
+}
+@keyframes sc-stamp {
+  from {
+    opacity: 0;
+    scale: 1.4;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-shake.is-jolted {
+  animation: sc-shake 420ms linear var(--shake-at) both;
+}
+@keyframes sc-shake {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  15% {
+    translate: 5px -3px;
+  }
+  32% {
+    translate: -4px 2px;
+  }
+  50% {
+    translate: 3px -1px;
+  }
+  68% {
+    translate: -2px 1px;
+  }
+  85% {
+    translate: 1px 0;
   }
 }

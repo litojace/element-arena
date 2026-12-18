@@ -11,6 +11,7 @@
 export const story = {
   "story.comic.label": "Story",
   "story.comic.skip": "Skip",
+  "story.comic.auto": "Auto",
   "story.comic.back": "Back",
   "story.comic.next": "Next",
   "story.comic.you": "You",

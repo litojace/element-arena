@@ -5,6 +5,7 @@ import type { story } from "./en";
 const lines: Lines<typeof story> = {
   "story.comic.label": "Cốt truyện",
   "story.comic.skip": "Bỏ qua",
+  "story.comic.auto": "Tự chạy",
   "story.comic.back": "Lùi lại",
   "story.comic.next": "Tiếp",
   "story.comic.you": "Bạn",

@@ -36,8 +36,18 @@ export interface ComicActor {
   /** Terradon pulled into its shell: only the shell shows (a boulder). */
   shell?: boolean;
   spot: PanelSpot;
-  /** The small ink tag under "you" ("You"), so a player finds themselves. */
+  /** The small tag under "you" ("You"), so a player finds themselves. */
   tag?: boolean;
+  /**
+   * Motion while its panel plays (comic-live.ts), in ms from the panel's
+   * start: moves the rig plays at those times (a flinch, a wave), and an
+   * entrance (walking in from `walkIn` percent of the panel to the side,
+   * or rising out of the ground). With Reduce motion the still pose
+   * stands from the start.
+   */
+  beats?: { at: number; pose: AnimationState }[];
+  walkIn?: { from: number; ms: number };
+  rise?: { at: number; ms: number };
 }
 
 export interface ComicBubble {
@@ -51,6 +61,8 @@ export interface ComicBubble {
   top: number;
   /** The tail's point along the bubble's width, percent. */
   tail: number;
+  /** When it pops in, ms from the panel's start (with motion). */
+  at?: number;
 }
 
 /** Lettered sound: the same letters in every language (03-chapter-1.md). */
@@ -63,6 +75,8 @@ export interface ComicSound {
   tilt: number;
   /** "soft" for a snore or a hum, "loud" for a crash. */
   size: "loud" | "soft";
+  /** When it lands, ms from the panel's start; a loud one shakes the panel. */
+  at?: number;
 }
 
 export interface ComicProp {
@@ -79,8 +93,21 @@ export interface ComicProp {
  */
 export type ComicBackdrop = "ground" | "burst" | "close";
 
+/** Where the camera looks: a pan in percent of the panel, and a zoom. */
+export interface CameraShot {
+  x: number;
+  y: number;
+  zoom: number;
+}
+
 export interface ComicPanel {
   backdrop: ComicBackdrop;
+  /**
+   * The camera's slow move while the panel plays: from one shot to another
+   * over `ms` (a push in, a drift). The farther layers of the backdrop move
+   * less (parallax). Still with Reduce motion.
+   */
+  camera?: { from: CameraShot; to: CameraShot; ms: number };
   /** Its share of the page's width (CSS fr). */
   width: number;
   /** A hole in the ground (where Wombolder burst out), centred at x. */

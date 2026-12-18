@@ -1082,7 +1082,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     const covered = !!document.querySelector(
       // PLAY's mode screen too: it hides the Lobby, which rests meanwhile
       // (play-modes.ts).
-      "dialog[open], .home-drawer:not([hidden]), .ui-panel:not(.ui-sheet, [data-ui-leaving]), .play-modes, .rooms-screen",
+      // A story comic too (story/comic/), over the whole screen.
+      "dialog[open], .home-drawer:not([hidden]), .ui-panel:not(.ui-sheet, [data-ui-leaving]), .play-modes, .rooms-screen, .story-comic",
     );
     layer.classList.toggle("is-covered", covered);
     // The den (lobby-dens.css): it moves whenever any of it can be seen,
@@ -1781,12 +1782,17 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
 
 /**
  * The full-screen layers that hide the Lobby whole (PLAY's mode screen,
- * Rooms, Raids and the Spire): the den pauses under them and nowhere else while the Lobby is
+ * Rooms, Raids and the Spire, a story comic): the den pauses under them and nowhere else while the Lobby is
  * up. A new full-screen layer adds its selector here, and sets
  * `data-ui-leaving` on itself in the task it starts to leave in:
  * syncCovered hears of that attribute, and the den moves from that frame.
  */
-export const LOBBY_HIDERS = [".play-modes", ".rooms-screen", ".raid-screen"];
+export const LOBBY_HIDERS = [
+  ".play-modes",
+  ".rooms-screen",
+  ".raid-screen",
+  ".story-comic",
+];
 const AWAY = LOBBY_HIDERS.map(
   (layer) => `${layer}:not([data-ui-leaving])`,
 ).join(", ");

@@ -5,6 +5,7 @@ import type { story } from "./en";
 const lines: Lines<typeof story> = {
   "story.comic.label": "ストーリー",
   "story.comic.skip": "スキップ",
+  "story.comic.auto": "オート",
   "story.comic.back": "戻る",
   "story.comic.next": "次へ",
   "story.comic.you": "あなた",

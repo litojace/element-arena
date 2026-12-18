@@ -6,7 +6,7 @@ import {
   type TestInfo,
 } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
-import { openLobby, settle, skipTour, snap } from "./helpers";
+import { askReducedMotion, openLobby, settle, skipTour, snap } from "./helpers";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
 
@@ -56,13 +56,13 @@ async function openComic(browser: Browser, lang: Locale, size: Size) {
 }
 
 const shownPanels = (page: Page) =>
-  page.locator(".story-comic .sc-page:not([hidden]) .sc-panel.is-shown");
+  page.locator(".story-comic .sc-page.is-current .sc-panel.is-shown");
 
 /** Tap Next until the page's panels are all shown. */
 async function showWholePage(page: Page) {
   const next = page.locator(".story-comic .sc-next");
   const total = await page
-    .locator(".story-comic .sc-page:not([hidden]) .sc-panel")
+    .locator(".story-comic .sc-page.is-current .sc-panel")
     .count();
   while ((await shownPanels(page).count()) < total) await next.click();
   await settle(page);
@@ -84,7 +84,7 @@ function comicProblems(page: Page, inset: Insets | undefined) {
       a.top >= b.top - room &&
       a.bottom <= b.bottom + room;
     for (const e of root.querySelectorAll(
-      ".sc-head > *, .sc-foot .ui-btn:not([hidden]), .sc-page:not([hidden]) .sc-panel",
+      ".sc-head > *, .sc-foot .ui-btn:not([hidden]), .sc-page.is-current .sc-panel",
     )) {
       const r = R(e);
       if (!r.width) continue;
@@ -111,7 +111,7 @@ function comicProblems(page: Page, inset: Insets | undefined) {
     if (replies.some((r) => Math.abs(r.width - replies[0].width) > 0.5))
       out.push(`replies differ in width: ${replies.map((r) => r.width)}`);
     for (const panel of root.querySelectorAll(
-      ".sc-page:not([hidden]) .sc-panel",
+      ".sc-page.is-current .sc-panel",
     )) {
       const box = R(panel);
       const bubbles = [...panel.querySelectorAll(".sc-bubble")];
@@ -333,3 +333,75 @@ for (const lang of ["en", "vi"] as const)
         await context.close();
       }
     });
+
+test("motion: the newest panel plays the live rigs; Auto turns panels; Reduce motion holds stills", async ({
+  browser,
+}) => {
+  test.setTimeout(150_000);
+  const phone = { ...PHONE, phone: true };
+  const { context, page, errors } = await openComic(browser, "en", phone);
+  try {
+    const comic = page.locator(".story-comic");
+    await expect(comic).toHaveClass(/is-moving/);
+    // A tap turns the page without the phone's tap highlight flashing
+    // over the panels.
+    expect(
+      await page
+        .locator(".sc-pages")
+        .evaluate((e) => getComputedStyle(e).webkitTapHighlightColor),
+    ).toBe("rgba(0, 0, 0, 0)");
+    // One live canvas, in the playing panel, drawn (its stills hidden).
+    await expect(page.locator(".sc-live")).toHaveCount(1);
+    await expect(
+      page.locator(
+        '.sc-page[data-page="road"] .sc-panel.is-playing.is-live .sc-live',
+      ),
+    ).toHaveCount(1);
+    await page.locator(".sc-pages").click();
+    await expect(
+      page.locator('.sc-page[data-page="wake"] .sc-panel.is-playing .sc-live'),
+    ).toHaveCount(1);
+    await expect(page.locator(".sc-panel.is-playing")).toHaveCount(1);
+    // Auto: the next panel comes by itself once this one has been read.
+    await page.locator(".sc-auto").click();
+    await expect(page.locator(".sc-auto")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(page.locator(".story-comic")).toHaveAttribute(
+      "data-shown",
+      "2",
+      {
+        timeout: 15_000,
+      },
+    );
+    await page.locator(".sc-skip").click();
+    await expect(comic).toHaveCount(0);
+
+    // Reduce motion: no live rigs, no camera; stills and the fade only.
+    await askReducedMotion(page, true);
+    await page.evaluate(() => {
+      const w = window as any;
+      w.__comicDone = w.__storyComic.open("ch1.opening");
+    });
+    await expect(comic).toBeVisible({ timeout: 30_000 });
+    await expect(comic).not.toHaveClass(/is-moving/);
+    await expect(page.locator(".sc-live")).toHaveCount(0);
+    await expect(
+      page.locator('.sc-page[data-page="road"] .sc-panel .sc-actor').first(),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(
+        () =>
+          document
+            .querySelector(".story-comic")!
+            .getAnimations({ subtree: true })
+            .filter((a) => !(a as CSSTransition).transitionProperty).length,
+      ),
+      "CSS animations with Reduce motion",
+    ).toBe(0);
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});

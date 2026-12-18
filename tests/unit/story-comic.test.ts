@@ -21,6 +21,15 @@ import {
   waitsForReply,
 } from "../../apps/client/src/story/comic/comic-reader";
 import { STORY_MODE_ON } from "../../apps/client/src/story/story-flag";
+import {
+  actorFrame,
+  cameraOf,
+  panelMs,
+  readingMs,
+  shotCovers,
+} from "../../apps/client/src/story/comic/comic-timing";
+import { heldMove } from "../../apps/client/src/story/comic/comic-actors";
+import type { ComicActor } from "../../apps/client/src/story/comic/comic-types";
 
 // The story comic (story/comic/): reading it, its data in six languages,
 // and the flag that keeps it out of players' reach.
@@ -135,6 +144,88 @@ describe("the comics' data", () => {
     expect(comic.pages.map((p) => p.id)).toEqual(["road", "wake", "rock"]);
     expect(comicLines(comic)).toContain("quips.terradon.fiveMore");
     expect(comicLines(comic)).toContain("quips.wombolder.tunnel");
+  });
+});
+
+describe("a panel playing (motion comic)", () => {
+  const panels = COMICS.flatMap((c) => c.pages.flatMap((p) => p.panels));
+  it("every camera keeps its panel covered, start and end", () => {
+    for (const panel of panels) {
+      const cam = cameraOf(panel);
+      expect(shotCovers(cam.from), JSON.stringify(cam.from)).toBe(true);
+      expect(shotCovers(cam.to), JSON.stringify(cam.to)).toBe(true);
+      expect(cam.ms).toBeGreaterThan(0);
+    }
+    expect(shotCovers({ x: 2, y: 0, zoom: 1.03 })).toBe(false);
+  });
+  it("a beat triggers once, when its time is crossed", () => {
+    const you: ComicActor = {
+      who: "you",
+      pose: "hurt",
+      spot: { x: 20, bottom: 10, height: 30 },
+      beats: [{ at: 320, pose: "hurt" }],
+    };
+    expect(actorFrame(you, 0, -1, heldMove)).toMatchObject({ held: "idle" });
+    expect(actorFrame(you, 300, 284, heldMove).trigger).toBeUndefined();
+    expect(actorFrame(you, 333, 300, heldMove).trigger).toBe("hurt");
+    expect(actorFrame(you, 350, 333, heldMove).trigger).toBeUndefined();
+  });
+  it("a triggered pose with no beat plays from the start; a held one never triggers", () => {
+    const flinch: ComicActor = {
+      who: "you",
+      pose: "hurt",
+      spot: { x: 0, bottom: 0, height: 1 },
+    };
+    expect(actorFrame(flinch, 0, -1, heldMove).trigger).toBe("hurt");
+    const cheer: ComicActor = { ...flinch, pose: "victory" };
+    expect(actorFrame(cheer, 0, -1, heldMove)).toMatchObject({
+      held: "victory",
+    });
+    expect(actorFrame(cheer, 0, -1, heldMove).trigger).toBeUndefined();
+  });
+  it("a walk-in walks from its side to its spot; a rise fades in from below", () => {
+    const walker: ComicActor = {
+      who: "you",
+      pose: "idle",
+      spot: { x: 27, bottom: 13, height: 38 },
+      walkIn: { from: -30, ms: 1800 },
+    };
+    expect(actorFrame(walker, 0, -1, heldMove)).toMatchObject({
+      held: "walk",
+      dx: -0.3,
+    });
+    expect(actorFrame(walker, 900, 880, heldMove).dx).toBeCloseTo(-0.15);
+    expect(actorFrame(walker, 1800, 1780, heldMove)).toMatchObject({
+      held: "idle",
+      dx: 0,
+      speed: 0,
+    });
+    const riser: ComicActor = {
+      ...walker,
+      walkIn: undefined,
+      rise: { at: 150, ms: 380 },
+    };
+    expect(actorFrame(riser, 100, 80, heldMove).alpha).toBe(0);
+    expect(actorFrame(riser, 600, 580, heldMove)).toMatchObject({
+      alpha: 1,
+      dy: 0,
+    });
+  });
+  it("Auto waits for the words to be read, longer for a longer line", () => {
+    expect(readingMs("Bring it.")).toBeLessThan(
+      readingMs(MESSAGES.en["story.ch1.opening.itsFine"]),
+    );
+    for (const { id: lang } of LOCALES)
+      for (const panel of panels) {
+        const ms = panelMs(
+          panel,
+          (k) => MESSAGES[lang][k as keyof (typeof MESSAGES)["en"]],
+        );
+        expect(ms, lang).toBeGreaterThanOrEqual(1500);
+        expect(ms, lang).toBeLessThan(12_000);
+        for (const b of panel.bubbles ?? [])
+          expect(ms).toBeGreaterThan((b.at ?? 0) + 1400);
+      }
   });
 });
 
