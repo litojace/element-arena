@@ -1,0 +1,143 @@
+// TEMPORARY probe (not committed): a pet next to Bamboo Dojo's folding screen.
+import { test, type Page } from "@playwright/test";
+import { ARENAS, OBSTACLES, RULES } from "../../packages/shared/src/index";
+import {
+  openHub,
+  openPlayPanel,
+  pushUntilBattle,
+  startPractice,
+  createRoom,
+  exposeBattleGame,
+} from "./helpers";
+
+const OUT = process.env.PROBE_OUT ?? "/tmp/probe";
+
+async function practice(page: Page, skin: string, species: string, arena: string) {
+  await exposeBattleGame(page, "__petGame");
+  await openHub(page);
+  await page.evaluate(
+    (arena: string) =>
+      arena === "raid"
+        ? (window as any).__room("raid", { boss: "grumblecrag", pos: [660, 470, 700, 760] })
+        : (window as any).__room("practice", {
+            arena,
+            pos: [640, 330, 1300, 760],
+            character: "voltkit",
+          }),
+    arena,
+  );
+  await page.evaluate(
+    ([skin, species]) => {
+      const me = (window as any).__snap.players.find(
+        (p: any) => p.id === "me",
+      );
+      me.pet = { species, skin, power: false };
+    },
+    [skin, species],
+  );
+  await openPlayPanel(page);
+  if (arena === "raid") await createRoom(page);
+  else await startPractice(page);
+  await pushUntilBattle(page);
+  await page.evaluate(() => {
+    const w = window as any;
+    w.__snap.phase = "playing";
+    w.__snap.remaining = 300;
+    w.__push();
+  });
+  await page.waitForTimeout(1500);
+}
+
+type Rect = { x: number; y: number; w: number; h: number };
+type Case = {
+  name: string;
+  me: [number, number];
+  face: number;
+  block: Rect;
+};
+const FEET = 14.7, HEEL = 4, BEHIND = 44;
+function hit(x: number, y: number, r: number, list: Rect[]) {
+  return (
+    x < r || y < r || x > RULES.width - r || y > RULES.height - r ||
+    list.some((o) => Math.hypot(x - Math.max(o.x, Math.min(x, o.x + o.w)), y - Math.max(o.y, Math.min(y, o.y + o.h))) < r)
+  );
+}
+function casesFor(arena: string): Case[] {
+  const list: Rect[] = arena === "raid" ? (OBSTACLES as Rect[]) : (ARENAS as any)[arena].obstacles;
+  const out: Case[] = [];
+  list.forEach((o, i) => {
+    for (const end of ["right", "left"] as const) {
+      // The pet's ground 10 px inside the block's front edge.
+      const petY = o.y + o.h - 10, y = petY - HEEL - FEET;
+      const x = end === "right" ? o.x + o.w - 19 + BEHIND : o.x + 19 - BEHIND;
+      if (hit(x, y, RULES.radius, list)) continue;
+      out.push({ name: `${arena}-b${i}-${end}`, me: [x, y], face: end === "right" ? 0 : Math.PI, block: o });
+      break;
+    }
+  });
+  return out;
+}
+const ARENA_IDS = process.env.ONLY ? [process.env.ONLY] : Object.keys(ARENAS).filter((id) => (ARENAS as any)[id].obstacles.length);
+
+for (const arena of ARENA_IDS)
+  test(`sweep ${arena}`, async ({ browser }) => {
+    test.setTimeout(300_000);
+    const size = { width: 844, height: 390 };
+    const context = await browser.newContext({ viewport: size, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+    const page = await context.newPage();
+    await practice(page, "pet-shellkin-classic", "shellkin", arena);
+    for (const c of casesFor(arena)) {
+      const info = await page.evaluate(async (c) => {
+        const w = window as any,
+          scene = w.__petGame.scene.getScene("arena"),
+          f = scene.pets.get("me"),
+          me = w.__snap.players.find((p: any) => p.id === "me");
+        f.roam.reset();
+        f.roam.step = () => null;
+        if (!f.__orig) f.__orig = f.update.bind(f);
+        f.update = (fr: any) => f.__orig({ ...fr, angle: c.face, speed: 0 });
+        me.x = c.me[0] > 800 ? 100 : 1500;
+        me.y = 100;
+        w.__push();
+        await new Promise((r) => setTimeout(r, 200));
+        me.x = c.me[0];
+        me.y = c.me[1];
+        me.vx = me.vy = 0;
+        w.__push();
+        await new Promise((r) => setTimeout(r, 1600));
+        const list = scene.courtBlocks.get(scene.activeBlocks) ?? [];
+        let b = list.find((b: any) => b.o.x === c.block.x && b.o.y === c.block.y);
+        if (!b && scene.pillarRig) {
+          const want = 2 + (c.block.y + c.block.h) / 10000;
+          const img = scene.children.list.find((o: any) => o.name === "pillar-block-" + c.idx || (o.name?.startsWith("pillar-") && o.visible && Math.abs(o.depth - want) < 1e-9));
+          b = img ? { img } : undefined;
+        }
+        const imgs = [f.image, ...(f.images?.values() ?? [])].filter((i: any) => i?.visible);
+        const cam = scene.cameras.main;
+        const canvas = scene.game.canvas.getBoundingClientRect();
+        const toScreen = (x: number, y: number) => ({
+          x: canvas.left + ((x - cam.worldView.x) * cam.zoom * canvas.width) / scene.scale.width,
+          y: canvas.top + ((y - cam.worldView.y) * cam.zoom * canvas.height) / scene.scale.height,
+        });
+        return {
+          pet: f.where(),
+          petDepth: Math.max(...imgs.map((i: any) => i.depth)),
+          blockDepth: b?.img.depth,
+          blockVisible: b?.img.visible,
+          tl: toScreen(c.me[0] - 150, c.me[1] - 110),
+          br: toScreen(c.me[0] + 150, c.me[1] + 80),
+        };
+      }, c);
+      const o = c.block, p = info.pet!;
+      const inside = p.x > o.x && p.x < o.x + o.w && p.y > o.y && p.y < o.y + o.h;
+      const verdict = !inside ? "pet-outside" : info.petDepth > info.blockDepth ? "BUG-over-block" : "BUG-inside-behind";
+      console.log("SWEEP", arena, c.name, verdict, JSON.stringify({ block: o, me: c.me, pet: p, petDepth: info.petDepth, blockDepth: info.blockDepth }));
+      const clip = {
+        x: Math.max(0, info.tl.x), y: Math.max(0, info.tl.y),
+        width: Math.min(size.width, info.br.x) - Math.max(0, info.tl.x),
+        height: Math.min(size.height, info.br.y) - Math.max(0, info.tl.y),
+      };
+      await page.screenshot({ path: `${OUT}/${c.name}-${verdict}.png`, clip });
+    }
+    await context.close();
+  });
