@@ -504,6 +504,58 @@ chose A, the cinematic page, with C's select screen as its roster.
   six-language site is its own change. Support, Privacy and Account keep
   their pages' look (`legal.css`).
 
+## Round 13: six languages (owner, 18 Dec)
+
+The site speaks the game's six languages: English at `/`, and `/vi/`,
+`/es/`, `/zh-Hans/`, `/ja/` and `/ko/`, each a whole page of its own.
+
+- **Written, not translated in the browser.** `index.html` stays the one
+  page people edit. `tools/site-i18n.ts` writes each language's
+  `<lang>/index.html` and `<lang>/data/champions.json` from it: every text
+  node, `alt`, `aria-label`, `title` and meta description goes through the
+  language's table, the page's links point one level up (`../`), and its
+  `lang`, canonical URL and `og:url` are its own. The script's own words
+  (`T("…")` in `site.js`) travel in a `<script type="application/json"
+id="site-lines">` block on each page. Run it after any change to the
+  page, `site.js` or the data:
+  `npx tsx apps/site/tools/gen-data.ts && npx tsx apps/site/tools/site-i18n.ts`.
+  One run is enough (`tests/unit/site-i18n.test.ts` fails when a page is
+  stale).
+- **The words.** Champion names, roles, bios, skills, elements and skins
+  come from the game's own translations (`apps/client/src/i18n`), so the
+  site says what the game says. The site's own copy lives in
+  `apps/site/i18n/<lang>.json`, keyed by the English line, in the voice of
+  `docs/localization.md` (cute, funny, Gen Z, never rude). Brand names, the
+  email address and the © line stay English (`tools/site-locales.ts`,
+  `KEEP_ENGLISH`). Legal pages (Privacy, Support, Account) stay English in
+  every language (owner, 4 Dec). `--status` counts what a table lacks;
+  `--missing` writes the Vietnamese gaps to `i18n/missing.json`.
+- **Choosing.** The footer lists the six languages, each in its own
+  language, with `hreflang`; the page's head names all six as alternates
+  (and English as `x-default`), and so does `sitemap.xml`. On a first visit
+  to the English page, `lang.js` (a small script in the head, before
+  anything draws) sends the reader to their phone's language when the site
+  has it (`navigator.languages`; Chinese other than Traditional goes to
+  Simplified, as in the game). A pick in the footer is remembered
+  (`localStorage`, `ea-site-lang`) and always wins; picking English stays
+  on English. Only the English page moves a reader: a link to `/vi/` opens
+  Vietnamese for anyone, and a crawler (which reports English) stays on
+  `/`.
+- **Fonts.** Vietnamese headings are Oswald (`lang.css`, "Site VI
+  Display", the Latin and Vietnamese subsets in `fonts/`), as in the game:
+  Anton has no Vietnamese marks. Chinese, Japanese and Korean use the
+  device's own fonts, with line breaking set for each.
+- **Checks.** `tests/visual/website-languages.spec.ts` opens each language
+  at 667×375 and 390×844: the `lang`, the translated champion role, no
+  sideways scroll, no font fallback and clearance section by section, the
+  footer marking the page's language; and the first-visit redirect and a
+  remembered pick. `tests/unit/site-i18n.test.ts` checks every table is
+  complete, keeps each line's `{placeholders}` and tags, and has no stale
+  lines.
+- **Hosting.** Nothing to change: the Static Site serves `/vi/` from
+  `vi/index.html` under the same headers, and `lang.js` is same-origin
+  (`script-src 'self'`).
+
 ## Round 11: the game as of 16 Dec (owner, 16 Dec: "cập nhật tất cả website của game luôn chưa")
 
 Through the LEAD: bring every page of the site up to date. Every claim on

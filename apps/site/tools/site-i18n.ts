@@ -165,7 +165,7 @@ export function translatePage(
       (all, a, url) => `${a}${up(url)}"`,
     )
     .replace(
-      /(\s(?:srcset|data-srcset)=")([^"]*)"/g,
+      /(\s(?:srcset|data-srcset|imagesrcset)=")([^"]*)"/g,
       (all, a, set) => `${a}${upSet(set)}"`,
     )
     .replace('<html lang="en">', `<html lang="${lang}" data-base="../">`)

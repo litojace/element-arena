@@ -83,7 +83,19 @@ describe("the website's languages", () => {
           `<link rel="canonical" href="https://tussletails.com/${lang}/" />`,
         );
         expect(page).toContain('href="../site.css"');
-        expect(page).not.toMatch(/\ssrc="img\//);
+        // Every local address in the page points a folder up (a preload's
+        // imagesrcset once kept its own, so its picture was a 404).
+        const local = (url: string) =>
+          url !== "" && !/^(\.\.\/|#|[a-z]+:|\/)/.test(url);
+        for (const [, attr, value] of page.matchAll(
+          /\s((?:data-)?src|href|poster|(?:data-|image)?srcset)="([^"]*)"/g,
+        )) {
+          const urls = attr.endsWith("srcset")
+            ? value.split(",").map((c) => c.trim().split(/\s+/)[0])
+            : [value];
+          for (const url of urls)
+            expect(local(url), `${lang} ${attr}="${url}"`).toBe(false);
+        }
         expect(page).toMatch(
           new RegExp(`data-lang="${lang}"\\s+aria-current="true"`),
         );

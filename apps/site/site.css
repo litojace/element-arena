@@ -2630,6 +2630,27 @@ a.btn-play:focus-visible::before {
   flex-wrap: wrap;
   gap: 6px;
 }
+/* From 760 px the languages share a row with the brand (from 900 px, with
+   the © line), on its right, so they add no line to the page (its
+   screenful budget, website.spec.ts). */
+@media (min-width: 760px) {
+  .foot-in {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+  }
+  .foot-in > :not(.foot-brand, .foot-langs) {
+    grid-column: 1 / -1;
+  }
+  .foot-in > .foot-brand {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .foot-langs {
+    grid-row: 1;
+    grid-column: 2;
+    justify-content: flex-end;
+  }
+}
 .foot-langs a {
   display: grid;
   place-items: center;
@@ -2669,14 +2690,25 @@ a.btn-play:focus-visible::before {
 }
 @media (min-width: 900px) {
   .foot-in {
-    grid-template-columns: auto 1fr;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
   }
   .foot-nav {
+    grid-row: 1;
+    grid-column: 2;
     justify-content: flex-end;
   }
   .copy {
     grid-column: 1 / -1;
+  }
+  /* The brand and the links share the top row; the © line and the
+     languages the next. */
+  .foot-in > .copy {
+    grid-row: 2;
+    grid-column: 1;
+  }
+  .foot-langs {
+    grid-row: 2;
   }
 }
 
@@ -3964,9 +3996,16 @@ button.btn-play:disabled {
     visibility 0s linear 0.2s;
 }
 /* Room under the footer's last line: at the very bottom of the page the
-   button sits below the footer's links, never on them. */
+   button sits below the footer's links, never on them. From 1300 px the
+   button is clear of the footer's column (1180 px at most), so it needs
+   none. */
 .foot {
   padding-bottom: calc(48px + 28px + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 1300px) {
+  .foot {
+    padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  }
 }
 .to-top.is-shown {
   opacity: 1;
