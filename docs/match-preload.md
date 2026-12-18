@@ -92,6 +92,24 @@ Now (`apps/client/src/court-paint/`):
   not built again as the load moves on (a scroll under a finger went on
   being cut short). The Spire's next boss
   floor is asked for ahead, while its stairs are open, as before.
+- **A big picture's pure work over frames** (`Prepare`,
+  `courts/types.ts`). A court's floor or surround may have a `prepare`: a
+  generator that does the picture's pure work (texels worked out into
+  `ImageData`, `texelStages` in the court kit; no canvas touched), yields
+  between its parts, and returns the picture's drawing. The battle runs a
+  part a frame, then draws the picture in one step: the same canvas calls
+  in the same order as painting it in one go (`finish`, which every other
+  caller uses), so the pixels are the same on any browser. Done so far:
+  Sandstorm Canyon's floor (its sand's texels, about half its time) and the
+  Bamboo Dojo's floor (its boards' grain) and surround (its moss, gravel and
+  shade).
+- **A part never draws on the picture.** A first version (#1412) drew the
+  picture in stages, a stage a frame. Chromium draws a canvas's queued work
+  later, and drawing it part way through gave a few different pixels: none
+  here, but up to 344,413 bytes of a floor on CI's Chromium (and so,
+  likely, on some phones). `court-paint-pixels.spec.ts` checks that a
+  picture's steps before its last make no canvas call, and attaches the
+  shown, expected and diff pictures to a test that finds one different.
 - **Not in a worker.** A worker would paint on an OffscreenCanvas, which
   never antialiases a clip (Chromium reads that setting only for a page's
   canvas), and the painters clip hundreds of times: slab, snow-cap and

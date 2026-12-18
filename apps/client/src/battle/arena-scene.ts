@@ -16,14 +16,12 @@ import {
   DEBUFFS,
   EX,
   type Fighter,
-  inHazard,
   type Input,
   kitOf,
   layoutOf,
   MOSS,
   MUTATOR_RULES,
   type Orb,
-  PET_POWERS,
   PET_SKIN_BY_ID,
   PLATES,
   platesOf,
@@ -84,7 +82,6 @@ import type { GroundTextures } from "../court-paint/ground-textures";
 import type { PaintJob } from "../court-paint/jobs";
 import { PHONE_PVP_ZOOM } from "../arena-viewport";
 import { BattleInputClock } from "../battle-input-clock";
-import { battleNumber } from "../battle-numbers";
 import { BUILD, deviceKind, perfMode } from "../battle-perf";
 import {
   badgeClear,
@@ -112,7 +109,6 @@ import {
   sceneLooks,
   skillColorOf,
 } from "./scene-draw";
-import { canvasBody } from "../canvas-fonts";
 import {
   canBasic,
   canCastSkill,
@@ -128,11 +124,10 @@ import {
   screenToWorld,
 } from "../follow-camera";
 import { frameTime } from "../frame-time";
-import { hitFeel, hitStrength, KO_FEEL, rumble } from "../game-feel";
+import { KO_FEEL } from "../game-feel";
 import { softwareRendering } from "../gpu-check";
 import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
 import { setHudHidden, setHudStyle, setHudText } from "../hud-dom";
-import { t, translated } from "../i18n";
 import { lowHealthNow } from "../low-health";
 import {
   leadProjectile,
@@ -142,7 +137,7 @@ import {
 import { PerfOverlay } from "../perf-overlay";
 import type { PetFollower } from "../pets/pet-follow";
 import { kit, whenPhaser } from "../phaser-runtime";
-import { legendCast, legendHit } from "./legend-fx";
+import { legendCast } from "./legend-fx";
 import { updateNameplate, updateNameplateHealth } from "../player-nameplate";
 import { PresenceFades } from "../animation/presence-fade";
 import { newestStep } from "../predict-fighter";
@@ -156,12 +151,12 @@ import {
   CameraSubject,
   FEET_BELOW,
 } from "./camera-subject";
+import { RoundEndShot, punchOverShot, shotTarget } from "./round-end-shot";
 import type { PillarRig } from "../raid-grumble-pillars-rig";
 import type { LayerAt } from "../raid-layers";
 import { raidTargets } from "../raid-targets";
 import type { ArtNode } from "../rig-health";
 import { battleAuraScale } from "../shop-preview-layout";
-import { skillName } from "../skill-words";
 import { drawCollectionAura } from "../skins/collection-fx";
 import { fighterSkillColor, isMythicArt, wornArt } from "../skins/skin-art";
 import {
@@ -175,146 +170,77 @@ import { stormTarget } from "../storm-twins-controls";
 import { escapeAim } from "../touch-escape-aim";
 import { drawTargetReticle, type Targetable } from "../target-lock";
 import { teamColor } from "./team-colors";
-import { UltCallout } from "./ult-callout";
 import { CalloutBoard } from "./ult-callout-board";
-import {
-  ultimateFeel,
-  type UltimateFeel,
-  ultimateRole,
-  ultimateZoomAt,
-} from "../ultimate-moment";
+import { type UltimateFeel, ultimateZoomAt } from "../ultimate-moment";
 import { viewportHeight, viewportLandscape } from "../viewport-size";
 import type Phaser from "phaser";
-import type { ArenaSceneDeps as Deps } from "../main";
+import * as events from "./scene-events";
+import {
+  audio,
+  remoteFrames,
+  timeline,
+  shotTimeline,
+  impacts,
+  drawnSelf,
+  leadSeen,
+  gliding,
+  battleQuality,
+  battlePerf,
+  PREDICTED_CAST_KINDS,
+  netMeter,
+  socket,
+  backgroundExit,
+  practiceExOn,
+  $,
+  touch,
+  caster,
+  castPredictor,
+  targetLock,
+  optimisticCooldowns,
+  heldAction,
+  teamOf,
+  isTeams,
+  BEARING_RADIUS,
+  BEARING_LIFT,
+  pvpSpectator,
+  coach,
+  battleLoadMarks,
+  moundChurn,
+  raidAttackKey,
+  measureRaidControls,
+  desktopFill,
+  controlSidesNow,
+  scheduleBattleLayout,
+  nameplateSize,
+  bearingSpot,
+  nameplateFloor,
+  prepareBattlePrediction,
+  flashSkillButton,
+  castDuration,
+  heldAxis,
+  pollPad,
+  fullHealth,
+  nearestEnemy,
+  visibleEnemies,
+  allyToHeal,
+  cooldownScale,
+  predict,
+  floorBake,
+  renderScale,
+  reportBattlePerf,
+  reportBattleLoad,
+} from "./scene-deps";
 
 /*
  * The battle scene (docs/code-health-plan.md, step C3): ArenaScene, the
  * Phaser scene that draws a room's battle, moved out of main.ts as it was.
  * Phaser builds it itself, so what it uses of main.ts (its controls,
  * timelines, predictor, layout and report helpers) is handed over once by
- * main.ts (bindArenaScene), before any battle can start, under the names
+ * main.ts (bindArenaScene, scene-deps.ts), before any battle can start, under the names
  * the class always used; nothing writes them again. `scene` (the live
  * scene, set when it is created) and `Ph` (Phaser, once loaded) are owned
  * here.
  */
-
-// main.ts's part, bound once by bindArenaScene.
-let audio!: Deps["audio"],
-  allAbilities!: Deps["allAbilities"],
-  abilityColor!: Deps["abilityColor"],
-  remoteFrames!: Deps["remoteFrames"],
-  timeline!: Deps["timeline"],
-  shotTimeline!: Deps["shotTimeline"],
-  impacts!: Deps["impacts"],
-  drawnSelf!: Deps["drawnSelf"],
-  leadSeen!: Deps["leadSeen"],
-  gliding!: Deps["gliding"],
-  battleQuality!: Deps["battleQuality"],
-  battlePerf!: Deps["battlePerf"],
-  PREDICTED_CAST_KINDS!: Deps["PREDICTED_CAST_KINDS"],
-  netMeter!: Deps["netMeter"],
-  socket!: Deps["socket"],
-  backgroundExit!: Deps["backgroundExit"],
-  practiceExOn!: Deps["practiceExOn"],
-  $!: Deps["$"],
-  touch!: Deps["touch"],
-  caster!: Deps["caster"],
-  castPredictor!: Deps["castPredictor"],
-  targetLock!: Deps["targetLock"],
-  optimisticCooldowns!: Deps["optimisticCooldowns"],
-  heldAction!: Deps["heldAction"],
-  teamOf!: Deps["teamOf"],
-  isTeams!: Deps["isTeams"],
-  BEARING_RADIUS!: Deps["BEARING_RADIUS"],
-  BEARING_LIFT!: Deps["BEARING_LIFT"],
-  pvpSpectator!: Deps["pvpSpectator"],
-  coach!: Deps["coach"],
-  battleLoadMarks!: Deps["battleLoadMarks"],
-  moundChurn!: Deps["moundChurn"],
-  raidAttackKey!: Deps["raidAttackKey"],
-  measureRaidControls!: Deps["measureRaidControls"],
-  desktopFill!: Deps["desktopFill"],
-  controlSidesNow!: Deps["controlSidesNow"],
-  scheduleBattleLayout!: Deps["scheduleBattleLayout"],
-  nameplateSize!: Deps["nameplateSize"],
-  bearingSpot!: Deps["bearingSpot"],
-  nameplateFloor!: Deps["nameplateFloor"],
-  prepareBattlePrediction!: Deps["prepareBattlePrediction"],
-  flashSkillButton!: Deps["flashSkillButton"],
-  castDuration!: Deps["castDuration"],
-  heldAxis!: Deps["heldAxis"],
-  pollPad!: Deps["pollPad"],
-  fullHealth!: Deps["fullHealth"],
-  nearestEnemy!: Deps["nearestEnemy"],
-  visibleEnemies!: Deps["visibleEnemies"],
-  allyToHeal!: Deps["allyToHeal"],
-  cooldownScale!: Deps["cooldownScale"],
-  comboWords!: Deps["comboWords"],
-  predict!: Deps["predict"],
-  floorBake!: Deps["floorBake"],
-  renderScale!: Deps["renderScale"],
-  reportBattlePerf!: Deps["reportBattlePerf"],
-  reportBattleLoad!: Deps["reportBattleLoad"];
-export function bindArenaScene(deps: Deps) {
-  ({
-    audio,
-    allAbilities,
-    abilityColor,
-    remoteFrames,
-    timeline,
-    shotTimeline,
-    impacts,
-    drawnSelf,
-    leadSeen,
-    gliding,
-    battleQuality,
-    battlePerf,
-    PREDICTED_CAST_KINDS,
-    netMeter,
-    socket,
-    backgroundExit,
-    practiceExOn,
-    $,
-    touch,
-    caster,
-    castPredictor,
-    targetLock,
-    optimisticCooldowns,
-    heldAction,
-    teamOf,
-    isTeams,
-    BEARING_RADIUS,
-    BEARING_LIFT,
-    pvpSpectator,
-    coach,
-    battleLoadMarks,
-    moundChurn,
-    raidAttackKey,
-    measureRaidControls,
-    desktopFill,
-    controlSidesNow,
-    scheduleBattleLayout,
-    nameplateSize,
-    bearingSpot,
-    nameplateFloor,
-    prepareBattlePrediction,
-    flashSkillButton,
-    castDuration,
-    heldAxis,
-    pollPad,
-    fullHealth,
-    nearestEnemy,
-    visibleEnemies,
-    allyToHeal,
-    cooldownScale,
-    comboWords,
-    predict,
-    floorBake,
-    renderScale,
-    reportBattlePerf,
-    reportBattleLoad,
-  } = deps);
-}
 
 /** The battle scene while one exists. */
 export let scene: ArenaScene | undefined;
@@ -395,7 +321,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** Paints the ground across frames (court-paint/). */
   ground?: GroundTextures;
   /** The ultimates' names on show, each ended by real time (ult-callout-board.ts). */
-  private callouts = new CalloutBoard();
+  callouts = new CalloutBoard();
   /**
    * The ground this snapshot's battle shows is painted and on show: not
    * before the scene's next frame has shown it (a new boss's briefing
@@ -877,7 +803,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** Knockout moment: camera push-in multiplier and its end time. */
   koZoom = 1;
   /** Your own ultimate's camera punch: when it went off, and its feel. */
-  private ultPunch?: { at: number; feel: UltimateFeel };
+  ultPunch?: { at: number; feel: UltimateFeel };
   koUntil = 0;
   private inputClock = new BattleInputClock(
     () => this.sendInput(),
@@ -1162,7 +1088,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   }
   private rigs = new Map<string, FighterVisual>();
   /** Each player's pet (pets/pet-follow.ts), by fighter id. */
-  private pets = new Map<string, PetFollower>();
+  pets = new Map<string, PetFollower>();
   /**
    * Only the fighters on the court are built and loaded, each in the look
    * it wears (fighter-loading.ts), by look name: `looks` has each one's
@@ -1259,7 +1185,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
    * of the battle (other fighters, your controls and input, attack warnings)
    * carries on. A rig of the fighter it was before is removed.
    */
-  private readyRig(p: LookedFighter) {
+  readyRig(p: LookedFighter) {
     // A raid boss's seat is drawn as the boss (its own art), never as a rig.
     if (p.raidBoss) return undefined;
     const old = this.rigs.get(p.id);
@@ -1279,13 +1205,14 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     const f = this.looks.get(name)!;
     kit.queueFighterAssets(this, f.character, this.fighters.assetsFor(name));
   }
-  private animationLive = false;
+  animationLive = false;
   private needsHydration = true;
   private followCamera = new FollowCamera();
   /** Your own fighter drawn between its prediction steps (battle/predicted-draw.ts). */
   private selfDraw = new PredictedDraw(1000 / RULES.tick);
   private raidCamera = new RaidCamera();
   private cameraSubject = new CameraSubject();
+  private roundEndShot = new RoundEndShot();
   /** The break's words while a break shows (break-banner.ts). */
   private breakWords: WordsBox | undefined;
   private allyBearings = new AllyBearings(
@@ -1300,7 +1227,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   private enemyBearingArrow!: HTMLElement;
   private enemyBearingName!: HTMLElement;
   /** The camera view of the last frame (the target button's on-screen test). */
-  private aimView: CameraView | undefined;
+  aimView: CameraView | undefined;
   /** Where each fighter's nameplate was drawn last frame (the arrow keeps
    * off the followed fighter's). */
   private plates = new Map<string, PlateBox>();
@@ -1799,7 +1726,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     this.shownEffects.set(ability.id, performance.now());
   }
   /** The server's cast of a move whose effect already played on the press. */
-  private effectShown(abilityId: string) {
+  effectShown(abilityId: string) {
     const at = this.shownEffects.get(abilityId);
     this.shownEffects.delete(abilityId);
     return (
@@ -1808,688 +1735,37 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         Math.max(300, Math.min(1200, castPredictor.rtt + 250))
     );
   }
-  /** Is this server event the echo of a cast or dash already shown? */
   predictedEcho(event: Snapshot["events"][number]) {
-    const now = performance.now();
-    if (event.kind === "dash") {
-      const shown = castPredictor.confirm("dash", now);
-      this.noteLateEcho(false);
-      return shown;
-    }
-    if (event.kind !== "cast" || !event.abilityId) return false;
-    const me = state?.players.find((p) => p.id === myId);
-    if (!me) return false;
-    const c = CHARACTERS[me.character];
-    const slot = c.skills.findIndex((a) => a.id === event.abilityId);
-    if (slot < 0 && event.abilityId !== c.basic.id) return false;
-    const shown = castPredictor.confirm(
-      slot >= 0 ? (`skill${slot}` as CastAction) : "basic",
-      now,
-    );
-    // How long a skill press waited for the server (basics aside).
-    if (shown && slot >= 0 && castPredictor.lastWait !== undefined)
-      netMeter.confirmed(castPredictor.lastWait);
-    this.noteLateEcho(slot >= 0);
-    return shown;
+    return events.predictedEcho.call(this, event);
   }
   /** An echo after the window played the cast again: count it (battle-perf). */
-  private noteLateEcho(skill: boolean) {
+  noteLateEcho(skill: boolean) {
     if (castPredictor.lastLate !== undefined)
       netMeter.lateEcho(castPredictor.lastLate, skill);
   }
   effect(event: Snapshot["events"][number]) {
-    // Effects pose only fighters whose art has loaded (readyRig); sounds,
-    // impacts and the other fighters' poses play as usual meanwhile.
-    // Somnara's correct steps and Nightmare are drawn with its arena's pieces.
-    const deck = kit.noteCloudDeckEvent(event, state);
-    if (
-      event.kind === "raid-impact" &&
-      this.courtRaid &&
-      this.pillarRig &&
-      event.raidRadius === kit.IMPACT_RADIUS &&
-      event.color === 0xffd65b
-    )
-      // A pillar breaking: its ring is drawn with the pillars.
-      this.pillarRig.impact(event.x, event.y, this.time.now, reducedMotion);
-    else if (
-      event.kind === "raid-impact" &&
-      !deck &&
-      // A mirror turning rings its own chime (raid-prismatail-atrium.ts).
-      !kit.isMirrorTurnImpact(state?.raid, event)
-    ) {
-      const ring = this.add
-        .circle(event.x, event.y, event.raidRadius ?? 90, event.color, 0.12)
-        .setStrokeStyle(4, event.color, 0.9);
-      this.tweens.add({
-        targets: ring,
-        alpha: 0,
-        scale: reducedMotion ? 1 : 1.25,
-        duration: 400,
-        onComplete: () => ring.destroy(),
-      });
-    }
-
-    // Your own cast or dash that was already shown on the key press (a
-    // predicted cast) is not played a second time when the server confirms.
-    const echo = event.owner === myId && this.predictedEcho(event);
-    // Which sound, how loud and where: battle-sounds.ts.
-    const listener = state?.players.find((p) => p.id === myId);
-    audio.event(event, { me: myId, x: listener?.x, y: listener?.y, echo });
-    if (
-      this.animationLive &&
-      event.kind === "cast" &&
-      event.owner &&
-      event.abilityId &&
-      !echo
-    ) {
-      const p = state?.players.find((p) => p.id === event.owner);
-      if (p) {
-        const c = CHARACTERS[p.character];
-        const slot = c.skills.findIndex((a) => a.id === event.abilityId);
-        // A Legendary's cast (skins/legend-touch.ts).
-        if (slot >= 0 && slot < ULT_SLOT)
-          legendCast(kit.fxFor(this), p, skillColorOf(p));
-        if (slot >= 0 || event.abilityId === c.basic.id)
-          this.readyRig(p)?.trigger(
-            slot >= 0
-              ? (`skill${slot}` as "skill0" | "skill1" | "skill2" | "skill3")
-              : "basic",
-            this.feelClock,
-            castDuration(c, slot),
-            event.id,
-          );
-      }
-    }
-    if (
-      this.animationLive &&
-      event.owner &&
-      (event.kind === "dash" || event.kind === "jump" || event.kind === "land")
-    ) {
-      const p = state?.players.find((p) => p.id === event.owner);
-      if (p)
-        this.readyRig(p)?.trigger(
-          event.kind,
-          this.feelClock,
-          event.kind === "dash"
-            ? RULES.dashDuration * 1000
-            : event.kind === "jump"
-              ? RULES.jumpDuration * 1000
-              : 130,
-          event.id,
-        );
-    }
-    const ability = event.abilityId
-      ? allAbilities.get(event.abilityId)
-      : undefined;
-    const owner = state?.players.find((p) => p.id === event.owner);
-    const skinColor = owner ? skillColorOf(owner) : undefined;
-    if (skinColor !== undefined) event = { ...event, color: skinColor };
-    if (
-      event.kind === "beam" &&
-      ability &&
-      event.tx !== undefined &&
-      event.ty !== undefined
-    )
-      kit.playBeam(
-        this,
-        ability,
-        event.x,
-        event.y,
-        event.tx,
-        event.ty,
-        event.color,
-        reducedMotion,
-      );
-    // A blink's landing, a rush's contact, a tunnel surfacing, a storm bursting, a
-    // seedling going off and a swap's landing play the move's impact effect.
-    if (
-      ability &&
-      event.kind === "burst" &&
-      [
-        "blink",
-        "rush",
-        "tunnel",
-        "cyclone",
-        "seedling",
-        "swap",
-        "rewind",
-        "pound",
-        "clamp",
-        "throw",
-        "wave",
-        "hunt",
-        "lure",
-        "leap",
-        "garden",
-        // Shell Up bursting open.
-        "rest",
-      ].includes(ability.kind)
-    ) {
-      kit.playImpact(
-        this,
-        ability,
-        event.x,
-        event.y,
-        event.color,
-        reducedMotion,
-      );
-      // Halcyon Rewind: the dive back from where it left.
-      if (
-        ability.kind === "rewind" &&
-        event.tx !== undefined &&
-        event.ty !== undefined &&
-        !reducedMotion
-      )
-        kit.playRewindDive(
-          this,
-          event.tx,
-          event.ty,
-          event.x,
-          event.y,
-          event.color,
-        );
-    }
-    // Novas play on their burst event; every other move plays on cast.
-    else if (ability && event.kind === "burst") {
-      const combo = owner && COMBOS[owner.character];
-      const shown =
-        event.combo && combo?.radius
-          ? { ...ability, radius: ability.radius * combo.radius }
-          : ability;
-      kit.playCast(
-        this,
-        shown,
-        event.x,
-        event.y,
-        0,
-        event.color,
-        reducedMotion,
-      );
-    }
-    if (event.kind === "hazard") this.hazardBurst(event);
-    // Pangrove's plates break and grow back.
-    if (event.kind === "burst" && !reducedMotion) {
-      if (event.abilityId === "plate-break" || event.abilityId === "plate-grow")
-        kit.plateFx(this, event.x, event.y, event.abilityId === "plate-grow");
-    }
-    if (event.combo && (event.kind === "burst" || event.kind === "hit"))
-      this.comboText(event);
-    // A pet's power went off: its pet hops, and its name pops up.
-    if (event.kind === "pet" && event.power && event.owner)
-      this.petPowerText(event);
-    // An ultimate: the moment every ultimate shares (ultimate-moment.ts),
-    // before its own art plays.
-    if (
-      event.kind === "cast" &&
-      owner &&
-      event.abilityId &&
-      event.abilityId === CHARACTERS[owner.character].skills[ULT_SLOT]?.id
-    )
-      this.ultimateMoment(owner);
-    // The first hit out of stealth, and a charge that drives into a wall.
-    if (event.kind === "hit" && event.ambush)
-      this.comboText(event, t("battle.float.ambush"));
-    // A blinded fighter's basic attack (Ink Jet) misses.
-    if (event.kind === "hit" && event.miss)
-      this.comboText(event, t("battle.float.miss"));
-    // Mochi Pound: which pound of the chain.
-    if (event.kind === "burst" && event.step && event.step > 1)
-      this.comboText(
-        event,
-        event.step >= 3 ? t("battle.float.pound") : `×${event.step}`,
-      );
-    if (event.kind === "burst" && event.slam) {
-      this.comboText(event, t("battle.float.wallSlam"));
-      if (!reducedMotion) this.cameras.main.shake(140, 0.004);
-    }
-    if (
-      ability &&
-      event.kind === "cast" &&
-      ability.kind !== "nova" &&
-      !(echo && event.abilityId && this.effectShown(event.abilityId))
-    ) {
-      const caster = event.owner;
-      kit.playCast(
-        this,
-        ability,
-        event.x,
-        event.y,
-        owner?.angle ?? 0,
-        event.color,
-        reducedMotion,
-        // Where the caster is drawn now (smoothed, and predicted for you).
-        caster ? () => this.positions.get(caster) : undefined,
-      );
-    }
-    // Your shot's blast may already have played when the drawn shot reached
-    // its target (ImpactPrediction): the server's impact is the same one.
-    if (
-      ability &&
-      event.kind === "impact" &&
-      !(
-        event.owner === myId &&
-        impacts.confirm(event.abilityId, event.x, event.y, performance.now())
-      )
-    )
-      kit.playImpact(
-        this,
-        ability,
-        event.x,
-        event.y,
-        event.color,
-        reducedMotion,
-      );
-    if (event.kind === "hit" && event.target) this.feelHit(event);
-    this.surfaceEffect(event);
-    if (event.kind === "hit")
-      kit.playHit(
-        this,
-        ability?.element ?? "",
-        event.x,
-        event.y,
-        skinColor ?? (ability && abilityColor.get(ability.id)) ?? event.color,
-        reducedMotion,
-      );
-    // A Legendary's own pieces (skins/legend-touch.ts).
-    if (event.kind === "hit" && !reducedMotion)
-      legendHit(kit.fxFor(this), owner, event.x, event.y, skinColor);
-    if (
-      !reducedMotion &&
-      (event.kind === "dash" || event.kind === "jump" || event.kind === "land")
-    ) {
-      const ring = this.add
-        .circle(event.x, event.y, 22, event.color, 0.15)
-        .setStrokeStyle(2, event.color, 0.7);
-      this.tweens.add({
-        targets: ring,
-        scale: 2.2,
-        alpha: 0,
-        duration: 300,
-        onComplete: () => ring.destroy(),
-      });
-    }
-    // Damage, healing, ultimate charge and banked gems only: other events'
-    // values are not numbers to show (battle-numbers.ts).
-    const number = battleNumber(event);
-    if (number) {
-      const bank = number.kind === "bank",
-        heal = number.kind !== "damage",
-        energy = number.kind === "ult";
-      const strength = hitStrength(event.value ?? 0, event.ko);
-      const label = kit
-        .addBattleText(
-          this,
-          event.x,
-          event.y - 45,
-          number.text,
-          {
-            fontFamily: canvasBody(),
-            fontStyle: "bold",
-            fontSize: heal
-              ? "26px"
-              : strength === "critical"
-                ? "38px"
-                : strength === "strong"
-                  ? "32px"
-                  : "26px",
-            color: bank
-              ? "#d8b4ff"
-              : energy
-                ? "#ffd166"
-                : heal
-                  ? "#7dffb0"
-                  : strength === "critical"
-                    ? "#ffd65b"
-                    : "#eef2ff",
-            stroke: "#0b1020",
-            strokeThickness: 5,
-          },
-          renderScale(),
-        )
-        .setOrigin(0.5)
-        .setDepth(45);
-      this.tweens.add({
-        targets: label,
-        y: reducedMotion ? event.y - 45 : event.y - 95,
-        alpha: 0,
-        duration: 650,
-        onComplete: () => label.destroy(),
-      });
-    }
+    return events.effect.call(this, event);
   }
-  /** A hazard going off: a ring the size of its reach (dust for the wall). */
   hazardBurst(event: Snapshot["events"][number]) {
-    const hazard = layoutOf(state ?? {}).hazards.find(
-      (h) => Math.hypot(h.x - event.x, h.y - event.y) < 2,
-    );
-    const radius = hazard?.radius ?? 90;
-    // A sand band's gust draws itself (drawWind) and needs no burst.
-    if (reducedMotion || hazard?.kind === "wind") return;
-    const strip = hazard?.rect;
-    if (strip) {
-      // A rail zaps: its strip flashes white-hot and spreads a little.
-      const flash = this.add
-        .rectangle(
-          strip.x + strip.w / 2,
-          strip.y + strip.h / 2,
-          strip.w + 12,
-          strip.h + 12,
-          0xffffff,
-          0.55,
-        )
-        .setStrokeStyle(4, event.color, 0.95)
-        .setDepth(5);
-      // Two jagged arcs crackle along it.
-      const bolt = this.add.graphics().setDepth(6);
-      for (const [width, color, alpha] of [
-        [7, event.color, 0.55],
-        [2.5, 0xffffff, 0.95],
-      ] as const)
-        for (let arc = 0; arc < 2; arc++) {
-          bolt.lineStyle(width, color, alpha).beginPath();
-          const mid = strip.y + strip.h / 2;
-          for (let x = strip.x, k = 0; x <= strip.x + strip.w; x += 24, k++) {
-            // Fixed per zap (its id), so both strokes share one path.
-            const n =
-              Math.sin((event.id + arc * 7) * 12.9898 + k * 78.233) * 43758.5;
-            const jag = (n - Math.floor(n)) * 2 - 1;
-            const y = mid + (jag * strip.h) / 1.6;
-            if (k === 0) bolt.moveTo(x, y);
-            else bolt.lineTo(x, y);
-          }
-          bolt.strokePath();
-        }
-      this.tweens.add({
-        targets: flash,
-        scaleY: 2.4,
-        alpha: 0,
-        duration: 360,
-        onComplete: () => flash.destroy(),
-      });
-      this.tweens.add({
-        targets: bolt,
-        alpha: 0,
-        duration: 320,
-        onComplete: () => bolt.destroy(),
-      });
-      const me = state?.players.find((p) => p.id === myId);
-      if (me && hazard && inHazard(hazard, me.x, me.y, 60))
-        this.cameras.main.shake(140, 0.004, false);
-      return;
-    }
-    const ring = this.add
-      .circle(event.x, event.y, radius * 0.4, event.color, 0.35)
-      .setStrokeStyle(4, event.color, 0.9)
-      .setDepth(5);
-    this.tweens.add({
-      targets: ring,
-      scale: 2.6,
-      alpha: 0,
-      duration: 420,
-      onComplete: () => ring.destroy(),
-    });
-    const me = state?.players.find((p) => p.id === myId);
-    if (me && Math.hypot(me.x - event.x, me.y - event.y) < radius + 60)
-      this.cameras.main.shake(140, 0.004, false);
+    return events.hazardBurst.call(this, event);
   }
-  /** "SOAKED!" over a combo payoff, at most once per fighter per moment. */
   comboText(event: Snapshot["events"][number], text?: string) {
-    const key = `${event.source ?? event.owner}:${text ?? event.combo}`;
-    const now = performance.now();
-    if ((this.comboShown.get(key) ?? 0) > now) return;
-    this.comboShown.set(key, now + 600);
-    const label = kit
-      .addBattleText(
-        this,
-        event.x,
-        event.y - 75,
-        text ?? comboWords(event.abilityId, event.combo!),
-        {
-          fontFamily: canvasBody(),
-          fontStyle: "900",
-          fontSize: "24px",
-          color: "#ffe27a",
-          stroke: "#3a1f00",
-          strokeThickness: 5,
-        },
-        renderScale(),
-      )
-      .setOrigin(0.5)
-      .setDepth(40);
-    if (reducedMotion) {
-      this.time.delayedCall(800, () => label.destroy());
-      return;
-    }
-    label.setScale(0.6);
-    this.tweens.add({
-      targets: label,
-      scale: 1,
-      duration: 140,
-      ease: "Back.Out",
-    });
-    this.tweens.add({
-      targets: label,
-      y: event.y - 120,
-      alpha: 0,
-      delay: 450,
-      duration: 500,
-      onComplete: () => label.destroy(),
-    });
+    return events.comboText.call(this, event, text);
   }
-  /**
-   * A pet's power went off (packages/shared/src/pets.ts): its pet hops and
-   * glows, and the power's name pops over it in its colour, so the player
-   * sees what saved them. Once per pet per 400 ms.
-   */
   petPowerText(event: Snapshot["events"][number]) {
-    const power = event.power!,
-      owner = event.owner!;
-    const rule = PET_POWERS[power];
-    if (!rule) return;
-    const now = performance.now();
-    const key = `pet:${owner}`;
-    if ((this.comboShown.get(key) ?? 0) > now) return;
-    this.comboShown.set(key, now + 400);
-    const pet = this.pets.get(owner);
-    pet?.proc(power, this.feelClock);
-    const at = pet?.where() ?? { x: event.x, y: event.y };
-    // Over the pet, leaning away from its champion, so the word never
-    // covers the champion it saved.
-    const champ = this.positions.get(owner);
-    const lean = champ ? Math.sign(at.x - champ.x || -1) * 18 : 0;
-    const color = kit.PET_POWER_COLORS[power];
-    const css = `#${color.toString(16).padStart(6, "0")}`;
-    const label = kit
-      .addBattleText(
-        this,
-        at.x + lean,
-        at.y - 58,
-        t("battle.float.pet", {
-          power: translated(
-            `progress.pets.power.${power}`,
-            rule.word,
-          ).toUpperCase(),
-        }),
-        {
-          fontFamily: canvasBody(),
-          fontStyle: "900",
-          fontSize: "22px",
-          color: css,
-          stroke: "#10142a",
-          strokeThickness: 6,
-        },
-        renderScale(),
-      )
-      .setOrigin(0.5)
-      .setDepth(46);
-    if (reducedMotion) {
-      this.time.delayedCall(900, () => label.destroy());
-      return;
-    }
-    // A ring of its colour where the pet stands.
-    const ring = this.add
-      .circle(at.x, at.y - 12, 12, color, 0.18)
-      .setStrokeStyle(3, color, 0.9)
-      .setDepth(45);
-    this.tweens.add({
-      targets: ring,
-      scale: 2.4,
-      alpha: 0,
-      duration: 420,
-      ease: "Cubic.Out",
-      onComplete: () => ring.destroy(),
-    });
-    label.setScale(0.3).setAngle(-8);
-    this.tweens.add({
-      targets: label,
-      scale: 1,
-      angle: 0,
-      duration: 260,
-      ease: "Back.Out",
-    });
-    this.tweens.add({
-      targets: label,
-      y: at.y - 92,
-      alpha: 0,
-      delay: 620,
-      duration: 420,
-      ease: "Cubic.In",
-      onComplete: () => label.destroy(),
-    });
+    return events.petPowerText.call(this, event);
   }
-  /**
-   * The moment every ultimate shares (ultimate-moment.ts): its name over
-   * the caster, a colour flash, a harder shake, and for your own a punch of
-   * the camera and a buzz. Nothing waits for it: the fight runs on.
-   */
   ultimateMoment(owner: Fighter) {
-    const ult = CHARACTERS[owner.character].skills[ULT_SLOT];
-    const key = `ult:${owner.id}`;
-    const now = performance.now();
-    // The same cast seen twice (your prediction, then the server's).
-    if (!ult || (this.comboShown.get(key) ?? 0) > now) return;
-    this.comboShown.set(key, now + 1500);
-    const me = state?.players.find((p) => p.id === myId);
-    const role = ultimateRole(
-      owner.id,
-      myId,
-      !!me && (isTeams() || !!state?.raid) && teamOf(me) === teamOf(owner),
-    );
-    const feel = ultimateFeel(
-      role,
-      reducedMotion,
-      battleQuality.knobs().ultimateFlash,
-    );
-    const color = skillColorOf(owner) ?? CHARACTERS[owner.character].color;
-    this.ultimateCallout(owner, skillName(ult), color);
-    // Its own art's shake comes after and doesn't cut this one short.
-    if (feel.shakeMs) this.cameras.main.shake(feel.shakeMs, feel.shake, true);
-    kit.fxFor(this).flash(color, feel.flashMs, feel.flash);
-    rumble(feel.rumbleMs, feel.rumble);
-    if (feel.zoom > 1) this.ultPunch = { at: now, feel };
+    return events.ultimateMoment.call(this, owner);
   }
-  /**
-   * An ultimate's name over its caster, in the champion's colour: it
-   * sweeps in, holds a beat and rises away in about a second. HTML over
-   * the canvas, above the name plates (battle/ult-callout.ts), never over
-   * the controls or the middle of the screen, and nothing waits for it.
-   */
   ultimateCallout(owner: Fighter, name: string, color: number) {
-    const pos = this.positions.get(owner.id) ?? { x: owner.x, y: owner.y };
-    // Above the name plate and its health row, which it must not cover:
-    // the plate's foot (as the plates are placed) plus the plate itself,
-    // about 46 CSS px at any zoom, and half the word.
-    const zoom = (this.aimView?.zoomY ?? 1) * (this.scale.zoom || 1);
-    const plate = fighterPack(owner.character)?.kind === "layered" ? 68 : 90;
-    const x = pos.x,
-      y = pos.y - plate - 46 / Math.max(0.2, zoom) - 16;
-    const callout = new UltCallout(
-      $("game").parentElement!,
-      name,
-      color,
-      Ph.Display.Color.IntegerToColor(color).darken(55).color,
-      reducedMotion,
-    );
-    // Kept over the caster's spot and inside the view every frame: over a
-    // caster at the court's edge it would be cut in half, the more as your
-    // ultimate's punch narrows the view while it shows. It goes after its
-    // time on the real clock (battle/ult-callout-board.ts).
-    this.callouts.show(owner.id, {
-      lifeMs: callout.lifeMs,
-      place: () => {
-        if (this.aimView) callout.place(x, y, this.aimView, this.scale);
-      },
-      remove: () => callout.remove(),
-    });
+    return events.ultimateCallout.call(this, owner, name, color);
   }
-  /** On a painted court, hits, landings and dashes kick up its ground. */
   surfaceEffect(event: Snapshot["events"][number]) {
-    if (!this.activeCourt) return;
-    let x = event.x,
-      y = event.y;
-    let kind: "hit" | "ko" | "land" | "dash";
-    if (event.kind === "hit" && event.target) {
-      const target = state?.players.find((p) => p.id === event.target);
-      // Bosses are big; their hits don't need a puff at their feet.
-      if (!target || target.raidBoss) return;
-      ({ x, y } = target);
-      kind = event.ko ? "ko" : "hit";
-    } else if (event.kind === "land") kind = "land";
-    else if (event.kind === "dash") kind = "dash";
-    else return;
-    kit.surfaceBurst(
-      this,
-      this.activeCourt,
-      x,
-      y + 6,
-      kind,
-      fighterDepth(y) - 0.0001,
-      reducedMotion,
-      layoutOf(state ?? {}).hazards,
-    );
+    return events.surfaceEffect.call(this, event);
   }
-  /** Freeze, shake, flash and rumble for one hit, scaled by its size. */
   feelHit(event: Snapshot["events"][number]) {
-    const role =
-      event.target === myId
-        ? "victim"
-        : event.source === myId
-          ? "attacker"
-          : "spectator";
-    const strength = hitStrength(event.value ?? 0, event.ko);
-    const feel = hitFeel(
-      event.combo && strength === "weak" ? "strong" : strength,
-      role,
-      reducedMotion,
-      state?.phase === "playing",
-    );
-    const now = performance.now();
-    // Burn ticks and other chip damage don't flash, or burning fighters strobe.
-    if ((event.value ?? 0) >= 4)
-      this.flashUntil.set(event.target!, now + feel.flashMs);
-    if (feel.stopMs)
-      this.stopUntil = Math.max(this.stopUntil, now + feel.stopMs);
-    if (feel.shakeMs) this.cameras.main.shake(feel.shakeMs, feel.shake, false);
-    rumble(feel.rumbleMs, feel.rumble);
-    if (event.ko && !reducedMotion && state?.phase !== "playing") {
-      // Knockout: hold the moment and push the camera in, then ease back.
-      this.koUntil = now + KO_FEEL.holdMs;
-      if (!this.cameras.main.flashEffect.isRunning) {
-        // Phaser captures the initial alpha when the effect starts.
-        this.cameras.main.flashEffect.alpha = 0.12;
-        this.cameras.main.flash(KO_FEEL.holdMs, 255, 214, 91);
-      }
-      this.tweens.addCounter({
-        from: 0,
-        to: 1,
-        duration: KO_FEEL.zoomMs,
-        onUpdate: (tween) => {
-          this.koZoom =
-            1 + (KO_FEEL.zoom - 1) * Math.sin(tween.getValue()! * Math.PI);
-        },
-        onComplete: () => (this.koZoom = 1),
-      });
-    }
+    return events.feelHit.call(this, event);
   }
   /**
    * Once play stops: where the framed fighter's feet may stand, clear of
@@ -2624,6 +1900,21 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
                   : this.breakSpotsFor(framed.id),
             }
           : undefined;
+    // Once play stops, a slow push-in on the framed fighter when their side
+    // won (round-end-shot.ts); it holds still otherwise.
+    const shot = this.roundEndShot.zoom(
+      pvpKey,
+      state?.phase,
+      state && framed
+        ? shotTarget(
+            { ...state, teams: isTeams() },
+            framed.id,
+            isTeams() ? teamOf(framed) : undefined,
+          )
+        : 1,
+      feelNow,
+      reducedMotion,
+    );
     let view = state?.raid
       ? this.raidCamera.update(
           this.scale.width,
@@ -2665,7 +1956,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           this.activeCourt && !this.courtRaid ? kit.STANDS : 0,
           // A computer's window shows a match's field of view in practice
           // too: 1.65 there put the fighter a quarter of the screen tall.
-          state?.practice && !fill ? 1.65 : PHONE_PVP_ZOOM,
+          (state?.practice && !fill ? 1.65 : PHONE_PVP_ZOOM) * shot,
           (!ringside &&
             touch.enabled &&
             landscape &&
@@ -2703,7 +1994,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (punch !== 1)
       view = { ...view, zoomX: view.zoomX * punch, zoomY: view.zoomY * punch };
     // No knockout push-in while watching either: the view stays whole.
-    const hitZoom = state?.raid || ringside ? 1 : this.koZoom;
+    // The punch flows into the round's push rather than adding to it.
+    const hitZoom =
+      state?.raid || ringside ? 1 : punchOverShot(this.koZoom, shot);
     this.cameras.main
       .setZoom(view.zoomX * hitZoom, view.zoomY * hitZoom)
       .centerOn(view.x, view.y);

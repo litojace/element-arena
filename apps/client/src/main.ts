@@ -77,7 +77,8 @@ import {
   setUsingPad,
   practiceEx,
 } from "./battle/battle-state";
-import { bindArenaScene, scene } from "./battle/arena-scene";
+import { scene } from "./battle/arena-scene";
+import { bindArenaScene } from "./battle/scene-deps";
 import {
   acceptParty,
   bindParty,

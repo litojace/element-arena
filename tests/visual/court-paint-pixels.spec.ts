@@ -30,15 +30,21 @@ const COURTS = [
   "sandstorm-canyon",
 ];
 
-/** Each ground texture the scene has, against its picture painted afresh: differing bytes. */
-const compare = (page: Page) =>
-  page.evaluate(async (root) => {
+/**
+ * Each ground texture the scene has, against its picture painted afresh:
+ * differing bytes. A picture that differs is attached to the test (shown,
+ * expected, and the expected dimmed with every differing pixel in magenta),
+ * so a failure on CI can be looked at.
+ */
+async function compare(page: Page) {
+  const { out, pictures } = await page.evaluate(async (root) => {
     const src = `/@fs${root}/apps/client/src`;
     const jobs = await import(`${src}/court-paint/jobs.ts`);
     const courts = await import(`${src}/arena-courts.ts`);
     const { ARENAS } = await import(`/@fs${root}/packages/shared/src/index.ts`);
     const scene = (window as any).__pixelGame.scene.getScene("arena");
     const out: Record<string, number> = {};
+    const pictures: Record<string, string> = {};
     for (const key of scene.textures.getTextureKeys() as string[]) {
       const density = scene.floorScale.get(key) ?? 1;
       let job: unknown;
@@ -97,13 +103,46 @@ const compare = (page: Page) =>
       // memory in use, its size), and an image smoothed up comes out a
       // little different in each: the picture matches its painter in one
       // of the two, as the court painted in one frame did.
-      let differ = differing(shown, painted());
+      const expected = painted();
+      let differ = differing(shown, expected);
       if (differ)
         differ = differing(shown, painted({ willReadFrequently: true }));
       out[key] = differ;
+      if (!differ) continue;
+      const png = (data: Uint8ClampedArray) => {
+        const c = document.createElement("canvas");
+        c.width = width;
+        c.height = height;
+        c.getContext("2d")!.putImageData(
+          new ImageData(new Uint8ClampedArray(data), width, height),
+          0,
+          0,
+        );
+        return c.toDataURL("image/png").split(",")[1];
+      };
+      const marked = new Uint8ClampedArray(expected);
+      for (let i = 0; i < marked.length; i += 4) {
+        const same =
+          shown[i] === expected[i] &&
+          shown[i + 1] === expected[i + 1] &&
+          shown[i + 2] === expected[i + 2] &&
+          shown[i + 3] === expected[i + 3];
+        if (same) for (let k = 0; k < 3; k++) marked[i + k] *= 0.35;
+        else marked.set([255, 0, 255, 255], i);
+      }
+      pictures[`${key}-shown`] = png(shown);
+      pictures[`${key}-expected`] = png(expected);
+      pictures[`${key}-diff`] = png(marked);
     }
-    return out;
+    return { out, pictures };
   }, ROOT);
+  for (const [name, base64] of Object.entries(pictures))
+    await test.info().attach(`${name}.png`, {
+      body: Buffer.from(base64, "base64"),
+      contentType: "image/png",
+    });
+  return out;
+}
 
 const groundShows = (page: Page, prefix: string) =>
   expect
@@ -161,16 +200,78 @@ test("every court's pictures are the same to the bit as painted in one frame", a
   expect(all).toEqual(allZero(all));
 });
 
+test("a picture worked out over frames draws only in its last step", async ({
+  page,
+}) => {
+  // Drawing a canvas's queued work part way through gave a few different
+  // pixels on CI (#1412): a picture's steps before its last do pure work
+  // only (Prepare, courts/types.ts), and every canvas call is in its last.
+  await openHub(page);
+  const steps = await page.evaluate(async (root) => {
+    const jobs = await import(
+      `/@fs${root}/apps/client/src/court-paint/jobs.ts`
+    );
+    const { ARENAS } = await import(`/@fs${root}/packages/shared/src/index.ts`);
+    const out: Record<string, { steps: number; drawnIn: number[] }> = {};
+    for (const job of [
+      {
+        kind: "floor",
+        id: "court-sandstorm-canyon",
+        layout: ARENAS["sandstorm-canyon"],
+        bake: 2,
+      },
+      { kind: "floor", id: "court-classic", layout: ARENAS.classic, bake: 2 },
+      { kind: "surround", court: "classic" },
+    ]) {
+      const { width, height } = jobs.paintJobSize(job);
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d")!;
+      let step = 1;
+      const drawnIn = new Set<number>();
+      // Every call on the context, and every setting of it, by step.
+      const watched = new Proxy(ctx, {
+        get(target, name) {
+          const value = Reflect.get(target, name, target);
+          if (typeof value !== "function") return value;
+          return (...args: unknown[]) => {
+            drawnIn.add(step);
+            return value.apply(target, args);
+          };
+        },
+        set(target, name, value) {
+          drawnIn.add(step);
+          return Reflect.set(target, name, value, target);
+        },
+      });
+      const stages = jobs.paintJobStages(watched, job);
+      while (!stages.next().done) step++;
+      out[jobs.paintJobKey(job)] = { steps: step, drawnIn: [...drawnIn] };
+      canvas.width = canvas.height = 0;
+    }
+    return out;
+  }, ROOT);
+  expect(steps).toEqual({
+    "arena-floor-court-sandstorm-canyon": { steps: 5, drawnIn: [5] },
+    "arena-floor-court-classic": { steps: 2, drawnIn: [2] },
+    "court-surround-classic": { steps: 4, drawnIn: [4] },
+  });
+});
+
 test("with the smallest budget on a slow CPU, each picture is still whole", async ({
   page,
 }) => {
-  // The frame budget only decides how many whole pictures a frame paints
-  // or adds (GroundTextures.step): a picture is painted in one call and
-  // added after. Here the budget is 1 ms, so every picture is painted in a
-  // frame of its own and added in the next, on a CPU six times slower: the
-  // most a court is ever split. Tide Pools first (its surround differed on
-  // CI on 17 Dec), then the Coliseum and the court with the most blocks.
-  test.setTimeout(360_000);
+  // The frame budget only decides how many whole pictures, or steps of one
+  // worked out over frames (Prepare), a frame paints or adds
+  // (GroundTextures.step): a picture is added only once its last step has
+  // drawn it. Here the budget is 1 ms, so every picture, and every step of
+  // one, is in a frame of its own and added in the next, on a CPU six times
+  // slower: the most a court is ever split. Tide Pools first (its surround
+  // differed on CI on 17 Dec), then the Coliseum (its floor and surround
+  // worked out over frames), the court with the most blocks, and Sandstorm
+  // Canyon (its floor in five steps).
+  test.setTimeout(480_000);
   await page.route("**/court-paint/ground-textures.ts*", async (route) => {
     const response = await route.fetch(),
       body = await response.text();
@@ -182,22 +283,36 @@ test("with the smallest budget on a slow CPU, each picture is still whole", asyn
         body
           .replace("GROUND_MS_MIN = 50", "GROUND_MS_MIN = 1")
           .replace("GROUND_SHARE = 0.5", "GROUND_SHARE = 0") +
-        "\nwindow.__groundBudget = groundBudget;",
+        "\nwindow.__groundBudget = groundBudget;" +
+        // Count the frames each picture's last painting took.
+        "\n{ const stage = GroundTextures.prototype.paintStage, last = {}; window.__stages = {};" +
+        " GroundTextures.prototype.paintStage = function (p) { const key = paintJobKey(p.job);" +
+        " window.__stages[key] = last[key] === p ? window.__stages[key] + 1 : 1; last[key] = p;" +
+        " return stage.call(this, p); }; }",
     });
   });
   const all = await courtsMatch(
     page,
-    ["tide-pools", "classic", "frostbite-lake"],
+    ["tide-pools", "classic", "frostbite-lake", "sandstorm-canyon"],
     6,
   );
-  // The game ran on the 1 ms budget.
+  // The game ran on the 1 ms budget, and painted the staged pictures a
+  // stage a frame.
   expect(await page.evaluate(() => (window as any).__groundBudget(1000))).toBe(
     1,
   );
+  expect(await page.evaluate(() => (window as any).__stages)).toMatchObject({
+    "arena-floor-court-sandstorm-canyon": 5,
+    "arena-floor-court-classic": 2,
+    "court-surround-classic": 4,
+    "arena-floor-court-tide-pools": 1,
+  });
   expect(Object.keys(all)).toEqual(
     expect.arrayContaining([
       "court-surround-tide-pools",
       "arena-floor-court-tide-pools",
+      "arena-floor-court-sandstorm-canyon",
+      "court-surround-classic",
     ]),
   );
   expect(all).toEqual(allZero(all));
