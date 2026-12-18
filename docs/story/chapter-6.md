@@ -39,13 +39,13 @@ errands, the collectibles and their pages wait for the region.
 ## 2. The region: Candlewax Peaks
 
 vi: Núi Sáp Nến. A village on warm slopes under the Sky Terrace: black
-basalt, ash-grey paths, candles grown out of the rock like stalagmites,
+basalt, ash-gray paths, candles grown out of the rock like stalagmites,
 and far below, lava rivers glowing in the dusk. It is what the Sky
 Terrace's own art puts past its parapet: "candle clusters and offering
 urns, then a cliff of basalt columns down to the field: lava rivers with
 crust plates, obsidian spires, basalt column clusters, wax-drip candle
 formations, vents and drifting smoke" (`apps/client/src/world-art/sky-terrace.ts`).
-Always dusk here; it is the Spire's zone 6 colour too, "a lantern festival
+Always dusk here; it is the Spire's zone 6 color too, "a lantern festival
 on a volcanic tower at dusk" (`apps/client/src/spire-court-art.ts`).
 
 Size: 2200 × 1700 world px, taller than wide: you climb. You enter at the
@@ -104,14 +104,14 @@ with the chapters 2–4 session; see section 14).
 
 | Who              | Drawn as                    | Where                      | Personality (the Shop's line for that look, where there is one)                                                                                          |
 | ---------------- | --------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Pyranda**      | the champion                | the woodpile, then you     | "I was brave! Did you see? Was I brave?" Shy; "hides in its fluffy tail when caught" (`characters.ts`). Apologises often. vi: "mình"                     |
+| **Pyranda**      | the champion                | the woodpile, then you     | "I was brave! Did you see? Was I brave?" Shy; "hides in its fluffy tail when caught" (`characters.ts`). Apologizes often. vi: "mình"                     |
 | **Cindrake**     | the champion                | the soup kitchen, then you | "Small but spicy. Mostly spicy." Big-sibling energy: reheats everyone's tea, wants to fight the sky. vi: "mình"                                          |
 | **Lumoth**       | the champion                | flies up at night          | from chapter 5. Keeps Lumiwick company at night. Nobody asked it to                                                                                      |
 | **Granny Maple** | Sproutling, Autumn Maple    | her porch                  | "Turns red when the days get short." The village's eldest; ran the lantern festival for sixty years. Calls Pyranda "nhóc", everyone "con"                |
 | **Auntie Ladle** | Shellkin, the classic look  | the soup kitchen           | "Slow, steady and very hard to dent." Makes soup. Has made cold soup for weeks and calls it gazpacho, and nothing has dented it                          |
 | **Old Bellows**  | Quillpup, Inferno Mane      | the forge                  | "A mane of living fire. Mind the quills." The blacksmith. Its mane is down to a pilot light and it is embarrassed                                        |
 | **Zip**          | Quillpup, Rocket Pup        | everywhere, fast           | "Leaves a puff of embers on every sprint." The courier: the only one who can carry a spark, and it runs out before it gets anywhere                      |
-| **Puff**         | Quillpup, Dragonling        | wherever Cindrake is       | "Probably a dragon. Definitely a good pup." Cindrake's biggest fan. Practises being spicy. Produces steam                                                |
+| **Puff**         | Quillpup, Dragonling        | wherever Cindrake is       | "Probably a dragon. Definitely a good pup." Cindrake's biggest fan. Practices being spicy. Produces steam                                                |
 | **Petal**        | Sproutling, Spring Festival | the Wish Wall              | "Blossoms fall wherever it skips." A festival kid with no festival. Skips anyway                                                                         |
 | **Lumiwick**     | the raid boss               | the sky                    | "A smug sky-lantern spirit that just won't come down" (`raid-roster.ts`). Cackles, heckles, shouts because it is far away. Quiet when it lands. vi: "ta" |
 
@@ -119,7 +119,7 @@ with the chapters 2–4 session; see section 14).
 
 | #   | Quest                       | Steps                                                                                                                                                                                     | Stage | Opens                                   |
 | --- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | --------------------------------------- |
-| 1   | **Sorry, Sorry**            | Walk into Hearthhollow (`reach`). Cindrake is reheating the soup kitchen's teapots one by one (`talk`). A tail is sticking out of the woodpile (`find`). It apologises. Tussle it (T1)    | T1    | the soup kitchen                        |
+| 1   | **Sorry, Sorry**            | Walk into Hearthhollow (`reach`). Cindrake is reheating the soup kitchen's teapots one by one (`talk`). A tail is sticking out of the woodpile (`find`). It apologizes. Tussle it (T1)    | T1    | the soup kitchen                        |
 | 2   | **Ember Rain**              | Embers fall from the sky into the canyon below the village, hot ones, and two Echoes are standing in it. Go with Cindrake (T2). Cindrake's heat melts wax plug W1 on the way back up      | T2    | the Wax Steps                           |
 | 3   | **The Wax Steps**           | Climb. Off-key Echoes drift between the candles, drawn to the one warm thing on the steps: you (T3)                                                                                       | T3    | the Chestnut Grove, the Wish Wall       |
 | 4   | **Embers Home**             | Zip can't carry a spark far enough. Pyranda can: in its tail. Carry embers from the lava's edge to the village's cold hearths, while Echoes knock them loose (T4). Light the first hearth | T4    | wax plug W2 (the first hearth's warmth) |
@@ -226,34 +226,36 @@ court in its zone 6 look. Two stages are one on one (T1 and T6). This
 chapter's rules from the budget ([02-chapters.md](02-chapters.md)):
 **rockfall** (as ember rain), **Orb Rush** and **Crown Chase**.
 
-| Stage | Name                        | Kind   | Court                    | The fight                                                                                                                                              | Rule                                                                                                                      | ★ 2 (skill)                       | ★ 3 (story)                                                          |
-| ----- | --------------------------- | ------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | -------------------------------------------------------------------- |
-| T1    | Sorry, Sorry                | duel   | Sandstorm Canyon         | Pyranda (Normal), first to two rounds; it apologises on every hit, in the callout row                                                                  | none                                                                                                                      | Win a round above half health     | Win a round without a shot of yours burned by Ember Curtain          |
-| T2    | Ember Rain                  | teams  | Sandstorm Canyon         | You and Cindrake against Echoes of Pyranda and Lumoth (Normal), first to two rounds, while embers fall                                                 | **Rockfall** as ember rain: Meteor Mayhem's rule (one every 3.2 s, shown 1.3 s before it lands)                           | Be hit by at most one ember       | Knock out an Echo while it stands in a blowing sand band             |
-| T3    | The Wax Steps               | waves  | the Spire's zone 6 court | Three waves of Echoes (2, 3, 3) in the Spire's roles (Normal)                                                                                          | none                                                                                                                      | Never go down                     | Knock out two Echoes with one skill                                  |
-| T4    | Embers Home                 | teams  | Crystal Hollow           | You and Pyranda against Echoes of Cindrake and Lumoth (Normal), first to two rounds: carry embers (the rule's gems) to your hearth                     | **Orb Rush** (`rush`: "Grab gems and carry them to your goal; bank 5 to win the round"); its bots take the objective hint | Win both rounds                   | In one round, bank three embers yourself without being knocked loose |
-| T5    | The Brazier's Ring (lesson) | ffa    | Sky Terrace              | You and two Echoes (Normal), each after the ring as it moves round the terrace                                                                         | **Crown Chase** (the hill moves every 15 s; hold it uncontested for 18 s), on Sky Terrace's hill path                     | Win two rounds on the hill        | Win a round without leaving the hill once you first stand in it      |
-| T6    | Finally                     | duel   | Crystal Hollow           | Cindrake (Hard), first to two rounds                                                                                                                   | none                                                                                                                      | Win a round above half health     | Win a round without ever being burned                                |
-| T7    | Ember Dive at the Stair     | elite  | the Spire's zone 6 court | Echo Captain Cindrake, who borrows Lumiwick's ember dive; an Echo of Pyranda joins it at half health (Normal): the Spire's floor 55, "The Diving Ring" | the elite's ember dive                                                                                                    | Never be hit by an ember dive     | Never stand in a dive's burning trail                                |
-| T8    | Come Down                   | keeper | Sky Terrace              | Lumiwick, with Pyranda and Cindrake beside you, then "A Place to Land" (section 8)                                                                     | the raid, `story` variant                                                                                                 | Nobody goes down, allies included | Light a different brazier yourself each time it is grounded          |
-| S1    | Unsent Wishes               | waves  | the Spire's zone 6 court | Four waves drawn to the moving lanterns (Normal, the last at Hard)                                                                                     | none                                                                                                                      | Never go down                     | Clear one wave without taking damage                                 |
-| S2    | Forty-Seven Chestnuts       | ffa    | Sandstorm Canyon         | Four-way: you and three Echoes of Pyranda (Normal), first to two rounds                                                                                | none                                                                                                                      | Win both rounds                   | Win a round hit by fewer than ten chestnuts                          |
+| Stage | Name                        | Kind   | Court                    | The fight                                                                                                                                                          | Rule                                                                                                                      | ★ 2 (skill)                               | ★ 3 (story)                                                               |
+| ----- | --------------------------- | ------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------- |
+| T1    | Sorry, Sorry                | duel   | Sandstorm Canyon         | Pyranda (Normal), first to two rounds; it apologizes on every hit, in the callout row                                                                              | none                                                                                                                      | Win a round above half health             | Win a round without being hit by Chestnut Mortar                          |
+| T2    | Ember Rain                  | teams  | Sandstorm Canyon         | You and Cindrake against Echoes of Pyranda and Lumoth (Normal), first to two rounds, while embers fall                                                             | **Rockfall** as ember rain: Meteor Mayhem's rule (one every 3.2 s, shown 1.3 s before it lands)                           | Be hit by at most one ember               | Knock out an Echo while it stands in a blowing sand band                  |
+| T3    | The Wax Steps               | waves  | the Spire's zone 6 court | Three waves of Echoes (2, 3, 3) in the Spire's roles (Normal)                                                                                                      | none                                                                                                                      | Never go down                             | Knock out two Echoes with one skill                                       |
+| T4    | Embers Home                 | teams  | Crystal Hollow           | You and Pyranda against Echoes of Cindrake and Lumoth (Normal), first to two rounds: carry embers (the rule's gems) to your hearth                                 | **Orb Rush** (`rush`: "Grab gems and carry them to your goal; bank 5 to win the round"); its bots take the objective hint | Win both rounds                           | In one round, bank three embers yourself without being knocked loose      |
+| T5    | The Brazier's Ring (lesson) | ffa    | Sky Terrace              | You and two Echoes (Normal), each after the ring as it moves round the terrace; first to two rounds, a round won by holding the hill or by knocking the others out | **Crown Chase** (the hill moves every 15 s; hold it uncontested for 18 s), on Sky Terrace's hill path                     | Win a round on the hill, not by knockouts | Win a round holding the hill through one of its moves, never stepping off |
+| T6    | Finally                     | duel   | Crystal Hollow           | Cindrake (Hard), first to two rounds                                                                                                                               | none                                                                                                                      | Win a round above half health             | Win a round without ever being burned                                     |
+| T7    | Ember Dive at the Stair     | elite  | the Spire's zone 6 court | Echo Captain Cindrake, who borrows Lumiwick's ember dive; an Echo of Pyranda joins it at half health (Normal): the Spire's floor 55, "The Diving Ring"             | the elite's ember dive                                                                                                    | Never be hit by an ember dive             | Hit the captain within 2 s of every dive's landing                        |
+| T8    | Come Down                   | keeper | Sky Terrace              | Lumiwick, with Pyranda and Cindrake beside you, then "A Place to Land" (section 8)                                                                                 | the raid, `story` variant                                                                                                 | Nobody goes down, allies included         | Light a different brazier yourself each time it is grounded               |
+| S1    | Unsent Wishes               | waves  | the Spire's zone 6 court | Four waves drawn to the moving lanterns (Normal, the last at Hard)                                                                                                 | none                                                                                                                      | Never go down                             | Clear one wave without taking damage                                      |
+| S2    | Forty-Seven Chestnuts       | ffa    | Sandstorm Canyon         | Four-way: you and three Echoes of Pyranda (Normal), first to two rounds                                                                                            | none                                                                                                                      | Win both rounds                           | Win a round hit by fewer than ten chestnuts                               |
 
 Notes:
 
 - **Star goals** are facts the game server knows or counts: rounds won,
-  health, downs (an ally's dizzy spell counts), projectiles destroyed and
-  by what (Ember Curtain: "Your shots? Toasted", its Lobby line), hazard
+  health, downs (an ally's dizzy spell counts), hits by skill (Chestnut
+  Mortar's lobs, whose landing spot is shown before they land), hazard
   hits, where an Echo stood when it was knocked out (the sand bands are
   court hazards with a box), knockouts per skill cast, gems banked and
-  knocked loose, seconds on the hill, statuses applied (burn), dive and
-  trail hits, who lit which brazier, damage taken per wave, hits by skill
-  (Chestnut Mortar, Ember Lob). None depends on the client.
+  knocked loose, seconds on the hill and whether you left it as it moved, statuses
+  applied (burn), dive hits and the time from each dive's landing to your
+  next hit on the captain (floor 55 has no burning trails: the Spire turns
+  Lumiwick's terrace off on its wave and elite floors,
+  `apps/server/src/spire.ts`), who lit which brazier, damage taken per wave, chestnut hits. None depends on the client.
 - **The lesson stage is T5.** The ring moves and you hold it alone, with
   no one to share it: Crown Chase's hill "moves every 15 s" and must be
   held "uncontested for 18 seconds" (`packages/shared/src/arcade.ts`,
   `apps/server/src/arcade.ts`). The third star asks you to walk with the
-  ring as it moves rather than step off and back. The phase gives each of
+  ring through one of its moves rather than step off and back. The phase gives each of
   you a ring of your own.
 - **The arcade rules off the Conductor Ring** (04-systems.md, section 3):
   T2's ember rain needs Sandstorm Canyon's meteor box (chapter 1 asks for
@@ -300,7 +302,9 @@ all three braziers together to pull it out of the sky",
   it targets an ally about a third as often as you; an ally at 0 health
   sits dizzy for 6 s and stands up at half health; the allies' damage is
   scaled down. The braziers burn for the solo lifetime
-  (`brazierLifetime(1, …)`: 12 s, `packages/shared/src/raid-emberwing.ts`),
+  (`brazierLifetime(1, phase, peril)`: 12 s, or 11 s at peril 3 and up;
+  the raid's line says "solo flames last 11 seconds",
+  `packages/shared/src/raid-emberwing.ts`),
   because the rule reads people and the party is one person; with three
   bodies to light them, that is generous on purpose: the fight's braziers
   teach where they are, and the phase is where holding them together is
@@ -455,7 +459,7 @@ warning at the raid's 1.2 s even after misses.
   and the player has been asked, alone, to remember.
 - **Left for hindsight, never pointed at:** Lumoth's "It just watches one
   spot. Way down. Far." (panel 9); the forge's bellows "like somebody who
-  forgot the words to a song" (side quest 1). Neither is coloured or
+  forgot the words to a song" (side quest 1). Neither is colored or
   called new.
 - **The moment:** Lumiwick comes down of its own accord, slowly, and lands
   in Pyranda's tail ("A Place to Land", step 5; panel 15).
@@ -467,7 +471,7 @@ warning at the raid's 1.2 s even after misses.
   fountain gets Lumiwick's orange jet back; Zip turns up as a Plaza
   courier and runs laps. On the world map the Spire flickers (a slow
   alpha dip every few seconds, never a blink), and the finale's region,
-  still locked, shows a "?" in cream, in no Keeper's colour.
+  still locked, shows a "?" in cream, in no Keeper's color.
 - **The cliffhanger:** panels 21–23. Lumiwick, to you alone: "…Under where
   you started." Then to Pyranda, so quietly its bubble is small: "Don't
   let them snuff it." Pyranda looks at Cindrake, who is shadow-boxing the
@@ -564,7 +568,7 @@ VI: **Lumiwick:** HA! Lên đây mà bắt nè! À quên. Tụi bây đâu có l
 Draw: the woodpile by the first house. A big red-panda tail is sticking
 out of it, its fire-tip glowing like a night-light. Then Pyranda's face,
 peeking out from inside its own tail, hurt mood (shy, not hurt). You at
-the left edge, a paw out, mid-poke. Cindrake behind you, out of focus.
+the left edge, a paw out, mid-poke. Cindrake behind you, out of focus. Far: the village square, cold chimneys; middle: the woodpile and the tail; near: your paw, left. Light: dusk from the lava below, orange on the tail's fire-tip.
 Motion: camera holds on the tail (1.5 s); 1.2 s: you poke (basic, small);
 1.5 s: the tail curls and Pyranda's face appears (blink, then hurt mood).
 Bubbles at 1.8 s (Pyranda), 2.8 s (Cindrake), 3.4 s (Pyranda). Shake:
@@ -603,7 +607,7 @@ Mười hai. Mình có đếm. Xin lỗi.
 #### Panel 7 · wide · low angle · 4 s (after T2)
 
 Draw: the canyon at dusk, embers still drifting down out of the sky and
-going out on the sand. Cindrake at centre on a rock, shaking a fist at the
+going out on the sand. Cindrake at center on a rock, shaking a fist at the
 sky; Lumiwick a small light above. Pyranda behind Cindrake, not looking up
 at Lumiwick but at the ground where the embers land, thinking. You at
 right. Far: the sky with Lumiwick; middle: Cindrake on its rock; near:
@@ -614,7 +618,7 @@ Bubbles at 0.5 s (Cindrake), 1.4 s (Lumiwick), 2.2 s (Cindrake), 3.2 s
 EN: **Cindrake:** Come down and say that! <br> **Lumiwick:** NO THANK YOU!
 <br> **Cindrake:** Okay. Rude. <br> **Pyranda:** It's not looking at us. It's
 looking past us.
-VI: **Cindrake:** Xuống đây mà nói! <br> **Lumiwick:** KHỎI NHA CƯNG! <br>
+VI: **Cindrake:** Xuống đây mà nói! <br> **Lumiwick:** KHỎI NHA TỤI BÂY! <br>
 **Cindrake:** Ờ. Bất lịch sự. <br> **Pyranda:** Nó hổng nhìn tụi mình.
 Nó nhìn xa hơn kìa.
 
@@ -648,7 +652,7 @@ VI: **Lumoth:** Ban đêm nó hổng cười. Nó cứ ngó đúng một chỗ. 
 
 Draw: the village square at dusk, the first hearth lit: warm light pours
 out of an open door, smoke from its chimney, residents coming out of
-their houses towards it. Pyranda at centre, its tail held high, the last
+their houses toward it. Pyranda at center, its tail held high, the last
 ember still glowing in its fluff. Cindrake beside it, impressed. Auntie
 Ladle in the door with a bowl that steams. You right. Far: the slope with
 wax plug W2 melting and sliding (a slow sag); middle: the square; near:
@@ -696,7 +700,7 @@ Là kiểu cười để khỏi ai hỏi han.
 
 ### The Keeper
 
-#### Panel 13 · full width · low angle · 4.5 s (after T7)
+#### Panel 13 · wide, full-width panel · low angle · 4.5 s (after T7)
 
 Draw: the Sky Terrace at the top of the stair, its basalt slabs and its
 three cold braziers on their piers. Lumiwick swoops down for the first
@@ -721,7 +725,7 @@ Draw: Lumiwick hovering a little lower, at the party's eye level for the
 first time, still grinning, but its flame is guttering at the top (a
 small, unsteady flicker drawn as a fade, never a blink). Cindrake front
 left, fists up; Pyranda behind Cindrake, then stepping out from behind
-it. Then close on Lumiwick's face as Pyranda speaks.
+it. Then close on Lumiwick's face as Pyranda speaks. Far: the volcanic field below the parapet, lava rivers; middle: Lumiwick and the party; near: the stair's last pier, right. Light: Lumiwick's own guttering flame, warm, unsteady; faces: Lumiwick happy (a grin, thin), Cindrake focus, Pyranda hurt (shy), then focus as it steps out.
 Motion: camera holds medium (2.5 s), then pushes in to Lumiwick's face
 (1.5 s). Bubbles at 0.4 s and 1.2 s (Lumiwick), 2.0 s (Cindrake), 3.0 s
 (Pyranda, small), 4.6 s (Lumiwick, late). Shake: none. Sound: the flame's
@@ -732,7 +736,7 @@ we'll make you. <br> **Pyranda:** You're not smug. I hide in my tail. You
 hide in the sky. <br> **Lumiwick:** …HAH!
 VI: **Lumiwick:** Ta biết tụi bây đang săn gì. Ta thấy chỗ nó trốn rồi. <br>
 **Lumiwick:** Ta không nói đâu. Tụi bây sẽ dập tắt nó. <br> **Cindrake:** Vậy
-thì tụi mình bắt ngươi nói. <br> **Pyranda:** Bạn hổng có kiêu. Mình trốn
+tụi mình bắt bạn khai ra. <br> **Pyranda:** Bạn hổng có kiêu. Mình trốn
 trong đuôi. Bạn trốn trên trời. <br> **Lumiwick:** …HA!
 
 ### After the Keeper
@@ -782,13 +786,13 @@ Sound: a knot pulled tight; a happy hum of flame.
 EN: **Cindrake:** Cheering's a job too, huh. Who knew. <br> **Lumiwick:** You
 were very loud. <br> **Cindrake:** Thank you.
 VI: **Cindrake:** Cổ vũ cũng là một nghề ha. Ai mà ngờ. <br> **Lumiwick:**
-Nhà ngươi la to dữ thần. <br> **Cindrake:** Cảm ơn nha.
+Ngươi la to dữ thần. <br> **Cindrake:** Cảm ơn nha.
 
 #### Panel 18 · close · slightly low · 4 s
 
 Draw: Cindrake, still holding the string, turns to Lumiwick, eager again
 (focus mood). Lumiwick, over its head, looks away, out across the world,
-and its grin goes thin.
+and its grin goes thin. Far: the dark world beyond the parapet; middle: Cindrake and Lumiwick; near: the red string, crossing the bottom. Light: the three columns of fire behind them; faces: Cindrake focus, Lumiwick focus, its grin gone thin.
 Motion: camera holds on the two (4 s). Bubbles at 0.5 s (Cindrake), 2.2 s
 and 3.2 s (Lumiwick). Shake: none. Sound: wind.
 EN: **Cindrake:** So. Where is it? The wrong note. <br> **Lumiwick:** Not
@@ -817,11 +821,11 @@ VI: _Chú thích:_ Thung Bếp Ấm gửi điều ước lên trời. Năm nay L
 
 Draw: the square. Lumiwick floats down on its string to the festival pole
 and sits on top of it, the kids round its foot as in Granny Maple's
-story. Its flame brightens, once, gently.
+story. Its flame brightens, once, gently. Far: the dark peaks and the first stars; middle: the festival pole, Lumiwick on top; near: the kids' heads round its foot. Light: Lumiwick's flame and every hearth's, warm; faces: Lumiwick happy, the kids happy, Pyranda happy at the pole's foot.
 Motion: 0.6 s: its flame swells (an alpha and scale ramp, 0.6 s). 0.9 s:
 out of it rings, clean, lettered **LA~** (vi **LA~**), large, cream with
 an orange shadow, which holds. Camera pulls out over the square (3.5 s).
-3.6 s: the caption. Sound: one clean, bell-like note.
+3.6 s: the caption. Sound: one clean, bell-like note. Shake: none.
 EN: _Caption:_ Six notes back in tune. One to go.
 VI: _Chú thích:_ Sáu nốt đã chuẩn tông. Còn một nốt nữa.
 
@@ -851,7 +855,7 @@ swap over 1 s, at 2.6 s). Bubble at 0.8 s (small). 1.6 s: Pyranda's mood
 happy → hurt. 3.0 s: Pyranda looks at Cindrake. Shake: none. Sound: the
 string creaking; Cindrake's grunts, far.
 EN: **Lumiwick:** Don't let them snuff it.
-VI: **Lumiwick:** Đừng để tụi nó dập tắt nó.
+VI: **Lumiwick:** Đừng để tụi nó dập tắt cái đó.
 
 #### Panel 23 · establishing · eye level · 5 s
 
@@ -861,7 +865,7 @@ northern horizon the sky goes black: a wall of storm cloud building,
 lightning in it, yellow forks and blue forks, crossing. Pyranda, Lumiwick
 and you small at the parapet, right, silhouettes. Far: the storm; middle:
 the dark peaks; near: the parapet's candle niches.
-Motion: camera holds, then pushes slowly towards the storm (5 s). 1.5 s:
+Motion: camera holds, then pushes slowly toward the storm (5 s). 1.5 s:
 the storm wall darkens across the sky from right to left (a moving
 alpha). 2.8 s: a yellow fork and a blue fork, one after the other, each
 a fade up and down over 0.4 s (two flashes in 1 s: under three a second).
@@ -872,7 +876,7 @@ EN: _Caption:_ To the north, the sky went black.
 VI: _Chú thích:_ Phía bắc, bầu trời tối sầm.
 
 **The next-chapter card:** chapter 7's title, the Storm Twins' silhouette
-(two round shapes and the ribbon between them) in their roster colour
+(two round shapes and the ribbon between them) in their roster color
 (`#ffd65b`), and its release date when one is set: "Chapter 7 · Two
 Hearts, One Storm · out <day>" (vi: "Chương 7 · Hai Trái Tim, Một Cơn
 Bão · ra <ngày>"), or "Coming soon" (vi: "Sắp ra mắt").
@@ -947,7 +951,7 @@ From [05-rewards.md](05-rewards.md), unchanged:
 | Star chest, 10 stars                     | 80        |                                                                                                  |
 | Star chest, 20 stars                     | 120       | the portrait frame **Candlewax** (Epic)                                                          |
 | Star chest, 30 stars                     | 200       | the chapter's stamp turns gold                                                                   |
-| **The chapter, everything done**         | **1,200** | 1,180 XP, 26 shards, a title, a frame, five Notebook pages                                       |
+| **The chapter, everything done**         | **1,200** | 1,180 XP, 26 shards, a title, a frame, a stamp, five Notebook pages                              |
 | Friendship: Pyranda and Cindrake         |           | new Lobby lines, then a comic portrait, then 30 shards each for that champion                    |
 
 Each is paid once per account, ever. A replay pays what a bot match pays
@@ -970,7 +974,7 @@ Checked, in the code at `29cdd54` and unchanged at origin/main `758ede8`
   `quips.pyranda.brave`, `quips.pyranda.tailLight`; and
   `quips.pyranda.snacks` ("Chestnut count: 47"), `quips.pyranda.chestnuts`
   quoted in prose.
-- Lumiwick: name, colour `#ff8a4f`, signature and blurb (`raid-roster.ts`);
+- Lumiwick: name, color `#ff8a4f`, signature and blurb (`raid-roster.ts`);
   `EMBERWING` (braziers, radius 65, light 2 s, dive, rain, gust 470 px and
   220 push, flame ring, heat mark), `brazierLifetime`, `emberwingPattern`
   (`packages/shared/src/raid-emberwing.ts`); the stand-ins' `botHint` and
