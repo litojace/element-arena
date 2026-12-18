@@ -33,6 +33,16 @@ describe("the hero's slides", () => {
     }
   });
 
+  it("each says where its fighters are, left face before right end", () => {
+    for (const slide of slides) {
+      const face = Number(/--face:\s*([\d.]+)/.exec(slide)?.[1]);
+      const right = Number(/--right:\s*([\d.]+)/.exec(slide)?.[1]);
+      expect(face, painting(slide)).toBeGreaterThanOrEqual(0);
+      expect(right, painting(slide)).toBeGreaterThan(face);
+      expect(right, painting(slide)).toBeLessThanOrEqual(1);
+    }
+  });
+
   it("the stylesheet stretches the sheet to its number of rows", () => {
     const rows = Number(/var\(--bleed-rows,\s*(\d+)\)/.exec(css)?.[1]);
     expect(rows).toBe(order.length);

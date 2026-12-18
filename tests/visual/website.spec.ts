@@ -536,62 +536,66 @@ test.describe("website", () => {
   });
 
   // The hero's paintings (owner, 4 Dec: "some have too much left over at
-  // the bottom; fix the crop"): each is framed round its fighters with its
-  // own --fx, --fy and --z (at most 1.15) and covers the frame, but where it
-  // slides right to clear the words: there its bleed, its own edge mirrored
-  // and blurred, fills in to the window's left edge (owner, 18 Dec: never a
-  // band of ink).
+  // the bottom; fix the crop"; 18 Dec: never a band of ink): each is
+  // framed with its own --fx, --fy and --z (at most 1.15), and what it
+  // leaves of the frame its bleed fills: a 2 x 3 block of the painting
+  // mirrored round it, set with the painting in its right column's middle.
   for (const [w, h] of [
     [1440, 900],
     [1694, 1270],
     [2560, 1440],
   ])
-    test(`each hero painting fills its frame, its bleed left of it, ${w}x${h}`, async ({
+    test(`each hero painting and its bleed fill the frame, ${w}x${h}`, async ({
       page,
     }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
       await page.setViewportSize({ width: w, height: h });
       await openSite(page);
       const slides = await page.locator(".hero-slide").evaluateAll((els) =>
         els.map((el) => {
           const cs = getComputedStyle(el);
-          const art = el.parentElement!.getBoundingClientRect();
+          const art = el.getBoundingClientRect();
           const img = el.querySelector("img")!.getBoundingClientRect();
-          // The bleed's right edge: its row is twice the painting's width,
-          // the mirror then the painting, set a painting's width left of it.
-          const [bx] = cs.backgroundPosition.split(" ").map(parseFloat);
-          const bw = parseFloat(cs.backgroundSize.split(" ")[0]);
+          const row = Number(cs.getPropertyValue("--bleed"));
+          const [bx, by] = cs.backgroundPosition.split(" ").map(parseFloat);
+          const [bw] = cs.backgroundSize.split(" ").map(parseFloat);
+          const near = (a: number, b: number) => Math.abs(a - b) <= 1;
           return {
-            set: ["--fx", "--fy", "--z", "--mid", "--face", "--bleed"].every(
+            set: ["--fx", "--fy", "--z", "--face", "--right", "--bleed"].every(
               (k) => cs.getPropertyValue(k),
             ),
             z: Number(cs.getPropertyValue("--z")),
             bleed: cs.backgroundImage.includes("bleed.webp"),
-            covers:
-              img.top <= art.top + 0.5 &&
-              img.right >= art.right - 0.5 &&
-              img.bottom >= art.bottom - 0.5,
-            // Left of the painting, the bleed reaches the frame's edge and
-            // meets the painting where it starts.
+            // The block sits a painting's width left of it and a painting's
+            // height above it, in its own row of the sheet.
+            joined:
+              near(bw, img.width * 2) &&
+              near(art.left + bx, img.left - img.width) &&
+              near(art.top + by, img.top - img.height * (1 + 3 * row)),
+            // Painting and bleed together reach every edge of the frame.
             filled:
-              img.left <= art.left + 0.5 ||
-              (bx <= 0.5 && Math.abs(art.left + bx + bw / 2 - img.left) <= 1),
+              img.left - img.width <= art.left + 0.5 &&
+              img.right >= art.right - 0.5 &&
+              img.top - img.height <= art.top + 0.5 &&
+              img.top + 2 * img.height >= art.bottom - 0.5,
           };
         }),
       );
       expect(slides.length).toBe(13);
       for (const [i, s] of slides.entries()) {
-        expect(s.set, `slide ${i + 1}`).toBe(true);
+        expect(s, `slide ${i + 1}`).toMatchObject({
+          set: true,
+          bleed: true,
+          joined: true,
+          filled: true,
+        });
         expect(s.z, `slide ${i + 1}`).toBeLessThanOrEqual(1.15);
-        expect(s.bleed, `slide ${i + 1}`).toBe(true);
-        expect(s.covers, `slide ${i + 1}`).toBe(true);
-        expect(s.filled, `slide ${i + 1}`).toBe(true);
       }
     });
 
   // The fighters stay clear of the words (lead, 18 Dec: a New chip sat on
   // a fighter's face). Held upright, the painting starts under the chips;
-  // wide or held sideways, each painting's fighters' middle (--mid) stands
-  // right of the words.
+  // wide or held sideways, see the next test.
   test("held upright, the hero's painting starts under its words", async ({
     page,
   }) => {
@@ -613,9 +617,12 @@ test.describe("website", () => {
     }
   });
 
-  // Wide, every slide's leftmost face (--face, a share of the painting's
-  // width) stands right of the words, in the longest languages too (lead,
-  // 18 Dec: the owner's 1694 x 1270 window put a fighter under them).
+  // Wide, every slide's fighters stand whole in the window, right of the
+  // words (lead, 18 Dec: the owner's 1694 x 1270 window put a fighter under
+  // them; then a fighter must never be cut by the window's edge either):
+  // from its leftmost face (--face) to the end of its rightmost fighter
+  // (--right), both shares of the painting's width, in the longest
+  // languages too.
   for (const [w, h] of [
     [667, 375],
     [844, 390],
@@ -625,9 +632,10 @@ test.describe("website", () => {
     [1920, 1080],
     [2560, 1440],
   ])
-    test(`each painting's faces stand right of the words, ${w}x${h}`, async ({
+    test(`each painting's fighters stand whole right of the words, ${w}x${h}`, async ({
       page,
     }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
       await page.setViewportSize({ width: w, height: h });
       for (const lang of ["", "es/", "vi/"]) {
         await openSite(page, lang);
@@ -639,17 +647,21 @@ test.describe("website", () => {
             ),
           );
           return els.map((el) => {
-            const face = Number(
-              getComputedStyle(el).getPropertyValue("--face"),
-            );
+            const cs = getComputedStyle(el);
+            const share = (k: string) => Number(cs.getPropertyValue(k));
             const img = el.querySelector("img")!.getBoundingClientRect();
-            return { at: Math.round(img.left + face * img.width), words };
+            return {
+              face: Math.round(img.left + share("--face") * img.width),
+              end: Math.round(img.left + share("--right") * img.width),
+              words,
+            };
           });
         });
-        for (const [i, r] of rows.entries())
-          expect(r.at, `${lang || "en/"} slide ${i + 1}`).toBeGreaterThan(
-            r.words,
-          );
+        for (const [i, r] of rows.entries()) {
+          const at = `${lang || "en/"} slide ${i + 1}`;
+          expect(r.face, at).toBeGreaterThan(r.words);
+          expect(r.end, at).toBeLessThanOrEqual(w);
+        }
       }
     });
 

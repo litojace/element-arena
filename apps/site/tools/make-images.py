@@ -40,9 +40,9 @@ WEBP_MAX = 2560
 HEROES = {"hero-dusk": "duel-skyline-lance"}
 # The hero's gallery: the game's loading paintings, shown in turn after the
 # hero (index.html, .hero-slide), in this order. Each slide's framing is in
-# its markup: --fx, --fy, --z, and --mid and --face, its fighters' middle and
-# its leftmost face as shares of the painting's width (site.css, "Hero
-# gallery"; owner, 29 Nov and 18 Dec).
+# its markup: --fx, --fy, --z, and --face and --right, where its leftmost
+# fighter's face starts and its rightmost fighter ends as shares of the
+# painting's width (site.css, "Hero gallery"; owner, 29 Nov and 18 Dec).
 GALLERY = [
     "duel-corsairs",
     "rest-sky-harbour",
@@ -112,19 +112,24 @@ def save_widths(im: Image.Image, base: Path, webp_q: int, avif_q: int):
             )
 
 
-BLEED_SIZE = (480, 160)
+BLEED_SIZE = (480, 480)
 
 
 def bleed(im: Image.Image) -> Image.Image:
-    """A painting's bleed (site.css, .hero-slide): the painting mirrored and
-    then itself, side by side, blurred well past any detail and a little
-    darker, at a fraction of its size (the page stretches it). The mirror
-    runs on left of the painting's edge; the copy lies under the edge's fade,
-    so the sharp painting melts into a soft one of the same colours."""
-    pair = Image.new("RGB", (im.width * 2, im.height))
-    pair.paste(ImageOps.mirror(im), (0, 0))
-    pair.paste(im, (im.width, 0))
-    soft = pair.filter(ImageFilter.GaussianBlur(im.width / 28))
+    """A painting's bleed (site.css, .hero-slide): six copies in a 2 x 3
+    block, the painting in the middle of the right column, mirrored to its
+    left, above and below it and in the corners, so its edges run on past
+    themselves; blurred well past any detail and a little darker, at a
+    fraction of its size (the page stretches it). The painting's own copy
+    lies under its edges' fade, so the sharp painting melts into a soft one
+    of the same colours."""
+    w, h = im.size
+    flipped = ImageOps.flip(im)
+    block = Image.new("RGB", (w * 2, h * 3))
+    for y, row in ((0, flipped), (h, im), (h * 2, flipped)):
+        block.paste(ImageOps.mirror(row), (0, y))
+        block.paste(row, (w, y))
+    soft = block.filter(ImageFilter.GaussianBlur(w / 28))
     return ImageEnhance.Brightness(soft.resize(BLEED_SIZE, Image.LANCZOS)).enhance(0.82)
 
 

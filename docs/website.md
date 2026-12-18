@@ -1105,16 +1105,22 @@ picture is sharp", which includes 1694 x 1270 at 1x and 2x).
 
 Each slide is framed in its markup: `--fx` and `--fy` place the painting
 (0 its left or top edge in the window, 1 its right or bottom), `--z` zooms
-it (at most 1.15), and on a wide window it slides right until its fighters'
-middle (`--mid`) is centred in the room right of the words and its leftmost
-face (`--face`) is clear of them (both shares of the painting's width; site.css
-"Hero gallery"). Left of a painting slid right lies its bleed: the painting
-mirrored and blurred, from one 19 KB sheet with a row per slide
-(`img/gallery/bleed.webp`, its order in `bleed.json`, each slide's row in
-`--bleed`; `tests/unit/site-hero-slides.test.ts`), so the painting's colour
-runs to the window's edge and the words sit on a soft ink gradient, not a
-band of black. On a window taller than a painting (3:2) the hero keeps the
-painting's shape, so a duel's two fighters both fit beside the words.
+it (at most 1.15). On a wide window, or a phone held sideways, every fighter
+stands whole right of the words (lead, 18 Dec): `--face` is where the
+leftmost fighter's face starts and `--right` where the rightmost fighter
+ends, wings and tail too (shares of the painting's width). The painting is
+drawn at most as big as covering the frame, smaller where its fighters would
+not fit the room between the words and the window's right edge, and placed
+with them in that room's middle (site.css "Hero gallery";
+`website.spec.ts`, "fighters stand whole"). A four-fighter painting is
+therefore smaller on a 16:10 window. Whatever the painting leaves of the
+frame, its bleed fills: the painting mirrored round it in a 2 x 3 block,
+blurred, repeated sideways, from one 54 KB sheet with a block per slide
+(`img/gallery/bleed.webp`, its order in `bleed.json`, each slide's block in
+`--bleed`; `tests/unit/site-hero-slides.test.ts`). The painting's edges
+melt into it, so its colour runs to the window's edges and the words sit on
+a soft ink gradient, not a band of black. On a window taller than a painting
+(3:2) the hero keeps the painting's shape.
 
 The bar and the hero's words share one edge, `--gutter` (20 px on a phone,
 4% of a wide window, centred past 1600 px).

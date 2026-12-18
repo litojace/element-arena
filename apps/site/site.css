@@ -805,25 +805,31 @@ body::before {
      cover the frame, times --z (owner, 4 Dec: "some have too much left
      over at the bottom; fix the crop"), so the fighters fill it with room
      above their heads and their feet in it (docs/website.md, Round 8). */
-  --hp: max(
-    calc(var(--z, 1) * 100cqh),
-    calc(var(--z, 1) * 100cqw / 1.5)
-  );
-  --wp: calc(var(--hp) * 1.5);
+  --wp-cover: calc(max(var(--z, 1) * 100cqh, var(--z, 1) * 100cqw / 1.5) * 1.5);
+  --wp: var(--wp-cover);
+  --hp: calc(var(--wp) / 1.5);
   /* Where it sits: --fx and --fy from 0 (its left or top edge in the
-     window) to 1 (its right or bottom edge); wide, further right where the
-     words need the room (below). */
+     window) to 1 (its right or bottom edge). A wide window places it by
+     its fighters instead (below). One shorter than the frame sits in the
+     middle of what shows under the bar. */
   --x: calc(var(--fx, 0.5) * (100cqw - var(--wp)));
-  --y: calc(var(--fy, 0.5) * (100cqh - var(--hp)));
-  /* Left of a painting slid right, its bleed: the painting mirrored, then
-     itself, blurred (img/gallery/bleed.webp, one row per slide in --bleed
-     order, make-images.py). The mirror runs its colour on to the window's
-     edge under the words instead of a band of ink (owner, 18 Dec); the
-     blurred copy lies under the painting, where its edge fades. */
-  background: url(img/gallery/bleed.webp) no-repeat;
-  background-size: calc(var(--wp) * 2) calc(var(--hp) * var(--bleed-rows, 13));
+  --y: calc(
+    min(0px, var(--fy, 0.5) * (100cqh - var(--hp))) +
+      max(0px, (100cqh + var(--bar-h) - var(--hp)) / 2)
+  );
+  /* Round a painting that leaves part of the frame bare, its bleed: the
+     painting mirrored left of it, above and below it and in the corners,
+     blurred, with a blurred copy of itself under it where its edges fade
+     (img/gallery/bleed.webp, one 2 x 3 block per slide in --bleed order,
+     make-images.py). Its colour runs on to the window's edges instead of a
+     band of ink (owner, 18 Dec). A mirror's edge is its painting's far
+     edge, so the block repeats sideways without a seam, as far left as a
+     small painting needs. */
+  background: url(img/gallery/bleed.webp) repeat-x;
+  background-size: calc(var(--wp) * 2)
+    calc(var(--hp) * 3 * var(--bleed-rows, 13));
   background-position: calc(var(--x) - var(--wp))
-    calc(var(--y) - var(--bleed, 0) * var(--hp));
+    calc(var(--y) - var(--hp) - var(--bleed, 0) * 3 * var(--hp));
 }
 .hero-slide.is-on {
   z-index: 1;
@@ -841,19 +847,45 @@ body::before {
   width: var(--wp);
   height: var(--hp);
   max-width: none;
-  /* Its left edge melts into its bleed: from where it comes into view,
-     over a tenth of its width. */
-  --melt: max(0px, -1 * var(--x) - 0.1 * var(--wp));
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent var(--melt),
-    #000 calc(var(--melt) + 0.1 * var(--wp))
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent var(--melt),
-    #000 calc(var(--melt) + 0.1 * var(--wp))
-  );
+  /* Its left, top and bottom edges melt into its bleed, over a tenth of
+     its size, from where they come into view. */
+  --melt-x: max(0px, -1 * var(--x) - 0.1 * var(--wp));
+  --melt-top: max(0px, -1 * var(--y) - 0.1 * var(--hp));
+  --melt-y: max(0px, var(--y) + var(--hp) - 100cqh - 0.1 * var(--hp));
+  -webkit-mask-image:
+    linear-gradient(
+      to right,
+      transparent var(--melt-x),
+      #000 calc(var(--melt-x) + 0.1 * var(--wp))
+    ),
+    linear-gradient(
+      to bottom,
+      transparent var(--melt-top),
+      #000 calc(var(--melt-top) + 0.1 * var(--hp))
+    ),
+    linear-gradient(
+      to top,
+      transparent var(--melt-y),
+      #000 calc(var(--melt-y) + 0.1 * var(--hp))
+    );
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(
+      to right,
+      transparent var(--melt-x),
+      #000 calc(var(--melt-x) + 0.1 * var(--wp))
+    ),
+    linear-gradient(
+      to bottom,
+      transparent var(--melt-top),
+      #000 calc(var(--melt-top) + 0.1 * var(--hp))
+    ),
+    linear-gradient(
+      to top,
+      transparent var(--melt-y),
+      #000 calc(var(--melt-y) + 0.1 * var(--hp))
+    );
+  mask-composite: intersect;
 }
 /* The drift scales the slide, its bleed with it, so the two stay joined. */
 :root:not([data-motion="paused"]) .hero-slide.is-on,
@@ -863,21 +895,27 @@ body::before {
 :root[data-motion="paused"] .hero-slide {
   transition: none;
 }
-/* Wide screens and phones held sideways: the words take the left, so a
-   painting slides right (its bleed filling in behind) as far as the first
-   of these asks (lead, 18 Dec: no face under the words):
-   - its fighters in the middle of the room right of the words (--mid, the
-     middle of the fighters as a share of the painting's width);
-   - its leftmost fighter's face clear of the words, with a little room
-     (--face, where that face starts, as a share of its width).
-   A group too wide for the room keeps its leftmost face clear, and the
-   right of the painting runs past the window's edge. */
+/* Wide screens and phones held sideways: the words take the left, and
+   every fighter stands whole in the room right of them (lead, 18 Dec: no
+   face under the words, no fighter cut by the window's edge). Each slide
+   says where its fighters are, as shares of the painting's width: --face,
+   where its leftmost fighter's face starts, and --right, where its
+   rightmost fighter (wings and tail too) ends. The painting is drawn at
+   most as big as covering the frame, smaller where its fighters would not
+   fit the room, and placed with them in its middle. Never so far left
+   that its right edge leaves the window. */
 @media (min-width: 760px), (orientation: landscape) and (max-height: 500px) {
   .hero-slide {
+    --room-l: calc(var(--words-end) + 1cqw);
+    --room-r: calc(100cqw - 2cqw);
+    --wp: min(
+      var(--wp-cover),
+      (var(--room-r) - var(--room-l)) / (var(--right, 1) - var(--face, 0))
+    );
     --x: max(
-      calc(var(--fx, 0.5) * (100cqw - var(--wp))),
-      calc((var(--words-end) + 100cqw) / 2 - var(--mid, 0.5) * var(--wp)),
-      calc(var(--words-end) + 1cqw - var(--face, 0) * var(--wp))
+      100cqw - var(--wp),
+      (var(--room-l) + var(--room-r)) / 2 - (var(--face, 0) + var(--right, 1)) /
+        2 * var(--wp)
     );
   }
 }
