@@ -40,6 +40,12 @@
 [lang]:lang(vi) {
   --display: "Site VI Display", "Anton", "Arial Narrow", sans-serif;
 }
+/* Stacked headings: a capital with two marks (Ấ, Ổ, Ề) rises about 1.2 em
+   over its baseline, so at the page's 0.9 to 1 the second line's marks
+   touched the first (CLAUDE.md, rule 6). Under lang="vi" only. */
+:root:lang(vi) :is(h1, h2, h3) {
+  line-height: 1.2;
+}
 
 /* Chinese, Japanese and Korean: Anton and Archivo have no CJK letters, so
    the phone's own fonts draw them, the language's own (lang picks Japanese

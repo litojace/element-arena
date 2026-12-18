@@ -62,6 +62,38 @@ test.describe("website languages", () => {
         ).toHaveAttribute("aria-current", "true");
       });
 
+  // A Vietnamese capital with two marks (Ấ, Ổ) rises about 1.2 em over its
+  // baseline; at the page's 0.9 a heading's second line touched its first
+  // (CLAUDE.md, rule 6). Every heading that wraps keeps that pitch.
+  for (const [w, h] of [
+    [667, 375],
+    [390, 844],
+  ])
+    test(`vi headings that wrap keep room for their marks, ${w}x${h}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page, "vi/");
+      await page.evaluate(() => document.fonts.ready);
+      const tight = await page.evaluate(() =>
+        [...document.querySelectorAll("h1, h2, h3")]
+          .filter((el) => el.getClientRects().length > 0)
+          .map((el) => {
+            const s = getComputedStyle(el);
+            const size = parseFloat(s.fontSize);
+            const pitch = parseFloat(s.lineHeight);
+            const lines = Math.round(el.getBoundingClientRect().height / pitch);
+            return {
+              text: el.textContent!.trim().slice(0, 40),
+              lines,
+              ratio: +(pitch / size).toFixed(2),
+            };
+          })
+          .filter((x) => x.lines > 1 && x.ratio < 1.18),
+      );
+      expect(tight).toEqual([]);
+    });
+
   test("a first visit from a phone in Vietnamese lands on Vietnamese", async ({
     browser,
   }) => {

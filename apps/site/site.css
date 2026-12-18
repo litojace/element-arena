@@ -1312,8 +1312,11 @@ a.btn-play:focus-visible::before {
   margin-bottom: 18px;
   padding-top: 6px;
 }
+/* Tabs share their row, but a lone tab on a wrapped row (Plaza in
+   Spanish and Vietnamese at 667 px) stays a tab, not a bar. */
 .tabs > .tab {
   flex: 1 1 auto;
+  max-width: 15em;
 }
 :root:not(.js) .tabs {
   display: none;
