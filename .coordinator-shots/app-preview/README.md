@@ -1,4 +1,8 @@
-# App Store app previews: sixth cut, for the owner's approval
+# App Store app previews: sixth cut, approved by the owner
+
+**Approved:** the owner approved this cut (commit a92f39f of this branch) on
+18 Dec 2026 at about 10:25 AM PT ("Duyệt video preview"), relayed by the lead
+session. The owner uploads the files to App Store Connect themselves.
 
 Nothing is uploaded. Made by `scripts/app-store/preview/` (PR #1438,
 branch `claude/app-preview-videos`), in the real client, frame by frame.
