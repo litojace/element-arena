@@ -88,8 +88,9 @@ upload, the table moves:
   left edge is the mode's own colour (`--mode-*`, one thing one colour),
   the TUSSLETAILS wordmark (small in the top-left corner of the opening,
   so the fight is what opens), and the end card on rays in Pyranda's element.
-  A caption goes high where the low spot covers what the shot is about
-  (`high`: the iPad's Wardrobe writes the skin's name there).
+  A caption moves (`at`) where its usual spot would cover game text: on the
+  iPad's Wardrobe, into the empty band between the champion and the skin's
+  name.
 - `edit.py`: 0.25 s crossfades between the cuts of `cuts.json` (xfade
   `fade`; its `dissolve` is a pixel dither), the words faded in and out (0.3 s),
   the match song (`apps/client/src/music/pvp.m4a`) from its top, faded out
