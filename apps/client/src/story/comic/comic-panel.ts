@@ -7,15 +7,21 @@
  * Layers, outside in: the panel (its frame, its fade) holds a shake layer
  * (a loud sound's jolt), which holds the camera layer (the slow push or
  * drift, `.sc-shot`) with the backdrop's layers, props and cast, where a
- * playing panel's live rigs go too (comic-rig-game.ts). Sound, bubbles and
- * caption sit over the camera, so words never zoom. When each pops in is
+ * playing panel's live rigs go too (comic-rig-game.ts). Lettered sound,
+ * bubbles and caption sit over the camera, so words never zoom or shake. When each pops in is
  * a CSS variable from the data (comic-timing.ts), so CSS plays it, and
  * Reduce motion turns it off in one place.
  */
 import { CHARACTERS } from "@arena/shared";
 import { t } from "../../i18n";
 import { GFX } from "../../hub-art/gfx";
-import { cameraOf, shakeAt } from "./comic-timing";
+import { cameraOf } from "./comic-timing";
+import {
+  BACKDROP_LAYERS,
+  LAYER_DEPTH,
+  isVale,
+  type LayerName,
+} from "./comic-backdrops";
 import type {
   ComicActor,
   ComicBubble,
@@ -66,9 +72,19 @@ function placed(
   return copy;
 }
 
-function actor(a: ComicActor, cast: PanelCast) {
+function actor(a: ComicActor, cast: PanelCast, vale: boolean) {
   const painted = cast.pose(a);
   const out: HTMLElement[] = [];
+  // Its long morning shadow on the road, pointing east (the sun is low
+  // behind, to the west).
+  if (vale && !a.noShadow)
+    out.push(
+      el("span", "sc-shade", {
+        left: `${a.spot.x}%`,
+        bottom: `${a.spot.bottom - 2}%`,
+        "--size": `${a.spot.height}%`,
+      }),
+    );
   if (painted) {
     const figure = placed(painted, "sc-actor", a.spot);
     figure.dataset.who = a.who;
@@ -78,7 +94,8 @@ function actor(a: ComicActor, cast: PanelCast) {
   if (a.tag) {
     const tag = el("span", "sc-you", {
       left: `${a.spot.x}%`,
-      bottom: `${Math.max(1, a.spot.bottom - 9)}%`,
+      // Clear of the panel's foot even when the camera zooms in.
+      bottom: `${Math.max(4, a.spot.bottom - 8)}%`,
       // Once its fighter has walked in.
       "--at": `${a.walkIn?.ms ?? 0}ms`,
     });
@@ -95,6 +112,7 @@ function sound(s: ComicSound) {
     "--tilt": `${s.tilt}deg`,
     "--at": `${s.at ?? 0}ms`,
   });
+  if (s.drift) node.classList.add("is-drift");
   node.textContent = s.text;
   node.setAttribute("aria-hidden", "true");
   return node;
@@ -119,8 +137,13 @@ function bubble(b: ComicBubble) {
 }
 
 /** The panel, built: a figure ready to be shown by the reader. */
+/** A backdrop layer's slot, filled once the panel has its size (comic-stage.ts). */
+const layer = (name: LayerName) =>
+  el("div", `sc-layer is-${name}`, { "--depth": String(LAYER_DEPTH[name]) });
+
 export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   const camera = cameraOf(panel);
+  const vale = isVale(panel.backdrop);
   const figure = el("figure", `sc-panel is-${panel.backdrop}`, {
     "--w": String(panel.width),
     "--cam-ms": `${camera.ms}ms`,
@@ -132,20 +155,18 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
     "--cam-z1": String(camera.to.zoom),
   });
   figure.dataset.panel = String(index);
+  figure.dataset.backdrop = panel.backdrop;
   // Where its actors stand: the backdrop keeps its trees clear of them.
   figure.dataset.clear = panel.actors.map((a) => a.spot.x / 100).join(",");
   const shake = el("div", "sc-shake");
-  const jolt = shakeAt(panel);
-  if (jolt !== undefined) {
-    shake.classList.add("is-jolted");
-    shake.style.setProperty("--shake-at", `${jolt}ms`);
+  if (panel.shake) {
+    shake.classList.add("is-jolted", `is-${panel.shake.strength}`);
+    shake.style.setProperty("--shake-at", `${panel.shake.at}ms`);
   }
   const shot = el("div", "sc-shot");
-  if (panel.backdrop === "ground")
-    // The far and near layers, painted once the panel has its size
-    // (comic-screen.ts, paintBackdrops).
-    shot.append(el("div", "sc-layer is-far"), el("div", "sc-layer is-mid"));
-  if (panel.backdrop !== "close") shot.append(el("div", "sc-ground"));
+  const layers = BACKDROP_LAYERS[panel.backdrop];
+  for (const name of layers) if (name !== "near") shot.append(layer(name));
+  if (!vale && panel.backdrop !== "close") shot.append(el("div", "sc-ground"));
   if (panel.hole)
     shot.append(
       el("span", "sc-hole", {
@@ -155,12 +176,19 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
     );
   for (const p of panel.props ?? [])
     shot.append(
-      placed(GFX.rock(p.rock, ROCK_UNITS).c, "sc-prop", p.spot, p.tilt),
+      placed(
+        GFX.rock(p.rock, ROCK_UNITS).c,
+        p.soft ? "sc-prop is-soft" : "sc-prop",
+        p.spot,
+        p.tilt,
+      ),
     );
-  for (const a of panel.actors) shot.append(...actor(a, cast));
+  for (const a of panel.actors) shot.append(...actor(a, cast, vale));
+  if (layers.includes("near")) shot.append(layer("near"));
   shake.append(shot);
-  for (const s of panel.sounds ?? []) shake.append(sound(s));
   figure.append(shake);
+  // Words never shake: lettered sound, bubbles and caption sit over it.
+  for (const s of panel.sounds ?? []) figure.append(sound(s));
   for (const b of panel.bubbles ?? []) figure.append(bubble(b));
   if (panel.caption) {
     const caption = el("figcaption", "sc-caption");

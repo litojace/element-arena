@@ -31,8 +31,9 @@ export interface ComicActor {
   /** The rig's own move (rig.ts), held still `at` seconds into it. */
   pose: AnimationState;
   at?: number;
-  /** Which way it looks: at the camera ("down"), or to a side. */
-  facing?: "down" | "left" | "right";
+  /** Which way it looks: at the camera ("down"), to a side, or away ("up":
+   *  seen from behind, over its shoulder). */
+  facing?: "down" | "left" | "right" | "up";
   /** Terradon pulled into its shell: only the shell shows (a boulder). */
   shell?: boolean;
   spot: PanelSpot;
@@ -46,6 +47,8 @@ export interface ComicActor {
    * stands from the start.
    */
   beats?: { at: number; pose: AnimationState }[];
+  /** No long morning shadow on the ground (a close-up, a figure cut off). */
+  noShadow?: boolean;
   walkIn?: { from: number; ms: number };
   rise?: { at: number; ms: number };
 }
@@ -75,8 +78,10 @@ export interface ComicSound {
   tilt: number;
   /** "soft" for a snore or a hum, "loud" for a crash. */
   size: "loud" | "soft";
-  /** When it lands, ms from the panel's start; a loud one shakes the panel. */
+  /** When it lands, ms from the panel's start. */
   at?: number;
+  /** It drifts up and fades after landing (a hum, a snore), once. */
+  drift?: boolean;
 }
 
 export interface ComicProp {
@@ -84,14 +89,19 @@ export interface ComicProp {
   rock: number;
   spot: PanelSpot;
   tilt?: number;
+  /** Out of focus, behind a close-up. */
+  soft?: boolean;
 }
 
 /**
- * How a panel is drawn behind its cast: the valley's two bands, a ray
- * burst for a big moment, or a plain halftone close-up. Coloured by the
- * comic's element (`--el-*`).
+ * How a panel is drawn behind its cast, in layers at three depths
+ * (comic-backdrops.ts): the Vale wide (sky, horizon, road, a framing tuft
+ * in front), medium (no tuft), close (the same out of focus), a ray burst
+ * for a big moment (clods of dirt flying past in front), or a plain
+ * halftone close-up. Coloured by the comic's element (`--el-*`).
  */
-export type ComicBackdrop = "ground" | "burst" | "close";
+export type ComicBackdrop =
+  "vale-wide" | "vale-medium" | "vale-close" | "burst" | "close";
 
 /** Where the camera looks: a pan in percent of the panel, and a zoom. */
 export interface CameraShot {
@@ -108,6 +118,10 @@ export interface ComicPanel {
    * less (parallax). Still with Reduce motion.
    */
   camera?: { from: CameraShot; to: CameraShot; ms: number };
+  /** How long its motion plays, ms; then it waits for a tap. */
+  ms: number;
+  /** A jolt of the camera (never the words) when something lands. */
+  shake?: { at: number; strength: "light" | "strong" };
   /** Its share of the page's width (CSS fr). */
   width: number;
   /** A hole in the ground (where Wombolder burst out), centred at x. */

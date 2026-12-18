@@ -1,9 +1,10 @@
 /**
  * The comic screen: a story comic read page by page over whatever screen
  * opened it, as a motion comic. Tap the page (or Next, Space, Enter, →) for
- * the next panel; Back (or ←) takes a step back; replies wait for a pick;
- * Auto turns panels by itself once each has played and been read; Skip (or
- * Esc) ends it at once.
+ * the next panel, and a tap while a panel still plays finishes its motion
+ * at once; Back (or ←) takes a step back; replies wait for a pick; Auto
+ * turns panels by itself once each has played and been read; hold Skip to
+ * leave (Esc, or Skip pressed from the keyboard, leaves at once).
  *
  * The newest panel plays: its rigs move, its camera drifts, its words pop
  * in (comic-stage.ts, story.css). Panels fade in; with Reduce motion they
@@ -17,10 +18,9 @@ import { t } from "../../i18n";
 import type { Comic } from "./comic-types";
 import { buildPanel } from "./comic-panel";
 import { ComicStage, type ComicYou } from "./comic-stage";
-import { panelMs } from "./comic-timing";
+import { motionEnds, panelMs } from "./comic-timing";
 import {
   canStepBack,
-  pagesOnPath,
   pick,
   showsReplies,
   startReading,
@@ -39,6 +39,9 @@ export interface ComicResult {
   skipped: boolean;
 }
 
+/** How long Skip is held to leave (story.css fills it over the same time). */
+export const SKIP_HOLD_MS = 600;
+
 const button = (className: string, label: string, action: string) =>
   `<button type="button" class="ui-btn ${className}" data-comic="${action}"><span>${label}</span></button>`;
 
@@ -47,12 +50,13 @@ function buildLayer(comic: Comic, stage: ComicStage) {
   const layer = document.createElement("section");
   layer.className = "story-comic";
   layer.classList.toggle("is-moving", stage.moving);
+  layer.classList.toggle("has-rigs", stage.live);
   layer.setAttribute("role", "dialog");
   layer.setAttribute("aria-modal", "true");
   layer.setAttribute("aria-label", t("story.comic.label"));
   layer.dataset.comic = comic.id;
   layer.style.setProperty("--el", `var(--el-${comic.element})`);
-  layer.innerHTML = `<header class="sc-head"><div class="sc-heading"><span class="sc-kicker">${t(comic.kicker)}</span><h2 class="sc-title">${t(comic.title)}</h2></div><span class="sc-pageno" aria-live="polite"></span><div class="sc-tools">${button("sc-auto", t("story.comic.auto"), "auto")}${button("sc-skip", t("story.comic.skip"), "skip")}</div></header><div class="sc-pages"></div><footer class="sc-foot">${button("sc-back", t("story.comic.back"), "back")}<div class="sc-go">${button("is-primary sc-next", t("story.comic.next"), "next")}<div class="sc-replies" role="group"></div></div></footer>`;
+  layer.innerHTML = `<header class="sc-head"><div class="sc-heading"><span class="sc-kicker">${t(comic.kicker)}</span><h2 class="sc-title">${t(comic.title)}</h2></div><div class="sc-tools">${button("sc-auto", t("story.comic.auto"), "auto")}${button("sc-skip", t("story.comic.skip"), "skip")}</div></header><div class="sc-pages"></div><footer class="sc-foot">${button("sc-back", t("story.comic.back"), "back")}<div class="sc-go">${button("is-primary sc-next", t("story.comic.next"), "next")}<div class="sc-replies" role="group"></div></div></footer>`;
   const box = layer.querySelector<HTMLElement>(".sc-pages")!;
   const pages = comic.pages.map((page) => {
     const node = document.createElement("div");
@@ -83,7 +87,7 @@ export async function openComic(
 ): Promise<ComicResult> {
   const stage = await ComicStage.open(comic, you);
   const { layer, pages } = buildLayer(comic, stage);
-  const pageNo = layer.querySelector<HTMLElement>(".sc-pageno")!;
+  const skip = layer.querySelector<HTMLButtonElement>(".sc-skip")!;
   const auto = layer.querySelector<HTMLButtonElement>(".sc-auto")!;
   const back = layer.querySelector<HTMLButtonElement>(".sc-back")!;
   const next = layer.querySelector<HTMLButtonElement>(".sc-next")!;
@@ -93,6 +97,10 @@ export async function openComic(
   let autoOn = false;
   let autoTimer: ReturnType<typeof setTimeout> | undefined;
   let playing: HTMLElement | undefined;
+  /** When the newest panel began playing, and whether its motion was cut short. */
+  let playedAt = 0;
+  let finished = false;
+  let holdTimer: ReturnType<typeof setTimeout> | undefined;
   let finish!: (result: ComicResult) => void;
   const ended = new Promise<ComicResult>((resolve) => (finish = resolve));
 
@@ -106,8 +114,10 @@ export async function openComic(
     if (node === playing) return;
     playing?.classList.remove("is-live", "is-playing");
     playing = node;
+    playedAt = performance.now();
+    finished = false;
     node.classList.add("is-playing");
-    stage.play(panel, node);
+    stage.play(panel, node, !stage.moving);
   };
   /** With Auto on, the next step once this panel has played and been read. */
   const scheduleAuto = () => {
@@ -119,6 +129,25 @@ export async function openComic(
       panelMs(panel, (key) => t(key as never)),
     );
   };
+  /** A tap while the newest panel still plays finishes its motion at once. */
+  const finishPlaying = () => {
+    const panel = comic.pages[state.page].panels[state.shown - 1];
+    if (
+      !playing ||
+      finished ||
+      performance.now() - playedAt >= motionEnds(panel)
+    )
+      return false;
+    finished = true;
+    for (const a of playing.getAnimations({ subtree: true }))
+      if (a.effect?.getTiming().iterations !== Infinity) a.finish();
+    stage.finish();
+    return true;
+  };
+  /** Next: finish the playing panel's motion first, then step on. */
+  const onward = () => {
+    if (!finishPlaying()) go(stepOn(comic, state));
+  };
   const draw = () => {
     const page = comic.pages[state.page];
     pages.forEach((node, i) => {
@@ -127,11 +156,6 @@ export async function openComic(
         node.querySelectorAll<HTMLElement>(".sc-panel").forEach((panel, p) => {
           panel.classList.toggle("is-shown", p < state.shown);
         });
-    });
-    const path = pagesOnPath(comic, state);
-    pageNo.textContent = t("story.comic.page", {
-      page: path.indexOf(page) + 1,
-      pages: path.length,
     });
     back.disabled = !canStepBack(state);
     const asking = showsReplies(comic, state);
@@ -152,6 +176,7 @@ export async function openComic(
   };
   const close = (skipped: boolean) => {
     clearTimeout(autoTimer);
+    clearTimeout(holdTimer);
     document.removeEventListener("keydown", onKey, true);
     stage.close();
     layer.remove();
@@ -164,7 +189,7 @@ export async function openComic(
   };
   const onKey = (event: KeyboardEvent) => {
     const keys: Record<string, () => void> = {
-      ArrowRight: () => go(stepOn(comic, state)),
+      ArrowRight: onward,
       ArrowLeft: () => go(stepBack(comic, state)),
       Escape: () => close(true),
     };
@@ -185,7 +210,8 @@ export async function openComic(
       "[data-comic]",
     );
     const action = target?.dataset.comic;
-    if (action === "skip") return close(true);
+    // Skip leaves on a hold (below); pressed from the keyboard, at once.
+    if (action === "skip") return event.detail === 0 ? close(true) : undefined;
     if (action === "auto") {
       autoOn = !autoOn;
       auto.setAttribute("aria-pressed", String(autoOn));
@@ -194,14 +220,27 @@ export async function openComic(
     if (action === "back") return go(stepBack(comic, state));
     if (action === "reply")
       return go(pick(comic, state, target!.dataset.reply!));
-    if (action === "next") return go(stepOn(comic, state));
+    if (action === "next") return onward();
     // A tap on the page goes on, unless a reply is waiting to be picked.
     if (
       (event.target as HTMLElement).closest(".sc-pages") &&
       !waitsForReply(comic, state)
     )
-      go(stepOn(comic, state));
+      onward();
   });
+  // Hold Skip to leave: its block fills with cream while held (story.css);
+  // let go before it fills and nothing happens.
+  const letGo = () => {
+    clearTimeout(holdTimer);
+    skip.classList.remove("is-holding");
+  };
+  skip.addEventListener("pointerdown", (event) => {
+    if (event.button > 0) return;
+    skip.classList.add("is-holding");
+    holdTimer = setTimeout(() => close(true), SKIP_HOLD_MS);
+  });
+  for (const type of ["pointerup", "pointerleave", "pointercancel"])
+    skip.addEventListener(type, letGo);
   auto.setAttribute("aria-pressed", "false");
   document.addEventListener("keydown", onKey, true);
   document.body.append(layer);

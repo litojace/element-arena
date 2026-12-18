@@ -18,7 +18,7 @@ export interface PoseOrder {
   skin: SkinLook | null;
   pose: AnimationState;
   at: number;
-  facing: "down" | "left" | "right";
+  facing: "down" | "left" | "right" | "up";
   shell: boolean;
 }
 
@@ -34,7 +34,12 @@ export const poseKey = (p: PoseOrder) =>
     p.shell ? "shell" : "",
   ].join("|");
 
-export const ANGLE = { down: Math.PI / 2, right: 0, left: Math.PI };
+export const ANGLE = {
+  down: Math.PI / 2,
+  right: 0,
+  left: Math.PI,
+  up: -Math.PI / 2,
+};
 /** Rig units per pose's cell: a champion and its pose's reach fit in it. */
 export const CELL = 200;
 /** Moves the rig plays by itself from its pose flags, not from trigger(). */

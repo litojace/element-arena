@@ -9,7 +9,6 @@ const lines: Lines<typeof story> = {
   "story.comic.back": "이전",
   "story.comic.next": "다음",
   "story.comic.you": "나",
-  "story.comic.page": "{page} / {pages}",
 
   "story.ch1.kicker": "1장",
   "story.ch1.title": "산은 부탁하지 않아요",

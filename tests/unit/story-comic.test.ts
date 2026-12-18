@@ -35,6 +35,10 @@ import type { ComicActor } from "../../apps/client/src/story/comic/comic-types";
 // and the flag that keeps it out of players' reach.
 
 describe("reading a comic", () => {
+  // Chapter 1's opening: road (1 panel), wake (2), reply (1, asks), rock
+  // (1, only after "…Is the rock okay?").
+  const toReplies = () =>
+    stepOn(comic, stepOn(comic, stepOn(comic, startReading())));
   it("shows a page's panels one at a time, then the next page", () => {
     let s = startReading();
     expect(s).toMatchObject({ page: 0, shown: 1, done: false });
@@ -42,8 +46,9 @@ describe("reading a comic", () => {
     s = stepOn(comic, s); // the road has one panel: on to the next page
     expect(s).toMatchObject({ page: 1, shown: 1 });
     s = stepOn(comic, s);
+    expect(s).toMatchObject({ page: 1, shown: 2 });
     s = stepOn(comic, s);
-    expect(s).toMatchObject({ page: 1, shown: 3 });
+    expect(s).toMatchObject({ page: 2, shown: 1 });
     expect(waitsForReply(comic, s)).toBe(true);
     // A reply waits: stepping on does nothing until one is picked.
     expect(stepOn(comic, s)).toBe(s);
@@ -58,33 +63,34 @@ describe("reading a comic", () => {
     expect(stepBack(comic, s)).toBe(s);
   });
   it("a reply's own page is read only after that reply", () => {
-    const asking = stepOn(comic, stepOn(comic, stepOn(comic, startReading())));
+    const asking = toReplies();
     expect(pagesOnPath(comic, asking).map((p) => p.id)).toEqual([
       "road",
       "wake",
+      "reply",
     ]);
     const rock = pick(comic, asking, "rockOkay");
-    expect(rock).toMatchObject({ page: 2, shown: 1, done: false });
+    expect(rock).toMatchObject({ page: 3, shown: 1, done: false });
     expect(pagesOnPath(comic, rock).map((p) => p.id)).toEqual([
       "road",
       "wake",
+      "reply",
       "rock",
     ]);
     expect(stepOn(comic, rock).done).toBe(true);
     const bring = pick(comic, asking, "bringIt");
     expect(bring.done).toBe(true);
-    expect(bring.picked).toEqual({ wake: "bringIt" });
+    expect(bring.picked).toEqual({ reply: "bringIt" });
   });
   it("going back to the replies keeps the pick, and it can change", () => {
-    const asking = stepOn(comic, stepOn(comic, stepOn(comic, startReading())));
-    const back = stepBack(comic, pick(comic, asking, "rockOkay"));
-    expect(back).toMatchObject({ page: 1, shown: 3 });
+    const back = stepBack(comic, pick(comic, toReplies(), "rockOkay"));
+    expect(back).toMatchObject({ page: 2, shown: 1 });
     expect(showsReplies(comic, back)).toBe(true);
     expect(waitsForReply(comic, back)).toBe(false);
-    expect(stepOn(comic, back)).toMatchObject({ page: 2 });
+    expect(stepOn(comic, back)).toMatchObject({ page: 3 });
     expect(pick(comic, back, "bringIt")).toMatchObject({
       done: true,
-      picked: { wake: "bringIt" },
+      picked: { reply: "bringIt" },
     });
   });
   it("refuses a reply that is not on show, saying which", () => {
@@ -141,7 +147,12 @@ describe("the comics' data", () => {
     }
   });
   it("chapter 1 opens on the road, with Wombolder's two Lobby lines word for word", () => {
-    expect(comic.pages.map((p) => p.id)).toEqual(["road", "wake", "rock"]);
+    expect(comic.pages.map((p) => p.id)).toEqual([
+      "road",
+      "wake",
+      "reply",
+      "rock",
+    ]);
     expect(comicLines(comic)).toContain("quips.terradon.fiveMore");
     expect(comicLines(comic)).toContain("quips.wombolder.tunnel");
   });
@@ -221,7 +232,7 @@ describe("a panel playing (motion comic)", () => {
           panel,
           (k) => MESSAGES[lang][k as keyof (typeof MESSAGES)["en"]],
         );
-        expect(ms, lang).toBeGreaterThanOrEqual(1500);
+        expect(ms, lang).toBeGreaterThanOrEqual(panel.ms);
         expect(ms, lang).toBeLessThan(12_000);
         for (const b of panel.bubbles ?? [])
           expect(ms).toBeGreaterThan((b.at ?? 0) + 1400);

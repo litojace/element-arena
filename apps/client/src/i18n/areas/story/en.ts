@@ -15,7 +15,6 @@ export const story = {
   "story.comic.back": "Back",
   "story.comic.next": "Next",
   "story.comic.you": "You",
-  "story.comic.page": "{page} / {pages}",
 
   "story.ch1.kicker": "Chapter 1",
   "story.ch1.title": "A Mountain Doesn't Ask",

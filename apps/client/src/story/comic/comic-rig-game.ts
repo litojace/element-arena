@@ -50,7 +50,16 @@ interface Playing {
   width: number;
   height: number;
   watch: ResizeObserver;
+  /** Reduce motion: poses change, nothing walks, slides or rises. */
+  still: boolean;
 }
+
+/**
+ * Canvas pixels per CSS pixel for the playing panel's rigs: 1.5 looks as
+ * sharp as 2 at a panel's size on a phone, and a canvas renderer redraws
+ * every pixel each frame (measured: panel 3, two rigs, at 4× slower CPU).
+ */
+const LIVE_DENSITY = 1.5;
 
 export class ComicRigGame {
   private playing?: Playing;
@@ -145,7 +154,7 @@ export class ComicRigGame {
    * story.css) at its size, and the cast moves from now. `shown` runs once
    * the first frame is drawn, so the panel can hide its stills.
    */
-  play(host: HTMLElement, cast: LiveActor[], shown: () => void) {
+  play(host: HTMLElement, cast: LiveActor[], shown: () => void, still = false) {
     this.stop();
     const { game, scene } = this;
     const rect = host.getBoundingClientRect();
@@ -164,11 +173,14 @@ export class ComicRigGame {
       width: rect.width,
       height: rect.height,
       watch: new ResizeObserver(() => this.fit()),
+      still,
     };
     this.playing = playing;
     game.canvas.classList.add("sc-live");
     game.canvas.setAttribute("aria-hidden", "true");
-    host.append(game.canvas);
+    // Over the backdrop and the stills, under the near layer (a tuft, dirt
+    // flying past), which stays in front of the cast.
+    host.insertBefore(game.canvas, host.querySelector(".sc-layer.is-near"));
     this.fit();
     playing.watch.observe(host);
     game.events.once(this.Phaser.Core.Events.POST_RENDER, () => {
@@ -185,7 +197,10 @@ export class ComicRigGame {
     // The camera layer is scaled by its own move; its box is the panel's.
     p.width = p.host.offsetWidth || rect.width;
     p.height = p.host.offsetHeight || rect.height;
-    this.density = previewDensity(window.devicePixelRatio || 1);
+    this.density = Math.min(
+      LIVE_DENSITY,
+      previewDensity(window.devicePixelRatio || 1),
+    );
     this.game.scale.resize(
       Math.max(1, Math.round(p.width * this.density)),
       Math.max(1, Math.round(p.height * this.density)),
@@ -202,7 +217,7 @@ export class ComicRigGame {
     if (!p) return;
     const ms = now - p.start;
     for (const c of p.cast) {
-      const f = actorFrame(c.actor, ms, c.last, heldMove);
+      const f = actorFrame(c.actor, ms, c.last, heldMove, p.still);
       c.last = ms;
       if (f.trigger) c.rig.trigger(f.trigger, now, 700);
       const { box } = c.painted;
@@ -225,6 +240,17 @@ export class ComicRigGame {
         false,
       );
     }
+  }
+
+  /**
+   * Finish the playing panel's motion at once (a tap while it plays): its
+   * cast stands where it ends, with no beat left to play.
+   */
+  finish() {
+    const p = this.playing;
+    if (!p) return;
+    p.start -= 60_000;
+    for (const c of p.cast) c.last = Infinity;
   }
 
   /** Stop the playing panel: its rigs go, the loop sleeps. */

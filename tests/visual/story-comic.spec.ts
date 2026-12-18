@@ -58,6 +58,33 @@ async function openComic(browser: Browser, lang: Locale, size: Size) {
 const shownPanels = (page: Page) =>
   page.locator(".story-comic .sc-page.is-current .sc-panel.is-shown");
 
+/**
+ * One step on: `act` again until the panel shown changes (a first tap on
+ * a panel still playing only finishes its motion).
+ */
+async function stepOnce(page: Page, act: () => Promise<unknown>) {
+  const comic = page.locator(".story-comic");
+  const where = async () =>
+    (await comic.count())
+      ? `${await comic.getAttribute("data-page")}/${await comic.getAttribute("data-shown")}`
+      : "closed";
+  const before = await where();
+  for (let i = 0; i < 3; i++) {
+    await act();
+    if ((await where()) !== before) return;
+  }
+  throw new Error(`the comic didn't step on from ${before}`);
+}
+
+/** Hold Skip down for `ms`, then let go. */
+async function holdSkip(page: Page, ms: number) {
+  const b = (await page.locator(".story-comic .sc-skip").boundingBox())!;
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(ms);
+  await page.mouse.up();
+}
+
 /** Tap Next until the page's panels are all shown. */
 async function showWholePage(page: Page) {
   const next = page.locator(".story-comic .sc-next");
@@ -188,7 +215,7 @@ async function checkEveryPage(
     const reply = page.locator('.story-comic .sc-reply[data-reply="rockOkay"]');
     if (await reply.count()) await reply.click();
     else if (await page.locator(".story-comic .sc-next").isVisible())
-      await page.locator(".story-comic .sc-next").click();
+      await stepOnce(page, () => page.locator(".story-comic .sc-next").click());
     if (!(await page.locator(".story-comic").count())) break;
   }
   return pages;
@@ -210,7 +237,7 @@ for (const lang of LANGS)
         { ...PHONE, phone: true },
         info,
       );
-      expect(pages).toEqual(["road", "wake", "rock"]);
+      expect(pages).toEqual(["road", "wake", "reply", "rock"]);
       expect(errors).toEqual([]);
     } finally {
       await context.close();
@@ -240,29 +267,35 @@ test("reading: next, back, a reply's own page, skip; nothing fetched", async ({
     fetched.length = 0;
     await expect(comic).toHaveAttribute("data-page", "road");
     await expect(page.locator(".sc-back")).toBeDisabled();
-    // A tap on the page goes on, as Next does.
-    await page.locator(".sc-pages").click();
+    // A tap on the page goes on, as Next does; a tap while a panel still
+    // plays finishes its motion first.
+    const tapPage = () => page.locator(".sc-pages").click();
+    await stepOnce(page, tapPage);
     await expect(comic).toHaveAttribute("data-page", "wake");
     await expect(shownPanels(page)).toHaveCount(1);
-    await page.locator(".sc-next").click();
+    // Panel 2 has just begun (it plays 3 s): the first tap finishes it.
+    await tapPage();
+    await expect(shownPanels(page)).toHaveCount(1);
+    await tapPage();
     await expect(shownPanels(page)).toHaveCount(2);
     // Back hides the last panel, then goes to the page before.
     await page.locator(".sc-back").click();
     await expect(shownPanels(page)).toHaveCount(1);
     await page.locator(".sc-back").click();
     await expect(comic).toHaveAttribute("data-page", "road");
-    await page.keyboard.press("ArrowRight");
-    await page.keyboard.press("ArrowRight");
-    await page.keyboard.press("ArrowRight");
+    for (let i = 0; i < 3; i++)
+      await stepOnce(page, () => page.keyboard.press("ArrowRight"));
     // The replies wait: a tap on the page doesn't skip them.
+    await expect(comic).toHaveAttribute("data-page", "reply");
     await expect(page.locator(".sc-reply")).toHaveCount(2);
     await expect(page.locator(".sc-next")).toBeHidden();
-    await page.locator(".sc-pages").click();
-    await expect(comic).toHaveAttribute("data-page", "wake");
-    await expect(page.locator(".sc-pageno")).toHaveText("2 / 2");
+    await tapPage();
+    await tapPage();
+    await expect(comic).toHaveAttribute("data-page", "reply");
+    // No page count: a reply's own page would change its total.
+    await expect(page.locator(".sc-pageno")).toHaveCount(0);
     await page.locator('.sc-reply[data-reply="rockOkay"]').click();
     await expect(comic).toHaveAttribute("data-page", "rock");
-    await expect(page.locator(".sc-pageno")).toHaveText("3 / 3");
     // Back to the replies: the picked one shows cream (aria-pressed).
     await page.locator(".sc-back").click();
     await expect(
@@ -272,20 +305,24 @@ test("reading: next, back, a reply's own page, skip; nothing fetched", async ({
     await page.locator('.sc-reply[data-reply="bringIt"]').click();
     await expect(comic).toHaveCount(0);
     expect(await page.evaluate(() => (window as any).__comicDone)).toEqual({
-      picked: { wake: "bringIt" },
+      picked: { reply: "bringIt" },
       skipped: false,
     });
     expect(fetched, "fetched while reading").toEqual([]);
 
-    // Skip ends it at once, from anywhere; so does Escape.
-    for (const how of ["button", "key"] as const) {
+    // Skip leaves on a hold; a short press does nothing. Escape leaves at once.
+    for (const how of ["hold", "key"] as const) {
       await page.evaluate(() => {
         const w = window as any;
         w.__comicDone = w.__storyComic.open("ch1.opening");
       });
       await expect(comic).toBeVisible({ timeout: 30_000 });
-      if (how === "button") await page.locator(".sc-skip").click();
-      else await page.keyboard.press("Escape");
+      if (how === "hold") {
+        await holdSkip(page, 150);
+        await page.waitForTimeout(700);
+        await expect(comic).toBeVisible();
+        await holdSkip(page, 900);
+      } else await page.keyboard.press("Escape");
       await expect(comic).toHaveCount(0);
       expect(await page.evaluate(() => (window as any).__comicDone)).toEqual({
         picked: {},
@@ -311,13 +348,13 @@ for (const lang of ["en", "vi"] as const)
           `story-comic-${lang}-${label(size)}`,
           size,
         );
-        expect(pages).toEqual(["road", "wake", "rock"]);
+        expect(pages).toEqual(["road", "wake", "reply", "rock"]);
         // The pictures, page by page (reopened, each page whole).
         await page.evaluate(() => {
           const w = window as any;
           w.__comicDone = w.__storyComic.open("ch1.opening");
         });
-        for (const id of ["road", "wake", "rock"]) {
+        for (const id of ["road", "wake", "reply", "rock"]) {
           await expect(page.locator(".story-comic")).toHaveAttribute(
             "data-page",
             id,
@@ -326,7 +363,7 @@ for (const lang of ["en", "vi"] as const)
           await snap(page, info, `story-comic-${lang}-${label(size)}-${id}`);
           const reply = page.locator('.sc-reply[data-reply="rockOkay"]');
           if (await reply.count()) await reply.click();
-          else await page.locator(".sc-next").click();
+          else await stepOnce(page, () => page.locator(".sc-next").click());
         }
         expect(errors).toEqual([]);
       } finally {
@@ -357,7 +394,7 @@ test("motion: the newest panel plays the live rigs; Auto turns panels; Reduce mo
         '.sc-page[data-page="road"] .sc-panel.is-playing.is-live .sc-live',
       ),
     ).toHaveCount(1);
-    await page.locator(".sc-pages").click();
+    await stepOnce(page, () => page.locator(".sc-pages").click());
     await expect(
       page.locator('.sc-page[data-page="wake"] .sc-panel.is-playing .sc-live'),
     ).toHaveCount(1);
@@ -375,10 +412,12 @@ test("motion: the newest panel plays the live rigs; Auto turns panels; Reduce mo
         timeout: 15_000,
       },
     );
-    await page.locator(".sc-skip").click();
+    await page.keyboard.press("Escape");
     await expect(comic).toHaveCount(0);
 
-    // Reduce motion: no live rigs, no camera; stills and the fade only.
+    // Reduce motion: the rigs still change pose (live, as the stages'), but
+    // the camera stands at its last keyframe, nothing slides or shakes,
+    // sound appears without its ramp and bubbles only fade.
     await askReducedMotion(page, true);
     await page.evaluate(() => {
       const w = window as any;
@@ -386,20 +425,30 @@ test("motion: the newest panel plays the live rigs; Auto turns panels; Reduce mo
     });
     await expect(comic).toBeVisible({ timeout: 30_000 });
     await expect(comic).not.toHaveClass(/is-moving/);
-    await expect(page.locator(".sc-live")).toHaveCount(0);
-    await expect(
-      page.locator('.sc-page[data-page="road"] .sc-panel .sc-actor').first(),
-    ).toBeVisible();
+    await expect(page.locator(".sc-live")).toHaveCount(1);
+    for (let i = 0; i < 2; i++)
+      await stepOnce(page, () => page.locator(".sc-pages").click());
+    await page.waitForTimeout(1500);
+    const moving = await page.evaluate(() =>
+      document
+        .querySelector(".story-comic")!
+        .getAnimations({ subtree: true })
+        .map((a) => (a as CSSAnimation).animationName)
+        .filter((n) =>
+          /^sc-(camera|depth|shake|shake-strong|fly|pop|stamp|drift)$/.test(
+            n ?? "",
+          ),
+        ),
+    );
+    expect(moving, "moving animations with Reduce motion").toEqual([]);
+    // The burst panel's camera stands at its last keyframe (zoom 1.08).
     expect(
-      await page.evaluate(
-        () =>
-          document
-            .querySelector(".story-comic")!
-            .getAnimations({ subtree: true })
-            .filter((a) => !(a as CSSTransition).transitionProperty).length,
-      ),
-      "CSS animations with Reduce motion",
-    ).toBe(0);
+      await page
+        .locator(
+          '.sc-page[data-page="wake"] .sc-panel[data-panel="1"] .sc-shot',
+        )
+        .evaluate((e) => getComputedStyle(e).transform),
+    ).toBe("matrix(1.08, 0, 0, 1.08, 0, 0)");
     expect(errors).toEqual([]);
   } finally {
     await context.close();

@@ -1,13 +1,18 @@
 /**
- * Chapter 1's opening comic, before its first stage (T1): panels 1 to 3b
- * of docs/story/03-chapter-1.md on claude/story-design, "Sample panels",
- * "Opening". The road, the boulder that is Terradon, Wombolder bursting out
- * to say hi, and your reply. Lines marked † there are the champions' own
- * Lobby lines (quips keys), so they read word for word in every language.
+ * Chapter 1's opening comic, before its first stage (T1): panels 1, 2, 3,
+ * 3a and 3b of docs/story/03-chapter-1.md on claude/story-design
+ * ("Sample panels", "Opening", with their drawing and motion notes). The
+ * road east, the boulder, Terradon waking, Wombolder bursting out to say
+ * hi, your reply. Lines marked † there are the champions' own Lobby lines
+ * (quips keys), so they read word for word in every language.
  *
- * Framing is data: where each figure stands, its pose and which way it
- * looks, where its bubble sits. The design may still change the panels
- * (06-review.md), and changing them changes only this file.
+ * Framing and motion are data: where each figure stands, its pose, its
+ * beats, the camera, when each bubble and sound comes in, the shake and
+ * how long each panel plays. Changing the panels changes only this file.
+ *
+ * The boulder is a rock from the Plaza's kit, not Terradon's Shell Up:
+ * the rig keeps Terradon's back crystal showing in its shell (as in a
+ * fight), which read as a shard falling off it in a still panel.
  */
 import type { Comic } from "../comic-types";
 
@@ -18,46 +23,40 @@ export const CHAPTER_1_OPENING: Comic = {
   title: "story.ch1.title",
   pages: [
     {
-      // Panel 1: wide. The road, a boulder across it, you in front, small.
+      // Panel 1 · establishing · eye level, low · 4 s.
       id: "road",
       panels: [
         {
-          backdrop: "ground",
+          backdrop: "vale-wide",
           width: 1,
-          // A slow drift across the valley, east, toward the boulder.
+          ms: 4000,
+          // Pans right along the road, from you to the boulder; the far
+          // layer barely moves, the near tuft slides most.
           camera: {
-            from: { x: 2, y: 0, zoom: 1.05 },
-            to: { x: -2, y: 0, zoom: 1.08 },
-            ms: 7000,
+            from: { x: 3, y: 0, zoom: 1.07 },
+            to: { x: -3, y: 0, zoom: 1.07 },
+            ms: 4000,
           },
-          props: [
-            { rock: 7, spot: { x: 88, bottom: 14, height: 16 } },
-            { rock: 3, spot: { x: 9, bottom: 15, height: 12 } },
-          ],
+          props: [{ rock: 7, spot: { x: 66, bottom: 12, height: 36 } }],
           actors: [
-            {
-              who: "terradon",
-              pose: "idle",
-              shell: true,
-              spot: { x: 62, bottom: 14, height: 56 },
-            },
             {
               who: "you",
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 27, bottom: 13, height: 38 },
-              walkIn: { from: -30, ms: 1800 },
+              spot: { x: 33, bottom: 13, height: 30 },
+              beats: [{ at: 1500, pose: "blink" }],
             },
           ],
           sounds: [
             {
               text: "hmmMMmm~",
-              x: 40,
-              bottom: 4,
+              x: 42,
+              bottom: 3,
               tilt: -3,
               size: "soft",
-              at: 1400,
+              at: 2500,
+              drift: true,
             },
           ],
           caption: "story.ch1.opening.road",
@@ -65,137 +64,138 @@ export const CHAPTER_1_OPENING: Comic = {
       ],
     },
     {
-      // Panels 2 and 3, and Wombolder's second line close up (the mock).
+      // Panels 2 and 3 on one page.
       id: "wake",
       panels: [
         {
-          // Panel 2: the boulder opens one eye. Terradon, idle.
-          backdrop: "ground",
+          // Panel 2 · close · 3 s: the boulder wakes; it is Terradon.
+          backdrop: "vale-close",
           width: 0.8,
-          // Pushing in on the sleeper.
+          ms: 3000,
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
-            to: { x: 0, y: -1, zoom: 1.1 },
-            ms: 6000,
+            to: { x: 0, y: -2, zoom: 1.1 },
+            ms: 2600,
           },
-          props: [
-            { rock: 3, spot: { x: 16, bottom: 14, height: 13 } },
-            { rock: 11, spot: { x: 86, bottom: 15, height: 11 } },
-          ],
           actors: [
             {
               who: "terradon",
               pose: "idle",
-              at: 0.3,
-              spot: { x: 48, bottom: 10, height: 46 },
+              noShadow: true,
+              spot: { x: 50, bottom: -26, height: 96 },
+              beats: [{ at: 400, pose: "blink" }],
             },
           ],
           sounds: [
             {
               text: "Zzz",
               x: 66,
-              bottom: 50,
+              bottom: 58,
               tilt: -10,
               size: "soft",
-              at: 200,
+              at: 1000,
+              drift: true,
             },
           ],
           bubbles: [
             {
               who: "terradon",
-              at: 800,
               line: "quips.terradon.fiveMore",
               left: 7,
               right: 7,
-              top: 12,
+              top: 10,
               tail: 46,
+              at: 1400,
             },
           ],
         },
         {
-          // Panel 3: the ground bursts. Wombolder, victory; you, knocked back.
+          // Panel 3 · wide · low angle · 3.5 s: the road bursts open.
           backdrop: "burst",
-          width: 1.3,
-          // The impact, then the camera settles back.
+          width: 1.5,
+          ms: 3500,
           camera: {
-            from: { x: 0, y: 0, zoom: 1.08 },
-            to: { x: 0, y: 0, zoom: 1.03 },
-            ms: 2400,
+            from: { x: 0, y: 0, zoom: 1.03 },
+            to: { x: 0, y: 0, zoom: 1.08 },
+            ms: 3500,
           },
-          hole: { x: 70, width: 42 },
-          props: [
-            { rock: 7, spot: { x: 94, bottom: 27, height: 7 }, tilt: -25 },
-            { rock: 11, spot: { x: 48, bottom: 27, height: 6 }, tilt: 15 },
-          ],
+          shake: { at: 300, strength: "strong" },
+          hole: { x: 32, width: 36 },
           actors: [
             {
               who: "wombolder",
               pose: "victory",
               at: 0.5,
-              spot: { x: 71, bottom: 12, height: 50 },
-              rise: { at: 150, ms: 380 },
+              spot: { x: 32, bottom: 12, height: 52 },
+              rise: { at: 300, ms: 300 },
             },
             {
               who: "you",
-              pose: "hurt",
-              at: 0.15,
-              facing: "right",
+              pose: "idle",
+              facing: "left",
               tag: true,
-              spot: { x: 22, bottom: 9, height: 36 },
-              beats: [{ at: 320, pose: "hurt" }],
+              spot: { x: 80, bottom: 9, height: 34 },
+              beats: [{ at: 600, pose: "hurt" }],
             },
           ],
           sounds: [
             {
               text: "KRUMP!",
-              x: 2,
-              bottom: 49,
-              tilt: -9,
+              x: 46,
+              bottom: 50,
+              tilt: -8,
               size: "loud",
-              at: 260,
+              at: 400,
             },
           ],
           bubbles: [
             {
               who: "wombolder",
               line: "quips.wombolder.tunnel",
-              at: 1000,
-              left: 30,
-              right: 4,
-              top: 10,
-              tail: 66,
+              left: 3,
+              right: 52,
+              top: 12,
+              tail: 58,
+              at: 1200,
+            },
+            {
+              who: "wombolder",
+              line: "story.ch1.opening.newOnes",
+              left: 51,
+              right: 3,
+              top: 12,
+              tail: 12,
+              at: 2200,
             },
           ],
         },
+      ],
+    },
+    {
+      // Panel 3a · medium, over your shoulder · waits for your reply.
+      id: "reply",
+      panels: [
         {
-          // Wombolder, close: "You're new. New ones get a tussle."
-          backdrop: "close",
+          backdrop: "vale-medium",
           width: 1,
-          // In on its grin: the challenge.
+          ms: 1200,
           camera: {
-            from: { x: 0, y: 0, zoom: 1 },
-            to: { x: 0, y: 2, zoom: 1.12 },
-            ms: 4000,
+            from: { x: 0, y: 0, zoom: 1.03 },
+            to: { x: 0, y: 0, zoom: 1.05 },
+            ms: 3000,
           },
           actors: [
             {
               who: "wombolder",
-              // Its cheer acts for about 2 s, then holds: the still is the
-              // held pose, so the live rig settles exactly onto it.
-              pose: "victory",
-              at: 3,
-              spot: { x: 50, bottom: -24, height: 82 },
+              pose: "idle",
+              spot: { x: 62, bottom: 14, height: 46 },
             },
-          ],
-          bubbles: [
             {
-              who: "wombolder",
-              line: "story.ch1.opening.newOnes",
-              at: 500,
-              left: 7,
-              right: 7,
-              top: 12,
-              tail: 46,
+              who: "you",
+              pose: "idle",
+              facing: "up",
+              noShadow: true,
+              spot: { x: 22, bottom: -34, height: 92 },
             },
           ],
         },
@@ -206,26 +206,31 @@ export const CHAPTER_1_OPENING: Comic = {
       ],
     },
     {
-      // Panel 3b, only after "…Is the rock okay?": Wombolder, not looking round.
+      // Panel 3b · close · 2.5 s, only after "…Is the rock okay?":
+      // Wombolder not looking round; the boulder asleep behind, soft.
       id: "rock",
       after: "rockOkay",
       panels: [
         {
-          backdrop: "ground",
+          backdrop: "vale-close",
           width: 1,
+          ms: 2500,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.04 },
+            to: { x: 0, y: 0, zoom: 1.04 },
+            ms: 2500,
+          },
+          props: [
+            { rock: 7, soft: true, spot: { x: 18, bottom: 16, height: 34 } },
+          ],
           actors: [
-            {
-              who: "terradon",
-              pose: "idle",
-              shell: true,
-              spot: { x: 26, bottom: 14, height: 40 },
-            },
             {
               who: "wombolder",
               pose: "idle",
-              at: 0.4,
               facing: "right",
-              spot: { x: 66, bottom: 12, height: 52 },
+              noShadow: true,
+              spot: { x: 60, bottom: -30, height: 100 },
+              beats: [{ at: 800, pose: "blink" }],
             },
           ],
           sounds: [
@@ -236,17 +241,18 @@ export const CHAPTER_1_OPENING: Comic = {
               tilt: -10,
               size: "soft",
               at: 300,
+              drift: true,
             },
           ],
           bubbles: [
             {
               who: "wombolder",
               line: "story.ch1.opening.itsFine",
-              at: 600,
-              left: 36,
+              left: 6,
               right: 6,
-              top: 10,
-              tail: 58,
+              top: 8,
+              tail: 64,
+              at: 500,
             },
           ],
         },
