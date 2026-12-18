@@ -379,6 +379,10 @@ six languages, in the player's own champion and skin, and small.
   it draws). A chapter's panels, layers and rigs are painted behind the
   loading cover before the first panel shows: nothing is painted or
   fetched while the comic plays.
+- **New poses:** the comic needs a `sit` pose for the champions and the
+  Keepers (sitting against a wall, on a road), which no rig has today
+  (`AnimationState`); one more state in each rig, drawn and checked from
+  front, side and back like any rig work.
 - **The camera and the layers** move on one canvas; bubbles, captions and
   lettered sound are laid over it in the page (so `t()`, the Poster fonts
   and the Vietnamese clearance apply) and move with the camera. Shake is

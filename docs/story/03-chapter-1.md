@@ -25,17 +25,17 @@ stops, with the comic between them (panel numbers from "Sample panels",
 below). What a main quest does in the region (poke the boulder, follow
 Wombolder into the Dig) is a panel here.
 
-| After    | Comic                                    | Then | Opens     |
-| -------- | ---------------------------------------- | ---- | --------- |
-| the card | panels 1–3b                              | T1   |           |
-| T1       | panels 4–5                               | T2   |           |
-| T2       | panel 6                                  | T3   | S1        |
-| T3       | panels 7–8                               | T4   |           |
-| T4       | one panel: Coach Cocoa waves you through | T5   | S2        |
-| T5       | one panel: the canyon open               | T6   |           |
-| T6       | panel 9                                  | T7   |           |
-| T7       | panel 10                                 | T8   |           |
-| T8       | panels 11–15                             |      | chapter 2 |
+| After    | Comic                                                                | Then | Opens     |
+| -------- | -------------------------------------------------------------------- | ---- | --------- |
+| the card | panels 1–3b                                                          | T1   |           |
+| T1       | panels 4–5                                                           | T2   |           |
+| T2       | panel 6                                                              | T3   | S1        |
+| T3       | panels 7–8                                                           | T4   |           |
+| T4       | one panel: Coach Cocoa waves you through                             | T5   | S2        |
+| T5       | one panel: the canyon open                                           | T6   |           |
+| T6       | panel 9                                                              | T7   |           |
+| T7       | panel 10                                                             | T8   |           |
+| T8       | panels 11–15, then the cliffhanger, 16–17, and the next-chapter card |      | chapter 2 |
 
 S1 and S2 open on the trail as side stops, each with a one-panel set-up
 (Pebble with the cracked pillar; Wombolder glaring at its Echo's record).
@@ -360,7 +360,7 @@ Effects: nothing new. The landing is the Shared Meteor's own. The dust is
 the Coliseum's. Fades in and out; nothing blinks (CLAUDE.md, "Effects fade
 in and out").
 
-## The hunt, in this chapter
+## The hunt, the mystery and the cliffhanger
 
 - **Cragmuff's fear:** that the mountain will shake apart if it lets go. It
   doesn't think it is the wrong note; it thinks it is the only thing
@@ -376,12 +376,31 @@ in and out").
   new or young. The World Notebook's "Clues" page keeps the clue.
 - **The Plaza after:** the fountain's amber jet; a Pillarfoot stonemason
   takes up a bench. Nothing worries yet.
+- **Questions opened** ([02-chapters.md](02-chapters.md), "The mystery
+  thread"): M1, why the Hum has gone wrong (panel 5: "The Hum's gone
+  wonky"); M2, what is under the Coliseum (panel 14, "It's under me", and
+  panel 16, the ground humming back); M7, Acorn's one note (panel 8, never
+  asked aloud). **Answered:** none; this is the first chapter.
+- **The moment:** the last gold circle forms on Cragmuff, nothing tells
+  you to, and you walk in ("Hold the Mountain", step 4).
+- **The rise:** at the start, a rock in the road; at the end, the ground
+  itself is humming wrong, and a mountain has been holding it alone.
+- **The cliffhanger:** panels 16 and 17. The ground under the Coliseum
+  hums back, and Pillarfoot's dry well fills with seawater with a royal
+  order in it: "BY ROYAL ORDER: TUSSLERS KEEP OUT." Who is "royal" is
+  chapter 2's first answer (Tidelotl, who blames the tusslers). Then the
+  next-chapter card, with chapter 2's release date when one is set.
 
 ## Sample panels
 
-Fifteen panels from the chapter, in English and Vietnamese, for the owner
-to judge the voice. A mock of panels 2 and 3 as they would look in the game:
-[mockups/01-comic-panel-en.webp](mockups/01-comic-panel-en.webp)
+The chapter's comic, in English and Vietnamese, for the owner to judge
+the voice, written to the comic standard of
+[07-chapter-template.md](07-chapter-template.md), section 10. It is a
+**motion comic** with the game's real rigs (the owner's decision, 18 Dec):
+each panel has drawing notes (shot, angle, depth, light, faces) and
+motion notes (camera, rigs, bubbles, lettered sound, shake, sound,
+duration). A mock of panels 2 and 3 as stills, before the motion notes
+were written: [mockups/01-comic-panel-en.webp](mockups/01-comic-panel-en.webp)
 ([Vietnamese](mockups/01-comic-panel-vi.webp)).
 
 **How long a bubble may be.** A phone at 667 × 375 is the limit: a bubble
@@ -392,60 +411,293 @@ characters in either language, a longer thought is two bubbles, and the
 page's layout gives a long line the wide panel. The build holds every line
 to it with a unit test on the story's words.
 
-How to read them: **Picture** names who is drawn and in which of the rig's
-real poses (`AnimationState`: idle, wave, hurt, victory, dash, basic,
-skill; moods: happy, hurt, dizzy, focus). "You" is your own champion in
-your own skin. Lettered sound is the same in every language. Lines marked
-† are the champion's own Lobby lines, word for word
+How to read them: poses are the rig's own (`AnimationState`,
+`apps/client/src/animation/controller.ts`), moods its own (`Mood`,
+`apps/client/src/creature-design.ts`). "You" is your own champion in your
+own skin. Lettered sound is the same in every language, except the note
+(DO, vi ĐÔ) and lettering that is words (the royal order, panel 17). Lines
+marked † are the champion's own Lobby lines, word for word
 (`i18n/areas/quips/en.ts` and `vi.ts`), so a player hears a voice they
-know.
+know. Depth layers come from the Coliseum's own art
+(`apps/client/src/world-art/coliseum.ts`: the dusty plain, ruined columns,
+faceted rocks, amber crystals). Under Reduce motion every camera move is a
+cut, nothing slides or shakes, and lettered sound appears without its ramp
+(04-systems.md, section 4).
 
 ### Opening (before T1)
 
-| #   | Picture                                                                                                            | English                                                                                                                | Tiếng Việt                                                                                                                                |
-| --- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Wide. The road, a boulder across it, you in front, small. Lettered under the ground, wobbly: **hmmMMmm~**          | _Caption:_ Stonewool Vale. The road east is shut. By a rock.                                                           | _Chú thích:_ Thung Lũng Len Đá. Đường về phía đông bị chặn. Bởi một cục đá.                                                               |
-| 2   | Close. The boulder opens one eye: Terradon, idle. Lettered: **Zzz**                                                | **Terradon:** Mmm… five more minutes… or fifty… †                                                                      | **Terradon:** Ừm… năm phút nữa… hay năm chục phút… †                                                                                      |
-| 3   | The ground bursts. Wombolder, victory pose, dirt flying. You, hurt pose, knocked back a step. Lettered: **KRUMP!** | **Wombolder:** Dug a tunnel just to say hi. Hi. † <br> **Wombolder:** You're new. New ones get a tussle. It's manners. | **Wombolder:** Tui đào nguyên cái hầm để chào bạn. Chào. † <br> **Wombolder:** Mặt mới ha. Mặt mới là phải vờn một trận. Phép lịch sự đó. |
-| 3a  | Your reply (pick one)                                                                                              | ▸ Bring it. <br> ▸ …Is the rock okay?                                                                                  | ▸ Chơi luôn. <br> ▸ …Cục đá đó có sao hông?                                                                                               |
-| 3b  | Only after "Is the rock okay?": Wombolder, idle, not looking round                                                 | **Wombolder:** That's Terradon. It's fine. It's been fine for two hundred years.                                       | **Wombolder:** Cụ Terradon đó. Khỏe re. Khỏe suốt hai trăm năm rồi.                                                                       |
+#### Panel 1 · establishing · eye level, low to the ground · 4 s
+
+Draw: Stonewool Vale from the west road, morning. Far: the Coliseum on
+the horizon, small, its gates shut, amber seams in the cliffs either side.
+Middle: the road running east between pale grass and two pines, and a
+round boulder lying right across it. Near: a tuft of grass and a pebble,
+bottom left, framing the shot. You, small, centre left, idle, facing the
+boulder. Warm low sun from behind you, long shadows pointing east.
+Motion: camera pans slowly right along the road from you to the boulder
+(4 s, easing out); the far layer barely moves, the near one slides most.
+1.5 s: you blink. 2.5 s: lettered **hmmMMmm~** rises from under the road,
+wobbly, and fades. Shake: none. Sound: a low, slightly flat hum; a breeze.
+EN: _Caption:_ Stonewool Vale. The road east is shut. By a rock.
+VI: _Chú thích:_ Thung Lũng Len Đá. Đường về phía đông bị chặn. Bởi một cục đá.
+
+#### Panel 2 · close · eye level · 3 s
+
+Draw: the boulder fills the frame, a crack of light across it. One eye
+opens: it is Terradon, idle, sleepy. Far: blurred sky. Near: your paw at
+the left edge, mid-poke.
+Motion: camera holds, then pushes in a little on the eye (2 s). 0.4 s:
+Terradon's eye opens (blink). 1.0 s: lettered **Zzz** drifts up and
+fades. Bubble at 1.4 s. Shake: none. Sound: a long, comfortable snore.
+EN: **Terradon:** Mmm… five more minutes… or fifty… †
+VI: **Terradon:** Ừm… năm phút nữa… hay năm chục phút… †
+
+#### Panel 3 · wide · low angle · 3.5 s
+
+Draw: the road beside the boulder bursts open. Wombolder shoots out of the
+ground in victory pose, clods of dirt flying, the sun behind it. You on
+the right, hurt pose (surprised, not hurt: big eyes), knocked a step back.
+Far: sky; middle: the road and the hole; near: dirt clods in the air,
+crossing the frame.
+Motion: 0 s: camera at rest; 0.3 s: strong shake, Wombolder plays
+victory, the dirt layer flies past the camera; 0.4 s: lettered **KRUMP!**
+lands with a scale ramp and holds; 0.6 s: you play hurt, then idle.
+Bubbles one after another at 1.2 s and 2.2 s. Sound: a ground burst, then
+dirt pattering down.
+EN: **Wombolder:** Dug a tunnel just to say hi. Hi. † <br> **Wombolder:**
+You're new. New ones get a tussle. It's manners.
+VI: **Wombolder:** Tui đào nguyên cái hầm để chào bạn. Chào. † <br>
+**Wombolder:** Mặt mới ha. Mặt mới là phải vờn một trận. Phép lịch sự đó.
+
+#### Panel 3a · your reply · medium, over your shoulder · waits
+
+Draw: from behind your shoulder, Wombolder waiting, idle, chest out.
+Motion: camera holds. The two choices fade in, one after the other, as ink
+blocks; the chosen one turns cream. Sound: none.
+EN: ▸ Bring it. <br> ▸ …Is the rock okay?
+VI: ▸ Chơi luôn. <br> ▸ …Cục đá đó có sao hông?
+
+#### Panel 3b · close · eye level · 2.5 s (only after "Is the rock okay?")
+
+Draw: Wombolder's face, idle, not looking round; behind it, out of focus,
+the boulder has gone back to sleep.
+Motion: camera holds; 0.8 s: Wombolder blinks, slowly. Bubble at 0.5 s.
+Sound: a faint snore from behind.
+EN: **Wombolder:** That's Terradon. It's fine. It's been fine for two
+hundred years.
+VI: **Wombolder:** Cụ Terradon đó. Khỏe re. Khỏe suốt hai trăm năm rồi.
 
 ### After T1
 
-| #   | Picture                                                                                                | English                                                                                                                                                                                                          | Tiếng Việt                                                                                                                                                                                             |
-| --- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 4   | Wombolder sitting, dizzy mood. You, wave pose, a paw out to help it up. Under the ground: **hmmMMmm~** | **Wombolder:** Good tussle. Okay. Now hold still. Feel that?                                                                                                                                                     | **Wombolder:** Vờn đã ghê. Rồi, giờ đứng yên nè. Thấy gì hông?                                                                                                                                         |
-| 5   | Wombolder pointing east. Far off, the Coliseum, small, its gates shut. Terradon behind, eyes closed    | **Wombolder:** The Hum's gone wonky. Old Cragmuff shut itself in the Coliseum. <br> **Wombolder:** It charges anyone on the road. So. Plan A. I bulldoze. <br> **Terradon:** …That's every plan you've ever had… | **Wombolder:** Tiếng Ngân lệch tông rồi. Lão Cragmuff tự nhốt mình trong Đấu Trường. <br> **Wombolder:** Ai bén mảng tới là nó húc. Nên. Kế A. Tui ủi. <br> **Terradon:** …Kế nào của con cũng vậy mà… |
+#### Panel 4 · medium · eye level · 3.5 s
+
+Draw: Wombolder sitting on the road, dizzy mood (stars, a grin). You
+beside it, wave pose, a paw out to help it up. Far: the Coliseum; middle:
+the road; near: the hole's rim.
+Motion: camera holds. 0.3 s: you play wave. 1.2 s: Wombolder's mood goes
+dizzy → happy. 2.0 s: a light shake, and lettered **hmmMMmm~** rises from
+under the ground and fades. Bubble at 0.8 s. Sound: the flat hum, louder
+than in panel 1.
+EN: **Wombolder:** Good tussle. Okay. Now hold still. Feel that?
+VI: **Wombolder:** Vờn đã ghê. Rồi, giờ đứng yên nè. Thấy gì hông?
+
+#### Panel 5 · wide · over Wombolder's shoulder · 4.5 s
+
+Draw: from behind Wombolder, who points east along the road; far off, the
+Coliseum, small, its gates shut, dust hanging over it. Terradon behind
+them, a boulder again, eyes closed. Far: the Coliseum and cliffs; middle:
+the road; near: Wombolder's shoulder and paw.
+Motion: camera pushes past Wombolder's paw towards the Coliseum (3 s),
+then holds. Bubbles at 0.5 s, 2.0 s and 3.5 s (Terradon's last, small).
+Shake: none. Sound: wind; a distant rumble.
+EN: **Wombolder:** The Hum's gone wonky. Old Cragmuff shut itself in the
+Coliseum. <br> **Wombolder:** It charges anyone on the road. So. Plan A. I
+bulldoze. <br> **Terradon:** …That's every plan you've ever had…
+VI: **Wombolder:** Tiếng Ngân lệch tông rồi. Lão Cragmuff tự nhốt mình
+trong Đấu Trường. <br> **Wombolder:** Ai bén mảng tới là nó húc. Nên. Kế
+A. Tui ủi. <br> **Terradon:** …Kế nào của con cũng vậy mà…
 
 ### Along the way
 
-| #   | Picture                                                                                                    | English                                                                                                                                                                                  | Tiếng Việt                                                                                                                                                        |
-| --- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 6   | After T2. The tunnel mouth, caved in. Wombolder, hurt mood, dirt on its nose. Lettered: **FWUMP**          | **Wombolder:** Plan A was a warm-up. <br> ▸ What's Plan B? <br> **Wombolder:** Bulldoze harder.                                                                                          | **Wombolder:** Kế A là khởi động thôi. <br> ▸ Vậy Kế B là gì? <br> **Wombolder:** Ủi mạnh hơn.                                                                    |
-| 7   | The Old Columns. Pangrove, happy mood. The sprout on its head is bent hard to the east, like a weathervane | **Pangrove:** Don't mind the sprout. It's been doing that all week. Pointing. <br> **Pangrove:** Probably nothing.                                                                       | **Pangrove:** Kệ cái mầm đi. Cả tuần nay nó vậy á. Cứ chỉ chỉ. <br> **Pangrove:** Chắc hổng có gì đâu.                                                            |
-| 8   | The dry well. Acorn, a Sproutling in a cap, humming. One lettered note floats up, small, cream: **mm~**    | _Caption:_ Acorn hums one note, all day. Nobody in the village can say which.                                                                                                            | _Chú thích:_ Acorn ngân nga đúng một nốt, suốt ngày. Cả làng không ai biết đó là nốt gì.                                                                          |
-| 9   | After T6. Wombolder sitting, dizzy. Terradon, focus mood, eyes open for the first time in the chapter      | **Terradon:** Little one. You keep asking how to get past it. Ask why it hasn't moved. <br> **Wombolder:** …Because it's stubborn? <br> **Terradon:** Because it's holding something up. | **Terradon:** Nhóc à. Con cứ hỏi làm sao vượt qua nó. Sao hổng hỏi vì sao nó đứng yên. <br> **Wombolder:** …Tại nó lì? <br> **Terradon:** Tại nó đang đỡ một thứ. |
-| 10  | The Gate. Sir Prickle, a Quillpup in a tiny helm, one paw up                                               | **Sir Prickle:** Halt! Nobody goes in! <br> **Sir Prickle:** Also nobody has come out. I'm starting to worry.                                                                            | **Sir Prickle:** Đứng lại! Không ai được vô! <br> **Sir Prickle:** Mà cũng chưa ai đi ra hết. Mình bắt đầu lo rồi đó.                                             |
+#### Panel 6 · medium close · eye level · 3 s (after T2)
+
+Draw: the tunnel mouth in the Dig, caved in, lamps tilted. Wombolder in
+front, hurt mood, dirt on its nose, trying to look as if it meant this.
+Far: the dark tunnel; middle: the rubble; near: a mine cart's edge.
+Motion: 0 s: light shake, lettered **FWUMP** and a puff of dust; camera
+pulls back a little (1 s). Bubbles in order with the reply between them.
+Sound: a muffled cave-in, a cough.
+EN: **Wombolder:** Plan A was a warm-up. <br> ▸ What's Plan B? <br>
+**Wombolder:** Bulldoze harder.
+VI: **Wombolder:** Kế A là khởi động thôi. <br> ▸ Vậy Kế B là gì? <br>
+**Wombolder:** Ủi mạnh hơn.
+
+#### Panel 7 · medium · slightly low · 3.5 s
+
+Draw: the Old Columns, broken columns standing against the sky. Pangrove,
+happy mood, among them. The sprout on its head is bent hard to the east,
+like a weathervane, and the camera's line follows it.
+Motion: camera tilts from Pangrove's face up to the sprout (1.5 s). 2.0 s:
+the sprout twitches east once more. Bubbles at 0.5 s and 2.5 s. Sound: a
+breeze through the columns.
+EN: **Pangrove:** Don't mind the sprout. It's been doing that all week.
+Pointing. <br> **Pangrove:** Probably nothing.
+VI: **Pangrove:** Kệ cái mầm đi. Cả tuần nay nó vậy á. Cứ chỉ chỉ. <br>
+**Pangrove:** Chắc hổng có gì đâu.
+
+#### Panel 8 · close · high angle, down into the well · 3 s
+
+Draw: looking down the dry well behind Pillarfoot. Acorn, a Sproutling in
+its cap, sits at the bottom, humming, eyes closed, content. Near: the
+well's stone rim, framing the circle. Soft light from above.
+Motion: camera pushes down slowly (3 s). 1.2 s: one small lettered note,
+cream, **mm~**, floats up past the camera and fades. Sound: one soft
+hummed note, in tune.
+EN: _Caption:_ Acorn hums one note, all day. Nobody in the village can say
+which.
+VI: _Chú thích:_ Acorn ngân nga đúng một nốt, suốt ngày. Cả làng không ai
+biết đó là nốt gì.
+
+#### Panel 9 · medium · eye level · 4 s (after T6)
+
+Draw: Wombolder sitting, dizzy. Terradon beside it, focus mood, eyes open
+for the first time in the chapter: the panel's light is on its eyes.
+Middle: the hollow's crystals; far: dim.
+Motion: camera pushes in slowly on Terradon (4 s). 0.5 s: Terradon's eyes
+open (focus). Bubbles at 0.8 s, 2.2 s and 3.2 s. Sound: crystals chiming
+faintly; nothing else.
+EN: **Terradon:** Little one. You keep asking how to get past it. Ask why
+it hasn't moved. <br> **Wombolder:** …Because it's stubborn? <br>
+**Terradon:** Because it's holding something up.
+VI: **Terradon:** Nhóc à. Con cứ hỏi làm sao vượt qua nó. Sao hổng hỏi vì
+sao nó đứng yên. <br> **Wombolder:** …Tại nó lì? <br> **Terradon:** Tại nó
+đang đỡ một thứ.
+
+#### Panel 10 · medium · low angle · 3 s
+
+Draw: the Coliseum Gate, huge, shut. Sir Prickle, a Quillpup in a tiny
+helm, stands before it, one paw up, very small against it. Near: the
+mailbox nobody has emptied.
+Motion: camera tilts from the gate's top down to Sir Prickle (1.5 s).
+Bubbles at 1.6 s and 2.4 s. Sound: a small, brave throat-clear.
+EN: **Sir Prickle:** Halt! Nobody goes in! <br> **Sir Prickle:** Also
+nobody has come out. I'm starting to worry.
+VI: **Sir Prickle:** Đứng lại! Không ai được vô! <br> **Sir Prickle:** Mà
+cũng chưa ai đi ra hết. Mình bắt đầu lo rồi đó.
 
 ### The Keeper
 
-| #   | Picture                                                                                                                                                       | English                                                                                                                               | Tiếng Việt                                                                                                                                       |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 11  | Full width. Cragmuff, head down, steam from its nostrils. Lettered: **SNORT**. Wombolder, tiny, in front of it                                                | **Cragmuff:** Hmph. Go away. <br> **Wombolder:** No. <br> **Cragmuff:** …Hmph.                                                        | **Cragmuff:** Hừ. Đi chỗ khác. <br> **Wombolder:** Hông. <br> **Cragmuff:** …Hừ.                                                                 |
-| 12  | After the fight. Dust settling. Cragmuff sitting, dizzy, not meeting anyone's eye                                                                             | **Cragmuff:** The ground hums wrong. Under my Coliseum. <br> **Cragmuff:** A mountain can't be out of tune. So I held it still.       | **Cragmuff:** Đất ngân sai. Ngay dưới Đấu Trường của ta. <br> **Cragmuff:** Núi thì không được lệch tông. Nên ta giữ cho nó yên.                 |
-| 13  | **The quiet panel. No joke here.** Wombolder sits and leans its rump on the wall beside Cragmuff. Then Terradon. Then you                                     | **Wombolder:** Scoot over. <br> _Caption:_ Nobody said anything for a while. It was a good while.                                     | **Wombolder:** Xích qua xíu. <br> _Chú thích:_ Một lúc lâu không ai nói gì. Một lúc lâu dễ chịu.                                                 |
-| 14  | Cragmuff, looking at the ground between its hooves                                                                                                            | **Cragmuff:** It's under me. It was never me. <br> **Cragmuff:** …Hmph. Tell no one I sat down. <br> **Wombolder:** Telling everyone. | **Cragmuff:** Nó ở dưới chân ta. Chưa bao giờ là ta. <br> **Cragmuff:** …Hừ. Cấm kể với ai là ta đã ngồi xuống. <br> **Wombolder:** Kể hết luôn. |
-| 15  | Morning in Pillarfoot. Cragmuff bonks the Humming Pillar. The village wakes up. Lettered, big: **BONK!** and, ringing out of it, clean: **DO~** (vi: **ĐÔ~**) | _Caption:_ One note back in tune. Six to go. <br> _Small, in the corner, cream:_ **mm~**                                              | _Chú thích:_ Một nốt đã chuẩn tông. Còn sáu nốt nữa. <br> _Nhỏ xíu ở góc, màu kem:_ **mm~**                                                      |
+#### Panel 11 · full width · low angle · 4 s
 
-Every chapter's last panel letters its Keeper's note: DO, RE, MI, FA, SOL,
+Draw: inside the Coliseum, dust in the air. Cragmuff fills the frame, head
+down, amber horns glowing, steam from its nostrils, in its roster colour.
+Wombolder tiny in the foreground, back to us, standing its ground.
+Motion: camera pulls back from Cragmuff's horns to show all of it (2 s),
+easing. 1.5 s: lettered **SNORT** and two puffs of steam; light shake.
+Bubbles at 2.2 s, 3.0 s, 3.6 s. Sound: a heavy snort; stone settling.
+EN: **Cragmuff:** Hmph. Go away. <br> **Wombolder:** No. <br>
+**Cragmuff:** …Hmph.
+VI: **Cragmuff:** Hừ. Đi chỗ khác. <br> **Wombolder:** Hông. <br>
+**Cragmuff:** …Hừ.
+
+#### Panel 12 · medium · eye level · 4 s (after the fight)
+
+Draw: dust settling. Cragmuff sitting, dizzy, not meeting anyone's eye;
+its horns dimmer. Far: the north wall it braced against.
+Motion: camera holds; dust drifts down across the near layer. Bubbles at
+0.8 s and 2.4 s. Sound: pebbles trickling.
+EN: **Cragmuff:** The ground hums wrong. Under my Coliseum. <br>
+**Cragmuff:** A mountain can't be out of tune. So I held it still.
+VI: **Cragmuff:** Đất ngân sai. Ngay dưới Đấu Trường của ta. <br>
+**Cragmuff:** Núi thì không được lệch tông. Nên ta giữ cho nó yên.
+
+#### Panel 13 · wide · eye level · 6 s · the quiet panel
+
+**No joke here, and no lettered sound.**
+Draw: the north wall, long and plain. Cragmuff sitting against it.
+Wombolder sits and leans its rump on the wall beside it. Then Terradon.
+Then you. Four backs to the wall, late light.
+Motion: camera holds, wide and still. 0.5 s: Wombolder sits; 2.0 s:
+Terradon sits; 3.5 s: you sit (the rig's idle, lowered). The bubble at
+1.0 s, the caption at 4.5 s. No shake. Sound: nothing but a breeze.
+EN: **Wombolder:** Scoot over. <br> _Caption:_ Nobody said anything for a
+while. It was a good while.
+VI: **Wombolder:** Xích qua xíu. <br> _Chú thích:_ Một lúc lâu không ai
+nói gì. Một lúc lâu dễ chịu.
+
+#### Panel 14 · close · high angle · 4 s
+
+Draw: Cragmuff from above, looking at the ground between its hooves; a
+thin crack in the floor there. Wombolder's grin at the edge of the frame.
+Motion: camera pushes in slowly on the crack (3 s). Bubbles at 0.5 s,
+2.0 s and 3.2 s (Wombolder's). Sound: the faintest flat hum from below.
+EN: **Cragmuff:** It's under me. It was never me. <br> **Cragmuff:** …Hmph.
+Tell no one I sat down. <br> **Wombolder:** Telling everyone.
+VI: **Cragmuff:** Nó ở dưới chân ta. Chưa bao giờ là ta. <br>
+**Cragmuff:** …Hừ. Cấm kể với ai là ta đã ngồi xuống. <br> **Wombolder:**
+Kể hết luôn.
+
+#### Panel 15 · establishing · eye level · 5 s · the note
+
+Draw: morning in Pillarfoot, the square and its six stone houses, the
+Coliseum's gate open behind. Cragmuff bonks the Humming Pillar; the
+villagers come out of their doors. Far: the open gate; middle: the square;
+near: a doorframe.
+Motion: 0.5 s: Cragmuff's bonk (basic), strong shake, lettered **BONK!**
+lands; 1.0 s: out of it rings, clean and big, **DO~** (vi **ĐÔ~**), which
+holds; camera pulls out over the square (3 s) as doors open. 3.5 s: the
+caption. 4.2 s: in the corner, small and cream, **mm~**. Sound: the bonk,
+then one clean bell-like note.
+EN: _Caption:_ One note back in tune. Six to go.
+VI: _Chú thích:_ Một nốt đã chuẩn tông. Còn sáu nốt nữa.
+
+### The cliffhanger
+
+#### Panel 16 · wide, then extreme close · eye level · 5 s
+
+Draw: night inside the Coliseum, empty and blue, Cragmuff asleep against
+its wall. Then, in the same panel, its ear, close.
+Motion: camera holds on the wide (2 s), then pushes all the way in on
+Cragmuff's ear (2 s). 1.0 s: lettered, small and flat, rising from the
+floor: **hmmm…**. 3.5 s: the ear flicks. No bubble from Cragmuff. Sound: the
+flat hum from under the floor, once; then silence.
+EN: _Caption:_ That night, under the Coliseum, the ground hummed back.
+VI: _Chú thích:_ Đêm đó, dưới Đấu Trường, mặt đất ngân đáp lại.
+
+#### Panel 17 · medium · high angle, down at the well · 4.5 s
+
+Draw: morning. Pillarfoot's dry well is full to the brim with seawater.
+A bubble bobs on it, a royal seal on it and a scroll inside. Mayor Plod
+and Wombolder lean over the rim. Near: a dripping bucket.
+Motion: camera tilts down to the bubble (1.5 s); the bubble bobs. 1.6 s:
+the scroll's words fade in, lettered (these are words, so they are
+translated). Bubbles at 2.5 s and 3.5 s. Sound: water lapping; a bubble's
+soft wobble.
+EN: _Lettered on the scroll:_ **BY ROYAL ORDER: TUSSLERS KEEP OUT.** <br>
+**Mayor Plod:** This well hasn't been wet in a hundred years. <br>
+**Wombolder:** …Who's "royal"?
+VI: _Chữ trên cuộn giấy:_ **THEO LỆNH HOÀNG GIA: CẤM DÂN VỜN BÉN MẢNG.**
+<br> **Mayor Plod:** Cái giếng này khô cả trăm năm rồi mà. <br>
+**Wombolder:** …Hoàng gia là ai dị?
+
+**The next-chapter card:** chapter 2's title, Tidelotl's silhouette in its
+colour, and its release date when one is set: "Chapter 2 · Tide's Out ·
+out <day>" (vi: "Chương 2 · Lúc Triều Rút · ra <ngày>"), or "Coming soon"
+(vi: "Sắp ra mắt").
+
+Every chapter's closing letters its Keeper's note, before its cliffhanger: DO, RE, MI, FA, SOL,
 LA, TI (vi: ĐÔ, RÊ, MI, FA, SON, LA, SI). After chapter 7 the scale hangs
 on TI, and players have been reading it climb for seven chapters without
 being told. The finale's last lettering is the note that finishes it:
 **DO!** (vi: **ĐÔ!**). "Đô" is how the note is written in Vietnamese
 music; "Đồ!" alone reads as the start of name-calling and "Đố" as a dare
 (the review's point 13). So panel 15 letters **DO~** in English and
-**ĐÔ~** in Vietnamese; every other lettered sound is the same in every
-language.
+**ĐÔ~** in Vietnamese.
+
+**New for the rigs:** sitting (panels 4, 9, 12, 13, 14) is not a rig pose
+today (`AnimationState` has none), and the comic needs it for the
+champions and for Cragmuff: a `sit` pose, listed in 04-systems.md,
+section 4. Until it exists, those panels can't be drawn from the rig.
 
 Voice check against docs/localization.md: US English, "you", contractions;
 no chat abbreviations, no memes, no insult, nothing rude; slang at most
@@ -460,28 +712,30 @@ Every name and term the chapter adds or leans on, the list the other four
 languages are written from. Region and village: the region's name is
 settled (02-chapters.md); everything else is a working name.
 
-| English                                                                                                                                                                 | Tiếng Việt                                                                                                                                                       | Kind           | Note for translators                                                                                      |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------- |
-| Stonewool Vale                                                                                                                                                          | Thung Lũng Len Đá                                                                                                                                                | place          | settled; wool + stone, like Cragmuff's coat                                                               |
-| Pillarfoot                                                                                                                                                              | (working) Chân Cột                                                                                                                                               | place          | the village at the pillar's foot                                                                          |
-| Trail's End, the Old Columns, the Amber Dig, the Gladiators' Camp, the Coliseum Gate                                                                                    | (working) Cuối Đường Mòn, Cột Cổ, Mỏ Hổ Phách, Trại Đấu Sĩ, Cổng Đấu Trường                                                                                      | places         | plain descriptions; translate the meaning                                                                 |
-| the Humming Pillar                                                                                                                                                      | Cột Ngân                                                                                                                                                         | place          | it hums; ties to the Hum                                                                                  |
-| Hi. · Don't Wake the Mountain · Echoes in the Columns · Old Hands · Rockfall Run · Plan C · Knock · A Mountain Doesn't Ask · The Pillar That Hums · The Undefeated Rump | (working) Chào. · Đừng Đánh Thức Núi · Echo Giữa Hàng Cột · Tay Lão Luyện · Chạy Đá Lở · Kế C · Gõ Cửa · Núi Thì Không Nhờ Ai · Cột Biết Ngân · Cái Mông Bất Bại | stage names    | "Plan C" is a joke on Wombolder's plans; "Rump" is a gentle joke, never rude                              |
-| Mayor Plod, Pebble, Granny Moss, Cinnamon, Coach Cocoa, Dusty, Sir Prickle, Acorn, Mint, Sandy                                                                          | the same, or the pet look's own name in the language                                                                                                             | residents      | each is a Shop look's name or pun on it (`pets.ts`); keep the pun's idea                                  |
-| amber chip                                                                                                                                                              | mảnh hổ phách                                                                                                                                                    | item           |                                                                                                           |
-| Notebook pages: The Last Time, Why It Bonks, Morning Bonks, Echoes, Amber                                                                                               | (working) Lần Trước, Vì Sao Nó Húc, Những Cú Húc Buổi Sáng, Echo, Hổ Phách                                                                                       | Notebook pages | "bonk" is a sound joke: any cute bump word                                                                |
-| Cragmuff's Bestie                                                                                                                                                       | Bestie của Cragmuff                                                                                                                                              | title          | settled pattern for every chapter's title                                                                 |
-| Stonewool (frame)                                                                                                                                                       | (working) Len Đá                                                                                                                                                 | frame          |                                                                                                           |
-| the Hum                                                                                                                                                                 | Tiếng Ngân                                                                                                                                                       | term           | settled                                                                                                   |
-| off-key                                                                                                                                                                 | lệch tông                                                                                                                                                        | term           | settled                                                                                                   |
-| tussle                                                                                                                                                                  | vờn                                                                                                                                                              | term           | settled; playful fighting, never violent                                                                  |
-| Keeper                                                                                                                                                                  | Thú Giữ Nốt                                                                                                                                                      | term           | settled                                                                                                   |
-| off-key Echo                                                                                                                                                            | Echo lệch tông                                                                                                                                                   | term           | "Echo" stays a name                                                                                       |
-| ultimate                                                                                                                                                                | Tuyệt chiêu                                                                                                                                                      | game word      | from the glossary: the T2 card says "Không tuyệt chiêu"                                                   |
-| Holding (Cragmuff's bar)                                                                                                                                                | Đang Gồng                                                                                                                                                        | status         | one word on the boss bar                                                                                  |
-| "Cragmuff sits down."                                                                                                                                                   | "Cragmuff ngồi xuống."                                                                                                                                           | stage end      | replaces "defeated!" for this stage                                                                       |
-| DO                                                                                                                                                                      | ĐÔ                                                                                                                                                               | lettered note  | the scale in each language's own spelling: es DO, zh-Hans/ja/ko as their solfège is written (not checked) |
-| hmmMMmm~, Zzz, KRUMP!, FWUMP, SNORT, BONK!, mm~                                                                                                                         | the same                                                                                                                                                         | lettered sound | never translated                                                                                          |
+| English                                                                                                                                                                 | Tiếng Việt                                                                                                                                                       | Kind              | Note for translators                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------- |
+| Stonewool Vale                                                                                                                                                          | Thung Lũng Len Đá                                                                                                                                                | place             | settled; wool + stone, like Cragmuff's coat                                                               |
+| Pillarfoot                                                                                                                                                              | (working) Chân Cột                                                                                                                                               | place             | the village at the pillar's foot                                                                          |
+| Trail's End, the Old Columns, the Amber Dig, the Gladiators' Camp, the Coliseum Gate                                                                                    | (working) Cuối Đường Mòn, Cột Cổ, Mỏ Hổ Phách, Trại Đấu Sĩ, Cổng Đấu Trường                                                                                      | places            | plain descriptions; translate the meaning                                                                 |
+| the Humming Pillar                                                                                                                                                      | Cột Ngân                                                                                                                                                         | place             | it hums; ties to the Hum                                                                                  |
+| Hi. · Don't Wake the Mountain · Echoes in the Columns · Old Hands · Rockfall Run · Plan C · Knock · A Mountain Doesn't Ask · The Pillar That Hums · The Undefeated Rump | (working) Chào. · Đừng Đánh Thức Núi · Echo Giữa Hàng Cột · Tay Lão Luyện · Chạy Đá Lở · Kế C · Gõ Cửa · Núi Thì Không Nhờ Ai · Cột Biết Ngân · Cái Mông Bất Bại | stage names       | "Plan C" is a joke on Wombolder's plans; "Rump" is a gentle joke, never rude                              |
+| Mayor Plod, Pebble, Granny Moss, Cinnamon, Coach Cocoa, Dusty, Sir Prickle, Acorn, Mint, Sandy                                                                          | the same, or the pet look's own name in the language                                                                                                             | residents         | each is a Shop look's name or pun on it (`pets.ts`); keep the pun's idea                                  |
+| amber chip                                                                                                                                                              | mảnh hổ phách                                                                                                                                                    | item              |                                                                                                           |
+| Notebook pages: The Last Time, Why It Bonks, Morning Bonks, Echoes, Amber                                                                                               | (working) Lần Trước, Vì Sao Nó Húc, Những Cú Húc Buổi Sáng, Echo, Hổ Phách                                                                                       | Notebook pages    | "bonk" is a sound joke: any cute bump word                                                                |
+| Cragmuff's Bestie                                                                                                                                                       | Bestie của Cragmuff                                                                                                                                              | title             | settled pattern for every chapter's title                                                                 |
+| Stonewool (frame)                                                                                                                                                       | (working) Len Đá                                                                                                                                                 | frame             |                                                                                                           |
+| the Hum                                                                                                                                                                 | Tiếng Ngân                                                                                                                                                       | term              | settled                                                                                                   |
+| off-key                                                                                                                                                                 | lệch tông                                                                                                                                                        | term              | settled                                                                                                   |
+| tussle                                                                                                                                                                  | vờn                                                                                                                                                              | term              | settled; playful fighting, never violent                                                                  |
+| Keeper                                                                                                                                                                  | Thú Giữ Nốt                                                                                                                                                      | term              | settled                                                                                                   |
+| off-key Echo                                                                                                                                                            | Echo lệch tông                                                                                                                                                   | term              | "Echo" stays a name                                                                                       |
+| ultimate                                                                                                                                                                | Tuyệt chiêu                                                                                                                                                      | game word         | from the glossary: the T2 card says "Không tuyệt chiêu"                                                   |
+| Holding (Cragmuff's bar)                                                                                                                                                | Đang Gồng                                                                                                                                                        | status            | one word on the boss bar                                                                                  |
+| "Cragmuff sits down."                                                                                                                                                   | "Cragmuff ngồi xuống."                                                                                                                                           | stage end         | replaces "defeated!" for this stage                                                                       |
+| DO                                                                                                                                                                      | ĐÔ                                                                                                                                                               | lettered note     | the scale in each language's own spelling: es DO, zh-Hans/ja/ko as their solfège is written (not checked) |
+| BY ROYAL ORDER: TUSSLERS KEEP OUT.                                                                                                                                      | THEO LỆNH HOÀNG GIA: CẤM DÂN VỜN BÉN MẢNG.                                                                                                                       | lettered words    | Tidelotl's pompous decree: translated, keep it grand and a bit silly                                      |
+| Chapter 2 · out <day> · Coming soon                                                                                                                                     | Chương 2 · ra <ngày> · Sắp ra mắt                                                                                                                                | next-chapter card | plain                                                                                                     |
+| hmmMMmm~, Zzz, KRUMP!, FWUMP, SNORT, BONK!, mm~, hmmm…                                                                                                                  | the same                                                                                                                                                         | lettered sound    | never translated                                                                                          |
 
 ## Six languages: the check
 
@@ -490,7 +744,9 @@ settled (02-chapters.md); everything else is a working name.
   build time, before the chapter merges, from the vocabulary above.
 - The three longest lines, in characters: in English, panel 9 (72), panel
   8 (66), panel 3b (65); in Vietnamese, panel 8 (75), panel 9 (72), panel 5
-  (69). All under 80; panel 8 is a caption and takes the wide panel.
+  (69). All under 80; panel 8 is a caption and takes the wide panel. The
+  cliffhanger's lines are shorter (the longest, panel 16's Vietnamese
+  caption, is 46).
 - Puns to carry by meaning: "Plan C" (every plan is the same plan), "the
   Undefeated Rump", "bonk". Wombolder's "tui" and Terradon's "nhóc"/"con"
   have no word-for-word match: give each speaker its own register (a
