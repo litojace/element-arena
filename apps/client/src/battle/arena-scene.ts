@@ -156,6 +156,7 @@ import {
   CameraSubject,
   FEET_BELOW,
 } from "./camera-subject";
+import { RoundEndShot, punchOverShot, shotTarget } from "./round-end-shot";
 import type { PillarRig } from "../raid-grumble-pillars-rig";
 import type { LayerAt } from "../raid-layers";
 import { raidTargets } from "../raid-targets";
@@ -1288,6 +1289,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   private selfDraw = new PredictedDraw(1000 / RULES.tick);
   private raidCamera = new RaidCamera();
   private cameraSubject = new CameraSubject();
+  private roundEndShot = new RoundEndShot();
   /** The break's words while a break shows (break-banner.ts). */
   private breakWords: WordsBox | undefined;
   private allyBearings = new AllyBearings(
@@ -2626,6 +2628,21 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
                   : this.breakSpotsFor(framed.id),
             }
           : undefined;
+    // Once play stops, a slow push-in on the framed fighter when their side
+    // won (round-end-shot.ts); it holds still otherwise.
+    const shot = this.roundEndShot.zoom(
+      pvpKey,
+      state?.phase,
+      state && framed
+        ? shotTarget(
+            { ...state, teams: isTeams() },
+            framed.id,
+            isTeams() ? teamOf(framed) : undefined,
+          )
+        : 1,
+      feelNow,
+      reducedMotion,
+    );
     let view = state?.raid
       ? this.raidCamera.update(
           this.scale.width,
@@ -2667,7 +2684,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           this.activeCourt && !this.courtRaid ? kit.STANDS : 0,
           // A computer's window shows a match's field of view in practice
           // too: 1.65 there put the fighter a quarter of the screen tall.
-          state?.practice && !fill ? 1.65 : PHONE_PVP_ZOOM,
+          (state?.practice && !fill ? 1.65 : PHONE_PVP_ZOOM) * shot,
           (!ringside &&
             touch.enabled &&
             landscape &&
@@ -2705,7 +2722,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (punch !== 1)
       view = { ...view, zoomX: view.zoomX * punch, zoomY: view.zoomY * punch };
     // No knockout push-in while watching either: the view stays whole.
-    const hitZoom = state?.raid || ringside ? 1 : this.koZoom;
+    // The punch flows into the round's push rather than adding to it.
+    const hitZoom =
+      state?.raid || ringside ? 1 : punchOverShot(this.koZoom, shot);
     this.cameras.main
       .setZoom(view.zoomX * hitZoom, view.zoomY * hitZoom)
       .centerOn(view.x, view.y);

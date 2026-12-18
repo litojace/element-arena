@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openLobby, snap } from "./helpers";
+import { openLobby, settle, snap } from "./helpers";
 
 // The Shop on Poster on a tablet held sideways (an iPad: a touch screen
 // taller than a phone, so the phone hit areas of ui/phone-fit.css don't
@@ -19,6 +19,10 @@ async function openShop(page: Page) {
   await page.click('.lobby-rail [data-lobby-action="shop"]');
   await expect(page.locator(".fit-room[data-fit-mode='shop']")).toBeVisible();
   await page.waitForTimeout(600);
+  // The Shop opens from scale(0.985), and on CI its open animation can
+  // still stand at its first frame 600 ms on: a 48 px tab then measures
+  // 47.28 px (main's full run 50140776778 and the issue #1419, 17 Dec 2026).
+  await settle(page);
   return errors;
 }
 
@@ -225,6 +229,7 @@ for (const size of [
         page.locator(".fit-room[data-fit-mode='wardrobe']"),
       ).toBeVisible();
       await page.waitForTimeout(600);
+      await settle(page);
       const report = await page.evaluate(() => {
         const name = document
           .querySelector(".fit-foot-text .ui-h")!

@@ -9,6 +9,7 @@ import {
 } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 import { holdClock } from "./canvas-on-top";
+import { ROUND_END_SHOT } from "../../apps/client/src/battle/round-end-shot";
 
 /*
  * A PvP round's end (owner, 16 Dec 2026): the camera stays on your fighter,
@@ -42,6 +43,24 @@ async function beats(page: Page, n: number) {
     });
     await page.waitForTimeout(200);
   }
+}
+
+/**
+ * Once the round's push-in (battle/round-end-shot.ts) has run its course
+ * and the camera holds still: the shot whose clearances count. Returns the
+ * push's zoom, or 0 while it is still moving.
+ */
+function pushSettled(page: Page) {
+  return page.evaluate(async (pushMs) => {
+    const w = window as any;
+    const scene = w.__roundEndGame.scene.getScene("arena"),
+      shot = scene.roundEndShot,
+      zoom = () => scene.cameras.main.zoomX as number;
+    if (!shot.push || performance.now() - shot.push.at < pushMs) return 0;
+    const before = zoom();
+    await new Promise((done) => setTimeout(done, 300));
+    return Math.abs(zoom() - before) < 1e-4 ? (shot.last as number) : 0;
+  }, ROUND_END_SHOT.pushMs);
 }
 
 /** Room kept from the break's words and the score (CSS px; LEAD's review, 16 Dec 2026). */
@@ -94,6 +113,9 @@ function overlaps(page: Page) {
       // Its health bar never covers the fighter's art.
       if (plate.bottom > body.top + 0.5) out.push("name plate on the fighter");
     }
+    // Never under the touch controls (the joystick, the skill buttons).
+    for (const r of boxes(".touch-pad .joystick, .touch-buttons > button"))
+      if (near(body, r, 0)) out.push("fighter under the controls");
     if (body.bottom > game.bottom) out.push("feet off screen");
     if (body.left < game.left || body.right > game.right)
       out.push("fighter off the side");
@@ -174,6 +196,20 @@ for (const size of SIZES)
           await expect(page.locator("#arena-overlay")).toHaveClass(
             /\bis-break\b/,
           );
+          // Measured once the win's push-in has finished: the closest shot.
+          let pushed = 0;
+          await expect
+            .poll(
+              async () => {
+                await beats(page, 1);
+                pushed = await pushSettled(page);
+                return pushed > 0;
+              },
+              { timeout: 30_000, message: `${spot.name}: push settled` },
+            )
+            .toBe(true);
+          // A phone follows your fighter, so your round's win pushes in.
+          if (size.phone) expect(pushed).toBeCloseTo(ROUND_END_SHOT.round, 3);
           await expect
             .poll(
               async () => {

@@ -59,6 +59,17 @@ function later(run: () => void) {
     requestIdleCallback(run, { timeout: 300 });
   else setTimeout(run, 16);
 }
+/** Pictures already painted: put them into the diagrams just drawn. */
+function fillSoon(id: RaidBossId, exposed: boolean, url: string) {
+  if (typeof document === "undefined") return;
+  queueMicrotask(() =>
+    document
+      .querySelectorAll(
+        `image[data-guide-art="${id}"][data-guide-look="${lookOf(exposed)}"]:not([href])`,
+      )
+      .forEach((el) => el.setAttribute("href", url)),
+  );
+}
 function paintSoon(id: RaidBossId, exposed: boolean) {
   if (typeof document === "undefined") return;
   if (queue.some(([b, e]) => b === id && e === exposed)) return;
@@ -71,7 +82,11 @@ function paintSoon(id: RaidBossId, exposed: boolean) {
 
 /** The boss for a briefing diagram: each boss draws itself once into a
  * picture (boss-*.ts), clipped to one complete creature. The picture arrives
- * a moment after the diagram (painted off the render, see above). */
+ * a moment after the diagram (painted off the render, see above). Its markup
+ * is the same before and after the picture is painted (the picture goes in
+ * as an attribute, after the markup is drawn): a briefing redrawn with the
+ * picture in its markup was a new card, which faded in again and lost its
+ * elements under whatever held them (#1407). */
 export function raidGuideSprite(
   boss: RaidBossId,
   exposed = false,
@@ -91,6 +106,7 @@ export function raidGuideSprite(
     scale = Math.min(90 / w, 80 / h),
     frameX = -45 + (90 - w * scale) / 2,
     frameY = 25 - h * scale;
-  if (!art.url) paintSoon(id, exposed);
-  return `<g data-guide-boss="${boss}">${floor}<svg x="${frameX}" y="${frameY}" width="${w * scale}" height="${h * scale}" viewBox="${sx} ${sy} ${w} ${h}" preserveAspectRatio="xMidYMax meet" overflow="hidden"><image data-guide-sprite="${boss}" data-guide-art="${id}" data-guide-look="${lookOf(exposed)}"${art.url ? ` href="${art.url}"` : ""} width="${art.width}" height="${art.height}"/></svg>${(art.cores ?? [art.core]).map((c) => ring(frameX + (c[0] - sx) * scale, frameY + (c[1] - sy) * scale)).join("")}</g>`;
+  if (art.url) fillSoon(id, exposed, art.url);
+  else paintSoon(id, exposed);
+  return `<g data-guide-boss="${boss}">${floor}<svg x="${frameX}" y="${frameY}" width="${w * scale}" height="${h * scale}" viewBox="${sx} ${sy} ${w} ${h}" preserveAspectRatio="xMidYMax meet" overflow="hidden"><image data-guide-sprite="${boss}" data-guide-art="${id}" data-guide-look="${lookOf(exposed)}" width="${art.width}" height="${art.height}"/></svg>${(art.cores ?? [art.core]).map((c) => ring(frameX + (c[0] - sx) * scale, frameY + (c[1] - sy) * scale)).join("")}</g>`;
 }
