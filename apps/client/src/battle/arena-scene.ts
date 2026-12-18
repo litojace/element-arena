@@ -143,7 +143,12 @@ import { PresenceFades } from "../animation/presence-fade";
 import { newestStep } from "../predict-fighter";
 import { prismatailAim } from "../prismatail-controls";
 import type { IllustratedRaidFloor } from "../raid-arena-art";
-import { RaidCamera, raidDreaming, underControls } from "../raid-camera";
+import {
+  RaidCamera,
+  raidDreaming,
+  raidThreatsNear,
+  underControls,
+} from "../raid-camera";
 import { breakWords, plateFitsBreak, type WordsBox } from "./break-banner";
 import {
   BODY_ABOVE,
@@ -1937,6 +1942,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             ? (raidControlSides ?? setRaidControlSides(measureRaidControls()))
             : undefined,
           raidDreaming(state.raid, state.time),
+          raidFocus ? raidThreatsNear(state.raid.warnings, raidFocus) : [],
         )
       : this.followCamera.update(
           this.scale.width,
