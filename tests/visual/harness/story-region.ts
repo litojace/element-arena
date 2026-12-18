@@ -18,7 +18,7 @@ import { renderPoses } from "./story-rigs";
 
 const TEXT = {
   en: {
-    back: "Map",
+    back: "World",
     kicker: "Chapter 1 · Earth",
     region: "Stonewool Vale",
     quest: "Don't Wake the Mountain",
@@ -30,7 +30,7 @@ const TEXT = {
     you: "tester",
   },
   vi: {
-    back: "Bản đồ",
+    back: "Thế giới",
     kicker: "Chương 1 · Đất",
     region: "Thung Lũng Len Đá",
     quest: "Đừng Đánh Thức Ngọn Núi",
@@ -416,10 +416,10 @@ export async function showRegion(lang: "en" | "vi") {
     { y: 446, draw: () => { GFX.shadow(g, 212, 446, 12, 4); GFX.blit(g, amber(0.5), 210, 448); } },
     // Who is here.
     { y: 334, draw: () => figure(cook, 352, 334, 50, 18) },
-    { y: 336, draw: () => figure(mayor, 520, 336, 46, 22) },
+    { y: 318, draw: () => figure(mayor, 500, 318, 46, 22) },
     { y: 372, draw: () => figure(acorn, 792, 372, 46, 16) },
     { y: 418, draw: () => { figure(wombolder, 285, 418, 84, 26); name("Wombolder", 285, 326); } },
-    { y: 446, draw: () => { figure(terradon, 575, 446, 84, 26); name("Terradon", 575, 352); } },
+    { y: 458, draw: () => { figure(terradon, 588, 458, 84, 26); name("Terradon", 588, 372); } },
     {
       y: 432,
       draw: () => {
@@ -449,7 +449,7 @@ export async function showRegion(lang: "en" | "vi") {
     g.fillText(text, 0, 0);
     g.restore();
   };
-  sound("Zzz", 630, 384, "#f4ead5", 17, -0.16);
+  sound("Zzz", 528, 412, "#f4ead5", 17, -0.16);
   sound("mm~", 790, 316, "#7fcf6a", 16, -0.12);
 
   // In the Plaza's place, under its HUD.
@@ -477,7 +477,7 @@ export async function showRegion(lang: "en" | "vi") {
       <div class="sr-stars"><i></i>7 / 30</div>
     </div>
     <div class="sr-quest"><b>${t.quest}</b><span>${t.step}</span></div>
-    <div class="sr-bubble" style="${at(520, 272)}"><span class="sr-who">${t.mayor}</span>${t.line}</div>
+    <div class="sr-bubble" style="${at(500, 254)}"><span class="sr-who">${t.mayor}</span>${t.line}</div>
     <div class="sr-talk" id="sr-talk">${t.talk}</div>`;
   document.body.append(hud);
   // Where the Plaza puts its own interact button: left of Dash, on its line.

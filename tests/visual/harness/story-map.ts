@@ -76,6 +76,8 @@ const AT: [number, number][] = [
 
 const CSS = `
 :root[data-ui="poster"] .sm-screen { --mode-story: #a6e06e; --rs: var(--mode-story); }
+/* The mode's own colour on its tag (one thing, one colour); gold stays for Continue. */
+:root[data-ui="poster"] .sm-screen .sm-kicker { background: var(--mode-story); color: var(--ink); }
 :root[data-ui="poster"] .sm-page {
   position: absolute; top: max(10px, var(--safe-top, 0px)); bottom: max(10px, var(--safe-bottom, 0px));
   left: calc(var(--safe-left, 0px) + 12px); right: calc(var(--safe-right, 0px) + 12px);
@@ -186,7 +188,7 @@ export async function showMap(lang: "en" | "vi") {
       <header class="rs-head">
         <div class="rs-lead">
           <button type="button" class="rs-back is-leave" aria-label="Back">${menuIcon("back")}</button>
-          <div class="pm-heading rs-heading"><span class="pm-kicker">${t.kicker}</span><h2 class="pm-title rs-title">${t.title}</h2></div>
+          <div class="pm-heading rs-heading"><span class="pm-kicker sm-kicker">${t.kicker}</span><h2 class="pm-title rs-title">${t.title}</h2></div>
         </div>
         <div class="rs-switch"><div class="pm-tabs" role="group">
           <button type="button" aria-pressed="true">${t.map}</button><button type="button" aria-pressed="false">${t.book}</button>
