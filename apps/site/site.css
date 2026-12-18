@@ -69,8 +69,10 @@
   --gold-top: #ffe58f;
   --gold-bottom: #f2b93b;
   --gold-edge: #c4841f;
-  /* New things, as the game marks them (Poster's --tx-new). */
+  /* New things and time, as the game marks them (Poster's --tx-new,
+     --tx-time). */
   --tx-new: #b39bff;
+  --tx-time: #5fd0ff;
   --el-electric: #ffd84a;
   --el-fire: #ff7a45;
   --el-water: #4fb3ff;
@@ -978,6 +980,7 @@ a.btn-play:focus-visible::before {
 /* ---------- Bands ---------- */
 .band {
   position: relative;
+  isolation: isolate;
   padding-block: clamp(40px, 6vw, 76px);
 }
 .band.alt {
@@ -1019,6 +1022,49 @@ a.btn-play:focus-visible::before {
   color: var(--dim);
   margin-top: 30px;
   max-width: 48em;
+}
+
+/* A chapter's painting (owner, 18 Dec: the cinematic direction): beside
+   its title on a wide screen, melting into the ink on its left and at its
+   foot, behind nothing but the band. A phone has no room beside the title,
+   so it has none, and never fetches it (display: none, loading lazy).
+   At most 760 px wide, so a 1536 px painting stays sharp at 2x. */
+.chap-art {
+  display: none;
+}
+@media (min-width: 900px) and (min-height: 501px) {
+  .chap-art {
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    right: 0;
+    display: block;
+    width: min(52vw, 760px);
+    height: clamp(260px, 24vw, 340px);
+    pointer-events: none;
+    -webkit-mask-image:
+      linear-gradient(to right, transparent 0%, #000 42%),
+      linear-gradient(to top, transparent 0%, #000 45%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to right, transparent 0%, #000 42%),
+      linear-gradient(to top, transparent 0%, #000 45%);
+    mask-composite: intersect;
+  }
+  .chap-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+  }
+  /* The title and its line end where the painting is still mostly ink
+     (at its left edge), never over its fighters. */
+  .chap-art + .head {
+    max-width: min(
+      760px,
+      calc(100% + (100vw - 100%) / 2 - 0.92 * min(52vw, 760px))
+    );
+  }
 }
 
 /* ---------- Roster: a compact grid, two per element ---------- */
@@ -2465,6 +2511,10 @@ a.btn-play:focus-visible::before {
   font: 400 0.92rem/1.2 var(--display);
   letter-spacing: 0.1em;
   text-transform: uppercase;
+}
+/* Not out yet: the game's colour for time (--tx-time). */
+.store-k.is-soon {
+  background: var(--tx-time);
 }
 .store-n {
   font: 400 2rem/1.05 var(--display);
