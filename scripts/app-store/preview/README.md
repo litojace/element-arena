@@ -8,13 +8,16 @@ folder only makes the files.
 
 ```bash
 export PW_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome
+CONFIG="--config scripts/app-store/preview/playwright.config.ts --trace off"
 # 0. Cast the fights (about 20 s): cast-picks.json and app-preview/dumps/.
 npx tsx scripts/app-store/preview/cast.ts 60
-# 1. Film every shot on both devices (about 15 min a device).
-npx playwright test --config scripts/app-store/preview/playwright.config.ts record.spec.ts --trace off
-# 2. Draw the words and the end card (seconds; fails on a fallback font).
-npx playwright test --config scripts/app-store/preview/playwright.config.ts overlays.spec.ts
-# 3. Cut, lay the words and the song, encode to Apple's specification.
+# 1. Draw the words and the end card (seconds; fails on a fallback font).
+npx playwright test $CONFIG overlays.spec.ts
+# 2. Measure the fights (about 13 min): where each ultimate's name stands.
+SHOTS=ffa,duel,teams,raid,spire MEASURE=only npx playwright test $CONFIG record.spec.ts
+# 3. Film every shot on both devices (about 15 min a device).
+npx playwright test $CONFIG record.spec.ts
+# 4. Cut, lay the words and the song, encode to Apple's specification.
 python3 scripts/app-store/preview/edit.py
 ```
 
@@ -72,6 +75,13 @@ upload, the table moves:
   anchor must be there once, or the film stops); the game is unchanged,
   the HUD stays sharp and whole, and the game's own ultimate punch still
   plays on top.
+- `steady-brain.ts`: the film's bots turn as people do. The Hard bot
+  re-aims every tick and can turn back several times a second, which reads
+  as jitter on film; this wrapper (film only, `apps/server/src/bot.ts` is
+  unchanged) holds a turn back for 9 ticks and eases smaller turns in.
+  Skills and dashes pass through. `cast.ts` also scores each cast's turns
+  back outside hits (a turn within 0.3 s of a hit is knockback) and keeps
+  the casts at 2.5 a second or fewer.
 - `battles.ts`: the recorder replays a dump, one snapshot a frame, as the
   server would send them; it never simulates again. A fight simulated
   twice is not always the same fight: Node's and Chromium's floating point
@@ -84,6 +94,24 @@ upload, the table moves:
   phone view), and so is a PvP match's score badge (names, scores, the clock: owner, 18 Dec); the names and health over the fighters and a raid's or the Spire's boss bar stay. The Fitting
   Room is its Wardrobe, which shows only skins the player owns: no price
   is on screen.
+- `measure.ts`, "Measuring motion": with `MEASURE=1` (or `only`, no
+  film), where each fighter is drawn each frame goes to
+  `app-preview/motion/<device>-<shot>.json`, with its jerk (the change of
+  its step from frame to frame) and turns back a second.
+- `clearance.ts` and `callout-room.ts`, "Callouts clear the HUD": an
+  ultimate's name shows over its caster's spot for about 1.2 s, and the
+  director's push can put that spot near the HUD (a raid's clock) or a
+  caption. Every run checks each frame: every name's box against every
+  HUD element (words, bars, timers, the party list; not the fighters'
+  plates, which the name is drawn over on purpose) and the captions and
+  wordmark laid over that shot (`overlays.spec.ts` writes their boxes),
+  6 px apart, and prints each clash. It also saves where each name stood
+  in the world (`app-preview/callouts/`). The next run's director reads
+  that and, while a name is up, moves the camera up or down (or draws it
+  back where the court's edge stops it), eased in before the name shows
+  and out after it goes. A dump replays the same names at the same spots,
+  so a measuring run (step 2) and the film agree; the film's own check
+  must print 0 clashes.
 - `overlays.ts`: the words in Anton capitals, ink on a cream plate whose
   left edge is the mode's own colour (`--mode-*`, one thing one colour),
   the TUSSLETAILS wordmark (small in the top-left corner of the opening,

@@ -17,6 +17,7 @@ import type { Spot } from "./battle-sim";
 import { cameraView, show, showSteered, startBattle } from "./battles";
 import { OUT } from "./devices";
 import { direct } from "./director";
+import { keepClear } from "./callout-room";
 import { FIGHTS, WARM } from "./fights";
 import { FPS } from "./film";
 import type { PreviewDevice } from "./devices";
@@ -52,7 +53,7 @@ export type Shot = {
   warm?: number;
   beforeFrame?: (page: Page, f: number) => Promise<void>;
   /** After the warm-up, before the first filmed frame. */
-  beforeFilm?: (page: Page) => Promise<void>;
+  beforeFilm?: (page: Page, device: PreviewDevice) => Promise<void>;
 };
 
 const at = (s: number) => Math.round(s * FPS);
@@ -74,15 +75,29 @@ function fight(name: string): Shot {
       else await openHub(page);
       await startBattle(page, f.battle, name);
     },
-    async beforeFilm(page) {
+    async beforeFilm(page, device) {
       const where: Spot[][] = JSON.parse(
         readFileSync(`${OUT}/dumps/${name}-spots.json`, "utf8"),
       );
-      track = direct(where.slice(WARM), {
+      const framing = {
         view: await cameraView(page),
         maxZoom: f.camera.maxZoom,
         wholeParty: f.camera.wholeParty,
-      });
+      };
+      // Ultimates' names clear of the HUD and the captions, from the last
+      // measuring run of this shot (callout-room.ts).
+      const clear = keepClear(device.name, name, device.viewport);
+      track = direct(where.slice(WARM), { ...framing, keepClear: clear });
+      const plain = direct(where.slice(WARM), framing);
+      const moved = track.filter(
+        (s, i) => s.y !== plain[i].y || s.z !== plain[i].z,
+      ).length;
+      console.log(
+        `${device.name} ${name} camera: view ${framing.view.width.toFixed(0)} x ${framing.view.height.toFixed(0)}, ` +
+          (clear
+            ? `${moved} frames moved to keep ultimates' names clear`
+            : "not measured yet: framed without keeping names clear"),
+      );
     },
     // Frames count from the filmed part's start; the warm-up's are negative.
     async beforeFrame(page, frame) {

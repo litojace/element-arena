@@ -19,6 +19,8 @@ import { FPS, film, freezeClock, step } from "./film";
 import { steerCamera } from "./battles";
 import { FILM_CSS, SHOTS } from "./shots";
 import { drawnSpots, motionReport, type Track } from "./measure";
+import { calloutFrame, type FrameCallouts } from "./clearance";
+import { overlayBoxes } from "./callout-room";
 import { mkdirSync, writeFileSync } from "node:fs";
 
 const devices = process.env.DEVICES?.split(",");
@@ -73,11 +75,13 @@ for (const device of PREVIEW_DEVICES.filter(
         // Art finishes loading in real time; the game's time stands still.
         await page.waitForTimeout(1500);
         await assertNoFontFallback(page, `${device.name} ${shot.name}`);
-        await shot.beforeFilm?.(page);
+        await shot.beforeFilm?.(page, device);
         const frames = Number(process.env.FRAMES) || shot.seconds * FPS;
         // MEASURE=1: also where every fighter is drawn, each frame
         // (measure.ts); MEASURE=only skips the film itself.
         const track: Track = [];
+        const callouts: FrameCallouts[] = [];
+        const overlays = overlayBoxes(device.name, shot.name);
         const n = await film(
           page,
           MEASURE === "only"
@@ -85,10 +89,27 @@ for (const device of PREVIEW_DEVICES.filter(
             : `${OUT}/raw/${device.name}/${shot.name}.mp4`,
           frames,
           async (p, f) => shot.beforeFrame?.(p, f),
-          MEASURE
-            ? async (p) => void track.push((await drawnSpots(p)) ?? {})
-            : undefined,
+          async (p) => {
+            // Every frame: each ultimate's name against the HUD's words
+            // (clearance.ts); MEASURE also tracks where fighters are drawn.
+            callouts.push(await calloutFrame(p, callouts.length, overlays));
+            if (MEASURE) track.push((await drawnSpots(p)) ?? {});
+          },
         );
+        mkdirSync(`${OUT}/callouts`, { recursive: true });
+        writeFileSync(
+          `${OUT}/callouts/${device.name}-${shot.name}.json`,
+          JSON.stringify(callouts),
+        );
+        const clashes = callouts.flatMap((c, f) =>
+          c.clashes.map((x) => `frame ${f}: ${x.callout} on ${x.with}`),
+        );
+        console.log(
+          `${device.name} ${shot.name} callouts: ${
+            callouts.filter((c) => c.callouts.length).length
+          } frames with a callout, ${clashes.length} clashes`,
+        );
+        for (const line of clashes.slice(0, 40)) console.log(`  ${line}`);
         if (MEASURE) {
           mkdirSync(`${OUT}/motion`, { recursive: true });
           const report = motionReport(track);
