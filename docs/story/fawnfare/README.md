@@ -177,6 +177,11 @@ Every close-up is in [zoom/](zoom/) (`marks-birchling`, `marks-fernfawn`,
   buds, hm?!, the notes and mmm…, Terradon's and Mossloth's tags and
   bubbles, DO!, the headbutt (fork, ear, eye, hooves, tail), the "BẠN"
   tag's dot.
+- **The court's faint brown arc** behind Fawnfare's head (seen by the
+  lead on board C): the same close-up taken again with Fawnfare hidden
+  (`FAWN_BARE=1`) keeps the arc, so it is the classic court's own floor
+  ring, not Fawnfare's drawing ([zoom/court-chime-arc-check](zoom/court-chime-arc-check.webp),
+  with Fawnfare left, without right).
 - **The expressions** at 2×: every face from the front and the side (eyes,
   brows, lids, mouths, the tilt, the dropped and lifted ears), and the
   curious frame of panel 1.

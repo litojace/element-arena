@@ -152,5 +152,12 @@ for (const id of Object.keys(OPTIONS) as OptionId[])
     await page.screenshot({ path: `${OUT}/court-${id}.png` });
     const clip = await page.evaluate(() => (window as any).__fawnClip);
     await page.screenshot({ path: `${OUT}/court-${id}-zoom.png`, clip });
+    // FAWN_BARE=1: the same close-up without Fawnfare, to tell its own
+    // drawing from the court's and the fighters' (what is left is theirs).
+    if (process.env.FAWN_BARE) {
+      await page.evaluate(() => (window as any).__fawn.setVisible(false));
+      await play(page, 2);
+      await page.screenshot({ path: `${OUT}/court-${id}-zoom-bare.png`, clip });
+    }
     await context.close();
   });
