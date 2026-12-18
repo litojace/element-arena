@@ -29,7 +29,7 @@ import {
   type PetPart,
   type PetParts,
 } from "../pets/pet-paint";
-import { petShadowSpan, petStandX } from "../pets/pet-art";
+import { petShadowShape, petStandX } from "../pets/pet-art";
 import { mythicSprites, type MythicSprite } from "../pets/mythic-fx";
 import { drawWithMythic, standAt } from "../pets/mythic-fx-canvas";
 import { drawRigParts } from "../pets/rig-canvas";
@@ -228,23 +228,13 @@ export function createPetStageRig(env: StageEnv) {
     g.setTransform(k, 0, 0, k, -PET_FX_FRAME.x * k, -PET_FX_FRAME.y * k);
     // Its shadow on the ground, smaller as it rises (the svg's, moved here).
     const shade = petShade(lift);
-    const span = petShadowSpan(skin!, anim!.view);
-    const rx = span?.rx ?? 24;
-    // As the svg's (pet-art.ts): a Shellkin's its shell's on the floor.
-    const ry = span ? span.ry : 4.5;
+    // The svg's shape (pet-art.ts): a Shellkin's its shell's on the floor.
+    const { cy, rx, ry } = petShadowShape(skin!, anim!.view);
     g.fillStyle = `rgba(10,12,28,${0.28 * shade})`;
     g.beginPath();
     // On the stage's ring: it stands on its own middle (petStandX), so its
     // shadow is centred under it.
-    g.ellipse(
-      50,
-      span ? 92 + span.front - ry : 93,
-      rx * shade,
-      ry * shade,
-      0,
-      0,
-      7,
-    );
+    g.ellipse(50, cy, rx * shade, ry * shade, 0, 0, 7);
     g.fill();
     // Where it stands: its spot and facing, never its pose (its aura).
     const stand = {

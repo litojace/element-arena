@@ -2437,11 +2437,6 @@ export const SHELLKIN_SHADOW: Record<PetView, { cx: number; rx: number }> = {
   back3q: { cx: 4, rx: 43 },
   back: { cx: 0, rx: 45 },
 };
-/**
- * A pet's shadow in a view: a Shellkin's by its shell (SHELLKIN_SHADOW,
- * its half depth and how far it reaches past its feet); null
- * for the others, whose shadow each picture draws as always.
- */
 /** Its head's anchor in a view (drawing units: its crown's middle, and width). */
 export function petHead(species: PetSpecies, view: PetView) {
   return SHAPES[species][view].head;
@@ -2464,6 +2459,11 @@ export function petFaceBox(species: PetSpecies, view: PetView) {
   };
 }
 
+/**
+ * A pet's shadow in a view: a Shellkin's by its shell (SHELLKIN_SHADOW,
+ * its half depth and how far it reaches past its feet); null
+ * for the others, whose shadow each picture draws as always.
+ */
 export function petShadowSpan(skin: PetSkin, view: PetView = "front") {
   return skin.species === "shellkin"
     ? {
@@ -2487,15 +2487,31 @@ export function petStandX(skin: PetSkin, view: PetView) {
   return petShadowSpan(skin, view)?.cx ?? 0;
 }
 
+/**
+ * A pet's shadow on a floor seen from the front, in a view (art units: its
+ * box is 100, the ground at y 92): its middle's offset from the box's
+ * middle (`cx`), its middle's height (`cy`) and its half width and depth.
+ * The others' 48 wide and 9 deep, a unit below the ground; a Shellkin's its
+ * shell's (petShadowSpan), its front edge just past its feet. The svg, the
+ * Shop and Pets stage and the Lobby draw this one shape (owner, 5 Dec: "dùng
+ * chung cho tiện"); the Plaza and a fight draw a Shellkin's from
+ * petShadowSpan too, and the others' at their ground's depth.
+ */
+export function petShadowShape(skin: PetSkin, view: PetView = "front") {
+  const span = petShadowSpan(skin, view);
+  if (!span) return { cx: 0, cy: 93, rx: 24, ry: 4.5 };
+  return {
+    cx: span.cx,
+    cy: Math.round((92 + span.front - span.ry) * 10) / 10,
+    rx: span.rx,
+    ry: span.ry,
+  };
+}
+
 /** The svg's shadow under its feet (pets/pet-paint.ts parts have none). */
 function petShadowEllipse(skin: PetSkin, view: PetView) {
-  const span = petShadowSpan(skin, view);
-  const rx = span?.rx ?? 24;
-  // The others' 24 wide and 4.5 deep; a Shellkin's 4:1, its front edge
-  // just past its feet.
-  const ry = span ? span.ry : 4.5;
-  const cy = span ? Math.round((92 + span.front - ry) * 10) / 10 : 93;
-  return `<ellipse class="pet-shadow" cx="${50 + (span?.cx ?? 0)}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#0a0c1c" opacity=".28"/>`;
+  const { cx, cy, rx, ry } = petShadowShape(skin, view);
+  return `<ellipse class="pet-shadow" cx="${50 + cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#0a0c1c" opacity=".28"/>`;
 }
 
 export function petSvg(skin: PetSkin, o: PetSvgOptions) {
