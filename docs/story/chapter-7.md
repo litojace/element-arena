@@ -230,7 +230,7 @@ budget: **Ultimates 4×** and **Double time** (together, T2), **Turbo**,
 | T5    | Polarity              | elite  | the Spire's zone 7 court | You and Voltkit against Echo Captain Coilemur, who borrows the Twins' polarity; an Echo of Voltkit joins it at half health (Normal): the Spire's floor 65, "The Polar Ring" | the elite's polarity                                                                                                                  | Never take Polarity damage        | Cancel every mark beside Voltkit, never on the pad              |
 | T6    | Two Captains (lesson) | teams  | Conductor Ring           | You and Coilemur against Echo Captains of Auralynx and Voltkit (Hard), first to two rounds                                                                                  | an ally                                                                                                                               | Coilemur never goes down          | Finish both captains within five seconds of each other          |
 | T7    | The Ring              | waves  | the Spire's zone 7 court | Three waves (3, 3, 4), the last at Hard                                                                                                                                     | none                                                                                                                                  | Never go down                     | In the last wave, knock out two Echoes within 1 s of each other |
-| T8    | Two Hearts, One Storm | keeper | Conductor Ring           | Fizz and Crackle, with Coilemur and Voltkit beside you, then "In Sync" (section 8)                                                                                          | the raid, `story` variant                                                                                                             | Nobody goes down, allies included | Never let a fallen twin stand back up                           |
+| T8    | Two Hearts, One Storm | keeper | Conductor Ring           | Fizz and Crackle, with Coilemur and Voltkit beside you, then "One Beat" (section 8)                                                                                         | the raid, `story` variant                                                                                                             | Nobody goes down, allies included | Never let a fallen twin stand back up                           |
 | S1    | The Tram Race         | ffa    | Neon Rooftop             | Four-way: you and Echoes of Voltkit, Tidefin and Lumoth, the town's fastest (Normal), first to two rounds                                                                   | **Quick match** (`quick`: "First to 2 round wins instead of 3.")                                                                      | Win both rounds                   | Win a round knocking out the Voltkit Echo first                 |
 | S2    | Sound Check           | ffa    | Conductor Ring           | Four-way: you and three Echoes of the band's favorite fighters, Coilemur, Voltkit and Cindrake (Normal), first to two rounds, all of you on the big screen                  | **Giants** (`giants`: "Fighters look huge (looks only: hits are unchanged).")                                                         | Win both rounds                   | Hit all three Echoes within one second (a chord)                |
 
@@ -250,8 +250,9 @@ Notes:
   seconds.", `raid/data-en.ts`, Supercell), and the phase asks for the
   same window three times, as one strike each.
 - **T2 carries two rules,** which the budget allows (02-chapters.md).
-  Ultimate Overload is an arcade event: the story room names it with
-  Double time only, not with the event's own Quick match and Orb rain
+  Ultimate Overload is an arcade event: the stage takes its ×4 charge
+  only (02-chapters.md's budget), with Double time, not the event's own
+  Quick match and Orb rain
   (`ARCADE_EVENTS["ultimate-overload"].mutators`, `packages/shared/src/arcade.ts`),
   and its court is the Conductor Ring, where `ArcadeArena.start` already
   puts it (`apps/server/src/arcade.ts`). Not checked: that `ArcadeArena`
@@ -278,7 +279,7 @@ Notes:
 - Picking a fighter: the pick room. Pets come along and their powers
   work (docs/pets.md).
 
-## 8. T8: the Storm Twins, and "In Sync"
+## 8. T8: the Storm Twins, and "One Beat"
 
 ### The fight before it
 
@@ -344,7 +345,10 @@ downed raider, and aim at the healthier twin to keep the bars level
 | Coilemur's Electromagnet and Voltkit's Electric affinity on their cues, with their lines               | new (scripted casts)  |
 | Phase: Coilemur winds up on Crackle as the ribbon brightens and strikes at its fullest; Voltkit cheers | new                   |
 
-### The story phase: "In Sync" (keep time)
+### The story phase: "One Beat" (keep time)
+
+vi, working: "Cùng Một Nhịp". Not "In Sync", which is already the Storm
+Twins' raid trait (`RAID_TRAITS["in-sync"]`, `packages/shared/src/raid.ts`).
 
 They can't finish together. Whenever one tires, the other surges, and the
 ribbon between them swings.
@@ -457,7 +461,7 @@ window stays half a second even after snaps.
   quest 4), and the scale hanging on TI (panel 19), which every chapter
   has lettered and nobody has remarked on.
 - **The moment:** three strikes in the same moment, and the Twins ring
-  together, once ("In Sync", step 5; panel 13, drawn as one split panel
+  together, once ("One Beat", step 5; panel 13, drawn as one split panel
   in which all three blows land at once).
 - **The rise:** at the start, seven notes and one storm left to calm. At
   the end, seven notes are back and the scale still doesn't finish; the
@@ -898,6 +902,7 @@ together, Voltkit's rotated. Nothing else is new.
 | Notebook pages: Pairs, The Tram, Catch, Night Shift, Fuses                                                                                      | (working) Từng Cặp, Tàu Điện, Chụp Sét, Ca Đêm, Cầu Chì                                                                                                                   | Notebook pages    |                                                                                                       |
 | The Twins' Bestie                                                                                                                               | (working) Bestie của Song Sinh                                                                                                                                            | title             | the settled pattern; the twins together                                                               |
 | Coilworks (frame)                                                                                                                               | (working) Cuộn Dây                                                                                                                                                        | frame             |                                                                                                       |
+| One Beat (the phase)                                                                                                                            | Cùng Một Nhịp                                                                                                                                                             | phase name        | 02-chapters.md's name since `9f220ac`; not "In Sync", a raid trait                                    |
 | Out of Sync (the Twins' bars)                                                                                                                   | Lệch Nhịp                                                                                                                                                                 | status            | on both bars                                                                                          |
 | "The Twins ring together."                                                                                                                      | "Hai Song Sinh ngân cùng lúc."                                                                                                                                            | stage end         | replaces "defeated!" for this stage                                                                   |
 | the wrong note; to snuff                                                                                                                        | nốt sai; dập tắt                                                                                                                                                          | terms             | settled; never green, new or young                                                                    |
