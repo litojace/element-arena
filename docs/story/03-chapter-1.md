@@ -444,8 +444,10 @@ VI: _Chú thích:_ Thung Lũng Len Đá. Đường về phía đông bị chặn
 #### Panel 2 · close · eye level · 3 s
 
 Draw: the boulder fills the frame, a crack of light across it. One eye
-opens: it is Terradon, idle, sleepy. Far: blurred sky. Near: your paw at
-the left edge, mid-poke.
+opens: it is Terradon, idle, sleepy. Far: blurred sky. Near: you, half in
+frame at the left edge, leaning in to poke Terradon (the whole rig, cut by
+the frame: a rig has no separate paw to draw alone, and in profile its arm
+sits behind its snout; the lead's call, 18 Dec).
 Motion: camera holds, then pushes in a little on the eye (2 s). 0.4 s:
 Terradon's eye opens (blink). 1.0 s: lettered **Zzz** drifts up and
 fades. Bubble at 1.4 s. Shake: none. Sound: a long, comfortable snore.
