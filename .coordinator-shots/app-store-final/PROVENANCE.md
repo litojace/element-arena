@@ -11,3 +11,10 @@
 
 The game code in every file is main `b356405`.
 `app-store-final.zip` holds the 20 JPEGs.
+
+## Approval
+
+The owner approved this set as final on 18 Dec 2026, 6:12 AM PT, relayed by
+the LEAD session: "Còn những PR kia thì duyệt hết nha". That includes the
+01 raid shot with its new frame (`raid-01-change.jpg`). The 20 JPEGs here
+and `app-store-final.zip` are the ones to upload, in number order.
