@@ -10,11 +10,13 @@ import {
   paintCourtApron,
   paintCourtBeyond,
   paintCourtBlock,
-  paintCourtFloor,
+  prepareCourtFloor,
+  prepareCourtSurround,
   paintCourtStands,
-  paintCourtSurround,
   type CourtId,
 } from "../arena-courts";
+import { finish } from "../courts/kit";
+import type { Prepare } from "../courts/types";
 import {
   isIllustratedRaidFloor,
   paintIllustratedRaidFloor,
@@ -149,38 +151,56 @@ export function isRaidArtwork(id: string) {
   return isIllustratedRaidFloor(id) || isSpireSummitFloorId(id);
 }
 
-/** Paint a job into a 2D context already sized by paintJobSize. */
+/** Paint a job into a 2D context already sized by paintJobSize: all of it, now. */
 export function paintJob(ctx: CanvasRenderingContext2D, job: PaintJob) {
+  finish(paintJobStages(ctx, job));
+}
+
+/**
+ * The same picture over frames: its pure work a part a step (Prepare,
+ * courts/types.ts), then, in the last step, every canvas call in the order
+ * painting it in one go makes them. Only a court's big floor or surround
+ * has parts; every other picture is one step.
+ */
+export function* paintJobStages(
+  ctx: CanvasRenderingContext2D,
+  job: PaintJob,
+): Generator<void, void, undefined> {
+  const draw = yield* prepareJob(job);
   const d = paintJobDensity(job);
-  if (job.kind === "raid-world") {
+  if (job.kind === "raid-world")
     ctx.setTransform(d, 0, 0, d, -WORLD.x * d, -WORLD.y * d);
-    paintRaidWorld(ctx, job.world, "all");
-    return;
-  }
-  ctx.scale(d, d);
+  else ctx.scale(d, d);
+  draw(ctx);
+}
+
+/** A job's pure work over frames, then its drawing (Prepare). */
+function* prepareJob(job: PaintJob): Prepare {
   switch (job.kind) {
+    case "raid-world":
+      return (c) => paintRaidWorld(c, job.world, "all");
     case "stands":
-      return paintCourtStands(ctx, job.court);
+      return (c) => paintCourtStands(c, job.court);
     case "apron":
-      return paintCourtApron(ctx, job.court);
+      return (c) => paintCourtApron(c, job.court);
     case "beyond":
-      return paintCourtBeyond(ctx, job.court);
+      return (c) => paintCourtBeyond(c, job.court);
     case "surround":
-      return paintCourtSurround(ctx, job.court);
-    case "floor":
-      return paintFloor(ctx, job.id, job.layout);
+      return yield* prepareCourtSurround(job.court);
+    case "floor": {
+      const court = courtOfFloor(job.id);
+      if (court)
+        return yield* prepareCourtFloor(court, job.layout ?? ARENAS[court]);
+      return (c) => paintFloor(c, job.id);
+    }
     case "block":
-      return paintCourtBlock(ctx, job.foot, job.index, job.court, job.shifting);
+      return (c) =>
+        paintCourtBlock(c, job.foot, job.index, job.court, job.shifting);
   }
 }
 
-function paintFloor(
-  ctx: CanvasRenderingContext2D,
-  id: string,
-  layout: CourtLayout | undefined,
-) {
-  const court = courtOfFloor(id);
-  if (court) return paintCourtFloor(ctx, court, layout ?? ARENAS[court]);
+/** Any floor but a court's (prepareCourtFloor). */
+function paintFloor(ctx: CanvasRenderingContext2D, id: string) {
   if (isSpireFloorId(id)) return paintSpireFloorId(ctx, id);
   // The Spire's boss floor: its raid's court with the summit grade.
   const summit = isSpireSummitFloorId(id) ? spireSummitArt(id) : null;

@@ -1,6 +1,7 @@
 import { WORLD_ART } from "../../../packages/shared/src/world-art";
 import { ARENAS, RULES, type CourtLayout } from "@arena/shared";
 import { COURT_ART } from "./courts";
+import type { Prepare } from "./courts/types";
 
 /**
  * The duel courts' plumbing (Bamboo Dojo, Lily Marsh, Sweet Kitchen, Toy Box:
@@ -381,6 +382,15 @@ function grade(c: Ctx, warm: number, vignette: number) {
 export function paintCourtFloor(c: Ctx, id: CourtId, layout: CourtLayout) {
   COURT_ART[id].floor(c, layout);
 }
+/**
+ * The same floor's pure work over frames, then its drawing (Prepare,
+ * courts/types.ts): none ahead for a floor that has no big work.
+ */
+export function* prepareCourtFloor(id: CourtId, layout: CourtLayout): Prepare {
+  const art = COURT_ART[id];
+  if (art.prepareFloor) return yield* art.prepareFloor(layout);
+  return (c) => art.floor(c, layout);
+}
 
 /** How much room a block's picture has around its footprint (for chips and the gem's glow). */
 export const BLOCK_PAD = 14;
@@ -482,6 +492,12 @@ export const SURROUND_STRIPS = [
  */
 export function paintCourtSurround(c: Ctx, id: CourtId) {
   COURT_ART[id].surround(c);
+}
+/** The same surround's pure work over frames, then its drawing (Prepare). */
+export function* prepareCourtSurround(id: CourtId): Prepare {
+  const art = COURT_ART[id];
+  if (art.prepareSurround) return yield* art.prepareSurround();
+  return (c) => art.surround(c);
 }
 /**
  * The far side of each court above its stands, a W×COURT_BEYOND picture
