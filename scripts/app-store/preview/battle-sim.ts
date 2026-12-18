@@ -7,17 +7,21 @@
  */
 import { Arena } from "../../../apps/server/src/simulation";
 import { createRaidArena } from "../../../apps/server/src/raid-bosses";
+import { createSpireArena } from "../../../apps/server/src/spire";
+import { spireZoneOf, spireZoneTop } from "../../../packages/shared/src/spire";
 import { BotBrain } from "../../../apps/server/src/bot";
 import { ULT_SLOT, blankInput } from "../../../packages/shared/src/index";
 
 export type Battle = {
-  kind: "pvp" | "raid";
+  kind: "pvp" | "raid" | "spire";
   /** pvp: duel, teams or ffa. */
   mode?: "duel" | "teams" | "ffa";
   /** pvp: the court (packages/shared ARENAS). */
   arena?: string;
   /** raid: the boss id (packages/shared/src/raid-roster.ts). */
   boss?: string;
+  /** spire: the floor the party fights on (packages/shared/src/spire.ts). */
+  floor?: number;
   /** [name, champion] by seat; the first is "me", whom the camera follows. */
   fighters: [string, string][];
   /** Health floor as a share of full, by seat (default 0.3). */
@@ -26,6 +30,26 @@ export type Battle = {
 
 export const SEATS = ["me", "p2", "p3", "p4"];
 
+/** Where a fighter stands in a tick, for the director (director.ts). */
+export type Spot = {
+  id: string;
+  x: number;
+  y: number;
+  alive: boolean;
+  boss: boolean;
+};
+
+/** Every fighter's spot now. */
+export function spots(a: any): Spot[] {
+  return a.players.map((p: any) => ({
+    id: p.id,
+    x: Math.round(p.x),
+    y: Math.round(p.y),
+    alive: p.hp > 0 && !p.out,
+    boss: !!p.raidBoss,
+  }));
+}
+
 /** Damage each fighter took in the last tick, before the floor lifted it. */
 export type TickDamage = Map<string, number>;
 
@@ -33,7 +57,9 @@ export function buildBattle(b: Battle, seed: number, serial = 0) {
   const a: any =
     b.kind === "raid"
       ? createRaidArena("RAID42", b.boss as any)
-      : new Arena("PVP123", b.mode as any);
+      : b.kind === "spire"
+        ? createSpireArena("SPIRE42", spireZoneOf(b.floor ?? 1))
+        : new Arena("PVP123", b.mode as any);
   // Carry on the event numbering, or the client skips the casts.
   a.serial = serial;
   if (b.arena) a.arenaId = b.arena;
@@ -42,10 +68,24 @@ export function buildBattle(b: Battle, seed: number, serial = 0) {
     a.bots.set(SEATS[i], new BotBrain(SEATS[i], "hard", seed * 1009 + i));
   });
   if (b.kind === "raid") a.configure(1);
-  a.start();
-  a.phase = "playing";
+  if (b.kind === "spire") {
+    // The climb starts on the floor asked for; its Echoes play themselves.
+    const floor = b.floor ?? 1;
+    a.configureSpire({
+      startFloor: floor,
+      ceiling: spireZoneTop(spireZoneOf(floor)) - 1,
+    });
+    a.start();
+    b.fighters.forEach((_, i) => a.acknowledgeInstructions(SEATS[i]));
+    for (let t = 0; t < 600 && a.phase !== "playing"; t++) a.tick();
+  } else {
+    a.start();
+    a.phase = "playing";
+  }
   if (b.kind === "raid") a.raid.gilded = false;
-  const heroes: any[] = a.players.filter((p: any) => !p.raidBoss);
+  // The fighters the bots play (a Spire's Echoes and a raid's boss are
+  // the room's own and may fall).
+  const heroes: any[] = a.players.filter((p: any) => SEATS.includes(p.id));
   const full = heroes.map((p) => p.hp);
 
   /** One tick; `ultFor` seats cast their ultimate at the nearest foe. */

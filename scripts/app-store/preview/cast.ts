@@ -16,7 +16,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { packSnapshot } from "../../../packages/shared/src/index";
-import { buildBattle, type TickDamage } from "./battle-sim";
+import { buildBattle, spots, type Spot, type TickDamage } from "./battle-sim";
 import { OUT } from "./devices";
 import { FIGHTS, WARM } from "./fights";
 
@@ -33,7 +33,11 @@ const SERIAL = 100_000;
  * in world units (half width, half height). A raid's camera shows the
  * whole arena.
  */
-const VIEW = { pvp: [560, 300], raid: [Infinity, Infinity] } as const;
+const VIEW = {
+  pvp: [560, 300],
+  raid: [Infinity, Infinity],
+  spire: [Infinity, Infinity],
+} as const;
 /** How long after a cued ultimate its damage counts as its landing (s). */
 const ULT_LAND = 1.5;
 
@@ -45,8 +49,16 @@ type Score = {
   crowd: number;
 };
 
-/** Plays one seed; `dump` collects every tick's snapshot as the client gets it. */
-function play(name: string, seed: number, dump?: unknown[]): Score {
+/**
+ * Plays one seed; `dump` collects every tick's snapshot as the client gets
+ * it, and `where` every fighter's spot (for the director, director.ts).
+ */
+function play(
+  name: string,
+  seed: number,
+  dump?: unknown[],
+  where?: Spot[][],
+): Score {
   const f = FIGHTS[name];
   const { arena, tick } = buildBattle(f.battle, seed, SERIAL);
   const [hw, hh] = VIEW[f.battle.kind];
@@ -59,8 +71,10 @@ function play(name: string, seed: number, dump?: unknown[]): Score {
     ultDamage = 0,
     crowd = 0,
     frames = 0;
-  const snap = () =>
+  const snap = () => {
     dump?.push(JSON.parse(JSON.stringify(packSnapshot(arena.snapshot()))));
+    where?.push(spots(arena));
+  };
   for (let w = 0; w < WARM; w++) {
     tick([]);
     snap();
@@ -115,12 +129,14 @@ for (const name of Object.keys(FIGHTS)) {
     );
   // The winner played again, dumped: the dump's own score is what is filmed.
   const snaps: unknown[] = [];
-  const filmed = play(name, scores[0].seed, snaps);
+  const where: Spot[][] = [];
+  const filmed = play(name, scores[0].seed, snaps, where);
   if (filmed.score !== scores[0].score)
     console.log(
       `  note: seed ${filmed.seed} replayed scores ${filmed.score.toFixed(1)}`,
     );
   writeFileSync(`${OUT}/dumps/${name}.json`, JSON.stringify(snaps));
+  writeFileSync(`${OUT}/dumps/${name}-spots.json`, JSON.stringify(where));
   console.log(
     `  dumped ${snaps.length} snapshots -> ${OUT}/dumps/${name}.json`,
   );

@@ -12,8 +12,11 @@ import {
   settle,
 } from "../../../tests/visual/helpers";
 import { shopServer } from "../../../tests/visual/shop-server";
-import { spire as spireScene, spireUltimates } from "../scenes";
-import { show, startBattle } from "./battles";
+import { readFileSync } from "node:fs";
+import type { Spot } from "./battle-sim";
+import { cameraView, show, showSteered, startBattle } from "./battles";
+import { OUT } from "./devices";
+import { direct } from "./director";
 import { FIGHTS, WARM } from "./fights";
 import { FPS } from "./film";
 import type { PreviewDevice } from "./devices";
@@ -42,27 +45,43 @@ export type Shot = {
    */
   warm?: number;
   beforeFrame?: (page: Page, f: number) => Promise<void>;
+  /** After the warm-up, before the first filmed frame. */
+  beforeFilm?: (page: Page) => Promise<void>;
 };
 
 const at = (s: number) => Math.round(s * FPS);
 
 /**
  * A fight shot (fights.ts): the snapshots cast.ts dumped, one a frame, the
- * warm-up's first (the bots close in, the art loads), then the filmed part.
+ * warm-up's first (the bots close in, the art loads), then the filmed part
+ * with the director's camera (director.ts) on the game camera.
  */
 function fight(name: string): Shot {
   const f = FIGHTS[name];
+  let track: ReturnType<typeof direct> = [];
   return {
     name,
     seconds: f.seconds,
     warm: WARM,
     async stage(page) {
-      await openHub(page);
+      if (f.battle.kind === "spire") await openLobby(page);
+      else await openHub(page);
       await startBattle(page, f.battle, name);
+    },
+    async beforeFilm(page) {
+      const where: Spot[][] = JSON.parse(
+        readFileSync(`${OUT}/dumps/${name}-spots.json`, "utf8"),
+      );
+      track = direct(where.slice(WARM), {
+        view: await cameraView(page),
+        maxZoom: f.camera.maxZoom,
+        wholeParty: f.camera.wholeParty,
+      });
     },
     // Frames count from the filmed part's start; the warm-up's are negative.
     async beforeFrame(page, frame) {
-      await show(page, WARM + frame);
+      if (frame < 0) await show(page, WARM + frame);
+      else await showSteered(page, WARM + frame, track[frame]);
     },
   };
 }
@@ -72,19 +91,7 @@ export const SHOTS: Shot[] = [
   fight("duel"),
   fight("teams"),
   fight("raid"),
-  {
-    // The Spire: floor 50's boss fight (scenes.ts), stepped a frame at a time.
-    name: "spire",
-    seconds: 4,
-    async stage(page) {
-      await spireScene.capture(page);
-    },
-    // Every climber's ultimate at the boss, early in the part the edit uses.
-    async beforeFrame(page, f) {
-      if (f === at(0.6)) await spireUltimates(page, 0);
-      await page.evaluate((dt) => (window as any).__spireStep(dt), 1 / FPS);
-    },
-  },
+  fight("spire"),
   {
     // The Plaza: the player strolls down from the fountain.
     name: "plaza",

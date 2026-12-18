@@ -16,6 +16,7 @@ import { assertNoFontFallback } from "../../../tests/visual/font-fallback";
 import { IPAD_AGENT, INSET, middayZone, player } from "../scenes";
 import { OUT, PREVIEW_DEVICES } from "./devices";
 import { FPS, film, freezeClock } from "./film";
+import { steerCamera } from "./battles";
 import { FILM_CSS, SHOTS } from "./shots";
 
 const devices = process.env.DEVICES?.split(",");
@@ -46,6 +47,7 @@ for (const device of PREVIEW_DEVICES.filter(
             }),
           );
         await player(page);
+        await steerCamera(page);
         await page.clock.install();
         await shot.stage(page, device);
         await page.evaluate((inset) => {
@@ -61,6 +63,7 @@ for (const device of PREVIEW_DEVICES.filter(
         }
         await page.waitForTimeout(1500);
         await assertNoFontFallback(page, `${device.name} ${shot.name}`);
+        await shot.beforeFilm?.(page);
         await freezeClock(page);
         const frames = Number(process.env.FRAMES) || shot.seconds * FPS;
         const n = await film(

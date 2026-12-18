@@ -4,36 +4,44 @@
     "ffa": 27,
     "duel": 20,
     "teams": 55,
-    "raid": 17
+    "raid": 31,
+    "spire": 13
   },
   "scores": {
     "duel": {
       "seed": 20,
-      "score": 94.83333333333333,
-      "damage": 223,
+      "score": 96.55172413793103,
+      "damage": 219,
       "ultDamage": 98,
       "crowd": 1
     },
     "ffa": {
       "seed": 27,
-      "score": 269.8022598870057,
-      "damage": 545,
+      "score": 272.1264367816092,
+      "damage": 539,
       "ultDamage": 333,
-      "crowd": 2.58
+      "crowd": 2.57
     },
     "teams": {
       "seed": 55,
-      "score": 280.42967687710745,
-      "damage": 220,
-      "ultDamage": 177,
+      "score": 281.9270723170003,
+      "damage": 215,
+      "ultDamage": 172,
       "crowd": 3
     },
     "raid": {
-      "seed": 17,
-      "score": 675.4086956521803,
-      "damage": 955,
-      "ultDamage": 846,
+      "seed": 31,
+      "score": 712.1090909090951,
+      "damage": 965,
+      "ultDamage": 864,
       "crowd": 4
+    },
+    "spire": {
+      "seed": 13,
+      "score": 104.64424489795924,
+      "damage": 31,
+      "ultDamage": 26,
+      "crowd": 3
     }
   }
 }

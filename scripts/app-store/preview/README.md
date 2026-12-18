@@ -61,6 +61,17 @@ upload, the table moves:
   the camera follows. The best is played once more and every tick's
   snapshot dumped to `app-preview/dumps/<fight>.json`; its seed and score
   go to `cast-picks.json`.
+- `director.ts`: the camera. From where every fighter stands each frame
+  (the cast saves it), how far the game's own camera zooms in and where
+  it centres: the fighters that matter (round the one it follows in a
+  duel or a free-for-all; the whole party with the boss or the Echoes in
+  a raid or the Spire), a third of a second ahead, with room for their
+  names and health bars, eased both ways and kept over the court. At
+  most 1.3x (raid) to 1.6x (duel) the game's zoom. `battles.ts` patches the
+  served client so the arena scene takes it (`PATCHES`: the served code's
+  anchor must be there once, or the film stops); the game is unchanged,
+  the HUD stays sharp and whole, and the game's own ultimate punch still
+  plays on top.
 - `battles.ts`: the recorder replays a dump, one snapshot a frame, as the
   server would send them; it never simulates again. A fight simulated
   twice is not always the same fight: Node's and Chromium's floating point
@@ -75,27 +86,29 @@ upload, the table moves:
   is on screen.
 - `overlays.ts`: the words in Anton capitals, ink on a cream plate whose
   left edge is the mode's own colour (`--mode-*`, one thing one colour),
-  the TUSSLETAILS wordmark, and the end card on rays in Pyranda's element.
+  the TUSSLETAILS wordmark (small in the top-left corner of the opening,
+  so the fight is what opens), and the end card on rays in Pyranda's element.
   A caption goes high where the low spot covers what the shot is about
   (`high`: the iPad's Wardrobe writes the skin's name there).
-- `edit.py`: crossfades between the cuts of `cuts.json` (xfade `fade`;
-  its `dissolve` is a pixel dither), the words faded in and out (0.3 s),
+- `edit.py`: 0.25 s crossfades between the cuts of `cuts.json` (xfade
+  `fade`; its `dissolve` is a pixel dither), the words faded in and out (0.3 s),
   the match song (`apps/client/src/music/pvp.m4a`) from its top, faded out
   over the last 2 s, levelled to about −16 LUFS. Two-pass x264 at 11 Mbps,
   High profile level 4.0. Courts have no ambience (CLAUDE.md), and the
-  game's synthesized effects are not in this cut: only the song.
+  game's synthesized effects are not in this cut: only the song. The
+  owner cleared the music for promotion (18 Dec 2026: "Nhạc dùng được").
 
 ## The script
 
-| Preview | Shot                                      | Words                                |
-| ------- | ----------------------------------------- | ------------------------------------ |
-| 0–3 s   | free-for-all, the wordmark over it        | Cute creatures. Zero chill.          |
-| 3–9 s   | duel, Pyranda's Chestnut Storm            | Wait for the ult.                    |
-| 9–14 s  | 2v2, then free-for-all                    | Duo up or free-for-all               |
-| 14–19 s | raid on Cragmuff with a party of four     | Raid bosses with friends             |
-| 19–23 s | the Spire's floor 50, then the Plaza      | Climb the Spire. Chill in the Plaza. |
-| 23–26 s | Wardrobe: Rare, Epic, Legendary, Mythical | Fits for days                        |
-| 26–29 s | end card                                  | Free to play · In-App Purchases      |
+| Preview | Shot                                                  | Words                                |
+| ------- | ----------------------------------------------------- | ------------------------------------ |
+| 0–3 s   | free-for-all, the wordmark over it                    | Cute creatures. Zero chill.          |
+| 3–9 s   | duel, Pyranda's Chestnut Storm                        | Wait for the ult.                    |
+| 9–14 s  | 2v2, then free-for-all                                | Duo up or free-for-all               |
+| 14–19 s | raid on Cragmuff with a party of four                 | Raid bosses with friends             |
+| 19–23 s | the Spire's floor 35 (an elite floor), then the Plaza | Climb the Spire. Chill in the Plaza. |
+| 23–26 s | Wardrobe: Rare, Epic, Legendary, Mythical             | Fits for days                        |
+| 26–29 s | end card                                              | Free to play · In-App Purchases      |
 
 `edit.py` prints each cut's start (`timeline.json`); the exact seconds are
 there.

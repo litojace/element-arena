@@ -29,7 +29,9 @@ export async function startBattle(page: Page, b: Battle, name: string) {
     (args) => (window as any).__room(...args),
     b.kind === "raid"
       ? ["raid", { boss: b.boss }]
-      : ["pvp", { mode: b.mode, phase: "playing" }],
+      : b.kind === "spire"
+        ? ["spire", { stage: "playing", floor: b.floor, seats: 2 }]
+        : ["pvp", { mode: b.mode, phase: "playing" }],
   );
   await openPlayPanel(page);
   await createRoom(page);
@@ -50,4 +52,74 @@ export async function show(page: Page, i: number) {
     w.__snap = w.__previewSnaps[Math.min(i, w.__previewSnaps.length - 1)];
     w.__push();
   }, i);
+}
+
+/**
+ * The film's patches to the served client, by file: each anchor is the
+ * served (Vite-transformed) code and must be there exactly once, or the
+ * film stops rather than film a game it failed to patch (as
+ * scripts/pvp-video). The game itself is unchanged.
+ */
+const PATCHES: Record<string, [from: string, to: string, what: string][]> = {
+  // The director (director.ts) steers the game camera while
+  // window.__previewCam is set: its zoom times z, centred on x, y.
+  "battle/arena-scene.ts": [
+    [
+      "this.cameras.main.setZoom(view.zoomX * hitZoom, view.zoomY * hitZoom).centerOn(view.x, view.y);",
+      "{ const c = window.__previewCam; this.cameras.main.setZoom(view.zoomX * hitZoom * (c?.z ?? 1), view.zoomY * hitZoom * (c?.z ?? 1)).centerOn(c?.x ?? view.x, c?.y ?? view.y); }",
+      "the camera's zoom and centre",
+    ],
+  ],
+  // The game, for measuring the camera's own view (cameraView).
+  "battle/battle-renderer.ts": [
+    [
+      "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
+      "window.__edgeGame = gameInstance; gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);",
+      "the game's start",
+    ],
+  ],
+};
+
+/** Installs the film's patches (PATCHES) before the page loads the client. */
+export async function steerCamera(page: Page) {
+  for (const [file, edits] of Object.entries(PATCHES))
+    await page.route(
+      new RegExp(`/apps/client/src/${file.replace(/[./]/g, "\\$&")}(?:\\?|$)`),
+      async (route) => {
+        const response = await route.fetch();
+        let body = await response.text();
+        for (const [from, to, what] of edits) {
+          if (body.split(from).length !== 2)
+            throw new Error(
+              `${file}: ${what} moved in the served code; update PATCHES in battles.ts`,
+            );
+          body = body.replace(from, to);
+        }
+        await route.fulfill({ response, body });
+      },
+    );
+}
+
+/** The game camera's own view now, in world units (before any steering). */
+export async function cameraView(page: Page) {
+  const v = await page.evaluate(() => {
+    const w = window as any;
+    const view = w.__edgeGame?.scene.getScene("arena")?.cameras.main.worldView;
+    return view ? { width: view.width, height: view.height } : null;
+  });
+  if (!v) throw new Error("no arena camera to measure (is the battle open?)");
+  return v;
+}
+
+/** Shows snapshot `i` with the director's camera for it. */
+export async function showSteered(page: Page, i: number, cam: unknown) {
+  await page.evaluate(
+    ({ i, cam }) => {
+      const w = window as any;
+      w.__previewCam = cam;
+      w.__snap = w.__previewSnaps[Math.min(i, w.__previewSnaps.length - 1)];
+      w.__push();
+    },
+    { i, cam },
+  );
 }

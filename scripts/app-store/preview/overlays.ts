@@ -92,13 +92,16 @@ export function captionPage(s: Size, c: Caption) {
   );
 }
 
-/** The wordmark for the opening, centred high on the frame. */
+/**
+ * The wordmark for the opening, small in the top-left corner, clear of
+ * the score bar: the fight is the opening, the name rides on it.
+ */
 export function wordmarkPage(s: Size) {
   const u = s.height / 100;
-  const h = (s.width / s.height > 1.6 ? 40 : 30) * u;
+  const h = (s.width / s.height > 1.6 ? 24 : 17) * u;
   return shell(
     s,
-    `<div id="mark" style="position:absolute;left:50%;top:${px(13 * u)};height:${px(h)};width:${px((h * 640) / 380)};transform:translateX(-50%);filter:drop-shadow(${px(0.8 * u)} ${px(1 * u)} 0 ${INK}99)">${WORDMARK.replace("<svg ", '<svg width="100%" height="100%" ')}</div>`,
+    `<div id="mark" style="position:absolute;left:${px(s.inset + 2.4 * u)};top:${px(2.6 * u)};height:${px(h)};width:${px((h * 640) / 380)};filter:drop-shadow(${px(0.5 * u)} ${px(0.6 * u)} 0 ${INK}99)">${WORDMARK.replace("<svg ", '<svg width="100%" height="100%" ')}</div>`,
   );
 }
 

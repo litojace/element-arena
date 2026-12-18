@@ -22,7 +22,7 @@ import sys
 
 OUT = os.environ.get("OUT", "app-preview")
 FPS = 30
-DISSOLVE = 0.35  # a crossfade (xfade "fade"; its "dissolve" is a pixel dither)
+DISSOLVE = 0.25  # a crossfade (xfade "fade"; its "dissolve" is a pixel dither)
 FADE = 0.3
 MUSIC = "apps/client/src/music/pvp.m4a"
 SIZES = {"iphone": (1920, 886), "ipad": (1600, 1200)}
