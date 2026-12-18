@@ -54,15 +54,23 @@
   --ink-1: #151518;
   --ink-2: #1e1e22;
   --ink-3: #2a2a30;
-  --paper: #ffffff;
+  /* Words on ink are the game's cream paper (Poster, owner 27 Nov). */
+  --paper: #f4ead5;
   --dim: #b8b8c0;
   --faint: #92929b;
   --line: rgba(255, 255, 255, 0.12);
   --line-2: rgba(255, 255, 255, 0.24);
-  /* Red for stickers and offset shadows; --hot-fill behind white words
-     (4.85:1), as in the game. */
+  /* Red is leaving and danger only (CLAUDE.md, rule 2); --hot-fill
+     behind light words (4.85:1), as in the game. */
   --hot: #ff2e4d;
   --hot-fill: #e0143a;
+  /* Gold is what to press (Play), from the game's tokens
+     (apps/client/src/ui/tokens.css). */
+  --gold-top: #ffe58f;
+  --gold-bottom: #f2b93b;
+  --gold-edge: #c4841f;
+  /* New things, as the game marks them (Poster's --tx-new). */
+  --tx-new: #b39bff;
   --el-electric: #ffd84a;
   --el-fire: #ff7a45;
   --el-water: #4fb3ff;
@@ -349,7 +357,8 @@ body::before {
 .btn {
   --btn-bg: var(--el);
   --btn-ink: var(--ink);
-  --btn-shadow: var(--hot);
+  /* The hard edge under a button is its own colour, darker. */
+  --btn-shadow: color-mix(in srgb, var(--btn-bg) 52%, var(--ink));
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -381,7 +390,9 @@ body::before {
   transition-duration: 0.05s;
 }
 .btn-play {
-  --btn-bg: var(--brand);
+  --btn-bg: var(--gold-bottom);
+  --btn-shadow: var(--gold-edge);
+  background: linear-gradient(var(--gold-top), var(--gold-bottom));
 }
 .btn-ghost {
   --btn-bg: transparent;
@@ -414,39 +425,32 @@ body::before {
   justify-self: start;
   display: inline-block;
   width: fit-content;
-  padding: 6px 10px 5px;
-  background: var(--hot-fill);
-  color: var(--paper);
-  font: 400 0.95rem/1 var(--display);
+  color: var(--dim);
+  font: 400 1.05rem/1 var(--display);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  transform: rotate(-3deg);
-  box-shadow: 3px 3px 0 var(--ink);
 }
 
-/* ---------- Hero: the painting framed on the page's colour ---------- */
+/* ---------- Hero: the painting bleeds in from the edge ----------
+   (owner, 18 Dec: "A kết hợp C", the cinematic direction.) The page opens on
+   ink with the game's painting as large as the screen allows. The painting
+   keeps its 1.9:1 frame round the fighters (Round 8), bleeds off the right
+   edge (off the top on a phone held upright) and fades into the ink where
+   the words are, so no word sits on a fighter (owner, 26 Nov). */
 .hero {
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  display: grid;
+  grid-template-areas: "frame" "in" "new" "fine";
+  row-gap: 14px;
   padding-top: calc(var(--bar-h) + env(safe-area-inset-top, 0px));
-  background: var(--brand);
-  color: var(--ink);
-  border-bottom: 4px solid var(--ink);
-}
-/* The halftone sits behind the painting and fades out before the words, so
-   nothing speckles behind them. */
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background: var(--dots);
-  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 62%);
-  mask-image: linear-gradient(to bottom, #000 30%, transparent 62%);
-  pointer-events: none;
+  padding-bottom: 28px;
+  background: var(--ink);
+  color: var(--paper);
 }
 .hero-frame {
+  grid-area: frame;
   position: relative;
 }
 .hero-art {
@@ -456,13 +460,22 @@ body::before {
   aspect-ratio: 1.9;
   background: var(--ink);
 }
-/* "Free to play" (the "Open beta" sticker beside it went when the game
-   left beta, 8 Dec 2026). */
+/* The painting's edge melts into the ink: down its foot on a phone held
+   upright, down its left side beside the words elsewhere. */
+.hero-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--ink) 0%, transparent 22%);
+}
+/* "Free to play": a cream clipping, as the game's Lobby pins its notes. */
 .stickers {
   position: absolute;
-  z-index: 2;
-  right: max(14px, env(safe-area-inset-right, 0px));
-  top: 12px;
+  z-index: 3;
+  top: calc(100% + 12px);
+  left: max(20px, env(safe-area-inset-left, 0px));
   display: flex;
   align-items: center;
   gap: 12px;
@@ -471,30 +484,22 @@ body::before {
 .sticker {
   display: block;
   padding: 7px 12px 6px;
-  background: var(--hot-fill);
-  color: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
   font: 400 1.05rem/1 var(--display);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  transform: rotate(-4deg);
-  box-shadow: 4px 4px 0 var(--ink);
+  transform: rotate(-3deg);
 }
 .hero-in {
   grid-area: in;
+  position: relative;
   display: grid;
   gap: 12px;
   justify-items: start;
   align-content: center;
   min-width: 0;
-}
-.hero {
-  display: grid;
-  grid-template-areas: "frame" "in" "new" "fine";
-  row-gap: 14px;
-  padding-bottom: 26px;
-}
-.hero-frame {
-  grid-area: frame;
+  padding-top: 112px;
 }
 .hero-in,
 .hero > .new,
@@ -502,45 +507,31 @@ body::before {
   padding-left: max(20px, env(safe-area-inset-left, 0px));
   padding-right: max(20px, env(safe-area-inset-right, 0px));
 }
-.hero-in {
-  padding-top: 8px;
-}
 /* The wordmark with its "CREATURE BATTLES" ribbon (marketing art, owner's
-   pick, 8 Dec 2026; scripts/wordmark/build.py), where the eyebrow was. Its
-   picture has room round the letters, so it steps left by that much (61 of
-   640) to line its ink up with the words under it. */
+   pick, 8 Dec 2026; scripts/wordmark/build.py). On a phone held upright it
+   stands at the right of the "Free to play" row. */
 .hero-logo {
-  width: clamp(200px, 52vw, 280px);
-  margin: -6px 0 -4px;
+  position: absolute;
+  top: 2px;
+  right: max(20px, env(safe-area-inset-right, 0px));
+  width: 160px;
+  margin: 0;
 }
 .hero-logo img {
   display: block;
   width: 100%;
   height: auto;
-  margin-left: -9.5%;
 }
 .hero h1 {
   font-size: clamp(2.5rem, 10.5vw, 4.6rem);
-  line-height: 0.96;
-  color: var(--ink);
-}
-.hero h1 .hi {
-  display: inline-block;
-  padding: 0.03em 0.14em 0;
-  margin: 0.04em 0 0.04em -0.04em;
-  background: var(--ink);
-  color: var(--brand);
-  transform: skewX(-8deg);
-}
-.hero h1 .hi > span {
-  display: inline-block;
-  transform: skewX(8deg);
+  line-height: 1;
+  color: var(--paper);
 }
 .lede {
   font-size: clamp(1.02rem, 2.4vw, 1.2rem);
   font-weight: 500;
   max-width: 34em;
-  color: rgba(13, 13, 15, 0.88);
+  color: var(--paper);
 }
 .cta {
   display: flex;
@@ -548,26 +539,19 @@ body::before {
   gap: 14px 16px;
   margin-top: 4px;
 }
-.hero .btn-play {
-  --btn-bg: var(--ink);
-  --btn-ink: var(--brand);
-}
-.hero .btn-ghost {
-  --btn-ink: var(--ink);
-}
-.hero .btn-ghost:hover {
-  --btn-bg: var(--ink);
-  --btn-ink: var(--brand);
-  box-shadow: inset 0 0 0 2px var(--ink);
+/* Neighbouring buttons share one size: the widest label's. */
+.hero .cta .btn {
+  min-width: 11.2em;
 }
 .fine {
   grid-area: fine;
   font-size: 0.95rem;
   font-weight: 500;
-  color: rgba(13, 13, 15, 0.86);
+  color: var(--dim);
 }
-/* What's new: a red "New" sticker and a link for each new thing, each
-   leading to where the page shows it (site.js opens its tab). */
+/* What's new: a "New" tag in the game's colour for new things (--tx-new)
+   and a link for each, each leading to where the page shows it (site.js
+   opens its tab). */
 .new {
   grid-area: new;
   display: flex;
@@ -581,13 +565,12 @@ body::before {
 }
 .new-tag {
   padding: 6px 10px 5px;
-  background: var(--hot-fill);
-  color: var(--paper);
+  background: var(--tx-new);
+  color: var(--ink);
   font: 400 1rem/1 var(--display);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  transform: rotate(-4deg);
-  box-shadow: 3px 3px 0 var(--ink);
+  transform: rotate(-3deg);
 }
 .new-list a,
 .new-list span {
@@ -595,13 +578,14 @@ body::before {
   place-items: center;
   min-height: 44px;
   padding: 0 13px;
-  background: var(--ink);
+  background: var(--ink-2);
   color: var(--paper);
   font: 400 0.98rem/1 var(--display);
   letter-spacing: 0.05em;
   text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
+  box-shadow: inset 0 0 0 1px var(--line-2);
   clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
   transition:
     background-color 0.15s,
@@ -609,39 +593,12 @@ body::before {
 }
 .new-list span {
   background: transparent;
-  color: var(--ink);
-  box-shadow: inset 0 0 0 2px var(--ink);
   clip-path: none;
 }
 .new-list a:hover,
 .new-list a:focus-visible {
-  background: var(--hot-fill);
-}
-/* "Free to play" never over a fighter (owner, 26 Nov: no
-   words on the art): under the painting on a phone held upright, beside it
-   on one held sideways; on a desktop they hang over the frame's top edge. */
-@media (max-width: 599px) {
-  .stickers {
-    top: calc(100% + 12px);
-    left: max(20px, env(safe-area-inset-left, 0px));
-    right: auto;
-  }
-  /* The wordmark stands at the right of the "Free to play" row, not on a
-     row of its own, so Play and what's new stay on the first screen. */
-  .hero-in {
-    position: relative;
-    padding-top: 112px;
-  }
-  .hero-logo {
-    position: absolute;
-    top: 2px;
-    right: max(20px, env(safe-area-inset-right, 0px));
-    width: 160px;
-    margin: 0;
-  }
-  .hero-logo img {
-    margin-left: 0;
-  }
+  background: var(--paper);
+  color: var(--ink);
 }
 /* A narrow phone: the two buttons side by side, one size. */
 @media (max-width: 480px) {
@@ -652,94 +609,112 @@ body::before {
     gap: 12px;
   }
   .hero .cta .btn {
+    min-width: 0;
     padding-inline: 10px;
     font-size: 1.15rem;
   }
 }
-/* Wide screens and phones held sideways: the painting (never narrower than
-   a painting, so its whole width shows) with the New strip under it, and
-   the words beside them, so Play and what's new are on the first screen. */
+/* Wide screens and phones held sideways: the words on the ink at the left,
+   the painting bleeding off the right edge and the top, its left side
+   melting into the ink behind the words' column. */
 @media (min-width: 900px) and (min-height: 501px) {
   .hero {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    grid-template-areas: "frame in" "new in" ". fine";
-    grid-template-rows: auto 1fr auto;
+    grid-template-columns: minmax(0, 4.6fr) minmax(0, 7.4fr);
+    grid-template-areas: "in frame" "new frame" "fine frame";
+    grid-template-rows: 1fr auto auto;
     align-items: start;
-    column-gap: 40px;
-    row-gap: 18px;
-    padding: calc(var(--bar-h) + env(safe-area-inset-top, 0px) + 26px)
-      max(20px, env(safe-area-inset-right, 0px), calc((100% - 1140px) / 2)) 34px
+    column-gap: 0;
+    row-gap: 16px;
+    padding: calc(var(--bar-h) + env(safe-area-inset-top, 0px) + 28px) 0 40px
       max(20px, env(safe-area-inset-left, 0px), calc((100% - 1140px) / 2));
+  }
+  .hero-frame {
+    align-self: start;
+    margin-top: calc(
+      -1 * (var(--bar-h) + env(safe-area-inset-top, 0px) + 28px)
+    );
+    margin-left: -4%;
+  }
+  /* Room for the painting's whole height here (3:2, as painted): every
+     fighter is in it, so the frame no longer needs its 1.9:1 crop. */
+  .hero-art {
+    aspect-ratio: 1.5;
+  }
+  .hero-art::after {
+    background:
+      linear-gradient(to right, var(--ink) 0%, transparent 16%),
+      linear-gradient(to top, var(--ink) 0%, transparent 18%),
+      linear-gradient(to bottom, var(--ink) 0%, transparent 12%);
   }
   .hero-in,
   .hero > .new,
   .hero > .fine {
-    padding: 0;
+    position: relative;
+    z-index: 4;
+    padding: 0 24px 0 0;
   }
   .hero-in {
-    align-self: center;
+    align-self: end;
+    padding-top: 0;
   }
-  .hero > .fine,
-  .hero > .new {
-    align-self: start;
+  .hero-logo {
+    position: static;
+    width: clamp(170px, 14vw, 210px);
+    margin: 0 0 2px -4%;
   }
-  .hero-art {
-    aspect-ratio: 1.9;
-    border: 4px solid var(--ink);
-    box-shadow: 12px 12px 0 var(--ink);
+  .hero .cta .btn {
+    min-width: 10.2em;
   }
   .stickers {
-    left: 20px;
-    right: auto;
-    top: -14px;
+    top: calc(var(--bar-h) + env(safe-area-inset-top, 0px) + 20px);
+    left: 4%;
   }
   .hero h1 {
-    font-size: clamp(2.8rem, 4.4vw, 4.4rem);
-  }
-  .hero > .new {
-    margin-top: 6px;
+    font-size: clamp(2.5rem, 3.6vw, 3.6rem);
   }
 }
 @media (min-width: 600px) and (max-height: 500px) and (orientation: landscape) {
   .hero {
-    grid-template-columns:
-      min(52%, calc((100svh - var(--bar-h) - 116px) * 1.9))
-      minmax(0, 1fr);
-    grid-template-areas: "frame in" "new new";
+    grid-template-columns: minmax(0, 1fr) min(
+        56%,
+        calc((100svh - var(--bar-h) - 64px) * 1.9)
+      );
+    grid-template-areas: "in frame" "new new";
     align-content: start;
-    column-gap: 22px;
+    column-gap: 0;
     row-gap: 10px;
-    padding: calc(var(--bar-h) + env(safe-area-inset-top, 0px) + 12px)
-      max(16px, env(safe-area-inset-right, 0px)) 16px
+    padding: calc(var(--bar-h) + env(safe-area-inset-top, 0px) + 12px) 0 16px
       max(16px, env(safe-area-inset-left, 0px));
+  }
+  .hero-frame {
+    margin-left: -10%;
+  }
+  .hero-art::after {
+    background:
+      linear-gradient(to right, var(--ink) 0%, transparent 24%),
+      linear-gradient(to top, var(--ink) 0%, transparent 14%);
   }
   .hero-in,
   .hero > .new {
-    padding: 0;
+    position: relative;
+    z-index: 4;
+    padding: 0 16px 0 0;
+  }
+  .hero > .new {
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
   }
   .hero-in {
     gap: 10px;
     padding-top: 0;
   }
-  .hero-art {
-    aspect-ratio: 1.9;
-    border: 3px solid var(--ink);
-    box-shadow: 6px 6px 0 var(--ink);
-  }
-  .stickers {
-    top: 0;
-    left: calc(100% + 22px);
-    right: auto;
-    gap: 8px;
-    white-space: nowrap;
-  }
-  /* The stickers stand where the eyebrow was: the painting and the words
-     share one short row. */
-  .hero-in {
-    padding-top: 36px;
-  }
-  .hero-in > :is(.eyebrow, .hero-logo) {
+  .hero-logo {
     display: none;
+  }
+  /* On the painting's ink-faded left edge, clear of every fighter. */
+  .stickers {
+    top: 6px;
+    left: 4%;
+    white-space: nowrap;
   }
   .sticker {
     font-size: 0.9rem;
@@ -767,7 +742,11 @@ body::before {
     padding: 0 9px;
     font-size: 0.9rem;
   }
+  .hero .cta {
+    gap: 10px;
+  }
   .hero .cta .btn {
+    min-width: 7.6em;
     min-height: 46px;
     padding-inline: 18px;
     font-size: 1.15rem;
@@ -778,6 +757,7 @@ body::before {
     display: none;
   }
 }
+
 /* ---------- Hero gallery: the game's loading paintings in turn ----------
    (owner, 29 Nov). The one on show fades in over the last and drifts a
    little closer. The first keeps its own framing above; the others fill
@@ -845,7 +825,7 @@ body::before {
   z-index: 3;
   left: 12px;
   bottom: 12px;
-  box-shadow: 3px 3px 0 var(--brand);
+  box-shadow: inset 0 0 0 1px var(--line-2);
 }
 /* Previous, where it is (with the time to the next as a bar), next. */
 .hero-nav {
@@ -858,7 +838,7 @@ body::before {
   height: 44px;
   background: var(--ink);
   color: var(--paper);
-  box-shadow: 3px 3px 0 var(--brand);
+  box-shadow: inset 0 0 0 1px var(--line-2);
 }
 .hero-step {
   display: grid;
@@ -931,7 +911,7 @@ a.btn-play {
   overflow: visible;
 }
 .hero a.btn-play {
-  --glow: var(--hot);
+  --glow: var(--gold-top);
 }
 a.btn-play::before {
   content: "";
@@ -957,14 +937,6 @@ a.btn-play::after {
   background-size: 260% 100%;
   background-position: 115% 0;
   pointer-events: none;
-}
-.hero a.btn-play::after {
-  background-image: linear-gradient(
-    105deg,
-    transparent 38%,
-    rgba(255, 216, 74, 0.55) 50%,
-    transparent 62%
-  );
 }
 :root:not([data-motion="paused"]) a.btn-play::before {
   animation: play-glow 2.4s ease-in-out infinite;
@@ -1012,18 +984,6 @@ a.btn-play:focus-visible::before {
   margin-bottom: clamp(18px, 2.6vw, 30px);
   max-width: 760px;
 }
-/* The section's number, outlined and huge, behind its title. */
-.head[data-n]::before {
-  content: attr(data-n);
-  position: absolute;
-  left: -0.05em;
-  top: -0.6em;
-  z-index: -1;
-  font: 400 clamp(5rem, 14vw, 10rem) / 0.8 var(--display);
-  color: transparent;
-  -webkit-text-stroke: 2px var(--line-2);
-  pointer-events: none;
-}
 .head h2 {
   font-size: clamp(2.2rem, 6vw, 4rem);
   line-height: 0.92;
@@ -1040,9 +1000,6 @@ a.btn-play:focus-visible::before {
     font-size: 0.98rem;
     line-height: 1.45;
   }
-}
-.head h2 .hi {
-  color: var(--brand);
 }
 .sub {
   color: var(--dim);
