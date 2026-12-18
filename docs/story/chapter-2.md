@@ -118,7 +118,7 @@ them used in chapter 1.
 
 **In Vietnamese:** "bạn" to the player; the champions say "mình" (as in
 their Lobby lines); Tidelotl says **"trẫm"** for laughs and slips to
-**"em"** when it is scared (panels 15 and 17; 01-world-bible.md, "Voices");
+**"em"** when it is scared (panel 15; 01-world-bible.md, "Voices");
 Captain Barnacle, the elder, calls the player "nhóc"; the kids say "tụi
 con" to Coral and "bạn" to you.
 
@@ -251,8 +251,10 @@ Notes:
 
 - **Every star goal is a fact the server counts:** time; hazard hits on
   the enemy (T1's pond surges hitting Tidefin); gems knocked loose from
-  you (T2); downs, allies' dizzy spells included; time on the frozen lake,
-  which the court's own slide already tracks (T4); bubbles popped and the
+  you (T2); downs, allies' dizzy spells included; standing on the frozen lake
+  (T4: the lake is a court hazard the simulation applies, `frozenLake` in
+  `ARENAS`, so the server knows who is on it; counting it per round is
+  new, not checked); bubbles popped and the
   fighter each was aimed at (T5); the Freeze status on you (T6); the
   element of your pick (T6: Cindrake or Pyranda); damage taken in a wave
   (T7); strands (T8: the raid's own feat, `feat()` in
