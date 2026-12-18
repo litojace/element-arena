@@ -66,6 +66,14 @@ The story needs the other direction:
   new version"** (vi: "Chương này cần bản mới"), and the same two cases as
   the update notice: Update (opens the App Store page) when the store has
   a newer version, "on its way" when it doesn't yet.
+- **Release dates, announced.** Each row of the list may carry the
+  chapter's planned date (US Pacific). While a chapter is not yet out, the
+  next-chapter card after a cliffhanger and its medallion on the world map
+  say when ("Chapter 3 · out next Friday"; vi "Chương 3 · ra thứ Sáu tuần
+  sau"), or "Coming soon" without a date. The date comes from the server,
+  so it can move without an app release. There is no energy and no timer:
+  the releases are the pace (the owner's decision, 18 Dec;
+  [02-chapters.md](02-chapters.md), "Pacing: no energy").
 - **A browser** always has the newest client (the web build reloads:
   `pwa.ts`), so the web gets a chapter the day its release flag turns on;
   the app gets it when the player updates. Release a chapter's flag only
@@ -341,18 +349,40 @@ one module of its own.
 `apps/client/src/themes/poster/story.css`, every selector under
 `:root[data-ui="poster"]`.
 
-- A **panel** is a row: a layout (wide, close, split, full-colour), a
-  backdrop (a region painting or a court's ground art), actors (who, pose,
-  mood, facing, which slot; `"you"` for the player), bubbles (who, line
-  key), lettered sound (text, colour token, tilt), a caption.
+**A motion comic, with the game's real rigs, not a video** (the owner's
+decision, 18 Dec, about 11:45 AM PT, as the lead relayed). Panels are
+drawn and then moved on screen: a camera that pushes, pans and pulls;
+layers at three depths that slide apart (parallax); rigs that play their
+poses and change mood; bubbles that fade in in order; lettered sound that
+lands; a shake on a hit. Nothing is a video file, so every panel stays in
+six languages, in the player's own champion and skin, and small.
+
+- A **panel** is a row: a layout (wide, close, split, full-colour), a shot
+  and angle (for the artist; 07-chapter-template.md, section 10), a
+  backdrop in three layers (far, middle, near, each with a depth factor
+  for parallax, from a region painting or a court's art), actors (who,
+  pose, mood, facing, place; `"you"` for the player), bubbles (who, line
+  key, order), lettered sound (text, colour token, tilt, when), a caption,
+  and a **timeline**: camera keyframes (from, to, seconds, easing), each
+  actor's pose and mood changes by the second, when each bubble and each
+  lettered sound comes in, a shake (none, light, strong), sound cues, and
+  the panel's duration. After its duration a panel waits for a tap.
 - **Actors are the game's rigs**, in the rig's own poses
-  (`AnimationState`: idle, wave, hurt, victory, dash, the attacks) and
-  moods (`Mood`: happy, hurt, dizzy, focus), in the player's own skin where
-  the actor is "you". Each is painted once to pixels when the comic opens
-  and placed as a picture: a canvas never gets an SVG image in a frame
+  (`AnimationState` in `animation/controller.ts`: idle, blink, walk, run,
+  wave, hurt, defeat, victory, dash, jump, land, the attacks) and moods
+  (`Mood`: happy, hurt, dizzy, focus), in the player's own skin where the
+  actor is "you". They move the way the Lobby's stages move them: the
+  rig's parts are painted once to pixels (`animation/rig-raster.ts`) and
+  posed each frame, so a canvas never gets an SVG image in a frame
   (CLAUDE.md, "Keeping battles smooth"; docs/network-performance.md,
-  section 28). The stage rigs' painter (`animation/rig-raster.ts`) is the
-  path.
+  section 28; `tests/visual/stage-rig-pixels.spec.ts` after changing what
+  it draws). A chapter's panels, layers and rigs are painted behind the
+  loading cover before the first panel shows: nothing is painted or
+  fetched while the comic plays.
+- **The camera and the layers** move on one canvas; bubbles, captions and
+  lettered sound are laid over it in the page (so `t()`, the Poster fonts
+  and the Vietnamese clearance apply) and move with the camera. Shake is
+  the camera's, never the words'.
 - **Poster vocabulary it reuses:** the halftone (`--board-dots`), the ray
   burst (`play-modes.css`), ink panels, the lettering of the ultimate's
   name (`battle/ult-callout.ts`: heavy italic with a stroke in a colour).
@@ -369,17 +399,27 @@ one module of its own.
   one-line name tag gets the room above its marks
   (`themes/poster/vietnamese.css`). Bubble text wraps; nothing is cut with
   "…".
-- **Reading it:** a tap anywhere goes on; hold Skip to leave; a comic seen
-  once can be read again from the Notebook. Reduce motion: panels cut in,
-  no slide. Panels fade in; lettered sound never blinks.
+- **Reading it:** a tap anywhere goes on (a tap during a panel's motion
+  finishes it at once); hold Skip to leave; a comic seen once can be read
+  again from the Notebook. Panels fade in; lettered sound never blinks;
+  nothing flashes more than three times a second.
+- **Reduce motion** (`reducedMotion()`, the player's own switch): the
+  camera cuts to each keyframe instead of moving, the layers don't slide,
+  nothing shakes, lettered sound appears without its ramp; rigs still
+  change pose, as the stages' do.
+- **Sound:** the panel's cues, from the game's own sound effects where one
+  fits; a new sound is listed in the chapter's document. No background
+  bed under the comic, by the same choice as the courts.
 - **Dialogue in the region** (a resident's two lines) is the same bubble
   drawn on the region's canvas, as the Plaza draws chat bubbles
   (`chat/bubble-text.ts`, `bubbleLines`).
 
 Checks: a language spec per chapter at 667×375 in Spanish and Vietnamese
 (`expectMarksWhole`, `tests/visual/clearance.ts`), `poster-contrast`, the
-font-fallback check on every panel, and a spec that opening a comic
-fetches and paints nothing after its first frame.
+font-fallback check on every panel, a spec that opening a comic fetches
+and paints nothing after its first frame, a frame-time spec by the pattern
+of the Lobby's for a panel in motion on a small phone, and a spec that
+Reduce motion moves no camera and shakes nothing.
 
 ## 5. Walking a region (client, the largest part)
 

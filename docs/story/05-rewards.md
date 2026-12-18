@@ -212,18 +212,22 @@ can't be bought, beside 9,440 coins that can be spent.
 
 ## Pacing
 
-No daily cap is proposed. The game's caps (15 paid matches, 5 paid raids)
+**No energy system and no daily cap: the owner's decision** (18 Dec, about
+11:30 AM PT, as the lead relayed; [02-chapters.md](02-chapters.md),
+"Pacing: no energy"). The game's caps (15 paid matches, 5 paid raids)
 exist because those can be repeated for ever; the story can't. Pacing
-comes from two things instead:
+comes from three things instead:
 
-- chapters will reach players one at a time as they are built, weeks
-  apart; and
-- each chapter opens only when the one before it is cleared.
+- chapters reach players one at a time, a few weeks apart (each is an App
+  Store release), with the next one's date announced in the game;
+- each chapter opens only when the one before it is cleared; and
+- the cliffhangers, the Encores and each chapter's one-time rewards bring
+  players back.
 
-If the owner wants a dial for later, when all eight are out and a new
-player could take 6,200 coins in a long day: open one chapter per Pacific
-day per account. It costs one check in the function that opens a chapter,
-and changes no number above.
+In reserve, not built: when several chapters are out and players run out
+of story too fast, the next chapter opens one Pacific day after the one
+before it is cleared. It costs one check in the function that opens a
+chapter, and changes no number above.
 
 ## The leaner option (not chosen)
 

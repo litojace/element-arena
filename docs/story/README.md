@@ -57,6 +57,31 @@ chuyển lời; tôi không đọc trực tiếp tin nhắn gốc):
   - màu của chế độ: `--mode-story`, xanh lá;
   - mở khoá ở cấp 7.
 
+**Đã chốt thêm ngày 18/12** (chủ game nhắn trong session của LEAD, LEAD
+chuyển lời nguyên văn; tôi không đọc trực tiếp tin nhắn gốc):
+
+- 11:25 sáng PT: "T muốn cốt truyện đc design và vẽ thật chi tiết, đẹp,
+  hấp dẫn, và chuyên nghiệp, làm cho người chơi cứ muốn chơi tiếp để xem
+  câu chuyện đi tới đâu nha." Vì vậy mỗi chương kết bằng một móc treo
+  (cliffhanger), và câu hỏi của móc treo được trả lời ở chương sau. Có bảng
+  câu hỏi bí ẩn xuyên bảy chương (câu nào mở ở chương nào, đóng ở chương
+  nào). Mỗi chương có một khoảnh khắc riêng, và truyện leo thang có chủ
+  đích (02-chapters.md, "The mystery thread"). Khuôn chương đặt chuẩn
+  truyện tranh: số khung, cỡ cảnh, góc máy, biểu cảm, nền ba lớp, ghi chú
+  vẽ (07-chapter-template.md, mục 10).
+- khoảng 11:30 sáng PT, "Ok ko thêm năng lượng, làm theo đề xuất": **không
+  có hệ thống năng lượng.** Nhịp chơi đến từ việc ra từng chương, mỗi
+  chương cách nhau vài tuần, và ngày ra chương được báo trước trong game
+  ("Chương 3 · ra thứ Sáu tuần sau"). Người chơi quay lại vì móc treo, vì
+  mức Encore (chỉ danh hiệu và khung) và vì phần thưởng một lần mỗi chương.
+  Có sẵn một phương án dự phòng nhưng chưa làm: chương sau mở 1 ngày sau
+  khi xong chương trước, chỉ bật nếu người chơi hết nội dung quá nhanh.
+- khoảng 11:45 sáng PT, "Ok làm theo đề xuất": **truyện tranh động (motion
+  comic) dùng rig thật của game, không làm video.** Camera lia, các lớp
+  cảnh trượt theo chiều sâu (parallax), rig cử động và đổi biểu cảm, bóng
+  thoại hiện dần, rung khi va chạm. Mỗi khung có ghi chú chuyển động
+  (camera, rig, chữ hiệu ứng, âm thanh, thời lượng) (04-systems.md, mục 4).
+
 **Bốn hình mockup:** bạn đã xem bản tiếng Việt (hình 2 và 3 là bản đã sửa
 ở commit `79d526a`) và không yêu cầu sửa gì. Đây chưa phải là duyệt màn
 hình: khi xây, các session sẽ mang màn hình thật về cho bạn duyệt.

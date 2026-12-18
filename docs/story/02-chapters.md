@@ -253,6 +253,68 @@ was fair.
 player in front. At the bottom is Fawnfare, hooves over its mouth, who
 thinks they have come to make it stop. They have.
 
+## The mystery thread
+
+The owner (18 Dec, 11:25 AM PT): the story should make players "keep
+wanting to play to see where it goes". So every chapter ends on a
+cliffhanger, and the cliffhanger's question is answered in the next
+chapter, while a few longer questions run under the whole season.
+
+**Short loops** (asked by one chapter's cliffhanger, answered early in the
+next): who sent the royal order (ch1 → ch2: Tidelotl); why the lanterns
+went out (ch2 → ch3: Inkpurr); why everyone falls asleep (ch3 → ch4:
+Snoozaku); where to start looking (ch4 → ch5: Prismell saw it hide); who
+sees everything from up there (ch5 → ch6: Lumiwick); the storm (ch6 → ch7:
+the Twins); what is down there (ch7 → the finale).
+
+**Long questions**, opened and closed:
+
+| #   | The question, as the player feels it          | Opens                                          | Kept alive                                            | Answered                                                                   |
+| --- | --------------------------------------------- | ---------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------- |
+| M1  | Why has the Hum gone wrong?                   | ch1, panel 5 ("The Hum's gone wonky")          | every chapter                                         | finale: nothing was broken; the scale was one note short                   |
+| M2  | What is under the Coliseum?                   | ch1: "It's under me"; the cliffhanger's hum    | ch4's dream "nobody's"; ch6 "Under where you started" | ch7's cliffhanger points there; the finale's stage 3 shows it              |
+| M3  | Who is "the gardener" who fixed it last time? | ch2's cliffhanger (Terradon's bottle)          | ch2 Mossloth asleep: "Things grow."                   | finale: Mossloth planted a seed, and forgot                                |
+| M4  | What does Mystowl know?                       | ch3's cliffhanger ("Not yet.")                 | ch4's turn: it looks at its tea and says nothing      | finale: "I didn't say. You wouldn't have listened. You're listening now."  |
+| M5  | What is the wrong note?                       | ch4's turn and cliffhanger                     | ch5–7: it hides, a Keeper protects it                 | finale, stage 3: Fawnfare, terrified of the party                          |
+| M6  | Why won't Lumiwick let them snuff it?         | ch6's cliffhanger ("Don't let them snuff it.") | ch7: Cindrake walking ahead                           | finale: a lantern that feared going out knew a small light when it saw one |
+| M7  | Why does Acorn hum just one note?             | ch1, panel 8 (never asked aloud)               | Sproutlings humming, as they always have              | after the story: every Sproutling's hum is in tune (hindsight, never told) |
+
+**The climb.** Chapters 1–3, a Keeper's trouble at a time, each bigger
+than the last (a road, a sea, a whole garden that can't find itself);
+chapter 4 the turn, the hunt begins and it reaches home; chapters 5–7 the
+hunt closes in while it starts to look less right (the Plaza falters, a
+Keeper refuses to help, the scale won't finish); the finale, the hunt
+reaches the bottom, and the player has been leading it.
+
+**Each chapter has its own moment** (its page, below), something seen,
+not said, and different every time: walking into a circle, popping a king,
+not hitting a copy, stepping on mochi, a grey rainbow, a landing in a
+tail, three strikes at once, a baby's headbutt.
+
+## Pacing: no energy
+
+**The owner's decision** (18 Dec, about 11:30 AM PT, as the lead relayed:
+"Ok ko thêm năng lượng, làm theo đề xuất"):
+
+- **No energy system.** Nothing in the story waits on a timer, a refill
+  or a ticket. A player with an evening can play a whole chapter.
+- **The pace is the releases.** Chapters come out one at a time, a few
+  weeks apart, as each passes Apple's review (04-systems.md, section 0.5).
+  The next chapter's release date is announced in the game when it is set:
+  on the next-chapter card after a cliffhanger and on the world map
+  ("Chapter 3 · out next Friday"; vi "Chương 3 · ra thứ Sáu tuần sau").
+- **What brings players back:** the cliffhanger at each chapter's end,
+  the Encores (titles and frames only), and each chapter's one-time
+  rewards.
+- **In reserve, not built:** the next chapter opens one Pacific day after
+  the one before it is cleared, switched on only if players run out of
+  story too fast once several chapters are out (05-rewards.md, "Pacing").
+
+Why: the story is a fixed amount of content that pays once, so there is
+nothing to ration; an energy gate would stop a player exactly when a
+cliffhanger has made them want more, which is the feeling the owner asked
+for. The weeks between releases already set the pace.
+
 ## Story stages vs the daily missions
 
 A story stage is filed with its own match kind, not as a bot match: it
@@ -307,6 +369,15 @@ vi: "Núi Thì Không Nhờ Ai" · Keeper: Cragmuff · full detail in
   before, on **Cragmuff**. Nothing tells you to. You, Wombolder and
   Terradon walk in and stand with it. The weight lands, split four ways,
   and nobody falls.
+- **Moment:** the last gold circle forms on Cragmuff, nothing tells you
+  to, and you walk in.
+- **Rise:** from "a rock in the road" to "the ground itself is humming
+  wrong, and the mountain has been holding it alone".
+- **Cliffhanger** (two panels). Night. Under the Coliseum the ground hums
+  back, once, wrong; Cragmuff's ear flicks, and it says nothing. Morning:
+  Pillarfoot's well, dry for a hundred years, is full of seawater, and a
+  bubble bobs in it with a royal seal: **"BY ROYAL ORDER: TUSSLERS KEEP
+  OUT."** Who sent it is chapter 2's first answer.
 - **Plaza:** the fountain's amber jet; a Pillarfoot stonemason takes up a
   bench.
 
@@ -363,8 +434,17 @@ vi: "Lúc Triều Rút" · Keeper: Tidelotl
   Lost if it crosses: the tide walks in, and the phase starts over with
   Tidefin's "Again. Faster." The island grows (the raid's Spring Tide makes
   islands bigger) until all four of you fit on it, and the tide comes back.
-- **Side quests** (sketch): the boat on the bakery roof; a message in a
-  bottle that is 200 years late (Terradon's handwriting); Mossloth's
+- **Moment:** you pop the king out of its own bubble, the way it taught
+  you to pop a friend; then Tidefin, who always leaves first, sits down.
+- **Rise:** the trouble is not one Keeper's any more: a second note has
+  slipped, and the Keeper blames you.
+- **Cliffhanger.** At the Idol Steps, the ebb leaves a bottle: Terradon's
+  handwriting, two hundred years late. "Last time the Hum slipped, the
+  gardener fixed it. Ask the—" The rest has washed off. Across the water to
+  the east, the lanterns of Inkwell Gardens go out, one by one. Why is
+  chapter 3's answer; who the gardener is waits for the finale.
+- **Side quests** (sketch): the boat on the bakery roof; fishing up the
+  rest of Terradon's letters (the cliffhanger's bottle had company); Mossloth's
   seedlings keep getting flooded, and it isn't worried ("Things grow.").
 
 ## Chapter 3 · Shadow · "The One With the Shadow"
@@ -424,6 +504,14 @@ vi: "Đứa Có Bóng" · Keeper: Inkpurr
   have another."). Hang it beside the real one and stand in its light
   until the count runs out (the same seconds in lantern light that cleanse
   a curse in the raid). The copies walk back into it one by one.
+- **Moment:** in the dark yard full of copies, one has a shadow, and you
+  don't hit it.
+- **Rise:** the Keepers can't tell what's wrong even about themselves;
+  something is hiding better than Inkpurr can.
+- **Cliffhanger.** In the teahouse, Mystowl looks into its cup, sees
+  something, and spills it. "Not yet." Then a yawn rolls in from the
+  clouds to the north, and every resident falls asleep mid-sentence. The
+  yawn is chapter 4's answer; what Mystowl saw waits for the finale.
 - **Side quests** (sketch): the lamplighter who is afraid of the dark; the
   teahouse's guest book, signed by the same paw 40 times; a shadow that got
   left behind on a wall (it is yours: S2).
@@ -487,6 +575,14 @@ begins**
   (Astrabun: "Again! I'll pound louder."). The last rune's pad holds no
   strike: Astrabun's mochi is on it. Step on it. Snoozaku wakes, yawning,
   and asks if anyone else is hungry.
+- **Moment:** the last rune's pad holds no strike, only Astrabun's mochi,
+  and you step on it.
+- **Rise:** the turn. It isn't any Keeper. Something out there is a
+  wrong note, and the party sets out to silence it.
+- **Cliffhanger** (the turn's comic, above): the party names the wrong
+  note; the last panel is the Plaza's fountain, every jet dipping at once,
+  at home, where nothing has gone wrong before. Where to start looking is
+  chapter 5's answer.
 - **Side quests** (sketch): return five dreams to their sleepers; the
   airship captain's logbook, each page written asleep; a sheep cloud that
   wandered off.
@@ -550,6 +646,14 @@ vi: "Nhân Vật Chính" · Keeper: Prismell
   beam and into the glass, and the rainbow across the wall is grey, and
   everybody loves it. The comic turns to full colour for one page, and the
   colour is grey.
+- **Moment:** the grey rainbow thrown across the stained glass, and a
+  page of the comic in colour, the colour grey.
+- **Rise:** the wrong note hides from light, and an Echo has reached the
+  Plaza.
+- **Cliffhanger.** Prismell, dimmed, quietly: "Ask the one who sees
+  everything from up there. It hasn't come down in weeks." Then the
+  Plaza: an off-key Echo by the fountain, which pops when you walk up to
+  it, and the fountain falters. Who sees everything is chapter 6's answer.
 - **Side quests** (sketch): the shade-seller with nothing left to sell; a
   snail-sized fan club (Mossloth's snail sent a letter); Halcyra's lost
   monocle, which turns up in a magpie's collection of shiny things.
@@ -606,6 +710,15 @@ vi: "Xuống Đây Đi" · Keeper: Lumiwick
   ring empty for three seconds and the braziers gutter (Cindrake: "Again.
   I'm not even warm yet."). Lumiwick comes down slowly, of its own accord,
   and nobody strikes the open heart. It lands in Pyranda's tail.
+- **Moment:** Lumiwick comes down of its own accord, slowly, and lands in
+  Pyranda's tail.
+- **Rise:** a Keeper knows where the wrong note is and won't help you
+  snuff it: for the first time, the hunt looks less right.
+- **Cliffhanger.** Lumiwick tells the player alone: "…Under where you
+  started." Then, to Pyranda, so quietly the bubble is small: "Don't let
+  them snuff it." To the north the sky goes black with the Twins' storm.
+  The storm is chapter 7's answer; why Lumiwick asked waits for the
+  finale.
 - **Side quests** (sketch): deliver the festival's unsent wishes; 47
   chestnuts, counted (Pyranda's number in the Lobby); the blacksmith's
   forge, cold since the Hum slipped.
@@ -661,6 +774,14 @@ chapter has one duel (T1).
   sync and they ring, once, together. A miss makes the next swing wilder;
   too wild and the ribbon snaps and the phase starts over (Voltkit:
   "Zzt! Again!").
+- **Moment:** three strikes in the same moment, and the twins ring
+  together, once.
+- **Rise:** seven notes back, and the scale still doesn't finish.
+- **Cliffhanger.** TI rings and hangs. Silence where the next note should
+  be. Then, from far below the Coliseum, an answer, off. Crackle: "From
+  under the Coliseum." Cindrake is already walking. The world map's Spire
+  flickers, and the Vale's medallion lights in no Keeper's colour. What is
+  down there is the finale.
 - **Side quests** (sketch): find the tram driver (stuck to the tram);
   re-pair forty odd socks, plus with minus; the works' night-shift band,
   missing its eighth player.
@@ -703,6 +824,9 @@ vi: "Nốt Thứ Tám" · no Keeper to tussle; one to meet
 - **First Tussle's stars** (review point 14), none can be failed: ★ clear
   it; ★★ let it land within ten seconds; ★★★ don't hit it once. The finale
   keeps fifteen stars and the story its 225.
+- **Moment:** a baby's 1-damage headbutt lands, and you let it.
+- **Every question answered** (the table above, "The mystery thread");
+  no cliffhanger, one door left open: one day the newborn grows up.
 - **Last pages.** Auralynx on Aura. Mossloth: "Told you it would sort
   itself out." Terradon: "You said that a hundred years ago." Mossloth:
   "And was I wrong?" The Plaza fountain with eight jets.
