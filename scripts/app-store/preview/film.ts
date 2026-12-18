@@ -40,13 +40,28 @@ export async function freezeClock(page: Page) {
   });
 }
 
-/** One frame of time: the clock and the CSS animations, by 1/FPS s. */
+/** Frames stepped so far, by page (frameMs). */
+const stepped = new WeakMap<Page, number>();
+
+/**
+ * The milliseconds of frame `n` (from 1): whole milliseconds that add up
+ * exactly to n/FPS seconds (33, 33, 34 at 30 fps). Playwright's clock
+ * moves in whole milliseconds and rounds 1000/30 up to 34, so the page's
+ * clock ran 2% fast against the 30-a-second snapshots it was fed: the
+ * client's interpolation kept running into the newest snapshot and
+ * snapping back, and the fighters juddered (owner, 18 Dec).
+ */
+export function frameMs(n: number) {
+  return Math.round((n * 1000) / FPS) - Math.round(((n - 1) * 1000) / FPS);
+}
+
+/** One frame of time: the clock and the CSS animations, by frameMs. */
 export async function step(page: Page) {
-  await page.clock.runFor(1000 / FPS);
-  await page.evaluate(
-    (ms) => (window as any).__stepAnimations?.(ms),
-    1000 / FPS,
-  );
+  const n = (stepped.get(page) ?? 0) + 1;
+  stepped.set(page, n);
+  const ms = frameMs(n);
+  await page.clock.runFor(ms);
+  await page.evaluate((ms) => (window as any).__stepAnimations?.(ms), ms);
 }
 
 /** A clip being written: frames in, a near-lossless H.264 master out. */
@@ -103,20 +118,27 @@ export class Clip {
 
 /**
  * Films `frames` frames: before each, `beforeFrame(page, f)` (an arena
- * tick, a tap), then a 1/FPS step and a screenshot.
+ * tick, a tap), then a 1/FPS step, `afterFrame` (a measurement) and a
+ * screenshot.
  */
 export async function film(
   page: Page,
-  path: string,
+  path: string | null,
   frames: number,
   beforeFrame: (page: Page, f: number) => Promise<void>,
+  afterFrame?: (page: Page, f: number) => Promise<void>,
 ) {
-  const clip = new Clip(path);
+  // No path: the frames are stepped and measured (afterFrame), not filmed.
+  const clip = path ? new Clip(path) : null;
   for (let f = 0; f < frames; f++) {
     await beforeFrame(page, f);
     await step(page);
-    await clip.add((await page.screenshot({ animations: "allow" })) as Buffer);
+    await afterFrame?.(page, f);
+    if (clip)
+      await clip.add(
+        (await page.screenshot({ animations: "allow" })) as Buffer,
+      );
   }
-  await clip.close();
-  return clip.frames;
+  await clip?.close();
+  return frames;
 }

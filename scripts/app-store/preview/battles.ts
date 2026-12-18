@@ -64,6 +64,15 @@ const PATCHES: Record<string, [from: string, to: string, what: string][]> = {
   // The director (director.ts) steers the game camera while
   // window.__previewCam is set: its zoom times z, centred on x, y.
   "battle/arena-scene.ts": [
+    // Playing a seat: "me" is drawn from the server's snapshots, as cast.
+    // The client otherwise predicts "me" from this browser's input (none,
+    // in a film) and keeps correcting toward the snapshots, which reads as
+    // jerky movement (owner, 18 Dec). As scripts/pvp-video's __promoSeat.
+    [
+      "if (!state || !local) return;",
+      "if (!state || !local || window.__previewSeat) return;",
+      "sendInput's guard",
+    ],
     [
       "this.cameras.main.setZoom(view.zoomX * hitZoom, view.zoomY * hitZoom).centerOn(view.x, view.y);",
       "{ const c = window.__previewCam; this.cameras.main.setZoom(view.zoomX * hitZoom * (c?.z ?? 1), view.zoomY * hitZoom * (c?.z ?? 1)).centerOn(c?.x ?? view.x, c?.y ?? view.y); }",
@@ -80,8 +89,14 @@ const PATCHES: Record<string, [from: string, to: string, what: string][]> = {
   ],
 };
 
-/** Installs the film's patches (PATCHES) before the page loads the client. */
+/**
+ * Installs the film's patches (PATCHES) before the page loads the client,
+ * and plays the seat (window.__previewSeat) unless SEAT_PREDICT=1 (to
+ * measure the client's own prediction, measure.ts).
+ */
 export async function steerCamera(page: Page) {
+  if (!process.env.SEAT_PREDICT)
+    await page.addInitScript(() => ((window as any).__previewSeat = true));
   for (const [file, edits] of Object.entries(PATCHES))
     await page.route(
       new RegExp(`/apps/client/src/${file.replace(/[./]/g, "\\$&")}(?:\\?|$)`),

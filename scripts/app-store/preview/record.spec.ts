@@ -15,11 +15,14 @@ import { test } from "@playwright/test";
 import { assertNoFontFallback } from "../../../tests/visual/font-fallback";
 import { IPAD_AGENT, INSET, middayZone, player } from "../scenes";
 import { OUT, PREVIEW_DEVICES } from "./devices";
-import { FPS, film, freezeClock } from "./film";
+import { FPS, film, freezeClock, step } from "./film";
 import { steerCamera } from "./battles";
 import { FILM_CSS, SHOTS } from "./shots";
+import { drawnSpots, motionReport, type Track } from "./measure";
+import { mkdirSync, writeFileSync } from "node:fs";
 
 const devices = process.env.DEVICES?.split(",");
+const MEASURE = process.env.MEASURE;
 const only = process.env.SHOTS?.split(",");
 
 for (const device of PREVIEW_DEVICES.filter(
@@ -55,23 +58,48 @@ for (const device of PREVIEW_DEVICES.filter(
             document.documentElement.style.setProperty(`--safe-${k}`, `${v}px`);
         }, device.inset);
         await page.addStyleTag({ content: FILM_CSS });
+        // The clock stops before the warm-up, so every snapshot, the warm-up's
+        // included, arrives exactly 1/FPS apart on the clock the film steps.
+        // The client's interpolation measures arrivals over ~4 s: a warm-up
+        // on the running clock (irregular arrivals, then a gap) left it
+        // chasing at 0.8–1.6x speed into the shot, and the fighters judder.
+        await freezeClock(page);
         // Warm-up in game time (art, the court, the bots closing in): not filmed.
         const warm = shot.warm ?? 0;
         for (let f = -warm; f < 0; f++) {
           await shot.beforeFrame?.(page, f);
-          await page.clock.runFor(1000 / FPS);
+          await step(page);
         }
+        // Art finishes loading in real time; the game's time stands still.
         await page.waitForTimeout(1500);
         await assertNoFontFallback(page, `${device.name} ${shot.name}`);
         await shot.beforeFilm?.(page);
-        await freezeClock(page);
         const frames = Number(process.env.FRAMES) || shot.seconds * FPS;
+        // MEASURE=1: also where every fighter is drawn, each frame
+        // (measure.ts); MEASURE=only skips the film itself.
+        const track: Track = [];
         const n = await film(
           page,
-          `${OUT}/raw/${device.name}/${shot.name}.mp4`,
+          MEASURE === "only"
+            ? null
+            : `${OUT}/raw/${device.name}/${shot.name}.mp4`,
           frames,
           async (p, f) => shot.beforeFrame?.(p, f),
+          MEASURE
+            ? async (p) => void track.push((await drawnSpots(p)) ?? {})
+            : undefined,
         );
+        if (MEASURE) {
+          mkdirSync(`${OUT}/motion`, { recursive: true });
+          const report = motionReport(track);
+          writeFileSync(
+            `${OUT}/motion/${device.name}-${shot.name}.json`,
+            JSON.stringify({ report, track }),
+          );
+          console.log(
+            `${device.name} ${shot.name} motion: ${JSON.stringify(report)}`,
+          );
+        }
         console.log(`${device.name} ${shot.name}: ${n} frames`);
       } finally {
         await context.close();
