@@ -16,10 +16,12 @@ tune, and each of the seven has reacted the way it knows: the mountain ram
 won't let anyone near, the axolotl floods the town at tea time, the ink cat
 puts every lantern out. You and the champions walk the seven regions and
 tussle with each of them, because here a tussle is how you listen to
-someone. None of them is a villain. Each is scared of the same thing: "the
-wrong note is me."
+someone. None of them is a villain, and each is scared of something of its
+own. Halfway through, the party is sure of one thing: something out there
+is a **wrong note** (vi: nốt sai), and it has to be found and silenced.
+You lead the hunt.
 
-It isn't any of them. The song isn't broken. It is unfinished: a scale
+It isn't any of them, and it isn't a monster. The song isn't broken. It is unfinished: a scale
 that stops one step short. The eighth note has just been born, under the
 roots of the Spire, and it thinks it is ruining everything.
 
@@ -135,14 +137,22 @@ were eight, a living Plaza, more tussles than ever. The song got too big
 for seven notes. Songs grow like everything else.
 
 **What everyone believes instead.** Each Keeper feels the wobble in its own
-note and concludes "I'm the one who's off". None of them says so. Each
-covers for it in the way its character already suggests, and that cover is
-what troubles its region. Nobody is to blame, not even the one making the
-noise.
+note and covers for it in the way its character already suggests, and
+that cover is what troubles its region. Their fears differ, so their
+chapters do (the review's point 4): Cragmuff holds the ground still;
+Tidelotl blames the party's tussling; Inkpurr can't tell which copy is
+itself; Snoozaku is afraid to wake its nightmares; Prismell is afraid of
+being seen grey; Lumiwick has seen where the wobble comes from and won't
+say; the Twins each blame the other. From chapter 4 the party believes
+the wobble is a **wrong note** out there, and hunts it
+([02-chapters.md](02-chapters.md), "The hunt"). Nobody is to blame, not
+even the one making the noise.
 
 **The clue players already own.** Every Sproutling hums the same single
 note. It is the eighth one. They have been trying to teach it to everybody
-all along ("A seedling sprite that hums you back to health").
+all along ("A seedling sprite that hums you back to health"). The story
+never points at it: it is for hindsight, with Pangrove's sprout and
+Acorn's hum, and none of them is coloured or called new on the page.
 
 ## The seven Keepers
 
@@ -153,15 +163,15 @@ raid, solo with two champion allies, with one story-only phase at the end
 in which the raid's signature mechanic changes meaning (described per
 chapter in [02-chapters.md](02-chapters.md)).
 
-| Keeper (as the game describes it)                                    | Teamwork its raid asks for                   | What it believes, and hides                                                                                                                | What that does to the region                                                      | How it is put right                                                                                                                               | Its clue                                                                           |
-| -------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| **Cragmuff**, "grumpy, stubborn mountain ram"                        | Baiting and stacking                         | The ground under its Coliseum hums wrong. A mountain can't be out of tune, so it holds the whole Vale still by itself and lets nobody near | Rockfalls, shut gates, tremors; it charges anyone on the road                     | It is shown the weight can be shared: the party stands **with** it under the falling weight it has carried alone                                  | "It's under me. It was never me."                                                  |
-| **Tidelotl**, "mischievous", "decided it rules the tides"            | Sharing safe ground, rescuing a trapped ally | The tides stopped obeying. Rather than admit it, it claims every flood is on purpose. When the tide goes out, everyone leaves              | Tides at any hour, boats on roofs, townsfolk floating about in bubbles            | It is stranded, small and floppy, and nobody leaves: the party shares its island until the water comes back                                       | "It's not from the sea. The sea would've told me."                                 |
-| **Inkpurr**, "living ink", lost in "the crowd of copies"             | Reading tells, spreading out                 | Its copies have started to smudge, and it has lost track of which one is itself. Lights out, so nobody sees                                | Lanterns out across the gardens, grinning copies everywhere, nobody can find home | It is found by the one thing copies lack, its shadow, and then not hit: someone simply stands beside it in the light                              | "Whatever it is, it has no shadow yet. Too new."                                   |
-| **Snoozaku**, "sleepy", "favorite snack is dreams"                   | Calling out what only one of you can see     | Everyone sleeps badly since the Hum slipped, so it has been eating all the bad dreams. Now it is full of nightmares and can't wake         | The whole cloud town nods off mid-sentence; dreams leak into the day              | Someone finally looks at **its** dream, walks it through, and brings it a snack that isn't a nightmare                                            | "I tasted a dream I don't know. Green. Whoever dreams it has never been awake."    |
-| **Prismell**, "sparkly, main-character snail", heart behind a shield | Forming a relay chain                        | For one moment its rainbows came out grey. It turned the brightness up so far that nobody can look closely                                 | Glare day and night, nobody sleeps, the whole promenade in sunglasses             | Light reaches its heart only when passed friend to friend. A prism doesn't make light: someone has to send it some                                | "It's off-key, darling. It isn't wrong. It's new. I know a debut when I hear one." |
-| **Lumiwick**, "smug", "just won't come down"                         | Being in several places at once              | Its flame flickered. A lantern that lands is a lantern that has gone out, so it stays up and laughs                                        | No hearth stays lit: cold soup, cold forge, the lantern festival called off       | Three braziers held together make a place to land. It comes down, and learns it can go up again when someone holds the string                     | "From up here? One tiny green light, at the Spire's foot. Thought it was a bug."   |
-| **Storm Twins**, "besties tied by a crackling ribbon"                | Pairing up, timing two kills                 | Each is sure the other is the off-key one. They pull opposite ways and neither dares let go of the ribbon                                  | Blackouts and surges, half the town plus and half minus, things stuck to things   | Someone stands on the ribbon between them and carries the charge. They were never pulling apart: both were pulling toward a note that isn't there | "We're the last note. There's supposed to be one more."                            |
+| Keeper (as the game describes it)                                    | Teamwork its raid asks for                   | What it believes, and hides                                                                                                                                                                           | What that does to the region                                                      | How it is put right                                                                                                                                                    | Its clue                                                                                                       |
+| -------------------------------------------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| **Cragmuff**, "grumpy, stubborn mountain ram"                        | Baiting and stacking                         | The ground under its Coliseum hums wrong. A mountain can't be out of tune, so it holds the whole Vale still by itself and lets nobody near                                                            | Rockfalls, shut gates, tremors; it charges anyone on the road                     | It is shown the weight can be shared: the party stands **with** it under the falling weight it has carried alone                                                       | "It's under me. It was never me."                                                                              |
+| **Tidelotl**, "mischievous", "decided it rules the tides"            | Sharing safe ground, rescuing a trapped ally | The tides stopped obeying, and it blames the party: "You lot and your tussling shook my sea." Every flood is a royal decree. When the tide goes out, everyone leaves                                  | Tides at any hour, boats on roofs, townsfolk floating about in bubbles            | Its own bubble drifts out to sea, and the party pops it out the way it pops a friend; then nobody leaves, and they share its island until the water comes back         | "It's not from the sea. The sea would've told me."                                                             |
+| **Inkpurr**, "living ink", lost in "the crowd of copies"             | Reading tells, spreading out                 | Its copies have started to smudge, and it has lost track of which one is itself. Lights out, so nobody sees                                                                                           | Lanterns out across the gardens, grinning copies everywhere, nobody can find home | The party carries the only lantern through copies that try to knock it away, finds the one with a shadow, and doesn't hit it: they stand beside it in the light        | "Whatever it is, it hides better than us. And we're very good."                                                |
+| **Snoozaku**, "sleepy", "favorite snack is dreams"                   | Calling out what only one of you can see     | Everyone sleeps badly since the Hum slipped, so it has been eating all the bad dreams. Now it is full of nightmares and can't wake                                                                    | The whole cloud town nods off mid-sentence; dreams leak into the day              | Someone finally looks at **its** dream, walks it through, and brings it a snack that isn't a nightmare                                                                 | "A dream that's nobody's. Loud. Wrong. It hid when I chewed." (the hunt begins)                                |
+| **Prismell**, "sparkly, main-character snail", heart behind a shield | Forming a relay chain                        | For one moment its rainbows came out grey, and it is terrified of being seen grey. It turned the brightness up so far that nobody can look closely                                                    | Glare day and night, nobody sleeps, the whole promenade in sunglasses             | The party carries its light for it, friend to friend, onto the stained glass, and the grey rainbow it hid is the prettiest one                                         | "I turned my light on it, darling, and it went quiet. Something that hides from a spotlight is up to no good." |
+| **Lumiwick**, "smug", "just won't come down"                         | Being in several places at once              | Its flame flickered. A lantern that lands is a lantern that has gone out, so it stays up and laughs. From up there it has seen where the wrong note hides, and won't say: the party means to snuff it | No hearth stays lit: cold soup, cold forge, the lantern festival called off       | Three braziers held together make a place to land. It comes down, and learns it can go up again when someone holds the string                                          | "I saw where it hides. I'm not telling you. You'll snuff it." Then: "…Under where you started."                |
+| **Storm Twins**, "besties tied by a crackling ribbon"                | Pairing up, timing two kills                 | Each is sure the other is the off-key one. They pull opposite ways and neither dares let go of the ribbon                                                                                             | Blackouts and surges, half the town plus and half minus, things stuck to things   | The party strikes both twins in the same moment, three times, in time with each other. They were never pulling apart: both were pulling toward a note that isn't there | "We're the last note, and something keeps answering us. Off." "From under the Coliseum."                       |
 
 Voices (NEW; bosses have none today):
 
@@ -224,22 +234,28 @@ Every champion appears; all eighteen gather for the last page.
 
 Told to the player in this order, each a beat of the last chapter:
 
-1. **The wrong note is below, not above.** Everyone assumed the answer was
-   at the Spire's summit. Auralynx hears it under their feet: back in
-   chapter 1's Vale, under the Coliseum Cragmuff wouldn't leave.
-2. **It is a someone.** Pangrove digs down. Among the roots: Fawnfare, a
-   wobbly newborn with two antler buds shaped like a tuning fork, humming
-   with its hooves over its mouth. It thinks the party has come to make it
-   stop.
+1. **The hunt reaches the bottom.** The Twins and Lumiwick have pointed
+   the party under the Coliseum, back in chapter 1's Vale, where Cragmuff
+   wouldn't leave. The party goes down to find the wrong note and silence
+   it, Cindrake and Tidefin in front, and the player leading.
+2. **It is a someone, and it is afraid of you.** Pangrove digs down. Among
+   the roots: Fawnfare, a wobbly newborn with two antler buds shaped like a
+   tuning fork, humming with its hooves over its mouth. It thinks the party
+   has come to make it stop. They have. Mystowl, who foresaw it and said
+   nothing all along: "I didn't say. You wouldn't have listened. You're
+   listening now."
 3. **Mossloth planted it, and forgot.** Terradon remembers. Nobody is the
    villain, including the gardener.
 4. **Nothing was broken.** The scale was one note short. "Do re mi fa sol
    la ti…" Everyone has felt that itch all season.
 5. **A note is learned by tussling.** Fawnfare has never tussled, so it has
    never heard its own note against anyone's. The seven Keepers arrive, and
-   each adds its note the way its raid taught (the last stage). Then the
-   newborn's first tussle, with you: its one attack is a tiny headbutt. The
-   stage ends when it lands one. Lettered across the page: **DO!**
+   each plays its note once, fast, the way its raid taught (the Octave, a
+   medley under a minute). Then the newborn's first tussle, with you: its
+   one attack is a tiny headbutt. The stage ends when it lands one.
+   Terradon: "Same note as mine. Higher. That's what a seed does to a
+   mountain." Lettered across the page: **DO!** (vi: **ĐÔ!**): the first
+   note again, an octave up.
 6. **And Aura?** Seven Keepers, eight now, nine elements. "Aura was never a
    note. It's what you hear when two notes meet. No one keeps it. You lot
    have been making it since the Plaza gate."
@@ -381,4 +397,5 @@ if either is wrong:
 | Trailhead (Plaza gate) | Cổng Lên Đường         |                                                            |
 | World Notebook         | Sổ Tay Thế Giới        |                                                            |
 | Fawnfare               | Fawnfare               | names stay names (docs/localization.md)                    |
+| the wrong note         | nốt sai                | what the party hunts from chapter 4 (second pass, 18 Dec)  |
 | the seven region names | see 02-chapters.md     | places are translated, as the courts are ("Võ Đường Trúc") |

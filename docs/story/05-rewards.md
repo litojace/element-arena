@@ -17,38 +17,40 @@ measured when chapter 1 exists.
 
 ### Each of chapters 1–7
 
-| For                                        |     Coins |      XP | Void Shards                          | Also                                                       |
-| ------------------------------------------ | --------: | ------: | ------------------------------------ | ---------------------------------------------------------- |
-| First clear of a stage (T1–T5, T7, S1, S2) |   50 each | 60 each | 2 each, to the champion you won with |                                                            |
-| First clear of the partner's stage (T6)    |        70 |      80 | 2                                    |                                                            |
-| First clear of the Keeper (T8)             |       150 |     150 | 8                                    | the title **\<Keeper\>'s Bestie**; the chapter's **stamp** |
-| A side quest (four)                        |   30 each | 20 each |                                      | a World Notebook page each                                 |
-| All eight collectibles                     |        60 |         |                                      | a Notebook page                                            |
-| Star chest at 10 stars                     |        80 |         |                                      |                                                            |
-| Star chest at 20 stars                     |       120 |         |                                      | the chapter's **portrait frame** (Epic)                    |
-| Star chest at 30 stars                     |       200 |         |                                      | the stamp turns **gold**                                   |
-| **A chapter, everything done**             | **1,200** | **790** | **26**                               | a title, a frame, a stamp, five pages                      |
+| For                                        |     Coins |        XP | Void Shards                          | Also                                                       |
+| ------------------------------------------ | --------: | --------: | ------------------------------------ | ---------------------------------------------------------- |
+| First clear of a stage (T1–T5, T7, S1, S2) |   50 each |  100 each | 2 each, to the champion you won with |                                                            |
+| First clear of the partner's stage (T6)    |        70 |       100 | 2                                    |                                                            |
+| First clear of the Keeper (T8)             |       150 |       200 | 8                                    | the title **\<Keeper\>'s Bestie**; the chapter's **stamp** |
+| A side quest (four)                        |   30 each |   20 each |                                      | a World Notebook page each                                 |
+| All eight collectibles                     |        60 |           |                                      | a Notebook page                                            |
+| Star chest at 10 stars                     |        80 |           |                                      |                                                            |
+| Star chest at 20 stars                     |       120 |           |                                      | the chapter's **portrait frame** (Epic)                    |
+| Star chest at 30 stars                     |       200 |           |                                      | the stamp turns **gold**                                   |
+| **A chapter, everything done**             | **1,200** | **1,180** | **26**                               | a title, a frame, a stamp, five pages                      |
 
 ### The finale
 
-| For                                |        Coins |      XP | Shards | Also                                                                                                                                                                          |
-| ---------------------------------- | -----------: | ------: | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| First clear of stages 1–3          |      60 each | 60 each | 2 each |                                                                                                                                                                               |
-| First clear of "The Octave"        |          150 |     150 | 8      |                                                                                                                                                                               |
-| First clear of "First Tussle"      |          100 |      60 | 2      | the title **Eighth Note** (Legendary); the **Eighth Note** aura and **Octave** entrance (Mythical tier, wearable by every fighter); the Sproutling look **First Note** (Epic) |
-| All eight seeds (its collectibles) |           60 |         |        | a Notebook page                                                                                                                                                               |
-| Star chests at 5, 10 and 15 stars  | 80, 120, 200 |         |        |                                                                                                                                                                               |
-| **The finale, everything done**    |      **890** | **390** | **16** |                                                                                                                                                                               |
+| For                                |        Coins |       XP | Shards | Also                                                                                                                                                                          |
+| ---------------------------------- | -----------: | -------: | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| First clear of stages 1–3          |      60 each | 100 each | 2 each |                                                                                                                                                                               |
+| First clear of "The Octave"        |          150 |      200 | 8      |                                                                                                                                                                               |
+| First clear of "First Tussle"      |          100 |      100 | 2      | the title **Eighth Note** (Legendary); the **Eighth Note** aura and **Octave** entrance (Mythical tier, wearable by every fighter); the Sproutling look **First Note** (Epic) |
+| All eight seeds (its collectibles) |           60 |          |        | a Notebook page                                                                                                                                                               |
+| Star chests at 5, 10 and 15 stars  | 80, 120, 200 |          |        |                                                                                                                                                                               |
+| **The finale, everything done**    |      **890** |  **600** | **16** |                                                                                                                                                                               |
 
 ### Across the whole story
 
-| For                                              | Coins | Also                                                                                                   |
-| ------------------------------------------------ | ----: | ------------------------------------------------------------------------------------------------------ |
-| Chapter 4's Keeper cleared (halfway)             |       | the den **Trailhead Camp**                                                                             |
-| All eight regions' collectibles                  |   150 | the Quillpup look **Trail Scout** (Epic)                                                               |
-| All 28 side quests                               |       | the Shellkin look **Milestone** (Epic)                                                                 |
-| All 225 stars                                    |       | the title **In Tune** (vi: Chuẩn Tông; Mythical tier) and the frame **Octave** (Legendary)             |
-| Friendship with a champion, levels 1, 2, 3 (×18) |       | two new Lobby lines; a comic portrait of that champion for your avatar; **30 shards** of that champion |
+| For                                              | Coins | Also                                                                                                                                                                                       |
+| ------------------------------------------------ | ----: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Chapter 4's Keeper cleared (halfway)             |       | the den **Trailhead Camp**                                                                                                                                                                 |
+| All eight regions' collectibles                  |   150 | the Quillpup look **Trail Scout** (Epic)                                                                                                                                                   |
+| All 28 side quests                               |       | the Shellkin look **Milestone** (Epic)                                                                                                                                                     |
+| All 225 stars                                    |       | the title **In Tune** (vi: Chuẩn Tông; Mythical tier) and the frame **Octave** (Legendary)                                                                                                 |
+| Friendship with a champion, levels 1, 2, 3 (×18) |       | two new Lobby lines; a comic portrait of that champion for your avatar; **30 shards** of that champion. Each level is decided on the server from stages cleared (04-systems.md, section 2) |
+| A chapter's ten Encores (×7)                     |       | a ring round the chapter's stamp                                                                                                                                                           |
+| All seventy Encores                              |       | the title **Perfect Pitch** (vi, working: Cảm Âm Tuyệt Đối) and the frame **Encore** (Legendary)                                                                                           |
 
 ### Totals
 
@@ -60,7 +62,7 @@ measured when chapter 1 exists.
 | **Everything**                     |             **9,440** |
 | of which a first pass of the trail |   about 6,200 (below) |
 
-XP: 7 × 790 + 390 = **5,920**. Shards: 7 × 26 + 16 = **198** to whichever
+XP: 7 × 1,180 + 600 = **8,860**. Shards: 7 × 26 + 16 = **198** to whichever
 champions you played, and 18 × 30 = **540** from friendship, 30 to each
 champion.
 
@@ -133,12 +135,31 @@ all-star items. With today's few players, nearly everyone who starts will
 finish chapter 1; the 30-star chest and the In Tune title are what stay
 rare.
 
-What the XP does besides: 5,920 XP takes a level 7 account to level 21
-(420 coins of level-ups at 30 a level, with the level rewards on the way:
-`levelCoins`, `LEVEL_MILESTONES` in `packages/shared/src/journey.ts`) and
-fills seven Season tiers at 800 XP and 50 coins a tier (350 coins, within
-the month's 30 tiers). So the story's real coin total for a new player is
-near 10,200.
+What the XP does besides: 8,860 XP takes a level 7 account (975 XP) to
+level 25 (9,300 XP; level 26 is 10,000), without counting the Daily
+Spark: 540 coins of level-ups at 30 a level and the level 25 milestone's
+500 coins on the way (`levelCoins`, `LEVEL_MILESTONES` in
+`packages/shared/src/journey.ts`), and eleven Season tiers at 800 XP and
+50 coins a tier (550 coins, within the month's 30 tiers). Those level and
+Season coins are paid once per account by any XP; the story brings them
+sooner, it doesn't add to them.
+
+**Why XP rose in the second pass** (the review's point 15). The first pass
+paid 60 XP a stage, 790 a chapter: over 40–75 minutes, 10–20 XP a minute,
+under a lost PvP match (`PVP_XP.loss` 80 for about three minutes, about
+27 a minute). Now a stage pays 100, the partner 100 and the Keeper 200
+(a ★★★ raid clear's XP: `RAID_XP`, `packages/shared/src/shop.ts`), and
+the finale's stages the same. Coins and shards are unchanged: the 9,440
+coins are the owner's decision (17 Dec), and the shards are already a
+bonus. Stage lengths are still the design's estimates (not measured).
+
+**Encore** (the review's point 6). A stage's Encore opens after its third
+star: the same stage with every bot at Hard and the Keeper at a party of
+two people's health and rhythm, without the self-revive (04-systems.md,
+section 3a). It pays no coins and no XP beyond a replay's 25: what it
+gives is seen by others, the stamp's ring for a chapter's ten and, for all
+seventy, the title and the frame above. That is what a skilled player
+replays for, and it can't be farmed: each is a claim row, once.
 
 ### What farming could get
 
@@ -149,6 +170,7 @@ near 10,200.
 | A tampered client claiming walking steps | Stages are decided on the server and can't be claimed. Side quests and collectibles are reported by the client: 1,470 coins in all (840 side quests, 480 sets, 150), each once, in order, and 420 of them behind a cleared stage. So the worst case is getting early what the account could earn anyway |
 | A friend carrying you                    | Stages are solo. If co-op stages come later, first-clear pay is per account and needs the player to have been in the fight, as a raid's does                                                                                                                                                            |
 | A script that beats Easy bots            | It would earn one account's coins, once, and nothing it can sell. The same script earns 25 XP a match from the menu today                                                                                                                                                                               |
+| Daily missions                           | A story stage is its own match kind: it counts for "play", skill uses and ultimates, never for the bot-win missions ("Beat a Hard bot", 70 coins), so a Hard partner duel or an Encore replayed is not an easy mission (04-systems.md, section 3)                                                       |
 | Golden Hour, bounties, streaks, rank     | None apply: a story stage is a bot match, and those are for matches against people                                                                                                                                                                                                                      |
 | Doing the whole story in a day           | Possible once all chapters are out: about 6 hours for a first pass, about 6,200 coins. It is not abuse (it is playing the game a lot), and it can't be repeated. See "Pacing"                                                                                                                           |
 
@@ -177,16 +199,16 @@ can't be bought, beside 9,440 coins that can be spent.
 
 ## Changes to what the lead proposed, and why
 
-| Proposed                                      | Here                                                      | Why                                                                                                                                                                                                                                                                                                                                              |
-| --------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| First clears of 50–100 coins a stage          | 50, 70 for the partner, 150 for the Keeper                | The Keeper is a three-minute raid and the chapter's point; it should pay like one (a raid clear is 60, and this is once)                                                                                                                                                                                                                         |
-| About 8,000–10,000 across seven chapters      | 8,400, and 9,440 with the finale and the collection bonus | Inside the range                                                                                                                                                                                                                                                                                                                                 |
-| A title, a frame and a badge a chapter        | Yes. The "badge" is a stamp on the player card            | The game has no badge of this kind today (it has season badges and mastery tiers), so the stamp is a small new thing on the card                                                                                                                                                                                                                 |
-| Pet accessories                               | Three pet looks                                           | An accessory is part of a pet look, not an item a player owns (`PET_ACCESSORIES`, `PetSkin` in `packages/shared/src/pets.ts`)                                                                                                                                                                                                                    |
-| Lobby den decorations                         | One den, Trailhead Camp                                   | A den is one fixed painted scene; nothing is placed in it (`packages/shared/src/lobby-dens.ts`). Decorations would be a new system                                                                                                                                                                                                               |
-| A story-only Mythical-tier skin               | A Mythical-tier aura and entrance, for every fighter      | A skin is for one of eighteen champions, so seventeen in eighteen mains would finish the story for a skin they don't play, and one Mythical skin is three views, effects and stages of art. An aura and an entrance are worn by whoever you play. If the owner wants the skin all the same, the right champion is Mossloth, who planted the seed |
-| Champion friendship: lines, emotes, portraits | Lines, a portrait, and 30 shards                          | An emote per champion is eighteen animations for eighteen champions' three views; shards cost no art and count toward that champion's Mythical                                                                                                                                                                                                   |
-| Replays give stars only                       | Stars, and the 25 XP any bot match gives                  | Otherwise replaying a stage would be worth less than the same fight started from the menu                                                                                                                                                                                                                                                        |
+| Proposed                                      | Here                                                         | Why                                                                                                                                                                                                                                                                                                                                              |
+| --------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| First clears of 50–100 coins a stage          | 50, 70 for the partner, 150 for the Keeper                   | The Keeper is a three-minute raid and the chapter's point; it should pay like one (a raid clear is 60, and this is once)                                                                                                                                                                                                                         |
+| About 8,000–10,000 across seven chapters      | 8,400, and 9,440 with the finale and the collection bonus    | Inside the range                                                                                                                                                                                                                                                                                                                                 |
+| A title, a frame and a badge a chapter        | Yes. The "badge" is a stamp on the player card               | The game has no badge of this kind today (it has season badges and mastery tiers), so the stamp is a small new thing on the card                                                                                                                                                                                                                 |
+| Pet accessories                               | Three pet looks                                              | An accessory is part of a pet look, not an item a player owns (`PET_ACCESSORIES`, `PetSkin` in `packages/shared/src/pets.ts`)                                                                                                                                                                                                                    |
+| Lobby den decorations                         | One den, Trailhead Camp                                      | A den is one fixed painted scene; nothing is placed in it (`packages/shared/src/lobby-dens.ts`). Decorations would be a new system                                                                                                                                                                                                               |
+| A story-only Mythical-tier skin               | A Mythical-tier aura and entrance, for every fighter         | A skin is for one of eighteen champions, so seventeen in eighteen mains would finish the story for a skin they don't play, and one Mythical skin is three views, effects and stages of art. An aura and an entrance are worn by whoever you play. If the owner wants the skin all the same, the right champion is Mossloth, who planted the seed |
+| Champion friendship: lines, emotes, portraits | Lines, a portrait, and 30 shards                             | An emote per champion is eighteen animations for eighteen champions' three views; shards cost no art and count toward that champion's Mythical                                                                                                                                                                                                   |
+| Replays give stars only                       | Stars, the 25 XP any bot match gives, and the Encores' marks | Otherwise replaying a stage would be worth less than the same fight started from the menu                                                                                                                                                                                                                                                        |
 
 ## Pacing
 

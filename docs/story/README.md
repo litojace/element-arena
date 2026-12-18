@@ -14,10 +14,12 @@ is on `claude/story-mock-code`, which is never merged.
 **Cốt truyện "Nốt Thứ Tám" (The Eighth Note).** Dưới mọi thứ trong thế
 giới này có một bài hát, gọi là Tiếng Ngân. Bảy boss raid là bảy Thú Giữ
 Nốt, mỗi con giữ một nốt, theo đúng thứ tự của Spire. Mùa này Tiếng Ngân
-bị lệch tông. Mỗi con đều nghĩ "nốt sai là mình" và che giấu theo đúng
-tính cách game đã viết: Cragmuff lì lợm không cho ai lại gần, Tidelotl
-cho nước dâng giữa giờ trà, Inkpurr tắt hết đèn. Không ai là phản diện.
-Bạn và các tướng đi qua bảy vùng, vờn một trận rồi ngồi xuống nói chuyện.
+bị lệch tông. Mỗi con sợ một điều riêng và che giấu theo đúng tính cách
+game đã viết: Cragmuff lì lợm không cho ai lại gần, Tidelotl đổ lỗi cho
+bọn mình và cho nước dâng giữa giờ trà, Inkpurr tắt hết đèn. Không ai là
+phản diện. Bạn và các tướng đi qua bảy vùng, vờn một trận rồi ngồi xuống
+nói chuyện. Từ chương 4, cả đội tin rằng ngoài kia có một **nốt sai** phải
+tìm ra và dập tắt, và chính bạn dẫn đầu cuộc săn.
 
 **Cú twist.** Không có gì hỏng cả. Bài hát còn thiếu một nốt: đồ rê mi fa
 son la si… rồi dừng. Nốt thứ tám vừa chào đời dưới gốc Spire: một Thú Giữ
@@ -27,12 +29,12 @@ Còn hệ Hào quang không có Thú Giữ Nốt vì nó không phải một n�
 tiếng ngân khi hai nốt gặp nhau, tức là do chính những ai vờn nhau tạo ra.
 Game đã có sẵn manh mối: pet Sproutling "ngân nga hồi máu cho bạn".
 
-**Mỗi chương** (30–45 phút): một vùng đi bộ tự do bằng công nghệ Plaza,
-10 màn có sao (8 màn chính, 2 màn phụ), 4 nhiệm vụ phụ, 8 món sưu tầm,
-truyện tranh ngắn bỏ qua được. Màn boss là chính trận raid của boss đó,
-đánh một mình với hai tướng đồng hành, thêm một pha chỉ có trong cốt
-truyện, nơi cơ chế quen thuộc của raid đổi ý nghĩa (chương 1: thiên thạch
-chung rơi xuống đầu Cragmuff, và bạn chọn bước vào đứng cùng nó).
+**Mỗi chương** (30–45 phút): 10 màn có sao (8 màn chính, 2 màn phụ) và
+truyện tranh ngắn bỏ qua được; sau này thêm một vùng đi bộ tự do bằng
+công nghệ Plaza, 4 nhiệm vụ phụ và 8 món sưu tầm. Màn boss là chính trận
+raid của boss đó, bạn với hai tướng đồng hành, thêm một pha chỉ có trong
+cốt truyện, nơi cơ chế quen thuộc của raid đổi ý nghĩa (chương 1: thiên
+thạch chung rơi xuống đầu Cragmuff, và bạn chọn bước vào đứng cùng nó).
 
 **Phần thưởng** (chỉ xu, mảnh và đồ trang trí, không có sức mạnh): 9.440
 xu cho toàn bộ, trả một lần (8.400 cho bảy chương), 198 mảnh Hư Không
@@ -65,16 +67,62 @@ giờ nó chỉ là dấu "?".
 
 **Khi nào xây:** sau khi game lên App Store.
 
+**Sửa sau bài review (18/12).** Tài khoản 1 viết bài review
+([06-review.md](06-review.md)); LEAD nhận cả năm điểm chính. Những gì đổi,
+và vì sao:
+
+1. **Màn boss có quy tắc riêng cho đồng minh.** Nếu thêm hai bot vào raid
+   như bây giờ, game tính là đội 3 người: boss trâu gấp mấy lần, mất lượt
+   tự hồi sinh, đòn đơn đánh trúng hai người. Giờ boss chỉ tính người thật
+   (là bạn); boss ít nhắm vào đồng minh; đồng minh bị hạ thì choáng 6 giây
+   rồi đứng dậy, và đánh nhẹ hơn để bạn là người thắng. Mỗi boss có một danh
+   sách AI cần viết cho đồng minh (ví dụ: dụ Cragmuff húc vào cột, đứng
+   trong ánh đèn chứ không đoán bừa con Inkpurr thật) (04-systems.md, mục
+   3a).
+2. **Không chương nào giống chương nào.** Dùng 10 luật game đã có (Orb
+   Rush, Fighter roulette, Double time, Glass cannon, Giants…, kiểm trên
+   main) và 3 luật arcade; mỗi luật dùng tối đa ở 2 chương. "Giữ đồi" từ 7
+   màn còn 2, "bảo vệ" từ 6 còn 2. Mỗi chương tối đa 2 trận 1-1. Thêm màn
+   hỗn chiến 4 người (FFA).
+3. **Bảy pha cao trào, bảy kiểu khác nhau.** Chương 1 giữ khoảnh khắc
+   "bước vào đứng chung", là pha duy nhất không thể thua. Các chương sau:
+   cứu (ch2), mang đèn qua đám bản sao (ch3), dẫn đường bước rune (ch4),
+   chuyền tia nắng đúng nhịp (ch5), tách ra mỗi người giữ một vòng (ch6),
+   đánh đồng nhịp (ch7). Pha nào cũng có áp lực, thua thì chơi lại ngay từ
+   đầu pha, và dễ hơn sau 3 lần trượt. "Quãng Tám" ở cuối rút còn dưới một
+   phút.
+4. **Twist giấu kỹ hơn.** Bỏ các manh mối lộ (xanh lá, "mới sinh", đốm xanh
+   dưới Spire). Từ chương 4 cả đội đi săn "nốt sai" và Plaza bắt đầu có
+   chuyện (đài phun nước chập chờn, một Echo lạc vào Plaza). Đến cuối mới
+   thấy nốt sai là Fawnfare, một em bé đang sợ chính bọn mình.
+5. **Ra mắt từng bước, an toàn.** App iOS chứa sẵn game trong máy, nên mỗi
+   chương mới phải qua Apple duyệt. Server sẽ giữ danh sách bản app nào
+   hiện được chương nào; máy chưa cập nhật thấy thẻ "Chương này cần bản
+   mới". Chương 1 ra trước dạng danh sách màn cộng truyện tranh, chưa có
+   vùng đi bộ; vùng đi bộ làm sau, khi người chơi thật đã thử. Cả chế độ
+   truyện nằm sau một công tắc phía server, tắt trên production cho tới khi
+   chương 1 xong; bật lên lúc nào là bạn quyết.
+
+Thêm: mức **Encore** (bot Hard) cho người chơi giỏi, chỉ cho danh hiệu
+"Perfect Pitch" và khung "Encore", không thêm xu; XP mỗi màn tăng từ 60 lên
+100 (boss 200) vì trước đó chơi truyện được ít XP hơn cả thua một trận PvP,
+xu giữ nguyên 9.440; nốt nhạc tiếng Việt viết "ĐÔ" (vì "Đồ!" dễ đọc thành
+câu chửi, "Đố" là câu đố; bạn đọc tiếng Việt, muốn đổi thì nói); màn cuối
+"Trận Vờn Đầu Tiên" có sao không thể trượt, giữ đủ 225 sao; tình bạn với
+tướng do server quyết, theo màn đã qua. Không có gì cần bạn quyết ngay.
+
 ## The documents
 
-| File                                   | What it is                                                                                                                                                                               |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [01-world-bible.md](01-world-bible.md) | The world, why the elements are out of tune, each Keeper's trouble and how it is put right, the eighteen champions' arcs, the twist, the decisions for the owner                         |
-| [02-chapters.md](02-chapters.md)       | Seven chapters and the finale, a page each: region, arc, stages, the Keeper's story phase                                                                                                |
-| [03-chapter-1.md](03-chapter-1.md)     | Chapter 1 in full: the map, eight main and four side quests, who lives there, ten stages with rules and star goals, fifteen sample panels in English and Vietnamese, "Hold the Mountain" |
-| [04-systems.md](04-systems.md)         | What has to be built, on which existing modules, how big, in what order, and the risks                                                                                                   |
-| [05-rewards.md](05-rewards.md)         | The rewards table, the comparison with what the game pays today, what farming could get, a leaner option                                                                                 |
-| [mockups/](mockups/README.md)          | Four pictures for approval, each in English and Vietnamese, with the design check and the zooms                                                                                          |
+| File                                             | What it is                                                                                                                                                                               |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [01-world-bible.md](01-world-bible.md)           | The world, why the elements are out of tune, each Keeper's trouble and how it is put right, the eighteen champions' arcs, the twist, the decisions for the owner                         |
+| [02-chapters.md](02-chapters.md)                 | Seven chapters and the finale, a page each: region, arc, stages, the Keeper's story phase                                                                                                |
+| [03-chapter-1.md](03-chapter-1.md)               | Chapter 1 in full: the map, eight main and four side quests, who lives there, ten stages with rules and star goals, fifteen sample panels in English and Vietnamese, "Hold the Mountain" |
+| [04-systems.md](04-systems.md)                   | What has to be built, on which existing modules, how big, in what order, and the risks                                                                                                   |
+| [05-rewards.md](05-rewards.md)                   | The rewards table, the comparison with what the game pays today, what farming could get, a leaner option                                                                                 |
+| [06-review.md](06-review.md)                     | Account 1's review of the first pass (19 points, top five); the second pass takes the top five and most of the rest                                                                      |
+| [07-chapter-template.md](07-chapter-template.md) | The shape every chapter document follows, for writing chapters 2–7 and the finale                                                                                                        |
+| [mockups/](mockups/README.md)                    | Four pictures for approval, each in English and Vietnamese, with the design check and the zooms                                                                                          |
 
 ## The pictures
 
@@ -94,6 +142,27 @@ giờ nó chỉ là dấu "?".
 ![The Plaza's south gate as the Trailhead](mockups/04-plaza-gate-en.webp)
 
 ## What was checked, and what was not
+
+Second pass, 18 Dec, against main at `d774f6f` (8:18 AM PT): the match
+rules (`MUTATORS`, ten) and arcade events and where they run
+(`apps/server/src/arcade.ts`), that bots play neither Orb Rush's gems nor
+Crown Hill's circle (`bot.ts`), modes and their sizes (`MODE_SIZE`,
+`MODE_MIN`), the courts (`ARENAS`), the Spire's elites and escorts, the
+raid's party size, health, self-revive, pressure, rites and stand-ins
+(`apps/server/src/raid.ts`, `server.ts`), each raid's `botHint`, the raid
+tricks (`RAID_PERKS`, `RAID_BOSS_PERKS`), the iPhone app's own copy of the
+game and the update notice (`capacitor.config.ts`, `docs/ios-app.md`,
+`app-outdated.ts`), XP and levels (`journey.ts`, `RAID_XP`, `PVP_XP`), the
+missions' bot-win bumps and coins. Not checked in this pass: Apple's
+review time for this app; whether the ally numbers balance (no raid
+simulation run); the four other languages' spelling of the note.
+
+Mock 2 (the region's corner) was drawn before the second pass: it still
+shows the clock and Emote, which the region's HUD now leaves out
+(04-systems.md, section 6), and the region itself now comes after the
+stage list. No new picture was drawn in this pass.
+
+First pass:
 
 Checked at its source on 18 Dec, against main at `29cdd54`:
 
