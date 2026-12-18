@@ -73,10 +73,13 @@ const PATCHES: Record<string, [from: string, to: string, what: string][]> = {
       "if (!state || !local || window.__previewSeat) return;",
       "sendInput's guard",
     ],
+    // The view itself is steered, not only the camera: the scene keeps it
+    // as aimView, which places an ultimate's name and the knockout words,
+    // so they stay over their fighters as in the game.
     [
       "this.cameras.main.setZoom(view.zoomX * hitZoom, view.zoomY * hitZoom).centerOn(view.x, view.y);",
-      "{ const c = window.__previewCam; this.cameras.main.setZoom(view.zoomX * hitZoom * (c?.z ?? 1), view.zoomY * hitZoom * (c?.z ?? 1)).centerOn(c?.x ?? view.x, c?.y ?? view.y); }",
-      "the camera's zoom and centre",
+      "{ const c = window.__previewCam; if (c) view = { ...view, x: c.x, y: c.y, zoomX: view.zoomX * c.z, zoomY: view.zoomY * c.z }; this.cameras.main.setZoom(view.zoomX * hitZoom, view.zoomY * hitZoom).centerOn(view.x, view.y); }",
+      "the camera's view: zoom and centre",
     ],
   ],
   // The game, for measuring the camera's own view (cameraView).
