@@ -50,7 +50,15 @@ export function motionReport(track: Track) {
   const jerks: number[] = [];
   let stalls = 0,
     moving = 0;
-  const ids = new Set(track.flatMap((f) => Object.keys(f ?? {})));
+  // Fighters only: the probe's world positions ("w:"), camera and clock
+  // ride along in the same frames.
+  const ids = new Set(
+    track
+      .flatMap((f) => Object.keys(f ?? {}))
+      .filter(
+        (k) => !k.includes(":") && k !== "cam" && k !== "camw" && k !== "now",
+      ),
+  );
   for (const id of ids) {
     const steps: number[][] = [];
     for (let f = 1; f < track.length; f++) {
