@@ -95,7 +95,7 @@ has slept. Once a minute the light from the Atrium swells and every shadow
 on the map shortens, then eases back. After the chapter the Promenade has
 a night for the first time in weeks: lamps on, stars over the glass roof,
 the sunglasses in a basket by the arch, and on clear mornings a rainbow on
-the Atrium's wall with one grey band in it, which Prismell keeps.
+the Atrium's wall with one gray band in it, which Prismell keeps.
 
 ## 3. Who lives here
 
@@ -153,7 +153,7 @@ clear.
 - **Tells:** the Promenade used to have **Lights Down**, an hour after
   sunset when Prismell dimmed its shell and the whole street went to bed.
   Fern napped through every one of them, and woke for the last: "I opened
-  one eye. The rainbow on the wall went grey. One second. Then the light
+  one eye. The rainbow on the wall went gray. One second. Then the light
   came up and never went down."
 - **Pays:** 30 coins, 20 XP, the page **"Lights Down"**, and the rooftop's
   rainbow drop (c5).
@@ -241,9 +241,9 @@ this chapter's share of the budget in [02-chapters.md](02-chapters.md):
 | T5    | Prism Lances (lesson) | elite  | the Spire's zone 5 court | You and Sunbara against Echo Captain Halcyra, who borrows Prismell's prism lances; an Echo of Sunbara joins it at half health (Normal): the Spire's floor 45, "The Lancer's Ring" | the elite's prism lances                                                                 | Be hit by at most one prism lance              | Win without dashing                                        |
 | T6    | From Very Far Away    | duel   | Lily Marsh               | Halcyra (Hard), first to two rounds                                                                                                                                               | none                                                                                     | In a round you win, never be hit by Focus Shot | Win a round in which a pond's surge splashes Halcyra twice |
 | T7    | The Atrium Doors      | waves  | the Spire's zone 5 court | Three waves (3, 3, 4), the last one at Hard                                                                                                                                       | none                                                                                     | Never go down                                  | Hit three Echoes with one ultimate                         |
-| T8    | Main Character        | keeper | Sun Atrium               | Prismell, with Lumoth and Halcyra beside you, then "Grey Is a Colour" (section 8)                                                                                                 | the raid, `story` variant                                                                | Nobody goes down, allies included              | Never be blinded by the Glare                              |
+| T8    | Main Character        | keeper | Sun Atrium               | Prismell, with Lumoth and Halcyra beside you, then "Gray Is a Color" (section 8)                                                                                                  | the raid, `story` variant                                                                | Nobody goes down, allies included              | Never be blinded by the Glare                              |
 | S1    | The Shade             | teams  | Bamboo Dojo              | You and Lumoth against Echoes of Halcyra and Sunbara (Normal), first to two rounds                                                                                                | none                                                                                     | Lumoth never goes down                         | Win a round without being hit by a projectile              |
-| S2    | Costume Change        | ffa    | Lily Marsh               | Trinket's parade: you and three Echoes (Normal), a random fighter for everyone each round, first to three rounds                                                                  | **Fighter roulette** (`random`: "Everyone gets a random fighter each round (no rites).") | Win three rounds                               | Land an ultimate in three different rounds                 |
+| S2    | Costume Change        | ffa    | Lily Marsh               | Trinket's parade: you and three Echoes (Normal), a random fighter for everyone each round, first to three rounds                                                                  | **Fighter roulette** (`random`: "Everyone gets a random fighter each round (no rites).") | Win two rounds in a row                        | Land an ultimate in three different rounds                 |
 
 Notes:
 
@@ -288,7 +288,7 @@ Notes:
   their powers work, as in every fight where no enemy is a person
   (docs/pets.md).
 
-## 8. T8: Prismell, and "Grey Is a Colour"
+## 8. T8: Prismell, and "Gray Is a Color"
 
 ### The fight before it
 
@@ -346,14 +346,17 @@ ways (`botHint`, `apps/server/src/raid-prismatail.ts`). New for the story:
 | Lumoth's Radiant Flare and Halcyra's Skyline Lance on their cues, with their lines        | new (scripted casts) |
 | Phase: walk to links 1 and 2 and hold them; look away on each Glare, then look back       | new                  |
 
-### The story phase: "Grey Is a Colour" (relay, in time)
+### The story phase: "Gray Is a Color" (relay, in time)
 
 Prismell won't dim. So the party carries its light for it, and the light's
 end is the stained-glass wall, not the heart.
 
 1. **It won't dim.** At 5% health (damage stops there, as it does at each
    chapter's line in the raid), the shield stays up and stops mattering.
-   Prismell curls tight in its shell and turns the Glare all the way up.
+   Prismell curls tight in its shell, right in front of the window, and
+   turns the Glare all the way up: from anywhere you could pass the light
+   to the glass, the Keeper is in the way, so aiming at the window is
+   aiming at Prismell.
    Its bar reads **Shining** (vi: **Đang Chói**). It can't be hit. The
    court goes pale, and the back wall's sunburst window, all seven panes
    of it, goes dark against the brightness. The callout line: "It won't
@@ -371,8 +374,9 @@ end is the stained-glass wall, not the heart.
    half seconds of holding.
 4. **What pushes back.** Prismell keeps two of its attacks:
    - **The Glare**, every 4 s, with the raid's 1.8 s wind-up (the crest
-     brightens and the court's shadows shorten as it builds). Turn your
-     aim away from Prismell before the flash, as the raid teaches, then
+     brightens and the court's shadows shorten as it builds). It blinds
+     whoever aims within 30° of Prismell, and the window is right behind
+     it. Turn your aim away before the flash, as the raid teaches, then
      back to the glass. Facing it as it flashes blinds you for the raid's
      1.5 s and you drop the beam. Panes don't fill while you look away;
      they don't empty either.
@@ -387,12 +391,12 @@ end is the stained-glass wall, not the heart.
    hits you, or when you stand outside your ring for a full second. Then
    the lit panes go dark together and the phase starts again at once from
    step 2, never the fight's start, with Halcyra's line: "Darling. Again,
-   with feeling." (vi: "Cưng ơi. Lại nào, có cảm xúc vào.") After a third
+   with feeling." (vi: "Cưng ơi. Lại lần nữa, diễn có hồn vô.") After a third
    miss it eases: the Glare's wind-up grows to 2.6 s and each fan fires
    only its middle lane.
 6. **How it ends.** The seventh pane lights. Prismell's own light goes out
    of the beam and into the glass, and the window throws its rainbow
-   across the whole atrium, and the rainbow is grey: pearl, silver, slate,
+   across the whole atrium, and the rainbow is gray: pearl, silver, slate,
    pewter, smoke, dove and stone. The Glare is gone. The stage ends on
    **"Prismell dims."** (vi: **"Prismell dịu lại."**), not "defeated!".
 
@@ -413,12 +417,12 @@ variant of the shared holding state in which the Keeper can't be hit but
 keeps two of its attacks (Glare, Prism Lance), on a phase timer of its own.
 Three rings on the floor for the links (the raid draws its skylight ring
 and inlaid rings already, `raid-prismatail-atrium.ts`). Two scripted walks
-and holds for the allies. The grey rainbow: the raid's own rainbow light
-(`PRISM_COLORS`) with a grey palette for this stage's ending only.
+and holds for the allies. The gray rainbow: the raid's own rainbow light
+(`PRISM_COLORS`) with a gray palette for this stage's ending only.
 
 **Effects.** Nothing new where the raid's own will do: the Glare's build
 and flash, the beam, the lances. The panes fill with a fade (an alpha ramp,
-0.4 s each); the grey rainbow spreads across the floor over 2 s and holds.
+0.4 s each); the gray rainbow spreads across the floor over 2 s and holds.
 The Glare's flash is the raid's own and comes at most once every 4 s,
 well under three flashes a second (CLAUDE.md, "Effects fade in and out").
 Reduce motion: the camera doesn't shake, the Glare's flash is a fade to a
@@ -430,8 +434,8 @@ fires three lanes even after misses.
 
 ## 9. The hunt, the mystery and the cliffhanger
 
-- **Prismell's fear:** for one moment its rainbow came out grey, and it is
-  terrified of being _seen_ grey. It turned the light up so far that
+- **Prismell's fear:** for one moment its rainbow came out gray, and it is
+  terrified of being _seen_ gray. It turned the light up so far that
   nobody can look at it closely. It doesn't think it is the wrong note; it
   thinks it is about to be found out as a main character with a flaw.
 - **The questions** ([02-chapters.md](02-chapters.md), "The mystery
@@ -439,12 +443,12 @@ fires three lanes even after misses.
   - **Answered:** chapter 4's short loop, _where do we start looking?_
     Chapter 4 ends with Auralynx pointing south, "Start where nobody's
     slept in weeks.", at a light on the horizon that never sets; panel 2
-    arrives under it and quotes it back. Panel 3 says what the light saw: Madame Sunny: "The night the rainbows went grey, Prismell
-    turned its light all the way up." / "Something's been hiding from it
-    ever since." (vi: "Cái đêm cầu vồng hóa xám, Prismell vặn đèn lên hết
-    cỡ." / "Từ đó tới giờ có thứ gì cứ trốn ánh sáng đó hoài.") Start with
-    the light.
-  - **Kept alive:** M1, why the Hum is wrong (panel 8: the grey band in
+    arrives under it and quotes it back. Panel 3 says what the light saw: Madame Sunny: "The night the rainbows went gray, Prismell
+    turned its light all the way up." / "It hasn't blinked since.
+    Neither have we." (vi: "Cái đêm cầu vồng hóa xám, Prismell vặn đèn lên
+    hết cỡ." / "Từ đó nó hổng chớp mắt. Tụi này cũng vậy.") Start with the
+    light; what it saw is Prismell's to say (panel 18).
+  - **Kept alive:** M1, why the Hum is wrong (panel 8: the gray band in
     the garden's rainbow, the same night it all began); M5, what the wrong
     note is (panel 18: "it went quiet"; it hides).
   - **Opened:** the short loop to chapter 6, _who sees everything from up
@@ -462,15 +466,15 @@ fires three lanes even after misses.
   does. **Who wants to fight it:** Tidefin and Wombolder (since chapter
   4), and now Halcyra, who wants to "find it first, from very far away".
   Lumoth says nothing about fighting; it is the only one who looks at the
-  grey band and smiles.
+  gray band and smiles.
 - **Left for hindsight, never pointed at:** in the Shade (S1's set-up
   panel) Waltz, half asleep, hums one note, and the hammocks sway in time
-  with it. No colour, no word on it.
+  with it. No color, no word on it.
 - **The moment:** the comic, drawn all chapter in the Glare's white wash,
-  turns to full colour for one page, and the colour is grey: the grey
+  turns to full color for one page, and the color is gray: the gray
   rainbow thrown across the atrium (the phase's step 6, then panel 16).
   Every page before it is bleached; this one has deep shadows, a dark
-  floor, the stained glass glowing and a rainbow of greys across all of
+  floor, the stained glass glowing and a rainbow of grays across all of
   it.
 - **The rise:** at the start, the hunt has a direction: the brightest
   Keeper saw something. At the end, the wrong note hides from light on
@@ -524,7 +528,7 @@ of glasshouses with every curtain shut; potted palms, tanned on the side
 facing the light. Near: the arch's column, left, with a sunglasses stall
 leaning on it. Stars in the sky, faint, washed out. The Glare wash over
 all of it, strongest at the far end. The eye goes to the blade of light.
-Motion: camera pans slowly right and pushes towards the Atrium (4.5 s,
+Motion: camera pans slowly right and pushes toward the Atrium (4.5 s,
 easing out); the near column slides out of frame, the far layer barely
 moves. 2.5 s: the light swells once and every shadow shortens, then eases
 back (an alpha ramp, no flash). Bubbles: the caption at 1.0 s. Lettered
@@ -534,7 +538,7 @@ VI: _Chú thích:_ Đại Lộ Lăng Kính. Đang nửa đêm. Mà chưa ai báo
 
 #### Panel 2 · medium · eye level · 4 s
 
-Draw: under the arch, you (centre), Wombolder (left) and Tidefin (right),
+Draw: under the arch, you (center), Wombolder (left) and Tidefin (right),
 all three squinting, focus mood (eyes narrowed). Flash, a Quillpup in a
 party hat, holds up three pairs of sunglasses from the stall, happy. Far:
 the boulevard in the wash; middle: the three of you; near: the stall's
@@ -556,23 +560,22 @@ which sent the party here.
 #### Panel 3 · close · slightly low · 4 s
 
 Draw: Madame Sunny, a Sproutling in its Sunflower Sovereign look, on her
-doorstep, her flower turned hard towards the Atrium and away from you;
+doorstep, her flower turned hard toward the Atrium and away from you;
 her stem has a crick in it. Focus mood. Far: the Atrium's glow, out of
 focus; middle: her glasshouse door, curtain shut; near: a window box,
 right, with a rainbow drop in it that she can't see (c2's spot).
 Motion: camera holds on her (4 s). 0.6 s: she tries to turn to you and her
 flower stays pointing east (a small hurt mood, then focus). Bubbles at
 0.9 s and 2.4 s. Shake: none. Sound: a creak, like a sunflower stem.
-EN: **Madame Sunny:** The night the rainbows went grey, Prismell turned its
-light all the way up. <br> **Madame Sunny:** Something's been hiding from it
-ever since.
+EN: **Madame Sunny:** The night the rainbows went gray, Prismell turned its
+light all the way up. <br> **Madame Sunny:** It hasn't blinked since. Neither have we.
 VI: **Bà Sunny:** Cái đêm cầu vồng hóa xám, Prismell vặn đèn lên hết cỡ.
-<br> **Bà Sunny:** Từ đó tới giờ có thứ gì cứ trốn ánh sáng đó hoài.
+<br> **Bà Sunny:** Từ đó nó hổng chớp mắt. Tụi này cũng vậy.
 
 #### Panel 4 · wide · eye level · 4 s
 
 Draw: the arch again, from inside the Promenade looking west: Wombolder
-and Tidefin walking out of it, back towards the world map's road, both
+and Tidefin walking out of it, back toward the world map's road, both
 glancing back. You in the foreground, right, back to us, facing them.
 Far: the dark road outside the arch, the first real night in the panel;
 middle: the two leaving; near: your shoulder.
@@ -588,14 +591,14 @@ VI: **Wombolder:** Đài phun nước ở nhà lại tụt nữa. Phải có ai 
 
 Draw: a lamp post on the boulevard, its glass head glowing. Lumoth flies
 at it from the left, wings wide, focus mood, then catches itself in the
-air a wing's width from the glass, and turns its head to you (centre
+air a wing's width from the glass, and turns its head to you (center
 right, idle). Far: the glasshouses; middle: the lamp and Lumoth; near: a
 palm frond, top left, framing.
 Motion: camera tracks Lumoth from left to the lamp (1.5 s), then holds.
 0.0 s: Lumoth plays dash. 1.5 s: plays land (in the air, a stop), then
 idle; mood focus → happy at 2.2 s as it sees you. Bubble at 1.6 s.
 Lettered sound at 1.4 s: **bonk** (small, it nearly hit the glass), cream
-with a mint shadow (Lumoth's Light token). Shake: none. Sound: a soft
+with a Light-yellow shadow (`--el-light`). Shake: none. Sound: a soft
 flutter, a tiny glass tink.
 EN: **Lumoth:** Ooh, a lamp! No. Focus. …Ooh, a lamp. † (`quips.lumoth.lamp`)
 VI: **Lumoth:** Ồ, cái đèn! Hông. Tập trung. …Ồ, cái đèn. †
@@ -650,7 +653,7 @@ sáng đang cô đơn á.
 Draw: the Mirror Garden, the last mirror just turned by your hit (you at
 right, basic pose finished, idle). Its beam leaves the garden and, for a
 moment, a rainbow lies across the hedge wall at left; one of its seven
-bands is grey. Waltz (Rose Waltz) at the hedge's foot, pointing up. Madame
+bands is gray. Waltz (Rose Waltz) at the hedge's foot, pointing up. Madame
 Sunny beside it, turning away. Far: the glass roof; middle: the rainbow
 on the hedge; near: a mirror's post, right.
 Motion: camera tilts up from the mirror to the hedge (2 s). 2.0 s: the
@@ -663,7 +666,7 @@ We don't talk about that.
 VI: **Waltz:** Ủa cái cầu vồng vừa bị…? <br> **Bà Sunny:** Suỵt, con. Chuyện
 đó mình hổng nhắc tới.
 
-#### Panel 9 · full width · low angle · 4 s
+#### Panel 9 · wide, full-width panel · low angle · 4 s
 
 Draw: the photo spot on the Promenade. Halcyra lands on its frame like a
 statue being unveiled, victory pose, wings spread, crystal beak catching
@@ -692,14 +695,14 @@ Halcyra's mood dizzy → focus. Bubbles at 0.8 s (Halcyra), 2.0 s (Lumoth),
 EN: **Halcyra:** Fine. You were the main character. This once. <br>
 **Lumoth:** It was me, a bit. <br> **Halcyra:** It was not.
 VI: **Halcyra:** Thôi được. Bạn là nhân vật chính. Lần này thôi. <br>
-**Lumoth:** Mình cũng chính chính xíu mà. <br> **Halcyra:** Hông có.
+**Lumoth:** Cũng có công mình xíu mà. <br> **Halcyra:** Hông có.
 
 #### Panel 11 · close, then wide · eye level · 4.5 s (after T5)
 
 Draw: the Lancer's Court after the elite. Close first: Sunbara's yuzu, a
 singed stripe across it, and Sunbara's smile under it. Then wide: Halcyra
 at the court's edge, polishing its beak with a wing, watching you; you in
-the centre where the lanes crossed, idle.
+the center where the lanes crossed, idle. Far: the colonnade's columns; middle: the court's crossed lanes, fading; near: Sunbara's yuzu, then the court's marble rim. Light: the Glare from the east, white.
 Motion: camera holds close on the yuzu (1.5 s), then pulls out to the wide
 (1.5 s). Bubbles at 0.6 s (Sunbara), 3.0 s and 3.8 s (Halcyra). Shake:
 none. Sound: a sizzle cooling.
@@ -737,7 +740,7 @@ tight. Sunbara shuts its eyes. You, Lumoth and Halcyra in the doorway,
 left, shading your eyes. Far: the stained-glass wall, all its panes
 washed out to white; middle: Sunbara beside the shell; near: the door's
 bronze edge, left.
-Motion: camera holds wide (5 s), very slow push towards Sunbara. 0.3 s:
+Motion: camera holds wide (5 s), very slow push toward Sunbara. 0.3 s:
 Sunbara plays walk, then idle, lowered (sitting: the `sit` pose that
 04-systems.md, section 4, lists as new). Bubble at 2.4 s, then the shell's light
 dips, a little, once (an alpha ramp, 0.8 s). Shake: none. Sound: the high
@@ -745,14 +748,14 @@ shimmer; then, under it, a small surprised hum from the shell.
 EN: **Sunbara:** You're very warm. It's nice.
 VI: **Sunbara:** Bạn ấm ghê. Dễ chịu lắm.
 
-#### Panel 14 · full width · low angle · 4.5 s
+#### Panel 14 · wide, full-width panel · low angle · 4.5 s
 
 Draw: Prismell uncurls and rises over everyone, its spiral prism shell
-blazing, rainbows splitting off every edge (in its roster colour, a warm
+blazing, rainbows splitting off every edge (in its roster color, a warm
 yellow, `#ffe27a`), its eyes bright, its little face a star's at a
 premiere. Sunbara still sitting at its foot, eyes shut. Lumoth, near, at
 left, staring, mouth open; Halcyra pulling it back by a wing. You,
-centre, small, in the foreground, back to us.
+center, small, in the foreground, back to us. Light: from Prismell itself, white-gold, every shadow pointing away from it; faces: Prismell happy (a star's smile), Lumoth focus (rapt), Halcyra focus.
 Motion: camera pulls back from Prismell's shell to show all of it (2 s),
 easing, then tilts up to its face. 1.2 s: lettered **SHIIIING** lands,
 cream with a yellow shadow, and holds. Light shake at 1.2 s. Bubbles at
@@ -776,22 +779,22 @@ shimmer, stopping. A long breath out.
 EN: **Prismell:** Darling… don't look.
 VI: **Prismell:** Cưng ơi… đừng nhìn.
 
-#### Panel 16 · full width · eye level · 7 s · the quiet panel, in colour
+#### Panel 16 · establishing, full-width panel · eye level · 7 s · the quiet panel, in color
 
 **No joke here, and no lettered sound.** The moment: the first panel of
-the chapter without the Glare wash, and the first in full colour, and its
-colour is grey.
+the chapter without the Glare wash, and the first in full color, and its
+color is gray.
 Draw: the whole atrium, wide, as it really looks for the first time: deep
 shadows between the columns, the marble's veins, the palms green, the
 stained-glass sunburst glowing, and a rainbow thrown from it across the
-entire hall and the floor and everyone on it, in seven greys: pearl,
+entire hall and the floor and everyone on it, in seven grays: pearl,
 silver, slate, pewter, smoke, dove, stone. Everyone is looking at it.
-Lumoth in front, centre left, sunglasses in its hand. Sunbara, still
+Lumoth in front, center left, sunglasses in its hand. Sunbara, still
 sitting, has opened one eye. Halcyra, right, has stopped polishing.
 Prismell, small, at the far right, watching them look. You, left of
-centre, the grey falling across your champion's own colours.
+center, the gray falling across your champion's own colors. Far: the stained-glass window; middle: the gray-lit hall and everyone in it; near: a column's base, left. Light: the window's own, soft, from behind Prismell; faces: Lumoth happy, Sunbara happy (one eye), Halcyra focus, Prismell hurt, then happy.
 Motion: camera holds wide and still for 1 s, then pulls back very slowly
-(6 s) to show the whole hall. 0.0–2.0 s: the grey rainbow spreads across
+(6 s) to show the whole hall. 0.0–2.0 s: the gray rainbow spreads across
 the floor (an alpha ramp). 2.5 s: Lumoth lowers its sunglasses (idle).
 Bubble at 3.5 s. No shake. Sound: nothing but a fountain, far off.
 EN: **Lumoth:** Oh. That's the prettiest one.
@@ -801,14 +804,14 @@ VI: **Lumoth:** Ồ. Cái đó đẹp nhất luôn.
 
 Draw: Prismell and Sunbara side by side, Sunbara still sitting. Prismell
 in its shell up to the eyes, hurt mood; Sunbara happy, leaning on the
-shell. The grey rainbow across both of them. Far: the window; middle:
+shell. The gray rainbow across both of them. Far: the window; middle:
 the two; near: a potted palm, left, its leaves no longer tanned.
 Motion: camera holds, then pushes in slowly (4.5 s). 0.8 s: Prismell
 plays idle, rising out of its shell a little. Bubbles at 0.6 s, 1.8 s
 (Prismell), 3.2 s (Sunbara). Shake: none. Sound: a soft shell scrape.
-EN: **Prismell:** One night my rainbow came out grey. I thought if anyone saw…
+EN: **Prismell:** One night my rainbow came out gray. I thought if anyone saw…
 <br> **Prismell:** So I turned it up. All the way. Forever. <br>
-**Sunbara:** Grey's a colour. It's my favorite rock's colour.
+**Sunbara:** Gray's a color. It's my favorite rock's color.
 VI: **Prismell:** Có một đêm cầu vồng của ta ra màu xám. Ta sợ ai mà thấy…
 <br> **Prismell:** Nên ta vặn lên. Hết cỡ. Mãi mãi. <br> **Sunbara:** Xám
 cũng là màu mà. Màu cục đá mình thích nhất đó.
@@ -829,7 +832,7 @@ First.
 VI: **Prismell:** Đêm đó, có thứ gì đó hát. Lạc giọng. <br> **Prismell:** Ta
 rọi đèn vào nó, cưng à, là nó im re. <br> **Prismell:** Thứ gì trốn đèn sân
 khấu thì chắc chắn chẳng tốt lành. <br> **Halcyra:** Vậy thì mình tìm ra nó.
-Trước tiên.
+Trước ai hết.
 
 The second and third bubbles are the chapter's one clue, said once.
 
@@ -840,7 +843,7 @@ The second and third bubbles are the chapter's one clue, said once.
 Draw: a morning later. Prismell and Halcyra side by side at the window,
 each polishing: Prismell its shell with a cloth, Halcyra its beak. Both
 happy, both pretending not to compare. Far: the window, its panes clear
-and coloured; middle: the two; near: Sunbara's yuzu on a ledge, right.
+and colored; middle: the two; near: Sunbara's yuzu on a ledge, right.
 Motion: camera holds, then pans left to right across the two (4 s).
 Bubbles at 0.8 s, 1.8 s, 2.8 s. Shake: none. Sound: two cloths squeaking,
 out of time, then in time.
@@ -855,7 +858,7 @@ Draw: the Promenade at dusk, from the Atrium's steps looking west, the
 first evening in weeks. Lamps coming on. Residents taking off their
 sunglasses and dropping them in Flash's basket; the Shade's hammocks
 full; curtains opening. Prismell on the Atrium steps, shell glowing soft
-and warm, rainbows at its edges with one grey band among them, which it
+and warm, rainbows at its edges with one gray band among them, which it
 keeps. Lumoth at the nearest lamp, sitting on it, calm. Far: the west
 arch and a real sunset; middle: the boulevard; near: the Atrium's
 column, right.
@@ -863,7 +866,7 @@ Motion: 0.5 s: Prismell's shell brightens once, gently (an alpha ramp,
 0.6 s). 0.8 s: out of it rings, clean, lettered **SOL~** (vi **SON~**),
 large, cream with a yellow shadow, which holds. Camera pulls out over the
 boulevard (3.5 s) as lamps come on one after another (each a fade).
-3.8 s: the caption. Sound: one clean, bell-like note.
+3.8 s: the caption. Sound: one clean, bell-like note. Shake: none.
 EN: _Caption:_ Five notes back in tune. Two to go.
 VI: _Chú thích:_ Năm nốt đã chuẩn tông. Còn hai nốt nữa.
 
@@ -875,7 +878,7 @@ Draw: the Atrium's steps at night. Prismell, dimmed, small, beside you as
 you go; it says this quietly, not as a star. Then the camera leaves them
 and finds, over the Promenade's glass roof, far to the north over a line
 of dark peaks, one small light, very high, too high for a star, not
-moving.
+moving. Far: the sky and the small light over the peaks; middle: the glass roof; near: Prismell's shell rim, then the roof's ridge. Light: lamps, and starlight for the first time; faces: Prismell focus (quiet), you idle.
 Motion: camera holds on Prismell (2 s), then tilts up past the roof to
 the sky and pushes in on the light (3 s). Bubbles at 0.5 s and 1.5 s.
 4.5 s: the small light far off flickers once, slowly (an alpha dip over
@@ -893,31 +896,32 @@ back half to us, facing the fountain as if listening: it is an Echo of
 **you**, your champion's shape in the Echoes' washed, wavering look. Under
 the lamp by a bench, Tidefin and Wombolder, focus mood, very still. You
 come in from the left. Far: the Plaza's buildings, dark windows; middle:
-the fountain and the Echo; near: the bench's arm, right. The Plaza's travellers from earlier chapters are
+the fountain and the Echo; near: the bench's arm, right. The Plaza's travelers from earlier chapters are
 where their chapters left them: Wick the lamplighter (chapter 3)
 relighting a lamp that's already lit, Skye (chapter 4) asleep on the
 fountain's bench; both stop and look.
-Motion: camera holds wide (2 s). 2.0 s: you play walk towards the Echo.
+Motion: camera holds wide (2 s). 2.0 s: you play walk toward the Echo.
 3.0 s: the Echo turns its head to you; then it pops like a soap bubble
 (a ring that fades over 0.5 s). Lettered sound at 3.0 s: **plip**, small,
-cream with a grey shadow. 3.6 s: every jet of the fountain dips at once,
-and doesn't quite come back up. Bubbles at 4.0 s (Tidefin) and 4.8 s
-(Wombolder). Shake: none. Sound: a soft pop; the fountain's water
+cream with a gray shadow. 3.6 s: every jet of the fountain dips at once,
+and doesn't quite come back up. Bubbles at 4.0 s (Tidefin), 4.8 s
+(Wombolder) and 5.6 s (Tidefin). Shake: none. Sound: a soft pop; the fountain's water
 faltering, out of rhythm.
 EN: **Tidefin:** It walked in from the edge of town. <br> **Wombolder:** …It
-had your face.
+had your face. <br> **Tidefin:** Every tussle leaves one. We've had a lot.
 VI: **Tidefin:** Nó từ rìa thị trấn đi vô. <br> **Wombolder:** …Nó mang
-mặt bạn đó.
+mặt bạn đó. <br> **Tidefin:** Vờn trận nào cũng để lại một con. Tụi mình
+vờn nhiều lắm rồi.
 
 **The next-chapter card:** chapter 6's title, Lumiwick's silhouette in its
-roster colour (`#ff8a4f`), small and high on the card, and its release
+roster color (`#ff8a4f`), small and high on the card, and its release
 date when one is set: "Chapter 6 · Come Down · out <day>" (vi: "Chương 6 ·
 Xuống Đây Đi · ra <ngày>"), or "Coming soon" (vi: "Sắp ra mắt").
 
 **Needs for the rigs:** the `sit` pose (panels 13, 17) is chapter 1's need
 too (04-systems.md, section 4). The sunglasses band is a small face prop
 drawn over a rig from the front, side and back views; the Glare wash and
-the grey rainbow are backdrop layers. Nothing else is new.
+the gray rainbow are backdrop layers. Nothing else is new.
 
 ## 11. Vocabulary (từ vựng)
 
@@ -934,7 +938,7 @@ the grey rainbow are backdrop layers. Nothing else is new.
 | monocle                                                                                                                                                     | kính một mắt                                                                                                                                            | item              | Halcyra's polishing lens                                                                           |
 | Notebook pages: Lights Down, Night-Light, Fan Mail, The Kingfisher Pane, Rainbow Drops                                                                      | (working) Giờ Tắt Đèn, Đèn Ngủ, Thư Fan, Ô Kính Bói Cá, Giọt Cầu Vồng                                                                                   | Notebook pages    | "Lights Down" is the old bedtime hour on the Promenade                                             |
 | Prismell's Bestie                                                                                                                                           | Bestie của Prismell                                                                                                                                     | title             | settled pattern                                                                                    |
-| Prism (frame)                                                                                                                                               | (working) Lăng Kính                                                                                                                                     | frame             |                                                                                                    |
+| Promenade (frame)                                                                                                                                           | (working) Đại Lộ                                                                                                                                        | frame             |                                                                                                    |
 | Shining (Prismell's bar)                                                                                                                                    | Đang Chói                                                                                                                                               | status            | one word on the boss bar                                                                           |
 | "Prismell dims."                                                                                                                                            | "Prismell dịu lại."                                                                                                                                     | stage end         | replaces "defeated!" for this stage                                                                |
 | darling                                                                                                                                                     | cưng                                                                                                                                                    | term of address   | Prismell's, to everyone; a star's warmth, never mocking                                            |
@@ -986,9 +990,9 @@ From [05-rewards.md](05-rewards.md), unchanged:
 | The four side quests                     | 30 each   | 20 XP each; a Notebook page each                                                                 |
 | All eight rainbow drops                  | 60        | the page "Rainbow Drops"                                                                         |
 | Star chest, 10 stars                     | 80        |                                                                                                  |
-| Star chest, 20 stars                     | 120       | the portrait frame **Prism** (Epic)                                                              |
+| Star chest, 20 stars                     | 120       | the portrait frame **Promenade** (Epic)                                                          |
 | Star chest, 30 stars                     | 200       | the chapter's stamp turns gold                                                                   |
-| **The chapter, everything done**         | **1,200** | 1,180 XP, 26 shards, a title, a frame, five Notebook pages                                       |
+| **The chapter, everything done**         | **1,200** | 1,180 XP, 26 shards, a title, a frame, a stamp, five Notebook pages                              |
 | Friendship: Lumoth, Sunbara and Halcyra  |           | new Lobby lines, then a comic portrait, then 30 shards each for that champion                    |
 
 Each is paid once per account, ever. A replay pays what a bot match pays
@@ -1008,7 +1012,7 @@ Checked, in the code at `29cdd54` and unchanged at origin/main `758ede8`
   Lance).
 - The Lobby lines marked † (`i18n/areas/quips/en.ts`, `vi.ts`):
   `quips.lumoth.lamp`, `quips.sunbara.friend`, `quips.halcyra.reach`.
-- Prismell: name, colour `#ffe27a`, signature and blurb (`raid-roster.ts`);
+- Prismell: name, color `#ffe27a`, signature and blurb (`raid-roster.ts`);
   its raid's numbers (`PRISMATAIL`, `prismRelayHold`, `PRISM_COLORS`,
   `prismatailPattern`: lances, fan, Glare, halo, refraction) in
   `packages/shared/src/raid-prismatail.ts`; the stand-ins' `botHint` in
@@ -1033,7 +1037,7 @@ Checked, in the code at `29cdd54` and unchanged at origin/main `758ede8`
   and Ash looks, which its chapters 4 and 3 use; its chapter 4's last
   panels (the party, Wombolder and Tidefin in it, named the wrong note;
   Auralynx: "Start where nobody's slept in weeks."; the Plaza's fountain
-  dipping), which panels 2–4 pick up; its Plaza travellers Wick (chapter 3) and Skye (chapter 4), in panel 22; Tidefin's arc ("now it waits for
+  dipping), which panels 2–4 pick up; its Plaza travelers Wick (chapter 3) and Skye (chapter 4), in panel 22; Tidefin's arc ("now it waits for
   others"), in panel 4. Read from its messages, not from its branches.
 - Rig poses and moods (`animation/controller.ts`, `creature-design.ts`).
 - Bubble lengths, by script on this file.
