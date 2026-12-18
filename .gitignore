@@ -13,6 +13,8 @@ balance-out/
 
 # App Store screenshots (scripts/app-store): rendered on demand.
 app-store-screenshots/
+# The App Store app previews (scripts/app-store/preview): rendered on demand.
+app-preview/
 /site-clips/
 __pycache__/
 
