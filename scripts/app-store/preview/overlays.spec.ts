@@ -15,6 +15,7 @@ import { CAPTIONS, captionPage, endCardPage, wordmarkPage } from "./overlays";
 for (const device of PREVIEW_DEVICES)
   test(`overlays ${device.name}`, async ({ browser }) => {
     const size = {
+      device: device.name,
       ...device.out,
       // The safe inset in output pixels: the iPhone's side inset, scaled.
       inset: device.inset.left * (device.out.width / device.viewport.width),

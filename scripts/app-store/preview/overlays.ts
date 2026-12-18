@@ -19,6 +19,11 @@ export type Caption = {
   text: string;
   /** Mode colour tokens for the plate's edge, left to right. */
   edge: string[];
+  /**
+   * Devices where the plate sits high on the left instead of low: where
+   * the low spot covers something the shot is about.
+   */
+  high?: ("iphone" | "ipad")[];
 };
 
 /** Every line on the footage, in the order the preview shows them. */
@@ -36,7 +41,14 @@ export const CAPTIONS: Caption[] = [
     text: "Climb the Spire. Chill in the Plaza.",
     edge: ["mode-spire"],
   },
-  { name: "fits", text: "Fits for days", edge: ["r-legendary"] },
+  // On the iPad the Wardrobe writes the skin's name big at the stage's
+  // foot, where the plate would sit.
+  {
+    name: "fits",
+    text: "Fits for days",
+    edge: ["r-legendary"],
+    high: ["ipad"],
+  },
 ];
 
 /** The end card's words. */
@@ -45,7 +57,12 @@ export const END = {
   small: "In-App Purchases",
 };
 
-type Size = { width: number; height: number; inset: number };
+type Size = {
+  device: "iphone" | "ipad";
+  width: number;
+  height: number;
+  inset: number;
+};
 const px = (v: number) => `${Math.round(v)}px`;
 
 function shell(s: Size, body: string, background = "transparent") {
@@ -56,7 +73,7 @@ function shell(s: Size, body: string, background = "transparent") {
   </style>${body}`;
 }
 
-/** A caption on its plate, low on the left, clear of the safe area. */
+/** A caption on its plate, low (or high) on the left, clear of the safe area. */
 export function captionPage(s: Size, c: Caption) {
   const u = s.height / 100;
   // The iPad's screen is taller for its width: a little smaller words.
@@ -68,7 +85,7 @@ export function captionPage(s: Size, c: Caption) {
       : `linear-gradient(180deg, ${edge[0]} 0 50%, ${edge[1]} 50% 100%)`;
   return shell(
     s,
-    `<div id="cap" style="position:absolute;left:${px(s.inset + 3.2 * u)};bottom:${px(9 * u)};transform:rotate(-2deg);transform-origin:left bottom;display:flex;align-items:stretch;border:${px(0.55 * u)} solid ${INK};border-radius:${px(1.2 * u)};box-shadow:${px(0.8 * u)} ${px(0.9 * u)} 0 ${INK};overflow:hidden;background:${PAPER}">
+    `<div id="cap" style="position:absolute;left:${px(s.inset + 3.2 * u)};${c.high?.includes(s.device) ? `top:${px(15 * u)}` : `bottom:${px(9 * u)}`};transform:rotate(-2deg);transform-origin:left bottom;display:flex;align-items:stretch;border:${px(0.55 * u)} solid ${INK};border-radius:${px(1.2 * u)};box-shadow:${px(0.8 * u)} ${px(0.9 * u)} 0 ${INK};overflow:hidden;background:${PAPER}">
       <div style="width:${px(1.6 * u)};background:${stripe};border-right:${px(0.45 * u)} solid ${INK}"></div>
       <div style="font:400 ${px(size)}/1.18 Anton, sans-serif;text-transform:uppercase;letter-spacing:.02em;color:${INK};padding:${px(0.32 * size)} ${px(0.5 * size)} ${px(0.26 * size)};white-space:nowrap">${c.text}</div>
     </div>`,
