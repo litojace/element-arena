@@ -49,7 +49,7 @@ sea at high tide.
 
 **The region's clock is the tide.** Every few minutes the tide comes in
 over the Flats and goes out again, and the walkable ground changes with
-it. Nothing waits on it: Captain Barnacle's tea bell, on the harbour
+it. Nothing waits on it: Captain Barnacle's tea bell, on the harbor
 office, calls low tide at once whenever it is rung (it is how the tide
 has always known when to go out, side quest 4). So the tide is scenery and
 a puzzle, never a timer.
@@ -60,7 +60,7 @@ a puzzle, never a timer.
  | ladder (in)       . . . the Flats (sand at low tide, sea at high) . . .  |
  |  |  DRIFTDOCK    (c3) tide pools        THE WRECK            reef        |
  |  +==boardwalk==+   ~ ~ current ~ ~ [T3]  hull, anchor  (c4)    ~ ~       |
- |  | harbour     |                        the slide [T4] (c5)              |
+ |  | harbor     |                        the slide [T4] (c5)              |
  |  | office (c2) |==causeway==X1=================+                       |
  |  | bakery [S2] |                                |        LAGOON'S RIM   |
  |  | well-mouth  |  [T1] [T2] the lily pans       |        +-----------+  |
@@ -74,17 +74,17 @@ a puzzle, never a timer.
    [T1]–[T8], [S1], [S2]  stage doors   (c1)–(c8)  tide pearls
 ```
 
-| Area                      | What is there                                                                                                                                                   | Opens                                 |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| **Driftdock**             | The village on stilts: a boardwalk ring, rowboats parked on the roofs, Coral's Pearl Bakery, the harbour office and its tea bell, the old well-mouth, the board | at once                               |
-| **The lily pans**         | Shallow pans of lilies under the boardwalk, where Tidefin waits. The doors to the Lily Marsh stages                                                             | at once                               |
-| **The Flats**             | Wet sand with ripple marks, tide pools, a fast current at the turn of the tide                                                                                  | main quest 1                          |
-| **The Wreck**             | A ship half buried in sand, its anchor, its hull (walkable at low tide). Glacelle's slide is frozen here after main quest 4                                     | main quest 3                          |
-| **The Reed Marsh**        | Reeds, seedling pots, a snail, and Mossloth asleep on its back. The frozen pool beside it is the Frostbite Lake door                                            | main quest 4                          |
-| **The Idol Causeway**     | Stone posts across the shallows to the Lagoon. Washed out in three places                                                                                       | main quest 6 (gaps X1–X3)             |
-| **The Idol Steps**        | Tidelotl's stone idol and its steps, at the Lagoon's rim. The Lagoon Court lies below them                                                                      | main quest 7                          |
-| Hidden: the crow's nest   | The top of Captain Barnacle's mast, on the harbour office roof. A bounce pad by the bakery reaches it                                                           | always (off the path)                 |
-| Hidden: the hull's cellar | Under the Wreck, walkable only at the lowest tide. Bottles roll in here from somewhere far inland                                                               | after side quest 1 (Dot shows you it) |
+| Area                      | What is there                                                                                                                                                  | Opens                                 |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| **Driftdock**             | The village on stilts: a boardwalk ring, rowboats parked on the roofs, Coral's Pearl Bakery, the harbor office and its tea bell, the old well-mouth, the board | at once                               |
+| **The lily pans**         | Shallow pans of lilies under the boardwalk, where Tidefin waits. The doors to the Lily Marsh stages                                                            | at once                               |
+| **The Flats**             | Wet sand with ripple marks, tide pools, a fast current at the turn of the tide                                                                                 | main quest 1                          |
+| **The Wreck**             | A ship half buried in sand, its anchor, its hull (walkable at low tide). Glacelle's slide is frozen here after main quest 4                                    | main quest 3                          |
+| **The Reed Marsh**        | Reeds, seedling pots, a snail, and Mossloth asleep on its back. The frozen pool beside it is the Frostbite Lake door                                           | main quest 4                          |
+| **The Idol Causeway**     | Stone posts across the shallows to the Lagoon. Washed out in three places                                                                                      | main quest 6 (gaps X1–X3)             |
+| **The Idol Steps**        | Tidelotl's stone idol and its steps, at the Lagoon's rim. The Lagoon Court lies below them                                                                     | main quest 7                          |
+| Hidden: the crow's nest   | The top of Captain Barnacle's mast, on the harbor office roof. A bounce pad by the bakery reaches it                                                           | always (off the path)                 |
+| Hidden: the hull's cellar | Under the Wreck, walkable only at the lowest tide. Bottles roll in here from somewhere far inland                                                              | after side quest 1 (Dot shows you it) |
 
 How the Shallows show the trouble: the tide comes in whenever it likes,
 mostly at tea time; townsfolk drift past in bubbles, holding cups; a
@@ -100,21 +100,21 @@ The champions are the game's own (Lobby lines in
 are the pets' kin, in Shop looks (`packages/shared/src/pets.ts`), none of
 them used in chapter 1.
 
-| Who                  | Drawn as                     | Where                  | Personality (the Shop's line for that look, where there is one)                                                                                                   |
-| -------------------- | ---------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Tidefin**          | the champion                 | everywhere, first      | "Duel me. Fair and square. And fast." Does everything alone and first, and has to swim back for the party. Would rather nobody mentioned the family resemblance   |
-| **Glacelle**         | the champion                 | everywhere, floating   | "Summer is just a rumor. Stay icy." Deadpan, cool about everything, until someone needs warming up. Freezes a flood into a slide and becomes the town's favourite |
-| **Mossloth**         | the champion                 | the Reed Marsh, asleep | "Time's a suggestion. I suggest slower." Says "Things grow." three times in the chapter. Nobody notices                                                           |
-| **Captain Barnacle** | Shellkin, Captain look       | in a bubble, mostly    | "Commands a fleet of one." The harbourmaster. Rings the tea bell every afternoon, as it has for a hundred years. Its fleet is on the bakery roof                  |
-| **Bosun**            | Shellkin, Sailor look        | the harbour office     | "Ahoy. Has never seen the sea." Barnacle's crew. Whenever it looks, the tide is out                                                                               |
-| **Dot**              | Shellkin, Deep Diver look    | the boardwalk's end    | "Mask on, bubbles up." The diver. Finds everything that sinks, and most of it is bottles                                                                          |
-| **Coral**            | Shellkin, Coral look         | the Pearl Bakery       | "Pink, warm and a big reef fan." Bakes pearl buns. A Tidelotl poster in the window, still, through all of it                                                      |
-| **Old Bubbles**      | Shellkin, Bubble Wizard look | on a roof              | "Knows one spell. It's bubbles." Is sure every bubble in town is its fault. None is                                                                               |
-| **Belle**            | Shellkin, Pearl Belle look   | the bakery's door      | "Wears the pearl it found itself." Coral's helper. Very proud, very kind                                                                                          |
-| **Puddle**           | Shellkin, Reef Royal look    | a puddle               | "Rules a coral kingdom the size of a puddle." A kid. Issues decrees to its puddle in Tidelotl's voice                                                             |
-| **Flurry**           | Sproutling, Frost Sprout     | the slide              | "Grew up under the snow." A kid. Glacelle's first fan. Hums while it waits its turn                                                                               |
-| **Snowball**         | Quillpup, Snowball look      | wherever buns are      | "Disappears in winter. Reappears for snacks." A kid. Appears for buns                                                                                             |
-| **Tidelotl**         | the raid boss                | the Lagoon             | "A mischievous axolotl with a pearl on its brow, who's decided it rules the tides" (`raid-roster.ts`). A kid who made itself king. Announces everything           |
+| Who                  | Drawn as                     | Where                  | Personality (the Shop's line for that look, where there is one)                                                                                                  |
+| -------------------- | ---------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tidefin**          | the champion                 | everywhere, first      | "Duel me. Fair and square. And fast." Does everything alone and first, and has to swim back for the party. Would rather nobody mentioned the family resemblance  |
+| **Glacelle**         | the champion                 | everywhere, floating   | "Summer is just a rumor. Stay icy." Deadpan, cool about everything, until someone needs warming up. Freezes a flood into a slide and becomes the town's favorite |
+| **Mossloth**         | the champion                 | the Reed Marsh, asleep | "Time's a suggestion. I suggest slower." Says "Things grow." three times in the chapter. Nobody notices                                                          |
+| **Captain Barnacle** | Shellkin, Captain look       | in a bubble, mostly    | "Commands a fleet of one." The harbormaster. Rings the tea bell every afternoon, as it has for a hundred years. Its fleet is on the bakery roof                  |
+| **Bosun**            | Shellkin, Sailor look        | the harbor office      | "Ahoy. Has never seen the sea." Barnacle's crew. Whenever it looks, the tide is out                                                                              |
+| **Dot**              | Shellkin, Deep Diver look    | the boardwalk's end    | "Mask on, bubbles up." The diver. Finds everything that sinks, and most of it is bottles                                                                         |
+| **Coral**            | Shellkin, Coral look         | the Pearl Bakery       | "Pink, warm and a big reef fan." Bakes pearl buns. A Tidelotl poster in the window, still, through all of it                                                     |
+| **Old Bubbles**      | Shellkin, Bubble Wizard look | on a roof              | "Knows one spell. It's bubbles." Is sure every bubble in town is its fault. None is                                                                              |
+| **Belle**            | Shellkin, Pearl Belle look   | the bakery's door      | "Wears the pearl it found itself." Coral's helper. Very proud, very kind                                                                                         |
+| **Puddle**           | Shellkin, Reef Royal look    | a puddle               | "Rules a coral kingdom the size of a puddle." A kid. Issues decrees to its puddle in Tidelotl's voice                                                            |
+| **Flurry**           | Sproutling, Frost Sprout     | the slide              | "Grew up under the snow." A kid. Glacelle's first fan. Hums while it waits its turn                                                                              |
+| **Snowball**         | Quillpup, Snowball look      | wherever buns are      | "Disappears in winter. Reappears for snacks." A kid. Appears for buns                                                                                            |
+| **Tidelotl**         | the raid boss                | the Lagoon             | "A mischievous axolotl with a pearl on its brow, who's decided it rules the tides" (`raid-roster.ts`). A kid who made itself king. Announces everything          |
 
 **In Vietnamese:** "bạn" to the player; the champions say "mình" (as in
 their Lobby lines); Tidelotl says **"trẫm"** for laughs and slips to
@@ -145,7 +145,7 @@ the bounce pads, the dash track's jump).
 
 - **Starts:** after main quest 2. Dot keeps seeing bottles on the bottom
   by the boardwalk's end and can't reach them with its flippers full.
-- **Steps:** (1) Borrow the rod from the harbour office's rack. (2) Fish
+- **Steps:** (1) Borrow the rod from the harbor office's rack. (2) Fish
   at the boardwalk's end, as at the Plaza's dock: cast, wait for the bob,
   reel. Five catches: a boot, a bun (Snowball takes it), and three corked
   bottles. (3) Open the bottles with Tidefin, who reads them aloud, bored:
@@ -181,7 +181,7 @@ the bounce pads, the dash track's jump).
 - **Starts:** after main quest 3. The marsh is lined with Mossloth's
   seedling pots, and every flood drowns them. Coral wants them up high.
 - **Steps:** (1) Carry five pots up onto Driftdock's roofs: two by the
-  bounce pad beside the bakery, two by the pad on the harbour office, and
+  bounce pad beside the bakery, two by the pad on the harbor office, and
   one onto the Wreck's deck with a dash-jump. (2) Tell Mossloth. Without
   opening its eyes: "They'd have been fine. Things grow." (The second
   "Things grow.")
@@ -214,7 +214,7 @@ eight give the page **"Pearls"** and 60 coins.
 | #   | Where                                                                                                  |
 | --- | ------------------------------------------------------------------------------------------------------ |
 | c1  | Under Driftdock's ladder, in the sand, only at low tide (Coral dropped one coming home)                |
-| c2  | In the crow's nest on the harbour office roof (the bounce pad by the bakery)                           |
+| c2  | In the crow's nest on the harbor office roof (the bounce pad by the bakery)                            |
 | c3  | In the biggest tide pool on the Flats, under a starfish that moves off when you come near              |
 | c4  | In the Wreck's hull, walkable only at low tide                                                         |
 | c5  | At the top of Glacelle's slide (a dash-jump from the Wreck's deck)                                     |
@@ -229,7 +229,7 @@ Ten, thirty stars. Courts are the game's own (`ARENAS`,
 every 7 seconds (they take turns) and splash everyone out"), Frostbite
 Lake ("The frozen lake in the middle is slippery: you slide on it"), the
 Lagoon Court, and the Spire's zone 2 court (the Spire's own court in
-zone 2's colours: `SpireRules.clearBossCourt`, `apps/server/src/spire.ts`).
+zone 2's colors: `SpireRules.clearBossCourt`, `apps/server/src/spire.ts`).
 The rules are this chapter's share of the budget in
 [02-chapters.md](02-chapters.md): Quick match, Orb Rush, Double time, Orb
 rain. Two stages are one on one (T1 and T6).
@@ -336,7 +336,7 @@ court is the Lagoon Court with four raised islands (`TIDEWYRM.islands`,
 - **The story AI for Tidelotl** (04-systems.md, section 3a). On
   origin/main the stand-ins (`botHint`, `apps/server/src/raid-tidewyrm.ts`)
   mash out of a Bubble Prison when sealed and go to the nearest dry
-  island. New, one behaviour each:
+  island. New, one behavior each:
   1. **Lure the dive onto dry land.** When the ripple follows an ally, it
      walks onto the nearest dry island and steps off before the lock
      (the raid's lock is 0.7 s, `TIDEWYRM.dive.lock`).
@@ -502,7 +502,7 @@ your skin. Lines marked † are the champion's own Lobby line, word for word
 (key given). Depth layers come from the Lagoon's art and the courts'
 (`world-art/lagoon.ts`: the reef, the sunken ruins, the idol and its
 steps, the wreck and the anchor). Lettered sound is cream with an ink edge
-and Water's colour as its hard shadow (`--el-water`), Tidelotl's in its
+and Water's color as its hard shadow (`--el-water`), Tidelotl's in its
 roster teal (`#4fd6c8`). Under Reduce motion every camera move is a cut,
 nothing slides or shakes, and lettered sound appears without its ramp;
 anything more a panel needs is said in it.
@@ -517,7 +517,7 @@ idol and its steps, small, a glint of pearl at the idol's brow. Middle:
 the Flats, wet sand with ripple marks and tide pools; the Wreck half
 buried on the left with its anchor; Driftdock's stilt houses on the
 right, three rowboats parked on their roofs. Near: the ladder's posts and
-a coil of rope, bottom left. You, small, centre left on the boardwalk,
+a coil of rope, bottom left. You, small, center left on the boardwalk,
 idle, the damp scroll from Pillarfoot's well under one arm. Warm light
 from the left; every pool catches it. The eye goes to the boats on the
 roofs, then to the idol.
@@ -554,8 +554,9 @@ Draw: from the boardwalk's edge, looking up and out. Far: the idol; over
 it a column of water rises and swells into a great bubble; at the idol's
 top, Tidelotl only as a silhouette with the pearl glinting (its full look
 waits for panel 13). Middle: a long wave rolling across the Flats towards
-the camera, foam on its lip. Near: the boardwalk's planks and your paws
-braced, hurt pose for surprise (big eyes, not hurt).
+the camera, foam on its lip. Near: the boardwalk's planks and you, half in
+frame at the bottom edge, braced, hurt pose for surprise (big eyes, not
+hurt; a rig has no separate paw to draw alone).
 Motion: 0.3 s: the wave layer surges towards the camera, light shake;
 0.5 s: lettered **FWOOOSH** lands with its ramp; camera tilts up from the
 wave to the idol (2 s). 2.4 s: the big bubble pops (lettered **POP**,
@@ -706,7 +707,7 @@ tự ổn thôi. Cây thì lớn mà.
 #### Panel 11 · close · eye level · 3.5 s (after T5)
 
 Draw: Tidefin, just out of a root, wet, looking at its feet, focus mood;
-you in profile on the right. Far: the zone 2 court's colours, blurred;
+you in profile on the right. Far: the zone 2 court's colors, blurred;
 middle: nothing; near: a last bubble drifting past and popping.
 Motion: camera pushes in on Tidefin (3 s). 0.2 s: the near bubble pops
 (lettered **pip**). Bubbles at 0.6 s and 1.8 s; the reply fades in at
@@ -790,7 +791,7 @@ hết.
 #### Panel 16 · wide · eye level · 7 s · the quiet panel
 
 **No joke here, and no lettered sound.**
-Draw: the island at the court's centre, low and level with the camera.
+Draw: the island at the court's center, low and level with the camera.
 Tidelotl small on it. Tidefin, on the left, turns away as if to go (walk,
 two steps), stops, comes back and sits down beside it (sit). Then
 Glacelle. Then you. Water creeping back in at the island's edges.
@@ -839,7 +840,7 @@ Draw: evening at Driftdock, the tide coming in exactly at tea time,
 gently. Rowboats back on the water. Captain Barnacle steps out of its last
 bubble into its own boat and raises its teacup. Out at the idol, Tidelotl
 lifts its head and its pearl. Far: the idol and a pink sky; middle:
-Driftdock, lamps coming on; near: the tea bell on the harbour office,
+Driftdock, lamps coming on; near: the tea bell on the harbor office,
 swinging.
 Motion: 0.5 s: the tea bell swings (lettered **DING**, small); 1.0 s:
 Tidelotl's pearl brightens and out of it rings, clean and big, **RE~**
@@ -902,7 +903,7 @@ slower fades.
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------- |
 | Pearlwater Shallows                                                                                                                                                 | Đầm Ngọc Trai                                                                                                                                                                | place             | settled                                                                                        |
 | Driftdock                                                                                                                                                           | (working) Bến Trôi                                                                                                                                                           | place             | a village whose boats drift onto its roofs                                                     |
-| the Flats, the Wreck, the Reed Marsh, the Idol Causeway, the Idol Steps, the Pearl Bakery, the harbour office, the crow's nest, the hull's cellar                   | (working) Bãi Bồi, Xác Tàu, Đầm Sậy, Đường Đá Tới Tượng, Bậc Thềm Tượng, Tiệm Bánh Ngọc Trai, Trạm Cảng, Chòi Canh, Hầm Tàu                                                  | places            | plain descriptions; translate the meaning                                                      |
+| the Flats, the Wreck, the Reed Marsh, the Idol Causeway, the Idol Steps, the Pearl Bakery, the harbor office, the crow's nest, the hull's cellar                    | (working) Bãi Bồi, Xác Tàu, Đầm Sậy, Đường Đá Tới Tượng, Bậc Thềm Tượng, Tiệm Bánh Ngọc Trai, Trạm Cảng, Chòi Canh, Hầm Tàu                                                  | places            | plain descriptions; translate the meaning                                                      |
 | Hello, Fast · Pearls Before the Tide · The Current · The Slide · Pop! · Cold and Serious · The Idol Steps · Tide's Out · Running Late · The Boat on the Bakery Roof | (working) Chào, Nhanh · Ngọc Trước Con Nước · Dòng Xiết · Cầu Trượt · Bụp! · Lạnh Và Nghiêm Túc · Bậc Thềm Tượng · Lúc Triều Rút · Trễ Hẹn · Chiếc Thuyền Trên Mái Tiệm Bánh | stage names       | "Pop!" is the sound of a bubble; "Running Late" is Mossloth's whole life                       |
 | Captain Barnacle, Bosun, Dot, Coral, Old Bubbles, Belle, Puddle, Flurry, Snowball                                                                                   | Thuyền trưởng Barnacle, Bosun, Dot, Coral, Ông Bong Bóng, Belle, Puddle, Flurry, Snowball                                                                                    | residents         | each a Shop look's name or a pun on it (`pets.ts`); keep the idea                              |
 | tide pearl                                                                                                                                                          | ngọc thủy triều                                                                                                                                                              | item              |                                                                                                |
@@ -979,7 +980,7 @@ for the region.
 **Checked** on origin/main `758ede8` (read at `29cdd54`; none of these
 files changed between them, by GitHub's compare of the two):
 
-- Tidelotl's roster entry, signature, blurb and colour
+- Tidelotl's roster entry, signature, blurb and color
   (`packages/shared/src/raid-roster.ts`); its raid chapters' names and
   goals (`RAID_BOSS_CHAPTERS.tidewyrm`), numbers (`TIDEWYRM`: four
   islands, island limit 2, Bubble Prison 3 hits, bubbles root 0.8 s and
