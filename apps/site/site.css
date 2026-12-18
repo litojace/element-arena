@@ -3448,9 +3448,8 @@ a.btn-play:focus-visible::before {
 }
 
 /* ---------- Panel transitions (View Transitions, site.js) ---------- */
-/* html[data-vt] says which: "open" and "close" (a champion card's portrait
-   grows into the panel's stage and back, the panel wipes in and out on a
-   slant), "next" and "prev" (the details slide the way you go), "look" (a
+/* html[data-vt] says which: "next" and "prev" (a card picked on the select
+   screen, or its arrows: the details slide the way you go), "look" (a
    new skin cuts in on the stage) and "filter" (the roster's cards move to
    their new places). A raid boss, a Shop piece or a picture swaps by a
    crossfade once it has decoded (above), not a view transition. Browsers
@@ -3472,21 +3471,9 @@ a.btn-play:focus-visible::before {
 ::view-transition-new(champ-info) {
   mix-blend-mode: normal;
 }
-/* The details slide inside their own column, never over the backdrop. */
+/* The details slide inside their own column. */
 ::view-transition-group(champ-info) {
   overflow: clip;
-}
-:root[data-vt="open"]::view-transition-new(champ) {
-  animation: vt-wipe-in 0.46s var(--ease-snap) both;
-}
-:root[data-vt="open"]::view-transition-new(champ-info) {
-  animation: vt-in-right 0.42s var(--ease-out) 0.16s both;
-}
-:root[data-vt="close"]::view-transition-old(champ) {
-  animation: vt-wipe-out 0.34s var(--ease-snap) both;
-}
-:root[data-vt="close"]::view-transition-old(champ-info) {
-  animation: vt-fade-out 0.14s ease both;
 }
 :root:is([data-vt="next"], [data-vt="prev"])::view-transition-group(
     champ-info
@@ -3531,33 +3518,12 @@ a.btn-play:focus-visible::before {
     opacity: 1;
   }
 }
-@keyframes vt-wipe-in {
-  from {
-    clip-path: polygon(0 0, 0 0, -20% 100%, -20% 100%);
-  }
-  to {
-    clip-path: polygon(0 0, 120% 0, 100% 100%, -20% 100%);
-  }
-}
-@keyframes vt-wipe-out {
-  from {
-    clip-path: polygon(0 0, 120% 0, 100% 100%, -20% 100%);
-  }
-  to {
-    clip-path: polygon(120% 0, 120% 0, 100% 100%, 100% 100%);
-  }
-}
 @keyframes vt-cut-in {
   from {
     clip-path: polygon(-30% 0, -10% 0, -30% 100%, -50% 100%);
   }
   to {
     clip-path: polygon(-30% 0, 150% 0, 130% 100%, -50% 100%);
-  }
-}
-@keyframes vt-fade-out {
-  to {
-    opacity: 0;
   }
 }
 @keyframes vt-out-left {

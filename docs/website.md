@@ -32,20 +32,25 @@ apps/site/
 The game moved to Poster for every player (docs/ui-themes.md), so the
 website did too, "in a professional style with today's panel transitions".
 The tokens are Poster's (`apps/client/src/themes/poster/tokens.css`): ink
-`#0d0d0f` and its three lifts, white words, `--dim` greys, the hot red for
-stickers and offset shadows, and the game's element colours; nothing is
+`#0d0d0f` and its three lifts, cream words (`--paper`, the game's
+`#f4ead5`), `--dim` greys, and the game's element and mode colours; nothing is
 rounded (the phone mock-up and Apple's sign-in button are the exceptions,
 as real objects); shadows are hard offsets, never blur or glass; Anton
 capitals for titles, labels and buttons, Archivo for text and numbers that
-line up (Anton has no tabular figures). The page's own colour is Electric's
-yellow, as the game's gold before a fighter is chosen; a champion card, a
-boss or a Shop piece brings its own colour (`--el`). Words on a colour are
-ink, as in the game. Pieces taken from the game's screens: the Lobby's
-halftone and its huge outlined name (the hero, the champion panel, the
-footer), slanted tabs (the nav, the element filter), the red rotated badge
-(section stickers, "Free to play"), cards that lift on a hard shadow in
-their element's colour, and slanted slab edges (the raid panel, the roster
-cards' art).
+line up (Anton has no tabular figures). Colour means what it means in the
+game (CLAUDE.md, rules 2 and 3; Round 12): gold (`--gold-top`,
+`--gold-bottom`, `--gold-edge`) is what to press, every Play and "Try it
+on"; cream is what is chosen (a tab, a pick, the chip and card on show,
+the nav's section); red is leaving and danger, so the home page has none;
+new things wear the game's `--tx-new` and time its `--tx-time`; a champion
+card, a boss or a Shop piece brings its own colour (`--el`), and a mode in
+Ways to play its own (`--mode-*`, as on the game's PLAY screen; the Weekend
+Cup and the Plaza have none in the game, so their frames stay cream). Words
+on a colour are ink. Pieces taken from the game's screens: the Lobby's
+halftone and its huge outlined name (the champion stage, the footer),
+slanted tabs (the nav, the element filter), cards that lift on a hard
+shadow in their element's colour, and slanted slab edges (the raid panel,
+the roster cards' art).
 
 ## Open beta (owner, 28 Nov; ended 8 Dec 2026)
 
@@ -213,19 +218,33 @@ python3 apps/site/tools/make-skin-clips.py        # -> media/skins/, img/skins/
   poster and thumbnail. The loops and posters don't count toward the fast
   lane's file limit (`scripts/merge-lane.mjs`, `siteAsset`).
 
-### The champion panel
+### The champion select screen (Round 12)
 
-A `<dialog>` in Poster: the champion's colour with halftone and its name
-huge and outlined behind a framed stage (the loop of the look on show, its
-name in a tag across the frame's corner, the pause switch), the skin strip
-(Classic, then the featured skins, rarest first), previous / count / next
-under it; the details in an ink column (element tag, name, role, stats as
-slanted bars, the Basic / 1 / 2 / 3 / Ult tabs, Play). Two columns on a
-wide screen and on a phone held sideways (from 600 px wide when 500 px tall
-or less); one column on a phone held upright, the stage under the close
-button. It keeps clear of the Dynamic Island (`env(safe-area-inset-*)` in
-its width). Under 480 px the skill tabs show their key only (the name is
-read out and shown in full below), so no name breaks mid-word.
+The roster is a fighting game's select screen, in the page (it was a
+`<dialog>` over it until 18 Dec). The cards pick; the panel shows the
+champion picked: the champion's colour with halftone and its name huge and
+outlined behind a framed stage (the loop of the look on show, its name in a
+tag across the frame's corner, the pause switch), the skin strip (Classic,
+then the featured skins, rarest first), previous / count / next under it;
+the details in an ink column (element tag, name, role, stats as slanted
+bars, the Basic / 1 / 2 / 3 / Ult tabs, Play). The first champion is on
+show from the start without touching the address; a card or previous/next
+writes `#champion-<id>`, and a link with one shows that champion and scrolls
+to the stage. The card on show has a cream ring (`aria-current`).
+
+- **Wide screens (1100 px and up):** the cards in a column of three beside
+  the panel (stage and details side by side).
+- **Phones held sideways:** the cards as a row to swipe above the panel;
+  Play beside the name, the description and the "Skills" heading left out,
+  so the panel is a screen tall.
+- **Phones held upright:** the stage first, the cards as a row to swipe
+  under it, then the details.
+- The tabs show their key only where they are narrow (under 480 px, from
+  1100 px, and on a phone held sideways): the name is read out and shown in
+  full in the move below, so no name is cut.
+- The loop plays only while on screen (`preload="none"`, the page's
+  IntersectionObserver); without the script the panel is hidden and the
+  cards are the roster.
 
 ### Panel transitions
 
@@ -412,6 +431,45 @@ are written by `gen-data.ts` between the `raids` and `bosses` markers, so
 the names, stars, reward counts (as the boss cards count them), signature
 tricks and blurbs come from the game.
 
+## Round 12: the cinematic page with a select screen (owner, 18 Dec: "A kết hợp C")
+
+The owner asked for other directions for the site ("website của mình còn
+kiểu thiết kế nào nữa, m demo t vài kiểu khác đi"); four demos were made
+(cinematic, sticker book, roster first, app page; branch
+`claude/site-design-demos`, `.coordinator-shots/site-demos/`) and the owner
+chose A, the cinematic page, with C's select screen as its roster.
+
+- **The hero opens on ink.** The yellow hero went: the game's painting
+  bleeds in from the right edge and the top (from the top on a phone held
+  upright) and fades into the ink where the words are, so no word sits on a
+  fighter (owner, 26 Nov). On a wide screen it is shown whole at 3:2 and at
+  most 768 px wide, so the gallery's 1536 px paintings stay sharp at 2x;
+  elsewhere it keeps its 1.9:1 frame round the fighters (Round 8). It
+  sinks back with the page's own scroll from the top (`scroll(root)`, 0 to
+  85vh). The gallery, its controls, Free to play (now a cream clipping),
+  the New strip (now the game's `--tx-new`) and the iPhone swap are as
+  before; the title is one colour, its ink highlight gone.
+- **The roster is a select screen** (above).
+- **Chapters:** on a wide screen (900 px and up, taller than 500 px) a
+  painting from the game stands beside the titles of Ways to play (the
+  Ember Forge) and the Shop (Hoi An), melting into the ink at its left and
+  foot; the title block ends at its edge. Phones have no room beside a
+  title, so they have none and never fetch it (`display: none`, lazy).
+- **Section heads:** the outlined 01–04 numbers went; eyebrows are plain
+  dim words, titles one colour.
+- **Colours by meaning** (above, "The look"): Play gold everywhere, chosen
+  states cream, no red on the home page (hard shadows are the ink's lift;
+  the reading stripe in the bar is cream on a plain edge), Ways to play's
+  frames and counts in their mode's colour, the Mobile slab the ink's lift.
+  The store tiles' "Beta on TestFlight" is `--tx-new` and "Coming soon"
+  `--tx-time`, with ink words (cream on the old red read 4.06:1).
+- **Kept:** the New strip, the account and legal links, the Mobile section
+  as it is (the iPhone beta on TestFlight, Android coming, no store badge),
+  the page's screenful budget (`website.spec.ts`).
+- **Not in this round:** the site is English only, as it was; a
+  six-language site is its own change. Support, Privacy and Account keep
+  their pages' look (`legal.css`).
+
 ## Round 11: the game as of 16 Dec (owner, 16 Dec: "cập nhật tất cả website của game luôn chưa")
 
 Through the LEAD: bring every page of the site up to date. Every claim on
@@ -492,6 +550,7 @@ main (d5cfe8f), not against the last round:
   or across it: Goldmend's lightning (Voltkit, Coilemur), the hanabi, the
   papel-picado garland, Borealis. The Volt Boba picture's corner cuts the
   Runway screen's scrolling words behind it, as before.
+
 - **Unchanged and still true:**
   - the link preview (`og.jpg`);
   - the iPhone beta on TestFlight with 100 places (`IPHONE_BETA`; whether
