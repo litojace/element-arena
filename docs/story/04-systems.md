@@ -104,8 +104,9 @@ cap for new files (`tests/unit/file-size-cap.test.ts`):
   `{ kind: "no-ultimate" }`, `{ kind: "champion-of", ids: [...] }`…).
 - `quests.ts`: main and side quests as steps (`talk`, `reach`, `find`,
   `carry`, `stage`), each naming what must be done before it.
-- `rewards.ts`: every reward as a row with its ledger ref (the one table
-  the database is seeded from, as `SPIRE_REWARDS` is).
+- the rewards: every reward as a row with its ledger ref, inside the
+  chapters' rows. They are the one source: the database holds no copy of
+  them (the lead's decision, 18 Dec; section 2).
 - `regions/<id>.ts`: each map as data (section 5).
 - `progress.ts`: the progress a client is sent, and pure functions on it
   (what is open, how many stars, what the next step is).
@@ -115,8 +116,8 @@ points at them, so they are never renamed, as the raid boss ids never are.
 
 Tests: every reward ref is unique; the totals equal 05-rewards.md's; every
 quest step's prerequisite exists; every stage's court and champions exist;
-the database's reward rows equal `rewards.ts` (an integration test, as
-`tests/integration/plaza-rewards.test.ts` does for the Plaza).
+a stage's result pays each ref once, however often it is sent, and only
+through the service role (integration tests, as PR #1446 has them).
 
 ## 2. Progress save (database)
 
@@ -135,38 +136,47 @@ through `arena_add_xp`, whose ledger's primary key is (player, source,
 ref). The story uses the same two guards, with reason and source
 `'story'`.
 
-Tables (all keyed by player; row-level security as the Spire's tables
-have):
+**As built in step 1** (PR #1446, migration
+`20261218120000_story_progress.sql`, at `c8749b5`; the lead's decision,
+18 Dec: no seeded reward table). The rewards live in one place, the
+chapters' rows in `packages/shared/src/story/`; the game server sends a
+stage's result with the rewards now due, and the database guards "paid
+once" with the claim row per ref and the ledgers' unique refs. Only the
+service role can call the paying functions; a test shows `anon` and
+`authenticated` are refused.
 
-| Table                 | Key                   | Holds                                                                                                         |
-| --------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `arena_story_stages`  | (player_id, stage_id) | `stars` as three bits, best time, first-clear time                                                            |
-| `arena_story_steps`   | (player_id, quest_id) | the step reached; done-at                                                                                     |
-| `arena_story_found`   | (player_id, item_id)  | collectibles found, Notebook pages opened                                                                     |
-| `arena_story_claims`  | (player_id, ref)      | one row per reward ever paid: the first guard                                                                 |
-| `arena_story_friends` | (player_id, champion) | friendship level                                                                                              |
-| `arena_story_rewards` | (ref)                 | the reward rows, seeded from `rewards.ts`: kind (coins, xp, shards, title, item, pet-skin, den), amount, item |
+Tables (keyed by player; row-level security as the Spire's tables have):
+
+| Table                 | Key                   | Holds                                                            | When               |
+| --------------------- | --------------------- | ---------------------------------------------------------------- | ------------------ |
+| `arena_story_stages`  | (player_id, stage_id) | stars as three bits, clears, best time, first clear, `encore_at` | step 1 (built)     |
+| `arena_story_claims`  | (player_id, ref)      | one row per reward ever paid: the first guard                    | step 1 (built)     |
+| `arena_story_friends` | (player_id, champion) | friendship level                                                 | a later PR (below) |
+| `arena_story_steps`   | (player_id, quest_id) | the step reached; done-at                                        | with the region    |
+| `arena_story_found`   | (player_id, item_id)  | collectibles found, Notebook pages opened                        | with the region    |
 
 Refs, so a replay can never pay again: `stage:c1-t3` (first clear),
 `chest:c1:20` (a star chest), `quest:c1-sq2`, `set:c1` (all collectibles),
 `friend:wombolder:3`, `story:finale`, `story:all-sets`. One ref, one claim
 row, one ledger row.
 
-Functions:
+Functions (the built ones named as in the migration):
 
-- `arena_record_story_stage(p jsonb)`: called by the game server with the
-  service role when a stage room ends, as `arena_record_spire_floor` is. It
-  ors the new star bits into the row, then for every reward ref now due
-  (first clear, any chest whose star count is reached) inserts the claim
-  and pays. Stars only ever go up.
-- `arena_story_step(quest text, step int)` and `arena_story_find(item
-text)`: called through the game server with the player's own token (the
+- `arena_story_record_stage(p jsonb)`: called by the game server with the
+  service role when a stage room ends, as `arena_record_spire_floor` is.
+  It ors the new star bits into the row, sets `encore_at` the first time
+  an Encore is cleared (an Encore pays nothing), then for every reward ref
+  now due (first clear, any chest whose star count is reached) inserts the
+  claim and pays. Stars only ever go up.
+- `arena_story_state()` (the player's own token) and
+  `arena_story_progress_of(p_player uuid)` (service role): everything the
+  client needs to draw progress, in one read.
+- With the region (step 11), not built: `arena_story_step(quest text,
+step int)` and `arena_story_find(item text)`, called through the game server with the player's own token (the
   client never calls Supabase: docs/hub-redesign/PLAN.md). The game server
   checks the step against `quests.ts` (is it the next one, are its
   prerequisites done, is its stage cleared) before the call; the function
   checks again that the row moves forward by one.
-- `arena_story_state()`: everything the client needs to draw progress, in
-  one read.
 
 **What a walking step is worth, and why that is safe.** A stage is decided
 on the server, so a stage's reward can't be faked. A step like "talk to
@@ -190,7 +200,9 @@ walking steps. A champion's three levels:
 3. a Keeper stage cleared **as** that champion, or with it as an ally.
 
 Each is a ref (`friend:<champion>:<level>`) paid once, from
-`arena_record_story_stage`, so it needs no client step at all.
+`arena_story_record_stage`, so it needs no client step at all. Not in
+step 1: it comes in a PR of its own after it, with its table (the lead's
+decision, 18 Dec).
 
 Deleting or exporting a player's data already covers every `arena_*` table
 keyed by player; the migration's session checks the account-deletion
@@ -657,7 +669,8 @@ take (`scripts/merge-lane.mjs` decides).
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------- | ------------------------------ |
 | 0    | The owner approves the story, the decisions, the rewards, the mocks                                                                                                                                                                               |                |                 |                                |
 | 0.5  | `STORY_ENABLED` (off unless set); `STORY_CONTENT` sent by the client; the server's release list; the "needs the new version" card (section 0.5)                                                                                                   | 0              | M               | FULL (the game server's rooms) |
-| 1    | Story data, the migration (with the `story` match kind for missions, friendship, account deletion), `/api/story/*`, the state read                                                                                                                | 0.5            | M               | FULL (a migration)             |
+| 1    | Story data, the migration (stages and claims, the `story` match kind for missions, account deletion), `/api/story/*`, the state read: PR #1446                                                                                                    | 0.5            | M               | FULL (a migration)             |
+| 1b   | Friendship: its table, the three server-decided levels, its refs (section 2)                                                                                                                                                                      | 1              | S               | FULL (a migration)             |
 | 2    | Stage rooms: the factory, star goals, `no-ult`, objective hints for Orb Rush and Crown Hill, court data for the arcade rules, Spire rooms with a story floor list; playable from a plain list                                                     | 1              | L               | FULL (the battle, rooms)       |
 | 3    | The Keeper stage: the party rule, allies seated at the start, Cragmuff's story hint and tricks on cue, "Hold the Mountain" (section 3a)                                                                                                           | 2              | L               | FULL                           |
 | 4    | The comic: panels from data, with chapter 1's comic                                                                                                                                                                                               | 0              | L               | FAST (its own screen)          |
