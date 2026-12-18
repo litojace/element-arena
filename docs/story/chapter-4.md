@@ -990,7 +990,6 @@ exported constants I read); the party rule's numbers for this raid (no
 `raid-sim` run); the raid area's Vietnamese for "the Dreamer"; the other
 four languages' FA; the panels at 667 × 375.
 
-**For the lead:** nothing in the shared documents needs to change. One
-note: T2 takes only Ultimate Overload's four-times charge, not the quick
-rounds and orb rain that the arcade event carries, so the rule budget's
-counts for Quick match and Orb rain don't move.
+**For the lead:** nothing in the shared documents needs to change. T2's
+"the ×4 charge only" and S1 on the Spire's zone 4 court are in
+02-chapters.md since `9f220ac` on `claude/story-design`.
