@@ -32,7 +32,7 @@ is a panel here.
 | T7       | panels 13–14 (the Keeper)                                  | T8   |           |
 | T8       | panels 15–20, the cliffhanger 21–22, the next-chapter card |      | chapter 6 |
 
-S1 and S2 open as side stops, each with a one-panel set-up: Twirl at the
+S1 and S2 open as side stops, each with a one-panel set-up: Waltz at the
 edge of the Shade, too bright to nap (S1); Trinket on its doorstep with
 Halcyra's monocle on a cushion (S2). The side quests' errands, the
 collectibles and their pages wait for the region (04-systems.md, step 11);
@@ -110,7 +110,7 @@ by another chapter (agreed with the chapters 2–4 session; see section 14).
 | **Halcyra**        | the champion                    | arrives at T4                 | "Longest reach in the arena. Iconic, I know." A second main character. Polishes its beak daily. vi: "mình"                               |
 | Wombolder, Tidefin | the champions                   | the opening and the stinger   | the hunt from chapter 4; they go home to watch the Plaza's fountain                                                                      |
 | **Madame Sunny**   | Sproutling, Sunflower Sovereign | her doorstep, Glasshouse Row  | "Turns to face you like the sun." Has turned to face the Atrium for weeks and has a crick in her stem. The Row's oldest; calls you "con" |
-| **Twirl**          | Sproutling, Rose Waltz          | the Shade's edge              | "Twirls a petal scarf on every turn." A kid who can't nap and won't admit it; twirls instead                                             |
+| **Waltz**          | Sproutling, Rose Waltz          | the Shade's edge              | "Twirls a petal scarf on every turn." A kid who can't nap and won't admit it; twirls instead                                             |
 | **Gilt**           | Shellkin, Golden Fortress       | the photo spot                | "A shell of solid gold, set with gems. Iconic." Prismell's biggest fan. Runs its fan club. Owns nine pairs of sunglasses                 |
 | **Trinket**        | Shellkin, Treasure Shell        | its house of shiny things     | "Gems grew on its shell. Pirates are jealous." Collects anything that sparkles, including things still attached to people                |
 | **Flash**          | Quillpup, Party Pup             | the West Arch                 | "Always dressed for a party, invited or not." Hands out sunglasses. Treats the Glare as a party nobody else came to                      |
@@ -158,11 +158,11 @@ clear.
 - **Pays:** 30 coins, 20 XP, the page **"Lights Down"**, and the rooftop's
   rainbow drop (c5).
 
-### 2. The Shade (side stage S1) · from Twirl
+### 2. The Shade (side stage S1) · from Waltz
 
-- **Starts:** after main quest 2. Twirl can't nap: Echoes keep wandering
+- **Starts:** after main quest 2. Waltz can't nap: Echoes keep wandering
   into the Shade, and every one of them is shiny.
-- **Steps:** (1) Find Twirl at the Shade's edge, pretending to be wide
+- **Steps:** (1) Find Waltz at the Shade's edge, pretending to be wide
   awake. (2) Lumoth offers to guard the hammocks. It is, after all, a
   night-light. (3) Clear the Shade with Lumoth, quietly (S1).
 - **Tells:** Lumoth isn't drawn to light because it likes to look. It
@@ -464,7 +464,7 @@ fires three lanes even after misses.
   Lumoth says nothing about fighting; it is the only one who looks at the
   grey band and smiles.
 - **Left for hindsight, never pointed at:** in the Shade (S1's set-up
-  panel) Twirl, half asleep, hums one note, and the hammocks sway in time
+  panel) Waltz, half asleep, hums one note, and the hammocks sway in time
   with it. No colour, no word on it.
 - **The moment:** the comic, drawn all chapter in the Glare's white wash,
   turns to full colour for one page, and the colour is grey: the grey
@@ -650,7 +650,7 @@ sáng đang cô đơn á.
 Draw: the Mirror Garden, the last mirror just turned by your hit (you at
 right, basic pose finished, idle). Its beam leaves the garden and, for a
 moment, a rainbow lies across the hedge wall at left; one of its seven
-bands is grey. Twirl (Rose Waltz) at the hedge's foot, pointing up. Madame
+bands is grey. Waltz (Rose Waltz) at the hedge's foot, pointing up. Madame
 Sunny beside it, turning away. Far: the glass roof; middle: the rainbow
 on the hedge; near: a mirror's post, right.
 Motion: camera tilts up from the mirror to the hedge (2 s). 2.0 s: the
@@ -658,9 +658,9 @@ rainbow fades in on the hedge (0.5 s). 3.5 s: the Glare swells and the
 rainbow fades out under it (0.6 s, an alpha ramp: no snap). Bubbles at
 2.6 s and 3.6 s. Shake: none. Sound: a glassy chime, then the shimmer
 swelling over it.
-EN: **Twirl:** Did the rainbow just go…? <br> **Madame Sunny:** Hush, con.
+EN: **Waltz:** Did the rainbow just go…? <br> **Madame Sunny:** Hush, con.
 We don't talk about that.
-VI: **Twirl:** Ủa cái cầu vồng vừa bị…? <br> **Bà Sunny:** Suỵt, con. Chuyện
+VI: **Waltz:** Ủa cái cầu vồng vừa bị…? <br> **Bà Sunny:** Suỵt, con. Chuyện
 đó mình hổng nhắc tới.
 
 #### Panel 9 · full width · low angle · 4 s
@@ -929,7 +929,7 @@ the grey rainbow are backdrop layers. Nothing else is new.
 | West Arch, the Mirror Garden, the Promenade, the Lancer's Court, the colonnade, the Atrium Doors, the Shade, the rooftop                                    | (working) Cổng Tây, Vườn Gương, Đại Lộ, Sân Thương Kỵ, Hàng Cột, Cửa Sân Mặt Trời, Bóng Râm, Nóc Kính                                                   | places            | plain descriptions; "the Shade" is the one shady place: translate as shade, not as a ghost         |
 | glare wall                                                                                                                                                  | bức tường chói                                                                                                                                          | term              | a wall of light you can't see through                                                              |
 | Ooh, Shiny · The Glare · The Mirror Garden · Spotlight · Prism Lances · From Very Far Away · The Atrium Doors · Main Character · The Shade · Costume Change | (working) Ồ, Lấp Lánh · Chói Lòa · Vườn Gương · Ánh Đèn Sân Khấu · Giáo Lăng Kính · Từ Thật Xa · Cửa Sân Mặt Trời · Nhân Vật Chính · Bóng Râm · Thay Đồ | stage names       | "Main Character" is the chapter's Gen Z joke (main-character energy): keep the idea, not the words |
-| Madame Sunny, Twirl, Gilt, Trinket, Flash, Sir Gleam, Fern                                                                                                  | Bà Sunny, Twirl, Gilt, Trinket, Flash, Hiệp Sĩ Gleam, Fern                                                                                              | residents         | each is a Shop look's name or pun on it (`pets.ts`); keep the pun's idea                           |
+| Madame Sunny, Waltz, Gilt, Trinket, Flash, Sir Gleam, Fern                                                                                                  | Bà Sunny, Waltz, Gilt, Trinket, Flash, Hiệp Sĩ Gleam, Fern                                                                                              | residents         | each is a Shop look's name or pun on it (`pets.ts`); keep the pun's idea                           |
 | rainbow drop                                                                                                                                                | giọt cầu vồng                                                                                                                                           | item              |                                                                                                    |
 | monocle                                                                                                                                                     | kính một mắt                                                                                                                                            | item              | Halcyra's polishing lens                                                                           |
 | Notebook pages: Lights Down, Night-Light, Fan Mail, The Kingfisher Pane, Rainbow Drops                                                                      | (working) Giờ Tắt Đèn, Đèn Ngủ, Thư Fan, Ô Kính Bói Cá, Giọt Cầu Vồng                                                                                   | Notebook pages    | "Lights Down" is the old bedtime hour on the Promenade                                             |
@@ -1029,7 +1029,7 @@ Checked, in the code at `29cdd54` and unchanged at origin/main `758ede8`
   Golden Fortress, Treasure Shell, Party Pup, Sky Paladin, Mossy.
 - The Plaza's bounce pad and fishing (`packages/shared/src/plaza.ts`).
 - With the chapters 2–4 session (its messages, 18 Dec, 12:11 and 12:33 PM
-  PT): no resident clashes after Twirl and Fern replaced the Lemon Zest
+  PT): no resident clashes after Waltz and Fern replaced the Lemon Zest
   and Ash looks, which its chapters 4 and 3 use; its chapter 4's last
   panels (the party, Wombolder and Tidefin in it, named the wrong note;
   Auralynx: "Start where nobody's slept in weeks."; the Plaza's fountain
