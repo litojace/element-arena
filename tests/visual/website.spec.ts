@@ -259,14 +259,35 @@ async function lowContrast(page: Page, where: string) {
 test.describe("website", () => {
   test.afterEach(() => expect(errors).toEqual([]));
 
-  test("a champion opens with the loop of each look in the strip", async ({
+  // The roster is a select screen (owner, 18 Dec: "A kết hợp C"): the first
+  // champion is on show from the start, a card picks another, and the page's
+  // address stays clean until the reader picks.
+  test("the select screen shows the first champion, without a hash", async ({
+    page,
+  }) => {
+    await openSite(page);
+    await expect(page.locator("#champ-name")).toHaveText("Voltkit");
+    await expect(
+      page.locator('.roster [data-champion="voltkit"]'),
+    ).toHaveAttribute("aria-current", "true");
+    expect(new URL(page.url()).hash).toBe("");
+  });
+
+  test("a card shows its champion, with the loop of each look in the strip", async ({
     page,
   }) => {
     await openSite(page);
     await page.locator("#champions").scrollIntoViewIfNeeded();
-    await page.click('.roster [data-champion="voltkit"]');
-    const dialog = page.locator("#champ");
-    await expect(dialog).toHaveJSProperty("open", true);
+    await page.click('.roster [data-champion="coilemur"]');
+    await expect(page.locator("#champ-name")).toHaveText("Coilemur");
+    await expect(
+      page.locator('.roster [data-champion="coilemur"]'),
+    ).toHaveAttribute("aria-current", "true");
+    await expect(
+      page.locator('.roster [data-champion="voltkit"]'),
+    ).not.toHaveAttribute("aria-current", "true");
+    expect(new URL(page.url()).hash).toBe("#champion-coilemur");
+    await page.click('[data-step="-1"]');
     await expect(page.locator("#champ-name")).toHaveText("Voltkit");
     const video = page.locator("#champ-video");
     // The Classic look first, its poster shown until the loop plays.
@@ -304,13 +325,12 @@ test.describe("website", () => {
     await page.click('[data-step="1"]');
     await expect(page.locator("#champ-name")).toHaveText("Coilemur");
     await expect(video).toHaveAttribute("src", "media/skins/coilemur.mp4");
-    await page.keyboard.press("Escape");
-    await expect(dialog).toHaveJSProperty("open", false);
   });
 
-  test("a link to a champion opens their panel", async ({ page }) => {
+  test("a link to a champion shows them on the stage", async ({ page }) => {
     await openSite(page, "#champion-pangrove");
     await expect(page.locator("#champ-name")).toHaveText("Pangrove");
+    await expect(page.locator(".champ-stage")).toBeInViewport();
   });
 
   // The first screen says what the game is, offers Play now and shows
@@ -868,13 +888,20 @@ test.describe("website", () => {
             new RegExp(id, "i"),
           );
           await settle(page);
+          await page.evaluate(() =>
+            document
+              .querySelector(".champ-stage")!
+              .scrollIntoView({ block: "start" }),
+          );
+          await settle(page);
           low.push(...(await lowContrast(page, `${id}:top`)));
           await page.evaluate(() =>
-            document.querySelector("#champ")!.scrollTo(0, 1e5),
+            document
+              .querySelector(".champ-info")!
+              .scrollIntoView({ block: "end" }),
           );
+          await settle(page);
           low.push(...(await lowContrast(page, `${id}:end`)));
-          await page.click(".champ-x");
-          await expect(page.locator("#champ")).toHaveJSProperty("open", false);
         }
         expect(low).toEqual([]);
       });
