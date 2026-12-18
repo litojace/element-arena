@@ -37,3 +37,27 @@ for (const lang of ["en", "vi"])
       await page.screenshot({ path: `${OUT}/comic-${lang}-${w}.png` });
       await context.close();
     });
+
+import { openPlaza } from "./helpers";
+for (const lang of ["en", "vi"])
+  test(`gate ${lang}`, async ({ browser }) => {
+    test.setTimeout(240_000);
+    const context = await browser.newContext({
+      viewport: { width: 844, height: 390 },
+      deviceScaleFactor: 2,
+      isMobile: true,
+      hasTouch: true,
+    });
+    const page = await context.newPage();
+    await page.addInitScript((lang) => {
+      try {
+        localStorage.setItem("ea-locale", lang);
+      } catch {}
+    }, lang);
+    await skipTour(page);
+    await openPlaza(page);
+    await page.evaluate(() => (window as any).__plazaPosition(1238, 1486));
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: `${OUT}/gate-${lang}-844.png` });
+    await context.close();
+  });

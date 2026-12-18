@@ -2089,6 +2089,16 @@ export function openPlaza(options: PlazaScreenOptions) {
         );
       },
     },
+    {
+      // MOCK ONLY (story design): the Trailhead opens the world map.
+      id: "story",
+      x: GATE.x,
+      y: GATE.y - 60,
+      r: 170,
+      label: document.documentElement.lang === "vi" ? "Cốt truyện" : "Story",
+      icon: "map",
+      act: () => pzToast("Story (mock)"),
+    },
   ];
   // Fishing at the pond (plaza-fishing.ts): a mode with its own buttons, the
   // camera in close; the server picks the bite and the fish.
@@ -4325,9 +4335,59 @@ export function openPlaza(options: PlazaScreenOptions) {
     GFX.shadow(g, BOARD.x + 8, BOARD.y + 2, 76, 14);
     GFX.blit(g, mapBoard(), BOARD.x, BOARD.y + 4);
   }
+  // MOCK ONLY (story design): the Trailhead. Words over the south gate's
+  // arch, as the Photo Spot's arch has, and a signpost with a board in each
+  // of the first Keepers' roster colours (RAID_BOSSES[id].color).
+  const storyWord = () =>
+    document.documentElement.lang === "vi" ? "CỐT TRUYỆN" : "STORY";
+  let trailPost: ReturnType<typeof GFX.sprite> | null = null;
+  function trailSign() {
+    return (trailPost ??= GFX.sprite(110, 150, 55, 140, (g) => {
+      g.fillStyle = "rgba(30,40,20,.25)";
+      g.beginPath();
+      g.ellipse(5, 2, 13, 5, 0, 0, 7);
+      g.fill();
+      const wood = g.createLinearGradient(-6, 0, 6, 0);
+      wood.addColorStop(0, "#d79a58");
+      wood.addColorStop(0.35, "#c48a4a");
+      wood.addColorStop(1, "#6e4626");
+      g.fillStyle = wood;
+      g.strokeStyle = "#4e321c";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.roundRect(-6, -128, 12, 130, 3);
+      g.fill();
+      g.stroke();
+      const boards: [number, number, string][] = [
+        [-116, 1, "#d9a35b"],
+        [-92, -1, "#4fd6c8"],
+        [-68, 1, "#9c7bff"],
+      ];
+      for (const [y, way, c] of boards) {
+        g.fillStyle = c;
+        g.beginPath();
+        g.moveTo(-30 * way, y - 9);
+        g.lineTo(26 * way, y - 9);
+        g.lineTo(40 * way, y);
+        g.lineTo(26 * way, y + 9);
+        g.lineTo(-30 * way, y + 9);
+        g.closePath();
+        g.fill();
+        g.stroke();
+        g.fillStyle = "rgba(255,255,255,.4)";
+        g.fillRect(Math.min(-28 * way, 24 * way), y - 7, 52, 2);
+        g.fillStyle = "#4e321c";
+        g.beginPath();
+        g.arc(-2 * way, y, 1.6, 0, 7);
+        g.fill();
+      }
+    }));
+  }
   function drawGate(g: CanvasRenderingContext2D) {
     // The flower arch, baked (plaza-props-art.ts).
     GFX.blit(g, flowerArch(70, 112), GATE.x, GATE.y);
+    GFX.blit(g, signWords(storyWord(), 22), GATE.x, GATE.y - 236);
+    GFX.blit(g, trailSign(), GATE.x + 130, GATE.y - 38);
   }
   const HK = PLAZA_SCALE.house;
   function drawHouse(
