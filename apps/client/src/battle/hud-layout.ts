@@ -1,12 +1,13 @@
 import { badgeClear, setBadgeClear } from "./battle-state";
-import { fitRenderer } from "./battle-renderer";
+import { fitRenderer, placeArenaFrame } from "./battle-renderer";
 import { type PlateBox } from "./arena-scene";
 import type { BattleLayoutDeps as Deps } from "../main";
 
 /*
  * The battle HUD's layout (docs/code-health-plan.md, step D5): one layout
- * pass a frame at most, nameplates measured only when their title
- * changes, and the off-screen arrow kept clear of plates and badges.
+ * pass a frame at most, the court's desktop layout and the HUD's place in
+ * it set together, nameplates measured only when their title changes, and
+ * the off-screen arrow kept clear of plates and badges.
  * Moved out of main.ts as it was; what it uses of main.ts is handed over
  * once (bindHudLayout).
  */
@@ -54,6 +55,29 @@ export function scheduleBattleLayout() {
     } else setBadgeClear(null);
     fitRenderer();
   });
+}
+/**
+ * The court's desktop layout, set by the scene when its ground shows (CSS:
+ * court-view grows the frame to show the stands, court-fill fills the
+ * window). The frame moves with these classes, and the desktop HUD is
+ * placed from where the frame was last measured (placeArenaFrame), so it is
+ * measured again here, in the same step. Left to the next layout frame, the
+ * score badge sat 20.5 px low and the gear inside the old frame's width
+ * until that frame came: one frame on a fast machine, seconds on a slow
+ * renderer (#1420). The renderer's buffer is still sized by the layout
+ * frame, as on any resize: the scene is in the middle of its own frame here.
+ */
+export function setCourtLayout(stands: boolean, fill: boolean) {
+  const body = document.body.classList;
+  if (
+    body.contains("court-view") === stands &&
+    body.contains("court-fill") === fill
+  )
+    return;
+  body.toggle("court-view", stands);
+  body.toggle("court-fill", fill);
+  placeArenaFrame();
+  scheduleBattleLayout();
 }
 /** A nameplate's size, measured again only when its title changes (the
  * labels move every frame by transform alone). A hidden plate is never
