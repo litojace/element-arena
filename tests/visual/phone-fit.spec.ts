@@ -11,6 +11,7 @@ import {
   pickRoomMode,
   createRoom,
 } from "./helpers";
+import { expectNewInShop, pinShopClock } from "./shop-clock";
 
 /**
  * Phones in landscape, screen by screen (mobile UI audit, Nov 2026):
@@ -543,12 +544,16 @@ for (const size of SIZES) {
     test("the hub's screens", async ({ browser }, info) => {
       test.setTimeout(420_000);
       const { context, page } = await phone(browser, size);
+      // The Shop's Today tab follows the Shop's clock ("New in the Shop"):
+      // measure the same page whatever the date (issue #1200).
+      await pinShopClock(page);
       try {
         const report: Record<string, string[]> = {};
         let errors: string[] = [];
         for (const [screen, open] of HUB) {
           errors = errors.concat(await openHub(page));
           await open(page);
+          if (screen === "shop") await expectNewInShop(page);
           await page.waitForTimeout(400);
           report[screen] = await problems(page, size.inset);
           if (
