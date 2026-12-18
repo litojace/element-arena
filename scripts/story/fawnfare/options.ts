@@ -18,6 +18,13 @@ import { backline, type Ctx, type Dress } from "./anatomy";
 
 export type OptionId = "birchling" | "fernfawn" | "chime";
 
+/**
+ * The colour of its hum (the rings its buds give, its notes) in every
+ * option: Nature's green, the Poster token --el-nature, so one thing keeps
+ * one colour (CLAUDE.md, design rule 3) whatever its eyes are.
+ */
+export const HUM = "#7fcf6a";
+
 /** The tuning fork on the face: the yoke on the brow and the blaze. */
 function forkMark(c: Ctx, colour: string) {
   const { g, hx, hy, u, v, view } = c;
@@ -638,11 +645,11 @@ export const chime: Dress = {
       // Round the neck just under the head: the ring seen edge-on, its
       // leaves fanning down and back.
       let out = "";
-      const ax = c.hx + 13 * c.u,
-        ay = hy + 28 * c.v;
+      const ax = c.hx + 8 * c.u,
+        ay = hy + 31 * c.v;
       for (const i of [0, 6, 1, 5, 2, 4, 3]) {
         const t = (i - 3) / 3;
-        out += round(ax + t * 9, ay - Math.abs(t) * 7 + 2, 95 + t * 70, i);
+        out += round(ax + t * 12, ay - Math.abs(t) * 4, 100 + t * 55, i);
       }
       return out;
     }

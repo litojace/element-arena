@@ -121,6 +121,23 @@ for (const id of Object.keys(OPTIONS) as OptionId[])
             .setScale((unit * 200) / 800)
             .setDepth(me.root.depth);
         }
+        // Where Fawnfare and you are on the page, for the close-up.
+        const cam = scene.cameras.main,
+          r = w.__fg.canvas.getBoundingClientRect(),
+          k = r.width / scene.scale.width;
+        const fb = fawn.getBounds();
+        const x0 = Math.min(fb.x, b.x),
+          y0 = Math.min(fb.y, b.y),
+          x1 = Math.max(fb.right, b.right),
+          y1 = Math.max(fb.bottom, b.bottom);
+        const sx = (x: number) => r.left + (x - cam.worldView.x) * cam.zoom * k,
+          sy = (y: number) => r.top + (y - cam.worldView.y) * cam.zoom * k;
+        w.__fawnClip = {
+          x: sx(x0) - 26,
+          y: sy(y0) - 22,
+          width: sx(x1) - sx(x0) + 52,
+          height: sy(y1) - sy(y0) + 36,
+        };
         return {
           sc,
           bounds: [b.x, b.y, b.width, b.height],
@@ -133,5 +150,7 @@ for (const id of Object.keys(OPTIONS) as OptionId[])
     await play(page, 6);
     await assertNoFontFallback(page, `court ${id}`);
     await page.screenshot({ path: `${OUT}/court-${id}.png` });
+    const clip = await page.evaluate(() => (window as any).__fawnClip);
+    await page.screenshot({ path: `${OUT}/court-${id}-zoom.png`, clip });
     await context.close();
   });

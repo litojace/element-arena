@@ -78,13 +78,19 @@ const CSS = `
 :root[data-ui="poster"] .ff-sfx {
   position: absolute; font: 900 clamp(22px, 3.7vw, 34px) / 1 var(--font-body); font-style: italic; font-synthesis: style;
   color: var(--paper); -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill;
+  filter: drop-shadow(4px 4px 0 color-mix(in oklab, var(--el-nature) 55%, var(--ink)));
   letter-spacing: 0.01em; white-space: nowrap; padding: 6px 10px;
 }
-:root[data-ui="poster"] .ff-sfx.is-soft { font-size: clamp(16px, 2.4vw, 22px); -webkit-text-stroke: 5px var(--ink); }
+:root[data-ui="poster"] .ff-sfx.is-soft {
+  font-size: clamp(16px, 2.4vw, 22px); -webkit-text-stroke: 3.6px var(--ink); letter-spacing: 0.06em;
+  /* A drop-shadow filter on these small italic words drew a box, not the
+     letters' shape: a text shadow follows the letters. */
+  filter: none; text-shadow: 3px 3px 0 color-mix(in oklab, var(--el-nature) 55%, var(--ink));
+}
 :root[data-ui="poster"] .ff-sfx.is-do {
   font: 400 clamp(54px, 9vw, 84px) / 1 var(--font-display); font-style: normal;
-  color: var(--gold); -webkit-text-stroke: 9px var(--ink);
-  filter: drop-shadow(5px 5px 0 var(--ink));
+  color: var(--paper); -webkit-text-stroke: 9px var(--ink);
+  filter: drop-shadow(6px 6px 0 color-mix(in oklab, var(--el-nature) 55%, var(--ink)));
 }
 :root[data-ui="poster"] .ff-bubble {
   position: absolute; max-width: 86%; padding: 7px 10px 8px;
@@ -120,7 +126,7 @@ export interface FawnPictures {
   humming: string;
   /** The headbutt (side, facing right). */
   headbutt: string;
-  /** The option's glow colour, for its rings and notes. */
+  /** The hum's colour (options.ts HUM), for its notes. */
   glow: string;
 }
 
@@ -171,13 +177,13 @@ export async function showComic(lang: Lang, fawn: FawnPictures) {
         <img src="${terradon}" style="left:1%;bottom:10%;height:44%">
         <img src="${mossloth}" style="right:1%;bottom:10%;height:44%">
         <img src="${url(fawn.humming)}" style="left:31%;bottom:3%;height:54%">
-        <div style="position:absolute;left:24%;bottom:52%;width:9%;transform:rotate(-14deg)">${note(fawn.glow)}</div>
-        <div style="position:absolute;left:68%;bottom:50%;width:7%;transform:rotate(12deg)">${note(fawn.glow)}</div>
-        <span class="ff-sfx is-soft" style="left:38%;bottom:60%">mmm…</span>
-        <div class="ff-bubble" style="left:4%;top:9%;max-width:56%;--tail:18%;--who:var(--el-earth)">
+        <div style="position:absolute;left:25%;top:43%;width:8%;transform:rotate(-14deg)">${note(fawn.glow)}</div>
+        <div style="position:absolute;left:63%;top:44%;width:6%;transform:rotate(12deg)">${note(fawn.glow)}</div>
+        <span class="ff-sfx is-soft" style="left:35%;top:38%">mmm…</span>
+        <div class="ff-bubble" style="left:4%;top:9%;max-width:52%;--tail:18%;--who:var(--el-earth)">
           <span class="ff-who">Terradon</span>${t.terradon}
         </div>
-        <div class="ff-bubble" style="right:5%;top:30%;--tail:72%">
+        <div class="ff-bubble" style="right:4%;top:9%;max-width:34%;--tail:62%">
           <span class="ff-who">Mossloth</span>${t.mossloth}
         </div>
       </figure>

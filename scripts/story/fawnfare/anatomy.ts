@@ -10,13 +10,15 @@
 // Draw order, by what is nearer the camera (CLAUDE.md, "Layer each piece by
 // where it really is in each view"):
 // - front: hind legs, tail, body, forelegs, the coat at the neck, the ears
-//   (their roots are behind the head), the head, the antlers, the eyes;
+//   and the antlers (their roots tuck under the head's outline, never a cut
+//   base sitting on it), the head, the eyes;
 // - side: the far legs, the far ear and far antler, the tail, the neck (its
-//   root tucks under the body's edge), the body, the near legs, the coat, the head, the near ear and near antler,
-//   the eye;
-// - back: the forelegs (far), the head, the ears and antlers (their roots
-//   face us), the body, the hind legs, then the coat and the tail, which are
-//   on the back and so drawn over the head.
+//   root tucks under the body's edge), the body, the near legs, the coat,
+//   the near antler (its root under the head), the head, the near ear, the
+//   eye;
+// - back: the forelegs (far), the antlers (roots under the head), the
+//   head, the ears (their roots face us), the body, the hind legs, then the
+//   coat and the tail, which are on the back and so drawn over the head.
 import {
   bare,
   ell,
@@ -297,8 +299,8 @@ function front(d: Dress, c: Ctx, mood: Mood): Layer[] {
     ["legForeR", foreLeg(1)],
     ["coat", d.coat(c)],
     ["ears", ears],
-    ["head", head],
     ["antlers", antlers],
+    ["head", head],
     ["eyes", eyes],
   ];
 }
@@ -425,9 +427,9 @@ function side(d: Dress, c: Ctx, mood: Mood): Layer[] {
     ["legNearHind", nearHind],
     ["legNearFore", nearFore],
     ["coat", d.coat(c)],
+    ["antlers", nearAntler],
     ["head", head],
     ["ear", nearEar],
-    ["antlers", nearAntler],
     ["eyes", eyeSvg],
   ];
 }
@@ -472,6 +474,14 @@ function back(d: Dress, c: Ctx): Layer[] {
   const head =
     neckFront(c) +
     ell(100, hy, g.hrx, g.hry, f.face) +
+    // The crown's whorl, where the fur turns: the back of a head that
+    // isn't bare.
+    line(
+      `M${n(100 - 3 * c.u)} ${n(hy - g.hry * 0.52)}q${n(4 * c.u)} ${n(-4 * c.v)} ${n(7 * c.u)} ${n(0.5 * c.v)}q${n(2 * c.u)} ${n(4 * c.v)} ${n(-3 * c.u)} ${n(5 * c.v)}`,
+      p.dark,
+      1.5,
+      0.4,
+    ) +
     line(
       `M${n(100 - 6 * c.u)} ${n(hy + g.hry * 0.55)}q${n(6 * c.u)} ${n(5 * c.v)} ${n(12 * c.u)} 0`,
       p.dark,
@@ -501,9 +511,9 @@ function back(d: Dress, c: Ctx): Layer[] {
   return [
     ["legForeL", foreLeg(-1)],
     ["legForeR", foreLeg(1)],
+    ["antlers", antlers],
     ["head", head],
     ["ears", ears],
-    ["antlers", antlers],
     ["body", body + rump],
     ["legHindL", hindLeg(-1)],
     ["legHindR", hindLeg(1)],

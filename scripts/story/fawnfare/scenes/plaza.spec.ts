@@ -73,15 +73,46 @@ for (const id of Object.keys(OPTIONS) as OptionId[])
         // At its heels, behind it, facing where it faces.
         const side = b.face > 0 ? -1 : 1;
         g.save();
-        g.translate(b.x + side * s * 0.62, b.y - (b.z ?? 0) - 2);
+        g.translate(b.x + side * s * 0.7, b.y - (b.z ?? 0) - 2);
         g.scale(b.face > 0 ? -1 : 1, 1);
         g.drawImage(c, -s / 2, -s * top, s, (s * 202) / 200);
+        // Where Fawnfare and you are on the page, for the close-up: a box
+        // round both, from the canvas's own transform.
+        const m = g.getTransform();
+        const cv = g.canvas as HTMLCanvasElement,
+          r = cv.getBoundingClientRect(),
+          k = r.width / cv.width;
+        // (In this flipped frame you stand s·0.7 to the left.)
+        const pts = [
+          [-s * 1.38, -s * top - 6],
+          [s * 0.6, -s * top - 6],
+          [-s * 1.38, s * 0.16],
+          [s * 0.6, s * 0.16],
+        ].map(([x, y]) => m.transformPoint(new DOMPoint(x, y)));
+        const xs = pts.map((q) => r.left + q.x * k),
+          ys = pts.map((q) => r.top + q.y * k);
+        w.__fawnClip = {
+          x: Math.min(...xs),
+          y: Math.min(...ys),
+          width: Math.max(...xs) - Math.min(...xs),
+          height: Math.max(...ys) - Math.min(...ys),
+        };
         g.restore();
       };
       w.__plazaPosition(1300, 1046);
+      // The wandering townsperson comes over to say hi to anyone standing
+      // about, and would stand in front of you: send it off for this
+      // picture.
+      setInterval(() => {
+        for (const c of w.__plazaWorld.copies.values())
+          for (const f of c.folk)
+            if (f.ai === "wander") Object.assign(f.body, { x: 900, y: 700 });
+      }, 50);
     }, svg);
     await page.waitForTimeout(2500);
     await assertNoFontFallback(page, `plaza ${id}`);
     await page.screenshot({ path: `${OUT}/plaza-${id}.png` });
+    const clip = await page.evaluate(() => (window as any).__fawnClip);
+    await page.screenshot({ path: `${OUT}/plaza-${id}-zoom.png`, clip });
     await context.close();
   });

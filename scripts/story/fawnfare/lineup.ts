@@ -36,7 +36,11 @@ const browser = await chromium.launch({
     process.env.PW_CHROMIUM ??
     "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome",
 });
-const page = await browser.newPage({ deviceScaleFactor: 1 });
+// A short page, so the full-page shot is the content's height, not the window's.
+const page = await browser.newPage({
+  deviceScaleFactor: 1,
+  viewport: { width: 800, height: 100 },
+});
 await page.setContent(`<!doctype html><style>
   body{margin:0;background:#c9d4df;font:13px sans-serif;display:flex;gap:4px;padding:6px;width:max-content}
   figure{margin:0}.pic svg{display:block;width:${200 * S}px;height:${202 * S}px}

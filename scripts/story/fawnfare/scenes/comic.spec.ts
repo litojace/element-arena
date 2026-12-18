@@ -9,7 +9,7 @@ import { openLobby, skipTour } from "../../../../tests/visual/helpers";
 import { assertNoFontFallback } from "../../../../tests/visual/font-fallback";
 import { fawnSvg, transformed } from "../fawnfare";
 import { startledRings } from "../anatomy";
-import { OPTIONS, type OptionId } from "../options";
+import { HUM, OPTIONS, type OptionId } from "../options";
 
 const OUT = process.env.FAWN_OUT ?? "fawnfare-shots";
 mkdirSync(OUT, { recursive: true });
@@ -40,7 +40,7 @@ for (const id of Object.keys(OPTIONS) as OptionId[])
         startled: fawnSvg(id, "newborn", "down", {
           mood: "wide",
           prefix: `c1-${id}`,
-          extra: startledRings("newborn", OPTIONS[id].dress.palette.glow),
+          extra: startledRings("newborn", HUM),
         }),
         humming: fawnSvg(id, "newborn", "down", {
           mood: "shut",
@@ -51,7 +51,7 @@ for (const id of Object.keys(OPTIONS) as OptionId[])
           side,
           "translate(200 0) scale(-1 1) rotate(-9 140 169)",
         ),
-        glow: OPTIONS[id].dress.palette.glow,
+        glow: HUM,
       };
       await page.evaluate(
         async ([path, lang, pictures]) => {
