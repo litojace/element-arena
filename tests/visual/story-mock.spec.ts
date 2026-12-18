@@ -1,0 +1,39 @@
+// MOCK ONLY (story design, never merged): the four pictures for the owner.
+import { test, type Browser } from "@playwright/test";
+import { openLobby, skipTour } from "./helpers";
+
+const OUT = process.env.MOCK_OUT ?? "/tmp/claude-0/s/515509143951/scratchpad/mock";
+async function phone(browser: Browser, w: number, h: number, lang: string) {
+  const context = await browser.newContext({
+    viewport: { width: w, height: h },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  await page.addInitScript((lang) => {
+    try {
+      localStorage.setItem("ea-locale", lang);
+    } catch {}
+  }, lang);
+  await skipTour(page);
+  await openLobby(page);
+  return { context, page };
+}
+
+for (const lang of ["en", "vi"])
+  for (const [w, h] of [
+    [844, 390],
+    [667, 375],
+  ])
+    test(`comic ${lang} ${w}`, async ({ browser }) => {
+      test.setTimeout(240_000);
+      const { context, page } = await phone(browser, w, h, lang);
+      await page.evaluate(async (lang) => {
+        const m = await import("/story-comic.ts");
+        await m.showComic(lang as "en" | "vi");
+      }, lang);
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: `${OUT}/comic-${lang}-${w}.png` });
+      await context.close();
+    });
