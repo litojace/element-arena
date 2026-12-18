@@ -332,7 +332,7 @@ Star, Moon and Wave.
   origin/main one stand-in walks the rune pads (only from what a player
   could know, or a rune the Dreamer called: `botHint`,
   `apps/server/src/raid-somnara.ts`) and the others stand still in the
-  dream. New, one behaviour each:
+  dream. New, one behavior each:
   1. **The player is always the Dreamer.**
   2. **Walk the rune the player just stepped:** each ally goes to the pad
      you stepped last, and off it (the raid's "Leave a pad before entering
@@ -362,7 +362,7 @@ Star, Moon and Wave.
    bodies to step it).
 3. **The move: lead.** Step each rune; a rune lights only when all three
    of you have stood on its pad, and your allies go where you have just
-   been (behaviour 2). So you go first, and then you keep them safe while
+   been (behavior 2). So you go first, and then you keep them safe while
    they cross.
 4. **What pushes back.** Nightmare Echoes come out of the dark at the
    court's edge, three at first, more as the moon wanes: champions' kits
@@ -462,7 +462,7 @@ sai**), and sets out to find it and silence it.
    slept in weeks." On the horizon, a white light that never sets. Then
    the Plaza: every jet of the fountain dips at once. Then the
    next-chapter card: "Chapter 5 · Main Character", Prismell's silhouette
-   in its roster colour, and its release date when one is set ("Chapter 5
+   in its roster color, and its release date when one is set ("Chapter 5
    · out <day>"; vi "Chương 5 · ra <ngày>"), or "Coming soon" (vi "Sắp ra
    mắt"). The hook agrees with the chapters 5–7 session's opening (the
    Glare that never sets; Prismell's clue answers "where").
@@ -495,7 +495,7 @@ key. Depth layers come from the Cloud Deck's art (`world-art/cloud-deck.ts`:
 the floating stepping stones, the moored airship, sleeping sheep clouds,
 the nest under the gilded crescent, the crescent moon, banks of cumulus
 over a starry night). Lettered sound is cream with an ink edge and
-Psychic's colour as its hard shadow (`--el-psychic`), Snoozaku's in its
+Psychic's color as its hard shadow (`--el-psychic`), Snoozaku's in its
 roster lilac (`#c9a3ff`). The light is dusk: low gold from the west on
 the clouds' tops, violet below, going to night through the chapter.
 Reduce motion: cuts, no slides, no shake, lettered sound without its ramp.
@@ -816,11 +816,11 @@ Draw: round the mortar in the Nest, everyone with mochi: Wombolder,
 Tidefin, Astrabun, Auralynx (arrived, eyes shut), you, and Mystowl at the
 right edge with a cup of tea. Snoozaku behind them, eating, looking down
 again. Wombolder stands up first. The light is full morning, but the
-panel's colour is cooler than the one before.
+panel's color is cooler than the one before.
 Motion: camera holds, then pushes in a little on the group (4 s).
 Bubbles in order at 0.6 s, 1.8 s, 2.8 s and 4.0 s. 4.6 s: Mystowl looks
 into its tea; nothing is in the tea; it has no bubble. Lettered at 4.2 s,
-small and cream on an ink block, never coloured: **the wrong note**.
+small and cream on an ink block, never colored: **the wrong note**.
 Sound: a cup set down; then quiet.
 EN: **Wombolder:** Then something's making the Hum wrong. We find it. <br>
 **Tidefin:** And we stop it. <br> **Auralynx:** Something out there's a
@@ -850,7 +850,7 @@ cũng được. <br> **Auralynx:** Bắt đầu từ chỗ cả tháng nay khôn
 #### Panel 22 · establishing · eye level · 5 s
 
 Draw: the Elemental Plaza at dusk, home, the fountain in the middle with
-its jets in the colours of the four notes back in tune (amber, teal,
+its jets in the colors of the four notes back in tune (amber, teal,
 violet, lilac) and the rest plain water; townsfolk passing; nothing has
 ever gone wrong here. Then every jet dips at once, low, and comes back.
 Nobody is looking at it, except one Sproutling at the fountain's rim.
@@ -867,7 +867,7 @@ lỡ một nhịp.
 
 **The next-chapter card:** "Chapter 5 · Main Character · out <day>" (vi:
 "Chương 5 · Nhân Vật Chính · ra <ngày>"), or "Coming soon" (vi: "Sắp ra
-mắt"), with Prismell's silhouette in its roster colour.
+mắt"), with Prismell's silhouette in its roster color.
 
 **New for the rigs:** the `sit` pose (panels 12, 16), as chapter 1 asks.
 Mystowl floats upside down asleep (panel 2): the rig's idle turned over,
@@ -960,7 +960,7 @@ coins and the stars' 60 wait for the region.
 **Checked** on origin/main `758ede8` (read at `29cdd54`; none of these
 files changed between them):
 
-- Snoozaku's roster entry, signature, blurb and colour (`raid-roster.ts`);
+- Snoozaku's roster entry, signature, blurb and color (`raid-roster.ts`);
   its raid chapters and their details (`RAID_BOSS_CHAPTERS.somnara`: the
   four runes, the 14 s solo sequence, Drowsy and sleep, the Quiet Zone,
   backwards dreams), its feat ("solve a dream and finish with no wrong
