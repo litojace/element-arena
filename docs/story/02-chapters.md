@@ -48,7 +48,7 @@ forms, from the same data:
    stops on it, in order, with the comic's panels between them. The two
    side stages open after a named trail stage.
 2. **The region** (later, when the walk kit is built: 04-systems.md,
-   steps 1, 2 and 6): the same stages, entered by walking a map no bigger
+   steps 9 to 11): the same stages, entered by walking a map no bigger
    than the Plaza (2700 × 1700 world px), with the main quests that lead to
    each stage, four side quests, eight collectibles and the residents.
 

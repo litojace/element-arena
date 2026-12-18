@@ -5,6 +5,13 @@ names the modules each part extends, as they are on main at `29cdd54`
 (18 Dec 2026), gives a rough size, and proposes an order. Sizes are rough:
 S is one small PR, M one or two, L three to five, XL more.
 
+Second pass, 18 Dec (after [06-review.md](06-review.md)): the Keeper
+stage's party rule and ally AI (section 3a), what the stage rules need on
+other courts and from bots (section 3), the version list and the server
+flag (section 0.5), and the order, which now ships chapter 1 as a stage
+list before any walking. Facts added in this pass are checked on
+origin/main `d774f6f` (18 Dec, 8:18 AM PT).
+
 Three rules shape all of it (CLAUDE.md):
 
 - **Content is data.** A chapter is a map, a quest list, stage rows, panel
@@ -30,6 +37,50 @@ Three rules shape all of it (CLAUDE.md):
 | 9. Words                    | `t()` and one folder per area in six languages                                                                                                              | A `story` area; about 250 lines a chapter                                                                              | L (words, not code) |
 | 10. Fawnfare and the items  | The bosses' rigs; dens, pet looks, frames, titles, each made by its own script or file                                                                      | A new creature (design, rig, stages); a den, three pet looks, nine frames, two Mythical-tier pieces, stamps, portraits | L                   |
 
+## 0.5 Which app shows which chapter, and the switch
+
+The review's point 5. The iPhone app carries its own copy of the game
+(`webDir: "dist"`, `apps/client/capacitor.config.ts`; "The app carries its
+own copy of the game, so it falls behind the server until the player
+installs a newer one", `docs/ios-app.md`). A chapter's comic, words and
+stage cards are client code, so **every new chapter is an App Store
+release**: a build, Apple's review, and players who update. The server
+will meet apps that don't know a chapter, and must not offer it to them.
+
+Today the server tells the client what it knows (the ability ids,
+"game-content", and the App Store's version: `apps/client/src/app-outdated.ts`),
+and the client decides; the server never learns what the client carries.
+The story needs the other direction:
+
+- **The client says what it carries.** Each build has a number,
+  `STORY_CONTENT`, raised by one whenever a chapter's content is added to
+  the client, and sends it with its app version when it connects. A build
+  without the story sends nothing, which reads as 0.
+- **The server's list** (`apps/server/src/story/releases.ts`): for each
+  chapter, the `STORY_CONTENT` a client needs to show it, and whether it
+  is released. The state the client is sent lists only chapters that are
+  released **and** that its build can show; a stage request for any other
+  chapter is refused with its reason ("needs a newer app").
+- **The card.** A chapter that is released but needs a newer build shows
+  on the world map as a locked medallion with **"This chapter needs the
+  new version"** (vi: "Chương này cần bản mới"), and the same two cases as
+  the update notice: Update (opens the App Store page) when the store has
+  a newer version, "on its way" when it doesn't yet.
+- **A browser** always has the newest client (the web build reloads:
+  `pwa.ts`), so the web gets a chapter the day its release flag turns on;
+  the app gets it when the player updates. Release a chapter's flag only
+  once Apple has approved the build that carries it.
+
+**The switch: the whole mode is off in production until chapter 1 is
+done.** One server-side flag, `STORY_ENABLED`, read once at start, **off
+unless set**. Off, the server sends no story state, offers no stage,
+refuses every story event, and the client shows no PLAY tile, gate or
+world map. On in development and in the visual harness, so the build can
+be tested end to end on main without players seeing it. Turning it on in
+production is a production setting outside this repo: the owner says
+when (CLAUDE.md, "Still ask the owner first"). Tests: with the flag off,
+no story event is answered and the client draws nothing of the story.
+
 ## 1. Story data (shared)
 
 `packages/shared/src/story/`, one file per job, each under the 1,500-line
@@ -38,8 +89,10 @@ cap for new files (`tests/unit/file-size-cap.test.ts`):
 - `chapters.ts`: the eight chapters: id, element, Keeper (`RaidBossId`),
   region id, leads (`CharacterId[]`), what opens it.
 - `stages.ts`: every stage as a row: id, chapter, kind (`duel`, `teams`,
-  `waves`, `rule`, `elite`, `keeper`), court, opponents, bot level, rules,
-  allies, three star goals as data (`{ kind: "under", seconds: 90 }`,
+  `ffa`, `waves`, `elite`, `keeper`), court, opponents, bot level, rules
+  (`MutatorId`s, an arcade id, `no-ult`, `escort`), allies, the trail stage
+  it follows in the stage list, its Encore bot level, three star goals as
+  data (`{ kind: "under", seconds: 90 }`,
   `{ kind: "no-ultimate" }`, `{ kind: "champion-of", ids: [...] }`…).
 - `quests.ts`: main and side quests as steps (`talk`, `reach`, `find`,
   `carry`, `stage`), each naming what must be done before it.
@@ -115,10 +168,26 @@ per account, each must follow the one before it, and a side quest's last
 step is checked against a cleared stage where it has one. The most a
 tampered client can do is collect, early, the 1,470 coins of side quests
 and collectibles (05-rewards.md) that the account could earn once anyway.
+The items behind walking steps (the Shellkin look for all side quests, the
+Quillpup look for all collectibles) also need every stage those quests
+follow to be cleared, as the coins do (the review's point 17).
+
+**Friendship is decided on the server** (the review's point 16), never by
+walking steps. A champion's three levels:
+
+1. its chapter's Keeper stage cleared (the chapter's two leads), or, for
+   a champion who isn't a lead, a stage cleared beside it or against it;
+2. its chapter's side stage that features it cleared (one per lead; for
+   the others, the finale's stage they appear in);
+3. a Keeper stage cleared **as** that champion, or with it as an ally.
+
+Each is a ref (`friend:<champion>:<level>`) paid once, from
+`arena_record_story_stage`, so it needs no client step at all.
 
 Deleting or exporting a player's data already covers every `arena_*` table
 keyed by player; the migration's session checks the account-deletion
-function lists the new tables (not checked here).
+function lists the new tables (not checked here), and adds a test that
+deleting an account leaves no row in any of them.
 
 ## 3. Stage rooms (server)
 
@@ -127,27 +196,44 @@ registration (it is capped at 3,522 lines).
 
 - `story-room.ts`: `createStoryArena(code, stageId)`, the one factory. It
   reads the stage's row and builds a room the game already has:
-  - duel, teams: `Arena`, with `BotBrain`s at the row's level, as the
-    "bot-match" event in `handlers/new-room.ts` does;
-  - a rule stage: `ArcadeArena`. Two small changes to
-    `apps/server/src/arcade.ts`: let a caller name the court (it is always
-    `conductor-ring` today) and skip the "this week's event" check for
-    story rooms;
-  - waves, elite: the Spire's wave runner. It lives inside the `SpireRules`
-    mixin (`apps/server/src/spire.ts`) with the climb's blessings and
-    checkpoints; the story needs the waves without the climb, so the wave
-    runner is first moved out into its own module (a pure move, its own
-    PR), then used by both;
-  - the Keeper: `createRaidArena(code, boss, { variant: "story" })` beside
-    today's `ascendant`.
+  - `duel`, `teams`, `ffa`: `Arena` in that mode, with `BotBrain`s at the
+    row's level, as the "bot-match" event in `handlers/new-room.ts` does,
+    and the row's match rules in `arena.mutators` (as `openFilledRoom` in
+    `server.ts` switches on a search's rules);
+  - an arcade rule (rockfall, Ultimates 4×, Crown Chase): `ArcadeArena`.
+    Two small changes to `apps/server/src/arcade.ts`: let a caller name the
+    court (`start()` forces `conductor-ring` today) and skip the "this
+    week's event" check for story rooms. Off the Conductor Ring, Crown
+    Chase's four points and the meteors' landing box (`arcade.ts` reads
+    the Ring's coordinates) become **court data**: a hill path and a meteor
+    box per court that hosts one (chapter 1: Sandstorm Canyon's meteor box;
+    chapter 6: Sky Terrace's hill path);
+  - `waves`, `elite`: a Spire room with a story floor list: one floor, no
+    blessings, no checkpoint, an option of `SpireRules`
+    (`apps/server/src/spire.ts`). The review (point 5) is right that the
+    waves are not a pure move: Echoes are champions on team 1 inside a raid
+    room, with the raid's warnings, so the story uses the Spire's room
+    rather than moving the runner out. Allies (a `teams`-like elite) are
+    seated as in a Keeper stage (section 3a);
+  - `keeper`: `createRaidArena(code, boss, { variant: "story" })` beside
+    today's `ascendant`, with the party rule of section 3a.
+- **Bots and the objectives.** `apps/server/src/bot.ts` has no code for Orb
+  Rush's gems or Crown Hill's circle on origin/main (the only objective a
+  bot walks to is Crown Chase's hill, in `ArcadeArena.botInput`). A story
+  room with Orb Rush or Crown Hill gives its bots, enemies and allies, an
+  objective hint in its `botInput` (as `ArcadeArena.botInput` does): go for
+  a loose gem, carry it to the goal, step into the circle when it is free.
+  Measured like any bot change (CLAUDE.md, "Balancing champions").
 - `story-goals.ts`: star goals judged from facts the arena already has or
   can count: time, health, downs, ultimates and skills cast, hazard hits,
   seconds in a ring, pillars broken, the champion picked. Pure functions,
   unit-tested.
-- `story-allies.ts`: seats one or two champions beside the player, driven
-  as a disconnected raider's champion already is (`RaidArena.standIn`), with
-  a few scripted lines in the callout row and, in a Keeper's story phase,
-  scripted walks.
+- `story-allies.ts`: seats one or two champions beside the player at the
+  start. This is new seating, not reuse: a stand-in is seated today only
+  when a raider disconnects (`arena.standIn(p.id)`, `server.ts`). Each ally
+  is then driven as a stand-in is (`RaidArena.botInput` and the raid's
+  `botHint`), plus the story hint of section 3a, with a few scripted lines
+  in the callout row.
 - `handlers/story.ts`: the socket events (`story-stage`, `story-step`,
   `story-find`), by the pattern of `handlers/raid.ts`.
 - New rules, as `MUTATORS` entries (`packages/shared/src/index.ts`, which
@@ -156,7 +242,8 @@ registration (it is capped at 3,522 lines).
   - `no-ult`: the ultimate can't be cast, the meter doesn't fill, and the
     button shows a hush mark. Chapter 1.
   - `escort`: one more body on your team that enemies target and you keep
-    alive (your pet's art, a lantern, a villager, Fawnfare). Chapter 2.
+    alive. Two uses (02-chapters.md, the rule budget): Astrabun's mortar
+    (chapter 4) and Fawnfare (the finale).
 - The Keepers' story phases: seven, one per raid, each in that raid's own
   file (`raid.ts` for Cragmuff, `raid-tidewyrm.ts`…), each built from that
   raid's existing mechanics with a different target or timer (chapter 1:
@@ -164,14 +251,89 @@ registration (it is capped at 3,522 lines).
   state (can't be hit, doesn't attack) in `RaidArena`. Each has a unit test
   that the phase can't be failed and ends when the player joins in.
 
-What a story stage is, to the rest of the game: a bot match. It pays no
-match coins, moves no rank, gives 25 XP on a replay (`PVP_XP.bot`), and
-pets' powers work in it (docs/pets.md: "only when no enemy is a person").
-Whether it counts for the daily missions' "play" goals: to be decided with
-the missions' rules open (not checked).
+What a story stage is, to the rest of the game: a match of its own kind,
+`story`. It pays no match coins, moves no rank, gives 25 XP on a replay
+(`PVP_XP.bot`), and pets' powers work in it (docs/pets.md: "only when no
+enemy is a person"). For the daily missions it counts for "play", "skill
+uses" and "ultimates", and **never** for the bot-win missions: filed as a
+bot match, the database would bump "bot-wins" for any level and
+"hard-bot-win" for Hard (as `supabase/migrations/014_missions.sql` first
+wrote it; the build reads the function's latest version), so a Hard
+partner duel or an Encore replayed would be an easy "Beat a Hard bot"
+(the review's point 17). The missions' function gets the new kind in the
+story's migration.
 
 Fairness: every Keeper's story stage keeps the raid's honesty rules
 (`tests/unit/raid-fairness.test.ts`): no hit without its warning.
+
+## 3a. The Keeper stage: the party rule, and each Keeper's ally AI
+
+The review's first point, taken whole. The Keeper stage is the raid with
+one person and two champion allies, and today's raid counts bodies.
+
+**What the raid does today with three bodies** (origin/main):
+
+- `partySize = this.players.length` (`apps/server/src/raid.ts`, in the
+  raid's start), so two seated allies make a party of three: health is
+  `base + perExtraPlayer × (partySize − 1)` with the solo discount only at
+  one (Cragmuff about 3,175 alone, about 8,372 with two allies: the
+  review's sum, not re-run here); the self-revive is offered only when
+  `partySize === 1`; the rhythm speeds up 5% a raider; and with three
+  alive, single-target attacks hit a second raider (`pressured`).
+- A stand-in is the PvP `BotBrain` at `FILL_BOT_LEVEL`, steered by
+  `RaidArena.botInput` and the raid's `botHint`; it is seated only on a
+  disconnect.
+
+**The party rule of the `story` variant.**
+
+1. **People, not bodies.** Health, rhythm, pressure and the self-revive
+   read the number of people in the room (one), not `players.length`. The
+   Keeper is tuned from its own tier at a party of one (the review's
+   point 9), with the story's lower health so the fight runs three to four
+   minutes.
+2. **Allies are companions.** The boss picks an ally as a target about a
+   third as often as the player (a weight in its target choice, starting
+   at 1/3, measured). Pressure never fires on an ally alone.
+3. **Allies can't be lost.** At 0 health an ally sits dizzy for 6 s and
+   stands up at half health; it never needs a revive and never ends the
+   stage. A dizzy spell counts as a "down" for star goals ("nobody goes
+   down, allies included").
+4. **Allies don't carry.** Their damage to the Keeper is scaled (start at
+   50%), so the player is the one who wins it. Measured with
+   `scripts/balance/raid-sim.ts` (clears, win rate, clear time) for each
+   chapter's T8 before it ships; there are no saved story results today.
+5. **Encore setting.** The same rule, with the Keeper at the health and
+   rhythm of a party of two people and the self-revive gone.
+
+**Raid tricks on cue.** An ally whose champion has a trick against this
+Keeper (`RAID_PERKS`, Cragmuff's, and `RAID_BOSS_PERKS`, the others',
+`packages/shared/src/raid.ts`) casts it on its cue, with one line in the
+callout row: a scripted cast, not a smarter bot. No bot code reads these
+tricks today.
+
+**The story hint.** Beside each raid's `botHint`, a `storyHint` for the
+allies: the one or two teamwork beats the chapter is about, and the
+phase's scripted moves. Each is one behaviour. What exists today is the
+stand-ins' (`botHint` in each raid's file, origin/main):
+
+| Keeper (id)                 | The stand-ins today                                                                                  | The story hint adds                                                                                                                                                                                   |
+| --------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cragmuff (`grumblecrag`)    | no `botHint` (plain `RaidArena`); step off the charge lane; gather on another raider's Shared Meteor | **bait the charge into a pillar** (stand before a pillar when it winds up, step aside); Wombolder's Burrow Rush and Terradon's Stone shell on cue; phase: the two scripted walks into the circle      |
+| Tidelotl (`tidewyrm`)       | mash out of a bubble; go to the nearest dry island                                                   | **lure its dive onto dry land**; go to the player's island at high tide; **pop the player out** of a bubble; phase: pop each other, then the Keeper's bubble                                          |
+| Inkpurr (`gloomshade`)      | pick a random body for 3 s unless the real one is revealed or lit                                    | **never guess:** hit only the copy the player hits, or the one revealed or lit; stand in lantern light; spread for the curse; phase: keep copies off the lantern-bearer, bring a dropped lantern back |
+| Snoozaku (`somnara`)        | one bot walks the rune pads; the others stand still in the dream                                     | the player is always the Dreamer; **walk the rune the player just stepped**; phase: the same, under the nightmare Echoes                                                                              |
+| Prismell (`prismatail`)     | one fixes mirrors; the others stand at a fixed relay spot                                            | **relay to the player** and look away on the Glare; phase: hold the first two links                                                                                                                   |
+| Lumiwick (`emberwing`)      | claim a brazier each                                                                                 | keep to the player's choice of brazier; phase: each holds its own ring, Pyranda shaking                                                                                                               |
+| Storm Twins (`storm-twins`) | pair up; keep the twins' health level                                                                | **opposite charge to the player**; phase: strike Crackle on the beat, for the player to match                                                                                                         |
+
+Tests, beside the raid's own: the boss's health and rhythm with two
+allies equal a solo raid's at the story's numbers; an ally never ends the
+stage; every phase but chapter 1's can be lost and restarts at the phase;
+the raid's honesty rules still hold (`tests/unit/raid-fairness.test.ts`:
+no hit without its warning). Each Keeper's phase lives in its own module
+beside its raid's file (`raid.ts` is 2,370 lines and on the size-cap
+list), with the shared "holding" state (can't be hit, doesn't attack) in
+one module of its own.
 
 ## 4. Comic and dialogue (client)
 
@@ -301,8 +463,10 @@ canvas on a 4 GB Android (docs/performance-sweep-2026-11-25.md, L7). So:
   story's in: a red **World** button (leaving the region for the world map), the region's name
   plate with its chapter and element, the chapter's stars, the quest chip,
   and **Talk** where the Plaza's interact button sits. Coins, the gear, the
-  clock, the region's Map, Emote, Dash and Jump stay where players know
-  them.
+  region's Map, Dash and Jump stay where players know them. The clock and
+  Emote come out (there is nobody to emote to), and the stars fold into
+  the name plate (the review's point 10), so the HUD fits 667 × 375; it is
+  checked there in Spanish and Vietnamese before it is built.
 - **Bag:** what a quest has you carrying (three letters, an amber plug).
   It is small on purpose: a row of at most six, no numbers, nothing to
   manage. Collectibles don't go in it; they go to the Notebook.
@@ -327,7 +491,13 @@ The map itself: one painted picture of the eight regions round the Spire,
 each a medallion in its Keeper's colour (the roster colours:
 `RAID_BOSSES[id].color`) with the Keeper's splash portrait
 (`art/raid-splash/`), its stars (n/30), and a lock that says what opens
-it. The selected region's card: the chapter's title, its leads, "Continue"
+it. Two pairs of roster colours are close (Inkpurr `#9c7bff` and Snoozaku
+`#c9a3ff`; Prismell `#ffe27a` and the Storm Twins `#ffd65b`), so each
+medallion, Spire band and fountain jet also carries its note's letter
+(DO … TI): a second sign that keeps rule 3 (one thing, one colour) and
+teaches the scale before the finale. The build checks the yellow
+medallions beside the gold Continue. In the stage-list form (step 5), a
+selected region opens its trail of ten stops, with the comic between. The selected region's card: the chapter's title, its leads, "Continue"
 in gold. A mock:
 [mockups/03-world-map-en.webp](mockups/03-world-map-en.webp).
 
@@ -412,7 +582,7 @@ creature: nothing of it exists but its name (accepted by the owner,
 
 It can start as soon as the owner has approved the story, in a session of
 its own, long before the finale's code: nothing else depends on its art
-until step 11 of the order below. Until its design is approved, every
+until step 12 of the order below. Until its design is approved, every
 picture shows it as a silhouette or a "?", as the mocks do.
 
 **The items, and what each costs to make.** All are reward-only: rows the
@@ -430,42 +600,63 @@ Shop doesn't sell, granted by the story's functions (section 2).
 
 ## Order
 
+The review's point 5, taken: chapter 1 reaches players first as a **stage
+list with its comic**, with no walking region; the walk kit (the Plaza
+refactor, the riskiest step) waits until players have tried the stages
+and the fun is proven. The whole mode stays behind `STORY_ENABLED`, off in
+production, until chapter 1 is done (section 0.5).
+
 Each step is a PR or a few, mergeable alone, with the lane it will likely
 take (`scripts/merge-lane.mjs` decides).
 
-| Step | What                                                                                                        | Depends on | Size            | Lane (likely)                      |
-| ---- | ----------------------------------------------------------------------------------------------------------- | ---------- | --------------- | ---------------------------------- |
-| 0    | The owner approves the story, the two decisions, the rewards, the mocks                                     |            |                 |                                    |
-| 1    | Pure moves: the walk kit out of `plaza-scene.ts`; the wave runner out of `spire.ts`                         | 0          | L               | FAST (Plaza) / FULL (server rooms) |
-| 2    | `WalkMap`: the Plaza walks on a map passed in                                                               | 1          | M               | FULL (shared rules)                |
-| 3    | Story data, the migration, `/api/story/*`, the state read                                                   | 0          | M               | FULL (a migration)                 |
-| 4    | Stage rooms: factory, goals, allies, `no-ult`; stages playable from a plain list                            | 1, 3       | L               | FULL (the battle, rooms)           |
-| 5    | The comic: panels from data, with chapter 1's opening                                                       | 0          | L               | FAST (its own screen)              |
-| 6    | The region scene and Stonewool Vale; quest log, bag                                                         | 2, 3       | XL              | FAST after step 2                  |
-| 7    | The world map, the Notebook, the Plaza gate, PLAY's tile, the mode colour                                   | 3          | M               | FULL (shared UI tokens)            |
-| 8    | Cragmuff's `story` variant and "Hold the Mountain"                                                          | 4          | M               | FULL                               |
-| 9    | Chapter 1's items (title, frame, stamp), README, six languages, balance runs; **chapter 1 ships**           | 4–8        | M               | FULL                               |
-| 10   | Chapter 2 (`escort`, the tide), then chapters 3–7 as content, one at a time                                 | 9          | L each, falling | mixed                              |
-| F    | Fawnfare's design, approved by the owner, then its rig (section 10): a session of its own, any time after 0 | 0          | L               | FAST until it is in a fight        |
-| 11   | The finale: the root cavern, Fawnfare in its stages, the Octave, the den, the Mythical-tier pieces          | 10, F      | L               | FULL                               |
+| Step | What                                                                                                                                                                                                                                              | Depends on     | Size            | Lane (likely)                  |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------- | ------------------------------ |
+| 0    | The owner approves the story, the decisions, the rewards, the mocks                                                                                                                                                                               |                |                 |                                |
+| 0.5  | `STORY_ENABLED` (off unless set); `STORY_CONTENT` sent by the client; the server's release list; the "needs the new version" card (section 0.5)                                                                                                   | 0              | M               | FULL (the game server's rooms) |
+| 1    | Story data, the migration (with the `story` match kind for missions, friendship, account deletion), `/api/story/*`, the state read                                                                                                                | 0.5            | M               | FULL (a migration)             |
+| 2    | Stage rooms: the factory, star goals, `no-ult`, objective hints for Orb Rush and Crown Hill, court data for the arcade rules, Spire rooms with a story floor list; playable from a plain list                                                     | 1              | L               | FULL (the battle, rooms)       |
+| 3    | The Keeper stage: the party rule, allies seated at the start, Cragmuff's story hint and tricks on cue, "Hold the Mountain" (section 3a)                                                                                                           | 2              | L               | FULL                           |
+| 4    | The comic: panels from data, with chapter 1's comic                                                                                                                                                                                               | 0              | L               | FAST (its own screen)          |
+| 5    | The world map with the chapter as a trail of stops, the Notebook (pages, stamps, clues), PLAY's tile, the Plaza gate, the mode colour                                                                                                             | 1              | M               | FULL (shared UI tokens)        |
+| 6    | Chapter 1's items (title, frame, stamp, Encore marks), six languages, README, balance runs (Expert, human-like, Hard; `raid-sim.ts` for T8); in an app build Apple approves; **chapter 1 ships as a stage list** when the owner turns the flag on | 2–5            | M               | FULL                           |
+| 7    | Players try chapter 1: read its play (aggregates only: clears, stars, where people stop), adjust                                                                                                                                                  | 6              |                 |                                |
+| 8    | Chapters 2–7 as stage lists, one App Store release each: `escort` (chapter 4), each Keeper's phase and story hint                                                                                                                                 | 6              | L each, falling | mixed                          |
+| 9    | Pure moves: the walk kit out of `plaza-scene.ts`                                                                                                                                                                                                  | 7 (fun proven) | XL              | FAST (Plaza)                   |
+| 10   | `WalkMap`: the Plaza walks on a map passed in                                                                                                                                                                                                     | 9              | M               | FULL (shared rules)            |
+| 11   | The region scene and Stonewool Vale; quest log, bag, side quests, collectibles; then each chapter's region                                                                                                                                        | 10             | XL, then L each | FAST after step 10             |
+| F    | Fawnfare's design, approved by the owner, then its rig (section 10): a session of its own, any time after 0                                                                                                                                       | 0              | L               | FAST until it is in a fight    |
+| 12   | The finale: Fawnfare in its stages, the Octave's medley, the den, the Mythical-tier pieces (its root cavern with step 11)                                                                                                                         | 8, F           | L               | FULL                           |
 
-Steps 1, 3 and 5 don't touch each other and can run at once in three
-sessions. Step 1 changes `plaza-scene.ts` and `spire.ts`: its session
-talks first to whoever has those files open (on 18 Dec: nobody; the five
-open PRs are #1426, #1424, #1421, #1401 and #1185, none in them).
+Steps 0.5, 4 and F don't touch each other and can run at once. Step 3 is
+the one most likely to need a second try (the allies must look clever and
+not carry): give it a session at effort `high` (CLAUDE.md, "Model and
+effort": a large change across the game server's match handling). Step 9
+changes `plaza-scene.ts`: its session talks first to whoever has that file
+open.
 
-Rough total to chapter 1 in players' hands: 20–30 PRs. After it, a chapter
-is a map, about 250 lines of words in six languages, ten stage rows, a
-story phase in one raid's file, and three or four items of art.
+Rough total to chapter 1 in players' hands as a stage list: 22–30 PRs
+(steps 0.5–6, counting the ally AI, the party rule and the version
+gating). The walk kit and the first region are another 12–18. After that a
+chapter is about 250 lines of words in six languages, ten stage rows, its
+Keeper's phase and story hint, a few items of art, an App Store release,
+and later a map.
 
 ## Risks
 
+- **Every chapter is an App Store release.** Its words and comic are in the
+  client, so a chapter waits for Apple's review and for players to update
+  (section 0.5). Plan each chapter's release around the review time (not
+  checked: how long Apple takes for this app).
+- **The ally AI** is new work in seven raids, and every climax rests on
+  it (section 3a). Measured per chapter before it ships.
 - **The walk kit is a refactor of the Plaza's biggest file.** It is the
   step most likely to turn main red. Pure moves only, one job a PR, the
   Plaza's specs after each, as the code-health plan does it
   (docs/code-health-plan.md).
 - **Words are the long pole.** Eight chapters at 250 lines in six
-  languages is 12,000 lines to write and to look at on a 667×375 screen.
+  languages is 12,000 lines to write and to look at on a 667×375 screen,
+  plus the twin and friendship lines. Plan one review pass per chapter,
+  not one per PR.
 - **Art that doesn't exist:** eight region maps (in the Plaza's kit, plus
   each region's own props), Fawnfare, a den, nine frames, three pet looks,
   two Mythical-tier Look pieces. Costed in section 10.
