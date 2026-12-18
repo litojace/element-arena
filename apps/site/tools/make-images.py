@@ -129,8 +129,8 @@ def bleed(im: Image.Image) -> Image.Image:
     for y, row in ((0, flipped), (h, im), (h * 2, flipped)):
         block.paste(ImageOps.mirror(row), (0, y))
         block.paste(row, (w, y))
-    soft = block.filter(ImageFilter.GaussianBlur(w / 28))
-    return ImageEnhance.Brightness(soft.resize(BLEED_SIZE, Image.LANCZOS)).enhance(0.82)
+    soft = block.filter(ImageFilter.GaussianBlur(w / 18))
+    return ImageEnhance.Brightness(soft.resize(BLEED_SIZE, Image.LANCZOS)).enhance(0.72)
 
 
 def gallery():

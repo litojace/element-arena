@@ -847,43 +847,69 @@ body::before {
   width: var(--wp);
   height: var(--hp);
   max-width: none;
-  /* Its left, top and bottom edges melt into its bleed, over a tenth of
-     its size, from where they come into view. */
-  --melt-x: max(0px, -1 * var(--x) - 0.1 * var(--wp));
-  --melt-top: max(0px, -1 * var(--y) - 0.1 * var(--hp));
-  --melt-y: max(0px, var(--y) + var(--hp) - 100cqh - 0.1 * var(--hp));
+  /* Its left, top and bottom edges melt into its bleed from where they
+     come into view, so no straight edge or prop at its rim reads against
+     the bleed (lead, 18 Dec): the floor at the bottom over a quarter of its
+     height, the top over an eighth; the left side as far as it can short
+     of its leftmost fighter. Each fade eases in, nearly clear over its
+     outer half, so what lies right at the rim all but goes. */
+  --feather-x: clamp(0.02, var(--face, 0.2) - 0.04, 0.18);
+  --feather-top: 0.12;
+  --feather-y: 0.25;
+  --melt-x: max(0px, -1 * var(--x) - var(--feather-x) * var(--wp));
+  --melt-top: max(0px, -1 * var(--y) - var(--feather-top) * var(--hp));
+  --melt-y: max(
+    0px,
+    var(--y) + var(--hp) - 100cqh - var(--feather-y) * var(--hp)
+  );
   -webkit-mask-image:
     linear-gradient(
       to right,
       transparent var(--melt-x),
-      #000 calc(var(--melt-x) + 0.1 * var(--wp))
+      rgb(0 0 0 / 0.1) calc(var(--melt-x) + 0.4 * var(--feather-x) * var(--wp)),
+      rgb(0 0 0 / 0.5) calc(var(--melt-x) + 0.7 * var(--feather-x) * var(--wp)),
+      #000 calc(var(--melt-x) + var(--feather-x) * var(--wp))
     ),
     linear-gradient(
       to bottom,
       transparent var(--melt-top),
-      #000 calc(var(--melt-top) + 0.1 * var(--hp))
+      rgb(0 0 0 / 0.1)
+        calc(var(--melt-top) + 0.4 * var(--feather-top) * var(--hp)),
+      rgb(0 0 0 / 0.5)
+        calc(var(--melt-top) + 0.7 * var(--feather-top) * var(--hp)),
+      #000 calc(var(--melt-top) + var(--feather-top) * var(--hp))
     ),
     linear-gradient(
       to top,
       transparent var(--melt-y),
-      #000 calc(var(--melt-y) + 0.1 * var(--hp))
+      rgb(0 0 0 / 0.1) calc(var(--melt-y) + 0.4 * var(--feather-y) * var(--hp)),
+      rgb(0 0 0 / 0.5) calc(var(--melt-y) + 0.7 * var(--feather-y) * var(--hp)),
+      #000 calc(var(--melt-y) + var(--feather-y) * var(--hp))
     );
   -webkit-mask-composite: source-in;
   mask-image:
     linear-gradient(
       to right,
       transparent var(--melt-x),
-      #000 calc(var(--melt-x) + 0.1 * var(--wp))
+      rgb(0 0 0 / 0.1) calc(var(--melt-x) + 0.4 * var(--feather-x) * var(--wp)),
+      rgb(0 0 0 / 0.5) calc(var(--melt-x) + 0.7 * var(--feather-x) * var(--wp)),
+      #000 calc(var(--melt-x) + var(--feather-x) * var(--wp))
     ),
     linear-gradient(
       to bottom,
       transparent var(--melt-top),
-      #000 calc(var(--melt-top) + 0.1 * var(--hp))
+      rgb(0 0 0 / 0.1)
+        calc(var(--melt-top) + 0.4 * var(--feather-top) * var(--hp)),
+      rgb(0 0 0 / 0.5)
+        calc(var(--melt-top) + 0.7 * var(--feather-top) * var(--hp)),
+      #000 calc(var(--melt-top) + var(--feather-top) * var(--hp))
     ),
     linear-gradient(
       to top,
       transparent var(--melt-y),
-      #000 calc(var(--melt-y) + 0.1 * var(--hp))
+      rgb(0 0 0 / 0.1) calc(var(--melt-y) + 0.4 * var(--feather-y) * var(--hp)),
+      rgb(0 0 0 / 0.5) calc(var(--melt-y) + 0.7 * var(--feather-y) * var(--hp)),
+      #000 calc(var(--melt-y) + var(--feather-y) * var(--hp))
     );
   mask-composite: intersect;
 }

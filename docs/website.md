@@ -1117,7 +1117,7 @@ with them in that room's middle (site.css "Hero gallery";
 `website.spec.ts`, "fighters stand whole"). A four-fighter painting is
 therefore smaller on a 16:10 window. Whatever the painting leaves of the
 frame, its bleed fills: the painting mirrored round it in a 2 x 3 block,
-blurred, repeated sideways, from one 54 KB sheet with a block per slide
+blurred, repeated sideways, from one 34 KB sheet with a block per slide
 (`img/gallery/bleed.webp`, its order in `bleed.json`, each slide's block in
 `--bleed`; `tests/unit/site-hero-slides.test.ts`). The painting's edges
 melt into it, so its colour runs to the window's edges and the words sit on
