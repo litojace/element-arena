@@ -1,4 +1,4 @@
-import type { RaidState } from "../../../packages/shared/src/raid";
+import type { RaidState, RaidWarning } from "../../../packages/shared/src/raid";
 import { arenaViewport, PHONE_PVP_ZOOM } from "./arena-viewport";
 import type { CameraView } from "./follow-camera";
 
@@ -65,20 +65,44 @@ const CONTROL_PAD = 55;
 
 /**
  * The camera centres (world x) that put `p` on screen between the controls
- * at this zoom, with CONTROL_PAD to spare.
+ * at this zoom, with `room` (world px, CONTROL_PAD by default) to spare.
  */
 export function clearBand(
   p: number,
   zoom: number,
   width: number,
   sides: ControlSides,
+  room = CONTROL_PAD,
 ): [number, number] {
-  const pad = CONTROL_PAD * zoom;
+  const pad = room * zoom;
   return [
     p - (width / 2 - sides.right - pad) / zoom,
     p + (width / 2 - sides.left - pad) / zoom,
   ];
 }
+/**
+ * Warnings that land as a circle on their spot (x, y), often several at once
+ * and chasing you a step further each (Shade Pounce): where they land near
+ * you must show, clear of the touch controls, to be dodged.
+ */
+const LANDING_CIRCLES: ReadonlySet<string> = new Set(["pounce"]);
+/** A landing circle this near your raider (world px) is yours to dodge. */
+export const THREAT_REACH = 300;
+/** Room kept between such a circle's centre and the controls (world px): its paw mark (22) and the camera's last few px of easing. */
+const THREAT_PAD = 40;
+
+/** The landing circles within THREAT_REACH of `raider`, nearest first. */
+export function raidThreatsNear(
+  warnings: readonly Pick<RaidWarning, "kind" | "x" | "y">[],
+  raider: Point,
+): Point[] {
+  const away = (w: Point) => Math.hypot(w.x - raider.x, w.y - raider.y);
+  return warnings
+    .filter((w) => LANDING_CIRCLES.has(w.kind) && away(w) <= THREAT_REACH)
+    .sort((a, b) => away(a) - away(b))
+    .map((w) => ({ x: w.x, y: w.y }));
+}
+
 /** Is this screen x (game px) under the joystick's or the skill buttons' column? */
 export function underControls(x: number, width: number, sides: ControlSides) {
   return (
@@ -180,8 +204,9 @@ export function raidDreaming(
  * Where the follow camera aims: the raider (and where they're heading),
  * leaning toward the boss, but never so far that the raider nears the edge.
  * On a phone the raider always stands clear of the joystick and the skill
- * buttons (the court may scroll past the screen's edge for it), and the boss
- * does too when both fit.
+ * buttons (the court may scroll past the screen's edge for it); then each
+ * landing circle near them (`threats`, nearest first: raidThreatsNear) and
+ * the boss, each where it fits with what came before.
  */
 export function raidFollowCentre(
   width: number,
@@ -192,6 +217,7 @@ export function raidFollowCentre(
   ahead: Point,
   boss?: Point,
   sides: ControlSides = NO_SIDES,
+  threats: readonly Point[] = [],
 ): Point {
   const lift = top / zoom / 2;
   const halfW = width / zoom / 2,
@@ -204,6 +230,15 @@ export function raidFollowCentre(
   let [lo, hi] = clearBand(raider.x, zoom, width, sides);
   lo = Math.max(lo, raider.x - halfW * RAIDER_MARGIN);
   hi = Math.min(hi, raider.x + halfW * RAIDER_MARGIN);
+  // A chase of circles lands away from the boss, the side the lean pushes
+  // toward the screen's edge: keep where each lands clear of the controls.
+  for (const t of threats) {
+    const [tlo, thi] = clearBand(t.x, zoom, width, sides, THREAT_PAD);
+    if (Math.max(lo, tlo) <= Math.min(hi, thi)) {
+      lo = Math.max(lo, tlo);
+      hi = Math.min(hi, thi);
+    }
+  }
   if (boss) {
     // The boss clear of the controls too, where that keeps the raider clear.
     const [blo, bhi] = clearBand(boss.x, zoom, width, sides);
@@ -268,6 +303,8 @@ export class RaidCamera {
     sides: ControlSides = NO_SIDES,
     /** A dream is on (raidDreaming): the whole court, eased. */
     dreaming = false,
+    /** Landing circles near the raider, nearest first (raidThreatsNear). */
+    threats: readonly Point[] = [],
   ): CameraView {
     width = Math.max(1, width);
     height = Math.max(1, height);
@@ -311,6 +348,7 @@ export class RaidCamera {
               },
               boss,
               sides,
+              threats,
             ),
             zoomX: steadyZoom,
           }
