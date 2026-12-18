@@ -13,6 +13,7 @@ import type { CharacterId } from "@arena/shared";
 import type { AnimationState } from "../../animation/controller";
 import type { Mood } from "../../creature-design";
 import type { MessageKey } from "../../i18n";
+import type { ComicCue } from "./comic-sounds";
 
 /** Who stands in a panel: a champion, or "you" (your champion, your skin). */
 export type ComicCast = CharacterId | "you";
@@ -127,6 +128,12 @@ export interface ComicPanel {
   camera?: { from: CameraShot; to: CameraShot; ms: number };
   /** How long its motion plays, ms; then it waits for a tap. */
   ms: number;
+  /**
+   * Its sound cues (comic-sounds.ts), each at `at` ms, `volume` of its own
+   * (a faint snore). The screen adds a swish as it comes in and a pop per
+   * bubble.
+   */
+  cues?: { at: number; cue: ComicCue; volume?: number }[];
   /** A jolt of the camera (never the words) when something lands. */
   shake?: { at: number; strength: "light" | "strong" };
   /** Its share of the page's width (CSS fr). */

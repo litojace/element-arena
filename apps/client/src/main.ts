@@ -1638,4 +1638,4 @@ void waitForServer().catch(() => {});
 window.dispatchEvent(new Event("arena:ready"));
 // Story comics, to look at in development builds only (story/story-dev.ts).
 if (import.meta.env.DEV)
-  void import("./story/story-dev").then((dev) => dev.openComicFromUrl());
+  void import("./story/story-dev").then((dev) => dev.openComicFromUrl(audio));

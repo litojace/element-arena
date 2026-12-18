@@ -13,9 +13,13 @@ import { wornSkin } from "../fighter-selection";
 import { storyScreensAllowed } from "./story-flag";
 import { comicById, COMICS } from "./comic/comics";
 import { openComic, type ComicResult } from "./comic/comic-screen";
+import type { ComicAudio } from "./comic/comic-sounds";
 
 /** Open the comic `id` as you; rejects on an id no comic has. */
-export function openStoryComic(id: string): Promise<ComicResult> {
+export function openStoryComic(
+  id: string,
+  audio?: ComicAudio,
+): Promise<ComicResult> {
   if (!storyScreensAllowed())
     return Promise.reject(
       new Error("story-dev: story screens are off in this build"),
@@ -34,16 +38,19 @@ export function openStoryComic(id: string): Promise<ComicResult> {
 }
 
 /** The URL's comic, opened when the Lobby first shows. */
-export function openComicFromUrl() {
+/** The game's audio (main.ts), for the comic's sounds. */
+export function openComicFromUrl(audio?: ComicAudio) {
   (window as unknown as { __storyComic?: unknown }).__storyComic = {
-    open: openStoryComic,
+    open: (id: string) => openStoryComic(id, audio),
     ids: COMICS.map((c) => c.id),
   };
   const id = new URLSearchParams(location.search).get("story-comic");
   if (!id) return;
   const lobbyUp = () => !!document.querySelector(".lobby-layer");
   const open = () =>
-    void openStoryComic(id).catch((error: unknown) => console.error(error));
+    void openStoryComic(id, audio).catch((error: unknown) =>
+      console.error(error),
+    );
   if (lobbyUp()) return open();
   const watch = new MutationObserver(() => {
     if (!lobbyUp()) return;

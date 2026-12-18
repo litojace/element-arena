@@ -289,3 +289,65 @@ describe("the story flag", () => {
     );
   });
 });
+
+describe("the comic's sounds", () => {
+  it("are the game's own recipes, within the effects' limits", async () => {
+    const { COMIC_SOUNDS } =
+      await import("../../apps/client/src/story/comic/comic-sounds");
+    const { SFX_MAX_GAIN, SFX_MAX_LAYERS, SFX_MAX_SECONDS, sfxLength } =
+      await import("../../apps/client/src/sfx");
+    for (const [cue, recipe] of Object.entries(COMIC_SOUNDS)) {
+      expect(recipe.layers.length, cue).toBeLessThanOrEqual(SFX_MAX_LAYERS);
+      expect(sfxLength(recipe), cue).toBeLessThanOrEqual(SFX_MAX_SECONDS);
+      expect(recipe.gain ?? 1, cue).toBeLessThanOrEqual(SFX_MAX_GAIN);
+      // Each rises and falls on its own envelope: no click at the start.
+      for (const layer of recipe.layers)
+        expect(layer.attack ?? 0.004, cue).toBeGreaterThanOrEqual(0.003);
+    }
+  });
+  it("a panel plays a swish as it comes in, its cues, a pop per bubble, in order", async () => {
+    const { panelCues } =
+      await import("../../apps/client/src/story/comic/comic-cues");
+    const burst = comic.pages[1].panels[1];
+    const cues = panelCues(burst);
+    expect(cues[0]).toEqual([0, "turn", 1]);
+    expect(cues.map(([, c]) => c)).toEqual([
+      "turn",
+      "burst",
+      "patter",
+      "pop",
+      "pop",
+    ]);
+    expect(cues.map(([at]) => at)).toEqual(
+      [...cues.map(([at]) => at)].sort((a, b) => a - b),
+    );
+  });
+  it("drops what was still to come on the next panel, a finish or a close", async () => {
+    const { vi } = await import("vitest");
+    const { ComicCues } =
+      await import("../../apps/client/src/story/comic/comic-cues");
+    vi.useFakeTimers();
+    try {
+      const played: string[] = [];
+      const cues = new ComicCues({
+        unlock: () => {},
+        sfx: (call) => call && played.push(call.key),
+      });
+      const burst = comic.pages[1].panels[1];
+      cues.play(burst);
+      expect(played).toEqual(["comic:turn"]);
+      vi.advanceTimersByTime(400);
+      expect(played).toEqual(["comic:turn", "comic:burst"]);
+      cues.stop(); // a tap finished the panel's motion
+      vi.advanceTimersByTime(5000);
+      expect(played).toEqual(["comic:turn", "comic:burst"]);
+      cues.play(burst);
+      cues.play(comic.pages[0].panels[0]); // the next panel at once
+      vi.advanceTimersByTime(5000);
+      expect(played.filter((k) => k === "comic:burst")).toHaveLength(1);
+      expect(played).toContain("comic:hum");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

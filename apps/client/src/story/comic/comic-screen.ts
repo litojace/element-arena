@@ -19,6 +19,8 @@ import type { Comic } from "./comic-types";
 import { buildPanel } from "./comic-panel";
 import { ComicStage, type ComicYou } from "./comic-stage";
 import { motionEnds, panelMs } from "./comic-timing";
+import { ComicCues } from "./comic-cues";
+import type { ComicAudio } from "./comic-sounds";
 import {
   canStepBack,
   pick,
@@ -84,8 +86,10 @@ function buildLayer(comic: Comic, stage: ComicStage) {
 export async function openComic(
   comic: Comic,
   you: ComicYou,
+  audio?: ComicAudio,
 ): Promise<ComicResult> {
   const stage = await ComicStage.open(comic, you);
+  const cues = new ComicCues(audio);
   const { layer, pages } = buildLayer(comic, stage);
   const skip = layer.querySelector<HTMLButtonElement>(".sc-skip")!;
   const auto = layer.querySelector<HTMLButtonElement>(".sc-auto")!;
@@ -118,6 +122,7 @@ export async function openComic(
     finished = false;
     node.classList.add("is-playing");
     stage.play(panel, node, !stage.moving);
+    cues.play(panel);
   };
   /** With Auto on, the next step once this panel has played and been read. */
   const scheduleAuto = () => {
@@ -142,6 +147,7 @@ export async function openComic(
     for (const a of playing.getAnimations({ subtree: true }))
       if (a.effect?.getTiming().iterations !== Infinity) a.finish();
     stage.finish();
+    cues.stop();
     return true;
   };
   /** Next: finish the playing panel's motion first, then step on. */
@@ -178,6 +184,7 @@ export async function openComic(
     clearTimeout(autoTimer);
     clearTimeout(holdTimer);
     document.removeEventListener("keydown", onKey, true);
+    cues.stop();
     stage.close();
     layer.remove();
     finish({ picked: state.picked, skipped });
@@ -205,6 +212,8 @@ export async function openComic(
     event.stopPropagation();
     act();
   };
+  // A tap anywhere on the comic may start the game's audio.
+  layer.addEventListener("pointerdown", () => cues.unlock());
   layer.addEventListener("click", (event) => {
     const target = (event.target as HTMLElement).closest<HTMLElement>(
       "[data-comic]",

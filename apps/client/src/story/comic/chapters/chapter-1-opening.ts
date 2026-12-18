@@ -30,6 +30,11 @@ export const CHAPTER_1_OPENING: Comic = {
           backdrop: "vale-wide",
           width: 1,
           ms: 4000,
+          // "A low, slightly flat hum; a breeze."
+          cues: [
+            { at: 200, cue: "breeze" },
+            { at: 2500, cue: "hum" },
+          ],
           // Pans right along the road, from you to the boulder; the far
           // layer barely moves, the near tuft slides most.
           camera: {
@@ -72,6 +77,8 @@ export const CHAPTER_1_OPENING: Comic = {
           backdrop: "vale-close",
           width: 0.8,
           ms: 3000,
+          // "A long, comfortable snore."
+          cues: [{ at: 1000, cue: "snore" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: -2, zoom: 1.1 },
@@ -126,6 +133,11 @@ export const CHAPTER_1_OPENING: Comic = {
           backdrop: "burst",
           width: 1.5,
           ms: 3500,
+          // "A ground burst, then dirt pattering down."
+          cues: [
+            { at: 300, cue: "burst" },
+            { at: 750, cue: "patter" },
+          ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.03 },
             to: { x: 0, y: 0, zoom: 1.08 },
@@ -229,6 +241,8 @@ export const CHAPTER_1_OPENING: Comic = {
           backdrop: "vale-close",
           width: 1,
           ms: 2500,
+          // "A faint snore from behind."
+          cues: [{ at: 300, cue: "snore", volume: 0.45 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.04 },
             to: { x: 0, y: 0, zoom: 1.04 },
