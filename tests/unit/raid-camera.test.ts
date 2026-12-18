@@ -6,7 +6,9 @@ import {
   raidFollowCentre,
   raidFollowZoom,
   raidDreaming,
+  raidThreatsNear,
   RAID_OVERSCROLL,
+  THREAT_REACH,
 } from "../../apps/client/src/raid-camera";
 import {
   arenaViewport,
@@ -252,6 +254,7 @@ describe("clear of the touch controls", () => {
     cam: RaidCamera,
     raider: { x: number; y: number },
     boss: { x: number; y: number } | undefined,
+    threats: { x: number; y: number }[] = [],
   ) => {
     let view = raidCameraView(W, H, HUD);
     for (let i = 0; i < 300; i++)
@@ -266,6 +269,8 @@ describe("clear of the touch controls", () => {
         16,
         false,
         SIDES,
+        false,
+        threats,
       );
     return view;
   };
@@ -289,6 +294,83 @@ describe("clear of the touch controls", () => {
     // With a fighter's half-width (55 world px) to spare.
     expect(bx).toBeLessThanOrEqual(W - SIDES.right - 55 * view.zoomX + 0.5);
     expect(screenX(view, 600)).toBeGreaterThanOrEqual(SIDES.left - 0.5);
+  });
+});
+
+describe("landing circles near you, clear of the touch controls", () => {
+  // A 667x375 phone at 2x (game px), as measured in the visual harness: the
+  // joystick's right edge 148 CSS px in, the buttons' left edge at 426.
+  const PW = 1334,
+    PH = 750,
+    PHUD = 90;
+  const SIDES = { left: 148 * 2, right: (667 - 426) * 2 };
+  const settle = (
+    raider: { x: number; y: number },
+    boss: { x: number; y: number },
+    threats: { x: number; y: number }[],
+  ) => {
+    const cam = new RaidCamera();
+    let view = raidCameraView(PW, PH, PHUD);
+    for (let i = 0; i < 300; i++)
+      view = cam.update(
+        PW,
+        PH,
+        PHUD,
+        true,
+        { ...raider, vx: 0, vy: 0 },
+        boss,
+        "k",
+        16,
+        false,
+        SIDES,
+        false,
+        threats,
+      );
+    return view;
+  };
+  const screenX = (view: ReturnType<typeof raidCameraView>, x: number) =>
+    (x - view.x) * view.zoomX + PW / 2;
+  // Issue #1427: Shade Pounce's copies chase you away from the boss, the
+  // side the camera's lean toward the boss pushes to the screen's edge; at
+  // 667x375 a circle at you had its paw (22 world px) under a skill button.
+  it("keeps a chasing circle's paw clear of the buttons, and you too", () => {
+    const raider = { x: 583, y: 523 },
+      boss = { x: 560, y: 300 },
+      circle = { x: 800, y: 640 };
+    // Without the rule its paw sat about 13 CSS px under the buttons here.
+    const view = settle(raider, boss, [circle]);
+    expect(screenX(view, circle.x) + 22 * view.zoomX).toBeLessThanOrEqual(
+      PW - SIDES.right,
+    );
+    expect(screenX(view, raider.x)).toBeGreaterThanOrEqual(SIDES.left);
+    expect(screenX(view, raider.x)).toBeLessThanOrEqual(PW - SIDES.right);
+  });
+  it("puts you first: a circle that can't fit with you is left", () => {
+    const raider = { x: 400, y: 450 },
+      far = { x: 400 + THREAT_REACH, y: 450 };
+    const view = settle(raider, { x: 300, y: 450 }, [
+      far,
+      { x: 400 - THREAT_REACH, y: 450 },
+    ]);
+    expect(screenX(view, raider.x)).toBeGreaterThanOrEqual(SIDES.left);
+    expect(screenX(view, raider.x)).toBeLessThanOrEqual(PW - SIDES.right);
+  });
+  it("counts only landing circles within reach, nearest first", () => {
+    const me = { x: 500, y: 500 };
+    expect(
+      raidThreatsNear(
+        [
+          { kind: "pounce", x: 700, y: 500 },
+          { kind: "pounce", x: 560, y: 500 },
+          { kind: "pounce", x: 500 + THREAT_REACH + 1, y: 500 },
+          { kind: "lunge", x: 520, y: 500 },
+        ],
+        me,
+      ),
+    ).toEqual([
+      { x: 560, y: 500 },
+      { x: 700, y: 500 },
+    ]);
   });
 });
 

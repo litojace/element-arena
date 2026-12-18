@@ -5,18 +5,27 @@ import {
   type RaidBossId,
   type RaidAttack,
 } from "../../../packages/shared/src/index";
-import type { RaidVariant } from "../../../packages/shared/src/raid";
+import {
+  raidTraitFor,
+  type RaidVariant,
+} from "../../../packages/shared/src/raid";
 export function createBossCombatDemo(
   id: RaidBossId,
   publish = true,
   raidersAttack = true,
   variant?: RaidVariant,
+  /** The raid's seed (its copies' spots, its trait): one fight every run. */
+  seed?: number,
 ) {
   const arena = createRaidArena("RAID42", id, { variant });
   arena.add("me", "Tester", "voltkit");
   arena.add("p2", "Kai", "auralynx");
   arena.configure(1);
   arena.start();
+  if (seed !== undefined) {
+    arena.raid.seed = seed;
+    arena.raid.trait = raidTraitFor(id, seed);
+  }
   arena.phase = "playing";
   arena.raid.gilded = false;
   const local = arena as any;

@@ -3,6 +3,7 @@ import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { openLobby, settle, skipTour, snap } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 import { shopServer } from "./shop-server";
+import { expectNewInShop, pinShopClock } from "./shop-clock";
 
 // The Shop's items in Vietnamese, Spanish, Chinese, Japanese and Korean
 // (i18n/areas/shop/): Today's deal and tiles, every champion's skins, the
@@ -63,6 +64,9 @@ for (const lang of LANGS)
         await page.addInitScript((lang) => {
           localStorage.setItem("ea-locale", lang);
         }, lang);
+        // Today's "New in the Shop" follows the Shop's clock: measure the same
+        // page whatever the date (issue #1200).
+        await pinShopClock(page);
         await shopServer(page, { balance: 900 });
         const errors = await openLobby(page);
         if (size.island) await setInsets(page, ISLAND);
@@ -71,6 +75,7 @@ for (const lang of LANGS)
 
         await page.click('.lobby-rail [data-lobby-action="shop"]');
         await expect(page.locator(".fit-room")).toBeVisible();
+        await expectNewInShop(page);
         await settle(page);
         await snap(page, info, name("today"));
         expect.soft(await cut(page), "Today").toEqual([]);
