@@ -141,6 +141,12 @@ const lines: Lines<typeof server> = {
   "server.raid.practice": "Tập đánh boss không còn nữa. Tải lại game nha.",
   "server.raid.spireSaved": "Muốn leo quá khu 1 thì cần tiến độ đã lưu nha.",
 
+  // Story mode (apps/server/src/story/).
+  "server.story.closed": "Chế độ cốt truyện chưa mở đâu nha.",
+  "server.story.notOut": "Màn cốt truyện này chưa ra mắt đâu.",
+  "server.story.locked": "Qua các màn trước đã rồi mới tới màn này nha.",
+  "server.story.update": "Cập nhật app để chơi màn cốt truyện này nha.",
+
   "server.friends.choose": "Chọn một người bạn nha.",
   "server.friends.chooseInvite": "Chọn một người bạn để mời nha.",
   "server.friends.choosePlayer": "Chọn một người chơi nha.",

@@ -146,6 +146,13 @@ const lines: Lines<typeof server> = {
   "server.raid.spireSaved":
     "1구역 너머로 오르려면 저장된 진행 상황이 필요해요.",
 
+  // Story mode (apps/server/src/story/).
+  "server.story.closed": "스토리 모드는 아직 열리지 않았어요.",
+  "server.story.notOut": "그 스토리 스테이지는 아직 나오지 않았어요.",
+  "server.story.locked": "먼저 앞의 스테이지를 클리어해 주세요.",
+  "server.story.update":
+    "이 스토리 스테이지를 플레이하려면 앱을 업데이트해 주세요.",
+
   "server.friends.choose": "친구를 골라 주세요.",
   "server.friends.chooseInvite": "초대할 친구를 골라 주세요.",
   "server.friends.choosePlayer": "플레이어를 골라 주세요.",

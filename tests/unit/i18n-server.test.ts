@@ -126,6 +126,8 @@ const NOT_FOR_PLAYERS: readonly (string | RegExp)[] = [
   "Notifications aren't set up on the server.",
   "Raid rewards need server storage configuration.",
   "Spire progress needs server storage.",
+  "Story progress needs server storage.",
+  /^Story mode's release list: /,
   "This origin is not allowed.",
   "Unknown API endpoint.",
   // The owner's admin tools.
@@ -137,6 +139,8 @@ const NOT_FOR_PLAYERS: readonly (string | RegExp)[] = [
   "Apple's answer had no player id.",
   "Raids never enter the PvP match ledger.",
   "Progress took too long",
+  // A story stage's room passing a result that isn't a win (story/service.ts).
+  /^Story stage 7: not a win /,
   /^lookup /,
   // Purchases (iap/): the stores' answers, for the log only (a 500 to players).
   "APPLE_APP_APPLE_ID is needed for Production receipts",

@@ -166,6 +166,12 @@ export const server = {
     "Boss practice is no longer available. Refresh the game.",
   "server.raid.spireSaved": "Climbing past zone 1 needs your saved progress.",
 
+  // Story mode (apps/server/src/story/).
+  "server.story.closed": "Story mode isn't open yet.",
+  "server.story.notOut": "That story stage isn't out yet.",
+  "server.story.locked": "Clear the stages before this one first.",
+  "server.story.update": "Update the app to play this story stage.",
+
   // Friends, invitations and the party.
   "server.friends.choose": "Choose a friend.",
   "server.friends.chooseInvite": "Choose a friend to invite.",
