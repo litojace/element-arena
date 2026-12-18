@@ -273,9 +273,9 @@ Notes:
   section 3 (go for a loose gem, carry it home). Without it the player
   banks every pearl alone. The gems are drawn as pearls in this stage
   only (a look, not a rule).
-- **T3 and S2 on the Spire's court.** 02-chapters.md put S2 on Lily
-  Marsh; waves are a Spire room, so it is on the Spire's zone 2 court
-  here, as the template asks. Orb rain in a Spire room: the room is an
+- **T3 and S2 on the Spire's court.** Waves are a Spire room, so S2 is
+  on the Spire's zone 2 court, as the template and 02-chapters.md have
+  it. Orb rain in a Spire room: the room is an
   `Arena` and the Spire already lays orbs (`orbSpots`, `spire.ts`), so
   `rule("orbs")` should double them as on any court (not checked that
   the Spire's orb timer reads the rule).
@@ -358,9 +358,8 @@ court is the Lagoon Court with four raised islands (`TIDEWYRM.islands`,
 
 ### The story phase: "Nobody Leaves"
 
-(02-chapters.md calls it "Low Tide"; that is already the name of the
-raid's first chapter, shown on the same screen minutes earlier. This
-document calls it "Nobody Leaves"; see section 14.)
+(Not "Low Tide": that is already the name of the raid's first chapter,
+shown on the same screen minutes earlier; 02-chapters.md agrees.)
 
 1. **The sea goes out.** At 5% health, damage stops (as at each raid
    chapter's line). There is no warning circle; the water drains off the
@@ -911,7 +910,7 @@ slower fades.
 | Notebook pages: Notes to Self, Overdue, Things Grow, Tea Time, Pearls                                                                                               | (working) Tự Nhắc Mình, Trễ Hẹn, Cây Thì Lớn, Giờ Trà, Ngọc Trai                                                                                                             | Notebook pages    |                                                                                                |
 | Tidelotl's Bestie                                                                                                                                                   | Bestie của Tidelotl                                                                                                                                                          | title             | settled pattern                                                                                |
 | Pearlwater (frame)                                                                                                                                                  | (working) Ngọc Trai                                                                                                                                                          | frame             |                                                                                                |
-| "Nobody Leaves" (the phase)                                                                                                                                         | (working) Không Ai Bỏ Đi                                                                                                                                                     | phase name        | 02 calls it "Low Tide", the raid's first chapter's name (section 14)                           |
+| "Nobody Leaves" (the phase)                                                                                                                                         | (working) Không Ai Bỏ Đi                                                                                                                                                     | phase name        | not "Low Tide", the raid's first chapter's name                                                |
 | the king's bubble · the reef line                                                                                                                                   | bong bóng của vua · vạch rạn san hô                                                                                                                                          | terms             |                                                                                                |
 | Panicking (Tidelotl's bar)                                                                                                                                          | Hoảng Loạn                                                                                                                                                                   | status            | one word on the boss bar                                                                       |
 | "Tidelotl lets the tide come back."                                                                                                                                 | "Tidelotl cho thủy triều quay về."                                                                                                                                           | stage end         | replaces "defeated!"                                                                           |
@@ -1008,18 +1007,6 @@ party rule's numbers for this raid (no `raid-sim` run); the other four
 languages' spelling of RE; the bubbles on a real 667 × 375 screen (their
 lengths were counted by script, not seen).
 
-**For the lead** (changes elsewhere, not made here):
-
-1. The phase's name: 02-chapters.md's "Low Tide" is the raid's first
-   chapter's name (`RAID_BOSS_CHAPTERS.tidewyrm[0]`), shown in the same
-   stage. This chapter uses **"Nobody Leaves"**; 02's phase table could
-   follow.
-2. The bottle: 02-chapters.md says "two hundred years late", but chapter
-   1 has the Hum's last slip "a hundred years ago" (side quest 1) and the
-   finale has Terradon say "You said that a hundred years ago". Here it
-   is a note Terradon wrote itself last time, a hundred years ago, that
-   came down Pillarfoot's well; no age is given on the page.
-3. S1 is renamed "Running Late" (02: "200 Years Late"), for the same
-   reason: no date that could clash with the finale's.
-4. S2's court: waves need the Spire's court, so S2 is on the Spire's
-   zone 2 court, not Lily Marsh (02's table).
+**For the lead:** the four notes from the first draft (the phase's name,
+the bottle's age, S1's name, S2's court) are in the shared documents
+since `9f220ac` on `claude/story-design`; nothing else needs to change.
