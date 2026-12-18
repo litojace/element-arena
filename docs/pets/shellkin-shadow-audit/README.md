@@ -16,3 +16,10 @@ the crop was scaled (nearest-neighbour).
   Shop and My Pets stage.
 - `lab-shellkin.json`: every Shellkin skin in all 5 views, drawn by `petSvg`:
   its foot span against its shadow (art units, box 100, ground at y 92).
+
+## Re-running it
+
+`audit-spec/` holds the spec and harness page that made these pictures (audit
+only, not for main). Copy `shellkin-shadow-audit.ts` into
+`tests/visual/harness/` and the spec into `tests/visual/`, then run it with
+`AUDIT_OUT=<folder>` and the usual `PW_CHROMIUM` and `--trace off`.
