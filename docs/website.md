@@ -446,7 +446,9 @@ chose A, the cinematic page, with C's select screen as its roster.
   sideways it lies behind the words and slides right until its fighters'
   middle (`--mid`, from `make-images.py`; `--mid-land` for a wide pair on a
   phone held sideways) stands at 72% (80% sideways), so no word covers a
-  face; its left edge fades into the ink. On a phone held upright it is the
+  face; its left edge fades into the ink (since 18 Dec, `--face` and
+  `--right` keep every fighter whole beside the words instead: "Images").
+  On a phone held upright it is the
   hero's last row, starting under the New chips however tall a language
   runs them (lead, 18 Dec: a chip sat on a fighter's face). An ink
   gradient lies under the words (from the left on a wide screen, from the
