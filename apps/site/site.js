@@ -10,6 +10,24 @@
   const root = document.documentElement;
   root.classList.add("js");
 
+  /* ---------- The page's language ---------- */
+  // English is the page as written; a language's page (/<lang>/, written by
+  // tools/site-i18n.ts) carries the script's own words in #site-lines and
+  // sits a folder down (html[data-base] = "../"). T("English {n}", { n })
+  // gives the line in the page's language, English where it has none.
+  const LINES = (() => {
+    try {
+      return JSON.parse($("#site-lines")?.textContent || "{}");
+    } catch {
+      return {};
+    }
+  })();
+  const T = (en, params = {}) =>
+    (LINES[en] ?? en).replace(/\{(\w+)\}/g, (all, k) =>
+      k in params ? String(params[k]) : all,
+    );
+  const BASE = root.dataset.base || "";
+
   /* ---------- The iPhone beta, on an iPhone or iPad ---------- */
   // The hero offers the TestFlight beta (owner, 3 Dec 2026) in place of Meet
   // the champions; every other device keeps the page as it was. iPadOS
@@ -62,7 +80,7 @@
   function showMotion() {
     root.dataset.motion = paused ? "paused" : "on";
     for (const b of $$("[data-motion-toggle]"))
-      b.setAttribute("aria-label", paused ? "Play motion" : "Pause motion");
+      b.setAttribute("aria-label", paused ? T("Play motion") : T("Pause motion"));
     syncVideos();
   }
   const watch =
@@ -653,6 +671,8 @@
   let current = -1;
   let tab = 0;
   const load = () =>
+    // Relative on purpose: a language's page (/<lang>/) reads its own
+    // translated copy (site-i18n.ts writes /<lang>/data/champions.json).
     (loading ??= fetch("data/champions.json")
       .then((r) => r.json())
       .then((d) => (data = d)));
@@ -662,30 +682,30 @@
   });
 
   const STATUS = {
-    burn: "Burns",
-    paralysis: "Paralyzes",
-    slow: "Slows",
-    stun: "Stuns",
-    freeze: "Freezes",
-    silence: "Silences",
-    root: "Roots",
-    blind: "Blinds",
-    confuse: "Confuses",
-    taunt: "Taunts",
-    leash: "Leashes",
-    grounded: "Grounds",
+    burn: T("Burns"),
+    paralysis: T("Paralyzes"),
+    slow: T("Slows"),
+    stun: T("Stuns"),
+    freeze: T("Freezes"),
+    silence: T("Silences"),
+    root: T("Roots"),
+    blind: T("Blinds"),
+    confuse: T("Confuses"),
+    taunt: T("Taunts"),
+    leash: T("Leashes"),
+    grounded: T("Grounds"),
   };
   const RARITY = {
-    mythical: "Mythical",
-    legendary: "Legendary",
-    epic: "Epic",
-    rare: "Rare",
-    common: "Common",
+    mythical: T("Mythical"),
+    legendary: T("Legendary"),
+    epic: T("Epic"),
+    rare: T("Rare"),
+    common: T("Common"),
   };
   // What each loop plays (the fitting room's showcase, skins.spec.ts).
   const PLAYS = {
-    mythical: "casting its ultimate at Stage III",
-    legendary: "playing its victory",
+    mythical: T("casting its ultimate at Stage III"),
+    legendary: T("playing its victory"),
   };
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
@@ -697,11 +717,12 @@
     const v = data.map((c) => c[key]);
     return [Math.min(...v), Math.max(...v)];
   };
-  const reachWord = (r) => (r <= 200 ? "Close" : r <= 500 ? "Mid" : "Long");
+  const reachWord = (r) =>
+    r <= 200 ? T("Close") : r <= 500 ? T("Mid") : T("Long");
 
   const skillIcon = (m, cls) => {
     const img = el("img", cls);
-    img.src = `img/skills/${m.icon}.svg`;
+    img.src = `${BASE}img/skills/${m.icon}.svg`;
     img.alt = "";
     img.width = img.height = 128;
     img.decoding = "async";
@@ -710,9 +731,9 @@
 
   function moves(c) {
     return [
-      { slot: "Basic", ...c.basic },
-      ...c.skills.map((s, i) => ({ slot: `Skill ${i + 1}`, ...s })),
-      { slot: "Ultimate", ult: true, ...c.ultimate },
+      { slot: T("Basic"), basic: true, ...c.basic },
+      ...c.skills.map((s, i) => ({ slot: T("Skill {n}", { n: i + 1 }), ...s })),
+      { slot: T("Ultimate"), ult: true, ...c.ultimate },
     ];
   }
 
@@ -734,11 +755,11 @@
     head.append(skillIcon(m, "move-icon"), titles);
     box.append(head, el("p", "move-desc", m.description));
     const facts = el("ul", "move-facts");
-    if (m.damage) facts.append(el("li", "", `${m.damage} damage`));
-    if (m.interval) facts.append(el("li", "", `every ${m.interval}s`));
+    if (m.damage) facts.append(el("li", "", T("{n} damage", { n: m.damage })));
+    if (m.interval) facts.append(el("li", "", T("every {n}s", { n: m.interval })));
     if (m.cooldown && !m.ult)
-      facts.append(el("li", "", `${m.cooldown}s cooldown`));
-    if (m.ult) facts.append(el("li", "", "Charges from the ultimate meter"));
+      facts.append(el("li", "", T("{n}s cooldown", { n: m.cooldown })));
+    if (m.ult) facts.append(el("li", "", T("Charges from the ultimate meter")));
     if (m.status && STATUS[m.status])
       facts.append(el("li", "", STATUS[m.status]));
     if (facts.children.length) box.append(facts);
@@ -752,17 +773,23 @@
     const name = skin ? skin.id : c.id;
     const show = $("#champ-show");
     show.className = `stage${skin ? ` r-${skin.rarity}` : ""}`;
-    video.poster = `img/skins/${name}.webp`;
-    video.src = `media/skins/${name}.mp4`;
+    video.poster = `${BASE}img/skins/${name}.webp`;
+    video.src = `${BASE}media/skins/${name}.mp4`;
     video.setAttribute(
       "aria-label",
       skin
-        ? `${c.name} in ${skin.name}, ${PLAYS[skin.rarity] ?? "in the game's fitting room"}`
-        : `${c.name}, the Classic look, playing its entrance and then its victory`,
+        ? T("{name} in {skin}, {plays}", {
+            name: c.name,
+            skin: skin.name,
+            plays: PLAYS[skin.rarity] ?? T("in the game's fitting room"),
+          })
+        : T("{name}, the Classic look, playing its entrance and then its victory", {
+            name: c.name,
+          }),
     );
     const look = $("#champ-look");
     look.replaceChildren(
-      el("b", "", skin ? RARITY[skin.rarity] : "Classic"),
+      el("b", "", skin ? RARITY[skin.rarity] : T("Classic")),
       document.createTextNode(skin ? skin.name : c.name),
     );
     $$("#champ-skins button").forEach((b) =>
@@ -784,9 +811,9 @@
     const stats = $("#champ-stats");
     stats.replaceChildren();
     for (const [label, key, text] of [
-      ["Health", "health", c.health],
-      ["Speed", "speed", c.speed],
-      ["Reach", "reach", `${reachWord(c.reach)} · ${c.reach}`],
+      [T("Health"), "health", c.health],
+      [T("Speed"), "speed", c.speed],
+      [T("Reach"), "reach", `${reachWord(c.reach)} · ${c.reach}`],
     ]) {
       const [lo, hi] = range(key);
       const share = 0.18 + (0.82 * (c[key] - lo)) / (hi - lo || 1);
@@ -799,7 +826,7 @@
     }
     const passive = $("#champ-passive");
     passive.hidden = !c.passive;
-    passive.textContent = c.passive ? `Passive: ${c.passive}` : "";
+    passive.textContent = c.passive ? T("Passive: {text}", { text: c.passive }) : "";
 
     const tabs = $("#champ-tabs");
     tabs.replaceChildren();
@@ -814,7 +841,7 @@
         el(
           "span",
           "mv-k",
-          m.ult ? "Ult" : m.slot === "Basic" ? "Basic" : String(j),
+          m.ult ? T("Ult") : m.basic ? T("Basic") : String(j),
         ),
         el("span", "mv-n", m.name),
       );
@@ -833,17 +860,17 @@
       const b = el("button", s ? `skin r-${s.rarity}` : "skin");
       b.type = "button";
       b.dataset.look = s ? s.id : c.id;
-      b.title = s ? `${s.name} (${RARITY[s.rarity]})` : "Classic";
+      b.title = s ? `${s.name} (${RARITY[s.rarity]})` : T("Classic");
       b.setAttribute("aria-pressed", "false");
       b.append(
         Object.assign(new Image(), {
-          src: `img/skins/${s ? s.id : c.id}-thumb.webp`,
+          src: `${BASE}img/skins/${s ? s.id : c.id}-thumb.webp`,
           alt: "",
           width: 384,
           height: 384,
           decoding: "async",
         }),
-        el("span", "skin-n", s ? `${s.name}, ${RARITY[s.rarity]}` : "Classic"),
+        el("span", "skin-n", s ? `${s.name}, ${RARITY[s.rarity]}` : T("Classic")),
       );
       b.addEventListener("click", () => {
         if (b.getAttribute("aria-pressed") === "true") return;
@@ -855,7 +882,10 @@
       skins.append(li);
     }
     $("#champ-count").textContent =
-      `Showing ${c.skins.length} of ${c.skinCount} skins · see them all in the Shop`;
+      T("Showing {shown} of {total} skins · see them all in the Shop", {
+        shown: c.skins.length,
+        total: c.skinCount,
+      });
     wear(c, null);
     // Their element's colour washes over the stage (polish.css).
     const stage = $(".champ-stage");

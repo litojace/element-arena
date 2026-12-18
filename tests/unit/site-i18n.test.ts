@@ -1,0 +1,73 @@
+// The website in six languages (apps/site/tools/site-i18n.ts): every line the
+// pages need has its translation, each keeps its {placeholders} and tags,
+// and the written pages are up to date with index.html and the tables.
+import { describe, expect, it } from "vitest";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import {
+  linesNeeded,
+  missing,
+  outputs,
+  siteTable,
+} from "../../apps/site/tools/site-i18n";
+import { SITE_LOCALES } from "../../apps/site/tools/site-locales";
+
+const SITE = path.resolve(import.meta.dirname, "../../apps/site");
+const read = (f: string) => readFileSync(path.join(SITE, f), "utf8");
+const FIX = "run npx tsx apps/site/tools/site-i18n.ts";
+
+const placeholders = (s: string) =>
+  [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+const tags = (s: string) => [...s.matchAll(/<[^>]+>/g)].map((m) => m[0]).sort();
+
+describe("the website's languages", () => {
+  it(`writes each page and its data from index.html and the tables (${FIX})`, async () => {
+    for (const [file, text] of await outputs())
+      expect(
+        readFileSync(file, "utf8"),
+        `${path.relative(SITE, file)}: ${FIX}`,
+      ).toBe(text);
+  });
+
+  it("names each language's page to search engines", () => {
+    for (const l of ["en", ...SITE_LOCALES])
+      expect(read("index.html")).toContain(`hreflang="${l}"`);
+    expect(read("index.html")).toContain('hreflang="x-default"');
+  });
+
+  for (const lang of SITE_LOCALES) {
+    describe(lang, () => {
+      it("has a line for every line the page, its script and its data need", () => {
+        expect(missing(lang)).toEqual([]);
+      });
+
+      it("keeps no line the site no longer has", () => {
+        const needed = new Set(linesNeeded());
+        expect(
+          Object.keys(siteTable(lang)).filter((k) => !needed.has(k)),
+        ).toEqual([]);
+      });
+
+      it("keeps each line's {placeholders} and tags", () => {
+        for (const [en, line] of Object.entries(siteTable(lang))) {
+          expect(placeholders(line), en).toEqual(placeholders(en));
+          expect(tags(line), en).toEqual(tags(en));
+        }
+      });
+
+      it("is a page in its own language, its pictures a folder up", () => {
+        expect(existsSync(path.join(SITE, lang, "index.html"))).toBe(true);
+        const page = read(`${lang}/index.html`);
+        expect(page).toContain(`<html lang="${lang}" data-base="../">`);
+        expect(page).toContain(
+          `<link rel="canonical" href="https://tussletails.com/${lang}/" />`,
+        );
+        expect(page).toContain('href="../site.css"');
+        expect(page).not.toMatch(/\ssrc="img\//);
+        expect(page).toMatch(
+          new RegExp(`data-lang="${lang}"\\s+aria-current="true"`),
+        );
+      });
+    });
+  }
+});

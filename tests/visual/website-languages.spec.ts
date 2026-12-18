@@ -1,0 +1,89 @@
+import { expect, test, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { expectClearance } from "./clearance";
+import { expectNoFontFallback } from "./font-fallback";
+import { settle } from "./helpers";
+import { HOME, SITE, openSite, siteErrors } from "./site-open";
+
+// The website in six languages (apps/site/tools/site-i18n.ts,
+// docs/website.md "Six languages"): each language's page reads in its own
+// fonts with no fallback, its Vietnamese headings keep room for their
+// marks, the select screen speaks its language, it fits a phone, and a
+// first visit from a phone in that language lands on it.
+const LANGS = ["vi", "es", "zh-Hans", "ja", "ko"] as const;
+const SECTIONS = ["#top", "#champions", "#play", "#shop", "#mobile"];
+
+const data = (lang: string) =>
+  JSON.parse(readFileSync(path.join(SITE, lang, "data/champions.json"), "utf8"));
+
+async function eachSection(page: Page, look: (name: string) => Promise<void>) {
+  for (const sel of SECTIONS) {
+    await page.evaluate(
+      (s) => document.querySelector(s)!.scrollIntoView({ block: "start" }),
+      sel,
+    );
+    await settle(page);
+    await look(sel);
+  }
+}
+
+test.describe("website languages", () => {
+  test.afterEach(() => expect(siteErrors()).toEqual([]));
+
+  for (const lang of LANGS)
+    for (const [w, h] of [
+      [667, 375],
+      [390, 844],
+    ])
+      test(`${lang} reads whole and fits, ${w}x${h}`, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.setViewportSize({ width: w, height: h });
+        await openSite(page, `${lang}/`);
+        await page.evaluate(() => document.fonts.ready);
+        await expect(page.locator("html")).toHaveAttribute("lang", lang);
+        // The select screen shows the first champion in this language.
+        await expect(page.locator("#champ-role")).toHaveText(data(lang)[0].role);
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth - innerWidth,
+          ),
+        ).toBeLessThanOrEqual(0);
+        await eachSection(page, async (sel) => {
+          await expectNoFontFallback(page, `${lang} ${sel} ${w}x${h}`);
+          await expectClearance(page, `${lang}-${sel.slice(1)}-${w}x${h}`);
+        });
+        await expect(
+          page.locator(`.foot-langs [data-lang="${lang}"]`),
+        ).toHaveAttribute("aria-current", "true");
+      });
+
+  test("a first visit from a phone in Vietnamese lands on Vietnamese", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ locale: "vi-VN" });
+    const page = await context.newPage();
+    await openSite(page);
+    await page.waitForURL(`${HOME}vi/`);
+    await expect(page.locator("html")).toHaveAttribute("lang", "vi");
+    await context.close();
+  });
+
+  test("a language the reader picks is kept; English stays English", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ locale: "ko-KR" });
+    const page = await context.newPage();
+    await openSite(page, "es/");
+    // A shared link to a language opens it, whatever the phone's language.
+    await expect(page.locator("html")).toHaveAttribute("lang", "es");
+    await page.locator('.foot-langs [data-lang="en"]').click();
+    await page.waitForURL(HOME);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    // Back on the English page later: the pick holds over the phone's Korean.
+    await openSite(page);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    expect(new URL(page.url()).pathname).toBe("/");
+    await context.close();
+  });
+});

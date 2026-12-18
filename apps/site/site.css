@@ -2592,6 +2592,31 @@ a.btn-play:focus-visible::before {
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
+/* The languages, each in its own words; the page's own is cream (chosen).
+   lang.js keeps the reader's pick. */
+.foot-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.foot-langs a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--paper);
+  background: var(--ink-2);
+  font: 500 0.98rem/1 var(--body);
+  text-decoration: none;
+}
+.foot-langs a:hover,
+.foot-langs a:focus-visible {
+  background: var(--ink-3);
+}
+.foot-langs a[aria-current="true"] {
+  background: var(--paper);
+  color: var(--ink);
+}
 .foot-nav a[href^="mailto:"] {
   font: 500 0.95rem/1 var(--body);
   letter-spacing: 0;
