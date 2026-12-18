@@ -32,8 +32,8 @@ the tram line) is a panel here.
 | T7       | panels 11–12 (the Keepers)                                 | T8   |        |
 | T8       | panels 13–19, the cliffhanger 20–23, the next-chapter card |      | finale |
 
-S1 and S2 open as side stops, each with a one-panel set-up: Captain Volt
-on the stopped tram's roof, stuck to it by its hat badge (S1); DJ Spike's
+S1 and S2 open as side stops, each with a one-panel set-up: Old Ampere
+on the stopped tram's roof, stuck to it by its crown (S1); DJ Spike's
 band on the works floor, one chair empty (S2). The side quests' errands,
 the collectibles and their pages wait for the region.
 
@@ -66,7 +66,7 @@ that is how the road opens, a district at a time.
  |  ball pitch, Superpup            :        S2 ====S3=====  [T7] [T8]  |
  |         \                        :       //                  (c8)    |
  |  SPARKSIDE (−)  ===S1=== the main street (the storm line) ===  (+)   |
- |  houses, lit    :   the laundry [Blueberry]   :   houses, dark       |
+ |  houses, lit    :   the laundry [Rinse]       :   houses, dark       |
  |  [T1] the roof  :   (c2)                     :   the works floor     |
  |  of the depot   :                            :   [S2] the band (c6)  |
  |                 :     THE TRAM LINE (stopped) [T4]  (c7)             |
@@ -108,8 +108,8 @@ with the chapters 2–4 session; see section 14).
 | **Coilemur**     | the champion                | the depot, then you                     | "Once I grab you, I don't let go. Clingy." Its tail "is a living electromagnet" (`characters.ts`). Charged by the storm, it can't let go. vi: "mình" |
 | **Voltkit**      | the champion                | stuck to Coilemur's tail                | "Fastest in the arena. Probably. Don't check." Impatient, like Fizz. The game's first face. vi: "mình"                                               |
 | **Auralynx**     | the champion                | on a transformer, meditating            | "My ear tufts can hear your plans." Listens. Says little, and it lands. vi: "mình"                                                                   |
-| **Captain Volt** | Shellkin, Captain           | the stopped tram's roof                 | "Commands a fleet of one." The tram driver. The fleet is one tram. Stuck to it by its hat badge                                                      |
-| **Blueberry**    | Quillpup, Blueberry         | the laundry                             | "Rolled in a berry patch once. Stayed." Runs the laundry; every sock in town is stuck to a sock of the other sign                                    |
+| **Old Ampere**   | Shellkin, Abyssal Emperor   | the stopped tram's roof                 | "Rose from the deep, lit by a crown of anglerfish lures." The tram driver: its lures are the tram's headlamps. Stuck to the roof by its crown        |
+| **Auntie Rinse** | Shellkin, Lagoon            | the laundry                             | "The color of a still lagoon." Runs the laundry, calmly; every sock in town is stuck to a sock of the other sign                                     |
 | **DJ Spike**     | Quillpup, DJ Spike          | the works floor                         | "Drops the beat. Also drops snacks." Leads the night-shift band. Can't keep a beat when the power keeps changing sides                               |
 | **Amp**          | Quillpup, Rockstar          | the works floor                         | "Every bark is a power chord." The band's guitar. Every power chord is now two power chords, a second apart                                          |
 | **Superpup**     | Quillpup, Superpup          | stuck to a lamp post in the Magnet Yard | "Cape out. Stars everywhere." Its cape's clasp is metal. It is being very brave about it                                                             |
@@ -119,23 +119,23 @@ with the chapters 2–4 session; see section 14).
 
 ## 4. Main quests
 
-| #   | Quest                     | Steps                                                                                                                                                                                | Stage | Opens                       |
-| --- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- | --------------------------- |
-| 1   | **Attached**              | Step off at the terminus (`reach`). Blueberry tells you the storm is two people (`talk`). Something very fast hits something very clingy on the depot roof. Tussle the fast one (T1) | T1    | Sparkside                   |
-| 2   | **The Surge**             | A surge runs down the storm line and every Echo in town goes with it, all at once, all ultimates (T2). Throw switch S1 in the quiet after                                            | T2    | the Tram Line               |
-| 3   | **The Switchyard**        | The district levers are in the Switchyard, and so are the Echoes that the sparks drew (T3). Meet Auralynx on its transformer                                                         | T3    | the Magnet Yard             |
-| 4   | **Power's Back**          | Get the tram's pole back on the wire with Coilemur, while two Echoes argue about it with you (T4). Throw switch S2                                                                   | T4    | the works floor             |
-| 5   | **Polarity**              | An Echo Captain of Coilemur holds the yard with the Twins' own marks. The marks spring Voltkit off Coilemur's tail: go with Voltkit (T5)                                             | T5    | the yard's far gate         |
-| 6   | **Two Captains**          | Two Echo Captains guard switch S3, and they fall together or not at all (T6). Throw it                                                                                               | T6    | the Ring's rise             |
-| 7   | **The Ring**              | Echoes pour off the barrier every time the Twins surge. Climb through them (T7)                                                                                                      | T7    | the Ring                    |
-| 8   | **Two Hearts, One Storm** | The Twins (T8), then the closing comic                                                                                                                                               | T8    | the finale on the world map |
+| #   | Quest                     | Steps                                                                                                                                                                                   | Stage | Opens                       |
+| --- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | --------------------------- |
+| 1   | **Attached**              | Step off at the terminus (`reach`). Auntie Rinse tells you the storm is two people (`talk`). Something very fast hits something very clingy on the depot roof. Tussle the fast one (T1) | T1    | Sparkside                   |
+| 2   | **The Surge**             | A surge runs down the storm line and every Echo in town goes with it, all at once, all ultimates (T2). Throw switch S1 in the quiet after                                               | T2    | the Tram Line               |
+| 3   | **The Switchyard**        | The district levers are in the Switchyard, and so are the Echoes that the sparks drew (T3). Meet Auralynx on its transformer                                                            | T3    | the Magnet Yard             |
+| 4   | **Power's Back**          | Get the tram's pole back on the wire with Coilemur, while two Echoes argue about it with you (T4). Throw switch S2                                                                      | T4    | the works floor             |
+| 5   | **Polarity**              | An Echo Captain of Coilemur holds the yard with the Twins' own marks. The marks spring Voltkit off Coilemur's tail: go with Voltkit (T5)                                                | T5    | the yard's far gate         |
+| 6   | **Two Captains**          | Two Echo Captains guard switch S3, and they fall together or not at all (T6). Throw it                                                                                                  | T6    | the Ring's rise             |
+| 7   | **The Ring**              | Echoes pour off the barrier every time the Twins surge. Climb through them (T7)                                                                                                         | T7    | the Ring                    |
+| 8   | **Two Hearts, One Storm** | The Twins (T8), then the closing comic                                                                                                                                                  | T8    | the finale on the world map |
 
 ## 5. Side quests
 
 Four. Each tells one piece of Coilworks' past and pays 30 coins and 20 XP
 once, plus its page and, where it has one, its side stage's first clear.
 
-### 1. Odd Socks (errand) · from Blueberry
+### 1. Odd Socks (errand) · from Auntie Rinse
 
 - **Starts:** after main quest 1. Forty odd socks, every one stuck to a
   sock from the other half of town, and the laundry's dryer has a timer.
@@ -149,12 +149,12 @@ once, plus its page and, where it has one, its side stage's first clear.
   "One of each, and the current goes round."
 - **Pays:** 30 coins, 20 XP, the page **"Pairs"**.
 
-### 2. The Tram Race (side stage S1) · from Captain Volt
+### 2. The Tram Race (side stage S1) · from Old Ampere
 
-- **Starts:** after main quest 2. Captain Volt is stuck to its own tram's
-  roof by its hat badge. It will be unstuck when the tram runs, and the
+- **Starts:** after main quest 2. Old Ampere is stuck to its own tram's
+  roof by its crown of lures. It will be unstuck when the tram runs, and the
   tram will run when someone wins the right to drive the first trip.
-- **Steps:** (1) Find Captain Volt (on the tram, saluting, stuck). (2)
+- **Steps:** (1) Find Old Ampere (on the tram, lures dark, stuck). (2)
   The town's fastest have all turned up for the drive, and so have their
   Echoes. (3) Race for it, quickly (S1).
 - **Tells:** the tram has run on the Twins' storm since before the
@@ -424,15 +424,16 @@ window stays half a second even after snaps.
   note after it; neither knows that's what the pulling is.
 - **The questions** ([02-chapters.md](02-chapters.md), "The mystery
   thread"):
-  - **Answered:** chapter 6's short loop, _the storm_. Panel 2, Blueberry:
+  - **Answered:** chapter 6's short loop, _the storm_. Panel 2, Auntie Rinse:
     "That's not weather, hon. That's Fizz and Crackle." / "Arguing. Since
     the Hum slipped." (vi: "Đâu phải thời tiết đâu cưng. Là Fizz với
     Crackle đó." / "Cãi nhau. Từ hồi Tiếng Ngân trật nhịp.")
   - **M2 points the way** (02's table: "ch7's cliffhanger points there"):
     panel 21, Crackle: "From under the Coliseum." (vi: "Từ dưới Đấu
     Trường.").
-  - **Kept alive:** M1 (panel 7, Auralynx: the scale "doesn't end. It
-    stops."; panels 19–20, TI hangs); M5 (panel 17, "something keeps
+  - **Kept alive:** M1 (panel 7, Auralynx: "Still a sentence missing its
+    last word.", its own chapter 4 line, "The Hum sounds like a sentence
+    missing its last word.", heard again; panels 19–20, TI hangs); M5 (panel 17, "something keeps
     answering us"); **M6** (panel 22: Cindrake walking ahead to snuff it,
     Pyranda hurrying after it, Lumiwick's warning in its face); **M4**
     (panel 22: Mystowl at the back of the gathering, looking into its tea,
@@ -513,18 +514,18 @@ VI: _Chú thích:_ Xưởng Cuộn Dây. Nửa thị trấn mang điện dương
 
 #### Panel 2 · medium · eye level · 4 s
 
-Draw: the laundry by the storm line. Blueberry (a Blueberry Quillpup)
+Draw: the laundry by the storm line. Auntie Rinse (a Lagoon Shellkin)
 hangs socks on a line; each sock it pegs jumps across to stick to a sock
 of the other half's colour. You at the gate, left, looking up at the
-sky. Far: the Ring and the twins; middle: Blueberry and the line; near: a
+sky. Far: the Ring and the twins; middle: Auntie Rinse and the line; near: a
 laundry basket, bottom right.
 Motion: camera holds, pans slightly to follow a sock (4 s). 0.5 s: a
 sock jumps (a small hop, lettered **tk!**, tiny). Bubbles at 1.0 s and
 2.4 s. Shake: none. Sound: a sock's tiny click; distant thunder.
-EN: **Blueberry:** That's not weather, hon. That's Fizz and Crackle. <br>
-**Blueberry:** Arguing. Since the Hum slipped.
-VI: **Blueberry:** Đâu phải thời tiết đâu cưng. Là Fizz với Crackle đó. <br>
-**Blueberry:** Cãi nhau. Từ hồi Tiếng Ngân trật nhịp.
+EN: **Auntie Rinse:** That's not weather, hon. That's Fizz and Crackle. <br>
+**Auntie Rinse:** Arguing. Since the Hum slipped.
+VI: **Dì Rinse:** Đâu phải thời tiết đâu cưng. Là Fizz với Crackle đó. <br>
+**Dì Rinse:** Cãi nhau. Từ hồi Tiếng Ngân trật nhịp.
 
 #### Panel 3 · wide · eye level, tracking · 3 s
 
@@ -614,11 +615,11 @@ tuft turns towards the Ring, then the other. Bubbles at 0.8 s, 2.4 s and
 3.6 s. Shake: none. Sound: a transformer's hum, and over it, faint, the
 twins' thunder, the two claps not quite together.
 EN: **Auralynx:** My ear tufts can hear your plans. † (`quips.auralynx.earTufts`)
-<br> **Auralynx:** Theirs is the last note of seven. Listen to how it ends.
-<br> **Auralynx:** It doesn't end. It stops.
+<br> **Auralynx:** Theirs is the last note of seven. Listen. <br>
+**Auralynx:** Still a sentence missing its last word.
 VI: **Auralynx:** Lông tai mình nghe được hết kế của bạn. † <br>
-**Auralynx:** Nốt của hai đứa nó là nốt cuối trong bảy. Nghe nó kết đi. <br>
-**Auralynx:** Nó hổng kết. Nó dừng.
+**Auralynx:** Nốt của hai đứa nó là nốt cuối trong bảy. Nghe đi. <br>
+**Auralynx:** Vẫn là một câu thiếu chữ cuối.
 
 #### Panel 8 · medium · slightly low · 4.5 s (after T4)
 
@@ -852,8 +853,8 @@ Motion: camera holds wide, then pans slowly from Mystowl (left, 0 s) to
 Cindrake going (right, 4 s). 0.5 s: Cindrake plays walk, away. Bubbles at
 1.6 s (Cindrake) and 3.2 s (Tidefin). Shake: none. Sound: footsteps on
 steel; wind from the south.
-EN: **Cindrake:** Then let's go snuff it. <br> **Tidefin:** Fast.
-VI: **Cindrake:** Vậy thì đi dập tắt nó thôi. <br> **Tidefin:** Lẹ.
+EN: **Cindrake:** Then let's go snuff it. <br> **Tidefin:** Fast. …All of us.
+VI: **Cindrake:** Vậy thì đi dập tắt nó thôi. <br> **Tidefin:** Lẹ. …Đi đủ hết nha.
 
 #### Panel 23 · establishing · top-down, the world map · 5 s
 
@@ -895,7 +896,7 @@ together, Voltkit's rotated. Nothing else is new.
 | the storm line; plus, minus                                                                                                                     | đường ranh bão; dương, âm                                                                                                                                                 | term              | the town's two halves; the game's raid says "dấu" for a sign (`raid/ui-vi.ts`)                        |
 | switch                                                                                                                                          | cần gạt                                                                                                                                                                   | term              | a big copper lever                                                                                    |
 | Attached · The Surge · The Switchyard · Power's Back · Polarity · Two Captains · The Ring · Two Hearts, One Storm · The Tram Race · Sound Check | (working) Dính Chặt · Đợt Sóng Điện · Bãi Chuyển Mạch · Có Điện Rồi · Phân Cực · Hai Đội Trưởng · Vòng Dẫn Điện · Hai Trái Tim, Một Cơn Bão · Đua Tàu Điện · Thử Âm Thanh | stage names       | "Two Hearts, One Storm" is the Ascendant Twins' own line: keep it as the game has it in each language |
-| Captain Volt, Blueberry, DJ Spike, Amp, Superpup, Buzz                                                                                          | Thuyền Trưởng Volt, Blueberry, DJ Spike, Amp, Superpup, Buzz                                                                                                              | residents         | each is a Shop look's name or pun on it (`pets.ts`)                                                   |
+| Old Ampere, Auntie Rinse, DJ Spike, Amp, Superpup, Buzz                                                                                         | Lão Ampere, Dì Rinse, DJ Spike, Amp, Superpup, Buzz                                                                                                                       | residents         | each is a Shop look's name or pun on it (`pets.ts`)                                                   |
 | fuse                                                                                                                                            | cầu chì                                                                                                                                                                   | item              |                                                                                                       |
 | Notebook pages: Pairs, The Tram, Catch, Night Shift, Fuses                                                                                      | (working) Từng Cặp, Tàu Điện, Chụp Sét, Ca Đêm, Cầu Chì                                                                                                                   | Notebook pages    |                                                                                                       |
 | The Twins' Bestie                                                                                                                               | (working) Bestie của Song Sinh                                                                                                                                            | title             | the settled pattern; the twins together                                                               |
@@ -915,11 +916,11 @@ together, Voltkit's rotated. Nothing else is new.
   build time, before the chapter merges, from section 11.
 - **Voice check** against `docs/localization.md`: US English, "you",
   contractions; no chat abbreviations, no memes, nothing rude; slang at
-  most once a line ("besties" is on the voice's list; "hon" is Blueberry's
+  most once a line ("besties" is on the voice's list; "hon" is Auntie Rinse's
   warmth). Fizz's capitals are shouting at its twin, never at the player.
   Buttons stay plain. Vietnamese: "bạn" to the player; champions "mình";
   the twins "ta" and "bọn ta", and each other by name ("Crackle lệch
-  tông!"); Blueberry "cưng" (a laundry auntie's warmth); particles _nè,
+  tông!"); Auntie Rinse "dì" and "cưng" (a laundry auntie's warmth); particles _nè,
   nha, ha, hông, hổng, xíu, luôn_; no chat abbreviations. "Check" in
   Voltkit's line is the game's own Vietnamese (`quips.voltkit.fastest`:
   "Đừng check").
@@ -990,9 +991,16 @@ Checked, in the code at `29cdd54` and unchanged at origin/main `758ede8`
 - Rules: Ultimate Overload (`arcade.ts`, `chargeUlt` × 4 in
   `apps/server/src/arcade.ts`, and its event mutators Quick match and Orb
   rain), Double time, Turbo, Quick match, Giants (`MUTATORS`).
-- Pet looks and Shop lines (`pets.ts`): Captain, Blueberry, DJ Spike,
+- Pet looks and Shop lines (`pets.ts`): Abyssal Emperor, Lagoon, DJ Spike,
   Rockstar, Superpup, Honeybee. The Plaza's boba and ball pitch
   (`plaza.ts`).
+- With the chapters 2–4 session (its messages, 18 Dec, 12:11 and 12:33 PM
+  PT): its residents (none of mine clash after the swaps: Old Ampere and
+  Auntie Rinse replace Captain and Blueberry, which its chapters 2 and 3
+  use); its chapter 4, panel 4, Auralynx: "The Hum sounds like a sentence
+  missing its last word.", echoed in panel 7; Tidefin's arc ("now it waits
+  for others"), paid in panel 22. Read from its message, not from its
+  branch.
 - Rig poses and moods; the comic's split layout (04-systems.md, section 4);
   bubble lengths, by script on this file.
 
@@ -1001,10 +1009,6 @@ Not checked:
 - That `ArcadeArena` plays Double time beside Ultimate Overload (T2):
   likely, since both live in the arena's `mutators` set; the build tests
   it.
-- That the chapters 2–4 session hasn't also used these pet looks (claimed
-  by message, 18 Dec); and whether its chapter 4 gives Auralynx the line
-  "like a sentence missing its last word" (01-world-bible.md), which panel
-  7 here would echo if so.
 - How long each stage takes; whether the party rule's numbers balance at
   the Twins (no raid simulation run); whether a half-second window is
   fair on a phone's touch controls (to measure; the eased window is a
