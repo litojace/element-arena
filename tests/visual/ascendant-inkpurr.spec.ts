@@ -16,7 +16,12 @@ import {
 //   gold ring is where to stand; an eclipse icon says it can't be jumped.
 // - Shade Pounce: the bodies' dashed leaps, each exact circle with a paw
 //   and its order in dots (inside, below the paw: name tags sit above).
-// The server's own combat runs in the page (boss-combat-demo.ts).
+// The server's own combat runs in the page (boss-combat-demo.ts), on one
+// seed, so every run is the same fight: a Moonlit raid (four copies) whose
+// split leaves the real one up and left of you, so the copies' leaps chase
+// you down and right, toward the skill buttons (issue #1427: an unseeded
+// fight met that only now and then, and a circle at you sat under them).
+const SEED = 826094571;
 const SIZES = [
   { name: "844x390", width: 844, height: 390, phone: true },
   { name: "667x375", width: 667, height: 375, phone: true },
@@ -35,15 +40,16 @@ async function raid(page: Page) {
   await openPlayPanel(page);
   await createRoom(page);
   await pushUntilBattle(page);
-  await page.evaluate(async () => {
+  await page.evaluate(async (seed) => {
     const { createBossCombatDemo } = await import("/boss-combat-demo.ts");
     (window as any).__combat = createBossCombatDemo(
       "gloomshade",
       true,
       false,
       "ascendant",
+      seed,
     );
-  });
+  }, SEED);
   return errors;
 }
 /** Run the server for `seconds`, a drawn frame after every few 1/30 s steps. */
