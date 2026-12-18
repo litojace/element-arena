@@ -310,6 +310,30 @@ function bubble(
 }
 
 /** A heart, a star or a sparkle that flies out past the screen's edge. */
+/** Where the shop line-up's feet meet the floor (a fraction of the height):
+ * the drawn feet land a little above the actor's `y`. */
+const SHOP_FEET = 0.865;
+
+/**
+ * A spotlight for the shop line-up: a cone from overhead that lands as a
+ * soft pool of light on the floor round the fighter's feet, in the
+ * rarity's colour. The pool is a radial fade to nothing (no border), as
+ * wide as the cone's foot; the cone fades out into the pool, so neither
+ * shows a hard edge.
+ */
+function spotlight(c: Ctx, x: number, col: string) {
+  const w = 18 * c.u;
+  const poolH = 9 * c.u;
+  const top = 0.3 * c.height;
+  // The pool's middle sits just in front of the feet, so the light shows
+  // round them and on the floor before them, not only behind.
+  const mid = SHOP_FEET * c.height + 1.5 * c.u;
+  const left = px(x * c.width - w / 2);
+  const pool = `<div style="position:absolute;left:${left};top:${px(mid - poolH / 2)};width:${px(w)};height:${px(poolH)};background:radial-gradient(closest-side, ${col}f2, ${col}bf 30%, ${col}59 65%, ${col}00);z-index:3"></div>`;
+  const cone = `<div style="position:absolute;left:${left};top:${px(top)};width:${px(w)};height:${px(mid - top)};background:linear-gradient(180deg, transparent, ${col}66);clip-path:polygon(35% 0, 65% 0, 100% 100%, 0 100%);-webkit-mask-image:linear-gradient(180deg, black 85%, transparent);mask-image:linear-gradient(180deg, black 85%, transparent);z-index:2"></div>`;
+  return pool + cone;
+}
+
 function token2(
   c: Ctx,
   kind: "heart" | "star",
@@ -1247,8 +1271,7 @@ export const SHOTS: Shot[] = [
           const x = spots[i];
           const col = token(rarity);
           return (
-            `<div style="position:absolute;left:${px(x * c.width - 9 * c.u)};top:${px(0.86 * c.height)};width:${px(18 * c.u)};height:${px(5 * c.u)};border-radius:50%;background:${col};border:${px(0.5 * c.u)} solid ${INK};z-index:3"></div>` +
-            `<div style="position:absolute;left:${px(x * c.width - 9 * c.u)};top:${px(0.3 * c.height)};width:${px(18 * c.u)};height:${px(0.6 * c.height)};background:linear-gradient(180deg, transparent, ${col}66);clip-path:polygon(35% 0, 65% 0, 100% 100%, 0 100%);z-index:2"></div>` +
+            spotlight(c, x, col) +
             actor(c, "pyranda", {
               ...act,
               x,
