@@ -2,7 +2,14 @@ import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { MOODS, creatureSvgRenderer, type SkinLook } from "../creature-design";
 import { SKIN_ART } from "../skins/skin-art";
 import type { Facing } from "./controller";
-import { lumeDrawings, partsFor, skinSuffix, type Part } from "./assets";
+import {
+  LUME_CUT_CLOSE,
+  LUME_CUT_OPEN,
+  lumeDrawings,
+  partsFor,
+  skinSuffix,
+  type Part,
+} from "./assets";
 
 /**
  * Everything a rig texture is made from, drawn: the input to the measured
@@ -109,6 +116,17 @@ export function roundedNumbers(svg: string) {
     String(Math.round(+n * 1000) / 1000),
   );
 }
+/**
+ * The drawing without a light layer's cut (assets.ts `lumeCut`): a copy of
+ * the part's own drawing, which the fingerprint already reads, so it adds
+ * nothing to it.
+ */
+export function withoutLumeCut(svg: string) {
+  const open = svg.indexOf(LUME_CUT_OPEN);
+  if (open < 0) return svg;
+  const close = svg.indexOf(LUME_CUT_CLOSE, open) + LUME_CUT_CLOSE.length;
+  return svg.slice(0, open) + svg.slice(close);
+}
 /** The viewBox drawings are fingerprinted at (any fixed one would do). */
 const PRINT_BOX = "-200 -200 600 600";
 /**
@@ -129,7 +147,7 @@ export function lookFingerprint(look: RigLook): string {
   for (const { dir, part, draw } of lookDrawings(look)) {
     add(`${dir}/${part}\0`);
     for (const d of draw)
-      add(roundedNumbers(canonicalIds(d(PRINT_BOX))) + "\0");
+      add(roundedNumbers(canonicalIds(withoutLumeCut(d(PRINT_BOX)))) + "\0");
   }
   h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507);
   h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
