@@ -76,7 +76,14 @@
     />
     <link
       rel="preload"
-      href="../fonts/anton-latin-400-normal.woff2"
+      href="../fonts/oswald-latin-700-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="../fonts/oswald-vietnamese-700-normal.woff2"
       as="font"
       type="font/woff2"
       crossorigin
@@ -534,7 +541,7 @@
               alt="TussleTails: Creature Battles"
             />
           </p>
-          <h1 id="hero-title">
+          <h1 class="lines-marks" id="hero-title">
             Chọn một hệ. <br />Gánh team, out trình hội bạn.
           </h1>
           <p class="lede" data-i18n="block">
@@ -578,7 +585,7 @@
         <div class="wrap">
           <header class="head" data-n="01">
             <p class="eyebrow">Dàn tướng</p>
-            <h2 id="champions-title">Mỗi hệ 2 tướng</h2>
+            <h2 class="lines-marks" id="champions-title">Mỗi hệ 2 tướng</h2>
             <p class="sub">
               Tướng nào cũng có đánh thường, 3 chiêu và một Tuyệt chiêu, kèm
               lướt và nhảy. Chọc tụi nó ở sảnh là tụi nó nói lại liền. Chọn một
@@ -1150,7 +1157,7 @@
                   <p class="champ-desc" id="champ-desc"></p>
                   <dl class="stats" id="champ-stats"></dl>
                   <p class="champ-passive" id="champ-passive" hidden></p>
-                  <h3 class="champ-h">Chiêu</h3>
+                  <h3 class="champ-h lines-marks">Chiêu</h3>
                   <div
                     class="moves"
                     role="tablist"
@@ -1204,7 +1211,7 @@
           </picture>
           <header class="head" data-n="02">
             <p class="eyebrow">Cách chơi</p>
-            <h2 id="play-title">
+            <h2 class="lines-marks" id="play-title">
               Đấu tay đôi, lập team hay khiêu chiến boss khổng lồ
             </h2>
             <p class="sub">
@@ -1333,7 +1340,7 @@
               </picture>
               <div class="way-tx">
                 <p class="count">1 v 1</p>
-                <h3>Đấu tay đôi</h3>
+                <h3 class="lines-marks">Đấu tay đôi</h3>
                 <p>
                   BO5. Phút cuối vòng sân thu hẹp lại, nên đừng mong chạy trốn
                   hoài nha. Thắng 3 trận liên tiếp là bạn thành nhân vật chính
@@ -1375,7 +1382,7 @@
               </picture>
               <div class="way-tx">
                 <p class="count">2 v 2</p>
-                <h3>Đội 2v2</h3>
+                <h3 class="lines-marks">Đội 2v2</h3>
                 <p>
                   Dính chặt với đồng đội nha: hệ nào ghép cặp cũng có thưởng, từ
                   chiêu hồi nhanh hơn tới hồi máu. Đi tổ đội 2 hoặc 3 người thì
@@ -1418,7 +1425,7 @@
               </picture>
               <div class="way-tx">
                 <p class="count">3–4 người chơi</p>
-                <h3>Hỗn chiến</h3>
+                <h3 class="lines-marks">Hỗn chiến</h3>
                 <p>
                   Ai cũng là đối thủ, ai trụ lại cuối cùng thì thắng hiệp. Thấy
                   mình hên? Quay tướng phát cho mỗi người một tướng ngẫu nhiên
@@ -1477,7 +1484,7 @@
               </div>
               <div class="way-tx">
                 <p class="count">Giờ Vàng</p>
-                <h3>Cúp Cuối Tuần</h3>
+                <h3 class="lines-marks">Cúp Cuối Tuần</h3>
                 <p>
                   Mỗi trận với người thật trong Giờ Vàng (T6, T7 và CN, 6 đến 9
                   giờ tối giờ Pacific) đều tính vào bảng cuối tuần: thắng 3
@@ -2558,7 +2565,9 @@
           </picture>
           <header class="head" data-n="03">
             <p class="eyebrow">Chất riêng của bạn</p>
-            <h2 id="shop-title">Xuất hiện như huyền thoại</h2>
+            <h2 class="lines-marks" id="shop-title">
+              Xuất hiện như huyền thoại
+            </h2>
             <p class="sub">
               Skin có màn ra sân và màn chiến thắng riêng, một bé thú cưng bầu
               bạn và một cái ổ để về nhà. Thử đồ trong phòng thử đồ trước nha:
@@ -2676,7 +2685,7 @@
                   </div>
                   <div class="spot-tx">
                     <p class="spot-r">Thần thoại · Hàn Vàng</p>
-                    <h3>Men Sấm Sét</h3>
+                    <h3 class="lines-marks">Men Sấm Sét</h3>
                     <p class="spot-k">Skin Voltkit</p>
                     <p class="spot-d">
                       Sứ trắng tráng men viền vàng, xinh hết nấc luôn: đồ riêng
@@ -2747,7 +2756,7 @@
                   </div>
                   <div class="spot-tx">
                     <p class="spot-r">Truyền kỳ · Tiên Phong Nova</p>
-                    <h3>Y Sĩ Tro Lửa</h3>
+                    <h3 class="lines-marks">Y Sĩ Tro Lửa</h3>
                     <p class="spot-k">Skin Pyranda</p>
                     <p class="spot-d">
                       Bộ giáp anh hùng nguyên bản, hiệu ứng đặc trưng, màn đáp
@@ -2815,7 +2824,7 @@
                   </div>
                   <div class="spot-tx">
                     <p class="spot-r">Truyền kỳ · Hải Tặc Trời</p>
-                    <h3>Hải Tặc Bão Tố</h3>
+                    <h3 class="lines-marks">Hải Tặc Bão Tố</h3>
                     <p class="spot-k">Skin Voltkit</p>
                     <p class="spot-d">
                       Mũ ba góc và áo choàng thuyền trưởng hải tặc trời, hiệu
@@ -2883,7 +2892,7 @@
                   </div>
                   <div class="spot-tx">
                     <p class="spot-r">Truyền kỳ · Vương Triều Mặt Trời</p>
-                    <h3>Quân Vương Mặt Trời</h3>
+                    <h3 class="lines-marks">Quân Vương Mặt Trời</h3>
                     <p class="spot-k">Skin Sunbara</p>
                     <p class="spot-d">
                       Một nhân vật triều đình sa mạc khoác vàng và ngọc lưu ly
@@ -2952,7 +2961,7 @@
                   </div>
                   <div class="spot-tx">
                     <p class="spot-r">Thần thoại · Hiệp Sĩ Hư Không</p>
-                    <h3>Lò Rèn Địa Ngục</h3>
+                    <h3 class="lines-marks">Lò Rèn Địa Ngục</h3>
                     <p class="spot-k">Skin Cindrake</p>
                     <p class="spot-d">Sừng sắt đen và mào lửa địa ngục đen</p>
                     <p class="spot-note">
@@ -3019,7 +3028,7 @@
                   </div>
                   <div class="spot-tx">
                     <p class="spot-r">Thần thoại · Cực Quang</p>
-                    <h3>Kết màn Rèm Trời</h3>
+                    <h3 class="lines-marks">Kết màn Rèm Trời</h3>
                     <p class="spot-k">Màn chiến thắng cho mọi tướng</p>
                     <p class="spot-d">
                       Cả bầu trời gợn sóng ánh sáng sau lưng bạn
@@ -3219,7 +3228,7 @@
                   </div>
                   <div class="spot-tx">
                     <p class="spot-r">Truyền kỳ · Hồn Việt</p>
-                    <h3>Chim Lạc Đông Sơn</h3>
+                    <h3 class="lines-marks">Chim Lạc Đông Sơn</h3>
                     <p class="spot-k">Skin Halcyra</p>
                     <p class="spot-d">
                       Một hình tượng văn hóa Việt trong trang phục đầy đủ, đạo
@@ -3630,7 +3639,7 @@
           >
             <div class="extra">
               <div class="extra-tx">
-                <h3>Thú cưng kề bên</h3>
+                <h3 class="lines-marks">Thú cưng kề bên</h3>
                 <p>
                   Một bé đồng hành tí hon theo tướng của bạn vào trận và dạo
                   khắp Plaza, biểu cảm cùng bạn và nhảy múa khi phe bạn thắng
@@ -3832,7 +3841,7 @@
           >
             <div class="extra">
               <div class="extra-tx">
-                <h3>Ổ của riêng bạn</h3>
+                <h3 class="lines-marks">Ổ của riêng bạn</h3>
                 <p>
                   Chọn căn phòng cho sảnh của bạn chill. 8 ổ: 3 ổ miễn phí, 2 ổ
                   mở khóa khi lên cấp và 3 ổ nữa trong Shop. Tổ đội của bạn sẽ
@@ -4271,7 +4280,9 @@
           <div class="app-tx">
             <header class="head" data-n="04">
               <p class="eyebrow">Điện thoại</p>
-              <h2 id="mobile-title">Đang beta trên iPhone</h2>
+              <h2 class="lines-marks" id="mobile-title">
+                Đang beta trên iPhone
+              </h2>
               <p class="sub">
                 Làm riêng cho điện thoại cầm ngang, nút bấm vừa khít ngón cái.
                 TussleTails cho iPhone đang beta trên TestFlight, ứng dụng của

@@ -4,6 +4,7 @@ import path from "node:path";
 import { expectClearance } from "./clearance";
 import { expectNoFontFallback } from "./font-fallback";
 import { settle } from "./helpers";
+import { stackedTouches } from "./stacked-lines";
 import { HOME, SITE, openSite, siteErrors } from "./site-open";
 
 // The website in six languages (apps/site/tools/site-i18n.ts,
@@ -92,6 +93,34 @@ test.describe("website languages", () => {
           .filter((x) => x.lines > 1 && x.ratio < 1.18),
       );
       expect(tight).toEqual([]);
+    });
+
+  // Stacked heading lines never touch, accents included, in every language
+  // (rule 6; lead, 18 Dec: Spanish "GÁNALES" ran into "ELIGE" above it).
+  for (const [w, h] of [
+    [390, 844],
+    [667, 375],
+    [844, 390],
+    [852, 393],
+    [1440, 900],
+  ])
+    test(`stacked heading lines never touch, every language, ${w}x${h}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: w, height: h });
+      const touches: Record<string, string[]> = {};
+      for (const lang of ["", ...LANGS]) {
+        await openSite(page, lang ? `${lang}/` : "");
+        await page.evaluate(() => document.fonts.ready);
+        const found = await stackedTouches(page);
+        if (found.length)
+          touches[lang || "en"] = [
+            ...new Set(
+              found.map((t) => `${t.heading}: ${t.upper} over ${t.lower}`),
+            ),
+          ];
+      }
+      expect(touches).toEqual({});
     });
 
   // Korean's overflow-wrap once squeezed the "NEW" sticker into a column of

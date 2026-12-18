@@ -4111,3 +4111,24 @@ button.btn-play:disabled {
 .go-page p {
   color: var(--dim);
 }
+
+/* ---------- Heading lines ----------
+   Stacked words never touch (CLAUDE.md, rule 6). The display headings'
+   0.9 to 1 em pitch fits plain capitals; a heading whose words reach
+   further gets the pitch they need, by a class the page generator gives
+   it from its own words (tools/heading-lines.ts), in any language:
+   - marks: Anton's Á rises 1.11 em, the Vietnamese headings' Ỗ 1.03 with
+     a dot below of 0.21, so 1.26 keeps any two apart;
+   - CJK: a character fills nearly its em, 1.15;
+   - tails (Q, J, a comma): 0.12 em under the line over a capital's 0.86,
+     1.04.
+   tests/visual/stacked-lines.ts checks the drawn result. */
+:root :is(h1, h2, h3).lines-low {
+  line-height: 1.04;
+}
+:root :is(h1, h2, h3).lines-cjk {
+  line-height: 1.15;
+}
+:root :is(h1, h2, h3).lines-marks {
+  line-height: 1.26;
+}

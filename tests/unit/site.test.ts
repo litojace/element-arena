@@ -252,7 +252,7 @@ describe("website", () => {
   it("its Shop spotlight shows real Shop pieces, each playing in the fitting room (make-skin-clips.py)", () => {
     const spots = [
       ...flatHtml().matchAll(
-        /<article class="spot r-(\w+)" id="spot-([\w-]+)"[\s\S]*?<source src="media\/skins\/([\w-]+)\.mp4"[\s\S]*?<h3>([^<]+)<\/h3>/g,
+        /<article class="spot r-(\w+)" id="spot-([\w-]+)"[\s\S]*?<source src="media\/skins\/([\w-]+)\.mp4"[\s\S]*?<h3[^>]*>([^<]+)<\/h3>/g,
       ),
     ];
     expect(spots.length).toBeGreaterThanOrEqual(4);

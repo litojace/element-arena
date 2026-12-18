@@ -17,6 +17,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import * as prettier from "prettier";
 import path from "node:path";
+import { withHeadingLines } from "./heading-lines";
 import { MESSAGES } from "../../client/src/i18n/all";
 import { pageText, encode } from "./page-text";
 import {
@@ -136,6 +137,29 @@ export function alternates(): string {
 }
 
 /** The English page, the language's lines in place of its words. */
+// The heading font each language draws, preloaded whole (both halves: no
+// font is loaded Latin-only where Vietnamese can appear, font-subsets.test.ts).
+// Vietnamese headings are Oswald (lang.css); the others are Anton.
+const HEADING_FONT: Record<SiteLocale, [string, string]> = {
+  vi: ["oswald", "700"],
+  es: ["anton", "400"],
+  "zh-Hans": ["anton", "400"],
+  ja: ["anton", "400"],
+  ko: ["anton", "400"],
+};
+const ENGLISH_PRELOAD =
+  /<link\s+rel="preload"\s+href="fonts\/anton-latin-400-normal\.woff2"[^>]*\/>/;
+
+export function headingPreloads(lang: SiteLocale): string {
+  const [font, weight] = HEADING_FONT[lang];
+  return ["latin", "vietnamese"]
+    .map(
+      (half) =>
+        `<link rel="preload" href="fonts/${font}-${half}-${weight}-normal.woff2" as="font" type="font/woff2" crossorigin />`,
+    )
+    .join("\n    ");
+}
+
 export function translatePage(
   lang: SiteLocale,
   html = read("index.html"),
@@ -158,6 +182,11 @@ export function translatePage(
       tail +
       out.slice(p.end);
   }
+  if (!ENGLISH_PRELOAD.test(out))
+    throw new Error(
+      "site-i18n: index.html no longer preloads Anton's Latin half; update ENGLISH_PRELOAD",
+    );
+  out = out.replace(ENGLISH_PRELOAD, headingPreloads(lang));
   // Addresses one folder down; this page's own address and language.
   out = out
     .replace(
@@ -196,7 +225,7 @@ export function translatePage(
     "</body>",
     `  <script type="application/json" id="site-lines">${json}</script>\n  </body>`,
   );
-  return out;
+  return withHeadingLines(out);
 }
 
 /** The champion data in a language. */
@@ -231,6 +260,10 @@ export function translateData(lang: SiteLocale): string {
 
 /** The English page with the alternate links (written in place). */
 export function englishPage(html = read("index.html")): string {
+  return withHeadingLines(withAlternates(html));
+}
+
+function withAlternates(html: string): string {
   const start = "<!-- alternates:start -->";
   const end = "<!-- alternates:end -->";
   const block = `${start}\n    ${alternates()}\n    ${end}`;
