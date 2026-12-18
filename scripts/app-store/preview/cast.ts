@@ -19,6 +19,7 @@ import { packSnapshot } from "../../../packages/shared/src/index";
 import { buildBattle, spots, type Spot, type TickDamage } from "./battle-sim";
 import { OUT } from "./devices";
 import { FIGHTS, WARM } from "./fights";
+import { flipsPerSecond } from "./measure";
 
 const FPS = 30;
 const here = (f: string) => new URL(`./${f}`, import.meta.url);
@@ -38,6 +39,8 @@ const VIEW = {
   raid: [Infinity, Infinity],
   spire: [Infinity, Infinity],
 } as const;
+/** Score lost per turn back a second (a seed with fewer turns wins). */
+const FLIP_COST = 20;
 /** How long after a cued ultimate its damage counts as its landing (s). */
 const ULT_LAND = 1.5;
 
@@ -47,6 +50,8 @@ type Score = {
   damage: number;
   ultDamage: number;
   crowd: number;
+  /** Turns back a second, the mean over the bots' fighters (measure.ts). */
+  flips: number;
 };
 
 /**
@@ -71,9 +76,12 @@ function play(
     ultDamage = 0,
     crowd = 0,
     frames = 0;
+  // Every fighter's spot each tick: for the turns (flipsPerSecond) and,
+  // on the dumped seed, for the director.
+  const track: Spot[][] = where ?? [];
   const snap = () => {
     dump?.push(JSON.parse(JSON.stringify(packSnapshot(arena.snapshot()))));
-    where?.push(spots(arena));
+    track.push(spots(arena));
   };
   for (let w = 0; w < WARM; w++) {
     tick([]);
@@ -102,14 +110,20 @@ function play(
     }
   }
   crowd /= Math.max(1, frames);
+  const flips = flipsPerSecond(track.slice(WARM), windows);
   return {
     seed,
     // Damage on screen a second, the cued ultimates' landing twice over,
-    // and company for the fighter the camera follows.
-    score: (damage + 2 * ultDamage) / (frames / FPS) + 25 * crowd,
+    // company for the fighter the camera follows, less the turns back
+    // (jerky on film, steady-brain.ts).
+    score:
+      (damage + 2 * ultDamage) / (frames / FPS) +
+      25 * crowd -
+      FLIP_COST * flips,
     damage: Math.round(damage),
     ultDamage: Math.round(ultDamage),
     crowd: Math.round(crowd * 100) / 100,
+    flips: Math.round(flips * 10) / 10,
   };
 }
 
@@ -125,7 +139,7 @@ for (const name of Object.keys(FIGHTS)) {
   console.log(`\n${name}: best of ${seeds}`);
   for (const s of scores.slice(0, 5))
     console.log(
-      `  seed ${s.seed}: ${s.score.toFixed(1)} (damage ${s.damage}, ult ${s.ultDamage}, crowd ${s.crowd})`,
+      `  seed ${s.seed}: ${s.score.toFixed(1)} (damage ${s.damage}, ult ${s.ultDamage}, crowd ${s.crowd}, turns ${s.flips}/s)`,
     );
   // The winner played again, dumped: the dump's own score is what is filmed.
   const snaps: unknown[] = [];

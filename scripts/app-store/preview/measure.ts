@@ -83,3 +83,45 @@ export function motionReport(track: Track) {
     samples: jerks.length,
   };
 }
+
+/** A spot per fighter per tick, as cast.ts saves them (battle-sim.ts Spot). */
+type Spots = {
+  id: string;
+  x: number;
+  y: number;
+  alive: boolean;
+  boss: boolean;
+}[][];
+
+/**
+ * How often the fighters turn back: per fighter, the turns of more than 90
+ * degrees between one 0.1 s move and the next while it walks (both moves
+ * at least 6 px), a second, over the frames in `windows`; the mean over
+ * the fighters the bots play (a boss is left out). The owner saw bots
+ * changing direction all the time as jerky movement (18 Dec).
+ */
+export function flipsPerSecond(frames: Spots, windows: number[][], fps = 30) {
+  const ids = (frames[0] ?? []).filter((s) => !s.boss).map((s) => s.id);
+  const rates = ids.map((id) => {
+    let flips = 0,
+      seconds = 0;
+    for (const [a, b] of windows) {
+      const path = frames
+        .slice(a, b)
+        .map((f) => f.find((s) => s.id === id && s.alive) ?? null);
+      seconds += (b - a) / fps;
+      for (let t = 0; t + 6 < path.length; t++) {
+        const p = path[t],
+          q = path[t + 3],
+          r = path[t + 6];
+        if (!p || !q || !r) continue;
+        const v = [q.x - p.x, q.y - p.y],
+          w = [r.x - q.x, r.y - q.y];
+        if (Math.hypot(v[0], v[1]) < 6 || Math.hypot(w[0], w[1]) < 6) continue;
+        if (v[0] * w[0] + v[1] * w[1] < 0) flips++;
+      }
+    }
+    return seconds ? flips / seconds : 0;
+  });
+  return rates.length ? rates.reduce((s, r) => s + r, 0) / rates.length : 0;
+}

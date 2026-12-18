@@ -10,6 +10,7 @@ import { createRaidArena } from "../../../apps/server/src/raid-bosses";
 import { createSpireArena } from "../../../apps/server/src/spire";
 import { spireZoneOf, spireZoneTop } from "../../../packages/shared/src/spire";
 import { BotBrain } from "../../../apps/server/src/bot";
+import { SteadyBrain } from "./steady-brain";
 import {
   RULES,
   ULT_SLOT,
@@ -69,7 +70,11 @@ export function buildBattle(b: Battle, seed: number, serial = 0) {
   if (b.arena) a.arenaId = b.arena;
   b.fighters.forEach(([name, champion], i) => {
     a.add(SEATS[i], name, champion);
-    a.bots.set(SEATS[i], new BotBrain(SEATS[i], "hard", seed * 1009 + i));
+    // The game's bot, steadied for film (steady-brain.ts).
+    a.bots.set(
+      SEATS[i],
+      new SteadyBrain(new BotBrain(SEATS[i], "hard", seed * 1009 + i)),
+    );
   });
   if (b.kind === "raid") a.configure(1);
   if (b.kind === "spire") {
