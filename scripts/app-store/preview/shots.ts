@@ -12,7 +12,7 @@ import {
   settle,
 } from "../../../tests/visual/helpers";
 import { shopServer } from "../../../tests/visual/shop-server";
-import { spire as spireScene } from "../scenes";
+import { spire as spireScene, spireUltimates } from "../scenes";
 import { show, startBattle } from "./battles";
 import { FIGHTS, WARM } from "./fights";
 import { FPS } from "./film";
@@ -79,7 +79,9 @@ export const SHOTS: Shot[] = [
     async stage(page) {
       await spireScene.capture(page);
     },
-    async beforeFrame(page) {
+    // Every climber's ultimate at the boss, early in the part the edit uses.
+    async beforeFrame(page, f) {
+      if (f === at(0.6)) await spireUltimates(page, 0);
       await page.evaluate((dt) => (window as any).__spireStep(dt), 1 / FPS);
     },
   },
@@ -112,12 +114,17 @@ export const SHOTS: Shot[] = [
       await pick(page, FITS[0].id);
     },
     async beforeFrame(page, f) {
-      const k = FITS.findIndex((_, i) => i > 0 && f === at(i * 1.2));
+      const k = FITS.findIndex((_, i) => i > 0 && f === at(i * FIT_EVERY));
       if (k > 0) await pick(page, FITS[k].id);
     },
   },
 ];
 
+/**
+ * Seconds each fit is on the stage before the next: long enough to see,
+ * short enough that the Mythical, last, holds the end of the cut.
+ */
+const FIT_EVERY = 0.9;
 /** Pyranda's fits, one of each rarity (packages/shared/src/shop.ts). */
 export const FITS = [
   { id: "pyranda-wayfarer", rarity: "rare" },
