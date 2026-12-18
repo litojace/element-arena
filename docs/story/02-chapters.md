@@ -64,6 +64,12 @@ for third-star pars. These are starting points: each chapter is measured
 with the balance bots before it ships (CLAUDE.md, "Balancing champions and
 skills").
 
+**Each chapter ends on its note.** The last panel letters the Keeper's
+note as it rings true again: DO, RE, MI, FA, SOL, LA, TI (vi: ĐỒ, RÊ, MI,
+FA, SON, LA, SI). Nobody in the story remarks on it. After chapter 7 the
+scale hangs on TI, and the finale's last lettering is the note that
+finishes it.
+
 **The Plaza changes.** After each chapter the Plaza's fountain gets that
 Keeper's jet back in its colour, and a traveller from the region turns up
 among the townsfolk.

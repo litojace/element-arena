@@ -361,13 +361,13 @@ From [05-rewards.md](05-rewards.md), which has the reasons:
 | First clear of T1–T5 and T7 (six stages) | 50 each   | 60 XP each; 2 Void Shards for the champion you won with                                          |
 | First clear of T6                        | 70        | 80 XP; 2 shards                                                                                  |
 | First clear of T8                        | 150       | 150 XP; 8 shards; the title **Cragmuff's Bestie** (vi: Bestie của Cragmuff); the chapter's stamp |
-| First clear of S1 and S2                 | 40 each   | 60 XP each; 2 shards                                                                             |
+| First clear of S1 and S2                 | 50 each   | 60 XP each; 2 shards                                                                             |
 | The four side quests                     | 30 each   | 20 XP each; a Notebook page each                                                                 |
 | All eight amber chips                    | 60        | the page "Amber"                                                                                 |
 | Star chest, 10 stars                     | 80        |                                                                                                  |
 | Star chest, 20 stars                     | 120       | the portrait frame **Stonewool** (Epic)                                                          |
 | Star chest, 30 stars                     | 200       | the chapter's stamp turns gold                                                                   |
-| **The chapter, everything done**         | **1,180** | 790 XP, 26 shards, a title, a frame, six Notebook pages                                          |
+| **The chapter, everything done**         | **1,200** | 790 XP, 26 shards, a title, a frame, five Notebook pages                                         |
 | Friendship: Wombolder and Terradon       |           | new Lobby lines, then a comic portrait, then 30 shards each for that champion                    |
 
 Each is paid once per account, ever. A replay pays what a bot match pays
