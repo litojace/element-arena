@@ -586,6 +586,10 @@ body::before {
   display: contents;
 }
 .new-tag {
+  /* One sticker, never squeezed: Korean's overflow-wrap (lang.css) let
+     the row shrink it to a column of letters. */
+  flex: none;
+  white-space: nowrap;
   padding: 6px 10px 5px;
   background: var(--tx-new);
   color: var(--ink);
@@ -1342,8 +1346,11 @@ a.btn-play:focus-visible::before {
   margin-bottom: 18px;
   padding-top: 6px;
 }
+/* Tabs share their row, but a lone tab on a wrapped row (Plaza in
+   Spanish and Vietnamese at 667 px) stays a tab, not a bar. */
 .tabs > .tab {
   flex: 1 1 auto;
+  max-width: 15em;
 }
 :root:not(.js) .tabs {
   display: none;
@@ -2653,6 +2660,52 @@ a.btn-play:focus-visible::before {
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
+/* The languages, each in its own words; the page's own is cream (chosen).
+   lang.js keeps the reader's pick. */
+.foot-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+/* From 760 px the languages share a row with the brand (from 900 px, with
+   the © line), on its right, so they add no line to the page (its
+   screenful budget, website.spec.ts). */
+@media (min-width: 760px) {
+  .foot-in {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+  }
+  .foot-in > :not(.foot-brand, .foot-langs) {
+    grid-column: 1 / -1;
+  }
+  .foot-in > .foot-brand {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .foot-langs {
+    grid-row: 1;
+    grid-column: 2;
+    justify-content: flex-end;
+  }
+}
+.foot-langs a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--paper);
+  background: var(--ink-2);
+  font: 500 0.98rem/1 var(--body);
+  text-decoration: none;
+}
+.foot-langs a:hover,
+.foot-langs a:focus-visible {
+  background: var(--ink-3);
+}
+.foot-langs a[aria-current="true"] {
+  background: var(--paper);
+  color: var(--ink);
+}
 .foot-nav a[href^="mailto:"] {
   font: 500 0.95rem/1 var(--body);
   letter-spacing: 0;
@@ -2674,14 +2727,25 @@ a.btn-play:focus-visible::before {
 }
 @media (min-width: 900px) {
   .foot-in {
-    grid-template-columns: auto 1fr;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
   }
   .foot-nav {
+    grid-row: 1;
+    grid-column: 2;
     justify-content: flex-end;
   }
   .copy {
     grid-column: 1 / -1;
+  }
+  /* The brand and the links share the top row; the © line and the
+     languages the next. */
+  .foot-in > .copy {
+    grid-row: 2;
+    grid-column: 1;
+  }
+  .foot-langs {
+    grid-row: 2;
   }
 }
 
@@ -3969,9 +4033,16 @@ button.btn-play:disabled {
     visibility 0s linear 0.2s;
 }
 /* Room under the footer's last line: at the very bottom of the page the
-   button sits below the footer's links, never on them. */
+   button sits below the footer's links, never on them. From 1300 px the
+   button is clear of the footer's column (1180 px at most), so it needs
+   none. */
 .foot {
   padding-bottom: calc(48px + 28px + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 1300px) {
+  .foot {
+    padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  }
 }
 .to-top.is-shown {
   opacity: 1;
@@ -4039,4 +4110,25 @@ button.btn-play:disabled {
 }
 .go-page p {
   color: var(--dim);
+}
+
+/* ---------- Heading lines ----------
+   Stacked words never touch (CLAUDE.md, rule 6). The display headings'
+   0.9 to 1 em pitch fits plain capitals; a heading whose words reach
+   further gets the pitch they need, by a class the page generator gives
+   it from its own words (tools/heading-lines.ts), in any language:
+   - marks: Anton's Á rises 1.11 em, the Vietnamese headings' Ỗ 1.03 with
+     a dot below of 0.21, so 1.26 keeps any two apart;
+   - CJK: a character fills nearly its em, 1.15;
+   - tails (Q, J, a comma): 0.12 em under the line over a capital's 0.86,
+     1.04.
+   tests/visual/stacked-lines.ts checks the drawn result. */
+:root :is(h1, h2, h3).lines-low {
+  line-height: 1.04;
+}
+:root :is(h1, h2, h3).lines-cjk {
+  line-height: 1.15;
+}
+:root :is(h1, h2, h3).lines-marks {
+  line-height: 1.26;
 }
