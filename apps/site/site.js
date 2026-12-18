@@ -126,8 +126,17 @@
   // in this transition (a name on them always would put them in every one).
   let vtToken = 0;
   const bar = $(".bar");
+  // A phone with few cores or little memory swaps at once: a view
+  // transition captures the page twice, which cost such phones frames.
+  const lowEnd =
+    (navigator.hardwareConcurrency || 8) <= 4 ||
+    (navigator.deviceMemory || 8) <= 4;
   function transition(kind, update, named = []) {
-    if (paused || typeof document.startViewTransition !== "function") {
+    if (
+      paused ||
+      lowEnd ||
+      typeof document.startViewTransition !== "function"
+    ) {
       update();
       return Promise.resolve(false);
     }
@@ -666,6 +675,20 @@
   if (!dialog) return;
   const video = $("#champ-video");
   addVideo(video);
+  // The corner's "back to top" (to-top.js) would sit on the stage's skill
+  // tabs on a narrow screen; it steps aside while the select screen shows.
+  // A phone lays #champ out as display: contents (it has no box), so its
+  // stage and its details are watched themselves.
+  if ("IntersectionObserver" in window) {
+    const onScreen = new Set();
+    const watch = new IntersectionObserver((entries) => {
+      for (const e of entries)
+        e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target);
+      root.classList.toggle("is-picking", onScreen.size > 0);
+    });
+    for (const part of dialog.querySelectorAll(".champ-stage, .champ-info"))
+      watch.observe(part);
+  }
   let data = null;
   let loading = null;
   let current = -1;
@@ -774,7 +797,14 @@
     const show = $("#champ-show");
     show.className = `stage${skin ? ` r-${skin.rarity}` : ""}`;
     video.poster = `${BASE}img/skins/${name}.webp`;
-    video.src = `${BASE}media/skins/${name}.mp4`;
+    // The loop starts after the swap's frame, not in it (its first fetch
+    // and decode cost that frame on a slow phone); the poster shows first.
+    const loop = `${BASE}media/skins/${name}.mp4`;
+    clearTimeout(wear.later);
+    wear.later = setTimeout(() => {
+      video.src = loop;
+      syncVideos();
+    }, 120);
     video.setAttribute(
       "aria-label",
       skin
@@ -889,12 +919,30 @@
     wear(c, null);
     // Their element's colour washes over the stage (polish.css).
     const stage = $(".champ-stage");
-    stage.classList.remove("wash");
-    void stage.offsetWidth; // restart the wash (once per pick, not per frame)
-    stage.classList.add("wash");
+    if (!paused && stage.animate)
+      stage.animate(
+        [{ opacity: 0 }, { opacity: 0.55, offset: 0.3 }, { opacity: 0 }],
+        {
+          duration: 700,
+          easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+          pseudoElement: "::after",
+        },
+      );
     $$(".roster [data-champion]").forEach((a) => {
       if (a.dataset.champion === c.id) a.setAttribute("aria-current", "true");
       else a.removeAttribute("aria-current");
+    });
+    // The next and previous champions' posters and thumbnails, fetched while
+    // the page is idle, so their swap draws from the cache.
+    (window.requestIdleCallback || setTimeout)(() => {
+      for (const n of [
+        data[(current + 1) % data.length],
+        data[(current + data.length - 1) % data.length],
+      ])
+        for (const s of [null, ...n.skins]) {
+          new Image().src = `${BASE}img/skins/${s ? s.id : n.id}-thumb.webp`;
+          if (!s) new Image().src = `${BASE}img/skins/${n.id}.webp`;
+        }
     });
     if (!quiet && location.hash !== `#champion-${c.id}`)
       history.replaceState(null, "", `#champion-${c.id}`);

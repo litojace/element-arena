@@ -29,6 +29,26 @@ describe("the website's languages", () => {
       ).toBe(text);
   });
 
+  // The first run used to build the languages' pages from index.html before
+  // writing its alternates block, so it took two runs to settle.
+  it("settles in one run, even from a page with no alternates block yet", async () => {
+    const bare = read("index.html").replace(
+      /\s*<!-- alternates:start -->[\s\S]*?<!-- alternates:end -->/,
+      "",
+    );
+    const pages = new Map(await outputs(bare));
+    const english = pages.get(path.join(SITE, "index.html"))!;
+    expect(english).toContain("<!-- alternates:start -->");
+    // Each language's page carries the same alternates block in its head.
+    const block = english.match(
+      /<!-- alternates:start -->[\s\S]*?<!-- alternates:end -->/,
+    )![0];
+    for (const lang of SITE_LOCALES)
+      expect(pages.get(path.join(SITE, `${lang}/index.html`)), lang).toContain(
+        block,
+      );
+  });
+
   it("names each language's page to search engines", () => {
     for (const l of ["en", ...SITE_LOCALES])
       expect(read("index.html")).toContain(`hreflang="${l}"`);

@@ -439,22 +439,25 @@ kiểu thiết kế nào nữa, m demo t vài kiểu khác đi"); four demos wer
 `claude/site-design-demos`, `.coordinator-shots/site-demos/`) and the owner
 chose A, the cinematic page, with C's select screen as its roster.
 
-- **The hero opens on ink.** The yellow hero went: the game's painting
-  bleeds in from the right edge and the top (from the top on a phone held
-  upright) and fades into the ink where the words are, so no word sits on a
-  fighter (owner, 26 Nov). On a wide screen it is shown whole at 3:2 and at
-  most 768 px wide, so the gallery's 1536 px paintings stay sharp at 2x;
-  elsewhere it keeps its 1.9:1 frame round the fighters (Round 8). It
-  sinks back with the page's own scroll from the top (`scroll(root)`, 0 to
-  85vh). The gallery, its controls, Free to play (now a cream clipping),
-  the New strip (now the game's `--tx-new`) and the iPhone swap are as
-  before; the title is one colour, its ink highlight gone.
+- **The painting is the first screen** (lead, 18 Dec: demo A, not the old
+  page recoloured). The hero's painting covers the whole first screen at
+  every size (`object-fit: cover`, each painting framed on its fighters by
+  its own focal point, `--fx`/`--fy`): beside the words on a wide screen or
+  a phone held sideways, under them on a phone held upright. An ink
+  gradient lies under the words (from the left on a wide screen, from the
+  top on a phone), the title is larger, the gallery crossfades slowly
+  behind, and its controls sit small in the bottom corner. It sinks back
+  with the page's scroll from the top (`scroll(root)`, 0 to 85vh). Free to
+  play is a cream clipping, the New strip the game's `--tx-new`.
 - **The roster is a select screen** (above).
-- **Chapters:** on a wide screen (900 px and up, taller than 500 px) a
-  painting from the game stands beside the titles of Ways to play (the
-  Ember Forge) and the Shop (Hoi An), melting into the ink at its left and
-  foot; the title block ends at its edge. Phones have no room beside a
-  title, so they have none and never fetch it (`display: none`, lazy).
+- **Chapters:** a painting from the game sits behind the titles of Ways
+  to play (the Ember Forge) and the Shop (Hoi An). On a wide screen (900 px
+  and up, taller than 500 px) it stands beside the title, melting into the
+  ink at its left and foot, and the title block ends at its edge; on a
+  phone it is a strip across the band's top, dimmed and fading into the
+  ink, behind the title (in landscape, on the right). Lazy at every size;
+  its widths keep the 1536 px painting sharp (760 px at 2x, 430 px at 3x,
+  512 px at 3x in landscape).
 - **Section heads:** the outlined 01–04 numbers went; eyebrows are plain
   dim words, titles one colour.
 - **Colours by meaning** (above, "The look"): Play gold everywhere, chosen
@@ -462,7 +465,11 @@ chose A, the cinematic page, with C's select screen as its roster.
   the reading stripe in the bar is cream on a plain edge), Ways to play's
   frames and counts in their mode's colour, the Mobile slab the ink's lift.
   The store tiles' "Beta on TestFlight" is `--tx-new` and "Coming soon"
-  `--tx-time`, with ink words (cream on the old red read 4.06:1).
+  `--tx-time`, with ink words (cream on the old red read 4.06:1). The
+  iPhone card's sticker runs across its top, on one line at every size,
+  the icon and name under it (`website.spec.ts`).
+- **Back to top steps aside** while the select screen is on screen below
+  1260 px wide (`is-picking`, site.js), so it never sits on the skill tabs.
 - **The finish** (owner, 18 Dec: "trao chuốt bóng bẩy và có thêm nhiều
   animation hiện đại"), in `polish.css` and `count-up.js`: the bar is
   see-through over the hero and fills with ink over the first 120 px of
@@ -475,6 +482,16 @@ chose A, the cinematic page, with C's select screen as its roster.
   switch. A swap's view transition no longer cross-fades the page round
   the stage (it dimmed the whole page for two frames). A slow bob of the
   stage was tried and left out.
+- **Swaps stay smooth** (lead, 18 Dec: p95 100–183 ms at 4x CPU was jank).
+  A trace put the cost in style recalculation: the Play buttons' glint
+  animated `background-position` forever, restyling the page every frame.
+  It now glints three times, then only on hover or focus. The wash is a
+  Web Animation (no forced layout to restart it); the new look's video
+  starts 120 ms after the swap frame; the next and previous champions'
+  posters and thumbnails load while the page is idle; a device with 4 or
+  fewer cores or 4 GB or less memory swaps without a view transition.
+  After: p50 17 ms, p95 33 ms, 4–8 frames over 50 ms in about 210 (4x
+  CPU, no GPU in the measuring container, so noisy).
 - **Media:** every skin loop the site had still plays: the select screen
   plays the 90 champion looks (Classic and featured skins) one at a time,
   the Shop spotlight its 11; the mode, raid, Plaza, pet and den pictures

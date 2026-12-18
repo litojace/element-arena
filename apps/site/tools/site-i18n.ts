@@ -250,14 +250,17 @@ export async function formatted(file: string, text: string): Promise<string> {
 }
 
 /** Every file this writes, and what it holds. */
-export async function outputs(): Promise<[string, string][]> {
+// Every page comes from the English page as this run writes it (its
+// alternates block included), so one run is always enough.
+export async function outputs(
+  html = read("index.html"),
+): Promise<[string, string][]> {
   const at = (f: string) => path.join(site, f);
-  const out: [string, string][] = [
-    [at("index.html"), await formatted(at("index.html"), englishPage())],
-  ];
+  const english = await formatted(at("index.html"), englishPage(html));
+  const out: [string, string][] = [[at("index.html"), english]];
   for (const lang of SITE_LOCALES) {
     const page = at(`${lang}/index.html`);
-    out.push([page, await formatted(page, translatePage(lang))]);
+    out.push([page, await formatted(page, translatePage(lang, english))]);
     out.push([at(`${lang}/data/champions.json`), translateData(lang)]);
   }
   return out;

@@ -171,8 +171,9 @@
 }
 
 /* ---------- The select screen: a colour wash ----------
-   site.js sets .wash on the stage when a new champion arrives: their
-   element's colour washes over it and fades (0.7 s). (A slow bob of the
+   When a new champion arrives, site.js washes their element's colour
+   over the stage and fades it (0.7 s, the Web Animations API on this
+   ::after, so nothing is laid out again to restart it). (A slow bob of the
    frame was tried and left out: the loop itself moves.) */
 .champ-stage::after {
   content: "";
@@ -182,20 +183,6 @@
   background: radial-gradient(circle at 50% 45%, var(--el) 0%, transparent 70%);
   opacity: 0;
   pointer-events: none;
-}
-:root:not([data-motion="paused"]) .champ-stage.wash::after {
-  animation: wash 0.7s var(--ease-out) both;
-}
-@keyframes wash {
-  0% {
-    opacity: 0;
-  }
-  30% {
-    opacity: 0.55;
-  }
-  100% {
-    opacity: 0;
-  }
 }
 
 /* ---------- Buttons and cards: a spring under the finger ---------- */
