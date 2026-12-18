@@ -287,6 +287,12 @@ export function burst(
   }).join(" ");
   const r = o.r * c.u;
   const rx = r * (o.sx ?? 1);
+  clearOfSeams(c, "burst", {
+    x0: o.x * c.width - rx,
+    x1: o.x * c.width + rx,
+    y0: o.y * c.height - r,
+    y1: o.y * c.height + r,
+  });
   return `<svg viewBox="-4 -4 108 108" preserveAspectRatio="none" style="position:absolute;left:${px(o.x * c.width - rx)};top:${px(o.y * c.height - r)};width:${px(2 * rx)};height:${px(2 * r)};overflow:visible;opacity:${o.opacity ?? 1};z-index:${o.z ?? 2}"><polygon points="${pts}" fill="${o.fill}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
 }
 
@@ -309,7 +315,18 @@ function bubble(
   return `<div style="position:absolute;left:${px(o.x * c.width)};top:${px(o.y * c.height)};transform:rotate(${o.rot ?? 0}deg);font:800 ${px(size)}/1 Archivo, sans-serif;color:${INK};background:${PAPER};padding:${px(size * 0.45)} ${px(size * 0.7)} ${px(size * 0.35)};border:${px(0.5 * c.u)} solid ${INK};border-radius:${px(size)};box-shadow:${px(0.7 * c.u)} ${px(0.8 * c.u)} 0 ${INK};white-space:nowrap;z-index:10">${text}<span style="position:absolute;${tail}:${px(size * 0.9)};bottom:${px(-size * 0.62)};width:${px(size * 0.7)};height:${px(size * 0.7)};background:${PAPER};border-right:${px(0.5 * c.u)} solid ${INK};border-bottom:${px(0.5 * c.u)} solid ${INK};transform:rotate(${tail === "left" ? 45 : 45}deg)"></span></div>`;
 }
 
-/** A heart, a star or a sparkle that flies out past the screen's edge. */
+/**
+ * A soft pool of coloured light on the floor, centred at (x, y) in px, w
+ * by h px: a radial fade from the colour to nothing, with no border, so a
+ * figure stands in it rather than in front of a flat disc.
+ */
+function floorPool(
+  c: Ctx,
+  o: { x: number; y: number; w: number; h: number; col: string; z: number },
+) {
+  return `<div style="position:absolute;left:${px(o.x - o.w / 2)};top:${px(o.y - o.h / 2)};width:${px(o.w)};height:${px(o.h)};background:radial-gradient(closest-side, ${o.col}f2, ${o.col}bf 30%, ${o.col}59 65%, ${o.col}00);z-index:${o.z}"></div>`;
+}
+
 /** Where the shop line-up's feet meet the floor (a fraction of the height):
  * the drawn feet land a little above the actor's `y`. */
 const SHOP_FEET = 0.865;
@@ -329,11 +346,19 @@ function spotlight(c: Ctx, x: number, col: string) {
   // round them and on the floor before them, not only behind.
   const mid = SHOP_FEET * c.height + 1.5 * c.u;
   const left = px(x * c.width - w / 2);
-  const pool = `<div style="position:absolute;left:${left};top:${px(mid - poolH / 2)};width:${px(w)};height:${px(poolH)};background:radial-gradient(closest-side, ${col}f2, ${col}bf 30%, ${col}59 65%, ${col}00);z-index:3"></div>`;
+  const pool = floorPool(c, {
+    x: x * c.width,
+    y: mid,
+    w,
+    h: poolH,
+    col,
+    z: 3,
+  });
   const cone = `<div style="position:absolute;left:${left};top:${px(top)};width:${px(w)};height:${px(mid - top)};background:linear-gradient(180deg, transparent, ${col}66);clip-path:polygon(35% 0, 65% 0, 100% 100%, 0 100%);-webkit-mask-image:linear-gradient(180deg, black 85%, transparent);mask-image:linear-gradient(180deg, black 85%, transparent);z-index:2"></div>`;
   return pool + cone;
 }
 
+/** A heart, a star or a sparkle that flies out past the screen's edge. */
 function token2(
   c: Ctx,
   kind: "heart" | "star",
@@ -368,15 +393,20 @@ function logo(c: Ctx, o: { x: number; y: number; h: number }) {
  * The floor the strip stands on: one ground under every shot, a shade
  * over whatever colour is under it, so it runs on across the seams and a
  * champion standing on it has somewhere to cast its shadow (figures.ts).
- * A shot that paints its own backdrop lays it again over that (`z`).
+ * A shot that paints its own backdrop lays it again over that (`z`);
+ * over a painting that has its own ground, `soft` drops the horizon's
+ * edge and fades the shade in, so no ruled line crosses the picture.
  */
 export function floor(
   c: Ctx,
-  o: { left?: number; width?: number; z?: number } = {},
+  o: { left?: number; width?: number; z?: number; soft?: boolean } = {},
 ) {
   const top = floorTop(c) * c.height;
   const u = c.u;
-  return `<div style="position:absolute;left:${px(o.left ?? 0)};top:${px(top)};width:${px(o.width ?? c.width)};height:${px(c.height - top)};z-index:${o.z ?? 0};
+  const box = `position:absolute;left:${px(o.left ?? 0)};top:${px(top)};width:${px(o.width ?? c.width)};height:${px(c.height - top)};z-index:${o.z ?? 0}`;
+  if (o.soft)
+    return `<div style="${box};background:linear-gradient(180deg, transparent 0, ${INK}38 ${px(8 * u)}, ${INK}70)"></div>`;
+  return `<div style="${box};
       background:
         linear-gradient(180deg, ${PAPER}26 0, transparent ${px(3 * u)}),
         linear-gradient(180deg, ${INK}38, ${INK}70);
@@ -411,10 +441,6 @@ function panorama(c: Ctx, colors: string[]) {
     pts.push(`${x.toFixed(0)},${y.toFixed(0)}`);
   }
   const line = `M${pts.join(" L")}`;
-  const seams = Array.from({ length: n - 1 }, (_, k) => {
-    const { x, y, r } = seamMedallion(c, k);
-    return `<circle cx="${x}" cy="${y}" r="${r}" fill="${GOLD}" stroke="${INK}" stroke-width="${0.5 * u}"/><circle cx="${x}" cy="${y}" r="${r * 0.55}" fill="${PAPER}" stroke="${INK}" stroke-width="${0.5 * u}"/>`;
-  }).join("");
   return `<div style="position:absolute;top:0;left:${px(-c.index * c.width)};width:${px(W)};height:${px(H)};z-index:0;
       background:
         radial-gradient(circle, ${INK}26 ${px(0.28 * u)}, transparent ${px(0.36 * u)}) 0 0 / ${px(1.4 * u)} ${px(1.4 * u)},
@@ -426,8 +452,23 @@ function panorama(c: Ctx, colors: string[]) {
         <path d="${line}" fill="none" stroke="${INK}" stroke-width="${4.2 * u}" stroke-linecap="round" opacity=".55"/>
         <path d="${line}" fill="none" stroke="${GOLD}" stroke-width="${2.4 * u}" stroke-linecap="round" opacity=".8"/>
         <path d="${line}" fill="none" stroke="${PAPER}" stroke-width="${0.7 * u}" stroke-linecap="round" stroke-dasharray="${3 * u} ${4 * u}" opacity=".9"/>
-      </svg>${floor(c, { width: c.width * n })}
-      <svg width="${W}" height="${H}" style="position:absolute;inset:0;overflow:visible">${seams}</svg></div>`;
+      </svg>${floor(c, { width: c.width * n })}</div>`;
+}
+
+/**
+ * The gold medallions on the seams, in a layer of their own over every
+ * shot's backdrop (a painting, a full-bleed capture, a split), so each
+ * one shows whole on both sides of its seam and joins the strip; figures,
+ * stickers, bubbles and bursts keep clear of them (clearOfSeams).
+ */
+function seamMedallions(c: Ctx) {
+  const n = c.count;
+  const u = c.u;
+  const seams = Array.from({ length: n - 1 }, (_, k) => {
+    const { x, y, r } = seamMedallion(c, k);
+    return `<circle cx="${x}" cy="${y}" r="${r}" fill="${GOLD}" stroke="${INK}" stroke-width="${0.5 * u}"/><circle cx="${x}" cy="${y}" r="${r * 0.55}" fill="${PAPER}" stroke="${INK}" stroke-width="${0.5 * u}"/>`;
+  }).join("");
+  return `<svg width="${c.width * n}" height="${c.height}" style="position:absolute;top:0;left:${px(-c.index * c.width)};overflow:visible;z-index:2">${seams}</svg>`;
 }
 
 /* ---------- the shots ---------- */
@@ -696,15 +737,16 @@ function plazaIphone(c: Ctx) {
     }),
     // Hearts over the grass and trees, clear of the paving the pigeons
     // walk.
-    token2(c, "heart", { x: 0.31, y: 0.67, s: 7, rot: -12, fill: pink }),
+    token2(c, "heart", { x: 0.355, y: 0.6, s: 7, rot: -12, fill: pink }),
     token2(c, "heart", { x: 0.965, y: 0.49, s: 10, rot: 14, fill: pink }),
     // Right of the PLAZA MAP board, between two lamp posts (the one
     // behind ends above its head, the one in front clears its paw), so no
     // pole seems to run through it.
     plazaHello(c, { x: 0.635, y: 0.99, h: 26 }),
+    // Right of the medallion on the seam at the bottom-left corner.
     headline(c, {
       ...PLAZA_HEADLINE,
-      x: 0.03,
+      x: 0.08,
       y: 0.675,
       size: 10.5,
       rot: -3,
@@ -751,8 +793,8 @@ export const SHOTS: Shot[] = [
       const w = c.ipad ? 0.48 : 0.44;
       const sy = c.ipad ? 0.47 : 0.52;
       return [
-        `<img src="${splash("emberwing")}" style="position:absolute;right:0;top:0;height:100%;width:${px((c.ipad ? 0.75 : 0.62) * c.width)};object-fit:cover;object-position:52% 30%;-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 22%);z-index:1">`,
-        floor(c, { z: 1 }),
+        `<img src="${splash("emberwing")}" style="position:absolute;right:0;top:0;height:100%;width:${px((c.ipad ? 0.75 : 0.62) * c.width)};object-fit:cover;object-position:52% 30%;-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 22%, #000 96%, transparent 100%);z-index:1">`,
+        floor(c, { z: 1, soft: true }),
         // The danger zone on the arena floor, under the boss.
         `<div style="position:absolute;left:${px((c.ipad ? 0.63 : 0.6) * c.width)};top:${px(0.7 * c.height)};width:${px((c.ipad ? 0.35 : 0.34) * c.width)};height:${px(0.24 * c.height)};border-radius:50%;background:repeating-linear-gradient(135deg, ${token("hot")}bb 0 ${px(1.4 * c.u)}, ${token("hot")}55 ${px(1.4 * c.u)} ${px(2.8 * c.u)});border:${px(0.7 * c.u)} solid ${token("hot")};box-shadow:0 0 ${px(4 * c.u)} ${token("hot")};z-index:2"></div>`,
         sticker(c, "Danger zone", {
@@ -840,7 +882,7 @@ export const SHOTS: Shot[] = [
           rot: -7,
           air: c.ipad ? 3 : 5,
         }),
-        `<div style="position:absolute;left:${px(0.5 * c.width)};top:${px((c.ipad ? 0.05 : 0.06) * c.height)};transform:translateX(-50%) rotate(-6deg);font:400 ${px(12 * c.u)}/1 Anton, sans-serif;color:${GOLD};-webkit-text-stroke:${px(1 * c.u)} ${INK};paint-order:stroke fill;text-shadow:${px(0.7 * c.u)} ${px(0.8 * c.u)} 0 ${INK};z-index:9">VS</div>`,
+        `<div style="position:absolute;left:${px(0.5 * c.width)};top:${px((c.ipad ? 0.05 : 0.03) * c.height)};transform:translateX(-50%) rotate(-6deg);font:400 ${px(12 * c.u)}/1 Anton, sans-serif;color:${GOLD};-webkit-text-stroke:${px(1 * c.u)} ${INK};paint-order:stroke fill;text-shadow:${px(0.7 * c.u)} ${px(0.8 * c.u)} 0 ${INK};z-index:9">VS</div>`,
         headline(c, {
           text: "1v1 me, bestie",
           kicker: "Real-time duels",
@@ -949,11 +991,19 @@ export const SHOTS: Shot[] = [
       const w = c.ipad ? 0.5 : 0.5;
       const x = (1 - w) / 2;
       const y = c.ipad ? 0.27 : 0.27;
-      // Each duo's spot on the floor, inside the canvas: a cut disc would
-      // run into the next shot, which has none.
+      // Each duo's spot on the floor: a soft pool of its team's colour
+      // round its feet, inside the canvas (a cut pool would run into the
+      // next shot, which has none).
       const discW = c.ipad ? 30 : 44;
       const disc = (cx: number, col: string) =>
-        `<div style="position:absolute;left:${px(cx * c.width - (discW / 2) * c.u)};top:${px(0.84 * c.height)};width:${px(discW * c.u)};height:${px(discW * 0.3 * c.u)};border-radius:50%;background:${col}aa;border:${px(0.7 * c.u)} solid ${INK};z-index:4"></div>`;
+        floorPool(c, {
+          x: cx * c.width,
+          y: 0.84 * c.height + discW * 0.15 * c.u,
+          w: discW * c.u,
+          h: discW * 0.36 * c.u,
+          col,
+          z: 4,
+        });
       const blue = token("el-water");
       const red = token("tx-hot");
       // The red duo's anchor stands clear of the seam's medallion.
@@ -1128,7 +1178,9 @@ export const SHOTS: Shot[] = [
       const tx = c.ipad ? 0.17 : 0.16;
       const bottomW = (c.ipad ? 0.28 : 0.22) * c.width;
       const topW = bottomW * 0.42;
-      const tTop = 0.26 * c.height;
+      // On the iPad the tower starts lower, so its medal clears the
+      // medallion on the seam at the shot's top-left corner.
+      const tTop = (c.ipad ? 0.42 : 0.26) * c.height;
       const tH = c.height - tTop;
       // Floor 1, then every tenth up to the top floor.
       const floors = [
@@ -1156,12 +1208,12 @@ export const SHOTS: Shot[] = [
         burst(c, {
           x: tx,
           y: tTop / c.height - 0.12,
-          r: 11,
+          r: c.ipad ? 10 : 11,
           fill: GOLD,
           points: 12,
           z: 4,
         }),
-        `<div style="position:absolute;left:${px(tx * c.width)};top:${px(tTop - 0.12 * c.height)};transform:translate(-50%,-52%);font:400 ${px(7.5 * c.u)}/1 Anton, sans-serif;color:${INK};z-index:5">${SPIRE_TOP}</div>`,
+        `<div style="position:absolute;left:${px(tx * c.width)};top:${px(tTop - 0.12 * c.height)};transform:translate(-50%,-52%);font:400 ${px((c.ipad ? 7 : 7.5) * c.u)}/1 Anton, sans-serif;color:${INK};z-index:5">${SPIRE_TOP}</div>`,
         // Astrabun bounds up the tower, paws up; Mossloth, at its foot,
         // points out how far there is to go.
         actor(c, "astrabun", {
@@ -1178,7 +1230,7 @@ export const SHOTS: Shot[] = [
           z: 6,
         }),
         actor(c, "mossloth", {
-          x: c.ipad ? 0.37 : 0.33,
+          x: c.ipad ? 0.36 : 0.33,
           y: 0.985,
           h: c.ipad ? 20 : 27,
           flip: true,
@@ -1516,5 +1568,5 @@ export function page(c: Ctx) {
     html, body { margin: 0; width: ${c.width}px; height: ${c.height}px; overflow: hidden; background: ${INK}; }
     body { position: relative; }
     img { display: block; }
-  </style>${panorama(c, colors)}${shot}`;
+  </style>${panorama(c, colors)}${shot}${seamMedallions(c)}`;
 }
