@@ -1,9 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { CHARACTERS } from "@arena/shared";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { RAID_COSMETICS } from "../../packages/shared/src/raid";
 import { JOURNEY_ITEMS } from "../../packages/shared/src/journey";
-import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
+import { SKIN_ART, isMythicArt } from "../../apps/client/src/skins/skin-art";
 import {
   PLAZA_SKIN_FX_CAP,
   PLAZA_VICTORY_S,
@@ -18,8 +18,9 @@ import {
 // The Plaza shows a champion skin's own effects and the Entrance and Victory
 // slots, run by the match's effect code through the plain-canvas stand-in
 // for Phaser's Graphics (fx-canvas.ts). That stand-in throws on a Graphics
-// call it lacks, so every skin (at every Awakening stage), every entrance
-// and every victory runs here, walking, dashing, arriving and celebrating.
+// call it lacks, so every skin (a Mythical at each Awakening stage), every
+// entrance and every victory runs here, walking, dashing, arriving and
+// celebrating.
 
 /** A canvas that counts what is painted on it. */
 function canvas() {
@@ -72,6 +73,17 @@ function play(b: Wearer, o = opts) {
 }
 
 describe("Plaza: a skin's effects, entrances and victories", () => {
+  // Only a Mythical's effects change with its Awakening stage (isMythicArt:
+  // skin-fx.ts reads the stage for those alone), so every other skin runs
+  // once, as it looks at every stage. Running all three for all 504 skins
+  // (170,000 frames) took 5.5 to 7.8 s on CI and past the 10 s limit on a
+  // slow runner (18 Dec); "draws the same at every stage" below keeps the
+  // shortcut honest. The rest is real drawing (the 36 Mythicals' three
+  // stages are most of it): 2.1 s in the cloud container, so about 6.5 s on
+  // the slowest CI runner seen (3x slower), and its budget is twice that.
+  const stagesOf = (skin: string) =>
+    isMythicArt(SKIN_ART[skin]) ? [1, 2, 3] : [1];
+
   it("every champion skin draws at every stage, within the particle cap", () => {
     const skins = Object.keys(SKIN_ART);
     expect(skins.length).toBeGreaterThan(50);
@@ -83,7 +95,8 @@ describe("Plaza: a skin's effects, entrances and victories", () => {
         unowned++;
         continue;
       }
-      for (const stage of [1, 2, 3]) {
+      const stages = stagesOf(skin);
+      for (const stage of stages) {
         const b: Wearer = {
           x: 500,
           y: 600,
@@ -94,12 +107,49 @@ describe("Plaza: a skin's effects, entrances and victories", () => {
         let r = { painted: 0, most: 0 };
         expect(() => (r = play(b)), `${skin} stage ${stage}`).not.toThrow();
         expect(r.most, skin).toBeLessThanOrEqual(PLAZA_SKIN_FX_CAP);
-        if (stage === 3 && r.painted > 0) withFx++;
+        if (stage === stages.at(-1) && r.painted > 0) withFx++;
       }
     }
     expect(unowned).toBe(0);
     // Most skins have something to show (Rare and up: a trail at least).
     expect(withFx).toBeGreaterThan(skins.length / 2);
+  }, 15_000);
+
+  // A skin of each other kind (an Epic signature, a vanguard, plain detail)
+  // paints the same frames at stage 1 and stage 3, with the same dice.
+  it("a skin that isn't a Mythical draws the same at every stage", () => {
+    const kinds = [
+      (s: string) => !!SKIN_ART[s].signature,
+      (s: string) => !!SKIN_ART[s].vanguard,
+      (s: string) =>
+        !SKIN_ART[s].signature && !SKIN_ART[s].vanguard && !!SKIN_ART[s].skill,
+    ];
+    for (const kind of kinds) {
+      const skin = Object.keys(SKIN_ART).find(
+        (s) => !isMythicArt(SKIN_ART[s]) && kind(s),
+      )!;
+      expect(skin).toBeDefined();
+      const painted = [1, 3].map((stage) => {
+        let seed = 7;
+        const dice = vi.spyOn(Math, "random").mockImplementation(() => {
+          seed = (seed * 16807) % 2147483647;
+          return seed / 2147483647;
+        });
+        try {
+          return play({
+            x: 500,
+            y: 600,
+            z: 0,
+            character: championOf(skin)!,
+            skin: { skin, stage },
+          }).painted;
+        } finally {
+          dice.mockRestore();
+        }
+      });
+      expect(painted[0], skin).toBeGreaterThan(0);
+      expect(painted[1], skin).toBe(painted[0]);
+    }
   });
 
   const piecesOf = (slot: string) => [

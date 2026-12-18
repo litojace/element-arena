@@ -102,10 +102,14 @@ export function renderScale() {
 const SOFTWARE_BATTLE_PIXELS = 1_100_000;
 /** The arena box's CSS area, measured when the renderer is sized (never per frame). */
 let arenaCssArea = 0;
-/** Size the drawing buffer to the arena box at device resolution. */
-export function fitRenderer() {
-  if (!gameInstance) return;
-  arenaCssArea = $("game").clientWidth * $("game").clientHeight;
+/**
+ * Where the arena's frame sits in the battle, written for the desktop HUD's
+ * CSS (--desktop-arena-top, -width and -bottom, .desktop-hud-outside) and
+ * kept for the camera (the raid HUD's bottom, the controls' sides). The
+ * page's layout only, so it can run where the frame moves (hud-layout.ts,
+ * setCourtLayout); the renderer's buffer is fitRenderer's.
+ */
+export function placeArenaFrame() {
   const parent = $("game"),
     dpr = renderScale();
   fitDesktopBattleHud($("battle"));
@@ -131,6 +135,14 @@ export function fitRenderer() {
     "--desktop-arena-bottom",
     `${battle.bottom - frame.bottom}px`,
   );
+}
+/** Size the drawing buffer to the arena box at device resolution. */
+export function fitRenderer() {
+  if (!gameInstance) return;
+  arenaCssArea = $("game").clientWidth * $("game").clientHeight;
+  const parent = $("game"),
+    dpr = renderScale();
+  placeArenaFrame();
   const width = Math.max(1, Math.round(parent.clientWidth * dpr)),
     height = Math.max(1, Math.round(parent.clientHeight * dpr));
   const scale = gameInstance.scale;

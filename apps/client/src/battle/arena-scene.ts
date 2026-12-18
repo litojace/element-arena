@@ -216,6 +216,7 @@ import {
   desktopFill,
   controlSidesNow,
   scheduleBattleLayout,
+  setCourtLayout,
   nameplateSize,
   bearingSpot,
   nameplateFloor,
@@ -732,11 +733,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // Which ground shows, on the game's frame: the visual tests wait for it
     // (helpers.ts pushUntilBattle), and the inspector shows it.
     $("game").dataset.ground = id;
-    // The frame grows to show the stands on desktop (see .court-view in CSS).
-    document.body.classList.toggle("court-view", standsOn);
-    // A court on a computer fills the window, the camera following you as
-    // on a phone (themes/poster/battle-frame.css, desktopFill below).
-    document.body.classList.toggle("court-fill", desktopFill(standsOn));
+    // The frame grows to show the stands on desktop (.court-view in CSS); a
+    // court on a computer fills the window, the camera following you as on
+    // a phone (themes/poster/battle-frame.css, desktopFill below). The
+    // HUD's place follows in the same step (hud-layout.ts).
+    setCourtLayout(standsOn, desktopFill(standsOn));
   }
   /**
    * Blocks on show each frame: the Shifting Ruins block only while it's up,

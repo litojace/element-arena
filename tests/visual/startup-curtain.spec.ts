@@ -99,13 +99,26 @@ test("the hub is first seen complete: saved fighter, coins and profile", async (
     // before the profile is.
     await page.evaluate(() => (window as any).__sock?.fire("connect"));
     // Once the server has answered, the percentage beside the status
-    // matches the bar's own value.
+    // matches the bar as drawn (the fill, at the runner: it counts up as the
+    // runner makes its way to the bar's value), and then the value itself.
     const percent = curtain.locator(".server-startup-percent");
     await expect(percent).toHaveText(/^\d{1,3}%$/);
     const bar = curtain.locator(".server-startup-progress");
-    expect(await percent.textContent()).toBe(
-      `${await bar.getAttribute("aria-valuenow")}%`,
-    );
+    const drawn = await bar.evaluate((el) => ({
+      percent: el.parentElement!.querySelector(".server-startup-percent")!
+        .textContent,
+      shown: Number(
+        (el as HTMLElement).style.getPropertyValue("--startup-shown"),
+      ),
+    }));
+    expect(drawn.percent).toBe(`${Math.round(drawn.shown * 100)}%`);
+    await expect
+      .poll(
+        async () =>
+          (await percent.textContent()) ===
+          `${await bar.getAttribute("aria-valuenow")}%`,
+      )
+      .toBe(true);
     await page.evaluate(() => document.fonts.ready);
     await snap(page, info, "startup-curtain-loading-844x390");
     await connectUntilUncovered(page);
