@@ -149,12 +149,45 @@ it("keeps players away from the tables and the server's calls", async () => {
       `insert into public.arena_story_claims(player_id,ref,paid) values('${ana}','stage:c1-t1','{}')`,
     ),
   ).rejects.toThrow(/permission denied/);
-  // Signed out: no state at all.
+  // Signed out: no state at all, and none of the server's calls either.
   await db.exec("reset role;set role anon");
   await expect(db.query("select public.arena_story_state()")).rejects.toThrow(
     /permission denied/,
   );
+  await expect(
+    db.query("select public.arena_story_record_stage($1::jsonb)", [
+      JSON.stringify(won(ana, "c1-t1")),
+    ]),
+  ).rejects.toThrow(/permission denied/);
+  await expect(
+    db.query(`select public.arena_story_progress_of('${ana}')`),
+  ).rejects.toThrow(/permission denied/);
+  for (const table of ["arena_story_stages", "arena_story_claims"])
+    await expect(db.query(`select * from public.${table}`)).rejects.toThrow(
+      /permission denied/,
+    );
   await db.exec("reset role");
+  // What the database grants, by role: only the service role (the game
+  // server) may save a stage or read anyone's progress.
+  const may = async (role: string, fn: string) =>
+    one<boolean>(`select has_function_privilege($1, $2, 'execute') as v`, [
+      role,
+      fn,
+    ]);
+  for (const role of ["anon", "authenticated"]) {
+    expect(await may(role, "public.arena_story_record_stage(jsonb)")).toBe(
+      false,
+    );
+    expect(await may(role, "public.arena_story_progress_of(uuid)")).toBe(false);
+    expect(
+      await may(role, "public.arena_story_pay(uuid,text,jsonb,date)"),
+    ).toBe(false);
+  }
+  expect(
+    await may("service_role", "public.arena_story_record_stage(jsonb)"),
+  ).toBe(true);
+  expect(await may("authenticated", "public.arena_story_state()")).toBe(true);
+  expect(await may("anon", "public.arena_story_state()")).toBe(false);
 });
 
 it("pays a first clear once, and a replay with any champion nothing", async () => {
