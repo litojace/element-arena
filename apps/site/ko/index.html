@@ -62,8 +62,8 @@
       rel="preload"
       as="image"
       type="image/avif"
-      imagesrcset="../img/hero-dusk-960.avif 960w, ../img/hero-dusk-1536.avif 1536w, ../img/hero-dusk-2048.avif 2048w, ../img/hero-dusk-2560.avif 2560w"
-      imagesizes="100vw"
+      imagesrcset="../img/hero-dusk-960.avif 960w, ../img/hero-dusk-1536.avif 1536w, ../img/hero-dusk-2048.avif 2048w, ../img/hero-dusk-2560.avif 2560w, ../img/hero-dusk-3072.avif 3072w, ../img/hero-dusk-3840.avif 3840w"
+      imagesizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
       fetchpriority="high"
     />
     <link
@@ -179,7 +179,14 @@
             ></span>
             <picture
               class="hero-slide hero-slide-first is-on"
-              style="--fx: 0.653; --fy: 0.189; --z: 1.15; --mid: 0.72"
+              style="
+                --fx: 0.653;
+                --fy: 0.189;
+                --z: 1;
+                --mid: 0.56;
+                --face: 0.29;
+                --bleed: 0;
+              "
             >
               <source
                 type="image/avif"
@@ -187,9 +194,11 @@
                   ../img/hero-dusk-960.avif   960w,
                   ../img/hero-dusk-1536.avif 1536w,
                   ../img/hero-dusk-2048.avif 2048w,
-                  ../img/hero-dusk-2560.avif 2560w
+                  ../img/hero-dusk-2560.avif 2560w,
+                  ../img/hero-dusk-3072.avif 3072w,
+                  ../img/hero-dusk-3840.avif 3840w
                 "
-                sizes="100vw"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
               />
               <img
                 src="../img/hero-dusk-960.webp"
@@ -199,7 +208,7 @@
                   ../img/hero-dusk-2048.webp 2048w,
                   ../img/hero-dusk-2560.webp 2560w
                 "
-                sizes="100vw"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
                 width="1536"
                 height="1024"
                 alt="노을 진 콜로세움에서 Halcyra의 빛줄기를 피하는 Coilemur"
@@ -213,20 +222,21 @@
               style="
                 --fx: 0.462;
                 --fy: 0.109;
-                --z: 1.15;
-                --mid: 0.48;
-                --mid-land: 0.55;
+                --z: 1;
+                --mid: 0.49;
+                --face: 0.21;
+                --bleed: 1;
               "
             >
               <source
                 type="image/avif"
-                data-srcset="../img/gallery/duel-corsairs-960.avif 960w, ../img/gallery/duel-corsairs-1536.avif 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/duel-corsairs-960.avif 960w, ../img/gallery/duel-corsairs-1536.avif 1536w, ../img/gallery/duel-corsairs-2048.avif 2048w, ../img/gallery/duel-corsairs-2560.avif 2560w, ../img/gallery/duel-corsairs-3072.avif 3072w, ../img/gallery/duel-corsairs-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
               />
               <img
                 data-src="../img/gallery/duel-corsairs-960.webp"
-                data-srcset="../img/gallery/duel-corsairs-960.webp 960w, ../img/gallery/duel-corsairs-1536.webp 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/duel-corsairs-960.webp 960w, ../img/gallery/duel-corsairs-1536.webp 1536w, ../img/gallery/duel-corsairs-2048.webp 2048w, ../img/gallery/duel-corsairs-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
                 width="1536"
                 height="1024"
                 alt="하늘 해적 차림의 Voltkit과 Tidefin이 노을 진 콜로세움에서 번개와 물로 맞붙어요"
@@ -236,17 +246,24 @@
             <picture
               class="hero-slide"
               aria-hidden="true"
-              style="--fx: 0; --fy: 0.108; --z: 1.043; --mid: 0.23"
+              style="
+                --fx: 0;
+                --fy: 0.108;
+                --z: 1.043;
+                --mid: 0.21;
+                --face: 0.06;
+                --bleed: 2;
+              "
             >
               <source
                 type="image/avif"
-                data-srcset="../img/gallery/rest-sky-harbour-960.avif 960w, ../img/gallery/rest-sky-harbour-1536.avif 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-sky-harbour-960.avif 960w, ../img/gallery/rest-sky-harbour-1536.avif 1536w, ../img/gallery/rest-sky-harbour-2048.avif 2048w, ../img/gallery/rest-sky-harbour-2560.avif 2560w, ../img/gallery/rest-sky-harbour-3072.avif 3072w, ../img/gallery/rest-sky-harbour-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
               />
               <img
                 data-src="../img/gallery/rest-sky-harbour-960.webp"
-                data-srcset="../img/gallery/rest-sky-harbour-960.webp 960w, ../img/gallery/rest-sky-harbour-1536.webp 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-sky-harbour-960.webp 960w, ../img/gallery/rest-sky-harbour-1536.webp 1536w, ../img/gallery/rest-sky-harbour-2048.webp 2048w, ../img/gallery/rest-sky-harbour-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
                 width="1536"
                 height="1024"
                 alt="하늘 해적 차림의 Sunbara와 Astrabun이 떠다니는 섬 위 선착장에서 쉬어요"
@@ -256,17 +273,24 @@
             <picture
               class="hero-slide"
               aria-hidden="true"
-              style="--fx: 0.5; --fy: 0; --z: 1; --mid: 0.54"
+              style="
+                --fx: 0.5;
+                --fy: 0;
+                --z: 1;
+                --mid: 0.5;
+                --face: 0.07;
+                --bleed: 3;
+              "
             >
               <source
                 type="image/avif"
-                data-srcset="../img/gallery/ffa-ember-forge-960.avif 960w, ../img/gallery/ffa-ember-forge-1536.avif 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/ffa-ember-forge-960.avif 960w, ../img/gallery/ffa-ember-forge-1536.avif 1536w, ../img/gallery/ffa-ember-forge-2048.avif 2048w, ../img/gallery/ffa-ember-forge-2560.avif 2560w, ../img/gallery/ffa-ember-forge-3072.avif 3072w, ../img/gallery/ffa-ember-forge-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
               />
               <img
                 data-src="../img/gallery/ffa-ember-forge-960.webp"
-                data-srcset="../img/gallery/ffa-ember-forge-960.webp 960w, ../img/gallery/ffa-ember-forge-1536.webp 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/ffa-ember-forge-960.webp 960w, ../img/gallery/ffa-ember-forge-1536.webp 1536w, ../img/gallery/ffa-ember-forge-2048.webp 2048w, ../img/gallery/ffa-ember-forge-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
                 width="1536"
                 height="1024"
                 alt="Cindrake, Wombolder, Tidefin, Duskveil이 불씨 대장간의 화로 사이에서 난투를 벌여요"
@@ -276,17 +300,24 @@
             <picture
               class="hero-slide"
               aria-hidden="true"
-              style="--fx: 0.5; --fy: 0.207; --z: 1; --mid: 0.355"
+              style="
+                --fx: 0.5;
+                --fy: 0.207;
+                --z: 1;
+                --mid: 0.375;
+                --face: 0.19;
+                --bleed: 4;
+              "
             >
               <source
                 type="image/avif"
-                data-srcset="../img/gallery/rest-hoi-an-960.avif 960w, ../img/gallery/rest-hoi-an-1536.avif 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-hoi-an-960.avif 960w, ../img/gallery/rest-hoi-an-1536.avif 1536w, ../img/gallery/rest-hoi-an-2048.avif 2048w, ../img/gallery/rest-hoi-an-2560.avif 2560w, ../img/gallery/rest-hoi-an-3072.avif 3072w, ../img/gallery/rest-hoi-an-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
               />
               <img
                 data-src="../img/gallery/rest-hoi-an-960.webp"
-                data-srcset="../img/gallery/rest-hoi-an-960.webp 960w, ../img/gallery/rest-hoi-an-1536.webp 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-hoi-an-960.webp 960w, ../img/gallery/rest-hoi-an-1536.webp 1536w, ../img/gallery/rest-hoi-an-2048.webp 2048w, ../img/gallery/rest-hoi-an-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
                 width="1536"
                 height="1024"
                 alt="Mossloth와 Lumoth가 오래된 강변 마을의 등불 켜진 운하 옆에서 쉬어요"
@@ -299,20 +330,21 @@
               style="
                 --fx: 0.5;
                 --fy: 0;
-                --z: 1.067;
-                --mid: 0.505;
-                --mid-land: 0.58;
+                --z: 1;
+                --mid: 0.53;
+                --face: 0.11;
+                --bleed: 5;
               "
             >
               <source
                 type="image/avif"
-                data-srcset="../img/gallery/ffa-tide-pools-960.avif 960w, ../img/gallery/ffa-tide-pools-1536.avif 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/ffa-tide-pools-960.avif 960w, ../img/gallery/ffa-tide-pools-1536.avif 1536w, ../img/gallery/ffa-tide-pools-2048.avif 2048w, ../img/gallery/ffa-tide-pools-2560.avif 2560w, ../img/gallery/ffa-tide-pools-3072.avif 3072w, ../img/gallery/ffa-tide-pools-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
               />
               <img
                 data-src="../img/gallery/ffa-tide-pools-960.webp"
-                data-srcset="../img/gallery/ffa-tide-pools-960.webp 960w, ../img/gallery/ffa-tide-pools-1536.webp 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/ffa-tide-pools-960.webp 960w, ../img/gallery/ffa-tide-pools-1536.webp 1536w, ../img/gallery/ffa-tide-pools-2048.webp 2048w, ../img/gallery/ffa-tide-pools-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
                 width="1536"
                 height="1024"
                 alt="Glacelle, Shadopus, Pangrove, Halcyra가 해변의 소용돌이 주위에서 싸워요"
@@ -322,17 +354,24 @@
             <picture
               class="hero-slide"
               aria-hidden="true"
-              style="--fx: 0; --fy: 0; --z: 1.043; --mid: 0.285"
+              style="
+                --fx: 0;
+                --fy: 0;
+                --z: 1.043;
+                --mid: 0.3;
+                --face: 0.13;
+                --bleed: 6;
+              "
             >
               <source
                 type="image/avif"
-                data-srcset="../img/gallery/rest-aurora-960.avif 960w, ../img/gallery/rest-aurora-1536.avif 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-aurora-960.avif 960w, ../img/gallery/rest-aurora-1536.avif 1536w, ../img/gallery/rest-aurora-2048.avif 2048w, ../img/gallery/rest-aurora-2560.avif 2560w, ../img/gallery/rest-aurora-3072.avif 3072w, ../img/gallery/rest-aurora-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
               />
               <img
                 data-src="../img/gallery/rest-aurora-960.webp"
-                data-srcset="../img/gallery/rest-aurora-960.webp 960w, ../img/gallery/rest-aurora-1536.webp 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-aurora-960.webp 960w, ../img/gallery/rest-aurora-1536.webp 1536w, ../img/gallery/rest-aurora-2048.webp 2048w, ../img/gallery/rest-aurora-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
                 width="1536"
                 height="1024"
                 alt="Halcyra와 Auralynx가 눈 덮인 호수 위로 펼쳐진 오로라를 바라봐요"
@@ -345,20 +384,21 @@
               style="
                 --fx: 0.98;
                 --fy: 0;
-                --z: 1.021;
-                --mid: 0.525;
-                --mid-land: 0.6;
+                --z: 1;
+                --mid: 0.535;
+                --face: 0.16;
+                --bleed: 7;
               "
             >
               <source
                 type="image/avif"
-                data-srcset="../img/gallery/ffa-shifting-ruins-960.avif 960w, ../img/gallery/ffa-shifting-ruins-1536.avif 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/ffa-shifting-ruins-960.avif 960w, ../img/gallery/ffa-shifting-ruins-1536.avif 1536w, ../img/gallery/ffa-shifting-ruins-2048.avif 2048w, ../img/gallery/ffa-shifting-ruins-2560.avif 2560w, ../img/gallery/ffa-shifting-ruins-3072.avif 3072w, ../img/gallery/ffa-shifting-ruins-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
               />
               <img
                 data-src="../img/gallery/ffa-shifting-ruins-960.webp"
-                data-srcset="../img/gallery/ffa-shifting-ruins-960.webp 960w, ../img/gallery/ffa-shifting-ruins-1536.webp 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/ffa-shifting-ruins-960.webp 960w, ../img/gallery/ffa-shifting-ruins-1536.webp 1536w, ../img/gallery/ffa-shifting-ruins-2048.webp 2048w, ../img/gallery/ffa-shifting-ruins-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
                 width="1536"
                 height="1024"
                 alt="Coilemur, Pyranda, Auralynx, Astrabun이 햇살 가득한 유적에서 궁극기를 터뜨려요"
@@ -368,17 +408,24 @@
             <picture
               class="hero-slide"
               aria-hidden="true"
-              style="--fx: 0.5; --fy: 0.112; --z: 1; --mid: 0.49"
+              style="
+                --fx: 0.5;
+                --fy: 0.112;
+                --z: 1;
+                --mid: 0.47;
+                --face: 0.15;
+                --bleed: 8;
+              "
             >
               <source
                 type="image/avif"
-                data-srcset="../img/gallery/rest-market-960.avif 960w, ../img/gallery/rest-market-1536.avif 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-market-960.avif 960w, ../img/gallery/rest-market-1536.avif 1536w, ../img/gallery/rest-market-2048.avif 2048w, ../img/gallery/rest-market-2560.avif 2560w, ../img/gallery/rest-market-3072.avif 3072w, ../img/gallery/rest-market-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
               />
               <img
                 data-src="../img/gallery/rest-market-960.webp"
-                data-srcset="../img/gallery/rest-market-960.webp 960w, ../img/gallery/rest-market-1536.webp 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-market-960.webp 960w, ../img/gallery/rest-market-1536.webp 1536w, ../img/gallery/rest-market-2048.webp 2048w, ../img/gallery/rest-market-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
                 width="1536"
                 height="1024"
                 alt="Mossloth, Sunbara, Lumoth가 햇살 좋은 시장 가판대에서 과일을 골라요"
@@ -388,17 +435,24 @@
             <picture
               class="hero-slide"
               aria-hidden="true"
-              style="--fx: 0; --fy: 0.062; --z: 1.15; --mid: 0.27"
+              style="
+                --fx: 0;
+                --fy: 0.062;
+                --z: 1.15;
+                --mid: 0.28;
+                --face: 0.15;
+                --bleed: 9;
+              "
             >
               <source
                 type="image/avif"
-                data-srcset="../img/gallery/rest-moonlit-ruins-960.avif 960w, ../img/gallery/rest-moonlit-ruins-1536.avif 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-moonlit-ruins-960.avif 960w, ../img/gallery/rest-moonlit-ruins-1536.avif 1536w, ../img/gallery/rest-moonlit-ruins-2048.avif 2048w, ../img/gallery/rest-moonlit-ruins-2560.avif 2560w, ../img/gallery/rest-moonlit-ruins-3072.avif 3072w, ../img/gallery/rest-moonlit-ruins-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
               />
               <img
                 data-src="../img/gallery/rest-moonlit-ruins-960.webp"
-                data-srcset="../img/gallery/rest-moonlit-ruins-960.webp 960w, ../img/gallery/rest-moonlit-ruins-1536.webp 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-moonlit-ruins-960.webp 960w, ../img/gallery/rest-moonlit-ruins-1536.webp 1536w, ../img/gallery/rest-moonlit-ruins-2048.webp 2048w, ../img/gallery/rest-moonlit-ruins-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
                 width="1536"
                 height="1024"
                 alt="Lumoth와 Duskveil이 풀이 무성한 유적의 달빛 연못가에서 쉬어요"
@@ -408,17 +462,24 @@
             <picture
               class="hero-slide"
               aria-hidden="true"
-              style="--fx: 0; --fy: 0.333; --z: 1.15; --mid: 0.605"
+              style="
+                --fx: 0;
+                --fy: 0.333;
+                --z: 1.15;
+                --mid: 0.615;
+                --face: 0.43;
+                --bleed: 10;
+              "
             >
               <source
                 type="image/avif"
-                data-srcset="../img/gallery/rest-ring-toss-960.avif 960w, ../img/gallery/rest-ring-toss-1536.avif 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-ring-toss-960.avif 960w, ../img/gallery/rest-ring-toss-1536.avif 1536w, ../img/gallery/rest-ring-toss-2048.avif 2048w, ../img/gallery/rest-ring-toss-2560.avif 2560w, ../img/gallery/rest-ring-toss-3072.avif 3072w, ../img/gallery/rest-ring-toss-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
               />
               <img
                 data-src="../img/gallery/rest-ring-toss-960.webp"
-                data-srcset="../img/gallery/rest-ring-toss-960.webp 960w, ../img/gallery/rest-ring-toss-1536.webp 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-ring-toss-960.webp 960w, ../img/gallery/rest-ring-toss-1536.webp 1536w, ../img/gallery/rest-ring-toss-2048.webp 2048w, ../img/gallery/rest-ring-toss-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
                 width="1536"
                 height="1024"
                 alt="Voltkit과 Astrabun이 해 질 녘 바닷가 축제에서 링 던지기를 해요"
@@ -428,17 +489,24 @@
             <picture
               class="hero-slide"
               aria-hidden="true"
-              style="--fx: 0; --fy: 0.636; --z: 1.15; --mid: 0.3"
+              style="
+                --fx: 0;
+                --fy: 0.636;
+                --z: 1.15;
+                --mid: 0.3;
+                --face: 0.15;
+                --bleed: 11;
+              "
             >
               <source
                 type="image/avif"
-                data-srcset="../img/gallery/rest-vanguard-hill-960.avif 960w, ../img/gallery/rest-vanguard-hill-1536.avif 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-vanguard-hill-960.avif 960w, ../img/gallery/rest-vanguard-hill-1536.avif 1536w, ../img/gallery/rest-vanguard-hill-2048.avif 2048w, ../img/gallery/rest-vanguard-hill-2560.avif 2560w, ../img/gallery/rest-vanguard-hill-3072.avif 3072w, ../img/gallery/rest-vanguard-hill-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
               />
               <img
                 data-src="../img/gallery/rest-vanguard-hill-960.webp"
-                data-srcset="../img/gallery/rest-vanguard-hill-960.webp 960w, ../img/gallery/rest-vanguard-hill-1536.webp 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-vanguard-hill-960.webp 960w, ../img/gallery/rest-vanguard-hill-1536.webp 1536w, ../img/gallery/rest-vanguard-hill-2048.webp 2048w, ../img/gallery/rest-vanguard-hill-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
                 width="1536"
                 height="1024"
                 alt="Terradon과 Glacelle이 노을 진 골짜기 위 나무 아래에서 쉬어요"
@@ -452,19 +520,20 @@
                 --fx: 0;
                 --fy: 0.572;
                 --z: 1.15;
-                --mid: 0.36;
-                --mid-land: 0.45;
+                --mid: 0.37;
+                --face: 0.23;
+                --bleed: 12;
               "
             >
               <source
                 type="image/avif"
-                data-srcset="../img/gallery/rest-picnic-960.avif 960w, ../img/gallery/rest-picnic-1536.avif 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-picnic-960.avif 960w, ../img/gallery/rest-picnic-1536.avif 1536w, ../img/gallery/rest-picnic-2048.avif 2048w, ../img/gallery/rest-picnic-2560.avif 2560w, ../img/gallery/rest-picnic-3072.avif 3072w, ../img/gallery/rest-picnic-3840.avif 3840w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
               />
               <img
                 data-src="../img/gallery/rest-picnic-960.webp"
-                data-srcset="../img/gallery/rest-picnic-960.webp 960w, ../img/gallery/rest-picnic-1536.webp 1536w"
-                sizes="100vw"
+                data-srcset="../img/gallery/rest-picnic-960.webp 960w, ../img/gallery/rest-picnic-1536.webp 1536w, ../img/gallery/rest-picnic-2048.webp 2048w, ../img/gallery/rest-picnic-2560.webp 2560w"
+                sizes="(max-width: 759px) and (min-height: 501px) 160vw, max(100vw, 150vh)"
                 width="1536"
                 height="1024"
                 alt="Terradon과 Glacelle이 풀밭에서 피크닉을 하며 연을 날려요"

@@ -402,19 +402,18 @@ test.describe("website", () => {
   // pixels it is drawn at (its drawn size times the screen's density, a
   // little slack for rounding), on a 3x phone both ways and a 2x desktop.
   //
-  // One exception, the full-bleed hero's paintings (.hero-slide): the
-  // game's loading paintings are at most 1536 px (make-images.py, no larger
-  // master), and covering the whole first screen draws them up to 1.9x past
-  // that on a 3x phone held sideways and a 2x desktop (1x desktops and
-  // upright phones are sharp). The owner approved #1439 with that hero
-  // (18 Dec, 6:12 AM PT, through the lead); they named no fix, so the lead
-  // chose to accept the upscale on the hero alone. It is still capped at 2x
-  // past its pixels, so it cannot quietly get worse.
-  const HERO_UPSCALE_CAP = 2;
+  // The full-bleed hero's paintings (.hero-slide) have a little slack: the
+  // owner found them blurry on a 1694 x 1270 window (18 Dec), so each now
+  // comes in widths up to 3840 px from a 4x master (make-images.py,
+  // PAINTING_MASTERS), and none is drawn more than 1.2x past its file's
+  // pixels: srcset steps and the slow drift's 3% need the rest.
+  const HERO_UPSCALE_CAP = 1.2;
   for (const [w, h, dpr] of [
     [390, 844, 3],
     [852, 393, 3],
     [1440, 900, 2],
+    [1694, 1270, 1],
+    [1694, 1270, 2],
   ])
     test(`every picture is sharp at ${w}x${h} (${dpr}x)`, async ({
       browser,
@@ -453,7 +452,7 @@ test.describe("website", () => {
                     ? r.height * fileRatio
                     : r.width;
                 const enough = img.closest(".hero-slide")
-                  ? file.naturalWidth * cap >= drawn * dpr
+                  ? file.naturalWidth * cap >= r.width * dpr
                   : file.naturalWidth >= drawn * dpr * 0.9;
                 if (!enough)
                   out.push(
@@ -538,47 +537,56 @@ test.describe("website", () => {
 
   // The hero's paintings (owner, 4 Dec: "some have too much left over at
   // the bottom; fix the crop"): each is framed round its fighters with its
-  // own --fx, --fy and --z, never zoomed past 1.15 (sharp from a 1536 px
-  // painting on a 2x desktop) and never leaving a gap at an edge but the
-  // left, which fades into the words' ink.
-  test("each hero painting is framed round its fighters, with no gap", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await openSite(page);
-    const slides = await page.locator(".hero-slide").evaluateAll((els) =>
-      els.map((el) => {
-        const cs = getComputedStyle(el);
-        // The frame's inside, within its border.
-        const frame = el.parentElement!;
-        const box = frame.getBoundingClientRect();
-        const art = {
-          left: box.left + frame.clientLeft,
-          top: box.top + frame.clientTop,
-          right: box.left + frame.clientLeft + frame.clientWidth,
-          bottom: box.top + frame.clientTop + frame.clientHeight,
-        };
-        const img = el.querySelector("img")!.getBoundingClientRect();
-        return {
-          set: ["--fx", "--fy", "--z"].every((k) => cs.getPropertyValue(k)),
-          z: Number(cs.getPropertyValue("--z")),
-          // Its left edge may stand inside the words' ink (it slides
-          // right to keep its fighters clear of them), never past half way.
-          covers:
-            img.left <= art.left + (art.right - art.left) / 2 &&
-            img.top <= art.top + 0.5 &&
-            img.right >= art.right - 0.5 &&
-            img.bottom >= art.bottom - 0.5,
-        };
-      }),
-    );
-    expect(slides.length).toBe(13);
-    for (const [i, s] of slides.entries()) {
-      expect(s.set, `slide ${i + 1}`).toBe(true);
-      expect(s.z, `slide ${i + 1}`).toBeLessThanOrEqual(1.15);
-      expect(s.covers, `slide ${i + 1}`).toBe(true);
-    }
-  });
+  // own --fx, --fy and --z (at most 1.15) and covers the frame, but where it
+  // slides right to clear the words: there its bleed, its own edge mirrored
+  // and blurred, fills in to the window's left edge (owner, 18 Dec: never a
+  // band of ink).
+  for (const [w, h] of [
+    [1440, 900],
+    [1694, 1270],
+    [2560, 1440],
+  ])
+    test(`each hero painting fills its frame, its bleed left of it, ${w}x${h}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      const slides = await page.locator(".hero-slide").evaluateAll((els) =>
+        els.map((el) => {
+          const cs = getComputedStyle(el);
+          const art = el.parentElement!.getBoundingClientRect();
+          const img = el.querySelector("img")!.getBoundingClientRect();
+          // The bleed's right edge: its row is twice the painting's width,
+          // the mirror then the painting, set a painting's width left of it.
+          const [bx] = cs.backgroundPosition.split(" ").map(parseFloat);
+          const bw = parseFloat(cs.backgroundSize.split(" ")[0]);
+          return {
+            set: ["--fx", "--fy", "--z", "--mid", "--face", "--bleed"].every(
+              (k) => cs.getPropertyValue(k),
+            ),
+            z: Number(cs.getPropertyValue("--z")),
+            bleed: cs.backgroundImage.includes("bleed.webp"),
+            covers:
+              img.top <= art.top + 0.5 &&
+              img.right >= art.right - 0.5 &&
+              img.bottom >= art.bottom - 0.5,
+            // Left of the painting, the bleed reaches the frame's edge and
+            // meets the painting where it starts.
+            filled:
+              img.left <= art.left + 0.5 ||
+              (bx <= 0.5 && Math.abs(art.left + bx + bw / 2 - img.left) <= 1),
+          };
+        }),
+      );
+      expect(slides.length).toBe(13);
+      for (const [i, s] of slides.entries()) {
+        expect(s.set, `slide ${i + 1}`).toBe(true);
+        expect(s.z, `slide ${i + 1}`).toBeLessThanOrEqual(1.15);
+        expect(s.bleed, `slide ${i + 1}`).toBe(true);
+        expect(s.covers, `slide ${i + 1}`).toBe(true);
+        expect(s.filled, `slide ${i + 1}`).toBe(true);
+      }
+    });
 
   // The fighters stay clear of the words (lead, 18 Dec: a New chip sat on
   // a fighter's face). Held upright, the painting starts under the chips;
@@ -605,35 +613,82 @@ test.describe("website", () => {
     }
   });
 
+  // Wide, every slide's leftmost face (--face, a share of the painting's
+  // width) stands right of the words, in the longest languages too (lead,
+  // 18 Dec: the owner's 1694 x 1270 window put a fighter under them).
   for (const [w, h] of [
     [667, 375],
     [844, 390],
+    [1280, 800],
     [1440, 900],
+    [1694, 1270],
+    [1920, 1080],
+    [2560, 1440],
   ])
-    test(`each painting's fighters stand right of the words, ${w}x${h}`, async ({
+    test(`each painting's faces stand right of the words, ${w}x${h}`, async ({
       page,
     }) => {
       await page.setViewportSize({ width: w, height: h });
-      await openSite(page);
-      const rows = await page.locator(".hero-slide").evaluateAll((els) => {
-        const words = Math.max(
-          ...[".hero h1", ".hero .cta"].map(
-            (s) => document.querySelector(s)!.getBoundingClientRect().right,
-          ),
-        );
-        return els.map((el) => {
-          const cs = getComputedStyle(el);
-          const mid = Number(
-            cs.getPropertyValue(innerHeight <= 500 ? "--mid-land" : "--mid") ||
-              cs.getPropertyValue("--mid"),
+      for (const lang of ["", "es/", "vi/"]) {
+        await openSite(page, lang);
+        await page.evaluate(() => document.fonts.ready);
+        const rows = await page.locator(".hero-slide").evaluateAll((els) => {
+          const words = Math.max(
+            ...[".hero h1", ".hero .cta", ".hero .lede"].map(
+              (s) => document.querySelector(s)!.getBoundingClientRect().right,
+            ),
           );
-          const img = el.querySelector("img")!.getBoundingClientRect();
-          return { at: Math.round(img.left + mid * img.width), words };
+          return els.map((el) => {
+            const face = Number(
+              getComputedStyle(el).getPropertyValue("--face"),
+            );
+            const img = el.querySelector("img")!.getBoundingClientRect();
+            return { at: Math.round(img.left + face * img.width), words };
+          });
         });
-      });
-      for (const [i, r] of rows.entries())
-        expect(r.at, `slide ${i + 1}`).toBeGreaterThan(r.words);
+        for (const [i, r] of rows.entries())
+          expect(r.at, `${lang || "en/"} slide ${i + 1}`).toBeGreaterThan(
+            r.words,
+          );
+      }
     });
+
+  // The hero's words read on every painting, not only the first (owner,
+  // 18 Dec: the ink behind them is now a soft gradient, not a band).
+  test.describe("the hero's words on every painting", () => {
+    // The measure hides the words with a style of its own, which the live
+    // CSP would refuse (as in "easy to read", below).
+    test.use({ bypassCSP: true });
+    for (const [w, h] of [
+      [1440, 900],
+      [1694, 1270],
+    ])
+      test(`the hero's words keep their contrast on every painting, ${w}x${h}`, async ({
+        page,
+      }) => {
+        test.setTimeout(180_000);
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.setViewportSize({ width: w, height: h });
+        await openSite(page);
+        await page.evaluate(() => document.fonts.ready);
+        const n = await page.locator(".hero-slide").count();
+        const low: string[] = [];
+        for (let i = 1; i <= n; i++) {
+          if (i > 1) {
+            await page.locator('.hero-step[data-turn="1"]').click();
+            await expect(page.locator(".hero-at")).toHaveText(String(i));
+          }
+          await page.evaluate(() =>
+            document
+              .querySelector<HTMLImageElement>(".hero-slide.is-on img")!
+              .decode(),
+          );
+          await settle(page);
+          low.push(...(await lowContrast(page, `slide ${i}`)));
+        }
+        expect(low).toEqual([]);
+      });
+  });
 
   // The game left open beta (owner, 8 Dec 2026): the hero keeps its one
   // "Free to play" sticker, and the line under it no longer says beta.

@@ -104,6 +104,17 @@
   --display: "Anton", "Arial Narrow", "Roboto Condensed", Impact, sans-serif;
   --body: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --bar-h: 60px;
+  /* The page's side margin, shared by the bar and the hero's words so they
+     start on one edge (owner, 18 Dec: the page read as pushed right): 20 px
+     on a phone, 4% of a wide window, and centred past 1600 px. In vw, so
+     the hero's paintings can reckon with it too. */
+  --gutter: max(20px, 4vw, calc((100vw - 1600px) / 2));
+  /* How wide the hero's words run, and where they end: the ink behind them
+     reaches past that edge, and the paintings keep faces clear of it. */
+  --words-w: min(46vw, 600px);
+  --words-end: calc(
+    max(var(--gutter), env(safe-area-inset-left, 0px)) + var(--words-w)
+  );
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-snap: cubic-bezier(0.7, 0, 0.2, 1);
   /* Halftone: the Lobby's dots. */
@@ -234,10 +245,8 @@ body::before {
   align-items: center;
   gap: 12px;
   height: calc(var(--bar-h) - 3px);
-  max-width: 1180px;
-  margin-inline: auto;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
 }
 .brand {
   display: flex;
@@ -266,7 +275,7 @@ body::before {
   place-items: center;
   min-height: 44px;
   padding: 0 12px;
-  color: var(--dim);
+  color: var(--paper);
   text-decoration: none;
   font: 400 1.02rem/1 var(--display);
   letter-spacing: 0.06em;
@@ -470,12 +479,14 @@ body::before {
   z-index: -1;
 }
 .hero-art {
-  --zoom: 1;
   position: absolute;
   inset: 0;
   display: block;
   overflow: hidden;
   background: var(--ink);
+  /* Its slides size the painting from the frame's own width and height
+     (cqw, cqh: "Hero gallery", below). */
+  container-type: size;
 }
 /* The ink under the words: down from the top on a phone held upright,
    across from the left elsewhere; and a fade at the foot into the page. */
@@ -500,7 +511,7 @@ body::before {
   position: absolute;
   z-index: 3;
   top: calc(var(--bar-h) + env(safe-area-inset-top, 0px) + 14px);
-  right: max(16px, env(safe-area-inset-right, 0px));
+  right: max(var(--gutter), env(safe-area-inset-right, 0px));
   display: flex;
   align-items: center;
   gap: 12px;
@@ -529,8 +540,8 @@ body::before {
 .hero > .fine {
   position: relative;
   z-index: 4;
-  padding-left: max(20px, env(safe-area-inset-left, 0px));
-  padding-right: max(20px, env(safe-area-inset-right, 0px));
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
 }
 /* The wordmark with its "CREATURE BATTLES" ribbon (marketing art, owner's
    pick, 8 Dec 2026; scripts/wordmark/build.py). */
@@ -659,7 +670,7 @@ body::before {
     padding-top: calc(var(--bar-h) + env(safe-area-inset-top, 0px) + 62px);
   }
   .stickers {
-    left: max(20px, env(safe-area-inset-left, 0px));
+    left: max(var(--gutter), env(safe-area-inset-left, 0px));
     right: auto;
   }
   /* Room for the fighters: the bar names the game, and the Mobile band
@@ -689,27 +700,31 @@ body::before {
   .hero {
     align-content: center;
     padding-bottom: 76px;
+    /* A window taller than a painting (3:2), as a 1694 x 1270 one: the
+       hero keeps the painting's own shape, so it fills it edge to edge and
+       a duel's two fighters both stand right of the words (owner, 18 Dec);
+       the page's next section starts under it. */
+    min-height: min(100svh, max(640px, 100vw / 1.5));
   }
   .hero-in,
   .hero > .new,
   .hero > .fine {
-    max-width: min(46%, 640px);
-    padding-left: max(
-      20px,
-      env(safe-area-inset-left, 0px),
-      calc((100% - 1140px) / 2)
-    );
+    max-width: var(--words-w);
     padding-right: 0;
     box-sizing: content-box;
   }
+  /* The ink under the words only (owner, 18 Dec: a black band covered the
+     left half): lighter in the margin, even behind them, gone a little past
+     their right edge. The bleed (below) keeps the painting's colour under
+     it. */
   .hero-art::after {
     background:
       linear-gradient(
         to right,
-        rgb(13 13 15 / 0.94) 0%,
-        rgb(13 13 15 / 0.82) 34%,
-        rgb(13 13 15 / 0.25) 58%,
-        transparent 70%
+        rgb(13 13 15 / 0.45) 0,
+        rgb(13 13 15 / 0.74) calc(var(--words-end) - var(--words-w)),
+        rgb(13 13 15 / 0.62) calc(var(--words-end) - var(--words-w) * 0.2),
+        rgb(13 13 15 / 0) calc(var(--words-end) + 14vw)
       ),
       linear-gradient(to top, var(--ink) 0%, transparent 16%);
   }
@@ -723,8 +738,8 @@ body::before {
     padding-top: calc(var(--bar-h) + env(safe-area-inset-top, 0px) + 12px);
     padding-bottom: 14px;
   }
-  .hero-in {
-    max-width: min(58%, 560px);
+  :root {
+    --words-w: min(58vw, 560px);
   }
   /* What's new on one row, left of the gallery's controls. */
   .hero > .new {
@@ -778,15 +793,37 @@ body::before {
 
 /* ---------- Hero gallery: the game's loading paintings in turn ----------
    (owner, 29 Nov). The one on show fades in over the last and drifts a
-   little closer. The first keeps its own framing above; the others fill
-   the frame, scaled just enough to cover it, never more (owner: "zoom in
-   just enough to fill the frame", no blur at the sides). */
+   little closer. Each fills the frame, scaled just enough to cover it
+   (owner: "zoom in just enough to fill the frame") times its own --z. */
 .hero-slide {
   position: absolute;
   inset: 0;
   display: block;
   opacity: 0;
   transition: opacity 1.1s var(--ease-out);
+  /* The painting as drawn (every painting is 3:2): just big enough to
+     cover the frame, times --z (owner, 4 Dec: "some have too much left
+     over at the bottom; fix the crop"), so the fighters fill it with room
+     above their heads and their feet in it (docs/website.md, Round 8). */
+  --hp: max(
+    calc(var(--z, 1) * 100cqh),
+    calc(var(--z, 1) * 100cqw / 1.5)
+  );
+  --wp: calc(var(--hp) * 1.5);
+  /* Where it sits: --fx and --fy from 0 (its left or top edge in the
+     window) to 1 (its right or bottom edge); wide, further right where the
+     words need the room (below). */
+  --x: calc(var(--fx, 0.5) * (100cqw - var(--wp)));
+  --y: calc(var(--fy, 0.5) * (100cqh - var(--hp)));
+  /* Left of a painting slid right, its bleed: the painting mirrored, then
+     itself, blurred (img/gallery/bleed.webp, one row per slide in --bleed
+     order, make-images.py). The mirror runs its colour on to the window's
+     edge under the words instead of a band of ink (owner, 18 Dec); the
+     blurred copy lies under the painting, where its edge fades. */
+  background: url(img/gallery/bleed.webp) no-repeat;
+  background-size: calc(var(--wp) * 2) calc(var(--hp) * var(--bleed-rows, 13));
+  background-position: calc(var(--x) - var(--wp))
+    calc(var(--y) - var(--bleed, 0) * var(--hp));
 }
 .hero-slide.is-on {
   z-index: 1;
@@ -797,50 +834,61 @@ body::before {
   opacity: 1;
   transition: none;
 }
-/* Each painting framed round its fighters (owner, 4 Dec: "some have too
-   much left over at the bottom; fix the crop"). The frame is 1.9:1, wider
-   than a painting (3:2), so the painting covers it by width and shows about
-   four fifths of its height; --fy is where that window sits (0 the top, 1
-   the bottom), --fx where it sits sideways once zoomed, and --z a little
-   zoom (at most 1.15, so a 1536 px painting is never drawn past its own
-   pixels on a 2x desktop) where the fighters are small. The values are
-   picked per painting so the fighters fill the frame with room above their
-   heads and their feet in it (docs/website.md, Round 8). */
 .hero-slide img {
   position: absolute;
-  width: calc(100% * var(--zoom, var(--z, 1)));
-  height: calc(100% * var(--zoom, var(--z, 1)));
+  left: var(--x);
+  top: var(--y);
+  width: var(--wp);
+  height: var(--hp);
   max-width: none;
-  left: calc((1 - var(--zoom, var(--z, 1))) * var(--fx, 0.5) * 100%);
-  top: calc((1 - var(--zoom, var(--z, 1))) * var(--fy, 0.5) * 100%);
-  object-fit: cover;
-  /* Its focal point: where its fighters are, so a crop keeps them. */
-  object-position: calc(var(--fx, 0.5) * 100%) calc(var(--fy, 0.5) * 100%);
+  /* Its left edge melts into its bleed: from where it comes into view,
+     over a tenth of its width. */
+  --melt: max(0px, -1 * var(--x) - 0.1 * var(--wp));
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent var(--melt),
+    #000 calc(var(--melt) + 0.1 * var(--wp))
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent var(--melt),
+    #000 calc(var(--melt) + 0.1 * var(--wp))
+  );
 }
-:root:not([data-motion="paused"]) .hero-slide.is-on img,
-:root:not([data-motion="paused"]) .hero-slide.was-on img {
+/* The drift scales the slide, its bleed with it, so the two stay joined. */
+:root:not([data-motion="paused"]) .hero-slide.is-on,
+:root:not([data-motion="paused"]) .hero-slide.was-on {
   animation: hero-drift 9s linear both;
 }
 :root[data-motion="paused"] .hero-slide {
   transition: none;
 }
 /* Wide screens and phones held sideways: the words take the left, so a
-   painting slides right until its fighters' middle (--mid on each slide,
-   from make-images.py GALLERY) stands at 72% of the frame (80% on a phone
-   held sideways), its faces clear of the words (lead, 18 Dec). A wide pair
-   has its own point for a phone held sideways (--mid-land), so both stay
-   in its narrower frame. Its left edge fades into the ink there. */
+   painting slides right (its bleed filling in behind) as far as the first
+   of these asks (lead, 18 Dec: no face under the words):
+   - its fighters in the middle of the room right of the words (--mid, the
+     middle of the fighters as a share of the painting's width);
+   - its leftmost fighter's face clear of the words, with a little room
+     (--face, where that face starts, as a share of its width).
+   A group too wide for the room keeps its leftmost face clear, and the
+   right of the painting runs past the window's edge. */
 @media (min-width: 760px), (orientation: landscape) and (max-height: 500px) {
-  .hero-slide img {
-    translate: max(0%, calc((0.72 - var(--mid, 0.72)) * 100%)) 0;
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16%);
-    mask-image: linear-gradient(to right, transparent 0, #000 16%);
+  .hero-slide {
+    --x: max(
+      calc(var(--fx, 0.5) * (100cqw - var(--wp))),
+      calc((var(--words-end) + 100cqw) / 2 - var(--mid, 0.5) * var(--wp)),
+      calc(var(--words-end) + 1cqw - var(--face, 0) * var(--wp))
+    );
   }
 }
-/* A phone held sideways: the words reach nearly half way, so further. */
-@media (orientation: landscape) and (max-height: 500px) {
-  .hero-slide img {
-    translate: max(0%, calc((0.8 - var(--mid-land, var(--mid, 0.72))) * 100%)) 0;
+/* A wide window: the steps on the page's right edge, as Play now in the
+   bar above them (a phone keeps them in its corner, beside What's new). */
+@media (min-width: 1000px) {
+  .hero-nav {
+    right: max(var(--gutter), env(safe-area-inset-right, 0px));
+  }
+  .hero-art > .motion {
+    right: calc(max(var(--gutter), env(safe-area-inset-right, 0px)) + 160px);
   }
 }
 @keyframes hero-drift {
