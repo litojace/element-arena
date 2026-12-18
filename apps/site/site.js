@@ -637,16 +637,19 @@
     wait();
   }
 
-  /* ---------- Champion panel ---------- */
+  /* ---------- Champion select ---------- */
+  // The roster is a fighting game's select screen (owner, 18 Dec: "A kết
+  // hợp C"): a card picks its champion and the stage and details under the
+  // cards show them. The first champion (or the one a link names) is on
+  // show from the start; its loop plays only while on screen.
   const dialog = $("#champ");
-  if (!dialog || !dialog.showModal) return;
+  if (!dialog) return;
   const video = $("#champ-video");
   addVideo(video);
   let data = null;
   let loading = null;
   let current = -1;
   let tab = 0;
-  let opener = null;
   const load = () =>
     (loading ??= fetch("data/champions.json")
       .then((r) => r.json())
@@ -763,11 +766,10 @@
     $$("#champ-skins button").forEach((b) =>
       b.setAttribute("aria-pressed", String(b.dataset.look === name)),
     );
-    seen.set(video, true);
     syncVideos();
   }
 
-  function render(i) {
+  function render(i, { quiet = false } = {}) {
     current = (i + data.length) % data.length;
     const c = data[current];
     dialog.style.setProperty("--el", `var(--el-${c.element.toLowerCase()})`);
@@ -853,79 +855,52 @@
     $("#champ-count").textContent =
       `Showing ${c.skins.length} of ${c.skinCount} skins · see them all in the Shop`;
     wear(c, null);
-    if (location.hash !== `#champion-${c.id}`)
+    $$(".roster [data-champion]").forEach((a) => {
+      if (a.dataset.champion === c.id) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
+    if (!quiet && location.hash !== `#champion-${c.id}`)
       history.replaceState(null, "", `#champion-${c.id}`);
   }
 
-  // The card's portrait grows into the stage, and back on closing.
-  const cardArt = (id) => $(`.roster [data-champion="${id}"] img`);
+  // Bring the stage into view when it is off screen (a link from the New
+  // strip or elsewhere, or a card picked below it on a phone).
+  function reveal() {
+    const stage = $(".champ-stage");
+    const r = stage.getBoundingClientRect();
+    if (r.top < 0 || r.top > innerHeight * 0.6)
+      stage.scrollIntoView({
+        block: "start",
+        behavior: paused ? "auto" : "smooth",
+      });
+  }
 
-  async function open(id, from) {
+  async function select(id, { show = false } = {}) {
     try {
       await load();
     } catch {
-      return false; // no data: the link just stays on the roster
+      return false; // no data: the cards stay as they are
     }
     const i = data.findIndex((c) => c.id === id);
     if (i < 0) return false;
-    if (dialog.open) {
-      render(i);
-      return true;
-    }
-    opener = from || null;
-    const art = from?.querySelector("img") || cardArt(id);
-    const visible =
-      art &&
-      (() => {
-        const r = art.getBoundingClientRect();
-        return r.bottom > 0 && r.top < innerHeight && r.width > 0;
-      })();
-    await transition(
-      "open",
-      () => {
-        if (visible) art.style.viewTransitionName = "";
-        render(i);
-        dialog.showModal();
-        root.classList.add("panel-open");
-      },
-      visible ? [[art, "champ-art"]] : [],
-    );
-    $("#champ-tabs [aria-selected=true]")?.focus({ preventScroll: true });
+    if (i !== current)
+      await transition(i > current ? "next" : "prev", () => render(i));
+    if (show) reveal();
     return true;
-  }
-
-  function close() {
-    if (!dialog.open) return;
-    const id = data?.[current]?.id;
-    const art = id && cardArt(id);
-    const r = art?.getBoundingClientRect();
-    const visible = r && r.bottom > 0 && r.top < innerHeight && r.width > 0;
-    transition("close", () => {
-      dialog.close();
-      if (visible) art.style.viewTransitionName = "champ-art";
-    }).then(() => {
-      if (visible) setTimeout(() => (art.style.viewTransitionName = ""), 600);
-    });
   }
 
   document.addEventListener("click", (e) => {
     const a = e.target.closest("[data-champion]");
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
-    void open(a.dataset.champion, a);
+    void select(a.dataset.champion, { show: true });
   });
   dialog.addEventListener("click", (e) => {
-    if (e.target === dialog || e.target.closest("[data-close]")) close();
     const step = e.target.closest("[data-step]");
     if (step) {
       const by = Number(step.dataset.step);
       transition(by > 0 ? "next" : "prev", () => render(current + by));
     }
-  });
-  dialog.addEventListener("cancel", (e) => {
-    // Escape: close with the same transition as the close button.
-    e.preventDefault();
-    close();
   });
   dialog.addEventListener("keydown", (e) => {
     const inTabs = e.target.closest?.("#champ-tabs");
@@ -939,18 +914,14 @@
       $("#champ-tabs [aria-selected=true]").focus();
     }
   });
-  dialog.addEventListener("close", () => {
-    root.classList.remove("panel-open");
-    video.pause();
-    if (location.hash.startsWith("#champion-"))
-      history.replaceState(null, "", location.pathname + location.search);
-    const card =
-      (opener?.isConnected && opener) ||
-      (data && $(`.roster [data-champion="${data[current]?.id}"]`));
-    card?.focus({ preventScroll: true });
-    opener = null;
-  });
-  // A shared link straight to a champion (#champion-voltkit).
+  // A shared link straight to a champion (#champion-voltkit) shows them;
+  // otherwise the first champion is on show once the data is in.
   const deep = location.hash.match(/^#champion-([a-z]+)$/);
-  if (deep) void open(deep[1]);
+  load()
+    .then(() => {
+      const i = deep ? data.findIndex((c) => c.id === deep[1]) : -1;
+      render(Math.max(i, 0), { quiet: !deep });
+      if (deep && i >= 0) reveal();
+    })
+    .catch(() => {});
 })();

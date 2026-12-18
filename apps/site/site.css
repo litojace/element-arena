@@ -1106,6 +1106,26 @@ a.btn-play:focus-visible::before {
   transform: translate(2px, 2px);
   box-shadow: 2px 2px 0 0 var(--el);
 }
+.mon-btn[aria-current="true"] {
+  outline: 3px solid var(--paper);
+  outline-offset: 3px;
+}
+@media (max-width: 599px) {
+  .select > .roster {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: max(20px, env(safe-area-inset-left, 0px));
+    padding-block: 6px 10px;
+    scrollbar-width: none;
+  }
+  .select > .roster > li {
+    flex: none;
+    width: 96px;
+    scroll-snap-align: start;
+  }
+}
 
 /* ---------- Element filter: slanted tabs ---------- */
 /* One row: on a narrow screen it slides sideways inside itself (the page
@@ -1153,14 +1173,8 @@ a.btn-play:focus-visible::before {
   background: var(--ink-3);
 }
 .chip[aria-pressed="true"] {
-  background: var(--el);
+  background: var(--paper);
   color: var(--ink);
-}
-.chip[aria-pressed="true"] .dot {
-  background: var(--ink);
-}
-.chip[data-filter="all"][aria-pressed="true"] {
-  background: var(--brand);
 }
 .roster > li[hidden] {
   display: none;
@@ -2532,33 +2546,31 @@ a.btn-play:focus-visible::before {
   }
 }
 
-/* ---------- Champion panel ---------- */
-.panel-open {
-  overflow: hidden;
+/* ---------- Champion select: the roster's stage and details ----------
+   (owner, 18 Dec: "A kết hợp C".) The cards pick, and the panel under them
+   shows the champion picked: the stage (its loop, skins, previous and next)
+   and the details (element, role, stats, moves, Play). A phone held
+   upright shows the stage first, the cards as a row to swipe under it,
+   then the details. */
+.select {
+  display: grid;
+  grid-template-areas: "roster" "panel";
+  gap: 18px;
+}
+.select > .roster {
+  grid-area: roster;
 }
 .champ {
   --r: var(--el);
-  width: min(
-    1100px,
-    100vw - 24px - env(safe-area-inset-left, 0px) -
-      env(safe-area-inset-right, 0px)
-  );
-  max-width: none;
-  max-height: min(92svh, 900px);
-  padding: 0;
+  grid-area: panel;
   border: 4px solid var(--el);
   background: var(--ink-1);
   color: var(--paper);
-  overflow: auto;
-  overscroll-behavior: contain;
-  box-shadow: 12px 12px 0 var(--hot);
   view-transition-name: champ;
 }
-.champ::backdrop {
-  background:
-    radial-gradient(circle, rgba(255, 255, 255, 0.07) 1.4px, transparent 1.8px)
-      0 0 / 9px 9px,
-    rgba(4, 4, 6, 0.86);
+/* Without the script there is no data to show: the cards are the roster. */
+:root:not(.js) .champ {
+  display: none;
 }
 .champ-in {
   position: relative;
@@ -2569,30 +2581,100 @@ a.btn-play:focus-visible::before {
   .champ-in {
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   }
-  /* The stage stays in view while the details scroll beside it. */
-  .champ-in > .champ-stage {
-    position: sticky;
-    top: 0;
-    align-self: start;
-    min-height: min(calc(92svh - 8px), 892px);
+}
+/* A wide screen: the cards in a column beside the panel, as a fighting
+   game's select screen. */
+@media (min-width: 1100px) {
+  .select {
+    grid-template-columns: minmax(0, 3.3fr) minmax(0, 8.7fr);
+    grid-template-areas: "roster panel";
+    align-items: start;
+  }
+  .select > .roster {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .select .mon-art {
+    padding-top: 4px;
+  }
+  .select .mon img {
+    width: min(58px, 70%);
+  }
+  .select .mon-tx {
+    padding-bottom: 6px;
+  }
+  .select .mon h3 {
+    font-size: 1rem;
   }
 }
-.champ-x {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 6;
-  width: 48px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  background: var(--el);
-  color: var(--ink);
-  cursor: pointer;
+/* A phone held sideways: the cards as a row to swipe above the panel. */
+@media (min-width: 600px) and (max-height: 500px) {
+  .select > .roster {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-block: 6px 10px;
+    scrollbar-width: none;
+  }
+  .select > .roster > li {
+    flex: none;
+    width: 92px;
+    scroll-snap-align: start;
+  }
+  .champ-desc,
+  .champ-h {
+    display: none;
+  }
+  /* Play beside the name, so the panel is a screen tall. */
+  .select {
+    gap: 10px;
+  }
+  .champ-info {
+    position: relative;
+    padding-block: 16px 18px;
+  }
+  .champ-info > .champ-play {
+    position: absolute;
+    top: 16px;
+    right: max(20px, env(safe-area-inset-right, 0px));
+    margin: 0;
+  }
+  .mv {
+    min-height: 56px;
+    padding-block: 6px;
+  }
+  .move {
+    padding-block: 12px 14px;
+  }
+  .move-icon {
+    width: 48px;
+    height: 48px;
+  }
+  .move-name {
+    font-size: 1.5rem;
+  }
 }
-.champ-x:hover {
-  background: var(--paper);
+@media (max-width: 599px) {
+  .select {
+    grid-template-areas: "stage" "roster" "panel";
+    gap: 12px;
+    margin-inline: calc(-1 * max(20px, env(safe-area-inset-left, 0px)));
+  }
+  .select > .roster {
+    padding-inline: max(20px, env(safe-area-inset-left, 0px));
+  }
+  .champ,
+  .champ-in {
+    display: contents;
+  }
+  .champ-stage {
+    grid-area: stage;
+    border-block: 4px solid var(--el);
+  }
+  .champ-info {
+    grid-area: panel;
+    border-top: 4px solid var(--el);
+  }
 }
 .champ-stage {
   position: relative;
@@ -2743,13 +2825,6 @@ a.btn-play:focus-visible::before {
     0 0 0 3px var(--ink),
     4px 4px 0 3px var(--paper);
 }
-/* One column (phones held upright): the stage starts under the close
-   button. */
-@media (max-width: 819px) and (min-height: 501px), (max-width: 599px) {
-  .champ-stage {
-    padding-top: 56px;
-  }
-}
 /* Phones held sideways: a smaller frame, so the stage fits the height. */
 @media (max-height: 500px) {
   .champ-stage {
@@ -2795,7 +2870,7 @@ a.btn-play:focus-visible::before {
   text-transform: uppercase;
   transform: rotate(-2deg);
 }
-.champ h2 {
+.champ-name {
   font-size: clamp(3rem, 8vw, 4.6rem);
   line-height: 0.88;
 }
@@ -2894,7 +2969,9 @@ a.btn-play:focus-visible::before {
 }
 /* A narrow phone: the tabs show their key (Basic, 1, 2, 3, Ult); the name
    is read out, and shown in full in the move below. */
-@media (max-width: 479px) {
+@media (max-width: 479px),
+  (min-width: 1100px),
+  (min-width: 600px) and (max-height: 500px) {
   .mv-n {
     position: absolute;
     width: 1px;
@@ -2955,7 +3032,7 @@ a.btn-play:focus-visible::before {
   background: var(--el);
   color: var(--ink);
   transform: translateY(-3px);
-  box-shadow: 0 3px 0 var(--hot);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--el) 52%, var(--ink));
 }
 .mv[aria-selected="true"] .mv-k,
 .mv[aria-selected="true"] .mv-n {
@@ -2965,7 +3042,7 @@ a.btn-play:focus-visible::before {
   box-shadow: inset 0 0 0 2px var(--el);
 }
 .mv.ult[aria-selected="true"] {
-  box-shadow: 0 3px 0 var(--hot);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--el) 52%, var(--ink));
 }
 .move {
   display: grid;
@@ -2973,7 +3050,6 @@ a.btn-play:focus-visible::before {
   padding: 16px 18px 18px;
   background: var(--ink-2);
   border-left: 5px solid var(--el);
-  min-height: 150px;
   align-content: start;
 }
 .move-slot {
@@ -3006,7 +3082,6 @@ a.btn-play:focus-visible::before {
   font-variant-numeric: tabular-nums;
 }
 .champ-play {
-  --btn-bg: var(--el);
   justify-self: start !important;
   margin-top: 12px;
 }
