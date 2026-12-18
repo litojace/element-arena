@@ -1,0 +1,192 @@
+<title>TussleTails app page demo</title>
+<meta name="claude:search" content="A design demo for the TussleTails website home page in a calm app-store style: the app icon, one line, a big gold Play now button with the iPhone beta and Android buttons, a phone showing a real match, a strip of screenshots and three feature cards. Minimal, centred, dark. A landing page for a creature battle game, like an app listing.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400..800&family=Oswald:wght@500..700&display=swap">
+<link rel="stylesheet" href="assets/tokens.css">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--ink);overflow-x:clip}
+body{margin:0;background:var(--ink);color:var(--paper);font:17px/1.55 var(--font-body)}
+img{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.gut{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--font-display);font-weight:400;line-height:1.08;margin:0;padding-top:.08em}
+h2{font-size:clamp(32px,3.6vw,48px)}
+h3{font-size:24px}
+p{margin:0}
+.dim{color:var(--dim)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 1.2em;font:400 20px/1 var(--font-display);letter-spacing:.02em;text-decoration:none;border:2px solid var(--paper);white-space:nowrap}
+.btn:focus-visible,.nav:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
+.gold{background:linear-gradient(var(--gold-top),var(--gold-bottom));color:var(--ink);border-color:var(--gold);min-height:64px;font-size:24px;padding:0 1.4em}
+.gold:hover{filter:brightness(1.05)}
+.line{background:none}
+.line:hover{background:var(--paper);color:var(--ink)}
+.off{border-color:var(--ink-3);color:var(--dim);background:var(--ink-1);cursor:default}
+
+/* hero */
+.hero{text-align:center;display:grid;justify-items:center;gap:16px;padding-block:calc(env(safe-area-inset-top,0px) + clamp(32px,4vw,56px)) clamp(32px,5vw,64px);margin-top:calc(-1*env(safe-area-inset-top,0px));background:radial-gradient(60% 70% at 50% 0%,rgba(255,214,91,.14),transparent 70%),var(--ink)}
+.icon{width:clamp(88px,9vw,120px);aspect-ratio:1;border-radius:22%;box-shadow:0 0 0 1px rgba(244,234,213,.18)}
+.hero h1{font-size:clamp(48px,6vw,80px)}
+.tagline{font-size:clamp(18px,1.6vw,22px);max-width:30em}
+.actions{display:grid;gap:12px;width:min(100%,460px);margin-top:6px}
+.actions .gold{width:100%}
+.more{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.more .btn{font-size:18px;padding:0 .6em}
+.note{font-size:15px}
+
+.device{width:min(100%,880px);margin-top:clamp(20px,3vw,40px);background:var(--ink-3);border-radius:clamp(22px,3vw,40px);padding:clamp(10px,1.3vw,16px);box-shadow:0 0 0 2px var(--ink) inset,0 30px 60px -30px rgba(255,214,91,.25);animation:up .9s cubic-bezier(.2,.8,.2,1) .15s both}
+.device img{width:100%;aspect-ratio:1280/589;object-fit:cover;border-radius:clamp(12px,1.8vw,26px)}
+@keyframes up{from{transform:translateY(40px) rotateX(14deg);opacity:0}to{transform:none;opacity:1}}
+
+/* sections */
+.band{padding-block:clamp(48px,7vw,96px)}
+.wrap{max-width:1180px;margin-inline:auto}
+.head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:24px}
+.navs{display:flex;gap:8px}
+.nav{width:44px;height:44px;background:var(--ink-2);border:1px solid var(--ink-3);cursor:pointer;display:grid;place-items:center}
+.nav svg{width:18px;height:18px}
+.shots{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:thin}
+.shots figure{flex:none;width:min(84%,560px);scroll-snap-align:start;margin:0;display:grid;gap:10px}
+.shots img{width:100%;aspect-ratio:1280/589;object-fit:cover;border-radius:16px;border:1px solid var(--ink-3)}
+.shots figcaption{font-size:15px;color:var(--dim)}
+
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--ink-1);border:1px solid var(--ink-3);padding:24px 22px 26px;display:grid;gap:12px;align-content:start}
+.card .big{font:400 clamp(52px,5vw,72px)/1 var(--font-display);color:var(--paper)}
+.card p{color:var(--dim);font-size:16px}
+.dots{display:flex;flex-wrap:wrap;gap:8px}
+.dots i{width:14px;height:14px;background:var(--el);transform:rotate(45deg)}
+.faces{display:flex;margin-top:4px}
+.faces img{width:56px;height:56px;object-fit:contain;margin-right:-10px}
+.modes{display:grid;gap:8px}
+.modes span{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px}
+.modes i{width:16px;height:16px;background:var(--mode)}
+.bosses{display:flex;gap:6px}
+.bosses img{width:44px;height:58px;object-fit:cover}
+
+.last{text-align:center;display:grid;justify-items:center;gap:16px}
+.last .gold{width:min(100%,460px)}
+footer{border-top:1px solid var(--ink-3);padding-block:36px calc(32px + env(safe-area-inset-bottom,0px));display:grid;gap:14px;font-size:15px;color:var(--dim);text-align:center;justify-items:center}
+footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 22px}
+footer nav a{color:var(--paper);min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+.langs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;color:var(--paper)}.langs span{white-space:nowrap}
+
+@media (max-width:860px){.cards{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:420px){.more{grid-template-columns:minmax(0,1fr)}}
+@media (max-height:480px) and (orientation:landscape){
+  .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"icon dev" "h1 dev" "tag dev" "act dev";text-align:left;justify-items:start;align-items:start;gap:8px 28px;padding-block:calc(env(safe-area-inset-top,0px) + 20px) 24px}
+  .icon{grid-area:icon;width:56px}.hero h1{grid-area:h1;font-size:40px}.tagline{grid-area:tag;font-size:16px}.actions{grid-area:act;width:100%;gap:8px}.note{display:none}
+  .gold{min-height:52px;font-size:21px}.more .btn{min-height:46px;font-size:16px}
+  .device{grid-area:dev;margin:0;align-self:center}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<main>
+  <section class="hero gut">
+    <img class="icon" src="assets/icon-192.png" alt="TussleTails app icon">
+    <h1>TussleTails</h1>
+    <p class="tagline" id="tagline"></p>
+    <div class="actions">
+      <a class="btn gold" href="https://play.tussletails.com/">Play now</a>
+      <div class="more">
+        <a class="btn line" href="https://tussletails.com/iphone/">iPhone beta</a>
+        <span class="btn off" aria-disabled="true">Android soon</span>
+      </div>
+      <p class="note dim">Free in your browser on phone, tablet or computer. No download.</p>
+    </div>
+    <figure class="device" style="margin-inline:0;margin-bottom:0"><img src="assets/2-duel-1280.webp" alt="A duel on a phone held sideways, with the touch controls under the thumbs"></figure>
+  </section>
+
+  <section class="band gut" aria-labelledby="shots-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="shots-title">Made for phones held sideways</h2>
+        <div class="navs">
+          <button type="button" class="nav" id="prev" aria-label="Previous screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" class="nav" id="next" aria-label="Next screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <div class="shots" id="shots" tabindex="0" aria-label="Screenshots">
+                <figure><img src="assets/phone-raid-1280.webp" alt="" loading="lazy"><figcaption id="cap-raid"></figcaption></figure>
+        <figure><img src="assets/phone-plaza-1280.webp" alt="" loading="lazy"><figcaption id="cap-plaza"></figcaption></figure>
+        <figure><img src="assets/phone-teams-1280.webp" alt="" loading="lazy"><figcaption>2v2: bring your bestie, controls made for thumbs.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band gut" style="padding-top:0" aria-label="What's in the game">
+    <div class="wrap cards">
+      <article class="card">
+        <p class="big" id="n-fighters"></p>
+        <h3 id="t-fighters"></h3>
+        <p>Each one packs a basic, 3 skills and an ultimate, plus a dash and a jump.</p>
+        <div class="dots" id="dots" aria-hidden="true"></div>
+        <div class="faces" id="faces" aria-hidden="true"></div>
+      </article>
+      <article class="card">
+        <p class="big">PLAY</p>
+        <h3>Duel, team up or go full chaos</h3>
+        <p>Go Solo and bots jump in when the queue's quiet, or flip to Party and bring your crew.</p>
+        <div class="modes">
+          <span style="--mode:var(--mode-duel)"><i></i>Duels, best of 5</span>
+          <span style="--mode:var(--mode-teams)"><i></i>2v2 with your bestie</span>
+          <span style="--mode:var(--mode-ffa)"><i></i>Free-for-all, 3 or 4 players</span>
+        </div>
+      </article>
+      <article class="card">
+        <p class="big" id="n-floors"></p>
+        <h3 id="t-floors"></h3>
+        <p id="p-floors"></p>
+        <div class="bosses" id="bosses" aria-hidden="true"></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="band gut last" style="padding-top:0">
+    <h2>Your first match is a tap away</h2>
+    <p class="dim">Your progress stays yours through every update.</p>
+    <a class="btn gold" href="https://play.tussletails.com/">Play now</a>
+  </section>
+</main>
+
+<footer class="gut">
+  <nav aria-label="Footer"><a href="https://tussletails.com/account/">Account</a><a href="https://tussletails.com/support/">Support</a><a href="https://tussletails.com/privacy/">Privacy</a></nav>
+  <p class="langs"><span>English</span> <span lang="vi">Tiếng Việt</span> <span lang="es">Español</span> <span lang="zh-Hans">简体中文</span> <span lang="ja">日本語</span> <span lang="ko">한국어</span></p>
+  <p>© 2026 TussleTails. All creatures, art and names are original to the game. Design demo, not the live site.</p>
+</footer>
+
+<script src="assets/facts.js"></script>
+<script>
+{
+  const F = window.TT_FACTS;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  $("tagline").textContent = `Creature battles with your friends. ${F.champions.length} fighters, ${F.elements.length} elements, live duels, 2v2s, raids and the Spire.`;
+  $("cap-raid").textContent = `Raids: ${F.raids.length} bosses to take down with your squad.`;
+  $("cap-plaza").textContent = `The Plaza: up to ${F.plazaCapacity} players hanging out.`;
+  $("n-fighters").textContent = String(F.champions.length);
+  $("t-fighters").textContent = `Fighters, 2 for each of ${F.elements.length} elements`;
+  $("dots").innerHTML = F.elements.map((e) => `<i style="--el:var(--el-${esc(e.toLowerCase())})"></i>`).join("");
+  $("faces").innerHTML = ["voltkit", "cindrake", "tidefin", "astrabun", "mossloth", "duskveil"].map((id) => `<img src="assets/creatures/${id}.svg" alt="">`).join("");
+  $("n-floors").textContent = String(F.spire.floors);
+  $("t-floors").textContent = `Spire floors, plus ${F.raids.length} raid bosses`;
+  $("p-floors").textContent = `${F.spire.zones} zones of ${F.spire.floors / F.spire.zones} floors, an elite halfway up and a boss at the top. Climb solo or bring your crew, up to 4.`;
+  $("bosses").innerHTML = F.raids.map((b) => `<img src="assets/bosses/${esc(b.id)}.webp" alt="">`).join("");
+  const shots = $("shots");
+  const step = (dir) => {
+    const w = shots.querySelector("figure").getBoundingClientRect().width + 14;
+    shots.scrollBy({ left: dir * w, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  $("prev").addEventListener("click", () => step(-1));
+  $("next").addEventListener("click", () => step(1));
+  shots.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") step(-1);
+    if (e.key === "ArrowRight") step(1);
+  });
+}
+</script>

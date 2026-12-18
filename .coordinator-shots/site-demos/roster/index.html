@@ -1,0 +1,230 @@
+<title>TussleTails roster demo</title>
+<meta name="claude:search" content="A design demo for the TussleTails website home page built like a fighting game's character select screen: a grid of all 18 fighters with element filters, a big stage for the chosen fighter with its stats and moves, then the ways to play. Dark ink with each fighter's element colour. A landing page and roster gallery for a creature battle game.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400..800&family=Oswald:wght@500..700&display=swap">
+<link rel="stylesheet" href="assets/tokens.css">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;background:var(--ink);overflow-x:clip}
+body{margin:0;background:var(--ink);color:var(--paper);font:17px/1.55 var(--font-body)}
+img{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.gut{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--font-display);font-weight:400;line-height:1.08;margin:0;padding-top:.08em}
+h2{font-size:clamp(34px,4.4vw,60px)}
+h3{font-size:22px}
+p{margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 1.2em;font:400 clamp(18px,1.5vw,21px)/1 var(--font-display);letter-spacing:.02em;text-decoration:none;border:3px solid var(--ink);white-space:nowrap}
+.btn:focus-visible,.chip:focus-visible,.tile:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
+.gold{background:linear-gradient(var(--gold-top),var(--gold-bottom));color:var(--ink);box-shadow:5px 5px 0 var(--el,var(--gold))}
+.line{border-color:var(--paper);background:none}
+.cta{display:flex;flex-wrap:wrap;gap:14px}.cta .btn{min-width:11.6em}
+
+.bar{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:16px;padding-top:calc(env(safe-area-inset-top,0px) + 8px);padding-bottom:8px;background:var(--ink);border-bottom:1px solid var(--ink-3)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
+.brand img{width:34px;height:34px;border:2px solid var(--paper)}
+.brand h1{font-size:22px;letter-spacing:.02em;padding:0}
+.bar .btn{min-height:44px;font-size:18px;box-shadow:none}
+
+/* the select screen */
+.select{display:grid;grid-template-columns:minmax(340px,.95fr) minmax(0,1.1fr) minmax(0,1fr);align-items:start;grid-template-areas:"pick stage info";gap:clamp(16px,2vw,28px);padding-block:20px 40px;max-width:1500px;margin-inline:auto;min-height:calc(100svh - 61px)}
+.pick{grid-area:pick;display:grid;align-content:start;gap:14px}
+.intro{display:grid;gap:6px}
+.intro h2{font-size:clamp(28px,2.5vw,38px)}
+.intro p{font-size:16px;color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:44px;padding:0 12px;display:inline-flex;align-items:center;gap:7px;background:var(--ink-2);border:2px solid var(--ink-3);font:600 15px/1 var(--font-body);cursor:pointer}
+.chip i{width:12px;height:12px;background:var(--el);transform:rotate(45deg)}
+.chip[aria-pressed=true]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tile{position:relative;background:var(--ink-2);border:2px solid var(--ink-3);border-bottom:5px solid var(--el);padding:6px 4px 6px;display:grid;justify-items:center;gap:2px;cursor:pointer;min-height:44px}
+.tile img{width:min(100%,60px);aspect-ratio:1;object-fit:contain}
+.tile span{font:400 15px/1.1 var(--font-display);letter-spacing:.02em}
+.tile[aria-pressed=true]{border-color:var(--paper);border-bottom-color:var(--el);background:var(--ink-3)}
+.tile[aria-pressed=true]::after{content:"";position:absolute;inset:-6px;border:2px solid var(--paper);pointer-events:none}
+
+.stage{grid-area:stage;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(circle at 2px 2px,rgba(13,13,15,.2) 1.6px,transparent 0) 0 0/11px 11px,var(--el);display:grid;place-items:center;height:min(calc(100svh - 110px),760px);min-height:420px;view-transition-name:stage}
+.stage .ghost{position:absolute;inset:auto 0 4% 0;font:400 clamp(70px,10vw,170px)/.9 var(--font-display);color:transparent;-webkit-text-stroke:2px rgba(13,13,15,.32);text-align:center;white-space:nowrap;z-index:-1;letter-spacing:.01em}
+.stage img{width:min(78%,420px);aspect-ratio:1;object-fit:contain;filter:drop-shadow(8px 10px 0 rgba(13,13,15,.35))}
+.stage .tag{position:absolute;left:0;top:0;background:var(--ink);color:var(--paper);font:400 18px/1 var(--font-display);letter-spacing:.03em;padding:10px 14px 9px}
+
+.info{grid-area:info;display:grid;align-content:start;gap:16px}
+.el-tag{justify-self:start;background:var(--el);color:var(--ink);font:400 17px/1 var(--font-display);letter-spacing:.04em;padding:8px 12px 7px}
+.info h2{font-size:clamp(44px,5vw,76px)}
+.role{font-weight:700;color:var(--paper)}
+.desc{color:var(--dim);font-size:16px;max-width:34em}
+.stats{display:grid;gap:8px}
+.stat{display:grid;grid-template-columns:5.2em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:15px}
+.stat b{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+.meter{height:12px;background:var(--ink-3)}
+.meter i{display:block;height:100%;background:var(--el);transform:skewX(-14deg);transform-origin:0 100%}
+.kit{display:grid;gap:0;margin:0;padding:0;list-style:none;border-top:1px solid var(--ink-3)}
+.kit li{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--ink-3);font-size:15px}
+.kit li span{font:400 15px/1.4 var(--font-display);letter-spacing:.04em;color:var(--dim)}
+.kit li:last-child b{color:var(--el)}
+.kit p{color:var(--dim);font-size:14px;grid-column:2}
+
+/* below the select screen */
+.band{padding-block:clamp(48px,7vw,96px)}
+.alt{background:var(--ink-1)}
+.wrap{max-width:1240px;margin-inline:auto}
+.head{display:grid;gap:10px;max-width:40em;margin-bottom:28px}
+.head p{color:var(--dim)}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.mode{background:var(--ink-2);border-top:6px solid var(--mode);display:grid;grid-template-rows:auto 1fr}
+.mode img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.mode div{padding:14px 16px 18px;display:grid;gap:4px;align-content:start}
+.mode p{font-size:15px;color:var(--dim)}
+.end{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center}
+.end .faces{display:flex}
+.end .faces img{width:clamp(64px,7vw,96px);margin-left:-18px}
+footer{padding-block:40px calc(32px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--ink-3);display:grid;gap:16px;font-size:15px;color:var(--dim)}
+footer nav{display:flex;flex-wrap:wrap;gap:4px 22px}
+footer nav a{color:var(--paper);min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+.langs{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--paper)}.langs span{white-space:nowrap}
+
+@media (min-width:1101px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tile{padding:4px 4px 5px}.tile img{width:46px}.intro p{display:none}.grid{gap:6px}}
+@media (max-width:1100px){.select{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"stage info" "pick pick";min-height:0}.grid{grid-template-columns:repeat(6,minmax(0,1fr))}.modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.select{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "pick" "info";padding:0 0 32px}.select>*{padding-inline:max(4vw,16px)}.stage{min-height:0;height:auto;aspect-ratio:5/4;padding:0}.grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px max(4vw,16px) 10px;margin-inline:calc(-1*max(4vw,16px))}.tile{flex:none;width:92px;scroll-snap-align:start}.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;margin-inline:calc(-1*max(4vw,16px));padding-inline:max(4vw,16px)}.chip{flex:none}.intro{display:none}.modes{grid-template-columns:minmax(0,1fr)}.end{grid-template-columns:minmax(0,1fr)}.end .faces{display:none}}
+@media (max-height:480px) and (orientation:landscape){.select{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);grid-template-areas:"stage info" "stage pick";min-height:0;padding-block:12px 24px;row-gap:10px}.stage{min-height:0;height:calc(100svh - 61px - 24px)}.intro,.chips,.desc,.kit,.stats{display:none}.grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.tile{flex:none;width:78px;scroll-snap-align:start}.tile img{width:48px}.info{gap:8px}.info h2{font-size:40px}.info .btn{min-height:46px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}::view-transition-group(*){animation:none!important}}
+</style>
+
+<header class="bar gut">
+  <a class="brand" href="#top"><img src="assets/icon-192.png" alt=""><h1>TussleTails</h1></a>
+  <a class="btn gold" href="https://play.tussletails.com/" style="--el:var(--gold)">Play now</a>
+</header>
+
+<main id="top">
+  <section class="select gut" id="select" aria-label="Pick your fighter">
+    <div class="pick">
+      <div class="intro">
+        <h2>Pick an element. Outplay your friends.</h2>
+        <p id="lede"></p>
+      </div>
+      <div class="chips" id="chips" aria-label="Filter by element"></div>
+      <div class="grid" id="grid" aria-label="Fighters"></div>
+    </div>
+    <div class="stage" id="stage">
+      <p class="tag" id="st-count"></p>
+      <img id="st-img" src="assets/creatures/voltkit.svg" alt="">
+      <p class="ghost" id="st-ghost" aria-hidden="true"></p>
+    </div>
+    <div class="info" id="info" aria-live="polite">
+      <p class="el-tag" id="in-el"></p>
+      <h2 id="in-name"></h2>
+      <p class="role" id="in-role"></p>
+      <p class="desc" id="in-desc"></p>
+      <div class="stats" id="in-stats"></div>
+      <ul class="kit" id="in-kit"></ul>
+      <div class="cta"><a class="btn gold" id="in-play" href="https://play.tussletails.com/"></a></div>
+    </div>
+  </section>
+
+  <section class="band alt gut" id="modes">
+    <div class="wrap">
+      <div class="head">
+        <h2>Then pick a fight</h2>
+        <p>It all starts from PLAY: go Solo and bots jump in when the queue's quiet, or flip to Party and bring your crew.</p>
+      </div>
+      <div class="modes" id="modes-list"></div>
+    </div>
+  </section>
+
+  <section class="band gut">
+    <div class="wrap end">
+      <div class="head" style="margin:0">
+        <h2>Your first match is a tap away</h2>
+        <p>Free in your browser on phone, tablet or computer. No download, no account to start.</p>
+        <div class="cta"><a class="btn gold" href="https://play.tussletails.com/" style="--el:var(--gold)">Play now</a><a class="btn line" href="https://tussletails.com/iphone/">Join the iPhone beta</a></div>
+      </div>
+      <div class="faces" id="faces" aria-hidden="true"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="gut">
+  <nav aria-label="Footer"><a href="https://play.tussletails.com/">Play</a><a href="https://tussletails.com/account/">Account</a><a href="https://tussletails.com/support/">Support</a><a href="https://tussletails.com/privacy/">Privacy</a></nav>
+  <p class="langs"><span>English</span> <span lang="vi">Tiếng Việt</span> <span lang="es">Español</span> <span lang="zh-Hans">简体中文</span> <span lang="ja">日本語</span> <span lang="ko">한국어</span></p>
+  <p>© 2026 TussleTails. All creatures, art and names are original to the game. Design demo, not the live site.</p>
+</footer>
+
+<script src="assets/facts.js"></script>
+<script>
+{
+  const F = window.TT_FACTS;
+  const C = F.champions;
+  const $ = (id) => document.getElementById(id);
+  const el = (e) => `var(--el-${e.toLowerCase()})`;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const max = (k) => Math.max(...C.map((c) => c[k]));
+  const STATS = [["Health", "health"], ["Speed", "speed"], ["Reach", "reach"]];
+  const state = { pick: C[0].id, filter: "All" };
+
+  $("lede").textContent = `${C.length} creatures, ${F.elements.length} elements and a lot of clutch plays. Tap one to see their kit.`;
+
+  const chips = ["All", ...F.elements];
+  $("chips").innerHTML = chips.map((e) =>
+    `<button type="button" class="chip" data-el="${esc(e)}" style="--el:${e === "All" ? "var(--paper)" : el(e)}">${e === "All" ? "" : "<i></i>"}${esc(e)}</button>`).join("");
+  $("grid").innerHTML = C.map((c) =>
+    `<button type="button" class="tile" data-id="${esc(c.id)}" data-el="${esc(c.element)}" style="--el:${el(c.element)}"><img src="assets/creatures/${esc(c.id)}.svg" alt=""><span>${esc(c.name)}</span></button>`).join("");
+
+  function show() {
+    const c = C.find((x) => x.id === state.pick);
+    const at = C.indexOf(c) + 1;
+    $("stage").style.setProperty("--el", el(c.element));
+    $("info").style.setProperty("--el", el(c.element));
+    $("st-img").src = `assets/creatures/${c.id}.svg`;
+    $("st-img").alt = c.name;
+    $("st-ghost").textContent = c.name;
+    $("st-count").textContent = `${at} / ${C.length}`;
+    $("in-el").textContent = c.element;
+    $("in-name").textContent = c.name;
+    $("in-role").textContent = c.role;
+    $("in-desc").textContent = c.description;
+    $("in-stats").innerHTML = STATS.map(([label, k]) =>
+      `<div class="stat"><span>${label}</span><span class="meter"><i style="width:${Math.round((c[k] / max(k)) * 100)}%"></i></span><b>${c[k]}</b></div>`).join("");
+    $("in-kit").innerHTML = c.kit.map((m) =>
+      `<li><span>${esc(m.slot)}</span><div><b>${esc(m.name)}</b>${m.slot === "Ult" ? `<p>${esc(m.description)}</p>` : ""}</div></li>`).join("");
+    $("in-play").textContent = `Play as ${c.name}`;
+    for (const t of document.querySelectorAll(".tile")) t.setAttribute("aria-pressed", String(t.dataset.id === c.id));
+    for (const t of document.querySelectorAll(".chip")) t.setAttribute("aria-pressed", String(t.dataset.el === state.filter));
+    for (const t of document.querySelectorAll(".tile")) t.hidden = state.filter !== "All" && t.dataset.el !== state.filter;
+  }
+  function change(fn) {
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (document.startViewTransition && !calm) document.startViewTransition(() => { fn(); show(); });
+    else { fn(); show(); }
+  }
+  $("grid").addEventListener("click", (e) => {
+    const t = e.target.closest(".tile");
+    if (t) change(() => { state.pick = t.dataset.id; });
+  });
+  $("chips").addEventListener("click", (e) => {
+    const t = e.target.closest(".chip");
+    if (!t) return;
+    change(() => {
+      state.filter = t.dataset.el;
+      const first = C.find((c) => state.filter === "All" || c.element === state.filter);
+      if (state.filter !== "All") state.pick = first.id;
+    });
+  });
+  show();
+
+  const MODES = [
+    ["Duels", "duel", "duels-960.webp", "Best of 5. In the last minute the ring closes in, so no running forever."],
+    ["2v2", "teams", "teams-960.webp", "Bring your bestie and stack your combos."],
+    ["Free-for-all", "ffa", "ffa-960.webp", "3 or 4 players, last one standing takes the round. Roulette hands everyone a random fighter."],
+    ["Raids", "raids", "emberwing-fight-960.webp", `${F.raids.length} bosses, each with its own tricks. Squad up and learn the dance.`],
+    ["The Spire", "spire", "spire-960.webp", `${F.spire.floors} floors in ${F.spire.zones} zones. Climb solo or bring your crew, up to 4.`],
+    ["The Plaza", "room", "fountain-1280.webp", `Up to ${F.plazaCapacity} players: dash around, wave, dance, high-five your friends.`],
+  ];
+  $("modes-list").innerHTML = MODES.map(([name, mode, img, line]) =>
+    `<article class="mode" style="--mode:var(--mode-${mode})"><img src="assets/${img}" alt="" loading="lazy"><div><h3>${esc(name)}</h3><p>${esc(line)}</p></div></article>`).join("");
+  $("faces").innerHTML = ["tidefin", "cindrake", "astrabun", "mossloth"].map((id) => `<img src="assets/creatures/${id}.svg" alt="">`).join("");
+}
+</script>

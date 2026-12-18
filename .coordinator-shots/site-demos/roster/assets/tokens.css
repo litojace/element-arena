@@ -1,0 +1,39 @@
+/* The game's own tokens, copied from apps/client/src/themes/poster/tokens.css
+   and apps/client/src/ui/tokens.css (18 Dec). Demos read colour only from
+   here: gold = the main action, red = leaving and danger, cream = chosen,
+   words ink or cream, elements --el-*, modes --mode-*. No new meaning colour. */
+:root {
+  --ink: #0d0d0f;
+  --ink-1: #151518;
+  --ink-2: #1e1e22;
+  --ink-3: #2a2a30;
+  --paper: #f4ead5;
+  --gold: #ffd65b;
+  --gold-top: #ffe58f;
+  --gold-bottom: #f2b93b;
+  --hot: #ff2e4d;
+  --hot-fill: #e0143a;
+  --dim: rgba(244, 234, 213, 0.78);
+  --el-electric: #ffd84a;
+  --el-fire: #ff7a45;
+  --el-water: #4fb3ff;
+  --el-aura: #7fe7ff;
+  --el-light: #fff1a8;
+  --el-psychic: #c47dff;
+  --el-earth: #c8955a;
+  --el-shadow: #8a6bff;
+  --el-nature: #7fcf6a;
+  --mode-duel: #7cc6ff;
+  --mode-teams: #ff8a73;
+  --mode-ffa: #f58ae0;
+  --mode-raids: #ff9d4d;
+  --mode-spire: #a98bf0;
+  --mode-room: #5eead4;
+  --r-legendary: #ffbf3c;
+  --r-mythic: #ff9be0;
+  --tx-new: #b39bff;
+  --font-display: "Anton", "Arial Narrow", sans-serif;
+  --font-body: "Archivo", system-ui, sans-serif;
+  --font-vi-head: "Oswald", "Anton", sans-serif;
+}
+:lang(vi) { --font-display: var(--font-vi-head); }

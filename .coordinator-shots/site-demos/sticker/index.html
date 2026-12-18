@@ -1,0 +1,221 @@
+<title>TussleTails sticker book demo</title>
+<meta name="claude:search" content="A design demo for the TussleTails website home page as a playful sticker book: fighters as die-cut stickers slapped on cream paper, a polaroid of a real match, an album of all 18 fighters by element and comic-strip panels for each way to play. Bright, hand-made, scrapbook mood with a gold Play now button. A landing page for a creature battle game.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400..800&family=Oswald:wght@500..700&display=swap">
+<link rel="stylesheet" href="assets/tokens.css">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;background:var(--paper);overflow-x:clip}
+body{margin:0;color:var(--ink);font:17px/1.55 var(--font-body);overflow-x:clip;background:radial-gradient(circle at 1px 1px,rgba(13,13,15,.1) 1.2px,transparent 0) 0 0/18px 18px,var(--paper)}
+img{display:block;max-width:100%}
+a{color:inherit}
+.gut{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+h1,h2,h3{font-family:var(--font-display);font-weight:400;line-height:1.08;margin:0;padding-top:.08em}
+h1{font-size:clamp(44px,5.6vw,84px)}
+h2{font-size:clamp(36px,5vw,68px)}
+h3{font-size:clamp(22px,2.2vw,28px)}
+p{margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 1.2em;font:400 clamp(19px,1.7vw,23px)/1 var(--font-display);letter-spacing:.02em;text-decoration:none;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);white-space:nowrap;transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.gold{background:linear-gradient(var(--gold-top),var(--gold-bottom))}
+.cta .btn{min-width:11.6em}
+.ghost{background:var(--paper)}
+
+/* a sticker: cream die-cut ring, ink outline, hard shadow */
+.stk{filter:drop-shadow(3px 0 0 var(--paper)) drop-shadow(-3px 0 0 var(--paper)) drop-shadow(0 3px 0 var(--paper)) drop-shadow(0 -3px 0 var(--paper)) drop-shadow(2px 0 0 var(--ink)) drop-shadow(-2px 0 0 var(--ink)) drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 -2px 0 var(--ink)) drop-shadow(4px 5px 0 rgba(13,13,15,.85))}
+.tape{position:absolute;width:92px;height:28px;background:var(--el);opacity:.72;transform:rotate(var(--r,-8deg));z-index:2}
+
+.bar{position:sticky;top:0;z-index:9;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:10px;background:var(--paper);border-bottom:3px solid var(--ink)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--paper);z-index:10}
+.bar{top:env(safe-area-inset-top,0px)}
+.brand{display:flex;align-items:center;gap:10px;font:400 23px/1 var(--font-display);text-decoration:none;letter-spacing:.02em}
+.brand img{width:36px;height:36px;border:2px solid var(--ink)}
+.bar .btn{min-height:44px;font-size:18px;box-shadow:3px 3px 0 var(--ink)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;padding-block:clamp(28px,5vw,72px)}
+.hero-tx{display:grid;gap:20px;justify-items:start}
+.mark{width:clamp(170px,20vw,270px);height:auto;transform:rotate(-4deg)}
+.lede{max-width:30em;font-size:clamp(17px,1.4vw,19px)}
+.cta{display:flex;flex-wrap:wrap;gap:16px 18px;align-items:center}
+.stamp{display:inline-block;background:var(--ink);color:var(--paper);font:400 17px/1 var(--font-display);letter-spacing:.04em;padding:10px 14px 9px;transform:rotate(-3deg)}
+.page{position:relative;aspect-ratio:5/4}
+.polaroid{position:absolute;left:8%;top:12%;width:80%;background:var(--paper);border:3px solid var(--ink);padding:10px 10px 30px;box-shadow:8px 8px 0 var(--ink);transform:rotate(3deg)}
+.polaroid img{width:100%;aspect-ratio:1280/589;object-fit:cover;border:2px solid var(--ink)}
+.polaroid p{position:absolute;right:14px;bottom:10px;text-align:right;font:600 16px/1.2 var(--font-body)}
+.page .tape{top:6%;left:42%}
+.page .s{position:absolute;width:clamp(80px,12vw,150px);will-change:transform;animation:slap .5s cubic-bezier(.3,1.6,.5,1) both}
+.page .s img{width:100%}
+@keyframes slap{from{transform:scale(1.5) rotate(0);opacity:0}to{transform:rotate(var(--r));opacity:1}}
+
+/* album */
+.album{padding-block:clamp(48px,7vw,96px)}
+.head{display:grid;gap:12px;max-width:40em;margin-bottom:clamp(24px,3vw,40px)}
+.sub{font-size:clamp(17px,1.4vw,19px)}
+.els{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,24px)}
+.el{position:relative;background:var(--el);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:14px 14px 16px;display:grid;gap:8px}
+.el h3{font-size:24px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f{display:grid;gap:2px;justify-items:center;text-align:center}
+.f img{width:min(100%,118px);aspect-ratio:1;object-fit:contain}
+.f b{font:400 20px/1.1 var(--font-display);letter-spacing:.02em;margin-top:6px}
+.f small{font-size:14px;line-height:1.3}
+
+/* comic strip */
+.strip{background:var(--ink);color:var(--paper);padding-block:clamp(48px,7vw,96px)}
+.strip .head{color:var(--paper)}
+.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.panel{position:relative;background:var(--paper);color:var(--ink);border:4px solid var(--paper);overflow:hidden}
+.panel img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.cap{position:absolute;left:0;top:0;display:flex;align-items:stretch;background:var(--paper);border:0 solid var(--ink);border-width:0 3px 3px 0;max-width:calc(100% - 20px)}
+.cap i{width:14px;background:var(--mode);border-right:3px solid var(--ink)}
+.cap b{font:400 21px/1 var(--font-display);letter-spacing:.02em;padding:9px 12px 8px}
+.panel p{padding:12px 14px 16px;font-size:16px}
+.bubble{position:absolute;right:10px;top:52px;max-width:60%;background:var(--paper);border:3px solid var(--ink);border-radius:22px;padding:7px 14px;font:700 15px/1.25 var(--font-body)}
+.bubble::after{content:"";position:absolute;left:24px;bottom:-14px;border:8px solid transparent;border-top:11px solid var(--ink)}
+
+/* boss cards */
+.bosses{padding-block:clamp(48px,7vw,96px)}
+.cards{display:flex;gap:clamp(10px,1.6vw,20px);overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 4px 24px}
+.card{flex:1 0 128px;max-width:180px;scroll-snap-align:start;margin:0;background:var(--paper);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:6px 6px 0;transform:rotate(var(--r))}
+.card img{width:100%;aspect-ratio:2/3;object-fit:cover;border:2px solid var(--ink)}
+.card figcaption{padding:8px 4px 10px;display:grid;gap:2px}
+.card b{font:400 19px/1.1 var(--font-display);letter-spacing:.02em}
+.card small{font-size:14px;line-height:1.3}
+
+.end{padding-block:clamp(48px,7vw,96px)}
+.end-in{background:var(--el-water);border:4px solid var(--ink);box-shadow:10px 10px 0 var(--ink);padding:clamp(24px,4vw,56px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;position:relative}
+.end-in .s{width:clamp(96px,12vw,150px);transform:rotate(8deg)}
+.end-in>div{display:grid;gap:16px;justify-items:start}
+footer{background:var(--ink);color:var(--paper);padding-block:40px calc(32px + env(safe-area-inset-bottom,0px));display:grid;gap:16px;font-size:15px}
+footer nav{display:flex;flex-wrap:wrap;gap:4px 22px}
+footer nav a{min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+.langs{display:flex;flex-wrap:wrap;gap:4px 18px}.langs span{white-space:nowrap}
+.fine{color:var(--dim)}
+
+@media (max-width:860px){.els{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:minmax(0,1fr)}.page{max-width:560px;width:100%;justify-self:center}.panels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.panels{grid-template-columns:minmax(0,1fr)}.els{grid-template-columns:minmax(0,1fr);gap:14px}.el{padding:10px 12px 12px;box-shadow:4px 4px 0 var(--ink)}.el h3{font-size:21px}.f img{width:84px}.end-in{grid-template-columns:minmax(0,1fr)}.end-in .s{display:none}}
+@media (max-height:480px) and (orientation:landscape){.hero{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);padding-block:16px 32px;gap:20px}.hero-tx{gap:12px}.mark,.stamp{display:none}h1{font-size:clamp(36px,5.4vw,46px)}.cta .btn{min-height:48px;font-size:19px;min-width:10.4em}.lede{font-size:16px}.page{max-width:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<header class="bar gut">
+  <a class="brand" href="#top"><img src="assets/icon-192.png" alt="">TussleTails</a>
+  <a class="btn gold" href="https://play.tussletails.com/">Play now</a>
+</header>
+
+<main id="top">
+  <section class="hero gut wrap">
+    <div class="hero-tx">
+      <img class="mark" src="assets/wordmark-ribbon.svg" width="640" height="400" alt="TussleTails: Creature Battles">
+      <h1>Pick an element. Outplay your friends.</h1>
+      <p class="lede" id="lede"></p>
+      <div class="cta">
+        <a class="btn gold" href="https://play.tussletails.com/">Play now</a>
+        <a class="btn ghost" href="#album">Meet the fighters</a>
+      </div>
+      <span class="stamp">Free to play, right in your browser</span>
+    </div>
+    <div class="page" id="page" aria-label="Stickers of fighters around a photo of a match">
+      <span class="tape" style="--el:var(--el-electric)"></span>
+      <figure class="polaroid"><img src="assets/2-duel-1280.webp" alt="A duel on a phone held sideways, with the touch controls under the thumbs"></figure>
+    </div>
+  </section>
+
+  <section class="album gut" id="album">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="album-title"></h2>
+        <p class="sub">2 for every element. Each one packs a basic, 3 skills and an ultimate, plus a dash and a jump. Poke them in the Lobby and they talk back.</p>
+      </div>
+      <div class="els" id="els"></div>
+    </div>
+  </section>
+
+  <section class="strip gut" id="modes">
+    <div class="wrap">
+      <div class="head">
+        <h2>Pick your chaos</h2>
+        <p class="sub">It all starts from PLAY: go Solo and bots jump in when the queue's quiet, or flip to Party and bring your crew.</p>
+      </div>
+      <div class="panels" id="panels"></div>
+    </div>
+  </section>
+
+  <section class="bosses gut" id="raids">
+    <div class="wrap">
+      <div class="head">
+        <h2>Raid bosses, now trading cards</h2>
+        <p class="sub" id="raid-sub"></p>
+      </div>
+      <div class="cards" id="cards"></div>
+    </div>
+  </section>
+
+  <section class="end gut">
+    <div class="wrap end-in">
+      <div>
+        <h2>Your first match is a tap away</h2>
+        <p class="sub">No download, no account to start. Your progress stays yours through every update.</p>
+        <div class="cta"><a class="btn gold" href="https://play.tussletails.com/">Play now</a><a class="btn ghost" href="https://tussletails.com/iphone/">Join the iPhone beta</a></div>
+      </div>
+      <img class="s stk" src="assets/creatures/tidefin.svg" alt="">
+    </div>
+  </section>
+</main>
+
+<footer class="gut">
+  <nav aria-label="Footer"><a href="https://play.tussletails.com/">Play</a><a href="https://tussletails.com/account/">Account</a><a href="https://tussletails.com/support/">Support</a><a href="https://tussletails.com/privacy/">Privacy</a></nav>
+  <p class="langs"><span>English</span> <span lang="vi">Tiếng Việt</span> <span lang="es">Español</span> <span lang="zh-Hans">简体中文</span> <span lang="ja">日本語</span> <span lang="ko">한국어</span></p>
+  <p class="fine">© 2026 TussleTails. All creatures, art and names are original to the game. Design demo, not the live site.</p>
+</footer>
+
+<script src="assets/facts.js"></script>
+<script>
+{
+  const F = window.TT_FACTS;
+  const el = (e) => `var(--el-${e.toLowerCase()})`;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const byId = Object.fromEntries(F.champions.map((c) => [c.id, c]));
+
+  document.getElementById("lede").textContent =
+    `${F.champions.length} creatures, ${F.elements.length} elements and a lot of clutch plays. Dodge, dash and land your combo in live duels, 2v2s, raids and the Spire.`;
+
+  // The hero's stickers: where each sits on the page, and its tilt.
+  const SLAPS = [
+    ["voltkit", -5, 50, -12], ["cindrake", 74, -6, 10], ["glacelle", 83, 24, -8],
+    ["mossloth", 20, 70, 6], ["astrabun", -2, 0, 8],
+  ];
+  document.getElementById("page").insertAdjacentHTML("beforeend", SLAPS.map(([id, x, y, r], i) =>
+    `<span class="s" style="left:${x}%;top:${y}%;--r:${r}deg;animation-delay:${0.25 + i * 0.09}s"><img class="stk" src="assets/creatures/${id}.svg" alt="${esc(byId[id].name)}"></span>`).join(""));
+
+  document.getElementById("album-title").textContent = `Collect all ${F.champions.length}`;
+  document.getElementById("els").innerHTML = F.elements.map((e) => {
+    const pair = F.champions.filter((c) => c.element === e);
+    return `<article class="el" style="--el:${el(e)}"><h3>${esc(e)}</h3><div class="pair">${pair.map((c) =>
+      `<div class="f"><img class="stk" src="assets/creatures/${esc(c.id)}.svg" alt="" loading="lazy"><b>${esc(c.name)}</b><small>${esc(c.role)}</small></div>`).join("")}</div></article>`;
+  }).join("");
+
+  const PANELS = [
+    ["Duels", "duel", "duels-960.webp", "Best of 5!", "Best of 5. In the last minute the ring closes in, so no running forever."],
+    ["2v2", "teams", "teams-960.webp", "Got your back", "Bring your bestie and stack your combos."],
+    ["Free-for-all", "ffa", "ffa-960.webp", "Everyone vs everyone", "3 or 4 players, last one standing takes the round. Roulette hands everyone a random fighter."],
+    ["Raids", "raids", "emberwing-fight-960.webp", "Ground the sky!", `${F.raids.length} bosses, each with its own tricks. Squad up and learn the dance.`],
+    ["The Spire", "spire", "spire-960.webp", `${F.spire.floors} floors?!`, `${F.spire.zones} zones, ${F.spire.floors / F.spire.zones} floors each. Climb solo or bring your crew, up to 4.`],
+    ["The Plaza", "room", "fountain-1280.webp", "Nice skin!", `Up to ${F.plazaCapacity} players: dash around, wave, dance, high-five your friends.`],
+  ];
+  document.getElementById("panels").innerHTML = PANELS.map(([name, mode, img, say, line]) =>
+    `<article class="panel" style="--mode:var(--mode-${mode})"><img src="assets/${img}" alt="" loading="lazy"><h3 class="cap"><i></i><b>${esc(name)}</b></h3><span class="bubble">${esc(say)}</span><p>${esc(line)}</p></article>`).join("");
+
+  document.getElementById("raid-sub").textContent =
+    `${F.raids.length} bosses to beat with your squad. ${F.raids[0].name} is open from the start; clear it once and the other ${F.raids.length - 1} open up.`;
+  document.getElementById("cards").innerHTML = F.raids.map((b, i) =>
+    `<figure class="card" style="--r:${i % 2 ? 2 : -2}deg"><img src="assets/bosses/${esc(b.id)}.webp" alt="" loading="lazy"><figcaption><b>${esc(b.name)}</b><small>${esc(b.epithet)}</small></figcaption></figure>`).join("");
+}
+</script>
