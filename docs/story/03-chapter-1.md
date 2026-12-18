@@ -444,8 +444,10 @@ VI: _Chú thích:_ Thung Lũng Len Đá. Đường về phía đông bị chặn
 #### Panel 2 · close · eye level · 3 s
 
 Draw: the boulder fills the frame, a crack of light across it. One eye
-opens: it is Terradon, idle, sleepy. Far: blurred sky. Near: your paw at
-the left edge, mid-poke.
+opens: it is Terradon, idle, sleepy. Far: blurred sky. Near: you, half in
+frame at the left edge, leaning in to poke Terradon (the whole rig, cut by
+the frame: a rig has no separate paw to draw alone, and in profile its arm
+sits behind its snout; the lead's call, 18 Dec).
 Motion: camera holds, then pushes in a little on the eye (2 s). 0.4 s:
 Terradon's eye opens (blink). 1.0 s: lettered **Zzz** drifts up and
 fades. Bubble at 1.4 s. Shake: none. Sound: a long, comfortable snore.
@@ -590,7 +592,7 @@ cũng chưa ai đi ra hết. Mình bắt đầu lo rồi đó.
 #### Panel 11 · full width · low angle · 4 s
 
 Draw: inside the Coliseum, dust in the air. Cragmuff fills the frame, head
-down, amber horns glowing, steam from its nostrils, in its roster colour.
+down, amber horns glowing, steam from its nostrils, in its roster color.
 Wombolder tiny in the foreground, back to us, standing its ground.
 Motion: camera pulls back from Cragmuff's horns to show all of it (2 s),
 easing. 1.5 s: lettered **SNORT** and two puffs of steam; light shake.
@@ -666,7 +668,9 @@ VI: _Chú thích:_ Đêm đó, dưới Đấu Trường, mặt đất ngân đá
 
 #### Panel 17 · medium · high angle, down at the well · 4.5 s
 
-Draw: morning. Pillarfoot's dry well is full to the brim with seawater.
+Draw: morning. Pillarfoot's dry well is full to the brim with seawater
+(the Vale's wells run to the sea: chapter 2 says so, and sends Terradon's
+bottle back the same way).
 A bubble bobs on it, a royal seal on it and a scroll inside. Mayor Plod
 and Wombolder lean over the rim. Near: a dripping bucket.
 Motion: camera tilts down to the bubble (1.5 s); the bubble bobs. 1.6 s:
@@ -681,7 +685,7 @@ VI: _Chữ trên cuộn giấy:_ **THEO LỆNH HOÀNG GIA: CẤM DÂN VỜN BÉN
 **Wombolder:** …Hoàng gia là ai dị?
 
 **The next-chapter card:** chapter 2's title, Tidelotl's silhouette in its
-colour, and its release date when one is set: "Chapter 2 · Tide's Out ·
+color, and its release date when one is set: "Chapter 2 · Tide's Out ·
 out <day>" (vi: "Chương 2 · Lúc Triều Rút · ra <ngày>"), or "Coming soon"
 (vi: "Sắp ra mắt").
 

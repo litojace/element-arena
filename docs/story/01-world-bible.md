@@ -142,7 +142,7 @@ that cover is what troubles its region. Their fears differ, so their
 chapters do (the review's point 4): Cragmuff holds the ground still;
 Tidelotl blames the party's tussling; Inkpurr can't tell which copy is
 itself; Snoozaku is afraid to wake its nightmares; Prismell is afraid of
-being seen grey; Lumiwick has seen where the wobble comes from and won't
+being seen gray; Lumiwick has seen where the wobble comes from and won't
 say; the Twins each blame the other. From chapter 4 the party believes
 the wobble is a **wrong note** out there, and hunts it
 ([02-chapters.md](02-chapters.md), "The hunt"). Nobody is to blame, not
@@ -152,7 +152,7 @@ even the one making the noise.
 note. It is the eighth one. They have been trying to teach it to everybody
 all along ("A seedling sprite that hums you back to health"). The story
 never points at it: it is for hindsight, with Pangrove's sprout and
-Acorn's hum, and none of them is coloured or called new on the page.
+Acorn's hum, and none of them is colored or called new on the page.
 
 ## The seven Keepers
 
@@ -169,7 +169,7 @@ chapter in [02-chapters.md](02-chapters.md)).
 | **Tidelotl**, "mischievous", "decided it rules the tides"            | Sharing safe ground, rescuing a trapped ally | The tides stopped obeying, and it blames the party: "You lot and your tussling shook my sea." Every flood is a royal decree. When the tide goes out, everyone leaves                                  | Tides at any hour, boats on roofs, townsfolk floating about in bubbles            | Its own bubble drifts out to sea, and the party pops it out the way it pops a friend; then nobody leaves, and they share its island until the water comes back         | "It's not from the sea. The sea would've told me."                                                             |
 | **Inkpurr**, "living ink", lost in "the crowd of copies"             | Reading tells, spreading out                 | Its copies have started to smudge, and it has lost track of which one is itself. Lights out, so nobody sees                                                                                           | Lanterns out across the gardens, grinning copies everywhere, nobody can find home | The party carries the only lantern through copies that try to knock it away, finds the one with a shadow, and doesn't hit it: they stand beside it in the light        | "Whatever it is, it hides better than us. And we're very good."                                                |
 | **Snoozaku**, "sleepy", "favorite snack is dreams"                   | Calling out what only one of you can see     | Everyone sleeps badly since the Hum slipped, so it has been eating all the bad dreams. Now it is full of nightmares and can't wake                                                                    | The whole cloud town nods off mid-sentence; dreams leak into the day              | Someone finally looks at **its** dream, walks it through, and brings it a snack that isn't a nightmare                                                                 | "A dream that's nobody's. Loud. Wrong. It hid when I chewed." (the hunt begins)                                |
-| **Prismell**, "sparkly, main-character snail", heart behind a shield | Forming a relay chain                        | For one moment its rainbows came out grey, and it is terrified of being seen grey. It turned the brightness up so far that nobody can look closely                                                    | Glare day and night, nobody sleeps, the whole promenade in sunglasses             | The party carries its light for it, friend to friend, onto the stained glass, and the grey rainbow it hid is the prettiest one                                         | "I turned my light on it, darling, and it went quiet. Something that hides from a spotlight is up to no good." |
+| **Prismell**, "sparkly, main-character snail", heart behind a shield | Forming a relay chain                        | For one moment its rainbows came out gray, and it is terrified of being seen gray. It turned the brightness up so far that nobody can look closely                                                    | Glare day and night, nobody sleeps, the whole promenade in sunglasses             | The party carries its light for it, friend to friend, onto the stained glass, and the gray rainbow it hid is the prettiest one                                         | "I turned my light on it, darling, and it went quiet. Something that hides from a spotlight is up to no good." |
 | **Lumiwick**, "smug", "just won't come down"                         | Being in several places at once              | Its flame flickered. A lantern that lands is a lantern that has gone out, so it stays up and laughs. From up there it has seen where the wrong note hides, and won't say: the party means to snuff it | No hearth stays lit: cold soup, cold forge, the lantern festival called off       | Three braziers held together make a place to land. It comes down, and learns it can go up again when someone holds the string                                          | "I saw where it hides. I'm not telling you. You'll snuff it." Then: "…Under where you started."                |
 | **Storm Twins**, "besties tied by a crackling ribbon"                | Pairing up, timing two kills                 | Each is sure the other is the off-key one. They pull opposite ways and neither dares let go of the ribbon                                                                                             | Blackouts and surges, half the town plus and half minus, things stuck to things   | The party strikes both twins in the same moment, three times, in time with each other. They were never pulling apart: both were pulling toward a note that isn't there | "We're the last note, and something keeps answering us. Off." "From under the Coliseum."                       |
 
@@ -306,7 +306,7 @@ them; I did not read the owner's messages myself:
   name Fawnfare (1 to 3 below);
 - 9:17 PM PT, "Theo đề xuất": the Vietnamese names and the seven region
   names (4 below), 9,440 coins and the Mythical-tier aura and entrance in
-  place of a skin ([05-rewards.md](05-rewards.md)), the mode's colour and
+  place of a skin ([05-rewards.md](05-rewards.md)), the mode's color and
   level 7 ([04-systems.md](04-systems.md), sections 7 and 8).
 
 They are the design from here on. The four mock pictures were seen by the

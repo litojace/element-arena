@@ -36,7 +36,7 @@ The lead took the review's top five; what changed, and why:
   "Order").
 
 Nothing the owner decided has changed: you play as yourself, the tone,
-the names, the coins, the prize, the colour, level 7.
+the names, the coins, the prize, the color, level 7.
 
 ## The shape every chapter shares
 
@@ -134,7 +134,7 @@ how the note is written in Vietnamese music. The owner reads Vietnamese
 and can overrule it.
 
 **The Plaza changes, and then it worries.** After each chapter the Plaza's
-fountain gets that Keeper's jet back in its colour, and a traveller from
+fountain gets that Keeper's jet back in its color, and a traveller from
 the region turns up among the townsfolk. From chapter 4 the wobble reaches
 home as well (below, "The hunt").
 
@@ -147,22 +147,29 @@ rule is used in more than two chapters' stages** (the finale counts as a
 chapter). A chapter document that wants another rule swaps one out of
 this table in the same change.
 
-| Rule                        | Exists today? (origin/main)                                                           | Used in                                         |
-| --------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| No ultimate (`no-ult`)      | **No.** A new rule                                                                    | ch1 T2 "Don't wake the mountain"; ch3 T5 "Hush" |
-| Rockfall / ember rain       | Meteor Mayhem (`ArcadeArena.tick`: every 3.2 s, 1.3 s warning)                        | ch1 T5; ch6 T2                                  |
-| Hold the hill               | Crown Hill (`crown`: centre circle, 12 s); Crown Chase (moving every 15 s, 18 s)      | ch1 T7 (Crown Hill); ch6 T5 (Crown Chase)       |
-| Protect (`escort`)          | **No.** A new rule: one more body on your team that enemies target and you keep alive | ch4 T7 the mortar; finale 3 Fawnfare            |
-| Orb Rush (`rush`)           | Yes: "Grab gems and carry them to your goal; bank 5 to win the round"                 | ch2 T2 pearls; ch6 T4 embers                    |
-| Fighter roulette (`random`) | Yes: a random fighter each round                                                      | ch3 T2 "Which one am I?"; ch5 S2 costume change |
-| Double time (`speed`)       | Yes: everyone runs 60% faster                                                         | ch2 T3 the current; ch7 T2 the surge            |
-| Ultimates 4× (Overload)     | Ultimate Overload (`chargeUlt` × 4)                                                   | ch4 T2 a dream; ch7 T2 the surge                |
-| Glass cannon (`glass`)      | Yes: every hit deals 50% more                                                         | ch5 T2 the Glare; finale 2 "Down"               |
-| Giants (`giants`)           | Yes: looks only                                                                       | ch4 T4 a dream; ch7 S2 the big screen           |
-| Turbo (`turbo`)             | Yes: skills twice as fast, ultimates 50% faster                                       | ch4 S1; ch7 T4                                  |
-| Orb rain (`orbs`)           | Yes: orbs twice as often                                                              | ch2 S2; ch5 T4                                  |
-| Quick match (`quick`)       | Yes: first to 2                                                                       | ch2 T1 (Tidefin insists); ch7 S1 the tram race  |
-| Calm court (`calm`)         | Yes, but it forces the Bamboo Dojo                                                    | not used                                        |
+| Rule                        | Exists today? (origin/main)                                                                                                                         | Used in                                         |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| No ultimate (`no-ult`)      | **No.** A new rule                                                                                                                                  | ch1 T2 "Don't wake the mountain"; ch3 T5 "Hush" |
+| Rockfall / ember rain       | Meteor Mayhem (`ArcadeArena.tick`: every 3.2 s, 1.3 s warning)                                                                                      | ch1 T5; ch6 T2                                  |
+| Hold the hill               | Crown Hill (`crown`: centre circle, 12 s); Crown Chase (moving every 15 s, 18 s)                                                                    | ch1 T7 (Crown Hill); ch6 T5 (Crown Chase)       |
+| Protect (`escort`)          | **No.** A new rule: one more body on your team that enemies target and you keep alive                                                               | ch4 T7 the mortar; finale 3 Fawnfare            |
+| Orb Rush (`rush`)           | Yes: "Grab gems and carry them to your goal; bank 5 to win the round"                                                                               | ch2 T2 pearls; ch6 T4 embers                    |
+| Fighter roulette (`random`) | Yes: a random fighter each round                                                                                                                    | ch3 T2 "Which one am I?"; ch5 S2 costume change |
+| Double time (`speed`)       | Yes: everyone runs 60% faster                                                                                                                       | ch2 T3 the current; ch7 T2 the surge            |
+| Ultimates 4× (Overload)     | Ultimate Overload (`chargeUlt` × 4); a stage takes the ×4 charge only, not the event's quick rounds and orb rain, so those rules' counts don't move | ch4 T2 a dream; ch7 T2 the surge                |
+| Glass cannon (`glass`)      | Yes: every hit deals 50% more                                                                                                                       | ch5 T2 the Glare; finale 2 "Down"               |
+| Giants (`giants`)           | Yes: looks only                                                                                                                                     | ch4 T4 a dream; ch7 S2 the big screen           |
+| Turbo (`turbo`)             | Yes: skills twice as fast, ultimates 50% faster                                                                                                     | ch4 S1; ch7 T4                                  |
+| Orb rain (`orbs`)           | Yes: orbs twice as often                                                                                                                            | ch2 S2; ch5 T4                                  |
+| Quick match (`quick`)       | Yes: first to 2                                                                                                                                     | ch2 T1 (Tidefin insists); ch7 S1 the tram race  |
+| Calm court (`calm`)         | Yes, but it forces the Bamboo Dojo                                                                                                                  | not used                                        |
+
+**Rounds are the stage's own setting, outside the budget** (the lead's
+decision, 18 Dec). "First to two rounds" or "first to three" is set per
+stage (the stage row's `rounds`), as chapter 1's T1, T2, T4 and T5 do; it
+is not Quick match and doesn't count against Quick match's two uses. Quick
+match is counted only where a chapter names it as its rule (chapter 2's
+T1, chapter 7's S1).
 
 Three facts about these rules on origin/main shape the build
 ([04-systems.md](04-systems.md), section 3):
@@ -178,6 +185,11 @@ Three facts about these rules on origin/main shape the build
   meteor box as court data.
 - **The match rules work on any court** (`Arena.rule()`), and Fighter
   roulette already plays with bots (the searched roulette, `FILL_MATCH`).
+- **Waves stages run in Spire rooms, on the Spire's zone court** (as
+  chapters 2 and 4 place them). A rule there is read the same way: Orb
+  rain in a Spire room (chapter 2's S2) should halve the orb timer, since
+  `Arena.orbInterval` and the first orb read `rule("orbs")` and the raid's
+  `stepOrbs` calls the Arena's (read in the code on origin/main, not run).
 
 ## The Keepers' story phases: seven moves
 
@@ -192,12 +204,12 @@ gets through.
 | Ch. | Phase             | The move           | What pushes back                                     | How it is lost                                | Built from (the raid's own)                     |
 | --- | ----------------- | ------------------ | ---------------------------------------------------- | --------------------------------------------- | ----------------------------------------------- |
 | 1   | Hold the Mountain | **stand with it**  | nothing                                              | it can't be                                   | the Shared Meteor, on the boss                  |
-| 2   | Low Tide          | **rescue**         | bubble volleys; the boss's own bubble drifting out   | its bubble reaches the reef line              | bubbles and the rescue; the islands             |
+| 2   | Nobody Leaves     | **rescue**         | bubble volleys; the boss's own bubble drifting out   | its bubble reaches the reef line              | bubbles and the rescue; the islands             |
 | 3   | Lights On         | **carry**          | copies that knock the lantern out of your hands      | the lantern goes out on the ground            | lantern light; Orb Rush's carry and knock-loose |
 | 4   | Its Dream         | **lead**           | nightmare Echoes; a timer                            | a wrong rune, or time out                     | the Dreamer's runes                             |
-| 5   | Grey Is a Colour  | **relay, in time** | the Glare pulsing: look away or drop the beam        | the beam breaks before it reaches the wall    | the sunbeam relay and the Glare                 |
+| 5   | Gray Is a Color   | **relay, in time** | the Glare pulsing: look away or drop the beam        | the beam breaks before it reaches the wall    | the sunbeam relay and the Glare                 |
 | 6   | A Place to Land   | **split up**       | ember rain and a gale, each of you alone in a ring   | any ring empty for 3 s: the braziers gutter   | the three braziers at once                      |
-| 7   | In Sync           | **keep time**      | the twins' surges, a swing that grows with each miss | the swing grows too wide and the ribbon snaps | the twins' shared health and polarity           |
+| 7   | One Beat          | **keep time**      | the twins' surges, a swing that grows with each miss | the swing grows too wide and the ribbon snaps | the twins' shared health and polarity           |
 
 ## The hunt (the story's spine)
 
@@ -226,7 +238,7 @@ time; it doesn't fix the Hum:
 | --------- | ------------------------------------------------------------------------------------------- |
 | chapter 4 | The Plaza's fountain sputters: every jet dips at once, every half minute                    |
 | chapter 5 | An off-key Echo wanders the Plaza's edge, and pops when you walk up to it                   |
-| chapter 6 | The Spire on the world map flickers; the finale's region shows a "?" in no Keeper's colour  |
+| chapter 6 | The Spire on the world map flickers; the finale's region shows a "?" in no Keeper's color   |
 | chapter 7 | The fountain stops for a beat each minute, and the Plaza's townsfolk look down when it does |
 
 Each clue from chapter 4 on fits "the culprit" reading and points at a
@@ -288,7 +300,7 @@ reaches the bottom, and the player has been leading it.
 
 **Each chapter has its own moment** (its page, below), something seen,
 not said, and different every time: walking into a circle, popping a king,
-not hitting a copy, stepping on mochi, a grey rainbow, a landing in a
+not hitting a copy, stepping on mochi, a gray rainbow, a landing in a
 tail, three strikes at once, a baby's headbutt.
 
 ## Pacing: no energy
@@ -418,14 +430,14 @@ vi: "Lúc Triều Rút" · Keeper: Tidelotl
 | T6  | Cold and Serious            | duel   | none, first to three                    | Frostbite Lake           |
 | T7  | The Idol Steps              | waves  | none                                    | the Spire's zone 2 court |
 | T8  | Tide's Out                  | keeper | the `story` variant                     | Lagoon                   |
-| S1  | 200 Years Late              | teams  | beside Mossloth, who fights asleep      | Lily Marsh               |
-| S2  | The Boat on the Bakery Roof | waves  | **Orb rain** (the flood washed them up) | Lily Marsh               |
+| S1  | Running Late                | teams  | beside Mossloth, who fights asleep      | Lily Marsh               |
+| S2  | The Boat on the Bakery Roof | waves  | **Orb rain** (the flood washed them up) | the Spire's zone 2 court |
 
 - **Lesson:** T5. The captain's bubble volleys are slow, and a hit roots
   whoever it hits ("weave between the slow bubbles or pop them: a hit roots
   you", `SPIRE_ELITE_MECHANICS.bubbles`). When Tidefin is rooted, pop the
   bubbles coming at it: getting a stuck friend free is the phase's move.
-- **Story phase: "Low Tide"** (rescue). The water drains right out.
+- **Story phase: "Nobody Leaves"** (rescue; not "Low Tide", which is already the name of Tidelotl's first raid chapter, `RAID_BOSS_CHAPTERS.tidewyrm` in `packages/shared/src/raid.ts`). The water drains right out.
   Tidelotl lands on the middle island, panics and bubbles everyone,
   itself included, and its own bubble starts drifting out toward the reef.
   Pop your allies out first (the rescue the raid teaches), while it keeps
@@ -438,13 +450,16 @@ vi: "Lúc Triều Rút" · Keeper: Tidelotl
   you to pop a friend; then Tidefin, who always leaves first, sits down.
 - **Rise:** the trouble is not one Keeper's any more: a second note has
   slipped, and the Keeper blames you.
-- **Cliffhanger.** At the Idol Steps, the ebb leaves a bottle: Terradon's
-  handwriting, two hundred years late. "Last time the Hum slipped, the
-  gardener fixed it. Ask the—" The rest has washed off. Across the water to
+- **Cliffhanger.** At the Idol Steps, the ebb leaves a brown glass
+  bottle: a note Terradon wrote to itself the last time the Hum slipped, a
+  hundred years ago, and dropped down Pillarfoot's well (the Vale's wells
+  run to the sea, which is also how chapter 1's well filled with
+  seawater). "Last time the Hum slipped, the gardener fixed it. Ask the—"
+  The rest has washed off. Across the water to
   the east, the lanterns of Inkwell Gardens go out, one by one. Why is
   chapter 3's answer; who the gardener is waits for the finale.
-- **Side quests** (sketch): the boat on the bakery roof; fishing up the
-  rest of Terradon's letters (the cliffhanger's bottle had company); Mossloth's
+- **Side quests** (sketch, written in full in `chapter-2.md`): the boat on
+  the bakery roof; the bottles that roll into the Wreck's cellar; Mossloth's
   seedlings keep getting flooded, and it isn't worried ("Things grow.").
 
 ## Chapter 3 · Shadow · "The One With the Shadow"
@@ -550,18 +565,18 @@ begins**
   fountain, every jet dipping at once.
 - **Stages.**
 
-| #   | Stage                       | Kind   | Rule                                            | Court                    |
-| --- | --------------------------- | ------ | ----------------------------------------------- | ------------------------ |
-| T1  | Blink                       | duel   | none (Astrabun keeps blinking out of the panel) | Toy Box                  |
-| T2  | A Dream of Power            | teams  | **Ultimates 4×**, beside Mystowl                | Toy Box                  |
-| T3  | The Stepping Stones         | waves  | none: nightmare Echoes                          | the Spire's zone 4 court |
-| T4  | A Dream of Being Big        | ffa    | **Giants**                                      | Sweet Kitchen            |
-| T5  | Falling Stars (lesson)      | elite  | falling stars                                   | the Spire's zone 4 court |
-| T6  | The Seer                    | duel   | none: Mystowl, who knows what you'll do         | Toy Box                  |
-| T7  | Pound Through the Night     | waves  | **protect** the mortar while Astrabun pounds    | the Spire's zone 4 court |
-| T8  | What the Dream-Eater Dreams | keeper | the `story` variant                             | Cloud Deck               |
-| S1  | Five Lost Dreams            | waves  | **Turbo** (a dream where everything recharges)  | Sweet Kitchen            |
-| S2  | The Sheep That Wandered     | teams  | beside Auralynx                                 | Toy Box                  |
+| #   | Stage                       | Kind   | Rule                                               | Court                    |
+| --- | --------------------------- | ------ | -------------------------------------------------- | ------------------------ |
+| T1  | Blink                       | duel   | none (Astrabun keeps blinking out of the panel)    | Toy Box                  |
+| T2  | A Dream of Power            | teams  | **Ultimates 4×** (the charge only), beside Mystowl | Toy Box                  |
+| T3  | The Stepping Stones         | waves  | none: nightmare Echoes                             | the Spire's zone 4 court |
+| T4  | A Dream of Being Big        | ffa    | **Giants**                                         | Sweet Kitchen            |
+| T5  | Falling Stars (lesson)      | elite  | falling stars                                      | the Spire's zone 4 court |
+| T6  | The Seer                    | duel   | none: Mystowl, who knows what you'll do            | Toy Box                  |
+| T7  | Pound Through the Night     | waves  | **protect** the mortar while Astrabun pounds       | the Spire's zone 4 court |
+| T8  | What the Dream-Eater Dreams | keeper | the `story` variant                                | Cloud Deck               |
+| S1  | Five Lost Dreams            | waves  | **Turbo** (a dream where everything recharges)     | the Spire's zone 4 court |
+| S2  | The Sheep That Wandered     | teams  | beside Auralynx                                    | Toy Box                  |
 
 - **Lesson:** T5. A ring of star marks falls with one star on you; read the
   ring and step out of your star's circle before it lands (the middle and
@@ -603,15 +618,15 @@ vi: "Nhân Vật Chính" · Keeper: Prismell
 - **Trouble:** Prismell's Glare is on full, day and night. Nobody has
   slept. The plants have a tan.
 - **The Keeper's fear** (reshaped after the review's point 11, so it is
-  not Inkpurr's again): for one moment its rainbows came out grey, and it
-  is terrified of being _seen_ grey. The Glare is on full so nobody can
+  not Inkpurr's again): for one moment its rainbows came out gray, and it
+  is terrified of being _seen_ gray. The Glare is on full so nobody can
   look closely.
 - **Arc.** Lumoth, who cannot pass a lamp, can't stop flying at it. Halcyra
   provides a second main character, a vanity duel, and then respect
   between two creatures who polish crystal daily. Sunbara sits down in the
   full Glare, shuts its eyes and sunbathes: "You're very warm. It's nice."
   The party's ask, in the end, is the hard one: turn it down. The quiet
-  beat is the grey rainbow, at last, thrown huge across the atrium's
+  beat is the gray rainbow, at last, thrown huge across the atrium's
   stained glass, and Lumoth: "Oh. That's the prettiest one."
 - **The hunt:** the party asks Prismell about the wrong note. Its clue
   sends them on: "I turned my light on it, darling, and it went quiet.
@@ -624,7 +639,7 @@ vi: "Nhân Vật Chính" · Keeper: Prismell
 | T1  | Ooh, Shiny            | duel   | none: Lumoth, looking at something shiny                         | Bamboo Dojo                   |
 | T2  | The Glare             | teams  | **Glass cannon**, beside Sunbara (who heals)                     | Lily Marsh ("at golden hour") |
 | T3  | The Mirror Garden     | waves  | none                                                             | the Spire's zone 5 court      |
-| T4  | Main Character        | ffa    | **Orb rain**: Halcyra, Lumoth and an Echo all want the spotlight | Bamboo Dojo                   |
+| T4  | Spotlight             | ffa    | **Orb rain**: Halcyra, Lumoth and an Echo all want the spotlight | Bamboo Dojo                   |
 | T5  | Prism Lances (lesson) | elite  | prism lances, beside Sunbara                                     | the Spire's zone 5 court      |
 | T6  | From Very Far Away    | duel   | none: Halcyra (Hard)                                             | Lily Marsh                    |
 | T7  | The Atrium Doors      | waves  | none                                                             | the Spire's zone 5 court      |
@@ -635,7 +650,7 @@ vi: "Nhân Vật Chính" · Keeper: Prismell
 - **Lesson:** T5. Three lanes fan out from the captain, one on you:
   sidestep into a gap before they fire (`SPIRE_ELITE_MECHANICS.lances`).
   The phase asks for that timing with the beam in your hands.
-- **Story phase: "Grey Is a Colour"** (relay, in time). Prismell won't dim,
+- **Story phase: "Gray Is a Color"** (relay, in time). Prismell won't dim,
   so the party carries the light for it: the sunbeam goes raider to raider
   round the atrium, as in the raid, but its end is the stained-glass wall,
   not the heart. The Glare pulses (look away, as the raid teaches): face
@@ -643,11 +658,11 @@ vi: "Nhân Vật Chính" · Keeper: Prismell
   the one who has to keep time; Halcyra and Lumoth hold the first two.
   Lost if the beam breaks before it reaches the wall (Halcyra: "Darling.
   Again, with feeling."). When it lands, Prismell's light goes out of the
-  beam and into the glass, and the rainbow across the wall is grey, and
-  everybody loves it. The comic turns to full colour for one page, and the
-  colour is grey.
-- **Moment:** the grey rainbow thrown across the stained glass, and a
-  page of the comic in colour, the colour grey.
+  beam and into the glass, and the rainbow across the wall is gray, and
+  everybody loves it. The comic turns to full color for one page, and the
+  color is gray.
+- **Moment:** the gray rainbow thrown across the stained glass, and a
+  page of the comic in color, the color gray.
 - **Rise:** the wrong note hides from light, and an Echo has reached the
   Plaza.
 - **Cliffhanger.** Prismell, dimmed, quietly: "Ask the one who sees
@@ -766,7 +781,7 @@ chapter has one duel (T1).
 
 - **Lesson:** T6. Two captains, one window: the phase is the same window,
   three times.
-- **Story phase: "In Sync"** (keep time). They can't finish together:
+- **Story phase: "One Beat"** (keep time; vi, working: "Cùng Một Nhịp"; not "In Sync", which is already a Storm Twins raid trait, `RAID_TRAITS["in-sync"]`). They can't finish together:
   whenever one tires, the other surges, and the ribbon between them swings.
   Each time the ribbon glows, both twins must be struck in the same moment,
   you on Fizz and Coilemur (with Voltkit stuck on) on Crackle. Your ally
@@ -780,7 +795,7 @@ chapter has one duel (T1).
 - **Cliffhanger.** TI rings and hangs. Silence where the next note should
   be. Then, from far below the Coliseum, an answer, off. Crackle: "From
   under the Coliseum." Cindrake is already walking. The world map's Spire
-  flickers, and the Vale's medallion lights in no Keeper's colour. What is
+  flickers, and the Vale's medallion lights in no Keeper's color. What is
   down there is the finale.
 - **Side quests** (sketch): find the tram driver (stuck to the tram);
   re-pair forty odd socks, plus with minus; the works' night-shift band,
@@ -791,7 +806,7 @@ chapter has one duel (T1).
 vi: "Nốt Thứ Tám" · no Keeper to tussle; one to meet
 
 - **Region: the Roots** (vi: Miền Rễ). Back to Stonewool Vale, at night,
-  with all seven Keepers' colours in the sky; then down through Pangrove's
+  with all seven Keepers' colors in the sky; then down through Pangrove's
   tunnel into a root cavern under the Coliseum. The Vale is chapter 1's
   map with new light and new residents (every traveller met along the way
   has come), so the finale adds one small new map, not two. In the stage
@@ -863,12 +878,12 @@ form needs only the comic's panels, which are made from existing rigs.
 | ------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | All     | Region map (ground, props, residents) in the Plaza's kit                              | story stage rooms, stars, the party rule, the Keeper's story AI                                   |
 | 1       | Stonewool Vale; resident sprites                                                      | `no-ult`; Crown Hill's bot hint; meteor box for Sandstorm Canyon; "Hold the Mountain"             |
-| 2       | Pearlwater Shallows; a tide that changes the walkable ground                          | Orb Rush's bot hint; "Low Tide"                                                                   |
+| 2       | Pearlwater Shallows; a tide that changes the walkable ground                          | Orb Rush's bot hint; "Nobody Leaves"                                                              |
 | 3       | Inkwell Gardens at night; lantern lighting (the Plaza's night lights do this already) | "Lights On" (Orb Rush's carry on a lantern)                                                       |
 | 4       | Dozy Heights; sleeping residents                                                      | `escort`; "Its Dream"                                                                             |
-| 5       | Prism Promenade; turnable mirrors                                                     | "Grey Is a Colour"                                                                                |
+| 5       | Prism Promenade; turnable mirrors                                                     | "Gray Is a Color"                                                                                 |
 | 6       | Candlewax Peaks; hearths                                                              | meteor box for Sandstorm Canyon (from ch1); Crown Chase's path for Sky Terrace; "A Place to Land" |
-| 7       | Coilworks; switches                                                                   | "In Sync"                                                                                         |
+| 7       | Coilworks; switches                                                                   | "One Beat"                                                                                        |
 | Finale  | the root cavern; **Fawnfare** (a small rig)                                           | the Octave's medley; First Tussle                                                                 |
 
 After chapter 2, a chapter is mostly content: words, stage rows, its

@@ -245,7 +245,7 @@ What each costs to build, with the files it touches, is in
 | Item                       | Count | Made how                                                                          |
 | -------------------------- | ----: | --------------------------------------------------------------------------------- |
 | Portrait frames            |     9 | by the frame scripts (`scripts/frame-art.mjs` and its kin), as every frame is     |
-| Stamps for the player card |     8 | small marks in each Keeper's colour, with a gold state                            |
+| Stamps for the player card |     8 | small marks in each Keeper's color, with a gold state                             |
 | Aura and entrance          |     2 | through the effects engine (`fx-engine.ts`), within the effect budget             |
 | Den                        |     1 | drawn in `lobby-dens/dens/`, painted by `scripts/den-paint`                       |
 | Pet looks                  |     3 | `pets/pet-art.ts`; the Sproutling's uses the "notes" effect the pets already have |
