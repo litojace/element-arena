@@ -1,0 +1,2502 @@
+[
+ {
+  "skin": "pet-shellkin-sandy",
+  "rarity": "common",
+  "view": "front",
+  "feet": 91.5,
+  "foot": [
+   12.5,
+   87.75
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 7.25,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-sandy",
+  "rarity": "common",
+  "view": "front3q",
+  "feet": 91.75,
+  "foot": [
+   17,
+   88.5
+  ],
+  "whole": [
+   17,
+   88.5
+  ],
+  "shadow": {
+   "x0": 9.5,
+   "x1": 96.5,
+   "cy": 86.125,
+   "y0": 75.25,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 7.5,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-sandy",
+  "rarity": "common",
+  "view": "side",
+  "feet": 92.5,
+  "foot": [
+   27.75,
+   92.25
+  ],
+  "whole": [
+   2.75,
+   98
+  ],
+  "shadow": {
+   "x0": 15,
+   "x1": 105,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 12.75,
+  "pastR": 12.75,
+  "pastWholeL": -12.25,
+  "pastWholeR": 7
+ },
+ {
+  "skin": "pet-shellkin-sandy",
+  "rarity": "common",
+  "view": "back3q",
+  "feet": 91.75,
+  "foot": [
+   18.5,
+   89
+  ],
+  "whole": [
+   18,
+   89
+  ],
+  "shadow": {
+   "x0": 11,
+   "x1": 97,
+   "cy": 86.25,
+   "y0": 75.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 7,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-sandy",
+  "rarity": "common",
+  "view": "back",
+  "feet": 91.5,
+  "foot": [
+   12,
+   88
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7,
+  "pastR": 7,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-lagoon",
+  "rarity": "common",
+  "view": "front",
+  "feet": 91.5,
+  "foot": [
+   12.5,
+   87.75
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 7.25,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-lagoon",
+  "rarity": "common",
+  "view": "front3q",
+  "feet": 91.75,
+  "foot": [
+   17,
+   88.5
+  ],
+  "whole": [
+   17,
+   88.5
+  ],
+  "shadow": {
+   "x0": 9.5,
+   "x1": 96.5,
+   "cy": 86.125,
+   "y0": 75.25,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 7.5,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-lagoon",
+  "rarity": "common",
+  "view": "side",
+  "feet": 92.5,
+  "foot": [
+   27.75,
+   92.25
+  ],
+  "whole": [
+   2.75,
+   98
+  ],
+  "shadow": {
+   "x0": 15,
+   "x1": 105,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 12.75,
+  "pastR": 12.75,
+  "pastWholeL": -12.25,
+  "pastWholeR": 7
+ },
+ {
+  "skin": "pet-shellkin-lagoon",
+  "rarity": "common",
+  "view": "back3q",
+  "feet": 91.75,
+  "foot": [
+   18.5,
+   89
+  ],
+  "whole": [
+   18,
+   89
+  ],
+  "shadow": {
+   "x0": 11,
+   "x1": 97,
+   "cy": 86.25,
+   "y0": 75.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 7,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-lagoon",
+  "rarity": "common",
+  "view": "back",
+  "feet": 91.5,
+  "foot": [
+   12,
+   88
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7,
+  "pastR": 7,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-coral",
+  "rarity": "common",
+  "view": "front",
+  "feet": 91.5,
+  "foot": [
+   12.5,
+   87.75
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 7.25,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-coral",
+  "rarity": "common",
+  "view": "front3q",
+  "feet": 91.75,
+  "foot": [
+   17,
+   88.5
+  ],
+  "whole": [
+   17,
+   88.5
+  ],
+  "shadow": {
+   "x0": 9.5,
+   "x1": 96.5,
+   "cy": 86.125,
+   "y0": 75.25,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 7.5,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-coral",
+  "rarity": "common",
+  "view": "side",
+  "feet": 92.5,
+  "foot": [
+   27.75,
+   92.25
+  ],
+  "whole": [
+   2.75,
+   98
+  ],
+  "shadow": {
+   "x0": 15,
+   "x1": 105,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 12.75,
+  "pastR": 12.75,
+  "pastWholeL": -12.25,
+  "pastWholeR": 7
+ },
+ {
+  "skin": "pet-shellkin-coral",
+  "rarity": "common",
+  "view": "back3q",
+  "feet": 91.75,
+  "foot": [
+   18.5,
+   89
+  ],
+  "whole": [
+   18,
+   89
+  ],
+  "shadow": {
+   "x0": 11,
+   "x1": 97,
+   "cy": 86.25,
+   "y0": 75.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 7,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-coral",
+  "rarity": "common",
+  "view": "back",
+  "feet": 91.5,
+  "foot": [
+   12,
+   88
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7,
+  "pastR": 7,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-mossstone",
+  "rarity": "common",
+  "view": "front",
+  "feet": 91.5,
+  "foot": [
+   12.5,
+   87.75
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 7.25,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-mossstone",
+  "rarity": "common",
+  "view": "front3q",
+  "feet": 91.75,
+  "foot": [
+   17,
+   88.5
+  ],
+  "whole": [
+   17,
+   88.5
+  ],
+  "shadow": {
+   "x0": 9.5,
+   "x1": 96.5,
+   "cy": 86.125,
+   "y0": 75.25,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 7.5,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-mossstone",
+  "rarity": "common",
+  "view": "side",
+  "feet": 92.5,
+  "foot": [
+   27.75,
+   92.25
+  ],
+  "whole": [
+   2.75,
+   98
+  ],
+  "shadow": {
+   "x0": 15,
+   "x1": 105,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 12.75,
+  "pastR": 12.75,
+  "pastWholeL": -12.25,
+  "pastWholeR": 7
+ },
+ {
+  "skin": "pet-shellkin-mossstone",
+  "rarity": "common",
+  "view": "back3q",
+  "feet": 91.75,
+  "foot": [
+   18.5,
+   89
+  ],
+  "whole": [
+   18,
+   89
+  ],
+  "shadow": {
+   "x0": 11,
+   "x1": 97,
+   "cy": 86.25,
+   "y0": 75.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 7,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-mossstone",
+  "rarity": "common",
+  "view": "back",
+  "feet": 91.5,
+  "foot": [
+   12,
+   88
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7,
+  "pastR": 7,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-plum",
+  "rarity": "common",
+  "view": "front",
+  "feet": 91.5,
+  "foot": [
+   12.5,
+   87.75
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 7.25,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-plum",
+  "rarity": "common",
+  "view": "front3q",
+  "feet": 91.75,
+  "foot": [
+   17,
+   88.5
+  ],
+  "whole": [
+   17,
+   88.5
+  ],
+  "shadow": {
+   "x0": 9.5,
+   "x1": 96.5,
+   "cy": 86.125,
+   "y0": 75.25,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 7.5,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-plum",
+  "rarity": "common",
+  "view": "side",
+  "feet": 92.5,
+  "foot": [
+   27.75,
+   92.25
+  ],
+  "whole": [
+   2.75,
+   98
+  ],
+  "shadow": {
+   "x0": 15,
+   "x1": 105,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 12.75,
+  "pastR": 12.75,
+  "pastWholeL": -12.25,
+  "pastWholeR": 7
+ },
+ {
+  "skin": "pet-shellkin-plum",
+  "rarity": "common",
+  "view": "back3q",
+  "feet": 91.75,
+  "foot": [
+   18.5,
+   89
+  ],
+  "whole": [
+   18,
+   89
+  ],
+  "shadow": {
+   "x0": 11,
+   "x1": 97,
+   "cy": 86.25,
+   "y0": 75.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 7,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-plum",
+  "rarity": "common",
+  "view": "back",
+  "feet": 91.5,
+  "foot": [
+   12,
+   88
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7,
+  "pastR": 7,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-pebble",
+  "rarity": "common",
+  "view": "front",
+  "feet": 91.5,
+  "foot": [
+   12.5,
+   87.75
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 7.25,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-pebble",
+  "rarity": "common",
+  "view": "front3q",
+  "feet": 91.75,
+  "foot": [
+   17,
+   88.5
+  ],
+  "whole": [
+   17,
+   88.5
+  ],
+  "shadow": {
+   "x0": 9.5,
+   "x1": 96.5,
+   "cy": 86.125,
+   "y0": 75.25,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 7.5,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-pebble",
+  "rarity": "common",
+  "view": "side",
+  "feet": 92.5,
+  "foot": [
+   27.75,
+   92.25
+  ],
+  "whole": [
+   2.75,
+   98
+  ],
+  "shadow": {
+   "x0": 15,
+   "x1": 105,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 12.75,
+  "pastR": 12.75,
+  "pastWholeL": -12.25,
+  "pastWholeR": 7
+ },
+ {
+  "skin": "pet-shellkin-pebble",
+  "rarity": "common",
+  "view": "back3q",
+  "feet": 91.75,
+  "foot": [
+   18.5,
+   89
+  ],
+  "whole": [
+   18,
+   89
+  ],
+  "shadow": {
+   "x0": 11,
+   "x1": 97,
+   "cy": 86.25,
+   "y0": 75.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 7,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-pebble",
+  "rarity": "common",
+  "view": "back",
+  "feet": 91.5,
+  "foot": [
+   12,
+   88
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7,
+  "pastR": 7,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-sailor",
+  "rarity": "rare",
+  "view": "front",
+  "feet": 91.5,
+  "foot": [
+   12.5,
+   87.75
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 7.25,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-sailor",
+  "rarity": "rare",
+  "view": "front3q",
+  "feet": 91.75,
+  "foot": [
+   17,
+   88.5
+  ],
+  "whole": [
+   16.25,
+   88.5
+  ],
+  "shadow": {
+   "x0": 9.5,
+   "x1": 96.5,
+   "cy": 86.125,
+   "y0": 75.25,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 6.75,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-sailor",
+  "rarity": "rare",
+  "view": "side",
+  "feet": 92.5,
+  "foot": [
+   27.75,
+   92.25
+  ],
+  "whole": [
+   0.75,
+   98
+  ],
+  "shadow": {
+   "x0": 15,
+   "x1": 105,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 12.75,
+  "pastR": 12.75,
+  "pastWholeL": -14.25,
+  "pastWholeR": 7
+ },
+ {
+  "skin": "pet-shellkin-sailor",
+  "rarity": "rare",
+  "view": "back3q",
+  "feet": 91.75,
+  "foot": [
+   18.5,
+   89
+  ],
+  "whole": [
+   16.25,
+   89
+  ],
+  "shadow": {
+   "x0": 11,
+   "x1": 97,
+   "cy": 86.25,
+   "y0": 75.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 5.25,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-sailor",
+  "rarity": "rare",
+  "view": "back",
+  "feet": 91.5,
+  "foot": [
+   12,
+   88
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7,
+  "pastR": 7,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-gentleman",
+  "rarity": "rare",
+  "view": "front",
+  "feet": 91.5,
+  "foot": [
+   12.5,
+   87.75
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 7.25,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-gentleman",
+  "rarity": "rare",
+  "view": "front3q",
+  "feet": 91.75,
+  "foot": [
+   17,
+   88.5
+  ],
+  "whole": [
+   16,
+   88.5
+  ],
+  "shadow": {
+   "x0": 9.5,
+   "x1": 96.5,
+   "cy": 86.125,
+   "y0": 75.25,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 6.5,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-gentleman",
+  "rarity": "rare",
+  "view": "side",
+  "feet": 92.5,
+  "foot": [
+   27.75,
+   92.25
+  ],
+  "whole": [
+   0.25,
+   98
+  ],
+  "shadow": {
+   "x0": 15,
+   "x1": 105,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 12.75,
+  "pastR": 12.75,
+  "pastWholeL": -14.75,
+  "pastWholeR": 7
+ },
+ {
+  "skin": "pet-shellkin-gentleman",
+  "rarity": "rare",
+  "view": "back3q",
+  "feet": 91.75,
+  "foot": [
+   18.5,
+   89
+  ],
+  "whole": [
+   16,
+   89
+  ],
+  "shadow": {
+   "x0": 11,
+   "x1": 97,
+   "cy": 86.25,
+   "y0": 75.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 5,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-gentleman",
+  "rarity": "rare",
+  "view": "back",
+  "feet": 91.5,
+  "foot": [
+   12,
+   88
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7,
+  "pastR": 7,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-diver",
+  "rarity": "rare",
+  "view": "front",
+  "feet": 91.5,
+  "foot": [
+   12.5,
+   87.75
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 7.25,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-diver",
+  "rarity": "rare",
+  "view": "front3q",
+  "feet": 91.75,
+  "foot": [
+   17,
+   88.5
+  ],
+  "whole": [
+   13.25,
+   88.5
+  ],
+  "shadow": {
+   "x0": 9.5,
+   "x1": 96.5,
+   "cy": 86.125,
+   "y0": 75.25,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 3.75,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-diver",
+  "rarity": "rare",
+  "view": "side",
+  "feet": 92.5,
+  "foot": [
+   27.75,
+   92.25
+  ],
+  "whole": [
+   2.75,
+   98
+  ],
+  "shadow": {
+   "x0": 15,
+   "x1": 105,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 12.75,
+  "pastR": 12.75,
+  "pastWholeL": -12.25,
+  "pastWholeR": 7
+ },
+ {
+  "skin": "pet-shellkin-diver",
+  "rarity": "rare",
+  "view": "back3q",
+  "feet": 91.75,
+  "foot": [
+   18.5,
+   89
+  ],
+  "whole": [
+   18,
+   89
+  ],
+  "shadow": {
+   "x0": 11,
+   "x1": 97,
+   "cy": 86.25,
+   "y0": 75.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 7,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-diver",
+  "rarity": "rare",
+  "view": "back",
+  "feet": 91.5,
+  "foot": [
+   12,
+   88
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7,
+  "pastR": 7,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-captain",
+  "rarity": "rare",
+  "view": "front",
+  "feet": 92.75,
+  "foot": [
+   12.5,
+   87.75
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 7.25,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-captain",
+  "rarity": "rare",
+  "view": "front3q",
+  "feet": 92.25,
+  "foot": [
+   17,
+   88.5
+  ],
+  "whole": [
+   17,
+   88.5
+  ],
+  "shadow": {
+   "x0": 9.5,
+   "x1": 96.5,
+   "cy": 86.125,
+   "y0": 75.25,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 7.5,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-captain",
+  "rarity": "rare",
+  "view": "side",
+  "feet": 92.5,
+  "foot": [
+   18.5,
+   92.25
+  ],
+  "whole": [
+   2.75,
+   98
+  ],
+  "shadow": {
+   "x0": 15,
+   "x1": 105,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 3.5,
+  "pastR": 12.75,
+  "pastWholeL": -12.25,
+  "pastWholeR": 7
+ },
+ {
+  "skin": "pet-shellkin-captain",
+  "rarity": "rare",
+  "view": "back3q",
+  "feet": 91.75,
+  "foot": [
+   18.5,
+   89
+  ],
+  "whole": [
+   18,
+   89
+  ],
+  "shadow": {
+   "x0": 11,
+   "x1": 97,
+   "cy": 86.25,
+   "y0": 75.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 7,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-captain",
+  "rarity": "rare",
+  "view": "back",
+  "feet": 91.5,
+  "foot": [
+   12,
+   88
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7,
+  "pastR": 7,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-pearl",
+  "rarity": "rare",
+  "view": "front",
+  "feet": 91.5,
+  "foot": [
+   12.5,
+   87.75
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 7.25,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-pearl",
+  "rarity": "rare",
+  "view": "front3q",
+  "feet": 91.75,
+  "foot": [
+   17,
+   88.5
+  ],
+  "whole": [
+   17,
+   88.5
+  ],
+  "shadow": {
+   "x0": 9.5,
+   "x1": 96.5,
+   "cy": 86.125,
+   "y0": 75.25,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 7.5,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-pearl",
+  "rarity": "rare",
+  "view": "side",
+  "feet": 92.5,
+  "foot": [
+   27.75,
+   92.25
+  ],
+  "whole": [
+   2.75,
+   98
+  ],
+  "shadow": {
+   "x0": 15,
+   "x1": 105,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 12.75,
+  "pastR": 12.75,
+  "pastWholeL": -12.25,
+  "pastWholeR": 7
+ },
+ {
+  "skin": "pet-shellkin-pearl",
+  "rarity": "rare",
+  "view": "back3q",
+  "feet": 91.75,
+  "foot": [
+   18.5,
+   89
+  ],
+  "whole": [
+   18,
+   89
+  ],
+  "shadow": {
+   "x0": 11,
+   "x1": 97,
+   "cy": 86.25,
+   "y0": 75.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 7,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-pearl",
+  "rarity": "rare",
+  "view": "back",
+  "feet": 91.5,
+  "foot": [
+   12,
+   88
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7,
+  "pastR": 7,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-lantern",
+  "rarity": "epic",
+  "view": "front",
+  "feet": 91.5,
+  "foot": [
+   12.5,
+   87.75
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 7.25,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-lantern",
+  "rarity": "epic",
+  "view": "front3q",
+  "feet": 91.75,
+  "foot": [
+   17,
+   88.5
+  ],
+  "whole": [
+   17,
+   88.5
+  ],
+  "shadow": {
+   "x0": 9.5,
+   "x1": 96.5,
+   "cy": 86.125,
+   "y0": 75.25,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 7.5,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-lantern",
+  "rarity": "epic",
+  "view": "side",
+  "feet": 92.5,
+  "foot": [
+   27.75,
+   92.25
+  ],
+  "whole": [
+   2.75,
+   98
+  ],
+  "shadow": {
+   "x0": 15,
+   "x1": 105,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 12.75,
+  "pastR": 12.75,
+  "pastWholeL": -12.25,
+  "pastWholeR": 7
+ },
+ {
+  "skin": "pet-shellkin-lantern",
+  "rarity": "epic",
+  "view": "back3q",
+  "feet": 91.75,
+  "foot": [
+   18.5,
+   89
+  ],
+  "whole": [
+   18,
+   89
+  ],
+  "shadow": {
+   "x0": 11,
+   "x1": 97,
+   "cy": 86.25,
+   "y0": 75.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 7,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-lantern",
+  "rarity": "epic",
+  "view": "back",
+  "feet": 91.5,
+  "foot": [
+   12,
+   88
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7,
+  "pastR": 7,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-reef",
+  "rarity": "epic",
+  "view": "front",
+  "feet": 91.5,
+  "foot": [
+   12.5,
+   87.75
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 7.25,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-reef",
+  "rarity": "epic",
+  "view": "front3q",
+  "feet": 91.75,
+  "foot": [
+   17,
+   88.5
+  ],
+  "whole": [
+   12,
+   88.5
+  ],
+  "shadow": {
+   "x0": 9.5,
+   "x1": 96.5,
+   "cy": 86.125,
+   "y0": 75.25,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 2.5,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-reef",
+  "rarity": "epic",
+  "view": "side",
+  "feet": 92.5,
+  "foot": [
+   27.75,
+   92.25
+  ],
+  "whole": [
+   0,
+   98
+  ],
+  "shadow": {
+   "x0": 15,
+   "x1": 105,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 12.75,
+  "pastR": 12.75,
+  "pastWholeL": -15,
+  "pastWholeR": 7
+ },
+ {
+  "skin": "pet-shellkin-reef",
+  "rarity": "epic",
+  "view": "back3q",
+  "feet": 91.75,
+  "foot": [
+   18.5,
+   89
+  ],
+  "whole": [
+   12,
+   89
+  ],
+  "shadow": {
+   "x0": 11,
+   "x1": 97,
+   "cy": 86.25,
+   "y0": 75.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 1,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-reef",
+  "rarity": "epic",
+  "view": "back",
+  "feet": 91.5,
+  "foot": [
+   12,
+   88
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7,
+  "pastR": 7,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-bubblewizard",
+  "rarity": "epic",
+  "view": "front",
+  "feet": 91.5,
+  "foot": [
+   12.5,
+   87.75
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 7.25,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-bubblewizard",
+  "rarity": "epic",
+  "view": "front3q",
+  "feet": 91.75,
+  "foot": [
+   17,
+   88.5
+  ],
+  "whole": [
+   13.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 9.5,
+   "x1": 96.5,
+   "cy": 86.125,
+   "y0": 75.25,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 4,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-bubblewizard",
+  "rarity": "epic",
+  "view": "side",
+  "feet": 92.5,
+  "foot": [
+   27.75,
+   92.25
+  ],
+  "whole": [
+   0,
+   98
+  ],
+  "shadow": {
+   "x0": 15,
+   "x1": 105,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 12.75,
+  "pastR": 12.75,
+  "pastWholeL": -15,
+  "pastWholeR": 7
+ },
+ {
+  "skin": "pet-shellkin-bubblewizard",
+  "rarity": "epic",
+  "view": "back3q",
+  "feet": 91.75,
+  "foot": [
+   18.5,
+   89
+  ],
+  "whole": [
+   13.5,
+   89
+  ],
+  "shadow": {
+   "x0": 11,
+   "x1": 97,
+   "cy": 86.25,
+   "y0": 75.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 2.5,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-bubblewizard",
+  "rarity": "epic",
+  "view": "back",
+  "feet": 91.5,
+  "foot": [
+   12,
+   88
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7,
+  "pastR": 7,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-treasure",
+  "rarity": "epic",
+  "view": "front",
+  "feet": 91.5,
+  "foot": [
+   12.5,
+   87.75
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 7.25,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-treasure",
+  "rarity": "epic",
+  "view": "front3q",
+  "feet": 91.75,
+  "foot": [
+   17,
+   88.5
+  ],
+  "whole": [
+   17,
+   88.5
+  ],
+  "shadow": {
+   "x0": 9.5,
+   "x1": 96.5,
+   "cy": 86.125,
+   "y0": 75.25,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 7.5,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-treasure",
+  "rarity": "epic",
+  "view": "side",
+  "feet": 92.5,
+  "foot": [
+   27.75,
+   92.25
+  ],
+  "whole": [
+   2.75,
+   98
+  ],
+  "shadow": {
+   "x0": 15,
+   "x1": 105,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 12.75,
+  "pastR": 12.75,
+  "pastWholeL": -12.25,
+  "pastWholeR": 7
+ },
+ {
+  "skin": "pet-shellkin-treasure",
+  "rarity": "epic",
+  "view": "back3q",
+  "feet": 91.75,
+  "foot": [
+   18.5,
+   89
+  ],
+  "whole": [
+   18,
+   89
+  ],
+  "shadow": {
+   "x0": 11,
+   "x1": 97,
+   "cy": 86.25,
+   "y0": 75.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 7,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-treasure",
+  "rarity": "epic",
+  "view": "back",
+  "feet": 91.5,
+  "foot": [
+   12,
+   88
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7,
+  "pastR": 7,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-abyssal",
+  "rarity": "legendary",
+  "view": "front",
+  "feet": 91.5,
+  "foot": [
+   12.5,
+   87.75
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 7.25,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-abyssal",
+  "rarity": "legendary",
+  "view": "front3q",
+  "feet": 91.75,
+  "foot": [
+   17,
+   88.5
+  ],
+  "whole": [
+   14.25,
+   88.5
+  ],
+  "shadow": {
+   "x0": 9.5,
+   "x1": 96.5,
+   "cy": 86.125,
+   "y0": 75.25,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 4.75,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-abyssal",
+  "rarity": "legendary",
+  "view": "side",
+  "feet": 92.5,
+  "foot": [
+   27.75,
+   92.25
+  ],
+  "whole": [
+   0.75,
+   98
+  ],
+  "shadow": {
+   "x0": 15,
+   "x1": 105,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 12.75,
+  "pastR": 12.75,
+  "pastWholeL": -14.25,
+  "pastWholeR": 7
+ },
+ {
+  "skin": "pet-shellkin-abyssal",
+  "rarity": "legendary",
+  "view": "back3q",
+  "feet": 91.75,
+  "foot": [
+   18.5,
+   89
+  ],
+  "whole": [
+   18,
+   89
+  ],
+  "shadow": {
+   "x0": 11,
+   "x1": 97,
+   "cy": 86.25,
+   "y0": 75.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 7,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-abyssal",
+  "rarity": "legendary",
+  "view": "back",
+  "feet": 91.5,
+  "foot": [
+   12,
+   88
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7,
+  "pastR": 7,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-fortress",
+  "rarity": "legendary",
+  "view": "front",
+  "feet": 91.5,
+  "foot": [
+   12.5,
+   87.75
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 7.25,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-fortress",
+  "rarity": "legendary",
+  "view": "front3q",
+  "feet": 91.75,
+  "foot": [
+   17,
+   88.5
+  ],
+  "whole": [
+   17,
+   88.5
+  ],
+  "shadow": {
+   "x0": 9.5,
+   "x1": 96.5,
+   "cy": 86.125,
+   "y0": 75.25,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 7.5,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-fortress",
+  "rarity": "legendary",
+  "view": "side",
+  "feet": 92.5,
+  "foot": [
+   27.75,
+   92.25
+  ],
+  "whole": [
+   2.75,
+   98
+  ],
+  "shadow": {
+   "x0": 15,
+   "x1": 105,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 12.75,
+  "pastR": 12.75,
+  "pastWholeL": -12.25,
+  "pastWholeR": 7
+ },
+ {
+  "skin": "pet-shellkin-fortress",
+  "rarity": "legendary",
+  "view": "back3q",
+  "feet": 91.75,
+  "foot": [
+   18.5,
+   89
+  ],
+  "whole": [
+   18,
+   89
+  ],
+  "shadow": {
+   "x0": 11,
+   "x1": 97,
+   "cy": 86.25,
+   "y0": 75.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 7,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-fortress",
+  "rarity": "legendary",
+  "view": "back",
+  "feet": 91.5,
+  "foot": [
+   12,
+   88
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7,
+  "pastR": 7,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-moontide",
+  "rarity": "legendary",
+  "view": "front",
+  "feet": 91.5,
+  "foot": [
+   12.5,
+   87.75
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 7.25,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-moontide",
+  "rarity": "legendary",
+  "view": "front3q",
+  "feet": 91.75,
+  "foot": [
+   17,
+   88.5
+  ],
+  "whole": [
+   17,
+   88.5
+  ],
+  "shadow": {
+   "x0": 9.5,
+   "x1": 96.5,
+   "cy": 86.125,
+   "y0": 75.25,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 7.5,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-moontide",
+  "rarity": "legendary",
+  "view": "side",
+  "feet": 92.5,
+  "foot": [
+   27.75,
+   92.25
+  ],
+  "whole": [
+   2.75,
+   98
+  ],
+  "shadow": {
+   "x0": 15,
+   "x1": 105,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 12.75,
+  "pastR": 12.75,
+  "pastWholeL": -12.25,
+  "pastWholeR": 7
+ },
+ {
+  "skin": "pet-shellkin-moontide",
+  "rarity": "legendary",
+  "view": "back3q",
+  "feet": 91.75,
+  "foot": [
+   18.5,
+   89
+  ],
+  "whole": [
+   18,
+   89
+  ],
+  "shadow": {
+   "x0": 11,
+   "x1": 97,
+   "cy": 86.25,
+   "y0": 75.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 7,
+  "pastWholeR": 8
+ },
+ {
+  "skin": "pet-shellkin-moontide",
+  "rarity": "legendary",
+  "view": "back",
+  "feet": 91.5,
+  "foot": [
+   12,
+   88
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7,
+  "pastR": 7,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-nebula",
+  "rarity": "mythical",
+  "view": "front",
+  "feet": 91.5,
+  "foot": [
+   12.5,
+   87.75
+  ],
+  "whole": [
+   0.25,
+   99.75
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 7.25,
+  "pastWholeL": -4.75,
+  "pastWholeR": -4.75
+ },
+ {
+  "skin": "pet-shellkin-nebula",
+  "rarity": "mythical",
+  "view": "front3q",
+  "feet": 91.75,
+  "foot": [
+   17,
+   88.5
+  ],
+  "whole": [
+   9,
+   100
+  ],
+  "shadow": {
+   "x0": 9.5,
+   "x1": 96.5,
+   "cy": 86.125,
+   "y0": 75.25,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": -0.5,
+  "pastWholeR": -3.5
+ },
+ {
+  "skin": "pet-shellkin-nebula",
+  "rarity": "mythical",
+  "view": "side",
+  "feet": 92.5,
+  "foot": [
+   27.75,
+   92.25
+  ],
+  "whole": [
+   1.75,
+   100
+  ],
+  "shadow": {
+   "x0": 15,
+   "x1": 105,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 12.75,
+  "pastR": 12.75,
+  "pastWholeL": -13.25,
+  "pastWholeR": 5
+ },
+ {
+  "skin": "pet-shellkin-nebula",
+  "rarity": "mythical",
+  "view": "back3q",
+  "feet": 91.75,
+  "foot": [
+   18.5,
+   89
+  ],
+  "whole": [
+   9,
+   100
+  ],
+  "shadow": {
+   "x0": 11,
+   "x1": 97,
+   "cy": 86.25,
+   "y0": 75.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": -2,
+  "pastWholeR": -3
+ },
+ {
+  "skin": "pet-shellkin-nebula",
+  "rarity": "mythical",
+  "view": "back",
+  "feet": 91.5,
+  "foot": [
+   12,
+   88
+  ],
+  "whole": [
+   0.25,
+   99.75
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7,
+  "pastR": 7,
+  "pastWholeL": -4.75,
+  "pastWholeR": -4.75
+ },
+ {
+  "skin": "pet-shellkin-leviathan",
+  "rarity": "mythical",
+  "view": "front",
+  "feet": 91.5,
+  "foot": [
+   12.5,
+   87.75
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 7.25,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-leviathan",
+  "rarity": "mythical",
+  "view": "front3q",
+  "feet": 91.75,
+  "foot": [
+   17,
+   88.5
+  ],
+  "whole": [
+   17,
+   90.5
+  ],
+  "shadow": {
+   "x0": 9.5,
+   "x1": 96.5,
+   "cy": 86.125,
+   "y0": 75.25,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 7.5,
+  "pastWholeR": 6
+ },
+ {
+  "skin": "pet-shellkin-leviathan",
+  "rarity": "mythical",
+  "view": "side",
+  "feet": 92.5,
+  "foot": [
+   27.75,
+   92.25
+  ],
+  "whole": [
+   2.75,
+   98
+  ],
+  "shadow": {
+   "x0": 15,
+   "x1": 105,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 12.75,
+  "pastR": 12.75,
+  "pastWholeL": -12.25,
+  "pastWholeR": 7
+ },
+ {
+  "skin": "pet-shellkin-leviathan",
+  "rarity": "mythical",
+  "view": "back3q",
+  "feet": 91.75,
+  "foot": [
+   18.5,
+   89
+  ],
+  "whole": [
+   18,
+   90.5
+  ],
+  "shadow": {
+   "x0": 11,
+   "x1": 97,
+   "cy": 86.25,
+   "y0": 75.5,
+   "y1": 97
+  },
+  "pastL": 7.5,
+  "pastR": 8,
+  "pastWholeL": 7,
+  "pastWholeR": 6.5
+ },
+ {
+  "skin": "pet-shellkin-leviathan",
+  "rarity": "mythical",
+  "view": "back",
+  "feet": 91.5,
+  "foot": [
+   12,
+   88
+  ],
+  "whole": [
+   11.5,
+   88.5
+  ],
+  "shadow": {
+   "x0": 5,
+   "x1": 95,
+   "cy": 85.75,
+   "y0": 74.5,
+   "y1": 97
+  },
+  "pastL": 7,
+  "pastR": 7,
+  "pastWholeL": 6.5,
+  "pastWholeR": 6.5
+ }
+]
