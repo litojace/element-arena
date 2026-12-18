@@ -10,12 +10,11 @@ under apps/site/img/. Needs Pillow 11+ (WebP and AVIF). Run it again when the
 game's art changes; the outputs are committed, so the site has no build step.
 """
 from pathlib import Path
-import json
 import os
 import shutil
 import sys
 
-from PIL import Image, ImageEnhance, ImageFilter, ImageOps
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[3]
 ART = ROOT / "apps/client/src/art"
@@ -40,7 +39,7 @@ WEBP_MAX = 2560
 HEROES = {"hero-dusk": "duel-skyline-lance"}
 # The hero's gallery: the game's loading paintings, shown in turn after the
 # hero (index.html, .hero-slide), in this order. Each slide's framing is in
-# its markup: --fx, --fy, --z, and --face and --right, where its leftmost
+# its markup: --fx, --fy, --z, and --left and --right, where its leftmost
 # fighter's face starts and its rightmost fighter ends as shares of the
 # painting's width (site.css, "Hero gallery"; owner, 29 Nov and 18 Dec).
 GALLERY = [
@@ -112,27 +111,6 @@ def save_widths(im: Image.Image, base: Path, webp_q: int, avif_q: int):
             )
 
 
-BLEED_SIZE = (480, 480)
-
-
-def bleed(im: Image.Image) -> Image.Image:
-    """A painting's bleed (site.css, .hero-slide): six copies in a 2 x 3
-    block, the painting in the middle of the right column, mirrored to its
-    left, above and below it and in the corners, so its edges run on past
-    themselves; blurred well past any detail and a little darker, at a
-    fraction of its size (the page stretches it). The painting's own copy
-    lies under its edges' fade, so the sharp painting melts into a soft one
-    of the same colours."""
-    w, h = im.size
-    flipped = ImageOps.flip(im)
-    block = Image.new("RGB", (w * 2, h * 3))
-    for y, row in ((0, flipped), (h, im), (h * 2, flipped)):
-        block.paste(ImageOps.mirror(row), (0, y))
-        block.paste(row, (w, y))
-    soft = block.filter(ImageFilter.GaussianBlur(w / 18))
-    return ImageEnhance.Brightness(soft.resize(BLEED_SIZE, Image.LANCZOS)).enhance(0.72)
-
-
 def gallery():
     """Every slide of the hero: the hero art, then the gallery."""
     for name, art in HEROES.items():
@@ -141,15 +119,6 @@ def gallery():
     out.mkdir(parents=True, exist_ok=True)
     for name in GALLERY:
         save_widths(painting_master(name), out / name, webp_q=80, avif_q=58)
-    # Every slide's bleed, one row each in the slides' order, in one small
-    # file the page loads with the first: index.html gives each slide its
-    # row (--bleed), and bleed.json the order, which a test checks.
-    slides = [*HEROES, *GALLERY]
-    sheet = Image.new("RGB", (BLEED_SIZE[0], BLEED_SIZE[1] * len(slides)))
-    for row, name in enumerate(slides):
-        sheet.paste(bleed(game_painting(HEROES.get(name, name))), (0, row * BLEED_SIZE[1]))
-    sheet.save(out / "bleed.webp", "WEBP", quality=72, method=6)
-    (out / "bleed.json").write_text(json.dumps(slides, indent=2) + "\n")
 
 
 def main():

@@ -713,18 +713,18 @@ body::before {
     padding-right: 0;
     box-sizing: content-box;
   }
-  /* The ink under the words only (owner, 18 Dec: a black band covered the
-     left half): lighter in the margin, even behind them, gone a little past
-     their right edge. The bleed (below) keeps the painting's colour under
-     it. */
+  /* The ink under the words only (owner, 18 Dec: soft, and black rather
+     than grey): the page's own ink, deepest at the window's edge, even
+     behind the words, gone a little past their right edge, where the
+     painting's own fade (below) carries on into the same black. */
   .hero-art::after {
     background:
       linear-gradient(
         to right,
-        rgb(13 13 15 / 0.45) 0,
+        rgb(13 13 15 / 0.82) 0,
         rgb(13 13 15 / 0.74) calc(var(--words-end) - var(--words-w)),
-        rgb(13 13 15 / 0.62) calc(var(--words-end) - var(--words-w) * 0.2),
-        rgb(13 13 15 / 0) calc(var(--words-end) + 14vw)
+        rgb(13 13 15 / 0.6) calc(var(--words-end) - var(--words-w) * 0.2),
+        rgb(13 13 15 / 0) calc(var(--words-end) + 16vw)
       ),
       linear-gradient(to top, var(--ink) 0%, transparent 16%);
   }
@@ -794,13 +794,17 @@ body::before {
 /* ---------- Hero gallery: the game's loading paintings in turn ----------
    (owner, 29 Nov). The one on show fades in over the last and drifts a
    little closer. Each fills the frame, scaled just enough to cover it
-   (owner: "zoom in just enough to fill the frame") times its own --z. */
+   (owner: "zoom in just enough to fill the frame") times its own --z;
+   where it leaves part of the frame, its edges melt into the ink. */
 .hero-slide {
   position: absolute;
   inset: 0;
   display: block;
   opacity: 0;
   transition: opacity 1.1s var(--ease-out);
+  /* Its own ink, so where its painting fades the black is its own, never
+     the painting before it, which stays under it until the next turn. */
+  background: var(--ink);
   /* The painting as drawn (every painting is 3:2): just big enough to
      cover the frame, times --z (owner, 4 Dec: "some have too much left
      over at the bottom; fix the crop"), so the fighters fill it with room
@@ -817,19 +821,6 @@ body::before {
     min(0px, var(--fy, 0.5) * (100cqh - var(--hp))) +
       max(0px, (100cqh + var(--bar-h) - var(--hp)) / 2)
   );
-  /* Round a painting that leaves part of the frame bare, its bleed: the
-     painting mirrored left of it, above and below it and in the corners,
-     blurred, with a blurred copy of itself under it where its edges fade
-     (img/gallery/bleed.webp, one 2 x 3 block per slide in --bleed order,
-     make-images.py). Its colour runs on to the window's edges instead of a
-     band of ink (owner, 18 Dec). A mirror's edge is its painting's far
-     edge, so the block repeats sideways without a seam, as far left as a
-     small painting needs. */
-  background: url(img/gallery/bleed.webp) repeat-x;
-  background-size: calc(var(--wp) * 2)
-    calc(var(--hp) * 3 * var(--bleed-rows, 13));
-  background-position: calc(var(--x) - var(--wp))
-    calc(var(--y) - var(--hp) - var(--bleed, 0) * 3 * var(--hp));
 }
 .hero-slide.is-on {
   z-index: 1;
@@ -847,73 +838,49 @@ body::before {
   width: var(--wp);
   height: var(--hp);
   max-width: none;
-  /* Its left, top and bottom edges melt into its bleed from where they
-     come into view, so no straight edge or prop at its rim reads against
-     the bleed (lead, 18 Dec): the floor at the bottom over a quarter of its
-     height, the top over an eighth; the left side as far as it can short
-     of its leftmost fighter. Each fade eases in, nearly clear over its
-     outer half, so what lies right at the rim all but goes. */
-  --feather-x: clamp(0.02, var(--face, 0.2) - 0.04, 0.18);
-  --feather-top: 0.12;
-  --feather-y: 0.25;
+  /* Its left, top and bottom edges dissolve into the page's black ink
+     from where they come into view (owner, 18 Dec: "blend in more ... I
+     like blending into black more than grey"): the floor over three
+     tenths of its height, the sky over a seventh, the left side as far as
+     it can short of its leftmost fighter. Each fade eases in,
+     nearly clear over its outer half, so no straight edge reads. */
+  --feather-x: clamp(0.02, var(--left, 0.2) - 0.01, 0.22);
+  --feather-top: 0.14;
+  --feather-y: 0.3;
   --melt-x: max(0px, -1 * var(--x) - var(--feather-x) * var(--wp));
   --melt-top: max(0px, -1 * var(--y) - var(--feather-top) * var(--hp));
   --melt-y: max(
     0px,
     var(--y) + var(--hp) - 100cqh - var(--feather-y) * var(--hp)
   );
-  -webkit-mask-image:
-    linear-gradient(
-      to right,
-      transparent var(--melt-x),
-      rgb(0 0 0 / 0.1) calc(var(--melt-x) + 0.4 * var(--feather-x) * var(--wp)),
-      rgb(0 0 0 / 0.5) calc(var(--melt-x) + 0.7 * var(--feather-x) * var(--wp)),
-      #000 calc(var(--melt-x) + var(--feather-x) * var(--wp))
-    ),
-    linear-gradient(
-      to bottom,
-      transparent var(--melt-top),
-      rgb(0 0 0 / 0.1)
-        calc(var(--melt-top) + 0.4 * var(--feather-top) * var(--hp)),
-      rgb(0 0 0 / 0.5)
-        calc(var(--melt-top) + 0.7 * var(--feather-top) * var(--hp)),
-      #000 calc(var(--melt-top) + var(--feather-top) * var(--hp))
-    ),
-    linear-gradient(
-      to top,
-      transparent var(--melt-y),
-      rgb(0 0 0 / 0.1) calc(var(--melt-y) + 0.4 * var(--feather-y) * var(--hp)),
-      rgb(0 0 0 / 0.5) calc(var(--melt-y) + 0.7 * var(--feather-y) * var(--hp)),
-      #000 calc(var(--melt-y) + var(--feather-y) * var(--hp))
-    );
+  --fade-left: linear-gradient(
+    to right,
+    transparent var(--melt-x),
+    rgb(0 0 0 / 0.1) calc(var(--melt-x) + 0.4 * var(--feather-x) * var(--wp)),
+    rgb(0 0 0 / 0.5) calc(var(--melt-x) + 0.7 * var(--feather-x) * var(--wp)),
+    #000 calc(var(--melt-x) + var(--feather-x) * var(--wp))
+  );
+  --fade-top: linear-gradient(
+    to bottom,
+    transparent var(--melt-top),
+    rgb(0 0 0 / 0.1)
+      calc(var(--melt-top) + 0.4 * var(--feather-top) * var(--hp)),
+    rgb(0 0 0 / 0.5)
+      calc(var(--melt-top) + 0.7 * var(--feather-top) * var(--hp)),
+    #000 calc(var(--melt-top) + var(--feather-top) * var(--hp))
+  );
+  --fade-bottom: linear-gradient(
+    to top,
+    transparent var(--melt-y),
+    rgb(0 0 0 / 0.1) calc(var(--melt-y) + 0.4 * var(--feather-y) * var(--hp)),
+    rgb(0 0 0 / 0.5) calc(var(--melt-y) + 0.7 * var(--feather-y) * var(--hp)),
+    #000 calc(var(--melt-y) + var(--feather-y) * var(--hp))
+  );
+  -webkit-mask-image: var(--fade-left), var(--fade-top), var(--fade-bottom);
   -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(
-      to right,
-      transparent var(--melt-x),
-      rgb(0 0 0 / 0.1) calc(var(--melt-x) + 0.4 * var(--feather-x) * var(--wp)),
-      rgb(0 0 0 / 0.5) calc(var(--melt-x) + 0.7 * var(--feather-x) * var(--wp)),
-      #000 calc(var(--melt-x) + var(--feather-x) * var(--wp))
-    ),
-    linear-gradient(
-      to bottom,
-      transparent var(--melt-top),
-      rgb(0 0 0 / 0.1)
-        calc(var(--melt-top) + 0.4 * var(--feather-top) * var(--hp)),
-      rgb(0 0 0 / 0.5)
-        calc(var(--melt-top) + 0.7 * var(--feather-top) * var(--hp)),
-      #000 calc(var(--melt-top) + var(--feather-top) * var(--hp))
-    ),
-    linear-gradient(
-      to top,
-      transparent var(--melt-y),
-      rgb(0 0 0 / 0.1) calc(var(--melt-y) + 0.4 * var(--feather-y) * var(--hp)),
-      rgb(0 0 0 / 0.5) calc(var(--melt-y) + 0.7 * var(--feather-y) * var(--hp)),
-      #000 calc(var(--melt-y) + var(--feather-y) * var(--hp))
-    );
+  mask-image: var(--fade-left), var(--fade-top), var(--fade-bottom);
   mask-composite: intersect;
 }
-/* The drift scales the slide, its bleed with it, so the two stay joined. */
 :root:not([data-motion="paused"]) .hero-slide.is-on,
 :root:not([data-motion="paused"]) .hero-slide.was-on {
   animation: hero-drift 9s linear both;
@@ -924,9 +891,9 @@ body::before {
 /* Wide screens and phones held sideways: the words take the left, and
    every fighter stands whole in the room right of them (lead, 18 Dec: no
    face under the words, no fighter cut by the window's edge). Each slide
-   says where its fighters are, as shares of the painting's width: --face,
-   where its leftmost fighter's face starts, and --right, where its
-   rightmost fighter (wings and tail too) ends. The painting is drawn at
+   says where its fighters are, as shares of the painting's width: --left,
+   where its leftmost fighter starts, and --right, where its rightmost
+   fighter ends (ears, wings, tails and what they hold too). The painting is drawn at
    most as big as covering the frame, smaller where its fighters would not
    fit the room, and placed with them in its middle. Never so far left
    that its right edge leaves the window. */
@@ -936,11 +903,11 @@ body::before {
     --room-r: calc(100cqw - 2cqw);
     --wp: min(
       var(--wp-cover),
-      (var(--room-r) - var(--room-l)) / (var(--right, 1) - var(--face, 0))
+      (var(--room-r) - var(--room-l)) / (var(--right, 1) - var(--left, 0))
     );
     --x: max(
       100cqw - var(--wp),
-      (var(--room-l) + var(--room-r)) / 2 - (var(--face, 0) + var(--right, 1)) /
+      (var(--room-l) + var(--room-r)) / 2 - (var(--left, 0) + var(--right, 1)) /
         2 * var(--wp)
     );
   }
