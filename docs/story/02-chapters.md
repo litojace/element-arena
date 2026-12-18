@@ -350,8 +350,10 @@ vi: "Lúc Triều Rút" · Keeper: Tidelotl
 | S1  | 200 Years Late              | teams  | beside Mossloth, who fights asleep      | Lily Marsh               |
 | S2  | The Boat on the Bakery Roof | waves  | **Orb rain** (the flood washed them up) | Lily Marsh               |
 
-- **Lesson:** T5. The captain's bubble volleys trap Tidefin; pop it out
-  (the raid's rescue) before the captain's next volley.
+- **Lesson:** T5. The captain's bubble volleys are slow, and a hit roots
+  whoever it hits ("weave between the slow bubbles or pop them: a hit roots
+  you", `SPIRE_ELITE_MECHANICS.bubbles`). When Tidefin is rooted, pop the
+  bubbles coming at it: getting a stuck friend free is the phase's move.
 - **Story phase: "Low Tide"** (rescue). The water drains right out.
   Tidelotl lands on the middle island, panics and bubbles everyone,
   itself included, and its own bubble starts drifting out toward the reef.
@@ -405,9 +407,10 @@ vi: "Đứa Có Bóng" · Keeper: Inkpurr
 | S1  | The Lamplighter            | waves  | none                                                                              | the Spire's zone 3 court |
 | S2  | Left Behind                | teams  | beside Shadopus, against an Echo of **your own** champion and an Echo of Duskveil | Neon Rooftop             |
 
-- **Lesson:** T7. The captain's hands come for whoever is alone in the
-  dark; keep together in what light there is. That is the carry: in the
-  phase, the light is yours to keep.
+- **Lesson:** T7. The court darkens in a checkerboard and the hands close
+  on the dark tiles ("step onto a lit tile before the hands close",
+  `SPIRE_ELITE_MECHANICS.hands`): the light is where you are safe. In the
+  phase, the only light is the one you carry.
 - Fighter roulette in T2 is the chapter's theme made play: Inkpurr's copies
   swap you into a random champion each round, and the third star asks you
   to win a round as each of two elements.
@@ -472,9 +475,10 @@ begins**
 | S1  | Five Lost Dreams            | waves  | **Turbo** (a dream where everything recharges)  | Sweet Kitchen            |
 | S2  | The Sheep That Wandered     | teams  | beside Auralynx                                 | Toy Box                  |
 
-- **Lesson:** T5. The stars fall in a pattern; the third star asks you to
-  call the pattern before it lands (stand where the next star won't). It
-  is the Dreamer's job: see it first, and go first.
+- **Lesson:** T5. A ring of star marks falls with one star on you; read the
+  ring and step out of your star's circle before it lands (the middle and
+  the gaps are safe: `SPIRE_ELITE_MECHANICS.stars`). It is the Dreamer's
+  job: see it first, and go first.
 - **Story phase: "Its Dream"** (lead). You are the Dreamer, as one raider
   always is, but the dream is Snoozaku's own: four runes only you can see,
   and your allies step each one after you (they follow your feet, they
@@ -532,8 +536,9 @@ vi: "Nhân Vật Chính" · Keeper: Prismell
 | S1  | The Shade             | teams  | beside Lumoth                                                    | Bamboo Dojo                   |
 | S2  | Costume Change        | ffa    | **Fighter roulette**: a new outfit every round                   | Lily Marsh                    |
 
-- **Lesson:** T5. The lances come down a line; step off it, then back,
-  in time. The phase asks for that timing with the beam in your hands.
+- **Lesson:** T5. Three lanes fan out from the captain, one on you:
+  sidestep into a gap before they fire (`SPIRE_ELITE_MECHANICS.lances`).
+  The phase asks for that timing with the beam in your hands.
 - **Story phase: "Grey Is a Colour"** (relay, in time). Prismell won't dim,
   so the party carries the light for it: the sunbeam goes raider to raider
   round the atrium, as in the raid, but its end is the stained-glass wall,
