@@ -13,7 +13,7 @@
   /* ---------- The page's language ---------- */
   // English is the page as written; a language's page (/<lang>/, written by
   // tools/site-i18n.ts) carries the script's own words in #site-lines and
-  // sits a folder down (html[data-base] = "../"). T("English {n}", { n })
+  // sits a folder down (html[data-base] = "../"). T(english, { n })
   // gives the line in the page's language, English where it has none.
   const LINES = (() => {
     try {
