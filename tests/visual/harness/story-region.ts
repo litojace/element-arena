@@ -403,8 +403,6 @@ export async function showRegion(lang: "en" | "vi") {
     { y: 200, draw: () => { GFX.shadow(g, 600 + 30, 204, 120, 24); GFX.blit(g, mason, 600, 200, HK); } },
     { y: 352, draw: () => { GFX.shadow(g, 152, 352, 40, 9); GFX.blit(g, board(), 150, 354); } },
     { y: 326, draw: () => { GFX.shadow(g, 714, 326, 44, 12); GFX.blit(g, pillar(), 710, 328); } },
-    { y: 316, draw: () => GFX.blit(g, GFX.lamp(), 935, 320, 1.2) },
-    { y: 388, draw: () => GFX.blit(g, GFX.bench(), 925, 392) },
     // The rockfall across the road north-east.
     { y: 203, draw: () => GFX.blit(g, GFX.rock(21, 92), 838, 205) },
     { y: 226, draw: () => GFX.blit(g, GFX.rock(14, 110), 902, 228) },
@@ -452,7 +450,7 @@ export async function showRegion(lang: "en" | "vi") {
     g.restore();
   };
   sound("Zzz", 630, 384, "#f4ead5", 17, -0.16);
-  sound("mm~", 836, 322, "#7fcf6a", 16, -0.12);
+  sound("mm~", 790, 316, "#7fcf6a", 16, -0.12);
 
   // In the Plaza's place, under its HUD.
   document.getElementById("story-mock-css")?.remove();
@@ -460,14 +458,13 @@ export async function showRegion(lang: "en" | "vi") {
   style.id = "story-mock-css";
   style.textContent =
     CSS +
-    `#account-profile, #hub-scenes, #pz-event, #pz-quests, .pz-left, #pz-interact { display: none !important; }`;
+    `#account-profile, #hub-scenes, #pz-event, #pz-quests, #pz-treat, #pz-album-btn, #pz-interact { display: none !important; }`;
   document.head.append(style);
   document.querySelectorAll(".sr-scene, .sr-hud").forEach((e) => e.remove());
   plaza.after(c);
   // The Plaza's chat button sits where the region's name goes; a solo region has no chat.
   (document.elementFromPoint(218, 31)?.closest("button") as HTMLElement | null)?.style.setProperty("display", "none");
-  for (const b of document.querySelectorAll<HTMLElement>(".pz-actions > *"))
-    if (!/emote|biểu/i.test(b.textContent ?? "")) b.style.display = "none";
+  // A region keeps Emote, Dash and Jump; gifts and the album are the Plaza's.
   const at = (x: number, y: number) =>
     `left:${(x * zoom).toFixed(1)}px;top:${(y * zoom).toFixed(1)}px`;
   const hud = document.createElement("div");
@@ -481,7 +478,12 @@ export async function showRegion(lang: "en" | "vi") {
     </div>
     <div class="sr-quest"><b>${t.quest}</b><span>${t.step}</span></div>
     <div class="sr-bubble" style="${at(520, 272)}"><span class="sr-who">${t.mayor}</span>${t.line}</div>
-    <div class="sr-talk" style="right:calc(var(--safe-right, 0px) + 212px);bottom:calc(var(--safe-bottom, 0px) + 40px)">${t.talk}</div>`;
+    <div class="sr-talk" id="sr-talk">${t.talk}</div>`;
   document.body.append(hud);
+  // Where the Plaza puts its own interact button: left of Dash, on its line.
+  const dash = document.getElementById("pz-dash")!.getBoundingClientRect();
+  const talk = document.getElementById("sr-talk")!;
+  talk.style.right = `${Math.round(window.innerWidth - dash.left + 14)}px`;
+  talk.style.top = `${Math.round(dash.top + dash.height / 2 - 22)}px`;
   await document.fonts.ready;
 }
