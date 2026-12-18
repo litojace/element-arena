@@ -233,6 +233,14 @@ export function openItemPreview(p: ItemPreview): ItemPreviewHandle {
   const wrap = document.createElement("div");
   wrap.innerHTML = itemPreviewMarkup(p);
   const scrim = wrap.firstElementChild as HTMLElement;
+  /**
+   * The picture's markup as last drawn, read before it reaches the page.
+   * An update compares the new markup with this, never with the live
+   * picture: an effect adds its canvases there (cosmetic-fx-preview.ts),
+   * so the live picture never matched, and every update (Equip, fresh data)
+   * replaced it. Its effect then vanished for a frame and started over (#1433).
+   */
+  let shownArt = scrim.querySelector(".ip-art")!.outerHTML;
   let data = p;
   let open = true;
   let busy = false;
@@ -318,11 +326,13 @@ export function openItemPreview(p: ItemPreview): ItemPreviewHandle {
       const fresh = document.createElement("div");
       fresh.innerHTML = itemPreviewMarkup(next);
       const modal = scrim.querySelector(".item-preview")!;
-      const art = modal.querySelector(".ip-art")!;
       const nextModal = fresh.querySelector(".item-preview")!;
+      const nextArt = nextModal.querySelector(".ip-art")!;
       // The picture stays (its effect keeps playing); the words change.
-      if (art.innerHTML !== nextModal.querySelector(".ip-art")!.innerHTML)
-        art.replaceWith(nextModal.querySelector(".ip-art")!);
+      if (nextArt.outerHTML !== shownArt) {
+        shownArt = nextArt.outerHTML;
+        modal.querySelector(".ip-art")!.replaceWith(nextArt);
+      }
       modal
         .querySelector(".ip-body")!
         .replaceWith(nextModal.querySelector(".ip-body")!);

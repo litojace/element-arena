@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { box, inside, openLobby, openWardrobe, settle, snap } from "./helpers";
 import { ISLAND, closeSpot, layoutProblems, setInsets } from "./ui-measure";
 import { exposeAccount, shopServer } from "./shop-server";
-import { SHOP_NEW_TIME } from "./shop-clock";
+import { SHOP_NEW_TIME, expectNewInShop, pinShopClock } from "./shop-clock";
 
 // UI remodel step 2 (docs/ui-remodel/PLAN.md): the fitting room, the Shop and
 // the Wardrobe in one screen inside the Lobby. Measured at the four review
@@ -46,6 +46,9 @@ for (const size of SIZES)
     });
     try {
       const page = await context.newPage();
+      // Today's "New in the Shop" and the Skins order follow the Shop's
+      // clock: measure the same page whatever the date (issue #1200).
+      await pinShopClock(page);
       await shopServer(page, {
         owned: [
           "voltkit-midnight",
@@ -63,6 +66,7 @@ for (const size of SIZES)
       await page.click('.lobby-rail [data-lobby-action="shop"]');
       const room = page.locator(".fit-room");
       await expect(room).toBeVisible();
+      await expectNewInShop(page);
       // The stage light (owner's option C) is there from the first frame,
       // the same layer under the still fighter and the live rig, and in the
       // still fighter's frame, so its disc sits under the feet.

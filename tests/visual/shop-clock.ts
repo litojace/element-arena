@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { SHOP_ARRIVALS } from "../../apps/client/src/shop-arrivals";
 
 /**
@@ -27,4 +27,17 @@ export async function pinShopClock(page: Page, at = SHOP_NEW_TIME) {
   await page.addInitScript((serverTime) => {
     (window as unknown as { __serverTime: number }).__serverTime = serverTime;
   }, at);
+}
+
+/**
+ * Check that the Shop's Today tab, open on this page, shows "New in the
+ * Shop": a pinned page always has arrivals to show (SHOP_NEW_TIME), so a
+ * missing row means the pin didn't reach the page and the spec is measuring
+ * the calendar's page instead of the pinned one.
+ */
+export async function expectNewInShop(page: Page) {
+  await expect(
+    page.locator(".fit-new [data-ui-item]").first(),
+    'Today\'s "New in the Shop" is empty: is pinShopClock(page) called before the page opens?',
+  ).toBeVisible();
 }
