@@ -153,6 +153,13 @@ const lines: Lines<typeof server> = {
     "ボス練習はもう使えないよ。ゲームを再読み込みしてね。",
   "server.raid.spireSaved": "ゾーン1より上に登るには保存された進行が必要だよ。",
 
+  // Story mode (apps/server/src/story/).
+  "server.story.closed": "ストーリーモードはまだ開いてないよ。",
+  "server.story.notOut": "そのストーリーステージはまだ公開されてないよ。",
+  "server.story.locked": "先に前のステージをクリアしてね。",
+  "server.story.update": "このストーリーステージを遊ぶにはアプリを更新してね。",
+  "server.story.encore": "三つ星を全部取ったらアンコールに挑めるよ。",
+
   "server.friends.choose": "フレンドを選んでね。",
   "server.friends.chooseInvite": "招待するフレンドを選んでね。",
   "server.friends.choosePlayer": "プレイヤーを選んでね。",
