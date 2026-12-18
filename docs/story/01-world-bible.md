@@ -122,7 +122,7 @@ The eighth note finishes the scale. It is the first note again, one octave
 up: Earth's note, grown. And it has just been born. A long time ago
 Mossloth, the time gardener who "plants seeds that grow", planted a seed at
 the foot of the Spire, under what is now the Raid Coliseum, and (lazily, of
-course) forgot. This season it sprouted: **Fawnfare** (NEW, working name),
+course) forgot. This season it sprouted: **Fawnfare** (NEW),
 a newborn creature of bark and new leaves, the first Keeper of Nature.
 
 Fawnfare tries to hum along with the song it hears. Its voice is new and
@@ -263,7 +263,7 @@ ordinary: a Keeper of Aura once existed and left, and the finale is finding
 it. It makes a stronger "boss", and a weaker point: someone is then at
 fault. Not recommended.
 
-## Fawnfare (NEW, working name and design note)
+## Fawnfare (NEW; the name is decided, the look is not)
 
 - A fawn the height of a champion, of pale bark with new leaves for a coat,
   legs that don't quite work yet, two antler buds that fork like a tuning
@@ -272,24 +272,30 @@ fault. Not recommended.
 - It hums instead of talking. Its "lines" are lettered sound: _mmm_, _hm?_,
   _HMMM!_, and at the end, _DO!_
 - Name: fawn + fanfare, in the pattern of Lumiwick, Prismell and Inkpurr.
-  A name stays a name in every language. The owner approves boss names
-  (as on 17 Oct, docs/raid-roster-design.md), so this one is theirs to
-  change.
-- It needs art that doesn't exist: one small rig, about a pet's worth of
-  work plus a headbutt. It is original: no likeness to another game's
-  creature.
+  A name stays a name in every language. Accepted by the owner (below).
+- Its look is a note, not a design. It needs art that doesn't exist, and
+  its design goes to the owner for approval as pictures of the game's own
+  rig, like any skin or pet (CLAUDE.md, "Pictures for the owner to approve
+  look like the game"). It is its own work item in
+  [04-systems.md](04-systems.md), section 10. Until then it is shown only
+  as a silhouette or a "?": no mock here draws it. It is original: no
+  likeness to another game's creature.
 
-## Decisions for the owner
+## Decided
 
-### 1. Who is the protagonist?
+The owner accepted the three recommendations on 17 Dec ("Làm theo đề
+xuất"), as the lead relayed from its session
+(`session_01DkYiJp9uLGw2TgND57cubm`; I did not read the owner's message
+myself). They are the design from here on.
 
-**Recommended: you, as the champion you walk in with.** In the Plaza a
-player already is their champion, in their skin, with their pet at their
-heel, and that is how they enter a region. The story never draws a human.
-You are the quiet one in the party: your lines are two or three short
-replies to pick from (they change a joke and a little friendship, never the
-plot). The eighteen champions of the story are characters you meet, in
-their own looks, and they do the talking.
+### 1. The protagonist is you, as the champion you walk in with
+
+In the Plaza a player already is their champion, in their skin, with their
+pet at their heel, and that is how they enter a region. The story never
+draws a human. You are the quiet one in the party: your lines are two or
+three short replies to pick from (they change a joke and a little
+friendship, never the plot). The eighteen champions of the story are
+characters you meet, in their own looks, and they do the talking.
 
 - Why: skins and pets are what players earn and buy, and a story that hides
   them throws away its best stage. It needs no new art for a hero. It is
@@ -302,40 +308,42 @@ their own looks, and they do the talking.
 - In comic panels "you" is drawn from your own rig and skin, in the same
   slot whoever you are.
 
-**Alternative: a fixed lead champion per chapter**, whom you walk as
-(Wombolder in chapter 1, Tidefin in 2…), wearing your skin for them if you
-own it. Panels are then fully authored and the lead can speak. The cost:
-your own main and its skin stay home for most of the story.
+Not chosen: a fixed lead champion per chapter whom you walk as (your own
+main and its skin would stay home for most of the story), and a drawn
+human "Trainer" (the word exists as the default player name, but no human
+is drawn anywhere in the game).
 
-Not recommended: a drawn human "Trainer". The word exists as the default
-player name, but no human is drawn anywhere in the game.
+### 2. The tone is funny with heart
 
-### 2. Which tone leads?
+It is the voice the game already has in six languages
+(docs/localization.md), and jokes are what make the one quiet beat of each
+chapter land. A rule for writers: at most one quiet beat a chapter, never
+undercut by a joke in the same panel, and the next panel may be funny
+again.
 
-**Recommended: funny with heart.** It is the voice the game already has in
-six languages (docs/localization.md), and jokes are what make the one quiet
-beat of each chapter land. A rule for writers: at most one quiet beat a
-chapter, never undercut by a joke in the same panel, and the next panel may
-be funny again.
+Not chosen: a gentler, more serious fable. For the record, the same moment
+both ways (chapter 1, after the tussle); the left column is the story's
+voice:
 
-**Alternative: a gentler, more serious fable**, fewer jokes, more wonder.
-It would read beautifully and sit oddly next to "Strongest rump in the
-land. Undefeated."
-
-The same moment both ways (chapter 1, after the tussle):
-
-| Funny with heart (recommended)                                                                     | More serious                                                                    |
+| Funny with heart (the story's voice)                                                               | More serious                                                                    |
 | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | **Wombolder:** So you've been holding up a whole mountain. Alone. With your face.                  | **Wombolder:** You have carried this mountain alone.                            |
 | **Cragmuff:** …Hmph.                                                                               | **Cragmuff:** A mountain does not ask.                                          |
 | **Wombolder:** That's the most stubborn thing I've ever heard. _(sits down beside it)_ Scoot over. | **Wombolder:** Then do not ask. _(sits down beside it)_ I am here all the same. |
 
-### 3. Smaller calls I made (say if any is wrong)
+### 3. The eighth Keeper is called Fawnfare
+
+The name is decided. Its look is not: see "Fawnfare" above and its work
+item in [04-systems.md](04-systems.md), section 10.
+
+## Still the owner's to confirm
+
+Smaller calls I made; say if any is wrong:
 
 - The mode's button says **Story** (vi: **Cốt truyện**); "The Eighth Note"
   is the campaign's title on its own screen.
-- Keepers, the Hum and Fawnfare are new names. Vietnamese: Thú Giữ Nốt,
-  Tiếng Ngân, lệch tông, vờn. The owner reads Vietnamese natively and
+- Keepers and the Hum are new names. Vietnamese: Thú Giữ Nốt, Tiếng Ngân,
+  lệch tông, vờn. The owner reads Vietnamese natively and
   should overrule any of these that sounds off.
 - Tidefin and Tidelotl are "probably not related". It stays a joke; the
   story never settles it.

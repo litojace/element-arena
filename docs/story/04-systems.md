@@ -17,17 +17,18 @@ Three rules shape all of it (CLAUDE.md):
 
 ## What exists, and what the story adds
 
-| Part                        | Exists today                                                                                                                                                | The story adds                                                                                | Size                |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------- |
-| 1. Story data               | The pattern: `packages/shared/src/spire.ts` holds floors, rewards and progress types that the server, the client and the database agree on                  | `packages/shared/src/story/`: chapters, regions, quests, stages, star goals, rewards          | M                   |
-| 2. Progress save            | `arena_spire_claims` + `arena_grant` + `arena_add_xp`: two guards against paying twice (below)                                                              | One migration: story tables and three functions, on the same two guards                       | M                   |
-| 3. Stage rooms              | `Arena` + `BotBrain`; `ArcadeArena`; the Spire's waves (`SpireRules`); `RaidArena` and its `ascendant` variant; `RaidArena.standIn`                         | `apps/server/src/story/`: one room factory, star goals, two new rules, a `story` raid variant | L                   |
-| 4. Comic and dialogue       | Pieces only: halftone and ray bursts in Poster, speech bubbles in three places, the ultimate's lettering. No panel component                                | `apps/client/src/story/comic/`: panels from data, rigs painted once                           | L                   |
-| 5. Walking a region         | The Plaza: one map, hard-coded (`PLAZA_*` constants), in a 7,155-line scene                                                                                 | A walk kit both the Plaza and the regions use, then regions as data                           | XL                  |
-| 6. Quest log, bag, Notebook | Nothing like them. Closest: Missions (`screens/missions.ts`), the Plaza's "Today" list                                                                      | `apps/client/src/story/` screens in Poster                                                    | M                   |
-| 7. World map                | The screens Raids and the Spire open as (`screens/raid-hall.ts`, `raid-masthead.ts`, `themes/poster/raid-screen.css`)                                       | One more screen of that family                                                                | M                   |
-| 8. Plaza and Lobby hooks    | `PLAZA_SPOTS`, `PLAZA_PLACES`, the townsfolk (`TOWNSFOLK`), the fountain; PLAY's tiles (`play-modes.ts`); dens (`lobby-dens.ts`); titles, frames, pet skins | A gate, a PLAY tile, fountain jets, visitors, a den, items                                    | M                   |
-| 9. Words                    | `t()` and one folder per area in six languages                                                                                                              | A `story` area; about 250 lines a chapter                                                     | L (words, not code) |
+| Part                        | Exists today                                                                                                                                                | The story adds                                                                                                         | Size                |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| 1. Story data               | The pattern: `packages/shared/src/spire.ts` holds floors, rewards and progress types that the server, the client and the database agree on                  | `packages/shared/src/story/`: chapters, regions, quests, stages, star goals, rewards                                   | M                   |
+| 2. Progress save            | `arena_spire_claims` + `arena_grant` + `arena_add_xp`: two guards against paying twice (below)                                                              | One migration: story tables and three functions, on the same two guards                                                | M                   |
+| 3. Stage rooms              | `Arena` + `BotBrain`; `ArcadeArena`; the Spire's waves (`SpireRules`); `RaidArena` and its `ascendant` variant; `RaidArena.standIn`                         | `apps/server/src/story/`: one room factory, star goals, two new rules, a `story` raid variant                          | L                   |
+| 4. Comic and dialogue       | Pieces only: halftone and ray bursts in Poster, speech bubbles in three places, the ultimate's lettering. No panel component                                | `apps/client/src/story/comic/`: panels from data, rigs painted once                                                    | L                   |
+| 5. Walking a region         | The Plaza: one map, hard-coded (`PLAZA_*` constants), in a 7,155-line scene                                                                                 | A walk kit both the Plaza and the regions use, then regions as data                                                    | XL                  |
+| 6. Quest log, bag, Notebook | Nothing like them. Closest: Missions (`screens/missions.ts`), the Plaza's "Today" list                                                                      | `apps/client/src/story/` screens in Poster                                                                             | M                   |
+| 7. World map                | The screens Raids and the Spire open as (`screens/raid-hall.ts`, `raid-masthead.ts`, `themes/poster/raid-screen.css`)                                       | One more screen of that family                                                                                         | M                   |
+| 8. Plaza and Lobby hooks    | `PLAZA_SPOTS`, `PLAZA_PLACES`, the townsfolk (`TOWNSFOLK`), the fountain; PLAY's tiles (`play-modes.ts`); dens (`lobby-dens.ts`); titles, frames, pet skins | A gate, a PLAY tile, fountain jets, visitors, a den, items                                                             | M                   |
+| 9. Words                    | `t()` and one folder per area in six languages                                                                                                              | A `story` area; about 250 lines a chapter                                                                              | L (words, not code) |
+| 10. Fawnfare and the items  | The bosses' rigs; dens, pet looks, frames, titles, each made by its own script or file                                                                      | A new creature (design, rig, stages); a den, three pet looks, nine frames, two Mythical-tier pieces, stamps, portraits | L                   |
 
 ## 1. Story data (shared)
 
@@ -397,25 +398,58 @@ to approve the voice, and Spanish, Simplified Chinese, Japanese and Korean
 before a chapter merges. Champions' existing lines are reused where the
 comic quotes them (`quips.*`), not retyped.
 
+## 10. Fawnfare, and what each item costs to make
+
+**Fawnfare is its own work item,** and the finale waits on it. It is a new
+creature: nothing of it exists but its name (accepted by the owner,
+17 Dec) and a note of its look (01-world-bible.md).
+
+| Step | What                                                                                                                                                                                                                                                                                                  | Size |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| a    | **Design.** Front, side and back, drawn through the game's own drawing path and shown to the owner as the rig in a fight, in the Plaza and in a comic panel, zoomed (CLAUDE.md: "Pictures for the owner to approve look like the game", "one costume from every side", rule 11). Two or three options | M    |
+| b    | **The rig.** A small boss's worth: its parts, painted once to pixels as the other bosses' are; four poses (wobble-walk, hum with hooves over its mouth, headbutt, sit); lines at the champions' weight (0.8, `art-outline.ts`)                                                                        | M    |
+| c    | **In a fight.** The escort body of "Shh" and "The Octave" (it follows you; enemies target it), and "First Tussle": one attack, 1 damage, the stage ends when it lands. Its effects through the effects engine, inside the effect budget                                                               | M    |
+| d    | **In the comic and the Plaza.** The same rig's pictures in panels; a follower drawn on the client for players who finished                                                                                                                                                                            | S    |
+| e    | **Words.** None spoken: its lettered sounds are the same in every language                                                                                                                                                                                                                            | none |
+
+It can start as soon as the owner has approved the story, in a session of
+its own, long before the finale's code: nothing else depends on its art
+until step 11 of the order below. Until its design is approved, every
+picture shows it as a silhouette or a "?", as the mocks do.
+
+**The items, and what each costs to make.** All are reward-only: rows the
+Shop doesn't sell, granted by the story's functions (section 2).
+
+| Item                                       | Count | Made in                                                                                                                                        | Also needs                                                                                                                                                                                                                                                              | Size    |
+| ------------------------------------------ | ----: | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| The den, **Trailhead Camp**                |     1 | `apps/client/src/lobby-dens/dens/`, painted by `scripts/den-paint` and committed (`lobby-dens/painted/`), at the dens' line weight of 0.6      | A new unlock kind `story` in `packages/shared/src/lobby-dens.ts`; ownership beside `arena_dens_owned`; its name in six languages. The dearest den today is 3,500 coins, and "the dearer a den, the more there is to see and the more it moves", so this one should move | M       |
+| Pet looks (Sproutling, Quillpup, Shellkin) |     3 | `apps/client/src/pets/pet-art.ts`, each with its accessory and, being Epic, its particles (the Sproutling's: "notes", which pets already have) | Rows in `PET_SKINS` that the Shop doesn't list; owned through `arena_pet_skins_owned`; a name and a line each in six languages                                                                                                                                          | S each  |
+| Portrait frames                            |     9 | the frame scripts (`scripts/frame-art.mjs` and its kin)                                                                                        | Reward-only rows in `arena_shop_items`, as the level frames have                                                                                                                                                                                                        | S each  |
+| The aura and the entrance (Mythical tier)  |     2 | the effects engine (`fx-engine.ts`), in `skins/`                                                                                               | The effect budget (`tests/visual/effect-budget.spec.ts`); fades, never blinks; Reduce motion                                                                                                                                                                            | M       |
+| Chapter stamps                             |     8 | small marks in the Keepers' colours, with a gold state                                                                                         | A place on the player card (a small new thing: the game has no badge of this kind)                                                                                                                                                                                      | M, once |
+| Comic portraits                            |    18 | painted by a script from the comic's rigs                                                                                                      | A place among the avatars (`packages/shared/src/avatars.ts`)                                                                                                                                                                                                            | S, once |
+| Titles                                     |     9 | rows                                                                                                                                           | A source `"story"` in `packages/shared/src/title-tier.ts`; six languages                                                                                                                                                                                                | S, once |
+
 ## Order
 
 Each step is a PR or a few, mergeable alone, with the lane it will likely
 take (`scripts/merge-lane.mjs` decides).
 
-| Step | What                                                                                              | Depends on | Size            | Lane (likely)                      |
-| ---- | ------------------------------------------------------------------------------------------------- | ---------- | --------------- | ---------------------------------- |
-| 0    | The owner approves the story, the two decisions, the rewards, the mocks                           |            |                 |                                    |
-| 1    | Pure moves: the walk kit out of `plaza-scene.ts`; the wave runner out of `spire.ts`               | 0          | L               | FAST (Plaza) / FULL (server rooms) |
-| 2    | `WalkMap`: the Plaza walks on a map passed in                                                     | 1          | M               | FULL (shared rules)                |
-| 3    | Story data, the migration, `/api/story/*`, the state read                                         | 0          | M               | FULL (a migration)                 |
-| 4    | Stage rooms: factory, goals, allies, `no-ult`; stages playable from a plain list                  | 1, 3       | L               | FULL (the battle, rooms)           |
-| 5    | The comic: panels from data, with chapter 1's opening                                             | 0          | L               | FAST (its own screen)              |
-| 6    | The region scene and Stonewool Vale; quest log, bag                                               | 2, 3       | XL              | FAST after step 2                  |
-| 7    | The world map, the Notebook, the Plaza gate, PLAY's tile, the mode colour                         | 3          | M               | FULL (shared UI tokens)            |
-| 8    | Cragmuff's `story` variant and "Hold the Mountain"                                                | 4          | M               | FULL                               |
-| 9    | Chapter 1's items (title, frame, stamp), README, six languages, balance runs; **chapter 1 ships** | 4–8        | M               | FULL                               |
-| 10   | Chapter 2 (`escort`, the tide), then chapters 3–7 as content, one at a time                       | 9          | L each, falling | mixed                              |
-| 11   | The finale: the root cavern, Fawnfare, the Octave, the den, the Mythical-tier pieces              | 10         | L               | FULL                               |
+| Step | What                                                                                                        | Depends on | Size            | Lane (likely)                      |
+| ---- | ----------------------------------------------------------------------------------------------------------- | ---------- | --------------- | ---------------------------------- |
+| 0    | The owner approves the story, the two decisions, the rewards, the mocks                                     |            |                 |                                    |
+| 1    | Pure moves: the walk kit out of `plaza-scene.ts`; the wave runner out of `spire.ts`                         | 0          | L               | FAST (Plaza) / FULL (server rooms) |
+| 2    | `WalkMap`: the Plaza walks on a map passed in                                                               | 1          | M               | FULL (shared rules)                |
+| 3    | Story data, the migration, `/api/story/*`, the state read                                                   | 0          | M               | FULL (a migration)                 |
+| 4    | Stage rooms: factory, goals, allies, `no-ult`; stages playable from a plain list                            | 1, 3       | L               | FULL (the battle, rooms)           |
+| 5    | The comic: panels from data, with chapter 1's opening                                                       | 0          | L               | FAST (its own screen)              |
+| 6    | The region scene and Stonewool Vale; quest log, bag                                                         | 2, 3       | XL              | FAST after step 2                  |
+| 7    | The world map, the Notebook, the Plaza gate, PLAY's tile, the mode colour                                   | 3          | M               | FULL (shared UI tokens)            |
+| 8    | Cragmuff's `story` variant and "Hold the Mountain"                                                          | 4          | M               | FULL                               |
+| 9    | Chapter 1's items (title, frame, stamp), README, six languages, balance runs; **chapter 1 ships**           | 4–8        | M               | FULL                               |
+| 10   | Chapter 2 (`escort`, the tide), then chapters 3–7 as content, one at a time                                 | 9          | L each, falling | mixed                              |
+| F    | Fawnfare's design, approved by the owner, then its rig (section 10): a session of its own, any time after 0 | 0          | L               | FAST until it is in a fight        |
+| 11   | The finale: the root cavern, Fawnfare in its stages, the Octave, the den, the Mythical-tier pieces          | 10, F      | L               | FULL                               |
 
 Steps 1, 3 and 5 don't touch each other and can run at once in three
 sessions. Step 1 changes `plaza-scene.ts` and `spire.ts`: its session
@@ -435,8 +469,8 @@ story phase in one raid's file, and three or four items of art.
 - **Words are the long pole.** Eight chapters at 250 lines in six
   languages is 12,000 lines to write and to look at on a 667×375 screen.
 - **Art that doesn't exist:** eight region maps (in the Plaza's kit, plus
-  each region's own props), Fawnfare, a den, nine frames, three pet skins,
-  two Mythical-tier Look pieces. Listed with the rewards.
+  each region's own props), Fawnfare, a den, nine frames, three pet looks,
+  two Mythical-tier Look pieces. Costed in section 10.
 - **Balance.** Ten stages a chapter against bots, for new players and for
   third stars. Each chapter needs its runs with the Expert, human-like and
   Hard bots.

@@ -40,20 +40,22 @@ cho tướng bạn dùng, mỗi chương một danh hiệu "Bestie của <boss>"
 khung avatar và một con dấu; den mới ở giữa truyện; hào quang và màn ra
 sân Thần thoại khi xong. Chơi lại không được thêm xu.
 
-**Cần bạn quyết** (chi tiết và lựa chọn thay thế ở 01-world-bible.md,
-"Decisions for the owner"):
+**Đã chốt** (chủ game đồng ý ngày 17/12, LEAD chuyển lời "Làm theo đề
+xuất"): nhân vật chính là chính bạn, trong hình tướng và skin bạn đang
+dùng; giọng kể vui nhộn mà có tình; Thú Giữ Nốt thứ tám tên là Fawnfare.
 
-1. Nhân vật chính: đề xuất là chính bạn, trong hình tướng và skin bạn
-   đang dùng (thay thế: mỗi chương một tướng dẫn chuyện cố định).
-2. Giọng kể: đề xuất vui nhộn mà có tình (thay thế: nghiêm túc, sâu lắng
-   hơn). Có cùng một cảnh viết theo hai giọng để so.
-3. Tên: "Nốt Thứ Tám", Fawnfare, Thú Giữ Nốt, Tiếng Ngân, lệch tông, vờn;
-   tên bảy vùng. Bạn đọc tiếng Việt chuẩn hơn, thấy chỗ nào gượng thì đổi.
-4. Mức xu (9.440) và việc thay skin Thần thoại bằng hào quang + màn ra sân
+**Còn cần bạn quyết:**
+
+1. Tên tiếng Việt: "Nốt Thứ Tám", Thú Giữ Nốt, Tiếng Ngân, lệch tông, vờn,
+   và tên bảy vùng. Bạn đọc tiếng Việt chuẩn hơn, thấy chỗ nào gượng thì
+   đổi.
+2. Mức xu (9.440) và việc thay skin Thần thoại bằng hào quang + màn ra sân
    dùng được cho mọi tướng (05-rewards.md có lý do và phương án gọn hơn,
    khoảng 6.200 xu).
-5. Màu của chế độ (`--mode-story`, xanh lá) và cấp mở khoá (cấp 7).
-6. Bốn hình mockup trong `mockups/` (bản tiếng Việt có đuôi `-vi`).
+3. Màu của chế độ (`--mode-story`, xanh lá) và cấp mở khoá (cấp 7).
+4. Bốn hình mockup trong `mockups/` (bản tiếng Việt có đuôi `-vi`).
+5. Hình dáng Fawnfare: chưa vẽ. Sẽ có bản thiết kế riêng để bạn duyệt
+   (04-systems.md, mục 10); trong các hình hiện giờ nó chỉ là dấu "?".
 
 ## The documents
 

@@ -209,6 +209,9 @@ above missions and matches. The items don't change.
 
 ## Art and words the rewards need
 
+What each costs to build, with the files it touches, is in
+[04-systems.md](04-systems.md), section 10.
+
 | Item                       | Count | Made how                                                                          |
 | -------------------------- | ----: | --------------------------------------------------------------------------------- |
 | Portrait frames            |     9 | by the frame scripts (`scripts/frame-art.mjs` and its kin), as every frame is     |
