@@ -377,3 +377,60 @@ test("no price from the store: Buy says so and waits", async ({
     await context.close();
   }
 });
+
+// One store account, two game accounts (TestFlight, 18 Dec): the store hands
+// back a purchase made for another game account, and the server says so
+// (otherAccount). The card tells the player where the pack is, never
+// "unlocked"; no thank-you, Buy and Restore stay.
+for (const [lang, size, words] of [
+  ["vi", SIZES[0], "cho một tài khoản game khác"],
+  ["es", SIZES[0], "para otra cuenta del juego"],
+  ["en", SIZES[1], "for another game account"],
+] as const)
+  test(`a purchase of another game account says where it is (${lang} at ${label(size)})`, async ({
+    browser,
+  }, info) => {
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      await fakeStore(page);
+      await founderServer(page);
+      await page.addInitScript(() => {
+        (window as any).__founderGrant = {
+          owned: false,
+          duplicate: true,
+          balance: 0,
+          otherAccount: true,
+        };
+      });
+      const errors = await openShop(page, size, lang);
+      const card = page.locator(".founder-card");
+      await card.locator("[data-founder-buy]").click();
+      const note = card.locator(".founder-note");
+      await expect(note).toContainText(words);
+      await expect(page.locator("#reward-reveal")).toHaveCount(0);
+      await expect(card.locator(".founder-owned")).toHaveCount(0);
+      await expect(card.locator("[data-founder-buy]")).toBeEnabled();
+      await expect(card.locator("[data-founder-restore]")).toBeEnabled();
+      // The store's transaction is finished: the server has it.
+      expect(await page.evaluate(() => (window as any).__storeCalls)).toEqual([
+        ["buy", "6f1c2a8e-3b4d-4e5f-8a9b-0c1d2e3f4a5b"],
+        ["finish", "2000000001"],
+      ]);
+      await note.scrollIntoViewIfNeeded();
+      await settle(page);
+      expect(await layoutProblems(page, { phone: true })).toEqual([]);
+      await expectMarksWhole(
+        page,
+        `founder-${lang}-other-account-${label(size)}`,
+      );
+      await snap(page, info, `founder-${lang}-other-account-${label(size)}`);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });

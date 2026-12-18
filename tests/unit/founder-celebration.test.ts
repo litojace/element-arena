@@ -31,13 +31,16 @@ function fakeStore(over: Partial<StorePlugin> = {}) {
 }
 
 /** The server: GET /api/founder and a receipt's answer. */
-function deps(duplicate: boolean) {
+function deps(
+  duplicate: boolean,
+  answer: Record<string, unknown> = { owned: true, duplicate, balance: 6000 },
+) {
   const celebrate = vi.fn();
   const granted = vi.fn();
   const api = vi.fn(async (path: string) =>
     path === "/api/founder"
       ? { enabled: true, owned: false, canBuy: true, accountToken: token }
-      : { owned: true, duplicate, balance: 6000 },
+      : answer,
   );
   return { api, granted, celebrate };
 }
@@ -121,6 +124,67 @@ describe("the Founder pack's thank-you", () => {
     await m.buyFounder(failing);
     expect(failing.celebrate).not.toHaveBeenCalled();
     expect(failing.granted).not.toHaveBeenCalled();
+  });
+});
+
+// One store account, two game accounts (TestFlight, 18 Dec): the store
+// hands back a purchase made for another game account, and the server says
+// so (founderGrantSchema `otherAccount`). Nothing came to this account, so
+// no "unlocked, coins just landed", no thank-you and no reload: the card
+// says where the pack is. The store transaction is still finished.
+describe("a purchase that belongs to another game account", () => {
+  beforeEach(() => vi.stubGlobal("window", {}));
+  afterEach(() => vi.unstubAllGlobals());
+
+  const elsewhere = (duplicate: boolean) =>
+    deps(duplicate, {
+      owned: false,
+      duplicate,
+      balance: 0,
+      otherAccount: true,
+    });
+  const note =
+    "This store account already bought the pack for another game account, so it lives there. Sign in to that one and tap Restore purchases.";
+
+  for (const duplicate of [true, false]) {
+    const what = duplicate ? "counted before" : "new to its buyer";
+
+    it(`after Buy (${what}): says where it is, grants nothing here`, async () => {
+      const { store, calls } = fakeStore();
+      (window as { __storeFake?: StorePlugin }).__storeFake = store;
+      const m = await purchase();
+      const d = elsewhere(duplicate);
+      await m.loadFounder(d);
+      await m.buyFounder(d);
+      expect(d.granted).not.toHaveBeenCalled();
+      expect(d.celebrate).not.toHaveBeenCalled();
+      expect(m.founderState().note).toBe(note);
+      expect(m.founderState().busy).toBeNull();
+      expect(calls).toEqual(["finish 2000000001"]);
+    });
+
+    it(`after Restore Purchases (${what}): the same`, async () => {
+      const { store, calls } = fakeStore();
+      (window as { __storeFake?: StorePlugin }).__storeFake = store;
+      const m = await purchase();
+      const d = elsewhere(duplicate);
+      await m.restoreFounder(d);
+      expect(d.granted).not.toHaveBeenCalled();
+      expect(d.celebrate).not.toHaveBeenCalled();
+      expect(m.founderState().note).toBe(note);
+      expect(calls).toEqual(["finish 2000000001"]);
+    });
+  }
+
+  it("left unfinished: no thank-you, the card says where it is", async () => {
+    const { store } = fakeStore();
+    (window as { __storeFake?: StorePlugin }).__storeFake = store;
+    const m = await purchase();
+    const d = elsewhere(false);
+    await m.recoverFounder(d);
+    expect(d.granted).not.toHaveBeenCalled();
+    expect(d.celebrate).not.toHaveBeenCalled();
+    expect(m.founderState().note).toBe(note);
   });
 });
 

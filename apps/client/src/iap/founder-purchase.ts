@@ -111,11 +111,14 @@ export async function loadFounder(deps: FounderDeps) {
 
 /**
  * What the server did with one receipt. "granted": counted now, for the
- * first time; "duplicate": counted before (a restore, a resend). Either
- * way the store transaction is finished, as it is once "refused" for good.
+ * first time; "duplicate": counted before (a restore, a resend);
+ * "otherAccount": the purchase belongs to another game account (this store
+ * account bought the pack while that one was signed in), so it stays
+ * there and nothing came to this one. Each way the store transaction is
+ * finished, as it is once "refused" for good.
  */
 export type Delivery =
-  "granted" | "duplicate" | "pending" | "refused" | "retry";
+  "granted" | "duplicate" | "otherAccount" | "pending" | "refused" | "retry";
 /** The account has the pack after this receipt. */
 const owns = (d: Delivery) => d === "granted" || d === "duplicate";
 
@@ -154,6 +157,10 @@ async function deliver(
   await plugin.finish(receipt).catch(() => {
     // Finished next time: the server already counted it once.
   });
+  if (grant.otherAccount) {
+    setNote(t("shop.founder.otherAccount"));
+    return "otherAccount";
+  }
   return grant.duplicate ? "duplicate" : "granted";
 }
 

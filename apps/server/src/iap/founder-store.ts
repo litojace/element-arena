@@ -14,7 +14,16 @@ export interface FounderStore {
   /** The player's purchase token, made on first ask (refuses guests). */
   accountToken(playerId: string): Promise<string>;
   owned(playerId: string): Promise<boolean>;
-  grant(purchase: VerifiedPurchase): Promise<FounderGrant>;
+  /**
+   * Grant a purchase to the owner of its account token. `caller` is the
+   * signed-in player who sent it (null for a store notification): the
+   * answer is about them, with `otherAccount` when the token is someone
+   * else's (migration 20261218180000). Nothing ever moves to the caller.
+   */
+  grant(
+    purchase: VerifiedPurchase,
+    caller: string | null,
+  ): Promise<FounderGrant>;
   revoke(r: StoreRevocation): Promise<RevokeResult>;
   /** Keep a store notification; true the first time it is seen. */
   noticeSeen(n: {
@@ -48,7 +57,7 @@ export function supabaseFounderStore(): FounderStore | undefined {
       String(await rpc("arena_iap_account_token", { p_player: playerId })),
     owned: async (playerId) =>
       (await rpc("arena_iap_founder_owned", { p_player: playerId })) === true,
-    grant: async (p) =>
+    grant: async (p, caller) =>
       founderGrantSchema.parse(
         await rpc("arena_iap_founder_grant", {
           p: {
@@ -60,6 +69,7 @@ export function supabaseFounderStore(): FounderStore | undefined {
             environment: p.environment,
             purchasedAt: p.purchasedAt,
             receipt: p.receipt,
+            caller,
           },
         }),
       ),

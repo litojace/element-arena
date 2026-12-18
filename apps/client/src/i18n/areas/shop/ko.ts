@@ -1193,6 +1193,8 @@ const lines: Lines<typeof shop> = {
   "shop.founder.done": "창립 팩 해금! 코인 {coins}개가 도착했어요.",
   "shop.founder.restored": "창립 팩이 돌아왔어요.",
   "shop.founder.nothing": "이 스토어 계정에는 창립 팩이 없어요.",
+  "shop.founder.otherAccount":
+    "이 스토어 계정은 다른 게임 계정으로 팩을 이미 구매해서, 팩은 그 계정에 있어요. 그 계정으로 로그인한 뒤 '구매 복원'을 눌러 주세요.",
   "shop.founder.failed":
     "스토어에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.",
   "shop.founder.noPrice": "가격 정보 없음",

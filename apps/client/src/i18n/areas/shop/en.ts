@@ -1275,6 +1275,8 @@ export const shop = {
   "shop.founder.done": "Founder pack unlocked! {coins} coins just landed.",
   "shop.founder.restored": "Your Founder pack is back.",
   "shop.founder.nothing": "No Founder pack on this store account.",
+  "shop.founder.otherAccount":
+    "This store account already bought the pack for another game account, so it lives there. Sign in to that one and tap Restore purchases.",
   "shop.founder.failed": "Couldn't reach the store. Try again in a moment.",
   "shop.founder.noPrice": "Price unavailable",
   // The thank-you once the pack lands (iap/founder-celebration.ts).

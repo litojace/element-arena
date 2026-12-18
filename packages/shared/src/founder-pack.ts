@@ -81,8 +81,16 @@ export const founderGrantSchema = z
     owned: z.boolean(),
     /** This receipt was already counted (a resend, a restore). */
     duplicate: z.boolean(),
-    /** Coins after the grant. */
+    /** The signed-in player's coins after the grant. */
     balance: z.number().int().nonnegative(),
+    /**
+     * The purchase belongs to another game account: its account token is
+     * not the signed-in player's (one store account, two game accounts).
+     * It stays with that account; `owned` and `balance` are the signed-in
+     * player's own, and nothing was granted to them. Absent from a server
+     * before migration 20261218180000.
+     */
+    otherAccount: z.boolean().optional(),
   })
   .strict();
 export type FounderGrant = z.infer<typeof founderGrantSchema>;

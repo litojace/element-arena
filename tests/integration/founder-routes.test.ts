@@ -45,7 +45,7 @@ function memoryStore() {
     async owned(player) {
       return owned(player);
     },
-    async grant(p: VerifiedPurchase) {
+    async grant(p: VerifiedPurchase, caller: string | null) {
       const player = ownerOf(p.token);
       if (!player)
         throw new (await import("../../apps/server/src/accounts")).AccountError(
@@ -53,18 +53,18 @@ function memoryStore() {
           "Unknown account token",
         );
       const key = `${p.store}:${p.transactionId}`;
-      const seen = tx.get(key);
-      if (seen)
-        return {
-          owned: owned(player),
-          duplicate: true,
-          balance: coins.get(player) ?? 0,
-        };
-      const give = !owned(player);
-      tx.set(key, { player, granted: give, revoked: false });
+      const give = !tx.has(key) && !owned(player);
+      if (!tx.has(key)) tx.set(key, { player, granted: give, revoked: false });
       if (give)
         coins.set(player, (coins.get(player) ?? 0) + FOUNDER_PACK.coins);
-      return { owned: true, duplicate: !give, balance: coins.get(player) ?? 0 };
+      // The answer is about whoever sent it (migration 20261218180000).
+      const who = caller ?? player;
+      return {
+        owned: owned(who),
+        duplicate: !give,
+        balance: coins.get(who) ?? 0,
+        otherAccount: who !== player,
+      };
     },
     async revoke(r): Promise<RevokeResult> {
       const t = tx.get(`${r.store}:${r.transactionId}`);
@@ -202,19 +202,32 @@ it("grants once, to the account the purchase carries, and a resend changes nothi
   const accountToken = (await (await call("/api/founder", buyer.token)).json())
     .accountToken;
   appleAnswer = async () => purchase({ token: accountToken });
-  // Sent while another account is signed in: it still goes to the buyer.
+  // Sent while another account is signed in: it still goes to the buyer,
+  // and the answer tells the other account it isn't theirs (200: the store
+  // transaction can be finished).
   const first = await call("/api/founder/apple", other.token, jws());
   expect(first.status).toBe(200);
   expect(await first.json()).toEqual({
-    owned: true,
+    owned: false,
     duplicate: false,
-    balance: 6000,
+    balance: 0,
+    otherAccount: true,
   });
   const again = await call("/api/founder/apple", buyer.token, jws());
   expect(await again.json()).toEqual({
     owned: true,
     duplicate: true,
     balance: 6000,
+    otherAccount: false,
+  });
+  // The other account taps Buy again: the store hands back the same
+  // purchase, and it is still not theirs.
+  const twice = await call("/api/founder/apple", other.token, jws());
+  expect(await twice.json()).toEqual({
+    owned: false,
+    duplicate: true,
+    balance: 0,
+    otherAccount: true,
   });
   expect(mem.coins.get(buyer.account.id)).toBe(6000);
   expect(mem.coins.get(other.account.id)).toBeUndefined();
@@ -223,8 +236,12 @@ it("grants once, to the account the purchase carries, and a resend changes nothi
     canBuy: false,
   });
   // The log says what happened, never who.
-  const line = logs.find(([e]) => e === "arena-iap")!;
-  expect(JSON.stringify(line)).not.toContain(buyer.account.id);
+  const lines = logs.filter(([e]) => e === "arena-iap");
+  expect(lines.map(([, d]) => d.otherAccount)).toEqual([true, false, true]);
+  for (const line of lines) {
+    expect(JSON.stringify(line)).not.toContain(buyer.account.id);
+    expect(JSON.stringify(line)).not.toContain(other.account.id);
+  }
 });
 
 it("refuses an unknown token, another product, a refunded or unsigned receipt", async () => {
@@ -392,8 +409,20 @@ it("Google: checks the token with Play, grants, acknowledges; pending waits; unk
     owned: true,
     duplicate: false,
     balance: 6000,
+    otherAccount: false,
   });
   expect(acks).toHaveLength(1);
+  // The same Play account's purchase sent from another game account: it
+  // stays the buyer's, and the answer says so.
+  const other = accounts.add(false);
+  const elsewhere = await call("/api/founder/google", other.token, body);
+  expect(await elsewhere.json()).toEqual({
+    owned: false,
+    duplicate: true,
+    balance: 0,
+    otherAccount: true,
+  });
+  expect(mem.coins.get(other.account.id)).toBeUndefined();
   expect(mem.tx.has("google:GPA.1")).toBe(true);
   const unknown = await call("/api/founder/google", token, {
     ...body,

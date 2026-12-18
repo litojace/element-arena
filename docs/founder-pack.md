@@ -57,6 +57,20 @@ once that PR registers their art in `REWARD_ITEMS`.
 4. **Once per account and once per transaction**: a resent receipt or a
    restore never pays twice, and a second purchase for an account that
    already owns the pack is recorded but grants nothing.
+   **One store account, two game accounts** (TestFlight, 18 Dec): the pack
+   is a non-consumable, so a store account that bought it once for game
+   account A owns it for good. Tap Buy or Restore Purchases while signed in
+   to game account B and the store hands back A's purchase, carrying A's
+   token. It stays A's: the server never moves a purchase or its coins to
+   whoever is signed in. The server passes the signed-in player as
+   `caller` (`arena_iap_founder_grant`, migration
+   `20261218180000_founder_grant_caller.sql`), and the answer is then about
+   B, with `otherAccount: true` (B's own `owned` and `balance`). It is a
+   200, so the store transaction is finished. The card says where the pack
+   is: "This store account already bought the pack for another game
+   account… Sign in to that one and tap Restore purchases"
+   (`shop.founder.otherAccount`). It never says "unlocked" and never opens
+   the thank-you. A's own resend or restore still answers as before.
 5. **Refunds**: Apple's Server Notifications (`REFUND`, `REVOKE`) and
    Google Play's voided purchases list (read every hour) take the frame, aura
    and title back, and the coins that purchase was granted (6,000 since
@@ -74,7 +88,9 @@ once that PR registers their art in `REWARD_ITEMS`.
 Code: `apps/server/src/iap/` (routes, Apple and Google checks, the voided
 list), `apps/client/src/iap/` (the store plugin, the purchase flow, the
 card), `supabase/migrations/20261215120000_founder_pack.sql` and
-`20261215160000_founder_pack_6000_coins.sql` (the grant at 6,000). Tests:
+`20261215160000_founder_pack_6000_coins.sql` (the grant at 6,000), and
+`20261218180000_founder_grant_caller.sql` (the answer to the signed-in
+player). Tests:
 `tests/integration/founder-pack.test.ts` (the database),
 `tests/integration/founder-routes.test.ts` (the routes),
 `tests/unit/founder-pack.test.ts`, `tests/visual/founder-pack.spec.ts`.
@@ -228,6 +244,22 @@ Founder frame, the Founder aura and the Founder title. One per account.`
 - [ ] Sandbox purchase on an iPhone build: coins +6,000, frame, aura and
       title owned, ledger `iap-founder`, the transaction finished.
 - [ ] Send the same receipt again: `duplicate: true`, nothing added.
+- [ ] Buy again with the same Apple ID while signed in to another game
+      account: no coins, the card says the pack belongs to another game
+      account (`otherAccount: true` in the server's answer, and
+      `"otherAccount":true` in the `arena-iap` log line).
+- [ ] **To buy the pack again in the sandbox**, a store account that
+      already owns it gets the old purchase back, with no new purchase.
+      Use a new sandbox tester, or clear the tester's purchase history in
+      App Store Connect: Users and Access › Sandbox, select the tester,
+      Clear Purchase History, then confirm in the dialog. That cannot be
+      undone and doesn't touch real App Store purchases. The menu names are
+      from Apple's help page "Manage Sandbox Apple Account settings"
+      (developer.apple.com/help/app-store-connect), read on 18 Dec through
+      a summary, not word for word. Clearing it on the iPhone itself
+      (Settings › Developer › Sandbox Apple Account): chưa kiểm. TestFlight
+      buys with the tester's own Apple ID, which is not a sandbox tester,
+      and whether that history can be cleared: chưa kiểm.
 - [ ] Kill the app right after Apple's sheet: at the next sign-in the pack
       arrives once.
 - [ ] Restore Purchases on a second device signed in to the same account.

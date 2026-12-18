@@ -1281,6 +1281,8 @@ const lines: Lines<typeof shop> = {
     "¡Pack Fundador desbloqueado! Acaban de llegar {coins} monedas.",
   "shop.founder.restored": "Tu Pack Fundador ha vuelto.",
   "shop.founder.nothing": "No hay Pack Fundador en esta cuenta de la tienda.",
+  "shop.founder.otherAccount":
+    "Esta cuenta de la tienda ya compró el pack para otra cuenta del juego, así que está allí. Inicia sesión en esa cuenta y toca Restaurar compras.",
   "shop.founder.failed":
     "No pudimos conectar con la tienda. Inténtalo en un momento.",
   "shop.founder.noPrice": "Precio no disponible",
