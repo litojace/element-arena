@@ -39,6 +39,10 @@ const VIEW = {
   raid: [Infinity, Infinity],
   spire: [Infinity, Infinity],
 } as const;
+/** The most a fighter may turn back a second, outside hits (lead, 18 Dec). */
+const MAX_TURNS = 2.5;
+/** Replays of a fight that rolls at random (a raid), the best kept. */
+const REPLAYS = 8;
 /** Score lost per turn back a second (a seed with fewer turns wins). */
 const FLIP_COST = 20;
 /** How long after a cued ultimate its damage counts as its landing (s). */
@@ -50,7 +54,7 @@ type Score = {
   damage: number;
   ultDamage: number;
   crowd: number;
-  /** Turns back a second, the mean over the bots' fighters (measure.ts). */
+  /** Turns back a second outside hits, the fighter that turns most (measure.ts). */
   flips: number;
 };
 
@@ -79,6 +83,8 @@ function play(
   // Every fighter's spot each tick: for the turns (flipsPerSecond) and,
   // on the dumped seed, for the director.
   const track: Spot[][] = where ?? [];
+  /** Who took damage on each filmed frame (a turn then is knockback). */
+  const hitsAt: Set<string>[] = [];
   const snap = () => {
     dump?.push(JSON.parse(JSON.stringify(packSnapshot(arena.snapshot()))));
     track.push(spots(arena));
@@ -93,6 +99,7 @@ function play(
       .map(([, seat]) => seat);
     const hit: TickDamage = tick(ults);
     snap();
+    hitsAt.push(new Set([...hit].filter(([, d]) => d > 0).map(([id]) => id)));
     if (!windows.some(([a, b]) => frame >= a && frame < b)) continue;
     frames++;
     const me = arena.players.find((p: any) => p.id === "me");
@@ -110,12 +117,12 @@ function play(
     }
   }
   crowd /= Math.max(1, frames);
-  const flips = flipsPerSecond(track.slice(WARM), windows);
+  const flips = flipsPerSecond(track.slice(WARM), windows, hitsAt).worst;
   return {
     seed,
     // Damage on screen a second, the cued ultimates' landing twice over,
-    // company for the fighter the camera follows, less the turns back
-    // (jerky on film, steady-brain.ts).
+    // company for the fighter the camera follows, less the turns back of
+    // the fighter that turns most, outside hits (jerky on film).
     score:
       (damage + 2 * ultDamage) / (frames / FPS) +
       25 * crowd -
@@ -134,20 +141,40 @@ const picks = JSON.parse(readFileSync(picksFile, "utf8"));
 mkdirSync(`${OUT}/dumps`, { recursive: true });
 for (const name of Object.keys(FIGHTS)) {
   if (only && !only.includes(name)) continue;
-  const scores = Array.from({ length: seeds }, (_, i) => play(name, i + 1));
-  scores.sort((a, b) => b.score - a.score);
-  console.log(`\n${name}: best of ${seeds}`);
+  const all = Array.from({ length: seeds }, (_, i) => play(name, i + 1));
+  // Only seeds where no fighter turns back more than MAX_TURNS a second
+  // outside hits, when there are any: the eye follows one fighter.
+  const calm = all.filter((s) => s.flips <= MAX_TURNS);
+  const scores = (calm.length ? calm : all).sort((a, b) => b.score - a.score);
+  console.log(
+    `\n${name}: best of ${seeds} (${calm.length} turn back at most ${MAX_TURNS}/s)`,
+  );
   for (const s of scores.slice(0, 5))
     console.log(
       `  seed ${s.seed}: ${s.score.toFixed(1)} (damage ${s.damage}, ult ${s.ultDamage}, crowd ${s.crowd}, turns ${s.flips}/s)`,
     );
-  // The winner played again, dumped: the dump's own score is what is filmed.
-  const snaps: unknown[] = [];
-  const where: Spot[][] = [];
-  const filmed = play(name, scores[0].seed, snaps, where);
+  // The winner played again, dumped: the dump's own score is what is
+  // filmed. A raid rolls some choices at random (raid.ts), so its replay
+  // is another fight: the best of REPLAYS replays is kept.
+  let snaps: unknown[] = [];
+  let where: Spot[][] = [];
+  let filmed: Score | null = null;
+  for (let k = 0; k < REPLAYS; k++) {
+    const s: unknown[] = [];
+    const w: Spot[][] = [];
+    const r = play(name, scores[0].seed, s, w);
+    const better =
+      !filmed ||
+      (r.flips <= MAX_TURNS && filmed.flips > MAX_TURNS) ||
+      (r.flips <= MAX_TURNS === filmed.flips <= MAX_TURNS &&
+        r.score > filmed.score);
+    if (better) [filmed, snaps, where] = [r, s, w];
+    if (r.score === scores[0].score) break; // it repeats: no chance in it
+  }
+  if (!filmed) throw new Error(`fight "${name}": no replay was dumped`);
   if (filmed.score !== scores[0].score)
     console.log(
-      `  note: seed ${filmed.seed} replayed scores ${filmed.score.toFixed(1)}`,
+      `  note: seed ${filmed.seed} replayed at best ${filmed.score.toFixed(1)} (turns ${filmed.flips}/s)`,
     );
   writeFileSync(`${OUT}/dumps/${name}.json`, JSON.stringify(snaps));
   writeFileSync(`${OUT}/dumps/${name}-spots.json`, JSON.stringify(where));

@@ -96,11 +96,18 @@ type Spots = {
 /**
  * How often the fighters turn back: per fighter, the turns of more than 90
  * degrees between one 0.1 s move and the next while it walks (both moves
- * at least 6 px), a second, over the frames in `windows`; the mean over
- * the fighters the bots play (a boss is left out). The owner saw bots
- * changing direction all the time as jerky movement (18 Dec).
+ * at least 6 px), a second, over the frames in `windows`. A turn with a
+ * hit on that fighter within it (`hits`: who took damage each frame) is
+ * knockback, the fight itself, and is left out. Gives the mean and the
+ * worst over the fighters the bots play (a boss is left out). The owner
+ * saw bots changing direction all the time as jerky movement (18 Dec).
  */
-export function flipsPerSecond(frames: Spots, windows: number[][], fps = 30) {
+export function flipsPerSecond(
+  frames: Spots,
+  windows: number[][],
+  hits: Set<string>[] = [],
+  fps = 30,
+) {
   const ids = (frames[0] ?? []).filter((s) => !s.boss).map((s) => s.id);
   const rates = ids.map((id) => {
     let flips = 0,
@@ -118,10 +125,17 @@ export function flipsPerSecond(frames: Spots, windows: number[][], fps = 30) {
         const v = [q.x - p.x, q.y - p.y],
           w = [r.x - q.x, r.y - q.y];
         if (Math.hypot(v[0], v[1]) < 6 || Math.hypot(w[0], w[1]) < 6) continue;
-        if (v[0] * w[0] + v[1] * w[1] < 0) flips++;
+        if (v[0] * w[0] + v[1] * w[1] >= 0) continue;
+        let hit = false;
+        for (let k = a + t; k <= a + t + 6; k++)
+          if (hits[k]?.has(id)) hit = true;
+        if (!hit) flips++;
       }
     }
     return seconds ? flips / seconds : 0;
   });
-  return rates.length ? rates.reduce((s, r) => s + r, 0) / rates.length : 0;
+  return {
+    mean: rates.length ? rates.reduce((s, r) => s + r, 0) / rates.length : 0,
+    worst: rates.length ? Math.max(...rates) : 0,
+  };
 }
